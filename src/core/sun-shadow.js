@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { SunLight } from 'three/addons/lights/SunLight.js';
 import { SunLightShadow } from 'three/addons/lights/SunLightShadow.js';
+import { SHADOW_LAYER, apparentSize } from './perf-instances.js';
 
 const MAP = 1536;            // texels per cascade
 const NEAR = 28, FAR = 150;  // m, end of each cascade at street level
@@ -19,23 +20,29 @@ const CASTER_REACH = 400;    // m towards the sun in which things can still cast
 const dir = new THREE.Vector3(), up = new THREE.Vector3(), origin = new THREE.Vector3(), centre = new THREE.Vector3();
 const axis = new THREE.Vector3(), light = new THREE.Matrix4(), toLight = new THREE.Matrix4();
 
-/** Skips objects thinner than about one shadow texel. */
+const FAR_MIN = 1.4;         // m, smaller things are left out of the coarse cascade
+
+/** Skips objects too small for the cascade, and the instance copies made for the other one. */
 class CascadeFrustum extends THREE.Frustum {
-  texel = 0;
+  minSize = 0;
+  constructor(index) { super(); this.index = index; }
   intersectsObject(o) {
-    let size = o.userData.shadowSize; // set by perf.js on instance tiles: width of one instance
-    if (size === undefined && !o.isInstancedMesh) {
+    if (o.userData.cascade !== undefined) return o.userData.cascade === this.index; // already culled per instance
+    let size = o.userData.shadowSize; // set by perf.js on instance tiles
+    if (size === undefined) {
       const g = o.geometry;
       if (!g.boundingSphere) g.computeBoundingSphere();
-      size = (g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis()) / 3;
+      size = o.isInstancedMesh ? apparentSize(g) : 2 * g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis();
     }
-    return !(size < this.texel) && super.intersectsObject(o);
+    return !(size < this.minSize) && super.intersectsObject(o);
   }
 }
 
 class RideShadow extends SunLightShadow {
   /** Camera height above the ground, m. Set every frame. */
   altitude = 0;
+  /** Called with (index, frustum) for each cascade before it is drawn. */
+  onCascade = null;
   _drawnAt = new THREE.Vector3();
   _drawnTime = -Infinity;
 
@@ -52,7 +59,8 @@ class RideShadow extends SunLightShadow {
 
   constructor() {
     super();
-    this._frustums = this._frustums.map(() => new CascadeFrustum());
+    this._frustums = this._frustums.map((_, i) => new CascadeFrustum(i));
+    this.camera.layers.enable(SHADOW_LAYER);
   }
 
   updateMatrices(sun, view) {
@@ -98,8 +106,9 @@ class RideShadow extends SunLightShadow {
       cam.updateProjectionMatrix();
       cam.updateMatrixWorld();
       this._viewports[i].set(i + inset, inset, 1 - 2 * inset, 1 - 2 * inset);
-      this._frustums[i].texel = texel;
-      this._updateMatrix(cam, this._matrices[i], this._frustums[i], this._viewports[i]);
+            this._updateMatrix(cam, this._matrices[i], this._frustums[i], this._viewports[i]);
+      this._frustums[i].minSize = this.altitude > AIR ? texel * 2 : i * FAR_MIN;
+      this.onCascade?.(i, this._frustums[i]);
       if (i === 0) this.normalBias = 0.02 + texel * 0.5;
       begin = fade;
     }
@@ -109,7 +118,7 @@ class RideShadow extends SunLightShadow {
 
 export function installSunShadow(ctx) {
   const src = ctx.sun;
-  if (!src?.isDirectionalLight || !src.castShadow || !src.parent) return;
+  if (!src?.isDirectionalLight || !src.castShadow || !src.parent) return null;
   const sun = new SunLight(src.color, src.intensity);
   sun.name = 'sun';
   sun.shadow = new RideShadow();
@@ -131,4 +140,5 @@ export function installSunShadow(ctx) {
   };
   sync();
   ctx.onUpdate(sync);
+  return sun.shadow;
 }
