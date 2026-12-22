@@ -56,19 +56,21 @@ async function build(ctx) {
   }
   const roads = new Grid(20), places = tramPlaces(ctx);
   for (const s of segments) {
-    if (s.t !== 'road' || s.tu || s.br) continue;
-    const p = flatToXZArray(s.p), walk = WALK.has(s.c), r = (walk ? 1.3 : (ROAD_WIDTH[s.c] ?? 4) / 2 + 0.6);
+    if (s.t !== 'road' || s.tu || s.br) continue; // a bridge passes above the track
+    const p = flatToXZArray(s.p), walk = WALK.has(s.c), r = (walk ? 2.6 : (ROAD_WIDTH[s.c] ?? 4) / 2 + 0.6);
     for (let i = 0; i < p.length - 2; i += 2) {
       roads.insert({ walk, r, p, i }, Math.min(p[i], p[i + 2]) - r, Math.min(p[i + 1], p[i + 3]) - r, Math.max(p[i], p[i + 2]) + r, Math.max(p[i + 1], p[i + 3]) + r);
     }
     await rest();
   }
 
-  const kindAt = (x, z, tram) => {
+  const kindAt = ({ x, z, nx, nz }, tram) => {
     let kind = BALLAST;
     for (const { walk, r, p, i } of roads.at(x, z)) {
       if (distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]) > r * r) continue;
       if (!walk) return NONE;
+      const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1];
+      if (Math.abs(dx * nx + dz * nz) < 0.4 * Math.hypot(dx, dz)) continue; // runs beside the track, not across
       kind = SETTS;
     }
     if (!tram) return kind;
@@ -86,7 +88,7 @@ async function build(ctx) {
     if (s.t !== 'rail' || s.tu || s.br || ctx.bridges?.owns(s)) continue;
     const half = HALF[s.c] ?? 1.9, lift = TOP - (track++ % 4) * 0.006; // neighbours overlap at switches
     const pts = sections(flatToXZArray(s.p));
-    const kinds = pts.map((q) => kindAt(q.x, q.z, s.c === 'tram'));
+    const kinds = pts.map((q) => kindAt(q, s.c === 'tram'));
     // A single odd one out is noise in the map, not another surface.
     for (let i = 1; i < kinds.length - 1; i++) if (kinds[i - 1] === kinds[i + 1] && kinds[i] !== SETTS) kinds[i] = kinds[i - 1];
     for (let i = 0; i < pts.length - 1;) {
