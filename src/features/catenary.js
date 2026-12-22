@@ -397,6 +397,7 @@ async function build(ctx) {
   const stand = (m) => o.position.set(m.x, H(m.x, m.z), m.z);
   instances(geo.pole, masts, TILE / 2, 900, true, stand);
   instances(geo.trim, masts, TILE / 4, 90, false, stand);
+  ctx.posts.push({ kind: 'mast', items: masts, parts: [[0, 0, 0, 0, 0.2]] }); // solid for the bike
   instances(geo.arm, arms, TILE / 2, 500, false, (a) => { along(a); o.scale.set(1, 1, a.len); });
   o.scale.set(1, 1, 1);
   instances(geo.insulator, insulators, TILE / 4, 60, false, along);

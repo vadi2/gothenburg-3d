@@ -425,6 +425,12 @@ function* createProps(ctx, group, streets, crossings, points) {
   kind(shelterGeo(THREE), lambert, shelters);
   kind(shelterGlassGeo(THREE), glass, shelters, false);
 
+  // Solid for the bike: footprints of the models below.
+  const post = (r) => [[0, 0, 0, 0, r]], HOOPS = [-1.4, -0.7, 0, 0.7, 1.4].map((x) => [x, -0.35, x, 0.35, 0.03]);
+  const GLASS = [[-1.9, -0.7, 1.9, -0.7, 0.05], [-1.9, -0.7, -1.9, 0.7, 0.05], [1.9, -0.7, 1.9, 0.7, 0.05]];
+  for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards, post(0.1)], ['rack', racks, HOOPS],
+    ['bike', parked, [[0, -0.75, 0, 0.75, 0.08]]], ['sign', signs, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS]]) ctx.posts.push({ kind, items, parts });
+
   const o3 = new THREE.Object3D();
   const RED = new THREE.Color('#ff3020'), AMBER = new THREE.Color('#ffb020'), GREEN = new THREE.Color('#30f070');
   let lx = Infinity, lz = Infinity, clock = 0, tick = 0;
