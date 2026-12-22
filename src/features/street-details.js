@@ -6,7 +6,8 @@
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
 import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { streetIndex, along, slice, MAJOR, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetIndex, along, slice, MAJOR, CYCLE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { ROAD_Y, CYCLE_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 
 const TILE = 200;            // m
@@ -14,7 +15,6 @@ const VIEW = 320;            // m, how far details are shown
 const MAX_ALTITUDE = 260;    // m above ground; hide everything in the high fly-over
 
 const PAINT_LIFT = 0.055;    // clears the 5 cm by which terrain-drape.js lets streets miss the ground
-const ROAD_Y = 0.14;         // asphalt height in roads.js
 const KERB_W = 0.2, KERB_Y = 0.24;
 const PAVE_W = 1.9, PAVE_Y = 0.22;
 const DROP_Y = 0.155;        // dropped kerb at crossings and driveways
@@ -287,7 +287,7 @@ const LINES = {
 };
 
 function laneLine(ctx, streets, crossings, p, { off, w, dash, gap }, out) {
-  const rx = -p.uz, rz = p.ux, step = dash + gap;
+  const rx = -p.uz, rz = p.ux, step = dash + gap, y = (p.kind === CYCLE ? CYCLE_Y : ROAD_Y) + PAINT_LIFT;
   for (let k = Math.floor(p.from / step); k * step < p.from + p.len; k++) {
     const t0 = Math.max(0, k * step - p.from), t1 = Math.min(p.len, k * step + dash - p.from);
     if (t1 - t0 < 0.3) continue;
@@ -295,7 +295,7 @@ function laneLine(ctx, streets, crossings, p, { off, w, dash, gap }, out) {
     // No paint at junctions, on tram tracks or running into a zebra crossing.
     if (crossings.near(p.ax + p.ux * tm, p.az + p.uz * tm, dash / 2 + 2.5)) continue;
     if (streets.unpainted(p, x, z, gap === 0)) continue;
-    const pt = (t, d) => { const px = p.ax + p.ux * t + rx * (off + d), pz = p.az + p.uz * t + rz * (off + d); return [px, ctx.heightAt(px, pz) + ROAD_Y + PAINT_LIFT, pz]; };
+    const pt = (t, d) => { const px = p.ax + p.ux * t + rx * (off + d), pz = p.az + p.uz * t + rz * (off + d); return [px, ctx.heightAt(px, pz) + y, pz]; };
     quad(out, pt(t0, -w / 2), pt(t1, -w / 2), pt(t1, w / 2), pt(t0, w / 2), [0, 1, 0], PAINT, MID_UV);
   }
 }
@@ -473,6 +473,12 @@ function* createProps(ctx, group, streets, crossings, points) {
   kind(stopPoleGeo(THREE), lambert, stops);
   kind(shelterGeo(THREE), lambert, shelters);
   kind(shelterGlassGeo(THREE), glass, shelters, false);
+
+  // Solid for the bike: footprints of the models below.
+  const post = (r) => [[0, 0, 0, 0, r]], HOOPS = [-1.4, -0.7, 0, 0.7, 1.4].map((x) => [x, -0.35, x, 0.35, 0.03]);
+  const GLASS = [[-1.9, -0.7, 1.9, -0.7, 0.05], [-1.9, -0.7, -1.9, 0.7, 0.05], [1.9, -0.7, 1.9, 0.7, 0.05]];
+  for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards, post(0.1)], ['rack', racks, HOOPS],
+    ['bike', parked, [[0, -0.75, 0, 0.75, 0.08]]], ['sign', signs, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS]]) ctx.posts.push({ kind, items, parts });
 
   const o3 = new THREE.Object3D();
   const RED = new THREE.Color('#ff3020'), AMBER = new THREE.Color('#ffb020'), GREEN = new THREE.Color('#30f070');

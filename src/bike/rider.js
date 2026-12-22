@@ -16,7 +16,7 @@ const C = {
 };
 
 // How far above ctx.heightAt the ground is drawn: roads.js for streets and paths, street-details.js for pavements, terrain.js for the rest.
-const STREET = 0.14, PATH = 0.1, PAVEMENT = 0.22, PAVEMENT_REACH = 2.1, OPEN = -0.1;
+const STREET = 0.14, CYCLE = 0.08, PATH = 0.1, PAVEMENT = 0.22, PAVEMENT_REACH = 2.1, OPEN = -0.1;
 const LAND_BRIDGE = 0.25;                             // extra for bridges over land, also from roads.js
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
@@ -30,7 +30,7 @@ function surface(ctx, x, y, z) {
     for (let i = 0; i < p.length - 2; i += 2) d = Math.min(d, distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]));
     const over = Math.sqrt(d) - s.width / 2, up = s.bridge ? LAND_BRIDGE : 0;
     if (PATHS.has(s.cls)) { if (over < 0) path = Math.max(path, PATH + up); }
-    else if (over < 0) street = Math.max(street, STREET + up);
+    else if (over < 0) street = Math.max(street, (s.cls === 'cycleway' && !up ? CYCLE : STREET) + up);
     else if (over < PAVEMENT_REACH && KERBED.has(s.cls)) pavement = true;
     return false;
   });
