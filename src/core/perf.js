@@ -16,7 +16,8 @@ import * as THREE from 'three';
 import { installSunShadow } from './sun-shadow.js';
 import { apparentSize, canCompact, compactInstances } from './perf-instances.js';
 
-const TILE = 250;            // m
+const TILE = 250;            // m, instances
+const GROUND_TILE = 400;     // m, merged geometry
 const MIN_VERTS = 15000, MIN_INSTANCES = 400;
 const MIN_SPREAD = 400;      // m; smaller meshes are culled well enough as a whole
 const MIN_PIXELS = 3;        // skip instances smaller than this (measured at 720 px height, 60° fov)
@@ -155,10 +156,10 @@ function mirror(tile, mesh) {
 }
 
 /** Bucket n items by tile key. Returns arrays of item numbers. */
-function bucket(n, xOf, zOf) {
+function bucket(n, xOf, zOf, size) {
   const map = new Map();
   for (let i = 0; i < n; i++) {
-    const key = Math.floor(xOf(i) / TILE) * 100003 + Math.floor(zOf(i) / TILE);
+    const key = Math.floor(xOf(i) / size) * 100003 + Math.floor(zOf(i) / size);
     let b = map.get(key);
     if (!b) map.set(key, (b = []));
     b.push(i);
@@ -179,7 +180,7 @@ function tileGeometry(mesh) {
   const at = idx ? (i) => idx[i] : (i) => i;
   const tris = Math.floor((idx ? idx.length : pos.count) / 3);
   const tiles = [];
-  for (const list of bucket(tris, (t) => p[at(3 * t) * stride], (t) => p[at(3 * t) * stride + 2])) {
+  for (const list of bucket(tris, (t) => p[at(3 * t) * stride], (t) => p[at(3 * t) * stride + 2], GROUND_TILE)) {
     const index = new Uint32Array(list.length * 3);
     const box = new THREE.Box3(), v = new THREE.Vector3();
     for (let i = 0, k = 0; i < list.length; i++) for (let c = 0; c < 3; c++) {
@@ -212,7 +213,7 @@ function tileInstances(mesh) {
   const reach = g.boundingSphere.center.length() + g.boundingSphere.radius;
 
   const m = im.array, tiles = [], v = new THREE.Vector3(), mat = new THREE.Matrix4();
-  for (const list of bucket(n, (i) => m[16 * i + 12], (i) => m[16 * i + 14])) {
+  for (const list of bucket(n, (i) => m[16 * i + 12], (i) => m[16 * i + 14], TILE)) {
     const t = new THREE.InstancedMesh(g, mesh.material, list.length);
     const box = new THREE.Box3();
     let scale = 0;
