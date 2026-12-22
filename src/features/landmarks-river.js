@@ -7,9 +7,9 @@
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 
 const WHITE = '#ece8df', RED = '#b32a25';
-/** Colours marked as glass mirror the sky (see glassMaterial). */
-const glass = (hex, g = 1) => ({ hex, g });
-const GLASS = glass('#3f5a68');
+/** Glass colours mirror the sky (g = how strongly), and `lit` is the share of panes with a light on at night. */
+const glass = (hex, g = 1, lit = 0.35) => ({ hex, g, lit });
+const GLASS = glass('#3f5a68'), FOYER = glass('#6b8590', 1, 0.95), HALL = glass('#3f5a68', 1, 0.8);
 
 export default {
   name: 'landmarks-river',
@@ -65,29 +65,31 @@ export default {
   },
 };
 
-/** Vertex-coloured Lambert whose glass panes (attribute `glass`) mirror a simple sky, more so at grazing angles. */
+/** Vertex-coloured Lambert whose glass panes (attribute `glass` = mirror, lit) reflect a simple sky,
+ * more so at grazing angles, and glow from inside after dark. */
 function glassMaterial(ctx) {
   const { THREE } = ctx;
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const sky = { value: new THREE.Color('#b7cbdc') };
+  const sky = { value: new THREE.Color('#b7cbdc') }, night = ctx.sky?.uniforms?.night ?? { value: 0 };
   // Follow the fog, so the panes darken with the sky when the time of day changes.
   ctx.onUpdate(() => { if (ctx.scene.fog) sky.value.copy(ctx.scene.fog.color); });
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uSky = sky;
+    sh.uniforms.uSky = sky; sh.uniforms.uNight = night;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float glass;\nvarying float vGlass;\nvarying vec3 vWorldP, vWorldN;')
+      .replace('#include <common>', '#include <common>\nattribute vec2 glass;\nvarying vec2 vGlass;\nvarying vec3 vWorldP, vWorldN;')
       .replace('#include <project_vertex>', `#include <project_vertex>
         vGlass = glass;
         vWorldP = (modelMatrix * vec4(transformed, 1.0)).xyz;
         vWorldN = mat3(modelMatrix) * objectNormal;`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uSky;\nvarying float vGlass;\nvarying vec3 vWorldP, vWorldN;')
-      .replace('#include <opaque_fragment>', `if (vGlass > 0.0) {
+      .replace('#include <common>', '#include <common>\nuniform vec3 uSky;\nuniform float uNight;\nvarying vec2 vGlass;\nvarying vec3 vWorldP, vWorldN;')
+      .replace('#include <opaque_fragment>', `if (vGlass.x > 0.0) {
           vec3 V = normalize(vWorldP - cameraPosition), N = normalize(vWorldN), R = reflect(V, N);
           vec3 up = mix(uSky, uSky * vec3(0.42, 0.6, 0.85), smoothstep(0.05, 0.8, R.y));
           vec3 mirror = mix(uSky * vec3(0.3, 0.3, 0.27), up, smoothstep(-0.12, 0.06, R.y));
           float f = 0.22 + 0.7 * pow(1.0 - abs(dot(V, N)), 3.0);
-          outgoingLight = mix(outgoingLight, mirror, min(f * vGlass, 0.9));
+          outgoingLight = mix(outgoingLight, mirror, min(f * vGlass.x, 0.9));
+          outgoingLight += vec3(1.0, 0.66, 0.34) * vGlass.y * uNight * (1.0 - 0.5 * f);
         }
         #include <opaque_fragment>`);
   };
@@ -96,78 +98,186 @@ function glassMaterial(ctx) {
 
 // ---------------------------------------------------------------- models
 
-/** Opera house: glazed foyer curving along the harbour, sweeping pale metal roofs, tall fly tower. */
+/**
+ * Opera house, 1994 (Jan Izikowitz): ship-like, about 32 m high, glazed towards the harbour in the east, with roofs
+ * said to recall gull wings. The outline is the real one; the storey layout, roof curves and entrance are interpreted.
+ */
 function opera(s, ring) {
   if (!ring) return;
-  const METAL = '#c6d1cd', PALE = '#dde3df', STONE = '#b9afa0', ROOF = '#9fadab';
-  // Ground storeys on the real outline.
-  s.prism(ring, -1, 3, STONE, ROOF);
-  s.prism(ring, 3, 11, METAL, ROOF);
-  // Glass foyer wherever the outline faces the water; small windows on the town side.
-  const u = [Math.cos(0.553), Math.sin(0.553)];
-  const side = (a, b) => (a[0] + b[0] + 420) / 2 * -u[1] + (a[1] + b[1] - 770) / 2 * u[0];
-  const harbour = (a, b) => side(a, b) > 8 && (a[0] + b[0]) / 2 > -248;
-  s.windows(ring, 1, 10.2, GLASS, { step: 3.2, gap: 0.45, filter: harbour });
-  s.windows(ring, 5, 7, GLASS, { step: 4.5, gap: 1.8, filter: (a, b) => !harbour(a, b) });
-  // Projecting white eave, then the main roof sweeping up towards the fly tower.
-  const c = [-208, 392];
-  const grow = (k) => ring.map(([e, n]) => [c[0] + (e - c[0]) * k, c[1] + (n - c[1]) * k]);
-  s.prism(grow(1.025), 11, 12.1, PALE, PALE);
-  s.loft([[grow(0.96), 12.1], [grow(0.8), 14], [grow(0.6), 16.5]], ROOF, METAL);
+  const METAL = '#c6d1cd', SEAM = '#9aa6a3', PALE = '#e4e8e4', STONE = '#a89a8a', PLINTH = '#6f665e', ROOF = '#93a09e', DARK = '#3d4648';
+  const A = 0.553, u = [Math.cos(A), Math.sin(A)];
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  // Three kinds of wall: the entrance corner towards the plaza, the harbour foyer, and the working town side.
+  const entrance = (a, b) => { const m = mid(a, b); return Math.hypot(m[0] + 153, m[1] - 406) < 10; };
+  const foyer = (a, b) => { const m = mid(a, b); return entrance(a, b) || Math.hypot(m[0] + 146, m[1] - 422) < 9 || ((m[0] + 210) * -u[1] + (m[1] - 385) * u[0] > 8 && m[0] > -248); };
+  const town = (a, b) => !foyer(a, b);
 
-  s.at(-210, 385, 0.553);
-  // Fly tower with a gently bowed roof.
-  s.box(-27, 3, -14, 14, 10, 29, METAL);
-  s.windows([[-27, -14], [3, -14], [3, 14], [-27, 14]], 13, 27.5, '#b1bfbc', { step: 3, gap: 0.5 });
-  s.vault(-28.5, 4.5, -15.5, 15.5, 29, 3.2, PALE);
-  // Two wing-like roofs fanning out over the auditorium towards the harbour basin.
-  s.wing([[3, -17], [47, -9], [47, 3], [3, 7]], [26, 17.5, 16.5, 26.5], 1, PALE);
-  s.wing([[3, 5], [33, 16], [26, 33], [-4, 21]], [24, 17.5, 16, 24], 1, PALE);
-  // Workshop block at the back.
+  s.prism(ring, -1.5, 11.4, METAL, ROOF);
+  // Foyer: storey-high panes between white fins, with the gallery floors showing as white bands.
+  s.curtain(ring, 0.35, 11.2, { step: 1.9, rows: [4.1, 4.5, 7.6, 8], glass: FOYER, frame: PALE, bands: [1, 3], filter: foyer });
+  s.windows(ring, -1.5, 0.35, PLINTH, { step: 1e3, gap: 0, out: 0.22, filter: foyer });
+  // Town side: granite-coloured ground floor, then metal cladding with long ribbon windows.
+  const band = (y0, y1, k, out, filter = town) => s.windows(ring, y0, y1, k, { step: 1e3, gap: 0, out, filter });
+  band(-1.5, 0.8, PLINTH, 0.1); band(0.8, 4.2, STONE, 0.04); band(4.2, 4.5, PALE, 0.12);
+  for (const y of [1.95, 3.1]) band(y, y + 0.04, PLINTH, 0.06);
+  for (let y = 5.2; y < 11; y += 1.15) band(y, y + 0.05, SEAM, 0.03);
+  const long = (min) => (a, b) => town(a, b) && Math.hypot(b[0] - a[0], b[1] - a[1]) > min;
+  for (const [y0, y1, min] of [[5.45, 7.15, 5], [8.75, 10, 8]]) {
+    s.windows(ring, y0 - 0.1, y1 + 0.1, DARK, { step: 1e3, gap: 1.2, out: 0.06, filter: long(min) });
+    s.windows(ring, y0, y1, GLASS, { step: 1.5, gap: 0.14, out: 0.09, inset: 0.7, filter: long(min) });
+    s.windows(ring, y0 - 0.22, y0 - 0.1, PALE, { step: 1e3, gap: 1, out: 0.16, filter: long(min) });
+  }
+  // Loading doors on the west end, plain windows along the rest of the ground floor.
+  const west = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return l > 6.5 && ((b[1] - a[1]) * -u[0] + (b[0] - a[0]) * u[1]) / l > 0.8; };
+  s.windows(ring, 1.3, 3.2, DARK, { step: 5, gap: 2.5, out: 0.07, filter: (a, b) => long(6)(a, b) && !west(a, b) });
+  s.windows(ring, 1.4, 3.1, GLASS, { step: 5, gap: 2.7, out: 0.1, filter: (a, b) => long(6)(a, b) && !west(a, b) });
+  s.windows(ring, 0.05, 4, SEAM, { step: 20, gap: 2.4, out: 0.13, filter: west });
+  for (let y = 0.5; y < 4; y += 0.5) s.windows(ring, y, y + 0.05, DARK, { step: 20, gap: 2.4, out: 0.15, filter: west });
+
+  // Decks stacked like a ship's: a wide white eave, a railed terrace, a clerestory, a second eave.
+  const c = [-208, 392], grow = (k) => ring.map(([e, n]) => [c[0] + (e - c[0]) * k, c[1] + (n - c[1]) * k]);
+  s.prism(offset(ring, 1.15), 11.4, 11.95, PALE, ROOF, '#cfd4cf');
+  s.railing(offset(ring, 0.6), 11.95, 1.05, PALE, 2.4, false, foyer);
+  const upper = grow(0.8);
+  s.prism(upper, 11.9, 14.4, METAL, ROOF);
+  s.curtain(upper, 12.2, 14.2, { step: 1.9, glass: FOYER, frame: PALE, filter: foyer });
+  s.prism(offset(upper, 0.8), 14.4, 14.8, PALE, ROOF, '#cfd4cf');
+  s.loft([[grow(0.78), 14.8], [grow(0.6), 16.6], [grow(0.42), 17.4]], ROOF, ROOF);
+
+  // Entrance corner: doors in both glass walls under a triangular canopy.
+  const tri = [[-142.7, 416.4], [-160.5, 404.3], [-153.9, 394.6], [-138.4, 405.8]];
+  s.prism(ccw(tri), 4.55, 4.9, PALE, ROOF, '#f3ead6');
+  const posts = [[-140.4, 407.3], [-146.6, 402.4]];
+  for (const [e, n] of posts) s.beam([e, n, -0.5], [e, n, 4.6], 0.17, 0.17, PALE, 10, true);
+  for (const [a, b, n] of [[[-142.7, 416.4], [-160.5, 404.3], 4], [[-160.5, 404.3], [-153.9, 394.6], 2]]) {
+    s.along(b, a); // u along the wall, v into the building
+    for (let i = 0; i < n; i++) {
+      const x = (i - (n - 1) / 2) * 2.9;
+      s.box(x - 1.15, x + 1.15, -0.42, 0, 0, 2.65, DARK);
+      for (const d of [-0.55, 0.55]) {
+        s.quad([x + d - 0.48, -0.44, 0.12], [x + d + 0.48, -0.44, 0.12], [x + d + 0.48, -0.44, 2.5], [x + d - 0.48, -0.44, 2.5], FOYER);
+        s.box(x + d * 0.35 - 0.02, x + d * 0.35 + 0.02, -0.52, -0.46, 0.9, 1.5, PALE);
+      }
+    }
+  }
+
+  s.at(-210, 385, A);
+  // Fly tower: ribbed metal with a louvred band below a bowed roof.
+  const fly = chamfer(-27, 3, -14, 14, 1.6);
+  s.prism(fly, 10, 27.6, METAL, ROOF);
+  s.windows(fly, 15, 24.4, '#b3bfbc', { step: 1.5, gap: 0.75, out: 0.12 });
+  s.windows(fly, 25, 26.9, DARK, { step: 1e3, gap: 0.5, out: 0.06 });
+  for (let y = 25.3; y < 26.9; y += 0.38) s.windows(fly, y, y + 0.14, SEAM, { step: 1e3, gap: 0.5, out: 0.14 });
+  s.vault(-28.2, 4.2, -15.2, 15.2, 27.6, 3.2, PALE, 16);
+  // Two gull-wing roofs over the auditorium, sweeping down from the tower towards the harbour basin.
+  for (const d of [-1, 1]) {
+    const wing = (p, t) => [3.5 + 42 * p, 1 + d * t * (18.5 - 7 * p), 25.6 - 6.9 * p ** 1.25 + 2.8 * Math.sin(Math.PI * Math.min(1, t * 1.12)) * (1 - 0.45 * p) - 1.4 * t];
+    s.sheet(wing, 14, 10, 0.45, PALE, d < 0);
+    // Metal cheeks along the sides, glass under the leading edge.
+    const wall = (a, b, k) => {
+      const [p, q] = [wing(...a), wing(...b)];
+      const f = [[p[0], p[1], 14], [q[0], q[1], 14], [q[0], q[1], q[2] - 0.4], [p[0], p[1], p[2] - 0.4]];
+      s.quad(...(d > 0 ? f.reverse() : f), k);
+    };
+    for (let i = 0; i < 12; i++) wall([(i / 12) * 0.95, 0.93], [((i + 1) / 12) * 0.95, 0.93], i % 2 ? METAL : '#bcc8c4');
+    for (let i = 0; i < 7; i++) wall([0.95, 0.93 * (1 - i / 7)], [0.95, 0.93 * (1 - (i + 0.9) / 7)], FOYER);
+  }
+  // Workshops at the back under saw-tooth roof lights.
   s.box(-62, -30, -15, 10, 10, 17, METAL, ROOF);
-  s.windows([[-62, -15], [-30, -15], [-30, 10], [-62, 10]], 13, 15.4, GLASS, { step: 4, gap: 1 });
-  for (let i = 0; i < 4; i++) s.box(-59 + i * 7, -55 + i * 7, -10, 5, 17, 18.6, ROOF);
+  const shop = [[-62, -15], [-30, -15], [-30, 10], [-62, 10]];
+  for (let y = 12.6; y < 17; y += 1.15) s.windows(shop, y, y + 0.05, SEAM, { step: 1e3, gap: 0, out: 0.03 });
+  s.windows(shop, 14.9, 16.3, GLASS, { step: 2, gap: 0.3 });
+  for (let i = 0; i < 5; i++) {
+    const a = -60.5 + i * 6, b = a + 4.6, P = (x, v, y) => [x, v, y];
+    s.quad(P(b, -13, 17), P(b, 8, 17), P(b, 8, 19.3), P(b, -13, 19.3), GLASS);
+    s.quad(P(a, 8, 17), P(a, -13, 17), P(b, -13, 19.3), P(b, 8, 19.3), PALE);
+    s.tri(P(a, -13, 17), P(b, -13, 17), P(b, -13, 19.3), METAL); s.tri(P(b, 8, 17), P(a, 8, 17), P(b, 8, 19.3), METAL);
+  }
+  return [offset(ring, 0.3), ...posts.map(([e, n]) => octagon(e, n, 0.3))];
 }
 
-/** 86 m red-and-white office tower. Its river end stands on pillars over the quay paths. */
+/**
+ * Lilla Bommen, better known as Läppstiftet (the Lipstick): 86 m, 22 floors, red and white, slanted top with a lookout.
+ * The river end stands on pillars over the quay paths. Setbacks and window rhythm are interpreted.
+ */
 function utkiken(s, ring) {
-  const A = 142 * Math.PI / 180, E = 36, N = 679, CUT = 8.5;
+  const A = 142 * Math.PI / 180, E = 36, N = 679, CUT = 8.5, GREY = '#8d8f90', SOFFIT = '#d9d4c8', FRAME = '#59666c';
   const along = ([e, n]) => (e - E) * Math.cos(A) + (n - N) * Math.sin(A);
   // Solid ground floor stops short of the two quay paths, which pass below the overhang.
   const ground = ring ? clip(ring, (p) => CUT - along(p)) : null;
   if (ground) {
-    s.prism(ground, -1, 11, WHITE, '#8d8f90');
-    for (const y of [1, 4.6, 8]) s.windows(ground, y, y + 2, GLASS, { step: 3, gap: 0.5 });
-    s.prism(ground, 11, 11.8, RED, '#8d8f90');
+    s.prism(ground, -1.5, 11, WHITE, GREY);
+    s.windows(ground, -1.5, 0.4, GREY, { step: 1e3, gap: 0, out: 0.08 });
+    s.curtain(ground, 0.4, 3.6, { step: 2.1, rows: [2.7], glass: FOYER, frame: WHITE });
+    for (const y of [4.9, 8.3]) {
+      s.windows(ground, y - 0.75, y - 0.1, RED, { step: 1e3, gap: 0, out: 0.05 });
+      s.windows(ground, y, y + 1.9, GLASS, { step: 2.1, gap: 0.3 });
+    }
+    s.prism(offset(ground, 0.35), 11, 11.7, RED, GREY, SOFFIT);
+    // Main doors on the longest wall towards Lilla Bommens torg.
+    let door = null, best = 0;
+    ground.forEach((a, i) => {
+      const b = ground[(i + 1) % ground.length], w = (b[1] - a[1]) * -0.57 + (b[0] - a[0]) * 0.82;
+      if (w > best) { best = w; door = [a, b]; }
+    });
+    if (door) {
+      s.along(...door);
+      s.box(-3.2, 3.2, -2.3, 0, 3.15, 3.5, RED, GREY);
+      for (const x of [-1.15, 1.15]) {
+        s.box(x - 1.05, x + 1.05, -0.34, 0, 0, 2.7, FRAME);
+        for (const d of [-0.5, 0.5]) s.quad([x + d - 0.44, -0.36, 0.12], [x + d + 0.44, -0.36, 0.12], [x + d + 0.44, -0.36, 2.55], [x + d - 0.44, -0.36, 2.55], FOYER);
+      }
+    }
   }
   s.at(E, N, A);
-  const plan = (u0, u1, w, c) => [[u0, -w + c], [u0 + c, -w], [u1 - c, -w], [u1, -w + c], [u1, w - c], [u1 - c, w], [u0 + c, w], [u0, w - c]];
   // Lower shaft, white with a red band under every window strip.
   const F = 3.6;
-  const floors = (p, y0, count, wall, sill, gap = 0.4) => {
-    s.prism(p, y0, y0 + count * F, wall, '#8d8f90', wall);
+  const floors = (p, y0, count, wall, sill, step, gap) => {
+    s.prism(p, y0, y0 + count * F, wall, GREY, SOFFIT);
     for (let i = 0; i < count; i++) {
-      s.windows(p, y0 + i * F + 0.15, y0 + i * F + 1.15, sill, { step: 60, gap: 0, out: 0.12 });
-      s.windows(p, y0 + i * F + 1.35, y0 + i * F + 3.2, GLASS, { step: 2.6, gap, out: 0.08 });
+      const y = y0 + i * F;
+      s.windows(p, y + 0.15, y + 1.15, sill, { step: 1e3, gap: 0, out: 0.12 });
+      s.windows(p, y + 1.35, y + 3.2, GLASS, { step, gap, out: 0.08 });
+      if (wall === WHITE) s.windows(p, y + 1.35, y + 3.2, FRAME, { step: 1e3, gap: 0.3, out: 0.05 });
     }
     return y0 + count * F;
   };
-  let y = floors(plan(-16, 22, 10.5, 4.5), 7, 12, WHITE, RED);
+  const lip = (p, y) => { s.prism(offset(p, 0.3), y - 0.25, y + 0.35, WHITE, GREY, WHITE); return y; };
+  const low = chamfer(-16, 22, -10.5, 10.5, 4.5), shaft = chamfer(-12, 17, -9.2, 9.2, 4), neck = chamfer(-8, 12.5, -7.6, 7.6, 3);
+  let y = lip(low, floors(low, 7, 12, WHITE, RED, 1.9, 0.22));
   // The "lipstick": red shaft stepping in towards the lookout.
-  y = floors(plan(-12, 17, 9.2, 4), y, 5, RED, RED, 1.3);
-  y = floors(plan(-8, 12.5, 7.6, 3), y, 2, RED, RED, 1.6);
-  const look = plan(-6, 10, 6.6, 3);
-  s.prism(look, y, y + 0.8, WHITE, WHITE);
-  s.prism(look, y + 0.8, 82.6, GLASS, GLASS);
-  s.prism(plan(-7.5, 11.5, 7.6, 3), 82.6, 84, WHITE, WHITE, WHITE);
-  s.prism(plan(-4, 7, 4.5, 2), 84, 86, RED, RED);
-  s.beam([2, 0, 86], [2, 0, 94], 0.25, 0.1, '#d8d8d8');
-  // Red stair shaft up the town end.
-  s.box(-17.2, -11, -3.5, 3.5, 7, 71, RED);
+  y = lip(shaft, floors(shaft, y, 5, RED, '#a02520', 2.4, 1.1));
+  y = lip(neck, floors(neck, y, 2, RED, '#a02520', 2.4, 1.2));
+  // Glazed lookout under a roof slanting up towards the river.
+  const look = chamfer(-6.5, 10.5, -6.6, 6.6, 3), slope = (p) => 82.3 + (p[0] + 7.6) * 0.17;
+  const tops = (p, d) => (i) => slope(p[i]) + d;
+  s.prism(look, y, y + 1, RED, GREY);
+  s.skin(look, () => y + 1, look, tops(look, 0), FRAME);
+  look.forEach((a, i) => {
+    const b = look[(i + 1) % look.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l / 1.5), du = (b[0] - a[0]) / l, dv = (b[1] - a[1]) / l;
+    const P = (t, h) => { const q = [a[0] + du * t, a[1] + dv * t]; return [q[0] + dv * 0.07, q[1] - du * 0.07, h ?? slope(q) - 0.15]; };
+    for (let j = 0; j < n; j++) { const t0 = (j * l) / n + 0.07, t1 = ((j + 1) * l) / n - 0.07; s.quad(P(t0, y + 1.1), P(t1, y + 1.1), P(t1), P(t0), FOYER); }
+  });
+  s.prism(offset(look, 0.14), y + 3.75, y + 4.25, RED, RED, RED);
+  const roof = offset(look, 1.1);
+  s.skin(roof, tops(roof, 0), roof, tops(roof, 0.55), WHITE);
+  s.poly(roof.map((p) => [...p, slope(p) + 0.55]), RED);
+  s.poly(roof.map((p) => [...p, slope(p)]).reverse(), WHITE);
+  s.beam([-3, 0, 83], [-3, 0, 95], 0.16, 0.05, '#d8d8d8', 6, true);
+  // Red stair shaft up the town end, with a slot window at every landing.
+  s.box(-17.4, -11, -3.5, 3.5, 7, 71.5, RED, GREY);
+  for (let h = 8.5; h < 70; h += F) {
+    s.quad([-17.46, 0.6, h], [-17.46, -0.6, h], [-17.46, -0.6, h + 2], [-17.46, 0.6, h + 2], HALL);
+    s.quad([-17.44, 3.5, h - 1.2], [-17.44, -3.5, h - 1.2], [-17.44, -3.5, h - 1.1], [-17.44, 3.5, h - 1.1], '#8d201c');
+  }
 
   s.at(0, 0, 0);
-  for (const [e, n] of [[18.8, 684.5], [24.5, 689.5], [31.2, 695.6]]) s.beam([e, n, -1], [e, n, 7.2], 0.7, 0.7, WHITE, 8);
-  return ground ? [ground] : null;
+  const posts = [[18.8, 684.5], [24.5, 689.5], [31.2, 695.6]];
+  for (const [e, n] of posts) {
+    s.beam([e, n, -1.5], [e, n, 7.1], 0.6, 0.6, WHITE, 14, true);
+    s.beam([e, n, -1.5], [e, n, 0.35], 0.75, 0.72, GREY, 14, true);
+  }
+  return [...(ground ? [offset(ground, 0.2)] : []), ...posts.map(([e, n]) => octagon(e, n, 0.75))];
 }
 
 /**
@@ -373,10 +483,10 @@ function feskekorka(s, ring, ground) {
     }
     s.beam([e - d * 0.1, 0, RIDGE], [e - d * 0.1, 0, RIDGE + 2.6], 0.24, 0.05, TRIM, 6);
     s.beam([e - d * 0.1, -0.5, RIDGE + 1.7], [e - d * 0.1, 0.5, RIDGE + 1.7], 0.09, 0.09, TRIM, 4);
-    s.lancetU(e, d, 0, 5.7, 12, 2.15, GLASS, TRIM, 4);
-    for (const v of [-4.6, 4.6]) s.lancetU(e, d, v, 4.7, 8, 0.85, GLASS, TRIM, 2);
+    s.lancetU(e, d, 0, 5.7, 12, 2.15, HALL, TRIM, 4);
+    for (const v of [-4.6, 4.6]) s.lancetU(e, d, v, 4.7, 8, 0.85, HALL, TRIM, 2);
     s.lancetU(e, d, 0, 12.9, 14.2, 0.35, IRON, TRIM);
-    for (const v of [-5, 5]) s.lancetU(e, d, v, 1.4, 3.7, 0.75, GLASS, TRIM, 2);
+    for (const v of [-5, 5]) s.lancetU(e, d, v, 1.4, 3.7, 0.75, HALL, TRIM, 2);
     // Corner piers with pitched stone caps.
     for (const v of [-W, W]) {
       s.box(e - 0.55, e + 0.55, v - 0.55, v + 0.55, -1.5, 0.9, STONE);
@@ -399,11 +509,11 @@ function feskekorka(s, ring, ground) {
   }
   const doors = (put, h) => { // Arched double door: leaves, glazed upper panels, centre joint.
     put(0, h, 1.25, DOOR, TRIM, 0);
-    for (const q of [-1, 1]) { put.panel(q * 0.62, 0.42, 0.35, 1.15, '#7d5439'); put.panel(q * 0.6, 0.32, 1.4, h * 0.66, GLASS); put.panel(q * 0.6, 0.02, 1.4, h * 0.66, DOOR); }
+    for (const q of [-1, 1]) { put.panel(q * 0.62, 0.42, 0.35, 1.15, '#7d5439'); put.panel(q * 0.6, 0.32, 1.4, h * 0.66, HALL); put.panel(q * 0.6, 0.02, 1.4, h * 0.66, DOOR); }
     put.panel(0, 0.025, 0.1, h * 0.9, IRON);
   };
   const face = (P3, lan) => Object.assign((v, h, w, c, t) => lan(0.1, h, w, c, t), {
-    panel: (x, w, y0, y1, c) => s.quad(...[[x - w, y0], [x + w, y0], [x + w, y1], [x - w, y1]].map(([a, h]) => P3(a, h, c === GLASS ? 0 : 0.02)), c),
+    panel: (x, w, y0, y1, c) => s.quad(...[[x - w, y0], [x + w, y0], [x + w, y1], [x - w, y1]].map(([a, h]) => P3(a, h, c === HALL ? 0 : 0.02)), c),
   });
   doors(face((x, h, o) => [P + 0.15 + o, x, h], (a, h, w, c, t) => s.lancetU(P, 1, 0, a, h, w, c, t)), 3.5);
   doors(face((x, h, o) => [-L - 0.15 - o, -x, h], (a, h, w, c, t) => s.lancetU(-L, -1, 0, a, h, w, c, t)), 3.7);
@@ -421,13 +531,13 @@ function feskekorka(s, ring, ground) {
       s.tri([b - 0.34, d * (W + 0.42), 3.3], [b - 0.34, d * W, 3.3], [b - 0.34, d * W, 4.05], TRIM, true);
       s.tri([b + 0.34, d * (W + 0.42), 3.3], [b + 0.34, d * W, 3.3], [b + 0.34, d * W, 4.05], TRIM, true);
     }
-    if (d > 0 || i !== 4) s.lancetV(u, d * W, d, 1.25, 4.15, 0.9, GLASS, TRIM, 2);
+    if (d > 0 || i !== 4) s.lancetV(u, d * W, d, 1.25, 4.15, 0.9, HALL, TRIM, 2);
     if (i % 2) {
       // Dormer: front wall at v = f, ridge running back into the roof.
       const f = 6.2, y0 = RIDGE - k * f, y1 = y0 + 1.5, y2 = y1 + 2.2, h = 1.35, back = (y) => (RIDGE - y) / k;
       const F = (x, y) => [u + x * -d, d * f, y];
       s.poly([F(-h, y0), F(h, y0), F(h, y1), F(0, y2), F(-h, y1)], BRICK);
-      s.lancetV(u, d * f, d, y0 + 0.35, y1 + 1.1, 0.68, GLASS, TRIM, 2);
+      s.lancetV(u, d * f, d, y0 + 0.35, y1 + 1.1, 0.68, HALL, TRIM, 2);
       s.beam([u, d * (f + 0.25), y2], [u, d * (f + 0.25), y2 + 0.8], 0.09, 0.03, TRIM, 4);
       for (const q of [-1, 1]) {
         const a = [u + q * h, d * f, y0], b = [u + q * h, d * f, y1], c = [u + q * h, d * back(y1), y1];
@@ -462,6 +572,20 @@ function area(p) {
 }
 const ccw = (p) => (area(p) < 0 ? p.slice().reverse() : p);
 
+/** Rectangle with cut corners. */
+const chamfer = (u0, u1, v0, v1, c) => [[u0, v0 + c], [u0 + c, v0], [u1 - c, v0], [u1, v0 + c], [u1, v1 - c], [u1 - c, v1], [u0 + c, v1], [u0, v1 - c]];
+const octagon = (x, y, r) => Array.from({ length: 8 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 4), y + r * Math.sin((i * Math.PI) / 4)]);
+
+/** Counter-clockwise ring pushed outwards by d, with mitred corners. */
+function offset(p, d) {
+  const normal = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l, (a[0] - b[0]) / l]; };
+  return p.map((q, i) => {
+    const a = normal(p[(i + p.length - 1) % p.length], q), b = normal(q, p[(i + 1) % p.length]);
+    const k = d / Math.max(1 + a[0] * b[0] + a[1] * b[1], 0.5);
+    return [q[0] + (a[0] + b[0]) * k, q[1] + (a[1] + b[1]) * k];
+  });
+}
+
 /** Clip a polygon to the half-plane where fn(point) >= 0 (fn linear). */
 function clip(p, fn) {
   const out = [];
@@ -487,17 +611,20 @@ function sculptor(THREE) {
 
   const s = {
     ropes,
+    /** Frame on a wall from a to b of a counter-clockwise ring: origin at its middle, u along it, v into the building. */
+    along(a, b) { s.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0])); },
     at(e, n, angle) { oe = e; on = n; cos = Math.cos(angle); sin = Math.sin(angle); },
     /** `n`: optional normals [na, nb, nc] for smooth shading. */
     tri(a, b, c, k, both, n) {
       const q = color(k), flat = n ? null : unit(face(a, b, c));
       // Glass varies a little from pane to pane, as real glazing does.
       const g = k.g ? k.g * (0.8 + 0.2 * Math.abs(Math.sin(panes * 12.9898))) : 0;
+      const chance = Math.abs(Math.sin(panes * 78.233) * 43758.5453) % 1, lit = k.g && chance < k.lit ? 0.45 + 0.55 * (chance / k.lit) : 0;
       [a, b, c].forEach((p, i) => {
         put(pos, p);
         const [u, v, y] = n ? n[i] : flat;
         nor.push(u * cos - v * sin, y, -(u * sin + v * cos));
-        col.push(q.r, q.g, q.b); gla.push(g);
+        col.push(q.r, q.g, q.b); gla.push(g, lit);
       });
       if (both) s.tri(a, c, b, k);
     },
@@ -518,9 +645,10 @@ function sculptor(THREE) {
       for (const [p, t, k] of cells) s.tri(...p, k, false, t.map(([i, j]) => unit(sum[i][j])));
     },
     /** Posts and two rails along a closed ring standing at height y. */
-    railing(ring, y, h, k, step = 2, open = false) {
+    railing(ring, y, h, k, step = 2, open = false, filter = null) {
       for (let i = 0; i < ring.length - (open ? 1 : 0); i++) {
         const a = ring[i], b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / step));
+        if (filter && !filter(a, b)) continue;
         for (const f of [0.5, 1]) s.beam([...a, y + h * f], [...b, y + h * f], 0.03, 0.03, k, 4);
         for (let j = 0; j < n; j++) { const p = [a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n]; s.beam([...p, y], [...p, y + h], 0.03, 0.03, k, 4); }
       }
@@ -560,17 +688,52 @@ function sculptor(THREE) {
       s.cap(p, y0, k, true);
     },
     /** Panels standing just proud of a ring's walls: about `step` wide with `gap` between them. */
-    windows(ring, y0, y1, k, { step = 3, gap = 0.5, out = 0.1, filter = null } = {}) {
+    windows(ring, y0, y1, k, { step = 3, gap = 0.5, out = 0.1, inset = 0, filter = null } = {}) {
       for (let i = 0; i < ring.length; i++) {
         const a = ring[i], b = ring[(i + 1) % ring.length];
         const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        if (l < 1.2 || (filter && !filter(a, b))) continue;
-        const n = Math.max(1, Math.round(l / step)), du = (b[0] - a[0]) / l, dv = (b[1] - a[1]) / l;
+        if (l < Math.max(0.4, gap + 0.3) || (filter && !filter(a, b))) continue;
+        const w = l - 2 * inset, n = Math.max(1, Math.round(w / step)), du = (b[0] - a[0]) / l, dv = (b[1] - a[1]) / l;
         const P = (t, y) => [a[0] + du * t + dv * out, a[1] + dv * t - du * out, y];
         for (let j = 0; j < n; j++) {
-          const t0 = (j * l) / n + gap / 2, t1 = ((j + 1) * l) / n - gap / 2;
+          const t0 = inset + (j * w) / n + gap / 2, t1 = inset + ((j + 1) * w) / n - gap / 2;
           s.quad(P(t0, y0), P(t1, y0), P(t1, y1), P(t0, y1), k);
         }
+      }
+    },
+    /**
+     * Curtain wall: panes in a frame of projecting fins (every `step`) and transoms at the heights `rows`.
+     * `bands` lists the rows, counted from the bottom, that are solid (floor slabs).
+     */
+    curtain(ring, y0, y1, { step = 2, rows = [], glass: k, frame, bands = [], filter = null, depth = 0.22 }) {
+      const ys = [y0, ...rows, y1];
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (l < 0.4 || (filter && !filter(a, b))) continue;
+        const n = Math.max(1, Math.round(l / step)), du = (b[0] - a[0]) / l, dv = (b[1] - a[1]) / l;
+        const P = (t, y, o) => [a[0] + du * t + dv * o, a[1] + dv * t - du * o, y], m = 0.05;
+        for (let r = 0; r < ys.length - 1; r++) {
+          if (bands.includes(r)) s.quad(P(0, ys[r], 0.12), P(l, ys[r], 0.12), P(l, ys[r + 1], 0.12), P(0, ys[r + 1], 0.12), frame);
+          else for (let j = 0; j < n; j++) s.quad(P((j * l) / n, ys[r], 0.05), P(((j + 1) * l) / n, ys[r], 0.05), P(((j + 1) * l) / n, ys[r + 1], 0.05), P((j * l) / n, ys[r + 1], 0.05), k);
+        }
+        for (const y of ys) s.quad(P(0, y - m, 0.14), P(l, y - m, 0.14), P(l, y + m, 0.14), P(0, y + m, 0.14), frame);
+        for (let j = 0; j <= n; j++) {
+          const t = (j * l) / n;
+          s.quad(P(t - m, y0, depth), P(t + m, y0, depth), P(t + m, y1, depth), P(t - m, y1, depth), frame);
+          s.quad(P(t - m, y0, 0), P(t - m, y0, depth), P(t - m, y1, depth), P(t - m, y1, 0), frame);
+          s.quad(P(t + m, y0, depth), P(t + m, y0, 0), P(t + m, y1, 0), P(t + m, y1, depth), frame);
+        }
+      }
+    },
+    /** Curved roof shell: fn(p, q) for p, q in 0..1 gives its upper surface. */
+    sheet(fn, np, nq, t, k, flip) {
+      const rows = (d) => Array.from({ length: nq + 1 }, (_, j) => Array.from({ length: np + 1 }, (_, i) => { const p = fn(i / np, j / nq); return [p[0], p[1], p[2] - d]; }));
+      const top = rows(0), low = rows(t);
+      s.grid(top, () => k, flip); s.grid(low, () => k, !flip);
+      const rim = [...top[0], ...top.slice(1).map((r) => r[np]), ...top[nq].slice(0, -1).reverse(), ...top.slice(1, -1).reverse().map((r) => r[0])];
+      for (let i = 0; i < rim.length; i++) {
+        const a = rim[i], b = rim[(i + 1) % rim.length], q = [[a[0], a[1], a[2] - t], [b[0], b[1], b[2] - t], b, a];
+        s.quad(...(flip ? q.reverse() : q), k);
       }
     },
     /** Tapered n-sided bar between two points; `round` shades it as a cylinder. */
@@ -595,22 +758,12 @@ function sculptor(THREE) {
     vault(u0, u1, v0, v1, y, rise, k, n = 8) {
       const Y = (t) => y + 1 + rise * Math.sin(Math.PI * t), V = (t) => v0 + (v1 - v0) * t;
       s.box(u0, u1, v0, v1, y, y + 1, k);
+      s.grid(Array.from({ length: n + 1 }, (_, i) => [[u0, V(i / n), Y(i / n)], [u1, V(i / n), Y(i / n)]]), () => k);
       for (let i = 0; i < n; i++) {
         const a = i / n, b = (i + 1) / n;
-        s.quad([u0, V(a), Y(a)], [u1, V(a), Y(a)], [u1, V(b), Y(b)], [u0, V(b), Y(b)], k);
         s.quad([u1, V(a), y + 1], [u1, V(b), y + 1], [u1, V(b), Y(b)], [u1, V(a), Y(a)], k);
         s.quad([u0, V(b), y + 1], [u0, V(a), y + 1], [u0, V(a), Y(a)], [u0, V(b), Y(b)], k);
       }
-    },
-    /** Sloping roof slab with walls dropped below it: corners counter-clockwise, one top height each. */
-    wing(p, y, t, k) {
-      const top = (i) => y[i], low = (i) => y[i] - t;
-      s.skin(p, low, p, top, k);
-      s.quad(...p.map((q, i) => [...q, y[i]]), k);
-      s.quad(...p.map((q, i) => [...q, y[i] - t]).reverse(), k);
-      const c = [0, 1].map((a) => p.reduce((m, q) => m + q[a] / p.length, 0));
-      const inner = p.map((q) => [c[0] + (q[0] - c[0]) * 0.9, c[1] + (q[1] - c[1]) * 0.9]);
-      s.skin(inner, () => 11, inner, low, '#a9bcc2');
     },
     /** Pointed Gothic window on a wall facing ±u at u = e (d = ±1), centred on v. */
     lancetU(e, d, v, y0, y1, w, k, frame, bars) { lancet((x, y, o) => [e + d * o, v + d * x, y], y0, y1, w, k, frame, bars); },
@@ -621,7 +774,7 @@ function sculptor(THREE) {
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-      g.setAttribute('glass', new THREE.Float32BufferAttribute(gla, 1));
+      g.setAttribute('glass', new THREE.Float32BufferAttribute(gla, 2));
       g.computeBoundingSphere();
       return g;
     },
