@@ -34,7 +34,7 @@ const TYPES = [
   { name: 'bus', length: 12, width: 2.55, wheel: 0.48, share: 0, build: buildBus },
 ];
 const BUS = TYPES[3];
-const PAINT = ['#e9eaea', '#e9eaea', '#1b1d20', '#1b1d20', '#6d7278', '#6d7278', '#a9adb1', '#a9adb1', '#22364f', '#7d1f1f', '#3d4a3c', '#b8a98c'];
+const PAINT = ['#e9eaea', '#e9eaea', '#24272b', '#24272b', '#6d7278', '#6d7278', '#a9adb1', '#a9adb1', '#2a4468', '#7d1f1f', '#3d4a3c', '#b8a98c'];
 const BUS_PAINT = ['#2f8f83', '#e6e2d6', '#c9862b'];
 
 export default {
@@ -97,7 +97,7 @@ export default {
         speed: lane.speed * 0.7, cruise: 0.85 + random() * 0.25,
         side: random() < 0.5 ? -1 : 1,             // which lane of a wide one-way road
         paint: new ctx.THREE.Color(paint[Math.floor(random() * paint.length)]),
-        x: p.x, y: 0, z: p.z, heading: null, pitch: 0, braking: 0,
+        x: p.x, y: 0, z: p.z, heading: null, pitch: 0, tilt: 0, braking: 0,
         held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
         roll: random() * 6, blink: 0, grow: anywhere ? 1 : 0,
         bikeWait: 0, dodge: 0,                     // dodge: metres to the right of the normal path
@@ -304,7 +304,13 @@ export default {
         else v.heading += wrap(h - v.heading) * Math.min(1, dt * 9);
         v.pitch = -Math.atan2(ya - yb, l);
       } else if (v.heading === null) v.heading = 0;
-      v.x -= Math.cos(v.heading) * v.dodge; v.z += Math.sin(v.heading) * v.dodge;
+      const cos = Math.cos(v.heading), sin = Math.sin(v.heading);
+      v.x -= cos * v.dodge; v.z += sin * v.dodge;
+      // Lean with streets that slope sideways, so that no wheel sinks into the asphalt or hangs over it.
+      const w = v.type.width * 0.42;
+      const yl = ctx.heightAt(v.x + cos * w, v.z - sin * w), yr = ctx.heightAt(v.x - cos * w, v.z + sin * w);
+      v.tilt = Math.atan2(yl - yr, 2 * w);
+      v.y = Math.max(ya + yb, yl + yr) / 2 + lift;
     }
 
     // ---------- collisions with the bike
@@ -693,14 +699,49 @@ function reversed(xz) {
 
 // ====================================================================== models: one draw call per type
 
+/** The patch of road in front of each vehicle that its headlights light up. One draw call, only when dark. */
+function createBeams(ctx) {
+  const { THREE } = ctx, LENGTH = 11, N = 6;
+  const pos = [], col = [], index = [];
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) {
+    const along = i / N, across = (j / N) * 2 - 1;
+    pos.push(across * (0.9 + 1.7 * along), 0, along * LENGTH);
+    const g = Math.min(1, along * 5) * (1 - along) ** 1.3 * (1 - across * across);
+    col.push(g, g * 0.88, g * 0.66);
+    if (i < N && j < N) { const a = i * (N + 1) + j; index.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(index);
+  const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({
+    vertexColors: true, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  }), MAX_VEHICLES);
+  m.name = 'traffic-beams';
+  m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  m.count = 0; m.visible = false; m.frustumCulled = false;
+  ctx.scene.add(m);
+  return m;
+}
+
 function createFleet(ctx) {
   const { THREE } = ctx;
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
   // part: see PAINTED etc. below. motion (per vehicle): brake 0..1, wheel angle, indicator -1/0/1.
+  const night = ctx.sky?.uniforms?.night ?? { value: 0 };
   material.onBeforeCompile = (sh) => {
+    sh.uniforms.uNight = night;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float part;\nattribute vec2 hub;\nattribute vec3 motion;')
+      .replace('#include <common>', '#include <common>\nattribute float part;\nattribute vec2 hub;\nattribute vec3 motion;\nvarying float vGloss;\nvarying vec3 vLamp;\nuniform float uNight;')
       .replace('#include <color_vertex>', `#include <color_vertex>
+        vGloss = part == 3.0 ? 0.0 : 1.0;
+        vLamp = vec3(0.0); // light given off, on top of what the sun and sky do
+        if (part == 6.0) vLamp = vec3(1.0, 0.9, 0.7) * 1.6 * uNight;
+        if (part == 2.0) vLamp = vec3(0.9, 0.03, 0.02) * (0.35 * uNight + (0.25 + 0.6 * uNight) * motion.x);
+        if (part == 4.0) vLamp = vec3(1.0, 0.4, 0.03) * (motion.z > 0.5 ? 0.3 + 0.7 * uNight : 0.0);
+        if (part == 5.0) vLamp = vec3(1.0, 0.4, 0.03) * (motion.z < -0.5 ? 0.3 + 0.7 * uNight : 0.0);
+        if (part == 7.0) vLamp = (color.r > 0.5 ? vec3(1.0, 0.45, 0.05) : vec3(0.5, 0.42, 0.28)) * uNight;
         if (part != 1.0) vColor.rgb = color.rgb;
         if (part == 2.0) vColor.rgb *= 0.35 + 2.2 * motion.x;
         if (part == 4.0) vColor.rgb *= motion.z > 0.5 ? 2.5 : 0.3;
@@ -711,6 +752,17 @@ function createFleet(ctx) {
           vec2 d = transformed.yz - hub;
           transformed.yz = hub + vec2(c * d.x - s * d.y, s * d.x + c * d.y);
         }`);
+    // Lacquer and glass mirror the sky. Using the hemisphere light keeps it right at night and in rain.
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vGloss;\nvarying vec3 vLamp;')
+      .replace('#include <opaque_fragment>', `
+        outgoingLight += vLamp;
+        #if NUM_HEMI_LIGHTS > 0
+          vec3 eye = normalize(vViewPosition);
+          float fresnel = 0.02 + 0.4 * pow(1.0 - saturate(dot(normal, eye)), 4.0);
+          outgoingLight += vGloss * fresnel * RECIPROCAL_PI * getHemisphereLightIrradiance(hemisphereLights[0], reflect(-eye, normal));
+        #endif
+        #include <opaque_fragment>`);
   };
   const meshes = new Map();
   for (const type of TYPES) {
@@ -729,15 +781,20 @@ function createFleet(ctx) {
     ctx.scene.add(m);
     meshes.set(type, m);
   }
+  const beams = createBeams(ctx);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ');
-  const pos = new THREE.Vector3(), size = new THREE.Vector3();
+  const pos = new THREE.Vector3(), size = new THREE.Vector3(), shift = new THREE.Matrix4();
   return {
     draw(vehicles) {
       for (const m of meshes.values()) m.count = 0;
+      const dark = beams.visible = night.value > 0.05;
+      beams.material.opacity = 0.5 * night.value;
+      beams.count = 0;
       for (const v of vehicles) {
         const m = meshes.get(v.type), i = m.count++;
-        R.set(v.pitch, v.heading, 0);
+        R.set(v.pitch, v.heading, v.tilt);
         m.setMatrixAt(i, M.compose(pos.set(v.x, v.y, v.z), Q.setFromEuler(R), size.setScalar(Math.max(v.grow, 0.01))));
+        if (dark) beams.setMatrixAt(beams.count++, M.multiply(shift.makeTranslation(0, 0.07, v.type.length / 2)));
         m.setColorAt(i, v.paint);
         m.geometry.attributes.motion.setXYZ(i, v.braking, v.roll, v.blink);
       }
@@ -747,11 +804,15 @@ function createFleet(ctx) {
           a.clearUpdateRanges(); a.addUpdateRange(0, m.count * n); a.needsUpdate = true;
         }
       }
+      if (beams.count) {
+        const a = beams.instanceMatrix;
+        a.clearUpdateRanges(); a.addUpdateRange(0, beams.count * 16); a.needsUpdate = true;
+      }
     },
   };
 }
 
-const PAINTED = 1, BRAKE_LIGHT = 2, WHEEL = 3, BLINK_RIGHT = 4, BLINK_LEFT = 5; // 0 = fixed colour
+const PAINTED = 1, BRAKE_LIGHT = 2, WHEEL = 3, BLINK_RIGHT = 4, BLINK_LEFT = 5, HEADLIGHT = 6, LIT = 7; // 0 = fixed colour
 const GLASS = 0x1a2329, RUBBER = 0x141416, TRIM = 0x26282b, HUB = 0x9a9da0, LAMP = 0xfff4d8, RED = 0xb0120c, PLATE = 0xe8e8e2, AMBER = 0xff8a10, SPOKE = 0x3a3c3f;
 
 /** Collects flat-shaded triangles. Models face +z, stand on y = 0, x = left. */
@@ -807,7 +868,7 @@ class ModelBuilder {
 
 function lights(m, L, W, y, h) {
   for (const s of [-1, 1]) {
-    m.box(s * (W / 2 - 0.26), y, L / 2 - 0.02, 0.36, h, 0.08, LAMP);
+    m.box(s * (W / 2 - 0.26), y, L / 2 - 0.02, 0.36, h, 0.08, LAMP, HEADLIGHT);
     m.box(s * (W / 2 - 0.2), y + 0.06, -L / 2 + 0.02, 0.26, h + 0.06, 0.08, RED, BRAKE_LIGHT);
     const side = s < 0 ? BLINK_RIGHT : BLINK_LEFT; // right = -x when facing +z
     m.box(s * (W / 2 - 0.04), y, L / 2 - 0.05, 0.1, h, 0.12, AMBER, side).box(s * (W / 2 - 0.04), y + 0.06, -L / 2 + 0.05, 0.1, h + 0.06, 0.12, AMBER, side);
@@ -848,14 +909,14 @@ function buildBus(m) {
   const L = 12, W = 2.55, f = L / 2;
   m.frustum([-f, f, W, 0.28], [-f, f, W, 0.5], TRIM);
   m.frustum([-f, f, W, 0.5], [-f, f, W, 1.15], 0xffffff, PAINTED);
-  m.frustum([-f + 0.02, f, W - 0.04, 1.15], [-f + 0.05, f - 0.12, W - 0.08, 2.5], GLASS);
+  m.frustum([-f + 0.02, f, W - 0.04, 1.15], [-f + 0.05, f - 0.12, W - 0.08, 2.5], GLASS, LIT);
   m.frustum([-f, f - 0.1, W, 2.5], [-f + 0.1, f - 0.25, W - 0.25, 3.0], 0xffffff, PAINTED);
   m.box(0, 3.08, -1.5, 1.7, 0.2, 4.5, 0xc4c6c6); // roof unit
   for (const s of [-1, 1]) for (const z of [-5.75, -4.1, -2.4, -0.7, 1.0, 2.7, 4.4])
     m.box(s * (W / 2 - 0.03), 1.83, z, 0.05, 1.36, 0.14, TRIM);
   // Doors on the kerb side (right = -x when facing +z).
   for (const z of [5.05, 0.15, -3.3]) m.box(-W / 2, 1.4, z, 0.05, 2.0, 1.2, GLASS).box(-W / 2 - 0.02, 1.4, z, 0.05, 2.0, 0.05, HUB);
-  m.box(0, 2.68, f - 0.1, 1.7, 0.26, 0.1, 0xffa21f); // destination sign
+  m.box(0, 2.68, f - 0.1, 1.7, 0.26, 0.1, 0xffa21f, LIT); // destination sign
   lights(m, L, W, 0.72, 0.2);
   return m.wheels(W / 2 + 0.01, [-3.2, 3.3], 0.48);
 }
