@@ -100,7 +100,7 @@ export default {
         x: p.x, y: 0, z: p.z, heading: null, pitch: 0, tilt: 0, braking: 0,
         held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
         roll: random() * 6, blink: 0, grow: anywhere ? 1 : 0,
-        bikeWait: 0, dodge: 0,                     // dodge: metres to the right of the normal path
+        bikeWait: 0, squeeze: 0, dodge: 0,               // dodge: metres to the right of the normal path
       };
       insertVehicle(lane, v);
       vehicles.push(v);
@@ -214,6 +214,7 @@ export default {
         if (v.speed > vt && v.speed * v.speed - vt * vt > 2 * 2.2 * Math.max(0, toEnd - 4)) a = Math.min(a, -BRAKE);
       }
 
+      let room = lead.speed > 3 ? Infinity : lead.gap; // how far we get before we have to stop
       // Junction: stop at the line unless it is ours.
       const line = toEnd - lane.stopBack - v.type.length / 2;
       if (next && line < (v.speed * v.speed) / (2 * 2.2) + 8) {
@@ -222,7 +223,7 @@ export default {
           if (!lane.internal && lane.to.crossing && !lane.to.crossing.signal && lane.cls.rank < 6 && random() < (lane.cls.rank <= 2 ? 0.5 : 0.18)) v.wait = 0.8 + random() * 2.2;
         }
         if (v.wait > 0 && v.speed < 1.2) v.wait -= dt;
-        if (!mayEnter(v) && line > -v.type.length / 2 - 2) a = Math.min(a, follow(v, line + MIN_GAP, 0, desired));
+        if (!mayEnter(v) && line > -v.type.length / 2 - 2) { a = Math.min(a, follow(v, line + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, line)); }
       }
 
       // Buses serve the stops along the way.
@@ -260,7 +261,25 @@ export default {
         }
       }
 
-      if (!forBike) { v.bikeWait = 0; v.dodge -= Math.sign(v.dodge) * Math.min(Math.abs(v.dodge), v.speed * 0.15 * dt); }
+      // Trams always go first.
+      v.squeeze = 0;
+      if (tracks) {                                // never queue on top of the rails
+        let base = -v.s - v.type.length / 2;       // from our front bumper to the start of the lane
+        for (let i = -1; i < Math.min(2, v.route.length) && base < 40; i++) {
+          const l = i < 0 ? lane : v.route[i];
+          for (const [at, half] of l.trackCrossings ??= tracks.crossings(l)) {
+            const d = base + at - half;
+            if (d > 0 && d < (v.speed * v.speed) / (2 * 2.2) + 8 && room < d + 2 * half + v.type.length + 0.5) a = Math.min(a, follow(v, d + 0.5, 0, desired));
+          }
+          base += l.length;
+        }
+      }
+      if (rails.length) {
+        const free = trackAhead(v, Math.min(45, (v.speed * v.speed) / (2 * 2.2) + 10));
+        if (free < Infinity) a = Math.min(a, follow(v, free, 0, desired));
+      }
+
+      if (!forBike) { v.bikeWait = 0; const d = v.squeeze - v.dodge; v.dodge += Math.sign(d) * Math.min(Math.abs(d), v.speed * (d > 0 ? 0.2 : 0.15) * dt); }
 
       a = Math.max(-8, Math.min(ACCEL, a));
       v.speed = Math.max(0, v.speed + a * dt);
@@ -287,6 +306,59 @@ export default {
         v.s -= v.lane.length; v.prev = v.lane; v.lane = n; v.paused = false; v.wait = 0; v.stopDone = null;
         insertVehicle(n, v);
       }
+    }
+
+    // ---------- trams
+    let tracks = null;                             // where lanes cross the tram network, see createTracks
+    let rails = [];                                // per tram nearby: the track it covers now and in the next seconds
+    const ahead = { x: 0, z: 0 };
+    function watchTrams() {
+      rails = [];
+      if (!tracks && ctx.trams?.network) tracks = createTracks(ctx.trams.network.edges);
+      for (const t of ctx.trams?.list || []) {
+        if (t.state === 'away' || Math.hypot(t.x - focus.x, t.z - focus.z) > focus.r + 80) continue;
+        const pts = [];                            // x, z, direction x, z, 1 = the tram is there right now
+        for (const c of t.cars) if (c.visible && c.depth < 3) for (let o = -5; o <= 5; o += 2.5) pts.push(c.x + c.dx * o, c.z + c.dz * o, c.dx, c.dz, 1);
+        if (t.state === 'run' && t.speed > 0.5 && pts.length) trackPoints(t, 4 + t.speed * 4.5, pts);
+        if (pts.length) rails.push({ x: t.x, z: t.z, pts });
+      }
+    }
+
+    /** Free metres until v's path meets a tram, or track that a tram is about to use. Infinity = clear. */
+    function trackAhead(v, range) {
+      let best = Infinity;
+      for (const r of rails) {
+        if (Math.abs(r.x - v.x) > 120 || Math.abs(r.z - v.z) > 120) continue;
+        const p = r.pts, reach = v.type.width / 2 + 1.75, front = v.type.length / 2;
+        let near = false;
+        for (let k = 0; k < p.length && !near; k += 5) near = Math.abs(p[k] - v.x) < range + front + 4 && Math.abs(p[k + 1] - v.z) < range + front + 4;
+        if (!near) continue;
+        let px = v.x, pz = v.z;
+        for (let d = 0; d < Math.min(range, best); d += 1.5) {
+          pointAhead(v, front + d, ahead);
+          const hx = ahead.x - px, hz = ahead.z - pz, l = Math.hypot(hx, hz) || 1;
+          px = ahead.x; pz = ahead.z;
+          let now = false, soon = false;
+          for (let k = 0; k < p.length; k += 5) {
+            const dx = p[k] - px, dz = p[k + 1] - pz;
+            if (dx * dx + dz * dz > reach * reach) continue;
+            const along = (hx * p[k + 2] + hz * p[k + 3]) / l;
+            if (along < -0.85) {                   // oncoming, on a track close to our lane: keep further right
+              const right = (dx * hz - dz * hx) / l;
+              if (right > -0.4) v.squeeze = Math.max(v.squeeze, Math.min(1.8, reach - right));
+              continue;
+            }
+            if (p[k + 4]) now = true;
+            else soon = soon || Math.abs(along) < 0.8; // sharing the street with it is fine, crossing is not
+          }
+          if (now) { best = Math.min(best, d - 0.5); break; }
+          if (soon) {
+            if (d < 1) break;                      // already on the track: get off it
+            best = Math.min(best, d - 0.5); break;
+          }
+        }
+      }
+      return best;
     }
 
     // ---------- pose
@@ -348,6 +420,7 @@ export default {
         seeded = true;
       } else for (let i = 0; i < 4 && vehicles.length < target; i++) trySpawn(false);
 
+      watchTrams();
       for (const v of vehicles) if (!v.gone) drive(v, dt);
 
       close = [];
@@ -583,6 +656,75 @@ function isGreen(signal, lane, time) {
   const t = (time + signal.offset) % cycle;
   const main = Math.abs(Math.cos(lane.endDir - signal.axis)) > 0.707;
   return main ? t < SIGNAL_GREEN : t > cycle / 2 && t < cycle / 2 + SIGNAL_GREEN;
+}
+
+/** Finds where car lanes cross tram tracks. Lanes are looked up once, the first time someone drives there. */
+function createTracks(edges) {
+  const CELL = 40, grid = new Map(), key = (i, j) => i * 100003 + j;
+  const cells = (ax, az, bx, bz, fn) => {
+    for (let i = Math.floor(Math.min(ax, bx) / CELL); i <= Math.floor(Math.max(ax, bx) / CELL); i++)
+      for (let j = Math.floor(Math.min(az, bz) / CELL); j <= Math.floor(Math.max(az, bz) / CELL); j++) fn(key(i, j));
+  };
+  for (const { pts: p, tunnel } of edges) if (!tunnel) for (let k = 0; k < p.length - 2; k += 2) {
+    const seg = [p[k], p[k + 1], p[k + 2], p[k + 3]];
+    cells(...seg, (c) => { if (grid.has(c)) grid.get(c).push(seg); else grid.set(c, [seg]); });
+  }
+  return {
+    /** [[metres along the lane, half the length of lane the tram needs], ...] */
+    crossings(lane) {
+      const out = [], { xz, cum } = lane;
+      if (lane.bridge) return out;
+      for (let i = 0; i < cum.length - 1; i++) {
+        const ax = xz[2 * i], az = xz[2 * i + 1], dx = xz[2 * i + 2] - ax, dz = xz[2 * i + 3] - az, l = Math.hypot(dx, dz);
+        if (l) cells(ax, az, ax + dx, az + dz, (c) => {
+          for (const [px, pz, qx, qz] of grid.get(c) || []) {
+            const ex = qx - px, ez = qz - pz, el = Math.hypot(ex, ez), cross = dx * ez - dz * ex, sin = Math.abs(cross) / (l * el);
+            if (!(sin > 0.5)) continue;            // running along the street, not across it
+            const t = ((px - ax) * ez - (pz - az) * ex) / cross, u = ((px - ax) * dz - (pz - az) * dx) / cross;
+            if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+            const at = cum[i] + t * l;
+            if (!out.some((o) => Math.abs(o[0] - at) < 0.5)) out.push([at, 2.4 / sin]);
+          }
+        });
+      }
+      out.sort((a, b) => a[0] - b[0]);
+      // Double track counts as one crossing: there is no room to wait in between.
+      for (let i = out.length - 1; i > 0; i--) {
+        const [a, ah] = out[i - 1], [b, bh] = out[i];
+        if (b - bh - a - ah < 7) { const from = Math.min(a - ah, b - bh), to = Math.max(a + ah, b + bh); out.splice(i - 1, 2, [(from + to) / 2, (to - from) / 2]); }
+      }
+      return out;
+    },
+  };
+}
+
+/** Adds the next `range` metres of a tram's track to pts, a point every 2.5 m. */
+function trackPoints(t, range, pts) {
+  let base = 0, next = t.s + 2.5;
+  for (const e of t.path) {
+    const p = e.pts, c = e.cum;
+    for (let k = 1; k < c.length && next <= t.s + range; k++) {
+      const l = c[k] - c[k - 1], dx = (p[2 * k] - p[2 * k - 2]) / l, dz = (p[2 * k + 1] - p[2 * k - 1]) / l;
+      for (; next <= base + c[k] && next <= t.s + range; next += 2.5) {
+        const o = next - base - c[k - 1];
+        if (o >= 0) pts.push(p[2 * k - 2] + dx * o, p[2 * k - 1] + dz * o, dx, dz, 0);
+      }
+    }
+    base += e.len;
+    if (base > t.s + range) return;
+  }
+}
+
+/** Point on the way v will take, d metres in front of its middle. */
+function pointAhead(v, d, out) {
+  let s = v.s + d;
+  if (s < v.lane.length) return pathPoint(v, s, out);
+  s -= v.lane.length;
+  let lane = v.route[0] || v.lane;
+  for (let i = 1; s > lane.length && i < v.route.length; i++) { s -= lane.length; lane = v.route[i]; }
+  pointOnLane(lane, Math.min(s, lane.length), v.side, E);
+  out.x = E.x; out.z = E.z;
+  return out;
 }
 
 /** Lane queues are ordered front-most vehicle first. */

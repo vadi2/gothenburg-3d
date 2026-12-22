@@ -37,6 +37,40 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    don't burn time probing — work with what's reachable and note the gap in the PR.
 7. Work silently: do not message other sessions. Your PR is your report.
 
+## Standing instructions from the owner
+These replace messages to each session. Merging `main` at the start of a round brings the latest version: re-read this section then.
+- **Work autonomously.** Don't ask the owner questions or wait for answers; make the sensible choice and note it in the PR.
+- **Merge your own PRs** as soon as build, smoke and CI pass. If auto-merge is available
+  (`gh api repos/vadi2/gothenburg-3d --jq .allow_auto_merge` says `true`), switch it on when you open the PR:
+  `gh api -X PUT repos/vadi2/gothenburg-3d/pulls/<number>/ccr/auto_merge -f merge_method=squash`.
+- **Don't wait for CI** by polling or sleeping: every look re-reads your whole context. Start the next piece of work, or end your turn.
+- **At most two open PRs each.** Land them before opening more, and base PRs on `main` rather than on each other.
+- **A permission check refused something?** Don't work around it. Add "Ready to merge: tests pass" to the PR if that is what
+  is left, and carry on with other work.
+- **A test that also fails on `main` is T22's to fix.** Check open PRs, note it in yours, and don't write a second fix.
+- **Finished areas:** T11 (wires), T12 (boats), T19 (map & HUD) and T20 (audio) land their open PRs and start no new rounds,
+  whatever the usage gate says.
+- Keep your working state in a file in your scratchpad, and re-read it after a compaction.
+
+## The target: cinematic
+The owner wants the finished game to look like a frame from a film. Judge every screenshot against that, not against other
+browser games. Reviewed at street level on 22 December, these are the biggest gaps, with who leads on each:
+- **The final image (T18):** no ambient occlusion, bloom, colour grading or depth of field yet. Build one post-processing
+  chain in `src/core/`, plus an environment map from the sky that materials can reflect.
+- **Materials (whoever owns the surface):** nearly everything is matte `MeshLambertMaterial`. Once the environment map is on
+  `main`, move glass, metal, wet ground, water, paint and stone to physically based materials with real roughness. Break up
+  flat colour with wear, dirt, joints and variation, above all on the ground (T01, T16) and facades (T07).
+- **People (T13) and trees (T02):** they fill the frame at street level and still read as toys. Work on natural proportions,
+  faces, hair, cloth folds and gait; branches, leaf clusters and irregular crowns.
+- **Light and air (T18):** soft contact shadows, bounce light in narrow streets, haze with depth, low sun through the trees.
+- **Camera (T21):** weight, gentle lag, and framing that keeps the city in view.
+
+**Two quality levels.** *Standard* must stay smooth on a normal laptop and keeps the load time and frame budgets below.
+*Cinematic* may need a strong graphics card and larger downloads, and may later ship as a downloadable app. T06 owns the
+switch: `ctx.quality`, set in the game or with `?quality=cinematic`. Until that is on `main`, build for Standard.
+Expensive work goes behind the switch; it never slows Standard down. Compare both levels from the same camera in the PR.
+**Keep it portable:** build models as plain geometry with named materials, so they can be exported to glTF for another engine.
+
 ## Quality bar: "Done when" is the floor, not the target
 The owner wants a relentless pursuit of quality. After your job first works, keep going in rounds:
 1. **Look.** Take your own screenshots: street level while riding, close up, from above, from at least 3 places in the
@@ -48,5 +82,5 @@ in progress if it is ready, otherwise leave it as an open PR with a note, and en
 When your area has no real flaw left, widen it: new places on the map, other viewports, other times of day, cheaper
 code, better tests, or how your feature works together with the others. Do not make changes just to have a PR.
 At the start of each round merge the latest `main`: the city around your feature keeps changing.
-Quality includes speed: an improvement that costs noticeable load time or FPS is not finished until it is cheap.
+Quality includes speed: an improvement that costs noticeable load time or FPS is not finished until it is cheap (Standard level).
 Never claim something you did not check, and never loosen a test to make it pass.
