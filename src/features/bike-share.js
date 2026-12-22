@@ -189,11 +189,16 @@ function createPlacer(ctx, points, segments) {
     return { slope, tilt, base, rise: base - low };
   }
 
-  /** Soft cost: standing across a footway. */
+  /** Soft cost: standing on a footway. Much more if nobody could ride past, because the rack is solid. */
   function onPath(s, paths) {
-    const at = [-1, 0, 1].map((a) => [s.x + s.ux * a * HALF_LEN, s.z + s.uz * a * HALF_LEN]);
-    for (const p of paths) if (at.some(([x, z]) => within(x, z, p.xz, p.width / 2 + HALF_DEPTH + 0.2))) return p.bridge ? 60 : 6; // bridge decks are raised
-    return 0;
+    const at = [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1].map((a) => [s.x + s.ux * a * HALF_LEN, s.z + s.uz * a * HALF_LEN]);
+    const touches = (p, r) => at.some(([x, z]) => within(x, z, p.xz, r));
+    let cost = 0;
+    for (const p of paths) {
+      if (!touches(p, p.width / 2 + HALF_DEPTH + 0.2)) continue;
+      cost = Math.max(cost, p.bridge ? 60 : touches(p, HALF_DEPTH + 0.4) ? 40 : 6); // bridge decks are raised
+    }
+    return cost;
   }
 
   /** The whole rack is off every carriageway and track, and outside buildings, water and other racks. */

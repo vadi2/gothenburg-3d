@@ -256,6 +256,28 @@ function setupRobot() {
     return { runs, metres: Math.round(metres), blockedMetres: Math.round(blockedM), graphNodes: nx.length, reachableNodes: main.length };
   };
 
+  /** Street furniture and trees standing on a rideable centreline (ctx.postAt, see features/posts.js). */
+  R.scanPosts = () => {
+    const seen = new Map();
+    if (!ctx.postAt) return [];
+    for (const seg of R.roads) {
+      if (!rideable(seg)) continue;
+      for (let i = 0; i + 3 < seg.xz.length; i += 2) {
+        const [x0, z0, x1, z1] = [seg.xz[i], seg.xz[i + 1], seg.xz[i + 2], seg.xz[i + 3]], l = Math.hypot(x1 - x0, z1 - z0);
+        if (l < 0.1) continue;
+        const dx = (x1 - x0) / l, dz = (z1 - z0) / l, n = Math.ceil(l / 0.4);
+        for (let k = 0; k <= n; k++) {
+          const x = x0 + ((x1 - x0) * k) / n, z = z0 + ((z1 - z0) * k) / n;
+          const c = ctx.postAt(x, z, 0.3, dx, dz) || ctx.postAt(x, z, 0.3, -dx, -dz);
+          if (!c) continue;
+          const id = `${c.kind},${Math.round(c.x / 4)},${Math.round(c.z / 4)}`; // a shelter is hit at many points
+          if (!seen.has(id)) seen.set(id, { x: r1(x), z: r1(z), kind: c.kind, street: seg.name || streetAt(x, z).street, road: { cls: seg.cls, bridge: !!seg.bridge, level: seg.level || 0, dist: 0 } });
+        }
+      }
+    }
+    return [...seen.values()];
+  };
+
   const visited = new Set();
   /** One robot: land at a random spot, ride to random destinations for `seconds` of game time. */
   R.ride = ({ id, seconds, seed }) => {
@@ -460,6 +482,7 @@ try {
     for (const v of await page.evaluate(() => window.__robot.visited())) visited.add(v);
     if (page !== firstPage) await page.close();
   }));
+  const posts = await firstPage.evaluate(() => window.__robot.scanPosts()); // last: trees and furniture arrive after boot
 
   riders.sort((p, q) => p.id - q.id);
   const stuck = cluster(riders.flatMap((r) => r.stuck), (f) => [f.hitX, f.hitZ]);
@@ -469,7 +492,7 @@ try {
   const blockedRoads = scan.runs.sort((p, q) => score(q) - score(p));
   const water = cluster(riders.flatMap((r) => r.water), (f) => [f.x, f.z]);
   const landing = cluster(riders.flatMap((r) => r.landing), (f) => [f.x, f.z]);
-  for (const f of [...stuck, ...blockedRoads, ...water, ...landing]) f.url = `?ride&x=${f.x}&z=${f.z}`;
+  for (const f of [...stuck, ...blockedRoads, ...water, ...landing, ...posts]) f.url = `?ride&x=${f.x}&z=${f.z}`;
 
   const sum = (k) => riders.reduce((n, r) => n + r[k], 0);
   const report = {
@@ -480,9 +503,9 @@ try {
       trips: sum('trips'), arrived: sum('arrived'), bumps: sum('bumps'), trafficWaits: sum('waits'), tiles100mVisited: visited.size,
       stuckPlaces: stuck.length, stuckUnrecovered: stuck.filter((f) => f.unrecovered).length, stuckWedged: stuck.filter((f) => f.wedged).length, stuckPerKm: +(sum('metres') ? riders.reduce((n, r) => n + r.stuck.length, 0) / (sum('metres') / 1000) : 0).toFixed(2),
       stuckByCause: count(stuck), inWater: water.length, blockedLandings: landing.length,
-      roadKmChecked: Math.round(scan.metres / 1000), blockedRoadRuns: blockedRoads.length, blockedRoadMetres: scan.blockedMetres, blockedRoadsByCause: count(blockedRoads),
+      roadKmChecked: Math.round(scan.metres / 1000), blockedRoadRuns: blockedRoads.length, blockedRoadMetres: scan.blockedMetres, blockedRoadsByCause: count(blockedRoads), postsOnRoads: posts.length, postsByKind: count(posts, 'kind'),
     },
-    causes: CAUSES, gameErrors: [...pageErrors], stuck, blockedRoads, water, landing,
+    causes: CAUSES, gameErrors: [...pageErrors], stuck, blockedRoads, water, landing, posts,
     riders: riders.map(({ stuck: s, water: w, landing: l, ...r }) => ({ ...r, stuck: s.length, water: w.length, landing: l.length })),
   };
 
@@ -515,9 +538,9 @@ function cluster(list, at) {
   }
   return out;
 }
-function count(list) {
+function count(list, key = 'cause') {
   const m = {};
-  for (const f of list) m[f.cause] = (m[f.cause] || 0) + 1;
+  for (const f of list) m[f[key]] = (m[f[key]] || 0) + 1;
   return Object.fromEntries(Object.entries(m).sort((p, q) => q[1] - p[1]));
 }
 function summarise(r) {
@@ -529,7 +552,8 @@ function summarise(r) {
     `- Stuck places: **${s.stuckPlaces}** (${s.stuckUnrecovered} could not be passed even after backing up and steering around, ${s.stuckWedged} trapped the bike so that only R helps), ${s.stuckPerKm} per km`,
     `- Waited behind traffic: ${s.trafficWaits} times (not counted as stuck unless it lasted 15 s)`,
     `- In open water: **${s.inWater}**, landings inside a collider: **${s.blockedLandings}**`,
-    `- Colliders across a street: **${s.blockedRoadRuns}** runs, ${s.blockedRoadMetres} m of ${s.roadKmChecked} km`, '');
+    `- Colliders across a street: **${s.blockedRoadRuns}** runs, ${s.blockedRoadMetres} m of ${s.roadKmChecked} km`,
+    `- Posts, trees and street furniture on a road's centreline: **${s.postsOnRoads}** ${JSON.stringify(s.postsByKind)}`, '');
   if (r.gameErrors.length) L.push('Game errors:', ...r.gameErrors.map((e) => `- ${e}`), '');
   L.push('| Cause | Stuck | Blocked road runs | Meaning |', '|---|---|---|---|');
   for (const c of Object.keys(CAUSES)) if (s.stuckByCause[c] || s.blockedRoadsByCause[c]) L.push(`| ${c} | ${s.stuckByCause[c] || 0} | ${s.blockedRoadsByCause[c] || 0} | ${CAUSES[c]} |`);
