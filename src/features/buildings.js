@@ -26,8 +26,12 @@ const PALETTE = {
   [PLAIN]: ['#8f3a2d', '#8d8375', '#a49a88', '#6f7468', '#b5ab97'],
 };
 const BRICK = ['#9c6a57', '#8c5b4b', '#ab7a60', '#c4a673', '#cbb184', '#84574b']; // red and Gothenburg-yellow brick
-const TILE_ROOF = ['#9c6350', '#8d5a49', '#835246', '#6e4a40', '#55504d'];
+const TILE_ROOF = ['#84452f', '#773c2a', '#6b3828', '#5a352c', '#403c3a'];
 const METAL_ROOF = ['#4a4d50', '#3f4346', '#5b5f61', '#7a4438', '#84a794'];
+
+// How far the roof reaches out over the walls, in metres.
+const EAVES = { [LANDSHOVDING]: 0.5, [STONE]: 0.35, [LAMELLA]: 0.45, [WOOD]: 0.4, [CHURCH]: 0.35 };
+const SOFFIT = '#d9d4c6';
 
 const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
 const SHEDS = new Set(['garage', 'garages', 'shed', 'shelter', 'carport', 'hut', 'roof', 'kiosk', 'service', 'toilets', 'boathouse', 'greenhouse']);
@@ -54,7 +58,7 @@ export default {
   name: 'buildings',
   order: 10,
   async init(ctx) {
-    const { THREE } = ctx;
+    const { THREE } = ctx, SRGB = THREE.SRGBColorSpace;
     const { buildings } = await ctx.load('buildings');
     ctx.progress('Raising buildings', 0.5);
     const mat = facadeMaterial(THREE);
@@ -69,6 +73,7 @@ export default {
       if (list) list.push(bi); else tiles.set(key, [bi]);
     }
     const t = new TileBuffer();
+    const soffitCol = new THREE.Color(SOFFIT);
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
     let guessed = 0, pitched = 0;
 
@@ -103,8 +108,9 @@ export default {
       let brick = false;
       if (b.fc) {
         // OSM colours are often pure primaries; pull them towards something a painter would mix.
-        col.set(b.fc).getHSL(hsl);
-        col.setHSL(hsl.h, Math.min(hsl.s, 0.5), Math.min(0.82, Math.max(0.25, hsl.l)));
+        col.set(b.fc).getHSL(hsl, SRGB);
+        const lemon = hsl.h > 0.12 && hsl.h < 0.2; // pure yellow -> ochre
+        col.setHSL(lemon ? 0.115 : hsl.h, Math.min(hsl.s, 0.42), Math.min(0.82, Math.max(0.3, hsl.l * (hsl.s > 0.8 && hsl.l < 0.55 ? 0.75 : 1) + (lemon ? 0.2 : 0))), SRGB);
       } else {
         const p = style === STONE ? 0.3 : style === LAMELLA ? 0.55 : style === INDUSTRY ? 0.3 : 0;
         brick = j2 < p;
@@ -116,7 +122,12 @@ export default {
       if (roof.kind !== 'flat') pitched++;
       const roofStyle = roof.kind === 'flat' ? ROOF_FLAT
         : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY ? ROOF_METAL : ROOF_TILE;
-      if (b.rc) roofCol.set(b.rc);
+      if (b.rc) {
+        // Tagged colours are often read off sunlit aerial photos; our own sun brightens them once more.
+        roofCol.set(b.rc).getHSL(hsl, SRGB);
+        const copper = hsl.h > 0.25 && hsl.h < 0.55; // verdigris is pale and chalky, never emerald
+        roofCol.setHSL(hsl.h, Math.min(hsl.s, copper ? 0.18 : 0.42), copper ? Math.min(0.56, Math.max(0.42, hsl.l)) : Math.min(hsl.l, roofStyle === ROOF_FLAT ? 0.5 : 0.36), SRGB);
+      }
       else if (roofStyle === ROOF_FLAT) roofCol.set('#5e6266').offsetHSL(0, 0, (j - 0.5) * 0.08);
       else { const pal = roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF; roofCol.set(pal[Math.floor(j2 * pal.length)]); }
 
@@ -135,6 +146,10 @@ export default {
       // Churches get a single row of tall windows (two in towers).
       const floors = style === CHURCH ? (eaves > 18 ? 2 : 1) : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
       const seed = Math.floor(j3 * 255);
+
+      const ov = roof.kind !== 'flat' && area > 40 && EAVES[style] || 0;
+      const over = ov ? rings.map((r) => insetRing(r, -ov)) : NO_RINGS;
+      const eaveDrop = roof.kind === 'inset' ? Math.min(0.2, (ov * roof.rise) / roof.inset) : 0;
 
       // ---- walls
       t.setColor(col); t.setFac(style, seed, floors, (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0));
@@ -161,11 +176,41 @@ export default {
         }
       }
 
+      // ---- underside of the eaves: from a little below the wall top out to the edge of the roof
+      if (ov) { t.setColor(soffitCol); t.setFac(PLAIN, seed, 1, F_RAISED); }
+      for (let ri = 0; ri < over.length; ri++) {
+        const r = rings[ri], o = over[ri];
+        if (!o) continue;
+        const n = r.length;
+        for (let i = 0; i < n; i += 2) {
+          const k = (i + 2) % n;
+          const ax = r[i], ay = r[i + 1], dx = r[k] - ax, dy = r[k + 1] - ay;
+          const L = Math.hypot(dx, dy);
+          if (L < 0.01) continue;
+          const nx = (dy / L) * ov, ny = (-dx / L) * ov;
+          // Tilted outwards more than it really is, so that it catches the light bounced off the street.
+          t.setNormal((dy / L) * 0.95, -0.3, (dx / L) * 0.95);
+          const cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS, last = cuts.length - 1;
+          for (let q = 0; q < last; q++) {
+            const s0 = cuts[q], s1 = cuts[q + 1];
+            const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
+            const ox = q === 0 ? o[i] : px + nx, oy = q === 0 ? o[i + 1] : py + ny;
+            const wx = q === last - 1 ? o[k] : qx + nx, wy = q === last - 1 ? o[k + 1] : qy + ny;
+            const f = roof.planes;
+            t.vert(px, yE - 0.18 + (f ? roofAt(f, px, py) : 0), -py, L * s0, 4, L, 5);
+            t.vert(qx, yE - 0.18 + (f ? roofAt(f, qx, qy) : 0), -qy, L * s1, 4, L, 5);
+            t.vert(wx, yE + (f ? roofAt(f, wx, wy) : -eaveDrop), -wy, L * s1, 4.5, L, 5);
+            t.vert(ox, yE + (f ? roofAt(f, ox, oy) : -eaveDrop), -oy, L * s0, 4.5, L, 5);
+            t.quad();
+          }
+        }
+      }
+
       // ---- roof
       t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
       if (roof.planes) {
         for (let i = 0; i < roof.planes.length; i++) {
-          const poly = clipToPlane(outer, roof.planes, i);
+          const poly = clipToPlane(over[0] || outer, roof.planes, i);
           if (poly.length < 6) continue;
           const [a, c, d] = roof.planes[i];
           const g = Math.hypot(a, c), nl = Math.hypot(g, 1);
@@ -184,16 +229,17 @@ export default {
         let top = rings, yT = yE;
         if (roof.kind === 'inset') {
           top = roof.top; yT = yE + roof.rise;
-          const sl = Math.hypot(roof.inset, roof.rise);
           for (let q = 0; q < rings.length; q++) {
-            const r = rings[q], s = top[q], n = r.length;
+            const r = over[q] || rings[q], drop = over[q] ? eaveDrop : 0;
+            const run = roof.inset + (over[q] ? ov : 0), rise = roof.rise + drop, sl = Math.hypot(run, rise), y0 = yE - drop;
+            const s = top[q], n = r.length;
             for (let i = 0; i < n; i += 2) {
               const k = (i + 2) % n;
               const dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy) || 1;
-              t.setNormal((dy / L) * roof.rise / sl, roof.inset / sl, (dx / L) * roof.rise / sl);
+              t.setNormal((dy / L) * rise / sl, run / sl, (dx / L) * rise / sl);
               const along = (x, y) => ((x - r[i]) * dx + (y - r[i + 1]) * dy) / L;
-              t.vert(r[i], yE, -r[i + 1], 0, 0, 0, 0);
-              t.vert(r[k], yE, -r[k + 1], L, 0, 0, 0);
+              t.vert(r[i], y0, -r[i + 1], 0, 0, 0, 0);
+              t.vert(r[k], y0, -r[k + 1], L, 0, 0, 0);
               t.vert(s[k], yT, -s[k + 1], along(s[k], s[k + 1]), sl, 0, 0);
               t.vert(s[i], yT, -s[i + 1], along(s[i], s[i + 1]), sl, 0, 0);
               t.quad();
@@ -279,7 +325,7 @@ export default {
 
 // ---------------------------------------------------------------- footprint geometry (x east, y north)
 
-const NO_CUTS = [0, 1];
+const NO_CUTS = [0, 1], NO_RINGS = [];
 
 function signedArea(r) {
   let a = 0;
