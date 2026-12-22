@@ -125,7 +125,10 @@ function addNearbyLights(THREE, ctx, group, heads) {
     lights.forEach((l, k) => {
       const c = near[k];
       l.intensity = c ? CANDELA * ctx.sky.night * Math.min(1, Math.max(0, limit - c.d) / 6) : 0;
-      if (c) l.position.set(heads[c.i], heads[c.i + 1] - 0.35, heads[c.i + 2]);
+      if (c) { // a metre clear of the pole, or its top would burn out to white
+        const a = ((c.i / 3) * 2.399) % (Math.PI * 2);
+        l.position.set(heads[c.i] + Math.cos(a), heads[c.i + 1] - 0.5, heads[c.i + 2] - Math.sin(a));
+      }
     });
   });
 }
