@@ -343,7 +343,11 @@ function createMeshes(ctx, tiles, total) {
           reflectedLight.indirectDiffuse += ${morph ? '0.24' : '0.3 * vLeaf.w'} * directionalLights[0].color * BRDF_Lambert(diffuseColor.rgb);
         #endif`);
     // Sun flecks: the crown's shadow has gaps, larger than the drawn ones so they survive the shadow map's blur.
-    if (shadow) shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>', 'if (vLeaf.w > 0.5 && clump(vLeaf.xyz * 1.7) + clump(vLeaf.zxy * 2.3) < -0.85) discard;');
+    if (shadow) shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>', `
+      if (vLeaf.w > 0.5) {
+        float gap = clump(vLeaf.xyz * 1.7);
+        if (gap < -0.25 && gap + clump(vLeaf.zxy * 2.3) < -0.85) discard; // a clump is never below -0.6
+      }`);
   };
   const nearMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
   nearMaterial.onBeforeCompile = patch(false);
@@ -424,7 +428,9 @@ const crownShade = (y, y0, y1) => 0.8 + 0.34 * Math.max(0, Math.min(1, (y - y0) 
 /** Leaf clumps: one jittered blob per grid cell, each a little lighter or darker, with shade in the gaps. About -0.6..0.8. */
 const LEAVES = `varying vec4 vLeaf;
 float clump(vec3 p) {
-  vec3 c = floor(p), h = fract(sin(vec3(dot(c, vec3(12.7, 31.1, 7.4)), dot(c, vec3(26.9, 18.3, 24.6)), dot(c, vec3(11.3, 27.1, 12.4)))) * 437.5);
+  vec3 c = floor(p), h = fract(c * vec3(0.1031, 0.1030, 0.0973));
+  h += dot(h, h.yxz + 33.33);
+  h = fract((h.xxy + h.yxx) * h.zyx);
   float d = length(p - c - 0.3 - 0.4 * h);
   return smoothstep(0.55, 0.2, d) * (0.6 + 0.8 * h.x) - 0.6;
 }`;
