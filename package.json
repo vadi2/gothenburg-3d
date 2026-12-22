@@ -7,9 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 4173",
-    "smoke": "node tests/smoke.mjs",
     "robot": "node tests/robot-rider.mjs",
-    "docks": "node tests/bike-share-docks.mjs"
+    "smoke": "node tests/smoke.mjs",
+    "docks": "node tests/bike-share-docks.mjs",
+    "keyboard": "node tests/keyboard.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"

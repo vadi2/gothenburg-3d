@@ -8,7 +8,9 @@ GLO-30 is a *surface* model: roofs and tree tops are in it. We want the ground, 
   2. fit a smooth surface that hugs the low side of the data and mostly ignores cells
      covered by buildings (iterated asymmetric weighted Gaussian smoothing),
   3. shift by QUAY so the quays and the river are y = 0 in the game, and clamp there,
-  4. make every pond flat, and ramp the land down to 0 along the river and canals.
+  4. make every pond flat, and ramp the land down to 0 along the river and canals,
+  5. ease the ground under streets that would be steeper than MAX_GRADE: 30 m data cannot tell a
+     street from the cliff beside it.
 
 Output: terrain.bin  int16 little-endian, row-major, first row = northernmost
         terrain.json header {cols, rows, cell, x0, z0, scale}: height = value * scale metres at
@@ -17,10 +19,11 @@ Output: terrain.bin  int16 little-endian, row-major, first row = northernmost
 import json, pathlib, shutil, sys, urllib.request
 import numpy as np
 import rasterio
+import shapely
 from rasterio.features import rasterize
 from rasterio.merge import merge
 from rasterio.transform import Affine
-from scipy import ndimage as ndi
+from scipy import ndimage as ndi, sparse
 from shapely.geometry import LineString, Polygon
 
 BUCKET = "https://copernicus-dem-30m.s3.amazonaws.com"
@@ -29,6 +32,7 @@ CELL = 16.0      # m; the source is 30 m, so finer adds bytes but no detail
 MARGIN = 1024.0  # hills beyond the play area, for the horizon
 SIGMA = 32.0     # m, smoothing radius
 QUAY = 2.0       # m above the sea that becomes y = 0
+MAX_GRADE = 0.14 # steepest street in the game: clearly a hill, still rideable
 SCALE = 0.02     # m per int16 step
 
 
@@ -44,6 +48,54 @@ def fetch(raw):
             part.rename(p)
         paths.append(p)
     return paths
+
+
+DRIVABLE = {"motorway", "trunk", "primary", "secondary", "tertiary", "residential", "unclassified",
+            "living_street", "cycleway"}
+STEP = 10.0      # m between the street points whose gradient is checked
+
+
+def street_points(data):
+    """Pairs of points up to STEP apart along drivable streets: (n, 2, 2) array, x east, y north."""
+    pairs = []
+    for s in json.loads((data / "roads.json").read_text())["segments"]:
+        if s["t"] != "road" or s["c"] not in DRIVABLE or s.get("tu") or s.get("br"):
+            continue
+        ln = LineString(ring(s["p"]))
+        n = max(1, round(ln.length / STEP))
+        p = shapely.get_coordinates(shapely.line_interpolate_point(ln, np.linspace(0, ln.length, n + 1)))
+        pairs.append(np.stack([p[:-1], p[1:]], axis=1))
+    pairs = np.concatenate(pairs)
+    return pairs[np.hypot(*(pairs[:, 1] - pairs[:, 0]).T) > 3]
+
+
+def ease_streets(h, pairs, x0, ytop, fixed):
+    """Move the grid as little as needed so no street pair exceeds MAX_GRADE. `fixed` cells stay."""
+    shape, n = h.shape, h.size
+    def weights(p):
+        u, v = (p[:, 0] - x0) / CELL, (ytop - p[:, 1]) / CELL
+        c, r = u.astype(int), v.astype(int)
+        fu, fv, i = u - c, v - r, r * shape[1] + c
+        rows_ = np.arange(len(p))
+        return sparse.csr_matrix((np.concatenate([(1 - fu) * (1 - fv), fu * (1 - fv), (1 - fu) * fv, fu * fv]),
+                                  (np.tile(rows_, 4), np.concatenate([i, i + 1, i + shape[1], i + shape[1] + 1]))), (len(p), n))
+    D = weights(pairs[:, 1]) - weights(pairs[:, 0])
+    limit = MAX_GRADE * np.hypot(*(pairs[:, 1] - pairs[:, 0]).T)
+    free = (~fixed).astype(float)
+    out = h.copy()
+    for i in range(400):
+        d = D @ out.ravel()
+        over = np.sign(d) * np.maximum(np.abs(d) - limit, 0)
+        if np.abs(over).max() < 0.05:
+            break
+        hit = np.abs(over) > 0
+        A = D[hit]
+        norm = np.asarray(A.multiply(A).sum(axis=1)).ravel() + 1e-6
+        # Average what the pairs ask of each cell, then spread it so the hillside bends with the street.
+        ask = (A.T @ (over[hit] / norm)) / np.maximum(np.asarray(abs(A).sum(axis=0)).ravel(), 1)
+        step = -ask.reshape(shape)
+        out = np.maximum(out + (0.5 * step + ndi.gaussian_filter(step, 1)) * free, 0)
+    return out
 
 
 def ring(flat):
@@ -118,6 +170,7 @@ def main(raw, data):
     dist = ndi.distance_transform_edt(raster(sea, touched=True) == 0) * CELL
     # Flat for one cell beyond the bank, then at most a 1:2 slope.
     h = np.minimum(h, np.maximum(dist - 1.5 * CELL, 0) * 0.5)
+    fixed = dist <= 1.5 * CELL
     for p, level in ponds:
         # Every grid point whose cells touch the pond must be level; then blend out over 3 cells.
         flat = raster([p.buffer(CELL * 0.75)], touched=True) > 0
@@ -125,6 +178,13 @@ def main(raw, data):
         t = np.clip(d / 3, 0, 1)
         t = t * t * (3 - 2 * t)
         h = level * (1 - t) + h * t
+        fixed |= flat
+
+    # ---- 5. streets
+    pairs = street_points(data)
+    before = h
+    h = ease_streets(h, pairs, x0, ytop, fixed)
+    print(f"streets: moved {(np.abs(h - before) > 0.5).sum()} cells by more than 0.5 m, at most {np.abs(h - before).max():.1f} m")
 
     q = np.round(h / SCALE).astype("<i2")
     (data / "terrain.bin").write_bytes(q.tobytes())
@@ -142,17 +202,8 @@ def main(raw, data):
                         ("Ramberget", 11.9330, 57.7150), ("Masthuggskyrkan", 11.9425, 57.6966),
                         ("Otterhallan", 11.9592, 57.7050), ("Gotaplatsen", 11.9800, 57.6970)]:
         print(f"  {n}: {at((lon - lon0) * k_lon, (lat - lat0) * k_lat)[0]:.1f} m")
-    drivable = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "cycleway"}
-    grades = []
-    for s in json.loads((data / "roads.json").read_text())["segments"]:
-        if s["c"] not in drivable or s.get("tu") or s.get("br"):
-            continue
-        ln = LineString(ring(s["p"]))
-        if ln.length < 20:
-            continue
-        pts = np.array([ln.interpolate(d).coords[0] for d in np.arange(0, ln.length, 10)])
-        grades.append(np.abs(np.diff(at(pts[:, 0], pts[:, 1]))) / 10)
-    grades = np.concatenate(grades)
+    a, b = pairs[:, 0], pairs[:, 1]
+    grades = np.abs(at(b[:, 0], b[:, 1]) - at(a[:, 0], a[:, 1])) / np.hypot(*(b - a).T)
     print("street grade % p50/p90/p99/max:", (np.percentile(grades, [50, 90, 99, 100]) * 100).round(1))
 
 
