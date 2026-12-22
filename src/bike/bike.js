@@ -42,7 +42,19 @@ export function createBike(ctx) {
     },
     /** Snap to the nearest rideable road near x,z. */
     spawnOnRoad(x, z) {
-      const r = ctx.nearestRoad(x, z, 400, (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0);
+      const rideable = (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0;
+      let r = ctx.nearestRoad(x, z, 400, rideable);
+      // Some streets run through a building or water (passages, piers): the bike would be stuck there for good.
+      // Look for the nearest clear street point in growing circles; keep the first answer if there is none.
+      for (let d = 6; r && !clear(r.x, r.z) && d < 250; d *= 1.5) {
+        let best = null, bd = Infinity;
+        for (let a = 0; a < 12; a++) {
+          const q = ctx.nearestRoad(x + Math.sin(a * Math.PI / 6) * d, z + Math.cos(a * Math.PI / 6) * d, 60, rideable);
+          const qd = q ? Math.hypot(q.x - x, q.z - z) : Infinity;
+          if (qd < bd && clear(q.x, q.z)) { best = q; bd = qd; }
+        }
+        if (best) r = best;
+      }
       if (r) player.spawn(r.x, r.z, r.dir); else player.spawn(x, z, 0);
       return !!r;
     },
@@ -51,6 +63,12 @@ export function createBike(ctx) {
 
   const cam = { yaw: 0, y: 0, back: CAM.back, backV: 0 };
   const look = new THREE.Vector3();
+
+  /** Room for the bike at x,z whichever way it points. */
+  function clear(x, z) {
+    const m = RADIUS * 2;
+    return ![[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].some(([dx, dz]) => ctx.blockedAt(x + dx, z + dz));
+  }
 
   /** How far behind the rider the camera can go before a wall gets in between. Water does not block the view. */
   function freeBack(yaw, want) {
