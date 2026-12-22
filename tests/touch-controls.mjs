@@ -34,7 +34,7 @@ async function open(query) {
   const cdp = await context.newCDPSession(page);
   const { width: W, height: H } = page.viewportSize();
   return {
-    page, errors, W, H, stick: [96, H - 156],
+    page, errors, W, H, cdp, stick: [96, H - 156],
     touch: (type, ...pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) }),
     play: (s) => page.evaluate((d) => { const end = window.__t + d; return new Promise((r) => { const f = () => (window.__t < end ? requestAnimationFrame(f) : r()); f(); }); }, s),
     state: () => page.evaluate(() => {
@@ -46,11 +46,11 @@ async function open(query) {
   };
 }
 // Input logic needs neither 24k buildings nor pretty pixels; software GL is what makes this test slow.
-const LIGHT = 'only=roads,touch-controls';
+const LIGHT = 'only=roads,touch-controls,map-gestures';
 const lowRes = (page) => page.evaluate(() => { const r = window.__game.ctx.renderer; r.shadowMap.enabled = false; r.setPixelRatio(0.25); });
 
 async function flyChecks() {
-  const { page, errors, W, H, touch, play, state } = await open(`?${LIGHT}`);
+  const { page, errors, W, H, cdp, touch, play, state } = await open(`?${LIGHT}`);
   await lowRes(page);
   const c = [W / 2, H / 2];
   let a = await state();
@@ -67,6 +67,49 @@ async function flyChecks() {
   b = await state();
   check('pinch out zooms in 2x', Math.abs(b.cam[1] / a.cam[1] - 0.5) < 0.05, (b.cam[1] / a.cam[1]).toFixed(2));
   check('pinch does not land', b.mode === 'fly');
+  await play(0.3); a = await state();
+  check('pinch does not fling the map', Math.hypot(b.cam[0] - a.cam[0], b.cam[2] - a.cam[2]) < 1);
+
+  // The ground must stay under the fingers.
+  const at = (x, y) => page.evaluate(([px, py]) => {
+    const { ctx } = window.__game, { THREE, camera, fly } = ctx, ray = new THREE.Raycaster();
+    camera.updateMatrixWorld();
+    ray.setFromCamera(new THREE.Vector2((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2), camera);
+    const g = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -fly.target.y), new THREE.Vector3());
+    return [g.x, g.z, fly.yaw, fly.dist];
+  }, [x, y]);
+  const far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  let g = await at(c[0] - 60, c[1] + 90);
+  await touch('touchStart', [c[0] - 60, c[1] + 90]);
+  for (let i = 1; i <= 8; i++) await touch('touchMove', [c[0] - 60 + i * 14, c[1] + 90 - i * 25]);
+  await play(0.2);
+  let h = await at(c[0] + 52, c[1] - 110);
+  check('dragged ground stays under the finger', far(g, h) < h[3] * 0.02, `${far(g, h).toFixed(1)} m off at ${h[3].toFixed(0)} m height`);
+  await touch('touchEnd'); await play(0.5);
+  check('a finger that stopped does not fling the map', far(await at(c[0] + 52, c[1] - 110), h) < h[3] * 0.02);
+
+  g = await at(...c);
+  const pair = (deg, r = 70) => [0, Math.PI].map((o) => [c[0] + Math.cos((deg * Math.PI) / 180 + o) * r, c[1] + Math.sin((deg * Math.PI) / 180 + o) * r]);
+  await touch('touchStart', ...pair(0));
+  for (let d = 10; d <= 60; d += 10) await touch('touchMove', ...pair(d));
+  await play(0.2);
+  h = await at(...c);
+  check('twist turns the map with the fingers', Math.abs(h[2] - g[2] - Math.PI / 3) < 0.02, `${((h[2] - g[2]) * 57.3).toFixed(0)}° for 60°`);
+  check('twist turns around the fingers', far(g, h) < h[3] * 0.03, `${far(g, h).toFixed(1)} m off`);
+  await touch('touchEnd'); await play(0.2);
+  check('no idle drift after moving the map', Math.abs((await at(...c))[2] - h[2]) < 0.001);
+
+  // Flicks depend on finger speed, so stamp the events ourselves: 20 px every 16 ms, then a rest before lifting or not.
+  const flick = async (rest) => {
+    g = await at(...c);
+    const t = Date.now() / 1000, send = (type, i, y) => cdp.send('Input.dispatchTouchEvent', { type, timestamp: t + i * 0.016, touchPoints: y === null ? [] : [{ x: c[0], y }] });
+    await send('touchStart', 0, c[1]);
+    for (let i = 1; i <= 6; i++) await send('touchMove', i, c[1] + i * 20);
+    await send('touchEnd', 7 + rest, null); await play(1);
+    return far(await at(c[0], c[1] + 120), g) / h[3];
+  };
+  const flung = await flick(0), rested = await flick(20);
+  check('a flick glides on, a rested finger does not', flung > 0.1 && rested < 0.02, `${flung.toFixed(2)} and ${rested.toFixed(2)} of the height`);
 
   await page.touchscreen.tap(...c); await play(2.6);
   check('tap lands on a bike', (await state()).mode === 'ride');

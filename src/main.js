@@ -42,7 +42,8 @@ const updateHud = createHud(ctx);
 const clock = new THREE.Clock();
 
 // ---------- Fly-over intro: hover above the city, click a street to land on a bike.
-const fly = { target: new THREE.Vector3(0, 0, 0), dist: 650, yaw: 0.6, pitch: 0.95, keys, anim: null };
+const fly = { target: new THREE.Vector3(0, 0, 0), dist: 650, yaw: 0.6, pitch: 0.95, keys, anim: null, still: false, place: placeFly };
+ctx.fly = fly; // for features that move the fly-over (map-gestures.js)
 addEventListener('wheel', (e) => { if (ctx.mode === 'fly') fly.dist = THREE.MathUtils.clamp(fly.dist * (1 + e.deltaY * 0.001), 80, 2500); }, { passive: true });
 canvas.addEventListener('click', (e) => {
   if (ctx.mode !== 'fly') return;
@@ -70,6 +71,14 @@ function land(x, z, instant = false) {
 
 ctx.land = land; // the map sends you places
 
+function placeFly() {
+  camera.position.set(
+    fly.target.x + Math.sin(fly.yaw) * Math.cos(fly.pitch) * fly.dist,
+    fly.target.y + Math.sin(fly.pitch) * fly.dist,
+    fly.target.z + Math.cos(fly.yaw) * Math.cos(fly.pitch) * fly.dist);
+  camera.lookAt(fly.target);
+}
+
 function updateFly(dt) {
   if (ctx.mode === 'fly') {
     const s = fly.dist * 0.9 * dt;
@@ -80,13 +89,9 @@ function updateFly(dt) {
     if (fly.keys.has('KeyA')) fly.target.addScaledVector(right, -s);
     if (fly.keys.has('ArrowLeft') || fly.keys.has('KeyQ')) fly.yaw += dt;
     if (fly.keys.has('ArrowRight') || fly.keys.has('KeyE')) fly.yaw -= dt;
-    if (!fly.keys.size) fly.yaw += dt * 0.03; // gentle drift
+    if (!fly.keys.size && !fly.still) fly.yaw += dt * 0.03; // gentle drift
     fly.target.y += (ctx.heightAt(fly.target.x, fly.target.z) - fly.target.y) * Math.min(1, dt * 3);
-    camera.position.set(
-      fly.target.x + Math.sin(fly.yaw) * Math.cos(fly.pitch) * fly.dist,
-      fly.target.y + Math.sin(fly.pitch) * fly.dist,
-      fly.target.z + Math.cos(fly.yaw) * Math.cos(fly.pitch) * fly.dist);
-    camera.lookAt(fly.target);
+    placeFly();
   } else if (ctx.mode === 'landing') {
     const a = fly.anim; a.t += dt / 2.2;
     const k = THREE.MathUtils.smootherstep(Math.min(a.t, 1), 0, 1);
