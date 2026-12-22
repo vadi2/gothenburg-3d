@@ -89,7 +89,7 @@ export default {
 
     for (const list of tiles.values()) {
       t.reset();
-      for (const bi of list) addBuilding(bi);
+      for (const bi of list) if (!buildings[bi].open) addBuilding(bi); // open roofs: canopies.js
       const m = new THREE.Mesh(t.geometry(THREE), mat);
       m.castShadow = true; m.receiveShadow = true;
       group.add(m);
@@ -343,7 +343,7 @@ export default {
     }
 
     // Colliders (outer ring only; passages.js opens the courtyards and gateways).
-    for (const b of buildings) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
+    for (const b of buildings) if (!b.open) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
     ctx.stats.buildings = buildings.length;
     ctx.stats.buildingsGuessedHeight = guessed;
     ctx.stats.buildingsPitchedRoof = pitched;
