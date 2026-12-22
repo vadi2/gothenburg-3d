@@ -1,0 +1,74 @@
+// The Standard / Cinematic switch: brings the player back to the same place, time and weather, and the whole city
+// boots in Cinematic without errors. Build first (npm run build).
+// Usage: node tests/quality.mjs [outDir]
+import { spawn, execSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+let pw;
+try { pw = await import('playwright'); } catch {
+  pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+}
+const out = process.argv[2] || 'test-results';
+mkdirSync(out, { recursive: true });
+const PORT = 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
+await new Promise((r, j) => {
+  server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
+  server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
+});
+const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
+
+const page = await (await browser.newContext({ viewport: { width: 960, height: 540 } })).newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+const ready = async () => {
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+  // The player is put back on the first update after loading.
+  await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); }));
+};
+const open = async (query) => { await page.goto(`http://localhost:${PORT}/${query}`); await ready(); };
+const state = () => page.evaluate(() => {
+  const { ctx, player: p, errors: e } = window.__game;
+  return { quality: ctx.quality, mode: ctx.mode, x: p.position.x, z: p.position.z, heading: p.heading, time: ctx.sky.time, rain: ctx.sky.rain, dist: ctx.fly.dist, errors: e };
+});
+const SWITCH = '#sky-ui label:has-text("Cinematic") input';
+const flip = async () => {
+  await page.keyboard.press('t');
+  await Promise.all([page.waitForNavigation(), page.click(SWITCH)]);
+  await ready();
+};
+
+// Only what the switch needs: this part is about being put back, not about the picture.
+await open('?ride&x=0&z=0&only=environment,roads,quality-control');
+check('starts in Standard', (await state()).quality === 'standard');
+await page.evaluate(() => {
+  const { ctx, player: p } = window.__game;
+  p.spawn(p.position.x + 40, p.position.z + 25, 2.5);
+  ctx.sky.setTime(21.5);
+  ctx.sky.setRain(true);
+});
+const a = await state();
+await flip();
+const b = await state();
+check('switches to Cinematic', b.quality === 'cinematic' && await page.isChecked(SWITCH));
+check('comes back to the same place', b.mode === 'ride' && Math.hypot(a.x - b.x, a.z - b.z) < 1 && Math.abs(a.heading - b.heading) < 0.05, JSON.stringify([a, b]));
+check('keeps time and weather', Math.abs(b.time - 21.5) < 0.1 && !!b.rain);
+
+await page.evaluate(() => { const { ctx } = window.__game; ctx.mode = 'fly'; ctx.fly.dist = 420; ctx.fly.still = true; });
+await flip();
+const c = await state();
+check('switches back to Standard, still flying', c.quality === 'standard' && c.mode === 'fly' && Math.abs(c.dist - 420) < 5, JSON.stringify(c));
+
+await page.evaluate(() => localStorage.setItem('gothenburg3d.quality', 'cinematic'));
+await open('?ride&x=0&z=0&t=13');
+await page.screenshot({ path: `${out}/cinematic.png`, timeout: 120_000 });
+const d = await state();
+check('remembers the choice and boots the whole city in Cinematic', d.quality === 'cinematic' && d.mode === 'ride');
+check('no errors', !errors.length && !d.errors.length, [...errors, ...d.errors].join('\n'));
+
+await browser.close();
+server.kill();
+process.exit(failed ? 1 : 0);
