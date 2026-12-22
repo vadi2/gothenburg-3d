@@ -55,16 +55,24 @@ export default {
       ctx.scene.add(m);
       return m;
     });
+    const lit = { value: 0 }; // lights: 0 off .. 1 night
     // Doors: leaf vertices carry `slide` (which way they go), each tram has `door` (0 shut .. 1 open).
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     mat.onBeforeCompile = (sh) => {
-      sh.vertexShader = 'attribute float slide;\nattribute float door;\n' + sh.vertexShader
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.z += slide * door;');
+      sh.vertexShader = 'attribute float slide;\nattribute float door;\nattribute float glow;\nvarying float vGlow;\n' + sh.vertexShader
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.z += slide * door;\nvGlow = glow;');
+      // Lights: `glow` up to 1 is warm light from inside, 2 is a lamp shining in its own colour.
+      sh.uniforms.lit = lit;
+      sh.fragmentShader = 'uniform float lit;\nvarying float vGlow;\n' + sh.fragmentShader
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          totalEmissiveRadiance += vGlow > 1.5 ? lit * 2.0 * diffuseColor.rgb : lit * lit * vGlow * vec3(0.72, 0.47, 0.2);`);
     };
     const doors = new THREE.InstancedBufferAttribute(new Float32Array(trams.length), 1).setUsage(THREE.DynamicDrawUsage);
     for (const [i, m] of meshes.entries()) { m.material = mat; m.name = `trams-${i}`; m.geometry.setAttribute('door', doors); }
     const signs = signMesh(THREE, trams.length);
-    ctx.scene.add(signs);
+    const beams = beamMesh(THREE, trams.length, lit);
+    ctx.scene.add(signs, beams);
+    ctx.sky?.onChange((sky) => { lit.value = Math.max(sky.night, sky.rain * 0.5); beams.visible = lit.value > 0.02; });
 
     const mtx = new THREE.Matrix4(), hidden = new THREE.Matrix4().makeScale(0, 0, 0);
     const ax = new THREE.Vector3(), ay = new THREE.Vector3(), az = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
@@ -333,7 +341,7 @@ export default {
         const sign = i === 0 ? 2 * j : i === CARS - 1 ? 2 * j + 1 : -1;
         if (!c.visible || c.depth >= TUNNEL_DEPTH) {
           meshes[i].setMatrixAt(j, hidden);
-          if (sign >= 0) signs.setMatrixAt(sign, hidden);
+          if (sign >= 0) { signs.setMatrixAt(sign, hidden); beams.setMatrixAt(sign, hidden); }
           continue;
         }
         az.set(c.dx, c.slope, c.dz).normalize();
@@ -343,10 +351,11 @@ export default {
         meshes[i].setMatrixAt(j, mtx);
         if (sign < 0) continue;
         if (i) mtx.makeBasis(ax.negate(), ay, az.negate()).setPosition(c.x, c.y, c.z); // the rear cab faces backwards
-        signs.setMatrixAt(sign, mtx);
+        signs.setMatrixAt(sign, mtx); beams.setMatrixAt(sign, mtx);
       }
       for (const m of meshes) m.instanceMatrix.needsUpdate = true;
       signs.instanceMatrix.needsUpdate = true;
+      if (beams.visible) beams.instanceMatrix.needsUpdate = true;
       for (let j = 0; j < trams.length; j++) if (doors.array[j] !== trams[j].door) { doors.array[j] = trams[j].door; doors.needsUpdate = true; }
     }
   },
@@ -526,12 +535,15 @@ function project(edges, x, z, r) {
 /** [front, middle, rear] modules; local +z is forward, y = 0 is the rail. Generic, no operator marks. */
 function tramGeometries(THREE) {
   const WHITE = '#eef1f2', BLUE = '#1f5fa8', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
+  const INSIDE = '#d8cfb4', WINDSCREEN = '#1b242d', LAMP = '#fffbe6', TAIL = '#d42a20';
   const paint = (g, color, slide = 0) => {
     g = g.index ? g.toNonIndexed() : g;
     const c = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(3 * n);
     for (let i = 0; i < n; i++) { a[3 * i] = c.r; a[3 * i + 1] = c.g; a[3 * i + 2] = c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(a, 3));
     g.setAttribute('slide', new THREE.BufferAttribute(new Float32Array(n).fill(slide), 1));
+    const glow = color === GLASS ? 0.6 : color === INSIDE ? 1 : color === LAMP || color === TAIL ? 2 : 0;
+    g.setAttribute('glow', new THREE.BufferAttribute(new Float32Array(n).fill(glow), 1));
     g.deleteAttribute('uv');
     return g;
   };
@@ -549,7 +561,7 @@ function tramGeometries(THREE) {
     for (let z = z0 + 1.6; z < z1 - 0.5; z += 1.6) if (!doors.some((d) => Math.abs(d - z) < 0.8)) out.push(box(2.65, 0.95, 0.09, 0, 1.98, z, WHITE)); // window posts
     for (const z of doors) {
       // The way in: lit interior, floor edge and a yellow pole, covered by two sliding leaves.
-      out.push(box(0.06, 2.3, 1.5, doorSide * 1.3, 1.6, z, '#d8cfb4'), box(0.06, 0.1, 1.5, doorSide * 1.304, 0.5, z, GREY));
+      out.push(box(0.06, 2.3, 1.5, doorSide * 1.3, 1.6, z, INSIDE), box(0.06, 0.1, 1.5, doorSide * 1.304, 0.5, z, GREY));
       out.push(box(0.06, 2.2, 0.05, doorSide * 1.306, 1.65, z, '#e3b32c'));
       for (const o of [-1, 1]) {
         out.push(box(0.03, 2.35, 0.75, doorSide * 1.355, 1.6, z + o * 0.375, WHITE, o * 0.66));
@@ -571,7 +583,7 @@ function tramGeometries(THREE) {
   const cab = (doorSide, lamp) => [
     slab([...sill(-4.8, 4.75, 0.32, -0.6), [4.95, 1.15], [4.75, 1.45], [4.1, 3.0], [3.7, 3.25], [-4.8, 3.25]], 2.6, WHITE),
     slab([...sill(-4.8, 4.8, 0.3, -0.6), [5, 1.15], [4.88, 1.32], [-4.8, 1.32]], 2.64, BLUE),
-    slab([[4.72, 1.45], [4.81, 1.45], [4.2, 2.92], [4.08, 2.92]], 2.3, GLASS),  // windscreen
+    slab([[4.72, 1.45], [4.81, 1.45], [4.2, 2.92], [4.08, 2.92]], 2.3, WINDSCREEN), // stays dark: the cab is unlit
     box(0.34, 0.16, 0.1, -0.95, 0.95, 4.95, lamp), box(0.34, 0.16, 0.1, 0.95, 0.95, 4.95, lamp),
     ...sides(-4.7, 3.5, [-2.6, 1.4], doorSide), ...bogie(-0.6),
     box(1.7, 0.35, 4, 0, 3.4, -1.2, GREY),
@@ -588,9 +600,9 @@ function tramGeometries(THREE) {
     paint(new THREE.BoxGeometry(0.07, 1.5, 0.07).rotateX(-0.75).translate(0, 4.7, 1.5), DARK),
     box(1.6, 0.06, 0.25, 0, 5.22, 1.0, DARK), // touches the contact wire at 5.5 m (catenary.js)
   ];
-  const rear = mergeGeometries(cab(1, '#d42a20')).rotateY(Math.PI), slide = rear.attributes.slide.array;
+  const rear = mergeGeometries(cab(1, TAIL)).rotateY(Math.PI), slide = rear.attributes.slide.array;
   for (let i = 0; i < slide.length; i++) slide[i] = -slide[i]; // turned round, so the leaves go the other way
-  return [mergeGeometries(cab(-1, '#fffbe6')), mergeGeometries(middle), rear];
+  return [mergeGeometries(cab(-1, LAMP)), mergeGeometries(middle), rear];
 }
 
 /** Line number at both ends of every tram, behind the windscreen and on the sides: one draw call. */
@@ -623,6 +635,43 @@ function signMesh(THREE, trams) {
   };
   const mesh = new THREE.InstancedMesh(geo, mat, 2 * trams);
   mesh.frustumCulled = false; mesh.name = 'tram-signs';
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  return mesh;
+}
+
+/** Lamp halos and light on the ground, white ahead and red behind: one draw call, night only. */
+function beamMesh(THREE, trams, lit) {
+  const quad = (w, l, power) => {
+    const g = new THREE.PlaneGeometry(w, l);
+    g.setAttribute('power', new THREE.BufferAttribute(new Float32Array(4).fill(power), 1));
+    return g;
+  };
+  const geo = mergeGeometries([
+    quad(1.5, 1.5, 0.9).translate(-0.95, 0.95, 5.06), quad(1.5, 1.5, 0.9).translate(0.95, 0.95, 5.06),
+    quad(6, 13, 0.5).rotateX(-Math.PI / 2).translate(0, 0.03, 10.5),
+  ]);
+  const tint = new Float32Array(6 * trams);
+  for (let i = 0; i < trams; i++) tint.set([1, 0.92, 0.72, 0.5, 0.04, 0.02], 6 * i);
+  geo.setAttribute('tint', new THREE.InstancedBufferAttribute(tint, 3));
+  const mesh = new THREE.InstancedMesh(geo, new THREE.ShaderMaterial({
+    uniforms: { lit }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
+    vertexShader: /* glsl */`
+      attribute float power; attribute vec3 tint; varying vec2 vP; varying vec3 vC;
+      void main() {
+        vP = uv * 2.0 - 1.0;
+        vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+        vC = tint * power * (position.y < 0.1 ? tint.r : 1.0) * (1.0 - smoothstep(500.0, 1200.0, -mv.z));
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */`
+      uniform float lit; varying vec2 vP; varying vec3 vC;
+      void main() {
+        float f = max(0.0, 1.0 - length(vP));
+        gl_FragColor = vec4(vC, f * f * lit);
+      }`,
+  }), 2 * trams);
+  mesh.frustumCulled = false; mesh.name = 'tram-beams'; mesh.visible = false;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   return mesh;
 }
