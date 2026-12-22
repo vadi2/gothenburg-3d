@@ -550,8 +550,8 @@ function tramGeometries(THREE) {
     // Pantograph.
     box(1.1, 0.12, 1.4, 0, 3.31, 1.4, DARK),
     paint(new THREE.BoxGeometry(0.07, 1.5, 0.07).rotateX(0.75).translate(0, 3.85, 1.5), DARK),
-    paint(new THREE.BoxGeometry(0.07, 1.5, 0.07).rotateX(-0.75).translate(0, 4.85, 1.5), DARK),
-    box(1.6, 0.06, 0.25, 0, 5.4, 1.0, DARK),
+    paint(new THREE.BoxGeometry(0.07, 1.5, 0.07).rotateX(-0.75).translate(0, 4.74, 1.5), DARK),
+    box(1.6, 0.06, 0.25, 0, 5.26, 1.0, DARK), // touches the contact wire at 5.5 m (catenary.js)
   ];
   return [
     mergeGeometries(cab(-1, '#fffbe6')),
