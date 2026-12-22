@@ -7,7 +7,8 @@
 //
 // For other features:
 //   ctx.trams.list            [{ x, z, y, speed, state: 'run' | 'dwell' | 'away', cars }]
-//   ctx.trams.onBell(fn)      fn({ x, z, reason: 'depart' | 'warning', tram }) - the bell sound hook
+//   ctx.trams.onBell(fn)      fn({ x, z, reason: 'depart' | 'warning', tram }) - the bell hook
+//                             (nearby bells also ring through ctx.audio.tramBell when the audio feature is there)
 //   ctx.trams.at(x, z, pad)   the tram car covering a point, or null
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DM, rng } from '../core/geo.js';
@@ -212,7 +213,8 @@ export default {
     }
 
     function bell(t, reason) {
-      const c = t.cars[0];
+      const c = t.cars[0], cam = ctx.camera.position;
+      if (Math.hypot(c.x - cam.x, c.z - cam.z) < 600) ctx.audio?.tramBell?.(c.x, c.z);
       for (const fn of bellFns) fn({ x: c.x, z: c.z, reason, tram: t });
     }
 
