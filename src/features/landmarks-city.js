@@ -3,7 +3,7 @@
 // the Gustaf II Adolf statue and a generic Ferris wheel.
 // Footprints are measured from Overture (see public/credits.html). Each site is modelled in a local frame
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
-import { C, createSites } from '../core/landmark-kit.js';
+import { C, KIND, createSites } from '../core/landmark-kit.js';
 
 // Overture outlines, world metres [x, z].
 const SKANSEN = [[-695.5, 1251.3], [-681.9, 1261.3], [-674.8, 1259.7], [-666.5, 1246.3], [-667, 1240.1], [-680.8, 1230.6], [-687.5, 1232.2], [-696.3, 1246.6]];
@@ -19,6 +19,8 @@ export default {
   order: 9, // after terrain, before buildings: the extruded footprints we replace are taken out of the layer first
   async init(ctx) {
     const { THREE } = ctx;
+    const bronzes = loadStatues(THREE); // small file, fetched while the buildings load
+    bronzes.catch(() => {}); // reported below, once the plinths stand
     const { kit, mat, group, replace, site, circle, solid } = await createSites(ctx, 'landmarks-city');
 
     const gCos = Math.cos(GOTA.rot), gSin = Math.sin(GOTA.rot);
@@ -30,8 +32,8 @@ export default {
     site('Skansen Kronan', -681, 1246, 0, replace(-681, 1246) ?? skansen, buildSkansen);
     site('Masthuggskyrkan', -1736, 1130, -0.0745, replace(-1736, 1130) ?? circle(-1736, 1130, 15), buildMasthugg, (mean) => mean - 0.5);
     site('Göteborgs domkyrka', -111.7, 299.1, 0.1155, replace(-90, 297) ?? circle(-90, 297, 15), buildDomkyrka, (mean) => mean - 1);
-    site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, 5.1, 16), buildPoseidon); // looks down Avenyn
-    site('Gustaf II Adolf', 0.95, 9.2, 0.314, solid(0.95, 9.2, 2.3, 8), buildGustaf); // centred between its four lamps, facing the canal
+    const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, 5.1, 16), buildPoseidon); // looks down Avenyn
+    const gustaf = site('Gustaf II Adolf', 0.95, 9.2, 0.314, solid(0.95, 9.2, 2.3, 8), buildGustaf); // centred between its four lamps, facing the canal
     const level = ctx.heightAt(780.2, 1140.6) - STAIR.at(-1)[1] - 0.15; // the stairs start from the street behind Poseidon
     const museum = replace(840, 1180), hall = replace(765, 1190);
     replace(772.8, 1134); // a 12 x 3 m outline with a guessed height: a low stone podium, not a house in front of the museum
@@ -42,6 +44,11 @@ export default {
       if (outline) site(name, GOTA.x, GOTA.z, GOTA.rot, outline, (p, drop) => build(p, drop, gotaRing(outline)), () => Math.max(...[53, 63, 73].map((v) => ctx.heightAt(...gotaWorld((x < 760 ? 1 : -1) * 29, v)))) + 0.45);
     }
     buildWheel(1458, 1353, 0.6435);
+    try {
+      const figures = await bronzes;
+      poseidon.add(statue(THREE, mat, figures.poseidon, 3.85, 1.75, C.bronze));
+      gustaf.add(statue(THREE, mat, figures.gustaf, 1.85, 3.97, C.bronzeDark));
+    } catch (e) { console.warn('[landmarks-city] no statues', e); }
     ctx.stats.landmarksCity = group.children.length;
 
     // ---------------------------------------------------------------- Skansen Kronan
@@ -183,27 +190,7 @@ export default {
       }
       p.cyl(1.35, 1.7, 1.5 + drop, 12, C.graniteDark, 0, (1.5 - drop) / 2, 0);
       p.cyl(1.5, 1.4, 0.3, 12, C.granite, 0, 1.6, 0);
-      const f = p.figure(3.85, 0, 1.75, 0, C.bronze); // ~7 m tall, body units ~1.8 m
-      f.loft([[-0.09, 0.97, 0, 0.09, 0.1], [-0.115, 0.8, 0.01, 0.105, 0.12], [-0.13, 0.5, 0.025, 0.06, 0.068], [-0.14, 0.36, -0.005, 0.066, 0.076], [-0.135, 0.1, 0, 0.036, 0.045], [-0.135, 0.02, 0, 0.04, 0.05]]);
-      f.loft([[0.09, 0.97, 0, 0.09, 0.1], [0.125, 0.8, 0.05, 0.105, 0.12], [0.16, 0.5, 0.12, 0.06, 0.068], [0.175, 0.36, 0.08, 0.066, 0.076], [0.18, 0.1, 0.06, 0.036, 0.045], [0.18, 0.02, 0.06, 0.04, 0.05]]); // the relaxed leg
-      f.loft([[-0.135, 0.035, -0.06, 0.035, 0.035], [-0.145, 0.045, 0.05, 0.045, 0.045], [-0.16, 0.02, 0.19, 0.055, 0.02]], 'y');
-      f.loft([[0.18, 0.035, 0, 0.035, 0.035], [0.2, 0.045, 0.11, 0.045, 0.045], [0.235, 0.02, 0.24, 0.055, 0.02]], 'y');
-      f.loft([[0, 0.85, 0.01, 0.09, 0.08], [0, 0.94, 0, 0.17, 0.12], [0, 1.08, 0.01, 0.165, 0.112], [0, 1.2, 0.01, 0.195, 0.125], [0, 1.34, 0.01, 0.235, 0.145], [0, 1.45, 0, 0.17, 0.095], [0, 1.5, 0.01, 0.085, 0.08], [0, 1.58, 0.02, 0.075, 0.075]]);
-      f.loft([[0, 1.54, 0.04, 0.05, 0.06], [0, 1.6, 0.03, 0.08, 0.092], [0, 1.69, 0.02, 0.088, 0.1], [0, 1.76, 0, 0.06, 0.07]]);
-      f.loft([[0, 1.685, 0.115, 0.012, 0.012], [0, 1.635, 0.14, 0.02, 0.018], [0, 1.62, 0.12, 0.018, 0.018]]); // nose
-      f.loft([[0, 1.625, 0.085, 0.082, 0.045], [0, 1.54, 0.12, 0.085, 0.055], [0.01, 1.41, 0.155, 0.03, 0.025]]);    // beard
-      for (let i = 0; i < 9; i++) { const g = Math.PI * (0.02 + i / 8.3); f.ball(0.042, Math.cos(g) * 0.092, 1.68 - (i % 2) * 0.04, 0.03 - Math.sin(g) * 0.1); if (i % 2) f.ball(0.045, Math.cos(g) * 0.06, 1.76, 0.02 - Math.sin(g) * 0.05); } // curls
-      f.ball(0.05, 0, 1.765, 0.05);
-      // One hand grips a big thrashing fish, the other holds out a shell bowl.
-      f.loft([[-0.13, 1.42, 0, 0.06, 0.06], [-0.25, 1.42, 0, 0.1, 0.1], [-0.36, 1.35, 0.02, 0.07, 0.072], [-0.46, 1.28, 0.06, 0.045, 0.045]], 'z');
-      f.loft([[-0.45, 1.27, 0.05, 0.042, 0.042], [-0.51, 1.37, 0.09, 0.05, 0.05], [-0.57, 1.5, 0.13, 0.03, 0.03]]);
-      f.ball(0.048, -0.6, 1.53, 0.15);
-      f.loft([[-0.55, 0.98, 0.17, 0.025, 0.018], [-0.64, 1.13, 0.2, 0.07, 0.045], [-0.67, 1.33, 0.21, 0.105, 0.065], [-0.61, 1.55, 0.21, 0.1, 0.065], [-0.6, 1.72, 0.19, 0.085, 0.058], [-0.67, 1.86, 0.17, 0.04, 0.03]]);
-      f.fin([-0.55, 1.0, 0.17], [-0.36, 0.9, 0.2], [-0.45, 0.8, 0.13], [-0.52, 0.89, 0.17]); f.fin([-0.55, 1.0, 0.17], [-0.52, 0.89, 0.17], [-0.6, 0.74, 0.13], [-0.68, 0.85, 0.2]); // tail
-      f.fin([-0.7, 1.6, 0.19], [-0.86, 1.55, 0.2], [-0.88, 1.35, 0.2], [-0.76, 1.22, 0.2]); f.fin([-0.54, 1.4, 0.26], [-0.47, 1.36, 0.36], [-0.5, 1.22, 0.37], [-0.56, 1.3, 0.26]);
-      f.loft([[0.13, 1.42, 0, 0.06, 0.06], [0.25, 1.41, 0, 0.1, 0.1], [0.33, 1.29, -0.01, 0.07, 0.072], [0.39, 1.15, -0.02, 0.045, 0.045]]);
-      f.loft([[0.385, 1.15, -0.04, 0.042, 0.042], [0.42, 1.15, 0.07, 0.05, 0.05], [0.46, 1.18, 0.22, 0.03, 0.03]], 'y');
-      f.ball(0.05, 0.47, 1.18, 0.26);
+      const f = p.figure(3.85, 0, 1.75, 0, C.bronze); // the shell; the ~7 m figure itself comes from statues.bin
       f.bowl([[0.02, 0], [0.12, 0.025], [0.2, 0.11], [0.185, 0.115], [0.1, 0.05], [0, 0.035]], 0.47, 1.21, 0.28);
     }
 
@@ -337,24 +324,6 @@ export default {
         let x = -(words.reduce((n, w) => n + w, 0.07 * (words.length - 1))) / 2;
         for (const w of words) { for (let l = 0.02; l < w; l += 0.045) p.box(0.026, 0.07 + 0.02 * ((l * 700) % 2 | 0), 0.02, C.gold, x + l, y, 1.2); x += w + 0.07; }
       }
-      const f = p.figure(1.85, 0, 3.97, 0, C.bronzeDark);
-      for (const s of [-1, 1]) {
-        const z = s > 0 ? 0.12 : 0;
-        f.limb([s * 0.12, 0.04, z], [s * 0.12, 0.42, z * 0.8], 0.065, 0.1); f.limb([s * 0.12, 0.42, z * 0.8], [s * 0.1, 0.92, 0], 0.1, 0.14); // boots, breeches
-        f.limb([s * 0.12, 0.04, z - 0.03], [s * 0.15, 0.03, z + 0.16], 0.055, 0.045);
-        f.limb([s * 0.12, 0.38, z * 0.8], [s * 0.12, 0.45, z * 0.8], 0.13, 0.14);
-      }
-      f.rod([0, 0.78, 0], [0, 1.05, 0], 0.26, 0.17); f.limb([0, 1.05, 0], [0, 1.42, 0], 0.17, 0.21); // doublet
-      f.rod([0, 1.43, 0], [0, 1.49, 0], 0.22, 0.12); f.ball(0.105, 0, 1.6, 0.02);                      // collar, head
-      f.limb([0, 1.55, 0.09], [0, 1.45, 0.12], 0.045, 0.012);                                            // pointed beard
-      f.rod([0, 1.665, 0], [0, 1.69, 0], 0.25, 0.25); f.rod([0, 1.68, 0], [0, 1.83, 0], 0.13, 0.105);  // broad hat
-      f.loft([[0.1, 1.72, 0.06, 0.02, 0.03], [0.15, 1.8, -0.03, 0.035, 0.055], [0.16, 1.8, -0.17, 0.035, 0.055], [0.13, 1.68, -0.29, 0.015, 0.02]], 'x'); // plume
-      f.loft([[0, 1.46, -0.03, 0.13, 0.06], [0.02, 1.3, -0.1, 0.235, 0.085], [0.05, 0.95, -0.17, 0.25, 0.09], [0.08, 0.5, -0.22, 0.32, 0.1]]); // cloak
-      // Right arm points at the ground: "here the city shall lie". Left hand rests on the sword.
-      f.limb([-0.22, 1.38, 0], [-0.36, 1.16, 0.14], 0.085, 0.07); f.limb([-0.36, 1.16, 0.14], [-0.42, 0.96, 0.4], 0.07, 0.045);
-      f.limb([-0.42, 0.96, 0.4], [-0.43, 0.88, 0.5], 0.03, 0.015);
-      f.limb([0.22, 1.38, 0], [0.42, 1.14, -0.04], 0.085, 0.07); f.limb([0.42, 1.14, -0.04], [0.28, 0.98, 0.1], 0.065, 0.045);
-      f.limb([0.27, 1.02, 0.14], [0.42, 0.3, -0.4], 0.022, 0.014);
     }
 
     // ---------------------------------------------------------------- Ferris wheel (generic, no logos)
@@ -436,3 +405,43 @@ export default {
     }
   },
 };
+
+/** Bronze figures sculpted and baked by pipeline/statues (file layout: see bake.mjs there). */
+async function loadStatues(THREE) {
+  const res = await fetch(`${import.meta.env.BASE_URL}data/statues.bin`);
+  if (!res.ok) throw new Error(`statues.bin: ${res.status}`);
+  const buf = await res.arrayBuffer(), size = new DataView(buf).getUint32(0, true), out = {};
+  let at = 4 + size;
+  const take = (Type, n) => { const a = new Type(buf, at, n); at += Math.ceil(a.byteLength / 4) * 4; return a; };
+  for (const { name, scale, lods } of JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, size)))) {
+    out[name] = lods.map(({ vertices, indices }) => {
+      const g = new THREE.BufferGeometry(), p = take(Int16Array, vertices * 3), xyz = new Float32Array(p.length);
+      for (let i = 0; i < p.length; i++) xyz[i] = (p[i] / 32767) * scale;
+      g.setAttribute('position', new THREE.BufferAttribute(xyz, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(take(Int8Array, vertices * 3), 3, true));
+      g.userData.shade = take(Uint8Array, vertices);
+      g.setIndex(new THREE.BufferAttribute(take(Uint16Array, indices), 1));
+      return g;
+    });
+  }
+  return out;
+}
+
+/** One figure, `k` metres per unit, feet at height y; a light version takes over from across the square. */
+function statue(THREE, mat, lods, k, y, hex) {
+  const lod = new THREE.LOD(), patina = new THREE.Color(hex), metal = new THREE.Color('#33291c'), c = new THREE.Color();
+  lods.forEach((g, i) => {
+    const { shade } = g.userData, n = g.attributes.normal, col = new Uint8Array(shade.length * 3), kind = new Uint8Array(shade.length).fill(KIND.bronze);
+    g.scale(k, k, k).translate(0, y, 0); // baked in: the shader's floodlight and patterns use local metres
+    for (let v = 0; v < shade.length; v++) { // green where rain reaches, dark metal in the folds and underneath
+      const open = shade[v] / 255;
+      c.lerpColors(metal, patina, Math.min(1, (0.25 + 0.75 * open * open) * (0.86 + 0.2 * n.getY(v))));
+      col[3 * v] = c.r * 255; col[3 * v + 1] = c.g * 255; col[3 * v + 2] = c.b * 255;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3, true)); g.setAttribute('aKind', new THREE.BufferAttribute(kind, 1));
+    const m = new THREE.Mesh(g, mat);
+    m.castShadow = m.receiveShadow = true;
+    lod.addLevel(m, i * 60);
+  });
+  return lod;
+}

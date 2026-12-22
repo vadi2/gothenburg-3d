@@ -192,6 +192,46 @@ function groundNoise(THREE) {
   return t;
 }
 
+// Yards are a patchwork, as they are dug up and mended piece by piece: worn asphalt with darker repairs and
+// tar along their seams, and fields of concrete slabs with moss in the joints. px, py: how far p moves per pixel.
+const PAVING = /* glsl */`
+float pHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
+/** 1 on a line of half-width w (m) at distance d, no thinner than a pixel but fainter instead. */
+float pLine(float d, float w, float pixel) { float r = max(w, pixel * 0.7); return (1.0 - smoothstep(r * 0.6, r * 1.4, d)) * min(w / r, 1.0); }
+vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
+  float pixel = max(length(px), length(py));
+  float grit = (textureGrad(groundNoise, p * 0.9, px * 0.9, py * 0.9).r - 0.5) * 1.3;
+  vec2 q = vec2(p.x * 0.88 - p.y * 0.475, p.x * 0.475 + p.y * 0.88); // roughly along the streets in the centre
+  // Fields of 26 x 19 m, every other row shifted.
+  vec2 f = q / vec2(26.0, 19.0); f.x += floor(f.y) * 0.37;
+  float field = pHash(floor(f));
+  float stain = smoothstep(0.08, 0.4, mid.g + near.g * 0.35);
+  if (field < 0.3) {
+    float side = field < 0.16 ? 1.0 : 2.4;
+    vec2 s = q / side, c = floor(s), e = (0.5 - abs(fract(s) - 0.5)) * side;
+    float far = smoothstep(0.1, 0.5, pixel / side); // slabs smaller than a few pixels melt together
+    float joint = max(pLine(e.x, 0.012, pixel), pLine(e.y, 0.012, pixel)) * (1.0 - far);
+    float moss = max(1.0 - smoothstep(0.02, 0.11, min(e.x, e.y) + near.g * 0.12), 0.0) * smoothstep(0.02, 0.25, mid.g) * (1.0 - far);
+    vec3 slab = vec3(0.238, 0.231, 0.217) * (1.0 + (pHash(c) - 0.5) * 0.2 * (1.0 - far) + grit * 0.22 + mid.g * 0.18 - stain * 0.16);
+    return mix(mix(slab, vec3(0.1, 0.098, 0.09), joint * 0.8), vec3(0.085, 0.115, 0.045), moss * 0.7);
+  }
+  vec3 asphalt = vec3(0.172, 0.169, 0.165) * (1.0 + (field - 0.65) * 0.3 + grit * 0.42 + mid.g * 0.22 + wide * 0.3 - stain * 0.22);
+  float crack = max(near.b, 0.0) * smoothstep(0.0, 0.25, mid.g + 0.05) + max(mid.b, 0.0) * 0.6;
+  asphalt *= 1.0 - 0.75 * clamp(crack * 1.6, 0.0, 1.0);
+  // One mended patch in some of the 9 x 7 m cells.
+  vec2 g = q / vec2(9.0, 7.0), id = floor(g); float luck = pHash(id + 3.7);
+  if (luck > 0.6) {
+    vec2 half2 = vec2(0.6 + 3.0 * pHash(id + 9.1), 0.4 + 1.6 * pHash(id + 5.3));
+    vec2 d = abs((fract(g) - 0.5) * vec2(9.0, 7.0)) - half2 + near.g * 0.04;
+    float edge = max(d.x, d.y);
+    float inside = 1.0 - smoothstep(-pixel, pixel, edge);
+    asphalt = mix(asphalt, vec3(0.105, 0.105, 0.108) * (1.0 + (luck - 0.8) * 1.5 + grit * 0.35), inside * 0.85);
+    asphalt *= 1.0 - 0.5 * pLine(abs(edge), 0.035, pixel);
+  }
+  return asphalt;
+}
+`;
+
 /**
  * Gives a ground material (mesh in world coordinates) grain, uneven grass and, on slopes, bare granite.
  * Costs two lookups in one small texture, without costly filtering. wild: everything is natural ground; otherwise only what is
@@ -205,7 +245,7 @@ export function groundSurface(THREE, material, wild) {
       .replace('#include <common>', `#include <common>\nvarying vec4 vGround;${wild ? '\nattribute float paved;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved' : '0.0'});`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;')
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;${wild ? PAVING : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       {
         vec2 p = vGround.xz;
@@ -214,9 +254,11 @@ export function groundSurface(THREE, material, wild) {
         vec3 mid = texture2D(groundNoise, vec2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8) * 0.027).rgb - 0.5;
         float wide = sin(p.x * 0.031 + 2.0 * sin(p.y * 0.017)) * sin(p.y * 0.027 + 2.0 * sin(p.x * 0.013)) * 0.3;
         vec3 base = diffuseColor.rgb;
-        // Paving starts and ends at a ragged edge, with grass left in the corners.
-        ${wild ? 'base = mix(base, vec3(0.27, 0.262, 0.245) * (1.0 + mid.g * 0.25 + wide * 0.3), smoothstep(0.42, 0.58, vGround.w + mid.g * 0.45 + near.g * 0.12));' : ''}
-        float natural = ${wild ? '1.0 - smoothstep(0.42, 0.58, vGround.w + mid.g * 0.45 + near.g * 0.12)' : 'smoothstep(0.0, 0.04, base.g - max(base.r, base.b))'};
+        ${wild ? `// Paving starts and ends at a ragged edge, with grass left in the corners.
+        float yard = smoothstep(0.42, 0.58, vGround.w + mid.g * 0.45 + near.g * 0.12);
+        vec2 px = dFdx(p), py = dFdy(p);
+        if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide), yard);
+        float natural = 1.0 - yard;` : 'float natural = smoothstep(0.0, 0.04, base.g - max(base.r, base.b));'}
         float grain = near.r * 0.5 + mid.r * 0.3;
         float patches = mid.g * (0.35 + wide) + wide * 0.6;
         vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.14, 1.03, 0.8), clamp(patches * 2.0, -1.0, 1.0));
