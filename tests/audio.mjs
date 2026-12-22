@@ -45,8 +45,9 @@ const CASES = [
   ]),
   ['tram-bell-near', 4, `s.tramBell(${here})`, { peak: [-20, -8], silentEnd: true }],
   ['tram-bell-far', 4, `s.tramBell(${far})`, { peak: [-40, -18], silentEnd: true }],
-  ...[['tram', 0], ['tram', 10], ['car', 1], ['car', 12], ['boat', 4]].map(([k, v]) =>
+  ...[['tram', 0], ['tram', 10], ['car', 1], ['car', 12], ['bus', 1], ['bus', 10], ['boat', 4]].map(([k, v]) =>
     [`${k}-${v}`, 5, `const m = s.voice('${k}'); m.set({ pan: 0, gain: 1, speed: ${v} }); at(4, () => m.stop());`, { from: 1, to: 4, lufs: v > 1 ? [-30, -19] : [-48, -30], silentEnd: true, events: [4] }]),
+  ['bus-stops', 5, "const m = s.voice('bus'); for (let i = 0; i <= 10; i++) at(i * 0.2, () => m.set({ pan: 0, gain: 1, speed: 6 - 0.6 * i })); at(4, () => m.stop());", { from: 0.5, to: 4, peak: [-26, -8], silentEnd: true }],
   ['mix-cruise', 8, ride('asphalt', 8.5) + city, { from: 1, lufs: [-30, -22] }],
   ['mix-standing', 6, 's.setWind(0);' + city, { from: 2, lufs: [-44, -32] }],
   ['mix-sprint-sett', 8, ride('sett', 12.5) + city, { from: 1, lufs: [-25, -17] }],

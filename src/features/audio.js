@@ -8,8 +8,8 @@
 //   ctx.audio?.tramBell(x, z)  - ring a bell at a world position. After the first call, or when ctx.trams exists,
 //                                the random ambient bells stop.
 //   ctx.audio?.gull(x, z)
-// It listens to moving things in `ctx.trams.list`, `ctx.boats.moving` and `ctx.traffic.list` (or `ctx.cars.list`)
-// if a feature provides them: arrays of { x, z, speed, state? }, where state 'away' means not in the world.
+// It listens to moving things in `ctx.trams.list`, `ctx.boats.moving` and `ctx.traffic.vehicles`
+// if a feature provides them: arrays of { x, z, speed, state?, type? }, where state 'away' means not in the world and type.name 'bus' sounds like one.
 // `ctx.sky` adds rain, and at night the birds go quiet and the traffic thins out.
 //
 // The instruments are in src/audio/synth.js; `node tests/audio.mjs` measures them.
@@ -260,7 +260,7 @@ export default {
 
     // ---------- Real trams, cars and boats: the nearest few get a voice that follows them
     const voices = { tram: new Map(), car: new Map(), boat: new Map() };
-    const lists = { tram: () => ctx.trams?.list, car: () => ctx.traffic?.list ?? ctx.cars?.list, boat: () => ctx.boats?.moving };
+    const lists = { tram: () => ctx.trams?.list, car: () => ctx.traffic?.vehicles, boat: () => ctx.boats?.moving };
     function follow(kind, now) {
       const { voices: max, range, falloff, level } = MOVERS[kind], live = voices[kind], list = lists[kind]();
       if (!list?.length && !live.size) return;
@@ -279,7 +279,7 @@ export default {
         for (const c of m.cars ?? []) { const d = (c.x - cam.x) ** 2 + (c.z - cam.z) ** 2; if (d < best && c.visible !== false) { best = d; at = c; } }
         const where = place(at.x, at.z, falloff);
         let v = live.get(m);
-        if (!v) live.set(m, (v = { voice: synth.voice(kind), dist: where.dist, at: now }));
+        if (!v) live.set(m, (v = { voice: synth.voice(m.type?.name === 'bus' ? 'bus' : kind), dist: where.dist, at: now }));
         const closing = now > v.at ? Math.max(-40, Math.min(40, (v.dist - where.dist) / (now - v.at))) : 0;
         v.dist = where.dist; v.at = now;
         const edge = clamp01((range - where.dist) / (range * 0.3));

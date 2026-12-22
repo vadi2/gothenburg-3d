@@ -339,6 +339,32 @@ export function createSynth(ac, random = Math.random) {
         },
       };
     },
+    /** Lower and slower than a car, with a lumpy idle, and a puff of air from the brakes when it stops. */
+    bus(out) {
+      const roll = gainNode(0), tone = filter('bandpass', 480, 0.5), engine = gainNode(0), src = loop(noise(), 0.93);
+      const motor = ac.createOscillator(), second = ac.createOscillator(), base = rand(0.94, 1.06);
+      let last = 0;
+      chain(src, tone, filter('lowpass', 1600), roll, out);
+      motor.type = second.type = 'sawtooth';
+      chain(motor, filter('highpass', 70), filter('lowpass', 420), engine, out); chain(second, gainNode(0.6), engine);
+      motor.start(); second.start();
+      return {
+        sources: [src, motor, second],
+        set(v, doppler) {
+          const k = Math.min(1.2, v / 13), f = (34 + 30 * ((v / 4) % 1) + 12 * k) * base * doppler;
+          glide(roll.gain, 0.4 * k ** 1.2); glide(tone.frequency, (380 + 330 * k) * doppler);
+          glide(engine.gain, 0.05 + 0.03 * k); glide(motor.frequency, f, 0.35); glide(second.frequency, f * 1.5 + 0.7, 0.35);
+          if (last >= 0.4 && v < 0.4) {
+            const t = ac.currentTime + 0.1, s = loop(noise(), 1.3), g = gainNode(0);
+            g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.3, t + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0003, t + 0.6); g.gain.linearRampToValueAtTime(0, t + 0.62);
+            chain(s, filter('highpass', 1800), g, out);
+            s.stop(t + 0.65);
+          }
+          last = v;
+        },
+      };
+    },
     boat(out) {
       const engine = gainNode(0), wash = gainNode(0), src = loop(putt(), rand(0.9, 1.1)), water = loop(noise(), 0.9);
       chain(src, engine, out);
@@ -493,7 +519,7 @@ export function createSynth(ac, random = Math.random) {
       }
     },
 
-    /** A running tram, car or boat. Call set() a few times a second, and stop() when it is out of earshot. */
+    /** A running tram, car, bus or boat. Call set() a few times a second, and stop() when it is out of earshot. */
     voice(kind) {
       const level = gainNode(0), pan = panner(), air = filter('lowpass', 800, 0.3);
       chain(air, level, pan, master);

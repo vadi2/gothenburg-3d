@@ -111,7 +111,7 @@ try {
   // Something driving past on the left, then gone.
   const pass = await page.evaluate(async () => {
     const { ctx, player } = __game, p = player.position, car = { x: p.x, z: p.z + 5, speed: 10 };
-    ctx.traffic = { list: [car, { x: p.x + 5000, z: 0, speed: 3 }] };
+    ctx.traffic = { vehicles: [car, { x: p.x + 5000, z: 0, speed: 3 }] };
     await new Promise((r) => setTimeout(r, 400)); const near = ctx.audio.state.voices;
     car.x += 3000; await new Promise((r) => setTimeout(r, 400));
     const gone = ctx.audio.state.voices; delete ctx.traffic; return { near, gone };
@@ -127,7 +127,7 @@ try {
       player.spawn(player.position.x, player.position.z, heading);
       const back = 5.5, cx = player.position.x - Math.sin(heading) * back, cz = player.position.z - Math.cos(heading) * back;
       await wait(900); const without = balance(); // the street hum has a side of its own
-      ctx.traffic = { list: [{ x: cx - Math.cos(heading) * 9 * sign, z: cz + Math.sin(heading) * 9 * sign, speed: 13 }] };
+      ctx.traffic = { vehicles: [{ x: cx - Math.cos(heading) * 9 * sign, z: cz + Math.sin(heading) * 9 * sign, speed: 13 }] };
       await wait(900);
       out[`${side} ${heading}`] = +(balance() - without).toFixed(1);
       delete ctx.traffic;
