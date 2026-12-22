@@ -185,11 +185,19 @@ function* plant(mask, segments, ctx) {
     }
     return false;
   }
+  const racks = ctx.bikeShare?.stations ?? [];
+  /** Within about 1.5 m of a rack's docks, sign or parked bikes. */
+  function inRack(r, x, z) {
+    const dx = x - r.x, dz = z - r.z, sin = Math.sin(r.heading), cos = Math.cos(r.heading);
+    return Math.abs(dx * sin + dz * cos) < 5 && Math.abs(dx * cos - dz * sin) < 2.6;
+  }
   function add(x, z, sp, s) {
     // Obstacles other features added (landmarks, ...) are not in the raster. Water is, holes included,
     // whereas its colliders would also rule out islands.
     const hit = ctx.blockedAt(x, z);
     if (hit && hit.kind !== 'water') return;
+    // Bike-share racks stand where bike-share.js moved them. Use up the same random numbers, so no other tree changes.
+    if (racks.some((r) => inRack(r, x, z))) { rand(); rand(); return; }
     const t = { x, z, sp, s, a: rand() * Math.PI * 2, tint: rand() };
     trees.push(t); taken.set(bucket(x, z), t);
   }
