@@ -31,6 +31,10 @@ TILES = [f"Copernicus_DSM_COG_10_N57_00_E{lon:03d}_00_DEM" for lon in (11, 12)]
 CELL = 16.0      # m; the source is 30 m, so finer adds bytes but no detail
 MARGIN = 1024.0  # hills beyond the play area, for the horizon
 SIGMA = 32.0     # m, smoothing radius
+FINE = 14.0      # m, the same on open ground
+FINE_TOL = 8.0   # m above the fitted surface that is still likely to be ground there
+NOISE = 1.5      # m of difference from the wide filter that is ignored
+OPEN = 0.1       # building cover within ~100 m below which ground starts to count as open; one lone fort is fine
 QUAY = 2.0       # m above the sea that becomes y = 0
 MAX_GRADE = 0.14 # steepest street in the game: clearly a hill, still rideable
 SCALE = 0.02     # m per int16 step
@@ -153,6 +157,15 @@ def main(raw, data):
         s = SIGMA * (2 if i < 4 else 1)
         w = w0 / (1 + (np.maximum(z - g, 0) / tol) ** 2)
         g = blur(w * z, s) / blur(w, s)
+    # The wide filter shaves small steep hills. Away from buildings, follow the data more closely.
+    fine = g
+    for i in range(4):
+        w = w0 / (1 + (np.maximum(z - fine, 0) / FINE_TOL) ** 2)
+        fine = blur(w * z, FINE) / blur(w, FINE)
+    is_open = np.clip(1.5 - ndi.gaussian_filter(cover, 50 / CELL) / OPEN, 0, 1)
+    # Small differences are trees and noise that would only cost triangles.
+    d = (fine - g) * is_open
+    g = g + np.sign(d) * np.maximum(np.abs(d) - NOISE, 0)
 
     # ---- 3 + 4. sea level, river banks, flat ponds
     h = np.maximum(g - QUAY, 0)
