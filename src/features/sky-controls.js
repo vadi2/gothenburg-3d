@@ -10,9 +10,14 @@ const CSS = `
   font-variant-numeric: tabular-nums; cursor: pointer; }
 #sky-ui label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
 #sky-ui input { accent-color: #f2c14e; }
-#sky-ui input[type=range] { width: 150px; }`;
+#sky-ui input[type=range] { width: 150px; }
+/* Narrow screens: slider on its own row, clear of the minimap. */
+@media (max-width: 600px) {
+  #sky-ui:not(.closed) { flex-wrap: wrap; box-sizing: border-box; width: calc(68vw - 40px); max-width: 230px; }
+  #sky-ui input[type=range] { order: 1; width: 100%; height: 28px; margin: 0 0 0 8px; }
+}`;
 
-export function addControls({ sky }) {
+export function addControls({ sky }, onOpen) {
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: CSS }));
   const ui = Object.assign(document.createElement('div'), { id: 'sky-ui', className: 'closed' });
   ui.innerHTML = `<button type="button" title="Time and weather (T)" aria-expanded="false"></button>
@@ -20,7 +25,11 @@ export function addControls({ sky }) {
     <label><input type="checkbox"> Rain</label>`;
   const [button, range, label] = ui.children;
   const check = label.firstElementChild;
-  const toggle = () => button.setAttribute('aria-expanded', String(!ui.classList.toggle('closed')));
+  const toggle = () => {
+    const open = !ui.classList.toggle('closed');
+    button.setAttribute('aria-expanded', String(open));
+    if (open) onOpen();
+  };
 
   button.addEventListener('click', toggle);
   range.addEventListener('input', () => sky.setTime(range.valueAsNumber));

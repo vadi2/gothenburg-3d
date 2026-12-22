@@ -14,10 +14,11 @@ const CLIMB = 4;             // share of pace lost per unit of slope: a 10% hill
 const TURN_RATE = 1.9;       // rad/s at low speed
 const GRIP = 0.85 * G;       // most sideways force in a corner: the faster, the wider the turn
 const RADIUS = 0.45;         // collision radius
+const WALL_TURN = 2.5;       // rad/s at most that a wall turns the bike
 const POST_RADIUS = 0.3;     // the same against tree trunks: a near miss is a miss
 const STEP = 1 / 60;         // longest physics step; slower frames are split up
 const PROBES = [0, 0.6, -0.6, 1.2, -1.2]; // where the front half of the bike's circle is tested, from its direction of travel
-const SLIDES = [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2]; // rad a blocked move may be bent to follow a wall
+const SLIDES = [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2, 1.4]; // rad a blocked move may be bent to follow a wall
 
 const CAM = { back: 5.5, up: 2.3, near: 1.2, room: 0.5, fov: 60, fovFast: 9 };
 
@@ -41,7 +42,7 @@ export function createBike(ctx) {
       player.position.set(x, ctx.heightAt(x, z), z);
       player.heading = heading; player.speed = 0; player.bumps = 0; player.distance = 0;
       model.visible = true;
-      cam.yaw = heading; cam.y = player.position.y; cam.back = freeBack(heading, CAM.back); cam.backV = 0; lean = 0;
+      cam.yaw = cam.aim = heading; cam.y = player.position.y; cam.back = freeBack(heading, CAM.back); cam.backV = 0; lean = 0;
     },
     /** Snap to the nearest rideable road near x,z. */
     spawnOnRoad(x, z) {
@@ -63,16 +64,16 @@ export function createBike(ctx) {
     },
     /** Write where the chase camera sits and what it looks at (main.js ends the landing here). */
     chaseView(eye, target) {
-      const p = player.position, h = player.heading;
+      const p = player.position;
       const x = p.x - Math.sin(cam.yaw) * cam.back, z = p.z - Math.cos(cam.yaw) * cam.back;
       const up = CAM.up + Math.max(0, CAM.back - cam.back) * 0.25; // squeezed in: look over the rider's shoulder
       eye.set(x, Math.max(cam.y + up, ctx.heightAt(x, z, p.y) + 1), z);
-      target.set(p.x + Math.sin(h) * 4, cam.y + 1.2, p.z + Math.cos(h) * 4);
+      target.set(p.x + Math.sin(cam.aim) * 4, cam.y + 1.2, p.z + Math.cos(cam.aim) * 4);
     },
   };
   ctx.player = player;
 
-  const cam = { yaw: 0, y: 0, back: CAM.back, backV: 0 };
+  const cam = { yaw: 0, aim: 0, y: 0, back: CAM.back, backV: 0 };
   const look = new THREE.Vector3();
   let lean = 0;        // radians into the corner
 
@@ -94,8 +95,9 @@ export function createBike(ctx) {
 
   function moveCamera(dt) {
     const p = player.position, h = player.heading, v = Math.abs(player.speed), ease = (rate) => 1 - Math.exp(-rate * dt);
-    const off = h - cam.yaw;
-    cam.yaw += Math.atan2(Math.sin(off), Math.cos(off)) * ease(4);
+    const behind = (yaw) => Math.atan2(Math.sin(h - yaw), Math.cos(h - yaw));
+    cam.yaw += behind(cam.yaw) * ease(4);  // where the camera stands...
+    cam.aim += behind(cam.aim) * ease(10); // ...and, sooner, where it looks
     cam.y += (p.y - cam.y) * ease(10); // kerbs and steps
     const free = freeBack(cam.yaw, CAM.back + v * 0.12);
     // Critically damped spring: starts and stops softly. Quickly out of a wall, gently back.
@@ -132,7 +134,7 @@ export function createBike(ctx) {
         if (!blocked(dir - a * first, dist)) { bend = -a * first; break; }
       }
       if (!bend) { if (Math.abs(player.speed) > 1) player.bumps++; player.speed = 0; return; }
-      player.heading += bend * Math.min(1, dt * 10);
+      player.heading += THREE.MathUtils.clamp(bend * 10, -WALL_TURN, WALL_TURN) * dt;
       player.speed *= 1 - Math.min(1, (1 - Math.cos(bend)) * dt * 8);
     }
     const d = dist * Math.cos(bend);
