@@ -19,22 +19,30 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const [{ places }, { buildings }] = await Promise.all([ctx.load('places'), ctx.load('buildings')]);
-    ctx.progress('Opening the shops', 0.8);
-
-    const shops = placeShops(ctx, places, buildings);
-    const atlas = buildAtlas(THREE, ctx.renderer);
+    // Matching ~10 000 places to facades takes about half a second, so it runs in slices after the game is
+    // ready instead of delaying the first ride. The result does not depend on frame rate or position.
+    let matching = placeShops(ctx, places, buildings), atlas = null;
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const tiles = new Map();
-    const count = {};
-    for (const s of shops) {
-      const key = Math.floor(s.x / TILE) + ',' + Math.floor(s.z / TILE);
-      let t = tiles.get(key);
-      if (!t) tiles.set(key, (t = new Builder(THREE, atlas.white)));
-      buildShop(ctx, t, s, atlas);
-      count[s.type] = (count[s.type] || 0) + 1;
-    }
+    const open = (shops) => {
+      const count = {};
+      for (const s of shops) {
+        const ix = Math.floor(s.x / TILE), iz = Math.floor(s.z / TILE), key = ix + ',' + iz;
+        let t = tiles.get(key);
+        if (!t) tiles.set(key, (t = { x: (ix + 0.5) * TILE, z: (iz + 0.5) * TILE, shops: [], mesh: null }));
+        t.shops.push(s);
+        count[s.type] = (count[s.type] || 0) + 1;
+      }
+      atlas = buildAtlas(THREE, ctx.renderer);
+      mat.map = atlas.texture;
+      ctx.stats.shops = shops.length;
+      ctx.stats.shopTiles = tiles.size;
+      ctx.stats.shopTypes = count;
+      ctx.shops = shops; // [{x, y, z, nx, nz, w, type, name}] for tests and other features
+      ctx.mark('shopsOpen');
+    };
 
-    const glow = { value: 0.3 };
-    const mat = new THREE.MeshLambertMaterial({ map: atlas.texture, vertexColors: true });
+    const glow = { value: 0.4 };
     // Per-vertex glow keeps windows and signs readable in shade and lit after dark, without a second texture.
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.shopGlow = glow;
@@ -45,33 +53,42 @@ export default {
     };
     const group = new THREE.Group();
     group.name = 'shops';
-    for (const t of tiles.values()) {
-      const m = new THREE.Mesh(t.geometry(), mat);
-      m.castShadow = m.receiveShadow = true;
-      m.matrixAutoUpdate = false;
-      group.add(m);
-    }
     ctx.scene.add(group);
 
+    // A tile is built the first time the camera comes near (one per frame, nearest first),
+    // so shops far away cost neither load time nor memory.
+    const build = (t) => {
+      const b = new Builder(THREE, atlas.white);
+      for (const s of t.shops) buildShop(b, s, atlas);
+      t.mesh = new THREE.Mesh(b.geometry(), mat);
+      t.mesh.castShadow = t.mesh.receiveShadow = true;
+      t.mesh.matrixAutoUpdate = false;
+      group.add(t.mesh);
+    };
     const daylight = ctx.sun?.intensity || 1;
-    ctx.onUpdate(() => {
-      const c = ctx.camera.position;
-      for (const m of group.children) {
-        const b = m.geometry.boundingSphere;
-        m.visible = b.center.distanceTo(c) < VISIBLE + b.radius;
+    ctx.onUpdate((dt) => {
+      if (matching) {
+        const end = performance.now() + Math.max(6, dt * 250); // at most a quarter of a slow frame
+        let step;
+        do step = matching.next(); while (!step.done && performance.now() < end);
+        if (step.done) { matching = null; open(step.value); }
+        return;
       }
-      if (ctx.sun) glow.value = 0.3 + 0.7 * Math.max(0, 1 - ctx.sun.intensity / daylight);
+      const c = ctx.camera.position;
+      let next = null, nd = VISIBLE;
+      for (const t of tiles.values()) {
+        const d = Math.hypot(t.x - c.x, t.z - c.z, c.y);
+        if (t.mesh) t.mesh.visible = d < VISIBLE;
+        else if (d < nd) { nd = d; next = t; }
+      }
+      if (next) build(next);
+      if (ctx.sun) glow.value = 0.4 + 0.6 * Math.max(0, 1 - ctx.sun.intensity / daylight);
     });
-
-    ctx.stats.shops = shops.length;
-    ctx.stats.shopTiles = tiles.size;
-    ctx.stats.shopTypes = count;
-    ctx.shops = shops; // [{x, z, nx, nz, w, type, name}] for tests and other features
   },
 };
 
-/** Match every shop-like place to a free, street-facing stretch of the nearest facade. */
-function placeShops(ctx, places, buildings) {
+/** Match every shop-like place to a free, street-facing stretch of the nearest facade. Yields between places; returns the shops. */
+function* placeShops(ctx, places, buildings) {
   const wanted = [];
   for (let i = 0; i < places.length; i++) {
     const [px, py, cat] = places[i];
@@ -88,25 +105,26 @@ function placeShops(ctx, places, buildings) {
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     const r = b.r[0];
     for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
-    index.insert({ b, slots: null }, x0 / 10, -y1 / 10, x1 / 10, -y0 / 10);
+    index.insert({ b, slots: null, top: null }, x0 / 10, -y1 / 10, x1 / 10, -y0 / 10);
   }
 
   const byType = {}, shops = [];
   for (const p of wanted) {
+    yield;
     const near = [], seen = new Set();
     for (const e of index.near(p.x, p.z, REACH)) {
       if (seen.has(e)) continue; seen.add(e);
-      for (const s of (e.slots ??= facadeSlots(ctx, e.b))) {
+      for (const s of (e.slots ??= facadeSlots(e.b))) {
         const d = Math.hypot(s.x - p.x, s.z - p.z);
-        if (!s.taken && d < REACH) near.push([d, s]);
+        if (!s.taken && d < REACH) near.push([d, s, e]);
       }
     }
     near.sort((a, b) => a[0] - b[0]);
     // Look at the closest few and prefer the one on a proper street over a back yard.
     let best = null, bc = Infinity, looked = 0;
-    for (const [d, s] of near) {
-      if (d >= bc || looked >= 8) break;
-      s.street ??= streetSide(ctx, s);
+    for (const [d, s, e] of near) {
+      if (d >= bc || looked >= 6) break;
+      s.street ??= streetSide(ctx, s, e);
       if (!s.street.ok) { s.taken = true; continue; }
       looked++;
       const cost = d + s.street.penalty;
@@ -133,11 +151,10 @@ function placeShops(ctx, places, buildings) {
 }
 
 /** Cut the outer walls of a building into shop-sized slots with outward normals. */
-function facadeSlots(ctx, b) {
+function facadeSlots(b) {
   const f = b.r[0], n = f.length / 2, out = [];
   const ring = new Float64Array(f.length);
-  let base = Infinity;
-  for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; base = Math.min(base, ctx.heightAt(ring[2 * i], ring[2 * i + 1])); }
+  for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;
     const ax = ring[2 * i], az = ring[2 * i + 1], dx = ring[2 * k] - ax, dz = ring[2 * k + 1] - az;
@@ -150,21 +167,31 @@ function facadeSlots(ctx, b) {
     if (w < 3.7) continue;
     for (let j = 0; j < cnt; j++) {
       const s = 0.3 + pitch * (j + 0.5), x = ax + tx * s, z = az + tz * s;
-      const ha = ctx.heightAt(x - tx * w / 2 + nx, z - tz * w / 2 + nz), hb = ctx.heightAt(x + tx * w / 2 + nx, z + tz * w / 2 + nz);
-      const y = Math.max(ha, hb), drop = Math.abs(ha - hb);
-      if (drop > 1.2 || y + 3.7 > base + b.h / 10) continue; // too steep, or the sign would stick up over the roof
-      out.push({ x, y, z, nx, nz, w, drop, head: base + b.h / 10 - y, taken: false, street: null });
+      out.push({ x, z, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null });
     }
   }
   return out;
 }
 
-/** Is there open space and a street in front of this slot? */
-function streetSide(ctx, s) {
+/** Roof height, matching buildings.js: footprints sit on their lowest corner. */
+function roofOf(ctx, b) {
+  let base = Infinity;
+  const f = b.r[0];
+  for (let i = 0; i < f.length; i += 2) base = Math.min(base, ctx.heightAt(f[i] / 10, -f[i + 1] / 10));
+  return base + b.h / 10;
+}
+
+/** Is there fairly level open space and a street in front of this slot? Also fills in its height. */
+function streetSide(ctx, s, e) {
+  const hx = s.nz * s.w / 2, hz = -s.nx * s.w / 2;
+  const ha = ctx.heightAt(s.x - hx + s.nx, s.z - hz + s.nz), hb = ctx.heightAt(s.x + hx + s.nx, s.z + hz + s.nz);
+  s.y = Math.max(ha, hb); s.drop = Math.abs(ha - hb);
+  s.head = (e.top ??= roofOf(ctx, e.b)) - s.y;
+  if (s.drop > 1.2 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up over the roof
   const ox = s.nz * s.w * 0.45, oz = -s.nx * s.w * 0.45;
   for (const [k, d] of [[0, 2.2], [1, 0.7], [-1, 0.7]])
     if (ctx.blockedAt(s.x + s.nx * d + ox * k, s.z + s.nz * d + oz * k)) return { ok: false };
-  const r = ctx.nearestRoad(s.x + s.nx * 2, s.z + s.nz * 2, 22, (g) => g.level >= 0 && g.cls !== 'motorway' && g.cls !== 'trunk');
+  const r = ctx.nearestRoad(s.x + s.nx * 2, s.z + s.nz * 2, 18, (g) => g.level >= 0 && g.cls !== 'motorway' && g.cls !== 'trunk');
   if (!r) return { ok: false };
   const depth = (r.x - s.x) * s.nx + (r.z - s.z) * s.nz;
   if (depth < 0) return { ok: false };
@@ -194,8 +221,8 @@ class Builder {
     }
     this.idx.push(first, first + 1, first + 2, first, first + 2, first + 3);
   }
-  box(u0, u1, y0, y1, d0, d1, color, back = false) {
-    this.quad([[u0, y0, d1], [u1, y0, d1], [u1, y1, d1], [u0, y1, d1]], color);
+  box(u0, u1, y0, y1, d0, d1, color, back = false, glow = 0) {
+    this.quad([[u0, y0, d1], [u1, y0, d1], [u1, y1, d1], [u0, y1, d1]], color, this.white, glow);
     this.quad([[u1, y0, d1], [u1, y0, d0], [u1, y1, d0], [u1, y1, d1]], color);
     this.quad([[u0, y0, d0], [u0, y0, d1], [u0, y1, d1], [u0, y1, d0]], color);
     this.quad([[u0, y1, d1], [u1, y1, d1], [u1, y1, d0], [u0, y1, d0]], color);
@@ -218,7 +245,7 @@ class Builder {
 const FRAMES = ['#3a3f3a', '#5b2f28', '#2f4a40', '#e4dcc8', '#2c3a52', '#6b5336', '#8d8478'];
 const FLOWERS = ['#d8436a', '#f0b429', '#fbeff0', '#a24fa8', '#e8703a'];
 
-function buildShop(ctx, t, s, atlas) {
+function buildShop(t, s, atlas) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
   t.frame(s);
   const frame = FRAMES[Math.floor(h('f') * FRAMES.length)];
@@ -232,7 +259,7 @@ function buildShop(ctx, t, s, atlas) {
   t.box(-hw, hw, -s.drop - 0.3, 0.04, 0, 0.14, '#6d6963');
   // Fascia with the name.
   const signW = Math.min(4.8, s.w - 0.2) / 2, signH = signW / 8;
-  t.box(-hw - 0.15, hw + 0.15, 2.8, 3.46, 0, 0.27, T.bg);
+  t.box(-hw - 0.15, hw + 0.15, 2.8, 3.46, 0, 0.27, T.bg, false, 1);
   t.quad([[-signW, 3.13 - signH, 0.29], [signW, 3.13 - signH, 0.29], [signW, 3.13 + signH, 0.29], [-signW, 3.13 + signH, 0.29]], '#ffffff', atlas.signs[s.type][s.nameIdx], 1);
 
   // Awning below the fascia: sloped cloth (seen from both sides) and a valance.
@@ -257,8 +284,9 @@ function buildShop(ctx, t, s, atlas) {
   // Things on the pavement, only where they stay clear of the roadway and the ground is level.
   if (s.drop > 0.25) return;
   const y = -s.drop / 2;
+  const seating = !T.buckets && s.room > 2.6 && s.w > 4.8 && h('c') < T.tables;
   if (s.room > 1.9 && atlas.boards[s.type] && h('p') < 0.55) {
-    const list = atlas.boards[s.type], uv = list[Math.floor(h('pt') * list.length)], u = (h('pu') - 0.5) * (s.w - 1.5), d = 1.45;
+    const list = atlas.boards[s.type], uv = list[Math.floor(h('pt') * list.length)], u = seating ? -0.1 : (h('pu') - 0.5) * (s.w - 1.5), d = 1.45;
     // A-board standing square to the wall, facing riders in both directions.
     t.quad([[u + 0.3, y, d + 0.3], [u + 0.3, y, d - 0.3], [u + 0.04, y + 0.95, d - 0.3], [u + 0.04, y + 0.95, d + 0.3]], '#ffffff', uv, 0.3);
     t.quad([[u - 0.3, y, d - 0.3], [u - 0.3, y, d + 0.3], [u - 0.04, y + 0.95, d + 0.3], [u - 0.04, y + 0.95, d - 0.3]], '#ffffff', uv, 0.3);
@@ -269,7 +297,7 @@ function buildShop(ctx, t, s, atlas) {
       t.box(u - 0.15, u + 0.15, y, y + 0.35, 0.3, 0.6, '#7d8a8c');
       t.box(u - 0.2, u + 0.2, y + 0.35, y + 0.65, 0.25, 0.65, FLOWERS[(i + s.seed) % FLOWERS.length]);
     }
-  } else if (s.room > 2.6 && h('c') < T.tables) {
+  } else if (seating) {
     const cloth = STRIPES[Math.floor(h('s') * STRIPES.length)];
     for (const u of [-hw + 1, hw - 1.2]) {
       const d = 1.55;
