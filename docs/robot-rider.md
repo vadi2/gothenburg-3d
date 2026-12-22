@@ -38,14 +38,15 @@ For each stuck place:
    on the format of the data files.
 2. Shared road vertices form a graph (no motorway, trunk, steps or tunnels). Each robot lands at a random
    spot and follows A* routes to random destinations: mostly within 900 m, 15% anywhere on the map.
-3. Rendering is off and the game is stepped with a fixed 1/30 s, so it runs much faster than real time.
+3. Rendering and 2D canvas drawing are off and the game is stepped with a fixed 1/30 s, so it runs much faster than real time.
+   The bike steps every time, all other features every third step (0.1 s, the longest frame the game allows).
 4. A robot that cannot get past an obstacle is carried to the next clear spot and rides on.
 
 ## Options
 
 `--riders 240` `--seconds 300` (simulated, per robot) `--pages 3` (parallel browser tabs) `--seed 1`
 `--top 20` `--shots 4` `--out test-results` `--only buildings,water,roads` (same as `?only=`)
-`--budget 240`: no new robot starts after this many real seconds; skipped robots are reported.
+`--budget 180`: no new robot starts after this many real seconds; skipped robots are reported.
 `--max-stuck N`: exit code 1 if there are more stuck places. Without it, findings never fail the run.
 
 ## Limits

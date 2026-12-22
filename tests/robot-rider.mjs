@@ -2,7 +2,7 @@
 // to random destinations and write down every place they get into trouble.
 // Build must already exist (npm run build). Docs: docs/robot-rider.md
 // Usage: node tests/robot-rider.mjs [--riders 240] [--seconds 300] [--pages 3] [--seed 1] [--top 20]
-//        [--budget 240] [--shots 4] [--out test-results] [--only buildings,water,roads] [--max-stuck N]
+//        [--budget 180] [--shots 4] [--out test-results] [--only buildings,water,roads] [--max-stuck N]
 import { spawn, execSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -15,7 +15,7 @@ const { values: a } = parseArgs({ options: {
   pages: { type: 'string', default: String(Math.max(1, Math.min(3, availableParallelism() - 1))) },
   seed: { type: 'string', default: '1' },
   top: { type: 'string', default: '20' },
-  budget: { type: 'string', default: '240' },   // wall-clock seconds after which no new robot starts
+  budget: { type: 'string', default: '180' },   // wall-clock seconds after which no new robot starts
   shots: { type: 'string', default: '4' },      // screenshots of the worst places
   out: { type: 'string', default: 'test-results' },
   only: { type: 'string' },                     // passed on as ?only=
@@ -51,11 +51,12 @@ const CAUSES = {
 
 /** Runs before the game's scripts: records every road and collider the features register. */
 function hookGame() {
-  const rec = (window.__robot = { roads: [], water: [] });
+  const rec = (window.__robot = { roads: [], water: [], updaters: [] });
   let game;
   Object.defineProperty(window, '__game', { configurable: true, get: () => game, set(g) {
     game = g;
-    const { addRoad, addCollider } = g.ctx;
+    const { addRoad, addCollider, onUpdate } = g.ctx;
+    g.ctx.onUpdate = (fn) => { rec.updaters.push(fn); return onUpdate(fn); };
     g.ctx.addRoad = (s) => { rec.roads.push(s); return addRoad(s); };
     g.ctx.addCollider = (ring, kind = 'building', data = null) => {
       if (kind === 'water') {
@@ -72,7 +73,20 @@ function hookGame() {
 function setupRobot() {
   const { ctx } = window.__game, R = window.__robot, P = ctx.player;
   ctx.renderer.setAnimationLoop(null); // from here on we step the game ourselves, faster than real time
+  // Nobody is watching, so 2D canvases (minimap) do not draw either. shot() turns them back on.
+  const C2D = CanvasRenderingContext2D.prototype, drawing = {};
+  for (const k of ['drawImage', 'fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'fillText', 'strokeText', 'putImageData']) { drawing[k] = C2D[k]; C2D[k] = () => {}; }
   const DT = 1 / 30, r1 = (v) => Math.round(v * 10) / 10;
+  // The bike steps at 30 Hz. Everything else (traffic, minimap, culling...) steps at 10 Hz, the slowest rate
+  // the real game allows, so that this tester stays fast as features are added.
+  const bikeStep = R.updaters.find((fn) => String(fn).includes('autopilot'));
+  if (!bikeStep) throw new Error('bike update not found: does src/bike/bike.js still read player.autopilot in ctx.onUpdate?');
+  const others = R.updaters.filter((fn) => fn !== bikeStep);
+  let tick = 0;
+  const step = () => {
+    bikeStep(DT, ctx);
+    if (++tick % 3 === 0) for (const fn of others) fn(3 * DT, ctx);
+  };
   const SKIP = new Set(['motorway', 'trunk', 'steps']);
   const rideable = (s) => !SKIP.has(s.cls);
   const isBridge = (s) => s.bridge || s.level > 0;
@@ -360,7 +374,7 @@ function setupRobot() {
         P.autopilot = { throttle: P.speed < want ? 1 : P.speed > want + 1 ? -1 : 0, steer: Math.max(-1, Math.min(1, err * 2.2)) };
       }
       const x0 = p.x, z0 = p.z;
-      ctx._update(DT); t += DT;
+      step(); t += DT;
       out.metres += Math.hypot(p.x - x0, p.z - z0);
       visited.add(`${Math.floor(p.x / 100)},${Math.floor(p.z / 100)}`);
 
@@ -378,6 +392,7 @@ function setupRobot() {
 
   /** Pose the bike at a finding and keep rendering it, for a screenshot. */
   R.shot = ({ x, z, heading }) => {
+    Object.assign(C2D, drawing);
     P.spawn(x, z, heading); P.autopilot = { throttle: 0, steer: 0 }; ctx.mode = 'ride';
     for (let i = 0; i < 40; i++) ctx._update(DT);
     // Look down from behind so both the road and the obstacle are in frame.
