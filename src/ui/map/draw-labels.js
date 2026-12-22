@@ -6,7 +6,7 @@ const THEMES = {
   night: { ink: '#eef1f3', halo: '#16222d', district: '#a9bccb', place: '#ffab96' },
 };
 const ARROW = 15; // px from the middle of the round map to the middle of the nearest name
-const STREET_GAP = 40; // metres a name may stand off its street
+const STREET_GAP = 46; // metres a name may stand off its street: about the middle of a block
 const PLACE = '#a63a2b', STATION = '#2a7a56', RIM = '#fffdf8'; // badges look the same day and night
 
 // 16 x 16 icons, stroked and/or filled.
@@ -89,6 +89,8 @@ export function drawLabels(g, view, labels, stations, inside, theme, round = 0) 
   const aside = px * STREET_GAP >= ARROW; // zoomed out, a step aside would put a name on the next street
   for (const l of labels) {
     if (l.kind !== 'street') continue;
+    // Most of the city is far away: skip it before doing any sums.
+    if (round) { const far = l.back + (l.w + round) / px; if (Math.abs(l.x - view.x) > far || Math.abs(l.z - view.z) > far) continue; }
     let [x, y] = at(l.x, l.z);
     let a = l.angle + rot;
     const ux = Math.cos(a), uy = Math.sin(a);
