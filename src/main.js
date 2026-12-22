@@ -106,7 +106,7 @@ const compiled = new WeakSet();
 /** Compile shaders for meshes added since the last call, with the lights of the whole scene. */
 function compileNew() {
   const fresh = [];
-  scene.traverse((o) => { if (o.material && !compiled.has(o)) { compiled.add(o); fresh.push(o); } });
+  scene.traverse((o) => { if (o.material && !compiled.has(o)) { compiled.add(o); fresh.push(o); ctx.sky?.reflect(o.material); } });
   renderer.compile({ traverse: (fn) => fresh.forEach(fn), traverseVisible() {} }, camera, scene);
 }
 
