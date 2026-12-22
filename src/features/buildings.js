@@ -12,7 +12,7 @@ const FLOOR = 3.1;
 
 // Styles understood by the shader.
 const PLAIN = 0, LANDSHOVDING = 1, STONE = 2, LAMELLA = 3, WOOD = 4, MODERN = 5, INDUSTRY = 6, CHURCH = 7;
-const ROOF_TILE = 10, ROOF_METAL = 11, ROOF_FLAT = 12;
+const ROOF_TILE = 10, ROOF_METAL = 11, ROOF_FLAT = 12, ROOF_GLASS = 13;
 const F_BRICK = 1, F_RAISED = 2, DOOR_SHIFT = 2; // the six bits above the flags hold the door's bay + 1, 0 = no door
 // Width of a window bay in metres (offices choose their own in the shader and have no drawn doors).
 const BAY = { [LANDSHOVDING]: 2.5, [STONE]: 2.6, [LAMELLA]: 3.3, [WOOD]: 2.9, [INDUSTRY]: 5 };
@@ -22,7 +22,7 @@ const PALETTE = {
   [STONE]: ['#d8b574', '#e3d3ae', '#cfc2a4', '#d6a679', '#e9dfc9', '#c4b9a3', '#c99b78', '#b9bfa6'],
   [LAMELLA]: ['#e0d2ae', '#d9c08c', '#cfc8b8', '#c9b79c', '#dcd6c6'],
   [WOOD]: ['#8a4437', '#7f3f34', '#e8e3d6', '#dcbf78', '#e9d9ae', '#a9b4b5', '#b7c0a4', '#ece8de'],
-  [MODERN]: ['#b8bdbf', '#d3d0c8', '#9aa1a5', '#bfae98', '#a8644e', '#dcd9d2'],
+  [MODERN]: ['#b8bdbf', '#d3d0c8', '#9aa1a5', '#bfae98', '#8e6b5c', '#dcd9d2'],
   [INDUSTRY]: ['#a3a7a6', '#b9b3a4', '#8c989c', '#9c6a55', '#c4c0b4'],
   [CHURCH]: ['#d9cdb2', '#9a5642', '#cbbfa6'],
   [PLAIN]: ['#8f3a2d', '#8d8375', '#a49a88', '#6f7468', '#b5ab97'],
@@ -35,10 +35,20 @@ const METAL_ROOF = ['#4a4d50', '#3f4346', '#5b5f61', '#7a4438', '#84a794'];
 // How far the roof reaches out over the walls, in metres.
 const EAVES = { [LANDSHOVDING]: 0.5, [STONE]: 0.35, [LAMELLA]: 0.45, [WOOD]: 0.4, [CHURCH]: 0.35 };
 const SOFFIT = '#d9d4c6';
+// Flat roofs of real buildings (not sheds) lie behind a parapet with a sheet-metal coping; the big ones carry plant.
+const PARAPET = 0.7, COPING = 0.35, PLANT_AREA = 500;
+const FELT = ['#5e6266', '#575a5c', '#6d6c68', '#7c7d7a', '#8f918e', '#666f6c']; // old felt, gravel, pale membrane
+const PLANT = ['#a9adad', '#8f9596', '#bcbab2', '#7d8486'];
+
+// Nordstan is one outline on the map but eight blocks around indoor streets in real life. Its glazed street
+// roofs run between the notches that the street doors leave in the outline: [x0, y0, x1, y1] in metres.
+const ARCADES = { Nordstan: [[92, 47, 214, 87], [95, 228, 136, 240], [153, 72, 115, 230]] };
+const GLASS = '#9fb4ba';
 
 const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
 const SHEDS = new Set(['garage', 'garages', 'shed', 'shelter', 'carport', 'hut', 'roof', 'kiosk', 'service', 'toilets', 'boathouse', 'greenhouse']);
-const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre']);
+const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre', 'sports_hall', 'stadium', 'grandstand']);
+const ARENAS = new Set(['sports_centre', 'sports_hall', 'stadium', 'grandstand']); // one tall room, whatever the height
 const CHURCHES = new Set(['church', 'cathedral', 'chapel']);
 const OFFICES = new Set(['office', 'commercial', 'hospital', 'hotel', 'retail', 'supermarket']);
 const FLATS = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
@@ -78,7 +88,7 @@ export default {
     const t = new TileBuffer();
     const soffitCol = new THREE.Color(SOFFIT);
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
-    let guessed = 0, pitched = 0, balconies = 0;
+    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0;
     const stacks = []; // balconies, see addBalconies
 
     for (const list of tiles.values()) {
@@ -133,7 +143,7 @@ export default {
         const copper = hsl.h > 0.25 && hsl.h < 0.55; // verdigris is pale and chalky, never emerald
         roofCol.setHSL(hsl.h, Math.min(hsl.s, copper ? 0.18 : 0.42), copper ? Math.min(0.56, Math.max(0.42, hsl.l)) : Math.min(hsl.l, roofStyle === ROOF_FLAT ? 0.5 : 0.36), SRGB);
       }
-      else if (roofStyle === ROOF_FLAT) roofCol.set('#5e6266').offsetHSL(0, 0, (j - 0.5) * 0.08);
+      else if (roofStyle === ROOF_FLAT) roofCol.set(FELT[Math.floor(j3 * FELT.length)]).offsetHSL(0, 0, (j - 0.5) * 0.06);
       else { const pal = roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF; roofCol.set(pal[Math.floor(j2 * pal.length)]); }
 
       // The street door sits near the uphill side so no floor is buried; the walls run down to the lowest
@@ -151,7 +161,7 @@ export default {
       const bottom = mh ? base : lo - 0.5;
       const eaves = roof.eaves, yE = base + eaves;
       // Churches get a single row of tall windows (two in towers).
-      const floors = style === CHURCH ? (eaves > 18 ? 2 : 1) : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
+      const floors = style === CHURCH ? (eaves > 18 ? 2 : 1) : ARENAS.has(b.c) ? 1 : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
       const seed = Math.floor(j3 * 255);
 
       const ov = roof.kind !== 'flat' && area > 40 && EAVES[style] || 0;
@@ -277,6 +287,17 @@ export default {
             }
           }
         }
+        if (roof.kind === 'flat' && area > 300 && h > 5) {
+          // Footprints with very short edges only take a thin coping; the odd one takes none.
+          const lined = [COPING, 0.12].map((w) => rings.map((r) => insetRing(r, w))).find((l) => l.every(Boolean));
+          if (lined) {
+            top = lined; yT = yE - PARAPET;
+            parapet(t, rings, lined, yE, yT, col.copy(roofCol).lerp(soffitCol, 0.35), seed);
+            parapets++;
+          } else bare++;
+          if (area > PLANT_AREA && b.c !== 'stadium') plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
+          t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
+        }
         t.setNormal(0, 1, 0);
         const start = t.nv;
         for (const r of top) for (let v = 0; v < r.length; v += 2) t.vert(r[v], yT, -r[v + 1], r[v] - x0, r[v + 1] - y0n, 0, 0);
@@ -295,12 +316,61 @@ export default {
       }
     }
 
+    /**
+     * Fan rooms and air handlers on a big flat roof, lined up with its longest wall, around the glass roofs of
+     * arcades and, on halls, rows of skylights. Returns how many units fitted.
+     */
+    function addPlant(rs, y, area, seed, rnd, arcades, hall) {
+      const r = rs[0], n = r.length;
+      let best = 0, ax = 1, ay = 0, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let i = 0; i < n; i += 2) {
+        const k = (i + 2) % n, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
+        if (L > best) { best = L; ax = dx / L; ay = dy / L; }
+        x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]);
+      }
+      const want = Math.min(40, Math.ceil(area / 450)), put = [], glass = [];
+      const glaze = (gx, gy, ux, uy, hl, hw, rise) => {
+        col.set(GLASS); t.setColor(col); t.setFac(ROOF_GLASS, seed, 0, 0);
+        skylight(t, gx, gy, ux, uy, hl, hw, y, rise);
+        glass.push([gx - ux * hl, gy - uy * hl, gx + ux * hl, gy + uy * hl, hw]);
+      };
+      if (arcades) {
+        for (const [ax0, ay0, ax1, ay1] of arcades) {
+          const L = Math.hypot(ax1 - ax0, ay1 - ay0);
+          glaze((ax0 + ax1) / 2, (ay0 + ay1) / 2, (ax1 - ax0) / L, (ay1 - ay0) / L, L / 2, 5, 3.2);
+        }
+      } else if (hall && area > 2500 && rnd < 0.6) {
+        // Rows across the middle of the hall, wherever a whole one fits.
+        const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, hl = 7 + rnd * 8, rows = Math.min(8, Math.floor(best / 14));
+        for (let q = 0; q < rows; q++) {
+          const s = (q - (rows - 1) / 2) * 9, gx = mx + ax * s, gy = my + ay * s;
+          if ([-1, -0.5, 0, 0.5, 1].every((e) => clearOf(rs, gx - ay * hl * e, gy + ax * hl * e, 3))) glaze(gx, gy, -ay, ax, hl, 1.5, 0.9);
+        }
+      }
+      for (let q = 0; q < want * 4 && put.length < want; q++) {
+        const a = (rnd * 31 + q * 0.754878) % 1, b = (rnd * 57 + q * 0.56984) % 1, c = (rnd * 211 + q * 0.381966) % 1;
+        const px = x0 + (x1 - x0) * a, py = y0 + (y1 - y0) * b;
+        const big = put.length === 0 && area > 900; // the lift and fan room
+        const hu = big ? 3 + 2.5 * c : 1 + 1.4 * c, hv = big ? 2.2 : 0.8 + 0.5 * a, reach = Math.hypot(hu, hv) + 1.2;
+        if (put.some((o) => Math.hypot(o[0] - px, o[1] - py) < o[2] + reach) || !clearOf(rs, px, py, reach)) continue;
+        if (glass.some((g) => toSegment(px, py, g[0], g[1], g[2], g[3]) < g[4] + reach)) continue;
+        put.push([px, py, reach]);
+        col.set(PLANT[Math.floor(c * PLANT.length)]);
+        t.setColor(col); t.setFac(PLAIN, seed, 1, F_RAISED);
+        chimney(t, px, py, ax, ay, hu, hv, y, y + (big ? 2.9 : 1.1 + 0.9 * b));
+      }
+      return put.length;
+    }
+
     // Colliders (outer ring only; courtyards are reachable only through gates, which we don't model yet).
     for (const b of buildings) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
     ctx.stats.buildings = buildings.length;
     ctx.stats.buildingsGuessedHeight = guessed;
     ctx.stats.buildingsPitchedRoof = pitched;
     ctx.stats.balconies = balconies;
+    ctx.stats.parapets = parapets;
+    ctx.stats.flatRoofsWithoutParapet = bare;
+    ctx.stats.roofPlant = plant;
     ctx.buildings = { group, data: buildings };
 
     function triangulate(rs) {
@@ -587,6 +657,61 @@ function balcony(t, d) {
   quad(0, 1, 0, W, [[-1, 0, d], [1, 0, d], [1, 0, 0], [-1, 0, 0]]);
 }
 
+function toSegment(x, y, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay;
+  const s = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(ax + dx * s - x, ay + dy * s - y);
+}
+
+/** Glazed gable roof: centre, direction of the ridge, half length, half width, foot height and rise. */
+function skylight(t, cx, cy, ax, ay, hl, hw, y, rise) {
+  const at = (u, v) => [cx + ax * u - ay * v, cy + ay * u + ax * v], sl = Math.hypot(hw, rise);
+  for (const e of [1, -1]) {
+    // One slope, then the gable at the end it runs towards.
+    const [ax0, ay0] = at(-hl * e, -hw * e), [bx, by] = at(hl * e, -hw * e), [rx, ry] = at(hl * e, 0), [qx, qy] = at(-hl * e, 0);
+    t.setNormal(ay * e * rise / sl, hw / sl, ax * e * rise / sl);
+    t.vert(ax0, y, -ay0, 0, 0, 0, 0); t.vert(bx, y, -by, 2 * hl, 0, 0, 0);
+    t.vert(rx, y + rise, -ry, 2 * hl, sl, 0, 0); t.vert(qx, y + rise, -qy, 0, sl, 0, 0);
+    t.quad();
+    const [cx1, cy1] = at(hl * e, hw * e);
+    t.setNormal(ax * e, 0, -ay * e);
+    t.vert(bx, y, -by, 0, 0, 0, 0); t.vert(cx1, y, -cy1, 2 * hw, 0, 0, 0); t.vert(rx, y + rise, -ry, hw, rise, 0, 0);
+    t.tri(t.nv - 3, t.nv - 2, t.nv - 1);
+  }
+}
+
+/** Is a circle around (x, y) wholly inside the outer ring and outside the courtyards? */
+function clearOf(rings, x, y, radius) {
+  let inside = false;
+  for (const r of rings) for (let i = 0, n = r.length; i < n; i += 2) {
+    const k = (i + 2) % n, ax = r[i], ay = r[i + 1], dx = r[k] - ax, dy = r[k + 1] - ay;
+    const s = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(ax + dx * s - x, ay + dy * s - y) < radius) return false;
+    if (ay > y !== r[k + 1] > y && x < ax + (dx * (y - ay)) / dy) inside = !inside;
+  }
+  return inside;
+}
+
+/** Coping on top of the walls and the inner face down to the sunken roof. */
+function parapet(t, rings, inner, y1, y0, color, seed) {
+  t.setColor(color); t.setFac(PLAIN, seed, 1, F_RAISED);
+  for (let q = 0; q < rings.length; q++) {
+    const r = rings[q], s = inner[q], n = r.length;
+    for (let i = 0; i < n; i += 2) {
+      const k = (i + 2) % n, dx = s[k] - s[i], dy = s[k + 1] - s[i + 1], L = Math.hypot(dx, dy);
+      if (L < 0.01) continue;
+      t.setNormal(0, 1, 0);
+      t.vert(r[i], y1, -r[i + 1], 0, 4, 0, 5); t.vert(r[k], y1, -r[k + 1], 0, 4, 0, 5);
+      t.vert(s[k], y1, -s[k + 1], 0, 4, 0, 5); t.vert(s[i], y1, -s[i + 1], 0, 4, 0, 5);
+      t.quad();
+      t.setNormal(-dy / L, 0, -dx / L);
+      t.vert(s[i], y1, -s[i + 1], 0, 4, 0, 5); t.vert(s[k], y1, -s[k + 1], 0, 4, 0, 5);
+      t.vert(s[k], y0, -s[k + 1], 0, 4, 0, 5); t.vert(s[i], y0, -s[i + 1], 0, 4, 0, 5);
+      t.quad();
+    }
+  }
+}
+
 function chimney(t, cx, cy, ax, ay, hu, hv, y0, y1) {
   const c = [[-hu, -hv], [hu, -hv], [hu, hv], [-hu, hv]].map(([u, v]) => [cx + ax * u - ay * v, cy + ay * u + ax * v]);
   for (let i = 0; i < 4; i++) {
@@ -722,7 +847,19 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       return base * (1.0 + n * 0.2) * (1.0 - shade);
     }
     if (style == 11) return base * (1.0 + n * 0.06) * (1.0 - fLine(u, 0.6, 0.05, px.x) * 0.3);
-    return base * (1.0 + n * 0.14);
+    if (style == 13) {
+      // Glass roof: steel bars, sky in the panes, and lamplight from below once it is dark.
+      float bars = max(fLine(u, 1.2, 0.09, px.x), fLine(v, 1.5, 0.07, px.y));
+      float fres = pow(1.0 - clamp(abs(dot(viewDir, nrm)), 0.0, 1.0), 2.0);
+      float tone = (fHash(vec2(floor(u / 1.2), floor(v / 1.5)) + seed * 30.0) - 0.5) * (1.0 - smoothstep(0.4, 1.5, px1));
+      fGlow = vec3(1.0, 0.62, 0.28) * uNight * 0.2 * (1.0 + tone * 0.9) * (1.0 - 0.85 * bars);
+      return mix(mix(vec3(0.06, 0.09, 0.1), base, 0.3 + 0.5 * fres + tone * 0.12), vec3(0.5, 0.52, 0.52), bars);
+    }
+    // Roofing felt: metre-wide strips, a repaired patch here and there, paler where puddles have dried.
+    float strip = fHash(vec2(floor(u), floor(v / 7.0) + seed * 40.0)) - 0.5;
+    float close = 1.0 - smoothstep(0.4, 1.5, px1);
+    float pool = smoothstep(0.56, 0.7, fNoise(vec2(u, v) * 0.11 + seed * 50.0));
+    return base * (1.0 + n * 0.14 + strip * 0.12 * close + pool * 0.16) * (1.0 - fLine(u, 1.0, 0.05, px.x) * 0.22);
   }
 
   int flags = int(vFac.w + 0.5);
