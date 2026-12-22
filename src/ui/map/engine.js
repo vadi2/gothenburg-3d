@@ -12,6 +12,9 @@ export function createMapEngine(ctx) {
   const pending = new Set();
   const listeners = [];
   let request = null;          // (job) => void once the city is packed
+  // Landmark features remove the buildings they replace; the map still wants those footprints.
+  const buildings = ctx.load('buildings').then((d) => d.buildings.slice());
+  buildings.catch(() => {});   // start() reports it
 
   const keyOf = (scale, i, j) => `${scale}/${i}/${j}`;
 
@@ -23,8 +26,8 @@ export function createMapEngine(ctx) {
   }
 
   async function start() {
-    const [roads, water, landuse, buildings] = await Promise.all(['roads', 'water', 'landuse', 'buildings'].map((n) => ctx.load(n)));
-    const city = await packCity({ ...roads, ...water, ...landuse, ...buildings });
+    const [roads, water, landuse] = await Promise.all(['roads', 'water', 'landuse'].map((n) => ctx.load(n)));
+    const city = await packCity({ ...roads, ...water, ...landuse, buildings: await buildings });
     if (typeof Worker === 'function' && typeof OffscreenCanvas === 'function') {
       const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'map' });
       worker.onmessage = ({ data }) => store(data.key, data.bitmap);
