@@ -1,7 +1,7 @@
 // Hills. Loads the Copernicus height grid (pipeline/build_terrain.py), makes ctx.heightAt follow it
 // and draws the ground. Flat layers are laid onto the hills later by terrain-drape.js.
 // The river, canals and quays are y = 0.
-const TILE = 64;        // grid cells per mesh tile (~1 km)
+const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
 const APRON = 1600;     // m of extra ground beyond the grid, hidden in the fog
 
 // Start the download with the other layers instead of waiting for our turn to build.
@@ -94,7 +94,7 @@ function buildMesh(THREE, T) {
   const [soil, rock, grass] = ['#8d8f7f', '#85817b', '#7d8a63'].map((c) => new THREE.Color(c).toArray());
   const group = new THREE.Group();
   group.name = 'terrain';
-  group.renderOrder = -2; // before the parks, see terrain-drape.js
+  group.renderOrder = 1; // after buildings and streets, so the ground they hide is never shaded
 
   // Vertex rows/cols -1 and cols/rows are the apron around the grid.
   const px = (c) => (c < 0 ? x0 - APRON : c >= cols ? x0 + (cols - 1) * cell + APRON : x0 + c * cell);
