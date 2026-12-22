@@ -1,0 +1,835 @@
+// Cars, vans and buses driving on the car roads around the player.
+//
+// The road segments become a directed lane graph (segments share exact end points in the data).
+// Only the area around the player / fly-over target is simulated: vehicles appear at the edge of
+// that circle and vanish when they leave it, so the cost doesn't depend on the size of the city.
+// The bike is stopped by vehicles through a wrapped ctx.blockedAt, and vehicles brake for the bike.
+import { flatToXZArray, rng } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
+import { ROAD_WIDTH } from './roads.js';
+
+// speed: m/s, density: vehicles per metre of lane, rank: used to prefer the bigger road at junctions.
+const CLASS = {
+  motorway:      { speed: 21,  density: 0.016, rank: 6 },
+  trunk:         { speed: 18,  density: 0.016, rank: 6 },
+  primary:       { speed: 13,  density: 0.018, rank: 5, bus: true },
+  secondary:     { speed: 13,  density: 0.018, rank: 5, bus: true },
+  tertiary:      { speed: 11,  density: 0.016, rank: 4, bus: true },
+  unclassified:  { speed: 9,   density: 0.007, rank: 2 },
+  residential:   { speed: 8,   density: 0.007, rank: 2 },
+  living_street: { speed: 4,   density: 0.002, rank: 1 },
+};
+const MAX_VEHICLES = 420;
+const RIDE_RADIUS = 420;
+const ACCEL = 2.2, BRAKE = 3, MIN_GAP = 2;
+const LANE_CAPACITY_GAP = 14;            // metres kept free around a newly placed vehicle
+const SIGNAL_GREEN = 11, SIGNAL_CLEAR = 3; // seconds
+const BUILD_BUDGET_MS = 6;               // per frame, while the lane network is being built
+const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
+
+const TYPES = [
+  { name: 'hatch', length: 4.1, width: 1.78, share: 0.42, build: buildCar(4.1, 1.78, 1.47, false) },
+  { name: 'estate', length: 4.8, width: 1.86, share: 0.42, build: buildCar(4.8, 1.86, 1.5, true) },
+  { name: 'van', length: 5.4, width: 2.0, share: 0.16, build: buildVan },
+  { name: 'bus', length: 12, width: 2.55, share: 0, build: buildBus },
+];
+const BUS = TYPES[3];
+const PAINT = ['#e9eaea', '#e9eaea', '#1b1d20', '#1b1d20', '#6d7278', '#6d7278', '#a9adb1', '#a9adb1', '#22364f', '#7d1f1f', '#3d4a3c', '#b8a98c'];
+const BUS_PAINT = ['#2f8f83', '#e6e2d6', '#c9862b'];
+
+export default {
+  name: 'traffic',
+  order: 60,
+  async init(ctx) {
+    const { segments } = await ctx.load('roads');
+    const { points } = await ctx.load('furniture');
+    const random = rng(1404);
+    // Built in slices of a few ms per frame once the game runs, so traffic doesn't delay loading.
+    let net = null;
+    const building = buildNetwork(segments, points);
+    const fleet = createFleet(ctx);
+    const vehicles = [];
+    let time = 0;
+
+    // ---------- population
+    const focus = { x: 0, z: 0, r: RIDE_RADIUS };
+    let nearby = [], nearbyWeight = 0, target = 0, refreshIn = 0, seeded = false;
+    const dir = new ctx.THREE.Vector3();
+
+    function updateFocus() {
+      const px = focus.x, pz = focus.z;
+      if (ctx.mode === 'ride' || ctx.mode === 'landing') {
+        focus.x = ctx.player.position.x; focus.z = ctx.player.position.z; focus.r = RIDE_RADIUS;
+      } else {
+        const c = ctx.camera.position;
+        ctx.camera.getWorldDirection(dir);
+        const d = dir.y < -0.05 ? c.y / -dir.y : 0;
+        focus.x = c.x + dir.x * d; focus.z = c.z + dir.z * d;
+        focus.r = Math.min(1100, Math.max(RIDE_RADIUS, d * 1.1));
+      }
+      return Math.hypot(focus.x - px, focus.z - pz) > focus.r * 0.5; // jumped somewhere else
+    }
+
+    function refreshNearby() {
+      const set = new Set(net.laneGrid.near(focus.x, focus.z, focus.r));
+      nearby = [...set];
+      nearbyWeight = 0;
+      for (const l of nearby) nearbyWeight += l.weight;
+      // The grid returns whole 100 m cells: scale to the circle itself.
+      target = Math.min(MAX_VEHICLES, Math.round(nearbyWeight * 0.55));
+    }
+
+    function trySpawn(anywhere) {
+      let pick = random() * nearbyWeight, lane = null;
+      for (const l of nearby) if ((pick -= l.weight) <= 0) { lane = l; break; }
+      if (!lane || lane.internal || lane.length < 12) return;
+      const type = lane.cls.bus && random() < 0.12 ? BUS : pickType(random);
+      const s = type.length / 2 + random() * Math.max(0, lane.length - type.length);
+      const p = pointOnLane(lane, s, 0);
+      const d = Math.hypot(p.x - focus.x, p.z - focus.z);
+      if (d > focus.r || (!anywhere && d < focus.r * 0.75)) return;
+      const pl = ctx.player.position;
+      if (Math.hypot(p.x - pl.x, p.z - pl.z) < 18) return;
+      for (const o of lane.vehicles) if (Math.abs(o.s - s) < (o.type.length + type.length) / 2 + LANE_CAPACITY_GAP) return;
+      const paint = type === BUS ? BUS_PAINT : PAINT;
+      const v = {
+        type, lane, s, prev: null, route: [],
+        speed: lane.speed * 0.7, cruise: 0.85 + random() * 0.25,
+        side: random() < 0.5 ? -1 : 1,             // which lane of a wide one-way road
+        paint: new ctx.THREE.Color(paint[Math.floor(random() * paint.length)]),
+        x: p.x, y: 0, z: p.z, heading: null, pitch: 0, braking: 0,
+        held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
+        bikeWait: 0, dodge: 0,                     // dodge: metres to the right of the normal path
+      };
+      insertVehicle(lane, v);
+      vehicles.push(v);
+    }
+
+    function removeVehicle(v) {
+      v.gone = true;
+      const i = v.lane.vehicles.indexOf(v);
+      if (i >= 0) v.lane.vehicles.splice(i, 1);
+      for (const h of v.held) h.crossing.holders.delete(v);
+      v.held.length = 0;
+    }
+
+    function inView(v) {
+      const c = ctx.camera.position;
+      ctx.camera.getWorldDirection(dir);
+      return (v.x - c.x) * dir.x + (v.z - c.z) * dir.z > 0;
+    }
+
+    // ---------- driving
+    function extendRoute(v) {
+      let ahead = v.lane.length - v.s;
+      for (const l of v.route) ahead += l.length;
+      while (ahead < 70 && v.route.length < 8) {
+        const last = v.route.length ? v.route[v.route.length - 1] : v.lane;
+        const next = chooseNext(last, v.type === BUS, random);
+        if (!next) break;
+        v.route.push(next); ahead += next.length;
+      }
+    }
+
+    /** Free distance to the vehicle in front, and its speed. */
+    function leaderOf(v, out) {
+      out.gap = Infinity; out.speed = 0;
+      const q = v.lane.vehicles;
+      for (let i = q.indexOf(v) - 1; i >= 0; i--) {
+        if (v.lane.wide && q[i].side !== v.side) continue;
+        out.gap = q[i].s - v.s - (q[i].type.length + v.type.length) / 2; out.speed = q[i].speed;
+        return;
+      }
+      let dist = v.lane.length - v.s;
+      for (const l of v.route) {
+        if (dist > 90) return;
+        for (let i = l.vehicles.length - 1; i >= 0; i--) {
+          const o = l.vehicles[i];
+          if (o === v || (l.wide && o.side !== v.side)) continue;
+          out.gap = dist + o.s - (o.type.length + v.type.length) / 2; out.speed = o.speed;
+          return;
+        }
+        dist += l.length;
+      }
+    }
+
+    function refuse(x, v) { if (!x.queued) x.queued = v; return false; }
+    /** May v drive into the crossing at the end of its lane? Reserves the whole crossing if so. */
+    function mayEnter(v) {
+      const lane = v.lane, x = lane.to.crossing;
+      if (!x || lane.internal || x.holders.has(v)) return true;
+      const first = x.queued; // someone who has been waiting for a gap: nobody else may slip in
+      if (first && (first.gone || first.lane.to.crossing !== x || first === v)) x.queued = null;
+      if (x.signal && !isGreen(x.signal, lane, time)) return false;
+      if (v.wait > 0) return false;
+      if (x.queued && x.queued.stuck > 3) return false;
+      const q = lane.vehicles, ahead = q[q.indexOf(v) - 1];
+      if (ahead && !x.holders.has(ahead)) return false; // first come, first served
+      let exit = null;
+      for (const l of v.route) { exit = l; if (!l.internal) break; }
+      let room = v.type.length + MIN_GAP;
+      for (const [o, h] of x.holders) {
+        if (h.to === exit && o.lane !== exit) room += o.type.length + MIN_GAP;
+        if (h.from === lane) continue;            // following each other
+        if (h.to === exit) return refuse(x, v);   // merging: one at a time
+        // Parallel streams that both go straight on don't cross.
+        const straight = Math.cos(h.to.startDir - h.from.endDir) > 0.85 && Math.cos(exit.startDir - lane.endDir) > 0.85;
+        if (!straight || Math.abs(Math.cos(h.from.endDir - lane.endDir)) < 0.9) return refuse(x, v);
+      }
+      // Don't block the box: there must be room to leave it again.
+      const last = exit.vehicles[exit.vehicles.length - 1];
+      if (last && last.s - last.type.length / 2 + last.speed ** 2 / (2 * BRAKE) < room) return false;
+      x.holders.set(v, { from: lane, to: exit });
+      v.held.push({ crossing: x, entered: false, cleared: 0 });
+      return true;
+    }
+
+    const lead = { gap: 0, speed: 0 };
+    function follow(v, gap, speed, desired) {
+      const want = MIN_GAP + Math.max(0, v.speed * 1.1 + (v.speed * (v.speed - speed)) / (2 * Math.sqrt(ACCEL * BRAKE)));
+      return ACCEL * (1 - (v.speed / desired) ** 4 - (want / Math.max(gap, 0.1)) ** 2);
+    }
+
+    function drive(v, dt) {
+      extendRoute(v);
+      const lane = v.lane, next = v.route[0], toEnd = lane.length - v.s;
+      const desired = lane.speed * v.cruise;
+      leaderOf(v, lead);
+      let a = follow(v, lead.gap, lead.speed, desired);
+
+      // Slow down for the turn ahead / a slower road.
+      if (next) {
+        const vt = Math.min(next.speed * v.cruise, turnSpeed(lane, next));
+        if (v.speed > vt && v.speed * v.speed - vt * vt > 2 * 2.2 * Math.max(0, toEnd - 4)) a = Math.min(a, -BRAKE);
+      }
+
+      // Junction: stop at the line unless it is ours.
+      const line = toEnd - lane.stopBack - v.type.length / 2;
+      if (next && line < (v.speed * v.speed) / (2 * 2.2) + 8) {
+        if (!v.paused) { // decide once per junction whether to give way for a moment
+          v.paused = true;
+          if (!lane.internal && lane.to.crossing && !lane.to.crossing.signal && lane.cls.rank < 6 && random() < (lane.cls.rank <= 2 ? 0.5 : 0.18)) v.wait = 0.8 + random() * 2.2;
+        }
+        if (v.wait > 0 && v.speed < 1.2) v.wait -= dt;
+        if (!mayEnter(v) && line > -v.type.length / 2 - 2) a = Math.min(a, follow(v, line + MIN_GAP, 0, desired));
+      }
+
+      // Buses serve the stops along the way.
+      if (v.type === BUS) for (const stop of lane.stops) {
+        const d = stop - v.s;
+        if (v.stopDone === stop || d < -2 || d > 60) continue;
+        a = Math.min(a, follow(v, d + MIN_GAP, 0, desired));
+        if (d < 2.5 && v.speed < 0.4) { v.dwell = (v.dwell ?? 6 + random() * 5) - dt; if (v.dwell <= 0) { v.dwell = undefined; v.stopDone = stop; } }
+        v.stuck = 0;
+        break;
+      }
+
+      // The bike.
+      let forBike = false;
+      if (ctx.mode === 'ride' && v.heading !== null) {
+        const p = ctx.player.position, dx = p.x - v.x, dz = p.z - v.z;
+        if (dx * dx + dz * dz < 2500) {
+          const sh = Math.sin(v.heading), ch = Math.cos(v.heading);
+          const f = dx * sh + dz * ch - v.type.length / 2, side = dz * sh - dx * ch; // side > 0: on our right
+          const clear = v.type.width / 2 + 0.55;
+          if (f > -0.8 && Math.abs(side) < clear) {
+            forBike = true;
+            v.bikeWait = v.speed < 0.7 && Math.abs(ctx.player.speed) < 0.5 ? v.bikeWait + dt : 0;
+            if (v.bikeWait > 3 && f > 0.9 && lead.gap > 6) { // parked in our way: creep around it
+              v.dodge = Math.max(-2.6, Math.min(2.6, v.dodge - Math.sign(side || 1) * 0.9 * dt));
+              a = Math.min(a, (0.6 - v.speed) * 4);
+            } else {
+              const bikeSpeed = Math.max(0, ctx.player.speed * Math.cos(ctx.player.heading - v.heading));
+              a = Math.min(a, follow(v, f - 0.6, bikeSpeed, desired));
+            }
+          } else if (v.dodge && f > -v.type.length - 1.5 && f < 8) { // passing it
+            forBike = true;
+            a = Math.min(a, (2.5 - v.speed) * 2);
+          }
+        }
+      }
+
+      if (!forBike) { v.bikeWait = 0; v.dodge -= Math.sign(v.dodge) * Math.min(Math.abs(v.dodge), v.speed * 0.15 * dt); }
+
+      a = Math.max(-8, Math.min(ACCEL, a));
+      v.speed = Math.max(0, v.speed + a * dt);
+      v.braking += ((a < -0.6 || v.speed < 0.2 ? 1 : 0) - v.braking) * Math.min(1, dt * 10);
+      v.s += v.speed * dt;
+      // Anything that hasn't moved for ages is gridlocked (not politely waiting for the bike).
+      v.stuck = v.speed < 0.2 && !forBike ? v.stuck + dt : 0;
+
+      for (let i = v.held.length - 1; i >= 0; i--) {
+        const h = v.held[i];
+        // Queued up after all: let others go first.
+        if (!h.entered && v.speed < 0.2 && line > -1) { h.crossing.holders.delete(v); v.held.splice(i, 1); continue; }
+        if (h.entered && !(v.lane.internal && v.lane.to.crossing === h.crossing)) h.cleared += v.speed * dt;
+        if (h.cleared > v.type.length / 2 + 0.3) { h.crossing.holders.delete(v); v.held.splice(i, 1); }
+      }
+      while (v.s >= v.lane.length) {
+        const n = v.route.shift();
+        if (!n) { removeVehicle(v); return; } // end of the network (map edge, tunnel mouth)
+        for (const h of v.held) if (h.crossing === v.lane.to.crossing) h.entered = true;
+        v.lane.vehicles.splice(v.lane.vehicles.indexOf(v), 1);
+        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; v.paused = false; v.wait = 0; v.stopDone = null;
+        insertVehicle(n, v);
+      }
+    }
+
+    // ---------- pose
+    const A = { x: 0, z: 0 }, B = { x: 0, z: 0 };
+    function place(v, dt) {
+      const half = v.type.length * 0.3;
+      pathPoint(v, v.s + half, A); pathPoint(v, v.s - half, B);
+      const lift = ROAD_Y + (v.lane.bridge ? 0.25 : 0);
+      const ya = ctx.heightAt(A.x, A.z), yb = ctx.heightAt(B.x, B.z);
+      const dx = A.x - B.x, dz = A.z - B.z, l = Math.hypot(dx, dz);
+      v.x = (A.x + B.x) / 2; v.z = (A.z + B.z) / 2; v.y = (ya + yb) / 2 + lift;
+      if (l > 0.2) {
+        const h = Math.atan2(dx, dz);
+        if (v.heading === null) v.heading = h;
+        else v.heading += wrap(h - v.heading) * Math.min(1, dt * 9);
+        v.pitch = -Math.atan2(ya - yb, l);
+      } else if (v.heading === null) v.heading = 0;
+      v.x -= Math.cos(v.heading) * v.dodge; v.z += Math.sin(v.heading) * v.dodge;
+    }
+
+    // ---------- collisions with the bike
+    let close = [];
+    function vehicleAt(x, z, grow = 0) {
+      for (const v of close) if (!v.gone && insideVehicle(v, x, z, grow)) return v;
+      return null;
+    }
+    const staticBlockedAt = ctx.blockedAt;
+    ctx.blockedAt = (x, z) => {
+      const c = staticBlockedAt(x, z);
+      if (c || !close.length) return c;
+      const v = vehicleAt(x, z);
+      return v && !v.overBike ? { kind: 'vehicle', data: v } : null;
+    };
+    /** For tests and other features (minimap, audio). */
+    ctx.traffic = { vehicles, vehicleAt, network: null };
+
+    ctx.onUpdate((dt) => {
+      if (!net) {
+        const until = performance.now() + BUILD_BUDGET_MS;
+        while (!net && performance.now() < until) {
+          const step = building.next();
+          if (step.done) net = ctx.traffic.network = step.value;
+        }
+        if (!net) return;
+        ctx.stats.trafficLanes = net.lanes.length;
+        ctx.mark('traffic');
+      }
+      time += dt;
+      const jumped = updateFocus();
+      if ((refreshIn -= dt) <= 0 || jumped) { refreshNearby(); refreshIn = 1; }
+      if (!seeded || jumped) {
+        for (let i = 0; i < target * 6 && vehicles.length < target; i++) trySpawn(true);
+        seeded = true;
+      } else for (let i = 0; i < 4 && vehicles.length < target; i++) trySpawn(false);
+
+      for (const v of vehicles) if (!v.gone) drive(v, dt);
+
+      close = [];
+      const bike = ctx.player.position;
+      let kept = 0;
+      for (const v of vehicles) {
+        if (!v.gone) {
+          place(v, dt);
+          const toFocus = Math.hypot(v.x - focus.x, v.z - focus.z), toBike = Math.hypot(v.x - bike.x, v.z - bike.z);
+          if (toFocus > focus.r * 1.15 || (v.stuck > 30 && (ctx.mode !== 'ride' || toBike > 80 || (toBike > 25 && !inView(v))))) removeVehicle(v);
+          else if (toBike < 25) {
+            close.push(v);
+            v.overBike = insideVehicle(v, bike.x, bike.z, 0.3); // already overlapping: let the bike escape
+          }
+        }
+        if (!v.gone) vehicles[kept++] = v;
+      }
+      vehicles.length = kept;
+      fleet.draw(vehicles);
+      ctx.stats.vehicles = kept;
+    });
+  },
+};
+
+// ====================================================================== lane network
+
+/** Generator: yields often so the caller can spread the work; returns the network. */
+function* buildNetwork(segments, points) {
+  const nodes = new Map(), lanes = [], segs = [];
+  const nodeAt = (p, i) => { // p: raw decimetre coordinates, exact at shared end points
+    const k = p[i] * 1e6 + p[i + 1], x = p[i] / 10, z = -p[i + 1] / 10;
+    let n = nodes.get(k);
+    if (!n) nodes.set(k, (n = { x, z, out: [], degree: 0, crossing: null }));
+    return n;
+  };
+  let count = 0;
+  for (const s of segments) {
+    if (++count % 1000 === 0) yield;
+    if (s.t !== 'road' || s.tu || !CLASS[s.c]) continue;
+    const xz = flatToXZArray(s.p), n = xz.length;
+    if (n < 4) continue;
+    const a = nodeAt(s.p, 0), b = nodeAt(s.p, n - 2);
+    a.degree++; b.degree++;
+    segs.push({ xz, a, b, c: s.c, name: s.n || null, bridge: !!s.br, oneway: s.c === 'motorway' || s.c === 'trunk', length: polyLength(xz), turn: totalTurn(xz) });
+  }
+  yield* markDualCarriageways(segs);
+  yield* markRoundabouts(segs);
+
+  for (const g of segs) {
+    if (++count % 500 === 0) yield;
+    const f = makeLane(g, g.xz, g.a, g.b);
+    lanes.push(f);
+    if (g.oneway) continue;
+    const r = makeLane(g, reversed(g.xz), g.b, g.a);
+    f.reverse = r; r.reverse = f;
+    lanes.push(r);
+  }
+  const laneGrid = new Grid(100);
+  for (const l of lanes) {
+    if (++count % 1000 === 0) yield;
+    l.from.out.push(l);
+    let minx = Infinity, minz = Infinity, maxx = -Infinity, maxz = -Infinity;
+    for (let i = 0; i < l.xz.length; i += 2) {
+      minx = Math.min(minx, l.xz[i]); maxx = Math.max(maxx, l.xz[i]);
+      minz = Math.min(minz, l.xz[i + 1]); maxz = Math.max(maxz, l.xz[i + 1]);
+    }
+    laneGrid.insert(l, minx, minz, maxx, maxz);
+  }
+  yield;
+  // Lanes that lead nowhere get less traffic.
+  for (const l of lanes) l.deadEnd = !l.to.out.some((o) => o !== l.reverse);
+
+  // Crossings: junction nodes, merged when only a short link apart (e.g. two divided streets
+  // meeting in four nodes). A vehicle reserves a whole crossing, so nobody gets stuck inside one.
+  for (const n of nodes.values()) if (n.degree > 2) n.crossing = { nodes: [n], signal: null, queued: null, holders: new Map() };
+  for (const l of [...lanes].sort((p, q) => p.length - q.length)) {
+    if (l.length > 24) break;
+    const a = l.from.crossing, b = l.to.crossing;
+    if (!a || !b || a === b || a.nodes.length + b.nodes.length > 14) continue;
+    for (const n of b.nodes) { n.crossing = a; a.nodes.push(n); }
+  }
+  for (const l of lanes) l.internal = l.length <= 24 && !!l.to.crossing && l.from.crossing === l.to.crossing;
+
+  yield;
+  // Traffic lights: the crossings next to a signal point.
+  const nodeGrid = new Grid(40);
+  for (const n of nodes.values()) if (n.crossing) nodeGrid.insert(n, n.x, n.z, n.x, n.z);
+  const sig = points.traffic_signals || [];
+  for (let i = 0; i < sig.length; i += 2) {
+    const x = sig[i] / 10, z = -sig[i + 1] / 10;
+    for (const n of nodeGrid.near(x, z, 22)) {
+      if (n.crossing.signal || Math.hypot(n.x - x, n.z - z) > 22) continue;
+      const main = n.crossing.nodes.flatMap((m) => m.out).filter((l) => !l.internal).reduce((m, l) => (!m || l.cls.rank > m.cls.rank ? l : m), null);
+      n.crossing.signal = { axis: main ? main.startDir : 0, offset: Math.abs(Math.round(n.x / 90) * 7 + Math.round(n.z / 90) * 11) };
+    }
+  }
+
+  yield;
+  // Bus stops: nearest bus lane that has the stop on its right-hand side.
+  const stops = points.bus_stop || [];
+  for (let i = 0; i < stops.length; i += 2) {
+    if (i % 50 === 0) yield;
+    const x = stops[i] / 10, z = -stops[i + 1] / 10;
+    let best = null, bd = 14;
+    for (const l of laneGrid.near(x, z, 14)) {
+      if (!l.cls.bus || l.length < 30) continue;
+      const h = projectOnLane(l, x, z);
+      if (h.right > 0 && h.dist < bd) { bd = h.dist; best = { l, s: h.s }; }
+    }
+    if (best) best.l.stops.push(Math.min(Math.max(best.s, 8), best.l.length - 14));
+  }
+  for (const l of lanes) l.stops.sort((p, q) => p - q);
+  return { nodes, lanes, laneGrid };
+}
+
+function makeLane(g, xz, from, to) {
+  const cls = CLASS[g.c], n = xz.length, cum = new Float64Array(n / 2);
+  for (let i = 2; i < n; i += 2) {
+    cum[i / 2] = cum[i / 2 - 1] + Math.hypot(xz[i] - xz[i - 2], xz[i + 1] - xz[i - 1]);
+  }
+  const length = cum[n / 2 - 1], width = ROAD_WIDTH[g.c];
+  const wide = g.oneway && width >= 10;
+  return {
+    xz, cum, from, to, cls, length, bridge: g.bridge, name: g.name, wide,
+    offset: g.oneway ? 0 : Math.max(1.4, width / 4),
+    laneGap: wide ? width / 4 : 0,
+    speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
+    stopBack: Math.min(5.5, length * 0.3),
+    startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4),
+    weight: length * cls.density, reverse: null, deadEnd: false, internal: false, stops: [], vehicles: [],
+  };
+}
+
+/**
+ * The data has no one-way tags, but both halves of a divided street are drawn in driving direction:
+ * a parallel, opposite segment on our left within 30 m means both are one-way.
+ */
+function* markDualCarriageways(segs) {
+  const samples = (g) => {
+    const out = [], n = Math.max(1, Math.round(g.length / 20));
+    let i = 0, acc = 0;
+    for (let k = 0; k < n; k++) {
+      const want = ((k + 0.5) / n) * g.length;
+      for (; i < g.xz.length - 4; i += 2) {
+        const l = Math.hypot(g.xz[i + 2] - g.xz[i], g.xz[i + 3] - g.xz[i + 1]);
+        if (acc + l >= want) break;
+        acc += l;
+      }
+      const dx = g.xz[i + 2] - g.xz[i], dz = g.xz[i + 3] - g.xz[i + 1], l = Math.hypot(dx, dz) || 1, t = (want - acc) / l;
+      out.push({ g, x: g.xz[i] + dx * t, z: g.xz[i + 1] + dz * t, dx: dx / l, dz: dz / l });
+    }
+    return out;
+  };
+  const streets = new Map();
+  let count = 0;
+  for (const g of segs) {
+    if (++count % 500 === 0) yield;
+    if (!g.name || g.oneway) continue;
+    if (!streets.has(g.name)) streets.set(g.name, []);
+    streets.get(g.name).push(...samples(g));
+  }
+  for (const street of streets.values()) {
+    if (++count % 20 === 0) yield;
+    const hits = new Map(), total = new Map();
+    for (const p of street) {
+      total.set(p.g, (total.get(p.g) || 0) + 1);
+      for (const q of street) {
+        const ex = q.x - p.x, ez = q.z - p.z;
+        if (ex > 34 || ex < -34 || ez > 34 || ez < -34 || q.g === p.g || p.dx * q.dx + p.dz * q.dz > -0.9) continue;
+        const left = ex * p.dz - ez * p.dx, along = Math.abs(ex * p.dx + ez * p.dz);
+        if (left > 4 && left < 30 && along < 14) { hits.set(p.g, (hits.get(p.g) || 0) + 1); break; }
+      }
+    }
+    for (const [g, n] of hits) if (n >= total.get(g) * 0.5) g.oneway = true;
+  }
+}
+
+/** Small, round, counter-clockwise loops of segments are roundabouts: one-way. */
+function* markRoundabouts(segs) {
+  const out = new Map();
+  for (const g of segs) { if (!out.has(g.a)) out.set(g.a, []); out.get(g.a).push(g); }
+  let count = 0;
+  yield;
+  for (const g of segs) {
+    if (++count % 500 === 0) yield;
+    if (g.length > 150 || g.roundabout) continue;
+    const loop = [g];
+    let len = g.length, cur = g;
+    while (cur.b !== g.a && loop.length < 14 && len < 260) {
+      const d = dirAt(cur.xz, cur.xz.length - 4);
+      let best = null, bt = 1.2;
+      for (const o of out.get(cur.b) || []) {
+        const t = Math.abs(wrap(dirAt(o.xz, 0) - d));
+        if (t < bt && !loop.includes(o)) { bt = t; best = o; }
+      }
+      if (!best) break;
+      loop.push(best); len += best.length; cur = best;
+    }
+    if (cur.b !== g.a || len > 260) continue;
+    let area = 0;
+    for (const s of loop) for (let i = 0; i < s.xz.length - 2; i += 2) area += s.xz[i] * -s.xz[i + 3] - s.xz[i + 2] * -s.xz[i + 1];
+    area /= 2; // positive = counter-clockwise seen from above (x east, -z north)
+    if ((4 * Math.PI * area) / (len * len) > 0.75) for (const s of loop) s.oneway = s.roundabout = true;
+  }
+}
+
+function chooseNext(lane, bus, random) {
+  let total = 0;
+  const w = [];
+  for (const o of lane.to.out) {
+    let k = 0;
+    if (o !== lane.reverse) {
+      const turn = Math.abs(wrap(o.startDir - lane.endDir));
+      k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : 0.05);
+      if (o.deadEnd) k *= 0.03;
+      if (bus && !o.cls.bus) k *= 0.001;
+    }
+    w.push(k); total += k;
+  }
+  if (!total) return lane.reverse; // cul-de-sac: turn around (null on a one-way: leave the map)
+  let p = random() * total;
+  for (let i = 0; i < w.length; i++) if (w[i] && (p -= w[i]) <= 0) return lane.to.out[i];
+  return lane.to.out[w.findIndex((k) => k > 0)];
+}
+
+function turnSpeed(a, b) {
+  const t = Math.abs(wrap(b.startDir - a.endDir));
+  return t > 2.4 ? 2.5 : t > 1 ? 4.5 : t > 0.5 ? 7 : Infinity;
+}
+
+function isGreen(signal, lane, time) {
+  const cycle = 2 * (SIGNAL_GREEN + SIGNAL_CLEAR);
+  const t = (time + signal.offset) % cycle;
+  const main = Math.abs(Math.cos(lane.endDir - signal.axis)) > 0.707;
+  return main ? t < SIGNAL_GREEN : t > cycle / 2 && t < cycle / 2 + SIGNAL_GREEN;
+}
+
+/** Lane queues are ordered front-most vehicle first. */
+function insertVehicle(lane, v) {
+  let i = lane.vehicles.length;
+  while (i > 0 && lane.vehicles[i - 1].s < v.s) i--;
+  lane.vehicles.splice(i, 0, v);
+}
+
+function pickType(random) {
+  let r = random();
+  for (const t of TYPES) if ((r -= t.share) < 0) return t;
+  return TYPES[0];
+}
+
+// ====================================================================== geometry on lanes
+
+/** Point at distance s along the lane, on the driving side. Also returns the direction (dx, dz). */
+function pointOnLane(lane, s, side, out = {}) {
+  const { xz, cum } = lane;
+  s = Math.max(0, Math.min(lane.length, s));
+  let i = 0;
+  while (i < cum.length - 2 && cum[i + 1] < s) i++;
+  const j = 2 * i, l = cum[i + 1] - cum[i] || 1, t = (s - cum[i]) / l;
+  let dx = (xz[j + 2] - xz[j]) / l, dz = (xz[j + 3] - xz[j + 1]) / l;
+  // Blend the direction near vertices so the offset path has no steps.
+  const near = Math.min(3, l / 2), before = s - cum[i], after = cum[i + 1] - s;
+  let k = -1, w = 0;
+  if (before < near && i > 0) { k = j - 2; w = 0.5 * (1 - before / near); }
+  else if (after < near && i < cum.length - 2) { k = j + 2; w = 0.5 * (1 - after / near); }
+  const x = xz[j] + (xz[j + 2] - xz[j]) * t, z = xz[j + 1] + (xz[j + 3] - xz[j + 1]) * t;
+  if (k >= 0) {
+    const ex = xz[k + 2] - xz[k], ez = xz[k + 3] - xz[k + 1], el = Math.hypot(ex, ez) || 1;
+    dx = dx * (1 - w) + (ex / el) * w; dz = dz * (1 - w) + (ez / el) * w;
+    const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+  }
+  const off = lane.offset + lane.laneGap * side; // to the right: Sweden drives on the right
+  out.x = x - dz * off; out.z = z + dx * off; out.dx = dx; out.dz = dz;
+  return out;
+}
+
+const P0 = {}, P1 = {}, P2 = {}, E = {};
+/** Point on the vehicle's path: its lane, with junctions rounded by a Bézier curve. */
+function pathPoint(v, s, out) {
+  let a = null, b = null, d = 0; // d = signed distance from the node
+  if (v.route[0] && s > v.lane.length / 2) { a = v.lane; b = v.route[0]; d = s - a.length; }
+  else if (v.prev && s <= v.lane.length / 2) { a = v.prev; b = v.lane; d = s; }
+  if (a) {
+    const r = Math.min(7, a.length * 0.45, b.length * 0.45);
+    if (Math.abs(d) < r) {
+      pointOnLane(a, a.length - r, v.side, P0); pointOnLane(b, r, v.side, P2);
+      pointOnLane(a, a.length, v.side, P1); pointOnLane(b, 0, v.side, E);
+      // Control point: where the two lane lines meet, or midway if they are nearly parallel.
+      const cross = P1.dx * E.dz - P1.dz * E.dx;
+      let cx = (P1.x + E.x) / 2, cz = (P1.z + E.z) / 2;
+      if (Math.abs(cross) > 0.35) {
+        const t = ((E.x - P1.x) * E.dz - (E.z - P1.z) * E.dx) / cross;
+        if (Math.abs(t) < 8) { cx = P1.x + P1.dx * t; cz = P1.z + P1.dz * t; }
+      }
+      const t = (d + r) / (2 * r), u = 1 - t;
+      out.x = u * u * P0.x + 2 * u * t * cx + t * t * P2.x;
+      out.z = u * u * P0.z + 2 * u * t * cz + t * t * P2.z;
+      return out;
+    }
+    if (d > 0 && a === v.lane) { pointOnLane(b, d, v.side, E); out.x = E.x; out.z = E.z; return out; }
+    if (d < 0 && b === v.lane) { pointOnLane(a, a.length + d, v.side, E); out.x = E.x; out.z = E.z; return out; }
+  }
+  pointOnLane(v.lane, s, v.side, E);
+  // Past the end of the known path: carry on straight.
+  const over = s < 0 ? s : Math.max(0, s - v.lane.length);
+  out.x = E.x + E.dx * over; out.z = E.z + E.dz * over;
+  return out;
+}
+
+function projectOnLane(lane, x, z) {
+  const p = lane.xz;
+  let best = { dist: Infinity, s: 0, right: 0 };
+  for (let i = 0; i < p.length - 2; i += 2) {
+    const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz) || 1;
+    const t = Math.max(0, Math.min(l, ((x - p[i]) * dx + (z - p[i + 1]) * dz) / l));
+    const ex = x - p[i] - (dx / l) * t, ez = z - p[i + 1] - (dz / l) * t, d = Math.hypot(ex, ez);
+    if (d < best.dist) best = { dist: d, s: lane.cum[i / 2] + t, right: (ez * dx - ex * dz) / l };
+  }
+  return best;
+}
+
+function insideVehicle(v, x, z, grow) {
+  const dx = x - v.x, dz = z - v.z, sh = Math.sin(v.heading), ch = Math.cos(v.heading);
+  return Math.abs(dx * sh + dz * ch) < v.type.length / 2 + grow && Math.abs(dz * sh - dx * ch) < v.type.width / 2 + grow;
+}
+
+/** Heading (three.js convention: 0 = +z) of the polyline piece starting at array index i. */
+function dirAt(xz, i) { return Math.atan2(xz[i + 2] - xz[i], xz[i + 3] - xz[i + 1]); }
+function wrap(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+function polyLength(xz) {
+  let l = 0;
+  for (let i = 2; i < xz.length; i += 2) l += Math.hypot(xz[i] - xz[i - 2], xz[i + 1] - xz[i - 1]);
+  return l;
+}
+/** Sum of all direction changes along the polyline, in radians. */
+function totalTurn(xz) {
+  let sum = 0;
+  for (let i = 4; i < xz.length; i += 2) {
+    const ax = xz[i - 2] - xz[i - 4], az = xz[i - 1] - xz[i - 3], bx = xz[i] - xz[i - 2], bz = xz[i + 1] - xz[i - 1];
+    sum += Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
+  }
+  return sum;
+}
+function reversed(xz) {
+  const n = xz.length, out = new Float64Array(n);
+  for (let i = 0; i < n; i += 2) { out[i] = xz[n - 2 - i]; out[i + 1] = xz[n - 1 - i]; }
+  return out;
+}
+
+// ====================================================================== models: one draw call per type
+
+function createFleet(ctx) {
+  const { THREE } = ctx;
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+  // part: 0 = fixed colour, 1 = paint (instance colour), 2 = brake light.
+  material.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float part;\nattribute float brake;')
+      .replace('#include <color_vertex>', `#include <color_vertex>
+        if (part < 0.5) vColor.rgb = color.rgb;
+        else if (part > 1.5) vColor.rgb = color.rgb * (0.35 + 2.2 * brake);`);
+  };
+  const meshes = new Map();
+  for (const type of TYPES) {
+    const g = type.build(new ModelBuilder()).geometry(THREE);
+    const brake = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES), 1);
+    brake.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('brake', brake);
+    const m = new THREE.InstancedMesh(g, material, MAX_VEHICLES);
+    m.name = `traffic-${type.name}`;
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    m.setColorAt(0, new THREE.Color(1, 1, 1)); // allocate before the first compile
+    m.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    m.count = 0;
+    m.frustumCulled = false; // instances surround the player
+    m.castShadow = true;
+    ctx.scene.add(m);
+    meshes.set(type, m);
+  }
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ');
+  const pos = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  return {
+    draw(vehicles) {
+      for (const m of meshes.values()) m.count = 0;
+      for (const v of vehicles) {
+        const m = meshes.get(v.type), i = m.count++;
+        R.set(v.pitch, v.heading, 0);
+        m.setMatrixAt(i, M.compose(pos.set(v.x, v.y, v.z), Q.setFromEuler(R), one));
+        m.setColorAt(i, v.paint);
+        m.geometry.attributes.brake.array[i] = v.braking;
+      }
+      for (const m of meshes.values()) {
+        if (!m.count) continue;
+        for (const [a, size] of [[m.instanceMatrix, 16], [m.instanceColor, 3], [m.geometry.attributes.brake, 1]]) {
+          a.clearUpdateRanges(); a.addUpdateRange(0, m.count * size); a.needsUpdate = true;
+        }
+      }
+    },
+  };
+}
+
+const PAINTED = 1, BRAKE_LIGHT = 2;
+const GLASS = 0x1a2329, RUBBER = 0x141416, TRIM = 0x26282b, HUB = 0x9a9da0, LAMP = 0xfff4d8, RED = 0xb0120c, PLATE = 0xe8e8e2;
+
+/** Collects flat-shaded triangles. Models face +z, stand on y = 0, x = left. */
+class ModelBuilder {
+  pos = []; col = []; part = [];
+  tri(a, b, c, hex, part) {
+    this.pos.push(...a, ...b, ...c);
+    for (let i = 0; i < 3; i++) { this.col.push(hex); this.part.push(part); }
+  }
+  quad(a, b, c, d, hex, part) { this.tri(a, b, c, hex, part); this.tri(a, c, d, hex, part); }
+  /** Box whose top may be smaller than its bottom. bottom/top: [zBack, zFront, width, y]. */
+  frustum(bottom, top, hex, part = 0) {
+    const [b0, b1, bw, by] = bottom, [t0, t1, tw, ty] = top, b = bw / 2, t = tw / 2;
+    const A = [-b, by, b1], B = [b, by, b1], C = [b, by, b0], D = [-b, by, b0];
+    const E = [-t, ty, t1], F = [t, ty, t1], G = [t, ty, t0], H = [-t, ty, t0];
+    this.quad(A, B, F, E, hex, part); this.quad(B, C, G, F, hex, part);
+    this.quad(C, D, H, G, hex, part); this.quad(D, A, E, H, hex, part);
+    this.quad(E, F, G, H, hex, part); this.quad(D, C, B, A, hex, part);
+    return this;
+  }
+  box(x, y, z, w, h, l, hex, part = 0) {
+    const n = this.pos.length;
+    this.frustum([z - l / 2, z + l / 2, w, y - h / 2], [z - l / 2, z + l / 2, w, y + h / 2], hex, part);
+    for (let i = n; i < this.pos.length; i += 3) this.pos[i] += x;
+    return this;
+  }
+  wheels(halfTrack, zs, r) {
+    const N = 10, w = 0.22;
+    for (const z of zs) for (const s of [-1, 1]) {
+      const o = s * halfTrack, i = s * (halfTrack - w);
+      for (let k = 0; k < N; k++) {
+        const p = (x, a, q) => [x, r + Math.sin(a) * q, z + Math.cos(a) * q];
+        const a0 = (k / N) * 2 * Math.PI * -s, a1 = ((k + 1) / N) * 2 * Math.PI * -s;
+        this.quad(p(o, a0, r), p(i, a0, r), p(i, a1, r), p(o, a1, r), RUBBER, 0);
+        this.tri([o, r, z], p(o, a0, r), p(o, a1, r), RUBBER, 0);
+        this.tri([o + s * 0.012, r, z], p(o + s * 0.012, a0, r * 0.6), p(o + s * 0.012, a1, r * 0.6), HUB, 0);
+      }
+    }
+    return this;
+  }
+  geometry(THREE) {
+    const g = new THREE.BufferGeometry(), c = new THREE.Color(), rgb = [];
+    for (const h of this.col) { c.setHex(h); rgb.push(c.r, c.g, c.b); }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(rgb, 3));
+    g.setAttribute('part', new THREE.Float32BufferAttribute(this.part, 1));
+    g.computeVertexNormals();
+    return g;
+  }
+}
+
+function lights(m, L, W, y, h) {
+  for (const s of [-1, 1]) {
+    m.box(s * (W / 2 - 0.26), y, L / 2 - 0.02, 0.36, h, 0.08, LAMP);
+    m.box(s * (W / 2 - 0.2), y + 0.06, -L / 2 + 0.02, 0.26, h + 0.06, 0.08, RED, BRAKE_LIGHT);
+  }
+  m.box(0, y - 0.24, L / 2, 0.5, 0.11, 0.05, PLATE).box(0, y - 0.1, -L / 2, 0.5, 0.11, 0.05, PLATE);
+}
+
+function buildCar(L, W, H, estate) {
+  return (m) => {
+    const f = L / 2, belt = 0.9, bonnet = f - L * 0.27;
+    m.frustum([-f + 0.05, f - 0.05, W - 0.08, 0.2], [-f, f, W, 0.42], TRIM);
+    m.frustum([-f, f, W, 0.42], [-f + 0.04, f - 0.12, W - 0.02, 0.7], 0xffffff, PAINTED);
+    m.frustum([-f + 0.04, f - 0.12, W - 0.02, 0.7], [-f + 0.1, bonnet, W - 0.1, belt], 0xffffff, PAINTED);
+    const back = estate ? -f + 0.45 : -f + 0.7;
+    m.frustum([-f + 0.12, bonnet - 0.02, W - 0.14, belt], [back, bonnet - 0.72, W - 0.46, H - 0.05], GLASS);
+    m.frustum([back - 0.03, bonnet - 0.68, W - 0.44, H - 0.06], [back + 0.05, bonnet - 0.8, W - 0.54, H], 0xffffff, PAINTED);
+    // Pillars between the side windows.
+    for (const s of [-1, 1]) m.box(s * (W / 2 - 0.15), (belt + H) / 2 - 0.03, -0.12, 0.1, H - belt - 0.1, 0.09, TRIM);
+    for (const s of [-1, 1]) m.box(s * (W / 2 + 0.05), belt + 0.06, bonnet - 0.42, 0.16, 0.13, 0.1, TRIM);
+    lights(m, L, W, 0.62, 0.13);
+    return m.wheels(W / 2 + 0.01, [-L * 0.29, L * 0.31], 0.32);
+  };
+}
+
+function buildVan(m) {
+  const L = 5.4, W = 2.0, f = L / 2;
+  m.frustum([-f + 0.05, f - 0.05, W - 0.08, 0.24], [-f, f, W, 0.46], TRIM);
+  m.frustum([-f, f, W, 0.46], [-f, f - 0.1, W, 1.12], 0xffffff, PAINTED);
+  m.frustum([-f, 0.75, W, 1.12], [-f + 0.06, 0.75, W - 0.14, 2.15], 0xffffff, PAINTED);
+  m.frustum([0.75, f - 0.55, W - 0.04, 1.12], [0.75, 1.35, W - 0.2, 2.0], GLASS);
+  m.frustum([0.7, 1.4, W - 0.18, 2.0], [0.7, 1.25, W - 0.26, 2.15], 0xffffff, PAINTED);
+  m.frustum([0.7, f - 0.1, W, 1.1], [0.7, f - 0.5, W - 0.06, 1.2], 0xffffff, PAINTED);
+  lights(m, L, W, 0.78, 0.2);
+  return m.wheels(W / 2 + 0.01, [-1.6, 1.72], 0.35);
+}
+
+function buildBus(m) {
+  const L = 12, W = 2.55, f = L / 2;
+  m.frustum([-f, f, W, 0.28], [-f, f, W, 0.5], TRIM);
+  m.frustum([-f, f, W, 0.5], [-f, f, W, 1.15], 0xffffff, PAINTED);
+  m.frustum([-f + 0.02, f, W - 0.04, 1.15], [-f + 0.05, f - 0.12, W - 0.08, 2.5], GLASS);
+  m.frustum([-f, f - 0.1, W, 2.5], [-f + 0.1, f - 0.25, W - 0.25, 3.0], 0xffffff, PAINTED);
+  m.box(0, 3.08, -1.5, 1.7, 0.2, 4.5, 0xc4c6c6); // roof unit
+  for (const s of [-1, 1]) for (const z of [-5.75, -4.1, -2.4, -0.7, 1.0, 2.7, 4.4])
+    m.box(s * (W / 2 - 0.03), 1.83, z, 0.05, 1.36, 0.14, TRIM);
+  // Doors on the kerb side (right = -x when facing +z).
+  for (const z of [5.05, 0.15, -3.3]) m.box(-W / 2, 1.4, z, 0.05, 2.0, 1.2, GLASS).box(-W / 2 - 0.02, 1.4, z, 0.05, 2.0, 0.05, HUB);
+  m.box(0, 2.68, f - 0.1, 1.7, 0.26, 0.1, 0xffa21f); // destination sign
+  lights(m, L, W, 0.72, 0.2);
+  return m.wheels(W / 2 + 0.01, [-3.2, 3.3], 0.48);
+}
