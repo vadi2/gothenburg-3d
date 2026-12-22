@@ -20,7 +20,7 @@ const PALETTE = {
   [STONE]: ['#d8b574', '#e3d3ae', '#cfc2a4', '#d6a679', '#e9dfc9', '#c4b9a3', '#c99b78', '#b9bfa6'],
   [LAMELLA]: ['#e0d2ae', '#d9c08c', '#cfc8b8', '#c9b79c', '#dcd6c6'],
   [WOOD]: ['#8a4437', '#7f3f34', '#e8e3d6', '#dcbf78', '#e9d9ae', '#a9b4b5', '#b7c0a4', '#ece8de'],
-  [MODERN]: ['#aab0b3', '#c9c6be', '#8b9296', '#b7a894', '#7d8184'],
+  [MODERN]: ['#b8bdbf', '#d3d0c8', '#9aa1a5', '#bfae98', '#a8644e', '#dcd9d2'],
   [INDUSTRY]: ['#a3a7a6', '#b9b3a4', '#8c989c', '#9c6a55', '#c4c0b4'],
   [CHURCH]: ['#d9cdb2', '#9a5642', '#cbbfa6'],
   [PLAIN]: ['#8f3a2d', '#8d8375', '#a49a88', '#6f7468', '#b5ab97'],
@@ -127,7 +127,8 @@ export default {
       base += mh;
       const bottom = base - (mh ? 0 : 0.5);
       const eaves = roof.eaves, yE = base + eaves;
-      const floors = Math.max(1, Math.round((eaves - 0.5) / FLOOR));
+      // Churches get a single row of tall windows (two in towers).
+      const floors = style === CHURCH ? (eaves > 18 ? 2 : 1) : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
       const seed = Math.floor(j3 * 255);
 
       // ---- walls
@@ -541,7 +542,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float shade = fLine(v, 0.36, 0.07, px.y) * 0.35 + fLine(u, 0.24, 0.05, px.x) * 0.22;
       return base * (1.0 + n * 0.2) * (1.0 - shade);
     }
-    if (style == 11) return base * (1.0 + n * 0.12) * (1.0 - fLine(u, 0.6, 0.05, px.x) * 0.3);
+    if (style == 11) return base * (1.0 + n * 0.06) * (1.0 - fLine(u, 0.6, 0.05, px.x) * 0.3);
     return base * (1.0 + n * 0.14);
   }
 
@@ -561,7 +562,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   else if (style == 1 && v > g0) c *= 1.0 - 0.3 * fLine(u, 0.2, 0.035, px.x);          // vertical wood panel
   else if (style == 4 || style == 0) c *= 1.0 - 0.32 * fLine(u, 0.22, 0.035, px.x);
   else if (style == 6) c *= 1.0 - 0.22 * fLine(u, 0.3, 0.1, px.x);                      // corrugated sheet
-  else if (style == 5) c *= 1.0 - 0.3 * max(fLine(v, fh, 0.05, px.y), fLine(u, 1.6, 0.03, px.x));
+  else if (style == 5) c *= 1.0 - 0.3 * max(fLine(v, fh, 0.05, px.y), seed < 0.75 ? 0.0 : fLine(u, 1.35, 0.03, px.x));
 
   if (style == 1 && v <= g0) {
     // Landshovdingehus: the "stone" storey under two wooden ones, in brick or granite-grey blocks.
@@ -572,7 +573,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   // ---- windows
-  float bay = style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? 1.6 : style == 6 ? 5.0 : 4.2;
+  float bay = style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
   float bays = floor(L / bay + 0.25);
   bool ground = v < g0;
   if (style != 0 && bays > 0.5 && v < H && !(raised && L < 1.5)) {
@@ -588,9 +589,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     else if (style == 2) { half_ = vec2(0.56, 0.95); if (ground && floors > 2.5) { half_ = vec2(0.85, 1.1); mid = 1.9; } }
     else if (style == 3) half_ = vec2(0.8, 0.65);
     else if (style == 4) half_ = vec2(0.5, 0.62);
-    else if (style == 5) half_ = vec2(bw * 0.46, cellH * 0.31);
+    else if (style == 5) half_ = seed < 0.45 ? vec2(bw * 0.46, cellH * 0.31) : seed < 0.75 ? vec2(bw * 0.3, cellH * 0.3) : vec2(bw * 0.46, cellH * 0.42);
     else if (style == 6) { half_ = vec2(1.7, 0.45); mid = cellH * 0.72; }
-    else if (style == 7) { half_ = vec2(0.7, cellH * 0.36); mid = cellH * 0.52; }
+    else if (style == 7) { half_ = vec2(0.75, min(cellH * 0.34, 3.6)); mid = cellH * 0.54; }
     half_ = min(half_, vec2(bw * 0.46, cellH * 0.42));
     float id = fHash(vec2(bi + seed * 71.0, fl * 7.0 + seed * 13.0 + floor(L * 3.0)));
 
