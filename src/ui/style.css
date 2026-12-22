@@ -41,6 +41,8 @@ body > #sky-ui button { border-radius: 9px; }
 #sound-toggle:hover, #help-toggle:hover, #help-toggle[aria-expanded=true] { background: #2c4155 !important; }
 #sound-toggle:focus-visible, #help-toggle:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
 html.touch #help-toggle { display: none; }
+html.touch #hud[data-pad] #hud-help { display: grid; } /* a gamepad on a phone: its buttons instead of the touch controls */
+html.touch #hud[data-pad] ~ #touch { display: none; }
 html.touch #hud-card { max-width: calc(100vw - 144px); } /* clear of the sprint button */
 html.touch #hud-street { font-size: 16px; line-height: 1.2; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 @media (max-height: 520px) { html.touch #hud-card { max-width: calc(100vw - 252px); } }

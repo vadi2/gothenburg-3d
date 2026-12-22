@@ -9,14 +9,14 @@ const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
   yellow: '#b8a37c', yellowDark: '#94805d', roofing: '#6f726e',
   brick: '#865145', brickDark: '#6d4339', tile: '#a8604a', copper: '#7fb8a2', ochre: '#e2cc88', trim: '#f1e8d0',
-  bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#5c93ad', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
+  bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#3f6f7c', spray: '#dfeaee', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
 };
 
 // Surface pattern per palette colour, drawn in the fragment shader (0 = plain): brick courses, stone blocks,
 // clay tiles, slate, seamed copper, plaster, planks, patinated bronze. From 9 up they only matter at night:
-// lit windows, the wheel's running lights, lit water, gilding.
+// lit windows, the wheel's running lights, lit water, gilding. 11 and 13 also move: ripples and falling water.
 const KIND = {
-  yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 8, bronzeDark: 8, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
+  yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 8, bronzeDark: 8, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 
@@ -265,6 +265,10 @@ export default {
     function buildPoseidon(p, drop) {
       p.lathe([[5, -drop], [5, 0.75], [4.85, 0.85], [4.45, 0.85], [4.4, 0.3]], 24, C.granite, 0, 0, 0);
       p.cyl(4.42, 4.42, 0.05, 24, C.water, 0, 0.6, 0);
+      for (let i = 0; i < 14; i++) { // thin jets from the foot of the plinth into the basin
+        const a = ((i + 0.5) / 14) * Math.PI * 2, at = (t) => { const q = 1.75 + 1.95 * t; return [Math.cos(a) * q, 0.62 + 4.4 * t * (1 - t) + 0.28 * (1 - t), Math.sin(a) * q]; };
+        for (let k = 0; k < 6; k++) p.limb(at(k / 6), at((k + 1) / 6), 0.03 + k * 0.006, 0.036 + k * 0.006, C.spray, 4);
+      }
       p.cyl(1.35, 1.7, 1.5 + drop, 12, C.graniteDark, 0, (1.5 - drop) / 2, 0);
       p.cyl(1.5, 1.4, 0.3, 12, C.granite, 0, 1.6, 0);
       const f = p.figure(3.85, 0, 1.75, 0, C.bronze); // ~7 m tall, body units ~1.8 m
@@ -417,6 +421,10 @@ export default {
       p.cyl(1.15, 1.3, 2.9, 8, C.graniteDark, 0, 2.2, 0);
       p.cyl(1.4, 1.15, 0.35, 8, C.granite, 0, 3.8, 0);
       p.box(1.0, 0.9, 0.06, C.bronzeDark, 0, 2.3, 1.17);
+      for (const [y, words] of [[2.56, [0.5]], [2.39, [0.12, 0.42]], [2.22, [0.3, 0.2, 0.18]], [2.05, [0.36]]]) { // raised lettering, too small to read
+        let x = -(words.reduce((n, w) => n + w, 0.07 * (words.length - 1))) / 2;
+        for (const w of words) { for (let l = 0.02; l < w; l += 0.045) p.box(0.026, 0.07 + 0.02 * ((l * 700) % 2 | 0), 0.02, C.gold, x + l, y, 1.2); x += w + 0.07; }
+      }
       const f = p.figure(1.85, 0, 3.97, 0, C.bronzeDark);
       for (const s of [-1, 1]) {
         const z = s > 0 ? 0.12 : 0;
@@ -444,20 +452,33 @@ export default {
       const deck = [[-9, -4], [9, -4], [9, 4], [-9, 4]].flatMap(([a, b]) => world(a, b));
       ctx.addCollider(Float64Array.from(deck), 'landmark');
       for (const lx of [-11, 11]) for (const lz of [-6, 6]) solid(...world(lx, lz), 1.1, 8);
+      ctx.addCollider(Float64Array.from([[-11.6, 1.7], [-9, 1.7], [-9, 4.1], [-11.6, 4.1]].flatMap(([a, b]) => world(a, b))), 'landmark'); // ticket booth
       const base = site('Pariserhjul', x, z, rot, deck, (p, drop) => {
         p.block(-9, 9, -drop, 0.9, -4, 4, C.graniteDark); // boarding deck
         p.block(-9, 9, 0.9, 1, -4, 4, C.wood);
         for (const s of [-1, 1]) p.steps(-6.5, s * 4, 0, s, 3, 1, 0.4);
         for (const s of [-1, 1]) {
           for (const lx of [-11, 11]) {
-            p.limb([lx, -drop - 2, s * 6], [0, hub, s * 2.6], 0.62, 0.42, C.white);
-            p.box(2, 0.8 + drop, 2, C.graniteDark, lx, (0.8 - drop) / 2, s * 6);
+            p.limb([lx, 0.5, s * 6], [0, hub, s * 2.6], 0.62, 0.42, C.white);
+            p.box(2.2, 0.8 + drop, 2.2, C.graniteDark, lx, (0.8 - drop) / 2, s * 6);
+            p.cyl(0.85, 0.95, 0.25, 12, C.steel, lx, 0.92, s * 6); // bolted shoe under the leg
           }
           p.limb([-7, 11.5, s * 4.76], [7, 11.5, s * 4.76], 0.25, 0.25, C.white);
-          p.limb([-9, 2, s * 3.9], [9, 2, s * 3.9], 0.05, 0.05, C.steel);
+          for (const [a, b] of [[-9, -8.1], [-4.9, 9]]) { // railing, open at the steps
+            for (const y of [1.5, 2]) p.limb([a, y, s * 3.9], [b, y, s * 3.9], 0.04, 0.04, C.steel, 5);
+            for (let i = 0, n = Math.max(1, Math.round((b - a) / 2)); i <= n; i++) p.limb([a + ((b - a) * i) / n, 0.9, s * 3.9], [a + ((b - a) * i) / n, 2, s * 3.9], 0.04, 0.04, C.steel, 5);
+          }
         }
         p.limb([0, hub, -3.1], [0, hub, 3.1], 0.8, 0.8, C.red);
-        p.block(-11.5, -9.2, -drop, 2.8, -1.4, 1.4, C.red); p.block(-11.8, -8.9, 2.8, 3, -1.7, 1.7, C.white); // ticket booth
+// Ticket booth: beside the wheel's path, serving the deck.
+        p.block(-11.6, -9, -drop, 1, 1.7, 4.1, C.graniteDark);
+        p.block(-11.5, -9.1, 1, 3.3, 1.8, 4, C.red);
+        for (const [cx, cz] of [[-11.5, 1.8], [-9.1, 1.8], [-11.5, 4], [-9.1, 4]]) p.box(0.16, 2.3, 0.16, C.white, cx, 2.15, cz);
+        p.block(-11.8, -8.8, 3.3, 3.5, 1.55, 4.3, C.white);
+        p.window(-9.1, 2.9, 1, 0, 1.95, 1.3, 1, false, C.cabGlass, 0.06, C.white);
+        p.box(0.4, 0.07, 1.5, C.white, -8.95, 1.88, 2.9); // counter
+        p.window(-11.5, 2.9, -1, 0, 1.95, 1.3, 1, false, C.cabGlass, 0.06, C.white);
+        p.window(-10.3, 4, 0, 1, 1.95, 1.3, 1, false, C.cabGlass, 0.06, C.white);
       }, (mean, max) => max);
 
       const parts = kit.parts();
@@ -475,8 +496,15 @@ export default {
       base.add(rotor);
 
       const cab = kit.parts();
-      cab.box(1.7, 0.95, 1.7, '#ffffff', 0, -2.0, 0); cab.box(1.55, 0.9, 1.55, C.cabGlass, 0, -1.1, 0);
-      cab.cyl(0.35, 1.25, 0.5, 8, '#ffffff', 0, -0.4, 0); cab.limb([0, -0.3, 0], [0, 0, 0], 0.07, 0.07, '#ffffff');
+      // White takes the cabin's own colour; greys are darker shades of it.
+      cab.box(1.7, 0.85, 1.7, '#ffffff', 0, -1.95, 0); cab.box(1.5, 0.16, 1.5, '#8a8a8a', 0, -2.44, 0);
+      cab.box(1.78, 0.09, 1.78, '#d8d8d8', 0, -1.5, 0); // sill
+      cab.box(1.5, 0.9, 1.5, C.cabGlass, 0, -1.05, 0);
+      for (const e of [-0.79, 0.79]) for (const o of [-0.79, 0.79]) cab.box(0.12, 0.9, 0.12, '#ffffff', e, -1.02, o);
+      for (const e of [-0.77, 0.77]) { cab.box(0.07, 0.9, 0.05, '#ffffff', 0, -1.02, e); cab.box(0.05, 0.9, 0.07, '#ffffff', e, -1.02, 0); } // window bars
+      for (const e of [-0.86, 0.86]) { cab.box(0.8, 0.72, 0.03, '#b4b4b4', 0, -1.95, e); cab.box(0.16, 0.05, 0.05, '#4a4a4a', 0.25, -1.75, e * 1.02); } // doors
+      cab.box(1.86, 0.1, 1.86, '#d8d8d8', 0, -0.55, 0);
+      cab.cyl(0.3, 1.22, 0.32, 8, '#ffffff', 0, -0.34, 0); cab.limb([0, -0.3, 0], [0, 0, 0], 0.07, 0.07, '#8a8a8a');
       const im = new THREE.InstancedMesh(cab.merge(), mat, cabins);
       const colors = ['#c8473c', '#e9e4d6', '#3f7f6d', '#e0ad3a'].map((c) => new THREE.Color(c));
       for (let i = 0; i < cabins; i++) im.setColorAt(i, colors[i % colors.length]);
@@ -499,10 +527,10 @@ export default {
 
 /** Lambert plus procedural masonry and roofing. Patterns fade out before they get smaller than a pixel. */
 function surfaceMaterial(THREE, sky) {
-  const night = sky?.night ?? { value: 0 }, time = sky?.time ?? { value: 0 };
+  const zero = { value: 0 }, night = sky?.night ?? zero, time = sky?.time ?? zero, rain = sky?.rain ?? zero, horizon = sky?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide });
   mat.onBeforeCompile = (s) => {
-    s.uniforms.uNight = night; s.uniforms.uClock = time;
+    s.uniforms.uNight = night; s.uniforms.uClock = time; s.uniforms.uRain = rain; s.uniforms.uHorizon = horizon;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aKind;\nvarying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -513,14 +541,16 @@ function surfaceMaterial(THREE, sky) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${SURFACE_PARS}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = surface(diffuseColor.rgb);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (uNight > 0.0) totalEmissiveRadiance += uNight * nightLight(diffuseColor.rgb);');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (uNight > 0.0) totalEmissiveRadiance += uNight * nightLight(diffuseColor.rgb);')
+      .replace('#include <opaque_fragment>', 'outgoingLight = wetLook(outgoingLight, normal, normalize(vViewPosition), (normal * mat3(viewMatrix)).y);\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey = () => 'landmarks-city-surface';
   return mat;
 }
 
 const SURFACE_PARS = /* glsl */ `
-uniform float uNight, uClock;
+uniform float uNight, uClock, uRain;
+uniform vec3 uHorizon;
 varying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind;
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
@@ -540,6 +570,7 @@ vec3 sBlocks(vec3 c, vec2 p, vec2 size, float joint, float vary, vec3 mortar, ve
 }
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
+  if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 5.0 - uClock * 9.0)) > 0.62) discard; // broken-up jets
   if (k == 0 || k > 8) return c;
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
@@ -552,6 +583,19 @@ vec3 surface(vec3 c) {
   if (k == 8) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
   return c;
 }
+// Water mirrors the sky more the lower you look. In rain stone darkens, and level stone shines.
+vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
+  int k = int(vKind + 0.5);
+  float facing = clamp(dot(n, v), 0.0, 1.0), glance = pow(1.0 - facing, 4.0);
+  if (k == 11) {
+    float d = length(vSpot.xz), t = uClock;
+    float w = sin((d - 3.7) * 16.0 - t * 5.0) * exp(-abs(d - 3.7) * 1.6) + 1.3 * (sNoise(vSpot.xz * 2.6 + t * 0.7) + sNoise(vSpot.zx * 4.1 - t * 0.9) - 1.0);
+    return mix(c * (1.0 + 0.25 * w), pow(uHorizon, vec3(2.2)), clamp(0.1 + 0.6 * glance + 0.16 * w, 0.0, 0.8) * (1.0 - 0.8 * uNight));
+  }
+  if (uRain <= 0.0 || k == 9 || k > 10) return c;
+  float level = smoothstep(0.6, 0.95, up);
+  return c * mix(1.0, mix(0.86, 0.62, level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.04 + 0.5 * glance);
+}
 // After dark: floodlights at the foot of the walls, lit windows, and lights running round the wheel.
 vec3 nightLight(vec3 c) {
   int k = int(vKind + 0.5);
@@ -563,6 +607,7 @@ vec3 nightLight(vec3 c) {
     return 0.9 * mix(vec3(1.0, 0.7, 0.35), h * h, 0.85);
   }
   if (k == 11) return vec3(0.03, 0.22, 0.27);
+  if (k == 13) return vec3(0.35, 0.5, 0.52);
   float reach = 0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0);
   return c * (k == 12 ? vec3(0.9, 0.7, 0.45) : (k == 8 ? vec3(0.62, 0.58, 0.48) : vec3(0.9, 0.62, 0.34)) * reach * vWall);
 }

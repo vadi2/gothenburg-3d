@@ -33,15 +33,17 @@ export default {
     const place = createPlacer(ctx, points, segments);
 
     const mesh = (geo, color, count) => {
-      const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color }), count);
+      const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial(color ? { color } : { vertexColors: true }), count);
       m.castShadow = true;
       return m;
     };
-    const docks = mesh(new THREE.BoxGeometry(0.18, 0.9, 0.3).translate(0, 0.45, 0), '#2f7d5b', n * DOCKS);
+    const docks = mesh(dockPost(THREE), null, n * DOCKS);
     const sign = mesh(new THREE.BoxGeometry(0.1, 2.4, 0.6).translate(0, 1.2, 0), '#1f5c43', n);
-    const bikes = mesh(parkedBike(THREE), '#d9dcd6', n * (DOCKS + 2)); // + the symbol on both sides of the sign
+    const bikes = mesh(parkedBike(THREE), null, n * DOCKS);
+    const symbols = mesh(bikeSymbol(THREE), '#d9dcd6', n * 2); // both sides of the sign
+    symbols.castShadow = false;
     const slabs = mesh(new THREE.BoxGeometry(2 * HALF_DEPTH, SLAB_DEPTH, 2 * HALF_LEN).translate(0, -SLAB_DEPTH / 2, 0), '#8f8d88', n);
-    docks.name = 'bike-share-docks'; sign.name = 'bike-share-signs'; bikes.name = 'bike-share-bikes'; slabs.name = 'bike-share-slabs';
+    docks.name = 'bike-share-docks'; sign.name = 'bike-share-signs'; bikes.name = 'bike-share-bikes'; slabs.name = 'bike-share-slabs'; symbols.name = 'bike-share-symbols';
 
     const stations = [];
     const d = new THREE.Object3D();
@@ -66,7 +68,7 @@ export default {
         if (hash01(`${i}:${j}`) < 0.65) put(bikes, parked++, along, 0.1);
       }
       put(sign, i, -HALF_LEN + 0.3, -0.5);
-      for (const side of [-1, 1]) put(bikes, parked++, -HALF_LEN + 0.3 + side * 0.055, -0.5, 1.65, [0.06, 0.32, 0.32]);
+      for (const side of [-1, 1]) put(symbols, 2 * i + (side + 1) / 2, -HALF_LEN + 0.3 + side * 0.055, -0.5, 1.65, [0.06, 0.32, 0.32]);
       d.position.set(s.x, base, s.z);
       d.rotation.set(-Math.atan(slope), s.heading, Math.atan(tilt * Math.sin(s.facing - s.heading)), 'YXZ');
       d.scale.set(1, 1, 1);
@@ -77,8 +79,8 @@ export default {
     }
     slabs.receiveShadow = true;
     bikes.count = parked;
-    ctx.scene.add(slabs, docks, sign, bikes);
-    ctx.bikeShare = { stations, halfLen: HALF_LEN, halfDepth: HALF_DEPTH, meshes: { slabs, docks, sign, bikes } };
+    ctx.scene.add(slabs, docks, sign, symbols, bikes);
+    ctx.bikeShare = { stations, halfLen: HALF_LEN, halfDepth: HALF_DEPTH, meshes: { slabs, docks, sign, symbols, bikes } };
     ctx.stats.bikeShareStations = n;
     ctx.stats.bikeShareUnplaced = unplaced;
   },
@@ -244,15 +246,57 @@ function within(x, z, p, r) {
 }
 
 /** ~150-triangle bike, front wheel towards +z. */
+/** One colour per part, as vertex colours. parts: [colour, ...geometries][] */
+function painted(THREE, parts) {
+  const colors = [];
+  for (const [color, ...geos] of parts) {
+    const c = new THREE.Color(color);
+    for (const g of geos) for (let i = (g.index ?? g.attributes.position).count; i > 0; i--) colors.push(c.r, c.g, c.b);
+  }
+  const out = mergeGeos(THREE, parts.flatMap(([, ...geos]) => geos));
+  out.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  return out;
+}
+
 function parkedBike(THREE) {
-  // Two single-sided rings per wheel: a DoubleSide material would cost an extra shader compile at load.
+  // Flat shapes are drawn once per side: a DoubleSide material would cost an extra shader compile at load.
+  const both = (make, x, y, z) => [1, -1].map((s) => make(s).rotateY((s * Math.PI) / 2).translate(s * x, y, z));
+  const tyre = (z) => both(() => new THREE.RingGeometry(0.29, 0.34, 16, 1), 0, 0.34, z);
+  const rim = (z) => both(() => new THREE.RingGeometry(0.265, 0.29, 16, 1), 0, 0.34, z);
+  const spokes = (z) => [0, 1, 2].flatMap((k) => both(() => new THREE.PlaneGeometry(0.55, 0.012).rotateZ((k * Math.PI) / 3 + 0.3), 0, 0.34, z));
+  const tube = (len, y, z, rx, w = 0.05) => new THREE.BoxGeometry(w, len, w).rotateX(rx).translate(0, y, z);
+  const box = (w, h, d, y, z) => new THREE.BoxGeometry(w, h, d).translate(0, y, z);
+  return painted(THREE, [
+    ['#222428', ...tyre(-0.52), ...tyre(0.52), box(0.15, 0.06, 0.26, 0.96, -0.38), box(0.52, 0.04, 0.045, 1.04, 0.33)],
+    ['#9a9da1', ...rim(-0.52), ...rim(0.52), ...spokes(-0.52), ...spokes(0.52), tube(0.3, 0.84, -0.35, -0.25, 0.03)],
+    ['#e4e6e1', tube(0.62, 0.44, 0.18, 1.12, 0.07), tube(0.5, 0.52, -0.26, -0.25, 0.055), tube(0.5, 0.34, -0.29, Math.PI / 2, 0.04), tube(0.75, 0.68, 0.42, -0.25)],
+    ['#2f7d5b', ...both((s) => new THREE.CircleGeometry(0.31, 7, s > 0 ? 0.15 : 0, Math.PI - 0.15), 0.035, 0.36, -0.52), box(0.06, 0.02, 0.4, 0.69, 0.52)], // skirt guards, front mudguard
+    ['#54585d', box(0.34, 0.2, 0.26, 0.85, 0.57)],
+    ['#c4261d', box(0.05, 0.04, 0.02, 0.76, -0.85)],
+  ]);
+}
+
+/** A bike as a pictogram for the sign, seen from the side. */
+function bikeSymbol(THREE) {
   const wheel = (z) => [1, -1].map((s) => new THREE.RingGeometry(0.27, 0.34, 12, 1).rotateY((s * Math.PI) / 2).translate(0, 0.34, z));
   const tube = (len, y, z, rx) => new THREE.BoxGeometry(0.05, len, 0.05).rotateX(rx).translate(0, y, z);
   return mergeGeos(THREE, [
     ...wheel(-0.52), ...wheel(0.52),
     tube(0.95, 0.5, 0, Math.PI / 2 - 0.2), tube(0.6, 0.65, -0.3, -0.25), tube(0.75, 0.68, 0.42, -0.25),
-    new THREE.BoxGeometry(0.5, 0.05, 0.05).translate(0, 1.04, 0.33),
-    new THREE.BoxGeometry(0.14, 0.06, 0.26).translate(0, 0.96, -0.38),
-    new THREE.BoxGeometry(0.34, 0.24, 0.26).translate(0, 0.85, 0.55),
+    new THREE.BoxGeometry(0.05, 0.05, 0.22).translate(0, 1.04, 0.38), new THREE.BoxGeometry(0.05, 0.06, 0.26).translate(0, 0.96, -0.38),
+  ]);
+}
+
+/** Dock post, street side = +z: sloping top, steel lock plate and a green "ready" lamp. */
+function dockPost(THREE) {
+  const post = new THREE.BoxGeometry(0.18, 0.9, 0.3).translate(0, 0.45, 0), p = post.attributes.position;
+  for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.8 && p.getZ(i) > 0) p.setY(i, 0.8);
+  post.computeVertexNormals();
+  const box = (w, h, d, y, z, rx = 0) => new THREE.BoxGeometry(w, h, d).rotateX(rx).translate(0, y, z);
+  return painted(THREE, [
+    ['#2f7d5b', post],
+    ['#a4a8ab', box(0.1, 0.22, 0.02, 0.56, 0.155), box(0.2, 0.05, 0.32, 0.025, 0)],
+    ['#1b1d20', box(0.035, 0.12, 0.02, 0.56, 0.162), box(0.12, 0.01, 0.14, 0.856, -0.02, Math.atan(0.1 / 0.3))],
+    ['#7dff9a', box(0.03, 0.012, 0.03, 0.823, 0.1, Math.atan(0.1 / 0.3))],
   ]);
 }
