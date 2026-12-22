@@ -1,0 +1,203 @@
+// The final image in Cinematic: contact shading (ambient occlusion), bloom and a colour grade, in one chain.
+// Standard draws straight to the screen, exactly as without this file.
+//
+// The city is drawn into a texture with its finished screen colours, not with linear light: the sky, the fog and
+// every glow in src/features mix in screen colours. `isXRRenderTarget` is three's switch for that; it also means that
+// the shaders are the very ones compiled for the canvas while loading.
+import * as THREE from 'three';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+
+const BLOOM_LEVELS = 5; // each half the size of the one before
+
+/** Returns the function that draws a frame. */
+export function createPost({ renderer, scene, camera, quality }) {
+  if (quality !== 'cinematic') return () => renderer.render(scene, camera);
+
+  const target = (options) => new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, ...options });
+  const city = target({ depthBuffer: true, samples: 4, colorSpace: THREE.SRGBColorSpace, depthTexture: new THREE.DepthTexture(1, 1, THREE.FloatType) });
+  city.isXRRenderTarget = true;
+  city.texture.internalFormat = 'RGBA8'; // as three makes the multisampled buffer; by itself it would pick sRGB for the texture
+  const shade = [target(), target()]; // r: how open to the sky, gba: distance, so that the blur stops at edges
+  const bloom = Array.from({ length: BLOOM_LEVELS }, () => target({ type: THREE.HalfFloatType }));
+
+  const size = new THREE.Vector2(), current = new THREE.Vector2();
+  const texel = new THREE.Vector2(), shared = {
+    depth: { value: city.depthTexture }, unproject: { value: camera.projectionMatrixInverse }, project: { value: camera.projectionMatrix },
+  };
+  const occlusion = pass(OCCLUSION, { ...shared, halfSize: { value: new THREE.Vector2() } });
+  const blur = pass(BLUR, { map: { value: null }, step_: { value: new THREE.Vector2() } });
+  const bright = pass(BRIGHT, { map: { value: city.texture }, texel: { value: texel } });
+  const down = pass(DOWN, { map: { value: null }, texel: { value: texel } });
+  const up = pass(UP, { map: { value: null }, texel: { value: texel } });
+  Object.assign(up.material, { blending: THREE.AdditiveBlending, transparent: true });
+  const final = pass(FINAL, {
+    ...shared, map: { value: city.texture }, shade: { value: shade[0].texture }, bloom: { value: bloom[0].texture },
+    fog: { value: new THREE.Vector2() }, time: { value: 0 }, aspect: { value: 1 },
+  });
+
+  const resize = () => {
+    renderer.getDrawingBufferSize(size); // follows both the window and perf.js, which lowers the pixel ratio
+    if (size.equals(current)) return;
+    current.copy(size);
+    city.setSize(size.x, size.y);
+    const half = (n, k) => Math.max(1, Math.ceil(n / 2 ** k));
+    for (const t of shade) t.setSize(half(size.x, 1), half(size.y, 1));
+    bloom.forEach((t, i) => t.setSize(half(size.x, i + 1), half(size.y, i + 1)));
+    occlusion.material.uniforms.halfSize.value.set(shade[0].width, shade[0].height);
+    final.material.uniforms.aspect.value = size.x / size.y;
+  };
+  const draw = (quad, to, from) => {
+    if (from) {
+      quad.material.uniforms.map.value = from.texture;
+      texel.set(1 / from.width, 1 / from.height);
+    }
+    renderer.setRenderTarget(to);
+    quad.render(renderer);
+  };
+
+  renderer.info.autoReset = false; // count the whole frame, not only its last pass
+  return () => {
+    renderer.info.reset();
+    resize();
+    const { autoClear } = renderer;
+    renderer.setRenderTarget(city);
+    renderer.render(scene, camera);
+
+    renderer.autoClear = false; // every pass covers its whole target, and `up` adds to what is there
+    draw(occlusion, shade[0]);
+    blur.material.uniforms.step_.value.set(1 / shade[0].width, 0);
+    draw(blur, shade[1], shade[0]);
+    blur.material.uniforms.step_.value.set(0, 1 / shade[0].height);
+    draw(blur, shade[0], shade[1]);
+
+    draw(bright, bloom[0], city);
+    for (let i = 1; i < BLOOM_LEVELS; i++) draw(down, bloom[i], bloom[i - 1]);
+    for (let i = BLOOM_LEVELS - 1; i > 0; i--) draw(up, bloom[i - 1], bloom[i]);
+
+    const u = final.material.uniforms;
+    if (scene.fog) u.fog.value.set(scene.fog.near, scene.fog.far);
+    u.time.value = performance.now() / 1000 % 64;
+    draw(final, null);
+    renderer.autoClear = autoClear;
+  };
+}
+
+function pass(fragmentShader, uniforms) {
+  return new FullScreenQuad(new THREE.ShaderMaterial({
+    uniforms, depthTest: false, depthWrite: false, toneMapped: false, fog: false,
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `varying vec2 vUv;\n${fragmentShader}`,
+  }));
+}
+
+const VIEW_POSITION = /* glsl */`
+  uniform sampler2D depth; uniform mat4 unproject;
+  vec3 viewAt(vec2 uv) {
+    vec4 p = unproject * vec4(vec3(uv, textureLod(depth, uv, 0.0).r) * 2.0 - 1.0, 1.0);
+    return p.xyz / p.w;
+  }`;
+const PACK = /* glsl */`
+  const float FAR = 400.0; // m, no contact shading beyond this
+  vec2 pack(float z) { float v = clamp(z / FAR, 0.0, 1.0) * 255.0; return vec2(floor(v) / 255.0, fract(v)); }
+  float unpack(vec2 p) { return (p.x * 255.0 + p.y) / 255.0 * FAR; }`;
+
+// Scalable ambient obscurance (McGuire et al. 2012): how much of the hemisphere above a point is taken by what is near.
+const OCCLUSION = /* glsl */`
+  uniform mat4 project; uniform vec2 halfSize;
+  ${VIEW_POSITION} ${PACK}
+  const int SAMPLES = 14;
+  void main() {
+    vec3 P = viewAt(vUv);
+    float dist = -P.z;
+    if (dist > FAR) { gl_FragColor = vec4(1.0); return; }
+    // The normal, from the neighbours on the same surface.
+    vec2 t = 1.0 / halfSize;
+    vec3 l = P - viewAt(vUv - vec2(t.x, 0.0)), r = viewAt(vUv + vec2(t.x, 0.0)) - P;
+    vec3 b = P - viewAt(vUv - vec2(0.0, t.y)), a = viewAt(vUv + vec2(0.0, t.y)) - P;
+    vec3 N = normalize(cross(abs(l.z) < abs(r.z) ? l : r, abs(b.z) < abs(a.z) ? b : a));
+
+    float radius = max(1.6, dist * 0.05); // m; wider far away, or streets seen from the air get none
+    float reach = min(radius * project[1][1] * 0.5 / dist, 0.25); // part of the screen height
+    float spin = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
+    float bias = 0.02 + dist * 0.0025, r2 = radius * radius, sum = 0.0;
+    for (int i = 0; i < SAMPLES; i++) {
+      float k = (float(i) + 0.5) / float(SAMPLES), angle = k * 43.9823 + spin;
+      vec3 v = viewAt(vUv + vec2(cos(angle) * halfSize.y / halfSize.x, sin(angle)) * reach * k) - P;
+      float vv = dot(v, v), f = max(r2 - vv, 0.0) / r2;
+      sum += f * f * f * max(dot(v, N) - bias, 0.0) / (vv + 0.02) * radius;
+    }
+    gl_FragColor = vec4(clamp(1.0 - sum * 1.5 / float(SAMPLES), 0.0, 1.0), pack(dist), 1.0);
+  }`;
+
+const BLUR = /* glsl */`
+  uniform sampler2D map; uniform vec2 step_;
+  ${PACK}
+  void main() {
+    vec4 c = texture2D(map, vUv);
+    float z = unpack(c.gb), sum = c.r * 0.2, weight = 0.2;
+    for (int i = -4; i <= 4; i++) {
+      if (i == 0) continue;
+      vec4 s = texture2D(map, vUv + step_ * float(i));
+      float w = 0.16 * exp(-float(i * i) * 0.08) * max(0.0, 1.0 - abs(unpack(s.gb) - z) / (0.15 + z * 0.02));
+      sum += s.r * w; weight += w;
+    }
+    gl_FragColor = vec4(sum / weight, c.gb, 1.0);
+  }`;
+
+// What is bright enough to glow, in linear light. The four samples are weighted against single sparkling pixels.
+const BRIGHT = /* glsl */`
+  uniform sampler2D map; uniform vec2 texel;
+  void main() {
+    vec4 sum = vec4(0.0);
+    for (int i = 0; i < 4; i++) {
+      vec3 c = texture2D(map, vUv + (vec2(i & 1, i >> 1) * 2.0 - 1.0) * texel).rgb;
+      c *= c;
+      float top = max(c.r, max(c.g, c.b));
+      sum += vec4(c * smoothstep(0.55, 1.0, top), 1.0) / (1.0 + top);
+    }
+    gl_FragColor = vec4(sum.rgb / sum.a, 1.0);
+  }`;
+const DOWN = /* glsl */`
+  uniform sampler2D map; uniform vec2 texel;
+  void main() {
+    vec4 d = vec4(1.0, 1.0, -1.0, 0.0) * texel.xyxy;
+    vec3 c = texture2D(map, vUv).rgb * 4.0;
+    c += texture2D(map, vUv + d.xy).rgb + texture2D(map, vUv - d.xy).rgb + texture2D(map, vUv + d.zy).rgb + texture2D(map, vUv - d.zy).rgb;
+    gl_FragColor = vec4(c / 8.0, 1.0);
+  }`;
+const UP = /* glsl */`
+  uniform sampler2D map; uniform vec2 texel;
+  void main() {
+    vec4 d = vec4(1.0, 1.0, -1.0, 0.0) * texel.xyxy;
+    vec3 c = texture2D(map, vUv).rgb * 4.0;
+    c += (texture2D(map, vUv + d.xw).rgb + texture2D(map, vUv - d.xw).rgb + texture2D(map, vUv + d.wy).rgb + texture2D(map, vUv - d.wy).rgb) * 2.0;
+    c += texture2D(map, vUv + d.xy).rgb + texture2D(map, vUv - d.xy).rgb + texture2D(map, vUv + d.zy).rgb + texture2D(map, vUv - d.zy).rgb;
+    gl_FragColor = vec4(c / 16.0, 0.85);
+  }`;
+
+const FINAL = /* glsl */`
+  uniform sampler2D map, shade, bloom; uniform vec2 fog; uniform float time, aspect;
+  ${VIEW_POSITION} ${PACK}
+  void main() {
+    vec3 col = texture2D(map, vUv).rgb;
+    float dist = -viewAt(vUv).z;
+    if (dist < FAR) {
+      // Contact shading takes away sky light. What the sun or a lamp lights keeps more of its colour, haze all of it.
+      float open = texture2D(shade, vUv).r, luma = dot(col, vec3(0.299, 0.587, 0.114));
+      float amount = (1.0 - 0.55 * smoothstep(0.35, 0.95, luma)) * (1.0 - smoothstep(fog.x, fog.y, dist)) * smoothstep(FAR, FAR * 0.6, dist);
+      col *= mix(vec3(1.0), mix(vec3(0.24, 0.25, 0.30), vec3(1.0), open), amount);
+    }
+    vec3 light = col * col + texture2D(bloom, vUv).rgb * 0.10;
+    col = sqrt(light);
+    col = mix(col, 1.0 - exp(-col * 2.2), smoothstep(0.85, 1.3, max(col.r, max(col.g, col.b)))); // no hard clipping
+
+    // Grade: a gentle S-curve, cooler shadows, warmer highlights.
+    float y = dot(col, vec3(0.299, 0.587, 0.114));
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.22);
+    col = mix(vec3(y), col, 1.05);
+    col *= mix(vec3(0.965, 1.0, 1.055), vec3(1.025, 1.0, 0.965), smoothstep(0.1, 0.8, y));
+    vec2 q = (vUv - 0.5) * vec2(min(aspect, 1.8) / 1.8, 1.0);
+    col *= 1.0 - 0.3 * smoothstep(0.12, 0.62, dot(q, q));
+    float grain = fract(sin(dot(gl_FragCoord.xy + time * 61.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+    gl_FragColor = vec4(col + grain * 0.012, 1.0);
+  }`;
