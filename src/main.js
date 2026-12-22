@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { createContext } from './core/context.js';
 import { createBike } from './bike/bike.js';
+import { optimiseScene } from './core/perf.js';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -128,6 +129,9 @@ async function boot() {
     }
     ctx.timings[`feature:${f.name}`] = Math.round(performance.now() - t);
   }
+  const tp = performance.now();
+  optimiseScene(ctx);
+  ctx.timings.perf = Math.round(performance.now() - tp);
   ctx.mode = 'fly';
   const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z'));
   if (params.has('ride')) land(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz, true);
