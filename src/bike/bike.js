@@ -4,9 +4,18 @@ import * as THREE from 'three';
 
 const MAX_SPEED = 8.5;       // m/s (~30 km/h)
 const BOOST_SPEED = 12.5;
-const ACCEL = 4.5, BRAKE = 9, DRAG = 0.6;
+const WALK_BACK = 2;
+const ACCEL = 4.5, EASE = 2; // push off hard, then ease into the target pace (1/s)
+const BRAKE = 8;
+const ROLL = 0.3, AIR = 0.01, G = 9.81; // coasting: rolling resistance + air drag * v^2, against gravity
+const CLIMB = 4;             // share of pace lost per unit of slope: a 10% hill costs 40%
 const TURN_RATE = 1.9;       // rad/s at low speed
 const RADIUS = 0.45;         // collision radius
+const STEP = 1 / 60;         // longest physics step; slower frames are split up
+const PROBES = [0, 0.6, -0.6, 1.2, -1.2]; // where the front half of the bike's circle is tested, from its direction of travel
+const SLIDES = [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2]; // rad a blocked move may be bent to follow a wall
+
+const CAM = { back: 5.5, up: 2.3, near: 1.2, room: 0.5, fov: 60, fovFast: 9 }; // main.js ends the landing at 5.5 back, 2.3 up
 
 export function createBike(ctx) {
   const keys = new Set();
@@ -33,7 +42,7 @@ export function createBike(ctx) {
       player.position.set(x, ctx.heightAt(x, z), z);
       player.heading = heading; player.speed = 0; player.bumps = 0; player.distance = 0;
       model.visible = true;
-      camPos.copy(player.position).add(new THREE.Vector3(-Math.sin(heading) * 6, 3, -Math.cos(heading) * 6));
+      cam.yaw = heading; cam.y = player.position.y; cam.back = freeBack(heading, CAM.back); cam.backV = 0;
     },
     /** Snap to the nearest rideable road near x,z. */
     spawnOnRoad(x, z) {
@@ -44,17 +53,98 @@ export function createBike(ctx) {
   };
   ctx.player = player;
 
-  const camPos = new THREE.Vector3();
+  const cam = { yaw: 0, y: 0, back: CAM.back, backV: 0 };
   const look = new THREE.Vector3();
 
-  function blocked(x, z) {
+  /** How far behind the rider the camera can go before a wall gets in between. Water does not block the view. */
+  function freeBack(yaw, want) {
+    const { x, z } = player.position, sx = -Math.sin(yaw), sz = -Math.cos(yaw);
+    for (let d = CAM.near; d < want + CAM.room; d += 0.5) {
+      const c = ctx.blockedAt(x + sx * d, z + sz * d);
+      if (c && c.kind !== 'water') return Math.max(CAM.near, d - CAM.room);
+    }
+    return want;
+  }
+
+  function moveCamera(dt) {
+    const p = player.position, h = player.heading, v = Math.abs(player.speed), ease = (rate) => 1 - Math.exp(-rate * dt);
+    const off = h - cam.yaw;
+    cam.yaw += Math.atan2(Math.sin(off), Math.cos(off)) * ease(4);
+    cam.y += (p.y - cam.y) * ease(10); // kerbs and steps
+    const free = freeBack(cam.yaw, CAM.back + v * 0.12);
+    // Critically damped spring: starts and stops softly. Quickly out of a wall, gently back.
+    const w = free < cam.back ? 9 : 3, gap = cam.back - free, k = (cam.backV + w * gap) * dt, e = Math.exp(-w * dt);
+    cam.backV = (cam.backV - w * k) * e;
+    cam.back = Math.max(CAM.near, free + (gap + k) * e);
+    const x = p.x - Math.sin(cam.yaw) * cam.back, z = p.z - Math.cos(cam.yaw) * cam.back;
+    const up = CAM.up + Math.max(0, CAM.back - cam.back) * 0.25; // squeezed in: look over the rider's shoulder
+    ctx.camera.position.set(x, Math.max(cam.y + up, ctx.heightAt(x, z, p.y) + 1), z);
+    look.set(p.x + Math.sin(h) * 4, cam.y + 1.2, p.z + Math.cos(h) * 4);
+    ctx.camera.lookAt(look);
+    setFov(ctx.camera.fov + (CAM.fov + CAM.fovFast * Math.min(1, v / BOOST_SPEED) ** 2 - ctx.camera.fov) * ease(3));
+  }
+  function setFov(fov) {
+    if (Math.abs(ctx.camera.fov - fov) < 0.01) return;
+    ctx.camera.fov = fov; ctx.camera.updateProjectionMatrix();
+  }
+
+  /** Would a step from the bike's position in direction dir hit something? Moving along or away from a wall is always free. */
+  function blocked(dir, dist) {
+    const x = player.position.x + Math.sin(dir) * dist, z = player.position.z + Math.cos(dir) * dist;
     if (ctx.blockedAt(x, z)) return true;
-    const fx = Math.sin(player.heading) * RADIUS, fz = Math.cos(player.heading) * RADIUS;
-    return !!(ctx.blockedAt(x + fx, z + fz) || ctx.blockedAt(x + fz, z - fx) || ctx.blockedAt(x - fz, z + fx));
+    for (const a of PROBES) if (ctx.blockedAt(x + Math.sin(dir + a) * RADIUS, z + Math.cos(dir + a) * RADIUS)) return true;
+    return false;
+  }
+
+  function move(dt) {
+    const dist = Math.abs(player.speed) * dt;
+    if (!dist) return;
+    const dir = player.heading + (player.speed < 0 ? Math.PI : 0);
+    let bend = 0;
+    if (blocked(dir, dist)) {
+      // Follow the wall: take the smallest detour that is free, and turn the bike that way.
+      const first = player.steer < 0 ? -1 : 1;
+      for (const a of SLIDES) {
+        if (!blocked(dir + a * first, dist)) { bend = a * first; break; }
+        if (!blocked(dir - a * first, dist)) { bend = -a * first; break; }
+      }
+      if (!bend) { if (Math.abs(player.speed) > 1) player.bumps++; player.speed = 0; return; }
+      player.heading += bend * Math.min(1, dt * 10);
+      player.speed *= 1 - Math.min(1, (1 - Math.cos(bend)) * dt * 8);
+    }
+    const d = dist * Math.cos(bend);
+    player.position.x += Math.sin(dir + bend) * d;
+    player.position.z += Math.cos(dir + bend) * d;
+    player.distance += d;
+  }
+
+  /** Uphill slope along the heading. */
+  function slope() {
+    const { x, y, z } = player.position, dx = Math.sin(player.heading), dz = Math.cos(player.heading);
+    return THREE.MathUtils.clamp((ctx.heightAt(x + dx, z + dz, y) - ctx.heightAt(x - dx, z - dz, y)) / 2, -0.25, 0.25);
+  }
+
+  function ride(dt, throttle, steerIn, boost) {
+    let v = player.speed;
+    const hill = slope();
+    // Throttle sets the pace to hold, so half a push is half the speed. Hills change that pace.
+    const pace = (boost ? BOOST_SPEED : MAX_SPEED) * throttle * THREE.MathUtils.clamp(1 - CLIMB * hill, 0.4, 1.35);
+    if (throttle < 0) v = v > 0 ? Math.max(0, v - BRAKE * dt) : Math.max(-WALK_BACK, v - ACCEL * 0.5 * dt);
+    else if (v < 0) v = Math.min(0, v + BRAKE * dt);
+    else if (v < pace) v += Math.min(ACCEL, (pace - v) * EASE) * dt;
+    else if (v < 0.3) v = 0; // a foot on the ground
+    else v = Math.max(pace, 0, v - (ROLL + AIR * v * v + G * hill) * dt);
+    player.speed = v;
+
+    player.steer += (steerIn - player.steer) * (1 - Math.exp(-8 * dt));
+    const turn = TURN_RATE * player.steer * (0.35 + 0.65 / (1 + Math.abs(v) * 0.15)) * (v < 0 ? -1 : 1);
+    player.heading += turn * dt * Math.min(1, Math.abs(v) / 1.5 + 0.4);
+    move(dt);
+    player.position.y = ctx.heightAt(player.position.x, player.position.z, player.position.y);
   }
 
   ctx.onUpdate((dt) => {
-    if (ctx.mode !== 'ride') return;
+    if (ctx.mode !== 'ride') { setFov(CAM.fov); return; }
     const ap = player.autopilot;
     let throttle, steerIn, boost;
     if (ap) { throttle = ap.throttle ?? 0; steerIn = ap.steer ?? 0; boost = !!ap.boost; }
@@ -64,24 +154,8 @@ export function createBike(ctx) {
       boost = keys.has('ShiftLeft') || keys.has('ShiftRight');
       if (keys.has('KeyR')) { player.spawnOnRoad(player.position.x, player.position.z); keys.delete('KeyR'); }
     }
-    const top = boost ? BOOST_SPEED : MAX_SPEED;
-    if (throttle > 0) player.speed = Math.min(top, player.speed + ACCEL * throttle * dt);
-    else if (throttle < 0) player.speed = player.speed > 0 ? Math.max(0, player.speed - BRAKE * dt) : Math.max(-2, player.speed - ACCEL * 0.5 * dt);
-    else player.speed -= Math.sign(player.speed) * Math.min(Math.abs(player.speed), DRAG * dt);
-    if (player.speed > top) player.speed = Math.max(top, player.speed - BRAKE * dt);
-
-    player.steer += (steerIn - player.steer) * Math.min(1, dt * 8);
-    const turn = TURN_RATE * player.steer * (0.35 + 0.65 / (1 + Math.abs(player.speed) * 0.15)) * Math.sign(player.speed || 1);
-    player.heading += turn * dt * Math.min(1, Math.abs(player.speed) / 1.5 + 0.2);
-
+    for (let n = Math.ceil(dt / STEP), h = dt / n; n > 0; n--) ride(h, throttle, steerIn, boost);
     const p = player.position;
-    const dx = Math.sin(player.heading) * player.speed * dt, dz = Math.cos(player.heading) * player.speed * dt;
-    if (!blocked(p.x + dx, p.z + dz)) { p.x += dx; p.z += dz; }
-    else if (!blocked(p.x + dx, p.z)) { p.x += dx; player.speed *= 0.9; }
-    else if (!blocked(p.x, p.z + dz)) { p.z += dz; player.speed *= 0.9; }
-    else { if (Math.abs(player.speed) > 1) player.bumps++; player.speed = 0; }
-    player.distance += Math.hypot(dx, dz);
-    p.y = ctx.heightAt(p.x, p.z, p.y); // p.y: stay below or on top of a bridge
 
     // Model.
     model.position.copy(p);
@@ -89,15 +163,7 @@ export function createBike(ctx) {
     model.children[0].rotation.z = -player.steer * 0.25 * Math.min(1, Math.abs(player.speed) / 4); // lean
     for (const w of model.userData.wheels) w.rotation.x += (player.speed * dt) / 0.34;
 
-    // Chase camera, pulled in if it would end up inside a building.
-    const back = 5.5, up = 2.3;
-    let d = back;
-    for (; d > 1.5; d -= 0.5) if (!ctx.blockedAt(p.x - Math.sin(player.heading) * d, p.z - Math.cos(player.heading) * d)) break;
-    const want = new THREE.Vector3(p.x - Math.sin(player.heading) * d, p.y + up, p.z - Math.cos(player.heading) * d);
-    camPos.lerp(want, Math.min(1, dt * 5));
-    ctx.camera.position.copy(camPos);
-    look.set(p.x + Math.sin(player.heading) * 4, p.y + 1.2, p.z + Math.cos(player.heading) * 4);
-    ctx.camera.lookAt(look);
+    moveCamera(dt);
   });
 
   return player;

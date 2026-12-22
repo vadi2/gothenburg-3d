@@ -7,7 +7,6 @@
 const REACH = 56;            // px from stick centre to full deflection
 const TAP_SLOP = 12;         // px a finger may wander and still count as a tap
 const DEAD = 0.14;
-const CRUISE = 8.5, SPRINT = 12.5; // m/s; the bike clamps to its own top speeds anyway
 const STICK_SIDE = 0.6;      // the left part of the screen that starts the stick while riding
 
 const CSS = `
@@ -149,12 +148,7 @@ export default {
       drive.boost = sprint;
       drive.steer = mag > DEAD ? -Math.sign(stick.x) * Math.abs(stick.x) ** 1.5 : 0;
       if (stick.y < -0.4) drive.throttle = -1; // pull back: brake, then reverse
-      else {
-        // Any positive throttle ends at top speed, so hold a pace proportional to the push instead.
-        const target = sprint ? SPRINT : CRUISE * mag;
-        const diff = target - player.speed;
-        drive.throttle = diff > 0 ? Math.min(1, diff) : diff < -1 ? -1 : 0;
-      }
+      else drive.throttle = sprint ? 1 : mag; // the bike holds a pace proportional to the push
       player.autopilot = drive;
     }
 
