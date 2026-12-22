@@ -53,7 +53,7 @@ export default {
     const job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }] = data;
       const mask = yield* paintMask(meta.extent_m, { landuse, buildings, water, segments, points });
-      const trees = yield* plant(mask, segments);
+      const trees = yield* plant(mask, segments, ctx);
       const tiles = yield* buildTiles(ctx, trees);
       createMeshes(ctx, tiles, trees.length);
       ctx.stats.trees = trees.length;
@@ -171,7 +171,7 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, buildings, water, segme
 
 // ---------- Placement ----------
 
-function* plant(mask, segments) {
+function* plant(mask, segments, ctx) {
   const rand = rng(1621); // the year Gothenburg was founded
   const trees = [];
   // One tree per 4 m bucket is enough to keep trunks apart (neighbouring buckets are distance-checked).
@@ -186,6 +186,10 @@ function* plant(mask, segments) {
     return false;
   }
   function add(x, z, sp, s) {
+    // Obstacles other features added (landmarks, ...) are not in the raster. Water is, holes included,
+    // whereas its colliders would also rule out islands.
+    const hit = ctx.blockedAt(x, z);
+    if (hit && hit.kind !== 'water') return;
     const t = { x, z, sp, s, a: rand() * Math.PI * 2, tint: rand() };
     trees.push(t); taken.set(bucket(x, z), t);
   }
