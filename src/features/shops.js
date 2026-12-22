@@ -3,7 +3,7 @@
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { TYPES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
-import { buildAtlas, STRIPES } from './shops/atlas.js';
+import { buildAtlas, looksOf, STRIPES } from './shops/atlas.js';
 
 const TILE = 200;          // metres; one mesh per tile
 const DETAIL = 240;        // metres; beyond this only windows, signs and awnings are drawn, without shadows
@@ -132,6 +132,18 @@ function* placeShops(ctx, places, buildings, segments) {
     for (const o of opened.near(s.x, s.z, 14)) if (o.type === type && Math.hypot(o.x - s.x, o.z - s.z) < 14) return true;
     return false;
   };
+  // Which window drawing: a stable pick, but not one that a shop next door already shows.
+  const lookFor = (s, front, seed) => {
+    const looks = looksOf(front), start = Math.floor(hash01('l' + seed) * looks.length);
+    let pick = looks[start], far = -1;
+    for (let k = 0; k < looks.length; k++) {
+      const look = looks[(start + k) % looks.length];
+      let d = 16;
+      for (const o of opened.near(s.x, s.z, 16)) if (o.look === look) d = Math.min(d, Math.hypot(o.x - s.x, o.z - s.z));
+      if (d > far) { far = d; pick = look; }
+    }
+    return pick;
+  };
   const open = (best, type, seed) => {
     best.taken = true;
     // Least-repeated name: walk the list from a stable start, skip names already used close by.
@@ -146,7 +158,7 @@ function* placeShops(ctx, places, buildings, segments) {
       if (dmin > 400) break;
     }
     const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, head: best.head, room: best.street.room,
-      type, nameIdx: pickIdx, name: names[pickIdx], seed };
+      type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed) };
     mine.push(shop); shops.push(shop);
     opened.insert(shop, best.x, best.z, best.x, best.z);
   };
@@ -228,12 +240,27 @@ function facadeSlots(b) {
   return out;
 }
 
-/** Roof height, matching buildings.js: footprints sit on their lowest corner. */
-function roofOf(ctx, b) {
-  let base = Infinity;
-  const f = b.r[0];
-  for (let i = 0; i < f.length; i += 2) base = Math.min(base, ctx.heightAt(f[i] / 10, -f[i + 1] / 10));
-  return base + b.h / 10;
+/**
+ * Lowest possible eaves of a building. Mirrors `base` and `planRoof` in buildings.js, taking the steepest roof the
+ * footprint could get, so a sign that fits below this never sticks up past the wall.
+ */
+function eavesOf(ctx, b) {
+  const f = b.r[0], h = b.h / 10;
+  let lo = Infinity, hi = -Infinity, area = 0, perim = 0;
+  for (const r of b.r) {
+    let a = 0;
+    for (let i = 0; i < r.length; i += 2) {
+      const k = (i + 2) % r.length;
+      if (r === f) { const y = ctx.heightAt(r[i] / 10, -r[i + 1] / 10); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+      a += (r[i] * r[k + 1] - r[k] * r[i + 1]) / 200;
+      perim += Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]) / 10;
+    }
+    area += r === f ? Math.abs(a) : -Math.abs(a);
+  }
+  const drop = hi - lo, base = lo + (drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5));
+  if (b.rs === 'flat' || (!b.rs && (h > 27 || area > 6000))) return base + h;
+  if (b.g || Math.abs(((b.h - 10) / 31) % 1) < 0.02) return base + h - 0.9; // height counted in floors: the roof comes on top
+  return base + Math.max(h - Math.min(1.44 * area / perim, 5), h / 2);
 }
 
 /** Is there fairly level open space and a street in front of this slot? Also fills in its height. */
@@ -241,8 +268,8 @@ function streetSide(ctx, s, e) {
   const hx = s.nz * s.w / 2, hz = -s.nx * s.w / 2;
   const ha = ctx.heightAt(s.x - hx + s.nx, s.z - hz + s.nz), hb = ctx.heightAt(s.x + hx + s.nx, s.z + hz + s.nz);
   s.y = Math.max(ha, hb); s.drop = Math.abs(ha - hb);
-  s.head = (e.top ??= roofOf(ctx, e.b)) - s.y;
-  if (s.drop > 1.2 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up over the roof
+  s.head = (e.top ??= eavesOf(ctx, e.b)) - s.y;
+  if (s.drop > 1.2 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up past the eaves
   const ox = s.nz * s.w * 0.45, oz = -s.nx * s.w * 0.45;
   for (const [k, d] of [[0, 2.2], [1, 0.7], [-1, 0.7]])
     if (ctx.blockedAt(s.x + s.nx * d + ox * k, s.z + s.nz * d + oz * k)) return { ok: false };
@@ -298,18 +325,27 @@ class Builder {
   }
 }
 
-const FRAMES = ['#3a3f3a', '#5b2f28', '#2f4a40', '#e4dcc8', '#2c3a52', '#6b5336', '#8d8478'];
+const FRAMES = ['#3a3f3a', '#6b5336', '#4a3a2e'];
+/** Woodwork in a darker shade of the sign (its lettering colour if the sign is pale), sometimes plain wood or iron. */
+function frameFor(c, T, r) {
+  if (r < 0.3) return FRAMES[Math.floor(r / 0.3 * FRAMES.length)];
+  c.set(T.bg);
+  if (c.r + c.g + c.b > 1.5) c.set(T.fg);
+  return '#' + c.multiplyScalar(0.45 + 0.35 * r).getHexString();
+}
 const FLOWERS = ['#d8436a', '#f0b429', '#fbeff0', '#a24fa8', '#e8703a'];
 
 function buildShop(t, s, atlas) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
   t.frame(s);
-  const frame = FRAMES[Math.floor(h('f') * FRAMES.length)];
+  const frame = frameFor(t.c, T, h('f'));
 
   // Window and door, mirrored half of the time.
   t.coarse = true;
-  const f = atlas.fronts[T.front];
-  t.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], '#ffffff', h('m') < 0.5 ? f : [f[2], f[1], f[0], f[3]], 0.8);
+  const f = atlas.fronts[s.look];
+  const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer or cooler
+  const light = `rgb(${lamp | 0},${lamp * (0.93 + 0.07 * cool) | 0},${lamp * (0.84 + 0.16 * cool) | 0})`;
+  t.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, h('m') < 0.5 ? f : [f[2], f[1], f[0], f[3]], 0.8);
   t.coarse = false;
   // Pilasters, and a plinth that reaches down to the pavement on a slope.
   t.box(-hw - 0.12, -hw + 0.12, -s.drop - 0.3, 2.85, 0, 0.2, frame);
