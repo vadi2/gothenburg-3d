@@ -9,11 +9,16 @@ export function addLampGlow(ctx) {
   // A failed download is reported by the furniture feature; the lamps just stay dark.
   ctx.load('furniture').then((d) => { flat = d.points.street_lamp; }, () => {});
   // Updates only run once every feature (terrain included) is ready, so ctx.heightAt is final here.
+  const prepare = () => {
+    if (!group && flat?.length) { group = build(ctx.THREE, ctx, flat); group.visible = false; }
+    return group;
+  };
   ctx.onUpdate(() => {
     const dark = ctx.sky.night > 0.05;
-    if (dark && !group && flat?.length) group = build(ctx.THREE, ctx, flat);
+    if (dark) prepare();
     if (group) group.visible = dark;
   });
+  return { prepare };
 }
 
 function build(THREE, ctx, flat) {
