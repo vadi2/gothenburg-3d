@@ -86,10 +86,10 @@ function updateFly(dt) {
   } else if (ctx.mode === 'landing') {
     const a = fly.anim; a.t += dt / 2.2;
     const k = THREE.MathUtils.smootherstep(Math.min(a.t, 1), 0, 1);
-    const p = player.position, h = player.heading;
-    const end = new THREE.Vector3(p.x - Math.sin(h) * 5.5, p.y + 2.3, p.z - Math.cos(h) * 5.5);
+    const end = new THREE.Vector3(), look = new THREE.Vector3();
+    player.chaseView(end, look);
     camera.position.lerpVectors(a.from, end, k);
-    camera.lookAt(new THREE.Vector3().lerpVectors(a.fromLook, p, k));
+    camera.lookAt(look.lerpVectors(a.fromLook, look, k));
     if (a.t >= 1) ctx.mode = 'ride';
   }
 }
