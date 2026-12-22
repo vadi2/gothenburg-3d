@@ -46,8 +46,9 @@ export default {
     const between = (a, b) => a + (b - a) * rand();
     const pick = (a) => a[(rand() * a.length) | 0];
 
-    // Trams join ctx.blockedAt as moving colliders; people deal with those separately (tramZones).
-    const solidAt = (x, z) => { const hit = ctx.blockedAt(x, z); return hit && hit.kind !== 'tram' ? hit : null; };
+    // Trams and cars join ctx.blockedAt as moving colliders. To people only what stays put is solid:
+    // a passing car must not close a footpath for good. (Trams: see tramZone.)
+    const solidAt = (x, z) => { const hit = ctx.blockedAt(x, z); return hit && hit.kind !== 'tram' && hit.kind !== 'vehicle' ? hit : null; };
 
     // ---------- How busy is it here? (people per metre of footway)
     const busy = new Map(), green = new Set(); // green: cells in a park
