@@ -6,6 +6,7 @@
 //           on roofs: (metres along the eaves, metres up the slope, 0, 0)
 //   aFac  = (style, random seed 0..255, number of floors, flags)
 import { flatToXZArray, hash01 } from '../core/geo.js';
+import { loadPassages, wallOpenings, passageHeight } from './passages.js';
 
 const TILE = 400;
 const FLOOR = 3.1;
@@ -56,6 +57,7 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const { buildings } = await ctx.load('buildings');
+    const passages = await loadPassages(ctx);
     ctx.progress('Raising buildings', 0.5);
     const mat = facadeMaterial(THREE);
     const group = new THREE.Group();
@@ -138,6 +140,7 @@ export default {
 
       // ---- walls
       t.setColor(col); t.setFac(style, seed, floors, (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0));
+      const runs = passages.byBuilding.get(b)?.runs;
       for (const r of rings) {
         const n = r.length;
         for (let i = 0; i < n; i += 2) {
@@ -146,14 +149,19 @@ export default {
           const L = Math.hypot(dx, dy);
           if (L < 0.01) continue;
           t.setNormal(dy / L, 0, dx / L);
-          const cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
+          let cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
+          // Gateways: the wall starts above the opening where a street goes through (see passages.js).
+          const gates = runs?.length ? wallOpenings(runs, ax, -ay, ax + dx, -ay - dy) : NO_GATES;
+          if (gates.length) cuts = [...new Set([...cuts, ...gates.flatMap((g) => [g[0], g[1]])])].sort((p, q) => p - q);
           for (let q = 0; q < cuts.length - 1; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
             const e0 = roof.planes ? roofAt(roof.planes, px, py) : 0, e1 = roof.planes ? roofAt(roof.planes, qx, qy) : 0;
-            const v0 = bottom - base;
-            t.vert(px, bottom, -py, L * s0, v0, L, eaves);
-            t.vert(qx, bottom, -qy, L * s1, v0, L, eaves);
+            const gate = gates.find((g) => s0 >= g[0] - 1e-9 && s1 <= g[1] + 1e-9);
+            const y0 = gate ? Math.min(yE, Math.min(ctx.heightAt(px, -py), ctx.heightAt(qx, -qy)) + passageHeight(gate[2], h) - 0.15) : bottom;
+            const v0 = y0 - base;
+            t.vert(px, y0, -py, L * s0, v0, L, eaves);
+            t.vert(qx, y0, -qy, L * s1, v0, L, eaves);
             t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, eaves);
             t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, eaves);
             t.quad();
@@ -218,7 +226,7 @@ export default {
       }
     }
 
-    // Colliders (outer ring only; courtyards are reachable only through gates, which we don't model yet).
+    // Colliders (outer ring only; passages.js opens the courtyards and gateways).
     for (const b of buildings) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
     ctx.stats.buildings = buildings.length;
     ctx.stats.buildingsGuessedHeight = guessed;
@@ -279,7 +287,7 @@ export default {
 
 // ---------------------------------------------------------------- footprint geometry (x east, y north)
 
-const NO_CUTS = [0, 1];
+const NO_CUTS = [0, 1], NO_GATES = [];
 
 function signedArea(r) {
   let a = 0;
