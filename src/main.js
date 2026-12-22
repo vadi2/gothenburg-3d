@@ -131,6 +131,14 @@ async function boot() {
     }
     ctx.timings[`feature:${f.name}`] = Math.round(performance.now() - t);
   }
+  const tb = performance.now();
+  for (const [name, work] of ctx._background) {
+    try { await work; } catch (err) {
+      console.error(`[feature ${name}]`, err);
+      window.__game.errors.push(`${name}: ${err.message}`);
+    }
+  }
+  ctx.timings.background = Math.round(performance.now() - tb); // only the time spent waiting
   const tp = performance.now();
   optimiseScene(ctx);
   ctx.timings.perf = Math.round(performance.now() - tp);
