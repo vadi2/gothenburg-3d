@@ -66,6 +66,10 @@ const SEAT = ['#667f94', '#7c8894', '#8f6054'];
 const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
 const ROWS = new Set(['terrace', 'semidetached_house', 'house']);
 const SHEDS = new Set(['garage', 'garages', 'shed', 'shelter', 'carport', 'hut', 'roof', 'kiosk', 'service', 'toilets', 'boathouse', 'greenhouse']);
+// Outbuildings whose height nobody measured: the data guesses 4 to 5 m, real ones are little taller than a door.
+const LOW = new Set(['garage', 'garages', 'shed', 'hut', 'allotment_house', undefined, null]);
+const SHED_WALLS = ['#7f3f34', '#8a4437', '#8d8375', '#6f7468', '#d9d5c8'];
+const GARAGE_DOORS = 2, SHED_DOOR = 3; // sent to the shader as the "floors" of a plain wall
 const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre', 'sports_hall', 'stadium', 'grandstand']);
 const ARENAS = new Set(['sports_centre', 'sports_hall', 'stadium', 'grandstand']); // one tall room, whatever the height
 const CHURCHES = new Set(['church', 'cathedral', 'chapel']);
@@ -113,7 +117,7 @@ export default {
     const t = new TileBuffer();
     const soffitCol = new THREE.Color(SOFFIT), cornice = new THREE.Color(), cap = new THREE.Color();
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
-    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0;
+    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0, outbuildings = 0;
     const stacks = [], doorsteps = []; // see addNearby
 
     for (const list of tiles.values()) {
@@ -133,7 +137,8 @@ export default {
 
     function addBuilding(bi) {
       const b = buildings[bi];
-      const steeple = STEEPLES[b.n], h = steeple ? steeple.eaves : b.h / 10, mh = (b.mh || 0) / 10;
+      const steeple = STEEPLES[b.n], mh = (b.mh || 0) / 10;
+      let h = steeple ? steeple.eaves : b.h / 10;
       if (b.g) guessed++;
       const j = hash01(bi), j2 = (j * 977) % 1, j3 = (j * 7919) % 1;
 
@@ -145,6 +150,9 @@ export default {
       for (const r of rings) { area += signedArea(r); perim += perimeter(r); }
       const x0 = outer[0], y0n = outer[1];
       const style = classify(b, h, area, Math.hypot(x0, y0n));
+      const low = style === PLAIN && b.g && !mh && h < 6 && LOW.has(b.c), garage = low && (b.c === 'garage' || b.c === 'garages');
+      // Written back, because shops look for walls high enough for a shopfront.
+      if (low) { b.h = Math.round(garage ? 26 + 3 * j : 24 + 4 * j); h = b.h / 10; outbuildings++; }
 
       let brick = false;
       if (steeple?.wall) { col.set(steeple.wall); brick = !!steeple.brick; }
@@ -156,11 +164,11 @@ export default {
       } else {
         const p = style === STONE ? 0.3 : style === LAMELLA ? 0.55 : style === INDUSTRY ? 0.3 : 0;
         brick = j2 < p;
-        const pal = brick ? BRICK : PALETTE[style];
+        const pal = brick ? BRICK : low && !garage ? SHED_WALLS : PALETTE[style];
         col.set(pal[Math.floor(j * pal.length)]);
       }
 
-      const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3);
+      const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < 0.7);
       if (roof.kind !== 'flat') pitched++;
       const roofStyle = roof.kind === 'flat' && !steeple ? ROOF_FLAT
         : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY ? ROOF_METAL : ROOF_TILE;
@@ -185,11 +193,11 @@ export default {
       for (const y of ground[0]) { if (y < lo) lo = y; if (y > hi) hi = y; }
       if (!isFinite(lo) || !isFinite(hi)) lo = hi = 0;
       const drop = hi - lo;
-      const base = lo + (h < 3 ? 0 : drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)) + mh;
+      const base = lo + (low ? drop * 0.6 : h < 3 ? 0 : drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)) + mh;
       const bottom = mh ? base : lo - 0.5;
       const eaves = roof.eaves, yE = base + eaves;
       // Churches get a single row of tall windows (two in towers).
-      const floors = style === CHURCH ? (eaves > 18 ? 2 : 1) : ARENAS.has(b.c) ? 1 : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
+      const floors = style === CHURCH ? (eaves > 18 ? 2 : 1) : ARENAS.has(b.c) || style === PLAIN ? 1 : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
       const seed = Math.floor(j3 * 255);
 
       const ov = roof.kind !== 'flat' && area > 40 && EAVES[style] || 0;
@@ -203,6 +211,7 @@ export default {
       t.setColor(col);
       // Row houses keep a door on every wall: their longest ones are shared, so those doors are never seen.
       const small = style === WOOD && area < 400 && !ROWS.has(b.c) ? houseDoors(outer, ground[0], base, BAY[WOOD], j) : null;
+      const doors = low ? shedDoors(outer, garage, area, j2) : null;
       const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), bay = mh ? 0 : BAY[style];
       for (let ri = 0; ri < rings.length; ri++) {
         const r = rings[ri], g = ground[ri], n = r.length;
@@ -235,7 +244,7 @@ export default {
             const m = (door - 0.5) / bays, rise = base - (g[i / 2] + (g[k / 2] - g[i / 2]) * m);
             if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
-          t.setFac(style, seed, floors, flags | (door << DOOR_SHIFT));
+          t.setFac(style, seed, doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors, flags | (door << DOOR_SHIFT));
           const cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
           for (let q = 0; q < cuts.length - 1; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
@@ -475,6 +484,7 @@ export default {
     ctx.stats.buildingsPitchedRoof = pitched;
     ctx.stats.balconies = balconies;
     ctx.stats.doorsteps = doorsteps.length / STACK;
+    ctx.stats.outbuildings = outbuildings;
     ctx.stats.parapets = parapets;
     ctx.stats.flatRoofsWithoutParapet = bare;
     ctx.stats.roofPlant = plant;
@@ -495,11 +505,11 @@ export default {
     }
 
     /** Decide the roof: 'flat', 'planes' (height = min of planes above the eaves) or 'inset' (mansard skirt). */
-    function planRoof(b, style, outer, rings, h, area, perim, r) {
+    function planRoof(b, style, outer, rings, h, area, perim, r, hut) {
       const flat = { kind: 'flat', eaves: h };
       const rs = b.rs;
       if (rs === 'flat' || h < 2) return flat;
-      const homely = style === LANDSHOVDING || style === STONE || style === LAMELLA || style === WOOD || style === CHURCH;
+      const homely = style === LANDSHOVDING || style === STONE || style === LAMELLA || style === WOOD || style === CHURCH || hut;
       if (!rs && (!homely || h > 27 || area > 6000)) return flat;
       // A tagged total height includes the roof; heights derived from floor counts stop at the eaves.
       const fromFloors = b.g || Math.abs(((b.h - 10) / 31) % 1) < 0.02;
@@ -507,11 +517,12 @@ export default {
 
       const box = rings.length === 1 && outer.length <= 48 ? orientedBox(outer) : null;
       if (box && area / (4 * box.hl * box.hw) > (rs ? 0.72 : 0.84) && box.hw < 13) {
-        const shape = rs || (style === WOOD || style === CHURCH || r < 0.7 ? 'gabled' : 'hipped');
-        const pitch = style === CHURCH ? 1.1 : style === LAMELLA ? 0.42 : style === WOOD ? 0.72 : 0.62;
+        const shape = rs || (style === WOOD || style === CHURCH || hut || r < 0.7 ? 'gabled' : 'hipped');
+        const pitch = style === CHURCH ? 1.1 : style === LAMELLA ? 0.42 : style === WOOD ? 0.72 : hut ? 0.5 : 0.62;
         const rise = Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
         return { kind: 'planes', planes: roofPlanes(shape, box, rise), eaves: eavesFor(rise), box };
       }
+      if (hut) return flat;
       const width = (2 * area) / perim;
       const inset = Math.min(style === STONE ? 1.7 : 2.6, width * 0.33);
       if (inset < 0.8) return flat;
@@ -580,6 +591,21 @@ function houseDoors(r, g, base, bay, rnd) {
     fx = (r[k] - r[at]) / best; fy = (r[k + 1] - r[at + 1]) / best;
   }
   return out;
+}
+
+/** Walls with doors in an outbuilding: the end of a garage, one or both long sides of a row, the long side of a shed. */
+function shedDoors(r, garage, area, rnd) {
+  const n = r.length, len = [];
+  for (let i = 0; i < n; i += 2) len.push(Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]));
+  const longest = Math.max(...len), row = garage && longest > 9, out = [];
+  if (!garage || row) {
+    len.forEach((l, i) => { if (l > longest * 0.8) out.push(2 * i); });
+    if (row && area / longest > 9) return out; // back to back
+    return [out[Math.floor(rnd * 997) % out.length]];
+  }
+  len.forEach((l, i) => { if (l > 2.4) out.push(2 * i); });
+  const short = Math.min(...out.map((i) => len[i / 2])), ends = out.filter((i) => len[i / 2] < short * 1.15);
+  return ends.length ? [ends[Math.floor(rnd * 997) % ends.length]] : [];
 }
 
 /** Decimetre ring -> metre ring with the wanted winding. */
@@ -1120,6 +1146,17 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
                    : fBricks(vec3(0.42, 0.4, 0.36), p, vec2(0.95, 0.45), 0.03, px);
   } else if (style == 2 && floors > 2.5 && v < g0) {
     c = fBricks(mix(c, vec3(0.45, 0.42, 0.37), 0.45), p, vec2(1.3, 0.5), 0.05, px);     // rusticated base
+  }
+
+  // ---- garage doors side by side (floors = 2) or the one door of a shed (3)
+  if (style == 0 && floors > 1.5 && v > -0.1) {
+    bool cars = floors < 2.5;
+    float n = cars ? max(1.0, floor(L / 2.8)) : 1.0, w = L / n, top = min(2.05, H - 0.12);
+    float d = fBox(vec2((fract(u / w) - 0.5) * w, v - top * 0.5), vec2(min(cars ? 1.2 : 0.45, w * 0.44), top * 0.5));
+    float own = fHash(vec2(floor(u / w), seed * 50.0));
+    vec3 leaf = cars ? (own < 0.6 ? vec3(0.62, 0.61, 0.57) : own < 0.8 ? vec3(0.3, 0.32, 0.33) : vec3(0.22, 0.11, 0.06)) : base * 0.45;
+    leaf *= 1.0 - 0.3 * (cars ? fLine(v, 0.5, 0.03, px.y) : fLine(u, 0.15, 0.02, px.x));
+    c = mix(mix(c, trim, fCov(d - 0.07, px1)), leaf, fCov(d, px1));
   }
 
   // ---- windows
