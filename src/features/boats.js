@@ -17,7 +17,7 @@ export default {
   async init(ctx) {
     const { THREE, scene } = ctx;
     const level = waterLevel(ctx);
-    const time = { value: 0 };
+    const time = { value: 0 }, night = ctx.sky?.uniforms.night ?? { value: 0 };
     const group = new THREE.Group();
     group.name = 'boats';
     scene.add(group);
@@ -28,7 +28,7 @@ export default {
     const moored = [rowingBoat, motorBoat, yacht, tug].map((build, k) => {
       const at = [];
       for (let i = 0; i < m.length; i += 4) if (m[i] % 4 === k) at.push(i);
-      const mesh = instances(build(THREE), boatMaterial(THREE, time, [1.6, 1.3, 1, 0.4][k]), at.length); // no shadows: barely visible, and they double the cost
+      const mesh = instances(build(THREE), boatMaterial(THREE, time, night, [1.6, 1.3, 1, 0.4][k]), at.length); // no shadows: barely visible, and they double the cost
       const boats = at.map((i) => {
         dummy.position.set(m[i + 1] / 10, level, -m[i + 2] / 10);
         dummy.rotation.y = Math.PI - m[i + 3] / 100;
@@ -45,7 +45,7 @@ export default {
       });
       return { mesh, boats, see: SEE.moored[k] };
     });
-    moored.push({ mesh: instances(mooringLines(THREE), boatMaterial(THREE, time, 0), ropes.length), boats: ropes, see: 120 });
+    moored.push({ mesh: instances(mooringLines(THREE), boatMaterial(THREE, time, night, 0), ropes.length), boats: ropes, see: 120 });
     /** Submit only the moored boats in view. */
     function pickMoored() {
       for (const { mesh, boats, see } of moored) {
@@ -84,10 +84,14 @@ export default {
     const ferries = data.ferries.map((f) => ({ ...f, line: polyline(f.p, false) }));
     const hide = new THREE.InstancedBufferAttribute(new Float32Array(nTours * 4), 4).setUsage(THREE.DynamicDrawUsage);
     const tourGeo = tourBoat(THREE).setAttribute('aHide', hide);
-    const tours = instances(tourGeo, boatMaterial(THREE, time, 0.5, true), nTours);
-    const ferryMesh = instances(ferry(THREE), boatMaterial(THREE, time, 0.15), nFerries);
+    const tours = instances(tourGeo, boatMaterial(THREE, time, night, 0.5, { cut: true, lit: 1 }), nTours);
+    const ferryMesh = instances(ferry(THREE), boatMaterial(THREE, time, night, 0.15, { lit: 1 }), nFerries);
     const wakes = instances(wakeGeometry(THREE), new THREE.MeshBasicMaterial({
       vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    }), nTours + nFerries);
+    // After dark: lamplight spilling onto the water around the moving boats.
+    const glow = instances(glowGeometry(THREE), new THREE.MeshBasicMaterial({
+      vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
     }), nTours + nFerries);
     ferryMesh.castShadow = true; // tours lie flat on the water, and their shadow would show on the bridges hiding them
     const tourTints = ['#f4f2ec', '#b5432f', '#2f5a7a'].map((c) => new THREE.Color(c));
@@ -113,6 +117,12 @@ export default {
       dummy.scale.set(beam * (1 + v * 0.12), 1, Math.max(0.01, v * 5.5));
       dummy.updateMatrix();
       wakes.setMatrixAt(wakeIndex, dummy.matrix);
+      if (night.value > 0) {
+        dummy.position.set(b.x, level + 0.04, b.z);
+        dummy.scale.set(beam * 1.7, 1, len * 0.85);
+        dummy.updateMatrix();
+        glow.setMatrixAt(wakeIndex, dummy.matrix);
+      }
     }
 
     const under = data.loop.under, a = [0, 0], c = [0, 0];
@@ -154,6 +164,8 @@ export default {
       });
       tours.count = shownTours; ferryMesh.count = shownFerries; wakes.count = w;
       tours.visible = shownTours > 0; ferryMesh.visible = shownFerries > 0; wakes.visible = w > 0;
+      glow.count = w; glow.visible = w > 0 && night.value > 0; glow.material.opacity = 0.4 * night.value;
+      if (glow.visible) glow.instanceMatrix.needsUpdate = true;
       tours.instanceColor.needsUpdate = tours.instanceMatrix.needsUpdate = ferryMesh.instanceMatrix.needsUpdate = wakes.instanceMatrix.needsUpdate = hide.needsUpdate = true;
     }
     update(0);
@@ -191,27 +203,36 @@ function polyline(flat, closed) {
   };
 }
 
-/** Lambert with vertex colours; the instance colour only paints vertices marked aTint, and the hull rocks gently. */
-function boatMaterial(THREE, time, rock, cut = false) {
+/**
+ * Lambert with vertex colours, and the hull rocks gently. aTint says what a vertex is: 0 plain, 1 painted in the
+ * instance colour, 2 window (lit warm at night), 3 lamp (shines in its own colour at night).
+ * `lit` is the share of boats with somebody aboard after dark.
+ */
+function boatMaterial(THREE, time, night, rock, { cut = false, lit = 0.3 } = {}) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = time;
     sh.uniforms.uRock = { value: rock };
     sh.uniforms.uCut = { value: cut };
-    sh.vertexShader = `uniform float uTime, uRock; attribute float aTint;
+    sh.uniforms.uNight = night;
+    sh.uniforms.uLit = { value: lit };
+    sh.vertexShader = `uniform float uTime, uRock, uNight, uLit; attribute float aTint; varying vec3 vGlow;
       attribute vec4 aHide; varying vec4 vHide; varying float vAlong;
       ${sh.vertexShader}`
       .replace('#include <color_vertex>', `#include <color_vertex>
-      vColor.rgb = color.rgb * mix(vec3(1.0), instanceColor.rgb, aTint);`)
+      vColor.rgb = color.rgb * mix(vec3(1.0), instanceColor.rgb, aTint < 1.5 ? aTint : 0.0);
+      float aboard = step(fract(dot(instanceMatrix[3].xz, vec2(0.137, 0.291))), uLit);
+      vGlow = aTint < 1.5 ? vec3(0.0) : uNight * aboard * (aTint < 2.5 ? vec3(1.0, 0.62, 0.26) : color.rgb * 1.3);`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
       vHide = aHide; vAlong = position.z;
       float phase = instanceMatrix[3].x * 0.31 + instanceMatrix[3].z * 0.23;
       float roll = sin(uTime * 1.1 + phase) * 0.025 * uRock;
       transformed.xy += vec2(-position.y, position.x) * roll;
       transformed.y += sin(uTime * 0.8 + phase * 1.7) * 0.04 * uRock;`);
-    sh.fragmentShader = `uniform bool uCut; varying vec4 vHide; varying float vAlong;\n${sh.fragmentShader}`
+    sh.fragmentShader = `uniform bool uCut; varying vec3 vGlow; varying vec4 vHide; varying float vAlong;\n${sh.fragmentShader}`
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-      if (uCut && ((vAlong > vHide.x && vAlong < vHide.y) || (vAlong > vHide.z && vAlong < vHide.w))) discard;`);
+      if (uCut && ((vAlong > vHide.x && vAlong < vHide.y) || (vAlong > vHide.z && vAlong < vHide.w))) discard;`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGlow;');
   };
   mat.customProgramCacheKey = () => 'boat';
   return mat;
@@ -229,6 +250,18 @@ function wakeGeometry(THREE) {
   }
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  return g;
+}
+
+/** Flat disc of warm light, unit radius, fading to nothing at the rim. */
+function glowGeometry(THREE) {
+  const g = new THREE.RingGeometry(0, 1, 20, 5).rotateX(-Math.PI / 2), p = g.attributes.position;
+  const col = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const k = Math.max(0, 1 - Math.hypot(p.getX(i), p.getZ(i))) ** 2; // black adds no light
+    col.set([k, 0.5 * k, 0.16 * k], 3 * i);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return g;
 }
 
@@ -306,6 +339,9 @@ function tourBoat(THREE) {
   k.box(0.8, 0.55, 0.5, 0.5, 0.1, -6.35, '#37424d'); // helm
   k.person(0.4, 0.45, -6.9, '#1f3a55', skins[0], '#f4f2ec');
   k.pole(0.02, [0, 0.6, -7.4], [0, 1.25, -7.6], '#d9d4c7');
+  k.box(0.13, 0.13, 0.13, 0, 1.22, -7.6, '#fff4dc', 3); // stern light; red to port (+x), green to starboard
+  k.box(0.12, 0.12, 0.2, 0.75, 0.72, 6.3, '#ff2a1c', 3); k.box(0.12, 0.12, 0.2, -0.75, 0.72, 6.3, '#17d04a', 3);
+  for (const s of [-1, 1]) for (let z = -5; z < 4; z += 1.1) k.box(0.07, 0.07, 0.14, s * 1.62, 0.55, z, '#ffd38a', 3); // lamps along the gunwale
   return k.done();
 }
 
@@ -314,7 +350,7 @@ function ferry(THREE) {
   // Double-ended: identical bow and stern, so it shuttles without turning.
   k.hull([[-15, 2.4, 1.5], [-12.5, 3.6, 1.35], [-8, 4, 1.3], [8, 4, 1.3], [12.5, 3.6, 1.35], [15, 2.4, 1.5]], { below: 0.8, flare: 0.85, band: '#f2f4f5', deckHex: '#7b8388' });
   k.box(6.6, 0.9, 18, 0, 1.28, 0, '#f2f4f5');      // saloon: sill, glass, header
-  k.box(6.5, 1.15, 17.9, 0, 2.18, 0, '#22323d');
+  k.box(6.5, 1.15, 17.9, 0, 2.18, 0, '#22323d', 2);
   for (let i = 0; i <= 8; i++) k.box(6.64, 1.15, 0.16, 0, 2.18, -8.8 + i * 2.2, '#f2f4f5');
   k.box(7.2, 0.25, 21, 0, 3.33, 0, '#f2f4f5');
   k.box(6.7, 0.28, 18.1, 0, 1.55, 0, '#ffffff', 1); // stripe in the livery colour
@@ -323,6 +359,8 @@ function ferry(THREE) {
   k.box(3.2, 0.18, 4.2, 0, 5.13, 0, '#ffffff', 1);
   k.pole(0.06, [0, 5.2, 0], [0, 7.6, 0], '#d5dadd');
   k.box(1.4, 0.1, 0.15, 0, 6.6, 0, '#d5dadd');
+  k.box(0.28, 0.28, 0.28, 0, 7.55, 0, '#fff4dc', 3); // white all-round light: she runs both ways
+  for (const e of [-1, 1]) for (const x of [-2.6, 2.6]) k.box(0.5, 0.08, 0.3, x, 3.26, e * 10.2, '#ffe2ae', 3); // deck lamps
   for (const e of [-1, 1]) {
     k.box(3.2, 0.12, 1.8, 0, 1.45, e * 14.3, '#e0b43c'); // boarding ramp
     k.box(1.2, 0.45, 2.4, 0, 3.58, e * 6, '#dd6a2c');    // life rafts
@@ -376,7 +414,7 @@ function yacht(THREE) {
   const k = kit(THREE);
   k.hull([[-5, 1.05, 1.0], [-2.5, 1.5, 0.95], [0.5, 1.6, 1.0], [3, 1.0, 1.15], [5, 0.04, 1.35]], { band: '#f4f2ec', deckHex: '#c2a071' });
   k.box(1.7, 0.45, 4, 0, 0.95, 0.4, '#f4f2ec');
-  k.box(1.74, 0.16, 3, 0, 1.12, 0.4, '#2a3b47');
+  k.box(1.74, 0.16, 3, 0, 1.12, 0.4, '#2a3b47', 2);
   k.box(1.5, 0.1, 2, 0, 0.97, -3, '#6b4f35');
   k.pole(0.07, [0, 1, 0.9], [0, 13, 0.9], '#cfd4d6');
   k.pole(0.05, [0, 2.1, 0.9], [0, 2.0, -3.6], '#cfd4d6');
@@ -391,7 +429,7 @@ function tug(THREE) {
   const k = kit(THREE);
   k.hull([[-8.8, 1.9, 1.3], [-6, 2.5, 1.2], [1, 2.7, 1.35], [5.5, 2.0, 1.9], [8, 0.8, 2.4], [9, 0.05, 2.6]], { below: 0.8, band: '#23282c', deckHex: '#6b5545' });
   k.box(3.2, 2.1, 6, 0, 1.3, 0.5, '#efe9da');
-  k.box(3.24, 0.6, 5, 0, 2.3, 0.5, '#2a3b47');
+  k.box(3.24, 0.6, 5, 0, 2.3, 0.5, '#2a3b47', 2);
   k.box(3.6, 0.15, 6.6, 0, 3.4, 0.5, '#8a5f36');
   k.box(2.6, 1.0, 2.4, 0, 3.55, 1.9, '#efe9da');
   k.box(2.64, 0.7, 2.44, 0, 4.4, 1.9, '#2a3b47');
