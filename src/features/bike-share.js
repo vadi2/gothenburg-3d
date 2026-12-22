@@ -123,7 +123,7 @@ function createPlacer(ctx, points, segments) {
     const { slope, tilt, base } = lie(best);
     return {
       ok: true, x: best.x, z: best.z, heading: Math.atan2(best.ux, best.uz), facing: Math.atan2(best.vx, best.vz), street: best.street,
-      slope, tilt, base: base + (KERBED.has(best.cls) ? Math.min(0.3, Math.max(0, sag(best))) : 0), raised: kerbed || onPath(best, paths) > 0,
+      slope, tilt, base, raised: kerbed || onPath(best, paths) > 0,
     };
   };
 
@@ -143,7 +143,7 @@ function createPlacer(ctx, points, segments) {
             const vx = -uz * side, vz = ux * side; // towards the street
             const x = rx - vx * off, z = rz - vz * off;
             const cost = Math.hypot(x - ox, z - oz);
-            if (cost <= reach) spots.push({ cost, t: s / steps, len, x, z, ux, uz, vx, vz, cls: seg.cls, street: { x: rx, z: rz } });
+            if (cost <= reach) spots.push({ cost, x, z, ux, uz, vx, vz, street: { x: rx, z: rz } });
           }
         }
       }
@@ -154,7 +154,7 @@ function createPlacer(ctx, points, segments) {
     for (const s of spots) {
       if (s.cost >= bestCost) break;
       if (ctx.blockedAt(s.x, s.z)) continue;
-      s.total = s.cost + Math.max(0, s.cost - TREE_FREE) + clutter(s) + (s.cost < bestCost ? onPath(s, paths) + 100 * Math.max(0, lie(s).rise - 0.08) + 60 * Math.max(0, sag(s)) : 0);
+      s.total = s.cost + Math.max(0, s.cost - TREE_FREE) + clutter(s) + (s.cost < bestCost ? onPath(s, paths) + 100 * Math.max(0, lie(s).rise - 0.08) : 0);
       if (s.total < bestCost && isClear(s, roads) && canLeave(s.street)) { best = s; bestCost = s.total; }
     }
     return best;
@@ -189,17 +189,6 @@ function createPlacer(ctx, points, segments) {
       base = Math.max(base, h); low = Math.min(low, h);
     }
     return { slope, tilt, base, rise: base - low };
-  }
-
-  /**
-   * Pavements (street-details.js) run straight between the bends of a street, so they hang above dips in the
-   * terrain, by this much here. The slab rises
-   * with them, but not every kerb has a pavement, so level streets are much preferred.
-   */
-  function sag(s) {
-    const at = (d) => ctx.heightAt(s.x + s.ux * d, s.z + s.uz * d);
-    const back = s.t * s.len, front = s.len - back;
-    return at(-back) * (1 - s.t) + at(front) * s.t - at(0);
   }
 
   /** Soft cost: standing across a footway. */
