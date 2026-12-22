@@ -6,6 +6,7 @@
 //  * Everybody is drawn with two instanced draw calls (detailed + distant body, plus one shadow pass).
 //    Limbs move in the vertex shader; the CPU only moves one point per group along a path graph.
 //  * The path graph is built in small slices after the game is ready, so loading doesn't wait for it.
+//  * They wait for trams (ctx.trams, if there), hurry off the track and step aside for the bike.
 //  * Leg phase is driven by distance walked, so feet don't slide.
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
@@ -39,6 +40,9 @@ export default {
     const rand = rng(1621); // the year Gothenburg was founded
     const between = (a, b) => a + (b - a) * rand();
     const pick = (a) => a[(rand() * a.length) | 0];
+
+    // Trams join ctx.blockedAt as moving colliders; people deal with those separately (tramZones).
+    const solidAt = (x, z) => { const hit = ctx.blockedAt(x, z); return hit && hit.kind !== 'tram' ? hit : null; };
 
     // ---------- How busy is it here? (people per metre of footway)
     const busy = new Map();
@@ -107,7 +111,7 @@ export default {
         const n = Math.max(1, Math.ceil((e.cum[i / 2 + 1] - e.cum[i / 2]) / 3));
         for (let k = 0; k <= n; k++) {
           const t = k / n;
-          if (ctx.blockedAt(p[i] + (p[i + 2] - p[i]) * t, p[i + 1] + (p[i + 3] - p[i + 1]) * t)) { e.open = false; break; }
+          if (solidAt(p[i] + (p[i + 2] - p[i]) * t, p[i + 1] + (p[i + 3] - p[i + 1]) * t)) { e.open = false; break; }
         }
       }
       return e.open;
@@ -157,16 +161,18 @@ export default {
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
     /** Is this a bad spot to stand still: in a building, on tram tracks or in the carriageway? */
     function badSpot(x, z) {
-      if (ctx.blockedAt(x, z)) return true;
+      if (solidAt(x, z)) return true;
       for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 1.8 * 1.8) return true;
       const road = ctx.nearestRoad(x, z, 7, carRoad);
       return !!road && road.dist < road.seg.width / 2 + 0.3;
     }
+    /** Room for a chat circle: nothing solid within arm's length either. */
+    const cramped = (x, z) => badSpot(x, z) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => solidAt(x + i, z + j));
     const inPlaza = (it, x, z) => pointInRing(x, z, it.rings[0]) && !it.rings.slice(1).some((r) => pointInRing(x, z, r));
     function plazaPoint(it, standing) {
       for (let t = 0; t < 12; t++) {
         const x = between(it.b.minx, it.b.maxx), z = between(it.b.minz, it.b.maxz);
-        if (inPlaza(it, x, z) && !(standing ? badSpot(x, z) : ctx.blockedAt(x, z))) return [x, z];
+        if (inPlaza(it, x, z) && !(standing ? cramped(x, z) : solidAt(x, z))) return [x, z];
       }
       return null;
     }
@@ -310,16 +316,58 @@ export default {
           let x = g.px + sx, z = g.pz + sz;
           const m = Math.hypot(x, z);
           if (m > 1.3) { x *= 1.3 / m; z *= 1.3 / m; }
-          const ok = !ctx.blockedAt(g.x - g.px + x * 1.3, g.z - g.pz + z * 1.3);
+          const ok = !solidAt(g.x - g.px + x * 1.3, g.z - g.pz + z * 1.3);
           g.ax = ok ? x : 0; g.az = ok ? z : 0;
         } else { g.ax *= 0.93; g.az *= 0.93; }
       }
     }
 
+    // Trams: a zone is a car, or the stretch of track a moving tram is about to cover.
+    const TRAM_ROOM = 2.15; // from the track's centre line to where people keep clear
+    const zones = [];
+    let zoneCount = 0;
+    function addZone(x, z, dx, dz, half, ahead) {
+      const o = zones[zoneCount] || (zones[zoneCount] = {});
+      zoneCount++;
+      o.x = x; o.z = z; o.dx = dx; o.dz = dz; o.half = half; o.ahead = ahead;
+    }
+    function findTrams(fx, fz) {
+      zoneCount = 0;
+      for (const t of ctx.trams?.list || []) {
+        if (t.state === 'away' || Math.hypot(t.x - fx, t.z - fz) > RADIUS + KEEP) continue;
+        t.cars.forEach((c, i) => {
+          if (!c.visible || c.depth > 2) return;
+          addZone(c.x, c.z, c.dx, c.dz, 5.6, false);
+          if (i > 0) return;
+          const l = (1.5 + t.speed * 2.5) / 2; // 2.5 s of travel
+          addZone(c.x + c.dx * (5.6 + l), c.z + c.dz * (5.6 + l), c.dx, c.dz, l, true);
+        });
+      }
+    }
+    function tramZone(x, z, room) {
+      let found = null;
+      for (let i = 0; i < zoneCount; i++) {
+        const o = zones[i], rx = x - o.x, rz = z - o.z;
+        if (Math.abs(rx * o.dx + rz * o.dz) < o.half && Math.abs(rx * o.dz - rz * o.dx) < room) {
+          if (!o.ahead) return o;
+          found = o;
+        }
+      }
+      return found;
+    }
+
     let frame = 0;
     const bike = { on: false, x: 0, z: 0, fx: 0, fz: 0, reach: 0 };
     function step(g, dt) {
-      const go = g.pause > 0 ? 0 : g.speed;
+      let go = g.pause > 0 ? 0 : g.speed, zone = null;
+      if (zoneCount && !g.fresh) {
+        const ux = Math.sin(g.h), uz = Math.cos(g.h);
+        zone = tramZone(g.x, g.z, TRAM_ROOM);
+        if (zone) {
+          // Caught on the track: finish crossing quickly, or (walking along it, standing) step off sideways below.
+          if (zone.ahead && go && Math.abs(ux * zone.dz - uz * zone.dx) > 0.5) { go = 2.6; zone = null; }
+        } else if (go && tramZone(g.x + ux * (0.6 + g.v * 0.4), g.z + uz * (0.6 + g.v * 0.4), TRAM_ROOM)) go = 0; // let it pass
+      }
       if (g.pause > 0) g.pause -= dt;
       g.v += (go - g.v) * Math.min(1, dt * 4);
       let tx = g.x, tz = g.z;
@@ -335,8 +383,8 @@ export default {
         const cx = xz[j] + (xz[j + 2] - xz[j]) * t, cz = xz[j + 1] + (xz[j + 3] - xz[j + 1]) * t;
         const lat = g.lane * g.e.hw; // keep to the right, like (most) people do
         if (check) {
-          const wide = lat + 0.35;
-          g.squeeze = !!ctx.blockedAt(cx + ux - uz * wide, cz + uz + ux * wide);
+          const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
+          g.squeeze = !!(solidAt(cx + ux - uz * wide, cz + uz + ux * wide) || solidAt(cx + ux - uz * left, cz + uz + ux * left));
           if (g.fresh && g.squeeze) g.shrink = 0;
           if (!g.fresh && !g.e.cross && rand() < 0.0012 && !badSpot(cx, cz)) g.pause = between(3, 10);
         }
@@ -354,7 +402,7 @@ export default {
             const n = Math.ceil(Math.hypot(p[0] - g.x, p[1] - g.z) / 3);
             for (let k = 1; k < n && ok; k++) {
               const x = g.x + ((p[0] - g.x) * k) / n, z = g.z + ((p[1] - g.z) * k) / n;
-              ok = inPlaza(g.it, x, z) && !ctx.blockedAt(x, z);
+              ok = inPlaza(g.it, x, z) && !solidAt(x, z);
             }
             if (ok) { g.tx = p[0]; g.tz = p[1]; } else if (!(g.pause > 0)) g.pause = 0.5;
           }
@@ -375,10 +423,16 @@ export default {
             let sign = right < 0 ? -1 : 1;
             const base = (tx - bike.x) * -bike.fz + (tz - bike.z) * bike.fx;
             let push = sign * room - base;
-            if (ctx.blockedAt(tx - bike.fz * push, tz + bike.fx * push)) push = -sign * room - base;
+            if (solidAt(tx - bike.fz * push, tz + bike.fx * push)) push = -sign * room - base;
             wx = -bike.fz * push; wz = bike.fx * push; quick = 5;
           }
         }
+      }
+      if (zone) {
+        const lat = (g.x - zone.x) * zone.dz - (g.z - zone.z) * zone.dx, base = (tx - zone.x) * zone.dz - (tz - zone.z) * zone.dx;
+        let push = (lat < 0 ? -1 : 1) * (TRAM_ROOM + 0.15) - base;
+        if (solidAt(tx + zone.dz * push, tz - zone.dx * push)) push = -push - 2 * base;
+        wx = zone.dz * push; wz = -zone.dx * push; quick = 5;
       }
       const kp = Math.min(1, dt * quick);
       g.px += (wx - g.px) * kp; g.pz += (wz - g.pz) * kp;
@@ -387,7 +441,7 @@ export default {
         const k = Math.min(1, dt * 6); // rounds corners off
         g.x += (tx + g.px - g.x) * k; g.z += (tz + g.pz - g.z) * k;
       } else { g.x = tx + g.px; g.z = tz + g.pz; }
-      if (check && (g.px || g.pz) && ctx.blockedAt(g.x, g.z)) g.px = g.pz = g.ax = g.az = 0;
+      if (check && (g.px || g.pz) && solidAt(g.x, g.z)) g.px = g.pz = g.ax = g.az = 0;
       g.phase += ((g.v * dt) / STRIDE) * Math.PI * 2;
       g.fresh = false;
     }
@@ -487,6 +541,7 @@ export default {
 
       cam.updateMatrixWorld();
       frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+      findTrams(fx, fz);
       if (frame % 6 === 0) keepApart();
       near.n = far.n = 0;
       for (const g of groups) {
@@ -497,7 +552,9 @@ export default {
         if (d > 30 && !frustum.intersectsSphere(ball)) continue; // close ones may still throw a shadow into view
         const c = d < NEAR ? near : far;
         for (const p of g.members) {
-          const x = g.x - cos * p.side - sin * p.back, z = g.z + sin * p.side - cos * p.back;
+          // Where it gets narrow, companions fall in behind each other.
+          const side = p.side * g.shrink, back = p.back + (g.shrink < 1 && p.side > 0 ? 0.7 * (1 - g.shrink) : 0);
+          const x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
           draw(c, p, x, (c === near ? ctx.heightAt(x, z) : gy) + g.y, z, g.h + p.yaw, g.phase / p.size + p.seed, Math.min(1, g.v / 1.2),
             p.pose || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
