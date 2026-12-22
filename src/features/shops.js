@@ -13,6 +13,7 @@ const FRONTAGE = 20;       // how far from its centre line a shopping street get
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
   'hut', 'church', 'cathedral', 'chapel', 'mosque', 'synagogue', 'school', 'kindergarten', 'hospital', 'greenhouse', 'roof', 'parking', 'stadium', 'bridge']);
+const OPEN_LATE = new Set(['restaurang', 'bar', 'snabbmat', 'hotell', 'gym', 'livs']); // the rest dim their windows at night
 const BACK_STREETS = new Set(['service', 'footway', 'path', 'cycleway', 'track']);
 
 export default {
@@ -46,15 +47,18 @@ export default {
       ctx.mark('shopsOpen');
     };
 
-    const glow = { value: 0.4 };
+    const glow = { value: 0.4 }, closed = { value: 1 }; // closed: how bright shops that are shut stay
     // Per-vertex glow keeps windows and signs readable in shade and lit after dark, without a second texture.
     mat.onBeforeCompile = (sh) => {
-      sh.uniforms.shopGlow = glow;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow;\nvarying float vGlow;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow;');
+      sh.uniforms.shopGlow = glow; sh.uniforms.shopClosed = closed;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow;\nuniform float shopClosed;\nvarying float vGlow;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow < 0.0 ? -glow * shopClosed : glow;'); // negative: closes in the evening
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float shopGlow;\nvarying float vGlow;')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow * shopGlow;');
     };
+    // Light falling out of the windows onto the pavement: additive, drawn only after dark and close by.
+    const spillMat = new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
+      fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
     const group = new THREE.Group();
     group.name = 'shops';
     ctx.scene.add(group);
@@ -69,8 +73,11 @@ export default {
       t.mesh.userData.coarse = b.idx.length;
       t.mesh.matrixAutoUpdate = false;
       group.add(t.mesh);
+      t.spill = new THREE.Mesh(spillGeometry(ctx, t.shops), spillMat);
+      t.spill.matrixAutoUpdate = false;
+      t.spill.visible = false;
+      group.add(t.spill);
     };
-    const daylight = ctx.sun?.intensity || 1;
     let last = performance.now();
     ctx.onUpdate(() => {
       if (matching) {
@@ -81,18 +88,22 @@ export default {
         if (step.done) { matching = null; open(step.value); }
         return;
       }
-      const c = ctx.camera.position;
+      const c = ctx.camera.position, night = ctx.sky?.night ?? 0, hour = ctx.sky?.time ?? 12;
+      glow.value = 0.4 + 0.75 * night;
+      const shut = hour > 12 ? Math.min(1, Math.max(0, hour - 20.5)) : Math.min(1, Math.max(0, 7.5 - hour)); // fades over an hour
+      closed.value = 1 - 0.68 * shut;
+      spillMat.color.setScalar(night);
       let next = null, nd = VISIBLE;
       for (const t of tiles.values()) {
         const d = Math.hypot(t.x - c.x, t.z - c.z, c.y);
         if (t.mesh) {
           t.mesh.visible = d < VISIBLE;
           t.mesh.castShadow = d < DETAIL;
+          t.spill.visible = night > 0.05 && d < DETAIL;
           t.mesh.geometry.setDrawRange(0, d < DETAIL ? Infinity : t.mesh.userData.coarse);
         } else if (d < nd) { nd = d; next = t; }
       }
       if (next) build(next);
-      if (ctx.sun) glow.value = 0.4 + 0.6 * Math.max(0, 1 - ctx.sun.intensity / daylight);
     });
   },
 };
@@ -325,6 +336,32 @@ class Builder {
   }
 }
 
+/** Warm light in front of each window: brightest at the wall, fading out over the pavement and to both sides. */
+function spillGeometry(ctx, shops) {
+  const { THREE } = ctx;
+  const pos = [], col = [], idx = [];
+  for (const s of shops) {
+    const rx = s.nz, rz = -s.nx, hw = s.w / 2, first = pos.length / 3, k = OPEN_LATE.has(s.type) ? 1 : 0.3;
+    // Columns across the shop: [offset at the wall, offset at the outer edge, brightness].
+    for (const [u0, u1, b] of [[-hw, -hw - 1.6, 0], [-hw * 0.6, -hw * 0.8, 1], [hw * 0.6, hw * 0.8, 1], [hw, hw + 1.6, 0]])
+      for (const [u, d, f] of [[u0, 0.25, 1], [(u0 + u1) / 2, 1.6, 0.4], [u1, 3.6, 0]]) {
+        const x = s.x + rx * u + s.nx * d, z = s.z + rz * u + s.nz * d;
+        pos.push(x, ctx.heightAt(x, z) + 0.26, z); // just above kerbs and pavement slabs, following the slope
+        const l = b * f * k; col.push(0.3 * l, 0.17 * l, 0.07 * l);
+      }
+    for (let c = 0; c < 3; c++) for (let r = 0; r < 2; r++) {
+      const a = first + c * 3 + r;
+      idx.push(a, a + 1, a + 4, a, a + 4, a + 3);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeBoundingSphere();
+  return g;
+}
+
 const FRAMES = ['#3a3f3a', '#6b5336', '#4a3a2e'];
 /** Woodwork in a darker shade of the sign (its lettering colour if the sign is pale), sometimes plain wood or iron. */
 function frameFor(c, T, r) {
@@ -338,6 +375,7 @@ const FLOWERS = ['#d8436a', '#f0b429', '#fbeff0', '#a24fa8', '#e8703a'];
 function buildShop(t, s, atlas) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
   t.frame(s);
+  const late = OPEN_LATE.has(s.type) ? 1 : -1;
   const frame = frameFor(t.c, T, h('f'));
 
   // Window and door, mirrored half of the time.
@@ -345,7 +383,7 @@ function buildShop(t, s, atlas) {
   const f = atlas.fronts[s.look];
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer or cooler
   const light = `rgb(${lamp | 0},${lamp * (0.93 + 0.07 * cool) | 0},${lamp * (0.84 + 0.16 * cool) | 0})`;
-  t.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, h('m') < 0.5 ? f : [f[2], f[1], f[0], f[3]], 0.8);
+  t.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, h('m') < 0.5 ? f : [f[2], f[1], f[0], f[3]], 0.8 * late);
   t.coarse = false;
   // Pilasters, and a plinth that reaches down to the pavement on a slope.
   t.box(-hw - 0.12, -hw + 0.12, -s.drop - 0.3, 2.85, 0, 0.2, frame);
@@ -353,9 +391,9 @@ function buildShop(t, s, atlas) {
   t.box(-hw, hw, -s.drop - 0.3, 0.04, 0, 0.14, '#6d6963');
   // Fascia with the name.
   const signW = Math.min(4.8, s.w - 0.2) / 2, signH = signW / 8;
-  t.box(-hw - 0.15, hw + 0.15, 2.8, 3.46, 0, 0.27, T.bg, false, 1);
+  t.box(-hw - 0.15, hw + 0.15, 2.8, 3.46, 0, 0.27, T.bg, false, late);
   t.coarse = true;
-  t.quad([[-signW, 3.13 - signH, 0.29], [signW, 3.13 - signH, 0.29], [signW, 3.13 + signH, 0.29], [-signW, 3.13 + signH, 0.29]], '#ffffff', atlas.signs[s.type][s.nameIdx], 1);
+  t.quad([[-signW, 3.13 - signH, 0.29], [signW, 3.13 - signH, 0.29], [signW, 3.13 + signH, 0.29], [-signW, 3.13 + signH, 0.29]], '#ffffff', atlas.signs[s.type][s.nameIdx], late);
   t.coarse = false;
 
   // Awning below the fascia: sloped cloth (seen from both sides) and a valance.
@@ -374,8 +412,8 @@ function buildShop(t, s, atlas) {
     const u = (h('bs') < 0.5 ? -1 : 1) * (hw - 0.1), y0 = 3.55, y1 = 4.25, d0 = 0.25, d1 = 0.95, ic = atlas.icons[T.icon];
     if (s.head > 4.4) {
       t.box(u - 0.02, u + 0.02, y1 + 0.03, y1 + 0.08, 0, d1 + 0.08, '#232323');
-      t.quad([[u + 0.03, y0, d1], [u + 0.03, y0, d0], [u + 0.03, y1, d0], [u + 0.03, y1, d1]], '#ffffff', ic, 0.8);
-      t.quad([[u - 0.03, y0, d0], [u - 0.03, y0, d1], [u - 0.03, y1, d1], [u - 0.03, y1, d0]], '#ffffff', ic, 0.8);
+      t.quad([[u + 0.03, y0, d1], [u + 0.03, y0, d0], [u + 0.03, y1, d0], [u + 0.03, y1, d1]], '#ffffff', ic, 0.8 * late);
+      t.quad([[u - 0.03, y0, d0], [u - 0.03, y0, d1], [u - 0.03, y1, d1], [u - 0.03, y1, d0]], '#ffffff', ic, 0.8 * late);
     }
   }
 
