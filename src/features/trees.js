@@ -52,7 +52,7 @@ export default {
     Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture'].map((n) => ctx.load(n))).then((d) => { data = d; });
     const job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }] = data;
-      const mask = yield* paintMask(meta.extent_m, { landuse, buildings, water, segments, points, docks: ctx.bikeShare?.stations });
+      const mask = yield* paintMask(meta.extent_m, { landuse, buildings, water, segments, points });
       const trees = yield* plant(mask, segments, ctx);
       const tiles = yield* buildTiles(ctx, trees);
       createMeshes(ctx, tiles, trees.length);
@@ -73,7 +73,7 @@ export default {
 // ---------- Raster ----------
 
 /** Raster over the play area in world x,z. Values: 0 = nothing, 1.. = ZONES index + 1, 255 = blocked. */
-function* paintMask([minx, miny, maxx, maxy], { landuse, buildings, water, segments, points, docks }) {
+function* paintMask([minx, miny, maxx, maxy], { landuse, buildings, water, segments, points }) {
   const x0 = minx, z0 = -maxy;
   const w = Math.ceil((maxx - minx) / CELL), h = Math.ceil((maxy - miny) / CELL);
   const data = new Uint8Array(w * h);
@@ -158,9 +158,7 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, buildings, water, segme
   }
   const dot = (flat, r) => { for (let i = 0; i < (flat?.length || 0); i += 2) stroke([flat[i], flat[i + 1], flat[i], flat[i + 1]], r); };
   dot(points.street_lamp, 1.5); dot(points.catenary_mast, 1.5); dot(points.bench, 1.8);
-  dot(points.bus_stop, 4);
-  // Docks stand where the bike-share feature moved them, not at the raw data points.
-  dot(docks ? docks.flatMap((s) => [s.x * 10, -s.z * 10]) : points.bicycle_rental, 5.5);
+  dot(points.bus_stop, 4); dot(points.bicycle_rental, 9);
 
   return {
     minx: x0, minz: z0, maxx: x0 + w * CELL, maxz: z0 + h * CELL,
@@ -187,12 +185,21 @@ function* plant(mask, segments, ctx) {
     }
     return false;
   }
+  // Bike-share racks move from their data point (the raster keeps that free) to the nearest clear kerb.
+  const racks = ctx.bikeShare?.stations ?? [];
+  const inRack = (x, z) => racks.some((r) => {
+    const dx = x - r.x, dz = z - r.z;
+    if (dx * dx + dz * dz > 100) return false;
+    const ux = Math.sin(r.heading), uz = Math.cos(r.heading);
+    return Math.abs(dx * ux + dz * uz) < r.halfLen + 1.5 && Math.abs(dx * uz - dz * ux) < r.halfDepth + 1.5;
+  });
   function add(x, z, sp, s) {
     // Obstacles other features added (landmarks, ...) are not in the raster. Water is, holes included,
     // whereas its colliders would also rule out islands.
     const hit = ctx.blockedAt(x, z);
     if (hit && hit.kind !== 'water') return;
     const t = { x, z, sp, s, a: rand() * Math.PI * 2, tint: rand() };
+    if (inRack(x, z)) return; // after the draws, so a moved rack doesn't reshuffle every later tree
     trees.push(t); taken.set(bucket(x, z), t);
   }
 
