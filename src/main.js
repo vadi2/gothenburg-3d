@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { createContext } from './core/context.js';
 import { createBike } from './bike/bike.js';
+import { keys, isGameKey } from './core/keys.js';
 import { optimiseScene } from './core/perf.js';
 import { createHud } from './ui/hud.js';
 
@@ -41,9 +42,7 @@ const updateHud = createHud(ctx);
 const clock = new THREE.Clock();
 
 // ---------- Fly-over intro: hover above the city, click a street to land on a bike.
-const fly = { target: new THREE.Vector3(0, 0, 0), dist: 650, yaw: 0.6, pitch: 0.95, keys: new Set(), anim: null };
-addEventListener('keydown', (e) => fly.keys.add(e.code));
-addEventListener('keyup', (e) => fly.keys.delete(e.code));
+const fly = { target: new THREE.Vector3(0, 0, 0), dist: 650, yaw: 0.6, pitch: 0.95, keys, anim: null };
 addEventListener('wheel', (e) => { if (ctx.mode === 'fly') fly.dist = THREE.MathUtils.clamp(fly.dist * (1 + e.deltaY * 0.001), 80, 2500); }, { passive: true });
 canvas.addEventListener('click', (e) => {
   if (ctx.mode !== 'fly') return;
@@ -57,6 +56,7 @@ canvas.addEventListener('click', (e) => {
   land(hit.x, hit.z);
 });
 addEventListener('keydown', (e) => {
+  if (!isGameKey(e)) return;
   if (e.code === 'Enter' && ctx.mode === 'fly') land(fly.target.x, fly.target.z);
   if (e.code === 'KeyF' && ctx.mode === 'ride') { ctx.mode = 'fly'; fly.target.copy(player.position); fly.dist = 300; player.model.visible = false; }
 });
@@ -90,10 +90,10 @@ function updateFly(dt) {
   } else if (ctx.mode === 'landing') {
     const a = fly.anim; a.t += dt / 2.2;
     const k = THREE.MathUtils.smootherstep(Math.min(a.t, 1), 0, 1);
-    const p = player.position, h = player.heading;
-    const end = new THREE.Vector3(p.x - Math.sin(h) * 5.5, p.y + 2.3, p.z - Math.cos(h) * 5.5);
+    const end = new THREE.Vector3(), look = new THREE.Vector3();
+    player.chaseView(end, look);
     camera.position.lerpVectors(a.from, end, k);
-    camera.lookAt(new THREE.Vector3().lerpVectors(a.fromLook, p, k));
+    camera.lookAt(look.lerpVectors(a.fromLook, look, k));
     if (a.t >= 1) ctx.mode = 'ride';
   }
 }
