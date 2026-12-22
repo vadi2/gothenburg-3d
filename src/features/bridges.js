@@ -30,7 +30,7 @@ export default {
   order: 18,
   async init(ctx) {
     const { THREE } = ctx;
-    const [{ water }, { segments }, meta] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta')]);
+    const [{ water }, { segments }, meta, { points }] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture')]);
     ctx.progress('Building bridges', 0.55);
     const ground = ctx.heightAt, t0 = performance.now();
     const shore = buildShore(water, meta.extent_m, ground);
@@ -129,6 +129,8 @@ export default {
       if (!q) continue;
       q.l = d.hw + (q.gapL ?? 0.4); q.r = d.hw + (q.gapR ?? 0.4);
     }
+
+    ctx.stats.bridgeLampsMoved = lampsOutOfWater(points.street_lamp, decks, shore, deckAt);
 
     // ---------- Hook into the world.
     ctx.groundAt = ground;
@@ -282,7 +284,7 @@ function buildShore(water, extent, ground) {
     }
     return { dist: Math.min(Math.sqrt(best), reach), bank: w ? gw / w : 0 };
   }
-  return { inWater, maybeWater, allDry, near, edges };
+  return { inWater, maybeWater, allDry, near, edges, edgesNear: (x, z, r) => grid.near(x, z, r) };
 }
 
 // ------------------------------------------------------------------ deck profile
@@ -340,6 +342,45 @@ function touches(xz, x, z) {
 }
 
 const endsOn = (a, b) => touches(b, a[0], a[1]) || touches(b, a[a.length - 2], a[a.length - 1]);
+
+/**
+ * No lamp stands in the water: those mapped just outside a drawn deck move to its edge, those just off a quay move
+ * ashore, and the rest (rows left over from demolished bridges) are dropped. Edits the shared data, before
+ * furniture and night lights are built from it.
+ */
+function lampsOutOfWater(lamps, decks, shore, deckAt) {
+  const REACH = 9, ASHORE = 8;
+  let moved = 0, out = 0;
+  for (let i = 0; i < (lamps?.length ?? 0); i += 2) {
+    const x = lamps[i] / 10, z = -lamps[i + 1] / 10;
+    if (!shore.maybeWater(x, z) || !shore.inWater(x, z) || deckAt(x, z)) { lamps[out++] = lamps[i]; lamps[out++] = lamps[i + 1]; continue; }
+    let best = REACH, bx = 0, bz = 0;
+    for (const d of decks) {
+      if (d.rail || x < d.box[0] - 15 || x > d.box[2] + 15 || z < d.box[1] - 15 || z > d.box[3] + 15) continue;
+      for (const { piece: q } of d.pts) {
+        if (!q) continue;
+        const { a, b } = q, dx = b.x - a.x, dz = b.z - a.z;
+        const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+        const cx = a.x + t * dx, cz = a.z + t * dz, l = Math.hypot(x - cx, z - cz);
+        const w = ((x - cx) * a.nx + (z - cz) * a.nz > 0 ? q.l : q.r) - 0.35; // just inside the railing
+        if (l - w < best) { best = l - w; bx = cx + ((x - cx) * w) / l; bz = cz + ((z - cz) * w) / l; }
+      }
+    }
+    if (best === REACH) {
+      best = ASHORE * ASHORE;
+      for (const e of shore.edgesNear(x, z, ASHORE)) {
+        const d2 = distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz);
+        if (d2 >= best) continue;
+        const dx = e.bx - e.ax, dz = e.bz - e.az, t = Math.max(0, Math.min(1, ((x - e.ax) * dx + (z - e.az) * dz) / (dx * dx + dz * dz || 1)));
+        best = d2; bx = e.ax + t * dx + e.nx * 0.9; bz = e.az + t * dz + e.nz * 0.9;
+      }
+      if (best === ASHORE * ASHORE) continue;
+    }
+    lamps[out++] = Math.round(bx * 10); lamps[out++] = Math.round(-bz * 10); moved++;
+  }
+  if (lamps) lamps.length = out;
+  return moved;
+}
 
 // ------------------------------------------------------------------ drawing
 

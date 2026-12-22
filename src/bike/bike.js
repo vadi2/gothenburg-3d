@@ -14,6 +14,7 @@ const CLIMB = 4;             // share of pace lost per unit of slope: a 10% hill
 const TURN_RATE = 1.9;       // rad/s at low speed
 const GRIP = 0.85 * G;       // most sideways force in a corner: the faster, the wider the turn
 const RADIUS = 0.45;         // collision radius
+const POST_RADIUS = 0.3;     // the same against tree trunks: a near miss is a miss
 const STEP = 1 / 60;         // longest physics step; slower frames are split up
 const PROBES = [0, 0.6, -0.6, 1.2, -1.2]; // where the front half of the bike's circle is tested, from its direction of travel
 const SLIDES = [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2]; // rad a blocked move may be bent to follow a wall
@@ -113,7 +114,7 @@ export function createBike(ctx) {
   /** Would a step from the bike's position in direction dir hit something? Moving along or away from a wall is always free. */
   function blocked(dir, dist) {
     const x = player.position.x + Math.sin(dir) * dist, z = player.position.z + Math.cos(dir) * dist;
-    if (ctx.blockedAt(x, z)) return true;
+    if (ctx.blockedAt(x, z) || ctx.postAt?.(x, z, POST_RADIUS, Math.sin(dir), Math.cos(dir))) return true;
     for (const a of PROBES) if (ctx.blockedAt(x + Math.sin(dir + a) * RADIUS, z + Math.cos(dir + a) * RADIUS)) return true;
     return false;
   }
