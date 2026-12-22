@@ -2,7 +2,8 @@
 //  1. City-wide merged meshes (roads, land use, ...) and static InstancedMeshes (lamps, trees, ...) are split
 //     into square tiles, so three.js can frustum-cull them in both the main and the shadow pass.
 //  2. Tiles that are lost in the fog, or whose instances would only be a few pixels big, are skipped.
-//  3. On high-DPI screens the pixel ratio drops (never below 1) while the frame rate is poor.
+//  3. Sun shadows are drawn in two cascades that move in whole texels (sun-shadow.js).
+//  4. On high-DPI screens the pixel ratio drops (never below 1) while the frame rate is poor.
 // Feature code keeps its own mesh: tiles are children of it that read its material and shadow flags live.
 // If a feature later rewrites instance matrices/colours/count or swaps the geometry, the mesh is un-tiled.
 //
@@ -10,6 +11,7 @@
 // geometry attributes, or `frustumCulled = false` are left alone, as they may be moved by a shader.
 // `?perf=off` disables everything, for A/B measurements.
 import * as THREE from 'three';
+import { installSunShadow } from './sun-shadow.js';
 
 const TILE = 250;            // m
 const MIN_VERTS = 15000, MIN_INSTANCES = 400;
@@ -23,6 +25,7 @@ export function optimiseScene(ctx) {
   if (new URLSearchParams(location.search).get('perf') === 'off') return;
   const { scene, camera, renderer } = ctx;
   scene.updateMatrixWorld(true);
+  installSunShadow(ctx);
 
   const tiled = [];  // {mesh, tiles, mask, same()}
   const culled = []; // {object, sphere, maxDist, mask}
@@ -74,9 +77,18 @@ export function optimiseScene(ctx) {
   const adapt = adaptivePixelRatio(renderer);
   ctx.onUpdate(() => {
     for (let i = tiled.length - 1; i >= 0; i--) if (!tiled[i].same()) untile(i);
+    nearPlane(ctx);
     cull();
     adapt();
   });
+}
+
+/** Nothing is close to the camera high up. A farther near plane stops water, ground and roads flickering through each other. */
+function nearPlane({ camera, heightAt }) {
+  const near = Math.max(0.3, (camera.position.y - heightAt(camera.position.x, camera.position.z)) * 0.02);
+  if (Math.abs(near - camera.near) < 0.1 * camera.near && near !== 0.3 || near === camera.near) return;
+  camera.near = near;
+  camera.updateProjectionMatrix();
 }
 
 const materials = (mesh) => (Array.isArray(mesh.material) ? mesh.material : [mesh.material]);
@@ -170,6 +182,7 @@ function tileInstances(mesh) {
       list.forEach((i, k) => a.set(ic.array.subarray(s * i, s * i + s), s * k));
       t.instanceColor = new THREE.InstancedBufferAttribute(a, s, ic.normalized);
     }
+    t.userData.shadowSize = mid * scale;
     t.boundingBox = box.expandByScalar(reach * scale);
     t.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
     tiles.push({ object: t, sphere: t.boundingSphere, maxDist: (Math.sqrt(mid * max) * scale * PX) / MIN_PIXELS });
