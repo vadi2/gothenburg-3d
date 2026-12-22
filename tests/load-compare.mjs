@@ -97,6 +97,6 @@ console.log(text);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
 // One slow pair is noise: nearly all of them have to agree.
 if (ratio > 1.1 && ratios.filter((q) => q > 1).length >= ratios.length * 0.8) {
-  const why = `Ready to ride takes ${percent(ratio)} longer than on the base branch. Make it cheaper, or say why in the PR.`;
+  const why = `Loading until ready to ride: ${percent(ratio)} against the base branch. Make it cheaper, or say why in the PR.`;
   console.log(process.env.GITHUB_ACTIONS ? `::warning title=Slower to load::${why}` : why);
 }
