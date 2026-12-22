@@ -1,0 +1,100 @@
+// Full map and minimap test: build must already exist (npm run build). Usage: node tests/map.mjs
+// Opens the map from the street and from the air, looks around, and travels by clicking and tapping streets.
+import { spawn, execSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+
+let pw;
+try { pw = await import('playwright'); } catch { pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'); }
+const PORT = 6200 + Math.floor(Math.random() * 1000);
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
+await new Promise((r, j) => { server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r()); server.on('exit', (c) => j(new Error(`vite preview exited ${c}`))); });
+const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
+
+async function open(query, options = {}) {
+  const page = await (await browser.newContext({ viewport: { width: 1000, height: 700 }, ...options })).newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto(`http://localhost:${PORT}/?only=roads,minimap,bike-share,touch-controls&${query}`);
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 });
+  await page.evaluate(() => { const r = window.__game.ctx.renderer; r.shadowMap.enabled = false; r.setPixelRatio(0.25); });
+  return {
+    page, errors,
+    state: () => page.evaluate(() => {
+      const { ctx, player: p } = window.__game, m = ctx.minimap;
+      return { mode: ctx.mode, open: m.full.open, x: p.position.x, z: p.position.z, speed: p.speed, radius: m.radius, view: { ...m.full.view }, tip: document.querySelector('.map-tip').textContent };
+    }),
+    /** Screen position of a world point on the open map. */
+    spot: (x, z) => page.evaluate(([x, z]) => { const v = window.__game.ctx.minimap.full.view; return [innerWidth / 2 + (x - v.x) * v.px, innerHeight / 2 + (z - v.z) * v.px]; }, [x, z]),
+    wait: (ms = 400) => page.waitForTimeout(ms),
+  };
+}
+const AVENYN = [560, 830]; // on Kungsportsavenyen
+
+async function riding() {
+  const { page, errors, state, spot, wait } = await open('ride&x=0&z=0');
+  let a = await state();
+  await page.keyboard.press('-'); await wait(1200);
+  check('minus zooms the minimap out', (await state()).radius > a.radius);
+  await page.keyboard.press('k'); await wait();
+  a = await state();
+  check('K opens the map where the bike is', a.open && Math.hypot(a.view.x - a.x, a.view.z - a.z) < 2);
+  await page.keyboard.down('w'); await wait(600); await page.keyboard.up('w');
+  let b = await state();
+  check('W moves the map, not the bike', b.view.z < a.view.z && Math.hypot(b.x - a.x, b.z - a.z) < 0.5);
+  await page.keyboard.press('0');
+  await page.mouse.move(300, 200); await page.mouse.wheel(0, -120); await wait();
+  b = await state();
+  check('wheel zooms in', b.view.px > a.view.px * 1.2);
+  await page.mouse.down(); await page.mouse.move(420, 260, { steps: 4 }); await page.mouse.up(); await wait();
+  check('a drag does not travel', (await state()).open);
+  await page.keyboard.press('Escape'); await wait();
+  check('Escape closes it', !(await state()).open);
+
+  await page.locator('#minimap').click(); await wait();
+  check('a click on the minimap opens it', (await state()).open);
+  await page.keyboard.press('0'); await page.keyboard.press('-'); await page.keyboard.press('-'); await page.keyboard.press('-'); // Avenyn on screen
+  const p = await spot(...AVENYN);
+  await page.mouse.move(...p); await wait();
+  check('names the street under the mouse', /Kungsportsavenyen/.test((await state()).tip), (await state()).tip);
+  await page.mouse.click(...p); await wait();
+  b = await state();
+  check('a click rides there', !b.open && b.mode === 'ride' && Math.hypot(b.x - AVENYN[0], b.z - AVENYN[1]) < 30, `${b.x.toFixed()},${b.z.toFixed()}`);
+  check('no errors (ride)', !errors.length, errors.join('; '));
+}
+
+async function flying() {
+  const { page, errors, state, spot, wait } = await open('');
+  await page.keyboard.press('k'); await wait();
+  await page.mouse.click(...await spot(-300, -1000).then(([x, y]) => [Math.max(5, x), Math.max(5, y)]));
+  await wait(300);
+  check('a click on the river goes nowhere', (await state()).open, (await state()).tip);
+  await page.mouse.click(...await spot(...AVENYN));
+  await page.waitForFunction(() => window.__game.ctx.mode === 'ride', null, { timeout: 30_000 });
+  const a = await state();
+  check('from the air it swoops down to the street', Math.hypot(a.x - AVENYN[0], a.z - AVENYN[1]) < 30);
+  check('no errors (fly)', !errors.length, errors.join('; '));
+}
+
+async function touching() {
+  const { page, errors, state, spot, wait } = await open('ride&x=0&z=0', { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
+  await page.locator('#minimap').tap(); await wait();
+  check('a tap on the minimap opens it', (await state()).open);
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type, ...pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+  const a = await state();
+  await touch('touchStart', [150, 400], [240, 400]); await touch('touchMove', [105, 400], [285, 400]); await touch('touchEnd'); await wait();
+  const b = await state();
+  check('pinch zooms in 2x and stays put', b.open && Math.abs(b.view.px / a.view.px - 2) < 0.1, (b.view.px / a.view.px).toFixed(2));
+  const [x, y] = await spot(120, 60);
+  await page.touchscreen.tap(x, y); await wait();
+  check('a tap rides there', !(await state()).open);
+  check('no errors (touch)', !errors.length, errors.join('; '));
+}
+
+try { await Promise.all([riding(), flying(), touching()]); } catch (e) { console.error(e); failed++; }
+await browser.close();
+server.kill();
+process.exit(failed ? 1 : 0);

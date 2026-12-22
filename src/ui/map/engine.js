@@ -1,6 +1,7 @@
 // Tile cache shared by every map view. Tiles come from a worker, so asking for one never blocks a frame;
 // until it arrives the view shows the same spot from a coarser tile.
 import { packCity } from './pack.js';
+import { createLabeller } from './labels.js';
 import { createTileRenderer, LAND, SCALES, TILE_PX } from './tiles.js';
 
 const IN_FLIGHT = 4;   // few, so the queue always follows where the player is now
@@ -9,6 +10,7 @@ const COARSEST = SCALES.at(-1);
 
 export function createMapEngine(ctx) {
   const tiles = new Map();     // key -> { image, scale, i, j }, least recently used first
+  const layouts = new Map();   // key -> labels for one zoom step
   const pending = new Set();
   const listeners = [];
   let request = null;          // (job) => void once the city is packed
@@ -16,6 +18,7 @@ export function createMapEngine(ctx) {
   const buildings = ctx.load('buildings').then((d) => d.buildings.slice());
   buildings.catch(() => {});   // start() reports it
 
+  const tilesInFlight = () => { let n = 0; for (const k of pending) if (!/^[fm]/.test(k)) n++; return n; };
   const keyOf = (scale, i, j) => `${scale}/${i}/${j}`;
 
   function store(key, image) {
@@ -25,18 +28,39 @@ export function createMapEngine(ctx) {
     for (const fn of listeners) fn();
   }
 
+  function storeLabels({ key, labels }) {
+    pending.delete(key);
+    layouts.set(key, labels);
+    if (layouts.size > 12) layouts.delete(layouts.keys().next().value);
+    for (const fn of listeners) fn();
+  }
+
+  /** Names to show at px CSS px per metre, for the whole city; [] until the worker has placed them. exact: px is a fixed zoom step. */
+  let lastLabels = { full: [], mini: [] };
+  function labels(px, mini, exact = false) {
+    // Half-octave steps, rounded down so names never crowd. The last set stays up while a new one is made.
+    const q = exact ? px : 2 ** (Math.floor(Math.log2(px) * 2 + 1e-6) / 2), slot = mini ? 'mini' : 'full', key = `${slot}/${q}`;
+    const hit = layouts.get(key);
+    if (hit) lastLabels[slot] = hit;
+    else if (request && !pending.has(key)) { pending.add(key); request({ key, px: q, mini }); }
+    return lastLabels[slot];
+  }
+
   async function start() {
     const [roads, water, landuse] = await Promise.all(['roads', 'water', 'landuse'].map((n) => ctx.load(n)));
     const city = await packCity({ ...roads, ...water, ...landuse, buildings: await buildings });
     if (typeof Worker === 'function' && typeof OffscreenCanvas === 'function') {
       const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'map' });
-      worker.onmessage = ({ data }) => store(data.key, data.bitmap);
+      worker.onmessage = ({ data }) => { if (data.labels) storeLabels(data); else store(data.key, data.bitmap); };
       worker.onerror = (e) => { request = () => {}; console.error('[map worker]', e.message); };
-      worker.postMessage({ city }, Object.values(city).map((a) => a.buffer));
+      worker.postMessage({ city }, Object.values(city).flatMap((a) => a.buffer ?? []));
       request = (job) => worker.postMessage(job);
     } else {
       const render = createTileRenderer(city);
-      request = ({ key, scale, i, j }) => setTimeout(() => {
+      const g = document.createElement('canvas').getContext('2d');
+      const layout = createLabeller(city, (text, font) => { g.font = font; return g.measureText(text).width; });
+      request = ({ key, scale, i, j, px, mini }) => setTimeout(() => {
+        if (px) { storeLabels({ key, labels: layout(px, mini) }); return; }
         const canvas = document.createElement('canvas');
         render(canvas, scale, i, j);
         store(key, canvas);
@@ -46,7 +70,7 @@ export function createMapEngine(ctx) {
 
   function want(scale, i, j) {
     const key = keyOf(scale, i, j);
-    if (!request || pending.has(key) || pending.size >= IN_FLIGHT) return;
+    if (!request || pending.has(key) || tilesInFlight() >= IN_FLIGHT) return;
     pending.add(key);
     request({ key, scale, i, j });
   }
@@ -96,5 +120,5 @@ export function createMapEngine(ctx) {
     return missing.length === 0;
   }
 
-  return { start, draw, land: LAND, onTile: (fn) => listeners.push(fn) };
+  return { start, draw, labels, land: LAND, onTile: (fn) => listeners.push(fn) };
 }

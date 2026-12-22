@@ -68,6 +68,8 @@ function land(x, z, instant = false) {
   fly.anim = { t: 0, from: camera.position.clone(), fromLook: fly.target.clone() };
 }
 
+ctx.land = land; // the map sends you places
+
 function updateFly(dt) {
   if (ctx.mode === 'fly') {
     const s = fly.dist * 0.9 * dt;
@@ -137,7 +139,8 @@ renderer.setAnimationLoop(() => {
     updateFly(dt);
     ctx._update(dt);
     updateHud(dt);
-    renderer.render(scene, camera); // not while loading: the city is hidden and still changing
+    // Not while loading (the city is hidden and still changing), nor behind the full map.
+    if (!ctx.covered) renderer.render(scene, camera);
   }
 });
 
