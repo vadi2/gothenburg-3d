@@ -3,7 +3,7 @@
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { TYPES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
-import { buildAtlas, looksOf, STRIPES } from './shops/atlas.js';
+import { buildAtlas, looksOf, SIGN_ASPECT, STRIPES } from './shops/atlas.js';
 
 const TILE = 200;          // metres; one mesh per tile
 const DETAIL = 240;        // metres; beyond this only windows, signs and awnings are drawn, without shadows
@@ -52,7 +52,7 @@ export default {
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.shopGlow = glow; sh.uniforms.shopClosed = closed;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow;\nuniform float shopClosed;\nvarying float vGlow;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow < 0.0 ? -glow * shopClosed : glow;'); // negative: closes in the evening
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow < 0.0 ? -glow * shopClosed : glow;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // negative: closes in the evening; -2: door sign, behind the glass until then
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float shopGlow;\nvarying float vGlow;')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow * shopGlow;');
     };
@@ -117,7 +117,7 @@ function* placeShops(ctx, places, buildings, segments) {
     if (type) wanted.push({ i, type, x: px / 10, z: -py / 10 });
   }
   // Real storefronts choose first, offices and clinics take what is left.
-  const late = (t) => (TYPES[t].front === 'office' ? 1 : 0);
+  const late = (t) => (['office', 'gym', 'waiting'].includes(TYPES[t].front) ? 1 : 0);
   wanted.sort((a, b) => late(a.type) - late(b.type) || a.i - b.i);
 
   const index = new Grid(40);
@@ -380,17 +380,21 @@ function buildShop(t, s, atlas) {
 
   // Window and door, mirrored half of the time.
   t.coarse = true;
-  const f = atlas.fronts[s.look];
+  const f = atlas.fronts[s.look], plain = h('m') < 0.5;
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer or cooler
   const light = `rgb(${lamp | 0},${lamp * (0.93 + 0.07 * cool) | 0},${lamp * (0.84 + 0.16 * cool) | 0})`;
-  t.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, h('m') < 0.5 ? f : [f[2], f[1], f[0], f[3]], 0.8 * late);
+  t.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], 0.8 * late);
   t.coarse = false;
+  if (late < 0) { // the green spot on the door turns red after closing time
+    const u = s.w * 0.385 * (plain ? 1 : -1), r = s.w * 0.018;
+    t.quad([[u - r, 1.6, 0.085], [u + r, 1.6, 0.085], [u + r, 1.77, 0.085], [u - r, 1.77, 0.085]], '#b3261e', undefined, -2);
+  }
   // Pilasters, and a plinth that reaches down to the pavement on a slope.
   t.box(-hw - 0.12, -hw + 0.12, -s.drop - 0.3, 2.85, 0, 0.2, frame);
   t.box(hw - 0.12, hw + 0.12, -s.drop - 0.3, 2.85, 0, 0.2, frame);
   t.box(-hw, hw, -s.drop - 0.3, 0.04, 0, 0.14, '#6d6963');
   // Fascia with the name.
-  const signW = Math.min(4.8, s.w - 0.2) / 2, signH = signW / 8;
+  const signW = Math.min(4.8, s.w - 0.2) / 2, signH = signW / SIGN_ASPECT;
   t.box(-hw - 0.15, hw + 0.15, 2.8, 3.46, 0, 0.27, T.bg, false, late);
   t.coarse = true;
   t.quad([[-signW, 3.13 - signH, 0.29], [signW, 3.13 - signH, 0.29], [signW, 3.13 + signH, 0.29], [-signW, 3.13 + signH, 0.29]], '#ffffff', atlas.signs[s.type][s.nameIdx], late);
