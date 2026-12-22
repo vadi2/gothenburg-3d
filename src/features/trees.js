@@ -311,7 +311,7 @@ function createMeshes(ctx, tiles, total) {
   const time = { value: 0 };
 
   // Pick the species, vary the leaf colour, and sway a little in the wind.
-  const patch = (morph) => (shader) => {
+  const patch = (morph, shadow = false) => (shader) => {
     shader.uniforms.uTime = time;
     const pick = (a, b, c) => `(iKind.x < 0.5 ? ${a} : iKind.x < 1.5 ? ${b} : ${c})`;
     shader.vertexShader = shader.vertexShader
@@ -321,11 +321,11 @@ function createMeshes(ctx, tiles, total) {
         ${morph ? 'attribute vec3 position1, position2, color1, color2;' : 'attribute float aSpecies, aCrown;\nvarying vec4 vLeaf;'}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${morph ? `transformed = ${pick('position', 'position1', 'position2')};` : 'if (abs(aSpecies - iKind.x) > 0.5) transformed = vec3(0.0);'}
-        transformed.x += sin(uTime * 1.3 + iKind.y * 40.0 + transformed.y * 0.35) * 0.0012 * transformed.y * transformed.y;`)
+        transformed.x += sin(uTime * 1.3 + iKind.y * 40.0 + transformed.y * 0.35) * 0.0012 * transformed.y * transformed.y;
+        ${morph ? '' : 'vLeaf = vec4(position, aCrown);'}`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         ${morph ? `vColor.rgb = ${pick('color', 'color1', 'color2')};` : ''}
-        vColor.rgb *= mix(vec3(0.80, 0.86, 0.80), vec3(1.18, 1.10, 0.92), iKind.y);
-        ${morph ? '' : 'vLeaf = vec4(position, aCrown);'}`);
+        vColor.rgb *= mix(vec3(0.80, 0.86, 0.80), vec3(1.18, 1.10, 0.92), iKind.y);`);
     // Leaves let sunlight through, so the shaded side of a crown is green instead of black.
     // Up close, break the facets into sprays of lighter and darker leaves.
     shader.fragmentShader = shader.fragmentShader
@@ -342,6 +342,8 @@ function createMeshes(ctx, tiles, total) {
         #if NUM_DIR_LIGHTS > 0
           reflectedLight.indirectDiffuse += ${morph ? '0.24' : '0.3 * vLeaf.w'} * directionalLights[0].color * BRDF_Lambert(diffuseColor.rgb);
         #endif`);
+    // Sun flecks: the crown's shadow has gaps, larger than the drawn ones so they survive the shadow map's blur.
+    if (shadow) shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>', 'if (vLeaf.w > 0.5 && clump(vLeaf.xyz * 1.7) + clump(vLeaf.zxy * 2.3) < -0.85) discard;');
   };
   const nearMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
   nearMaterial.onBeforeCompile = patch(false);
@@ -349,7 +351,7 @@ function createMeshes(ctx, tiles, total) {
   farMaterial.onBeforeCompile = patch(true);
   farMaterial.customProgramCacheKey = () => 'trees-far'; // both callbacks have the same source text
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-  depth.onBeforeCompile = patch(false);
+  depth.onBeforeCompile = patch(false, true);
 
   function lod(name, geo, material, capacity) {
     const kind = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 2), 2).setUsage(THREE.DynamicDrawUsage);
