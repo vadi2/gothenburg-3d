@@ -196,16 +196,15 @@ function groundNoise(THREE) {
   const t = noiseTexture = new THREE.DataTexture(data, N, N);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.minFilter = THREE.LinearMipmapNearestFilter;
   t.generateMipmaps = true;
-  t.anisotropy = 4;
   t.needsUpdate = true;
   return t;
 }
 
 /**
  * Gives a ground material (mesh in world coordinates) grain, uneven grass and, on slopes, bare granite.
- * Costs three lookups in one small texture. wild: everything is natural ground; otherwise only what is
+ * Costs two lookups in one small texture, without costly filtering. wild: everything is natural ground; otherwise only what is
  * coloured green is, and the rest (plazas, playgrounds) gets the grain alone.
  */
 export function groundSurface(THREE, material, wild) {
@@ -219,17 +218,17 @@ export function groundSurface(THREE, material, wild) {
       .replace('#include <color_fragment>', `#include <color_fragment>
       {
         vec2 p = vGround.xz;
-        // Tiles of 5, 37 and 210 m, turned against each other so that no repeat shows from the air.
+        // Tiles of 5 and 37 m, turned against each other, and slow waves so that no repeat shows from the air.
         vec3 near = texture2D(groundNoise, p * 0.19).rgb - 0.5;
         vec3 mid = texture2D(groundNoise, vec2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8) * 0.027).rgb - 0.5;
-        vec3 wide = texture2D(groundNoise, vec2(p.x * 0.39 + p.y * 0.92, p.y * 0.39 - p.x * 0.92) * 0.0047).rgb - 0.5;
+        float wide = sin(p.x * 0.031 + 2.0 * sin(p.y * 0.017)) * sin(p.y * 0.027 + 2.0 * sin(p.x * 0.013)) * 0.3;
         vec3 base = diffuseColor.rgb;
         float natural = ${wild ? '1.0' : 'smoothstep(0.0, 0.04, base.g - max(base.r, base.b))'};
         float grain = near.r * 0.5 + mid.r * 0.3;
-        float patches = mid.g * (0.35 + wide.r) + wide.g * 0.8;
+        float patches = mid.g * (0.35 + wide) + wide * 0.6;
         vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.14, 1.03, 0.8), clamp(patches * 2.0, -1.0, 1.0));
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
-        float bare = (1.0 - vGround.y) * 11.0 + mid.g * 0.9 + wide.g * 1.4 + near.g * 0.25;
+        float bare = (1.0 - vGround.y) * 11.0 + mid.g * 0.9 + wide * 1.4 + near.g * 0.25;
         vec3 granite = vec3(0.33, 0.285, 0.235) * (1.0 + near.r * 0.4 + near.g * 0.35 + mid.r * 0.3) * (0.8 - 0.45 * mid.b);
         vec3 wildGround = mix(grass, granite, smoothstep(0.7, 0.82, bare));
         diffuseColor.rgb = mix(base * (1.0 + grain * 0.35), wildGround, natural);
