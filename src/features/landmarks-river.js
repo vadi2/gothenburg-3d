@@ -167,10 +167,23 @@ function opera(s, ring) {
   s.prism(offset(upper, 0.8), 14.4, 14.8, PALE, ROOF, '#cfd4cf');
   s.loft([[grow(0.78), 14.8], [grow(0.6), 16.6], [grow(0.42), 17.4]], ROOF, ROOF);
 
+  // Vents and skylights along the town side of the lower roof.
+  grow(0.905).forEach((a, i, r) => {
+    const b = r[(i + 1) % r.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (l < 9 || foyer(ring[i], ring[(i + 1) % r.length])) return;
+    s.along(a, b);
+    for (let u = -l / 2 + 2.5, j = i; u < l / 2 - 1; u += 5.5, j++) {
+      if (j % 3) { s.box(u - 1.1, u + 1.1, -0.7, 0.7, 11.9, 12.3, PALE); s.quad([u - 0.95, -0.55, 12.32], [u + 0.95, -0.55, 12.32], [u + 0.95, 0.55, 12.32], [u - 0.95, 0.55, 12.32], GLASS); }
+      else { s.box(u - 0.9, u + 0.9, -0.8, 0.8, 11.9, 13.1, METAL, SEAM); for (const y of [12.2, 12.5, 12.8]) s.box(u - 0.93, u + 0.93, -0.83, 0.83, y, y + 0.08, DARK); }
+    }
+  });
+
   // Entrance corner: doors in both glass walls under a triangular canopy.
+  s.at(0, 0, 0);
   const tri = [[-142.7, 416.4], [-160.5, 404.3], [-153.9, 394.6], [-138.4, 405.8]];
   s.prism(ccw(tri), 4.55, 4.9, PALE, ROOF, '#f3ead6');
   const posts = [[-140.4, 407.3], [-146.6, 402.4]];
+  for (const [e, n] of [[-154.5, 403.4], [-150.6, 405.8], [-146.6, 408.4], [-152.6, 399.6], [-148.4, 402.6], [-144.2, 405.6], [-142.6, 411]]) s.box(e - 0.2, e + 0.2, n - 0.2, n + 0.2, 4.51, 4.56, LAMP);
   for (const [e, n] of posts) s.beam([e, n, -0.5], [e, n, 4.6], 0.17, 0.17, PALE, 10, true);
   for (const [a, b, n] of [[[-142.7, 416.4], [-160.5, 404.3], 4], [[-160.5, 404.3], [-153.9, 394.6], 2]]) {
     s.along(b, a); // u along the wall, v into the building
