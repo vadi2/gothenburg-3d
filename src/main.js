@@ -5,6 +5,7 @@ import { createContext } from './core/context.js';
 import { createBike } from './bike/bike.js';
 import { keys, isGameKey } from './core/keys.js';
 import { optimiseScene } from './core/perf.js';
+import { createHud } from './ui/hud.js';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -37,6 +38,7 @@ const features = Object.entries(modules)
   .sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
 
 const player = createBike(ctx);
+const updateHud = createHud(ctx);
 const clock = new THREE.Clock();
 
 // ---------- Fly-over intro: hover above the city, click a street to land on a bike.
@@ -94,23 +96,6 @@ function updateFly(dt) {
   }
 }
 
-// ---------- HUD
-const hud = document.getElementById('hud');
-const hudStreet = document.getElementById('hud-street'), hudSpeed = document.getElementById('hud-speed'), hudHelp = document.getElementById('hud-help');
-let hudT = 0;
-function updateHud(dt) {
-  if ((hudT += dt) < 0.25) return; hudT = 0;
-  if (ctx.mode === 'ride') {
-    const r = ctx.nearestRoad(player.position.x, player.position.z, 25, (s) => !!s.name);
-    hudStreet.textContent = r ? r.seg.name : '';
-    hudSpeed.textContent = `${Math.round(Math.abs(player.speed) * 3.6)} km/h`;
-    hudHelp.textContent = 'W/S ride · A/D steer · Shift sprint · R back to street · F fly';
-  } else {
-    hudStreet.textContent = 'Göteborg'; hudSpeed.textContent = '';
-    hudHelp.textContent = 'Click a street to land on a bike · WASD move · Q/E rotate · wheel zoom · Enter land here';
-  }
-}
-
 // ---------- Boot
 async function boot() {
   ctx.mark('bootStart');
@@ -139,7 +124,7 @@ async function boot() {
   ctx.mark('ready');
   window.__game.ready = true;
   document.getElementById('loading').classList.add('done');
-  hud.hidden = false;
+  document.getElementById('hud').hidden = false;
   console.info('[timings]', JSON.stringify(ctx.timings), '[stats]', JSON.stringify(ctx.stats));
 }
 
