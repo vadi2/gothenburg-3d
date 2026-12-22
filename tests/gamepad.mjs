@@ -1,0 +1,96 @@
+// Gamepad test: feeds a fake standard-layout pad to the game. Build first (npm run build).
+// Usage: node tests/gamepad.mjs [outDir]
+import { spawn, execSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+let pw;
+try { pw = await import('playwright'); } catch {
+  pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+}
+const out = process.argv[2] || 'test-results';
+mkdirSync(out, { recursive: true });
+const PORT = 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
+await new Promise((r, j) => {
+  server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
+  server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
+});
+const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+let failed = 0;
+const t0 = Date.now();
+const check = (name, ok, detail = '') => { console.log(`${((Date.now() - t0) / 1000).toFixed(1).padStart(5)}s ${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
+try {
+  const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript(() => {
+    const pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    window.__rumbles = 0; pad.vibrationActuator = { playEffect: async () => { window.__rumbles++; } };
+    navigator.getGamepads = () => [null, pad];
+    window.__pad = (buttons = {}, axes = [0, 0, 0, 0]) => {
+      pad.axes = axes; pad.connected = true;
+      pad.buttons.forEach((b, i) => { b.value = buttons[i] ?? 0; b.pressed = b.value > 0.1; });
+    };
+    window.__unplug = () => { pad.connected = false; };
+  });
+  await page.goto(`http://localhost:${PORT}/?only=roads,gamepad`);
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+  await page.evaluate(() => {
+    const { ctx } = window.__game;
+    window.__t = 0; ctx.onUpdate((dt) => { window.__t += dt; }); // game time: rendering speed must not decide the outcome
+    ctx.renderer.shadowMap.enabled = false; ctx.renderer.setPixelRatio(0.25);
+  });
+  const play = (s) => page.evaluate((d) => { const end = window.__t + d; return new Promise((r) => { const f = () => (window.__t < end ? requestAnimationFrame(f) : r()); f(); }); }, s);
+  const pad = async (buttons, axes, s = 0.3) => { await page.evaluate(([b, a]) => window.__pad(b, a), [buttons, axes]); await play(s); };
+  const state = () => page.evaluate(() => {
+    const { ctx, player: p } = window.__game, c = ctx.camera.position, vis = (id) => { const e = document.getElementById(id); return !!e && !e.hidden; };
+    return { mode: ctx.mode, speed: p.speed, heading: p.heading, auto: !!p.autopilot, cam: [c.x, c.y, c.z], pad: vis('hud-pad'), help: vis('hud-help') };
+  });
+  const moved = (a, b) => Math.hypot(b.cam[0] - a.cam[0], b.cam[2] - a.cam[2]);
+
+  let a = await state();
+  check('keyboard help without a pad', a.help && !a.pad);
+  await page.evaluate(() => dispatchEvent(new Event('gamepadconnected')));
+  await pad({}, [0.1, -0.1, 0, 0]);
+  check('a drifting stick is ignored', !(await state()).pad);
+
+  a = await state(); await pad({}, [0, -1, 0, 0], 0.6); let b = await state();
+  check('left stick flies', moved(a, b) > 50, moved(a, b).toFixed(0));
+  check('pad help replaces keyboard help', b.pad && !b.help);
+  await pad({}); a = await state(); await pad({ 7: 1 }, undefined, 0.5); b = await state();
+  check('right trigger zooms in', b.cam[1] < a.cam[1] * 0.75, (b.cam[1] / a.cam[1]).toFixed(2));
+  await pad({}); await pad({ 0: 1 }, undefined, 0.1); await pad({}, undefined, 3);
+  check('A lands', (await state()).mode === 'ride', (await state()).mode);
+
+  await pad({ 7: 0.5 }, undefined, 4); a = await state();
+  check('half trigger is half pace', Math.abs(a.speed - 4.25) < 0.4, a.speed.toFixed(2));
+  await pad({ 7: 0.5 }, [-1, 0, 0, 0], 0.6); b = await state();
+  check('stick left turns left', b.heading - a.heading > 0.2, (b.heading - a.heading).toFixed(2));
+  await pad({ 0: 1 }, undefined, 4); a = await state();
+  check('A sprints', a.speed > 11, a.speed.toFixed(1));
+  await pad({ 6: 1 }, undefined, 2); a = await state();
+  check('left trigger brakes', a.speed <= 0, a.speed.toFixed(1));
+  await pad({}); check('idle pad hands control back', !(await state()).auto);
+
+  await page.keyboard.down('KeyW'); await play(1); a = await state(); await page.keyboard.up('KeyW');
+  check('keyboard still works, with its own help', a.speed > 2 && a.help && !a.pad, a.speed.toFixed(1));
+
+  await pad({ 7: 1 }, undefined, 0.5);
+  await page.evaluate(() => { const { ctx } = window.__game; ctx.blockedAt = () => ({ kind: 'building' }); }); await play(0.2);
+  check('hitting a wall rumbles', (await page.evaluate(() => window.__rumbles)) === 1);
+
+  await page.evaluate(() => window.__unplug()); await play(0.2); a = await state();
+  check('unplugging lets go', !a.auto && a.help && !a.pad);
+  await page.evaluate(() => { window.__pad({}); dispatchEvent(new Event('gamepadconnected')); }); await play(0.1);
+  await page.evaluate(() => { window.__game.player.autopilot = { throttle: 0, robot: true }; }); await pad({ 7: 1 });
+  check('leaves a test autopilot alone', await page.evaluate(() => window.__game.player.autopilot?.robot === true));
+  await pad({}); await pad({ 3: 1 }, undefined, 0.2); a = await state();
+  check('Y flies again', a.mode === 'fly');
+  await page.evaluate(() => window.__game.ctx.renderer.setPixelRatio(1)); await play(0.2);
+  await page.screenshot({ path: `${out}/gamepad.png` });
+  check('no page errors', !errors.length, errors.join(' '));
+} catch (e) { console.error(e); failed++; }
+await browser.close();
+server.kill();
+process.exit(failed ? 1 : 0);
