@@ -23,14 +23,17 @@ async function open(context) {
   return page;
 }
 const get = (page, fn, arg) => page.evaluate(fn, arg);
-/** Ride for a while from x,z and report counters, state and output level. */
-const ride = (page, x, z, pilot, ms, heading) => page.evaluate(async ([x, z, pilot, ms, heading]) => {
+/** Ride for a while from x,z and report counters, state and output level. `until` = { speed } or { rails: 1 }: first wait
+ *  (up to 25 s) for the bike to get that far, because on a slow machine game time runs slower than the clock. */
+const ride = (page, x, z, pilot, ms, heading, until) => page.evaluate(async ([x, z, pilot, ms, heading, until]) => {
   const { ctx, player } = window.__game, a = ctx.audio;
   if (heading === undefined) window.__game.land(x, z); else { player.spawn(x, z, heading); ctx.mode = 'ride'; }
   player.autopilot = pilot;
   const before = { ...a.played }, an = (window.an ??= (() => { const n = a.context.createAnalyser(); n.fftSize = 8192; a.output.connect(n); return n; })());
   const d = new Float32Array(an.fftSize), surfaces = {};
   let sum = 0, n = 0, peak = 0;
+  const there = () => !until || (until.speed ? player.speed >= until.speed : a.played.rails - before.rails >= until.rails);
+  for (const t = performance.now(); !there() && performance.now() - t < 25_000;) await new Promise((r) => setTimeout(r, 30));
   const end = performance.now() + ms, settle = performance.now() + ms * 0.4;
   while (performance.now() < end) {
     await new Promise((r) => setTimeout(r, 60));
@@ -42,7 +45,7 @@ const ride = (page, x, z, pilot, ms, heading) => page.evaluate(async ([x, z, pil
   }
   const played = Object.fromEntries(Object.entries(a.played).map(([k, v]) => [k, v - before[k]]));
   return { played, state: { ...a.state }, speed: +player.speed.toFixed(1), surfaces, rms: +(10 * Math.log10(sum / n + 1e-12)).toFixed(1), peak: +(20 * Math.log10(peak + 1e-6)).toFixed(1) };
-}, [x, z, pilot, ms, heading]);
+}, [x, z, pilot, ms, heading, until]);
 
 try {
   const context = await browser.newContext({ viewport: { width: 640, height: 360 } });
@@ -68,7 +71,7 @@ try {
   for (const [name, filter, surface] of [['street', "s.cls === 'residential' && !s.bridge", 'asphalt'], ['pedestrian street', "s.cls === 'pedestrian' && !s.bridge", 'sett'],
     ['bridge', 's.bridge && s.width > 5', 'deck'], ['park path', "s.cls === 'path' && !s.bridge", 'gravel']]) {
     const p = await spot(filter);
-    const r = (on[name] = await ride(page, p.x, p.z, go, 3000, p.h));
+    const r = (on[name] = await ride(page, p.x, p.z, go, 1800, p.h, { speed: 7 }));
     check(r.surfaces[surface] > 0, `${name} sounds like ${surface}`, JSON.stringify(r));
   }
   const cruise = on.street;
@@ -76,7 +79,7 @@ try {
 
   await ride(page, 0, 0, still, 100); // coast and brake
   const s = await spot("s.cls === 'residential' && !s.bridge");
-  await ride(page, s.x, s.z, go, 1500, s.h);
+  await ride(page, s.x, s.z, go, 100, s.h, { speed: 7 });
   const coast = await page.evaluate(async () => { const a = __game.ctx.audio, t = a.played.ticks; __game.player.autopilot = { throttle: 0 }; await new Promise((r) => setTimeout(r, 700)); return { ticks: a.played.ticks - t, braking: a.state.braking }; });
   check(coast.ticks > 10 && !coast.braking, 'freewheel ticks while coasting, no brake sound', JSON.stringify(coast));
   const brake = await page.evaluate(async () => { let seen = false; __game.player.autopilot = { throttle: -1 }; for (let i = 0; i < 20; i++) { await new Promise((r) => setTimeout(r, 25)); seen ||= __game.ctx.audio.state.braking; } return seen; });
@@ -107,7 +110,7 @@ try {
     }
     return best;
   });
-  const rails = await ride(page, track.x, track.z, go, 3000, track.h);
+  const rails = await ride(page, track.x, track.z, go, 300, track.h, { rails: 1 });
   check(rails.played.rails > 0, 'crossing tram rails', JSON.stringify(rails.played));
 
   // Something driving past on the left, then gone.

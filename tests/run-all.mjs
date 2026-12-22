@@ -22,7 +22,7 @@ if (!tests.length || only?.some((t) => !tests.includes(t))) { console.error('No 
 async function run(test) {
   // Vite allows one preview server per project folder, so each test gets its own.
   const dir = mkdtempSync(join(tmpdir(), `test-${test}-`));
-  for (const f of ['dist', 'tests', 'public', 'package.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
+  for (const f of ['dist', 'src', 'tests', 'public', 'package.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
   mkdirSync(join(out, test), { recursive: true });
   const t0 = Date.now();
