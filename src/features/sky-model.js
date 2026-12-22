@@ -19,13 +19,13 @@ export function sunAt(hours) {
 // One row per sun elevation (degrees). Colours are what you see on screen (sRGB hex).
 // zenith/horizon/glow paint the sky; light/sky/ground feed the lights.
 const KEYS = [
-  { e: -16, zenith: '#070d1e', horizon: '#1a2740', glow: '#24324a', light: '#9db8e8', lightI: 1.1, sky: '#5a74a8', ground: '#2b2f3c', hemiI: 1.9, glowI: 0.2 },
-  { e: -8,  zenith: '#111f42', horizon: '#3a4a6c', glow: '#8a6a72', light: '#9db8e8', lightI: 0.7, sky: '#6b82b4', ground: '#363a48', hemiI: 1.9, glowI: 0.6 },
-  { e: -4,  zenith: '#22396a', horizon: '#6f7a98', glow: '#d98b66', light: '#ff9a62', lightI: 0, sky: '#8597c4', ground: '#4d4a50', hemiI: 1.9, glowI: 0.95 },
-  { e: 1,   zenith: '#3b629b', horizon: '#b3a9b0', glow: '#ffab6b', light: '#ff9050', lightI: 1.0, sky: '#a3b2d4', ground: '#6b5f58', hemiI: 2.0, glowI: 1 },
-  { e: 8,   zenith: '#4a7fbd', horizon: '#cfc6bd', glow: '#ffd092', light: '#ffb878', lightI: 3.4, sky: '#b3c6e4', ground: '#7d6b59', hemiI: 2.1, glowI: 0.95 },
-  { e: 18,  zenith: '#4785c6', horizon: '#c3d1d9', glow: '#ffe6ba', light: '#ffdcb0', lightI: 3.2, sky: '#c9daf0', ground: '#756a59', hemiI: 1.9, glowI: 0.6 },
-  { e: 40,  zenith: '#3f80c6', horizon: '#bdd3e4', glow: '#eef3f0', light: '#fff1dc', lightI: 3.0, sky: '#dbe8f7', ground: '#6e6857', hemiI: 1.6, glowI: 0.35 },
+  { e: -16, zenith: '#070d1e', horizon: '#1a2740', glow: '#24324a', light: '#b4c3e0', lightI: 1.1, sky: '#7d8cad', ground: '#454853', hemiI: 1.6, glowI: 0.2 },
+  { e: -8,  zenith: '#111f42', horizon: '#3a4a6c', glow: '#8a6a72', light: '#b4c3e0', lightI: 0.7, sky: '#8b98b8', ground: '#54555f', hemiI: 2.0, glowI: 0.6 },
+  { e: -4,  zenith: '#22396a', horizon: '#6f7a98', glow: '#d98b66', light: '#ff9a62', lightI: 0, sky: '#a3abc4', ground: '#6b6668', hemiI: 2.5, glowI: 0.95 },
+  { e: 1,   zenith: '#3b629b', horizon: '#b3a9b0', glow: '#ffab6b', light: '#ff9050', lightI: 1.0, sky: '#bdc2d2', ground: '#857a72', hemiI: 2.6, glowI: 1 },
+  { e: 8,   zenith: '#4a7fbd', horizon: '#cfc6bd', glow: '#ffd092', light: '#ffb878', lightI: 3.4, sky: '#cfd3dc', ground: '#9a8874', hemiI: 2.7, glowI: 0.95 },
+  { e: 18,  zenith: '#4785c6', horizon: '#c3d1d9', glow: '#ffe6ba', light: '#ffdcb0', lightI: 3.2, sky: '#d6dfea', ground: '#8d8270', hemiI: 2.2, glowI: 0.6 },
+  { e: 40,  zenith: '#3f80c6', horizon: '#bdd3e4', glow: '#eef3f0', light: '#fff1dc', lightI: 3.0, sky: '#dfe9f5', ground: '#78705f', hemiI: 1.7, glowI: 0.35 },
 ];
 const COLOURS = ['zenith', 'horizon', 'glow', 'light', 'sky', 'ground'];
 const NUMBERS = ['lightI', 'hemiI', 'glowI'];
