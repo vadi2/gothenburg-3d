@@ -12,12 +12,13 @@ const BRAKE = 8;
 const ROLL = 0.3, AIR = 0.01, G = 9.81; // coasting: rolling resistance + air drag * v^2, against gravity
 const CLIMB = 4;             // share of pace lost per unit of slope: a 10% hill costs 40%
 const TURN_RATE = 1.9;       // rad/s at low speed
+const GRIP = 0.85 * G;       // most sideways force in a corner: the faster, the wider the turn
 const RADIUS = 0.45;         // collision radius
 const STEP = 1 / 60;         // longest physics step; slower frames are split up
 const PROBES = [0, 0.6, -0.6, 1.2, -1.2]; // where the front half of the bike's circle is tested, from its direction of travel
 const SLIDES = [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2]; // rad a blocked move may be bent to follow a wall
 
-const CAM = { back: 5.5, up: 2.3, near: 1.2, room: 0.5, fov: 60, fovFast: 9 }; // main.js ends the landing at 5.5 back, 2.3 up
+const CAM = { back: 5.5, up: 2.3, near: 1.2, room: 0.5, fov: 60, fovFast: 9 };
 
 export function createBike(ctx) {
   const model = buildRider(ctx);
@@ -39,7 +40,7 @@ export function createBike(ctx) {
       player.position.set(x, ctx.heightAt(x, z), z);
       player.heading = heading; player.speed = 0; player.bumps = 0; player.distance = 0;
       model.visible = true;
-      cam.yaw = heading; cam.y = player.position.y; cam.back = freeBack(heading, CAM.back); cam.backV = 0;
+      cam.yaw = heading; cam.y = player.position.y; cam.back = freeBack(heading, CAM.back); cam.backV = 0; lean = 0;
     },
     /** Snap to the nearest rideable road near x,z. */
     spawnOnRoad(x, z) {
@@ -59,11 +60,20 @@ export function createBike(ctx) {
       if (r) player.spawn(r.x, r.z, r.dir); else player.spawn(x, z, 0);
       return !!r;
     },
+    /** Write where the chase camera sits and what it looks at (main.js ends the landing here). */
+    chaseView(eye, target) {
+      const p = player.position, h = player.heading;
+      const x = p.x - Math.sin(cam.yaw) * cam.back, z = p.z - Math.cos(cam.yaw) * cam.back;
+      const up = CAM.up + Math.max(0, CAM.back - cam.back) * 0.25; // squeezed in: look over the rider's shoulder
+      eye.set(x, Math.max(cam.y + up, ctx.heightAt(x, z, p.y) + 1), z);
+      target.set(p.x + Math.sin(h) * 4, cam.y + 1.2, p.z + Math.cos(h) * 4);
+    },
   };
   ctx.player = player;
 
   const cam = { yaw: 0, y: 0, back: CAM.back, backV: 0 };
   const look = new THREE.Vector3();
+  let lean = 0;        // radians into the corner
 
   /** Room for the bike at x,z whichever way it points. */
   function clear(x, z) {
@@ -91,10 +101,7 @@ export function createBike(ctx) {
     const w = free < cam.back ? 9 : 3, gap = cam.back - free, k = (cam.backV + w * gap) * dt, e = Math.exp(-w * dt);
     cam.backV = (cam.backV - w * k) * e;
     cam.back = Math.max(CAM.near, free + (gap + k) * e);
-    const x = p.x - Math.sin(cam.yaw) * cam.back, z = p.z - Math.cos(cam.yaw) * cam.back;
-    const up = CAM.up + Math.max(0, CAM.back - cam.back) * 0.25; // squeezed in: look over the rider's shoulder
-    ctx.camera.position.set(x, Math.max(cam.y + up, ctx.heightAt(x, z, p.y) + 1), z);
-    look.set(p.x + Math.sin(h) * 4, cam.y + 1.2, p.z + Math.cos(h) * 4);
+    player.chaseView(ctx.camera.position, look);
     ctx.camera.lookAt(look);
     setFov(ctx.camera.fov + (CAM.fov + CAM.fovFast * Math.min(1, v / BOOST_SPEED) ** 2 - ctx.camera.fov) * ease(3));
   }
@@ -153,7 +160,10 @@ export function createBike(ctx) {
 
     player.steer += (steerIn - player.steer) * (1 - Math.exp(-8 * dt));
     const turn = TURN_RATE * player.steer * (0.35 + 0.65 / (1 + Math.abs(v) * 0.15)) * (v < 0 ? -1 : 1);
-    player.heading += turn * dt * Math.min(1, Math.abs(v) / 1.5 + 0.4);
+    const most = GRIP / Math.max(1, Math.abs(v));
+    const rate = THREE.MathUtils.clamp(turn * Math.min(1, Math.abs(v) / 1.5 + 0.4), -most, most);
+    player.heading += rate * dt;
+    lean = Math.atan((v * rate) / G) * 0.65;
     move(dt);
     player.position.y = ctx.heightAt(player.position.x, player.position.z, player.position.y);
   }
@@ -175,7 +185,7 @@ export function createBike(ctx) {
     // Model.
     model.position.copy(p);
     model.rotation.set(0, player.heading, 0);
-    model.children[0].rotation.z = -player.steer * 0.25 * Math.min(1, Math.abs(player.speed) / 4); // lean
+    model.children[0].rotation.z = -lean;
     for (const w of model.userData.wheels) w.rotation.x += (player.speed * dt) / 0.34;
 
     moveCamera(dt);
