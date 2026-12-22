@@ -17,7 +17,8 @@ three.js + Vite, no framework. Built by many parallel agents, each doing ONE tin
 ## The ctx API (see src/core/context.js)
 `ctx.load(layer)`, `ctx.heightAt(x,z)` / `ctx.setHeightFn`, `ctx.addCollider(ring, kind)`, `ctx.addPassRule`,
 `ctx.blockedAt(x,z)`, `ctx.addRoad`, `ctx.nearestRoad(x,z,r,filter)`, `ctx.player`, `ctx.mode`,
-`ctx.timings`, `ctx.stats`, `ctx.mark(name)`. World units are metres; three.js z = -north.
+`ctx.timings`, `ctx.stats`, `ctx.mark(name)`. `ctx.quality` is `'standard'` or `'cinematic'` (`?quality=`, or the
+switch in the time panel, key T): read it once in `init`, it never changes while the city runs (`src/core/quality.js`). World units are metres; three.js z = -north.
 Test hooks: `window.__game` (`ready`, `errors`, `land(x,z)`, `player.autopilot = {throttle, steer, boost}`).
 URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads only those features.
 

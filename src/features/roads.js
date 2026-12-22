@@ -1,5 +1,5 @@
 // Streets, footways, cycleways and tram/rail tracks as flat ribbons.
-import { flatToXZArray, buildRibbons, distSqToSegment } from '../core/geo.js';
+import { flatToXZArray, buildRibbons, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
 export const ROAD_WIDTH = {
@@ -7,6 +7,9 @@ export const ROAD_WIDTH = {
   unclassified: 6, living_street: 5, service: 4, pedestrian: 5, footway: 2.4, path: 1.8,
   cycleway: 2.6, steps: 2, track: 3, bridleway: 2, unknown: 4,
 };
+// Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
+// surfaces at the same height would flicker through each other.
+export const ROAD_Y = 0.14, CYCLE_Y = 0.08, PATH_Y = 0.1;
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 
 export default {
@@ -14,7 +17,8 @@ export default {
   order: 20,
   async init(ctx) {
     const { THREE } = ctx;
-    const { segments } = await ctx.load('roads');
+    const [{ segments }, { landuse }] = await Promise.all([ctx.load('roads'), ctx.load('landuse')]);
+    const squares = indexSquares(landuse);
     ctx.progress('Paving streets', 0.6);
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'), paving = new THREE.Color('#a8a194'),
@@ -29,10 +33,13 @@ export default {
       if (s.t === 'road') {
         const w = ROAD_WIDTH[s.c] ?? 4;
         const isPath = PATHS.has(s.c);
-        if (!deck) (isPath ? paths : roads).push({
-          xz, width: w, y: (isPath ? 0.1 : 0.14) + y,
-          color: s.c === 'cycleway' ? cycle : s.c === 'pedestrian' ? plaza : isPath ? paving : asphalt,
-        });
+        const top = (isPath ? PATH_Y : s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y;
+        const color = s.c === 'cycleway' ? cycle : s.c === 'pedestrian' ? plaza : isPath ? paving : asphalt;
+        if (deck) { /* drawn by bridges.js */ }
+        else if (s.c === 'footway' && !s.br) {
+          // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
+          for (const run of splitRuns(xz, (x, z) => squares(x, z))) paths.push({ xz: run.xz, width: w, y: top, color: run.on ? plaza : color });
+        } else (isPath ? paths : roads).push({ xz, width: w, y: top, color });
         const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0 };
         ctx.addRoad(seg);
         if (s.br) bridges.push(seg);
@@ -70,6 +77,30 @@ export default {
     ctx.stats.bridges = bridges.length;
   },
 };
+
+/** Returns fn(x, z): is this point on a paved square? */
+function indexSquares(landuse) {
+  const grid = new Grid(40);
+  for (const l of landuse) {
+    if (l.c !== 'plaza' && l.c !== 'pedestrian') continue;
+    const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
+    grid.insert(rings, b.minx, b.minz, b.maxx, b.maxz);
+  }
+  return (x, z) => grid.at(x, z).some((rings) => pointInRing(x, z, rings[0]) && !rings.slice(1).some((hole) => pointInRing(x, z, hole)));
+}
+
+/** Cuts a polyline where test(x, z), taken at the middle of each piece, changes. */
+function splitRuns(xz, test) {
+  const runs = [];
+  let start = 0, on = null;
+  for (let i = 0; i + 3 < xz.length; i += 2) {
+    const t = test((xz[i] + xz[i + 2]) / 2, (xz[i + 1] + xz[i + 3]) / 2);
+    if (on !== null && t !== on) { runs.push({ xz: xz.slice(start, i + 2), on }); start = i; }
+    on = t;
+  }
+  if (on !== null) runs.push({ xz: start ? xz.slice(start) : xz, on });
+  return runs;
+}
 
 function offset(xz, d) {
   const n = xz.length / 2, out = new Float64Array(xz.length);
