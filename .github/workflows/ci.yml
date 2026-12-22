@@ -14,6 +14,9 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  PLAYWRIGHT_VERSION: '1.63.0'
+
 jobs:
   test:
     name: Build + smoke
@@ -32,8 +35,6 @@ jobs:
         run: |
           npm install -g "playwright@$PLAYWRIGHT_VERSION"
           playwright install --with-deps --only-shell chromium
-        env:
-          PLAYWRIGHT_VERSION: '1.63.0'
       - run: npm run smoke
       - name: Upload screenshots
         if: ${{ !cancelled() }}
@@ -43,9 +44,39 @@ jobs:
           path: test-results/
           if-no-files-found: warn
 
+  # Each test starts its own server and Vite allows one per checkout, so they run on separate machines.
+  features:
+    name: Test ${{ matrix.test }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [city, bike-share-docks, touch-controls]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install Playwright Chromium
+        run: |
+          npm install -g "playwright@$PLAYWRIGHT_VERSION"
+          playwright install --with-deps --only-shell chromium
+      - run: node tests/${{ matrix.test }}.mjs
+      - name: Upload results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: warn
+
   deploy:
     name: Deploy to GitHub Pages
-    needs: test
+    needs: [test, features]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15

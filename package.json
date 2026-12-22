@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview --port 4173",
     "smoke": "node tests/smoke.mjs",
-    "docks": "node tests/bike-share-docks.mjs"
+    "docks": "node tests/bike-share-docks.mjs",
+    "keyboard": "node tests/keyboard.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"

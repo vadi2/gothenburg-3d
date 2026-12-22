@@ -311,7 +311,9 @@ async function build(ctx) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(t, 3));
     g.computeBoundingSphere();
     verts += t.length / 3;
-    group.add(new THREE.LineSegments(g, wireMat));
+    const wires = new THREE.LineSegments(g, wireMat);
+    wires.userData.maxDist = 700; // faded to under a tenth by then
+    group.add(wires);
   }
 
   const steel = new THREE.MeshLambertMaterial({ color: '#4d5a55' });
