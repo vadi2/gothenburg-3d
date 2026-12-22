@@ -120,12 +120,17 @@ export default {
       else if (roofStyle === ROOF_FLAT) roofCol.set('#5e6266').offsetHSL(0, 0, (j - 0.5) * 0.08);
       else { const pal = roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF; roofCol.set(pal[Math.floor(j2 * pal.length)]); }
 
-      // Sit the building on the lowest terrain point under it.
-      let base = Infinity;
-      for (let i = 0; i < outer.length; i += 2) base = Math.min(base, ctx.heightAt(outer[i], -outer[i + 1]));
-      if (!isFinite(base)) base = 0;
-      base += mh;
-      const bottom = base - (mh ? 0 : 0.5);
+      // The street door sits near the uphill side so no floor is buried; the walls run down to the lowest
+      // corner as a stone basement. On steep sites the lift is limited, so roofs don't tower over the hill.
+      let lo = Infinity, hi = -Infinity;
+      for (let i = 0; i < outer.length; i += 2) {
+        const y = ctx.heightAt(outer[i], -outer[i + 1]);
+        if (y < lo) lo = y; if (y > hi) hi = y;
+      }
+      if (!isFinite(lo) || !isFinite(hi)) lo = hi = 0;
+      const drop = hi - lo;
+      const base = lo + (h < 3 ? 0 : drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)) + mh;
+      const bottom = mh ? base : lo - 0.5;
       const eaves = roof.eaves, yE = base + eaves;
       // Churches get a single row of tall windows (two in towers).
       const floors = style === CHURCH ? (eaves > 18 ? 2 : 1) : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
@@ -575,8 +580,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   // ---- windows
   float bay = style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
   float bays = floor(L / bay + 0.25);
-  bool ground = v < g0;
-  if (style != 0 && bays > 0.5 && v < H && !(raised && L < 1.5)) {
+  bool ground = v < g0;                         // v < 0 is the basement on a slope
+  if (style != 0 && bays > 0.5 && v > -0.1 && v < H && !(raised && L < 1.5)) {
     float bw = L / bays, cu = u / bw;
     float bi = floor(cu);
     float fl = ground ? 0.0 : 1.0 + floor((v - g0) / fh);
@@ -660,7 +665,10 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     // White corner boards.
     c = mix(c, vec3(0.8, 0.78, 0.72), fCov(min(u, L - u) - 0.14, px.x) * (1.0 - smoothstep(0.2, 0.8, px.x)));
   }
-  if (!raised && style != 5) c = mix(c, vec3(0.2, 0.195, 0.185), fCov(v - 0.42, px.y));
+  if (!raised && (style != 5 || v < 0.0)) {
+    vec3 stone = v < 0.0 ? fBricks(vec3(0.27, 0.26, 0.24), p, vec2(0.9, 0.42), 0.03, px) : vec3(0.2, 0.195, 0.185);
+    c = mix(c, stone, fCov(v - 0.42, px.y));
+  }
   // Grime and bounce-light falloff towards the pavement.
   return c * mix(0.8, 1.0, smoothstep(0.0, 3.5, v));
 }
