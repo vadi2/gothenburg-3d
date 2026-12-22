@@ -34,6 +34,7 @@ export function findPassages(buildings, segments) {
   const box = new Float64Array(buildings.length * 4);
   const key = (i, k) => ((i + N / 2) & (N - 1)) * N + ((k + N / 2) & (N - 1));
   buildings.forEach((b, bi) => {
+    if (b.open) return; // a roof on posts, see canopies.js
     const p = b.r[0];
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (let i = 0; i < p.length; i += 2) {
