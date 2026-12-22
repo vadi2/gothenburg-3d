@@ -1,0 +1,236 @@
+// What tram and train tracks lie in where they leave the carriageway (T11): grass, setts or ballast with sleepers.
+// In a street the asphalt is the track bed, so nothing is drawn there. Built after `ready`, a few ms at a time.
+import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
+import { ROAD_WIDTH } from './roads.js';
+
+const STEP = 3;         // m between the places where the surroundings are looked at
+const TOP = 0.19;       // m above the ground; the rails (roads.js, terrain-drape.js) lie at 0.24
+const SHOULDER = 0.35;  // m of sloping edge
+const BEND = 0.03;      // m the ground may bend away before a bed needs another cross-section
+const TILE = 200, REACH = 700;
+const NONE = -1, BALLAST = 0, GRASS = 1, SETTS = 2;
+const LAWN = new Set(['grass', 'park', 'garden', 'recreation_ground', 'village_green', 'meadow', 'green', 'flowerbed']);
+const SQUARE = new Set(['pedestrian', 'plaza']);
+const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
+const HALF = { tram: 1.5, standard_gauge: 2.1, unknown: 1.9, narrow_gauge: 1 };
+
+export default {
+  name: 'track-beds',
+  order: 45,
+  init(ctx) {
+    let started = false;
+    ctx.onUpdate(() => {
+      if (started) return;
+      started = true;
+      build(ctx).catch((err) => {
+        console.error('[feature track-beds]', err);
+        window.__game?.errors.push(`track-beds: ${err.message}`);
+      });
+    });
+  },
+};
+
+async function build(ctx) {
+  const { THREE } = ctx;
+  // Slice length follows the frame time: 5 ms at 60 fps, more on slow machines so it still finishes soon.
+  let start = performance.now(), lastFrame = start, budget = 5, done = false;
+  ctx.onUpdate(() => {
+    if (done) return;
+    const now = performance.now();
+    budget = Math.min(100, Math.max(5, (now - lastFrame) * 0.2));
+    lastFrame = now;
+  });
+  const pause = () => new Promise((r) => setTimeout(() => { start = performance.now(); r(); }, 0));
+  const rest = async () => { if (performance.now() - start > budget) await pause(); };
+
+  const [{ segments }, { landuse }] = await Promise.all([ctx.load('roads'), ctx.load('landuse')]);
+  const H = ctx.groundAt ?? ctx.heightAt;
+  const areas = new Grid(60);
+  for (const a of landuse) {
+    const kind = LAWN.has(a.c) ? GRASS : SQUARE.has(a.c) ? SETTS : NONE;
+    if (kind === NONE) continue;
+    const ring = flatToXZArray(a.r[0]), b = ringBounds(ring);
+    areas.insert({ kind, ring, holes: a.r.slice(1).map(flatToXZArray) }, b.minx, b.minz, b.maxx, b.maxz);
+    await rest();
+  }
+  const roads = new Grid(20), places = tramPlaces(ctx);
+  for (const s of segments) {
+    if (s.t !== 'road' || s.tu || s.br) continue; // a bridge passes above the track
+    const p = flatToXZArray(s.p), walk = WALK.has(s.c), r = (walk ? 2.6 : (ROAD_WIDTH[s.c] ?? 4) / 2 + 0.6);
+    for (let i = 0; i < p.length - 2; i += 2) {
+      roads.insert({ walk, r, p, i }, Math.min(p[i], p[i + 2]) - r, Math.min(p[i + 1], p[i + 3]) - r, Math.max(p[i], p[i + 2]) + r, Math.max(p[i + 1], p[i + 3]) + r);
+    }
+    await rest();
+  }
+
+  const kindAt = ({ x, z, nx, nz }, tram) => {
+    let kind = BALLAST;
+    for (const { walk, r, p, i } of roads.at(x, z)) {
+      if (distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]) > r * r) continue;
+      if (!walk) return NONE;
+      const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1];
+      if (Math.abs(dx * nx + dz * nz) < 0.4 * Math.hypot(dx, dz)) continue; // runs beside the track, not across
+      kind = SETTS;
+    }
+    if (!tram) return kind;
+    for (const s of places.at(x, z)) if ((s.x - x) ** 2 + (s.z - z) ** 2 < s.r ** 2) { if (s.kind === NONE) return NONE; kind = SETTS; }
+    if (kind === SETTS) return kind;
+    for (const a of areas.at(x, z)) {
+      if (a.kind > kind && pointInRing(x, z, a.ring) && !a.holes.some((h) => pointInRing(x, z, h))) kind = a.kind;
+    }
+    return kind;
+  };
+
+  const tiles = new Map(), metres = [0, 0, 0];
+  let track = 0;
+  for (const s of segments) {
+    if (s.t !== 'rail' || s.tu || s.br || ctx.bridges?.owns(s)) continue;
+    const half = HALF[s.c] ?? 1.9, lift = TOP - (track++ % 4) * 0.006; // neighbours overlap at switches
+    const pts = sections(flatToXZArray(s.p));
+    const kinds = pts.map((q) => kindAt(q, s.c === 'tram'));
+    // A single odd one out is noise in the map, not another surface.
+    for (let i = 1; i < kinds.length - 1; i++) if (kinds[i - 1] === kinds[i + 1] && kinds[i] !== SETTS) kinds[i] = kinds[i - 1];
+    for (let i = 0; i < pts.length - 1;) {
+      let j = i + 1;
+      const kind = kinds[i];
+      if (kind === NONE) { i = j; continue; }
+      while (j < pts.length - 1 && kinds[j] === kind && straight(pts, i, j + 1, H)) j++;
+      metres[kind] += pts[j].d - pts[i].d;
+      quad(tiles, pts[i], pts[j], half, lift, kind, H);
+      i = j;
+    }
+    await rest();
+  }
+
+  const material = bedMaterial(THREE), group = new THREE.Group();
+  group.name = 'track-beds';
+  let tris = 0;
+  for (const t of tiles.values()) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(t.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(t.nor, 3));
+    g.setAttribute('bed', new THREE.Float32BufferAttribute(t.bed, 3));
+    g.setIndex(t.idx);
+    const m = new THREE.Mesh(g, material);
+    m.receiveShadow = true;
+    m.matrixAutoUpdate = false;
+    m.userData.maxDist = REACH;
+    group.add(m);
+    tris += t.idx.length / 3;
+    await rest();
+  }
+  ctx.scene.add(group);
+  ctx.stats.trackBeds = { ballastM: Math.round(metres[BALLAST]), grassM: Math.round(metres[GRASS]), settsM: Math.round(metres[SETTS]), triangles: tris };
+  ctx.mark('trackBedsBuilt');
+  done = true;
+}
+
+/** Points every STEP metres or less along a track, with the sideways direction (mitred, so beds join). */
+function sections(p) {
+  const out = [];
+  let d = 0;
+  for (let i = 0; i < p.length - 2; i += 2) {
+    const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz);
+    if (l < 0.05) continue;
+    const n = Math.ceil(l / STEP);
+    for (let k = 0; k < n; k++) out.push({ x: p[i] + (dx * k) / n, z: p[i + 1] + (dz * k) / n, d: d + (l * k) / n, nx: -dz / l, nz: dx / l });
+    d += l;
+    if (i >= p.length - 4) out.push({ x: p[i + 2], z: p[i + 3], d, nx: -dz / l, nz: dx / l });
+  }
+  const dir = out.map((q) => [q.nx, q.nz]);
+  for (let i = 1; i < out.length - 1; i++) {
+    const x = dir[i - 1][0] + dir[i][0], z = dir[i - 1][1] + dir[i][1], l2 = x * x + z * z;
+    if (l2 > 1) { out[i].nx = (2 * x) / l2; out[i].nz = (2 * z) / l2; }
+  }
+  return out;
+}
+
+/** Can one flat piece reach from section i to j without leaving the track or the ground? */
+function straight(pts, i, j, H) {
+  const a = pts[i], b = pts[j];
+  if (b.d - a.d > 40) return false;
+  const ha = H(a.x, a.z), hb = H(b.x, b.z);
+  for (let k = i + 1; k < j; k++) {
+    const q = pts[k], t = (q.d - a.d) / (b.d - a.d);
+    if (Math.abs(a.x + (b.x - a.x) * t - q.x) + Math.abs(a.z + (b.z - a.z) * t - q.z) > 0.04) return false;
+    if (Math.abs(ha + (hb - ha) * t - H(q.x, q.z)) > BEND) return false;
+  }
+  return true;
+}
+
+function quad(tiles, a, b, half, lift, kind, H) {
+  const key = Math.floor(a.x / TILE) + ',' + Math.floor(a.z / TILE);
+  let t = tiles.get(key);
+  if (!t) tiles.set(key, (t = { pos: [], nor: [], bed: [], idx: [] }));
+  const v = t.pos.length / 3;
+  for (const q of [a, b]) {
+    for (const [u, y] of [[-half, 0], [SHOULDER - half, lift], [half - SHOULDER, lift], [half, 0]]) {
+      const x = q.x + q.nx * u, z = q.z + q.nz * u;
+      t.pos.push(x, H(x, z) + y, z);
+      const tilt = y ? 0 : Math.sign(u) * 0.35;
+      t.nor.push(q.nx * tilt, 0.94, q.nz * tilt);
+      t.bed.push(u, q.d, kind);
+    }
+  }
+  for (let k = 0; k < 3; k++) t.idx.push(v + k, v + k + 1, v + k + 4, v + k + 1, v + k + 5, v + k + 4);
+}
+
+/** One material for all three surfaces; the pattern fades to its average colour where it gets finer than a pixel. */
+function bedMaterial(THREE) {
+  const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 bed; varying vec3 vBed; varying vec2 vAt;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBed = bed; vAt = position.xz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vBed; varying vec2 vAt;
+float bedHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float bedNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f);
+  return mix(mix(bedHash(i), bedHash(i + vec2(1, 0)), f.x), mix(bedHash(i + vec2(0, 1)), bedHash(i + 1.0), f.x), f.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+{
+  vec2 at = mod(vAt, 512.0);
+  float px = max(length(fwidth(vBed.xy)), 1e-4), broad = bedNoise(at * 0.35);
+  float fine = clamp(1.4 - px / 0.05, 0.0, 1.0), mid = clamp(1.4 - px / 0.22, 0.0, 1.0);
+  float u = abs(vBed.x), rail = 1.0 - smoothstep(0.05, 0.3, abs(u - 0.72));
+  vec3 c;
+  if (vBed.z < 0.5) {
+    float stone = mix(0.5, bedHash(floor(at / 0.055)), fine);
+    c = mix(vec3(0.20, 0.185, 0.165), vec3(0.34, 0.325, 0.30), stone * 0.7 + broad * 0.3);
+    c = mix(c, vec3(0.20, 0.13, 0.085), rail * 0.35);
+    float v = abs(fract(vBed.y / 0.65) - 0.5) * 0.65;
+    float sleeper = mix(0.38, 1.0 - smoothstep(0.115, 0.135, v), mid) * (1.0 - smoothstep(1.22, 1.26, u));
+    c = mix(c, vec3(0.40, 0.385, 0.36), sleeper * 0.8);
+  } else if (vBed.z < 1.5) {
+    float blade = mix(0.5, bedNoise(at * 14.0), fine);
+    c = mix(vec3(0.135, 0.215, 0.07), vec3(0.27, 0.35, 0.13), blade * 0.55 + broad * 0.45);
+    c = mix(c, vec3(0.19, 0.16, 0.10), rail * 0.6);
+  } else {
+    vec2 q = vec2(vBed.x / 0.14, vBed.y / 0.2); q.y += 0.5 * mod(floor(q.x), 2.0);
+    vec2 e = abs(fract(q) - 0.5);
+    float joint = mix(0.25, max(smoothstep(0.40, 0.47, e.x), smoothstep(0.42, 0.48, e.y)), fine);
+    c = mix(vec3(0.27, 0.262, 0.25), vec3(0.40, 0.385, 0.365), mix(0.5, bedHash(floor(q)), fine) * 0.7 + broad * 0.3);
+    c = mix(c, vec3(0.15, 0.145, 0.135), joint * 0.7);
+  }
+  diffuseColor.rgb = c;
+}`);
+  };
+  return m;
+}
+
+/** Discs along the tram network: paving where people cross the tracks at stops, nothing on top of tunnels. */
+function tramPlaces(ctx) {
+  const g = new Grid(20);
+  const add = (e, s, r, kind) => {
+    let k = 0;
+    while (k < e.cum.length - 2 && e.cum[k + 1] < s) k++;
+    const t = (s - e.cum[k]) / (e.cum[k + 1] - e.cum[k] || 1), p = e.pts;
+    const x = p[2 * k] + (p[2 * k + 2] - p[2 * k]) * t, z = p[2 * k + 1] + (p[2 * k + 3] - p[2 * k + 1]) * t;
+    g.insert({ x, z, r, kind }, x - r, z - r, x + r, z + r);
+  };
+  for (const e of ctx.trams?.network.edges || []) {
+    for (const { s } of e.stops) add(e, Math.max(0, s - 16), 22, SETTS); // a tram stands with its nose at s
+    if (e.tunnel) for (let s = e.tunnel[0]; s <= e.tunnel[1]; s += 3) add(e, s, 3, NONE);
+  }
+  return g;
+}
