@@ -322,12 +322,10 @@ function createMeshes(ctx, tiles, total) {
     // Leaves let sunlight through, so the shaded side of a crown is green instead of black.
     // Up close, break the facets into sprays of lighter and darker leaves.
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${morph ? '' : 'varying vec4 vLeaf;'}`)
+      .replace('#include <common>', `#include <common>\n${morph ? '' : LEAVES}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        ${morph ? '' : `vec3 lp = vLeaf.xyz * 5.0;
-        lp += 1.4 * sin(lp.zxy * 0.7);
-        float spray = sin(lp.x) * sin(lp.y * 1.2) + 0.6 * sin(lp.z * 1.9 + lp.x) * sin(lp.y * 2.3);
-        diffuseColor.rgb *= 1.0 + vLeaf.w * 0.2 * spray;`}`)
+        ${morph ? '' : `float leafFade = vLeaf.w * smoothstep(0.7, 0.2, fwidth(vLeaf.x) + fwidth(vLeaf.y) + fwidth(vLeaf.z));
+        if (leafFade > 0.0) diffuseColor.rgb *= 1.0 + leafFade * (0.3 * clump(vLeaf.xyz * 3.1) + 0.24 * clump(vLeaf.zxy * mat3(0.8, 0.6, 0.0, -0.48, 0.64, 0.6, 0.36, -0.48, 0.8) * 5.3));`}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         #if NUM_DIR_LIGHTS > 0
           reflectedLight.indirectDiffuse += ${morph ? '0.24' : '0.3 * vLeaf.w'} * directionalLights[0].color * BRDF_Lambert(diffuseColor.rgb);
@@ -408,6 +406,14 @@ const LEAF = ['#5f8a3a', '#86a850', '#3c6040'];
 const BARK = ['#5d4c3c', '#dcd9cf', '#54422f'];
 /** Darker towards the bottom of the crown, as if shaded by the leaves above. */
 const crownShade = (y, y0, y1) => 0.8 + 0.34 * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
+
+/** Leaf clumps: one jittered blob per grid cell, each a little lighter or darker, with shade in the gaps. About -0.6..0.8. */
+const LEAVES = `varying vec4 vLeaf;
+float clump(vec3 p) {
+  vec3 c = floor(p), h = fract(sin(vec3(dot(c, vec3(12.7, 31.1, 7.4)), dot(c, vec3(26.9, 18.3, 24.6)), dot(c, vec3(11.3, 27.1, 12.4)))) * 437.5);
+  float d = length(p - c - 0.3 - 0.4 * h);
+  return smoothstep(0.55, 0.2, d) * (0.6 + 0.8 * h.x) - 0.6;
+}`;
 
 /** Detailed models of all three species in one geometry (metres), tagged by aSpecies; aCrown is 1 on foliage. */
 function nearGeometry(THREE) {
