@@ -7,6 +7,7 @@
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { ROAD_WIDTH } from './roads.js';
+import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 
 // speed: m/s, density: vehicles per metre of lane, rank: used to prefer the bigger road at junctions.
 const CLASS = {
@@ -25,14 +26,13 @@ const ACCEL = 2.2, BRAKE = 3, MIN_GAP = 2;
 const LANE_CAPACITY_GAP = 14;            // metres kept free around a newly placed vehicle
 const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-details.js
 const BUILD_BUDGET_MS = 6;               // per frame, while the lane network is being built
+const NEAR = 42, MAX_NEAR = 48;           // metres within which vehicles get their detailed model, and how many at most
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
-const TYPES = [
-  { name: 'hatch', length: 4.1, width: 1.78, wheel: 0.32, share: 0.42, build: buildCar(4.1, 1.78, 1.47, false) },
-  { name: 'estate', length: 4.8, width: 1.86, wheel: 0.32, share: 0.42, build: buildCar(4.8, 1.86, 1.5, true) },
-  { name: 'van', length: 5.4, width: 2.0, wheel: 0.35, share: 0.16, build: buildVan },
-  { name: 'bus', length: 12, width: 2.55, wheel: 0.48, share: 0, build: buildBus },
-];
+const TYPES = Object.entries({ hatch: 0.42, estate: 0.42, van: 0.16, bus: 0 }).map(([name, share]) => {
+  const spec = SPECS[name];
+  return { name, share, spec, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] };
+});
 const BUS = TYPES[3];
 const PAINT = ['#e9eaea', '#e9eaea', '#24272b', '#24272b', '#6d7278', '#6d7278', '#a9adb1', '#a9adb1', '#2a4468', '#7d1f1f', '#3d4a3c', '#b8a98c'];
 const BUS_PAINT = ['#2f8f83', '#e6e2d6', '#c9862b'];
@@ -99,7 +99,7 @@ export default {
         paint: new ctx.THREE.Color(paint[Math.floor(random() * paint.length)]),
         x: p.x, y: 0, z: p.z, heading: null, pitch: 0, tilt: 0, braking: 0,
         held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
-        roll: random() * 6, blink: 0, grow: anywhere ? 1 : 0,
+        roll: random() * 6, blink: 0, steer: 0, looks: random(), grow: anywhere ? 1 : 0,
         bikeWait: 0, squeeze: 0, dodge: 0,               // dodge: metres to the right of the normal path
       };
       insertVehicle(lane, v);
@@ -381,7 +381,14 @@ export default {
       if (l > 0.2) {
         const h = Math.atan2(dx, dz);
         if (v.heading === null) v.heading = h;
-        else v.heading += wrap(h - v.heading) * Math.min(1, dt * 9);
+        else {
+          const turn = wrap(h - v.heading) * Math.min(1, dt * 9);
+          v.heading += turn;
+          if (v.speed > 0.5 && dt > 0) { // the front wheels point where the curve asks for
+            const want = Math.max(-0.6, Math.min(0.6, Math.atan((turn / (v.speed * dt)) * v.type.wheelbase)));
+            v.steer += (want - v.steer) * Math.min(1, dt * 6);
+          }
+        }
         v.pitch = -Math.atan2(ya - yb, l);
       } else if (v.heading === null) v.heading = 0;
       const cos = Math.cos(v.heading), sin = Math.sin(v.heading);
@@ -879,7 +886,7 @@ function reversed(xz) {
   return out;
 }
 
-// ====================================================================== models: one draw call per type
+// ====================================================================== drawing: per type one mesh for vehicles close by, one for the rest
 
 /** The patch of road in front of each vehicle that its headlights light up. One draw call, only when dark. */
 function createBeams(ctx) {
@@ -907,83 +914,138 @@ function createBeams(ctx) {
   return m;
 }
 
-function createFleet(ctx) {
-  const { THREE } = ctx;
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true });
-  // part: see PAINTED etc. below. motion (per vehicle): brake 0..1, wheel angle, indicator -1/0/1.
-  const night = ctx.sky?.uniforms?.night ?? { value: 0 };
+
+/** Adds what the vehicle parts do (paint, lamps, wheels, people) and what lacquer and glass reflect to a Lambert material. */
+function vehicleShader(material, night, glass) {
+  const define = Object.entries(PART).map(([k, v]) => `#define P_${k} ${v}`).join('\n');
   material.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = night;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float part;\nattribute vec2 hub;\nattribute vec3 motion;\nvarying float vGloss;\nvarying vec3 vLamp;\nuniform float uNight;')
-      .replace('#include <color_vertex>', `#include <color_vertex>
-        vGloss = part == 3.0 ? 0.0 : 1.0;
-        vLamp = vec3(0.0); // light given off, on top of what the sun and sky do
-        if (part == 6.0) vLamp = vec3(1.0, 0.9, 0.7) * 1.6 * uNight;
-        if (part == 2.0) vLamp = vec3(0.9, 0.03, 0.02) * (0.35 * uNight + (0.25 + 0.6 * uNight) * motion.x);
-        if (part == 4.0) vLamp = vec3(1.0, 0.4, 0.03) * (motion.z > 0.5 ? 0.3 + 0.7 * uNight : 0.0);
-        if (part == 5.0) vLamp = vec3(1.0, 0.4, 0.03) * (motion.z < -0.5 ? 0.3 + 0.7 * uNight : 0.0);
-        if (part == 7.0) vLamp = (color.r > 0.5 ? vec3(1.0, 0.45, 0.05) : vec3(0.5, 0.42, 0.28)) * uNight;
-        if (part != 1.0) vColor.rgb = color.rgb;
-        if (part == 2.0) vColor.rgb *= 0.35 + 2.2 * motion.x;
-        if (part == 4.0) vColor.rgb *= motion.z > 0.5 ? 2.5 : 0.3;
-        if (part == 5.0) vColor.rgb *= motion.z < -0.5 ? 2.5 : 0.3;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
-        if (part == 3.0) {
+      .replace('#include <common>', `#include <common>
+        ${define}
+        attribute float part;
+        attribute vec3 hub;
+        attribute vec4 motion; // brake lights 0..1, wheel angle, indicator -1/0/1, steering angle
+        attribute float looks; // random number per vehicle: who drives it
+        varying float vGloss;
+        varying vec3 vLamp;
+        uniform float uNight;
+        int P;
+        vec3 spin(vec3 v) {
+          if (P != P_WHEEL && P != P_STEERED_WHEEL) return v;
           float c = cos(motion.y), s = sin(motion.y);
-          vec2 d = transformed.yz - hub;
-          transformed.yz = hub + vec2(c * d.x - s * d.y, s * d.x + c * d.y);
-        }`);
-    // Lacquer and glass mirror the sky. Using the hemisphere light keeps it right at night and in rain.
+          v.yz = vec2(c * v.y - s * v.z, s * v.y + c * v.z);
+          if (P == P_STEERED_WHEEL) { c = cos(motion.w); s = sin(motion.w); v.xz = vec2(c * v.x + s * v.z, c * v.z - s * v.x); }
+          return v;
+        }`)
+      .replace('#include <color_vertex>', `#include <color_vertex>
+        P = int(part + 0.5);
+        vGloss = P == P_PAINTED ? 1.0 : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? 1.3 : P == P_FIXED ? 0.25 : 0.0;
+        vLamp = vec3(0.0); // light given off, on top of what the sun and sky do
+        if (P != P_PAINTED) vColor.rgb = color.rgb;
+        if (P == P_HEADLIGHT) vLamp = vec3(1.0, 0.95, 0.85) * (0.12 + 1.6 * uNight);
+        if (P == P_BRAKE_LIGHT) { vLamp = vec3(0.9, 0.03, 0.02) * (0.35 * uNight + (0.45 + 0.6 * uNight) * motion.x); vColor.rgb *= 0.6 + 1.8 * motion.x; }
+        if (P == P_BLINK_RIGHT || P == P_BLINK_LEFT) {
+          bool on = P == P_BLINK_RIGHT ? motion.z > 0.5 : motion.z < -0.5;
+          vLamp = vec3(1.0, 0.4, 0.03) * (on ? 0.5 + 0.7 * uNight : 0.0); vColor.rgb *= on ? 2.0 : 0.35;
+        }
+        if (P == P_LIT) vLamp = (color.r > 0.5 ? vec3(1.0, 0.45, 0.05) : vec3(0.5, 0.42, 0.28)) * uNight;
+        if (P == P_LIT_CABIN) vLamp = (color.rgb + 0.04) * vec3(1.0, 0.86, 0.6) * uNight;
+        float who = fract(looks + hub.x * 0.37 + hub.z * 0.231);
+        if (P == P_SHIRT) {
+          float k = fract(who * 37.0);
+          vColor.rgb = k < 0.2 ? vec3(0.03, 0.04, 0.07) : k < 0.4 ? vec3(0.32, 0.33, 0.34) : k < 0.55 ? vec3(0.05, 0.12, 0.28) : k < 0.7 ? vec3(0.36, 0.05, 0.05) : k < 0.85 ? vec3(0.09, 0.16, 0.1) : vec3(0.6, 0.55, 0.45);
+        }
+        if (P == P_SKIN) vColor.rgb = mix(vec3(0.72, 0.44, 0.31), vec3(0.16, 0.08, 0.045), pow(fract(who * 91.0), 2.5));
+        if (P == P_HAIR) { float k = fract(who * 53.0); vColor.rgb = k < 0.35 ? vec3(0.03, 0.02, 0.015) : k < 0.65 ? vec3(0.12, 0.06, 0.03) : k < 0.85 ? vec3(0.42, 0.28, 0.12) : vec3(0.42); }`)
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = spin(objectNormal);')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = hub + spin(transformed - hub);');
+    // Lacquer and glass mirror their surroundings: sky above, a band of houses at the horizon, asphalt below. The hemisphere
+    // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vGloss;\nvarying vec3 vLamp;')
       .replace('#include <opaque_fragment>', `
         outgoingLight += vLamp;
         #if NUM_HEMI_LIGHTS > 0
-          vec3 eye = normalize(vViewPosition);
-          float fresnel = 0.02 + 0.4 * pow(1.0 - saturate(dot(normal, eye)), 4.0);
-          outgoingLight += vGloss * fresnel * RECIPROCAL_PI * getHemisphereLightIrradiance(hemisphereLights[0], reflect(-eye, normal));
+          vec3 eye = normalize(vViewPosition), away = reflect(-eye, normal);
+          float up = dot(away, hemisphereLights[0].direction);
+          vec3 sky = hemisphereLights[0].skyColor, ground = hemisphereLights[0].groundColor;
+          vec3 mirrored = mix(ground * 0.35, mix(ground, sky, 0.35) * 0.45, smoothstep(-0.12, 0.02, up));
+          mirrored = mix(mirrored, sky * (1.0 - 0.3 * up), smoothstep(0.22, 0.42, up));
+          float fresnel = 0.09 + 0.75 * pow(1.0 - saturate(dot(normal, eye)), 5.0);
+          vec3 shine = vGloss * fresnel * RECIPROCAL_PI * mirrored;
+          #if NUM_DIR_LIGHTS > 0
+            float facing = saturate(dot(normal, directionalLights[0].direction));
+            float full = dot(directionalLights[0].color * diffuseColor.rgb, vec3(RECIPROCAL_PI)) * facing;
+            float sunlit = saturate(dot(reflectedLight.directDiffuse, vec3(1.0)) / max(full, 1e-4));
+            shine += vGloss * sunlit * directionalLights[0].color * 0.5 * pow(saturate(dot(away, directionalLights[0].direction)), 350.0);
+          #endif
+          outgoingLight += shine;
+          ${glass ? 'diffuseColor.a = saturate(diffuseColor.a + 3.0 * max(shine.g, vLamp.g * 0.02));' : ''}
         #endif
         #include <opaque_fragment>`);
   };
-  const meshes = new Map();
-  for (const type of TYPES) {
-    const g = type.build(new ModelBuilder()).geometry(THREE);
-    const motion = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 3), 3);
-    motion.setUsage(THREE.DynamicDrawUsage);
-    g.setAttribute('motion', motion);
-    const m = new THREE.InstancedMesh(g, material, MAX_VEHICLES);
-    m.name = `traffic-${type.name}`;
+  return material;
+}
+
+function createFleet(ctx) {
+  const { THREE } = ctx;
+  const night = ctx.sky?.uniforms?.night ?? { value: 0 };
+  const paint = vehicleShader(new THREE.MeshLambertMaterial({ name: 'vehicle', vertexColors: true }), night, false);
+  const pane = vehicleShader(new THREE.MeshLambertMaterial({ name: 'vehicle-glass', vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false }), night, true);
+  pane.customProgramCacheKey = () => 'vehicle-glass';
+  const all = [];
+  const mesh = (name, geometry, material, room) => {
+    for (const [k, size] of [['motion', 4], ['looks', 1]]) geometry.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(room * size), size).setUsage(THREE.DynamicDrawUsage));
+    const m = new THREE.InstancedMesh(geometry, material, room);
+    m.name = name;
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     m.setColorAt(0, new THREE.Color(1, 1, 1)); // allocate before the first compile
     m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     m.count = 0;
     m.frustumCulled = false; // instances surround the player
-    m.castShadow = true;
+    m.castShadow = material === paint;
+    m.receiveShadow = true;
     ctx.scene.add(m);
-    meshes.set(type, m);
+    all.push(m);
+    return m;
+  };
+  const models = new Map();
+  for (const type of TYPES) {
+    const far = buildVehicle(THREE, type.spec, false), near = buildVehicle(THREE, type.spec, true);
+    models.set(type, {
+      far: [mesh(`traffic-${type.name}`, far.body, paint, MAX_VEHICLES)],
+      near: [mesh(`traffic-${type.name}-near`, near.body, paint, MAX_NEAR), mesh(`traffic-${type.name}-glass`, near.glass, pane, MAX_NEAR)],
+    });
   }
   const beams = createBeams(ctx);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ');
   const pos = new THREE.Vector3(), size = new THREE.Vector3(), shift = new THREE.Matrix4();
   return {
     draw(vehicles) {
-      for (const m of meshes.values()) m.count = 0;
-      const dark = beams.visible = night.value > 0.05;
+      for (const m of all) m.count = 0;
+      const dark = beams.visible = night.value > 0.05, eye = ctx.camera.position;
       beams.material.opacity = 0.5 * night.value;
       beams.count = 0;
       for (const v of vehicles) {
-        const m = meshes.get(v.type), i = m.count++;
+        const { near, far } = models.get(v.type);
+        const close = Math.hypot(v.x - eye.x, v.y - eye.y, v.z - eye.z) < NEAR + v.type.length / 2 && near[0].count < MAX_NEAR;
         R.set(v.pitch, v.heading, v.tilt);
-        m.setMatrixAt(i, M.compose(pos.set(v.x, v.y, v.z), Q.setFromEuler(R), size.setScalar(Math.max(v.grow, 0.01))));
+        M.compose(pos.set(v.x, v.y, v.z), Q.setFromEuler(R), size.setScalar(Math.max(v.grow, 0.01)));
+        for (const m of close ? near : far) {
+          const i = m.count++;
+          m.setMatrixAt(i, M);
+          m.setColorAt(i, v.paint);
+          m.geometry.attributes.motion.setXYZW(i, v.braking, v.roll, v.blink, v.steer);
+          m.geometry.attributes.looks.setX(i, v.looks);
+        }
         if (dark) beams.setMatrixAt(beams.count++, M.multiply(shift.makeTranslation(0, 0.07, v.type.length / 2)));
-        m.setColorAt(i, v.paint);
-        m.geometry.attributes.motion.setXYZ(i, v.braking, v.roll, v.blink);
       }
-      for (const m of meshes.values()) {
+      for (const m of all) {
         if (!m.count) continue;
-        for (const [a, n] of [[m.instanceMatrix, 16], [m.instanceColor, 3], [m.geometry.attributes.motion, 3]]) {
-          a.clearUpdateRanges(); a.addUpdateRange(0, m.count * n); a.needsUpdate = true;
+        const { motion, looks } = m.geometry.attributes;
+        for (const a of [m.instanceMatrix, m.instanceColor, motion, looks]) {
+          a.clearUpdateRanges(); a.addUpdateRange(0, m.count * a.itemSize); a.needsUpdate = true;
         }
       }
       if (beams.count) {
@@ -992,113 +1054,4 @@ function createFleet(ctx) {
       }
     },
   };
-}
-
-const PAINTED = 1, BRAKE_LIGHT = 2, WHEEL = 3, BLINK_RIGHT = 4, BLINK_LEFT = 5, HEADLIGHT = 6, LIT = 7; // 0 = fixed colour
-const GLASS = 0x1a2329, RUBBER = 0x141416, TRIM = 0x26282b, HUB = 0x9a9da0, LAMP = 0xfff4d8, RED = 0xb0120c, PLATE = 0xe8e8e2, AMBER = 0xff8a10, SPOKE = 0x3a3c3f;
-
-/** Collects flat-shaded triangles. Models face +z, stand on y = 0, x = left. */
-class ModelBuilder {
-  pos = []; col = []; part = []; hub = []; centre = [0, 0];
-  tri(a, b, c, hex, part) {
-    this.pos.push(...a, ...b, ...c);
-    for (let i = 0; i < 3; i++) { this.col.push(hex); this.part.push(part); this.hub.push(...this.centre); }
-  }
-  quad(a, b, c, d, hex, part) { this.tri(a, b, c, hex, part); this.tri(a, c, d, hex, part); }
-  /** Box whose top may be smaller than its bottom. bottom/top: [zBack, zFront, width, y]. */
-  frustum(bottom, top, hex, part = 0) {
-    const [b0, b1, bw, by] = bottom, [t0, t1, tw, ty] = top, b = bw / 2, t = tw / 2;
-    const A = [-b, by, b1], B = [b, by, b1], C = [b, by, b0], D = [-b, by, b0];
-    const E = [-t, ty, t1], F = [t, ty, t1], G = [t, ty, t0], H = [-t, ty, t0];
-    this.quad(A, B, F, E, hex, part); this.quad(B, C, G, F, hex, part);
-    this.quad(C, D, H, G, hex, part); this.quad(D, A, E, H, hex, part);
-    this.quad(E, F, G, H, hex, part); this.quad(D, C, B, A, hex, part);
-    return this;
-  }
-  box(x, y, z, w, h, l, hex, part = 0) {
-    const n = this.pos.length;
-    this.frustum([z - l / 2, z + l / 2, w, y - h / 2], [z - l / 2, z + l / 2, w, y + h / 2], hex, part);
-    for (let i = n; i < this.pos.length; i += 3) this.pos[i] += x;
-    return this;
-  }
-  wheels(halfTrack, zs, r) {
-    const N = 10, w = 0.22;
-    for (const z of zs) for (const s of [-1, 1]) {
-      this.centre = [r, z];
-      const o = s * halfTrack, i = s * (halfTrack - w);
-      for (let k = 0; k < N; k++) {
-        const p = (x, a, q) => [x, r + Math.sin(a) * q, z + Math.cos(a) * q];
-        const a0 = (k / N) * 2 * Math.PI * -s, a1 = ((k + 1) / N) * 2 * Math.PI * -s;
-        this.quad(p(o, a0, r), p(i, a0, r), p(i, a1, r), p(o, a1, r), RUBBER, WHEEL);
-        this.tri([o, r, z], p(o, a0, r), p(o, a1, r), RUBBER, WHEEL);
-        this.tri([o + s * 0.012, r, z], p(o + s * 0.012, a0, r * 0.62), p(o + s * 0.012, a1, r * 0.62), k % 2 ? HUB : SPOKE, WHEEL);
-      }
-    }
-    return this;
-  }
-  geometry(THREE) {
-    const g = new THREE.BufferGeometry(), c = new THREE.Color(), rgb = [];
-    for (const h of this.col) { c.setHex(h); rgb.push(c.r, c.g, c.b); }
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(rgb, 3));
-    g.setAttribute('part', new THREE.Float32BufferAttribute(this.part, 1));
-    g.computeVertexNormals();
-    g.setAttribute('hub', new THREE.Float32BufferAttribute(this.hub, 2));
-    return g;
-  }
-}
-
-function lights(m, L, W, y, h) {
-  for (const s of [-1, 1]) {
-    m.box(s * (W / 2 - 0.26), y, L / 2 - 0.02, 0.36, h, 0.08, LAMP, HEADLIGHT);
-    m.box(s * (W / 2 - 0.2), y + 0.06, -L / 2 + 0.02, 0.26, h + 0.06, 0.08, RED, BRAKE_LIGHT);
-    const side = s < 0 ? BLINK_RIGHT : BLINK_LEFT; // right = -x when facing +z
-    m.box(s * (W / 2 - 0.04), y, L / 2 - 0.05, 0.1, h, 0.12, AMBER, side).box(s * (W / 2 - 0.04), y + 0.06, -L / 2 + 0.05, 0.1, h + 0.06, 0.12, AMBER, side);
-  }
-  m.box(0, y - 0.24, L / 2, 0.5, 0.11, 0.05, PLATE).box(0, y - 0.1, -L / 2, 0.5, 0.11, 0.05, PLATE);
-}
-
-function buildCar(L, W, H, estate) {
-  return (m) => {
-    const f = L / 2, belt = 0.9, bonnet = f - L * 0.27;
-    m.frustum([-f + 0.05, f - 0.05, W - 0.08, 0.2], [-f, f, W, 0.42], TRIM);
-    m.frustum([-f, f, W, 0.42], [-f + 0.04, f - 0.12, W - 0.02, 0.7], 0xffffff, PAINTED);
-    m.frustum([-f + 0.04, f - 0.12, W - 0.02, 0.7], [-f + 0.1, bonnet, W - 0.1, belt], 0xffffff, PAINTED);
-    const back = estate ? -f + 0.45 : -f + 0.7;
-    m.frustum([-f + 0.12, bonnet - 0.02, W - 0.14, belt], [back, bonnet - 0.72, W - 0.46, H - 0.05], GLASS);
-    m.frustum([back - 0.03, bonnet - 0.68, W - 0.44, H - 0.06], [back + 0.05, bonnet - 0.8, W - 0.54, H], 0xffffff, PAINTED);
-    // Pillars between the side windows.
-    for (const s of [-1, 1]) m.box(s * (W / 2 - 0.15), (belt + H) / 2 - 0.03, -0.12, 0.1, H - belt - 0.1, 0.09, TRIM);
-    for (const s of [-1, 1]) m.box(s * (W / 2 + 0.05), belt + 0.06, bonnet - 0.42, 0.16, 0.13, 0.1, TRIM);
-    lights(m, L, W, 0.62, 0.13);
-    return m.wheels(W / 2 + 0.01, [-L * 0.29, L * 0.31], 0.32);
-  };
-}
-
-function buildVan(m) {
-  const L = 5.4, W = 2.0, f = L / 2;
-  m.frustum([-f + 0.05, f - 0.05, W - 0.08, 0.24], [-f, f, W, 0.46], TRIM);
-  m.frustum([-f, f, W, 0.46], [-f, f - 0.1, W, 1.12], 0xffffff, PAINTED);
-  m.frustum([-f, 0.75, W, 1.12], [-f + 0.06, 0.75, W - 0.14, 2.15], 0xffffff, PAINTED);
-  m.frustum([0.75, f - 0.55, W - 0.04, 1.12], [0.75, 1.35, W - 0.2, 2.0], GLASS);
-  m.frustum([0.7, 1.4, W - 0.18, 2.0], [0.7, 1.25, W - 0.26, 2.15], 0xffffff, PAINTED);
-  m.frustum([0.7, f - 0.1, W, 1.1], [0.7, f - 0.5, W - 0.06, 1.2], 0xffffff, PAINTED);
-  lights(m, L, W, 0.78, 0.2);
-  return m.wheels(W / 2 + 0.01, [-1.6, 1.72], 0.35);
-}
-
-function buildBus(m) {
-  const L = 12, W = 2.55, f = L / 2;
-  m.frustum([-f, f, W, 0.28], [-f, f, W, 0.5], TRIM);
-  m.frustum([-f, f, W, 0.5], [-f, f, W, 1.15], 0xffffff, PAINTED);
-  m.frustum([-f + 0.02, f, W - 0.04, 1.15], [-f + 0.05, f - 0.12, W - 0.08, 2.5], GLASS, LIT);
-  m.frustum([-f, f - 0.1, W, 2.5], [-f + 0.1, f - 0.25, W - 0.25, 3.0], 0xffffff, PAINTED);
-  m.box(0, 3.08, -1.5, 1.7, 0.2, 4.5, 0xc4c6c6); // roof unit
-  for (const s of [-1, 1]) for (const z of [-5.75, -4.1, -2.4, -0.7, 1.0, 2.7, 4.4])
-    m.box(s * (W / 2 - 0.03), 1.83, z, 0.05, 1.36, 0.14, TRIM);
-  // Doors on the kerb side (right = -x when facing +z).
-  for (const z of [5.05, 0.15, -3.3]) m.box(-W / 2, 1.4, z, 0.05, 2.0, 1.2, GLASS).box(-W / 2 - 0.02, 1.4, z, 0.05, 2.0, 0.05, HUB);
-  m.box(0, 2.68, f - 0.1, 1.7, 0.26, 0.1, 0xffa21f, LIT); // destination sign
-  lights(m, L, W, 0.72, 0.2);
-  return m.wheels(W / 2 + 0.01, [-3.2, 3.3], 0.48);
 }
