@@ -61,7 +61,7 @@ export default {
     const { THREE } = ctx, SRGB = THREE.SRGBColorSpace;
     const { buildings } = await ctx.load('buildings');
     ctx.progress('Raising buildings', 0.5);
-    const mat = facadeMaterial(THREE);
+    const mat = facadeMaterial(THREE, ctx.sky?.uniforms?.night ?? { value: 0 });
     const group = new THREE.Group();
     group.name = 'buildings';
     // Tile by first vertex, then build tile by tile so that one scratch buffer serves them all.
@@ -536,9 +536,10 @@ class TileBuffer {
 
 // ---------------------------------------------------------------- facade shader
 
-function facadeMaterial(THREE) {
+function facadeMaterial(THREE, night) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   mat.onBeforeCompile = (s) => {
+    s.uniforms.uNight = night; // 0 by day, 1 when dark: windows light up one by one in between
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec4 aWall; attribute vec4 aFac;
@@ -546,7 +547,8 @@ varying vec4 vWall; flat varying vec4 vFac;`)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = aWall * 0.02; vFac = aFac;');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${FACADE_PARS}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = facade(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));');
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = facade(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += fGlow;');
   };
   mat.customProgramCacheKey = () => 'gothenburg-facade';
   return mat;
@@ -554,6 +556,8 @@ varying vec4 vWall; flat varying vec4 vFac;`)
 
 const FACADE_PARS = /* glsl */ `
 varying vec4 vWall; flat varying vec4 vFac;
+uniform float uNight;
+vec3 fGlow = vec3(0.0); // lamplight from inside, set by facade()
 
 float fHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float fNoise(vec2 p) {
@@ -582,7 +586,9 @@ vec3 fBricks(vec3 c, vec2 p, vec2 size, float joint, vec2 px) {
 vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   int style = int(vFac.x + 0.5);
   float seed = vFac.y / 255.0;
-  float u = vWall.x, v = vWall.y, L = vWall.z, H = vWall.w;
+  float u = vWall.x, v = vWall.y;
+  // Constant over a wall, but interpolation leaves rounding noise that would flicker in the hashes below.
+  float L = floor(vWall.z * 50.0 + 0.5) * 0.02, H = floor(vWall.w * 50.0 + 0.5) * 0.02;
   vec2 px = max(vec2(fwidth(u), fwidth(v)), 1e-4);
   float px1 = max(px.x, px.y);
 
@@ -687,6 +693,18 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       else if (style == 7) bars = max(fLine(q.x, 0.45, 0.04, px.x), fLine(q.y, 0.6, 0.04, px.y));
       inside = mix(inside, frameC * 0.9, bars * (1.0 - far));
       inside *= 1.0 - 0.45 * smoothstep(half_.y - 0.22, half_.y - 0.05, q.y) * (1.0 - far);
+      if (uNight > 0.0 && style != 7) {
+        // Homes glow warm behind their curtains, a few offices stay on in cooler light. Each window has its own
+        // hour; from far away, where windows are smaller than a pixel, use the average so nothing flickers.
+        float share = style == 5 ? 0.22 : style == 6 ? 0.1 : ground && style == 2 ? 0.3 : 0.42;
+        float own = fHash(vec2(id * 57.0 + bi, seed * 31.0 + fl * 3.0));
+        float on = mix(step(own, share * uNight), share * uNight, far);
+        float warm = fract(own * 91.0 + id);
+        vec3 lamp = style >= 5 ? vec3(0.6, 0.56, 0.44) : mix(vec3(1.0, 0.5, 0.17), vec3(1.0, 0.72, 0.4), warm);
+        float shape = mix((1.0 - 0.8 * bars) * (0.65 + 0.45 * grad) * (1.0 - 0.45 * curtain), 0.8, far);
+        if (style >= 5) shape = mix(0.3 + 0.35 * grad * grad + 0.5 * fCov(abs(q.y - half_.y * 0.78) - 0.05, px.y), 0.5, far); // ceiling lights
+        fGlow = lamp * on * shape * (0.45 + 0.5 * fract(warm * 7.0)) * open;
+      }
     }
     // Sill shadow under the window.
     float sill = fCov(fBox(q + vec2(0.0, half_.y + frameW + 0.08), vec2(half_.x + frameW, 0.07)), px1) * (1.0 - far);
