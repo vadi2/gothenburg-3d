@@ -83,7 +83,7 @@ export default {
 
     // ---------- Per frame: shadows follow the action, fog matches the sky you are looking at.
     const focus = new THREE.Vector3(), view = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
-    let extent = 0, lightDist = 0;
+    let extent = 0, fittedY = 0, lightDist = 0, texelX = 1, texelY = 1;
     ctx.onUpdate((dt) => {
       dome.visible = true;
       uniforms.time.value += dt;
@@ -100,23 +100,26 @@ export default {
       // 240 m of crisp shadow on the bike; wider from the air, in steps so shadows don't crawl.
       const want = riding ? 120 : 120 * 2 ** Math.min(3, Math.max(0, Math.round(Math.log2(height / 110))));
       const cam = sun.shadow.camera;
-      if (want !== extent) {
-        extent = want;
-        cam.left = cam.bottom = -extent; cam.right = cam.top = extent;
-        // Only as deep as useful: every tile between the light and `far` is drawn into the shadow map.
+      if (want !== extent || lightDir.y !== fittedY) {
+        extent = want; fittedY = lightDir.y;
+        // Fit the box to the ground around the focus plus 70 m tall casters. A plain square would, with a
+        // low sun, stretch over a kilometre of street and draw all of its buildings into the shadow map.
+        const flat = Math.sqrt(1 - fittedY * fittedY);
+        cam.left = -extent; cam.right = extent;
+        cam.bottom = -extent * fittedY - 5; cam.top = extent * fittedY + 70 * flat;
         lightDist = 180 + extent * 1.5;
-        cam.far = lightDist + 60 + extent * 1.5;
+        cam.far = lightDist + extent * flat + 30;
         cam.updateProjectionMatrix();
-        const texel = (2 * extent) / sun.shadow.mapSize.x;
-        sun.shadow.normalBias = texel * 1.2;
+        texelX = (2 * extent) / sun.shadow.mapSize.x;
+        texelY = (cam.top - cam.bottom) / sun.shadow.mapSize.y;
+        sun.shadow.normalBias = Math.max(texelX, texelY) * 1.2;
         sun.shadow.bias = -0.0003;
       }
       // Snap to whole shadow-map texels, otherwise edges shimmer while riding.
       right.set(lightDir.z, 0, -lightDir.x).normalize();
       up.crossVectors(lightDir, right);
-      const texel = (2 * extent) / sun.shadow.mapSize.x;
       const r = focus.dot(right), u = focus.dot(up);
-      focus.addScaledVector(right, Math.round(r / texel) * texel - r).addScaledVector(up, Math.round(u / texel) * texel - u);
+      focus.addScaledVector(right, Math.round(r / texelX) * texelX - r).addScaledVector(up, Math.round(u / texelY) * texelY - u);
       sun.target.position.copy(focus);
       sun.position.copy(focus).addScaledVector(lightDir, lightDist);
 
@@ -154,6 +157,7 @@ export default {
     ground.position.set((minx + maxx) / 2, 0, -(miny + maxy) / 2);
     ground.receiveShadow = true;
     ground.name = 'ground';
+    ground.renderOrder = 900; // after everything standing on it, so hidden ground is never shaded
     scene.add(ground);
   },
 };
