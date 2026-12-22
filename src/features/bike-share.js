@@ -14,8 +14,16 @@ const SEARCH = 45;                            // metres a station may move
 const RAIL_CLEAR = 1.7;                       // from track centreline
 const ESCAPE = 22;                            // the bike must be able to get this far away
 const PATHS = new Set(['footway', 'path', 'steps', 'bridleway', 'track']);
+// Streets that street-details.js gives a raised pavement (22 cm above the terrain, kerb 24 cm).
+const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
+const SLAB_KERBED = 0.27, SLAB_FLAT = 0.16, SLAB_DEPTH = 2; // deep: the drawn terrain can lie >1 m below heightAt
 const NO_BIKE = new Set(['motorway', 'trunk', 'steps']);
-const OBSTACLES = { street_lamp: 0.3, bench: 0.9, bollard: 0.2, crossing: 2, traffic_signals: 0.4, bus_stop: 1.5, catenary_mast: 0.4, waste_basket: 0.4, post_box: 0.4 };
+const ZEBRA = 1.9;                            // half a crossing's width, plus a little
+const TREE_FREE = 7;                          // trees.js plants nothing within 9 m of a data point
+// Street trees that would stand in a rack. trees.js plants after us and doesn't know where stations moved to;
+// `npm run docks` reports the trunk position if this list needs updating.
+const TRUNKS = [[1178.6, 1575.8], [-1295.5, -1528.9]];
+const OBSTACLES = { street_lamp: 0.3, bench: 0.9, bollard: 0.2, traffic_signals: 0.4, bus_stop: 1.5, catenary_mast: 0.4, waste_basket: 0.4, post_box: 0.4 };
 
 export default {
   name: 'bike-share',
@@ -34,8 +42,9 @@ export default {
     };
     const docks = mesh(new THREE.BoxGeometry(0.18, 0.9, 0.3).translate(0, 0.45, 0), '#2f7d5b', n * DOCKS);
     const sign = mesh(new THREE.BoxGeometry(0.1, 2.4, 0.6).translate(0, 1.2, 0), '#1f5c43', n);
-    const bikes = mesh(parkedBike(THREE), '#d9dcd6', n * DOCKS);
-    docks.name = 'bike-share-docks'; sign.name = 'bike-share-signs'; bikes.name = 'bike-share-bikes';
+    const bikes = mesh(parkedBike(THREE), '#d9dcd6', n * (DOCKS + 2)); // + the symbol on both sides of the sign
+    const slabs = mesh(new THREE.BoxGeometry(2 * HALF_DEPTH, SLAB_DEPTH, 2 * HALF_LEN).translate(0, -SLAB_DEPTH / 2, 0), '#8f8d88', n);
+    docks.name = 'bike-share-docks'; sign.name = 'bike-share-signs'; bikes.name = 'bike-share-bikes'; slabs.name = 'bike-share-slabs';
 
     const stations = [];
     const d = new THREE.Object3D();
@@ -46,10 +55,11 @@ export default {
       if (!s.ok) unplaced++;
       // u = along the kerb, v = towards the street.
       const ux = Math.sin(s.heading), uz = Math.cos(s.heading), vx = Math.sin(s.facing), vz = Math.cos(s.facing);
-      const put = (im, idx, along, out) => {
-        const x = s.x + ux * along + vx * out, z = s.z + uz * along + vz * out;
-        d.position.set(x, ctx.heightAt(x, z), z);
+      const { slope, tilt } = s, base = s.base + (s.raised ? SLAB_KERBED : SLAB_FLAT);
+      const put = (im, idx, along, out, up = 0, scale = null) => {
+        d.position.set(s.x + ux * along + vx * out, base + slope * along + tilt * out + up, s.z + uz * along + vz * out);
         d.rotation.set(0, s.facing, 0);
+        if (scale) d.scale.set(...scale); else d.scale.set(1, 1, 1);
         d.updateMatrix();
         im.setMatrixAt(idx, d.matrix);
       };
@@ -59,11 +69,19 @@ export default {
         if (hash01(`${i}:${j}`) < 0.65) put(bikes, parked++, along, 0.1);
       }
       put(sign, i, -HALF_LEN + 0.3, -0.5);
+      for (const side of [-1, 1]) put(bikes, parked++, -HALF_LEN + 0.3 + side * 0.055, -0.5, 1.65, [0.06, 0.32, 0.32]);
+      d.position.set(s.x, base, s.z);
+      d.rotation.set(-Math.atan(slope), s.heading, Math.atan(tilt * Math.sin(s.facing - s.heading)), 'YXZ');
+      d.scale.set(1, 1, 1);
+      d.updateMatrix();
+      slabs.setMatrixAt(i, d.matrix);
+      d.rotation.order = 'XYZ';
       stations.push({ id: i, x: s.x, z: s.z, heading: s.heading, facing: s.facing, docks: DOCKS, street: s.street, moved: Math.hypot(s.x - ox, s.z - oz) });
     }
+    slabs.receiveShadow = true;
     bikes.count = parked;
-    ctx.scene.add(docks, sign, bikes);
-    ctx.bikeShare = { stations, meshes: { docks, sign, bikes } };
+    ctx.scene.add(slabs, docks, sign, bikes);
+    ctx.bikeShare = { stations, meshes: { slabs, docks, sign, bikes } };
     ctx.stats.bikeShareStations = n;
     ctx.stats.bikeShareUnplaced = unplaced;
   },
@@ -71,7 +89,7 @@ export default {
 
 /** Returns place(x, z) => {ok, x, z, heading (along kerb), facing (to street), street: {x, z}}. */
 function createPlacer(ctx, points, segments) {
-  const rails = new Grid(30), things = new Grid(10), taken = [];
+  const rails = new Grid(30), things = new Grid(10), crossings = new Grid(20), taken = [];
   for (const s of segments) {
     if (s.t !== 'rail' || s.tu) continue;
     const xz = flatToXZArray(s.p), b = ringBounds(xz);
@@ -82,6 +100,10 @@ function createPlacer(ctx, points, segments) {
     for (let i = 0; i < p.length; i += 2) { const x = p[i] / 10, z = -p[i + 1] / 10; things.insert({ x, z, r }, x, z, x, z); }
   }
 
+  for (let i = 0, p = points.crossing || []; i < p.length; i += 2) { const x = p[i] / 10, z = -p[i + 1] / 10; crossings.insert({ x, z }, x, z, x, z); }
+
+  for (const [x, z] of TRUNKS) things.insert({ x, z, r: 1.7, cost: 40 }, x, z, x, z);
+
   return function place(ox, oz) {
     // Every road around, via the filter hook (nearestRoad itself only returns one).
     const roads = new Set(), paths = new Set();
@@ -89,18 +111,24 @@ function createPlacer(ctx, points, segments) {
     // Most stations have a good kerb close by; only widen the search for the others.
     for (const reach of [15, SEARCH]) {
       ctx.nearestRoad(ox, oz, reach + 15, (s) => { (PATHS.has(s.cls) ? paths : roads).add(s); return false; });
-      best = search(ox, oz, reach, roads, roads);
+      best = search(ox, oz, reach, roads, roads, paths);
       if (best && best.total <= reach) break; // nothing further out can beat it
     }
     // Paths are a last resort, for stations in parks and on Heden with no usable street in range.
-    best ||= search(ox, oz, SEARCH, paths, roads);
-    if (!best) return { ok: false, x: ox, z: oz, heading: 0, facing: Math.PI / 2, street: { x: ox, z: oz } };
+    best ||= search(ox, oz, SEARCH, paths, roads, paths);
+    if (!best) return { ok: false, x: ox, z: oz, heading: 0, facing: Math.PI / 2, raised: false, slope: 0, tilt: 0, base: ctx.heightAt(ox, oz), street: { x: ox, z: oz } };
     taken.push(best);
-    return { ok: true, x: best.x, z: best.z, heading: Math.atan2(best.ux, best.uz), facing: Math.atan2(best.vx, best.vz), street: best.street };
+    // A pavement may belong to another street than the one the rack faces.
+    const kerbed = [...roads].some((r) => KERBED.has(r.cls) && within(best.x, best.z, r.xz, r.width / 2 + 2.1 + HALF_LEN));
+    const { slope, tilt, base } = lie(best);
+    return {
+      ok: true, x: best.x, z: best.z, heading: Math.atan2(best.ux, best.uz), facing: Math.atan2(best.vx, best.vz), street: best.street,
+      slope, tilt, base: base + (KERBED.has(best.cls) ? Math.min(0.3, Math.max(0, sag(best))) : 0), raised: kerbed || onPath(best, paths) > 0,
+    };
   };
 
   /** Closest clear kerb spot along any of `along`, keeping off the carriageways in `roads`. */
-  function search(ox, oz, reach, along, roads) {
+  function search(ox, oz, reach, along, roads, paths) {
     const spots = [];
     for (const seg of along) {
       if (NO_BIKE.has(seg.cls) || seg.bridge || seg.level) continue;
@@ -115,7 +143,7 @@ function createPlacer(ctx, points, segments) {
             const vx = -uz * side, vz = ux * side; // towards the street
             const x = rx - vx * off, z = rz - vz * off;
             const cost = Math.hypot(x - ox, z - oz);
-            if (cost <= reach) spots.push({ cost, x, z, ux, uz, vx, vz, street: { x: rx, z: rz } });
+            if (cost <= reach) spots.push({ cost, t: s / steps, len, x, z, ux, uz, vx, vz, cls: seg.cls, street: { x: rx, z: rz } });
           }
         }
       }
@@ -126,7 +154,7 @@ function createPlacer(ctx, points, segments) {
     for (const s of spots) {
       if (s.cost >= bestCost) break;
       if (ctx.blockedAt(s.x, s.z)) continue;
-      s.total = s.cost + clutter(s);
+      s.total = s.cost + Math.max(0, s.cost - TREE_FREE) + clutter(s) + (s.cost < bestCost ? onPath(s, paths) + 100 * Math.max(0, lie(s).rise - 0.08) + 60 * Math.max(0, sag(s)) : 0);
       if (s.total < bestCost && isClear(s, roads) && canLeave(s.street)) { best = s; bestCost = s.total; }
     }
     return best;
@@ -137,9 +165,48 @@ function createPlacer(ctx, points, segments) {
     let c = 0;
     for (const t of new Set(things.near(s.x, s.z, HALF_LEN + 2))) {
       const dx = t.x - s.x, dz = t.z - s.z;
-      if (Math.abs(dx * s.ux + dz * s.uz) < HALF_LEN + t.r && Math.abs(dx * s.vx + dz * s.vz) < HALF_DEPTH + t.r) c += 6;
+      if (Math.abs(dx * s.ux + dz * s.uz) < HALF_LEN + t.r && Math.abs(dx * s.vx + dz * s.vz) < HALF_DEPTH + t.r) c += t.cost ?? 6;
+    }
+    // Crossing points lie mid-street; keep the whole kerb in front of the zebra free.
+    for (const t of new Set(crossings.near(s.x, s.z, 12))) {
+      const dx = t.x - s.x, dz = t.z - s.z, out = dx * s.vx + dz * s.vz;
+      if (Math.abs(dx * s.ux + dz * s.uz) < HALF_LEN + ZEBRA && out > -3 && out < 9) c += 30;
     }
     return c;
+  }
+
+  /**
+   * The plane the slab lies in: it follows the ground both ways (sideways up to 15%) and clears the ground everywhere under it.
+   * base = its height at the centre, rise = how uneven the ground under it is.
+   */
+  function lie(s) {
+    const ground = (along, out) => ctx.heightAt(s.x + s.ux * along + s.vx * out, s.z + s.uz * along + s.vz * out);
+    const slope = (ground(HALF_LEN, 0) - ground(-HALF_LEN, 0)) / (2 * HALF_LEN);
+    const tilt = Math.max(-0.15, Math.min(0.15, (ground(0, HALF_DEPTH) - ground(0, -HALF_DEPTH)) / (2 * HALF_DEPTH)));
+    let base = -Infinity, low = Infinity;
+    for (let a = -4; a <= 4; a++) for (const o of [-HALF_DEPTH, 0, HALF_DEPTH]) {
+      const l = (a / 4) * HALF_LEN, h = ground(l, o) - slope * l - tilt * o;
+      base = Math.max(base, h); low = Math.min(low, h);
+    }
+    return { slope, tilt, base, rise: base - low };
+  }
+
+  /**
+   * Pavements (street-details.js) run straight between the bends of a street, so they hang above dips in the
+   * terrain, by this much here. The slab rises
+   * with them, but not every kerb has a pavement, so level streets are much preferred.
+   */
+  function sag(s) {
+    const at = (d) => ctx.heightAt(s.x + s.ux * d, s.z + s.uz * d);
+    const back = s.t * s.len, front = s.len - back;
+    return at(-back) * (1 - s.t) + at(front) * s.t - at(0);
+  }
+
+  /** Soft cost: standing across a footway. */
+  function onPath(s, paths) {
+    const at = [-1, 0, 1].map((a) => [s.x + s.ux * a * HALF_LEN, s.z + s.uz * a * HALF_LEN]);
+    for (const p of paths) if (at.some(([x, z]) => within(x, z, p.xz, p.width / 2 + HALF_DEPTH + 0.2))) return p.bridge ? 60 : 6; // bridge decks are raised
+    return 0;
   }
 
   /** The whole rack is off every carriageway and track, and outside buildings, water and other racks. */
