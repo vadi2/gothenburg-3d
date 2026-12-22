@@ -34,7 +34,7 @@ const METAL_ROOF = ['#4a4d50', '#3f4346', '#5b5f61', '#7a4438', '#84a794'];
 
 // How far the roof reaches out over the walls, in metres.
 const EAVES = { [LANDSHOVDING]: 0.5, [STONE]: 0.35, [LAMELLA]: 0.45, [WOOD]: 0.4, [CHURCH]: 0.35 };
-const SOFFIT = '#d9d4c6';
+const SOFFIT = '#d9d4c6', STEP = { r: 0.3, g: 0.29, b: 0.27 }; // granite, linear
 // Flat roofs of real buildings (not sheds) lie behind a parapet with a sheet-metal coping; the big ones carry plant.
 const PARAPET = 0.7, COPING = 0.35, PLANT_AREA = 500;
 const FELT = ['#5e6266', '#575a5c', '#6d6c68', '#7c7d7a', '#8f918e', '#666f6c']; // old felt, gravel, pale membrane
@@ -43,11 +43,28 @@ const PLANT = ['#a9adad', '#8f9596', '#bcbab2', '#7d8486'];
 // Nordstan is one outline on the map but eight blocks around indoor streets in real life. Its glazed street
 // roofs run between the notches that the street doors leave in the outline: [x0, y0, x1, y1] in metres.
 const ARCADES = { Nordstan: [[92, 47, 214, 87], [95, 228, 136, 240], [153, 72, 115, 230]] };
+// The map gives these churches one height for the whole outline. Metres east/north; `naves` are the ridged roofs as
+// [centre x, y, axis in degrees, half length, half width], `tower` is [x, y, half width, wall top, spire top].
+// Tower heights are from the parishes' own pages, except Tyska kyrkan's (an estimate: old sources only say it is
+// taller than Haga's). Positions are read off the outlines; wall heights and most colours are by eye.
+const STEEPLES = {
+  'Oscar Fredriks kyrka': { eaves: 15, wall: '#7b564b', brick: 1, roof: '#4b5056', cap: '#7f9f92', top: 'spire', turrets: 9,
+    tower: [-1189.7, -1184.9, 4.6, 40, 71], naves: [[-1168.5, -1180.8, 11, 26, 9.5], [-1150.5, -1177.3, 101, 18, 5.5]] },
+  Hagakyrkan: { eaves: 11, wall: '#a99873', brick: 1, roof: '#4b5056', cap: '#a89a80', top: 'spire', turrets: 6,
+    tower: [-293.7, -907.7, 3.6, 28, 49], naves: [[-274.5, -909.4, 176, 17.5, 7.5], [-270.5, -910.5, 86, 14, 4.5]] },
+  'Örgryte nya kyrka': { eaves: 12, wall: '#85604f', brick: 1, roof: '#4b5056', cap: '#7f9f92', top: 'spire', turrets: 5,
+    tower: [2291.3, -493.7, 4.4, 36, 59], naves: [[2296.8, -482, 67, 17, 8], [2299.5, -476.5, 155, 14, 5]] },
+  'Sankt Pauli kyrka': { eaves: 12, roof: '#4b5056', cap: '#5c6064', top: 'spire', turrets: 0,
+    tower: [2168, 793.9, 3.9, 30, 46], naves: [[2183.5, 797, 8, 16.5, 11.5]] },
+  'Tyska kyrkan': { eaves: 11, roof: '#4b5056', cap: '#7f9f92', top: 'lantern', turrets: 0,
+    tower: [-133, -60.4, 4.4, 33, 52], naves: [[-117, -55.8, 16, 20, 9.2]] },
+};
 const LOWER_TIER = 8; // m, top of the lower stands at Ullevi
 const GLASS = '#9fb4ba';
 const SEAT = ['#667f94', '#7c8894', '#8f6054'];
 
 const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
+const ROWS = new Set(['terrace', 'semidetached_house', 'house']);
 const SHEDS = new Set(['garage', 'garages', 'shed', 'shelter', 'carport', 'hut', 'roof', 'kiosk', 'service', 'toilets', 'boathouse', 'greenhouse']);
 const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre', 'sports_hall', 'stadium', 'grandstand']);
 const ARENAS = new Set(['sports_centre', 'sports_hall', 'stadium', 'grandstand']); // one tall room, whatever the height
@@ -94,10 +111,10 @@ export default {
       return { b, hole, tiers, seat: SEAT[Math.floor(hash01(buildings.indexOf(b)) * SEAT.length)] };
     }).filter((o) => o.tiers.length);
     const t = new TileBuffer();
-    const soffitCol = new THREE.Color(SOFFIT);
+    const soffitCol = new THREE.Color(SOFFIT), cornice = new THREE.Color(), cap = new THREE.Color();
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
     let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0;
-    const stacks = []; // balconies, see addBalconies
+    const stacks = [], doorsteps = []; // see addNearby
 
     for (const list of tiles.values()) {
       t.reset();
@@ -106,7 +123,8 @@ export default {
       m.castShadow = true; m.receiveShadow = true;
       group.add(m);
     }
-    if (stacks.length) group.add(addBalconies(ctx, mat, stacks));
+    if (stacks.length) group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
+    if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
     ctx.scene.add(group);
     // Don't draw the city behind the opaque loading screen: updates only start once loading is over.
     group.visible = false;
@@ -115,7 +133,7 @@ export default {
 
     function addBuilding(bi) {
       const b = buildings[bi];
-      const h = b.h / 10, mh = (b.mh || 0) / 10;
+      const steeple = STEEPLES[b.n], h = steeple ? steeple.eaves : b.h / 10, mh = (b.mh || 0) / 10;
       if (b.g) guessed++;
       const j = hash01(bi), j2 = (j * 977) % 1, j3 = (j * 7919) % 1;
 
@@ -129,7 +147,8 @@ export default {
       const style = classify(b, h, area, Math.hypot(x0, y0n));
 
       let brick = false;
-      if (b.fc) {
+      if (steeple?.wall) { col.set(steeple.wall); brick = !!steeple.brick; }
+      else if (b.fc) {
         // OSM colours are often pure primaries; pull them towards something a painter would mix.
         col.set(b.fc).getHSL(hsl, SRGB);
         const lemon = hsl.h > 0.12 && hsl.h < 0.2; // pure yellow -> ochre
@@ -141,11 +160,12 @@ export default {
         col.set(pal[Math.floor(j * pal.length)]);
       }
 
-      const roof = planRoof(b, style, outer, rings, h - mh, area, perim, j3);
+      const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3);
       if (roof.kind !== 'flat') pitched++;
-      const roofStyle = roof.kind === 'flat' ? ROOF_FLAT
+      const roofStyle = roof.kind === 'flat' && !steeple ? ROOF_FLAT
         : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY ? ROOF_METAL : ROOF_TILE;
-      if (b.rc) {
+      if (steeple) roofCol.set(steeple.roof);
+      else if (b.rc) {
         // Tagged colours are often read off sunlit aerial photos; our own sun brightens them once more.
         roofCol.set(b.rc).getHSL(hsl, SRGB);
         const copper = hsl.h > 0.25 && hsl.h < 0.55; // verdigris is pale and chalky, never emerald
@@ -181,6 +201,8 @@ export default {
 
       // ---- walls
       t.setColor(col);
+      // Row houses keep a door on every wall: their longest ones are shared, so those doors are never seen.
+      const small = style === WOOD && area < 400 && !ROWS.has(b.c) ? houseDoors(outer, ground[0], base, BAY[WOOD], j) : null;
       const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), bay = mh ? 0 : BAY[style];
       for (let ri = 0; ri < rings.length; ri++) {
         const r = rings[ri], g = ground[ri], n = r.length;
@@ -208,7 +230,11 @@ export default {
           if (L < 0.01) continue;
           t.setNormal(dy / L, 0, dx / L);
           const bays = bay ? Math.floor(L / bay + 0.25) : 0;
-          const door = bays ? doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1 : 0;
+          const door = !bays || (small && !small.includes(i)) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
+          if (door && style !== INDUSTRY) {
+            const m = (door - 0.5) / bays, rise = base - (g[i / 2] + (g[k / 2] - g[i / 2]) * m);
+            if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
+          }
           t.setFac(style, seed, floors, flags | (door << DOOR_SHIFT));
           const cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
           for (let q = 0; q < cuts.length - 1; q++) {
@@ -315,7 +341,7 @@ export default {
             }
           }
         }
-        if (roof.kind === 'flat' && area > 300 && h > 5) {
+        if (roof.kind === 'flat' && !steeple && area > 300 && h > 5) {
           // Footprints with very short edges only take a thin coping; the odd one takes none.
           const lined = [COPING, 0.12].map((w) => rings.map((r) => insetRing(r, w))).find((l) => l.every(Boolean));
           if (lined) {
@@ -332,6 +358,8 @@ export default {
         t.faces(start, roof.tris || triangulate(top));
       }
 
+      if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
+
       // ---- chimney on the ridge
       if (roof.box && !mh && area > 60 && (style === WOOD || style === LANDSHOVDING || style === STONE || style === LAMELLA)) {
         const { cx, cy, ax, ay, hl } = roof.box;
@@ -341,6 +369,56 @@ export default {
         col.set(BRICK[Math.floor(j3 * 3)]);
         t.setColor(col); t.setFac(PLAIN, seed, 1, F_BRICK | F_RAISED);
         chimney(t, px, py, ax, ay, 0.55, 0.4, y1 - 0.8, y1 + 0.9);
+      }
+    }
+
+    /** Ridged roofs, tower and spire of a church. */
+    function raise(s, base, bottom, yE, wall, slate, brick, seed) {
+      const flags = (brick ? F_BRICK : 0) | F_RAISED;
+      for (const [cx, cy, deg, hl, hw] of s.naves) {
+        const ax = Math.cos(deg * Math.PI / 180), ay = Math.sin(deg * Math.PI / 180), rise = hw * 1.15, sl = Math.hypot(hw, rise);
+        const at = (u, v) => [cx + ax * u - ay * v, cy + ay * u + ax * v];
+        for (const e of [-1, 1]) {
+          const [px, py] = at(-hl * e, -hw * e), [qx, qy] = at(hl * e, -hw * e), [r0x, r0y] = at(-hl * e, 0), [r1x, r1y] = at(hl * e, 0);
+          t.setColor(slate); t.setFac(ROOF_METAL, seed, 0, 0);
+          t.setNormal(ay * e * rise / sl, hw / sl, ax * e * rise / sl);
+          t.vert(px, yE, -py, 0, 0, 0, 0); t.vert(qx, yE, -qy, 2 * hl, 0, 0, 0);
+          t.vert(r1x, yE + rise, -r1y, 2 * hl, sl, 0, 0); t.vert(r0x, yE + rise, -r0y, 0, sl, 0, 0);
+          t.quad();
+          // The gable at this end.
+          const [gx, gy] = at(hl * e, hw * e), n = t.nv;
+          t.setColor(wall); t.setFac(CHURCH, seed, 1, flags);
+          t.setNormal(ax * e, 0, -ay * e);
+          t.vert(qx, yE, -qy, 0, 0, 0.5, 40); t.vert(gx, yE, -gy, 2 * hw, 0, 0.5, 40); t.vert(r1x, yE + rise, -r1y, hw, rise, 0.5, 40);
+          t.faces(n, [[0, 1, 2]]);
+        }
+      }
+      const [cx, cy, hw, wallTop, top] = s.tower, turn = s.naves[0][2] * Math.PI / 180, y0 = base + wallTop, y1 = base + top;
+      const R = hw * Math.SQRT2;
+      t.setColor(wall); t.setFac(CHURCH, seed, Math.round(wallTop / 11), flags);
+      drum(t, cx, cy, 4, turn, R, bottom, R, y0, base);
+      cornice.copy(wall).lerp(soffitCol, 0.5);
+      t.setColor(cornice); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);
+      drum(t, cx, cy, 4, turn, R + 0.5, y0 - 0.6, R + 0.5, y0 + 0.3, y0);
+      lid(t, cx, cy, 4, turn, R + 0.5, y0 + 0.3);
+      cap.set(s.cap); t.setColor(cap); t.setFac(ROOF_METAL, seed, 0, 0);
+      const o = hw / Math.cos(Math.PI / 8); // an octagon as wide as the tower
+      if (s.top === 'lantern') {
+        const H = y1 - y0;
+        drum(t, cx, cy, 4, turn, R, y0 + 0.3, hw * 0.75, y0 + H * 0.3, y0);
+        t.setColor(cornice); t.setFac(CHURCH, seed, 1, F_RAISED | F_BRICK);
+        drum(t, cx, cy, 8, turn, o * 0.55, y0 + H * 0.28, o * 0.55, y0 + H * 0.55, y0 + H * 0.28);
+        t.setColor(cap); t.setFac(ROOF_METAL, seed, 0, 0);
+        drum(t, cx, cy, 8, turn, o * 0.66, y0 + H * 0.55, o * 0.45, y0 + H * 0.68, y0);
+        drum(t, cx, cy, 8, turn, o * 0.45, y0 + H * 0.68, o * 0.1, y0 + H * 0.78, y0);
+        drum(t, cx, cy, 8, turn, o * 0.1, y0 + H * 0.78, 0.04, y1, y0);
+      } else {
+        drum(t, cx, cy, 8, turn, o * 0.94, y0 + 0.3, 0.05, y1, y0);
+        for (let i = 0; s.turrets && i < 4; i++) {
+          const a = turn + (i + 0.5) * Math.PI / 2, d = R - 0.75;
+          drum(t, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 4, turn, 1, y0 + 0.3, 1, y0 + s.turrets * 0.35, y0);
+          drum(t, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 4, turn, 1.15, y0 + s.turrets * 0.35, 0.04, y0 + s.turrets, y0);
+        }
       }
     }
 
@@ -396,6 +474,7 @@ export default {
     ctx.stats.buildingsGuessedHeight = guessed;
     ctx.stats.buildingsPitchedRoof = pitched;
     ctx.stats.balconies = balconies;
+    ctx.stats.doorsteps = doorsteps.length / STACK;
     ctx.stats.parapets = parapets;
     ctx.stats.flatRoofsWithoutParapet = bare;
     ctx.stats.roofPlant = plant;
@@ -481,6 +560,26 @@ function doorBay(bays, g0, g1, r) {
     b = Math.abs(slope) < 1e-3 ? b : Math.min(bays - 1, Math.max(0, Math.round((-g0 / slope) * bays - 0.5)));
   }
   return b > 62 || at(b) > 0.7 ? -1 : b;
+}
+
+/** A small house has a front door on its longest wall that can take one, and a garden door on the far side. */
+function houseDoors(r, g, base, bay, rnd) {
+  const n = r.length, out = [];
+  let fx = 0, fy = 0;
+  for (let round = 0; round < 2; round++) {
+    let best = 0, at = -1;
+    for (let i = 0; i < n; i += 2) {
+      const k = (i + 2) % n, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
+      if (L <= best || (round && (dx * fx + dy * fy) / L > -0.7)) continue;
+      const bays = Math.floor(L / bay + 0.25);
+      if (bays && doorBay(bays, g[i / 2] - base, g[k / 2] - base, (rnd * 131 + L * 0.37) % 1) >= 0) { best = L; at = i; }
+    }
+    if (at < 0) break;
+    out.push(at);
+    const k = (at + 2) % n;
+    fx = (r[k] - r[at]) / best; fy = (r[k + 1] - r[at + 1]) / best;
+  }
+  return out;
 }
 
 /** Decimetre ring -> metre ring with the wanted winding. */
@@ -611,20 +710,22 @@ function insetRing(r, d) {
 
 const STACK = 11;            // numbers per stack: x, y, z of the lowest, wall direction east/north, half width, storey, count, r, g, b
 const BALCONY_DIST = 600;    // m, beyond this a balcony is about a pixel high
+const STEPS_DIST = 200;
 
 /**
- * All balconies share one small instanced mesh that holds only those around the camera, refilled when it has
- * moved on. There are tens of thousands in the city; as geometry they would cost 100 ms of loading.
+ * All balconies (or all doorsteps) share one small instanced mesh that holds only those around the camera,
+ * refilled when it has moved on. There are tens of thousands in the city; as geometry they would cost 100 ms of
+ * loading. `build` draws one of them into a TileBuffer, from x = -1 to 1 along the wall and z outwards.
  */
-function addBalconies(ctx, mat, stacks) {
+function addNearby(ctx, mat, name, stacks, dist, build) {
   const { THREE, camera } = ctx;
   const t = new TileBuffer(64);
   t.setColor(new THREE.Color(1, 1, 1)); t.setFac(PLAIN, 0, 1, F_RAISED);
-  balcony(t, 1.25);
+  build(t);
   const data = new Float32Array(stacks);
   let cap = 0, mesh = null;
   const holder = new THREE.Group();
-  holder.name = 'balconies';
+  holder.name = name;
   const geometry = t.geometry(THREE), last = new THREE.Vector3(Infinity, 0, 0);
   function allocate(n) {
     if (mesh) { holder.remove(mesh); mesh.dispose(); }
@@ -646,7 +747,7 @@ function addBalconies(ctx, mat, stacks) {
     let n = 0;
     for (let i = 0; i < data.length; i += STACK) {
       const x = data[i] - cx, y = data[i + 1] - cy, z = data[i + 2] - cz;
-      if (x * x + y * y + z * z < BALCONY_DIST * BALCONY_DIST) { near.push(i); n += data[i + 7]; }
+      if (x * x + y * y + z * z < dist * dist) { near.push(i); n += data[i + 7]; }
     }
     if (n > cap || !mesh) allocate(n);
     const m = mesh.instanceMatrix.array, c = mesh.instanceColor.array;
@@ -668,6 +769,18 @@ function addBalconies(ctx, mat, stacks) {
     mesh.instanceColor.clearUpdateRanges(); mesh.instanceColor.addUpdateRange(0, n * 3); mesh.instanceColor.needsUpdate = true;
   });
   return holder;
+}
+
+/** Stone landing in front of a raised door and a step below it. Both reach down into the ground, whatever its height. */
+function stepModel(t) {
+  const quad = (nx, ny, nz, pts) => { t.setNormal(nx, ny, nz); for (const [x, y, z] of pts) t.vert(x, y, z, 0, 4, 0, 5); t.quad(); };
+  for (const [z0, z1, y] of [[0, 0.7, 0], [0.7, 1.05, -0.18]]) {
+    const low = -1.1;
+    quad(0, 0, 1, [[-1, low, z1], [1, low, z1], [1, y, z1], [-1, y, z1]]);
+    quad(-1, 0, 0, [[-1, low, z0], [-1, low, z1], [-1, y, z1], [-1, y, z0]]);
+    quad(1, 0, 0, [[1, low, z1], [1, low, z0], [1, y, z0], [1, y, z1]]);
+    quad(0, 1, 0, [[-1, y, z1], [1, y, z1], [1, y, z0], [-1, y, z0]]);
+  }
 }
 
 /** Floor slab with a sheet-metal front, from x = -1 to 1 along the wall and z = 0 to `d` out of it. */
@@ -815,6 +928,29 @@ function chimney(t, cx, cy, ax, ay, hu, hv, y0, y1) {
   t.setNormal(0, 1, 0);
   for (const [x, y] of c) t.vert(x, y1, -y, 0, 0, 1, 1);
   t.quad();
+}
+
+/** Sides of an n-sided drum, cone or spire around a vertical axis, with flat sides facing `turn`; v counts from yv. */
+function drum(t, cx, cy, n, turn, r0, y0, r1, y1, yv) {
+  const step = (2 * Math.PI) / n, k = Math.cos(step / 2), run = (r0 - r1) * k, sl = Math.hypot(run, y1 - y0);
+  for (let i = 0; i < n; i++) {
+    const a = turn + (i - 0.5) * step, b = a + step, m = a + step / 2, L = 2 * r0 * Math.sin(step / 2), in_ = (1 - r1 / r0) * L / 2;
+    const h = (y1 - y0) / sl;
+    t.setNormal(Math.cos(m) * h, run / sl, -Math.sin(m) * h);
+    t.vert(cx + Math.cos(a) * r0, y0, -cy - Math.sin(a) * r0, 0, y0 - yv, L, y1 - yv);
+    t.vert(cx + Math.cos(b) * r0, y0, -cy - Math.sin(b) * r0, L, y0 - yv, L, y1 - yv);
+    t.vert(cx + Math.cos(b) * r1, y1, -cy - Math.sin(b) * r1, L - in_, y1 - yv, L, y1 - yv);
+    t.vert(cx + Math.cos(a) * r1, y1, -cy - Math.sin(a) * r1, in_, y1 - yv, L, y1 - yv);
+    t.quad();
+  }
+}
+
+/** Flat square or octagonal top of a drum. */
+function lid(t, cx, cy, n, turn, r, y) {
+  const start = t.nv, tris = [];
+  t.setNormal(0, 1, 0);
+  for (let i = 0; i < n; i++) { const a = turn + ((i - 0.5) * 2 * Math.PI) / n; t.vert(cx + Math.cos(a) * r, y, -cy - Math.sin(a) * r, 0, 4, 0, 5); if (i > 1) tris.push([0, i - 1, i]); }
+  t.faces(start, tris);
 }
 
 /** Typed scratch arrays reused for every tile; geometry() copies out exactly what the tile used. */

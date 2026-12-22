@@ -420,20 +420,33 @@ export default {
       const deck = [[-9, -4], [9, -4], [9, 4], [-9, 4]].flatMap(([a, b]) => world(a, b));
       ctx.addCollider(Float64Array.from(deck), 'landmark');
       for (const lx of [-11, 11]) for (const lz of [-6, 6]) solid(...world(lx, lz), 1.1, 8);
+      ctx.addCollider(Float64Array.from([[-11.6, 1.7], [-9, 1.7], [-9, 4.1], [-11.6, 4.1]].flatMap(([a, b]) => world(a, b))), 'landmark'); // ticket booth
       const base = site('Pariserhjul', x, z, rot, deck, (p, drop) => {
         p.block(-9, 9, -drop, 0.9, -4, 4, C.graniteDark); // boarding deck
         p.block(-9, 9, 0.9, 1, -4, 4, C.wood);
         for (const s of [-1, 1]) p.steps(-6.5, s * 4, 0, s, 3, 1, 0.4);
         for (const s of [-1, 1]) {
           for (const lx of [-11, 11]) {
-            p.limb([lx, -drop - 2, s * 6], [0, hub, s * 2.6], 0.62, 0.42, C.white);
-            p.box(2, 0.8 + drop, 2, C.graniteDark, lx, (0.8 - drop) / 2, s * 6);
+            p.limb([lx, 0.5, s * 6], [0, hub, s * 2.6], 0.62, 0.42, C.white);
+            p.box(2.2, 0.8 + drop, 2.2, C.graniteDark, lx, (0.8 - drop) / 2, s * 6);
+            p.cyl(0.85, 0.95, 0.25, 12, C.steel, lx, 0.92, s * 6); // bolted shoe under the leg
           }
           p.limb([-7, 11.5, s * 4.76], [7, 11.5, s * 4.76], 0.25, 0.25, C.white);
-          p.limb([-9, 2, s * 3.9], [9, 2, s * 3.9], 0.05, 0.05, C.steel);
+          for (const [a, b] of [[-9, -8.1], [-4.9, 9]]) { // railing, open at the steps
+            for (const y of [1.5, 2]) p.limb([a, y, s * 3.9], [b, y, s * 3.9], 0.04, 0.04, C.steel, 5);
+            for (let i = 0, n = Math.max(1, Math.round((b - a) / 2)); i <= n; i++) p.limb([a + ((b - a) * i) / n, 0.9, s * 3.9], [a + ((b - a) * i) / n, 2, s * 3.9], 0.04, 0.04, C.steel, 5);
+          }
         }
         p.limb([0, hub, -3.1], [0, hub, 3.1], 0.8, 0.8, C.red);
-        p.block(-11.5, -9.2, -drop, 2.8, -1.4, 1.4, C.red); p.block(-11.8, -8.9, 2.8, 3, -1.7, 1.7, C.white); // ticket booth
+// Ticket booth: beside the wheel's path, serving the deck.
+        p.block(-11.6, -9, -drop, 1, 1.7, 4.1, C.graniteDark);
+        p.block(-11.5, -9.1, 1, 3.3, 1.8, 4, C.red);
+        for (const [cx, cz] of [[-11.5, 1.8], [-9.1, 1.8], [-11.5, 4], [-9.1, 4]]) p.box(0.16, 2.3, 0.16, C.white, cx, 2.15, cz);
+        p.block(-11.8, -8.8, 3.3, 3.5, 1.55, 4.3, C.white);
+        p.window(-9.1, 2.9, 1, 0, 1.95, 1.3, 1, false, C.cabGlass, 0.06, C.white);
+        p.box(0.4, 0.07, 1.5, C.white, -8.95, 1.88, 2.9); // counter
+        p.window(-11.5, 2.9, -1, 0, 1.95, 1.3, 1, false, C.cabGlass, 0.06, C.white);
+        p.window(-10.3, 4, 0, 1, 1.95, 1.3, 1, false, C.cabGlass, 0.06, C.white);
       }, (mean, max) => max);
 
       const parts = kit.parts();
@@ -451,8 +464,15 @@ export default {
       base.add(rotor);
 
       const cab = kit.parts();
-      cab.box(1.7, 0.95, 1.7, '#ffffff', 0, -2.0, 0); cab.box(1.55, 0.9, 1.55, C.cabGlass, 0, -1.1, 0);
-      cab.cyl(0.35, 1.25, 0.5, 8, '#ffffff', 0, -0.4, 0); cab.limb([0, -0.3, 0], [0, 0, 0], 0.07, 0.07, '#ffffff');
+      // White takes the cabin's own colour; greys are darker shades of it.
+      cab.box(1.7, 0.85, 1.7, '#ffffff', 0, -1.95, 0); cab.box(1.5, 0.16, 1.5, '#8a8a8a', 0, -2.44, 0);
+      cab.box(1.78, 0.09, 1.78, '#d8d8d8', 0, -1.5, 0); // sill
+      cab.box(1.5, 0.9, 1.5, C.cabGlass, 0, -1.05, 0);
+      for (const e of [-0.79, 0.79]) for (const o of [-0.79, 0.79]) cab.box(0.12, 0.9, 0.12, '#ffffff', e, -1.02, o);
+      for (const e of [-0.77, 0.77]) { cab.box(0.07, 0.9, 0.05, '#ffffff', 0, -1.02, e); cab.box(0.05, 0.9, 0.07, '#ffffff', e, -1.02, 0); } // window bars
+      for (const e of [-0.86, 0.86]) { cab.box(0.8, 0.72, 0.03, '#b4b4b4', 0, -1.95, e); cab.box(0.16, 0.05, 0.05, '#4a4a4a', 0.25, -1.75, e * 1.02); } // doors
+      cab.box(1.86, 0.1, 1.86, '#d8d8d8', 0, -0.55, 0);
+      cab.cyl(0.3, 1.22, 0.32, 8, '#ffffff', 0, -0.34, 0); cab.limb([0, -0.3, 0], [0, 0, 0], 0.07, 0.07, '#8a8a8a');
       const im = new THREE.InstancedMesh(cab.merge(), mat, cabins);
       const colors = ['#c8473c', '#e9e4d6', '#3f7f6d', '#e0ad3a'].map((c) => new THREE.Color(c));
       for (let i = 0; i < cabins; i++) im.setColorAt(i, colors[i % colors.length]);
