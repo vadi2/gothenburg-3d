@@ -11,7 +11,7 @@
 //                             (nearby bells also ring through ctx.audio.tramBell when the audio feature is there)
 //   ctx.trams.at(x, z, pad)   the tram car covering a point, or null
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { DM, rng } from '../core/geo.js';
+import { DM, buildRibbons, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
 const COUNT = 36;
@@ -33,6 +33,7 @@ export default {
     const { THREE } = ctx;
     const [{ segments }, meta] = await Promise.all([ctx.load('roads'), ctx.load('meta')]);
     const net = buildNetwork(segments, meta.extent_m);
+    for (const e of net.links) ctx.scene.add(railMesh(THREE, e, ctx.heightAt));
     const rand = rng(1879); // the year Gothenburg's first tram ran
     const bellFns = [];
     const trams = [];
@@ -184,8 +185,26 @@ export default {
       return free;
     }
 
-    /** Where two planned paths meet, whoever is closer goes first; the other waits before the node. */
+    /** Where two planned paths meet or cross, whoever is closer goes first; the other waits before it. */
     function giveWay(t, o) {
+      let bt = 0, free = LOOKAHEAD;
+      for (const e of t.path) {
+        for (const c of e.crossings) {
+          const d = bt + c.from - t.s;
+          if (d <= 0 || d > LOOKAHEAD) continue; // on it already, or too far away to care
+          let bo = 0;
+          for (const f of o.path) {
+            const od = bo + c.otherFrom - o.s;
+            if (f === c.other && od < LOOKAHEAD && bo + c.otherTo > o.s - LENGTH && (od < d || (od === d && o.id < t.id))) free = Math.min(free, Math.max(0, d - 2));
+            bo += f.len;
+          }
+        }
+        bt += e.len;
+      }
+      return Math.min(free, giveWayAtNode(t, o));
+    }
+
+    function giveWayAtNode(t, o) {
       let bt = 0;
       for (let i = 0; i < t.path.length; bt += t.path[i++].len) {
         const d = bt + t.path[i].len - t.s; // distance to the node at the end of edge i
@@ -379,10 +398,18 @@ const isClosed = (p) => {
   return false;
 };
 
+/**
+ * Tram streets that the source maps as a road only, which breaks the track in two: [start, end].
+ * Järntorget towards Stenpiren; without it no tram could leave Järntorget along the river.
+ */
+const LINKS = [['-7777,-7714', '-7203,-6014']];
+
 /** Directed graph of the tram tracks: only edges from which a tram can carry on forever. */
 export function buildNetwork(segments, extent) {
   const tram = segments.filter((s) => s.t === 'rail' && s.c === 'tram');
   const key = (p, i) => `${p[i]},${p[i + 1]}`;
+  const links = segments.filter((s) => s.t === 'road' && LINKS.some(([a, b]) => key(s.p, 0) === a && key(s.p, s.p.length - 2) === b));
+  tram.push(...links);
   const [minx, miny, maxx, maxy] = extent.map((v) => v / DM);
   const atBorder = (p, i) => p[i] - minx < 30 || maxx - p[i] < 30 || p[i + 1] - miny < 30 || maxy - p[i + 1] < 30;
 
@@ -454,9 +481,47 @@ export function buildNetwork(segments, extent) {
   const grid = new Grid(20);
   for (const e of keep) for (let i = 0; i < e.pts.length - 2; i += 2) {
     const [ax, az, bx, bz] = e.pts.subarray(i, i + 4);
-    grid.insert([ax, az, bx, bz], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
+    grid.insert([ax, az, bx, bz, e, e.cum[i / 2]], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
   }
-  return { edges: keep, stopCount, grid };
+  findCrossings(keep, grid);
+  const isLink = new Set(LINKS.map(([a, b]) => `${a} ${b}`));
+  return { edges: keep, stopCount, grid, links: keep.filter((e) => isLink.has(`${e.a} ${e.b}`)) };
+}
+
+/** Tracks that cross without a switch: both edges learn where the stretch begins and ends that only one tram may use. */
+function findCrossings(edges, grid) {
+  for (const e of edges) for (let i = 0; i < e.cum.length - 1; i++) {
+    const ax = e.pts[2 * i], az = e.pts[2 * i + 1], dx = e.pts[2 * i + 2] - ax, dz = e.pts[2 * i + 3] - az, l = e.cum[i + 1] - e.cum[i];
+    for (const [cx, cz, fx, fz, f, base] of grid.near(ax + dx / 2, az + dz / 2, l / 2)) {
+      if (f === e || f.a === e.a || f.b === e.b || f.a === e.b || f.b === e.a) continue; // meeting at a switch: giveWay sees that
+      const ux = fx - cx, uz = fz - cz, det = dx * uz - dz * ux;
+      if (Math.abs(det) < 1e-6) continue;
+      const t = ((cx - ax) * uz - (cz - az) * ux) / det, u = ((cx - ax) * dz - (cz - az) * dx) / det;
+      if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+      const m = Math.hypot(ux, uz), half = Math.min(40, 3.2 * l * m / Math.abs(det)); // shallow angle, long stretch
+      const s = e.cum[i] + t * l, v = base + u * m;
+      if (e.crossings.some((c) => c.other === f && Math.abs(c.from + half - s) < 5)) continue;
+      e.crossings.push({ from: s - half, other: f, otherFrom: v - half, otherTo: v + half });
+    }
+  }
+}
+
+/** The two rails of a linked piece, looking like those in roads.js. */
+function railMesh(THREE, e, heightAt) {
+  const n = Math.ceil(e.len / 3), left = [], right = [];
+  for (let i = 0, k = 1; i <= n; i++) { // a point every 3 m, so the rails follow the ground
+    const s = (i / n) * e.len;
+    while (k < e.cum.length - 1 && e.cum[k] < s) k++;
+    const l = e.cum[k] - e.cum[k - 1], f = (s - e.cum[k - 1]) / l;
+    const dx = (e.pts[2 * k] - e.pts[2 * k - 2]) / l, dz = (e.pts[2 * k + 1] - e.pts[2 * k - 1]) / l;
+    const x = e.pts[2 * k - 2] + dx * l * f, z = e.pts[2 * k - 1] + dz * l * f;
+    left.push(x + dz * 0.72, z - dx * 0.72); right.push(x - dz * 0.72, z + dx * 0.72);
+  }
+  const color = new THREE.Color('#3a3530');
+  const rails = [left, right].map((xz) => ({ xz: Float64Array.from(xz), width: 0.12, y: RAIL_Y, color }));
+  const mesh = new THREE.Mesh(buildRibbons(rails, heightAt), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  mesh.receiveShadow = true; mesh.name = 'tram-link-rails';
+  return mesh;
 }
 
 function makeEdge(p, a, b, enters, leaves) {
@@ -475,7 +540,7 @@ function makeEdge(p, a, b, enters, leaves) {
   }
   return {
     pts, cum, len: cum[n - 1], a, b, enters, leaves, curves, dirIn: dir(0), dirOut: dir(n - 2),
-    next: [], prev: [], stops: [], weight: 1, tunnel: null, returnBy: null, shift: null,
+    next: [], prev: [], stops: [], crossings: [], weight: 1, tunnel: null, returnBy: null, shift: null,
   };
 }
 
