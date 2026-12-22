@@ -1,0 +1,605 @@
+// Street-level details: kerbs + pavements, zebra crossings, traffic signals, crossing signs,
+// bollards, bins, post boxes, bike racks and bus-stop shelters.
+//
+// Nothing here is visible from high up, so nothing is built at load time:
+//  - kerbs, pavements and zebra stripes are merged per TILE and built lazily around the camera;
+//  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
+import { flatToXZArray, hash01 } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
+import { ROAD_WIDTH } from './roads.js';
+
+const TILE = 200;            // m
+const VIEW = 320;            // m, how far details are shown
+const MAX_ALTITUDE = 260;    // m above ground; hide everything in the high fly-over
+// Setup work / tile building per frame, ms: 5 at 60 fps, more when frames are slow anyway.
+const slice = (dt) => Math.min(20, Math.max(5, dt * 200));
+
+const ROAD_Y = 0.14;         // asphalt height in roads.js
+const KERB_W = 0.2, KERB_Y = 0.24;
+const PAVE_W = 1.9, PAVE_Y = 0.22;
+const DROP_Y = 0.155;        // dropped kerb at crossings and driveways
+
+const MAJOR = 0, SERVICE = 1, CYCLE = 2, RAIL = 3;
+const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
+const NOT_MAJOR = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']);
+
+export default {
+  name: 'street-details',
+  order: 50,
+  async init(ctx) {
+    const [{ segments }, { points }] = await Promise.all([ctx.load('roads'), ctx.load('furniture')]);
+    const group = new ctx.THREE.Group();
+    group.name = 'street-details';
+    ctx.scene.add(group);
+
+    let tiles = null, props = null;
+    function* setup() {
+      const streets = yield* indexStreets(segments);
+      const crossings = findCrossings(points.crossing, streets);
+      ctx.stats.zebraCrossings = crossings.list.length;
+      yield;
+      tiles = createTiles(ctx, group, streets, crossings);
+      yield;
+      props = yield* createProps(ctx, group, streets, crossings, points);
+      ctx.stats.streetProps = props.counts;
+    }
+    // Setup runs in slices during the first frames, so it does not delay `ready`.
+    let work = setup();
+
+    ctx.onUpdate((dt) => {
+      if (work) {
+        const t0 = performance.now();
+        try {
+          while (work && performance.now() - t0 < slice(dt)) if (work.next().done) work = null;
+        } catch (err) {
+          console.error('[feature street-details]', err);
+          work = null; // the city works without the details
+        }
+      }
+      const cam = ctx.camera.position;
+      group.visible = cam.y - ctx.heightAt(cam.x, cam.z) < MAX_ALTITUDE;
+      if (!group.visible) return;
+      if (!work) tiles?.update(cam.x, cam.z, dt);
+      props?.update(cam.x, cam.z, dt);
+    });
+  },
+};
+
+// ---------- Street index: one entry per straight piece of street/cycleway/track at ground level.
+function* indexStreets(segments) {
+  const grid = new Grid(20);
+  const kerbed = [];
+  let count = 0;
+  for (const s of segments) {
+    if (++count % 2000 === 0) yield;
+    if (s.tu || s.br || s.lv) continue; // bridges get their own decks and railings
+    let kind;
+    if (s.t === 'rail') kind = RAIL;
+    else if (s.t !== 'road') continue;
+    else if (s.c === 'service') kind = SERVICE;
+    else if (s.c === 'cycleway') kind = CYCLE;
+    else if (NOT_MAJOR.has(s.c)) continue;
+    else kind = MAJOR;
+    const xz = flatToXZArray(s.p);
+    const hw = kind === RAIL ? 1.4 : (ROAD_WIDTH[s.c] ?? 4) / 2;
+    const hasKerb = kind === MAJOR && KERBED.has(s.c);
+    for (let i = 0; i + 3 < xz.length; i += 2) {
+      const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
+      const len = Math.hypot(bx - ax, bz - az);
+      if (len < 0.01) continue;
+      const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw, kind, xz, i };
+      grid.insert(p, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
+      if (hasKerb) kerbed.push(p);
+    }
+  }
+  return {
+    kerbed,
+    /** First piece of one of the kinds (bit mask) whose surface, shrunk by `inset`, covers x,z. */
+    covering(x, z, mask, inset = 0) {
+      for (const p of grid.at(x, z)) {
+        if (!(mask & (1 << p.kind))) continue;
+        const r = p.hw - inset;
+        if (distSq(p, x, z) < r * r) return p;
+      }
+      return null;
+    },
+    /** Nearest piece of the given kinds within r metres of its centreline. */
+    nearest(x, z, r, mask) {
+      let best = null, bd = r * r;
+      for (const p of grid.near(x, z, r)) {
+        if (!(mask & (1 << p.kind))) continue;
+        const d = distSq(p, x, z);
+        if (d < bd) { bd = d; best = p; }
+      }
+      return best;
+    },
+  };
+}
+const CARS = (1 << MAJOR) | (1 << SERVICE), M_MAJOR = 1 << MAJOR, M_RAIL = 1 << RAIL;
+const M_CUT = M_MAJOR | M_RAIL, M_MINOR = (1 << SERVICE) | (1 << CYCLE), M_ALL = 15;
+
+function along(p, x, z) {
+  return Math.max(0, Math.min(p.len, (x - p.ax) * p.ux + (z - p.az) * p.uz));
+}
+function distSq(p, x, z) {
+  const t = along(p, x, z), dx = p.ax + p.ux * t - x, dz = p.az + p.uz * t - z;
+  return dx * dx + dz * dz;
+}
+
+function findCrossings(flat = [], streets) {
+  const list = [], grid = new Grid(20);
+  for (let i = 0; i < flat.length; i += 2) {
+    const px = flat[i] / 10, pz = -flat[i + 1] / 10;
+    const p = streets.nearest(px, pz, 2, CARS); // skips crossings over tram tracks and cycleways only
+    if (!p) continue;
+    const t = along(p, px, pz), x = p.ax + p.ux * t, z = p.az + p.uz * t;
+    let dup = false;
+    for (const o of grid.near(x, z, 4)) if (Math.hypot(o.x - x, o.z - z) < 4 && Math.abs(o.p.ux * p.ux + o.p.uz * p.uz) > 0.7) { dup = true; break; }
+    if (dup) continue;
+    const c = { x, z, p };
+    list.push(c);
+    grid.insert(c, x, z, x, z);
+  }
+  return {
+    list,
+    near(x, z, r) {
+      for (const c of grid.near(x, z, r)) if ((c.x - x) ** 2 + (c.z - z) ** 2 < r * r) return c;
+      return null;
+    },
+  };
+}
+
+// ---------- Kerbs, pavements and zebra stripes, merged per tile.
+function createTiles(ctx, group, streets, crossings) {
+  const { THREE } = ctx;
+  const key = (x, z) => `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
+  const content = new Map();
+  const bucket = (x, z) => {
+    const k = key(x, z);
+    let t = content.get(k);
+    if (!t) content.set(k, (t = { kerbs: [], zebras: [] }));
+    return t;
+  };
+  for (const p of streets.kerbed) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).kerbs.push(p);
+  for (const c of crossings.list) bucket(c.x, c.z).zebras.push(c);
+
+  const mat = new THREE.MeshLambertMaterial({
+    vertexColors: true, map: slabTexture(THREE), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+  });
+  const built = new Map(); // key -> Mesh | null (empty)
+
+  function build(k) {
+    const src = content.get(k);
+    if (!src) return null;
+    const out = { pos: [], nor: [], col: [], uv: [] };
+    for (const p of src.kerbs) { kerbSide(ctx, streets, crossings, p, 1, out); kerbSide(ctx, streets, crossings, p, -1, out); }
+    for (const c of src.zebras) zebra(ctx, c, out);
+    if (!out.pos.length) return null;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(out.nor, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(out.col, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(out.uv, 2));
+    const m = new THREE.Mesh(g, mat);
+    m.receiveShadow = true;
+    group.add(m);
+    return m;
+  }
+
+  return {
+    update(x, z, dt) {
+      const R = Math.ceil(VIEW / TILE), cx = Math.floor(x / TILE), cz = Math.floor(z / TILE);
+      const missing = [];
+      for (let ix = cx - R; ix <= cx + R; ix++) for (let iz = cz - R; iz <= cz + R; iz++) {
+        const k = `${ix},${iz}`;
+        const dx = Math.max(ix * TILE - x, 0, x - (ix + 1) * TILE), dz = Math.max(iz * TILE - z, 0, z - (iz + 1) * TILE);
+        const d = Math.hypot(dx, dz);
+        if (d < VIEW && !built.has(k)) missing.push({ k, d });
+      }
+      if (missing.length) {
+        missing.sort((a, b) => a.d - b.d);
+        const t0 = performance.now();
+        for (const { k } of missing) {
+          built.set(k, build(k));
+          if (performance.now() - t0 > slice(dt)) break;
+        }
+      }
+      for (const [k, m] of built) {
+        const [ix, iz] = k.split(',').map(Number);
+        const d = Math.hypot((ix + 0.5) * TILE - x, (iz + 0.5) * TILE - z);
+        if (d > VIEW + TILE * 2) { if (m) { group.remove(m); m.geometry.dispose(); } built.delete(k); }
+      }
+    },
+  };
+}
+
+const NONE = 0, FULL = 1, DROPPED = 2, KERB_ONLY = 3;
+const GRANITE = [0.56, 0.55, 0.52], PAVING = [0.36, 0.345, 0.32], PAINT = [0.86, 0.86, 0.83];
+
+/** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
+function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
+  const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
+  const near = p.hw + KERB_W / 2, mid = p.hw + PAVE_W / 2, far = p.hw + KERB_W + PAVE_W;
+  if (streets.covering(qx(near), qz(near), M_CUT, 0.15)) return NONE;
+  let state = crossings.near(x, z, 2) ? DROPPED : FULL;
+  for (const d of [near, mid, far]) {
+    if (streets.covering(qx(d), qz(d), M_CUT)) { state = KERB_ONLY; break; }
+    const minor = streets.covering(qx(d), qz(d), M_MINOR);
+    if (!minor) continue;
+    // A cycleway or service road alongside keeps its surface; one that joins gets a dropped kerb.
+    if (Math.abs(minor.ux * p.ux + minor.uz * p.uz) > 0.8) { state = KERB_ONLY; break; }
+    state = DROPPED;
+  }
+  // Collision queries are the expensive part, so they come last.
+  if (ctx.blockedAt(qx(near), qz(near))) return NONE;
+  if (state !== KERB_ONLY && ctx.blockedAt(qx(far), qz(far))) return KERB_ONLY;
+  return state;
+}
+
+function kerbSide(ctx, streets, crossings, p, side, out) {
+  // Same mitred offsets as buildRibbons, so the kerb sits exactly on the asphalt edge.
+  const e0 = miter(p.xz, p.i / 2), e1 = miter(p.xz, p.i / 2 + 1);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const n = Math.max(1, Math.ceil(p.len / 2.5));
+  const frame = (t) => [lerp(p.ax, p.bx, t), lerp(p.az, p.bz, t), side * lerp(e0[0], e1[0], t), side * lerp(e0[1], e1[1], t)];
+  const stateAt = (t) => sideState(ctx, streets, crossings, p, ...frame(t));
+  let start = 0, prev = 0.5 / n, state = stateAt(prev);
+  for (let j = 1; j < n; j++) {
+    const t = (j + 0.5) / n, s = stateAt(t);
+    if (s !== state) {
+      let a = prev, b = t; // bisect the change to ~0.3 m
+      while ((b - a) * p.len > 0.3) { const m = (a + b) / 2; if (stateAt(m) === state) a = m; else b = m; }
+      emitRun(start, b, state);
+      start = b; state = s;
+    }
+    prev = t;
+  }
+  emitRun(start, 1, state);
+
+  function emitRun(t0, t1, st) {
+    if (st === NONE) return;
+    const A = frame(t0), B = frame(t1), va = t0 * p.len, vb = t1 * p.len;
+    const low = st === DROPPED;
+    const ky = low ? DROP_Y + 0.01 : KERB_Y, py = low ? DROP_Y : PAVE_Y;
+    const hw = p.hw, back = hw + KERB_W, edge = back + PAVE_W;
+    const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, ctx.heightAt(x, z) + y, z]; };
+    const nx = -p.uz * side, nz = p.ux * side; // away from the road
+    const strip = (d0, y0, d1, y1, nrm, c, u0, u1, vs) =>
+      quad(out, pt(A, d0, y0), pt(B, d0, y0), pt(B, d1, y1), pt(A, d1, y1), nrm, c, [u0, va * vs, u0, vb * vs, u1, vb * vs, u1, va * vs]);
+    const UP = [0, 1, 0];
+    strip(hw, 0, hw, ky, [-nx, 0, -nz], GRANITE, 0.5, 0.5, 1);       // face towards the road
+    strip(hw, ky, back, ky, UP, GRANITE, 0.5, 0.5, 1);               // kerbstones, 1 m each
+    if (st === KERB_ONLY) { strip(back, ky, back, 0, [nx, 0, nz], GRANITE, 0.5, 0.5, 1); return; }
+    strip(back, py, edge, py, UP, PAVING, 0, PAVE_W * 2, 2);         // 0.5 m slabs
+    strip(edge, py, edge, 0, [nx, 0, nz], PAVING, 0.5, 0.5, 0);
+    // Close both ends, so steps to a dropped kerb or a junction are not see-through.
+    for (const [F, dir] of [[A, -1], [B, 1]])
+      quad(out, pt(F, hw, py), pt(F, edge, py), pt(F, edge, 0), pt(F, hw, 0), [p.ux * dir, 0, p.uz * dir], GRANITE, MID_UV);
+  }
+}
+
+function miter(p, i) {
+  const n = p.length / 2;
+  let nx = 0, nz = 0, m = 1, fx = 0, fz = 0;
+  if (i > 0) { const dx = p[2 * i] - p[2 * i - 2], dz = p[2 * i + 1] - p[2 * i - 1], l = Math.hypot(dx, dz) || 1; fx = -dz / l; fz = dx / l; nx += fx; nz += fz; }
+  if (i < n - 1) { const dx = p[2 * i + 2] - p[2 * i], dz = p[2 * i + 3] - p[2 * i + 1], l = Math.hypot(dx, dz) || 1; nx += -dz / l; nz += dx / l; }
+  const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+  if (i > 0 && i < n - 1) m = Math.min(1 / Math.max(Math.abs(fx * nx + fz * nz), 0.3), 2.5);
+  return [nx * m, nz * m];
+}
+
+/** Swedish zebra: 0.5 m bars, 0.5 m gaps, 3 m long in the direction of travel. */
+function zebra(ctx, { x, z, p }, out) {
+  const n = Math.max(2, Math.floor(p.hw * 2)), rx = -p.uz, rz = p.ux;
+  const pt = (a, b) => { const px = x + rx * a + p.ux * b, pz = z + rz * a + p.uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + 0.012, pz]; };
+  for (let i = 0; i < n; i++) {
+    const a = i - (n - 1) / 2;
+    quad(out, pt(a - 0.25, -1.5), pt(a - 0.25, 1.5), pt(a + 0.25, 1.5), pt(a + 0.25, -1.5), [0, 1, 0], PAINT, MID_UV);
+  }
+}
+const MID_UV = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
+
+/** Quad a-b-c-d (either way round), wound so that it faces `nrm`. */
+function quad(out, a, b, c, d, nrm, col, uv) {
+  const v = [a, b, c, d];
+  const px = c[0] - a[0], py = c[1] - a[1], pz = c[2] - a[2], qx = d[0] - b[0], qy = d[1] - b[1], qz = d[2] - b[2];
+  const flip = (py * qz - pz * qy) * nrm[0] + (pz * qx - px * qz) * nrm[1] + (px * qy - py * qx) * nrm[2] > 0;
+  for (const k of flip ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) {
+    out.pos.push(v[k][0], v[k][1], v[k][2]);
+    out.nor.push(nrm[0], nrm[1], nrm[2]);
+    out.col.push(col[0], col[1], col[2]);
+    out.uv.push(uv[2 * k], uv[2 * k + 1]);
+  }
+}
+
+function slabTexture(THREE) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = '#a5a5a5'; g.fillRect(0, 0, 64, 2); g.fillRect(0, 0, 2, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+// ---------- Instanced furniture.
+function* createProps(ctx, group, streets, crossings, points) {
+  const { THREE } = ctx;
+  const lambert = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const glass = new THREE.MeshLambertMaterial({ color: '#bcd6dc', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
+  const glow = new THREE.MeshBasicMaterial();
+  const kinds = [];
+  const kind = (geo, mat, items, shadow = true) => {
+    if (!items.length) return null;
+    const mesh = new THREE.InstancedMesh(geo, mat, items.length);
+    mesh.castShadow = shadow;
+    mesh.frustumCulled = false; // instances always surround the camera
+    mesh.count = 0;
+    group.add(mesh);
+    const k = { mesh, items, near: [] };
+    kinds.push(k);
+    return k;
+  };
+  const free = (x, z, mask = M_ALL) => !ctx.blockedAt(x, z) && !streets.covering(x, z, mask);
+  const facing = (x, z) => Math.atan2(x, z); // geometry fronts point to +z
+
+  /** Points of a class, moved off the carriageway / out of walls, facing the nearest street. */
+  function* placed(cls) {
+    const flat = points[cls] || [], res = [];
+    for (let i = 0; i < flat.length; i += 2) {
+      if (i % 300 === 298) yield;
+      let x = flat[i] / 10, z = -flat[i + 1] / 10;
+      const p = streets.nearest(x, z, 25, CARS);
+      let rot = hash01(i) * Math.PI * 2;
+      if (p) {
+        const t = along(p, x, z);
+        const cx = p.ax + p.ux * t, cz = p.az + p.uz * t;
+        const side = (x - cx) * -p.uz + (z - cz) * p.ux >= 0 ? 1 : -1;
+        const nx = -p.uz * side, nz = p.ux * side;
+        rot = facing(-nx, -nz);
+        if (!free(x, z)) {
+          // Between the kerb and the wall there is usually room; otherwise leave the item out.
+          const d = [0.7, 1.2, 1.7, 2.5].find((o) => free(cx + nx * (p.hw + o), cz + nz * (p.hw + o)));
+          if (d === undefined) continue;
+          x = cx + nx * (p.hw + d); z = cz + nz * (p.hw + d);
+        }
+      } else if (!free(x, z)) continue;
+      res.push({ x, z, rot, id: i });
+    }
+    return res;
+  }
+
+  const bins = yield* placed('waste_basket'), boxes = yield* placed('post_box'), bollards = yield* placed('bollard'), racks = yield* placed('bicycle_parking');
+  kind(binGeo(THREE), lambert, bins);
+  kind(postBoxGeo(THREE), lambert, boxes);
+  kind(bollardGeo(THREE), lambert, bollards);
+  kind(rackGeo(THREE), lambert, racks);
+
+  // A few parked bikes per rack.
+  const PAINTS = ['#26282b', '#8d2f2a', '#2c4d73', '#d8d4c8', '#3f6b4c', '#6e7378'].map((c) => new THREE.Color(c));
+  const parked = [];
+  for (const r of racks) for (let j = 0; j < 5; j++) {
+    if (hash01(`${r.id}:${j}`) > 0.55) continue;
+    const o = (j - 2) * 0.7 + 0.16;
+    parked.push({ x: r.x + Math.cos(r.rot) * o, z: r.z - Math.sin(r.rot) * o, rot: r.rot + (hash01(`${j}:${r.id}`) > 0.5 ? Math.PI : 0), color: PAINTS[Math.floor(hash01(`c${r.id}${j}`) * PAINTS.length)] });
+  }
+  kind(bikeGeo(THREE), lambert, parked);
+
+  // Kerbside poles: walk back from the point, against the traffic, until clear of side streets.
+  function kerbside(x, z, p, dir, from) {
+    const ux = p.ux * dir, uz = p.uz * dir, off = p.hw + 0.55;
+    for (let b = from; b <= from + 12; b += 1.5) {
+      const qx = x - uz * off - ux * b, qz = z + ux * off - uz * b; // right-hand side
+      if (free(qx, qz)) return { x: qx, z: qz, rot: facing(-ux, -uz), ux, uz };
+    }
+    return null;
+  }
+
+  const signs = [];
+  let count = 0;
+  for (const c of crossings.list) {
+    if (++count % 200 === 0) yield;
+    if (c.p.kind !== MAJOR) continue;
+    for (const dir of [1, -1]) { const q = kerbside(c.x, c.z, c.p, dir, 2); if (q) signs.push(q); }
+  }
+  kind(crossingSignGeo(THREE), lambert, signs);
+
+  const signals = [];
+  const taken = new Grid(10);
+  const sig = points.traffic_signals || [];
+  for (let i = 0; i < sig.length; i += 2) {
+    if (i % 200 === 0) yield;
+    const x = sig[i] / 10, z = -sig[i + 1] / 10;
+    const p = streets.nearest(x, z, 4, CARS);
+    if (!p) continue;
+    for (const dir of [1, -1]) {
+      const q = kerbside(x, z, p, dir, 1);
+      if (!q) continue;
+      let clash = false;
+      for (const o of taken.near(q.x, q.z, 3)) if (Math.hypot(o.x - q.x, o.z - q.z) < 3 && o.ux * q.ux + o.uz * q.uz > 0.5) clash = true;
+      if (clash) continue;
+      q.phase = Math.abs(q.ux) > Math.abs(q.uz) ? 0 : 12; // cross streets take turns
+      signals.push(q); taken.insert(q, q.x, q.z, q.x, q.z);
+    }
+  }
+  const signalKind = kind(signalGeo(THREE), lambert, signals);
+  const lit = signals.length ? new THREE.InstancedMesh(new THREE.CircleGeometry(0.1, 12), glow, signals.length) : null;
+  if (lit) { lit.frustumCulled = false; lit.count = 0; group.add(lit); }
+
+  // Stops: a pole everywhere, and a shelter where its footprint fits beside the street or track.
+  const stops = [], shelters = [];
+  const bus = points.bus_stop || [];
+  for (let i = 0; i < bus.length; i += 2) {
+    if (i % 100 === 0) yield;
+    const x = bus[i] / 10, z = -bus[i + 1] / 10;
+    const p = streets.nearest(x, z, 15, M_MAJOR | M_RAIL) || streets.nearest(x, z, 15, CARS);
+    if (!p) { if (!ctx.blockedAt(x, z)) stops.push({ x, z, rot: 0 }); continue; }
+    const t = along(p, x, z), cx = p.ax + p.ux * t, cz = p.az + p.uz * t;
+    const lateral = (x - cx) * -p.uz + (z - cz) * p.ux, side = lateral >= 0 ? 1 : -1;
+    const nx = -p.uz * side, nz = p.ux * side, rot = facing(-nx, -nz);
+    const at = (a, o) => [cx + p.ux * a + nx * o, cz + p.uz * a + nz * o];
+    const pole = [0.6, 1.2, Math.abs(lateral) - p.hw].map((o) => at(0, p.hw + o)).find((q) => free(...q));
+    if (pole) stops.push({ x: pole[0], z: pole[1], rot: rot + Math.PI / 2 });
+    const o = Math.max(p.hw + 1.9, Math.abs(lateral));
+    for (const a of [3, -3, 6, -6, 9, -9]) {
+      const fits = [-2, 0, 2].every((da) => [-0.8, 0.8].every((dd) => free(...at(a + da, o + dd))));
+      const [sx, sz] = at(a, o);
+      if (!fits || shelters.some((s) => Math.hypot(s.x - sx, s.z - sz) < 6)) continue;
+      shelters.push({ x: sx, z: sz, rot });
+      break;
+    }
+  }
+  kind(stopPoleGeo(THREE), lambert, stops);
+  kind(shelterGeo(THREE), lambert, shelters);
+  kind(shelterGlassGeo(THREE), glass, shelters, false);
+
+  const o3 = new THREE.Object3D();
+  const RED = new THREE.Color('#ff3020'), AMBER = new THREE.Color('#ffb020'), GREEN = new THREE.Color('#30f070');
+  let lx = Infinity, lz = Infinity, clock = 0, tick = 0;
+
+  function refill(x, z) {
+    for (const k of kinds) {
+      let n = 0;
+      k.near.length = 0;
+      for (const it of k.items) {
+        if (Math.abs(it.x - x) > VIEW || Math.abs(it.z - z) > VIEW) continue;
+        o3.position.set(it.x, ctx.heightAt(it.x, it.z), it.z);
+        o3.rotation.set(0, it.rot, 0);
+        o3.updateMatrix();
+        k.mesh.setMatrixAt(n, o3.matrix);
+        if (it.color) k.mesh.setColorAt(n, it.color);
+        k.near.push(it);
+        n++;
+      }
+      k.mesh.count = n;
+      k.mesh.instanceMatrix.needsUpdate = true;
+      if (k.mesh.instanceColor) k.mesh.instanceColor.needsUpdate = true;
+    }
+  }
+
+  function updateLights() {
+    if (!lit) return;
+    let n = 0;
+    for (const s of signalKind.near) {
+      const t = (clock + s.phase) % 24;
+      const [y, c] = t < 9 ? [2.55, GREEN] : t < 11 ? [2.83, AMBER] : t < 23 ? [3.11, RED] : [2.83, AMBER];
+      const fx = Math.sin(s.rot), fz = Math.cos(s.rot);
+      o3.position.set(s.x + fx * 0.175, ctx.heightAt(s.x, s.z) + y, s.z + fz * 0.175);
+      o3.rotation.set(0, s.rot, 0);
+      o3.updateMatrix();
+      lit.setMatrixAt(n, o3.matrix);
+      lit.setColorAt(n++, c);
+    }
+    lit.count = n;
+    lit.instanceMatrix.needsUpdate = true;
+    if (lit.instanceColor) lit.instanceColor.needsUpdate = true;
+  }
+
+  return {
+    counts: { bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, bikeRacks: racks.length, crossingSigns: signs.length, signals: signals.length, stops: stops.length, shelters: shelters.length },
+    update(x, z, dt) {
+      clock += dt;
+      const moved = Math.hypot(x - lx, z - lz) > 30;
+      if (moved) { lx = x; lz = z; refill(x, z); }
+      if (moved || (tick += dt) > 0.5) { tick = 0; updateLights(); }
+    },
+  };
+}
+
+// ---------- Low-poly models. Fronts face +z, origin on the ground.
+function model(THREE, parts) {
+  const pos = [], nor = [], col = [], c = new THREE.Color();
+  for (const [geo, hex] of parts) {
+    const g = geo.index ? geo.toNonIndexed() : geo;
+    c.set(hex);
+    for (const v of g.attributes.position.array) pos.push(v);
+    for (const v of g.attributes.normal.array) nor.push(v);
+    for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b);
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return out;
+}
+const box = (T, w, h, d, x, y, z) => new T.BoxGeometry(w, h, d).translate(x, y, z);
+const cyl = (T, r0, r1, h, n, x, y, z) => new T.CylinderGeometry(r0, r1, h, n).translate(x, y, z);
+
+const binGeo = (T) => model(T, [
+  [cyl(T, 0.24, 0.21, 0.8, 8, 0, 0.5, 0), '#35503f'],
+  [cyl(T, 0.27, 0.27, 0.07, 8, 0, 1.02, 0), '#22332a'],
+  [cyl(T, 0.05, 0.05, 1.0, 5, 0, 0.5, -0.2), '#22332a'],
+]);
+const postBoxGeo = (T) => model(T, [
+  [box(T, 0.08, 0.9, 0.08, 0, 0.45, 0), '#4a4d50'],
+  [box(T, 0.48, 0.62, 0.36, 0, 1.15, 0), '#f0b81c'],
+  [box(T, 0.52, 0.06, 0.42, 0, 1.49, 0), '#d79f10'],
+  [box(T, 0.32, 0.04, 0.02, 0, 1.33, 0.185), '#2a2a2a'],
+]);
+const bollardGeo = (T) => model(T, [
+  [cyl(T, 0.08, 0.1, 0.95, 8, 0, 0.475, 0), '#2d3033'],
+  [cyl(T, 0.085, 0.085, 0.1, 8, 0, 0.78, 0), '#d9d9d2'],
+]);
+const rackGeo = (T) => {
+  const parts = [];
+  for (let i = -2; i <= 2; i++) {
+    const x = i * 0.7;
+    parts.push([box(T, 0.05, 0.8, 0.05, x, 0.4, -0.35), '#8b9196'], [box(T, 0.05, 0.8, 0.05, x, 0.4, 0.35), '#8b9196'], [box(T, 0.05, 0.05, 0.75, x, 0.8, 0), '#8b9196']);
+  }
+  return model(T, parts);
+};
+const bikeGeo = (T) => {
+  // White frame parts take the instance colour; dark ones stay dark.
+  const wheel = (z) => new T.TorusGeometry(0.33, 0.022, 3, 12).rotateY(Math.PI / 2).translate(0, 0.35, z);
+  const bar = (z0, y0, z1, y1, w = 0.035) => new T.BoxGeometry(w, w, Math.hypot(z1 - z0, y1 - y0)).rotateX(-Math.atan2(y1 - y0, z1 - z0)).translate(0, (y0 + y1) / 2, (z0 + z1) / 2);
+  return model(T, [
+    [wheel(-0.52), '#1a1a1a'], [wheel(0.52), '#1a1a1a'],
+    [bar(-0.05, 0.32, -0.2, 0.86), '#ffffff'], [bar(-0.05, 0.32, 0.38, 0.78), '#ffffff'], [bar(-0.18, 0.76, 0.38, 0.82), '#ffffff'],
+    [bar(-0.52, 0.35, -0.05, 0.32), '#ffffff'], [bar(-0.52, 0.35, -0.17, 0.74), '#ffffff'], [bar(0.52, 0.35, 0.36, 0.98), '#ffffff'],
+    [box(T, 0.14, 0.05, 0.26, 0, 0.9, -0.22), '#1a1a1a'], [box(T, 0.52, 0.035, 0.035, 0, 1.0, 0.33), '#1a1a1a'],
+  ]);
+};
+const crossingSignGeo = (T) => {
+  const tri = new T.CircleGeometry(0.24, 3).rotateZ(Math.PI / 2).translate(0, 2.4, 0.032);
+  return model(T, [
+    [cyl(T, 0.03, 0.03, 2.75, 5, 0, 1.375, 0), '#8b9196'],
+    [box(T, 0.6, 0.6, 0.02, 0, 2.45, 0.02), '#1f56a8'],
+    [tri, '#f4f4f0'],
+    // Walking figure: head, body, two legs.
+    [new T.CircleGeometry(0.025, 6).translate(0.005, 2.505, 0.036), '#1a1a1a'],
+    [box(T, 0.04, 0.1, 0.004, 0, 2.425, 0.035), '#1a1a1a'],
+    [new T.BoxGeometry(0.025, 0.1, 0.004).rotateZ(0.45).translate(0.025, 2.335, 0.035), '#1a1a1a'],
+    [new T.BoxGeometry(0.025, 0.1, 0.004).rotateZ(-0.45).translate(-0.025, 2.335, 0.035), '#1a1a1a'],
+  ]);
+};
+const signalGeo = (T) => {
+  const parts = [
+    [cyl(T, 0.055, 0.07, 3.3, 6, 0, 1.65, 0), '#5d6368'],
+    [box(T, 0.32, 0.96, 0.2, 0, 2.83, 0.06), '#17191b'],
+    [box(T, 0.12, 0.2, 0.1, 0, 1.1, 0.08), '#e0b21e'], // push button
+  ];
+  for (const y of [2.55, 2.83, 3.11]) parts.push([new T.CircleGeometry(0.1, 10).translate(0, y, 0.165), '#30363a']);
+  return model(T, parts);
+};
+const stopPoleGeo = (T) => model(T, [
+  [cyl(T, 0.035, 0.035, 2.8, 6, 0, 1.4, 0), '#6d7276'],
+  [box(T, 0.5, 0.5, 0.04, 0, 2.55, 0), '#2a66a5'],
+  [box(T, 0.34, 0.16, 0.05, 0, 2.57, 0), '#f4f4f0'],
+  [box(T, 0.36, 0.55, 0.04, 0, 1.5, 0), '#e9e9e4'],
+]);
+const shelterGeo = (T) => {
+  const parts = [[box(T, 4, 0.1, 1.6, 0, 2.45, 0), '#3b4146'], [box(T, 2.4, 0.06, 0.4, -0.5, 0.5, -0.45), '#8a6a45']];
+  for (const x of [-1.9, 1.9]) for (const z of [-0.7, 0.7]) parts.push([box(T, 0.08, 2.4, 0.08, x, 1.2, z), '#3b4146']);
+  for (const x of [-1.5, 0.5]) parts.push([box(T, 0.06, 0.5, 0.3, x, 0.25, -0.45), '#3b4146']);
+  for (const y of [0.3, 2.2]) parts.push([box(T, 3.8, 0.05, 0.05, 0, y, -0.7), '#3b4146']);
+  parts.push([box(T, 0.7, 0.9, 0.04, 1.35, 1.45, -0.64), '#eceae2']); // timetable
+  return model(T, parts);
+};
+const shelterGlassGeo = (T) => model(T, [
+  [box(T, 3.7, 1.85, 0.02, 0, 1.25, -0.7), '#ffffff'],
+  [box(T, 0.02, 1.85, 1.3, -1.9, 1.25, 0), '#ffffff'],
+  [box(T, 0.02, 1.85, 1.3, 1.9, 1.25, 0), '#ffffff'],
+]);
