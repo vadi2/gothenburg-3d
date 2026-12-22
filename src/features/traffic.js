@@ -28,10 +28,10 @@ const BUILD_BUDGET_MS = 6;               // per frame, while the lane network is
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
 const TYPES = [
-  { name: 'hatch', length: 4.1, width: 1.78, share: 0.42, build: buildCar(4.1, 1.78, 1.47, false) },
-  { name: 'estate', length: 4.8, width: 1.86, share: 0.42, build: buildCar(4.8, 1.86, 1.5, true) },
-  { name: 'van', length: 5.4, width: 2.0, share: 0.16, build: buildVan },
-  { name: 'bus', length: 12, width: 2.55, share: 0, build: buildBus },
+  { name: 'hatch', length: 4.1, width: 1.78, wheel: 0.32, share: 0.42, build: buildCar(4.1, 1.78, 1.47, false) },
+  { name: 'estate', length: 4.8, width: 1.86, wheel: 0.32, share: 0.42, build: buildCar(4.8, 1.86, 1.5, true) },
+  { name: 'van', length: 5.4, width: 2.0, wheel: 0.35, share: 0.16, build: buildVan },
+  { name: 'bus', length: 12, width: 2.55, wheel: 0.48, share: 0, build: buildBus },
 ];
 const BUS = TYPES[3];
 const PAINT = ['#e9eaea', '#e9eaea', '#1b1d20', '#1b1d20', '#6d7278', '#6d7278', '#a9adb1', '#a9adb1', '#22364f', '#7d1f1f', '#3d4a3c', '#b8a98c'];
@@ -99,6 +99,7 @@ export default {
         paint: new ctx.THREE.Color(paint[Math.floor(random() * paint.length)]),
         x: p.x, y: 0, z: p.z, heading: null, pitch: 0, braking: 0,
         held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
+        roll: random() * 6, blink: 0, grow: anywhere ? 1 : 0,
         bikeWait: 0, dodge: 0,                     // dodge: metres to the right of the normal path
       };
       insertVehicle(lane, v);
@@ -184,6 +185,16 @@ export default {
       return true;
     }
 
+    /** Indicator: 1 = right, -1 = left, 0 = off. */
+    function blinker(v, toEnd) {
+      let from = null, to = null;
+      if (toEnd < 35 && v.route.length) { from = v.lane; to = v.route.find((l) => !l.internal) || v.route[0]; }
+      else if (v.prev && v.s < 8) { from = v.prev; to = v.lane; }
+      if (!from || from.to.out.length < 2 || from.internal) return 0;
+      const turn = wrap(to.startDir - from.endDir); // positive = to the left
+      return Math.abs(turn) < 0.6 ? 0 : -Math.sign(turn);
+    }
+
     const lead = { gap: 0, speed: 0 };
     function follow(v, gap, speed, desired) {
       const want = MIN_GAP + Math.max(0, v.speed * 1.1 + (v.speed * (v.speed - speed)) / (2 * Math.sqrt(ACCEL * BRAKE)));
@@ -255,6 +266,9 @@ export default {
       v.speed = Math.max(0, v.speed + a * dt);
       v.braking += ((a < -0.6 || v.speed < 0.2 ? 1 : 0) - v.braking) * Math.min(1, dt * 10);
       v.s += v.speed * dt;
+      v.roll = (v.roll + (v.speed * dt) / v.type.wheel) % (Math.PI * 2);
+      v.grow = Math.min(1, v.grow + dt * 2);
+      v.blink = blinker(v, toEnd) * (Math.floor(time * 3) % 2);
       // Anything that hasn't moved for ages is gridlocked (not politely waiting for the bike).
       v.stuck = v.speed < 0.2 && !forBike ? v.stuck + dt : 0;
 
@@ -682,20 +696,28 @@ function reversed(xz) {
 function createFleet(ctx) {
   const { THREE } = ctx;
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
-  // part: 0 = fixed colour, 1 = paint (instance colour), 2 = brake light.
+  // part: see PAINTED etc. below. motion (per vehicle): brake 0..1, wheel angle, indicator -1/0/1.
   material.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float part;\nattribute float brake;')
+      .replace('#include <common>', '#include <common>\nattribute float part;\nattribute vec2 hub;\nattribute vec3 motion;')
       .replace('#include <color_vertex>', `#include <color_vertex>
-        if (part < 0.5) vColor.rgb = color.rgb;
-        else if (part > 1.5) vColor.rgb = color.rgb * (0.35 + 2.2 * brake);`);
+        if (part != 1.0) vColor.rgb = color.rgb;
+        if (part == 2.0) vColor.rgb *= 0.35 + 2.2 * motion.x;
+        if (part == 4.0) vColor.rgb *= motion.z > 0.5 ? 2.5 : 0.3;
+        if (part == 5.0) vColor.rgb *= motion.z < -0.5 ? 2.5 : 0.3;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        if (part == 3.0) {
+          float c = cos(motion.y), s = sin(motion.y);
+          vec2 d = transformed.yz - hub;
+          transformed.yz = hub + vec2(c * d.x - s * d.y, s * d.x + c * d.y);
+        }`);
   };
   const meshes = new Map();
   for (const type of TYPES) {
     const g = type.build(new ModelBuilder()).geometry(THREE);
-    const brake = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES), 1);
-    brake.setUsage(THREE.DynamicDrawUsage);
-    g.setAttribute('brake', brake);
+    const motion = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 3), 3);
+    motion.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('motion', motion);
     const m = new THREE.InstancedMesh(g, material, MAX_VEHICLES);
     m.name = `traffic-${type.name}`;
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -708,36 +730,36 @@ function createFleet(ctx) {
     meshes.set(type, m);
   }
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ');
-  const pos = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  const pos = new THREE.Vector3(), size = new THREE.Vector3();
   return {
     draw(vehicles) {
       for (const m of meshes.values()) m.count = 0;
       for (const v of vehicles) {
         const m = meshes.get(v.type), i = m.count++;
         R.set(v.pitch, v.heading, 0);
-        m.setMatrixAt(i, M.compose(pos.set(v.x, v.y, v.z), Q.setFromEuler(R), one));
+        m.setMatrixAt(i, M.compose(pos.set(v.x, v.y, v.z), Q.setFromEuler(R), size.setScalar(Math.max(v.grow, 0.01))));
         m.setColorAt(i, v.paint);
-        m.geometry.attributes.brake.array[i] = v.braking;
+        m.geometry.attributes.motion.setXYZ(i, v.braking, v.roll, v.blink);
       }
       for (const m of meshes.values()) {
         if (!m.count) continue;
-        for (const [a, size] of [[m.instanceMatrix, 16], [m.instanceColor, 3], [m.geometry.attributes.brake, 1]]) {
-          a.clearUpdateRanges(); a.addUpdateRange(0, m.count * size); a.needsUpdate = true;
+        for (const [a, n] of [[m.instanceMatrix, 16], [m.instanceColor, 3], [m.geometry.attributes.motion, 3]]) {
+          a.clearUpdateRanges(); a.addUpdateRange(0, m.count * n); a.needsUpdate = true;
         }
       }
     },
   };
 }
 
-const PAINTED = 1, BRAKE_LIGHT = 2;
-const GLASS = 0x1a2329, RUBBER = 0x141416, TRIM = 0x26282b, HUB = 0x9a9da0, LAMP = 0xfff4d8, RED = 0xb0120c, PLATE = 0xe8e8e2;
+const PAINTED = 1, BRAKE_LIGHT = 2, WHEEL = 3, BLINK_RIGHT = 4, BLINK_LEFT = 5; // 0 = fixed colour
+const GLASS = 0x1a2329, RUBBER = 0x141416, TRIM = 0x26282b, HUB = 0x9a9da0, LAMP = 0xfff4d8, RED = 0xb0120c, PLATE = 0xe8e8e2, AMBER = 0xff8a10, SPOKE = 0x3a3c3f;
 
 /** Collects flat-shaded triangles. Models face +z, stand on y = 0, x = left. */
 class ModelBuilder {
-  pos = []; col = []; part = [];
+  pos = []; col = []; part = []; hub = []; centre = [0, 0];
   tri(a, b, c, hex, part) {
     this.pos.push(...a, ...b, ...c);
-    for (let i = 0; i < 3; i++) { this.col.push(hex); this.part.push(part); }
+    for (let i = 0; i < 3; i++) { this.col.push(hex); this.part.push(part); this.hub.push(...this.centre); }
   }
   quad(a, b, c, d, hex, part) { this.tri(a, b, c, hex, part); this.tri(a, c, d, hex, part); }
   /** Box whose top may be smaller than its bottom. bottom/top: [zBack, zFront, width, y]. */
@@ -759,13 +781,14 @@ class ModelBuilder {
   wheels(halfTrack, zs, r) {
     const N = 10, w = 0.22;
     for (const z of zs) for (const s of [-1, 1]) {
+      this.centre = [r, z];
       const o = s * halfTrack, i = s * (halfTrack - w);
       for (let k = 0; k < N; k++) {
         const p = (x, a, q) => [x, r + Math.sin(a) * q, z + Math.cos(a) * q];
         const a0 = (k / N) * 2 * Math.PI * -s, a1 = ((k + 1) / N) * 2 * Math.PI * -s;
-        this.quad(p(o, a0, r), p(i, a0, r), p(i, a1, r), p(o, a1, r), RUBBER, 0);
-        this.tri([o, r, z], p(o, a0, r), p(o, a1, r), RUBBER, 0);
-        this.tri([o + s * 0.012, r, z], p(o + s * 0.012, a0, r * 0.6), p(o + s * 0.012, a1, r * 0.6), HUB, 0);
+        this.quad(p(o, a0, r), p(i, a0, r), p(i, a1, r), p(o, a1, r), RUBBER, WHEEL);
+        this.tri([o, r, z], p(o, a0, r), p(o, a1, r), RUBBER, WHEEL);
+        this.tri([o + s * 0.012, r, z], p(o + s * 0.012, a0, r * 0.62), p(o + s * 0.012, a1, r * 0.62), k % 2 ? HUB : SPOKE, WHEEL);
       }
     }
     return this;
@@ -777,6 +800,7 @@ class ModelBuilder {
     g.setAttribute('color', new THREE.Float32BufferAttribute(rgb, 3));
     g.setAttribute('part', new THREE.Float32BufferAttribute(this.part, 1));
     g.computeVertexNormals();
+    g.setAttribute('hub', new THREE.Float32BufferAttribute(this.hub, 2));
     return g;
   }
 }
@@ -785,6 +809,8 @@ function lights(m, L, W, y, h) {
   for (const s of [-1, 1]) {
     m.box(s * (W / 2 - 0.26), y, L / 2 - 0.02, 0.36, h, 0.08, LAMP);
     m.box(s * (W / 2 - 0.2), y + 0.06, -L / 2 + 0.02, 0.26, h + 0.06, 0.08, RED, BRAKE_LIGHT);
+    const side = s < 0 ? BLINK_RIGHT : BLINK_LEFT; // right = -x when facing +z
+    m.box(s * (W / 2 - 0.04), y, L / 2 - 0.05, 0.1, h, 0.12, AMBER, side).box(s * (W / 2 - 0.04), y + 0.06, -L / 2 + 0.05, 0.1, h + 0.06, 0.12, AMBER, side);
   }
   m.box(0, y - 0.24, L / 2, 0.5, 0.11, 0.05, PLATE).box(0, y - 0.1, -L / 2, 0.5, 0.11, 0.05, PLATE);
 }
