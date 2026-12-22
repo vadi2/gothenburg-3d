@@ -28,7 +28,9 @@ const TOPS = ['#1f2226', '#1f2226', '#26324a', '#26324a', '#4a4f57', '#7d8288', 
 const LEGS = ['#1c1d21', '#1c1d21', '#2b3a55', '#2b3a55', '#3f5678', '#54575c', '#8d7f66', '#3a332d'];
 const SKINS = ['#f0c9ae', '#f0c9ae', '#e6b795', '#e6b795', '#d3a07a', '#a8744f', '#7a4f35', '#573726'];
 const HAIRS = ['#d9b777', '#c79f5c', '#a57c48', '#6d4a2f', '#4a3323', '#2a1f1a', '#191615', '#a9a6a0', '#9c4f2a'];
-const F_LONG = 1, F_COAT = 2, F_PACK = 4, F_HAT = 8;
+const F_LONG = 1, F_COAT = 2, F_PACK = 4, F_HAT = 8, F_UMBRELLA = 16; // umbrellas open when it rains
+// Share of the full crowd that is out, by hour of the day.
+const OUT = [[0, 0.22], [3, 0.05], [5, 0.05], [7, 0.45], [9, 0.75], [11, 1], [20, 1], [22, 0.6], [24, 0.22]];
 const POSE_NONE = 0, POSE_PHONE = 1, POSE_TALK = 2;
 
 export default {
@@ -36,7 +38,7 @@ export default {
   order: 1, // init only sets things up (needs no other feature); early, while a frame between features is still cheap
   async init(ctx) {
     const { THREE } = ctx;
-    let segments, places, landuse, stops, walkSegs; // filled in below, once downloaded
+    let segments, places, landuse, stops, lamps, walkSegs; // filled in below, once downloaded
     const rand = rng(1621); // the year Gothenburg was founded
     const between = (a, b) => a + (b - a) * rand();
     const pick = (a) => a[(rand() * a.length) | 0];
@@ -140,6 +142,25 @@ export default {
         rails.insert(r, b.minx - 2, b.minz - 2, b.maxx + 2, b.maxz + 2);
       }
     }
+    // Street lamps light up whoever walks past at night.
+    const LAMP_CELL = 9, lampCells = new Map();
+    const lkey = (ix, iz) => (ix + 5000) * 20000 + iz + 5000;
+    function addLamp(i) {
+      const x = lamps[i] / 10, z = -lamps[i + 1] / 10, k = lkey(Math.floor(x / LAMP_CELL), Math.floor(z / LAMP_CELL)), l = lampCells.get(k);
+      if (l) l.push(x, z); else lampCells.set(k, [x, z]);
+    }
+    function findLamp(g) {
+      const ix = Math.floor(g.x / LAMP_CELL), iz = Math.floor(g.z / LAMP_CELL);
+      let best = 1e9;
+      g.lx = g.lz = 1e6;
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+        const l = lampCells.get(lkey(ix + i, iz + j));
+        if (l) for (let k = 0; k < l.length; k += 2) {
+          const d = (l[k] - g.x) ** 2 + (l[k + 1] - g.z) ** 2;
+          if (d < best) { best = d; g.lx = l[k]; g.lz = l[k + 1]; }
+        }
+      }
+    }
     /** Index the city a bit at a time; the caller decides when to take a break. */
     function* buildIndex() {
       walkSegs = segments.filter(isWalk);
@@ -151,11 +172,12 @@ export default {
       yield;
       for (let i = 0; i < walkSegs.length; i++) { countUses(walkSegs[i]); if (i % 200 === 199) yield; }
       for (let i = 0; i < walkSegs.length; i++) { addPath(walkSegs[i]); if (i % 100 === 99) yield; }
+      for (let i = 0; i < lamps.length; i += 2) { addLamp(i); if (i % 4000 === 3998) yield; }
     }
     let indexing = null, indexed = false;
     // Not awaited: the city can open before its people are out of bed.
     Promise.all(['roads', 'places', 'landuse', 'furniture'].map((l) => ctx.load(l))).then(([r, p, l, f]) => {
-      segments = r.segments; places = p.places; landuse = l.landuse; stops = f.points.bus_stop || [];
+      segments = r.segments; places = p.places; landuse = l.landuse; stops = f.points.bus_stop || []; lamps = f.points.street_lamp || [];
       indexing = buildIndex();
     }).catch((err) => console.error('[feature people]', err));
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
@@ -178,6 +200,7 @@ export default {
     }
 
     // ---------- People. A group (1–4 people) moves as one; members keep an offset from it.
+    const uniforms = { uTime: { value: 0 }, uWet: { value: 0 }, uNight: ctx.sky?.uniforms.night || { value: 0 } };
     const color = new THREE.Color();
     const packed = (hex, vary) => {
       color.set(hex);
@@ -187,14 +210,14 @@ export default {
     };
     function person(side, back, yaw, pose = POSE_NONE, child = false) {
       const size = child ? between(0.6, 0.78) : between(0.92, 1.07);
-      const flags = (rand() < 0.42 ? F_LONG : 0) | (!child && rand() < 0.3 ? F_COAT : 0) | (rand() < 0.27 ? F_PACK : 0) | (rand() < 0.17 ? F_HAT : 0);
+      const flags = (rand() < 0.42 ? F_LONG : 0) | (!child && rand() < 0.3 ? F_COAT : 0) | (rand() < 0.27 ? F_PACK : 0) | (rand() < 0.17 ? F_HAT : 0) | (!child && side <= 0 && rand() < 0.6 ? F_UMBRELLA : 0);
       return { side, back, yaw, pose, size, flags, head: child ? 1.22 : 1, girth: between(0.9, 1.18), seed: rand() * 100,
         top: packed(pick(TOPS), 0.3), leg: packed(pick(LEGS), 0.3), skin: packed(pick(SKINS), 0.1), hair: packed(pick(HAIRS), 0.25) };
     }
     let groups = [], count = 0, nextId = 0;
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
-      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, fresh: true }, g));
+      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
     }
     function company() {
@@ -229,11 +252,22 @@ export default {
           const x = it.x + between(-3, 3), z = it.z + between(-3, 3);
           if (badSpot(x, z)) continue;
           const r = ctx.nearestRoad(x, z, 15, carRoad);
-          addGroup({ mode: 'stand', x, z, y: 0.1, h: (r ? Math.atan2(r.x - x, r.z - z) : rand() * 6.28) + between(-0.5, 0.5), members: [person(0, 0, 0, rand() < 0.5 ? POSE_PHONE : POSE_NONE)] });
+          addGroup({ mode: 'stand', waiting: true, x, z, y: 0.1, h: (r ? Math.atan2(r.x - x, r.z - z) : rand() * 6.28) + between(-0.5, 0.5), members: [person(0, 0, 0, rand() < 0.5 ? POSE_PHONE : POSE_NONE)] });
           return;
         }
       }
     }
+    // Who is out depends on the hour and the weather: a group stays in while its rank is above the share.
+    let share = 1, shareStanding = 1, wet = false;
+    ctx.sky?.onChange((sky) => {
+      const i = Math.max(1, OUT.findIndex(([h]) => h >= sky.time)), [h0, v0] = OUT[i - 1], [h1, v1] = OUT[i];
+      wet = sky.rain > 0;
+      share = (v0 + ((v1 - v0) * (sky.time - h0)) / (h1 - h0)) * (wet ? 0.65 : 1);
+      shareStanding = share * (wet ? 0.35 : 1); // nobody stands around chatting in the rain
+      uniforms.uWet.value = wet ? 1 : 0;
+    });
+    const isOut = (g) => g.rank < (g.mode === 'stand' && !g.waiting ? shareStanding : share);
+
     const GROUP_SIZE = 1.4;
     function populate(cell) {
       for (const it of cell.items) {
@@ -295,10 +329,12 @@ export default {
     function keepApart() {
       crowdHash.clear();
       for (const g of groups) {
+        if (!isOut(g)) continue;
         const k = hkey(g.x, g.z), l = crowdHash.get(k);
         if (l) l.push(g); else crowdHash.set(k, [g]);
       }
       for (const g of groups) {
+        if (!isOut(g)) continue;
         let sx = 0, sz = 0;
         for (let i = -2; i <= 2; i += 2) for (let j = -2; j <= 2; j += 2) {
           const l = crowdHash.get(hkey(g.x + i, g.z + j));
@@ -359,7 +395,7 @@ export default {
     let frame = 0;
     const bike = { on: false, x: 0, z: 0, fx: 0, fz: 0, reach: 0 };
     function step(g, dt) {
-      let go = g.pause > 0 ? 0 : g.speed, zone = null;
+      let go = g.pause > 0 ? 0 : wet ? g.speed * 1.15 : g.speed, zone = null;
       if (zoneCount && !g.fresh) {
         const ux = Math.sin(g.h), uz = Math.cos(g.h);
         zone = tramZone(g.x, g.z, TRAM_ROOM);
@@ -447,21 +483,22 @@ export default {
     }
 
     // ---------- Drawing.
-    const uniforms = { uTime: { value: 0 } };
     const material = new THREE.MeshLambertMaterial();
     material.onBeforeCompile = (sh) => {
-      sh.uniforms.uTime = uniforms.uTime;
+      Object.assign(sh.uniforms, uniforms);
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', `#include <common>\n${POSE_GLSL}\nvarying vec3 vCloth;`)
-        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 pplPos = position; pplPose(pplPos, objectNormal); vCloth = pplColor();')
+        .replace('#include <common>', `#include <common>\n${POSE_GLSL}\nuniform float uNight;\nvarying vec3 vCloth;\nvarying vec4 vGlow;`)
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 pplPos = position; pplPose(pplPos, objectNormal); vCloth = pplColor(); vGlow = vec4(pplLamp(pplPos, objectNormal) * uNight, fract(aLook.x));')
         .replace('#include <begin_vertex>', 'vec3 transformed = pplPos;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vCloth;')
-        .replace('#include <color_fragment>', 'diffuseColor.rgb = vCloth;');
+        .replace('#include <common>', '#include <common>\nvarying vec3 vCloth;\nvarying vec4 vGlow;')
+        .replace('#include <color_fragment>', `if (vGlow.w > 0.005 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < vGlow.w) discard;
+          diffuseColor.rgb = vCloth;`)
+        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vCloth * vGlow.rgb;');
     };
     const depth = new THREE.MeshDepthMaterial();
     depth.onBeforeCompile = (sh) => {
-      sh.uniforms.uTime = uniforms.uTime;
+      Object.assign(sh.uniforms, uniforms);
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>\n${POSE_GLSL}`)
         .replace('#include <begin_vertex>', 'vec3 transformed = position; vec3 pplN = vec3(0.0, 1.0, 0.0); pplPose(transformed, pplN);');
@@ -493,7 +530,7 @@ export default {
       ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(near.mesh, far.mesh));
     }
 
-    function draw(c, p, x, y, z, h, phase, amp, pose) {
+    function draw(c, g, p, x, y, z, h, phase, amp, pose) {
       const i = c.n++, m = c.mesh.instanceMatrix.array, o = i * 16, q = i * 4;
       const s = p.size, w = s * p.girth, sin = Math.sin(h), cos = Math.cos(h);
       m[o] = cos * w; m[o + 1] = 0; m[o + 2] = -sin * w; m[o + 3] = 0;
@@ -501,7 +538,7 @@ export default {
       m[o + 8] = sin * s; m[o + 9] = 0; m[o + 10] = cos * s; m[o + 11] = 0;
       m[o + 12] = x; m[o + 13] = y; m[o + 14] = z; m[o + 15] = 1;
       let a = c.anim.array; a[q] = phase; a[q + 1] = amp; a[q + 2] = pose; a[q + 3] = p.seed;
-      a = c.look.array; a[q] = p.flags; a[q + 1] = p.head;
+      a = c.look.array; a[q] = p.flags + 0.99 * (1 - g.shown); a[q + 1] = p.head; a[q + 2] = g.lx - x; a[q + 3] = g.lz - z;
       a = c.col.array; a[q] = p.top; a[q + 1] = p.leg; a[q + 2] = p.skin; a[q + 3] = p.hair;
     }
 
@@ -544,7 +581,14 @@ export default {
       findTrams(fx, fz);
       if (frame % 6 === 0) keepApart();
       near.n = far.n = 0;
+      let out = 0;
       for (const g of groups) {
+        // People dissolve into view and out of it, over about half a second.
+        const here = isOut(g);
+        if (here) out += g.members.length;
+        g.shown = here ? Math.min(1, g.shown + dt * 2) : Math.max(0, g.shown - dt * 2);
+        if (!g.shown) continue;
+        if (uniforms.uNight.value > 0.05 && (g.fresh || g.lx === 1e6 || (frame + g.id) % 12 === 0)) findLamp(g);
         step(g, dt);
         const sin = Math.sin(g.h), cos = Math.cos(g.h), gy = ctx.heightAt(g.x, g.z);
         const d = Math.hypot(g.x - cp.x, gy - cp.y, g.z - cp.z);
@@ -556,7 +600,7 @@ export default {
           const side = p.side * g.shrink, back = p.back + (g.shrink < 1 && p.side > 0 ? 0.7 * (1 - g.shrink) : 0);
           const x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
-          draw(c, p, x, (c === near ? ctx.heightAt(x, z) : gy) + g.y, z, g.h + p.yaw, g.phase / p.size + p.seed, Math.min(1, g.v / 1.2),
+          draw(c, g, p, x, (c === near ? ctx.heightAt(x, z) : gy) + g.y, z, g.h + p.yaw, g.phase / p.size + p.seed, Math.min(1, g.v / 1.2),
             p.pose || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
         }
       }
@@ -566,7 +610,7 @@ export default {
           a.clearUpdateRanges(); a.addUpdateRange(0, c.n * size); a.needsUpdate = c.n > 0;
         }
       }
-      ctx.stats.people = count;
+      ctx.stats.people = out;
       ctx.stats.peopleDrawn = near.n + far.n;
     });
   },
@@ -574,13 +618,14 @@ export default {
 
 // ---------- Vertex shader: the walk cycle.
 // Body faces +z, is 1.78 m tall. aPart = (bone, colour slot, accessory flag).
-// Bones: 0 torso, 1/2 legs, 3/4 arms, 5 head, 6 coat skirt, 7 backpack.
+// Bones: 0 torso, 1/2 legs, 3/4 arms, 5 head, 6 coat skirt, 7 backpack, 8 umbrella.
 const POSE_GLSL = /* glsl */`
 attribute vec3 aPart;
 attribute vec4 aAnim; // phase, amplitude 0..1, pose (1 phone, 2 talking), seed
-attribute vec4 aLook; // accessory flags, head scale
+attribute vec4 aLook; // accessory flags + how far dissolved (fraction), head scale, offset to the nearest lamp
 attribute vec4 aCol;  // packed sRGB: top, legs, skin, hair
 uniform float uTime;
+uniform float uWet;
 void pplTurn(inout vec3 p, inout vec3 n, float y0, float a) { // + swings the lower end forward
   float s = sin(a), c = cos(a);
   p.y -= y0;
@@ -591,6 +636,8 @@ void pplTurn(inout vec3 p, inout vec3 n, float y0, float a) { // + swings the lo
 void pplPose(inout vec3 p, inout vec3 n) {
   float bone = aPart.x, amp = aAnim.y, ph = aAnim.x, idle = uTime + aAnim.w;
   if (aPart.z > 0.5 && mod(floor(aLook.x / aPart.z), 2.0) < 0.5) { p = vec3(0.0, 1.2, 0.0); return; } // not worn
+  if (aPart.z > 15.5 && uWet < 0.5) { p = vec3(0.0, 1.2, 0.0); return; }
+  bool umbrella = uWet > 0.5 && aLook.x >= 16.0;
   float swing = ${SWING.toFixed(3)} * amp;
   if (bone > 0.5 && bone < 2.5) {
     float a = ph + (bone > 1.5 ? 3.14159 : 0.0);
@@ -602,6 +649,7 @@ void pplPose(inout vec3 p, inout vec3 n) {
     float a = ph + (right ? 0.0 : 3.14159), up = -0.9 * swing * sin(a), elbow = 0.18 + 0.3 * amp;
     if (aAnim.z > 0.5 && aAnim.z < 1.5 && right) { up = 0.35; elbow = 1.75; }
     if (aAnim.z > 1.5) { float w = sin(idle * 1.7 + bone * 2.0) * 0.5 + 0.5; up = 0.12 + 0.2 * w; elbow = 0.5 + 1.0 * w * w; }
+    if (umbrella && !right) { up = 0.1; elbow = 2.1; }
     pplTurn(p, n, 1.15, elbow * (1.0 - smoothstep(1.10, 1.20, p.y)));
     pplTurn(p, n, 1.42, up);
   } else if (bone > 4.5 && bone < 5.5) {
@@ -619,6 +667,14 @@ void pplPose(inout vec3 p, inout vec3 n) {
   p.y -= 0.86 * (1.0 - cos(swing * sin(ph)));
   p.x += (1.0 - amp) * 0.018 * sin(idle * 0.8) * p.y;
 }
+// Light from the nearest street lamp; reaches as far as the pool of light on the ground (sky-lamps.js).
+vec3 pplLamp(vec3 p, vec3 n) {
+  float r = dot(aLook.zw, aLook.zw) / 72.0;
+  if (r >= 1.0) return vec3(0.0);
+  vec3 to = normalize(vec3(aLook.z, 5.9 - p.y, aLook.w));
+  float facing = max(0.0, dot(normalize(mat3(instanceMatrix) * n), to));
+  return vec3(1.0, 0.70, 0.38) * (0.15 + 0.85 * facing) * (1.0 - r) * (1.0 - r) * 0.9;
+}
 vec3 pplUnpack(float v) {
   vec3 c = vec3(floor(v / 65536.0), floor(mod(v, 65536.0) / 256.0), mod(v, 256.0)) / 255.0;
   return pow(c, vec3(2.2));
@@ -630,7 +686,8 @@ vec3 pplColor() {
   if (s < 2.5) return pplUnpack(aCol.z);
   if (s < 3.5) return pplUnpack(aCol.w);
   if (s < 4.5) return vec3(0.022, 0.02, 0.02);                              // shoes
-  if (s > 6.5) return pplUnpack(aCol.z) * vec3(0.55, 0.3, 0.3);                // lips
+  if (s > 6.5 && s < 7.5) return pplUnpack(aCol.z) * vec3(0.55, 0.3, 0.3);                // lips
+  if (s > 7.5) return fract(aAnim.w * 7.0) < 0.55 ? vec3(0.02, 0.02, 0.025) : 0.04 + 0.4 * pow(0.5 + 0.5 * cos(6.2831 * (fract(aAnim.w * 3.0) + vec3(0.0, 0.33, 0.67))), vec3(2.0)); // umbrella
   vec3 dye = 0.5 + 0.5 * cos(6.2831 * (fract(aAnim.w) + vec3(0.0, 0.33, 0.67)));
   return s < 5.5 ? mix(vec3(0.05), dye * 0.3, 0.45) : mix(vec3(0.25), dye * 0.5, 0.6); // bag, hat
 }
@@ -696,6 +753,11 @@ function bodyGeometry(THREE, fine) {
   loft(fine
     ? [[1.0, E, E, 0, -0.18], [1.01, 0.125, 0.07, 0, -0.18], [1.22, 0.135, 0.085, 0, -0.18], [1.38, 0.11, 0.065, 0, -0.165], [1.43, E, E, 0, -0.14]]
     : [[1.0, 0.12, 0.07, 0, -0.18], [1.4, 0.09, 0.05, 0, -0.16]], fine ? 8 : 4, 7, 5, F_PACK);
+  // Umbrella, held in the left hand: canopy (outside, inside) and handle.
+  const U = fine ? 8 : 6, dome = [[1.9, 0.5, 0.5, 0.12, 0.08], [2.02, 0.36, 0.36, 0.12, 0.08], [2.09, 0.18, 0.18, 0.12, 0.08], [2.11, E, E, 0.12, 0.08]];
+  loft(dome, U, 8, 8, F_UMBRELLA);
+  loft(dome.map(([y, ...o]) => [y - 0.01, ...o]).reverse(), U, 8, 8, F_UMBRELLA);
+  if (fine) loft([[1.2, 0.012, 0.012, 0.208, 0.27], [2.16, 0.007, 0.007, 0.12, 0.08]], 4, 8, 4, F_UMBRELLA);
 
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
