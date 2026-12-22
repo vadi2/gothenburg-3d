@@ -23,7 +23,7 @@ const out = args.find((a) => !a.startsWith('--')) || 'test-results';
 const workers = Number(args.find((a) => a.startsWith('--workers='))?.split('=')[1]) || Math.max(1, Math.min(4, availableParallelism() - 1));
 mkdirSync(out, { recursive: true });
 const t0 = Date.now();
-const PORT = 5200 + Math.floor(Math.random() * 1000);
+const PORT = 5200 + Math.floor(Math.random() * 700); // stays below 6000, which Chromium blocks
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
 let browser, exit = 0;
 try {
@@ -155,6 +155,7 @@ async function setup() {
     camera.far = far; camera.updateProjectionMatrix();
     camera.lookAt(v.set(c.x, c.y + 0.6, c.z));
     camera.updateMatrixWorld();
+    ctx.mode = 'fly'; ctx._update(0.001); // tile culling and sun follow the camera; 'fly' keeps the bike off it
   }
   const W = 320, H = 180, target = new THREE.WebGLRenderTarget(W, H);
   function grab() {
@@ -248,7 +249,7 @@ async function setup() {
     shot(id) {
       const { c } = rack(id);
       player.model.visible = false;
-      player.position.copy(c); ctx.mode = 'fly'; ctx._update(0.001); // move the sun's shadow box here
+      player.position.copy(c); // the sun's shadow box follows the player
       const vps = viewpoints(c);
       const px = vps.map((vp) => dockPixels(c, vp));
       if (vps.length) aim(c, vps[px.indexOf(Math.max(...px))], 5000);

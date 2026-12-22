@@ -28,7 +28,7 @@ export default {
     const place = createPlacer(ctx, points, segments);
 
     const mesh = (geo, color, count) => {
-      const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }), count);
+      const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color }), count);
       m.castShadow = true;
       return m;
     };
@@ -84,17 +84,23 @@ function createPlacer(ctx, points, segments) {
 
   return function place(ox, oz) {
     // Every road around, via the filter hook (nearestRoad itself only returns one).
-    const roads = [], paths = [];
-    ctx.nearestRoad(ox, oz, SEARCH + 15, (s) => { (PATHS.has(s.cls) ? paths : roads).push(s); return false; });
+    const roads = new Set(), paths = new Set();
+    let best = null;
+    // Most stations have a good kerb close by; only widen the search for the others.
+    for (const reach of [15, SEARCH]) {
+      ctx.nearestRoad(ox, oz, reach + 15, (s) => { (PATHS.has(s.cls) ? paths : roads).add(s); return false; });
+      best = search(ox, oz, reach, roads, roads);
+      if (best && best.total <= reach) break; // nothing further out can beat it
+    }
     // Paths are a last resort, for stations in parks and on Heden with no usable street in range.
-    const best = search(ox, oz, roads, roads) || search(ox, oz, paths, roads);
+    best ||= search(ox, oz, SEARCH, paths, roads);
     if (!best) return { ok: false, x: ox, z: oz, heading: 0, facing: Math.PI / 2, street: { x: ox, z: oz } };
     taken.push(best);
     return { ok: true, x: best.x, z: best.z, heading: Math.atan2(best.ux, best.uz), facing: Math.atan2(best.vx, best.vz), street: best.street };
   };
 
   /** Closest clear kerb spot along any of `along`, keeping off the carriageways in `roads`. */
-  function search(ox, oz, along, roads) {
+  function search(ox, oz, reach, along, roads) {
     const spots = [];
     for (const seg of along) {
       if (NO_BIKE.has(seg.cls) || seg.bridge || seg.level) continue;
@@ -109,7 +115,7 @@ function createPlacer(ctx, points, segments) {
             const vx = -uz * side, vz = ux * side; // towards the street
             const x = rx - vx * off, z = rz - vz * off;
             const cost = Math.hypot(x - ox, z - oz);
-            if (cost <= SEARCH) spots.push({ cost, x, z, ux, uz, vx, vz, street: { x: rx, z: rz } });
+            if (cost <= reach) spots.push({ cost, x, z, ux, uz, vx, vz, street: { x: rx, z: rz } });
           }
         }
       }
@@ -119,8 +125,9 @@ function createPlacer(ctx, points, segments) {
     let best = null, bestCost = Infinity;
     for (const s of spots) {
       if (s.cost >= bestCost) break;
-      const cost = s.cost + clutter(s);
-      if (cost < bestCost && isClear(s, roads) && canLeave(s.street)) { best = s; bestCost = cost; }
+      if (ctx.blockedAt(s.x, s.z)) continue;
+      s.total = s.cost + clutter(s);
+      if (s.total < bestCost && isClear(s, roads) && canLeave(s.street)) { best = s; bestCost = s.total; }
     }
     return best;
   }
@@ -138,7 +145,8 @@ function createPlacer(ctx, points, segments) {
   /** The whole rack is off every carriageway and track, and outside buildings, water and other racks. */
   function isClear(s, roads) {
     for (const t of taken) if (Math.hypot(t.x - s.x, t.z - s.z) < 2 * HALF_LEN + 1) return false;
-    const near = roads.filter((r) => within(s.x, s.z, r.xz, r.width / 2 + HALF_LEN + HALF_DEPTH));
+    const near = [];
+    for (const r of roads) if (within(s.x, s.z, r.xz, r.width / 2 + HALF_LEN + HALF_DEPTH)) near.push(r);
     const tracks = [...new Set(rails.near(s.x, s.z, HALF_LEN + 3))];
     for (let a = -1; a <= 1.001; a += 0.25) for (const b of [-1.15, 0, 1]) {
       const x = s.x + s.ux * a * HALF_LEN + s.vx * b * HALF_DEPTH, z = s.z + s.uz * a * HALF_LEN + s.vz * b * HALF_DEPTH;
@@ -156,12 +164,12 @@ function createPlacer(ctx, points, segments) {
       return !(ctx.blockedAt(px, pz) || ctx.blockedAt(px + 0.5, pz) || ctx.blockedAt(px - 0.5, pz) || ctx.blockedAt(px, pz + 0.5) || ctx.blockedAt(px, pz - 0.5));
     };
     if (!open(0, 0)) return false;
-    const seen = new Set(['0,0']), stack = [[0, 0]];
+    const seen = new Set([0]), stack = [[0, 0]];
     while (stack.length) {
       const [i, j] = stack.pop();
       if (Math.hypot(i, j) >= ESCAPE) return true;
       for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
-        const key = `${a},${b}`;
+        const key = a * 1000 + b;
         if (seen.has(key)) continue;
         seen.add(key);
         if (open(a, b)) stack.push([a, b]);
@@ -176,12 +184,13 @@ function within(x, z, p, r) {
   return false;
 }
 
-/** ~100-triangle bike, front wheel towards +z. */
+/** ~150-triangle bike, front wheel towards +z. */
 function parkedBike(THREE) {
-  const wheel = (z) => new THREE.RingGeometry(0.27, 0.34, 12, 1).rotateY(Math.PI / 2).translate(0, 0.34, z);
+  // Two single-sided rings per wheel: a DoubleSide material would cost an extra shader compile at load.
+  const wheel = (z) => [1, -1].map((s) => new THREE.RingGeometry(0.27, 0.34, 12, 1).rotateY((s * Math.PI) / 2).translate(0, 0.34, z));
   const tube = (len, y, z, rx) => new THREE.BoxGeometry(0.05, len, 0.05).rotateX(rx).translate(0, y, z);
   return mergeGeos(THREE, [
-    wheel(-0.52), wheel(0.52),
+    ...wheel(-0.52), ...wheel(0.52),
     tube(0.95, 0.5, 0, Math.PI / 2 - 0.2), tube(0.6, 0.65, -0.3, -0.25), tube(0.75, 0.68, 0.42, -0.25),
     new THREE.BoxGeometry(0.5, 0.05, 0.05).translate(0, 1.04, 0.33),
     new THREE.BoxGeometry(0.14, 0.06, 0.26).translate(0, 0.96, -0.38),
