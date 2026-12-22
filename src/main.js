@@ -70,7 +70,7 @@ function land(x, z, instant = false) {
   const { position: p, heading: h } = player;
   if (Math.sin(h) * (p.x - camera.position.x) + Math.cos(h) * (p.z - camera.position.z) < 0) player.spawn(p.x, p.z, h + Math.PI);
   ctx.mode = 'landing';
-  fly.landing = createLanding(ctx, fly.target.clone());
+  fly.landing = createLanding(ctx);
 }
 
 function placeFly() {

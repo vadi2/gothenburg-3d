@@ -75,6 +75,33 @@ try {
     }
     return res;
   });
+  // Landings all over the city: over the roofs, not through them, and never whipping round.
+  const shots = await street.evaluate(() => {
+    const { ctx, player } = window.__game, { camera: c, fly: f } = ctx, q = c.quaternion.clone();
+    ctx.renderer.setAnimationLoop(null);
+    let seed = 5, n = 0, through = 0, whip = 0, away = 0;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 100; i++) {
+      const x = (rnd() - 0.5) * 3000, z = (rnd() - 0.5) * 3000;
+      f.target.set(x, ctx.heightAt(x, z), z); f.dist = 200 + rnd() * 700; f.yaw = rnd() * 6.28; f.pitch = 0.6 + rnd() * 0.6;
+      f.place(); ctx.mode = 'fly';
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true }));
+      document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'Enter', bubbles: true }));
+      if (ctx.mode !== 'landing') continue;
+      n++;
+      let hit = false;
+      q.copy(c.quaternion);
+      for (let k = 0; k < 600 && !f.landing(1 / 60); k++) {
+        const b = ctx.blockedAt(c.position.x, c.position.z);
+        if (b && b.kind !== 'water' && c.position.y < ctx.heightAt(c.position.x, c.position.z) + (b.data?.h ?? 0) / 10) hit = true;
+        whip = Math.max(whip, q.angleTo(c.quaternion) * 57.3 * 60); q.copy(c.quaternion);
+      }
+      if (hit) through++;
+      if (!player.model.visible || player.model.position.distanceTo(player.position) > 0.1) away++;
+    }
+    ctx.mode = 'ride';
+    return { n, through, away, whip: Math.round(whip) };
+  });
   await street.close();
   const m = await page.evaluate(() => {
     const { ctx, player: p } = window.__game;
@@ -217,6 +244,9 @@ try {
   check('street furniture rarely stops the bike', sum('stopped') < sum('rides') * 0.15, `${sum('stopped')} of ${sum('rides')} rides: ${Object.entries(posts).filter(([, r]) => r.stopped).map(([k, r]) => `${k} ${r.stopped}`).join(', ')}`);
   check('off-centre trunks are glanced off', m.trees.glancedPct > 85, `${m.trees.glancedPct}% ride on`);
   check('no trunks on the streets', m.trees.onRoad === 0, `${m.trees.onRoad} found`);
+  check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.08, `${shots.through} of ${shots.n} went through a building`);
+  check('landings turn calmly', shots.whip < 200, `at most ${shots.whip}° per second`);
+  check('the rider is there while landing', shots.away === 0, `missing in ${shots.away} of ${shots.n}`);
   check('landing hands over without a jump', m.handover.metres < 0.5 && m.handover.degrees < 2, `${m.handover.metres} m, ${m.handover.degrees}°`);
   check('no page errors', !errors.length, errors.join(' '));
 } catch (e) { console.error(e); failed++; }

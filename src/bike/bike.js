@@ -41,6 +41,7 @@ export function createBike(ctx) {
       player.position.set(x, ctx.heightAt(x, z), z);
       player.heading = heading; player.speed = 0; player.bumps = 0; player.distance = 0;
       model.visible = true;
+      model.position.copy(player.position); model.rotation.set(0, heading, 0); // there already while the camera lands
       lean = 0;
       chase.reset();
     },

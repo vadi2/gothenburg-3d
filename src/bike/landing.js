@@ -2,12 +2,12 @@
 // The way down is a curve that clears the roofs: shallow along the street where there is room, steeper where not.
 import * as THREE from 'three';
 
-const SECONDS = 2.8;
+const SECONDS = 2.5;
 const APPROACHES = [[45, 14], [34, 20], [24, 26], [14, 32], [6, 38]]; // metres behind and above the rider's camera
 
-/** Starts at the camera's present place, looking at `from`. Returns update(dt) => true once it has landed. */
-export function createLanding(ctx, from) {
-  const { camera, player } = ctx, end = new THREE.Vector3(), look = new THREE.Vector3(), rider = new THREE.Vector3(), at = new THREE.Vector3();
+/** Starts at the camera's present place and direction. Returns update(dt) => true once it has landed. */
+export function createLanding(ctx) {
+  const { camera, player } = ctx, end = new THREE.Vector3(), look = new THREE.Vector3(), rider = new THREE.Vector3();
   const start = camera.position.clone(), h = player.heading;
   player.chaseView(end, look);
 
@@ -32,14 +32,18 @@ export function createLanding(ctx, from) {
 
   let t = 0;
   const smooth = (a, b) => THREE.MathUtils.smootherstep(t, a, b);
+  // Turning between directions, not between points: a point close by would whip the view round.
+  const turn = new THREE.Matrix4(), first = camera.quaternion.clone(), onRider = new THREE.Quaternion(), onStreet = new THREE.Quaternion();
+  const facing = (q, point) => q.setFromRotationMatrix(turn.lookAt(camera.position, point, camera.up));
   return (dt) => {
     t = Math.min(1, t + dt / SECONDS);
     player.chaseView(end, look);
     curve.v3.copy(end);
-    camera.position.copy(curve.getPoint(smooth(0, 1)));
+    curve.getPoint(smooth(0, 1), camera.position);
     // Find the rider first, then look up and down the street.
     rider.copy(player.position); rider.y += 1.2;
-    camera.lookAt(at.copy(from).lerp(rider, smooth(0, 0.6)).lerp(look, smooth(0.45, 1)));
+    facing(onRider, rider); facing(onStreet, look);
+    camera.quaternion.copy(first).slerp(onRider, smooth(0, 0.7)).slerp(onStreet, smooth(0.3, 1));
     return t >= 1;
   };
 }
