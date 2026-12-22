@@ -43,6 +43,10 @@ The owner wants a relentless pursuit of quality. After your job first works, kee
    city and at least 2 directions each. The smoke screenshots alone are not enough: they show one street.
 2. **Criticise.** Write down the three weakest things a picky Gothenburger or game artist would point at.
 3. **Fix, measure, repeat.** Merge each round as its own small PR. Compare before/after from the same camera.
-Stop only when a full round finds nothing worth fixing inside your job, and list what you looked at in the last PR.
+Before every round, run `node scripts/usage-gate.mjs`. GO means do another round. STOP means finish and merge what is
+in progress if it is ready, otherwise leave it as an open PR with a note, and end. Never raise the limit.
+When your area has no real flaw left, widen it: new places on the map, other viewports, other times of day, cheaper
+code, better tests, or how your feature works together with the others. Do not make changes just to have a PR.
+At the start of each round merge the latest `main`: the city around your feature keeps changing.
 Quality includes speed: an improvement that costs noticeable load time or FPS is not finished until it is cheap.
 Never claim something you did not check, and never loosen a test to make it pass.
