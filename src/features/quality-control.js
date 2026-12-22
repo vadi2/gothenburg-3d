@@ -50,14 +50,16 @@ function kept() {
 /** Calls fn once, after PATIENCE seconds below CHOPPY frames per second. */
 function choppy(fn) {
   let t0 = performance.now(), frames = 0, seconds = 0, done = false;
+  const restart = () => { t0 = performance.now(); frames = 0; };
+  document.addEventListener('visibilitychange', restart); // nothing is drawn in a background tab
   return () => {
     if (done) return;
     frames++;
     const dt = (performance.now() - t0) / 1000;
     if (dt < 2) return;
-    // A much longer gap means the tab was in the background.
-    seconds = dt < 4 && !document.hidden && frames / dt < CHOPPY ? seconds + dt : 0;
-    t0 = performance.now(); frames = 0;
+    // At most 4 s per measurement: one long gap (the computer slept) is not a slow game, but frames of seconds each are.
+    seconds = frames / dt < CHOPPY ? seconds + Math.min(dt, 4) : 0;
+    restart();
     if (seconds > PATIENCE) { done = true; fn(); }
   };
 }

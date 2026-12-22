@@ -62,6 +62,7 @@ await flip();
 const c = await state();
 check('switches back to Standard, still flying', c.quality === 'standard' && c.mode === 'fly' && Math.abs(c.dist - 420) < 5, JSON.stringify(c));
 
+await page.setViewportSize({ width: 640, height: 360 }); // Cinematic draws four times as many pixels, and CI draws them on the CPU
 await page.evaluate(() => localStorage.setItem('gothenburg3d.quality', 'cinematic'));
 await open('?ride&x=0&z=0&t=13');
 await page.screenshot({ path: `${out}/cinematic.png`, timeout: 120_000 });
