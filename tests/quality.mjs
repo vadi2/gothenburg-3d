@@ -67,6 +67,14 @@ await open('?ride&x=0&z=0&t=13');
 await page.screenshot({ path: `${out}/cinematic.png`, timeout: 120_000 });
 const d = await state();
 check('remembers the choice and boots the whole city in Cinematic', d.quality === 'cinematic' && d.mode === 'ride');
+const ratio = () => page.evaluate(() => window.__game.ctx.renderer.getPixelRatio());
+check('draws at a higher resolution', await ratio() === 2);
+// Software rendering is slow enough for the question to come up by itself.
+await page.waitForSelector('#slow-ui', { timeout: 90_000 });
+check('asks when it stays choppy, without lowering the resolution', await ratio() === 2);
+await page.screenshot({ path: `${out}/cinematic-slow.png`, timeout: 120_000 });
+await page.click('#slow-ui button:last-of-type');
+check('keeps Cinematic when told to', await page.locator('#slow-ui').count() === 0 && (await state()).quality === 'cinematic');
 check('no errors', !errors.length && !d.errors.length, [...errors, ...d.errors].join('\n'));
 
 await browser.close();

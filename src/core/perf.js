@@ -111,7 +111,7 @@ export function optimiseScene(ctx) {
     stats.untiled++;
   };
 
-  const adapt = adaptivePixelRatio(renderer);
+  const adapt = ctx.quality === 'cinematic' ? null : adaptivePixelRatio(renderer); // Cinematic asks the player instead: quality-control.js
   let lastScan = performance.now();
   ctx.onUpdate(() => {
     for (let i = tiled.length - 1; i >= 0; i--) if (!tiled[i].same()) untile(i);
@@ -120,7 +120,7 @@ export function optimiseScene(ctx) {
     nearPlane(ctx);
     cull();
     for (let i = culled.length; i-- > 0;) if (!culled[i].object.parent) culled.splice(i, 1);
-    adapt();
+    adapt?.();
   });
   // Right before drawing, when every feature has moved its instances: some register their update after ours.
   const before = scene.onBeforeRender;
