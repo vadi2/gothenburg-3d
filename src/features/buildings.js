@@ -12,7 +12,7 @@ const FLOOR = 3.1;
 
 // Styles understood by the shader.
 const PLAIN = 0, LANDSHOVDING = 1, STONE = 2, LAMELLA = 3, WOOD = 4, MODERN = 5, INDUSTRY = 6, CHURCH = 7;
-const ROOF_TILE = 10, ROOF_METAL = 11, ROOF_FLAT = 12;
+const ROOF_TILE = 10, ROOF_METAL = 11, ROOF_FLAT = 12, ROOF_GLASS = 13, SEATS = 14;
 const F_BRICK = 1, F_RAISED = 2, DOOR_SHIFT = 2; // the six bits above the flags hold the door's bay + 1, 0 = no door
 // Width of a window bay in metres (offices choose their own in the shader and have no drawn doors).
 const BAY = { [LANDSHOVDING]: 2.5, [STONE]: 2.6, [LAMELLA]: 3.3, [WOOD]: 2.9, [INDUSTRY]: 5 };
@@ -40,9 +40,17 @@ const PARAPET = 0.7, COPING = 0.35, PLANT_AREA = 500;
 const FELT = ['#5e6266', '#575a5c', '#6d6c68', '#7c7d7a', '#8f918e', '#666f6c']; // old felt, gravel, pale membrane
 const PLANT = ['#a9adad', '#8f9596', '#bcbab2', '#7d8486'];
 
+// Nordstan is one outline on the map but eight blocks around indoor streets in real life. Its glazed street
+// roofs run between the notches that the street doors leave in the outline: [x0, y0, x1, y1] in metres.
+const ARCADES = { Nordstan: [[92, 47, 214, 87], [95, 228, 136, 240], [153, 72, 115, 230]] };
+const LOWER_TIER = 8; // m, top of the lower stands at Ullevi
+const GLASS = '#9fb4ba';
+const SEAT = ['#667f94', '#7c8894', '#8f6054'];
+
 const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
 const SHEDS = new Set(['garage', 'garages', 'shed', 'shelter', 'carport', 'hut', 'roof', 'kiosk', 'service', 'toilets', 'boathouse', 'greenhouse']);
-const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre']);
+const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre', 'sports_hall', 'stadium', 'grandstand']);
+const ARENAS = new Set(['sports_centre', 'sports_hall', 'stadium', 'grandstand']); // one tall room, whatever the height
 const CHURCHES = new Set(['church', 'cathedral', 'chapel']);
 const OFFICES = new Set(['office', 'commercial', 'hospital', 'hotel', 'retail', 'supermarket']);
 const FLATS = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
@@ -79,6 +87,12 @@ export default {
       const list = tiles.get(key);
       if (list) list.push(bi); else tiles.set(key, [bi]);
     }
+    // Pitch-side outlines of the stadiums that have separately mapped lower stands inside them.
+    const bowls = buildings.filter((b) => b.c === 'stadium' && b.r.length > 1).map((b) => {
+      const hole = orient(b.r[1], true);
+      const tiers = buildings.filter((o) => o.c === 'stadium' && o.r.length === 1 && clearOf([hole], o.r[0].reduce((q, x, i) => q + (i & 1 ? 0 : x), 0) / o.r[0].length / 5, o.r[0].reduce((q, y, i) => q + (i & 1 ? y : 0), 0) / o.r[0].length / 5, 0));
+      return { b, hole, tiers, seat: SEAT[Math.floor(hash01(buildings.indexOf(b)) * SEAT.length)] };
+    }).filter((o) => o.tiers.length);
     const t = new TileBuffer();
     const soffitCol = new THREE.Color(SOFFIT);
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
@@ -155,18 +169,38 @@ export default {
       const bottom = mh ? base : lo - 0.5;
       const eaves = roof.eaves, yE = base + eaves;
       // Churches get a single row of tall windows (two in towers).
-      const floors = style === CHURCH ? (eaves > 18 ? 2 : 1) : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
+      const floors = style === CHURCH ? (eaves > 18 ? 2 : 1) : ARENAS.has(b.c) ? 1 : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
       const seed = Math.floor(j3 * 255);
 
       const ov = roof.kind !== 'flat' && area > 40 && EAVES[style] || 0;
       const over = ov ? rings.map((r) => insetRing(r, -ov)) : NO_RINGS;
       const eaveDrop = roof.kind === 'inset' ? Math.min(0.2, (ov * roof.rise) / roof.inset) : 0;
 
+      const lower = bowls.find((o) => o.tiers.includes(b));
+      if (lower) { col.set('#a5a39c'); lowerStand(t, outer, lower.hole, lo - 0.5, base + 1, base + LOWER_TIER, col, lower.seat, seed, triangulate([outer])); return; }
+
       // ---- walls
       t.setColor(col);
       const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), bay = mh ? 0 : BAY[style];
       for (let ri = 0; ri < rings.length; ri++) {
         const r = rings[ri], g = ground[ri], n = r.length;
+        if (ri && b.c === 'stadium') {
+          // The pitch side is open: rows of seats climb away under the roof.
+          const back = [16, 11, 7, 4].map((d) => insetRing(r, d)).find(Boolean);
+          // Where the ring is narrow the seats stop short of the outer wall.
+          for (let pass = 0; back && pass < 12; pass++) {
+            const pull = new Set();
+            for (let v = 0; v < n; v += 2) {
+              const w = (v + 2) % n;
+              for (const m of [0, 0.25, 0.5, 0.75]) {
+                if (!clearOf([outer], back[v] + (back[w] - back[v]) * m, back[v + 1] + (back[w + 1] - back[v + 1]) * m, 1.5)) { pull.add(v); if (m) pull.add(w); }
+              }
+            }
+            if (!pull.size) break;
+            for (const v of pull) { back[v] += (r[v] - back[v]) * 0.15; back[v + 1] += (r[v + 1] - back[v + 1]) * 0.15; }
+          }
+          if (back) { stands(t, r, back, base + (bowls.some((o) => o.b === b) ? LOWER_TIER + 0.6 : 1.2), base, yE - 2.2, yE, col, soffitCol, SEAT[Math.floor(j * SEAT.length)], seed); t.setColor(col); continue; }
+        }
         for (let i = 0; i < n; i += 2) {
           const k = (i + 2) % n;
           const ax = r[i], ay = r[i + 1], dx = r[k] - ax, dy = r[k + 1] - ay;
@@ -289,7 +323,7 @@ export default {
             parapet(t, rings, lined, yE, yT, col.copy(roofCol).lerp(soffitCol, 0.35), seed);
             parapets++;
           } else bare++;
-          if (area > PLANT_AREA) plant += addPlant(top, yT, area, seed, j);
+          if (area > PLANT_AREA && b.c !== 'stadium') plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
           t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
         }
         t.setNormal(0, 1, 0);
@@ -310,8 +344,11 @@ export default {
       }
     }
 
-    /** Fan rooms and air handlers on a big flat roof, lined up with its longest wall. Returns how many fitted. */
-    function addPlant(rs, y, area, seed, rnd) {
+    /**
+     * Fan rooms and air handlers on a big flat roof, lined up with its longest wall, around the glass roofs of
+     * arcades and, on halls, rows of skylights. Returns how many units fitted.
+     */
+    function addPlant(rs, y, area, seed, rnd, arcades, hall) {
       const r = rs[0], n = r.length;
       let best = 0, ax = 1, ay = 0, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (let i = 0; i < n; i += 2) {
@@ -319,13 +356,32 @@ export default {
         if (L > best) { best = L; ax = dx / L; ay = dy / L; }
         x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]);
       }
-      const want = Math.min(40, Math.ceil(area / 450)), put = [];
+      const want = Math.min(40, Math.ceil(area / 450)), put = [], glass = [];
+      const glaze = (gx, gy, ux, uy, hl, hw, rise) => {
+        col.set(GLASS); t.setColor(col); t.setFac(ROOF_GLASS, seed, 0, 0);
+        skylight(t, gx, gy, ux, uy, hl, hw, y, rise);
+        glass.push([gx - ux * hl, gy - uy * hl, gx + ux * hl, gy + uy * hl, hw]);
+      };
+      if (arcades) {
+        for (const [ax0, ay0, ax1, ay1] of arcades) {
+          const L = Math.hypot(ax1 - ax0, ay1 - ay0);
+          glaze((ax0 + ax1) / 2, (ay0 + ay1) / 2, (ax1 - ax0) / L, (ay1 - ay0) / L, L / 2, 5, 3.2);
+        }
+      } else if (hall && area > 2500 && rnd < 0.6) {
+        // Rows across the middle of the hall, wherever a whole one fits.
+        const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, hl = 7 + rnd * 8, rows = Math.min(8, Math.floor(best / 14));
+        for (let q = 0; q < rows; q++) {
+          const s = (q - (rows - 1) / 2) * 9, gx = mx + ax * s, gy = my + ay * s;
+          if ([-1, -0.5, 0, 0.5, 1].every((e) => clearOf(rs, gx - ay * hl * e, gy + ax * hl * e, 3))) glaze(gx, gy, -ay, ax, hl, 1.5, 0.9);
+        }
+      }
       for (let q = 0; q < want * 4 && put.length < want; q++) {
         const a = (rnd * 31 + q * 0.754878) % 1, b = (rnd * 57 + q * 0.56984) % 1, c = (rnd * 211 + q * 0.381966) % 1;
         const px = x0 + (x1 - x0) * a, py = y0 + (y1 - y0) * b;
         const big = put.length === 0 && area > 900; // the lift and fan room
         const hu = big ? 3 + 2.5 * c : 1 + 1.4 * c, hv = big ? 2.2 : 0.8 + 0.5 * a, reach = Math.hypot(hu, hv) + 1.2;
         if (put.some((o) => Math.hypot(o[0] - px, o[1] - py) < o[2] + reach) || !clearOf(rs, px, py, reach)) continue;
+        if (glass.some((g) => toSegment(px, py, g[0], g[1], g[2], g[3]) < g[4] + reach)) continue;
         put.push([px, py, reach]);
         col.set(PLANT[Math.floor(c * PLANT.length)]);
         t.setColor(col); t.setFac(PLAIN, seed, 1, F_RAISED);
@@ -629,6 +685,29 @@ function balcony(t, d) {
   quad(0, 1, 0, W, [[-1, 0, d], [1, 0, d], [1, 0, 0], [-1, 0, 0]]);
 }
 
+function toSegment(x, y, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay;
+  const s = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(ax + dx * s - x, ay + dy * s - y);
+}
+
+/** Glazed gable roof: centre, direction of the ridge, half length, half width, foot height and rise. */
+function skylight(t, cx, cy, ax, ay, hl, hw, y, rise) {
+  const at = (u, v) => [cx + ax * u - ay * v, cy + ay * u + ax * v], sl = Math.hypot(hw, rise);
+  for (const e of [1, -1]) {
+    // One slope, then the gable at the end it runs towards.
+    const [ax0, ay0] = at(-hl * e, -hw * e), [bx, by] = at(hl * e, -hw * e), [rx, ry] = at(hl * e, 0), [qx, qy] = at(-hl * e, 0);
+    t.setNormal(ay * e * rise / sl, hw / sl, ax * e * rise / sl);
+    t.vert(ax0, y, -ay0, 0, 0, 0, 0); t.vert(bx, y, -by, 2 * hl, 0, 0, 0);
+    t.vert(rx, y + rise, -ry, 2 * hl, sl, 0, 0); t.vert(qx, y + rise, -qy, 0, sl, 0, 0);
+    t.quad();
+    const [cx1, cy1] = at(hl * e, hw * e);
+    t.setNormal(ax * e, 0, -ay * e);
+    t.vert(bx, y, -by, 0, 0, 0, 0); t.vert(cx1, y, -cy1, 2 * hw, 0, 0, 0); t.vert(rx, y + rise, -ry, hw, rise, 0, 0);
+    t.tri(t.nv - 3, t.nv - 2, t.nv - 1);
+  }
+}
+
 /** Is a circle around (x, y) wholly inside the outer ring and outside the courtyards? */
 function clearOf(rings, x, y, radius) {
   let inside = false;
@@ -659,6 +738,68 @@ function parapet(t, rings, inner, y1, y0, color, seed) {
       t.quad();
     }
   }
+}
+
+/**
+ * Stadium stands seen from the pitch: a low front wall, raked seats from the roof's inner edge `r` up to `back`,
+ * the wall behind them and the fascia of the roof above.
+ */
+function stands(t, r, back, y0, yGround, y1, yRoof, wall, fascia, seat, seed) {
+  const seats = wall.clone().set(seat);
+  for (let i = 0, n = r.length; i < n; i += 2) {
+    const k = (i + 2) % n, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
+    if (L < 0.01) continue;
+    const ox = back[i] - r[i], oy = back[i + 1] - r[i + 1], depth = Math.abs((ox * dy - oy * dx) / L), sl = Math.hypot(depth, y1 - y0);
+    const upright = (ring, lo, hi) => {
+      t.vert(ring[i], lo, -ring[i + 1], 0, 4, L, 5); t.vert(ring[k], lo, -ring[k + 1], L, 4, L, 5);
+      t.vert(ring[k], hi, -ring[k + 1], L, 5, L, 5); t.vert(ring[i], hi, -ring[i + 1], 0, 5, L, 5);
+      t.quad();
+    };
+    t.setFac(PLAIN, seed, 1, F_RAISED);
+    t.setNormal(dy / L, 0, dx / L);
+    t.setColor(wall); upright(r, yGround - 1, y0); upright(back, y1, yRoof);
+    t.setColor(fascia); upright(r, yRoof - 1, yRoof);
+    t.setColor(seats); t.setFac(SEATS, seed, 1, 0);
+    t.setNormal((dy / L) * (y1 - y0) / sl, depth / sl, (dx / L) * (y1 - y0) / sl);
+    const along = (x, y) => ((x - r[i]) * dx + (y - r[i + 1]) * dy) / L;
+    t.vert(r[i], y0, -r[i + 1], 0, 0, 0, 0); t.vert(r[k], y0, -r[k + 1], L, 0, 0, 0);
+    t.vert(back[k], y1, -back[k + 1], along(back[k], back[k + 1]), sl, 0, 0); t.vert(back[i], y1, -back[i + 1], along(back[i], back[i + 1]), sl, 0, 0);
+    t.quad();
+  }
+}
+
+/** A lower stand mapped as its own outline: raked from the pitch up to the stadium's inner edge `hole`. */
+function lowerStand(t, r, hole, yB, y0, y1, wall, seat, seed, tris) {
+  const n = r.length, d = [], s = [];
+  let far = 0, round = 0;
+  for (let i = 0; i < hole.length; i += 2) round += Math.hypot(hole[(i + 2) % hole.length] - hole[i], hole[(i + 3) % hole.length] - hole[i + 1]);
+  for (let v = 0; v < n; v += 2) {
+    // Distance to the inner edge, and how far round it that is: the seat rows follow the curve.
+    let best = Infinity, arc = 0, run = 0;
+    for (let i = 0; i < hole.length; i += 2) {
+      const ax = hole[i], ay = hole[i + 1], dx = hole[(i + 2) % hole.length] - ax, dy = hole[(i + 3) % hole.length] - ay, L = Math.hypot(dx, dy) || 1;
+      const q = Math.min(1, Math.max(0, ((r[v] - ax) * dx + (r[v + 1] - ay) * dy) / (L * L)));
+      const e = Math.hypot(ax + dx * q - r[v], ay + dy * q - r[v + 1]);
+      if (e < best) { best = e; arc = run + q * L; }
+      run += L;
+    }
+    if (v) arc -= Math.round((arc - s[0]) / round) * round;
+    d.push(best); s.push(arc); far = Math.max(far, best);
+  }
+  const y = d.map((e) => y1 + (y0 - y1) * (e / far));
+  t.setColor(wall); t.setFac(PLAIN, seed, 1, F_RAISED);
+  for (let i = 0; i < n; i += 2) {
+    const k = (i + 2) % n, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
+    if (L < 0.01) continue;
+    t.setNormal(dy / L, 0, dx / L);
+    t.vert(r[i], yB, -r[i + 1], 0, 4, L, 5); t.vert(r[k], yB, -r[k + 1], L, 4, L, 5);
+    t.vert(r[k], y[k / 2], -r[k + 1], L, 5, L, 5); t.vert(r[i], y[i / 2], -r[i + 1], 0, 5, L, 5);
+    t.quad();
+  }
+  t.setColor(wall.clone().set(seat)); t.setFac(SEATS, seed, 0, 0); t.setNormal(0, 1, 0);
+  const start = t.nv;
+  for (let v = 0; v < n; v += 2) t.vert(r[v], y[v / 2], -r[v + 1], s[v / 2], far - d[v / 2], 0, 0);
+  t.faces(start, tris);
 }
 
 function chimney(t, cx, cy, ax, ay, hu, hv, y0, y1) {
@@ -796,6 +937,21 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       return base * (1.0 + n * 0.2) * (1.0 - shade);
     }
     if (style == 11) return base * (1.0 + n * 0.06) * (1.0 - fLine(u, 0.6, 0.05, px.x) * 0.3);
+    if (style == 13) {
+      // Glass roof: steel bars, sky in the panes, and lamplight from below once it is dark.
+      float bars = max(fLine(u, 1.2, 0.09, px.x), fLine(v, 1.5, 0.07, px.y));
+      float fres = pow(1.0 - clamp(abs(dot(viewDir, nrm)), 0.0, 1.0), 2.0);
+      float tone = (fHash(vec2(floor(u / 1.2), floor(v / 1.5)) + seed * 30.0) - 0.5) * (1.0 - smoothstep(0.4, 1.5, px1));
+      fGlow = vec3(1.0, 0.62, 0.28) * uNight * 0.2 * (1.0 + tone * 0.9) * (1.0 - 0.85 * bars);
+      return mix(mix(vec3(0.06, 0.09, 0.1), base, 0.3 + 0.5 * fres + tone * 0.12), vec3(0.5, 0.52, 0.52), bars);
+    }
+    if (style == 14) {
+      // Seats in rows, with stairs between the blocks (floors = 1).
+      float seatTone = (fHash(vec2(floor(u / 0.5), floor(v / 0.85))) - 0.5) * (1.0 - smoothstep(0.2, 0.8, px1));
+      float stair = vFac.z < 0.5 ? 0.0 : fCov(abs(fract(u / 13.0) - 0.5) * 13.0 - 0.7, px.x);
+      vec3 seats = base * (1.0 + 0.35 * seatTone) * (1.0 - 0.45 * fLine(v, 0.85, 0.3, px.y));
+      return mix(seats, vec3(0.42, 0.41, 0.39), stair);
+    }
     // Roofing felt: metre-wide strips, a repaired patch here and there, paler where puddles have dried.
     float strip = fHash(vec2(floor(u), floor(v / 7.0) + seed * 40.0)) - 0.5;
     float close = 1.0 - smoothstep(0.4, 1.5, px1);

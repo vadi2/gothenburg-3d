@@ -2,6 +2,8 @@
 // The surface is one flat mesh; waves, sky reflection and sun glitter are all in the shader.
 import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
 
+const LAMPS = 16, LAMP_REACH = 420; // street lamps mirrored at once, and how far away (m)
+
 export default {
   name: 'water',
   order: 15,
@@ -21,7 +23,8 @@ export default {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.computeVertexNormals();
-    const mat = waterMaterial(ctx, deep);
+    const lamps = mirroredLamps(ctx, water);
+    const mat = waterMaterial(ctx, deep, lamps);
     const mesh = new THREE.Mesh(g, mat);
     mesh.name = 'water';
     mesh.receiveShadow = true;
@@ -30,6 +33,55 @@ export default {
     ctx.water = { mesh, material: mat };
   },
 };
+
+/**
+ * The lamps along the quays that the water mirrors at night, as uniforms [x, y, z, strength]. The nearest ones in
+ * front of the camera are picked a few times a second; by day nothing runs and the shader skips them.
+ */
+function mirroredLamps(ctx, water) {
+  const { THREE } = ctx, value = Array.from({ length: LAMPS }, () => new THREE.Vector4());
+  let flat = null, quay = null, wait = 0;
+  ctx.load('furniture').then((d) => { flat = d.points.street_lamp; }, () => {}); // reported by the furniture feature
+  const view = new THREE.Vector3(), picked = [];
+  ctx.onUpdate((dt) => {
+    if (!(ctx.sky.night > 0.02) || !flat || (wait -= dt) > 0) return;
+    wait = 0.15;
+    quay ??= lampsByWater(ctx, flat, water);
+    const eye = ctx.camera.position;
+    ctx.camera.getWorldDirection(view);
+    picked.length = 0;
+    for (const q of quay) {
+      const dx = q.x - eye.x, dz = q.z - eye.z, d = Math.hypot(dx, dz);
+      if (d < LAMP_REACH && dx * view.x + dz * view.z > -15) picked.push({ q, d });
+    }
+    picked.sort((a, b) => a.d - b.d);
+    // Fade out towards the first lamp left out, so that none pops on or off.
+    const limit = Math.min(LAMP_REACH, picked[LAMPS]?.d ?? LAMP_REACH);
+    value.forEach((v, i) => {
+      const c = picked[i];
+      if (c) v.set(c.q.x, c.q.y, c.q.z, Math.min(1, (limit - c.d) / (0.25 * limit))); else v.w = 0;
+    });
+  });
+  return { value };
+}
+
+function lampsByWater(ctx, flat, water) {
+  const CELL = 20, shore = new Set(), key = (x, z) => Math.floor(x / CELL) * 65536 + Math.floor(z / CELL);
+  for (const w of water) for (const r of w.r || []) {
+    for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+      const n = Math.ceil(Math.hypot(r[i] - r[j], r[i + 1] - r[j + 1]) / 100);
+      for (let k = 0; k < n; k++) shore.add(key((r[j] + (r[i] - r[j]) * k / n) / 10, -(r[j + 1] + (r[i + 1] - r[j + 1]) * k / n) / 10));
+    }
+  }
+  const out = [];
+  for (let i = 0; i < flat.length; i += 2) {
+    const x = flat[i] / 10, z = -flat[i + 1] / 10;
+    let near = false;
+    for (let a = -1; a < 2 && !near; a++) for (let b = -1; b < 2; b++) if (shore.has(key(x + a * CELL, z + b * CELL))) { near = true; break; }
+    if (near) out.push({ x, y: ctx.heightAt(x, z) + 5.9, z });
+  }
+  return out;
+}
 
 /** Tileable wave slopes (d/dx, d/dz) as a small texture: its mipmaps calm the waves in the distance. */
 function waveTexture(THREE, size = 128) {
@@ -63,12 +115,12 @@ function waveTexture(THREE, size = 128) {
   return t;
 }
 
-function waterMaterial(ctx, color) {
+function waterMaterial(ctx, color, lamps) {
   const { THREE } = ctx;
   const mat = new THREE.MeshPhongMaterial({ color, shininess: 200, specular: '#ffffff' });
   const u = ctx.sky.uniforms, waves = { value: waveTexture(THREE) };
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uWaves: waves, uTime: u.time, uZenith: u.zenith, uHorizon: u.horizon, uGlow: u.glow, uGlowI: u.glowI, uSunDir: u.sunDir, uRain: u.rain });
+    Object.assign(sh.uniforms, { uWaves: waves, uTime: u.time, uZenith: u.zenith, uHorizon: u.horizon, uGlow: u.glow, uGlowI: u.glowI, uSunDir: u.sunDir, uRain: u.rain, uNight: u.night, uLamps: lamps });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWater;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWater = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -77,7 +129,8 @@ function waterMaterial(ctx, color) {
         varying vec3 vWater;
         uniform sampler2D uWaves;
         uniform vec3 uZenith, uHorizon, uGlow, uSunDir;
-        uniform float uTime, uGlowI, uRain;
+        uniform float uTime, uGlowI, uRain, uNight;
+        uniform vec4 uLamps[${LAMPS}];
         vec2 slope(vec2 uv) { return texture2D(uWaves, uv).xy * 2.0 - 1.0; }`)
       .replace('#include <normal_fragment_maps>', `
         vec2 wp = vWater.xz;
@@ -93,7 +146,7 @@ function waterMaterial(ctx, color) {
       // Distant waves are averaged away by the mipmaps: a wider highlight stands in for them.
       .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
         material.specularShininess = mix(260.0, 60.0, smoothstep(20.0, 400.0, far));
-        material.specularStrength = 0.55 * (1.0 - 0.8 * uRain);`)
+        material.specularStrength = 0.55 * (1.0 - 0.8 * uRain) * (1.0 - 0.88 * uNight); // the moon glints softly`)
       // The sky's colours are display-referred, like the fog, so they are mixed in after tone mapping.
       .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
         vec3 eye = toEye / far;
@@ -104,7 +157,19 @@ function waterMaterial(ctx, color) {
         float band = uGlowI * 0.85 * toSun * toSun * toSun;
         vec3 skyCol = mix(mix(uHorizon, uGlow, band), uZenith, 1.0 - exp(-rd.y * mix(3.6, 2.4, band)));
         float fres = 0.06 + 0.69 * pow(1.0 - max(dot(eye, wn), 0.0), 4.0);
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, skyCol, fres) + max(gl_FragColor.rgb - 0.6, 0.0) * fres;`);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, skyCol, fres) + max(gl_FragColor.rgb - 0.6, 0.0) * fres;
+        if (uNight > 0.02) {
+          // A lamp shows wherever a wave facet happens to mirror it: a broken streak towards the viewer.
+          float sharp = mix(420.0, 160.0, smoothstep(20.0, 300.0, far)), sum = 0.0;
+          for (int i = 0; i < ${LAMPS}; i++) {
+            if (uLamps[i].w <= 0.0) continue;
+            vec3 to = uLamps[i].xyz - vWater;
+            float d2 = dot(to, to);
+            vec3 h = normalize(to * inversesqrt(d2) + eye);
+            sum += uLamps[i].w * exp(-sharp * (1.0 - dot(h, wn))) / (1.0 + d2 / 2500.0);
+          }
+          gl_FragColor.rgb += vec3(1.0, 0.66, 0.34) * (sum * uNight * (0.4 + fres));
+        }`);
   };
   mat.customProgramCacheKey = () => 'water';
   return mat;
