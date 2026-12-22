@@ -47,7 +47,8 @@ export default {
         // Determine winding so walls face outward: signed area in xz.
         let area = 0;
         for (let i = 0; i < n; i++) { const k = (i + 1) % n; area += r[2 * i] * r[2 * k + 1] - r[2 * k] * r[2 * i + 1]; }
-        const flip = area < 0;
+        // Front faces must point away from the solid: outwards for the outer ring, into the courtyard for holes.
+        const flip = (area > 0) === (ring === outer);
         for (let i = 0; i < n; i++) {
           const k = (i + 1) % n;
           let ax = r[2 * i], az = r[2 * i + 1], bx = r[2 * k], bz = r[2 * k + 1];
