@@ -3,6 +3,7 @@
 // facades like in the real inner city, or from a generated mast when there is no facade nearby.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const CONTACT_H = 5.5;     // contact wire above the ground (m); a pantograph should reach this
 const SPAN_CLEAR = 0.4;           // lowest point of a span wire above the contact wire
@@ -11,6 +12,8 @@ const MAX_SPAN = 30;              // longest span wire (m)
 const MAX_ARM = 8;                // longest bracket arm (m)
 const GAP = { tram: 45, standard_gauge: 70 }; // longest stretch without a support before we add one
 const TILE = 400;
+const MAST_CLEAR = 2.1;           // mast centre to track centre (m): trams are 2.65 m wide and swing out in curves
+const WIRE_R = { contact: 0.013, span: 0.009 }; // drawn a little thicker than the real 6 mm contact wire
 const FOOT = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 
 export default {
@@ -46,15 +49,18 @@ async function build(ctx) {
   const H = ctx.heightAt;
 
   // ---------- Tracks, indexed per straight piece
+  // Most tram tracks tagged below level 0 are only cuttings; trams.js knows which ones are real tunnels.
+  const tunnels = (ctx.trams?.network.edges || []).filter((e) => e.tunnel);
   const tracks = [], trackGrid = new Grid(30);
   for (const s of segments) {
-    if (s.t !== 'rail' || !GAP[s.c] || s.tu || s.lv < 0) continue;
+    if (s.t !== 'rail' || !GAP[s.c] || s.tu || (s.lv < 0 && !(s.c === 'tram' && ctx.trams))) continue;
     const xz = flatToXZArray(s.p), cum = [0];
-    const tr = { xz, cum, cls: s.c, len: 0, sup: [] };
+    const hole = s.lv < 0 && tunnels.find((e) => Math.hypot(e.pts[0] - xz[0], e.pts[1] - xz[1]) < 1 && Math.hypot(e.pts.at(-2) - xz.at(-2), e.pts.at(-1) - xz.at(-1)) < 1)?.tunnel;
+    const tr = { xz, cum, cls: s.c, len: 0, sup: [], inTunnel: (d) => !!hole && d > hole[0] && d < hole[1] };
     for (let i = 0; i + 3 < xz.length; i += 2) {
       const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
       const l = Math.hypot(bx - ax, bz - az);
-      trackGrid.insert({ tr, ax, az, bx, bz, l, s0: tr.len }, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
+      if (!tr.inTunnel(tr.len + l / 2)) trackGrid.insert({ tr, ax, az, bx, bz, l, s0: tr.len }, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
       cum.push(tr.len += l);
     }
     tracks.push(tr);
@@ -107,12 +113,12 @@ async function build(ctx) {
   };
 
   // ---------- Output buffers
-  const tiles = new Map(), masts = [], arms = [];
-  function line(ax, ay, az, bx, by, bz) {
+  const tiles = new Map(), masts = [], arms = [], insulators = [];
+  function line(ax, ay, az, bx, by, bz, r = WIRE_R.span) {
     const k = Math.floor(ax / TILE) + ',' + Math.floor(az / TILE);
     let t = tiles.get(k);
     if (!t) tiles.set(k, (t = []));
-    t.push(ax, ay, az, bx, by, bz);
+    t.push(ax, ay, az, bx, by, bz, r);
   }
   const support = (c) => c.tr.sup.push(c.s);
   let spans = 0;
@@ -130,6 +136,7 @@ async function build(ctx) {
       line(x + nx * a, at(a), z + nz * a, x + nx * b, at(b), z + nz * b);
     }
     for (const c of cs) { line(c.x, at(c.d), c.z, c.x, H(c.x, c.z) + CONTACT_H, c.z); support(c); }
+    for (const d of [0.7, len - 0.7]) insulators.push({ x: x + nx * d, y: at(d), z: z + nz * d, nx, nz });
     spans++;
   }
 
@@ -141,16 +148,35 @@ async function build(ctx) {
     y += CONTACT_H + SPAN_CLEAR;
     arms.push({ x, y, z, nx, nz, len });
     line(x, Math.max(H(x, z) + MAST_H - 0.2, y + 0.4), z, last.x, y, last.z);
-    for (const c of cs) { line(c.x, y, c.z, c.x, H(c.x, c.z) + CONTACT_H, c.z); support(c); }
+    for (const c of cs) {
+      // Steady arm: a short rod down to the wire, slightly off to the side.
+      line(c.x - nx * 0.5, y, c.z - nz * 0.5, c.x, H(c.x, c.z) + CONTACT_H, c.z, 0.014);
+      support(c);
+    }
+    insulators.push({ x: x + nx * 0.45, y, z: z + nz * 0.45, nx, nz });
   }
 
   // ---------- Mapped masts
   await pause();
+  let moved = 0, dropped = 0;
+  /** Masts are often mapped on or beside the rails: slide them sideways until trams can pass. */
+  function clearOfTrams(m) {
+    const t = nearestTrack(m.x, m.z, MAST_CLEAR);
+    if (!t) return true;
+    for (let d = 0.2; d <= 5; d += 0.2) for (const k of [d, -d]) {
+      const x = m.x - t.dz * k, z = m.z + t.dx * k;
+      if (nearestTrack(x, z, MAST_CLEAR) || inBuilding(x, z)) continue;
+      m.x = x; m.z = z; moved++;
+      return true;
+    }
+    return false;
+  }
   const mastGrid = new Grid(30), mapped = [];
   const flat = points.catenary_mast || [];
   for (let i = 0; i < flat.length; i += 2) {
     const m = { x: flat[i] / 10, z: -flat[i + 1] / 10, used: false };
     if (inBuilding(m.x, m.z)) continue;
+    if (!clearOfTrams(m)) { dropped++; continue; }
     mapped.push(m); masts.push(m);
     mastGrid.insert(m, m.x, m.z, m.x, m.z);
   }
@@ -252,7 +278,7 @@ async function build(ctx) {
       for (let k = 1; k < n; k++) {
         const s = sup[i - 1] + (gap * k) / n;
         // A span for the neighbouring track may already have covered this spot.
-        if (s < 0 || s > tr.len || tr.sup.some((q) => Math.abs(q - s) < 14)) continue;
+        if (s < 0 || s > tr.len || tr.inTunnel(s) || tr.sup.some((q) => Math.abs(q - s) < 14)) continue;
         if (due()) await pause();
         fill(tr, s);
       }
@@ -263,14 +289,13 @@ async function build(ctx) {
   let wireLen = 0;
   for (const tr of tracks) {
     if (due()) await pause();
-    wireLen += tr.len;
     const p = tr.xz;
     for (let i = 0; i + 3 < p.length; i += 2) {
       const l = tr.cum[i / 2 + 1] - tr.cum[i / 2], n = Math.max(1, Math.ceil(l / 5)); // short pieces: follow terrain, clip cleanly overhead
       let px = p[i], pz = p[i + 1], py = H(px, pz) + CONTACT_H;
       for (let k = 1; k <= n; k++) {
         const qx = p[i] + ((p[i + 2] - p[i]) * k) / n, qz = p[i + 1] + ((p[i + 3] - p[i + 1]) * k) / n, qy = H(qx, qz) + CONTACT_H;
-        line(px, py, pz, qx, qy, qz);
+        if (!tr.inTunnel(tr.cum[i / 2] + (l * (k - 0.5)) / n)) { line(px, py, pz, qx, qy, qz, WIRE_R.contact); wireLen += l / n; }
         px = qx; py = qy; pz = qz;
       }
     }
@@ -293,57 +318,123 @@ async function build(ctx) {
 
   // ---------- Meshes
   await pause();
-  // Lines are always ~1 px wide, so fade them with distance to look like ~3 cm wires, not black bars.
-  const wireMat = new THREE.LineBasicMaterial({ color: '#23262a', transparent: true, depthWrite: false });
-  wireMat.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader
-      .replace('void main() {', 'varying float vWireDist;\nvoid main() {')
-      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvWireDist = -mvPosition.z;');
-    sh.fragmentShader = sh.fragmentShader
-      .replace('void main() {', 'varying float vWireDist;\nvoid main() {')
-      .replace('#include <opaque_fragment>', 'diffuseColor.a *= clamp(55.0 / max(vWireDist, 1.0), 0.0, 0.95);\n#include <opaque_fragment>');
-  };
-  const group = new THREE.Group();
+  const group = new THREE.Group(), hideAt = [];
   group.name = 'catenary';
-  let verts = 0;
+  /** Adds a tile's mesh, hidden while all of it is more than `reach` metres away. */
+  function addTile(mesh, sphere, reach) {
+    mesh.matrixAutoUpdate = false;
+    group.add(mesh);
+    hideAt.push([mesh, sphere, reach]);
+  }
+  const wire = wireMaterial(ctx);
+  let pieces = 0;
   for (const t of tiles.values()) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(t, 3));
-    g.computeBoundingSphere();
-    verts += t.length / 3;
-    group.add(new THREE.LineSegments(g, wireMat));
+    const g = new THREE.InstancedBufferGeometry();
+    g.setAttribute('position', wire.quad); g.setIndex([0, 1, 2, 2, 1, 3]);
+    const buf = new THREE.InstancedInterleavedBuffer(new Float32Array(t), 7);
+    g.setAttribute('wireA', new THREE.InterleavedBufferAttribute(buf, 3, 0));
+    g.setAttribute('wireB', new THREE.InterleavedBufferAttribute(buf, 3, 3));
+    g.setAttribute('wireR', new THREE.InterleavedBufferAttribute(buf, 1, 6));
+    g.instanceCount = t.length / 7;
+    pieces += g.instanceCount;
+    const box = new THREE.Box3(), v = new THREE.Vector3();
+    for (let i = 0; i < t.length; i += 7) { box.expandByPoint(v.set(t[i], t[i + 1], t[i + 2])); box.expandByPoint(v.set(t[i + 3], t[i + 4], t[i + 5])); }
+    g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+    addTile(new THREE.Mesh(g, wire.material), g.boundingSphere, 700);
   }
 
-  const steel = new THREE.MeshLambertMaterial({ color: '#4d5a55' });
-  const o = new THREE.Object3D();
-  const pole = new THREE.CylinderGeometry(0.09, 0.14, MAST_H, 6, 1, true).translate(0, MAST_H / 2, 0);
-  const bar = new THREE.CylinderGeometry(0.035, 0.035, 1, 4, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5);
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const o = new THREE.Object3D(), geo = supportGeometries(THREE);
   // Instances per tile so they can be frustum-culled (core/perf.js tiles only what exists at boot).
-  function instances(geo, items, place, shadow) {
+  function instances(g, items, size, reach, shadow, place) {
     const byTile = new Map();
     for (const it of items) {
-      const k = Math.floor(it.x / TILE) + ',' + Math.floor(it.z / TILE);
+      const k = Math.floor(it.x / size) + ',' + Math.floor(it.z / size);
       if (!byTile.has(k)) byTile.set(k, []);
       byTile.get(k).push(it);
     }
     for (const list of byTile.values()) {
-      const im = new THREE.InstancedMesh(geo, steel, list.length);
+      const im = new THREE.InstancedMesh(g, mat, list.length);
       list.forEach((it, i) => { place(it); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
-      im.castShadow = shadow;
+      im.castShadow = shadow; im.receiveShadow = true;
       im.computeBoundingSphere();
-      group.add(im);
+      addTile(im, im.boundingSphere, reach);
     }
   }
-  instances(pole, masts, (m) => o.position.set(m.x, H(m.x, m.z), m.z), true);
-  instances(bar, arms, (a) => {
-    o.position.set(a.x, a.y, a.z); o.rotation.set(0, Math.atan2(a.nx, a.nz), 0); o.scale.set(1, 1, a.len);
-  }, false);
+  const along = (a) => { o.position.set(a.x, a.y, a.z); o.rotation.set(0, Math.atan2(a.nx, a.nz), 0); };
+  instances(geo.mast, masts, TILE, 900, true, (m) => o.position.set(m.x, H(m.x, m.z), m.z));
+  instances(geo.arm, arms, TILE, 500, false, (a) => { along(a); o.scale.set(1, 1, a.len); });
+  o.scale.set(1, 1, 1);
+  instances(geo.insulator, insulators, TILE / 2, 90, false, along);
   ctx.scene.add(group);
+  let wait = 0;
+  ctx.onUpdate((dt) => {
+    wire.update();
+    if ((wait -= dt) > 0) return;
+    wait = 0.25;
+    for (const [mesh, s, reach] of hideAt) mesh.visible = s.center.distanceTo(ctx.camera.position) - s.radius < reach;
+  });
 
   ctx.stats.catenary = {
-    wireKm: Math.round(wireLen / 100) / 10, mappedMasts: mapped.length, addedMasts: masts.length - mapped.length,
-    arms: arms.length, spans, lineVerts: verts,
+    wireKm: Math.round(wireLen / 100) / 10, mappedMasts: mapped.length, movedMasts: moved, droppedMasts: dropped, addedMasts: masts.length - mapped.length,
+    arms: arms.length, spans, wirePieces: pieces,
   };
   done = true;
   ctx.mark('catenaryBuilt');
+}
+
+/**
+ * Wires as camera-facing strips with a real thickness. Far away they stay one pixel wide and fade
+ * instead, so they neither shimmer nor turn into black bars.
+ */
+function wireMaterial({ THREE, renderer, camera }) {
+  const pixel = { value: 0.002 }; // size of one pixel at 1 m distance
+  const material = new THREE.MeshBasicMaterial({ color: '#23262a', transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  material.onBeforeCompile = (sh) => {
+    sh.uniforms.wirePixel = pixel;
+    sh.vertexShader = sh.vertexShader
+      .replace('void main() {', 'attribute vec3 wireA, wireB;\nattribute float wireR;\nuniform float wirePixel;\nvarying float vWireAlpha;\nvoid main() {')
+      .replace('#include <project_vertex>', `
+        vec3 wa = (modelViewMatrix * vec4(wireA, 1.0)).xyz, wb = (modelViewMatrix * vec4(wireB, 1.0)).xyz;
+        vec4 mvPosition = vec4(mix(wa, wb, position.y), 1.0);
+        vec3 across = cross(wb - wa, mvPosition.xyz);
+        float halfW = max(wireR, 0.55 * wirePixel * max(-mvPosition.z, 0.1));
+        vWireAlpha = sqrt(wireR / halfW);
+        mvPosition.xyz += across * (position.x * halfW / max(length(across), 1e-5));
+        gl_Position = projectionMatrix * mvPosition;`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('void main() {', 'varying float vWireAlpha;\nvoid main() {')
+      .replace('#include <opaque_fragment>', 'diffuseColor.a *= vWireAlpha;\n#include <opaque_fragment>');
+  };
+  const size = new THREE.Vector2();
+  return {
+    material,
+    quad: new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0], 3),
+    update() { pixel.value = (2 * Math.tan((camera.fov * Math.PI) / 360)) / renderer.getDrawingBufferSize(size).y; },
+  };
+}
+
+/** Mast (y up from the ground), bracket arm (unit length along +z) and insulator (centred, along z). */
+function supportGeometries(THREE) {
+  const paint = (g, color) => {
+    const c = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(3 * n);
+    for (let i = 0; i < n; i++) c.toArray(a, 3 * i);
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+    g.deleteAttribute('uv');
+    return g;
+  };
+  const STEEL = '#59645f', DARK = '#3b4441', CONCRETE = '#8f8d86', PORCELAIN = '#6b3a2a';
+  const tube = (r0, r1, y0, y1, n, color, open = true) => paint(new THREE.CylinderGeometry(r1, r0, y1 - y0, n, 1, open).translate(0, (y0 + y1) / 2, 0), color);
+  return {
+    mast: mergeGeometries([
+      tube(0.3, 0.27, -0.6, 0.12, 8, CONCRETE, false), // reaches below ground: masts also stand on slopes
+      tube(0.15, 0.15, 0.1, 1.1, 8, DARK),
+      tube(0.13, 0.085, 1.1, MAST_H, 8, STEEL),
+      tube(0.17, 0.13, 1.08, 1.16, 8, DARK, false),
+      tube(0.1, 0.02, MAST_H, MAST_H + 0.12, 8, DARK),
+    ]),
+    arm: paint(new THREE.CylinderGeometry(0.032, 0.038, 1, 6, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5), STEEL),
+    insulator: mergeGeometries([-0.09, 0, 0.09].map((z) =>
+      paint(new THREE.CylinderGeometry(0.03, 0.065, 0.08, 6).rotateX(Math.PI / 2).translate(0, 0, z), PORCELAIN))),
+  };
 }
