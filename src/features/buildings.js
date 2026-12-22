@@ -82,7 +82,7 @@ export default {
     const t = new TileBuffer();
     const soffitCol = new THREE.Color(SOFFIT);
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
-    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, plant = 0;
+    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0;
     const stacks = []; // balconies, see addBalconies
 
     for (const list of tiles.values()) {
@@ -281,12 +281,15 @@ export default {
             }
           }
         }
-        const lined = roof.kind === 'flat' && area > 300 && h > 5 ? rings.map((r) => insetRing(r, COPING)) : NO_RINGS;
-        if (lined.length && lined.every(Boolean)) {
-          top = lined; yT = yE - PARAPET;
-          parapet(t, rings, lined, yE, yT, col.copy(roofCol).lerp(soffitCol, 0.35), seed);
-          parapets++;
-          if (area > PLANT_AREA) plant += addPlant(lined, yT, area, seed, j);
+        if (roof.kind === 'flat' && area > 300 && h > 5) {
+          // Footprints with very short edges only take a thin coping; the odd one takes none.
+          const lined = [COPING, 0.12].map((w) => rings.map((r) => insetRing(r, w))).find((l) => l.every(Boolean));
+          if (lined) {
+            top = lined; yT = yE - PARAPET;
+            parapet(t, rings, lined, yE, yT, col.copy(roofCol).lerp(soffitCol, 0.35), seed);
+            parapets++;
+          } else bare++;
+          if (area > PLANT_AREA) plant += addPlant(top, yT, area, seed, j);
           t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
         }
         t.setNormal(0, 1, 0);
@@ -338,6 +341,7 @@ export default {
     ctx.stats.buildingsPitchedRoof = pitched;
     ctx.stats.balconies = balconies;
     ctx.stats.parapets = parapets;
+    ctx.stats.flatRoofsWithoutParapet = bare;
     ctx.stats.roofPlant = plant;
     ctx.buildings = { group, data: buildings };
 
