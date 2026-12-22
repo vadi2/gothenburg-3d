@@ -91,6 +91,7 @@ function build(THREE, ctx, lights) {
   for (const o of [pool, halos]) { o.frustumCulled = false; o.raycast = () => {}; group.add(o); }
   ctx.scene.add(group);
   addNearbyLights(THREE, ctx, group, heads);
+  addBikeBeam(THREE, ctx, group, common);
 
   const size = new THREE.Vector2();
   ctx.onUpdate(() => {
@@ -132,5 +133,41 @@ function addNearbyLights(THREE, ctx, group, heads) {
         l.position.set(heads[c.i] + Math.sin(a), heads[c.i + 1] - 0.5, heads[c.i + 2] + Math.cos(a));
       }
     });
+  });
+}
+
+/** The bike's headlight: one patch of light that bends over the ground in front of the wheel. */
+function addBikeBeam(THREE, ctx, group, common) {
+  const NEAR = 0.9, FAR = 20, WIDE = 6, U = 6, V = 10; // m from the bike, m to each side, grid
+  const geo = new THREE.PlaneGeometry(2, 1, U, V), pos = geo.attributes.position, uv = geo.attributes.uv;
+  pos.setUsage(THREE.DynamicDrawUsage);
+  const beam = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+    ...common, uniforms: { night: ctx.sky.uniforms.night }, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
+    fragmentShader: /* glsl */`
+      uniform float night; varying vec2 vUv;
+      void main() {
+        float side = (vUv.x * 2.0 - 1.0) / mix(0.14, 0.95, sqrt(vUv.y));
+        float f = exp(-2.5 * side * side) * smoothstep(1.0, 0.8, abs(vUv.x * 2.0 - 1.0))
+          * smoothstep(0.0, 0.16, vUv.y) * pow(1.0 - vUv.y, 1.2);
+        gl_FragColor = vec4(1.0, 0.95, 0.82, f * 0.55 * night);
+      }`,
+  }));
+  beam.name = 'bike-beam';
+  beam.frustumCulled = false;
+  beam.raycast = () => {};
+  group.add(beam);
+  ctx.onUpdate(() => {
+    if (!group.visible) return;
+    beam.visible = ctx.mode === 'ride' && !!ctx.player;
+    if (!beam.visible) return;
+    const { position: p, heading } = ctx.player, sin = Math.sin(heading), cos = Math.cos(heading);
+    for (let i = 0; i < pos.count; i++) {
+      const d = NEAR + uv.getY(i) * (FAR - NEAR), w = (uv.getX(i) * 2 - 1) * WIDE;
+      const x = p.x + sin * d + cos * w, z = p.z + cos * d - sin * w;
+      pos.setXYZ(i, x, ctx.heightAt(x, z, p.y) + 0.24, z);
+    }
+    pos.needsUpdate = true;
   });
 }
