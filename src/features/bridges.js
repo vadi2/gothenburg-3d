@@ -103,13 +103,14 @@ export default {
         if (q.d === skip) continue;
         const { a, b } = q, dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
         const along = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, along));
-        // Round caps only fill the wedge at bends; a piece that really spans the point wins.
+        // Round caps only fill the wedge at bends; a piece that really spans the point wins, then the nearest cap.
         const cap = along !== t;
         const ox = x - a.x - t * dx, oz = z - a.z - t * dz;
         const w = (ox * -dz + oz * dx > 0 ? q.l : q.r) + (skip ? 0 : EDGE);
-        if (ox * ox + oz * oz > w * w) continue;
+        const off = ox * ox + oz * oz;
+        if (off > w * w) continue;
         const h = a.y + t * (b.y - a.y);
-        if (h <= y + HEADROOM && (!best || (best.cap && !cap) || (best.cap === cap && h > best.y))) best = { y: h, piece: q, cap };
+        if (h <= y + HEADROOM && (!best || (best.cap && !cap) || (best.cap === cap && (cap ? off < best.off : h > best.y)))) best = { y: h, piece: q, cap, off };
       }
       return best;
     }
@@ -481,7 +482,7 @@ function drawDeck(d, surface, structure, posts, ctx, deckAt) {
       posts.push(a.x + a.nx * r, a.y, a.z + a.nz * r, 1);
       if (!pts[i + 1].piece) posts.push(b.x + b.nx * r, b.y, b.z + b.nz * r, 1);
       const near = deckAt((a.x + b.x) / 2 + a.nx * (o + side), (a.z + b.z) / 2 + a.nz * (o + side), a.y + 2, d);
-      if (major && h > HEADROOM && !(near && near.y > a.y - 3)) {
+      if (major && !(near && near.y > a.y - 3)) {
         // Keeps riders on the ramp; whoever is below the deck passes (see the pass rule).
         const e = o + side * 1.2;
         ctx.addCollider(Float64Array.of(a.x + a.nx * o, a.z + a.nz * o, b.x + b.nx * o, b.z + b.nz * o, b.x + b.nx * e, b.z + b.nz * e, a.x + a.nx * e, a.z + a.nz * e),
