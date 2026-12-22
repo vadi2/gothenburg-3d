@@ -20,6 +20,51 @@ const WITHOUT_BALCONIES = new Set(['cabin', 'bungalow', 'farm', 'shelter', 'kios
   'industrial', 'warehouse', 'transportation', 'hangar', 'manufacture', 'sports_centre']);
 const BACK_STREETS = new Set(['service', 'footway', 'path', 'cycleway', 'track']);
 
+// A window fragment follows the eye ray into a room 3.2 m deep. Units are metres, x runs along the drawing, z inwards.
+const ROOM = `uniform float shopGlow; uniform float shopClosed; uniform vec3 shopSky;
+varying float vGlow; varying float vLit; varying float vRoom; varying vec3 vRay;
+vec4 shopLayer(vec2 cell, vec2 at, float w, float layer, vec2 gx, vec2 gy) { // drawn rows cover 0.4375 to 2.5375 m
+  vec2 q = vec2(clamp(at.x / w, 0.004, 0.996), clamp((at.y - 0.4375) / 2.1, 0.012, 0.988) * 0.5 + layer);
+  return textureGrad(map, (cell + q) / vec2(4.0, 16.0), gx, gy);
+}
+vec3 shopRoom() {
+  const float DEEP = 3.2, FLOOR = 0.44, TOP = 2.8, SHOW = 0.55;
+  vec2 grid = vMapUv * vec2(4.0, 16.0), cell = floor(grid), gx = dFdx(vMapUv), gy = dFdy(vMapUv);
+  float w = abs(vRoom);
+  vec3 o = vec3(fract(grid) * vec2(w, 2.8), 0.0), d = normalize(vRay);
+  d.x *= sign(vRoom); d.z = max(d.z, 0.02);
+  // Nearest of back wall, side wall and floor or ceiling.
+  float tz = DEEP / d.z, tx = ((d.x > 0.0 ? w : 0.0) - o.x) / (abs(d.x) < 1e-4 ? 1e-4 : d.x), ty = ((d.y > 0.0 ? TOP : FLOOR) - o.y) / (abs(d.y) < 1e-4 ? 1e-4 : d.y);
+  if (ty < 0.0) ty = 1e4; // the strip of glass below the floor
+  float t = min(tz, min(tx, ty));
+  vec3 h = o + d * t;
+  float near = fwidth(o.x) * 12.0;
+  // One texture read: the wall, the shelves going on round the corner, or a bare spot that gives the room its tone.
+  vec3 c = shopLayer(cell, t == tz ? h.xy : t == tx ? vec2(0.05 * w + h.z * 0.6, h.y) : vec2(w * 0.97, 2.3), w, 0.5, gx, gy).rgb;
+  if (t == tz) {}
+  else if (t == tx) c *= 0.8;
+  else if (d.y < 0.0) c *= vec3(0.5, 0.42, 0.36) * (0.85 + 0.3 * mix(step(0.5, fract(h.x * 2.5 + floor(h.z * 1.2) * 0.5)), 0.5, clamp(near, 0.0, 1.0)));
+  else { // ceiling with a row of lamps
+    vec2 l = vec2(fract(h.x / 1.3) - 0.5, fract(h.z / 1.6) - 0.5) * vec2(1.3, 1.6);
+    c = mix(c * 0.7 + 0.12, vec3(2.4, 2.1, 1.6), 1.0 - smoothstep(0.10, 0.17, length(l)));
+  }
+  // Corners are darker, and so is the far end; pools of light on the wall under each lamp.
+  float corner = min(min(h.x, w - h.x), min(h.y - FLOOR, TOP - h.y));
+  c *= 0.62 + 0.38 * smoothstep(0.0, 0.5, t == tz ? min(corner, 1.0) : min(DEEP - h.z, 1.0));
+  c *= (1.05 - 0.13 * h.z) * (0.9 + 0.2 * cos(h.x * 4.83 + 3.14159) * smoothstep(1.0, 2.6, h.y));
+  // What stands in the window, with its shadow on the floor and wall behind it.
+  vec3 s = o + d * (SHOW / d.z);
+  if (s.x > 0.0 && s.x < w && s.y > 0.4375 && s.y < 2.53) {
+    vec4 m = shopLayer(cell, s.xy, w, 0.0, gx, gy);
+    c = c * (1.0 - m.a) + m.rgb; // the texture is premultiplied, so edges have no halo
+  }
+  c *= vColor.rgb * vGlow * (0.55 + 0.55 * shopGlow) * mix(1.0, vLit, 0.5);
+  // The glass mirrors the sky, more so at a slant; below the horizon it mirrors the darker street.
+  float slant = 1.0 - abs(d.z), mirror = 0.05 + 0.75 * slant * slant * slant * slant;
+  return mix(c, shopSky * mix(0.28, 1.0, smoothstep(-0.05, 0.3, d.y + 0.05 * sin(o.x * 1.7 + cell.x))), mirror);
+}
+`;
+
 export default {
   name: 'shops',
   // Registers early, while the scene is still cheap to draw; the real work waits until every feature is ready,
@@ -43,7 +88,7 @@ export default {
         count[s.type] = (count[s.type] || 0) + 1;
       }
       atlas = buildAtlas(THREE, ctx.renderer);
-      mat.map = atlas.texture;
+      mat.map = paneMat.map = atlas.texture;
       ctx.stats.shops = shops.length;
       ctx.stats.shopTiles = tiles.size;
       ctx.stats.shopTypes = count;
@@ -52,14 +97,30 @@ export default {
     };
 
     const glow = { value: 0.4 }, closed = { value: 1 }; // closed: how bright shops that are shut stay
-    // Per-vertex glow keeps windows and signs readable in shade and lit after dark, without a second texture.
+    const sky = { value: new THREE.Color() };
+    // Per-vertex glow keeps signs readable in shade and lit after dark, without a second texture.
+    // Negative glow: closes in the evening. Closed shops also look darker (vLit).
+    const LIT = 'attribute float glow;\nuniform float shopClosed;\nvarying float vGlow;\nvarying float vLit;';
+    const LIT_MAIN = 'vLit = glow < 0.0 && glow > -1.5 ? sqrt(shopClosed) : 1.0;\nvGlow = glow < 0.0 ? -glow * shopClosed : glow;';
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.shopGlow = glow; sh.uniforms.shopClosed = closed;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow;\nuniform float shopClosed;\nvarying float vGlow;\nvarying float vLit;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit = glow < 0.0 && glow > -1.5 ? sqrt(shopClosed) : 1.0; // unlit rooms and signs also look darker\nvGlow = glow < 0.0 ? -glow * shopClosed : glow;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // negative: closes in the evening; -2: door sign, behind the glass until then
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + LIT)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + LIT_MAIN + '\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // -2: door sign, behind the glass until then
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float shopGlow;\nvarying float vGlow;\nvarying float vLit;')
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vLit;')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow * shopGlow;');
+    };
+    // The glass is a mesh of its own: a room lit by its own lamps needs no sun or shadows, which saves more than the extra draw call.
+    const paneMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+    paneMat.onBeforeCompile = (sh) => {
+      sh.uniforms.shopGlow = glow; sh.uniforms.shopClosed = closed; sh.uniforms.shopSky = sky;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nvarying float vRoom;\nvarying vec3 vRay;\n' + LIT)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + LIT_MAIN + `
+vRoom = room;
+vec3 toShop = position - cameraPosition; // tiles are never moved: local is world
+vRay = vec3(dot(toShop, vec3(normal.z, 0.0, -normal.x)), toShop.y, -dot(toShop, normal));`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n' + ROOM)
+        .replace('#include <map_fragment>', '').replace('#include <color_fragment>', 'diffuseColor.rgb = shopRoom();');
     };
     // Light falling out of the windows onto the pavement: additive, drawn only after dark and close by.
     const spillMat = new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
@@ -71,13 +132,16 @@ export default {
     // A tile is built the first time the camera comes near (one per frame, nearest first),
     // so shops far away cost neither load time nor memory.
     const build = (t) => {
-      const b = new Builder(THREE, atlas.white);
-      for (const s of t.shops) buildShop(b, s, atlas);
+      const b = new Builder(THREE, atlas.white), p = new Builder(THREE, atlas.white);
+      for (const s of t.shops) buildShop(b, p, s, atlas);
       t.mesh = new THREE.Mesh(b.geometry(), mat);
       t.mesh.receiveShadow = true;
       t.mesh.userData.coarse = b.idx.length;
       t.mesh.matrixAutoUpdate = false;
       group.add(t.mesh);
+      t.panes = new THREE.Mesh(p.geometry(true), paneMat);
+      t.panes.matrixAutoUpdate = false;
+      group.add(t.panes);
       t.spill = new THREE.Mesh(spillGeometry(ctx, t.shops), spillMat);
       t.spill.matrixAutoUpdate = false;
       t.spill.visible = false;
@@ -98,11 +162,12 @@ export default {
       const shut = hour > 12 ? Math.min(1, Math.max(0, hour - 20.5)) : Math.min(1, Math.max(0, 7.5 - hour)); // fades over an hour
       closed.value = 1 - 0.84 * shut;
       spillMat.color.setScalar(night);
+      sky.value.setRGB(0.5, 0.62, 0.78).multiplyScalar(Math.max(0.02, 1 - night));
       let next = null, nd = VISIBLE;
       for (const t of tiles.values()) {
         const d = Math.hypot(t.x - c.x, t.z - c.z, c.y);
         if (t.mesh) {
-          t.mesh.visible = d < VISIBLE;
+          t.mesh.visible = t.panes.visible = d < VISIBLE;
           t.mesh.castShadow = d < DETAIL;
           t.spill.visible = night > 0.05 && d < DETAIL;
           t.mesh.geometry.setDrawRange(0, d < DETAIL ? Infinity : t.mesh.userData.coarse);
@@ -337,10 +402,10 @@ function streetSide(ctx, s, e) {
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */
 class Builder {
-  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.idx = []; this.fine = []; this.coarse = false; this.c = new THREE.Color(); }
+  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.room = []; this.idx = []; this.fine = []; this.coarse = false; this.c = new THREE.Color(); }
   frame(s) { this.s = s; this.rx = s.nz; this.rz = -s.nx; }
   /** Four [u, y, d] corners, counter-clockwise from the visible side. */
-  quad(p, color = '#ffffff', uv = this.white, glow = 0) {
+  quad(p, color = '#ffffff', uv = this.white, glow = 0, room = 0) {
     const { s, rx, rz, c } = this, first = this.pos.length / 3;
     const [a, b, , e] = p;
     const u1 = b[0] - a[0], y1 = b[1] - a[1], d1 = b[2] - a[2], u2 = e[0] - a[0], y2 = e[1] - a[1], d2 = e[2] - a[2];
@@ -353,7 +418,7 @@ class Builder {
       this.nor.push(rx * nu + s.nx * nd, ny, rz * nu + s.nz * nd);
       this.uv.push(i === 1 || i === 2 ? uv[2] : uv[0], i > 1 ? uv[3] : uv[1]);
       this.col.push(c.r, c.g, c.b);
-      this.glow.push(glow);
+      this.glow.push(glow); this.room.push(room);
     }
     // Coarse quads go first in the index, so a far tile can stop drawing after them.
     (this.coarse ? this.idx : this.fine).push(first, first + 1, first + 2, first, first + 2, first + 3);
@@ -366,13 +431,22 @@ class Builder {
     if (y0 > 1) this.quad([[u0, y0, d0], [u1, y0, d0], [u1, y0, d1], [u0, y0, d1]], color);
     if (back) this.quad([[u1, y0, d0], [u0, y0, d0], [u0, y1, d0], [u1, y1, d0]], color);
   }
-  geometry() {
+  /** A bar of a window frame: its face is drawn far away too, its sides only close by. */
+  bar(u0, u1, y0, y1, d0, d1, color) {
+    this.coarse = true; this.quad([[u0, y0, d1], [u1, y0, d1], [u1, y1, d1], [u0, y1, d1]], color); this.coarse = false;
+    this.quad([[u1, y0, d1], [u1, y0, d0], [u1, y1, d0], [u1, y1, d1]], color);
+    this.quad([[u0, y0, d0], [u0, y0, d1], [u0, y1, d1], [u0, y1, d0]], color);
+    this.quad([[u0, y1, d1], [u1, y1, d1], [u1, y1, d0], [u0, y1, d0]], color);
+    if (y0 > 1) this.quad([[u0, y0, d0], [u1, y0, d0], [u1, y0, d1], [u0, y0, d1]], color);
+  }
+  geometry(rooms = false) {
     const T = this.THREE, g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('normal', new T.Float32BufferAttribute(this.nor, 3));
     g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2));
     g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));
     g.setAttribute('glow', new T.Float32BufferAttribute(this.glow, 1));
+    if (rooms) g.setAttribute('room', new T.Float32BufferAttribute(this.room, 1));
     g.setIndex(this.idx.concat(this.fine));
     g.computeBoundingSphere();
     return g;
@@ -415,23 +489,34 @@ function frameFor(c, T, r) {
 }
 const FLOWERS = ['#d8436a', '#f0b429', '#fbeff0', '#a24fa8', '#e8703a'];
 
-function buildShop(t, s, atlas) {
+function buildShop(t, panes, s, atlas) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
-  t.frame(s);
+  t.frame(s); panes.frame(s);
   const late = OPEN_LATE.has(s.type) ? 1 : -1;
   const frame = frameFor(t.c, T, h('f'));
 
   // Window and door, mirrored half of the time.
-  t.coarse = true;
   const f = atlas.fronts[s.look], plain = h('m') < 0.5;
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer or cooler
   const light = `rgb(${lamp | 0},${lamp * (0.93 + 0.07 * cool) | 0},${lamp * (0.84 + 0.16 * cool) | 0})`;
-  t.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], 0.8 * late);
-  t.coarse = false;
-  if (late < 0) { // the green spot on the door turns red after closing time
-    const u = s.w * 0.385 * (plain ? 1 : -1), r = s.w * 0.018;
-    t.quad([[u - r, 1.6, 0.085], [u + r, 1.6, 0.085], [u + r, 1.77, 0.085], [u - r, 1.77, 0.085]], '#b3261e', undefined, -2);
-  }
+  panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], 0.8 * late, plain ? s.w : -s.w);
+  // Joinery in front of the glass. `at` places it as fractions of the width from the window end; the door is at the other.
+  const at = (a, b) => { const p = (a - 0.5) * s.w, q = (b - 0.5) * s.w; return plain ? [p, q] : [-q, -p]; };
+  const m = 0.045 / s.w, door = 0.765, dark = '#' + t.c.set(frame).multiplyScalar(0.7).getHexString();
+  t.bar(...at(0, door), 0, 0.46, 0.07, 0.15, h('st') < 0.5 ? '#8a857c' : frame);       // under the window
+  t.bar(...at(0, door), 0.46, 0.53, 0.07, 0.24, dark);                               // sill
+  for (const x of [m, h('mu') < 0.5 ? door / 2 : door * 0.64, door]) t.bar(...at(x - m, x + m), 0.53, 2.72, 0.07, 0.15, frame);
+  t.bar(...at(1 - 2 * m, 1), 0, 2.72, 0.07, 0.15, frame);
+  t.bar(...at(0, 1), 2.7, 2.8, 0.07, 0.17, frame);
+  t.bar(...at(0, 1), 2.28, 2.34, 0.07, 0.14, frame);                                 // transom over window and door
+  t.bar(...at(door + m, 1 - 2 * m), 0, 0.44, 0.07, 0.12, dark);                      // foot of the door
+  for (const x of [door + 2.2 * m, 1 - 3.2 * m]) t.bar(...at(x - m, x + m), 0.44, 2.28, 0.07, 0.12, dark);
+  t.bar(...at(door + 4.4 * m, door + 5.2 * m), 1.0, 1.5, 0.12, 0.18, '#d6b25a');       // handle
+  // Door sign: a green spot that turns red after closing time.
+  const [u0, u1] = at(0.85, 0.94), u = (u0 + u1) / 2, r = s.w * 0.018;
+  t.quad([[u0, 1.56, 0.1], [u1, 1.56, 0.1], [u1, 1.82, 0.1], [u0, 1.82, 0.1]], '#f5f1e6', undefined, 0.3);
+  t.quad([[u - r, 1.6, 0.105], [u + r, 1.6, 0.105], [u + r, 1.77, 0.105], [u - r, 1.77, 0.105]], '#2c6b3c', undefined, 0.5);
+  if (late < 0) t.quad([[u - r, 1.6, 0.11], [u + r, 1.6, 0.11], [u + r, 1.77, 0.11], [u - r, 1.77, 0.11]], '#b3261e', undefined, -2);
   // Pilasters, and a plinth that reaches down to the pavement on a slope.
   t.box(-hw - 0.12, -hw + 0.12, -s.drop - 0.3, 2.85, 0, 0.2, frame);
   t.box(hw - 0.12, hw + 0.12, -s.drop - 0.3, 2.85, 0, 0.2, frame);
@@ -446,12 +531,21 @@ function buildShop(t, s, atlas) {
   // Awning below the fascia: sloped cloth (seen from both sides) and a valance.
   if (h('a') < T.awning) {
     const k = Math.floor(h('s') * STRIPES.length), uv = atlas.stripes[k], out = 1.25, yb = 2.32, yt = 2.82, yv = yb - 0.22;
-    t.coarse = true;
-    t.quad([[-hw, yb, out], [hw, yb, out], [hw, yt, 0.28], [-hw, yt, 0.28]], '#ffffff', uv);
-    t.coarse = false;
-    t.quad([[hw, yb - 0.01, out], [-hw, yb - 0.01, out], [-hw, yt - 0.01, 0.28], [hw, yt - 0.01, 0.28]], '#a8a8a8', uv);
-    t.quad([[-hw, yv, out], [hw, yv, out], [hw, yb, out], [-hw, yb, out]], '#ffffff', uv);
-    t.quad([[hw, yv, out - 0.01], [-hw, yv, out - 0.01], [-hw, yb, out - 0.01], [hw, yb, out - 0.01]], '#a8a8a8', uv);
+    // The cloth sags a little between the wall and the front bar, and its edge hangs down in tongues, one per stripe.
+    const mid = [(yb + yt) / 2 - 0.05, (out + 0.28) / 2], half = (uv[1] + uv[3]) / 2;
+    for (const [y0, d0, y1, d1, v0, v1] of [[yb, out, ...mid, uv[1], half], [...mid, yt, 0.28, half, uv[3]]]) {
+      t.coarse = true;
+      t.quad([[-hw, y0, d0], [hw, y0, d0], [hw, y1, d1], [-hw, y1, d1]], '#ffffff', [uv[0], v0, uv[2], v1]);
+      t.coarse = false;
+      t.quad([[hw, y0 - 0.01, d0], [-hw, y0 - 0.01, d0], [-hw, y1 - 0.01, d1], [hw, y1 - 0.01, d1]], '#a8a8a8', [uv[2], v0, uv[0], v1]);
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = -hw + (s.w * i) / 8, b = a + s.w / 8, e = s.w * 0.022, col = i % 2 ? '#ffffff' : STRIPES[k];
+      t.quad([[a + e, yv, out], [b - e, yv, out], [b, yv + 0.08, out], [a, yv + 0.08, out]], col);
+      t.quad([[a, yv + 0.08, out], [b, yv + 0.08, out], [b, yb, out], [a, yb, out]], col);
+      t.quad([[b - e, yv, out - 0.01], [a + e, yv, out - 0.01], [a, yb, out - 0.01], [b, yb, out - 0.01]], '#a8a8a8');
+    }
+    for (const u of [-hw + 0.12, hw - 0.12]) t.box(u - 0.015, u + 0.015, yb - 0.04, yb - 0.01, 0.1, out, '#5a5d5e'); // arms
   }
 
   // Hanging sign, square to the wall so it reads while riding along the street.
