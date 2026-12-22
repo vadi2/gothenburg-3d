@@ -22,6 +22,7 @@ const axis = new THREE.Vector3(), light = new THREE.Matrix4(), toLight = new THR
 
 const RIDE_FOV = 70;         // degrees, at least the widest view of the chase camera
 const FAR_MIN = 1.4;         // m, smaller things are left out of the coarse cascade
+const FAINT = [0.15, 0.35]; // light intensity over which shadows fade in; in rain (0.13) they change no pixel by more than 6 of 255
 
 /** Skips objects too small for the cascade, and the instance copies made for the other one. */
 class CascadeFrustum extends THREE.Frustum {
@@ -49,11 +50,13 @@ class RideShadow extends SunLightShadow {
 
   /** Decide whether this frame needs a new shadow map. */
   schedule(view) {
+    this.autoUpdate = false;
+    // Too faint to see: keep the old map. The first one is always drawn, so that there is a map to bind.
+    if (this.intensity === 0 && this.map) { this.needsUpdate = false; this._drawnTime = -Infinity; return; }
     const now = performance.now();
     centre.setFromMatrixColumn(view.matrix, 2).multiplyScalar(-1).normalize().multiplyScalar(this.altitude).add(view.position);
     const stale = this.altitude < AIR || now - this._drawnTime > 250
       || centre.distanceTo(this._drawnAt) > this.altitude * SLACK * 0.8;
-    this.autoUpdate = false;
     this.needsUpdate = stale;
     if (stale) { this._drawnTime = now; this._drawnAt.copy(centre); }
   }
@@ -120,10 +123,10 @@ class RideShadow extends SunLightShadow {
 }
 
 // Surfaces that face away from the sun get no light from it, so looking up their shadow is wasted work: in a street
-// that is about half of all walls. Runs at import, before any shader is compiled.
+// that is about half of all walls. The same goes for shadows faded out by FAINT. Runs at import, before any shader is compiled.
 const LOOKUP = '( directLight.visible && receiveShadow ) ? getSunShadow(';
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin
-  .replace(LOOKUP, '( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getSunShadow(');
+  .replace(LOOKUP, '( directLight.visible && receiveShadow && sunLightShadow.shadowIntensity > 0.0 && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getSunShadow(');
 
 export function installSunShadow(ctx) {
   const src = ctx.sun;
@@ -142,6 +145,7 @@ export function installSunShadow(ctx) {
     sun.intensity = src.intensity;
     sun.visible = src.visible;
     sun.castShadow = src.castShadow;
+    sun.shadow.intensity = THREE.MathUtils.smoothstep(src.intensity, FAINT[0], FAINT[1]);
     const c = ctx.camera.position;
     sun.shadow.altitude = c.y - ctx.heightAt(c.x, c.z);
     ctx.camera.updateMatrix();
