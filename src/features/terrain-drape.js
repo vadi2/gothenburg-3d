@@ -33,7 +33,7 @@ export default {
         // Parks, lawns and pitches overlap at the same height. Let the later one win, as on the flat
         // map: draw them last, straight after the terrain, without writing depth.
         mesh.material.depthWrite = false;
-        groundSurface(ctx.THREE, mesh.material, false);
+        groundSurface(ctx.THREE, mesh.material, false, ctx.quality);
         const last = new ctx.THREE.Group(); // a group's order outranks the order of single meshes
         last.renderOrder = 2;
         ctx.scene.add(last);

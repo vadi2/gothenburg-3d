@@ -23,7 +23,7 @@ export default {
     ctx.setHeightFn(T.heightAt);
     ctx.terrain = T;
 
-    scene.add(buildMesh(THREE, T));
+    scene.add(buildMesh(THREE, T, ctx.quality));
     ctx.stats.terrainBuildMs = Math.round(performance.now() - t0); // without waiting for the download
     const flat = scene.getObjectByName('ground');
     if (flat) flat.visible = false;
@@ -89,7 +89,7 @@ function createHeightField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
   return { cols, rows, cell, x0, z0, h, heightAt, normalAt, pavedAt };
 }
 
-function buildMesh(THREE, T) {
+function buildMesh(THREE, T, quality) {
   const { cols, rows, cell, x0, z0, h } = T;
   // Two flat triangles miss a twisted bilinear cell by up to a quarter of its twist, so such cells
   // are split n x n. Then every point sinks by what error is left next to it (plus 10 cm), so the
@@ -108,7 +108,7 @@ function buildMesh(THREE, T) {
     if (e > sink[i + cols + 1]) sink[i + cols + 1] = e;
   }
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
-  groundSurface(THREE, mat, true);
+  groundSurface(THREE, mat, true, quality);
   const [low, high] = ['#7a8a58', '#7d8a63'].map((c) => new THREE.Color(c).toArray());
   const group = new THREE.Group();
   group.name = 'terrain';
@@ -252,23 +252,66 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
 }
 `;
 
+// Bare rock: smooth slabs worn by the ice, broken into ledges and by fissures, with lichen and dark streaks of water.
+const ROCK = /* glsl */`
+/** Height of the rock surface in m (x), how deep in a ledge or fissure this is (y). */
+vec2 rockShape(vec2 p, vec3 n, vec3 m) {
+  // Ledges: steps across the hill that wander with the noise, bunch up and spread out, and die away in places.
+  vec2 slow = vec2(sin(p.y * 0.043 + 1.7 * sin(p.x * 0.021)), sin(p.x * 0.051 + 1.9 * sin(p.y * 0.027)));
+  float s = fract(dot(p, vec2(0.075, 0.1)) + m.g * 2.1 + n.g * 0.1 + slow.x * 0.8 + slow.y * 0.6);
+  float drop = smoothstep(0.86, 0.97, s) * smoothstep(-0.25, 0.15, slow.x * slow.y + m.r * 1.6);
+  float fissure = clamp(max(n.b, 0.0) * 1.2 * smoothstep(-0.1, 0.2, m.g) + max(m.b, 0.0) * 1.8, 0.0, 1.0);
+  return vec2(s * (1.0 - drop) * 0.75 + m.g * 0.8 + n.g * 0.2 + n.r * 0.035 - fissure * 0.12, max(drop * (1.0 - smoothstep(0.97, 1.0, s)), fissure));
+}
+#ifdef FINE_ROCK
+vec2 rockTurn(vec2 p) { return vec2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8); }
+float rockAt(vec2 p, vec2 px, vec2 py) {
+  return rockShape(p, textureGrad(groundNoise, p * 0.19, px * 0.19, py * 0.19).rgb - 0.5,
+    textureGrad(groundNoise, rockTurn(p) * 0.027, rockTurn(px) * 0.027, rockTurn(py) * 0.027).rgb - 0.5).x;
+}
+#endif
+/** Colour of the rock; tilt = its slope along x and z, for the light. */
+vec3 rock(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, out vec2 tilt) {
+  float pixel = max(length(px), length(py));
+  vec2 here = rockShape(p, near, mid);
+  float grit = textureGrad(groundNoise, p * 0.9, px * 0.9, py * 0.9).r - 0.5;
+#ifdef FINE_ROCK
+  // The true slope, from the height a little to the east and to the south.
+  float e = clamp(pixel, 0.03, 0.6);
+  tilt = vec2(rockAt(p + vec2(e, 0.0), px, py) - here.x, rockAt(p + vec2(0.0, e), px, py) - here.x) / e;
+#else
+  // Without more texture reads: ledges drop across the hill, and the grain makes it uneven.
+  tilt = vec2(near.r + grit * 0.6, near.g - grit * 0.6) * 0.45 - vec2(0.6, 0.8) * here.y * 0.8;
+#endif
+  tilt *= min(1.0, 1.1 / max(length(tilt), 0.001)) * (1.0 - 0.7 * smoothstep(0.2, 1.5, pixel));
+  vec3 c = mix(vec3(0.25, 0.238, 0.225), vec3(0.2, 0.172, 0.158), smoothstep(-0.1, 0.35, mid.r + near.g * 0.3)); // grey to reddish gneiss
+  c *= 1.0 + grit * 0.5 + near.r * 0.35 + mid.g * 0.3;
+  c = mix(c, vec3(0.33, 0.34, 0.29), smoothstep(0.16, 0.3, near.g + grit * 0.25) * 0.55);              // pale lichen
+  c = mix(c, vec3(0.09, 0.115, 0.05), smoothstep(0.1, 0.4, here.y * 0.7 - near.g * 0.8 - mid.g * 0.5)); // moss where it stays damp
+  return c * (1.0 - 0.72 * here.y * (1.0 - 0.7 * smoothstep(0.02, 0.35, pixel)));
+}
+`;
+
 /**
  * Gives a ground material (mesh in world coordinates) grain, uneven grass and, on slopes, bare granite.
- * Costs two lookups in one small texture, without costly filtering. wild: everything is natural ground; otherwise only what is
+ * Costs two lookups in one small texture, without costly filtering (one more on rock, five in Cinematic). wild: everything is natural ground; otherwise only what is
  * coloured green is, and the rest (plazas, playgrounds) gets the grain alone.
+ * Bare rock has a relief that catches the light: exact in Cinematic, a cheap likeness in Standard.
  * A wild mesh needs a `paved` attribute: 1 = paved yard, 0 = grass.
  */
-export function groundSurface(THREE, material, wild) {
+export function groundSurface(THREE, material, wild, quality) {
+  if (quality === 'cinematic') material.defines = { ...material.defines, FINE_ROCK: '' };
   material.onBeforeCompile = (s) => {
     s.uniforms.groundNoise = { value: groundNoise(THREE) };
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec4 vGround;${wild ? '\nattribute float paved;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved' : '0.0'});`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;${wild ? PAVING : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;${ROCK}${wild ? PAVING : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+      vec2 rockTilt = vec2(0.0);
       {
-        vec2 p = vGround.xz;
+        vec2 p = vGround.xz, px = dFdx(p), py = dFdy(p);
         // Tiles of 5 and 37 m, turned against each other, and slow waves so that no repeat shows from the air.
         vec3 near = texture2D(groundNoise, p * 0.19).rgb - 0.5;
         vec3 mid = texture2D(groundNoise, vec2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8) * 0.027).rgb - 0.5;
@@ -276,7 +319,6 @@ export function groundSurface(THREE, material, wild) {
         vec3 base = diffuseColor.rgb;
         ${wild ? `// Paving starts and ends at a ragged edge, with grass left in the corners.
         float yard = smoothstep(0.42, 0.58, vGround.w + mid.g * 0.45 + near.g * 0.12);
-        vec2 px = dFdx(p), py = dFdy(p);
         if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide), yard);
         float natural = 1.0 - yard;` : 'float natural = smoothstep(0.0, 0.04, base.g - max(base.r, base.b));'}
         float grain = near.r * 0.5 + mid.r * 0.3;
@@ -286,13 +328,15 @@ export function groundSurface(THREE, material, wild) {
         // The noise only counts on a slope (from about 5 degrees), or flat lawns would get grey smudges.
         float slope = 1.0 - vGround.y;
         float bare = slope * 11.0 + (mid.g * 0.9 + wide * 1.4 + near.g * 0.25) * smoothstep(0.003, 0.02, slope);
-        // Weathered grey, darker and mossy in blotches, with cracks a few metres and tens of metres apart.
-        float cracks = max(near.b, -0.4) * 0.5 + mid.b * 0.45 + 0.4;
-        vec3 granite = mix(vec3(0.235, 0.225, 0.21), vec3(0.15, 0.165, 0.115), smoothstep(-0.05, 0.3, near.g * 0.6 - mid.g))
-          * (1.0 + near.r * 0.6 + near.g * 0.4 + mid.r * 0.4) * (1.0 - 0.6 * clamp(cracks, 0.0, 1.0));
-        vec3 wildGround = mix(grass, granite, smoothstep(0.7, 0.82, bare));
-        diffuseColor.rgb = mix(base * (1.0 + grain * 0.35), wildGround, natural);
-      }`);
+        float stone = smoothstep(0.7, 0.82, bare);
+        if (stone * natural > 0.0) {
+          grass = mix(grass, rock(p, px, py, near, mid, rockTilt), stone);
+          rockTilt *= stone * natural;
+        }
+        diffuseColor.rgb = mix(base * (1.0 + grain * 0.35), grass, natural);
+      }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      normal = normalize(normal - (viewMatrix * vec4(rockTilt.x, 0.0, rockTilt.y, 0.0)).xyz);`);
   };
   material.customProgramCacheKey = () => `ground-${wild}`;
 }
