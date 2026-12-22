@@ -157,21 +157,28 @@ function createPlacer(ctx, points, segments) {
     return true;
   }
 
-  /** Flood fill on a 1 m grid: can a bike starting here get ESCAPE metres away? */
+  /**
+   * Flood fill on a 1 m grid: can a bike starting here get ESCAPE metres away?
+   * blockedAt is slow beside the river (huge polygons), so samples are memoised and we head outwards first.
+   */
   function canLeave({ x, z }) {
-    const open = (i, j) => {
-      const px = x + i, pz = z + j;
-      return !(ctx.blockedAt(px, pz) || ctx.blockedAt(px + 0.5, pz) || ctx.blockedAt(px - 0.5, pz) || ctx.blockedAt(px, pz + 0.5) || ctx.blockedAt(px, pz - 0.5));
+    const memo = new Map(), key = (i, j) => i * 1000 + j;
+    const free = (i, j) => {
+      const k = key(i, j);
+      let v = memo.get(k);
+      if (v === undefined) memo.set(k, (v = !ctx.blockedAt(x + i, z + j)));
+      return v;
     };
+    const open = (i, j) => free(i, j) && free(i + 1, j) && free(i - 1, j) && free(i, j + 1) && free(i, j - 1);
     if (!open(0, 0)) return false;
     const seen = new Set([0]), stack = [[0, 0]];
     while (stack.length) {
       const [i, j] = stack.pop();
       if (Math.hypot(i, j) >= ESCAPE) return true;
-      for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
-        const key = a * 1000 + b;
-        if (seen.has(key)) continue;
-        seen.add(key);
+      const next = [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]].sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+      for (const [a, b] of next) {
+        if (seen.has(key(a, b))) continue;
+        seen.add(key(a, b));
         if (open(a, b)) stack.push([a, b]);
       }
     }
