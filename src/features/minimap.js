@@ -8,7 +8,7 @@ import { drawLabels } from '../ui/map/draw-labels.js';
 import { createMapEngine } from '../ui/map/engine.js';
 import { createFullMap, drawArrow } from '../ui/map/full-map.js';
 
-const SIZE = 184;            // css px, shrinks on small screens
+const SIZE = 184;            // css px; shrinks on small screens, grows on very tall ones
 const REDRAW_S = 1 / 20;
 const RADII = [110, 190, 320, 550, 950]; // zoom steps while riding: metres from the bike to the map's edge
 const BAND = 17;             // px, compass ring
@@ -85,7 +85,7 @@ function buildUi() {
   canvas.title = 'Open the map (K)';
   canvas.setAttribute('role', 'button');
   canvas.setAttribute('aria-label', 'Open the map');
-  canvas.style.cssText = `position:fixed;top:12px;right:12px;width:min(${SIZE}px,32vw,40vh);aspect-ratio:1;`
+  canvas.style.cssText = `position:fixed;top:12px;right:12px;width:min(max(${SIZE}px,17vh),32vw,40vh);aspect-ratio:1;`
     + 'border-radius:50%;cursor:pointer;box-shadow:0 2px 10px #0006;user-select:none;';
   document.body.append(canvas);
 

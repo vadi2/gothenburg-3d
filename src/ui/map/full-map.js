@@ -5,6 +5,7 @@ import { EXTENT as EDGE } from './kinds.js';
 
 const MAX_PX = 3;            // CSS px per metre
 const START_PX = 0.4;
+const MARGIN = 80;           // px beyond the city's edge you can look, so nothing stays under the buttons
 const SNAP_PX = 26;          // how close to a street a click must be
 const PAN = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [1, 0], ArrowLeft: [1, 0], KeyD: [-1, 0], ArrowRight: [-1, 0] };
 const NOT_RIDEABLE = new Set(['motorway', 'trunk', 'steps']); // same rule as player.spawnOnRoad
@@ -35,11 +36,17 @@ export function createFullMap(ctx, map, where, toggleNorth) {
     canvas.width = Math.round(W * density); canvas.height = Math.round(H * density);
     clamp();
   }
+  /** Keep the screen filled with city, give or take a margin; centre the city when all of it fits. */
+  function within(v, min, max, half) {
+    if (max - min <= 2 * half + 1e-6) return (min + max) / 2;
+    const slack = half - MARGIN / view.px;
+    return Math.min(max - slack, Math.max(min + slack, v));
+  }
   function clamp() {
     const min = Math.min(W / (EDGE.maxx - EDGE.minx), H / (EDGE.maxz - EDGE.minz));
     view.px = Math.min(MAX_PX, Math.max(min, view.px));
-    view.x = Math.min(EDGE.maxx, Math.max(EDGE.minx, view.x));
-    view.z = Math.min(EDGE.maxz, Math.max(EDGE.minz, view.z));
+    view.x = within(view.x, EDGE.minx, EDGE.maxx, W / 2 / view.px);
+    view.z = within(view.z, EDGE.minz, EDGE.maxz, H / 2 / view.px);
     dirty = true;
   }
   const toWorld = (sx, sy) => [view.x + (sx - W / 2) / view.px, view.z + (sy - H / 2) / view.px];

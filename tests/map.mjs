@@ -50,6 +50,10 @@ async function riding() {
   check('wheel zooms in', b.view.px > a.view.px * 1.2);
   await page.mouse.down(); await page.mouse.move(420, 260, { steps: 4 }); await page.mouse.up(); await wait();
   check('a drag does not travel', (await state()).open);
+  for (let i = 0; i < 12; i++) await page.keyboard.press('-');
+  await wait();
+  const edges = [await spot(-3973, -2538), await spot(3759, 4141)];
+  check('zoomed right out, the whole city is centred', Math.abs(edges[0][0] + edges[1][0] - 1000) < 2 && Math.abs(edges[0][1] + edges[1][1] - 700) < 2 && edges[0][1] >= -1, JSON.stringify(edges.map((e) => e.map(Math.round))));
   await page.keyboard.press('Escape'); await wait();
   check('Escape closes it', !(await state()).open);
 
