@@ -2,6 +2,7 @@
 // Input comes from the keyboard OR from ctx.player.autopilot (used by the robot rider tests).
 import * as THREE from 'three';
 import { keys } from '../core/keys.js';
+import { buildRider } from './rider.js';
 
 const MAX_SPEED = 8.5;       // m/s (~30 km/h)
 const BOOST_SPEED = 12.5;
@@ -19,7 +20,7 @@ const SLIDES = [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2]; // rad a blocked move may be
 const CAM = { back: 5.5, up: 2.3, near: 1.2, room: 0.5, fov: 60, fovFast: 9 }; // main.js ends the landing at 5.5 back, 2.3 up
 
 export function createBike(ctx) {
-  const model = buildModel();
+  const model = buildRider(ctx);
   model.visible = false;
   ctx.scene.add(model);
 
@@ -178,41 +179,8 @@ export function createBike(ctx) {
     for (const w of model.userData.wheels) w.rotation.x += (player.speed * dt) / 0.34;
 
     moveCamera(dt);
+    model.userData.pose(dt, player, throttle);
   });
 
   return player;
-}
-
-function buildModel() {
-  const g = new THREE.Group();
-  const lean = new THREE.Group();
-  g.add(lean);
-  const metal = new THREE.MeshLambertMaterial({ color: '#c23b2e' });
-  const black = new THREE.MeshLambertMaterial({ color: '#1d1d1f' });
-  const wheels = [];
-  for (const z of [-0.55, 0.55]) {
-    const w = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 6, 20), black);
-    w.rotation.y = Math.PI / 2;
-    const holder = new THREE.Group();
-    holder.position.set(0, 0.34, z);
-    holder.add(w);
-    // Rotate the holder around x for rolling (torus lies in the yz plane after rotation.y).
-    lean.add(holder);
-    wheels.push(holder);
-  }
-  const bar = (len, x, y, z, rx) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, len, 5), metal); m.position.set(x, y, z); m.rotation.x = rx; lean.add(m); };
-  bar(1.0, 0, 0.62, 0, Math.PI / 2);
-  bar(0.55, 0, 0.55, -0.32, 0.5);
-  bar(0.55, 0, 0.55, 0.38, -0.35);
-  // Rider.
-  const shirt = new THREE.MeshLambertMaterial({ color: '#2b5d8a' });
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.5, 4, 8), shirt);
-  body.position.set(0, 1.25, -0.05); body.rotation.x = 0.35; lean.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshLambertMaterial({ color: '#e0b08f' }));
-  head.position.set(0, 1.68, 0.12); lean.add(head);
-  const legs = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.55, 4, 6), new THREE.MeshLambertMaterial({ color: '#2a2a33' }));
-  legs.position.set(0, 0.78, -0.05); legs.rotation.x = -0.2; lean.add(legs);
-  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  g.userData.wheels = wheels;
-  return g;
 }
