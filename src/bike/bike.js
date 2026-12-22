@@ -1,6 +1,7 @@
 // The player's bike: arcade physics, collision with buildings/water, chase camera.
 // Input comes from the keyboard OR from ctx.player.autopilot (used by the robot rider tests).
 import * as THREE from 'three';
+import { keys } from '../core/keys.js';
 
 const MAX_SPEED = 8.5;       // m/s (~30 km/h)
 const BOOST_SPEED = 12.5;
@@ -18,11 +19,6 @@ const SLIDES = [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2]; // rad a blocked move may be
 const CAM = { back: 5.5, up: 2.3, near: 1.2, room: 0.5, fov: 60, fovFast: 9 }; // main.js ends the landing at 5.5 back, 2.3 up
 
 export function createBike(ctx) {
-  const keys = new Set();
-  addEventListener('keydown', (e) => { keys.add(e.code); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); });
-  addEventListener('keyup', (e) => keys.delete(e.code));
-  addEventListener('blur', () => keys.clear());
-
   const model = buildModel();
   model.visible = false;
   ctx.scene.add(model);
@@ -46,7 +42,19 @@ export function createBike(ctx) {
     },
     /** Snap to the nearest rideable road near x,z. */
     spawnOnRoad(x, z) {
-      const r = ctx.nearestRoad(x, z, 400, (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0);
+      const rideable = (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0;
+      let r = ctx.nearestRoad(x, z, 400, rideable);
+      // Some streets run through a building or water (passages, piers): the bike would be stuck there for good.
+      // Look for the nearest clear street point in growing circles; keep the first answer if there is none.
+      for (let d = 6; r && !clear(r.x, r.z) && d < 250; d *= 1.5) {
+        let best = null, bd = Infinity;
+        for (let a = 0; a < 12; a++) {
+          const q = ctx.nearestRoad(x + Math.sin(a * Math.PI / 6) * d, z + Math.cos(a * Math.PI / 6) * d, 60, rideable);
+          const qd = q ? Math.hypot(q.x - x, q.z - z) : Infinity;
+          if (qd < bd && clear(q.x, q.z)) { best = q; bd = qd; }
+        }
+        if (best) r = best;
+      }
       if (r) player.spawn(r.x, r.z, r.dir); else player.spawn(x, z, 0);
       return !!r;
     },
@@ -55,6 +63,12 @@ export function createBike(ctx) {
 
   const cam = { yaw: 0, y: 0, back: CAM.back, backV: 0 };
   const look = new THREE.Vector3();
+
+  /** Room for the bike at x,z whichever way it points. */
+  function clear(x, z) {
+    const m = RADIUS * 2;
+    return ![[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].some(([dx, dz]) => ctx.blockedAt(x + dx, z + dz));
+  }
 
   /** How far behind the rider the camera can go before a wall gets in between. Water does not block the view. */
   function freeBack(yaw, want) {

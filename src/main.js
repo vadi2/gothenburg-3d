@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { createContext } from './core/context.js';
 import { createBike } from './bike/bike.js';
+import { keys, isGameKey } from './core/keys.js';
 import { optimiseScene } from './core/perf.js';
 
 const canvas = document.getElementById('c');
@@ -10,7 +11,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
 const scene = new THREE.Scene();
@@ -39,9 +40,7 @@ const player = createBike(ctx);
 const clock = new THREE.Clock();
 
 // ---------- Fly-over intro: hover above the city, click a street to land on a bike.
-const fly = { target: new THREE.Vector3(0, 0, 0), dist: 650, yaw: 0.6, pitch: 0.95, keys: new Set(), anim: null };
-addEventListener('keydown', (e) => fly.keys.add(e.code));
-addEventListener('keyup', (e) => fly.keys.delete(e.code));
+const fly = { target: new THREE.Vector3(0, 0, 0), dist: 650, yaw: 0.6, pitch: 0.95, keys, anim: null };
 addEventListener('wheel', (e) => { if (ctx.mode === 'fly') fly.dist = THREE.MathUtils.clamp(fly.dist * (1 + e.deltaY * 0.001), 80, 2500); }, { passive: true });
 canvas.addEventListener('click', (e) => {
   if (ctx.mode !== 'fly') return;
@@ -55,6 +54,7 @@ canvas.addEventListener('click', (e) => {
   land(hit.x, hit.z);
 });
 addEventListener('keydown', (e) => {
+  if (!isGameKey(e)) return;
   if (e.code === 'Enter' && ctx.mode === 'fly') land(fly.target.x, fly.target.z);
   if (e.code === 'KeyF' && ctx.mode === 'ride') { ctx.mode = 'fly'; fly.target.copy(player.position); fly.dist = 300; player.model.visible = false; }
 });
