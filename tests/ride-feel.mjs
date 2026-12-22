@@ -33,76 +33,83 @@ try {
     });
     setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' })), 300);
   }));
+  // From here on every ride is stepped by hand, so stop drawing: it would only slow down the page below.
+  await page.evaluate(() => window.__game.ctx.renderer.setAnimationLoop(null));
   // Street furniture, on a page of its own: ride at every kind of post, bench and rack, head on and a little off centre.
-  const street = await browser.newPage({ viewport: { width: 320, height: 180 } });
-  street.on('pageerror', (e) => errors.push(String(e)));
-  await street.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,bridges,posts,furniture,street-details,catenary,bike-share`);
-  const KINDS = ['lamp', 'bench', 'bin', 'postbox', 'bollard', 'rack', 'bike', 'sign', 'signal', 'stop', 'shelter', 'mast', 'dock'];
-  await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 });
-  const posts = await street.evaluate((kinds) => {
-    const { ctx, player: p } = window.__game, res = {};
-    ctx.renderer.setAnimationLoop(null);
-    ctx.mode = 'ride';
-    const touching = (x, z, r) => ctx.postAt(x, z, r, 1, 0) || ctx.postAt(x, z, r, -1, 0) || ctx.postAt(x, z, r, 0, 1) || ctx.postAt(x, z, r, 0, -1);
-    for (const kind of kinds) {
-      const { items } = ctx.posts.find((l) => l.kind === kind), r = (res[kind] = { rides: 0, stopped: 0, through: 0, met: 0 });
-      for (let i = 0; i < items.length && r.rides < 24; i += Math.ceil(items.length / 60)) {
-        const { x, z } = items[i], off = r.rides % 2 ? 0.25 : 0.05;
-        if ([-5, -3, -1, 1].some((d) => ctx.blockedAt(x + off, z + d)) || touching(x + off, z - 5, 0.5)) continue;
-        p.spawn(x + off, z - 5, 0); p.speed = 6; p.autopilot = { throttle: 0.7, steer: 0 };
-        let met = 0, through = 0;
-        for (let n = 0; n < 150; n++) {
-          ctx._update(1 / 60);
-          if (touching(p.position.x, p.position.z, 0.35)) met = 1;
-          if (touching(p.position.x, p.position.z, 0.2)) through = 1;
+  // It shares nothing with the rides further down, so both run at the same time.
+  const streetRides = (async () => {
+    const street = await browser.newPage({ viewport: { width: 320, height: 180 } });
+    street.on('pageerror', (e) => errors.push(String(e)));
+    await street.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,bridges,posts,furniture,street-details,catenary,bike-share`);
+    const KINDS = ['lamp', 'bench', 'bin', 'postbox', 'bollard', 'rack', 'bike', 'sign', 'signal', 'stop', 'shelter', 'mast', 'dock'];
+    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 });
+    const result = await street.evaluate((kinds) => {
+      const { ctx, player: p } = window.__game, res = {};
+      ctx.renderer.setAnimationLoop(null);
+      ctx.mode = 'ride';
+      const touching = (x, z, r) => ctx.postAt(x, z, r, 1, 0) || ctx.postAt(x, z, r, -1, 0) || ctx.postAt(x, z, r, 0, 1) || ctx.postAt(x, z, r, 0, -1);
+      for (const kind of kinds) {
+        const { items } = ctx.posts.find((l) => l.kind === kind), r = (res[kind] = { rides: 0, stopped: 0, through: 0, met: 0 });
+        for (let i = 0; i < items.length && r.rides < 24; i += Math.ceil(items.length / 60)) {
+          const { x, z } = items[i], off = r.rides % 2 ? 0.25 : 0.05;
+          if ([-5, -3, -1, 1].some((d) => ctx.blockedAt(x + off, z + d)) || touching(x + off, z - 5, 0.5)) continue;
+          p.spawn(x + off, z - 5, 0); p.speed = 6; p.autopilot = { throttle: 0.7, steer: 0 };
+          let met = 0, through = 0;
+          for (let n = 0; n < 150; n++) {
+            ctx._update(1 / 60);
+            if (touching(p.position.x, p.position.z, 0.35)) met = 1;
+            if (touching(p.position.x, p.position.z, 0.2)) through = 1;
+          }
+          r.rides++; r.met += met; r.through += through; if (p.speed < 1) r.stopped++;
         }
-        r.rides++; r.met += met; r.through += through; if (p.speed < 1) r.stopped++;
       }
-    }
-    return res;
-  }, KINDS);
-  // Straight through below bridges: the bike must follow the ground, not the deck above it.
-  const below = await street.evaluate(() => {
-    const { ctx, player: p } = window.__game, res = { rides: 0, reared: 0 };
-    for (const d of ctx.bridges.list) for (let i = 2; i < d.pts.length - 2 && res.rides < 60; i += 6) {
-      const a = d.pts[i], b = d.pts[i + 1], h = Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2;
-      const x = a.x - Math.sin(h) * 12, z = a.z - Math.cos(h) * 12, ground = ctx.groundAt(x, z);
-      if (a.y - ctx.groundAt(a.x, a.z) < 3.5 || ctx.bridges.inWater(a.x, a.z) || ctx.blockedAt(x, z) || Math.abs(ctx.heightAt(x, z, ground) - ground) > 0.5) continue;
-      p.spawn(x, z, h); p.position.y = ground; p.speed = 7; p.autopilot = { throttle: 0.8, steer: 0 };
-      let most = 0;
-      for (let n = 0; n < 210; n++) { ctx._update(1 / 60); most = Math.max(most, Math.abs(p.model.rotation.x) * 57.3); }
-      res.rides++; if (most > 20) res.reared++;
-    }
-    return res;
-  });
-  // Landings all over the city: over the roofs, not through them, and never whipping round.
-  const shots = await street.evaluate(() => {
-    const { ctx, player } = window.__game, { camera: c, fly: f } = ctx, q = c.quaternion.clone();
-    ctx.renderer.setAnimationLoop(null);
-    let seed = 5, n = 0, through = 0, whip = 0, away = 0;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 100; i++) {
-      const x = (rnd() - 0.5) * 3000, z = (rnd() - 0.5) * 3000;
-      f.target.set(x, ctx.heightAt(x, z), z); f.dist = 200 + rnd() * 700; f.yaw = rnd() * 6.28; f.pitch = 0.6 + rnd() * 0.6;
-      f.place(); ctx.mode = 'fly';
-      document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true }));
-      document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'Enter', bubbles: true }));
-      if (ctx.mode !== 'landing') continue;
-      n++;
-      let hit = false;
-      q.copy(c.quaternion);
-      for (let k = 0; k < 600 && !f.landing(1 / 60); k++) {
-        const b = ctx.blockedAt(c.position.x, c.position.z);
-        if (b && b.kind !== 'water' && c.position.y < ctx.heightAt(c.position.x, c.position.z) + (b.data?.h ?? 0) / 10) hit = true;
-        whip = Math.max(whip, q.angleTo(c.quaternion) * 57.3 * 60); q.copy(c.quaternion);
+      return res;
+    }, KINDS);
+    // Straight through below bridges: the bike must follow the ground, not the deck above it.
+    const below = await street.evaluate(() => {
+      const { ctx, player: p } = window.__game, res = { rides: 0, reared: 0 };
+      for (const d of ctx.bridges.list) for (let i = 2; i < d.pts.length - 2 && res.rides < 60; i += 6) {
+        const a = d.pts[i], b = d.pts[i + 1], h = Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2;
+        const x = a.x - Math.sin(h) * 12, z = a.z - Math.cos(h) * 12, ground = ctx.groundAt(x, z);
+        if (a.y - ctx.groundAt(a.x, a.z) < 3.5 || ctx.bridges.inWater(a.x, a.z) || ctx.blockedAt(x, z) || Math.abs(ctx.heightAt(x, z, ground) - ground) > 0.5) continue;
+        p.spawn(x, z, h); p.position.y = ground; p.speed = 7; p.autopilot = { throttle: 0.8, steer: 0 };
+        let most = 0;
+        for (let n = 0; n < 210; n++) { ctx._update(1 / 60); most = Math.max(most, Math.abs(p.model.rotation.x) * 57.3); }
+        res.rides++; if (most > 20) res.reared++;
       }
-      if (hit) through++;
-      if (!player.model.visible || player.model.position.distanceTo(player.position) > 0.1) away++;
-    }
-    ctx.mode = 'ride';
-    return { n, through, away, whip: Math.round(whip) };
-  });
-  await street.close();
+      return res;
+    });
+    // Landings all over the city: over the roofs, not through them, and never whipping round.
+    const shots = await street.evaluate(() => {
+      const { ctx, player } = window.__game, { camera: c, fly: f } = ctx, q = c.quaternion.clone();
+      ctx.renderer.setAnimationLoop(null);
+      let seed = 5, n = 0, through = 0, whip = 0, away = 0;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 100; i++) {
+        const x = (rnd() - 0.5) * 3000, z = (rnd() - 0.5) * 3000;
+        f.target.set(x, ctx.heightAt(x, z), z); f.dist = 200 + rnd() * 700; f.yaw = rnd() * 6.28; f.pitch = 0.6 + rnd() * 0.6;
+        f.place(); ctx.mode = 'fly';
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true }));
+        document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'Enter', bubbles: true }));
+        if (ctx.mode !== 'landing') continue;
+        n++;
+        let hit = false;
+        q.copy(c.quaternion);
+        for (let k = 0; k < 600 && !f.landing(1 / 60); k++) {
+          const b = ctx.blockedAt(c.position.x, c.position.z);
+          if (b && b.kind !== 'water' && c.position.y < ctx.heightAt(c.position.x, c.position.z) + (b.data?.h ?? 0) / 10) hit = true;
+          whip = Math.max(whip, q.angleTo(c.quaternion) * 57.3 * 60); q.copy(c.quaternion);
+        }
+        if (hit) through++;
+        if (!player.model.visible || player.model.position.distanceTo(player.position) > 0.1) away++;
+      }
+      ctx.mode = 'ride';
+      return { n, through, away, whip: Math.round(whip) };
+    });
+    await street.close();
+    return { posts: result, below, shots };
+  })();
+  streetRides.catch(() => {}); // reported where it is awaited
   const m = await page.evaluate(() => {
     const { ctx, player: p } = window.__game;
     ctx.renderer.setAnimationLoop(null);
@@ -217,6 +224,7 @@ try {
     return out;
   });
   m.handover = handover;
+  const { posts, below, shots } = await streetRides;
   console.log(JSON.stringify(m));
   const near = (v, want, tol) => Math.abs(v - want) <= tol;
   check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
