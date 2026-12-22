@@ -42,7 +42,7 @@ export function createBike(ctx) {
       player.position.set(x, ctx.heightAt(x, z), z);
       player.heading = heading; player.speed = 0; player.bumps = 0; player.distance = 0;
       model.visible = true;
-      cam.yaw = cam.aim = heading; cam.y = player.position.y; cam.back = freeBack(heading, CAM.back); cam.backV = 0; lean = 0;
+      cam.yaw = cam.aim = heading; cam.y = player.position.y; cam.back = freeBack(heading, CAM.back); cam.backV = 0; lean = 0; pitch = Math.atan(slope());
     },
     /** Snap to the nearest rideable road near x,z. */
     spawnOnRoad(x, z) {
@@ -76,6 +76,8 @@ export function createBike(ctx) {
   const cam = { yaw: 0, aim: 0, y: 0, back: CAM.back, backV: 0 };
   const look = new THREE.Vector3();
   let lean = 0;        // radians into the corner
+  let hill = 0, pitch = 0; // slope under the wheels, and how far the bike is tilted to match
+  model.rotation.order = 'YXZ'; // tilt along the bike, whichever way it points
 
   /** Room for the bike at x,z whichever way it points. */
   function clear(x, z) {
@@ -151,7 +153,7 @@ export function createBike(ctx) {
 
   function ride(dt, throttle, steerIn, boost) {
     let v = player.speed;
-    const hill = slope();
+    hill = slope();
     // Throttle sets the pace to hold, so half a push is half the speed. Hills change that pace.
     const pace = (boost ? BOOST_SPEED : MAX_SPEED) * throttle * THREE.MathUtils.clamp(1 - CLIMB * hill, 0.4, 1.35);
     if (throttle < 0) v = v > 0 ? Math.max(0, v - BRAKE * dt) : Math.max(-WALK_BACK, v - ACCEL * 0.5 * dt);
@@ -168,7 +170,9 @@ export function createBike(ctx) {
     player.heading += rate * dt;
     lean = Math.atan((v * rate) / G) * 0.65;
     move(dt);
-    player.position.y = ctx.heightAt(player.position.x, player.position.z, player.position.y);
+    // Kerbs and bridge ends lift the bike quickly, but not in one frame.
+    const gap = ctx.heightAt(player.position.x, player.position.z, player.position.y) - player.position.y, rise = (2.5 + Math.abs(v) / 2) * dt;
+    player.position.y += THREE.MathUtils.clamp(gap, -rise, rise);
   }
 
   ctx.onUpdate((dt) => {
@@ -187,7 +191,8 @@ export function createBike(ctx) {
 
     // Model.
     model.position.copy(p);
-    model.rotation.set(0, player.heading, 0);
+    pitch += (Math.atan(hill) - pitch) * (1 - Math.exp(-12 * dt));
+    model.rotation.set(-pitch, player.heading, 0);
     model.children[0].rotation.z = -lean;
     for (const w of model.userData.wheels) w.rotation.x += (player.speed * dt) / 0.34;
 

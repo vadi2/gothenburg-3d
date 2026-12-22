@@ -63,6 +63,20 @@ try {
     out.stopM = onSlope(0, () => { p.speed = 8.5; let n = 0; while (p.speed > 0 && n++ < 600) go(1 / 60, { throttle: -1 }); return round(p.position.z); });
     out.coastM = onSlope(0, () => { p.speed = 8.5; go(60, { throttle: 0 }); return round(p.position.z); });
 
+    // On a hill both wheels stay on the ground; a step in the ground (a bridge end) lifts the bike softly.
+    out.tilt = [0.1, -0.1].map((g) => onSlope(g, () => {
+      go(4, { throttle: 1 });
+      const wheel = (z) => { const w = p.model.localToWorld(new ctx.THREE.Vector3(0, 0, z)); return Math.abs(w.y - ctx.heightAt(w.x, w.z)); };
+      p.model.updateMatrixWorld(true);
+      return round(Math.max(wheel(0.52), wheel(-0.52)));
+    }));
+    out.step = onSlope(0, () => {
+      ctx.heightAt = (x, z) => (z > 20 ? 100.45 : 100);
+      let most = 0, y = p.position.y;
+      go(5, { throttle: 1 }, 1 / 60, () => { most = Math.max(most, Math.abs(p.position.y - y)); y = p.position.y; });
+      return { most: round(most), off: round(Math.abs(y - 100.45), 3) };
+    });
+
     // The same ride at different frame rates must end in the same place.
     const ride = (fps) => onSlope(0, () => {
       for (const [t, i] of [[3, { throttle: 1 }], [2, { throttle: 1, steer: 1 }], [2, { throttle: 1, steer: -0.5 }], [1, { throttle: -1 }]]) go(t, i, 1 / fps);
@@ -141,6 +155,8 @@ try {
   check('downhill is faster, within reason', m.down10 > m.flat + 1 && m.down10 < 14, `${m.down10} m/s`);
   check('rolls down a hill without pedalling', m.roll5 > 3, `${m.roll5} m/s`);
   check('a parked bike stays put on a hill', m.parked10 === 0, `${m.parked10} m/s`);
+  check('both wheels follow a hill', Math.max(...m.tilt) < 0.02, `${m.tilt.join(' and ')} m off the ground up and down 10%`);
+  check('no hop at a step in the ground', m.step.most < 0.15 && m.step.off === 0, `45 cm step: at most ${m.step.most} m per frame`);
   check('pushes off briskly', m.to5 < 1.5, `5 m/s after ${m.to5} s`);
   check('brakes within 8 m', m.stopM < 8, `${m.stopM} m`);
   check('same ride at 60, 30 and 10 fps', Math.max(...m.fpsDrift) < 0.25, `${m.fpsDrift} m apart`);
