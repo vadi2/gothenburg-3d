@@ -3,142 +3,46 @@
 // findPassages() works out where each street is inside a footprint. buildings.js cuts the walls open there,
 // this feature draws the inside of the passage and lets the bike through. Courtyards are open ground.
 import { flatToXZArray, pointInRing, distSqToSegment } from '../core/geo.js';
-import { ROAD_WIDTH } from './roads.js';
+import { findPassages, outlineKey, solidAt, unflatten, unpackPassages } from '../core/passage-search.js';
 
-const NOT_RIDEABLE = new Set(['steps', 'motorway', 'trunk']);
-const NEAR = 1.1;        // a wall closer than this to a centreline would stop the bike on the street
-const NEAR_R = 1;        // ... so the bike may use this much on both sides of the centreline
-const MIN_DEPTH = 0.6;   // shallower overlaps are sloppy outlines, not gateways
-const CELL = 25;
+const only = new URLSearchParams(location.search).get('only')?.split(',');
+const early = only && !only.includes('buildings') && !only.includes('passages') ? null : download();
+early?.catch(() => {}); // reported by load
+
+/** The search takes ~140 ms, so `npm run build` does it (vite.config.js) and the page downloads the answer. */
+async function download() {
+  if (import.meta.env.DEV) throw new Error('not built');
+  const r = await fetch(`${import.meta.env.BASE_URL}data/passages.bin`);
+  if (!r.ok) throw new Error(`data/passages.bin: ${r.status}`);
+  return unpackPassages(await r.arrayBuffer());
+}
 
 let cached = null;
 /** Memoised for the page: {byBuilding: Map(b -> {pieces, runs})}. */
-export async function loadPassages(ctx) {
-  if (!cached) {
-    const [{ buildings }, { segments }] = await Promise.all([ctx.load('buildings'), ctx.load('roads')]);
-    const t = performance.now();
-    cached = findPassages(buildings, segments);
-    ctx.stats.passageMs = Math.round(performance.now() - t);
+export function loadPassages(ctx) { return (cached ??= load(ctx)); }
+
+async function load(ctx) {
+  const { buildings } = await ctx.load('buildings');
+  const t = performance.now();
+  let result;
+  try {
+    result = { byBuilding: match(buildings, await early) };
+  } catch (err) {
+    if (!import.meta.env.DEV) console.warn(`passages: ${err.message}; searching for them now`);
+    result = findPassages(buildings, (await ctx.load('roads')).segments);
   }
-  return cached;
+  ctx.stats.passageMs = Math.round(performance.now() - t); // waiting for the download included
+  return result;
 }
 
-/**
- * pieces: [ax, az, bx, bz, r²]: strips the bike may use although they touch the building.
- * runs: {p: [x, z, ...], r, h, open0, open1}: the parts of streets inside it; openN = that end is a wall crossing.
- */
-export function findPassages(buildings, segments) {
-  // Uniform grid as linked lists in typed arrays: 24,000 buildings are filed without allocating.
-  const N = 512, head = new Int32Array(N * N).fill(-1);
-  let next = new Int32Array(buildings.length * 4), item = new Int32Array(buildings.length * 4), used = 0;
-  const box = new Float64Array(buildings.length * 4);
-  const key = (i, k) => ((i + N / 2) & (N - 1)) * N + ((k + N / 2) & (N - 1));
-  buildings.forEach((b, bi) => {
-    if (b.open) return; // a roof on posts, see canopies.js
-    const p = b.r[0];
-    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-    for (let i = 0; i < p.length; i += 2) {
-      const x = p[i] / 10, z = -p[i + 1] / 10;
-      if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z;
-    }
-    x0 -= NEAR; z0 -= NEAR; x1 += NEAR; z1 += NEAR;
-    const q = bi * 4;
-    box[q] = x0; box[q + 1] = z0; box[q + 2] = x1; box[q + 3] = z1;
-    for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++)
-      for (let k = Math.floor(z0 / CELL); k <= Math.floor(z1 / CELL); k++) {
-        if (used === next.length) { const g = (a) => { const o = new Int32Array(a.length * 2); o.set(a); return o; }; next = g(next); item = g(item); }
-        const c = key(i, k);
-        item[used] = bi; next[used] = head[c]; head[c] = used++;
-      }
-  });
-
-  const rings = new Map();
-  const ringsOf = (bi) => rings.get(bi) || rings.set(bi, buildings[bi].r.map(flatToXZArray)).get(bi);
+/** Landmarks have taken buildings out of the list since, so the built answers are matched by outline, not by index. */
+function match(buildings, found) {
+  const { keys } = found, at = new Map(), owner = new Array(keys.length);
+  keys.forEach((key, i) => { const l = at.get(key); if (l) l.push(i); else at.set(key, [i]); });
+  for (const b of buildings) { const l = at.get(outlineKey(b)); if (l?.length) owner[l.shift()] = b; }
   const byBuilding = new Map();
-  const touching = new Map(); // building index -> polyline edges near it
-  for (const s of segments) {
-    if (s.t !== 'road' || s.tu || NOT_RIDEABLE.has(s.c)) continue;
-    const p = s.p;
-    touching.clear();
-    for (let i = 0; i + 3 < p.length; i += 2) {
-      const ax = p[i] / 10, az = -p[i + 1] / 10, bx = p[i + 2] / 10, bz = -p[i + 3] / 10;
-      const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), z0 = Math.min(az, bz), z1 = Math.max(az, bz);
-      for (let ci = Math.floor(x0 / CELL); ci <= Math.floor(x1 / CELL); ci++)
-        for (let ck = Math.floor(z0 / CELL); ck <= Math.floor(z1 / CELL); ck++)
-          for (let e = head[key(ci, ck)]; e >= 0; e = next[e]) {
-            const bi = item[e], q = bi * 4;
-            if (x1 < box[q] || x0 > box[q + 2] || z1 < box[q + 1] || z0 > box[q + 3]) continue;
-            const l = touching.get(bi);
-            if (!l) touching.set(bi, [i]); else if (l[l.length - 1] !== i) l.push(i);
-          }
-    }
-    for (const [bi, edges] of touching) addStreet(s, bi, edges);
-  }
-  return { byBuilding };
-
-  function addStreet(s, bi, edges) {
-    const rs = ringsOf(bi), p = s.p;
-    const r = Math.max(1.2, Math.min(2.5, (ROAD_WIDTH[s.c] ?? 4) / 2));
-    const runs = [], near = [];
-    let run = null, last = -2;
-    for (const i of edges) {
-      const ax = p[i] / 10, az = -p[i + 1] / 10, bx = p[i + 2] / 10, bz = -p[i + 3] / 10;
-      const x0 = Math.min(ax, bx) - NEAR, x1 = Math.max(ax, bx) + NEAR, z0 = Math.min(az, bz) - NEAR, z1 = Math.max(az, bz) + NEAR;
-      const cuts = [0];
-      let close = false;
-      for (const ring of rs) for (let k = 0, n = ring.length; k < n; k += 2) {
-        const m = k + 2 < n ? k + 2 : 0, cx = ring[k], cz = ring[k + 1], dx = ring[m], dz = ring[m + 1];
-        if ((cx < x0 && dx < x0) || (cx > x1 && dx > x1) || (cz < z0 && dz < z0) || (cz > z1 && dz > z1)) continue;
-        const den = (bx - ax) * (dz - cz) - (bz - az) * (dx - cx);
-        if (den) {
-          const t = ((cx - ax) * (dz - cz) - (cz - az) * (dx - cx)) / den, u = ((cx - ax) * (bz - az) - (cz - az) * (bx - ax)) / den;
-          if (t > 0 && t < 1 && u >= 0 && u <= 1) { cuts.push(t); close = true; }
-        }
-        close ||= distSqToSegment(cx, cz, ax, az, bx, bz) < NEAR * NEAR || distSqToSegment(ax, az, cx, cz, dx, dz) < NEAR * NEAR
-          || distSqToSegment(bx, bz, cx, cz, dx, dz) < NEAR * NEAR;
-      }
-      cuts.sort((a, b) => a - b); cuts.push(1);
-      if (last !== i - 2) run = null; // the edges between were clear of the building
-      last = i;
-      let inside = false;
-      for (let q = 0; q < cuts.length - 1; q++) {
-        const t0 = cuts[q], t1 = cuts[q + 1], tm = (t0 + t1) / 2;
-        if (t1 - t0 < 1e-9) continue;
-        if (!solidAt(ax + (bx - ax) * tm, az + (bz - az) * tm, rs)) { run = null; continue; }
-        inside = true;
-        if (!run) runs.push(run = { p: [ax + (bx - ax) * t0, az + (bz - az) * t0], r, h: r < 1.6 ? 3 : 3.8, open0: t0 > 0, open1: false });
-        run.p.push(ax + (bx - ax) * t1, az + (bz - az) * t1);
-        run.open1 = t1 < 1;
-      }
-      if (close || inside) near.push([ax, az, bx, bz]);
-    }
-    if (!near.length) return;
-    const gates = runs.filter((q) => depth(q.p, rs) >= MIN_DEPTH);
-    const rr = gates.length ? r : NEAR_R;
-    let e = byBuilding.get(buildings[bi]);
-    if (!e) byBuilding.set(buildings[bi], (e = { pieces: [], runs: [] }));
-    for (const q of near) e.pieces.push([...q, rr * rr]);
-    e.runs.push(...gates);
-  }
-}
-
-/** Inside the outline but not in a courtyard. */
-function solidAt(x, z, rs) {
-  if (!pointInRing(x, z, rs[0])) return false;
-  for (let i = 1; i < rs.length; i++) if (pointInRing(x, z, rs[i])) return false;
-  return true;
-}
-
-/** How far the deepest sampled point of a run is from any wall. */
-function depth(p, rs) {
-  let best = 0;
-  for (let i = 0; i + 3 < p.length; i += 2) for (const t of [0.25, 0.5, 0.75, 1]) {
-    const x = p[i] + (p[i + 2] - p[i]) * t, z = p[i + 1] + (p[i + 3] - p[i + 1]) * t;
-    let d = Infinity;
-    for (const ring of rs) for (let k = 0, n = ring.length; k < n; k += 2) d = Math.min(d, distSqToSegment(x, z, ring[k], ring[k + 1], ring[(k + 2) % n], ring[(k + 3) % n]));
-    best = Math.max(best, Math.sqrt(d));
-  }
-  return best;
+  unflatten(found, (i, e) => { if (owner[i]) byBuilding.set(owner[i], e); });
+  return byBuilding;
 }
 
 function nearRun(x, z, run, r = run.r) {
@@ -185,7 +89,9 @@ export default {
         for (const h of hs) if (pointInRing(x, z, h)) return true;
       }
       const e = byBuilding.get(b);
-      if (e) for (const q of e.pieces) if (distSqToSegment(x, z, q[0], q[1], q[2], q[3]) < q[4]) return true;
+      if (!e) return false;
+      const q = e.pieces;
+      for (let i = 0; i < q.length; i += 5) if (distSqToSegment(x, z, q[i], q[i + 1], q[i + 2], q[i + 3]) < q[i + 4]) return true;
       return false;
     });
 
@@ -198,14 +104,18 @@ export default {
 /** Side walls and ceiling of every passage, facing inwards. */
 function buildInteriors(ctx, byBuilding) {
   const { THREE } = ctx;
-  const pos = [], nrm = [], col = [];
-  const wall = new THREE.Color('#b9ab90'), dado = new THREE.Color('#7d7363'), ceil = new THREE.Color('#d8d0bd');
+  let pos = new Float32Array(1 << 20), nrm = new Int8Array(1 << 20), col = new Uint8Array(1 << 20), n3 = 0;
+  const grow = (a) => { const o = new a.constructor(a.length * 2); o.set(a); return o; };
+  const bytes = (hex) => new THREE.Color(hex).toArray().map((v) => Math.round(v * 255));
+  const wall = bytes('#b9ab90'), dado = bytes('#7d7363'), ceil = bytes('#d8d0bd');
   let count = 0;
   // Corners a, b along the way and c above b, d above a; seen from the side the normal points to.
   const quad = (a, b, c, d, n, k) => {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     const f = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2];
-    for (const v of f > 0 ? [a, b, c, a, c, d] : [a, c, b, a, d, c]) { pos.push(v[0], v[1], v[2]); nrm.push(n[0], n[1], n[2]); col.push(k.r, k.g, k.b); }
+    if (n3 + 18 > pos.length) { pos = grow(pos); nrm = grow(nrm); col = grow(col); }
+    const v = f > 0 ? [a, b, c, a, c, d] : [a, c, b, a, d, c];
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++, n3++) { pos[n3] = v[i][j]; nrm[n3] = Math.round(n[j] * 127); col[n3] = k[j]; }
   };
   const side = (x0, z0, y0, x1, z1, y1, h, n) => {
     quad([x0, y0 - 0.3, z0], [x1, y1 - 0.3, z1], [x1, y1 + 1.1, z1], [x0, y0 + 1.1, z0], n, dado);
@@ -253,13 +163,13 @@ function buildInteriors(ctx, byBuilding) {
     }
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, n3), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nrm.slice(0, n3), 3, true));
+  g.setAttribute('color', new THREE.BufferAttribute(col.slice(0, n3), 3, true));
   const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#2a2419' }));
   mesh.name = 'passages';
   ctx.stats.passages = count;
-  ctx.stats.passageTriangles = pos.length / 9;
+  ctx.stats.passageTriangles = n3 / 9;
   return mesh;
 }
 

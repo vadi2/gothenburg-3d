@@ -1,9 +1,9 @@
 // Open roofs: petrol stations, carports, platform roofs and shelters stand on posts, so the bike rides under them.
 // In the building data they are footprints like any other and would be extruded into closed boxes.
 import { flatToXZArray, pointInRing } from '../core/geo.js';
+import { OPEN_CLASSES } from '../core/passage-search.js';
 import { ROAD_WIDTH } from './roads.js';
 
-const OPEN = new Set(['roof', 'carport', 'shelter']);
 const THICK = 0.28, POST = 0.09, SPAN = 7;
 
 export default {
@@ -12,7 +12,7 @@ export default {
   async init(ctx) {
     const { buildings } = await ctx.load('buildings');
     const list = [];
-    for (const b of buildings) if (OPEN.has(b.c)) { b.open = true; list.push(b); } // buildings.js and passages.js skip these
+    for (const b of buildings) if (OPEN_CLASSES.has(b.c)) { b.open = true; list.push(b); } // buildings.js and passages.js skip these
     // Solid while the city is being furnished, so nobody puts a tree or a kiosk under a roof; open once you can play.
     for (const b of list) ctx.addCollider(flatToXZArray(b.r[0]), 'canopy', b);
     ctx.addPassRule((x, z, c) => c.kind === 'canopy' && ctx.mode !== 'loading');
