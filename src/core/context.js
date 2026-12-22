@@ -34,7 +34,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       return fetches[name];
     },
 
-    /** Terrain height (m) at world x,z. A terrain feature may replace it with setHeightFn. */
+    /** Surface height (m) at world x,z, bridge decks included (see features/bridges.js: heightAt(x, z, y), groundAt). A terrain feature may replace it with setHeightFn. */
     heightAt: (x, z) => heightFn(x, z),
     setHeightFn(fn) { heightFn = fn; },
 
