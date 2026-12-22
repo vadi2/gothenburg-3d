@@ -38,6 +38,10 @@ OPEN = 0.1       # building cover within ~100 m below which ground starts to cou
 QUAY = 2.0       # m above the sea that becomes y = 0
 MAX_GRADE = 0.14 # steepest street in the game: clearly a hill, still rideable
 SCALE = 0.02     # m per int16 step
+# Level quay land where the radar still saw things that are gone: [outline in metres east/north, highest ground above
+# the quays]. Lilla Bommen: the old Göta älv bridge landed here until it was taken down in 2021-22, among buildings
+# tall enough to fill the pixels between them, which left a 10 m hill on the riverbank.
+LEVEL = [([(-60, 610), (-20, 500), (110, 540), (330, 690), (480, 800), (420, 900), (150, 800), (40, 730)], 1.0)]
 
 
 def fetch(raw):
@@ -142,6 +146,8 @@ def main(raw, data):
                                   lon0 + xs[-1] / k_lon + pad, lat0 + ys[0] / k_lat + pad))
     c, r = ~tr * (lon0 + X / k_lon, lat0 + Y / k_lat)
     z = ndi.map_coordinates(dsm[0].astype(float), [r - 0.5, c - 0.5], order=1, mode="nearest")
+    for outline, top in LEVEL:
+        z = np.where(raster([Polygon(outline)], touched=True) > 0, np.minimum(z, QUAY + top), z)
 
     # ---- 2. ground under the roofs
     blds = json.loads((data / "buildings.json").read_text())["buildings"]
