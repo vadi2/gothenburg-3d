@@ -19,8 +19,9 @@ const CARS = 3, PITCH = 10, LENGTH = CARS * PITCH; // three 10 m modules
 const HALF_W = 1.32, HALF_L = PITCH / 2;
 const VMAX = 12, ACCEL = 1.1, BRAKE = 1.3;         // m/s, m/s2
 const LOOKAHEAD = 80;                              // must exceed VMAX^2 / (2 BRAKE)
-const RAIL_Y = 0.2;                                // rail top above heightAt
+const RAIL_Y = 0.24;                               // rail top above heightAt (roads.js 0.18 + terrain-drape.js 0.06)
 const MAX_TURN = 1.1;                              // rad; sharper joints are switches taken backwards
+const DOOR_TIME = 1.3, LINES = 12;                 // s to open or close; line numbers 1..12
 const TUNNEL_DEPTH = 8, TUNNEL_RAMP = 45;
 const PLAYER_CLEAR = 2.1;
 const TRACK_GAP = 2.95, SHIFT_STEP = 5;           // room two passing trams need; spacing of shift samples
@@ -40,7 +41,7 @@ export default {
     for (let i = 0; i < COUNT; i++) {
       const t = {
         id: i, path: [], s: 0, total: 0, speed: 0, state: 'run', dwell: 0, lastStop: null,
-        stuck: 0, bellAt: 0, x: 0, y: 0, z: 0, exit: null,
+        stuck: 0, bellAt: 0, door: 0, x: 0, y: 0, z: 0, exit: null,
         body: new Float64Array(2 * (LENGTH / 5 + 1)), // points every 5 m, front to back
         cars: Array.from({ length: CARS }, () => ({ x: 0, z: 0, dx: 0, dz: 1, visible: false })),
       };
@@ -54,8 +55,16 @@ export default {
       ctx.scene.add(m);
       return m;
     });
+    // Doors: leaf vertices carry `slide` (which way they go), each tram has `door` (0 shut .. 1 open).
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    for (const [i, m] of meshes.entries()) { m.material = mat; m.name = `trams-${i}`; }
+    mat.onBeforeCompile = (sh) => {
+      sh.vertexShader = 'attribute float slide;\nattribute float door;\n' + sh.vertexShader
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.z += slide * door;');
+    };
+    const doors = new THREE.InstancedBufferAttribute(new Float32Array(trams.length), 1).setUsage(THREE.DynamicDrawUsage);
+    for (const [i, m] of meshes.entries()) { m.material = mat; m.name = `trams-${i}`; m.geometry.setAttribute('door', doors); }
+    const signs = signMesh(THREE, trams.length);
+    ctx.scene.add(signs);
 
     const mtx = new THREE.Matrix4(), hidden = new THREE.Matrix4().makeScale(0, 0, 0);
     const ax = new THREE.Vector3(), ay = new THREE.Vector3(), az = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
@@ -91,8 +100,10 @@ export default {
       }
       extend(t);
       if (t.state === 'dwell') {
+        const open = t.dwell > DOOR_TIME + 0.7 ? dt : -dt; // shut again just before the bell
+        t.door = Math.max(0, Math.min(1, t.door + open / DOOR_TIME));
         if ((t.dwell -= dt) > 0) return;
-        t.state = 'run';
+        t.state = 'run'; t.door = 0;
         bell(t, 'depart');
       }
 
@@ -319,14 +330,24 @@ export default {
     function flush() {
       for (let j = 0; j < trams.length; j++) for (let i = 0; i < CARS; i++) {
         const c = trams[j].cars[i];
-        if (!c.visible || c.depth >= TUNNEL_DEPTH) { meshes[i].setMatrixAt(j, hidden); continue; }
+        const sign = i === 0 ? 2 * j : i === CARS - 1 ? 2 * j + 1 : -1;
+        if (!c.visible || c.depth >= TUNNEL_DEPTH) {
+          meshes[i].setMatrixAt(j, hidden);
+          if (sign >= 0) signs.setMatrixAt(sign, hidden);
+          continue;
+        }
         az.set(c.dx, c.slope, c.dz).normalize();
         ax.crossVectors(up, az).normalize();
         ay.crossVectors(az, ax);
         mtx.makeBasis(ax, ay, az).setPosition(c.x, c.y, c.z);
         meshes[i].setMatrixAt(j, mtx);
+        if (sign < 0) continue;
+        if (i) mtx.makeBasis(ax.negate(), ay, az.negate()).setPosition(c.x, c.y, c.z); // the rear cab faces backwards
+        signs.setMatrixAt(sign, mtx);
       }
       for (const m of meshes) m.instanceMatrix.needsUpdate = true;
+      signs.instanceMatrix.needsUpdate = true;
+      for (let j = 0; j < trams.length; j++) if (doors.array[j] !== trams[j].door) { doors.array[j] = trams[j].door; doors.needsUpdate = true; }
     }
   },
 };
@@ -504,16 +525,17 @@ function project(edges, x, z, r) {
 
 /** [front, middle, rear] modules; local +z is forward, y = 0 is the rail. Generic, no operator marks. */
 function tramGeometries(THREE) {
-  const WHITE = '#eef1f2', BLUE = '#1f5fa8', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b';
-  const paint = (g, color) => {
+  const WHITE = '#eef1f2', BLUE = '#1f5fa8', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
+  const paint = (g, color, slide = 0) => {
     g = g.index ? g.toNonIndexed() : g;
     const c = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(3 * n);
     for (let i = 0; i < n; i++) { a[3 * i] = c.r; a[3 * i + 1] = c.g; a[3 * i + 2] = c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+    g.setAttribute('slide', new THREE.BufferAttribute(new Float32Array(n).fill(slide), 1));
     g.deleteAttribute('uv');
     return g;
   };
-  const box = (w, h, l, x, y, z, color) => paint(new THREE.BoxGeometry(w, h, l).translate(x, y, z), color);
+  const box = (w, h, l, x, y, z, color, slide) => paint(new THREE.BoxGeometry(w, h, l).translate(x, y, z), color, slide);
   /** Side profile [[z, y], ...] extruded across the width. */
   const slab = (profile, w, color) => paint(new THREE.ExtrudeGeometry(
     new THREE.Shape(profile.map(([z, y]) => new THREE.Vector2(z, y))), { depth: w, bevelEnabled: false },
@@ -524,40 +546,85 @@ function tramGeometries(THREE) {
     const out = [];
     const mid = (z0 + z1) / 2, len = z1 - z0;
     out.push(box(2.63, 0.95, len, 0, 1.98, mid, GLASS));
-    for (let z = z0 + 1.6; z < z1 - 0.5; z += 1.6) out.push(box(2.65, 0.95, 0.09, 0, 1.98, z, WHITE)); // window posts
+    for (let z = z0 + 1.6; z < z1 - 0.5; z += 1.6) if (!doors.some((d) => Math.abs(d - z) < 0.8)) out.push(box(2.65, 0.95, 0.09, 0, 1.98, z, WHITE)); // window posts
     for (const z of doors) {
-      out.push(box(0.06, 2.35, 1.5, doorSide * 1.31, 1.6, z, WHITE));
-      for (const o of [-0.36, 0.36]) out.push(box(0.06, 1.95, 0.6, doorSide * 1.33, 1.6, z + o, GLASS));
+      // The way in: lit interior, floor edge and a yellow pole, covered by two sliding leaves.
+      out.push(box(0.06, 2.3, 1.5, doorSide * 1.3, 1.6, z, '#d8cfb4'), box(0.06, 0.1, 1.5, doorSide * 1.304, 0.5, z, GREY));
+      out.push(box(0.06, 2.2, 0.05, doorSide * 1.306, 1.65, z, '#e3b32c'));
+      for (const o of [-1, 1]) {
+        out.push(box(0.03, 2.35, 0.75, doorSide * 1.355, 1.6, z + o * 0.375, WHITE, o * 0.66));
+        out.push(box(0.03, 1.95, 0.56, doorSide * 1.365, 1.62, z + o * 0.375, GLASS, o * 0.66));
+      }
     }
     return out;
   };
-  const wheels = (z) => [box(2.1, 0.5, 2.2, 0, 0.27, z, DARK)];
+  /** Lower edge of a body side from z0 to z1, cut out above the bogie at z. */
+  const sill = (z0, z1, y, z) => [[z0, y], [z - 1.12, y], [z - 0.98, 0.74], [z + 0.98, 0.74], [z + 1.12, y], [z1, y]];
+  const bogie = (z) => [
+    box(1.2, 0.3, 1.9, 0, 0.45, z, DARK), box(0.08, 0.16, 1.7, 0.95, 0.42, z, DARK), box(0.08, 0.16, 1.7, -0.95, 0.42, z, DARK),
+    ...[-0.58, 0.58].flatMap((o) => [-0.76, 0.76].flatMap((x) => [
+      paint(new THREE.CylinderGeometry(0.31, 0.31, 0.13, 14).rotateZ(Math.PI / 2).translate(x, 0.31, z + o), STEEL),
+      paint(new THREE.CylinderGeometry(0.1, 0.1, 0.3, 8).rotateZ(Math.PI / 2).translate(x * 1.25, 0.31, z + o), GREY),
+    ])),
+  ];
 
   const cab = (doorSide, lamp) => [
-    slab([[-4.8, 0.32], [4.75, 0.32], [4.95, 1.15], [4.75, 1.45], [4.1, 3.0], [3.7, 3.25], [-4.8, 3.25]], 2.6, WHITE),
-    slab([[-4.8, 0.3], [4.8, 0.3], [5, 1.15], [4.88, 1.32], [-4.8, 1.32]], 2.64, BLUE),
+    slab([...sill(-4.8, 4.75, 0.32, -0.6), [4.95, 1.15], [4.75, 1.45], [4.1, 3.0], [3.7, 3.25], [-4.8, 3.25]], 2.6, WHITE),
+    slab([...sill(-4.8, 4.8, 0.3, -0.6), [5, 1.15], [4.88, 1.32], [-4.8, 1.32]], 2.64, BLUE),
     slab([[4.72, 1.45], [4.81, 1.45], [4.2, 2.92], [4.08, 2.92]], 2.3, GLASS),  // windscreen
-    box(1.5, 0.24, 0.1, 0, 2.99, 4.13, '#e8a13a'),                             // destination display
     box(0.34, 0.16, 0.1, -0.95, 0.95, 4.95, lamp), box(0.34, 0.16, 0.1, 0.95, 0.95, 4.95, lamp),
-    ...sides(-4.7, 3.5, [-2.6, 1.4], doorSide), ...wheels(1.8),
+    ...sides(-4.7, 3.5, [-2.6, 1.4], doorSide), ...bogie(-0.6),
     box(1.7, 0.35, 4, 0, 3.4, -1.2, GREY),
     box(2.2, 2.7, 0.5, 0, 1.75, -5, DARK), // bellows
   ];
   const middle = [
-    box(2.6, 2.93, 9.6, 0, 1.785, 0, WHITE), box(2.64, 1.02, 9.6, 0, 0.81, 0, BLUE),
-    ...sides(-4.7, 4.7, [-2.4, 2.4], -1), ...wheels(0),
+    slab([...sill(-4.8, 4.8, 0.32, 0), [4.8, 3.25], [-4.8, 3.25]], 2.6, WHITE),
+    slab([...sill(-4.8, 4.8, 0.3, 0), [4.8, 1.32], [-4.8, 1.32]], 2.64, BLUE),
+    ...sides(-4.7, 4.7, [-2.4, 2.4], -1), ...bogie(0),
     box(1.7, 0.3, 2.6, 0, 3.38, -2.6, GREY),
     // Pantograph.
     box(1.1, 0.12, 1.4, 0, 3.31, 1.4, DARK),
     paint(new THREE.BoxGeometry(0.07, 1.5, 0.07).rotateX(0.75).translate(0, 3.85, 1.5), DARK),
-    paint(new THREE.BoxGeometry(0.07, 1.5, 0.07).rotateX(-0.75).translate(0, 4.74, 1.5), DARK),
-    box(1.6, 0.06, 0.25, 0, 5.26, 1.0, DARK), // touches the contact wire at 5.5 m (catenary.js)
+    paint(new THREE.BoxGeometry(0.07, 1.5, 0.07).rotateX(-0.75).translate(0, 4.7, 1.5), DARK),
+    box(1.6, 0.06, 0.25, 0, 5.22, 1.0, DARK), // touches the contact wire at 5.5 m (catenary.js)
   ];
-  return [
-    mergeGeometries(cab(-1, '#fffbe6')),
-    mergeGeometries(middle),
-    mergeGeometries(cab(1, '#d42a20')).rotateY(Math.PI),
-  ];
+  const rear = mergeGeometries(cab(1, '#d42a20')).rotateY(Math.PI), slide = rear.attributes.slide.array;
+  for (let i = 0; i < slide.length; i++) slide[i] = -slide[i]; // turned round, so the leaves go the other way
+  return [mergeGeometries(cab(-1, '#fffbe6')), mergeGeometries(middle), rear];
+}
+
+/** Line number at both ends of every tram, behind the windscreen and on the sides: one draw call. */
+function signMesh(THREE, trams) {
+  const W = 160, H = 64, canvas = document.createElement('canvas');
+  canvas.width = W * 4; canvas.height = H * (LINES / 4);
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#0b0d0f'; g.fillRect(0, 0, canvas.width, canvas.height);
+  g.fillStyle = '#ffb02e'; g.font = 'bold 58px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 0; i < LINES; i++) g.fillText(i + 1, W * (i % 4 + 0.5), H * (Math.floor(i / 4) + 0.54));
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+
+  const geo = mergeGeometries([
+    new THREE.PlaneGeometry(1, 0.4).rotateX(-0.39).translate(0, 2.64, 4.36),
+    new THREE.PlaneGeometry(0.75, 0.3).rotateY(Math.PI / 2).translate(1.33, 2.98, 2.9),
+    new THREE.PlaneGeometry(0.75, 0.3).rotateY(-Math.PI / 2).translate(-1.33, 2.98, 2.9),
+  ]);
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 4, 1 - (1 - uv.getY(i)) * 4 / LINES);
+  const cell = new Float32Array(4 * trams);
+  for (let i = 0; i < 2 * trams; i++) {
+    const line = (i >> 1) % LINES;
+    cell[2 * i] = (line % 4) / 4; cell[2 * i + 1] = -Math.floor(line / 4) * 4 / LINES;
+  }
+  geo.setAttribute('cell', new THREE.InstancedBufferAttribute(cell, 2));
+  const mat = new THREE.MeshBasicMaterial({ map });
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = 'attribute vec2 cell;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv += cell;');
+  };
+  const mesh = new THREE.InstancedMesh(geo, mat, 2 * trams);
+  mesh.frustumCulled = false; mesh.name = 'tram-signs';
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  return mesh;
 }
 
 // ---------- Data (decimetres, x = east, y = north; Overture Maps 2026-12-16.0 / OpenStreetMap)
