@@ -33,6 +33,7 @@ export default {
     const { THREE } = ctx;
     const [{ segments }, meta] = await Promise.all([ctx.load('roads'), ctx.load('meta')]);
     const net = buildNetwork(segments, meta.extent_m);
+    if (net.links.length < LINKS.length) console.error('trams: a link in LINKS no longer joins the tracks'); // fails the smoke test
     for (const e of net.links) ctx.scene.add(railMesh(THREE, e, ctx.heightAt));
     const rand = rng(1879); // the year Gothenburg's first tram ran
     const bellFns = [];
@@ -414,11 +415,25 @@ const isClosed = (p) => {
  */
 const LINKS = [['-7777,-7714', '-7203,-6014']];
 
+/** Copy of a line with both ends moved onto the nearest track vertex: pipeline/separate_tracks.py shifts tracks a little. */
+function snapEnds(line, tracks) {
+  const p = [...line];
+  for (const i of [0, p.length - 2]) {
+    let best = 20; // dm
+    for (const { p: q } of tracks) for (let k = 0; k < q.length; k += 2) {
+      const d = Math.hypot(q[k] - line[i], q[k + 1] - line[i + 1]);
+      if (d < best) { best = d; p[i] = q[k]; p[i + 1] = q[k + 1]; }
+    }
+  }
+  return p;
+}
+
 /** Directed graph of the tram tracks: only edges from which a tram can carry on forever. */
 export function buildNetwork(segments, extent) {
   const tram = segments.filter((s) => s.t === 'rail' && s.c === 'tram');
   const key = (p, i) => `${p[i]},${p[i + 1]}`;
-  const links = segments.filter((s) => s.t === 'road' && LINKS.some(([a, b]) => key(s.p, 0) === a && key(s.p, s.p.length - 2) === b));
+  const links = segments.filter((s) => s.t === 'road' && LINKS.some(([a, b]) => key(s.p, 0) === a && key(s.p, s.p.length - 2) === b))
+    .map((s) => ({ ...s, p: snapEnds(s.p, tram) }));
   tram.push(...links);
   const [minx, miny, maxx, maxy] = extent.map((v) => v / DM);
   const atBorder = (p, i) => p[i] - minx < 30 || maxx - p[i] < 30 || p[i + 1] - miny < 30 || maxy - p[i + 1] < 30;
@@ -494,7 +509,7 @@ export function buildNetwork(segments, extent) {
     grid.insert([ax, az, bx, bz, e, e.cum[i / 2]], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
   }
   findCrossings(grid);
-  const isLink = new Set(LINKS.map(([a, b]) => `${a} ${b}`));
+  const isLink = new Set(links.map(({ p }) => `${key(p, 0)} ${key(p, p.length - 2)}`));
   return { edges: keep, stopCount, grid, links: keep.filter((e) => isLink.has(`${e.a} ${e.b}`)) };
 }
 
