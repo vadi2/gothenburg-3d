@@ -51,7 +51,7 @@ export default {
       <button type="button" class="small fly">Fly</button>
       <button type="button" class="small street">To street</button>
       <button type="button" class="sprint">Sprint</button>
-      <div class="hint">Tap a street to land · drag to move · pinch to zoom · twist to turn</div>`;
+      <div class="hint">Tap a street to land<br>Drag to move · pinch to zoom · twist to turn</div>`;
     document.body.appendChild(root);
     const el = (cls) => root.querySelector(`.${cls}`);
     const stickEl = el('stick'), knob = el('knob'), sprintBtn = el('sprint'), hint = el('hint');
