@@ -1,0 +1,213 @@
+"""Turn the raw Overture extract into compact JSON layers the web client loads.
+
+Usage: python3 -I pipeline/build_city.py RAW_DIR OUT_DIR   (OUT_DIR is normally public/data)
+
+Coordinates: local metres around ORIGIN, x = east, y = north, rounded to 0.1 m and
+stored as integers (decimetres) to keep files small. The client converts to three.js
+(x, 0, -y).
+"""
+import json, math, sys, pathlib, hashlib
+import pyarrow.parquet as pq
+from shapely import wkb
+from shapely.geometry import Polygon, MultiPolygon, LineString, MultiLineString, Point, box
+import numpy as np
+import shapely
+
+ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
+BBOX = (11.90, 57.67, 12.03, 57.73)
+M_PER_DEG_LAT = 111_320.0
+M_PER_DEG_LON = 111_320.0 * math.cos(math.radians(ORIGIN[1]))
+
+_O = np.array(ORIGIN)
+_S = np.array([M_PER_DEG_LON, M_PER_DEG_LAT])
+
+def proj_geom(g):
+    return shapely.transform(g, lambda c: (c - _O) * _S)
+
+CLIP = proj_geom(box(*BBOX))
+
+def dm(coords):
+    """Flatten [(x,y),...] -> [x_dm, y_dm, ...] dropping consecutive duplicates."""
+    out, last = [], None
+    for x, y in coords:
+        p = (round(x * 10), round(y * 10))
+        if p != last:
+            out += p
+            last = p
+    return out
+
+def rings(poly):
+    poly = poly.simplify(0.3, preserve_topology=True)
+    if poly.is_empty or poly.geom_type != "Polygon":
+        return None
+    ext = list(poly.exterior.coords)[:-1]
+    if len(ext) < 3:
+        return None
+    return [dm(ext)] + [dm(list(r.coords)[:-1]) for r in poly.interiors if len(r.coords) > 3]
+
+def polys(g):
+    if g.geom_type == "Polygon":
+        return [g]
+    if g.geom_type in ("MultiPolygon", "GeometryCollection"):
+        return [p for p in g.geoms if p.geom_type == "Polygon"]
+    return []
+
+def lines(g):
+    if g.geom_type == "LineString":
+        return [g]
+    if g.geom_type in ("MultiLineString", "GeometryCollection"):
+        return [l for l in g.geoms if l.geom_type == "LineString"]
+    return []
+
+def h01(s):
+    return int(hashlib.md5(s.encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
+
+CLASS_FLOORS = {
+    "apartments": 5, "residential": 4, "commercial": 5, "office": 6, "retail": 3, "hotel": 6,
+    "house": 2, "detached": 2, "semidetached_house": 2, "terrace": 2, "allotment_house": 1,
+    "garage": 1, "garages": 1, "shed": 1, "shelter": 1, "carport": 1, "hut": 1, "kiosk": 1,
+    "industrial": 2, "warehouse": 2, "church": 4, "school": 3, "university": 5, "hospital": 6,
+    "train_station": 3, "transportation": 2, "parking": 4, "roof": 1, "greenhouse": 1,
+}
+
+def guess_height(r, area, centre_dist):
+    """Return (height_m, min_height_m, guessed: bool)."""
+    mh = r.get("min_height") or 0.0
+    if r.get("height"):
+        return r["height"], mh, False
+    if r.get("num_floors"):
+        return r["num_floors"] * 3.1 + 1.0, mh, False
+    j = h01(r["id"])
+    cls = r.get("class")
+    if cls in CLASS_FLOORS:
+        floors = CLASS_FLOORS[cls]
+    elif area < 25:
+        floors = 1
+    elif area < 120:
+        floors = 2
+    elif centre_dist < 1500:
+        # Inner city: 4-6 storey stone blocks; landshövdingehus areas are ~3 storeys.
+        floors = 4 + int(j * 3)
+    elif area > 1500:
+        floors = 3 + int(j * 4)
+    else:
+        floors = 3 + int(j * 2)
+    return floors * 3.1 + 0.5 + j * 1.5, mh, True
+
+def main(raw, out):
+    raw, out = pathlib.Path(raw), pathlib.Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    meta = {"origin": ORIGIN, "bbox": BBOX, "units": "decimetres, x=east y=north", "source": "Overture Maps 2026-12-16.0 (OSM, Microsoft, Esri, etc. — see README)"}
+
+    # ---------------- buildings
+    blds = []
+    for r in pq.read_table(raw / "buildings.parquet").to_pylist():
+        if r.get("is_underground"):
+            continue
+        g = proj_geom(wkb.loads(r["geometry"])).intersection(CLIP)
+        for p in polys(g):
+            if p.area < 6:
+                continue
+            rg = rings(p)
+            if not rg:
+                continue
+            c = p.centroid
+            h, mh, guessed = guess_height(r, p.area, math.hypot(c.x, c.y))
+            name = (r.get("names") or {}).get("primary")
+            b = {"r": rg, "h": round(h * 10), "c": r.get("class")}
+            if mh: b["mh"] = round(mh * 10)
+            if guessed: b["g"] = 1
+            if name: b["n"] = name
+            if r.get("roof_shape"): b["rs"] = r["roof_shape"]
+            if r.get("facade_color"): b["fc"] = r["facade_color"]
+            if r.get("roof_color"): b["rc"] = r["roof_color"]
+            blds.append(b)
+    write(out / "buildings.json", {"buildings": blds})
+
+    # ---------------- roads, paths, rail
+    segs = []
+    for r in pq.read_table(raw / "segments.parquet").to_pylist():
+        g = proj_geom(wkb.loads(r["geometry"])).intersection(CLIP)
+        flags = set()
+        for fr in (r.get("road_flags") or []):
+            flags.update(fr.get("values") or [])
+        level = 0
+        for lr in (r.get("level_rules") or []):
+            level = lr.get("value") or level
+        for ln in lines(g):
+            if ln.length < 0.5:
+                continue
+            s = {"t": r["subtype"], "c": r.get("class") or "unknown", "p": dm(ln.coords)}
+            if r.get("subclass"): s["sc"] = r["subclass"]
+            if "is_bridge" in flags: s["br"] = 1
+            if "is_tunnel" in flags: s["tu"] = 1
+            if level: s["lv"] = level
+            name = (r.get("names") or {}).get("primary")
+            if name: s["n"] = name
+            segs.append(s)
+    write(out / "roads.json", {"segments": segs})
+
+    # ---------------- water + land use (parks, grass, plazas...)
+    water = []
+    for r in pq.read_table(raw / "water.parquet").to_pylist():
+        g = proj_geom(wkb.loads(r["geometry"])).intersection(CLIP)
+        for p in polys(g):
+            rg = rings(p)
+            if rg:
+                water.append({"r": rg, "c": r.get("class"), "n": (r.get("names") or {}).get("primary")})
+        for ln in lines(g):
+            water.append({"l": dm(ln.coords), "c": r.get("class")})
+    write(out / "water.json", {"water": water})
+
+    landuse = []
+    for r in pq.read_table(raw / "land_use.parquet").to_pylist():
+        g = proj_geom(wkb.loads(r["geometry"])).intersection(CLIP)
+        for p in polys(g):
+            if p.area < 20:
+                continue
+            rg = rings(p)
+            if rg:
+                landuse.append({"r": rg, "c": r.get("class")})
+    write(out / "landuse.json", {"landuse": landuse})
+
+    # ---------------- point furniture: street lamps, benches, bike rental, stops...
+    KEEP = {"street_lamp", "bench", "bicycle_rental", "bicycle_parking", "bus_stop", "waste_basket",
+            "traffic_signals", "catenary_mast", "post_box", "artwork", "bollard", "toilets",
+            "information", "charging_station", "recycling", "viewpoint", "utility_pole", "crossing"}
+    pts = {}
+    lin = []
+    for r in pq.read_table(raw / "infrastructure.parquet").to_pylist():
+        g = proj_geom(wkb.loads(r["geometry"])).intersection(CLIP)
+        cls = r.get("class")
+        if g.geom_type == "Point" and not g.is_empty and cls in KEEP:
+            pts.setdefault(cls, []).extend([round(g.x * 10), round(g.y * 10)])
+        elif r.get("subtype") in ("barrier", "bridge", "pier") and cls in ("fence", "wall", "hedge", "retaining_wall", "guard_rail", "bridge", "pier"):
+            for ln in lines(g) + [p.exterior for p in polys(g)]:
+                lin.append({"c": cls, "p": dm(ln.coords)})
+    write(out / "furniture.json", {"points": pts, "lines": lin})
+
+    # ---------------- places (for shop signs, labels). Names kept for reference; the
+    # client may invent names (see TASKS.md) as the Manhattan demo did.
+    places = []
+    for r in pq.read_table(raw / "places.parquet", columns=["geometry", "basic_category", "names", "confidence"]).to_pylist():
+        if (r.get("confidence") or 0) < 0.6:
+            continue
+        g = proj_geom(wkb.loads(r["geometry"]))
+        if not CLIP.contains(g):
+            continue
+        places.append([round(g.x * 10), round(g.y * 10), r.get("basic_category") or "", (r.get("names") or {}).get("primary") or ""])
+    write(out / "places.json", {"places": places})
+
+    meta["counts"] = {"buildings": len(blds), "segments": len(segs), "water": len(water),
+                      "landuse": len(landuse), "places": len(places),
+                      "points": {k: len(v) // 2 for k, v in pts.items()}}
+    meta["extent_m"] = [round(v) for v in CLIP.bounds]
+    write(out / "meta.json", meta)
+    print(json.dumps(meta["counts"], indent=1))
+
+def write(path, obj):
+    path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False))
+    print(f"{path.name}: {path.stat().st_size/1e6:.1f} MB")
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])
