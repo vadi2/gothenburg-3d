@@ -12,35 +12,29 @@ const CSS = `
 #sky-ui input { accent-color: #f2c14e; }
 #sky-ui input[type=range] { width: 150px; }`;
 
-export default {
-  name: 'sky-controls',
-  order: 90,
-  async init(ctx) {
-    const { sky } = ctx;
-    if (!sky) return;
-    document.head.appendChild(Object.assign(document.createElement('style'), { textContent: CSS }));
-    const ui = Object.assign(document.createElement('div'), { id: 'sky-ui', className: 'closed' });
-    ui.innerHTML = `<button type="button" title="Time and weather (T)" aria-expanded="false"></button>
-      <input type="range" min="0" max="23.75" step="0.25" aria-label="Time of day">
-      <label><input type="checkbox"> Rain</label>`;
-    const [button, range, label] = ui.children;
-    const check = label.firstElementChild;
-    const toggle = () => button.setAttribute('aria-expanded', String(!ui.classList.toggle('closed')));
+export function addControls({ sky }) {
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: CSS }));
+  const ui = Object.assign(document.createElement('div'), { id: 'sky-ui', className: 'closed' });
+  ui.innerHTML = `<button type="button" title="Time and weather (T)" aria-expanded="false"></button>
+    <input type="range" min="0" max="23.75" step="0.25" aria-label="Time of day">
+    <label><input type="checkbox"> Rain</label>`;
+  const [button, range, label] = ui.children;
+  const check = label.firstElementChild;
+  const toggle = () => button.setAttribute('aria-expanded', String(!ui.classList.toggle('closed')));
 
-    button.addEventListener('click', toggle);
-    range.addEventListener('input', () => sky.setTime(range.valueAsNumber));
-    check.addEventListener('change', () => sky.setRain(check.checked));
-    // Keys pressed inside the panel must not steer the bike...
-    ui.addEventListener('keydown', (e) => e.stopPropagation());
-    // ...and after a mouse/touch interaction the keyboard goes straight back to it.
-    ui.addEventListener('pointerup', () => setTimeout(() => document.activeElement?.blur(), 0));
-    addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey) toggle(); });
+  button.addEventListener('click', toggle);
+  range.addEventListener('input', () => sky.setTime(range.valueAsNumber));
+  check.addEventListener('change', () => sky.setRain(check.checked));
+  // Keys pressed inside the panel must not steer the bike...
+  ui.addEventListener('keydown', (e) => e.stopPropagation());
+  // ...and after a mouse/touch interaction the keyboard goes straight back to it.
+  ui.addEventListener('pointerup', () => setTimeout(() => document.activeElement?.blur(), 0));
+  addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey) toggle(); });
 
-    sky.onChange(() => {
-      button.textContent = `${sky.rain ? '🌧' : sky.night > 0.5 ? '🌙' : '☀️'} ${formatTime(sky.time)}`;
-      if (document.activeElement !== range) range.value = sky.time;
-      check.checked = !!sky.rain;
-    });
-    document.body.appendChild(ui);
-  },
-};
+  sky.onChange(() => {
+    button.textContent = `${sky.rain ? '🌧' : sky.night > 0.5 ? '🌙' : '☀️'} ${formatTime(sky.time)}`;
+    if (document.activeElement !== range) range.value = sky.time;
+    check.checked = !!sky.rain;
+  });
+  document.body.appendChild(ui);
+}

@@ -2,18 +2,13 @@
 // so they are animated entirely in the vertex shader. Built the first time it rains.
 const DROPS = 3500;
 
-export default {
-  name: 'sky-rain',
-  order: 46,
-  async init(ctx) {
-    if (!ctx.sky) return;
-    let rain = null;
-    ctx.sky.onChange((sky) => {
-      if (sky.rain) rain ??= build(ctx);
-      if (rain) rain.visible = !!sky.rain;
-    });
-  },
-};
+export function addRain(ctx) {
+  let rain = null;
+  ctx.sky.onChange((sky) => {
+    if (sky.rain) rain ??= build(ctx);
+    if (rain) rain.visible = !!sky.rain;
+  });
+}
 
 function build({ THREE, scene, sky }) {
   const seeds = new Float32Array(DROPS * 8);

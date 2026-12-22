@@ -6,11 +6,16 @@
 //   ctx.sky.night           0 (day) .. 1 (dark)           ctx.sky.uniforms.night (share it with shaders)
 //   ctx.sky.onChange(fn)    called now and after every change
 // URL params: ?t=22.5 (or ?t=22:30) and ?rain
+//
+// The sky-*.js files are parts of this feature, not features of their own: main.js renders a frame
+// between features, so four features would load noticeably slower than one.
 import { sunAt, paletteAt } from './sky-model.js';
+import { addLampGlow } from './sky-lamps.js';
+import { addRain } from './sky-rain.js';
+import { addControls } from './sky-controls.js';
 
 const DEFAULT_TIME = 19.25; // golden hour in mid-August
-const LIGHT_DIST = 900;
-const FOG_NEAR = 250, FOG_FAR = 1700;
+const FOG_NEAR = 250, FOG_FAR = 1600;
 
 export default {
   name: 'environment',
@@ -26,7 +31,6 @@ export default {
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.near = 10;
-    sun.shadow.camera.far = LIGHT_DIST * 2;
     scene.add(hemi, sun, sun.target);
     ctx.sun = sun;
 
@@ -79,7 +83,7 @@ export default {
 
     // ---------- Per frame: shadows follow the action, fog matches the sky you are looking at.
     const focus = new THREE.Vector3(), view = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
-    let extent = 0;
+    let extent = 0, lightDist = 0;
     ctx.onUpdate((dt) => {
       dome.visible = true;
       uniforms.time.value += dt;
@@ -99,6 +103,9 @@ export default {
       if (want !== extent) {
         extent = want;
         cam.left = cam.bottom = -extent; cam.right = cam.top = extent;
+        // Only as deep as useful: every tile between the light and `far` is drawn into the shadow map.
+        lightDist = 180 + extent * 1.5;
+        cam.far = lightDist + 60 + extent * 1.5;
         cam.updateProjectionMatrix();
         const texel = (2 * extent) / sun.shadow.mapSize.x;
         sun.shadow.normalBias = texel * 1.2;
@@ -111,7 +118,7 @@ export default {
       const r = focus.dot(right), u = focus.dot(up);
       focus.addScaledVector(right, Math.round(r / texel) * texel - r).addScaledVector(up, Math.round(u / texel) * texel - u);
       sun.target.position.copy(focus);
-      sun.position.copy(focus).addScaledVector(lightDir, LIGHT_DIST);
+      sun.position.copy(focus).addScaledVector(lightDir, lightDist);
 
       // Same formula as `band` in the dome shader, so distant buildings melt into the horizon.
       const len = Math.hypot(view.x, view.z) || 1;
@@ -119,9 +126,10 @@ export default {
       const k = pal.glowI * 0.85 * toSun ** 3, h = uniforms.horizon.value, g = uniforms.glow.value;
       scene.fog.color.setRGB(h.x + (g.x - h.x) * k, h.y + (g.y - h.y) * k, h.z + (g.z - h.z) * k, srgb);
       // Thinner haze from high up, or a zoomed-out city would vanish in it.
+      const high = Math.max(0, height - 15); // constant while riding: perf.js re-culls when fog.far changes
       const thick = sky.rain ? 0.6 : 1;
-      scene.fog.near = (FOG_NEAR + height * 1.2) * thick;
-      scene.fog.far = (FOG_FAR + height * 2.5) * thick;
+      scene.fog.near = (FOG_NEAR + high * 1.2) * thick;
+      scene.fog.far = (FOG_FAR + high * 2.5) * thick;
     });
 
     const params = new URLSearchParams(location.search);
@@ -129,6 +137,9 @@ export default {
     if (hh !== '') sky.setTime(parseFloat(hh) + parseFloat(mm) / 60);
     sky.rain = params.has('rain') && params.get('rain') !== '0' ? 1 : 0;
     apply();
+    addLampGlow(ctx);
+    addRain(ctx);
+    addControls(ctx);
 
     const meta = await ctx.load('meta');
     const [minx, miny, maxx, maxy] = meta.extent_m;

@@ -1,20 +1,16 @@
 // Street lamps glow at night: a halo at every lamp head and a pool of light under it.
 // Two draw calls in total, built the first time it gets dark and hidden during the day.
-export default {
-  name: 'sky-lamps',
-  order: 45,
-  async init(ctx) {
-    if (!ctx.sky) return;
-    const { THREE } = ctx;
-    const flat = (await ctx.load('furniture')).points.street_lamp;
-    if (!flat?.length) return;
-    let group = null;
-    ctx.sky.onChange((sky) => {
-      if (sky.night > 0.05) group ??= build(THREE, ctx, flat);
-      if (group) group.visible = sky.night > 0.05;
-    });
-  },
-};
+export function addLampGlow(ctx) {
+  let flat = null, group = null;
+  // A failed download is reported by the furniture feature; the lamps just stay dark.
+  ctx.load('furniture').then((d) => { flat = d.points.street_lamp; }, () => {});
+  // Updates only run once every feature (terrain included) is ready, so ctx.heightAt is final here.
+  ctx.onUpdate(() => {
+    const dark = ctx.sky.night > 0.05;
+    if (dark && !group && flat?.length) group = build(ctx.THREE, ctx, flat);
+    if (group) group.visible = dark;
+  });
+}
 
 function build(THREE, ctx, flat) {
   const n = flat.length / 2;
