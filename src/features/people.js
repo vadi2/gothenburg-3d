@@ -31,7 +31,7 @@ const HAIRS = ['#d9b777', '#c79f5c', '#a57c48', '#6d4a2f', '#4a3323', '#2a1f1a',
 const F_LONG = 1, F_COAT = 2, F_PACK = 4, F_HAT = 8, F_UMBRELLA = 16, F_RUG = 32; // umbrellas open when it rains; a rug has no person on it
 // Share of the full crowd that is out, by hour of the day.
 const OUT = [[0, 0.22], [3, 0.05], [5, 0.05], [7, 0.45], [9, 0.75], [11, 1], [20, 1], [22, 0.6], [24, 0.22]];
-const POSE_NONE = 0, POSE_PHONE = 1, POSE_TALK = 2, POSE_KNEES = 3, POSE_LOUNGE = 4; // the last two sit on the ground
+const POSE_NONE = 0, POSE_PHONE = 1, POSE_TALK = 2, POSE_KNEES = 3, POSE_LOUNGE = 4, POSE_BENCH = 5; // from 3 on: sitting
 const PARKS = new Set(['park', 'garden', 'village_green']);
 const LAWN = 0.9;                    // groups sitting on the grass per 40 m cell of park, at noon
 const SPORTY = ['#d9482b', '#e0b62c', '#2f8fc4', '#3fa36b', '#1f2226', '#e8e6e0', '#c23b78'];
@@ -41,7 +41,7 @@ export default {
   order: 1, // init only sets things up (needs no other feature); early, while a frame between features is still cheap
   async init(ctx) {
     const { THREE } = ctx;
-    let segments, places, landuse, stops, lamps, walkSegs; // filled in below, once downloaded
+    let segments, places, landuse, stops, walkSegs; // filled in below, once downloaded
     const rand = rng(1621); // the year Gothenburg was founded
     const between = (a, b) => a + (b - a) * rand();
     const pick = (a) => a[(rand() * a.length) | 0];
@@ -189,9 +189,30 @@ export default {
     // Street lamps light up whoever walks past at night.
     const LAMP_CELL = 9, lampCells = new Map();
     const lkey = (ix, iz) => (ix + 5000) * 20000 + iz + 5000;
-    function addLamp(i) {
-      const x = lamps[i] / 10, z = -lamps[i + 1] / 10, k = lkey(Math.floor(x / LAMP_CELL), Math.floor(z / LAMP_CELL)), l = lampCells.get(k);
-      if (l) l.push(x, z); else lampCells.set(k, [x, z]);
+    /** heads: x, y, z of every light, worked out by furniture.js after the start. */
+    function* indexLamps(heads) {
+      for (let i = 0; i < heads.length; i += 3) {
+        const x = heads[i], z = heads[i + 2], k = lkey(Math.floor(x / LAMP_CELL), Math.floor(z / LAMP_CELL)), l = lampCells.get(k);
+        if (l) l.push(x, z); else lampCells.set(k, [x, z]);
+        if (i % 9000 === 8997) yield;
+      }
+    }
+    // Benches are taken from the scene: furniture.js moves them beside the path, and builds them tile by tile.
+    const benchMeshes = new WeakSet();
+    let furniture = null;
+    function findBenches(fx, fz) {
+      furniture ||= ctx.scene.getObjectByName('furniture');
+      for (const m of furniture?.children || []) {
+        if (!m.isInstancedMesh || !m.instanceColor || benchMeshes.has(m)) continue; // only benches are painted
+        benchMeshes.add(m);
+        const a = m.instanceMatrix.array;
+        for (let o = 0; o < m.instanceMatrix.count * 16; o += 16) {
+          const x = a[o + 12], z = a[o + 14], c = cellAt(x, z), pop = Math.min(0.6, 0.12 + density(x, z) * 8);
+          const it = { kind: 'bench', x, z, h: Math.atan2(a[o + 8], a[o + 10]), pop };
+          c.items.push(it); c.pop += pop;
+          if (c.active && Math.hypot(x - fx, z - fz) < RADIUS && rand() < pop) spawnOn(it);
+        }
+      }
     }
     function findLamp(g) {
       const ix = Math.floor(g.x / LAMP_CELL), iz = Math.floor(g.z / LAMP_CELL);
@@ -217,12 +238,11 @@ export default {
       yield;
       for (let i = 0; i < walkSegs.length; i++) { countUses(walkSegs[i]); if (i % 200 === 199) yield; }
       for (let i = 0; i < walkSegs.length; i++) { addPath(walkSegs[i]); if (i % 100 === 99) yield; }
-      for (let i = 0; i < lamps.length; i += 2) { addLamp(i); if (i % 4000 === 3998) yield; }
     }
     let indexing = null, indexed = false;
     // Not awaited: the city can open before its people are out of bed.
     Promise.all(['roads', 'places', 'landuse', 'furniture'].map((l) => ctx.load(l))).then(([r, p, l, f]) => {
-      segments = r.segments; places = p.places; landuse = l.landuse; stops = f.points.bus_stop || []; lamps = f.points.street_lamp || [];
+      segments = r.segments; places = p.places; landuse = l.landuse; stops = f.points.bus_stop || [];
       indexing = buildIndex();
     }).catch((err) => console.error('[feature people]', err));
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
@@ -313,6 +333,14 @@ export default {
         if (!p) return;
         if (standing) addGroup({ mode: 'stand', x: p[0], z: p[1], y: 0.05, members: rand() < 0.3 ? [person(0, 0, 0, POSE_PHONE)] : circle(rand() < 0.6 ? 2 : rand() < 0.7 ? 3 : 4) });
         else { const members = company(); addGroup({ mode: 'roam', it, x: p[0], z: p[1], tx: p[0], tz: p[1], y: 0.05, members, speed: pace(members) }); }
+      } else if (it.kind === 'bench') {
+        if (solidAt(it.x, it.z) || solidAt(it.x + Math.sin(it.h) * 0.5, it.z + Math.cos(it.h) * 0.5)) return;
+        const two = rand() < 0.4, side = between(0.3, 0.5) * (rand() < 0.5 ? 1 : -1);
+        const members = [person(side, 0, between(-0.15, 0.15), POSE_BENCH)];
+        if (two) members.push(person(-side, 0, between(-0.15, 0.15), POSE_BENCH));
+        for (const p of members) p.flags &= ~(F_COAT | F_PACK | F_UMBRELLA);
+        const x = it.x - Math.sin(it.h) * 0.03, z = it.z - Math.cos(it.h) * 0.03;
+        addGroup({ mode: 'sit', x, z, hx: x, hz: z, h: it.h, y: 0, up: 0, rug: null, members });
       } else if (it.kind === 'lawn') {
         if (!trunks) { lawnsWaiting.push(it); return; }
         const p = lawnPoint(it);
@@ -345,7 +373,7 @@ export default {
     const GROUP_SIZE = 1.4;
     function populate(cell) {
       for (const it of cell.items) {
-        const n = it.pop / (it.kind === 'stop' || it.kind === 'lawn' ? 1 : GROUP_SIZE);
+        const n = it.pop / (it.kind !== 'path' && it.kind !== 'plaza' ? 1 : GROUP_SIZE);
         for (let k = Math.floor(n + rand()); k > 0; k--) spawnOn(it);
       }
     }
@@ -406,13 +434,13 @@ export default {
     function keepApart() {
       crowdHash.clear();
       for (const g of groups) {
-        if (!isOut(g)) continue;
+        if (g.fresh || !isOut(g)) continue; // fresh: has no position yet
         g.ux = Math.sin(g.h); g.uz = Math.cos(g.h);
         const k = hkey(Math.floor(g.x / HASH), Math.floor(g.z / HASH)), l = crowdHash.get(k);
         if (l) l.push(g); else crowdHash.set(k, [g]);
       }
       for (const g of groups) {
-        if (g.mode === 'sit' || !isOut(g)) continue;
+        if (g.fresh || g.mode === 'sit' || !isOut(g)) continue;
         const ix = Math.floor(g.x / HASH), iz = Math.floor(g.z / HASH);
         let sx = 0, sz = 0;
         for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
@@ -662,7 +690,7 @@ export default {
     }
 
     const frustum = new THREE.Frustum(), vp = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), 1.5), look = new THREE.Vector3();
-    let planting = null;
+    let planting = null, lighting = null;
     ctx.onUpdate((dt) => {
       if (!indexed) {
         if (!indexing) return;
@@ -687,7 +715,9 @@ export default {
 
       frame++;
       uniforms.uTime.value = (uniforms.uTime.value + dt) % 3600;
-      if ((since += dt) > 0.3) { since = 0; refresh(fx, fz); } // may ask for another go
+      if ((since += dt) > 0.3) { since = 0; refresh(fx, fz); findBenches(fx, fz); } // may ask for another go
+      if (!lighting && ctx.lampHeads) lighting = indexLamps(ctx.lampHeads);
+      lighting?.next();
       if (!trunks && ctx.trees) {
         planting ||= indexTrunks(ctx.trees.list);
         planting.next();
@@ -747,7 +777,7 @@ export default {
 // Bones: 0 torso, 1/2 legs, 3/4 arms, 5 head, 6 coat skirt, 7 backpack, 8 umbrella, 9 rug.
 const POSE_GLSL = /* glsl */`
 attribute vec3 aPart;
-attribute vec4 aAnim; // phase, amplitude 0..1, pose (1 phone, 2 talking, 3/4 sitting + how far up (fraction)), seed
+attribute vec4 aAnim; // phase, amplitude 0..1, pose (1 phone, 2 talking, 3/4/5 sitting + how far up (fraction)), seed
 attribute vec4 aLook; // accessory flags + how far dissolved (fraction), head scale, offset to the nearest lamp
 attribute vec4 aCol;  // packed sRGB: top, legs, skin, hair
 uniform float uTime;
@@ -766,23 +796,23 @@ void pplPose(inout vec3 p, inout vec3 n) {
   if (aPart.z > 15.5 && uWet < 0.5) { p = vec3(0.0, 1.2, 0.0); return; }
   bool umbrella = uWet > 0.5 && aLook.x >= 16.0;
   float sit = aAnim.z > 2.9 ? 1.0 - smoothstep(0.0, 0.98, fract(aAnim.z)) : 0.0, run = clamp(amp * 5.0 - 5.0, 0.0, 1.0);
-  bool lounge = aAnim.z > 3.995;
+  bool lounge = aAnim.z > 3.995 && aAnim.z < 4.995, bench = aAnim.z > 4.995;
   float swing = ${SWING.toFixed(3)} * amp;
   if (bone > 0.5 && bone < 2.5) {
     float a = ph + (bone > 1.5 ? 3.14159 : 0.0);
     float knee = amp * (0.08 + 0.95 * max(0.0, cos(a)));
-    float bend = lounge ? 0.12 + 0.5 * step(0.5, fract(aAnim.w + bone * 0.37)) : 1.28; // sitting: thigh and shin meet the ground
+    float bend = bench ? 1.343 : lounge ? 0.12 + 0.5 * step(0.5, fract(aAnim.w + bone * 0.37)) : 1.28; // sitting: thigh and shin meet the ground
     pplTurn(p, n, 0.48, -mix(knee, bend, sit) * (1.0 - smoothstep(0.43, 0.53, p.y)));
-    pplTurn(p, n, 0.90, mix(swing * sin(a) + knee * 0.28, lounge ? 1.5 + bend * 0.47 : 2.12, sit));
+    pplTurn(p, n, 0.90, mix(swing * sin(a) + knee * 0.28, bench ? 1.343 : lounge ? 1.5 + bend * 0.47 : 2.12, sit));
   } else if (bone > 2.5 && bone < 4.5) {
     bool right = bone > 3.5;
     float a = ph + (right ? 0.0 : 3.14159), up = -0.9 * swing * sin(a), elbow = mix(0.18 + 0.3 * amp, 1.6, run);
     if (aAnim.z > 0.5 && aAnim.z < 1.5 && right) { up = 0.35; elbow = 1.75; }
     if (aAnim.z > 1.5 && aAnim.z < 2.5) { float w = sin(idle * 1.7 + bone * 2.0) * 0.5 + 0.5; up = 0.12 + 0.2 * w; elbow = 0.5 + 1.0 * w * w; }
     if (umbrella && !right) { up = 0.1; elbow = 2.1; }
-    if (sit > 0.0) { // leaning back on the hands, or arms around the knees; now and then a gesture
+    if (sit > 0.0) { // hands in the lap, leaning back on them, or arms around the knees; now and then a gesture
       float w = right ? smoothstep(0.55, 0.9, sin(idle * 0.5)) * (0.7 + 0.3 * sin(idle * 2.3)) : 0.0;
-      up = mix(up, mix(lounge ? -0.62 : 0.75, 0.5, w), sit); elbow = mix(elbow, mix(lounge ? 0.05 : 0.45, 1.3, w), sit);
+      up = mix(up, mix(bench ? 0.3 : lounge ? -0.62 : 0.75, 0.5, w), sit); elbow = mix(elbow, mix(bench ? 0.95 : lounge ? 0.05 : 0.45, 1.3, w), sit);
     }
     pplTurn(p, n, 1.15, elbow * (1.0 - smoothstep(1.10, 1.20, p.y)));
     pplTurn(p, n, 1.42, up);
@@ -797,9 +827,9 @@ void pplPose(inout vec3 p, inout vec3 n) {
     float hem = 1.0 - smoothstep(0.5, 0.95, p.y);
     p.z *= 1.0 + hem * amp * (0.35 + 0.75 * abs(sin(ph)));
   }
-  if (sit > 0.0 && (bone < 0.5 || bone > 2.5)) pplTurn(p, n, 0.90, sit * (lounge ? 0.27 : -0.12));
+  if (sit > 0.0 && (bone < 0.5 || bone > 2.5)) pplTurn(p, n, 0.90, sit * (bench ? 0.06 : lounge ? 0.27 : -0.12));
   if (run > 0.0 && (bone < 0.5 || bone > 2.5)) pplTurn(p, n, 0.90, -0.12 * run);
-  p.y += 0.05 * run * abs(cos(ph)) - 0.8 * sit;
+  p.y += 0.05 * run * abs(cos(ph)) - (bench ? 0.325 : 0.8) * sit;
   // Hips sink as the legs spread, so the standing foot stays on the ground; a little sway at rest.
   p.y -= 0.86 * (1.0 - cos(swing * sin(ph)));
   p.x += max(0.0, 1.0 - amp) * (1.0 - sit) * 0.018 * sin(idle * 0.8) * p.y;

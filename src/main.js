@@ -102,6 +102,14 @@ function updateFly(dt) {
 }
 
 // ---------- Boot
+const compiled = new WeakSet();
+/** Compile shaders for meshes added since the last call, with the lights of the whole scene. */
+function compileNew() {
+  const fresh = [];
+  scene.traverse((o) => { if (o.material && !compiled.has(o)) { compiled.add(o); fresh.push(o); } });
+  renderer.compile({ traverse: (fn) => fresh.forEach(fn), traverseVisible() {} }, camera, scene);
+}
+
 async function boot() {
   ctx.mark('bootStart');
   let i = 0;
@@ -115,7 +123,7 @@ async function boot() {
       // Submit this feature's shaders now, so they link in parallel while the next feature builds.
       // Not before there is a sun: shaders depend on the lights.
       prepareScene(ctx);
-      if (ctx.sun) renderer.compile(scene, camera);
+      if (ctx.sun) compileNew();
     } catch (err) {
       // One broken feature must not take the whole city down.
       console.error(`[feature ${f.name}]`, err);
@@ -129,7 +137,7 @@ async function boot() {
   ctx.mode = 'fly';
   const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z'));
   if (params.has('ride')) land(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz, true);
-  renderer.compile(scene, camera);
+  compileNew();
   ctx.mark('ready');
   window.__game.ready = true;
   document.getElementById('loading').classList.add('done');
