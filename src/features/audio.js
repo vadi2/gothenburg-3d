@@ -1,39 +1,59 @@
-// Procedural sound (no samples): wind that follows speed, freewheel ticking while coasting,
-// gulls near open water, and distant tram bells along the tram tracks.
+// Procedural sound (no samples) that follows the bike and the place: wind, tyres on different surfaces, freewheel,
+// brakes, kerbs, tram rails and collisions; traffic hum, leaves and birds in parks, water, gulls, passing trams.
 //
-// Browsers only allow audio after a user gesture, so nothing is created until the first key/tap.
-// M (or the button, top left) toggles sound; the choice is remembered.
+// Browsers only allow audio after a user gesture, so nothing is created or indexed until the first key/tap.
+// M or the button (top left) toggles sound, + and - or the slider set the volume; both choices are remembered.
 //
 // Other features can use `ctx.audio` (it exists once this feature has run, so guard with `?.`):
-//   ctx.audio?.tramBell(x, z)  — ring a bell at a world position, e.g. from a real tram.
-//                                After the first such call the random ambient bells stop.
+//   ctx.audio?.tramBell(x, z)  - ring a bell at a world position. After the first call, or when ctx.trams exists,
+//                                the random ambient bells stop.
 //   ctx.audio?.gull(x, z)
-import { flatToXZArray } from '../core/geo.js';
+// It listens to moving things in `ctx.trams.list`, `ctx.boats.list` and `ctx.traffic.list` (or `ctx.cars.list`)
+// if a feature provides them: arrays of { x, z, speed, state? }, where state 'away' means not in the world.
+//
+// The instruments are in src/audio/synth.js; `node tests/audio.mjs` measures them.
+import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { ROAD_WIDTH } from './roads.js';
+import { createSynth } from '../audio/synth.js';
 
-const STORE_KEY = 'g3d-sound';
-const MASTER = 0.8;
+const STORE_ON = 'g3d-sound', STORE_VOLUME = 'g3d-volume';
 const TICKS_PER_METRE = 18 / (2 * Math.PI * 0.34); // 18 freewheel clicks per wheel turn
-const GULL_WATER = new Set(['river', 'strait', 'canal', 'lake', 'reservoir']);
-const GULL_RANGE = 250, BELL_MIN = 60, BELL_RANGE = 450; // metres
-const POINT_STEP = 40;
+const CRUISE = 8.5; // m/s, top speed without sprinting (bike.js)
+
+const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
+const GRAVEL = new Set(['path', 'bridleway', 'track']);
+const GREEN = new Set(['grass', 'park', 'garden', 'recreation_ground', 'village_green', 'meadow', 'cemetery', 'allotments',
+  'golf_course', 'fairway', 'green', 'tee', 'pitch', 'dog_park']);
+const PLAZA = new Set(['plaza', 'pedestrian']);
+const OPEN_WATER = new Set(['river', 'strait', 'canal', 'lake', 'reservoir', 'pond', 'basin', 'water']);
+const GULL_WATER = new Set(['river', 'strait', 'canal']);
+// How much noise a street makes, relative to a motorway. Busy little streets add up to a lively centre.
+const NOISE = { motorway: 1, trunk: 0.8, primary: 0.55, secondary: 0.4, tertiary: 0.22, unclassified: 0.08, pedestrian: 0.12, residential: 0.05, living_street: 0.05 };
+const TRAM_NOISE = 0.12;
+
+const HUM_RANGE = 320, WATER_RANGE = 90, GULL_RANGE = 250, BELL_MIN = 60, BELL_RANGE = 450; // m
+// Moving things: how many can sound at once, how far they carry, and how loud they are close by.
+const MOVERS = {
+  tram: { voices: 2, range: 160, falloff: 14, level: 0.8 },
+  car: { voices: 3, range: 90, falloff: 9, level: 0.6 },
+  boat: { voices: 1, range: 220, falloff: 25, level: 0.7 },
+};
 const rand = (a, b) => a + Math.random() * (b - a);
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 export default {
   name: 'audio',
   order: 90,
-  async init(ctx) {
+  init(ctx) {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
 
-    const [{ water }, { segments }] = await Promise.all([ctx.load('water'), ctx.load('roads')]);
-    const shore = pointIndex(water.filter((w) => w.r && GULL_WATER.has(w.c)).map((w) => w.r[0]));
-    const tracks = pointIndex(segments.filter((s) => s.t === 'rail' && s.c === 'tram' && !s.tu).map((s) => s.p));
-
-    let enabled = readPref();
-    let ac = null, synth = null;
-    let externalBells = false;
+    let enabled = read(STORE_ON) !== 'off';
+    let volume = clampVolume(read(STORE_VOLUME) ?? 70);
+    let ac = null, synth = null, city = null;
     const audible = () => enabled && ac?.state === 'running';
+    const masterGain = () => (volume / 100) ** 2 * 2; // squared: even steps to the ear; 70% = the mix as measured
 
     // ---------- Start / stop
     function start() {
@@ -49,47 +69,55 @@ export default {
           return;
         }
         ac.onstatechange = render;
+        city = createCity(ctx);
       }
       if (ac.state !== 'running') ac.resume().catch(() => {}); // still blocked: the next gesture retries
-      synth.setMaster(MASTER);
+      synth.setMaster(masterGain(), 0.25);
     }
     function setEnabled(on) {
       enabled = on;
-      writePref(on);
+      write(STORE_ON, on ? 'on' : 'off');
       if (on) start();
       else if (ac) {
         synth.setMaster(0);
-        setTimeout(() => { if (!enabled) ac.suspend().catch(() => {}); }, 300); // after the fade
+        setTimeout(() => { if (!enabled) ac.suspend().catch(() => {}); }, 400); // after the fade
       }
       render();
     }
     const toggle = () => setEnabled(!audible());
+    function setVolume(v) {
+      volume = clampVolume(v);
+      write(STORE_VOLUME, volume);
+      if (audible()) synth.setMaster(masterGain());
+      else setEnabled(true); // touching the volume means "I want to hear it"
+      render();
+    }
 
     // ---------- UI
-    const button = document.createElement('button');
-    button.id = 'sound-toggle';
-    button.type = 'button';
-    button.style.cssText = 'position:fixed;left:12px;top:12px;z-index:5;display:flex;align-items:center;gap:6px;'
-      + 'padding:7px 10px;border:0;border-radius:8px;background:#1d2b38b3;color:#fff;font:13px system-ui,sans-serif;cursor:pointer';
+    const { root, button, slider } = buildUi();
     button.addEventListener('click', () => { toggle(); button.blur(); }); // blur so Space/Enter stay game keys
-    document.body.appendChild(button);
+    slider.addEventListener('input', () => setVolume(slider.value));
+    slider.addEventListener('pointerup', () => slider.blur());
+    slider.addEventListener('keydown', (e) => { if (e.code !== 'KeyM') e.stopPropagation(); }); // arrows move the slider, not the bike
     function render() {
       const on = audible();
       button.setAttribute('aria-pressed', String(on));
-      button.setAttribute('aria-label', 'Sound');
-      button.title = 'Toggle sound (M)';
-      button.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" d="M2 6h2.5L8 3v10L4.5 10H2z"/>${
-        on ? '<path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9"/>' : '<path d="m11 6 4 4m0-4-4 4"/>'}</svg>Sound ${on ? 'on' : 'off'} (M)`;
+      button.lastChild.data = on ? 'Sound on (M)' : 'Sound off (M)';
+      root.classList.toggle('on', on);
+      slider.value = volume;
     }
     render();
 
     addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.code === 'KeyM') { if (!e.repeat) toggle(); } else gesture(e);
+      if (e.code === 'KeyM') { if (!e.repeat) toggle(); }
+      else if (e.key === '+' || e.key === '=') setVolume(volume + 5);
+      else if (e.key === '-') setVolume(volume - 5);
+      else gesture(e);
     });
     addEventListener('pointerup', gesture);
     function gesture(e) {
-      if (!enabled || audible() || button.contains(e.target)) return;
+      if (!enabled || audible() || root.contains(e.target)) return;
       start();
     }
     document.addEventListener('visibilitychange', () => {
@@ -97,227 +125,339 @@ export default {
       (document.hidden ? ac.suspend() : ac.resume()).catch(() => {});
     });
 
-    // ---------- Positional one-shots, relative to the camera
+    // ---------- Where a sound is, relative to the camera
     const dir = new ctx.THREE.Vector3();
     function place(x, z, falloff) {
       const cam = ctx.camera.position;
-      const dx = x - cam.x, dz = z - cam.z, flat = Math.hypot(dx, dz) || 1;
+      const dx = x - cam.x, dz = z - cam.z, flat = Math.hypot(dx, dz);
       ctx.camera.getWorldDirection(dir);
       const fl = Math.hypot(dir.x, dir.z) || 1;
-      const pan = (dx * -dir.z + dz * dir.x) / (flat * fl);
+      // Fades to the centre within a few metres, so something riding past sweeps across instead of jumping.
+      const pan = (dx * -dir.z + dz * dir.x) / ((flat + 4) * fl);
       const dist = Math.hypot(flat, (cam.y - ctx.heightAt(x, z)) * 0.5);
-      return { pan: pan * 0.8, gain: 1 / (1 + dist / falloff) };
+      return { pan: pan * 0.8, gain: 1 / (1 + dist / falloff), dist };
     }
-    const played = { ticks: 0, gulls: 0, bells: 0 };
+
+    const played = { ticks: 0, gulls: 0, birds: 0, bells: 0, bumps: 0, kerbs: 0, rails: 0, scrapes: 0 }; // for tests
+    let externalBells = false, lastBell = -Infinity, nextFarBell = 0;
     function gull(x, z) {
       if (!audible()) return;
       synth.gull(place(x, z, 80)); played.gulls++;
     }
     function bell(x, z) {
       if (!audible()) return;
-      synth.tramBell(place(x, z, 90)); played.bells++;
+      // Thirty-odd trams ring all the time: always play the close ones, and let a distant one through now and then.
+      const at = place(x, z, 60), now = ac.currentTime;
+      if (now - lastBell < 0.9 || (at.dist > 90 && now < nextFarBell)) return;
+      lastBell = now; nextFarBell = now + rand(12, 35);
+      synth.tramBell(at); played.bells++;
     }
 
+    const state = { surface: null, hum: 0, green: 0, water: 0, voices: 0, braking: false, coasting: false };
     ctx.audio = {
-      toggle, gull, played,
+      toggle, setVolume, gull, played, state,
       tramBell(x, z) { externalBells = true; bell(x, z); },
+      get volume() { return volume; },
       get on() { return audible(); },
       get context() { return ac; },
       get output() { return synth?.output ?? null; },
     };
 
     // ---------- Per frame
-    let lastSpeed = 0, coasting = false, nextTick = 0;
-    let windT = 0, gust = 1, gullIn = rand(2, 5), bellIn = rand(5, 12);
+    const last = { speed: 0, bumps: 0, distance: 0, x: 0, z: 0, riding: false };
+    let coasting = false, nextTick = 0, brakeOn = false, kerbAt = 0, railAt = 0, scrapeAt = 0;
+    let prepared = false, fastIn = 0, slowIn = 0, gust = 1, gullIn = rand(4, 9), bellIn = rand(8, 20), birdIn = rand(3, 8);
+    let around = { hum: 0, humPan: 0, green: 0, shore: null };
+
     ctx.onUpdate((dt) => {
-      const riding = ctx.mode === 'ride';
-      const speed = riding ? ctx.player.speed : 0;
-      const accel = dt > 0 ? (speed - lastSpeed) / dt : 0;
-      lastSpeed = speed;
-      if (!audible()) return;
+      if (!audible() || dt <= 0) return;
       const now = ac.currentTime;
+      city.build();
+      const riding = ctx.mode === 'ride';
+      if (riding) ride(dt, now);
+      else if (last.riding) { synth.setTyres(state.surface ?? 'asphalt', 0); synth.setBrake(0, 0); brakeOn = false; }
+      last.riding = riding;
 
-      if ((windT -= dt) <= 0) {
-        windT = 0.1;
-        gust += (rand(0.55, 1.45) - gust) * 0.12;
-        synth.setWind(riding ? Math.abs(speed) : 4, gust);
+      if ((fastIn -= dt) <= 0) {
+        fastIn = 0.08;
+        if (city.ready && !prepared) prepared = !synth.prepare();
+        gust += (rand(0.5, 1.5) - gust) * 0.09;
+        const cam = ctx.camera.position, height = Math.max(0, cam.y - ctx.heightAt(cam.x, cam.z));
+        synth.setWind(riding ? Math.abs(ctx.player.speed) : Math.min(5, 2 + height / 150), gust);
+        const shore = around.shore && place(around.shore.x, around.shore.z, 12);
+        state.water = shore ? shore.gain * clamp01((WATER_RANGE - shore.dist) / 40) : 0;
+        const high = clamp01(height / 500);
+        synth.setAmbience({
+          hum: around.hum * (1 - 0.6 * high), humPan: around.humPan, muffle: high,
+          leaves: around.green * gust * (1 - clamp01(height / 60)), water: state.water, waterPan: shore?.pan ?? 0,
+        });
+        for (const kind in MOVERS) follow(kind, now);
       }
+      if ((slowIn -= dt) <= 0) {
+        slowIn = 0.35;
+        const cam = ctx.camera.position, at = riding ? ctx.player.position : cam;
+        around = city.surroundings(at.x, at.z);
+        if (around.hum) around.humPan = place(at.x + around.hx * 100, at.z + around.hz * 100, 100).pan * around.oneSided;
+        state.hum = around.hum; state.green = around.green;
+      }
+      randomCalls(dt);
+    });
 
-      // Slowing down means nobody is pedalling. Reading that from the speed works for keyboard,
-      // touch and autopilot alike.
+    function ride(dt, now) {
+      const p = ctx.player, speed = p.speed, v = Math.abs(speed);
+      const x = p.position.x, z = p.position.z;
+      const jumped = !last.riding || p.distance < last.distance || Math.hypot(x - last.x, z - last.z) > 5;
+      const accel = jumped ? 0 : (speed - last.speed) / dt;
+
+      // Hitting things. A dead stop counts as a bump; sliding along a wall loses 10% of the speed every frame.
+      const bumped = !jumped && p.bumps > last.bumps;
+      if (bumped) { synth.crash(clamp01(Math.abs(last.speed) / 10)); played.bumps++; }
+      else if (accel < -14 && v > 1.5 && now > scrapeAt) { scrapeAt = now + 0.18; synth.scrape(clamp01(v / 8)); played.scrapes++; }
+
+      // Braking takes off 9 m/s2. Letting go of sprint does the same down to cruising speed, but is no brake lever.
+      const braking = !bumped && speed > 0.2 && speed < CRUISE - 0.1 && accel < -5 && accel > -14;
+      if (braking || brakeOn) synth.setBrake(braking ? 1 : 0, v);
+      state.braking = brakeOn = braking;
+
+      // Slowing down means nobody is pedalling. Reading that from the speed works for keyboard, touch and autopilot.
       if (speed < 0.5 || accel > -0.05) coasting = false;
       else if (accel < -0.2) coasting = true;
+      state.coasting = coasting;
       if (coasting) {
         const ahead = now + Math.min(0.25, Math.max(0.05, dt * 2.5)); // cover slow frames
         if (nextTick < now) nextTick = now + 0.005;
-        for (; nextTick < ahead; nextTick += 1 / (speed * TICKS_PER_METRE)) { synth.tick(nextTick); played.ticks++; }
+        const step = 1 / (speed * TICKS_PER_METRE);
+        for (; nextTick < ahead; nextTick += step) { synth.tick(nextTick, 1 - 0.035 * speed); played.ticks++; }
       }
 
+      // What is under the wheels.
+      if (!jumped && v > 0.8 && now > railAt) {
+        const sin = city.railCrossed(last.x, last.z, x, z);
+        if (sin) { railAt = now + 0.12; synth.rails(v, sin); played.rails++; }
+      }
+      const ground = city.surface(x, z, dt);
+      if (state.surface && ground.kerbed !== state.kerbed && !jumped && v > 1.2 && now > kerbAt) {
+        kerbAt = now + 0.7;
+        synth.kerb(clamp01(0.3 + v / 14), v); played.kerbs++;
+      }
+      state.surface = ground.surface; state.kerbed = ground.kerbed;
+      synth.setTyres(ground.surface, v);
+      Object.assign(last, { speed, bumps: p.bumps, distance: p.distance, x, z });
+    }
+
+    function randomCalls(dt) {
+      const cam = ctx.camera.position;
       if ((gullIn -= dt) <= 0) {
-        const near = pick(shore, ctx.camera.position, 0, GULL_RANGE);
-        if (near) gull(near.x + rand(-20, 20), near.z + rand(-20, 20));
-        gullIn = near ? rand(5, 9) + (near.nearest / GULL_RANGE) * 14 : 3;
+        const near = city.pick('gullShore', cam, 0, GULL_RANGE);
+        if (near) gull(near.x + rand(-30, 30), near.z + rand(-30, 30));
+        gullIn = near ? rand(7, 22) + (near.nearest / GULL_RANGE) * 20 : 4;
       }
-      if (!externalBells && (bellIn -= dt) <= 0) {
-        const near = pick(tracks, ctx.camera.position, BELL_MIN, BELL_RANGE);
+      if ((birdIn -= dt) <= 0) {
+        const sing = around.green > 0.35 && cam.y - ctx.heightAt(cam.x, cam.z) < 60;
+        if (sing) { const a = rand(0, 6.283), d = rand(12, 60); synth.songbird(place(cam.x + Math.sin(a) * d, cam.z + Math.cos(a) * d, 30)); played.birds++; }
+        birdIn = sing ? rand(9, 26) / (0.5 + around.green) : 2;
+      }
+      if (!externalBells && !ctx.trams && (bellIn -= dt) <= 0) {
+        const near = city.pick('tracks', cam, BELL_MIN, BELL_RANGE);
         if (near) bell(near.x, near.z);
-        bellIn = near ? rand(14, 38) : 5;
+        bellIn = near ? rand(25, 70) : 5;
       }
-    });
+    }
+
+    // ---------- Real trams, cars and boats: the nearest few get a voice that follows them
+    const voices = { tram: new Map(), car: new Map(), boat: new Map() };
+    const lists = { tram: () => ctx.trams?.list, car: () => ctx.traffic?.list ?? ctx.cars?.list, boat: () => ctx.boats?.list };
+    function follow(kind, now) {
+      const { voices: max, range, falloff, level } = MOVERS[kind], live = voices[kind], list = lists[kind]();
+      if (!list?.length && !live.size) return;
+      const cam = ctx.camera.position, near = [];
+      for (const m of list ?? []) {
+        if (m.state === 'away') continue;
+        // Something already playing counts as closer, so two at the same distance do not keep swapping.
+        const d = Math.hypot(m.x - cam.x, m.z - cam.z) * (live.has(m) ? 0.8 : 1);
+        if (d < range) near.push([d, m]);
+      }
+      const chosen = new Set(near.sort((a, b) => a[0] - b[0]).slice(0, max).map(([, m]) => m));
+      for (const [m, v] of live) if (!chosen.has(m)) { v.voice.stop(); live.delete(m); }
+      for (const m of chosen) {
+        // A long tram is heard from its nearest car.
+        let at = m, best = Infinity;
+        for (const c of m.cars ?? []) { const d = (c.x - cam.x) ** 2 + (c.z - cam.z) ** 2; if (d < best && c.visible !== false) { best = d; at = c; } }
+        const where = place(at.x, at.z, falloff);
+        let v = live.get(m);
+        if (!v) live.set(m, (v = { voice: synth.voice(kind), dist: where.dist, at: now }));
+        const closing = now > v.at ? Math.max(-40, Math.min(40, (v.dist - where.dist) / (now - v.at))) : 0;
+        v.dist = where.dist; v.at = now;
+        const edge = clamp01((range - where.dist) / (range * 0.3));
+        v.voice.set({ pan: where.pan, gain: where.gain * edge * level, speed: Math.abs(m.speed ?? 0), doppler: 343 / (343 - closing) });
+      }
+      state.voices = voices.tram.size + voices.car.size + voices.boat.size;
+    }
   },
 };
 
-/** Points every POINT_STEP metres along decimetre polylines, in a spatial grid. */
-function pointIndex(flats) {
-  const grid = new Grid(100);
-  for (const flat of flats) {
-    const p = flatToXZArray(flat);
-    for (let i = 0; i < p.length - 2; i += 2) {
-      const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1];
-      const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / POINT_STEP));
-      for (let k = 0; k < n; k++) {
-        const x = p[i] + (dx * k) / n, z = p[i + 1] + (dz * k) / n;
-        grid.insert({ x, z }, x, z, x, z);
+// ---------- What the city sounds like at a point
+
+/** Indexes the map layers in small slices once sound is on, and answers questions about a place. */
+function createCity(ctx) {
+  const points = { roads: new Grid(100), shore: new Grid(60), gullShore: new Grid(100), tracks: new Grid(100) };
+  const rails = new Grid(40), green = new Grid(80), plaza = new Grid(80), waters = [];
+  let work = null;
+  Promise.all(['water', 'roads', 'landuse'].map((n) => ctx.load(n)))
+    .then(([w, r, l]) => { work = index(w.water, r.segments, l.landuse); })
+    .catch((err) => console.warn('[audio] no map data, playing without places', err));
+
+  function* index(water, segments, landuse) {
+    let n = 0;
+    for (const w of water) {
+      if (!w.r || !OPEN_WATER.has(w.c)) continue;
+      const rings = w.r.map(flatToXZArray);
+      waters.push({ rings, ...ringBounds(rings[0]) });
+      yield* walk(rings[0], 12, (x, z) => points.shore.insert({ x, z }, x, z, x, z));
+      if (GULL_WATER.has(w.c)) yield* walk(rings[0], 40, (x, z) => points.gullShore.insert({ x, z }, x, z, x, z));
+    }
+    for (const s of segments) {
+      if (++n % 200 === 0) yield;
+      if (s.tu) continue;
+      const loud = s.t === 'road' && NOISE[s.c];
+      if (loud) yield* walk(flatToXZArray(s.p), 30, (x, z) => points.roads.insert({ x, z, w: loud }, x, z, x, z));
+      else if (s.t === 'rail' && s.c === 'tram') {
+        const p = flatToXZArray(s.p);
+        yield* walk(p, 40, (x, z) => { points.tracks.insert({ x, z }, x, z, x, z); points.roads.insert({ x, z, w: TRAM_NOISE }, x, z, x, z); });
+        for (let i = 0; i < p.length - 2; i += 2) {
+          const q = { ax: p[i], az: p[i + 1], bx: p[i + 2], bz: p[i + 3] };
+          rails.insert(q, Math.min(q.ax, q.bx), Math.min(q.az, q.bz), Math.max(q.ax, q.bx), Math.max(q.az, q.bz));
+        }
       }
     }
-  }
-  return grid;
-}
-
-/** Random indexed point between min and max metres from `at`, plus the distance to the nearest one. */
-function pick(grid, at, min, max) {
-  let chosen = null, count = 0, nearest = Infinity;
-  for (const p of grid.near(at.x, at.z, max)) {
-    const d = Math.hypot(p.x - at.x, p.z - at.z);
-    if (d > max || d < min) continue;
-    nearest = Math.min(nearest, d);
-    if (Math.random() * ++count < 1) chosen = p;
-  }
-  return chosen && { x: chosen.x, z: chosen.z, nearest };
-}
-
-// Storage can throw in private windows; sound then just defaults to on.
-function readPref() { try { return localStorage.getItem(STORE_KEY) !== 'off'; } catch { return true; } }
-function writePref(on) { try { localStorage.setItem(STORE_KEY, on ? 'on' : 'off'); } catch { /* not remembered */ } }
-
-/** The instruments. Takes any BaseAudioContext, so it can also be rendered offline. */
-export function createSynth(ac) {
-  const master = ac.createGain();
-  master.gain.value = 0;
-  const limiter = ac.createDynamicsCompressor();
-  limiter.threshold.value = -8; limiter.ratio.value = 12;
-  master.connect(limiter).connect(ac.destination);
-
-  // City echo for the far-away sounds: decaying stereo noise as impulse response.
-  const echo = ac.createConvolver();
-  const ir = ac.createBuffer(2, Math.ceil(ac.sampleRate * 1.4), ac.sampleRate);
-  for (let c = 0; c < 2; c++) {
-    const d = ir.getChannelData(c);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
-  }
-  echo.buffer = ir;
-  const wet = ac.createGain();
-  wet.gain.value = 0.35;
-  echo.connect(wet).connect(master);
-
-  // Wind: looped white noise -> low rumble + a higher rush that opens up with speed.
-  const noise = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate);
-  const nd = noise.getChannelData(0);
-  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  const wind = ac.createBufferSource();
-  wind.buffer = noise; wind.loop = true;
-  const low = filter('lowpass', 250, 0.5), rush = filter('bandpass', 600, 0.7);
-  const lowGain = ac.createGain(), rushGain = ac.createGain();
-  lowGain.gain.value = rushGain.gain.value = 0;
-  wind.connect(low).connect(lowGain).connect(master);
-  wind.connect(rush).connect(rushGain).connect(master);
-  wind.start();
-
-  // One freewheel click: a few ms of ringing metal.
-  const click = ac.createBuffer(1, Math.ceil(ac.sampleRate * 0.012), ac.sampleRate);
-  const cd = click.getChannelData(0);
-  for (let i = 0; i < cd.length; i++) {
-    const t = i / ac.sampleRate;
-    cd[i] = Math.exp(-t * 600) * (0.6 * Math.sin(2 * Math.PI * 2700 * t) + 0.3 * Math.sin(2 * Math.PI * 5100 * t) + 0.2 * (Math.random() * 2 - 1));
+    for (const l of landuse) {
+      if (++n % 50 === 0) yield;
+      const grid = GREEN.has(l.c) ? green : PLAZA.has(l.c) ? plaza : null;
+      if (!grid) continue;
+      const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
+      grid.insert({ rings, ...b }, b.minx, b.minz, b.maxx, b.maxz);
+    }
   }
 
-  function filter(type, freq, q) {
-    const f = ac.createBiquadFilter();
-    f.type = type; f.frequency.value = freq; f.Q.value = q;
-    return f;
-  }
-  /** Panned output for a one-shot, feeding both the dry mix and the echo. */
-  function spot({ pan, gain }) {
-    const g = ac.createGain();
-    g.gain.value = gain;
-    if (ac.createStereoPanner) {
-      const p = ac.createStereoPanner();
-      p.pan.value = Math.max(-1, Math.min(1, pan));
-      g.connect(p); p.connect(master); p.connect(echo);
-    } else { g.connect(master); g.connect(echo); }
-    return g;
+  const covers = (area, x, z) => x >= area.minx && x <= area.maxx && z >= area.minz && z <= area.maxz
+    && area.rings.reduce((inside, r) => inside !== pointInRing(x, z, r), false);
+  const within = (grid, x, z) => grid.at(x, z).some((a) => covers(a, x, z));
+
+  let ground = { surface: 'asphalt', kerbed: true }, groundAge = Infinity;
+  const isPath = (s) => PATHS.has(s.cls), isRoad = (s) => !PATHS.has(s.cls);
+  function look(x, z) {
+    // Same stacking as roads.js: roads are drawn on top of paths, paths on top of plazas and grass.
+    const on = (filter) => {
+      const r = ctx.nearestRoad(x, z, 8, filter);
+      return r && r.dist <= (r.seg.width ?? ROAD_WIDTH[r.seg.cls] ?? 4) / 2 + 0.3 ? r.seg : null;
+    };
+    const road = on(isRoad);
+    if (road) return { surface: road.bridge ? 'deck' : 'asphalt', kerbed: road.cls !== 'cycleway' && road.cls !== 'service' };
+    const path = on(isPath);
+    if (path?.bridge) return { surface: 'deck', kerbed: false };
+    if (path?.cls === 'pedestrian' || path?.cls === 'steps') return { surface: 'sett', kerbed: false };
+    const park = within(green, x, z);
+    if (path) return { surface: GRAVEL.has(path.cls) || park ? 'gravel' : 'paving', kerbed: false };
+    if (park) return { surface: 'grass', kerbed: false };
+    return { surface: within(plaza, x, z) ? 'sett' : 'asphalt', kerbed: false };
   }
 
   return {
-    output: limiter,
-    setMaster(v) { master.gain.setTargetAtTime(v, ac.currentTime, 0.06); },
+    /** Spend at most a millisecond or two per frame on the index. */
+    build() {
+      if (!work) return;
+      const t = performance.now();
+      while (work && performance.now() - t < 1.5) if (work.next().done) work = null;
+    },
+    get ready() { return !work; },
 
-    /** speed in m/s; gust around 1. */
-    setWind(speed, gust = 1) {
-      const k = Math.min(1, speed / 12.5), t = ac.currentTime;
-      low.frequency.setTargetAtTime(180 + 320 * k, t, 0.15);
-      lowGain.gain.setTargetAtTime((0.08 + 0.8 * k ** 1.4) * gust, t, 0.15);
-      rush.frequency.setTargetAtTime((450 + 900 * k) * (0.8 + 0.2 * gust), t, 0.15);
-      rushGain.gain.setTargetAtTime(0.02 + 0.4 * k ** 2 * gust, t, 0.15);
+    /** { surface: key of SURFACES, kerbed: on a carriageway }, refreshed ten times a second. */
+    surface(x, z, dt) {
+      if ((groundAge += dt) > 0.1) { groundAge = 0; ground = look(x, z); }
+      return ground;
     },
 
-    tick(at = ac.currentTime) {
-      const s = ac.createBufferSource(), g = ac.createGain();
-      s.buffer = click;
-      s.playbackRate.value = rand(0.96, 1.04);
-      g.gain.value = rand(0.2, 0.28);
-      s.connect(g).connect(master);
-      s.start(at);
-    },
-
-    /** A short run of falling "kee-ow" cries. */
-    gull(where) {
-      const out = spot(where), pitch = rand(0.9, 1.15), n = 2 + Math.floor(Math.random() * 5);
-      let t = ac.currentTime + 0.05;
-      for (let i = 0; i < n; i++) {
-        const len = i === 0 ? rand(0.45, 0.6) : rand(0.2, 0.34);
-        const o = ac.createOscillator(), g = ac.createGain(), f = filter('bandpass', 2300 * pitch, 1.1);
-        o.type = 'sawtooth';
-        o.frequency.setValueAtTime(950 * pitch, t);
-        o.frequency.exponentialRampToValueAtTime(1500 * pitch, t + len * 0.25);
-        o.frequency.exponentialRampToValueAtTime(880 * pitch, t + len);
-        g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(0.55, t + len * 0.15);
-        g.gain.setValueAtTime(0.55, t + len * 0.5);
-        g.gain.linearRampToValueAtTime(0, t + len);
-        o.connect(f).connect(g).connect(out);
-        o.start(t); o.stop(t + len);
-        t += len + rand(0.05, 0.14);
+    /** If the move from a to b crosses the middle of a tram track: the sine of the angle, else 0. */
+    railCrossed(ax, az, bx, bz) {
+      const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
+      if (len < 1e-3) return 0;
+      for (const r of rails.at(bx, bz)) {
+        const rx = r.bx - r.ax, rz = r.bz - r.az, cross = dx * rz - dz * rx, rl = Math.hypot(rx, rz);
+        if (!rl || Math.abs(cross) < 1e-9) continue;
+        const t = ((r.ax - ax) * rz - (r.az - az) * rx) / cross, u = ((r.ax - ax) * dz - (r.az - az) * dx) / cross;
+        const sin = Math.abs(cross) / (len * rl);
+        if (t >= 0 && t < 1 && u >= 0 && u < 1 && sin > 0.12) return sin; // riding along a rail is not a crossing
       }
+      return 0;
     },
 
-    /** "Ding-ding" from a few inharmonic partials, muffled by distance. */
-    tramBell(where) {
-      const f = filter('lowpass', 1200 + 5000 * where.gain, 0.5);
-      f.connect(spot(where));
-      const base = rand(820, 900);
-      for (const at of [0, 0.27]) {
-        const t = ac.currentTime + 0.05 + at;
-        for (const [ratio, level, decay] of [[1, 0.35, 1.3], [2.01, 0.2, 0.9], [2.77, 0.16, 0.6], [5.42, 0.08, 0.25]]) {
-          const o = ac.createOscillator(), g = ac.createGain();
-          o.frequency.value = base * ratio;
-          g.gain.setValueAtTime(0, t);
-          g.gain.linearRampToValueAtTime(level, t + 0.003);
-          g.gain.exponentialRampToValueAtTime(0.0005, t + decay);
-          o.connect(g).connect(f);
-          o.start(t); o.stop(t + decay);
-        }
+    /** Traffic hum 0..1 with its direction (hx, hz, oneSided), greenness 0..1, and the nearest shore point. */
+    surroundings(x, z) {
+      let sum = 0, hx = 0, hz = 0;
+      for (const p of points.roads.near(x, z, HUM_RANGE)) {
+        const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz);
+        if (d > HUM_RANGE) continue;
+        const w = (p.w * (1 - d / HUM_RANGE)) / (1 + (d / 45) ** 2);
+        sum += w; hx += (w * dx) / (d + 10); hz += (w * dz) / (d + 10);
       }
+      const h = Math.hypot(hx, hz);
+      let inside = 0;
+      for (const [ox, oz] of AROUND) if (within(green, x + ox, z + oz)) inside++;
+      const greenness = inside / AROUND.length;
+      let shore = null, best = WATER_RANGE;
+      if (waters.some((w) => covers(w, x, z))) shore = { x, z }; // on a bridge or a quay: right underneath
+      else for (const p of points.shore.near(x, z, WATER_RANGE)) {
+        const d = Math.hypot(p.x - x, p.z - z);
+        if (d < best) { best = d; shore = p; }
+      }
+      // Every inhabited place hums a little; streets add to it, trees and distance take it away.
+      const hum = clamp01((0.18 + 0.82 * (1 - Math.exp(-sum / 3))) * (1 - 0.55 * greenness));
+      return { hum, hx: h ? hx / h : 0, hz: h ? hz / h : 0, oneSided: sum ? Math.min(0.8, h / sum) : 0, humPan: 0, green: greenness, shore };
+    },
+
+    /** Random indexed point between min and max metres from `at`, plus the distance to the nearest one. */
+    pick(layer, at, min, max) {
+      let chosen = null, count = 0, nearest = Infinity;
+      for (const p of points[layer].near(at.x, at.z, max)) {
+        const d = Math.hypot(p.x - at.x, p.z - at.z);
+        if (d > max || d < min) continue;
+        nearest = Math.min(nearest, d);
+        if (Math.random() * ++count < 1) chosen = p;
+      }
+      return chosen && { x: chosen.x, z: chosen.z, nearest };
     },
   };
 }
+const AROUND = [[0, 0], ...[25, 60].flatMap((r) => [0, 1, 2, 3, 4, 5].map((i) => [r * Math.cos(i * 1.047), r * Math.sin(i * 1.047)]))];
+
+/** Calls fn(x, z) every `step` metres along a polyline, pausing now and then. */
+function* walk(p, step, fn) {
+  for (let i = 0; i < p.length - 2; i += 2) {
+    const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / step));
+    for (let k = 0; k < n; k++) fn(p[i] + (dx * k) / n, p[i + 1] + (dz * k) / n);
+    if (i % 400 === 0) yield;
+  }
+}
+
+function buildUi() {
+  const root = document.createElement('div');
+  root.id = 'sound';
+  const style = document.createElement('style');
+  style.textContent = `
+#sound { position: fixed; left: 12px; top: 12px; z-index: 6; display: flex; align-items: center; border-radius: 8px; background: #1d2b38b3; color: #fff; font: 13px system-ui, sans-serif; }
+#sound button { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 7px 10px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+#sound input { width: 72px; height: 32px; margin: 0 12px 0 2px; accent-color: #f2c14e; cursor: pointer; opacity: .55; }
+#sound.on input { opacity: 1; }
+#sound :focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; border-radius: 6px; }
+#sound .waves, #sound.on .cross { display: none; }
+#sound.on .waves { display: inline; }`;
+  root.innerHTML = `<button type="button" id="sound-toggle" aria-label="Sound" title="Toggle sound (M)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" d="M2 6h2.5L8 3v10L4.5 10H2z"/><path class="waves" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9"/><path class="cross" d="m11 6 4 4m0-4-4 4"/></svg>Sound</button><input type="range" min="5" max="100" step="5" aria-label="Volume" title="Volume (+ and - keys)">`;
+  document.head.append(style);
+  document.body.append(root);
+  return { root, button: root.querySelector('button'), slider: root.querySelector('input') };
+}
+
+const clampVolume = (v) => Math.max(5, Math.min(100, Math.round(Number(v)) || 70));
+// Storage can throw in private windows; the choices are then just not remembered.
+function read(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function write(key, v) { try { localStorage.setItem(key, v); } catch { /* not remembered */ } }
