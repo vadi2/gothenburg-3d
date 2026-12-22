@@ -84,17 +84,25 @@ export function createLabeller(city, measure) {
 
     if (px >= 0.06) for (const [text, x, z, icon] of PLACES) {
       if (!claim(x * px, z * px, 1, 0, 1, ICON_R + 1)) continue;
-      const named = !mini && claim(x * px, z * px + ICON_R + 9, 1, 0, measure(text, FONT.place), 7);
-      out.push({ kind: 'place', text, x, z, icon, named });
+      const w = mini ? 0 : measure(text, FONT.place), named = !mini && claim(x * px, z * px + ICON_R + 9, 1, 0, w, 7);
+      out.push({ kind: 'place', text, x, z, icon, named, w });
     }
     if (!mini && px < 0.7) for (const { name, x, z } of districts) {
-      if (claim(x * px, z * px, 1, 0, measure(name.toUpperCase(), FONT.district) * 1.12, 9)) out.push({ kind: 'district', text: name, x, z });
+      const w = measure(name.toUpperCase(), FONT.district) * 1.12;
+      if (claim(x * px, z * px, 1, 0, w, 9)) out.push({ kind: 'district', text: name, x, z, w });
     }
     if (px >= 0.12) {
       const placed = new Map(); // name -> [[x, y], ...]
       for (const { name, x, z, dx, dz, len, rank } of mini ? miniRuns : runs) {
         const w = measure(name, FONT.street) + 6, room = len * px;
-        if (room < w * (mini ? 0.75 : 0.9) || (rank === 2 && px < 0.8)) continue;
+        if (mini) {
+          // Slides along the whole stretch, so which names collide depends on the view: draw-labels.js sorts that out.
+          if (room < w * 0.75 || (rank === 2 && px < 0.8)) continue;
+          const slide = Math.max(0, len / 2 - w / 2 / px);
+          out.push({ kind: 'street', text: name, x: x + (dx * len) / 2, z: z + (dz * len) / 2, angle: Math.atan2(dz, dx), w, back: slide, ahead: slide });
+          continue;
+        }
+        if (room < w * 0.9 || (rank === 2 && px < 0.8)) continue;
         const n = Math.max(1, Math.floor(room / REPEAT));
         const same = placed.get(name) ?? placed.set(name, []).get(name);
         for (let i = 0; i < n; i++) for (const nudge of [0, -0.2, 0.2]) {
