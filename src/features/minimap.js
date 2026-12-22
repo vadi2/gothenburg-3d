@@ -1,4 +1,4 @@
-// Corner minimap (canvas 2D), compass ring and the current district's name in the HUD.
+// Corner minimap (canvas 2D), compass ring and the current district (ctx.minimap.district, shown by src/ui/hud.js).
 // Starts after the player can already ride; the map itself is drawn by a worker (src/ui/map/).
 // Click the map or press N to switch between heading-up and north-up.
 import { pointInRing, ringBounds } from '../core/geo.js';
@@ -50,7 +50,6 @@ export default {
       if (sinceDistrict > 0.5) {
         sinceDistrict = 0;
         state.district = districtAt(districts, state.x, state.z);
-        if (ui.label.textContent !== state.district) ui.label.textContent = state.district;
       }
     });
     await map.start();
@@ -63,16 +62,11 @@ function buildUi() {
   canvas.title = 'Click or press N: north up / heading up';
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', 'Minimap');
-  canvas.style.cssText = `position:fixed;top:14px;right:14px;width:min(${SIZE}px,32vw);aspect-ratio:1;`
+  canvas.style.cssText = `position:fixed;top:12px;right:12px;width:min(${SIZE}px,32vw,40vh);aspect-ratio:1;`
     + 'border-radius:50%;cursor:pointer;box-shadow:0 2px 10px #0006;user-select:none;';
   document.body.append(canvas);
 
-  const label = document.createElement('div');
-  label.id = 'hud-district';
-  label.style.cssText = 'font-size:15px;opacity:.9;';
-  document.getElementById('hud-street').after(label);
-
-  const ui = { canvas, label, g: canvas.getContext('2d'), size: 0 };
+  const ui = { canvas, g: canvas.getContext('2d'), size: 0 };
   const resize = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     ui.size = canvas.clientWidth || SIZE;
@@ -122,7 +116,7 @@ function draw(ui, map, s, northUp) {
   const band = 17;
   g.beginPath();
   g.arc(0, 0, R - band / 2, 0, Math.PI * 2);
-  g.strokeStyle = '#1d2b38d9'; g.lineWidth = band;
+  g.strokeStyle = '#16222de0'; g.lineWidth = band;
   g.stroke();
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = '700 12px system-ui, sans-serif';
