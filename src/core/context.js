@@ -38,6 +38,13 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       return fetches[name];
     },
 
+    /**
+     * Cinematic only: run job({ texture, model, add, pause }) after the game is playable, for heavy textures, models
+     * and geometry. Does nothing in Standard. See later.js.
+     */
+    later(name, job) { extras.later(name, job); },
+    _startLater() { extras.start(); },
+
     /** Surface height (m) at world x,z, bridge decks included (see features/bridges.js: heightAt(x, z, y), groundAt). A terrain feature may replace it with setHeightFn. */
     heightAt: (x, z) => heightFn(x, z),
     setHeightFn(fn) { heightFn = fn; },
@@ -96,13 +103,6 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       }
       return best;
     },
-
-    /**
-     * Cinematic only: run job({ texture, model, add, pause }) after the game is playable, for heavy textures, models
-     * and geometry. Does nothing in Standard. See later.js.
-     */
-    later(name, job) { extras.later(name, job); },
-    _startLater() { extras.start(); },
 
     /** Shared mutable state for the player; owned by src/bike/bike.js. */
     player: null,
