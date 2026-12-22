@@ -40,6 +40,33 @@ export function pointInRing(x, z, xz) {
   return inside;
 }
 
+/**
+ * pointInRing for a large ring that is asked about often: returns test(x, z) with identical answers.
+ * Edges are sorted into horizontal bands, so a test only visits those near z. The ring must not change afterwards.
+ */
+export function ringTester(xz) {
+  const n = xz.length, bands = Math.max(1, n >> 3);
+  const { minz, maxz } = ringBounds(xz);
+  const scale = maxz > minz ? bands / (maxz - minz) : 0;
+  const bandOf = (z) => Math.min(bands - 1, Math.floor((z - minz) * scale));
+  const lists = Array.from({ length: bands }, () => []);
+  for (let i = 0, j = n - 2; i < n; j = i, i += 2) {
+    const a = xz[i + 1], b = xz[j + 1];
+    if (a === b) continue; // level edges never count
+    for (let k = bandOf(Math.min(a, b)), end = bandOf(Math.max(a, b)); k <= end; k++) lists[k].push(i, j);
+  }
+  return (x, z) => {
+    if (!(z >= minz && z <= maxz)) return false;
+    const e = lists[bandOf(z)];
+    let inside = false;
+    for (let k = 0; k < e.length; k += 2) {
+      const i = e[k], j = e[k + 1], xi = xz[i], zi = xz[i + 1], xj = xz[j], zj = xz[j + 1];
+      if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+    }
+    return inside;
+  };
+}
+
 /** Squared distance from point to segment. */
 export function distSqToSegment(px, pz, ax, az, bx, bz) {
   const dx = bx - ax, dz = bz - az;

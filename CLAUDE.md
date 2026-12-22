@@ -37,6 +37,21 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    don't burn time probing — work with what's reachable and note the gap in the PR.
 7. Work silently: do not message other sessions. Your PR is your report.
 
+## Standing instructions from the owner
+These replace messages to each session. Merging `main` at the start of a round brings the latest version: re-read this section then.
+- **Work autonomously.** Don't ask the owner questions or wait for answers; make the sensible choice and note it in the PR.
+- **Merge your own PRs** as soon as build, smoke and CI pass. If auto-merge is available
+  (`gh api repos/vadi2/gothenburg-3d --jq .allow_auto_merge` says `true`), switch it on when you open the PR:
+  `gh api -X PUT repos/vadi2/gothenburg-3d/pulls/<number>/ccr/auto_merge -f merge_method=squash`.
+- **Don't wait for CI** by polling or sleeping: every look re-reads your whole context. Start the next piece of work, or end your turn.
+- **At most two open PRs each.** Land them before opening more, and base PRs on `main` rather than on each other.
+- **A permission check refused something?** Don't work around it. Add "Ready to merge: tests pass" to the PR if that is what
+  is left, and carry on with other work.
+- **A test that also fails on `main` is T22's to fix.** Check open PRs, note it in yours, and don't write a second fix.
+- **Finished areas:** T11 (wires), T12 (boats), T19 (map & HUD) and T20 (audio) land their open PRs and start no new rounds,
+  whatever the usage gate says.
+- Keep your working state in a file in your scratchpad, and re-read it after a compaction.
+
 ## Quality bar: "Done when" is the floor, not the target
 The owner wants a relentless pursuit of quality. After your job first works, keep going in rounds:
 1. **Look.** Take your own screenshots: street level while riding, close up, from above, from at least 3 places in the
