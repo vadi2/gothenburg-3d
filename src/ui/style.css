@@ -27,6 +27,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9db8cf; fon
 #hud-help { list-style: none; margin: 0; padding: 10px 14px; display: grid; grid-template-columns: auto auto; gap: 6px 12px; align-items: center; font-size: 13px; line-height: 1.5;
   background: var(--hud-bg); border-radius: 12px; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .3s, transform .3s, visibility .3s; }
 #hud-help.shown { opacity: 1; visibility: visible; transform: none; }
+#hud-help[hidden] { display: none; }
+#hud-pad { order: -1; margin: 0 !important; padding: 10px 14px; border-radius: 12px; background: var(--hud-bg); opacity: 1 !important; }
+#hud-pad[hidden] { display: none; }
 #hud-help li { display: contents; }
 #hud-help span { display: flex; gap: 3px; }
 #hud-help kbd { font: 600 11px/18px system-ui, sans-serif; min-width: 18px; padding: 0 5px; box-sizing: border-box; text-align: center;
