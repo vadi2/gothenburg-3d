@@ -6,6 +6,8 @@
 // more lift keeps them visible where the two bend differently.
 const STREETS = { roads: { lift: 0 }, paths: { lift: 0 }, rails: { lift: 0.06 } };
 const STREET_TOL = 0.05;  // m a triangle may miss the ground by
+// Stream centre lines share the water's height; put them under it where a river polygon covers them.
+const UNDER_WATER = -0.03;
 // Parks sit a little lower than on the flat map, which leaves room for a coarser fit under the paths.
 const SHEET = { lift: -0.05, tol: 0.07 };
 
@@ -19,7 +21,7 @@ export default {
       if (!o.isMesh || o.isInstancedMesh || !o.visible) return;
       const street = STREETS[o.name] || STREETS[o.parent?.name];
       if (street) jobs.push([o, true, street.lift, STREET_TOL]);
-      else if (o.parent === ctx.scene && o.name !== 'ground' && isFlatLayer(o)) jobs.push([o, false, o.name === 'landuse' ? SHEET.lift : 0, SHEET.tol]);
+      else if (o.parent === ctx.scene && o.name !== 'ground' && isFlatLayer(o)) jobs.push([o, false, o.name === 'landuse' ? SHEET.lift : o === ctx.water?.mesh ? 0 : UNDER_WATER, SHEET.tol]);
     });
     let tris = 0;
     for (const [mesh, follows, lift, tol] of jobs) {
