@@ -6,7 +6,7 @@ import { flatToXZArray, pointInRing } from '../core/geo.js';
 
 const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
-  brick: '#96594a', brickDark: '#7a483c', tile: '#a8604a', copper: '#7fb8a2', ochre: '#e2cc88', trim: '#f1e8d0',
+  brick: '#865145', brickDark: '#6d4339', tile: '#a8604a', copper: '#7fb8a2', ochre: '#e2cc88', trim: '#f1e8d0',
   bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', step: '#948e81', water: '#5c93ad', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
 };
 
