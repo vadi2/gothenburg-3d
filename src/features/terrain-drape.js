@@ -28,9 +28,12 @@ export default {
       old.dispose();
       if (mesh.name === 'landuse') {
         // Parks, lawns and pitches overlap at the same height. Let the later one win, as on the flat
-        // map: draw them straight after the terrain without writing depth.
+        // map: draw them last, straight after the terrain, without writing depth.
         mesh.material.depthWrite = false;
-        mesh.renderOrder = -1;
+        const last = new ctx.THREE.Group(); // a group's order outranks the order of single meshes
+        last.renderOrder = 2;
+        ctx.scene.add(last);
+        last.add(mesh);
       }
       tris += mesh.geometry.attributes.position.count / 3;
     }
