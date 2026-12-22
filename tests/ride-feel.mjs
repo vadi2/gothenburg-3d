@@ -23,6 +23,16 @@ try {
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+  // Landing hands the camera from main.js to the bike: the view must not jump. Uses the real game loop.
+  const handover = await page.evaluate(() => new Promise((done) => {
+    const { ctx } = window.__game, cam = ctx.camera, prev = { p: cam.position.clone(), q: cam.quaternion.clone() };
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyF' }));
+    ctx.onUpdate(() => {
+      if (ctx.mode === 'ride' && prev.mode === 'landing') done({ metres: +cam.position.distanceTo(prev.p).toFixed(2), degrees: +(cam.quaternion.angleTo(prev.q) * 57.3).toFixed(1) });
+      prev.p.copy(cam.position); prev.q.copy(cam.quaternion); prev.mode = ctx.mode;
+    });
+    setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' })), 300);
+  }));
   const m = await page.evaluate(() => {
     const { ctx, player: p } = window.__game;
     ctx.renderer.setAnimationLoop(null);
@@ -61,6 +71,13 @@ try {
     const a = ride(120);
     out.fpsDrift = [60, 30, 10].map((f) => { const b = ride(f); return round(Math.hypot(a[0] - b[0], a[1] - b[1])); });
 
+    // Cornering: full lock at cruise and at sprint, as sideways force and as how far the bike leans into it.
+    out.corner = [false, true].map((boost) => onSlope(0, () => {
+      go(6, { throttle: 1, boost }); go(1.5, { throttle: 1, boost, steer: 1 });
+      const h = p.heading; go(1, { throttle: 1, boost, steer: 1 });
+      return { g: round((p.speed * (p.heading - h)) / 9.81), radius: round(p.speed / (p.heading - h), 1), lean: round(Math.abs(p.model.children[0].rotation.z) * 57.3, 0) };
+    }));
+
     // Streets all over town: ride 8 s at an angle to the street, so most rides scrape a wall.
     const starts = [];
     for (let x = -2600; x <= 2600; x += 260) for (let z = -2600; z <= 2600; z += 260) {
@@ -97,6 +114,7 @@ try {
     out.inside = w.inside; out.rides = w.rides;
     return out;
   });
+  m.handover = handover;
   console.log(JSON.stringify(m));
   const near = (v, want, tol) => Math.abs(v - want) <= tol;
   check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
@@ -113,6 +131,8 @@ try {
   check('camera stays out of walls', m.camInsidePct < 0.5, `${m.camInsidePct}% of frames inside`);
   check('camera stays above ground', m.camUnderPct === 0, `${m.camUnderPct}% of frames`);
   check('camera has no jolts', m.camJump < 13, `largest change ${m.camJump} m/s in one frame`);
+  check('corners within grip, sprinting wider', m.corner.every((c) => c.g < 0.95 && c.lean > 15 && c.lean < 40) && m.corner[1].radius > m.corner[0].radius * 1.5, m.corner.map((c) => `${c.radius} m at ${c.g} g, leaning ${c.lean}°`).join('; '));
+  check('landing hands over without a jump', m.handover.metres < 0.5 && m.handover.degrees < 2, `${m.handover.metres} m, ${m.handover.degrees}°`);
   check('no page errors', !errors.length, errors.join(' '));
 } catch (e) { console.error(e); failed++; }
 await browser.close();
