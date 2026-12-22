@@ -186,11 +186,11 @@ function groundNoise(THREE) {
     }
     return out;
   };
-  const grain = layers(64, 2), blotch = layers(4, 4), crack = layers(5, 3);
+  const grain = layers(64, 2), blotch = layers(4, 4), crack = layers(5, 5);
   for (let i = 0; i < N * N; i++) {
     data[i * 4] = Math.min(Math.max(127 + grain[i] * 150, 0), 255);
     data[i * 4 + 1] = Math.min(Math.max(127 + blotch[i] * 150, 0), 255);
-    data[i * 4 + 2] = 255 * Math.max(0, 1 - Math.abs(crack[i]) * 14);
+    data[i * 4 + 2] = 255 * Math.max(0, 1 - Math.abs(crack[i]) * 22);
     data[i * 4 + 3] = 255;
   }
   const t = noiseTexture = new THREE.DataTexture(data, N, N);
@@ -229,7 +229,10 @@ export function groundSurface(THREE, material, wild) {
         vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.14, 1.03, 0.8), clamp(patches * 2.0, -1.0, 1.0));
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
         float bare = (1.0 - vGround.y) * 11.0 + mid.g * 0.9 + wide * 1.4 + near.g * 0.25;
-        vec3 granite = vec3(0.33, 0.285, 0.235) * (1.0 + near.r * 0.4 + near.g * 0.35 + mid.r * 0.3) * (0.8 - 0.45 * mid.b);
+        // Weathered grey, darker and mossy in blotches, with cracks a few metres and tens of metres apart.
+        float cracks = max(near.b, -0.4) * 0.5 + mid.b * 0.45 + 0.4;
+        vec3 granite = mix(vec3(0.235, 0.225, 0.21), vec3(0.15, 0.165, 0.115), smoothstep(-0.05, 0.3, near.g * 0.6 - mid.g))
+          * (1.0 + near.r * 0.6 + near.g * 0.4 + mid.r * 0.4) * (1.0 - 0.6 * clamp(cracks, 0.0, 1.0));
         vec3 wildGround = mix(grass, granite, smoothstep(0.7, 0.82, bare));
         diffuseColor.rgb = mix(base * (1.0 + grain * 0.35), wildGround, natural);
       }`);
