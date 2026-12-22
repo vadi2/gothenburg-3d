@@ -63,6 +63,8 @@ export default {
         major: wet > MAJOR_SPAN && (!!s.br || rail),
         profile: wet > MAJOR_SPAN && (s.br || rail) ? (wet > 300 ? HIGH : RIVER) : s.br || rail ? CANAL : PIER,
         lift: rail ? 0.1 : PATHS.has(s.c) ? 0.1 : 0.14,
+        // Overlapping decks differ by a few cm between samples, so pavements and tracks stand clear of the asphalt.
+        kerb: rail ? 0 : PATHS.has(s.c) ? 0.11 : s.c === 'cycleway' ? 0.05 : 0,
       });
       owned.add(s);
     }
@@ -332,7 +334,8 @@ function sampleDeck(d, majors, shore, ground) {
     const q = a[Math.max(0, i - 1)], r = a[Math.min(a.length - 1, i + 1)];
     const dx = r.x - q.x, dz = r.z - q.z, l = Math.hypot(dx, dz) || 1;
     p.nx = -dz / l; p.nz = dx / l;
-    p.y = p.base + p.h + d.lift;
+    p.kerb = d.kerb * Math.min(1, p.h / 0.3); // level with the street at the ends
+    p.y = p.base + p.h + d.lift + p.kerb;
   });
 }
 
@@ -350,6 +353,7 @@ const endsOn = (a, b) => touches(b, a[0], a[1]) || touches(b, a[a.length - 2], a
  */
 function lampsOutOfWater(lamps, decks, shore, deckAt) {
   const REACH = 9, ASHORE = 8;
+  const placed = [];
   let moved = 0, out = 0;
   for (let i = 0; i < (lamps?.length ?? 0); i += 2) {
     const x = lamps[i] / 10, z = -lamps[i + 1] / 10;
@@ -376,6 +380,8 @@ function lampsOutOfWater(lamps, decks, shore, deckAt) {
       }
       if (best === ASHORE * ASHORE) continue;
     }
+    if (placed.some((q) => Math.hypot(q[0] - bx, q[1] - bz) < 5)) continue; // two rows squeezed onto one edge
+    placed.push([bx, bz]);
     lamps[out++] = Math.round(bx * 10); lamps[out++] = Math.round(-bz * 10); moved++;
   }
   if (lamps) lamps.length = out;
@@ -453,12 +459,12 @@ function drawDeck(d, surface, structure, posts, ctx, deckAt) {
   const thick = major ? 1.3 : pier ? 0.3 : 0.45;
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], q = a.piece;
-    if (rail) for (const o of [-0.72, 0.72]) surface.strip(a, b, o + 0.06, o - 0.06, 0.08, 'steel');
+    if (rail) for (const o of [-0.72, 0.72]) surface.strip(a, b, o + 0.06, o - 0.06, 0.13, 'steel');
     else surface.strip(a, b, hw, -hw, 0, colour);
     if (!q) continue;
     const body = pier ? 'wood' : major ? 'concrete' : 'granite';
     // Just below every surface, so neighbouring decks never z-fight with the filler between them.
-    const top = -0.03 - d.lift * 0.5;
+    const top = -0.03 - d.lift * 0.5 - Math.max(a.kerb, b.kerb);
     structure.strip(a, b, q.l, -q.r, top, rail ? 'asphalt' : major || pier ? body : colour);
     if (a.h > 1 || b.h > 1) structure.strip(a, b, q.l, -q.r, -thick, body);
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
