@@ -14,6 +14,10 @@ const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
   'hut', 'church', 'cathedral', 'chapel', 'mosque', 'synagogue', 'school', 'kindergarten', 'hospital', 'greenhouse', 'roof', 'parking', 'stadium', 'bridge']);
 const OPEN_LATE = new Set(['restaurang', 'bar', 'snabbmat', 'hotell', 'gym', 'livs']); // the rest dim their windows at night
+// Same lists as in buildings.js, for balconiesOf (kinds that never get shops are left out).
+const FLATS = new Set(['apartments', 'residential', 'dormitory']), OFFICES = new Set(['office', 'commercial', 'hotel', 'retail', 'supermarket']);
+const WITHOUT_BALCONIES = new Set(['cabin', 'bungalow', 'farm', 'shelter', 'kiosk', 'service', 'toilets', 'boathouse',
+  'industrial', 'warehouse', 'transportation', 'hangar', 'manufacture', 'sports_centre']);
 const BACK_STREETS = new Set(['service', 'footway', 'path', 'cycleway', 'track']);
 
 export default {
@@ -122,12 +126,12 @@ function* placeShops(ctx, places, buildings, segments) {
   wanted.sort((a, b) => late(a.type) - late(b.type) || a.i - b.i);
 
   const index = new Grid(40);
-  for (const b of buildings) {
+  for (const [bi, b] of buildings.entries()) {
     if (b.mh || b.h < 38 || NO_SHOPS.has(b.c)) continue;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     const r = b.r[0];
     for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
-    index.insert({ b, slots: null, top: null }, x0 / 10, -y1 / 10, x1 / 10, -y0 / 10);
+    index.insert({ b, bi, slots: null, top: null }, x0 / 10, -y1 / 10, x1 / 10, -y0 / 10);
   }
 
   const byType = {}, shops = [];
@@ -179,7 +183,7 @@ function* placeShops(ctx, places, buildings, segments) {
     const near = [], seen = new Set();
     for (const e of index.near(p.x, p.z, REACH)) {
       if (seen.has(e)) continue; seen.add(e);
-      for (const s of (e.slots ??= facadeSlots(e.b))) {
+      for (const s of (e.slots ??= facadeSlots(e))) {
         const d = Math.hypot(s.x - p.x, s.z - p.z);
         if (!s.taken && d < REACH) near.push([d, s, e]);
       }
@@ -210,7 +214,7 @@ function* placeShops(ctx, places, buildings, segments) {
       for (let k = 0; k < steps; k++) {
         yield;
         const x = l[i] + (l[i + 2] - l[i]) * (k + 0.5) / steps, z = l[i + 1] + (l[i + 3] - l[i + 1]) * (k + 0.5) / steps;
-        for (const e of new Set(index.near(x, z, FRONTAGE))) for (const s of (e.slots ??= facadeSlots(e.b))) {
+        for (const e of new Set(index.near(x, z, FRONTAGE))) for (const s of (e.slots ??= facadeSlots(e))) {
           if (s.taken || s.asked) continue;
           const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz);
           if (d > FRONTAGE || dx * s.nx + dz * s.nz < d * 0.8) continue; // must look straight at the street
@@ -230,10 +234,11 @@ function* placeShops(ctx, places, buildings, segments) {
 }
 
 /** Cut the outer walls of a building into shop-sized slots with outward normals. */
-function facadeSlots(b) {
+function facadeSlots({ b, bi }) {
   const f = b.r[0], n = f.length / 2, out = [];
   const ring = new Float64Array(f.length);
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
+  const balconies = balconiesOf(b, bi);
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;
     const ax = ring[2 * i], az = ring[2 * i + 1], dx = ring[2 * k] - ax, dz = ring[2 * k + 1] - az;
@@ -242,14 +247,51 @@ function facadeSlots(b) {
     const tx = dx / len, tz = dz / len;
     let nx = tz, nz = -tx;
     if (pointInRing(ax + dx / 2 + nx * 0.2, az + dz / 2 + nz * 0.2, ring)) { nx = -nx; nz = -nz; }
-    const cnt = Math.max(1, Math.round((len - 0.6) / SLOT)), pitch = (len - 0.6) / cnt, w = Math.min(7, pitch - 0.3);
-    if (w < 3.7) continue;
-    for (let j = 0; j < cnt; j++) {
-      const s = 0.3 + pitch * (j + 0.5), x = ax + tx * s, z = az + tz * s;
-      out.push({ x, z, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null });
+    // Balconies hang at sign height, so shops go in the stretches of wall between them.
+    let from = 0;
+    for (const [b0, b1] of [...(balconies?.(ax, az, tx, tz, len) ?? []), [len, len]]) {
+      const l = b0 - from - 0.6, cnt = Math.max(1, Math.round(l / SLOT)), pitch = l / cnt, w = Math.min(7, pitch - 0.3);
+      if (w >= 3.7) for (let j = 0; j < cnt; j++) {
+        const s = from + 0.3 + pitch * (j + 0.5), x = ax + tx * s, z = az + tz * s;
+        out.push({ x, z, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null });
+      }
+      from = b1;
     }
   }
   return out;
+}
+
+/**
+ * Where a post-war block has its balconies: null, or a function giving the [from, to] metres they cover along a wall.
+ * Mirrors `classify` and the balcony part of buildings.js, which draws them only near the camera and does not list them.
+ */
+function balconiesOf(b, bi) {
+  const h = b.h / 10, f = b.r[0], j = hash01(bi);
+  if (h < 8 || h > 41 || (j * 977) % 1 >= 0.72 || WITHOUT_BALCONIES.has(b.c)) return null;
+  let area = 0, best = 0, ccw = true;
+  for (const r of b.r) {
+    let a = 0;
+    for (let i = 0; i < r.length; i += 2) {
+      const k = (i + 2) % r.length;
+      a += (r[i] * r[k + 1] - r[k] * r[i + 1]) / 200;
+      if (r === f) best = Math.max(best, Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]) / 10);
+    }
+    if (r === f) ccw = a > 0;
+    area += r === f ? Math.abs(a) : -Math.abs(a);
+  }
+  const dist = Math.hypot(f[0], f[1]) / 10, flats = !b.c || FLATS.has(b.c);
+  if (best <= 14 || h > 27 || (OFFICES.has(b.c) && (area > 4000 || dist > 1500))) return null;
+  if (flats && h < 8.5 ? area < 260 : (flats && h < 12.6 && area < 2500) || dist < 1700) return null;
+  return (ax, az, tx, tz, len) => {
+    const side = ccw ? 1 : -1; // buildings.js walks every wall counter-clockwise
+    if (len < best * 0.8 || (-tz * 0.6 - tx * 0.8) * side > 0) return [];
+    const bays = Math.floor(len / 3.3 + 0.25), bw = len / bays, hw = Math.min(1.45, bw * 0.46) + 0.1, out = [];
+    for (let k = 1; k < bays - 1; k += j < 0.5 ? 3 : 4) {
+      const u = (k + 0.5) * bw, s = ccw ? u : len - u;
+      out.push([s - hw, s + hw]);
+    }
+    return ccw ? out : out.reverse();
+  };
 }
 
 /**
