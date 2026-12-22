@@ -1,0 +1,140 @@
+// Ride feel test: drives the real bike through the real city with a fixed clock (no waiting for frames), and
+// measures pace, hills, wall contact and the chase camera. Build first (npm run build).
+// Usage: node tests/ride-feel.mjs
+import { spawn, execSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+
+let pw;
+try { pw = await import('playwright'); } catch {
+  pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+}
+const PORT = 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
+await new Promise((r, j) => {
+  server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
+  server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
+});
+const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${detail}`); if (!ok) failed++; };
+try {
+  const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads`);
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+  // Landing hands the camera from main.js to the bike: the view must not jump. Uses the real game loop.
+  const handover = await page.evaluate(() => new Promise((done) => {
+    const { ctx } = window.__game, cam = ctx.camera, prev = { p: cam.position.clone(), q: cam.quaternion.clone() };
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyF' }));
+    ctx.onUpdate(() => {
+      if (ctx.mode === 'ride' && prev.mode === 'landing') done({ metres: +cam.position.distanceTo(prev.p).toFixed(2), degrees: +(cam.quaternion.angleTo(prev.q) * 57.3).toFixed(1) });
+      prev.p.copy(cam.position); prev.q.copy(cam.quaternion); prev.mode = ctx.mode;
+    });
+    setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' })), 300);
+  }));
+  const m = await page.evaluate(() => {
+    const { ctx, player: p } = window.__game;
+    ctx.renderer.setAnimationLoop(null);
+    ctx.mode = 'ride';
+    const go = (t, input, dt = 1 / 60, each) => {
+      p.autopilot = { steer: 0, boost: false, ...input };
+      for (let n = Math.round(t / dt); n--;) { ctx._update(dt); each?.(); }
+    };
+    const real = { height: ctx.heightAt, blocked: ctx.blockedAt };
+    const onSlope = (g, fn) => { // an endless empty plane, rising g metres per metre northwards
+      ctx.heightAt = (x, z) => 100 + z * g; ctx.blockedAt = () => null;
+      try { p.spawn(0, 0, 0); return fn(); } finally { ctx.heightAt = real.height; ctx.blockedAt = real.blocked; }
+    };
+    const round = (v, d = 2) => +v.toFixed(d);
+    const out = {};
+
+    // Pace on the flat and on hills, in m/s after 30 s.
+    const pace = (g, input) => onSlope(g, () => { go(30, input); return round(p.speed); });
+    out.flat = pace(0, { throttle: 1 });
+    out.half = pace(0, { throttle: 0.5 });
+    out.sprint = pace(0, { throttle: 1, boost: true });
+    out.up4 = pace(0.04, { throttle: 1 });
+    out.up10 = pace(0.10, { throttle: 1 });
+    out.down10 = pace(-0.10, { throttle: 1 });
+    out.roll5 = onSlope(-0.05, () => { p.speed = 3; go(30, { throttle: 0 }); return round(p.speed); });
+    out.parked10 = onSlope(-0.10, () => { go(5, { throttle: 0 }); return round(Math.abs(p.speed)); });
+    out.to5 = onSlope(0, () => { let t = 0; while (p.speed < 5 && t < 20) { go(1 / 60, { throttle: 1 }); t += 1 / 60; } return round(t); });
+    out.stopM = onSlope(0, () => { p.speed = 8.5; let n = 0; while (p.speed > 0 && n++ < 600) go(1 / 60, { throttle: -1 }); return round(p.position.z); });
+    out.coastM = onSlope(0, () => { p.speed = 8.5; go(60, { throttle: 0 }); return round(p.position.z); });
+
+    // The same ride at different frame rates must end in the same place.
+    const ride = (fps) => onSlope(0, () => {
+      for (const [t, i] of [[3, { throttle: 1 }], [2, { throttle: 1, steer: 1 }], [2, { throttle: 1, steer: -0.5 }], [1, { throttle: -1 }]]) go(t, i, 1 / fps);
+      return [p.position.x, p.position.z];
+    });
+    const a = ride(120);
+    out.fpsDrift = [60, 30, 10].map((f) => { const b = ride(f); return round(Math.hypot(a[0] - b[0], a[1] - b[1])); });
+
+    // Cornering: full lock at cruise and at sprint, as sideways force and as how far the bike leans into it.
+    out.corner = [false, true].map((boost) => onSlope(0, () => {
+      go(6, { throttle: 1, boost }); go(1.5, { throttle: 1, boost, steer: 1 });
+      const h = p.heading; go(1, { throttle: 1, boost, steer: 1 });
+      return { g: round((p.speed * (p.heading - h)) / 9.81), radius: round(p.speed / (p.heading - h), 1), lean: round(Math.abs(p.model.children[0].rotation.z) * 57.3, 0) };
+    }));
+
+    // Streets all over town: ride 8 s at an angle to the street, so most rides scrape a wall.
+    const starts = [];
+    for (let x = -2600; x <= 2600; x += 260) for (let z = -2600; z <= 2600; z += 260) {
+      const r = ctx.nearestRoad(x, z, 60, (s) => s.level === 0 && !['motorway', 'trunk', 'steps'].includes(s.cls));
+      if (r && !ctx.blockedAt(r.x, r.z)) starts.push(r);
+    }
+    const w = { rides: 0, stuck: 0, metres: 0, inside: 0, camInside: 0, camUnder: 0, frames: 0, camJump: 0, jerks: 0 };
+    const t0 = performance.now();
+    for (const s of starts) for (const turn of [0.5, -0.5]) {
+      p.spawn(s.x, s.z, s.dir + turn);
+      let prev = null, prevV = null;
+      const c = ctx.camera.position, d0 = p.distance;
+      const x0 = p.position.x, z0 = p.position.z;
+      go(8, { throttle: 1 }, 1 / 60, () => {
+        const { x, z } = p.position;
+        w.frames++;
+        if (ctx.blockedAt(x, z)) w.inside++;
+        if (ctx.blockedAt(c.x, c.z)?.kind === 'building') w.camInside++;
+        if (c.y < ctx.heightAt(c.x, c.z) + 0.3) w.camUnder++;
+        const v = prev && c.clone().sub(prev);
+        if (prevV) { const j = v.clone().sub(prevV).length() * 60; w.camJump = Math.max(w.camJump, j); if (j > 3) w.jerks++; }
+        prev = c.clone(); prevV = v;
+      });
+      w.rides++; w.metres += Math.hypot(p.position.x - x0, p.position.z - z0);
+      if (Math.abs(p.speed) < 0.5) w.stuck++;
+    }
+    out.usPerFrame = round((performance.now() - t0) * 1000 / w.frames, 1);
+    out.metresPerRide = round(w.metres / w.rides, 1);
+    out.stuckPct = round(100 * w.stuck / w.rides, 1);
+    out.camJump = round(w.camJump);
+    out.jerksPer1000 = round(1000 * w.jerks / w.frames);
+    out.camInsidePct = round(100 * w.camInside / w.frames);
+    out.camUnderPct = round(100 * w.camUnder / w.frames);
+    out.inside = w.inside; out.rides = w.rides;
+    return out;
+  });
+  m.handover = handover;
+  console.log(JSON.stringify(m));
+  const near = (v, want, tol) => Math.abs(v - want) <= tol;
+  check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
+  check('half throttle is half pace', near(m.half, 4.25, 0.1), `${m.half} m/s`);
+  check('climbing is slower, steeper slower still', m.up4 < m.flat - 0.8 && m.up10 < m.up4 - 1 && m.up10 > 3, `4%: ${m.up4}, 10%: ${m.up10} m/s`);
+  check('downhill is faster, within reason', m.down10 > m.flat + 1 && m.down10 < 14, `${m.down10} m/s`);
+  check('rolls down a hill without pedalling', m.roll5 > 3, `${m.roll5} m/s`);
+  check('a parked bike stays put on a hill', m.parked10 === 0, `${m.parked10} m/s`);
+  check('pushes off briskly', m.to5 < 1.5, `5 m/s after ${m.to5} s`);
+  check('brakes within 8 m', m.stopM < 8, `${m.stopM} m`);
+  check('same ride at 60, 30 and 10 fps', Math.max(...m.fpsDrift) < 0.25, `${m.fpsDrift} m apart`);
+  check('never inside a wall', m.inside === 0, `${m.inside} frames`);
+  check('scraping a wall rarely stops the bike', m.stuckPct < 12, `${m.stuckPct}% of ${m.rides} rides`);
+  check('camera stays out of walls', m.camInsidePct < 0.5, `${m.camInsidePct}% of frames inside`);
+  check('camera stays above ground', m.camUnderPct === 0, `${m.camUnderPct}% of frames`);
+  check('camera has no jolts', m.camJump < 13, `largest change ${m.camJump} m/s in one frame`);
+  check('corners within grip, sprinting wider', m.corner.every((c) => c.g < 0.95 && c.lean > 15 && c.lean < 40) && m.corner[1].radius > m.corner[0].radius * 1.5, m.corner.map((c) => `${c.radius} m at ${c.g} g, leaning ${c.lean}°`).join('; '));
+  check('landing hands over without a jump', m.handover.metres < 0.5 && m.handover.degrees < 2, `${m.handover.metres} m, ${m.handover.degrees}°`);
+  check('no page errors', !errors.length, errors.join(' '));
+} catch (e) { console.error(e); failed++; }
+await browser.close();
+server.kill();
+process.exit(failed ? 1 : 0);
