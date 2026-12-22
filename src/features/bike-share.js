@@ -20,9 +20,6 @@ const SLAB_KERBED = 0.27, SLAB_FLAT = 0.16, SLAB_DEPTH = 2; // deep: the drawn t
 const NO_BIKE = new Set(['motorway', 'trunk', 'steps']);
 const ZEBRA = 1.9;                            // half a crossing's width, plus a little
 const TREE_FREE = 7;                          // trees.js plants nothing within 9 m of a data point
-// Street trees that would stand in a rack. trees.js plants after us and doesn't know where stations moved to;
-// `npm run docks` reports the trunk position if this list needs updating.
-const TRUNKS = [[1178.6, 1575.8], [-1295.5, -1528.9]];
 const OBSTACLES = { street_lamp: 0.3, bench: 0.9, bollard: 0.2, traffic_signals: 0.4, bus_stop: 1.5, catenary_mast: 0.4, waste_basket: 0.4, post_box: 0.4 };
 
 export default {
@@ -76,12 +73,12 @@ export default {
       d.updateMatrix();
       slabs.setMatrixAt(i, d.matrix);
       d.rotation.order = 'XYZ';
-      stations.push({ id: i, x: s.x, z: s.z, heading: s.heading, facing: s.facing, docks: DOCKS, street: s.street, moved: Math.hypot(s.x - ox, s.z - oz) });
+      stations.push({ id: i, x: s.x, z: s.z, heading: s.heading, facing: s.facing, docks: DOCKS, halfLen: HALF_LEN, halfDepth: HALF_DEPTH, street: s.street, moved: Math.hypot(s.x - ox, s.z - oz) });
     }
     slabs.receiveShadow = true;
     bikes.count = parked;
     ctx.scene.add(slabs, docks, sign, bikes);
-    ctx.bikeShare = { stations, meshes: { slabs, docks, sign, bikes } };
+    ctx.bikeShare = { stations, halfLen: HALF_LEN, halfDepth: HALF_DEPTH, meshes: { slabs, docks, sign, bikes } };
     ctx.stats.bikeShareStations = n;
     ctx.stats.bikeShareUnplaced = unplaced;
   },
@@ -102,7 +99,6 @@ function createPlacer(ctx, points, segments) {
 
   for (let i = 0, p = points.crossing || []; i < p.length; i += 2) { const x = p[i] / 10, z = -p[i + 1] / 10; crossings.insert({ x, z }, x, z, x, z); }
 
-  for (const [x, z] of TRUNKS) things.insert({ x, z, r: 1.7, cost: 40 }, x, z, x, z);
 
   return function place(ox, oz) {
     // Every road around, via the filter hook (nearestRoad itself only returns one).
