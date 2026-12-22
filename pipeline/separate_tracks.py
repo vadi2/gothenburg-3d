@@ -5,7 +5,8 @@ Usage: python3 -I pipeline/separate_tracks.py public/data/roads.json           f
 
 OpenStreetMap draws some double tracks as little as 1 m apart; real ones need about 3 m. Each track of such
 a pair moves sideways by half of what is missing, easing in and out along the line (also through switches), so
-rails, wires, kerbs and trams all agree. Curves that are mapped as a few straight lines are rounded. build_city.py calls fix() on fresh data. A file that is already
+rails, wires, kerbs and trams all agree. Curves that are mapped as a few straight lines are rounded. build_city.py calls fix() on fresh data;
+after fixing a file by hand, run pack.py too. A file that is already
 fixed is left alone: what stays close is within 25 m of a switch, where tracks have to meet.
 """
 import collections, json, math, pathlib, sys

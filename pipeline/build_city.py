@@ -14,7 +14,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import separate_tracks
+import pack, separate_tracks
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -212,6 +212,8 @@ def main(raw, out):
 def write(path, obj):
     path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False))
     print(f"{path.name}: {path.stat().st_size/1e6:.1f} MB")
+    if path.stem in pack.SPEC:
+        pack.write_bin(path, obj)  # the file the client actually downloads
 
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2])
