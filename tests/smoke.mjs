@@ -37,7 +37,12 @@ try {
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${out}/ride-start.png` });
   await page.evaluate(() => { window.__game.player.autopilot = { throttle: 1, steer: 0 }; });
+  // FPS probe: frames actually rendered while riding.
+  const probe = () => page.evaluate(() => { const { render } = window.__game.ctx.renderer.info; return { t: performance.now(), frame: render.frame, calls: render.calls, triangles: render.triangles }; });
+  const f0 = await probe();
   await page.waitForTimeout(4000);
+  const f1 = await probe();
+  info.ride = { fps: +(((f1.frame - f0.frame) * 1000) / (f1.t - f0.t)).toFixed(2), drawCalls: f1.calls, triangles: f1.triangles };
   info.after = await page.evaluate(() => { const p = window.__game.player; return { distance: p.distance, bumps: p.bumps, x: p.position.x, z: p.position.z }; });
   await page.screenshot({ path: `${out}/ride-after.png` });
   // Fly-over view.
