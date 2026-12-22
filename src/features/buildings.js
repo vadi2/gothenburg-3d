@@ -13,7 +13,9 @@ const FLOOR = 3.1;
 // Styles understood by the shader.
 const PLAIN = 0, LANDSHOVDING = 1, STONE = 2, LAMELLA = 3, WOOD = 4, MODERN = 5, INDUSTRY = 6, CHURCH = 7;
 const ROOF_TILE = 10, ROOF_METAL = 11, ROOF_FLAT = 12;
-const F_BRICK = 1, F_RAISED = 2;
+const F_BRICK = 1, F_RAISED = 2, DOOR_SHIFT = 2; // the six bits above the flags hold the door's bay + 1, 0 = no door
+// Width of a window bay in metres (offices choose their own in the shader and have no drawn doors).
+const BAY = { [LANDSHOVDING]: 2.5, [STONE]: 2.6, [LAMELLA]: 3.3, [WOOD]: 2.9, [INDUSTRY]: 5 };
 
 const PALETTE = {
   [LANDSHOVDING]: ['#e3cf98', '#d9bd7a', '#e9e0c8', '#c3c9a8', '#cdb79a', '#b9bfb8', '#d8c4a4', '#a9583f'],
@@ -134,10 +136,12 @@ export default {
       // The street door sits near the uphill side so no floor is buried; the walls run down to the lowest
       // corner as a stone basement. On steep sites the lift is limited, so roofs don't tower over the hill.
       let lo = Infinity, hi = -Infinity;
-      for (let i = 0; i < outer.length; i += 2) {
-        const y = ctx.heightAt(outer[i], -outer[i + 1]);
-        if (y < lo) lo = y; if (y > hi) hi = y;
-      }
+      const ground = rings.map((r) => {
+        const g = new Array(r.length / 2);
+        for (let i = 0; i < g.length; i++) g[i] = ctx.heightAt(r[2 * i], -r[2 * i + 1]);
+        return g;
+      });
+      for (const y of ground[0]) { if (y < lo) lo = y; if (y > hi) hi = y; }
       if (!isFinite(lo) || !isFinite(hi)) lo = hi = 0;
       const drop = hi - lo;
       const base = lo + (h < 3 ? 0 : drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)) + mh;
@@ -152,15 +156,19 @@ export default {
       const eaveDrop = roof.kind === 'inset' ? Math.min(0.2, (ov * roof.rise) / roof.inset) : 0;
 
       // ---- walls
-      t.setColor(col); t.setFac(style, seed, floors, (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0));
-      for (const r of rings) {
-        const n = r.length;
+      t.setColor(col);
+      const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), bay = mh ? 0 : BAY[style];
+      for (let ri = 0; ri < rings.length; ri++) {
+        const r = rings[ri], g = ground[ri], n = r.length;
         for (let i = 0; i < n; i += 2) {
           const k = (i + 2) % n;
           const ax = r[i], ay = r[i + 1], dx = r[k] - ax, dy = r[k + 1] - ay;
           const L = Math.hypot(dx, dy);
           if (L < 0.01) continue;
           t.setNormal(dy / L, 0, dx / L);
+          const bays = bay ? Math.floor(L / bay + 0.25) : 0;
+          const door = bays ? doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1 : 0;
+          t.setFac(style, seed, floors, flags | (door << DOOR_SHIFT));
           const cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
           for (let q = 0; q < cuts.length - 1; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
@@ -337,6 +345,20 @@ function perimeter(r) {
   let p = 0;
   for (let i = 0, n = r.length; i < n; i += 2) { const k = (i + 2) % n; p += Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]); }
   return p;
+}
+
+/**
+ * Bay (0-based) for the street door of a wall whose pavement runs from g0 to g1 metres relative to the ground
+ * floor, or -1 if it is nowhere near the threshold. `r` (0..1) picks among equally good bays.
+ */
+function doorBay(bays, g0, g1, r) {
+  const at = (b) => Math.abs(g0 + ((g1 - g0) * (b + 0.5)) / bays);
+  let b = Math.floor(r * bays);
+  if (at(b) > 0.3) {
+    const slope = g1 - g0;
+    b = Math.abs(slope) < 1e-3 ? b : Math.min(bays - 1, Math.max(0, Math.round((-g0 / slope) * bays - 0.5)));
+  }
+  return b > 62 || at(b) > 0.7 ? -1 : b;
 }
 
 /** Decimetre ring -> metre ring with the wanted winding. */
@@ -604,6 +626,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   int flags = int(vFac.w + 0.5);
+  float doorBay = float(flags >> 2) - 1.0;
   bool brick = (flags & 1) != 0, raised = (flags & 2) != 0;
   float floors = max(vFac.z, 1.0);
   vec2 p = vec2(u, v);
@@ -652,7 +675,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     half_ = min(half_, vec2(bw * 0.46, cellH * 0.42));
     float id = fHash(vec2(bi + seed * 71.0, fl * 7.0 + seed * 13.0 + floor(L * 3.0)));
 
-    bool door = ground && !raised && style != 5 && style != 7 && bi == floor(fract(seed * 5.3 + L * 0.37) * bays);
+    bool door = ground && bi == doorBay;
     if (door) { half_ = vec2(style == 6 ? 1.6 : 0.6, style == 6 ? 1.5 : 1.15); half_.x = min(half_.x, bw * 0.46); mid = half_.y + 0.1; }
 
     vec2 q = vec2(x, y - mid);
@@ -731,7 +754,17 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
   if (!raised && (style != 5 || v < 0.0)) {
     vec3 stone = v < 0.0 ? fBricks(vec3(0.27, 0.26, 0.24), p, vec2(0.9, 0.42), 0.03, px) : vec3(0.2, 0.195, 0.185);
-    c = mix(c, stone, fCov(v - 0.42, px.y));
+    // The threshold cuts through the plinth.
+    float bw = L / max(bays, 1.0);
+    float sillCut = doorBay < 0.0 || bays < 0.5 ? 0.0 : fCov(abs(u - (doorBay + 0.5) * bw) - (style == 6 ? 1.6 : 0.6), px.x) * step(0.0, v);
+    c = mix(c, stone, fCov(v - 0.42, px.y) * (1.0 - sillCut));
+    if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0) {
+      // Cellar windows; the pavement hides the ones below it.
+      vec2 q = vec2((fract(u / bw) - 0.5) * bw, v + 0.75);
+      float cd = fBox(q, vec2(0.42, 0.24)), near = 1.0 - smoothstep(0.35, 1.0, px1);
+      c = mix(c, vec3(0.36, 0.35, 0.32), fCov(cd - 0.09, px1) * near);
+      c = mix(c, vec3(0.03, 0.036, 0.045) + 0.05 * fCov(abs(q.x) - 0.03, px.x), fCov(cd, px1) * near);
+    }
   }
   // Grime and bounce-light falloff towards the pavement.
   return c * mix(0.8, 1.0, smoothstep(0.0, 3.5, v));
