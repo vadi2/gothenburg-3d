@@ -1,4 +1,5 @@
-// River landmarks: Göteborgsoperan, Göteborgs-Utkiken ("Läppstiftet"), Barken Viking, Feskekôrka.
+// River landmarks: Göteborgsoperan, Göteborgs-Utkiken ("Läppstiftet"), Barken Viking, Feskekôrka,
+// the Eriksberg gantry crane, the Stenpiren terminal with its shelters, and the ship moored next to it.
 // Hand-built low-poly models at their real positions. Runs before `buildings` so it can flatten the
 // auto-extruded footprints it replaces (they stay in the data as thin slabs, so colliders still work).
 //
@@ -9,7 +10,10 @@ import { flatToXZArray, pointInRing } from '../core/geo.js';
 const WHITE = '#ece8df', RED = '#b32a25';
 /** Glass colours mirror the sky (g = how strongly), and `lit` is the share of panes with a light on at night. */
 const glass = (hex, g = 1, lit = 0.35) => ({ hex, g, lit });
-const GLASS = glass('#3f5a68'), FOYER = glass('#6b8590', 1, 0.95), HALL = glass('#3f5a68', 1, 0.8);
+const GLASS = glass('#3f5a68'), FOYER = glass('#6b8590', 1, 0.95), HALL = glass('#3f5a68', 1, 0.8), LAMP = glass('#f3efe2', 0.05, 1.2);
+
+/** Where shelters are rebuilt: [east, north, radius] around Stenpiren and Lilla Bommen. */
+const SHELTERS = [[-555, -145, 60], [-90, 430, 120]];
 
 export default {
   name: 'landmarks-river',
@@ -27,7 +31,25 @@ export default {
       { name: 'Göteborgs-Utkiken', e: 36, n: 675, build: utkiken },
       { name: 'Barken Viking', e: -86.5, n: 616, build: viking, afloat: true },
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
+      { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: crane },
+      { name: 'Stenpiren', e: -560, n: -112, build: terminal },
+      { name: 'Eira', e: -612.2, n: -202.6, build: eira, afloat: true },
     ];
+    const place = (name, s, base, m = mat) => {
+      const mesh = new THREE.Mesh(s.geometry(), m);
+      mesh.name = name;
+      mesh.position.y = base;
+      mesh.castShadow = mesh.receiveShadow = !m.transparent;
+      group.add(mesh);
+      if (s.ropes.length) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(s.ropes, 3));
+        mesh.add(new THREE.LineSegments(g, ropeMat));
+      }
+      ctx.stats.landmarksRiver++;
+      ctx.stats.landmarksRiverTriangles += mesh.geometry.attributes.position.count / 3;
+    };
+    const solid = (ring, b) => ctx.addCollider(new Float64Array(ring.flatMap(([e, n]) => [e, -n])), 'building', b);
     ctx.stats.landmarksRiver = 0;
     ctx.stats.landmarksRiverTriangles = 0;
     for (const m of models) {
@@ -46,21 +68,20 @@ export default {
       const s = sculptor(THREE);
       // The builder returns the outlines that stop the bike; by default that is the data footprint.
       const solids = m.build(s, ring, (e, n) => ctx.heightAt(e, -n) - base) || (ring ? [ring] : []);
-      for (const r of solids) ctx.addCollider(new Float64Array(r.flatMap(([e, n]) => [e, -n])), 'building', b);
-
-      const mesh = new THREE.Mesh(s.geometry(), mat);
-      mesh.name = m.name;
-      mesh.position.y = base;
-      mesh.castShadow = mesh.receiveShadow = true;
-      group.add(mesh);
-      if (s.ropes.length) {
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute(s.ropes, 3));
-        mesh.add(new THREE.LineSegments(g, ropeMat));
-      }
-      ctx.stats.landmarksRiver++;
-      ctx.stats.landmarksRiverTriangles += mesh.geometry.attributes.position.count / 3;
+      for (const r of solids) solid(r, b);
+      place(m.name, s, base);
     }
+
+    // Open shelters at the riverfront stops and jetties, which are extruded as closed sheds otherwise.
+    const s = sculptor(THREE), screens = sculptor(THREE);
+    for (let i = buildings.length - 1; i >= 0; i--) {
+      const b = buildings[i], [x, y] = b.r[0];
+      if (b.c !== 'shelter' || !SHELTERS.some(([e, n, r]) => Math.hypot(x / 10 - e, y / 10 - n) < r)) continue;
+      buildings.splice(i, 1);
+      solid(shelter(s, screens, ccw(toPoints(b.r[0])), b.h / 10, (e, n) => ctx.heightAt(e, -n)), b);
+    }
+    place('Riverfront shelters', s, 0);
+    place('Riverfront shelter glass', screens, 0, new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
     ctx.scene.add(group);
   },
 };
@@ -558,6 +579,189 @@ function feskekorka(s, ring, ground) {
   return [box(-L - 0.45, L + 0.45, -W - 0.4, W + 0.4), box(L, P + 0.1, -2.2, 2.2)];
 }
 
+/**
+ * Eriksberg gantry crane, 1969: about 80 m high with some 73 m clearance (sources vary by a few metres) over the old
+ * dry dock. The footprint gives the span and the girder's width. Leg shapes, trolley and bogies are interpreted, and
+ * the name on the real girder is left out.
+ */
+function crane(s, ring, ground) {
+  if (!ring) return;
+  const RED = '#e0602c', DEEP = '#b8481f', STEEL = '#5a5f61', PALE = '#cfd2cf';
+  const A = 0.1045, E = -3440.45, N = -1091.8, UNDER = 73, TOP = 79.4, END = 54.4;
+  s.at(E, N, A);
+  const world = (u, v) => [E + u * Math.cos(A) - v * Math.sin(A), N + u * Math.sin(A) + v * Math.cos(A)];
+  const h = (u, v) => ground(...world(u, v));
+  const rect = (u, v, du, dv) => [[u - du, v - dv], [u + du, v - dv], [u + du, v + dv], [u - du, v + dv]];
+  const solids = [];
+
+  // Twin box girders with stiffener plates, tied together at both ends; the trolley runs on top of them.
+  for (const d of [-1, 1]) {
+    const box = rect(0, d * 3.05, END, 1.5);
+    s.prism(box, UNDER, TOP, RED, DEEP, DEEP);
+    s.windows(box, UNDER, UNDER + 0.3, DEEP, { step: 1e3, gap: 0, out: 0.12 });
+    s.windows(box, TOP - 0.3, TOP, DEEP, { step: 1e3, gap: 0, out: 0.12 });
+    s.windows(box, UNDER + 0.3, TOP - 0.3, DEEP, { step: 6, gap: 5.8, out: 0.05 });
+    s.box(-END, END, d * 2.6 - 0.12, d * 2.6 + 0.12, TOP, TOP + 0.22, STEEL);
+    s.railing(rect(0, d * 4.35, END - 0.1, 0.1), TOP, 1.1, DEEP, 3, true);
+  }
+  for (const u of [-END + 1.4, END - 1.4]) s.box(u - 1.4, u + 1.4, -1.55, 1.55, UNDER + 1, TOP - 0.6, RED, DEEP);
+
+  // Legs: a stiff, broad pair in the west and a slender pair in the east, both spreading towards the rails.
+  for (const [d, wide, spread] of [[-1, 1.55, 13], [1, 0.95, 11.5]]) {
+    const foot = d * 53, head = d * (END - wide - 1);
+    for (const q of [-1, 1]) {
+      const at = (t, k) => rect(foot + (head - foot) * t, q * (spread + (3.05 - spread) * t), wide * k, wide * (0.85 + 0.25 * t));
+      s.loft([[at(0, 0.75), 4.2], [at(0.5, 1), 4.2 + (UNDER - 4.2) / 2], [at(1, 1.35), UNDER]], RED, DEEP);
+      // Weld lines.
+      for (let t = 0.12; t < 0.99; t += 0.146) {
+        const y = 4.2 + (UNDER - 4.2) * t, k = t < 0.5 ? 0.75 + 0.5 * t : 1 + 0.7 * (t - 0.5);
+        s.skin(offset(at(t, k), 0.06), () => y, offset(at(t, k), 0.06), () => y + 0.25, DEEP);
+      }
+    }
+    // Cross ties between the pair, the sill beam above the rail, and the bogies it stands on.
+    for (const t of d < 0 ? [0.33, 0.68] : [0.5]) {
+      const y = 4.2 + (UNDER - 4.2) * t, v = spread + (3.05 - spread) * t, u = foot + (head - foot) * t;
+      s.box(u - wide * 0.6, u + wide * 0.6, -v, v, y - wide * 0.8, y + wide * 0.8, RED, DEEP);
+    }
+    s.box(foot - 0.95, foot + 0.95, -spread - 3, spread + 3, 2.5, 4.4, RED, DEEP);
+    for (const q of [-1, 1]) for (const o of [-1.9, 1.9]) {
+      const v = q * spread + o, y = h(foot, v);
+      s.box(foot - 0.5, foot + 0.5, v - 1.55, v + 1.55, y + 0.65, y + 1.5, DEEP);
+      s.pyramid(foot, v, 0.75, y + 1.4, 3.4, DEEP);
+      for (const w of [-0.95, 0.95]) s.beam([foot - 0.22, v + w, y + 0.5], [foot + 0.22, v + w, y + 0.5], 0.45, 0.45, STEEL, 12, true);
+    }
+    for (const q of [-1, 1]) solids.push(rect(foot, q * spread, 1.1, 3.6).map(([u, v]) => world(u, v)));
+    // The crane rail, flush with the quay so a bike can cross it.
+    for (let v = -26; v < 26; v += 4) for (const w of [-0.05, 0.05]) {
+      const a = h(foot, v) + 0.06, b = h(foot, v + 4) + 0.06;
+      s.quad([foot + w * 6 - 0.12, v, a], [foot + w * 6 + 0.12, v, a], [foot + w * 6 + 0.12, v + 4, b], [foot + w * 6 - 0.12, v + 4, b], STEEL);
+    }
+  }
+  // Caged ladder with rest platforms up the inside of a west leg.
+  const rung = (t) => [-53 + (-51.85 + 53) * t + 1.9, -13 + 9.95 * t, 4.4 + (UNDER - 4.4) * t];
+  for (const o of [-0.35, 0.35]) s.beam(rung(0).map((x, i) => x + (i === 1 ? o : 0)), rung(1).map((x, i) => x + (i === 1 ? o : 0)), 0.07, 0.07, PALE, 4);
+  for (let i = 1; i < 8; i++) {
+    const [u, v, y] = rung(i / 8), p = rect(u + 0.3, v, 1, 1.3);
+    s.prism(p, y - 0.1, y, STEEL, STEEL, STEEL); s.railing(p, y, 1.1, PALE, 1.5);
+  }
+  // Trolley with its winch house, driver's cab below the girder, and an empty lifting beam.
+  const T = 17;
+  s.box(T - 5, T + 5, -4, 4, TOP + 0.3, TOP + 1.1, DEEP);
+  s.box(T - 4, T + 2.5, -3.4, 3.4, TOP + 1.1, TOP + 3.9, PALE, '#a9adaa');
+  s.windows(rect(T - 0.75, 0, 3.25, 3.4), TOP + 2.2, TOP + 3.2, GLASS, { step: 1.6, gap: 0.5 });
+  s.box(T + 5.5, T + 8.1, -1.2, 1.2, UNDER - 2.8, UNDER + 0.4, PALE);
+  s.windows(rect(T + 6.8, 0, 1.3, 1.2), UNDER - 1.9, UNDER - 0.6, GLASS, { step: 1.3, gap: 0.16 });
+  for (const u of [T - 3, T + 3]) for (const v of [-0.6, 0.6]) s.rope([u, v, UNDER + 1], [u, v, 61]);
+  s.box(T - 4.5, T + 4.5, -0.6, 0.6, 59.6, 61, DEEP);
+  for (const u of [T - 3.6, T + 3.6]) s.beam([u, 0, 59.6], [u, 0, 58.2], 0.3, 0.12, STEEL, 6);
+  return solids;
+}
+
+/**
+ * Stenpiren travel centre (Sweco, 2016): large glazed walls below a roof that reaches out over the waiting areas, with
+ * black diabase as accent. Outline and height are from the map data; details are interpreted.
+ */
+function terminal(s, ring) {
+  if (!ring) return;
+  const STONE = '#2b2e30', FRAME = '#4a5256', ROOF = '#8d9695', EDGE = '#e6e7e2', SOFFIT = '#c9a878', H = 6.3;
+  // The four main corners; the outline's small tabs along the south side are left out.
+  const p = ccw([[-536.2, -113.3], [-576, -101.6], [-578.7, -111.6], [-555.2, -133.6]]), walls = offset(p, -1.4);
+  s.prism(walls, -1.2, H, FRAME, ROOF);
+  s.windows(walls, -1.2, 0.45, STONE, { step: 1e3, gap: 0, out: 0.24 });
+  s.curtain(walls, 0.45, H, { step: 1.8, rows: [2.9], glass: FOYER, frame: FRAME });
+  const eave = offset(p, 1.2);
+  s.prism(eave, H, H + 0.75, EDGE, ROOF, SOFFIT);
+  s.windows(eave, H + 0.75, H + 0.95, FRAME, { step: 1e3, gap: 0, out: 0.04 });
+  // Lights in the soffit, roof lights and a plant room.
+  const c = [-561, -114];
+  for (let i = 0; i < 4; i++) {
+    const a = eave[i], b = eave[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    s.along(a, b);
+    for (let u = -l / 2 + 3; u <= l / 2 - 3; u += 3.6) s.quad([u - 0.7, 1.1, H - 0.02], [u - 0.7, 1.35, H - 0.02], [u + 0.7, 1.35, H - 0.02], [u + 0.7, 1.1, H - 0.02], LAMP);
+    // Sliding doors in the middle of the three long sides.
+    if (l < 14) continue;
+    const w0 = walls[i], w1 = walls[(i + 1) % 4];
+    s.along(w0, w1);
+    s.box(-2.1, 2.1, -0.45, 0, 0, 2.95, STONE);
+    for (const u of [-0.95, 0.95]) s.quad([u - 0.9, -0.47, 0.08], [u + 0.9, -0.47, 0.08], [u + 0.9, -0.47, 2.7], [u - 0.9, -0.47, 2.7], FOYER);
+  }
+  s.at(...c, -0.29);
+  s.box(-3, 5, -2.5, 2.5, H + 0.7, H + 2.4, FRAME, ROOF);
+  for (let y = H + 1; y < H + 2.3; y += 0.3) s.windows([[-3, -2.5], [5, -2.5], [5, 2.5], [-3, 2.5]], y, y + 0.1, ROOF, { step: 1e3, gap: 0.3 });
+  for (const u of [-8, 10]) { s.box(u - 1.4, u + 1.4, -1, 1, H + 0.7, H + 1.05, EDGE); s.quad([u - 1.2, -0.8, H + 1.07], [u + 1.2, -0.8, H + 1.07], [u + 1.2, 0.8, H + 1.07], [u - 1.2, 0.8, H + 1.07], FOYER); }
+  return [offset(walls, 0.25)];
+}
+
+/** Open shelter: a roof on posts with a glass screen and benches along one side, so the platform stays rideable. Returns the screen's outline. */
+function shelter(s, screens, ring, height, ground) {
+  const STEEL = '#3f484c', TOP = '#8d9695';
+  let len = 0, a = null, b = null;
+  ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > len) { len = l; a = p; b = q; } });
+  const t = Math.atan2(b[1] - a[1], b[0] - a[0]), c = ring.reduce((o, p) => [o[0] + p[0] / ring.length, o[1] + p[1] / ring.length], [0, 0]);
+  const width = Math.max(...ring.map(([e, n]) => Math.abs((n - c[1]) * Math.cos(t) - (e - c[0]) * Math.sin(t)))) + 0.35;
+  const world = (u, v) => [c[0] + u * Math.cos(t) - v * Math.sin(t), c[1] + u * Math.sin(t) + v * Math.cos(t)];
+  const L = len / 2, y = Math.min(...ring.map((p) => ground(...p))), h = y + Math.min(height, 3.4);
+  s.at(...c, t); screens.at(...c, t);
+  s.box(-L, L, -width, width, h - 0.22, h, STEEL, TOP);
+  s.box(-L + 0.4, L - 0.4, -0.15, 0.15, h - 0.3, h - 0.21, LAMP);
+  const n = Math.max(1, Math.round((2 * L - 1) / 2.6)), w = (2 * L - 1) / n, V = width - 0.2;
+  for (let i = 0; i <= n; i++) {
+    const u = -L + 0.5 + i * w;
+    s.beam([u, V, y - 0.6], [u, V, h - 0.2], 0.07, 0.07, STEEL, 6);
+    s.beam([u, -width + 0.12, h - 0.26], [u, V, h - 0.26], 0.05, 0.05, STEEL, 4);
+    if (i === n) break;
+    screens.quad([u + 0.1, V, y + 0.25], [u + w - 0.1, V, y + 0.25], [u + w - 0.1, V, h - 0.5], [u + 0.1, V, h - 0.5], WHITE);
+    for (const q of [y + 0.25, h - 0.5]) s.beam([u, V, q], [u + w, V, q], 0.035, 0.035, STEEL, 4);
+    if (i % 2) continue;
+    s.box(u + 0.3, u + w - 0.3, V - 0.5, V - 0.12, y + 0.42, y + 0.5, '#8a5f3c');
+    for (const o of [0.5, w - 0.5]) s.box(u + o - 0.04, u + o + 0.04, V - 0.44, V - 0.18, y - 0.3, y + 0.42, STEEL);
+  }
+  return [[-L + 0.4, V - 0.5], [L - 0.4, V - 0.5], [L - 0.4, V + 0.1], [-L + 0.4, V + 0.1]].map((p) => world(...p));
+}
+
+/**
+ * The ship "Eira" at Skeppsbron. Only its name and outline (38 x 7 m) are known from the map data, so this is a plain
+ * old passenger boat of that size, not a portrait.
+ */
+function eira(s) {
+  s.at(-612.2, -202.6, 0.853); // u points north-east to the bow, -v to the quay
+  const HULL = '#26384a', WHITE_ = '#efece3', WOOD = '#8a5f3c', DECK = '#a58a63', L = 18.6, B = 3.35;
+  const sheer = (t) => 1.75 + (t > 0 ? 1.15 : 0.5) * t * t;
+  const hull = (t, y) => {
+    const h = Math.max(0, Math.min(1, y / sheer(t))), a = Math.abs(t);
+    return [t * (L - (t > 0 ? 1.8 : 1.2) * (1 - h)), B * (0.9 + 0.1 * h) * Math.max(0, t > 0 ? 1 - a ** (2 + 1.2 * h) : (1 - a ** (2.6 + 2 * h)) ** 0.8)];
+  };
+  const T = Array.from({ length: 25 }, (_, i) => Math.sin(((i / 12 - 1) * Math.PI) / 2));
+  const LEVELS = [() => -1.4, () => 0.25, (t) => sheer(t) * 0.6, (t) => sheer(t) - 0.35, sheer, (t) => sheer(t) + 0.12];
+  const PAINT = ['#7c2f28', HULL, HULL, WHITE_, WOOD];
+  for (const d of [-1, 1]) s.grid(LEVELS.map((f) => T.map((t) => { const [u, w] = hull(t, f(t)); return [u, d * w, f(t)]; })), (r) => PAINT[r], d < 0);
+  for (let i = 0; i < T.length - 1; i++) {
+    const [a, wa] = hull(T[i], 9), [b, wb] = hull(T[i + 1], 9), ya = sheer(T[i]) - 0.05, yb = sheer(T[i + 1]) - 0.05;
+    s.quad([a, -wa, ya], [b, -wb, yb], [b, wb, yb], [a, wa, ya], DECK);
+  }
+  // Long saloon, upper deck with railing and wheelhouse, funnel and mast.
+  const cabin = [[-12, -2.4], [8, -2.4], [9.2, 0], [8, 2.4], [-12, 2.4]];
+  s.prism(cabin, 1.6, 4.1, WHITE_, DECK);
+  s.windows(cabin, 2.5, 3.6, WOOD, { step: 1.7, gap: 0.4, out: 0.04 });
+  s.windows(cabin, 2.6, 3.5, HALL, { step: 1.7, gap: 0.6, out: 0.07 });
+  s.prism(offset(cabin, 0.45), 4.1, 4.25, WHITE_, DECK, WHITE_);
+  s.railing(offset(cabin, 0.35), 4.25, 1, WHITE_, 1.6);
+  const wheel = [[3.6, -1.5], [6.2, -1.5], [6.8, 0], [6.2, 1.5], [3.6, 1.5]];
+  s.prism(wheel, 4.2, 6.5, WOOD, WHITE_);
+  s.windows(wheel, 5.2, 6.2, HALL, { step: 1, gap: 0.2, out: 0.05 });
+  s.prism(offset(wheel, 0.3), 6.5, 6.65, WHITE_, WHITE_, WHITE_);
+  s.beam([-0.5, 0, 4.2], [-0.8, 0, 7.6], 0.62, 0.58, '#c9a13b', 14, true);
+  s.beam([-0.8, 0, 7.6], [-0.86, 0, 8.3], 0.6, 0.58, '#22282c', 14, true);
+  s.beam([10.8, 0, 1.8], [10.5, 0, 11], 0.13, 0.06, WOOD, 8, true);
+  s.rope([10.5, 0, 10.6], [L - 0.3, 0, 3]); s.rope([10.5, 0, 10.6], [6, 0, 6.6]);
+  for (const d of [-1, 1]) for (let u = -10; u <= 6; u += 4) s.rope([u, d * 3.2, 1.8], [u, d * 2.8, 4.1]);
+  // Gangway, fenders and mooring lines to bollards on the quay.
+  s.quad([-2, -6.2, 0.12], [-0.7, -6.2, 0.12], [-0.7, -3, 1.85], [-2, -3, 1.85], WOOD, true);
+  for (const u of [-2, -0.7]) { s.beam([u, -6.2, 1.1], [u, -3, 2.85], 0.03, 0.03, WHITE_, 4); for (const t of [0, 0.5, 1]) s.beam([u, -6.2 + 3.2 * t, 0.12 + 1.73 * t], [u, -6.2 + 3.2 * t, 1.1 + 1.75 * t], 0.03, 0.03, WHITE_, 4); }
+  for (const u of [-9, -4, 3, 8]) s.beam([u, -3.45, 0.2], [u, -3.45, 1.3], 0.2, 0.2, '#1d1f20', 8, true);
+  for (const [u, q] of [[13, 16], [-14, -17]]) { s.beam([q, -5, -0.3], [q, -5, 0.55], 0.2, 0.24, '#2b2e30', 8, true); s.rope([u, -2, sheer(u / L)], [q, -5, 0.45]); }
+}
+
 // ---------------------------------------------------------------- geometry kit
 
 function toPoints(flat) {
@@ -619,7 +823,7 @@ function sculptor(THREE) {
       const q = color(k), flat = n ? null : unit(face(a, b, c));
       // Glass varies a little from pane to pane, as real glazing does.
       const g = k.g ? k.g * (0.8 + 0.2 * Math.abs(Math.sin(panes * 12.9898))) : 0;
-      const chance = Math.abs(Math.sin(panes * 78.233) * 43758.5453) % 1, lit = k.g && chance < k.lit ? 0.45 + 0.55 * (chance / k.lit) : 0;
+      const chance = Math.abs(Math.sin(panes * 78.233) * 43758.5453) % 1, lit = k.lit > 1 ? k.lit : k.g && chance < k.lit ? 0.45 + 0.55 * (chance / k.lit) : 0;
       [a, b, c].forEach((p, i) => {
         put(pos, p);
         const [u, v, y] = n ? n[i] : flat;
