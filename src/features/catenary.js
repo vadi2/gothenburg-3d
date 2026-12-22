@@ -219,18 +219,29 @@ async function build(ctx) {
 
   // ---------- Fill stretches with no mapped mast
   const drivable = (s) => !FOOT.has(s.cls);
-  /** Distance along n to a free spot for a generated mast beyond the outermost track, or null. */
-  function mastSpot(x, z, nx, nz) {
-    const cs = crossings(x, z, nx, nz, 9);
-    const from = cs.length ? cs.at(-1).d : 0;
-    for (let d = from + 2; d < from + 9; d += 1.75) {
+  /** Distance along n to a free spot for a generated mast (off the carriageway, clear of every track), or null. */
+  function mastSpot(x, z, nx, nz, max) {
+    for (let d = MAST_CLEAR; d <= max; d += 0.9) {
       const px = x + nx * d, pz = z + nz * d;
       if (ctx.blockedAt(px, pz)) return null;
-      if (nearestTrack(px, pz, 1.8)) continue;
+      if (nearestTrack(px, pz, MAST_CLEAR)) continue;
       const r = ctx.nearestRoad(px, pz, 8, drivable);
       if (!r || r.dist > (r.seg.width || 4) / 2 + 0.3) return d;
     }
     return null;
+  }
+  /** A mast in the middle between this track and the one beside it, with an arm to either side. */
+  function centreMast(x, z, nx, nz) {
+    for (const k of [1, -1]) {
+      const c = crossings(x + k * nx, z + k * nz, k * nx, k * nz, 7)[0], d = c && (c.d + 1) / 2;
+      if (!c || d < 1.75) continue; // no room for a mast between two trams
+      const px = x + k * nx * d, pz = z + k * nz * d;
+      if (ctx.blockedAt(px, pz) || nearestTrack(px, pz, 1.7)) continue;
+      addMast(px, pz);
+      for (const e of [1, -1]) arm(px, pz, e * nx, e * nz, crossings(px, pz, e * nx, e * nz, d + 0.5));
+      return true;
+    }
+    return false;
   }
   function addMast(x, z) { masts.push({ x, z }); }
 
@@ -243,30 +254,37 @@ async function build(ctx) {
     pt.x = p[k - 2] + pt.dx * (s - tr.cum[i - 1]); pt.z = p[k - 1] + pt.dz * (s - tr.cum[i - 1]);
     return pt;
   }
-  function fill(tr, s) {
+  /** Hold up the wire at s; wide: accept spans right across a square and masts on the far pavement. */
+  function fill(tr, s, wide) {
     const { x, z, dx, dz } = pointAt(tr, s);
     const nx = -dz, nz = dx;
-    if (inBuilding(x, z)) return; // track under a building/roof: nothing to hang from
-    const reach = tr.cls === 'tram' ? 16 : 0; // main-line wires never hang from facades
+    if (inBuilding(x, z)) return false; // track under a building/roof: nothing to hang from
+    const limit = wide ? 46 : MAX_SPAN + 6, side = wide ? 24 : 13;
+    const reach = tr.cls === 'tram' ? (wide ? 30 : 16) : 0; // main-line wires never hang from facades
     let a = facade(x, z, nx, nz, reach), b = facade(x, z, -nx, -nz, reach);
     let ma = false, mb = false;
-    if (a === Infinity) { a = mastSpot(x, z, nx, nz); ma = a != null; }
-    if (b === Infinity) { b = mastSpot(x, z, -nx, -nz); mb = b != null; }
-    if (a != null && b != null && a + b <= MAX_SPAN + 6 && !(ma && mb && Math.min(a, b) < 3.5)) {
+    if (a === Infinity) { a = mastSpot(x, z, nx, nz, side); ma = a != null; }
+    if (b === Infinity) { b = mastSpot(x, z, -nx, -nz, side); mb = b != null; }
+    // One mast with an arm where the track is right beside it...
+    const useA = ma && (!mb || a <= b), d = useA ? a : mb ? b : Infinity;
+    if (d <= 3.6 || (d <= MAX_ARM && (a == null || b == null || a + b > limit))) {
+      const k = useA ? 1 : -1, px = x + k * nx * d, pz = z + k * nz * d;
+      const cs = crossings(px, pz, -k * nx, -k * nz, MAX_ARM);
+      if (cs.length) { addMast(px, pz); arm(px, pz, -k * nx, -k * nz, cs); return true; }
+    }
+    // ...else a span wire right across...
+    if (a != null && b != null && a + b <= limit) {
       const ox = x - nx * b, oz = z - nz * b;
       const cs = crossings(ox, oz, nx, nz, a + b);
-      if (!cs.length) return;
-      if (ma) addMast(x + nx * a, z + nz * a);
-      if (mb) addMast(ox, oz);
-      span(ox, oz, nx, nz, a + b, cs);
-      return;
+      if (cs.length && clear(ox + nx * 0.3, oz + nz * 0.3, nx, nz, a + b - 0.6)) {
+        if (ma) addMast(x + nx * a, z + nz * a);
+        if (mb) addMast(ox, oz);
+        span(ox, oz, nx, nz, a + b, cs);
+        return true;
+      }
     }
-    // One mast with an arm, on whichever side is closer.
-    const useA = ma && (!mb || a <= b), d = useA ? a : mb ? b : null;
-    if (d == null) return;
-    const k = useA ? 1 : -1, px = x + k * nx * d, pz = z + k * nz * d;
-    const cs = crossings(px, pz, -k * nx, -k * nz, MAX_ARM);
-    if (cs.length) { addMast(px, pz); arm(px, pz, -k * nx, -k * nz, cs); }
+    // ...else a mast between the two tracks.
+    return centreMast(x, z, nx, nz);
   }
   for (const tr of tracks) {
     const max = GAP[tr.cls];
@@ -280,7 +298,12 @@ async function build(ctx) {
         // A span for the neighbouring track may already have covered this spot.
         if (s < 0 || s > tr.len || tr.inTunnel(s) || tr.sup.some((q) => Math.abs(q - s) < 14)) continue;
         if (due()) await pause();
-        fill(tr, s);
+        // Nothing to hold on to right here? Look a little up and down the track, then wider.
+        const step = Math.min(6, gap / n / 5);
+        tries: for (const wide of [false, true]) for (const k of [0, 1, -1, 2, -2]) {
+          const q = s + k * step;
+          if (q > 0 && q < tr.len && !tr.inTunnel(q) && fill(tr, q, wide)) break tries;
+        }
       }
     }
   }
@@ -375,7 +398,16 @@ async function build(ctx) {
     for (const [mesh, s, reach] of hideAt) mesh.visible = s.center.distanceTo(ctx.camera.position) - s.radius < reach;
   });
 
+  let unsupported = 0; // metres of wire in stretches much longer than planned, not counting tracks under a roof
+  for (const tr of tracks) {
+    const q = [0, ...tr.sup, tr.len].sort((m, n) => m - n);
+    for (let i = 1; i < q.length; i++) {
+      const gap = q[i] - q[i - 1], mid = pointAt(tr, (q[i] + q[i - 1]) / 2);
+      if (gap > GAP[tr.cls] * 1.3 && !tr.inTunnel((q[i] + q[i - 1]) / 2) && !inBuilding(mid.x, mid.z)) unsupported += gap;
+    }
+  }
   ctx.stats.catenary = {
+    unsupportedM: Math.round(unsupported),
     wireKm: Math.round(wireLen / 100) / 10, mappedMasts: mapped.length, movedMasts: moved, droppedMasts: dropped, addedMasts: masts.length - mapped.length,
     arms: arms.length, spans, wirePieces: pieces,
   };
