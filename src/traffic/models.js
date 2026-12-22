@@ -30,8 +30,8 @@ export const SPECS = {
     panes: [[0.68, -0.32], [-0.42, -1.26], [-1.36, -2.0]], doors: [0.78, -0.37, -1.31], rearPane: true, rails: true, axles: [1.5, -1.38], tyre: 0.33, seat: -0.24, eyes: 1.22,
   },
   van: {
-    L: 5.4, W: 2.0, H: 2.18, sill: 0.24, nose: 1.0, cowl: 1.2, tail: 1.2, square: 8, cabin: [1.95, -2.67], roof: [1.02, -2.6], lean: 0.12, upright: 0.7,
-    panes: [[1.62, 0.72]], doors: [1.72, 0.64, -0.75], rearPane: false, axles: [1.75, -1.55], tyre: 0.35, seat: 0.75, eyes: 1.68, bulkhead: 0.42,
+    L: 5.4, W: 2.0, H: 2.18, sill: 0.24, nose: 1.0, cowl: 1.2, tail: 1.2, square: 8, cabin: [1.95, -2.67], roof: [1.02, -2.6], lean: 0.12, upright: 0.45,
+    panes: [[1.62, 0.5]], doors: [1.72, 0.42, -0.95], rearPane: false, axles: [1.75, -1.55], tyre: 0.35, seat: 0.75, eyes: 1.68, bulkhead: 0.3,
   },
   bus: {
     L: 12, W: 2.55, H: 3.05, sill: 0.3, nose: 1.05, cowl: 1.08, tail: 1.12, square: 14, cabin: [5.96, -5.96], roof: [5.72, -5.9], lean: 0.07, upright: 0,
@@ -151,8 +151,8 @@ function stations(list) {
   return s.filter((t, i) => i === 0 || t - s[i - 1] > 1e-5);
 }
 
-/** Returns { body, glass }; glass is null for far models. */
-export function buildVehicle(THREE, spec, near) {
+/** Returns { body, glass }; glass is null for far models. Yields now and then, so a frame can come in between. */
+export function* buildVehicle(THREE, spec, near) {
   const m = new Mesher(), glass = near ? new Mesher() : null;
   const { L, W, H, sill, tyre } = spec, f = L / 2, a = W / 2, arch = tyre + 0.07, [cabinF, cabinR] = spec.cabin;
   const o = outline(a, f, -f, spec.square);
@@ -165,10 +165,10 @@ export function buildVehicle(THREE, spec, near) {
     return sill;
   };
   const wall = (t, y, out = 0) => { const [x, z] = o.at(t), d = inset(y) - out; return [x * (1 - d / a), y, z * (1 - d / f)]; };
-  const R = spec.bus ? 0.03 : 0.07, crown = spec.bus ? 0 : 0.045, nw = near ? 6 : 2, ns = near ? 3 : 1, nt = near ? 3 : 1;
-  const ts = [...range(near ? 6 : 2, 0, o.front(a * 0.7)), ...range(near ? 8 : 3, o.front(a * 0.7), o.z(f * 0.8)), ...range(near ? 6 : 3, o.z(-f * 0.8), o.rear(a * 0.7)), ...range(near ? 5 : 1, o.rear(a * 0.7), 1),
-    ...range(near ? 10 : 3, o.z(f * 0.8), o.z(-f * 0.8)), o.z(cabinF), o.z(Math.max(cabinR, -f * 0.98))];
-  for (const w of spec.axles) for (const k of range(near ? 14 : 6, 0, Math.PI)) ts.push(o.z(w + Math.cos(k) * arch * 0.9999));
+  const R = spec.bus ? 0.03 : 0.07, crown = spec.bus ? 0 : 0.045, nw = near ? 6 : 1, ns = near ? 3 : 1, nt = near ? 3 : 1;
+  const ts = [...range(near ? 6 : 1, 0, o.front(a * 0.7)), ...range(near ? 8 : 2, o.front(a * 0.7), o.z(f * 0.8)), ...range(near ? 6 : 2, o.z(-f * 0.8), o.rear(a * 0.7)), ...range(near ? 5 : 1, o.rear(a * 0.7), 1),
+    ...range(near ? 10 : 1, o.z(f * 0.8), o.z(-f * 0.8)), o.z(cabinF), o.z(Math.max(cabinR, -f * 0.98))];
+  for (const w of spec.axles) for (const k of range(near ? 14 : 4, 0, Math.PI)) ts.push(o.z(w + Math.cos(k) * arch * 0.9999));
   const us = stations(ts), nj = nw + ns + nt;
   const inCabin = (t) => { const z = o.at(t)[1]; return z < cabinF - 0.02 && z > cabinR + 0.02; };
   m.grid(us.length - 1, nj, (i, j) => {
@@ -179,13 +179,14 @@ export function buildVehicle(THREE, spec, near) {
     if (j > nw + ns) { const w = (j - nw - ns) / nt; p[0] *= 1 - w; p[1] += crown * smooth((f - Math.abs(p[2])) / 0.5) * (1 - (1 - w) ** 2); }
     return p;
   }, (i, j) => (j >= nw + ns && inCabin((us[i] + us[i + 1]) / 2) ? null : [0xffffff, P.PAINTED]), { mirror: true, seam: true });
+  yield;
   // Wheel housings and floor.
-  for (const w of spec.axles) m.grid(near ? 10 : 5, 1, (i, j) => {
-    const k = (i / (near ? 10 : 5)) * Math.PI, z = w + Math.cos(k) * arch, y = Math.max(sill, tyre + Math.sin(k) * arch);
+  for (const w of spec.axles) m.grid(near ? 10 : 4, 1, (i, j) => {
+    const k = (i / (near ? 10 : 4)) * Math.PI, z = w + Math.cos(k) * arch, y = Math.max(sill, tyre + Math.sin(k) * arch);
     return [j ? wall(o.z(z), y)[0] : a - 0.45, y, z];
   }, [GAP, P.CABIN], { mirror: true });
-  for (const w of spec.axles) m.grid(near ? 10 : 5, 1, (i, j) => { // closes the housing behind the wheel
-    const k = (i / (near ? 10 : 5)) * Math.PI;
+  for (const w of spec.axles) m.grid(near ? 10 : 4, 1, (i, j) => { // closes the housing behind the wheel
+    const k = (i / (near ? 10 : 4)) * Math.PI;
     return [a - 0.45, j ? Math.max(sill, tyre + Math.sin(k) * arch) : sill, w + Math.cos(k) * arch];
   }, [GAP, P.CABIN], { mirror: true });
   const wheelAt = (z) => spec.axles.some((w) => Math.abs(z - w) < arch * 0.99);
@@ -221,6 +222,7 @@ export function buildVehicle(THREE, spec, near) {
   };
   plate(1, low + 0.2); plate(-1, spec.bus ? 0.62 : spec.rearPane ? 0.7 : 0.62);
 
+  yield;
   // ---- cabin
   const n2 = spec.square * 0.85, base = outline(a - 0.075, cabinF, cabinR, n2), roof = outline(a - 0.075 - spec.lean, spec.roof[0], spec.roof[1], n2);
   const pane = 0.87, yr = H - 0.075;
@@ -232,7 +234,7 @@ export function buildVehicle(THREE, spec, near) {
   };
   const windows = [[0, base.front((a - 0.075) * 0.86)], ...spec.panes.map(([p, q]) => [base.z(p), base.z(q)])];
   if (spec.rearPane) windows.push([base.rear((a - 0.075) * (spec.bus ? 0.8 : 0.82)), 1]);
-  const vs = stations([0, 1, ...windows.flat(), ...windows.flatMap(([p, q]) => range(near ? 5 : 1, p, q)), ...range(near ? 6 : 2, windows[0][1], windows[1][0]), ...(near ? range(8, windows.at(spec.rearPane ? -2 : -1)[1], spec.rearPane ? windows.at(-1)[0] : 1) : range(3, windows.at(spec.rearPane ? -2 : -1)[1], 1))]);
+  const vs = stations([0, 1, ...windows.flat(), ...windows.flatMap(([p, q]) => range(near ? 5 : 1, p, q)), ...range(near ? 6 : 2, windows[0][1], windows[1][0]), ...(near ? range(8, windows.at(spec.rearPane ? -2 : -1)[1], spec.rearPane ? windows.at(-1)[0] : 1) : range(2, windows.at(spec.rearPane ? -2 : -1)[1], 1))]);
   const isPane = (i) => { const t = (vs[i] + vs[i + 1]) / 2; return windows.findIndex(([p, q]) => t > p && t < q); };
   const heights = [0, 0.07, ...(near ? [0.27, 0.47, 0.67] : []), pane, 1], nh = heights.length - 1, curve = near ? 3 : 1, roofN = near ? 4 : 1;
   const cabin = (i, j) => {
@@ -249,23 +251,27 @@ export function buildVehicle(THREE, spec, near) {
     return j > 0 && j < nh - 1 && pillar(i) ? [GAP, P.GLOSSY] : [0xffffff, P.PAINTED];
   }, { mirror: true, seam: true });
 
+  yield;
   for (const s of [-1, 1]) for (const w of spec.axles) wheel(m, s, a - 0.02, w, tyre, near, spec.axles.indexOf(w) === 0);
+  yield;
   mirrors(m, spec, shell, windows, near);
   if (spec.bus) busDetails(m, spec, near);
   if (!near) return { body: m.geometry(THREE), glass: null };
 
   // ---- up close only
-  glass.grid(vs.length - 1, nc, cabin, (i, j) => (open(i, j) ? [PANE, spec.bus ? P.LIT : P.GLOSSY] : null), { mirror: true, seam: true });
+  glass.grid(vs.length - 1, nc, cabin, (i, j) => (open(i, j) ? [PANE, P.GLOSSY] : null), { mirror: true, seam: true });
   // The cabin seen from inside, through the windows.
   const inner = spec.bus ? P.LIT_CABIN : P.CABIN;
   m.grid(vs.length - 1, nc, (i, j) => { const p = cabin(i, j); return [p[0] * 0.985, p[1] - 0.012, p[2] * 0.995]; }, (i, j) => (open(i, j) ? null : [j < nh - 1 ? DASH : LINER, inner]), { mirror: true, inside: true });
-  const back = spec.bulkhead ?? cabinR + 0.12, tubW = W - 0.2, tubL = cabinF - back - 0.02, tubZ = (cabinF + back) / 2, floor = spec.bus ? 0.42 : sill + 0.14;
-  const tub = (x, z) => [x * (z < 0 && !spec.bulkhead && !spec.bus ? tubW - 0.5 : tubW) / 2, 0, tubZ + z * tubL / 2];
+  const back = spec.bulkhead ?? cabinR + 0.12, tubW = W - 0.2, tubL = cabinF - back - 0.02, tubZ = (cabinF + back) / 2, floor = spec.bus ? 1.06 : sill + 0.14; // the bus floor is only seen from above, so it can stay clear of the wheels
+  const tub = (x, z) => [x * (spec.bus || (z < 0 && !spec.bulkhead) ? tubW - (spec.bus ? 0.36 : 0.5) : tubW) / 2, 0, tubZ + z * tubL / 2];
   const corners = [[-1, 1], [1, 1], [1, -1], [-1, -1], [-1, 1]];
   m.grid(4, 1, (i, j) => { const p = tub(...corners[i]); p[1] = j ? spec.cowl - 0.03 : floor; return p; }, [DASH, inner], { inside: true });
   m.box(0, floor - 0.01, tubZ, tubW - 0.5, 0.02, tubL, [DASH, inner]);
   if (spec.bulkhead) m.box(0, 1.22, spec.bulkhead, W - 0.24, 1.7, 0.03, [LINER, P.CABIN], { top: 0.86 });
+  yield;
   interior(m, spec, floor, inner);
+  yield;
   shutLines(m, spec, { wall, top, bottom, o, strip });
   if (!spec.bus) for (const [x0, x1] of [[0.05, 0.5], [-0.5, -0.05]]) { // wipers, resting on the lower edge of the windscreen
     const rest = (x, s) => { const q = shell(base.front(Math.abs(x)), s, 0.02); return [Math.sign(x) * q[0], q[1], q[2]]; };
@@ -273,19 +279,20 @@ export function buildVehicle(THREE, spec, near) {
   }
   if (spec.rails) for (const s of [-1, 1]) m.bar([s * (a - 0.33), H + 0.035, spec.roof[0] - 0.35], [s * (a - 0.33), H + 0.035, spec.roof[1] + 0.3], 0.016, [PLASTIC, P.GLOSSY]);
   if (!spec.bus && spec.rearPane) m.box(0, H + 0.03, spec.roof[1] + 0.22, 0.035, 0.05, 0.15, [PLASTIC, P.GLOSSY], { top: 0.4, tilt: -0.03 }); // aerial
+  yield;
   return { body: m.geometry(THREE), glass: glass.geometry(THREE) };
 }
 
 /** Turned profile: tyre, rim and, up close, spokes with the brake disc behind them. */
 function wheel(m, s, outer, z, r, near, steered) {
-  const part = steered ? P.STEERED_WHEEL : P.WHEEL, n = near ? 24 : 10, rim = r * 0.68, w = r > 0.4 ? 0.28 : 0.21;
+  const part = steered ? P.STEERED_WHEEL : P.WHEEL, n = near ? 24 : 9, rim = r * 0.68, w = r > 0.4 ? 0.28 : 0.21;
   m.centre = [s * (outer - w / 2), r, z];
   const turn = (profile, look) => m.grid(n, profile.length - 1, (i, j) => {
     const k = (i / n) * 2 * Math.PI * -s, [q, x] = profile[j];
     return [s * (outer - x), r + Math.sin(k) * q, z + Math.cos(k) * q];
   }, look, { inside: false });
   if (!near) {
-    turn([[r, w], [r, 0.02], [rim, 0]], [RUBBER, part]);
+    turn([[r, 0.14], [r, 0.02], [rim, 0]], [RUBBER, part]);
     turn([[rim, 0], [0.001, 0.02]], (i) => [i % 2 ? ALLOY : DISC, part]);
   } else {
     turn([[r * 0.97, w], [r, w - 0.03], [r, 0.035], [r * 0.975, 0.012], [r * 0.88, 0], [rim * 1.04, 0.008], [rim, 0.018]], [RUBBER, part]);
@@ -362,7 +369,7 @@ function interior(m, spec, floor, look) {
   if (spec.bus) {
     for (let z = 3.6, k = 0; z > -5.4; z -= 0.82, k++) for (const s of [-1, 1]) {
       if (s < 0 && Math.abs(z) < 0.8) continue; // room at the middle door
-      for (const x of [0.42, 0.88]) { chair(s * x, z, 1.0, 0.42); if ((k * 7 + s * 3 + Math.round(x * 10)) % 5 === 0) person(s * x, z, 1.02, false); }
+      for (const x of [0.42, 0.88]) { chair(s * x, z, 1.22, 0.42); if ((k * 7 + s * 3 + Math.round(x * 10)) % 5 === 0) person(s * x, z, 1.24, false); }
     }
     for (const z of [2.4, 0.4, -1.8, -4]) for (const s of [-1, 1]) m.bar([s * 0.2, floor, z], [s * 0.2, 2.85, z], 0.018, [0xe0b020, look]);
   } else chair(-x0, z0, hip);
@@ -370,9 +377,9 @@ function interior(m, spec, floor, look) {
   person(x0, z0, hip, true);
   if (!spec.bus && !spec.bulkhead) { m.box(0, hip - 0.1, z0 - 0.88, spec.W - 0.5, 0.18, 0.5, seat); m.box(0, hip + 0.25, z0 - 1.16, spec.W - 0.55, 0.62, 0.14, seat, { top: 0.95 }); }
   // Dashboard and steering wheel.
-  const dz = spec.bus ? 5.55 : z0 + 0.78, dy = hip + 0.3;
+  const dz = spec.bus ? 5.4 : z0 + 0.78, dy = hip + 0.3;
   if (!spec.bus) m.box(0, dy - 0.12, dz + 0.1, spec.W - 0.24, 0.34, 0.4, [DASH, look], { top: 0.9 });
-  else m.box(x0 - 0.1, dy - 0.1, dz, 1.1, 0.4, 0.4, [DASH, look], { top: 0.9 });
+  else m.box(x0 - 0.15, dy - 0.1, dz, 0.9, 0.4, 0.4, [DASH, look], { top: 0.9 });
   const wz = z0 + 0.46, n = 14, tilt = 0.4, ring = spec.bus ? 0.23 : 0.18;
   m.grid(n, 4, (i, j) => {
     const k = (i / n) * 2 * Math.PI, q = (j / 4) * 2 * Math.PI, rr = ring + 0.015 * Math.cos(q), y = Math.sin(k) * rr;

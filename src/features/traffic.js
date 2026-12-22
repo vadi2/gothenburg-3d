@@ -26,7 +26,7 @@ const ACCEL = 2.2, BRAKE = 3, MIN_GAP = 2;
 const LANE_CAPACITY_GAP = 14;            // metres kept free around a newly placed vehicle
 const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-details.js
 const BUILD_BUDGET_MS = 6;               // per frame, while the lane network is being built
-const NEAR = 42, MAX_NEAR = 48;           // metres within which vehicles get their detailed model, and how many at most
+const NEAR = { standard: 42, cinematic: 110 }, MAX_NEAR = 48; // metres within which vehicles get their detailed model, and how many of a type
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
 const TYPES = Object.entries({ hatch: 0.42, estate: 0.42, van: 0.16, bus: 0 }).map(([name, share]) => {
@@ -48,6 +48,7 @@ export default {
     let net = null;
     const building = buildNetwork(segments, points);
     const fleet = createFleet(ctx);
+    let details = fleet.details();
     const vehicles = [];
     let time = 0, lampTime = 0;
 
@@ -428,6 +429,10 @@ export default {
         if (!net) return;
         ctx.stats.trafficLanes = net.lanes.length;
         ctx.mark('traffic');
+      }
+      if (details) {
+        const until = performance.now() + BUILD_BUDGET_MS / 2;
+        while (details && performance.now() < until) if (details.next().done) details = null;
       }
       time += dt;
       const jumped = updateFocus();
@@ -950,7 +955,7 @@ function vehicleShader(material, night, glass) {
           vLamp = vec3(1.0, 0.4, 0.03) * (on ? 0.5 + 0.7 * uNight : 0.0); vColor.rgb *= on ? 2.0 : 0.35;
         }
         if (P == P_LIT) vLamp = (color.r > 0.5 ? vec3(1.0, 0.45, 0.05) : vec3(0.5, 0.42, 0.28)) * uNight;
-        if (P == P_LIT_CABIN) vLamp = (color.rgb + 0.04) * vec3(1.0, 0.86, 0.6) * uNight;
+        if (P == P_LIT_CABIN) vLamp = (2.2 * color.rgb + 0.06) * vec3(1.0, 0.86, 0.6) * uNight;
         float who = fract(looks + hub.x * 0.37 + hub.z * 0.231);
         if (P == P_SHIRT) {
           float k = fract(who * 37.0);
@@ -1010,18 +1015,24 @@ function createFleet(ctx) {
     all.push(m);
     return m;
   };
-  const models = new Map();
-  for (const type of TYPES) {
-    const far = buildVehicle(THREE, type.spec, false), near = buildVehicle(THREE, type.spec, true);
-    models.set(type, {
-      far: [mesh(`traffic-${type.name}`, far.body, paint, MAX_VEHICLES)],
-      near: [mesh(`traffic-${type.name}-near`, near.body, paint, MAX_NEAR), mesh(`traffic-${type.name}-glass`, near.glass, pane, MAX_NEAR)],
-    });
-  }
+  const models = new Map(), reach = NEAR[ctx.quality] ?? NEAR.standard;
+  const finish = (steps) => { for (;;) { const s = steps.next(); if (s.done) return s.value; } };
+  for (const type of TYPES) models.set(type, { far: [mesh(`traffic-${type.name}`, finish(buildVehicle(THREE, type.spec, false)).body, paint, MAX_VEHICLES)], near: null });
   const beams = createBeams(ctx);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ');
   const pos = new THREE.Vector3(), size = new THREE.Vector3(), shift = new THREE.Matrix4();
   return {
+    /** The detailed models. Made in slices once the game runs; until then the simple ones are used everywhere. */
+    * details() {
+      for (const type of TYPES) {
+        const { body, glass } = yield* buildVehicle(THREE, type.spec, true);
+        const near = [mesh(`traffic-${type.name}-near`, body, paint, MAX_NEAR), mesh(`traffic-${type.name}-glass`, glass, pane, MAX_NEAR)];
+        yield;
+        // The glass is a new shader: have it ready before the first frame that needs it.
+        ctx.renderer.compileAsync(near[1], ctx.camera, ctx.scene).then(() => { models.get(type).near = near; });
+        yield;
+      }
+    },
     draw(vehicles) {
       for (const m of all) m.count = 0;
       const dark = beams.visible = night.value > 0.05, eye = ctx.camera.position;
@@ -1029,7 +1040,7 @@ function createFleet(ctx) {
       beams.count = 0;
       for (const v of vehicles) {
         const { near, far } = models.get(v.type);
-        const close = Math.hypot(v.x - eye.x, v.y - eye.y, v.z - eye.z) < NEAR + v.type.length / 2 && near[0].count < MAX_NEAR;
+        const close = near && Math.hypot(v.x - eye.x, v.y - eye.y, v.z - eye.z) < reach + v.type.length / 2 && near[0].count < MAX_NEAR;
         R.set(v.pitch, v.heading, v.tilt);
         M.compose(pos.set(v.x, v.y, v.z), Q.setFromEuler(R), size.setScalar(Math.max(v.grow, 0.01)));
         for (const m of close ? near : far) {
