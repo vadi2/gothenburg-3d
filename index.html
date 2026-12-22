@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cykla genom Göteborg — ride a bike through Gothenburg</title>
   <link rel="stylesheet" href="/src/ui/style.css" />
+  <!-- Start the city data while the script is still downloading (list: LAYERS in src/core/context.js). -->
+  <link rel="preload" href="/data/buildings.bin" as="fetch" crossorigin />
+  <link rel="preload" href="/data/roads.bin" as="fetch" crossorigin />
+  <link rel="preload" href="/data/water.bin" as="fetch" crossorigin />
+  <link rel="preload" href="/data/landuse.bin" as="fetch" crossorigin />
+  <link rel="preload" href="/data/furniture.bin" as="fetch" crossorigin />
+  <link rel="preload" href="/data/meta.json" as="fetch" crossorigin />
 </head>
 <body>
   <canvas id="c"></canvas>

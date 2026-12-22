@@ -1,5 +1,5 @@
 // Göta älv, canals (Vallgraven), ponds. Water blocks the bike except on bridges.
-import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
+import { flatToXZArray, triangulateRings, buildRibbons, flatNormals } from '../core/geo.js';
 
 export default {
   name: 'water',
@@ -19,7 +19,7 @@ export default {
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.computeVertexNormals();
+    g.setAttribute('normal', new THREE.BufferAttribute(flatNormals(g.attributes.position.array), 3));
     const mat = new THREE.MeshPhongMaterial({ color: blue, shininess: 80, specular: '#9fb8c8' });
     const mesh = new THREE.Mesh(g, mat);
     mesh.name = 'water';

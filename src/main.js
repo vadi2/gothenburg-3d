@@ -116,6 +116,8 @@ async function boot() {
       // Yield so the loading bar repaints between heavy features.
       await new Promise((r) => setTimeout(r, 0));
       await f.init(ctx);
+      // Submit this feature's shaders now, so they link in parallel while the next feature builds.
+      renderer.compile(scene, camera);
     } catch (err) {
       // One broken feature must not take the whole city down.
       console.error(`[feature ${f.name}]`, err);
@@ -139,11 +141,11 @@ window.__game.player = player;
 
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
-  if (ctx.mode !== 'loading') {
-    updateFly(dt);
-    ctx._update(dt);
-    updateHud(dt);
-  }
+  // The loading screen is opaque: drawing the half-built city behind it only slows the load.
+  if (ctx.mode === 'loading') return;
+  updateFly(dt);
+  ctx._update(dt);
+  updateHud(dt);
   renderer.render(scene, camera);
 });
 
