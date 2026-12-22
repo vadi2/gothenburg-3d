@@ -20,13 +20,16 @@ env:
 
 jobs:
   # One job for everything: with many PRs at once, each extra job repeats the setup and waits for a free machine.
+  # It fails if any test fails. Branch protection requires this name and the ones under "report".
   test:
-    name: Build + test
+    name: Build + smoke
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
       contents: read
       actions: read
+    outputs:
+      passed: ${{ steps.tests.outputs.passed }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -43,6 +46,7 @@ jobs:
           npm install -g "playwright@$PLAYWRIGHT_VERSION"
           playwright install --only-shell chromium
       - name: Run every test in tests/
+        id: tests
         run: node tests/run-all.mjs
       - name: Upload screenshots and reports
         if: ${{ !cancelled() }}
@@ -84,6 +88,26 @@ jobs:
         if: github.ref == 'refs/heads/main'
         with:
           path: site
+
+  # The other checks branch protection asks for by name. They pass on the result of their own test.
+  report:
+    name: Test ${{ matrix.test }}
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [city, bike-share-docks, touch-controls]
+    steps:
+      - name: Look up the result from "Build + smoke"
+        env:
+          PASSED: ${{ needs.test.outputs.passed }}
+          TEST: ${{ matrix.test }}
+        run: |
+          echo "Passed: ${PASSED:-none}"
+          case " $PASSED " in *" $TEST "*) ;; *) echo "::error::$TEST did not pass, see the log of Build + smoke"; exit 1 ;; esac
 
   deploy:
     name: Deploy to GitHub Pages

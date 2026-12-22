@@ -46,4 +46,6 @@ console.log(`\n${results.map((r) => `${r.ok ? 'ok  ' : 'FAIL'} ${r.test} (${r.se
 if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Tests\n\n| Test | Result | Seconds |\n|---|---|--:|\n${results.map((r) => `| ${r.test} | ${r.ok ? 'passed' : '**failed**'} | ${r.seconds} |`).join('\n')}\n\n`);
 }
+// Read by the workflow's report jobs.
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed=${results.filter((r) => r.ok).map((r) => r.test).join(' ')}\n`);
 process.exit(results.every((r) => r.ok) ? 0 : 1);
