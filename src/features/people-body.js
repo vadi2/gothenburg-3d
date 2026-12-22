@@ -10,6 +10,7 @@ export const F_PACK = 4, F_HAT = 8, F_UMBRELLA = 16, F_RUG = 32; // bits in aLoo
 export const HAIR = { SHORT: 0, SWEPT: 1, BOB: 2, LONG: 3, BUN: 4, TAIL: 5, CROPPED: 6 };
 export const TOP = { TEE: 0, SWEATER: 1, OPEN: 2, HOODIE: 3, COAT: 4 };
 export const LEGS_IN = { JEANS: 0, TROUSERS: 1, SHORTS: 2, SKIRT: 3 };
+const ANY_SHORT = 7; // further away one shape does for all hair that is not a bob, long or cropped
 const SWING = 0.42; // leg swing (rad) that matches a stride of 1.42 m
 
 // ---------- Shape of the head: [y, half width, front, back, z of the centre]
@@ -42,7 +43,7 @@ function relief(x, y) {
 
 // Lower edge of the hair by angle from the front (degrees), thickness on top and at the sides.
 const HAIRLINE = {
-  short: [[0, 1.742], [35, 1.738], [52, 1.705], [70, 1.692], [80, 1.655], [92, 1.668], [112, 1.65], [135, 1.6], [180, 1.572]],
+  short: [[0, 1.742], [35, 1.738], [52, 1.705], [70, 1.692], [80, 1.655], [92, 1.668], [108, 1.64], [124, 1.598], [145, 1.586], [180, 1.584]],
   bob: [[0, 1.735], [28, 1.728], [46, 1.67], [58, 1.565], [90, 1.545], [180, 1.53]],
   long: [[0, 1.741], [30, 1.733], [46, 1.67], [58, 1.55], [78, 1.475], [115, 1.41], [180, 1.35]],
   tied: [[0, 1.746], [40, 1.728], [58, 1.7], [76, 1.682], [92, 1.668], [115, 1.645], [140, 1.61], [180, 1.588]],
@@ -100,7 +101,7 @@ export function bodyGeometry(THREE, level) {
 
   // ---- Hair: a shell over the skull, down to the hairline, that hangs freely below it.
   function hair(line, style, { top, side, hang = 0, fringe = 0, back = 0 }) {
-    const C = close ? 26 : fine ? 12 : 6, R = close ? 10 : fine ? 6 : 4;
+    const C = close ? 26 : fine ? 12 : 6, R = close ? 10 : fine ? 6 : 3;
     skin(R, C, (r, c) => {
       const a = ((c + 0.5) / C) * Math.PI * 2, s = Math.sin(a), deg = Math.abs(Math.atan2(Math.cos(a), s)) * 180 / Math.PI;
       const edge = hairline(line, deg), t = r / (R - 1), crown = 1.788, k = Math.sin(t * Math.PI / 2);
@@ -112,14 +113,16 @@ export function bodyGeometry(THREE, level) {
       return [Math.cos(a) * rx * (r === R - 1 ? 0.02 : m), y + th * k * 0.9, cz + s * (s > 0 ? front : rear) * (r === R - 1 ? 0.02 : m) - lean];
     }, 5, 3, -1 - style);
   }
-  hair(HAIRLINE.short, HAIR.SHORT, { top: 0.018, side: 0.007 });
-  hair(HAIRLINE.short, HAIR.SWEPT, { top: 0.034, side: 0.012, fringe: 0.012 });
+  if (close) {
+    hair(HAIRLINE.short, HAIR.SHORT, { top: 0.018, side: 0.007 });
+    hair(HAIRLINE.short, HAIR.SWEPT, { top: 0.034, side: 0.012, fringe: 0.012 });
+    for (const style of [HAIR.BUN, HAIR.TAIL]) hair(HAIRLINE.tied, style, { top: 0.011, side: 0.006 });
+  } else hair(HAIRLINE.short, ANY_SHORT, { top: 0.02, side: 0.01 });
   hair(HAIRLINE.bob, HAIR.BOB, { top: 0.022, side: 0.019, hang: 1.645 });
   hair(HAIRLINE.long, HAIR.LONG, { top: 0.02, side: 0.015, hang: 1.65, back: 0.22 });
-  for (const style of [HAIR.BUN, HAIR.TAIL]) hair(HAIRLINE.tied, style, { top: 0.011, side: 0.006 });
-  const B = close ? 10 : 6;
-  loft([[1.69, E, E, E, 0, -0.118], [1.7, 0.024, 0.024, 0.026, 0, -0.12], [1.725, 0.038, 0.034, 0.036, 0, -0.122], [1.75, 0.032, 0.03, 0.03, 0, -0.12], [1.768, E, E, E, 0, -0.115]], B, 5, 3, -1 - HAIR.BUN);
-  loft([[1.44, E, E, E, 0, -0.15], [1.48, 0.016, 0.013, 0.013, 0, -0.15], [1.58, 0.027, 0.02, 0.022, 0, -0.152], [1.67, 0.024, 0.02, 0.022, 0, -0.142], [1.7, 0.013, 0.014, 0.014, 0, -0.115], [1.71, E, E, E, 0, -0.1]], B, 5, 3, -1 - HAIR.TAIL);
+  const B = close ? 10 : fine ? 6 : 3, few = (rings) => (fine ? rings : [rings[0], rings[rings.length >> 1], rings[rings.length - 1]]);
+  loft(few([[1.69, E, E, E, 0, -0.118], [1.7, 0.024, 0.024, 0.026, 0, -0.12], [1.725, 0.038, 0.034, 0.036, 0, -0.122], [1.75, 0.032, 0.03, 0.03, 0, -0.12], [1.768, E, E, E, 0, -0.115]]), B, 5, 3, -1 - HAIR.BUN);
+  loft(few([[1.44, E, E, E, 0, -0.15], [1.48, 0.016, 0.013, 0.013, 0, -0.15], [1.58, 0.027, 0.02, 0.022, 0, -0.152], [1.67, 0.024, 0.02, 0.022, 0, -0.142], [1.7, 0.013, 0.014, 0.014, 0, -0.115], [1.71, E, E, E, 0, -0.1]]), B, 5, 3, -1 - HAIR.TAIL);
   // Beanie, with a turned-up edge.
   loft(fine
     ? [[1.678, 0.083, 0.106, 0.112], [1.682, 0.0885, 0.111, 0.117], [1.715, 0.0885, 0.11, 0.117], [1.72, 0.084, 0.105, 0.112], [1.75, 0.078, 0.094, 0.104], [1.782, 0.059, 0.069, 0.082], [1.803, 0.03, 0.034, 0.044, 0, -0.004], [1.811, E, E, E, 0, -0.006]]
@@ -166,9 +169,9 @@ export function bodyGeometry(THREE, level) {
   }, 0, 5, F_PACK);
 
   // ---- Umbrella, held in the left hand: canopy (outside, inside) and handle.
-  const U = fine ? 8 : 6, dome = [[1.9, 0.5, 0.5, 0.5, 0.12, 0.08], [2.02, 0.36, 0.36, 0.36, 0.12, 0.08], [2.09, 0.18, 0.18, 0.18, 0.12, 0.08], [2.11, E, E, E, 0.12, 0.08]];
+  const U = fine ? 8 : 6, dome = [[1.9, 0.5, 0.5, 0.5, 0.12, 0.08], [2.02, 0.36, 0.36, 0.36, 0.12, 0.08], [2.09, 0.18, 0.18, 0.18, 0.12, 0.08], [2.11, E, E, E, 0.12, 0.08]].filter((_, i) => fine || i !== 2);
   loft(dome, U, 8, 8, F_UMBRELLA);
-  loft(dome.map(([y, ...o]) => [y - 0.01, ...o]).reverse(), U, 8, 8, F_UMBRELLA);
+  if (fine) loft(dome.map(([y, ...o]) => [y - 0.01, ...o]).reverse(), U, 8, 8, F_UMBRELLA);
   if (fine) loft([[1.2, 0.012, 0.012, 0.012, 0.208, 0.27], [2.16, 0.007, 0.007, 0.007, 0.12, 0.08]], 4, 8, 4, F_UMBRELLA);
 
   // ---- Striped picnic rug, 1.8 x 1.7 m, spread around the origin.
@@ -230,6 +233,7 @@ void pplPose(inout vec3 p, inout vec3 n) {
   if (worn > 0.5) on = on && mod(floor(aLook.x / worn), 2.0) > 0.5 && (worn < 15.5 || uWet > 0.5);
   else if (worn < -19.5) on = on && abs(legs + worn + 20.0) < 0.5;
   else if (worn < -9.5) on = on && abs(top + worn + 10.0) < 0.5;
+  else if (worn < -7.5) on = on && (aBody.z < 1.5 || (aBody.z > 3.5 && aBody.z < 5.5));
   else if (worn < -0.5) on = on && abs(aBody.z + worn + 1.0) < 0.5;
   if (!on) { p = vec3(0.0, 1.2, 0.0); return; }
   bool umbrella = uWet > 0.5 && aLook.x >= 16.0;
@@ -322,12 +326,14 @@ vec3 pplDye(float x) { return 0.5 + 0.5 * cos(6.2831 * (fract(x) + vec3(0.0, 0.3
 /** Colour by slot; other: the colour that shows next to it (shirt under a jacket, skin next to cloth, hair on the head). */
 vec3 pplColor(vec3 rest, out vec3 other) {
   float s = aPart.y, seed = aAnim.w, legs = floor(aBody.w / 8.0), top = aBody.w - 8.0 * legs;
-  vec3 skin = pplUnpack(aCol.z);
+  vec3 skin = s < 2.5 || abs(s - 7.0) < 0.5 ? pplUnpack(aCol.z) : vec3(0.0);
   other = skin;
   if (s < 0.5) { // short sleeves end above the elbow
-    vec3 c = pplUnpack(aCol.x), shirt = fract(seed * 5.3) < 0.55 ? vec3(0.62, 0.6, 0.56) : fract(seed * 5.3) < 0.8 ? vec3(0.03, 0.035, 0.045) : pplDye(seed * 1.7) * 0.25 + 0.05;
+    vec3 c = pplUnpack(aCol.x);
+#ifdef PEOPLE_DETAIL
+    vec3 shirt = fract(seed * 5.3) < 0.55 ? vec3(0.62, 0.6, 0.56) : fract(seed * 5.3) < 0.8 ? vec3(0.03, 0.035, 0.045) : pplDye(seed * 1.7) * 0.25 + 0.05;
     if (top > 1.5) other = shirt;
-#ifndef PEOPLE_DETAIL
+#else
     if (top < 0.5 && aPart.x > 2.5 && rest.y < 1.2) return skin;
 #endif
     return c;
@@ -336,7 +342,12 @@ vec3 pplColor(vec3 rest, out vec3 other) {
   if (s < 1.5 && rest.y < 0.5 && legs > 1.5 && aPart.x < 2.5) return legs < 2.5 ? skin : vec3(0.02);
 #endif
   if (s < 1.5) return pplUnpack(aCol.y);
-  if (s < 2.5) { other = pplUnpack(aCol.w); return skin; }
+  if (s < 2.5) {
+#ifdef PEOPLE_DETAIL
+    other = pplUnpack(aCol.w);
+#endif
+    return skin;
+  }
   if (s < 3.5) return pplUnpack(aCol.w);
   float shoe = fract(seed * 13.7);
   if (s < 4.5) return shoe < 0.35 ? vec3(0.6, 0.59, 0.56) : shoe < 0.75 ? vec3(0.02, 0.019, 0.02) : vec3(0.13, 0.065, 0.032);
@@ -391,7 +402,7 @@ float pplFolds(vec3 p, float slot, float seed) {
     float knee = pplB(p.y - 0.47, 0.07), hem = pplB(p.y - 0.09, 0.06), hip = pplB(p.y - 0.82, 0.06);
     return 0.009 * big + (0.006 * knee + 0.007 * hem + 0.005 * hip) * sin(p.y * 150.0 + 8.0 * big + p.x * 60.0 * hip);
   }
-  return slot < 6.5 && slot > 5.5 ? 0.0025 * sin(atan(p.x, p.z) * 70.0) : 0.0; // ribs of the hat
+  return slot < 6.5 && slot > 5.5 ? 0.0025 * sin(atan(p.x, p.z) * 44.0) * (1.0 - smoothstep(1.735, 1.785, p.y)) : 0.0; // ribs of the hat
 }
 vec3 pplFace(vec3 skin, vec3 hair, vec3 p, float f, float cropped, float seed) {
   vec3 c = skin;
