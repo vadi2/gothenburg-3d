@@ -10,10 +10,11 @@ import { SunLight } from 'three/addons/lights/SunLight.js';
 import { SunLightShadow } from 'three/addons/lights/SunLightShadow.js';
 import { SHADOW_LAYER, apparentSize } from './perf-instances.js';
 
-// map: texels per cascade; near, far: m, end of each cascade at street level; radius: texels, blur of the edges
+// map: texels per cascade; near, far: m, end of each cascade at street level; radius: texels, blur of the edges;
+// samples: lookups per pixel (three.js does 5, which turns to grain when each covers more than a texel)
 const LEVELS = {
-  standard: { map: 1536, near: 25, far: 150, radius: 1.5 },
-  cinematic: { map: 4096, near: 45, far: 400, radius: 2.5 },
+  standard: { map: 1536, near: 25, far: 150, radius: 1.5, samples: 5 },
+  cinematic: { map: 4096, near: 45, far: 400, radius: 2.5, samples: 16 },
 };
 const FADE = [0.15, 0.25];   // part of each cascade that blends into the next one, or into no shadow
 const AIR = 30;              // m above the ground from which the map is reused between frames
@@ -131,6 +132,13 @@ const LOOKUP = '( directLight.visible && receiveShadow ) ? getSunShadow(';
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin
   .replace(LOOKUP, '( directLight.visible && receiveShadow && sunLightShadow.shadowIntensity > 0.0 && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getSunShadow(');
 
+const FIVE_SAMPLES = /shadow = \(\s*texture\( shadowMap[\s\S]*?\) \* 0\.2;/;
+const useSamples = (n) => {
+  THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace(FIVE_SAMPLES, `
+    for ( int i = 0; i < ${n}; i ++ ) shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, ${n}, phi ) * radius, shadowCoord.z ) );
+    shadow = ( shadow - 1.0 ) / ${n}.0; // it starts at 1`);
+};
+
 const swapped = new WeakMap(); // ctx -> { src, sun }
 
 /** Swap the light. Every shader depends on it, so do this before features compile theirs, or all of them are built twice. */
@@ -141,10 +149,11 @@ export function swapSun(ctx) {
   sun.name = 'sun';
   sun.castShadow = true;
   sun.shadow = new RideShadow();
-  const { map, near, far, radius } = LEVELS[ctx.quality];
+  const { map, near, far, radius, samples } = LEVELS[ctx.quality];
   const size = Math.min(map, ctx.renderer.capabilities.maxTextureSize / 2); // both cascades share one texture
   sun.shadow.mapSize.set(size, size);
   Object.assign(sun.shadow, { near, far, radius });
+  if (samples !== 5) useSamples(samples);
   src.parent.add(sun);
   src.removeFromParent();
   src.shadow.dispose();
