@@ -107,6 +107,15 @@ try {
   });
   check(pass.near === 1 && pass.gone === 0, 'a passing car gets a voice and loses it', JSON.stringify(pass));
 
+  const wet = await page.evaluate(async () => {
+    const { ctx } = __game, level = async () => { const d = new Float32Array(8192); let s = 0; for (let i = 0; i < 6; i++) { await new Promise((r) => setTimeout(r, 170)); an.getFloatTimeDomainData(d); for (const v of d) s += v * v; } return 10 * Math.log10(s / 6 / 8192); };
+    __game.player.autopilot = { throttle: 0 }; __game.land(-1650, 2700);
+    await new Promise((r) => setTimeout(r, 1500)); const dry = await level();
+    ctx.sky.setRain(true); await new Promise((r) => setTimeout(r, 2000)); const rain = await level(); ctx.sky.setRain(false);
+    return { dry, rain };
+  });
+  check(wet.rain > wet.dry + 2, 'rain is heard', JSON.stringify(wet));
+
   await page.keyboard.press('Minus'); await page.keyboard.press('Minus');
   await page.keyboard.press('KeyM');
   await page.waitForFunction(() => __game.ctx.audio.context.state === 'suspended', null, { timeout: 5000 });

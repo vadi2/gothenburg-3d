@@ -251,6 +251,19 @@ export function createSynth(ac, random = Math.random) {
     return { level, pan, tone };
   });
 
+  const rain = () => once('rain', () => {
+    const src = loop(once('rainfall', () => buffer(7, 1, (d) => { // a soft bed plus single drops on leaves, stone and helmet
+      const T = d.length / rate;
+      whiten(d, 0.16); band(d, 700, 3800);
+      for (let n = 0; n < T * 260; n++) strike(d, rand(0, T), 0.01 + 0.09 * random() ** 5, rand(900, 3400), rand(0.0008, 0.003));
+      normalise(d);
+    }, HALF)));
+    const level = gainNode(0), left = panner(-0.6), right = panner(0.6), late = ac.createDelay(0.1);
+    late.delayTime.value = 0.053; // the same drops, a little later on the other side: wide without a second loop
+    chain(src, left, level, master); chain(src, late, right, level);
+    return { level };
+  });
+
   // ---------- Small mechanical sounds
   const click = () => once('click', () => buffer(0.012, 1, (d) => {
     strike(d, 0, 0.55, 2300, 0.0016);
@@ -359,8 +372,8 @@ export function createSynth(ac, random = Math.random) {
       glide(w.rush.frequency, (420 + 620 * k) * (0.8 + 0.2 * gust)); glide(w.rushGain.gain, (0.008 + 0.2 * k ** 2) * gust);
     },
 
-    /** surface: a key of SURFACES. Fades from one surface to the next within about 0.15 s. */
-    setTyres(surface, speed) {
+    /** surface: a key of SURFACES. Fades from one surface to the next within about 0.15 s. wet 0..1: hissier in the rain. */
+    setTyres(surface, speed, wet = 0) {
       const t = tyres(), { level, cutoff } = SURFACES[surface], now = ac.currentTime;
       if (surface !== t.surface) {
         if (t.src) { t.fade.gain.setTargetAtTime(0, now, 0.05); t.src.stop(now + 0.5); }
@@ -372,8 +385,8 @@ export function createSynth(ac, random = Math.random) {
       }
       // Not quite proportional: a real tyre knocks more often at speed but hardly at a higher pitch.
       glide(t.src.playbackRate, clamp((speed / V0) ** 0.7, 0.3, 2.1), 0.08);
-      glide(t.level.gain, level * Math.min(1.6, (speed / 8.5) ** 1.2), 0.08);
-      glide(t.tone.frequency, cutoff * (0.55 + 0.45 * Math.min(1.3, speed / 8.5)), 0.08);
+      glide(t.level.gain, level * (1 + 0.25 * wet) * Math.min(1.6, (speed / 8.5) ** 1.2), 0.08);
+      glide(t.tone.frequency, cutoff * (1 + 0.7 * wet) * (0.55 + 0.45 * Math.min(1.3, speed / 8.5)), 0.08);
     },
 
     /** amount 0..1 */
@@ -384,12 +397,13 @@ export function createSynth(ac, random = Math.random) {
       glide(b.tone.frequency, 1000 + 70 * speed);
     },
 
-    /** hum, leaves, water 0..1; pans -1..1; muffle 0..1 (distance, e.g. in the fly-over). */
-    setAmbience({ hum = 0, humPan = 0, leaves = 0, water = 0, waterPan = 0, muffle = 0 }) {
+    /** hum, leaves, water, rain 0..1; pans -1..1; muffle 0..1 (distance, e.g. in the fly-over). */
+    setAmbience({ hum = 0, humPan = 0, leaves = 0, water = 0, waterPan = 0, rain: wet = 0, muffle = 0 }) {
       const a = ambience();
       glide(a.hum.gain, 0.2 * hum, 0.6); glide(a.humPan.pan, clamp(humPan, -1, 1), 0.4);
       glide(a.humTone.frequency, 200 + 330 * hum * (1 - muffle), 0.6);
       glide(a.leaves.gain, 0.02 * leaves, 0.5);
+      if (wet > 0 || cache.rain) glide(rain().level.gain, 0.22 * wet, 0.8);
       if (water > 0.01 || cache.lapping) {
         const w = lapping();
         glide(w.level.gain, 0.5 * water, 0.4); glide(w.pan.pan, clamp(waterPan, -1, 1), 0.25);
@@ -466,7 +480,7 @@ export function createSynth(ac, random = Math.random) {
       const out = spot(where), base = rand(780, 900), strikes = random() < 0.65 ? 2 : random() < 0.5 ? 1 : 3, gap = rand(0.22, 0.32);
       for (let n = 0; n < strikes; n++) {
         const t = ac.currentTime + 0.03 + n * gap, hit = rand(0.8, 1);
-        for (const [ratio, level, decay] of [[1, 0.17, 1.2], [2.01, 0.09, 0.8], [2.77, 0.06, 0.5], [5.42, 0.018, 0.2]]) {
+        for (const [ratio, level, decay] of [[1, 0.26, 1.2], [2.01, 0.14, 0.8], [2.77, 0.09, 0.5], [5.42, 0.025, 0.2]]) {
           const o = ac.createOscillator(), g = gainNode(0);
           o.frequency.value = base * ratio;
           g.gain.setValueAtTime(0, t);

@@ -31,6 +31,8 @@ const CASES = [
   ['hum-street', 5, 's.setAmbience({ hum: 1 })', { from: 2, lufs: [-42, -30] }],
   ['hum-park', 5, 's.setAmbience({ hum: 0.15, leaves: 1 })', { from: 2, lufs: [-52, -36] }],
   ['water', 13, 's.setAmbience({ water: 1, waterPan: -0.5 })', { from: 2, lufs: [-40, -28] }],
+  ['rain', 6, 's.setAmbience({ rain: 1 })', { from: 3, lufs: [-40, -28] }],
+  ['mix-cruise-rain', 6, 's.setWind(8.5); s.setTyres("asphalt", 8.5, 1); s.setAmbience({ hum: 0.8, rain: 1 });', { from: 3, lufs: [-28, -20] }],
   ['freewheel-8.5', 2, 'for (let t = 0.01; t < 1.95; t += 1 / (8.5 * 8.43)) s.tick(t)', { from: 0, lufs: [-44, -30] }],
   ['freewheel-2', 2, 'for (let t = 0.01; t < 1.95; t += 1 / (2 * 8.43)) s.tick(t)', { peak: [-30, -14] }],
   ['crash', 1, 's.crash(1)', { peak: [-14, -5], silentEnd: true }],
@@ -66,8 +68,8 @@ try {
   page.on('pageerror', (e) => { console.error(String(e)); failed++; });
   await page.goto(`http://localhost:${vite.httpServer.address().port}/credits.html`); // any page that is not the game
   await page.addScriptTag({ content: `window.measure = ${measure}; window.kWeight = ${kWeight}; window.renderCase = ${renderCase};` });
-  const rows = await Promise.all(CASES.map(async ([name, seconds, code, want], i) => {
-    const r = await page.evaluate(([...a]) => renderCase(...a), [seconds, code, want, 1000 + i]);
+  const rows = await Promise.all(CASES.map(async ([name, seconds, code, want]) => {
+    const r = await page.evaluate(([...a]) => renderCase(...a), [seconds, code, want, [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)]);
     writeFileSync(`${out}/${name}.wav`, Buffer.from(r.wav, 'base64'));
     delete r.wav;
     const bad = [];

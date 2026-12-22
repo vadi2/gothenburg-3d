@@ -8,8 +8,9 @@
 //   ctx.audio?.tramBell(x, z)  - ring a bell at a world position. After the first call, or when ctx.trams exists,
 //                                the random ambient bells stop.
 //   ctx.audio?.gull(x, z)
-// It listens to moving things in `ctx.trams.list`, `ctx.boats.list` and `ctx.traffic.list` (or `ctx.cars.list`)
+// It listens to moving things in `ctx.trams.list`, `ctx.boats.moving` and `ctx.traffic.list` (or `ctx.cars.list`)
 // if a feature provides them: arrays of { x, z, speed, state? }, where state 'away' means not in the world.
+// `ctx.sky` adds rain, and at night the birds go quiet and the traffic thins out.
 //
 // The instruments are in src/audio/synth.js; `node tests/audio.mjs` measures them.
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
@@ -35,7 +36,7 @@ const TRAM_NOISE = 0.12;
 const HUM_RANGE = 320, WATER_RANGE = 90, GULL_RANGE = 250, BELL_MIN = 60, BELL_RANGE = 450; // m
 // Moving things: how many can sound at once, how far they carry, and how loud they are close by.
 const MOVERS = {
-  tram: { voices: 2, range: 160, falloff: 14, level: 0.8 },
+  tram: { voices: 2, range: 160, falloff: 20, level: 1 },
   car: { voices: 3, range: 90, falloff: 9, level: 0.6 },
   boat: { voices: 1, range: 220, falloff: 25, level: 0.7 },
 };
@@ -102,7 +103,7 @@ export default {
     function render() {
       const on = audible();
       button.setAttribute('aria-pressed', String(on));
-      button.lastChild.data = on ? 'Sound on (M)' : 'Sound off (M)';
+      button.querySelector('span').textContent = on ? 'Sound on' : 'Sound off';
       root.classList.toggle('on', on);
       slider.value = volume;
     }
@@ -188,7 +189,7 @@ export default {
         state.water = shore ? shore.gain * clamp01((WATER_RANGE - shore.dist) / 40) : 0;
         const high = clamp01(height / 500);
         synth.setAmbience({
-          hum: around.hum * (1 - 0.6 * high), humPan: around.humPan, muffle: high,
+          hum: around.hum * (1 - 0.6 * high) * (1 - 0.45 * (ctx.sky?.night ?? 0)), rain: (ctx.sky?.rain ?? 0) * (1 - 0.7 * high), humPan: around.humPan, muffle: high,
           leaves: around.green * gust * (1 - clamp01(height / 60)), water: state.water, waterPan: shore?.pan ?? 0,
         });
         for (const kind in MOVERS) follow(kind, now);
@@ -241,19 +242,19 @@ export default {
         synth.kerb(clamp01(0.3 + v / 14), v); played.kerbs++;
       }
       state.surface = ground.surface; state.kerbed = ground.kerbed;
-      synth.setTyres(ground.surface, v);
+      synth.setTyres(ground.surface, v, ctx.sky?.rain ?? 0);
       Object.assign(last, { speed, bumps: p.bumps, distance: p.distance, x, z });
     }
 
     function randomCalls(dt) {
-      const cam = ctx.camera.position;
+      const cam = ctx.camera.position, awake = 1 - (ctx.sky?.night ?? 0), dry = !ctx.sky?.rain;
       if ((gullIn -= dt) <= 0) {
         const near = city.pick('gullShore', cam, 0, GULL_RANGE);
         if (near) gull(near.x + rand(-30, 30), near.z + rand(-30, 30));
-        gullIn = near ? rand(7, 22) + (near.nearest / GULL_RANGE) * 20 : 4;
+        gullIn = near ? rand(7, 22) / (0.25 + 0.75 * awake) + (near.nearest / GULL_RANGE) * 20 : 4;
       }
       if ((birdIn -= dt) <= 0) {
-        const sing = around.green > 0.35 && cam.y - ctx.heightAt(cam.x, cam.z) < 60;
+        const sing = around.green > 0.35 && awake > 0.5 && dry && cam.y - ctx.heightAt(cam.x, cam.z) < 60;
         if (sing) { const a = rand(0, 6.283), d = rand(12, 60); synth.songbird(place(cam.x + Math.sin(a) * d, cam.z + Math.cos(a) * d, 30)); played.birds++; }
         birdIn = sing ? rand(9, 26) / (0.5 + around.green) : 2;
       }
@@ -266,7 +267,7 @@ export default {
 
     // ---------- Real trams, cars and boats: the nearest few get a voice that follows them
     const voices = { tram: new Map(), car: new Map(), boat: new Map() };
-    const lists = { tram: () => ctx.trams?.list, car: () => ctx.traffic?.list ?? ctx.cars?.list, boat: () => ctx.boats?.list };
+    const lists = { tram: () => ctx.trams?.list, car: () => ctx.traffic?.list ?? ctx.cars?.list, boat: () => ctx.boats?.moving };
     function follow(kind, now) {
       const { voices: max, range, falloff, level } = MOVERS[kind], live = voices[kind], list = lists[kind]();
       if (!list?.length && !live.size) return;
@@ -449,9 +450,10 @@ function buildUi() {
 #sound input { width: 72px; height: 32px; margin: 0 12px 0 2px; accent-color: #f2c14e; cursor: pointer; opacity: .55; }
 #sound.on input { opacity: 1; }
 #sound :focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; border-radius: 6px; }
-#sound .waves, #sound.on .cross { display: none; }
+#sound kbd { font: inherit; }
+#sound .waves, #sound.on .cross, html.touch #sound kbd { display: none; }
 #sound.on .waves { display: inline; }`;
-  root.innerHTML = `<button type="button" id="sound-toggle" aria-label="Sound" title="Toggle sound (M)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" d="M2 6h2.5L8 3v10L4.5 10H2z"/><path class="waves" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9"/><path class="cross" d="m11 6 4 4m0-4-4 4"/></svg>Sound</button><input type="range" min="5" max="100" step="5" aria-label="Volume" title="Volume (+ and - keys)">`;
+  root.innerHTML = `<button type="button" id="sound-toggle" aria-label="Sound" title="Toggle sound (M)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" d="M2 6h2.5L8 3v10L4.5 10H2z"/><path class="waves" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9"/><path class="cross" d="m11 6 4 4m0-4-4 4"/></svg><span>Sound</span><kbd>(M)</kbd></button><input type="range" min="5" max="100" step="5" aria-label="Volume" title="Volume (+ and - keys)">`;
   document.head.append(style);
   document.body.append(root);
   return { root, button: root.querySelector('button'), slider: root.querySelector('input') };
