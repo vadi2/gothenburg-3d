@@ -444,9 +444,9 @@ export default {
 
     // Trams and cars: a zone is a vehicle, or the stretch a moving one is about to cover.
     const TRAM_ROOM = 2.15; // from the track's centre line to where people keep clear
-    const ZONE_CELL = 12, zoneGrid = new Map(); // cell -> { at: frame it was filled in, l: zones }
+    const ZONE_CELL = 12, zoneGrid = new Map(); // cell -> { at: when it was filled, l: zones }
     const zones = [];
-    let zoneCount = 0;
+    let zoneCount = 0, zonesAt = 0;
     function addZone(x, z, dx, dz, half, room, ahead) {
       const o = zones[zoneCount] || (zones[zoneCount] = {});
       zoneCount++;
@@ -456,12 +456,12 @@ export default {
         const k = lkey(ix, iz);
         let c = zoneGrid.get(k);
         if (!c) zoneGrid.set(k, (c = { at: 0, l: [] }));
-        if (c.at !== frame) { c.at = frame; c.l.length = 0; }
+        if (c.at !== zonesAt) { c.at = zonesAt; c.l.length = 0; }
         c.l.push(o);
       }
     }
     function findVehicles(fx, fz) {
-      zoneCount = 0;
+      zoneCount = 0; zonesAt = frame;
       if (zoneGrid.size > 4000) zoneGrid.clear();
       const far = (o) => Math.hypot(o.x - fx, o.z - fz) > RADIUS + KEEP;
       for (const t of ctx.trams?.list || []) {
@@ -485,7 +485,7 @@ export default {
     }
     function zoneAt(x, z) {
       const c = zoneGrid.get(lkey(Math.floor(x / ZONE_CELL), Math.floor(z / ZONE_CELL)));
-      if (!c || c.at !== frame) return null;
+      if (!c || c.at !== zonesAt) return null;
       let found = null;
       for (const o of c.l) {
         const rx = x - o.x, rz = z - o.z;
@@ -703,7 +703,7 @@ export default {
 
       cam.updateMatrixWorld();
       frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-      findVehicles(fx, fz);
+      if (frame % 3 === 1) findVehicles(fx, fz);
       if (frame % 6 === 0) keepApart();
       near.n = far.n = 0;
       let out = 0;
