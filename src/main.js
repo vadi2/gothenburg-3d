@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createContext } from './core/context.js';
 import { createBike } from './bike/bike.js';
 import { keys, isGameKey } from './core/keys.js';
-import { optimiseScene } from './core/perf.js';
+import { optimiseScene, prepareScene } from './core/perf.js';
 import { createHud } from './ui/hud.js';
 
 const canvas = document.getElementById('c');
@@ -108,7 +108,9 @@ async function boot() {
       await new Promise((r) => setTimeout(r, 0));
       await f.init(ctx);
       // Submit this feature's shaders now, so they link in parallel while the next feature builds.
-      renderer.compile(scene, camera);
+      // Not before there is a sun: shaders depend on the lights.
+      prepareScene(ctx);
+      if (ctx.sun) renderer.compile(scene, camera);
     } catch (err) {
       // One broken feature must not take the whole city down.
       console.error(`[feature ${f.name}]`, err);

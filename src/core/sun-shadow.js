@@ -1,6 +1,6 @@
 // Sun shadows in two cascades: a fine one around the rider and a coarse one behind it that fades out.
 // Features keep using ctx.sun, a plain DirectionalLight (position - target = direction, colour, intensity,
-// castShadow); after boot it is swapped for a SunLight that copies those values every frame.
+// castShadow); during boot it is swapped for a SunLight that copies those values every frame.
 //  - Each cascade is a sphere around its slice of the view, so its size does not change when the camera turns,
 //    and it moves in whole shadow texels, so edges do not crawl while riding.
 //  - From the air the map is only redrawn after the view has moved a little, or four times a second.
@@ -125,17 +125,29 @@ const LOOKUP = '( directLight.visible && receiveShadow ) ? getSunShadow(';
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin
   .replace(LOOKUP, '( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getSunShadow(');
 
-export function installSunShadow(ctx) {
+const swapped = new WeakMap(); // ctx -> { src, sun }
+
+/** Swap the light. Every shader depends on it, so do this before features compile theirs, or all of them are built twice. */
+export function swapSun(ctx) {
   const src = ctx.sun;
-  if (!src?.isDirectionalLight || !src.castShadow || !src.parent) return null;
+  if (swapped.has(ctx) || !src?.isDirectionalLight || !src.castShadow || !src.parent) return;
   const sun = new SunLight(src.color, src.intensity);
   sun.name = 'sun';
+  sun.castShadow = true;
   sun.shadow = new RideShadow();
   sun.shadow.mapSize.set(MAP, MAP);
   sun.shadow.radius = 1.5;
   src.parent.add(sun);
   src.removeFromParent();
   src.shadow.dispose();
+  swapped.set(ctx, { src, sun });
+}
+
+/** Start following ctx.sun. Call after all features: the shadows must see the camera and sun of the same frame. */
+export function installSunShadow(ctx) {
+  swapSun(ctx);
+  if (!swapped.has(ctx)) return null;
+  const { src, sun } = swapped.get(ctx);
   const sync = () => {
     sun.position.subVectors(src.position, src.target.position);
     sun.color.copy(src.color);
