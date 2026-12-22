@@ -7,7 +7,7 @@ import { flatToXZArray, pointInRing } from '../core/geo.js';
 const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
   brick: '#8f4634', brickDark: '#74382b', tile: '#a5523a', copper: '#7fb8a2', ochre: '#e2cc88', trim: '#f1e8d0',
-  bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', water: '#5c93ad', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
+  bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', step: '#948e81', water: '#5c93ad', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
 };
 
 // Overture outlines, world metres [x, z].
@@ -39,12 +39,45 @@ export default {
       return ring;
     };
 
-    /** Place one site. `ring` = flat world [x,z,...] outline used to find the ground level. */
-    const site = (name, x, z, rot, ring, build) => {
-      let min = Infinity, sum = 0;
-      for (let i = 0; i < ring.length; i += 2) { const h = ctx.heightAt(ring[i], ring[i + 1]); min = Math.min(min, h); sum += h; }
-      const ground = sum / (ring.length / 2);
-      const parts = kit.parts();
+    /** Place one site. `ring` = flat world [x,z,...] outline used to find the ground level: its mean, or `level(mean, max)`. */
+    const site = (name, x, z, rot, ring, build, level = (mean) => mean) => {
+      let min = Infinity, max = -Infinity, sum = 0;
+      for (let i = 0; i < ring.length; i += 2) { const h = ctx.heightAt(ring[i], ring[i + 1]); min = Math.min(min, h); max = Math.max(max, h); sum += h; }
+      const ground = level(sum / (ring.length / 2), max);
+      const parts = kit.parts(), cos = Math.cos(rot), sin = Math.sin(rot);
+      const world = (lx, lz) => [x + lx * cos + lz * sin, z - lx * sin + lz * cos];
+      /** Solid stone steps from a threshold at local (sx, sz), height `top`, down along (nx, nz) to the real ground. */
+      parts.steps = (sx, sz, nx, nz, w, top, landing = 1.4) => {
+        const RISE = 0.17, TREAD = 0.31, turn = Math.atan2(nx, nz);
+        const low = (d) => Math.min(...[-w / 2, 0, w / 2].map((o) => ctx.heightAt(...world(sx + nx * d + nz * o, sz + nz * d - nx * o)))) - ground;
+        let d = 0, y = top, run = landing;
+        for (let i = 0; i < 45 && y > low(d + run) + 0.04; i++) {
+          const foot = low(d + run) - 0.6, mid = d + run / 2;
+          parts.add(new THREE.BoxGeometry(w, y - foot, run), i % 2 ? C.granite : C.step, new THREE.Matrix4().makeRotationY(turn).setPosition(sx + nx * mid, (y + foot) / 2, sz + nz * mid));
+          d += run; run = TREAD; y -= RISE;
+        }
+        if (top - y < 0.3) return;
+        for (const o of [-w / 2 + 0.12, w / 2 - 0.12]) { // handrails
+          const at = (q, h) => [sx + nx * q + nz * o, h, sz + nz * q - nx * o], a = at(landing, top + 0.95), b = at(d, y + RISE + 0.95);
+          parts.limb(a, b, 0.04, 0.04, C.dark, 5); parts.limb(at(0.1, top + 0.95), a, 0.04, 0.04, C.dark, 5);
+          for (const [q, h] of [[landing, top], [(landing + d) / 2, (top + y + RISE) / 2], [d - 0.1, y + RISE]]) parts.limb(at(q, h - 0.1), at(q, h + 0.95), 0.03, 0.03, C.dark, 5);
+        }
+        ctx.addCollider(Float64Array.from([[0, -1], [d, -1], [d, 1], [0, 1]].flatMap(([q, o]) => world(sx + nx * q + nz * o * w / 2, sz + nz * q - nx * o * w / 2))), 'landmark');
+      };
+      /** Where a path runs close by: a landing in front of the door with flights along the wall on the given sides (-1, 1). */
+      parts.terrace = (sx, sz, nx, nz, half, depth, top, sides) => {
+        const pt = (o, q) => [sx + nx * q + nz * o, sz + nz * q - nx * o];
+        const corners = [pt(-half, 0), pt(half, 0), pt(half, depth), pt(-half, depth)].map(([a, b]) => world(a, b));
+        const foot = Math.min(...corners.map(([a, b]) => ctx.heightAt(a, b))) - ground - 0.6, [mx, mz] = pt(0, depth / 2);
+        parts.add(new THREE.BoxGeometry(half * 2, top - foot, depth), C.granite, new THREE.Matrix4().makeRotationY(Math.atan2(nx, nz)).setPosition(mx, (top + foot) / 2, mz));
+        const rail = (a, b) => { const [ax, az] = pt(...a), [bx, bz] = pt(...b); parts.limb([ax, top + 0.95, az], [bx, top + 0.95, bz], 0.04, 0.04, C.dark, 5); };
+        rail([-half, depth - 0.12], [half, depth - 0.12]);
+        for (const e of [-1, 1]) {
+          if (sides.includes(e)) parts.steps(...pt(e * half, depth / 2), nz * e, -nx * e, depth, top, 0.31);
+          else rail([e * half, 0.1], [e * half, depth - 0.12]);
+        }
+        ctx.addCollider(Float64Array.from(corners.flat()), 'landmark');
+      };
       build(parts, ground - min + 0.8); // second arg: how far walls must reach below y = 0
       const m = new THREE.Mesh(parts.merge(), mat);
       m.name = name;
@@ -63,8 +96,8 @@ export default {
 
     const skansen = SKANSEN.flat();
     site('Skansen Kronan', -681, 1246, 0, replace(-681, 1246) ?? skansen, buildSkansen);
-    site('Masthuggskyrkan', -1736, 1130, -0.0745, replace(-1736, 1130) ?? circle(-1736, 1130, 15), buildMasthugg);
-    site('Göteborgs domkyrka', -111.7, 299.1, 0.1155, replace(-90, 297) ?? circle(-90, 297, 15), buildDomkyrka);
+    site('Masthuggskyrkan', -1736, 1130, -0.0745, replace(-1736, 1130) ?? circle(-1736, 1130, 15), buildMasthugg, (mean) => mean - 0.5);
+    site('Göteborgs domkyrka', -111.7, 299.1, 0.1155, replace(-90, 297) ?? circle(-90, 297, 15), buildDomkyrka, (mean) => mean - 1);
     site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, 5.1, 16), buildPoseidon); // looks down Avenyn
     site('Gustaf II Adolf', 0.95, 9.2, 0.314, solid(0.95, 9.2, 2.3, 8), buildGustaf); // centred between its four lamps, facing the canal
     buildWheel(1458, 1353, 0.6435);
@@ -88,7 +121,7 @@ export default {
           const nx = (b[1] - a[1]) / len, nz = -(b[0] - a[0]) / len, s = nx * x + nz * z > 0 ? 1 : -1;
           const gate = i === 4 && k === 1; // the gate faces the path on the north-east side
           p.window(x * 0.965, z * 0.965, nx * s, nz * s, 7.7, 1.1, 1.3, true, C.dark, 0.35, C.graniteDark);
-          if (gate) p.window(x, z, nx * s, nz * s, 0.2, 3, 3.8, true, C.wood, 0.2, C.graniteDark);
+          if (gate) { p.window(x, z, nx * s, nz * s, 0.95, 3, 3.6, true, C.wood, 0.2, C.graniteDark); p.terrace(x, z, nx * s, nz * s, 2.2, 2.7, 0.95, [1]); }
           else p.window(x * 0.985, z * 0.985, nx * s, nz * s, 3, 1.3, 1.5, true, C.dark, 0.35, C.graniteDark);
         }
       });
@@ -121,6 +154,7 @@ export default {
         p.block(x + 1.9, x + 2.6, b, 7.5, s < 0 ? -9.1 : 10.9, s < 0 ? -8.2 : 11.8, C.brickDark); // buttress
       }
       p.window(-32.9, 1.35, -1, 0, 0.8, 2.6, 4, true, C.wood, 0.06, C.brickDark);
+      p.terrace(-32.9, 1.35, -1, 0, 2.1, 2.6, 0.8, [-1]); // a footway passes on the south side
       p.window(-32.9, 1.35, -1, 0, 8, 2.2, 5.5, true, C.glass, 0.06, C.brickDark, 3);
       for (const x of [-3.2, 2.8]) p.window(x, 19.2, 0, 1, 2.5, 1.3, 5, true, C.glass, 0.06, C.brickDark, 3);
       for (let x = -4; x <= 10; x += 3.5) p.window(x, -35.4, 0, -1, 2.2, 1.4, 2, false, C.glass, 0.06, C.brickDark, 3);
@@ -156,11 +190,13 @@ export default {
       for (const s of [-1, 1]) {
         for (const x of [19.2, 27.5]) p.window(x, s * 20.5, 0, s, 4, 1.7, 6, true, C.glass, 0.06, C.trim, 4);
         p.window(23.35, s * 20.5, 0, s, 0.9, 2.6, 4.2, true, C.wood, 0.06, C.trim);
+        p.steps(23.35, s * 20.6, 0, s, 4.4, 0.9);
         p.window(23.35, s * 20.5, 0, s, 7, 2, 4.5, true, C.glass, 0.06, C.trim, 4);
       }
       // West portal: four sandstone columns under a pediment.
       for (const z of [-3.6, -1.7, 2.3, 4.2]) { p.cyl(0.42, 0.52, 8, 10, C.trim, -7.4, 4.9, z); p.box(1.2, 0.5, 1.2, C.trim, -7.4, 9.1, z); }
       p.block(-8.4, -5.9, b, 0.9, -5, 5.6, C.granite);
+      p.steps(-8.4, 0.3, -1, 0, 10.6, 0.9, 0.5);
       p.block(-8.2, -5.9, 9.3, 10.4, -4.7, 5.3, C.trim);
       p.gable(-8.2, -5.9, -4.7, 5.3, 10.3, 10.4, 12.6, 'x', C.trim, C.slate);
       p.window(-5.9, 0.3, -1, 0, 0.9, 2.8, 5.4, true, C.wood, 0.06, C.trim);
@@ -253,6 +289,7 @@ export default {
       const base = site('Pariserhjul', x, z, rot, deck, (p, drop) => {
         p.block(-9, 9, -drop, 0.9, -4, 4, C.graniteDark); // boarding deck
         p.block(-9, 9, 0.9, 1, -4, 4, C.wood);
+        for (const s of [-1, 1]) p.steps(-6.5, s * 4, 0, s, 3, 1, 0.4);
         for (const s of [-1, 1]) {
           for (const lx of [-11, 11]) {
             p.limb([lx, -drop - 2, s * 6], [0, hub, s * 2.6], 0.62, 0.42, C.white);
@@ -263,7 +300,7 @@ export default {
         }
         p.limb([0, hub, -3.1], [0, hub, 3.1], 0.8, 0.8, C.red);
         p.block(-11.5, -9.2, -drop, 2.8, -1.4, 1.4, C.red); p.block(-11.8, -8.9, 2.8, 3, -1.7, 1.7, C.white); // ticket booth
-      });
+      }, (mean, max) => max);
 
       const parts = kit.parts();
       for (const s of [-1.3, 1.3]) {
