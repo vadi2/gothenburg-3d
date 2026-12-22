@@ -29,7 +29,7 @@ export default {
       const streets = yield* streetIndex(ctx, segments);
       const lamps = yield* placeLamps(ctx, points.street_lamp || [], streets);
       /** For the glow at night: x, y, z of every light, y being the height above sea level. */
-      ctx.lampHeads = lamps.heads;
+      ctx.lampHeads = lamps.heads; ctx.lampDirs = lamps.dirs;
       const benches = yield* placeBenches(ctx, points.bench || [], streets);
       tiles = createTiles(ctx, group, [...lamps.items, ...benches]);
     })();
@@ -57,7 +57,7 @@ function beside(p, x, z) {
 }
 
 function* placeLamps(ctx, flat, streets) {
-  const n = flat.length / 2, heads = new Float32Array(n * 3), items = [];
+  const n = flat.length / 2, heads = new Float32Array(n * 3), dirs = new Float32Array(n), items = [];
   for (let i = 0; i < n; i++) {
     if (i % 100 === 99) yield;
     let x = flat[2 * i] / 10, z = -flat[2 * i + 1] / 10, rot = 0, kind = LANTERN;
@@ -74,9 +74,10 @@ function* placeLamps(ctx, flat, streets) {
     }
     const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z);
     heads[3 * i] = x + Math.sin(rot) * arm; heads[3 * i + 1] = y + h; heads[3 * i + 2] = z + Math.cos(rot) * arm;
+    dirs[i] = rot;
     items.push({ kind, x, y, z, rot });
   }
-  return { heads, items };
+  return { heads, dirs, items };
 }
 
 function* placeBenches(ctx, flat, streets) {
