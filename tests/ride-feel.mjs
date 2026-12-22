@@ -33,35 +33,42 @@ try {
     });
     setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' })), 300);
   }));
+  // From here on every ride is stepped by hand, so stop drawing: it would only slow down the page below.
+  await page.evaluate(() => window.__game.ctx.renderer.setAnimationLoop(null));
   // Street furniture, on a page of its own: ride at every kind of post, bench and rack, head on and a little off centre.
-  const street = await browser.newPage({ viewport: { width: 320, height: 180 } });
-  street.on('pageerror', (e) => errors.push(String(e)));
-  await street.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,bridges,posts,furniture,street-details,catenary,bike-share`);
-  const KINDS = ['lamp', 'bench', 'bin', 'postbox', 'bollard', 'rack', 'bike', 'sign', 'signal', 'stop', 'shelter', 'mast', 'dock'];
-  await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 });
-  const posts = await street.evaluate((kinds) => {
-    const { ctx, player: p } = window.__game, res = {};
-    ctx.renderer.setAnimationLoop(null);
-    ctx.mode = 'ride';
-    const touching = (x, z, r) => ctx.postAt(x, z, r, 1, 0) || ctx.postAt(x, z, r, -1, 0) || ctx.postAt(x, z, r, 0, 1) || ctx.postAt(x, z, r, 0, -1);
-    for (const kind of kinds) {
-      const { items } = ctx.posts.find((l) => l.kind === kind), r = (res[kind] = { rides: 0, stopped: 0, through: 0, met: 0 });
-      for (let i = 0; i < items.length && r.rides < 24; i += Math.ceil(items.length / 60)) {
-        const { x, z } = items[i], off = r.rides % 2 ? 0.25 : 0.05;
-        if ([-5, -3, -1, 1].some((d) => ctx.blockedAt(x + off, z + d)) || touching(x + off, z - 5, 0.5)) continue;
-        p.spawn(x + off, z - 5, 0); p.speed = 6; p.autopilot = { throttle: 0.7, steer: 0 };
-        let met = 0, through = 0;
-        for (let n = 0; n < 150; n++) {
-          ctx._update(1 / 60);
-          if (touching(p.position.x, p.position.z, 0.35)) met = 1;
-          if (touching(p.position.x, p.position.z, 0.2)) through = 1;
+  // It shares nothing with the rides further down, so both run at the same time.
+  const streetRides = (async () => {
+    const street = await browser.newPage({ viewport: { width: 320, height: 180 } });
+    street.on('pageerror', (e) => errors.push(String(e)));
+    await street.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,bridges,posts,furniture,street-details,catenary,bike-share`);
+    const KINDS = ['lamp', 'bench', 'bin', 'postbox', 'bollard', 'rack', 'bike', 'sign', 'signal', 'stop', 'shelter', 'mast', 'dock'];
+    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 });
+    const result = await street.evaluate((kinds) => {
+      const { ctx, player: p } = window.__game, res = {};
+      ctx.renderer.setAnimationLoop(null);
+      ctx.mode = 'ride';
+      const touching = (x, z, r) => ctx.postAt(x, z, r, 1, 0) || ctx.postAt(x, z, r, -1, 0) || ctx.postAt(x, z, r, 0, 1) || ctx.postAt(x, z, r, 0, -1);
+      for (const kind of kinds) {
+        const { items } = ctx.posts.find((l) => l.kind === kind), r = (res[kind] = { rides: 0, stopped: 0, through: 0, met: 0 });
+        for (let i = 0; i < items.length && r.rides < 24; i += Math.ceil(items.length / 60)) {
+          const { x, z } = items[i], off = r.rides % 2 ? 0.25 : 0.05;
+          if ([-5, -3, -1, 1].some((d) => ctx.blockedAt(x + off, z + d)) || touching(x + off, z - 5, 0.5)) continue;
+          p.spawn(x + off, z - 5, 0); p.speed = 6; p.autopilot = { throttle: 0.7, steer: 0 };
+          let met = 0, through = 0;
+          for (let n = 0; n < 150; n++) {
+            ctx._update(1 / 60);
+            if (touching(p.position.x, p.position.z, 0.35)) met = 1;
+            if (touching(p.position.x, p.position.z, 0.2)) through = 1;
+          }
+          r.rides++; r.met += met; r.through += through; if (p.speed < 1) r.stopped++;
         }
-        r.rides++; r.met += met; r.through += through; if (p.speed < 1) r.stopped++;
       }
-    }
-    return res;
-  }, KINDS);
-  await street.close();
+      return res;
+    }, KINDS);
+    await street.close();
+    return result;
+  })();
+  streetRides.catch(() => {}); // reported where it is awaited
   const m = await page.evaluate(() => {
     const { ctx, player: p } = window.__game;
     ctx.renderer.setAnimationLoop(null);
@@ -162,6 +169,7 @@ try {
     return out;
   });
   m.handover = handover;
+  const posts = await streetRides;
   console.log(JSON.stringify(m));
   const near = (v, want, tol) => Math.abs(v - want) <= tol;
   check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
