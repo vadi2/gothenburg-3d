@@ -45,7 +45,7 @@ export default {
       for (let i = 0; i < p.length - 2; i += 2) {
         const ax = p[i] / 10, az = -p[i + 1] / 10, dx = p[i + 2] / 10 - ax, dz = -p[i + 3] / 10 - az;
         const l = Math.hypot(dx, dz), n = Math.ceil(l / STEP);
-        for (let k = 0; k < n; k++) if (inWater(ax + (dx * (k + 0.5)) / n, az + (dz * (k + 0.5)) / n)) wet += l / n;
+        for (let k = 0; k < n; k++) if (shore.maybeWater(ax + (dx * (k + 0.5)) / n, az + (dz * (k + 0.5)) / n) && inWater(ax + (dx * (k + 0.5)) / n, az + (dz * (k + 0.5)) / n)) wet += l / n;
       }
       if (wet < 1) continue;
       const rail = s.t === 'rail';
@@ -226,6 +226,15 @@ function buildShore(water, extent, ground) {
       grid.insert(e, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
     }
   }
+  // Coarse memo (one cell per shore grid cell) so that the city's 36,000 segments are sorted out cheaply.
+  const CELL = grid.cell, W = Math.ceil((maxx - minx) / CELL) + 3, H = Math.ceil((maxy - miny) / CELL) + 3;
+  const ox = Math.floor(minx / CELL) - 1, oz = Math.floor(-maxy / CELL) - 1, memo = new Uint8Array(W * H);
+  /** False only where there is certainly no water: no shore in this cell and its centre is dry. */
+  function maybeWater(x, z) {
+    const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), i = (cz - oz) * W + cx - ox;
+    if (!memo[i]) memo[i] = grid.at(x, z).length || inWater((cx + 0.5) * CELL, (cz + 0.5) * CELL) ? 2 : 1;
+    return memo[i] === 2;
+  }
   /** Distance to the shore (<= reach) and the bank height there, blended between banks. */
   function near(x, z, reach, riverOnly) {
     let best = Infinity, gw = 0, w = 0;
@@ -242,16 +251,18 @@ function buildShore(water, extent, ground) {
     }
     return { dist: Math.min(Math.sqrt(best), reach), bank: w ? gw / w : 0 };
   }
-  return { inWater, near, edges };
+  return { inWater, maybeWater, near, edges };
 }
 
 // ------------------------------------------------------------------ deck profile
+
+const DRY = { dist: 0, bank: 0 };
 
 function sampleDeck(d, majors, shore, ground) {
   const { xz, profile: f } = d, pts = [];
   let s = 0;
   const add = (x, z, keep) => {
-    const wet = shore.inWater(x, z), n = shore.near(x, z, f.reach, d.major);
+    const wet = shore.inWater(x, z), n = wet || d.major ? shore.near(x, z, f.reach, d.major) : DRY;
     const t = (wet ? n.dist : -n.dist) + f.inland;
     const h = t > 0 && (wet || d.major) ? f.top * (1 - Math.exp((-t * f.slope) / f.top)) : 0;
     const last = pts[pts.length - 1];
@@ -536,6 +547,6 @@ function instances(ctx, name, geo, colour, data) {
     m.makeScale(1, data[4 * i + 3], 1).setPosition(data[4 * i], data[4 * i + 1], data[4 * i + 2]);
     im.setMatrixAt(i, m);
   }
-  im.name = name; im.castShadow = true;
+  im.name = name; im.castShadow = name === 'bridge-columns'; // thin posts are not worth a shadow pass
   ctx.scene.add(im);
 }
