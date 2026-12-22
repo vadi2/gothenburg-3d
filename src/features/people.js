@@ -6,6 +6,7 @@
 //  * Everybody is drawn with two instanced draw calls (detailed + distant body, plus one shadow pass).
 //    Limbs move in the vertex shader; the CPU only moves one point per group along a path graph.
 //  * The path graph is built in small slices after the game is ready, so loading doesn't wait for it.
+//  * They wait for trams (ctx.trams, if there), hurry off the track and step aside for the bike.
 //  * Leg phase is driven by distance walked, so feet don't slide.
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
@@ -27,7 +28,9 @@ const TOPS = ['#1f2226', '#1f2226', '#26324a', '#26324a', '#4a4f57', '#7d8288', 
 const LEGS = ['#1c1d21', '#1c1d21', '#2b3a55', '#2b3a55', '#3f5678', '#54575c', '#8d7f66', '#3a332d'];
 const SKINS = ['#f0c9ae', '#f0c9ae', '#e6b795', '#e6b795', '#d3a07a', '#a8744f', '#7a4f35', '#573726'];
 const HAIRS = ['#d9b777', '#c79f5c', '#a57c48', '#6d4a2f', '#4a3323', '#2a1f1a', '#191615', '#a9a6a0', '#9c4f2a'];
-const F_LONG = 1, F_COAT = 2, F_PACK = 4, F_HAT = 8;
+const F_LONG = 1, F_COAT = 2, F_PACK = 4, F_HAT = 8, F_UMBRELLA = 16; // umbrellas open when it rains
+// Share of the full crowd that is out, by hour of the day.
+const OUT = [[0, 0.22], [3, 0.05], [5, 0.05], [7, 0.45], [9, 0.75], [11, 1], [20, 1], [22, 0.6], [24, 0.22]];
 const POSE_NONE = 0, POSE_PHONE = 1, POSE_TALK = 2;
 
 export default {
@@ -39,6 +42,9 @@ export default {
     const rand = rng(1621); // the year Gothenburg was founded
     const between = (a, b) => a + (b - a) * rand();
     const pick = (a) => a[(rand() * a.length) | 0];
+
+    // Trams join ctx.blockedAt as moving colliders; people deal with those separately (tramZones).
+    const solidAt = (x, z) => { const hit = ctx.blockedAt(x, z); return hit && hit.kind !== 'tram' ? hit : null; };
 
     // ---------- How busy is it here? (people per metre of footway)
     const busy = new Map();
@@ -107,7 +113,7 @@ export default {
         const n = Math.max(1, Math.ceil((e.cum[i / 2 + 1] - e.cum[i / 2]) / 3));
         for (let k = 0; k <= n; k++) {
           const t = k / n;
-          if (ctx.blockedAt(p[i] + (p[i + 2] - p[i]) * t, p[i + 1] + (p[i + 3] - p[i + 1]) * t)) { e.open = false; break; }
+          if (solidAt(p[i] + (p[i + 2] - p[i]) * t, p[i + 1] + (p[i + 3] - p[i + 1]) * t)) { e.open = false; break; }
         }
       }
       return e.open;
@@ -157,21 +163,24 @@ export default {
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
     /** Is this a bad spot to stand still: in a building, on tram tracks or in the carriageway? */
     function badSpot(x, z) {
-      if (ctx.blockedAt(x, z)) return true;
+      if (solidAt(x, z)) return true;
       for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 1.8 * 1.8) return true;
       const road = ctx.nearestRoad(x, z, 7, carRoad);
       return !!road && road.dist < road.seg.width / 2 + 0.3;
     }
+    /** Room for a chat circle: nothing solid within arm's length either. */
+    const cramped = (x, z) => badSpot(x, z) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => solidAt(x + i, z + j));
     const inPlaza = (it, x, z) => pointInRing(x, z, it.rings[0]) && !it.rings.slice(1).some((r) => pointInRing(x, z, r));
     function plazaPoint(it, standing) {
       for (let t = 0; t < 12; t++) {
         const x = between(it.b.minx, it.b.maxx), z = between(it.b.minz, it.b.maxz);
-        if (inPlaza(it, x, z) && !(standing ? badSpot(x, z) : ctx.blockedAt(x, z))) return [x, z];
+        if (inPlaza(it, x, z) && !(standing ? cramped(x, z) : solidAt(x, z))) return [x, z];
       }
       return null;
     }
 
     // ---------- People. A group (1–4 people) moves as one; members keep an offset from it.
+    const uniforms = { uTime: { value: 0 }, uWet: { value: 0 } };
     const color = new THREE.Color();
     const packed = (hex, vary) => {
       color.set(hex);
@@ -181,14 +190,14 @@ export default {
     };
     function person(side, back, yaw, pose = POSE_NONE, child = false) {
       const size = child ? between(0.6, 0.78) : between(0.92, 1.07);
-      const flags = (rand() < 0.42 ? F_LONG : 0) | (!child && rand() < 0.3 ? F_COAT : 0) | (rand() < 0.27 ? F_PACK : 0) | (rand() < 0.17 ? F_HAT : 0);
+      const flags = (rand() < 0.42 ? F_LONG : 0) | (!child && rand() < 0.3 ? F_COAT : 0) | (rand() < 0.27 ? F_PACK : 0) | (rand() < 0.17 ? F_HAT : 0) | (!child && side <= 0 && rand() < 0.6 ? F_UMBRELLA : 0);
       return { side, back, yaw, pose, size, flags, head: child ? 1.22 : 1, girth: between(0.9, 1.18), seed: rand() * 100,
         top: packed(pick(TOPS), 0.3), leg: packed(pick(LEGS), 0.3), skin: packed(pick(SKINS), 0.1), hair: packed(pick(HAIRS), 0.25) };
     }
     let groups = [], count = 0, nextId = 0;
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
-      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, fresh: true }, g));
+      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, fresh: true, rank: rand() }, g));
       count += g.members.length;
     }
     function company() {
@@ -223,11 +232,22 @@ export default {
           const x = it.x + between(-3, 3), z = it.z + between(-3, 3);
           if (badSpot(x, z)) continue;
           const r = ctx.nearestRoad(x, z, 15, carRoad);
-          addGroup({ mode: 'stand', x, z, y: 0.1, h: (r ? Math.atan2(r.x - x, r.z - z) : rand() * 6.28) + between(-0.5, 0.5), members: [person(0, 0, 0, rand() < 0.5 ? POSE_PHONE : POSE_NONE)] });
+          addGroup({ mode: 'stand', waiting: true, x, z, y: 0.1, h: (r ? Math.atan2(r.x - x, r.z - z) : rand() * 6.28) + between(-0.5, 0.5), members: [person(0, 0, 0, rand() < 0.5 ? POSE_PHONE : POSE_NONE)] });
           return;
         }
       }
     }
+    // Who is out depends on the hour and the weather: a group stays in while its rank is above the share.
+    let share = 1, shareStanding = 1, wet = false;
+    ctx.sky?.onChange((sky) => {
+      const i = Math.max(1, OUT.findIndex(([h]) => h >= sky.time)), [h0, v0] = OUT[i - 1], [h1, v1] = OUT[i];
+      wet = sky.rain > 0;
+      share = (v0 + ((v1 - v0) * (sky.time - h0)) / (h1 - h0)) * (wet ? 0.65 : 1);
+      shareStanding = share * (wet ? 0.35 : 1); // nobody stands around chatting in the rain
+      uniforms.uWet.value = wet ? 1 : 0;
+    });
+    const isOut = (g) => g.rank < (g.mode === 'stand' && !g.waiting ? shareStanding : share);
+
     const GROUP_SIZE = 1.4;
     function populate(cell) {
       for (const it of cell.items) {
@@ -289,10 +309,12 @@ export default {
     function keepApart() {
       crowdHash.clear();
       for (const g of groups) {
+        if (!isOut(g)) continue;
         const k = hkey(g.x, g.z), l = crowdHash.get(k);
         if (l) l.push(g); else crowdHash.set(k, [g]);
       }
       for (const g of groups) {
+        if (!isOut(g)) continue;
         let sx = 0, sz = 0;
         for (let i = -2; i <= 2; i += 2) for (let j = -2; j <= 2; j += 2) {
           const l = crowdHash.get(hkey(g.x + i, g.z + j));
@@ -310,16 +332,58 @@ export default {
           let x = g.px + sx, z = g.pz + sz;
           const m = Math.hypot(x, z);
           if (m > 1.3) { x *= 1.3 / m; z *= 1.3 / m; }
-          const ok = !ctx.blockedAt(g.x - g.px + x * 1.3, g.z - g.pz + z * 1.3);
+          const ok = !solidAt(g.x - g.px + x * 1.3, g.z - g.pz + z * 1.3);
           g.ax = ok ? x : 0; g.az = ok ? z : 0;
         } else { g.ax *= 0.93; g.az *= 0.93; }
       }
     }
 
+    // Trams: a zone is a car, or the stretch of track a moving tram is about to cover.
+    const TRAM_ROOM = 2.15; // from the track's centre line to where people keep clear
+    const zones = [];
+    let zoneCount = 0;
+    function addZone(x, z, dx, dz, half, ahead) {
+      const o = zones[zoneCount] || (zones[zoneCount] = {});
+      zoneCount++;
+      o.x = x; o.z = z; o.dx = dx; o.dz = dz; o.half = half; o.ahead = ahead;
+    }
+    function findTrams(fx, fz) {
+      zoneCount = 0;
+      for (const t of ctx.trams?.list || []) {
+        if (t.state === 'away' || Math.hypot(t.x - fx, t.z - fz) > RADIUS + KEEP) continue;
+        t.cars.forEach((c, i) => {
+          if (!c.visible || c.depth > 2) return;
+          addZone(c.x, c.z, c.dx, c.dz, 5.6, false);
+          if (i > 0) return;
+          const l = (1.5 + t.speed * 2.5) / 2; // 2.5 s of travel
+          addZone(c.x + c.dx * (5.6 + l), c.z + c.dz * (5.6 + l), c.dx, c.dz, l, true);
+        });
+      }
+    }
+    function tramZone(x, z, room) {
+      let found = null;
+      for (let i = 0; i < zoneCount; i++) {
+        const o = zones[i], rx = x - o.x, rz = z - o.z;
+        if (Math.abs(rx * o.dx + rz * o.dz) < o.half && Math.abs(rx * o.dz - rz * o.dx) < room) {
+          if (!o.ahead) return o;
+          found = o;
+        }
+      }
+      return found;
+    }
+
     let frame = 0;
     const bike = { on: false, x: 0, z: 0, fx: 0, fz: 0, reach: 0 };
     function step(g, dt) {
-      const go = g.pause > 0 ? 0 : g.speed;
+      let go = g.pause > 0 ? 0 : wet ? g.speed * 1.15 : g.speed, zone = null;
+      if (zoneCount && !g.fresh) {
+        const ux = Math.sin(g.h), uz = Math.cos(g.h);
+        zone = tramZone(g.x, g.z, TRAM_ROOM);
+        if (zone) {
+          // Caught on the track: finish crossing quickly, or (walking along it, standing) step off sideways below.
+          if (zone.ahead && go && Math.abs(ux * zone.dz - uz * zone.dx) > 0.5) { go = 2.6; zone = null; }
+        } else if (go && tramZone(g.x + ux * (0.6 + g.v * 0.4), g.z + uz * (0.6 + g.v * 0.4), TRAM_ROOM)) go = 0; // let it pass
+      }
       if (g.pause > 0) g.pause -= dt;
       g.v += (go - g.v) * Math.min(1, dt * 4);
       let tx = g.x, tz = g.z;
@@ -335,8 +399,8 @@ export default {
         const cx = xz[j] + (xz[j + 2] - xz[j]) * t, cz = xz[j + 1] + (xz[j + 3] - xz[j + 1]) * t;
         const lat = g.lane * g.e.hw; // keep to the right, like (most) people do
         if (check) {
-          const wide = lat + 0.35;
-          g.squeeze = !!ctx.blockedAt(cx + ux - uz * wide, cz + uz + ux * wide);
+          const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
+          g.squeeze = !!(solidAt(cx + ux - uz * wide, cz + uz + ux * wide) || solidAt(cx + ux - uz * left, cz + uz + ux * left));
           if (g.fresh && g.squeeze) g.shrink = 0;
           if (!g.fresh && !g.e.cross && rand() < 0.0012 && !badSpot(cx, cz)) g.pause = between(3, 10);
         }
@@ -354,7 +418,7 @@ export default {
             const n = Math.ceil(Math.hypot(p[0] - g.x, p[1] - g.z) / 3);
             for (let k = 1; k < n && ok; k++) {
               const x = g.x + ((p[0] - g.x) * k) / n, z = g.z + ((p[1] - g.z) * k) / n;
-              ok = inPlaza(g.it, x, z) && !ctx.blockedAt(x, z);
+              ok = inPlaza(g.it, x, z) && !solidAt(x, z);
             }
             if (ok) { g.tx = p[0]; g.tz = p[1]; } else if (!(g.pause > 0)) g.pause = 0.5;
           }
@@ -375,10 +439,16 @@ export default {
             let sign = right < 0 ? -1 : 1;
             const base = (tx - bike.x) * -bike.fz + (tz - bike.z) * bike.fx;
             let push = sign * room - base;
-            if (ctx.blockedAt(tx - bike.fz * push, tz + bike.fx * push)) push = -sign * room - base;
+            if (solidAt(tx - bike.fz * push, tz + bike.fx * push)) push = -sign * room - base;
             wx = -bike.fz * push; wz = bike.fx * push; quick = 5;
           }
         }
+      }
+      if (zone) {
+        const lat = (g.x - zone.x) * zone.dz - (g.z - zone.z) * zone.dx, base = (tx - zone.x) * zone.dz - (tz - zone.z) * zone.dx;
+        let push = (lat < 0 ? -1 : 1) * (TRAM_ROOM + 0.15) - base;
+        if (solidAt(tx + zone.dz * push, tz - zone.dx * push)) push = -push - 2 * base;
+        wx = zone.dz * push; wz = -zone.dx * push; quick = 5;
       }
       const kp = Math.min(1, dt * quick);
       g.px += (wx - g.px) * kp; g.pz += (wz - g.pz) * kp;
@@ -387,16 +457,15 @@ export default {
         const k = Math.min(1, dt * 6); // rounds corners off
         g.x += (tx + g.px - g.x) * k; g.z += (tz + g.pz - g.z) * k;
       } else { g.x = tx + g.px; g.z = tz + g.pz; }
-      if (check && (g.px || g.pz) && ctx.blockedAt(g.x, g.z)) g.px = g.pz = g.ax = g.az = 0;
+      if (check && (g.px || g.pz) && solidAt(g.x, g.z)) g.px = g.pz = g.ax = g.az = 0;
       g.phase += ((g.v * dt) / STRIDE) * Math.PI * 2;
       g.fresh = false;
     }
 
     // ---------- Drawing.
-    const uniforms = { uTime: { value: 0 } };
     const material = new THREE.MeshLambertMaterial();
     material.onBeforeCompile = (sh) => {
-      sh.uniforms.uTime = uniforms.uTime;
+      Object.assign(sh.uniforms, uniforms);
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>\n${POSE_GLSL}\nvarying vec3 vCloth;`)
         .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 pplPos = position; pplPose(pplPos, objectNormal); vCloth = pplColor();')
@@ -407,7 +476,7 @@ export default {
     };
     const depth = new THREE.MeshDepthMaterial();
     depth.onBeforeCompile = (sh) => {
-      sh.uniforms.uTime = uniforms.uTime;
+      Object.assign(sh.uniforms, uniforms);
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>\n${POSE_GLSL}`)
         .replace('#include <begin_vertex>', 'vec3 transformed = position; vec3 pplN = vec3(0.0, 1.0, 0.0); pplPose(transformed, pplN);');
@@ -487,9 +556,13 @@ export default {
 
       cam.updateMatrixWorld();
       frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+      findTrams(fx, fz);
       if (frame % 6 === 0) keepApart();
       near.n = far.n = 0;
+      let out = 0;
       for (const g of groups) {
+        if (!isOut(g)) continue;
+        out += g.members.length;
         step(g, dt);
         const sin = Math.sin(g.h), cos = Math.cos(g.h), gy = ctx.heightAt(g.x, g.z);
         const d = Math.hypot(g.x - cp.x, gy - cp.y, g.z - cp.z);
@@ -497,7 +570,9 @@ export default {
         if (d > 30 && !frustum.intersectsSphere(ball)) continue; // close ones may still throw a shadow into view
         const c = d < NEAR ? near : far;
         for (const p of g.members) {
-          const x = g.x - cos * p.side - sin * p.back, z = g.z + sin * p.side - cos * p.back;
+          // Where it gets narrow, companions fall in behind each other.
+          const side = p.side * g.shrink, back = p.back + (g.shrink < 1 && p.side > 0 ? 0.7 * (1 - g.shrink) : 0);
+          const x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
           draw(c, p, x, (c === near ? ctx.heightAt(x, z) : gy) + g.y, z, g.h + p.yaw, g.phase / p.size + p.seed, Math.min(1, g.v / 1.2),
             p.pose || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
@@ -509,7 +584,7 @@ export default {
           a.clearUpdateRanges(); a.addUpdateRange(0, c.n * size); a.needsUpdate = c.n > 0;
         }
       }
-      ctx.stats.people = count;
+      ctx.stats.people = out;
       ctx.stats.peopleDrawn = near.n + far.n;
     });
   },
@@ -517,13 +592,14 @@ export default {
 
 // ---------- Vertex shader: the walk cycle.
 // Body faces +z, is 1.78 m tall. aPart = (bone, colour slot, accessory flag).
-// Bones: 0 torso, 1/2 legs, 3/4 arms, 5 head, 6 coat skirt, 7 backpack.
+// Bones: 0 torso, 1/2 legs, 3/4 arms, 5 head, 6 coat skirt, 7 backpack, 8 umbrella.
 const POSE_GLSL = /* glsl */`
 attribute vec3 aPart;
 attribute vec4 aAnim; // phase, amplitude 0..1, pose (1 phone, 2 talking), seed
 attribute vec4 aLook; // accessory flags, head scale
 attribute vec4 aCol;  // packed sRGB: top, legs, skin, hair
 uniform float uTime;
+uniform float uWet;
 void pplTurn(inout vec3 p, inout vec3 n, float y0, float a) { // + swings the lower end forward
   float s = sin(a), c = cos(a);
   p.y -= y0;
@@ -534,6 +610,8 @@ void pplTurn(inout vec3 p, inout vec3 n, float y0, float a) { // + swings the lo
 void pplPose(inout vec3 p, inout vec3 n) {
   float bone = aPart.x, amp = aAnim.y, ph = aAnim.x, idle = uTime + aAnim.w;
   if (aPart.z > 0.5 && mod(floor(aLook.x / aPart.z), 2.0) < 0.5) { p = vec3(0.0, 1.2, 0.0); return; } // not worn
+  if (aPart.z > 15.5 && uWet < 0.5) { p = vec3(0.0, 1.2, 0.0); return; }
+  bool umbrella = uWet > 0.5 && aLook.x > 15.5;
   float swing = ${SWING.toFixed(3)} * amp;
   if (bone > 0.5 && bone < 2.5) {
     float a = ph + (bone > 1.5 ? 3.14159 : 0.0);
@@ -545,6 +623,7 @@ void pplPose(inout vec3 p, inout vec3 n) {
     float a = ph + (right ? 0.0 : 3.14159), up = -0.9 * swing * sin(a), elbow = 0.18 + 0.3 * amp;
     if (aAnim.z > 0.5 && aAnim.z < 1.5 && right) { up = 0.35; elbow = 1.75; }
     if (aAnim.z > 1.5) { float w = sin(idle * 1.7 + bone * 2.0) * 0.5 + 0.5; up = 0.12 + 0.2 * w; elbow = 0.5 + 1.0 * w * w; }
+    if (umbrella && !right) { up = 0.1; elbow = 2.1; }
     pplTurn(p, n, 1.15, elbow * (1.0 - smoothstep(1.10, 1.20, p.y)));
     pplTurn(p, n, 1.42, up);
   } else if (bone > 4.5 && bone < 5.5) {
@@ -573,7 +652,8 @@ vec3 pplColor() {
   if (s < 2.5) return pplUnpack(aCol.z);
   if (s < 3.5) return pplUnpack(aCol.w);
   if (s < 4.5) return vec3(0.022, 0.02, 0.02);                              // shoes
-  if (s > 6.5) return pplUnpack(aCol.z) * vec3(0.55, 0.3, 0.3);                // lips
+  if (s > 6.5 && s < 7.5) return pplUnpack(aCol.z) * vec3(0.55, 0.3, 0.3);                // lips
+  if (s > 7.5) return fract(aAnim.w * 7.0) < 0.55 ? vec3(0.02, 0.02, 0.025) : 0.04 + 0.4 * pow(0.5 + 0.5 * cos(6.2831 * (fract(aAnim.w * 3.0) + vec3(0.0, 0.33, 0.67))), vec3(2.0)); // umbrella
   vec3 dye = 0.5 + 0.5 * cos(6.2831 * (fract(aAnim.w) + vec3(0.0, 0.33, 0.67)));
   return s < 5.5 ? mix(vec3(0.05), dye * 0.3, 0.45) : mix(vec3(0.25), dye * 0.5, 0.6); // bag, hat
 }
@@ -639,6 +719,11 @@ function bodyGeometry(THREE, fine) {
   loft(fine
     ? [[1.0, E, E, 0, -0.18], [1.01, 0.125, 0.07, 0, -0.18], [1.22, 0.135, 0.085, 0, -0.18], [1.38, 0.11, 0.065, 0, -0.165], [1.43, E, E, 0, -0.14]]
     : [[1.0, 0.12, 0.07, 0, -0.18], [1.4, 0.09, 0.05, 0, -0.16]], fine ? 8 : 4, 7, 5, F_PACK);
+  // Umbrella, held in the left hand: canopy (outside, inside) and handle.
+  const U = fine ? 8 : 6, dome = [[1.9, 0.5, 0.5, 0.12, 0.08], [2.02, 0.36, 0.36, 0.12, 0.08], [2.09, 0.18, 0.18, 0.12, 0.08], [2.11, E, E, 0.12, 0.08]];
+  loft(dome, U, 8, 8, F_UMBRELLA);
+  loft(dome.map(([y, ...o]) => [y - 0.01, ...o]).reverse(), U, 8, 8, F_UMBRELLA);
+  if (fine) loft([[1.2, 0.012, 0.012, 0.208, 0.27], [2.16, 0.007, 0.007, 0.12, 0.08]], 4, 8, 4, F_UMBRELLA);
 
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
