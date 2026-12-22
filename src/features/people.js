@@ -350,7 +350,7 @@ export default {
     }
 
     // ---------- Keep the surroundings populated.
-    let active = [];
+    let active = [], since = 1e9; // since: seconds since the last refresh
     const reach = Math.ceil((RADIUS + CELL) / CELL);
     function refresh(fx, fz) {
       active = active.filter((c) => (c.active = Math.hypot(c.x - fx, c.z - fz) < RADIUS + KEEP));
@@ -358,10 +358,11 @@ export default {
       count = 0;
       for (const g of groups) if (Math.hypot(g.x - fx, g.z - fz) < RADIUS + KEEP || g.fresh) { kept.push(g); count += g.members.length; }
       groups = kept;
-      const cx = Math.floor(fx / CELL), cz = Math.floor(fz / CELL);
+      const cx = Math.floor(fx / CELL), cz = Math.floor(fz / CELL), until = performance.now() + 5;
       for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
         const c = cells.get(bkey(cx + i, cz + j));
         if (!c || c.active || Math.hypot(c.x - fx, c.z - fz) > RADIUS) continue;
+        if (performance.now() > until) { since = 1e9; return; } // the rest in the next frame
         c.active = true; active.push(c); populate(c);
       }
       // People wander off over the edge; let as many arrive there, far enough away not to be noticed.
@@ -639,7 +640,7 @@ export default {
     }
 
     const frustum = new THREE.Frustum(), vp = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), 1.5), look = new THREE.Vector3();
-    let since = 1e9, planting = null;
+    let planting = null;
     ctx.onUpdate((dt) => {
       if (!indexed) {
         if (!indexing) return;
@@ -664,10 +665,12 @@ export default {
 
       frame++;
       uniforms.uTime.value = (uniforms.uTime.value + dt) % 3600;
-      if ((since += dt) > 0.3) { since = 0; refresh(fx, fz); }
+      if ((since += dt) > 0.3) { since = 0; refresh(fx, fz); } // may ask for another go
       if (!trunks && ctx.trees) {
         planting ||= indexTrunks(ctx.trees.list);
-        if (planting.next().done) for (const it of lawnsWaiting.splice(0)) if (Math.hypot(it.x - fx, it.z - fz) < RADIUS) spawnOn(it);
+        planting.next();
+      } else if (trunks && lawnsWaiting.length) { // a few per frame, so nobody notices
+        for (const it of lawnsWaiting.splice(0, 4)) if (Math.hypot(it.x - fx, it.z - fz) < RADIUS) spawnOn(it);
       }
 
       const pl = ctx.player;
