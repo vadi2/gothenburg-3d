@@ -331,8 +331,13 @@ function createMeshes(ctx, tiles, total) {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${morph ? '' : LEAVES}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        ${morph ? '' : `float leafFade = vLeaf.w * smoothstep(0.7, 0.2, fwidth(vLeaf.x) + fwidth(vLeaf.y) + fwidth(vLeaf.z));
-        if (leafFade > 0.0) diffuseColor.rgb *= 1.0 + leafFade * (0.3 * clump(vLeaf.xyz * 3.1) + 0.24 * clump(vLeaf.zxy * mat3(0.8, 0.6, 0.0, -0.48, 0.64, 0.6, 0.36, -0.48, 0.8) * 5.3));`}`)
+        ${morph ? '' : `float leafFade = vLeaf.w * smoothstep(80.0, 35.0, length(vViewPosition)); // gone before the far model takes over
+        if (leafFade > 0.0) {
+          float leaves = 0.3 * clump(vLeaf.xyz * 3.1) + 0.24 * clump(vLeaf.zxy * mat3(0.8, 0.6, 0.0, -0.48, 0.64, 0.6, 0.36, -0.48, 0.8) * 5.3);
+          // Where the crown curves out of sight, drop the gaps between clumps: a leafy outline instead of straight edges.
+          if (dot(normalize(vNormal), normalize(vViewPosition)) < leafFade * max(0.15, 0.3 - 1.1 * leaves)) discard;
+          diffuseColor.rgb *= 1.0 + leafFade * leaves;
+        }`}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         #if NUM_DIR_LIGHTS > 0
           reflectedLight.indirectDiffuse += ${morph ? '0.24' : '0.3 * vLeaf.w'} * directionalLights[0].color * BRDF_Lambert(diffuseColor.rgb);

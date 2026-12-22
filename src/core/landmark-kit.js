@@ -35,8 +35,8 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   ctx.scene.add(group);
 
   const { buildings } = await ctx.load('buildings');
-  /** Remove the data building under (x, z); its true outline stays as our collider. `reach` = distance to its first corner. */
-  const replace = (x, z, reach = 80) => {
+  /** Remove the data building under (x, z); its true outline stays as our collider unless it is not `solid`. `reach` = distance to its first corner. */
+  const replace = (x, z, { solid = true, reach = 80 } = {}) => {
     const i = buildings.findIndex((b) => {
       const p = b.r[0];
       return Math.abs(p[0] / 10 - x) < reach && Math.abs(-p[1] / 10 - z) < reach && pointInRing(x, z, flatToXZArray(p));
@@ -45,7 +45,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     const b = buildings[i], last = buildings.pop(); // houses take their colour from their place in the list, so keep the rest in order
     if (last !== b) buildings[i] = last;
     const ring = flatToXZArray(b.r[0]);
-    ctx.addCollider(ring, 'building', b);
+    if (solid) ctx.addCollider(ring, 'building', b);
     return ring;
   };
 
@@ -251,6 +251,22 @@ export function createKit(THREE) {
           for (const v of up ? [a, c, b] : [a, b, c]) w.push(v[0], y0, v[1]); // seen from below where it overhangs
         }
         p.tris(w, hex); p.tris(t, topHex);
+      },
+      /** Big flat-roofed brick hall: stone plinth down to y0, shallow brick strips, string course and coping. No strips where `bare(x, z)`. */
+      hall(ring, y0, top, bare = () => false) {
+        p.prism(p.grow(ring, 0.15), y0, 0.7, C.graniteDark, C.graniteDark);
+        p.prism(ring, 0.7, top, C.yellow, C.roofing);
+        ring.forEach((a, i) => {
+          const b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(l / 4.6);
+          if (n < 2) return;
+          const ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, turn = new THREE.Matrix4().makeRotationY(Math.atan2(-uz, ux));
+          for (let k = 1; k < n; k++) {
+            const x = a[0] + ux * (l * k) / n, z = a[1] + uz * (l * k) / n;
+            if (!bare(x, z)) p.add(new THREE.BoxGeometry(0.9, top - 2.3, 0.7), C.yellow, turn.clone().setPosition(x, (top - 0.9) / 2, z));
+          }
+        });
+        p.prism(p.grow(ring, 0.25), top - 1.6, top - 1.25, C.yellowDark, C.yellowDark);
+        p.prism(p.grow(ring, 0.3), top - 0.1, top + 0.45, C.granite, C.roofing);
       },
       /** The ring moved outward by d metres, for plinths and cornices. */
       grow(ring, d) {
