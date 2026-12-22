@@ -109,7 +109,7 @@ function buildMesh(THREE, T) {
   }
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
   groundSurface(THREE, mat, true);
-  const [soil, grass] = ['#8d8f7f', '#7d8a63'].map((c) => new THREE.Color(c).toArray());
+  const [low, high] = ['#7a8a58', '#7d8a63'].map((c) => new THREE.Color(c).toArray());
   const group = new THREE.Group();
   group.name = 'terrain';
   group.renderOrder = 1; // after buildings and streets, so the ground they hide is never shaded
@@ -132,9 +132,9 @@ function buildMesh(THREE, T) {
     const vertex = (x, z, y, down) => {
       pos[k] = x; pos[k + 1] = y - down; pos[k + 2] = z;
       T.normalAt(x, z, nor, k);
-      // Greener on the hills than down in the paved city. The bare rock comes from groundSurface.
-      const green = Math.min(y / 35, 1);
-      for (let j = 0; j < 3; j++) col[k + j] = soil[j] + (grass[j] - soil[j]) * green;
+      // Lawn between the houses, drier grass on the hills. Paving and bare rock come from groundSurface.
+      const hill = Math.min(y / 35, 1);
+      for (let j = 0; j < 3; j++) col[k + j] = low[j] + (high[j] - low[j]) * hill;
       pav[k / 3] = T.pavedAt(x, z);
       k += 3;
     };
@@ -241,7 +241,9 @@ export function groundSurface(THREE, material, wild) {
         float patches = mid.g * (0.35 + wide) + wide * 0.6;
         vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.14, 1.03, 0.8), clamp(patches * 2.0, -1.0, 1.0));
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
-        float bare = (1.0 - vGround.y) * 11.0 + mid.g * 0.9 + wide * 1.4 + near.g * 0.25;
+        // The noise only counts on a slope (from about 5 degrees), or flat lawns would get grey smudges.
+        float slope = 1.0 - vGround.y;
+        float bare = slope * 11.0 + (mid.g * 0.9 + wide * 1.4 + near.g * 0.25) * smoothstep(0.003, 0.02, slope);
         // Weathered grey, darker and mossy in blotches, with cracks a few metres and tens of metres apart.
         float cracks = max(near.b, -0.4) * 0.5 + mid.b * 0.45 + 0.4;
         vec3 granite = mix(vec3(0.235, 0.225, 0.21), vec3(0.15, 0.165, 0.115), smoothstep(-0.05, 0.3, near.g * 0.6 - mid.g))
