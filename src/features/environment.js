@@ -12,6 +12,7 @@
 import { sunAt, paletteAt } from './sky-model.js';
 import { addLampGlow } from './sky-lamps.js';
 import { addRain } from './sky-rain.js';
+import { addWetGround } from './sky-wet.js';
 import { addControls } from './sky-controls.js';
 
 const DEFAULT_TIME = 19.25; // golden hour in mid-August
@@ -142,6 +143,7 @@ export default {
     apply();
     addLampGlow(ctx);
     addRain(ctx);
+    addWetGround(ctx);
     addControls(ctx);
 
     const meta = await ctx.load('meta');
