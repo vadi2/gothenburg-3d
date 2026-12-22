@@ -142,6 +142,7 @@ async function boot() {
   window.__game.ready = true;
   document.getElementById('loading').classList.add('done');
   document.getElementById('hud').hidden = false;
+  ctx._startLater();
   console.info('[timings]', JSON.stringify(ctx.timings), '[stats]', JSON.stringify(ctx.stats));
 }
 
