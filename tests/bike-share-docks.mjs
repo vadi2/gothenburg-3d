@@ -1,0 +1,264 @@
+// Bike-share dock tester: visits every station and checks that
+//   placed  - it is near its open-data point and there is one rack per point
+//   ground  - every dock stands on the terrain, outside buildings and water
+//   street  - docks are beside a rideable street, not on a carriageway or tram track (a path is accepted, and
+//             counted as besidePathOnly, when the data has no classified street within 45 m of the station)
+//   visible - dock pixels are really drawn when seen from the street
+//   ride    - the real bike physics gets 20 m away from the docks
+// It measures the rendered instance matrices and raw data, not what the feature claims about itself.
+// Build first (npm run build). Usage: node tests/bike-share-docks.mjs [outDir] [--workers=3]
+// Writes bike-share-report.json and bike-share-grid.png (9 stations); exits 1 if any station fails.
+import { spawn, execSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { availableParallelism } from 'node:os';
+
+let pw;
+try { pw = await import('playwright'); } catch {
+  pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+}
+const args = process.argv.slice(2);
+const out = args.find((a) => !a.startsWith('--')) || 'test-results';
+// Leave a core free: software rendering is CPU-bound.
+const workers = Number(args.find((a) => a.startsWith('--workers='))?.split('=')[1]) || Math.max(1, Math.min(4, availableParallelism() - 1));
+mkdirSync(out, { recursive: true });
+const t0 = Date.now();
+const PORT = 5200 + Math.floor(Math.random() * 700); // stays below 6000, which Chromium blocks
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
+let browser, exit = 0;
+try {
+  await new Promise((r, j) => {
+    server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
+    server.stderr.on('data', (d) => process.stderr.write(d));
+    server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
+  });
+  browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+
+  const runs = await Promise.all(Array.from({ length: workers }, async (_, w) => {
+    const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
+    const pageErrors = [];
+    page.on('pageerror', (e) => pageErrors.push(String(e)));
+    await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0`);
+    await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+    const expected = await page.evaluate(setup);
+    const results = [], shots = [];
+    const every = Math.floor(expected / 9);
+    for (let i = w; i < expected; i += workers) {
+      results.push(await page.evaluate((id) => window.__dockTest.check(id), i));
+      if (i % every === 0 && i / every < 9) shots.push({ i, url: await page.evaluate((id) => window.__dockTest.shot(id), i) });
+    }
+    const errors = await page.evaluate(() => window.__game.errors.filter((e) => e.startsWith('bike-share')));
+    await page.close();
+    return { expected, results, shots, errors: [...errors, ...pageErrors] };
+  }));
+
+  const expected = runs[0].expected;
+  const results = runs.flatMap((r) => r.results).sort((a, b) => a.id - b.id);
+  const errors = [...new Set(runs.flatMap((r) => r.errors))];
+  const failed = results.filter((r) => r.fails.length);
+  const byCheck = {};
+  for (const r of failed) for (const f of r.fails) { const k = f.split(':')[0]; byCheck[k] = (byCheck[k] || 0) + 1; }
+  const max = (k) => Math.max(...results.map((r) => r[k] ?? 0)), min = (k) => Math.min(...results.map((r) => r[k] ?? 0));
+  const summary = {
+    stations: results.length, expected, passed: results.length - failed.length, failsByCheck: byCheck, errors,
+    besidePathOnly: results.filter((r) => r.besidePath).map((r) => r.id), maxMovedM: max('movedM'), minDockPixels: min('dockPixels'), minRideM: min('rideM'), seconds: Math.round((Date.now() - t0) / 1000),
+  };
+  writeFileSync(`${out}/bike-share-report.json`, JSON.stringify({ summary, results }, null, 1));
+
+  const shots = runs.flatMap((r) => r.shots).sort((a, b) => a.i - b.i);
+  const grid = await browser.newPage({ viewport: { width: 1440, height: 810 } });
+  await grid.setContent(`<body style="margin:0;display:grid;grid-template-columns:repeat(3,480px);font:14px sans-serif">${shots.map((s) =>
+    `<div style="position:relative;height:270px"><img src="${s.url}" width=480 height=270><b style="position:absolute;left:6px;top:4px;color:#fff;background:#0008;padding:2px 6px">#${s.i}</b></div>`).join('')}</body>`);
+  await grid.screenshot({ path: `${out}/bike-share-grid.png` });
+
+  console.log(JSON.stringify(summary, null, 1));
+  for (const r of failed) console.log(`#${r.id} (${r.x}, ${r.z}) ${r.fails.join('; ')}`);
+  if (failed.length || errors.length || !expected || results.length !== expected) exit = 1;
+} catch (e) { console.error(e); exit = 1; } finally {
+  await browser?.close();
+  server.kill();
+}
+process.exit(exit);
+
+// ---- Runs in the page. Returns the number of stations the data says there should be.
+async function setup() {
+  const { ctx, player } = window.__game;
+  const { THREE, renderer, scene, camera } = ctx;
+  renderer.setAnimationLoop(null); // we step physics and rendering ourselves
+  const [{ points }, { segments }, { water }] = await Promise.all([ctx.load('furniture'), ctx.load('roads'), ctx.load('water')]);
+  const raw = points.bicycle_rental;
+  const n = raw.length / 2;
+  const docks = scene.getObjectByName('bike-share-docks');
+  const extras = ['bike-share-signs', 'bike-share-bikes'].map((o) => scene.getObjectByName(o)).filter(Boolean);
+  const perStation = docks.count / n;
+
+  const WIDTH = { motorway: 14, trunk: 12, primary: 11, secondary: 10, tertiary: 8, residential: 6.5, unclassified: 6, living_street: 5, service: 4, pedestrian: 5, cycleway: 2.6, footway: 2.4, path: 1.8, bridleway: 2, track: 3 };
+  const PATHS = ['footway', 'path', 'steps', 'bridleway', 'track'];
+  const lines = [];
+  for (const s of segments) {
+    if (s.tu || (s.t === 'road' ? s.c === 'steps' : s.t !== 'rail')) continue;
+    const xs = s.p.filter((_, i) => !(i & 1)), ys = s.p.filter((_, i) => i & 1);
+    lines.push({
+      p: s.p, rail: s.t === 'rail', half: (WIDTH[s.c] ?? 4) / 2, path: PATHS.includes(s.c), known: s.c !== 'unknown',
+      street: s.t === 'road' && !PATHS.includes(s.c) && !['motorway', 'trunk'].includes(s.c) && !s.br && !s.lv,
+      b: [Math.min(...xs) / 10, Math.min(...ys) / 10, Math.max(...xs) / 10, Math.max(...ys) / 10],
+    });
+  }
+  const segDist = (p, x, z) => {
+    let best = Infinity;
+    for (let i = 0; i < p.length - 2; i += 2) {
+      const ax = p[i] / 10, az = -p[i + 1] / 10, dx = p[i + 2] / 10 - ax, dz = -p[i + 3] / 10 - az;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      best = Math.min(best, Math.hypot(ax + t * dx - x, az + t * dz - z));
+    }
+    return best;
+  };
+  const inRing = (r, x, z) => {
+    let c = false;
+    for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+      const xi = r[i] / 10, zi = -r[i + 1] / 10, xj = r[j] / 10, zj = -r[j + 1] / 10;
+      if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+    }
+    return c;
+  };
+  const inWater = (x, z) => water.some((w) => w.r && w.r.reduce((c, r) => c !== inRing(r, x, z), false));
+
+  const m = new THREE.Matrix4(), v = new THREE.Vector3();
+  const dockAt = (k) => { docks.getMatrixAt(k, m); m.premultiply(docks.matrixWorld); return new THREE.Vector3().setFromMatrixPosition(m); };
+  function rack(id) {
+    const pos = Array.from({ length: perStation }, (_, j) => dockAt(id * perStation + j));
+    const c = pos.reduce((a, p) => a.add(p), new THREE.Vector3()).divideScalar(perStation);
+    return { pos, c };
+  }
+
+  // Where a rider would pass the rack: the street beside it, else (parks, Heden) the path beside it.
+  function streetBeside(c) {
+    const ok = (s) => !['steps', 'motorway', 'trunk'].includes(s.cls) && !s.bridge && !s.level;
+    const street = ctx.nearestRoad(c.x, c.z, 50, (s) => ok(s) && !PATHS.includes(s.cls));
+    if (street && street.dist - street.seg.width / 2 <= 6) return street;
+    return ctx.nearestRoad(c.x, c.z, 6, ok) || street;
+  }
+
+  // Seen from the street: eye height, on the nearest rideable street, 6-12 m before/after the rack.
+  function viewpoints(c) {
+    const r = streetBeside(c);
+    if (!r) return [];
+    const list = [];
+    for (const d of [7, 11]) for (const s of [1, -1]) {
+      const x = r.x + Math.sin(r.dir) * d * s, z = r.z + Math.cos(r.dir) * d * s;
+      if (!ctx.blockedAt(x, z)) list.push([x, z]);
+    }
+    return list;
+  }
+  function aim(c, [x, z], far = 150) { // short draw distance culls most of the city, so checks run faster
+    camera.position.set(x, ctx.heightAt(x, z) + 2.3, z);
+    camera.far = far; camera.updateProjectionMatrix();
+    camera.lookAt(v.set(c.x, c.y + 0.6, c.z));
+    camera.updateMatrixWorld();
+    ctx.mode = 'fly'; ctx._update(0.001); // tile culling and sun follow the camera; 'fly' keeps the bike off it
+  }
+  const W = 320, H = 180, target = new THREE.WebGLRenderTarget(W, H);
+  function grab() {
+    const buf = new Uint8Array(W * H * 4);
+    renderer.setRenderTarget(target); renderer.render(scene, camera);
+    renderer.readRenderTargetPixels(target, 0, 0, W, H, buf);
+    renderer.setRenderTarget(null);
+    return buf;
+  }
+  // Unobstructed dock pixels: one depth-tested render with the dock posts in a flat marker colour.
+  // Parked bikes and signs are hidden so only the docks count.
+  const marker = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0, 1), fog: false, toneMapped: false });
+  function dockPixels(c, vp) {
+    aim(c, vp);
+    const mat = docks.material;
+    renderer.shadowMap.autoUpdate = false;
+    for (const e of extras) e.visible = false;
+    docks.material = marker;
+    const a = grab();
+    docks.material = mat;
+    for (const e of extras) e.visible = true;
+    renderer.shadowMap.autoUpdate = true;
+    let px = 0;
+    for (let i = 0; i < a.length; i += 4) if (a[i] > 250 && a[i + 1] < 5 && a[i + 2] > 250) px++;
+    return px;
+  }
+
+  // Drive the real bike with the autopilot, starting on the street beside the rack. It follows the street;
+  // when blocked it tries the next start heading. Fixed 1/30 s steps, so results don't depend on FPS.
+  function ride(c) {
+    const r = streetBeside(c);
+    if (!r) return 0;
+    let best = 0;
+    ctx.mode = 'ride';
+    for (const turn of [0, Math.PI, Math.PI / 2, -Math.PI / 2]) {
+      player.spawn(r.x, r.z, r.dir + turn);
+      for (let t = 0; t < 12 && best < 20; t += 1 / 30) {
+        const p = player.position, h = player.heading;
+        const ahead = ctx.nearestRoad(p.x + Math.sin(h) * 5, p.z + Math.cos(h) * 5, 6, (s) => s.cls !== 'steps' && !s.level);
+        let steer = 0;
+        if (ahead) {
+          const e = Math.atan2(ahead.x - p.x, ahead.z - p.z) - h;
+          steer = Math.max(-1, Math.min(1, 2 * Math.atan2(Math.sin(e), Math.cos(e))));
+        }
+        player.autopilot = { throttle: 1, steer };
+        ctx._update(1 / 30);
+        // Net distance from the docks, so spinning or rubbing on a wall doesn't count.
+        best = Math.max(best, Math.hypot(player.position.x - c.x, player.position.z - c.z));
+        if (player.bumps > 5) break;
+      }
+      if (best >= 20) break;
+    }
+    player.autopilot = null;
+    return best;
+  }
+
+  const round = (x) => Math.round(x * 10) / 10;
+  window.__dockTest = {
+    check(id) {
+      const { pos, c } = rack(id), fails = [];
+      const movedM = Math.hypot(c.x - raw[2 * id] / 10, c.z + raw[2 * id + 1] / 10);
+      if (!(movedM <= 50)) fails.push(`placed: ${round(movedM)} m from its data point`);
+      const sunk = Math.max(...pos.map((p) => Math.abs(p.y - ctx.heightAt(p.x, p.z))));
+      if (sunk > 0.3) fails.push(`ground: dock ${round(sunk)} m off the terrain`);
+      const kinds = new Set(pos.map((p) => ctx.blockedAt(p.x, p.z)?.kind).filter(Boolean));
+      if (pos.some((p) => inWater(p.x, p.z))) kinds.add('water');
+      if (kinds.size) fails.push(`ground: in ${[...kinds].join('+')}`);
+
+      const near = lines.filter(({ b }) => c.x > b[0] - 60 && c.x < b[2] + 60 && -c.z > b[1] - 60 && -c.z < b[3] + 60);
+      let edge = Infinity, pathEdge = Infinity, on = false, rail = Infinity;
+      for (const l of near) for (const p of pos) {
+        const d = segDist(l.p, p.x, p.z);
+        if (l.rail) { rail = Math.min(rail, d); continue; }
+        if (l.path) { pathEdge = Math.min(pathEdge, d - l.half); continue; }
+        if (d < l.half) on = true;
+        if (l.street) edge = Math.min(edge, d - l.half);
+      }
+      const [rx, rz] = [raw[2 * id] / 10, -raw[2 * id + 1] / 10];
+      const besidePath = edge > 4 && pathEdge <= 4 && !lines.some((l) => l.street && l.known && segDist(l.p, rx, rz) <= 45);
+      if (edge > 4 && !besidePath) fails.push(`street: ${round(edge)} m from a rideable street`);
+      if (on) fails.push('street: docks on the carriageway');
+      if (rail < 1.4) fails.push(`street: docks ${round(rail)} m from a track`);
+
+      let dockPx = 0;
+      for (const vp of viewpoints(c)) { dockPx = Math.max(dockPx, dockPixels(c, vp)); if (dockPx >= 100) break; }
+      if (dockPx < 100) fails.push(`visible: only ${dockPx} dock pixels from the street`);
+      const rideM = ride(c);
+      if (rideM < 20) fails.push(`ride: got only ${round(rideM)} m away`);
+      return { id, x: round(c.x), z: round(c.z), movedM: round(movedM), edgeM: isFinite(edge) ? round(edge) : null, besidePath, dockPixels: dockPx, rideM: round(rideM), fails };
+    },
+    shot(id) {
+      const { c } = rack(id);
+      player.model.visible = false;
+      player.position.copy(c); // the sun's shadow box follows the player
+      const vps = viewpoints(c);
+      const px = vps.map((vp) => dockPixels(c, vp));
+      if (vps.length) aim(c, vps[px.indexOf(Math.max(...px))], 5000);
+      renderer.setPixelRatio(1); renderer.setSize(960, 540, false);
+      renderer.render(scene, camera);
+      const url = renderer.domElement.toDataURL('image/jpeg', 0.9);
+      renderer.setSize(320, 180, false);
+      return url;
+    },
+  };
+  return n;
+}
