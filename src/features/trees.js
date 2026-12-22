@@ -52,7 +52,7 @@ export default {
     Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture'].map((n) => ctx.load(n))).then((d) => { data = d; });
     const job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }] = data;
-      const mask = yield* paintMask(meta.extent_m, { landuse, buildings, water, segments, points });
+      const mask = yield* paintMask(meta.extent_m, { landuse, buildings, water, segments, points, docks: ctx.bikeShare?.stations });
       const trees = yield* plant(mask, segments, ctx);
       const tiles = yield* buildTiles(ctx, trees);
       createMeshes(ctx, tiles, trees.length);
@@ -73,7 +73,7 @@ export default {
 // ---------- Raster ----------
 
 /** Raster over the play area in world x,z. Values: 0 = nothing, 1.. = ZONES index + 1, 255 = blocked. */
-function* paintMask([minx, miny, maxx, maxy], { landuse, buildings, water, segments, points }) {
+function* paintMask([minx, miny, maxx, maxy], { landuse, buildings, water, segments, points, docks }) {
   const x0 = minx, z0 = -maxy;
   const w = Math.ceil((maxx - minx) / CELL), h = Math.ceil((maxy - miny) / CELL);
   const data = new Uint8Array(w * h);
@@ -158,7 +158,9 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, buildings, water, segme
   }
   const dot = (flat, r) => { for (let i = 0; i < (flat?.length || 0); i += 2) stroke([flat[i], flat[i + 1], flat[i], flat[i + 1]], r); };
   dot(points.street_lamp, 1.5); dot(points.catenary_mast, 1.5); dot(points.bench, 1.8);
-  dot(points.bus_stop, 4); dot(points.bicycle_rental, 9);
+  dot(points.bus_stop, 4);
+  // Docks stand where the bike-share feature moved them, not at the raw data points.
+  dot(docks ? docks.flatMap((s) => [s.x * 10, -s.z * 10]) : points.bicycle_rental, 5.5);
 
   return {
     minx: x0, minz: z0, maxx: x0 + w * CELL, maxz: z0 + h * CELL,
