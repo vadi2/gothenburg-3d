@@ -1,13 +1,10 @@
 // Gamepad (standard layout, e.g. any Xbox- or PlayStation-style pad):
 //   Ride: left stick steers, right trigger pedals (analog), left trigger brakes, A sprints, X back to street, Y fly.
 //   Fly:  left stick moves, right stick turns, triggers zoom, A lands.
+//   Both: the View (back) button shows or hides the list of buttons.
 // Like touch-controls.js it drives player.autopilot only while in use and never replaces somebody else's.
 
 const DEAD = 0.15;
-const HELP = {
-  ride: 'RT ride · LT brake · left stick steer · A sprint · X back to street · Y fly',
-  fly: 'A land here · left stick move · right stick turn · RT/LT zoom',
-};
 
 export default {
   name: 'gamepad',
@@ -16,22 +13,11 @@ export default {
     const player = ctx.player;
     const drive = { throttle: 0, steer: 0, boost: false };
     const held = new Set();   // keys we hold down on behalf of the fly camera, which only listens to the keyboard
-    let connected = false, was = [], lastBumps = 0, lastMode = null, help = null;
+    let connected = false, was = [], lastBumps = 0, lastMode = null;
 
     addEventListener('gamepadconnected', () => { connected = true; });
-    // Whoever touches another input gets that input's help text back.
-    for (const type of ['keydown', 'pointerdown']) addEventListener(type, (e) => { if (e.isTrusted) showHelp(false); });
-
-    function showHelp(on) {
-      if (!on && !help) return;
-      if (!help) {
-        help = Object.assign(document.createElement('div'), { id: 'hud-pad' });
-        help.style.cssText = 'font-size: 13px; opacity: .8; margin-top: 6px;';
-        document.getElementById('hud').append(help);
-      }
-      help.hidden = !on;
-      document.getElementById('hud-help').hidden = on;
-    }
+    // Whoever touches another input gets that input's help back (hud.js lists the buttons while ctx.pad is set).
+    for (const type of ['keydown', 'pointerdown']) addEventListener(type, (e) => { if (e.isTrusted) ctx.pad = false; });
 
     const key = (type, code) => dispatchEvent(new KeyboardEvent(type, { code }));
     const press = (code) => { key('keydown', code); key('keyup', code); };
@@ -52,15 +38,16 @@ export default {
     ctx.onUpdate((dt) => {
       if (!connected) return;
       const pad = [...navigator.getGamepads()].find((p) => p?.connected && p.mapping === 'standard');
-      if (!pad) { connected = false; was = []; letGo(); showHelp(false); return; }
+      if (!pad) { connected = false; was = []; letGo(); ctx.pad = false; return; }
 
       const mode = ctx.mode, now = pad.buttons.map((b) => b.pressed);
       const hit = (i) => now[i] && !was[i];
       const x = axis(pad.axes[0]), y = axis(pad.axes[1]), rx = axis(pad.axes[2]), gas = value(pad, 7), brake = value(pad, 6);
       const active = !!(x || y || rx || gas || brake || now.some(Boolean));
-      if (active) showHelp(true);
-      if (help && !help.hidden) { const text = HELP[mode === 'fly' ? 'fly' : 'ride']; if (help.textContent !== text) help.textContent = text; }
+      if (active) ctx.pad = true;
       if (mode !== lastMode) { letGo(); lastMode = mode; lastBumps = player.bumps; }
+
+      if (hit(8)) press('KeyH');
 
       if (mode === 'ride') {
         const up = now[12] ? 1 : 0, down = now[13] ? 1 : 0, side = (now[14] ? 1 : 0) - (now[15] ? 1 : 0); // d-pad

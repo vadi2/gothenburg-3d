@@ -13,7 +13,7 @@
 // are left alone, as they may be moved by a shader. `userData.maxDist` (m) hides a mesh beyond that distance.
 // `?perf=off` disables everything, for A/B measurements.
 import * as THREE from 'three';
-import { installSunShadow } from './sun-shadow.js';
+import { installSunShadow, swapSun } from './sun-shadow.js';
 import { apparentSize, canCompact, compactInstances } from './perf-instances.js';
 
 const TILE = 250;            // m, instances
@@ -23,10 +23,17 @@ const MIN_SPREAD = 400;      // m; smaller meshes are culled well enough as a wh
 const MIN_PIXELS = { standard: 3, cinematic: 1 };        // skip instances smaller than this (measured at 720 px height, 60° fov)
 const PX = 720 / (2 * Math.tan(Math.PI / 6));
 
+const off = () => new URLSearchParams(location.search).get('perf') === 'off';
+
+/** Call after each feature, before compiling its shaders. */
+export function prepareScene(ctx) {
+  if (!off()) swapSun(ctx);
+}
+
 export function optimiseScene(ctx) {
   const stats = { tiledMeshes: 0, tiles: 0, untiled: 0, compacted: 0 };
   ctx.stats.perf = stats;
-  if (new URLSearchParams(location.search).get('perf') === 'off') return;
+  if (off()) return;
   const { scene, camera, renderer } = ctx;
   const minPixels = MIN_PIXELS[ctx.quality];
   scene.updateMatrixWorld(true);
@@ -113,15 +120,19 @@ export function optimiseScene(ctx) {
     nearPlane(ctx);
     cull();
     for (let i = culled.length; i-- > 0;) if (!culled[i].object.parent) culled.splice(i, 1);
-    camera.updateMatrixWorld();
+    adapt();
+  });
+  // Right before drawing, when every feature has moved its instances: some register their update after ours.
+  const before = scene.onBeforeRender;
+  scene.onBeforeRender = function (r, s, cam, ...rest) {
+    before.call(this, r, s, cam, ...rest);
     for (let i = compacted.length - 1; i >= 0; i--) {
-      if (compacted[i].same()) { compacted[i].view(camera); continue; }
+      if (compacted[i].same()) { compacted[i].view(cam); continue; }
       seen.delete(compacted[i].mesh); // its buffers were replaced: start over at the next scan
       compacted[i].restore();
       compacted.splice(i, 1);
     }
-    adapt();
-  });
+  };
 }
 
 /** Nothing is close to the camera high up. A farther near plane stops water, ground and roads flickering through each other. */
