@@ -140,7 +140,7 @@ export function surfaceMaterial(THREE, sky, fog) {
 }
 
 const SURFACE_PARS = /* glsl */ `
-uniform float uNight, uClock, uFlood; uniform vec3 uHaze;
+uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
 varying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind;
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
