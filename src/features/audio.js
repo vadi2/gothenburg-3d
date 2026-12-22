@@ -102,7 +102,6 @@ export default {
     function render() {
       const on = audible();
       button.setAttribute('aria-pressed', String(on));
-      button.querySelector('span').textContent = on ? 'Sound on' : 'Sound off';
       root.classList.toggle('on', on);
       slider.value = volume;
     }
@@ -440,15 +439,15 @@ function buildUi() {
   root.id = 'sound';
   const style = document.createElement('style');
   style.textContent = `
-#sound { position: fixed; left: 12px; top: 12px; z-index: 6; display: flex; align-items: center; border-radius: 8px; background: #1d2b38b3; color: #fff; font: 13px system-ui, sans-serif; }
-#sound button { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 7px 10px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-#sound input { width: 72px; height: 32px; margin: 0 12px 0 2px; accent-color: #f2c14e; cursor: pointer; opacity: .55; }
-#sound.on input { opacity: 1; }
-#sound :focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; border-radius: 6px; }
-#sound kbd { font: inherit; }
-#sound .waves, #sound.on .cross, html.touch #sound kbd { display: none; }
+#sound-toggle { position: fixed; left: 12px; top: 12px; z-index: 5; display: flex; align-items: center; } /* the rest is in src/ui/style.css */
+#sound-volume { position: fixed; left: 100px; top: 12px; z-index: 5; display: none; align-items: center; height: 34px; padding: 0 12px; border-radius: 10px; background: var(--hud-bg); }
+html.touch #sound-volume { left: 56px; } /* no key help button there */
+#sound.on #sound-volume { display: flex; }
+#sound-volume input { width: 84px; height: 34px; margin: 0; accent-color: var(--hud-accent); cursor: pointer; }
+#sound-volume input:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: -4px; border-radius: 6px; }
+#sound .waves, #sound.on .cross { display: none; }
 #sound.on .waves { display: inline; }`;
-  root.innerHTML = `<button type="button" id="sound-toggle" aria-label="Sound" title="Toggle sound (M)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" d="M2 6h2.5L8 3v10L4.5 10H2z"/><path class="waves" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9"/><path class="cross" d="m11 6 4 4m0-4-4 4"/></svg><span>Sound</span><kbd>(M)</kbd></button><input type="range" min="5" max="100" step="5" aria-label="Volume" title="Volume (+ and - keys)">`;
+  root.innerHTML = `<button type="button" id="sound-toggle" aria-label="Sound" title="Toggle sound (M)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" d="M2 6h2.5L8 3v10L4.5 10H2z"/><path class="waves" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9"/><path class="cross" d="m11 6 4 4m0-4-4 4"/></svg></button><div id="sound-volume"><input type="range" min="5" max="100" step="5" aria-label="Volume" title="Volume (+ and - keys)"></div>`;
   document.head.append(style);
   document.body.append(root);
   return { root, button: root.querySelector('button'), slider: root.querySelector('input') };
