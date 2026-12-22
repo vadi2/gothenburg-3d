@@ -1,0 +1,187 @@
+// Facade tools on top of the landmark kit: rows of windows, cornices, hipped roofs, dormers, columns.
+// Coordinates are the site's local metres. Faces are wound by the direction they should look in, so callers need not
+// care about corner order. Triangles are collected per colour and handed to the kit by `done()`.
+import { C, paint } from '../../core/landmark-kit.js';
+import { hash01 } from '../../core/geo.js';
+
+// Same glass by day; at night one is lit and the other dark.
+const LIT = paint('#36454f', 'paneLit'), UNLIT = paint('#35444e', 'pane');
+
+export const rect = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+
+/** Walls of a ring as {a, b, n: outward normal, len}. For a rect(): 0 = back (-z), 1 = right (+x), 2 = front (+z), 3 = left. */
+export function edges(ring) {
+  let area = 0;
+  ring.forEach((v, i) => { const w = ring[(i + 1) % ring.length]; area += v[0] * w[1] - w[0] * v[1]; });
+  const s = area < 0 ? -1 : 1;
+  return ring.map((a, i) => {
+    const b = ring[(i + 1) % ring.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-6;
+    return { a, b, len, n: [((b[1] - a[1]) / len) * s, (-(b[0] - a[0]) / len) * s] };
+  });
+}
+
+export function facade(p, seed = 1) {
+  const lists = new Map();
+  let count = 0;
+  const f = {
+    tri(hex, a, b, c, dir) {
+      const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      const d = (uy * vz - uz * vy) * dir[0] + (uz * vx - ux * vz) * dir[1] + (ux * vy - uy * vx) * dir[2];
+      let l = lists.get(hex);
+      if (!l) lists.set(hex, l = []);
+      if (d >= 0) l.push(...a, ...b, ...c); else l.push(...a, ...c, ...b);
+    },
+    quad(hex, a, b, c, d, dir) { f.tri(hex, a, b, c, dir); f.tri(hex, a, c, d, dir); },
+
+    /** Upright walls round a ring; `inward` for courtyards. */
+    walls(ring, y0, y1, hex, inward = false) {
+      for (const { a, b, n } of edges(ring)) f.quad(hex, [a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], inward ? [-n[0], 0, -n[1]] : [n[0], 0, n[1]]);
+    },
+    /** Plinth, string course or cornice: stands `out` metres proud of the ring, with a top and an underside. */
+    band(ring, y0, y1, out, hex) {
+      const g = p.grow(ring, out), e = edges(ring);
+      f.walls(g, y0, y1, hex);
+      e.forEach(({ a, b }, i) => {
+        const c = g[(i + 1) % g.length], d = g[i];
+        f.quad(hex, [a[0], y1, a[1]], [b[0], y1, b[1]], [c[0], y1, c[1]], [d[0], y1, d[1]], [0, 1, 0]);
+        f.quad(hex, [a[0], y0, a[1]], [b[0], y0, b[1]], [c[0], y0, c[1]], [d[0], y0, d[1]], [0, -1, 0]);
+      });
+    },
+
+    /** One window (or door, with `glass` a plain colour) standing on a wall point; y = sill. */
+    window(x, z, nx, nz, y, w, h, o = {}) {
+      const { frame = C.trim, fw = 0.16, out = 0.09, bars = [1, 2], arch = false, sill = 0, hood = 0, lit = 0.4, proud = 0 } = o;
+      const glass = o.glass ?? (hash01(seed * 7919 + count) < lit ? LIT : UNLIT);
+      count++;
+      x += nx * proud; z += nz * proud;
+      const N = [nx, 0, nz], hw = w / 2, at = (u, v, d) => [x + nz * u + nx * d, y + v, z - nx * u + nz * d];
+      const line = (e) => { // outline from the bottom right corner, counter-clockwise
+        const l = [[hw + e, -e]];
+        if (!arch) l.push([hw + e, h + e], [-hw - e, h + e]);
+        else { const r = arch === true ? hw : arch, top = h - r, n = 6; for (let i = 0; i <= n; i++) { const q = (i / n) * Math.PI; l.push([Math.cos(q) * (hw + e), top + Math.sin(q) * (r + e)]); } }
+        l.push([-hw - e, -e]);
+        return l;
+      };
+      const inn = line(0);
+      for (let i = 1; i + 1 < inn.length; i++) f.tri(glass, at(...inn[0], 0.02), at(...inn[i], 0.02), at(...inn[i + 1], 0.02), N);
+      if (fw) {
+        const ext = line(fw), n = inn.length;
+        for (let i = 0; i < n; i++) {
+          const k = (i + 1) % n, a = inn[i], b = inn[k], c = ext[k], d = ext[i], mu = (c[0] + d[0]) / 2, mv = (c[1] + d[1] - h) / 2;
+          const side = [nz * mu, mv, -nx * mu], back = side.map((q) => -q);
+          f.quad(frame, at(...a, out), at(...b, out), at(...c, out), at(...d, out), N);
+          f.quad(frame, at(...c, 0), at(...d, 0), at(...d, out), at(...c, out), side);
+          f.quad(frame, at(...a, 0), at(...b, 0), at(...b, out), at(...a, out), back);
+        }
+      }
+      const bar = (u0, u1, v0, v1) => f.quad(o.bar ?? frame, at(u0, v0, 0.05), at(u1, v0, 0.05), at(u1, v1, 0.05), at(u0, v1, 0.05), N);
+      const rise = arch ? h - (arch === true ? hw : arch) : h;
+      for (let i = 1; i <= bars[0]; i++) { const u = -hw + (w * i) / (bars[0] + 1); bar(u - 0.035, u + 0.035, 0, arch ? rise + (h - rise) * Math.sqrt(1 - (u / hw) ** 2) : h); }
+      for (let i = 1; i <= bars[1]; i++) { const v = (rise * i) / (bars[1] + (arch ? 0 : 1)); bar(-hw, hw, v - 0.03, v + 0.03); }
+      if (sill) f.block(x, z, nx, nz, w + 2 * fw + 0.2, y - fw - 0.12, y - fw, sill, frame);
+      if (hood) f.block(x, z, nx, nz, w + 2 * fw + 0.3, y + h + fw + 0.1, y + h + fw + 0.28, hood, frame);
+      if (o.pediment) {
+        const b = y + h + fw + 0.28, u = hw + fw + 0.15, t = [[-u, 0], [u, 0], [0, o.pediment]].map(([q, v]) => [x + nz * q + nx * 0.22, b + v, z - nx * q + nz * 0.22]);
+        f.tri(frame, ...t, N);
+        const r = t.map(([a, c, e]) => [a - nx * 0.22, c, e - nz * 0.22]);
+        f.quad(frame, t[0], t[2], r[2], r[0], [0, 1, 0]); f.quad(frame, t[1], t[2], r[2], r[1], [0, 1, 0]);
+      }
+    },
+    /** `n` windows evenly along a wall. opts.margin = free wall at both ends, opts.skip(i), opts.at(i) = extra options. */
+    row(e, n, y, w, h, o = {}) {
+      const m = o.margin ?? 0, step = (e.len - 2 * m) / n;
+      for (let i = 0; i < n; i++) {
+        if (o.skip?.(i)) continue;
+        const t = (m + step * (i + 0.5)) / e.len;
+        f.window(e.a[0] + (e.b[0] - e.a[0]) * t, e.a[1] + (e.b[1] - e.a[1]) * t, e.n[0], e.n[1], y, w, h, o.at ? { ...o, ...o.at(i) } : o);
+      }
+    },
+    /** Box against a wall point: `w` wide, from the wall to `d` metres out. No back face. */
+    block(x, z, nx, nz, w, y0, y1, d, hex) {
+      const P = (u, y, q) => [x + nz * u + nx * q, y, z - nx * u + nz * q], h = w / 2;
+      f.quad(hex, P(-h, y0, d), P(h, y0, d), P(h, y1, d), P(-h, y1, d), [nx, 0, nz]);
+      f.quad(hex, P(-h, y1, 0), P(h, y1, 0), P(h, y1, d), P(-h, y1, d), [0, 1, 0]);
+      f.quad(hex, P(-h, y0, 0), P(h, y0, 0), P(h, y0, d), P(-h, y0, d), [0, -1, 0]);
+      for (const s of [-1, 1]) f.quad(hex, P(s * h, y0, 0), P(s * h, y0, d), P(s * h, y1, d), P(s * h, y1, 0), [nz * s, 0, -nx * s]);
+    },
+    /** Pilaster (or lesene) with base and capital at distance t along a wall. */
+    pilaster(e, t, y0, y1, w, d, hex, cap = true) {
+      const x = e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, z = e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len;
+      f.block(x, z, ...e.n, w, y0, y1, d, hex);
+      if (cap) { f.block(x, z, ...e.n, w + 0.24, y1 - 0.5, y1 - 0.1, d + 0.12, hex); f.block(x, z, ...e.n, w + 0.2, y0, y0 + 0.4, d + 0.1, hex); }
+    },
+
+    /** Hipped roof over a rectangle; `end` = how far the ridge stops short of each end (0 = gables, in `wall`). */
+    hip(x0, x1, z0, z1, y0, y1, hex, { over = 0.5, end, wall = null } = {}) {
+      const X = x1 - x0 >= z1 - z0, u0 = (X ? x0 : z0) - over, u1 = (X ? x1 : z1) + over, v0 = (X ? z0 : x0) - over, v1 = (X ? z1 : x1) + over;
+      const m = (v0 + v1) / 2, e = end === undefined ? Math.min((v1 - v0) / 2, (u1 - u0) / 2) : end === 0 ? 0 : end + over;
+      const P = (u, y, v) => (X ? [u, y, v] : [v, y, u]), up = [0, 1, 0], down = [0, -1, 0];
+      const R0 = P(u0 + e, y1, m), R1 = P(u1 - e, y1, m);
+      f.quad(hex, P(u0, y0, v0), P(u1, y0, v0), R1, R0, up); f.quad(hex, P(u0, y0, v1), P(u1, y0, v1), R1, R0, up);
+      if (e) { f.tri(hex, P(u0, y0, v0), P(u0, y0, v1), R0, up); f.tri(hex, P(u1, y0, v0), P(u1, y0, v1), R1, up); }
+      if (over) f.quad(C.trim, P(u0, y0, v0), P(u1, y0, v0), P(u1, y0, v1), P(u0, y0, v1), down);
+      if (!e) for (const [u, s] of [[u0 + over, -1], [u1 - over, 1]]) {
+        const slope = (y1 - y0) / (m - v0), y = y0 + over * slope - 0.05;
+        f.tri(wall ?? hex, P(u, y, v0 + over), P(u, y, v1 - over), P(u, y1 - 0.05, m), X ? [s, 0, 0] : [0, 0, s]);
+        f.quad(wall ?? hex, P(u, y0 - 0.1, v0 + over), P(u, y0 - 0.1, v1 - over), P(u, y, v1 - over), P(u, y, v0 + over), X ? [s, 0, 0] : [0, 0, s]);
+        for (const q of [[v0, m], [v1, m]]) f.quad(hex, P(u, y0, q[0]), P(u + s * over, y0, q[0]), P(u + s * over, y1, q[1]), P(u, y1, q[1]), down); // underside of the verge
+      }
+    },
+    /** Roof round a courtyard: rises from the outer ring to a ridge half way and falls to the inner ring (same corner order). */
+    courtRoof(outer, inner, y0, y1, hex, over = 0.5) {
+      const o = p.grow(outer, over), c = p.grow(inner, -over * 0.6), k = outer.map((v, i) => [(v[0] + inner[i][0]) / 2, (v[1] + inner[i][1]) / 2]);
+      const at = (v, y) => [v[0], y, v[1]];
+      o.forEach((_, i) => {
+        const j = (i + 1) % o.length;
+        f.quad(hex, at(o[i], y0), at(o[j], y0), at(k[j], y1), at(k[i], y1), [0, 1, 0]);
+        f.quad(hex, at(c[i], y0), at(c[j], y0), at(k[j], y1), at(k[i], y1), [0, 1, 0]);
+        f.quad(C.trim, at(o[i], y0), at(o[j], y0), at(outer[j], y0), at(outer[i], y0), [0, -1, 0]);
+        f.quad(C.trim, at(c[i], y0), at(c[j], y0), at(inner[j], y0), at(inner[i], y0), [0, -1, 0]);
+      });
+    },
+    /** Triangular pediment on a wall point, `w` wide, with a raking cornice; `depth` runs back into the roof. */
+    pediment(x, z, nx, nz, w, y, h, depth, wall, trim, roofHex, out = 0.3) {
+      const P = (u, v, d) => [x + nz * u + nx * d, y + v, z - nx * u + nz * d], c = w / 2, N = [nx, 0, nz];
+      f.tri(wall, P(-c, 0, 0.05), P(c, 0, 0.05), P(0, h, 0.05), N);
+      f.block(x, z, nx, nz, w + 0.6, y - 0.45, y, out, trim);
+      for (const s of [-1, 1]) {
+        const a = [s * (c + 0.5), -0.05], b = [0, h + 0.3], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = 0.45;
+        const A = [a[0], a[1] - t], B = [0, b[1] - t / Math.abs((b[0] - a[0]) / l)];
+        f.quad(trim, P(...a, out), P(...b, out), P(...B, out), P(...A, out), N);
+        f.quad(trim, P(...A, 0.05), P(...B, 0.05), P(...B, out), P(...A, out), [0, -1, 0]);
+        f.quad(roofHex, P(...a, out), P(...b, out), P(...b, -depth), P(...a, -depth), [0, 1, 0]);
+      }
+    },
+    /** Roof window with a small gable (or, with rise = 0, a flat lid), standing on the slope at (x, z). */
+    dormer(x, z, nx, nz, y, w, h, depth, wall, roofHex, o = {}) {
+      const rise = o.rise ?? w * 0.35, P = (u, v, d) => [x + nz * u + nx * d, y + v, z - nx * u + nz * d], c = w / 2, N = [nx, 0, nz];
+      f.quad(wall, P(-c, 0, 0), P(c, 0, 0), P(c, h, 0), P(-c, h, 0), N);
+      for (const s of [-1, 1]) {
+        f.quad(wall, P(s * c, 0, 0), P(s * c, h, 0), P(s * c, h, -depth), P(s * c, 0, -depth), [nz * s, 0, -nx * s]);
+        f.quad(roofHex, P(s * (c + 0.12), h - 0.04, 0.15), P(0, h + rise, 0.15), P(0, h + rise, -depth - 1), P(s * (c + 0.12), h - 0.04, -depth), [0, 1, 0]);
+      }
+      if (rise) f.tri(wall, P(-c, h, 0), P(c, h, 0), P(0, h + rise, 0), N);
+      f.window(x, z, nx, nz, y + (o.sill ?? 0.25), w - (o.trim ?? 0.5), h - (o.sill ?? 0.25) - 0.2, { fw: 0.1, bars: [1, 1], ...o });
+    },
+    /** Railing of stone balusters between two points. */
+    balustrade(a, b, y, hex, h = 0.95, pitch = 0.45) {
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(len / pitch)), dx = (b[0] - a[0]) / len, dz = (b[1] - a[1]) / len;
+      const mid = [(a[0] + b[0]) / 2 + dz * 0.15, (a[1] + b[1]) / 2 - dx * 0.15];
+      f.block(...mid, -dz, dx, len, y + h - 0.16, y + h, 0.3, hex); f.back(...mid, -dz, dx, len, y + h - 0.16, y + h, hex);
+      f.block(...mid, -dz, dx, len, y, y + 0.12, 0.3, hex); f.back(...mid, -dz, dx, len, y, y + 0.12, hex);
+      for (let i = 0; i <= n; i++) {
+        const big = i === 0 || i === n, r = big ? 0.2 : 0.085, x = a[0] + dx * (len * i) / n, z = a[1] + dz * (len * i) / n;
+        f.walls([[x - dx * r - dz * r, z - dz * r + dx * r], [x + dx * r - dz * r, z + dz * r + dx * r], [x + dx * r + dz * r, z + dz * r - dx * r], [x - dx * r + dz * r, z - dz * r - dx * r]], y, y + h - (big ? -0.04 : 0.1), hex);
+      }
+    },
+    back(x, z, nx, nz, w, y0, y1, hex) { const h = w / 2, P = (u, y) => [x + nz * u, y, z - nx * u]; f.quad(hex, P(-h, y0), P(h, y0), P(h, y1), P(-h, y1), [-nx, 0, -nz]); },
+    chimney(x, z, y0, y1, w, d, hex) { const r = rect(x - w / 2, x + w / 2, z - d / 2, z + d / 2); f.walls(r, y0, y1, hex); f.band(r, y1 - 0.25, y1, 0.1, hex); const g = r.map(([a, b]) => [a, y1 - 0.02, b]); f.quad(C.dark, ...g, [0, 1, 0]); },
+    clock(x, z, nx, nz, y, r) {
+      p.disc(r * 1.15, C.trim, x, y, z, nx, nz, 0.1); p.disc(r, '#f4f1e6', x, y, z, nx, nz, 0.13);
+      const hand = (a, l, w) => { const s = Math.sin(a), c = Math.cos(a), P = (u, v) => [x + nz * u + nx * 0.16, y + v, z - nx * u + nz * 0.16]; f.quad(C.dark, P(-c * w, s * w), P(c * w, -s * w), P(s * l + c * w * 0.5, c * l - s * w * 0.5), P(s * l - c * w * 0.5, c * l + s * w * 0.5), [nx, 0, nz]); };
+      hand(5.25, r * 0.55, r * 0.07); hand(1.05, r * 0.85, r * 0.05);
+    },
+    done() { for (const [hex, l] of lists) p.tris(l, hex); lists.clear(); },
+  };
+  return f;
+}

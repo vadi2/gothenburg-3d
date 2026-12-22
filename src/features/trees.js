@@ -15,9 +15,14 @@ const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
 const CELL = 2;          // raster cell, m
 const STEP = 5;          // candidate spacing for area planting, m (so at most 400 trees/ha)
 const TILE = 64;         // culling / LOD tile, m
-const NEAR = 85;         // tiles closer than this use the detailed model
-// From street level most distant trees hide behind something, so only a share of each tile is drawn.
-const THIN = [[900, 0.25], [500, 0.4], [280, 0.65]]; // [beyond m, share]
+const DETAIL = {
+  // near:   tiles closer than this (m) use the detailed model, which also casts the shadows
+  // room:   at most this many detailed trees
+  // leaves: where the drawn leaves start to show and where they are complete, m
+  // thin:   [beyond m, share]. From street level most distant trees hide behind something, so only a share is drawn
+  standard: { near: 85, room: 6000, leaves: '80.0, 35.0', thin: [[900, 0.25], [500, 0.4], [280, 0.65]] },
+  cinematic: { near: 400, room: 40000, leaves: '220.0, 60.0', thin: [[900, 0.5], [600, 0.75]] },
+};
 const LOW = 45;          // "street level": camera less than this above the ground, m
 const FAR = 1600;        // matches the fog: nothing is visible beyond
 const BLOCKED = 255;
@@ -308,6 +313,7 @@ function* buildTiles({ THREE, heightAt }, trees) {
 
 function createMeshes(ctx, tiles, total) {
   const { THREE, scene, camera } = ctx;
+  const { near: NEAR, room, leaves, thin } = DETAIL[ctx.quality];
   const time = { value: 0 };
 
   // Pick the species, vary the leaf colour, and sway a little in the wind.
@@ -331,7 +337,7 @@ function createMeshes(ctx, tiles, total) {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${morph ? '' : LEAVES}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        ${morph ? '' : `float leafFade = vLeaf.w * smoothstep(80.0, 35.0, length(vViewPosition)); // gone before the far model takes over
+        ${morph ? '' : `float leafFade = vLeaf.w * smoothstep(${leaves}, length(vViewPosition)); // gone before the far model takes over
         if (leafFade > 0.0) {
           float leaves = 0.3 * clump(vLeaf.xyz * 3.1) + 0.24 * clump(vLeaf.zxy * mat3(0.8, 0.6, 0.0, -0.48, 0.64, 0.6, 0.36, -0.48, 0.8) * 5.3);
           // Where the crown curves out of sight, drop the gaps between clumps: a leafy outline instead of straight edges.
@@ -385,7 +391,7 @@ function createMeshes(ctx, tiles, total) {
     };
   }
 
-  const near = lod('trees-near', nearGeometry(THREE), nearMaterial, Math.min(total, 6000));
+  const near = lod('trees-near', nearGeometry(THREE), nearMaterial, Math.min(total, room));
   near.mesh.castShadow = true; // not receiveShadow: barely visible on foliage, and a third of the cost of near trees
   near.mesh.customDepthMaterial = depth;
   const far = lod('trees-far', farGeometry(THREE), farMaterial, total);
@@ -411,7 +417,7 @@ function createMeshes(ctx, tiles, total) {
       // Tiles right around the camera stay in even when off screen: their shadows may be visible.
       if (d > 30 && !frustum.intersectsBox(t.box)) continue;
       if (d < NEAR) near.push(t);
-      else far.push(t, (low && THIN.find(([m]) => d > m)?.[1]) || 1);
+      else far.push(t, (low && thin.find(([m]) => d > m)?.[1]) || 1);
     }
     near.commit(); far.commit();
     ctx.stats.treesNear = near.mesh.count;
