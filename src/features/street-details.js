@@ -14,6 +14,7 @@ const MAX_ALTITUDE = 260;    // m above ground; hide everything in the high fly-
 // Setup work / tile building per frame, ms: 5 at 60 fps, more when frames are slow anyway.
 const slice = (dt) => Math.min(20, Math.max(5, dt * 200));
 
+const PAINT_LIFT = 0.055;    // clears the 5 cm by which terrain-drape.js lets streets miss the ground
 const ROAD_Y = 0.14;         // asphalt height in roads.js
 const KERB_W = 0.2, KERB_Y = 0.24;
 const PAVE_W = 1.9, PAVE_Y = 0.22;
@@ -167,12 +168,18 @@ function createTiles(ctx, group, streets, crossings) {
     vertexColors: true, map: slabTexture(THREE), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
   const built = new Map(); // key -> Mesh | null (empty)
+  let job = null;          // the tile being built: { k, steps }
 
-  function build(k) {
+  function* build(k) {
     const src = content.get(k);
     if (!src) return null;
     const out = { pos: [], nor: [], col: [], uv: [] };
-    for (const p of src.kerbs) { kerbSide(ctx, streets, crossings, p, 1, out); kerbSide(ctx, streets, crossings, p, -1, out); }
+    let n = 0;
+    for (const p of src.kerbs) {
+      if (++n % 8 === 0) yield;
+      kerbSide(ctx, streets, crossings, p, 1, out);
+      kerbSide(ctx, streets, crossings, p, -1, out);
+    }
     for (const c of src.zebras) zebra(ctx, c, out);
     if (!out.pos.length) return null;
     const g = new THREE.BufferGeometry();
@@ -194,15 +201,20 @@ function createTiles(ctx, group, streets, crossings) {
         const k = `${ix},${iz}`;
         const dx = Math.max(ix * TILE - x, 0, x - (ix + 1) * TILE), dz = Math.max(iz * TILE - z, 0, z - (iz + 1) * TILE);
         const d = Math.hypot(dx, dz);
-        if (d < VIEW && !built.has(k)) missing.push({ k, d });
+        if (d < VIEW && !built.has(k) && k !== job?.k) missing.push({ k, d });
       }
-      if (missing.length) {
+      if (missing.length || job) {
         missing.sort((a, b) => a.d - b.d);
         const t0 = performance.now();
-        for (const { k } of missing) {
-          built.set(k, build(k));
-          if (performance.now() - t0 > slice(dt)) break;
-        }
+        let next = 0;
+        do {
+          job ??= next < missing.length ? { k: missing[next].k, steps: build(missing[next++].k) } : null;
+          if (!job) break;
+          const { done, value } = job.steps.next();
+          if (!done) continue;
+          built.set(job.k, value);
+          job = null;
+        } while (performance.now() - t0 < slice(dt));
       }
       for (const [k, m] of built) {
         const [ix, iz] = k.split(',').map(Number);
@@ -214,6 +226,8 @@ function createTiles(ctx, group, streets, crossings) {
 }
 
 const NONE = 0, FULL = 1, DROPPED = 2, KERB_ONLY = 3;
+// state >> 2 = extra pavement steps needed to reach the wall behind it.
+const STEP_W = 1.8, MAX_STEPS = 3;
 const GRANITE = [0.56, 0.55, 0.52], PAVING = [0.36, 0.345, 0.32], PAINT = [0.86, 0.86, 0.83];
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
@@ -232,7 +246,16 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   }
   // Collision queries are the expensive part, so they come last.
   if (ctx.blockedAt(qx(near), qz(near))) return NONE;
-  if (state !== KERB_ONLY && ctx.blockedAt(qx(far), qz(far))) return KERB_ONLY;
+  if (state === KERB_ONLY) return state;
+  // Slabs that run into a building end at its wall, as the rest is hidden inside it.
+  const c = ctx.blockedAt(qx(far), qz(far));
+  if (c) return c.kind === 'building' ? state : KERB_ONLY;
+  for (let k = 1; k <= MAX_STEPS; k++) {
+    const x1 = qx(far + k * STEP_W), z1 = qz(far + k * STEP_W);
+    if (streets.covering(x1, z1, M_ALL)) break;
+    const wall = ctx.blockedAt(x1, z1);
+    if (wall) return wall.kind === 'building' ? state | (k << 2) : state;
+  }
   return state;
 }
 
@@ -249,19 +272,31 @@ function kerbSide(ctx, streets, crossings, p, side, out) {
     if (s !== state) {
       let a = prev, b = t; // bisect the change to ~0.3 m
       while ((b - a) * p.len > 0.3) { const m = (a + b) / 2; if (stateAt(m) === state) a = m; else b = m; }
-      emitRun(start, b, state);
+      follow(start, b, state);
       start = b; state = s;
     }
     prev = t;
   }
-  emitRun(start, 1, state);
+  follow(start, 1, state);
+
+  /** Split a run until its straight edge stays within 2 cm of the ground. */
+  function follow(t0, t1, st) {
+    if (st === NONE) return;
+    const len = (t1 - t0) * p.len, tm = (t0 + t1) / 2;
+    if (len > 3 && (len > 16 || Math.abs(ground(tm) - (ground(t0) + ground(t1)) / 2) > 0.02)) {
+      follow(t0, tm, st); follow(tm, t1, st);
+    } else emitRun(t0, t1, st);
+  }
+  function ground(t) {
+    const f = frame(t);
+    return ctx.heightAt(f[0] + f[2] * p.hw, f[1] + f[3] * p.hw);
+  }
 
   function emitRun(t0, t1, st) {
-    if (st === NONE) return;
     const A = frame(t0), B = frame(t1), va = t0 * p.len, vb = t1 * p.len;
-    const low = st === DROPPED;
+    const low = (st & 3) === DROPPED;
     const ky = low ? DROP_Y + 0.01 : KERB_Y, py = low ? DROP_Y : PAVE_Y;
-    const hw = p.hw, back = hw + KERB_W, edge = back + PAVE_W;
+    const hw = p.hw, back = hw + KERB_W, width = PAVE_W + (st >> 2) * STEP_W, edge = back + width;
     const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, ctx.heightAt(x, z) + y, z]; };
     const nx = -p.uz * side, nz = p.ux * side; // away from the road
     const strip = (d0, y0, d1, y1, nrm, c, u0, u1, vs) =>
@@ -270,7 +305,7 @@ function kerbSide(ctx, streets, crossings, p, side, out) {
     strip(hw, 0, hw, ky, [-nx, 0, -nz], GRANITE, 0.5, 0.5, 1);       // face towards the road
     strip(hw, ky, back, ky, UP, GRANITE, 0.5, 0.5, 1);               // kerbstones, 1 m each
     if (st === KERB_ONLY) { strip(back, ky, back, 0, [nx, 0, nz], GRANITE, 0.5, 0.5, 1); return; }
-    strip(back, py, edge, py, UP, PAVING, 0, PAVE_W * 2, 2);         // 0.5 m slabs
+    strip(back, py, edge, py, UP, PAVING, 0, width * 2, 2);          // 0.5 m slabs
     strip(edge, py, edge, 0, [nx, 0, nz], PAVING, 0.5, 0.5, 0);
     // Close both ends, so steps to a dropped kerb or a junction are not see-through.
     for (const [F, dir] of [[A, -1], [B, 1]])
@@ -291,7 +326,7 @@ function miter(p, i) {
 /** Swedish zebra: 0.5 m bars, 0.5 m gaps, 3 m long in the direction of travel. */
 function zebra(ctx, { x, z, p }, out) {
   const n = Math.max(2, Math.floor(p.hw * 2)), rx = -p.uz, rz = p.ux;
-  const pt = (a, b) => { const px = x + rx * a + p.ux * b, pz = z + rz * a + p.uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + 0.012, pz]; };
+  const pt = (a, b) => { const px = x + rx * a + p.ux * b, pz = z + rz * a + p.uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + PAINT_LIFT, pz]; };
   for (let i = 0; i < n; i++) {
     const a = i - (n - 1) / 2;
     quad(out, pt(a - 0.25, -1.5), pt(a - 0.25, 1.5), pt(a + 0.25, 1.5), pt(a + 0.25, -1.5), [0, 1, 0], PAINT, MID_UV);
