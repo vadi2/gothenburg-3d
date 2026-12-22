@@ -100,7 +100,8 @@ function buildMesh(THREE, T) {
     if (e > sink[i + cols + 1]) sink[i + cols + 1] = e;
   }
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
-  const [soil, rock, grass] = ['#8d8f7f', '#85817b', '#7d8a63'].map((c) => new THREE.Color(c).toArray());
+  groundSurface(THREE, mat, true);
+  const [soil, grass] = ['#8d8f7f', '#7d8a63'].map((c) => new THREE.Color(c).toArray());
   const group = new THREE.Group();
   group.name = 'terrain';
   group.renderOrder = 1; // after buildings and streets, so the ground they hide is never shaded
@@ -123,12 +124,9 @@ function buildMesh(THREE, T) {
     const vertex = (x, z, y, down) => {
       pos[k] = x; pos[k + 1] = y - down; pos[k + 2] = z;
       T.normalAt(x, z, nor, k);
-      // Bare rock on steep slopes, greener on the hills than down in the paved city.
-      const steep = Math.min(Math.max((0.97 - nor[k + 1]) / 0.07, 0), 1), green = Math.min(y / 35, 1);
-      for (let j = 0; j < 3; j++) {
-        const base = soil[j] + (grass[j] - soil[j]) * green;
-        col[k + j] = base + (rock[j] - base) * steep;
-      }
+      // Greener on the hills than down in the paved city. The bare rock comes from groundSurface.
+      const green = Math.min(y / 35, 1);
+      for (let j = 0; j < 3; j++) col[k + j] = soil[j] + (grass[j] - soil[j]) * green;
       k += 3;
     };
     const quad = (a, width) => {
@@ -161,4 +159,83 @@ function buildMesh(THREE, T) {
     group.add(m);
   }
   return group;
+}
+
+let noiseTexture = null;
+
+/** Tiling noise: red = fine grain, green = soft blotches, blue = thin cracks. */
+function groundNoise(THREE) {
+  if (noiseTexture) return noiseTexture;
+  const N = 256, data = new Uint8Array(N * N * 4);
+  let seed = 20261;
+  const rnd = () => ((seed = Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) + 0x9e3779b9 | 0) >>> 0) / 4294967296;
+  /** Sum of smooth value noises with `from`, 2 x from, ... knots across the tile, about -1..1. */
+  const layers = (from, count) => {
+    const out = new Float32Array(N * N);
+    for (let l = 0, n = from, amp = 0.6; l < count; l++, n *= 2, amp *= 0.55) {
+      const knots = Float32Array.from({ length: n * n }, () => rnd() * 2 - 1);
+      for (let y = 0, i = 0; y < N; y++) {
+        const v = (y / N) * n, r = v | 0, r2 = ((r + 1) % n) * n, fv = v - r, sv = fv * fv * (3 - 2 * fv);
+        for (let x = 0; x < N; x++, i++) {
+          const u = (x / N) * n, c = u | 0, c2 = (c + 1) % n, fu = u - c, su = fu * fu * (3 - 2 * fu);
+          const a = knots[r * n + c], b = knots[r2 + c];
+          const top = a + (knots[r * n + c2] - a) * su, bottom = b + (knots[r2 + c2] - b) * su;
+          out[i] += (top + (bottom - top) * sv) * amp;
+        }
+      }
+    }
+    return out;
+  };
+  const grain = layers(64, 2), blotch = layers(4, 4), crack = layers(5, 5);
+  for (let i = 0; i < N * N; i++) {
+    data[i * 4] = Math.min(Math.max(127 + grain[i] * 150, 0), 255);
+    data[i * 4 + 1] = Math.min(Math.max(127 + blotch[i] * 150, 0), 255);
+    data[i * 4 + 2] = 255 * Math.max(0, 1 - Math.abs(crack[i]) * 22);
+    data[i * 4 + 3] = 255;
+  }
+  const t = noiseTexture = new THREE.DataTexture(data, N, N);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapNearestFilter;
+  t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
+}
+
+/**
+ * Gives a ground material (mesh in world coordinates) grain, uneven grass and, on slopes, bare granite.
+ * Costs two lookups in one small texture, without costly filtering. wild: everything is natural ground; otherwise only what is
+ * coloured green is, and the rest (plazas, playgrounds) gets the grain alone.
+ */
+export function groundSurface(THREE, material, wild) {
+  material.onBeforeCompile = (s) => {
+    s.uniforms.groundNoise = { value: groundNoise(THREE) };
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGround;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = vec3(position.x, normal.y, position.z);');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGround;\nuniform sampler2D groundNoise;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        vec2 p = vGround.xz;
+        // Tiles of 5 and 37 m, turned against each other, and slow waves so that no repeat shows from the air.
+        vec3 near = texture2D(groundNoise, p * 0.19).rgb - 0.5;
+        vec3 mid = texture2D(groundNoise, vec2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8) * 0.027).rgb - 0.5;
+        float wide = sin(p.x * 0.031 + 2.0 * sin(p.y * 0.017)) * sin(p.y * 0.027 + 2.0 * sin(p.x * 0.013)) * 0.3;
+        vec3 base = diffuseColor.rgb;
+        float natural = ${wild ? '1.0' : 'smoothstep(0.0, 0.04, base.g - max(base.r, base.b))'};
+        float grain = near.r * 0.5 + mid.r * 0.3;
+        float patches = mid.g * (0.35 + wide) + wide * 0.6;
+        vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.14, 1.03, 0.8), clamp(patches * 2.0, -1.0, 1.0));
+        // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
+        float bare = (1.0 - vGround.y) * 11.0 + mid.g * 0.9 + wide * 1.4 + near.g * 0.25;
+        // Weathered grey, darker and mossy in blotches, with cracks a few metres and tens of metres apart.
+        float cracks = max(near.b, -0.4) * 0.5 + mid.b * 0.45 + 0.4;
+        vec3 granite = mix(vec3(0.235, 0.225, 0.21), vec3(0.15, 0.165, 0.115), smoothstep(-0.05, 0.3, near.g * 0.6 - mid.g))
+          * (1.0 + near.r * 0.6 + near.g * 0.4 + mid.r * 0.4) * (1.0 - 0.6 * clamp(cracks, 0.0, 1.0));
+        vec3 wildGround = mix(grass, granite, smoothstep(0.7, 0.82, bare));
+        diffuseColor.rgb = mix(base * (1.0 + grain * 0.35), wildGround, natural);
+      }`);
+  };
+  material.customProgramCacheKey = () => `ground-${wild}`;
 }
