@@ -3,17 +3,35 @@
 import * as THREE from 'three';
 import { Grid } from './spatial.js';
 import { pointInRing, ringBounds, distSqToSegment } from './geo.js';
+import { unpackLayer } from './unpack.js';
 
-const LAYERS = ['meta', 'buildings', 'roads', 'water', 'landuse', 'furniture', 'places'];
+// Downloads that start immediately; keep in step with the preloads in index.html.
+// 'places' is fetched on first use.
+const LAYERS = ['meta', 'buildings', 'roads', 'water', 'landuse', 'furniture'];
+// Layers with a small binary twin (pipeline/pack.py). Anything else is plain JSON.
+const PACKED = new Set(['buildings', 'roads', 'water', 'landuse', 'furniture', 'places']);
+
+async function fetchLayer(name) {
+  const url = `${import.meta.env.BASE_URL}data/${name}`;
+  if (PACKED.has(name)) {
+    try {
+      const r = await fetch(`${url}.bin`);
+      if (!r.ok) throw new Error(`${r.status}`);
+      return await unpackLayer(await r.arrayBuffer());
+    } catch (err) {
+      console.warn(`data/${name}.bin: ${err.message}; falling back to JSON`);
+    }
+  }
+  const r = await fetch(`${url}.json`);
+  if (!r.ok) throw new Error(`data/${name}.json: ${r.status}`);
+  return r.json();
+}
 
 export function createContext({ renderer, scene, camera, onProgress }) {
   const t0 = performance.now();
   const fetches = {};
   // Start every download immediately; features await the ones they need.
-  for (const name of LAYERS) fetches[name] = fetch(`${import.meta.env.BASE_URL}data/${name}.json`).then((r) => {
-    if (!r.ok) throw new Error(`data/${name}.json: ${r.status}`);
-    return r.json();
-  });
+  for (const name of LAYERS) fetches[name] = fetchLayer(name);
 
   const updaters = [];
   const colliders = new Grid(40);
@@ -30,7 +48,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
 
     /** Load a data layer: 'meta' | 'buildings' | 'roads' | 'water' | 'landuse' | 'furniture' | 'places'. */
     load(name) {
-      if (!fetches[name]) fetches[name] = fetch(`${import.meta.env.BASE_URL}data/${name}.json`).then((r) => r.json());
+      if (!fetches[name]) fetches[name] = fetchLayer(name);
       return fetches[name];
     },
 

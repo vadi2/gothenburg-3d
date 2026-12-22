@@ -1,5 +1,5 @@
 // River landmarks: Göteborgsoperan, Göteborgs-Utkiken ("Läppstiftet"), Barken Viking, Feskekôrka,
-// the Eriksberg gantry crane, the Stenpiren terminal with its shelters, and the ship moored next to it.
+// the Eriksberg gantry crane, the Stenpiren terminal with its shelters, the ship moored next to it, and two harbour sheds.
 // Hand-built low-poly models at their real positions. Runs before `buildings` so it can flatten the
 // auto-extruded footprints it replaces (they stay in the data as thin slabs, so colliders still work).
 //
@@ -34,6 +34,8 @@ export default {
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: crane },
       { name: 'Stenpiren', e: -560, n: -112, build: terminal },
       { name: 'Eira', e: -612.2, n: -202.6, build: eira, afloat: true },
+      { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#7d3a2c') },
+      { name: 'Hamnskjul 207', e: -41.5, n: 537.3, build: (s, ring) => shed(s, ring, 8.1, '#5f6a5e') },
     ];
     const place = (name, s, base, m = mat) => {
       const mesh = new THREE.Mesh(s.geometry(), m);
@@ -165,10 +167,23 @@ function opera(s, ring) {
   s.prism(offset(upper, 0.8), 14.4, 14.8, PALE, ROOF, '#cfd4cf');
   s.loft([[grow(0.78), 14.8], [grow(0.6), 16.6], [grow(0.42), 17.4]], ROOF, ROOF);
 
+  // Vents and skylights along the town side of the lower roof.
+  grow(0.905).forEach((a, i, r) => {
+    const b = r[(i + 1) % r.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (l < 9 || foyer(ring[i], ring[(i + 1) % r.length])) return;
+    s.along(a, b);
+    for (let u = -l / 2 + 2.5, j = i; u < l / 2 - 1; u += 5.5, j++) {
+      if (j % 3) { s.box(u - 1.1, u + 1.1, -0.7, 0.7, 11.9, 12.3, PALE); s.quad([u - 0.95, -0.55, 12.32], [u + 0.95, -0.55, 12.32], [u + 0.95, 0.55, 12.32], [u - 0.95, 0.55, 12.32], GLASS); }
+      else { s.box(u - 0.9, u + 0.9, -0.8, 0.8, 11.9, 13.1, METAL, SEAM); for (const y of [12.2, 12.5, 12.8]) s.box(u - 0.93, u + 0.93, -0.83, 0.83, y, y + 0.08, DARK); }
+    }
+  });
+
   // Entrance corner: doors in both glass walls under a triangular canopy.
+  s.at(0, 0, 0);
   const tri = [[-142.7, 416.4], [-160.5, 404.3], [-153.9, 394.6], [-138.4, 405.8]];
   s.prism(ccw(tri), 4.55, 4.9, PALE, ROOF, '#f3ead6');
   const posts = [[-140.4, 407.3], [-146.6, 402.4]];
+  for (const [e, n] of [[-154.5, 403.4], [-150.6, 405.8], [-146.6, 408.4], [-152.6, 399.6], [-148.4, 402.6], [-144.2, 405.6], [-142.6, 411]]) s.box(e - 0.2, e + 0.2, n - 0.2, n + 0.2, 4.51, 4.56, LAMP);
   for (const [e, n] of posts) s.beam([e, n, -0.5], [e, n, 4.6], 0.17, 0.17, PALE, 10, true);
   for (const [a, b, n] of [[[-142.7, 416.4], [-160.5, 404.3], 4], [[-160.5, 404.3], [-153.9, 394.6], 2]]) {
     s.along(b, a); // u along the wall, v into the building
@@ -235,11 +250,11 @@ function utkiken(s, ring) {
       s.windows(ground, y, y + 1.9, GLASS, { step: 2.1, gap: 0.3 });
     }
     s.prism(offset(ground, 0.35), 11, 11.7, RED, GREY, SOFFIT);
-    // Main doors on the longest wall towards Lilla Bommens torg.
+    // Main doors on the longest wall towards Lilla Bommens torg in the south-west.
     let door = null, best = 0;
     ground.forEach((a, i) => {
-      const b = ground[(i + 1) % ground.length], w = (b[1] - a[1]) * -0.57 + (b[0] - a[0]) * 0.82;
-      if (w > best) { best = w; door = [a, b]; }
+      const b = ground[(i + 1) % ground.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), w = (b[1] - a[1]) * -0.57 + (b[0] - a[0]) * 0.82;
+      if (w > best && w > l * 0.97) { best = w; door = [a, b]; }
     });
     if (door) {
       s.along(...door);
@@ -692,6 +707,49 @@ function terminal(s, ring) {
   return [offset(walls, 0.25)];
 }
 
+/** Harbour shed: boarded walls, sliding doors along both sides, a window strip below the eaves. Only outline and height are real. */
+function shed(s, ring, height, wall) {
+  if (!ring) return;
+  let k = 0, len = 0;
+  ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > len) { len = l; k = i; } });
+  const a = ring[k], b = ring[(k + 1) % ring.length], c = ring[(k + 2) % ring.length];
+  const TRIM = '#e3ddcf', DOOR = '#3b4a4d', ROOF = '#54595a';
+  s.at((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0]));
+  const L = len / 2, W = Math.hypot(c[0] - b[0], c[1] - b[1]) / 2, H = height - 1.9, plinth = '#8b8880';
+  const p = [[-L, -W], [L, -W], [L, W], [-L, W]], dark = shade(wall, 0.86);
+  s.prism(p, -1.2, H, wall, ROOF);
+  s.windows(p, -1.2, 0.35, plinth, { step: 1e3, gap: 0, out: 0.1 });
+  s.windows(p, 0.35, H, dark, { step: 0.5, gap: 0.42, out: 0.03 });
+  // Low gable roof with an overhang; the gable triangles are boarded too.
+  const o = 0.7, y0 = H - 0.12, y1 = height;
+  for (const d of [-1, 1]) {
+    const f = [[-L - o, d * (W + o), y0], [L + o, d * (W + o), y0], [L + o, 0, y1], [-L - o, 0, y1]], g = f.map(([u, v, y]) => [u, v, y + 0.18]);
+    s.quad(...(d < 0 ? g : [...g].reverse()), ROOF);
+    s.quad(...(d < 0 ? [...f].reverse() : f), TRIM);
+    s.quad(...(d < 0 ? [f[0], f[1], g[1], g[0]] : [f[1], f[0], g[0], g[1]]), TRIM);
+    for (const e of [-1, 1]) {
+      const x = e * (L + o), q = [[x, d * (W + o), y0], [x, 0, y1], [x, 0, y1 + 0.18], [x, d * (W + o), y0 + 0.18]];
+      s.quad(...(d * e > 0 ? q : q.reverse()), TRIM);
+    }
+    // Standing seams.
+    for (let u = -L; u <= L; u += 1.6) s.quad([u - 0.04, d * (W + o), y0 + 0.22], [u + 0.04, d * (W + o), y0 + 0.22], [u + 0.04, 0, y1 + 0.22], [u - 0.04, 0, y1 + 0.22], '#6a7070', true);
+  }
+  for (const e of [-1, 1]) { const t = [[e * L, -W, H - 0.02], [e * L, W, H - 0.02], [e * L, 0, y1]]; s.tri(...(e > 0 ? t : t.reverse()), wall); }
+  // Sliding doors on rails with a lamp above, windows in between.
+  for (const d of [-1, 1]) {
+    const P = (u, y, out) => [d * -u, d * (W + out), y], face = (u0, u1, y, z, out, k) => s.quad(P(u0, y, out), P(u1, y, out), P(u1, z, out), P(u0, z, out), k);
+    const n = 4;
+    for (let i = 0; i < n; i++) {
+      const u = -L + ((i + 0.5) * 2 * L) / n;
+      face(u - 1.7, u + 1.7, 0, 3.3, 0.08, TRIM); face(u - 1.55, u - 0.03, 0.05, 3.15, 0.11, DOOR); face(u + 0.03, u + 1.55, 0.05, 3.15, 0.11, DOOR);
+      for (const x of [-0.8, 0.8]) face(u + x - 0.5, u + x + 0.5, 1.7, 2.7, 0.14, HALL);
+      face(u - 2.2, u + 3.6, 3.38, 3.5, 0.16, '#33393b');
+      face(u - 0.25, u + 0.25, 3.7, 3.85, 0.2, LAMP);
+      for (const x of [-3.4, 3.4]) { face(u + x - 0.75, u + x + 0.75, 1.1, 2.5, 0.07, TRIM); face(u + x - 0.63, u + x + 0.63, 1.22, 2.38, 0.1, GLASS); }
+    }
+  }
+}
+
 /** Open shelter: a roof on posts with a glass screen and benches along one side, so the platform stays rideable. Returns the screen's outline. */
 function shelter(s, screens, ring, height, ground) {
   const STEEL = '#3f484c', TOP = '#8d9695';
@@ -776,6 +834,8 @@ function area(p) {
 }
 const ccw = (p) => (area(p) < 0 ? p.slice().reverse() : p);
 
+/** Hex colour made darker (f < 1). */
+const shade = (hex, f) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
 /** Rectangle with cut corners. */
 const chamfer = (u0, u1, v0, v1, c) => [[u0, v0 + c], [u0 + c, v0], [u1 - c, v0], [u1, v0 + c], [u1, v1 - c], [u1 - c, v1], [u0 + c, v1], [u0, v1 - c]];
 const octagon = (x, y, r) => Array.from({ length: 8 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 4), y + r * Math.sin((i * Math.PI) / 4)]);
