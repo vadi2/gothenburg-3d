@@ -7,12 +7,17 @@ const CANDELA = 60;
 export function addLampGlow(ctx) {
   let group = null;
   // Updates only run once every feature (terrain included) is ready, so ctx.heightAt is final here.
+  const prepare = () => {
+    // furniture.js sets ctx.lampHeads some time after the start, once it knows which way every lamp points.
+    if (!group && ctx.lampHeads?.length) { group = build(ctx.THREE, ctx, ctx.lampHeads); group.visible = false; }
+    return group;
+  };
   ctx.onUpdate(() => {
     const dark = ctx.sky.night > 0.05;
-    // furniture.js sets ctx.lampHeads once it knows which way every lamp points.
-    if (dark && !group && ctx.lampHeads?.length) group = build(ctx.THREE, ctx, ctx.lampHeads);
+    if (dark) prepare();
     if (group) group.visible = dark;
   });
+  return { prepare };
 }
 
 function build(THREE, ctx, lights) {
