@@ -161,12 +161,13 @@ async function build(ctx) {
   await pause();
   let moved = 0, dropped = 0;
   /** Masts are often mapped on or beside the rails: slide them sideways until trams can pass. */
+  const afloat = (x, z) => !!ctx.bridges?.inWater(x, z) && !ctx.bridges.deckAt(x, z);
   function clearOfTrams(m) {
     const t = nearestTrack(m.x, m.z, MAST_CLEAR);
     if (!t) return true;
     for (let d = 0.2; d <= 5; d += 0.2) for (const k of [d, -d]) {
       const x = m.x - t.dz * k, z = m.z + t.dx * k;
-      if (nearestTrack(x, z, MAST_CLEAR) || inBuilding(x, z)) continue;
+      if (nearestTrack(x, z, MAST_CLEAR) || inBuilding(x, z) || afloat(x, z)) continue;
       m.x = x; m.z = z; moved++;
       return true;
     }
@@ -176,7 +177,7 @@ async function build(ctx) {
   const flat = points.catenary_mast || [];
   for (let i = 0; i < flat.length; i += 2) {
     const m = { x: flat[i] / 10, z: -flat[i + 1] / 10, used: false };
-    if (inBuilding(m.x, m.z)) continue;
+    if (inBuilding(m.x, m.z) || afloat(m.x, m.z)) continue;
     if (!clearOfTrams(m)) { dropped++; continue; }
     mapped.push(m); masts.push(m);
     mastGrid.insert(m, m.x, m.z, m.x, m.z);

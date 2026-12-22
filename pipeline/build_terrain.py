@@ -12,8 +12,9 @@ GLO-30 is a *surface* model: roofs and tree tops are in it. We want the ground, 
   5. ease the ground under streets that would be steeper than MAX_GRADE: 30 m data cannot tell a
      street from the cliff beside it.
 
-Output: terrain.bin  int16 little-endian, row-major, first row = northernmost
-        terrain.json header {cols, rows, cell, x0, z0, scale}: height = value * scale metres at
+Output: terrain.bin  heights: int16 little-endian, row-major, first row = northernmost; then
+                     how paved the open ground is: uint8 0..255, every PAVED_STEP-th row and column
+        terrain.json header {cols, rows, cell, x0, z0, scale, paved: {step, cols, rows}}: height = value * scale metres at
                      world x = x0 + col * cell, z = z0 + row * cell  (three.js axes, z = -north).
 """
 import json, pathlib, shutil, sys, urllib.request
@@ -38,6 +39,9 @@ OPEN = 0.1       # building cover within ~100 m below which ground starts to cou
 QUAY = 2.0       # m above the sea that becomes y = 0
 MAX_GRADE = 0.14 # steepest street in the game: clearly a hill, still rideable
 SCALE = 0.02     # m per int16 step
+PAVED_STEP = 2   # the paved layer is this much coarser than the heights
+PAVED_FROM, PAVED_TO = 0.17, 0.28  # building cover within ~100 m: villas and lawns below, city blocks above
+PAVED_LAND = {"industrial", "commercial", "retail", "railway", "construction", "brownfield"}
 # Level quay land where the radar still saw things that are gone: [outline in metres east/north, highest ground above
 # the quays]. Lilla Bommen: the old Göta älv bridge landed here until it was taken down in 2021-22, among buildings
 # tall enough to fill the pixels between them, which left a 10 m hill on the riverbank.
@@ -205,10 +209,17 @@ def main(raw, data):
     h = ease_streets(h, pairs, x0, ytop, fixed)
     print(f"streets: moved {(np.abs(h - before) > 0.5).sum()} cells by more than 0.5 m, at most {np.abs(h - before).max():.1f} m")
 
+    # ---- 6. yards between city blocks, docks and rail yards are paved, not grass
+    land = json.loads((data / "landuse.json").read_text())["landuse"]
+    paved = np.clip((ndi.gaussian_filter(cover, 50 / CELL) - PAVED_FROM) / (PAVED_TO - PAVED_FROM), 0, 1)
+    paved = np.maximum(paved, raster([poly(l["r"]) for l in land if l["c"] in PAVED_LAND]))
+    paved = np.round(ndi.gaussian_filter(paved, 0.7)[::PAVED_STEP, ::PAVED_STEP] * 15).astype(np.uint8) * 17
+
     q = np.round(h / SCALE).astype("<i2")
-    (data / "terrain.bin").write_bytes(q.tobytes())
+    (data / "terrain.bin").write_bytes(q.tobytes() + paved.tobytes())
     (data / "terrain.json").write_text(json.dumps({
         "cols": cols, "rows": rows, "cell": CELL, "x0": float(x0), "z0": float(-ytop), "scale": SCALE,
+        "paved": {"step": PAVED_STEP, "cols": paved.shape[1], "rows": paved.shape[0]},
         "source": "Copernicus DEM GLO-30, filtered to ground level"}, separators=(",", ":")))
 
     # ---- report

@@ -1,8 +1,8 @@
-// Street-level details: kerbs + pavements, zebra crossings, traffic signals, crossing signs,
+// Street-level details: kerbs + pavements, zebra crossings, lane markings, traffic signals, crossing signs,
 // bollards, bins, post boxes, bike racks and bus-stop shelters.
 //
 // Nothing here is visible from high up, so nothing is built at load time:
-//  - kerbs, pavements and zebra stripes are merged per TILE and built lazily around the camera;
+//  - kerbs, pavements and painted markings are merged per TILE and built lazily around the camera;
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
 import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
@@ -31,7 +31,7 @@ export default {
     let tiles = null, props = null;
     function* setup() {
       const streets = yield* streetIndex(ctx, segments);
-      const crossings = findCrossings(points.crossing, streets);
+      const crossings = findCrossings(points.crossing, streets, points.traffic_signals);
       ctx.stats.zebraCrossings = crossings.list.length;
       yield;
       tiles = createTiles(ctx, group, streets, crossings);
@@ -61,8 +61,9 @@ export default {
   },
 };
 
-function findCrossings(flat = [], streets) {
-  const list = [], grid = new Grid(20);
+function findCrossings(flat = [], streets, signals = []) {
+  const list = [], grid = new Grid(20), lights = new Grid(20);
+  for (let i = 0; i < signals.length; i += 2) { const o = { x: signals[i] / 10, z: -signals[i + 1] / 10 }; lights.insert(o, o.x, o.z, o.x, o.z); }
   for (let i = 0; i < flat.length; i += 2) {
     const px = flat[i] / 10, pz = -flat[i + 1] / 10;
     const p = streets.nearest(px, pz, 2, CARS); // skips crossings over tram tracks and cycleways only
@@ -71,7 +72,8 @@ function findCrossings(flat = [], streets) {
     let dup = false;
     for (const o of grid.near(x, z, 4)) if (Math.hypot(o.x - x, o.z - z) < 4 && Math.abs(o.p.ux * p.ux + o.p.uz * p.uz) > 0.7) { dup = true; break; }
     if (dup) continue;
-    const c = { x, z, p };
+    const c = { x, z, p, signal: false };
+    for (const o of lights.near(x, z, 6)) if (Math.hypot(o.x - x, o.z - z) < 6) c.signal = true;
     list.push(c);
     grid.insert(c, x, z, x, z);
   }
@@ -92,10 +94,11 @@ function createTiles(ctx, group, streets, crossings) {
   const bucket = (x, z) => {
     const k = key(x, z);
     let t = content.get(k);
-    if (!t) content.set(k, (t = { kerbs: [], zebras: [] }));
+    if (!t) content.set(k, (t = { kerbs: [], lines: [], zebras: [] }));
     return t;
   };
   for (const p of streets.kerbed) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).kerbs.push(p);
+  for (const p of streets.marked) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).lines.push(p);
   for (const c of crossings.list) bucket(c.x, c.z).zebras.push(c);
 
   const mat = new THREE.MeshLambertMaterial({
@@ -114,7 +117,14 @@ function createTiles(ctx, group, streets, crossings) {
       kerbSide(ctx, streets, crossings, p, 1, out);
       kerbSide(ctx, streets, crossings, p, -1, out);
     }
-    for (const c of src.zebras) zebra(ctx, c, out);
+    for (const p of src.lines) {
+      if (++n % 8 === 0) yield;
+      for (const line of LINES[p.cls]) laneLine(ctx, streets, crossings, p, line, out);
+    }
+    for (const c of src.zebras) {
+      zebra(ctx, c, out);
+      if (c.signal) stopLines(ctx, streets, c, out);
+    }
     if (!out.pos.length) return null;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3));
@@ -264,6 +274,45 @@ function zebra(ctx, { x, z, p }, out) {
   for (let i = 0; i < n; i++) {
     const a = i - (n - 1) / 2;
     quad(out, pt(a - 0.25, -1.5), pt(a - 0.25, 1.5), pt(a + 0.25, 1.5), pt(a + 0.25, -1.5), [0, 1, 0], PAINT, MID_UV);
+  }
+}
+
+// Painted lines per class: offset from the middle, width, dash and gap in metres (gap 0 = unbroken).
+const DASH = { off: 0, w: 0.12, dash: 3, gap: 9 };
+const LINES = {
+  motorway: [{ ...DASH, off: -1.8 }, { ...DASH, off: 1.8 }, { off: -5.4, w: 0.2, dash: 4, gap: 0 }, { off: 5.4, w: 0.2, dash: 4, gap: 0 }],
+  trunk: [DASH, { off: -4.4, w: 0.2, dash: 4, gap: 0 }, { off: 4.4, w: 0.2, dash: 4, gap: 0 }],
+  primary: [DASH], secondary: [DASH], tertiary: [DASH],
+  cycleway: [{ off: 0, w: 0.1, dash: 1, gap: 2 }],
+};
+
+function laneLine(ctx, streets, crossings, p, { off, w, dash, gap }, out) {
+  const rx = -p.uz, rz = p.ux, step = dash + gap;
+  for (let k = Math.floor(p.from / step); k * step < p.from + p.len; k++) {
+    const t0 = Math.max(0, k * step - p.from), t1 = Math.min(p.len, k * step + dash - p.from);
+    if (t1 - t0 < 0.3) continue;
+    const tm = (t0 + t1) / 2, x = p.ax + p.ux * tm + rx * off, z = p.az + p.uz * tm + rz * off;
+    // No paint at junctions, on tram tracks or running into a zebra crossing.
+    if (crossings.near(p.ax + p.ux * tm, p.az + p.uz * tm, dash / 2 + 2.5)) continue;
+    if (streets.unpainted(p, x, z, gap === 0)) continue;
+    const pt = (t, d) => { const px = p.ax + p.ux * t + rx * (off + d), pz = p.az + p.uz * t + rz * (off + d); return [px, ctx.heightAt(px, pz) + ROAD_Y + PAINT_LIFT, pz]; };
+    quad(out, pt(t0, -w / 2), pt(t1, -w / 2), pt(t1, w / 2), pt(t0, w / 2), [0, 1, 0], PAINT, MID_UV);
+  }
+}
+
+/** Stop lines before a crossing with lights: across the right-hand half, on both approaches. */
+function stopLines(ctx, streets, { x, z, p }, out) {
+  if (p.hw < 3) return;
+  for (const dir of [1, -1]) {
+    const ux = p.ux * dir, uz = p.uz * dir;
+    const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + PAINT_LIFT, pz]; };
+    // Only for traffic coming towards the junction: the street must run straight on for a bit before the line.
+    const straight = [3, 7, 11].every((b) => {
+      const [qx, , qz] = pt(p.hw / 2, b), o = streets.covering(qx, qz, M_MAJOR);
+      return o && Math.abs(o.ux * p.ux + o.uz * p.uz) > 0.95 && !streets.unpainted(o, qx - ux * 0.01, qz - uz * 0.01);
+    });
+    if (!straight) continue;
+    quad(out, pt(0.15, 2.8), pt(0.15, 3.2), pt(p.hw - 0.25, 3.2), pt(p.hw - 0.25, 2.8), [0, 1, 0], PAINT, MID_UV);
   }
 }
 const MID_UV = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
