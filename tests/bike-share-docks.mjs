@@ -9,12 +9,11 @@
 //   visible - dock pixels are really drawn when seen from the street
 //   ride    - the real bike physics gets 20 m away from the docks
 // It measures the rendered instance matrices and raw data, not what the feature claims about itself.
-// Build first (npm run build). Usage: node tests/bike-share-docks.mjs [outDir] [--workers=3]
+// Build first (npm run build). Usage: node tests/bike-share-docks.mjs [outDir] [--workers=1]
 // Writes bike-share-report.json and bike-share-grid.png (9 stations); exits 1 if any station fails.
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { availableParallelism } from 'node:os';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -22,8 +21,8 @@ try { pw = await import('playwright'); } catch {
 }
 const args = process.argv.slice(2);
 const out = args.find((a) => !a.startsWith('--')) || 'test-results';
-// Leave a core free: software rendering is CPU-bound.
-const workers = Number(args.find((a) => a.startsWith('--workers='))?.split('=')[1]) || Math.max(1, Math.min(4, availableParallelism() - 1));
+// One page is fastest without a graphics card: software rendering already uses every core, and each page loads the city.
+const workers = Number(args.find((a) => a.startsWith('--workers='))?.split('=')[1]) || 1;
 mkdirSync(out, { recursive: true });
 const t0 = Date.now();
 const PORT = 5200 + Math.floor(Math.random() * 700); // stays below 6000, which Chromium blocks
