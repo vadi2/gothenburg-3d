@@ -73,7 +73,7 @@ export default {
       d.updateMatrix();
       slabs.setMatrixAt(i, d.matrix);
       d.rotation.order = 'XYZ';
-      stations.push({ id: i, x: s.x, z: s.z, heading: s.heading, facing: s.facing, docks: DOCKS, street: s.street, moved: Math.hypot(s.x - ox, s.z - oz) });
+      stations.push({ id: i, x: s.x, z: s.z, heading: s.heading, facing: s.facing, docks: DOCKS, halfLen: HALF_LEN, halfDepth: HALF_DEPTH, street: s.street, moved: Math.hypot(s.x - ox, s.z - oz) });
     }
     slabs.receiveShadow = true;
     bikes.count = parked;
