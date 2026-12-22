@@ -7,14 +7,15 @@ export const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
   yellow: '#b8a37c', yellowDark: '#94805d', roofing: '#6f726e',
   brick: '#865145', brickDark: '#6d4339', tile: '#a8604a', copper: '#7fb8a2', ochre: '#e2cc88', trim: '#f1e8d0',
-  bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#5c93ad', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
+  bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#3f6f7c', spray: '#dfeaee', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
 };
 
 // Surface pattern per palette colour, drawn in the fragment shader (0 = plain): brick courses, stone blocks,
 // clay tiles, slate, seamed copper, plaster, planks, patinated bronze. From 9 up they only matter at night:
-// lit windows, the wheel's running lights, lit water, gilding.
+// lit windows, the wheel's running lights, lit water, gilding. 11 and 13 also move: ripples and falling water.
 const KIND = {
-  yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 8, bronzeDark: 8, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
+  yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 8, bronzeDark: 8, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
+  pane: 14, paneLit: 15, // for paint(): window panes that mirror the sky, dark or lit at night
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour. */
@@ -110,11 +111,11 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
 /** Lambert plus procedural masonry and roofing. Patterns fade out before they get smaller than a pixel. */
 export function surfaceMaterial(THREE, sky, fog) {
   const haze = { value: fog?.color ?? new THREE.Color('#b7cbdc') }; // the live fog colour, so panes follow the time of day
-  const night = sky?.night ?? { value: 0 }, time = sky?.time ?? { value: 0 };
+  const zero = { value: 0 }, night = sky?.night ?? zero, time = sky?.time ?? zero, rain = sky?.rain ?? zero, horizon = sky?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide });
   const flood = mat.userData.flood = { value: 1 };
   mat.onBeforeCompile = (s) => {
-    s.uniforms.uFlood = flood; s.uniforms.uNight = night; s.uniforms.uClock = time; s.uniforms.uHaze = haze;
+    s.uniforms.uFlood = flood; s.uniforms.uNight = night; s.uniforms.uClock = time; s.uniforms.uRain = rain; s.uniforms.uHorizon = horizon; s.uniforms.uHaze = haze;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aKind;\nvarying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -125,7 +126,8 @@ export function surfaceMaterial(THREE, sky, fog) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${SURFACE_PARS}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = surface(diffuseColor.rgb);')
-      .replace('#include <opaque_fragment>', `if (vKind > 12.5) { // window panes mirror the sky, more so at grazing angles
+      .replace('#include <opaque_fragment>', `outgoingLight = wetLook(outgoingLight, normal, normalize(vViewPosition), (normal * mat3(viewMatrix)).y);
+        if (vKind > 13.5) { // window panes mirror the sky, more so at grazing angles
           vec3 V = normalize(vViewPosition), R = reflect(-V, normal);
           float up = dot(R, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), f = 0.16 + 0.7 * pow(1.0 - abs(dot(V, normal)), 3.0);
           outgoingLight = mix(outgoingLight, uHaze * mix(vec3(0.3, 0.3, 0.28), mix(vec3(1.0), vec3(0.5, 0.68, 0.9), smoothstep(0.05, 0.8, up)), smoothstep(-0.1, 0.06, up)), f);
@@ -158,6 +160,7 @@ vec3 sBlocks(vec3 c, vec2 p, vec2 size, float joint, float vary, vec3 mortar, ve
 }
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
+  if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 5.0 - uClock * 9.0)) > 0.62) discard; // broken-up jets
   if (k == 0 || k > 8) return c;
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
@@ -170,19 +173,33 @@ vec3 surface(vec3 c) {
   if (k == 8) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
   return c;
 }
+// Water mirrors the sky more the lower you look. In rain stone darkens, and level stone shines.
+vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
+  int k = int(vKind + 0.5);
+  float facing = clamp(dot(n, v), 0.0, 1.0), glance = pow(1.0 - facing, 4.0);
+  if (k == 11) {
+    float d = length(vSpot.xz), t = uClock;
+    float w = sin((d - 3.7) * 16.0 - t * 5.0) * exp(-abs(d - 3.7) * 1.6) + 1.3 * (sNoise(vSpot.xz * 2.6 + t * 0.7) + sNoise(vSpot.zx * 4.1 - t * 0.9) - 1.0);
+    return mix(c * (1.0 + 0.25 * w), pow(uHorizon, vec3(2.2)), clamp(0.1 + 0.6 * glance + 0.16 * w, 0.0, 0.8) * (1.0 - 0.8 * uNight));
+  }
+  if (uRain <= 0.0 || k == 9 || k > 10) return c;
+  float level = smoothstep(0.6, 0.95, up);
+  return c * mix(1.0, mix(0.86, 0.62, level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.04 + 0.5 * glance);
+}
 // After dark: floodlights at the foot of the walls, lit windows, and lights running round the wheel.
 vec3 nightLight(vec3 c) {
   int k = int(vKind + 0.5);
   if (k == 0) return vec3(0.0);
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
-  if (k == 13) return vec3(0.0);
-  if (k == 14) return vec3(1.0, 0.56, 0.22) * 0.75;
+  if (k == 14) return vec3(0.0);
+  if (k == 15) return vec3(1.0, 0.56, 0.22) * 0.75;
   if (k == 10) {
     float a = atan(vSpot.y, vSpot.x) / 6.2832, q = a * 3.0 - length(vSpot.xy) * 0.02 - uClock * 0.08;
     vec3 h = 0.5 + 0.5 * cos(6.2832 * (q + vec3(0.0, 0.33, 0.67)));
     return 0.9 * mix(vec3(1.0, 0.7, 0.35), h * h, 0.85);
   }
   if (k == 11) return vec3(0.03, 0.22, 0.27);
+  if (k == 13) return vec3(0.35, 0.5, 0.52);
   float reach = 0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0);
   return uFlood * c * (k == 12 ? vec3(0.9, 0.7, 0.45) : (k == 8 ? vec3(0.62, 0.58, 0.48) : vec3(0.9, 0.62, 0.34)) * reach * vWall);
 }

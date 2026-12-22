@@ -177,6 +177,10 @@ export default {
     function buildPoseidon(p, drop) {
       p.lathe([[5, -drop], [5, 0.75], [4.85, 0.85], [4.45, 0.85], [4.4, 0.3]], 24, C.granite, 0, 0, 0);
       p.cyl(4.42, 4.42, 0.05, 24, C.water, 0, 0.6, 0);
+      for (let i = 0; i < 14; i++) { // thin jets from the foot of the plinth into the basin
+        const a = ((i + 0.5) / 14) * Math.PI * 2, at = (t) => { const q = 1.75 + 1.95 * t; return [Math.cos(a) * q, 0.62 + 4.4 * t * (1 - t) + 0.28 * (1 - t), Math.sin(a) * q]; };
+        for (let k = 0; k < 6; k++) p.limb(at(k / 6), at((k + 1) / 6), 0.03 + k * 0.006, 0.036 + k * 0.006, C.spray, 4);
+      }
       p.cyl(1.35, 1.7, 1.5 + drop, 12, C.graniteDark, 0, (1.5 - drop) / 2, 0);
       p.cyl(1.5, 1.4, 0.3, 12, C.granite, 0, 1.6, 0);
       const f = p.figure(3.85, 0, 1.75, 0, C.bronze); // ~7 m tall, body units ~1.8 m
@@ -329,6 +333,10 @@ export default {
       p.cyl(1.15, 1.3, 2.9, 8, C.graniteDark, 0, 2.2, 0);
       p.cyl(1.4, 1.15, 0.35, 8, C.granite, 0, 3.8, 0);
       p.box(1.0, 0.9, 0.06, C.bronzeDark, 0, 2.3, 1.17);
+      for (const [y, words] of [[2.56, [0.5]], [2.39, [0.12, 0.42]], [2.22, [0.3, 0.2, 0.18]], [2.05, [0.36]]]) { // raised lettering, too small to read
+        let x = -(words.reduce((n, w) => n + w, 0.07 * (words.length - 1))) / 2;
+        for (const w of words) { for (let l = 0.02; l < w; l += 0.045) p.box(0.026, 0.07 + 0.02 * ((l * 700) % 2 | 0), 0.02, C.gold, x + l, y, 1.2); x += w + 0.07; }
+      }
       const f = p.figure(1.85, 0, 3.97, 0, C.bronzeDark);
       for (const s of [-1, 1]) {
         const z = s > 0 ? 0.12 : 0;
