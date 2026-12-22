@@ -145,8 +145,10 @@ export default {
     const [minx, miny, maxx, maxy] = meta.extent_m;
     const w = maxx - minx + 4000, h = maxy - miny + 4000;
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(w, h),
-      new THREE.MeshLambertMaterial({ color: '#8d8f7f' })
+      // Two kilometre-wide triangles have too little depth precision: roads and water, only centimetres
+      // above, sank into them at some viewport sizes. Hence the grid, and the offset pushing it back.
+      new THREE.PlaneGeometry(w, h, Math.ceil(w / 250), Math.ceil(h / 250)),
+      new THREE.MeshLambertMaterial({ color: '#8d8f7f', polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.set((minx + maxx) / 2, 0, -(miny + maxy) / 2);

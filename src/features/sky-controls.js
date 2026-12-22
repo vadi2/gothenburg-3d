@@ -1,8 +1,8 @@
-// Small pill in the top-left corner: clock, time-of-day slider and rain toggle. Key T opens/closes it.
+// Small pill below the sound button, top left: clock, time-of-day slider and rain toggle. Key T opens/closes it.
 import { formatTime } from './sky-model.js';
 
 const CSS = `
-#sky-ui { position: fixed; left: 12px; top: 12px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px;
+#sky-ui { position: fixed; left: 12px; top: 50px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px;
   border-radius: 20px; background: #1d2b38b3; color: #f3efe6; font-size: 13px; }
 #sky-ui.closed { padding-right: 4px; }
 #sky-ui.closed > :not(button) { display: none; }
