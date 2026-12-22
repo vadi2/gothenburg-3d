@@ -118,6 +118,23 @@ try {
   });
   check(pass.near === 1 && pass.gone === 0, 'a passing car gets a voice and loses it', JSON.stringify(pass));
 
+  const sides = await page.evaluate(async () => { // the same car to the right, then to the left of the view
+    const { ctx, player } = __game, a = ctx.audio, wait = (ms) => new Promise((r) => setTimeout(r, ms)), out = {};
+    const split = a.context.createChannelSplitter(2), ears = [0, 1].map((c) => { const n = a.context.createAnalyser(); n.fftSize = 16384; split.connect(n, c); return n; });
+    a.output.connect(split); player.autopilot = { throttle: 0 };
+    for (const heading of [0, 2]) for (const [side, sign] of [['right', 1], ['left', -1]]) {
+      player.spawn(player.position.x, player.position.z, heading);
+      const back = 5.5, cx = player.position.x - Math.sin(heading) * back, cz = player.position.z - Math.cos(heading) * back;
+      ctx.traffic = { list: [{ x: cx - Math.cos(heading) * 9 * sign, z: cz + Math.sin(heading) * 9 * sign, speed: 13 }] };
+      await wait(900);
+      const [l, r] = ears.map((n) => { const d = new Float32Array(n.fftSize); n.getFloatTimeDomainData(d); return d.reduce((s, v) => s + v * v, 1e-12); });
+      out[`${side} ${heading}`] = +(10 * Math.log10(r / l)).toFixed(1);
+      delete ctx.traffic; await wait(500);
+    }
+    return out;
+  });
+  check(Object.entries(sides).every(([k, dB]) => (k.startsWith('right') ? dB > 3 : dB < -3)), 'a car is heard on the side it is on', `${JSON.stringify(sides)} dB right over left`);
+
   const wet = await page.evaluate(async () => {
     const { ctx } = __game, level = async () => { const d = new Float32Array(8192); let s = 0; for (let i = 0; i < 6; i++) { await new Promise((r) => setTimeout(r, 170)); an.getFloatTimeDomainData(d); for (const v of d) s += v * v; } return 10 * Math.log10(s / 6 / 8192); };
     __game.player.autopilot = { throttle: 0 }; __game.land(-1650, 2700);

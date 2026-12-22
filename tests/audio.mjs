@@ -26,8 +26,8 @@ const CASES = [
     [`tyres-${n}-3`, 5, `s.setTyres('${n}', 3)`, { from: 1, lufs: [-50, -32] }],
     [`tyres-${n}-8.5`, 7, `s.setTyres('${n}', 8.5)`, { from: 1, lufs: [-36, -25] }],
   ]),
-  ['tyres-change', 4, "s.setTyres('asphalt', 7); at(2, () => s.setTyres('sett', 7)); at(3, () => s.setTyres('deck', 7));", { from: 1, lufs: [-36, -24] }],
-  ['brake', 2.5, 's.setBrake(1, 8.5); [1, 2, 3, 4].forEach((i) => at(i * 0.2, () => s.setBrake(1, 8.5 - 1.8 * i))); at(1, () => s.setBrake(0, 0));', { peak: [-34, -14], silentEnd: true }],
+  ['tyres-change', 4, "s.setTyres('asphalt', 7); at(2, () => s.setTyres('sett', 7)); at(3, () => s.setTyres('deck', 7));", { from: 1, lufs: [-36, -24], events: [2, 3] }],
+  ['brake', 2.5, 's.setBrake(1, 8.5); [1, 2, 3, 4].forEach((i) => at(i * 0.2, () => s.setBrake(1, 8.5 - 1.8 * i))); at(1, () => s.setBrake(0, 0));', { events: [1], peak: [-34, -14], silentEnd: true }],
   ['hum-street', 5, 's.setAmbience({ hum: 1 })', { from: 2, lufs: [-42, -30] }],
   ['hum-park', 5, 's.setAmbience({ hum: 0.15, leaves: 1 })', { from: 2, lufs: [-52, -36] }],
   ['water', 13, 's.setAmbience({ water: 1, waterPan: -0.5 })', { from: 2, lufs: [-40, -28] }],
@@ -46,7 +46,7 @@ const CASES = [
   ['tram-bell-near', 4, `s.tramBell(${here})`, { peak: [-20, -8], silentEnd: true }],
   ['tram-bell-far', 4, `s.tramBell(${far})`, { peak: [-40, -18], silentEnd: true }],
   ...[['tram', 0], ['tram', 10], ['car', 1], ['car', 12], ['boat', 4]].map(([k, v]) =>
-    [`${k}-${v}`, 5, `const m = s.voice('${k}'); m.set({ pan: 0, gain: 1, speed: ${v} }); at(4, () => m.stop());`, { from: 1, to: 4, lufs: v > 1 ? [-30, -19] : [-48, -30], silentEnd: true }]),
+    [`${k}-${v}`, 5, `const m = s.voice('${k}'); m.set({ pan: 0, gain: 1, speed: ${v} }); at(4, () => m.stop());`, { from: 1, to: 4, lufs: v > 1 ? [-30, -19] : [-48, -30], silentEnd: true, events: [4] }]),
   ['mix-cruise', 8, ride('asphalt', 8.5) + city, { from: 1, lufs: [-30, -22] }],
   ['mix-standing', 6, 's.setWind(0);' + city, { from: 2, lufs: [-44, -32] }],
   ['mix-sprint-sett', 8, ride('sett', 12.5) + city, { from: 1, lufs: [-25, -17] }],
@@ -56,7 +56,9 @@ const CASES = [
   ['mix-everything-full-volume', 6, 's.setMaster(2, 0.001);' + ride('sett', 12.5) + `s.setAmbience({ hum: 1, water: 1, leaves: 1 });
     for (const k of ['tram', 'car', 'car', 'car', 'boat']) s.voice(k).set({ pan: 0, gain: 1, speed: 12 });
     at(2, () => { s.gull(${here}); s.tramBell(${here}); s.crash(1); });`, { from: 1, peak: [-12, -0.1] }],
-  ['mute', 3, ride('asphalt', 8.5) + city + 'at(1, () => s.setMaster(0));', { silentEnd: true }],
+  ['mute', 3, ride('asphalt', 8.5) + city + 'at(1, () => s.setMaster(0));', { silentEnd: true, events: [1] }],
+  ['tyres-stop', 3, "s.setTyres('sett', 8.5); at(1.5, () => s.setTyres('sett', 0));", { events: [1.5] }],
+  ['volume-jump', 3, ride('asphalt', 8.5) + 'at(1, () => s.setMaster(2)); at(2, () => s.setMaster(0.1));', { events: [1, 2] }],
 ];
 
 const vite = await createServer({ server: { port: 0 }, logLevel: 'error' });
@@ -77,12 +79,13 @@ try {
     inside(r.lufs, want.lufs, 'loudness'); inside(r.peak, want.peak, 'peak');
     if (r.peak > -0.1) bad.push(`peak ${r.peak} dBFS`);
     if (!r.finite) bad.push('NaN or infinity');
+    for (const [t, x] of Object.entries(r.clicks)) if (x > 1.5) bad.push(`click at ${t} s: ${x}x the sharpest moment before it`);
     if (r.startStep > 0.01) bad.push(`click at start ${r.startStep}`);
     if (want.silentEnd && r.endPeak > -66) bad.push(`still ${r.endPeak} dBFS at the end`);
     if (r.dc > 0.002) bad.push(`DC offset ${r.dc}`);
     for (const [b, x] of Object.entries(r.seams)) if (x > 5) bad.push(`loop seam in ${b}: ${x}x a normal step`);
     if (bad.length) failed++;
-    return { name, 'LUFS': r.lufs, 'peak dB': r.peak, 'crest dB': r.crest, 'centroid Hz': r.centroid, '<200 %': r.bands[0], '-1k %': r.bands[1], '-4k %': r.bands[2], '>4k %': r.bands[3], 'L-R dB': r.lr, 'end dB': r.endPeak, 'cpu ms': r.ms, result: bad.join('; ') || 'ok' };
+    return { name, 'LUFS': r.lufs, 'peak dB': r.peak, 'crest dB': r.crest, 'centroid Hz': r.centroid, '<200 %': r.bands[0], '-1k %': r.bands[1], '-4k %': r.bands[2], '>4k %': r.bands[3], 'L-R dB': r.lr, 'end dB': r.endPeak, 'cpu ms': r.ms, 'click x': Object.values(r.clicks).join(' '), result: bad.join('; ') || 'ok' };
   }));
   console.table(Object.fromEntries(rows.map(({ name, ...r }) => [name, r])));
 } catch (e) { console.error(e); failed++; }
@@ -105,6 +108,12 @@ async function renderCase(seconds, code, want, seed) {
   const b = await ac.startRendering();
   const r = measure([b.getChannelData(0), b.getChannelData(1)], rate, want.from ?? 0, want.to ?? seconds);
   r.ms = ms;
+  // Click: the sharpest corner in the 20 ms after an event, against the sharpest one in the half second before it.
+  r.clicks = {};
+  for (const t of want.events ?? []) {
+    const d = b.getChannelData(0), corner = (from, to) => { let m = 1e-5; for (let i = Math.floor(from * rate); i < to * rate; i++) m = Math.max(m, Math.abs(d[i] - 2 * d[i - 1] + d[i - 2])); return m; };
+    r.clicks[t] = +(corner(t - 0.001, t + 0.02) / corner(t - 0.5, t - 0.001)).toFixed(2);
+  }
   // Seam: the step from the last sample back to the first, against a typical step inside the loop.
   r.seams = {};
   for (const [name, v] of Object.entries(s.buffers)) {

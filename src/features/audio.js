@@ -36,7 +36,7 @@ const HUM_RANGE = 320, WATER_RANGE = 90, GULL_RANGE = 250, BELL_MIN = 60, BELL_R
 // Moving things: how many can sound at once, how far they carry, and how loud they are close by.
 const MOVERS = {
   tram: { voices: 2, range: 160, falloff: 20, level: 1 },
-  car: { voices: 3, range: 90, falloff: 9, level: 0.6 },
+  car: { voices: 3, range: 90, falloff: 14, level: 0.9 },
   boat: { voices: 1, range: 220, falloff: 25, level: 0.7 },
 };
 const rand = (a, b) => a + Math.random() * (b - a);
