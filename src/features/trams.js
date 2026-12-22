@@ -33,6 +33,7 @@ export default {
     const { THREE } = ctx;
     const [{ segments }, meta] = await Promise.all([ctx.load('roads'), ctx.load('meta')]);
     const net = buildNetwork(segments, meta.extent_m);
+    if (net.links.length < LINKS.length) console.error('trams: a link in LINKS no longer joins the tracks'); // fails the smoke test
     for (const e of net.links) ctx.scene.add(railMesh(THREE, e, ctx.heightAt));
     const rand = rng(1879); // the year Gothenburg's first tram ran
     const bellFns = [];
@@ -57,16 +58,26 @@ export default {
       return m;
     });
     const lit = { value: 0 }; // lights: 0 off .. 1 night
+    const haze = { value: ctx.scene.fog?.color ?? new THREE.Color('#b7cbdc') }; // the fog's own colour, so it follows the time of day
     // Doors: leaf vertices carry `slide` (which way they go), each tram has `door` (0 shut .. 1 open).
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     mat.onBeforeCompile = (sh) => {
       sh.vertexShader = 'attribute float slide;\nattribute float door;\nattribute float glow;\nvarying float vGlow;\n' + sh.vertexShader
         .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.z += slide * door;\nvGlow = glow;');
       // Lights: `glow` up to 1 is warm light from inside, 2 is a lamp shining in its own colour.
-      sh.uniforms.lit = lit;
-      sh.fragmentShader = 'uniform float lit;\nvarying float vGlow;\n' + sh.fragmentShader
+      sh.uniforms.lit = lit; sh.uniforms.haze = haze;
+      sh.fragmentShader = 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow;\n' + sh.fragmentShader
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          totalEmissiveRadiance += vGlow > 1.5 ? lit * 2.0 * diffuseColor.rgb : lit * lit * lit * vGlow * vec3(0.72, 0.47, 0.2);`);
+          totalEmissiveRadiance += vGlow > 1.5 ? lit * 2.0 * diffuseColor.rgb : lit * lit * lit * vGlow * vec3(0.72, 0.47, 0.2);`)
+        // Glass (0 < glow < 1) mirrors the sky above a simple skyline, which slides along as the tram passes.
+        .replace('#include <opaque_fragment>', `if (vGlow > 0.005 && vGlow < 0.9) {
+            vec3 V = -normalize(vViewPosition), R = inverseTransformDirection(reflect(V, normal), viewMatrix);
+            float roofs = 0.08 + 0.14 * fract(sin(floor(atan(R.z, R.x) * 14.0) * 12.9898) * 43758.5);
+            vec3 air = mix(haze, haze * vec3(0.42, 0.6, 0.85), smoothstep(0.05, 0.8, R.y));
+            vec3 mirror = mix(haze * vec3(0.3, 0.29, 0.27), air, smoothstep(roofs - 0.01, roofs + 0.01, R.y));
+            outgoingLight += mirror * (0.1 + 0.55 * pow(1.0 - abs(dot(V, normal)), 3.0));
+          }
+          #include <opaque_fragment>`);
     };
     const doors = new THREE.InstancedBufferAttribute(new Float32Array(trams.length), 1).setUsage(THREE.DynamicDrawUsage);
     for (const [i, m] of meshes.entries()) { m.material = mat; m.name = `trams-${i}`; m.geometry.setAttribute('door', doors); }
@@ -404,11 +415,25 @@ const isClosed = (p) => {
  */
 const LINKS = [['-7777,-7714', '-7203,-6014']];
 
+/** Copy of a line with both ends moved onto the nearest track vertex: pipeline/separate_tracks.py shifts tracks a little. */
+function snapEnds(line, tracks) {
+  const p = [...line];
+  for (const i of [0, p.length - 2]) {
+    let best = 20; // dm
+    for (const { p: q } of tracks) for (let k = 0; k < q.length; k += 2) {
+      const d = Math.hypot(q[k] - line[i], q[k + 1] - line[i + 1]);
+      if (d < best) { best = d; p[i] = q[k]; p[i + 1] = q[k + 1]; }
+    }
+  }
+  return p;
+}
+
 /** Directed graph of the tram tracks: only edges from which a tram can carry on forever. */
 export function buildNetwork(segments, extent) {
   const tram = segments.filter((s) => s.t === 'rail' && s.c === 'tram');
   const key = (p, i) => `${p[i]},${p[i + 1]}`;
-  const links = segments.filter((s) => s.t === 'road' && LINKS.some(([a, b]) => key(s.p, 0) === a && key(s.p, s.p.length - 2) === b));
+  const links = segments.filter((s) => s.t === 'road' && LINKS.some(([a, b]) => key(s.p, 0) === a && key(s.p, s.p.length - 2) === b))
+    .map((s) => ({ ...s, p: snapEnds(s.p, tram) }));
   tram.push(...links);
   const [minx, miny, maxx, maxy] = extent.map((v) => v / DM);
   const atBorder = (p, i) => p[i] - minx < 30 || maxx - p[i] < 30 || p[i + 1] - miny < 30 || maxy - p[i + 1] < 30;
@@ -484,7 +509,7 @@ export function buildNetwork(segments, extent) {
     grid.insert([ax, az, bx, bz, e, e.cum[i / 2]], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
   }
   findCrossings(grid);
-  const isLink = new Set(LINKS.map(([a, b]) => `${a} ${b}`));
+  const isLink = new Set(links.map(({ p }) => `${key(p, 0)} ${key(p, p.length - 2)}`));
   return { edges: keep, stopCount, grid, links: keep.filter((e) => isLink.has(`${e.a} ${e.b}`)) };
 }
 
@@ -606,7 +631,7 @@ function tramGeometries(THREE) {
     for (let i = 0; i < n; i++) { a[3 * i] = c.r; a[3 * i + 1] = c.g; a[3 * i + 2] = c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(a, 3));
     g.setAttribute('slide', new THREE.BufferAttribute(new Float32Array(n).fill(slide), 1));
-    const glow = color === GLASS ? 0.6 : color === INSIDE ? 1 : color === LAMP || color === TAIL ? 2 : 0;
+    const glow = color === GLASS ? 0.6 : color === INSIDE ? 1 : color === WINDSCREEN ? 0.01 : color === LAMP || color === TAIL ? 2 : 0;
     g.setAttribute('glow', new THREE.BufferAttribute(new Float32Array(n).fill(glow), 1));
     g.deleteAttribute('uv');
     return g;
