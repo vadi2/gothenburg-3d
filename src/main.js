@@ -97,28 +97,22 @@ function updateFly(dt) {
 }
 
 // ---------- Boot
-async function initFeature(f) {
-  const t = performance.now();
-  try {
-    // Yield so the loading bar repaints between heavy features.
-    await new Promise((r) => setTimeout(r, 0));
-    await f.init(ctx);
-  } catch (err) {
-    // One broken feature must not take the whole city down.
-    console.error(`[feature ${f.name}]`, err);
-    window.__game.errors.push(`${f.name}: ${err.message}`);
-  }
-  ctx.timings[`feature:${f.name}`] = Math.round(performance.now() - t);
-}
-
 async function boot() {
   ctx.mark('bootStart');
-  // Features marked `deferred: true` start once the player can ride (HUD extras, never scene geometry).
-  const now = features.filter((f) => !f.deferred);
   let i = 0;
-  for (const f of now) {
-    ctx.progress(`Building ${f.name}`, 0.1 + 0.85 * (i++ / now.length));
-    await initFeature(f);
+  for (const f of features) {
+    ctx.progress(`Building ${f.name}`, 0.1 + 0.85 * (i++ / features.length));
+    const t = performance.now();
+    try {
+      // Yield so the loading bar repaints between heavy features.
+      await new Promise((r) => setTimeout(r, 0));
+      await f.init(ctx);
+    } catch (err) {
+      // One broken feature must not take the whole city down.
+      console.error(`[feature ${f.name}]`, err);
+      window.__game.errors.push(`${f.name}: ${err.message}`);
+    }
+    ctx.timings[`feature:${f.name}`] = Math.round(performance.now() - t);
   }
   const tp = performance.now();
   optimiseScene(ctx);
@@ -132,7 +126,6 @@ async function boot() {
   document.getElementById('loading').classList.add('done');
   document.getElementById('hud').hidden = false;
   console.info('[timings]', JSON.stringify(ctx.timings), '[stats]', JSON.stringify(ctx.stats));
-  for (const f of features) if (f.deferred) await initFeature(f);
 }
 
 window.__game.land = (x, z) => land(x, z, true);

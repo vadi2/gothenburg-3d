@@ -11,11 +11,11 @@ const RIDE_RADIUS = 190;     // metres from the bike to the map's edge
 
 export default {
   name: 'minimap',
-  order: 90,
-  deferred: true, // main.js runs this after boot, so it never delays the first ride
-  async init(ctx) {
+  order: -1, // before any landmark takes its plain building out of the shared data; costs next to nothing
+  init(ctx) {
     const ui = buildUi();
     const map = createMapEngine(ctx);
+    let started = false;
     const districts = DISTRICTS.map(([name, flat]) => ({ name, ring: flat, ...ringBounds(flat) }));
     let northUp = false, sinceDraw = Infinity, sinceDistrict = Infinity;
 
@@ -28,6 +28,7 @@ export default {
     const dir = new ctx.THREE.Vector3();
 
     ctx.onUpdate((dt) => {
+      if (!started) { started = true; map.start().catch((err) => console.error('[minimap]', err)); } // first frame after boot
       sinceDraw += dt; sinceDistrict += dt;
       if (sinceDraw < REDRAW_S) return;
       sinceDraw = 0;
@@ -52,7 +53,6 @@ export default {
         state.district = districtAt(districts, state.x, state.z);
       }
     });
-    await map.start();
   },
 };
 
