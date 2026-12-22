@@ -10,7 +10,7 @@ const HINTS = {
   ride: [['W', 'S', 'Pedal, brake'], ['A', 'D', 'Steer'], ['Shift', 'Sprint'], ['R', 'Back to the street'], ['F', 'Fly over the city']],
   fly: [['Click', 'Ride there'], ['W', 'A', 'S', 'D', 'Move'], ['Q', 'E', 'Turn'], ['Scroll', 'Zoom'], ['Enter', 'Land in the middle']],
   brief: [['H', 'All keys']],
-  full: [['N', 'Map: north up'], ['M', 'Sound'], ['H', 'Hide keys']],
+  full: [['N', 'Map: north up'], ['T', 'Time and weather'], ['M', 'Sound'], ['H', 'Hide keys']],
 };
 
 export function createHud(ctx) {

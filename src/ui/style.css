@@ -36,6 +36,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9db8cf; fon
   pointer-events: auto; cursor: pointer; }
 #sound-toggle { font-size: 0 !important; } /* icon only: the key is in the hints */
 #help-toggle { left: calc(var(--hud-gap) + 44px); font: 700 16px system-ui, sans-serif; }
+body > #sky-ui { background: var(--hud-bg); color: var(--hud-ink); border-radius: 12px; }
+body > #sky-ui button { border-radius: 9px; }
 #sound-toggle:hover, #help-toggle:hover, #help-toggle[aria-expanded=true] { background: #2c4155 !important; }
 #sound-toggle:focus-visible, #help-toggle:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
 html.touch #help-toggle { display: none; }
