@@ -1,14 +1,15 @@
 // Shopfronts, name signs, awnings, hanging signs and pavement clutter on real building facades.
 // Overture `places` say what kind of business sits where; names are invented (see shops/catalog.js).
-import { hash01, pointInRing } from '../core/geo.js';
+import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { TYPES, typeFor } from './shops/catalog.js';
+import { TYPES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { buildAtlas, STRIPES } from './shops/atlas.js';
 
 const TILE = 200;          // metres; one mesh per tile
 const DETAIL = 240;        // metres; beyond this only windows, signs and awnings are drawn, without shadows
 const VISIBLE = 500;       // metres; tiles further than this from the camera are hidden
 const REACH = 32;          // how far a place may be from its facade
+const FRONTAGE = 20;       // how far from its centre line a shopping street gets extra shops
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
   'hut', 'church', 'cathedral', 'chapel', 'mosque', 'synagogue', 'school', 'kindergarten', 'hospital', 'greenhouse', 'roof', 'parking', 'stadium', 'bridge']);
@@ -21,10 +22,10 @@ export default {
   order: 1,
   async init(ctx) {
     const { THREE } = ctx;
-    const [{ places }, { buildings }] = await Promise.all([ctx.load('places'), ctx.load('buildings')]);
+    const [{ places }, { buildings }, { segments }] = await Promise.all([ctx.load('places'), ctx.load('buildings'), ctx.load('roads')]);
     // Matching ~10 000 places to facades takes about half a second, so it runs in slices after the game is
     // ready instead of delaying the first ride. The result does not depend on frame rate or position.
-    let matching = placeShops(ctx, places, buildings), atlas = null;
+    let matching = placeShops(ctx, places, buildings, segments), atlas = null;
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const tiles = new Map();
     const open = (shops) => {
@@ -95,7 +96,7 @@ export default {
 };
 
 /** Match every shop-like place to a free, street-facing stretch of the nearest facade. Yields between places; returns the shops. */
-function* placeShops(ctx, places, buildings) {
+function* placeShops(ctx, places, buildings, segments) {
   const wanted = [];
   for (let i = 0; i < places.length; i++) {
     const [px, py, cat] = places[i];
@@ -116,6 +117,37 @@ function* placeShops(ctx, places, buildings) {
   }
 
   const byType = {}, shops = [];
+  const opened = new Grid(20);
+  // Shops on two walls of an inner corner would cut through each other: each stands in front of the other.
+  const corner = (s) => {
+    for (const o of opened.near(s.x, s.z, 7)) {
+      const dx = o.x - s.x, dz = o.z - s.z;
+      if (dx * dx + dz * dz < 49 && dx * s.nx + dz * s.nz > 1 && -dx * o.nx - dz * o.nz > 1) return true;
+    }
+    return false;
+  };
+  const sameNextDoor = (s, type) => {
+    for (const o of opened.near(s.x, s.z, 14)) if (o.type === type && Math.hypot(o.x - s.x, o.z - s.z) < 14) return true;
+    return false;
+  };
+  const open = (best, type, seed) => {
+    best.taken = true;
+    // Least-repeated name: walk the list from a stable start, skip names already used close by.
+    const names = TYPES[type].names, mine = (byType[type] ??= []);
+    const start = Math.floor(hash01('n' + seed) * names.length);
+    let pickIdx = start, far = -1;
+    for (let k = 0; k < names.length; k++) {
+      const idx = (start + k) % names.length;
+      let dmin = Infinity;
+      for (const o of mine) if (o.nameIdx === idx) dmin = Math.min(dmin, Math.hypot(o.x - best.x, o.z - best.z));
+      if (dmin > far) { far = dmin; pickIdx = idx; }
+      if (dmin > 400) break;
+    }
+    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, head: best.head, room: best.street.room,
+      type, nameIdx: pickIdx, name: names[pickIdx], seed };
+    mine.push(shop); shops.push(shop);
+    opened.insert(shop, best.x, best.z, best.x, best.z);
+  };
   for (const p of wanted) {
     yield;
     const near = [], seen = new Set();
@@ -132,27 +164,41 @@ function* placeShops(ctx, places, buildings) {
     for (const [d, s, e] of near) {
       if (d >= bc || looked >= 6) break;
       s.street ??= streetSide(ctx, s, e);
-      if (!s.street.ok) { s.taken = true; continue; }
+      if (!s.street.ok || corner(s)) { s.taken = true; continue; }
       looked++;
       const cost = d + s.street.penalty;
       if (cost < bc) { bc = cost; best = s; }
     }
     if (!best) continue;
-    best.taken = true;
-    // Least-repeated name: walk the list from a stable start, skip names already used close by.
-    const names = TYPES[p.type].names, mine = (byType[p.type] ??= []);
-    const start = Math.floor(hash01('n' + p.i) * names.length);
-    let pickIdx = start, far = -1;
-    for (let k = 0; k < names.length; k++) {
-      const idx = (start + k) % names.length;
-      let dmin = Infinity;
-      for (const o of mine) if (o.nameIdx === idx) dmin = Math.min(dmin, Math.hypot(o.x - best.x, o.z - best.z));
-      if (dmin > far) { far = dmin; pickIdx = idx; }
-      if (dmin > 400) break;
+    open(best, p.type, p.i);
+  }
+
+  // Fill gaps along the well-known shopping streets.
+  let seed = places.length;
+  for (const seg of segments) {
+    const street = seg.t === 'road' && !seg.tu && !seg.br && SHOPPING_STREETS[seg.n];
+    if (!street) continue;
+    const [share, mix] = street, l = flatToXZArray(seg.p);
+    for (let i = 0; i < l.length - 2; i += 2) {
+      const len = Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]), steps = Math.max(1, Math.ceil(len / 10));
+      for (let k = 0; k < steps; k++) {
+        yield;
+        const x = l[i] + (l[i + 2] - l[i]) * (k + 0.5) / steps, z = l[i + 1] + (l[i + 3] - l[i + 1]) * (k + 0.5) / steps;
+        for (const e of new Set(index.near(x, z, FRONTAGE))) for (const s of (e.slots ??= facadeSlots(e.b))) {
+          if (s.taken || s.asked) continue;
+          const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz);
+          if (d > FRONTAGE || dx * s.nx + dz * s.nz < d * 0.8) continue; // must look straight at the street
+          s.asked = true; // one roll of the dice per facade, however many street points see it
+          const key = Math.round(s.x * 10) + ',' + Math.round(s.z * 10);
+          if (hash01(key) > share) continue;
+          s.street ??= streetSide(ctx, s, e);
+          if (!s.street.ok || corner(s)) continue;
+          let m = Math.floor(hash01('m' + key) * mix.length);
+          for (let t = 0; t < mix.length && sameNextDoor(s, mix[m]); t++) m = (m + 1) % mix.length;
+          open(s, mix[m], seed++);
+        }
+      }
     }
-    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, head: best.head, room: best.street.room,
-      type: p.type, nameIdx: pickIdx, name: names[pickIdx], seed: p.i };
-    mine.push(shop); shops.push(shop);
   }
   return shops;
 }

@@ -96,3 +96,15 @@ export function typeFor(category, roll) {
   if (typeof m === 'string') return category === 'food_and_beverage_store' && roll < 0.45 ? 'bageri' : m;
   return roll < m[1] ? m[0] : null;
 }
+
+// Places data is patchy: real shopping streets have rows of shops where it lists only a few. On these streets,
+// that share of the still-empty facades gets an invented shop from the street's typical mix.
+const HAGA = ['kafe', 'kafe', 'bageri', 'second', 'blommor', 'jarn', 'galleri', 'mode', 'leksaker', 'bok', 'livs', 'restaurang'];
+const CITY = ['mode', 'mode', 'mode', 'kafe', 'restaurang', 'bok', 'optiker', 'elektronik', 'jarn', 'frisor', 'blommor', 'apotek'];
+const LOCAL = ['restaurang', 'bar', 'kafe', 'frisor', 'livs', 'second', 'cykel', 'bageri', 'musik', 'blommor', 'tvatt', 'snabbmat'];
+export const SHOPPING_STREETS = {
+  'Haga Nygata': [0.8, HAGA], 'Linnégatan': [0.55, LOCAL], 'Andra Långgatan': [0.6, LOCAL], 'Första Långgatan': [0.35, LOCAL],
+  'Kungsgatan': [0.75, CITY], 'Vallgatan': [0.6, CITY], 'Korsgatan': [0.7, CITY], 'Magasinsgatan': [0.6, CITY], 'Fredsgatan': [0.7, CITY],
+  'Södra Larmgatan': [0.5, CITY], 'Kungsportsavenyen': [0.6, ['restaurang', 'restaurang', 'kafe', 'bar', 'mode', 'hotell']],
+  'Vasagatan': [0.35, LOCAL], 'Karl Johansgatan': [0.35, LOCAL],
+};
