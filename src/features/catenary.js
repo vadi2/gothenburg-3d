@@ -341,13 +341,13 @@ async function build(ctx) {
 
   // ---------- Meshes
   await pause();
-  const group = new THREE.Group(), hideAt = [];
+  const group = new THREE.Group();
   group.name = 'catenary';
-  /** Adds a tile's mesh, hidden while all of it is more than `reach` metres away. */
-  function addTile(mesh, sphere, reach) {
+  /** Adds a tile's mesh; core/perf.js hides it while all of it is more than `reach` metres away. */
+  function addTile(mesh, reach) {
     mesh.matrixAutoUpdate = false;
+    mesh.userData.maxDist = reach;
     group.add(mesh);
-    hideAt.push([mesh, sphere, reach]);
   }
   const wire = wireMaterial(ctx);
   let pieces = 0;
@@ -363,12 +363,12 @@ async function build(ctx) {
     const box = new THREE.Box3(), v = new THREE.Vector3();
     for (let i = 0; i < t.length; i += 7) { box.expandByPoint(v.set(t[i], t[i + 1], t[i + 2])); box.expandByPoint(v.set(t[i + 3], t[i + 4], t[i + 5])); }
     g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
-    addTile(new THREE.Mesh(g, wire.material), g.boundingSphere, 700);
+    addTile(new THREE.Mesh(g, wire.material), 700); // faded to almost nothing by then
   }
 
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const o = new THREE.Object3D(), geo = supportGeometries(THREE);
-  // Instances per tile so they can be frustum-culled (core/perf.js tiles only what exists at boot).
+  // Instances per tile so they can be culled.
   function instances(g, items, size, reach, shadow, place) {
     const byTile = new Map();
     for (const it of items) {
@@ -381,7 +381,7 @@ async function build(ctx) {
       list.forEach((it, i) => { place(it); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
       im.castShadow = shadow; im.receiveShadow = true;
       im.computeBoundingSphere();
-      addTile(im, im.boundingSphere, reach);
+      addTile(im, reach);
     }
   }
   const along = (a) => { o.position.set(a.x, a.y, a.z); o.rotation.set(0, Math.atan2(a.nx, a.nz), 0); };
@@ -390,13 +390,7 @@ async function build(ctx) {
   o.scale.set(1, 1, 1);
   instances(geo.insulator, insulators, TILE / 2, 90, false, along);
   ctx.scene.add(group);
-  let wait = 0;
-  ctx.onUpdate((dt) => {
-    wire.update();
-    if ((wait -= dt) > 0) return;
-    wait = 0.25;
-    for (const [mesh, s, reach] of hideAt) mesh.visible = s.center.distanceTo(ctx.camera.position) - s.radius < reach;
-  });
+  ctx.onUpdate(wire.update);
 
   let unsupported = 0; // metres of wire in stretches much longer than planned, not counting tracks under a roof
   for (const tr of tracks) {
