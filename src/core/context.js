@@ -2,30 +2,12 @@
 // through this object, so many agents can add features without editing each other's files.
 import * as THREE from 'three';
 import { Grid } from './spatial.js';
-import { pointInRing, ringBounds, distSqToSegment } from './geo.js';
-import { unpackLayer } from './unpack.js';
+import { pointInRing, ringBounds, ringTester, distSqToSegment } from './geo.js';
+import { fetchLayer } from './layers.js';
 
 // Downloads that start immediately; keep in step with the preloads in index.html.
 // 'places' is fetched on first use.
 const LAYERS = ['meta', 'buildings', 'roads', 'water', 'landuse', 'furniture'];
-// Layers with a small binary twin (pipeline/pack.py). Anything else is plain JSON.
-const PACKED = new Set(['buildings', 'roads', 'water', 'landuse', 'furniture', 'places']);
-
-async function fetchLayer(name) {
-  const url = `${import.meta.env.BASE_URL}data/${name}`;
-  if (PACKED.has(name)) {
-    try {
-      const r = await fetch(`${url}.bin`);
-      if (!r.ok) throw new Error(`${r.status}`);
-      return await unpackLayer(await r.arrayBuffer());
-    } catch (err) {
-      console.warn(`data/${name}.bin: ${err.message}; falling back to JSON`);
-    }
-  }
-  const r = await fetch(`${url}.json`);
-  if (!r.ok) throw new Error(`data/${name}.json: ${r.status}`);
-  return r.json();
-}
 
 export function createContext({ renderer, scene, camera, onProgress }) {
   const t0 = performance.now();
@@ -74,7 +56,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     blockedAt(x, z) {
       for (const c of colliders.at(x, z)) {
         if (x < c.minx || x > c.maxx || z < c.minz || z > c.maxz) continue;
-        if (!pointInRing(x, z, c.ring)) continue;
+        // The river has hundreds of corners and is asked about constantly: index big rings on first use.
+        if (c.ring.length > 96 ? !(c.inside ??= ringTester(c.ring))(x, z) : !pointInRing(x, z, c.ring)) continue;
         if (passFns.some((fn) => fn(x, z, c))) continue;
         return c;
       }
