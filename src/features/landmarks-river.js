@@ -1,5 +1,6 @@
 // River landmarks: Göteborgsoperan, Göteborgs-Utkiken ("Läppstiftet"), Barken Viking, Feskekôrka,
-// the Eriksberg gantry crane, the Stenpiren terminal with its shelters, the ship moored next to it, and two harbour sheds.
+// the Eriksberg gantry crane, the Stenpiren terminal with its shelters, the ship moored next to it, two harbour sheds,
+// and Karlatornet and Kuggen at Lindholmen.
 // The museum ships and houseboats are in ../landmarks/ships.js.
 // Hand-built low-poly models at their real positions. Runs before `buildings` so it can flatten the
 // auto-extruded footprints it replaces (they stay in the data as thin slabs, so colliders still work).
@@ -8,6 +9,7 @@
 // `at(east, north, angle)` puts u along `angle` (radians, counter-clockwise from east), v to its left.
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { buildShip, isShip } from '../landmarks/ships.js';
+import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
 
 const WHITE = '#ece8df', RED = '#b32a25';
 /** Glass colours mirror the sky (g = how strongly), and `lit` is the share of panes with a light on at night. */
@@ -38,6 +40,8 @@ export default {
       { name: 'Eira', e: -612.2, n: -202.6, build: eira, afloat: true },
       { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#7d3a2c') },
       { name: 'Hamnskjul 207', e: -41.5, n: 537.3, build: (s, ring) => shed(s, ring, 8.1, '#5f6a5e') },
+      { name: 'Karlatornet', e: -1635, n: 294, build: karlatornet },
+      { name: 'Kuggen', e: -1663, n: -57, build: kuggen },
     ];
     const place = (name, s, base, m = mat) => {
       const mesh = new THREE.Mesh(s.geometry(), m);

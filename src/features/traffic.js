@@ -23,7 +23,7 @@ const MAX_VEHICLES = 420;
 const RIDE_RADIUS = 420;
 const ACCEL = 2.2, BRAKE = 3, MIN_GAP = 2;
 const LANE_CAPACITY_GAP = 14;            // metres kept free around a newly placed vehicle
-const SIGNAL_GREEN = 11, SIGNAL_CLEAR = 3; // seconds
+const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-details.js
 const BUILD_BUDGET_MS = 6;               // per frame, while the lane network is being built
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
@@ -49,7 +49,7 @@ export default {
     const building = buildNetwork(segments, points);
     const fleet = createFleet(ctx);
     const vehicles = [];
-    let time = 0;
+    let time = 0, lampTime = 0;
 
     // ---------- population
     const focus = { x: 0, z: 0, r: RIDE_RADIUS };
@@ -155,13 +155,21 @@ export default {
     }
 
     function refuse(x, v) { if (!x.queued) x.queued = v; return false; }
-    /** May v drive into the crossing at the end of its lane? Reserves the whole crossing if so. */
-    function mayEnter(v) {
+    /** May v drive into the crossing at the end of its lane, line metres ahead? Reserves the whole crossing if so. */
+    function mayEnter(v, line) {
       const lane = v.lane, x = lane.to.crossing;
-      if (!x || lane.internal || x.holders.has(v)) return true;
+      if (!x || lane.internal) return true;
+      const red = x.signal && !isGreen(lane, lampTime);
+      if (x.holders.has(v)) {
+        // The lights changed on the way there: stop after all, unless that takes hard braking.
+        const i = red && line > 0 && v.speed * v.speed < 2 * BRAKE * line ? v.held.findIndex((h) => h.crossing === x && !h.entered) : -1;
+        if (i < 0) return true;
+        x.holders.delete(v); v.held.splice(i, 1);
+        return false;
+      }
       const first = x.queued; // someone who has been waiting for a gap: nobody else may slip in
       if (first && (first.gone || first.lane.to.crossing !== x || first === v)) x.queued = null;
-      if (x.signal && !isGreen(x.signal, lane, time)) return false;
+      if (red) return false;
       if (v.wait > 0) return false;
       if (x.queued && x.queued.stuck > 3) return false;
       const q = lane.vehicles, ahead = q[q.indexOf(v) - 1];
@@ -216,14 +224,14 @@ export default {
 
       let room = lead.speed > 3 ? Infinity : lead.gap; // how far we get before we have to stop
       // Junction: stop at the line unless it is ours.
-      const line = toEnd - lane.stopBack - v.type.length / 2;
+      const line = toEnd - (lane.stopBack ??= stopLine(lane, net.laneGrid)) - v.type.length / 2;
       if (next && line < (v.speed * v.speed) / (2 * 2.2) + 8) {
         if (!v.paused) { // decide once per junction whether to give way for a moment
           v.paused = true;
           if (!lane.internal && lane.to.crossing && !lane.to.crossing.signal && lane.cls.rank < 6 && random() < (lane.cls.rank <= 2 ? 0.5 : 0.18)) v.wait = 0.8 + random() * 2.2;
         }
         if (v.wait > 0 && v.speed < 1.2) v.wait -= dt;
-        if (!mayEnter(v) && line > -v.type.length / 2 - 2) { a = Math.min(a, follow(v, line + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, line)); }
+        if (!mayEnter(v, line) && line > -v.type.length / 2 - 2) { a = Math.min(a, follow(v, line + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, line)); }
       }
 
       // Buses serve the stops along the way.
@@ -402,6 +410,8 @@ export default {
     ctx.traffic = { vehicles, vehicleAt, network: null };
 
     ctx.onUpdate((dt) => {
+      // street-details.js starts its lamp clock in the frame in which it sets this, and updates before us.
+      if (ctx.stats.streetProps) lampTime += dt;
       if (!net) {
         const until = performance.now() + BUILD_BUDGET_MS;
         while (!net && performance.now() < until) {
@@ -513,8 +523,12 @@ function* buildNetwork(segments, points) {
     const x = sig[i] / 10, z = -sig[i + 1] / 10;
     for (const n of nodeGrid.near(x, z, 22)) {
       if (n.crossing.signal || Math.hypot(n.x - x, n.z - z) > 22) continue;
-      const main = n.crossing.nodes.flatMap((m) => m.out).filter((l) => !l.internal).reduce((m, l) => (!m || l.cls.rank > m.cls.rank ? l : m), null);
-      n.crossing.signal = { axis: main ? main.startDir : 0, offset: Math.abs(Math.round(n.x / 90) * 7 + Math.round(n.z / 90) * 11) };
+      n.crossing.signal = true;
+    }
+    // The lamps take their turn from the direction of the street right at the signal point.
+    for (const l of laneGrid.near(x, z, 4)) {
+      const h = projectOnLane(l, x, z);
+      if (h.dist < 4 && l.length - h.s < 30) l.lampDir = h.dir;
     }
   }
 
@@ -548,8 +562,8 @@ function makeLane(g, xz, from, to) {
     offset: g.oneway ? 0 : Math.max(1.4, width / 4),
     laneGap: wide ? width / 4 : 0,
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
-    stopBack: Math.min(5.5, length * 0.3),
-    startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4),
+    stopBack: null,                          // see stopLine
+    startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),
     weight: length * cls.density, reverse: null, deadEnd: false, internal: false, stops: [], vehicles: [],
   };
 }
@@ -651,11 +665,37 @@ function turnSpeed(a, b) {
   return t > 2.4 ? 2.5 : t > 1 ? 4.5 : t > 0.5 ? 7 : Infinity;
 }
 
-function isGreen(signal, lane, time) {
-  const cycle = 2 * (SIGNAL_GREEN + SIGNAL_CLEAR);
-  const t = (time + signal.offset) % cycle;
-  const main = Math.abs(Math.cos(lane.endDir - signal.axis)) > 0.707;
-  return main ? t < SIGNAL_GREEN : t > cycle / 2 && t < cycle / 2 + SIGNAL_GREEN;
+function isGreen(lane, lampTime) {
+  // Same rule as the lamps: streets running mostly east-west go first, the others half a cycle later.
+  const phase = Math.abs(Math.sin(lane.lampDir)) > Math.abs(Math.cos(lane.lampDir)) ? 0 : SIGNAL_CYCLE / 2;
+  return (lampTime + phase) % SIGNAL_CYCLE < SIGNAL_GREEN;
+}
+
+/**
+ * How far before the end of its lane a vehicle waits: normally a car length or so, but further back where
+ * streets meet at a slant and the others would drive through the corner of whoever is waiting there.
+ */
+function stopLine(lane, laneGrid) {
+  const usual = Math.min(5.5, lane.length * 0.3), x = lane.to.crossing;
+  if (!x || lane.internal) return usual;
+  const others = [], p = {}; // points on the paths of the others through this crossing
+  for (const o of laneGrid.near(lane.to.x, lane.to.z, 40)) {
+    const comes = o.to.crossing === x, goes = o.from.crossing === x;
+    if (o === lane || o === lane.reverse || !(comes || goes)) continue;
+    for (const side of o.wide ? [-1, 1] : [0]) for (let d = 0; d <= Math.min(45, o.length); d += 1.5) {
+      pointOnLane(o, goes ? d : o.length - d, side, p);
+      others.push(p.x, p.z);
+    }
+  }
+  const free = (d) => {
+    for (const side of lane.wide ? [-1, 1] : [0]) for (const back of [0, 2.3, 4.6]) {
+      pointOnLane(lane, lane.length - d - back, side, p);
+      for (let i = 0; i < others.length; i += 2) if (Math.hypot(others[i] - p.x, others[i + 1] - p.z) < 2.4) return false;
+    }
+    return true;
+  };
+  for (let d = usual; d <= Math.min(25, lane.length * 0.6); d += 1.5) if (free(d)) return d;
+  return usual;
 }
 
 /** Finds where car lanes cross tram tracks. Lanes are looked up once, the first time someone drives there. */
@@ -801,12 +841,12 @@ function pathPoint(v, s, out) {
 
 function projectOnLane(lane, x, z) {
   const p = lane.xz;
-  let best = { dist: Infinity, s: 0, right: 0 };
+  let best = { dist: Infinity, s: 0, right: 0, dir: 0 };
   for (let i = 0; i < p.length - 2; i += 2) {
     const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz) || 1;
     const t = Math.max(0, Math.min(l, ((x - p[i]) * dx + (z - p[i + 1]) * dz) / l));
     const ex = x - p[i] - (dx / l) * t, ez = z - p[i + 1] - (dz / l) * t, d = Math.hypot(ex, ez);
-    if (d < best.dist) best = { dist: d, s: lane.cum[i / 2] + t, right: (ez * dx - ex * dz) / l };
+    if (d < best.dist) best = { dist: d, s: lane.cum[i / 2] + t, right: (ez * dx - ex * dz) / l, dir: Math.atan2(dx, dz) };
   }
   return best;
 }
