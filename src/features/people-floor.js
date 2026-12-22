@@ -1,0 +1,85 @@
+// What pedestrians stand on. ctx.heightAt gives the terrain; streets, paths and pavements lie a little above it.
+import { distSqToSegment } from '../core/geo.js';
+import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
+
+const LAWN_Y = -0.02;    // squares and lawns, as terrain-drape.js lays them
+const CROSSING = 0.03;   // on a road: halfway up the paint of the zebra stripes
+const BRIDGE_Y = 0.25;   // extra on bridges that roads.js draws
+const CELL = 4, REACH = 70; // m: grid over the slabs, how near a tile must be to count
+
+export function createFloor(ctx, isWalk) {
+  const tiles = new Map(); // mesh of street-details.js -> { x0, z0, x1, z1, cells }
+  let details = null, job = null;
+  const key = (ix, iz) => (ix + 5000) * 10000 + iz + 5000;
+
+  /** Kerbs and slabs of one tile, sorted into a grid. */
+  function* index(mesh) {
+    const { position, normal, color } = mesh.geometry.attributes, p = position.array, n = normal.array, c = color.array;
+    const cells = new Map();
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (let i = 0; i < p.length; i += 9) {
+      if (i % 9000 === 8991) yield;
+      if (n[i + 1] < 0.9 || c[i] > 0.8) continue; // sides, and paint on the road
+      const ax = Math.min(p[i], p[i + 3], p[i + 6]), bx = Math.max(p[i], p[i + 3], p[i + 6]), az = Math.min(p[i + 2], p[i + 5], p[i + 8]), bz = Math.max(p[i + 2], p[i + 5], p[i + 8]);
+      x0 = Math.min(x0, ax); x1 = Math.max(x1, bx); z0 = Math.min(z0, az); z1 = Math.max(z1, bz);
+      for (let ix = Math.floor(ax / CELL); ix <= Math.floor(bx / CELL); ix++) for (let iz = Math.floor(az / CELL); iz <= Math.floor(bz / CELL); iz++) {
+        const k = key(ix, iz), a = cells.get(k);
+        if (a) a.push(i); else cells.set(k, [i]);
+      }
+    }
+    tiles.set(mesh, { x0, z0, x1, z1, cells, p });
+  }
+
+  /** Height of the pavement at x,z, or -Infinity. */
+  function slabAt(x, z) {
+    let best = -Infinity;
+    for (const t of tiles.values()) {
+      if (x < t.x0 || x > t.x1 || z < t.z0 || z > t.z1) continue;
+      const p = t.p, found = t.cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL)));
+      if (found) for (const i of found) {
+        const ux = p[i + 3] - p[i], uz = p[i + 5] - p[i + 2], vx = p[i + 6] - p[i], vz = p[i + 8] - p[i + 2], det = ux * vz - uz * vx;
+        if (Math.abs(det) < 1e-6) continue;
+        const dx = x - p[i], dz = z - p[i + 2], s = (dx * vz - dz * vx) / det, r = (ux * dz - uz * dx) / det;
+        if (s < 0 || r < 0 || s + r > 1) continue;
+        best = Math.max(best, p[i + 1] + s * (p[i + 4] - p[i + 1]) + r * (p[i + 7] - p[i + 1]));
+      }
+    }
+    return best;
+  }
+
+  let px = 0, pz = 0, street = 0;
+  function covers(s) { // looks at every street near the point and never picks one
+    if (s.level < 0) return false;
+    const y = (isWalk(s) ? PATH_Y : s.cls === 'cycleway' ? CYCLE_Y : ROAD_Y + CROSSING) + (s.bridge ? BRIDGE_Y : 0);
+    if (y <= street) return false;
+    const p = s.xz, r = (s.width / 2) ** 2;
+    for (let i = 0; i < p.length - 2; i += 2) if (distSqToSegment(px, pz, p[i], p[i + 1], p[i + 2], p[i + 3]) < r) { street = y; break; }
+    return false;
+  }
+
+  return {
+    /** Keep up with the tiles around x,z; at most about a millisecond. */
+    update(x, z) {
+      details ||= ctx.scene.getObjectByName('street-details');
+      if (!details) return;
+      if (!job) {
+        for (const m of tiles.keys()) if (m.parent !== details) tiles.delete(m);
+        for (const m of details.children) {
+          if (m.isInstancedMesh || !m.isMesh || tiles.has(m) || !m.geometry.attributes.color || !m.geometry.attributes.normal || m.geometry.index) continue;
+          const b = m.geometry.boundingSphere;
+          if (b && Math.hypot(b.center.x - x, b.center.z - z) - b.radius < REACH) { job = index(m); break; }
+        }
+      }
+      const until = performance.now() + 1;
+      while (job && performance.now() < until) if (job.next().done) job = null;
+    },
+    /** How far the surface at x,z lies above ctx.heightAt(x, z) = h. */
+    above(x, z, h) {
+      if (ctx.groundAt && h > ctx.groundAt(x, z) + 0.01) return 0; // on the deck of a bridge
+      px = x; pz = z; street = LAWN_Y;
+      ctx.nearestRoad(x, z, 10, covers);
+      const slab = slabAt(x, z) - h;
+      return slab > street && slab < 0.6 ? slab : street;
+    },
+  };
+}

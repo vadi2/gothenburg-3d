@@ -5,6 +5,7 @@
 //   ctx.sky.rain            0 or 1                        ctx.sky.setRain(on)
 //   ctx.sky.night           0 (day) .. 1 (dark)           ctx.sky.uniforms.night (share it with shaders)
 //   ctx.sky.onChange(fn)    called now and after every change
+//   ctx.sky.reflect(mat)    let a physically based material made after loading mirror the sky (see sky-env.js)
 // URL params: ?t=22.5 (or ?t=22:30) and ?rain
 //
 // The sky-*.js files are parts of this feature, not features of their own: main.js renders a frame
@@ -15,6 +16,7 @@ import { addRain } from './sky-rain.js';
 import { addWetGround } from './sky-wet.js';
 import { addWarmUp } from './sky-warm.js';
 import { addControls } from './sky-controls.js';
+import { addReflections } from './sky-env.js';
 
 const DEFAULT_TIME = 19.25; // golden hour in mid-August
 const FOG_NEAR = 250, FOG_FAR = 1600;
@@ -142,6 +144,7 @@ export default {
     if (hh !== '') sky.setTime(parseFloat(hh) + parseFloat(mm) / 60);
     sky.rain = params.has('rain') && params.get('rain') !== '0' ? 1 : 0;
     apply();
+    addReflections(ctx, dome, { hemi, sun });
     const lamps = addLampGlow(ctx);
     addRain(ctx);
     const wet = addWetGround(ctx);
