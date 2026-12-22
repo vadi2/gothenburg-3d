@@ -14,6 +14,7 @@ const GAP = { tram: 45, standard_gauge: 70 }; // longest stretch without a suppo
 const TILE = 400;
 const MAST_CLEAR = 2.1;           // mast centre to track centre (m): trams are 2.65 m wide and swing out in curves
 const WIRE_R = { contact: 0.013, span: 0.009 }; // drawn a little thicker than the real 6 mm contact wire
+const WIRE_REACH = 500;           // wires have faded out completely at this distance (m)
 const FOOT = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 
 export default {
@@ -310,17 +311,24 @@ async function build(ctx) {
 
   // ---------- Contact wires (plus a sagging messenger wire on main-line rail)
   let wireLen = 0;
+  /** Contact wire along a straight piece of track, split only where the ground is not straight too. */
+  function contact(tr, s0, ax, az, ha, s1, bx, bz, hb) {
+    const l = s1 - s0, mx = (ax + bx) / 2, mz = (az + bz) / 2, hm = H(mx, mz), sm = (s0 + s1) / 2;
+    const bent = l > 4 && (l > 40 || tr.inTunnel(s0) !== tr.inTunnel(s1) || Math.abs(hm - (ha + hb) / 2) > 0.02
+      || Math.abs(H((ax + mx) / 2, (az + mz) / 2) - (3 * ha + hb) / 4) > 0.02 || Math.abs(H((bx + mx) / 2, (bz + mz) / 2) - (3 * hb + ha) / 4) > 0.02);
+    if (bent) {
+      contact(tr, s0, ax, az, ha, sm, mx, mz, hm);
+      contact(tr, sm, mx, mz, hm, s1, bx, bz, hb);
+    } else if (!tr.inTunnel(sm)) {
+      line(ax, ha + CONTACT_H, az, bx, hb + CONTACT_H, bz, WIRE_R.contact);
+      wireLen += l;
+    }
+  }
   for (const tr of tracks) {
     if (due()) await pause();
     const p = tr.xz;
     for (let i = 0; i + 3 < p.length; i += 2) {
-      const l = tr.cum[i / 2 + 1] - tr.cum[i / 2], n = Math.max(1, Math.ceil(l / 5)); // short pieces: follow terrain, clip cleanly overhead
-      let px = p[i], pz = p[i + 1], py = H(px, pz) + CONTACT_H;
-      for (let k = 1; k <= n; k++) {
-        const qx = p[i] + ((p[i + 2] - p[i]) * k) / n, qz = p[i + 1] + ((p[i + 3] - p[i + 1]) * k) / n, qy = H(qx, qz) + CONTACT_H;
-        if (!tr.inTunnel(tr.cum[i / 2] + (l * (k - 0.5)) / n)) { line(px, py, pz, qx, qy, qz, WIRE_R.contact); wireLen += l / n; }
-        px = qx; py = qy; pz = qz;
-      }
+      contact(tr, tr.cum[i / 2], p[i], p[i + 1], H(p[i], p[i + 1]), tr.cum[i / 2 + 1], p[i + 2], p[i + 3], H(p[i + 2], p[i + 3]));
     }
     if (tr.cls !== 'standard_gauge') continue;
     const sup = tr.sup.sort((a, b) => a - b);
@@ -363,7 +371,7 @@ async function build(ctx) {
     const box = new THREE.Box3(), v = new THREE.Vector3();
     for (let i = 0; i < t.length; i += 7) { box.expandByPoint(v.set(t[i], t[i + 1], t[i + 2])); box.expandByPoint(v.set(t[i + 3], t[i + 4], t[i + 5])); }
     g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
-    addTile(new THREE.Mesh(g, wire.material), 700); // faded to almost nothing by then
+    addTile(new THREE.Mesh(g, wire.material), WIRE_REACH);
   }
 
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -385,10 +393,13 @@ async function build(ctx) {
     }
   }
   const along = (a) => { o.position.set(a.x, a.y, a.z); o.rotation.set(0, Math.atan2(a.nx, a.nz), 0); };
-  instances(geo.mast, masts, TILE, 900, true, (m) => o.position.set(m.x, H(m.x, m.z), m.z));
-  instances(geo.arm, arms, TILE, 500, false, (a) => { along(a); o.scale.set(1, 1, a.len); });
+  // Only the bare pole casts a shadow and is seen from afar; the trim is for looking at from the street.
+  const stand = (m) => o.position.set(m.x, H(m.x, m.z), m.z);
+  instances(geo.pole, masts, TILE / 2, 900, true, stand);
+  instances(geo.trim, masts, TILE / 4, 90, false, stand);
+  instances(geo.arm, arms, TILE / 2, 500, false, (a) => { along(a); o.scale.set(1, 1, a.len); });
   o.scale.set(1, 1, 1);
-  instances(geo.insulator, insulators, TILE / 2, 90, false, along);
+  instances(geo.insulator, insulators, TILE / 4, 60, false, along);
   ctx.scene.add(group);
   ctx.onUpdate(wire.update);
 
@@ -425,7 +436,7 @@ function wireMaterial({ THREE, renderer, camera }) {
         vec4 mvPosition = vec4(mix(wa, wb, position.y), 1.0);
         vec3 across = cross(wb - wa, mvPosition.xyz);
         float halfW = max(wireR, 0.55 * wirePixel * max(-mvPosition.z, 0.1));
-        vWireAlpha = sqrt(wireR / halfW);
+        vWireAlpha = sqrt(wireR / halfW) * (1.0 - smoothstep(0.5, 1.0, -mvPosition.z / ${WIRE_REACH.toFixed(1)}));
         mvPosition.xyz += across * (position.x * halfW / max(length(across), 1e-5));
         gl_Position = projectionMatrix * mvPosition;`);
     sh.fragmentShader = sh.fragmentShader
@@ -440,7 +451,7 @@ function wireMaterial({ THREE, renderer, camera }) {
   };
 }
 
-/** Mast (y up from the ground), bracket arm (unit length along +z) and insulator (centred, along z). */
+/** Mast in two parts (y up from the ground), bracket arm (unit length along +z) and insulator (centred, along z). */
 function supportGeometries(THREE) {
   const paint = (g, color) => {
     const c = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(3 * n);
@@ -452,14 +463,14 @@ function supportGeometries(THREE) {
   const STEEL = '#59645f', DARK = '#3b4441', CONCRETE = '#8f8d86', PORCELAIN = '#6b3a2a';
   const tube = (r0, r1, y0, y1, n, color, open = true) => paint(new THREE.CylinderGeometry(r1, r0, y1 - y0, n, 1, open).translate(0, (y0 + y1) / 2, 0), color);
   return {
-    mast: mergeGeometries([
+    pole: tube(0.13, 0.085, 0, MAST_H, 6, STEEL),
+    trim: mergeGeometries([
       tube(0.3, 0.27, -0.6, 0.12, 8, CONCRETE, false), // reaches below ground: masts also stand on slopes
-      tube(0.15, 0.15, 0.1, 1.1, 8, DARK),
-      tube(0.13, 0.085, 1.1, MAST_H, 8, STEEL),
-      tube(0.17, 0.13, 1.08, 1.16, 8, DARK, false),
-      tube(0.1, 0.02, MAST_H, MAST_H + 0.12, 8, DARK),
+      tube(0.16, 0.16, 0.1, 1.1, 8, DARK),
+      tube(0.16, 0.12, 1.1, 1.18, 8, DARK),
+      tube(0.1, 0.02, MAST_H, MAST_H + 0.12, 6, DARK),
     ]),
-    arm: paint(new THREE.CylinderGeometry(0.032, 0.038, 1, 6, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5), STEEL),
+    arm: paint(new THREE.CylinderGeometry(0.032, 0.038, 1, 5, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5), STEEL),
     insulator: mergeGeometries([-0.09, 0, 0.09].map((z) =>
       paint(new THREE.CylinderGeometry(0.03, 0.065, 0.08, 6).rotateX(Math.PI / 2).translate(0, 0, z), PORCELAIN))),
   };
