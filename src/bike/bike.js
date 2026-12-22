@@ -1,6 +1,7 @@
 // The player's bike: arcade physics, collision with buildings/water, chase camera.
 // Input comes from the keyboard OR from ctx.player.autopilot (used by the robot rider tests).
 import * as THREE from 'three';
+import { keys } from '../core/keys.js';
 
 const MAX_SPEED = 8.5;       // m/s (~30 km/h)
 const BOOST_SPEED = 12.5;
@@ -18,11 +19,6 @@ const SLIDES = [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2]; // rad a blocked move may be
 const CAM = { back: 5.5, up: 2.3, near: 1.2, room: 0.5, fov: 60, fovFast: 9 }; // main.js ends the landing at 5.5 back, 2.3 up
 
 export function createBike(ctx) {
-  const keys = new Set();
-  addEventListener('keydown', (e) => { keys.add(e.code); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); });
-  addEventListener('keyup', (e) => keys.delete(e.code));
-  addEventListener('blur', () => keys.clear());
-
   const model = buildModel();
   model.visible = false;
   ctx.scene.add(model);
