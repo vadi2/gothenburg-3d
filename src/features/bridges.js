@@ -38,9 +38,18 @@ export default {
 
     // ---------- Which segments cross water?
     const decks = [], owned = new Set();
-    for (const s of segments) {
+    const boxes = new Float32Array(segments.length * 4); // world bounds of every segment
+    for (let si = 0; si < segments.length; si++) {
+      const s = segments[si], p = s.p;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let i = 0; i < p.length; i += 2) {
+        const x = p[i], y = p[i + 1];
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      boxes[si * 4] = x0 /= 10; boxes[si * 4 + 1] = -(y1 /= 10); boxes[si * 4 + 2] = x1 /= 10; boxes[si * 4 + 3] = -(y0 /= 10);
       if (s.tu || (s.lv < 0 && !s.br) || (s.t !== 'road' && s.t !== 'rail') || s.c === 'unknown') continue;
-      const p = s.p;
+      if (shore.allDry(x0, -y1, x1, -y0)) continue;
       let wet = 0;
       for (let i = 0; i < p.length - 2; i += 2) {
         const ax = p[i] / 10, az = -p[i + 1] / 10, dx = p[i + 2] / 10 - ax, dz = -p[i + 3] / 10 - az;
@@ -50,7 +59,7 @@ export default {
       if (wet < 1) continue;
       const rail = s.t === 'rail';
       decks.push({
-        s, rail, wet, xz: flatToXZArray(p), hw: (rail ? RAIL_W : ROAD_WIDTH[s.c] ?? 4) / 2,
+        s, rail, wet, box: [x0, -y1, x1, -y0], xz: flatToXZArray(p), hw: (rail ? RAIL_W : ROAD_WIDTH[s.c] ?? 4) / 2,
         major: wet > MAJOR_SPAN && (!!s.br || rail),
         profile: wet > MAJOR_SPAN && (s.br || rail) ? (wet > 300 ? HIGH : RIVER) : s.br || rail ? CANAL : PIER,
         lift: rail ? 0.1 : PATHS.has(s.c) ? 0.1 : 0.14,
@@ -64,7 +73,7 @@ export default {
       const jetties = decks.filter((d) => d.profile === PIER);
       for (const d of decks) {
         if (d.profile !== CANAL || d.rail || !PATHS.has(d.s.c)) continue;
-        if (jetties.some((j) => endsOn(d.xz, j.xz) || endsOn(j.xz, d.xz))) { d.profile = PIER; again = true; }
+        if (jetties.some((j) => j.box[0] < d.box[2] + 1 && j.box[2] > d.box[0] - 1 && j.box[1] < d.box[3] + 1 && j.box[3] > d.box[1] - 1 && (endsOn(d.xz, j.xz) || endsOn(j.xz, d.xz)))) { d.profile = PIER; again = true; }
       }
     }
 
@@ -145,7 +154,7 @@ export default {
     for (const d of decks) drawDeck(d, surface, structure, d.major ? whitePosts : posts, ctx, deckAt);
     const list = groupMajors(majors);
     for (const g of list) {
-      supports(g, columns, ground, segments, owned);
+      supports(g, columns, ground, segments, boxes, owned);
       if (g.high) { const at = hideTowerBlocks(ctx, g); suspension(g, structure, at); } else if (/Hisingsbron/.test(g.name)) liftTowers(g, structure);
     }
     const bollards = [];
@@ -202,15 +211,17 @@ function buildShore(water, extent, ground) {
       quay: w.c === 'canal' || (w.c === 'river' && (area > 1e6 || Math.hypot((x0 + x1) / 2, (z0 + z1) / 2) < 700)),
       harbour: area > 1e6 });
   }
-  const odd = new Uint8Array(polys.length);
+  const odd = new Uint8Array(polys.length), hit = [];
   /** Point in any water polygon, islands excluded. */
   function inWater(x, z) {
     const row = rows.get(Math.floor(z / ROW));
     if (!row) return false;
-    const hit = [];
-    for (const e of row) if ((e[1] > z) !== (e[3] > z) && x < ((e[2] - e[0]) * (z - e[1])) / (e[3] - e[1]) + e[0]) { odd[e[4]] ^= 1; hit.push(e[4]); }
-    let any = false;
-    for (const id of hit) { if (odd[id]) any = true; odd[id] = 0; }
+    let n = 0, any = false;
+    for (let i = 0; i < row.length; i++) {
+      const e = row[i];
+      if ((e[1] > z) !== (e[3] > z) && x < ((e[2] - e[0]) * (z - e[1])) / (e[3] - e[1]) + e[0]) { odd[e[4]] ^= 1; hit[n++] = e[4]; }
+    }
+    while (n) { const id = hit[--n]; if (odd[id]) any = true; odd[id] = 0; }
     return any;
   }
 
@@ -238,10 +249,17 @@ function buildShore(water, extent, ground) {
   const CELL = grid.cell, W = Math.ceil((maxx - minx) / CELL) + 3, H = Math.ceil((maxy - miny) / CELL) + 3;
   const ox = Math.floor(minx / CELL) - 1, oz = Math.floor(-maxy / CELL) - 1, memo = new Uint8Array(W * H);
   /** False only where there is certainly no water: no shore in this cell and its centre is dry. */
-  function maybeWater(x, z) {
-    const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), i = (cz - oz) * W + cx - ox;
-    if (!memo[i]) memo[i] = grid.at(x, z).length || inWater((cx + 0.5) * CELL, (cz + 0.5) * CELL) ? 2 : 1;
+  const maybeWater = (x, z) => wetCell(Math.floor(x / CELL), Math.floor(z / CELL));
+  function wetCell(cx, cz) {
+    const i = (cz - oz) * W + cx - ox, x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL;
+    if (!memo[i]) memo[i] = grid.at(x, z).length || inWater(x, z) ? 2 : 1;
     return memo[i] === 2;
+  }
+  /** True if no cell touched by the box can hold water. */
+  function allDry(x0, z0, x1, z1) {
+    const cx1 = Math.floor(x1 / CELL), cz1 = Math.floor(z1 / CELL);
+    for (let cx = Math.floor(x0 / CELL); cx <= cx1; cx++) for (let cz = Math.floor(z0 / CELL); cz <= cz1; cz++) if (wetCell(cx, cz)) return false;
+    return true;
   }
   /** Distance to the shore (<= reach) and the bank height there, blended between banks. */
   function near(x, z, reach, riverOnly) {
@@ -249,17 +267,22 @@ function buildShore(water, extent, ground) {
     // Widen the search ring by ring; most queries are close to a bank.
     for (let r = Math.min(30, reach); ; r = Math.min(r * 2, reach)) {
       best = Infinity; gw = w = 0;
-      for (const e of grid.near(x, z, r)) {
-        if (riverOnly && !e.p.river) continue;
-        const d2 = distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz), k = 1 / (d2 * d2 + 0.01);
-        if (d2 < best) best = d2;
-        gw += e.g * k; w += k;
+      const cx1 = Math.floor((x + r) / CELL), cz1 = Math.floor((z + r) / CELL);
+      for (let cx = Math.floor((x - r) / CELL); cx <= cx1; cx++) for (let cz = Math.floor((z - r) / CELL); cz <= cz1; cz++) {
+        const cell = grid.map.get(grid.key(cx, cz));
+        if (cell) for (let i = 0; i < cell.length; i++) {
+          const e = cell[i];
+          if (riverOnly && !e.p.river) continue;
+          const d2 = distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz), k = 1 / (d2 * d2 + 0.01);
+          if (d2 < best) best = d2;
+          gw += e.g * k; w += k;
+        }
       }
       if (best <= r * r || r >= reach) break;
     }
     return { dist: Math.min(Math.sqrt(best), reach), bank: w ? gw / w : 0 };
   }
-  return { inWater, maybeWater, near, edges };
+  return { inWater, maybeWater, allDry, near, edges };
 }
 
 // ------------------------------------------------------------------ deck profile
@@ -374,9 +397,9 @@ class Soup {
     for (let q = 0, i = 0, v = 0; q < n; q++, v += 4) {
       index[i++] = v; index[i++] = v + 1; index[i++] = v + 2; index[i++] = v; index[i++] = v + 2; index[i++] = v + 3;
     }
-    g.setAttribute('position', new THREE.BufferAttribute(this.pos.slice(0, n * 12), 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(this.nor.slice(0, n * 16), 4, true));
-    g.setAttribute('color', new THREE.BufferAttribute(this.col.slice(0, n * 16), 4, true));
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos.subarray(0, n * 12), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(this.nor.subarray(0, n * 16), 4, true));
+    g.setAttribute('color', new THREE.BufferAttribute(this.col.subarray(0, n * 16), 4, true));
     g.setIndex(new THREE.BufferAttribute(index, 1));
     return g;
   }
@@ -453,7 +476,7 @@ function groupMajors(majors) {
   return groups;
 }
 
-function supports(g, columns, ground, segments, owned) {
+function supports(g, columns, ground, segments, boxes, owned) {
   const SPACING = g.high ? 60 : 36, found = [];
   for (const d of g.decks) for (let i = 1; i < d.pts.length; i++) {
     const a = d.pts[i - 1], b = d.pts[i];
@@ -465,8 +488,13 @@ function supports(g, columns, ground, segments, owned) {
   }
   // Not in the middle of a street that passes below.
   const land = found.filter((c) => !c.wet);
-  for (const s of segments) {
-    if (!land.length) break;
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const c of land) { x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); z0 = Math.min(z0, c.z); z1 = Math.max(z1, c.z); }
+  const M = 20; // more than half of any street
+  x0 -= M; x1 += M; z0 -= M; z1 += M;
+  for (let si = 0, b = 0; land.length && si < segments.length; si++, b += 4) {
+    if (boxes[b] > x1 || boxes[b + 1] > z1 || boxes[b + 2] < x0 || boxes[b + 3] < z0) continue;
+    const s = segments[si];
     if (s.t !== 'road' || s.tu || owned.has(s)) continue;
     const p = s.p, r = (ROAD_WIDTH[s.c] ?? 4) / 2 + 0.8;
     if (Math.hypot(p[0] / 10 - g.cx, -p[1] / 10 - g.cz) > 900) continue;
@@ -529,11 +557,10 @@ function hideTowerBlocks(ctx, g) {
   }
   if (boxes.length) ctx.buildings.group?.traverse((m) => {
     const p = m.geometry?.attributes.position;
-    if (!p || m.isInstancedMesh) return;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i);
-      if (boxes.some((b) => x > b[0] && x < b[1] && z > b[2] && z < b[3])) { p.setY(i, -5); p.needsUpdate = true; }
-    }
+    if (!p || p.isInterleavedBufferAttribute || p.itemSize !== 3 || m.isInstancedMesh) return;
+    const a = p.array;
+    for (const [x0, x1, z0, z1] of boxes) for (let i = 0; i < a.length; i += 3)
+      if (a[i] > x0 && a[i] < x1 && a[i + 2] > z0 && a[i + 2] < z1) { a[i + 1] = -5; p.needsUpdate = true; }
   });
   return at;
 }
