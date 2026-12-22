@@ -20,7 +20,7 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const kit = createKit(THREE);
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const group = new THREE.Group();
     group.name = 'landmarks-city';
     ctx.scene.add(group);
@@ -259,7 +259,7 @@ export default {
 
       const parts = kit.parts();
       for (const s of [-1.3, 1.3]) {
-        for (const [rr, t] of [[r, 0.17], [r * 0.86, 0.1]]) parts.add(new THREE.TorusGeometry(rr, t, 5, cabins * 2), C.white, new THREE.Matrix4().makeTranslation(0, 0, s));
+        for (const [rr, t] of [[r, 0.17], [r * 0.86, 0.1]]) parts.add(new THREE.TorusGeometry(rr, t, 4, cabins * 2), C.white, new THREE.Matrix4().makeTranslation(0, 0, s));
         for (let i = 0; i < cabins; i++) {
           const a = (i / cabins) * Math.PI * 2, n = a + Math.PI / cabins, c = Math.cos(a), q = Math.sin(a);
           parts.limb([0, 0, s * 1.7], [c * r, q * r, s], 0.07, 0.07, C.steel, 4);
@@ -300,16 +300,17 @@ function createKit(THREE) {
   const at = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
 
   function parts() {
-    const pos = [], nor = [], col = [];
+    const chunks = [];
+    let size = 0;
     const p = {
       add(geo, hex, matrix, flat = false) {
         let g = geo.index ? geo.toNonIndexed() : geo;
         if (matrix) g.applyMatrix4(matrix);
         if (flat) g.computeVertexNormals();
         color.set(hex);
-        const a = g.attributes.position.array, n = g.attributes.normal.array;
-        for (let i = 0; i < a.length; i++) { pos.push(a[i]); nor.push(n[i]); }
-        for (let i = 0; i < a.length; i += 3) col.push(color.r, color.g, color.b);
+        const a = g.attributes.position.array;
+        chunks.push([size, a, g.attributes.normal.array, color.r, color.g, color.b]);
+        size += a.length;
       },
       tris(list, hex) {
         const g = new THREE.BufferGeometry();
@@ -320,7 +321,7 @@ function createKit(THREE) {
       block(x0, x1, y0, y1, z0, z1, hex) { p.box(x1 - x0, y1 - y0, z1 - z0, hex, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); },
       /** Centred at y; flat facets when it has few sides (stonework), smooth otherwise. */
       cyl(rTop, rBottom, h, sides, hex, x, y, z) { p.add(new THREE.CylinderGeometry(rTop, rBottom, h, sides, 1, false, Math.PI / sides), hex, at(x, y, z), sides <= 8); },
-      ball(r, hex, x, y, z) { p.add(new THREE.SphereGeometry(r, 10, 8), hex, at(x, y, z)); },
+      ball(r, hex, x, y, z) { p.add(new THREE.SphereGeometry(r, 8, 5), hex, at(x, y, z)); },
       lathe(profile, sides, hex, x, y, z) {
         p.add(new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r, h)), sides), hex, at(x, y, z), true);
       },
@@ -391,25 +392,30 @@ function createKit(THREE) {
       figure(k, x, y, z, hex) {
         const v = ([a, b, c]) => [x + a * k, y + b * k, z + c * k];
         const ball = (r, a, b, c) => p.ball(r * k, hex, ...v([a, b, c]));
-        const rod = (a, b, ra, rb) => p.limb(v(a), v(b), ra * k, rb * k, hex, 12);
+        const rod = (a, b, ra, rb) => p.limb(v(a), v(b), ra * k, rb * k, hex, 8);
         return { ball, rod, limb(a, b, ra, rb) { rod(a, b, ra, rb); ball(ra * 0.98, ...a); ball(rb * 0.98, ...b); } };
       },
       merge() {
         const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-        g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-        g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+        const pos = new Float32Array(size), nor = new Float32Array(size), col = new Float32Array(size);
+        for (const [o, a, n, cr, cg, cb] of chunks) {
+          pos.set(a, o); nor.set(n, o);
+          for (let i = o; i < o + a.length; i += 3) { col[i] = cr; col[i + 1] = cg; col[i + 2] = cb; }
+        }
+        g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+        g.setAttribute('color', new THREE.BufferAttribute(col, 3));
         g.computeBoundingSphere();
         return g;
       },
     };
     return p;
   }
-  /** Sign of the ring's area in (x, z); matches the winding test in buildings.js. */
+  /** Sign of the ring's area in (x, z); +1 means a -> b -> up faces inward. */
   function winding(ring) {
     let a = 0;
     ring.forEach((v, i) => { const w = ring[(i + 1) % ring.length]; a += v[0] * w[1] - w[0] * v[1]; });
-    return a < 0 ? 1 : -1;
+    return a < 0 ? -1 : 1;
   }
   return { parts };
 }
