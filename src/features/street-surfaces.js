@@ -10,7 +10,6 @@ export default {
   init(ctx) {
     const { THREE, scene } = ctx;
     const pattern = { value: patternTexture(THREE) };
-    const rain = ctx.sky?.uniforms.rain ?? { value: 0 };
 
     const surface = (name, glsl, tweak) => {
       const mesh = scene.getObjectByName(name);
@@ -19,11 +18,11 @@ export default {
       mat.userData.maps = [pattern.value];
       mat.onBeforeCompile = (sh, renderer) => {
         old.onBeforeCompile(sh, renderer); // the parks already have grass and rock from terrain.js
-        Object.assign(sh.uniforms, { pattern, wet: rain });
+        sh.uniforms.pattern = pattern;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vStreet;')
           .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStreet = (modelMatrix * vec4(position, 1.0)).xz;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-          varying vec2 vStreet; uniform sampler2D pattern; uniform float wet;`)
+          varying vec2 vStreet; uniform sampler2D pattern;`)
           .replace('#include <color_fragment>', `#include <color_fragment>\n{ ${glsl} }`);
       };
       mat.customProgramCacheKey = () => `street-surface-${name}-${old.customProgramCacheKey()}`;
@@ -36,14 +35,14 @@ export default {
     const LOOK = `vec3 detail = texture2D(pattern, vStreet * 0.4167).rgb;
       float tone = textureLod(pattern, vStreet * 0.025, 0.0).g;`;
     surface('roads', `${LOOK}
-      diffuseColor.rgb *= vec3(1.85, 1.68, 1.42) * (0.62 + 0.76 * detail.r) * (0.72 + 0.56 * tone) * (1.0 - 0.45 * wet);`);
+      diffuseColor.rgb *= vec3(1.85, 1.68, 1.42) * (0.62 + 0.76 * detail.r) * (0.72 + 0.56 * tone);`);
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
     surface('paths', `${LOOK}
       float look = vColor.r > 0.44 ? 0.45 + 0.75 * detail.b : 0.7 + 0.6 * detail.r;
-      diffuseColor.rgb *= look * (0.8 + 0.4 * tone) * (1.0 - 0.35 * wet);`);
+      diffuseColor.rgb *= look * (0.8 + 0.4 * tone);`);
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
     surface('landuse', `if (vColor.b > 0.25 && vColor.r < 0.6) { ${LOOK}
-      diffuseColor.rgb *= (0.45 + 0.75 * detail.b) * (0.8 + 0.4 * tone) * (1.0 - 0.35 * wet); }`);
+      diffuseColor.rgb *= (0.45 + 0.75 * detail.b) * (0.8 + 0.4 * tone); }`);
     // Rail heads are polished by the wheels.
     surface('rails', 'diffuseColor.rgb = vec3(0.2, 0.19, 0.18);');
   },
