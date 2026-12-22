@@ -109,6 +109,8 @@ async function boot() {
       // Yield so the loading bar repaints between heavy features.
       await new Promise((r) => setTimeout(r, 0));
       await f.init(ctx);
+      // Submit this feature's shaders now, so they link in parallel while the next feature builds.
+      renderer.compile(scene, camera);
     } catch (err) {
       // One broken feature must not take the whole city down.
       console.error(`[feature ${f.name}]`, err);

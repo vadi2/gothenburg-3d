@@ -88,41 +88,60 @@ function ringToV2(flat) {
  * Returns a non-indexed BufferGeometry with position + color + normal.
  */
 export function buildRibbons(items, heightAt = () => 0) {
-  const pos = [], col = [];
+  let quads = 0, longest = 0;
+  for (const it of items) {
+    const n = it.xz.length / 2;
+    if (n >= 2) { quads += n - 1; longest = Math.max(longest, n); }
+  }
+  const pos = new Float32Array(quads * 18), col = new Float32Array(quads * 18);
+  const L = new Float64Array(longest * 3), R = new Float64Array(longest * 3);
+  let o = 0;
+  const put = (a, i) => { pos[o] = a[i]; pos[o + 1] = a[i + 1]; pos[o + 2] = a[i + 2]; o += 3; };
   for (const it of items) {
     const p = it.xz, n = p.length / 2;
     if (n < 2) continue;
     const hw = it.width / 2, c = it.color, yo = it.y ?? 0.05;
-    const L = [], R = [];
     for (let i = 0; i < n; i++) {
       const x = p[2 * i], z = p[2 * i + 1];
-      let nx = 0, nz = 0;
-      if (i > 0) { const dx = x - p[2 * i - 2], dz = z - p[2 * i - 1]; const l = Math.hypot(dx, dz) || 1; nx += -dz / l; nz += dx / l; }
-      if (i < n - 1) { const dx = p[2 * i + 2] - x, dz = p[2 * i + 3] - z; const l = Math.hypot(dx, dz) || 1; nx += -dz / l; nz += dx / l; }
-      const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
+      let nx = 0, nz = 0, px = 0, pz = 0;
+      if (i > 0) { const dx = x - p[2 * i - 2], dz = z - p[2 * i - 1]; const l = Math.sqrt(dx * dx + dz * dz) || 1; px = -dz / l; pz = dx / l; nx += px; nz += pz; }
+      if (i < n - 1) { const dx = p[2 * i + 2] - x, dz = p[2 * i + 3] - z; const l = Math.sqrt(dx * dx + dz * dz) || 1; nx += -dz / l; nz += dx / l; }
+      const nl = Math.sqrt(nx * nx + nz * nz) || 1; nx /= nl; nz /= nl;
       // Miter, clamped so sharp corners don't spike.
       let m = 1;
-      if (i > 0 && i < n - 1) {
-        const dx = x - p[2 * i - 2], dz = z - p[2 * i - 1]; const l = Math.hypot(dx, dz) || 1;
-        const cos = Math.abs((-dz / l) * nx + (dx / l) * nz);
-        m = Math.min(1 / Math.max(cos, 0.3), 2.5);
-      }
+      if (i > 0 && i < n - 1) m = Math.min(1 / Math.max(Math.abs(px * nx + pz * nz), 0.3), 2.5);
       const lx = x + nx * hw * m, lz = z + nz * hw * m, rx = x - nx * hw * m, rz = z - nz * hw * m;
-      L.push([lx, heightAt(lx, lz) + yo, lz]);
-      R.push([rx, heightAt(rx, rz) + yo, rz]);
+      L[3 * i] = lx; L[3 * i + 1] = heightAt(lx, lz) + yo; L[3 * i + 2] = lz;
+      R[3 * i] = rx; R[3 * i + 1] = heightAt(rx, rz) + yo; R[3 * i + 2] = rz;
     }
     for (let i = 0; i < n - 1; i++) {
-      const a = L[i], b = R[i], cc = L[i + 1], d = R[i + 1];
+      const a = 3 * i, b = a + 3;
+      for (let k = o; k < o + 18; k += 3) { col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b; }
       // Two triangles, CCW from above.
-      pos.push(...a, ...cc, ...b, ...b, ...cc, ...d);
-      for (let k = 0; k < 6; k++) col.push(c.r, c.g, c.b);
+      put(L, a); put(L, b); put(R, a); put(R, a); put(L, b); put(R, b);
     }
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.computeVertexNormals();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(flatNormals(pos), 3));
   return g;
+}
+
+/** Per-face normals for non-indexed triangles: computeVertexNormals() without its per-vertex overhead. */
+export function flatNormals(pos) {
+  const out = new Float32Array(pos.length);
+  for (let i = 0; i < pos.length; i += 9) {
+    const bx = pos[i + 3], by = pos[i + 4], bz = pos[i + 5];
+    const ux = pos[i + 6] - bx, uy = pos[i + 7] - by, uz = pos[i + 8] - bz;
+    const vx = pos[i] - bx, vy = pos[i + 1] - by, vz = pos[i + 2] - bz;
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+    const l = Math.sqrt(x * x + y * y + z * z) || 1;
+    out[i] = out[i + 3] = out[i + 6] = x / l;
+    out[i + 1] = out[i + 4] = out[i + 7] = y / l;
+    out[i + 2] = out[i + 5] = out[i + 8] = z / l;
+  }
+  return out;
 }
 
 /** Deterministic 0..1 hash from an integer/string, for stable per-object variation. */
