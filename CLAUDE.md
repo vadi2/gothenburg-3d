@@ -36,3 +36,13 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 6. Network: S3/`*.amazonaws.com`, GitHub and package registries are reachable. Most other hosts are not;
    don't burn time probing — work with what's reachable and note the gap in the PR.
 7. Work silently: do not message other sessions. Your PR is your report.
+
+## Quality bar: "Done when" is the floor, not the target
+The owner wants a relentless pursuit of quality. After your job first works, keep going in rounds:
+1. **Look.** Take your own screenshots: street level while riding, close up, from above, from at least 3 places in the
+   city and at least 2 directions each. The smoke screenshots alone are not enough: they show one street.
+2. **Criticise.** Write down the three weakest things a picky Gothenburger or game artist would point at.
+3. **Fix, measure, repeat.** Merge each round as its own small PR. Compare before/after from the same camera.
+Stop only when a full round finds nothing worth fixing inside your job, and list what you looked at in the last PR.
+Quality includes speed: an improvement that costs noticeable load time or FPS is not finished until it is cheap.
+Never claim something you did not check, and never loosen a test to make it pass.
