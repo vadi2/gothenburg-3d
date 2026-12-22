@@ -6,19 +6,24 @@ const GROUND = ['roads', 'paths', 'landuse', 'terrain', 'ground'];
 export function addWetGround(ctx) {
   const wet = new Map(); // material -> what to put back
   let pending = false, countdown = 0;
+  const stop = () => { for (const [m, old] of wet) dry(m, old); wet.clear(); };
   ctx.sky.onChange((sky) => {
-    if (!sky.rain) { for (const [m, old] of wet) dry(m, old); wet.clear(); }
+    if (!sky.rain) stop();
     pending = !!sky.rain;
   });
   // Looks for materials during updates, as the first ones run after every feature has built its meshes.
   ctx.onUpdate((dt) => {
     if (!pending || (countdown -= dt) > 0) return;
     countdown = 0.5;
+    if (soakAll()) pending = false;
+  });
+  const soakAll = () => {
     for (const name of GROUND) ctx.scene.getObjectByName(name)?.traverse((o) => add(o));
     // Pavements are built around the rider as they go; one tile is enough to find their shared material.
     const pavement = ctx.scene.getObjectByName('street-details')?.children.find((o) => o.material?.map && o.material.vertexColors);
-    if (pavement) { add(pavement); pending = false; }
-  });
+    if (pavement) add(pavement);
+    return !!pavement;
+  };
   const add = ({ material: m }) => {
     if (!m?.isMeshLambertMaterial || wet.has(m)) return;
     const old = { own: Object.hasOwn(m, 'onBeforeCompile') && m.onBeforeCompile, key: Object.hasOwn(m, 'customProgramCacheKey') && m.customProgramCacheKey };
@@ -28,6 +33,9 @@ export function addWetGround(ctx) {
     m.customProgramCacheKey = () => `wet|${key}`;
     m.needsUpdate = true;
   };
+  // For sky-warm.js, which prepares the wet shaders ahead of the first rain.
+  const soak = (on) => { if (on) soakAll(); else stop(); };
+  return { soak, materials() { soakAll(); const all = new Set(wet.keys()); if (!ctx.sky.rain) stop(); return all; } };
 }
 
 function dry(m, { own, key }) {
