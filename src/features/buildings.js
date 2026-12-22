@@ -68,6 +68,8 @@ const ROWS = new Set(['terrace', 'semidetached_house', 'house']);
 const SHEDS = new Set(['garage', 'garages', 'shed', 'shelter', 'carport', 'hut', 'roof', 'kiosk', 'service', 'toilets', 'boathouse', 'greenhouse']);
 // Outbuildings whose height nobody measured: the data guesses 4 to 5 m, real ones are little taller than a door.
 const LOW = new Set(['garage', 'garages', 'shed', 'hut', 'allotment_house', undefined, null]);
+// Cottages: under 60 m2 the data's guess of two full storeys makes a tower. Row houses are narrow and really that tall.
+const COTTAGES = new Set(['detached', 'house', 'allotment_house', 'cabin', undefined, null]);
 const SHED_WALLS = ['#7f3f34', '#8a4437', '#8d8375', '#6f7468', '#d9d5c8'];
 const GARAGE_DOORS = 2, SHED_DOOR = 3; // sent to the shader as the "floors" of a plain wall
 const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre', 'sports_hall', 'stadium', 'grandstand']);
@@ -117,8 +119,8 @@ export default {
     const t = new TileBuffer();
     const soffitCol = new THREE.Color(SOFFIT), cornice = new THREE.Color(), cap = new THREE.Color();
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
-    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0, outbuildings = 0;
-    const stacks = [], doorsteps = []; // see addNearby
+    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0, outbuildings = 0, cottages = 0;
+    const stacks = [], doorsteps = [], canopies = []; // see addNearby
 
     for (const list of tiles.values()) {
       t.reset();
@@ -129,6 +131,19 @@ export default {
     }
     if (stacks.length) group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
     if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
+    if (canopies.length) {
+      const roofs = addNearby(ctx, mat, 'canopies', canopies, CANOPY_DIST, canopy);
+      group.add(roofs);
+      // Shops open once the city is ready, and some take over a wall with an entrance: no canopy through their sign.
+      let done = false;
+      ctx.onUpdate(() => {
+        if (done || !ctx.shops) return;
+        done = true;
+        const taken = new Set(), key = (x, z) => Math.floor(x / 12) * 65536 + Math.floor(z / 12);
+        for (const s of ctx.shops) for (const i of [-1, 0, 1]) for (const k of [-1, 0, 1]) taken.add(key(s.x + i * 6, s.z + k * 6));
+        roofs.userData.drop((x, z) => taken.has(key(x, z)));
+      });
+    }
     ctx.scene.add(group);
     // Don't draw the city behind the opaque loading screen: updates only start once loading is over.
     group.visible = false;
@@ -154,6 +169,8 @@ export default {
       const low = style === PLAIN && b.g && !mh && h < 6 && LOW.has(b.c), garage = low && (b.c === 'garage' || b.c === 'garages');
       // Written back, because shops look for walls high enough for a shopfront.
       if (low) { b.h = Math.round(garage ? 26 + 3 * j : 24 + 4 * j); h = b.h / 10; outbuildings++; }
+      const cottage = style === WOOD && b.g && !mh && area < 60 && COTTAGES.has(b.c);
+      if (cottage) { b.h = Math.round(28 + 6 * j); h = b.h / 10; cottages++; }
 
       let brick = false;
       if (steeple?.wall) { col.set(steeple.wall); brick = !!steeple.brick; }
@@ -213,7 +230,11 @@ export default {
       // Row houses keep a door on every wall: their longest ones are shared, so those doors are never seen.
       const small = style === WOOD && area < 400 && !ROWS.has(b.c) ? houseDoors(outer, ground[0], base, BAY[WOOD], j) : null;
       const doors = low ? shedDoors(outer, garage, area, j2) : null;
-      const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), bay = mh ? 0 : BAY[style];
+      const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), office = style === MODERN && !mh && area > 150;
+      // Offices: bays as the shader draws them, and an entrance as wide as `span` bays on the front and the back.
+      const narrow = seed / 255 < 0.45, wide = !narrow && seed / 255 < 0.75, span = wide ? 1 : 3;
+      const bay = mh ? 0 : office ? (narrow ? 1.6 : wide ? 2.7 : 1.35) : BAY[style];
+      const fronts = office ? houseDoors(outer, ground[0], base, bay, j) : small;
       for (let ri = 0; ri < rings.length; ri++) {
         const r = rings[ri], g = ground[ri], n = r.length;
         if (ri && b.c === 'stadium') {
@@ -240,10 +261,15 @@ export default {
           if (L < 0.01) continue;
           t.setNormal(dy / L, 0, dx / L);
           const bays = bay ? Math.floor(L / bay + 0.25) : 0;
-          const door = !bays || (small && !small.includes(i)) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
+          let door = !bays || (fronts && (ri || !fronts.includes(i))) || (office && bays < span + 2) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
+          if (door && office) {
+            door = Math.min(Math.max(door, 2), bays - 1, 62);
+            const m = (door - 0.5) / bays, w = (L / bays) * span * 0.5, ch = Math.min(2.72, (eaves / floors) * 0.92 + 0.09);
+            canopies.push(ax + dx * m, base + ch, -ay - dy * m, dx / L, dy / L, w + 0.25, 0, 1, 0.055, 0.06, 0.065);
+          }
           if (door && style !== INDUSTRY) {
             const m = (door - 0.5) / bays, rise = base - (g[i / 2] + (g[k / 2] - g[i / 2]) * m);
-            if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
+            if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
           t.setFac(style, seed, doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors, flags | (door << DOOR_SHIFT));
           const cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
@@ -486,6 +512,8 @@ export default {
     ctx.stats.balconies = balconies;
     ctx.stats.doorsteps = doorsteps.length / STACK;
     ctx.stats.outbuildings = outbuildings;
+    ctx.stats.cottages = cottages;
+    ctx.stats.entrances = canopies.length / STACK;
     ctx.stats.parapets = parapets;
     ctx.stats.flatRoofsWithoutParapet = bare;
     ctx.stats.roofPlant = plant;
@@ -738,6 +766,7 @@ function insetRing(r, d) {
 const STACK = 11;            // numbers per stack: x, y, z of the lowest, wall direction east/north, half width, storey, count, r, g, b
 const BALCONY_DIST = 600;    // m, beyond this a balcony is about a pixel high
 const STEPS_DIST = 200;
+const CANOPY_DIST = 500;
 
 /**
  * All balconies (or all doorsteps) share one small instanced mesh that holds only those around the camera,
@@ -765,6 +794,10 @@ function addNearby(ctx, mat, name, stacks, dist, build) {
     mesh.castShadow = mesh.receiveShadow = true;
     holder.add(mesh);
   }
+  holder.userData.drop = (test) => {
+    for (let i = 0; i < data.length; i += STACK) if (test(data[i], data[i + 2])) data[i + 7] = 0;
+    last.x = Infinity;
+  };
   const near = [];
   ctx.onUpdate(() => {
     if (camera.position.distanceToSquared(last) < 50 * 50) return;
@@ -808,6 +841,17 @@ function stepModel(t) {
     quad(1, 0, 0, [[1, low, z1], [1, low, z0], [1, y, z0], [1, y, z1]]);
     quad(0, 1, 0, [[-1, y, z1], [1, y, z1], [1, y, z0], [-1, y, z0]]);
   }
+}
+
+/** Flat steel canopy over an office entrance. */
+function canopy(t) {
+  const d = 1.4, h = 0.16;
+  const quad = (nx, ny, nz, pts) => { t.setNormal(nx, ny, nz); for (const [x, y, z] of pts) t.vert(x, y, z, 0.1, 4, 0, 5); t.quad(); };
+  quad(0, 0, 1, [[-1, 0, d], [1, 0, d], [1, h, d], [-1, h, d]]);
+  quad(-1, 0, 0, [[-1, 0, 0], [-1, 0, d], [-1, h, d], [-1, h, 0]]);
+  quad(1, 0, 0, [[1, 0, d], [1, 0, 0], [1, h, 0], [1, h, d]]);
+  quad(0, -1, 0, [[-1, 0, 0], [1, 0, 0], [1, 0, d], [-1, 0, d]]);
+  quad(0, 1, 0, [[-1, h, d], [1, h, d], [1, h, 0], [-1, h, 0]]);
 }
 
 /** Floor slab with a sheet-metal front, from x = -1 to 1 along the wall and z = 0 to `d` out of it. */
@@ -1214,6 +1258,15 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     bool door = ground && bi == doorBay;
     if (door) { half_ = vec2(style == 6 ? 1.6 : 0.6, style == 6 ? 1.5 : 1.15); half_.x = min(half_.x, bw * 0.46); mid = half_.y + 0.1; }
 
+    // An office has a glazed entrance with a lit foyer behind it, one wide bay or three narrow ones across.
+    float reach = seed >= 0.45 && seed < 0.75 ? 0.0 : 1.0;
+    bool portal = style == 5 && ground && doorBay >= 0.0 && abs(bi - doorBay) <= reach;
+    if (portal) {
+      door = true;
+      x = u - (doorBay + 0.5) * bw;
+      half_ = vec2(bw * (reach + 0.5) - 0.05, min(1.3, cellH * 0.46)); mid = half_.y + 0.03;
+    }
+
     vec2 q = vec2(x, y - mid);
     float d = fBox(q, half_);
     bool arched = style == 7 || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5);
@@ -1225,11 +1278,11 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float frameW = style == 5 ? 0.04 : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : 0.07;
     float far = smoothstep(0.35, 1.3, px1);
     float area = 4.0 * half_.x * half_.y / (bw * cellH);
-    float open = mix(fCov(d, px1), door ? 0.0 : area, far);
-    float frame = mix(fCov(d - frameW, px1), area * 1.15, far);
+    float open = mix(fCov(d, px1), portal ? 0.8 : door ? 0.0 : area, far);
+    float frame = mix(fCov(d - frameW, px1), portal ? 0.8 : area * 1.15, far);
 
     // The pane sits back in the wall: follow the line of sight to it, or to the side of the opening it meets first.
-    float depth = (style == 1 || style == 4 ? 0.13 : style == 2 ? 0.24 : style == 3 ? 0.17 : style == 7 ? 0.5 : style == 5 ? 0.12 : 0.2) + (door ? 0.12 : 0.0);
+    float depth = (style == 1 || style == 4 ? 0.13 : style == 2 ? 0.24 : style == 3 ? 0.17 : style == 7 ? 0.5 : style == 5 ? 0.12 : 0.2) + (portal ? 0.7 : door ? 0.12 : 0.0);
     vec2 face = q;
     float side = 0.0, deep = depth;                // side: 1 on the reveal around the pane
     vec2 onSide = vec2(0.0);
@@ -1260,7 +1313,27 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec3 frameC = style == 1 || style == 4 ? vec3(0.8, 0.78, 0.72) : style == 5 || style == 6 ? vec3(0.12) : trim;
     vec3 inside;
     float glass = 0.0;
-    if (door) {
+    if (portal) {
+      // The foyer is a box behind the glass: floor, ceiling with a strip of light, and a panelled back wall with lifts.
+      float bottom = -half_.y - q.y, top = half_.y + 0.25 - q.y;
+      float tz = min(5.0, into.y < 0.0 ? bottom / min(into.y, -1e-3) : top / max(into.y, 1e-3));
+      vec2 hit = q + into * tz;
+      float lift = fCov(fBox(vec2(abs(hit.x - 0.4) - 1.3, hit.y + half_.y - 1.05), vec2(0.5, 1.05)), px1 * 3.0);
+      vec3 foyer = tz > 4.99 ? mix(vec3(0.3, 0.2, 0.12) * (1.0 - 0.25 * fLine(hit.x, 0.6, 0.03, px1 * 3.0)), vec3(0.36, 0.38, 0.4), lift)
+        : into.y < 0.0 ? vec3(0.2, 0.19, 0.18) : mix(vec3(0.42), vec3(1.0, 0.95, 0.85), step(abs(fract(tz * 0.55) - 0.5), 0.12));
+      foyer *= 1.0 - 0.09 * tz;
+      foyer = mix(foyer, vec3(0.24, 0.2, 0.16), far);
+      float fres = pow(1.0 - clamp(abs(dot(viewDir, nrm)), 0.0, 1.0), 3.0);
+      float yF = q.y + half_.y;                    // height above the floor
+      float bars = max(fCov(abs(abs(q.x) - 0.95) - 0.035, px1), fCov(abs(yF - 2.15) - 0.035, px1));
+      bars = max(bars, yF < 2.15 ? fCov(abs(q.x) - 0.03, px1) : 0.0);
+      bars = max(bars, 1.0 - fCov(fBox(q, half_ - 0.05), px1)) * (1.0 - far);
+      float pull = fCov(fBox(vec2(abs(q.x) - 0.12, yF - 1.1), vec2(0.018, 0.35)), px1) * (1.0 - far);
+      inside = mix(foyer * 0.7, vec3(0.3, 0.37, 0.44), clamp(0.12 + 0.6 * fres, 0.0, 0.8));
+      inside = mix(mix(inside, vec3(0.05), bars), vec3(0.5), pull);
+      fSun *= 1.0 - 0.6 * (1.0 - bars) * (1.0 - side) * open * near;
+      fGlow = foyer * vec3(1.0, 0.86, 0.66) * (0.1 + 0.8 * uNight) * (1.0 - bars) * (1.0 - 0.5 * fres) * open * (1.0 - side);
+    } else if (door) {
       vec3 wood = seed < 0.33 ? vec3(0.13, 0.06, 0.03) : seed < 0.66 ? vec3(0.04, 0.09, 0.07) : vec3(0.2, 0.09, 0.04);
       if (style == 6) wood = vec3(0.2, 0.22, 0.23);
       float panel = max(fLine(q.x, half_.x, 0.03, px.x), fLine(q.y, 0.75, 0.04, px.y));
