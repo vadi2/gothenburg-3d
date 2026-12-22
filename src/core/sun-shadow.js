@@ -119,6 +119,12 @@ class RideShadow extends SunLightShadow {
   }
 }
 
+// Surfaces that face away from the sun get no light from it, so looking up their shadow is wasted work: in a street
+// that is about half of all walls. Runs at import, before any shader is compiled.
+const LOOKUP = '( directLight.visible && receiveShadow ) ? getSunShadow(';
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin
+  .replace(LOOKUP, '( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getSunShadow(');
+
 export function installSunShadow(ctx) {
   const src = ctx.sun;
   if (!src?.isDirectionalLight || !src.castShadow || !src.parent) return null;

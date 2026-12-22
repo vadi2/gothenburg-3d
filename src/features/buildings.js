@@ -13,7 +13,9 @@ const FLOOR = 3.1;
 // Styles understood by the shader.
 const PLAIN = 0, LANDSHOVDING = 1, STONE = 2, LAMELLA = 3, WOOD = 4, MODERN = 5, INDUSTRY = 6, CHURCH = 7;
 const ROOF_TILE = 10, ROOF_METAL = 11, ROOF_FLAT = 12;
-const F_BRICK = 1, F_RAISED = 2;
+const F_BRICK = 1, F_RAISED = 2, DOOR_SHIFT = 2; // the six bits above the flags hold the door's bay + 1, 0 = no door
+// Width of a window bay in metres (offices choose their own in the shader and have no drawn doors).
+const BAY = { [LANDSHOVDING]: 2.5, [STONE]: 2.6, [LAMELLA]: 3.3, [WOOD]: 2.9, [INDUSTRY]: 5 };
 
 const PALETTE = {
   [LANDSHOVDING]: ['#e3cf98', '#d9bd7a', '#e9e0c8', '#c3c9a8', '#cdb79a', '#b9bfb8', '#d8c4a4', '#a9583f'],
@@ -26,6 +28,7 @@ const PALETTE = {
   [PLAIN]: ['#8f3a2d', '#8d8375', '#a49a88', '#6f7468', '#b5ab97'],
 };
 const BRICK = ['#9c6a57', '#8c5b4b', '#ab7a60', '#c4a673', '#cbb184', '#84574b']; // red and Gothenburg-yellow brick
+const BALCONY = ['#d8d4c8', '#c9b98e', '#8fa3a0', '#b7a48c', '#7f8f9c', '#a8553f'];
 const TILE_ROOF = ['#84452f', '#773c2a', '#6b3828', '#5a352c', '#403c3a'];
 const METAL_ROOF = ['#4a4d50', '#3f4346', '#5b5f61', '#7a4438', '#84a794'];
 
@@ -75,7 +78,8 @@ export default {
     const t = new TileBuffer();
     const soffitCol = new THREE.Color(SOFFIT);
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
-    let guessed = 0, pitched = 0;
+    let guessed = 0, pitched = 0, balconies = 0;
+    const stacks = []; // balconies, see addBalconies
 
     for (const list of tiles.values()) {
       t.reset();
@@ -84,6 +88,7 @@ export default {
       m.castShadow = true; m.receiveShadow = true;
       group.add(m);
     }
+    if (stacks.length) group.add(addBalconies(ctx, mat, stacks));
     ctx.scene.add(group);
     // Don't draw the city behind the opaque loading screen: updates only start once loading is over.
     group.visible = false;
@@ -134,10 +139,12 @@ export default {
       // The street door sits near the uphill side so no floor is buried; the walls run down to the lowest
       // corner as a stone basement. On steep sites the lift is limited, so roofs don't tower over the hill.
       let lo = Infinity, hi = -Infinity;
-      for (let i = 0; i < outer.length; i += 2) {
-        const y = ctx.heightAt(outer[i], -outer[i + 1]);
-        if (y < lo) lo = y; if (y > hi) hi = y;
-      }
+      const ground = rings.map((r) => {
+        const g = new Array(r.length / 2);
+        for (let i = 0; i < g.length; i++) g[i] = ctx.heightAt(r[2 * i], -r[2 * i + 1]);
+        return g;
+      });
+      for (const y of ground[0]) { if (y < lo) lo = y; if (y > hi) hi = y; }
       if (!isFinite(lo) || !isFinite(hi)) lo = hi = 0;
       const drop = hi - lo;
       const base = lo + (h < 3 ? 0 : drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)) + mh;
@@ -152,15 +159,19 @@ export default {
       const eaveDrop = roof.kind === 'inset' ? Math.min(0.2, (ov * roof.rise) / roof.inset) : 0;
 
       // ---- walls
-      t.setColor(col); t.setFac(style, seed, floors, (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0));
-      for (const r of rings) {
-        const n = r.length;
+      t.setColor(col);
+      const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), bay = mh ? 0 : BAY[style];
+      for (let ri = 0; ri < rings.length; ri++) {
+        const r = rings[ri], g = ground[ri], n = r.length;
         for (let i = 0; i < n; i += 2) {
           const k = (i + 2) % n;
           const ax = r[i], ay = r[i + 1], dx = r[k] - ax, dy = r[k + 1] - ay;
           const L = Math.hypot(dx, dy);
           if (L < 0.01) continue;
           t.setNormal(dy / L, 0, dx / L);
+          const bays = bay ? Math.floor(L / bay + 0.25) : 0;
+          const door = bays ? doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1 : 0;
+          t.setFac(style, seed, floors, flags | (door << DOOR_SHIFT));
           const cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
           for (let q = 0; q < cuts.length - 1; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
@@ -172,6 +183,26 @@ export default {
             t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, eaves);
             t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, eaves);
             t.quad();
+          }
+        }
+      }
+
+      // ---- balconies: stacks of them along the sunny long side of post-war blocks
+      if (style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72) {
+        const r = outer, n = r.length;
+        let best = 0;
+        for (let i = 0; i < n; i += 2) { const k = (i + 2) % n; best = Math.max(best, Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1])); }
+        const fh = eaves / floors, every = j < 0.5 ? 3 : 4;
+        if (best > 14) for (let i = 0; i < n; i += 2) {
+          const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]);
+          if (L < best * 0.8) continue;
+          const dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L, bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
+          if (dy * 0.6 - dx * 0.8 > 0) continue; // the wall faces north-east; balconies want sun
+          col.set(BALCONY[Math.floor(j3 * BALCONY.length)]);
+          for (let b = 1; b < bays - 1; b += every) {
+            const u = (b + 0.5) * bw;
+            stacks.push(r[i] + dx * u, base + fh, -r[i + 1] - dy * u, dx, dy, Math.min(1.45, bw * 0.46), fh, floors - 1, col.r, col.g, col.b);
+            balconies += floors - 1;
           }
         }
       }
@@ -269,6 +300,7 @@ export default {
     ctx.stats.buildings = buildings.length;
     ctx.stats.buildingsGuessedHeight = guessed;
     ctx.stats.buildingsPitchedRoof = pitched;
+    ctx.stats.balconies = balconies;
     ctx.buildings = { group, data: buildings };
 
     function triangulate(rs) {
@@ -337,6 +369,20 @@ function perimeter(r) {
   let p = 0;
   for (let i = 0, n = r.length; i < n; i += 2) { const k = (i + 2) % n; p += Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]); }
   return p;
+}
+
+/**
+ * Bay (0-based) for the street door of a wall whose pavement runs from g0 to g1 metres relative to the ground
+ * floor, or -1 if it is nowhere near the threshold. `r` (0..1) picks among equally good bays.
+ */
+function doorBay(bays, g0, g1, r) {
+  const at = (b) => Math.abs(g0 + ((g1 - g0) * (b + 0.5)) / bays);
+  let b = Math.floor(r * bays);
+  if (at(b) > 0.3) {
+    const slope = g1 - g0;
+    b = Math.abs(slope) < 1e-3 ? b : Math.min(bays - 1, Math.max(0, Math.round((-g0 / slope) * bays - 0.5)));
+  }
+  return b > 62 || at(b) > 0.7 ? -1 : b;
 }
 
 /** Decimetre ring -> metre ring with the wanted winding. */
@@ -465,6 +511,82 @@ function insetRing(r, d) {
   return out;
 }
 
+const STACK = 11;            // numbers per stack: x, y, z of the lowest, wall direction east/north, half width, storey, count, r, g, b
+const BALCONY_DIST = 600;    // m, beyond this a balcony is about a pixel high
+
+/**
+ * All balconies share one small instanced mesh that holds only those around the camera, refilled when it has
+ * moved on. There are tens of thousands in the city; as geometry they would cost 100 ms of loading.
+ */
+function addBalconies(ctx, mat, stacks) {
+  const { THREE, camera } = ctx;
+  const t = new TileBuffer(64);
+  t.setColor(new THREE.Color(1, 1, 1)); t.setFac(PLAIN, 0, 1, F_RAISED);
+  balcony(t, 1.25);
+  const data = new Float32Array(stacks);
+  let cap = 0, mesh = null;
+  const holder = new THREE.Group();
+  holder.name = 'balconies';
+  const geometry = t.geometry(THREE), last = new THREE.Vector3(Infinity, 0, 0);
+  function allocate(n) {
+    if (mesh) { holder.remove(mesh); mesh.dispose(); }
+    cap = Math.ceil(n * 1.5) + 256;
+    mesh = new THREE.InstancedMesh(geometry, mat, cap);
+    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    mesh.frustumCulled = false;
+    mesh.userData.noTile = true;
+    mesh.castShadow = mesh.receiveShadow = true;
+    holder.add(mesh);
+  }
+  const near = [];
+  ctx.onUpdate(() => {
+    if (camera.position.distanceToSquared(last) < 50 * 50) return;
+    last.copy(camera.position);
+    const { x: cx, y: cy, z: cz } = last;
+    near.length = 0;
+    let n = 0;
+    for (let i = 0; i < data.length; i += STACK) {
+      const x = data[i] - cx, y = data[i + 1] - cy, z = data[i + 2] - cz;
+      if (x * x + y * y + z * z < BALCONY_DIST * BALCONY_DIST) { near.push(i); n += data[i + 7]; }
+    }
+    if (n > cap || !mesh) allocate(n);
+    const m = mesh.instanceMatrix.array, c = mesh.instanceColor.array;
+    let k = 0;
+    for (const i of near) {
+      const dx = data[i + 3], dy = data[i + 4], w = data[i + 5];
+      for (let f = 0; f < data[i + 7]; f++, k++) {
+        const o = k * 16;
+        // Columns: along the wall (scaled to the half width), up, out of the wall, position.
+        m[o] = dx * w; m[o + 1] = 0; m[o + 2] = -dy * w; m[o + 3] = 0;
+        m[o + 4] = 0; m[o + 5] = 1; m[o + 6] = 0; m[o + 7] = 0;
+        m[o + 8] = dy; m[o + 9] = 0; m[o + 10] = dx; m[o + 11] = 0;
+        m[o + 12] = data[i]; m[o + 13] = data[i + 1] + f * data[i + 6]; m[o + 14] = data[i + 2]; m[o + 15] = 1;
+        c[k * 3] = data[i + 8]; c[k * 3 + 1] = data[i + 9]; c[k * 3 + 2] = data[i + 10];
+      }
+    }
+    mesh.count = n;
+    mesh.instanceMatrix.clearUpdateRanges(); mesh.instanceMatrix.addUpdateRange(0, n * 16); mesh.instanceMatrix.needsUpdate = true;
+    mesh.instanceColor.clearUpdateRanges(); mesh.instanceColor.addUpdateRange(0, n * 3); mesh.instanceColor.needsUpdate = true;
+  });
+  return holder;
+}
+
+/** Floor slab with a sheet-metal front, from x = -1 to 1 along the wall and z = 0 to `d` out of it. */
+function balcony(t, d) {
+  const y0 = -0.15, y1 = 1, W = 2.9;
+  const quad = (nx, ny, nz, L, pts) => {
+    t.setNormal(nx, ny, nz);
+    pts.forEach(([x, y, z], i) => t.vert(x, y, z, i === 1 || i === 2 ? L : 0, i < 2 ? 4 : 5.15, L, 9));
+    t.quad();
+  };
+  quad(0, 0, 1, W, [[-1, y0, d], [1, y0, d], [1, y1, d], [-1, y1, d]]);
+  quad(-1, 0, 0, d, [[-1, y0, 0], [-1, y0, d], [-1, y1, d], [-1, y1, 0]]);
+  quad(1, 0, 0, d, [[1, y0, d], [1, y0, 0], [1, y1, 0], [1, y1, d]]);
+  quad(0, -1, 0, W, [[-1, y0, 0], [1, y0, 0], [1, y0, d], [-1, y0, d]]);
+  quad(0, 1, 0, W, [[-1, 0, d], [1, 0, d], [1, 0, 0], [-1, 0, 0]]);
+}
+
 function chimney(t, cx, cy, ax, ay, hu, hv, y0, y1) {
   const c = [[-hu, -hv], [hu, -hv], [hu, hv], [-hu, hv]].map(([u, v]) => [cx + ax * u - ay * v, cy + ay * u + ax * v]);
   for (let i = 0; i < 4; i++) {
@@ -482,8 +604,8 @@ function chimney(t, cx, cy, ax, ay, hu, hv, y0, y1) {
 
 /** Typed scratch arrays reused for every tile; geometry() copies out exactly what the tile used. */
 class TileBuffer {
-  constructor() {
-    this.cap = 65536; this.icap = this.cap * 2; this.nv = this.ni = 0;
+  constructor(cap = 65536) {
+    this.cap = cap; this.icap = this.cap * 2; this.nv = this.ni = 0;
     this.pos = new Float32Array(this.cap * 3); this.wall = new Int16Array(this.cap * 4);
     this.nrm = new Uint32Array(this.cap); this.col = new Uint32Array(this.cap); this.fac = new Uint32Array(this.cap);
     this.idx = new Uint32Array(this.icap);
@@ -604,6 +726,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   int flags = int(vFac.w + 0.5);
+  float doorBay = float(flags >> 2) - 1.0;
   bool brick = (flags & 1) != 0, raised = (flags & 2) != 0;
   float floors = max(vFac.z, 1.0);
   vec2 p = vec2(u, v);
@@ -652,7 +775,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     half_ = min(half_, vec2(bw * 0.46, cellH * 0.42));
     float id = fHash(vec2(bi + seed * 71.0, fl * 7.0 + seed * 13.0 + floor(L * 3.0)));
 
-    bool door = ground && !raised && style != 5 && style != 7 && bi == floor(fract(seed * 5.3 + L * 0.37) * bays);
+    bool door = ground && bi == doorBay;
     if (door) { half_ = vec2(style == 6 ? 1.6 : 0.6, style == 6 ? 1.5 : 1.15); half_.x = min(half_.x, bw * 0.46); mid = half_.y + 0.1; }
 
     vec2 q = vec2(x, y - mid);
@@ -731,7 +854,17 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
   if (!raised && (style != 5 || v < 0.0)) {
     vec3 stone = v < 0.0 ? fBricks(vec3(0.27, 0.26, 0.24), p, vec2(0.9, 0.42), 0.03, px) : vec3(0.2, 0.195, 0.185);
-    c = mix(c, stone, fCov(v - 0.42, px.y));
+    // The threshold cuts through the plinth.
+    float bw = L / max(bays, 1.0);
+    float sillCut = doorBay < 0.0 || bays < 0.5 ? 0.0 : fCov(abs(u - (doorBay + 0.5) * bw) - (style == 6 ? 1.6 : 0.6), px.x) * step(0.0, v);
+    c = mix(c, stone, fCov(v - 0.42, px.y) * (1.0 - sillCut));
+    if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0) {
+      // Cellar windows; the pavement hides the ones below it.
+      vec2 q = vec2((fract(u / bw) - 0.5) * bw, v + 0.75);
+      float cd = fBox(q, vec2(0.42, 0.24)), near = 1.0 - smoothstep(0.35, 1.0, px1);
+      c = mix(c, vec3(0.36, 0.35, 0.32), fCov(cd - 0.09, px1) * near);
+      c = mix(c, vec3(0.03, 0.036, 0.045) + 0.05 * fCov(abs(q.x) - 0.03, px.x), fCov(cd, px1) * near);
+    }
   }
   // Grime and bounce-light falloff towards the pavement.
   return c * mix(0.8, 1.0, smoothstep(0.0, 3.5, v));
