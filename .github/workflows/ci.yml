@@ -74,6 +74,31 @@ jobs:
           path: test-results/
           if-no-files-found: warn
 
+  # Reports on the run's summary page and warns; a slow result does not fail the check.
+  load:
+    name: Load time against base
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The checkout is the PR merged into its base, so the first parent is exactly that base.
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - run: git worktree add base HEAD^1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - run: npm ci && npm run build
+        working-directory: base
+      - name: Install Playwright Chromium
+        run: |
+          npm install -g "playwright@$PLAYWRIGHT_VERSION"
+          playwright install --with-deps --only-shell chromium
+      - run: node tests/load-compare.mjs base/dist dist
+
   deploy:
     name: Deploy to GitHub Pages
     needs: [test, features]
