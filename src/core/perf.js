@@ -119,15 +119,19 @@ export function optimiseScene(ctx) {
     nearPlane(ctx);
     cull();
     for (let i = culled.length; i-- > 0;) if (!culled[i].object.parent) culled.splice(i, 1);
-    camera.updateMatrixWorld();
+    adapt();
+  });
+  // Right before drawing, when every feature has moved its instances: some register their update after ours.
+  const before = scene.onBeforeRender;
+  scene.onBeforeRender = function (r, s, cam, ...rest) {
+    before.call(this, r, s, cam, ...rest);
     for (let i = compacted.length - 1; i >= 0; i--) {
-      if (compacted[i].same()) { compacted[i].view(camera); continue; }
+      if (compacted[i].same()) { compacted[i].view(cam); continue; }
       seen.delete(compacted[i].mesh); // its buffers were replaced: start over at the next scan
       compacted[i].restore();
       compacted.splice(i, 1);
     }
-    adapt();
-  });
+  };
 }
 
 /** Nothing is close to the camera high up. A farther near plane stops water, ground and roads flickering through each other. */
