@@ -1,5 +1,6 @@
 // Göta älv, canals (Vallgraven), ponds. Water blocks the bike except on bridges.
-import { flatToXZArray, triangulateRings, buildRibbons, flatNormals } from '../core/geo.js';
+// The surface is one flat mesh; waves, sky reflection and sun glitter are all in the shader.
+import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
 
 export default {
   name: 'water',
@@ -8,24 +9,103 @@ export default {
     const { THREE } = ctx;
     const { water } = await ctx.load('water');
     const pos = [], lines = [];
-    const blue = new THREE.Color('#3f6b86');
+    const deep = new THREE.Color('#465954'); // the river carries clay: grey-green, not blue
     for (const w of water) {
       if (w.r) {
         triangulateRings(w.r, 0.05, pos);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
       } else if (w.l) {
-        lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: blue });
+        lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: deep });
       }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(flatNormals(g.attributes.position.array), 3));
-    const mat = new THREE.MeshPhongMaterial({ color: blue, shininess: 80, specular: '#9fb8c8' });
+    g.computeVertexNormals();
+    const mat = waterMaterial(ctx, deep);
     const mesh = new THREE.Mesh(g, mat);
     mesh.name = 'water';
     mesh.receiveShadow = true;
     ctx.scene.add(mesh);
-    if (lines.length) ctx.scene.add(new THREE.Mesh(buildRibbons(lines), new THREE.MeshLambertMaterial({ vertexColors: true })));
+    if (lines.length) ctx.scene.add(new THREE.Mesh(buildRibbons(lines), mat));
     ctx.water = { mesh, material: mat };
   },
 };
+
+/** Tileable wave slopes (d/dx, d/dz) as a small texture: its mipmaps calm the waves in the distance. */
+function waveTexture(THREE, size = 128) {
+  const waves = [];
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 22; i++) {
+    // Whole numbers of waves per tile keep it seamless. Mostly one wind direction, spread by chance.
+    const k = 2 + 13 * rnd() ** 1.5, a = 0.6 + (rnd() - 0.5) * 2.4;
+    const kx = Math.round(k * Math.cos(a)), kz = Math.round(k * Math.sin(a));
+    if (kx || kz) waves.push([kx, kz, rnd() * 6.283, 1 / Math.sqrt(kx * kx + kz * kz)]);
+  }
+  const s = new Float32Array(size * size * 2), step = 6.283185 / size;
+  let sum = 0;
+  for (const [kx, kz, ph, amp] of waves) {
+    const cos = Float32Array.from({ length: size }, (_, n) => Math.cos(n * step + ph) * amp);
+    for (let y = 0, i = 0; y < size; y++) for (let x = 0; x < size; x++, i += 2) {
+      const c = cos[(kx * x + kz * y) & (size - 1)]; // size is a power of two
+      s[i] += c * kx; s[i + 1] += c * kz;
+    }
+  }
+  for (const v of s) sum += v * v;
+  const k = 127 / (3 * Math.sqrt(sum / s.length)), px = new Uint8Array(size * size * 4);
+  for (let i = 0, j = 0; i < s.length; i += 2, j += 4) {
+    px[j] = Math.max(0, Math.min(255, 128 + s[i] * k)); px[j + 1] = Math.max(0, Math.min(255, 128 + s[i + 1] * k)); px[j + 3] = 255;
+  }
+  const t = new THREE.DataTexture(px, size, size);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true; t.needsUpdate = true;
+  return t;
+}
+
+function waterMaterial(ctx, color) {
+  const { THREE } = ctx;
+  const mat = new THREE.MeshPhongMaterial({ color, shininess: 200, specular: '#ffffff' });
+  const u = ctx.sky.uniforms, waves = { value: waveTexture(THREE) };
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uWaves: waves, uTime: u.time, uZenith: u.zenith, uHorizon: u.horizon, uGlow: u.glow, uGlowI: u.glowI, uSunDir: u.sunDir, uRain: u.rain });
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWater;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWater = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vWater;
+        uniform sampler2D uWaves;
+        uniform vec3 uZenith, uHorizon, uGlow, uSunDir;
+        uniform float uTime, uGlowI, uRain;
+        vec2 slope(vec2 uv) { return texture2D(uWaves, uv).xy * 2.0 - 1.0; }`)
+      .replace('#include <normal_fragment_maps>', `
+        vec2 wp = vWater.xz;
+        vec3 toEye = cameraPosition - vWater;
+        float far = length(toEye);
+        // Three sizes at unrelated angles and speeds, so the tile never shows; the largest makes gusts.
+        vec2 gust = slope(mat2(0.96, 0.28, -0.28, 0.96) * wp / 173.0 + uTime * 0.004);
+        vec2 sl = slope(mat2(0.91, -0.41, 0.41, 0.91) * wp / 13.7 + uTime * vec2(0.030, 0.019))
+          + slope(mat2(0.78, 0.62, -0.62, 0.78) * wp / 4.9 + uTime * vec2(-0.043, 0.056));
+        sl *= 0.14 * (1.0 + 0.9 * gust.x) * (1.0 + 0.6 * uRain);
+        vec3 wn = normalize(vec3(-sl.x, 1.0, -sl.y));
+        normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);`)
+      // Distant waves are averaged away by the mipmaps: a wider highlight stands in for them.
+      .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
+        material.specularShininess = mix(260.0, 60.0, smoothstep(20.0, 400.0, far));
+        material.specularStrength = 0.55 * (1.0 - 0.8 * uRain);`)
+      // The sky's colours are display-referred, like the fog, so they are mixed in after tone mapping.
+      .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
+        vec3 eye = toEye / far;
+        vec3 rd = reflect(-eye, wn);
+        rd.y = abs(rd.y) + 0.06; // rough water mirrors the sky a little above the horizon
+        rd = normalize(rd);
+        float toSun = max(0.0, dot(normalize(rd.xz + 1e-5), normalize(uSunDir.xz)));
+        float band = uGlowI * 0.85 * toSun * toSun * toSun;
+        vec3 skyCol = mix(mix(uHorizon, uGlow, band), uZenith, 1.0 - exp(-rd.y * mix(3.6, 2.4, band)));
+        float fres = 0.06 + 0.69 * pow(1.0 - max(dot(eye, wn), 0.0), 4.0);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, skyCol, fres) + max(gl_FragColor.rgb - 0.6, 0.0) * fres;`);
+  };
+  mat.customProgramCacheKey = () => 'water';
+  return mat;
+}
