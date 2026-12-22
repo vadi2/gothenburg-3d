@@ -6,6 +6,7 @@
 // The bike is stopped by vehicles through a wrapped ctx.blockedAt, and vehicles brake for the bike.
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { LENS_FADE } from '../core/lens-fade.js';
 import { ROAD_WIDTH } from './roads.js';
 
 // speed: m/s, density: vehicles per metre of lane, rank: used to prefer the bigger road at junctions.
@@ -937,6 +938,8 @@ function createFleet(ctx) {
     // Lacquer and glass mirror the sky. Using the hemisphere light keeps it right at night and in rain.
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vGloss;\nvarying vec3 vLamp;')
+      .replace('#include <color_fragment>', `${LENS_FADE}
+#include <color_fragment>`)
       .replace('#include <opaque_fragment>', `
         outgoingLight += vLamp;
         #if NUM_HEMI_LIGHTS > 0
