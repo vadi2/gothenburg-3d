@@ -10,7 +10,8 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 const BLOOM_LEVELS = 5; // each half the size of the one before
 
 /** Returns the function that draws a frame. */
-export function createPost({ renderer, scene, camera, quality }) {
+export function createPost(ctx) {
+  const { renderer, scene, camera, quality } = ctx;
   if (quality !== 'cinematic') return () => renderer.render(scene, camera);
 
   const target = (options) => new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, ...options });
@@ -24,15 +25,16 @@ export function createPost({ renderer, scene, camera, quality }) {
   const texel = new THREE.Vector2(), shared = {
     depth: { value: city.depthTexture }, unproject: { value: camera.projectionMatrixInverse }, project: { value: camera.projectionMatrix },
   };
-  const occlusion = pass(OCCLUSION, { ...shared, halfSize: { value: new THREE.Vector2() } });
-  const blur = pass(BLUR, { map: { value: null }, step_: { value: new THREE.Vector2() } });
+  const reachFar = { value: 0 };
+  const occlusion = pass(OCCLUSION, { ...shared, reachFar, halfSize: { value: new THREE.Vector2() } });
+  const blur = pass(BLUR, { reachFar, map: { value: null }, step_: { value: new THREE.Vector2() } });
   const bright = pass(BRIGHT, { map: { value: city.texture }, texel: { value: texel } });
   const down = pass(DOWN, { map: { value: null }, texel: { value: texel } });
   const up = pass(UP, { map: { value: null }, texel: { value: texel } });
   Object.assign(up.material, { blending: THREE.AdditiveBlending, transparent: true });
   const final = pass(FINAL, {
-    ...shared, map: { value: city.texture }, shade: { value: shade[0].texture }, bloom: { value: bloom[0].texture },
-    fog: { value: new THREE.Vector2() }, time: { value: 0 }, aspect: { value: 1 },
+    ...shared, reachFar, map: { value: city.texture }, shade: { value: shade[0].texture }, bloom: { value: bloom[0].texture },
+    fog: { value: new THREE.Vector2() }, mood: { value: new THREE.Vector2() }, time: { value: 0 }, aspect: { value: 1 },
   });
 
   const resize = () => {
@@ -63,6 +65,8 @@ export function createPost({ renderer, scene, camera, quality }) {
     renderer.setRenderTarget(city);
     renderer.render(scene, camera);
 
+    // On the ground, far streets would only shimmer; from the air it is the blocks themselves that need it.
+    reachFar.value = 400 + 4 * Math.max(0, camera.position.y - ctx.heightAt(camera.position.x, camera.position.z) - 15);
     renderer.autoClear = false; // every pass covers its whole target, and `up` adds to what is there
     draw(occlusion, shade[0]);
     blur.material.uniforms.step_.value.set(1 / shade[0].width, 0);
@@ -74,8 +78,9 @@ export function createPost({ renderer, scene, camera, quality }) {
     for (let i = 1; i < BLOOM_LEVELS; i++) draw(down, bloom[i], bloom[i - 1]);
     for (let i = BLOOM_LEVELS - 1; i > 0; i--) draw(up, bloom[i - 1], bloom[i]);
 
-    const u = final.material.uniforms;
+    const u = final.material.uniforms, { sky } = ctx;
     if (scene.fog) u.fog.value.set(scene.fog.near, scene.fog.far);
+    if (sky) u.mood.value.set(sky.uniforms.glowI.value, sky.night);
     u.time.value = performance.now() / 1000 % 64;
     draw(final, null);
     renderer.autoClear = autoClear;
@@ -97,9 +102,9 @@ const VIEW_POSITION = /* glsl */`
     return p.xyz / p.w;
   }`;
 const PACK = /* glsl */`
-  const float FAR = 400.0; // m, no contact shading beyond this
-  vec2 pack(float z) { float v = clamp(z / FAR, 0.0, 1.0) * 255.0; return vec2(floor(v) / 255.0, fract(v)); }
-  float unpack(vec2 p) { return (p.x * 255.0 + p.y) / 255.0 * FAR; }`;
+  uniform float reachFar; // m, no contact shading beyond this
+  vec2 pack(float z) { float v = clamp(z / reachFar, 0.0, 1.0) * 255.0; return vec2(floor(v) / 255.0, fract(v)); }
+  float unpack(vec2 p) { return (p.x * 255.0 + p.y) / 255.0 * reachFar; }`;
 
 // Scalable ambient obscurance (McGuire et al. 2012): how much of the hemisphere above a point is taken by what is near.
 const OCCLUSION = /* glsl */`
@@ -109,22 +114,23 @@ const OCCLUSION = /* glsl */`
   void main() {
     vec3 P = viewAt(vUv);
     float dist = -P.z;
-    if (dist > FAR) { gl_FragColor = vec4(1.0); return; }
+    if (dist > reachFar) { gl_FragColor = vec4(1.0); return; }
     // The normal, from the neighbours on the same surface.
     vec2 t = 1.0 / halfSize;
     vec3 l = P - viewAt(vUv - vec2(t.x, 0.0)), r = viewAt(vUv + vec2(t.x, 0.0)) - P;
     vec3 b = P - viewAt(vUv - vec2(0.0, t.y)), a = viewAt(vUv + vec2(0.0, t.y)) - P;
     vec3 N = normalize(cross(abs(l.z) < abs(r.z) ? l : r, abs(b.z) < abs(a.z) ? b : a));
 
+    // The bias also keeps paths, which lie a few centimetres above the ground, from drawing a dark line along their edge.
     float radius = max(1.6, dist * 0.05); // m; wider far away, or streets seen from the air get none
     float reach = min(radius * project[1][1] * 0.5 / dist, 0.25); // part of the screen height
     float spin = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
-    float bias = 0.02 + dist * 0.0025, r2 = radius * radius, sum = 0.0;
+    float bias = 0.07 + dist * 0.0025, r2 = radius * radius, sum = 0.0;
     for (int i = 0; i < SAMPLES; i++) {
       float k = (float(i) + 0.5) / float(SAMPLES), angle = k * 43.9823 + spin;
       vec3 v = viewAt(vUv + vec2(cos(angle) * halfSize.y / halfSize.x, sin(angle)) * reach * k) - P;
       float vv = dot(v, v), f = max(r2 - vv, 0.0) / r2;
-      sum += f * f * f * max(dot(v, N) - bias, 0.0) / (vv + 0.02) * radius;
+      sum += f * f * f * max(dot(v, N) - bias, 0.0) / (vv + 0.06) * radius;
     }
     gl_FragColor = vec4(clamp(1.0 - sum * 1.5 / float(SAMPLES), 0.0, 1.0), pack(dist), 1.0);
   }`;
@@ -176,26 +182,28 @@ const UP = /* glsl */`
   }`;
 
 const FINAL = /* glsl */`
-  uniform sampler2D map, shade, bloom; uniform vec2 fog; uniform float time, aspect;
+  uniform sampler2D map, shade, bloom; uniform vec2 fog, mood; uniform float time, aspect;
   ${VIEW_POSITION} ${PACK}
   void main() {
     vec3 col = texture2D(map, vUv).rgb;
     float dist = -viewAt(vUv).z;
-    if (dist < FAR) {
+    if (dist < reachFar) {
       // Contact shading takes away sky light. What the sun or a lamp lights keeps more of its colour, haze all of it.
       float open = texture2D(shade, vUv).r, luma = dot(col, vec3(0.299, 0.587, 0.114));
-      float amount = (1.0 - 0.55 * smoothstep(0.35, 0.95, luma)) * (1.0 - smoothstep(fog.x, fog.y, dist)) * smoothstep(FAR, FAR * 0.6, dist);
+      float amount = (1.0 - 0.55 * smoothstep(0.35, 0.95, luma)) * (1.0 - smoothstep(fog.x, fog.y, dist)) * smoothstep(reachFar, reachFar * 0.6, dist);
       col *= mix(vec3(1.0), mix(vec3(0.24, 0.25, 0.30), vec3(1.0), open), amount);
     }
-    vec3 light = col * col + texture2D(bloom, vUv).rgb * 0.10;
+    vec3 light = col * col;
+    light += texture2D(bloom, vUv).rgb * 0.09 * (1.0 - min(light, 1.0)); // less where it is bright already, or the sun becomes a white plate
     col = sqrt(light);
     col = mix(col, 1.0 - exp(-col * 2.2), smoothstep(0.85, 1.3, max(col.r, max(col.g, col.b)))); // no hard clipping
 
-    // Grade: a gentle S-curve, cooler shadows, warmer highlights.
+    // Grade: a gentle S-curve, cooler shadows, warmer highlights; more of it at golden hour, bluer shadows at night.
     float y = dot(col, vec3(0.299, 0.587, 0.114));
-    col = mix(col, col * col * (3.0 - 2.0 * col), 0.22);
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.16) + 0.012 * (1.0 - col);
     col = mix(vec3(y), col, 1.05);
-    col *= mix(vec3(0.965, 1.0, 1.055), vec3(1.025, 1.0, 0.965), smoothstep(0.1, 0.8, y));
+    float split = 0.6 + 0.8 * clamp(mood.x, 0.0, 1.0) * (1.0 - mood.y) + 0.5 * mood.y;
+    col *= 1.0 + split * mix(vec3(-0.035, 0.0, 0.05), vec3(0.028, 0.0, -0.04), smoothstep(0.1, 0.8, y));
     vec2 q = (vUv - 0.5) * vec2(min(aspect, 1.8) / 1.8, 1.0);
     col *= 1.0 - 0.3 * smoothstep(0.12, 0.62, dot(q, q));
     float grain = fract(sin(dot(gl_FragCoord.xy + time * 61.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
