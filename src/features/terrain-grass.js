@@ -1,0 +1,181 @@
+// Blades of grass around the rider: square tiles of tufts, of which only those in view near the camera are
+// drawn. Tiles keep their place in the world, so nothing slides or is rebuilt while riding.
+// Where and in what colour they grow comes from the ground itself: every few metres the flat layers around the
+// rider are drawn from straight above into a small texture. Only green ground gets grass, so tufts
+// keep off streets, paths, paving, rock and water without anyone telling them where those are.
+const TILE = 4;         // m, side of a tile
+// Two layers: sparse out to the distance, dense close by. reach: m; spacing: m between tufts.
+const LAYERS = [{ reach: 28, spacing: 0.38, blades: 3, width: 1.5 }, { reach: 8, spacing: 0.2, blades: 3, width: 1 }];
+const AHEAD = 14;       // m the middle of the ground texture lies in front of the camera
+const STEP = 6;         // m it may move before the ground is drawn again
+const VIEW = 60;        // m of ground in the texture
+const PIXELS = 256;
+const MAX_ABOVE = 14;   // m above the ground at which blades are too small to matter
+const GROUND = ['terrain', 'landuse', 'water', 'roads', 'paths', 'rails'];
+
+export default {
+  name: 'terrain-grass',
+  order: 95, // after everything that lies on the ground
+  async init(ctx) {
+    const { THREE, scene, camera, renderer } = ctx, T = ctx.terrain;
+    if (!T) return;
+
+    // --- The ground from above, unlit. The meshes stay in the real scene; this one only lists them too.
+    const above = new THREE.Scene();
+    above.matrixWorldAutoUpdate = false;
+    const white = new THREE.AmbientLight(0xffffff, Math.PI); // makes a Lambert material show its plain colour
+    const collect = () => {
+      const list = [white];
+      scene.traverse((o) => { if (GROUND.includes(o.name)) list.push(o); });
+      above.children = list;
+    };
+    const eye = new THREE.OrthographicCamera(-VIEW / 2, VIEW / 2, VIEW / 2, -VIEW / 2, 1, 600);
+    eye.up.set(0, 0, -1);
+    const target = new THREE.WebGLRenderTarget(PIXELS, PIXELS, { type: THREE.HalfFloatType });
+    const centre = new THREE.Vector2(Infinity, 0), clear = new THREE.Color();
+    const look = (x, z) => {
+      const y = ctx.heightAt(x, z);
+      centre.set(x, z);
+      eye.position.set(x, y + 300, z);
+      eye.lookAt(x, y, z);
+      eye.updateMatrixWorld();
+      const was = renderer.getRenderTarget(), alpha = renderer.getClearAlpha();
+      renderer.getClearColor(clear);
+      renderer.setClearColor(0x000000, 1);
+      renderer.setRenderTarget(target);
+      renderer.clear();
+      renderer.render(above, eye);
+      renderer.setRenderTarget(was);
+      renderer.setClearColor(clear, alpha);
+    };
+
+    const heights = new THREE.DataTexture(T.h, T.cols, T.rows, THREE.RedFormat, THREE.FloatType);
+    heights.needsUpdate = true;
+    const uniforms = {
+      gHeights: { value: heights }, gGrid: { value: new THREE.Vector3(T.x0, T.z0, T.cell) },
+      gGround: { value: target.texture }, gCentre: { value: centre },
+      gTime: { value: 0 },
+    };
+    const last = new THREE.Group(); // drawn after the parks (terrain-drape.js), which would paint over the blades
+    last.renderOrder = 3;
+    last.visible = false;
+    const layers = LAYERS.map(({ reach, spacing, blades, width }) => {
+      const geometry = tile(THREE, spacing, blades, width);
+      const cells = geometry.attributes.cell;
+      const mesh = new THREE.Mesh(geometry, grassMaterial(THREE, { ...uniforms, gReach: { value: reach } }));
+      mesh.name = 'grass';
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false; // done per tile below
+      mesh.matrixAutoUpdate = false;
+      mesh.userData.noTile = true;
+      last.add(mesh);
+      return { mesh, geometry, cells, reach };
+    });
+    scene.add(last);
+
+    const frustum = new THREE.Frustum(), clip = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), TILE * 0.8);
+    const dir = new THREE.Vector3();
+    let due = false;
+    ctx.onUpdate((dt) => {
+      const { x, y, z } = camera.position;
+      last.visible = y - ctx.heightAt(x, z) < MAX_ABOVE;
+      if (!last.visible) return;
+      uniforms.gTime.value = (uniforms.gTime.value + dt) % 1000;
+
+      camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      for (const { mesh, geometry, cells, reach } of layers) {
+        let n = 0;
+        const to = Math.ceil(reach / TILE), cx = Math.floor(x / TILE), cz = Math.floor(z / TILE);
+        for (let j = cz - to; j <= cz + to; j++) for (let i = cx - to; i <= cx + to; i++) {
+          const mx = (i + 0.5) * TILE, mz = (j + 0.5) * TILE;
+          if (n === cells.count || Math.hypot(mx - x, mz - z) > reach + TILE * 0.7) continue;
+          ball.center.set(mx, ctx.heightAt(mx, mz), mz);
+          if (frustum.intersectsSphere(ball)) cells.setXY(n++, mx, mz);
+        }
+        geometry.instanceCount = n;
+        mesh.visible = n > 0;
+        cells.needsUpdate = true;
+      }
+
+      camera.getWorldDirection(dir);
+      const flat = Math.max(Math.hypot(dir.x, dir.z), 0.3), px = x + (dir.x / flat) * AHEAD, pz = z + (dir.z / flat) * AHEAD;
+      // One frame late: after a jump, perf.js has only then switched on the ground tiles around here.
+      if (due) { due = false; collect(); look(px, pz); }
+      else due = Math.max(Math.abs(px - centre.x), Math.abs(pz - centre.y)) >= STEP;
+    });
+  },
+};
+
+/** The tufts of one tile, in one geometry. Each instance is a tile; `cell` is its middle. */
+function tile(THREE, spacing, blades, width) {
+  let seed = 7;
+  const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return (seed >>> 8) / 0x7fffff; };
+  const n = Math.round(TILE / spacing), pos = [], root = [], spot = [];
+  for (let i = 0; i < n * n; i++) {
+    const sx = (((i % n) + rnd()) / n - 0.5) * TILE, sz = ((Math.floor(i / n) + rnd()) / n - 0.5) * TILE, size = rnd();
+    for (let b = 0; b < blades; b++) {
+      const a = rnd() * 6.283, r = 0.03 + rnd() * 0.15, t = rnd() * 6.283, lean = 0.25 + rnd() * 0.4;
+      const w = (0.011 + rnd() * 0.005) * width, wx = Math.cos(t) * w, wz = -Math.sin(t) * w;
+      // position = offset from the blade's root: the shader widens blades far away.
+      pos.push(wx, 0, wz, -wx, 0, -wz, Math.sin(t) * lean, 0.65 + rnd() * 0.35, Math.cos(t) * lean);
+      for (let k = 0; k < 3; k++) { root.push(Math.cos(a) * r, Math.sin(a) * r); spot.push(sx, sz, size); }
+    }
+  }
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('root', new THREE.Float32BufferAttribute(root, 2));
+  g.setAttribute('spot', new THREE.Float32BufferAttribute(spot, 3));
+  const cells = new THREE.InstancedBufferAttribute(new Float32Array(200 * 2), 2);
+  cells.setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('cell', cells);
+  g.instanceCount = 0;
+  return g;
+}
+
+function grassMaterial(THREE, uniforms) {
+  const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+  m.name = 'grass';
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, uniforms);
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', `#include <common>
+        attribute vec2 root, cell; attribute vec3 spot;
+        uniform sampler2D gHeights, gGround; uniform vec3 gGrid; uniform vec2 gCentre; uniform float gTime, gReach;
+        varying vec3 vGrass;
+        float gHeight(vec2 p) { // as heightAt() in terrain.js
+          vec2 size = vec2(textureSize(gHeights, 0)), u = clamp((p - gGrid.xy) / gGrid.z, vec2(0.0), size - 1.0);
+          ivec2 c = ivec2(min(floor(u), size - 2.0)); vec2 f = u - vec2(c);
+          return mix(mix(texelFetch(gHeights, c, 0).r, texelFetch(gHeights, c + ivec2(1, 0), 0).r, f.x),
+            mix(texelFetch(gHeights, c + ivec2(0, 1), 0).r, texelFetch(gHeights, c + ivec2(1, 1), 0).r, f.x), f.y);
+        }`)
+      // Lit like the ground it stands on, whichever way a blade faces.
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
+      .replace('#include <begin_vertex>', `
+        // Each tile is turned a quarter, a half or not at all, so that they do not look alike.
+        float luck = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453), quarter = floor(luck * 4.0) * 1.5707963;
+        mat2 turn = mat2(cos(quarter), sin(quarter), -sin(quarter), cos(quarter));
+        vec2 at = cell + turn * spot.xy, uv2 = vec2(at.x - gCentre.x, gCentre.y - at.y) / ${VIEW.toFixed(1)} + 0.5;
+        vec3 ground = texture2D(gGround, uv2).rgb;
+        float green = ground.g - max(ground.r, ground.b), away = distance(at, cameraPosition.xz), size = fract(spot.z + luck);
+        float clump = sin(at.x * 0.9 + 2.0 * sin(at.y * 0.37)) * sin(at.y * 0.8 + 2.0 * sin(at.x * 0.31));
+        float tall = (0.09 + 0.06 * size + 0.04 * clump) * smoothstep(0.014, 0.03, green) * (1.0 - smoothstep(0.65, 1.0, away / gReach));
+        if (max(abs(uv2.x - 0.5), abs(uv2.y - 0.5)) > 0.5) tall = 0.0;
+        float tip = step(0.1, position.y);
+        vec3 transformed = vec3(at.x, -1000.0, at.y);
+        if (tall > 0.02) {
+          vec2 foot = at + turn * root, side = turn * position.xz * mix(1.0 + away * 0.12, tall, tip);
+          float sway = (sin(gTime * 1.7 + at.x * 0.35 + at.y * 0.22) * 0.6 + sin(gTime * 4.1 + spot.z * 6.3) * 0.25) * tip * tall;
+          transformed = vec3(foot.x + side.x + sway * 0.25, gHeight(foot) - 0.07 + tip * (position.y * tall + 0.05), foot.y + side.y + sway * 0.12);
+        }
+        // Dark at the root, light and a little yellow at some of the tips.
+        // Far away they average out to the colour of the ground, so the patch has no visible edge.
+        vec3 shade = mix(vec3(0.7, 0.74, 0.7), mix(vec3(1.06, 1.22, 0.9), vec3(1.42, 1.38, 0.9), size * size * size), tip);
+        vGrass = ground * mix(shade, vec3(1.0), smoothstep(8.0, 26.0, away));`);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGrass;')
+      .replace('#include <color_fragment>', 'diffuseColor.rgb = vGrass;')
+      .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); vec3 nonPerturbedNormal = normal;');
+  };
+  return m;
+}

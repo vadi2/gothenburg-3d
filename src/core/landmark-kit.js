@@ -13,7 +13,7 @@ export const C = {
 // Surface pattern per palette colour, drawn in the fragment shader (0 = plain): brick courses, stone blocks,
 // clay tiles, slate, seamed copper, plaster, planks, patinated bronze. From 9 up they only matter at night:
 // lit windows, the wheel's running lights, lit water, gilding. 11 and 13 also move: ripples and falling water.
-const KIND = {
+export const KIND = {
   yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 8, bronzeDark: 8, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
   pane: 14, paneLit: 15, // for paint(): window panes that mirror the sky, dark or lit at night
 };
