@@ -14,7 +14,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import pack
+import pack, separate_tracks
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -148,6 +148,7 @@ def main(raw, out):
             name = (r.get("names") or {}).get("primary")
             if name: s["n"] = name
             segs.append(s)
+    separate_tracks.fix(segs)  # room for trams to pass each other
     write(out / "roads.json", {"segments": segs})
 
     # ---------------- water + land use (parks, grass, plazas...)
