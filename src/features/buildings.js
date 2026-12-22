@@ -34,7 +34,7 @@ const METAL_ROOF = ['#4a4d50', '#3f4346', '#5b5f61', '#7a4438', '#84a794'];
 
 // How far the roof reaches out over the walls, in metres.
 const EAVES = { [LANDSHOVDING]: 0.5, [STONE]: 0.35, [LAMELLA]: 0.45, [WOOD]: 0.4, [CHURCH]: 0.35 };
-const SOFFIT = '#d9d4c6';
+const SOFFIT = '#d9d4c6', STEP = { r: 0.3, g: 0.29, b: 0.27 }; // granite, linear
 // Flat roofs of real buildings (not sheds) lie behind a parapet with a sheet-metal coping; the big ones carry plant.
 const PARAPET = 0.7, COPING = 0.35, PLANT_AREA = 500;
 const FELT = ['#5e6266', '#575a5c', '#6d6c68', '#7c7d7a', '#8f918e', '#666f6c']; // old felt, gravel, pale membrane
@@ -48,6 +48,7 @@ const GLASS = '#9fb4ba';
 const SEAT = ['#667f94', '#7c8894', '#8f6054'];
 
 const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
+const ROWS = new Set(['terrace', 'semidetached_house', 'house']);
 const SHEDS = new Set(['garage', 'garages', 'shed', 'shelter', 'carport', 'hut', 'roof', 'kiosk', 'service', 'toilets', 'boathouse', 'greenhouse']);
 const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre', 'sports_hall', 'stadium', 'grandstand']);
 const ARENAS = new Set(['sports_centre', 'sports_hall', 'stadium', 'grandstand']); // one tall room, whatever the height
@@ -97,7 +98,7 @@ export default {
     const soffitCol = new THREE.Color(SOFFIT);
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
     let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0;
-    const stacks = []; // balconies, see addBalconies
+    const stacks = [], doorsteps = []; // see addNearby
 
     for (const list of tiles.values()) {
       t.reset();
@@ -106,7 +107,8 @@ export default {
       m.castShadow = true; m.receiveShadow = true;
       group.add(m);
     }
-    if (stacks.length) group.add(addBalconies(ctx, mat, stacks));
+    if (stacks.length) group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
+    if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
     ctx.scene.add(group);
     // Don't draw the city behind the opaque loading screen: updates only start once loading is over.
     group.visible = false;
@@ -181,6 +183,8 @@ export default {
 
       // ---- walls
       t.setColor(col);
+      // Row houses keep a door on every wall: their longest ones are shared, so those doors are never seen.
+      const small = style === WOOD && area < 400 && !ROWS.has(b.c) ? houseDoors(outer, ground[0], base, BAY[WOOD], j) : null;
       const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), bay = mh ? 0 : BAY[style];
       for (let ri = 0; ri < rings.length; ri++) {
         const r = rings[ri], g = ground[ri], n = r.length;
@@ -208,7 +212,11 @@ export default {
           if (L < 0.01) continue;
           t.setNormal(dy / L, 0, dx / L);
           const bays = bay ? Math.floor(L / bay + 0.25) : 0;
-          const door = bays ? doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1 : 0;
+          const door = !bays || (small && !small.includes(i)) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
+          if (door && style !== INDUSTRY) {
+            const m = (door - 0.5) / bays, rise = base - (g[i / 2] + (g[k / 2] - g[i / 2]) * m);
+            if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
+          }
           t.setFac(style, seed, floors, flags | (door << DOOR_SHIFT));
           const cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
           for (let q = 0; q < cuts.length - 1; q++) {
@@ -396,6 +404,7 @@ export default {
     ctx.stats.buildingsGuessedHeight = guessed;
     ctx.stats.buildingsPitchedRoof = pitched;
     ctx.stats.balconies = balconies;
+    ctx.stats.doorsteps = doorsteps.length / STACK;
     ctx.stats.parapets = parapets;
     ctx.stats.flatRoofsWithoutParapet = bare;
     ctx.stats.roofPlant = plant;
@@ -481,6 +490,26 @@ function doorBay(bays, g0, g1, r) {
     b = Math.abs(slope) < 1e-3 ? b : Math.min(bays - 1, Math.max(0, Math.round((-g0 / slope) * bays - 0.5)));
   }
   return b > 62 || at(b) > 0.7 ? -1 : b;
+}
+
+/** A small house has a front door on its longest wall that can take one, and a garden door on the far side. */
+function houseDoors(r, g, base, bay, rnd) {
+  const n = r.length, out = [];
+  let fx = 0, fy = 0;
+  for (let round = 0; round < 2; round++) {
+    let best = 0, at = -1;
+    for (let i = 0; i < n; i += 2) {
+      const k = (i + 2) % n, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
+      if (L <= best || (round && (dx * fx + dy * fy) / L > -0.7)) continue;
+      const bays = Math.floor(L / bay + 0.25);
+      if (bays && doorBay(bays, g[i / 2] - base, g[k / 2] - base, (rnd * 131 + L * 0.37) % 1) >= 0) { best = L; at = i; }
+    }
+    if (at < 0) break;
+    out.push(at);
+    const k = (at + 2) % n;
+    fx = (r[k] - r[at]) / best; fy = (r[k + 1] - r[at + 1]) / best;
+  }
+  return out;
 }
 
 /** Decimetre ring -> metre ring with the wanted winding. */
@@ -611,20 +640,22 @@ function insetRing(r, d) {
 
 const STACK = 11;            // numbers per stack: x, y, z of the lowest, wall direction east/north, half width, storey, count, r, g, b
 const BALCONY_DIST = 600;    // m, beyond this a balcony is about a pixel high
+const STEPS_DIST = 200;
 
 /**
- * All balconies share one small instanced mesh that holds only those around the camera, refilled when it has
- * moved on. There are tens of thousands in the city; as geometry they would cost 100 ms of loading.
+ * All balconies (or all doorsteps) share one small instanced mesh that holds only those around the camera,
+ * refilled when it has moved on. There are tens of thousands in the city; as geometry they would cost 100 ms of
+ * loading. `build` draws one of them into a TileBuffer, from x = -1 to 1 along the wall and z outwards.
  */
-function addBalconies(ctx, mat, stacks) {
+function addNearby(ctx, mat, name, stacks, dist, build) {
   const { THREE, camera } = ctx;
   const t = new TileBuffer(64);
   t.setColor(new THREE.Color(1, 1, 1)); t.setFac(PLAIN, 0, 1, F_RAISED);
-  balcony(t, 1.25);
+  build(t);
   const data = new Float32Array(stacks);
   let cap = 0, mesh = null;
   const holder = new THREE.Group();
-  holder.name = 'balconies';
+  holder.name = name;
   const geometry = t.geometry(THREE), last = new THREE.Vector3(Infinity, 0, 0);
   function allocate(n) {
     if (mesh) { holder.remove(mesh); mesh.dispose(); }
@@ -646,7 +677,7 @@ function addBalconies(ctx, mat, stacks) {
     let n = 0;
     for (let i = 0; i < data.length; i += STACK) {
       const x = data[i] - cx, y = data[i + 1] - cy, z = data[i + 2] - cz;
-      if (x * x + y * y + z * z < BALCONY_DIST * BALCONY_DIST) { near.push(i); n += data[i + 7]; }
+      if (x * x + y * y + z * z < dist * dist) { near.push(i); n += data[i + 7]; }
     }
     if (n > cap || !mesh) allocate(n);
     const m = mesh.instanceMatrix.array, c = mesh.instanceColor.array;
@@ -668,6 +699,18 @@ function addBalconies(ctx, mat, stacks) {
     mesh.instanceColor.clearUpdateRanges(); mesh.instanceColor.addUpdateRange(0, n * 3); mesh.instanceColor.needsUpdate = true;
   });
   return holder;
+}
+
+/** Stone landing in front of a raised door and a step below it. Both reach down into the ground, whatever its height. */
+function stepModel(t) {
+  const quad = (nx, ny, nz, pts) => { t.setNormal(nx, ny, nz); for (const [x, y, z] of pts) t.vert(x, y, z, 0, 4, 0, 5); t.quad(); };
+  for (const [z0, z1, y] of [[0, 0.7, 0], [0.7, 1.05, -0.18]]) {
+    const low = -1.1;
+    quad(0, 0, 1, [[-1, low, z1], [1, low, z1], [1, y, z1], [-1, y, z1]]);
+    quad(-1, 0, 0, [[-1, low, z0], [-1, low, z1], [-1, y, z1], [-1, y, z0]]);
+    quad(1, 0, 0, [[1, low, z1], [1, low, z0], [1, y, z0], [1, y, z1]]);
+    quad(0, 1, 0, [[-1, y, z1], [1, y, z1], [1, y, z0], [-1, y, z0]]);
+  }
 }
 
 /** Floor slab with a sheet-metal front, from x = -1 to 1 along the wall and z = 0 to `d` out of it. */
