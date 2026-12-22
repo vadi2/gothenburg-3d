@@ -483,26 +483,25 @@ export function buildNetwork(segments, extent) {
     const [ax, az, bx, bz] = e.pts.subarray(i, i + 4);
     grid.insert([ax, az, bx, bz, e, e.cum[i / 2]], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
   }
-  findCrossings(keep, grid);
+  findCrossings(grid);
   const isLink = new Set(LINKS.map(([a, b]) => `${a} ${b}`));
   return { edges: keep, stopCount, grid, links: keep.filter((e) => isLink.has(`${e.a} ${e.b}`)) };
 }
 
 /** Tracks that cross without a switch: both edges learn where the stretch begins and ends that only one tram may use. */
-function findCrossings(edges, grid) {
-  for (const e of edges) for (let i = 0; i < e.cum.length - 1; i++) {
-    const ax = e.pts[2 * i], az = e.pts[2 * i + 1], dx = e.pts[2 * i + 2] - ax, dz = e.pts[2 * i + 3] - az, l = e.cum[i + 1] - e.cum[i];
-    for (const [cx, cz, fx, fz, f, base] of grid.near(ax + dx / 2, az + dz / 2, l / 2)) {
-      if (f === e || f.a === e.a || f.b === e.b || f.a === e.b || f.b === e.a) continue; // meeting at a switch: giveWay sees that
-      const ux = fx - cx, uz = fz - cz, det = dx * uz - dz * ux;
-      if (Math.abs(det) < 1e-6) continue;
-      const t = ((cx - ax) * uz - (cz - az) * ux) / det, u = ((cx - ax) * dz - (cz - az) * dx) / det;
-      if (t < 0 || t > 1 || u < 0 || u > 1) continue;
-      const m = Math.hypot(ux, uz), half = Math.min(40, 3.2 * l * m / Math.abs(det)); // shallow angle, long stretch
-      const s = e.cum[i] + t * l, v = base + u * m;
-      if (e.crossings.some((c) => c.other === f && Math.abs(c.from + half - s) < 5)) continue;
-      e.crossings.push({ from: s - half, other: f, otherFrom: v - half, otherTo: v + half });
-    }
+function findCrossings(grid) {
+  for (const cell of grid.map.values()) for (let i = 1; i < cell.length; i++) for (let j = 0; j < i; j++) {
+    const p = cell[i], q = cell[j], e = p[4], f = q[4];
+    if (e === f || f.a === e.a || f.b === e.b || f.a === e.b || f.b === e.a) continue; // meeting at a switch: giveWay sees that
+    const dx = p[2] - p[0], dz = p[3] - p[1], ux = q[2] - q[0], uz = q[3] - q[1], det = dx * uz - dz * ux;
+    if (Math.abs(det) < 1e-6) continue;
+    const t = ((q[0] - p[0]) * uz - (q[1] - p[1]) * ux) / det, u = ((q[0] - p[0]) * dz - (q[1] - p[1]) * dx) / det;
+    if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+    const l = Math.hypot(dx, dz), m = Math.hypot(ux, uz), half = Math.min(40, 3.2 * l * m / Math.abs(det)); // shallow angle, long stretch
+    const s = p[5] + t * l, v = q[5] + u * m;
+    if (e.crossings.some((c) => c.other === f && Math.abs(c.from + half - s) < 5)) continue; // seen in another cell
+    e.crossings.push({ from: s - half, other: f, otherFrom: v - half, otherTo: v + half });
+    f.crossings.push({ from: v - half, other: e, otherFrom: s - half, otherTo: s + half });
   }
 }
 
