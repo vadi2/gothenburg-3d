@@ -4,25 +4,20 @@
 // Nothing here is visible from high up, so nothing is built at load time:
 //  - kerbs, pavements and zebra stripes are merged per TILE and built lazily around the camera;
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
-import { flatToXZArray, hash01 } from '../core/geo.js';
+import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { ROAD_WIDTH } from './roads.js';
+import { streetIndex, along, slice, MAJOR, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { model, box, cyl } from './street-models.js';
 
 const TILE = 200;            // m
 const VIEW = 320;            // m, how far details are shown
 const MAX_ALTITUDE = 260;    // m above ground; hide everything in the high fly-over
-// Setup work / tile building per frame, ms: 5 at 60 fps, more when frames are slow anyway.
-const slice = (dt) => Math.min(20, Math.max(5, dt * 200));
 
 const PAINT_LIFT = 0.055;    // clears the 5 cm by which terrain-drape.js lets streets miss the ground
 const ROAD_Y = 0.14;         // asphalt height in roads.js
 const KERB_W = 0.2, KERB_Y = 0.24;
 const PAVE_W = 1.9, PAVE_Y = 0.22;
 const DROP_Y = 0.155;        // dropped kerb at crossings and driveways
-
-const MAJOR = 0, SERVICE = 1, CYCLE = 2, RAIL = 3;
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
-const NOT_MAJOR = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']);
 
 export default {
   name: 'street-details',
@@ -35,7 +30,7 @@ export default {
 
     let tiles = null, props = null;
     function* setup() {
-      const streets = yield* indexStreets(segments);
+      const streets = yield* streetIndex(ctx, segments);
       const crossings = findCrossings(points.crossing, streets);
       ctx.stats.zebraCrossings = crossings.list.length;
       yield;
@@ -65,67 +60,6 @@ export default {
     });
   },
 };
-
-// ---------- Street index: one entry per straight piece of street/cycleway/track at ground level.
-function* indexStreets(segments) {
-  const grid = new Grid(20);
-  const kerbed = [];
-  let count = 0;
-  for (const s of segments) {
-    if (++count % 2000 === 0) yield;
-    if (s.tu || s.br || s.lv) continue; // bridges get their own decks and railings
-    let kind;
-    if (s.t === 'rail') kind = RAIL;
-    else if (s.t !== 'road') continue;
-    else if (s.c === 'service') kind = SERVICE;
-    else if (s.c === 'cycleway') kind = CYCLE;
-    else if (NOT_MAJOR.has(s.c)) continue;
-    else kind = MAJOR;
-    const xz = flatToXZArray(s.p);
-    const hw = kind === RAIL ? 1.4 : (ROAD_WIDTH[s.c] ?? 4) / 2;
-    const hasKerb = kind === MAJOR && KERBED.has(s.c);
-    for (let i = 0; i + 3 < xz.length; i += 2) {
-      const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
-      const len = Math.hypot(bx - ax, bz - az);
-      if (len < 0.01) continue;
-      const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw, kind, xz, i };
-      grid.insert(p, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
-      if (hasKerb) kerbed.push(p);
-    }
-  }
-  return {
-    kerbed,
-    /** First piece of one of the kinds (bit mask) whose surface, shrunk by `inset`, covers x,z. */
-    covering(x, z, mask, inset = 0) {
-      for (const p of grid.at(x, z)) {
-        if (!(mask & (1 << p.kind))) continue;
-        const r = p.hw - inset;
-        if (distSq(p, x, z) < r * r) return p;
-      }
-      return null;
-    },
-    /** Nearest piece of the given kinds within r metres of its centreline. */
-    nearest(x, z, r, mask) {
-      let best = null, bd = r * r;
-      for (const p of grid.near(x, z, r)) {
-        if (!(mask & (1 << p.kind))) continue;
-        const d = distSq(p, x, z);
-        if (d < bd) { bd = d; best = p; }
-      }
-      return best;
-    },
-  };
-}
-const CARS = (1 << MAJOR) | (1 << SERVICE), M_MAJOR = 1 << MAJOR, M_RAIL = 1 << RAIL;
-const M_CUT = M_MAJOR | M_RAIL, M_MINOR = (1 << SERVICE) | (1 << CYCLE), M_ALL = 15;
-
-function along(p, x, z) {
-  return Math.max(0, Math.min(p.len, (x - p.ax) * p.ux + (z - p.az) * p.uz));
-}
-function distSq(p, x, z) {
-  const t = along(p, x, z), dx = p.ax + p.ux * t - x, dz = p.az + p.uz * t - z;
-  return dx * dx + dz * dz;
-}
 
 function findCrossings(flat = [], streets) {
   const list = [], grid = new Grid(20);
@@ -545,24 +479,6 @@ function* createProps(ctx, group, streets, crossings, points) {
 }
 
 // ---------- Low-poly models. Fronts face +z, origin on the ground.
-function model(THREE, parts) {
-  const pos = [], nor = [], col = [], c = new THREE.Color();
-  for (const [geo, hex] of parts) {
-    const g = geo.index ? geo.toNonIndexed() : geo;
-    c.set(hex);
-    for (const v of g.attributes.position.array) pos.push(v);
-    for (const v of g.attributes.normal.array) nor.push(v);
-    for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b);
-  }
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  return out;
-}
-const box = (T, w, h, d, x, y, z) => new T.BoxGeometry(w, h, d).translate(x, y, z);
-const cyl = (T, r0, r1, h, n, x, y, z) => new T.CylinderGeometry(r0, r1, h, n).translate(x, y, z);
-
 const binGeo = (T) => model(T, [
   [cyl(T, 0.24, 0.21, 0.8, 8, 0, 0.5, 0), '#35503f'],
   [cyl(T, 0.27, 0.27, 0.07, 8, 0, 1.02, 0), '#22332a'],
