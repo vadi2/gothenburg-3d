@@ -1,6 +1,9 @@
 // Bike-share dock tester: visits every station and checks that
 //   placed  - it is near its open-data point and there is one rack per point
-//   ground  - every dock stands on the terrain, outside buildings and water
+//   ground  - every dock stands on the surface that is drawn there (raycast: pavement, slab, terrain...), neither
+//             sunk nor floating, outside buildings and water
+//   zebra   - no dock stands in front of a pedestrian crossing
+//   tree    - no tree grows through the rack
 //   street  - docks are beside a rideable street, not on a carriageway or tram track (a path is accepted, and
 //             counted as besidePathOnly, when the data has no classified street within 45 m of the station)
 //   visible - dock pixels are really drawn when seen from the street
@@ -88,8 +91,10 @@ async function setup() {
   const [{ points }, { segments }, { water }] = await Promise.all([ctx.load('furniture'), ctx.load('roads'), ctx.load('water')]);
   const raw = points.bicycle_rental;
   const n = raw.length / 2;
+  const zebras = points.crossing.flatMap((v, i, f) => (i & 1 ? [] : [[v / 10, -f[i + 1] / 10]]));
   const docks = scene.getObjectByName('bike-share-docks');
   const extras = ['bike-share-signs', 'bike-share-bikes'].map((o) => scene.getObjectByName(o)).filter(Boolean);
+  const slabDepth = scene.getObjectByName('bike-share-slabs')?.geometry.parameters.height ?? 0;
   const perStation = docks.count / n;
 
   const WIDTH = { motorway: 14, trunk: 12, primary: 11, secondary: 10, tertiary: 8, residential: 6.5, unclassified: 6, living_street: 5, service: 4, pedestrian: 5, cycleway: 2.6, footway: 2.4, path: 1.8, bridleway: 2, track: 3 };
@@ -113,6 +118,10 @@ async function setup() {
     }
     return best;
   };
+  const segDistXZ = (x, z, a, b) => {
+    const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+    return (a.x + t * dx - x) ** 2 + (a.z + t * dz - z) ** 2;
+  };
   const inRing = (r, x, z) => {
     let c = false;
     for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
@@ -122,6 +131,13 @@ async function setup() {
     return c;
   };
   const inWater = (x, z) => water.some((w) => w.r && w.r.reduce((c, r) => c !== inRing(r, x, z), false));
+
+  // Trees, kerbs and pavements are built in slices after `ready`; wait, so we test the finished city.
+  for (const t = performance.now(); !(ctx.trees && ctx.stats.streetProps);) {
+    if (performance.now() - t > 60_000) throw new Error('trees / street details never finished');
+    ctx._update(0.1);
+    await new Promise((done) => setTimeout(done, 0));
+  }
 
   const m = new THREE.Matrix4(), v = new THREE.Vector3();
   const dockAt = (k) => { docks.getMatrixAt(k, m); m.premultiply(docks.matrixWorld); return new THREE.Vector3().setFromMatrixPosition(m); };
@@ -165,6 +181,30 @@ async function setup() {
     renderer.setRenderTarget(null);
     return buf;
   }
+  // Let the lazily built pavements around the camera catch up (nearest tile first, at least one per update).
+  const settle = () => { for (let i = 0; i < 6; i++) ctx._update(0.1); };
+
+  // Worst gap between a dock's foot and the topmost ground-like surface drawn there. + floats, - is buried.
+  const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0);
+  function footGap(pos) {
+    const objs = [];
+    scene.traverseVisible((o) => { if (o.isMesh && o !== docks && !extras.includes(o) && (!o.isInstancedMesh || o.name === 'bike-share-slabs')) objs.push(o); });
+    let worst = 0, on = '', step = 0, hollow = false;
+    for (const p of [pos[0], pos[pos.length >> 1], pos[pos.length - 1]]) {
+      ray.set(v.set(p.x, p.y + 0.8, p.z), down);
+      const hit = ray.intersectObjects(objs, false)[0];
+      // How far the foot is above the ground: the drawn surface under the slab, or street level (heightAt) where the
+      // terrain mesh is drawn lower than that. The slab must still reach down to what is drawn.
+      const under = ray.intersectObjects(objs.filter((o) => o.name !== 'bike-share-slabs'), false)[0];
+      const drop = under ? under.distance - 0.8 : Infinity;
+      if (drop > slabDepth - 0.1) hollow = true;
+      step = Math.max(step, Math.min(drop, p.y - ctx.heightAt(p.x, p.z)));
+      const gap = hit ? hit.distance - 0.8 : Infinity;
+      if (Math.abs(gap) > Math.abs(worst)) { worst = gap; on = hit?.object.name || hit?.object.parent?.name || '?'; }
+    }
+    return [worst, on, step, hollow];
+  }
+
   // Unobstructed dock pixels: one depth-tested render with the dock posts in a flat marker colour.
   // Parked bikes and signs are hidden so only the docks count.
   const marker = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0, 1), fog: false, toneMapped: false });
@@ -218,8 +258,21 @@ async function setup() {
       const { pos, c } = rack(id), fails = [];
       const movedM = Math.hypot(c.x - raw[2 * id] / 10, c.z + raw[2 * id + 1] / 10);
       if (!(movedM <= 50)) fails.push(`placed: ${round(movedM)} m from its data point`);
-      const sunk = Math.max(...pos.map((p) => Math.abs(p.y - ctx.heightAt(p.x, p.z))));
-      if (sunk > 0.3) fails.push(`ground: dock ${round(sunk)} m off the terrain`);
+      const vps = viewpoints(c);
+      aim(c, vps[0] ?? [c.x, c.z]); settle();
+      const [gap, surface, step, hollow] = footGap(pos);
+      if (hollow) fails.push('ground: the slab hangs in the air');
+      if (Math.abs(gap) > 0.05) fails.push(`ground: dock ${gap > 0 ? 'floats' : 'buried'} ${Math.round(Math.abs(gap) * 100)} cm (${surface})`);
+      if (step > 0.5) fails.push(`ground: dock stands ${round(step)} m above the ground`);
+      const a = pos[0], b = pos[pos.length - 1];
+      const trees = ctx.trees.list.filter((t) => Math.abs(t.x - c.x) < 10 && Math.abs(t.z - c.z) < 10
+        && Math.sqrt(segDistXZ(t.x, t.z, a, b)) < 1.5).length;
+      if (trees) fails.push(`tree: ${trees} in the rack`);
+      // Crossing points lie on the street's centreline; a zebra is 3 m wide.
+      const [ux, uz] = [(b.x - a.x) / Math.hypot(b.x - a.x, b.z - a.z), (b.z - a.z) / Math.hypot(b.x - a.x, b.z - a.z)];
+      const zebra = pos.some((p) => zebras.some(([x, z]) => Math.abs((x - p.x) * ux + (z - p.z) * uz) < 1.5 && Math.abs((z - p.z) * ux - (x - p.x) * uz) < 8.5
+        && ctx.nearestRoad(x, z, 1, (s) => s === ctx.nearestRoad(c.x, c.z, 12, (q) => !PATHS.includes(q.cls))?.seg)));
+      if (zebra) fails.push('zebra: docks in front of a crossing');
       const kinds = new Set(pos.map((p) => ctx.blockedAt(p.x, p.z)?.kind).filter(Boolean));
       if (pos.some((p) => inWater(p.x, p.z))) kinds.add('water');
       if (kinds.size) fails.push(`ground: in ${[...kinds].join('+')}`);
@@ -240,19 +293,22 @@ async function setup() {
       if (rail < 1.4) fails.push(`street: docks ${round(rail)} m from a track`);
 
       let dockPx = 0;
-      for (const vp of viewpoints(c)) { dockPx = Math.max(dockPx, dockPixels(c, vp)); if (dockPx >= 100) break; }
+      for (const vp of vps) { dockPx = Math.max(dockPx, dockPixels(c, vp)); if (dockPx >= 100) break; }
       if (dockPx < 100) fails.push(`visible: only ${dockPx} dock pixels from the street`);
       const rideM = ride(c);
       if (rideM < 20) fails.push(`ride: got only ${round(rideM)} m away`);
-      return { id, x: round(c.x), z: round(c.z), movedM: round(movedM), edgeM: isFinite(edge) ? round(edge) : null, besidePath, dockPixels: dockPx, rideM: round(rideM), fails };
+      const trunk = ctx.trees.list.find((t) => Math.sqrt(segDistXZ(t.x, t.z, a, b)) < 1.5);
+      return { id, trunk: trunk && [round(trunk.x), round(trunk.z)], x: round(c.x), z: round(c.z), movedM: round(movedM), gapCm: Math.round(gap * 100), stepCm: Math.round(step * 100), edgeM: isFinite(edge) ? round(edge) : null, besidePath, dockPixels: dockPx, rideM: round(rideM), fails };
     },
     shot(id) {
       const { c } = rack(id);
       player.model.visible = false;
       player.position.copy(c); // the sun's shadow box follows the player
       const vps = viewpoints(c);
+      if (vps.length) { aim(c, vps[0]); settle(); }
       const px = vps.map((vp) => dockPixels(c, vp));
       if (vps.length) aim(c, vps[px.indexOf(Math.max(...px))], 5000);
+      settle();
       renderer.setPixelRatio(1); renderer.setSize(960, 540, false);
       renderer.render(scene, camera);
       const url = renderer.domElement.toDataURL('image/jpeg', 0.9);
