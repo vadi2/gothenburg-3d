@@ -188,7 +188,7 @@ export default {
     let groups = [], count = 0, nextId = 0;
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
-      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, shrink: 1, fresh: true }, g));
+      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, fresh: true }, g));
       count += g.members.length;
     }
     function company() {
@@ -283,6 +283,39 @@ export default {
     }
     const turnTo = (h, want, k) => h + Math.atan2(Math.sin(want - h), Math.cos(want - h)) * k;
 
+    // Personal space: every few frames groups that are too close drift apart (ax, az = where to).
+    const crowdHash = new Map();
+    const hkey = (x, z) => (Math.floor(x / 2) + 5000) * 10000 + Math.floor(z / 2) + 5000;
+    function keepApart() {
+      crowdHash.clear();
+      for (const g of groups) {
+        const k = hkey(g.x, g.z), l = crowdHash.get(k);
+        if (l) l.push(g); else crowdHash.set(k, [g]);
+      }
+      for (const g of groups) {
+        let sx = 0, sz = 0;
+        for (let i = -2; i <= 2; i += 2) for (let j = -2; j <= 2; j += 2) {
+          const l = crowdHash.get(hkey(g.x + i, g.z + j));
+          if (l) for (const o of l) {
+            if (o === g) continue;
+            let dx = g.x - o.x, dz = g.z - o.z, d = Math.hypot(dx, dz);
+            const gap = g.room + o.room - d;
+            if (gap <= 0) continue;
+            if (d < 0.05) { dx = g.id > o.id ? 1 : -1; dz = 0; d = 1; }
+            const share = g.v < 0.1 && o.v > 0.1 ? 0.15 : 0.6; // whoever is walking goes around
+            sx += (dx / d) * gap * share; sz += (dz / d) * gap * share;
+          }
+        }
+        if (sx || sz) {
+          let x = g.px + sx, z = g.pz + sz;
+          const m = Math.hypot(x, z);
+          if (m > 1.3) { x *= 1.3 / m; z *= 1.3 / m; }
+          const ok = !ctx.blockedAt(g.x - g.px + x * 1.3, g.z - g.pz + z * 1.3);
+          g.ax = ok ? x : 0; g.az = ok ? z : 0;
+        } else { g.ax *= 0.93; g.az *= 0.93; }
+      }
+    }
+
     let frame = 0;
     const bike = { on: false, x: 0, z: 0, fx: 0, fz: 0, reach: 0 };
     function step(g, dt) {
@@ -333,7 +366,7 @@ export default {
       } else { tx = g.x - g.px; tz = g.z - g.pz; }
 
       // Step aside for the bike.
-      let wx = 0, wz = 0, quick = 0.8;
+      let wx = g.ax, wz = g.az, quick = 2.5;
       if (bike.on) {
         const rx = g.x - bike.x, rz = g.z - bike.z, ahead = rx * bike.fx + rz * bike.fz;
         if (ahead > -0.8 && ahead < bike.reach) {
@@ -354,6 +387,7 @@ export default {
         const k = Math.min(1, dt * 6); // rounds corners off
         g.x += (tx + g.px - g.x) * k; g.z += (tz + g.pz - g.z) * k;
       } else { g.x = tx + g.px; g.z = tz + g.pz; }
+      if (check && (g.px || g.pz) && ctx.blockedAt(g.x, g.z)) g.px = g.pz = g.ax = g.az = 0;
       g.phase += ((g.v * dt) / STRIDE) * Math.PI * 2;
       g.fresh = false;
     }
@@ -453,6 +487,7 @@ export default {
 
       cam.updateMatrixWorld();
       frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+      if (frame % 6 === 0) keepApart();
       near.n = far.n = 0;
       for (const g of groups) {
         step(g, dt);
@@ -538,6 +573,7 @@ vec3 pplColor() {
   if (s < 2.5) return pplUnpack(aCol.z);
   if (s < 3.5) return pplUnpack(aCol.w);
   if (s < 4.5) return vec3(0.022, 0.02, 0.02);                              // shoes
+  if (s > 6.5) return pplUnpack(aCol.z) * vec3(0.55, 0.3, 0.3);                // lips
   vec3 dye = 0.5 + 0.5 * cos(6.2831 * (fract(aAnim.w) + vec3(0.0, 0.33, 0.67)));
   return s < 5.5 ? mix(vec3(0.05), dye * 0.3, 0.45) : mix(vec3(0.25), dye * 0.5, 0.6); // bag, hat
 }
@@ -572,6 +608,13 @@ function bodyGeometry(THREE, fine) {
     loft([[1.6, 0.062, 0.05, 0, -0.05], [1.66, 0.09, 0.086, 0, -0.022], [1.72, 0.09, 0.098, 0, -0.008], [1.77, 0.066, 0.075, 0, -0.004], [1.8, E, E]], S, 5, 3);
     loft([[1.42, 0.07, 0.03, 0, -0.095], [1.5, 0.086, 0.045, 0, -0.08], [1.62, 0.092, 0.07, 0, -0.045], [1.7, 0.07, 0.06, 0, -0.04]], S, 5, 3, F_LONG);
     loft([[1.67, 0.096, 0.112, 0, -0.002], [1.71, 0.098, 0.114, 0, -0.002], [1.78, 0.075, 0.085, 0, -0.01], [1.83, E, E, 0, -0.015]], S, 5, 6, F_HAT);
+    // Face: eyes, brows, nose, mouth.
+    for (const side of [1, -1]) {
+      loft([[1.646, 0.009, 0.006, side * 0.031, 0.099], [1.66, 0.009, 0.006, side * 0.031, 0.1]], 4, 5, 4);
+      loft([[1.676, 0.018, 0.006, side * 0.031, 0.098], [1.682, 0.016, 0.006, side * 0.031, 0.097]], 4, 5, 3);
+    }
+    loft([[1.612, 0.013, 0.02, 0, 0.103], [1.62, 0.013, 0.022, 0, 0.106], [1.665, 0.006, 0.01, 0, 0.1]], 5, 5, 2);
+    loft([[1.587, 0.02, 0.006, 0, 0.09], [1.593, 0.022, 0.006, 0, 0.0945]], 4, 5, 7);
   } else {
     loft([[1.63, 0.092, 0.08, 0, -0.03], [1.73, 0.09, 0.095, 0, -0.01], [1.8, E, E]], S, 5, 3);
     loft([[1.67, 0.1, 0.112], [1.83, E, E]], S, 5, 6, F_HAT);
@@ -587,7 +630,7 @@ function bodyGeometry(THREE, fine) {
       : [[0, 0.05, 0.13, lx, 0.045], [0.1, 0.045, 0.06, lx, 0]], L, side > 0 ? 1 : 2, 4);
     // Sleeve, hand.
     loft(fine
-      ? [[0.9, 0.034, 0.038, ax], [1.08, 0.042, 0.045, ax], [1.15, 0.043, 0.047, ax], [1.22, 0.046, 0.05, ax], [1.38, 0.054, 0.062, ax - side * 0.012], [1.45, 0.03, 0.035, ax - side * 0.04]]
+      ? [[0.9, 0.034, 0.038, ax], [1.08, 0.042, 0.045, ax], [1.15, 0.043, 0.047, ax], [1.22, 0.046, 0.05, ax], [1.35, 0.052, 0.06, ax - side * 0.008], [1.41, 0.044, 0.052, ax - side * 0.03], [1.44, E, E, ax - side * 0.06]]
       : [[0.88, 0.035, 0.04, ax], [1.15, 0.045, 0.048, ax], [1.44, 0.045, 0.055, ax - side * 0.02]], L, side > 0 ? 3 : 4, 0);
     if (fine) loft([[0.79, E, E, ax, 0.01], [0.81, 0.022, 0.034, ax, 0.008], [0.87, 0.026, 0.036, ax, 0.004], [0.92, 0.022, 0.024, ax]], 6, side > 0 ? 3 : 4, 2);
   }
