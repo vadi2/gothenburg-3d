@@ -1,0 +1,90 @@
+// Draws square map tiles from packed city data. No DOM and no three.js: runs in the map worker,
+// or on the page in browsers without OffscreenCanvas.
+import { KINDS, FIRST_LINE } from './kinds.js';
+
+export const TILE_PX = 512;
+/** Tile pixels per metre, sharpest first. */
+export const SCALES = [2, 1, 0.5, 0.25, 0.125];
+
+const CELL = 256; // metres; the sharpest tile covers exactly one cell
+export const LAND = '#e9e3d6';
+const COLOR = {
+  green: '#c1d5a4', plaza: '#f1e8d4', water: '#86b6d1', building: '#d2c8b8', stream: '#86b6d1',
+  path: '#f8f4eb', cycleway: '#7fb79a', road: '#ffffff', main: '#f7d27c', rail: '#8a6f78',
+};
+const CASING = { road: '#cfc5b3', main: '#c9a24a' };
+// Thinnest line, in tile pixels, and the coarsest scale each kind is still drawn at.
+const MIN_PX = { stream: 1, path: 0.7, cycleway: 1, road: 0.8, main: 1.8, rail: 0.9 };
+const FROM_SCALE = { building: 0.25, path: 0.5, cycleway: 0.5, rail: 0.25 };
+
+export function createTileRenderer(city) {
+  const { xz, ringAt, shapeAt, kind, width } = city;
+  const cells = new Map();
+  const key = (i, j) => (i + 512) * 1024 + (j + 512);
+  for (let s = 0; s < kind.length; s++) {
+    // The first ring is the outline, so it bounds the shape.
+    let minx = Infinity, minz = Infinity, maxx = -Infinity, maxz = -Infinity;
+    for (let p = ringAt[shapeAt[s]], e = ringAt[shapeAt[s] + 1]; p < e; p += 2) {
+      const x = xz[p], z = xz[p + 1];
+      if (x < minx) minx = x; if (x > maxx) maxx = x;
+      if (z < minz) minz = z; if (z > maxz) maxz = z;
+    }
+    const pad = width[s] / 2 + 4;
+    for (let i = Math.floor((minx - pad) / CELL); i <= Math.floor((maxx + pad) / CELL); i++)
+      for (let j = Math.floor((minz - pad) / CELL); j <= Math.floor((maxz + pad) / CELL); j++) {
+        const k = key(i, j), c = cells.get(k);
+        if (c) c.push(s); else cells.set(k, [s]);
+      }
+  }
+  const stamp = new Uint32Array(kind.length);
+  let tick = 0;
+
+  return function render(canvas, scale, i, j) {
+    canvas.width = canvas.height = TILE_PX;
+    const g = canvas.getContext('2d', { alpha: false });
+    g.fillStyle = LAND;
+    g.fillRect(0, 0, TILE_PX, TILE_PX);
+
+    const lists = KINDS.map(() => []);
+    const n = TILE_PX / scale / CELL;
+    tick++;
+    for (let a = i * n; a < (i + 1) * n; a++)
+      for (let b = j * n; b < (j + 1) * n; b++)
+        for (const s of cells.get(key(a, b)) ?? []) if (stamp[s] !== tick) { stamp[s] = tick; lists[kind[s]].push(s); }
+
+    g.setTransform(scale, 0, 0, scale, -i * TILE_PX, -j * TILE_PX);
+    g.lineCap = g.lineJoin = 'round';
+    const trace = (r) => {
+      let p = ringAt[r];
+      const e = ringAt[r + 1];
+      g.moveTo(xz[p], xz[p + 1]);
+      for (p += 2; p < e; p += 2) g.lineTo(xz[p], xz[p + 1]);
+    };
+    const stroke = (list, color, minPx, extraPx = 0) => {
+      const byWidth = new Map();
+      for (const s of list) {
+        const w = Math.max(width[s], minPx / scale), same = byWidth.get(w);
+        if (same) same.push(s); else byWidth.set(w, [s]);
+      }
+      g.strokeStyle = color;
+      for (const [w, same] of byWidth) {
+        g.lineWidth = w + extraPx / scale;
+        g.beginPath();
+        for (const s of same) trace(shapeAt[s]);
+        g.stroke();
+      }
+    };
+    const shown = (k) => scale >= (FROM_SCALE[KINDS[k]] ?? 0);
+    for (let k = 0; k < FIRST_LINE; k++) {
+      if (!shown(k)) continue;
+      g.fillStyle = COLOR[KINDS[k]];
+      for (const s of lists[k]) {
+        g.beginPath();
+        for (let r = shapeAt[s]; r < shapeAt[s + 1]; r++) { trace(r); g.closePath(); }
+        g.fill('evenodd');
+      }
+    }
+    if (scale >= 0.5) KINDS.forEach((name, k) => { if (CASING[name]) stroke(lists[k], CASING[name], MIN_PX[name], 1.5); });
+    for (let k = FIRST_LINE; k < KINDS.length; k++) if (shown(k)) stroke(lists[k], COLOR[KINDS[k]], MIN_PX[KINDS[k]]);
+  };
+}
