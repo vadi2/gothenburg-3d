@@ -82,6 +82,17 @@ try {
   const brake = await page.evaluate(async () => { let seen = false; __game.player.autopilot = { throttle: -1 }; for (let i = 0; i < 20; i++) { await new Promise((r) => setTimeout(r, 25)); seen ||= __game.ctx.audio.state.braking; } return seen; });
   check(brake, 'braking is heard');
 
+  const crash = await page.evaluate(async () => { // a wall across the way, then one along it
+    const { ctx, player } = __game, a = ctx.audio, x = player.position.x, z = player.position.z, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const real = ctx.blockedAt; let bump = a.played.bumps, scrape = a.played.scrapes;
+    ctx.blockedAt = (px, pz) => (pz > z + 9 ? { kind: 'building' } : null);
+    player.spawn(x, z, 0); player.autopilot = { throttle: 1 }; await wait(2600); bump = a.played.bumps - bump;
+    ctx.blockedAt = (px) => (px > x + 1 ? { kind: 'building' } : null);
+    player.spawn(x, z, 0.25); await wait(2500); scrape = a.played.scrapes - scrape;
+    ctx.blockedAt = real; return { bump, scrape };
+  });
+  check(crash.bump > 0 && crash.bump < 6 && crash.scrape > 0, 'hitting and scraping a wall', JSON.stringify(crash));
+
   const square = await ride(page, 0, 0, still, 1800);
   const park = await ride(page, -1650, 2700, still, 1800); // Slottsskogen
   check(park.state.green > square.state.green && park.state.hum < square.state.hum, 'the park is greener and quieter than the square', JSON.stringify([square.state, park.state]));

@@ -20,7 +20,6 @@ import { createSynth } from '../audio/synth.js';
 
 const STORE_ON = 'g3d-sound', STORE_VOLUME = 'g3d-volume';
 const TICKS_PER_METRE = 18 / (2 * Math.PI * 0.34); // 18 freewheel clicks per wheel turn
-const CRUISE = 8.5; // m/s, top speed without sprinting (bike.js)
 
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 const GRAVEL = new Set(['path', 'bridleway', 'track']);
@@ -166,7 +165,7 @@ export default {
 
     // ---------- Per frame
     const last = { speed: 0, bumps: 0, distance: 0, x: 0, z: 0, riding: false };
-    let coasting = false, nextTick = 0, brakeOn = false, kerbAt = 0, railAt = 0, scrapeAt = 0;
+    let nextTick = 0, brakeOn = false, kerbAt = 0, railAt = 0, scrapeAt = 0;
     let prepared = false, fastIn = 0, slowIn = 0, gust = 1, gullIn = rand(4, 9), bellIn = rand(8, 20), birdIn = rand(3, 8);
     let around = { hum: 0, humPan: 0, green: 0, shore: null };
 
@@ -208,22 +207,16 @@ export default {
       const p = ctx.player, speed = p.speed, v = Math.abs(speed);
       const x = p.position.x, z = p.position.z;
       const jumped = !last.riding || p.distance < last.distance || Math.hypot(x - last.x, z - last.z) > 5;
-      const accel = jumped ? 0 : (speed - last.speed) / dt;
 
-      // Hitting things. A dead stop counts as a bump; sliding along a wall loses 10% of the speed every frame.
-      const bumped = !jumped && p.bumps > last.bumps;
-      if (bumped) { synth.crash(clamp01(Math.abs(last.speed) / 10)); played.bumps++; }
-      else if (accel < -14 && v > 1.5 && now > scrapeAt) { scrapeAt = now + 0.18; synth.scrape(clamp01(v / 8)); played.scrapes++; }
+      // Hitting things, or sliding along a wall.
+      if (!jumped && p.bumps > last.bumps) { synth.crash(clamp01(Math.abs(last.speed) / 10)); played.bumps++; }
+      else if (p.wall && v > 1.5 && now > scrapeAt) { scrapeAt = now + rand(0.2, 0.5); synth.scrape(clamp01(v / 8) * rand(0.6, 1)); played.scrapes++; }
 
-      // Braking takes off 9 m/s2. Letting go of sprint does the same down to cruising speed, but is no brake lever.
-      const braking = !bumped && speed > 0.2 && speed < CRUISE - 0.1 && accel < -5 && accel > -14;
-      if (braking || brakeOn) synth.setBrake(braking ? 1 : 0, v);
+      const braking = p.throttle < 0 && speed > 0.2;
+      if (braking || brakeOn) synth.setBrake(braking ? Math.min(1, -p.throttle) : 0, v);
       state.braking = brakeOn = braking;
 
-      // Slowing down means nobody is pedalling. Reading that from the speed works for keyboard, touch and autopilot.
-      if (speed < 0.5 || accel > -0.05) coasting = false;
-      else if (accel < -0.2) coasting = true;
-      state.coasting = coasting;
+      const coasting = state.coasting = p.throttle <= 0 && speed > 0.5; // nobody is pedalling
       if (coasting) {
         const ahead = now + Math.min(0.25, Math.max(0.05, dt * 2.5)); // cover slow frames
         if (nextTick < now) nextTick = now + 0.005;
