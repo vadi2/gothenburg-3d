@@ -20,7 +20,7 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const kit = createKit(THREE);
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide }); // open undersides must still cast solid shadows
     const group = new THREE.Group();
     group.name = 'landmarks-city';
     ctx.scene.add(group);
