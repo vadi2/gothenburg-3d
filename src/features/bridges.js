@@ -32,7 +32,7 @@ export default {
     const { THREE } = ctx;
     const [{ water }, { segments }, meta] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta')]);
     ctx.progress('Building bridges', 0.55);
-    const ground = ctx.heightAt;
+    const ground = ctx.heightAt, t0 = performance.now();
     const shore = buildShore(water, meta.extent_m, ground);
     const { inWater } = shore;
 
@@ -141,8 +141,8 @@ export default {
 
     // ---------- Meshes.
     const surface = new Soup(THREE), structure = new Soup(THREE);
-    const posts = [], columns = [];
-    for (const d of decks) drawDeck(d, surface, structure, posts, ctx, deckAt);
+    const posts = [], whitePosts = [], columns = [];
+    for (const d of decks) drawDeck(d, surface, structure, d.major ? whitePosts : posts, ctx, deckAt);
     const list = groupMajors(majors);
     for (const g of list) {
       supports(g, columns, ground, segments, owned);
@@ -151,22 +151,30 @@ export default {
     const bollards = [];
     drawQuays(shore, structure, bollards, ground, deckAt);
 
+    // The loop already renders behind the loading screen; don't make every later feature pay for drawing this.
+    const group = new THREE.Group();
+    group.name = 'bridges'; group.visible = false;
+    ctx.onUpdate(() => { group.visible = true; });
+    ctx.scene.add(group);
     const flat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     for (const [name, soup] of [['bridge-surface', surface], ['bridge-structure', structure]]) {
       const m = new THREE.Mesh(soup.geometry(), flat);
       m.name = name; m.receiveShadow = true; m.castShadow = soup === structure;
-      ctx.scene.add(m);
+      group.add(m);
     }
-    instances(ctx, 'bridge-posts', new THREE.BoxGeometry(0.07, 1.05, 0.07).translate(0, 0.52, 0), '#39443f', posts);
-    instances(ctx, 'bridge-columns', new THREE.CylinderGeometry(0.5, 0.5, 1, 10).translate(0, 0.5, 0), '#b4b3ac', columns);
-    instances(ctx, 'quay-bollards', new THREE.CylinderGeometry(0.2, 0.15, 0.5, 8).translate(0, 0.25, 0), '#2b2d30', bollards);
+    const post = new THREE.BoxGeometry(0.07, 1.05, 0.07).translate(0, 0.52, 0);
+    instances(ctx, group, 'bridge-posts', post, C.iron, posts);
+    instances(ctx, group, 'bridge-posts-white', post, C.white, whitePosts);
+    instances(ctx, group, 'bridge-columns', new THREE.CylinderGeometry(0.5, 0.5, 1, 10).translate(0, 0.5, 0), '#b4b3ac', columns);
+    instances(ctx, group, 'quay-bollards', new THREE.CylinderGeometry(0.2, 0.15, 0.5, 8).translate(0, 0.25, 0), '#2b2d30', bollards);
 
     ctx.bridges = {
       owns: (s) => owned.has(s), deckAt, inWater,
       list: decks.filter((d) => d.s.br).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: d.major, pts: d.pts })),
     };
+    ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
     ctx.stats.bridgeDecks = decks.length;
-    ctx.stats.bridgeTriangles = (surface.pos.length + structure.pos.length) / 9;
+    ctx.stats.bridgeTriangles = (surface.n + structure.n) * 2;
   },
 };
 
@@ -317,16 +325,28 @@ const C = {
   concrete: '#b4b3ac', granite: '#928c84', granite2: '#a19a90', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a',
 };
 
-/** Triangle soup with per-vertex colour. */
+/** Flat-shaded quads in compact, growing buffers: float positions, byte normals and colours, shared corners. */
 class Soup {
   constructor(THREE) {
-    this.THREE = THREE; this.pos = []; this.col = []; this.rgb = {};
-    for (const k in C) { const c = new THREE.Color(C[k]); this.rgb[k] = [c.r, c.g, c.b]; }
+    this.THREE = THREE; this.n = 0; this.rgb = {};
+    this.pos = new Float32Array(12 * 4096); this.nor = new Int8Array(16 * 4096); this.col = new Uint8Array(16 * 4096);
+    for (const k in C) { const c = new THREE.Color(C[k]); this.rgb[k] = [c.r, c.g, c.b].map((v) => Math.round(v * 255)); }
   }
   quad(ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, colour) {
-    this.pos.push(ax, ay, az, bx, by, bz, cx, cy, cz, ax, ay, az, cx, cy, cz, dx, dy, dz);
+    let i = this.n * 12, j = this.n * 16;
+    if (i === this.pos.length) for (const k of ['pos', 'nor', 'col']) { const o = this[k]; (this[k] = new o.constructor(o.length * 2)).set(o); }
+    const p = this.pos;
+    p[i++] = ax; p[i++] = ay; p[i++] = az; p[i++] = bx; p[i++] = by; p[i++] = bz;
+    p[i++] = cx; p[i++] = cy; p[i++] = cz; p[i++] = dx; p[i++] = dy; p[i] = dz;
+    // Normal from the diagonals.
+    const ux = cx - ax, uy = cy - ay, uz = cz - az, vx = dx - bx, vy = dy - by, vz = dz - bz;
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, s = 127 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
     const [r, g, b] = this.rgb[colour];
-    this.col.push(r, g, b, r, g, b, r, g, b, r, g, b, r, g, b, r, g, b);
+    for (let k = 0; k < 4; k++, j += 4) {
+      this.nor[j] = nx * s; this.nor[j + 1] = ny * s; this.nor[j + 2] = nz * s;
+      this.col[j] = r; this.col[j + 1] = g; this.col[j + 2] = b; this.col[j + 3] = 255;
+    }
+    this.n++;
   }
   /** Upward-facing strip piece between deck samples a and b, from lateral offset l (left) to r. */
   strip(a, b, l, r, y, colour) {
@@ -350,10 +370,14 @@ class Soup {
     this.quad(...c(q, w1, 0), ...c(q, w1, 1), ...c(q, w1, 2), ...c(q, w1, 3), colour);
   }
   geometry() {
-    const g = new this.THREE.BufferGeometry();
-    g.setAttribute('position', new this.THREE.Float32BufferAttribute(this.pos, 3));
-    g.setAttribute('color', new this.THREE.Float32BufferAttribute(this.col, 3));
-    g.computeVertexNormals();
+    const { THREE, n } = this, g = new THREE.BufferGeometry(), index = new Uint32Array(n * 6);
+    for (let q = 0, i = 0, v = 0; q < n; q++, v += 4) {
+      index[i++] = v; index[i++] = v + 1; index[i++] = v + 2; index[i++] = v; index[i++] = v + 2; index[i++] = v + 3;
+    }
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos.slice(0, n * 12), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(this.nor.slice(0, n * 16), 4, true));
+    g.setAttribute('color', new THREE.BufferAttribute(this.col.slice(0, n * 16), 4, true));
+    g.setIndex(new THREE.BufferAttribute(index, 1));
     return g;
   }
 }
@@ -371,7 +395,7 @@ function drawDeck(d, surface, structure, posts, ctx, deckAt) {
     const body = pier ? 'wood' : major ? 'concrete' : 'granite';
     // Just below every surface, so neighbouring decks never z-fight with the filler between them.
     const top = -0.03 - d.lift * 0.5;
-    structure.strip(a, b, q.l, -q.r, top, rail ? 'asphalt' : body);
+    structure.strip(a, b, q.l, -q.r, top, rail ? 'asphalt' : major || pier ? body : colour);
     if (a.h > 1 || b.h > 1) structure.strip(a, b, q.l, -q.r, -thick, body);
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;
@@ -520,7 +544,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt) {
   let run = 0;
   for (const e of shore.edges) {
     if (!e.p.quay || e.g > 4) continue;
-    const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = Math.max(1, Math.round(l / 4));
+    const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = Math.max(1, Math.round(l / 8));
     const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, y = e.g + H;
     for (let k = 0; k < n; k++) {
       const ax = e.ax + dx * k, az = e.az + dz * k, bx = ax + dx, bz = az + dz;
@@ -538,7 +562,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt) {
 }
 
 /** data: flat [x, y, z, heightScale, ...] */
-function instances(ctx, name, geo, colour, data) {
+function instances(ctx, group, name, geo, colour, data) {
   const { THREE } = ctx, n = data.length / 4;
   if (!n) return;
   const im = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: colour }), n);
@@ -548,5 +572,5 @@ function instances(ctx, name, geo, colour, data) {
     im.setMatrixAt(i, m);
   }
   im.name = name; im.castShadow = name === 'bridge-columns'; // thin posts are not worth a shadow pass
-  ctx.scene.add(im);
+  group.add(im);
 }
