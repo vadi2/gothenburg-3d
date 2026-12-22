@@ -7,7 +7,7 @@ import { flatToXZArray, pointInRing } from '../core/geo.js';
 const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
   brick: '#8f4634', brickDark: '#74382b', tile: '#a5523a', copper: '#7fb8a2', ochre: '#e2cc88', trim: '#f1e8d0',
-  bronze: '#4f7566', bronzeDark: '#5b6e62', water: '#5c93ad', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
+  bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', water: '#5c93ad', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
 };
 
 // Overture outlines, world metres [x, z].
@@ -87,9 +87,9 @@ export default {
           const t = (k + 1) / (n + 1), x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
           const nx = (b[1] - a[1]) / len, nz = -(b[0] - a[0]) / len, s = nx * x + nz * z > 0 ? 1 : -1;
           const gate = i === 4 && k === 1; // the gate faces the path on the north-east side
-          p.window(x * 0.965, z * 0.965, nx * s, nz * s, 7.7, 1.1, 1.3, true, C.dark, 0.35);
-          if (gate) p.window(x, z, nx * s, nz * s, 0.2, 3, 3.8, true, C.wood, 0.2);
-          else p.window(x * 0.985, z * 0.985, nx * s, nz * s, 3, 1.3, 1.5, true, C.dark, 0.35);
+          p.window(x * 0.965, z * 0.965, nx * s, nz * s, 7.7, 1.1, 1.3, true, C.dark, 0.35, C.graniteDark);
+          if (gate) p.window(x, z, nx * s, nz * s, 0.2, 3, 3.8, true, C.wood, 0.2, C.graniteDark);
+          else p.window(x * 0.985, z * 0.985, nx * s, nz * s, 3, 1.3, 1.5, true, C.dark, 0.35, C.graniteDark);
         }
       });
       // Lantern and the gilded crown that names the fort.
@@ -115,15 +115,15 @@ export default {
       nave(-32.9, 11.6, -8.2, 10.9, 9.5, 20, 'x');            // nave
       nave(-7, 6.6, 10.9, 19.2, 8.5, 15.5, 'z');              // south transept
       nave(-8.1, 13.6, -35.4, -23, 6, 11.5, 'x');             // low parish wing to the north
-      p.apse(11.6, 1.2, 7.6, 4.6, b, 9, 14, C.brick, C.tile); // choir
+      p.apse(11.6, 1.2, 7.6, 4.6, b, 9, 14, C.brick, C.tile, C.brickDark); // choir
       for (let x = -28; x <= -10; x += 4.5) for (const s of [-1, 1]) {
-        p.window(x, s < 0 ? -8.2 : 10.9, 0, s, 3, 1.3, 4.8, true, C.dark);
+        p.window(x, s < 0 ? -8.2 : 10.9, 0, s, 3, 1.3, 4.8, true, C.glass, 0.06, C.brickDark, 3);
         p.block(x + 1.9, x + 2.6, b, 7.5, s < 0 ? -9.1 : 10.9, s < 0 ? -8.2 : 11.8, C.brickDark); // buttress
       }
-      p.window(-32.9, 1.35, -1, 0, 0.8, 2.6, 4, true, C.wood);
-      p.window(-32.9, 1.35, -1, 0, 8, 2.2, 5.5, true, C.dark);
-      for (const x of [-3.2, 2.8]) p.window(x, 19.2, 0, 1, 2.5, 1.3, 5, true, C.dark);
-      for (let x = -4; x <= 10; x += 3.5) p.window(x, -35.4, 0, -1, 2.2, 1.4, 2, false, C.dark);
+      p.window(-32.9, 1.35, -1, 0, 0.8, 2.6, 4, true, C.wood, 0.06, C.brickDark);
+      p.window(-32.9, 1.35, -1, 0, 8, 2.2, 5.5, true, C.glass, 0.06, C.brickDark, 3);
+      for (const x of [-3.2, 2.8]) p.window(x, 19.2, 0, 1, 2.5, 1.3, 5, true, C.glass, 0.06, C.brickDark, 3);
+      for (let x = -4; x <= 10; x += 3.5) p.window(x, -35.4, 0, -1, 2.2, 1.4, 2, false, C.glass, 0.06, C.brickDark, 3);
       // The heavy square tower: battered brick, belfry openings, stepped copper cap.
       const cx = 0, cz = -16.6, sq = (h) => [[cx - h, cz - h], [cx + h, cz - h], [cx + h, cz + h], [cx - h, cz + h]];
       p.walls(sq(6.5), b, 1.2, C.graniteDark);
@@ -134,9 +134,9 @@ export default {
       p.walls(sq(3.5), 45.5, 50, C.brick);
       p.roof(sq(3.9), 50, 57, C.copper, 0);
       for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        for (const o of [-2.9, 0, 2.9]) p.window(cx + nx * 5.75 + nz * o, cz + nz * 5.75 + nx * o, nx, nz, 32.4, 1.5, 6, true, C.dark, 0.12);
-        for (const y of [15, 23]) p.window(cx + nx * 6.05 + nz * 0, cz + nz * 6.05, nx, nz, y, 0.9, 2.6, true, C.dark, 0.12);
-        for (const o of [-1.4, 1.4]) p.window(cx + nx * 3.5 + nz * o, cz + nz * 3.5 + nx * o, nx, nz, 46.8, 1, 2.2, true, C.dark);
+        for (const o of [-2.9, 0, 2.9]) p.window(cx + nx * 5.75 + nz * o, cz + nz * 5.75 + nx * o, nx, nz, 32.4, 1.5, 6, true, C.dark, 0.12, C.brickDark);
+        for (const y of [15, 23]) p.window(cx + nx * 6.05 + nz * 0, cz + nz * 6.05, nx, nz, y, 0.9, 2.6, true, C.dark, 0.12, C.brickDark);
+        for (const o of [-1.4, 1.4]) p.window(cx + nx * 3.5 + nz * o, cz + nz * 3.5 + nx * o, nx, nz, 46.8, 1, 2.2, true, C.glass, 0.06, C.brickDark, 3);
       }
       p.box(0.16, 3, 0.16, C.gold, cx, 58.3, cz); p.box(1.2, 0.16, 0.16, C.gold, cx, 58.6, cz);
       p.ball(0.35, C.gold, cx, 57, cz); p.box(0.8, 0.5, 0.1, C.gold, cx, 59.8, cz); // cross and weathercock
@@ -149,22 +149,22 @@ export default {
       p.gable(6.9, 43, -11.9, 12.5, 0.9, 13.5, 18, 'x', C.ochre, C.slate);
       p.block(16.1, 30.6, b, 0.9, -20.7, 20.7, C.granite);
       p.gable(16.2, 30.5, -20.5, 20.5, 0.9, 13, 17.5, 'z', C.ochre, C.slate);
-      p.apse(43, 0.3, 12.2, 9.6, b, 13.5, 17.6, C.ochre, C.slate);
+      p.apse(43, 0.3, 12.2, 9.6, b, 13.5, 17.6, C.ochre, C.slate, C.trim);
       p.block(-5.9, 6.9, 0.9, 17.7, -11.9, 12.5, C.ochre);
       p.block(-6.2, 7.2, 17.7, 18.5, -12.2, 12.8, C.trim);
-      for (const x of [10.5, 34.5, 39]) for (const s of [-1, 1]) p.window(x, s < 0 ? -11.9 : 12.5, 0, s, 4, 1.9, 6.8, true, C.dark);
+      for (const x of [10.5, 34.5, 39]) for (const s of [-1, 1]) p.window(x, s < 0 ? -11.9 : 12.5, 0, s, 4, 1.9, 6.8, true, C.glass, 0.06, C.trim, 4);
       for (const s of [-1, 1]) {
-        for (const x of [19.2, 27.5]) p.window(x, s * 20.5, 0, s, 4, 1.7, 6, true, C.dark);
-        p.window(23.35, s * 20.5, 0, s, 0.9, 2.6, 4.2, true, C.wood);
-        p.window(23.35, s * 20.5, 0, s, 7, 2, 4.5, true, C.dark);
+        for (const x of [19.2, 27.5]) p.window(x, s * 20.5, 0, s, 4, 1.7, 6, true, C.glass, 0.06, C.trim, 4);
+        p.window(23.35, s * 20.5, 0, s, 0.9, 2.6, 4.2, true, C.wood, 0.06, C.trim);
+        p.window(23.35, s * 20.5, 0, s, 7, 2, 4.5, true, C.glass, 0.06, C.trim, 4);
       }
       // West portal: four sandstone columns under a pediment.
       for (const z of [-3.6, -1.7, 2.3, 4.2]) { p.cyl(0.42, 0.52, 8, 10, C.trim, -7.4, 4.9, z); p.box(1.2, 0.5, 1.2, C.trim, -7.4, 9.1, z); }
       p.block(-8.4, -5.9, b, 0.9, -5, 5.6, C.granite);
       p.block(-8.2, -5.9, 9.3, 10.4, -4.7, 5.3, C.trim);
       p.gable(-8.2, -5.9, -4.7, 5.3, 10.3, 10.4, 12.6, 'x', C.trim, C.slate);
-      p.window(-5.9, 0.3, -1, 0, 0.9, 2.8, 5.4, true, C.wood);
-      for (const z of [-8.4, 9]) { p.window(-5.9, z, -1, 0, 3.4, 1.8, 6, true, C.dark); p.window(-5.9, z, -1, 0, 12.4, 1.8, 2.6, false, C.dark); }
+      p.window(-5.9, 0.3, -1, 0, 0.9, 2.8, 5.4, true, C.wood, 0.06, C.trim);
+      for (const z of [-8.4, 9]) { p.window(-5.9, z, -1, 0, 3.4, 1.8, 6, true, C.glass, 0.06, C.trim, 4); p.window(-5.9, z, -1, 0, 12.4, 1.8, 2.6, false, C.glass, 0.06, C.trim, 4); }
       // Tower: square yellow-brick shaft, clocks, copper dome, lantern, gilded cross.
       const cx = 0.5, cz = 0.3;
       p.block(-5.6, 6.6, 18.5, 29.2, -5.5, 6.1, C.ochre);
@@ -174,7 +174,7 @@ export default {
       p.lathe(dome, 8, C.copper, cx, 30.2, cz);
       for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const hx = nx ? 6.1 : 0, hz = nz ? 5.8 : 0, x = cx + nx * hx, z = cz + nz * hz;
-        p.window(x, z, nx, nz, 19.4, 2.2, 5, true, C.dark);
+        p.window(x, z, nx, nz, 19.4, 2.2, 5, true, C.glass, 0.06, C.trim, 4);
         p.disc(1.35, C.trim, x, 27.2, z, nx, nz, 0.12); p.disc(1.12, C.dark, x, 27.2, z, nx, nz, 0.17);
         const along = (o, y, w, h) => p.box(nx ? 0.05 : w, h, nx ? w : 0.05, C.gold, x + nx * 0.2 + nz * o, y, z + nz * 0.2 + nx * o);
         along(0, 27.6, 0.12, 0.95); along(0.3, 27.2, 0.7, 0.12);
@@ -193,19 +193,27 @@ export default {
       p.cyl(1.35, 1.7, 1.5 + drop, 12, C.graniteDark, 0, (1.5 - drop) / 2, 0);
       p.cyl(1.5, 1.4, 0.3, 12, C.granite, 0, 1.6, 0);
       const f = p.figure(3.85, 0, 1.75, 0, C.bronze); // ~7 m tall, body units ~1.8 m
-      f.limb([-0.12, 0.05, 0.02], [-0.13, 0.48, 0.03], 0.055, 0.075); f.limb([-0.13, 0.48, 0.03], [-0.1, 0.93, 0], 0.08, 0.115);
-      f.limb([0.17, 0.05, 0.1], [0.15, 0.48, 0.11], 0.055, 0.075); f.limb([0.15, 0.48, 0.11], [0.1, 0.93, 0], 0.08, 0.115);
-      f.limb([-0.12, 0.04, -0.03], [-0.14, 0.03, 0.17], 0.05, 0.04); f.limb([0.17, 0.04, 0.05], [0.21, 0.03, 0.25], 0.05, 0.04);
-      f.limb([0, 0.92, 0], [0, 1.12, 0], 0.17, 0.15); f.limb([0, 1.12, 0], [0, 1.38, 0.01], 0.15, 0.2);
-      f.limb([-0.2, 1.42, 0], [0.2, 1.42, 0], 0.085, 0.085); f.limb([0, 1.42, 0], [0, 1.55, 0.01], 0.07, 0.06);
-      f.ball(0.108, 0, 1.63, 0.02); f.ball(0.115, 0, 1.67, -0.02);                 // head and thick hair
-      f.limb([0, 1.57, 0.08], [0, 1.45, 0.12], 0.07, 0.03);                         // beard
-      // One arm lifts a big thrashing fish, the other carries a shell bowl.
-      f.limb([-0.23, 1.42, 0], [-0.47, 1.3, 0.06], 0.07, 0.055); f.limb([-0.47, 1.3, 0.06], [-0.6, 1.5, 0.16], 0.055, 0.042);
-      f.limb([-0.6, 1.02, 0.16], [-0.6, 1.5, 0.19], 0.045, 0.1); f.limb([-0.6, 1.5, 0.19], [-0.62, 1.78, 0.17], 0.1, 0.05);
-      f.limb([-0.6, 1.02, 0.16], [-0.5, 0.86, 0.14], 0.035, 0.07); f.limb([-0.6, 1.02, 0.16], [-0.72, 0.88, 0.16], 0.035, 0.07);
-      f.limb([0.23, 1.42, 0], [0.4, 1.17, -0.02], 0.07, 0.055); f.limb([0.4, 1.17, -0.02], [0.47, 1.18, 0.24], 0.055, 0.042);
-      f.rod([0.47, 1.19, 0.28], [0.47, 1.31, 0.28], 0.05, 0.19);
+      f.loft([[-0.09, 0.97, 0, 0.09, 0.1], [-0.115, 0.8, 0.01, 0.105, 0.12], [-0.13, 0.5, 0.025, 0.06, 0.068], [-0.14, 0.36, -0.005, 0.066, 0.076], [-0.135, 0.1, 0, 0.036, 0.045], [-0.135, 0.02, 0, 0.04, 0.05]]);
+      f.loft([[0.09, 0.97, 0, 0.09, 0.1], [0.125, 0.8, 0.05, 0.105, 0.12], [0.16, 0.5, 0.12, 0.06, 0.068], [0.175, 0.36, 0.08, 0.066, 0.076], [0.18, 0.1, 0.06, 0.036, 0.045], [0.18, 0.02, 0.06, 0.04, 0.05]]); // the relaxed leg
+      f.loft([[-0.135, 0.035, -0.06, 0.035, 0.035], [-0.145, 0.045, 0.05, 0.045, 0.045], [-0.16, 0.02, 0.19, 0.055, 0.02]], 'y');
+      f.loft([[0.18, 0.035, 0, 0.035, 0.035], [0.2, 0.045, 0.11, 0.045, 0.045], [0.235, 0.02, 0.24, 0.055, 0.02]], 'y');
+      f.loft([[0, 0.85, 0.01, 0.09, 0.08], [0, 0.94, 0, 0.17, 0.12], [0, 1.08, 0.01, 0.165, 0.112], [0, 1.2, 0.01, 0.195, 0.125], [0, 1.34, 0.01, 0.235, 0.145], [0, 1.45, 0, 0.17, 0.095], [0, 1.5, 0.01, 0.085, 0.08], [0, 1.58, 0.02, 0.075, 0.075]]);
+      f.loft([[0, 1.54, 0.04, 0.05, 0.06], [0, 1.6, 0.03, 0.08, 0.092], [0, 1.69, 0.02, 0.088, 0.1], [0, 1.76, 0, 0.06, 0.07]]);
+      f.loft([[0, 1.685, 0.115, 0.012, 0.012], [0, 1.635, 0.14, 0.02, 0.018], [0, 1.62, 0.12, 0.018, 0.018]]); // nose
+      f.loft([[0, 1.625, 0.085, 0.082, 0.045], [0, 1.54, 0.12, 0.085, 0.055], [0.01, 1.41, 0.155, 0.03, 0.025]]);    // beard
+      for (let i = 0; i < 9; i++) { const g = Math.PI * (0.02 + i / 8.3); f.ball(0.042, Math.cos(g) * 0.092, 1.68 - (i % 2) * 0.04, 0.03 - Math.sin(g) * 0.1); if (i % 2) f.ball(0.045, Math.cos(g) * 0.06, 1.76, 0.02 - Math.sin(g) * 0.05); } // curls
+      f.ball(0.05, 0, 1.765, 0.05);
+      // One hand grips a big thrashing fish, the other holds out a shell bowl.
+      f.loft([[-0.13, 1.42, 0, 0.06, 0.06], [-0.25, 1.42, 0, 0.1, 0.1], [-0.36, 1.35, 0.02, 0.07, 0.072], [-0.46, 1.28, 0.06, 0.045, 0.045]], 'z');
+      f.loft([[-0.45, 1.27, 0.05, 0.042, 0.042], [-0.51, 1.37, 0.09, 0.05, 0.05], [-0.57, 1.5, 0.13, 0.03, 0.03]]);
+      f.ball(0.048, -0.6, 1.53, 0.15);
+      f.loft([[-0.55, 0.98, 0.17, 0.025, 0.018], [-0.64, 1.13, 0.2, 0.07, 0.045], [-0.67, 1.33, 0.21, 0.105, 0.065], [-0.61, 1.55, 0.21, 0.1, 0.065], [-0.6, 1.72, 0.19, 0.085, 0.058], [-0.67, 1.86, 0.17, 0.04, 0.03]]);
+      f.fin([-0.55, 1.0, 0.17], [-0.36, 0.9, 0.2], [-0.45, 0.8, 0.13], [-0.52, 0.89, 0.17]); f.fin([-0.55, 1.0, 0.17], [-0.52, 0.89, 0.17], [-0.6, 0.74, 0.13], [-0.68, 0.85, 0.2]); // tail
+      f.fin([-0.7, 1.6, 0.19], [-0.86, 1.55, 0.2], [-0.88, 1.35, 0.2], [-0.76, 1.22, 0.2]); f.fin([-0.54, 1.4, 0.26], [-0.47, 1.36, 0.36], [-0.5, 1.22, 0.37], [-0.56, 1.3, 0.26]);
+      f.loft([[0.13, 1.42, 0, 0.06, 0.06], [0.25, 1.41, 0, 0.1, 0.1], [0.33, 1.29, -0.01, 0.07, 0.072], [0.39, 1.15, -0.02, 0.045, 0.045]]);
+      f.loft([[0.385, 1.15, -0.04, 0.042, 0.042], [0.42, 1.15, 0.07, 0.05, 0.05], [0.46, 1.18, 0.22, 0.03, 0.03]], 'y');
+      f.ball(0.05, 0.47, 1.18, 0.26);
+      f.bowl([[0.02, 0], [0.12, 0.025], [0.2, 0.11], [0.185, 0.115], [0.1, 0.05], [0, 0.035]], 0.47, 1.21, 0.28);
     }
 
     // ---------------------------------------------------------------- Gustaf II Adolf
@@ -226,8 +234,8 @@ export default {
       f.rod([0, 1.43, 0], [0, 1.49, 0], 0.22, 0.12); f.ball(0.105, 0, 1.6, 0.02);                      // collar, head
       f.limb([0, 1.55, 0.09], [0, 1.45, 0.12], 0.045, 0.012);                                            // pointed beard
       f.rod([0, 1.665, 0], [0, 1.69, 0], 0.25, 0.25); f.rod([0, 1.68, 0], [0, 1.83, 0], 0.13, 0.105);  // broad hat
-      f.limb([0.12, 1.73, 0], [0.24, 1.8, -0.16], 0.05, 0.025);                                          // plume
-      f.limb([0.05, 1.4, -0.14], [0.08, 0.5, -0.2], 0.17, 0.2);                                         // cloak
+      f.loft([[0.1, 1.72, 0.06, 0.02, 0.03], [0.15, 1.8, -0.03, 0.035, 0.055], [0.16, 1.8, -0.17, 0.035, 0.055], [0.13, 1.68, -0.29, 0.015, 0.02]], 'x'); // plume
+      f.loft([[0, 1.46, -0.03, 0.13, 0.06], [0.02, 1.3, -0.1, 0.235, 0.085], [0.05, 0.95, -0.17, 0.25, 0.09], [0.08, 0.5, -0.22, 0.32, 0.1]]); // cloak
       // Right arm points at the ground: "here the city shall lie". Left hand rests on the sword.
       f.limb([-0.22, 1.38, 0], [-0.36, 1.16, 0.14], 0.085, 0.07); f.limb([-0.36, 1.16, 0.14], [-0.42, 0.96, 0.4], 0.07, 0.045);
       f.limb([-0.42, 0.96, 0.4], [-0.43, 0.88, 0.5], 0.03, 0.015);
@@ -312,10 +320,10 @@ function createKit(THREE) {
         chunks.push([size, a, g.attributes.normal.array, color.r, color.g, color.b]);
         size += a.length;
       },
-      tris(list, hex) {
+      tris(list, hex, matrix = null) {
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(list, 3));
-        p.add(g, hex, null, true);
+        p.add(g, hex, matrix, true);
       },
       box(w, h, d, hex, x, y, z) { p.add(new THREE.BoxGeometry(w, h, d), hex, at(x, y, z)); },
       block(x0, x1, y0, y1, z0, z1, hex) { p.box(x1 - x0, y1 - y0, z1 - z0, hex, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); },
@@ -339,18 +347,16 @@ function createKit(THREE) {
           const a = ring[i], b = ring[k], c = topRing[k], d = topRing[i];
           const A = [a[0], y0, a[1]], B = [b[0], y0, b[1]], T = [c[0], y1, c[1]], D = [d[0], y1, d[1]];
           if (s < 0) out.push(...A, ...B, ...T, ...A, ...T, ...D); else out.push(...B, ...A, ...D, ...B, ...D, ...T);
+          // Closed ends: overhangs need an underside, ledges a top.
+          if (i > 0 && k > 0) { const O = [ring[0][0], y0, ring[0][1]], Q = [topRing[0][0], y1, topRing[0][1]]; if (s < 0) out.push(...O, ...B, ...A, ...Q, ...D, ...T); else out.push(...O, ...A, ...B, ...Q, ...T, ...D); }
         }
         p.tris(out, hex);
       },
-      /** Hipped roof over a convex ring, shrinking to `top` (0..1) of its size, with a cap. */
+      /** Hipped roof over a convex ring, shrinking to `top` (0..1) of its size. */
       roof(ring, y0, y1, hex, top = 0) {
         const cx = ring.reduce((n, v) => n + v[0], 0) / ring.length, cz = ring.reduce((n, v) => n + v[1], 0) / ring.length;
         const up = ring.map(([x, z]) => [cx + (x - cx) * top, cz + (z - cz) * top]);
         p.walls(ring, y0, y1, hex, up);
-        if (!top) return;
-        const out = [], s = winding(ring);
-        up.forEach((a, i) => { const b = up[(i + 1) % up.length], [q, r] = s < 0 ? [a, b] : [b, a]; out.push(q[0], y1, q[1], r[0], y1, r[1], cx, y1, cz); });
-        p.tris(out, hex);
       },
       /** Rectangular hall with a pitched roof; ridge runs along 'x' or 'z'. */
       gable(x0, x1, z0, z1, y0, eave, ridge, along, wall, roofHex) {
@@ -360,40 +366,92 @@ function createKit(THREE) {
         const tri = (a, b, c) => (X ? [...a, ...b, ...c] : [...a, ...c, ...b]);
         p.tris([...tri(P(u0, eave, v0), P(u0, eave, v1), P(u0, ridge, vm)), ...tri(P(u1, eave, v1), P(u1, eave, v0), P(u1, ridge, vm))], wall);
         const o = 0.4, drop = (o * (ridge - eave)) / (vm - v0), a = u0 - o, b = u1 + o, e = eave - drop + 0.12, t = ridge + 0.12; // small overhang
+        const both = (i, j, k) => [...tri(i, j, k), ...tri(i, k, j)]; // seen from below too, at the overhang
         p.tris([
-          ...tri(P(a, e, v1 + o), P(b, e, v1 + o), P(b, t, vm)), ...tri(P(a, e, v1 + o), P(b, t, vm), P(a, t, vm)),
-          ...tri(P(b, e, v0 - o), P(a, e, v0 - o), P(a, t, vm)), ...tri(P(b, e, v0 - o), P(a, t, vm), P(b, t, vm)),
+          ...both(P(a, e, v1 + o), P(b, e, v1 + o), P(b, t, vm)), ...both(P(a, e, v1 + o), P(b, t, vm), P(a, t, vm)),
+          ...both(P(b, e, v0 - o), P(a, e, v0 - o), P(a, t, vm)), ...both(P(b, e, v0 - o), P(a, t, vm), P(b, t, vm)),
         ], roofHex);
       },
       /** Half-elliptical choir bulging towards +x from (x, z), with a half-cone roof. */
-      apse(x, z, rz, rx, y0, eave, top, wall, roofHex) {
+      apse(x, z, rz, rx, y0, eave, top, wall, roofHex, frame) {
         const n = 7, w = [], r = [], pt = (i, k) => { const a = -Math.PI / 2 + (i / n) * Math.PI; return [x + Math.cos(a) * rx * k, z + Math.sin(a) * rz * k]; };
         for (let i = 0; i < n; i++) {
           const a = pt(i, 1), b = pt(i + 1, 1), c = pt(i, 1.04), d = pt(i + 1, 1.04);
           w.push(b[0], y0, b[1], a[0], y0, a[1], a[0], eave, a[1], b[0], y0, b[1], a[0], eave, a[1], b[0], eave, b[1]);
-          r.push(d[0], eave, d[1], c[0], eave, c[1], x, top, z);
+          r.push(d[0], eave, d[1], c[0], eave, c[1], x, top, z, c[0], eave, c[1], d[0], eave, d[1], x, eave, z);
           const m = pt(i + 0.5, 0.985), l = Math.hypot(m[0] - x, m[1] - z);
-          if (i % 2) p.window(m[0], m[1], (m[0] - x) / l, (m[1] - z) / l, eave * 0.32, 1.3, eave * 0.42, true, C.dark, 0.15);
+          if (i % 2) p.window(m[0], m[1], (m[0] - x) / l, (m[1] - z) / l, eave * 0.32, 1.3, eave * 0.42, true, C.glass, 0.15, frame, 3);
         }
         p.tris(w, wall); p.tris(r, roofHex);
       },
       /** Opening panel standing `out` metres proud of a wall point, facing (nx, nz). y = sill. */
-      window(x, z, nx, nz, y, w, h, arched, hex, out = 0.06) {
+      window(x, z, nx, nz, y, w, h, arched, hex, out = 0.06, frame = null, bars = 0) {
         const s = new THREE.Shape(), hw = w / 2;
         s.moveTo(-hw, 0); s.lineTo(hw, 0);
         if (arched) { s.lineTo(hw, h - hw); s.absarc(0, h - hw, hw, 0, Math.PI, false); } else { s.lineTo(hw, h); s.lineTo(-hw, h); }
         s.closePath();
         p.add(new THREE.ShapeGeometry(s, 5), hex, at(x + nx * out, y, z + nz * out).multiply(new THREE.Matrix4().makeRotationY(Math.atan2(nx, nz))));
+        if (!frame) return;
+        // Raised surround (front, reveal, outer edge) and flat glazing bars.
+        const put = at(x + nx * out, y, z + nz * out).multiply(new THREE.Matrix4().makeRotationY(Math.atan2(nx, nz)));
+        const F = 0.24, D = 0.16, line = (e) => {
+          const l = [[hw + e, -e]];
+          if (arched) for (let i = 0; i <= 6; i++) { const q = (i / 6) * Math.PI; l.push([Math.cos(q) * (hw + e), h - hw + Math.sin(q) * (hw + e)]); } else l.push([hw + e, h + e], [-hw - e, h + e]);
+          return [...l, [-hw - e, -e], l[0]];
+        };
+        const inn = line(0), ext = line(F), t = [], quad = (a, b, c, d) => t.push(...a, ...b, ...c, ...a, ...c, ...d);
+        for (let i = 0; i + 1 < inn.length; i++) {
+          const [a, b, c, d] = [inn[i], inn[i + 1], ext[i + 1], ext[i]];
+          quad([...d, D], [...c, D], [...b, D], [...a, D]);
+          quad([...a, D], [...b, D], [...b, 0], [...a, 0]);
+          quad([...d, -0.5], [...c, -0.5], [...c, D], [...d, D]); // rooted in the wall, which may lean back
+        }
+        p.tris(t, frame, put);
+        if (!bars) return;
+        const g = [], bar = (x0, x1, y0, y1) => quad2(g, x0, x1, y0, y1, 0.04);
+        bar(-0.05, 0.05, 0, h - 0.02);
+        for (let i = 1; i <= bars; i++) { const v = ((h - (arched ? hw : 0)) * i) / (bars + (arched ? 0 : 1)); bar(-hw, hw, v - 0.05, v + 0.05); }
+        p.tris(g, frame, put);
       },
       disc(r, hex, x, y, z, nx, nz, out) {
         p.add(new THREE.CircleGeometry(r, 20), hex, at(x + nx * out, y, z + nz * out).multiply(new THREE.Matrix4().makeRotationY(Math.atan2(nx, nz))));
+      },
+      /** Smooth organic tube through [x, y, z, ru, rv] sections; `ref` is the axis that rv points along. */
+      loft(sections, hex, ref = 'z', sides = 10) {
+        const V = (q) => new THREE.Vector3(...q), pts = sections.map(V), curve = new THREE.CatmullRomCurve3(pts), n = (pts.length - 1) * 3;
+        const R = V(ref === 'z' ? [0, 0, 1] : ref === 'y' ? [0, 1, 0] : [1, 0, 0]), pos = [], idx = [], c = new THREE.Vector3();
+        const cap = (q) => pos.push(q.x, q.y, q.z);
+        for (let i = 0; i <= n; i++) {
+          const t = i / n, f = t * (pts.length - 1), k = Math.min(Math.floor(f), pts.length - 2), w = f - k, e = w * w * (3 - 2 * w);
+          const ru = sections[k][3] + (sections[k + 1][3] - sections[k][3]) * e, rv = sections[k][4] + (sections[k + 1][4] - sections[k][4]) * e;
+          const T = curve.getTangent(t), U = T.clone().cross(R).normalize(), W = U.clone().cross(T);
+          curve.getPoint(t, c);
+          if (!i) cap(c.clone().addScaledVector(T, -Math.min(ru, rv) * 0.5));
+          for (let j = 0; j < sides; j++) { const q = (j / sides) * Math.PI * 2; cap(c.clone().addScaledVector(U, Math.cos(q) * ru).addScaledVector(W, Math.sin(q) * rv)); }
+          if (i === n) cap(c.clone().addScaledVector(T, Math.min(ru, rv) * 0.5));
+        }
+        const last = (n + 1) * sides + 1;
+        for (let j = 0; j < sides; j++) {
+          const j1 = (j + 1) % sides;
+          idx.push(0, 1 + j, 1 + j1, last, last - sides + j1, last - sides + j);
+          for (let i = 0; i < n; i++) { const a = 1 + i * sides + j, b = 1 + i * sides + j1; idx.push(a, a + sides, b, b, a + sides, b + sides); }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+        p.add(g, hex);
       },
       /** Scaled body-space helper for statues: limbs get spherical joints, rods flat ends. */
       figure(k, x, y, z, hex) {
         const v = ([a, b, c]) => [x + a * k, y + b * k, z + c * k];
         const ball = (r, a, b, c) => p.ball(r * k, hex, ...v([a, b, c]));
         const rod = (a, b, ra, rb) => p.limb(v(a), v(b), ra * k, rb * k, hex, 8);
-        return { ball, rod, limb(a, b, ra, rb) { rod(a, b, ra, rb); ball(ra * 0.98, ...a); ball(rb * 0.98, ...b); } };
+        return {
+          ball, rod,
+          loft: (list, ref) => p.loft(list.map(([a, b, c, ru, rv]) => [...v([a, b, c]), ru * k, rv * k]), hex, ref),
+          fin(a, b, c, d) { const [A, B, D, E] = [a, b, c, d].map(v); p.tris([...A, ...B, ...D, ...A, ...D, ...E, ...A, ...D, ...B, ...A, ...E, ...D], hex); },
+          bowl(profile, a, b, c) { p.lathe(profile.map(([q, h]) => [q * k, h * k]), 14, hex, ...v([a, b, c])); },
+          limb(a, b, ra, rb) { rod(a, b, ra, rb); ball(ra * 0.98, ...a); ball(rb * 0.98, ...b); },
+        };
       },
       merge() {
         const g = new THREE.BufferGeometry();
@@ -411,6 +469,7 @@ function createKit(THREE) {
     };
     return p;
   }
+  function quad2(out, x0, x1, y0, y1, z) { out.push(x0, y0, z, x1, y0, z, x1, y1, z, x0, y0, z, x1, y1, z, x0, y1, z); }
   /** Sign of the ring's area in (x, z); +1 means a -> b -> up faces inward. */
   function winding(ring) {
     let a = 0;

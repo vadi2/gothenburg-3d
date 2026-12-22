@@ -215,7 +215,8 @@ function setupRobot() {
   /** Static check of every rideable centreline: where does a collider lie across the street? */
   R.scan = () => {
     const runs = []; let metres = 0, blockedM = 0;
-    const STEP = 0.5;
+    const STEP = 0.5, mode = ctx.mode;
+    ctx.mode = 'fly'; // moving obstacles (trams) only block in ride mode; this list is about fixed ones
     for (const seg of R.roads) {
       if (!rideable(seg)) continue;
       let run = null;
@@ -240,6 +241,7 @@ function setupRobot() {
       }
       flush();
     }
+    ctx.mode = mode;
     return { runs, metres: Math.round(metres), blockedMetres: Math.round(blockedM), graphNodes: nx.length, reachableNodes: main.length };
   };
 
