@@ -1,0 +1,599 @@
+// Trams: articulated blue-and-white trams running on the real track network.
+//
+// The rail/tram segments are digitised in the direction of travel (right-hand running), so they
+// form a directed graph. Trams wander it, stop at the real stops, slow down in curves, keep their
+// distance, give way at junctions and brake (ringing) for the bike. At the map edge they leave
+// and come back on the opposite track.
+//
+// For other features:
+//   ctx.trams.list            [{ x, z, y, speed, state: 'run' | 'dwell' | 'away', cars }]
+//   ctx.trams.onBell(fn)      fn({ x, z, reason: 'depart' | 'warning', tram }) - the bell hook
+//                             (nearby bells also ring through ctx.audio.tramBell when the audio feature is there)
+//   ctx.trams.at(x, z, pad)   the tram car covering a point, or null
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { DM, rng } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
+
+const COUNT = 36;
+const CARS = 3, PITCH = 10, LENGTH = CARS * PITCH; // three 10 m modules
+const HALF_W = 1.32, HALF_L = PITCH / 2;
+const VMAX = 12, ACCEL = 1.1, BRAKE = 1.3;         // m/s, m/s2
+const LOOKAHEAD = 80;                              // must exceed VMAX^2 / (2 BRAKE)
+const RAIL_Y = 0.2;                                // rail top above heightAt
+const MAX_TURN = 1.1;                              // rad; sharper joints are switches taken backwards
+const TUNNEL_DEPTH = 8, TUNNEL_RAMP = 45;
+const PLAYER_CLEAR = 2.1;
+const TRACK_GAP = 2.95, SHIFT_STEP = 5;           // room two passing trams need; spacing of shift samples
+
+export default {
+  name: 'trams',
+  order: 45,
+  async init(ctx) {
+    const { THREE } = ctx;
+    const [{ segments }, meta] = await Promise.all([ctx.load('roads'), ctx.load('meta')]);
+    const net = buildNetwork(segments, meta.extent_m);
+    const rand = rng(1879); // the year Gothenburg's first tram ran
+    const bellFns = [];
+    const trams = [];
+    const tmp = { x: 0, z: 0, dx: 0, dz: 0, depth: 0 }, front = new THREE.Vector3(), back = new THREE.Vector3();
+
+    for (let i = 0; i < COUNT; i++) {
+      const t = {
+        id: i, path: [], s: 0, total: 0, speed: 0, state: 'run', dwell: 0, lastStop: null,
+        stuck: 0, bellAt: 0, x: 0, y: 0, z: 0, exit: null,
+        body: new Float64Array(2 * (LENGTH / 5 + 1)), // points every 5 m, front to back
+        cars: Array.from({ length: CARS }, () => ({ x: 0, z: 0, dx: 0, dz: 1, visible: false })),
+      };
+      if (placeRandomly(t)) trams.push(t);
+    }
+
+    const meshes = tramGeometries(THREE).map((g) => {
+      const m = new THREE.InstancedMesh(g, null, trams.length);
+      m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true;
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      ctx.scene.add(m);
+      return m;
+    });
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    for (const [i, m] of meshes.entries()) { m.material = mat; m.name = `trams-${i}`; }
+
+    const mtx = new THREE.Matrix4(), hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+    const ax = new THREE.Vector3(), ay = new THREE.Vector3(), az = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+    let clock = 0;
+    for (const t of trams) pose(t);
+    flush();
+
+    ctx.onUpdate((dt) => {
+      clock += dt;
+      for (const t of trams) drive(t, dt);
+      flush();
+      if (ctx.mode === 'ride') pushBikeOut();
+    });
+
+    // The bike asks ctx.blockedAt every frame, so trams simply join the answer as moving colliders.
+    const staticBlockedAt = ctx.blockedAt;
+    ctx.blockedAt = (x, z) => staticBlockedAt(x, z) || (ctx.mode === 'ride' && carAt(x, z)) || null;
+
+    ctx.trams = { list: trams, at: carAt, onBell(fn) { bellFns.push(fn); }, network: net };
+    ctx.stats.trams = trams.length;
+    ctx.stats.tramTrackKm = Math.round(net.edges.reduce((a, e) => a + e.len, 0) / 1000);
+    ctx.stats.tramStops = net.stopCount;
+
+    // ---------- Driving
+
+    function drive(t, dt) {
+      if (t.state === 'away') { // off the map: return when the opposite track is free
+        if ((t.dwell -= dt) > 0) return;
+        const e = t.exit.returnBy;
+        if (!isFree(e.pts[0], e.pts[1], LENGTH + 30, t)) return;
+        start(t, e, 0);
+        t.speed = 6;
+      }
+      extend(t);
+      if (t.state === 'dwell') {
+        if ((t.dwell -= dt) > 0) return;
+        t.state = 'run';
+        bell(t, 'depart');
+      }
+
+      let v2 = VMAX * VMAX; // squared speed allowed right now
+      const limitAt = (d, v = 0) => { v2 = Math.min(v2, v * v + 2 * BRAKE * Math.max(0, d)); };
+
+      // Curves (as long as any car is still in one) and the next stop.
+      let base = 0, stop = null, stopD = Infinity;
+      for (const e of t.path) {
+        for (const [s, v] of e.curves) {
+          const d = base + s - t.s;
+          if (d > -LENGTH && d < LOOKAHEAD) limitAt(d, v);
+        }
+        for (const st of e.stops) {
+          const d = base + st.s - t.s;
+          if (d > -1 && d < stopD && st.group !== t.lastStop) { stopD = d; stop = st; }
+        }
+        base += e.len;
+      }
+      if (stop) limitAt(stopD);
+
+      const free = clearAhead(t);
+      limitAt(free);
+      const v = Math.sqrt(v2);
+      t.speed = v < t.speed ? Math.max(v, t.speed - 3 * dt) : Math.min(v, t.speed + ACCEL * dt);
+      const step = Math.min(t.speed * dt, free);
+      t.s += step;
+
+      if (stop && stopD - step < 0.4) {
+        t.state = 'dwell'; t.speed = 0; t.lastStop = stop.group;
+        t.dwell = 8 + rand() * 9;
+      }
+      // Safety net: a tram that got gridlocked out of sight starts over somewhere else.
+      t.stuck = t.speed < 0.05 && t.state === 'run' ? t.stuck + dt : 0;
+      const p = ctx.player?.position;
+      if (t.stuck > 45 && !(p && Math.hypot(p.x - t.x, p.z - t.z) < 400)) { ctx.trams.restarts = (ctx.trams.restarts || 0) + 1; placeRandomly(t); }
+
+      if (t.exit && t.s - LENGTH > t.total) { t.state = 'away'; t.dwell = 4 + rand() * 20; t.speed = 0; }
+      pose(t);
+    }
+
+    /** Free track (m) in front of the tram: other trams, junctions to give way at, the bike. */
+    function clearAhead(t) {
+      let free = LOOKAHEAD;
+      const near = [];
+      for (const o of trams) {
+        if (o === t || o.state === 'away' || Math.hypot(o.x - t.x, o.z - t.z) > LOOKAHEAD + 2 * LENGTH) continue;
+        near.push(o);
+        free = Math.min(free, giveWay(t, o));
+      }
+      const p = ctx.mode === 'ride' ? ctx.player.position : null;
+      const bike = p && Math.hypot(p.x - t.x, p.z - t.z) < LOOKAHEAD + LENGTH;
+      if (!near.length && !bike) return free;
+      for (let d = 0; d < free; d += 1.5) {
+        if (t.s + d > t.total) break;
+        sample(t, t.s + d, tmp);
+        for (const o of near) for (let k = 0; k < o.body.length; k += 2) {
+          const b = o.body, dx = b[k] - tmp.x, dz = b[k + 1] - tmp.z;
+          if (dx * dx + dz * dz > 3.2 * 3.2) continue; // body points are 5 m apart: 3.2 m covers the gaps
+          // A tram facing us here is on the opposite track: pass it, however close that track is mapped.
+          const i = Math.min(k, b.length - 4), hx = b[i] - b[i + 2], hz = b[i + 1] - b[i + 3];
+          if (hx * tmp.dx + hz * tmp.dz < 0) continue;
+          free = Math.min(free, Math.max(0, d - 5));
+        }
+        if (bike && Math.hypot(p.x - tmp.x, p.z - tmp.z) < PLAYER_CLEAR) {
+          free = Math.min(free, Math.max(0, d - 3));
+          if (d < 35 && clock > t.bellAt) { t.bellAt = clock + 4; bell(t, 'warning'); }
+        }
+      }
+      return free;
+    }
+
+    /** Where two planned paths meet, whoever is closer goes first; the other waits before the node. */
+    function giveWay(t, o) {
+      let bt = 0;
+      for (let i = 0; i < t.path.length; bt += t.path[i++].len) {
+        const d = bt + t.path[i].len - t.s; // distance to the node at the end of edge i
+        if (d <= 0) continue;
+        if (d > LOOKAHEAD) break;
+        let bo = 0;
+        for (let j = 0; j < o.path.length; j++) {
+          bo += o.path[j].len;
+          if (o.path[j].b !== t.path[i].b) continue;
+          if (o.path[j] === t.path[i]) return LOOKAHEAD; // already on the same track: plain following
+          const od = bo - o.s;
+          if (od < -LENGTH - 4 || od > LOOKAHEAD) continue;
+          if (od < d || (od === d && o.id < t.id)) return Math.max(0, d - 14);
+        }
+      }
+      return LOOKAHEAD;
+    }
+
+    /** Never leave the bike inside a tram (tail swing, landing on one): slide it out sideways. */
+    function pushBikeOut() {
+      const p = ctx.player.position, c = carAt(p.x, p.z, 0.5);
+      if (!c) return;
+      const rx = p.x - c.x, rz = p.z - c.z;
+      const side = rx * c.dz - rz * c.dx, along = rx * c.dx + rz * c.dz;
+      let best = null;
+      for (const sg of side >= 0 ? [1, -1] : [-1, 1]) {
+        const w = (HALF_W + 0.55) * sg;
+        const x = c.x + c.dx * along + c.dz * w, z = c.z + c.dz * along - c.dx * w;
+        if (!staticBlockedAt(x, z)) { best = [x, z]; break; }
+      }
+      if (best) { p.x = best[0]; p.z = best[1]; p.y = ctx.heightAt(p.x, p.z); }
+    }
+
+    function carAt(x, z, pad = 0) {
+      for (const t of trams) {
+        if (Math.abs(t.x - x) > LENGTH || Math.abs(t.z - z) > LENGTH) continue;
+        for (const c of t.cars) {
+          if (!c.visible || c.depth > 3) continue;
+          const rx = x - c.x, rz = z - c.z;
+          if (Math.abs(rx * c.dx + rz * c.dz) < HALF_L + pad && Math.abs(rx * c.dz - rz * c.dx) < HALF_W + pad) return c;
+        }
+      }
+      return null;
+    }
+
+    function bell(t, reason) {
+      const c = t.cars[0], cam = ctx.camera.position;
+      if (Math.hypot(c.x - cam.x, c.z - cam.z) < 600) ctx.audio?.tramBell?.(c.x, c.z);
+      for (const fn of bellFns) fn({ x: c.x, z: c.z, reason, tram: t });
+    }
+
+    // ---------- Paths
+
+    function start(t, edge, s) {
+      t.path = [edge]; t.total = edge.len; t.s = s;
+      t.speed = 0; t.state = 'run'; t.stuck = 0; t.lastStop = null; t.exit = null;
+      extend(t);
+    }
+
+    /** Keep the path planned past the lookahead, and drop what the last car has left behind. */
+    function extend(t) {
+      while (!t.exit && t.total < t.s + LOOKAHEAD + 10) {
+        const last = t.path[t.path.length - 1];
+        if (!last.next.length) { t.exit = last; break; }
+        const e = choose(last);
+        t.path.push(e); t.total += e.len;
+      }
+      while (t.path.length > 1 && t.path[0].len < t.s - LENGTH - 5) {
+        const l = t.path.shift().len;
+        t.s -= l; t.total -= l;
+      }
+    }
+
+    function choose(e) {
+      if (e.next.length === 1) return e.next[0];
+      let sum = 0;
+      for (const n of e.next) sum += n.weight;
+      let r = rand() * sum;
+      for (const n of e.next) if ((r -= n.weight) <= 0) return n;
+      return e.next[0];
+    }
+
+    function placeRandomly(t) {
+      for (let k = 0; k < 200; k++) {
+        const e = net.edges[Math.floor(rand() * net.edges.length)];
+        if (e.tunnel || rand() > e.len / 300) continue;
+        // Busier in the centre, as in reality.
+        if (Math.hypot(e.pts[0], e.pts[1]) > 1800 && rand() > 0.35) continue;
+        start(t, e, LENGTH + rand() * e.len);
+        extend(t);
+        if (t.s > t.total) continue;
+        sample(t, t.s - LENGTH / 2, tmp);
+        if (isFree(tmp.x, tmp.z, 110, t)) { pose(t); return true; }
+      }
+      return false;
+    }
+
+    function isFree(x, z, r, self) {
+      return !trams.some((o) => o !== self && o.state !== 'away' && Math.hypot(o.x - x, o.z - z) < r);
+    }
+
+    /** Position, direction and tunnel depth s metres along the tram's path. */
+    function sample(t, s, out) {
+      let i = 0;
+      while (i < t.path.length - 1 && s > t.path[i].len) s -= t.path[i++].len;
+      const e = t.path[i], p = e.pts, c = e.cum;
+      s = Math.max(0, Math.min(e.len, s));
+      let k = 1;
+      while (k < c.length - 1 && c[k] < s) k++;
+      const f = (s - c[k - 1]) / (c[k] - c[k - 1]);
+      out.dx = p[2 * k] - p[2 * k - 2]; out.dz = p[2 * k + 1] - p[2 * k - 1]; // direction, not normalised
+      out.x = p[2 * k - 2] + out.dx * f;
+      out.z = p[2 * k - 1] + out.dz * f;
+      const sh = e.shift || (e.shift = keepRight(e, net.grid)), u = s / SHIFT_STEP, n = Math.min(sh.length - 2, Math.floor(u));
+      const off = (sh[n] + (sh[n + 1] - sh[n]) * Math.min(1, u - n)) / (c[k] - c[k - 1]);
+      out.x -= out.dz * off; out.z += out.dx * off;
+      out.depth = 0;
+      if (e.tunnel) {
+        const inside = Math.min(s - e.tunnel[0], e.tunnel[1] - s) / TUNNEL_RAMP;
+        if (inside > 0) out.depth = TUNNEL_DEPTH * Math.min(1, inside);
+      }
+    }
+
+    // ---------- Placing the models
+
+    function pose(t) {
+      for (let k = 0; k < t.body.length; k += 2) {
+        sample(t, t.s - k * 2.5, tmp);
+        t.body[k] = tmp.x; t.body[k + 1] = tmp.z;
+      }
+      for (let i = 0; i < CARS; i++) {
+        const c = t.cars[i], s = t.s - i * PITCH;
+        c.visible = t.state !== 'away' && s - PITCH >= 0 && s <= t.total;
+        if (!c.visible) continue;
+        // Each module rides on two points of the track, like bogies.
+        sample(t, s - 1.5, tmp); front.set(tmp.x, ctx.heightAt(tmp.x, tmp.z) + RAIL_Y - tmp.depth, tmp.z);
+        c.depth = tmp.depth;
+        sample(t, s - PITCH + 1.5, tmp); back.set(tmp.x, ctx.heightAt(tmp.x, tmp.z) + RAIL_Y - tmp.depth, tmp.z);
+        c.depth = Math.min(c.depth, tmp.depth);
+        const l = Math.hypot(front.x - back.x, front.z - back.z) || 1;
+        c.dx = (front.x - back.x) / l; c.dz = (front.z - back.z) / l;
+        c.x = (front.x + back.x) / 2; c.z = (front.z + back.z) / 2;
+        c.y = (front.y + back.y) / 2; c.slope = (front.y - back.y) / l;
+        c.kind = 'tram';
+      }
+      t.x = t.body[LENGTH / 5]; t.z = t.body[LENGTH / 5 + 1];
+      t.y = t.cars[1].y ?? 0;
+    }
+
+    function flush() {
+      for (let j = 0; j < trams.length; j++) for (let i = 0; i < CARS; i++) {
+        const c = trams[j].cars[i];
+        if (!c.visible || c.depth >= TUNNEL_DEPTH) { meshes[i].setMatrixAt(j, hidden); continue; }
+        az.set(c.dx, c.slope, c.dz).normalize();
+        ax.crossVectors(up, az).normalize();
+        ay.crossVectors(az, ax);
+        mtx.makeBasis(ax, ay, az).setPosition(c.x, c.y, c.z);
+        meshes[i].setMatrixAt(j, mtx);
+      }
+      for (const m of meshes) m.instanceMatrix.needsUpdate = true;
+    }
+  },
+};
+
+// ---------- Track network
+
+/** Depots, and two tracks that run into buildings: [minx, miny, maxx, maxy] in data decimetres. */
+const CLOSED = [
+  [-4000, 15200, 4500, 20000],      // Ringön depot
+  [15000, 1500, 18000, 4600],       // Gårda depot
+  [-24900, -41500, -23500, -39100], // through a car park south of Frölunda
+  [-9000, -26700, -2600, -25700],   // clips a house near Linnéplatsen
+];
+const isClosed = (p) => {
+  for (let i = 0; i < p.length; i += 2) {
+    const x = p[i], y = p[i + 1];
+    if (CLOSED.some((b) => x > b[0] && y > b[1] && x < b[2] && y < b[3])) return true;
+    if (x > -33600 && x < -31300 && y > -23000 && y < -20600 && x + y < -53100) return true; // Majorna depot
+  }
+  return false;
+};
+
+/** Directed graph of the tram tracks: only edges from which a tram can carry on forever. */
+export function buildNetwork(segments, extent) {
+  const tram = segments.filter((s) => s.t === 'rail' && s.c === 'tram');
+  const key = (p, i) => `${p[i]},${p[i + 1]}`;
+  const [minx, miny, maxx, maxy] = extent.map((v) => v / DM);
+  const atBorder = (p, i) => p[i] - minx < 30 || maxx - p[i] < 30 || p[i + 1] - miny < 30 || maxy - p[i + 1] < 30;
+
+  // Split segments wherever they share a vertex.
+  const uses = new Map();
+  for (const s of tram) for (let i = 0; i < s.p.length; i += 2) uses.set(key(s.p, i), (uses.get(key(s.p, i)) || 0) + 1);
+  const edges = [];
+  for (const s of tram) {
+    let cur = [s.p[0], s.p[1]];
+    for (let i = 2; i < s.p.length; i += 2) {
+      cur.push(s.p[i], s.p[i + 1]);
+      if (i < s.p.length - 2 && uses.get(key(s.p, i)) < 2) continue;
+      if (!isClosed(cur)) edges.push(makeEdge(cur, key(cur, 0), key(cur, cur.length - 2), atBorder(cur, 0), atBorder(cur, cur.length - 2)));
+      cur = [s.p[i], s.p[i + 1]];
+    }
+  }
+  const from = new Map();
+  for (const e of edges) { if (!from.has(e.a)) from.set(e.a, []); from.get(e.a).push(e); }
+  for (const e of edges) e.next = (from.get(e.b) || []).filter((f) => Math.abs(angleDiff(e.dirOut, f.dirIn)) < MAX_TURN);
+  for (const e of edges) for (const f of e.next) f.prev.push(e);
+
+  // Drop dead ends (other than the map border), then keep what hangs together with the centre.
+  const live = new Set(edges);
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const e of live) {
+      if ((e.leaves || e.next.some((f) => live.has(f))) && (e.enters || e.prev.some((f) => live.has(f)))) continue;
+      live.delete(e); changed = true;
+    }
+  }
+  const reach = (root, dir) => {
+    const seen = new Set([root]), todo = [root];
+    while (todo.length) for (const f of todo.pop()[dir]) if (live.has(f) && !seen.has(f)) { seen.add(f); todo.push(f); }
+    return seen;
+  };
+  let root = null, bd = Infinity;
+  for (const e of live) { const d = Math.hypot(e.pts[0], e.pts[1]); if (d < bd) { bd = d; root = e; } }
+  const ahead = reach(root, 'next'), behind = reach(root, 'prev');
+  const keep = [...live].filter((e) => ahead.has(e) || behind.has(e));
+  const kept = new Set(keep);
+  for (const e of keep) { e.next = e.next.filter((f) => kept.has(f)); e.prev = e.prev.filter((f) => kept.has(f)); }
+
+  // At a switch prefer going straight on, so turning loops are used now and then, not always.
+  for (const e of keep) if (e.next.length > 1) {
+    const straightest = Math.min(...e.next.map((f) => bend(e, f)));
+    for (const f of e.next) f.weight = bend(e, f) === straightest ? 0.65 : 0.35;
+  }
+  const entries = keep.filter((e) => e.enters);
+  for (const e of keep) if (!e.next.length) {
+    const [x, z] = e.pts.slice(-2);
+    e.returnBy = entries.reduce((a, b) => (Math.hypot(a.pts[0] - x, a.pts[1] - z) <= Math.hypot(b.pts[0] - x, b.pts[1] - z) ? a : b));
+  }
+
+  // Tunnels: the mouths lie on the track itself.
+  for (const t of TUNNELS) {
+    const a = project(keep, t[0] * DM, -t[1] * DM, 2), b = project(keep, t[2] * DM, -t[3] * DM, 2);
+    if (a && b && a.edge === b.edge) a.edge.tunnel = [Math.min(a.s, b.s), Math.max(a.s, b.s)];
+  }
+  // Stops: one per track and place. The tram pulls a little past the mapped point.
+  let stopCount = 0;
+  for (let i = 0; i < STOPS.length; i += 2) {
+    const hit = project(keep, STOPS[i] * DM, -STOPS[i + 1] * DM, 2.5);
+    if (!hit) continue;
+    const s = Math.min(hit.edge.len, hit.s + 8);
+    if (hit.edge.stops.some((o) => Math.abs(o.s - s) < 60)) continue;
+    hit.edge.stops.push({ s, group: i });
+    stopCount++;
+  }
+  const grid = new Grid(20);
+  for (const e of keep) for (let i = 0; i < e.pts.length - 2; i += 2) {
+    const [ax, az, bx, bz] = e.pts.subarray(i, i + 4);
+    grid.insert([ax, az, bx, bz], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
+  }
+  return { edges: keep, stopCount, grid };
+}
+
+function makeEdge(p, a, b, enters, leaves) {
+  const n = p.length / 2, pts = new Float64Array(2 * n), cum = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    pts[2 * i] = p[2 * i] * DM; pts[2 * i + 1] = -p[2 * i + 1] * DM;
+    if (i) cum[i] = cum[i - 1] + Math.hypot(pts[2 * i] - pts[2 * i - 2], pts[2 * i + 1] - pts[2 * i - 1]);
+  }
+  const dir = (i) => Math.atan2(pts[2 * i + 2] - pts[2 * i], pts[2 * i + 3] - pts[2 * i + 1]);
+  // [distance, speed] wherever the bend calls for less than full speed (0.9 m/s2 sideways).
+  const curves = [];
+  for (let i = 1; i < n - 1; i++) {
+    const k = Math.abs(angleDiff(dir(i - 1), dir(i))) / Math.max(5, (cum[i + 1] - cum[i - 1]) / 2);
+    const v = Math.max(4, Math.sqrt(0.9 / Math.max(k, 1e-6)));
+    if (v < VMAX) curves.push([cum[i], v]);
+  }
+  return {
+    pts, cum, len: cum[n - 1], a, b, enters, leaves, curves, dirIn: dir(0), dirOut: dir(n - 2),
+    next: [], prev: [], stops: [], weight: 1, tunnel: null, returnBy: null, shift: null,
+  };
+}
+
+/**
+ * Opposite tracks are mapped as little as 1 m apart in places. Returns how far (m, every SHIFT_STEP)
+ * trams on edge e must move to the right so that two of them can pass there.
+ */
+function keepRight(e, grid) {
+  const out = new Float32Array(Math.max(2, Math.ceil(e.len / SHIFT_STEP) + 1));
+  for (let n = 0, k = 1; n < out.length; n++) {
+    const s = Math.min(e.len, n * SHIFT_STEP);
+    while (k < e.cum.length - 1 && e.cum[k] < s) k++;
+    const px = e.pts[2 * k - 2], pz = e.pts[2 * k - 1], l = e.cum[k] - e.cum[k - 1];
+    const dx = (e.pts[2 * k] - px) / l, dz = (e.pts[2 * k + 1] - pz) / l;
+    const x = px + dx * (s - e.cum[k - 1]), z = pz + dz * (s - e.cum[k - 1]);
+    for (const [ax, az, bx, bz] of grid.near(x, z, TRACK_GAP)) {
+      const ox = bx - ax, oz = bz - az, ol = Math.hypot(ox, oz);
+      if (ox * dx + oz * dz > -0.9 * ol) continue; // only tracks running the other way
+      const t = ((x - ax) * ox + (z - az) * oz) / (ol * ol);
+      if (t < -0.01 || t > 1.01) continue;
+      const left = (ax + t * ox - x) * dz - (az + t * oz - z) * dx; // the other track is on our left
+      if (left > 0 && left < TRACK_GAP) out[n] = Math.max(out[n], (TRACK_GAP - left) / 2);
+    }
+  }
+  // Ease in and out: at most 0.3 m sideways per step.
+  for (let n = 1; n < out.length; n++) out[n] = Math.max(out[n], out[n - 1] - 0.3);
+  for (let n = out.length - 2; n >= 0; n--) out[n] = Math.max(out[n], out[n + 1] - 0.3);
+  return out;
+}
+
+function angleDiff(a, b) {
+  const d = b - a;
+  return Math.atan2(Math.sin(d), Math.cos(d));
+}
+
+/** How much a tram turns within ~25 m when it goes from e to f. */
+function bend(e, f) {
+  let i = 1;
+  while (i < f.cum.length - 1 && f.cum[i] < 25) i++;
+  return Math.abs(angleDiff(e.dirOut, Math.atan2(f.pts[2 * i] - f.pts[0], f.pts[2 * i + 1] - f.pts[1])));
+}
+
+function project(edges, x, z, r) {
+  let best = null, bd = r;
+  for (const e of edges) for (let i = 0; i < e.cum.length - 1; i++) {
+    if (Math.abs(e.pts[2 * i] - x) > r + e.cum[i + 1] - e.cum[i]) continue;
+    const ax = e.pts[2 * i], az = e.pts[2 * i + 1], dx = e.pts[2 * i + 2] - ax, dz = e.pts[2 * i + 3] - az;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+    const d = Math.hypot(ax + t * dx - x, az + t * dz - z);
+    if (d < bd) { bd = d; best = { edge: e, s: e.cum[i] + t * (e.cum[i + 1] - e.cum[i]) }; }
+  }
+  return best;
+}
+
+// ---------- Model
+
+/** [front, middle, rear] modules; local +z is forward, y = 0 is the rail. Generic, no operator marks. */
+function tramGeometries(THREE) {
+  const WHITE = '#eef1f2', BLUE = '#1f5fa8', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b';
+  const paint = (g, color) => {
+    g = g.index ? g.toNonIndexed() : g;
+    const c = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(3 * n);
+    for (let i = 0; i < n; i++) { a[3 * i] = c.r; a[3 * i + 1] = c.g; a[3 * i + 2] = c.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+    g.deleteAttribute('uv');
+    return g;
+  };
+  const box = (w, h, l, x, y, z, color) => paint(new THREE.BoxGeometry(w, h, l).translate(x, y, z), color);
+  /** Side profile [[z, y], ...] extruded across the width. */
+  const slab = (profile, w, color) => paint(new THREE.ExtrudeGeometry(
+    new THREE.Shape(profile.map(([z, y]) => new THREE.Vector2(z, y))), { depth: w, bevelEnabled: false },
+  ).translate(0, 0, -w / 2).rotateY(-Math.PI / 2), color);
+
+  /** doorSide: -1 = right-hand side of travel for a forward-facing module. */
+  const sides = (z0, z1, doors, doorSide) => {
+    const out = [];
+    const mid = (z0 + z1) / 2, len = z1 - z0;
+    out.push(box(2.63, 0.95, len, 0, 1.98, mid, GLASS));
+    for (let z = z0 + 1.6; z < z1 - 0.5; z += 1.6) out.push(box(2.65, 0.95, 0.09, 0, 1.98, z, WHITE)); // window posts
+    for (const z of doors) {
+      out.push(box(0.06, 2.35, 1.5, doorSide * 1.31, 1.6, z, WHITE));
+      for (const o of [-0.36, 0.36]) out.push(box(0.06, 1.95, 0.6, doorSide * 1.33, 1.6, z + o, GLASS));
+    }
+    return out;
+  };
+  const wheels = (z) => [box(2.1, 0.5, 2.2, 0, 0.27, z, DARK)];
+
+  const cab = (doorSide, lamp) => [
+    slab([[-4.8, 0.32], [4.75, 0.32], [4.95, 1.15], [4.75, 1.45], [4.1, 3.0], [3.7, 3.25], [-4.8, 3.25]], 2.6, WHITE),
+    slab([[-4.8, 0.3], [4.8, 0.3], [5, 1.15], [4.88, 1.32], [-4.8, 1.32]], 2.64, BLUE),
+    slab([[4.72, 1.45], [4.81, 1.45], [4.2, 2.92], [4.08, 2.92]], 2.3, GLASS),  // windscreen
+    box(1.5, 0.24, 0.1, 0, 2.99, 4.13, '#e8a13a'),                             // destination display
+    box(0.34, 0.16, 0.1, -0.95, 0.95, 4.95, lamp), box(0.34, 0.16, 0.1, 0.95, 0.95, 4.95, lamp),
+    ...sides(-4.7, 3.5, [-2.6, 1.4], doorSide), ...wheels(1.8),
+    box(1.7, 0.35, 4, 0, 3.4, -1.2, GREY),
+    box(2.2, 2.7, 0.5, 0, 1.75, -5, DARK), // bellows
+  ];
+  const middle = [
+    box(2.6, 2.93, 9.6, 0, 1.785, 0, WHITE), box(2.64, 1.02, 9.6, 0, 0.81, 0, BLUE),
+    ...sides(-4.7, 4.7, [-2.4, 2.4], -1), ...wheels(0),
+    box(1.7, 0.3, 2.6, 0, 3.38, -2.6, GREY),
+    // Pantograph.
+    box(1.1, 0.12, 1.4, 0, 3.31, 1.4, DARK),
+    paint(new THREE.BoxGeometry(0.07, 1.5, 0.07).rotateX(0.75).translate(0, 3.85, 1.5), DARK),
+    paint(new THREE.BoxGeometry(0.07, 1.5, 0.07).rotateX(-0.75).translate(0, 4.74, 1.5), DARK),
+    box(1.6, 0.06, 0.25, 0, 5.26, 1.0, DARK), // touches the contact wire at 5.5 m (catenary.js)
+  ];
+  return [
+    mergeGeometries(cab(-1, '#fffbe6')),
+    mergeGeometries(middle),
+    mergeGeometries(cab(1, '#d42a20')).rotateY(Math.PI),
+  ];
+}
+
+// ---------- Data (decimetres, x = east, y = north; Overture Maps 2026-12-16.0 / OpenStreetMap)
+
+/** Tunnels long enough to vanish into, as [x, y, x, y] mouths: Chalmers-Korsvägen, one per track. */
+const TUNNELS = [[4439,-18892,13870,-16322],[13809,-16223,4427,-18810]];
+
+/** Tram stop positions [x, y, x, y, ...]: `railway=tram_stop` points in the infrastructure theme. */
+const STOPS = [
+  -32179, -20287, -32354, -20090, -34077, -27201, -33874, -27141, -38680, -29663, -38794, -29819, -29929, -25610,
+  -29740, -25446, -30429, -21795, -30757, -21556, -28580, -23454, -28602, -23481, -28218, -14416, -30525, -17293,
+  -30813, -17569, -27925, -14152, -27657, -23047, -27384, -22775, -23269, -23198, -22326, -22319, -23650, -11407,
+  -23258, -11148, -19575, -9085, -19017, -10050, -19421, -35802, -19406, -36176, -20313, -33247, -20222, -33479,
+  -21830, -29866, -21718, -30144, -22993, -27679, -23101, -27543, -23988, -24226, -24195, -24344, -24306, -25264,
+  -24428, -24984, -23427, -38629, -23331, -38864, -23174, -38759, -23030, -38692, -18582, -36464, -18174, -36446,
+  -18108, -36320, -17815, -36002, 22044, -32448, 22232, -32131, 22386, -32477, 24533, -35538, 24422, -35408, 25707,
+  -39420, 25676, -39108, -12619, -28874, -12438, -28638, -18619, -18107, -18583, -17951, -18167, -14478, -18184,
+  -14216, -14349, -8763, -18588, -8759, -17273, 803, -13959, -8722, -9248, -11480, -9187, -11939, -8151, -7871, -8160,
+  -8060, -8229, -8037, -8435, -7791, -5569, -1714, -5207, -1380, -1689, -5125, -1904, -5196, -1834, -3210, -1849,
+  -3296, 516, 324, 1032, -153, 598, -89, 86, -1044, -144, -1081, -1112, -5303, -1143, -5187, 89, -10051, -220, -9962,
+  -871, -9745, -881, -9587, -2221, -8471, -2584, -8412, -2584, -12269, -2508, -11878, 830, -20296, 881, -19950, 957,
+  -20227, 991, -20480, -4326, -14934, -4534, -15051, -5733, -16850, -5506, -16530, -8523, -16764, -8451, -16458,
+  -7813, -17028, -8095, -16991, -8618, -18929, -8773, -18998, -8773, -19185, -3391, -26263, -3173, -26183, -1567,
+  -24411, -1445, -24232, 5347, -29287, 4976, -29382, 3487, -25297, 3789, -25465, 18258, -22725, 17706, -21874, 14925,
+  -17009, 15048, -17275, 3742, -19122, 3474, -19254, 1296, -20959, 1064, -20279, 1233, -19914, 4014, -16064, 3897,
+  -15479, 9228, -9893, 8767, -9509, 5038, -7838, 4928, -7652, 4098, -7511, 4398, -7506, 2207, -9195, 1933, -9188,
+  1559, -8938, 1504, -8664, 1783, -3599, 1676, -3416, 1218, -677, 1775, -548, 1584, -26, 3669, 502, 3791, 565, 3717,
+  955, 3659, 686, 4001, 442, 3984, 393, 10825, -3613, 10792, -2631, 11524, 1018, 11526, 962, 16445, -10758, 16076,
+  -10772, 11341, -7576, 11334, -7316, 12007, -11085, 12139, -11311, 11911, -11534, 11599, -11541, 25475, -8386, 25200,
+  -8474, 19274, -9558, 19430, -9429, 19609, -9352, 29529, -6770, 34093, -1605, 33966, -1250, 33110, -5215, 32911,
+  -5410, 29266, -6962, 19706, -25486, 20005, -26450, 21275, -29774, 21565, -30707, -28338, 12406, -28333, 12361,
+  -33699, 10577, -33833, 10342, -38782, 7006, -38001, 7164, -16872, 1171, -13008, 5338, -13163, 5235, -12867, 14845,
+  -12877, 14886, -18362, 14890, -18558, 14917, -18706, 15145, -18538, 14963, -23252, 13713, -23758, 13540, -3975,
+  14621, -3989, 14579, -8636, 14925, -8052, 14912, -3089, 11906, -2747, 11985, -29, 2170, -18, 2251, 2506, 2352, 2590,
+  1936, 14019, 3540, 23124, 22689, 23062, 23084, 22901, 23312, 22778, 22618, 22406, 22702, 22509, 23114, 23219, 15168,
+  23283, 15387, 19001, 8270, 14833, 6855, 14636, 6601, 14328, 3398, 19371, 8294, 22535, 10340, 22438, 10125, 22663,
+  10106, 22820, 10170, 28122, 11017, 27832, 10985, 27644, 24403, 27908, 24525, 35416, 12655, 35209, 12463, 31623,
+  12230, 31307, 12158, 33743, 4628, 33736, 3991, 33649, 2916, 34698, 10351, 34627, 10099,
+];
