@@ -44,8 +44,8 @@ try {
   const play = (s) => page.evaluate((d) => { const end = window.__t + d; return new Promise((r) => { const f = () => (window.__t < end ? requestAnimationFrame(f) : r()); f(); }); }, s);
   const pad = async (buttons, axes, s = 0.3) => { await page.evaluate(([b, a]) => window.__pad(b, a), [buttons, axes]); await play(s); };
   const state = () => page.evaluate(() => {
-    const { ctx, player: p } = window.__game, c = ctx.camera.position, vis = (id) => { const e = document.getElementById(id); return !!e && !e.hidden; };
-    return { mode: ctx.mode, speed: p.speed, heading: p.heading, auto: !!p.autopilot, cam: [c.x, c.y, c.z], pad: vis('hud-pad'), help: vis('hud-help') };
+    const { ctx, player: p } = window.__game, c = ctx.camera.position, help = document.getElementById('hud-help');
+    return { mode: ctx.mode, speed: p.speed, heading: p.heading, auto: !!p.autopilot, cam: [c.x, c.y, c.z], pad: /Left stick/.test(help.textContent), help: /Shift|Click/.test(help.textContent), shown: help.classList.contains('shown') };
   });
   const moved = (a, b) => Math.hypot(b.cam[0] - a.cam[0], b.cam[2] - a.cam[2]);
 
@@ -57,7 +57,10 @@ try {
 
   a = await state(); await pad({}, [0, -1, 0, 0], 0.6); let b = await state();
   check('left stick flies', moved(a, b) > 50, moved(a, b).toFixed(0));
-  check('pad help replaces keyboard help', b.pad && !b.help);
+  check('pad help replaces keyboard help', b.pad && !b.help && b.shown);
+  await page.evaluate(() => window.__game.ctx.renderer.setPixelRatio(1)); await play(0.5);
+  await page.screenshot({ path: `${out}/gamepad-fly.png` });
+  await page.evaluate(() => window.__game.ctx.renderer.setPixelRatio(0.25));
   await pad({}); a = await state(); await pad({ 7: 1 }, undefined, 0.5); b = await state();
   check('right trigger zooms in', b.cam[1] < a.cam[1] * 0.75, (b.cam[1] / a.cam[1]).toFixed(2));
   await pad({}); await pad({ 0: 1 }, undefined, 0.1); await pad({}, undefined, 3);
@@ -72,6 +75,9 @@ try {
   await pad({ 6: 1 }, undefined, 2); a = await state();
   check('left trigger brakes', a.speed <= 0, a.speed.toFixed(1));
   await pad({}); check('idle pad hands control back', !(await state()).auto);
+  const shown = [];
+  for (let i = 0; i < 3; i++) { shown.push((await state()).shown); await pad({ 8: 1 }, undefined, 0.2); await pad({}); }
+  check('View shows and hides the list', shown[0] !== shown[1] && shown[1] !== shown[2], shown.join(' '));
 
   await page.keyboard.down('KeyW'); await play(1); a = await state(); await page.keyboard.up('KeyW');
   check('keyboard still works, with its own help', a.speed > 2 && a.help && !a.pad, a.speed.toFixed(1));

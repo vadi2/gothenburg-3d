@@ -32,6 +32,7 @@ export default {
       ctx.lampHeads = lamps.heads; ctx.lampDirs = lamps.dirs;
       const benches = yield* placeBenches(ctx, points.bench || [], streets);
       tiles = createTiles(ctx, group, [...lamps.items, ...benches]);
+      ctx.posts.push({ kind: 'lamp', items: lamps.items, parts: [[0, 0, 0, 0, 0.1]] }, { kind: 'bench', items: benches, parts: [[-0.75, -0.05, 0.75, -0.05, 0.25]] });
     })();
 
     ctx.onUpdate((dt) => {
