@@ -69,7 +69,7 @@ export function buildAtlas(THREE, renderer) {
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   return { texture, fronts, signs, icons, boards, stripes, white: [wm[0], wm[1], wm[0], wm[1]] };
 }
 

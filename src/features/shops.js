@@ -5,8 +5,9 @@ import { Grid } from '../core/spatial.js';
 import { TYPES, typeFor } from './shops/catalog.js';
 import { buildAtlas, STRIPES } from './shops/atlas.js';
 
-const TILE = 300;          // metres; one mesh per tile
-const VISIBLE = 800;       // metres; tiles further than this from the camera are hidden
+const TILE = 200;          // metres; one mesh per tile
+const DETAIL = 240;        // metres; beyond this only windows, signs and awnings are drawn, without shadows
+const VISIBLE = 500;       // metres; tiles further than this from the camera are hidden
 const REACH = 32;          // how far a place may be from its facade
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
@@ -15,7 +16,9 @@ const BACK_STREETS = new Set(['service', 'footway', 'path', 'cycleway', 'track']
 
 export default {
   name: 'shops',
-  order: 45, // after terrain, buildings (colliders) and roads
+  // Registers early, while the scene is still cheap to draw; the real work waits until every feature is ready,
+  // so terrain, building colliders and roads are all in place by then.
+  order: 1,
   async init(ctx) {
     const { THREE } = ctx;
     const [{ places }, { buildings }] = await Promise.all([ctx.load('places'), ctx.load('buildings')]);
@@ -61,7 +64,8 @@ export default {
       const b = new Builder(THREE, atlas.white);
       for (const s of t.shops) buildShop(b, s, atlas);
       t.mesh = new THREE.Mesh(b.geometry(), mat);
-      t.mesh.castShadow = t.mesh.receiveShadow = true;
+      t.mesh.receiveShadow = true;
+      t.mesh.userData.coarse = b.idx.length;
       t.mesh.matrixAutoUpdate = false;
       group.add(t.mesh);
     };
@@ -78,8 +82,11 @@ export default {
       let next = null, nd = VISIBLE;
       for (const t of tiles.values()) {
         const d = Math.hypot(t.x - c.x, t.z - c.z, c.y);
-        if (t.mesh) t.mesh.visible = d < VISIBLE;
-        else if (d < nd) { nd = d; next = t; }
+        if (t.mesh) {
+          t.mesh.visible = d < VISIBLE;
+          t.mesh.castShadow = d < DETAIL;
+          t.mesh.geometry.setDrawRange(0, d < DETAIL ? Infinity : t.mesh.userData.coarse);
+        } else if (d < nd) { nd = d; next = t; }
       }
       if (next) build(next);
       if (ctx.sun) glow.value = 0.4 + 0.6 * Math.max(0, 1 - ctx.sun.intensity / daylight);
@@ -201,7 +208,7 @@ function streetSide(ctx, s, e) {
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */
 class Builder {
-  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.idx = []; this.c = new THREE.Color(); }
+  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.idx = []; this.fine = []; this.coarse = false; this.c = new THREE.Color(); }
   frame(s) { this.s = s; this.rx = s.nz; this.rz = -s.nx; }
   /** Four [u, y, d] corners, counter-clockwise from the visible side. */
   quad(p, color = '#ffffff', uv = this.white, glow = 0) {
@@ -219,7 +226,8 @@ class Builder {
       this.col.push(c.r, c.g, c.b);
       this.glow.push(glow);
     }
-    this.idx.push(first, first + 1, first + 2, first, first + 2, first + 3);
+    // Coarse quads go first in the index, so a far tile can stop drawing after them.
+    (this.coarse ? this.idx : this.fine).push(first, first + 1, first + 2, first, first + 2, first + 3);
   }
   box(u0, u1, y0, y1, d0, d1, color, back = false, glow = 0) {
     this.quad([[u0, y0, d1], [u1, y0, d1], [u1, y1, d1], [u0, y1, d1]], color, this.white, glow);
@@ -236,7 +244,7 @@ class Builder {
     g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2));
     g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));
     g.setAttribute('glow', new T.Float32BufferAttribute(this.glow, 1));
-    g.setIndex(this.idx);
+    g.setIndex(this.idx.concat(this.fine));
     g.computeBoundingSphere();
     return g;
   }
@@ -251,8 +259,10 @@ function buildShop(t, s, atlas) {
   const frame = FRAMES[Math.floor(h('f') * FRAMES.length)];
 
   // Window and door, mirrored half of the time.
+  t.coarse = true;
   const f = atlas.fronts[T.front];
   t.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], '#ffffff', h('m') < 0.5 ? f : [f[2], f[1], f[0], f[3]], 0.8);
+  t.coarse = false;
   // Pilasters, and a plinth that reaches down to the pavement on a slope.
   t.box(-hw - 0.12, -hw + 0.12, -s.drop - 0.3, 2.85, 0, 0.2, frame);
   t.box(hw - 0.12, hw + 0.12, -s.drop - 0.3, 2.85, 0, 0.2, frame);
@@ -260,12 +270,16 @@ function buildShop(t, s, atlas) {
   // Fascia with the name.
   const signW = Math.min(4.8, s.w - 0.2) / 2, signH = signW / 8;
   t.box(-hw - 0.15, hw + 0.15, 2.8, 3.46, 0, 0.27, T.bg, false, 1);
+  t.coarse = true;
   t.quad([[-signW, 3.13 - signH, 0.29], [signW, 3.13 - signH, 0.29], [signW, 3.13 + signH, 0.29], [-signW, 3.13 + signH, 0.29]], '#ffffff', atlas.signs[s.type][s.nameIdx], 1);
+  t.coarse = false;
 
   // Awning below the fascia: sloped cloth (seen from both sides) and a valance.
   if (h('a') < T.awning) {
     const k = Math.floor(h('s') * STRIPES.length), uv = atlas.stripes[k], out = 1.25, yb = 2.32, yt = 2.82, yv = yb - 0.22;
+    t.coarse = true;
     t.quad([[-hw, yb, out], [hw, yb, out], [hw, yt, 0.28], [-hw, yt, 0.28]], '#ffffff', uv);
+    t.coarse = false;
     t.quad([[hw, yb - 0.01, out], [-hw, yb - 0.01, out], [-hw, yt - 0.01, 0.28], [hw, yt - 0.01, 0.28]], '#a8a8a8', uv);
     t.quad([[-hw, yv, out], [hw, yv, out], [hw, yb, out], [-hw, yb, out]], '#ffffff', uv);
     t.quad([[hw, yv, out - 0.01], [-hw, yv, out - 0.01], [-hw, yb, out - 0.01], [hw, yb, out - 0.01]], '#a8a8a8', uv);
