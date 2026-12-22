@@ -7,13 +7,14 @@ import { flatToXZArray, pointInRing } from '../core/geo.js';
 const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
   brick: '#865145', brickDark: '#6d4339', tile: '#a8604a', copper: '#7fb8a2', ochre: '#e2cc88', trim: '#f1e8d0',
-  bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', step: '#948e81', water: '#5c93ad', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
+  bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#5c93ad', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
 };
 
 // Surface pattern per palette colour, drawn in the fragment shader (0 = plain): brick courses, stone blocks,
-// clay tiles, slate, seamed copper, plaster, planks, patinated bronze.
+// clay tiles, slate, seamed copper, plaster, planks, patinated bronze. From 9 up they only matter at night:
+// lit windows, the wheel's running lights, lit water, gilding.
 const KIND = {
-  brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 8, bronzeDark: 8,
+  brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 8, bronzeDark: 8, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 
@@ -27,7 +28,7 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const kit = createKit(THREE);
-    const mat = surfaceMaterial(THREE); // open undersides must still cast solid shadows
+    const mat = surfaceMaterial(THREE, ctx.sky?.uniforms); // open undersides must still cast solid shadows
     const group = new THREE.Group();
     group.name = 'landmarks-city';
     ctx.scene.add(group);
@@ -321,12 +322,12 @@ export default {
 
       const parts = kit.parts();
       for (const s of [-1.3, 1.3]) {
-        for (const [rr, t] of [[r, 0.17], [r * 0.86, 0.1]]) parts.add(new THREE.TorusGeometry(rr, t, 4, cabins * 2), C.white, new THREE.Matrix4().makeTranslation(0, 0, s));
+        for (const [rr, t] of [[r, 0.17], [r * 0.86, 0.1]]) parts.add(new THREE.TorusGeometry(rr, t, 4, cabins * 2), C.rim, new THREE.Matrix4().makeTranslation(0, 0, s));
         for (let i = 0; i < cabins; i++) {
           const a = (i / cabins) * Math.PI * 2, n = a + Math.PI / cabins, c = Math.cos(a), q = Math.sin(a);
-          parts.limb([0, 0, s * 1.7], [c * r, q * r, s], 0.07, 0.07, C.steel, 4);
-          parts.limb([c * r, q * r, s], [Math.cos(n) * r * 0.86, Math.sin(n) * r * 0.86, s], 0.06, 0.06, C.steel, 4);
-          if (s > 0) parts.limb([c * r, q * r, -1.3], [c * r, q * r, 1.3], 0.1, 0.1, C.steel, 4);
+          parts.limb([0, 0, s * 1.7], [c * r, q * r, s], 0.07, 0.07, C.spoke, 4);
+          parts.limb([c * r, q * r, s], [Math.cos(n) * r * 0.86, Math.sin(n) * r * 0.86, s], 0.06, 0.06, C.spoke, 4);
+          if (s > 0) parts.limb([c * r, q * r, -1.3], [c * r, q * r, 1.3], 0.1, 0.1, C.spoke, 4);
         }
       }
       const rotor = new THREE.Mesh(parts.merge(), mat);
@@ -334,7 +335,7 @@ export default {
       base.add(rotor);
 
       const cab = kit.parts();
-      cab.box(1.7, 0.95, 1.7, '#ffffff', 0, -2.0, 0); cab.box(1.55, 0.9, 1.55, '#3d4a55', 0, -1.1, 0);
+      cab.box(1.7, 0.95, 1.7, '#ffffff', 0, -2.0, 0); cab.box(1.55, 0.9, 1.55, C.cabGlass, 0, -1.1, 0);
       cab.cyl(0.35, 1.25, 0.5, 8, '#ffffff', 0, -0.4, 0); cab.limb([0, -0.3, 0], [0, 0, 0], 0.07, 0.07, '#ffffff');
       const im = new THREE.InstancedMesh(cab.merge(), mat, cabins);
       const colors = ['#c8473c', '#e9e4d6', '#3f7f6d', '#e0ad3a'].map((c) => new THREE.Color(c));
@@ -357,25 +358,30 @@ export default {
 };
 
 /** Lambert plus procedural masonry and roofing. Patterns fade out before they get smaller than a pixel. */
-function surfaceMaterial(THREE) {
+function surfaceMaterial(THREE, sky) {
+  const night = sky?.night ?? { value: 0 }, time = sky?.time ?? { value: 0 };
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide });
   mat.onBeforeCompile = (s) => {
+    s.uniforms.uNight = night; s.uniforms.uClock = time;
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aKind;\nvarying vec2 vSurf; flat varying float vKind;')
+      .replace('#include <common>', '#include <common>\nattribute float aKind;\nvarying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         // u runs level along the face, v up its slope, both in metres
         vec3 sT = abs(normal.y) > 0.999 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(normal.z, 0.0, -normal.x));
-        vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vKind = aKind;`);
+        vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vKind = aKind;
+        vSpot = position; vWall = min(0.55 - 0.5 * normal.y, 0.7); // lit from below`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${SURFACE_PARS}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = surface(diffuseColor.rgb);');
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = surface(diffuseColor.rgb);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (uNight > 0.0) totalEmissiveRadiance += uNight * nightLight(diffuseColor.rgb);');
   };
   mat.customProgramCacheKey = () => 'landmarks-city-surface';
   return mat;
 }
 
 const SURFACE_PARS = /* glsl */ `
-varying vec2 vSurf; flat varying float vKind;
+uniform float uNight, uClock;
+varying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind;
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -394,7 +400,7 @@ vec3 sBlocks(vec3 c, vec2 p, vec2 size, float joint, float vary, vec3 mortar, ve
 }
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
-  if (k == 0) return c;
+  if (k == 0 || k > 8) return c;
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
   if (k == 1) return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.3, c * 0.8 + 0.09, px);
@@ -405,6 +411,20 @@ vec3 surface(vec3 c) {
   if (k == 7) return c * (1.0 - 0.4 * sLine(p.x, 0.22, 0.03, px.x));
   if (k == 8) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
   return c;
+}
+// After dark: floodlights at the foot of the walls, lit windows, and lights running round the wheel.
+vec3 nightLight(vec3 c) {
+  int k = int(vKind + 0.5);
+  if (k == 0) return vec3(0.0);
+  if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
+  if (k == 10) {
+    float a = atan(vSpot.y, vSpot.x) / 6.2832, q = a * 3.0 - length(vSpot.xy) * 0.02 - uClock * 0.08;
+    vec3 h = 0.5 + 0.5 * cos(6.2832 * (q + vec3(0.0, 0.33, 0.67)));
+    return 0.9 * mix(vec3(1.0, 0.7, 0.35), h * h, 0.85);
+  }
+  if (k == 11) return vec3(0.03, 0.22, 0.27);
+  float reach = 0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0);
+  return c * (k == 12 ? vec3(0.9, 0.7, 0.45) : (k == 8 ? vec3(0.62, 0.58, 0.48) : vec3(0.9, 0.62, 0.34)) * reach * vWall);
 }
 `;
 
