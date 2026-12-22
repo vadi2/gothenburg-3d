@@ -71,9 +71,11 @@ export default {
       group.add(t.mesh);
     };
     const daylight = ctx.sun?.intensity || 1;
-    ctx.onUpdate((dt) => {
+    let last = performance.now();
+    ctx.onUpdate(() => {
       if (matching) {
-        const end = performance.now() + Math.max(6, dt * 250); // at most a quarter of a slow frame
+        const now = performance.now(), end = now + Math.min(100, Math.max(6, (now - last) * 0.25)); // a quarter of a slow frame
+        last = now;
         let step;
         do step = matching.next(); while (!step.done && performance.now() < end);
         if (step.done) { matching = null; open(step.value); }
