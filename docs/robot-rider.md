@@ -17,9 +17,9 @@ npm run robot -- --seed 2                 # other routes
 
 | List in the report | Meaning |
 |---|---|
-| `stuck` | A robot made no progress along its route for 3 s. Places within 8 m with the same cause are merged; `hits` counts them. |
-| `blockedRoads` | Static check of **every** rideable centreline, one sample per 0.5 m: a collider lies across the street. Sorted by street importance × length. |
-| `water` | The bike was in open water, not on or beside a bridge. |
+| `stuck` | A robot made no progress along its route for 3 s, or for 15 s behind a car or tram (cause `traffic`; shorter waits are only counted, as `trafficWaits`). Places within 8 m with the same cause are merged; `hits` counts them. |
+| `blockedRoads` | Static check of **every** rideable centreline, one sample per 0.5 m, seen from a rider's height there (on a deck or below it), cars and trams ignored: a collider lies across the street. Sorted by street importance × length. |
+| `water` | The bike was in open water, not on or beside a bridge or deck. |
 | `landing` | Clicking near here lands the player inside a collider. |
 
 `x`,`z` are world metres; `hitX`,`hitZ` are where the obstacle is. Add a finding's `url` to the dev server
