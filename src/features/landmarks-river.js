@@ -1,6 +1,6 @@
 // River landmarks: Göteborgsoperan, Göteborgs-Utkiken ("Läppstiftet"), Barken Viking, Feskekôrka,
 // the Eriksberg gantry crane, the Stenpiren terminal with its shelters, the ship moored next to it, two harbour sheds,
-// and Karlatornet and Kuggen at Lindholmen.
+// Karlatornet and Kuggen at Lindholmen, and four buildings between Stigberget and Klippan.
 // The museum ships and houseboats are in ../landmarks/ships.js.
 // Hand-built low-poly models at their real positions. Runs before `buildings` so it can flatten the
 // auto-extruded footprints it replaces (they stay in the data as thin slabs, so colliders still work).
@@ -10,6 +10,7 @@
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { buildShip, isShip } from '../landmarks/ships.js';
 import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
+import { amerikaskjulet, rodaSten, sjomagasinet, sjomanstornet } from '../landmarks/klippan.js';
 
 const WHITE = '#ece8df', RED = '#b32a25';
 /** Glass colours mirror the sky (g = how strongly), and `lit` is the share of panes with a light on at night. */
@@ -42,6 +43,10 @@ export default {
       { name: 'Hamnskjul 207', e: -41.5, n: 537.3, build: (s, ring) => shed(s, ring, 8.1, '#5f6a5e') },
       { name: 'Karlatornet', e: -1635, n: 294, build: karlatornet },
       { name: 'Kuggen', e: -1663, n: -57, build: kuggen },
+      { name: 'Sjömanstornet', e: -2037.3, n: -855.8, build: sjomanstornet },
+      { name: 'Amerikaskjulet', e: -2090.4, n: -783.1, build: amerikaskjulet },
+      { name: 'Sjömagasinet', e: -3434.1, n: -1737.6, build: sjomagasinet },
+      { name: 'Röda Sten Konsthall', e: -3871.6, n: -2006.8, build: rodaSten, extra: [[-3894.7, -2016.1], [-3865.2, -2011.8]] },
     ];
     const place = (name, s, base, m = mat) => {
       const mesh = new THREE.Mesh(s.geometry(), m);
@@ -62,8 +67,9 @@ export default {
     ctx.stats.landmarksRiverTriangles = 0;
     for (const m of models) {
       // Take the extruded footprint under the model's centre out of the layer (data is in decimetres, east/north).
-      const i = buildings.findIndex((q) => pointInRing(m.e * 10, m.n * 10, q.r[0]));
-      const b = i < 0 ? null : buildings.splice(i, 1)[0];
+      const take = (e, n) => { const i = buildings.findIndex((q) => pointInRing(e * 10, n * 10, q.r[0])); return i < 0 ? null : buildings.splice(i, 1)[0]; };
+      const b = take(m.e, m.n);
+      const extra = (m.extra || []).map((p) => take(...p)).filter(Boolean).map((q) => ({ ring: ccw(toPoints(q.r[0])), h: q.h / 10 }));
       const ring = b ? ccw(toPoints(b.r[0])) : null;
       // A moored ship is cut out of the river as a hole, which would show as dry ground around the hull.
       if (m.afloat) for (const w of water) if (w.r) w.r = w.r.filter((r, k) => !k || !pointInRing(m.e * 10, m.n * 10, r));
@@ -75,7 +81,7 @@ export default {
 
       const s = sculptor(THREE);
       // The builder returns the outlines that stop the bike; by default that is the data footprint.
-      const solids = m.build(s, ring, (e, n) => ctx.heightAt(e, -n) - base) || (ring ? [ring] : []);
+      const solids = m.build(s, ring, (e, n) => ctx.heightAt(e, -n) - base, extra) || (ring ? [ring] : []);
       for (const r of solids) solid(r, b);
       place(m.name, s, base);
     }

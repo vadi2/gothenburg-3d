@@ -1,0 +1,424 @@
+// Toolbox for hand-built landmarks: a palette whose colours carry a surface pattern, a small modelling kit, one shared
+// material, and helpers that swap an extruded data footprint for a model standing on the terrain.
+// Used by the landmarks-*.js features: `const { kit, mat, group, replace, site, circle, solid } = await createSites(ctx, name)`.
+import { flatToXZArray, pointInRing } from './geo.js';
+
+export const C = {
+  granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
+  yellow: '#b8a37c', yellowDark: '#94805d', roofing: '#6f726e',
+  brick: '#865145', brickDark: '#6d4339', tile: '#a8604a', copper: '#7fb8a2', ochre: '#e2cc88', trim: '#f1e8d0',
+  bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#3f6f7c', spray: '#dfeaee', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
+};
+
+// Surface pattern per palette colour, drawn in the fragment shader (0 = plain): brick courses, stone blocks,
+// clay tiles, slate, seamed copper, plaster, planks, patinated bronze. From 9 up they only matter at night:
+// lit windows, the wheel's running lights, lit water, gilding. 11 and 13 also move: ripples and falling water.
+const KIND = {
+  yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 8, bronzeDark: 8, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
+  pane: 14, paneLit: 15, // for paint(): window panes that mirror the sky, dark or lit at night
+};
+const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
+/** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour. */
+export const paint = (hex, like) => { KIND_OF.set(hex, typeof like === 'number' ? like : KIND[like]); return hex; };
+
+/** Everything a landmark feature needs; `closed` = the models have no open undersides,
+ * `flood` = strength of the floodlights at night. Call it before `buildings` runs, so the footprints it replaces are not extruded. */
+export async function createSites(ctx, featureName, { closed = false, flood = 1 } = {}) {
+  const { THREE } = ctx;
+  const kit = createKit(THREE);
+  const mat = surfaceMaterial(THREE, ctx.sky?.uniforms, ctx.scene.fog);
+  // Models with open undersides need both sides to cast solid shadows, but that puts fine stripes on sunlit walls:
+  // `closed` models cast from their far side, like the ordinary houses.
+  if (closed) mat.shadowSide = THREE.BackSide;
+  mat.userData.flood.value = flood;
+  const group = new THREE.Group();
+  group.name = featureName;
+  ctx.scene.add(group);
+
+  const { buildings } = await ctx.load('buildings');
+  /** Remove the data building under (x, z); its true outline stays as our collider unless it is not `solid`. `reach` = distance to its first corner. */
+  const replace = (x, z, { solid = true, reach = 80 } = {}) => {
+    const i = buildings.findIndex((b) => {
+      const p = b.r[0];
+      return Math.abs(p[0] / 10 - x) < reach && Math.abs(-p[1] / 10 - z) < reach && pointInRing(x, z, flatToXZArray(p));
+    });
+    if (i < 0) { console.warn(`[${featureName}] no building at ${x},${z}`); return null; }
+    const b = buildings[i], last = buildings.pop(); // houses take their colour from their place in the list, so keep the rest in order
+    if (last !== b) buildings[i] = last;
+    const ring = flatToXZArray(b.r[0]);
+    if (solid) ctx.addCollider(ring, 'building', b);
+    return ring;
+  };
+
+  /** Place one site. `ring` = flat world [x,z,...] outline used to find the ground level: its mean, or `level(mean, max)`. */
+  const site = (name, x, z, rot, ring, build, level = (mean) => mean) => {
+    let min = Infinity, max = -Infinity, sum = 0;
+    for (let i = 0; i < ring.length; i += 2) { const h = ctx.heightAt(ring[i], ring[i + 1]); min = Math.min(min, h); max = Math.max(max, h); sum += h; }
+    const ground = level(sum / (ring.length / 2), max);
+    const parts = kit.parts(), cos = Math.cos(rot), sin = Math.sin(rot);
+    const world = (lx, lz) => [x + lx * cos + lz * sin, z - lx * sin + lz * cos];
+    /** Solid stone steps from a threshold at local (sx, sz), height `top`, down along (nx, nz) to the real ground. */
+    parts.steps = (sx, sz, nx, nz, w, top, landing = 1.4) => {
+      const RISE = 0.17, TREAD = 0.31, turn = Math.atan2(nx, nz);
+      const low = (d) => Math.min(...[-w / 2, 0, w / 2].map((o) => ctx.heightAt(...world(sx + nx * d + nz * o, sz + nz * d - nx * o)))) - ground;
+      let d = 0, y = top, run = landing;
+      for (let i = 0; i < 45 && y > low(d + run) + 0.04; i++) {
+        const foot = low(d + run) - 0.6, mid = d + run / 2;
+        parts.add(new THREE.BoxGeometry(w, y - foot, run), i % 2 ? C.granite : C.step, new THREE.Matrix4().makeRotationY(turn).setPosition(sx + nx * mid, (y + foot) / 2, sz + nz * mid));
+        d += run; run = TREAD; y -= RISE;
+      }
+      if (top - y < 0.3) return;
+      for (const o of [-w / 2 + 0.12, w / 2 - 0.12]) { // handrails
+        const at = (q, h) => [sx + nx * q + nz * o, h, sz + nz * q - nx * o], a = at(landing, top + 0.95), b = at(d, y + RISE + 0.95);
+        parts.limb(a, b, 0.04, 0.04, C.dark, 5); parts.limb(at(0.1, top + 0.95), a, 0.04, 0.04, C.dark, 5);
+        for (const [q, h] of [[landing, top], [(landing + d) / 2, (top + y + RISE) / 2], [d - 0.1, y + RISE]]) parts.limb(at(q, h - 0.1), at(q, h + 0.95), 0.03, 0.03, C.dark, 5);
+      }
+      ctx.addCollider(Float64Array.from([[0, -1], [d, -1], [d, 1], [0, 1]].flatMap(([q, o]) => world(sx + nx * q + nz * o * w / 2, sz + nz * q - nx * o * w / 2))), 'landmark');
+    };
+    /** Where a path runs close by: a landing in front of the door with flights along the wall on the given sides (-1, 1). */
+    parts.terrace = (sx, sz, nx, nz, half, depth, top, sides) => {
+      const pt = (o, q) => [sx + nx * q + nz * o, sz + nz * q - nx * o];
+      const corners = [pt(-half, 0), pt(half, 0), pt(half, depth), pt(-half, depth)].map(([a, b]) => world(a, b));
+      const foot = Math.min(...corners.map(([a, b]) => ctx.heightAt(a, b))) - ground - 0.6, [mx, mz] = pt(0, depth / 2);
+      parts.add(new THREE.BoxGeometry(half * 2, top - foot, depth), C.granite, new THREE.Matrix4().makeRotationY(Math.atan2(nx, nz)).setPosition(mx, (top + foot) / 2, mz));
+      const rail = (a, b) => { const [ax, az] = pt(...a), [bx, bz] = pt(...b); parts.limb([ax, top + 0.95, az], [bx, top + 0.95, bz], 0.04, 0.04, C.dark, 5); };
+      rail([-half, depth - 0.12], [half, depth - 0.12]);
+      for (const e of [-1, 1]) {
+        if (sides.includes(e)) parts.steps(...pt(e * half, depth / 2), nz * e, -nx * e, depth, top, 0.31);
+        else rail([e * half, 0.1], [e * half, depth - 0.12]);
+      }
+      ctx.addCollider(Float64Array.from(corners.flat()), 'landmark');
+    };
+    build(parts, ground - min + 0.8); // second arg: how far walls must reach below y = 0
+    const m = new THREE.Mesh(parts.merge(), mat);
+    m.name = name;
+    m.position.set(x, ground, z); m.rotation.y = rot;
+    m.castShadow = m.receiveShadow = true;
+    group.add(m);
+    return m;
+  };
+  /** Convex collider around a world point. */
+  const circle = (x, z, r, n = 12) => {
+    const out = new Float64Array(n * 2);
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; out[2 * i] = x + Math.cos(a) * r; out[2 * i + 1] = z + Math.sin(a) * r; }
+    return out;
+  };
+  const solid = (x, z, r, n) => { const c = circle(x, z, r, n); ctx.addCollider(c, 'landmark'); return c; };
+
+  return { kit, mat, group, replace, site, circle, solid };
+}
+
+/** Lambert plus procedural masonry and roofing. Patterns fade out before they get smaller than a pixel. */
+export function surfaceMaterial(THREE, sky, fog) {
+  const haze = { value: fog?.color ?? new THREE.Color('#b7cbdc') }; // the live fog colour, so panes follow the time of day
+  const zero = { value: 0 }, night = sky?.night ?? zero, time = sky?.time ?? zero, rain = sky?.rain ?? zero, horizon = sky?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide });
+  const flood = mat.userData.flood = { value: 1 };
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.uFlood = flood; s.uniforms.uNight = night; s.uniforms.uClock = time; s.uniforms.uRain = rain; s.uniforms.uHorizon = horizon; s.uniforms.uHaze = haze;
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aKind;\nvarying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        // u runs level along the face, v up its slope, both in metres
+        vec3 sT = abs(normal.y) > 0.999 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(normal.z, 0.0, -normal.x));
+        vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vKind = aKind;
+        vSpot = position; vWall = min(0.55 - 0.5 * normal.y, 0.7); // lit from below`);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\n${SURFACE_PARS}`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = surface(diffuseColor.rgb);')
+      .replace('#include <opaque_fragment>', `outgoingLight = wetLook(outgoingLight, normal, normalize(vViewPosition), (normal * mat3(viewMatrix)).y);
+        if (vKind > 13.5) { // window panes mirror the sky, more so at grazing angles
+          vec3 V = normalize(vViewPosition), R = reflect(-V, normal);
+          float up = dot(R, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), f = 0.16 + 0.7 * pow(1.0 - abs(dot(V, normal)), 3.0);
+          outgoingLight = mix(outgoingLight, uHaze * mix(vec3(0.3, 0.3, 0.28), mix(vec3(1.0), vec3(0.5, 0.68, 0.9), smoothstep(0.05, 0.8, up)), smoothstep(-0.1, 0.06, up)), f);
+        }
+        #include <opaque_fragment>`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (uNight > 0.0) totalEmissiveRadiance += uNight * nightLight(diffuseColor.rgb);');
+  };
+  mat.customProgramCacheKey = () => 'landmark-surface';
+  return mat;
+}
+
+const SURFACE_PARS = /* glsl */ `
+uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
+varying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind;
+float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float sNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(sHash(i), sHash(i + vec2(1, 0)), f.x), mix(sHash(i + vec2(0, 1)), sHash(i + vec2(1, 1)), f.x), f.y);
+}
+// Line of width w every \`pitch\` metres; px = metres per pixel.
+float sLine(float x, float pitch, float w, float px) {
+  float d = abs(fract(x / pitch + 0.5) - 0.5) * pitch;
+  return clamp(0.5 - (d - w * 0.5) / px, 0.0, 1.0) * (1.0 - smoothstep(0.2, 0.6, px / pitch));
+}
+vec3 sBlocks(vec3 c, vec2 p, vec2 size, float joint, float vary, vec3 mortar, vec2 px) {
+  float row = floor(p.y / size.y), x = p.x + mod(row, 2.0) * size.x * 0.5;
+  float fade = 1.0 - smoothstep(0.2, 0.6, px.y / size.y); // joints and tones vanish together, or upright joints alone make stripes
+  float tone = (sHash(vec2(floor(x / size.x) + 57.0, row + 91.0)) - 0.5) * vary * fade;
+  return mix(c * (1.0 + tone), mortar, 0.6 * max(sLine(x, size.x, joint, px.x) * fade, sLine(p.y, size.y, joint, px.y)));
+}
+vec3 surface(vec3 c) {
+  int k = int(vKind + 0.5);
+  if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 5.0 - uClock * 9.0)) > 0.62) discard; // broken-up jets
+  if (k == 0 || k > 8) return c;
+  vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
+  c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
+  if (k == 1) return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.3, c * 0.8 + 0.09, px);
+  if (k == 2) return sBlocks(c * (0.94 + 0.12 * sNoise(p * 6.0)), p, vec2(1.05, 0.48), 0.035, 0.3, c * 0.5, px);
+  if (k == 3) return c * (1.0 - 0.34 * sLine(p.y, 0.36, 0.08, px.y) - 0.2 * sLine(p.x, 0.24, 0.05, px.x));
+  if (k == 4) return sBlocks(c, p, vec2(0.36, 0.3), 0.03, 0.3, c * 0.5, px);
+  if (k == 5) return c * (1.0 - 0.3 * sLine(p.x, 0.62, 0.06, px.x)) * (0.9 + 0.2 * sNoise(vec2(p.x * 2.2, p.y * 0.3) + 9.0));
+  if (k == 7) return c * (1.0 - 0.4 * sLine(p.x, 0.22, 0.03, px.x));
+  if (k == 8) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
+  return c;
+}
+// Water mirrors the sky more the lower you look. In rain stone darkens, and level stone shines.
+vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
+  int k = int(vKind + 0.5);
+  float facing = clamp(dot(n, v), 0.0, 1.0), glance = pow(1.0 - facing, 4.0);
+  if (k == 11) {
+    float d = length(vSpot.xz), t = uClock;
+    float w = sin((d - 3.7) * 16.0 - t * 5.0) * exp(-abs(d - 3.7) * 1.6) + 1.3 * (sNoise(vSpot.xz * 2.6 + t * 0.7) + sNoise(vSpot.zx * 4.1 - t * 0.9) - 1.0);
+    return mix(c * (1.0 + 0.25 * w), pow(uHorizon, vec3(2.2)), clamp(0.1 + 0.6 * glance + 0.16 * w, 0.0, 0.8) * (1.0 - 0.8 * uNight));
+  }
+  if (uRain <= 0.0 || k == 9 || k > 10) return c;
+  float level = smoothstep(0.6, 0.95, up);
+  return c * mix(1.0, mix(0.86, 0.62, level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.04 + 0.5 * glance);
+}
+// After dark: floodlights at the foot of the walls, lit windows, and lights running round the wheel.
+vec3 nightLight(vec3 c) {
+  int k = int(vKind + 0.5);
+  if (k == 0) return vec3(0.0);
+  if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
+  if (k == 14) return vec3(0.0);
+  if (k == 15) return vec3(1.0, 0.56, 0.22) * 0.75;
+  if (k == 10) {
+    float a = atan(vSpot.y, vSpot.x) / 6.2832, q = a * 3.0 - length(vSpot.xy) * 0.02 - uClock * 0.08;
+    vec3 h = 0.5 + 0.5 * cos(6.2832 * (q + vec3(0.0, 0.33, 0.67)));
+    return 0.9 * mix(vec3(1.0, 0.7, 0.35), h * h, 0.85);
+  }
+  if (k == 11) return vec3(0.03, 0.22, 0.27);
+  if (k == 13) return vec3(0.35, 0.5, 0.52);
+  float reach = 0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0);
+  return uFlood * c * (k == 12 ? vec3(0.9, 0.7, 0.45) : (k == 8 ? vec3(0.62, 0.58, 0.48) : vec3(0.9, 0.62, 0.34)) * reach * vWall);
+}
+`;
+
+/** Tiny modelling kit: collects coloured primitives and merges them into one BufferGeometry. */
+export function createKit(THREE) {
+  const UP = new THREE.Vector3(0, 1, 0), color = new THREE.Color();
+  const at = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+
+  function parts() {
+    const chunks = [];
+    let size = 0;
+    const p = {
+      add(geo, hex, matrix, flat = false) {
+        let g = geo.index ? geo.toNonIndexed() : geo;
+        if (matrix) g.applyMatrix4(matrix);
+        if (flat) g.computeVertexNormals();
+        color.set(hex);
+        const a = g.attributes.position.array;
+        chunks.push([size, a, g.attributes.normal.array, color.r, color.g, color.b, KIND_OF.get(hex) ?? 0]);
+        size += a.length;
+      },
+      tris(list, hex, matrix = null) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(list, 3));
+        p.add(g, hex, matrix, true);
+      },
+      box(w, h, d, hex, x, y, z) { p.add(new THREE.BoxGeometry(w, h, d), hex, at(x, y, z)); },
+      block(x0, x1, y0, y1, z0, z1, hex) { p.box(x1 - x0, y1 - y0, z1 - z0, hex, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); },
+      /** Centred at y; flat facets when it has few sides (stonework), smooth otherwise. */
+      cyl(rTop, rBottom, h, sides, hex, x, y, z) { p.add(new THREE.CylinderGeometry(rTop, rBottom, h, sides, 1, false, Math.PI / sides), hex, at(x, y, z), sides <= 8); },
+      ball(r, hex, x, y, z) { p.add(new THREE.SphereGeometry(r, 8, 5), hex, at(x, y, z)); },
+      lathe(profile, sides, hex, x, y, z) {
+        p.add(new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r, h)), sides), hex, at(x, y, z), true);
+      },
+      /** Tapered, round-ended rod from a to b. */
+      limb(a, b, ra, rb, hex, sides = 8) {
+        const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), len = d.length();
+        const m = new THREE.Matrix4().compose(A.clone().addScaledVector(d, 0.5), new THREE.Quaternion().setFromUnitVectors(UP, d.normalize()), new THREE.Vector3(1, 1, 1));
+        p.add(new THREE.CylinderGeometry(rb, ra, len, sides, 1), hex, m);
+      },
+      /** Walls along a closed convex ring [[x,z],...]; topRing gives a batter. Normals face outward. */
+      walls(ring, y0, y1, hex, topRing = ring) {
+        const out = [], s = winding(ring);
+        for (let i = 0; i < ring.length; i++) {
+          const k = (i + 1) % ring.length;
+          const a = ring[i], b = ring[k], c = topRing[k], d = topRing[i];
+          const A = [a[0], y0, a[1]], B = [b[0], y0, b[1]], T = [c[0], y1, c[1]], D = [d[0], y1, d[1]];
+          if (s < 0) out.push(...A, ...B, ...T, ...A, ...T, ...D); else out.push(...B, ...A, ...D, ...B, ...D, ...T);
+          // Closed ends: overhangs need an underside, ledges a top.
+          if (i > 0 && k > 0) { const O = [ring[0][0], y0, ring[0][1]], Q = [topRing[0][0], y1, topRing[0][1]]; if (s < 0) out.push(...O, ...B, ...A, ...Q, ...D, ...T); else out.push(...O, ...A, ...B, ...Q, ...T, ...D); }
+        }
+        p.tris(out, hex);
+      },
+      /** Upright walls, flat top and underside on any simple ring. */
+      prism(ring, y0, y1, hex, topHex) {
+        const w = [], t = [], s = winding(ring);
+        ring.forEach((a, i) => {
+          const b = ring[(i + 1) % ring.length], A = [a[0], y0, a[1]], B = [b[0], y0, b[1]], T = [b[0], y1, b[1]], D = [a[0], y1, a[1]];
+          if (s < 0) w.push(...A, ...B, ...T, ...A, ...T, ...D); else w.push(...B, ...A, ...D, ...B, ...D, ...T);
+        });
+        for (const f of THREE.ShapeUtils.triangulateShape(ring.map((v) => new THREE.Vector2(...v)), [])) {
+          const [a, b, c] = f.map((i) => ring[i]), up = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > 0;
+          for (const v of up ? [a, b, c] : [a, c, b]) t.push(v[0], y1, v[1]);
+          for (const v of up ? [a, c, b] : [a, b, c]) w.push(v[0], y0, v[1]); // seen from below where it overhangs
+        }
+        p.tris(w, hex); p.tris(t, topHex);
+      },
+      /** Big flat-roofed brick hall: stone plinth down to y0, shallow brick strips, string course and coping. No strips where `bare(x, z)`. */
+      hall(ring, y0, top, bare = () => false) {
+        p.prism(p.grow(ring, 0.15), y0, 0.7, C.graniteDark, C.graniteDark);
+        p.prism(ring, 0.7, top, C.yellow, C.roofing);
+        ring.forEach((a, i) => {
+          const b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(l / 4.6);
+          if (n < 2) return;
+          const ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, turn = new THREE.Matrix4().makeRotationY(Math.atan2(-uz, ux));
+          for (let k = 1; k < n; k++) {
+            const x = a[0] + ux * (l * k) / n, z = a[1] + uz * (l * k) / n;
+            if (!bare(x, z)) p.add(new THREE.BoxGeometry(0.9, top - 2.3, 0.7), C.yellow, turn.clone().setPosition(x, (top - 0.9) / 2, z));
+          }
+        });
+        p.prism(p.grow(ring, 0.25), top - 1.6, top - 1.25, C.yellowDark, C.yellowDark);
+        p.prism(p.grow(ring, 0.3), top - 0.1, top + 0.45, C.granite, C.roofing);
+      },
+      /** The ring moved outward by d metres, for plinths and cornices. */
+      grow(ring, d) {
+        const s = -winding(ring) * d, n = ring.length;
+        const out = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(-(b[1] - a[1]) / l) * s, ((b[0] - a[0]) / l) * s]; };
+        return ring.map((v, i) => {
+          const a = out(ring[(i + n - 1) % n], v), b = out(v, ring[(i + 1) % n]), k = 1 / Math.max(0.4, 1 + (a[0] * b[0] + a[1] * b[1]) / (d * d));
+          return [v[0] + (a[0] + b[0]) * k, v[1] + (a[1] + b[1]) * k];
+        });
+      },
+      /** Hipped roof over a convex ring, shrinking to `top` (0..1) of its size. */
+      roof(ring, y0, y1, hex, top = 0) {
+        const cx = ring.reduce((n, v) => n + v[0], 0) / ring.length, cz = ring.reduce((n, v) => n + v[1], 0) / ring.length;
+        const up = ring.map(([x, z]) => [cx + (x - cx) * top, cz + (z - cz) * top]);
+        p.walls(ring, y0, y1, hex, up);
+      },
+      /** Rectangular hall with a pitched roof; ridge runs along 'x' or 'z'. */
+      gable(x0, x1, z0, z1, y0, eave, ridge, along, wall, roofHex) {
+        p.block(x0, x1, y0, eave, z0, z1, wall);
+        const X = along === 'x', u0 = X ? x0 : z0, u1 = X ? x1 : z1, v0 = X ? z0 : x0, v1 = X ? z1 : x1, vm = (v0 + v1) / 2;
+        const P = (u, y, v) => (X ? [u, y, v] : [v, y, u]);
+        const tri = (a, b, c) => (X ? [...a, ...b, ...c] : [...a, ...c, ...b]);
+        p.tris([...tri(P(u0, eave, v0), P(u0, eave, v1), P(u0, ridge, vm)), ...tri(P(u1, eave, v1), P(u1, eave, v0), P(u1, ridge, vm))], wall);
+        const o = 0.4, drop = (o * (ridge - eave)) / (vm - v0), a = u0 - o, b = u1 + o, e = eave - drop + 0.12, t = ridge + 0.12; // small overhang
+        const both = (i, j, k) => [...tri(i, j, k), ...tri(i, k, j)]; // seen from below too, at the overhang
+        p.tris([
+          ...both(P(a, e, v1 + o), P(b, e, v1 + o), P(b, t, vm)), ...both(P(a, e, v1 + o), P(b, t, vm), P(a, t, vm)),
+          ...both(P(b, e, v0 - o), P(a, e, v0 - o), P(a, t, vm)), ...both(P(b, e, v0 - o), P(a, t, vm), P(b, t, vm)),
+        ], roofHex);
+      },
+      /** Half-elliptical choir bulging towards +x from (x, z), with a half-cone roof. */
+      apse(x, z, rz, rx, y0, eave, top, wall, roofHex, frame) {
+        const n = 7, w = [], r = [], pt = (i, k) => { const a = -Math.PI / 2 + (i / n) * Math.PI; return [x + Math.cos(a) * rx * k, z + Math.sin(a) * rz * k]; };
+        for (let i = 0; i < n; i++) {
+          const a = pt(i, 1), b = pt(i + 1, 1), c = pt(i, 1.04), d = pt(i + 1, 1.04);
+          w.push(b[0], y0, b[1], a[0], y0, a[1], a[0], eave, a[1], b[0], y0, b[1], a[0], eave, a[1], b[0], eave, b[1]);
+          r.push(d[0], eave, d[1], c[0], eave, c[1], x, top, z, c[0], eave, c[1], d[0], eave, d[1], x, eave, z);
+          const m = pt(i + 0.5, 0.985), l = Math.hypot(m[0] - x, m[1] - z);
+          if (i % 2) p.window(m[0], m[1], (m[0] - x) / l, (m[1] - z) / l, eave * 0.32, 1.3, eave * 0.42, true, C.glass, 0.15, frame, 3);
+        }
+        p.tris(w, wall); p.tris(r, roofHex);
+      },
+      /** Opening panel standing `out` metres proud of a wall point, facing (nx, nz). y = sill. */
+      window(x, z, nx, nz, y, w, h, arched, hex, out = 0.06, frame = null, bars = 0) {
+        const s = new THREE.Shape(), hw = w / 2;
+        s.moveTo(-hw, 0); s.lineTo(hw, 0);
+        if (arched) { s.lineTo(hw, h - hw); s.absarc(0, h - hw, hw, 0, Math.PI, false); } else { s.lineTo(hw, h); s.lineTo(-hw, h); }
+        s.closePath();
+        p.add(new THREE.ShapeGeometry(s, 5), hex, at(x + nx * out, y, z + nz * out).multiply(new THREE.Matrix4().makeRotationY(Math.atan2(nx, nz))));
+        if (!frame) return;
+        // Raised surround (front, reveal, outer edge) and flat glazing bars.
+        const put = at(x + nx * out, y, z + nz * out).multiply(new THREE.Matrix4().makeRotationY(Math.atan2(nx, nz)));
+        const F = 0.24, D = 0.16, line = (e) => {
+          const l = [[hw + e, -e]];
+          if (arched) for (let i = 0; i <= 6; i++) { const q = (i / 6) * Math.PI; l.push([Math.cos(q) * (hw + e), h - hw + Math.sin(q) * (hw + e)]); } else l.push([hw + e, h + e], [-hw - e, h + e]);
+          return [...l, [-hw - e, -e], l[0]];
+        };
+        const inn = line(0), ext = line(F), t = [], quad = (a, b, c, d) => t.push(...a, ...b, ...c, ...a, ...c, ...d);
+        for (let i = 0; i + 1 < inn.length; i++) {
+          const [a, b, c, d] = [inn[i], inn[i + 1], ext[i + 1], ext[i]];
+          quad([...d, D], [...c, D], [...b, D], [...a, D]);
+          quad([...a, D], [...b, D], [...b, 0], [...a, 0]);
+          quad([...d, -0.5], [...c, -0.5], [...c, D], [...d, D]); // rooted in the wall, which may lean back
+        }
+        p.tris(t, frame, put);
+        if (!bars) return;
+        const g = [], bar = (x0, x1, y0, y1) => quad2(g, x0, x1, y0, y1, 0.04);
+        bar(-0.05, 0.05, 0, h - 0.02);
+        for (let i = 1; i <= bars; i++) { const v = ((h - (arched ? hw : 0)) * i) / (bars + (arched ? 0 : 1)); bar(-hw, hw, v - 0.05, v + 0.05); }
+        p.tris(g, frame, put);
+      },
+      disc(r, hex, x, y, z, nx, nz, out) {
+        p.add(new THREE.CircleGeometry(r, 20), hex, at(x + nx * out, y, z + nz * out).multiply(new THREE.Matrix4().makeRotationY(Math.atan2(nx, nz))));
+      },
+      /** Smooth organic tube through [x, y, z, ru, rv] sections; `ref` is the axis that rv points along. */
+      loft(sections, hex, ref = 'z', sides = 10) {
+        const V = (q) => new THREE.Vector3(...q), pts = sections.map(V), curve = new THREE.CatmullRomCurve3(pts), n = (pts.length - 1) * 3;
+        const R = V(ref === 'z' ? [0, 0, 1] : ref === 'y' ? [0, 1, 0] : [1, 0, 0]), pos = [], idx = [], c = new THREE.Vector3();
+        const cap = (q) => pos.push(q.x, q.y, q.z);
+        for (let i = 0; i <= n; i++) {
+          const t = i / n, f = t * (pts.length - 1), k = Math.min(Math.floor(f), pts.length - 2), w = f - k, e = w * w * (3 - 2 * w);
+          const ru = sections[k][3] + (sections[k + 1][3] - sections[k][3]) * e, rv = sections[k][4] + (sections[k + 1][4] - sections[k][4]) * e;
+          const T = curve.getTangent(t), U = T.clone().cross(R).normalize(), W = U.clone().cross(T);
+          curve.getPoint(t, c);
+          if (!i) cap(c.clone().addScaledVector(T, -Math.min(ru, rv) * 0.5));
+          for (let j = 0; j < sides; j++) { const q = (j / sides) * Math.PI * 2; cap(c.clone().addScaledVector(U, Math.cos(q) * ru).addScaledVector(W, Math.sin(q) * rv)); }
+          if (i === n) cap(c.clone().addScaledVector(T, Math.min(ru, rv) * 0.5));
+        }
+        const last = (n + 1) * sides + 1;
+        for (let j = 0; j < sides; j++) {
+          const j1 = (j + 1) % sides;
+          idx.push(0, 1 + j, 1 + j1, last, last - sides + j1, last - sides + j);
+          for (let i = 0; i < n; i++) { const a = 1 + i * sides + j, b = 1 + i * sides + j1; idx.push(a, a + sides, b, b, a + sides, b + sides); }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+        p.add(g, hex);
+      },
+      /** Scaled body-space helper for statues: limbs get spherical joints, rods flat ends. */
+      figure(k, x, y, z, hex) {
+        const v = ([a, b, c]) => [x + a * k, y + b * k, z + c * k];
+        const ball = (r, a, b, c) => p.ball(r * k, hex, ...v([a, b, c]));
+        const rod = (a, b, ra, rb) => p.limb(v(a), v(b), ra * k, rb * k, hex, 8);
+        return {
+          ball, rod,
+          loft: (list, ref) => p.loft(list.map(([a, b, c, ru, rv]) => [...v([a, b, c]), ru * k, rv * k]), hex, ref),
+          fin(a, b, c, d) { const [A, B, D, E] = [a, b, c, d].map(v); p.tris([...A, ...B, ...D, ...A, ...D, ...E, ...A, ...D, ...B, ...A, ...E, ...D], hex); },
+          bowl(profile, a, b, c) { p.lathe(profile.map(([q, h]) => [q * k, h * k]), 14, hex, ...v([a, b, c])); },
+          limb(a, b, ra, rb) { rod(a, b, ra, rb); ball(ra * 0.98, ...a); ball(rb * 0.98, ...b); },
+        };
+      },
+      merge() {
+        const g = new THREE.BufferGeometry();
+        const pos = new Float32Array(size), nor = new Float32Array(size), col = new Float32Array(size), kind = new Uint8Array(size / 3);
+        for (const [o, a, n, cr, cg, cb, k] of chunks) {
+          if (k) kind.fill(k, o / 3, (o + a.length) / 3);
+          pos.set(a, o); nor.set(n, o);
+          for (let i = o; i < o + a.length; i += 3) { col[i] = cr; col[i + 1] = cg; col[i + 2] = cb; }
+        }
+        g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+        g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        g.setAttribute('aKind', new THREE.BufferAttribute(kind, 1));
+        g.computeBoundingSphere();
+        return g;
+      },
+    };
+    return p;
+  }
+  function quad2(out, x0, x1, y0, y1, z) { out.push(x0, y0, z, x1, y0, z, x1, y1, z, x0, y0, z, x1, y1, z, x0, y1, z); }
+  /** Sign of the ring's area in (x, z); +1 means a -> b -> up faces inward. */
+  function winding(ring) {
+    let a = 0;
+    ring.forEach((v, i) => { const w = ring[(i + 1) % ring.length]; a += v[0] * w[1] - w[0] * v[1]; });
+    return a < 0 ? -1 : 1;
+  }
+  return { parts };
+}
