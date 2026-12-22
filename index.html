@@ -10,9 +10,16 @@
   <canvas id="c"></canvas>
   <div id="loading"><div class="title">Göteborg</div><div id="loading-msg">Loading…</div><div class="bar"><div id="loading-bar"></div></div></div>
   <div id="hud" hidden>
-    <div id="hud-street"></div>
-    <div id="hud-speed"></div>
-    <div id="hud-help"></div>
+    <ul id="hud-help" aria-label="Keys"></ul>
+    <div id="hud-card">
+      <div id="hud-speed"><b>0</b> <span>km/h</span></div>
+      <div id="hud-place">
+        <div id="hud-street"></div>
+        <div id="hud-district"></div>
+        <div id="hud-prompt">Click a street to ride there</div>
+      </div>
+    </div>
+    <button id="help-toggle" type="button" title="Keys (H)" aria-label="Keys" aria-controls="hud-help" aria-expanded="false">?</button>
   </div>
   <a id="credits-link" href="/credits.html" target="_blank">Credits &amp; data</a>
   <script type="module" src="/src/main.js"></script>
