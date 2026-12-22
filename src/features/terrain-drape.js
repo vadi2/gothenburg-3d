@@ -1,6 +1,6 @@
 // Lays the ground layers onto the hills once they are built: parks, water, streets, paths, rails.
 // Their triangles can be far longer than a terrain cell, so any triangle that would miss the ground
-// is halved at its longest edge until it fits. Every corner keeps its own height above the ground.
+// is split until it fits. Every corner keeps its own height above the ground.
 
 // Streets are built with ctx.heightAt at their corners. Rails lie only 4 cm above the asphalt; a bit
 // more lift keeps them visible where the two bend differently.
@@ -67,13 +67,25 @@ function drape(THREE, geometry, T, follows, lift, tol) {
   const pos = new Floats(size), nor = new Floats(size), col = C ? new Floats(size) : null;
   let cr = 0, cg = 0, cb = 0;
 
-  // Does the plane through three ground points stay within tol of the ground? Small triangles are
-  // tested at the middle and the edge midpoints, big ones at every grid point in their bounds.
-  const fits = (ax, az, ha, bx, bz, hb, cx, cz, hc) => {
-    if (Math.abs(heightAt((ax + bx + cx) / 3, (az + bz + cz) / 3) - (ha + hb + hc) / 3) > tol
-      || Math.abs(heightAt((ax + bx) / 2, (az + bz) / 2) - (ha + hb) / 2) > tol
-      || Math.abs(heightAt((bx + cx) / 2, (bz + cz) / 2) - (hb + hc) / 2) > tol
-      || Math.abs(heightAt((cx + ax) / 2, (cz + az) / 2) - (hc + ha) / 2) > tol) return false;
+  // Does the ground along a straight edge stay within tol of it? Two triangles that share an edge must
+  // get the same answer, or one splits it and the other doesn't and light shows through the crack; so
+  // this looks at the edge alone, always from the same end.
+  const edgeFits = (ax, az, ha, bx, bz, hb) => {
+    const len = Math.hypot(bx - ax, bz - az);
+    if (len < 2) return true;
+    if (Math.abs(heightAt((ax + bx) / 2, (az + bz) / 2) - (ha + hb) / 2) > tol) return false;
+    const n = Math.ceil(len / cell);
+    if (n < 2) return true;
+    if (ax > bx || (ax === bx && az > bz)) { let t = ax; ax = bx; bx = t; t = az; az = bz; bz = t; t = ha; ha = hb; hb = t; }
+    for (let i = 1; i < n; i++) {
+      const t = i / n;
+      if (Math.abs(heightAt(ax + (bx - ax) * t, az + (bz - az) * t) - (ha + (hb - ha) * t)) > tol) return false;
+    }
+    return true;
+  };
+  // The same for the inside of a triangle whose edges all fit: its middle and every grid point in it.
+  const insideFits = (ax, az, ha, bx, bz, hb, cx, cz, hc) => {
+    if (Math.abs(heightAt((ax + bx + cx) / 3, (az + bz + cz) / 3) - (ha + hb + hc) / 3) > tol) return false;
     const minx = Math.min(ax, bx, cx), maxx = Math.max(ax, bx, cx), minz = Math.min(az, bz, cz), maxz = Math.max(az, bz, cz);
     if (maxx - minx < cell * 1.5 && maxz - minz < cell * 1.5) return true;
     const ux = bx - ax, uz = bz - az, vx = cx - ax, vz = cz - az, det = ux * vz - uz * vx;
@@ -88,10 +100,19 @@ function drape(THREE, geometry, T, follows, lift, tol) {
     return true;
   };
 
-  // o* = height above the ground, h* = ground height at the corner.
-  const add = (ax, oa, az, ha, bx, ob, bz, hb, cx, oc, cz, hc, depth) => {
-    const ab = (bx - ax) ** 2 + (bz - az) ** 2, bc = (cx - bx) ** 2 + (cz - bz) ** 2, ca = (ax - cx) ** 2 + (az - cz) ** 2;
-    if (depth > 24 || Math.max(ab, bc, ca) < 4 || fits(ax, az, ha, bx, bz, hb, cx, cz, hc)) {
+  // o* = height above the ground, h* = ground height at the corner. ok = edges known to fit (1 ab, 2 bc, 4 ca).
+  const add = (ax, oa, az, ha, bx, ob, bz, hb, cx, oc, cz, hc, ok) => {
+    const area = Math.abs((bx - ax) * (cz - az) - (bz - az) * (cx - ax)) / 2;
+    if (area < 0.01) ok = 7; // a sliver covers nothing, and splitting one can go on forever
+    if (!(ok & 1) && edgeFits(ax, az, ha, bx, bz, hb)) ok |= 1;
+    if (!(ok & 2) && edgeFits(bx, bz, hb, cx, cz, hc)) ok |= 2;
+    if (!(ok & 4) && edgeFits(cx, cz, hc, ax, az, ha)) ok |= 4;
+    if (ok === 7) {
+      if (area > 2 && !insideFits(ax, az, ha, bx, bz, hb, cx, cz, hc)) {
+        const x = (ax + bx + cx) / 3, z = (az + bz + cz) / 3, o = (oa + ob + oc) / 3, g = heightAt(x, z);
+        add(ax, oa, az, ha, bx, ob, bz, hb, x, o, z, g, 1); add(bx, ob, bz, hb, cx, oc, cz, hc, x, o, z, g, 1); add(cx, oc, cz, hc, ax, oa, az, ha, x, o, z, g, 1);
+        return;
+      }
       pos.room(9); nor.room(9); col?.room(9);
       const n = pos.n, p = pos.a, q = nor.a;
       p[n] = ax; p[n + 1] = ha + oa; p[n + 2] = az;
@@ -102,15 +123,17 @@ function drape(THREE, geometry, T, follows, lift, tol) {
       pos.n = nor.n = n + 9; if (col) col.n = n + 9;
       return;
     }
+    // Halve the longest edge that doesn't fit.
+    const ab = ok & 1 ? 0 : (bx - ax) ** 2 + (bz - az) ** 2, bc = ok & 2 ? 0 : (cx - bx) ** 2 + (cz - bz) ** 2, ca = ok & 4 ? 0 : (ax - cx) ** 2 + (az - cz) ** 2;
     if (ab >= bc && ab >= ca) {
       const x = (ax + bx) / 2, z = (az + bz) / 2, o = (oa + ob) / 2, g = heightAt(x, z);
-      add(ax, oa, az, ha, x, o, z, g, cx, oc, cz, hc, depth + 1); add(x, o, z, g, bx, ob, bz, hb, cx, oc, cz, hc, depth + 1);
+      add(ax, oa, az, ha, x, o, z, g, cx, oc, cz, hc, ok & 4); add(x, o, z, g, bx, ob, bz, hb, cx, oc, cz, hc, ok & 2);
     } else if (bc >= ca) {
       const x = (bx + cx) / 2, z = (bz + cz) / 2, o = (ob + oc) / 2, g = heightAt(x, z);
-      add(ax, oa, az, ha, bx, ob, bz, hb, x, o, z, g, depth + 1); add(ax, oa, az, ha, x, o, z, g, cx, oc, cz, hc, depth + 1);
+      add(ax, oa, az, ha, bx, ob, bz, hb, x, o, z, g, ok & 1); add(ax, oa, az, ha, x, o, z, g, cx, oc, cz, hc, ok & 4);
     } else {
       const x = (cx + ax) / 2, z = (cz + az) / 2, o = (oc + oa) / 2, g = heightAt(x, z);
-      add(ax, oa, az, ha, bx, ob, bz, hb, x, o, z, g, depth + 1); add(x, o, z, g, bx, ob, bz, hb, cx, oc, cz, hc, depth + 1);
+      add(ax, oa, az, ha, bx, ob, bz, hb, x, o, z, g, ok & 1); add(x, o, z, g, bx, ob, bz, hb, cx, oc, cz, hc, ok & 2);
     }
   };
 
