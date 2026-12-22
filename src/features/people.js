@@ -323,28 +323,37 @@ export default {
     }
     const turnTo = (h, want, k) => h + Math.atan2(Math.sin(want - h), Math.cos(want - h)) * k;
 
-    // Personal space: every few frames groups that are too close drift apart (ax, az = where to).
+    // Personal space: every few frames groups that are too close, or will be in a moment, drift apart
+    // (ax, az = where to). Looking ahead lets people who meet head-on pass each other on the right.
+    const AHEAD = 1.4, HASH = 3; // s, m
     const crowdHash = new Map();
-    const hkey = (x, z) => (Math.floor(x / 2) + 5000) * 10000 + Math.floor(z / 2) + 5000;
+    const hkey = (ix, iz) => (ix + 5000) * 10000 + iz + 5000;
     function keepApart() {
       crowdHash.clear();
       for (const g of groups) {
         if (!isOut(g)) continue;
-        const k = hkey(g.x, g.z), l = crowdHash.get(k);
+        g.ux = Math.sin(g.h); g.uz = Math.cos(g.h);
+        const k = hkey(Math.floor(g.x / HASH), Math.floor(g.z / HASH)), l = crowdHash.get(k);
         if (l) l.push(g); else crowdHash.set(k, [g]);
       }
       for (const g of groups) {
         if (!isOut(g)) continue;
+        const ix = Math.floor(g.x / HASH), iz = Math.floor(g.z / HASH);
         let sx = 0, sz = 0;
-        for (let i = -2; i <= 2; i += 2) for (let j = -2; j <= 2; j += 2) {
-          const l = crowdHash.get(hkey(g.x + i, g.z + j));
+        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+          const l = crowdHash.get(hkey(ix + i, iz + j));
           if (l) for (const o of l) {
             if (o === g) continue;
-            let dx = g.x - o.x, dz = g.z - o.z, d = Math.hypot(dx, dz);
-            const gap = g.room + o.room - d;
+            const room = g.room + o.room, rx = g.x - o.x, rz = g.z - o.z;
+            const wx = g.ux * g.v - o.ux * o.v, wz = g.uz * g.v - o.uz * o.v, w2 = wx * wx + wz * wz;
+            // Separation at the closest moment within the next AHEAD seconds.
+            const t = w2 > 0.01 ? Math.max(0, Math.min(AHEAD, -(rx * wx + rz * wz) / w2)) : 0;
+            let dx = rx + wx * t, dz = rz + wz * t, d = Math.hypot(dx, dz);
+            const gap = room - d;
             if (gap <= 0) continue;
-            if (d < 0.05) { dx = g.id > o.id ? 1 : -1; dz = 0; d = 1; }
-            const share = g.v < 0.1 && o.v > 0.1 ? 0.15 : 0.6; // whoever is walking goes around
+            if (t > 0 && g.v > 0.1 && g.ux * o.ux + g.uz * o.uz < -0.5 && d < 0.3) { dx = -g.uz; dz = g.ux; d = 1; } // head-on: keep right
+            else if (d < 0.05) { dx = g.id > o.id ? 1 : -1; dz = 0; d = 1; }
+            const share = g.v < 0.1 && o.v > 0.1 ? 0.15 : o.v < 0.1 && g.v > 0.1 ? 0.9 : 0.6; // whoever is walking goes around
             sx += (dx / d) * gap * share; sz += (dz / d) * gap * share;
           }
         }
@@ -597,7 +606,7 @@ export default {
         const c = d < NEAR ? near : far;
         for (const p of g.members) {
           // Where it gets narrow, companions fall in behind each other.
-          const side = p.side * g.shrink, back = p.back + (g.shrink < 1 && p.side > 0 ? 0.7 * (1 - g.shrink) : 0);
+          const side = p.side * g.shrink, back = p.back + (1 - g.shrink) * (p.side > 0 ? 0.7 : p.back > 0.5 ? 0.45 : 0);
           const x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
           draw(c, g, p, x, (c === near ? ctx.heightAt(x, z) : gy) + g.y, z, g.h + p.yaw, g.phase / p.size + p.seed, Math.min(1, g.v / 1.2),
