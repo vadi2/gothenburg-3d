@@ -4,7 +4,11 @@
 export function addWarmUp(ctx, lamps, wet) {
   const { scene, camera, renderer } = ctx;
   let steps = null;
-  ctx.onUpdate(() => { if (steps?.length) steps.shift()(); });
+  ctx.onUpdate(() => {
+    if (!steps?.length) return;
+    // The lamps are placed in the background after the start; without them there is nothing to prepare yet.
+    if (ctx.lampHeads) steps.shift()();
+  });
 
   const lights = [];
   const LAYER = 31; // nobody else draws on it
