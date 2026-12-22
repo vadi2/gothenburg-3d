@@ -1,10 +1,54 @@
-// Extruded building footprints, merged into one mesh per 400 m tile.
-import { flatToXZArray, hash01, pushUpTri } from '../core/geo.js';
+// Buildings: extruded footprints with procedural facades and pitched roofs, one mesh per 400 m tile.
+//
+// All facade detail (windows, doors, brick, wood panel, roof tiles) is drawn in the fragment shader, so a
+// wall is still just one quad. Two extra vertex attributes drive it:
+//   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height)
+//           on roofs: (metres along the eaves, metres up the slope, 0, 0)
+//   aFac  = (style, random seed 0..255, number of floors, flags)
+import { flatToXZArray, hash01 } from '../core/geo.js';
 
-// Gothenburg facade palette: ochre/yellow plaster, brick, cream, pale green, grey-blue.
-const PALETTE = ['#d8b26e', '#c98d5c', '#a8553f', '#e6d6b5', '#cfc4a8', '#b9c2a5', '#9aa7b0', '#d4a373', '#8c4a3c', '#efe6cf'];
-const SMALL = ['#c94a3a', '#e8dcc0', '#7a8b6f', '#d9a441'];
 const TILE = 400;
+const FLOOR = 3.1;
+
+// Styles understood by the shader.
+const PLAIN = 0, LANDSHOVDING = 1, STONE = 2, LAMELLA = 3, WOOD = 4, MODERN = 5, INDUSTRY = 6, CHURCH = 7;
+const ROOF_TILE = 10, ROOF_METAL = 11, ROOF_FLAT = 12;
+const F_BRICK = 1, F_RAISED = 2;
+
+const PALETTE = {
+  [LANDSHOVDING]: ['#e3cf98', '#d9bd7a', '#e9e0c8', '#c3c9a8', '#cdb79a', '#b9bfb8', '#d8c4a4', '#a9583f'],
+  [STONE]: ['#d8b574', '#e3d3ae', '#cfc2a4', '#d6a679', '#e9dfc9', '#c4b9a3', '#c99b78', '#b9bfa6'],
+  [LAMELLA]: ['#e0d2ae', '#d9c08c', '#cfc8b8', '#c9b79c', '#dcd6c6'],
+  [WOOD]: ['#8a4437', '#7f3f34', '#e8e3d6', '#dcbf78', '#e9d9ae', '#a9b4b5', '#b7c0a4', '#ece8de'],
+  [MODERN]: ['#b8bdbf', '#d3d0c8', '#9aa1a5', '#bfae98', '#a8644e', '#dcd9d2'],
+  [INDUSTRY]: ['#a3a7a6', '#b9b3a4', '#8c989c', '#9c6a55', '#c4c0b4'],
+  [CHURCH]: ['#d9cdb2', '#9a5642', '#cbbfa6'],
+  [PLAIN]: ['#8f3a2d', '#8d8375', '#a49a88', '#6f7468', '#b5ab97'],
+};
+const BRICK = ['#9c6a57', '#8c5b4b', '#ab7a60', '#c4a673', '#cbb184', '#84574b']; // red and Gothenburg-yellow brick
+const TILE_ROOF = ['#9c6350', '#8d5a49', '#835246', '#6e4a40', '#55504d'];
+const METAL_ROOF = ['#4a4d50', '#3f4346', '#5b5f61', '#7a4438', '#84a794'];
+
+const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
+const SHEDS = new Set(['garage', 'garages', 'shed', 'shelter', 'carport', 'hut', 'roof', 'kiosk', 'service', 'toilets', 'boathouse', 'greenhouse']);
+const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre']);
+const CHURCHES = new Set(['church', 'cathedral', 'chapel']);
+const OFFICES = new Set(['office', 'commercial', 'hospital', 'hotel', 'retail', 'supermarket']);
+const FLATS = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
+
+function classify(b, h, area, dist) {
+  const c = b.c;
+  if (CHURCHES.has(c)) return CHURCH;
+  if (SHEDS.has(c) || area < 28) return PLAIN;
+  if (HOUSES.has(c)) return WOOD;
+  if (INDUSTRIAL.has(c)) return INDUSTRY;
+  if (h > 27 || (OFFICES.has(c) && (area > 4000 || dist > 1500))) return MODERN;
+  if (FLATS.has(c)) {
+    if (h < 8.5) return area < 260 ? WOOD : LAMELLA;
+    if (h < 12.6 && area < 2500) return LANDSHOVDING;
+  }
+  return dist < 1700 ? STONE : LAMELLA;
+}
 
 export default {
   name: 'buildings',
@@ -13,92 +57,619 @@ export default {
     const { THREE } = ctx;
     const { buildings } = await ctx.load('buildings');
     ctx.progress('Raising buildings', 0.5);
-    const tiles = new Map();
-    const col = new THREE.Color(), roofCol = new THREE.Color();
-    let guessed = 0;
-
-    for (let bi = 0; bi < buildings.length; bi++) {
-      const b = buildings[bi];
-      const outer = b.r[0];
-      const h = b.h / 10, mh = (b.mh || 0) / 10;
-      if (b.g) guessed++;
-      const j = hash01(bi);
-      if (b.fc) col.set(b.fc);
-      else col.set(h < 8 ? SMALL[Math.floor(j * SMALL.length)] : PALETTE[Math.floor(j * PALETTE.length)]);
-      if (b.rc) roofCol.set(b.rc); else roofCol.set(h < 8 ? '#6d3b33' : '#5e6266').offsetHSL(0, 0, (j - 0.5) * 0.08);
-
-      // Tile by first vertex.
-      const tx = Math.floor((outer[0] / 10) / TILE), tz = Math.floor((-outer[1] / 10) / TILE);
-      const key = tx + ',' + tz;
-      let t = tiles.get(key);
-      if (!t) tiles.set(key, (t = { pos: [], col: [] }));
-
-      const xz = flatToXZArray(outer);
-      // Sit the building on the lowest terrain point under it.
-      let base = Infinity;
-      for (let i = 0; i < xz.length; i += 2) base = Math.min(base, ctx.heightAt(xz[i], xz[i + 1]));
-      if (!isFinite(base)) base = 0;
-      const y0 = base + mh - (mh ? 0 : 0.5), y1 = base + h;
-
-      // Walls for every ring (outer + courtyards).
-      for (const ring of b.r) {
-        const r = flatToXZArray(ring);
-        const n = r.length / 2;
-        // Determine winding so walls face outward: signed area in xz.
-        let area = 0;
-        for (let i = 0; i < n; i++) { const k = (i + 1) % n; area += r[2 * i] * r[2 * k + 1] - r[2 * k] * r[2 * i + 1]; }
-        // Front faces must point away from the solid: outwards for the outer ring, into the courtyard for holes.
-        const flip = (area > 0) === (ring === outer);
-        for (let i = 0; i < n; i++) {
-          const k = (i + 1) % n;
-          let ax = r[2 * i], az = r[2 * i + 1], bx = r[2 * k], bz = r[2 * k + 1];
-          if (flip) [ax, az, bx, bz] = [bx, bz, ax, az];
-          t.pos.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y0, az, bx, y1, bz, ax, y1, az);
-          // Slight vertical shade so the ground floor reads darker.
-          for (let v = 0; v < 6; v++) {
-            const top = v === 2 || v === 4 || v === 5;
-            const s = top ? 1 : 0.82;
-            t.col.push(col.r * s, col.g * s, col.b * s);
-          }
-        }
-      }
-      // Flat roof.
-      const roof = THREE.ShapeUtils.triangulateShape(
-        ringV2(outer), b.r.slice(1).map(ringV2)
-      );
-      const all = ringV2(outer).concat(...b.r.slice(1).map(ringV2));
-      const roofY = () => y1;
-      for (const tri of roof) {
-        pushUpTri(t.pos, all[tri[0]], all[tri[1]], all[tri[2]], roofY);
-        for (let v = 0; v < 3; v++) t.col.push(roofCol.r, roofCol.g, roofCol.b);
-      }
-    }
-
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const mat = facadeMaterial(THREE);
     const group = new THREE.Group();
     group.name = 'buildings';
-    for (const t of tiles.values()) {
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(t.pos, 3));
-      g.setAttribute('color', new THREE.Float32BufferAttribute(t.col, 3));
-      g.computeVertexNormals();
-      g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, mat);
+    // Tile by first vertex, then build tile by tile so that one scratch buffer serves them all.
+    const tiles = new Map();
+    for (let bi = 0; bi < buildings.length; bi++) {
+      const o = buildings[bi].r[0];
+      const key = Math.floor(o[0] / 10 / TILE) * 4096 + Math.floor(-o[1] / 10 / TILE);
+      const list = tiles.get(key);
+      if (list) list.push(bi); else tiles.set(key, [bi]);
+    }
+    const t = new TileBuffer();
+    const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
+    let guessed = 0, pitched = 0;
+
+    for (const list of tiles.values()) {
+      t.reset();
+      for (const bi of list) addBuilding(bi);
+      const m = new THREE.Mesh(t.geometry(THREE), mat);
       m.castShadow = true; m.receiveShadow = true;
       group.add(m);
     }
     ctx.scene.add(group);
+    // Don't draw the city behind the opaque loading screen: updates only start once loading is over.
+    group.visible = false;
+    let shown = false;
+    ctx.onUpdate(() => { if (!shown) shown = group.visible = true; });
+
+    function addBuilding(bi) {
+      const b = buildings[bi];
+      const h = b.h / 10, mh = (b.mh || 0) / 10;
+      if (b.g) guessed++;
+      const j = hash01(bi), j2 = (j * 977) % 1, j3 = (j * 7919) % 1;
+
+      // Rings in metres, x east / y north. Outer counter-clockwise, courtyards clockwise, so that the
+      // solid is always on the left of an edge and (dy, -dx) points out of the wall.
+      const rings = b.r.map((r, i) => orient(r, i === 0));
+      const outer = rings[0];
+      let area = 0, perim = 0;
+      for (const r of rings) { area += signedArea(r); perim += perimeter(r); }
+      const x0 = outer[0], y0n = outer[1];
+      const style = classify(b, h, area, Math.hypot(x0, y0n));
+
+      let brick = false;
+      if (b.fc) {
+        // OSM colours are often pure primaries; pull them towards something a painter would mix.
+        col.set(b.fc).getHSL(hsl);
+        col.setHSL(hsl.h, Math.min(hsl.s, 0.5), Math.min(0.82, Math.max(0.25, hsl.l)));
+      } else {
+        const p = style === STONE ? 0.3 : style === LAMELLA ? 0.55 : style === INDUSTRY ? 0.3 : 0;
+        brick = j2 < p;
+        const pal = brick ? BRICK : PALETTE[style];
+        col.set(pal[Math.floor(j * pal.length)]);
+      }
+
+      const roof = planRoof(b, style, outer, rings, h - mh, area, perim, j3);
+      if (roof.kind !== 'flat') pitched++;
+      const roofStyle = roof.kind === 'flat' ? ROOF_FLAT
+        : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY ? ROOF_METAL : ROOF_TILE;
+      if (b.rc) roofCol.set(b.rc);
+      else if (roofStyle === ROOF_FLAT) roofCol.set('#5e6266').offsetHSL(0, 0, (j - 0.5) * 0.08);
+      else { const pal = roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF; roofCol.set(pal[Math.floor(j2 * pal.length)]); }
+
+      // The street door sits near the uphill side so no floor is buried; the walls run down to the lowest
+      // corner as a stone basement. On steep sites the lift is limited, so roofs don't tower over the hill.
+      let lo = Infinity, hi = -Infinity;
+      for (let i = 0; i < outer.length; i += 2) {
+        const y = ctx.heightAt(outer[i], -outer[i + 1]);
+        if (y < lo) lo = y; if (y > hi) hi = y;
+      }
+      if (!isFinite(lo) || !isFinite(hi)) lo = hi = 0;
+      const drop = hi - lo;
+      const base = lo + (h < 3 ? 0 : drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)) + mh;
+      const bottom = mh ? base : lo - 0.5;
+      const eaves = roof.eaves, yE = base + eaves;
+      // Churches get a single row of tall windows (two in towers).
+      const floors = style === CHURCH ? (eaves > 18 ? 2 : 1) : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
+      const seed = Math.floor(j3 * 255);
+
+      // ---- walls
+      t.setColor(col); t.setFac(style, seed, floors, (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0));
+      for (const r of rings) {
+        const n = r.length;
+        for (let i = 0; i < n; i += 2) {
+          const k = (i + 2) % n;
+          const ax = r[i], ay = r[i + 1], dx = r[k] - ax, dy = r[k + 1] - ay;
+          const L = Math.hypot(dx, dy);
+          if (L < 0.01) continue;
+          t.setNormal(dy / L, 0, dx / L);
+          const cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
+          for (let q = 0; q < cuts.length - 1; q++) {
+            const s0 = cuts[q], s1 = cuts[q + 1];
+            const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
+            const e0 = roof.planes ? roofAt(roof.planes, px, py) : 0, e1 = roof.planes ? roofAt(roof.planes, qx, qy) : 0;
+            const v0 = bottom - base;
+            t.vert(px, bottom, -py, L * s0, v0, L, eaves);
+            t.vert(qx, bottom, -qy, L * s1, v0, L, eaves);
+            t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, eaves);
+            t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, eaves);
+            t.quad();
+          }
+        }
+      }
+
+      // ---- roof
+      t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
+      if (roof.planes) {
+        for (let i = 0; i < roof.planes.length; i++) {
+          const poly = clipToPlane(outer, roof.planes, i);
+          if (poly.length < 6) continue;
+          const [a, c, d] = roof.planes[i];
+          const g = Math.hypot(a, c), nl = Math.hypot(g, 1);
+          t.setNormal(-a / nl, 1 / nl, c / nl);
+          const ux = g > 1e-6 ? -c / g : 1, uy = g > 1e-6 ? a / g : 0;
+          const up = g > 1e-6 ? nl / g : 0;
+          const start = t.nv;
+          for (let v = 0; v < poly.length; v += 2) {
+            const x = poly[v], y = poly[v + 1], e = a * x + c * y + d;
+            const rx = x - x0, ry = y - y0n;
+            t.vert(x, yE + e, -y, rx * ux + ry * uy, up ? e * up : rx * uy - ry * ux, 0, 0);
+          }
+          t.faces(start, triangulate([poly]));
+        }
+      } else {
+        let top = rings, yT = yE;
+        if (roof.kind === 'inset') {
+          top = roof.top; yT = yE + roof.rise;
+          const sl = Math.hypot(roof.inset, roof.rise);
+          for (let q = 0; q < rings.length; q++) {
+            const r = rings[q], s = top[q], n = r.length;
+            for (let i = 0; i < n; i += 2) {
+              const k = (i + 2) % n;
+              const dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy) || 1;
+              t.setNormal((dy / L) * roof.rise / sl, roof.inset / sl, (dx / L) * roof.rise / sl);
+              const along = (x, y) => ((x - r[i]) * dx + (y - r[i + 1]) * dy) / L;
+              t.vert(r[i], yE, -r[i + 1], 0, 0, 0, 0);
+              t.vert(r[k], yE, -r[k + 1], L, 0, 0, 0);
+              t.vert(s[k], yT, -s[k + 1], along(s[k], s[k + 1]), sl, 0, 0);
+              t.vert(s[i], yT, -s[i + 1], along(s[i], s[i + 1]), sl, 0, 0);
+              t.quad();
+            }
+          }
+        }
+        t.setNormal(0, 1, 0);
+        const start = t.nv;
+        for (const r of top) for (let v = 0; v < r.length; v += 2) t.vert(r[v], yT, -r[v + 1], r[v] - x0, r[v + 1] - y0n, 0, 0);
+        t.faces(start, roof.tris || triangulate(top));
+      }
+
+      // ---- chimney on the ridge
+      if (roof.box && !mh && area > 60 && (style === WOOD || style === LANDSHOVDING || style === STONE || style === LAMELLA)) {
+        const { cx, cy, ax, ay, hl } = roof.box;
+        const s = (j2 - 0.5) * hl;
+        const px = cx + ax * s, py = cy + ay * s;
+        const y1 = yE + roofAt(roof.planes, px, py);
+        col.set(BRICK[Math.floor(j3 * 3)]);
+        t.setColor(col); t.setFac(PLAIN, seed, 1, F_BRICK | F_RAISED);
+        chimney(t, px, py, ax, ay, 0.55, 0.4, y1 - 0.8, y1 + 0.9);
+      }
+    }
 
     // Colliders (outer ring only; courtyards are reachable only through gates, which we don't model yet).
     for (const b of buildings) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
     ctx.stats.buildings = buildings.length;
     ctx.stats.buildingsGuessedHeight = guessed;
+    ctx.stats.buildingsPitchedRoof = pitched;
     ctx.buildings = { group, data: buildings };
 
-    function ringV2(flat) {
-      const out = [];
-      for (let i = 0; i < flat.length; i += 2) out.push(new THREE.Vector2(flat[i] / 10, flat[i + 1] / 10));
-      return out;
+    function triangulate(rs) {
+      if (rs.length === 1 && isConvex(rs[0])) {
+        const out = [];
+        for (let i = 2; i < rs[0].length / 2; i++) out.push([0, i - 1, i]);
+        return out;
+      }
+      const v2 = rs.map((r) => {
+        const o = [];
+        for (let i = 0; i < r.length; i += 2) o.push(new THREE.Vector2(r[i], r[i + 1]));
+        return o;
+      });
+      return THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1));
+    }
+
+    /** Decide the roof: 'flat', 'planes' (height = min of planes above the eaves) or 'inset' (mansard skirt). */
+    function planRoof(b, style, outer, rings, h, area, perim, r) {
+      const flat = { kind: 'flat', eaves: h };
+      const rs = b.rs;
+      if (rs === 'flat' || h < 2) return flat;
+      const homely = style === LANDSHOVDING || style === STONE || style === LAMELLA || style === WOOD || style === CHURCH;
+      if (!rs && (!homely || h > 27 || area > 6000)) return flat;
+      // A tagged total height includes the roof; heights derived from floor counts stop at the eaves.
+      const fromFloors = b.g || Math.abs(((b.h - 10) / 31) % 1) < 0.02;
+      const eavesFor = (rise) => (fromFloors ? h - Math.min(rise * 0.3, 0.9) : Math.max(h - rise, h * 0.5));
+
+      const box = rings.length === 1 && outer.length <= 48 ? orientedBox(outer) : null;
+      if (box && area / (4 * box.hl * box.hw) > (rs ? 0.72 : 0.84) && box.hw < 13) {
+        const shape = rs || (style === WOOD || style === CHURCH || r < 0.7 ? 'gabled' : 'hipped');
+        const pitch = style === CHURCH ? 1.1 : style === LAMELLA ? 0.42 : style === WOOD ? 0.72 : 0.62;
+        const rise = Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
+        return { kind: 'planes', planes: roofPlanes(shape, box, rise), eaves: eavesFor(rise), box };
+      }
+      const width = (2 * area) / perim;
+      const inset = Math.min(style === STONE ? 1.7 : 2.6, width * 0.33);
+      if (inset < 0.8) return flat;
+      const rise = inset * (style === STONE ? 1.5 : style === LAMELLA ? 0.45 : 0.8);
+      const top = rings.map((q) => insetRing(q, inset));
+      if (top.some((q) => !q)) return flat;
+      // If the skirt folded over itself the triangles no longer add up to the ring area.
+      const tris = triangulate(top);
+      let want = 0, got = 0;
+      for (const q of top) want += signedArea(q);
+      const all = top.flat();
+      for (const [i, k, l] of tris) {
+        got += Math.abs((all[2 * k] - all[2 * i]) * (all[2 * l + 1] - all[2 * i + 1]) - (all[2 * l] - all[2 * i]) * (all[2 * k + 1] - all[2 * i + 1])) / 2;
+      }
+      if (want <= 0 || Math.abs(got - want) > want * 0.02) return flat;
+      return { kind: 'inset', eaves: eavesFor(rise), rise, inset, top, tris };
     }
   },
 };
+
+// ---------------------------------------------------------------- footprint geometry (x east, y north)
+
+const NO_CUTS = [0, 1];
+
+function signedArea(r) {
+  let a = 0;
+  for (let i = 0, n = r.length; i < n; i += 2) { const k = (i + 2) % n; a += r[i] * r[k + 1] - r[k] * r[i + 1]; }
+  return a / 2;
+}
+
+function perimeter(r) {
+  let p = 0;
+  for (let i = 0, n = r.length; i < n; i += 2) { const k = (i + 2) % n; p += Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]); }
+  return p;
+}
+
+/** Decimetre ring -> metre ring with the wanted winding. */
+function orient(flat, ccw) {
+  const n = flat.length, out = new Array(n);
+  if (signedArea(flat) > 0 === ccw) for (let i = 0; i < n; i++) out[i] = flat[i] / 10;
+  else for (let i = 0; i < n; i += 2) { out[i] = flat[n - 2 - i] / 10; out[i + 1] = flat[n - 1 - i] / 10; }
+  return out;
+}
+
+function isConvex(r) {
+  const n = r.length;
+  for (let i = 0; i < n; i += 2) {
+    const k = (i + 2) % n, l = (i + 4) % n;
+    if ((r[k] - r[i]) * (r[l + 1] - r[k + 1]) - (r[k + 1] - r[i + 1]) * (r[l] - r[k]) < -1e-6) return false;
+  }
+  return true;
+}
+
+/** Smallest rectangle aligned with one of the edges: centre, long axis, half length, half width. */
+function orientedBox(r) {
+  let best = null, bestA = Infinity;
+  for (let i = 0, n = r.length; i < n; i += 2) {
+    const k = (i + 2) % n;
+    let ax = r[k] - r[i], ay = r[k + 1] - r[i + 1];
+    const l = Math.hypot(ax, ay);
+    if (l < 1) continue;
+    ax /= l; ay /= l;
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (let p = 0; p < n; p += 2) {
+      const u = r[p] * ax + r[p + 1] * ay, v = r[p + 1] * ax - r[p] * ay;
+      if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v;
+    }
+    const A = (u1 - u0) * (v1 - v0);
+    if (A < bestA - 1e-6) { bestA = A; best = [ax, ay, u0, u1, v0, v1]; }
+  }
+  if (!best) return null;
+  const [ax, ay, u0, u1, v0, v1] = best;
+  const um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
+  const cx = um * ax - vm * ay, cy = um * ay + vm * ax;
+  const hu = (u1 - u0) / 2, hv = (v1 - v0) / 2;
+  return hu >= hv ? { cx, cy, ax, ay, hl: hu, hw: hv } : { cx, cy, ax: -ay, ay: ax, hl: hv, hw: hu };
+}
+
+/** Roof as planes [a, b, c]: height above eaves = min(a*x + b*y + c). Covers every convex OSM roof shape. */
+function roofPlanes(shape, { cx, cy, ax, ay, hl, hw }, rise) {
+  const out = [];
+  // A plane rising inwards from the side whose outward direction is (nx, ny), `half` away from the centre.
+  const side = (nx, ny, half, slope, lift = 0) => out.push([-nx * slope, -ny * slope, lift + slope * (half + nx * cx + ny * cy)]);
+  const s = rise / hw;
+  const long = (slope, lift) => { side(-ay, ax, hw, slope, lift); side(ay, -ax, hw, slope, lift); };
+  const ends = (slope, lift) => { side(ax, ay, hl, slope, lift); side(-ax, -ay, hl, slope, lift); };
+  switch (shape) {
+    case 'hipped': long(s); ends(s); break;
+    case 'half_hipped': long(s); ends(s * 1.2, rise * 0.55); break;
+    case 'pyramidal': long(s); ends(rise / hl); break;
+    case 'gambrel': long(s * 1.9); long(s * 0.5, rise * 0.5); break;
+    case 'mansard': long(s * 1.9); ends(s * 1.9); long(s * 0.4, rise * 0.55); ends(s * 0.4, rise * 0.55); break;
+    case 'round': long(s * 2.2); long(s * 0.9, rise * 0.35); long(s * 0.25, rise * 0.75); break;
+    case 'dome': long(s * 2.2); ends(s * 2.2); long(s * 0.6, rise * 0.45); ends(s * 0.6, rise * 0.45); break;
+    case 'skillion': side(ay, -ax, hw, Math.min(s / 2, 0.3)); break;
+    default: long(s); // gabled, saltbox and anything unknown
+  }
+  return out;
+}
+
+function roofAt(planes, x, y) {
+  let m = Infinity;
+  for (const p of planes) { const e = p[0] * x + p[1] * y + p[2]; if (e < m) m = e; }
+  return m;
+}
+
+/** Parameters 0..1 along an edge where the roof line bends (gable tops). */
+function edgeCuts(planes, x, y, dx, dy) {
+  const cuts = [0];
+  for (let i = 0; i < planes.length; i++) for (let k = i + 1; k < planes.length; k++) {
+    const p = planes[i], q = planes[k];
+    const e0 = (p[0] - q[0]) * x + (p[1] - q[1]) * y + p[2] - q[2], de = (p[0] - q[0]) * dx + (p[1] - q[1]) * dy;
+    if (Math.abs(de) < 1e-6) continue;
+    const s = -e0 / de;
+    if (s < 0.01 || s > 0.99) continue;
+    const px = x + dx * s, py = y + dy * s;
+    if (p[0] * px + p[1] * py + p[2] <= roofAt(planes, px, py) + 1e-4) cuts.push(s);
+  }
+  if (cuts.length > 2) cuts.sort((a, b) => a - b);
+  cuts.push(1);
+  return cuts;
+}
+
+/** The part of the footprint where plane i is the lowest one. */
+function clipToPlane(ring, planes, i) {
+  let poly = ring;
+  const p = planes[i];
+  for (let k = 0; k < planes.length && poly.length; k++) {
+    if (k === i) continue;
+    const a = planes[k][0] - p[0], b = planes[k][1] - p[1], c = planes[k][2] - p[2];
+    const out = [];
+    for (let v = 0, n = poly.length; v < n; v += 2) {
+      const w = (v + 2) % n;
+      const d0 = a * poly[v] + b * poly[v + 1] + c, d1 = a * poly[w] + b * poly[w + 1] + c;
+      if (d0 >= 0) out.push(poly[v], poly[v + 1]);
+      if (d0 >= 0 !== d1 >= 0) { const s = d0 / (d0 - d1); out.push(poly[v] + (poly[w] - poly[v]) * s, poly[v + 1] + (poly[w + 1] - poly[v + 1]) * s); }
+    }
+    poly = out;
+  }
+  return poly;
+}
+
+/** Ring moved `d` metres into the solid (left of its edges), or null if an edge would flip. */
+function insetRing(r, d) {
+  const n = r.length, out = new Array(n);
+  for (let i = 0; i < n; i += 2) {
+    const h = (i + n - 2) % n, k = (i + 2) % n;
+    let ax = r[i] - r[h], ay = r[i + 1] - r[h + 1], bx = r[k] - r[i], by = r[k + 1] - r[i + 1];
+    const la = Math.hypot(ax, ay) || 1, lb = Math.hypot(bx, by) || 1;
+    ax /= la; ay /= la; bx /= lb; by /= lb;
+    const m = 1 + ax * bx + ay * by;
+    if (m < 0.35) return null;
+    out[i] = r[i] - ((ay + by) / m) * d;
+    out[i + 1] = r[i + 1] + ((ax + bx) / m) * d;
+  }
+  for (let i = 0; i < n; i += 2) {
+    const k = (i + 2) % n;
+    if ((out[k] - out[i]) * (r[k] - r[i]) + (out[k + 1] - out[i + 1]) * (r[k + 1] - r[i + 1]) < 0) return null;
+  }
+  return out;
+}
+
+function chimney(t, cx, cy, ax, ay, hu, hv, y0, y1) {
+  const c = [[-hu, -hv], [hu, -hv], [hu, hv], [-hu, hv]].map(([u, v]) => [cx + ax * u - ay * v, cy + ay * u + ax * v]);
+  for (let i = 0; i < 4; i++) {
+    const [px, py] = c[i], [qx, qy] = c[(i + 1) % 4];
+    const L = Math.hypot(qx - px, qy - py), H = y1 - y0;
+    t.setNormal((qy - py) / L, 0, (qx - px) / L);
+    t.vert(px, y0, -py, 0, 0, L, H); t.vert(qx, y0, -qy, L, 0, L, H);
+    t.vert(qx, y1, -qy, L, H, L, H); t.vert(px, y1, -py, 0, H, L, H);
+    t.quad();
+  }
+  t.setNormal(0, 1, 0);
+  for (const [x, y] of c) t.vert(x, y1, -y, 0, 0, 1, 1);
+  t.quad();
+}
+
+/** Typed scratch arrays reused for every tile; geometry() copies out exactly what the tile used. */
+class TileBuffer {
+  constructor() {
+    this.cap = 65536; this.icap = this.cap * 2; this.nv = this.ni = 0;
+    this.pos = new Float32Array(this.cap * 3); this.wall = new Int16Array(this.cap * 4);
+    this.nrm = new Uint32Array(this.cap); this.col = new Uint32Array(this.cap); this.fac = new Uint32Array(this.cap);
+    this.idx = new Uint32Array(this.icap);
+  }
+  reset() { this.nv = this.ni = 0; }
+  // Normal, colour and facade data are packed four bytes to a word (little-endian, as on every WebGL device).
+  setNormal(x, y, z) { this.n = (Math.round(x * 127) & 255) | ((Math.round(y * 127) & 255) << 8) | ((Math.round(z * 127) & 255) << 16); }
+  setColor(c) { this.c = (Math.round(c.r * 255) | (Math.round(c.g * 255) << 8) | (Math.round(c.b * 255) << 16) | (255 << 24)) >>> 0; }
+  setFac(style, seed, floors, flags) { this.f = (style | (seed << 8) | (Math.min(floors, 255) << 16) | (flags << 24)) >>> 0; }
+  vert(x, y, z, u, v, L, H) {
+    if (this.nv === this.cap) this.grow();
+    const i = this.nv++, p = i * 3, w = i * 4;
+    this.pos[p] = x; this.pos[p + 1] = y; this.pos[p + 2] = z;
+    // Metres in 2 cm steps, see aWall in the vertex shader.
+    this.wall[w] = Math.round(u * 50); this.wall[w + 1] = Math.round(v * 50); this.wall[w + 2] = Math.round(L * 50); this.wall[w + 3] = Math.round(H * 50);
+    this.nrm[i] = this.n; this.col[i] = this.c; this.fac[i] = this.f;
+  }
+  grow() {
+    this.cap *= 2;
+    for (const k of ['pos', 'wall', 'nrm', 'col', 'fac']) { const a = new this[k].constructor(this[k].length * 2); a.set(this[k]); this[k] = a; }
+  }
+  tri(a, b, c) {
+    if (this.ni + 3 > this.icap) { this.icap *= 2; const a2 = new Uint32Array(this.icap); a2.set(this.idx); this.idx = a2; }
+    this.idx[this.ni++] = a; this.idx[this.ni++] = b; this.idx[this.ni++] = c;
+  }
+  /** The last four vertices form a quad. */
+  quad() { const i = this.nv - 4; this.tri(i, i + 1, i + 2); this.tri(i, i + 2, i + 3); }
+  /** Upward-facing triangles whose indices are relative to `start`. */
+  faces(start, tris) {
+    const p = this.pos;
+    for (const [a, b, c] of tris) {
+      const i = start + a, k = start + b, l = start + c;
+      const up = (p[k * 3 + 2] - p[i * 3 + 2]) * (p[l * 3] - p[i * 3]) - (p[k * 3] - p[i * 3]) * (p[l * 3 + 2] - p[i * 3 + 2]);
+      if (up >= 0) this.tri(i, k, l); else this.tri(i, l, k);
+    }
+  }
+  geometry(THREE) {
+    const g = new THREE.BufferGeometry(), n = this.nv;
+    const bytes = (a, T) => new T(a.buffer.slice(0, n * 4));
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos.slice(0, n * 3), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(bytes(this.nrm, Int8Array), 4, true));
+    g.setAttribute('color', new THREE.BufferAttribute(bytes(this.col, Uint8Array), 4, true));
+    g.setAttribute('aWall', new THREE.BufferAttribute(this.wall.slice(0, n * 4), 4));
+    g.setAttribute('aFac', new THREE.BufferAttribute(bytes(this.fac, Uint8Array), 4));
+    g.setIndex(new THREE.BufferAttribute(new (n > 65535 ? Uint32Array : Uint16Array)(this.idx.subarray(0, this.ni)), 1));
+    g.computeBoundingSphere();
+    return g;
+  }
+}
+
+// ---------------------------------------------------------------- facade shader
+
+function facadeMaterial(THREE) {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  mat.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', `#include <common>
+attribute vec4 aWall; attribute vec4 aFac;
+varying vec4 vWall; flat varying vec4 vFac;`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = aWall * 0.02; vFac = aFac;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\n${FACADE_PARS}`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = facade(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));');
+  };
+  mat.customProgramCacheKey = () => 'gothenburg-facade';
+  return mat;
+}
+
+const FACADE_PARS = /* glsl */ `
+varying vec4 vWall; flat varying vec4 vFac;
+
+float fHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float fNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(fHash(i), fHash(i + vec2(1, 0)), f.x), mix(fHash(i + vec2(0, 1)), fHash(i + vec2(1, 1)), f.x), f.y);
+}
+// Signed distance to a box and its anti-aliased coverage, where px is the size of a pixel in metres.
+float fBox(vec2 p, vec2 h) { vec2 d = abs(p) - h; return max(d.x, d.y); }
+float fCov(float d, float px) { return clamp(0.5 - d / px, 0.0, 1.0); }
+// Thin dark line every \`step\` metres, fading out before it can shimmer.
+float fLine(float x, float stepM, float w, float px) {
+  if (px > 0.6 * stepM) return 0.0;
+  float d = abs(fract(x / stepM + 0.5) - 0.5) * stepM;
+  return fCov(d - w * 0.5, px) * (1.0 - smoothstep(0.2, 0.6, px / stepM));
+}
+vec3 fBricks(vec3 c, vec2 p, vec2 size, float joint, vec2 px) {
+  if (px.y > 0.7 * size.y && px.x > 0.6 * size.x) return c;
+  float row = floor(p.y / size.y);
+  float x = p.x + mod(row, 2.0) * size.x * 0.5;
+  float fade = 1.0 - smoothstep(0.25, 0.7, px.y / size.y);
+  float m = max(fLine(x, size.x, joint, px.x), fLine(p.y, size.y, joint, px.y));
+  float tone = fHash(vec2(floor(x / size.x), row)) - 0.5;
+  return mix(c * (1.0 + tone * 0.22 * fade), c * 0.72 + 0.05, m * 0.6);
+}
+
+vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
+  int style = int(vFac.x + 0.5);
+  float seed = vFac.y / 255.0;
+  float u = vWall.x, v = vWall.y, L = vWall.z, H = vWall.w;
+  vec2 px = max(vec2(fwidth(u), fwidth(v)), 1e-4);
+  float px1 = max(px.x, px.y);
+
+  // ---- roofs
+  if (style >= 10) {
+    float n = fNoise(vec2(u, v) * 0.35) - 0.5;
+    if (style == 10) {
+      float shade = fLine(v, 0.36, 0.07, px.y) * 0.35 + fLine(u, 0.24, 0.05, px.x) * 0.22;
+      return base * (1.0 + n * 0.2) * (1.0 - shade);
+    }
+    if (style == 11) return base * (1.0 + n * 0.06) * (1.0 - fLine(u, 0.6, 0.05, px.x) * 0.3);
+    return base * (1.0 + n * 0.14);
+  }
+
+  int flags = int(vFac.w + 0.5);
+  bool brick = (flags & 1) != 0, raised = (flags & 2) != 0;
+  float floors = max(vFac.z, 1.0);
+  vec2 p = vec2(u, v);
+
+  // ---- wall material
+  vec3 c = base * (0.95 + 0.1 * fNoise(p * 0.45 + seed * 90.0));
+  vec3 trim = mix(base, vec3(0.82, 0.8, 0.74), 0.6);
+  float g0 = H / floors;                       // height of the ground floor
+  if (style == 2 && floors > 2.5) g0 = min(4.0, H / floors * 1.25);
+  float fh = floors > 1.5 ? (H - g0) / (floors - 1.0) : H;
+
+  if (brick) c = fBricks(c, p, vec2(0.27, 0.085), 0.014, px);
+  else if (style == 1 && v > g0) c *= 1.0 - 0.3 * fLine(u, 0.2, 0.035, px.x);          // vertical wood panel
+  else if (style == 4 || style == 0) c *= 1.0 - 0.32 * fLine(u, 0.22, 0.035, px.x);
+  else if (style == 6) c *= 1.0 - 0.22 * fLine(u, 0.3, 0.1, px.x);                      // corrugated sheet
+  else if (style == 5) c *= 1.0 - 0.3 * max(fLine(v, fh, 0.05, px.y), seed < 0.75 ? 0.0 : fLine(u, 1.35, 0.03, px.x));
+
+  if (style == 1 && v <= g0) {
+    // Landshovdingehus: the "stone" storey under two wooden ones, in brick or granite-grey blocks.
+    c = seed < 0.6 ? fBricks(vec3(0.36, 0.15, 0.09) * (0.85 + seed * 0.5), p, vec2(0.27, 0.085), 0.014, px)
+                   : fBricks(vec3(0.42, 0.4, 0.36), p, vec2(0.95, 0.45), 0.03, px);
+  } else if (style == 2 && floors > 2.5 && v < g0) {
+    c = fBricks(mix(c, vec3(0.45, 0.42, 0.37), 0.45), p, vec2(1.3, 0.5), 0.05, px);     // rusticated base
+  }
+
+  // ---- windows
+  float bay = style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
+  float bays = floor(L / bay + 0.25);
+  bool ground = v < g0;                         // v < 0 is the basement on a slope
+  if (style != 0 && bays > 0.5 && v > -0.1 && v < H && !(raised && L < 1.5)) {
+    float bw = L / bays, cu = u / bw;
+    float bi = floor(cu);
+    float fl = ground ? 0.0 : 1.0 + floor((v - g0) / fh);
+    float y = ground ? v : mod(v - g0, fh);
+    float cellH = ground ? g0 : fh;
+    float x = (fract(cu) - 0.5) * bw;
+    vec2 half_ = vec2(0.55, 0.8);
+    float mid = min(1.75, cellH * 0.56);
+    if (style == 1) { half_ = vec2(0.52, 0.75); }
+    else if (style == 2) { half_ = vec2(0.56, 0.95); if (ground && floors > 2.5) { half_ = vec2(0.85, 1.1); mid = 1.9; } }
+    else if (style == 3) half_ = vec2(0.8, 0.65);
+    else if (style == 4) half_ = vec2(0.5, 0.62);
+    else if (style == 5) half_ = seed < 0.45 ? vec2(bw * 0.46, cellH * 0.31) : seed < 0.75 ? vec2(bw * 0.3, cellH * 0.3) : vec2(bw * 0.46, cellH * 0.42);
+    else if (style == 6) { half_ = vec2(1.7, 0.45); mid = cellH * 0.72; }
+    else if (style == 7) { half_ = vec2(0.75, min(cellH * 0.34, 3.6)); mid = cellH * 0.54; }
+    half_ = min(half_, vec2(bw * 0.46, cellH * 0.42));
+    float id = fHash(vec2(bi + seed * 71.0, fl * 7.0 + seed * 13.0 + floor(L * 3.0)));
+
+    bool door = ground && !raised && style != 5 && style != 7 && bi == floor(fract(seed * 5.3 + L * 0.37) * bays);
+    if (door) { half_ = vec2(style == 6 ? 1.6 : 0.6, style == 6 ? 1.5 : 1.15); half_.x = min(half_.x, bw * 0.46); mid = half_.y + 0.1; }
+
+    vec2 q = vec2(x, y - mid);
+    float d = fBox(q, half_);
+    if (style == 7 || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5)) {
+      // Round-headed openings.
+      vec2 a = vec2(q.x, q.y - (half_.y - half_.x));
+      d = a.y > 0.0 ? length(a) - half_.x : d;
+    }
+    float frameW = style == 5 ? 0.04 : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : 0.07;
+    float far = smoothstep(0.35, 1.3, px1);
+    float area = 4.0 * half_.x * half_.y / (bw * cellH);
+    float open = mix(fCov(d, px1), door ? 0.0 : area, far);
+    float frame = mix(fCov(d - frameW, px1), area * 1.15, far);
+
+    vec3 frameC = style == 1 || style == 4 ? vec3(0.8, 0.78, 0.72) : style == 5 || style == 6 ? vec3(0.12) : trim;
+    vec3 inside;
+    if (door) {
+      vec3 wood = seed < 0.33 ? vec3(0.13, 0.06, 0.03) : seed < 0.66 ? vec3(0.04, 0.09, 0.07) : vec3(0.2, 0.09, 0.04);
+      if (style == 6) wood = vec3(0.2, 0.22, 0.23);
+      float panel = max(fLine(q.x, half_.x, 0.03, px.x), fLine(q.y, 0.75, 0.04, px.y));
+      inside = wood * (1.0 - 0.45 * panel);
+      float lightD = fBox(q - vec2(0.0, half_.y - 0.25), vec2(half_.x - 0.1, 0.17));
+      inside = mix(inside, vec3(0.08, 0.1, 0.12), fCov(lightD, px1) * (style == 6 ? 0.0 : 1.0));
+    } else {
+      // Glass: dark room, curtains in some, sky reflection that grows at grazing angles.
+      float fres = pow(1.0 - clamp(abs(dot(viewDir, nrm)), 0.0, 1.0), 3.0);
+      vec3 room = mix(vec3(0.025, 0.032, 0.04), vec3(0.07, 0.06, 0.045), id);
+      float curtain = id > 0.45 ? smoothstep(0.55, 0.62, abs(q.x) / half_.x) * 0.55 : id < 0.12 ? step(0.1, q.y) * 0.5 : 0.0;
+      if (style == 5 || style == 6 || style == 7) curtain = 0.0;
+      room = mix(room, vec3(0.5, 0.47, 0.41), curtain);
+      float grad = clamp(0.5 + q.y / half_.y * 0.5, 0.0, 1.0);
+      inside = mix(room, vec3(0.32, 0.42, 0.52) * (0.6 + 0.5 * grad), clamp(0.16 + 0.12 * id + 0.6 * fres, 0.0, 0.85));
+      // Glazing bars, then the shadow of the lintel in the reveal.
+      float bars = 0.0;
+      if (style == 1 || style == 2 || style == 4) bars = max(fCov(abs(q.x) - 0.035, px.x), fCov(abs(q.y - half_.y * 0.35) - 0.03, px.y));
+      else if (style == 3) bars = fCov(abs(q.x - half_.x * 0.3) - 0.035, px.x);
+      else if (style == 7) bars = max(fLine(q.x, 0.45, 0.04, px.x), fLine(q.y, 0.6, 0.04, px.y));
+      inside = mix(inside, frameC * 0.9, bars * (1.0 - far));
+      inside *= 1.0 - 0.45 * smoothstep(half_.y - 0.22, half_.y - 0.05, q.y) * (1.0 - far);
+    }
+    // Sill shadow under the window.
+    float sill = fCov(fBox(q + vec2(0.0, half_.y + frameW + 0.08), vec2(half_.x + frameW, 0.07)), px1) * (1.0 - far);
+    c *= 1.0 - 0.35 * sill * (door ? 0.0 : 1.0);
+    c = mix(c, frameC, frame);
+    c = mix(c, inside, open);
+  }
+
+  // ---- horizontal mouldings and plinth
+  float bandFade = 1.0 - smoothstep(0.3, 1.2, px.y);
+  if (style == 1 || (style == 2 && floors > 2.5)) {
+    float b = fCov(abs(v - g0) - 0.11, px.y) * bandFade;
+    c = mix(c, trim, b);
+    c *= 1.0 - 0.35 * fCov(abs(v - g0 + 0.18) - 0.07, px.y) * bandFade;
+  }
+  if (style >= 1 && style <= 4) {
+    float cw = style == 2 ? 0.28 : 0.13;
+    c = mix(c, style == 4 || style == 1 ? vec3(0.78, 0.76, 0.7) : trim, fCov(abs(v - H + cw) - cw, px.y) * bandFade);
+    c *= 1.0 - 0.35 * fCov(abs(v - H + cw * 2.0 + 0.1) - 0.1, px.y) * bandFade;
+  }
+  if (style == 4) {
+    // White corner boards.
+    c = mix(c, vec3(0.8, 0.78, 0.72), fCov(min(u, L - u) - 0.14, px.x) * (1.0 - smoothstep(0.2, 0.8, px.x)));
+  }
+  if (!raised && (style != 5 || v < 0.0)) {
+    vec3 stone = v < 0.0 ? fBricks(vec3(0.27, 0.26, 0.24), p, vec2(0.9, 0.42), 0.03, px) : vec3(0.2, 0.195, 0.185);
+    c = mix(c, stone, fCov(v - 0.42, px.y));
+  }
+  // Grime and bounce-light falloff towards the pavement.
+  return c * mix(0.8, 1.0, smoothstep(0.0, 3.5, v));
+}
+`;
