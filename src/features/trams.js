@@ -65,7 +65,7 @@ export default {
       sh.uniforms.lit = lit;
       sh.fragmentShader = 'uniform float lit;\nvarying float vGlow;\n' + sh.fragmentShader
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          totalEmissiveRadiance += vGlow > 1.5 ? lit * 2.0 * diffuseColor.rgb : lit * lit * vGlow * vec3(0.72, 0.47, 0.2);`);
+          totalEmissiveRadiance += vGlow > 1.5 ? lit * 2.0 * diffuseColor.rgb : lit * lit * lit * vGlow * vec3(0.72, 0.47, 0.2);`);
     };
     const doors = new THREE.InstancedBufferAttribute(new Float32Array(trams.length), 1).setUsage(THREE.DynamicDrawUsage);
     for (const [i, m] of meshes.entries()) { m.material = mat; m.name = `trams-${i}`; m.geometry.setAttribute('door', doors); }
