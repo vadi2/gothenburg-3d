@@ -15,24 +15,26 @@ export default {
     const surface = (name, glsl, tweak) => {
       const mesh = scene.getObjectByName(name);
       if (!mesh?.isMesh) return;
-      const mat = mesh.material.clone();
-      mat.userData.maps = [pattern.value]; mat.onBeforeCompile = (sh) => {
+      const old = mesh.material, mat = old.clone();
+      mat.userData.maps = [pattern.value];
+      mat.onBeforeCompile = (sh, renderer) => {
+        old.onBeforeCompile(sh, renderer); // the parks already have grass and rock from terrain.js
         Object.assign(sh.uniforms, { pattern, wet: rain });
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGround;')
-          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = (modelMatrix * vec4(position, 1.0)).xz;');
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vStreet;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStreet = (modelMatrix * vec4(position, 1.0)).xz;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-          varying vec2 vGround; uniform sampler2D pattern; uniform float wet;`)
+          varying vec2 vStreet; uniform sampler2D pattern; uniform float wet;`)
           .replace('#include <color_fragment>', `#include <color_fragment>\n{ ${glsl} }`);
       };
-      mat.customProgramCacheKey = () => `street-surface-${name}`;
+      mat.customProgramCacheKey = () => `street-surface-${name}-${old.customProgramCacheKey()}`;
       tweak?.(mat);
       mesh.material = mat;
     };
 
     // Two lookups per pixel: the detail, and blotches some metres wide where the surface is older or
     // newer. The blotches are smooth, so they need no mipmaps, which makes the second lookup cheap.
-    const LOOK = `vec3 detail = texture2D(pattern, vGround * 0.4167).rgb;
-      float tone = textureLod(pattern, vGround * 0.025, 0.0).g;`;
+    const LOOK = `vec3 detail = texture2D(pattern, vStreet * 0.4167).rgb;
+      float tone = textureLod(pattern, vStreet * 0.025, 0.0).g;`;
     surface('roads', `${LOOK}
       diffuseColor.rgb *= vec3(1.85, 1.68, 1.42) * (0.62 + 0.76 * detail.r) * (0.72 + 0.56 * tone) * (1.0 - 0.45 * wet);`);
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
