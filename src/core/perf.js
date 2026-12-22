@@ -19,6 +19,7 @@ import { apparentSize, canCompact, compactInstances } from './perf-instances.js'
 const TILE = 250;            // m, instances
 const GROUND_TILE = 400;     // m, merged geometry
 const MIN_VERTS = 15000, MIN_INSTANCES = 400;
+const MIN_TRIS = 10000;      // fewer instances are worth tiling too when they add up to this many triangles
 const MIN_SPREAD = 400;      // m; smaller meshes are culled well enough as a whole
 const MIN_PIXELS = 3;        // skip instances smaller than this (measured at 720 px height, 60° fov)
 const PX = 720 / (2 * Math.tan(Math.PI / 6));
@@ -212,7 +213,8 @@ function tileGeometry(mesh) {
 
 function tileInstances(mesh) {
   const g = mesh.geometry, im = mesh.instanceMatrix, ic = mesh.instanceColor, n = mesh.count;
-  if (n < MIN_INSTANCES || !mesh.frustumCulled || mesh.morphTexture || !usesFog(mesh)) return null;
+  if (n < MIN_INSTANCES && ((g.index ?? g.attributes.position).count / 3) * n < MIN_TRIS) return null;
+  if (!mesh.frustumCulled || mesh.morphTexture || !usesFog(mesh)) return null;
   if (!isStatic(mesh)) return null;
   if (Object.values(g.attributes).some((a) => a.isInstancedBufferAttribute)) return null;
   if (materials(mesh).some((m) => /gl_InstanceID/.test(m.vertexShader || '') || /gl_InstanceID/.test(String(m.onBeforeCompile)))) return null;
