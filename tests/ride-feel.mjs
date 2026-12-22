@@ -100,11 +100,11 @@ try {
       const r = ctx.nearestRoad(x, z, 60, (s) => s.level === 0 && !['motorway', 'trunk', 'steps'].includes(s.cls));
       if (r && !ctx.blockedAt(r.x, r.z)) starts.push(r);
     }
-    const w = { rides: 0, stuck: 0, metres: 0, inside: 0, camInside: 0, camUnder: 0, frames: 0, camJump: 0, jerks: 0 };
+    const w = { rides: 0, stuck: 0, metres: 0, inside: 0, camInside: 0, camUnder: 0, frames: 0, camJump: 0, jerks: 0, whip: 0 };
     const t0 = performance.now();
     for (const s of starts) for (const turn of [0.5, -0.5]) {
       p.spawn(s.x, s.z, s.dir + turn);
-      let prev = null, prevV = null;
+      let prev = null, prevV = null, prevQ = null;
       const c = ctx.camera.position, d0 = p.distance;
       const x0 = p.position.x, z0 = p.position.z;
       go(8, { throttle: 1 }, 1 / 60, () => {
@@ -116,6 +116,8 @@ try {
         const v = prev && c.clone().sub(prev);
         if (prevV) { const j = v.clone().sub(prevV).length() * 60; w.camJump = Math.max(w.camJump, j); if (j > 3) w.jerks++; }
         prev = c.clone(); prevV = v;
+        const q = ctx.camera.quaternion; if (prevQ) w.whip = Math.max(w.whip, q.angleTo(prevQ) * 57.3 * 60);
+        prevQ = q.clone();
       });
       w.rides++; w.metres += Math.hypot(p.position.x - x0, p.position.z - z0);
       if (Math.abs(p.speed) < 0.5) w.stuck++;
@@ -123,7 +125,7 @@ try {
     out.usPerFrame = round((performance.now() - t0) * 1000 / w.frames, 1);
     out.metresPerRide = round(w.metres / w.rides, 1);
     out.stuckPct = round(100 * w.stuck / w.rides, 1);
-    out.camJump = round(w.camJump);
+    out.camJump = round(w.camJump); out.whip = round(w.whip, 0);
     out.jerksPer1000 = round(1000 * w.jerks / w.frames);
     out.camInsidePct = round(100 * w.camInside / w.frames);
     out.camUnderPct = round(100 * w.camUnder / w.frames);
@@ -143,10 +145,11 @@ try {
   check('brakes within 8 m', m.stopM < 8, `${m.stopM} m`);
   check('same ride at 60, 30 and 10 fps', Math.max(...m.fpsDrift) < 0.25, `${m.fpsDrift} m apart`);
   check('never inside a wall', m.inside === 0, `${m.inside} frames`);
-  check('scraping a wall rarely stops the bike', m.stuckPct < 12, `${m.stuckPct}% of ${m.rides} rides`);
+  check('scraping a wall rarely stops the bike', m.stuckPct < 5, `${m.stuckPct}% of ${m.rides} rides`);
   check('camera stays out of walls', m.camInsidePct < 0.5, `${m.camInsidePct}% of frames inside`);
   check('camera stays above ground', m.camUnderPct === 0, `${m.camUnderPct}% of frames`);
   check('camera has no jolts', m.camJump < 13, `largest change ${m.camJump} m/s in one frame`);
+  check('the view never whips round', m.whip < 200, `at most ${m.whip}° per second`);
   check('corners within grip, sprinting wider', m.corner.every((c) => c.g < 0.95 && c.lean > 15 && c.lean < 40) && m.corner[1].radius > m.corner[0].radius * 1.5, m.corner.map((c) => `${c.radius} m at ${c.g} g, leaning ${c.lean}°`).join('; '));
   check('tree trunks are solid', m.trees.n === 150 && m.trees.through === 0, `${m.trees.through} of ${m.trees.n * 2} rides went through a trunk`);
   check('off-centre trunks are glanced off', m.trees.glancedPct > 85, `${m.trees.glancedPct}% ride on`);
