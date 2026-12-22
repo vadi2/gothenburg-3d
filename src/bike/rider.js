@@ -1,6 +1,7 @@
 // What the player looks like: a city bike and a rider who pedals, steers, leans into a sprint and puts a foot down.
 // Looks only, no physics. Metres; forward is +z, up is +y, the rider's left is +x.
 import * as THREE from 'three';
+import { distSqToSegment } from '../core/geo.js';
 import { createLights } from './lights.js';
 
 const R = 0.34;                                       // wheel radius
@@ -16,16 +17,26 @@ const C = {
 
 // How far above ctx.heightAt the ground is drawn: roads.js for streets and paths, street-details.js for pavements, terrain.js for the rest.
 const STREET = 0.14, PATH = 0.1, PAVEMENT = 0.22, PAVEMENT_REACH = 2.1, OPEN = -0.1;
+const LAND_BRIDGE = 0.25;                             // extra for bridges over land, also from roads.js
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
-const isPath = (s) => PATHS.has(s.cls), isStreet = (s) => !PATHS.has(s.cls);
 
-function surface(ctx, x, z) {
-  const street = ctx.nearestRoad(x, z, 12, isStreet), over = street ? street.dist - street.seg.width / 2 : Infinity;
-  if (over < 0) return STREET;
-  if (over < PAVEMENT_REACH && KERBED.has(street.seg.cls)) return PAVEMENT;
-  const path = ctx.nearestRoad(x, z, 4, isPath);
-  return path && path.dist < path.seg.width / 2 ? PATH : OPEN;
+function surface(ctx, x, y, z) {
+  let street = -1, path = -1, pavement = false;
+  // The filter hook visits every road around; the topmost one that covers this spot counts.
+  ctx.nearestRoad(x, z, 12, (s) => {
+    const p = s.xz;
+    let d = Infinity;
+    for (let i = 0; i < p.length - 2; i += 2) d = Math.min(d, distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]));
+    const over = Math.sqrt(d) - s.width / 2, up = s.bridge ? LAND_BRIDGE : 0;
+    if (PATHS.has(s.cls)) { if (over < 0) path = Math.max(path, PATH + up); }
+    else if (over < 0) street = Math.max(street, STREET + up);
+    else if (over < PAVEMENT_REACH && KERBED.has(s.cls)) pavement = true;
+    return false;
+  });
+  if (ctx.bridges?.deckAt(x, z, y)) return street > 0 ? STREET : PATH; // over water: heightAt is the deck itself
+  if (street > 0) return Math.max(street, path);
+  return pavement ? Math.max(PAVEMENT, path) : path > 0 ? path : OPEN;
 }
 
 /** Returns a group whose first child is what leans in corners. userData: wheels (spun by the caller), pose(dt, player, throttle). */
@@ -92,7 +103,7 @@ export function buildRider(ctx) {
 
     // Wheels on the surface that is drawn, which lies a little above the height the physics uses.
     const p = player.position;
-    if (p && Math.hypot(p.x - liftX, p.z - liftZ) > 0.15) { liftX = p.x; liftZ = p.z; liftTo = surface(ctx, p.x, p.z); }
+    if (p && Math.hypot(p.x - liftX, p.z - liftZ) > 0.15) { liftX = p.x; liftZ = p.z; liftTo = surface(ctx, p.x, p.y, p.z); }
     lift += (liftTo - lift) * ease(14);
     lean.position.y = lift;
 
