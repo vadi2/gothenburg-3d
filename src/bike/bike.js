@@ -81,7 +81,7 @@ export function createBike(ctx) {
     else if (!blocked(p.x, p.z + dz)) { p.z += dz; player.speed *= 0.9; }
     else { if (Math.abs(player.speed) > 1) player.bumps++; player.speed = 0; }
     player.distance += Math.hypot(dx, dz);
-    p.y = ctx.heightAt(p.x, p.z);
+    p.y = ctx.heightAt(p.x, p.z, p.y); // p.y: stay below or on top of a bridge
 
     // Model.
     model.position.copy(p);
