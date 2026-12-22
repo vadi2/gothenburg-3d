@@ -47,12 +47,9 @@ export function addReflections(ctx, dome, lights) {
     }));
     mesh.frustumCulled = false;
     scene = new THREE.Scene().add(mesh);
+    sky.onChange(() => { stale = true; wait = 0.25; }); // calls back at once, so before the first draw
     draw();
-    sky.onChange(() => { stale = true; });
-    ctx.onUpdate((dt) => {
-      wait -= dt;
-      if (stale && wait <= 0) { wait = 0.2; draw(); } // not for every step while the time slider moves
-    });
+    ctx.onUpdate((dt) => { if (stale && (wait -= dt) <= 0) draw(); }); // once the time slider rests, not at every step
   };
 
   sky.reflect = (material) => {
