@@ -1,0 +1,476 @@
+// Trees. Placement is procedural and deterministic: avenue rows along the tree-lined streets, sparser
+// rows along some ordinary streets, and clusters in parks, lawns, cemeteries, reserves and gardens.
+//
+// 1. Everything is painted into one coarse raster: planting zones first, then no-go areas
+//    (buildings, water, roads, rails, pitches), so testing a candidate spot is one array read.
+// 2. Drawing takes two instanced meshes (near + far LOD) shared by all species. The near geometry holds
+//    three models and the vertex shader collapses the two an instance is not; the far geometry is one
+//    26-triangle shape that morphs into each species. Trees are stored per tile, and only tiles in view
+//    are copied into the instance buffers.
+import { rng } from '../core/geo.js';
+import { ROAD_WIDTH } from './roads.js';
+
+const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
+
+const CELL = 2;          // raster cell, m
+const STEP = 5;          // candidate spacing for area planting, m (so at most 400 trees/ha)
+const TILE = 64;         // culling / LOD tile, m
+const NEAR = 85;         // tiles closer than this use the detailed model
+// From street level most distant trees hide behind something, so only a share of each tile is drawn.
+const THIN = [[900, 0.25], [500, 0.4], [280, 0.65]]; // [beyond m, share]
+const LOW = 45;          // "street level": camera less than this above the ground, m
+const FAR = 1600;        // matches the fog: nothing is visible beyond
+const BLOCKED = 255;
+const MAX_GROVE = 2.2;   // how much denser than average a grove can get
+
+// Planting zones: trees per hectare and species mix [linden, birch] (the rest is spruce), painted in this
+// order, so later entries win where areas overlap (a lawn inside a park, a pitch inside a school yard).
+const ZONES = [
+  { of: ['residential'], perHa: 9, mix: [0.45, 0.4], size: 0.75 },
+  { of: ['university', 'hospital', 'education', 'school', 'kindergarten', 'religious', 'commercial', 'camp_site'], perHa: 7, mix: [0.6, 0.35], size: 0.85 },
+  { of: ['golf_course', 'greenfield', 'recreation_ground', 'dog_park', 'meadow'], perHa: 25, mix: [0.35, 0.45], size: 1 },
+  { of: ['strict_nature_reserve', 'nature_reserve'], perHa: 170, mix: [0.35, 0.35], size: 1.05 },
+  { of: ['zoo', 'theme_park', 'village_green', 'garden', 'orchard'], perHa: 40, mix: [0.65, 0.25], size: 0.9 },
+  { of: ['park'], perHa: 85, mix: [0.6, 0.25], size: 1.1 },
+  { of: ['cemetery', 'grave_yard'], perHa: 60, mix: [0.5, 0.35], size: 1.05 },
+  { of: ['grass'], perHa: 38, mix: [0.6, 0.35], size: 0.9 },
+  { of: ['allotments'], perHa: 22, mix: [0.8, 0.2], size: 0.5 },
+];
+const NO_TREES = new Set(['pitch', 'playground', 'track', 'tee', 'green', 'bunker', 'fairway', 'flowerbed', 'plaza',
+  'pedestrian', 'stadium', 'railway', 'construction', 'marina', 'plant_nursery']);
+
+const AVENUE = /^(Kungsportsavenyen|Linnégatan|Vasagatan|Parkgatan|(Norra|Södra) Allégatan)$|all[ée]n?$/i;
+const STREET = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'pedestrian']);
+
+export default {
+  name: 'trees',
+  order: 1, // only registers work here (see below); boot renders a frame per feature, cheapest while the scene is empty
+  async init(ctx) {
+    // Riding doesn't need trees, so they don't hold up the start: planting runs as a generator, a few
+    // milliseconds per frame, starting once every feature is up (updaters don't run before that).
+    let data = null;
+    Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture'].map((n) => ctx.load(n))).then((d) => { data = d; });
+    const job = (function* () {
+      const [meta, { landuse }, { buildings }, { water }, { segments }, { points }] = data;
+      const mask = yield* paintMask(meta.extent_m, { landuse, buildings, water, segments, points });
+      const trees = yield* plant(mask, segments);
+      const tiles = yield* buildTiles(ctx, trees);
+      createMeshes(ctx, tiles, trees.length);
+      ctx.stats.trees = trees.length;
+      ctx.trees = { list: trees };
+      ctx.mark('treesPlanted');
+    })();
+    let done = false;
+    ctx.onUpdate((dt) => {
+      if (done || !data) return;
+      // Slow frames get longer slices, so slow machines don't wait forever.
+      const end = performance.now() + Math.max(8, dt * 500);
+      while (!done && performance.now() < end) done = job.next().done;
+    });
+  },
+};
+
+// ---------- Raster ----------
+
+/** Raster over the play area in world x,z. Values: 0 = nothing, 1.. = ZONES index + 1, 255 = blocked. */
+function* paintMask([minx, miny, maxx, maxy], { landuse, buildings, water, segments, points }) {
+  const x0 = minx, z0 = -maxy;
+  const w = Math.ceil((maxx - minx) / CELL), h = Math.ceil((maxy - miny) / CELL);
+  const data = new Uint8Array(w * h);
+
+  /** Set cells of row j whose centres lie in [xa, xb]. */
+  function span(j, xa, xb, value) {
+    const i0 = Math.max(0, Math.ceil((xa - x0) / CELL - 0.5)), i1 = Math.min(w - 1, Math.floor((xb - x0) / CELL - 0.5));
+    for (let k = j * w + i0, e = j * w + i1; k <= e; k++) data[k] = value;
+  }
+  const firstRow = (z) => Math.max(0, Math.ceil((z - z0) / CELL - 0.5));
+  const lastRow = (z) => Math.min(h - 1, Math.floor((z - z0) / CELL - 0.5));
+
+  /** Even-odd scanline fill of data rings (decimetres, north up), optionally grown by `grow` metres. */
+  const crossings = Array.from({ length: h }, () => []);
+  function fill(rings, value, grow = 0) {
+    let top = h, bottom = -1;
+    for (const r of rings) {
+      for (let i = 0, k = r.length - 2; i < r.length; k = i, i += 2) {
+        let xa = r[k] / 10, za = -r[k + 1] / 10, xb = r[i] / 10, zb = -r[i + 1] / 10;
+        if (za > zb) [xa, za, xb, zb] = [xb, zb, xa, za];
+        const j0 = firstRow(za), j1 = lastRow(zb), slope = (xb - xa) / (zb - za);
+        for (let j = j0; j <= j1; j++) {
+          const z = z0 + (j + 0.5) * CELL;
+          if (z < zb) crossings[j].push(xa + slope * (z - za)); // half-open, so shared vertices count once
+        }
+        if (j0 < top) top = j0;
+        if (j1 > bottom) bottom = j1;
+      }
+    }
+    const extra = Math.round(grow / CELL);
+    for (let j = top; j <= bottom; j++) {
+      const xs = crossings[j];
+      if (xs.length > 2) xs.sort((a, b) => a - b); else if (xs[0] > xs[1]) xs.reverse();
+      for (let q = Math.max(0, j - extra); q <= Math.min(h - 1, j + extra); q++) {
+        for (let i = 0; i + 1 < xs.length; i += 2) span(q, xs[i] - grow, xs[i + 1] + grow, value);
+      }
+      xs.length = 0;
+    }
+  }
+
+  /** Block every cell whose centre is within r metres of a data polyline (a union of capsules). */
+  function stroke(p, r, closed = false) {
+    const n = p.length;
+    for (let i = closed ? 0 : 2; i < n; i += 2) {
+      const k = i ? i - 2 : n - 2;
+      const ax = p[k] / 10, az = -p[k + 1] / 10, dx = p[i] / 10 - ax, dz = -p[i + 1] / 10 - az;
+      const l2 = dx * dx + dz * dz, rl = r * Math.sqrt(l2);
+      const j1 = lastRow(Math.max(az, az + dz) + r);
+      for (let j = firstRow(Math.min(az, az + dz) - r); j <= j1; j++) {
+        // A capsule is convex, so each row is one interval: the hull of the two end discs and the body.
+        const pz = z0 + (j + 0.5) * CELL - az;
+        let lo = Infinity, hi = -Infinity;
+        const ea = r * r - pz * pz, eb = r * r - (pz - dz) * (pz - dz);
+        if (ea >= 0) { const e = Math.sqrt(ea); lo = -e; hi = e; }
+        if (eb >= 0) { const e = Math.sqrt(eb); lo = Math.min(lo, dx - e); hi = Math.max(hi, dx + e); }
+        if (l2 > 0) {
+          let a = -Infinity, b = Infinity; // body: |cross| <= r * l and 0 <= dot <= l2
+          if (dz) { const u = (pz * dx - rl) / dz, v = (pz * dx + rl) / dz; a = Math.min(u, v); b = Math.max(u, v); } else if (Math.abs(pz * dx) > rl) b = -Infinity;
+          if (dx) { const u = (-pz * dz) / dx, v = (l2 - pz * dz) / dx; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); } else if (pz * dz < 0 || pz * dz > l2) b = -Infinity;
+          if (a <= b) { lo = Math.min(lo, a); hi = Math.max(hi, b); }
+        }
+        if (lo <= hi) span(j, ax + lo, ax + hi, BLOCKED);
+      }
+    }
+  }
+
+  // Margins include the ~1.4 m a tree can be from the centre of its cell.
+  const byClass = new Map();
+  for (const l of landuse) { if (!byClass.has(l.c)) byClass.set(l.c, []); byClass.get(l.c).push(l); }
+  for (const [zi, zone] of ZONES.entries()) for (const c of zone.of) for (const l of byClass.get(c) || []) { fill(l.r, zi + 1); yield; }
+  for (const l of landuse) if (NO_TREES.has(l.c)) { fill(l.r, 0); yield; }
+  for (const o of water) {
+    if (o.r) { fill(o.r, BLOCKED); for (const r of o.r) stroke(r, 2.4, true); } else if (o.l) stroke(o.l, 3.4);
+    yield;
+  }
+  for (const b of buildings) { fill([b.r[0]], BLOCKED, 3.4); stroke(b.r[0].slice(0, 2), 3.4, true); yield; }
+  for (const s of segments) {
+    if (s.tu) continue;
+    if (s.t === 'road') stroke(s.p, (ROAD_WIDTH[s.c] ?? 4) / 2 + 1.8);
+    else if (s.t === 'rail') stroke(s.p, 3.4);
+    yield;
+  }
+  const dot = (flat, r) => { for (let i = 0; i < (flat?.length || 0); i += 2) stroke([flat[i], flat[i + 1], flat[i], flat[i + 1]], r); };
+  dot(points.street_lamp, 1.5); dot(points.catenary_mast, 1.5); dot(points.bench, 1.8);
+  dot(points.bus_stop, 4); dot(points.bicycle_rental, 9);
+
+  return {
+    minx: x0, minz: z0, maxx: x0 + w * CELL, maxz: z0 + h * CELL,
+    at(x, z) {
+      const i = Math.floor((x - x0) / CELL), j = Math.floor((z - z0) / CELL);
+      return i < 0 || j < 0 || i >= w || j >= h ? BLOCKED : data[j * w + i];
+    },
+  };
+}
+
+// ---------- Placement ----------
+
+function* plant(mask, segments) {
+  const rand = rng(1621); // the year Gothenburg was founded
+  const trees = [];
+  // One tree per 4 m bucket is enough to keep trunks apart (neighbouring buckets are distance-checked).
+  const B = 4, bw = Math.ceil((mask.maxx - mask.minx) / B) + 2, taken = new Map();
+  const bucket = (x, z) => (Math.floor((z - mask.minz) / B) + 1) * bw + Math.floor((x - mask.minx) / B) + 1;
+  function crowded(x, z, d) {
+    const k = bucket(x, z);
+    for (let j = -bw; j <= bw; j += bw) for (let i = -1; i <= 1; i++) {
+      const t = taken.get(k + i + j);
+      if (t && (t.x - x) ** 2 + (t.z - z) ** 2 < d * d) return true;
+    }
+    return false;
+  }
+  function add(x, z, sp, s) {
+    const t = { x, z, sp, s, a: rand() * Math.PI * 2, tint: rand() };
+    trees.push(t); taken.set(bucket(x, z), t);
+  }
+
+  /** Rows on both sides of a street; each tree slides outwards until it finds free ground. */
+  function row(s, spacing, slide, sp, size, keep) {
+    const p = s.p, half = (ROAD_WIDTH[s.c] ?? 4) / 2;
+    let next = spacing / 2, run = 0;
+    for (let i = 2; i < p.length; i += 2) {
+      const ax = p[i - 2] / 10, az = -p[i - 1] / 10, dx = p[i] / 10 - ax, dz = -p[i + 1] / 10 - az;
+      const l = Math.hypot(dx, dz);
+      if (!l) continue;
+      for (; next <= run + l; next += spacing) {
+        const t = (next - run) / l;
+        for (const side of [-1, 1]) {
+          if (rand() > keep) continue;
+          for (let off = half + 2; off <= half + 2 + slide; off += 1) {
+            const x = ax + dx * t - (dz / l) * off * side, z = az + dz * t + (dx / l) * off * side;
+            if (mask.at(x, z) === BLOCKED) continue;
+            if (!crowded(x, z, 4)) add(x, z, sp, size * (0.9 + rand() * 0.2));
+            break;
+          }
+        }
+      }
+      run += l;
+    }
+  }
+
+  // Avenues first, so they get their even spacing before anything else claims the ground.
+  const usable = segments.filter((s) => s.t === 'road' && !s.tu && !s.br && s.n);
+  for (const s of usable) if (AVENUE.test(s.n)) { row(s, 8, 9, LINDEN, 1.05, 0.97); yield; }
+  // About a third of the other named streets get a looser row. Same name, same species.
+  const byName = new Map();
+  for (const s of usable) {
+    if (!STREET.has(s.c) || AVENUE.test(s.n)) continue;
+    if (!byName.has(s.n)) byName.set(s.n, [rand(), rand()]);
+    const [pick, kind] = byName.get(s.n);
+    if (pick < 0.35) row(s, 13, 3, kind < 0.7 ? LINDEN : BIRCH, 0.8, 0.7);
+    yield;
+  }
+
+  // Areas: jittered grid, thinned by smooth noise so parks get groves and open lawns.
+  const noise = valueNoise(rng(57));
+  for (let z = mask.minz; z < mask.maxz; z += STEP) {
+    yield;
+    for (let x = mask.minx; x < mask.maxx; x += STEP) {
+      const px = x + rand() * STEP, pz = z + rand() * STEP, roll = rand();
+      const m = mask.at(px, pz);
+      if (m === 0 || m === BLOCKED) continue;
+      const zone = ZONES[m - 1];
+      if (roll > (zone.perHa * MAX_GROVE * STEP * STEP) / 10000) continue; // cheap reject before the noise
+      const grove = noise(px / 38, pz / 38);
+      const density = zone.perHa * Math.min(MAX_GROVE, Math.max(0.08, (grove - 0.3) * 5));
+      if (roll > (density * STEP * STEP) / 10000 || crowded(px, pz, 3.2)) continue;
+      // Species also come in patches.
+      const k = rand() * 0.6 + noise(px / 90 + 500, pz / 90) * 0.4;
+      const sp = k < zone.mix[0] ? LINDEN : k < zone.mix[0] + zone.mix[1] ? BIRCH : SPRUCE;
+      add(px, pz, sp, zone.size * (0.7 + rand() * 0.55));
+    }
+  }
+  return trees;
+}
+
+function valueNoise(rand) {
+  const N = 256, g = Float32Array.from({ length: N * N }, rand);
+  const at = (i, j) => g[(j & (N - 1)) * N + (i & (N - 1))];
+  return (x, y) => {
+    const i = Math.floor(x), j = Math.floor(y);
+    let u = x - i, v = y - j;
+    u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+  };
+}
+
+// ---------- Drawing ----------
+
+/** Group trees into tiles, with their instance data packed contiguously per tile. */
+function* buildTiles({ THREE, heightAt }, trees) {
+  const groups = new Map();
+  for (const t of trees) {
+    const k = `${Math.floor(t.x / TILE)},${Math.floor(t.z / TILE)}`;
+    let g = groups.get(k);
+    if (!g) groups.set(k, (g = []));
+    g.push(t);
+  }
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const tiles = [];
+  const shuffle = rng(7);
+  for (const list of groups.values()) {
+    // Random order, so that any prefix of a tile is an even thinning of it.
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(shuffle() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    const mat = new Float32Array(list.length * 16), kind = new Float32Array(list.length * 2);
+    const box = new THREE.Box3();
+    list.forEach((t, i) => {
+      p.set(t.x, heightAt(t.x, t.z) - 0.1, t.z);
+      const wide = t.s * (0.88 + t.tint * 0.24);
+      m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, t.s, wide)).toArray(mat, i * 16);
+      kind[2 * i] = t.sp; kind[2 * i + 1] = t.tint;
+      box.expandByPoint(p);
+    });
+    box.min.x -= 5; box.min.z -= 5; box.max.x += 5; box.max.z += 5; box.max.y += 18;
+    tiles.push({ n: list.length, mat, kind, box });
+    yield;
+  }
+  return tiles;
+}
+
+function createMeshes(ctx, tiles, total) {
+  const { THREE, scene, camera } = ctx;
+  const time = { value: 0 };
+
+  // Pick the species, vary the leaf colour, and sway a little in the wind.
+  const patch = (morph) => (shader) => {
+    shader.uniforms.uTime = time;
+    const pick = (a, b, c) => `(iKind.x < 0.5 ? ${a} : iKind.x < 1.5 ? ${b} : ${c})`;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+        attribute vec2 iKind;
+        uniform float uTime;
+        ${morph ? 'attribute vec3 position1, position2, color1, color2;' : 'attribute float aSpecies;'}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        ${morph ? `transformed = ${pick('position', 'position1', 'position2')};` : 'if (abs(aSpecies - iKind.x) > 0.5) transformed = vec3(0.0);'}
+        transformed.x += sin(uTime * 1.3 + iKind.y * 40.0 + transformed.y * 0.35) * 0.0012 * transformed.y * transformed.y;`)
+      .replace('#include <color_vertex>', `#include <color_vertex>
+        ${morph ? `vColor.rgb = ${pick('color', 'color1', 'color2')};` : ''}
+        vColor.rgb *= mix(vec3(0.80, 0.86, 0.80), vec3(1.18, 1.10, 0.92), iKind.y);`);
+  };
+  const nearMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
+  nearMaterial.onBeforeCompile = patch(false);
+  const farMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
+  farMaterial.onBeforeCompile = patch(true);
+  farMaterial.customProgramCacheKey = () => 'trees-far'; // both callbacks have the same source text
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  depth.onBeforeCompile = patch(false);
+
+  function lod(name, geo, material, capacity) {
+    const kind = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 2), 2).setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute('iKind', kind);
+    const mesh = new THREE.InstancedMesh(geo, material, capacity);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.name = name;
+    mesh.count = 0;
+    mesh.frustumCulled = false; // culled per tile below
+    scene.add(mesh);
+    return {
+      mesh,
+      reset() { mesh.count = 0; },
+      push(t, share = 1) {
+        const n = Math.min(Math.ceil(t.n * share), capacity - mesh.count);
+        mesh.instanceMatrix.array.set(n < t.n ? t.mat.subarray(0, n * 16) : t.mat, mesh.count * 16);
+        kind.array.set(n < t.n ? t.kind.subarray(0, n * 2) : t.kind, mesh.count * 2);
+        mesh.count += n;
+      },
+      commit() {
+        for (const [a, size] of [[mesh.instanceMatrix, 16], [kind, 2]]) {
+          a.clearUpdateRanges();
+          a.addUpdateRange(0, mesh.count * size);
+          a.needsUpdate = true;
+        }
+      },
+    };
+  }
+
+  const near = lod('trees-near', nearGeometry(THREE), nearMaterial, Math.min(total, 6000));
+  near.mesh.castShadow = true; // not receiveShadow: barely visible on foliage, and a third of the cost of near trees
+  near.mesh.customDepthMaterial = depth;
+  const far = lod('trees-far', farGeometry(THREE), farMaterial, total);
+
+  const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), wide = camera.clone();
+  const lastPos = new THREE.Vector3(Infinity, 0, 0), lastDir = new THREE.Vector3(), dir = new THREE.Vector3();
+
+  // Re-select tiles only after the camera has moved or turned noticeably; the culling frustum is
+  // widened to cover the movement in between.
+  function select() {
+    camera.updateMatrixWorld();
+    camera.getWorldDirection(dir);
+    if (camera.position.distanceToSquared(lastPos) < 64 && dir.dot(lastDir) > 0.995) return;
+    lastPos.copy(camera.position); lastDir.copy(dir);
+    wide.fov = Math.min(camera.fov + 16, 150); wide.aspect = camera.aspect * 1.1; wide.near = 0.1; wide.far = FAR;
+    wide.updateProjectionMatrix();
+    frustum.setFromProjectionMatrix(pv.multiplyMatrices(wide.projectionMatrix, camera.matrixWorldInverse));
+    near.reset(); far.reset();
+    const low = camera.position.y - ctx.heightAt(camera.position.x, camera.position.z) < LOW;
+    for (const t of tiles) {
+      const d = t.box.distanceToPoint(camera.position);
+      if (d > FAR) continue;
+      // Tiles right around the camera stay in even when off screen: their shadows may be visible.
+      if (d > 30 && !frustum.intersectsBox(t.box)) continue;
+      if (d < NEAR) near.push(t);
+      else far.push(t, (low && THIN.find(([m]) => d > m)?.[1]) || 1);
+    }
+    near.commit(); far.commit();
+    ctx.stats.treesNear = near.mesh.count;
+    ctx.stats.treesFar = far.mesh.count;
+  }
+  ctx.onUpdate((dt) => { time.value += dt; select(); });
+}
+
+const LEAF = ['#5f8a3a', '#86a850', '#3c6040'];
+const BARK = ['#5d4c3c', '#dcd9cf', '#54422f'];
+/** Darker towards the bottom of the crown, as if shaded by the leaves above. */
+const crownShade = (y, y0, y1) => 0.68 + 0.42 * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
+
+/** Detailed models of all three species in one geometry (metres), tagged by the aSpecies attribute. */
+function nearGeometry(THREE) {
+  const pos = [], nor = [], col = [], species = [];
+  const c = new THREE.Color(), v = new THREE.Vector3(), out = new THREE.Vector3();
+
+  /** crown: [y0, y1, yCentre] for foliage shading, null for bark. */
+  function part(sp, geo, hex, crown) {
+    const g = geo.index ? geo.toNonIndexed() : geo;
+    g.computeVertexNormals();
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      v.fromBufferAttribute(g.attributes.normal, i);
+      // Foliage: blend facet normals with outward ones, for soft shading that keeps some facets.
+      if (crown) v.multiplyScalar(0.6).add(out.set(x, y - crown[2], z).normalize()).normalize();
+      c.set(hex).multiplyScalar(crown ? crownShade(y, crown[0], crown[1]) : 0.9);
+      pos.push(x, y, z); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); species.push(sp);
+    }
+  }
+  const trunk = (sp, r, h) => part(sp, new THREE.CylinderGeometry(r * 0.7, r, h, 6, 1, true).translate(0, h / 2, 0), BARK[sp], null);
+  function blob(sp, x, y, z, rx, ry, hex, crown, detail) {
+    const g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      // Lumpy, but identical for coincident vertices so the surface stays closed.
+      const k = 1 + 0.26 * Math.sin(v.x * 7.1 + x * 3) * Math.sin(v.y * 6.3 + 1) * Math.sin(v.z * 8.7 + 2);
+      p.setXYZ(i, x + v.x * rx * k, y + v.y * ry * k, z + v.z * rx * k);
+    }
+    part(sp, g, hex, crown);
+  }
+
+  // Linden: broad rounded crown, clear stem so cyclists pass underneath. ~10 m.
+  const lc = [3, 10, 5.5], bc = [3, 11, 6.5];
+  trunk(LINDEN, 0.24, 4.2);
+  blob(LINDEN, 0, 6.4, 0, 2.9, 3.4, LEAF[LINDEN], lc, 1);
+  blob(LINDEN, 1.5, 5.2, 0.6, 1.8, 1.7, '#668f3e', lc, 0);
+  blob(LINDEN, -1.2, 5.5, -1.1, 1.9, 1.9, '#58823a', lc, 0);
+  // Birch: white stem, slender light crown. ~11 m.
+  trunk(BIRCH, 0.16, 6);
+  blob(BIRCH, 0, 7, 0, 1.75, 4, LEAF[BIRCH], bc, 1);
+  blob(BIRCH, 0.7, 5.2, -0.5, 1.3, 2, '#7d9f4b', bc, 0);
+  // Spruce: stacked cones. ~12 m.
+  trunk(SPRUCE, 0.2, 2);
+  for (const [r, h, y] of [[2.3, 5, 3.7], [1.8, 4.6, 6.4], [1.2, 4, 9.6]])
+    part(SPRUCE, new THREE.ConeGeometry(r, h, 8, 1, true).translate(0, y, 0), LEAF[SPRUCE], [1.5, 12, 5]);
+
+  const g = new THREE.BufferGeometry();
+  const set = (name, a, n) => g.setAttribute(name, new THREE.Float32BufferAttribute(a, n));
+  set('position', pos, 3); set('normal', nor, 3); set('color', col, 3); set('aSpecies', species, 1);
+  return g;
+}
+
+/** One low-poly tree (3-sided trunk + 5-sided crown); positionN/colorN hold its shape as each species. */
+function farGeometry(THREE) {
+  // Crown profile per species: [radius, height] of the crown's rings, top to bottom.
+  const PROFILE = [
+    [[0, 9.9], [2.7, 8.1], [2.7, 4.8], [0, 3.1]],
+    [[0, 11.1], [1.65, 9.1], [1.65, 5], [0, 3.1]],
+    [[0, 11.6], [1.15, 6.6], [2.2, 1.7], [0, 1.7]],
+  ];
+  const TRUNK = [[0.22, 4.2], [0.15, 5], [0.2, 2]]; // [radius, height]
+  const crown = new THREE.SphereGeometry(1, 5, 3).toNonIndexed().attributes.position;
+  const trunk = new THREE.CylinderGeometry(1, 1, 1, 3, 1, true).toNonIndexed().attributes.position;
+  const g = new THREE.BufferGeometry(), c = new THREE.Color(), v = new THREE.Vector3(), nor = [];
+  for (const sp of [LINDEN, BIRCH, SPRUCE]) {
+    const pos = [], col = [], rings = PROFILE[sp];
+    const put = (x, y, z, hex, shade) => { pos.push(x, y, z); c.set(hex).multiplyScalar(shade); col.push(c.r, c.g, c.b); };
+    for (let i = 0; i < crown.count; i++) {
+      v.fromBufferAttribute(crown, i);
+      const [r, y] = rings[Math.round((Math.acos(Math.max(-1, Math.min(1, v.y))) / Math.PI) * 3)];
+      if (sp === LINDEN) nor.push(v.x, v.y, v.z); // outward normals suit all three
+      const l = Math.hypot(v.x, v.z) || 1;
+      put((v.x / l) * r, y, (v.z / l) * r, LEAF[sp], crownShade(y, rings[3][1], rings[0][1]));
+    }
+    for (let i = 0; i < trunk.count; i++) {
+      v.fromBufferAttribute(trunk, i);
+      if (sp === LINDEN) nor.push(v.x, 0, v.z);
+      put(v.x * TRUNK[sp][0], (v.y + 0.5) * TRUNK[sp][1], v.z * TRUNK[sp][0], BARK[sp], 0.9);
+    }
+    g.setAttribute(`position${sp || ''}`, new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute(`color${sp || ''}`, new THREE.Float32BufferAttribute(col, 3));
+  }
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return g;
+}
