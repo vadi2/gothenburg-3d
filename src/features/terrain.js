@@ -1,7 +1,8 @@
 // Hills. Loads the Copernicus height grid (pipeline/build_terrain.py), makes ctx.heightAt follow it
 // and draws the ground. Flat layers are laid onto the hills later by terrain-drape.js.
 // The river, canals and quays are y = 0.
-const TILE = 64;        // grid cells per mesh tile (~1 km)
+const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
+const MAX_MISS = 0.12;  // m the mesh may miss the true ground by before a cell is split
 const APRON = 1600;     // m of extra ground beyond the grid, hidden in the fog
 
 // Start the download with the other layers instead of waiting for our turn to build.
@@ -82,19 +83,27 @@ function createHeightField({ cols, rows, cell, x0, z0, scale }, buf) {
 
 function buildMesh(THREE, T) {
   const { cols, rows, cell, x0, z0, h } = T;
-  // Two flat triangles cannot match a twisted bilinear cell. Sink each point by the worst error
-  // next to it (plus 10 cm) so the ground never pokes through the parks and streets.
+  // Two flat triangles miss a twisted bilinear cell by up to a quarter of its twist, so such cells
+  // are split n x n. Then every point sinks by what error is left next to it (plus 10 cm), so the
+  // ground never pokes through the parks and streets.
+  const split = new Uint8Array(h.length).fill(1);
   const sink = new Float32Array(h.length).fill(0.1);
   for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
     const i = r * cols + c;
-    const e = 0.1 + Math.min(Math.abs(h[i] + h[i + cols + 1] - h[i + 1] - h[i + cols]) / 4, 0.5);
-    for (const k of [i, i + 1, i + cols, i + cols + 1]) if (e > sink[k]) sink[k] = e;
+    const miss = Math.abs(h[i] + h[i + cols + 1] - h[i + 1] - h[i + cols]) / 4;
+    const n = Math.min(Math.max(Math.ceil(Math.sqrt(miss / MAX_MISS)), 1), 6);
+    split[i] = n;
+    const e = 0.1 + miss / (n * n);
+    if (e > sink[i]) sink[i] = e;
+    if (e > sink[i + 1]) sink[i + 1] = e;
+    if (e > sink[i + cols]) sink[i + cols] = e;
+    if (e > sink[i + cols + 1]) sink[i + cols + 1] = e;
   }
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
   const [soil, rock, grass] = ['#8d8f7f', '#85817b', '#7d8a63'].map((c) => new THREE.Color(c).toArray());
   const group = new THREE.Group();
   group.name = 'terrain';
-  group.renderOrder = -2; // before the parks, see terrain-drape.js
+  group.renderOrder = 1; // after buildings and streets, so the ground they hide is never shaded
 
   // Vertex rows/cols -1 and cols/rows are the apron around the grid.
   const px = (c) => (c < 0 ? x0 - APRON : c >= cols ? x0 + (cols - 1) * cell + APRON : x0 + c * cell);
@@ -102,24 +111,43 @@ function buildMesh(THREE, T) {
   const clamp = (v, n) => Math.min(Math.max(v, 0), n - 1);
   for (let r0 = -1; r0 < rows; r0 += TILE) for (let c0 = -1; c0 < cols; c0 += TILE) {
     const r1 = Math.min(r0 + TILE, rows), c1 = Math.min(c0 + TILE, cols);
-    const w = c1 - c0 + 1, n = w * (r1 - r0 + 1);
-    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
-    const idx = new Uint16Array((w - 1) * (r1 - r0) * 6);
+    const w = c1 - c0 + 1;
+    let verts = w * (r1 - r0 + 1), quads = (w - 1) * (r1 - r0);
+    for (let r = Math.max(r0, 0); r < Math.min(r1, rows - 1); r++) for (let c = Math.max(c0, 0); c < Math.min(c1, cols - 1); c++) {
+      const n = split[r * cols + c];
+      if (n > 1) { verts += (n + 1) ** 2; quads += n * n - 1; }
+    }
+    const pos = new Float32Array(verts * 3), nor = new Float32Array(verts * 3), col = new Float32Array(verts * 3);
+    const idx = new (verts > 65535 ? Uint32Array : Uint16Array)(quads * 6);
     let k = 0, q = 0;
-    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++, k += 3) {
-      const i = clamp(r, rows) * cols + clamp(c, cols), x = px(c), z = pz(r);
-      pos[k] = x; pos[k + 1] = h[i] - sink[i]; pos[k + 2] = z;
+    const vertex = (x, z, y, down) => {
+      pos[k] = x; pos[k + 1] = y - down; pos[k + 2] = z;
       T.normalAt(x, z, nor, k);
       // Bare rock on steep slopes, greener on the hills than down in the paved city.
-      const steep = Math.min(Math.max((0.97 - nor[k + 1]) / 0.07, 0), 1), green = Math.min(h[i] / 35, 1);
+      const steep = Math.min(Math.max((0.97 - nor[k + 1]) / 0.07, 0), 1), green = Math.min(y / 35, 1);
       for (let j = 0; j < 3; j++) {
         const base = soil[j] + (grass[j] - soil[j]) * green;
         col[k + j] = base + (rock[j] - base) * steep;
       }
-      if (r < r1 && c < c1) {
-        const a = k / 3;
-        idx[q++] = a; idx[q++] = a + w; idx[q++] = a + 1;
-        idx[q++] = a + 1; idx[q++] = a + w; idx[q++] = a + w + 1;
+      k += 3;
+    };
+    const quad = (a, width) => {
+      idx[q++] = a; idx[q++] = a + width; idx[q++] = a + 1;
+      idx[q++] = a + 1; idx[q++] = a + width; idx[q++] = a + width + 1;
+    };
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      const i = clamp(r, rows) * cols + clamp(c, cols);
+      vertex(px(c), pz(r), h[i], sink[i]);
+    }
+    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
+      const inside = r >= 0 && c >= 0 && r < rows - 1 && c < cols - 1, i = r * cols + c, n = inside ? split[i] : 1;
+      if (n === 1) { quad((r - r0) * w + c - c0, w); continue; }
+      const first = k / 3;
+      for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
+        const x = px(c) + (a / n) * cell, z = pz(r) + (b / n) * cell, u = a / n, v = b / n;
+        const down = (sink[i] * (1 - u) + sink[i + 1] * u) * (1 - v) + (sink[i + cols] * (1 - u) + sink[i + cols + 1] * u) * v;
+        vertex(x, z, T.heightAt(x, z), down);
+        if (a < n && b < n) quad(first + b * (n + 1) + a, n + 1);
       }
     }
     const g = new THREE.BufferGeometry();
