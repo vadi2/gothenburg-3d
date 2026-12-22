@@ -61,6 +61,20 @@ try {
     }
     return res;
   }, KINDS);
+  // Straight through below bridges: the bike must follow the ground, not the deck above it.
+  const below = await street.evaluate(() => {
+    const { ctx, player: p } = window.__game, res = { rides: 0, reared: 0 };
+    for (const d of ctx.bridges.list) for (let i = 2; i < d.pts.length - 2 && res.rides < 60; i += 6) {
+      const a = d.pts[i], b = d.pts[i + 1], h = Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2;
+      const x = a.x - Math.sin(h) * 12, z = a.z - Math.cos(h) * 12, ground = ctx.groundAt(x, z);
+      if (a.y - ctx.groundAt(a.x, a.z) < 3.5 || ctx.bridges.inWater(a.x, a.z) || ctx.blockedAt(x, z) || Math.abs(ctx.heightAt(x, z, ground) - ground) > 0.5) continue;
+      p.spawn(x, z, h); p.position.y = ground; p.speed = 7; p.autopilot = { throttle: 0.8, steer: 0 };
+      let most = 0;
+      for (let n = 0; n < 210; n++) { ctx._update(1 / 60); most = Math.max(most, Math.abs(p.model.rotation.x) * 57.3); }
+      res.rides++; if (most > 20) res.reared++;
+    }
+    return res;
+  });
   await street.close();
   const m = await page.evaluate(() => {
     const { ctx, player: p } = window.__game;
@@ -198,6 +212,7 @@ try {
   check('corners within grip, sprinting wider', m.corner.every((c) => c.g < 0.95 && c.lean > 15 && c.lean < 40) && m.corner[1].radius > m.corner[0].radius * 1.5, m.corner.map((c) => `${c.radius} m at ${c.g} g, leaning ${c.lean}°`).join('; '));
   check('tree trunks are solid', m.trees.n === 150 && m.trees.through === 0, `${m.trees.through} of ${m.trees.n * 2} rides went through a trunk`);
   const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
+  check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20°`);
   check('street furniture is solid', Object.values(posts).every((r) => r.rides > 5 && r.met > r.rides * 0.8) && sum('through') === 0, `${sum('through')} of ${sum('rides')} rides went through; ${Object.entries(posts).map(([k, r]) => `${k} ${r.met}/${r.rides}`).join(', ')}`);
   check('street furniture rarely stops the bike', sum('stopped') < sum('rides') * 0.15, `${sum('stopped')} of ${sum('rides')} rides: ${Object.entries(posts).filter(([, r]) => r.stopped).map(([k, r]) => `${k} ${r.stopped}`).join(', ')}`);
   check('off-centre trunks are glanced off', m.trees.glancedPct > 85, `${m.trees.glancedPct}% ride on`);

@@ -39,8 +39,8 @@ export default {
         ctx.sun.target.position.y = p.position.y;
       }
       if (ctx.mode !== 'ride') return;
-      const dx = Math.sin(p.heading) * 0.55, dz = Math.cos(p.heading) * 0.55, { x, z } = p.position;
-      const slope = (ctx.heightAt(x + dx, z + dz) - ctx.heightAt(x - dx, z - dz)) / 1.1;
+      const dx = Math.sin(p.heading) * 0.55, dz = Math.cos(p.heading) * 0.55, { x, y, z } = p.position; // y: under a bridge the ground counts, not the deck
+      const slope = (ctx.heightAt(x + dx, z + dz, y) - ctx.heightAt(x - dx, z - dz, y)) / 1.1;
       pitch += (Math.atan(slope) - pitch) * Math.min(1, dt * 10);
       p.model.rotation.order = 'YXZ';
       p.model.rotation.x = -pitch;
