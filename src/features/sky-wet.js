@@ -25,7 +25,7 @@ export function addWetGround(ctx) {
     return !!pavement;
   };
   const add = ({ material: m }) => {
-    if (!m?.isMeshLambertMaterial || wet.has(m)) return;
+    if (!(m?.isMeshLambertMaterial || m?.isMeshStandardMaterial) || wet.has(m)) return;
     const old = { own: Object.hasOwn(m, 'onBeforeCompile') && m.onBeforeCompile, key: Object.hasOwn(m, 'customProgramCacheKey') && m.customProgramCacheKey };
     const compile = m.onBeforeCompile, key = m.customProgramCacheKey();
     wet.set(m, old);
