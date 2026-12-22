@@ -86,7 +86,9 @@ try {
     const { ctx, player } = __game, a = ctx.audio, x = player.position.x, z = player.position.z, wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const real = ctx.blockedAt; let bump = a.played.bumps, scrape = a.played.scrapes;
     ctx.blockedAt = (px, pz) => (pz > z + 9 ? { kind: 'building' } : null);
-    player.spawn(x, z, 0); player.autopilot = { throttle: 1 }; await wait(2600); bump = a.played.bumps - bump;
+    player.spawn(x, z, 0); player.autopilot = { throttle: 1 };
+    for (let i = 0; i < 150 && a.played.bumps === bump; i++) await wait(100); // slow frames: the bike gets there when it gets there
+    await wait(700); bump = a.played.bumps - bump;
     ctx.blockedAt = (px) => (px > x + 1 ? { kind: 'building' } : null);
     player.spawn(x, z, 0.25); await wait(2500); scrape = a.played.scrapes - scrape;
     ctx.blockedAt = real; return { bump, scrape };
@@ -118,19 +120,38 @@ try {
   });
   check(pass.near === 1 && pass.gone === 0, 'a passing car gets a voice and loses it', JSON.stringify(pass));
 
+  await page.evaluate(() => { // birds, gulls and bells call at random: only measure levels when none has for 3.5 s
+    const { played } = __game.ctx.audio, calls = () => played.birds + played.gulls + played.bells;
+    let seen = calls(), at = performance.now();
+    setInterval(() => { if (calls() !== seen) { seen = calls(); at = performance.now(); } }, 30);
+    window.undisturbed = async (measure) => {
+      for (let i = 0; i < 12; i++) {
+        while (performance.now() - at < 3500) await new Promise((r) => setTimeout(r, 50));
+        const before = calls(), value = await measure();
+        if (calls() === before) return value;
+      }
+      throw new Error('no quiet moment to measure in');
+    };
+  });
+
   const sides = await page.evaluate(async () => { // the same car to the right, then to the left of the view
     const { ctx, player } = __game, a = ctx.audio, wait = (ms) => new Promise((r) => setTimeout(r, ms)), out = {};
     const split = a.context.createChannelSplitter(2), ears = [0, 1].map((c) => { const n = a.context.createAnalyser(); n.fftSize = 16384; split.connect(n, c); return n; });
-    const balance = () => { const [l, r] = ears.map((n) => { const d = new Float32Array(n.fftSize); n.getFloatTimeDomainData(d); return d.reduce((s, v) => s + v * v, 1e-12); }); return 10 * Math.log10(r / l); };
+    const balance = async () => { // over 1 s
+      const sum = [1e-12, 1e-12], d = new Float32Array(16384);
+      for (let i = 0; i < 3; i++) { await wait(350); ears.forEach((n, e) => { n.getFloatTimeDomainData(d); for (const v of d) sum[e] += v * v; }); }
+      return 10 * Math.log10(sum[1] / sum[0]);
+    };
     a.output.connect(split); player.autopilot = { throttle: 0 };
     for (const heading of [0, 2]) for (const [side, sign] of [['right', 1], ['left', -1]]) {
       player.spawn(player.position.x, player.position.z, heading);
       const back = 5.5, cx = player.position.x - Math.sin(heading) * back, cz = player.position.z - Math.cos(heading) * back;
-      await wait(900); const without = balance(); // the street hum has a side of its own
-      ctx.traffic = { vehicles: [{ x: cx - Math.cos(heading) * 9 * sign, z: cz + Math.sin(heading) * 9 * sign, speed: 13 }] };
-      await wait(900);
-      out[`${side} ${heading}`] = +(balance() - without).toFixed(1);
-      delete ctx.traffic;
+      out[`${side} ${heading}`] = await undisturbed(async () => {
+        await wait(900); const without = await balance(); // the street hum has a side of its own
+        ctx.traffic = { vehicles: [{ x: cx - Math.cos(heading) * 9 * sign, z: cz + Math.sin(heading) * 9 * sign, speed: 13 }] };
+        await wait(900); const dB = +(await balance() - without).toFixed(1);
+        delete ctx.traffic; return dB;
+      });
     }
     return out;
   });
@@ -139,8 +160,8 @@ try {
   const wet = await page.evaluate(async () => {
     const { ctx } = __game, level = async () => { const d = new Float32Array(8192); let s = 0; for (let i = 0; i < 6; i++) { await new Promise((r) => setTimeout(r, 170)); an.getFloatTimeDomainData(d); for (const v of d) s += v * v; } return 10 * Math.log10(s / 6 / 8192); };
     __game.player.autopilot = { throttle: 0 }; __game.land(-1650, 2700);
-    await new Promise((r) => setTimeout(r, 1500)); const dry = await level();
-    ctx.sky.setRain(true); await new Promise((r) => setTimeout(r, 2000)); const rain = await level(); ctx.sky.setRain(false);
+    await new Promise((r) => setTimeout(r, 1500)); const dry = await undisturbed(level);
+    ctx.sky.setRain(true); await new Promise((r) => setTimeout(r, 2000)); const rain = await undisturbed(level); ctx.sky.setRain(false);
     return { dry, rain };
   });
   check(wet.rain > wet.dry + 2, 'rain is heard', JSON.stringify(wet));
