@@ -5,7 +5,7 @@ Lessons copied from the Manhattan build ("Ride a bike through New York", Dec 202
 and **a small team on one narrow, measurable mission** ("make it faster": 48 s → <20 s to first ride).
 
 Each job is one agent session. "Owns" = the files it may create or rewrite freely.
-When your PR merges, tick the box in the same PR.
+Do **not** edit this file in your PR (22 agents would conflict on it) — the merged PR is the record.
 
 ## Wave 1
 
