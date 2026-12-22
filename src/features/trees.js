@@ -53,7 +53,7 @@ export default {
     const job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }] = data;
       const mask = yield* paintMask(meta.extent_m, { landuse, buildings, water, segments, points });
-      const trees = (yield* plant(mask, segments, ctx)).filter(outsideRacks(ctx.bikeShare));
+      const trees = yield* plant(mask, segments, ctx);
       const tiles = yield* buildTiles(ctx, trees);
       createMeshes(ctx, tiles, trees.length);
       ctx.stats.trees = trees.length;
@@ -170,21 +170,6 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, buildings, water, segme
 }
 
 // ---------- Placement ----------
-
-/**
- * Bike-share racks move away from their data point to a clear kerb, so the raster doesn't know where they stand.
- * Used to drop trees after planting, not during: a skipped tree would shift every random tree after it.
- */
-function outsideRacks(bikeShare) {
-  if (!bikeShare) return () => true;
-  const { stations, halfLen, halfDepth } = bikeShare, GAP = 1; // trunk plus room to pull a bike out
-  return ({ x, z }) => !stations.some((s) => {
-    const dx = x - s.x, dz = z - s.z;
-    return Math.abs(dx) < 12 && Math.abs(dz) < 12
-      && Math.abs(dx * Math.sin(s.heading) + dz * Math.cos(s.heading)) < halfLen + GAP
-      && Math.abs(dx * Math.sin(s.facing) + dz * Math.cos(s.facing)) < halfDepth + GAP;
-  });
-}
 
 function* plant(mask, segments, ctx) {
   const rand = rng(1621); // the year Gothenburg was founded
@@ -333,13 +318,25 @@ function createMeshes(ctx, tiles, total) {
       .replace('#include <common>', `#include <common>
         attribute vec2 iKind;
         uniform float uTime;
-        ${morph ? 'attribute vec3 position1, position2, color1, color2;' : 'attribute float aSpecies;'}`)
+        ${morph ? 'attribute vec3 position1, position2, color1, color2;' : 'attribute float aSpecies, aCrown;\nvarying vec4 vLeaf;'}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${morph ? `transformed = ${pick('position', 'position1', 'position2')};` : 'if (abs(aSpecies - iKind.x) > 0.5) transformed = vec3(0.0);'}
         transformed.x += sin(uTime * 1.3 + iKind.y * 40.0 + transformed.y * 0.35) * 0.0012 * transformed.y * transformed.y;`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         ${morph ? `vColor.rgb = ${pick('color', 'color1', 'color2')};` : ''}
-        vColor.rgb *= mix(vec3(0.80, 0.86, 0.80), vec3(1.18, 1.10, 0.92), iKind.y);`);
+        vColor.rgb *= mix(vec3(0.80, 0.86, 0.80), vec3(1.18, 1.10, 0.92), iKind.y);
+        ${morph ? '' : 'vLeaf = vec4(position, aCrown);'}`);
+    // Leaves let sunlight through, so the shaded side of a crown is green instead of black.
+    // Up close, break the facets into sprays of lighter and darker leaves.
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${morph ? '' : LEAVES}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        ${morph ? '' : `float leafFade = vLeaf.w * smoothstep(0.7, 0.2, fwidth(vLeaf.x) + fwidth(vLeaf.y) + fwidth(vLeaf.z));
+        if (leafFade > 0.0) diffuseColor.rgb *= 1.0 + leafFade * (0.3 * clump(vLeaf.xyz * 3.1) + 0.24 * clump(vLeaf.zxy * mat3(0.8, 0.6, 0.0, -0.48, 0.64, 0.6, 0.36, -0.48, 0.8) * 5.3));`}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        #if NUM_DIR_LIGHTS > 0
+          reflectedLight.indirectDiffuse += ${morph ? '0.24' : '0.3 * vLeaf.w'} * directionalLights[0].color * BRDF_Lambert(diffuseColor.rgb);
+        #endif`);
   };
   const nearMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
   nearMaterial.onBeforeCompile = patch(false);
@@ -415,11 +412,19 @@ function createMeshes(ctx, tiles, total) {
 const LEAF = ['#5f8a3a', '#86a850', '#3c6040'];
 const BARK = ['#5d4c3c', '#dcd9cf', '#54422f'];
 /** Darker towards the bottom of the crown, as if shaded by the leaves above. */
-const crownShade = (y, y0, y1) => 0.68 + 0.42 * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
+const crownShade = (y, y0, y1) => 0.8 + 0.34 * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
 
-/** Detailed models of all three species in one geometry (metres), tagged by the aSpecies attribute. */
+/** Leaf clumps: one jittered blob per grid cell, each a little lighter or darker, with shade in the gaps. About -0.6..0.8. */
+const LEAVES = `varying vec4 vLeaf;
+float clump(vec3 p) {
+  vec3 c = floor(p), h = fract(sin(vec3(dot(c, vec3(12.7, 31.1, 7.4)), dot(c, vec3(26.9, 18.3, 24.6)), dot(c, vec3(11.3, 27.1, 12.4)))) * 437.5);
+  float d = length(p - c - 0.3 - 0.4 * h);
+  return smoothstep(0.55, 0.2, d) * (0.6 + 0.8 * h.x) - 0.6;
+}`;
+
+/** Detailed models of all three species in one geometry (metres), tagged by aSpecies; aCrown is 1 on foliage. */
 function nearGeometry(THREE) {
-  const pos = [], nor = [], col = [], species = [];
+  const pos = [], nor = [], col = [], species = [], leafy = [];
   const c = new THREE.Color(), v = new THREE.Vector3(), out = new THREE.Vector3();
 
   /** crown: [y0, y1, yCentre] for foliage shading, null for bark. */
@@ -433,7 +438,7 @@ function nearGeometry(THREE) {
       // Foliage: blend facet normals with outward ones, for soft shading that keeps some facets.
       if (crown) v.multiplyScalar(0.6).add(out.set(x, y - crown[2], z).normalize()).normalize();
       c.set(hex).multiplyScalar(crown ? crownShade(y, crown[0], crown[1]) : 0.9);
-      pos.push(x, y, z); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); species.push(sp);
+      pos.push(x, y, z); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); species.push(sp); leafy.push(crown ? 1 : 0);
     }
   }
   const trunk = (sp, r, h) => part(sp, new THREE.CylinderGeometry(r * 0.7, r, h, 6, 1, true).translate(0, h / 2, 0), BARK[sp], null);
@@ -465,7 +470,7 @@ function nearGeometry(THREE) {
 
   const g = new THREE.BufferGeometry();
   const set = (name, a, n) => g.setAttribute(name, new THREE.Float32BufferAttribute(a, n));
-  set('position', pos, 3); set('normal', nor, 3); set('color', col, 3); set('aSpecies', species, 1);
+  set('position', pos, 3); set('normal', nor, 3); set('color', col, 3); set('aSpecies', species, 1); set('aCrown', leafy, 1);
   return g;
 }
 
