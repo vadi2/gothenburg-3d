@@ -1,0 +1,405 @@
+// Boats: ferries on the real Stenpiren lines, open sightseeing boats looping Vallgraven, the river and
+// Stora Hamnkanalen, and boats moored along the quays. Generic liveries, no operator branding.
+//
+// Where boats may float is worked out offline by pipeline/build_boats.py against the water polygons, and all
+// moving boats follow one timetable, so there is no per-frame collision work: position = f(time).
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+// Bundled rather than fetched: a separate 17 KB request queues behind the city layers and delayed the boot by 0.4-1 s.
+import data from './boats.data.json';
+
+const TOUR_LEN = 15, FERRY_LEN = 30; // keep in sync with build_boats.py
+const SEE = { moored: [500, 900, 1300, 1500], tour: 1400, ferry: 1800 }; // m, beyond this a boat is a few pixels in the fog
+const HULL_TINTS = ['#f4f2ec', '#f4f2ec', '#e9e4d6', '#28435e', '#8f2f2a', '#2f5a4a', '#d8b24a', '#5b7f96'];
+
+export default {
+  name: 'boats',
+  order: 60,
+  async init(ctx) {
+    const { THREE, scene } = ctx;
+    const level = waterLevel(ctx);
+    const time = { value: 0 };
+    const group = new THREE.Group();
+    group.name = 'boats';
+    scene.add(group);
+    const dummy = new THREE.Object3D();
+
+    // ---------- moored: static instances, rocked by the vertex shader
+    const m = data.moored, colour = new THREE.Color(), WHITE = new THREE.Color('#ffffff'), ropes = [];
+    const moored = [rowingBoat, motorBoat, yacht, tug].map((build, k) => {
+      const at = [];
+      for (let i = 0; i < m.length; i += 4) if (m[i] % 4 === k) at.push(i);
+      const mesh = instances(build(THREE), boatMaterial(THREE, time, [1.6, 1.3, 1, 0.4][k]), at.length); // no shadows: barely visible, and they double the cost
+      const boats = at.map((i) => {
+        dummy.position.set(m[i + 1] / 10, level, -m[i + 2] / 10);
+        dummy.rotation.y = Math.PI - m[i + 3] / 100;
+        dummy.updateMatrix();
+        const boat = { matrix: dummy.matrix.clone(), x: dummy.position.x, z: dummy.position.z, tint: new THREE.Color(HULL_TINTS[(i * 7 + k * 3 + (i >> 4)) % HULL_TINTS.length]) };
+        // Lines ashore: modelled towards +x (port, as the bow is +z), turned round when the quay is to starboard.
+        const [len, beam, top] = [[4.2, 1.6, 0.45], [7, 2.5, 0.85], [10, 3.2, 1], [18, 5.4, 1.35]][k];
+        if (m[i] >= 4) dummy.rotation.y += Math.PI;
+        dummy.scale.set(beam / 2, top, len / 2);
+        dummy.updateMatrix();
+        ropes.push({ matrix: dummy.matrix.clone(), x: boat.x, z: boat.z, tint: WHITE });
+        dummy.scale.set(1, 1, 1);
+        return boat;
+      });
+      return { mesh, boats, see: SEE.moored[k] };
+    });
+    moored.push({ mesh: instances(mooringLines(THREE), boatMaterial(THREE, time, 0), ropes.length), boats: ropes, see: 120 });
+    /** Submit only the moored boats in view. */
+    function pickMoored() {
+      for (const { mesh, boats, see } of moored) {
+        let n = 0;
+        for (const b of boats) if (inView(b, see)) { mesh.setMatrixAt(n, b.matrix); mesh.setColorAt(n++, b.tint); }
+        mesh.count = n;
+        mesh.visible = n > 0;
+        if (n) mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
+      }
+    }
+    const frustum = new THREE.Frustum(), viewProj = new THREE.Matrix4(), ball = new THREE.Sphere();
+    function aim() {
+      const { camera } = ctx;
+      camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    }
+    function inView(b, r) {
+      const p = ctx.camera.position;
+      if ((b.x - p.x) ** 2 + (b.z - p.z) ** 2 + p.y ** 2 > r * r) return false;
+      ball.center.set(b.x, level + 3, b.z);
+      ball.radius = 30; // boat plus wake, and some slack as the camera may still move this frame
+      return frustum.intersectsSphere(ball);
+    }
+    function instances(geo, mat, n) {
+      const mesh = new THREE.InstancedMesh(geo, mat, n);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.setColorAt(0, colour.set('#ffffff'));
+      mesh.frustumCulled = false; // picked per boat in inView
+      group.add(mesh);
+      return mesh;
+    }
+
+    // ---------- moving
+    const loop = polyline(data.loop.p, true), lap = data.period * data.lapPeriods;
+    const nTours = data.loop.boats, nFerries = data.ferries.length;
+    const ferries = data.ferries.map((f) => ({ ...f, line: polyline(f.p, false) }));
+    const hide = new THREE.InstancedBufferAttribute(new Float32Array(nTours * 4), 4).setUsage(THREE.DynamicDrawUsage);
+    const tourGeo = tourBoat(THREE).setAttribute('aHide', hide);
+    const tours = instances(tourGeo, boatMaterial(THREE, time, 0.5, true), nTours);
+    const ferryMesh = instances(ferry(THREE), boatMaterial(THREE, time, 0.15), nFerries);
+    const wakes = instances(wakeGeometry(THREE), new THREE.MeshBasicMaterial({
+      vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    }), nTours + nFerries);
+    ferryMesh.castShadow = true; // tours lie flat on the water, and their shadow would show on the bridges hiding them
+    const tourTints = ['#f4f2ec', '#b5432f', '#2f5a7a'].map((c) => new THREE.Color(c));
+    for (let i = 0; i < nFerries; i++) ferryMesh.setColorAt(i, colour.set('#1f5f8f'));
+    for (let i = 1; i < nTours + nFerries; i++) wakes.setColorAt(i, colour.set('#ffffff'));
+
+    /** Live positions for other features: {kind, x, z, heading, speed}. */
+    const list = [];
+    for (let i = 0; i < nTours; i++) list.push({ kind: 'tour', x: 0, z: 0, heading: 0, speed: loop.length / lap });
+    for (let i = 0; i < nFerries; i++) list.push({ kind: 'ferry', x: 0, z: 0, heading: 0, speed: 0 });
+    ctx.boats = { moving: list, level };
+
+    function place(mesh, i, b, wakeIndex, len, beam) {
+      dummy.scale.set(1, 1, 1);
+      dummy.position.set(b.x, level, b.z);
+      dummy.rotation.y = b.heading;
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+      // Wake: starts at the stern, longer the faster we go. Ferries run both ways, so it follows the speed's sign.
+      const dir = b.speed < 0 ? -1 : 1, v = Math.abs(b.speed);
+      dummy.position.set(b.x - dir * Math.sin(b.heading) * len * 0.3, level + 0.03, b.z - dir * Math.cos(b.heading) * len * 0.3);
+      dummy.rotation.y = b.heading + (dir < 0 ? Math.PI : 0);
+      dummy.scale.set(beam * (1 + v * 0.12), 1, Math.max(0.01, v * 5.5));
+      dummy.updateMatrix();
+      wakes.setMatrixAt(wakeIndex, dummy.matrix);
+    }
+
+    const under = data.loop.under, a = [0, 0], c = [0, 0];
+    function pose(line, s, len, b) { // bow and stern both ride on the path
+      line.at(s - len * 0.35, a); line.at(s + len * 0.35, c);
+      b.x = (a[0] + c[0]) / 2; b.z = (a[1] + c[1]) / 2;
+      b.heading = Math.atan2(c[0] - a[0], c[1] - a[1]);
+    }
+
+    function update(dt) {
+      const t = (time.value += dt);
+      aim();
+      pickMoored();
+      let shownTours = 0, shownFerries = 0, w = 0;
+      for (let i = 0; i < nTours; i++) {
+        const s = ((t / lap + i / nTours + data.loop.phase) % 1) * loop.length;
+        pose(loop, s, TOUR_LEN, list[i]);
+        if (!inView(list[i], SEE.tour)) continue;
+        const n = shownTours++;
+        tours.setColorAt(n, tourTints[i % 3]);
+        place(tours, n, list[i], w++, TOUR_LEN, 3.6);
+        // City bridges lie almost at water level, so cut away whatever part of the boat is beneath one.
+        let k = 0;
+        for (let u = 0; u < under.length && k < 2; u++) {
+          const from = under[u][0] - s, to = under[u][1] - s;
+          if (to > -TOUR_LEN / 2 && from < TOUR_LEN / 2) { hide.array[4 * n + 2 * k] = from; hide.array[4 * n + 2 * k++ + 1] = to; }
+        }
+        for (; k < 2; k++) hide.array[4 * n + 2 * k] = hide.array[4 * n + 2 * k + 1] = 1e3;
+      }
+      ferries.forEach((f, i) => {
+        const b = list[nTours + i], half = data.period / 2, u = (t + f.offset) % data.period;
+        const back = u >= half, run = half - f.dwell, e = 0.12, v = 1 / (1 - e);
+        const k = Math.min(Math.max(((u % half) - f.dwell / 2) / run, 0), 1);
+        const d = k < e ? (v * k * k) / (2 * e) : k > 1 - e ? 1 - (v * (1 - k) ** 2) / (2 * e) : v * (k - e / 2);
+        const margin = FERRY_LEN * 0.35, dist = f.line.length - 2 * margin;
+        pose(f.line, margin + dist * (back ? 1 - d : d), FERRY_LEN, b);
+        b.speed = ((back ? -1 : 1) * dist / run) * v * Math.min(1, k / e, (1 - k) / e);
+        if (inView(b, SEE.ferry)) place(ferryMesh, shownFerries++, b, w++, FERRY_LEN, 8);
+      });
+      tours.count = shownTours; ferryMesh.count = shownFerries; wakes.count = w;
+      tours.visible = shownTours > 0; ferryMesh.visible = shownFerries > 0; wakes.visible = w > 0;
+      tours.instanceColor.needsUpdate = tours.instanceMatrix.needsUpdate = ferryMesh.instanceMatrix.needsUpdate = wakes.instanceMatrix.needsUpdate = hide.needsUpdate = true;
+    }
+    update(0);
+    ctx.onUpdate(update);
+    ctx.stats.boats = { moored: m.length / 4, tours: nTours, ferries: nFerries };
+  },
+};
+
+/** Height of the river surface, wherever the water/terrain features put it. */
+function waterLevel(ctx) {
+  const p = ctx.water?.mesh?.geometry?.attributes.position;
+  const ys = [];
+  if (p) for (let i = 0; i < p.count; i += 3) if (Math.abs(p.getX(i)) < 1000 && Math.abs(p.getZ(i)) < 800) ys.push(p.getY(i));
+  return ys.length ? ys.sort((q, r) => q - r)[ys.length >> 1] + (ctx.water.mesh.position.y || 0) : 0.05;
+}
+
+/** Decimetre [x, north, ...] to an arc-length sampler in world metres. */
+function polyline(flat, closed) {
+  const n = flat.length / 2, count = closed ? n + 1 : n;
+  const x = new Float64Array(count), z = new Float64Array(count), s = new Float64Array(count);
+  for (let i = 0; i < count; i++) {
+    x[i] = flat[2 * (i % n)] / 10; z[i] = -flat[2 * (i % n) + 1] / 10;
+    if (i) s[i] = s[i - 1] + Math.hypot(x[i] - x[i - 1], z[i] - z[i - 1]);
+  }
+  const length = s[count - 1];
+  return {
+    length,
+    at(d, out) {
+      d = closed ? ((d % length) + length) % length : Math.min(Math.max(d, 0), length);
+      let lo = 0, hi = count - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (s[mid] <= d) lo = mid; else hi = mid; }
+      const k = (d - s[lo]) / (s[hi] - s[lo]);
+      out[0] = x[lo] + (x[hi] - x[lo]) * k; out[1] = z[lo] + (z[hi] - z[lo]) * k;
+    },
+  };
+}
+
+/** Lambert with vertex colours; the instance colour only paints vertices marked aTint, and the hull rocks gently. */
+function boatMaterial(THREE, time, rock, cut = false) {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = time;
+    sh.uniforms.uRock = { value: rock };
+    sh.uniforms.uCut = { value: cut };
+    sh.vertexShader = `uniform float uTime, uRock; attribute float aTint;
+      attribute vec4 aHide; varying vec4 vHide; varying float vAlong;
+      ${sh.vertexShader}`
+      .replace('#include <color_vertex>', `#include <color_vertex>
+      vColor.rgb = color.rgb * mix(vec3(1.0), instanceColor.rgb, aTint);`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      vHide = aHide; vAlong = position.z;
+      float phase = instanceMatrix[3].x * 0.31 + instanceMatrix[3].z * 0.23;
+      float roll = sin(uTime * 1.1 + phase) * 0.025 * uRock;
+      transformed.xy += vec2(-position.y, position.x) * roll;
+      transformed.y += sin(uTime * 0.8 + phase * 1.7) * 0.04 * uRock;`);
+    sh.fragmentShader = `uniform bool uCut; varying vec4 vHide; varying float vAlong;\n${sh.fragmentShader}`
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      if (uCut && ((vAlong > vHide.x && vAlong < vHide.y) || (vAlong > vHide.z && vAlong < vHide.w))) discard;`);
+  };
+  mat.customProgramCacheKey = () => 'boat';
+  return mat;
+}
+
+/** Foam behind a boat: 1 wide at the stern, spreading over unit length, fading out. */
+function wakeGeometry(THREE) {
+  const g = new THREE.BufferGeometry(), pos = [], col = [];
+  const rows = [[0, 0.5, 0.55], [0.25, 0.75, 0.35], [0.6, 1.05, 0.14], [1, 1.35, 0]];
+  const V = ([z, w, al], side) => { pos.push(side * w, 0, -z); col.push(0.86, 0.93, 0.96, side ? 0 : al); };
+  for (let i = 0; i < rows.length - 1; i++) {
+    const p = rows[i], q = rows[i + 1];
+    V(p, -1); V(p, 0); V(q, -1); V(q, -1); V(p, 0); V(q, 0);
+    V(p, 0); V(p, 1); V(q, 0); V(q, 0); V(p, 1); V(q, 1);
+  }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  return g;
+}
+
+// ---------- low-poly models. Bow towards +z, waterline at y = 0, metres.
+
+function kit(THREE) {
+  const parts = [], c = new THREE.Color();
+  function add(g, hex, tint = 0) {
+    g = g.index ? g.toNonIndexed() : g;
+    g.deleteAttribute('uv');
+    if (!g.attributes.normal) g.computeVertexNormals();
+    const n = g.attributes.position.count, col = new Float32Array(n * 3);
+    c.set(hex);
+    for (let i = 0; i < n; i++) c.toArray(col, 3 * i);
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('aTint', new THREE.BufferAttribute(new Float32Array(n).fill(tint), 1));
+    parts.push(g);
+  }
+  return {
+    box: (w, h, d, x, y, z, hex, tint) => add(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), hex, tint),
+    pole: (r, a, b, hex) => { // cylinder from a to b
+      const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), d = q.clone().sub(p);
+      const g = new THREE.CylinderGeometry(r, r, d.length(), 5, 1, true);
+      g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
+      add(g.translate(...p.add(q).multiplyScalar(0.5).toArray()), hex);
+    },
+    person: (x, y, z, hex, skin, hair) => {
+      add(new THREE.BoxGeometry(0.4, 0.52, 0.26).translate(x, y + 0.26, z), hex);
+      add(new THREE.IcosahedronGeometry(0.13, 0).translate(x, y + 0.66, z), skin);
+      add(new THREE.BoxGeometry(0.2, 0.08, 0.2).translate(x, y + 0.77, z - 0.02), hair);
+    },
+    /** Hull from stations [z, halfWidth, topY]: flared sides, coloured band at the gunwale, deck at `deck` (y or null = top). */
+    hull: (st, { below = 0.4, flare = 0.78, band = '#ffffff', deck = null, deckHex = '#b08a5a', tint = 1 }) => {
+      const side = [], rim = [], floor = [];
+      const quad = (o, a, b, p, q) => o.push(...a, ...b, ...p, ...p, ...b, ...q);
+      for (let i = 0; i < st.length - 1; i++) for (const s of [-1, 1]) {
+        const [z0, w0, y0] = st[i], [z1, w1, y1] = st[i + 1];
+        const lo = (z, w) => [s * w * flare, -below, z], mid = (z, w, y) => [s * w * 0.97, y * 0.72, z], hi = (z, w, y) => [s * w, y, z];
+        const Q = (o, a, b, p, q) => (s > 0 ? quad(o, b, a, q, p) : quad(o, a, b, p, q)); // keep normals outward
+        Q(side, lo(z0, w0), lo(z1, w1), mid(z0, w0, y0), mid(z1, w1, y1));
+        Q(rim, mid(z0, w0, y0), mid(z1, w1, y1), hi(z0, w0, y0), hi(z1, w1, y1));
+        const d0 = deck ?? y0 - 0.02, d1 = deck ?? y1 - 0.02;
+        Q(floor, [s * w0 * 0.96, d0, z0], [s * w1 * 0.96, d1, z1], [0, d0, z0], [0, d1, z1]);
+      }
+      for (const [z, w, y] of [st[0], st[st.length - 1]]) if (w > 0.05) // transom(s)
+        for (const s of z < 0 ? [1] : [-1]) quad(side, [-s * w * flare, -below, z], [-s * w, y, z], [s * w * flare, -below, z], [s * w, y, z]);
+      for (const [o, hex, t] of [[side, '#ffffff', tint], [rim, band, 0], [floor, deckHex, 0]]) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(o, 3));
+        g.computeVertexNormals();
+        add(g, hex, t);
+      }
+    },
+    done: () => mergeGeometries(parts),
+  };
+}
+
+function tourBoat(THREE) {
+  const k = kit(THREE);
+  // Long, flat and open: nobody sits higher than the canal bridges allow.
+  k.hull([[-7.5, 1.45, 0.62], [-5, 1.75, 0.58], [2, 1.8, 0.58], [5, 1.5, 0.66], [6.7, 0.8, 0.78], [7.5, 0.05, 0.85]], { deck: 0.08, band: '#e8e2d2', deckHex: '#8a6a45' });
+  k.box(2.0, 0.5, 1.2, 0, 0.1, 5.2, '#e8e2d2'); // foredeck locker
+  const coats = ['#c0392b', '#2e5e8c', '#e0b43c', '#4d7a52', '#8c5a86', '#d9d4c7', '#37424d', '#d9763a'];
+  const skins = ['#e8bd9b', '#c98f68', '#8a5a3c', '#f0cdb0'], hairs = ['#3a2a1e', '#a9814d', '#1d1a18', '#8c8a86'];
+  let n = 3;
+  for (let r = 0; r < 9; r++) {
+    const z = 3.7 - r * 1.1;
+    k.box(2.9, 0.08, 0.42, 0, 0.36, z, '#a8794a');
+    k.box(2.9, 0.34, 0.06, 0, 0.44, z - 0.24, '#a8794a');
+    for (const x of [-1.05, -0.38, 0.38, 1.05]) {
+      n = (n * 73 + 41) % 1009;
+      if (n % 5) k.person(x, 0.42, z, coats[n % 8], skins[(n >> 3) % 4], hairs[(n >> 5) % 4]);
+    }
+  }
+  k.box(0.8, 0.55, 0.5, 0.5, 0.1, -6.35, '#37424d'); // helm
+  k.person(0.4, 0.45, -6.9, '#1f3a55', skins[0], '#f4f2ec');
+  k.pole(0.02, [0, 0.6, -7.4], [0, 1.25, -7.6], '#d9d4c7');
+  return k.done();
+}
+
+function ferry(THREE) {
+  const k = kit(THREE);
+  // Double-ended: identical bow and stern, so it shuttles without turning.
+  k.hull([[-15, 2.4, 1.5], [-12.5, 3.6, 1.35], [-8, 4, 1.3], [8, 4, 1.3], [12.5, 3.6, 1.35], [15, 2.4, 1.5]], { below: 0.8, flare: 0.85, band: '#f2f4f5', deckHex: '#7b8388' });
+  k.box(6.6, 0.9, 18, 0, 1.28, 0, '#f2f4f5');      // saloon: sill, glass, header
+  k.box(6.5, 1.15, 17.9, 0, 2.18, 0, '#22323d');
+  for (let i = 0; i <= 8; i++) k.box(6.64, 1.15, 0.16, 0, 2.18, -8.8 + i * 2.2, '#f2f4f5');
+  k.box(7.2, 0.25, 21, 0, 3.33, 0, '#f2f4f5');
+  k.box(6.7, 0.28, 18.1, 0, 1.55, 0, '#ffffff', 1); // stripe in the livery colour
+  k.box(2.8, 0.7, 3.6, 0, 3.58, 0, '#f2f4f5');      // wheelhouse
+  k.box(2.7, 0.85, 3.5, 0, 4.28, 0, '#1c2a34');
+  k.box(3.2, 0.18, 4.2, 0, 5.13, 0, '#ffffff', 1);
+  k.pole(0.06, [0, 5.2, 0], [0, 7.6, 0], '#d5dadd');
+  k.box(1.4, 0.1, 0.15, 0, 6.6, 0, '#d5dadd');
+  for (const e of [-1, 1]) {
+    k.box(3.2, 0.12, 1.8, 0, 1.45, e * 14.3, '#e0b43c'); // boarding ramp
+    k.box(1.2, 0.45, 2.4, 0, 3.58, e * 6, '#dd6a2c');    // life rafts
+    for (const s of [-1, 1]) {
+      k.pole(0.04, [s * 3.8, 2.35, e * 9.2], [s * 2.3, 2.5, e * 14.6], '#e8ecee');
+      for (const [x, z] of [[3.35, 10.8], [2.85, 12.6], [2.35, 14.4]]) k.pole(0.04, [s * x, 1.3, e * z], [s * x, 2.42, e * z], '#e8ecee');
+      k.box(0.35, 0.7, 0.8, s * 4, 0.5, e * 5, '#23282c');  // fenders
+    }
+  }
+  // Passengers out on the two open decks.
+  [['#c0392b', 1.6, 10.2], ['#2e5e8c', 0.9, 10.5], ['#e0b43c', -1.9, 11.4], ['#37424d', -1.2, -10.4], ['#4d7a52', 1.9, -11.6], ['#d9d4c7', 1.3, -11.3]]
+    .forEach(([coat, x, z], i) => {
+      k.box(0.3, 0.8, 0.22, x, 1.3, z, '#2c3540');
+      k.person(x, 2.1, z, coat, ['#e8bd9b', '#8a5a3c', '#f0cdb0'][i % 3], ['#3a2a1e', '#1d1a18', '#a9814d'][i % 3]);
+    });
+  return k.done();
+}
+
+/** Bow and stern line to a quay on the +x side, for a boat of unit half-beam, half-length and freeboard. */
+function mooringLines(THREE) {
+  const k = kit(THREE);
+  for (const e of [-1, 1]) {
+    const from = [0.75, 1, e * 0.72], to = [1.7, 0.12, e * 1.02], mid = [1.25, 0.42, e * 0.88]; // slack in the middle
+    k.pole(0.022, from, mid, '#d8cba6'); k.pole(0.022, mid, to, '#d8cba6');
+    k.box(0.14, 0.22, 0.06, 1.75, 0, e * 1.02, '#2b2f33'); // bollard
+  }
+  return k.done();
+}
+
+function rowingBoat(THREE) {
+  const k = kit(THREE);
+  k.hull([[-2.1, 0.5, 0.5], [-1, 0.75, 0.42], [0.6, 0.78, 0.42], [1.6, 0.4, 0.52], [2.1, 0.04, 0.6]], { below: 0.2, deck: 0.05, band: '#8a5f36', deckHex: '#a8794a' });
+  for (const z of [-1.4, -0.2, 0.9]) k.box(1.2, 0.05, 0.28, 0, 0.27, z, '#c79a64');
+  for (const s of [-1, 1]) k.pole(0.03, [s * 0.35, 0.36, -1.6], [s * 0.3, 0.4, 1.0], '#d9b98a');
+  return k.done();
+}
+
+function motorBoat(THREE) {
+  const k = kit(THREE);
+  k.hull([[-3.4, 1.1, 0.8], [-1, 1.24, 0.82], [1.2, 1.15, 0.92], [2.6, 0.7, 1.05], [3.5, 0.05, 1.15]], { band: '#f4f2ec', deckHex: '#ddd6c6' });
+  k.box(1.7, 0.4, 2.0, 0, 0.82, 1.0, '#f4f2ec');
+  k.box(1.75, 0.5, 0.08, 0, 1.2, 0.05, '#3a5160');
+  for (const s of [-1, 1]) k.box(0.06, 0.4, 0.9, s * 0.86, 1.18, -0.4, '#3a5160');
+  k.box(1.7, 0.35, 0.5, 0, 0.8, -2.5, '#8d3b34');
+  for (const s of [-1, 1]) k.box(0.5, 0.55, 0.5, s * 0.45, 0.8, -0.7, '#8d3b34');
+  k.box(0.4, 0.75, 0.5, 0, 0.45, -3.5, '#23282c'); // outboard
+  return k.done();
+}
+
+function yacht(THREE) {
+  const k = kit(THREE);
+  k.hull([[-5, 1.05, 1.0], [-2.5, 1.5, 0.95], [0.5, 1.6, 1.0], [3, 1.0, 1.15], [5, 0.04, 1.35]], { band: '#f4f2ec', deckHex: '#c2a071' });
+  k.box(1.7, 0.45, 4, 0, 0.95, 0.4, '#f4f2ec');
+  k.box(1.74, 0.16, 3, 0, 1.12, 0.4, '#2a3b47');
+  k.box(1.5, 0.1, 2, 0, 0.97, -3, '#6b4f35');
+  k.pole(0.07, [0, 1, 0.9], [0, 13, 0.9], '#cfd4d6');
+  k.pole(0.05, [0, 2.1, 0.9], [0, 2.0, -3.6], '#cfd4d6');
+  k.pole(0.17, [0, 2.27, 0.7], [0, 2.15, -3.4], '#34506b'); // furled mainsail
+  k.pole(0.09, [0, 1.5, 4.7], [0, 12.2, 1.0], '#e9e6dd');   // furled jib
+  k.pole(0.015, [0, 12.9, 0.9], [0, 1, -4.9], '#8f979b');
+  for (const s of [-1, 1]) { k.pole(0.015, [0, 12.5, 0.9], [s * 1.5, 1, 0.6], '#8f979b'); k.box(1.0, 0.05, 0.06, s * 0.5, 7, 0.9, '#cfd4d6'); }
+  return k.done();
+}
+
+function tug(THREE) {
+  const k = kit(THREE);
+  k.hull([[-8.8, 1.9, 1.3], [-6, 2.5, 1.2], [1, 2.7, 1.35], [5.5, 2.0, 1.9], [8, 0.8, 2.4], [9, 0.05, 2.6]], { below: 0.8, band: '#23282c', deckHex: '#6b5545' });
+  k.box(3.2, 2.1, 6, 0, 1.3, 0.5, '#efe9da');
+  k.box(3.24, 0.6, 5, 0, 2.3, 0.5, '#2a3b47');
+  k.box(3.6, 0.15, 6.6, 0, 3.4, 0.5, '#8a5f36');
+  k.box(2.6, 1.0, 2.4, 0, 3.55, 1.9, '#efe9da');
+  k.box(2.64, 0.7, 2.44, 0, 4.4, 1.9, '#2a3b47');
+  k.box(3.0, 0.15, 2.9, 0, 5.1, 1.9, '#efe9da');
+  k.pole(0.45, [0, 3.5, -1.2], [0, 5.6, -1.35], '#b5432f');
+  k.pole(0.46, [0, 5.2, -1.33], [0, 5.65, -1.36], '#23282c');
+  k.pole(0.07, [0, 5.2, 1.4], [0, 8, 1.3], '#cfd4d6');
+  k.box(0.9, 0.8, 0.9, 0, 1.25, -4.6, '#5a6066'); // winch
+  for (const s of [-1, 1]) for (const z of [-5, -2.5, 0, 2.5]) k.box(0.25, 0.75, 0.75, s * 2.62, 0.35, z, '#1d2022');
+  return k.done();
+}
