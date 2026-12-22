@@ -240,6 +240,7 @@ def main(data):
     rnd = random.Random(12)
     free = water.buffer(-.1).difference(unary_union(
         [loop.buffer(TOUR[1] / 2 + 1.5), decks.buffer(3)] + [f["line"].buffer(FERRY[0] / 2) for f in ferries] + [berths]))
+    free = free.intersection(water.buffer(-4).buffer(4.2))  # no berths in slits a boat could not leave
     # Nothing small between the big moored ships and their quays (landmarks-river.js draws those).
     ships = [poly(b["r"]) for b in load("buildings")["buildings"] if b.get("n") in ("Barken Viking", "Eira")]
     free = free.difference(unary_union([p.buffer(6) for p in ships]))
