@@ -147,8 +147,8 @@ renderer.setAnimationLoop(() => {
     updateFly(dt);
     ctx._update(dt);
     updateHud(dt);
+    renderer.render(scene, camera); // not while loading: the opaque loading screen would hide it
   }
-  renderer.render(scene, camera);
 });
 
 boot();
