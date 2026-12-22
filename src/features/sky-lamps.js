@@ -1,5 +1,9 @@
 // Street lamps glow at night: a halo at every lamp head and a pool of light under it.
 // Two draw calls in total, built the first time it gets dark and hidden during the day.
+// The two lamps nearest to the rider are also real lights, so walls, trees and the bike catch their glow.
+const REAL_LIGHTS = 2, REACH = 34; // m from the rider within which a lamp can be a real light
+const CANDELA = 60;
+
 export function addLampGlow(ctx) {
   let flat = null, group = null;
   // A failed download is reported by the furniture feature; the lamps just stay dark.
@@ -84,6 +88,7 @@ function build(THREE, ctx, flat) {
   group.name = 'lamp-glow';
   for (const o of [pool, halos]) { o.frustumCulled = false; o.raycast = () => {}; group.add(o); }
   ctx.scene.add(group);
+  addNearbyLights(THREE, ctx, group, heads);
 
   const size = new THREE.Vector2();
   ctx.onUpdate(() => {
@@ -93,4 +98,37 @@ function build(THREE, ctx, flat) {
     uniforms.fade.value = 450 + Math.max(0, ctx.camera.position.y) * 2;
   });
   return group;
+}
+
+/** Point lights that hop between the lamps around the rider. They sit in `group`, so by day they cost nothing. */
+function addNearbyLights(THREE, ctx, group, heads) {
+  const lights = Array.from({ length: REAL_LIGHTS }, () => new THREE.PointLight('#ffcd98', 0, 24, 2));
+  group.add(...lights);
+  const near = [], centre = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0);
+  ctx.onUpdate(() => {
+    if (!group.visible) return;
+    if (ctx.mode !== 'ride' || !ctx.player) { for (const l of lights) l.intensity = 0; return; }
+    const { position, heading } = ctx.player;
+    // What the rider sees is ahead, so look for lamps around a point in front of the bike.
+    centre.set(position.x + Math.sin(heading) * 9, 0, position.z + Math.cos(heading) * 9);
+    if (centre.distanceToSquared(last) > 4) { // gather candidates only every 2 m
+      last.copy(centre); near.length = 0;
+      for (let i = 0; i < heads.length; i += 3) {
+        const dx = heads[i] - centre.x, dz = heads[i + 2] - centre.z;
+        if (dx * dx + dz * dz < (REACH + 2) ** 2) near.push({ i, d: 0 });
+      }
+    }
+    for (const c of near) c.d = Math.hypot(heads[c.i] - centre.x, heads[c.i + 2] - centre.z);
+    near.sort((a, b) => a.d - b.d);
+    // A light fades to nothing by the distance of the first lamp left out, so none ever pops on or off.
+    const limit = Math.min(REACH, near[REAL_LIGHTS]?.d ?? REACH);
+    lights.forEach((l, k) => {
+      const c = near[k];
+      l.intensity = c ? CANDELA * ctx.sky.night * Math.min(1, Math.max(0, limit - c.d) / 6) : 0;
+      if (c) { // a metre clear of the pole, or its top would burn out to white
+        const a = ((c.i / 3) * 2.399) % (Math.PI * 2);
+        l.position.set(heads[c.i] + Math.cos(a), heads[c.i + 1] - 0.5, heads[c.i + 2] - Math.sin(a));
+      }
+    });
+  });
 }
