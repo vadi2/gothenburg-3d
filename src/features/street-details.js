@@ -14,6 +14,7 @@ const MAX_ALTITUDE = 260;    // m above ground; hide everything in the high fly-
 // Setup work / tile building per frame, ms: 5 at 60 fps, more when frames are slow anyway.
 const slice = (dt) => Math.min(20, Math.max(5, dt * 200));
 
+const PAINT_LIFT = 0.055;    // clears the 5 cm by which terrain-drape.js lets streets miss the ground
 const ROAD_Y = 0.14;         // asphalt height in roads.js
 const KERB_W = 0.2, KERB_Y = 0.24;
 const PAVE_W = 1.9, PAVE_Y = 0.22;
@@ -271,15 +272,27 @@ function kerbSide(ctx, streets, crossings, p, side, out) {
     if (s !== state) {
       let a = prev, b = t; // bisect the change to ~0.3 m
       while ((b - a) * p.len > 0.3) { const m = (a + b) / 2; if (stateAt(m) === state) a = m; else b = m; }
-      emitRun(start, b, state);
+      follow(start, b, state);
       start = b; state = s;
     }
     prev = t;
   }
-  emitRun(start, 1, state);
+  follow(start, 1, state);
+
+  /** Split a run until its straight edge stays within 2 cm of the ground. */
+  function follow(t0, t1, st) {
+    if (st === NONE) return;
+    const len = (t1 - t0) * p.len, tm = (t0 + t1) / 2;
+    if (len > 3 && (len > 16 || Math.abs(ground(tm) - (ground(t0) + ground(t1)) / 2) > 0.02)) {
+      follow(t0, tm, st); follow(tm, t1, st);
+    } else emitRun(t0, t1, st);
+  }
+  function ground(t) {
+    const f = frame(t);
+    return ctx.heightAt(f[0] + f[2] * p.hw, f[1] + f[3] * p.hw);
+  }
 
   function emitRun(t0, t1, st) {
-    if (st === NONE) return;
     const A = frame(t0), B = frame(t1), va = t0 * p.len, vb = t1 * p.len;
     const low = (st & 3) === DROPPED;
     const ky = low ? DROP_Y + 0.01 : KERB_Y, py = low ? DROP_Y : PAVE_Y;
@@ -313,7 +326,7 @@ function miter(p, i) {
 /** Swedish zebra: 0.5 m bars, 0.5 m gaps, 3 m long in the direction of travel. */
 function zebra(ctx, { x, z, p }, out) {
   const n = Math.max(2, Math.floor(p.hw * 2)), rx = -p.uz, rz = p.ux;
-  const pt = (a, b) => { const px = x + rx * a + p.ux * b, pz = z + rz * a + p.uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + 0.012, pz]; };
+  const pt = (a, b) => { const px = x + rx * a + p.ux * b, pz = z + rz * a + p.uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + PAINT_LIFT, pz]; };
   for (let i = 0; i < n; i++) {
     const a = i - (n - 1) / 2;
     quad(out, pt(a - 0.25, -1.5), pt(a - 0.25, 1.5), pt(a + 0.25, 1.5), pt(a + 0.25, -1.5), [0, 1, 0], PAINT, MID_UV);
