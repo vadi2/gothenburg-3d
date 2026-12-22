@@ -1,6 +1,7 @@
 // What the player looks like: a city bike and a rider who pedals, steers, leans into a sprint and puts a foot down.
 // Looks only, no physics. Metres; forward is +z, up is +y, the rider's left is +x.
 import * as THREE from 'three';
+import { createLights } from './lights.js';
 
 const R = 0.34;                                       // wheel radius
 const REAR = [0, R, -0.52], FRONT = [0, R, 0.55], CRANK = [0, 0.3, -0.06];
@@ -73,6 +74,8 @@ export function buildRider(ctx) {
     aim(second, joint, b);
   }
 
+  let lights = null;
+  const headlamp = new THREE.Vector3(0, 0.72 - FRONT[1], 0.63 - FRONT[2]).applyAxisAngle(new THREE.Vector3(1, 0, 0), RAKE).toArray();
   let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, lift = STREET, liftTo = STREET, liftX = Infinity, liftZ = 0;
   function pose(dt, player, throttle) {
     const speed = player.speed, ease = (rate) => 1 - Math.exp(-rate * dt);
@@ -92,6 +95,9 @@ export function buildRider(ctx) {
     if (p && Math.hypot(p.x - liftX, p.z - liftZ) > 0.15) { liftX = p.x; liftZ = p.z; liftTo = surface(ctx, p.x, p.z); }
     lift += (liftTo - lift) * ease(14);
     lean.position.y = lift;
+
+    if (!lights && ctx.sky?.night > 0.05) lights = createLights(ctx, g, { front: fork, frontAt: headlamp, rear: lean, rearAt: [0, 0.71, -0.765] });
+    lights?.(player.heading + steer, lift);
 
     const bob = Math.sin(turn * 2) * 0.006 * (1 - stand);
     hip.set(0, 1.0 - 0.11 * stand + bob, -0.27 + 0.14 * stand);
