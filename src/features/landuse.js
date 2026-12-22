@@ -1,5 +1,5 @@
 // Parks, lawns, pitches, plazas.
-import { triangulateRings } from '../core/geo.js';
+import { triangulateRings, flatNormals } from '../core/geo.js';
 
 const COLORS = {
   grass: '#7f9a5c', park: '#76935a', garden: '#7c9860', recreation_ground: '#7c9860', village_green: '#7f9a5c',
@@ -27,7 +27,7 @@ export default {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.computeVertexNormals();
+    g.setAttribute('normal', new THREE.BufferAttribute(flatNormals(g.attributes.position.array), 3));
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
     m.receiveShadow = true;
     m.name = 'landuse';

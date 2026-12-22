@@ -38,7 +38,7 @@ export default {
   order: 1, // init only sets things up (needs no other feature); early, while a frame between features is still cheap
   async init(ctx) {
     const { THREE } = ctx;
-    let segments, places, landuse, stops, walkSegs; // filled in below, once downloaded
+    let segments, places, landuse, stops, lamps, walkSegs; // filled in below, once downloaded
     const rand = rng(1621); // the year Gothenburg was founded
     const between = (a, b) => a + (b - a) * rand();
     const pick = (a) => a[(rand() * a.length) | 0];
@@ -142,6 +142,25 @@ export default {
         rails.insert(r, b.minx - 2, b.minz - 2, b.maxx + 2, b.maxz + 2);
       }
     }
+    // Street lamps light up whoever walks past at night.
+    const LAMP_CELL = 9, lampCells = new Map();
+    const lkey = (ix, iz) => (ix + 5000) * 20000 + iz + 5000;
+    function addLamp(i) {
+      const x = lamps[i] / 10, z = -lamps[i + 1] / 10, k = lkey(Math.floor(x / LAMP_CELL), Math.floor(z / LAMP_CELL)), l = lampCells.get(k);
+      if (l) l.push(x, z); else lampCells.set(k, [x, z]);
+    }
+    function findLamp(g) {
+      const ix = Math.floor(g.x / LAMP_CELL), iz = Math.floor(g.z / LAMP_CELL);
+      let best = 1e9;
+      g.lx = g.lz = 1e6;
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+        const l = lampCells.get(lkey(ix + i, iz + j));
+        if (l) for (let k = 0; k < l.length; k += 2) {
+          const d = (l[k] - g.x) ** 2 + (l[k + 1] - g.z) ** 2;
+          if (d < best) { best = d; g.lx = l[k]; g.lz = l[k + 1]; }
+        }
+      }
+    }
     /** Index the city a bit at a time; the caller decides when to take a break. */
     function* buildIndex() {
       walkSegs = segments.filter(isWalk);
@@ -153,11 +172,12 @@ export default {
       yield;
       for (let i = 0; i < walkSegs.length; i++) { countUses(walkSegs[i]); if (i % 200 === 199) yield; }
       for (let i = 0; i < walkSegs.length; i++) { addPath(walkSegs[i]); if (i % 100 === 99) yield; }
+      for (let i = 0; i < lamps.length; i += 2) { addLamp(i); if (i % 4000 === 3998) yield; }
     }
     let indexing = null, indexed = false;
     // Not awaited: the city can open before its people are out of bed.
     Promise.all(['roads', 'places', 'landuse', 'furniture'].map((l) => ctx.load(l))).then(([r, p, l, f]) => {
-      segments = r.segments; places = p.places; landuse = l.landuse; stops = f.points.bus_stop || [];
+      segments = r.segments; places = p.places; landuse = l.landuse; stops = f.points.bus_stop || []; lamps = f.points.street_lamp || [];
       indexing = buildIndex();
     }).catch((err) => console.error('[feature people]', err));
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
@@ -180,7 +200,7 @@ export default {
     }
 
     // ---------- People. A group (1–4 people) moves as one; members keep an offset from it.
-    const uniforms = { uTime: { value: 0 }, uWet: { value: 0 } };
+    const uniforms = { uTime: { value: 0 }, uWet: { value: 0 }, uNight: ctx.sky?.uniforms.night || { value: 0 } };
     const color = new THREE.Color();
     const packed = (hex, vary) => {
       color.set(hex);
@@ -197,7 +217,7 @@ export default {
     let groups = [], count = 0, nextId = 0;
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
-      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, fresh: true, rank: rand() }, g));
+      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
     }
     function company() {
@@ -467,12 +487,14 @@ export default {
     material.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, uniforms);
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', `#include <common>\n${POSE_GLSL}\nvarying vec3 vCloth;`)
-        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 pplPos = position; pplPose(pplPos, objectNormal); vCloth = pplColor();')
+        .replace('#include <common>', `#include <common>\n${POSE_GLSL}\nuniform float uNight;\nvarying vec3 vCloth;\nvarying vec4 vGlow;`)
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 pplPos = position; pplPose(pplPos, objectNormal); vCloth = pplColor(); vGlow = vec4(pplLamp(pplPos, objectNormal) * uNight, fract(aLook.x));')
         .replace('#include <begin_vertex>', 'vec3 transformed = pplPos;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vCloth;')
-        .replace('#include <color_fragment>', 'diffuseColor.rgb = vCloth;');
+        .replace('#include <common>', '#include <common>\nvarying vec3 vCloth;\nvarying vec4 vGlow;')
+        .replace('#include <color_fragment>', `if (vGlow.w > 0.005 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < vGlow.w) discard;
+          diffuseColor.rgb = vCloth;`)
+        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vCloth * vGlow.rgb;');
     };
     const depth = new THREE.MeshDepthMaterial();
     depth.onBeforeCompile = (sh) => {
@@ -508,7 +530,7 @@ export default {
       ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(near.mesh, far.mesh));
     }
 
-    function draw(c, p, x, y, z, h, phase, amp, pose) {
+    function draw(c, g, p, x, y, z, h, phase, amp, pose) {
       const i = c.n++, m = c.mesh.instanceMatrix.array, o = i * 16, q = i * 4;
       const s = p.size, w = s * p.girth, sin = Math.sin(h), cos = Math.cos(h);
       m[o] = cos * w; m[o + 1] = 0; m[o + 2] = -sin * w; m[o + 3] = 0;
@@ -516,7 +538,7 @@ export default {
       m[o + 8] = sin * s; m[o + 9] = 0; m[o + 10] = cos * s; m[o + 11] = 0;
       m[o + 12] = x; m[o + 13] = y; m[o + 14] = z; m[o + 15] = 1;
       let a = c.anim.array; a[q] = phase; a[q + 1] = amp; a[q + 2] = pose; a[q + 3] = p.seed;
-      a = c.look.array; a[q] = p.flags; a[q + 1] = p.head;
+      a = c.look.array; a[q] = p.flags + 0.99 * (1 - g.shown); a[q + 1] = p.head; a[q + 2] = g.lx - x; a[q + 3] = g.lz - z;
       a = c.col.array; a[q] = p.top; a[q + 1] = p.leg; a[q + 2] = p.skin; a[q + 3] = p.hair;
     }
 
@@ -561,8 +583,12 @@ export default {
       near.n = far.n = 0;
       let out = 0;
       for (const g of groups) {
-        if (!isOut(g)) continue;
-        out += g.members.length;
+        // People dissolve into view and out of it, over about half a second.
+        const here = isOut(g);
+        if (here) out += g.members.length;
+        g.shown = here ? Math.min(1, g.shown + dt * 2) : Math.max(0, g.shown - dt * 2);
+        if (!g.shown) continue;
+        if (uniforms.uNight.value > 0.05 && (g.fresh || g.lx === 1e6 || (frame + g.id) % 12 === 0)) findLamp(g);
         step(g, dt);
         const sin = Math.sin(g.h), cos = Math.cos(g.h), gy = ctx.heightAt(g.x, g.z);
         const d = Math.hypot(g.x - cp.x, gy - cp.y, g.z - cp.z);
@@ -574,7 +600,7 @@ export default {
           const side = p.side * g.shrink, back = p.back + (g.shrink < 1 && p.side > 0 ? 0.7 * (1 - g.shrink) : 0);
           const x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
-          draw(c, p, x, (c === near ? ctx.heightAt(x, z) : gy) + g.y, z, g.h + p.yaw, g.phase / p.size + p.seed, Math.min(1, g.v / 1.2),
+          draw(c, g, p, x, (c === near ? ctx.heightAt(x, z) : gy) + g.y, z, g.h + p.yaw, g.phase / p.size + p.seed, Math.min(1, g.v / 1.2),
             p.pose || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
         }
       }
@@ -596,7 +622,7 @@ export default {
 const POSE_GLSL = /* glsl */`
 attribute vec3 aPart;
 attribute vec4 aAnim; // phase, amplitude 0..1, pose (1 phone, 2 talking), seed
-attribute vec4 aLook; // accessory flags, head scale
+attribute vec4 aLook; // accessory flags + how far dissolved (fraction), head scale, offset to the nearest lamp
 attribute vec4 aCol;  // packed sRGB: top, legs, skin, hair
 uniform float uTime;
 uniform float uWet;
@@ -611,7 +637,7 @@ void pplPose(inout vec3 p, inout vec3 n) {
   float bone = aPart.x, amp = aAnim.y, ph = aAnim.x, idle = uTime + aAnim.w;
   if (aPart.z > 0.5 && mod(floor(aLook.x / aPart.z), 2.0) < 0.5) { p = vec3(0.0, 1.2, 0.0); return; } // not worn
   if (aPart.z > 15.5 && uWet < 0.5) { p = vec3(0.0, 1.2, 0.0); return; }
-  bool umbrella = uWet > 0.5 && aLook.x > 15.5;
+  bool umbrella = uWet > 0.5 && aLook.x >= 16.0;
   float swing = ${SWING.toFixed(3)} * amp;
   if (bone > 0.5 && bone < 2.5) {
     float a = ph + (bone > 1.5 ? 3.14159 : 0.0);
@@ -640,6 +666,14 @@ void pplPose(inout vec3 p, inout vec3 n) {
   // Hips sink as the legs spread, so the standing foot stays on the ground; a little sway at rest.
   p.y -= 0.86 * (1.0 - cos(swing * sin(ph)));
   p.x += (1.0 - amp) * 0.018 * sin(idle * 0.8) * p.y;
+}
+// Light from the nearest street lamp; reaches as far as the pool of light on the ground (sky-lamps.js).
+vec3 pplLamp(vec3 p, vec3 n) {
+  float r = dot(aLook.zw, aLook.zw) / 72.0;
+  if (r >= 1.0) return vec3(0.0);
+  vec3 to = normalize(vec3(aLook.z, 5.9 - p.y, aLook.w));
+  float facing = max(0.0, dot(normalize(mat3(instanceMatrix) * n), to));
+  return vec3(1.0, 0.70, 0.38) * (0.15 + 0.85 * facing) * (1.0 - r) * (1.0 - r) * 0.9;
 }
 vec3 pplUnpack(float v) {
   vec3 c = vec3(floor(v / 65536.0), floor(mod(v, 65536.0) / 256.0), mod(v, 256.0)) / 255.0;
