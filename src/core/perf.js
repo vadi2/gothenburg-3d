@@ -13,21 +13,30 @@
 // are left alone, as they may be moved by a shader. `userData.maxDist` (m) hides a mesh beyond that distance.
 // `?perf=off` disables everything, for A/B measurements.
 import * as THREE from 'three';
-import { installSunShadow } from './sun-shadow.js';
+import { installSunShadow, swapSun } from './sun-shadow.js';
 import { apparentSize, canCompact, compactInstances } from './perf-instances.js';
 
 const TILE = 250;            // m, instances
 const GROUND_TILE = 400;     // m, merged geometry
 const MIN_VERTS = 15000, MIN_INSTANCES = 400;
+const MIN_TRIS = 10000;      // fewer instances are worth tiling too when they add up to this many triangles
 const MIN_SPREAD = 400;      // m; smaller meshes are culled well enough as a whole
-const MIN_PIXELS = 3;        // skip instances smaller than this (measured at 720 px height, 60° fov)
+const MIN_PIXELS = { standard: 3, cinematic: 1 };        // skip instances smaller than this (measured at 720 px height, 60° fov)
 const PX = 720 / (2 * Math.tan(Math.PI / 6));
+
+const off = () => new URLSearchParams(location.search).get('perf') === 'off';
+
+/** Call after each feature, before compiling its shaders. */
+export function prepareScene(ctx) {
+  if (!off()) swapSun(ctx);
+}
 
 export function optimiseScene(ctx) {
   const stats = { tiledMeshes: 0, tiles: 0, untiled: 0, compacted: 0 };
   ctx.stats.perf = stats;
-  if (new URLSearchParams(location.search).get('perf') === 'off') return;
+  if (off()) return;
   const { scene, camera, renderer } = ctx;
+  const minPixels = MIN_PIXELS[ctx.quality];
   scene.updateMatrixWorld(true);
   const shadow = installSunShadow(ctx);
 
@@ -39,11 +48,11 @@ export function optimiseScene(ctx) {
 
   function adopt(mesh) {
     if (shadow && canCompact(mesh)) {
-      compacted.push(compactInstances(mesh, mirror, { pixels: MIN_PIXELS, px: PX }));
+      compacted.push(compactInstances(mesh, mirror, { pixels: minPixels, px: PX }));
       stats.compacted++;
       return;
     }
-    const entry = !mesh.isMesh ? null : mesh.isInstancedMesh ? tileInstances(mesh) : tileGeometry(mesh);
+    const entry = !mesh.isMesh ? null : mesh.isInstancedMesh ? tileInstances(mesh, minPixels) : tileGeometry(mesh);
     if (entry) {
       entry.mask = mesh.layers.mask;
       mesh.layers.mask = 0; // hides only the original; children are still visited
@@ -64,7 +73,7 @@ export function optimiseScene(ctx) {
       if (!owner.boundingSphere) owner.computeBoundingSphere();
       const sphere = owner.boundingSphere;
       let maxDist = mesh.userData.maxDist ?? Infinity;
-      if (still) maxDist = Math.min(maxDist, (apparentSize(mesh.geometry) * maxScale(mesh) * PX) / MIN_PIXELS);
+      if (still) maxDist = Math.min(maxDist, (apparentSize(mesh.geometry) * maxScale(mesh) * PX) / minPixels);
       if (sphere && sphere.radius < 1000 && (sphere.radius > 50 || maxDist < Infinity)) culled.push({ object: mesh, sphere, maxDist, mask: mesh.layers.mask });
     }
   }
@@ -112,15 +121,19 @@ export function optimiseScene(ctx) {
     nearPlane(ctx);
     cull();
     for (let i = culled.length; i-- > 0;) if (!culled[i].object.parent) culled.splice(i, 1);
-    camera.updateMatrixWorld();
+    adapt();
+  });
+  // Right before drawing, when every feature has moved its instances: some register their update after ours.
+  const before = scene.onBeforeRender;
+  scene.onBeforeRender = function (r, s, cam, ...rest) {
+    before.call(this, r, s, cam, ...rest);
     for (let i = compacted.length - 1; i >= 0; i--) {
-      if (compacted[i].same()) { compacted[i].view(camera); continue; }
+      if (compacted[i].same()) { compacted[i].view(cam); continue; }
       seen.delete(compacted[i].mesh); // its buffers were replaced: start over at the next scan
       compacted[i].restore();
       compacted.splice(i, 1);
     }
-    adapt();
-  });
+  };
 }
 
 /** Nothing is close to the camera high up. A farther near plane stops water, ground and roads flickering through each other. */
@@ -199,9 +212,10 @@ function tileGeometry(mesh) {
   return { mesh, tiles, same: () => mesh.geometry === g };
 }
 
-function tileInstances(mesh) {
+function tileInstances(mesh, minPixels) {
   const g = mesh.geometry, im = mesh.instanceMatrix, ic = mesh.instanceColor, n = mesh.count;
-  if (n < MIN_INSTANCES || !mesh.frustumCulled || mesh.morphTexture || !usesFog(mesh)) return null;
+  if (n < MIN_INSTANCES && ((g.index ?? g.attributes.position).count / 3) * n < MIN_TRIS) return null;
+  if (!mesh.frustumCulled || mesh.morphTexture || !usesFog(mesh)) return null;
   if (!isStatic(mesh)) return null;
   if (Object.values(g.attributes).some((a) => a.isInstancedBufferAttribute)) return null;
   if (materials(mesh).some((m) => /gl_InstanceID/.test(m.vertexShader || '') || /gl_InstanceID/.test(String(m.onBeforeCompile)))) return null;
@@ -230,7 +244,7 @@ function tileInstances(mesh) {
     t.userData.shadowSize = size * scale;
     t.boundingBox = box.expandByScalar(reach * scale);
     t.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
-    tiles.push({ object: t, sphere: t.boundingSphere, maxDist: (size * scale * PX) / MIN_PIXELS });
+    tiles.push({ object: t, sphere: t.boundingSphere, maxDist: (size * scale * PX) / minPixels });
   }
   const mv = im.version, cv = ic?.version;
   return {

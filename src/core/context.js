@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Grid } from './spatial.js';
 import { pointInRing, ringBounds, ringTester, distSqToSegment } from './geo.js';
 import { fetchLayer } from './layers.js';
+import { readQuality } from './quality.js';
 
 // Downloads that start immediately; keep in step with the preloads in index.html.
 // 'places' is fetched on first use.
@@ -23,6 +24,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
 
   const ctx = {
     THREE, renderer, scene, camera,
+    /** 'standard' | 'cinematic'. Fixed while the city runs, so read it once in init. See quality.js. */
+    quality: readQuality(),
     /** Milestones in ms since page start, e.g. timings.ready. Read by tests and the "make it faster" job. */
     timings: { contextCreated: Math.round(t0) },
     /** Free-form debug counters features can fill in (shown by tests). */
@@ -50,6 +53,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       const b = ringBounds(ring);
       colliders.insert({ ring, kind, data, ...b }, b.minx, b.minz, b.maxx, b.maxz);
     },
+    /** Thin things the bike bumps into but the camera ignores: push({ kind, items, parts }), see features/posts.js. */
+    posts: [],
     /** Register fn(x, z, collider) => true to let the bike through a collider (e.g. bridges over water). */
     addPassRule(fn) { passFns.push(fn); },
     /** Returns the collider blocking (x, z), or null. */

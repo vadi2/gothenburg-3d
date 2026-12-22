@@ -1,11 +1,16 @@
 // River landmarks: Göteborgsoperan, Göteborgs-Utkiken ("Läppstiftet"), Barken Viking, Feskekôrka,
-// the Eriksberg gantry crane, the Stenpiren terminal with its shelters, the ship moored next to it, and two harbour sheds.
+// the Eriksberg gantry crane, the Stenpiren terminal with its shelters, the ship moored next to it, two harbour sheds,
+// Karlatornet and Kuggen at Lindholmen, and four buildings between Stigberget and Klippan.
+// The museum ships and houseboats are in ../landmarks/ships.js.
 // Hand-built low-poly models at their real positions. Runs before `buildings` so it can flatten the
 // auto-extruded footprints it replaces (they stay in the data as thin slabs, so colliders still work).
 //
 // Models are written in local metres: (u, v) on the ground plus height y. A frame places them:
 // `at(east, north, angle)` puts u along `angle` (radians, counter-clockwise from east), v to its left.
-import { flatToXZArray, pointInRing } from '../core/geo.js';
+import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
+import { buildShip, isShip } from '../landmarks/ships.js';
+import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
+import { amerikaskjulet, rodaSten, sjomagasinet, sjomanstornet } from '../landmarks/klippan.js';
 
 const WHITE = '#ece8df', RED = '#b32a25';
 /** Glass colours mirror the sky (g = how strongly), and `lit` is the share of panes with a light on at night. */
@@ -20,7 +25,7 @@ export default {
   order: 8,
   async init(ctx) {
     const { THREE } = ctx;
-    const [{ buildings }, { water }] = await Promise.all([ctx.load('buildings'), ctx.load('water')]);
+    const [{ buildings }, { water }, { segments }] = await Promise.all([ctx.load('buildings'), ctx.load('water'), ctx.load('roads')]);
     const group = new THREE.Group();
     group.name = 'landmarks-river';
     const mat = glassMaterial(ctx);
@@ -36,6 +41,12 @@ export default {
       { name: 'Eira', e: -612.2, n: -202.6, build: eira, afloat: true },
       { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#7d3a2c') },
       { name: 'Hamnskjul 207', e: -41.5, n: 537.3, build: (s, ring) => shed(s, ring, 8.1, '#5f6a5e') },
+      { name: 'Karlatornet', e: -1635, n: 294, build: karlatornet },
+      { name: 'Kuggen', e: -1663, n: -57, build: kuggen },
+      { name: 'Sjömanstornet', e: -2037.3, n: -855.8, build: sjomanstornet },
+      { name: 'Amerikaskjulet', e: -2090.4, n: -783.1, build: amerikaskjulet },
+      { name: 'Sjömagasinet', e: -3434.1, n: -1737.6, build: sjomagasinet },
+      { name: 'Röda Sten Konsthall', e: -3871.6, n: -2006.8, build: rodaSten, extra: [[-3894.7, -2016.1], [-3865.2, -2011.8]] },
     ];
     const place = (name, s, base, m = mat) => {
       const mesh = new THREE.Mesh(s.geometry(), m);
@@ -56,8 +67,9 @@ export default {
     ctx.stats.landmarksRiverTriangles = 0;
     for (const m of models) {
       // Take the extruded footprint under the model's centre out of the layer (data is in decimetres, east/north).
-      const i = buildings.findIndex((q) => pointInRing(m.e * 10, m.n * 10, q.r[0]));
-      const b = i < 0 ? null : buildings.splice(i, 1)[0];
+      const take = (e, n) => { const i = buildings.findIndex((q) => pointInRing(e * 10, n * 10, q.r[0])); return i < 0 ? null : buildings.splice(i, 1)[0]; };
+      const b = take(m.e, m.n);
+      const extra = (m.extra || []).map((p) => take(...p)).filter(Boolean).map((q) => ({ ring: ccw(toPoints(q.r[0])), h: q.h / 10 }));
       const ring = b ? ccw(toPoints(b.r[0])) : null;
       // A moored ship is cut out of the river as a hole, which would show as dry ground around the hull.
       if (m.afloat) for (const w of water) if (w.r) w.r = w.r.filter((r, k) => !k || !pointInRing(m.e * 10, m.n * 10, r));
@@ -69,7 +81,7 @@ export default {
 
       const s = sculptor(THREE);
       // The builder returns the outlines that stop the bike; by default that is the data footprint.
-      const solids = m.build(s, ring, (e, n) => ctx.heightAt(e, -n) - base) || (ring ? [ring] : []);
+      const solids = m.build(s, ring, (e, n) => ctx.heightAt(e, -n) - base, extra) || (ring ? [ring] : []);
       for (const r of solids) solid(r, b);
       place(m.name, s, base);
     }
@@ -84,6 +96,29 @@ export default {
     }
     place('Riverfront shelters', s, 0);
     place('Riverfront shelter glass', screens, 0, new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
+
+    // Ships and houseboats that the data has as buildings: one mesh per 600 m, so far-off ones are culled.
+    const fleet = new Map(), decks = [];
+    for (let i = buildings.length - 1; i >= 0; i--) {
+      const b = buildings[i], ring = isShip(b) && ccw(toPoints(b.r[0]));
+      if (!ring) continue;
+      buildings.splice(i, 1);
+      solid(ring, b);
+      decks.push({ r: b.r[0], b: ringBounds(b.r[0]) });
+      const mid = [0, 1].map((k) => (ring.reduce((sum, p) => sum + p[k], 0) / ring.length) * 10);
+      for (const w of water) if (w.r) w.r = w.r.filter((r, k) => !k || !pointInRing(...mid, r)); // no dry ground around it
+      const key = ring[0].map((c) => Math.round(c / 600)).join();
+      if (!fleet.has(key)) fleet.set(key, sculptor(THREE));
+      buildShip(fleet.get(key), b, ring, { cabin: GLASS });
+    }
+    for (const [key, f] of fleet) place(`Ships ${key}`, f, 0);
+    // Footways and the destroyer's mine rails are mapped on board; they would become bridges through the hulls.
+    const aboard = ({ p }) => decks.some(({ r, b }) => {
+      if (p[0] < b.minx - 5 || p[0] > b.maxx + 5 || p[1] < b.minz - 5 || p[1] > b.maxz + 5) return false;
+      for (let i = 2; i < p.length; i += 2) if (!pointInRing((p[i - 2] + p[i]) / 2, (p[i - 1] + p[i + 1]) / 2, r)) return false;
+      return true;
+    });
+    for (let i = segments.length - 1; i >= 0; i--) if (aboard(segments[i])) segments.splice(i, 1);
     ctx.scene.add(group);
   },
 };

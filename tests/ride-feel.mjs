@@ -21,7 +21,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,trees,tree-trunks`);
+  await page.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,trees,posts`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
   // Landing hands the camera from main.js to the bike: the view must not jump. Uses the real game loop.
   const handover = await page.evaluate(() => new Promise((done) => {
@@ -33,6 +33,42 @@ try {
     });
     setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' })), 300);
   }));
+  // From here on every ride is stepped by hand, so stop drawing: it would only slow down the page below.
+  await page.evaluate(() => window.__game.ctx.renderer.setAnimationLoop(null));
+  // Street furniture, on a page of its own: ride at every kind of post, bench and rack, head on and a little off centre.
+  // It shares nothing with the rides further down, so both run at the same time.
+  const streetRides = (async () => {
+    const street = await browser.newPage({ viewport: { width: 320, height: 180 } });
+    street.on('pageerror', (e) => errors.push(String(e)));
+    await street.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,bridges,posts,furniture,street-details,catenary,bike-share`);
+    const KINDS = ['lamp', 'bench', 'bin', 'postbox', 'bollard', 'rack', 'bike', 'sign', 'signal', 'stop', 'shelter', 'mast', 'dock'];
+    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 });
+    const result = await street.evaluate((kinds) => {
+      const { ctx, player: p } = window.__game, res = {};
+      ctx.renderer.setAnimationLoop(null);
+      ctx.mode = 'ride';
+      const touching = (x, z, r) => ctx.postAt(x, z, r, 1, 0) || ctx.postAt(x, z, r, -1, 0) || ctx.postAt(x, z, r, 0, 1) || ctx.postAt(x, z, r, 0, -1);
+      for (const kind of kinds) {
+        const { items } = ctx.posts.find((l) => l.kind === kind), r = (res[kind] = { rides: 0, stopped: 0, through: 0, met: 0 });
+        for (let i = 0; i < items.length && r.rides < 24; i += Math.ceil(items.length / 60)) {
+          const { x, z } = items[i], off = r.rides % 2 ? 0.25 : 0.05;
+          if ([-5, -3, -1, 1].some((d) => ctx.blockedAt(x + off, z + d)) || touching(x + off, z - 5, 0.5)) continue;
+          p.spawn(x + off, z - 5, 0); p.speed = 6; p.autopilot = { throttle: 0.7, steer: 0 };
+          let met = 0, through = 0;
+          for (let n = 0; n < 150; n++) {
+            ctx._update(1 / 60);
+            if (touching(p.position.x, p.position.z, 0.35)) met = 1;
+            if (touching(p.position.x, p.position.z, 0.2)) through = 1;
+          }
+          r.rides++; r.met += met; r.through += through; if (p.speed < 1) r.stopped++;
+        }
+      }
+      return res;
+    }, KINDS);
+    await street.close();
+    return result;
+  })();
+  streetRides.catch(() => {}); // reported where it is awaited
   const m = await page.evaluate(() => {
     const { ctx, player: p } = window.__game;
     ctx.renderer.setAnimationLoop(null);
@@ -79,7 +115,7 @@ try {
     }));
 
     // Trees: aim at 150 trunks in the open, dead centre and a little off centre.
-    while (!ctx.postAt) ctx._update(1 / 60);
+    while (ctx.stats.postsMs.tree === undefined) ctx._update(1 / 60);
     const trees = ctx.trees.list.filter((t, i) => i % 40 === 0 && ![0, 1, 2, 3, 4].some((d) => ctx.blockedAt(t.x, t.z - 6 + d * 3))).slice(0, 150);
     const aim = (off) => trees.map((t) => {
       p.spawn(t.x + off, t.z - 6, 0); p.speed = 6;
@@ -88,7 +124,7 @@ try {
       return { gap, moving: p.speed > 1 };
     });
     const tc = performance.now(), hits = aim(0), glances = aim(0.25);
-    out.trees = { n: trees.length, all: ctx.trees.list.length, indexMs: ctx.stats.treeTrunksMs, through: [...hits, ...glances].filter((h) => h.gap < 0.3).length, stoppedPct: round(100 * hits.filter((h) => !h.moving).length / hits.length, 0), glancedPct: round(100 * glances.filter((h) => h.moving).length / glances.length, 0), ms: round(performance.now() - tc, 0) };
+    out.trees = { n: trees.length, all: ctx.trees.list.length, indexMs: ctx.stats.postsMs.tree, through: [...hits, ...glances].filter((h) => h.gap < 0.3).length, stoppedPct: round(100 * hits.filter((h) => !h.moving).length / hits.length, 0), glancedPct: round(100 * glances.filter((h) => h.moving).length / glances.length, 0), ms: round(performance.now() - tc, 0) };
     // Trunks standing where people ride would be a nuisance.
     let onRoad = 0, checked = 0;
     for (const t of ctx.trees.list) { if (checked++ % 10) continue; const r = ctx.nearestRoad(t.x, t.z, 1.2, (s) => s.level === 0); if (r) onRoad++; }
@@ -133,6 +169,7 @@ try {
     return out;
   });
   m.handover = handover;
+  const posts = await streetRides;
   console.log(JSON.stringify(m));
   const near = (v, want, tol) => Math.abs(v - want) <= tol;
   check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
@@ -152,6 +189,9 @@ try {
   check('the view never whips round', m.whip < 200, `at most ${m.whip}° per second`);
   check('corners within grip, sprinting wider', m.corner.every((c) => c.g < 0.95 && c.lean > 15 && c.lean < 40) && m.corner[1].radius > m.corner[0].radius * 1.5, m.corner.map((c) => `${c.radius} m at ${c.g} g, leaning ${c.lean}°`).join('; '));
   check('tree trunks are solid', m.trees.n === 150 && m.trees.through === 0, `${m.trees.through} of ${m.trees.n * 2} rides went through a trunk`);
+  const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
+  check('street furniture is solid', Object.values(posts).every((r) => r.rides > 5 && r.met > r.rides * 0.8) && sum('through') === 0, `${sum('through')} of ${sum('rides')} rides went through; ${Object.entries(posts).map(([k, r]) => `${k} ${r.met}/${r.rides}`).join(', ')}`);
+  check('street furniture rarely stops the bike', sum('stopped') < sum('rides') * 0.15, `${sum('stopped')} of ${sum('rides')} rides: ${Object.entries(posts).filter(([, r]) => r.stopped).map(([k, r]) => `${k} ${r.stopped}`).join(', ')}`);
   check('off-centre trunks are glanced off', m.trees.glancedPct > 85, `${m.trees.glancedPct}% ride on`);
   check('no trunks on the streets', m.trees.onRoad === 0, `${m.trees.onRoad} found`);
   check('landing hands over without a jump', m.handover.metres < 0.5 && m.handover.degrees < 2, `${m.handover.metres} m, ${m.handover.degrees}°`);

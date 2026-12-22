@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  # A newer push to a PR cancels its older run; runs on main finish so a deploy is never cut off.
+  # A newer push to a PR cancels its older run. Runs on main finish; of the merges that arrive meanwhile only the
+  # newest is tested, which covers the ones before it.
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -18,66 +19,101 @@ env:
   PLAYWRIGHT_VERSION: '1.63.0'
 
 jobs:
+  # One job for everything: with many PRs at once, each extra job repeats the setup and waits for a free machine.
+  # It fails if any test fails. Branch protection requires this name and the ones under "report".
   test:
     name: Build + smoke
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      passed: ${{ steps.tests.outputs.passed }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run build
-      # tests/smoke.mjs falls back to a global Playwright, so it stays out of package.json.
+      # The tests fall back to a global Playwright, so it stays out of package.json.
       - name: Install Playwright Chromium
         run: |
           npm install -g "playwright@$PLAYWRIGHT_VERSION"
-          playwright install --with-deps --only-shell chromium
-      - run: npm run smoke
-      - name: Upload screenshots
+          playwright install --only-shell chromium
+      - name: Run every test in tests/
+        id: tests
+        run: node tests/run-all.mjs
+      - name: Upload screenshots and reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
         with:
-          name: smoke-screenshots
+          name: test-results
           path: test-results/
           if-no-files-found: warn
 
-  # Each test starts its own server and Vite allows one per checkout, so they run on separate machines.
-  features:
+      # Shown on the run's summary page. Warns when loading got slower, but does not fail for it.
+      # A PR checkout is the PR merged into its base, so the first parent is exactly that base.
+      - name: Compare load time with the base branch
+        if: github.event_name == 'pull_request'
+        run: |
+          git worktree add base HEAD^1
+          (cd base && npm ci && npm run build)
+          node tests/load-compare.mjs base/dist dist
+
+      - name: List the merges since main was last green
+        if: ${{ failure() && github.event_name == 'push' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
+          [ -n "$green" ] || exit 0
+          {
+            echo "## main is broken by one of these"
+            gh api "repos/$GITHUB_REPOSITORY/compare/$green...$GITHUB_SHA" --jq '.commits | reverse | .[] | "- \(.sha[0:7]) \(.commit.message | split("\n")[0])"'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Uploaded here rather than in the deploy job: deploying right after the upload often fails with
+      # "No artifacts named github-pages were found".
+      - name: Build the site for its Pages URL
+        if: github.ref == 'refs/heads/main'
+        run: npm run build -- --outDir site
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: site
+
+  # The other checks branch protection asks for by name. They pass on the result of their own test.
+  # Only PRs need them; on main they would just take up machines, and "Build + smoke" already fails if any test does.
+  report:
     name: Test ${{ matrix.test }}
+    needs: test
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
         test: [city, bike-share-docks, touch-controls]
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - name: Install Playwright Chromium
+      - name: Look up the result from "Build + smoke"
+        env:
+          PASSED: ${{ needs.test.outputs.passed }}
+          TEST: ${{ matrix.test }}
         run: |
-          npm install -g "playwright@$PLAYWRIGHT_VERSION"
-          playwright install --with-deps --only-shell chromium
-      - run: node tests/${{ matrix.test }}.mjs
-      - name: Upload results
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v6
-        with:
-          name: test-${{ matrix.test }}
-          path: test-results/
-          if-no-files-found: warn
+          echo "Passed: ${PASSED:-none}"
+          case " $PASSED " in *" $TEST "*) ;; *) echo "::error::$TEST did not pass, see the log of Build + smoke"; exit 1 ;; esac
 
   deploy:
     name: Deploy to GitHub Pages
-    needs: [test, features]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -89,9 +125,9 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.first.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
-      # Until someone switches Pages on (see README), skip with a warning instead of failing main.
+      # If someone switches Pages off, skip with a warning instead of failing main.
       - name: Check that Pages is enabled
         id: check
         env:
@@ -102,25 +138,12 @@ jobs:
           if [ "$enabled" != true ]; then
             echo "::warning title=Not deployed::GitHub Pages is off. Set Settings > Pages > Source to 'GitHub Actions', then re-run this workflow."
           fi
-      - uses: actions/checkout@v6
+      - id: first
         if: steps.check.outputs.enabled == 'true'
-      - uses: actions/setup-node@v6
-        if: steps.check.outputs.enabled == 'true'
-        with:
-          node-version: 22
-          cache: npm
-      - id: pages
-        if: steps.check.outputs.enabled == 'true'
-        uses: actions/configure-pages@v5
-      - name: Build for the Pages URL
-        if: steps.check.outputs.enabled == 'true'
-        run: npm ci && npm run build
-        env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}
-      - uses: actions/upload-pages-artifact@v4
-        if: steps.check.outputs.enabled == 'true'
-        with:
-          path: dist
-      - id: deployment
-        if: steps.check.outputs.enabled == 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.first.outcome == 'failure'
+        run: sleep 20
+      - id: retry
+        if: steps.first.outcome == 'failure'
         uses: actions/deploy-pages@v4

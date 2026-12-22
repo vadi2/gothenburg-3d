@@ -16,15 +16,11 @@ npm run build && npm run smoke    # headless boot + 4 s ride, screenshots in tes
 node tests/city.mjs               # 200 landings and short rides all over the map, about 30 s
 ```
 
-## Deploy
-Every pull request is built and smoke-tested by `.github/workflows/ci.yml`; its screenshots are attached to the run
-as the `smoke-screenshots` artifact. The city, bike-share and touch tests run beside it (add new ones to the `features`
-job's list). Every push to `main` is tested the same way, then published to GitHub Pages at
-<https://vadi2.github.io/gothenburg-3d/>.
-
-Pages has to be switched on once by a repository admin: **Settings → Pages → Build and deployment → Source:
-GitHub Actions**. Until then the deploy job skips itself with a warning. After switching it on, re-run the latest
-CI run on `main` (or push anything).
+## CI and deploy
+`.github/workflows/ci.yml` builds every pull request and runs every test in `tests/` (`node tests/run-all.mjs`; new
+`tests/*.mjs` files join by themselves). Screenshots and reports are attached to the run as `test-results`, and its
+summary page shows what the change costs in load time and drawing. `main` is tested the same way, then published to
+GitHub Pages: <https://vadi2.github.io/gothenburg-3d/>. If `main` breaks, the summary lists the merges since it last passed.
 
 To build for a sub-path yourself: `BASE_PATH=/gothenburg-3d/ npm run build`.
 

@@ -1,6 +1,6 @@
 // Sun shadows in two cascades: a fine one around the rider and a coarse one behind it that fades out.
 // Features keep using ctx.sun, a plain DirectionalLight (position - target = direction, colour, intensity,
-// castShadow); after boot it is swapped for a SunLight that copies those values every frame.
+// castShadow); during boot it is swapped for a SunLight that copies those values every frame.
 //  - Each cascade is a sphere around its slice of the view, so its size does not change when the camera turns,
 //    and it moves in whole shadow texels, so edges do not crawl while riding.
 //  - From the air the map is only redrawn after the view has moved a little, or four times a second.
@@ -10,8 +10,12 @@ import { SunLight } from 'three/addons/lights/SunLight.js';
 import { SunLightShadow } from 'three/addons/lights/SunLightShadow.js';
 import { SHADOW_LAYER, apparentSize } from './perf-instances.js';
 
-const MAP = 1536;            // texels per cascade
-const NEAR = 25, FAR = 150;  // m, end of each cascade at street level
+// map: texels per cascade; near, far: m, end of each cascade at street level; radius: texels, blur of the edges;
+// samples: lookups per pixel (three.js does 5, which turns to grain when each covers more than a texel)
+const LEVELS = {
+  standard: { map: 1536, near: 25, far: 150, radius: 1.5, samples: 5 },
+  cinematic: { map: 4096, near: 45, far: 400, radius: 2.5, samples: 16 },
+};
 const FADE = [0.15, 0.25];   // part of each cascade that blends into the next one, or into no shadow
 const AIR = 30;              // m above the ground from which the map is reused between frames
 const SLACK = 0.05;          // extra size of a cascade that is reused
@@ -22,6 +26,7 @@ const axis = new THREE.Vector3(), light = new THREE.Matrix4(), toLight = new THR
 
 const RIDE_FOV = 70;         // degrees, at least the widest view of the chase camera
 const FAR_MIN = 1.4;         // m, smaller things are left out of the coarse cascade
+const FAINT = [0.15, 0.35]; // light intensity over which shadows fade in; in rain (0.13) they change no pixel by more than 6 of 255
 
 /** Skips objects too small for the cascade, and the instance copies made for the other one. */
 class CascadeFrustum extends THREE.Frustum {
@@ -49,11 +54,13 @@ class RideShadow extends SunLightShadow {
 
   /** Decide whether this frame needs a new shadow map. */
   schedule(view) {
+    this.autoUpdate = false;
+    // Too faint to see: keep the old map. The first one is always drawn, so that there is a map to bind.
+    if (this.intensity === 0 && this.map) { this.needsUpdate = false; this._drawnTime = -Infinity; return; }
     const now = performance.now();
     centre.setFromMatrixColumn(view.matrix, 2).multiplyScalar(-1).normalize().multiplyScalar(this.altitude).add(view.position);
     const stale = this.altitude < AIR || now - this._drawnTime > 250
       || centre.distanceTo(this._drawnAt) > this.altitude * SLACK * 0.8;
-    this.autoUpdate = false;
     this.needsUpdate = stale;
     if (stale) { this._drawnTime = now; this._drawnAt.copy(centre); }
   }
@@ -70,7 +77,7 @@ class RideShadow extends SunLightShadow {
     const res = this.mapSize.x * (1 - 2 * inset);
     // Seen from the air the nearest ground is far away: move the cascades out with it.
     const alt = Math.max(0, this.altitude - 8);
-    const ends = [NEAR + alt * 1.25, FAR + alt * 2.2];
+    const ends = [this.near + alt * 1.25, this.far + alt * 2.2];
 
     dir.setFromMatrixPosition(sun.matrixWorld).normalize();
     up.set(0, 1, 0);
@@ -120,28 +127,51 @@ class RideShadow extends SunLightShadow {
 }
 
 // Surfaces that face away from the sun get no light from it, so looking up their shadow is wasted work: in a street
-// that is about half of all walls. Runs at import, before any shader is compiled.
+// that is about half of all walls. The same goes for shadows faded out by FAINT. Runs at import, before any shader is compiled.
 const LOOKUP = '( directLight.visible && receiveShadow ) ? getSunShadow(';
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin
-  .replace(LOOKUP, '( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getSunShadow(');
+  .replace(LOOKUP, '( directLight.visible && receiveShadow && sunLightShadow.shadowIntensity > 0.0 && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getSunShadow(');
 
-export function installSunShadow(ctx) {
+const FIVE_SAMPLES = /shadow = \(\s*texture\( shadowMap[\s\S]*?\) \* 0\.2;/;
+const useSamples = (n) => {
+  THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace(FIVE_SAMPLES, `
+    for ( int i = 0; i < ${n}; i ++ ) shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, ${n}, phi ) * radius, shadowCoord.z ) );
+    shadow = ( shadow - 1.0 ) / ${n}.0; // it starts at 1`);
+};
+
+const swapped = new WeakMap(); // ctx -> { src, sun }
+
+/** Swap the light. Every shader depends on it, so do this before features compile theirs, or all of them are built twice. */
+export function swapSun(ctx) {
   const src = ctx.sun;
-  if (!src?.isDirectionalLight || !src.castShadow || !src.parent) return null;
+  if (swapped.has(ctx) || !src?.isDirectionalLight || !src.castShadow || !src.parent) return;
   const sun = new SunLight(src.color, src.intensity);
   sun.name = 'sun';
+  sun.castShadow = true;
   sun.shadow = new RideShadow();
-  sun.shadow.mapSize.set(MAP, MAP);
-  sun.shadow.radius = 1.5;
+  const { map, near, far, radius, samples } = LEVELS[ctx.quality];
+  const size = Math.min(map, ctx.renderer.capabilities.maxTextureSize / 2); // both cascades share one texture
+  sun.shadow.mapSize.set(size, size);
+  Object.assign(sun.shadow, { near, far, radius });
+  if (samples !== 5) useSamples(samples);
   src.parent.add(sun);
   src.removeFromParent();
   src.shadow.dispose();
+  swapped.set(ctx, { src, sun });
+}
+
+/** Start following ctx.sun. Call after all features: the shadows must see the camera and sun of the same frame. */
+export function installSunShadow(ctx) {
+  swapSun(ctx);
+  if (!swapped.has(ctx)) return null;
+  const { src, sun } = swapped.get(ctx);
   const sync = () => {
     sun.position.subVectors(src.position, src.target.position);
     sun.color.copy(src.color);
     sun.intensity = src.intensity;
     sun.visible = src.visible;
     sun.castShadow = src.castShadow;
+    sun.shadow.intensity = THREE.MathUtils.smoothstep(src.intensity, FAINT[0], FAINT[1]);
     const c = ctx.camera.position;
     sun.shadow.altitude = c.y - ctx.heightAt(c.x, c.z);
     ctx.camera.updateMatrix();

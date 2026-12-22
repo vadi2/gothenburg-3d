@@ -1,5 +1,6 @@
 // Where am I, how fast, which keys: the card bottom left and the key hints above it.
 // The main keys show for a few seconds the first time you fly or ride; H or the ? button shows all of them.
+// With a gamepad in use (ctx.pad, set by gamepad.js) the same panel lists its buttons instead.
 import { isGameKey } from '../core/keys.js';
 
 const TICK_S = 0.2;
@@ -9,7 +10,10 @@ const STICKY = 4;            // metres another street must be closer before the 
 
 const HINTS = {
   ride: [['W', 'S', 'Pedal, brake'], ['A', 'D', 'Steer'], ['Shift', 'Sprint'], ['R', 'Back to the street'], ['F', 'Fly over the city']],
-  fly: [['Click', 'Ride there'], ['W', 'A', 'S', 'D', 'Move'], ['Q', 'E', 'Turn'], ['Scroll', 'Zoom'], ['Enter', 'Land in the middle']],
+  fly: [['Click', 'Ride there'], ['Drag', 'Move, or turn with the right button'], ['W', 'A', 'S', 'D', 'Move'], ['Q', 'E', 'Turn'], ['Scroll', 'Zoom'], ['Enter', 'Land in the middle']],
+  padRide: [['RT', 'Pedal'], ['LT', 'Brake'], ['Left stick', 'Steer'], ['A', 'Sprint'], ['X', 'Back to the street'], ['Y', 'Fly over the city']],
+  padFly: [['A', 'Land in the middle'], ['Left stick', 'Move'], ['Right stick', 'Turn'], ['RT', 'LT', 'Zoom']],
+  padExtra: [['View', 'Show or hide this']],
   brief: [['K', 'Map'], ['H', 'All keys']],
   full: [['K', 'Map'], ['+', '-', 'Zoom the small map'], ['N', 'Small map: north up'], ['T', 'Time and weather'], ['M', 'Sound'], ['H', 'Hide keys']],
 };
@@ -17,9 +21,9 @@ const HINTS = {
 export function createHud(ctx) {
   const el = (id) => document.getElementById(id);
   const root = el('hud'), speed = el('hud-speed'), street = el('hud-street'), district = el('hud-district'),
-    hints = el('hud-help'), button = el('help-toggle');
+    hints = el('hud-help'), button = el('help-toggle'), prompt = el('hud-prompt');
   const seen = new Set();
-  let since = Infinity, mode = null, hintsUntil = 0, pinned = false;
+  let since = Infinity, mode = null, pad = false, hintsUntil = 0, pinned = false;
 
   const set = (node, text) => { if (node.textContent !== text) node.textContent = text; };
   const showHints = (on) => {
@@ -28,7 +32,7 @@ export function createHud(ctx) {
     button.setAttribute('aria-expanded', String(on));
   };
   function toggleHints() {
-    pinned = !pinned;
+    pinned = pad ? !hints.classList.contains('shown') : !pinned; // the pad list has no longer version to open
     hintsUntil = 0;
     showHints(pinned);
   }
@@ -37,9 +41,9 @@ export function createHud(ctx) {
     if (e.code === 'KeyH' && !e.repeat && isGameKey(e)) toggleHints();
   });
 
-  const keySet = () => (mode === 'fly' ? 'fly' : 'ride');
+  const keySet = () => (pad ? (mode === 'fly' ? 'padFly' : 'padRide') : mode === 'fly' ? 'fly' : 'ride');
   function listKeys() {
-    hints.replaceChildren(...[...HINTS[keySet()], ...(pinned ? HINTS.full : HINTS.brief)].map((row) => {
+    hints.replaceChildren(...[...HINTS[keySet()], ...(pad ? HINTS.padExtra : pinned ? HINTS.full : HINTS.brief)].map((row) => {
       const li = document.createElement('li'), what = row.at(-1), caps = document.createElement('span');
       for (const k of row.slice(0, -1)) caps.append(Object.assign(document.createElement('kbd'), { textContent: k }));
       li.append(caps, what);
@@ -47,9 +51,12 @@ export function createHud(ctx) {
     }));
   }
 
-  function enter(next) {
+  function enter(next, withPad) {
     mode = next;
+    pad = withPad;
     root.dataset.mode = mode;
+    root.toggleAttribute('data-pad', pad);
+    set(prompt, pad ? 'Press A to land in the middle' : 'Click a street to ride there');
     const keys = keySet();
     if (mode === 'landing') { showHints(false); return; }
     if (!seen.has(keys)) { seen.add(keys); hintsUntil = performance.now() + HINTS_MS; }
@@ -69,7 +76,7 @@ export function createHud(ctx) {
   }
 
   return function update(dt) {
-    if (ctx.mode !== mode) { enter(ctx.mode); since = Infinity; }
+    if (ctx.mode !== mode || !!ctx.pad !== pad) { enter(ctx.mode, !!ctx.pad); since = Infinity; }
     if (hintsUntil && performance.now() > hintsUntil) { hintsUntil = 0; showHints(pinned); } // real time: dt is capped on slow machines
     if ((since += dt) < TICK_S) return;
     since = 0;
