@@ -139,7 +139,7 @@ async function build(ctx) {
     let y = -Infinity;
     for (const c of cs) y = Math.max(y, H(c.x, c.z));
     y += CONTACT_H + SPAN_CLEAR;
-    arms.push([x, y, z, nx, nz, len]);
+    arms.push({ x, y, z, nx, nz, len });
     line(x, Math.max(H(x, z) + MAST_H - 0.2, y + 0.4), z, last.x, y, last.z);
     for (const c of cs) { line(c.x, y, c.z, c.x, H(c.x, c.z) + CONTACT_H, c.z); support(c); }
   }
@@ -317,18 +317,27 @@ async function build(ctx) {
   const steel = new THREE.MeshLambertMaterial({ color: '#4d5a55' });
   const o = new THREE.Object3D();
   const pole = new THREE.CylinderGeometry(0.09, 0.14, MAST_H, 6, 1, true).translate(0, MAST_H / 2, 0);
-  const poles = new THREE.InstancedMesh(pole, steel, masts.length);
-  masts.forEach((m, i) => {
-    o.position.set(m.x, H(m.x, m.z), m.z); o.updateMatrix(); poles.setMatrixAt(i, o.matrix);
-  });
-  poles.castShadow = true;
   const bar = new THREE.CylinderGeometry(0.035, 0.035, 1, 4, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5);
-  const bars = new THREE.InstancedMesh(bar, steel, arms.length);
-  arms.forEach(([x, y, z, nx, nz, len], i) => {
-    o.position.set(x, y, z); o.rotation.set(0, Math.atan2(nx, nz), 0); o.scale.set(1, 1, len);
-    o.updateMatrix(); bars.setMatrixAt(i, o.matrix);
-  });
-  group.add(poles, bars);
+  // Instances per tile so they can be frustum-culled (core/perf.js tiles only what exists at boot).
+  function instances(geo, items, place, shadow) {
+    const byTile = new Map();
+    for (const it of items) {
+      const k = Math.floor(it.x / TILE) + ',' + Math.floor(it.z / TILE);
+      if (!byTile.has(k)) byTile.set(k, []);
+      byTile.get(k).push(it);
+    }
+    for (const list of byTile.values()) {
+      const im = new THREE.InstancedMesh(geo, steel, list.length);
+      list.forEach((it, i) => { place(it); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+      im.castShadow = shadow;
+      im.computeBoundingSphere();
+      group.add(im);
+    }
+  }
+  instances(pole, masts, (m) => o.position.set(m.x, H(m.x, m.z), m.z), true);
+  instances(bar, arms, (a) => {
+    o.position.set(a.x, a.y, a.z); o.rotation.set(0, Math.atan2(a.nx, a.nz), 0); o.scale.set(1, 1, a.len);
+  }, false);
   ctx.scene.add(group);
 
   ctx.stats.catenary = {
