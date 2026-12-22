@@ -11,7 +11,7 @@ import { SunLightShadow } from 'three/addons/lights/SunLightShadow.js';
 import { SHADOW_LAYER, apparentSize } from './perf-instances.js';
 
 const MAP = 1536;            // texels per cascade
-const NEAR = 28, FAR = 150;  // m, end of each cascade at street level
+const NEAR = 25, FAR = 150;  // m, end of each cascade at street level
 const FADE = [0.15, 0.25];   // part of each cascade that blends into the next one, or into no shadow
 const AIR = 30;              // m above the ground from which the map is reused between frames
 const SLACK = 0.05;          // extra size of a cascade that is reused
@@ -20,6 +20,7 @@ const CASTER_REACH = 400;    // m towards the sun in which things can still cast
 const dir = new THREE.Vector3(), up = new THREE.Vector3(), origin = new THREE.Vector3(), centre = new THREE.Vector3();
 const axis = new THREE.Vector3(), light = new THREE.Matrix4(), toLight = new THREE.Matrix4();
 
+const RIDE_FOV = 70;         // degrees, at least the widest view of the chase camera
 const FAR_MIN = 1.4;         // m, smaller things are left out of the coarse cascade
 
 /** Skips objects too small for the cascade, and the instance copies made for the other one. */
@@ -77,7 +78,9 @@ class RideShadow extends SunLightShadow {
     light.lookAt(dir, origin, up);
     toLight.copy(light).transpose();
 
-    const tan = Math.hypot(1, view.aspect) * Math.tan(THREE.MathUtils.degToRad(view.fov / 2)) / view.zoom;
+    // The bike widens the field of view with speed; a cascade that grew with it would make the edges crawl.
+    const fov = Math.max(RIDE_FOV, Math.ceil(view.fov / 10) * 10);
+    const tan = Math.hypot(1, view.aspect) * Math.tan(THREE.MathUtils.degToRad(fov / 2)) / view.zoom;
     axis.setFromMatrixColumn(view.matrixWorld, 2).negate();
     // Same depth range for both, so that one bias suits both.
     const range = 2 * ends[1] * Math.hypot(1, tan) + CASTER_REACH;
