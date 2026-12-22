@@ -91,6 +91,13 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       return best;
     },
 
+    /** Work that goes on (in a worker) while later features build. Boot waits for it before the first frame. */
+    background(name, promise) {
+      promise.catch(() => {}); // reported by boot
+      ctx._background.push([name, promise]);
+    },
+    _background: [],
+
     /** Shared mutable state for the player; owned by src/bike/bike.js. */
     player: null,
     /** 'loading' | 'fly' | 'landing' | 'ride' */
