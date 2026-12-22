@@ -51,9 +51,10 @@ export default {
     // Per-vertex glow keeps windows and signs readable in shade and lit after dark, without a second texture.
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.shopGlow = glow; sh.uniforms.shopClosed = closed;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow;\nuniform float shopClosed;\nvarying float vGlow;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow < 0.0 ? -glow * shopClosed : glow;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // negative: closes in the evening; -2: door sign, behind the glass until then
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float shopGlow;\nvarying float vGlow;')
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow;\nuniform float shopClosed;\nvarying float vGlow;\nvarying float vLit;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit = glow < 0.0 && glow > -1.5 ? sqrt(shopClosed) : 1.0; // unlit rooms and signs also look darker\nvGlow = glow < 0.0 ? -glow * shopClosed : glow;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // negative: closes in the evening; -2: door sign, behind the glass until then
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float shopGlow;\nvarying float vGlow;\nvarying float vLit;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vLit;')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow * shopGlow;');
     };
     // Light falling out of the windows onto the pavement: additive, drawn only after dark and close by.
@@ -91,7 +92,7 @@ export default {
       const c = ctx.camera.position, night = ctx.sky?.night ?? 0, hour = ctx.sky?.time ?? 12;
       glow.value = 0.4 + 0.75 * night;
       const shut = hour > 12 ? Math.min(1, Math.max(0, hour - 20.5)) : Math.min(1, Math.max(0, 7.5 - hour)); // fades over an hour
-      closed.value = 1 - 0.68 * shut;
+      closed.value = 1 - 0.84 * shut;
       spillMat.color.setScalar(night);
       let next = null, nd = VISIBLE;
       for (const t of tiles.values()) {
@@ -341,7 +342,7 @@ function spillGeometry(ctx, shops) {
   const { THREE } = ctx;
   const pos = [], col = [], idx = [];
   for (const s of shops) {
-    const rx = s.nz, rz = -s.nx, hw = s.w / 2, first = pos.length / 3, k = OPEN_LATE.has(s.type) ? 1 : 0.3;
+    const rx = s.nz, rz = -s.nx, hw = s.w / 2, first = pos.length / 3, k = OPEN_LATE.has(s.type) ? 1 : 0.1;
     // Columns across the shop: [offset at the wall, offset at the outer edge, brightness].
     for (const [u0, u1, b] of [[-hw, -hw - 1.6, 0], [-hw * 0.6, -hw * 0.8, 1], [hw * 0.6, hw * 0.8, 1], [hw, hw + 1.6, 0]])
       for (const [u, d, f] of [[u0, 0.25, 1], [(u0 + u1) / 2, 1.6, 0.4], [u1, 3.6, 0]]) {
