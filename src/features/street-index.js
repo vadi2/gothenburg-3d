@@ -11,6 +11,7 @@ export const MAJOR = 0, SERVICE = 1, CYCLE = 2, RAIL = 3;
 export const CARS = (1 << MAJOR) | (1 << SERVICE), M_MAJOR = 1 << MAJOR, M_RAIL = 1 << RAIL;
 export const M_CUT = M_MAJOR | M_RAIL, M_MINOR = (1 << SERVICE) | (1 << CYCLE), M_ALL = 15;
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
+const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'cycleway']);
 const NOT_MAJOR = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']);
 
 /** Generator returning the index. Features that ask at the same time share one build. */
@@ -27,7 +28,7 @@ export function* streetIndex(ctx, segments) {
 /** One entry per straight piece of street/cycleway/track at ground level. */
 function* indexStreets(segments) {
   const grid = new Grid(20);
-  const kerbed = [];
+  const kerbed = [], marked = [];
   let count = 0;
   for (const s of segments) {
     if (++count % 2000 === 0) yield;
@@ -42,17 +43,20 @@ function* indexStreets(segments) {
     const xz = flatToXZArray(s.p);
     const hw = kind === RAIL ? 1.4 : (ROAD_WIDTH[s.c] ?? 4) / 2;
     const hasKerb = kind === MAJOR && KERBED.has(s.c);
+    let from = 0; // distance along the whole street, so that dashes run on across bends
     for (let i = 0; i + 3 < xz.length; i += 2) {
       const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
       const len = Math.hypot(bx - ax, bz - az);
       if (len < 0.01) continue;
-      const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw, kind, xz, i };
+      const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw, kind, xz, i, cls: s.c, from, id: count };
+      from += len;
       grid.insert(p, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
       if (hasKerb) kerbed.push(p);
+      if (MARKED.has(s.c)) marked.push(p);
     }
   }
   return {
-    kerbed,
+    kerbed, marked,
     /** First piece of one of the kinds (bit mask) whose surface, shrunk by `inset`, covers x,z. */
     covering(x, z, mask, inset = 0) {
       for (const p of grid.at(x, z)) {
@@ -61,6 +65,22 @@ function* indexStreets(segments) {
         if (distSq(p, x, z) < r * r) return p;
       }
       return null;
+    },
+    /**
+     * Would paint of street p at x,z be wrong? True on tracks, at junctions, and where p merges with a
+     * parallel street: edge lines stop there, and of two overlapping streets only one keeps its dashes.
+     */
+    unpainted(p, x, z, isEdge = false) {
+      for (const o of grid.at(x, z)) {
+        if (o.xz === p.xz || (o.kind === CYCLE && p.kind !== CYCLE)) continue;
+        const r = o.hw + (o.kind === MAJOR && p.kind === MAJOR ? 1 : 0), d = distSq(o, x, z);
+        if (d >= r * r) continue;
+        if (o.kind === RAIL || Math.abs(o.ux * p.ux + o.uz * p.uz) < 0.8) return true;
+        const t = along(o, x, z);
+        if (t <= 0 || t >= o.len || d >= o.hw * o.hw) continue; // merely the next part of the same street
+        if (isEdge || o.hw > p.hw || (o.hw === p.hw && o.id < p.id)) return true;
+      }
+      return false;
     },
     /** Nearest piece of the given kinds within r metres of its centreline. */
     nearest(x, z, r, mask) {

@@ -49,9 +49,10 @@ export default {
 };
 
 /** Height grid with bilinear sampling. Heights outside the grid repeat its edge. */
-function createHeightField({ cols, rows, cell, x0, z0, scale }, buf) {
-  const raw = new Int16Array(buf);
-  if (raw.length !== cols * rows) throw new Error(`terrain.bin: ${raw.length} heights, expected ${cols * rows}`);
+function createHeightField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
+  const bytes = cols * rows * 2 + paved.cols * paved.rows;
+  if (buf.byteLength !== bytes) throw new Error(`terrain.bin: ${buf.byteLength} bytes, expected ${bytes}`);
+  const raw = new Int16Array(buf, 0, cols * rows), pave = new Uint8Array(buf, cols * rows * 2);
   const h = new Float32Array(raw.length);
   for (let i = 0; i < h.length; i++) h[i] = raw[i] * scale;
 
@@ -78,7 +79,14 @@ function createHeightField({ cols, rows, cell, x0, z0, scale }, buf) {
     const l = 1 / Math.sqrt(X * X + Z * Z + 1);
     out[k] = X * l; out[k + 1] = l; out[k + 2] = Z * l;
   };
-  return { cols, rows, cell, x0, z0, h, heightAt, normalAt };
+  /** How paved the open ground is at x, z: 0 = grass, 1 = paved. */
+  const pavedAt = (x, z) => {
+    const u = Math.min(Math.max((x - x0) / cell / paved.step, 0), paved.cols - 1), v = Math.min(Math.max((z - z0) / cell / paved.step, 0), paved.rows - 1);
+    const c = Math.min(u | 0, paved.cols - 2), r = Math.min(v | 0, paved.rows - 2), fu = u - c, fv = v - r, i = r * paved.cols + c;
+    const a = pave[i] + (pave[i + 1] - pave[i]) * fu, b = pave[i + paved.cols] + (pave[i + paved.cols + 1] - pave[i + paved.cols]) * fu;
+    return (a + (b - a) * fv) / 255;
+  };
+  return { cols, rows, cell, x0, z0, h, heightAt, normalAt, pavedAt };
 }
 
 function buildMesh(THREE, T) {
@@ -118,7 +126,7 @@ function buildMesh(THREE, T) {
       const n = split[r * cols + c];
       if (n > 1) { verts += (n + 1) ** 2; quads += n * n - 1; }
     }
-    const pos = new Float32Array(verts * 3), nor = new Float32Array(verts * 3), col = new Float32Array(verts * 3);
+    const pos = new Float32Array(verts * 3), nor = new Float32Array(verts * 3), col = new Float32Array(verts * 3), pav = new Float32Array(verts);
     const idx = new (verts > 65535 ? Uint32Array : Uint16Array)(quads * 6);
     let k = 0, q = 0;
     const vertex = (x, z, y, down) => {
@@ -127,6 +135,7 @@ function buildMesh(THREE, T) {
       // Greener on the hills than down in the paved city. The bare rock comes from groundSurface.
       const green = Math.min(y / 35, 1);
       for (let j = 0; j < 3; j++) col[k + j] = soil[j] + (grass[j] - soil[j]) * green;
+      pav[k / 3] = T.pavedAt(x, z);
       k += 3;
     };
     const quad = (a, width) => {
@@ -152,6 +161,7 @@ function buildMesh(THREE, T) {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('paved', new THREE.BufferAttribute(pav, 1));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
     const m = new THREE.Mesh(g, mat);
     m.receiveShadow = true;
@@ -206,15 +216,16 @@ function groundNoise(THREE) {
  * Gives a ground material (mesh in world coordinates) grain, uneven grass and, on slopes, bare granite.
  * Costs two lookups in one small texture, without costly filtering. wild: everything is natural ground; otherwise only what is
  * coloured green is, and the rest (plazas, playgrounds) gets the grain alone.
+ * A wild mesh needs a `paved` attribute: 1 = paved yard, 0 = grass.
  */
 export function groundSurface(THREE, material, wild) {
   material.onBeforeCompile = (s) => {
     s.uniforms.groundNoise = { value: groundNoise(THREE) };
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vGround;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = vec3(position.x, normal.y, position.z);');
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;${wild ? '\nattribute float paved;' : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved' : '0.0'});`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vGround;\nuniform sampler2D groundNoise;')
+      .replace('#include <common>', '#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;')
       .replace('#include <color_fragment>', `#include <color_fragment>
       {
         vec2 p = vGround.xz;
@@ -223,7 +234,9 @@ export function groundSurface(THREE, material, wild) {
         vec3 mid = texture2D(groundNoise, vec2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8) * 0.027).rgb - 0.5;
         float wide = sin(p.x * 0.031 + 2.0 * sin(p.y * 0.017)) * sin(p.y * 0.027 + 2.0 * sin(p.x * 0.013)) * 0.3;
         vec3 base = diffuseColor.rgb;
-        float natural = ${wild ? '1.0' : 'smoothstep(0.0, 0.04, base.g - max(base.r, base.b))'};
+        // Paving starts and ends at a ragged edge, with grass left in the corners.
+        ${wild ? 'base = mix(base, vec3(0.27, 0.262, 0.245) * (1.0 + mid.g * 0.25 + wide * 0.3), smoothstep(0.42, 0.58, vGround.w + mid.g * 0.45 + near.g * 0.12));' : ''}
+        float natural = ${wild ? '1.0 - smoothstep(0.42, 0.58, vGround.w + mid.g * 0.45 + near.g * 0.12)' : 'smoothstep(0.0, 0.04, base.g - max(base.r, base.b))'};
         float grain = near.r * 0.5 + mid.r * 0.3;
         float patches = mid.g * (0.35 + wide) + wide * 0.6;
         vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.14, 1.03, 0.8), clamp(patches * 2.0, -1.0, 1.0));
