@@ -2,7 +2,8 @@
 // until it arrives the view shows the same spot from a coarser tile.
 import { packCity } from './pack.js';
 import { createLabeller } from './labels.js';
-import { createTileRenderer, LAND, SCALES, TILE_PX } from './tiles.js';
+import { LAND } from './kinds.js';
+import { createTileRenderer, SCALES, TILE_PX } from './tiles.js';
 
 const IN_FLIGHT = 4;   // few, so the queue always follows where the player is now
 const KEEP = 24;       // idle tiles kept, ~1 MB each
@@ -13,13 +14,14 @@ export function createMapEngine(ctx) {
   const layouts = new Map();   // key -> labels for one zoom step
   const pending = new Set();
   const listeners = [];
+  let theme = 'day';           // 'night' after dark: other tiles, same names
   let request = null;          // (job) => void once the city is packed
   // Landmark features remove the buildings they replace; the map still wants those footprints.
   const buildings = ctx.load('buildings').then((d) => d.buildings.slice());
   buildings.catch(() => {});   // start() reports it
 
   const tilesInFlight = () => { let n = 0; for (const k of pending) if (!/^[fm]/.test(k)) n++; return n; };
-  const keyOf = (scale, i, j) => `${scale}/${i}/${j}`;
+  const keyOf = (scale, i, j) => `${scale}/${i}/${j}/${theme}`;
 
   function store(key, image) {
     const [scale, i, j] = key.split('/').map(Number);
@@ -59,10 +61,10 @@ export function createMapEngine(ctx) {
       const render = createTileRenderer(city);
       const g = document.createElement('canvas').getContext('2d');
       const layout = createLabeller(city, (text, font) => { g.font = font; return g.measureText(text).width; });
-      request = ({ key, scale, i, j, px, mini }) => setTimeout(() => {
+      request = ({ key, scale, i, j, theme, px, mini }) => setTimeout(() => {
         if (px) { storeLabels({ key, labels: layout(px, mini) }); return; }
         const canvas = document.createElement('canvas');
-        render(canvas, scale, i, j);
+        render(canvas, scale, i, j, theme);
         store(key, canvas);
       }, 0);
     }
@@ -72,7 +74,7 @@ export function createMapEngine(ctx) {
     const key = keyOf(scale, i, j);
     if (!request || pending.has(key) || tilesInFlight() >= IN_FLIGHT) return;
     pending.add(key);
-    request({ key, scale, i, j });
+    request({ key, scale, i, j, theme });
   }
 
   function use(scale, i, j) {
@@ -114,11 +116,18 @@ export function createMapEngine(ctx) {
     const limit = Math.max(KEEP, wanted.length * 2);
     for (const [key, t] of tiles) {
       if (tiles.size <= limit) break;
-      if (t.scale === COARSEST) continue; // the whole city is a handful of these
+      if (t.scale === COARSEST && key.endsWith(theme)) continue; // the whole city is a handful of these
       tiles.delete(key); t.image.close?.();
     }
     return missing.length === 0;
   }
 
-  return { start, draw, labels, land: LAND, onTile: (fn) => listeners.push(fn) };
+  function setNight(on) {
+    const next = on ? 'night' : 'day';
+    if (next === theme) return;
+    theme = next;
+    for (const fn of listeners) fn();
+  }
+
+  return { start, draw, labels, setNight, get theme() { return theme; }, get land() { return LAND[theme]; }, onTile: (fn) => listeners.push(fn) };
 }

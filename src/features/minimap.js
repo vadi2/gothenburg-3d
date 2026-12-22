@@ -2,6 +2,7 @@
 // Starts after the player can already ride; the map itself is drawn by a worker (src/ui/map/).
 // Click it or press K for the full map (src/ui/map/full-map.js), + and - to zoom, N for north-up.
 import { pointInRing, ringBounds } from '../core/geo.js';
+import { isGameKey } from '../core/keys.js';
 import { DISTRICTS } from '../ui/map/districts.js';
 import { drawLabels } from '../ui/map/draw-labels.js';
 import { createMapEngine } from '../ui/map/engine.js';
@@ -24,7 +25,7 @@ export default {
 
     const toggle = () => { northUp = !northUp; sinceDraw = Infinity; full.setNorth(northUp); };
     addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!isGameKey(e)) return;
       if (e.code === 'KeyN' && !e.repeat) toggle();
       else if (e.key === '+' || e.key === '=') zoomBy(-1);
       else if (e.key === '-') zoomBy(1);
@@ -47,6 +48,7 @@ export default {
 
     ctx.onUpdate((dt) => {
       if (!started) { started = true; map.start().catch((err) => console.error('[minimap]', err)); } // first frame after boot
+      map.setNight(ctx.sky?.night > 0.5); // when the clock shows a moon
       full.update();
       sinceDraw += dt; sinceDistrict += dt;
       if (sinceDraw < REDRAW_S) return;
@@ -127,7 +129,7 @@ function draw(ui, map, s, northUp, stations) {
   const seen = R; // icons slide in from behind the ring
   g.save();
   g.beginPath(); g.arc(0, 0, R - BAND, 0, Math.PI * 2); g.clip();
-  drawLabels(g, { x: s.x, z: s.z, px, rot }, map.labels(px, true, RADII.includes(s.radius)), stations, (x, y) => x * x + y * y < seen * seen, R - BAND - 1);
+  drawLabels(g, { x: s.x, z: s.z, px, rot }, map.labels(px, true, RADII.includes(s.radius)), stations, (x, y) => x * x + y * y < seen * seen, map.theme, R - BAND - 1);
   g.restore();
   drawArrow(g, 0, 0, rot + Math.PI - s.heading); // the bike, or the view direction while flying
 

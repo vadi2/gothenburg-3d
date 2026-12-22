@@ -1,4 +1,5 @@
 // The big map: K or a click on the minimap opens it. Drag, scroll or pinch to look around, click a street to go there.
+import { isGameKey } from '../../core/keys.js';
 import { drawLabels } from './draw-labels.js';
 import { EXTENT as EDGE } from './kinds.js';
 
@@ -85,10 +86,13 @@ export function createFullMap(ctx, map, where, toggleNorth) {
 
   // ---------- Input. Nothing below may reach the bike or the fly camera.
   addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.code === 'KeyK' && !e.repeat) { show(!open); e.stopPropagation(); return; }
-    if (!open || e.code === 'KeyM' || e.code === 'Tab') return;
+    if (!isGameKey(e)) return;
+    const toggles = e.code === 'KeyK';
+    if (!toggles && (!open || e.code === 'KeyM' || e.code === 'Tab')) return;
     e.stopPropagation();
+    // core/keys.js will not see this key, so keep it from the browser here (Firefox would open its find bar).
+    if (e.key.length === 1 && !(e.code === 'Space' && e.target?.closest?.('button'))) e.preventDefault();
+    if (toggles) { if (!e.repeat) show(!open); return; }
     if (e.code === 'Escape') show(false);
     else if (PAN[e.code]) { pan(PAN[e.code][0] * 90, PAN[e.code][1] * 90); e.preventDefault(); }
     else if (e.key === '+' || e.key === '=') zoom(1.4);
@@ -136,8 +140,10 @@ export function createFullMap(ctx, map, where, toggleNorth) {
   function drawEdge() {
     const x0 = (EDGE.minx - view.x) * view.px, x1 = (EDGE.maxx - view.x) * view.px, y0 = (EDGE.minz - view.z) * view.px, y1 = (EDGE.maxz - view.z) * view.px;
     g.beginPath(); g.rect(-W, -H, 2 * W, 2 * H); g.rect(x0, y0, x1 - x0, y1 - y0);
-    g.fillStyle = '#c9c5bc'; g.fill('evenodd');
-    g.strokeStyle = '#8d979f'; g.lineWidth = 1.5; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    const night = map.theme === 'night';
+    root.classList.toggle('night', night);
+    g.fillStyle = night ? '#18222b' : '#c9c5bc'; g.fill('evenodd');
+    g.strokeStyle = night ? '#5b6f80' : '#8d979f'; g.lineWidth = 1.5; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
   }
 
   function draw() {
@@ -154,7 +160,7 @@ export function createFullMap(ctx, map, where, toggleNorth) {
       g.lineCap = g.lineJoin = 'round';
       g.lineWidth = Math.max(5, hover.seg.width * view.px + 2); g.strokeStyle = '#d8432e99'; g.stroke();
     }
-    drawLabels(g, view, map.labels(view.px, false), ctx.bikeShare?.stations ?? [], (x, y) => Math.abs(x) < W / 2 + 80 && Math.abs(y) < H / 2 + 20);
+    drawLabels(g, view, map.labels(view.px, false), ctx.bikeShare?.stations ?? [], (x, y) => Math.abs(x) < W / 2 + 80 && Math.abs(y) < H / 2 + 20, map.theme);
     if (hover) {
       g.beginPath(); g.arc((hover.x - view.x) * view.px, (hover.z - view.z) * view.px, 6, 0, Math.PI * 2);
       g.fillStyle = '#d8432e'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();

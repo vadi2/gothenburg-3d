@@ -1,7 +1,11 @@
 // Draws the names, landmark icons and bike-share stations on top of the tiles. Text always reads upright.
 import { FONT, ICON_R } from './labels.js';
 
-const INK = '#22303c', HALO = '#fffdf8', DISTRICT = '#5b6f80', PLACE = '#a63a2b', STATION = '#2a7a56';
+const THEMES = {
+  day: { ink: '#22303c', halo: '#fffdf8', district: '#5b6f80', place: '#a63a2b' },
+  night: { ink: '#eef1f3', halo: '#16222d', district: '#a9bccb', place: '#ffab96' },
+};
+const PLACE = '#a63a2b', STATION = '#2a7a56', RIM = '#fffdf8'; // badges look the same day and night
 
 // 16 x 16 icons, stroked and/or filled.
 const p = (d) => (typeof Path2D === 'function' ? new Path2D(d) : null);
@@ -24,7 +28,7 @@ const ICONS = {
 function badge(g, x, y, r, color, icon) {
   g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2);
   g.fillStyle = color; g.fill();
-  g.strokeStyle = HALO; g.lineWidth = 1.5; g.stroke();
+  g.strokeStyle = RIM; g.lineWidth = 1.5; g.stroke();
   const i = ICONS[icon];
   if (!i) return;
   g.save();
@@ -45,14 +49,15 @@ function crowds(s, x, y, ux, uy, w) {
 
 /**
  * g's origin is world point (view.x, view.z) in CSS px, not rotated; view.rot turns the map.
- * inside(x, y): is this spot (px from the origin) on the map?
+ * theme: 'day' or 'night'. inside(x, y): is this spot (px from the origin) on the map?
  * round: radius of a round map in px; street names then slide along their street to stay whole.
  */
-export function drawLabels(g, view, labels, stations, inside, round = 0) {
+export function drawLabels(g, view, labels, stations, inside, theme, round = 0) {
+  const { ink: INK, halo: HALO, district: DISTRICT, place: PLACE_NAME } = THEMES[theme];
   const { px, rot } = view, cos = Math.cos(rot), sin = Math.sin(rot);
   const at = (x, z) => { const a = (x - view.x) * px, b = (z - view.z) * px; return [a * cos - b * sin, a * sin + b * cos]; };
   g.save();
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = HALO;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   const text = (s, x, y, color) => { g.lineWidth = 3; g.strokeStyle = HALO; g.strokeText(s, x, y); g.fillStyle = color; g.fillText(s, x, y); };
 
   if (px >= 0.1) for (const s of stations) {
@@ -91,7 +96,7 @@ export function drawLabels(g, view, labels, stations, inside, round = 0) {
       if ('letterSpacing' in g) g.letterSpacing = '0px';
     } else {
       badge(g, x, y, ICON_R, PLACE, l.icon);
-      if (l.named) { g.font = FONT.place; text(l.text, x, y + ICON_R + 9, PLACE); }
+      if (l.named) { g.font = FONT.place; text(l.text, x, y + ICON_R + 9, PLACE_NAME); }
     }
   }
   g.restore();

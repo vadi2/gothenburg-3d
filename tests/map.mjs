@@ -62,6 +62,18 @@ async function riding() {
   await page.mouse.click(...p); await wait();
   b = await state();
   check('a click rides there', !b.open && b.mode === 'ride' && Math.hypot(b.x - AVENYN[0], b.z - AVENYN[1]) < 30, `${b.x.toFixed()},${b.z.toFixed()}`);
+
+  // After dark the maps turn dark, so they do not outshine the street.
+  const light = () => page.evaluate(() => ['#minimap', '#map-view canvas'].map((q) => {
+    const c = document.querySelector(q), d = c.getContext('2d').getImageData(c.width * 0.25, c.height * 0.25, c.width / 2, c.height / 2).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+    return Math.round(sum / (d.length / 4) / 3);
+  }));
+  const at = async (hour) => { await page.evaluate((h) => window.__game.ctx.sky.setTime(h), hour); await wait(1500); await page.keyboard.press('k'); await wait(1500); const l = await light(); await page.keyboard.press('k'); return l; };
+  const day = await at(12), night = await at(23), again = await at(12);
+  check('both maps are dark at night', night.every((l) => l < 90), String(night));
+  check('and light by day, also after a night', [...day, ...again].every((l) => l > 160), `${day} ${again}`);
   check('no errors (ride)', !errors.length, errors.join('; '));
 }
 

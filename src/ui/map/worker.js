@@ -20,7 +20,7 @@ addEventListener('message', ({ data }) => {
     return;
   }
   const canvas = new OffscreenCanvas(1, 1);
-  render(canvas, data.scale, data.i, data.j);
+  render(canvas, data.scale, data.i, data.j, data.theme);
   const bitmap = canvas.transferToImageBitmap();
   postMessage({ key: data.key, bitmap }, [bitmap]);
 });

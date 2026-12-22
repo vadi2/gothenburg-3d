@@ -1,5 +1,6 @@
 // Where am I, how fast, which keys: the card bottom left and the key hints above it.
 // The main keys show for a few seconds the first time you fly or ride; H or the ? button shows all of them.
+import { isGameKey } from '../core/keys.js';
 
 const TICK_S = 0.2;
 const HINTS_MS = 9000;       // how long the hints stay up on their own
@@ -33,7 +34,7 @@ export function createHud(ctx) {
   }
   button.addEventListener('click', () => { toggleHints(); button.blur(); }); // blur so Space/Enter stay game keys
   addEventListener('keydown', (e) => {
-    if (e.code === 'KeyH' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleHints();
+    if (e.code === 'KeyH' && !e.repeat && isGameKey(e)) toggleHints();
   });
 
   const keySet = () => (mode === 'fly' ? 'fly' : 'ride');

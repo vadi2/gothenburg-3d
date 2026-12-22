@@ -60,6 +60,8 @@ html.touch #hud-street { font-size: 16px; line-height: 1.2; white-space: normal;
 #map-view button[data-do=me] { font-size: 16px; }
 #map-view button[data-do=north] { margin-top: 8px; font-size: 16px; }
 #map-view button[aria-pressed=true] { background: var(--hud-ink); color: #a63a2b; }
+#map-view.night button:not([aria-pressed=true]), #map-view.night .map-tip { background: #465a6df2; box-shadow: 0 1px 6px #0008; }
 #map-view button:hover:not([aria-pressed=true]) { background: #2c4155; }
+#map-view.night button:hover:not([aria-pressed=true]) { background: #5d7489; }
 #map-view button:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
 #credits-link { position: fixed; right: 12px; bottom: 10px; color: #fff; font-size: 12px; opacity: .85; text-shadow: 0 1px 2px #000, 0 0 4px #0008; }
