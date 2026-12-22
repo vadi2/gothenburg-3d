@@ -240,6 +240,9 @@ def main(data):
     rnd = random.Random(12)
     free = water.buffer(-.1).difference(unary_union(
         [loop.buffer(TOUR[1] / 2 + 1.5), decks.buffer(3)] + [f["line"].buffer(FERRY[0] / 2) for f in ferries] + [berths]))
+    # Nothing small between the big moored ships and their quays (landmarks-river.js draws those).
+    ships = [poly(b["r"]) for b in load("buildings")["buildings"] if b.get("n") in ("Barken Viking", "Eira")]
+    free = free.difference(unary_union([p.buffer(6) for p in ships]))
     shapely.prepare(free)
     canal = unary_union([poly(w["r"]) for w in load("water")["water"] if w.get("r") and w["c"] == "canal"]
                         + [poly(w["r"]) for w in load("water")["water"] if w.get("r") and w["c"] == "river" and len(w["r"]) == 1]).buffer(1)
