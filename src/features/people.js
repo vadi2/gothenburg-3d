@@ -9,12 +9,14 @@
 //  * They wait for trams (ctx.trams, if there), hurry off the track and step aside for the bike.
 //  * Leg phase is driven by distance walked, so feet don't slide.
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
+import { createFloor } from './people-floor.js';
 import { bodyGeometry, dress, POSE_GLSL, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
 const RADIUS = 190, KEEP = 60;       // spawn radius; extra distance before people are dropped (m)
 const CELL = 40;                     // population cell (m)
+const FEET = 40;                     // people stand exactly on kerbs and paths within this distance (m)
 const CLOSE = 11, NEAR = 30;         // finest and middle body, both with shadow, within this distance (m)
 const MAX_PEOPLE = 1400;
 const HIDE_ABOVE = 450;              // fly-over height where people are smaller than a pixel
@@ -248,6 +250,7 @@ export default {
       segments = r.segments; places = p.places; landuse = l.landuse; stops = f.points.bus_stop || [];
       indexing = buildIndex();
     }).catch((err) => console.error('[feature people]', err));
+    const floor = createFloor(ctx, (s) => !!WALK[s.cls]);
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
     /** Is this a bad spot to stand still: in a building, on tram tracks or in the carriageway? */
     function badSpot(x, z) {
@@ -741,6 +744,7 @@ export default {
       cam.updateMatrixWorld();
       frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
       if (frame % 3 === 1) findVehicles(fx, fz);
+      floor.update(cp.x, cp.z);
       if (frame % 6 === 0) keepApart();
       close.n = near.n = far.n = 0;
       let out = 0;
@@ -758,12 +762,20 @@ export default {
         if (d > 30 && !frustum.intersectsSphere(ball)) continue; // close ones may still throw a shadow into view
         const c = d < CLOSE ? close : d < NEAR ? near : far;
         if (g.rug) drawRug(c, g);
+        const feet = d < FEET && g.mode !== 'sit'; // near enough to see what the shoes stand on
         for (const p of g.members) {
           // Where it gets narrow, companions fall in behind each other.
           const side = p.side * g.shrink, back = p.back + (1 - g.shrink) * (p.side > 0 ? 0.7 : p.back > 0.5 ? 0.45 : 0);
           const x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
-          draw(c, g, p, x, (c === far ? gy : ctx.heightAt(x, z)) + g.y, z, g.h + p.yaw, g.phase / p.size + p.seed, g.run ? Math.max(0, g.v / 2.1) : Math.min(1, g.v / 1.2),
+          const ground = c === far && !feet ? gy : ctx.heightAt(x, z);
+          if (!feet) p.lift = null;
+          else if (p.lift == null) p.lift = p.step = floor.above(x, z, ground);
+          else {
+            if ((frame + g.id) % 6 === 0) p.step = floor.above(x, z, ground);
+            p.lift += (p.step - p.lift) * Math.min(1, dt * 12); // up and down the kerb
+          }
+          draw(c, g, p, x, ground + (p.lift ?? g.y), z, g.h + p.yaw, g.phase / p.size + p.seed, g.run ? Math.max(0, g.v / 2.1) : Math.min(1, g.v / 1.2),
             p.pose > POSE_TALK ? p.pose + 0.99 * g.up : p.pose || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
         }
       }
