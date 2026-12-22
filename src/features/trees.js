@@ -53,7 +53,7 @@ export default {
     const job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }] = data;
       const mask = yield* paintMask(meta.extent_m, { landuse, buildings, water, segments, points });
-      const trees = yield* plant(mask, segments, ctx);
+      const trees = (yield* plant(mask, segments, ctx)).filter(outsideRacks(ctx.bikeShare));
       const tiles = yield* buildTiles(ctx, trees);
       createMeshes(ctx, tiles, trees.length);
       ctx.stats.trees = trees.length;
@@ -171,6 +171,21 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, buildings, water, segme
 
 // ---------- Placement ----------
 
+/**
+ * Bike-share racks move away from their data point to a clear kerb, so the raster doesn't know where they stand.
+ * Used to drop trees after planting, not during: a skipped tree would shift every random tree after it.
+ */
+function outsideRacks(bikeShare) {
+  if (!bikeShare) return () => true;
+  const { stations, halfLen, halfDepth } = bikeShare, GAP = 1; // trunk plus room to pull a bike out
+  return ({ x, z }) => !stations.some((s) => {
+    const dx = x - s.x, dz = z - s.z;
+    return Math.abs(dx) < 12 && Math.abs(dz) < 12
+      && Math.abs(dx * Math.sin(s.heading) + dz * Math.cos(s.heading)) < halfLen + GAP
+      && Math.abs(dx * Math.sin(s.facing) + dz * Math.cos(s.facing)) < halfDepth + GAP;
+  });
+}
+
 function* plant(mask, segments, ctx) {
   const rand = rng(1621); // the year Gothenburg was founded
   const trees = [];
@@ -185,12 +200,21 @@ function* plant(mask, segments, ctx) {
     }
     return false;
   }
+  // Bike-share racks move from their data point (the raster keeps that free) to the nearest clear kerb.
+  const racks = ctx.bikeShare?.stations ?? [];
+  const inRack = (x, z) => racks.some((r) => {
+    const dx = x - r.x, dz = z - r.z;
+    if (dx * dx + dz * dz > 100) return false;
+    const ux = Math.sin(r.heading), uz = Math.cos(r.heading);
+    return Math.abs(dx * ux + dz * uz) < r.halfLen + 1.5 && Math.abs(dx * uz - dz * ux) < r.halfDepth + 1.5;
+  });
   function add(x, z, sp, s) {
     // Obstacles other features added (landmarks, ...) are not in the raster. Water is, holes included,
     // whereas its colliders would also rule out islands.
     const hit = ctx.blockedAt(x, z);
     if (hit && hit.kind !== 'water') return;
     const t = { x, z, sp, s, a: rand() * Math.PI * 2, tint: rand() };
+    if (inRack(x, z)) return; // after the draws, so a moved rack doesn't reshuffle every later tree
     trees.push(t); taken.set(bucket(x, z), t);
   }
 
