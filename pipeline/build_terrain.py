@@ -31,9 +31,17 @@ TILES = [f"Copernicus_DSM_COG_10_N57_00_E{lon:03d}_00_DEM" for lon in (11, 12)]
 CELL = 16.0      # m; the source is 30 m, so finer adds bytes but no detail
 MARGIN = 1024.0  # hills beyond the play area, for the horizon
 SIGMA = 32.0     # m, smoothing radius
+FINE = 14.0      # m, the same on open ground
+FINE_TOL = 8.0   # m above the fitted surface that is still likely to be ground there
+NOISE = 1.5      # m of difference from the wide filter that is ignored
+OPEN = 0.1       # building cover within ~100 m below which ground starts to count as open; one lone fort is fine
 QUAY = 2.0       # m above the sea that becomes y = 0
 MAX_GRADE = 0.14 # steepest street in the game: clearly a hill, still rideable
 SCALE = 0.02     # m per int16 step
+# Level quay land where the radar still saw things that are gone: [outline in metres east/north, highest ground above
+# the quays]. Lilla Bommen: the old Göta älv bridge landed here until it was taken down in 2021-22, among buildings
+# tall enough to fill the pixels between them, which left a 10 m hill on the riverbank.
+LEVEL = [([(-60, 610), (-20, 500), (110, 540), (330, 690), (480, 800), (420, 900), (150, 800), (40, 730)], 1.0)]
 
 
 def fetch(raw):
@@ -138,6 +146,8 @@ def main(raw, data):
                                   lon0 + xs[-1] / k_lon + pad, lat0 + ys[0] / k_lat + pad))
     c, r = ~tr * (lon0 + X / k_lon, lat0 + Y / k_lat)
     z = ndi.map_coordinates(dsm[0].astype(float), [r - 0.5, c - 0.5], order=1, mode="nearest")
+    for outline, top in LEVEL:
+        z = np.where(raster([Polygon(outline)], touched=True) > 0, np.minimum(z, QUAY + top), z)
 
     # ---- 2. ground under the roofs
     blds = json.loads((data / "buildings.json").read_text())["buildings"]
@@ -153,6 +163,15 @@ def main(raw, data):
         s = SIGMA * (2 if i < 4 else 1)
         w = w0 / (1 + (np.maximum(z - g, 0) / tol) ** 2)
         g = blur(w * z, s) / blur(w, s)
+    # The wide filter shaves small steep hills. Away from buildings, follow the data more closely.
+    fine = g
+    for i in range(4):
+        w = w0 / (1 + (np.maximum(z - fine, 0) / FINE_TOL) ** 2)
+        fine = blur(w * z, FINE) / blur(w, FINE)
+    is_open = np.clip(1.5 - ndi.gaussian_filter(cover, 50 / CELL) / OPEN, 0, 1)
+    # Small differences are trees and noise that would only cost triangles.
+    d = (fine - g) * is_open
+    g = g + np.sign(d) * np.maximum(np.abs(d) - NOISE, 0)
 
     # ---- 3 + 4. sea level, river banks, flat ponds
     h = np.maximum(g - QUAY, 0)

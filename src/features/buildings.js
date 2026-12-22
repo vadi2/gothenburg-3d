@@ -22,18 +22,23 @@ const PALETTE = {
   [STONE]: ['#d8b574', '#e3d3ae', '#cfc2a4', '#d6a679', '#e9dfc9', '#c4b9a3', '#c99b78', '#b9bfa6'],
   [LAMELLA]: ['#e0d2ae', '#d9c08c', '#cfc8b8', '#c9b79c', '#dcd6c6'],
   [WOOD]: ['#8a4437', '#7f3f34', '#e8e3d6', '#dcbf78', '#e9d9ae', '#a9b4b5', '#b7c0a4', '#ece8de'],
-  [MODERN]: ['#b8bdbf', '#d3d0c8', '#9aa1a5', '#bfae98', '#a8644e', '#dcd9d2'],
+  [MODERN]: ['#b8bdbf', '#d3d0c8', '#9aa1a5', '#bfae98', '#8e6b5c', '#dcd9d2'],
   [INDUSTRY]: ['#a3a7a6', '#b9b3a4', '#8c989c', '#9c6a55', '#c4c0b4'],
   [CHURCH]: ['#d9cdb2', '#9a5642', '#cbbfa6'],
   [PLAIN]: ['#8f3a2d', '#8d8375', '#a49a88', '#6f7468', '#b5ab97'],
 };
 const BRICK = ['#9c6a57', '#8c5b4b', '#ab7a60', '#c4a673', '#cbb184', '#84574b']; // red and Gothenburg-yellow brick
+const BALCONY = ['#d8d4c8', '#c9b98e', '#8fa3a0', '#b7a48c', '#7f8f9c', '#a8553f'];
 const TILE_ROOF = ['#84452f', '#773c2a', '#6b3828', '#5a352c', '#403c3a'];
 const METAL_ROOF = ['#4a4d50', '#3f4346', '#5b5f61', '#7a4438', '#84a794'];
 
 // How far the roof reaches out over the walls, in metres.
 const EAVES = { [LANDSHOVDING]: 0.5, [STONE]: 0.35, [LAMELLA]: 0.45, [WOOD]: 0.4, [CHURCH]: 0.35 };
 const SOFFIT = '#d9d4c6';
+// Flat roofs of real buildings (not sheds) lie behind a parapet with a sheet-metal coping; the big ones carry plant.
+const PARAPET = 0.7, COPING = 0.35, PLANT_AREA = 500;
+const FELT = ['#5e6266', '#575a5c', '#6d6c68', '#7c7d7a', '#8f918e', '#666f6c']; // old felt, gravel, pale membrane
+const PLANT = ['#a9adad', '#8f9596', '#bcbab2', '#7d8486'];
 
 const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
 const SHEDS = new Set(['garage', 'garages', 'shed', 'shelter', 'carport', 'hut', 'roof', 'kiosk', 'service', 'toilets', 'boathouse', 'greenhouse']);
@@ -77,7 +82,8 @@ export default {
     const t = new TileBuffer();
     const soffitCol = new THREE.Color(SOFFIT);
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
-    let guessed = 0, pitched = 0;
+    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0;
+    const stacks = []; // balconies, see addBalconies
 
     for (const list of tiles.values()) {
       t.reset();
@@ -86,6 +92,7 @@ export default {
       m.castShadow = true; m.receiveShadow = true;
       group.add(m);
     }
+    if (stacks.length) group.add(addBalconies(ctx, mat, stacks));
     ctx.scene.add(group);
     // Don't draw the city behind the opaque loading screen: updates only start once loading is over.
     group.visible = false;
@@ -130,7 +137,7 @@ export default {
         const copper = hsl.h > 0.25 && hsl.h < 0.55; // verdigris is pale and chalky, never emerald
         roofCol.setHSL(hsl.h, Math.min(hsl.s, copper ? 0.18 : 0.42), copper ? Math.min(0.56, Math.max(0.42, hsl.l)) : Math.min(hsl.l, roofStyle === ROOF_FLAT ? 0.5 : 0.36), SRGB);
       }
-      else if (roofStyle === ROOF_FLAT) roofCol.set('#5e6266').offsetHSL(0, 0, (j - 0.5) * 0.08);
+      else if (roofStyle === ROOF_FLAT) roofCol.set(FELT[Math.floor(j3 * FELT.length)]).offsetHSL(0, 0, (j - 0.5) * 0.06);
       else { const pal = roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF; roofCol.set(pal[Math.floor(j2 * pal.length)]); }
 
       // The street door sits near the uphill side so no floor is buried; the walls run down to the lowest
@@ -180,6 +187,26 @@ export default {
             t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, eaves);
             t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, eaves);
             t.quad();
+          }
+        }
+      }
+
+      // ---- balconies: stacks of them along the sunny long side of post-war blocks
+      if (style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72) {
+        const r = outer, n = r.length;
+        let best = 0;
+        for (let i = 0; i < n; i += 2) { const k = (i + 2) % n; best = Math.max(best, Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1])); }
+        const fh = eaves / floors, every = j < 0.5 ? 3 : 4;
+        if (best > 14) for (let i = 0; i < n; i += 2) {
+          const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]);
+          if (L < best * 0.8) continue;
+          const dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L, bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
+          if (dy * 0.6 - dx * 0.8 > 0) continue; // the wall faces north-east; balconies want sun
+          col.set(BALCONY[Math.floor(j3 * BALCONY.length)]);
+          for (let b = 1; b < bays - 1; b += every) {
+            const u = (b + 0.5) * bw;
+            stacks.push(r[i] + dx * u, base + fh, -r[i + 1] - dy * u, dx, dy, Math.min(1.45, bw * 0.46), fh, floors - 1, col.r, col.g, col.b);
+            balconies += floors - 1;
           }
         }
       }
@@ -254,6 +281,17 @@ export default {
             }
           }
         }
+        if (roof.kind === 'flat' && area > 300 && h > 5) {
+          // Footprints with very short edges only take a thin coping; the odd one takes none.
+          const lined = [COPING, 0.12].map((w) => rings.map((r) => insetRing(r, w))).find((l) => l.every(Boolean));
+          if (lined) {
+            top = lined; yT = yE - PARAPET;
+            parapet(t, rings, lined, yE, yT, col.copy(roofCol).lerp(soffitCol, 0.35), seed);
+            parapets++;
+          } else bare++;
+          if (area > PLANT_AREA) plant += addPlant(top, yT, area, seed, j);
+          t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
+        }
         t.setNormal(0, 1, 0);
         const start = t.nv;
         for (const r of top) for (let v = 0; v < r.length; v += 2) t.vert(r[v], yT, -r[v + 1], r[v] - x0, r[v + 1] - y0n, 0, 0);
@@ -272,11 +310,39 @@ export default {
       }
     }
 
+    /** Fan rooms and air handlers on a big flat roof, lined up with its longest wall. Returns how many fitted. */
+    function addPlant(rs, y, area, seed, rnd) {
+      const r = rs[0], n = r.length;
+      let best = 0, ax = 1, ay = 0, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let i = 0; i < n; i += 2) {
+        const k = (i + 2) % n, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
+        if (L > best) { best = L; ax = dx / L; ay = dy / L; }
+        x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]);
+      }
+      const want = Math.min(40, Math.ceil(area / 450)), put = [];
+      for (let q = 0; q < want * 4 && put.length < want; q++) {
+        const a = (rnd * 31 + q * 0.754878) % 1, b = (rnd * 57 + q * 0.56984) % 1, c = (rnd * 211 + q * 0.381966) % 1;
+        const px = x0 + (x1 - x0) * a, py = y0 + (y1 - y0) * b;
+        const big = put.length === 0 && area > 900; // the lift and fan room
+        const hu = big ? 3 + 2.5 * c : 1 + 1.4 * c, hv = big ? 2.2 : 0.8 + 0.5 * a, reach = Math.hypot(hu, hv) + 1.2;
+        if (put.some((o) => Math.hypot(o[0] - px, o[1] - py) < o[2] + reach) || !clearOf(rs, px, py, reach)) continue;
+        put.push([px, py, reach]);
+        col.set(PLANT[Math.floor(c * PLANT.length)]);
+        t.setColor(col); t.setFac(PLAIN, seed, 1, F_RAISED);
+        chimney(t, px, py, ax, ay, hu, hv, y, y + (big ? 2.9 : 1.1 + 0.9 * b));
+      }
+      return put.length;
+    }
+
     // Colliders (outer ring only; courtyards are reachable only through gates, which we don't model yet).
     for (const b of buildings) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
     ctx.stats.buildings = buildings.length;
     ctx.stats.buildingsGuessedHeight = guessed;
     ctx.stats.buildingsPitchedRoof = pitched;
+    ctx.stats.balconies = balconies;
+    ctx.stats.parapets = parapets;
+    ctx.stats.flatRoofsWithoutParapet = bare;
+    ctx.stats.roofPlant = plant;
     ctx.buildings = { group, data: buildings };
 
     function triangulate(rs) {
@@ -487,6 +553,114 @@ function insetRing(r, d) {
   return out;
 }
 
+const STACK = 11;            // numbers per stack: x, y, z of the lowest, wall direction east/north, half width, storey, count, r, g, b
+const BALCONY_DIST = 600;    // m, beyond this a balcony is about a pixel high
+
+/**
+ * All balconies share one small instanced mesh that holds only those around the camera, refilled when it has
+ * moved on. There are tens of thousands in the city; as geometry they would cost 100 ms of loading.
+ */
+function addBalconies(ctx, mat, stacks) {
+  const { THREE, camera } = ctx;
+  const t = new TileBuffer(64);
+  t.setColor(new THREE.Color(1, 1, 1)); t.setFac(PLAIN, 0, 1, F_RAISED);
+  balcony(t, 1.25);
+  const data = new Float32Array(stacks);
+  let cap = 0, mesh = null;
+  const holder = new THREE.Group();
+  holder.name = 'balconies';
+  const geometry = t.geometry(THREE), last = new THREE.Vector3(Infinity, 0, 0);
+  function allocate(n) {
+    if (mesh) { holder.remove(mesh); mesh.dispose(); }
+    cap = Math.ceil(n * 1.5) + 256;
+    mesh = new THREE.InstancedMesh(geometry, mat, cap);
+    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    mesh.frustumCulled = false;
+    mesh.userData.noTile = true;
+    mesh.castShadow = mesh.receiveShadow = true;
+    holder.add(mesh);
+  }
+  const near = [];
+  ctx.onUpdate(() => {
+    if (camera.position.distanceToSquared(last) < 50 * 50) return;
+    last.copy(camera.position);
+    const { x: cx, y: cy, z: cz } = last;
+    near.length = 0;
+    let n = 0;
+    for (let i = 0; i < data.length; i += STACK) {
+      const x = data[i] - cx, y = data[i + 1] - cy, z = data[i + 2] - cz;
+      if (x * x + y * y + z * z < BALCONY_DIST * BALCONY_DIST) { near.push(i); n += data[i + 7]; }
+    }
+    if (n > cap || !mesh) allocate(n);
+    const m = mesh.instanceMatrix.array, c = mesh.instanceColor.array;
+    let k = 0;
+    for (const i of near) {
+      const dx = data[i + 3], dy = data[i + 4], w = data[i + 5];
+      for (let f = 0; f < data[i + 7]; f++, k++) {
+        const o = k * 16;
+        // Columns: along the wall (scaled to the half width), up, out of the wall, position.
+        m[o] = dx * w; m[o + 1] = 0; m[o + 2] = -dy * w; m[o + 3] = 0;
+        m[o + 4] = 0; m[o + 5] = 1; m[o + 6] = 0; m[o + 7] = 0;
+        m[o + 8] = dy; m[o + 9] = 0; m[o + 10] = dx; m[o + 11] = 0;
+        m[o + 12] = data[i]; m[o + 13] = data[i + 1] + f * data[i + 6]; m[o + 14] = data[i + 2]; m[o + 15] = 1;
+        c[k * 3] = data[i + 8]; c[k * 3 + 1] = data[i + 9]; c[k * 3 + 2] = data[i + 10];
+      }
+    }
+    mesh.count = n;
+    mesh.instanceMatrix.clearUpdateRanges(); mesh.instanceMatrix.addUpdateRange(0, n * 16); mesh.instanceMatrix.needsUpdate = true;
+    mesh.instanceColor.clearUpdateRanges(); mesh.instanceColor.addUpdateRange(0, n * 3); mesh.instanceColor.needsUpdate = true;
+  });
+  return holder;
+}
+
+/** Floor slab with a sheet-metal front, from x = -1 to 1 along the wall and z = 0 to `d` out of it. */
+function balcony(t, d) {
+  const y0 = -0.15, y1 = 1, W = 2.9;
+  const quad = (nx, ny, nz, L, pts) => {
+    t.setNormal(nx, ny, nz);
+    pts.forEach(([x, y, z], i) => t.vert(x, y, z, i === 1 || i === 2 ? L : 0, i < 2 ? 4 : 5.15, L, 9));
+    t.quad();
+  };
+  quad(0, 0, 1, W, [[-1, y0, d], [1, y0, d], [1, y1, d], [-1, y1, d]]);
+  quad(-1, 0, 0, d, [[-1, y0, 0], [-1, y0, d], [-1, y1, d], [-1, y1, 0]]);
+  quad(1, 0, 0, d, [[1, y0, d], [1, y0, 0], [1, y1, 0], [1, y1, d]]);
+  quad(0, -1, 0, W, [[-1, y0, 0], [1, y0, 0], [1, y0, d], [-1, y0, d]]);
+  quad(0, 1, 0, W, [[-1, 0, d], [1, 0, d], [1, 0, 0], [-1, 0, 0]]);
+}
+
+/** Is a circle around (x, y) wholly inside the outer ring and outside the courtyards? */
+function clearOf(rings, x, y, radius) {
+  let inside = false;
+  for (const r of rings) for (let i = 0, n = r.length; i < n; i += 2) {
+    const k = (i + 2) % n, ax = r[i], ay = r[i + 1], dx = r[k] - ax, dy = r[k + 1] - ay;
+    const s = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(ax + dx * s - x, ay + dy * s - y) < radius) return false;
+    if (ay > y !== r[k + 1] > y && x < ax + (dx * (y - ay)) / dy) inside = !inside;
+  }
+  return inside;
+}
+
+/** Coping on top of the walls and the inner face down to the sunken roof. */
+function parapet(t, rings, inner, y1, y0, color, seed) {
+  t.setColor(color); t.setFac(PLAIN, seed, 1, F_RAISED);
+  for (let q = 0; q < rings.length; q++) {
+    const r = rings[q], s = inner[q], n = r.length;
+    for (let i = 0; i < n; i += 2) {
+      const k = (i + 2) % n, dx = s[k] - s[i], dy = s[k + 1] - s[i + 1], L = Math.hypot(dx, dy);
+      if (L < 0.01) continue;
+      t.setNormal(0, 1, 0);
+      t.vert(r[i], y1, -r[i + 1], 0, 4, 0, 5); t.vert(r[k], y1, -r[k + 1], 0, 4, 0, 5);
+      t.vert(s[k], y1, -s[k + 1], 0, 4, 0, 5); t.vert(s[i], y1, -s[i + 1], 0, 4, 0, 5);
+      t.quad();
+      t.setNormal(-dy / L, 0, -dx / L);
+      t.vert(s[i], y1, -s[i + 1], 0, 4, 0, 5); t.vert(s[k], y1, -s[k + 1], 0, 4, 0, 5);
+      t.vert(s[k], y0, -s[k + 1], 0, 4, 0, 5); t.vert(s[i], y0, -s[i + 1], 0, 4, 0, 5);
+      t.quad();
+    }
+  }
+}
+
 function chimney(t, cx, cy, ax, ay, hu, hv, y0, y1) {
   const c = [[-hu, -hv], [hu, -hv], [hu, hv], [-hu, hv]].map(([u, v]) => [cx + ax * u - ay * v, cy + ay * u + ax * v]);
   for (let i = 0; i < 4; i++) {
@@ -504,8 +678,8 @@ function chimney(t, cx, cy, ax, ay, hu, hv, y0, y1) {
 
 /** Typed scratch arrays reused for every tile; geometry() copies out exactly what the tile used. */
 class TileBuffer {
-  constructor() {
-    this.cap = 65536; this.icap = this.cap * 2; this.nv = this.ni = 0;
+  constructor(cap = 65536) {
+    this.cap = cap; this.icap = this.cap * 2; this.nv = this.ni = 0;
     this.pos = new Float32Array(this.cap * 3); this.wall = new Int16Array(this.cap * 4);
     this.nrm = new Uint32Array(this.cap); this.col = new Uint32Array(this.cap); this.fac = new Uint32Array(this.cap);
     this.idx = new Uint32Array(this.icap);
@@ -622,7 +796,11 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       return base * (1.0 + n * 0.2) * (1.0 - shade);
     }
     if (style == 11) return base * (1.0 + n * 0.06) * (1.0 - fLine(u, 0.6, 0.05, px.x) * 0.3);
-    return base * (1.0 + n * 0.14);
+    // Roofing felt: metre-wide strips, a repaired patch here and there, paler where puddles have dried.
+    float strip = fHash(vec2(floor(u), floor(v / 7.0) + seed * 40.0)) - 0.5;
+    float close = 1.0 - smoothstep(0.4, 1.5, px1);
+    float pool = smoothstep(0.56, 0.7, fNoise(vec2(u, v) * 0.11 + seed * 50.0));
+    return base * (1.0 + n * 0.14 + strip * 0.12 * close + pool * 0.16) * (1.0 - fLine(u, 1.0, 0.05, px.x) * 0.22);
   }
 
   int flags = int(vFac.w + 0.5);

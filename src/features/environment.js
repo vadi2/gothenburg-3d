@@ -12,6 +12,8 @@
 import { sunAt, paletteAt } from './sky-model.js';
 import { addLampGlow } from './sky-lamps.js';
 import { addRain } from './sky-rain.js';
+import { addWetGround } from './sky-wet.js';
+import { addWarmUp } from './sky-warm.js';
 import { addControls } from './sky-controls.js';
 
 const DEFAULT_TIME = 19.25; // golden hour in mid-August
@@ -140,9 +142,10 @@ export default {
     if (hh !== '') sky.setTime(parseFloat(hh) + parseFloat(mm) / 60);
     sky.rain = params.has('rain') && params.get('rain') !== '0' ? 1 : 0;
     apply();
-    addLampGlow(ctx);
+    const lamps = addLampGlow(ctx);
     addRain(ctx);
-    addControls(ctx);
+    const wet = addWetGround(ctx);
+    addControls(ctx, addWarmUp(ctx, lamps, wet));
 
     const meta = await ctx.load('meta');
     const [minx, miny, maxx, maxy] = meta.extent_m;

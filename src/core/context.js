@@ -2,18 +2,18 @@
 // through this object, so many agents can add features without editing each other's files.
 import * as THREE from 'three';
 import { Grid } from './spatial.js';
-import { pointInRing, ringBounds, distSqToSegment } from './geo.js';
+import { pointInRing, ringBounds, ringTester, distSqToSegment } from './geo.js';
+import { fetchLayer } from './layers.js';
 
-const LAYERS = ['meta', 'buildings', 'roads', 'water', 'landuse', 'furniture', 'places'];
+// Downloads that start immediately; keep in step with the preloads in index.html.
+// 'places' is fetched on first use.
+const LAYERS = ['meta', 'buildings', 'roads', 'water', 'landuse', 'furniture'];
 
 export function createContext({ renderer, scene, camera, onProgress }) {
   const t0 = performance.now();
   const fetches = {};
   // Start every download immediately; features await the ones they need.
-  for (const name of LAYERS) fetches[name] = fetch(`${import.meta.env.BASE_URL}data/${name}.json`).then((r) => {
-    if (!r.ok) throw new Error(`data/${name}.json: ${r.status}`);
-    return r.json();
-  });
+  for (const name of LAYERS) fetches[name] = fetchLayer(name);
 
   const updaters = [];
   const colliders = new Grid(40);
@@ -30,7 +30,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
 
     /** Load a data layer: 'meta' | 'buildings' | 'roads' | 'water' | 'landuse' | 'furniture' | 'places'. */
     load(name) {
-      if (!fetches[name]) fetches[name] = fetch(`${import.meta.env.BASE_URL}data/${name}.json`).then((r) => r.json());
+      if (!fetches[name]) fetches[name] = fetchLayer(name);
       return fetches[name];
     },
 
@@ -56,7 +56,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     blockedAt(x, z) {
       for (const c of colliders.at(x, z)) {
         if (x < c.minx || x > c.maxx || z < c.minz || z > c.maxz) continue;
-        if (!pointInRing(x, z, c.ring)) continue;
+        // The river has hundreds of corners and is asked about constantly: index big rings on first use.
+        if (c.ring.length > 96 ? !(c.inside ??= ringTester(c.ring))(x, z) : !pointInRing(x, z, c.ring)) continue;
         if (passFns.some((fn) => fn(x, z, c))) continue;
         return c;
       }

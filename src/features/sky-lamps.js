@@ -5,25 +5,27 @@ const REAL_LIGHTS = 2, REACH = 34; // m from the rider within which a lamp can b
 const CANDELA = 60;
 
 export function addLampGlow(ctx) {
-  let flat = null, group = null;
-  // A failed download is reported by the furniture feature; the lamps just stay dark.
-  ctx.load('furniture').then((d) => { flat = d.points.street_lamp; }, () => {});
+  let group = null;
   // Updates only run once every feature (terrain included) is ready, so ctx.heightAt is final here.
+  const prepare = () => {
+    // furniture.js sets ctx.lampHeads some time after the start, once it knows which way every lamp points.
+    if (!group && ctx.lampHeads?.length) { group = build(ctx.THREE, ctx, ctx.lampHeads); group.visible = false; }
+    return group;
+  };
   ctx.onUpdate(() => {
     const dark = ctx.sky.night > 0.05;
-    if (dark && !group && flat?.length) group = build(ctx.THREE, ctx, flat);
+    if (dark) prepare();
     if (group) group.visible = dark;
   });
+  return { prepare };
 }
 
-function build(THREE, ctx, flat) {
-  const n = flat.length / 2;
+function build(THREE, ctx, lights) {
+  const n = lights.length / 3;
   const heads = new Float32Array(n * 3), pools = new Float32Array(n * 3), slopes = new Float32Array(n * 2);
   for (let i = 0; i < n; i++) {
-    const x = flat[2 * i] / 10, z = -flat[2 * i + 1] / 10, y = ctx.heightAt(x, z);
-    // Same rotation as the lamp model in furniture.js, whose head sits 0.2 m off the pole.
-    const a = (i * 2.399) % (Math.PI * 2);
-    heads.set([x + 0.2 * Math.cos(a), y + 5.88, z - 0.2 * Math.sin(a)], 3 * i);
+    const x = lights[3 * i], z = lights[3 * i + 2], y = ctx.heightAt(x, z);
+    heads.set([x, lights[3 * i + 1] - 0.05, z], 3 * i);
     pools.set([x, y + 0.22, z], 3 * i);
     slopes[2 * i] = (ctx.heightAt(x + 4, z) - ctx.heightAt(x - 4, z)) / 8;
     slopes[2 * i + 1] = (ctx.heightAt(x, z + 4) - ctx.heightAt(x, z - 4)) / 8;
@@ -125,9 +127,9 @@ function addNearbyLights(THREE, ctx, group, heads) {
     lights.forEach((l, k) => {
       const c = near[k];
       l.intensity = c ? CANDELA * ctx.sky.night * Math.min(1, Math.max(0, limit - c.d) / 6) : 0;
-      if (c) { // a metre clear of the pole, or its top would burn out to white
-        const a = ((c.i / 3) * 2.399) % (Math.PI * 2);
-        l.position.set(heads[c.i] + Math.cos(a), heads[c.i + 1] - 0.5, heads[c.i + 2] - Math.sin(a));
+      if (c) { // a metre further out than the head, away from the pole, or its top would burn out to white
+        const a = ctx.lampDirs[c.i / 3];
+        l.position.set(heads[c.i] + Math.sin(a), heads[c.i + 1] - 0.5, heads[c.i + 2] + Math.cos(a));
       }
     });
   });
