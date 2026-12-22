@@ -47,7 +47,7 @@ export default {
     const pick = (a) => a[(rand() * a.length) | 0];
 
     // Trams and cars join ctx.blockedAt as moving colliders. To people only what stays put is solid:
-    // a passing car must not close a footpath for good. (Trams: see tramZone.)
+    // a passing car must not close a footpath for good. (Vehicles: see zoneAt.)
     const solidAt = (x, z) => { const hit = ctx.blockedAt(x, z); return hit && hit.kind !== 'tram' && hit.kind !== 'vehicle' ? hit : null; };
 
     // ---------- How busy is it here? (people per metre of footway)
@@ -442,33 +442,54 @@ export default {
       }
     }
 
-    // Trams: a zone is a car, or the stretch of track a moving tram is about to cover.
+    // Trams and cars: a zone is a vehicle, or the stretch a moving one is about to cover.
     const TRAM_ROOM = 2.15; // from the track's centre line to where people keep clear
+    const ZONE_CELL = 12, zoneGrid = new Map(); // cell -> { at: when it was filled, l: zones }
     const zones = [];
-    let zoneCount = 0;
-    function addZone(x, z, dx, dz, half, ahead) {
+    let zoneCount = 0, zonesAt = 0;
+    function addZone(x, z, dx, dz, half, room, ahead) {
       const o = zones[zoneCount] || (zones[zoneCount] = {});
       zoneCount++;
-      o.x = x; o.z = z; o.dx = dx; o.dz = dz; o.half = half; o.ahead = ahead;
-    }
-    function findTrams(fx, fz) {
-      zoneCount = 0;
-      for (const t of ctx.trams?.list || []) {
-        if (t.state === 'away' || Math.hypot(t.x - fx, t.z - fz) > RADIUS + KEEP) continue;
-        t.cars.forEach((c, i) => {
-          if (!c.visible || c.depth > 2) return;
-          addZone(c.x, c.z, c.dx, c.dz, 5.6, false);
-          if (i > 0) return;
-          const l = (1.5 + t.speed * 2.5) / 2; // 2.5 s of travel
-          addZone(c.x + c.dx * (5.6 + l), c.z + c.dz * (5.6 + l), c.dx, c.dz, l, true);
-        });
+      o.x = x; o.z = z; o.dx = dx; o.dz = dz; o.half = half; o.room = room; o.ahead = ahead;
+      const ex = Math.abs(dx) * half + Math.abs(dz) * room, ez = Math.abs(dz) * half + Math.abs(dx) * room;
+      for (let ix = Math.floor((x - ex) / ZONE_CELL); ix <= Math.floor((x + ex) / ZONE_CELL); ix++) for (let iz = Math.floor((z - ez) / ZONE_CELL); iz <= Math.floor((z + ez) / ZONE_CELL); iz++) {
+        const k = lkey(ix, iz);
+        let c = zoneGrid.get(k);
+        if (!c) zoneGrid.set(k, (c = { at: 0, l: [] }));
+        if (c.at !== zonesAt) { c.at = zonesAt; c.l.length = 0; }
+        c.l.push(o);
       }
     }
-    function tramZone(x, z, room) {
+    function findVehicles(fx, fz) {
+      zoneCount = 0; zonesAt = frame;
+      if (zoneGrid.size > 4000) zoneGrid.clear();
+      const far = (o) => Math.hypot(o.x - fx, o.z - fz) > RADIUS + KEEP;
+      for (const t of ctx.trams?.list || []) {
+        if (t.state === 'away' || far(t)) continue;
+        t.cars.forEach((c, i) => {
+          if (!c.visible || c.depth > 2) return;
+          addZone(c.x, c.z, c.dx, c.dz, 5.6, TRAM_ROOM, false);
+          if (i > 0) return;
+          const l = (1.5 + t.speed * 2.5) / 2; // 2.5 s of travel
+          addZone(c.x + c.dx * (5.6 + l), c.z + c.dz * (5.6 + l), c.dx, c.dz, l, TRAM_ROOM, true);
+        });
+      }
+      for (const v of ctx.traffic?.vehicles || []) {
+        if (v.gone || v.heading === null || far(v)) continue;
+        const dx = Math.sin(v.heading), dz = Math.cos(v.heading), half = v.type.length / 2 + 0.2, room = v.type.width / 2 + 0.4;
+        addZone(v.x, v.z, dx, dz, half, room, false);
+        if (v.speed < 0.3) continue; // standing still: walk past in front of it
+        const l = (0.5 + v.speed * 2.2) / 2;
+        addZone(v.x + dx * (half + l), v.z + dz * (half + l), dx, dz, l, room, true);
+      }
+    }
+    function zoneAt(x, z) {
+      const c = zoneGrid.get(lkey(Math.floor(x / ZONE_CELL), Math.floor(z / ZONE_CELL)));
+      if (!c || c.at !== zonesAt) return null;
       let found = null;
-      for (let i = 0; i < zoneCount; i++) {
-        const o = zones[i], rx = x - o.x, rz = z - o.z;
-        if (Math.abs(rx * o.dx + rz * o.dz) < o.half && Math.abs(rx * o.dz - rz * o.dx) < room) {
+      for (const o of c.l) {
+        const rx = x - o.x, rz = z - o.z;
+        if (Math.abs(rx * o.dx + rz * o.dz) < o.half && Math.abs(rx * o.dz - rz * o.dx) < o.room) {
           if (!o.ahead) return o;
           found = o;
         }
@@ -482,11 +503,11 @@ export default {
       let go = g.pause > 0 ? 0 : wet && !g.run ? g.speed * 1.15 : g.speed, zone = null;
       if (zoneCount && !g.fresh) {
         const ux = Math.sin(g.h), uz = Math.cos(g.h);
-        zone = tramZone(g.x, g.z, TRAM_ROOM);
+        zone = zoneAt(g.x, g.z);
         if (zone) {
-          // Caught on the track: finish crossing quickly, or (walking along it, standing) step off sideways below.
+          // Caught in its way: finish crossing quickly, or (walking along it, standing) step off sideways below.
           if (zone.ahead && go && Math.abs(ux * zone.dz - uz * zone.dx) > 0.5) { go = Math.max(2.6, g.speed); zone = null; }
-        } else if (go && tramZone(g.x + ux * (0.6 + g.v * 0.4), g.z + uz * (0.6 + g.v * 0.4), TRAM_ROOM)) go = 0; // let it pass
+        } else if (go && zoneAt(g.x + ux * (0.6 + g.v * 0.4), g.z + uz * (0.6 + g.v * 0.4))) go = 0; // let it pass
       }
       if (g.pause > 0) g.pause -= dt;
       g.v += (go - g.v) * Math.min(1, dt * 4);
@@ -550,7 +571,7 @@ export default {
       }
       if (zone) {
         const lat = (g.x - zone.x) * zone.dz - (g.z - zone.z) * zone.dx, base = (tx - zone.x) * zone.dz - (tz - zone.z) * zone.dx;
-        let push = (lat < 0 ? -1 : 1) * (TRAM_ROOM + 0.15) - base;
+        let push = (lat < 0 ? -1 : 1) * (zone.room + 0.15) - base;
         if (solidAt(tx + zone.dz * push, tz - zone.dx * push)) push = -push - 2 * base;
         wx = zone.dz * push; wz = -zone.dx * push; quick = 5;
       }
@@ -682,7 +703,7 @@ export default {
 
       cam.updateMatrixWorld();
       frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-      findTrams(fx, fz);
+      if (frame % 3 === 1) findVehicles(fx, fz);
       if (frame % 6 === 0) keepApart();
       near.n = far.n = 0;
       let out = 0;

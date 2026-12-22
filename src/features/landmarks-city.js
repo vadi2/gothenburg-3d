@@ -1,5 +1,5 @@
 // Landmarks B: hand-built low-poly models on the hills and squares — Skansen Kronan,
-// Masthuggskyrkan, Göteborgs domkyrka, Götaplatsen (Poseidon, the stairs, the art museum and Konsthallen),
+// Masthuggskyrkan, Göteborgs domkyrka, Götaplatsen (Poseidon, the stairs and the four halls around it),
 // the Gustaf II Adolf statue and a generic Ferris wheel.
 // Footprints are measured from Overture (see public/credits.html). Each site is modelled in a local frame
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
@@ -9,14 +9,14 @@ const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
   yellow: '#b8a37c', yellowDark: '#94805d', roofing: '#6f726e',
   brick: '#865145', brickDark: '#6d4339', tile: '#a8604a', copper: '#7fb8a2', ochre: '#e2cc88', trim: '#f1e8d0',
-  bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#5c93ad', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
+  bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#3f6f7c', spray: '#dfeaee', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
 };
 
 // Surface pattern per palette colour, drawn in the fragment shader (0 = plain): brick courses, stone blocks,
 // clay tiles, slate, seamed copper, plaster, planks, patinated bronze. From 9 up they only matter at night:
-// lit windows, the wheel's running lights, lit water, gilding.
+// lit windows, the wheel's running lights, lit water, gilding. 11 and 13 also move: ripples and falling water.
 const KIND = {
-  yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 8, bronzeDark: 8, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
+  yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 8, bronzeDark: 8, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 
@@ -41,8 +41,8 @@ export default {
     ctx.scene.add(group);
 
     const { buildings } = await ctx.load('buildings');
-    /** Remove the data building under (x, z); its true outline stays as our collider. */
-    const replace = (x, z) => {
+    /** Remove the data building under (x, z); its true outline stays as our collider unless it is not `solid`. */
+    const replace = (x, z, solid = true) => {
       const i = buildings.findIndex((b) => {
         const p = b.r[0];
         return Math.abs(p[0] / 10 - x) < 80 && Math.abs(-p[1] / 10 - z) < 80 && pointInRing(x, z, flatToXZArray(p));
@@ -50,7 +50,7 @@ export default {
       if (i < 0) { console.warn(`[landmarks-city] no building at ${x},${z}`); return null; }
       const [b] = buildings.splice(i, 1);
       const ring = flatToXZArray(b.r[0]);
-      ctx.addCollider(ring, 'building', b);
+      if (solid) ctx.addCollider(ring, 'building', b);
       return ring;
     };
 
@@ -109,6 +109,11 @@ export default {
     };
     const solid = (x, z, r, n) => { const c = circle(x, z, r, n); ctx.addCollider(c, 'landmark'); return c; };
 
+    const gCos = Math.cos(GOTA.rot), gSin = Math.sin(GOTA.rot);
+    const gotaWorld = (lx, lz) => [GOTA.x + lx * gCos + lz * gSin, GOTA.z - lx * gSin + lz * gCos];
+    const gotaLocal = (wx, wz) => [(wx - GOTA.x) * gCos - (wz - GOTA.z) * gSin, (wx - GOTA.x) * gSin + (wz - GOTA.z) * gCos];
+    const gotaRing = (flat) => Array.from({ length: flat.length / 2 }, (_, i) => gotaLocal(flat[2 * i], flat[2 * i + 1]));
+
     const skansen = SKANSEN.flat();
     site('Skansen Kronan', -681, 1246, 0, replace(-681, 1246) ?? skansen, buildSkansen);
     site('Masthuggskyrkan', -1736, 1130, -0.0745, replace(-1736, 1130) ?? circle(-1736, 1130, 15), buildMasthugg, (mean) => mean - 0.5);
@@ -119,6 +124,11 @@ export default {
     const museum = replace(840, 1180), hall = replace(765, 1190);
     replace(772.8, 1134); // a 12 x 3 m outline with a guessed height: a low stone podium, not a house in front of the museum
     site('Götaplatsen', GOTA.x, GOTA.z, GOTA.rot, museum ?? circle(GOTA.x, GOTA.z, 14), (p, drop) => buildGotaplatsen(p, drop, museum, hall, level), () => level);
+    replace(744, 1143, false); replace(787, 1103, false); // entrance canopies: rebuilt as roofs on columns
+    for (const [name, x, z, build] of [['Göteborgs konserthus', 703, 1165, buildConcertHall], ['Göteborgs stadsteater', 815, 1080, buildTheatre]]) {
+      const outline = replace(x, z);
+      if (outline) site(name, GOTA.x, GOTA.z, GOTA.rot, outline, (p, drop) => build(p, drop, gotaRing(outline)), () => Math.max(...[53, 63, 73].map((v) => ctx.heightAt(...gotaWorld((x < 760 ? 1 : -1) * 29, v)))) + 0.45);
+    }
     buildWheel(1458, 1353, 0.6435);
     ctx.stats.landmarksCity = group.children.length;
 
@@ -255,6 +265,10 @@ export default {
     function buildPoseidon(p, drop) {
       p.lathe([[5, -drop], [5, 0.75], [4.85, 0.85], [4.45, 0.85], [4.4, 0.3]], 24, C.granite, 0, 0, 0);
       p.cyl(4.42, 4.42, 0.05, 24, C.water, 0, 0.6, 0);
+      for (let i = 0; i < 14; i++) { // thin jets from the foot of the plinth into the basin
+        const a = ((i + 0.5) / 14) * Math.PI * 2, at = (t) => { const q = 1.75 + 1.95 * t; return [Math.cos(a) * q, 0.62 + 4.4 * t * (1 - t) + 0.28 * (1 - t), Math.sin(a) * q]; };
+        for (let k = 0; k < 6; k++) p.limb(at(k / 6), at((k + 1) / 6), 0.03 + k * 0.006, 0.036 + k * 0.006, C.spray, 4);
+      }
       p.cyl(1.35, 1.7, 1.5 + drop, 12, C.graniteDark, 0, (1.5 - drop) / 2, 0);
       p.cyl(1.5, 1.4, 0.3, 12, C.granite, 0, 1.6, 0);
       const f = p.figure(3.85, 0, 1.75, 0, C.bronze); // ~7 m tall, body units ~1.8 m
@@ -283,11 +297,8 @@ export default {
 
     // ---------------------------------------------------------------- Götaplatsen: stairs, art museum, Konsthallen
     function buildGotaplatsen(p, drop, museum, hall, level) {
-      const { x, z, rot, half } = GOTA, cos = Math.cos(rot), sin = Math.sin(rot);
-      const world = (lx, lz) => [x + lx * cos + lz * sin, z - lx * sin + lz * cos];
-      const local = (wx, wz) => [(wx - x) * cos - (wz - z) * sin, (wx - x) * sin + (wz - z) * cos];
-      const ringOf = (flat) => Array.from({ length: flat.length / 2 }, (_, i) => local(flat[2 * i], flat[2 * i + 1]));
-      const terrain = ctx.terrain?.heightAt ?? (() => 0), ground = (lx, lz) => terrain(...world(lx, lz)) - level;
+      const { half } = GOTA;
+      const terrain = ctx.terrain?.heightAt ?? (() => 0), ground = (lx, lz) => terrain(...gotaWorld(lx, lz)) - level;
       const stair = (lz) => { // height of the slope under the step noses
         let i = 1;
         while (i < STAIR.length - 1 && lz > STAIR[i][0]) i++;
@@ -318,7 +329,7 @@ export default {
             quad(P(0, 1, y1), P(1, 1, y1), P(1, -1, y1), P(0, -1, y1), hex);
             quad(P(0, -1, y0), P(0, 1, y0), P(0, 1, y1), P(0, -1, y1), hex); quad(P(1, 1, y0b), P(1, -1, y0b), P(1, -1, y1), P(1, 1, y1), hex);
           }
-          ctx.addCollider(Float64Array.from([[ax + ox, az + oz], [bx + ox, bz + oz], [bx - ox, bz - oz], [ax - ox, az - oz]].flatMap(([u, v]) => world(u, v))), 'landmark');
+          ctx.addCollider(Float64Array.from([[ax + ox, az + oz], [bx + ox, bz + oz], [bx - ox, bz - oz], [ax - ox, az - oz]].flatMap(([u, v]) => gotaWorld(u, v))), 'landmark');
         }
       };
       const along = (s, z0, z1) => [z0, ...STAIR.map((v) => v[0]).filter((v) => v > z0 && v < z1), z1].map((v) => [s * (half + 0.25), v, Math.max(stair(v), ground(s * (half + 0.6), v) + 0.1) + 0.85]);
@@ -329,28 +340,15 @@ export default {
         const y = Math.max(stair(41.4), ground(s * (half + 0.6), 41.4)) + 1.25;
         p.block(s * (half + 0.25) - 0.6, s * (half + 0.25) + 0.6, foot, y, 40.8, 42, C.granite); p.block(s * (half + 0.25) - 0.72, s * (half + 0.25) + 0.72, y, y + 0.2, 40.68, 42.12, C.graniteDark);
       }
-      const podium = [[769.2, 1139.2], [767.3, 1137.1], [776.4, 1128.9], [778.3, 1130.9]].map((v) => local(...v)), py = ground(...podium[0]);
+      const podium = [[769.2, 1139.2], [767.3, 1137.1], [776.4, 1128.9], [778.3, 1130.9]].map((v) => gotaLocal(...v)), py = ground(...podium[0]);
       p.prism(podium, py - 1.5, py + 1.1, C.granite, C.graniteDark);
 
       // Yellow-brick halls on the true outlines, nearly without windows: the galleries are lit from the roof.
-      const strips = (ring, y0, y1) => ring.forEach((a, i) => {
-        const b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(l / 4.6);
-        if (n < 2) return;
-        const [ux, uz] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], turn = new THREE.Matrix4().makeRotationY(Math.atan2(-uz, ux));
-        for (let k = 1; k < n; k++) p.add(new THREE.BoxGeometry(0.9, y1 - y0, 0.7), C.yellow, turn.clone().setPosition(a[0] + ux * (l * k) / n, (y0 + y1) / 2, a[1] + uz * (l * k) / n));
-      });
-      const hallBlock = (ring, top) => {
-        p.prism(p.grow(ring, 0.15), -drop, 0.7, C.graniteDark, C.graniteDark);
-        p.prism(ring, 0.7, top, C.yellow, C.roofing);
-        strips(ring, 0.7, top - 1.6);
-        p.prism(p.grow(ring, 0.25), top - 1.6, top - 1.25, C.yellowDark, C.yellowDark);
-        p.prism(p.grow(ring, 0.3), top - 0.1, top + 0.45, C.granite, C.roofing);
-      };
-      if (hall) hallBlock(ringOf(hall), 9);
+      if (hall) p.hall(gotaRing(hall), -drop, 9);
       if (!museum) return;
       // The arcade fills the recess between the wings: push that wall back to make room for the loggia.
-      const ring = ringOf(museum).map(([a, b]) => (Math.abs(b) < 0.8 && Math.abs(a) < 16 ? [a, b - 3.4] : [a, b]));
-      hallBlock(ring, 13.6);
+      const ring = gotaRing(museum).map(([a, b]) => (Math.abs(b) < 0.8 && Math.abs(a) < 16 ? [a, b - 3.4] : [a, b]));
+      p.hall(ring, -drop, 13.6);
       const xs = ring.filter(([a, b]) => Math.abs(b + 3.4) < 0.8 && Math.abs(a) < 16).map((v) => v[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), bay = (x1 - x0) / 7;
       const face = new THREE.Shape([[x0, 0], [x1, 0], [x1, 17.6], [x0, 17.6]].map((v) => new THREE.Vector2(...v)));
       for (let i = 0; i < 7; i++) {
@@ -375,14 +373,45 @@ export default {
         if (raise.done) return;
         raise.done = true;
         ctx.setHeightFn((wx, wz) => {
-          const h = terrain(wx, wz), dx = wx - x, dz = wz - z;
-          if (dx * dx + dz * dz > 2300) return h;
-          const lx = dx * cos - dz * sin, lz = dx * sin + dz * cos;
+          const h = terrain(wx, wz), [lx, lz] = gotaLocal(wx, wz);
           if (lz < -0.2 || lz > 41.4) return h;
           if (Math.abs(lx) <= half) return Math.max(h, level + stair(lz));
           return lx > -half - run && lx < 0 && lz > SIDE.z0 && lz < SIDE.z1 ? Math.max(h, level + sideY(-half - lx)) : h;
         });
       });
+    }
+
+    // The square's two sides. `s` = -1 when the front faces -x. Canopies stand where the data has a "roof" outline.
+    function portico(p, s, x, z0, z1, depth, columns, hex) {
+      const mid = (z0 + z1) / 2, w = z1 - z0;
+      p.steps(x, mid, s, 0, w, 0, depth);
+      p.block(Math.min(x, x + s * depth), Math.max(x, x + s * depth), 3.55, 4, z0, z1, C.trim);
+      p.block(Math.min(x, x + s * (depth + 0.15)), Math.max(x, x + s * (depth + 0.15)), 4, 4.15, z0 - 0.15, z1 + 0.15, C.graniteDark);
+      for (let i = 0; i < columns; i++) p.cyl(0.24, 0.27, 3.55, 12, hex, x + s * (depth - 0.55), 1.775, z0 + 0.7 + ((w - 1.4) * i) / (columns - 1));
+      const n = Math.floor(w / 3.3);
+      for (let i = 0; i < n; i++) p.window(x, z0 + (w * (i + 0.5)) / n, s, 0, 0, 2.3, 2.9, false, i % 2 ? C.wood : C.glass, 0.08, C.graniteDark, i % 2 ? 0 : 1);
+    }
+    function buildConcertHall(p, drop, ring) {
+      p.hall(ring, -drop, 14.5, (x, z) => x < 33 || z > 87);
+      p.block(47, 112, 14.5, 19, 55, 83, C.yellow); p.block(46.7, 112.3, 18.6, 19.2, 54.7, 83.3, C.granite); // the auditorium
+      portico(p, -1, 32.1, 50.5, 73.8, 4.1, 9, C.steel);
+      // Tall window fronts towards Poseidon, set in a pale stone frame, and round the corner to the street.
+      p.block(31.75, 32.2, 4.9, 12.7, 51.4, 87, C.trim);
+      for (let i = 0; i < 11; i++) p.window(31.75, 53.1 + i * 3.21, -1, 0, 5.4, 2.2, 6.8, false, C.glass, 0.06, C.trim, 4);
+      for (let i = 0; i < 5; i++) p.window(36.5 + i * 3.6, 88.45, 0, 1, 5.4, 2.2, 6.8, false, C.glass, 0.06, C.trim, 4);
+      for (let i = 0; i < 9; i++) for (const y of [4.2, 8.4]) p.window(60 + i * 6.4, 88.45, 0, 1, y, 1.5, 2, false, C.glass, 0.06, C.granite, 1);
+    }
+    function buildTheatre(p, drop, ring) {
+      p.hall(ring, -drop, 15, (x, z) => x > -48 || z > 87);
+      p.block(-88, -52, 15, 18, 54, 84, C.yellow); p.block(-88.3, -51.7, 17.6, 18.2, 53.7, 84.3, C.granite); // the house
+      p.block(-94, -76, 15, 26, 55, 84, C.yellow); p.block(-94.3, -75.7, 25.5, 26.2, 54.7, 84.3, C.granite); // fly tower over the stage
+      portico(p, 1, -31.35, 52.3, 76.8, 4.7, 8, C.trim);
+      for (let i = 0; i < 7; i++) p.window(-31.35, 53.4 + i * 5.2, 1, 0, 5.6, 2.5, 5.6, false, C.glass, 0.06, C.trim, 4);
+      for (let i = 0; i < 8; i++) p.box(0.5, 8, 1.1, C.trim, -31.2, 8.8, 50.8 + i * 5.2); // flat pilasters
+      p.block(-31.4, -30.8, 12.6, 13.3, 49.9, 88.1, C.trim);
+      for (let i = 0; i < 4; i++) p.window(-35 - i * 3.6, 88.5, 0, 1, 5.6, 1.9, 5.6, false, C.glass, 0.06, C.trim, 4);
+      for (let i = 0; i < 4; i++) p.window(-35 - i * 3.6, 49.5, 0, -1, 5.6, 1.9, 5.6, false, C.glass, 0.06, C.trim, 4);
+      for (let i = 0; i < 6; i++) for (const y of [2, 6, 10]) p.window(-52 - i * 3.4, 87.5, 0, 1, y, 1.4, 1.9, false, C.glass, 0.06, C.granite, 1);
     }
 
     // ---------------------------------------------------------------- Gustaf II Adolf
@@ -392,6 +421,10 @@ export default {
       p.cyl(1.15, 1.3, 2.9, 8, C.graniteDark, 0, 2.2, 0);
       p.cyl(1.4, 1.15, 0.35, 8, C.granite, 0, 3.8, 0);
       p.box(1.0, 0.9, 0.06, C.bronzeDark, 0, 2.3, 1.17);
+      for (const [y, words] of [[2.56, [0.5]], [2.39, [0.12, 0.42]], [2.22, [0.3, 0.2, 0.18]], [2.05, [0.36]]]) { // raised lettering, too small to read
+        let x = -(words.reduce((n, w) => n + w, 0.07 * (words.length - 1))) / 2;
+        for (const w of words) { for (let l = 0.02; l < w; l += 0.045) p.box(0.026, 0.07 + 0.02 * ((l * 700) % 2 | 0), 0.02, C.gold, x + l, y, 1.2); x += w + 0.07; }
+      }
       const f = p.figure(1.85, 0, 3.97, 0, C.bronzeDark);
       for (const s of [-1, 1]) {
         const z = s > 0 ? 0.12 : 0;
@@ -474,10 +507,10 @@ export default {
 
 /** Lambert plus procedural masonry and roofing. Patterns fade out before they get smaller than a pixel. */
 function surfaceMaterial(THREE, sky) {
-  const night = sky?.night ?? { value: 0 }, time = sky?.time ?? { value: 0 };
+  const zero = { value: 0 }, night = sky?.night ?? zero, time = sky?.time ?? zero, rain = sky?.rain ?? zero, horizon = sky?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide });
   mat.onBeforeCompile = (s) => {
-    s.uniforms.uNight = night; s.uniforms.uClock = time;
+    s.uniforms.uNight = night; s.uniforms.uClock = time; s.uniforms.uRain = rain; s.uniforms.uHorizon = horizon;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aKind;\nvarying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -488,14 +521,16 @@ function surfaceMaterial(THREE, sky) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${SURFACE_PARS}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = surface(diffuseColor.rgb);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (uNight > 0.0) totalEmissiveRadiance += uNight * nightLight(diffuseColor.rgb);');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (uNight > 0.0) totalEmissiveRadiance += uNight * nightLight(diffuseColor.rgb);')
+      .replace('#include <opaque_fragment>', 'outgoingLight = wetLook(outgoingLight, normal, normalize(vViewPosition), (normal * mat3(viewMatrix)).y);\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey = () => 'landmarks-city-surface';
   return mat;
 }
 
 const SURFACE_PARS = /* glsl */ `
-uniform float uNight, uClock;
+uniform float uNight, uClock, uRain;
+uniform vec3 uHorizon;
 varying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind;
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
@@ -515,6 +550,7 @@ vec3 sBlocks(vec3 c, vec2 p, vec2 size, float joint, float vary, vec3 mortar, ve
 }
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
+  if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 5.0 - uClock * 9.0)) > 0.62) discard; // broken-up jets
   if (k == 0 || k > 8) return c;
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
@@ -527,6 +563,19 @@ vec3 surface(vec3 c) {
   if (k == 8) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
   return c;
 }
+// Water mirrors the sky more the lower you look. In rain stone darkens, and level stone shines.
+vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
+  int k = int(vKind + 0.5);
+  float facing = clamp(dot(n, v), 0.0, 1.0), glance = pow(1.0 - facing, 4.0);
+  if (k == 11) {
+    float d = length(vSpot.xz), t = uClock;
+    float w = sin((d - 3.7) * 16.0 - t * 5.0) * exp(-abs(d - 3.7) * 1.6) + 1.3 * (sNoise(vSpot.xz * 2.6 + t * 0.7) + sNoise(vSpot.zx * 4.1 - t * 0.9) - 1.0);
+    return mix(c * (1.0 + 0.25 * w), pow(uHorizon, vec3(2.2)), clamp(0.1 + 0.6 * glance + 0.16 * w, 0.0, 0.8) * (1.0 - 0.8 * uNight));
+  }
+  if (uRain <= 0.0 || k == 9 || k > 10) return c;
+  float level = smoothstep(0.6, 0.95, up);
+  return c * mix(1.0, mix(0.86, 0.62, level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.04 + 0.5 * glance);
+}
 // After dark: floodlights at the foot of the walls, lit windows, and lights running round the wheel.
 vec3 nightLight(vec3 c) {
   int k = int(vKind + 0.5);
@@ -538,6 +587,7 @@ vec3 nightLight(vec3 c) {
     return 0.9 * mix(vec3(1.0, 0.7, 0.35), h * h, 0.85);
   }
   if (k == 11) return vec3(0.03, 0.22, 0.27);
+  if (k == 13) return vec3(0.35, 0.5, 0.52);
   float reach = 0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0);
   return c * (k == 12 ? vec3(0.9, 0.7, 0.45) : (k == 8 ? vec3(0.62, 0.58, 0.48) : vec3(0.9, 0.62, 0.34)) * reach * vWall);
 }
@@ -605,6 +655,22 @@ function createKit(THREE) {
           for (const v of up ? [a, b, c] : [a, c, b]) t.push(v[0], y1, v[1]);
         }
         p.tris(w, hex); p.tris(t, topHex);
+      },
+      /** Big flat-roofed brick hall: stone plinth down to y0, shallow brick strips, string course and coping. No strips where `bare(x, z)`. */
+      hall(ring, y0, top, bare = () => false) {
+        p.prism(p.grow(ring, 0.15), y0, 0.7, C.graniteDark, C.graniteDark);
+        p.prism(ring, 0.7, top, C.yellow, C.roofing);
+        ring.forEach((a, i) => {
+          const b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(l / 4.6);
+          if (n < 2) return;
+          const ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, turn = new THREE.Matrix4().makeRotationY(Math.atan2(-uz, ux));
+          for (let k = 1; k < n; k++) {
+            const x = a[0] + ux * (l * k) / n, z = a[1] + uz * (l * k) / n;
+            if (!bare(x, z)) p.add(new THREE.BoxGeometry(0.9, top - 2.3, 0.7), C.yellow, turn.clone().setPosition(x, (top - 0.9) / 2, z));
+          }
+        });
+        p.prism(p.grow(ring, 0.25), top - 1.6, top - 1.25, C.yellowDark, C.yellowDark);
+        p.prism(p.grow(ring, 0.3), top - 0.1, top + 0.45, C.granite, C.roofing);
       },
       /** The ring moved outward by d metres, for plinths and cornices. */
       grow(ring, d) {
