@@ -1,40 +1,198 @@
-// Street lamps and benches as instanced meshes, placed from open data.
+// Street lamps and benches, placed from open data and turned towards the street or path they serve.
+//
+// Three kinds of lamp: tall and short ones with an arm over the carriageway, and lanterns along
+// paths and in parks. Positions are worked out in slices after `ready`; meshes are built per tile
+// when the camera first comes near, because neither lamps nor benches are visible from far away.
+import { hash01 } from '../core/geo.js';
+import { streetIndex, along, slice, CARS, M_ALL, MAJOR } from './street-index.js';
+import { model, box, cyl } from './street-models.js';
+
+const TILE = 250;                          // m
+const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
+const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3;
+const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1]]; // arm length, height of the light
+const WOOD = ['#8a5a34', '#7a4d2c', '#97683f', '#3f6248'];
+
 export default {
   name: 'furniture',
   order: 40,
   async init(ctx) {
-    const { THREE } = ctx;
-    const { points } = await ctx.load('furniture');
-    const dummy = new THREE.Object3D();
-
-    function instance(geo, mat, flat, setup) {
-      if (!flat?.length) return null;
-      const n = flat.length / 2;
-      const im = new THREE.InstancedMesh(geo, mat, n);
-      for (let i = 0; i < n; i++) {
-        const x = flat[2 * i] / 10, z = -flat[2 * i + 1] / 10;
-        dummy.position.set(x, ctx.heightAt(x, z), z);
-        dummy.rotation.set(0, (i * 2.399) % (Math.PI * 2), 0);
-        setup?.(dummy, i);
-        dummy.updateMatrix();
-        im.setMatrixAt(i, dummy.matrix);
-      }
-      im.castShadow = true;
-      ctx.scene.add(im);
-      return im;
-    }
-
-    // Lamp: thin pole + small head.
-    const pole = new THREE.CylinderGeometry(0.06, 0.09, 6, 6).translate(0, 3, 0);
-    const head = new THREE.BoxGeometry(0.5, 0.18, 0.3).translate(0.2, 6, 0);
-    const lamp = mergeGeos(THREE, [pole, head]);
-    instance(lamp, new THREE.MeshLambertMaterial({ color: '#3b4046' }), points.street_lamp);
-
-    const bench = new THREE.BoxGeometry(1.8, 0.45, 0.5).translate(0, 0.45, 0);
-    instance(bench, new THREE.MeshLambertMaterial({ color: '#6b4f35' }), points.bench);
+    const [{ points }, { segments }] = await Promise.all([ctx.load('furniture'), ctx.load('roads')]);
     ctx.stats.lamps = (points.street_lamp?.length || 0) / 2;
+
+    const group = new ctx.THREE.Group();
+    group.name = 'furniture';
+    ctx.scene.add(group);
+
+    let tiles = null;
+    let work = (function* () {
+      const streets = yield* streetIndex(ctx, segments);
+      const lamps = yield* placeLamps(ctx, points.street_lamp || [], streets);
+      /** For the glow at night: x, y, z of every light, y being the height above sea level. */
+      ctx.lampHeads = lamps.heads; ctx.lampDirs = lamps.dirs;
+      const benches = yield* placeBenches(ctx, points.bench || [], streets);
+      tiles = createTiles(ctx, group, [...lamps.items, ...benches]);
+    })();
+
+    ctx.onUpdate((dt) => {
+      if (work) {
+        const t0 = performance.now();
+        try {
+          while (work && performance.now() - t0 < slice(dt)) if (work.next().done) work = null;
+        } catch (err) {
+          console.error('[feature furniture]', err);
+          work = null;
+        }
+      }
+      tiles?.update(ctx.camera.position);
+    });
   },
 };
+
+/** Foot of the perpendicular on piece p: position, unit vector from there towards x,z, and distance. */
+function beside(p, x, z) {
+  const t = along(p, x, z), cx = p.ax + p.ux * t, cz = p.az + p.uz * t;
+  const side = (x - cx) * -p.uz + (z - cz) * p.ux >= 0 ? 1 : -1;
+  return { cx, cz, nx: -p.uz * side, nz: p.ux * side };
+}
+
+function* placeLamps(ctx, flat, streets) {
+  const n = flat.length / 2, heads = new Float32Array(n * 3), dirs = new Float32Array(n), items = [];
+  for (let i = 0; i < n; i++) {
+    if (i % 100 === 99) yield;
+    let x = flat[2 * i] / 10, z = -flat[2 * i + 1] / 10, rot = 0, kind = LANTERN;
+    const p = streets.nearest(x, z, 14, CARS);
+    if (p) {
+      const { cx, cz, nx, nz } = beside(p, x, z);
+      // Mapped streets are wider than drawn here or the other way round: keep the pole off the asphalt.
+      if (streets.covering(x, z, CARS)) {
+        const o = [0.5, 1.1].find((d) => !streets.covering(cx + nx * (p.hw + d), cz + nz * (p.hw + d), M_ALL) && !ctx.blockedAt(cx + nx * (p.hw + d), cz + nz * (p.hw + d)));
+        if (o !== undefined) { x = cx + nx * (p.hw + o); z = cz + nz * (p.hw + o); }
+      }
+      kind = p.kind === MAJOR && p.hw >= 4 ? TALL : SHORT;
+      rot = Math.atan2(-nx, -nz); // models point to +z
+    }
+    const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z);
+    heads[3 * i] = x + Math.sin(rot) * arm; heads[3 * i + 1] = y + h; heads[3 * i + 2] = z + Math.cos(rot) * arm;
+    dirs[i] = rot;
+    items.push({ kind, x, y, z, rot });
+  }
+  return { heads, dirs, items };
+}
+
+function* placeBenches(ctx, flat, streets) {
+  const items = [], PAINTS = WOOD.map((c) => new ctx.THREE.Color(c));
+  const free = (x, z) => !ctx.blockedAt(x, z) && !streets.covering(x, z, M_ALL);
+  for (let i = 0; i < flat.length; i += 2) {
+    if (i % 40 === 38) yield;
+    let x = flat[i] / 10, z = -flat[i + 1] / 10;
+    let rot = hash01(i) * Math.PI * 2;
+    const street = streets.covering(x, z, M_ALL);
+    const r = street ? null : ctx.nearestRoad(x, z, 12, (s) => s.cls !== 'steps');
+    if (street) {
+      // On the carriageway or the track: move to the pavement beside it.
+      const { cx, cz, nx, nz } = beside(street, x, z);
+      const o = [1.1, 1.7, 2.5].find((d) => free(cx + nx * (street.hw + d), cz + nz * (street.hw + d)));
+      if (o === undefined) continue;
+      x = cx + nx * (street.hw + o); z = cz + nz * (street.hw + o);
+      rot = Math.atan2(-nx, -nz);
+    } else if (r && r.dist > 0.05) {
+      const nx = (x - r.x) / r.dist, nz = (z - r.z) / r.dist, edge = r.seg.width / 2 + 0.35;
+      rot = Math.atan2(-nx, -nz);
+      // In the middle of a narrow path: step back to its edge.
+      if (r.dist < edge && r.seg.width < 4) {
+        const ex = r.x + nx * edge, ez = r.z + nz * edge;
+        if (free(ex, ez)) { x = ex; z = ez; }
+      }
+    }
+    items.push({ kind: BENCH, x, y: ctx.heightAt(x, z), z, rot, color: PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
+  }
+  return items;
+}
+
+function createTiles(ctx, group, items) {
+  const { THREE } = ctx;
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const geos = [lampGeo(THREE, ...HEAD[TALL]), lampGeo(THREE, ...HEAD[SHORT]), lanternGeo(THREE), benchGeo(THREE)];
+  const tiles = new Map();
+  for (const it of items) {
+    const ix = Math.floor(it.x / TILE), iz = Math.floor(it.z / TILE), k = `${ix},${iz}`;
+    let t = tiles.get(k);
+    if (!t) tiles.set(k, (t = { x: (ix + 0.5) * TILE, y: it.y, z: (iz + 0.5) * TILE, kinds: [[], [], [], []], meshes: null }));
+    t.kinds[it.kind].push(it);
+  }
+  const list = [...tiles.values()], o = new THREE.Object3D();
+
+  function build(t) {
+    t.meshes = t.kinds.map((its, kind) => {
+      if (!its.length) return null;
+      const m = new THREE.InstancedMesh(geos[kind], mat, its.length);
+      its.forEach((it, i) => {
+        o.position.set(it.x, it.y, it.z);
+        o.rotation.y = it.rot;
+        o.updateMatrix();
+        m.setMatrixAt(i, o.matrix);
+        if (it.color) m.setColorAt(i, it.color);
+      });
+      m.castShadow = true;
+      m.computeBoundingSphere();
+      group.add(m);
+      return m;
+    });
+  }
+
+  let lx = Infinity, ly = 0, lz = 0;
+  return {
+    update({ x, y, z }) {
+      if ((x - lx) ** 2 + (y - ly) ** 2 + (z - lz) ** 2 < 25) return;
+      let built = 0;
+      for (const t of list) {
+        const d = Math.hypot(Math.max(0, Math.abs(t.x - x) - TILE / 2), y - t.y, Math.max(0, Math.abs(t.z - z) - TILE / 2));
+        if (!t.meshes) {
+          if (d > LAMP_VIEW || built++) continue; // one new tile per frame
+          build(t);
+        }
+        t.meshes.forEach((m, kind) => { if (m) m.visible = d < (kind === BENCH ? BENCH_VIEW : LAMP_VIEW); });
+      }
+      if (built < 2) { lx = x; ly = y; lz = z; } // otherwise go on with the rest next frame
+    },
+  };
+}
+
+// ---------- Models. Fronts face +z, origin on the ground.
+const STEEL = '#7b8287', IRON = '#2c3431', LENS = '#f3ead2';
+const tube = (T, r0, r1, h, n, y) => new T.CylinderGeometry(r0, r1, h, n, 1, true).translate(0, y, 0);
+
+function lampGeo(T, arm, h) {
+  return model(T, [
+    [tube(T, 0.06, 0.1, h, 5, h / 2), STEEL],
+    [box(T, 0.05, 0.05, arm, 0, h + 0.02, arm / 2), STEEL],
+    [box(T, 0.26, 0.1, 0.62, 0, h + 0.06, arm), '#565d62'],
+    [new T.PlaneGeometry(0.2, 0.5).rotateX(Math.PI / 2).translate(0, h, arm), LENS],
+  ]);
+}
+
+function lanternGeo(T) {
+  return model(T, [
+    [tube(T, 0.05, 0.08, 3.85, 5, 1.925), IRON],
+    [tube(T, 0.2, 0.12, 0.42, 6, 4.06), LENS],
+    [new T.ConeGeometry(0.3, 0.18, 6, 1, true).translate(0, 4.36, 0), IRON],
+    [new T.CircleGeometry(0.3, 6).rotateX(Math.PI / 2).translate(0, 4.27, 0), IRON],
+  ]);
+}
+
+function benchGeo(T) {
+  const parts = [];
+  // White slats take the instance colour, the iron frame stays dark.
+  for (const z of [-0.15, 0.02, 0.19]) parts.push([box(T, 1.8, 0.045, 0.14, 0, 0.45, z), '#ffffff']);
+  for (const [y, z] of [[0.64, -0.265], [0.82, -0.31]]) parts.push([new T.BoxGeometry(1.8, 0.13, 0.04).rotateX(-0.2).translate(0, y, z), '#ffffff']);
+  for (const x of [-0.72, 0.72]) {
+    parts.push([box(T, 0.05, 0.43, 0.05, x, 0.215, 0.2), IRON]);
+    parts.push([new T.BoxGeometry(0.05, 0.92, 0.05).rotateX(-0.2).translate(x, 0.45, -0.255), IRON]);
+    parts.push([box(T, 0.05, 0.04, 0.46, x, 0.41, -0.01), IRON]);
+  }
+  return model(T, parts);
+}
 
 export function mergeGeos(THREE, geos) {
   const pos = [], nor = [];
