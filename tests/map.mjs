@@ -82,6 +82,9 @@ async function touching() {
   const { page, errors, state, spot, wait } = await open('ride&x=0&z=0', { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
   await page.locator('#minimap').tap(); await wait();
   check('a tap on the minimap opens it', (await state()).open);
+  const north = page.locator('[data-do=north]');
+  await north.tap(); await wait();
+  check('the N button keeps north up', await north.getAttribute('aria-pressed') === 'true' && (await state()).open);
   const cdp = await page.context().newCDPSession(page);
   const touch = (type, ...pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
   const a = await state();

@@ -16,10 +16,11 @@ const HTML = `
     <button type="button" data-do="in" title="Zoom in (+)" aria-label="Zoom in">+</button>
     <button type="button" data-do="out" title="Zoom out (−)" aria-label="Zoom out">−</button>
     <button type="button" data-do="me" title="Back to where I am (0)" aria-label="Show where I am">➤</button>
+    <button type="button" data-do="north" title="Small map: north up (N)" aria-label="Keep north up on the small map" aria-pressed="false">N</button>
   </div>`;
 
-/** where(): { x, z, heading } to mark as "you". */
-export function createFullMap(ctx, map, where) {
+/** where(): { x, z, heading } to mark as "you". toggleNorth(): flips the minimap, which answers with setNorth(). */
+export function createFullMap(ctx, map, where, toggleNorth) {
   const root = Object.assign(document.createElement('div'), { id: 'map-view', hidden: true, innerHTML: HTML });
   root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Map of Göteborg');
   document.body.append(root);
@@ -93,6 +94,7 @@ export function createFullMap(ctx, map, where) {
     else if (e.key === '+' || e.key === '=') zoom(1.4);
     else if (e.key === '-') zoom(1 / 1.4);
     else if (e.key === '0') centreOnMe();
+    else if (e.code === 'KeyN' && !e.repeat) toggleNorth();
   }, true);
   root.addEventListener('wheel', (e) => {
     e.preventDefault(); e.stopPropagation();
@@ -123,6 +125,7 @@ export function createFullMap(ctx, map, where) {
     else if (what === 'in') zoom(1.6);
     else if (what === 'out') zoom(1 / 1.6);
     else if (what === 'me') centreOnMe();
+    else if (what === 'north') toggleNorth();
     e.target.closest('button')?.blur();
   });
   addEventListener('resize', () => { if (open) resize(); });
@@ -169,6 +172,7 @@ export function createFullMap(ctx, map, where) {
     toggle: () => show(!open),
     get open() { return open; },
     view,
+    setNorth(on) { root.querySelector('[data-do=north]').setAttribute('aria-pressed', String(on)); },
     /** Call every frame. */
     update() {
       if (!open) return;

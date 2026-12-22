@@ -22,7 +22,7 @@ export default {
     const districts = DISTRICTS.map(([name, flat]) => ({ name, ring: flat, ...ringBounds(flat) }));
     let northUp = false, zoom = 1, sinceDraw = Infinity, sinceDistrict = Infinity, wasFlying = true;
 
-    const toggle = () => { northUp = !northUp; sinceDraw = Infinity; };
+    const toggle = () => { northUp = !northUp; sinceDraw = Infinity; full.setNorth(northUp); };
     addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.code === 'KeyN' && !e.repeat) toggle();
@@ -41,7 +41,7 @@ export default {
 
     /** What the map shows; also read by tests. */
     const state = (ctx.minimap = { x: 0, z: 0, heading: 0, radius: RADII[zoom], district: '' });
-    const full = createFullMap(ctx, map, () => state);
+    const full = createFullMap(ctx, map, () => state, toggle);
     state.full = full;
     const dir = new ctx.THREE.Vector3();
 

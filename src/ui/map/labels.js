@@ -7,14 +7,14 @@ import { PLACES } from './places.js';
 
 export const FONT = { street: '600 11px system-ui, sans-serif', place: '700 12px system-ui, sans-serif', district: '700 13px system-ui, sans-serif' };
 export const ICON_R = 10;    // px
-const BEND = 5;              // metres a street may stray from its label's straight line
+const BEND = 5, MINI_BEND = 14; // metres a street may stray from its label's straight line; the small map is less picky
 const REPEAT = 260;          // px between two labels of the same street
 const MIN_RUN = 30;          // metres
 
 /** measure(text, font) -> px */
 export function createLabeller(city, measure) {
   const { xz, ringAt, shapeAt, kind, names, nameOf } = city;
-  const runs = [];           // straight stretches: { name, x, z, dx, dz, len, rank }
+  const runs = [], miniRuns = []; // straight stretches: { name, x, z, dx, dz, len, rank }
   const byName = new Map();
   for (let s = 0; s < kind.length; s++) if (nameOf[s]) byName.get(nameOf[s])?.push(s) ?? byName.set(nameOf[s], [s]);
 
@@ -48,16 +48,16 @@ export function createLabeller(city, measure) {
       line.used = true;
       const pts = grow(grow([...line.pts]).reverse());
       const k = KINDS[kind[line.s]], rank = k === 'main' ? 0 : k === 'road' ? 1 : 2;
-      for (let a = 0; a < pts.length - 1;) {
+      for (const [into, bend] of [[runs, BEND], [miniRuns, MINI_BEND]]) for (let a = 0; a < pts.length - 1;) {
         let b = a + 1;
-        while (b + 1 < pts.length && straight(pts, a, b + 1)) b++;
+        while (b + 1 < pts.length && straight(pts, a, b + 1, bend)) b++;
         const dx = pts[b][0] - pts[a][0], dz = pts[b][1] - pts[a][1], len = Math.hypot(dx, dz);
-        if (len >= MIN_RUN) runs.push({ name: names[id], x: pts[a][0], z: pts[a][1], dx: dx / len, dz: dz / len, len, rank });
+        if (len >= MIN_RUN) into.push({ name: names[id], x: pts[a][0], z: pts[a][1], dx: dx / len, dz: dz / len, len, rank });
         a = b;
       }
     }
   }
-  runs.sort((a, b) => a.rank - b.rank || b.len - a.len);
+  for (const list of [runs, miniRuns]) list.sort((a, b) => a.rank - b.rank || b.len - a.len);
   const districts = DISTRICTS.map(([name, ring]) => ({ name, ...centre(ring) }))
     .filter((d) => d.x > EXTENT.minx + 420 && d.x < EXTENT.maxx - 420 && d.z > EXTENT.minz + 80 && d.z < EXTENT.maxz - 80).sort((a, b) => b.area - a.area);
 
@@ -92,7 +92,7 @@ export function createLabeller(city, measure) {
     }
     if (px >= 0.12) {
       const placed = new Map(); // name -> [[x, y], ...]
-      for (const { name, x, z, dx, dz, len, rank } of runs) {
+      for (const { name, x, z, dx, dz, len, rank } of mini ? miniRuns : runs) {
         const w = measure(name, FONT.street) + 6, room = len * px;
         if (room < w * (mini ? 0.75 : 0.9) || (rank === 2 && px < 0.8)) continue;
         const n = Math.max(1, Math.floor(room / REPEAT));
@@ -111,9 +111,9 @@ export function createLabeller(city, measure) {
   };
 }
 
-function straight(pts, a, b) {
+function straight(pts, a, b, bend) {
   const [ax, az] = pts[a], dx = pts[b][0] - ax, dz = pts[b][1] - az, l = Math.hypot(dx, dz) || 1;
-  for (let i = a + 1; i < b; i++) if (Math.abs((pts[i][0] - ax) * dz - (pts[i][1] - az) * dx) / l > BEND) return false;
+  for (let i = a + 1; i < b; i++) if (Math.abs((pts[i][0] - ax) * dz - (pts[i][1] - az) * dx) / l > bend) return false;
   return true;
 }
 
