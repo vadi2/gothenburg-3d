@@ -1,6 +1,7 @@
 // Lays the ground layers onto the hills once they are built: parks, water, streets, paths, rails.
 // Their triangles can be far longer than a terrain cell, so any triangle that would miss the ground
 // is split until it fits. Every corner keeps its own height above the ground.
+import { groundSurface } from './terrain.js';
 
 // Streets are built with ctx.heightAt at their corners. Rails lie only 4 cm above the asphalt; a bit
 // more lift keeps them visible where the two bend differently.
@@ -32,6 +33,7 @@ export default {
         // Parks, lawns and pitches overlap at the same height. Let the later one win, as on the flat
         // map: draw them last, straight after the terrain, without writing depth.
         mesh.material.depthWrite = false;
+        groundSurface(ctx.THREE, mesh.material, false);
         const last = new ctx.THREE.Group(); // a group's order outranks the order of single meshes
         last.renderOrder = 2;
         ctx.scene.add(last);
@@ -71,7 +73,7 @@ function drape(THREE, geometry, T, follows, lift, tol) {
   // get the same answer, or one splits it and the other doesn't and light shows through the crack; so
   // this looks at the edge alone, always from the same end.
   const edgeFits = (ax, az, ha, bx, bz, hb) => {
-    const len = Math.hypot(bx - ax, bz - az);
+    const len = Math.sqrt((bx - ax) ** 2 + (bz - az) ** 2);
     if (len < 2) return true;
     if (Math.abs(heightAt((ax + bx) / 2, (az + bz) / 2) - (ha + hb) / 2) > tol) return false;
     const n = Math.ceil(len / cell);

@@ -28,13 +28,15 @@ export default {
     for (const s of segments) {
       if (s.tu) continue; // tunnels are underground (Götatunneln etc.)
       const xz = flatToXZArray(s.p);
-      const y = s.br ? 0.25 : 0; // bridges: slight lift; a bridges feature can replace this
+      const y = s.br ? 0.25 : 0; // bridges: slight lift
+      const deck = ctx.bridges?.owns(s); // crosses water: bridges.js draws it
       if (s.t === 'road') {
         const w = ROAD_WIDTH[s.c] ?? 4;
         const isPath = PATHS.has(s.c);
         const top = (isPath ? PATH_Y : s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y;
         const color = s.c === 'cycleway' ? cycle : s.c === 'pedestrian' ? plaza : isPath ? paving : asphalt;
-        if (s.c === 'footway' && !s.br) {
+        if (deck) { /* drawn by bridges.js */ }
+        else if (s.c === 'footway' && !s.br) {
           // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
           for (const run of splitRuns(xz, (x, z) => squares(x, z))) paths.push({ xz: run.xz, width: w, y: top, color: run.on ? plaza : color });
         } else (isPath ? paths : roads).push({ xz, width: w, y: top, color });
@@ -43,27 +45,27 @@ export default {
         if (s.br) bridges.push(seg);
       } else if (s.t === 'rail') {
         // Two rails, standard gauge (Gothenburg trams are standard gauge too).
-        for (const off of [-0.72, 0.72]) rails.push({ xz: offset(xz, off), width: 0.12, y: 0.18 + y, color: steel });
+        if (!deck) for (const off of [-0.72, 0.72]) rails.push({ xz: offset(xz, off), width: 0.12, y: 0.18 + y, color: steel });
         if (s.br) bridges.push({ xz, width: 4 });
       }
     }
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     for (const [name, items] of [['roads', roads], ['paths', paths], ['rails', rails]]) {
-      const m = new THREE.Mesh(buildRibbons(items, ctx.heightAt), mat);
+      const m = new THREE.Mesh(buildRibbons(items, ctx.groundAt ?? ctx.heightAt), mat);
       m.receiveShadow = true;
       m.name = name;
       ctx.scene.add(m);
     }
 
-    // Bridges let the bike cross water.
+    // Bridges let the bike cross water (bridges.js has its own, exact rule).
     const bgrid = new Grid(40);
     for (const b of bridges) {
       let minx = Infinity, minz = Infinity, maxx = -Infinity, maxz = -Infinity;
       for (let i = 0; i < b.xz.length; i += 2) { minx = Math.min(minx, b.xz[i]); maxx = Math.max(maxx, b.xz[i]); minz = Math.min(minz, b.xz[i + 1]); maxz = Math.max(maxz, b.xz[i + 1]); }
       bgrid.insert(b, minx - 10, minz - 10, maxx + 10, maxz + 10);
     }
-    ctx.addPassRule((x, z, c) => {
+    if (!ctx.bridges) ctx.addPassRule((x, z, c) => {
       if (c.kind !== 'water') return false;
       for (const b of bgrid.at(x, z)) {
         const r = b.width / 2 + 1.5, p = b.xz;
