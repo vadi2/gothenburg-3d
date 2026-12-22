@@ -47,8 +47,12 @@ canvas.addEventListener('click', (e) => {
   if (ctx.mode !== 'fly') return;
   const ndc = new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   const ray = new THREE.Raycaster(); ray.setFromCamera(ndc, camera);
-  const hit = new THREE.Vector3();
-  if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) land(hit.x, hit.z);
+  const hit = new THREE.Vector3(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  if (!ray.ray.intersectPlane(plane, hit)) return;
+  // Hills can be in front of the y = 0 plane: walk along the ray to the first ground it meets.
+  const end = hit.distanceTo(ray.ray.origin), p = new THREE.Vector3();
+  for (let d = 0; d < end; d += 4) if (ray.ray.at(d, p).y <= ctx.heightAt(p.x, p.z)) { hit.copy(p); break; }
+  land(hit.x, hit.z);
 });
 addEventListener('keydown', (e) => {
   if (e.code === 'Enter' && ctx.mode === 'fly') land(fly.target.x, fly.target.z);
@@ -73,6 +77,7 @@ function updateFly(dt) {
     if (fly.keys.has('ArrowLeft') || fly.keys.has('KeyQ')) fly.yaw += dt;
     if (fly.keys.has('ArrowRight') || fly.keys.has('KeyE')) fly.yaw -= dt;
     if (!fly.keys.size) fly.yaw += dt * 0.03; // gentle drift
+    fly.target.y += (ctx.heightAt(fly.target.x, fly.target.z) - fly.target.y) * Math.min(1, dt * 3);
     camera.position.set(
       fly.target.x + Math.sin(fly.yaw) * Math.cos(fly.pitch) * fly.dist,
       fly.target.y + Math.sin(fly.pitch) * fly.dist,
@@ -145,12 +150,12 @@ window.__game.player = player;
 
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
-  // The loading screen is opaque: drawing the half-built city behind it only slows the load.
-  if (ctx.mode === 'loading') return;
-  updateFly(dt);
-  ctx._update(dt);
-  updateHud(dt);
-  renderer.render(scene, camera);
+  if (ctx.mode !== 'loading') {
+    updateFly(dt);
+    ctx._update(dt);
+    updateHud(dt);
+    renderer.render(scene, camera); // not while loading: the city is hidden and still changing
+  }
 });
 
 boot();

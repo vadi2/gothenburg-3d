@@ -15,6 +15,17 @@ npm run dev        # http://localhost:5173  (?ride&x=0&z=0 to start on the bike)
 npm run build && npm run smoke    # headless boot + 4 s ride, screenshots in test-results/
 ```
 
+## Deploy
+Every pull request is built and smoke-tested by `.github/workflows/ci.yml`; its screenshots are attached to the run
+as the `smoke-screenshots` artifact. Every push to `main` is tested the same way, then published to GitHub Pages at
+<https://vadi2.github.io/gothenburg-3d/>.
+
+Pages has to be switched on once by a repository admin: **Settings → Pages → Build and deployment → Source:
+GitHub Actions**. Until then the deploy job skips itself with a warning. After switching it on, re-run the latest
+CI run on `main` (or push anything).
+
+To build for a sub-path yourself: `BASE_PATH=/gothenburg-3d/ npm run build`.
+
 ## Rebuild the data
 ```bash
 pip install pyarrow shapely numpy
