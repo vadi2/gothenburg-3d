@@ -1,0 +1,520 @@
+{
+ "people": [
+  {
+   "name": "female_01",
+   "top": "#aa5e65",
+   "legs": "#415661",
+   "skin": "#d6a48d",
+   "hair": "#9b7651",
+   "sex": "f",
+   "child": false,
+   "tall": 1.739,
+   "leg": 0.8265
+  },
+  {
+   "name": "female_04",
+   "top": "#3e2820",
+   "legs": "#453d2d",
+   "skin": "#ca9a84",
+   "hair": "#c09b6c",
+   "sex": "f",
+   "child": false,
+   "tall": 1.762,
+   "leg": 0.8265
+  },
+  {
+   "name": "female_05",
+   "top": "#b8908a",
+   "legs": "#314d59",
+   "skin": "#cc927a",
+   "hair": "#1a1410",
+   "sex": "f",
+   "child": false,
+   "tall": 1.736,
+   "leg": 0.8265
+  },
+  {
+   "name": "female_06",
+   "top": "#6c5b35",
+   "legs": "#625430",
+   "skin": "#c0906f",
+   "hair": "#d9d7d5",
+   "sex": "f",
+   "child": false,
+   "tall": 1.735,
+   "leg": 0.8265
+  },
+  {
+   "name": "female_07",
+   "top": "#38221c",
+   "legs": "#282524",
+   "skin": "#c49480",
+   "hair": "#442f22",
+   "sex": "f",
+   "child": false,
+   "tall": 1.722,
+   "leg": 0.8265
+  },
+  {
+   "name": "female_09",
+   "top": "#5a4e42",
+   "legs": "#27231d",
+   "skin": "#ca987b",
+   "hair": "#463225",
+   "sex": "f",
+   "child": false,
+   "tall": 1.735,
+   "leg": 0.8265
+  },
+  {
+   "name": "female_11",
+   "top": "#241b13",
+   "legs": "#4e3224",
+   "skin": "#bd8a6c",
+   "hair": "#423118",
+   "sex": "f",
+   "child": false,
+   "tall": 1.736,
+   "leg": 0.8265
+  },
+  {
+   "name": "female_13",
+   "top": "#56483f",
+   "legs": "#303c4a",
+   "skin": "#d5a48d",
+   "hair": "#ad8b66",
+   "sex": "f",
+   "child": false,
+   "tall": 1.751,
+   "leg": 0.8265
+  },
+  {
+   "name": "female_14",
+   "top": "#776d5f",
+   "legs": "#1c2224",
+   "skin": "#c59478",
+   "hair": "#3b2b20",
+   "sex": "f",
+   "child": false,
+   "tall": 1.739,
+   "leg": 0.8265
+  },
+  {
+   "name": "female_15",
+   "top": "#44455a",
+   "legs": "#2b1f1a",
+   "skin": "#bc8f7d",
+   "hair": "#5d4331",
+   "sex": "f",
+   "child": false,
+   "tall": 1.739,
+   "leg": 0.8265
+  },
+  {
+   "name": "female_17",
+   "top": "#88987a",
+   "legs": "#7895a0",
+   "skin": "#d6a48d",
+   "hair": "#916e4c",
+   "sex": "f",
+   "child": false,
+   "tall": 1.751,
+   "leg": 0.8265
+  },
+  {
+   "name": "business_female_02",
+   "top": "#391c18",
+   "legs": "#19140e",
+   "skin": "#bf846b",
+   "hair": "#533c2b",
+   "sex": "f",
+   "child": false,
+   "tall": 1.729,
+   "leg": 0.8265
+  },
+  {
+   "name": "male_02",
+   "top": "#a08d77",
+   "legs": "#231f19",
+   "skin": "#ca9783",
+   "hair": "#241a13",
+   "sex": "m",
+   "child": false,
+   "tall": 1.822,
+   "leg": 0.7957
+  },
+  {
+   "name": "male_03",
+   "top": "#483f38",
+   "legs": "#1d1c1a",
+   "skin": "#b37e6a",
+   "hair": "#926856",
+   "sex": "m",
+   "child": false,
+   "tall": 1.806,
+   "leg": 0.7957
+  },
+  {
+   "name": "male_04",
+   "top": "#29302f",
+   "legs": "#363125",
+   "skin": "#92654b",
+   "hair": "#221a15",
+   "sex": "m",
+   "child": false,
+   "tall": 1.868,
+   "leg": 0.7957
+  },
+  {
+   "name": "male_06",
+   "top": "#9c2926",
+   "legs": "#282d2d",
+   "skin": "#b67f69",
+   "hair": "#3c291d",
+   "sex": "m",
+   "child": false,
+   "tall": 1.831,
+   "leg": 0.7957
+  },
+  {
+   "name": "male_07",
+   "top": "#3c3530",
+   "legs": "#2c3b41",
+   "skin": "#b07657",
+   "hair": "#1a100a",
+   "sex": "m",
+   "child": false,
+   "tall": 1.82,
+   "leg": 0.7957
+  },
+  {
+   "name": "male_08",
+   "top": "#8399ae",
+   "legs": "#25282e",
+   "skin": "#bc836e",
+   "hair": "#251911",
+   "sex": "m",
+   "child": false,
+   "tall": 1.825,
+   "leg": 0.7957
+  },
+  {
+   "name": "male_11",
+   "top": "#514032",
+   "legs": "#4f616b",
+   "skin": "#e09d83",
+   "hair": "#764d36",
+   "sex": "m",
+   "child": false,
+   "tall": 1.802,
+   "leg": 0.7957
+  },
+  {
+   "name": "male_12",
+   "top": "#3c4147",
+   "legs": "#5d686f",
+   "skin": "#825a46",
+   "hair": "#241a13",
+   "sex": "m",
+   "child": false,
+   "tall": 1.806,
+   "leg": 0.7957
+  },
+  {
+   "name": "male_13",
+   "top": "#515051",
+   "legs": "#384549",
+   "skin": "#ae7b69",
+   "hair": "#784935",
+   "sex": "m",
+   "child": false,
+   "tall": 1.805,
+   "leg": 0.7957
+  },
+  {
+   "name": "male_14",
+   "top": "#66665e",
+   "legs": "#8e7a5c",
+   "skin": "#b88572",
+   "hair": "#99654c",
+   "sex": "m",
+   "child": false,
+   "tall": 1.795,
+   "leg": 0.7957
+  },
+  {
+   "name": "male_20",
+   "top": "#34241d",
+   "legs": "#2b2d31",
+   "skin": "#bf836f",
+   "hair": "#3d261d",
+   "sex": "m",
+   "child": false,
+   "tall": 1.805,
+   "leg": 0.7957
+  },
+  {
+   "name": "business_male_04",
+   "top": "#393933",
+   "legs": "#1d1b17",
+   "skin": "#b6836f",
+   "hair": "#c68769",
+   "sex": "m",
+   "child": false,
+   "tall": 1.8,
+   "leg": 0.7957
+  },
+  {
+   "name": "female_child_01",
+   "top": "#ba5aae",
+   "legs": "#95a0ab",
+   "skin": "#d3a088",
+   "hair": "#8f6c48",
+   "sex": "f",
+   "child": true,
+   "tall": 1.431,
+   "leg": 0.6936
+  },
+  {
+   "name": "male_child_01",
+   "top": "#185689",
+   "legs": "#647379",
+   "skin": "#c3927f",
+   "hair": "#221610",
+   "sex": "m",
+   "child": true,
+   "tall": 1.434,
+   "leg": 0.6286
+  }
+ ],
+ "moves": {
+  "f_walk1": {
+   "seconds": 1.233,
+   "way": 1.596,
+   "leg": 0.8265,
+   "loop": true
+  },
+  "f_walk2": {
+   "seconds": 1.2,
+   "way": 1.456,
+   "leg": 0.8265,
+   "loop": true
+  },
+  "f_walk3": {
+   "seconds": 1.233,
+   "way": 1.63,
+   "leg": 0.8265,
+   "loop": true
+  },
+  "f_walk4": {
+   "seconds": 1.367,
+   "way": 1.277,
+   "leg": 0.8265,
+   "loop": true
+  },
+  "f_walk5": {
+   "seconds": 1.4,
+   "way": 1.297,
+   "leg": 0.8265,
+   "loop": true
+  },
+  "f_run1": {
+   "seconds": 0.833,
+   "way": 2.631,
+   "leg": 0.8265,
+   "loop": true
+  },
+  "f_idle1": {
+   "seconds": 10,
+   "way": 0,
+   "leg": 0.8265,
+   "loop": false
+  },
+  "f_idle2": {
+   "seconds": 10,
+   "way": 0,
+   "leg": 0.8265,
+   "loop": false
+  },
+  "f_idle3": {
+   "seconds": 2.667,
+   "way": 0,
+   "leg": 0.8265,
+   "loop": false
+  },
+  "f_idle4": {
+   "seconds": 4.467,
+   "way": 0,
+   "leg": 0.8265,
+   "loop": false
+  },
+  "f_talk1": {
+   "seconds": 12,
+   "way": 0,
+   "leg": 0.8265,
+   "loop": false
+  },
+  "f_talk2": {
+   "seconds": 12,
+   "way": 0,
+   "leg": 0.8265,
+   "loop": false
+  },
+  "f_talk3": {
+   "seconds": 12,
+   "way": 0,
+   "leg": 0.8265,
+   "loop": false
+  },
+  "f_listen1": {
+   "seconds": 10,
+   "way": 0,
+   "leg": 0.8265,
+   "loop": false
+  },
+  "f_listen2": {
+   "seconds": 2.033,
+   "way": 0,
+   "leg": 0.8265,
+   "loop": false
+  },
+  "f_phone1": {
+   "seconds": 12,
+   "way": 0,
+   "leg": 0.8265,
+   "loop": false
+  },
+  "f_sit1": {
+   "seconds": 12,
+   "way": 0,
+   "leg": 0.8265,
+   "loop": false
+  },
+  "f_sit2": {
+   "seconds": 12,
+   "way": 0,
+   "leg": 0.8265,
+   "loop": false
+  },
+  "f_sit3": {
+   "seconds": 7.167,
+   "way": 0,
+   "leg": 0.8265,
+   "loop": false
+  },
+  "m_walk1": {
+   "seconds": 1.067,
+   "way": 1.496,
+   "leg": 0.7957,
+   "loop": true
+  },
+  "m_walk2": {
+   "seconds": 1.2,
+   "way": 1.214,
+   "leg": 0.7957,
+   "loop": true
+  },
+  "m_walk3": {
+   "seconds": 1.067,
+   "way": 1.438,
+   "leg": 0.7957,
+   "loop": true
+  },
+  "m_walk4": {
+   "seconds": 1.067,
+   "way": 1.496,
+   "leg": 0.7957,
+   "loop": true
+  },
+  "m_walk5": {
+   "seconds": 1.567,
+   "way": 1.086,
+   "leg": 0.7957,
+   "loop": true
+  },
+  "m_run1": {
+   "seconds": 0.767,
+   "way": 2.357,
+   "leg": 0.7957,
+   "loop": true
+  },
+  "m_idle1": {
+   "seconds": 10,
+   "way": 0,
+   "leg": 0.7957,
+   "loop": false
+  },
+  "m_idle2": {
+   "seconds": 10,
+   "way": 0,
+   "leg": 0.7957,
+   "loop": false
+  },
+  "m_idle3": {
+   "seconds": 2.733,
+   "way": 0,
+   "leg": 0.7957,
+   "loop": false
+  },
+  "m_idle4": {
+   "seconds": 4.633,
+   "way": 0,
+   "leg": 0.7957,
+   "loop": false
+  },
+  "m_talk1": {
+   "seconds": 12,
+   "way": 0,
+   "leg": 0.7957,
+   "loop": false
+  },
+  "m_talk2": {
+   "seconds": 12,
+   "way": 0,
+   "leg": 0.7957,
+   "loop": false
+  },
+  "m_talk3": {
+   "seconds": 12,
+   "way": 0,
+   "leg": 0.7957,
+   "loop": false
+  },
+  "m_listen1": {
+   "seconds": 10,
+   "way": 0,
+   "leg": 0.7957,
+   "loop": false
+  },
+  "m_listen2": {
+   "seconds": 3.7,
+   "way": 0,
+   "leg": 0.7957,
+   "loop": false
+  },
+  "m_phone1": {
+   "seconds": 12,
+   "way": 0,
+   "leg": 0.7957,
+   "loop": false
+  },
+  "m_sit1": {
+   "seconds": 12,
+   "way": 0,
+   "leg": 0.7957,
+   "loop": false
+  },
+  "m_sit2": {
+   "seconds": 12,
+   "way": 0,
+   "leg": 0.7957,
+   "loop": false
+  },
+  "m_sit3": {
+   "seconds": 8.667,
+   "way": 0,
+   "leg": 0.7957,
+   "loop": false
+  }
+ }
+}
