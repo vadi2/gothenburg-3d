@@ -3,7 +3,7 @@
 // a guess, as they are moved every summer. Everything is in the frame of GOTA (see ../landmarks-city.js): +x west, +z to Avenyn.
 import { C, KIND, paint } from '../../core/landmark-kit.js';
 
-const CUBE = paint('#a5a19a', 'step'), PLANKS = ['#a88a62', '#9c7e57', '#b0926a'], SOIL = '#3a2f26', PLINTH = paint('#57534e', KIND.granite + 64);
+const CUBES_OF = ['#9b968e', '#8f8b85', '#a39d93'].map((c) => paint(c, 'step')), PLANKS = ['#a88a62', '#9c7e57', '#b0926a'], SOIL = '#3a2f26', PLINTH = paint('#57534e', KIND.granite + 64);
 const LIME = ['#86a03a', '#6f8c30', '#a0b348'], DEEP = ['#4d6b35', '#5d7a3f', '#3f5a30'], BLOOM = '#8f2f58';
 
 const BOXES = [ // [x, z, turned, tall]: in pairs at an angle, the way they stand in the photo
@@ -14,6 +14,8 @@ const CUBES = [];
 for (const s of [-1, 1]) for (let z = 49; z < 86; z += 3) CUBES.push([s * 14, z]);
 for (let x = -12; x <= 12; x += 3) if (Math.abs(x) > 2) CUBES.push([x, 48]); // the way to the museum stays open
 
+/** A square of half width h with cut corners. */
+const corners = (THREE, h, c) => new THREE.Shape([[h, c - h], [h, h - c], [h - c, h], [c - h, h], [-h, h - c], [-h, c - h], [c - h, -h], [h - c, -h]].map(([x, y]) => new THREE.Vector2(x, y)));
 /** `axis` = middle of the arcade, `bay` = from arch to arch. Two figures, each cast twice. */
 export const bronzes = (axis, bay) => [['youth', [-3.5, 1.5]], ['bather', [-1.5, 3.5]]].map(([name, at]) => [name, at.map((k) => ({ k: 0.76, x: axis + k * bay, y: 1.28, z: 2.35, yaw: k * -0.12 }))]);
 
@@ -25,9 +27,10 @@ export function buildSquareDetails(THREE, p, { ground, fence, axis, bay, foot, f
     p.block(x - 0.3, x + 0.3, foot, 1.16, z - 0.3, z + 0.3, PLINTH); p.block(x - 0.35, x + 0.35, 1.16, 1.28, z - 0.35, z + 0.35, C.graniteDark);
     fence(square(x, z, 0.35, 0));
   }
+  const cube = new THREE.ExtrudeGeometry(corners(THREE, 0.21, 0.012), { depth: 0.7, steps: 1, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 1 }).rotateX(-Math.PI / 2).translate(0, -0.35, 0); // worn edges
   CUBES.forEach(([x, z], i) => {
     const y = ground(x, z), a = Math.sin(i * 12.9) * 0.12;
-    p.add(new THREE.BoxGeometry(0.46, 0.75, 0.46), CUBE, new THREE.Matrix4().makeRotationY(a).setPosition(x, y + 0.08, z));
+    p.add(cube.clone(), CUBES_OF[(i * 7) % 3], new THREE.Matrix4().makeRotationY(a).setPosition(x, y + 0.08, z));
     fence(square(x, z, 0.24, a));
   });
   let seed = 7;
