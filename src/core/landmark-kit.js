@@ -2,6 +2,7 @@
 // material, and helpers that swap an extruded data footprint for a model standing on the terrain.
 // Used by the landmarks-*.js features: `const { kit, mat, group, replace, site, circle, solid } = await createSites(ctx, name)`.
 import { flatNormals, flatToXZArray, pointInRing } from './geo.js';
+import { box, cylinder, loose } from './quick-shapes.js';
 import { Grid } from './spatial.js';
 
 export const C = {
@@ -444,23 +445,27 @@ export function createKit(THREE) {
   function parts() {
     const chunks = [];
     let size = 0;
+    const push = (a, n, hex, flat) => {
+      color.set(hex);
+      const kind = KIND_OF.get(hex) ?? 0;
+      // Panes also carry a number 0..7, so that each differs a little: one per triangle fan, or one for a whole shape.
+      let ids = null;
+      if (kind === KIND.pane || kind === KIND.paneLit || kind === KIND.paneRoom) {
+        ids = new Uint8Array(a.length / 9);
+        for (let i = 0; i < ids.length; i++) { const k = flat ? i * 9 : 0; ids[i] = Math.abs(Math.round(a[k] * 7.3 + a[k + 1] * 13.7 + a[k + 2] * 5.1)) % 8; }
+      }
+      chunks.push([size, a, n, color.r, color.g, color.b, kind, ids]);
+      size += a.length;
+    };
     const p = {
       add(geo, hex, matrix, flat = false) {
-        let g = geo.index ? geo.toNonIndexed() : geo;
-        if (matrix) g.applyMatrix4(matrix);
-        if (flat) g.computeVertexNormals();
-        color.set(hex);
-        const a = g.attributes.position.array;
-        const kind = KIND_OF.get(hex) ?? 0;
-        // Panes also carry a number 0..7, so that each differs a little: one per triangle fan, or one for a whole shape.
-        let ids = null;
-        if (kind === KIND.pane || kind === KIND.paneLit || kind === KIND.paneRoom) {
-          ids = new Uint8Array(a.length / 9);
-          for (let i = 0; i < ids.length; i++) { const k = flat ? i * 9 : 0; ids[i] = Math.abs(Math.round(a[k] * 7.3 + a[k + 1] * 13.7 + a[k + 2] * 5.1)) % 8; }
-        }
-        chunks.push([size, a, g.attributes.normal.array, color.r, color.g, color.b, kind, ids]);
-        size += a.length;
+        if (geo.index) { p.put({ pos: geo.attributes.position.array, nor: geo.attributes.normal?.array, index: geo.index.array }, hex, matrix, flat); return; }
+        if (matrix) geo.applyMatrix4(matrix);
+        if (flat) geo.computeVertexNormals();
+        push(geo.attributes.position.array, geo.attributes.normal.array, hex, flat);
       },
+      /** The same for a shape from quick-shapes.js. */
+      put({ pos, nor, index }, hex, matrix, flat = false) { push(...loose(pos, nor, index, matrix, flat), hex, flat); },
       tris(list, hex, matrix = null) {
         const a = new Float32Array(list), e = matrix?.elements;
         if (e) for (let i = 0; i < a.length; i += 3) {
@@ -471,10 +476,10 @@ export function createKit(THREE) {
         chunks.push([size, a, flatNormals(a), color.r, color.g, color.b, KIND_OF.get(hex) ?? 0]);
         size += a.length;
       },
-      box(w, h, d, hex, x, y, z) { p.add(new THREE.BoxGeometry(w, h, d), hex, at(x, y, z)); },
+      box(w, h, d, hex, x, y, z) { p.put(box(w, h, d), hex, at(x, y, z)); },
       block(x0, x1, y0, y1, z0, z1, hex) { p.box(x1 - x0, y1 - y0, z1 - z0, hex, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); },
       /** Centred at y; flat facets when it has few sides (stonework), smooth otherwise. */
-      cyl(rTop, rBottom, h, sides, hex, x, y, z) { p.add(new THREE.CylinderGeometry(rTop, rBottom, h, sides, 1, false, Math.PI / sides), hex, at(x, y, z), sides <= 8); },
+      cyl(rTop, rBottom, h, sides, hex, x, y, z) { p.put(cylinder(rTop, rBottom, h, sides, Math.PI / sides), hex, at(x, y, z), sides <= 8); },
       ball(r, hex, x, y, z) { p.add(new THREE.SphereGeometry(r, 8, 5), hex, at(x, y, z)); },
       lathe(profile, sides, hex, x, y, z) {
         p.add(new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r, h)), sides), hex, at(x, y, z), true);
@@ -483,7 +488,7 @@ export function createKit(THREE) {
       limb(a, b, ra, rb, hex, sides = 8) {
         const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), len = d.length();
         const m = new THREE.Matrix4().compose(A.clone().addScaledVector(d, 0.5), new THREE.Quaternion().setFromUnitVectors(UP, d.normalize()), new THREE.Vector3(1, 1, 1));
-        p.add(new THREE.CylinderGeometry(rb, ra, len, sides, 1), hex, m);
+        p.put(cylinder(rb, ra, len, sides), hex, m);
       },
       /** Walls along a closed convex ring [[x,z],...]; topRing gives a batter. Normals face outward. */
       walls(ring, y0, y1, hex, topRing = ring) {
