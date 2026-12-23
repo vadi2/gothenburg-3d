@@ -435,8 +435,9 @@ function* createProps(ctx, group, streets, crossings, points) {
   const parked = [];
   for (const r of racks) for (let j = 0; j < 5; j++) {
     if (hash01(`${r.id}:${j}`) > 0.55) continue;
-    const o = (j - 2) * 0.7 + 0.16;
-    parked.push({ x: r.x + Math.cos(r.rot) * o, z: r.z - Math.sin(r.rot) * o, rot: r.rot + (hash01(`${j}:${r.id}`) > 0.5 ? Math.PI : 0), color: PAINTS[Math.floor(hash01(`c${r.id}${j}`) * PAINTS.length)] });
+    const o = (j - 2) * 0.7 + 0.16, x = r.x + Math.cos(r.rot) * o, z = r.z - Math.sin(r.rot) * o;
+    if (ctx.blockedAt(x, z)) continue; // the rack ends at a wall
+    parked.push({ x, z, rot: r.rot + (hash01(`${j}:${r.id}`) > 0.5 ? Math.PI : 0), color: PAINTS[Math.floor(hash01(`c${r.id}${j}`) * PAINTS.length)] });
   }
   kind(bikeGeo(THREE), lambert, parked, { near: fine.bikeFine });
 

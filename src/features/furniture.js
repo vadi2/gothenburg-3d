@@ -62,6 +62,7 @@ function beside(p, x, z) {
 
 function* placeLamps(ctx, flat, streets) {
   const n = flat.length / 2, heads = new Float32Array(n * 3), dirs = new Float32Array(n), items = [];
+  let k = 0;
   for (let i = 0; i < n; i++) {
     if (i % 25 === 24) yield;
     let x = flat[2 * i] / 10, z = -flat[2 * i + 1] / 10, rot = 0, kind = LANTERN;
@@ -78,12 +79,39 @@ function* placeLamps(ctx, flat, streets) {
     }
     const verge = offPath(ctx, streets, x, z);
     if (verge) ({ x, z } = verge);
+    if (misplaced(ctx, x, z)) { // houses and streets are not always drawn exactly where the lamp was surveyed
+      const spot = freeSpot(ctx, streets, x, z);
+      if (!spot) continue;
+      ({ x, z } = spot);
+      const q = p && beside(p, x, z);
+      if (q) rot = Math.atan2(-q.nx, -q.nz);
+    }
     const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z);
-    heads[3 * i] = x + Math.sin(rot) * arm; heads[3 * i + 1] = y + h; heads[3 * i + 2] = z + Math.cos(rot) * arm;
-    dirs[i] = rot;
+    heads[3 * k] = x + Math.sin(rot) * arm; heads[3 * k + 1] = y + h; heads[3 * k + 2] = z + Math.cos(rot) * arm;
+    dirs[k++] = rot;
     items.push({ kind, x, y, z, rot });
   }
-  return { heads, dirs, items };
+  return { heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
+}
+
+const isCarriageway = (s) => s.width >= 4.5 && s.cls !== 'pedestrian' && !s.bridge;
+/** Inside a wall, or on the asphalt of a street? */
+function misplaced(ctx, x, z) {
+  if (ctx.blockedAt(x, z)?.kind === 'building') return true;
+  const q = ctx.nearestRoad(x, z, 8, isCarriageway);
+  return !!q && q.dist < q.seg.width / 2 - 0.4;
+}
+/** The nearest place within 6 m that is free of walls, water, streets and paths, or null. `gap`: m to the nearest wall. */
+export function freeSpot(ctx, streets, x, z, gap = 0.35) {
+  const open = (px, pz) => !ctx.blockedAt(px, pz);
+  for (let r = 0.5; r <= 6; r += 0.5) for (let a = 0, n = Math.ceil(r * 6); a < n; a++) {
+    const px = x + Math.cos(a * 2 * Math.PI / n) * r, pz = z + Math.sin(a * 2 * Math.PI / n) * r;
+    if (!open(px, pz) || !open(px + gap, pz) || !open(px - gap, pz) || !open(px, pz + gap) || !open(px, pz - gap)) continue;
+    if (streets.covering(px, pz, M_ALL) || misplaced(ctx, px, pz)) continue;
+    const path = ctx.nearestRoad(px, pz, 3, onFoot);
+    if (!path || path.dist > path.seg.width / 2 + 0.15) return { x: px, z: pz };
+  }
+  return null;
 }
 
 const onFoot = (s) => s.level === 0 && s.cls !== 'steps' && s.width < 6;
@@ -170,6 +198,11 @@ function* placeBenches(ctx, flat, streets) {
         const ex = r.x + nx * edge, ez = r.z + nz * edge;
         if (free(ex, ez)) { x = ex; z = ez; }
       }
+    }
+    if (misplaced(ctx, x, z)) {
+      const spot = freeSpot(ctx, streets, x, z, 0.8);
+      if (!spot) continue;
+      ({ x, z } = spot);
     }
     items.push({ kind: BENCH, x, y: ctx.heightAt(x, z), z, rot, color: PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
   }
