@@ -9,165 +9,36 @@
 //      ctx.heightAt(x, z, y)  the surface for something currently at height y (stays under a high deck)
 //      Footbridges over streets only count when y is given (Infinity for the top): everything else there is on the street.
 //      ctx.groundAt(x, z)     terrain only
+//      ctx.bridges.trackAt(cls, x, z)  a raised tram track or railway on land
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
-import { Grid } from '../core/spatial.js';
 import { ROAD_WIDTH } from './roads.js';
-import { findRaised } from '../bridges/raised.js';
+import { inflate } from '../core/unpack.js';
+import { buildShore } from '../bridges/shore.js';
+import { HEADROOM, HIGH, PATHS, PIER, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
 
-const STEP = 3;          // m between deck samples
-const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
-const EDGE = 0.5;        // forgiveness beyond the railing, so tight corners on narrow footbridges don't trap a bike
-const RAIL_W = 3.2;      // deck width of one track
-const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
-// slope at the start, height it levels out at, and how far inland the climb starts
-const CANAL = { slope: 0.12, top: 1.8, inland: 0, reach: 40 };
-const PIER = { slope: 0.1, top: 0.3, inland: 0, reach: 40 };
-const RIVER = { slope: 0.075, top: 11, inland: 110, reach: 260 };
-const HIGH = { slope: 0.08, top: 24, inland: 200, reach: 300 };   // Älvsborgsbron
-const MAJOR_SPAN = 100;  // m over water that makes a river bridge
+// Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
+const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(`bridges: ${err.message}; working them out here`)) : null;
+async function readPlan() {
+  const r = await fetch(`${import.meta.env.BASE_URL}data/bridges.bin`);
+  if (!r.ok) throw new Error(`data/bridges.bin: ${r.status}`);
+  return new Int32Array(await inflate(await r.arrayBuffer()));
+}
 
 export default {
   name: 'bridges',
   order: 18,
   async init(ctx) {
     const { THREE } = ctx;
-    const [{ water }, { segments }, meta, { points }] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture')]);
+    const [{ water }, { segments }, meta, { points }, baked] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), planFile]);
     ctx.progress('Building bridges', 0.55);
     const ground = ctx.heightAt, t0 = performance.now();
     const shore = buildShore(water, meta.extent_m, ground);
     const { inWater } = shore;
-
-    // ---------- Which segments cross water?
-    const decks = [], owned = new Set();
-    const boxes = new Float32Array(segments.length * 4); // world bounds of every segment
-    for (let si = 0; si < segments.length; si++) {
-      const s = segments[si], p = s.p;
-      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-      for (let i = 0; i < p.length; i += 2) {
-        const x = p[i], y = p[i + 1];
-        if (x < x0) x0 = x; if (x > x1) x1 = x;
-        if (y < y0) y0 = y; if (y > y1) y1 = y;
-      }
-      boxes[si * 4] = x0 /= 10; boxes[si * 4 + 1] = -(y1 /= 10); boxes[si * 4 + 2] = x1 /= 10; boxes[si * 4 + 3] = -(y0 /= 10);
-      if (s.tu || (s.lv < 0 && !s.br) || (s.t !== 'road' && s.t !== 'rail') || (s.t === 'rail' && s.c === 'unknown')) continue;
-      if (shore.allDry(x0, -y1, x1, -y0)) continue;
-      let wet = 0;
-      for (let i = 0; i < p.length - 2; i += 2) {
-        const ax = p[i] / 10, az = -p[i + 1] / 10, dx = p[i + 2] / 10 - ax, dz = -p[i + 3] / 10 - az;
-        const l = Math.hypot(dx, dz), n = Math.ceil(l / STEP);
-        for (let k = 0; k < n; k++) if (shore.maybeWater(ax + (dx * (k + 0.5)) / n, az + (dz * (k + 0.5)) / n) && inWater(ax + (dx * (k + 0.5)) / n, az + (dz * (k + 0.5)) / n)) wet += l / n;
-      }
-      if (wet < 1) continue;
-      const rail = s.t === 'rail';
-      const bridge = rail || s.br || s.c === 'unknown'; // unclassified streets over a canal carry no bridge flag
-      decks.push({
-        s, rail, wet, box: [x0, -y1, x1, -y0], xz: flatToXZArray(p), hw: (rail ? RAIL_W : ROAD_WIDTH[s.c] ?? 4) / 2,
-        major: wet > MAJOR_SPAN && !!bridge,
-        profile: wet > MAJOR_SPAN && bridge ? (wet > 300 ? HIGH : RIVER) : bridge ? CANAL : PIER,
-        lift: rail ? 0.1 : PATHS.has(s.c) ? 0.1 : 0.14,
-        // Overlapping decks differ by a few cm between samples, so pavements and tracks stand clear of the asphalt.
-        kerb: rail ? 0 : PATHS.has(s.c) ? 0.11 : s.c === 'cycleway' ? 0.05 : 0,
-      });
-      owned.add(s);
-    }
-
-    // Gangways joined to a floating jetty stay as low as the jetty.
-    for (let again = true; again;) {
-      again = false;
-      const jetties = decks.filter((d) => d.profile === PIER);
-      for (const d of decks) {
-        if (d.profile !== CANAL || d.rail || !PATHS.has(d.s.c)) continue;
-        if (jetties.some((j) => j.box[0] < d.box[2] + 1 && j.box[2] > d.box[0] - 1 && j.box[1] < d.box[3] + 1 && j.box[3] > d.box[1] - 1 && (endsOn(d.xz, j.xz) || endsOn(j.xz, d.xz)))) { d.profile = PIER; again = true; }
-      }
-    }
-
-    // ---------- Height profile along each deck.
+    // The file is for the whole city on its hills: not for ?only=... without them. The build must see the same streets and water.
+    const use = ctx.stats.bridgesBaked = !!(ctx.terrain && baked && fits(baked, segments, shore));
+    const { decks, owned, deckAt, heightOn, trackAt } = openPlan(use ? baked : packPlan({ segments, shore, ground }), segments);
     const majors = decks.filter((d) => d.major);
-    for (const d of decks) sampleDeck(d, majors, shore, ground);
-    levelMajors(majors);
-    for (const d of decks) finishDeck(d);
-    const fixed = new Map(); // heights at the vertices of bridges over water
-    for (const { pts, lift } of decks) for (const p of pts) if (p.keep) fixed.set(Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10), p.y - lift - p.kerb);
-    const land = findRaised({ segments, boxes, ground, owned, fixed, widths: ROAD_WIDTH });
-    for (const { s, pts } of land.decks) {
-      let len = 0;
-      const d = { s, wet: 0, land: true, hw: (ROAD_WIDTH[s.c] ?? 4) / 2, xz: flatToXZArray(s.p), lift: 0.1, kerb: 0, profile: CANAL };
-      d.pts = pts.map((p, i) => {
-        if (i) len += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z);
-        return { x: p.x, z: p.z, s: len, wet: false, h: p.y - p.base, low: 0, base: p.base, keep: true };
-      });
-      finishDeck(d);
-      const xs = pts.map((p) => p.x), zs = pts.map((p) => p.z);
-      d.box = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
-      decks.push(d); owned.add(s);
-    }
-
-    // ---------- Footprint index: which deck is at (x, z)?
-    const grid = new Grid(20);
-    for (const d of decks) {
-      const p = d.pts;
-      for (let i = 0; i < p.length - 1; i++) {
-        const a = p[i], b = p[i + 1];
-        if (!a.up && !b.up) continue;
-        const q = { a, b, d, i, l: d.hw + 0.4, r: d.hw + 0.4 };
-        a.piece = q;
-        const m = d.hw + 5;
-        grid.insert(q, Math.min(a.x, b.x) - m, Math.min(a.z, b.z) - m, Math.max(a.x, b.x) + m, Math.max(a.z, b.z) + m);
-      }
-    }
-    /** Highest deck surface at (x, z) that is not a ceiling for something at height y, or null. */
-    function deckAt(x, z, y, skip = null) {
-      const top = y === undefined;
-      if (top) y = Infinity;
-      let best = null;
-      for (const q of grid.at(x, z)) {
-        if (q.d === skip || (top && q.d.land)) continue;
-        const { a, b } = q, dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
-        const along = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, along));
-        // Round caps only fill the wedge at bends; a piece that really spans the point wins, then the nearest cap.
-        const cap = along !== t;
-        const ox = x - a.x - t * dx, oz = z - a.z - t * dz;
-        const w = (ox * -dz + oz * dx > 0 ? q.l : q.r) + (skip ? 0 : EDGE);
-        const off = ox * ox + oz * oz;
-        if (off > w * w) continue;
-        const h = a.y + t * (b.y - a.y);
-        if (h <= y + HEADROOM && (!best || (best.cap && !cap) || (best.cap === cap && (cap ? off < best.off : h > best.y)))) best = { y: h, piece: q, cap, off };
-      }
-      return best;
-    }
-
-    /** Height of street s itself at (x, z), whatever else lies above or below; undefined where it isn't raised. */
-    const heightOn = (s, x, z) => {
-      let best = Infinity, y;
-      for (const { a, b, d } of grid.at(x, z)) {
-        if (d.s !== s) continue;
-        const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
-        const off = Math.hypot(x - a.x - t * dx, z - a.z - t * dz);
-        if (off < best) { best = off; y = a.y + t * (b.y - a.y); }
-      }
-      return y;
-    };
-
-    // Close gaps between neighbouring decks of the same bridge; edges with nothing beside them get a railing.
-    for (const d of decks) for (const { piece: q } of d.pts) {
-      if (!q) continue;
-      const { a, b } = q, mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, my = (a.y + b.y) / 2;
-      for (const side of [1, -1]) {
-        let gap = null;
-        const alone = [0.5, 4.5].every((g) => grid.at(mx + a.nx * (d.hw + g) * side, mz + a.nz * (d.hw + g) * side).every((o) => o.d === d));
-        if (!alone) q.shared = true;
-        if (!alone) for (let g = 0.5; g <= 4.5; g += 0.5) {
-          const o = (d.hw + g) * side, n = deckAt(mx + a.nx * o, mz + a.nz * o, my, d);
-          if (n && Math.abs(n.y - my) < 1) { gap = g; break; }
-        }
-        q[side > 0 ? 'gapL' : 'gapR'] = gap;
-      }
-    }
-    for (const d of decks) for (const { piece: q } of d.pts) {
-      if (!q) continue;
-      q.l = d.hw + (q.gapL ?? 0.4); q.r = d.hw + (q.gapR ?? 0.4);
-    }
 
     ctx.stats.bridgeLampsMoved = lampsOutOfWater(points.street_lamp, decks.filter((d) => !d.land), shore, deckAt);
     ctx.stats.bridgeLampsAside = lampsOffDecks(points.street_lamp, deckAt);
@@ -201,7 +72,8 @@ export default {
     ctx.blockedAt = (x, z) => {
       const hit = solidAt(x, z), p = !hit && ctx.mode === 'ride' && ctx.player?.position;
       if (!p || Math.abs(p.x - x) > 3 || Math.abs(p.z - z) > 3 || p.y - ground(p.x, p.z) < 1) return hit;
-      return deckAt(p.x, p.z, p.y)?.piece.d.land && p.y - (deckAt(x, z, p.y)?.y ?? ground(x, z)) > 1 ? DROP : null;
+      const on = deckAt(p.x, p.z, p.y)?.piece.d;
+      return (on?.land || on?.raised) && p.y - (deckAt(x, z, p.y)?.y ?? ground(x, z)) > 1 ? DROP : null;
     };
 
     // ---------- Meshes.
@@ -213,10 +85,10 @@ export default {
     const list = groupMajors(majors);
     for (const g of list) {
       g.lift = /Hisingsbron/.test(g.name);
-      supports(g, structure, columns, ground, segments, boxes, owned);
+      supports(g, structure, columns, ground, segments, owned);
       if (g.high) { const at = hideTowerBlocks(ctx, g); suspension(g, structure, at); } else if (g.lift) liftTowers(g, structure);
     }
-    landSupports(decks.filter((d) => d.land), structure, columns, land.free);
+    landSupports(decks.filter((d) => d.land), structure, columns);
     const bollards = [];
     drawQuays(shore, structure, bollards, ground, deckAt);
 
@@ -239,7 +111,7 @@ export default {
     instances(ctx, group, 'quay-bollards', new THREE.CylinderGeometry(0.2, 0.15, 0.5, 8).translate(0, 0.25, 0), '#2b2d30', bollards);
 
     ctx.bridges = {
-      owns: (s) => owned.has(s), deckAt, heightOn, inWater,
+      owns: (s) => owned.has(s), deckAt, heightOn, trackAt, inWater,
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts })),
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
@@ -247,215 +119,6 @@ export default {
     ctx.stats.bridgeTriangles = (surface.n + structure.n + bars.n) * 2;
   },
 };
-
-// ------------------------------------------------------------------ water & shore lookup
-
-function buildShore(water, extent, ground) {
-  const ROW = 5, rows = new Map(), polys = [];
-  for (const w of water) {
-    if (!w.r) continue;
-    const id = polys.length, rings = w.r.map(flatToXZArray);
-    let area = 0, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-    rings.forEach((r, ri) => {
-      for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
-        const e = [r[j], r[j + 1], r[i], r[i + 1], id];
-        if (ri === 0) { area += (e[0] * e[3] - e[2] * e[1]) / 2; x0 = Math.min(x0, e[0]); x1 = Math.max(x1, e[0]); z0 = Math.min(z0, e[1]); z1 = Math.max(z1, e[1]); }
-        for (let k = Math.floor(Math.min(e[1], e[3]) / ROW); k <= Math.floor(Math.max(e[1], e[3]) / ROW); k++) {
-          let a = rows.get(k); if (!a) rows.set(k, (a = [])); a.push(e);
-        }
-      }
-    });
-    area = Math.abs(area);
-    const flowing = w.c === 'river' || w.c === 'canal';
-    polys.push({ rings, big: area > 5000, // what the ramps of river bridges are measured from
-      // The harbour, the moat and the inner canal have stone quays; Säveån and Mölndalsån have natural banks.
-      quay: w.c === 'canal' || (w.c === 'river' && (area > 1e6 || Math.hypot((x0 + x1) / 2, (z0 + z1) / 2) < 700)),
-      harbour: area > 1e6 });
-  }
-  const odd = new Uint8Array(polys.length), hit = [];
-  /** Point in any water polygon, islands excluded. */
-  function inWater(x, z) {
-    const row = rows.get(Math.floor(z / ROW));
-    if (!row) return false;
-    let n = 0, any = false;
-    for (let i = 0; i < row.length; i++) {
-      const e = row[i];
-      if ((e[1] > z) !== (e[3] > z) && x < ((e[2] - e[0]) * (z - e[1])) / (e[3] - e[1]) + e[0]) { odd[e[4]] ^= 1; hit[n++] = e[4]; }
-    }
-    while (n) { const id = hit[--n]; if (odd[id]) any = true; odd[id] = 0; }
-    return any;
-  }
-
-  // Real shoreline only: not the seams between adjoining water polygons, nor the edge of the map.
-  const [minx, miny, maxx, maxy] = extent;
-  const edges = [], grid = new Grid(30);
-  for (const p of polys) for (const r of p.rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
-    const dx = r[i] - r[j], dz = r[i + 1] - r[j + 1], l = Math.hypot(dx, dz);
-    if (l < 0.05) continue;
-    const n = Math.ceil(l / 12);
-    for (let k = 0; k < n; k++) {
-      const ax = r[j] + (dx * k) / n, az = r[j + 1] + (dz * k) / n, bx = r[j] + (dx * (k + 1)) / n, bz = r[j + 1] + (dz * (k + 1)) / n;
-      const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-      if (mx < minx + 1.5 || mx > maxx - 1.5 || -mz < miny + 1.5 || -mz > maxy - 1.5) continue;
-      let nx = -dz / l, nz = dx / l; // towards land
-      const wa = inWater(mx + nx * 0.4, mz + nz * 0.4), wb = inWater(mx - nx * 0.4, mz - nz * 0.4);
-      if (wa === wb) continue;
-      if (wa) { nx = -nx; nz = -nz; }
-      const e = { ax, az, bx, bz, mx, mz, nx, nz, p, g: Math.max(0, ground(mx + nx, mz + nz)) };
-      edges.push(e);
-      grid.insert(e, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
-    }
-  }
-  // Coarse memo (one cell per shore grid cell) so that the city's 36,000 segments are sorted out cheaply.
-  const CELL = grid.cell, W = Math.ceil((maxx - minx) / CELL) + 3, H = Math.ceil((maxy - miny) / CELL) + 3;
-  const ox = Math.floor(minx / CELL) - 1, oz = Math.floor(-maxy / CELL) - 1, memo = new Uint8Array(W * H);
-  /** False only where there is certainly no water: no shore in this cell and its centre is dry. */
-  const maybeWater = (x, z) => wetCell(Math.floor(x / CELL), Math.floor(z / CELL));
-  function wetCell(cx, cz) {
-    const i = (cz - oz) * W + cx - ox, x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL;
-    if (!memo[i]) memo[i] = grid.at(x, z).length || inWater(x, z) ? 2 : 1;
-    return memo[i] === 2;
-  }
-  /** True if no cell touched by the box can hold water. */
-  function allDry(x0, z0, x1, z1) {
-    const cx1 = Math.floor(x1 / CELL), cz1 = Math.floor(z1 / CELL);
-    for (let cx = Math.floor(x0 / CELL); cx <= cx1; cx++) for (let cz = Math.floor(z0 / CELL); cz <= cz1; cz++) if (wetCell(cx, cz)) return false;
-    return true;
-  }
-  /** Distance to the shore (<= reach) and the bank height there, blended between banks. */
-  function near(x, z, reach, bigOnly) {
-    let best = Infinity, gw = 0, w = 0;
-    // Widen the search ring by ring; most queries are close to a bank.
-    for (let r = Math.min(30, reach); ; r = Math.min(r * 2, reach)) {
-      best = Infinity; gw = w = 0;
-      const cx1 = Math.floor((x + r) / CELL), cz1 = Math.floor((z + r) / CELL);
-      for (let cx = Math.floor((x - r) / CELL); cx <= cx1; cx++) for (let cz = Math.floor((z - r) / CELL); cz <= cz1; cz++) {
-        const cell = grid.map.get(grid.key(cx, cz));
-        if (cell) for (let i = 0; i < cell.length; i++) {
-          const e = cell[i];
-          if (bigOnly && !e.p.big) continue;
-          const d2 = distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz), k = 1 / (d2 * d2 + 0.01);
-          if (d2 < best) best = d2;
-          gw += e.g * k; w += k;
-        }
-      }
-      if (best <= r * r || r >= reach) break;
-    }
-    return { dist: Math.min(Math.sqrt(best), reach), bank: w ? gw / w : 0 };
-  }
-  return { inWater, maybeWater, allDry, near, edges, edgesNear: (x, z, r) => grid.near(x, z, r) };
-}
-
-// ------------------------------------------------------------------ deck profile
-
-const DRY = { dist: 0, bank: 0 };
-const rise = (f, t) => f.top * (1 - Math.exp((-t * f.slope) / f.top));
-
-function sampleDeck(d, majors, shore, ground) {
-  const { xz, profile: f } = d, pts = (d.pts = []);
-  let s = 0;
-  const add = (x, z, keep) => {
-    const wet = shore.inWater(x, z), n = wet || d.major ? shore.near(x, z, f.reach, d.major) : DRY;
-    const t = (wet ? n.dist : -n.dist) + f.inland;
-    const h = t > 0 && (wet || d.major) ? rise(f, t) : 0;
-    const last = pts[pts.length - 1];
-    if (last) s += Math.hypot(x - last.x, z - last.z);
-    pts.push({ x, z, s, wet, h, low: wet && d.major ? rise(CANAL, n.dist) : 0, base: wet ? n.bank : ground(x, z), keep });
-  };
-  for (let i = 0; i < xz.length - 2; i += 2) {
-    const dx = xz[i + 2] - xz[i], dz = xz[i + 3] - xz[i + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / STEP));
-    for (let k = 0; k < n; k++) add(xz[i] + (dx * k) / n, xz[i + 1] + (dz * k) / n, k === 0);
-  }
-  add(xz[xz.length - 2], xz[xz.length - 1], true);
-
-  if (d.major) {
-    // A ramp that ends without joining another river bridge has to come down to the street (or the map edge).
-    // Side by side, carriageways start climbing at the same point even where one of them is drawn further out.
-    const TAPER = 130, own = openEnds(d, majors);
-    for (const e of own) {
-      let flat = 0;
-      for (const m of majors) if (m !== d) for (const o of openEnds(m, majors)) {
-        const dx = o.x - e.x, dz = o.z - e.z, along = dx * e.ux + dz * e.uz, across = Math.abs(dx * e.uz - dz * e.ux);
-        if (o.ux * e.ux + o.uz * e.uz > 0.9 && across < 40 && along < 80) flat = Math.max(flat, along);
-      }
-      for (const p of pts) p.h *= Math.max(0, Math.min(1, ((e.first ? p.s : s - p.s) - flat) / TAPER));
-    }
-  }
-}
-
-/** Where river decks run into each other (a fork, twin carriageways) they share the lower height; it fades out along the deck. */
-function levelMajors(majors) {
-  const FADE = 0.05, REACH = 16, grid = new Grid(20);
-  for (const d of majors) for (const p of d.pts) grid.insert({ p, d }, p.x, p.z, p.x, p.z);
-  // Per sample, the closest sample of every other deck beside it.
-  const beside = new Map(majors.map((d) => [d, d.pts.map((p) => {
-    const by = new Map();
-    for (const o of grid.near(p.x, p.z, REACH)) {
-      if (o.d === d || o.d.profile !== d.profile) continue;
-      const e = Math.hypot(o.p.x - p.x, o.p.z - p.z);
-      if (e < d.hw + o.d.hw + 2 && !(by.get(o.d)?.e <= e)) by.set(o.d, { e, p: o.p });
-    }
-    return [...by.values()];
-  })]));
-  for (let pass = 0; pass < 4; pass++) for (const d of majors) {
-    const { pts } = d, cut = pts.map((p, i) => {
-      let c = 0;
-      for (const o of beside.get(d)[i]) if (p.h - o.p.h > c && p.h - o.p.h < 3) c = p.h - o.p.h;
-      return c;
-    });
-    for (let i = 1; i < pts.length; i++) cut[i] = Math.max(cut[i], cut[i - 1] - (pts[i].s - pts[i - 1].s) * FADE);
-    for (let i = pts.length - 2; i >= 0; i--) cut[i] = Math.max(cut[i], cut[i + 1] - (pts[i + 1].s - pts[i].s) * FADE);
-    pts.forEach((p, i) => { p.h = Math.max(0, p.h - cut[i]); });
-  }
-}
-
-/** Smooths the profile and turns it into deck surface heights. */
-function finishDeck(d) {
-  const { pts } = d;
-  // Over water never lower than a small bridge, which may be what this one runs into.
-  for (const p of pts) p.h = Math.max(p.h, p.low);
-  for (let pass = d.major ? 24 : 2; pass > 0; pass--) {
-    let prev = pts[0].h, pb = pts[0].base;
-    for (let i = 1; i < pts.length - 1; i++) {
-      const h = pts[i].h, b = pts[i].base;
-      pts[i].h = (prev + 2 * h + pts[i + 1].h) / 4;
-      if (d.major || pts[i].wet) pts[i].base = (pb + 2 * b + pts[i + 1].base) / 4;
-      prev = h; pb = b;
-    }
-  }
-  for (const p of pts) p.up = p.wet || p.h > 0.05;
-  // Keep dense samples only where the deck is; elsewhere the original vertices, like any other street.
-  d.pts = pts.filter((p, i) => p.keep || p.up || pts[i - 1]?.up || pts[i + 1]?.up);
-  d.pts.forEach((p, i, a) => {
-    const q = a[Math.max(0, i - 1)], r = a[Math.min(a.length - 1, i + 1)];
-    const dx = r.x - q.x, dz = r.z - q.z, l = Math.hypot(dx, dz) || 1;
-    p.nx = -dz / l; p.nz = dx / l;
-    p.kerb = d.kerb * Math.min(1, p.h / 0.3); // level with the street at the ends
-    p.y = p.base + p.h + d.lift + p.kerb;
-  });
-}
-
-/** Ends of a river deck that join no other one, each with its direction towards the bridge. */
-function openEnds(d, majors) {
-  if (d.open) return d.open;
-  const { xz } = d, n = xz.length;
-  return (d.open = [true, false].flatMap((first) => {
-    const x = xz[first ? 0 : n - 2], z = xz[first ? 1 : n - 1];
-    if (majors.some((m) => m !== d && touches(m.xz, x, z))) return [];
-    // Direction to the first vertex at least 60 m away: the last bend before the street doesn't count.
-    let ux = 0, uz = 0;
-    for (let k = 1; k < n / 2 && Math.hypot(ux, uz) < 60; k++) { const i = first ? 2 * k : n - 2 - 2 * k; ux = xz[i] - x; uz = xz[i + 1] - z; }
-    const l = Math.hypot(ux, uz) || 1;
-    return [{ first, x, z, ux: ux / l, uz: uz / l }];
-  }));
-}
-
-function touches(xz, x, z) {
-  for (let i = 0; i < xz.length - 2; i += 2) if (distSqToSegment(x, z, xz[i], xz[i + 1], xz[i + 2], xz[i + 3]) < 1) return true;
-  return false;
-}
-
-const endsOn = (a, b) => touches(b, a[0], a[1]) || touches(b, a[a.length - 2], a[a.length - 1]);
 
 /** Lamps stand on the ground, so none may poke up through a viaduct: those move out to the side of it, or go if that is under another one. */
 function lampsOffDecks(lamps, deckAt) {
@@ -767,7 +430,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
     const body = pier ? 'wood' : major || d.land ? 'concrete' : 'granite';
     // Just below every surface, so neighbouring decks never z-fight with the filler between them.
     const top = -0.03 - d.lift * 0.5 - Math.max(a.kerb, b.kerb);
-    structure.strip(a, b, q.l, -q.r, top, rail ? 'asphalt' : major || pier ? body : colour);
+    structure.strip(a, b, q.l, -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
     if (a.h > 1 || b.h > 1) structure.strip(a, b, q.l, -q.r, -thick, body);
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;
@@ -827,7 +490,7 @@ function groupMajors(majors) {
   return groups;
 }
 
-function supports(g, structure, columns, ground, segments, boxes, owned) {
+function supports(g, structure, columns, ground, segments, owned) {
   const SPACING = g.high ? 60 : 36, found = [];
   for (const d of g.decks) for (let i = 1; i < d.pts.length; i++) {
     const a = d.pts[i - 1], b = d.pts[i];
@@ -844,12 +507,13 @@ function supports(g, structure, columns, ground, segments, boxes, owned) {
   for (const c of land) { x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); z0 = Math.min(z0, c.z); z1 = Math.max(z1, c.z); }
   const M = 20; // more than half of any street
   x0 -= M; x1 += M; z0 -= M; z1 += M;
-  for (let si = 0, b = 0; land.length && si < segments.length; si++, b += 4) {
-    if (boxes[b] > x1 || boxes[b + 1] > z1 || boxes[b + 2] < x0 || boxes[b + 3] < z0) continue;
-    const s = segments[si];
-    if (s.t !== 'road' || s.tu || owned.has(s)) continue;
-    const p = s.p, r = (ROAD_WIDTH[s.c] ?? 4) / 2 + 0.8;
-    if (Math.hypot(p[0] / 10 - g.cx, -p[1] / 10 - g.cz) > 900) continue;
+  if (land.length) for (const s of segments) {
+    const p = s.p;
+    if (s.t !== 'road' || s.tu || owned.has(s) || Math.hypot(p[0] / 10 - g.cx, -p[1] / 10 - g.cz) > 900) continue;
+    let ax = Infinity, bx = -Infinity, az = Infinity, bz = -Infinity;
+    for (let i = 0; i < p.length; i += 2) { ax = Math.min(ax, p[i] / 10); bx = Math.max(bx, p[i] / 10); az = Math.min(az, -p[i + 1] / 10); bz = Math.max(bz, -p[i + 1] / 10); }
+    if (ax > x1 || az > z1 || bx < x0 || bz < z0) continue;
+    const r = (ROAD_WIDTH[s.c] ?? 4) / 2 + 0.8;
     for (let i = 0; i < p.length - 2; i += 2) for (const c of land)
       if (!c.off && distSqToSegment(c.x, c.z, p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10) < r * r) c.off = true;
   }
@@ -863,17 +527,13 @@ function supports(g, structure, columns, ground, segments, boxes, owned) {
   }
 }
 
-/** Columns with a crosshead under bridges on land, moved along where a street is in the way: one under a path, a pair under a road. */
-function landSupports(decks, structure, columns, free) {
-  const taken = new Grid(20);
+/** Columns with a crosshead under bridges on land, where plan.js found room for them: one under a path, a pair under a road. */
+function landSupports(decks, structure, columns) {
   for (const d of decks) {
-    const wide = d.hw > 2.5, apart = wide ? 22 : 14, feet = wide ? [-0.55, 0.55] : [0], w = d.hw * 0.85;
-    for (const { x, z, y, base, h, nx, nz } of d.pts) {
-      if (h < 2.6 || taken.near(x, z, apart).some((c) => c.hw === d.hw && Math.hypot(c.x - x, c.z - z) < apart)) continue;
-      const at = feet.map((f) => [x + nx * d.hw * f, z + nz * d.hw * f]);
-      if (!at.every(([cx, cz]) => free(cx, cz, 1.1))) continue;
-      taken.insert({ x, z, hw: d.hw }, x, z, x, z);
-      for (const [cx, cz] of at) columns.push(cx, base - 0.8, cz, y - base);
+    const wide = d.hw > 2.5, w = d.hw * 0.85;
+    for (const { x, z, y, base, nx, nz, foot } of d.pts) {
+      if (!foot) continue;
+      for (const f of feet(d)) columns.push(x + nx * d.hw * f, base - 0.8, z + nz * d.hw * f, y - base);
       for (const e of [-w, w]) structure.beam([x, y - 0.75, z], [x + nx * e, y - 0.62, z + nz * e], wide ? 0.5 : 0.32, wide ? 0.35 : 0.18, 'concrete');
     }
   }

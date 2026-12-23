@@ -49,6 +49,10 @@ async function build(ctx) {
   const pause = () => new Promise((res) => setTimeout(() => { sliceStart = performance.now(); res(); }, 0));
   const [{ segments }, { points }] = await Promise.all([ctx.load('roads'), ctx.load('furniture')]);
   const H = ctx.heightAt;
+  // Where a railway is raised on a bridge, its wires follow the track, and masts within reach stand on the edge of its deck.
+  const trackAt = ctx.bridges?.trackAt ?? (() => null);
+  const railH = (cls, x, z) => trackAt(cls, x, z) ?? H(x, z);
+  const footH = (x, z) => trackAt('tram', x, z, 3.5) ?? trackAt('standard_gauge', x, z, 3.5) ?? H(x, z);
 
   // ---------- Tracks, indexed per straight piece
   // Most tram tracks tagged below level 0 are only cuttings; trams.js knows which ones are real tunnels.
@@ -129,7 +133,7 @@ async function build(ctx) {
   function span(x, z, nx, nz, len, cs) {
     const sag = len * 0.02;
     let y = -Infinity;
-    for (const c of cs) y = Math.max(y, H(c.x, c.z));
+    for (const c of cs) y = Math.max(y, railH(c.tr.cls, c.x, c.z));
     y += CONTACT_H + SPAN_CLEAR + sag;
     const at = (d) => y - 4 * sag * (d / len) * (1 - d / len);
     const N = 6;
@@ -137,7 +141,7 @@ async function build(ctx) {
       const a = (len * i) / N, b = (len * (i + 1)) / N;
       line(x + nx * a, at(a), z + nz * a, x + nx * b, at(b), z + nz * b);
     }
-    for (const c of cs) { line(c.x, at(c.d), c.z, c.x, H(c.x, c.z) + CONTACT_H, c.z); support(c); }
+    for (const c of cs) { line(c.x, at(c.d), c.z, c.x, railH(c.tr.cls, c.x, c.z) + CONTACT_H, c.z); support(c); }
     for (const d of [0.7, len - 0.7]) insulators.push({ x: x + nx * d, y: at(d), z: z + nz * d, nx, nz });
     spans++;
   }
@@ -146,13 +150,13 @@ async function build(ctx) {
   function arm(x, z, nx, nz, cs) {
     const last = cs[cs.length - 1], len = last.d + 0.3;
     let y = -Infinity;
-    for (const c of cs) y = Math.max(y, H(c.x, c.z));
+    for (const c of cs) y = Math.max(y, railH(c.tr.cls, c.x, c.z));
     y += CONTACT_H + SPAN_CLEAR;
     arms.push({ x, y, z, nx, nz, len });
-    line(x, Math.max(H(x, z) + MAST_H - 0.2, y + 0.4), z, last.x, y, last.z);
+    line(x, Math.max(footH(x, z) + MAST_H - 0.2, y + 0.4), z, last.x, y, last.z);
     for (const c of cs) {
       // Steady arm: a short rod down to the wire, slightly off to the side.
-      line(c.x - nx * 0.5, y, c.z - nz * 0.5, c.x, H(c.x, c.z) + CONTACT_H, c.z, 0.014);
+      line(c.x - nx * 0.5, y, c.z - nz * 0.5, c.x, railH(c.tr.cls, c.x, c.z) + CONTACT_H, c.z, 0.014);
       support(c);
     }
     insulators.push({ x: x + nx * 0.45, y, z: z + nz * 0.45, nx, nz });
@@ -315,9 +319,9 @@ async function build(ctx) {
   let wireLen = 0;
   /** Contact wire along a straight piece of track, split only where the ground is not straight too. */
   function contact(tr, s0, ax, az, ha, s1, bx, bz, hb) {
-    const l = s1 - s0, mx = (ax + bx) / 2, mz = (az + bz) / 2, hm = H(mx, mz), sm = (s0 + s1) / 2;
+    const l = s1 - s0, mx = (ax + bx) / 2, mz = (az + bz) / 2, hm = railH(tr.cls, mx, mz), sm = (s0 + s1) / 2;
     const bent = l > 4 && (l > 40 || tr.inTunnel(s0) !== tr.inTunnel(s1) || Math.abs(hm - (ha + hb) / 2) > 0.02
-      || Math.abs(H((ax + mx) / 2, (az + mz) / 2) - (3 * ha + hb) / 4) > 0.02 || Math.abs(H((bx + mx) / 2, (bz + mz) / 2) - (3 * hb + ha) / 4) > 0.02);
+      || Math.abs(railH(tr.cls, (ax + mx) / 2, (az + mz) / 2) - (3 * ha + hb) / 4) > 0.02 || Math.abs(railH(tr.cls, (bx + mx) / 2, (bz + mz) / 2) - (3 * hb + ha) / 4) > 0.02);
     if (bent) {
       contact(tr, s0, ax, az, ha, sm, mx, mz, hm);
       contact(tr, sm, mx, mz, hm, s1, bx, bz, hb);
@@ -330,7 +334,7 @@ async function build(ctx) {
     if (due()) await pause();
     const p = tr.xz;
     for (let i = 0; i + 3 < p.length; i += 2) {
-      contact(tr, tr.cum[i / 2], p[i], p[i + 1], H(p[i], p[i + 1]), tr.cum[i / 2 + 1], p[i + 2], p[i + 3], H(p[i + 2], p[i + 3]));
+      contact(tr, tr.cum[i / 2], p[i], p[i + 1], railH(tr.cls, p[i], p[i + 1]), tr.cum[i / 2 + 1], p[i + 2], p[i + 3], railH(tr.cls, p[i + 2], p[i + 3]));
     }
     if (tr.cls !== 'standard_gauge') continue;
     const sup = tr.sup.sort((a, b) => a - b);
@@ -341,7 +345,7 @@ async function build(ctx) {
       let prev = null;
       for (let k = 0; k <= n; k++) {
         const t = k / n, q = pointAt(tr, sup[i - 1] + gap * t);
-        const cy = H(q.x, q.z) + CONTACT_H, y = cy + 1.3 - 3.6 * t * (1 - t);
+        const cy = railH(tr.cls, q.x, q.z) + CONTACT_H, y = cy + 1.3 - 3.6 * t * (1 - t);
         if (prev) line(prev[0], prev[1], prev[2], q.x, y, q.z);
         if (k && k < n) line(q.x, y, q.z, q.x, cy, q.z);
         prev = [q.x, y, q.z];
@@ -396,7 +400,7 @@ async function build(ctx) {
   }
   const along = (a) => { o.position.set(a.x, a.y, a.z); o.rotation.set(0, Math.atan2(a.nx, a.nz), 0); };
   // Only the bare pole casts a shadow and is seen from afar; the trim is for looking at from the street.
-  const stand = (m) => o.position.set(m.x, H(m.x, m.z), m.z);
+  const stand = (m) => o.position.set(m.x, footH(m.x, m.z), m.z);
   instances(geo.pole, masts, TILE / 2, 900, true, stand);
   instances(geo.trim, masts, TILE / 4, 90, false, stand);
   ctx.posts.push({ kind: 'mast', items: masts, parts: [[0, 0, 0, 0, 0.2]] }); // solid for the bike

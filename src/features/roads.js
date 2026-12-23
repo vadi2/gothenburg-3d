@@ -122,19 +122,27 @@ const isStreet = (s) => ROAD_WIDTH[s.cls] >= 6;
 
 /** Rounds the sharp corners (more than 35 degrees) of a line. */
 function rounded(p) {
-  let out = null; // most lines have none
+  let n = 0; // numbers written; most lines have no such corner
   for (let i = 2; i < p.length - 2; i += 2) {
     const x = p[i], z = p[i + 1], ax = p[i - 2] - x, az = p[i - 1] - z, bx = p[i + 2] - x, bz = p[i + 3] - z;
     const la = Math.sqrt(ax * ax + az * az), lb = Math.sqrt(bx * bx + bz * bz), r = Math.min(2.5, 0.45 * la, 0.45 * lb);
-    if (r < 0.4 || ax * bx + az * bz < -0.82 * la * lb) { out?.push(x, z); continue; }
-    if (!out) { out = []; for (let k = 0; k < i; k++) out.push(p[k]); }
+    if (r < 0.4 || ax * bx + az * bz < -0.82 * la * lb) { if (n) { bent[n++] = x; bent[n++] = z; } continue; }
+    if (!n) {
+      if (bent.length < 3 * p.length) bent = new Float64Array(6 * p.length);
+      for (; n < i; n++) bent[n] = p[n];
+    }
     const a = r / la, b = r / lb;
-    out.push(x + ax * a, z + az * a, x + 0.25 * (ax * a + bx * b), z + 0.25 * (az * a + bz * b), x + bx * b, z + bz * b);
+    bent[n++] = x + ax * a; bent[n++] = z + az * a;
+    bent[n++] = x + 0.25 * (ax * a + bx * b); bent[n++] = z + 0.25 * (az * a + bz * b);
+    bent[n++] = x + bx * b; bent[n++] = z + bz * b;
   }
-  if (!out) return p;
-  out.push(p[p.length - 2], p[p.length - 1]);
-  return Float64Array.from(out);
+  if (!n) return p;
+  bent[n++] = p[p.length - 2]; bent[n++] = p[p.length - 1];
+  const out = pooled(n);
+  for (let i = 0; i < n; i++) out[i] = bent[i];
+  return out;
 }
+let bent = new Float64Array(1024);
 
 /** Returns fn(x, z): the colour of the paved square at this point, or null. */
 function indexSquares(landuse, color) {

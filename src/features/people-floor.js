@@ -81,6 +81,7 @@ export function createFloor(ctx, isWalk) {
       if (platform) return platform;
       px = x; pz = z; street = LAWN_Y;
       ctx.nearestRoad(x, z, 10, covers);
+      street = Math.max(street, ctx.trackBedAt?.(x, z) || 0); // track-beds.js
       const slab = slabAt(x, z) - h;
       return slab > street && slab < 0.6 ? slab : street;
     },
