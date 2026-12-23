@@ -374,6 +374,11 @@ export const extruder = {
       }
 
       if (seen?.steps) setBack(seen.steps);
+      if (look?.tower) {
+        const o = look.tower, edge = cap.set(o.cap).clone();
+        block(o.ring, yE - PARAPET, base + o.h, LAMELLA, o.brick ? F_BRICK : 0, col.set(o.wall).clone(), edge, true);
+        fascia(t, [o.ring], base + o.h - 0.8, base + o.h, edge, seed);
+      }
       if (seen?.towers) {
         const sheet = cap.set(seen.cap ?? seen.roof).clone(), trim = cap.set(seen.wall).lerp(soffitCol, 0.5).clone(), wall = col.set(seen.wall).clone();
         for (const o of seen.towers) cornerTower(t, o, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet);
@@ -395,27 +400,33 @@ export const extruder = {
 
       /** Blocks on top of each other, each a little smaller than the one below. */
       function setBack(steps) {
-        const shell = col.set(seen.wall).clone(), plan = withoutJogs(outer, 3); // small jogs turn inside out when moved in
+        const wall = col.set(seen.wall).clone(), edge = col.copy(roofCol).lerp(soffitCol, 0.35).clone(), plan = withoutJogs(outer, 3); // small jogs turn inside out when moved in
         for (let q = 1; q < steps.length; q++) {
-          const r = insetRing(plan, steps[q][1]), y0 = base + steps[q - 1][0] - PARAPET, y1 = base + steps[q][0], H = y1 - y0;
-          const lined = r && insetRing(r, COPING);
-          if (!lined) return;
-          t.setColor(shell); t.setFac(style, seed, Math.round(H / FLOOR), F_RAISED);
-          for (let i = 0; i < r.length; i += 2) {
-            const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
-            if (L < 0.01) continue;
-            t.setNormal(dy / L, 0, dx / L);
-            t.vert(r[i], y0, -r[i + 1], 0, 0, L, H); t.vert(r[k], y0, -r[k + 1], L, 0, L, H);
-            t.vert(r[k], y1, -r[k + 1], L, H, L, H); t.vert(r[i], y1, -r[i + 1], 0, H, L, H);
-            t.quad();
-          }
-          parapet(t, [r], [lined], y1, y1 - PARAPET, col.copy(roofCol).lerp(soffitCol, 0.35), seed);
-          if (q === steps.length - 1) plant += addPlant([lined], y1 - PARAPET, signedArea(lined), seed, j, undefined, true);
-          t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0); t.setNormal(0, 1, 0);
-          const start = t.nv;
-          for (let v = 0; v < lined.length; v += 2) t.vert(lined[v], y1 - PARAPET, -lined[v + 1], lined[v] - x0, lined[v + 1] - y0n, 0, 0);
-          t.faces(start, triangulate([lined]));
+          const r = insetRing(plan, steps[q][1]);
+          if (!r || !block(r, base + steps[q - 1][0] - PARAPET, base + steps[q][0], style, 0, wall, edge, q === steps.length - 1)) return;
         }
+      }
+
+      /** Walls and a flat roof on top of the house below. */
+      function block(r, y0, y1, style, bits, wall, edge, last) {
+        const lined = insetRing(r, COPING), H = y1 - y0;
+        if (!lined) return false;
+        t.setColor(wall); t.setFac(style, seed, Math.round(H / FLOOR), F_RAISED | bits);
+        for (let i = 0; i < r.length; i += 2) {
+          const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
+          if (L < 0.01) continue;
+          t.setNormal(dy / L, 0, dx / L);
+          t.vert(r[i], y0, -r[i + 1], 0, 0, L, H); t.vert(r[k], y0, -r[k + 1], L, 0, L, H);
+          t.vert(r[k], y1, -r[k + 1], L, H, L, H); t.vert(r[i], y1, -r[i + 1], 0, H, L, H);
+          t.quad();
+        }
+        parapet(t, [r], [lined], y1, y1 - PARAPET, edge, seed);
+        if (last) plant += addPlant([lined], y1 - PARAPET, signedArea(lined), seed, j, undefined, true);
+        t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0); t.setNormal(0, 1, 0);
+        const start = t.nv;
+        for (let v = 0; v < lined.length; v += 2) t.vert(lined[v], y1 - PARAPET, -lined[v + 1], lined[v] - x0, lined[v + 1] - y0n, 0, 0);
+        t.faces(start, triangulate([lined]));
+        return true;
       }
 
       /** Bricks, or sheet in the colour of the roof. */
