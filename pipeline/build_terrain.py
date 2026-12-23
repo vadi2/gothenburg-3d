@@ -134,6 +134,30 @@ def poly(rings):
     return p if p.is_valid else p.buffer(0)
 
 
+def bare_ground(z, cover):
+    """The ground under the roofs and trees of a surface model z on the CELL grid. cover: share of each cell that is built on."""
+    # A 30 m radar pixel also sees the neighbours' roofs.
+    w0 = np.exp(-6 * ndi.gaussian_filter(cover, 15 / CELL)) + 1e-3
+    blur = lambda a, s: ndi.gaussian_filter(a, s / CELL)
+    g = blur(w0 * z, 2 * SIGMA) / blur(w0, 2 * SIGMA)
+    tol = 2 + 6 * np.exp(-12 * ndi.gaussian_filter(cover, 25 / CELL))
+    for i in range(12):
+        # Points well above the surface are roofs or trees. Be strict in built-up areas, but on
+        # open ground a high point is probably a real hilltop (Skansen Kronan, Ramberget).
+        s = SIGMA * (2 if i < 4 else 1)
+        w = w0 / (1 + (np.maximum(z - g, 0) / tol) ** 2)
+        g = blur(w * z, s) / blur(w, s)
+    # The wide filter shaves small steep hills. Away from buildings, follow the data more closely.
+    fine = g
+    for i in range(4):
+        w = w0 / (1 + (np.maximum(z - fine, 0) / FINE_TOL) ** 2)
+        fine = blur(w * z, FINE) / blur(w, FINE)
+    is_open = np.clip(1.5 - ndi.gaussian_filter(cover, 50 / CELL) / OPEN, 0, 1)
+    # Small differences are trees and noise that would only cost triangles.
+    d = (fine - g) * is_open
+    return g + np.sign(d) * np.maximum(np.abs(d) - NOISE, 0)
+
+
 def main(raw, data):
     meta = json.loads((data / "meta.json").read_text())
     lon0, lat0 = meta["origin"]
@@ -171,26 +195,7 @@ def main(raw, data):
     # ---- 2. ground under the roofs
     blds = json.loads((data / "buildings.json").read_text())["buildings"]
     cover = raster([poly(b["r"]) for b in blds], sub=4)
-    # A 30 m radar pixel also sees the neighbours' roofs.
-    w0 = np.exp(-6 * ndi.gaussian_filter(cover, 15 / CELL)) + 1e-3
-    blur = lambda a, s: ndi.gaussian_filter(a, s / CELL)
-    g = blur(w0 * z, 2 * SIGMA) / blur(w0, 2 * SIGMA)
-    tol = 2 + 6 * np.exp(-12 * ndi.gaussian_filter(cover, 25 / CELL))
-    for i in range(12):
-        # Points well above the surface are roofs or trees. Be strict in built-up areas, but on
-        # open ground a high point is probably a real hilltop (Skansen Kronan, Ramberget).
-        s = SIGMA * (2 if i < 4 else 1)
-        w = w0 / (1 + (np.maximum(z - g, 0) / tol) ** 2)
-        g = blur(w * z, s) / blur(w, s)
-    # The wide filter shaves small steep hills. Away from buildings, follow the data more closely.
-    fine = g
-    for i in range(4):
-        w = w0 / (1 + (np.maximum(z - fine, 0) / FINE_TOL) ** 2)
-        fine = blur(w * z, FINE) / blur(w, FINE)
-    is_open = np.clip(1.5 - ndi.gaussian_filter(cover, 50 / CELL) / OPEN, 0, 1)
-    # Small differences are trees and noise that would only cost triangles.
-    d = (fine - g) * is_open
-    g = g + np.sign(d) * np.maximum(np.abs(d) - NOISE, 0)
+    g = bare_ground(z, cover)
 
     # ---- 3 + 4. sea level, river banks, flat ponds
     h = np.maximum(g - QUAY, 0)

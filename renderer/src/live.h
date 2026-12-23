@@ -8,10 +8,11 @@ struct Live {
   /// Renders the next frame. `moved`: the camera or the light changed since the last one.
   void frame(bool moved, uint32_t spp = 1);
   WGPUBuffer distances() const { return guide[flip]; }   // direction and (w) metres to what every pixel shows
-  void setSparks(const std::vector<Spark>& s);   // fairy lights, drawn over the finished frame
+  void setSparks(const std::vector<Spark>& s, uint32_t more = 0); // fairy lights, drawn over the finished frame, and room for
+  void beacons(const std::vector<Spark>& s);     // so many that change from frame to frame
   void reset() { fresh = true; }                 // cut to another place
 private:
   struct View { float eye[3], tanX, right[3], tanY, up[3], lens, fwd[3], pad; };
   struct Params { View now, old; uint32_t res[2], moving, fresh; int32_t step; uint32_t last; float strength, pad; };
-  View old{}, base{}; bool fresh = true, held = true; uint32_t w = 0, h = 0, flip = 0; WGPUBuffer hist[2]{}, guide[2]{}, tmp[2]{}, pic[2]{}, u[8]{}; WGPUBuffer sparks = nullptr, heap = nullptr, lit = nullptr, uP = nullptr; uint32_t count = 0; WGPUComputePipeline pP = nullptr, pJ = nullptr, pT = nullptr, pV = nullptr, pS = nullptr, pR = nullptr;
+  View old{}, base{}; bool fresh = true, held = true; uint32_t w = 0, h = 0, flip = 0; WGPUBuffer hist[2]{}, guide[2]{}, tmp[2]{}, pic[2]{}, u[8]{}; WGPUBuffer sparks = nullptr, heap = nullptr, lit = nullptr, uP = nullptr; uint32_t count = 0, fixed = 0, room = 0; WGPUComputePipeline pP = nullptr, pJ = nullptr, pT = nullptr, pV = nullptr, pS = nullptr, pR = nullptr;
 };

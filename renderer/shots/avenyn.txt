@@ -6,3 +6,4 @@ poseidon  env assets/skies/bluehour.hdr tint .72,.95,1.3 wet .7 night 1 fog 0.00
 headlights env assets/skies/bluehour.hdr tint .72,.95,1.3 wet .7 night 1 fog 0.0012 envscale .12 ev -1.3 contrast 1.42 eye 28,-3.55,.45 at 80,-1.6,2.2 focal 60 stop 2.8 focus 30
 city      env assets/skies/bluehour.hdr tint .72,.95,1.3 wet .7 night 1 fog 0.0012 envscale .12 ev -1.3 contrast 1.42 eye 232,-13,15 at 122,5,3 focal 40 stop 4 focus 60
 avenyn    env assets/skies/bluehour.hdr tint .72,.95,1.3 wet .7 night 1 fog 0.0012 envscale .12 ev -1.3 contrast 1.42 eye 1.6,.3,1.9 at 98,1,6 focal 40 stop 2.8 focus 13
+city2     env assets/skies/bluehour.hdr tint .72,.95,1.3 wet .7 night 1 fog 0.0012 envscale .12 ev -1.3 contrast 1.42 eye 232,-13,15 at 122,5,3 focal 75 stop 4 focus 60

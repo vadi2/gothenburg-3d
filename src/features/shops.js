@@ -339,10 +339,10 @@ vMirror = reflect(toShop, normal);
         if (step?.done) { matching = null; try { open(step.value); } finally { seating.done = true; } }
         return;
       }
-      const c = ctx.camera.position, night = ctx.sky?.night ?? 0, hour = ctx.sky?.time ?? 12;
-      glow.value = 0.4 + 0.75 * night;
+      const c = ctx.camera.position, night = ctx.sky?.night ?? 0, lamps = ctx.sky?.lamps ?? 0, hour = ctx.sky?.time ?? 12;
+      glow.value = 0.4 + 0.75 * lamps;
       HOURS.forEach((h, i) => shuts.value.setComponent(i, shutAt(h, hour)));
-      spillMat.color.setScalar(night);
+      spillMat.color.setScalar(lamps);
       sky.value.setRGB(0.5, 0.62, 0.78).multiplyScalar(Math.max(0.02, 1 - night));
       let next = null, nd = VISIBLE;
       for (const t of tiles.values()) {
@@ -355,7 +355,7 @@ vMirror = reflect(toShop, normal);
             m.visible = e < INSIDE; m.castShadow = e < INSIDE / 2;
           }
           t.mesh.castShadow = d < DETAIL;
-          t.spill.visible = night > 0.05 && d < DETAIL;
+          t.spill.visible = lamps > 0.05 && d < DETAIL;
           t.mesh.geometry.setDrawRange(0, d < fine ? Infinity : t.mesh.userData.coarse);
         } else if (d < nd) { nd = d; next = t; }
       }

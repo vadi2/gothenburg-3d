@@ -1,6 +1,9 @@
 # Places along Avenyn from 640,953 looking towards Götaplatsen: ahead, right
 clear 60 0 75
 clear 150 0 50
+clear -40 0 60
+# in the viewer the cars drive round this for ever; the film sends them straight on
+loop -70 172 -1.8 8.5 7
 person 2 13 1.7 away 0
 person 7 21 -5.6 near 1
 person 0 21.5 -4.7 near 2

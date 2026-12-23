@@ -7,7 +7,7 @@ import { rng } from '../core/geo.js';
 import { settStreet } from '../core/street-stone.js';
 
 const N = 512; // px per side of the pattern
-const PHOTOS = ['asphalt-worn', 'asphalt-new', 'gravel', 'setts', 'concrete-slabs', 'setts-arcs']; // core/materials.js; the pattern is there until they arrive
+const PHOTOS = ['asphalt-worn', 'asphalt-new', 'gravel', 'setts', 'concrete-slabs', 'setts-arcs', 'granite-slabs']; // core/materials.js; the pattern is there until they arrive
 
 export default {
   name: 'street-surfaces',
@@ -160,6 +160,24 @@ const COMMON = (deep) => /* glsl */`
   // Setts of their own colour in some places (STONE_RED in core/street-stone.js); all others as roads.js painted them.
   // Paving on a square or a street: which of the two and its direction are packed into the blue of the colour (see
   // squareBlue in geo.js), which gets its own value back here. Rows of slabs divide it, on squares both ways.
+  // Kungsgatan: rows of large granite slabs across the street, 75 cm wide and 1.2 m long. x across the street, y along it, m.
+  vec3 slabRows(inout vec3 colour, vec2 at, vec2 dir, float worn) {
+    float row = floor(at.y / 0.75); at.x += 1.2 * fract(row * 0.618);
+    vec2 cell = vec2(floor(at.x / 1.2), row), fit = vec2(0.5, 0.8), wide = abs(px_) + abs(py_);
+    float pick = fract(sin(dot(mod(cell, 289.0), vec2(12.99, 78.23))) * 437.58), soft = 0.5 * (wide.x + wide.y);
+    vec2 f = min(fract(at / vec2(1.2, 0.75)), 1.0 - fract(at / vec2(1.2, 0.75))) * vec2(1.2, 0.75);
+    float joint = mix(min(0.9, 0.4 + 8.0 * soft), 1.0, smoothstep(0.003, 0.01 + soft, min(f.x, f.y)));
+    colour = vec3(0.385, 0.36, 0.32) * mix(vec3(1.0), pick < 0.3 ? vec3(1.05, 0.98, 0.93) : vec3(0.97, 1.0, 1.03), 0.8);
+    vec3 tone = vec3(joint * (0.8 + 0.3 * texture2D(pattern, at * 0.71).r));
+    slope = vec2(0.0); rough = 0.75;
+    float on = photoOn * photoReady(6);
+    if (on > 0.0) { // one slab of the picture is 60 cm square; each row takes them from another column
+      mat2 m = mat2(-dir.y, dir.x, dir.x, dir.y);
+      Photo p = photoPick(6, at * fit + vec2(0.6 * floor(3.0 * fract(row * 0.377)), 0.0), m * px_ * fit, m * py_ * fit);
+      tone = mix(tone, p.tint, on); slope = -(m * p.tilt) * on; rough = mix(rough, p.roughness, on); nook = mix(1.0, p.occlusion, on);
+    }
+    return tone * (0.86 + 0.28 * pick) * worn;
+  }
   vec3 laid(inout vec3 colour) {
     float blue = colour.b;
     bool square = blue < 0.405;
@@ -167,6 +185,7 @@ const COMMON = (deep) => /* glsl */`
     colour.b = 0.8 * colour.g;
     vec2 dir = vec2(cos(t), sin(t)), at = vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)) * 0.4167;
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
+    if (colour.r > 0.595) return slabRows(colour, at * 2.4, dir, 0.7 + 0.3 * blotch.x + 0.3 * blotch.y);
     bool dark = false, broken = colour.r > 0.565; vec3 slabs = colour; // broken: Gustaf Adolfs torg
     if (colour.r > 0.505) {
       vec4 mixed = texture2D(noise, at * 1.1); // stones from different quarries, side by side
