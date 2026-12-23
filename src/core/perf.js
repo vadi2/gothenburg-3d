@@ -100,6 +100,7 @@ export function optimiseScene(ctx) {
   }
   scan([scene]);
   starting = false;
+  const known = new WeakSet(scene.children);
 
   const last = new THREE.Vector3(Infinity, 0, 0);
   let lastFog = -1;
@@ -136,8 +137,11 @@ export function optimiseScene(ctx) {
     for (let i = tiled.length - 1; i >= 0; i--) if (!tiled[i].same()) untile(i);
     const roots = scene.children, some = Math.ceil(roots.length / 60);
     if (turn >= roots.length) turn = 0;
-    if (scan(roots.slice(turn, turn + some))) lastFog = -1;
+    const look = roots.slice(turn, turn + some);
     turn += some;
+    // A group that just arrived may hold a whole city of tiles: hide the far ones before they are ever drawn.
+    for (const o of roots) if (!known.has(o)) { known.add(o); look.push(o); }
+    if (scan(look)) lastFog = -1;
     warm.step();
     nearPlane(ctx);
     cull();

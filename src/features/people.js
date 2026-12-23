@@ -251,7 +251,7 @@ export default {
       indexing = buildIndex();
     }).catch((err) => console.error('[feature people]', err));
     const [CLOSE, NEAR] = DETAIL[ctx.quality];
-    const floor = createFloor(ctx, (s) => !!WALK[s.cls]);
+    const floor = ctx.floor = createFloor(ctx, (s) => !!WALK[s.cls]); // also for sky-contact.js
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
     /** Is this a bad spot to stand still: in a building, on tram tracks or in the carriageway? */
     function badSpot(x, z) {
@@ -300,7 +300,7 @@ export default {
     let groups = [], count = 0, nextId = 0;
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
-      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
+      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, hold: 9, over: 0, passing: 0, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
     }
     function company() {
@@ -468,11 +468,20 @@ export default {
         if (g.fresh || g.mode === 'sit' || !isOut(g)) continue;
         const ix = Math.floor(g.x / HASH), iz = Math.floor(g.z / HASH);
         let sx = 0, sz = 0;
+        g.hold = 9;
         for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
           const l = crowdHash.get(hkey(ix + i, iz + j));
           if (l) for (const o of l) {
             if (o === g) continue;
             const room = g.room + o.room, rx = g.x - o.x, rz = g.z - o.z;
+            // Somebody slower ahead, going the same way: walk past on the left, or keep a step behind.
+            if (g.mode === 'path' && g.v > 0.1 && o.v > 0.1 && g.ux * o.ux + g.uz * o.uz > 0.8) {
+              const lead = -rx * g.ux - rz * g.uz, beside = Math.abs(rx * g.uz - rz * g.ux), space = room + 0.75;
+              if (lead > 0 && lead < space + 0.8 && beside < room * 0.75) {
+                if (g.speed > o.speed + 0.12 && !g.squeeze) g.passing = 1.5;
+                g.hold = Math.min(g.hold, lead < space ? o.v * 0.8 : o.v * 1.05);
+              } else if (g.passing > 0 && lead > -0.6 && lead < space && beside < room * 1.6) g.passing = 1;
+            }
             const wx = g.ux * g.v - o.ux * o.v, wz = g.uz * g.v - o.uz * o.v, w2 = wx * wx + wz * wz;
             // Separation at the closest moment within the next AHEAD seconds.
             const t = w2 > 0.01 ? Math.max(0, Math.min(AHEAD, -(rx * wx + rz * wz) / w2)) : 0;
@@ -568,7 +577,7 @@ export default {
     let frame = 0;
     const bike = { on: false, x: 0, z: 0, fx: 0, fz: 0, reach: 0 };
     function step(g, dt) {
-      let go = g.pause > 0 ? 0 : wet && !g.run ? g.speed * 1.15 : g.speed, zone = null;
+      let go = g.pause > 0 ? 0 : Math.min(g.hold, wet && !g.run ? g.speed * 1.15 : g.speed), zone = null;
       if (zoneCount && !g.fresh) {
         const ux = Math.sin(g.h), uz = Math.cos(g.h);
         zone = zoneAt(g.x, g.z);
@@ -590,7 +599,9 @@ export default {
         const j = 2 * g.i, l = cum[g.i + 1] - cum[g.i] || 1, t = (g.s - cum[g.i]) / l;
         const ux = ((xz[j + 2] - xz[j]) / l) * g.dir, uz = ((xz[j + 3] - xz[j + 1]) / l) * g.dir;
         const cx = xz[j] + (xz[j + 2] - xz[j]) * t, cz = xz[j + 1] + (xz[j + 3] - xz[j + 1]) * t;
-        const lat = g.lane * g.e.hw; // keep to the right, like (most) people do
+        g.passing -= dt;
+        g.over += ((g.passing > 0 && !g.squeeze ? 0.95 : 0) - g.over) * Math.min(1, dt * 1.6);
+        const lat = g.lane * g.e.hw - g.over; // keep to the right, like (most) people do
         if (check) {
           const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
           g.squeeze = !!(solidAt(cx + ux - uz * wide, cz + uz + ux * wide) || solidAt(cx + ux - uz * left, cz + uz + ux * left));
@@ -792,7 +803,7 @@ export default {
         const feet = d < FEET && g.mode !== 'sit'; // near enough to see what the shoes stand on
         for (const p of g.members) {
           // Where it gets narrow, companions fall in behind each other.
-          const row = Math.min(g.shrink, g.file), side = p.side * row, back = p.back + (1 - row) * (p.side > 0 ? 0.35 : p.back > 0.5 ? 0.15 : -0.35);
+          const row = Math.min(g.shrink, g.file), side = p.side * row, back = p.back + (1 - row) * (p.side > 0 ? 0.55 : p.back > 0.5 ? 0.75 : -0.55);
           const x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
           const ground = c === far && !feet ? gy : ctx.heightAt(x, z, gy);
