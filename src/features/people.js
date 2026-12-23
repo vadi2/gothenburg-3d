@@ -11,6 +11,7 @@
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
 import { createFloor } from './people-floor.js';
 import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
+import { clearLens } from '../core/lens-fade.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
@@ -707,8 +708,8 @@ export default {
     }
 
     // ---------- Drawing.
-    const painted = dress(new THREE.MeshLambertMaterial({ name: 'people' }), uniforms, true, ctx.quality === 'cinematic');
-    const plain = dress(new THREE.MeshLambertMaterial({ name: 'people-far' }), uniforms, false);
+    const painted = clearLens(dress(new THREE.MeshLambertMaterial({ name: 'people' }), uniforms, true, ctx.quality === 'cinematic'));
+    const plain = clearLens(dress(new THREE.MeshLambertMaterial({ name: 'people-far' }), uniforms, false));
     const depth = new THREE.MeshDepthMaterial();
     depth.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, uniforms);
