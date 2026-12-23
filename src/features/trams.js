@@ -44,6 +44,7 @@ export default {
     const rand = rng(1879); // the year Gothenburg's first tram ran
     const bellFns = [];
     const trams = [];
+    const trackY = (x, z) => ctx.bridges?.trackAt('tram', x, z) ?? ctx.heightAt(x, z); // raised on bridges over streets
     const tmp = { x: 0, z: 0, dx: 0, dz: 0, depth: 0 }, front = new THREE.Vector3(), back = new THREE.Vector3();
 
     for (let i = 0; i < COUNT; i++) {
@@ -432,9 +433,9 @@ export default {
         c.visible = t.state !== 'away' && s - PITCH >= 0 && s <= t.total;
         if (!c.visible) continue;
         // Each module rides on two points of the track, like bogies.
-        sample(t, s - 1.5, tmp); front.set(tmp.x, ctx.heightAt(tmp.x, tmp.z) + RAIL_Y - tmp.depth, tmp.z);
+        sample(t, s - 1.5, tmp); front.set(tmp.x, trackY(tmp.x, tmp.z) + RAIL_Y - tmp.depth, tmp.z);
         c.depth = tmp.depth;
-        sample(t, s - PITCH + 1.5, tmp); back.set(tmp.x, ctx.heightAt(tmp.x, tmp.z) + RAIL_Y - tmp.depth, tmp.z);
+        sample(t, s - PITCH + 1.5, tmp); back.set(tmp.x, trackY(tmp.x, tmp.z) + RAIL_Y - tmp.depth, tmp.z);
         c.depth = Math.min(c.depth, tmp.depth);
         const l = Math.hypot(front.x - back.x, front.z - back.z) || 1;
         c.dx = (front.x - back.x) / l; c.dz = (front.z - back.z) / l;
