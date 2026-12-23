@@ -119,7 +119,7 @@ export default {
     const all = () => [...Object.values(meshes).flatMap((k) => [k.fine, k.far, k.loose]), beds].filter(Boolean);
     ctx.onUpdate(() => {
       // After the trees, the lamps, the goods on industrial land and the parked cars: they were there first.
-      if (!ctx.trees || !ctx.lampHeads || !terrain.yards || !ctx.buildings.entrances || !ctx.stats.parked) return;
+      if (!ctx.trees || !ctx.lampHeads || !terrain.yards || !ctx.buildings.entrances || !ctx.stats.parked || !ctx.stats.doorThings) return;
       if (!grid) {
         if (!job && !ctx.postsIndexed) return;
         job ??= placeRows(ctx);

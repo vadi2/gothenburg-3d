@@ -832,7 +832,7 @@ const bollardGeo = (T) => model(T, [
 const rackGeo = (T) => model(T, [
   [box(T, 0.05, 0.8, 0.05, 0, 0.4, -0.35), '#8b9196'], [box(T, 0.05, 0.8, 0.05, 0, 0.4, 0.35), '#8b9196'], [box(T, 0.05, 0.05, 0.75, 0, 0.8, 0), '#8b9196'],
 ]);
-const bikeGeo = (T) => {
+export const bikeGeo = (T) => {
   // White frame parts take the instance colour; dark ones stay dark.
   const wheel = (z) => new T.TorusGeometry(0.33, 0.022, 3, 12).rotateY(Math.PI / 2).translate(0, 0.35, z);
   const bar = (z0, y0, z1, y1, w = 0.035) => new T.BoxGeometry(w, w, Math.hypot(z1 - z0, y1 - y0)).rotateX(-Math.atan2(y1 - y0, z1 - z0)).translate(0, (y0 + y1) / 2, (z0 + z1) / 2);
