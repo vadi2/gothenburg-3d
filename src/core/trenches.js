@@ -68,7 +68,7 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
     const place = (list) => {
       list.sort((a, b) => a - b);
       for (let i = -1; i < list.length; i++) {
-        const at = i < 0 ? 0 : list[i] + 7, room = Math.min(RAMP, (list[i + 1] ?? Infinity) - at - 5);
+        const at = i < 0 ? 0 : list[i] + 7, room = Math.min(Math.max(STEEP, RAMP - at), (list[i + 1] ?? Infinity) - at - 5); // up at the same place, wherever the mouth is
         if (room >= STEEP) return at > COVER || reach - at < STEEP || (at > 0 && out.some((e) => e.from > 0 && e.from < at + 1)) ? null : { at, room };
       }
       return null;
