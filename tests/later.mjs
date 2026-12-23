@@ -4,6 +4,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { drawing, paceFrames, screenshot } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -58,6 +59,7 @@ async function open(query) {
   page.on('request', (r) => requests.push(new URL(r.url()).pathname));
   for (const f of ['halves.webp', 'ball.glb']) await page.route(`**/cinematic/${f}`, (r) => r.fulfill({ path: `tests/fixtures/later/${f}` }));
   await page.addInitScript(jobs);
+  await paceFrames(page);
   await page.goto(`http://localhost:${PORT}/${query}`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
   return { page, errors, requests };
@@ -70,7 +72,9 @@ check('Standard runs no job and downloads nothing extra', (await std.page.evalua
 await std.page.close();
 
 const { page, errors, requests } = await open('?ride&x=0&z=0&t=13&quality=cinematic');
+await drawing(page, false); // the jobs wait for frames, not for pictures
 await page.waitForFunction(() => window.__game.ctx.stats.later?.waiting === 0, null, { timeout: 120_000 });
+await drawing(page, true);
 const r = await page.evaluate(async () => {
   const { ctx, errors } = window.__game, { THREE, renderer } = ctx;
   /** Colour of the top and the bottom of an object, seen from the front without light. */
@@ -94,7 +98,8 @@ const r = await page.evaluate(async () => {
     drawn: [window.__sign, window.__ball].every((o) => o.parent === ctx.scene),
   };
 });
-await page.screenshot({ path: `${out}/later.png`, timeout: 120_000 });
+await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); })); // drawn with the extras
+await screenshot(page, { path: `${out}/later.png`, timeout: 120_000 });
 const starts = r.log.filter((l) => !l.end);
 check('jobs start after the game is ready', starts.length === 4 && starts.every((l) => l.ready && l.at > r.ready), JSON.stringify([r.ready, r.log]));
 check('one at a time, in order', starts.map((l) => l.name).join() === 'texture,missing,broken,model' && r.log.every((l, i) => !l.end || r.log[i - 1].name === l.name));
