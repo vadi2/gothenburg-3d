@@ -163,9 +163,13 @@ def main(data):
     data = pathlib.Path(data)
     load = lambda n: json.loads((data / f"{n}.json").read_text())
     segs = load("roads")["segments"]
-    wet = unary_union([poly(w["r"]) for w in load("water")["water"] if w.get("r") and w["c"] in ("river", "canal")]).buffer(.1)
+    everywhere = unary_union([poly(w["r"]) for w in load("water")["water"] if w.get("r") and w["c"] in ("river", "canal")]).buffer(.1)
     area = box(-3900, -2000, 2300, 1500)
-    wet = wet.intersection(area)
+    wet = everywhere.intersection(area)
+    outlines = [ring(l["p"]) for l in load("furniture")["lines"] if l["c"] == "pier" and len(l["p"]) > 2]
+    jetties = [Polygon(p).buffer(0) if p[0] == p[-1] else LineString(p).buffer(1.2, cap_style="flat") for p in outlines]  # as src/bridges/piers.js draws them
+    jetties = [j for j in jetties if j.intersection(everywhere).area > j.area / 2]
+    decked = unary_union(jetties)
     shapely.prepare(wet)
     blds = [p for p in (poly(b["r"]) for b in load("buildings")["buildings"]) if wet.intersects(p)]
     bridges, piers = [], []
@@ -244,8 +248,10 @@ def main(data):
     # Nothing small between the big moored ships and their quays (landmarks-river.js draws those).
     ships = [poly(b["r"]) for b in load("buildings")["buildings"] if b.get("n") in ("Barken Viking", "Eira")]
     free = free.difference(unary_union([p.buffer(6) for p in ships]))
+    free = free.difference(decked.buffer(.1))
     # The terrace of Sjömagasinet on its piles, with the mooring posts in front (src/landmarks/sjomagasinet.js)
-    free = free.difference(Polygon([(-3421.3, -1705.0), (-3434.7, -1697.1), (-3446.1, -1716.5), (-3450.3, -1725.6), (-3460.0, -1742.0), (-3447.5, -1749.3)]).buffer(.5))
+    terrace = Polygon([(-3421.3, -1705.0), (-3434.7, -1697.1), (-3446.1, -1716.5), (-3450.3, -1725.6), (-3460.0, -1742.0), (-3447.5, -1749.3)]).buffer(.5)
+    free = free.difference(terrace)
     shapely.prepare(free)
     canal = unary_union([poly(w["r"]) for w in load("water")["water"] if w.get("r") and w["c"] == "canal"]
                         + [poly(w["r"]) for w in load("water")["water"] if w.get("r") and w["c"] == "river" and len(w["r"]) == 1]).buffer(1)
@@ -272,6 +278,38 @@ def main(data):
                     moored += [k + (4 if side < 0 else 0), round(x * 10), round(y * 10), round((h % (2 * math.pi)) * 100)]
                     break
             s += size[0] + rnd.uniform(*gap)
+    # ---------------- along the piers: close together at the narrow ones of the marinas, here and there at the broad ones
+    baths = Point(-590, 1025).buffer(90)  # the pools in Frihamnen
+    room = everywhere.difference(unary_union([loop.buffer(TOUR[1] / 2 + 1.5), decks.buffer(3), baths, decked.buffer(.1), terrace]
+                                             + [p.buffer(1) for p in blds] + [p.buffer(6) for p in ships] + [f["line"].buffer(FERRY[0] / 2) for f in ferries] + [berths]))
+    shapely.prepare(room)
+    quays = len(placed)
+    for part in getattr(decked, "geoms", [decked]):
+        if part.centroid.y > 1900:
+            continue  # the guide walls of the Marieholm bridges
+        narrow = 2 * part.area / part.length < 6.5
+        steamers = part.distance(Point(-3470, -1690)) < 10  # Klippans ångbåtsbrygga: larger, older boats
+        kinds, gap = ([1, 2, 3, 3], (2, 12)) if steamers else ([1, 1, 2, 2, 2], (1, 9)) if narrow else ([2, 3], (30, 110))
+        for edge in [part.exterior, *part.interiors]:
+            s = rnd.uniform(0, 8)
+            while s < edge.length - 5:
+                k = rnd.choice(kinds)
+                size = MOORED[k]
+                a, b = edge.interpolate(s), edge.interpolate(min(s + size[0], edge.length))
+                h = math.atan2(b.x - a.x, b.y - a.y)
+                straight = a.distance(b) > size[0] * .97
+                if rnd.random() < .5:
+                    h += math.pi
+                for side in (1, -1):
+                    o = side * (size[1] / 2 + .35)
+                    x, y = (a.x + b.x) / 2 + math.cos(h) * o, (a.y + b.y) / 2 - math.sin(h) * o
+                    g = hull(x, y, h, size)
+                    if straight and room.contains(g) and not any(g.distance(q) < 1 for q in placed):
+                        placed.append(g)
+                        moored += [k + (4 if side < 0 else 0), round(x * 10), round(y * 10), round((h % (2 * math.pi)) * 100)]
+                        break
+                s += size[0] + rnd.uniform(*gap)
+    print("at piers:", len(placed) - quays)
     print("moored:", len(placed), [sum(t % 4 == k for t in moored[::4]) for k in range(len(MOORED))])
 
     flat = lambda pts: [round(v * 10) for p in pts for v in p]
