@@ -178,7 +178,7 @@ function castHouse(p, f, g) {
     const w = onWall(f, e, g, 11 + i, i > 1);
     if (i < 2) { // Östra Hamngatan and Spannmålsgatan: shops behind the line of the front
       w.shops(M, F[0], i ? 9 : 12, 0.5, { depth: 1.1, sign: 0.45, signHex: M }); w.ledge(M, 0, e.len, F[0], -1.1, 0, DOWN);
-      if (i) front(w, 0, e.len, 7, false); else { front(w, 0, e.len / 2 - 0.5, 4, true); front(w, e.len / 2 + 0.5, e.len, 4, true); w.box(SEAM, e.len / 2 - 0.5, e.len / 2 + 0.5, F[0], EAVE, -0.8, -0.6); }
+      if (i) front(w, 0, e.len, 7, false); else { front(w, 0, e.len / 2 - 0.5, 4, true); front(w, e.len / 2 + 0.5, e.len, 4, true); w.box(SEAM, e.len / 2 - 0.5, e.len / 2 + 0.5, F[0] - 0.3, EAVE, -0.8, -0.06); }
     } else { w.quad(M, 0, e.len, 0, F[1]); front(w, 0, e.len, Math.round((e.len - 8.8) / 10), false); }
   });
   // Set-back attic: a sloping band of glass under a rusty lid.

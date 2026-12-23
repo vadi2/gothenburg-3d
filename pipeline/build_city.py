@@ -159,15 +159,36 @@ def span(rule):
     return a or 0, 1 if b is None else b
 
 
+HISINGSBRON = Point(53, 871)  # the middle of it
+
+def no_stubs(g):
+    """A cut just beside a corner of the road leaves a few centimetres in the old direction, and the end would be drawn square to that."""
+    c = list(g.coords)
+    near = lambda p, q: math.hypot(p[0] - q[0], p[1] - q[1]) < 0.5
+    while len(c) > 2 and near(c[0], c[1]): del c[1]
+    while len(c) > 2 and near(c[-1], c[-2]): del c[-2]
+    return LineString(c)
+
+
 def stretches(r, g0, houses):
-    """Cuts a road or railway where its tunnels begin and end, and where cars may no longer drive:
+    """Cuts a road or railway where its tunnels begin and end, a road also where its bridges do and where cars may no longer drive:
     (geometry, in a tunnel?, flags, level, ["no", "ow"] of street_access.py) of each stretch."""
     under = tunnels(r, g0, houses)
     access = street_access.spans(r, g0.length) if r["subtype"] == "road" else [[0, 1, None, None]]
-    cuts = sorted({0, 1, *(v for t in under for v in t), *(a[0] for a in access)})
-    cut = under or len(access) > 1
+    bridges = [span(f) for f in r.get("road_flags") or [] if "is_bridge" in (f.get("values") or [])]
+    # Its ramps are not marked, but they are high above the ground as well: there the whole road is the bridge.
+    if any(substring(g0, a, b, normalized=True).distance(HISINGSBRON) < 60 for a, b in bridges):
+        bridges = []
+    # A millimetre of road between two cuts would only be a gap: those are left out.
+    cuts, near = [0], 0.5 / g0.length
+    for v in sorted(v for v in (*(v for t in under for v in t), *(a[0] for a in access), *(v for b in bridges for v in b))):
+        if cuts[-1] + near < v < 1 - near:
+            cuts.append(v)
+    cuts.append(1)
+    cut = len(cuts) > 2 or under
     for a, b in zip(cuts, cuts[1:]):
-        tunnel = any(t[0] <= a and b <= t[1] for t in under)
+        mid = (a + b) / 2
+        tunnel = any(t[0] <= mid <= t[1] for t in under)
         here = lambda rule: min(b, span(rule)[1]) - max(a, span(rule)[0]) > 0.5 / g0.length
         flags, level = set(), 0
         for f in filter(here, r.get("road_flags") or []) if cut else r.get("road_flags") or []:
@@ -176,7 +197,7 @@ def stretches(r, g0, houses):
             level = lr.get("value") or level
         if under and r["subtype"] == "rail":
             level = min(level, -1) if tunnel else max(level, 0)
-        yield substring(g0, a, b, normalized=True) if cut else g0, tunnel, flags, level, next(a[2:] for a in access if b <= a[1])
+        yield no_stubs(substring(g0, a, b, normalized=True)) if cut else g0, tunnel, flags, level, next(e[2:] for e in access if mid <= e[1])
 
 
 def roads(raw, blds):

@@ -1,0 +1,15 @@
+# made by tools/place.py; see tools/compile.cpp for the columns
+clear 603.33 905.51 90
+tram 599.53 910.97 37.07 0 .6
+person 2 610.26 920.37 128 0
+person 7 610.15 917.94 128 2
+person 0 611.70 914.71 308 1
+person 12 600.34 920.45 38 0
+person 4 599.10 920.15 38 1
+person 8 592.39 910.16 218 1
+person 5 587.72 904.93 218 0
+person 13 606.96 907.76 38 1
+person 9 602.04 898.93 218 2
+person 3 616.20 910.73 218 0
+person 6 616.61 909.78 218 2
+person 1 601.11 889.54 38 0

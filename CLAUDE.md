@@ -55,6 +55,12 @@ These replace messages to each session. Merging `main` at the start of a round b
 - **A test that also fails on `main` is T22's to fix.** Check open PRs, note it in yours, and don't write a second fix.
 - **Finished areas:** T11 (wires), T12 (boats), T19 (map & HUD) and T20 (audio) land their open PRs and start no new rounds,
   whatever the usage gate says.
+- **What to do next:** the highest row in `docs/reference/worst-first.md` that is your area and that nobody has an open PR on. While your
+  PR is in its checks, start that row instead of waiting for the timer.
+- **Who builds which house** (one house was built twice on 23 December). T23: old houses and named buildings. T09: monuments, squares,
+  fountains, theatres, museums. T08: the river, cranes and the harbour's landmarks. T35: Chalmers, Guldheden and Högsbo. T36: Nordstan,
+  the blocks by Hisingsbron and Kvillebäcken. T07: every other house, and all shared wall and roof code. Before you build one, search `src/` and the
+  open PRs for its name and its place.
 - Keep your working state in a file in your scratchpad, and re-read it after a compaction.
 
 ## The target: could pass for a photo
