@@ -37,13 +37,15 @@ same photo are more reliable than any single value.
 | [lindholmshamnen.md](lindholmshamnen.md) | The new quarter by Karlatornet house by house: green metal diamonds, brick-red tiles, white slabs, no eaves |
 | [sannegardshamnen.md](sannegardshamnen.md) | White and cream homes round a boat harbour, house by house; pontoons, quays, lamps. Red brick and red roofs are wrong here |
 | [gotaverken-halls.md](gotaverken-halls.md) | The shipyard's halls are dark red brick up to 28 m, with orange plaster and red sheet; measured elevations of M1 |
-| [building-sites-2026.md](building-sites-2026.md) | The new Central Station is open and is no white palace; two blocks on the new peninsula are not built yet |
+| [building-sites-2026.md](building-sites-2026.md) | The new Central Station is open (in the game since #612); two blocks on the new peninsula are not built yet |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
 | [gamlestaden.md](gamlestaden.md) | A white tower of 74 m missing on Gamlestads torg; the textile mill's brick and plaster houses drawn as offices and flats; SKF's slab 11 m too tall |
 | [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
 | [heat-plant.md](heat-plant.md) | The plant at Rosenlund: its parts, colours and the chimneys' heights |
+| [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
+| [langgatorna.md](langgatorna.md) | The four Långgatorna: police house, fire station and offices are plaster palaces; roofs nearly all red; bare fire walls |
 
 ## By place
 | Place | Position (x, z) | What is most wrong | Read |
@@ -52,8 +54,9 @@ same photo are more reliable than any single value.
 | Haga's park edge | -461,853 to -378,1005 | Colours right since #473; towers and gables are on their way in #484 | houses |
 | Magasinsgatan | -316,210 to -178,674 | Bare roofs; courtyards empty seen from above | streets, roofs, people |
 | Järntorget | about -830,870 | Fountain and domed house are there since #464 and #502; Ny Tid since #600, Draken since #598 | towers, walls, post-war, trams |
+| Långgatorna | -1085,808; -1085,894; -1008,955 | Right scale, wrong houses: plaster for brick, offices and workshops | langgatorna |
 | Stenpiren and the view across the river | -604,112 | Cranes and red sheds right since #587; cracked asphalt instead of light slabs | harbour |
-| Skeppsbron | -603,215 | Otterhall without its copper, the heat plant's blue chimney missing | harbour |
+| Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607; the houses beside them are plaster palaces | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map of 1644 and pale bollards missing; statue base | streets, walls, furniture |
 | Avenyn | 191,385 to 751,1093 | One long row of shop fronts | walls, roofs, shops |
 | Götaplatsen | about 760,1100 | Bell-shaped bollards and chain | walls |
@@ -68,15 +71,15 @@ same photo are more reliable than any single value.
 | Sannegårdshamnen | -2400,256; -2428,-40; -2318,-85 | 1940s brick flats with red roofs instead of white homes of the 2000s; no boats | sannegardshamnen |
 | Gamlestads torg, the mill, SKF | 2271,-2307; 2386,-2007; 2783,-2324 | Tower missing, five floors of glass instead of the mill's low brick halls | gamlestaden |
 | Regnbågsgatan, Götaverken's halls | -1278,-201; -1267,-360 | Beige sheds of 7 m instead of brick halls of 24 m; white palaces instead of ochre and apricot offices | gotaverken-halls |
-| Kvillebäcken | -1262,-1520 | Red tile roofs instead of flat grey and green ones; towers cut or in office glass | suburbs |
-| Korsvägen, Liseberg | 1210,1195; 1455,1098 | A road bridge that is not there; yellow plaster instead of brown brick; no entrance towers | korsvagen |
+| Kvillebäcken | -1262,-1520 | Right since #601: flat grey and planted roofs, white and grey fronts | suburbs |
+| Korsvägen, Liseberg | 1210,1195; 1455,1098 | Yellow plaster instead of brown brick; entrance towers since #603 | korsvagen |
 | Slottsskogen, Botanical garden | -1085,2275; -1270,2665; -1035,2712 | Small old houses drawn three floors tall; no gatehouses | korsvagen |
 | Örgryte | 2100,1000; 1825,1000 | Mostly right; gardens without fences and hedges, both church towers | korsvagen |
-| New Central Station, Park Central | 385,-530; 560,-560 | White plaster palace with a red roof instead of pale brick with great arches | building sites |
+| New Central Station, Park Central | 385,-530; 560,-560 | Right since #612 | building sites |
 | Masthuggskajen | -900,300 | Finished palaces on a peninsula that is still bare ground | building sites |
 | Sahlgrenska | -329,2800 | The 18-floor slab is there now; lower houses not compared | post-war |
 | Östra Hamngatan, Rosenlund, Kungsgatan | 34,-28; -602,698; -322,428 | Broströms and Rosenlund right since #600; Kungsgatan's shop fronts side by side | post-war |
-| Lundbyleden | -200,-1916 | Better since #451; no bushes or outer guard rails | highways |
+| Lundbyleden | -200,-1916 | Better since #451, bushes and birches since #579; no outer guard rails | highways |
 | Lindholmen | -1893,-86; -1905,20 | Hill without its rock and woods, old lanterns, Karlatornet's lines | trees, walls, roofs, furniture |
 | Hisingsbron, Älvsborgsbron | -130,-790; -4350,2000 | Fixed in #491; Älvsborgsbron's towers a little pale | bridges |
 | Packhusplatsen, river front | -314,-74 to -407,162 | Fixed in #465 | houses |

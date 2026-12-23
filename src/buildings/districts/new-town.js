@@ -3,19 +3,19 @@
 import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
-const GREY = ['#565d62', '#5f6465', '#6a6c6b'], SEDUM = ['#5f5a48', '#5c6045', '#66614c'], GLASS_RAIL = '#b9c6ca';
+const GREY = ['#565d62', '#5f6465', '#6a6c6b'], SEDUM = ['#5f5a48', '#5c6045', '#66614c'];
 
 export const LOOKS = {
   steelBands: { style: MODERN, walls: ['#a3a7ab'], seed: 45, roof: 'flat', cap: '#8f9498' }, // bright steel between dark bands of windows
   darkBrick: { style: MODERN, walls: ['#5a3028'], brick: 1, seed: 140, roof: 'flat', cap: '#5c6064', board: 0.9 },
   // Kvillebäcken, 2010 to 2015 (docs/reference/suburbs.md): flat roofs, some planted, pale fronts with a dark one between, tops set back.
   // `set`: [height, metres in from the edge, wall] of the top floor; `deck`: colours of the roof; `rail`: the balconies.
-  kvilleWhite: { style: LAMELLA, fresh: 1, walls: ['#dfe0dc', '#d3d6d5'], roof: 'flat', cap: '#6f777b', deck: GREY, rail: GLASS_RAIL, set: [3, 1.9, '#5b646a'] },
-  kvilleWhiteFlat: { style: LAMELLA, fresh: 1, walls: ['#d9dad5', '#e2e0d8'], roof: 'flat', cap: '#8b9194', deck: SEDUM, rail: '#e2e4e2' },
-  kvilleGrey: { style: LAMELLA, fresh: 1, walls: ['#a3a9ab', '#8f969a', '#b6b9b7'], roof: 'flat', cap: '#d5d7d4', deck: SEDUM, rail: GLASS_RAIL, set: [3, 1.9, '#d9dad6'] },
-  kvilleBrick: { style: LAMELLA, fresh: 1, walls: ['#75675b', '#6a5e55'], brick: 1, roof: 'flat', cap: '#44494c', deck: GREY, rail: '#dfe2e1' }, // grey-brown brick, white balconies
-  kvilleDark: { style: LAMELLA, fresh: 1, walls: ['#7a4238', '#6b7174'], roof: 'flat', cap: '#34383a', deck: GREY, rail: GLASS_RAIL },
-  kvilleTower: { style: LAMELLA, fresh: 1, walls: ['#dadbd7', '#c9cdce'], roof: 'flat', cap: '#7a8286', deck: GREY, rail: '#cfd6d8' },
+  kvilleWhite: { style: LAMELLA, fresh: 1, walls: ['#dfe0dc', '#d3d6d5'], roof: 'flat', cap: '#6f777b', deck: GREY, rail: '#e6e9e8', glazed: 1, set: [3, 1.9, '#5b646a'] },
+  kvilleWhiteFlat: { style: LAMELLA, fresh: 1, walls: ['#d9dad5', '#e2e0d8'], roof: 'flat', cap: '#8b9194', deck: SEDUM, rail: '#e6e9e8', glazed: 1 },
+  kvilleGrey: { style: LAMELLA, fresh: 1, walls: ['#a3a9ab', '#8f969a', '#b6b9b7'], roof: 'flat', cap: '#d5d7d4', deck: SEDUM, rail: '#e6e9e8', glazed: 1, set: [3, 1.9, '#d9dad6'] },
+  kvilleBrick: { style: LAMELLA, fresh: 1, walls: ['#75675b', '#6a5e55'], brick: 1, roof: 'flat', cap: '#44494c', deck: GREY, rail: '#e6e9e8', glazed: 1 }, // grey-brown brick, white balconies
+  kvilleDark: { style: LAMELLA, fresh: 1, walls: ['#7a4238', '#6b7174'], roof: 'flat', cap: '#34383a', deck: GREY, rail: '#e6e9e8', glazed: 1 },
+  kvilleTower: { style: LAMELLA, fresh: 1, walls: ['#dadbd7', '#c9cdce'], roof: 'flat', cap: '#7a8286', deck: GREY, rail: '#e6e9e8', glazed: 1 },
   glasshouse: { style: MODERN, walls: ['#9aa5a8'], seed: 225, roof: 'flat', cap: '#b9bfc0', deck: SEDUM }, // a long glass office along the railway
 };
 
