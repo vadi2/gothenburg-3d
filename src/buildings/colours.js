@@ -17,6 +17,11 @@ export const HAGA_WALLS = ['#e9e7df', '#cfd0cb', '#d8cdb8', '#b9bfae', '#68685a'
 export const HAGA_NYGATA = [-812, -920, -340, -995];
 export const AVENYN = [191, -385, 751, -1093], AVENYN_WIDTH = 110; // its middle line, metres east/north
 export const AVENYN_WALLS = ['#dad8d0', '#d1cdbf', '#c3c7c8', '#d9d1bb', '#cdc2a9', '#cfcfc9', '#cdb78e'];
+// Långgatorna west of Järntorget, 1860 to 1930: more brick than plaster, and red roofs on nearly all (docs/reference/langgatorna.md).
+export const LANGGATORNA = [-1215, -880, -1050, -790, -890, -770, -880, -860, -925, -990, -960, -1090, -1100, -1125, -1190, -1060];
+export const LANG_BRICK = ['#a8977c', '#9c8a6e', '#77695c', '#6a4438', '#7d5243', '#b0a084'];
+export const LANG_PLASTER = ['#d9d1be', '#cfcdc6', '#c6c0b4', '#ddd8cc', '#c9bfa6'];
+export const LANG_ROOFS = ['#855048', '#7e463f', '#8b574a', '#744340', '#8c5f55', '#855048', '#7a4a44', '#4b4e50'];
 // Houses set by hand after a photo: a point inside, then what stands there.
 // `brick`: laid in brick; `tiles`: a tiled roof, all others are sheet;
 // `towers`: round towers on corners, see cornerTower in roofs.js, `cap` their sheet;
@@ -61,6 +66,12 @@ export const SEEN = [
   // Järntorget
   { at: [-830, -865], style: 2, wall: '#b98a76', brick: 1, roof: '#8f5a50', cap: '#66788e', towers: [[-848.2, -857.6, 2.4, 'onion', 2.2], [-828.4, -853.8, 2.6, 'onion', 2.8], [-807, -859.2, 2.4, 'onion', 2.2]] },
   { at: [-786, -872], style: 2, wall: '#ddd0c6', roof: '#96493c' },
+  // Korsvägen, docs/reference/korsvagen-liseberg-orgryte.md: the corner house of 1912 with its turret, and the block above it
+  { at: [1130, -1136], style: 2, wall: '#8c6a55', brick: 1, roof: '#7a4a48', tiles: 1, cap: '#95b8ab', towers: [[1161.2, -1124.2, 2.5, 'dome', 2.4, 2]] },
+  { at: [1152, -1090], style: 2, wall: '#8c6a55', brick: 1, roof: '#7a4a48', tiles: 1 },
+  { at: [1098, -1168], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
+  { at: [1080, -1149], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
+  { at: [1083, -1190], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
 ];
 export const BALCONY = ['#d8d4c8', '#c9b98e', '#8fa3a0', '#b7a48c', '#7f8f9c', '#a8553f'];
 export const TILE_ROOF = ['#97523c', '#84452f', '#7c4534', '#6b3828', '#5a352c', '#403c3a'];

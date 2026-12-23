@@ -13,8 +13,8 @@ export default {
   order: 98.5,
   async init(ctx) {
     const { THREE, scene, camera } = ctx, reach = REACH[ctx.quality] ?? REACH.standard, room = ROOM[ctx.quality] ?? ROOM.standard;
-    const material = new THREE.MeshLambertMaterial({ vertexColors: true }), meshes = {};
-    for (const [kind, shape] of [['fence', picketFence], ['wall', stoneWall]]) {
+    const wood = new THREE.MeshLambertMaterial({ vertexColors: true }), stone = ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true }), 'plaster-rough', { relief: 1.4 }), meshes = {};
+    for (const [kind, shape, material] of [['fence', picketFence, wood], ['wall', stoneWall, stone]]) {
       const mesh = meshes[kind] = new THREE.InstancedMesh(shape(THREE), material, room);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room), 3);
       for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
@@ -22,8 +22,8 @@ export default {
       mesh.userData.noTile = true;
       scene.add(mesh);
     }
-    ctx.prepare(likeMesh(material));
-    ctx.sky?.onChange?.((sky) => material.color.setScalar(sky.rain ? 0.72 : 1));
+    for (const material of [wood, stone]) ctx.prepare(likeMesh(material));
+    ctx.sky?.onChange?.((sky) => { for (const material of [wood, stone]) material.color.setScalar(sky.rain ? 0.72 : 1); });
 
     const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
     function piecesOf(r) {
