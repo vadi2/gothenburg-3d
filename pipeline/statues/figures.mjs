@@ -291,3 +291,45 @@ export function gustaf(THREE) {
   });
   return [[body, 0.6], [head, 0.4]]; // share of the triangles
 }
+
+/** Järntorget's fountain has five crouching bronze women, one for each continent; these are free interpretations of them. About
+ * 1 unit tall, seat at y = 0, facing +z. `legs`: 'kneel' or 'squat'. `arms`: [elbow, hand] for the right (-x) and the left. */
+function crouching(THREE, { legs, arms, hair, look = [0, 0] }) {
+  const lean = legs === 'squat' ? 0.05 : 0, hip = [0, 0.2, -0.05], chest = [0, 0.5, 0.02 + lean], neck = [0, 0.66, 0.025 + lean], face = [look[0], 0.755, 0.055 + lean + look[1]];
+  const body = sculpt(THREE, 0.0085, (s) => {
+    s.ball([0, 0.02, 0], [0.27, 0.045, 0.27], 0.02); // the rock she sits on
+    s.ball(hip, [0.135, 0.1, 0.11], 0.04); s.limb(hip, chest, 0.1, 0.092, 0.05); s.ball(chest, [0.128, 0.105, 0.088], 0.05);
+    s.limb([-0.11, 0.575, 0.01 + lean], [0.11, 0.575, 0.01 + lean], 0.05, 0.05, 0.04); s.limb(chest, neck, 0.05, 0.04, 0.04); s.limb(neck, face, 0.04, 0.036, 0.03);
+    s.cut([0, 0.3, -0.155], [0, 0.55, -0.075 + lean], 0.01, 0.03);
+    for (const a of [-1, 0, 1]) s.chain([[-0.14, 0.5 + a * 0.02, 0.05 + lean, 0.02], [0, 0.49 + a * 0.024, 0.115 + lean, 0.022], [0.14, 0.5 + a * 0.02, 0.05 + lean, 0.02]], 0.012); // a wrap round the chest
+    for (const e of [-1, 1]) {
+      const [knee, ankle, toe] = legs === 'squat' ? [[e * 0.13, 0.4, 0.23], [e * 0.1, 0.09, 0.13], [e * 0.12, 0.055, 0.27]] : [[e * 0.13, 0.13, 0.27], [e * 0.125, 0.1, -0.12], [e * 0.11, 0.07, -0.24]];
+      s.limb([e * 0.075, 0.17, -0.02], knee, 0.088, 0.058, 0.03); s.limb(knee, ankle, 0.052, 0.034, 0.02); s.ball(mix(knee, ankle, 0.35), [0.05, 0.055, 0.055], 0.02); s.limb(ankle, toe, 0.032, 0.022, 0.02);
+      const [elbow, hand] = arms[(e + 1) / 2], shoulder = [e * 0.14, 0.575, 0.01 + lean];
+      s.limb(shoulder, elbow, 0.043, 0.034, 0.025); s.limb(elbow, hand, 0.034, 0.021, 0.015);
+      const d = [0, 1, 2].map((k) => hand[k] - elbow[k]), l = Math.hypot(...d), to = (q, side) => hand.map((v, k) => v + (d[k] / l) * q + (k === 1 ? side : 0)); // palm, four fingers and a thumb, curling inwards
+      s.ball(to(0.02, 0), [0.024, 0.029, 0.02], 0.012);
+      for (let i = 0; i < 4; i++) { const v = (i - 1.5) * 0.0135, tip = to(0.075 - 0.007 * Math.abs(i - 1.3), v * 1.1); tip[0] -= e * 0.014; s.limb(to(0.03, v), tip, 0.0085, 0.0065, 0.004); }
+      s.limb(to(0.01, 0.018), to(0.045, 0.036), 0.0095, 0.007, 0.005);
+      s.limb([e * 0.12, 0.28, -0.05], [e * 0.15, 0.1, 0.12], 0.05, 0.022, 0.02); s.limb([e * 0.1, 0.27, 0.04], [e * 0.05, 0.1, 0.2], 0.035, 0.02, 0.015); // cloth over the hips, in folds
+    }
+    for (let i = 0; i < 5; i++) s.limb([(i - 2) * 0.05, 0.27, 0.05], [(i - 2) * 0.045, 0.09, 0.2 + 0.02 * (i % 2)], 0.024, 0.016, 0.01);
+  });
+  const head = sculpt(THREE, 0.0055, (s) => {
+    const [x, y, z] = face, at = (a, b, c) => [x + a, y + b, z + c], wave = (n, drop) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, front = Math.max(0, Math.cos(a)); s.chain([[x, y + 0.112, z - 0.02, 0.02], at(Math.sin(a) * 0.055, 0.082, Math.cos(a) * 0.05 - 0.018).concat(0.021), at(Math.sin(a + 0.25) * 0.07, 0.05 - drop * (1 - front), Math.cos(a + 0.25) * (0.066 - 0.012 * front) - 0.018).concat(0.014)], 0.006); } }; // locks from the crown down
+    s.ball(at(0, 0.02, -0.01), [0.062, 0.076, 0.074], 0.02); s.ball(at(0, -0.03, 0.025), [0.044, 0.05, 0.045], 0.025);
+    s.limb(at(0, 0.02, 0.066), at(0, -0.008, 0.08), 0.008, 0.011, 0.008); s.ball(at(0, -0.032, 0.066), [0.018, 0.008, 0.008], 0.005); s.ball(at(0, -0.058, 0.058), [0.016, 0.012, 0.012], 0.012);
+    for (const e of [-1, 1]) { s.ball(at(e * 0.024, 0.014, 0.058), [0.015, 0.009, 0.01], 0.008, 0, true); s.ball(at(e * 0.024, 0.013, 0.053), [0.012, 0.009, 0.01], 0.005); s.limb(at(e * 0.012, 0.03, 0.066), at(e * 0.042, 0.028, 0.052), 0.006, 0.005, 0.008); s.ball(at(e * 0.064, 0, 0), [0.01, 0.022, 0.016], 0.006); }
+    if (hair === 'bun') { wave(13, 0.045); s.ball(at(0, 0.075, -0.085), [0.036, 0.034, 0.036], 0.01); }
+    if (hair === 'cap') wave(14, 0.085);
+    if (hair === 'long') { wave(13, 0.05); for (const u of [-1, -0.33, 0.33, 1]) s.chain([[x + u * 0.05, y + 0.04, z - 0.06, 0.028], [x + u * 0.06, y - 0.08, z - 0.09, 0.028], [u * 0.07, 0.52, z - 0.14, 0.018]], 0.01); }
+    if (hair === 'crown') { s.ball(at(0, 0.04, -0.02), [0.071, 0.062, 0.074], 0.01); for (let i = 0; i < 9; i++) { const a = (i / 8 - 0.5) * 2.6; s.limb(at(Math.sin(a) * 0.062, 0.07, Math.cos(a) * 0.05 - 0.015), at(Math.sin(a) * 0.085, 0.15, Math.cos(a) * 0.05 - 0.03), 0.013, 0.007, 0.006); } }
+    if (hair === 'knots') for (let i = 0; i < 16; i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / 16); s.ball(at(Math.cos(a) * q * 0.06, 0.03 + 0.065 * Math.sqrt(1.05 - q * q), Math.sin(a) * q * 0.06 - 0.025), [0.024, 0.022, 0.024], 0.008); }
+  });
+  return Object.assign([[body, 0.7], [head, 0.3]], { lods: [3400, 420] });
+}
+export const womanA = (THREE) => crouching(THREE, { legs: 'kneel', hair: 'cap', look: [-0.015, 0], arms: [[[-0.24, 0.5, 0.12], [-0.13, 0.68, 0.14]], [[0.17, 0.46, 0.17], [-0.06, 0.63, 0.17]]] }); // both hands at her shoulder
+export const womanB = (THREE) => crouching(THREE, { legs: 'squat', hair: 'knots', look: [0, 0.01], arms: [[[-0.22, 0.47, 0.2], [-0.13, 0.42, 0.33]], [[0.28, 0.72, 0.1], [0.09, 0.86, 0.17]]] }); // shades her eyes
+export const womanC = (THREE) => crouching(THREE, { legs: 'kneel', hair: 'long', look: [0.01, -0.005], arms: [[[-0.27, 0.72, 0.02], [-0.1, 0.84, -0.03]], [[0.27, 0.72, 0.02], [0.1, 0.84, -0.03]]] }); // both arms behind her head
+export const womanD = (THREE) => crouching(THREE, { legs: 'kneel', hair: 'crown', arms: [[[-0.22, 0.5, 0.16], [-0.05, 0.7, 0.21]], [[0.22, 0.48, 0.16], [0.045, 0.64, 0.24]]] }); // plays a pipe
+export const womanE = (THREE) => crouching(THREE, { legs: 'squat', hair: 'bun', look: [0.012, 0.01], arms: [[[-0.21, 0.42, 0.16], [-0.12, 0.44, 0.3]], [[0.21, 0.42, 0.16], [0.11, 0.45, 0.31]]] }); // hands on her knees

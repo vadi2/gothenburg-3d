@@ -1,5 +1,5 @@
 // Pedestrian streets stay free of cars: nothing drives or is parked on a street that is closed to motor traffic, and only
-// buses use the bus streets. First the data (the main shopping streets by name), then the traffic: it lands beside every
+// buses use the bus streets. On one-way streets everybody drives the right way, and nobody vanishes where a street ends. First the data (the main shopping streets by name), then the traffic: it lands beside every
 // closed street in the city, watches for a minute of game time and measures where the vehicles are. Draws nothing.
 // Build first (npm run build). Usage: node tests/closed-streets.mjs [outDir]
 import { spawn, execSync } from 'node:child_process';
@@ -32,6 +32,11 @@ const lines = (list) => list.map((s) => ({ p: s.p.map((v, i) => (i & 1 ? -v : v)
 const flat = roads.filter((s) => !s.tu && !s.br && !s.lv && (!s.no || (s.c !== 'motorway' && s.c !== 'trunk')));
 const shut = lines(flat.filter(closed)), open = lines(flat.filter((s) => STREETS.has(s.c) && !closed(s)));
 
+// Where traffic may leave the city: tunnel mouths and the edge of the map.
+const mouths = roads.filter((s) => s.tu && STREETS.has(s.c)).flatMap((s) => { const p = s.p.map((v, i) => (i & 1 ? -v : v) / 10), q = []; for (let i = 0; i < p.length; i += 2) q.push([p[i], p[i + 1]]); return q; });
+const [west, south, east, north] = readLayer('meta').extent_m;
+const mayLeave = (x, z) => x < west + 60 || x > east - 60 || -z < south + 60 || -z > north - 60 || mouths.some(([a, b]) => Math.hypot(a - x, b - z) < 90);
+
 let pw;
 try { pw = await import('playwright'); } catch {
   pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
@@ -62,6 +67,18 @@ try {
           grid.get(id(i, j)).push(e);
         }
     }
+    /** Does v drive against the direction of its one-way street? Measured at the piece of the street that it is on, a car's length from its corners. */
+    const wrongWay = (v) => {
+      const { p, ow } = v.lane.seg;
+      if (!ow || v.heading === null || Math.min(v.s, v.lane.length - v.s) < v.type.length) return false; // still turning at a corner
+      let best = Infinity, along = 0;
+      for (let i = 0; i + 3 < p.length; i += 2) {
+        const ax = p[i] / 10, az = -p[i + 1] / 10, dx = p[i + 2] / 10 - ax, dz = -p[i + 3] / 10 - az, l = Math.hypot(dx, dz) || 1;
+        const t = Math.max(0, Math.min(1, ((v.x - ax) * dx + (v.z - az) * dz) / (l * l))), d = Math.hypot(v.x - ax - dx * t, v.z - az - dz * t);
+        if (d < best) { best = d; along = (Math.sin(v.heading) * dx + Math.cos(v.heading) * dz) / l; }
+      }
+      return along * (ow === 1 ? 1 : -1) < -0.5;
+    };
     /** The closed street a point is on, unless a street for cars crosses it there. */
     const closedAt = (x, z) => {
       let on = null;
@@ -73,8 +90,8 @@ try {
       }
       return on;
     };
-    const driving = new Map(), wrong = new Map(), parked = [], stuck = new Map();
-    let seen = 0, buses = 0, cars = 0;
+    const driving = new Map(), wrong = new Map(), against = new Map(), vanished = [], parked = [], stuck = new Map();
+    let seen = 0, oneway = 0, buses = 0, cars = 0;
     for (const { kind, items, onDeck } of ctx.posts) if (kind === 'vehicle' && !onDeck) for (const c of items) {
       cars++;
       const on = closedAt(c.x, c.z);
@@ -93,19 +110,25 @@ try {
           else if (no) wrong.set(`${n} (${v.type.name})`, at);
           const on = br || tu || lv ? null : closedAt(v.x, v.z);
           if (on) driving.set(on, at);
+          if (v.lane.seg.ow) oneway++;
+          if (wrongWay(v)) against.set(n ?? v.lane.seg.c, at);
         }
       }
       seen += met.size;
+      for (const v of met) if (v.gone && v.s >= v.lane.length) vanished.push([v.lane.seg.n ?? v.lane.seg.c, Math.round(v.lane.to.x), Math.round(v.lane.to.z)]);
       const still = ctx.traffic.vehicles.filter((v) => v.stuck > 25).length;
       if (still) stuck.set(`${Math.round(x)} ${Math.round(z)}`, `${still} of ${ctx.traffic.vehicles.length}`);
     }
-    return { driving: [...driving], wrong: [...wrong], parked, stuck: [...stuck], seen, buses, cars, errors: window.__game.errors };
+    return { driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], seen, buses, cars, errors: window.__game.errors };
   }, { places, shut, open });
   console.log(`Watched ${r.seen} vehicles for a minute each in ${places.length} places, and ${r.cars} parked cars`);
   check('vehicles were about', r.seen > places.length * 10 && r.cars > 500);
   check('nobody drives on a closed street', !r.driving.length, r.driving.map((d) => d.join(' ')).join('; '));
   check('nobody takes a closed street, and only buses a bus street', !r.wrong.length, r.wrong.map((d) => d.join(' ')).join('; '));
   check('no car is parked on a closed street', !r.parked.length, r.parked.slice(0, 30).join('; '));
+  check('nobody drives the wrong way in a one-way street', !r.against.length && r.oneway > 10_000, `${r.oneway} sightings ${r.against.map((d) => d.join(' ')).join('; ')}`);
+  const lost = new Set(r.vanished.filter(([, x, z]) => !mayLeave(x, z)).map((d) => d.join(' ')));
+  check('nobody vanishes where a street ends', !lost.size, [...lost].join('; '));
   console.log(`Buses on bus streets: ${r.buses} sightings. Standing still for 25 s at the end: ${r.stuck.map((s) => s.join(': ')).join('; ') || 'nobody'}`);
   check('no errors', !errors.length && !r.errors.length, [...errors, ...r.errors].join('\n'));
 } catch (e) { console.error(e); failed++; }
