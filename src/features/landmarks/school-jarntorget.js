@@ -109,7 +109,8 @@ function onions(p, f, drop) {
   const all = edges(ring), [west, north, east, side] = all;
   for (const [i, e] of all.entries()) { const yard = i > 4 && i < 9, w = (y0, y1, hex) => f.quad(hex, [e.a[0], y0, e.a[1]], [e.b[0], y0, e.b[1]], [e.b[0], y1, e.b[1]], [e.a[0], y1, e.a[1]], [e.n[0], 0, e.n[1]]); w(-drop, SHOP, i < 4 ? PIER : YARD); w(SHOP, EAVE, yard || i > 3 ? YARD : BRICK); }
   // Mansard with a low red roof on top, its ridge half way between street and yard.
-  const inner = p.grow(ring, -1.2), P = ([x, z], y) => [x, y, z]; p.walls(p.grow(ring, 0.3), EAVE, TOP, ROOF, inner);
+  const lip = p.grow(ring, 0.3), inner = p.grow(ring, -1.2), P = ([x, z], y) => [x, y, z];
+  all.forEach(({ n }, i) => { const k = (i + 1) % ring.length; f.quad(ROOF, P(lip[i], EAVE), P(lip[k], EAVE), P(inner[k], TOP), P(inner[i], TOP), [n[0], 0.6, n[1]]); f.quad(ROOF, P(lip[i], EAVE), P(lip[k], EAVE), P(ring[k], EAVE), P(ring[i], EAVE), [0, -1, 0]); });
   const ridge = [0, 1, 2, 3, 4].map((i) => [(inner[i][0] + inner[9 - i][0]) / 2, (inner[i][1] + inner[9 - i][1]) / 2]);
   for (let i = 0; i < 4; i++) { f.quad(RED, P(inner[i], TOP), P(inner[i + 1], TOP), P(ridge[i + 1], TOP + 1.3), P(ridge[i], TOP + 1.3), UP); f.quad(RED, P(inner[9 - i], TOP), P(inner[8 - i], TOP), P(ridge[i + 1], TOP + 1.3), P(ridge[i], TOP + 1.3), UP); }
   f.tri(RED, P(inner[0], TOP), P(inner[9], TOP), P(ridge[0], TOP + 1.3), [-0.3, 0, 1]); f.tri(RED, P(inner[4], TOP), P(inner[5], TOP), P(ridge[4], TOP + 1.3), [0, 0, 1]);
