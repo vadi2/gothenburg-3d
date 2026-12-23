@@ -11,6 +11,7 @@
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
 import { createFloor } from './people-floor.js';
 import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
+import { createTableware } from './people/tableware.js';
 import { clearLens } from '../core/lens-fade.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
@@ -760,17 +761,18 @@ export default {
       return c;
     }
     // Made once the index is done, so neither geometry nor shaders add to the loading time.
-    let close, near, far, crowds, warm = false;
+    let close, near, far, crowds, tableware, warm = false;
     function createCrowds() {
       close = crowd(2, 'people-close');
       near = crowd(1, 'people-near');
       far = crowd(0, 'people-far');
       crowds = [close, near, far];
+      tableware = createTableware(ctx);
       // Compile in the background, then show: no hitch when the first person appears.
       const show = () => { warm = true; };
       const probe = new THREE.Group();
-      probe.add(...crowds.map((c) => c.mesh));
-      ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(...crowds.map((c) => c.mesh)));
+      probe.add(...crowds.map((c) => c.mesh), tableware.mesh);
+      ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(...crowds.map((c) => c.mesh), tableware.mesh));
       for (const c of crowds) ctx.prepare(c.mesh); // their shadows
     }
 
@@ -856,6 +858,7 @@ export default {
       floor.update(cp.x, cp.z);
       if (frame % 6 === 0) keepApart();
       close.n = near.n = far.n = 0;
+      tableware.begin();
       scanned?.begin(dt);
       let out = 0;
       const ride = ctx.mode === 'ride';
@@ -892,6 +895,7 @@ export default {
             if ((frame + g.id) % 6 === 0) p.step = floor.above(x, z, ground);
             p.lift += (p.step - p.lift) * Math.min(1, dt * 12); // up and down the kerb
           }
+          if (g.table && Math.hypot(x - cp.x, z - cp.z) > 3.2) tableware.add(g, p, x, z, d); // goes with its owner, whom lens-fade.js hides from there on
           if (p.scan && d < scanReach && scanned.draw(g, p, x, ground + (p.lift ?? g.y), z, g.h + p.yaw, d)) continue;
           draw(c, g, p, x, ground + (p.lift ?? g.y), z, g.h + p.yaw, g.phase / p.size + p.seed, g.run ? Math.max(0, g.v / 2.1) : Math.min(1, g.v / 1.2),
             p.pose > POSE_TALK ? p.pose + 0.99 * g.up : p.pose || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
@@ -903,6 +907,7 @@ export default {
           a.clearUpdateRanges(); a.addUpdateRange(0, c.n * size); a.needsUpdate = c.n > 0;
         }
       }
+      tableware.end();
       ctx.stats.people = out;
       ctx.stats.peopleScanned = scanned?.end() ?? 0;
       ctx.stats.peopleDrawn = close.n + near.n + far.n + ctx.stats.peopleScanned; // rugs included

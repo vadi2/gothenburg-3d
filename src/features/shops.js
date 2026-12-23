@@ -1001,17 +1001,13 @@ function bouquet(t, u, y, d, color, seed) {
   }
 }
 
-/** Round table on one foot, with two cups. */
+/** Round table on one foot. The guests bring what stands on it (people/tableware.js). */
 function cafeTable(t, u, y, d, color) {
   drum(t, u, d, y + 0.70, y + 0.73, 0.34, 16, color);
   t.k = METAL;
   t.box(u - 0.025, u + 0.025, y, y + 0.7, d - 0.025, d + 0.025, '#2a2c2e', true);
   t.box(u - 0.22, u + 0.22, y, y + 0.03, d - 0.03, d + 0.03, '#2a2c2e', true); t.box(u - 0.03, u + 0.03, y, y + 0.03, d - 0.22, d + 0.22, '#2a2c2e', true);
   t.k = 0;
-  for (const [a, b] of [[-0.17, 0.05], [0.16, -0.06]]) {
-    drum(t, u + a, d + b, y + 0.73, y + 0.74, 0.065, 8, '#f4f1ea');
-    drum(t, u + a, d + b, y + 0.74, y + 0.8, 0.036, 8, '#f4f1ea', '#4a2f1d');
-  }
 }
 
 /** Light café chair whose back is on the `side` away from the table; out: the table is towards the wall instead of beside it. */
