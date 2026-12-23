@@ -7,16 +7,18 @@ await open('?t=13&only=environment,terrain,buildings,landmarks-buildings,landmar
 
 const seen = await page.evaluate(async () => {
   const { ctx, land } = window.__game, { renderer, scene, camera } = ctx, gl = renderer.getContext();
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  for (let last = -1, still = 0; still < 6; await wait(500)) { // until all of them are made
+  // Nothing is drawn while they are made: on CI a picture takes a second, and they get only a part of each frame.
+  renderer.setAnimationLoop(null);
+  for (let last = -1, still = 0; still < 100; ctx._update(0.05)) {
     const n = ctx.stats.perf.farModels;
     still = n > 0 && n === last ? still + 1 : 0;
     last = n;
+    if (still % 10 === 0) await new Promise((r) => setTimeout(r));
   }
-  renderer.setAnimationLoop(null);
   const settle = () => { for (let i = 0; i < 200; i++) ctx._update(0.05); };
   Object.assign(ctx.fly, { dist: 1500, yaw: 0.3, pitch: 0.2, still: true }); // over the centre
   ctx.fly.target.set(0, 5, 600);
+  ctx.fly.place();
   settle();
   const far = scene.getObjectsByProperty('name', 'far version'), shown = far.filter((o) => o.layers.mask);
   const corners = (g) => g.index?.count ?? g.attributes.position.count;

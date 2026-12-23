@@ -106,7 +106,7 @@ export function optimiseScene(ctx, warm) {
         far.raycast = () => {};
         mirror(far, o);
         o.add(far);
-        far.updateWorldMatrix(false, false);
+        far.matrixWorld.copy(o.matrixWorld); // the distance is measured before the next picture sets it
         seen.add(far);
         culled.push({ object: far, sphere: entry.sphere, maxDist: entry.maxDist, mask: entry.mask, minDist: reach });
         entry.maxDist = Math.min(entry.maxDist, reach);
