@@ -21,6 +21,7 @@ import {
   rowOfLights, dormer, stackTop, cornerTower,
   roofPlanes,
 } from './roofs.js';
+import { dress } from './districts/dressing.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, floorBands, stands } from './attached.js';
 import { houseDoors, shedDoors, blankBays, doorBay, freeBay, gateSurround } from './openings.js';
 
@@ -112,7 +113,7 @@ export const extruder = {
       const roofStyle = roof.kind === 'flat' && !steeple ? ROOF_FLAT
         : roof.kind === 'inset' || look?.sheet || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && !b.rc && (j * 313) % 1 < 0.55) ? ROOF_METAL : ROOF_TILE;
       if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
-      else if (look?.sheet && roof.kind !== 'flat') roofCol.set(look.sheet);
+      else if (look?.sheet && roof.kind !== 'flat') roofCol.set(typeof look.sheet === 'string' ? look.sheet : look.sheet[Math.floor(j2 * look.sheet.length)]);
       else if (b.rc) {
         // Tagged colours are often read off sunlit aerial photos; our own sun brightens them once more.
         roofCol.set(b.rc).getHSL(hsl, SRGB);
@@ -140,7 +141,7 @@ export const extruder = {
       const bottom = mh ? base : lo - 0.5;
       const eaves = roof.eaves, yE = base + eaves;
       // Churches get a single row of tall windows (two in towers).
-      const floors = style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
+      const floors = look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
       const seed = seen?.seed ?? look?.seed ?? Math.floor(j3 * 255);
 
       const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && EAVES[style] || 0;
@@ -207,7 +208,7 @@ export const extruder = {
             if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
           const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors + (look?.tight ? TIGHT : 0), bits = flags | (door << DOOR_SHIFT);
-          const blind = !ri && L < end; // the windowless end of a slab
+          const blind = !ri && (look?.blind || L < end); // the windowless end of a slab
           if (blind) { door = 0; col.set(look.gable); t.setColor(col); t.setFac(LAMELLA | (15 << 4), seed, count, flags); } else t.setFac(kind, seed, count, bits);
           let cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
           if (gates.length) cuts = [...new Set([...cuts, ...gates.flatMap((o) => [o[0], o[1]]), ...blanks.flatMap((o) => [o[0], o[1]])])].sort((p, q) => p - q);
@@ -282,6 +283,7 @@ export const extruder = {
           }
           t.setCorners(false, false);
           if (parts) t.setColor(col);
+          if (look?.dress && !ri && !blind) dress(t, look.dress, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, seed, col, cap });
           if (blind) { col.set(look.walls[Math.floor(j * look.walls.length)]); t.setColor(col); }
           if (gates.length && !mh && (style >= LANDSHOVDING && style <= WOOD || style === CHURCH)) {
             cap.setRGB(0.82, 0.8, 0.74).lerp(col, 0.4); // the shader's colour for window surrounds
@@ -415,8 +417,8 @@ export const extruder = {
 
       if (seen?.steps) setBack(seen.steps, seen.wall);
       if (look?.set) setBack([[h, 0], [h + look.set[0], look.set[1]]], look.set[2]);
-      if (look?.tower) {
-        const o = look.tower, edge = cap.set(o.cap).clone();
+      for (const o of look?.tower ? [look.tower].flat() : []) {
+        const edge = cap.set(o.cap).clone();
         block(o.ring, o.ground ? bottom : yE - PARAPET, base + o.h, o.style ?? LAMELLA, o.brick ? F_BRICK : 0, col.set(o.wall).clone(), edge, true, o);
         fascia(t, [o.ring], base + o.h - 0.8, base + o.h, edge, seed);
       }
@@ -637,13 +639,13 @@ export const extruder = {
 
       const own = LOOKS[b.look]?.pitch; // a low roof over a stepped plan too
       const box = rings.length === 1 && outer.length <= 48 ? orientedBox(outer) : null;
-      if (box && area / (4 * box.hl * box.hw) > (own ? 0.5 : rs ? 0.72 : 0.84) && box.hw < 13) {
+      if (box && area / (4 * box.hl * box.hw) > (own ? 0.5 : rs ? 0.72 : 0.84) && box.hw < (style === INDUSTRY ? 22 : 13)) {
         const shape = rs || (style === WOOD || style === CHURCH || hut || r < 0.7 ? 'gabled' : 'hipped');
-        const pitch = own ?? (style === CHURCH ? 1.1 : style === LAMELLA ? 0.42 : style === WOOD ? 0.72 : hut ? 0.5 : 0.62);
+        const pitch = own ?? (style === CHURCH ? 1.1 : style === LAMELLA ? 0.42 : style === WOOD ? 0.72 : hut ? 0.5 : style === INDUSTRY ? 0.22 : 0.62);
         const rise = Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
         return { kind: 'planes', planes: roofPlanes(shape, box, rise), eaves: eavesFor(rise), box };
       }
-      if (hut) return flat;
+      if (hut || style === INDUSTRY) return flat;
       const width = (2 * area) / perim;
       const inset = Math.min(style === STONE ? 1.7 : 2.6, width * 0.33);
       if (inset < 0.8) return flat;
