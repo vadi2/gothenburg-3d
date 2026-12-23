@@ -2,7 +2,7 @@
 import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
 import { packRibbons } from '../core/ribbons.js';
 import { ROAD_WIDTH, roadWidth } from '../core/road-width.js';
-import { settStreet, squareRed, STONE_RED } from '../core/street-stone.js';
+import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
 
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
@@ -25,6 +25,8 @@ export default {
       cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), steel = new THREE.Color('#3a3530');
     const bridges = [], later = []; // footpaths, once all streets are known
 
+    const onWalk = walkingArea(segments);
+
     for (const s of segments) {
       if (s.tu) continue; // tunnels are underground (Götatunneln etc.)
       const drive = s.t === 'road' && s.e && !s.br && DRIVEWAYS.has(s.c), xz = flatToXZArray(s.p);
@@ -33,7 +35,7 @@ export default {
       const y = s.br && !deck && (s.t !== 'rail' || s.c === 'tram') ? 0.25 : 0; // bridges: slight lift
       if (s.t === 'road') {
         const w = roadWidth(s), setts = settStreet(s);
-        const isPath = PATHS.has(s.c);
+        const isPath = PATHS.has(s.c) || (setts && walkingOnly(s)); // ends where the asphalt of another street begins
         const top = isPath ? PATH_Y : (s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y; // a path on a deck must not cover the streets there
         const color = s.c === 'cycleway' ? cycle : s.c === 'pedestrian' ? plaza : asphalt;
         for (const line of lines) {
@@ -43,6 +45,8 @@ export default {
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else later.push(() => paths.push(footpath(ctx, run.xz, w, top)));
             }
+          } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
+            for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, width: w, y: top, color, tips: s.e });
           } else if (setts) paths.push({ xz: line, width: w, y: isPath ? top : top - 0.004, colors: laid(line, squares, plaza, STONE_RED[setts]) }); // where it meets asphalt, that lies on top
           else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
           else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null)));
@@ -52,8 +56,8 @@ export default {
           }
           else roads.push({ xz: line, width: w, y: top, color, tips: s.e });
         }
-        // top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
-        const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, top, drawn: lines };
+        // no: closed to cars, see pipeline/street_access.py. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
+        const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, no: s.no, top, drawn: lines };
         ctx.addRoad(seg);
         if (s.br) bridges.push(seg);
       } else if (s.t === 'rail') {

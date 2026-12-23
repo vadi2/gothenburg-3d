@@ -115,6 +115,21 @@ export function insetRing(r, d) {
   return out;
 }
 
+/** The ring without corners that stand out less than `d` metres from the line between their neighbours, smallest first. */
+export function withoutJogs(r, d) {
+  const out = [...r];
+  for (;;) {
+    const n = out.length;
+    let least = d, at = -1;
+    for (let i = 0; i < n && n > 6; i += 2) {
+      const h = (i + n - 2) % n, k = (i + 2) % n, off = toSegment(out[i], out[i + 1], out[h], out[h + 1], out[k], out[k + 1]);
+      if (off < least) { least = off; at = i; }
+    }
+    if (at < 0) return out;
+    out.splice(at, 2);
+  }
+}
+
 export function toSegment(x, y, ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay;
   const s = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));

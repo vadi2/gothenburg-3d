@@ -6,16 +6,17 @@
 //   tree    - no tree grows through the rack
 //   street  - docks are beside a rideable street, not on a carriageway or tram track (a path is accepted, and
 //             counted as besidePathOnly, when the data has no classified street within 45 m of the station)
-//   visible - dock pixels are really drawn when seen from the street
+//   visible - pixels of its docks are really drawn when seen from the street
 //   ride    - the real bike physics gets 20 m away from the docks
 // It measures the rendered instance matrices and raw data, not what the feature claims about itself.
 // Build first (npm run build). Usage: node tests/bike-share-docks.mjs [outDir] [--workers=1] [--part=1/3]
 // --part=1/3 visits every third station, 2/3 and 3/3 the others; run-all.mjs runs all three.
-// Writes bike-share-report.json and bike-share-grid.png (9 stations over all parts); exits 1 if any station fails.
+// Writes bike-share-report.json, and bike-share-grid.png with pictures of up to 9 stations (part 1 only: the first one takes
+// ten seconds of building shaders); exits 1 if any station fails.
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { hurry } from './lib/frames.mjs';
+import { drawing, hurry, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -44,16 +45,18 @@ try {
     const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
     const pageErrors = [];
     page.on('pageerror', (e) => pageErrors.push(String(e)));
+    await startUndrawn(page); // the first full frames would compete with the setup for the processor
     await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0`);
     await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
     await hurry(page, true);
     const expected = await page.evaluate(setup);
     await hurry(page, false);
+    await drawing(page, true);
     const results = [], shots = [];
     const every = Math.floor(expected / 9);
     for (let i = part - 1 + w * parts; i < expected; i += workers * parts) {
       results.push(await page.evaluate((id) => window.__dockTest.check(id), i));
-      if (i % every === 0 && i / every < 9) shots.push({ i, url: await page.evaluate((id) => window.__dockTest.shot(id), i) });
+      if (part === 1 && i % every === 0 && i / every < 9) shots.push({ i, url: await page.evaluate((id) => window.__dockTest.shot(id), i) });
     }
     const errors = await page.evaluate(() => window.__game.errors.filter((e) => e.startsWith('bike-share')));
     await page.close();
@@ -74,10 +77,12 @@ try {
   writeFileSync(`${out}/bike-share-report.json`, JSON.stringify({ summary, results }, null, 1));
 
   const shots = runs.flatMap((r) => r.shots).sort((a, b) => a.i - b.i);
-  const grid = await browser.newPage({ viewport: { width: 1440, height: 270 * Math.ceil(shots.length / 3) } });
-  await grid.setContent(`<body style="margin:0;display:grid;grid-template-columns:repeat(3,480px);font:14px sans-serif">${shots.map((s) =>
-    `<div style="position:relative;height:270px"><img src="${s.url}" width=480 height=270><b style="position:absolute;left:6px;top:4px;color:#fff;background:#0008;padding:2px 6px">#${s.i}</b></div>`).join('')}</body>`);
-  await grid.screenshot({ path: `${out}/bike-share-grid.png` });
+  if (shots.length) {
+    const grid = await browser.newPage({ viewport: { width: 1440, height: 270 * Math.ceil(shots.length / 3) } });
+    await grid.setContent(`<body style="margin:0;display:grid;grid-template-columns:repeat(3,480px);font:14px sans-serif">${shots.map((s) =>
+      `<div style="position:relative;height:270px"><img src="${s.url}" width=480 height=270><b style="position:absolute;left:6px;top:4px;color:#fff;background:#0008;padding:2px 6px">#${s.i}</b></div>`).join('')}</body>`);
+    await grid.screenshot({ path: `${out}/bike-share-grid.png` });
+  }
 
   console.log(JSON.stringify(summary, null, 1));
   for (const r of failed) console.log(`#${r.id} (${r.x}, ${r.z}) ${r.fails.join('; ')}`);
@@ -139,8 +144,8 @@ async function setup() {
 
   // Trees, kerbs and pavements are built in slices after `ready`; wait, so we test the finished city.
   // The limit catches a build that hangs. It is as long as the one for loading: with a quarter of a core the work itself takes over 60 s.
-  for (const t = Date.now(); !(ctx.trees && ctx.stats.streetProps);) {
-    if (Date.now() - t > 180_000) throw new Error('trees / street details never finished');
+  for (let t = Date.now(), frames = 0; !(ctx.trees && ctx.stats.streetProps); frames++) {
+    if (Date.now() - t > 180_000) throw new Error(`not finished after 180 s and ${frames} frames: ${ctx.trees ? '' : 'trees '}${ctx.stats.streetProps ? '' : 'street details'}`);
     ctx._update(0.1);
     await new Promise((done) => setTimeout(done, 0));
   }
@@ -180,11 +185,33 @@ async function setup() {
     ctx.mode = 'fly'; ctx._update(0.001); // tile culling and sun follow the camera; 'fly' keeps the bike off it
   }
   const W = 320, H = 180, target = new THREE.WebGLRenderTarget(W, H);
-  function grab() {
-    const buf = new Uint8Array(W * H * 4);
+  // Draws only the part of the picture around the rack, and nothing behind it: that hides no dock, and docks of the next
+  // station do not count. Without lights and air, which make no difference to what hides what: most of the time here
+  // goes to building shaders, and those are far smaller.
+  function grab(pos) {
+    let x0 = W, y0 = H, x1 = 0, y1 = 0, far = 0;
+    for (const p of pos) for (const dx of [-1, 1]) for (const dy of [-1, 2]) for (const dz of [-1, 1]) {
+      v.set(p.x + dx, p.y + dy, p.z + dz);
+      far = Math.max(far, v.distanceTo(camera.position));
+      v.project(camera);
+      const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
+    const w = Math.min(W, Math.ceil(x1)) - x0, h = Math.min(H, Math.ceil(y1)) - y0;
+    if (!(w > 0 && h > 0)) return [];
+    const buf = new Uint8Array(w * h * 4), lights = [], { environment, fog, background } = scene;
+    scene.traverseVisible((o) => { if (o.isLight) lights.push(o); });
+    for (const l of lights) l.visible = false;
+    Object.assign(scene, { environment: null, fog: null, background: null });
+    target.setSize(w, h);
+    camera.far = far; camera.setViewOffset(W, H, x0, y0, w, h);
     renderer.setRenderTarget(target); renderer.render(scene, camera);
-    renderer.readRenderTargetPixels(target, 0, 0, W, H, buf);
+    renderer.readRenderTargetPixels(target, 0, 0, w, h, buf);
     renderer.setRenderTarget(null);
+    camera.clearViewOffset();
+    Object.assign(scene, { environment, fog, background });
+    for (const l of lights) l.visible = true;
     return buf;
   }
   // Let the lazily built pavements around the camera catch up (nearest tile first, at least one per update).
@@ -214,13 +241,13 @@ async function setup() {
   // Unobstructed dock pixels: one depth-tested render with the dock posts in a flat marker colour.
   // Parked bikes and signs are hidden so only the docks count.
   const marker = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0, 1), fog: false, toneMapped: false });
-  function dockPixels(c, vp) {
+  function dockPixels(c, vp, pos) {
     aim(c, vp);
     const mat = docks.material;
     renderer.shadowMap.autoUpdate = false;
     for (const e of extras) e.visible = false;
     docks.material = marker;
-    const a = grab();
+    const a = grab(pos);
     docks.material = mat;
     for (const e of extras) e.visible = true;
     renderer.shadowMap.autoUpdate = true;
@@ -300,7 +327,7 @@ async function setup() {
       if (rail < 1.4) fails.push(`street: docks ${round(rail)} m from a track`);
 
       let dockPx = 0;
-      for (const vp of vps) { dockPx = Math.max(dockPx, dockPixels(c, vp)); if (dockPx >= 100) break; }
+      for (const vp of vps) { dockPx = Math.max(dockPx, dockPixels(c, vp, pos)); if (dockPx >= 100) break; }
       if (dockPx < 100) fails.push(`visible: only ${dockPx} dock pixels from the street`);
       const rideM = ride(c);
       if (rideM < 20) fails.push(`ride: got only ${round(rideM)} m away`);
@@ -313,8 +340,9 @@ async function setup() {
       player.position.copy(c); // the sun's shadow box follows the player
       const vps = viewpoints(c);
       if (vps.length) { aim(c, vps[0]); settle(); }
-      const px = vps.map((vp) => dockPixels(c, vp));
-      if (vps.length) aim(c, vps[px.indexOf(Math.max(...px))], 5000);
+      const { pos } = rack(id);
+      const px = vps.map((vp) => dockPixels(c, vp, pos));
+      if (vps.length) aim(c, vps[px.indexOf(Math.max(...px))], 600);
       settle();
       renderer.setPixelRatio(1); renderer.setSize(960, 540, false);
       renderer.render(scene, camera);
