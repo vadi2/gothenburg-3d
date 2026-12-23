@@ -203,8 +203,27 @@ export function bodyGeometry(THREE, level) {
   return g;
 }
 
+// ---------- Both shaders: patterns and colours of the clothes.
+const CLOTHES_GLSL = /* glsl */`
+/** What a top is made of or printed with, from its type and the seed: 0 plain, 1 stripes, 2 colour block, 3 checks,
+ *  4 print on the chest, 5 rib knit, 6 collar, 7 quilted, 8 light yoke, 9 double-breasted, 10 belt. */
+float pplKind(float top, float seed) {
+  float k = fract(seed * 23.3);
+  if (top < 0.5) return k < 0.18 ? 1.0 : k < 0.3 ? 2.0 : k < 0.44 ? 3.0 : k < 0.58 ? 4.0 : 0.0;
+  if (top < 1.5) return k < 0.16 ? 1.0 : k < 0.3 ? 2.0 : k < 0.58 ? 5.0 : k < 0.76 ? 6.0 : 0.0;
+  if (top < 2.5) return k < 0.22 ? 3.0 : 0.0;
+  if (top < 3.5) return k < 0.34 ? 7.0 : k < 0.56 ? 8.0 : 0.0;
+  return k < 0.4 ? 9.0 : k < 0.7 ? 10.0 : 0.0;
+}
+/** The second colour of a top: light on dark cloth, dark on light. */
+vec3 pplSecond(vec3 c, float seed) {
+  return dot(c, vec3(0.3, 0.6, 0.1)) < 0.16 ? mix(vec3(0.62, 0.59, 0.53), c, 0.12) : fract(seed * 31.7) < 0.6 ? vec3(0.02, 0.028, 0.055) : c * 0.3;
+}
+vec3 pplDye(float x) { return 0.5 + 0.5 * cos(6.2831 * (fract(x) + vec3(0.0, 0.33, 0.67))); }
+`;
+
 // ---------- Vertex shader: build, clothes and pose.
-export const POSE_GLSL = /* glsl */`
+export const POSE_GLSL = /* glsl */`${CLOTHES_GLSL}
 attribute vec3 aPart;
 attribute vec4 aAnim; // phase, amplitude 0..1, pose (1 phone, 2 talking, 3/4/5 sitting + how far up (fraction)), seed
 attribute vec4 aLook; // accessory flags + how far dissolved (fraction), head scale, offset to the nearest lamp
@@ -323,7 +342,6 @@ vec3 pplUnpack(float v) {
   vec3 c = vec3(floor(v / 65536.0), floor(mod(v, 65536.0) / 256.0), mod(v, 256.0)) / 255.0;
   return pow(c, vec3(2.2));
 }
-vec3 pplDye(float x) { return 0.5 + 0.5 * cos(6.2831 * (fract(x) + vec3(0.0, 0.33, 0.67))); }
 /** Colour by slot; other: the colour that shows next to it (shirt under a jacket, skin next to cloth, hair on the head). */
 vec3 pplColor(vec3 rest, out vec3 other) {
   float s = aPart.y, seed = aAnim.w, legs = floor(aBody.w / 8.0), top = aBody.w - 8.0 * legs;
@@ -336,6 +354,10 @@ vec3 pplColor(vec3 rest, out vec3 other) {
     if (top > 1.5) other = shirt;
 #else
     if (top < 0.5 && aPart.x > 2.5 && rest.y < 1.2) return skin;
+    float kind = pplKind(top, seed); // too far away to see the pattern, but not its colour
+    if (kind > 0.5 && kind < 1.5) c = mix(c, pplSecond(c, seed), 0.34);
+    if (kind > 1.5 && kind < 2.5 && rest.y > 1.27) c = pplSecond(c, seed);
+    if (kind > 7.5 && kind < 8.5 && rest.y > 1.33) c = c * 1.6 + 0.03;
 #endif
     return c;
   }
@@ -385,19 +407,26 @@ float pplNoise(vec3 p) {
 float pplB(float d, float w) { d /= w; return exp(-d * d); }
 /** 1 where d < 0, with an edge one pixel wide. */
 float pplIn(float d) { float w = max(fwidth(d), 1e-5); return clamp(0.5 - d / w, 0.0, 1.0); }
+/** Share of a line of the given width (0..1) in a repeating pattern; blends to the average where it gets too fine to see. */
+float pplBand(float u, float width) {
+  float w = fwidth(u);
+  return mix(clamp(0.5 + (width - abs(fract(u) - 0.5) * 2.0) / max(2.0 * w, 1e-4), 0.0, 1.0), width, smoothstep(0.3, 0.7, w));
+}
 /** Height of the folds in the cloth (m), or of the strands of hair. */
 float pplFolds(vec3 p, float slot, float seed) {
   vec3 q = p + seed;
   if (slot > 2.5 && slot < 3.5) return 0.0022 * pplNoise(vec3(atan(p.x, p.z + 0.02) * 26.0, p.y * 7.0, seed));
   if ((slot > 1.5 && slot < 2.5) || (slot > 0.2 && slot < 0.5 && vWho.y < 0.5 && p.y < 1.205) || (slot > 0.9 && slot < 1.5 && vWho.z > 1.5 && p.y < 0.52)) return 0.0; // skin
-  float big = pplNoise(q * vec3(13.0, 17.0, 13.0));
+  float big = pplNoise(q * vec3(13.0, 17.0, 13.0)), kind = slot < 0.5 ? pplKind(vWho.y, vWho.w) : 0.0;
+  if (kind > 6.5 && kind < 7.5) return 0.011 * sqrt(abs(sin(p.y * 46.0))) + 0.007 * big; // down, stitched every 7 cm
+  float rib = kind > 4.5 && kind < 5.5 ? 0.0011 * sin((slot > 0.2 ? p.z * 420.0 : atan(p.x, p.z) * 62.0)) : 0.0;
   if (slot > 0.2 && slot < 0.5) { // sleeve: rings of creases at the elbow, loose above the cuff
     float e = pplB(p.y - 1.14, 0.075) + 0.5 * pplB(p.y - 0.94, 0.04);
-    return (vWho.y < 0.5 ? smoothstep(1.205, 1.25, p.y) : 1.0) * (0.011 * big + 0.006 * e * sin(p.y * 170.0 + 7.0 * big + p.z * 30.0));
+    return rib + (vWho.y < 0.5 ? smoothstep(1.205, 1.25, p.y) : 1.0) * (0.011 * big + 0.006 * e * sin(p.y * 170.0 + 7.0 * big + p.z * 30.0));
   }
   if (slot < 0.5) { // drawn in at the waist, hanging from the shoulders
     float waist = pplB(p.y - 1.05, 0.1);
-    return 0.016 * big + 0.005 * waist * sin(p.y * 95.0 + 9.0 * big + abs(p.x) * 45.0) + 0.004 * pplNoise(q * vec3(42.0, 9.0, 42.0));
+    return rib + 0.016 * big + 0.005 * waist * sin(p.y * 95.0 + 9.0 * big + abs(p.x) * 45.0) + 0.004 * pplNoise(q * vec3(42.0, 9.0, 42.0));
   }
   if (slot < 1.5) {
     float knee = pplB(p.y - 0.47, 0.07), hem = pplB(p.y - 0.09, 0.06), hip = pplB(p.y - 0.82, 0.06);
@@ -448,7 +477,36 @@ vec3 pplPaint(vec3 c, vec3 other, vec3 p, float slot) {
   if (slot < 0.5) {
     float grain = 0.93 + 0.14 * pplNoise(vec3(p.x, p.y, p.z) * 260.0);
     if (sleeve && top < 0.5 && p.y < 1.205) return other * (p.y > 1.19 ? 0.7 : 1.0); // bare arm
+    float kind = pplKind(top, seed);
+    vec3 second = pplSecond(c, seed);
+    if (kind > 0.5 && kind < 1.5) c = mix(c, second, pplBand(p.y * mix(28.0, 44.0, fract(seed * 41.3)), 0.34));
+    else if (kind > 1.5 && kind < 2.5) c = mix(c, second, pplIn(1.27 - p.y));
+    else if (kind > 2.5 && kind < 3.5) { // checks: two sets of bands, darker where they cross
+      float across = sleeve ? p.x + p.z : p.x;
+      c *= (1.0 - 0.5 * pplBand(p.y * 17.0, 0.45)) * (1.0 - 0.5 * pplBand(across * 17.0, 0.45));
+      c = mix(c, second, 0.55 * max(pplBand(p.y * 17.0 + 0.5, 0.07), pplBand(across * 17.0 + 0.5, 0.07)));
+    } else if (kind > 7.5 && kind < 8.5) {
+      c = mix(c, c * 1.6 + 0.03, pplIn(1.33 - p.y)); c *= 1.0 - 0.3 * pplIn(abs(p.y - 1.33) - 0.0016);
+    } else if (kind > 6.5 && kind < 7.5) c *= 0.62 + 0.38 * smoothstep(0.0, 0.45, abs(sin(p.y * 46.0)));
     c *= grain;
+    if (!sleeve && front) {
+      if (kind > 3.5 && kind < 4.5) { // print: a disc, a bar or a pair of hills, no words or logos
+        vec2 q = vec2(p.x, p.y - 1.31);
+        float which = fract(seed * 53.9), d = which < 0.4 ? length(q) - 0.055 : which < 0.7 ? max(abs(q.x) - 0.075, abs(q.y) - 0.022) : max(abs(q.y) - 0.045, q.y - 0.045 + 1.1 * min(abs(q.x + 0.025), abs(q.x - 0.035) + 0.02));
+        c = mix(c, which < 0.4 ? mix(second, pplDye(seed * 2.3) * 0.5, 0.5) : second, 0.9 * pplIn(d));
+      }
+      if (top < 1.5 && (kind > 5.5 || (kind > 2.5 && kind < 3.5))) { // collar in a V, and on a shirt the buttons
+        float v = ax - 0.42 * (p.y - (kind > 5.5 ? 1.36 : 1.42));
+        if (kind > 5.5) c = mix(c, vec3(0.6, 0.59, 0.56) * grain, pplIn(v));
+        c *= 1.0 - 0.35 * pplIn(abs(v) - 0.0016) * step(1.36, p.y);
+        if (kind < 5.5) c = mix(c * (1.0 - 0.22 * pplIn(abs(ax - 0.014) - 0.0011)), vec3(0.55), pplIn(length(vec2(p.x, (fract(p.y * 11.0) - 0.5) / 11.0)) - 0.0045));
+      }
+      if (kind > 8.5 && kind < 9.5) { // two rows of buttons, the front lapped to one side
+        c = mix(c, c * 0.35 + 0.015, step(0.9, p.y) * step(p.y, 1.32) * pplIn(length(vec2(ax - 0.052, (fract(p.y * 8.5) - 0.5) / 8.5)) - 0.0095));
+        c *= 1.0 - 0.4 * pplIn(abs(p.x - 0.082) - 0.0014) * step(p.y, 1.34);
+      }
+    }
+    if (!sleeve && kind > 9.5) c = mix(c, c * 0.55, pplIn(abs(p.y - 1.05) - 0.021));
     if (!sleeve && top > 1.5 && top < 2.5) { // open jacket: shirt between the fronts, lapels
       float gap = 0.026 + 0.05 * smoothstep(1.2, 1.5, p.y) + 0.02 * smoothstep(1.05, 0.8, p.y);
       if (front) {
@@ -458,8 +516,9 @@ vec3 pplPaint(vec3 c, vec3 other, vec3 p, float slot) {
         c *= 1.0 - 0.3 * pplIn(abs(p.y - 0.97 + ax * 0.25) - 0.0018) * step(0.07, ax) * step(ax, 0.135); // pocket
       }
     } else if (!sleeve && top > 2.5 && front) { // zip or buttons, pockets
-      c = mix(c, vec3(0.16), 0.6 * pplIn(ax - 0.0028) * (0.6 + 0.4 * step(0.5, fract(p.y * 160.0))));
-      c *= 1.0 - 0.28 * pplIn(abs(ax - 0.013) - 0.0012);
+      float zip = kind > 8.5 && kind < 9.5 ? 0.0 : 1.0;
+      c = mix(c, vec3(0.16), zip * 0.6 * pplIn(ax - 0.0028) * (0.6 + 0.4 * step(0.5, fract(p.y * 160.0))));
+      c *= 1.0 - zip * 0.28 * pplIn(abs(ax - 0.013) - 0.0012);
       c *= 1.0 - 0.3 * pplIn(abs(p.y - 0.98 + ax * 0.5) - 0.002) * step(0.055, ax) * step(ax, 0.13);
     }
     if (!sleeve) {
@@ -518,7 +577,7 @@ export function dress(material, uniforms, detail) {
         #endif`)
       .replace('#include <begin_vertex>', 'vec3 transformed = pplPos;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${PAINT_GLSL}`)
+      .replace('#include <common>', `#include <common>\n${detail ? CLOTHES_GLSL : ''}${PAINT_GLSL}`)
       .replace('#include <color_fragment>', `${LENS_FADE}
         if (vGlow.w > 0.005 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < vGlow.w) discard;
         diffuseColor.rgb = vCloth;

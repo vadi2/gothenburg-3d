@@ -1,0 +1,129 @@
+// Full map and minimap test: build must already exist (npm run build). Usage: node tests/map.mjs
+// Opens the map from the street and from the air, looks around, and travels by clicking and tapping streets.
+import { spawn, execSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+
+let pw;
+try { pw = await import('playwright'); } catch { pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'); }
+const PORT = 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
+await new Promise((r, j) => { server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r()); server.on('exit', (c) => j(new Error(`vite preview exited ${c}`))); });
+const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
+
+async function open(query, options = {}) {
+  const page = await (await browser.newContext({ viewport: { width: 1000, height: 700 }, ...options })).newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto(`http://localhost:${PORT}/?only=roads,minimap,bike-share,touch-controls&${query}`);
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 });
+  // Drawing the city in software takes a third of the processor time, and this test only looks at the maps.
+  await page.evaluate(() => { const r = window.__game.ctx.renderer; r.render = () => {}; window.frames = 0; window.__game.ctx.onUpdate(() => { window.frames++; }); });
+  return {
+    page, errors,
+    state: () => page.evaluate(() => {
+      const { ctx, player: p } = window.__game, m = ctx.minimap;
+      return { mode: ctx.mode, open: m.full.open, x: p.position.x, z: p.position.z, speed: p.speed, radius: m.radius, view: { ...m.full.view }, tip: document.querySelector('.map-tip').textContent };
+    }),
+    /** Screen position of a world point on the open map. */
+    spot: (x, z) => page.evaluate(([x, z]) => { const v = window.__game.ctx.minimap.full.view; return [innerWidth / 2 + (x - v.x) * v.px, innerHeight / 2 + (z - v.z) * v.px]; }, [x, z]),
+    /** Let time pass and frames be drawn: a busy machine draws only one or two a second. */
+    async wait(ms = 400, frames = 4) {
+      const from = await page.evaluate(() => window.frames);
+      await page.waitForTimeout(ms);
+      await page.waitForFunction((n) => window.frames >= n, from + frames, { timeout: 60_000 });
+    },
+  };
+}
+const AVENYN = [560, 830]; // on Kungsportsavenyen
+
+async function riding() {
+  const { page, errors, state, spot, wait } = await open('ride&x=0&z=0');
+  let a = await state();
+  await page.keyboard.press('-'); await wait(1200);
+  check('minus zooms the minimap out', (await state()).radius > a.radius);
+  await page.keyboard.press('k'); await wait();
+  a = await state();
+  check('K opens the map where the bike is', a.open && Math.hypot(a.view.x - a.x, a.view.z - a.z) < 2);
+  await page.keyboard.down('w'); await wait(600); await page.keyboard.up('w');
+  let b = await state();
+  check('W moves the map, not the bike', b.view.z < a.view.z && Math.hypot(b.x - a.x, b.z - a.z) < 0.5);
+  await page.keyboard.press('0');
+  await page.mouse.move(300, 200); await page.mouse.wheel(0, -120); await wait();
+  b = await state();
+  check('wheel zooms in', b.view.px > a.view.px * 1.2);
+  await page.mouse.down(); await page.mouse.move(420, 260, { steps: 4 }); await page.mouse.up(); await wait();
+  check('a drag does not travel', (await state()).open);
+  for (let i = 0; i < 12; i++) await page.keyboard.press('-');
+  await wait();
+  const edges = [await spot(-3973, -2538), await spot(3759, 4141)];
+  check('zoomed right out, the whole city is centred', Math.abs(edges[0][0] + edges[1][0] - 1000) < 2 && Math.abs(edges[0][1] + edges[1][1] - 700) < 2 && edges[0][1] >= -1, JSON.stringify(edges.map((e) => e.map(Math.round))));
+  await page.keyboard.press('Escape'); await wait();
+  check('Escape closes it', !(await state()).open);
+
+  await page.locator('#minimap').click(); await wait();
+  check('a click on the minimap opens it', (await state()).open);
+  await page.keyboard.press('0'); await page.keyboard.press('-'); await page.keyboard.press('-'); await page.keyboard.press('-'); // Avenyn on screen
+  const p = await spot(...AVENYN);
+  await page.mouse.move(...p); await wait();
+  check('names the street under the mouse', /Kungsportsavenyen/.test((await state()).tip), (await state()).tip);
+  await page.mouse.click(...p); await wait();
+  b = await state();
+  check('a click rides there', !b.open && b.mode === 'ride' && Math.hypot(b.x - AVENYN[0], b.z - AVENYN[1]) < 30, `${b.x.toFixed()},${b.z.toFixed()}`);
+
+  // After dark the maps turn dark, so they do not outshine the street.
+  const light = () => page.evaluate(() => ['#minimap', '#map-view canvas'].map((q) => {
+    const c = document.querySelector(q), d = c.getContext('2d').getImageData(c.width * 0.25, c.height * 0.25, c.width / 2, c.height / 2).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+    return Math.round(sum / (d.length / 4) / 3);
+  }));
+  const at = async (hour) => { await page.evaluate((h) => window.__game.ctx.sky.setTime(h), hour); await wait(1500, 10); await page.keyboard.press('k'); await wait(1500, 10); const l = await light(); await page.keyboard.press('k'); return l; };
+  const day = await at(12), night = await at(23), again = await at(12);
+  check('both maps are dark at night', night.every((l) => l < 90), String(night));
+  check('and light by day, also after a night', [...day, ...again].every((l) => l > 160), `${day} ${again}`);
+  check('no errors (ride)', !errors.length, errors.join('; '));
+}
+
+async function flying() {
+  const { page, errors, state, spot, wait } = await open('');
+  await page.keyboard.press('k'); await wait();
+  await page.mouse.click(...await spot(-300, -1000).then(([x, y]) => [Math.max(5, x), Math.max(5, y)]));
+  await wait(300);
+  check('a click on the river goes nowhere', (await state()).open, (await state()).tip);
+  await page.mouse.click(...await spot(...AVENYN));
+  await page.waitForFunction(() => window.__game.ctx.mode === 'ride', null, { timeout: 90_000 }); // about 40 frames, however slow they are
+  const a = await state();
+  check('from the air it swoops down to the street', Math.hypot(a.x - AVENYN[0], a.z - AVENYN[1]) < 30);
+  check('no errors (fly)', !errors.length, errors.join('; '));
+}
+
+async function touching() {
+  const { page, errors, state, spot, wait } = await open('ride&x=0&z=0', { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
+  await page.locator('#minimap').tap(); await wait();
+  check('a tap on the minimap opens it', (await state()).open);
+  const north = page.locator('[data-do=north]');
+  await north.tap(); await wait();
+  check('the N button keeps north up', await north.getAttribute('aria-pressed') === 'true' && (await state()).open);
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type, ...pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+  const a = await state();
+  await touch('touchStart', [150, 400], [240, 400]); await touch('touchMove', [105, 400], [285, 400]); await touch('touchEnd'); await wait();
+  const b = await state();
+  check('pinch zooms in 2x and stays put', b.open && Math.abs(b.view.px / a.view.px - 2) < 0.1, (b.view.px / a.view.px).toFixed(2));
+  const [x, y] = await spot(120, 60);
+  await page.touchscreen.tap(x, y); await wait();
+  check('a tap rides there', !(await state()).open);
+  check('no errors (touch)', !errors.length, errors.join('; '));
+}
+
+// One after the other: three cities at once starve each other of processor time.
+for (const visit of [riding, flying, touching]) {
+  try { await visit(); } catch (e) { console.error(e); failed++; }
+  for (const c of browser.contexts()) await c.close();
+}
+await browser.close();
+server.kill();
+process.exit(failed ? 1 : 0);

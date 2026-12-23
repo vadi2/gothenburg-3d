@@ -6,7 +6,8 @@ import { flatToXZArray, pointInRing, distSqToSegment } from '../core/geo.js';
 import { findPassages, outlineKey, solidAt, unflatten, unpackPassages } from '../core/passage-search.js';
 
 const only = new URLSearchParams(location.search).get('only')?.split(',');
-const early = only && !only.includes('buildings') && !only.includes('passages') ? null : download();
+const worker = typeof document === 'undefined'; // worker-buildings.js only wants wallOpenings
+const early = worker || only && !only.includes('buildings') && !only.includes('passages') ? null : download();
 early?.catch(() => {}); // reported by load
 
 /** The search takes ~140 ms, so `npm run build` does it (vite.config.js) and the page downloads the answer. */

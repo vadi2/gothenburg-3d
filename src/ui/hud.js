@@ -1,6 +1,7 @@
 // Where am I, how fast, which keys: the card bottom left and the key hints above it.
 // The main keys show for a few seconds the first time you fly or ride; H or the ? button shows all of them.
 // With a gamepad in use (ctx.pad, set by gamepad.js) the same panel lists its buttons instead.
+import { isGameKey } from '../core/keys.js';
 
 const TICK_S = 0.2;
 const HINTS_MS = 9000;       // how long the hints stay up on their own
@@ -13,8 +14,8 @@ const HINTS = {
   padRide: [['RT', 'Pedal'], ['LT', 'Brake'], ['Left stick', 'Steer'], ['A', 'Sprint'], ['X', 'Back to the street'], ['Y', 'Fly over the city']],
   padFly: [['A', 'Land in the middle'], ['Left stick', 'Move'], ['Right stick', 'Turn'], ['RT', 'LT', 'Zoom']],
   padExtra: [['View', 'Show or hide this']],
-  brief: [['H', 'All keys']],
-  full: [['N', 'Map: north up'], ['T', 'Time and weather'], ['M', 'Sound'], ['H', 'Hide keys']],
+  brief: [['K', 'Map'], ['H', 'All keys']],
+  full: [['K', 'Map'], ['+', '-', 'Zoom the small map'], ['N', 'Small map: north up'], ['T', 'Time and weather'], ['M', 'Sound'], ['H', 'Hide keys']],
 };
 
 export function createHud(ctx) {
@@ -37,7 +38,7 @@ export function createHud(ctx) {
   }
   button.addEventListener('click', () => { toggleHints(); button.blur(); }); // blur so Space/Enter stay game keys
   addEventListener('keydown', (e) => {
-    if (e.code === 'KeyH' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleHints();
+    if (e.code === 'KeyH' && !e.repeat && isGameKey(e)) toggleHints();
   });
 
   const keySet = () => (pad ? (mode === 'fly' ? 'padFly' : 'padRide') : mode === 'fly' ? 'fly' : 'ride');
