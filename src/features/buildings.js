@@ -5,7 +5,7 @@
 // wall is still just one quad. Two extra vertex attributes drive it:
 //   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height)
 //           on roofs: (metres along the eaves, metres up the slope, 0, 0)
-//   aFac  = (style, random seed 0..255, number of floors, flags)
+//   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors, flags)
 import { flatToXZArray, hash01 } from '../core/geo.js';
 import { heightField } from '../core/height-field.js';
 import { loadPassages, wallOpenings, passageHeight } from './passages.js';
@@ -330,7 +330,12 @@ export const extruder = {
           if (L < 0.01) continue;
           t.setNormal(dy / L, 0, dx / L);
           const bays = bay ? Math.floor(L / bay + 0.25) : 0;
+          // Gateways: the wall starts above the opening where a street goes through (see passages.js).
+          const gates = runs?.length ? wallOpenings(runs, ax, -ay, ax + dx, -ay - dy) : NO_GATES;
+          for (const o of gates) o.push(Math.max(bottom, Math.min(yE, Math.min(...[o[0], o[1]].map((s) => ctx.heightAt(ax + dx * s, -ay - dy * s))) + passageHeight(o[2], h) - 0.15)));
+          const blanks = gates.length && bays ? blankBays(gates, bays, L, base, eaves, floors, style) : NO_GATES;
           let door = !bays || (fronts && (ri || !fronts.includes(i))) || (office && bays < span + 2) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
+          if (door && blanks.length) door = freeBay(door - 1, blanks, bays, office ? (span - 1) / 2 : 0, g[i / 2] - base, g[k / 2] - base) + 1;
           if (door && office) {
             door = Math.min(Math.max(door, 2), bays - 1, 62);
             const m = (door - 0.5) / bays, w = (L / bays) * span * 0.5, ch = Math.min(2.72, (eaves / floors) * 0.92 + 0.09);
@@ -340,23 +345,35 @@ export const extruder = {
             const m = (door - 0.5) / bays, rise = base - (g[i / 2] + (g[k / 2] - g[i / 2]) * m);
             if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
-          t.setFac(style, seed, doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors, flags | (door << DOOR_SHIFT));
+          const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors, bits = flags | (door << DOOR_SHIFT);
+          t.setFac(style, seed, count, bits);
           let cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
-          // Gateways: the wall starts above the opening where a street goes through (see passages.js).
-          const gates = runs?.length ? wallOpenings(runs, ax, -ay, ax + dx, -ay - dy) : NO_GATES;
-          if (gates.length) cuts = [...new Set([...cuts, ...gates.flatMap((g) => [g[0], g[1]])])].sort((p, q) => p - q);
+          if (gates.length) cuts = [...new Set([...cuts, ...gates.flatMap((o) => [o[0], o[1]]), ...blanks.flatMap((o) => [o[0], o[1]])])].sort((p, q) => p - q);
+          const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
           for (let q = 0; q < cuts.length - 1; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
             const e0 = roof.planes ? roofAt(roof.planes, px, py) : 0, e1 = roof.planes ? roofAt(roof.planes, qx, qy) : 0;
-            const gate = gates.find((g) => s0 >= g[0] - 1e-9 && s1 <= g[1] + 1e-9);
-            const y0 = gate ? Math.min(yE, Math.min(ctx.heightAt(px, -py), ctx.heightAt(qx, -qy)) + passageHeight(gate[2], h) - 0.15) : bottom;
-            const v0 = y0 - base;
+            const gate = gateAt(s0, s1), y0 = gate ? gate[3] : bottom, v0 = y0 - base;
+            if (blanks.length) t.setFac(style | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
             t.vert(px, y0, -py, L * s0, v0, L, eaves);
             t.vert(qx, y0, -qy, L * s1, v0, L, eaves);
             t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, eaves);
             t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, eaves);
-            t.quad();
+            if (gate || !gates.length) { t.quad(); continue; }
+            // A corner where the top of the opening beside it ends, or a hairline of sky shows along the joint.
+            const at = t.nv - 4, left = q ? gateAt(cuts[q - 1], s0) : null, right = q < cuts.length - 2 ? gateAt(s1, cuts[q + 2]) : null;
+            const l = left ? t.nv : at; if (left) t.vert(px, left[3], -py, L * s0, left[3] - base, L, eaves);
+            const m = right ? t.nv : at + 1; if (right) t.vert(qx, right[3], -qy, L * s1, right[3] - base, L, eaves);
+            if (right) t.tri(at, at + 1, m);
+            if (left) t.tri(at, m, l);
+            t.tri(l, m, at + 2); t.tri(l, at + 2, at + 3);
+          }
+          if (gates.length && !mh && (style >= LANDSHOVDING && style <= WOOD || style === CHURCH)) {
+            cap.setRGB(0.82, 0.8, 0.74).lerp(col, 0.4); // the shader's colour for window surrounds
+            t.setColor(cap); t.setFac(ROOF_FLAT, seed, 1, 0);
+            for (const o of gates) gateSurround(t, ctx, ax, ay, dx / L, dy / L, L, o);
+            t.setColor(col); t.setNormal(dy / L, 0, dx / L);
           }
         }
       }
@@ -633,6 +650,7 @@ export const extruder = {
 
 // ---------------------------------------------------------------- footprint geometry (x east, y north)
 
+const SURROUND = 0.26; // width of the stone around a gateway
 const NO_CUTS = [0, 1], NO_GATES = [], NO_RINGS = [];
 
 function signedArea(r) {
@@ -659,6 +677,46 @@ function doorBay(bays, g0, g1, r) {
     b = Math.abs(slope) < 1e-3 ? b : Math.min(bays - 1, Math.max(0, Math.round((-g0 / slope) * bays - 0.5)));
   }
   return b > 62 || at(b) > 0.7 ? -1 : b;
+}
+
+/** Where openings touch window bays: [s0, s1, floors to leave without windows], disjoint and in order. */
+function blankBays(gates, bays, L, base, eaves, floors, style) {
+  // Floor heights as in the shader.
+  const g0 = style === STONE && floors > 2 ? Math.min(4, (eaves / floors) * 1.25) : eaves / floors, fh = floors > 1 ? (eaves - g0) / (floors - 1) : eaves;
+  const out = [], room = SURROUND / L, edge = style === MODERN ? 0.02 : 0.11; // part of a bay beside its window that is plain wall
+  for (const [s0, s1, , top] of gates) {
+    const from = Math.max(0, Math.floor((s0 - room) * bays + edge)) / bays, to = Math.min(bays, Math.ceil((s1 + room) * bays - edge)) / bays;
+    let n = 1;
+    while (n < floors && n < 15 && g0 + (n - 1) * fh + 0.45 < top - base + SURROUND) n++; // 0.45: the lowest sills
+    const last = out[out.length - 1];
+    if (last && from < last[1] + 1e-9) { last[1] = Math.max(last[1], to); last[2] = Math.max(last[2], n); } else out.push([from, to, n]);
+  }
+  return out;
+}
+
+/** The bay nearest to `want` that is clear of all openings, `reach` bays to each side included, and level with the street; or -1. */
+function freeBay(want, blanks, bays, reach, g0, g1) {
+  const free = (b) => b >= reach && b < bays - reach && b < 62 && !blanks.some((o) => (b + reach + 1) / bays > o[0] + 1e-9 && (b - reach) / bays < o[1] - 1e-9)
+    && Math.abs(g0 + ((g1 - g0) * (b + 0.5)) / bays) <= 0.7;
+  for (let d = 0; d < bays; d++) { if (free(want - d)) return want - d; if (free(want + d)) return want + d; }
+  return -1;
+}
+
+/** Dressed stone around a gateway: two posts and a lintel, a little proud of the wall. (dx, dy) runs along the wall. */
+function gateSurround(t, ctx, ax, ay, dx, dy, L, [s0, s1, , top]) {
+  const a = s0 * L, b = s1 * L, w = SURROUND, d = 0.07;
+  const point = (u, out, y) => t.vert(ax + dx * u + dy * out, y, -ay - dy * u + dx * out, u, y - top, L, 1);
+  const box = (u0, u1, y0, y1) => {
+    t.setNormal(dy, 0, dx); point(u0, d, y0); point(u1, d, y0); point(u1, d, y1); point(u0, d, y1); t.quad();
+    t.setNormal(-dx, 0, dy); point(u0, 0, y0); point(u0, d, y0); point(u0, d, y1); point(u0, 0, y1); t.quad();
+    t.setNormal(dx, 0, -dy); point(u1, d, y0); point(u1, 0, y0); point(u1, 0, y1); point(u1, d, y1); t.quad();
+    t.setNormal(0, 1, 0); point(u0, d, y1); point(u1, d, y1); point(u1, 0, y1); point(u0, 0, y1); t.quad();
+    t.setNormal(0, -1, 0); point(u0, 0, y0); point(u1, 0, y0); point(u1, d, y0); point(u0, d, y0); t.quad();
+  };
+  const foot = (u) => ctx.heightAt(ax + dx * u, -ay - dy * u) - 0.3, l = a >= w, r = L - b >= w; // no post round a corner
+  if (l) box(a - w, a, foot(a), top);
+  if (r) box(b, b + w, foot(b), top);
+  box(l ? a - w : a, r ? b + w : b, top, top + w);
 }
 
 /** A small house has a front door on its longest wall that can take one, and a garden door on the far side. */
@@ -1270,7 +1328,7 @@ vec3 fAcross(vec2 hit, float seed, float px) {
 }
 
 vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
-  int style = int(vFac.x + 0.5);
+  int look = int(vFac.x + 0.5), style = look & 15, blank = look >> 4; // blank: floors a gateway keeps clear of windows
   float seed = vFac.y / 255.0;
   float u = vWall.x, v = vWall.y;
   // Constant over a wall, but interpolation leaves rounding noise that would flicker in the hashes below.
@@ -1425,7 +1483,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   float bay = style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
   float bays = floor(L / bay + 0.25);
   bool ground = v < g0;                         // v < 0 is the basement on a slope
-  if (style != 0 && bays > 0.5 && v > -0.1 && v < H && !(raised && L < 1.5)) {
+  bool walled = blank > 0 && (ground ? 0 : 1 + int(floor((v - g0) / fh))) < blank;
+  if (style != 0 && bays > 0.5 && v > -0.1 && v < H && !(raised && L < 1.5) && !walled) {
     float bw = L / bays, cu = u / bw;
     float bi = floor(cu);
     float fl = ground ? 0.0 : 1.0 + floor((v - g0) / fh);
@@ -1654,7 +1713,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float sillCut = doorBay < 0.0 || bays < 0.5 ? 0.0 : fCov(abs(u - (doorBay + 0.5) * bw) - (style == 6 ? 1.6 : 0.6), px.x) * step(0.0, v);
     c = mix(c, stone, fCov(v - 0.42, px.y) * (1.0 - sillCut));
     if (v >= 0.0) fRelief = mix(fRelief, 1.0, fCov(v - 0.42, px.y));      // the plinth is smooth
-    if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0) {
+    if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0 && blank == 0) {
       // Cellar windows; the pavement hides the ones below it.
       vec2 q = vec2((fract(u / bw) - 0.5) * bw, v + 0.75);
       float cd = fBox(q, vec2(0.42, 0.24)), near = 1.0 - smoothstep(0.35, 1.0, px1);
