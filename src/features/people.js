@@ -221,7 +221,7 @@ export default {
     function findTables(fx, fz) {
       if (!(tables = ctx.cafeTables)) return;
       for (const table of tables.items) {
-        const c = cellAt(table.x, table.z), it = { kind: 'table', x: table.x, z: table.z, table, pop: 0.8 };
+        const c = cellAt(table.x, table.z), it = { kind: 'table', x: table.x, z: table.z, table, pop: table.seats ? 0.5 : 0.8 };
         c.items.push(it); c.pop += it.pop;
         if (c.active && Math.hypot(it.x - fx, it.z - fz) < RADIUS && rand() < it.pop) spawnOn(it);
       }
@@ -404,10 +404,10 @@ export default {
         const x = it.x - Math.sin(it.h) * 0.03, z = it.z - Math.cos(it.h) * 0.03;
         addGroup({ mode: 'sit', x, z, hx: x, hz: z, h: it.h, y: 0, up: 0, rug: null, members });
       } else if (it.kind === 'table') {
-        const { table } = it, seat = tables.chair + 0.02, seats = [[seat, 0], [-seat, 0], ...(table.third ? [[0, -seat]] : [])], n = rand() < 0.25 ? 1 : rand() < 0.6 ? 2 : seats.length;
+        const { table } = it, seat = tables.chair + 0.02, seats = table.seats || [[seat, 0], [-seat, 0], ...(table.third ? [[0, -seat]] : [])], n = rand() < 0.25 ? 1 : rand() < 0.6 ? 2 : seats.length;
         const members = seats.slice(0, n).map(([side, back]) => person(side, back, Math.atan2(side, back) + between(-0.12, 0.12), POSE_BENCH)); // faces the table
         for (const p of members) p.flags &= ~F_UMBRELLA; // the bag stands beside the feet
-        addGroup({ mode: 'sit', table, x: it.x, z: it.z, hx: it.x, hz: it.z, h: table.rot, y: table.y - ctx.heightAt(it.x, it.z), up: 0, rug: null, room: 1.15, members });
+        addGroup({ mode: 'sit', table, x: it.x, z: it.z, hx: it.x, hz: it.z, h: table.rot, y: 0, deck: table.y, up: 0, rug: null, room: 1.15, members });
       } else if (it.kind === 'lawn') {
         if (!trunks) { lawnsWaiting.push(it); return; }
         const p = lawnPoint(it);
@@ -436,7 +436,7 @@ export default {
       shareSitting = wet ? 0 : share * share;   // nor sits on wet grass, and few do at night
       uniforms.uWet.value = wet ? 1 : 0;
     });
-    const isOut = (g) => g.rank < (g.table ? (wet ? 0 : share * (1 - 4 * tables.closing(g.table))) : g.mode === 'sit' ? shareSitting : g.mode === 'stand' && !g.waiting ? shareStanding : share);
+    const isOut = (g) => g.rank < (g.table ? (wet && !g.table.roofed ? 0 : share * (1 - 4 * tables.closing(g.table))) : g.mode === 'sit' ? shareSitting : g.mode === 'stand' && !g.waiting ? shareStanding : share);
 
     const GROUP_SIZE = 1.4;
     function populate(cell) {
@@ -885,7 +885,7 @@ export default {
           if (ahead < 9 || p.gone) p.gone = Math.max(0, Math.min(1, p.gone + dt * (ahead > -1 && ahead < (p.gone ? CLEAR + 0.4 : CLEAR) ? 6 : -4)));
           if (p.gone === 1) continue;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
-          const ground = c === far && !feet ? gy : ctx.heightAt(x, z, gy);
+          const ground = g.deck ?? (c === far && !feet ? gy : ctx.heightAt(x, z, gy));
           if (!feet) p.lift = null;
           else if (p.lift == null) p.lift = p.step = floor.above(x, z, ground);
           else {

@@ -9,7 +9,7 @@ import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { houseOf, houseFront } from './shops/house.js';
-import { buildTerrace, planTerraces, terraceGlass } from './shops/terrace.js';
+import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;          // metres; one mesh per tile
@@ -731,6 +731,11 @@ const ALUMINIUM = ['#26292c', '#3a3d40', '#4c4238', '#7f8587', '#d9d7d0'], PIER 
 const CHAIRS = ['#26282a', '#6b4a2e', '#a67c48', '#3b5040', '#7f2d2a', '#d8d2c4'];
 const FLOWERS = ['#d8436a', '#f0b429', '#fbeff0', '#a24fa8', '#e8703a'];
 
+/** Is the door at the right end of the front? On a slope it is at the upper end, where you can walk in. */
+const isPlain = (s) => (s.drop > 0.12 ? s.lean > 0 : hash01('m' + s.seed) < 0.5);
+/** Metres along the front to the middle of the door. */
+const doorOf = (s) => (s.house ? (s.house.door - (s.house.n - 1) / 2) * s.house.bw : (isPlain(s) ? 0.38 : -0.38) * s.w);
+
 function buildShop(t, panes, s, atlas, clear, inside) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
   t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s);
@@ -741,7 +746,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   if (s.house) {
     const top = houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h });
     if (h('b') < 0.5) hangingSign(t, s, atlas, T, late, h, Math.max(2.9, top - 0.3));
-    if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: (s.house.door - (s.house.n - 1) / 2) * s.house.bw });
+    if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
     else pavement(t, s, atlas, T, shuts, h);
     return;
   }
@@ -749,7 +754,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   const frame = slim ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = slim ? 0.13 : 0.27; // face: how far the sign board stands out
 
   // Window and door, mirrored half of the time. On a slope the door is at the upper end, where you can walk in.
-  const f = atlas.fronts[s.look], plain = s.drop > 0.12 ? s.lean > 0 : h('m') < 0.5;
+  const f = atlas.fronts[s.look], plain = isPlain(s);
   panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], night ? -1.3 : 0.8 * late, (plain ? 1 : -1) * (s.w + 100 * group));
   t.k = paint;
   // Joinery in front of the glass. `at` places it as fractions of the width from the window end; the door is at the other.
@@ -829,7 +834,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   }
 
   if (h('b') < 0.8) hangingSign(t, s, atlas, T, late, h, 3.55);
-  if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: (plain ? 0.38 : -0.38) * s.w });
+  if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
   else pavement(t, s, atlas, T, shuts, h);
 }
 
@@ -860,7 +865,7 @@ function tablesOf(s, atlas) {
 }
 const CHAIR = 0.66; // m from the middle of the table to that of a chair
 
-/** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts }], closing(item) 0..1, away(item) }, for the guests. */
+/** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts, and on a terrace seats and roofed }], closing(item) 0..1, away(item) }, for the guests. */
 function* publishTables(ctx, shops, atlas) {
   const parts = ({ third }) => [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])];
   const items = [], room = ctx.furniture?.room, trunks = new Grid(8), wanted = new Set(), list = ctx.trees?.list || [];
@@ -879,7 +884,10 @@ function* publishTables(ctx, shops, atlas) {
     return items.push(t);
   });
   const closing = (t) => (t.group > 3 ? 0 : shutAt(HOURS[t.group], ctx.sky?.time ?? 12)), away = (t) => t.shuts > 0 && closing(t) > t.shuts;
-  ctx.cafeTables = { items, closing, away, chair: CHAIR };
+  // On the terraces, for the guests only: the terrace as a whole is solid. seats: [across, towards the wall] from the table.
+  const inside = shops.flatMap((s) => (s.terrace ? terraceTables(s, doorOf(s)).map(({ u, d, seats }) => ({ x: s.x + s.nz * u + s.nx * d, y: s.y + s.terrace.floor, z: s.z - s.nx * u + s.nz * d,
+    rot: Math.atan2(s.nx, s.nz), group: hoursOf(s.type), shuts: 0, roofed: s.terrace.kind !== PARASOLS, seats: seats.map(([a, b]) => [u - a, d - b]) })) : []));
+  ctx.cafeTables = { items: [...items, ...inside], closing, away, chair: CHAIR };
   const near = new Grid(8);
   for (const t of items) near.insert(t, t.x - 1.5, t.z - 1.5, t.x + 1.5, t.z + 1.5);
   ctx.posts.push({ kind: 'table', items, parts,
