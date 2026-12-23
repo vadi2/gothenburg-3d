@@ -128,6 +128,10 @@ export function facade(p, seed = 1, litGlass = ROOM) {
     walls(ring, y0, y1, hex, inward = false) {
       for (const { a, b, n } of edges(ring)) f.quad(hex, [a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], inward ? [-n[0], 0, -n[1]] : [n[0], 0, n[1]]);
     },
+    /** Roof slope all round, from the ring `lip` at y0 up to `top` at y1. For yards too: unlike p.walls it adds no lid, which only fits convex outlines. */
+    slope(lip, top, y0, y1, hex) {
+      edges(lip).forEach(({ a, b, n }, i) => { const c = top[(i + 1) % top.length], d = top[i], run = Math.abs((d[0] - a[0]) * n[0] + (d[1] - a[1]) * n[1]) + 0.01; f.quad(hex, [a[0], y0, a[1]], [b[0], y0, b[1]], [c[0], y1, c[1]], [d[0], y1, d[1]], [n[0] * (y1 - y0), run, n[1] * (y1 - y0)]); });
+    },
     /** Plinth, string course or cornice: stands `out` metres proud of the ring, with a top and an underside. */
     band(ring, y0, y1, out, hex) {
       const g = p.grow(ring, out), e = edges(ring);
@@ -335,60 +339,98 @@ export function facade(p, seed = 1, litGlass = ROOM) {
 const area = (q) => { let a = 0; for (let i = 0; i < q.length; i++) { const v = q[i], w = q[(i + 1) % q.length]; a += v[0] * w[1] - w[0] * v[1]; } return a / 2; };
 /** Split convex polygon `q` by the line a -> b: [left of it, right of it]. */
 function split(q, a, b) {
-  const L = [], R = [], side = (v) => (b[0] - a[0]) * (v[1] - a[1]) - (b[1] - a[1]) * (v[0] - a[0]);
-  q.forEach((v, i) => {
-    const w = q[(i + 1) % q.length], s = side(v), t = side(w);
+  const L = [], R = [], dx = b[0] - a[0], dy = b[1] - a[1], first = dx * (q[0][1] - a[1]) - dy * (q[0][0] - a[0]);
+  for (let i = 0, s = first; i < q.length; i++) { // s, t: how far this corner and the next lie to the left
+    const v = q[i], last = i + 1 === q.length, w = last ? q[0] : q[i + 1], t = last ? first : dx * (w[1] - a[1]) - dy * (w[0] - a[0]);
     if (s >= 0) L.push(v);
     if (s <= 0) R.push(v);
     if (s * t < 0) { const k = s / (s - t), m = [v[0] + (w[0] - v[0]) * k, v[1] + (w[1] - v[1]) * k]; L.push(m); R.push(m); }
-  });
+    s = t;
+  }
   return [L, R];
 }
 
 /** A polygon with its bounds, which rule out most walls cheaply. */
 const boxed = (pts) => {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const [x, y] of pts) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  for (let i = 0; i < pts.length; i++) { const x = pts[i][0], y = pts[i][1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   return { pts, x0, x1, y0, y1 };
 };
 
-/** Cut the openings out of the upright triangles in `lists` and set each window back into its hole. */
+const FACING = 0.99999; // cosine: a wall and a window look the same way
+
+/**
+ * Cut the openings out of the upright triangles in `lists` and set each window back into its hole.
+ * A landmark has thousands of triangles and few of them hold a window, so they stay plain numbers in `from` until one is cut.
+ */
 function recess(lists, openings) {
-  const walls = [], facing = new Map(), ledges = []; // facing: the walls that look the way a window does; ledges: tops and undersides of thin bands, which would cross the holes
+  let most = 0;
+  for (const l of lists.values()) most += l.length / 9;
+  // Ledges: tops and undersides of thin bands, which would cross the holes. ledgeBox: x0, x1, z0, z1.
+  const ledgeFrom = [], ledgeAt = [], ledgePolys = [], ledgeBox = new Float64Array(4 * most), byHeight = new Map(); // a facade has few different ledges, so a window has few heights to look at
+  // Walls: each lies in the plane X * x + Z * z = d.
+  const wallFrom = [], wallAt = [], wallPolys = [], plane = new Float64Array(3 * most);
+  const hexes = [];
   for (const [hex, l] of lists) {
     const keep = [];
     for (let i = 0; i < l.length; i += 9) {
       const ux = l[i + 3] - l[i], uy = l[i + 4] - l[i + 1], uz = l[i + 5] - l[i + 2], vx = l[i + 6] - l[i], vy = l[i + 7] - l[i + 1], vz = l[i + 8] - l[i + 2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, len = Math.hypot(nx, ny, nz);
-      if (Math.abs(ny) > len * 0.999 && len < 0.25 * Math.max(Math.hypot(ux, uz), Math.hypot(vx, vz))) { ledges.push({ hex, y: l[i + 1], polys: [[[l[i], l[i + 2]], [l[i + 3], l[i + 5]], [l[i + 6], l[i + 8]]]] }); continue; }
+      if (Math.abs(ny) > len * 0.999 && len < 0.25 * Math.max(Math.hypot(ux, uz), Math.hypot(vx, vz))) {
+        const id = ledgeAt.length, b = 4 * id, at = byHeight.get(l[i + 1]);
+        ledgeFrom.push(l); ledgeAt.push(i); ledgePolys.push(null);
+        ledgeBox[b] = Math.min(l[i], l[i + 3], l[i + 6]) - 1e-3; ledgeBox[b + 1] = Math.max(l[i], l[i + 3], l[i + 6]) + 1e-3;
+        ledgeBox[b + 2] = Math.min(l[i + 2], l[i + 5], l[i + 8]) - 1e-3; ledgeBox[b + 3] = Math.max(l[i + 2], l[i + 5], l[i + 8]) + 1e-3;
+        if (at) at.push(id); else byHeight.set(l[i + 1], [id]);
+        continue;
+      }
       if (len < 0.3 || Math.abs(ny) > len * 1e-3) { for (let k = i; k < i + 9; k++) keep.push(l[k]); continue; } // too small to hold a window, or not upright
-      const X = nx / len, Z = nz / len, q = [];
-      for (let k = i; k < i + 9; k += 3) q.push([l[k] * Z - l[k + 2] * X, l[k + 1]]); // (along the wall, height)
-      const all = boxed(q);
-      walls.push({ hex, X, Z, d: l[i] * X + l[i + 2] * Z, all, polys: [all] });
+      const X = nx / len, Z = nz / len, w = 3 * wallAt.length;
+      plane[w] = X; plane[w + 1] = Z; plane[w + 2] = l[i] * X + l[i + 2] * Z;
+      wallFrom.push(l); wallAt.push(i); wallPolys.push(null);
     }
+    hexes.push({ out: keep, ledges: ledgeAt.length, walls: wallAt.length }); // up to where they are of this colour
     lists.set(hex, keep);
   }
-  const byHeight = new Map(); // a facade has few different ledges, so a window has few heights to look at
-  for (const g of ledges) { const at = byHeight.get(g.y); if (at) at.push(g); else byHeight.set(g.y, [g]); }
+  /** The walls that look the way a window does, as d, x0, x1, y0, y1 of each: x along the wall, y up. */
+  const facing = [], lookFor = (nx, nz) => {
+    const ids = [], box = [];
+    for (let w = 0; w < wallAt.length; w++) {
+      const X = plane[3 * w], Z = plane[3 * w + 1];
+      if (!(X * nx + Z * nz >= FACING)) continue;
+      const { x0, x1, y0, y1 } = boxed(flat(w));
+      ids.push(w); box.push(plane[3 * w + 2], x0, x1, y0, y1);
+    }
+    return { nx, nz, ids, box: Float64Array.from(box) };
+  };
+  /** The corners of a wall as (along the wall, height). */
+  const flat = (w) => {
+    const l = wallFrom[w], X = plane[3 * w], Z = plane[3 * w + 1], q = [];
+    for (let k = wallAt[w], end = k + 9; k < end; k += 3) q.push([l[k] * Z - l[k + 2] * X, l[k + 1]]);
+    return q;
+  };
+  const outline = (g) => { const l = ledgeFrom[g], i = ledgeAt[g]; return [[l[i], l[i + 2]], [l[i + 3], l[i + 5]], [l[i + 6], l[i + 8]]]; };
+  let same = null;
   for (const o of openings) {
     const d = o.x * o.nx + o.z * o.nz, u = o.x * o.nz - o.z * o.nx, hole = o.line.map(([a, b]) => [a + u, b + o.y]), n = hole.length;
-    const lo = Math.min(...hole.map((v) => v[0])), hi = Math.max(...hole.map((v) => v[0])), bot = Math.min(...hole.map((v) => v[1])), top = Math.max(...hole.map((v) => v[1]));
-    const order = [0, n - 2, n - 1, ...Array.from({ length: n - 3 }, (_, i) => i + 1)]; // sides first: whole columns of wall stay in one piece
-    const cuts = [], way = `${o.nx},${o.nz}`; // the windows of one facade share their direction exactly
-    let same = facing.get(way);
-    if (!same) facing.set(way, same = walls.filter((w) => w.X * o.nx + w.Z * o.nz >= 0.99999));
-    const cover = new Map(); // area found per wall plane, in centimetres behind the surface
-    for (const w of same) {
-      if (w.d > d + 0.14 || w.d < d - o.depth - 0.05) continue; // also plinths just in front and layers just behind
-      if (w.all.x0 >= hi || w.all.x1 <= lo || w.all.y0 >= top || w.all.y1 <= bot) continue;
+    const { x0: lo, x1: hi, y0: bot, y1: top } = boxed(hole), front = d + 0.14, behind = d - o.depth - 0.05; // also plinths just in front and layers just behind
+    const cuts = [];
+    if (same?.nx !== o.nx || same.nz !== o.nz) { // the windows of one facade share their direction exactly
+      same = facing.find((f) => f.nx === o.nx && f.nz === o.nz);
+      if (!same) facing.push(same = lookFor(o.nx, o.nz));
+    }
+    const cover = new Map(), { ids, box } = same; // cover: area found per wall plane, in centimetres behind the surface
+    for (let j = 0, b = 0; j < ids.length; j++, b += 5) {
+      if (box[b] > front || box[b] < behind) continue;
+      if (box[b + 1] >= hi || box[b + 2] <= lo || box[b + 3] >= top || box[b + 4] <= bot) continue;
       let hit = false;
-      const polys = [];
-      for (const q of w.polys) {
+      const w = ids[j], polys = [];
+      for (const q of wallPolys[w] ??= [boxed(flat(w))]) {
         if (q.x0 >= hi || q.x1 <= lo || q.y0 >= top || q.y1 <= bot) { polys.push(q); continue; }
         let rest = q.pts;
         const bits = [];
-        for (const i of order) {
+        for (let k = 0; k < n; k++) {
+          const i = k === 0 ? 0 : k < 3 ? n - 3 + k : k - 2; // sides first: whole columns of wall stay in one piece
           const [L, R] = split(rest, hole[i], hole[(i + 1) % n]);
           if (R.length > 2 && area(R) > 1e-5) bits.push(boxed(R));
           rest = L;
@@ -396,7 +438,7 @@ function recess(lists, openings) {
         }
         if (!rest) { polys.push(q); continue; }
         hit = true;
-        const back = Math.round((d - w.d) * 100);
+        const back = Math.round((d - box[b]) * 100);
         cover.set(back, (cover.get(back) ?? 0) + area(rest));
         polys.push(...bits);
       }
@@ -407,31 +449,43 @@ function recess(lists, openings) {
     for (const [back, a] of cover) if (back < -2) plinth = Math.max(plinth, a); else if (back <= 10) best = Math.max(best, a);
     const whole = best > need * 0.5 && best + plinth > need;
     if (whole) {
-      for (const [w, polys] of cuts) w.polys = polys;
+      for (const [w, polys] of cuts) wallPolys[w] = polys;
       const along = ([x, z]) => [x * o.nz - z * o.nx, x * o.nx + z * o.nz], back = ([a, s]) => [a * o.nz + s * o.nx, s * o.nz - a * o.nx];
       const crosses = (q) => { // near the wall's surface and not just beside the hole
         let a0 = Infinity, a1 = -Infinity;
-        for (const [x, z] of q) {
-          const a = x * o.nz - z * o.nx, s = x * o.nx + z * o.nz;
-          if (s > d + 0.14 || s < d - o.depth - 0.05) return false;
+        for (let i = 0; i < q.length; i++) {
+          const x = q[i][0], z = q[i][1], a = x * o.nz - z * o.nx, s = x * o.nx + z * o.nz;
+          if (s > front || s < behind) return false;
           if (a < a0) a0 = a; if (a > a1) a1 = a;
         }
         return a1 > lo && a0 < hi;
       };
-      for (const [y, at] of byHeight) if (y > bot && y < top) for (const g of at) if (g.polys.some(crosses)) g.polys = g.polys.flatMap((q) => {
-        if (!crosses(q)) return [q];
-        const v = q.map(along);
-        return [split(v, [lo, 0], [lo, 1])[0], split(v, [hi, 0], [hi, 1])[1]].filter((k) => k.length > 2).map((k) => k.map(back));
-      });
+      // The ground plan of what the hole takes out: ledges that lie beside it need no closer look.
+      const { x0, x1, y0: z0, y1: z1 } = boxed([back([lo, front]), back([hi, front]), back([lo, behind]), back([hi, behind])]);
+      for (const [y, at] of byHeight) if (y > bot && y < top) for (const g of at) {
+        if (ledgeBox[4 * g] > x1 || ledgeBox[4 * g + 1] < x0 || ledgeBox[4 * g + 2] > z1 || ledgeBox[4 * g + 3] < z0) continue;
+        const polys = ledgePolys[g] ?? [outline(g)];
+        if (polys.some(crosses)) ledgePolys[g] = polys.flatMap((q) => {
+          if (!crosses(q)) return [q];
+          const v = q.map(along);
+          return [split(v, [lo, 0], [lo, 1])[0], split(v, [hi, 0], [hi, 1])[1]].filter((k) => k.length > 2).map((k) => k.map(back));
+        });
+      }
     }
     o.set(whole ? -o.depth : 0.02);
   }
-  for (const { hex, y, polys } of ledges) {
-    const l = lists.get(hex);
-    for (const q of polys) for (let i = 1; i + 1 < q.length; i++) l.push(q[0][0], y, q[0][1], q[i][0], y, q[i][1], q[i + 1][0], y, q[i + 1][1]);
-  }
-  for (const { hex, X, Z, d, polys } of walls) {
-    const l = lists.get(hex), put = ([u, y]) => l.push(X * d + Z * u, y, Z * d - X * u);
-    for (const { pts: q } of polys) for (let i = 1; i + 1 < q.length; i++) { put(q[0]); put(q[i]); put(q[i + 1]); }
+  let g = 0, w = 0;
+  for (const { out: l, ledges, walls } of hexes) {
+    for (; g < ledges; g++) {
+      const from = ledgeFrom[g], i = ledgeAt[g], y = from[i + 1], polys = ledgePolys[g];
+      if (!polys) l.push(from[i], y, from[i + 2], from[i + 3], y, from[i + 5], from[i + 6], y, from[i + 8]);
+      else for (const q of polys) for (let k = 1; k + 1 < q.length; k++) l.push(q[0][0], y, q[0][1], q[k][0], y, q[k][1], q[k + 1][0], y, q[k + 1][1]);
+    }
+    for (; w < walls; w++) {
+      const X = plane[3 * w], Z = plane[3 * w + 1], d = plane[3 * w + 2], from = wallFrom[w], polys = wallPolys[w];
+      const put = (u, y) => l.push(X * d + Z * u, y, Z * d - X * u);
+      if (!polys) for (let k = wallAt[w], end = k + 9; k < end; k += 3) put(from[k] * Z - from[k + 2] * X, from[k + 1]);
+      else for (const { pts: q } of polys) for (let k = 1; k + 1 < q.length; k++) { put(q[0][0], q[0][1]); put(q[k][0], q[k][1]); put(q[k + 1][0], q[k + 1][1]); }
+    }
   }
 }
