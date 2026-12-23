@@ -1,0 +1,516 @@
+// Makes the geometry of all buildings. Runs in a worker (core/worker-buildings.js): plain arrays in, plain arrays out.
+import { hash01 } from '../core/geo.js';
+import { wallOpenings, passageHeight } from '../features/passages.js';
+import {
+  TILE, STONE, LAMELLA, INDUSTRY, WOOD, LANDSHOVDING, ROOF_FLAT, CHURCH, MODERN, ROOF_METAL, ROOF_TILE, PLAIN, FLOOR, BAY, F_BRICK,
+  F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS,
+} from './styles.js';
+import {
+  orient, clearOf, insetRing, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
+  isConvex, orientedBox,
+} from './shapes.js';
+import {
+  SEAT, SOFFIT, SEEN, AVENYN, AVENYN_WIDTH, BRICK, HUT_WALLS, SHED_WALLS, AVENYN_WALLS, HAGA_NYGATA, HAGA_WALLS, PALETTE, FELT,
+  TILE_ROOF, METAL_ROOF, STEP, BALCONY, GLASS, PLANT,
+} from './colours.js';
+import { nested, chance, classify, isLow, HAGA, ARENAS, ROWS } from './classify.js';
+import { TileBuffer } from './tile-buffer.js';
+import {
+  STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, PLANT_AREA, ARCADES, chimney, drum, lid, skylight,
+  roofPlanes,
+} from './roofs.js';
+import { lowerStand, LOWER_TIER, balconySides, stands } from './attached.js';
+import { houseDoors, shedDoors, blankBays, doorBay, freeBay, gateSurround } from './openings.js';
+
+export const extruder = {
+  /** The geometry of all buildings as plain arrays. `ctx` is { THREE, heightAt }: this also runs in a worker. */
+  build(ctx, buildings, gateways) {
+    const { THREE } = ctx, SRGB = THREE.SRGBColorSpace;
+    // Tile by first vertex, then build tile by tile so that one scratch buffer serves them all.
+    const tiles = new Map();
+    for (let bi = 0; bi < buildings.length; bi++) {
+      const o = buildings[bi].r[0];
+      const key = Math.floor(o[0] / 10 / TILE) * 4096 + Math.floor(-o[1] / 10 / TILE);
+      const list = tiles.get(key);
+      if (list) list.push(bi); else tiles.set(key, [bi]);
+    }
+    // Pitch-side outlines of the stadiums that have separately mapped lower stands inside them.
+    const bowls = buildings.filter((b) => b.c === 'stadium' && b.r.length > 1).map((b) => {
+      const hole = orient(b.r[1], true);
+      const tiers = buildings.filter((o) => o.c === 'stadium' && o.r.length === 1 && clearOf([hole], o.r[0].reduce((q, x, i) => q + (i & 1 ? 0 : x), 0) / o.r[0].length / 5, o.r[0].reduce((q, y, i) => q + (i & 1 ? y : 0), 0) / o.r[0].length / 5, 0));
+      return { b, hole, tiers, seat: SEAT[Math.floor(hash01(buildings.indexOf(b)) * SEAT.length)] };
+    }).filter((o) => o.tiers.length);
+    const within = nested(buildings);
+    const t = new TileBuffer();
+    const soffitCol = new THREE.Color(SOFFIT), cornice = new THREE.Color(), cap = new THREE.Color();
+    const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
+    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0;
+    const stacks = [], doorsteps = [], canopies = []; // see addNearby
+
+    const meshes = [];
+    for (const list of tiles.values()) {
+      t.reset();
+      for (const bi of list) if (!buildings[bi].open && !within.get(bi)) addBuilding(bi); // open roofs: canopies.js
+      meshes.push(t.arrays());
+    }
+    return {
+      tiles: meshes, stacks: new Float32Array(stacks), doorsteps: new Float32Array(doorsteps), canopies: new Float32Array(canopies),
+      stats: {
+        buildingsGuessedHeight: guessed, buildingsPitchedRoof: pitched, balconies, doorsteps: doorsteps.length / STACK,
+        entrances: canopies.length / STACK, parapets, flatRoofsWithoutParapet: bare, roofPlant: plant, nested: within.size,
+      },
+    };
+
+    function addBuilding(bi) {
+      const b = buildings[bi];
+      const steeple = STEEPLES[b.n], mh = (b.mh || 0) / 10;
+      const h = steeple ? steeple.eaves : b.h / 10;
+      if (b.g) guessed++;
+      const j = chance(b), j2 = (j * 977) % 1, j3 = (j * 7919) % 1;
+
+      // Rings in metres, x east / y north. Outer counter-clockwise, courtyards clockwise, so that the
+      // solid is always on the left of an edge and (dy, -dx) points out of the wall.
+      const rings = b.r.map((r, i) => orient(r, i === 0));
+      if (within.has(bi)) rings[0] = insetRing(rings[0], -0.08) ?? rings[0];
+      const outer = rings[0];
+      let area = 0, perim = 0;
+      for (const r of rings) { area += signedArea(r); perim += perimeter(r); }
+      const x0 = outer[0], y0n = outer[1];
+      const seen = SEEN.find(({ at: [x, y] }) => Math.abs(x - x0) < 120 && Math.abs(y - y0n) < 120 && inside(outer, x, y));
+      const avenyn = !seen && h > 9 && toSegment(x0, y0n, ...AVENYN) < AVENYN_WIDTH;
+      let style = seen ? seen.style : classify(b, h, area, Math.hypot(x0, y0n));
+      if (avenyn && style === STONE && !b.fc && (j * 131) % 1 < 0.3) style = LAMELLA; // a third of the avenue was rebuilt after the war
+      const low = isLow(b, style), garage = low && (b.c === 'garage' || b.c === 'garages');
+
+      let brick = false;
+      if (steeple?.wall) { col.set(steeple.wall); brick = !!steeple.brick; }
+      else if (seen) col.set(seen.wall);
+      else if (b.fc) {
+        // OSM colours are often pure primaries; pull them towards something a painter would mix.
+        col.set(b.fc).getHSL(hsl, SRGB);
+        const lemon = hsl.h > 0.12 && hsl.h < 0.2; // pure yellow -> ochre
+        // "blue" on the map is a dusty blue-grey on a wall; toned down in place it would turn violet.
+        if (hsl.h > 0.5 && hsl.h < 0.78 && hsl.s > 0.25) { hsl.h = 0.57; hsl.s = 0.2; hsl.l = Math.min(0.75, Math.max(0.52, hsl.l)); }
+        col.setHSL(lemon ? 0.115 : hsl.h, Math.min(hsl.s, 0.42), Math.min(0.82, Math.max(0.3, hsl.l * (hsl.s > 0.8 && hsl.l < 0.55 ? 0.75 : 1) + (lemon ? 0.2 : 0))), SRGB);
+      } else {
+        const p = avenyn ? 0.14 : style === STONE ? 0.3 : style === LAMELLA ? 0.55 : style === INDUSTRY ? 0.3 : 0;
+        brick = j2 < p;
+        const pal = brick ? BRICK : b.hut ? HUT_WALLS : low && !garage ? SHED_WALLS : avenyn && (style === STONE || style === LAMELLA) ? AVENYN_WALLS
+          : (style === WOOD || style === LANDSHOVDING) && (inside(HAGA, x0, y0n) || toSegment(x0, y0n, ...HAGA_NYGATA) < 70) ? HAGA_WALLS : PALETTE[style];
+        col.set(pal[Math.floor(j * pal.length)]);
+      }
+
+      const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7));
+      if (roof.kind !== 'flat') pitched++;
+      const roofStyle = roof.kind === 'flat' && !steeple ? ROOF_FLAT
+        : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || seen || (style === STONE && !b.rc && (j * 313) % 1 < 0.55) ? ROOF_METAL : ROOF_TILE;
+      if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
+      else if (b.rc) {
+        // Tagged colours are often read off sunlit aerial photos; our own sun brightens them once more.
+        roofCol.set(b.rc).getHSL(hsl, SRGB);
+        const copper = hsl.h > 0.25 && hsl.h < 0.52; // verdigris is pale and chalky, never emerald
+        const flat = roofStyle === ROOF_FLAT, blue = !copper && hsl.h > 0.5 && hsl.h < 0.75, grey = hsl.s < 0.13 || blue; // sheet, not clay
+        roofCol.setHSL(copper ? hsl.h * 0.45 + 0.13 + j3 * 0.04 : hsl.h, Math.min(hsl.s, copper ? 0.1 : blue ? 0.08 : 0.42),
+          copper ? Math.min(0.68, Math.max(0.5, hsl.l * 0.88)) : flat ? Math.min(hsl.l, 0.5) : grey ? Math.min(0.58, hsl.l * 0.75) : Math.min(0.43, hsl.l * 0.64), SRGB);
+      }
+      else if (roofStyle === ROOF_FLAT) roofCol.set(FELT[Math.floor(j3 * FELT.length)]).offsetHSL(0, 0, (j - 0.5) * 0.06);
+      else { const pal = roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF; roofCol.set(pal[Math.floor(j2 * pal.length)]); }
+
+      // The street door sits near the uphill side so no floor is buried; the walls run down to the lowest
+      // corner as a stone basement. On steep sites the lift is limited, so roofs don't tower over the hill.
+      let lo = Infinity, hi = -Infinity;
+      const ground = rings.map((r) => {
+        const g = new Array(r.length / 2);
+        for (let i = 0; i < g.length; i++) g[i] = ctx.heightAt(r[2 * i], -r[2 * i + 1]);
+        return g;
+      });
+      for (const y of ground[0]) { if (y < lo) lo = y; if (y > hi) hi = y; }
+      if (!isFinite(lo) || !isFinite(hi)) lo = hi = 0;
+      const drop = hi - lo;
+      const base = lo + (low ? drop * 0.6 : h < 3 ? 0 : drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)) + mh;
+      const bottom = mh ? base : lo - 0.5;
+      const eaves = roof.eaves, yE = base + eaves;
+      // Churches get a single row of tall windows (two in towers).
+      const floors = style === CHURCH ? (eaves > 18 ? 2 : 1) : ARENAS.has(b.c) || style === PLAIN ? 1 : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
+      const seed = Math.floor(j3 * 255);
+
+      const ov = roof.kind !== 'flat' && area > 40 && EAVES[style] || 0;
+      const over = ov ? rings.map((r) => insetRing(r, -ov)) : NO_RINGS;
+      const eaveDrop = roof.kind === 'inset' ? Math.min(0.2, (ov * roof.rise) / roof.inset) : 0;
+
+      const lower = bowls.find((o) => o.tiers.includes(b));
+      if (lower) { col.set('#a5a39c'); lowerStand(t, outer, lower.hole, lo - 0.5, base + 1, base + LOWER_TIER, col, lower.seat, seed, triangulate([outer])); return; }
+
+      // ---- walls
+      const runs = gateways.get(bi);
+      t.setColor(col);
+      // Row houses keep a door on every wall: their longest ones are shared, so those doors are never seen.
+      const small = style === WOOD && area < 400 && !ROWS.has(b.c) ? houseDoors(outer, ground[0], base, BAY[WOOD], j) : null;
+      const doors = low ? shedDoors(outer, garage, area, j2) : null;
+      const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), office = style === MODERN && !mh && area > 150;
+      // Offices: bays as the shader draws them, and an entrance as wide as `span` bays on the front and the back.
+      const narrow = seed / 255 < 0.45, wide = !narrow && seed / 255 < 0.75, span = wide ? 1 : 3;
+      const bay = mh ? 0 : office ? (narrow ? 1.6 : wide ? 2.7 : 1.35) : BAY[style];
+      const sunny = balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 ? outer : null);
+      const fronts = office ? houseDoors(outer, ground[0], base, bay, j) : small;
+      for (let ri = 0; ri < rings.length; ri++) {
+        const r = rings[ri], g = ground[ri], n = r.length;
+        if (ri && b.c === 'stadium') {
+          // The pitch side is open: rows of seats climb away under the roof.
+          const back = [16, 11, 7, 4].map((d) => insetRing(r, d)).find(Boolean);
+          // Where the ring is narrow the seats stop short of the outer wall.
+          for (let pass = 0; back && pass < 12; pass++) {
+            const pull = new Set();
+            for (let v = 0; v < n; v += 2) {
+              const w = (v + 2) % n;
+              for (const m of [0, 0.25, 0.5, 0.75]) {
+                if (!clearOf([outer], back[v] + (back[w] - back[v]) * m, back[v + 1] + (back[w + 1] - back[v + 1]) * m, 1.5)) { pull.add(v); if (m) pull.add(w); }
+              }
+            }
+            if (!pull.size) break;
+            for (const v of pull) { back[v] += (r[v] - back[v]) * 0.15; back[v + 1] += (r[v + 1] - back[v + 1]) * 0.15; }
+          }
+          if (back) { stands(t, r, back, base + (bowls.some((o) => o.b === b) ? LOWER_TIER + 0.6 : 1.2), base, yE - 2.2, yE, col, soffitCol, SEAT[Math.floor(j * SEAT.length)], seed); t.setColor(col); continue; }
+        }
+        for (let i = 0; i < n; i += 2) {
+          const k = (i + 2) % n;
+          const ax = r[i], ay = r[i + 1], dx = r[k] - ax, dy = r[k + 1] - ay;
+          const L = Math.hypot(dx, dy);
+          if (L < 0.01) continue;
+          t.setNormal(dy / L, 0, dx / L);
+          const bays = bay ? Math.floor(L / bay + 0.25) : 0;
+          // Gateways: the wall starts above the opening where a street goes through (see passages.js).
+          const gates = runs?.length ? wallOpenings(runs, ax, -ay, ax + dx, -ay - dy) : NO_GATES;
+          for (const o of gates) o.push(Math.max(bottom, Math.min(yE, Math.min(...[o[0], o[1]].map((s) => ctx.heightAt(ax + dx * s, -ay - dy * s))) + passageHeight(o[2], h) - 0.15)));
+          const blanks = gates.length && bays ? blankBays(gates, bays, L, base, eaves, floors, style) : NO_GATES;
+          let door = !bays || (fronts && (ri || !fronts.includes(i))) || (office && bays < span + 2) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
+          if (door && !ri && sunny.backs && sunny.sides.includes(i)) door = 0; // the entrances are on the other side
+          if (door && blanks.length) door = freeBay(door - 1, blanks, bays, office ? (span - 1) / 2 : 0, g[i / 2] - base, g[k / 2] - base) + 1;
+          if (door && office) {
+            door = Math.min(Math.max(door, 2), bays - 1, 62);
+            const m = (door - 0.5) / bays, w = (L / bays) * span * 0.5, ch = Math.min(2.72, (eaves / floors) * 0.92 + 0.09);
+            canopies.push(ax + dx * m, base + ch, -ay - dy * m, dx / L, dy / L, w + 0.25, 0, 1, 0.055, 0.06, 0.065);
+          }
+          if (door && !ri) sunny.doors[i] = door;
+          if (door && style !== INDUSTRY) {
+            const m = (door - 0.5) / bays, rise = base - (g[i / 2] + (g[k / 2] - g[i / 2]) * m);
+            if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
+          }
+          const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors, bits = flags | (door << DOOR_SHIFT);
+          t.setFac(style, seed, count, bits);
+          let cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
+          if (gates.length) cuts = [...new Set([...cuts, ...gates.flatMap((o) => [o[0], o[1]]), ...blanks.flatMap((o) => [o[0], o[1]])])].sort((p, q) => p - q);
+          let d0 = base - g[i / 2], d1 = base - g[k / 2];
+          if (d0 > 2.4 || d1 > 2.4 || d0 < -0.3 || d1 < -0.3) {
+            // Where the ground bulges above the straight line between the corners, windows would drown in it.
+            let up = 0;
+            for (const m of [0.25, 0.5, 0.75]) up = Math.max(up, d0 + (d1 - d0) * m - base + ctx.heightAt(ax + dx * m, -ay - dy * m));
+            d0 -= up; d1 -= up;
+          }
+          if (door && style === LAMELLA && L > 14 && floors > 2 && !mh) {
+            // The other entrances of a long block, the same ones as in the shader: steps up to those above the ground.
+            for (let b = (door - 1) % ENTRANCES; b < bays - 1; b += ENTRANCES) {
+              const m = (b + 0.5) / bays, rise = d0 + (d1 - d0) * m;
+              if (b > 0 && b !== door - 1 && rise > 0.12 && rise < 0.66) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
+            }
+          }
+          const deep = (s) => t.setDepth(mh ? 0 : d0 + (d1 - d0) * s);
+          const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
+          t.setCorners(outsideCorner(r, i), outsideCorner(r, k));
+          for (let q = 0; q < cuts.length - 1; q++) {
+            const s0 = cuts[q], s1 = cuts[q + 1];
+            const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
+            const e0 = roof.planes ? roofAt(roof.planes, px, py) : 0, e1 = roof.planes ? roofAt(roof.planes, qx, qy) : 0;
+            const gate = gateAt(s0, s1), y0 = gate ? gate[3] : bottom, v0 = y0 - base;
+            if (blanks.length) t.setFac(style | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
+            deep(s0); t.vert(px, y0, -py, L * s0, v0, L, eaves);
+            deep(s1); t.vert(qx, y0, -qy, L * s1, v0, L, eaves);
+            t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, eaves);
+            deep(s0); t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, eaves);
+            if (gate || !gates.length) { t.quad(); continue; }
+            // A corner where the top of the opening beside it ends, or a hairline of sky shows along the joint.
+            const at = t.nv - 4, left = q ? gateAt(cuts[q - 1], s0) : null, right = q < cuts.length - 2 ? gateAt(s1, cuts[q + 2]) : null;
+            const l = left ? t.nv : at; if (left) t.vert(px, left[3], -py, L * s0, left[3] - base, L, eaves);
+            const m = right ? t.nv : at + 1; if (right) deep(s1), t.vert(qx, right[3], -qy, L * s1, right[3] - base, L, eaves);
+            if (right) t.tri(at, at + 1, m);
+            if (left) t.tri(at, m, l);
+            t.tri(l, m, at + 2); t.tri(l, at + 2, at + 3);
+          }
+          t.setCorners(false, false);
+          if (gates.length && !mh && (style >= LANDSHOVDING && style <= WOOD || style === CHURCH)) {
+            cap.setRGB(0.82, 0.8, 0.74).lerp(col, 0.4); // the shader's colour for window surrounds
+            t.setColor(cap); t.setFac(ROOF_FLAT, seed, 1, 0);
+            for (const o of gates) gateSurround(t, ctx, ax, ay, dx / L, dy / L, L, o);
+            t.setColor(col); t.setNormal(dy / L, 0, dx / L);
+          }
+        }
+      }
+
+      // ---- balconies: stacks of them along the sunny long side of post-war blocks
+      if (sunny.sides.length) {
+        const r = outer, n = r.length, fh = eaves / floors, every = j < 0.5 ? 3 : 4;
+        col.set(BALCONY[Math.floor(j3 * BALCONY.length)]);
+        for (const i of sunny.sides) {
+          const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), door = sunny.doors[i];
+          const dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L, bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
+          for (let b = 1; b < bays - 1; b += every) {
+            if (door && (b - door + 1) % ENTRANCES === 0) continue; // a stairwell
+            const u = (b + 0.5) * bw, x = r[i] + dx * u, z = -r[i + 1] - dy * u;
+            // Uphill the street would run through the lowest ones.
+            const first = Math.max(1, Math.ceil((ctx.heightAt(x, z) - base + 1.6) / fh)), count = floors - first;
+            if (count < 1) continue;
+            stacks.push(x, base + fh * first, z, dx, dy, Math.min(1.45, bw * 0.46), fh, count, col.r, col.g, col.b);
+            balconies += count;
+          }
+        }
+      }
+
+      // ---- underside of the eaves: from a little below the wall top out to the edge of the roof
+      if (ov) { t.setColor(soffitCol); t.setFac(PLAIN, seed, 1, F_RAISED); }
+      for (let ri = 0; ri < over.length; ri++) {
+        const r = rings[ri], o = over[ri];
+        if (!o) continue;
+        const n = r.length;
+        for (let i = 0; i < n; i += 2) {
+          const k = (i + 2) % n;
+          const ax = r[i], ay = r[i + 1], dx = r[k] - ax, dy = r[k + 1] - ay;
+          const L = Math.hypot(dx, dy);
+          if (L < 0.01) continue;
+          const nx = (dy / L) * ov, ny = (-dx / L) * ov;
+          // Tilted outwards more than it really is, so that it catches the light bounced off the street.
+          t.setNormal((dy / L) * 0.95, -0.3, (dx / L) * 0.95);
+          const cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS, last = cuts.length - 1;
+          for (let q = 0; q < last; q++) {
+            const s0 = cuts[q], s1 = cuts[q + 1];
+            const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
+            const ox = q === 0 ? o[i] : px + nx, oy = q === 0 ? o[i + 1] : py + ny;
+            const wx = q === last - 1 ? o[k] : qx + nx, wy = q === last - 1 ? o[k + 1] : qy + ny;
+            const f = roof.planes;
+            t.vert(px, yE - 0.18 + (f ? roofAt(f, px, py) : 0), -py, L * s0, 4, L, 5);
+            t.vert(qx, yE - 0.18 + (f ? roofAt(f, qx, qy) : 0), -qy, L * s1, 4, L, 5);
+            t.vert(wx, yE + (f ? roofAt(f, wx, wy) : -eaveDrop), -wy, L * s1, 4.5, L, 5);
+            t.vert(ox, yE + (f ? roofAt(f, ox, oy) : -eaveDrop), -oy, L * s0, 4.5, L, 5);
+            t.quad();
+          }
+        }
+      }
+
+      // ---- roof
+      t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
+      if (roof.planes) {
+        for (let i = 0; i < roof.planes.length; i++) {
+          const poly = clipToPlane(over[0] || outer, roof.planes, i);
+          if (poly.length < 6) continue;
+          const [a, c, d] = roof.planes[i];
+          const g = Math.hypot(a, c), nl = Math.hypot(g, 1);
+          t.setNormal(-a / nl, 1 / nl, c / nl);
+          const ux = g > 1e-6 ? c / g : 1, uy = g > 1e-6 ? -a / g : 0; // u runs the same way as on the walls: the shader relies on it
+          const up = g > 1e-6 ? nl / g : 0;
+          const start = t.nv;
+          for (let v = 0; v < poly.length; v += 2) {
+            const x = poly[v], y = poly[v + 1], e = a * x + c * y + d;
+            const rx = x - x0, ry = y - y0n;
+            t.vert(x, yE + e, -y, rx * ux + ry * uy, up ? e * up : rx * uy - ry * ux, 0, 0);
+          }
+          t.faces(start, triangulate([poly]));
+        }
+      } else {
+        let top = rings, yT = yE;
+        if (roof.kind === 'inset') {
+          top = roof.top; yT = yE + roof.rise;
+          for (let q = 0; q < rings.length; q++) {
+            const r = over[q] || rings[q], drop = over[q] ? eaveDrop : 0;
+            const run = roof.inset + (over[q] ? ov : 0), rise = roof.rise + drop, sl = Math.hypot(run, rise), y0 = yE - drop;
+            const s = top[q], n = r.length;
+            for (let i = 0; i < n; i += 2) {
+              const k = (i + 2) % n;
+              const dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy) || 1;
+              t.setNormal((dy / L) * rise / sl, run / sl, (dx / L) * rise / sl);
+              const along = (x, y) => ((x - r[i]) * dx + (y - r[i + 1]) * dy) / L;
+              t.vert(r[i], y0, -r[i + 1], 0, 0, 0, 0);
+              t.vert(r[k], y0, -r[k + 1], L, 0, 0, 0);
+              t.vert(s[k], yT, -s[k + 1], along(s[k], s[k + 1]), sl, 0, 0);
+              t.vert(s[i], yT, -s[i + 1], along(s[i], s[i + 1]), sl, 0, 0);
+              t.quad();
+            }
+          }
+        }
+        if (roof.kind === 'flat' && !steeple && area > 300 && h > 5) {
+          // Footprints with very short edges only take a thin coping; the odd one takes none.
+          const lined = [COPING, 0.12].map((w) => rings.map((r) => insetRing(r, w))).find((l) => l.every(Boolean));
+          if (lined) {
+            top = lined; yT = yE - PARAPET;
+            parapet(t, rings, lined, yE, yT, col.copy(roofCol).lerp(soffitCol, 0.35), seed);
+            parapets++;
+          } else bare++;
+          if (area > PLANT_AREA && b.c !== 'stadium') plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
+          t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
+        }
+        t.setNormal(0, 1, 0);
+        const start = t.nv;
+        for (const r of top) for (let v = 0; v < r.length; v += 2) t.vert(r[v], yT, -r[v + 1], r[v] - x0, r[v + 1] - y0n, 0, 0);
+        t.faces(start, roof.tris || triangulate(top));
+      }
+
+      if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
+
+      // ---- chimney on the ridge
+      if (roof.box && !mh && area > 60 && (style === WOOD || style === LANDSHOVDING || style === STONE || style === LAMELLA)) {
+        const { cx, cy, ax, ay, hl } = roof.box;
+        const s = (j2 - 0.5) * hl;
+        const px = cx + ax * s, py = cy + ay * s;
+        const y1 = yE + roofAt(roof.planes, px, py);
+        col.set(BRICK[Math.floor(j3 * 3)]);
+        t.setColor(col); t.setFac(PLAIN, seed, 1, F_BRICK | F_RAISED);
+        chimney(t, px, py, ax, ay, 0.55, 0.4, y1 - 0.8, y1 + 0.9);
+      }
+    }
+
+    /** Ridged roofs, tower and spire of a church. */
+    function raise(s, base, bottom, yE, wall, slate, brick, seed) {
+      const flags = (brick ? F_BRICK : 0) | F_RAISED;
+      for (const [cx, cy, deg, hl, hw] of s.naves) {
+        const ax = Math.cos(deg * Math.PI / 180), ay = Math.sin(deg * Math.PI / 180), rise = hw * 1.15, sl = Math.hypot(hw, rise);
+        const at = (u, v) => [cx + ax * u - ay * v, cy + ay * u + ax * v];
+        for (const e of [-1, 1]) {
+          const [px, py] = at(-hl * e, -hw * e), [qx, qy] = at(hl * e, -hw * e), [r0x, r0y] = at(-hl * e, 0), [r1x, r1y] = at(hl * e, 0);
+          t.setColor(slate); t.setFac(ROOF_METAL, seed, 0, 0);
+          t.setNormal(ay * e * rise / sl, hw / sl, ax * e * rise / sl);
+          t.vert(px, yE, -py, 0, 0, 0, 0); t.vert(qx, yE, -qy, 2 * hl, 0, 0, 0);
+          t.vert(r1x, yE + rise, -r1y, 2 * hl, sl, 0, 0); t.vert(r0x, yE + rise, -r0y, 0, sl, 0, 0);
+          t.quad();
+          // The gable at this end.
+          const [gx, gy] = at(hl * e, hw * e), n = t.nv;
+          t.setColor(wall); t.setFac(CHURCH, seed, 1, flags);
+          t.setNormal(ax * e, 0, -ay * e);
+          t.vert(qx, yE, -qy, 0, 0, 0.5, 40); t.vert(gx, yE, -gy, 2 * hw, 0, 0.5, 40); t.vert(r1x, yE + rise, -r1y, hw, rise, 0.5, 40);
+          t.faces(n, [[0, 1, 2]]);
+        }
+      }
+      const [cx, cy, hw, wallTop, top] = s.tower, turn = s.naves[0][2] * Math.PI / 180, y0 = base + wallTop, y1 = base + top;
+      const R = hw * Math.SQRT2;
+      t.setColor(wall); t.setFac(CHURCH, seed, Math.round(wallTop / 11), flags);
+      drum(t, cx, cy, 4, turn, R, bottom, R, y0, base);
+      cornice.copy(wall).lerp(soffitCol, 0.5);
+      t.setColor(cornice); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);
+      drum(t, cx, cy, 4, turn, R + 0.5, y0 - 0.6, R + 0.5, y0 + 0.3, y0);
+      lid(t, cx, cy, 4, turn, R + 0.5, y0 + 0.3);
+      cap.set(s.cap); t.setColor(cap); t.setFac(ROOF_METAL, seed, 0, 0);
+      const o = hw / Math.cos(Math.PI / 8); // an octagon as wide as the tower
+      if (s.top === 'lantern') {
+        const H = y1 - y0;
+        drum(t, cx, cy, 4, turn, R, y0 + 0.3, hw * 0.75, y0 + H * 0.3, y0);
+        t.setColor(cornice); t.setFac(CHURCH, seed, 1, F_RAISED | F_BRICK);
+        drum(t, cx, cy, 8, turn, o * 0.55, y0 + H * 0.28, o * 0.55, y0 + H * 0.55, y0 + H * 0.28);
+        t.setColor(cap); t.setFac(ROOF_METAL, seed, 0, 0);
+        drum(t, cx, cy, 8, turn, o * 0.66, y0 + H * 0.55, o * 0.45, y0 + H * 0.68, y0);
+        drum(t, cx, cy, 8, turn, o * 0.45, y0 + H * 0.68, o * 0.1, y0 + H * 0.78, y0);
+        drum(t, cx, cy, 8, turn, o * 0.1, y0 + H * 0.78, 0.04, y1, y0);
+      } else {
+        drum(t, cx, cy, 8, turn, o * 0.94, y0 + 0.3, 0.05, y1, y0);
+        for (let i = 0; s.turrets && i < 4; i++) {
+          const a = turn + (i + 0.5) * Math.PI / 2, d = R - 0.75;
+          drum(t, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 4, turn, 1, y0 + 0.3, 1, y0 + s.turrets * 0.35, y0);
+          drum(t, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 4, turn, 1.15, y0 + s.turrets * 0.35, 0.04, y0 + s.turrets, y0);
+        }
+      }
+    }
+
+    /**
+     * Fan rooms and air handlers on a big flat roof, lined up with its longest wall, around the glass roofs of
+     * arcades and, on halls, rows of skylights. Returns how many units fitted.
+     */
+    function addPlant(rs, y, area, seed, rnd, arcades, hall) {
+      const r = rs[0], n = r.length;
+      let best = 0, ax = 1, ay = 0, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let i = 0; i < n; i += 2) {
+        const k = (i + 2) % n, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
+        if (L > best) { best = L; ax = dx / L; ay = dy / L; }
+        x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]);
+      }
+      const want = Math.min(40, Math.ceil(area / 450)), put = [], glass = [];
+      const glaze = (gx, gy, ux, uy, hl, hw, rise) => {
+        col.set(GLASS); t.setColor(col); t.setFac(ROOF_GLASS, seed, 0, 0);
+        skylight(t, gx, gy, ux, uy, hl, hw, y, rise);
+        glass.push([gx - ux * hl, gy - uy * hl, gx + ux * hl, gy + uy * hl, hw]);
+      };
+      if (arcades) {
+        for (const [ax0, ay0, ax1, ay1] of arcades) {
+          const L = Math.hypot(ax1 - ax0, ay1 - ay0);
+          glaze((ax0 + ax1) / 2, (ay0 + ay1) / 2, (ax1 - ax0) / L, (ay1 - ay0) / L, L / 2, 5, 3.2);
+        }
+      } else if (hall && area > 2500 && rnd < 0.6) {
+        // Rows across the middle of the hall, wherever a whole one fits.
+        const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, hl = 7 + rnd * 8, rows = Math.min(8, Math.floor(best / 14));
+        for (let q = 0; q < rows; q++) {
+          const s = (q - (rows - 1) / 2) * 9, gx = mx + ax * s, gy = my + ay * s;
+          if ([-1, -0.5, 0, 0.5, 1].every((e) => clearOf(rs, gx - ay * hl * e, gy + ax * hl * e, 3))) glaze(gx, gy, -ay, ax, hl, 1.5, 0.9);
+        }
+      }
+      for (let q = 0; q < want * 4 && put.length < want; q++) {
+        const a = (rnd * 31 + q * 0.754878) % 1, b = (rnd * 57 + q * 0.56984) % 1, c = (rnd * 211 + q * 0.381966) % 1;
+        const px = x0 + (x1 - x0) * a, py = y0 + (y1 - y0) * b;
+        const big = put.length === 0 && area > 900; // the lift and fan room
+        const hu = big ? 3 + 2.5 * c : 1 + 1.4 * c, hv = big ? 2.2 : 0.8 + 0.5 * a, reach = Math.hypot(hu, hv) + 1.2;
+        if (put.some((o) => Math.hypot(o[0] - px, o[1] - py) < o[2] + reach) || !clearOf(rs, px, py, reach)) continue;
+        if (glass.some((g) => toSegment(px, py, g[0], g[1], g[2], g[3]) < g[4] + reach)) continue;
+        put.push([px, py, reach]);
+        col.set(PLANT[Math.floor(c * PLANT.length)]);
+        t.setColor(col); t.setFac(PLAIN, seed, 1, F_RAISED);
+        chimney(t, px, py, ax, ay, hu, hv, y, y + (big ? 2.9 : 1.1 + 0.9 * b));
+      }
+      return put.length;
+    }
+
+    function triangulate(rs) {
+      if (rs.length === 1 && isConvex(rs[0])) {
+        const out = [];
+        for (let i = 2; i < rs[0].length / 2; i++) out.push([0, i - 1, i]);
+        return out;
+      }
+      const v2 = rs.map((r) => {
+        const o = [];
+        for (let i = 0; i < r.length; i += 2) o.push(new THREE.Vector2(r[i], r[i + 1]));
+        return o;
+      });
+      return THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1));
+    }
+
+    /** Decide the roof: 'flat', 'planes' (height = min of planes above the eaves) or 'inset' (mansard skirt). */
+    function planRoof(b, style, outer, rings, h, area, perim, r, hut) {
+      const flat = { kind: 'flat', eaves: h };
+      const rs = b.rs;
+      if (rs === 'flat' || h < 2) return flat;
+      const homely = style === LANDSHOVDING || style === STONE || style === LAMELLA || style === WOOD || style === CHURCH || hut;
+      if (!rs && (!homely || h > 27 || area > 6000)) return flat;
+      // A tagged total height includes the roof; heights derived from floor counts stop at the eaves.
+      const fromFloors = b.g || Math.abs(((b.h - 10) / 31) % 1) < 0.02;
+      const eavesFor = (rise) => (fromFloors ? h - Math.min(rise * 0.3, 0.9) : Math.max(h - rise, h * 0.5));
+
+      const box = rings.length === 1 && outer.length <= 48 ? orientedBox(outer) : null;
+      if (box && area / (4 * box.hl * box.hw) > (rs ? 0.72 : 0.84) && box.hw < 13) {
+        const shape = rs || (style === WOOD || style === CHURCH || hut || r < 0.7 ? 'gabled' : 'hipped');
+        const pitch = style === CHURCH ? 1.1 : style === LAMELLA ? 0.42 : style === WOOD ? 0.72 : hut ? 0.5 : 0.62;
+        const rise = Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
+        return { kind: 'planes', planes: roofPlanes(shape, box, rise), eaves: eavesFor(rise), box };
+      }
+      if (hut) return flat;
+      const width = (2 * area) / perim;
+      const inset = Math.min(style === STONE ? 1.7 : 2.6, width * 0.33);
+      if (inset < 0.8) return flat;
+      const rise = inset * (style === STONE ? 1.5 : style === LAMELLA ? 0.45 : 0.8);
+      const top = rings.map((q) => insetRing(q, inset));
+      if (top.some((q) => !q)) return flat;
+      // If the skirt folded over itself the triangles no longer add up to the ring area.
+      const tris = triangulate(top);
+      let want = 0, got = 0;
+      for (const q of top) want += signedArea(q);
+      const all = top.flat();
+      for (const [i, k, l] of tris) {
+        got += Math.abs((all[2 * k] - all[2 * i]) * (all[2 * l + 1] - all[2 * i + 1]) - (all[2 * l] - all[2 * i]) * (all[2 * k + 1] - all[2 * i + 1])) / 2;
+      }
+      if (want <= 0 || Math.abs(got - want) > want * 0.02) return flat;
+      return { kind: 'inset', eaves: eavesFor(rise), rise, inset, top, tris };
+    }
+  },
+};
