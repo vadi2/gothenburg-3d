@@ -3,6 +3,7 @@
 // care about corner order. Triangles are collected per colour and handed to the kit by `done()`.
 import { C, KIND, kindOf, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
+import { inBlocks } from '../../landmarks/gateways.js';
 
 // Same glass by day; at night a lit hall, a lit room with furniture, or dark.
 export const LIT = paint('#36454f', 'paneLit'), ROOM = paint('#36454e', 'paneRoom'), UNLIT = paint('#35444e', 'pane');
@@ -105,6 +106,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
     }
   };
   const f = {
+    gates: [], // blocks from gateBlocks()
     /** Rainwater pipe at distance `t` along a wall, from the ground to a hopper under the eaves; `out` clears the cornices. */
     drain(e, t, y0, y1, { out = 0.1, hex = PIPE } = {}) {
       const x = e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, z = e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len, [nx, nz] = e.n, r = 0.06;
@@ -149,6 +151,8 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       const { frame = C.trim, fw = 0.16, out = 0.09, bars = [1, 2], arch = false, sill = 0, hood = 0, lit = 0.4, proud = 0 } = o;
       const glass = o.glass ?? (hash01(seed * 7919 + count) < lit ? litGlass : UNLIT);
       count++;
+      // No window or door where a gateway will be cut (landmarks/gateways.js): half of one would be left.
+      if (f.gates.length) for (let u = -w / 2 - fw; u <= w / 2 + fw; u += (w / 2 + fw) / 4) for (const v of [0.1, h / 2, h - 0.1]) if (inBlocks(f.gates, x + nz * u, y + v, z - nx * u)) return;
       // Timber with an upright in it and few rails is a door; many rails are louvres.
       const door = o.door ?? (typeof o.glass === 'string' && kindOf(o.glass) === KIND.wood && bars[0] > 0 && bars[1] < 4);
       const smooth = w >= 1.2 && y < 12; // near the street: more corners in the arch
