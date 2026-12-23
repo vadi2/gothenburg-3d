@@ -95,7 +95,7 @@ function makeInWorker(job) {
 let noiseTexture = null;
 
 /** Tiling noise, filled in by buildMesh. */
-function groundNoise(THREE) {
+export function groundNoise(THREE) {
   if (noiseTexture) return noiseTexture;
   const t = noiseTexture = new THREE.DataTexture(new Uint8Array(NOISE_SIZE * NOISE_SIZE * 4), NOISE_SIZE, NOISE_SIZE);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
