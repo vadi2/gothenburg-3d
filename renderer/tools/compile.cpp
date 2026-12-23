@@ -89,7 +89,7 @@ int main(int argc, char** argv) {
   auto actor = [&](float x, float z, float turn, float size, float speed) { Actor a{}; a.x = x; a.z = z; a.turn = turn; a.size = size; a.speed = speed; a.step = std::max(.5f, speed * MOVING / 58); float last = 0; for (int i = 0; i < 64; i++) { float d = float(i - 2) * a.step, y = height(x + sinf(turn) * d, z + cosf(turn) * d); if (i && std::fabs(y - last) > std::max(.3f, a.step * .25f)) y = last; a.y[i] = last = y; }
     s.actors.push_back(a); return uint32_t(s.actors.size()); }; // an instance says in `pad` which actor (from 1) moves it
 
-  std::string was; size_t had = 0; auto tally = [&](const std::string& now) { report[was] += world.tris() - had; had = world.tris(); was = now; };
+  size_t walls = 0, bare = 0; std::string was; size_t had = 0; auto tally = [&](const std::string& now) { report[was] += world.tris() - had; had = world.tris(); was = now; };
   for (auto& m : d.j["meshes"]) {
     const std::string path = m["path"], name = m["material"][0]["name"]; const json& mat = m["material"][0];
     auto has = [&](const char* w) { return path.find(w) != std::string::npos; };
@@ -169,11 +169,11 @@ int main(int argc, char** argv) {
       for (size_t k = 0; k < count; k++) { Mat4 q; memcpy(q.m, M + k * 16, 64);
         for (size_t i = 0; i < tris;) {
           // All triangles of one wall follow each other.
-          WallTris w; uint32_t a = I[i * 3]; w.style = int(F[a * 4]) % 16; w.blank = int(F[a * 4]) / 16; w.seed = int(F[a * 4 + 1]); w.floors = std::max(1, int(F[a * 4 + 2])); w.flags = int(F[a * 4 + 3]); w.L = W[a * 4 + 2] / 50; w.H = W[a * 4 + 3] / 50; w.color = col(a);
+          WallTris w; uint32_t a = I[i * 3]; w.style = int(F[a * 4]) % 16; w.blank = int(F[a * 4]) / 16; w.seed = int(F[a * 4 + 1]); w.floors = std::max(1, int(F[a * 4 + 2])); w.flags = int(F[a * 4 + 3]); w.L = std::fabs(W[a * 4 + 2]) / 50; w.H = std::fabs(W[a * 4 + 3]) / 50; /* negative: ends in a corner */ w.color = col(a);
           V3 n0 = norm(nor(a)); size_t e = i;
           for (; e < tris; e++) { uint32_t b = I[e * 3]; V3 n = norm(nor(b)); if (e > i && (int(F[b * 4]) != int(F[a * 4]) || F[b * 4 + 1] != F[a * 4 + 1] || F[b * 4 + 3] != F[a * 4 + 3] || W[b * 4 + 2] != W[a * 4 + 2] || W[b * 4 + 3] != W[a * 4 + 3] || dot(n, n0) < 0.999f)) break;
             for (int c = 0; c < 3; c++) { uint32_t v = I[e * 3 + c]; w.p.push_back(q.point(pos(v))); w.u.push_back(W[v * 4] / 50); w.v.push_back(W[v * 4 + 1] / 50); w.n.push_back(norm(q.dir(nor(v)))); } }
-          float r = away(w.p[0]); w.lod = r < NEAR ? 2 : r < MID ? 1 : 0; wall(world, mats, w); i = e;
+          float r = away(w.p[0]); w.lod = r < NEAR ? 2 : r < MID ? 1 : 0; size_t had_ = world.tris(); wall(world, mats, w); if (w.lod && w.L > 6 && w.floors > 2 && w.style < 8) { walls++; bare += world.tris() - had_ < 40; } i = e;
         } }
       continue;
     }
@@ -365,6 +365,7 @@ int main(int argc, char** argv) {
   auto add = [&](Geo& o) { Mesh me{uint32_t(s.index.size()), uint32_t(o.index.size() / 3)}; uint32_t b = uint32_t(s.verts.size()); s.verts.insert(s.verts.end(), o.verts.begin(), o.verts.end()); for (uint32_t i : o.index) s.index.push_back(b + i); s.triMat.insert(s.triMat.end(), o.mat.begin(), o.mat.end()); s.meshes.push_back(me); return uint32_t(s.meshes.size() - 1); };
   Instance one{}; one.m[0] = one.m[5] = one.m[10] = 1; one.mesh = add(world); s.instances.push_back(one);
   for (auto& [o, in] : many) { uint32_t id = add(o); for (auto& i : in) { i.mesh = id; if (i.pad) { Actor& a = s.actors[i.pad - 1]; a.instance = uint32_t(s.instances.size()); if (a.phases) a.firstVert = uint32_t(s.verts.size() - o.verts.size()); i.pad = 0; } s.instances.push_back(i); } }
+  if (walls > 50 && bare > walls * 3 / 4) { fprintf(stderr, "%zu of %zu walls came out without windows: has src/features/buildings.js changed how it describes them?\n", bare, walls); return 1; }
   // A buffer may be 128 MB everywhere: 40 bytes per triangle. Too many, and it runs again with a little less detail.
   if (s.index.size() / 3 > 3340000 && MID > 60) { printf("%zu triangles are too many: again with --detail %.0f --mid %.0f\n", s.index.size() / 3, NEAR * .9f, MID * .9f); fflush(stdout);
     std::vector<std::string> a{argv[0], argv[1], argv[2]}; opt["detail"] = std::to_string(NEAR * .9f); opt["mid"] = std::to_string(MID * .9f); for (auto& [k, v] : opt) { a.push_back("--" + k); a.push_back(v); }
