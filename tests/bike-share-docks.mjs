@@ -143,8 +143,9 @@ async function setup() {
   const inWater = (x, z) => water.some((w) => w.r && w.r.reduce((c, r) => c !== inRing(r, x, z), false));
 
   // Trees, kerbs and pavements are built in slices after `ready`; wait, so we test the finished city.
+  // The limit catches a build that hangs. It is as long as the one for loading: with a quarter of a core the work itself takes over 60 s.
   for (let t = Date.now(), frames = 0; !(ctx.trees && ctx.stats.streetProps); frames++) {
-    if (Date.now() - t > 60_000) throw new Error(`not finished after 60 s and ${frames} frames: ${ctx.trees ? '' : 'trees '}${ctx.stats.streetProps ? '' : 'street details'}`);
+    if (Date.now() - t > 180_000) throw new Error(`not finished after 180 s and ${frames} frames: ${ctx.trees ? '' : 'trees '}${ctx.stats.streetProps ? '' : 'street details'}`);
     ctx._update(0.1);
     await new Promise((done) => setTimeout(done, 0));
   }
@@ -287,11 +288,12 @@ async function setup() {
   const round = (x) => Math.round(x * 10) / 10;
   window.__dockTest = {
     check(id) {
-      const { pos, c } = rack(id), fails = [];
+      const { c } = rack(id), fails = [];
       const movedM = Math.hypot(c.x - raw[2 * id] / 10, c.z + raw[2 * id + 1] / 10);
       if (!(movedM <= 50)) fails.push(`placed: ${round(movedM)} m from its data point`);
       const vps = viewpoints(c);
       aim(c, vps[0] ?? [c.x, c.z]); settle();
+      const { pos } = rack(id); // the station has come down to the ground that is drawn, its docks with it
       const [gap, surface, step, hollow] = footGap(pos);
       if (hollow) fails.push('ground: the slab hangs in the air');
       if (Math.abs(gap) > 0.05) fails.push(`ground: dock ${gap > 0 ? 'floats' : 'buried'} ${Math.round(Math.abs(gap) * 100)} cm (${surface})`);
@@ -333,11 +335,12 @@ async function setup() {
       return { id, trunk: trunk && [round(trunk.x), round(trunk.z)], x: round(c.x), z: round(c.z), movedM: round(movedM), gapCm: Math.round(gap * 100), stepCm: Math.round(step * 100), edgeM: isFinite(edge) ? round(edge) : null, besidePath, dockPixels: dockPx, rideM: round(rideM), fails };
     },
     shot(id) {
-      const { c, pos } = rack(id);
+      const { c } = rack(id);
       player.model.visible = false;
       player.position.copy(c); // the sun's shadow box follows the player
       const vps = viewpoints(c);
       if (vps.length) { aim(c, vps[0]); settle(); }
+      const { pos } = rack(id);
       const px = vps.map((vp) => dockPixels(c, vp, pos));
       if (vps.length) aim(c, vps[px.indexOf(Math.max(...px))], 600);
       settle();

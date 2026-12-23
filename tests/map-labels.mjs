@@ -1,4 +1,4 @@
-// Names on the minimap, checked at a few hundred spots along real streets. No browser or build needed: node tests/map-labels.mjs
+// Names on the minimap, checked at the start of every named stretch of street. No browser or build needed: node tests/map-labels.mjs
 import { readFileSync } from 'node:fs';
 import { packCity } from '../src/ui/map/pack.js';
 import { createLabeller } from '../src/ui/map/labels.js';
@@ -22,18 +22,19 @@ const g = new Proxy({}, {
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
-const spots = [];
-for (let s = 0; s < city.kind.length; s += 23) if (city.nameOf[s]) {
+const spots = []; // all of them: a sample of a few hundred gives 20 to 30% without a name, depending on where it starts
+for (let s = 0; s < city.kind.length; s++) if (city.nameOf[s]) {
   const p = city.ringAt[city.shapeAt[s]], [x, z, x1, z1] = city.xz.subarray(p, p + 4);
   spots.push({ x, z, rot: Math.atan2(x1 - x, z1 - z) - Math.PI });
 }
-for (const [size, metres, most] of [[184, 190, 0.18], [184, 550, 0.26], [125, 190, 1]]) { // most: share of views allowed to have no name
+const stations = spots.filter((_, i) => i % 23 === 0);
+for (const [size, metres, most] of [[184, 190, 0.15], [184, 550, 0.25], [125, 190, 1]]) { // most: share of views allowed to have no name
   const px = size / 2 / metres, round = size / 2 - 18, labels = layout(px, true);
   let bare = 0, covered = 0, cut = 0, hidden = 0;
   for (const s of spots) {
     names = []; icons = [];
-    // Every street corner doubles as a station, far more than the city has.
-    drawLabels(g, { ...s, px }, labels, spots, (x, y) => x * x + y * y < (size / 2) ** 2, 'day', round);
+    // Hundreds of street corners double as stations, far more than the city has.
+    drawLabels(g, { ...s, px }, labels, stations, (x, y) => x * x + y * y < (size / 2) ** 2, 'day', round);
     if (!names.length) bare++;
     for (const n of names) {
       const ux = Math.cos(n.a), uy = Math.sin(n.a);
@@ -49,5 +50,5 @@ for (const [size, metres, most] of [[184, 190, 0.18], [184, 550, 0.26], [125, 19
   check('every name fits inside the ring', !cut, `${at}: ${cut}`);
   if (most < 1) check('most views name a street', bare / spots.length <= most, `${at}: ${Math.round((100 * bare) / spots.length)}% have none`);
 }
-check('enough spots', spots.length > 200, `${spots.length}`);
+check('enough spots', spots.length > 5000, `${spots.length}`);
 process.exit(failed ? 1 : 0);
