@@ -367,7 +367,7 @@ export default {
       p.lathe([[r - 0.23, top], [r - 0.23, 1.9], [r - 0.04, 1.9], [r - 0.02, 1.96], [r - 0.3, 1.97], [r - 0.34, 1.9], [r - 0.36, 1.2]], 72, bronze, 0, 0, 0); // behind and above the frieze
       p.cyl(r - 0.35, r - 0.35, 0.05, 72, POOL, 0, water - 0.025, 0);
 
-      const arc = (a, b, lift, wide, hex, n = 14) => p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, a.clone().add(b).multiplyScalar(0.5).setY(Math.max(a.y, b.y) + lift), b), n, wide, 5), hex);
+      const arc = (a, b, lift, wide, hex, n = 14) => p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, a.clone().add(b).multiplyScalar(0.5).setY(Math.max(a.y, b.y) + lift), b), n, wide, 6), hex);
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2, c = CREATURES[i];
         arc(polar(a, 1.05, water + 0.15), polar(a, 4.9, water), 2.6, 0.026, JETS[0]); // from the mound to the edge

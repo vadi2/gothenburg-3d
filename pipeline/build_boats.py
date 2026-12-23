@@ -249,6 +249,9 @@ def main(data):
     ships = [poly(b["r"]) for b in load("buildings")["buildings"] if b.get("n") in ("Barken Viking", "Eira")]
     free = free.difference(unary_union([p.buffer(6) for p in ships]))
     free = free.difference(decked.buffer(.1))
+    # The terrace of Sjömagasinet on its piles, with the mooring posts in front (src/landmarks/sjomagasinet.js)
+    terrace = Polygon([(-3421.3, -1705.0), (-3434.7, -1697.1), (-3446.1, -1716.5), (-3450.3, -1725.6), (-3460.0, -1742.0), (-3447.5, -1749.3)]).buffer(.5)
+    free = free.difference(terrace)
     shapely.prepare(free)
     canal = unary_union([poly(w["r"]) for w in load("water")["water"] if w.get("r") and w["c"] == "canal"]
                         + [poly(w["r"]) for w in load("water")["water"] if w.get("r") and w["c"] == "river" and len(w["r"]) == 1]).buffer(1)
@@ -277,7 +280,7 @@ def main(data):
             s += size[0] + rnd.uniform(*gap)
     # ---------------- along the piers: close together at the narrow ones of the marinas, here and there at the broad ones
     baths = Point(-590, 1025).buffer(90)  # the pools in Frihamnen
-    room = everywhere.difference(unary_union([loop.buffer(TOUR[1] / 2 + 1.5), decks.buffer(3), baths, decked.buffer(.1)]
+    room = everywhere.difference(unary_union([loop.buffer(TOUR[1] / 2 + 1.5), decks.buffer(3), baths, decked.buffer(.1), terrace]
                                              + [p.buffer(1) for p in blds] + [p.buffer(6) for p in ships] + [f["line"].buffer(FERRY[0] / 2) for f in ferries] + [berths]))
     shapely.prepare(room)
     quays = len(placed)
