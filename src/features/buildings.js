@@ -1317,7 +1317,7 @@ function toGeometry(THREE, { position, normal, color, aWall, aFac, index }) {
 // ---------------------------------------------------------------- facade shader
 
 // Photographed walls (core/materials.js). `kind` in facade() below is the place in this list.
-const WALL_PHOTOS = ['brick-red', 'brick-yellow', 'plaster-smooth', 'plaster-rough', 'wood-panel', 'granite-blocks', 'concrete', 'granite-slabs'];
+const WALL_PHOTOS = ['brick-red', 'brick-yellow', 'plaster-smooth', 'plaster-rough', 'wood-panel', 'granite-blocks', 'concrete', 'granite-slabs', 'roof-tiles'];
 
 function facadeMaterial(THREE, night, sky, cinematic, photo) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -1337,7 +1337,7 @@ varying vec4 vWall; flat varying vec4 vFac;`)
       .replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${photo.glsl}${FACADE_PARS}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = facade(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-if (fTilt != vec2(0.0)) normal = photoBend(normal, cross(viewMatrix[1].xyz, normal), viewMatrix[1].xyz, fTilt);`)
+if (fTilt != vec2(0.0)) { vec3 right = normalize(cross(viewMatrix[1].xyz, normal)); normal = photoBend(normal, right, cross(normal, right), fTilt); }`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= fNook;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += fGlow;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -1624,8 +1624,18 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         float tile = fHash(floor(vec2(u / 0.24, v / 0.36)) + seed * 60.0) - 0.5;
         float moss = smoothstep(0.52, 0.8, fNoise(vec2(u, v) * 0.8 + seed * 45.0)) * (1.0 - smoothstep(0.5, 6.0, v));
         float shade = fLine(v, 0.36, 0.07, px.y) * 0.35 + fLine(u, 0.24, 0.05, px.x) * 0.22;
-        fSun *= 1.0 + 0.4 * clamp(s.x, -1.2, 1.2) * sin(u * 26.18);
-        return mix(base * (1.0 + n * 0.2 + tile * 0.24 * grain), vec3(0.12, 0.13, 0.06), moss * 0.33) * (1.0 - shade);
+        vec3 drawn = vec3((1.0 + tile * 0.24 * grain) * (1.0 - shade));
+        float round_ = 0.4 * clamp(s.x, -1.2, 1.2) * sin(u * 26.18);
+        if (photoOn > 0.0) {
+          Photo tiles = photoPick(8, vec2(u + seed * 37.0, v), dx, dy);
+          // The eaves and joints darken a drawn roof by 9 % on average. Lichen is grey, so most of its colour goes.
+          drawn = mix(drawn, 0.91 * mix(vec3(dot(tiles.tint, vec3(0.3, 0.6, 0.1))), tiles.tint, 0.5), photoOn);
+          round_ *= 1.0 - photoOn;
+          if (abs(dot(viewMatrix[1].xyz, nrm)) < 0.999) fTilt = tiles.tilt * photoOn;
+          fNook = mix(1.0, tiles.occlusion, photoOn);
+        }
+        fSun *= 1.0 + round_;
+        return mix(base * (1.0 + n * 0.2), vec3(0.12, 0.13, 0.06), moss * 0.33) * drawn;
       }
       // Sheet metal in strips with standing seams, each strip of sheets lapped at its own height; rain leaves streaks.
       float strip = floor(u / 0.6), lap = v + fHash(vec2(strip, seed * 20.0)) * 2.2;
