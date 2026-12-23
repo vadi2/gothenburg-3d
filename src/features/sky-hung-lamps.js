@@ -52,7 +52,7 @@ const isLit = (taken, x, z) => {
 const take = (taken, x, z) => taken.insert([x, z], x, z, x, z);
 
 /** Lamps are added at the end: whoever reads these lists keeps the numbers of those before. */
-function announce(ctx, lamps) {
+export function announce(ctx, lamps) {
   const old = ctx.lampHeads, heads = new Float32Array(old.length + lamps.length * 3), dirs = new Float32Array(heads.length / 3);
   heads.set(old); dirs.set(ctx.lampDirs);
   lamps.forEach((l, k) => { heads.set([l.x, l.y + l.up, l.z], old.length + 3 * k); dirs[old.length / 3 + k] = l.rot; });

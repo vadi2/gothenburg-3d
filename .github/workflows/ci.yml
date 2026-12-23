@@ -96,7 +96,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download renderer-latest -p gothenburg-film-web.tar.gz -D "$RUNNER_TEMP"
+          # renderer.yml takes the old file away before it uploads the new one: for that minute, wait and try again.
+          for wait in 20 30 40 0; do
+            gh release download renderer-latest -p gothenburg-film-web.tar.gz -D "$RUNNER_TEMP" --clobber && break
+            sleep $wait
+          done
           mkdir "$RUNNER_TEMP/web" && tar -C "$RUNNER_TEMP/web" -xzf "$RUNNER_TEMP/gothenburg-film-web.tar.gz"
           mv "$RUNNER_TEMP/web/film" site/film
       - uses: actions/upload-pages-artifact@v4
