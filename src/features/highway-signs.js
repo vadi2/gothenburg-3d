@@ -10,6 +10,7 @@ const SHIFTS = [0, -15, -30, 15, 30, -45, 45, -60, -75, 60]; // m along the road
 // First a place seen from far off, then also one just beyond a bridge: [shift, m without a bridge before it].
 const TRIES = [56, 14].flatMap((back) => SHIFTS.map((shift) => [shift, back]));
 const LETTER = 0.36, ROW = 0.54, NUMBER = 0.66, PAD = 0.26; // m
+const PATHS = new Set(['footway', 'cycleway', 'path', 'pedestrian', 'steps', 'track', 'bridleway', 'unknown']);
 const FONT = '"Helvetica Neue", Arial, "Liberation Sans", sans-serif';
 const GREEN = '#0b6b45', BLUE = '#1f4f9c', WHITE = '#f1f3ee';
 
@@ -65,6 +66,8 @@ function plan(ctx, signs, segments) {
     const free = (o) => {
       const fx = x + rx * o, fz = z + rz * o;
       if (!bridges?.deckAt(fx, fz, y + 1) && ctx.blockedAt(fx, fz) && y - ground(x, z) < 1) return false;
+      // Nor on a street, a path or a track. Asked twice: the nearest middle may be a path's, with a wide street just beyond.
+      if ([true, false].some((path) => { const q = ctx.nearestRoad(fx, fz, 14, (w) => PATHS.has(w.cls) === path && !w.bridge && !(w.level < 0)); return q && q.dist < q.seg.width / 2 + 0.3; })) return false;
       const other = nearest(fx, fz, (q) => q !== s && !q.tu);
       return !other || other.off > other.r.hw + 0.3;
     };
