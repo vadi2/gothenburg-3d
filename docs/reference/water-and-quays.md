@@ -14,3 +14,10 @@ Seen [canal]:
 Vallgraven [moat]: grass banks down to a rough stone wall, willows and limes over the water, stone bridge with balusters.
 
 River quays [packhuskajen, fishermen]: granite edge, wide flat steps down to the water, granite posts with chain, black iron mooring posts.
+
+## The river
+Seen [opera-dusk, majorna-air]:
+- From the air by day the river is dark **green-grey** and smooth, with long V-shaped wakes; no visible waves.
+- At dusk it mirrors the sky almost completely (`#969a9c`), and red walls and white masts appear as long broken stripes under the objects.
+  The game's river has steep, high-contrast ripples and hardly mirrors the opera at all.
+- The south shore west of Masthugget is ferry terminal, parked lorries, large asphalt areas and pontoon quays, then the road, then houses.
