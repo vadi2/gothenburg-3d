@@ -1,7 +1,7 @@
 // Vertex arrays for the parks, lawns, pitches and plazas. Runs in worker-landuse.js, or on the
 // main thread if that is not possible.
 import { Color } from 'three';
-import { triangulateRings, flatNormals } from './geo.js';
+import { flatToXZArray, triangulateRings, flatNormals, squareBlue } from './geo.js';
 
 const COLORS = {
   grass: '#7f9a5c', park: '#76935a', garden: '#7c9860', recreation_ground: '#7c9860', village_green: '#7f9a5c',
@@ -18,8 +18,9 @@ export function landuseMesh(landuse) {
     const hex = COLORS[l.c];
     if (!hex) continue;
     c.set(hex);
-    const before = pos.length;
-    triangulateRings(l.r, l.c === 'plaza' || l.c === 'pedestrian' ? 0.035 : 0.025, pos);
+    const before = pos.length, square = l.c === 'plaza' || l.c === 'pedestrian';
+    if (square) c.b = squareBlue(flatToXZArray(l.r[0]));
+    triangulateRings(l.r, square ? 0.035 : 0.025, pos);
     for (let i = before; i < pos.length; i += 3) col.push(c.r, c.g, c.b);
   }
   const position = new Float32Array(pos);

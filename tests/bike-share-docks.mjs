@@ -28,7 +28,7 @@ const [part, parts] = args.find((a) => a.startsWith('--part='))?.split('=')[1].s
 if (!(part >= 1 && part <= parts)) throw new Error('--part: expected 1/2 or 2/2');
 mkdirSync(out, { recursive: true });
 const t0 = Date.now();
-const PORT = 5200 + Math.floor(Math.random() * 700); // stays below 6000, which Chromium blocks
+const PORT = Number(process.env.TEST_PORT) || 5200 + Math.floor(Math.random() * 700); // stays below 6000, which Chromium blocks
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
 let browser, exit = 0;
 try {
