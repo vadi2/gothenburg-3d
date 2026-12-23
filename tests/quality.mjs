@@ -2,7 +2,7 @@
 // boots in Cinematic without errors. Build first (npm run build).
 // Usage: node tests/quality.mjs [outDir]
 import { spawn, execSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { drawing, paceFrames, screenshot } from './lib/frames.mjs';
 
@@ -39,10 +39,16 @@ const state = () => page.evaluate(() => {
 });
 const SWITCH = '#sky-ui label:has-text("Cinematic") input';
 const flip = async () => {
+  await drawing(page, false); // unfinished frames of the old page would hold up the new one
   await page.keyboard.press('t');
   await Promise.all([page.waitForNavigation(), page.click(SWITCH)]);
   await ready();
 };
+
+// The scene's directional light is swapped for one with cascaded shadows, so shader code that asks for it is skipped silently.
+const lost = readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.js') && !f.endsWith('sun-shadow.js')
+  && /directionalLights|NUM_DIR_LIGHTS/.test(readFileSync(`src/${f}`, 'utf8')));
+check('shaders read the sun from SUN_DIRECTION and SUN_COLOR (src/core/sun-shadow.js)', !lost.length, lost.join(', '));
 
 // Only what the switch needs: this part is about being put back, not about the picture.
 await open('?ride&x=0&z=0&only=environment,roads,quality-control');

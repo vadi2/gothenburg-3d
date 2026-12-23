@@ -20,6 +20,29 @@ export function edges(ring) {
   });
 }
 
+/** Roof over a ring that is star-shaped around `c`; `y` is a height or a function (x, z). */
+export function lid(f, ring, c, y, hex) {
+  const h = typeof y === 'function' ? y : () => y, P = ([x, z]) => [x, h(x, z), z];
+  ring.forEach((a, i) => f.tri(hex, P(a), P(ring[(i + 1) % ring.length]), P(c), [0, 1, 0]));
+}
+/** Wall whose lower and upper edge follow functions of (x, z). */
+export function wall(f, e, y0, y1, hex) {
+  const P = (v, h) => [v[0], typeof h === 'function' ? h(...v) : h, v[1]];
+  f.quad(hex, P(e.a, y0), P(e.b, y0), P(e.b, y1), P(e.a, y1), [e.n[0], 0, e.n[1]]);
+}
+/** Curtain wall: storeys of glass panes, lit in groups of two at night, with a solid strip above each. */
+export function curtain(f, e, y0, y1, storey, step, glass, strip, { lit = 0.4, solid = 0.28, seed = 0 } = {}) {
+  const n = Math.max(1, Math.round(e.len / step)), at = (i) => [e.a[0] + ((e.b[0] - e.a[0]) * i) / n, e.a[1] + ((e.b[1] - e.a[1]) * i) / n];
+  const floors = Math.max(1, Math.round((y1 - y0) / storey)), h = (y1 - y0) / floors;
+  for (let k = 0; k < floors; k++) {
+    const y = y0 + k * h, top = y + h * (1 - solid);
+    for (let i = 0; i < n; i += 2) wall(f, { ...e, a: at(i), b: at(Math.min(n, i + 2)) }, y, top, glass[hash01(seed * 977 + k * 131 + i * 17 + e.len * 3) < lit ? 1 : 0]);
+    if (solid) wall(f, e, top, y + h, strip);
+  }
+}
+export const beam = (p, a, b, w, hex) => p.limb(a, b, w / 2, w / 2, hex, 6);
+export const posts = (f, e, y0, y1, step, w, d, hex, end = 0) => { const n = Math.max(1, Math.round(e.len / step)); for (let i = end; i <= n - end; i++) f.block(e.a[0] + ((e.b[0] - e.a[0]) * i) / n, e.a[1] + ((e.b[1] - e.a[1]) * i) / n, ...e.n, w, y0, y1, d, hex); };
+
 export function facade(p, seed = 1) {
   const lists = new Map(), openings = [];
   let count = 0;
