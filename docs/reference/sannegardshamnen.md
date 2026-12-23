@@ -1,7 +1,7 @@
 # Sannegårdshamnen, homes round a boat harbour
 
 A dock about 130 m wide and 450 m long between Lindholmen and Eriksberg, with blocks of flats from the 2000s and later on both quays. **Real: white and pale plaster, flat roofs, glazed balconies, one green and one ochre
-house, and the water full of small boats. In the game: brick and yellow stone flats of the 1940s** with red tile roofs and chimneys, round water that is almost empty. Outlines and most heights in the data are good; only the look is wrong.
+house, and the water full of small boats. In the game: brick and yellow stone flats of the 1940s** with red tile roofs and chimneys, round water that is almost empty. Outlines and most heights in the data are good; only the look was wrong. **Built since #653** (36d4005); the boats and the open railing are still missing.
 **Seen** = in a photo, (a) = assumed. Photos: sanne-1 to sanne-6 in [photos.md](photos.md). The colours come from small previews, one of them in full sun (sanne-5), the others in dull light or shade: take them as a direction.
 
 ## House by house, west quay, from the bridge northwards
