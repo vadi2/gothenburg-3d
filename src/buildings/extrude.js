@@ -21,7 +21,7 @@ import {
   rowOfLights, dormer, stackTop, cornerTower,
   roofPlanes,
 } from './roofs.js';
-import { lowerStand, LOWER_TIER, balconySides, stands } from './attached.js';
+import { lowerStand, LOWER_TIER, balconySides, lookSides, stands } from './attached.js';
 import { houseDoors, shedDoors, blankBays, doorBay, freeBay, gateSurround } from './openings.js';
 
 export const extruder = {
@@ -84,7 +84,7 @@ export const extruder = {
       if (avenyn && style === STONE && !b.fc && (j * 131) % 1 < 0.3) style = LAMELLA; // a third of the avenue was rebuilt after the war
       const low = isLow(b, style), garage = low && (b.c === 'garage' || b.c === 'garages');
 
-      const look = seen ? null : LOOKS[b.look], end = look?.gable ? longest(outer) * 0.35 : 0; // walls shorter than this are windowless ends
+      const look = seen ? null : LOOKS[b.look], end = look?.gable ? longest(outer) * (look.strip ? 0.5 : 0.35) : 0; // walls shorter than this are windowless ends
 
       let brick = false;
       if (steeple?.wall) { col.set(steeple.wall); brick = !!steeple.brick; }
@@ -160,7 +160,7 @@ export const extruder = {
       const narrow = seed / 255 < 0.45, wide = !narrow && seed / 255 < 0.75, span = wide ? 1 : 3;
       const bay = mh ? 0 : office ? (narrow ? 1.6 : wide ? 2.7 : 1.35) : BAY[style];
       const kind = look?.fresh && style === LAMELLA ? FRESH : style; // for the shader
-      const sunny = balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 && !look?.plain ? outer : null);
+      const sunny = look?.balcony ? lookSides(outer, look.balcony) : balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 && !look?.plain ? outer : null);
       const fronts = office ? houseDoors(outer, ground[0], base, bay, j) : small;
       for (let ri = 0; ri < rings.length; ri++) {
         const r = rings[ri], g = ground[ri], n = r.length;
@@ -224,6 +224,9 @@ export const extruder = {
               if (b > 0 && b !== door - 1 && rise > 0.12 && rise < 0.66) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
             }
           }
+          // Stretches in another colour: a strip of windows up a closed end wall, or pale parts at the bends of a long front.
+          const parts = !ri && (blind ? look.strip : look?.panels && dy < 0 && L > 20 && Math.hypot(r[(k + 2) % n] - r[k], r[(k + 3) % n] - r[k + 1]) > 15 ? { ...look.panels, from: 1 - look.panels.width / L, to: 1 } : null);
+          if (parts) cuts = [...new Set([...cuts, parts.from, parts.to])].sort((p, q) => p - q);
           const deep = (s) => t.setDepth(mh ? 0 : d0 + (d1 - d0) * s);
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
           t.setCorners(outsideCorner(r, i), outsideCorner(r, k));
@@ -232,6 +235,12 @@ export const extruder = {
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
             const e0 = roof.planes ? roofAt(roof.planes, px, py) : 0, e1 = roof.planes ? roofAt(roof.planes, qx, qy) : 0;
             const gate = gateAt(s0, s1), y0 = gate ? gate[3] : bottom, v0 = y0 - base;
+            if (parts) {
+              const on = s0 >= parts.from - 1e-9 && s1 <= parts.to + 1e-9;
+              t.setColor(on ? cap.set(parts.col) : col);
+              if (blind) { if (on) t.setFac(MODERN, parts.seed, count, flags); else t.setFac(LAMELLA | (15 << 4), seed, count, flags); }
+              else t.setFac(kind, seed, count, on ? bits & ~F_BRICK : bits);
+            }
             if (blanks.length) t.setFac(kind | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
             deep(s0); t.vert(px, y0, -py, L * s0, v0, L, eaves);
             deep(s1); t.vert(qx, y0, -qy, L * s1, v0, L, eaves);
@@ -247,6 +256,7 @@ export const extruder = {
             t.tri(l, m, at + 2); t.tri(l, at + 2, at + 3);
           }
           t.setCorners(false, false);
+          if (parts) t.setColor(col);
           if (blind) { col.set(look.walls[Math.floor(j * look.walls.length)]); t.setColor(col); }
           if (gates.length && !mh && (style >= LANDSHOVDING && style <= WOOD || style === CHURCH)) {
             cap.setRGB(0.82, 0.8, 0.74).lerp(col, 0.4); // the shader's colour for window surrounds
@@ -259,18 +269,20 @@ export const extruder = {
 
       // ---- balconies: stacks of them along the sunny long side of post-war blocks
       if (sunny.sides.length) {
-        const r = outer, n = r.length, fh = eaves / floors, every = j < 0.5 ? 3 : 4;
+        const r = outer, n = r.length, fh = eaves / floors, own = look?.balcony, every = own?.every ?? (j < 0.5 ? 3 : 4);
         col.set(look?.rail ?? BALCONY[Math.floor(j3 * BALCONY.length)]);
         for (const i of sunny.sides) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), door = sunny.doors[i];
           const dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L, bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
-          for (let b = 1; b < bays - 1; b += every) {
+          for (let b = own?.from ?? 1; b < (own ? Math.max(2, own.from === 0 ? bays : bays - 1) : bays - 1); b += every) {
             if (door && (b - door + 1) % ENTRANCES === 0) continue; // a stairwell
             const u = (b + 0.5) * bw, x = r[i] + dx * u, z = -r[i + 1] - dy * u;
             // Uphill the street would run through the lowest ones.
             const first = Math.max(1, Math.ceil((ctx.heightAt(x, z) - base + 1.6) / fh)), count = floors - first;
             if (count < 1) continue;
-            stacks.push(x, base + fh * first, z, dx, dy, Math.min(1.45, bw * 0.46), fh, count, col.r, col.g, col.b);
+            const push = (from, n) => stacks.push(x, base + fh * from, z, dx, dy, Math.min(1.45, bw * 0.46), fh, n, col.r, col.g, col.b);
+            if (!own || own.cols.length < 2) { if (own) col.set(own.cols[0]); push(first, count); }
+            else for (let f = first; f < floors; f++) { col.set(own.cols[Math.floor(((b * 0.618 + f * 0.377 + i * 0.29 + j) % 1) * own.cols.length)]); push(f, 1); } // mixed floor by floor
             balconies += count;
           }
         }

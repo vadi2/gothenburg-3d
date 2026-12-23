@@ -39,6 +39,8 @@ Seen [inv, photos of 2017-18, mostly under cloud]:
 - Paint is chalky and uneven: every bar has its own shade, with rust at joints and edges.
 - **Eriksberg gantry:** dark green until 1979, orange-red from 1992, faded to salmon by 2016. Repainted in 2021 in a strong red; a photo from the work shows new beside old,
   about `#ee4440` beside `#dbaf9a` in full sun: https://www.gp.se/nyheter/goteborg/folj-med-upp-i-den-nymalade-eriksbergskranen.552e42a7-84cf-4e40-8c22-df3648dfb43f
-  It also shows one broad leg that narrows towards the ground at one end, and an A-shaped pair at the other.
+  Shape [inv pp. 50-51, and that photo]: in the west a leg that is a solid slab for some 7 m below the beam, then forks; about 8 m broad along the beam at the top and 2.5 m at the
+  foot, zigzag stairs and a glazed cab in the fork, a sill beam longer than the leg is wide. In the east two slender legs hinged under the beam, whose end slants outwards.
+  Machinery blue-grey, lifting beam orange, bogies yellow. "ERIKSBERG" in pale block letters over about 40 % of the beam. Built in `src/landmarks/eriksberg-crane.js`.
 
 Assumed: heights not given above (measured in photos against the gauge), the directions the jibs point, the red lamps at the ends (`[bf L2]` shows them on cranes of this kind).

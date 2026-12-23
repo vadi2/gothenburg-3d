@@ -13,6 +13,7 @@ import { between } from '../src/features/elbow-room.js';
 import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense.mjs';
 
 const LIMITS = {
+  'kerb on a carriageway': 0,
   'thing inside another': 18, 'post in a guard rail': 9, 'thing on a track': 0, 'masts side by side': 2,
   'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 1, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
@@ -180,6 +181,15 @@ try {
             if (inset < 0.7 || inset > 1.35) { list.push(['parked car away from the kerb', x, z, `${inset.toFixed(1)} m`]); break; }
           }
         } else if (onStreet(x, z, 0.4, item.gate ? withCars : isStreet) && !(kind === 'mast' && betweenTracks(x, z))) list.push([`${kind} on a street`, x, z]);
+      }
+    }
+    // Kerbs end where the carriageway of a side street or a track begins.
+    const index = ctx.streetIndexJob.result;
+    for (const p of index.kerbed) for (const side of [1, -1]) for (const [[ax, az], [bx, bz]] of ctx.streetDetails.kerbs(p, side)) {
+      const n = Math.ceil(Math.hypot(bx - ax, bz - az) * 2) || 1;
+      for (let i = 0; i <= n; i++) {
+        const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n, o = index.covering(x, z, 1 << 0 | 1 << 3, 0.2); // streets and tracks
+        if (o) { list.push(['kerb on a carriageway', x, z, `${p.cls} into ${o.cls ?? 'track'}`]); break; }
       }
     }
     const masts = ctx.posts.filter((p) => p.kind === 'mast').flatMap((p) => p.items);
