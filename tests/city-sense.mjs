@@ -28,6 +28,7 @@ const LIMITS = {
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 130, // narrow streets without a pavement
+  'door facing a wall': 104, 'house without a free door': 19, // of houses that have doors; one inside the wall of the house next door counts too
   'house in a lane': 62, 'wall or water in a lane': 3, // more than 1.2 m in from the edge of the street, where you ride into it
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
@@ -385,9 +386,20 @@ try {
     }
     ctx.placing = false;
     if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
-    return { list, kinds, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length };
+    return { list, kinds, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length, doors: [...ctx.buildings.entrances] };
   }, [...STREETS]);
   for (const f of r.list) found(...f);
+  // Every door opens onto something: no wall within 1.5 m, unless the house has no other wall left.
+  const homes = new Map();
+  for (let i = 0; i < r.doors.length; i += 2) {
+    const x = r.doors[i], z = r.doors[i + 1], w = city.wallAt(x, z);
+    if (!w) continue;
+    const home = homes.get(w.h) ?? { x, z, free: 0 };
+    if ([0.25, 0.6, 1, 1.5].some((d) => city.buildingsAt(x + w.nx * d, z + w.nz * d).some((o) => !isOpen(o.b)))) found('door facing a wall', x, z, w.h.b.n ?? w.h.b.c ?? '');
+    else home.free++;
+    homes.set(w.h, home);
+  }
+  for (const [h, { x, z, free }] of homes) if (!free) found('house without a free door', x, z, h.b.n ?? h.b.c ?? '');
   // Benches in lamps, bike racks in hire bikes. Rails and fences are chains whose links do touch.
   const standing = new Grid(4), CHAINS = ['rail', 'barrier', 'railing'], met = new Set();
   for (const b of r.solids) {
@@ -406,6 +418,7 @@ try {
   console.log(`Looked at ${city.all.length} buildings, ${r.shops} shops and`, JSON.stringify(r.kinds));
   for (const k of ['lamp', 'bench', 'tree', 'bin', 'mast', 'sign', 'bike', 'vehicle']) if (!r.kinds[k]) errors.push(`no ${k} was placed, so none was checked`);
   if (!r.shops) errors.push('no shops were checked');
+  if (homes.size < 10_000) errors.push(`only ${homes.size} houses with doors were checked`);
   console.log(`and at ${r.people} people in ${r.places} places, and straight down on streets and tracks in ${r.looked} places, and landed on ${r.landed} ramps and streets under bridges`);
   if (r.landed < 300) errors.push(`only ${r.landed} landings on ramps and under bridges, too few to check`);
   if (r.people < 100) errors.push(`only ${r.people} people were out, too few to check`);
