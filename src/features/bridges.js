@@ -13,6 +13,7 @@
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { ROAD_WIDTH } from './roads.js';
+import { fromPlanes } from '../core/planes.js';
 import { inflate } from '../core/unpack.js';
 import { buildShore } from '../bridges/shore.js';
 import { HEADROOM, HIGH, PATHS, PIER, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
@@ -22,7 +23,7 @@ const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(
 async function readPlan() {
   const r = await fetch(`${import.meta.env.BASE_URL}data/bridges.bin`);
   if (!r.ok) throw new Error(`data/bridges.bin: ${r.status}`);
-  return new Int32Array(await inflate(await r.arrayBuffer()));
+  return fromPlanes(await inflate(await r.arrayBuffer()));
 }
 
 export default {

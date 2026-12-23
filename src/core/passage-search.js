@@ -1,5 +1,6 @@
 // Finds where streets run through buildings. Used by src/features/passages.js, normally while building the site (vite.config.js).
 import { flatToXZArray, pointInRing, distSqToSegment } from './geo.js';
+import { fromPlanes, toPlanes } from './planes.js';
 import { ROAD_WIDTH } from '../features/roads.js';
 
 /** Building classes that stand on posts (canopies.js): the bike rides under them, so they have no gateways. */
@@ -131,8 +132,10 @@ function depth(p, rs) {
 /** A number that tells buildings apart by their first two corners (terraced houses often share the first). */
 export function outlineKey({ r: [p] }) {
   const second = (Math.imul(p[2], 73856093) ^ Math.imul(p[3], 19349663)) >>> 20; // 12 bits
-  return ((p[0] + 1e5) * 2e5 + p[1] + 1e5) * 4096 + second;
+  return joinKey(p[0], p[1], second);
 }
+const joinKey = (x, y, second) => ((x + 1e5) * 2e5 + y + 1e5) * 4096 + second;
+const splitKey = (key) => { const second = key % 4096, xy = (key - second) / 4096; return [Math.floor(xy / 2e5) - 1e5, xy % 2e5 - 1e5, second]; };
 
 /** byBuilding as three typed arrays: see packPassages. */
 export function flatten(byBuilding) {
@@ -158,17 +161,54 @@ export function unflatten({ keys, counts, data }, each) {
   }
 }
 
-/** All passages as one file: u32le lengths of keys and counts, then the three arrays (little-endian, like every browser). */
+const PIECE = 5; // numbers per street piece: ax, az, bx, bz in metres, then the reach squared
+
+/**
+ * All passages as one file (planes.js). Whole numbers: how many keys, counts, street pieces and numbers about runs; the keys as x, y
+ * and hash, column by column; the counts; the street pieces column by column, in dm, from the piece before (b: from a); the runs as
+ * the bits of their floats, like the reach.
+ */
 export function packPassages(buildings, segments) {
   const { keys, counts, data } = flatten(findPassages(buildings, segments).byBuilding);
-  const head = Uint32Array.of(keys.length, counts.length);
-  const out = new Uint8Array(8 + keys.byteLength + counts.byteLength + data.byteLength);
-  let at = 0;
-  for (const a of [head, keys, counts, data]) { out.set(new Uint8Array(a.buffer), at); at += a.byteLength; }
-  return out;
+  const pieces = [], runs = [];
+  for (let i = 0, c = 0, d = 0; i < keys.length; i++) {
+    const n = counts[c++];
+    let left = counts[c++];
+    for (const v of data.subarray(d, d += n)) pieces.push(v);
+    while (left--) { const l = 4 + counts[c++]; for (const v of data.subarray(d, d += l)) runs.push(v); }
+  }
+  const n = pieces.length / PIECE, cols = [[], [], [], [], []], bits = (list) => new Int32Array(Float32Array.from(list).buffer);
+  for (let i = 0; i < pieces.length; i++) {
+    const c = i % PIECE, dm = (at) => (at < 0 ? 0 : Math.round(pieces[at] * 10));
+    if (c === 4) { cols[c].push(pieces[i]); continue; }
+    if (Math.fround(dm(i) / 10) !== pieces[i]) throw new Error('passages: a street that is not in whole dm');
+    cols[c].push(dm(i) - dm(i - (c < 2 ? PIECE : 2)));
+  }
+  const step = (list) => list.map((v, i) => v - (i ? list[i - 1] : 0)), parts = Array.from(keys, splitKey);
+  return toPlanes(Int32Array.from([
+    keys.length, counts.length, n, runs.length,
+    ...step(parts.map((k) => k[0])), ...step(parts.map((k) => k[1])), ...parts.map((k) => k[2]),
+    ...counts, ...cols.slice(0, 4).flat(), ...bits(cols[4]), ...bits(runs),
+  ]));
 }
 
+/** The file -> what flatten() gave. */
 export function unpackPassages(buffer) {
-  const [k, c] = new Uint32Array(buffer, 0, 2), at = 8 + k * 8;
-  return { keys: new Float64Array(buffer, 8, k), counts: new Int32Array(buffer, at, c), data: new Float32Array(buffer, at + c * 4) };
+  const a = fromPlanes(buffer), [k, c, n, r] = a, floats = new Float32Array(a.buffer);
+  const keys = new Float64Array(k), X = 4, Y = X + k, S = Y + k, C = S + k, P = C + c;
+  for (let i = 0, x = 0, y = 0; i < k; i++) keys[i] = joinKey(x += a[X + i], y += a[Y + i], a[S + i]);
+  const counts = a.slice(C, P), data = new Float32Array(n * PIECE + r);
+  let at = 0, piece = P, run = P + n * PIECE, ax = 0, az = 0;
+  for (let i = 0, q = 0; i < k; i++) {
+    const end = at + counts[q++];
+    let left = counts[q++];
+    for (; at < end; piece++) {
+      ax += a[piece]; az += a[piece + n];
+      data[at++] = ax / 10; data[at++] = az / 10;
+      data[at++] = (ax + a[piece + 2 * n]) / 10; data[at++] = (az + a[piece + 3 * n]) / 10;
+      data[at++] = floats[piece + 4 * n];
+    }
+    while (left--) for (let l = 4 + counts[q++]; l > 0; l--) data[at++] = floats[run++];
+  }
+  return { keys, counts, data };
 }
