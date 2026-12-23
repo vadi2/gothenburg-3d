@@ -3,7 +3,8 @@
 //
 // A body has three parts:
 //   the wall   goes round the car. `plan` is its outline from above, `section` how far the side comes in at each height,
-//              `nose` and `rump` the same for the front and rear face, `top` the height of its upper edge along the car.
+//              `nose` and `rump` the same for the front and rear face, `top` the height of its upper edge along the car,
+//              `relief(z, y)` how much further in the side lies in places: doors between wings that stand out.
 //   the decks  bonnet, boot and the ledge under the side windows, stretched between the wall and the foot of the cabin.
 //   the cabin  a shell between two rows of points, `foot` and `head`; the panes and pillars lie between numbered points.
 // Everything else is laid on those surfaces, so it follows their curves. +z = forward, +x = left, metres, y = 0 is the road.
@@ -103,17 +104,17 @@ export function* buildCar(THREE, spec, detail) {
   };
   function curveEnd(z, from, to, y) { return lerp(sill, y, smooth((z - from) / Math.max(0.05, to - from))); }
   const wall = (t, y, out = 0) => { // y may be below the body: bumpers hang there
-    const [x, z, nx, nz] = o.at(t), e = nz * nz, d = lerp(side(y), nz > 0 ? nose(y) : rump(y), e) - out;
+    const [x, z, nx, nz] = o.at(t), e = nz * nz, d = lerp(side(y) + (spec.relief?.(z, y) ?? 0), nz > 0 ? nose(y) : rump(y), e) - out;
     return [Math.max(0, x - nx * d), y, z - nz * d];
   };
   const archStops = (n) => axles.flatMap((w) => range(n, 0, Math.PI).map((k) => o.z(w + Math.cos(k) * arch * 0.9999)));
 
   // ---- cabin: its points first, the decks need them
   const foot = through(cabin.foot), head = through(cabin.head), K = cabin.foot.length - 1, roof = curve(cabin.roof), crown = cabin.crown ?? 0.03, belt = curve(cabin.belt ?? spec.top);
-  const bulge = cabin.bulge ?? 0.025, brow = cabin.brow ?? 0.05;
+  const bulge = typeof cabin.bulge === 'function' ? cabin.bulge : () => cabin.bulge ?? 0.025, brow = cabin.brow ?? 0.05;
   const shell = (t, s, out = 0) => {
     const [x0, z0] = foot(t), [x1, z1] = head(t), wide = Math.max(...cabin.head.map((p) => p[0]));
-    const y0 = belt(z0) - 0.025, y1 = roof(z1) - brow - crown * (x1 / wide) ** 2, b = bulge * Math.sin(Math.PI * s) + out, q = Math.hypot(x0, 0.6) ;
+    const y0 = belt(z0) - 0.025, y1 = roof(z1) - brow - crown * (x1 / wide) ** 2, b = bulge(t) * Math.sin(Math.PI * s) + out, q = Math.hypot(x0, 0.6) ;
     const u = foot(Math.min(K, t + 0.01)), v = foot(Math.max(0, t - 0.01)), l = Math.hypot(u[0] - v[0], u[1] - v[1]) || 1, nx = -(u[1] - v[1]) / l, nz = (u[0] - v[0]) / l;
     return [Math.max(0, lerp(x0, x1, s) + nx * b * (q > 0 ? 1 : 0)), lerp(y0, y1, s), lerp(z0, z1, s) + nz * b];
   };
@@ -122,9 +123,9 @@ export function* buildCar(THREE, spec, detail) {
   const footAt = (z) => { let i = A, j = B; for (let k = 0; k < 24; k++) { const c = (i + j) / 2; if (foot(c)[1] > z) i = c; else j = c; } return foot(i)[0]; };
 
   const nF = pick(11, 3, 2), fronts = range(nF, 0, o.corner), rears = range(nF, o.tail, 1), lampStops = near ? range(7, o.corner, o.z(f - 0.35)) : [];
-  const ts = sorted([...fronts, ...rears, ...lampStops, ...archStops(pick(14, 4, 2)), tA, tB, ...range(pick(12, 2, 1), o.corner, tA), ...range(pick(10, 1, 1), tA, tB), ...range(pick(8, 1, 1), tB, o.tail)]);
+  const ts = sorted([...(near ? (spec.stops ?? []).map(o.z) : []), ...fronts, ...rears, ...lampStops, ...archStops(pick(14, 4, 2)), tA, tB, ...range(pick(12, 2, 1), o.corner, tA), ...range(pick(10, 1, 1), tA, tB), ...range(pick(8, 1, 1), tB, o.tail)]);
   const stop = (t) => { let k = 0; ts.forEach((s, i) => { if (Math.abs(s - t) < Math.abs(ts[k] - t)) k = i; }); return k; };
-  const nw = pick(9, 2, 1), ns = pick(4, 1, 1);
+  const nw = pick(9, 2, spec.relief ? 2 : 1), ns = pick(4, 1, 1);
   const lip = (t, k = 1) => { // the rounded upper edge; k = 1: where the deck starts
     const z = o.at(t)[1], y = top(z), q = k * Math.PI / 2, p = wall(t, y - R, -R * (1 - Math.cos(q)));
     p[1] = y - R + R * Math.sin(q);
@@ -223,12 +224,13 @@ export function* buildCar(THREE, spec, detail) {
       m.grid(n, prof.length - 1, (i, j) => { const p = bumper(lerp(t0, t1, i / n), prof[j][1]); p[1] = prof[j][0]; return p; }, look, both);
       for (const [t, e] of [[t0, 0], [t1, 1]]) if (t > 0.001 && t < 0.999 && !plain) m.grid(1, 1, (i, j) => { const p = bumper(t, (i ^ e) ? out * 0.9 : back); p[1] = j ? y1 : y0; return p; }, look, { mirror: true });
     },
-    /** A round lamp or dial facing forward (s = 1) or back, standing `out` from the wall at x, y. */
-    round(x, y, rad, look, { s = 1, out = 0.02, dome = 0.25, z = null, ring = null, w = 0.02 } = {}) {
+    /** A round lamp or dial facing forward (s = 1) or back, standing `out` from the wall at x, y. pod: a painted housing that widens by that much. */
+    round(x, y, rad, look, { s = 1, out = 0.02, dome = 0.25, z = null, ring = null, w = 0.02, pod = 0 } = {}) {
       const n = pick(18, 8, 5), z0 = (z ?? wall(s > 0 ? o.front(x) : o.rear(x), y)[2]) + s * out, prof = [[1, 0], [0.7, dome * 0.55], [0.35, dome * 0.9], [0.001, dome]];
-      const turn = (pr, l) => { for (const q of [-1, 1]) m.grid(n, pr.length - 1, (i, j) => { const k = -s * (i / n) * 2 * Math.PI; return [q * x + Math.cos(k) * pr[j][0], y + Math.sin(k) * pr[j][0], z0 + s * pr[j][1]]; }, typeof l === 'function' ? (i, j) => l(i, j, q) : l); };
+      const turn = (pr, l) => { for (const q of [-1, 1]) m.grid(n, pr.length - 1, (i, j) => { const k = s * (i / n) * 2 * Math.PI; return [q * x + Math.cos(k) * pr[j][0], y + Math.sin(k) * pr[j][0], z0 + s * pr[j][1]]; }, typeof l === 'function' ? (i, j) => l(i, j, q) : l); };
       turn((plain ? [prof[0], prof[3]] : prof).map(([a, b]) => [a * rad, b * rad]), look);
-      if (ring && !plain) turn([[rad + w * 1.3, -out - 0.03], [rad + w, 0.002], [rad + w * 0.4, 0.014], [rad, 0.002]], ring);
+      if (ring && !plain) turn([[rad + w * 1.05, -0.012], [rad + w, 0.002], [rad + w * 0.4, 0.014], [rad, 0.002]], ring);
+      if (ring && !plain) turn(pod ? [[rad + w + pod, -out - 0.11], [rad + w + pod * 0.45, -out * 0.5 - 0.045], [rad + w * 1.05, -0.012]] : [[rad + w * 1.3, -out - 0.03], [rad + w * 1.05, -0.012]], pod ? C.PAINT : ring);
     },
     /** A line round a pane, on the cabin. */
     trim(p, look, w = 0.013, out = 0.006) {
@@ -279,7 +281,7 @@ export function* buildCar(THREE, spec, detail) {
 }
 
 function mirrors({ m, near, shell, spec }, cabin) {
-  const { at = cabin.panes[1].from, look = C.PAINT, size = [0.115, 0.075] } = spec.mirror ?? {}, [x, y, z] = shell(at, (cabin.low ?? 0.08) + 0.06);
+  const { at = cabin.panes[1].from, look = C.PAINT, size = [0.115, 0.075] } = spec.mirror ?? {}, [x, y, z] = shell(at, (typeof cabin.low === 'function' ? cabin.low(at) : cabin.low ?? 0.08) + 0.06);
   for (const s of [-1, 1]) {
     const X = s * (x + 0.13), Y = y + size[1] * 0.7;
     if (!near) { m.box(X, Y, z - 0.02, size[0] * 1.8, size[1] * 1.8, 0.09, look); continue; }
