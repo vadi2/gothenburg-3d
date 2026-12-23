@@ -44,6 +44,14 @@ The one exception is the list "Found by inspection" at the end: delete the lines
 | T32 | **Hisingen & Lindholmen pass**, **Majorna & Masthugget pass**, **Haga & Linné pass**, **Inom Vallgraven pass**: one agent per district comparing street-level views with its knowledge of the area and fixing what's off. |
 | T33 | **Landshövdingehus classifier**: better height/style guesses from footprint shape, age and district. |
 
+## Ideas for the downloadable version
+
+Not for the browser version. Nobody works on these yet.
+
+- **Tessellated ground.** Setts, kerbs and bark as real shapes, with outlines you can see from the side. WebGL has no tessellation
+  shaders, so this needs another engine or WebGPU with its own subdivision. The browser version imitates the depth in the photo
+  (`DEPTH` in `src/features/street-surfaces.js`), and the outlines stay flat. Heights: the shade in `setts-arcs-relief.webp`.
+
 ## Found by inspection
 
 Flaws T25 saw when looking over the whole map, sorted by session, worst first, five at most for each. Look here at the start of

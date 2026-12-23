@@ -1,11 +1,12 @@
 # Walls and windows
 
-**Wrong in the game:** too much saturated yellow, mustard and red; one material per house from top to bottom; every house in a row alike.
+**Wrong in the game:** one material and one even tone per house from top to bottom; whole rows alike. Since #418 the colours are paler: Haga went from mustard to
+white-grey, but now nearly every wooden house there has the *same* white-grey.
 
 ## Haga
 Seen [haga-street, haga-above]:
 - Boards are **white to pale grey**, some grey-green. No mustard in view. Horizontal and vertical boards on neighbouring houses.
-  The game shows mustard and light green boards at the east end.
+  The game's mustard and light green boards at the east end are gone since #418.
 - The other side of the street is **brick**: dirty yellow (`#896444`) as frame, corners and base, with red panels (`#825a3c`)
   between, dusk values. Tall gabled fronts, windows with brown frames, sloping brick or sheet sills.
 - The tall corner house is ochre brick with **darker red-brown bands as arches over every window**, one band per storey.
@@ -15,7 +16,7 @@ Seen [haga-street, haga-above]:
 
 ## Avenyn, from Parkgatan
 Seen [avenyn-air]. Building centres from the game's own data; these are single houses worth setting by hand:
-| House | Centre x,z | Real | Game |
+| House | Centre x,z | Real | Game before #418, which set these five by hand |
 |---|---|---|---|
 | East corner | 405,563 | Light grey-white rendered palace, 4 floors, heavy cornice, bays, light grey sheet roof | Red-brown brick, black roof |
 | West corner | 333,621 | White and cream, corner pavilions, wine-red mansard with small skylights | Yellow, black roof |
@@ -26,9 +27,17 @@ Seen [avenyn-air]. Building centres from the game's own data; these are single h
 White and cream dominate (`#eaedec` modern, `#dadacf` cream, `#adb4bc` grey-white; cloudy day). Red brick is the exception here.
 About a third of the houses in this view are from the 20th century, with horizontal windows and balconies (assumed share).
 
+Close up [avenyn-16], Kungsportsavenyen 16–22: cream plaster `#ebdfce` in sun, ground floor cut into **deep rounded horizontal blocks** (about 0.35 m high, joints 5–8 cm deep, estimated),
+smooth pale stone plinth `#c5bfaf` of 0.6 m with stains, carved brackets under the balcony. The shop is one black steel-and-glass opening *between* such piers, name in loose thin
+letters straight on the plaster. Enamel street sign, dark blue with white letters; grey utility box against the wall.
+
 ## Järntorget
-Seen [jarntorget-trams]: the landmark is a **pale pink plaster house of six to seven floors** with a cut corner, bay windows, red tile
-roof and dormers. In the game that end of the square is low and red. The tower house (Folkets hus) and a green roof stand beside it.
+Seen [jarntorget-air, jarntorget-trams]: the landmark at (-830,865) is an **orange-pink brick house** (`#a17968`, light `#bb9a8c`; an earlier version of this note
+said pink plaster, that was wrong): five floors and a mansard of blue-grey sheet `#7a7377` with a row of pointed gable dormers, **three round corner bays with
+onion-shaped blue-grey domes** `#687d9b`, stripes and arches in darker brick, iron balconies in columns, small shops in the ground floor. Behind it the roof is pink-red sheet.
+Beside it across Landsvägsgatan (-786,872) a cream house `#d1c5c1` of four floors with a red roof; on the square's east side (-760,836) an office of seven floors with
+**white bands above and three black floors below**, its roof copper-green. In front stand **two low kiosks** (-838,822 and -805,816) in grey plaster with small arched windows and hipped pale metal roofs.
+In the game that end of the square was low and red when first compared. The tower house (Folkets hus) and a green roof stand beside it.
 
 ## Around Långgatorna and Magasinsgatan
 - Seen [tredje-lang]: red brick with **dark header bands** and pale stone keystones; next door yellow-beige rusticated plaster.
@@ -39,12 +48,12 @@ roof and dormers. In the game that end of the square is low and red. The tower h
 ## Gustaf Adolfs torg: Rådhuset (west side)
 Seen [radhuset]:
 - **Grey-white rusticated ground floor** (`#d3d4cf`), pale yellow (`#e4d7bd`) only as panels between light grey pilasters above.
-  Game: one even, stronger yellow all over.
 - Middle: projecting **stone portico**, paired columns, three arches, wide steps, balcony with balustrade, columns up to a pediment
-  with a carved relief and a flagpole. Game: flat front with a small door.
-- Dark clock turret with a short green top. Game: tall thin green needle.
+  with a carved relief and a flagpole.
+- Dark clock turret with a short green top.
 - The 1930s wing to the right is pale cream-pink (`#f0e9df`), smooth, windows **grouped to one side of each bay**, on a grey stone
-  base. Game: same yellow and window rhythm as the old part.
+  base.
+- The game has all of this since #417, seen from 35,10 in both levels: grey base and pilasters, yellow panels, three arches, pediment, low turret, pale pink wing.
 
 ### Börsen (north side)
 Seen [bf G5]: white render, `#c7c8ca` in half shade; **varnished orange-brown doors** `#a35536` in all five arches, the only strong colour on the house; dark green

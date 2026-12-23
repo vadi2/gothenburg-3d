@@ -5,7 +5,7 @@
 import { flatToXZArray, pointInRing, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { isOldHouse } from '../buildings/classify.js';
-import { interiorMaterial, floorMaterial } from '../core/passage-look.js';
+import { interiorMaterial, floorMaterial, PHOTOS } from '../core/passage-look.js';
 import { findPassages, outlineKey, solidAt, unflatten, unpackPassages } from '../core/passage-search.js';
 import { inflate } from '../core/unpack.js';
 
@@ -196,7 +196,7 @@ function buildInteriors(ctx, byBuilding) {
     }
   }
   const night = ctx.sky?.uniforms?.night ?? { value: 0 };
-  const mesh = new THREE.Mesh(inside.geometry(THREE), interiorMaterial(THREE, night, ctx.quality === 'cinematic'));
+  const mesh = new THREE.Mesh(inside.geometry(THREE), interiorMaterial(THREE, night, ctx.quality === 'cinematic', ctx.materials.use(PHOTOS)));
   mesh.name = 'passages';
   mesh.receiveShadow = true; // the building around it keeps the sun out, except where it shines in through the gateway
   const ground = new THREE.Mesh(floor.geometry(THREE), floorMaterial(THREE, night));
