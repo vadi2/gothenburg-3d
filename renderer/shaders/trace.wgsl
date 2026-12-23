@@ -7,6 +7,7 @@ fn cutoutOpen(tri: u32, u: f32, v: f32) -> bool {
   let a = &attrs[tri];
   let uv = unpack2x16float((*a).uv[0]) * (1.0 - u - v) + unpack2x16float((*a).uv[1]) * u + unpack2x16float((*a).uv[2]) * v;
   let m = &materials[(*a).mat & 0xffffu];
+  if ((*m).kind == M_WINDOW) { let bay = bitcast<f32>((*a).n[0]); return abs(uv.x - floor(uv.x / bay + 0.5) * bay) > f32((*a).color & 0xffu) * 0.05; } // a far row of windows: open where the wall shows
   return textureSampleLevel(texColor, smooth_, uv * (*m).scale, (*m).layer, 0.0).a < 0.5;
 }
 

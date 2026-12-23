@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstring>
 #include <map>
 #include <string>
 #include <vector>
@@ -38,10 +39,11 @@ struct Geo {
 
 /// A place on a wall: u along it, v up, w out of it.
 struct Frame { V3 o, T, B, N; V3 at(float u, float v, float w) const { return o + T * u + B * v + N * w; } };
-/// A box on a wall without its back.
-inline void box(Geo& g, const Frame& f, float u0, float u1, float v0, float v1, float w0, float w1, V3 c, uint16_t m) {
+/// A box on a wall without its back. `faces`: which of its sides can be seen at all.
+enum Faces { FRONT = 1, LEFT = 2, RIGHT = 4, TOP = 8, UNDER = 16 };
+inline void box(Geo& g, const Frame& f, float u0, float u1, float v0, float v1, float w0, float w1, V3 c, uint16_t m, int faces = 31) {
   V3 a = f.at(u0, v0, w1), b = f.at(u1, v0, w1), d = f.at(u1, v1, w1), e = f.at(u0, v1, w1), A = f.at(u0, v0, w0), B = f.at(u1, v0, w0), D = f.at(u1, v1, w0), E = f.at(u0, v1, w0);
-  g.quad(a, b, d, e, c, m); g.quad(A, a, e, E, c, m); g.quad(b, B, D, d, c, m); g.quad(e, d, D, E, c, m); g.quad(A, B, b, a, c, m);
+  if (faces & FRONT) g.quad(a, b, d, e, c, m); if (faces & LEFT) g.quad(A, a, e, E, c, m); if (faces & RIGHT) g.quad(b, B, D, d, c, m); if (faces & TOP) g.quad(e, d, D, E, c, m); if (faces & UNDER) g.quad(A, B, b, a, c, m);
 }
 inline void tube(Geo& g, V3 a, V3 b, float ra, int sides, uint16_t m, V3 c, float rb = -1) {
   if (rb < 0) rb = ra; V3 d = norm(b - a), x = norm(cross(std::fabs(d.y) < .9f ? V3{0, 1, 0} : V3{1, 0, 0}, d)), y = cross(d, x); uint32_t v = uint32_t(g.verts.size()), cc = pack8(c);

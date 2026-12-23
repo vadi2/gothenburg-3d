@@ -177,9 +177,10 @@ fn direct(s: Surf, l: Lobes, v: vec3f) -> vec3f {
 /// Window glass: mirrors the street, and shows a room behind it. Returns the room's light; `d` becomes the mirrored ray.
 fn window(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> vec3f {
   let a = &attrs[h.tri]; let w = 1.0 - h.u - h.v;
-  let uv = unpack2x16float((*a).uv[0]) * w + unpack2x16float((*a).uv[1]) * h.u + unpack2x16float((*a).uv[2]) * h.v; // m from the pane's middle
+  var uv = unpack2x16float((*a).uv[0]) * w + unpack2x16float((*a).uv[1]) * h.u + unpack2x16float((*a).uv[2]) * h.v; // m from the pane's middle
   let id = (*a).color;                                                 // half size (dm) and seed, packed by the scene compiler
-  let half_ = vec2f(f32(id & 0xffu), f32((id >> 8u) & 0xffu)) * 0.05; let seed = hash((id >> 16u) * 7919u + 13u);
+  let half_ = vec2f(f32(id & 0xffu), f32((id >> 8u) & 0xffu)) * 0.05; var seed = hash((id >> 16u) * 7919u + 13u);
+  if ((materials[(*s).mat].flags & F_CUTOUT) != 0u) { let bay = bitcast<f32>((*a).n[0]); let k = floor(uv.x / bay + 0.5); uv.x -= k * bay; seed = hash(seed + bitcast<u32>(i32(k))); }
   // Old panes are neither flat nor quite in line with each other.
   let T = normalize(cross(vec3f(0.0, 1.0, 0.0), (*s).ng)); let B = cross((*s).ng, T);
   let own = hash2(seed, u32(floor((uv.x + 50.0) / 0.55)) * 31u + u32(floor((uv.y + 50.0) / 0.7)));

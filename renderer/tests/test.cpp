@@ -1,4 +1,5 @@
 // gbg-test: checks the parts that a picture would not show to be wrong. Exit code 0 when all is well.
+#include "../tools/facade.h"
 #include "film.h"
 #include "renderer.h"
 #include <cmath>
@@ -46,6 +47,15 @@ int main() {
     Renderer r(g); r.setScene(l, 2); r.setTextures({}); { Env e; e.w = 64; e.h = 32; e.rgb.assign(64 * 32 * 3, 1); r.setEnv(e); r.resize(16, 16); } r.bvh.forget(); Scene live = l;
     for (float t : {0.f, .37f, 2.9f, 6.2f, 31.f}) { r.walk(live, t); l.move(t, l); std::vector<Renderer::Ray> rays; for (int i = 0; i < 3000; i++) { const float* m = l.instances[l.actors[size_t(i % 3)].instance].m; Renderer::Ray a{{12 * u(q), 5 * u(q), 12 * u(q)}, 1000, {}, 0}; float len = 0; for (int x = 0; x < 3; x++) { a.d[x] = m[x * 4 + 3] + 1.5f * u(q) - a.o[x]; len += a.d[x] * a.d[x]; } for (float& x : a.d) x /= std::sqrt(len); rays.push_back(a); }
       auto out = g.read(r.probe(rays), rays.size() * sizeof(Renderer::Ray)); auto* h = reinterpret_cast<const Renderer::Ray*>(out.data()); int wrong = 0, on = 0; for (size_t i = 0; i < rays.size(); i++) { float d = brute(l, rays[i], false); on += d < 999; if (std::fabs(h[i].o[0] - d) > 2e-3f + 1e-3f * d) wrong++; } CHECK(wrong <= 3, "people walking, after %.1f s: %d of %zu rays differ, %d hit something", t, wrong, rays.size(), on); }
+  }
+  for (float side : {1.f, -1.f}) { // A far row of windows is one strip: rays must meet glass where there is a window, and the wall between.
+    Scene s; Mats M(s); Geo w; WallTris wt; wt.style = STONE; wt.floors = 5; wt.L = 61; wt.H = 18; wt.seed = 90; wt.color = {.5f, .5f, .5f};
+    for (auto& c : {std::array<float, 2>{0, 0}, {61, 0}, {61, 18}, {0, 0}, {61, 18}, {0, 18}}) { wt.p.push_back({c[0] * side, c[1], 0}); wt.n.push_back({0, 0, 1}); wt.u.push_back(c[0]); wt.v.push_back(c[1]); }
+    wall(w, M, wt); s.verts = w.verts; s.index = w.index; s.triMat = w.mat; s.meshes = {{0, uint32_t(w.tris())}}; Instance in{}; in.m[0] = in.m[5] = in.m[10] = 1; s.instances = {in};
+    Renderer r(g); r.setScene(s, 2); r.setTextures({}); { Env e; e.w = 64; e.h = 32; e.rgb.assign(64 * 32 * 3, 1); r.setEnv(e); r.resize(16, 16); } const auto open = openings(wt); std::mt19937 q(4); std::uniform_real_distribution<float> u(0, 1);
+    std::vector<Renderer::Ray> rays; for (int i = 0; i < 4000; i++) rays.push_back({{side * (.1f + 60.8f * u(q)), .1f + 17.8f * u(q), 10}, 100, {0, 0, -1}, 0}); auto out = g.read(r.probe(rays), rays.size() * sizeof(Renderer::Ray)); auto* h = reinterpret_cast<const Renderer::Ray*>(out.data());
+    int wrong = 0, on = 0; for (size_t i = 0; i < rays.size(); i++) { const float x = rays[i].o[0] * side, y = rays[i].o[1]; float want = 10; bool edge = false; for (auto& o : open) { if (x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1) want = o.kind ? 9.96f : 9.97f; edge |= std::min(std::fabs(x - o.x0), std::fabs(x - o.x1)) < .03f; } if (edge) continue; on += want < 10; wrong += std::fabs(h[i].o[0] - want) > 1e-3f; }
+    CHECK(!wrong && on > 500 && w.tris() < open.size(), "%zu windows as rows, %zu triangles%s: %d of %zu rays differ, %d on glass", open.size(), w.tris(), side < 0 ? ", mirrored" : "", wrong, rays.size(), on);
   }
   { // A white box under an even white sky must not gain or lose light: every pixel stays 1.
     Scene s; s.materials.resize(1); s.materials[0].rough = 1; s.materials[0].spec = 0; for (auto& p : {std::array<float, 3>{-50, -1, -50}, {50, -1, -50}, {50, -1, 50}, {-50, -1, 50}}) s.verts.push_back({{p[0], p[1], p[2]}, packNormal(0, 1, 0), 0, 0xffffffff}); s.index = {0, 2, 1, 0, 3, 2}; s.triMat = {0, 0}; s.meshes = {{0, 2}}; Instance i{}; i.m[0] = i.m[5] = i.m[10] = 1; s.instances = {i};
