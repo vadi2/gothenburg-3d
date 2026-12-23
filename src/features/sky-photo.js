@@ -30,7 +30,7 @@ export const photoUniforms = () => ({
   photoA: { value: null }, photoB: { value: null },
   photoMix: { value: new THREE.Vector2() },         // how much of each
   photoBend: { value: new THREE.Vector2(1, 1) },    // moves the sun in the picture up or down to where it stands
-  photoGain: { value: 1 },
+  photoGain: { value: new THREE.Vector3(1, 1, 1) }, // brightness, and by night the colour of the city's light
   photoWarm: { value: 0 },                          // evening colour towards a low sun, which these pictures have too little of
 });
 
@@ -55,6 +55,7 @@ export function addPhotoSky(ctx, refresh) {
   };
 
   let now = [];
+  const tint = new THREE.Vector3();
   sky.onChange(() => {
     const e = Math.asin(sky.sunDir.y) * 180 / Math.PI;
     now = sky.rain ? [{ s: RAIN, part: 1 }] : SKIES.map((s, i) => ({ s, part: share(s, i, e) })).filter((n) => n.part > 0);
@@ -65,7 +66,9 @@ export function addPhotoSky(ctx, refresh) {
     }
     // The grey deck is as light as the rest of the rainy sky, down to a dark night.
     const h = u.horizon.value, z = u.zenith.value;
-    u.photoGain.value = sky.rain ? THREE.MathUtils.clamp((h.x + h.y + h.z + z.x + z.y + z.z) / 6 / 0.62, 0, 1.05) : 1;
+    const mean = (h.x + h.y + h.z + z.x + z.y + z.z) / 6;
+    u.photoGain.value.setScalar(1);
+    if (sky.rain) u.photoGain.value.lerp(tint.addVectors(h, z).divideScalar(2 * mean), sky.night).multiplyScalar(THREE.MathUtils.clamp(mean / 0.62, 0, 1.05));
     u.photoWarm.value = sky.rain ? 0 : 1 - THREE.MathUtils.smoothstep(e, 1, 12);
     place();
   });
@@ -92,7 +95,8 @@ export function addPhotoSky(ctx, refresh) {
 export const PHOTO_GLSL = /* glsl */`
   uniform sampler2D photoA, photoB;
   uniform vec2 photoMix, photoBend;
-  uniform float photoGain, photoWarm;
+  uniform vec3 photoGain;
+  uniform float photoWarm;
   // The photographed sky in direction d, over the drawn one. seen: how much of the drawn sky is gone.
   vec3 photoSky(vec3 col, vec3 d, out float seen) {
     seen = 0.0;
