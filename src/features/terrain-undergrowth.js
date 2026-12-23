@@ -44,7 +44,7 @@ export default {
       scene.add(mesh);
       return mesh;
     };
-    const solid = solidMaterial(THREE, level.reach), leafy = fernMaterial(THREE, level.fernReach);
+    const solid = solidMaterial(ctx, level.reach), leafy = fernMaterial(THREE, level.fernReach);
     wet.push(solid, leafy);
     for (const m of wet) ctx.prepare(likeMesh(m));
     const shapes = { boulder: boulder(THREE), log: log(THREE), stump: stump(THREE) };
@@ -88,6 +88,7 @@ export default {
         if (!ctx.spare(() => (step = job.next()).done)) return;
         placed = {};
         terrain.boulders = step.value.boulder;
+        ctx.materials.near('rock', (x, z) => { for (const t of placed.boulder.near(x, z, level.reach)) if (Math.hypot(t.x - x, t.z - z) < level.reach) return true; return false; });
         for (const [kind, items] of Object.entries(step.value)) {
           placed[kind] = new Grid(32);
           for (const t of items) placed[kind].insert(t, t.x, t.z, t.x, t.z);
@@ -165,6 +166,16 @@ function paint(THREE, g, fn) {
   return g;
 }
 
+/** What each corner is made of, and where it lies on that in metres: around the trunk and along it (only for bark). */
+const ROCK = 0, BARK = 1, CUT = 2;
+function made(THREE, g, of, around = 0, along = 0) {
+  const { position: p, uv } = g.attributes, a = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) a.set([uv ? uv.getX(i) * around : 0, uv ? uv.getY(i) * along : 0, typeof of === 'function' ? of(i) : of], 3 * i);
+  g.setAttribute('aMade', new THREE.BufferAttribute(a, 3));
+  g.deleteAttribute('uv');
+  return g;
+}
+
 /** About 1.6 x 1 x 1.3 m, a third of it in the ground, with a few flat broken sides. */
 function boulder(THREE) {
   const raw = new THREE.IcosahedronGeometry(1, 3);
@@ -179,7 +190,8 @@ function boulder(THREE) {
     p.setXYZ(i, v.x * 0.95, v.y * 0.72 + 0.16, v.z * 0.8);
   }
   g.computeVertexNormals();
-  return paint(THREE, g, (x, y, z) => { const k = (0.85 + 0.12 * bump(x * 3, y * 3, z * 3)) * Math.min(1, 0.55 + Math.max(y, 0) * 1.6); return [0.215 * k, 0.205 * k, 0.19 * k]; });
+  made(THREE, g, ROCK);
+  return paint(THREE, g, (x, y, z) => { const k = (0.85 + 0.12 * bump(x * 3, y * 3, z * 3)) * Math.min(1, 0.55 + Math.max(y, 0) * 1.6); return [0.29 * k, 0.28 * k, 0.262 * k]; });
 }
 
 /** A trunk of 5.4 m along z, a little bent, thinner at one end, with the stubs of a few branches. */
@@ -199,8 +211,7 @@ function log(THREE) {
     g.computeVertexNormals();
     let i = 0;
     paint(THREE, g, (x, y, z) => { const c = cap[i++]; const k = 0.8 + 0.2 * bump(x * 7, y * 7, z * 3); return c ? wood : [0.125 * k, 0.098 * k, 0.074 * k]; });
-    g.deleteAttribute('uv');
-    return g;
+    return made(THREE, g, (i) => (cap[i] ? CUT : BARK), 6.283 * r0, from.distanceTo(to));
   };
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   return mergeGeometries([tube(V(0, 0.16, -2.7), V(0, 0.13, 2.7), 0.2, 0.12, 10, 9, 0.16, false),
@@ -220,8 +231,7 @@ function stump(THREE) {
   paint(THREE, side, (x, y, z) => { const k = 0.8 + 0.25 * Math.sin(Math.atan2(z, x) * 14) ** 2; return [0.13 * k, 0.1 * k, 0.075 * k]; });
   const top = new THREE.RingGeometry(0, 0.212, 14, 4).rotateX(-Math.PI / 2).translate(0, 0.4, 0);
   paint(THREE, top, (x, y, z) => { const r = Math.hypot(x, z), k = 0.8 + 0.2 * Math.cos(r * 120); return r > 0.2 ? [0.12, 0.09, 0.06] : [0.3 * k, 0.22 * k, 0.135 * k]; });
-  for (const g of [side, top]) g.deleteAttribute('uv');
-  return mergeGeometries([side, top]);
+  return mergeGeometries([made(THREE, side, BARK, 1.6, 0.42), made(THREE, top, CUT)]);
 }
 
 /** Fronds of about 0.8 m that arch outwards, each a stalk with leaflets that get shorter towards the tip. */
@@ -254,28 +264,62 @@ const shrink = (reach) => `
   vec4 undergrowthAt = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
   transformed *= 1.0 - smoothstep(${(reach * 0.8).toFixed(1)}, ${reach.toFixed(1)}, distance(undergrowthAt.xz, cameraPosition.xz));`;
 
-/** Rock, bark and wood with grain, and moss where a side looks up. */
-function solidMaterial(THREE, reach) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+/**
+ * Rock, bark and wood, with moss where a side looks up. The drawn grain and the photo are laid on the thing itself, so they
+ * turn with it: on rock from the side that each face looks at (blended where two sides meet), on bark around the trunk.
+ */
+function solidMaterial(ctx, reach) {
+  const { THREE } = ctx, m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const photo = ctx.materials.use(['rock', 'bark'], { pick: 'solid' });
   m.name = 'mossy';
   m.onBeforeCompile = (s) => {
-    s.uniforms.groundNoise = { value: groundNoise(THREE) };
+    Object.assign(s.uniforms, photo.uniforms, { groundNoise: { value: groundNoise(THREE) } });
+    const varyings = 'varying vec3 vOwn, vFace, vMade; varying vec2 vShift; varying float vUp;';
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vSpot; varying float vUp;')
+      .replace('#include <common>', `#include <common>\nattribute vec3 aMade; ${varyings}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         #ifdef USE_INSTANCING
         ${shrink(reach)}
-        vSpot = (instanceMatrix * vec4(position, 1.0)).xyz; vUp = normalize(mat3(instanceMatrix) * normal).y;
+        float size = length(instanceMatrix[1].xyz);
+        vOwn = position * size; vFace = normal; vMade = vec3(aMade.xy * size, aMade.z);
+        vShift = fract(instanceMatrix[3].xz * 0.37) * 3.0; // every one shows another part of the photo
+        vUp = normalize(mat3(instanceMatrix) * normal).y;
         #endif`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vSpot; varying float vUp; uniform sampler2D groundNoise;')
+      .replace('#include <common>', `#include <common>\n${varyings} uniform sampler2D groundNoise;\n${photo.glsl}
+        struct Side { vec3 grain; vec3 wide; Photo photo; vec3 normal; };
+        /** One side of the thing: at, px, py in metres. */
+        void lay(inout Side sum, float share, int i, vec2 at, vec2 px, vec2 py, float on, vec3 normal, vec3 seen) {
+          if (share <= 0.0) return;
+          sum.grain += share * (textureGrad(groundNoise, at * 0.8, px * 0.8, py * 0.8).rgb - 0.5);
+          sum.wide += share * (textureGrad(groundNoise, at * 0.17, px * 0.17, py * 0.17).rgb - 0.5);
+          if (on <= 0.0) { sum.normal += share * normal; return; }
+          Photo p = solidFixed(i, at, px, py);
+          sum.photo.tint += share * p.tint; sum.photo.occlusion += share * p.occlusion;
+          sum.normal += share * photoBend(normal, seen, px, py, p.tilt * on);
+        }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        vec3 grain = texture2D(groundNoise, vec2(vSpot.x + vSpot.y * 0.7, vSpot.z - vSpot.y * 0.6) * 0.8).rgb - 0.5;
-        vec3 patch3 = texture2D(groundNoise, vec2(vSpot.x - vSpot.y * 0.4, vSpot.z + vSpot.y * 0.5) * 0.17).rgb - 0.5;
-        diffuseColor.rgb *= 1.0 + grain.r * 0.9 + grain.g * 0.5;
+        Side all = Side(vec3(0.0), vec3(0.0), Photo(vec3(0.0), vec2(0.0), 0.0, 0.85), vec3(0.0));
+        vec3 ownX = dFdx(vOwn), ownY = dFdy(vOwn), upright = normalize(vNormal);
+        vec2 madeX = dFdx(vMade.xy), madeY = dFdy(vMade.xy);
+        int made = int(vMade.z + 0.5);
+        float photoHere = made == 2 ? 0.0 : photoOn * solidReady(made);
+        if (made == 0) {
+          vec3 share = pow(abs(normalize(vFace)), vec3(6.0)); share = max(share / (share.x + share.y + share.z) - 0.08, 0.0); share /= share.x + share.y + share.z;
+          lay(all, share.y, 0, vOwn.xz + vShift, ownX.xz, ownY.xz, photoHere, upright, -vViewPosition);
+          lay(all, share.x, 0, vOwn.zy + vShift, ownX.zy, ownY.zy, photoHere, upright, -vViewPosition);
+          lay(all, share.z, 0, vOwn.xy + vShift, ownX.xy, ownY.xy, photoHere, upright, -vViewPosition);
+        } else if (made == 1) lay(all, 1.0, 1, vMade.xy + vShift, madeX, madeY, photoHere, upright, -vViewPosition);
+        else lay(all, 1.0, 1, vOwn.xz + vOwn.yy + vShift, ownX.xz + ownX.yy, ownY.xz + ownY.yy, 0.0, upright, -vViewPosition);
+        if (photoHere <= 0.0) all.photo = PHOTO_NONE;
+        vec3 grain = all.grain, patch3 = all.wide;
+        if (made == 0) all.photo.tint = mix(all.photo.tint, vec3(dot(all.photo.tint, vec3(0.333))), 0.45); // the photo is bluer than the granite here
+        diffuseColor.rgb *= mix(vec3(1.0 + grain.r * 0.9 + grain.g * 0.5), all.photo.tint, photoHere);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vec3(0.3, 0.3, 0.26), smoothstep(0.16, 0.26, grain.g - patch3.g * 0.4) * 0.4); // lichen
         float moss = smoothstep(0.35, 0.75, vUp + patch3.g * 1.5 + grain.g * 0.5);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vec3(0.1, 0.13, 0.036) * (1.0 + grain.r * 1.4), moss * 0.9);`);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vec3(0.1, 0.13, 0.036) * (1.0 + grain.r * 1.4), moss * 0.9);`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(all.normal, upright, moss * 0.6));')
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, all.photo.occlusion, photoHere);');
   };
   return m;
 }
