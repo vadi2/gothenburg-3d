@@ -50,7 +50,8 @@ row of windows right under a flat copper edge**, ground floor recessed behind up
 - *Game*: orange-red corrugated sheet with window bands, upright walls and a flat top.
 
 **Library**, on Chalmers tvärgata: office wing in yellow brick `#5d5944` in shade (about `#8c8053` in even light, assumed) with climbing plants, white square frames nearly touching; beside it a white-framed reading room with
-black upright boards, thin roof hanging out. Asphalt path with a low kerb on each side, large clipped bushes, a tall lamp with an upturned cone. The game's height is close.
+black upright boards, thin roof hanging out. Asphalt path with a low kerb on each side, large clipped bushes, a tall lamp with an upturned cone. **Written**: three parts, a one-floor glazed hall with the reading room, behind it a closed book tower
+with a storey set back under a roof that falls inwards, and a plain wing of offices; an extension in the north came later. **Measured** from the photo (camera solved from the plan, 2 px off): hall 3.4 m, reading room 7.4 m, wing 7.6 m, brick of the tower 11 m, its roof about 15 m. Modelled in `src/features/landmarks/chalmers-library.js`; still missing: the climbing plants, the bushes and the kerbs.
 
 **Chemistry houses along Gibraltargatan** (written): red brick with **square windows at every three metres**, stepping down towards the homes opposite; the terrace walls are copper.
 
