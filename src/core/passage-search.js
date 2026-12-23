@@ -1,6 +1,6 @@
 // Finds where streets run through buildings. Used by src/features/passages.js, normally while building the site (vite.config.js).
 import { flatToXZArray, pointInRing, distSqToSegment } from './geo.js';
-import { ROAD_WIDTH } from '../features/roads.js';
+import { roadWidth } from './road-width.js';
 
 /** Building classes that stand on posts (canopies.js): the bike rides under them, so they have no gateways. */
 export const OPEN_CLASSES = new Set(['roof', 'carport', 'shelter']);
@@ -65,7 +65,7 @@ export function findPassages(buildings, segments) {
 
   function addStreet(s, bi, edges) {
     const rs = ringsOf(bi), p = s.p;
-    const r = Math.max(1.2, Math.min(2.5, (ROAD_WIDTH[s.c] ?? 4) / 2));
+    const r = Math.max(1.2, Math.min(2.5, roadWidth(s) / 2));
     const runs = [], near = [];
     let run = null, last = -2;
     for (const i of edges) {

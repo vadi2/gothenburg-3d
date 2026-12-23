@@ -3,8 +3,7 @@
 // it out itself, through the same packing. No three.js or ctx here.
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { ROAD_WIDTH } from '../features/roads.js';
-import { cutRailBridges, cutStreet, findRaised, widthOf } from './raised.js';
+import { cutRailBridges, cutStreet, findRaised, layFlat, widthOf } from './raised.js';
 
 const STEP = 3;          // m between deck samples
 export const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
@@ -21,7 +20,7 @@ const MAJOR_SPAN = 100;  // m over water that makes a river bridge
 function deckOf(s, wet, profile, major, land = false) {
   const rail = s.t === 'rail', path = PATHS.has(s.c);
   return {
-    s, rail, wet, major, land, profile, hw: widthOf(s, ROAD_WIDTH) / 2,
+    s, rail, wet, major, land, profile, hw: widthOf(s) / 2,
     lift: rail || path || land ? 0.1 : 0.14,
     // Overlapping decks differ by a few cm between samples, so pavements and tracks stand clear of the asphalt.
     kerb: rail || land ? 0 : path ? 0.11 : s.c === 'cycleway' ? 0.05 : 0,
@@ -74,7 +73,7 @@ function plan({ segments, shore, ground }) {
   for (const d of decks) finishDeck(d);
   const fixed = new Map(); // heights at the vertices of bridges over water
   for (const { pts, lift } of decks) for (const p of pts) if (p.keep) fixed.set(Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10), p.y - lift - p.kerb);
-  const land = findRaised({ segments, boxes, ground, owned, bridges: decks, fixed, widths: ROAD_WIDTH });
+  const land = findRaised({ segments, boxes, ground, owned, bridges: decks, fixed });
   for (const { s, pts } of land.decks) {
     const d = deckOf(s, 0, CANAL, false, true);
     d.pts = pts.map((p) => ({ x: p.x, z: p.z, wet: false, h: p.y - p.base, low: 0, base: p.base, keep: true }));
@@ -100,7 +99,7 @@ function plan({ segments, shore, ground }) {
     }
   }
   chooseFeet(decks.filter((d) => d.land), land.free);
-  return { decks, cuts: [...railCuts, ...land.cuts] };
+  return { decks, cuts: [...railCuts, ...land.cuts, ...layFlat(segments, owned)] };
 }
 
 /** Footprint index: which deck is at (x, z)? */

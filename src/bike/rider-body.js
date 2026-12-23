@@ -50,6 +50,20 @@ const spine = (x, y, z) => {
 };
 const chest = () => [[CHEST, 1]];
 
+/** Surface through at(u, v), closed around u; a last row in one point becomes a smooth pole. */
+function sheet(at, nu, nv) {
+  const pos = [], idx = [], row = nu + 1;
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) pos.push(...at((i % nu) / nu, j / nv));
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * row + i, b = a + row; idx.push(a, a + 1, b + 1, a, b + 1, b); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const n = g.attributes.normal, p = new THREE.Vector3(), q = new THREE.Vector3(), join = (list) => { p.set(0, 0, 0); for (const i of list) p.add(q.fromBufferAttribute(n, i)); p.normalize(); for (const i of list) n.setXYZ(i, p.x, p.y, p.z); };
+  for (let j = 0; j <= nv; j++) join([j * row, j * row + nu]);
+  const top = nv * row, pole = Array.from({ length: row }, (_, i) => top + i);
+  if (Math.hypot(pos[3 * top] - pos[3 * (top + (nu >> 1))], pos[3 * top + 2] - pos[3 * (top + (nu >> 1)) + 2]) < 1e-5) join(pole);
+  return g;
+}
+
 /** Flat strap along points; across: direction of its width, or one per point. */
 function strap(points, half, thick, across = [1, 0, 0], steps = points.length * 4) {
   const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), false, 'centripetal'), rings = [], w = new THREE.Vector3(), many = Array.isArray(across[0]);
@@ -130,11 +144,25 @@ function leg(k, s) {
 
 function shoe(k, s) {
   const b = limbBone(s, 4), x = s * HIP, y = -THIGH - SHIN, on = () => [[b, 1]], add = (m, g, c) => k.add(m, g.translate(x, y, 0), c, on);
-  add('cloth', stack([[0.075, 0.034, 0.038], [-0.02, 0.035, 0.041]], 18, 5, (a) => 0.0012 * Math.sin(a * 16)), '#b9402f'); // ribbed sock
-  add('leather', hull([[-0.068, 0.014, -0.062, -0.012], [-0.06, 0.03, -0.074, 0.018], [-0.03, 0.0365, -0.076, 0.026], [0.01, 0.038, -0.076, 0.014], [0.05, 0.041, -0.076, -0.008], [0.1, 0.046, -0.076, -0.03], [0.145, 0.043, -0.076, -0.041], [0.175, 0.03, -0.074, -0.05], [0.187, 0.01, -0.07, -0.058]], 26, 30), cloth(SHOE, 0.03));
+  // The ribbed sock goes up into the trouser leg and bends at the ankle, so it stays inside both.
+  k.add('cloth', stack([[0.09, 0.029, 0.031, -0.003], [0.055, 0.0285, 0.032, -0.006], [0.025, 0.0275, 0.0345, -0.013], [0, 0.026, 0.034, -0.015]], 24, 8, (a) => 0.0008 * Math.sin(a * 12)).translate(x, y, 0), cloth('#a33c2f', 0.1),
+    (_, py) => { const w = smooth(0.02, 0.06, py - y); return [[b, 1 - w], [b - 1, w]]; });
+  const upper = [[-0.068, 0.014, -0.062, -0.012], [-0.06, 0.03, -0.074, 0.008], [-0.03, 0.0365, -0.076, 0.012], [0.01, 0.038, -0.076, 0.012], [0.05, 0.041, -0.076, -0.008], [0.1, 0.046, -0.076, -0.03], [0.145, 0.043, -0.076, -0.041], [0.175, 0.03, -0.074, -0.05], [0.187, 0.01, -0.07, -0.058]];
+  const worn = (px, py, pz) => { const c = cloth(SHOE, 0.03)(px, py, pz), low = smooth(-0.045, -0.07, py - y); return mix(c, rgb('#a59c8a'), 0.35 * low + 0.25 * bell(pz, 0.118, 0.012)); }; // scuffed low down, creased over the toes
+  add('leather', hull(upper, 28, 34, (a, t) => { const z = -0.068 + t * 0.255; return -0.0012 * (bell(z, 0.112, 0.003) + bell(z, 0.122, 0.003)) * smooth(0.2, 0.6, Math.sin(a)); }), worn);
+  // Ankle: a wall round the heel with a padded edge, open at the top, and a tongue in front.
+  const rim = (a) => 0.026 + 0.006 * smooth(0.3, 1, -Math.cos(a)) - 0.004 * smooth(0.5, 1, Math.cos(a));
+  add('leather', stack([[-0.04, 0.034, 0.045, -0.021], [-0.01, 0.0335, 0.0445, -0.02], [0.012, 0.0315, 0.042, -0.018], [0.026, 0.0305, 0.0405, -0.017]], 28, 6), worn);
+  add('leather', pipe(Array.from({ length: 20 }, (_, i) => { const a = (i / 20) * Math.PI * 2; return [Math.sin(a) * 0.0305, rim(a), -0.017 + Math.cos(a) * 0.0405]; }), 0.0046, 7, 40, true), '#cfc9bb');
+  add('leather', loft([[0.082, -0.018, 0.012], [0.055, -0.006, 0.0165], [0.035, 0.012, 0.018], [0.025, 0.034, 0.0185], [0.0215, 0.047, 0.015]].map(([z, h, w]) => ({ c: new THREE.Vector3(0, h, z), u: new THREE.Vector3(1, 0, 0), v: new THREE.Vector3(0, 0.55, 0.83), ru: w, rv: 0.0036, n: 3 })), 12), worn);
   add('rubber', hull([[-0.074, 0.016, -0.085, -0.066], [-0.062, 0.035, -0.085, -0.06], [0, 0.0405, -0.085, -0.062], [0.1, 0.05, -0.085, -0.062], [0.15, 0.047, -0.084, -0.059], [0.18, 0.032, -0.08, -0.055], [0.195, 0.01, -0.074, -0.058]], 22, 26), SOLE);
-  for (let i = 0; i < 5; i++) { const z = 0.022 + i * 0.017, h = 0.012 - i * 0.0085 - (i > 3 ? 0.001 : 0); for (const d of [1, -1]) add('cloth', pipe([[-0.021, h - 0.007, z], [0, h + 0.001, z + d * 0.004], [0.021, h - 0.007, z + d * 0.008]], 0.0021, 5, 6), '#f4f2ec'); }
-  add('leather', hull([[-0.071, 0.012, -0.03, 0.01], [-0.064, 0.022, -0.035, 0.016], [-0.055, 0.025, -0.032, 0.012]], 14, 5), '#2f5f63');
+  // Seams of the toe cap and of the two flaps that hold the laces.
+  const at = (z, side) => { const [, rx, lo, hi] = rowAt(upper, z, 4), a = side * Math.PI / 2, c = Math.abs(Math.cos(a)) ** (2 / 2.3); return [Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** (2 / 2.3) * (rx + 0.0005), (lo + hi) / 2 + c * ((hi - lo) / 2 + 0.0005), z]; };
+  const seam = (list) => add('leather', pipe(list, 0.0011, 5, 22), '#b3aa98');
+  seam([-0.95, -0.7, -0.4, 0, 0.4, 0.7, 0.95].map((v) => at(0.142 - 0.016 * v * v, v)));
+  for (const d of [1, -1]) seam([[0.004, 0.85], [0.03, 0.52], [0.06, 0.44], [0.09, 0.36], [0.1, 0]].map(([z, v]) => at(z, d * v)));
+  for (let i = 0; i < 5; i++) { const z = 0.022 + i * 0.017, h = 0.014 - i * 0.0085 - (i > 3 ? 0.001 : 0); for (const d of [1, -1]) add('cloth', pipe([[-0.021, h - 0.007, z], [0, h + 0.0015, z + d * 0.004], [0.021, h - 0.007, z + d * 0.008]], 0.0019, 5, 6), '#ece8dc'); }
+  add('leather', hull([[-0.071, 0.012, -0.03, 0.006], [-0.064, 0.022, -0.035, 0.012], [-0.055, 0.025, -0.032, 0.008]], 14, 5), '#2f5f63');
 }
 
 function pack(k) {
@@ -208,7 +236,7 @@ export function head() {
     k.add('skin', pillow(0.0085, 0.029, 0.017, [0, 0, 0], 2.2, 18, (x, y, z) => -0.25 * bell(Math.hypot(y * 1.2, z), 0.35, 0.3) * Math.max(0, x * s)).rotateX(-0.18).rotateY(-s * 0.3).translate(s * 0.0745, 0.148, -0.004), tone);
     // Helmet straps meet under the chin.
     k.add('rubber', strap([[s * 0.081, 0.19, 0.04], [s * 0.075, 0.13, 0.029], [s * 0.057, 0.073, 0.034], [s * 0.022, 0.042, 0.048], [0, 0.038, 0.05]], 0.0065, 0.0016, [0, 0, 1], 22), DARK);
-    k.add('rubber', strap([[s * 0.08, 0.19, -0.05], [s * 0.081, 0.14, -0.022], [s * 0.072, 0.1, 0.022]], 0.0065, 0.0016, [0, 0, 1], 14), DARK);
+    k.add('rubber', strap([[s * 0.075, 0.182, -0.046], [s * 0.081, 0.14, -0.022], [s * 0.069, 0.102, 0.029]], 0.0065, 0.0016, [0, 0, 1], 14), DARK);
   }
   hairAndHelmet(k);
   return k;
@@ -239,17 +267,55 @@ function hairAndHelmet(k) {
     k.add('hair', pipe(path, (t) => 0.0045 + (low ? 0.0032 + 0.0012 * h : 0.0042 + 0.002 * h) * Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.7)), 8, 12), (px, py, pz) => mix(c, pale, Math.max(0, tone + 0.16 * Math.sin(px * 700 + py * 900 + pz * 500))));
   }
   for (const s of [1, -1]) k.add('hair', pipe([[s * 0.069, 0.19, 0.045], [s * 0.074, 0.16, 0.035], [s * 0.071, 0.125, 0.034], [s * 0.066, 0.1, 0.036]], (t) => 0.0055 * (1 - t * 0.8), 7, 12), strands);
-  // Helmet: smooth city shell with vents, rim, peak and fit dial.
-  const shell = [[0.176, 0.0885, 0.113, -0.002], [0.186, 0.0935, 0.119, -0.002], [0.215, 0.093, 0.1185, -0.003], [0.25, 0.082, 0.106, -0.005], [0.28, 0.059, 0.079, -0.007], [0.296, 0.03, 0.042, -0.008], [0.301, 0.004, 0.005, -0.008]];
-  const tilt = (g) => g.translate(0, -0.2, 0).rotateX(-0.13).translate(0, 0.203, 0.003);
-  k.add('gloss', tilt(stack(shell, 36, 16, (a, t) => 0.0022 * Math.cos(a * 6) * bell(t, 0.55, 0.3))), HELMET);
-  k.add('rubber', tilt(stack([[0.172, 0.081, 0.105, -0.002], [0.17, 0.09, 0.1145, -0.002], [0.178, 0.0925, 0.1175, -0.002], [0.185, 0.0905, 0.116, -0.002]], 40, 0)), DARK);
-  for (const [a, y, l] of [[0.32, 0.262, 0.022], [-0.32, 0.262, 0.022], [1.05, 0.256, 0.02], [-1.05, 0.256, 0.02], [2.1, 0.256, 0.02], [-2.1, 0.256, 0.02], [2.82, 0.26, 0.022], [-2.82, 0.26, 0.022]]) {
-    const [, rx, rz, z] = rowAt(shell, y, 4), slope = Math.atan2(0.022, 0.03);
-    k.add('rubber', tilt(pillow(0.0062, l, 0.003, [0, 0, 0], 2.6, 14).rotateX(-slope).rotateY(a).translate(Math.sin(a) * (rx + 0.0005), y, z + Math.cos(a) * (rz + 0.0005))), DARK);
-  }
-  k.add('rubber', tilt(loft([-1, -0.7, -0.35, 0, 0.35, 0.7, 1].map((t) => { const a = t * 0.85; return { c: new THREE.Vector3(Math.sin(a) * 0.093, 0.181 - 0.004 * (1 - t * t), Math.cos(a) * 0.117 + 0.012 * (1 - t * t)), u: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), v: new THREE.Vector3(0, 1, 0), ru: 0.004 + 0.016 * (1 - t * t), rv: 0.0025 }; }), 10)), DARK);
+  helmet(k);
   k.add('rubber', pillow(0.03, 0.011, 0.007, [0, 0.148, -0.106], 3, 14), DARK).add('metal', new THREE.CylinderGeometry(0.011, 0.011, 0.008, 14).rotateX(Math.PI / 2).translate(0, 0.148, -0.114), '#8d9296');
+}
+
+/**
+ * City helmet. Places on the shell: a = angle around (0 = forehead), q = 0 at the edge to 1 at the crown.
+ * The vents lie in soft hollows pressed into the shell.
+ */
+function helmet(k) {
+  const tilt = (g) => g.translate(0, -0.2, 0).rotateX(-0.13).translate(0, 0.203, 0.003), ARC = 0.165, AROUND = 0.106;
+  const VENTS = [[0.29, 0.53, 0.0068, 0.026], [0.9, 0.5, 0.0062, 0.022], [1.57, 0.47, 0.0058, 0.018], [2.24, 0.5, 0.0062, 0.022], [2.85, 0.53, 0.0068, 0.026]].flatMap(([a, ...v]) => [[a, ...v], [-a, ...v]]);
+  const reach = ([a0, q0, w, l], a, q) => Math.hypot((wrap(a - a0) * AROUND * Math.cos(q0 * Math.PI / 2)) / w, ((q - q0) * ARC) / l); // 1 = edge of the vent
+  const hollow = (a, q) => VENTS.reduce((m, v) => Math.max(m, smooth(1.7, 0.85, reach(v, a, q)) * smooth(0.86, 0.72, q)), 0);
+  const on = (a, q, out = 0) => {
+    const c = Math.cos(q * Math.PI / 2) ** 0.8, h = Math.sin(q * Math.PI / 2), s = Math.sin(a), z = Math.cos(a), back = smooth(0.2, -1, z), o = out - 0.0042 * hollow(a, q) + 0.0012 * bell(q, 0.2, 0.09);
+    return [s * (0.0925 * c + o * c), 0.181 - 0.007 * back * (1 - q) + 0.113 * h + o * h, -0.003 - 0.004 * h + z * ((0.117 + 0.003 * back) * c + o * c)];
+  };
+  // Lit as the shape it seems to be: shell and lips meet without a crease. at(i): the place of vertex i, or null to leave it.
+  const lit = (g, at) => {
+    const n = g.attributes.normal, d = 0.004, p = new THREE.Vector3(), q = new THREE.Vector3(), to = (v, from, till) => v.fromArray(till).sub(q.fromArray(from));
+    for (let i = 0; i < n.count; i++) {
+      const [a, f] = at(i) ?? []; if (a === undefined) continue;
+      const round = to(new THREE.Vector3(), on(a - d, f), on(a + d, f)), up = to(p, on(a, f - d), on(a, Math.min(1, f + d)));
+      if (f > 0.99) n.setXYZ(i, 0, 1, 0); else { round.cross(up).normalize(); n.setXYZ(i, round.x, round.y, round.z); }
+    }
+    return g;
+  };
+  const WHITE = rgb(HELMET);
+  // White plastic, greyer near the edge and in the hollows, where hands and weather get at it.
+  k.add('gloss', tilt(lit(sheet((u, v) => { const a = u * Math.PI * 2; return on(a, v, -0.009 * VENTS.reduce((m, [a0, q0, w, l]) => Math.max(m, smooth(1, 0.72, reach([a0, q0, w + 0.011, l + 0.011], a, v))), 0)); }, 72, 24), (i) => [((i % 73) / 72) * Math.PI * 2, Math.floor(i / 73) / 24])), (() => { const c = WHITE, dirt = rgb('#a7a69d'); return (x, y, z) => mix(c, dirt, 0.35 * smooth(0.2, 0.172, y - z * 0.13) + 0.1 * (0.5 + 0.5 * Math.sin(x * 70 + z * 40) * Math.sin(z * 55 - y * 60))); })());
+  // Patch on the shell around (a0, q0), half width and length in metres: rings of [size, metres outwards, metres wider] from the edge inwards.
+  const patch = ([a0, q0, w, l], rings, n = 2, sides = 20) => {
+    const spot = (u, j) => {
+      const t = u * Math.PI * 2, [r, , more = 0] = rings[j], x = -Math.sin(t), y = Math.cos(t);
+      return [a0 + (r * Math.sign(x) * Math.abs(x) ** (2 / n) * (w + more)) / (AROUND * Math.cos(q0 * Math.PI / 2)), q0 + (r * Math.sign(y) * Math.abs(y) ** (2 / n) * (l + more)) / ARC];
+    }, last = rings.length - 1;
+    return tilt(lit(sheet((u, v) => { const j = Math.round(v * last); return on(...spot(u, j), rings[j][1]); }, sides, last), (i) => { const j = Math.floor(i / (sides + 1)); return rings[j][1] < 0 ? null : spot((i % (sides + 1)) / sides, j); }));
+  };
+  for (const v of VENTS) { // a smooth white lip over the sunk shell, then the dark opening
+    k.add('gloss', patch(v, [[1, 0, 0.0135], [1, 0.0003, 0.009], [1, 0.0003, 0.0055], [1, 0.0003, 0.0025], [1.06, 0.0001], [0.98, -0.0008], [0.94, -0.0025]]), HELMET);
+    k.add('rubber', patch(v, [[0.96, -0.0018], [0.88, -0.004], [0.5, -0.005], [0, -0.005]]), '#0d0d0f');
+  }
+  const back = [Math.PI, 0.25, 0.024, 0.0065];
+  k.add('rubber', patch(back, [[1, 0], [0.98, 0.0009], [0.5, 0.0009], [0, 0.0009]], 6, 24), DARK).add('reflex', patch(back, [[0.84, 0.0013], [0.5, 0.0014], [0, 0.0014]], 6, 24), REFLEX);
+  // Seam between shell and lower band, the rubber edge, the foam inside and the peak.
+  const round = (q, out, n) => Array.from({ length: n }, (_, i) => on((i / n) * Math.PI * 2, q, out));
+  k.add('rubber', tilt(pipe(round(0.115, 0.0001, 36), 0.0009, 5, 72, true)), '#55565a').add('rubber', tilt(pipe(round(0, -0.0008, 28), 0.0036, 7, 56, true)), DARK);
+  k.add('rubber', tilt(sheet((u, v) => { const [x, y, z] = on(u * Math.PI * 2, 0); return [x * (0.89 + 0.1 * v), y + 0.012 * (1 - v), z * (0.89 + 0.1 * v)]; }, 40, 2)), DARK);
+  k.add('rubber', tilt(loft([-1, -0.7, -0.35, 0, 0.35, 0.7, 1].map((t) => { const a = t * 0.85, [x, y, z] = on(a, 0); return { c: new THREE.Vector3(x, y - 0.001 - 0.004 * (1 - t * t), z + 0.011 * (1 - t * t)), u: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), v: new THREE.Vector3(0, 1, 0), ru: 0.004 + 0.016 * (1 - t * t), rv: 0.0025 }; }), 10)), DARK);
 }
 
 /** Hair gathered at the nape; origin at the hair tie. */
@@ -269,15 +335,19 @@ export function tail() {
 
 /** Left hand (s = 1) closed around a grip at `at` that runs front to back. */
 export function hand(k, s, [gx, gy, gz]) {
-  const base = rgb(SKIN), warm = rgb('#c27a5e'), tone = (x, y) => mix(base, warm, 0.35 * smooth(gy + 0.01, gy - 0.03, y));
+  const base = rgb(SKIN), warm = rgb('#c27a5e'), FINGER = [0, 1, 2, 3].map((i) => gz + 0.047 - i * 0.0185);
+  // Redder underneath and on the knuckles, a little darker between the fingers.
+  const tone = (x, y, z) => { const near = Math.min(...FINGER.map((f) => Math.abs(z - f))), out = s * x - gx; return mix(base, warm, Math.min(0.8, 0.35 * smooth(gy + 0.01, gy - 0.03, y) + 0.45 * bell(Math.hypot(out - 0.026, y - gy - 0.02), 0, 0.011) * bell(near, 0, 0.007) + 0.4 * smooth(0.006, 0.0095, near) * smooth(0.012, 0.024, out))); };
+  const tip = (t, from) => (t < from ? 1 : Math.sqrt(Math.max(0.03, 1 - ((t - from) / (1 - from)) ** 2))); // rounded end
   const round = (z, from, to, r, R0, R1) => { // finger curled around the grip, seen along z; angle 0 = outwards
     const p = [];
     for (let i = 0; i <= 7; i++) { const a = from + ((to - from) * i) / 7; p.push([gx * s + s * Math.cos(a) * r, gy + Math.sin(a) * r, z + 0.004 * Math.sin(i)]); }
-    return pipe(p, (t) => (R0 + (R1 - R0) * t) * (t > 0.93 ? 0.75 : 1) * (1 + 0.07 * Math.cos(t * Math.PI * 6)), 9, 20);
+    return pipe(p, (t) => (R0 + (R1 - R0) * t) * tip(t, 0.91) * (1 + 0.07 * Math.cos(t * Math.PI * 6)), 10, 26);
   };
   for (let i = 0; i < 4; i++) k.add('skin', round(gz + 0.047 - i * 0.0185, 1.25, -2.5 + (i === 3 ? 0.35 : 0), 0.0262 - (i === 3 ? 0.001 : 0), 0.0096 - (i === 3 ? 0.0012 : 0), 0.0078), tone);
-  k.add('skin', pillow(0.0205, 0.0145, 0.043, [0, 0, 0], 2.6, 20).rotateZ(-s * 0.5).translate(s * (gx + 0.012), gy + 0.0285, gz + 0.014), tone);
-  k.add('skin', pipe([[s * (gx + 0.006), gy + 0.033, gz - 0.012], [s * (gx - 0.018), gy + 0.024, gz + 0.012], [s * (gx - 0.028), gy + 0.004, gz + 0.034], [s * (gx - 0.024), gy - 0.012, gz + 0.045]], (t) => 0.0125 - 0.0045 * t, 9, 16), tone);
+  k.add('skin', pillow(0.0205, 0.0145, 0.043, [0, 0, 0], 2.6, 28, (x, y, z) => 0.075 * Math.cos((z - 0.77) * 14.6) * Math.max(0, y) * smooth(-0.6, 0.6, s * x)).rotateZ(-s * 0.5).translate(s * (gx + 0.012), gy + 0.0285, gz + 0.014), tone);
+  k.add('skin', pipe([[s * (gx + 0.006), gy + 0.033, gz - 0.012], [s * (gx - 0.018), gy + 0.024, gz + 0.012], [s * (gx - 0.028), gy + 0.004, gz + 0.034], [s * (gx - 0.024), gy - 0.012, gz + 0.045]], (t) => (0.0125 - 0.0045 * t) * (1 + 0.08 * bell(t, 0.5, 0.1)) * tip(t, 0.88), 11, 26), tone);
+  k.add('skin', pillow(0.0024, 0.0072, 0.0052, [0, 0, 0], 3, 12).rotateX(0.75).translate(s * (gx - 0.0325), gy - 0.0075, gz + 0.0425), '#e3b7a0'); // thumb nail
   k.add('skin', pipe([[s * (gx + 0.012), gy + 0.03, gz + 0.004], WRIST(s, [gx, gy, gz]), WRIST(s, [gx + 0.007, gy + 0.008, gz - 0.045])], (t) => 0.02 + 0.005 * t, 14, 12), tone); // in line with the forearm, so that it stays inside the cuff
 }
 /** Where the forearm ends, relative to the grip. */

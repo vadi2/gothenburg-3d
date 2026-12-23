@@ -114,7 +114,8 @@ function mapWoods(ctx) {
   ctx.onUpdate(() => {
     if (asked) return;
     asked = true;
-    Promise.all(['meta', 'trees'].map((n) => ctx.load(n))).then(([{ extent_m: [x0, z0, x1, z1] }, trees]) => {
+    Promise.all(['meta', 'trees'].map((n) => ctx.load(n))).then(([{ extent_m: [x0, south, x1, north] }, trees]) => {
+      const z0 = -north, z1 = -south; // z points south
       const canvas = document.createElement('canvas');
       canvas.width = Math.ceil((x1 - x0) / WOODS_CELL);
       canvas.height = Math.ceil((z1 - z0) / WOODS_CELL);
@@ -128,6 +129,8 @@ function mapWoods(ctx) {
       };
       g.fillStyle = '#f00';
       for (const w of trees.woods) fill(w.r);
+      g.resetTransform(); // the outermost pixels go on for ever beyond the map: no wood there
+      g.strokeRect(0.5, 0.5, canvas.width - 1, canvas.height - 1);
       const t = new THREE.CanvasTexture(canvas);
       t.flipY = false;
       t.generateMipmaps = false;
