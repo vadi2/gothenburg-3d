@@ -1,6 +1,6 @@
 // Landmark buildings: hand-built models of the houses every Gothenburger knows, standing on their real outlines.
 // The models live in src/features/landmarks/*.js, each file exporting a list of
-//   { name, at: [x, z] inside the footprint, origin: [x, z], heading, door: [lx, lz], build(p, f, drop, ground),
+//   { name, at: [x, z] inside the footprint, origin: [x, z], heading, door: [lx, lz], build(p, f, drop, ground, quality),
 //     solids: rings of parts that stand outside the outline and stop the bike, open: true = only the solids stop it,
 //     gates: false = no gateway where a street goes straight through the outline (landmarks/gateways.js),
 //     keep: height in dm = the outline stays in the list of buildings, for its shops and passages, and only is not extruded }
@@ -50,10 +50,10 @@ export default {
         if (b.fine) details = site(`${b.name}, details`, x, z, rot, ring, (q) => { // `fine`: window frames and the like in a mesh that casts no shadow
           f.fine = facade(q, i + 1);
           f.fine.gates = blocks;
-          b.build(p, f, drop, ground);
+          b.build(p, f, drop, ground, ctx.quality);
           f.fine.done();
         }, () => level);
-        else b.build(p, f, drop, ground);
+        else b.build(p, f, drop, ground, ctx.quality);
         f.done();
       }, () => level);
       if (details) { m.add(details); details.position.set(0, 0, 0); details.rotation.set(0, 0, 0); details.castShadow = details.userData.depthFirst = false; triangles += details.geometry.attributes.position.count / 3; }

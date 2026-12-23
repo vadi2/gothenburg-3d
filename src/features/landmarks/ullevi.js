@@ -10,7 +10,7 @@ const FELT = paint('#55504e', 'roofing'), RIB = paint('#a9a6a2', 0), SOFFIT = pa
 const WHITE = paint('#dad9d3', 'ochre'), LEG = paint('#d0cfca', 'ochre'), PYLON = paint('#e4e6e3', 'ochre'), LINE = paint('#3b6fa8', 0), BLUE = paint('#38597f', 0);
 const SEAT = paint('#2f5f85', 52), YELLOW = paint('#8d9a55', 52), STAIR = paint('#98948c', 0), DECK = paint('#85817b', 0), MOUTH = paint('#4a4a4a', 0);
 const CABLE = paint('#c9cccb', 0), STEEL = paint('#a8adae', 0), PALE = paint('#c9c4b4', 0), LAMP = paint('#e8ecee', 42);
-const TRACK = paint('#93493c', 0), LANE = paint('#d9cfc6', 0), GREEN = paint('#3f5f4b', 0), POLISHED = paint('#c3cace', 'pane'), BASIN = paint('#87827a', 0);
+const TRACK = paint('#93493c', 0), LANE = paint('#d9cfc6', 0), GREEN = paint('#3f5f4b', 0), MIRROR = paint('#c3cace', 'pane'), POLISHED = paint('#cdd2d4', 'gold'), BASIN = paint('#87827a', 0);
 
 const MID = [1221, 143], K = Math.SQRT1_2;
 /** Map metres (x east, z south) to the local frame. */
@@ -60,7 +60,7 @@ const BAYS = RINGS.flatMap((r, k) => r.slice(1).map((b, i) => ({ a: r[i], b, i, 
 const way = (y) => Math.abs((y.a.o[1] + y.b.o[1]) / 2) < 16 && !y.ext;
 for (const y of BAYS) y.way = way(y);
 
-export function stadium(p, f, drop, ground = () => 0) {
+export function stadium(p, f, drop, ground = () => 0, quality = 'standard') {
   const P = (n, s, y) => { const [x, z] = n.at(s); return [x, y, z]; };
   const on = (n, s, y = 0) => { const [x, z] = n.at(s); return [x, ground(x, z) + y, z]; };
   const mix = (u, v, t) => u.map((q, i) => q + (v[i] - q) * t);
@@ -165,7 +165,7 @@ export function stadium(p, f, drop, ground = () => 0) {
   for (const s of [-1, 1]) pylon(p, f, bar, ground, P, s, main.filter((n) => n.o[0] * s > 0).sort((u, v) => Math.abs(u.o[0]) - Math.abs(v.o[0])).slice(0, 8));
   track(f, ground);
   for (const [x, z] of [[1332, 127], [1237, 32]]) mast(p, bar, ground, ...loc(x, z));
-  square(p, f, bar, ground);
+  square(p, f, bar, ground, quality === 'cinematic' ? POLISHED : MIRROR); // steel mirrors the sky there; Standard has only the mirror of its panes
 }
 
 const FOOT = [52.5, 104]; // of the pylons, give or take ten metres
@@ -226,7 +226,7 @@ function track(f, ground) {
 
 const BALL = [6, 131], STAIRS = [-15, 15], POLES = Array.from({ length: 10 }, (_, i) => [-27 + i * 6, 121]);
 /** In front of the main stand: two straight stairs, flagpoles, and a polished steel ball on a round basin. */
-function square(p, f, bar, ground) {
+function square(p, f, bar, ground, steel) {
   for (const x of STAIRS) {
     const y1 = 5.2, z1 = 93.5, y0 = ground(x, 107), n = Math.max(6, Math.round((y1 - y0) / 0.17)), z0 = z1 + n * 0.36;
     for (let i = 0; i < n; i++) { const y = y0 + ((y1 - y0) * (i + 1)) / n, z = z0 - i * 0.36; p.block(x - 3, x + 3, y - 0.45, y, z - 0.4, z, STAIR); }
@@ -239,17 +239,17 @@ function square(p, f, bar, ground) {
   for (const [x, z] of POLES) { const y = ground(x, z); p.limb([x, y - 0.3, z], [x, y + 10, z], 0.07, 0.04, C.white, 7); p.ball(0.09, C.white, x, y + 10, z); }
   const [x, z] = BALL, y = ground(x, z);
   p.cyl(3.4, 3.4, 1, 36, BASIN, x, y - 0.05, z); p.cyl(3.1, 3.1, 0.06, 28, C.water, x, y + 0.46, z); p.cyl(0.8, 1, 0.8, 16, BASIN, x, y + 0.6, z);
-  sphere(p, 1.5, x, y + 2.35, z);
+  sphere(p, 1.5, x, y + 2.35, z, steel);
 }
 /** Polished ball, smooth all round. */
-function sphere(p, R, x, y, z) {
+function sphere(p, R, x, y, z, hex) {
   const pos = [], nor = [], index = [], U = 36, V = 20;
   for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) {
     const a = (i / U) * 2 * Math.PI, b = (j / V) * Math.PI, n = [Math.cos(a) * Math.sin(b), Math.cos(b), Math.sin(a) * Math.sin(b)];
     nor.push(...n); pos.push(x + n[0] * R, y + n[1] * R, z + n[2] * R);
     if (i < U && j < V) { const k = j * (U + 1) + i; index.push(k, k + 1, k + U + 1, k + 1, k + U + 2, k + U + 1); }
   }
-  p.put({ pos, nor, index }, POLISHED);
+  p.put({ pos, nor, index }, hex);
 }
 
 const around = ([x, z], r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
