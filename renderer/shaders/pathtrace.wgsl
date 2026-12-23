@@ -239,6 +239,7 @@ fn shop(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> vec3
   let turn = select(1.0, -1.0, ((id >> 8u) & 1u) == 1u);
   let light = vec3f(1.0, 0.76, 0.50) * f32((id >> 16u) & 0xffu) / 255.0 * 6.0 * G.lightScale;
   let day = sky(vec3f(n.x, 0.35, n.z), 6.0) * PI;
+  photoTurn = turn;
   var seen = shopRoom(uv, vec3f(dot(d, T) * turn, d.y, -dot(d, n)), f32(id & 0xffu) * 0.05, coneWidth, light, day);
   let level = (id >> 9u) & 127u; if (level == 0u) { return seen * 0.88; }
   let p = (*s).p - vec3f(0.0, 30.0 + 3.2 * f32(level), 0.0); let hit = trace(p, d, 9.0, false); let two = rand2();
