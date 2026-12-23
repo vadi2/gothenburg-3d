@@ -6,11 +6,11 @@ build="$(cd "$1" && pwd)"; cd "$(dirname "$0")/.."; compile="$build/gbg-compile"
 "$compile" scenes/harbour scenes/harbour.gscn --detail 90 --mid 400 --focus -70,-650,-220,-480
 "$compile" scenes/harbour scenes/harbour-web.gscn --detail 45 --mid 170 --reach 900 --focus -100,-600
 python3 tools/place.py 640,953 .61,.79 < shots/avenyn-street.txt > shots/avenyn-extras.txt
-street="--season winter --focus 745,1090,690,1022,630,945 --people assets/people --extras shots/avenyn-extras.txt"
+street="--season winter --focus 745,1090,690,1022,630,945 --people assets/people --extras shots/avenyn-extras.txt --living 24"
 "$compile" scenes/avenyn scenes/avenyn.gscn $street --detail 45 --mid 130 --reach 900
 "$compile" scenes/avenyn scenes/avenyn-web.gscn $street --detail 28 --mid 90 --reach 700
 python3 tools/place.py -561,976 .9965,.083 < shots/haga-street.txt > shots/haga-extras.txt
-street="--season winter --focus -687,951,-561,976,-430,987 --people assets/people --extras shots/haga-extras.txt --crowd 0"
+street="--season winter --focus -687,951,-561,976,-430,987 --people assets/people --extras shots/haga-extras.txt --crowd 0 --living 14"
 "$compile" scenes/haga scenes/haga.gscn $street --detail 40 --mid 110 --reach 600
 "$compile" scenes/haga scenes/haga-web.gscn $street --detail 26 --mid 75 --reach 450
 for place in harbour avenyn haga; do for list in shots flight; do

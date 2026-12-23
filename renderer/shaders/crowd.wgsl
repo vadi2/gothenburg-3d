@@ -6,8 +6,8 @@ struct Part { first: u32, count: u32, wide: u32, pad: u32 };
 @group(0) @binding(1) var<storage, read> walkers: array<Walker>;
 @group(0) @binding(2) var<storage, read> moments: array<vec4u>;             // x, y, z, normal
 @group(0) @binding(3) var<storage, read> corners: array<vec4u>;             // three corners, walker
-@group(0) @binding(4) var<storage, read_write> tris: array<f32>;            // 10 numbers each: corner, two edges, material
-@group(0) @binding(5) var<storage, read_write> attrs: array<u32>;           // 7 numbers each, normals first
+@group(0) @binding(4) var<storage, read_write> tris: array<f32>;            // 9 numbers each: corner, two edges
+@group(0) @binding(5) var<storage, read_write> attrs: array<u32>;           // 8 numbers each, normals first
 @group(0) @binding(6) var<storage, read_write> nodes: array<u32>;           // 20 numbers each
 @group(0) @binding(7) var<storage, read_write> boxes: array<vec4f>;         // 2 per node
 @group(0) @binding(8) var<storage, read> list: array<vec2u>;                // node, walker; the deepest first
@@ -28,8 +28,8 @@ fn corner(w: Walker, v: u32) -> Corner { let a = moments[w.a + v]; let b = momen
 @compute @workgroup_size(64) fn bend(@builtin(global_invocation_id) id: vec3u) {
   let i = U.first + id.y * U.wide + id.x; if (i >= U.first + U.count) { return; }
   let c = corners[i]; let w = walkers[c.w]; let a = corner(w, c.x); let b = corner(w, c.y); let d = corner(w, c.z); let e1 = b.p - a.p; let e2 = d.p - a.p;
-  let t = (w.tri + i - w.corner) * 10u; tris[t] = a.p.x; tris[t + 1u] = a.p.y; tris[t + 2u] = a.p.z; tris[t + 3u] = e1.x; tris[t + 4u] = e1.y; tris[t + 5u] = e1.z; tris[t + 6u] = e2.x; tris[t + 7u] = e2.y; tris[t + 8u] = e2.z;
-  let q = (w.tri + i - w.corner) * 7u; attrs[q] = a.n; attrs[q + 1u] = b.n; attrs[q + 2u] = d.n;
+  let t = (w.tri + i - w.corner) * 9u; tris[t] = a.p.x; tris[t + 1u] = a.p.y; tris[t + 2u] = a.p.z; tris[t + 3u] = e1.x; tris[t + 4u] = e1.y; tris[t + 5u] = e1.z; tris[t + 6u] = e2.x; tris[t + 7u] = e2.y; tris[t + 8u] = e2.z;
+  let q = (w.tri + i - w.corner) * 8u; attrs[q] = a.n; attrs[q + 1u] = b.n; attrs[q + 2u] = d.n;
 }
 
 fn point(at: u32) -> vec3f { return vec3f(tris[at], tris[at + 1u], tris[at + 2u]); }
@@ -41,7 +41,7 @@ fn point(at: u32) -> vec3f { return vec3f(tris[at], tris[at + 1u], tris[at + 2u]
     let what = (nodes[at + 6u + s / 4u] >> (s % 4u * 8u)) & 255u; if (what == 0u) { continue; } used |= 1u << s;
     if (((inner >> s) & 1u) != 0u) { let k = (kids + countOneBits(inner & ((1u << s) - 1u)) - w.node + w.box) * 2u; lo[s] = boxes[k].xyz; hi[s] = boxes[k + 1u].xyz; }
     else { var a = vec3f(1e30); var b = vec3f(-1e30); let n = countOneBits(what >> 5u);
-      for (var k = 0u; k < n; k++) { let t = (first + (what & 31u) + k) * 10u; let p = point(t); let q = p + point(t + 3u); let r = p + point(t + 6u); a = min(a, min(p, min(q, r))); b = max(b, max(p, max(q, r))); }
+      for (var k = 0u; k < n; k++) { let t = (first + (what & 31u) + k) * 9u; let p = point(t); let q = p + point(t + 3u); let r = p + point(t + 6u); a = min(a, min(p, min(q, r))); b = max(b, max(p, max(q, r))); }
       lo[s] = a - 1e-5; hi[s] = b + 1e-5; }
     all0 = min(all0, lo[s]); all1 = max(all1, hi[s]);
   }

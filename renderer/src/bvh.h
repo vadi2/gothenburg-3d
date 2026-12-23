@@ -5,8 +5,8 @@
 #include <vector>
 
 struct Node8 { uint32_t w[20]; };            // see shaders/trace.wgsl
-struct TriPos { float v0[3], e1[3], e2[3]; uint32_t mat; };
-struct TriAttr { uint32_t n[3], uv[3], color; }; // color: the mean of the three corners
+struct TriPos { float v0[3], e1[3], e2[3]; };
+struct TriAttr { uint32_t n[3], uv[3], color, mat; }; // color: the mean of the three corners
 struct GpuInstance { float inv[12]; float fwd[12]; uint32_t root, tint, seed, actor; }; // actor: from 1, 0 for what stands still
 
 struct Bvh {

@@ -406,8 +406,8 @@ int main(int argc, char** argv) {
   Instance one{}; one.m[0] = one.m[5] = one.m[10] = 1; one.mesh = add(world); s.instances.push_back(one);
   for (auto& [o, in] : many) { uint32_t id = add(o); for (auto& i : in) { i.mesh = id; if (i.pad) { Actor& a = s.actors[i.pad - 1]; a.instance = uint32_t(s.instances.size()); if (a.phases) a.firstVert = uint32_t(s.verts.size() - o.verts.size()); i.pad = 0; } s.instances.push_back(i); } }
   if (walls > 50 && bare > walls * 3 / 4) { fprintf(stderr, "%zu of %zu walls came out without windows: has src/features/buildings.js changed how it describes them?\n", bare, walls); return 1; }
-  // A buffer may be 128 MB everywhere: 40 bytes per triangle. Too many, and it runs again with a little less detail.
-  if (s.index.size() / 3 > 3340000 && MID > 60) { printf("%zu triangles are too many: again with --detail %.0f --mid %.0f\n", s.index.size() / 3, NEAR * .9f, MID * .9f); fflush(stdout);
+  // A buffer may be 128 MB everywhere: 36 bytes per triangle. Too many, and it runs again with a little less detail.
+  if (s.index.size() / 3 > 3720000 && MID > 60) { printf("%zu triangles are too many: again with --detail %.0f --mid %.0f\n", s.index.size() / 3, NEAR * .9f, MID * .9f); fflush(stdout);
     std::vector<std::string> a{argv[0], argv[1], argv[2]}; opt["detail"] = std::to_string(NEAR * .9f); opt["mid"] = std::to_string(MID * .9f); for (auto& [k, v] : opt) { a.push_back("--" + k); a.push_back(v); }
     std::vector<char*> c; for (auto& x : a) c.push_back(x.data()); c.push_back(nullptr); execv("/proc/self/exe", c.data()); return 1; }
   if (!s.save(argv[2])) return 1;

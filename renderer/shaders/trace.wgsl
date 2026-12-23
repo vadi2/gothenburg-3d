@@ -6,7 +6,7 @@ var<private> raysCast: u32 = 0u;
 fn cutoutOpen(tri: u32, u: f32, v: f32) -> bool {
   let a = &attrs[tri];
   let uv = unpack2x16float((*a).uv[0]) * (1.0 - u - v) + unpack2x16float((*a).uv[1]) * u + unpack2x16float((*a).uv[2]) * v;
-  let m = &materials[tris[tri].mat & 0xffffu];
+  let m = &materials[(*a).mat & 0xffffu];
   return textureSampleLevel(texColor, smooth_, uv * (*m).scale, (*m).layer, 0.0).a < 0.5;
 }
 
@@ -75,7 +75,7 @@ fn trace(o0: vec3f, d0: vec3f, tmax: f32, any_: bool) -> Hit {
       let q = cross(s, e1);
       let v = dot(d, q) * id; let tt = dot(e2, q) * id;
       if (det != 0.0 && u >= 0.0 && v >= 0.0 && u + v <= 1.0 && tt > 0.0 && tt < hit.t) {
-        let m = (*t).mat;
+        let m = attrs[at].mat;
         if ((m & T_CUTOUT) != 0u && cutoutOpen(at, u, v)) { continue; }
         if (any_ && (m & T_CLEAR) != 0u) { continue; }
         hit = Hit(tt, u, v, at, inst);

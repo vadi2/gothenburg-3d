@@ -126,7 +126,7 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
   s.n = normalize(m3 * (octDecode((*a).n[0]) * w + octDecode((*a).n[1]) * h.u + octDecode((*a).n[2]) * h.v));
   if (dot(s.ng, d) > 0.0) { s.ng = -s.ng; }
   if (dot(s.n, s.ng) < 0.0) { s.n = -s.n; }
-  s.mat = (*t).mat & 0xffffu; s.inst = h.inst;
+  s.mat = (*a).mat & 0xffffu; s.inst = h.inst;
   let m = materials[s.mat];
   var uv = unpack2x16float((*a).uv[0]) * w + unpack2x16float((*a).uv[1]) * h.u + unpack2x16float((*a).uv[2]) * h.v;
   let vc = unpack4x8unorm((*a).color);

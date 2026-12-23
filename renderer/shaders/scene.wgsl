@@ -2,7 +2,7 @@
 const PI = 3.14159265359;
 const M_OPAQUE = 0u; const M_WINDOW = 1u; const M_WATER = 2u; const M_LEAF = 3u; const M_GLASS = 4u; const M_EMIT = 5u; const M_PAINT = 6u; const M_SHOP = 7u;
 const F_WET = 1u; const F_UV = 2u; const F_CUTOUT = 4u; const F_GROUND = 8u; const F_MIRRORLIKE = 16u; const F_TURN = 32u; const F_ATLAS = 64u; const F_TANGENT = 128u;
-const T_CUTOUT = 0x10000u; const T_CLEAR = 0x20000u; // in TriPos.mat, above the material number
+const T_CUTOUT = 0x10000u; const T_CLEAR = 0x20000u; // in TriAttr.mat, above the material number
 
 struct Globals {
   eye: vec3f, frame: u32,
@@ -19,9 +19,9 @@ struct Globals {
   time: f32, clampAt: f32, lights: u32, lightScale: f32,
   jitter: vec2f, live: u32, first: u32, // live: every pixel of a frame is shifted alike; first: number of this frame's first sample
 };
-struct Tri { v0: array<f32, 3>, e1: array<f32, 3>, e2: array<f32, 3>, mat: u32 };  // 40 bytes: vec3f would make it 48
+struct Tri { v0: array<f32, 3>, e1: array<f32, 3>, e2: array<f32, 3> };  // 36 bytes: the largest buffer, so nothing else is in it
 fn v3(a: array<f32, 3>) -> vec3f { return vec3f(a[0], a[1], a[2]); }
-struct TriAttr { n: array<u32, 3>, uv: array<u32, 3>, color: u32 };
+struct TriAttr { n: array<u32, 3>, uv: array<u32, 3>, color: u32, mat: u32 };
 struct Instance { inv: mat3x4f, fwd: mat3x4f, root: u32, tint: u32, seed: u32, actor: u32 };
 struct Material {
   color: vec3f, rough: f32, emit: vec3f, metal: f32,

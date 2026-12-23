@@ -28,8 +28,8 @@
 | `tools/pack-web.py`, `pack-linux.sh` | the two downloads; `.github/workflows/renderer.yml` puts them into the release `renderer-latest` |
 
 ## Things that cost time to find out
-- Storage buffers may be limited to 128 MB (the default of WebGPU, and all of lavapipe): 40 bytes per triangle, so about
-  3.3 million triangles. `--detail`, `--mid` and `--reach` of `gbg-compile` trade them.
+- Storage buffers may be limited to 128 MB (the default of WebGPU, and all of lavapipe): 36 bytes per triangle, so about
+  3.7 million triangles. `--detail`, `--mid` and `--reach` of `gbg-compile` trade them.
 - The game hands trees to the graphics card only where the camera looks: the exporter lifts the camera to 300 m.
 - Half-precision texture coordinates run out of precision after a few dozen repeats: large surfaces use world coordinates.
 - The browser's shader compiler wants brackets where `*` or `<<` meets `^` or `|`, and reserves more words (`from`). `tests/shaders.mjs` checks.
