@@ -574,14 +574,14 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float nth = floor((p.x + seed * 37.0) / ${BOARD}), board = fHash(vec2(nth, seed * 71.0)), patchy = fNoise(p * vec2(0.6, 0.45) + seed * 57.0);
       float foot = 1.0 - smoothstep(0.0, 1.6, v - (style == 1 ? g0 : 0.42) + 0.5 * board);
       float from = 1.75 - age * (1.1 * smoothstep(0.45, 0.8, patchy) + 0.75 * foot + 0.6 * board * board);
-      if (from < 1.5) {
+      if (from < 1.15) { // beyond that next to nothing is bare, so spare the photo
         // Every board shows a piece of its own, so no flake runs on across a joint.
         vec2 piece = vec2(p.y + board * 53.0, -p.x + fract(board * 7.3));
         Photo old = photoFixed(9, piece, vec2(dx.y, -dx.x), vec2(dy.y, -dy.x));
         float orange = old.tint.r - 0.5 * (old.tint.g + old.tint.b), close = 1.0 - smoothstep(0.005, 0.02, px1);
         float bare = mix(0.3 * exp(-2.0 * from), smoothstep(from - 0.1, from + 0.25, orange), close) * shown * (1.0 - smoothstep(0.06, 0.12, px1));
         c = mix(c, mix(vec3(0.21, 0.19, 0.165), c, 0.3) * (0.6 + 0.3 * old.tint.r), 0.9 * bare);
-        fTilt = mix(fTilt, vec2(-old.tilt.y, old.tilt.x) * shown, close * (1.0 - smoothstep(0.9, 1.5, from)));
+        fTilt = mix(fTilt, vec2(-old.tilt.y, old.tilt.x) * shown, close * (1.0 - smoothstep(0.8, 1.15, from)));
       }
     }
   }
