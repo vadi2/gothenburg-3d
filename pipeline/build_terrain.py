@@ -43,6 +43,7 @@ SCALE = 0.02     # m per int16 step
 PAVED_STEP = 2   # the paved layer is this much coarser than the heights
 PAVED_FROM, PAVED_TO = 0.17, 0.28  # building cover within ~100 m: villas and lawns below, city blocks above
 OPEN_FROM, OPEN_TO = 14.0, 40.0  # m from the nearest building bigger than a shed: a yard below, open land (car parks, gravel, waste ground) above
+TOWN_FROM, TOWN_TO = 0.18, 0.28  # ... unless this much of the land within ~300 m is built on: the inner city has 0.3-0.55, car parks and docks 0.1
 PAVED_LAND = {"industrial", "commercial", "retail", "railway", "construction", "brownfield"}
 # Level quay land where the radar still saw things that are gone: [outline in metres east/north, highest ground above
 # the quays]. Lilla Bommen: the old Göta älv bridge landed here until it was taken down in 2021-22, among buildings
@@ -216,6 +217,10 @@ def main(raw, data):
     paved = np.clip((ndi.gaussian_filter(cover, 50 / CELL) - PAVED_FROM) / (PAVED_TO - PAVED_FROM), 0, 1)
     paved = np.maximum(paved, raster([poly(l["r"]) for l in land if l["c"] in PAVED_LAND]))
     away = np.clip((ndi.distance_transform_edt(cover < 0.15) * CELL - OPEN_FROM) / (OPEN_TO - OPEN_FROM), 0, 1)
+    # In the middle of town the gaps between the blocks are squares and quays, not waste ground.
+    wide = lambda a: ndi.gaussian_filter(a * 1.0, 160 / CELL)
+    built = wide(cover) / np.maximum(wide(raster(sea) == 0), 0.15)  # share of the land around that is built on
+    away *= np.clip((TOWN_TO - built) / (TOWN_TO - TOWN_FROM), 0, 1)
     coarse = lambda a: np.round(ndi.gaussian_filter(a, 0.7)[::PAVED_STEP, ::PAVED_STEP] * 15).astype(np.uint8)
     paved = coarse(paved) * 16 + coarse(away)
 
