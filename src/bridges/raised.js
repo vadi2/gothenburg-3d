@@ -76,7 +76,7 @@ export function findRaised(city) {
 
 /** Tram bridges on land that lie in the bridge of a street, vertex on vertex, and the tracks that lead to them. */
 function findRiders({ segments, owned }) {
-  const street = new Set(), riders = new Set(), ends = new Set();
+  const street = new Set(), riders = new Set();
   const tram = (s) => s.t === 'rail' && s.c === 'tram' && !s.tu && !owned.has(s);
   for (const s of segments) if (s.t === 'road' && s.br && !s.tu && DRIVE.has(s.c) && !owned.has(s)) for (let i = 0; i < s.p.length; i += 2) street.add(key(s.p, i));
   for (const s of segments) if (s.br && tram(s)) {
@@ -84,12 +84,8 @@ function findRiders({ segments, owned }) {
     for (let i = 0; i < s.p.length; i += 2) if (street.has(key(s.p, i))) on++;
     if (on > 1) riders.add(s);
   }
-  // And the pieces of track that carry on between those, or from them.
-  for (let hop = 0; hop < 2; hop++) {
-    for (const { p } of riders) ends.add(key(p, 0)).add(key(p, p.length - 2));
-    for (const s of segments) if (tram(s) && (ends.has(key(s.p, 0)) || ends.has(key(s.p, s.p.length - 2)))) riders.add(s);
-    if (!riders.size) break;
-  }
+  const ends = new Set([...riders].flatMap(({ p }) => [key(p, 0), key(p, p.length - 2)]));
+  if (ends.size) for (const s of segments) if (tram(s) && (ends.has(key(s.p, 0)) || ends.has(key(s.p, s.p.length - 2)))) riders.add(s);
   return riders;
 }
 
@@ -145,7 +141,12 @@ export function cutRailBridges(segments, inWater) {
       return { p: line, up };
     });
     cuts.push({ s, parts });
-    cutStreet(segments, s, parts);
+    const { bs } = s;
+    // The parts in between keep their bridges over water.
+    cutStreet(segments, s, parts).forEach((part, k) => {
+      const [a, b, up] = spans[k];
+      if (up === AS_IS) part.bs = bs.flatMap((v, i) => (i % 2 || v < a || bs[i + 1] > b ? [] : [v - a, bs[i + 1] - a]));
+    });
   }
   return cuts;
 }
@@ -317,9 +318,9 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   for (const n of abutments) n.street = false;
   for (const n of mouths) n.street = true;
   if (on === DRIVE) for (const { s, at } of paths.values()) if (!s.br) for (const n of at) {
-    // Below raised rails a street may rise as far as they leave room; on the way into a tunnel it stays down.
+    // Below raised rails a street may rise as far as they leave room; on the way into a tunnel it stays down, unless it comes from a bridge.
     const rail = above.at(n.x, n.z, 9), top = rail === null ? Infinity : rail - TIGHT;
-    if (s.lv < 0 || top < ground(n.x, n.z) + 0.3) n.street = true; else if (rail !== null) n.ceil = top;
+    if ((s.lv < 0 && !at.some((m) => m.links.some((q) => q[3]))) || top < ground(n.x, n.z) + 0.3) n.street = true; else if (rail !== null) n.ceil = top;
   }
 
   if (on === DRIVE) for (const s of viaducts) for (const n of paths.get(s)?.at ?? []) n.street = false;
@@ -411,6 +412,12 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     accept(c);
     any = true;
   }
+  // A railway that branches off a bridge over water comes down from there.
+  if (rails && !ride) for (const [s, { at }] of paths) if (s.c !== 'tram') for (const n of [at[0], at[at.length - 1]]) {
+    if (!(n.y - ground(n.x, n.z) > JOINT) || n.tops) continue;
+    const c = { s: null, i: -1, t: 0, y: n.y, half: 0, dist: spread([[n, 0]]) };
+    if (fits(c)) { accept(c); any = true; }
+  }
   const plans = start.map((s) => {
     const path = paths.get(s), { at } = path, found = [];
     let beside = 0, along = 0, count = 0, blocked = false;
@@ -432,7 +439,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
         for (const part of new Set([list, streets(a.x + (dx * k) / n, a.z + (dz * k) / n), streets(a.x + (dx * (k + 1)) / n, a.z + (dz * (k + 1)) / n)])) for (const e of part) {
           if (e.seen === seen) continue;
           e.seen = seen;
-          if (ride || riders.has(e.s)) continue;
+          if (ride || (on === DRIVE && riders.has(e.s))) continue;
           if (Math.max(e.ax, e.bx) < x0 || Math.min(e.ax, e.bx) > x1 || Math.max(e.az, e.bz) < z0 || Math.min(e.az, e.bz) > z1 || (level(e.s) >= level(s) && !e.s.ramp)) continue;
           const ex = e.bx - e.ax, ez = e.bz - e.az, det = dx * ez - dz * ex;
           if (!det) continue;

@@ -587,7 +587,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (cars || colour === 'plaza') surface.way(a, b, hw, -hw, !q.shared ? hw : -hw);
     }
     // A steel joint across the street where the ramp ends and the bridge begins, or comes down to the bank.
-    if (cars && i && (major || d.land) && hangs(a, pts[i + 1]) !== hangs(pts[i - 1], a)) {
+    if (cars && i && (major || (d.land && !(s.ramp && q.shared))) && hangs(a, pts[i + 1]) !== hangs(pts[i - 1], a)) {
       const l = b.s - a.s || 1, at = (m) => ({ x: a.x + (b.x - a.x) * m / l, z: a.z + (b.z - a.z) * m / l, y: a.y + (b.y - a.y) * m / l, nx: a.nx, nz: a.nz });
       surface.strip(at(0), at(0.16), hw, -hw, 0.03, 'steel'); surface.strip(at(0.16), at(0.22), hw, -hw, 0.03, 'gap'); surface.strip(at(0.22), at(0.38), hw, -hw, 0.03, 'steel');
     }

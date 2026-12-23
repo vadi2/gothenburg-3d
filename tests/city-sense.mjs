@@ -13,13 +13,13 @@ import { between } from '../src/features/elbow-room.js';
 import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense.mjs';
 
 const LIMITS = {
-  'thing inside another': 18, 'post in a guard rail': 11,
+  'thing inside another': 18, 'post in a guard rail': 9,
   'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 1, 'landmark without its building': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 18, // masts: most stand between the tracks
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
-  'low bridge over a street': 8, 'street without a surface': 1, // decks a little wider than drawn
+  'low bridge over a street': 2, 'street without a surface': 0,
   'track without rails': 0, 'street under the ground': 0,
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
