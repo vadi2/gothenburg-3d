@@ -3,6 +3,8 @@
 Read off the city museum's report of April 2024 [linneplatsen] and one photo from the park [slottsskogspromenaden] (see [photos.md](photos.md)). **Seen** unless
 marked; (a) = assumed. Hex values are photo pixels, windows left out. Compared in Standard on b147e21 and e3dbc7c at 14:00; Cinematic still to be done.
 
+**Since #557** the 150 houses are yellow-brown brick and Malmgården has its pointed caps (looked at on 09b77e8). The first section is kept for the facts.
+
 ## One pink on 150 houses
 The map data gives `#FF9E6B` as the wall colour of **150 houses** (109 of them class `apartments`); only the grey `#778899` is used more. `extrude.js` tones it down to about
 `#d4ab96`, and the houses come out as pink plaster. In the photos the two such houses at Linnéplatsen are **yellow and yellow-brown brick**:
