@@ -380,10 +380,10 @@ function createMeshes(ctx, tiles, total) {
       .replace('#include <common>', `#include <common>\n${LEAVES}`)
       // Leaf masses with shade between them and a broken outline, until they are too small to see.
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float masses = vLeaf.w * smoothstep(420.0, 160.0, length(vViewPosition));
+        float masses = vLeaf.w * smoothstep(380.0, 130.0, length(vViewPosition));
         if (masses > 0.0) {
-          float mass = clump(vLeaf.xyz * vec3(0.8, 1.0, 0.8));
-          if (dot(normalize(vNormal), normalize(vViewPosition)) < masses * (0.12 - 0.5 * mass)) discard;
+          float mass = clump(vLeaf.xyz * vec3(0.8, 1.0, 0.8)), outline = smoothstep(190.0, 90.0, length(vViewPosition)); // further away it would flicker
+          if (outline > 0.0 && dot(normalize(vNormal), normalize(vViewPosition)) < outline * (0.12 - 0.5 * mass)) discard;
           diffuseColor.rgb *= 1.0 + masses * 0.6 * mass;
         }`)
       .replace('#include <lights_fragment_end>', sunThrough('0.24', '1.0'));
