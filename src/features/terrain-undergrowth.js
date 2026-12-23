@@ -88,7 +88,7 @@ export default {
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
         placed = {};
-        terrain.boulders = step.value.boulder.filter((t) => t.y === undefined); // those that lie on soil
+        terrain.boulders = step.value.boulder;
         ctx.materials.near('rock', (x, z) => { for (const t of placed.boulder.near(x, z, level.reach)) if (Math.hypot(t.x - x, t.z - z) < level.reach) return true; return false; });
         for (const [kind, items] of Object.entries(step.value)) {
           placed[kind] = new Grid(32);
@@ -97,6 +97,10 @@ export default {
           ctx.posts.push({ kind, items, parts: KINDS[kind].parts, ...(kind === 'boulder' && { shade: [] }) });
           ctx.stats[`${kind}s`] = items.length;
         }
+        for (const t of shoreStones()) placed.boulder.insert(t, t.x, t.z, t.x, t.z);
+        // For the bike the heap is one low wall, not two hundred stones.
+        const [[x, z], ...on] = RODA_STEN.line.slice(1), ends = [[0, 0.8], ...on.map(([a, b]) => [a - x, b - z + 0.8])];
+        ctx.posts.push({ kind: 'shore-stones', items: [{ x, z, rot: 0 }], parts: on.map((_, i) => [...ends[i], ...ends[i + 1], 0.7]), shade: [] });
       }
       const { x, y, z } = camera.position, low = y - ctx.heightAt(x, z) < MAX_ABOVE;
       if (!low) { for (const k in meshes) meshes[k].visible = false; ferns.visible = false; at.x = Infinity; return; }
@@ -147,7 +151,6 @@ function* place(ctx, free, garden) {
     }
     yield;
   }
-  out.boulder.push(...shoreStones());
   return out;
 }
 /** Rough stones heaped along the shore at Röda Sten, from below the water up to the gravel. */

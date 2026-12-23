@@ -4,8 +4,8 @@ import { Grid } from '../core/spatial.js';
 import { distSqToSegment, flatToXZArray } from '../core/geo.js';
 import { likeMesh } from '../core/warm-programs.js';
 
-// reach: m to which it is drawn; tufts: at most this many
-const LEVELS = { standard: { reach: 40, tufts: 1100 }, cinematic: { reach: 90, tufts: 5000 } };
+// reach: m to which it is drawn; tufts: at most this many; blades: in each
+const LEVELS = { standard: { reach: 40, tufts: 1000, blades: 13 }, cinematic: { reach: 90, tufts: 5000, blades: 20 } };
 const HIGHWAYS = new Set(['motorway', 'motorway_link', 'trunk', 'trunk_link']);
 const MOWN = 5, DEEP = 30; // m beside the asphalt that stay short, for the rails and the signs, and where it ends
 const BANK = 5;            // m from the water
@@ -25,7 +25,7 @@ export default {
     const { THREE, scene, camera, terrain } = ctx;
     if (!terrain) return;
     const level = LEVELS[ctx.quality] ?? LEVELS.standard, material = grassMaterial(THREE, level.reach);
-    const mesh = new THREE.InstancedMesh(tuft(THREE), material, level.tufts);
+    const mesh = new THREE.InstancedMesh(tuft(THREE, level.blades), material, level.tufts);
     Object.assign(mesh, { name: 'tall-grass', count: 0, visible: false, frustumCulled: false, receiveShadow: true });
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.setColorAt(0, new THREE.Color(1, 1, 1)); // makes room for the colours
@@ -133,9 +133,9 @@ function addBanks(grid, water) {
 }
 
 /** A tuft of tall grass, 1 m high: blades that bend outwards, some with a seed head. */
-function tuft(THREE) {
+function tuft(THREE, blades) {
   const pos = [], nor = [], col = [];
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < blades; i++) {
     const a = i * 2.4, out = 0.12 + 0.3 * hash(i, 1, 9), high = 0.6 + 0.4 * hash(i, 2, 9), w = 0.006 + 0.005 * hash(i, 3, 9), ox = Math.cos(a), oz = Math.sin(a), foot = 0.16 * hash(i, 4, 9);
     const p = (t) => [ox * (foot + out * t * t), high * (t - 0.12 * t * t), oz * (foot + out * t * t)];
     const [b, c, d] = [p(0), p(0.55), p(1)], at = (q, k) => [q[0] - oz * w * k, q[1], q[2] + ox * w * k];
