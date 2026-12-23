@@ -66,6 +66,19 @@ export function lanternFine(T) {
   return weathered(lit(T, model(T, parts)), 4.6);
 }
 
+/** A plain lamp of the 1950s and 60s: a steel post in two widths, opal glass, and a flat dome that is white underneath. */
+export function domeFine(T) {
+  const lathe = (p, n) => new T.LatheGeometry(p.map(([r, y]) => new T.Vector2(r, y)), n);
+  return weathered(lit(T, model(T, [
+    [lathe([[0.062, 0], [0.062, 1.15], [0.044, 1.2], [0.04, 3.9], [0.07, 3.92], [0.07, 3.96], [0, 3.96]], 12), STEEL],
+    [lathe([[0.1, 3.95], [0.125, 4.02], [0.125, 4.18]], 14), LENS],
+    [lathe([[0.33, 4.18], [0.335, 4.195], [0.27, 4.245], [0.15, 4.29], [0.04, 4.305], [0, 4.305]], 20), STEEL],
+    [new T.CircleGeometry(0.33, 20).rotateX(Math.PI / 2).translate(0, 4.182, 0), '#dfe0da'],
+    [plate(T, 0.075, 0.3, 0.02, 0.012, 0, 0.62, 0.056), '#7a8186'], // service door
+    [new T.CylinderGeometry(0.007, 0.007, 0.008, 6).rotateX(Math.PI / 2).translate(0, 0.74, 0.078), DARK],
+  ])), 4.3);
+}
+
 /** A park bench: wooden slats on two cast iron sides with arm rests. White slats take the instance colour. */
 export function benchFine(T) {
   const parts = [], TONE = ['#ffffff', '#e9e9e9', '#f6f6f6', '#dedede', '#efefef'];

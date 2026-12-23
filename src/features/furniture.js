@@ -1,12 +1,12 @@
 // Street lamps and benches, placed from open data and turned towards the street or path they serve.
 //
-// Three kinds of lamp: tall and short ones with an arm over the carriageway, and lanterns along
-// paths and in parks. Positions are worked out in slices after `ready`; meshes are built per tile
+// Four kinds of lamp: tall and short ones with an arm over the carriageway, lanterns along paths and in parks, and plain
+// posts with a flat dome instead of those between the houses of the 1950s and 60s. Positions are worked out in slices after `ready`; meshes are built per tile
 // when the camera first comes near, because neither lamps nor benches are visible from far away.
 import { hash01 } from '../core/geo.js';
 import { streetIndex, along, CARS, M_ALL, MAJOR, RAIL } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
-import { lampFine, lanternFine, benchFine, shining } from './furniture-fine.js';
+import { lampFine, lanternFine, domeFine, benchFine, shining } from './furniture-fine.js';
 import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
 import { elbowRoom, MAST } from './elbow-room.js';
@@ -15,9 +15,11 @@ import { OUT as RAIL_OUT } from './highway-rails.js';
 const TILE = 250;                          // m
 const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
 const FINE = 45;                           // m; closer than this they have their detailed models
-const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3;
+const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3, DOME = 4;
 const POLE = [[0, 0, 0, 0, 0.1]], SEAT = [[-0.75, -0.05, 0.75, -0.05, 0.25]]; // footprints, see posts.js
-const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1]]; // arm length, height of the light
+const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1], , [0, 4.1]]; // arm length, height of the light
+// Where a lantern would be out of its time: Chalmers, Guldheden, Högsbo. [west, north, east, south] in metres.
+const MODERN = [[400, 1540, 880, 2360], [-150, 2380, 900, 3350], [-3300, 3450, -1700, 4200]];
 const WOOD = ['#8f8776', '#6a3b30', '#7d7463', '#34402f']; // the city's: yellow-grey glaze (NCS S 3502-Y), English red (6030-Y80R), dark green (8010-G10Y)
 
 export default {
@@ -112,6 +114,7 @@ function* placeLamps(ctx, flat, streets, room) {
     const it = { x, z, rot };
     room.settle(it, POLE, (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL), 6); // without room it stays: light matters more
     ({ x, z } = it);
+    if (kind === LANTERN && MODERN.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) kind = DOME;
     const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z);
     heads[3 * k] = x + Math.sin(rot) * arm; heads[3 * k + 1] = y + h; heads[3 * k + 2] = z + Math.cos(rot) * arm;
     dirs[k++] = rot;
@@ -267,7 +270,7 @@ function* placeBenches(ctx, flat, streets, room) {
 function* createTiles(ctx, group, items) {
   const { THREE } = ctx;
   const mat = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
-  const geos = [lampGeo(THREE, ...HEAD[TALL]), lampGeo(THREE, ...HEAD[SHORT]), lanternGeo(THREE), benchGeo(THREE)];
+  const geos = [lampGeo(THREE, ...HEAD[TALL]), lampGeo(THREE, ...HEAD[SHORT]), lanternGeo(THREE), benchGeo(THREE), domeGeo(THREE)];
   yield;
   const near = yield* createNear(ctx, group, items);
   yield;
@@ -275,7 +278,7 @@ function* createTiles(ctx, group, items) {
   for (const it of items) {
     const ix = Math.floor(it.x / TILE), iz = Math.floor(it.z / TILE), k = `${ix},${iz}`;
     let t = tiles.get(k);
-    if (!t) tiles.set(k, (t = { x: (ix + 0.5) * TILE, y: it.y, z: (iz + 0.5) * TILE, kinds: [[], [], [], []], meshes: null }));
+    if (!t) tiles.set(k, (t = { x: (ix + 0.5) * TILE, y: it.y, z: (iz + 0.5) * TILE, kinds: [[], [], [], [], []], meshes: null }));
     t.kinds[it.kind].push(it);
   }
   const list = [...tiles.values()], o = new THREE.Object3D();
@@ -352,7 +355,7 @@ function* createNear(ctx, group, items) {
   yield;
   const o = new THREE.Object3D(), MOST = 256, WHITE = new THREE.Color(1, 1, 1);
   const shapes = [];
-  for (const make of [() => lampFine(THREE, ...HEAD[TALL]), () => lampFine(THREE, ...HEAD[SHORT]), () => lanternFine(THREE), () => benchFine(THREE)]) { shapes.push(make()); yield; }
+  for (const make of [() => lampFine(THREE, ...HEAD[TALL]), () => lampFine(THREE, ...HEAD[SHORT]), () => lanternFine(THREE), () => benchFine(THREE), () => domeFine(THREE)]) { shapes.push(make()); yield; }
   const meshes = shapes.map((geo) => {
     const m = new THREE.InstancedMesh(geo, mat, MOST);
     m.setColorAt(0, WHITE);
@@ -424,6 +427,15 @@ function lanternGeo(T) {
     [tube(T, 0.2, 0.12, 0.42, 6, 4.06), LENS],
     [new T.ConeGeometry(0.3, 0.18, 6, 1, true).translate(0, 4.36, 0), IRON],
     [new T.CircleGeometry(0.3, 6).rotateX(Math.PI / 2).translate(0, 4.27, 0), IRON],
+  ]);
+}
+
+function domeGeo(T) {
+  return model(T, [
+    [tube(T, 0.04, 0.06, 3.95, 5, 1.975), STEEL],
+    [tube(T, 0.12, 0.1, 0.24, 6, 4.07), LENS],
+    [new T.ConeGeometry(0.33, 0.13, 8, 1, true).translate(0, 4.24, 0), STEEL],
+    [new T.CircleGeometry(0.33, 8).rotateX(Math.PI / 2).translate(0, 4.175, 0), '#dfe0da'],
   ]);
 }
 

@@ -4,7 +4,7 @@ import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { classify } from '../buildings/classify.js';
 import { LAMELLA } from '../buildings/styles.js';
-import { TYPES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
+import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
@@ -493,7 +493,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
 
   // Fill gaps along the well-known shopping streets.
   let seed = places.length;
-  for (const seg of segments) {
+  for (const seg of segments.concat(SHOPPING_SQUARES)) {
     const street = seg.t === 'road' && !seg.tu && !seg.br && SHOPPING_STREETS[seg.n];
     if (!street) continue;
     const [share, mix] = street, l = flatToXZArray(seg.p);
