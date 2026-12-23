@@ -773,6 +773,17 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
 
   const counts = { gateBollards: gates.stones.length, walkSigns: gates.signs.length, bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, crossingSigns: signs.length, signals: signals.length, stops: stops.length, shelters: shelters.length };
   function* bikes() {
+    // The trees have come, some of them a step away from their place on the map: a bin or a post box in a trunk moves over.
+    const trunks = new Map(), cell = (x, z) => Math.floor(x / 2) * 8192 + Math.floor(z / 2), boxed = [...bins, ...boxes];
+    for (const it of boxed) for (const i of [-1, 1]) for (const j of [-1, 1]) trunks.set(cell(it.x + i, it.z + j), []);
+    for (const t of ctx.trees?.list || []) trunks.get(cell(t.x, t.z))?.push(t);
+    for (const it of boxed) {
+      const { x, z, rot } = it, inTrunk = (u, v) => [-1, 1].some((i) => [-1, 1].some((j) => trunks.get(cell(u + i, v + j))?.some((t) => Math.hypot(t.x - u, t.z - v) < 0.8)));
+      if (!inTrunk(x, z)) continue;
+      const to = [1, -1, 1.6, -1.6].map((d) => [x + Math.cos(rot) * d, z - Math.sin(rot) * d]).find(([u, v]) => free(u, v) && !inTrunk(u, v) && room.fits({ x: u, z: v }, post(0.25)));
+      if (to) { [it.x, it.z] = to; room.add(it, post(0.25)); }
+    }
+    yield;
     const hoops = yield* placeHoops(ctx, streets, parking), all = yield* parkBikes(ctx, hoops);
     counts.bikeHoops = hoops.length; counts.parkedBikes = all.length;
     kind(rackGeo(THREE), lambert, hoops, { near: fine.rackFine });

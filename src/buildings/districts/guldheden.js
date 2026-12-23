@@ -12,8 +12,9 @@ export const LOOKS = {
   estridYellow: { style: LAMELLA, walls: ['#d3b183'], brick: 1, roof: 'gabled', balcony: { cols: WHITE, every: 2, from: 0 } },
   estridRed: { style: LAMELLA, walls: ['#8b5d50'], brick: 1, roof: 'gabled', balcony: { cols: WHITE, every: 2, from: 0 } },
   studios: { style: MODERN, walls: ['#6e7172'], seed: 130, roof: 'flat', cap: '#5b3c3b', board: 0.8 },
-  // Doktor Forselius backe: two long bent houses, fronts of blue and green glass towards the yard.
-  forselius: { style: LAMELLA, walls: ['#bcb6b0'], roof: 'flat', cap: '#7f968a', board: 0.4, balcony: { cols: ['#6b919b', '#92a985', '#6b919b', '#86a59c'], every: 2, min: 6, court: 1 } },
+  // Doktor Forselius backe: two long bent houses of grey panels, balconies in blue and green towards the yard. See slabs.js.
+  forselius: { style: LAMELLA, walls: ['#aba8a2'], seed: 100, roof: 'flat', cap: '#7f968a', board: 0.4, plain: 1,
+    slab: { foot: '#6f766d', ledge: '#c9c5bc', dark: '#85807c', frame: '#5d646b', white: '#e2e1db', pipe: '#56685f', fronts: ['#4f8590', '#7ba062', '#5b8f98', '#4a7f8b', '#729860'] } },
   // Doktor Belfrages gata: 180 m in a slow bend, orange-red with pale parts at every bend.
   belfrage: { style: LAMELLA, walls: ['#8d6354'], roof: 'gabled', panels: { col: '#dccbad', width: 8 }, balcony: { cols: ['#5c5a58'], every: 2, long: 1 } },
   // Doktor Saléns gata: yellow brick under low roofs of red sheet; three white slabs with dark roofs.
