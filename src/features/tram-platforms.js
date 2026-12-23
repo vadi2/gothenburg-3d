@@ -19,16 +19,17 @@ export default {
   order: 46,
   init(ctx) {
     let work = null, done = false;
+    const photo = ctx.materials.use(['concrete-slabs', 'granite-slabs']);
     ctx.onUpdate((dt) => {
       if (done) return;
-      work ||= build(ctx);
+      work ||= build(ctx, photo);
       const until = performance.now() + Math.min(60, Math.max(4, dt * 200));
       while (!done && performance.now() < until) done = work.next().done;
     });
   },
 };
 
-function* build(ctx) {
+function* build(ctx, photo) {
   const net = ctx.trams?.network;
   if (!net) return;
   const { THREE } = ctx, H = ctx.groundAt ?? ctx.heightAt;
@@ -77,7 +78,7 @@ function* build(ctx) {
   const pieces = new Strips();
   const platformAt = (x, z) => Math.max(0, pieces.at(x, z) - H(x, z));
 
-  const group = new THREE.Group(), material = paving(THREE);
+  const group = new THREE.Group(), material = paving(THREE, photo);
   group.name = 'tram-platforms';
   const platforms = []; // for those who wait there (people.js): points along the kerb, rx, rz = away from the track
   let count = 0, tris = 0;
@@ -170,14 +171,18 @@ function strip(THREE, rows, w, H, pieces) {
 }
 
 /** Granite kerb, a pale ribbed strip to feel with a cane, concrete slabs. Patterns fade where finer than a pixel. */
-function paving(THREE) {
+function paving(THREE, photo) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   m.name = 'tram-platform';
   m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, photo.uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 plat; varying vec3 vPlat;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPlat = plat;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vPlat;
+${photo.glsl}
+Photo laid = PHOTO_NONE;
+vec2 laidX, laidY;
 float platHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float platNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f);
   return mix(mix(platHash(i), platHash(i + vec2(1, 0)), f.x), mix(platHash(i + vec2(0, 1)), platHash(i + 1.0), f.x), f.y); }
@@ -188,6 +193,13 @@ float platJoint(vec2 q, vec2 size, float w, float px) { // 1 in the joints betwe
 {
   vec2 at = vPlat.xy; float px = max(length(fwidth(at)), 1e-4), u = at.x;
   float fine = clamp(1.4 - px / 0.02, 0.0, 1.0), broad = platNoise(at * vec2(1.1, 0.7)), speck = mix(0.5, platHash(floor(at / 0.012)), fine);
+  laidX = dFdx(at); laidY = dFdy(at);
+  if (photoOn > 0.0 && (u < 0.3 || u >= 0.7 || vPlat.z > 0.5)) { // the guide strip stays drawn
+    bool kerb = u < 0.3 || vPlat.z > 0.5;
+    vec2 fit = vec2(1.0, kerb ? 0.9 : 1.0);
+    laid = photoPick(kerb ? 1 : 0, (at - vec2(kerb ? 0.0 : 0.7, 0.0)) * fit, laidX * fit, laidY * fit);
+    speck = mix(speck, 0.5, photoOn);
+  }
   vec3 c;
   if (u < 0.3 || vPlat.z > 0.5) { // kerb stones, a metre each
     vec2 q = vec2(0.5, at.y);
@@ -199,7 +211,7 @@ float platJoint(vec2 q, vec2 size, float w, float px) { // 1 in the joints betwe
     c = vec3(0.74, 0.73, 0.69) * (1.0 - 0.28 * rib) * (0.92 + 0.12 * speck);
     c *= 1.0 - 0.4 * platJoint(vec2(0.5, at.y / 0.4), vec2(1.0, 0.4), 0.004, px);
   } else {
-    vec2 q = vec2((u - 0.7) / 0.35, at.y / 0.35); q.y += 0.5 * mod(floor(q.x), 2.0);
+    vec2 q = vec2((u - 0.7) / 0.35, at.y / 0.35); q.y += photoOn > 0.5 ? 0.0 : 0.5 * mod(floor(q.x), 2.0); // the photographed ones lie in straight rows
     c = mix(vec3(0.40, 0.385, 0.36), vec3(0.53, 0.51, 0.475), platHash(floor(q)) * 0.55 + speck * 0.45);
     c *= 1.0 - 0.45 * platJoint(q, vec2(0.35), 0.004, px);
   }
@@ -207,8 +219,9 @@ float platJoint(vec2 q, vec2 size, float w, float px) { // 1 in the joints betwe
   vec2 g = floor(at / 0.3), o = vec2(platHash(g + 7.0), platHash(g + 19.0)) * 0.24 + 0.03; // chewing gum
   c *= 1.0 - 0.4 * step(0.72, platHash(g + 31.0)) * fine * (1.0 - smoothstep(0.011, 0.016 + px, length(at - g * 0.3 - o)));
   if (vPlat.z > 0.5) c *= 0.8;
-  diffuseColor.rgb = c;
-}`);
+  diffuseColor.rgb = c * mix(vec3(1.0), laid.tint, photoOn);
+}`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (dot(laid.tilt, laid.tilt) > 1e-4) normal = photoBend(normal, -vViewPosition, laidX, laidY, laid.tilt * photoOn);');
   };
   return m;
 }
