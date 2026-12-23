@@ -27,7 +27,7 @@ const WALLS = [
 
 export default {
   name: 'outskirts',
-  order: 60,
+  order: 6, // only asks for its turn here: early, because Cinematic has a long queue of textures
   init(ctx) {
     ctx.later('outskirts', (tools) => build(ctx, tools), { standard: true });
   },
