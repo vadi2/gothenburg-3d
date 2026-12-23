@@ -57,6 +57,9 @@
 - The game changes how it marks surfaces. `glass` below -3 is a photographed material (`landmarks-river.js`); read as metal it was black.
   When something is black or missing, look at the same view in the game first.
 - The game hands moored boats to the graphics card only where the camera looks, like the trees: `export.mjs` remembers them from high up.
+- Trams near the camera have a saloon, glass and small parts only within 38 m: `export.mjs` writes these parts as patterns with a count of 0, and
+  `tram <x z heading m/s share of seats taken>` in a file of extras (`wholeTram` in `compile.cpp`) builds a tram with passengers, lamps and sign from them.
+  Its passengers are pose 20 of `people.mjs`, on a seat 44 cm high.
 
 ## Next
 Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: flat rooms behind shop windows.
