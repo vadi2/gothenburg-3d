@@ -10,5 +10,5 @@ export const F_BRICK = 1, F_RAISED = 2, DOOR_SHIFT = 2; // the six bits above th
 // Width of a window bay in metres (offices choose their own in the shader and have no drawn doors).
 export const BAY = { [LANDSHOVDING]: 2.5, [STONE]: 2.6, [LAMELLA]: 3.3, [WOOD]: 2.9, [INDUSTRY]: 5 };
 export const ENTRANCES = 5; // a post-war block has a stairwell every so many bays, see the shader
-export const GARAGE_DOORS = 2, SHED_DOOR = 3; // sent to the shader as the "floors" of a plain wall
+export const GARAGE_DOORS = 2, SHED_DOOR = 3, STEPS = 4; // sent to the shader as the "floors" of a plain wall
 export const DORMER = [1.3, 1.5]; // m, width and height of the front of a dormer

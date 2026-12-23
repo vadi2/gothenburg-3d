@@ -63,17 +63,14 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 - (-600,-800): the piers of Frihamnen are one big lawn down to the edge of the quay. They are asphalt and concrete.
 - (-3950,-717), (-3890,-2300), (3500,-1800): the city stops in a straight line and bare green hills follow. Seen from the air this
   is the biggest flaw of all: woods, fields and a hint of houses should go on into the haze (trees with T02).
-- (-1548,2505): fallen leaves on the bare rock in Slottsskogen lie in hard-edged squares, some full and some thin (Standard, 13:00).
 
 **T15 (shops)**
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
 
 **T24 (highways and railways)**
-- (903,-2034), (907,-2232), (-3624,2340): bridges with only 2 to 3 m of room over a motorway, 13 in all (`low bridge over a street`).
-  At the first the motorway runs into the solid wall of the ramp above it.
+- (-2472,-323), (1608,72), (-3624,2340): bridges with only 2 to 3 m of room over a motorway, 9 in all (`low bridge over a street`).
 - (3349,442): a footbridge ends in mid-air above Birkagatan.
 - (-3747,2186), Västerleden at the southern end of Älvsborgsbron: the end of the bridge lies below the ground, so the bike
   sinks into the hillside (`street under the ground`).
-- (-355,-64), Packhusplatsen: tracks marked level -1 in the data lie on the ground, across the square. They should not be drawn.
 - (121,-616): Gullbergs Strandgata ends in nothing.

@@ -1,0 +1,13 @@
+{
+  "out": "public/models/bench.glb",
+  "materials": {
+    "wood": { "color": "#ffffff", "roughness": 0.8 },
+    "cast-iron": { "color": "#33383a", "roughness": 0.55, "metalness": 0.2 },
+    "bolt": { "color": "#8d9396", "roughness": 0.4, "metalness": 0.7 }
+  },
+  "parts": [
+    { "body": "boards", "material": "wood", "grain": true, "error": [0.4, 1.2, 4] },
+    { "body": "end", "material": "cast-iron", "at": [[-620, 0, 0], [620, 0, 0]], "error": [0.6, 2.5, 20] },
+    { "body": "bolts", "material": "bolt", "at": [[-620, 0, 0], [620, 0, 0]], "error": [0.5, 1.6, null] }
+  ]
+}

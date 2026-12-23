@@ -14,7 +14,7 @@
 - The statue: the king in green-stained bronze on a **white marble** upper block with green run-off, standing on steps and a lower part of
   **red Bohus granite**, with bollards and chain around. Game: dark grey-brown stone, no chain.
 - Kungsportsplatsen [kungsportsplatsen]: granite bollards with rounded tops, long seats on granite blocks, several gratings in the slabs.
-- By the river [packhuskajen]: benches with grey weathered wood and flaking white iron frames; white round bins. The game's benches are fresh orange.
+- By the river [packhuskajen]: benches with grey weathered wood and flaking white iron frames; white round bins. The game's benches follow the city's guideline (T34).
 - **Bikes**: 10–30 parked together at Järntorget, along the canal and outside every café, leaning, mixed colours, a few fallen, with
   electric scooters between them.
 - Bronze figures are part of the street: fishermen group near -505,704; child on a beast at 117,348.

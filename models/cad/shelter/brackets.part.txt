@@ -1,0 +1,20 @@
+partdown 2
+part "Brackets" {
+  material "1018 steel"
+  color "#5a6066"
+  made by laser then weld then coat
+  use seat = part("seat.part")
+  let xs = [seat.mid_x - 900, seat.mid_x, seat.mid_x + 900]
+  // A bent flat bar under the boards, on a round leg.
+  sketch side_plan on yz(xs[0]) {
+    arm = path([218, 459], line([606, 459]), line([606, 436]), line([440, 404]), line([380, 404]), line([218, 440]))
+  }
+  arm = extrude(side_plan, 12, both: true)
+  leg = tube(along: [[xs[0], 410, -20], [xs[0], 410, 420]], d: 48)
+  sketch foot_plan on xy(-6) { foot = circle(d: 120, center: [xs[0], 410]) }
+  foot = extrude(foot_plan, 16)
+  // An arm rest helps people up.
+  rest = tube(along: [[xs[0], 262, 440], [xs[0], 262, 690], [xs[0], 560, 690], [xs[0], 560, 440]], d: 28, bend: 70)
+  row = repeat(arm + leg + foot + rest, count: 3, by: [900, 0, 0])
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
