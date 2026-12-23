@@ -21,7 +21,7 @@ export function addLampGlow(ctx) {
 }
 
 function build(THREE, ctx) {
-  const uniforms = { night: ctx.sky.uniforms.lamps, pxPerM: { value: 600 }, fade: { value: 700 } };
+  const uniforms = { night: ctx.sky.uniforms.lamps, pxPerM: { value: 600 }, fade: { value: 700 }, aloft: { value: 0 } };
   const group = new THREE.Group(), size = new THREE.Vector2();
   group.name = 'lamp-glow';
   let shown = 0;
@@ -40,6 +40,7 @@ function build(THREE, ctx) {
     ctx.renderer.getDrawingBufferSize(size);
     uniforms.pxPerM.value = (size.y * ctx.camera.projectionMatrix.elements[5]) / 2;
     uniforms.fade.value = 450 + Math.max(0, ctx.camera.position.y) * 2;
+    uniforms.aloft.value = ctx.sky.aloft;
   });
   return group;
 }
@@ -94,21 +95,22 @@ function glow(THREE, ctx, lights, uniforms, first) {
   const pool = new THREE.Mesh(poolGeo, new THREE.ShaderMaterial({
     ...common, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
     vertexShader: /* glsl */`
-      attribute vec3 at; attribute vec2 slope; uniform float fade; varying vec2 vP; varying float vA;
+      attribute vec3 at; attribute vec2 slope; uniform float fade, aloft; varying vec2 vP; varying float vA;
       void main() {
         vP = position.xz;
         float dist = distance(cameraPosition, at);
         vA = 1.0 - smoothstep(fade * 0.5, fade, dist);
-        vec2 o = position.xz * 8.5;
+        vec2 o = position.xz * (8.5 + 3.0 * aloft);
         // Lamps too far away to matter collapse to nothing and cost no pixels.
         gl_Position = vA <= 0.0 ? vec4(2.0, 2.0, 2.0, 1.0)
           : projectionMatrix * viewMatrix * vec4(at + vec3(o.x, dot(o, slope), o.y), 1.0);
       }`,
     fragmentShader: /* glsl */`
-      uniform float night; varying vec2 vP; varying float vA;
+      uniform float night, aloft; varying vec2 vP; varying float vA;
       void main() {
         float f = max(0.0, 1.0 - dot(vP, vP));
-        gl_FragColor = vec4(1.0, 0.70, 0.38, f * f * 0.34 * vA * night);
+        // From the air the light of a row of lamps runs together: a flatter curve does that with fewer pixels than larger pools.
+        gl_FragColor = vec4(1.0, 0.70, 0.38, pow(f, 2.0 - 0.5 * aloft) * (0.34 + 0.04 * aloft) * vA * night);
       }`,
   }));
 
@@ -145,7 +147,8 @@ function addNearbyLights(THREE, ctx, group) {
       l.intensity = c ? CANDELA * low * ctx.sky.lamps * Math.min(1, Math.max(0, limit - c.d) / 6) : 0;
       if (c) { // a metre further out than the head, away from the pole, or its top would burn out to white
         const a = ctx.lampDirs[c.i / 3];
-        l.position.set(heads[c.i] + Math.sin(a), heads[c.i + 1] - 0.55, heads[c.i + 2] + Math.cos(a));
+        if (ctx.lampsRound?.has(c.i / 3)) l.position.set(heads[c.i], heads[c.i + 1] + 0.5, heads[c.i + 2]); // a globe: right above its pole, all of which stays dim
+        else l.position.set(heads[c.i] + Math.sin(a), heads[c.i + 1] - 0.55, heads[c.i + 2] + Math.cos(a));
       }
     });
   });

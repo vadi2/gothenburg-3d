@@ -69,17 +69,9 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
 
-**T16 (street details)**
-- (21,-455): a kerb goes right across the pavement like a step.
-
 **T17 (bridges and quays)**
 - (-604,112), the timber jetty at Stenpiren: where its pieces meet, handrails end in the air, two posts stand side by side, planks lie at
   two angles through each other, and edge beams stick up through the deck. A lamp post stands outside the railing, over the water.
-
-**T22 (tests)**
-- `audio-ride`, "standing still is quieter than riding", fails by chance: the square is a steady -38.4 dB, but a gull or a bell during
-  the 1.1 s that is recorded lifts it to -35 (4 of 60 samples above -37.5). CI measured -34.2, exactly the limit. Leave out samples
-  in which `played` counts a gull or a bell.
 
 **T24 (highways and railways)**
 - (-2472,-323), (2262,2485): bridges with only 2 to 3 m of room over a street (`low bridge over a street`).

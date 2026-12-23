@@ -271,6 +271,7 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
     let h = trace(o, d, 1e5, false);
     let miss = h.tri == 0xffffffffu;
     let far = select(h.t, 9000.0, miss);
+    if (step == first && G.fog.x >= 0.002 && G.lights > 0u && G.lightScale > 0.0) { glow += min(T * lampHaze(o, d, far), vec3f(4.0)); }
     // Haze in front of what was hit.
     if (G.fog.x > 0.0) {
       let depth = hazeDepth(o, d, far); let tr = exp(-depth);
@@ -288,7 +289,6 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
       }
       T *= tr;
     }
-    if (step == first && G.fog.x >= 0.002 && G.lights > 0u && G.lightScale > 0.0) { glow = min(T * lampHaze(o, d, far) / max(exp(-hazeDepth(o, d, far)), 0.05), vec3f(4.0)); }
     if (step == first) { out.direct = out.L; }
     if (miss) {
       var e = sky(d, select(1.5, 0.0, mirror));
