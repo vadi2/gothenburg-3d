@@ -1,5 +1,6 @@
 // Trees. Nearly all of them stand where they stand in reality: 80,000 are mapped one by one (pipeline/build_trees.py).
-// Woods are only partly mapped, so they are filled up; places without any mapped tree get invented ones.
+// Woods are only partly mapped, so they are filled up, and so are yards and parks where satellites see tree crowns;
+// other places without any mapped tree get invented ones.
 //
 // 1. Everything is painted into one coarse raster: planting zones first, then no-go areas
 //    (buildings, water, roads, rails, pitches), so testing a candidate spot is one array read.
@@ -33,6 +34,7 @@ const DETAIL = {
 };
 const LOW = 45;          // "street level": camera less than this above the ground, m
 const UPRIGHT = 20;      // cards only below this height: seen from above, an upright picture looks squashed
+const HIDDEN = 0.6;      // share of the trees further than 50 m away that is left out in the middle of a wood
 const FAR = 1600;        // matches the fog: nothing is visible beyond
 const FIRM = 254;        // raster: water, tracks and street furniture, no tree at all
 const BLOCKED = 255;     // raster: a building or road, or the margin that invented trees keep to one
@@ -51,9 +53,13 @@ const ZONES = [
   { of: ['cemetery', 'grave_yard'], perHa: 60, mix: [0.5, 0.35], size: 1.05 },
   { of: ['grass'], perHa: 38, mix: [0.6, 0.35], size: 0.9 },
   { of: ['allotments'], perHa: 22, mix: [0.8, 0.2], size: 0.5 },
-  { of: ['wood'], perHa: 70, mix: [0.5, 0.17], size: 1.05 },
+  { of: ['wood'], perHa: 95, mix: [0.42, 0.26], size: 1.05 },
 ];
 const WOOD = ZONES.length; // its raster value
+const COVER = 64;        // raster flag: satellites see mostly tree crowns here
+const LEAFY = 45;        // so at least this many trees per hectare there, or LEAFIER times as many as elsewhere in that zone
+const LEAFIER = 1.5;
+const CROWDED = 1.32;    // in a wood crowns grow into each other: this much wider than on a tree by itself
 const NO_TREES = new Set(['pitch', 'playground', 'track', 'tee', 'green', 'bunker', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'marina', 'plant_nursery']);
 
@@ -68,7 +74,7 @@ export default {
     const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees'].map((n) => ctx.load(n))).then((d) => { data = d; });
     const job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped] = data;
-      const mask = yield* paintMask(meta.extent_m, { landuse, woods: mapped.woods, buildings, water, segments, points });
+      const mask = yield* paintMask(meta.extent_m, { landuse, woods: mapped.woods, cover: mapped.cover, buildings, water, segments, points });
       const trees = yield* plant(mask, mapped.trees, ctx);
       const tiles = yield* buildTiles(ctx, trees);
       createMeshes(ctx, tiles, trees.length, photo);
@@ -90,7 +96,7 @@ export default {
 // ---------- Raster ----------
 
 /** Raster over the play area in world x,z. Values: 0 = nothing, 1.. = ZONES index + 1, FIRM, BLOCKED. */
-function* paintMask([minx, miny, maxx, maxy], { landuse, woods, buildings, water, segments, points }) {
+function* paintMask([minx, miny, maxx, maxy], { landuse, woods, cover = [], buildings, water, segments, points }) {
   const x0 = minx, z0 = -maxy;
   const w = Math.ceil((maxx - minx) / CELL), h = Math.ceil((maxy - miny) / CELL);
   const data = new Uint8Array(w * h);
@@ -98,7 +104,7 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, buildings, water
   /** Set cells of row j whose centres lie in [xa, xb]. */
   function span(j, xa, xb, value) {
     const i0 = Math.max(0, Math.ceil((xa - x0) / CELL - 0.5)), i1 = Math.min(w - 1, Math.floor((xb - x0) / CELL - 0.5));
-    for (let k = j * w + i0, e = j * w + i1; k <= e; k++) data[k] = value;
+    for (let k = j * w + i0, e = j * w + i1; k <= e; k++) data[k] = value === COVER ? data[k] | COVER : value;
   }
   const firstRow = (z) => Math.max(0, Math.ceil((z - z0) / CELL - 0.5));
   const lastRow = (z) => Math.min(h - 1, Math.floor((z - z0) / CELL - 0.5));
@@ -161,6 +167,7 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, buildings, water
   const byClass = new Map([['wood', woods]]);
   for (const l of landuse) { if (!byClass.has(l.c)) byClass.set(l.c, []); byClass.get(l.c).push(l); }
   for (const [zi, zone] of ZONES.entries()) for (const c of zone.of) for (const l of byClass.get(c) || []) { fill(l.r, zi + 1); yield; }
+  for (const l of cover) { fill(l.r, COVER); yield; }
   for (const l of landuse) if (NO_TREES.has(l.c)) { fill(l.r, 0); yield; }
   for (const b of buildings) { fill([b.r[0]], BLOCKED, 3.4); stroke(b.r[0].slice(0, 2), 3.4, BLOCKED, true); yield; }
   for (const s of segments) if (s.t === 'road' && !s.tu) { stroke(s.p, roadWidth(s) / 2 + 1.8, BLOCKED); yield; }
@@ -177,7 +184,13 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, buildings, water
     minx: x0, minz: z0, maxx: x0 + w * CELL, maxz: z0 + h * CELL,
     at(x, z) {
       const i = Math.floor((x - x0) / CELL), j = Math.floor((z - z0) / CELL);
-      return i < 0 || j < 0 || i >= w || j >= h ? FIRM : data[j * w + i];
+      if (i < 0 || j < 0 || i >= w || j >= h) return FIRM;
+      const v = data[j * w + i];
+      return v < FIRM ? v & ~COVER : v;
+    },
+    covered(x, z) {
+      const v = data[Math.floor((z - z0) / CELL) * w + Math.floor((x - x0) / CELL)];
+      return v < FIRM && v >= COVER;
     },
   };
 }
@@ -213,7 +226,8 @@ function* plant(mask, mapped, ctx) {
     // whereas its colliders would also rule out islands.
     const hit = ctx.blockedAt(x, z);
     if (hit && hit.kind !== 'water') return;
-    const t = { x, z, sp, s, a: rand() * Math.PI * 2, tint: rand() };
+    const wood = mask.at(x, z) === WOOD; // darker there
+    const t = { x, z, sp, s, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: wood ? CROWDED : 1 };
     if (inRack(x, z)) return; // after the draws, so a moved rack doesn't reshuffle every later tree
     trees.push(t); taken.set(bucket(x, z), t);
   }
@@ -276,10 +290,14 @@ function* plant(mask, mapped, ctx) {
       const m = mask.at(px, pz);
       if (m === 0 || m >= FIRM) continue;
       const zone = ZONES[m - 1], share = (STEP * STEP) / 10000;
-      if (roll > zone.perHa * MAX_GROVE * share) continue; // cheap reject before the noise
-      const grove = Math.min(MAX_GROVE, Math.max(m === WOOD ? 0.35 : 0.08, (noise(px / 38, pz / 38) - 0.3) * 5));
-      const there = m === WOOD ? dense.at(px, pz) * 9.8 : 0; // mapped trees per hectare around here
-      if (roll > (zone.perHa * grove - there) * share || (m !== WOOD && !unmapped(px, pz)) || crowded(px, pz, 3.2)) continue;
+      const wood = m === WOOD, leafy = wood || mask.covered(px, pz);
+      const perHa = leafy && !wood ? Math.max(LEAFY, zone.perHa * LEAFIER) : zone.perHa;
+      if (roll > perHa * MAX_GROVE * share) continue; // cheap reject before the noise
+      // Under a closed roof of leaves the trees stand evenly, with a glade here and there; elsewhere in groves.
+      const lump = noise(px / 38, pz / 38);
+      const grove = leafy ? Math.min(1.25, Math.max(0.35, lump * 4)) : Math.min(MAX_GROVE, Math.max(0.08, (lump - 0.3) * 5));
+      const there = leafy ? dense.at(px, pz) * 9.8 : 0; // mapped trees per hectare around here
+      if (roll > (perHa * grove - there) * share || (!leafy && !unmapped(px, pz)) || crowded(px, pz, 3.2)) continue;
       const k = patch(px, pz, 0.6);
       add(px, pz, k < zone.mix[0] ? LINDEN : k < zone.mix[0] + zone.mix[1] ? BIRCH : SPRUCE, zone.size * (0.7 + rand() * 0.55));
     }
@@ -320,7 +338,7 @@ function* buildTiles({ THREE, heightAt }, trees) {
     list.forEach((t, i) => {
       p.set(t.x, heightAt(t.x, t.z) - 0.1, t.z);
       // Neighbours differ in height and width, and half of the lindens fork low.
-      const vary = (k) => (t.tint * k) % 1, wide = t.s * (0.86 + vary(37) * 0.28), tall = t.s * (0.9 + vary(91) * 0.2);
+      const vary = (k) => (t.tint * k) % 1, wide = t.s * t.wide * (0.86 + vary(37) * 0.28), tall = t.s * (0.9 + vary(91) * 0.2);
       m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, tall, wide)).toArray(mat, i * 16);
       kind[2 * i] = t.sp === LINDEN && vary(53) < 0.5 ? FORKED : t.sp; kind[2 * i + 1] = t.tint;
       box.expandByPoint(p);
@@ -568,6 +586,10 @@ function createMeshes(ctx, tiles, total, photo) {
     const height = camera.position.y - ctx.heightAt(camera.position.x, camera.position.z), low = height < LOW;
     level = height < UPRIGHT;
     const flatter = cardMap.value && (level || flat.value > 0);
+    // In the middle of a wood the nearest crowns hide what stands behind them, so that much less of it is drawn.
+    let around50 = 0;
+    if (level) for (const t of tiles) if (t.box.distanceToPoint(camera.position) < 50) around50 += t.n;
+    const behind = 1 - HIDDEN * Math.min(1, Math.max(0, (around50 / 2.5 - 50) / 40)); // about 2.5 ha
     for (const t of tiles) {
       const d = t.box.distanceToPoint(camera.position);
       if (d > FAR) continue;
@@ -580,10 +602,10 @@ function createMeshes(ctx, tiles, total, photo) {
         if (away < reach) around.push([away, t, i]);
       }
       if (flatter && d < CARDS) {
-        for (let i = 0, m = 0; i < t.n; i++, m += 16) flats.push([Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 14] - camera.position.z), t, i]);
+        for (let i = 0, m = 0, n = d > 50 ? t.n * behind : t.n; i < n; i++, m += 16) flats.push([Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 14] - camera.position.z), t, i]);
         if (d >= NEAR && flat.value >= 1) continue;
       }
-      if (d >= NEAR) far.push(t, (low && thin.find(([m]) => d > m)?.[1]) || 1);
+      if (d >= NEAR) far.push(t, ((low && thin.find(([m]) => d > m)?.[1]) || 1) * behind);
     }
     // Front to back, so that crowns behind crowns cost little.
     around.sort((a, b) => a[0] - b[0]);
