@@ -5,6 +5,7 @@
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
 import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
 import { inflate } from '../core/unpack.js';
+import { BASIN, FIGURES, buildFountain } from './landmarks-city/fountain.js';
 import { addRiders } from './landmarks-city/riders.js';
 
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
@@ -72,6 +73,7 @@ export default {
     site('Göteborgs domkyrka', -111.7, 299.1, 0.1155, replace(-90, 297) ?? circle(-90, 297, 15), buildDomkyrka, (mean) => mean - 1);
     const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, FOUNTAIN.r + 0.1, 24), buildPoseidon); // looks down Avenyn
     const gustaf = site('Gustaf II Adolf', 0.95, 9.2, 0.314, solid(0.95, 9.2, 2.3, 8), buildGustaf); // centred between its four lamps, facing the canal
+    const brunnen = site('Järntorgsbrunnen', BASIN.x, BASIN.z, BASIN.rot, solid(BASIN.x, BASIN.z, BASIN.solid, 20), (p, drop) => buildFountain(THREE, p, drop), (mean, max) => max);
     const { segments } = await ctx.load('roads'); // the map's path runs straight through the terrace wall: lead it down the stair beside the entrance
     const near = (s, k, x, z) => { const [a, b] = gotaLocal(s.p[k] / 10, -s.p[k + 1] / 10); return Math.hypot(a - x, b - z) < 1; };
     for (const s of segments) if (s.c === 'footway' && s.p.length > 3 && near(s, 0, 1.8, 27.2) && near(s, 2, 1.6, 16.4)) {
@@ -105,6 +107,7 @@ export default {
       poseidon.add(statue(THREE, mat, figures.poseidon, [POSEIDON], '#88ad98', FLOODLIT));
       poseidon.add(statue(THREE, mat, figures.frieze, [0, 1, 2].map((i) => ({ k: 1, y: FOUNTAIN.top + 0.02, yaw: (i / 3) * Math.PI * 2 })), '#94b8a3', UNLIT));
       for (const [i, name] of ['mermaid', 'dolphin'].entries()) poseidon.add(statue(THREE, mat, figures[name], CREATURES.filter((_, k) => k % 2 === i), C.bronze, FLOODLIT));
+      for (const [name, places] of FIGURES) brunnen.add(statue(THREE, mat, figures[name], places, '#86b8a2'));
       gustaf.add(statue(THREE, mat, figures.gustaf, [{ k: 1.85, y: 3.97 }], C.bronzeDark));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
     ctx.stats.landmarksCity = group.children.length;
