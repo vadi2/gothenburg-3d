@@ -20,10 +20,13 @@ export default {
   async init(ctx) {
     const [{ signs }, { segments }] = await Promise.all([ctx.load('highway-signs'), ctx.load('roads')]);
     const { camera } = ctx, make = maker(ctx);
+    const planning = plan(ctx, signs, segments);
     let places = null;
     ctx.onUpdate(() => {
       if (!places) {
-        places = plan(ctx, signs, segments);
+        let step;
+        if (!ctx.spare(() => (step = planning.next()).done)) return;
+        places = step.value;
         const pole = (deck) => ({ kind: 'gantry', items: places.filter((p) => p.deck === deck).flatMap((p) => p.feet.map((o) => ({ x: p.x + p.rx * o, z: p.z + p.rz * o, y: p.y, rot: 0 }))), parts: () => [[0, 0, 0, 0, POLE]], onDeck: deck });
         ctx.posts.push(...[pole(false), pole(true)].filter((l) => l.items.length));
         ctx.stats.gantries = places.length;
@@ -41,7 +44,7 @@ export default {
 };
 
 /** Where the gantries stand: { x, z, y (the road), rx, rz (to the right), hw, feet: metres to the right, deck, panels }. */
-function plan(ctx, signs, segments) {
+function* plan(ctx, signs, segments) {
   const { bridges } = ctx, ground = ctx.groundAt ?? ctx.heightAt;
   const roads = segments.filter((s) => s.t === 'road' && (s.c === 'motorway' || s.c === 'trunk')).map((s) => ({ s, xz: flatToXZArray(s.p), hw: roadWidth(s) / 2 }));
   /** The nearest road for which `ok` holds, and the place on it. */
@@ -57,6 +60,7 @@ function plan(ctx, signs, segments) {
   };
   const places = [];
   for (const [px, py, dx, dy, link, panels] of signs) for (const [shift, back] of TRIES) {
+    yield;
     const at = nearest((px + dx / 10 * shift) / 10, -(py + dy / 10 * shift) / 10, (s, ux, uz) => isRamp(s) === !!link && ux * dx - uz * dy > 80);
     if (!at || at.off > 6 || at.r.s.tu) continue;
     const { x, z, ux, uz, r: { s, hw } } = at, rx = -uz, rz = ux;

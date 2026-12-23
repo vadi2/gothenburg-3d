@@ -78,7 +78,7 @@ function* plan(ctx, segments, landuse, pick) {
     }
     for (const ring of lawns.at(cx, cz)) if (pointInRing(cx, cz, ring)) return false;
     for (const t of trees.at(cx, cz)) if (Math.abs((t.x - cx) * nx + (t.z - cz) * nz) < DEEP / 2 + 0.4 && Math.abs((t.x - cx) * nz - (t.z - cz) * nx) < BAY / 2 + 0.4) return false;
-    for (const u of [0.7, 1.9, 3.1, 4.3]) for (const w of [-0.5, 0.5]) if (solid(x + nx * u - nz * w, z + nz * u + nx * w)) return false;
+    for (const u of [0.6, 1.35, 2.1, 2.85, 3.6, 4.35]) for (const w of [-0.7, 0, 0.7]) if (solid(x + nx * u - nz * w, z + nz * u + nx * w)) return false;
     return Math.abs(ground(x, z) - ground(x + nx * DEEP, z + nz * DEEP)) < 0.5 && Math.abs(ground(cx - nz, cz + nx) - ground(cx + nz, cz - nx)) < 0.25;
   }
 
@@ -163,6 +163,8 @@ function* kerbs(ctx, segments, lanes, pick) {
       const wall = [3.5, 5, 8, 11].find((d) => ctx.blockedAt(mx + nx * (half + d), mz + nz * (half + d)));
       if (random() > mood * (wall <= 5 ? 0.9 : wall ? 0.4 : 0.12)) continue; // full where the houses stand at the pavement, few among villas
       let clear = !ctx.roofAt?.(x, z) && !ctx.nearestRoad(x, z, 2.6, isPath);
+      const wide = type.width / 2, long = type.length / 2; // its sides and corners: some houses stand right at the kerb
+      for (const w of [wide, -wide]) for (const e of [-long, 0, long]) clear &&= !ctx.blockedAt(x + ux * e + nx * w, z + uz * e + nz * w);
       for (const e of [-2.4, 0, 2.4]) {
         const px = x + ux * e, pz = z + uz * e;
         if (!clear) break;
@@ -255,6 +257,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     const found = yield* plan(ctx, segments, landuse, pick), along = yield* kerbs(ctx, segments, lanes, pick), me = ctx.player.position;
     ctx.stats.parkedAtKerb = along.cars.length;
     for (const c of along.cars) if (Math.hypot(c.x - me.x, c.z - me.z) > 6) found.cars.push(c); // not on top of the rider
+    for (const more of ctx.parking) yield* more(found.cars, pick); // see car-meets.js
     let n = 0;
     for (const c of found.cars) {
       c.matrix = matrixOf(c, LIFT);
