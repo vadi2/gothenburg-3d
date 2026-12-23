@@ -7,6 +7,7 @@ import { ARENA_SOLIDS, arena } from './scandinavium.js';
 
 const CONCRETE = paint('#b9b6ae', 'ochre'), CONCRETE_DARK = paint('#8b887f', 'ochre'), TIMBER = paint('#a9825a', 'wood'), TIMBER_DARK = paint('#7f5f42', 'wood');
 const FELT = paint('#6f7272', 0), ALU = paint('#c3c9cb', 0), DARK = paint('#3b4043', 0), SOLAR = paint('#243247', 'pane');
+const GREEN = paint('#5f7d6f', 74), TUBE = paint('#c9d6cf', 106); // grey-green by day
 const CLEAR = paint('#40565a', 'pane'), CLEAR_LIT = paint('#4c6466', 'paneRoom');
 
 const W1 = [[-14.4, -14.8], [14.5, -14.8], [14.4, -8.3], [21, -1.7], [5.7, 13.6], [3.5, 11.4], [0, 14.8], [-3.3, 11], [-5.8, 13.6], [-21, -1.7], [-14.5, -8.3]];
@@ -41,6 +42,19 @@ function tower(p, f, drop, ring, H, slope, { glass, frame, band }, [T1, T2]) {
   ring.forEach((a, i) => { const j = (i + 1) % ring.length; f.quad(frame, up(a), up(ring[j]), up(rim[j]), up(rim[i]), [0, 1, 0]); const o = edges([a, ring[j], [0, 0]])[0].n; const low = (v) => { const q = up(v); q[1] -= 0.7; return q; }; f.quad(frame, up(rim[i]), up(rim[j]), low(rim[j]), low(rim[i]), [o[0], 0, o[1]]); });
   for (let z = -11; z <= 8; z += 3.2) { const w = z < -8 ? 13.5 : z < -2 ? 15 : Math.max(2, 16 - (z + 2) * 1.25); f.quad(frame, [-w, top(0, z) + 0.06, z], [w, top(0, z) + 0.06, z], [w, top(0, z + 0.16) + 0.06, z + 0.16], [-w, top(0, z + 0.16) + 0.06, z + 0.16], [0, 1, 0]); }
   p.cyl(0.05, 0.12, 9, 6, ALU, -4, H + 3, -11); // mast
+  // The lift shaft in the point: after dark a green tube up either side of it and across its top, and a broad green panel in each notch.
+  for (const s of [-1, 1]) {
+    const half = ring.filter(([x, z]) => x * s > -0.5 && z > 10).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0])), [shoulder, notch, tip] = half; // from the shoulder inwards
+    const strip = (a, b, t, w, y0, y1, out, hex) => {
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
+      let n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; if (n[1] < 0) n = [-n[0], -n[1]];
+      f.block(x, z, ...n, w, y0, y1, out, hex);
+    };
+    const high = top(0, 14) - 0.6, t = (Math.abs(notch[0]) - 2.3) / (Math.abs(notch[0]) - Math.abs(tip[0]));
+    strip(shoulder, notch, 0.5, 1.7, LOBBY + 0.4, high, 0.3, GREEN);
+    strip(notch, tip, t, 0.28, LOBBY + 0.4, high, 0.36, TUBE);
+    strip(notch, tip, (1 + t) / 2, (1 - t) * Math.hypot(tip[0] - notch[0], tip[1] - notch[1]), high - 0.28, high, 0.36, TUBE);
+  }
   // Entrances in the two slanting sides: a revolving door between sliding ones, and a smaller one on the other side.
   // T1, T2: how far along the wall they sit, clear of the lower wings built against the towers.
   const [main, side] = [1, -1].map((s) => edges(ring).filter((e) => e.n[0] * s > 0.5 && e.n[1] > 0.5).sort((a, b) => b.len - a.len)[0]);
