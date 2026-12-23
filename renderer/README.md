@@ -19,7 +19,7 @@ a real card. What a real card manages is not known yet: nobody has measured it.
 
 **In the browser:** <https://vadi2.github.io/gothenburg-3d/film/>. It needs WebGPU: Chrome or Edge. Chrome on Linux may need the
 switch `chrome://flags/#enable-unsafe-webgpu`. There are three places to
-choose from: Avenyn on a wet evening in December (about 80 MB), Haga in drizzle (about 70 MB) and the harbour in low sun (about 60 MB).
+choose from: Avenyn on a wet evening in December (about 87 MB), Haga in drizzle (about 75 MB) and the harbour in low sun (about 57 MB).
 
 **On Linux**, with a Vulkan driver, nothing to install:
 
