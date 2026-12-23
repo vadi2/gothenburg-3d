@@ -1,5 +1,6 @@
 # Götaplatsen in the snow, blue hour. Scene: scenes/gota (see tools/places.sh)
 # along 760.8,1115.5 .61,.79
+square   env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .4 night 1 fog 0.002 fogheight .02 envscale .21 lights 1.25 ev -.3 contrast 1.5 snow 1 flakes 14 eye 25,-9.5,1.9 at 6,-3.2,3.1 focal 30 stop 2.8 focus 13
 stairs   env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .4 night 1 fog 0.002 fogheight .02 envscale .21 lights 1.25 ev -.3 contrast 1.5 snow 1 flakes 14 eye 57,-2.6,8.5 at -30,.2,3 focal 45 stop 4 focus 60
 poseidon env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .4 night 1 fog 0.002 fogheight .02 envscale .21 lights 1.25 ev -.3 contrast 1.5 snow 1 flakes 14 eye -21.5,3.4,1.5 at 14,-1.6,8.4 focal 30 stop 2.8 focus 26
 concert  env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .4 night 1 fog 0.002 fogheight .02 envscale .21 lights 1.25 ev -.3 contrast 1.5 snow 1 flakes 14 eye -17,-20,1.6 at 10,4.5,8 focal 32 stop 2.8 focus 24
