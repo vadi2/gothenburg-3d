@@ -2,6 +2,7 @@
 // In a street the asphalt is the track bed, so nothing is drawn there. Built after `ready`, a few ms at a time.
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { partly } from '../core/lens-fade.js';
 import { Strips } from '../core/strips.js';
 import { roadWidth } from '../core/road-width.js';
 
@@ -136,7 +137,7 @@ function* build(ctx, photo) {
     yield;
   }
 
-  const material = bedMaterial(THREE, photo), group = new THREE.Group();
+  const { material, fading } = bedMaterial(ctx, photo), group = new THREE.Group();
   group.name = 'track-beds';
   let tris = 0;
   for (const t of tiles.values()) {
@@ -145,10 +146,12 @@ function* build(ctx, photo) {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(t.nor, 3));
     g.setAttribute('bed', new THREE.Float32BufferAttribute(t.bed, 3));
     g.setIndex(t.idx);
+    g.computeBoundingSphere();
     const m = new THREE.Mesh(g, material);
     m.receiveShadow = true;
     m.matrixAutoUpdate = false;
     m.userData.maxDist = REACH;
+    m.onBeforeRender = (_, scene, camera) => fading(camera.position.distanceTo(g.boundingSphere.center) + g.boundingSphere.radius > REACH - 200);
     group.add(m);
     tris += t.idx.length / 3;
     yield;
@@ -227,8 +230,10 @@ function quad(tiles, a, b, half, lift, kind, H) {
 }
 
 /** One material for all these surfaces; the pattern fades to its average colour where it gets finer than a pixel. */
-function bedMaterial(THREE, photo) {
-  const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+function bedMaterial(ctx, photo) {
+  const { THREE } = ctx, m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+  // Gone by the distance at which core/perf.js hides the tile, so that it does not appear in one go.
+  const fade = partly(ctx, m, `1.0 - smoothstep(${REACH - 200}.0, ${REACH}.0, length(vViewPosition))`);
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, photo.uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 bed; varying vec3 vBed; varying vec2 vAt;')
@@ -242,8 +247,7 @@ float bedHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 
 float bedNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f);
   return mix(mix(bedHash(i), bedHash(i + vec2(1, 0)), f.x), mix(bedHash(i + vec2(0, 1)), bedHash(i + 1.0), f.x), f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-// Gone by the distance at which core/perf.js hides the tile, so that it does not appear in one go.
-if (fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < smoothstep(${REACH - 200}.0, ${REACH}.0, length(vViewPosition))) discard;
+${fade.begin}
 {
   vec2 at = mod(vAt, 512.0);
   float px = max(length(fwidth(vBed.xy)), 1e-4), broad = bedNoise(at * 0.35);
@@ -298,9 +302,10 @@ if (fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < smoothst
   diffuseColor.rgb = c;
 }`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (dot(bedding.tilt, bedding.tilt) > 1e-4) normal = photoBend(normal, -vViewPosition, beddingX, beddingY, bedding.tilt * photoOn);')
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, bedding.occlusion, photoOn);');
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, bedding.occlusion, photoOn);')
+      .replace('#include <opaque_fragment>', `${fade.end}\n#include <opaque_fragment>`);
   };
-  return m;
+  return { material: m, fading: fade.fading };
 }
 
 /** Discs along the tram network: paving where people cross the tracks at stops, nothing on top of tunnels. */

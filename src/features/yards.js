@@ -92,7 +92,7 @@ export default {
           // A few metres of one sort, then the next.
           const sort = SORTS[Math.floor(hash(Math.round(r.luck * 50), Math.floor((r.x * dx + r.z * dz + a) / 4.5), 23) * 0.999 * SORTS.length)];
           const size = 0.85 + 0.4 * hash(r.x, r.z + i, 24), high = r.h * (0.75 + 0.45 * hash(r.z + i, r.x, 25)), turn = 6.283 * hash(i, r.x - r.z, 26), c = Math.cos(turn), s = Math.sin(turn), k = 0.85 + 0.3 * luck;
-          m.makeBasis(X.set(c * size, 0, -s * size), Y.set(0, high, 0), Z.set(s * size, 0, c * size)).setPosition(x, h(x, z) - 0.06, z);
+          m.makeBasis(X.set(c * size, 0, -s * size), Y.set(0, high, 0), Z.set(s * size, 0, c * size)).setPosition(x, r.top ?? h(x, z) - 0.06, z);
           list.push({ x, z, place: Float32Array.from(m.elements), tint: sort.map((v) => v * k), bed: bedOf(x, z, 0.85, turn) });
         }
       }
@@ -125,12 +125,15 @@ export default {
         job ??= placeRows(ctx);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
-        const { count, gardens } = step.value, rows = step.value.rows.filter((r) => meshes[r.kind]), edges = ctx.plotEdges = step.value.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
+        const { count, gardens, planters } = step.value, rows = step.value.rows.filter((r) => meshes[r.kind]), edges = ctx.plotEdges = step.value.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
         grid = new Grid(32);
         for (const r of rows) grid.insert(r, r.x, r.z, r.x, r.z);
-        ctx.posts.push({ kind: 'planting', items: rows, parts: ({ len, kind }) => { const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38]]; } });
+        ctx.posts.push({ kind: 'planting', items: rows.filter((r) => r.top === undefined), parts: ({ len, kind }) => { const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38]]; } });
         ctx.gardenThings = gardens; // gardens.js
-        ctx.posts.push({ kind: 'fence', items: edges, parts: ({ len, kind }) => { const a = Math.max(0, len / 2 - 0.1); return [[0, -a, 0, a, kind === 'wall' ? 0.18 : 0.05]]; } });
+        ctx.planters = planters; // planters.js draws their rims; the soft shade of sky-contact.js would lie across their fronts
+        ctx.posts.push({ kind: 'planter', items: planters, shade: [], parts: ({ len, wide }) => [-1, 1].map((o) => [(o * (wide - 0.5)) / 2, 0.25 - len / 2, (o * (wide - 0.5)) / 2, len / 2 - 0.25, 0.25]) });
+        const walls = edges.filter((r) => r.kind === 'wall'), line = (r) => ({ len }) => { const a = Math.max(0, len / 2 - 0.1); return [[0, -a, 0, a, r]]; };
+        ctx.posts.push({ kind: 'fence', items: edges.filter((r) => r.kind !== 'wall'), parts: line(0.05) }, { kind: 'fence', items: walls, shade: [], parts: line(0.18) }); // no soft shade: see the planters
         ctx.stats.yards = { rows: rows.length, edges: edges.length, ...count };
       }
       const { x, y, z } = camera.position;
@@ -146,7 +149,7 @@ export default {
           if (p.d > to) continue;
           (p.d < level.fine ? lists.fine : lists.far).push(p);
           if (p.d < level.loose + STEP) lists.loose.push(p);
-          if (p.d < 60 + STEP) soils.push(p);
+          if (p.d < 60 + STEP && r.top === undefined) soils.push(p);
         }
       }
       for (const kind in near) for (const k in near[kind]) fill(meshes[kind][k], near[kind][k]);

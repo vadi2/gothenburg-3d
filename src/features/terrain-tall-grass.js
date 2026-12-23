@@ -14,7 +14,7 @@ const CLEAR = 1.1;         // m beside every street, path and track that stay fr
 const WIDTHS = [[0, 4], [4, 7], [7, 11], [11, 24]].map(([a, b]) => [b, (s) => !s.bridge && (s.width || 3.4) > a && (s.width || 3.4) <= b]);
 const BLOCK = 12, STEP = 0.7, MOVE = 4, MAX_ABOVE = 25; // m
 /** The rough shore west of the art hall at Röda Sten: along this line, and as far inland. */
-export const RODA_STEN = { line: [[-3908.3, 1976.6], [-3907.2, 1978.8], [-3965.6, 2010.2], [-3972.7, 2010.3]], deep: 34 };
+export const RODA_STEN = { line: [[-3908.3, 1976.6], [-3907.2, 1978.8], [-3965.6, 2010.2], [-3972.7, 2010.3]], deep: 34, pier: [-3936, 1994.3] }; // pier: where it leaves the shore, build_city.py
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -57,7 +57,8 @@ export default {
       const h = ctx.nearestRoad(x, z, DEEP + 8 + more, highway), beside = h && !h.seg.bridge && h.dist - h.seg.width / 2;
       return h && !h.seg.bridge && beside > MOWN - more && beside < DEEP + more && (more || terrain.pavedAt(x, z) < 0.35) ? 0.55 : 0;
     };
-    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !onTrack(x, z) && !ctx.nearestRoad(x, z, 12, high)
+    const parked = (x, z) => ctx.baysAt && [-0.4, 0.4].some((d) => ctx.baysAt(x + d, z + d) || ctx.baysAt(x + d, z - d)); // car parks, traffic/parked.js
+    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !parked(x, z) && !onTrack(x, z) && !ctx.nearestRoad(x, z, 12, high)
       && !(ctx.nearestRoad(x, z, 13.1) && WIDTHS.some(([w, like]) => ctx.nearestRoad(x, z, w / 2 + CLEAR, like)));
     const tuftsIn = (bx, bz) => {
       const out = [], n = Math.round(BLOCK / STEP);
@@ -72,10 +73,12 @@ export default {
       return out;
     };
 
+    let bays = ctx.baysAt;
     const at = new THREE.Vector2(Infinity, 0), blocks = new Map(), to = level.reach + MOVE;
     const m = new THREE.Matrix4(), pos = new THREE.Vector3(), size = new THREE.Vector3(), turn = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), colour = new THREE.Color();
     ctx.onUpdate((dt) => {
       if (!terrain.woodAt || !ctx.trees) return;
+      if (bays !== ctx.baysAt) { bays = ctx.baysAt; blocks.clear(); at.x = Infinity; } // the car parks are laid out later
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { mesh.visible = false; at.x = Infinity; return; }
       if (Math.hypot(x - at.x, z - at.y) < MOVE) return;

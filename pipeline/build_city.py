@@ -17,7 +17,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import clear_doorsteps, future_roads, pack, path_surfaces, road_ends, road_widths, separate_tracks, street_access
+import car_parks, clear_doorsteps, future_roads, pack, path_surfaces, road_ends, road_widths, separate_tracks, street_access
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -51,6 +51,10 @@ def rings(poly):
     if len(ext) < 3:
         return None
     return [dm(ext)] + [dm(list(r.coords)[:-1]) for r in poly.interiors if len(r.coords) > 3]
+
+
+# The low wooden pier at Röda Sten where people fish, which the map lacks; length and place are guessed from a photo. dm, x and y.
+FISHING_PIER = [{"t": "road", "c": "path", "p": p} for p in ([-39317, -20022, -39474, -19732], [-39536, -19765, -39474, -19732, -39412, -19699])]
 
 
 def rough_shore(area):
@@ -246,6 +250,8 @@ def roads(raw, blds):
             s["bs"] = [round(v * k) for span in on_bridge for v in span]
     road_widths.fix(segs)
     path_surfaces.fix(segs, raws)
+    car_parks.fix(segs, [(r, proj_geom(wkb.loads(r["geometry"])))
+                         for r in pq.read_table(raw / "infrastructure.parquet", columns=["class", "geometry"]).to_pylist()])
     road_ends.fix(segs)
     return segs
 
@@ -281,7 +287,7 @@ def main(raw, out):
 
     # ---------------- roads, paths, rail
     segs = roads(raw, blds)
-    write(out / "roads.json", {"segments": segs})
+    write(out / "roads.json", {"segments": segs + FISHING_PIER})
 
     # ---------------- water + land use (parks, grass, plazas...)
     water = []

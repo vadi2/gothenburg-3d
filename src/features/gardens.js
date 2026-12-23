@@ -1,8 +1,8 @@
-// Paths, letterboxes, tables, trampolines and flagpoles in the gardens of villas. Where: src/yards/gardens.js, worked out together with
+// Paths, letterboxes, tables, trampolines, flagpoles, sheds and greenhouses in the gardens of villas. Where: src/yards/gardens.js, worked out together with
 // the hedges by yards.js, which hands them over in ctx.gardenThings. What they look like: src/yards/garden-models.js.
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
-import { slabs, tracks, gate, letterbox, table, trampoline, flagpole } from '../yards/garden-models.js';
+import { slabs, tracks, gate, letterbox, table, trampoline, flagpole, toolShed, shedTrim, greenhouse, panes, collars, dryer } from '../yards/garden-models.js';
 import { PAINT } from '../yards/plot-models.js';
 
 const STEP = 6, MAX_ABOVE = 160; // m
@@ -17,6 +17,12 @@ const SORTS = {
   table: [table, 110, 50, [[0.33, 0.2, 0.11], [0.26, 0.23, 0.19], [0.75, 0.75, 0.72], [0.12, 0.08, 0.055]], [[-0.4, 0, 0.4, 0, 0.75]]],
   trampoline: [trampoline, 160, 30, [[0.03, 0.12, 0.42], [0.04, 0.24, 0.1], [0.03, 0.12, 0.42]], [[0, 0, 0, 0, 1.8]]],
   flagpole: [flagpole, 420, 40, [[1, 1, 1]], [[0, 0, 0, 0, 0.12]]],
+  shed: [toolShed, 190, 50, [[0.24, 0.035, 0.025], [0.24, 0.035, 0.025], [0.24, 0.035, 0.025], [0.34, 0.31, 0.25], [0.12, 0.13, 0.13], [0.42, 0.36, 0.2]], [[-0.6, 0, 0.6, 0, 0.8]]],
+  trim: [shedTrim, 190, 50, [[1, 1, 1]]],
+  greenhouse: [greenhouse, 130, 20, [[1, 1, 1]], [[0, -0.5, 0, 0.5, 0.9]]],
+  panes: [panes, 160, 20, [[1, 1, 1]]],
+  collars: [collars, 90, 30, [[1, 1, 1]], [[-1.15, 0, 1.15, 0, 0.55]]],
+  dryer: [dryer, 90, 30, [[1, 1, 1]], [[0, 0, 0, 0, 0.12]]],
 };
 
 export default {
@@ -26,24 +32,25 @@ export default {
     const { THREE, scene, camera, terrain } = ctx, scale = ctx.quality === 'cinematic' ? 1.8 : 1;
     if (!terrain) return;
     const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const glass = new THREE.MeshLambertMaterial({ vertexColors: true, color: '#cfe0e2', transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide });
     const ground = new THREE.Group();
     ground.renderOrder = 2.55; // after the parks, before the grass
     scene.add(ground);
-    ctx.prepare(likeMesh(material));
+    for (const m of [material, glass]) ctx.prepare(likeMesh(m));
     ctx.sky?.onChange?.((sky) => material.color.setScalar(sky.rain ? 0.72 : 1));
 
     const groups = [], m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), nor = [0, 1, 0];
     function* prepare() {
       const { gate: gates } = ctx.gardenThings;
-      Object.assign(ctx.gardenThings, { gate: gates.filter((g) => !g.ajar), ajar: gates.filter((g) => g.ajar) });
+      Object.assign(ctx.gardenThings, { gate: gates.filter((g) => !g.ajar), ajar: gates.filter((g) => g.ajar), trim: ctx.gardenThings.shed, panes: ctx.gardenThings.greenhouse });
       for (const sort in SORTS) {
         const [shape, reach, most, paints, parts] = SORTS[sort], items = ctx.gardenThings[sort];
         if (!items.length) continue;
-        const room = Math.min(items.length, Math.ceil(most * scale ** 2)), mesh = new THREE.InstancedMesh(shape(THREE), material, room), grid = new Grid(32);
+        const room = Math.min(items.length, Math.ceil(most * scale ** 2)), mesh = new THREE.InstancedMesh(shape(THREE), sort === 'panes' ? glass : material, room), grid = new Grid(32);
         mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room), 3);
         for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
         const flat = sort === 'path' || sort === 'drive'; // the name tells terrain-grass.js that no grass grows there
-        Object.assign(mesh, { name: flat ? 'tree-beds' : `garden-${sort}`, count: 0, visible: false, frustumCulled: false, castShadow: !flat, receiveShadow: true });
+        Object.assign(mesh, { name: flat ? 'tree-beds' : `garden-${sort}`, count: 0, visible: false, frustumCulled: false, castShadow: !flat && sort !== 'panes', receiveShadow: true });
         mesh.userData.noTile = true;
         (flat ? ground : scene).add(mesh);
         for (const it of items) grid.insert(it, it.x, it.z, it.x, it.z);
@@ -57,7 +64,7 @@ export default {
       const s = Math.sin(it.rot), c = Math.cos(it.rot), y = ctx.heightAt(it.x, it.z), long = it.len ?? 1;
       let slope = () => 0;
       if (flat) { terrain.normalAt(it.x, it.z, nor, 0); slope = (a, b) => -(nor[0] * a + nor[2] * b) / nor[1]; }
-      return Float32Array.from(m.makeBasis(X.set(c, slope(c, -s), -s), Y.set(0, 1, 0), Z.set(s * long, slope(s, c) * long, c * long)).setPosition(it.x, y + (flat ? 0.008 : 0), it.z).elements);
+      return Float32Array.from(m.makeBasis(X.set(c, slope(c, -s), -s), Y.set(0, 1, 0), Z.set(s * long, slope(s, c) * long, c * long)).setPosition(it.x, y + (flat ? 0.008 : it.up ?? 0), it.z).elements);
     }
 
     let job = null, ready = false, atX = Infinity, atZ = 0;

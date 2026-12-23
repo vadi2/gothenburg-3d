@@ -67,7 +67,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     const b = buildings[i], last = buildings.pop(); // houses take their colour from their place in the list, so keep the rest in order
     if (last !== b) buildings[i] = last;
     const ring = flatToXZArray(b.r[0]);
-    if (solid) ctx.addCollider(ring, 'building', b);
+    if (solid) { ctx.addCollider(ring, 'building', b); (ctx.modelled ??= []).push(b); } // modelled: walls that are no longer in the list, for the trees
     taken.set(ring, b);
     return ring;
   };
@@ -183,6 +183,7 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
         vec2 alongX = dFdx(vSurf), alongY = dFdy(vSurf);
         int photoKind = photoOn > 0.0 ? photoOf(diffuseColor.rgb) : -1;
         if (photoKind >= 0) { sPhoto = photoPick(photoKind, vSurf, alongX, alongY); sPhoto.tilt *= photoOn; }
+        if (abs(vKind - 13.0) < 0.5) sFacing = dot(normalize(vNormal), normalize(vViewPosition));
         diffuseColor.rgb = surface(diffuseColor.rgb);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
@@ -225,6 +226,7 @@ const SURFACE_PARS = /* glsl */ `
 uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
 varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom;
 Photo sPhoto = PHOTO_NONE;
+float sFacing = 1.0; // of a water jet: 1 in its middle, 0 at its rim
 int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
   return k == 1 ? (c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
@@ -281,10 +283,23 @@ float paneMirror(vec3 v, vec3 n) { return 0.26 + 0.05 * sin(vPane * 7.0) + 0.7 *
 vec3 drawn(vec3 c) {
   int k = int(vKind + 0.5);
   if (k == 13) { // jets break up into drops on their way: outward (0), inward (1) or straight down (2)
-    float r = length(vSpot.xz), run = vPane < 1.5 ? (vPane < 0.5 ? r : -r) * 13.0 - uClock * 22.0 : vSpot.y * 8.0 + uClock * 40.0;
-    if (sNoise(vec2(vPane < 1.5 ? atan(vSpot.z, vSpot.x) * 40.0 : vSpot.x * 23.0 + 90.0, run)) > (vPane < 0.5 ? mix(0.72, 0.38, smoothstep(1.6, 4.4, r)) : vPane < 1.5 ? mix(0.38, 0.72, smoothstep(2.5, 4.0, r)) : 0.42)) discard;
+    // Water in the air moves level at an even speed, so the drops are counted along the ground; \`steep\` keeps them from stretching where it falls.
+    float r = length(vSpot.xz), gone = vPane < 0.5 ? (r - 1.05) / 3.85 : clamp((4.2 - r) / 1.9, 0.0, 1.0), rate = vPane < 1.5 ? 7.5 : 4.5;
+    float steep = vPane < 1.5 ? length(vec2(1.0, vPane < 0.5 ? 1.35 - 2.78 * gone : 0.8 - 2.2 * gone)) : 1.0;
+    float run = vPane < 1.5 ? (vPane < 0.5 ? r : -r) * rate - uClock * 13.0 + 3.0 * floor(atan(vSpot.z, vSpot.x) * 1.9099 + 0.5 * vPane) : vSpot.y * rate + uClock * 22.0 + 2.5 * sin(vSpot.x * 7.0);
+    float drop = floor(run), size = 0.55 + 0.45 * sHash(vec2(drop + 300.0, 7.0)), torn = vPane < 1.5 ? smoothstep(0.05, 0.6, gone) : 1.0;
+    float along = (fract(run) - 0.5 - 0.3 * torn * (sHash(vec2(drop + 300.0, 31.0)) - 0.5)) / rate * steep, reach = mix(0.62 / rate * steep, 0.075 * size, torn);
+    if (along * along / (reach * reach) + (1.0 - sFacing * sFacing) / mix(1.0, size, torn) > 1.0) discard;
   }
   if (k == 0 || (k > 8 && k < 16)) return c;
+  if (k == 20 && vPane > 0.5) { // kind 52: rows of stadium seats, 0.5 m apart; blue ones mixed with pale blue and green, a few orange in threes
+    vec2 q = vSurf / vec2(0.5, 0.85), pq = fwidth(q);
+    float near = 1.0 - smoothstep(0.25, 0.9, max(pq.x, pq.y)), h = sHash(floor(q) + 17.0), blue = step(c.g, c.b);
+    vec3 one = mix(c * (0.8 + 0.4 * h), h < 0.36 ? vec3(0.15, 0.29, 0.35) : h < 0.68 ? c : vec3(0.05, 0.16, 0.15), blue);
+    if (blue > 0.5 && sHash(floor(vec2(q.x / 3.0, q.y)) + 5.0) > 0.955) one = vec3(0.45, 0.1, 0.05);
+    one *= 1.0 - 0.6 * max(sLine(q.y, 1.0, 0.3, pq.y), 0.5 * sLine(q.x, 1.0, 0.14, pq.x));
+    return mix(mix(c * 0.8, vec3(0.075, 0.16, 0.2), blue) * (0.92 + 0.16 * sNoise(vSurf * 0.7)), one, near);
+  }
   if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // the wheel's cabins: gloss paint, grubby at the bottom
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   if (k == 1) { // hard-burnt bricks: some courses hold many, others hardly any; from afar only the average is left
@@ -371,7 +386,7 @@ vec2 surfaceFinish(inout vec3 c) {
   if (k == 12) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0), 0.75);
   if (k == 5) return vec2((0.5 + 0.25 * sNoise(vSurf * vec2(2.0, 0.4))) * wet, 0.25);
   if (k == 11) return vec2(1.0, 0.0); // wetLook() does the mirroring
-  if (k == 20) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0 + 40.0), 0.0);
+  if (k == 20) return vPane > 0.5 ? vec2(0.55, 0.0) : vec2(0.28 + 0.12 * sNoise(vSurf * 3.0 + 40.0), 0.0);
   if (k == 7 || k == 10) return vec2(0.55 * wet, 0.0);
   if (k == 3 || k == 4) return vec2(0.8 * wet, 0.0);
   if (k == 2 || k == 8 || k == 19) return vec2((k == 2 && vPane > 1.5 ? 0.6 : 0.88) * wet, 0.0);

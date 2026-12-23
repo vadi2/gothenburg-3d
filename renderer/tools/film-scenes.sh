@@ -12,6 +12,8 @@ python3 tools/place.py 640,953 .61,.79 < shots/valand-film-street.txt > shots/va
 python3 tools/place.py -561,976 .9965,.083 < shots/haga-street.txt > shots/haga-extras.txt
 "$build/gbg-compile" scenes/haga scenes/haga-film.gscn --season winter --detail 80 --mid 200 --reach 600 --focus -687,951,-561,976,-430,987 \
   --people assets/people --extras shots/haga-extras.txt --moving 10 --crowd 0
+"$build/gbg-compile" scenes/haga scenes/haga-snow-film.gscn --season winter --detail 40 --mid 100 --reach 600 --focus -687,951,-561,976,-430,987 \
+  --people assets/people --extras shots/haga-extras.txt --moving 12 --crowd 0 --snow .055
 mkdir -p scenes/film
 for f in shots/film/*.txt; do
   case "$f" in *harbour*|*sunset*|*mist*) dump=scenes/harbour ;; *haga*) dump=scenes/haga ;; *) dump=scenes/avenyn ;; esac

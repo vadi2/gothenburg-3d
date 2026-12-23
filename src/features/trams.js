@@ -15,6 +15,7 @@ import { DM, buildRibbons, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, OLD_LAMPS, OLD_TAILS, oldFace } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
+import { createBoarding } from './trams/boarding.js';
 
 const COUNT = 36;
 const CARS = 3, PITCH = 10, LENGTH = CARS * PITCH; // three 10 m modules
@@ -121,12 +122,15 @@ export default {
     const mtx = new THREE.Matrix4(), seat = new THREE.Matrix4(), hidden = new THREE.Matrix4().makeScale(0, 0, 0);
     const ax = new THREE.Vector3(), ay = new THREE.Vector3(), az = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), gaze = new THREE.Vector3();
     let clock = 0;
+    const boarded = (t) => t.riders || (t.riders = boardPassengers(THREE, model, t.id));
+    const boarding = createBoarding(ctx, { model, trams, boarded, rand: rng(1902) }); // not `rand`: who gets off must not change how the trams run
     for (const t of trams) pose(t);
     flush();
 
     ctx.onUpdate((dt) => {
       clock += dt;
       for (const t of trams) drive(t, dt);
+      boarding.update(dt);
       flush();
       if (ctx.mode === 'ride') pushBikeOut();
     });
@@ -294,11 +298,11 @@ export default {
       found.sort((a, b) => a[0] - b[0]);
       found.length = Math.min(found.length, NEAR_TRAMS);
       const same = found.length === nearTrams.length && found.every(([, t]) => nearTrams.includes(t));
-      if (!same) {
+      if (!same || boarding.changed) {
         nearTrams.length = 0;
         for (const [, t] of found) nearTrams.push(t);
         let n = 0;
-        for (const t of nearTrams) for (const p of t.riders || (t.riders = boardPassengers(THREE, model, t.id))) {
+        for (const t of nearTrams) for (const p of boarded(t)) {
           for (const k in RIDER) riderBody.attributes[RIDER[k]].array.set(p[k], 4 * n);
           n++;
         }
@@ -323,7 +327,7 @@ export default {
         }
         for (const p of t.riders) {
           meshes[p.module].getMatrixAt(t.slot, mtx);
-          seat.makeRotationY(p.yaw).scale(ax.setScalar(p.size)).setPosition(p.x, model.floor + 0.02, p.z);
+          seat.makeRotationY(p.yaw).scale(ax.set(p.size * (p.girth ?? 1), p.size, p.size)).setPosition(p.x, model.floor + 0.02, p.z);
           riders.setMatrixAt(n++, mtx.multiply(seat));
         }
       });

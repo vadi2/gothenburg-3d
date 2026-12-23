@@ -3,9 +3,16 @@
 // wall and the strip where people walk, and are solid for the bike and for people.
 import { hash01 } from '../../core/geo.js';
 
-const STREETS = new Set(['Kungsportsavenyen']);
+// Streets where people eat outside: the share of the places with a terrace of their own, the share of those under a glass-sided
+// roof (the rest have parasols or low screens), and how far they may come out from the wall.
+const SOME = { share: 0.5, glass: 0.12, most: 3.2 }, FEW = { share: 0.3, glass: 0, most: 2.9 };
+const STREETS = new Map([
+  ['Kungsportsavenyen', { share: 0.85, glass: 0.55, most: 4.4 }],
+  ...['Linnégatan', 'Vasagatan', 'Viktoriagatan', 'Södra Hamngatan', 'Norra Hamngatan', 'Magasinsgatan', 'Järntorget', 'Mariaplan'].map((n) => [n, SOME]),
+  ...['Östra Hamngatan', 'Västra Hamngatan', 'Karl Johansgatan', 'Första Långgatan', 'Storgatan', 'Teatergatan', 'Rosenlundsgatan', 'Södra Vägen', 'Prinsgatan', 'Nordhemsgatan', 'Övre Husargatan', 'Nordenskiöldsgatan'].map((n) => [n, FEW]),
+]);
 const EATING = new Set(['restaurang', 'bar', 'kafe', 'snabbmat', 'hotell']);
-const LEAST = 2.3, MOST = 4.4;                   // metres out from the wall
+const LEAST = 2.3;                               // metres out from the wall, at the very least
 const WALKWAY = 1.7;                             // kept free on each side of the line people walk along
 const CLOTH = 1, WOOD = 2, BOARD = 3, METAL = 4; // surfaces, as in shops.js
 export const GLASS = 0, SCREENS = 1, PARASOLS = 2;
@@ -20,21 +27,29 @@ const SEATS = ['#26282a', '#6b4a2e', '#a67c48', '#d8d2c4', '#54585a'];
 export function* planTerraces(ctx, shops, mapped) {
   const along = [];
   for (const s of shops) {
-    if (EATING.has(s.type) && s.w >= 4 && s.drop <= 0.7 && ctx.nearestRoad(s.x + s.nx * 8, s.z + s.nz * 8, 14, (g) => STREETS.has(g.name))) along.push(s);
+    const road = EATING.has(s.type) && s.w >= 4 && s.drop <= 0.7 && !s.dry && ctx.nearestRoad(s.x + s.nx * 8, s.z + s.nz * 8, 14, (g) => STREETS.has(g.name));
+    if (road) along.push([s, STREETS.get(road.seg.name)]);
     yield;
   }
-  const xs = along.map((s) => s.x), zs = along.map((s) => s.z), x0 = Math.min(...xs) - 9, x1 = Math.max(...xs) + 9, z0 = Math.min(...zs) - 9, z1 = Math.max(...zs) + 9, trees = [];
-  for (const p of Object.values(mapped || {})) for (let i = 0; i < p.length; i += 2) {
-    const x = p[i] / 10, z = -p[i + 1] / 10;
-    if (x > x0 && x < x1 && z > z0 && z < z1) trees.push([x, z]);
+  const near = new Set(), trees = new Map(), key = (x, z) => Math.floor(x / 10) + ',' + Math.floor(z / 10); // the trees round each of them
+  for (const [s] of along) for (const i of [-10, 0, 10]) for (const j of [-10, 0, 10]) near.add(key(s.x + i, s.z + j));
+  for (const p of Object.values(mapped || {})) {
+    for (let i = 0; i < p.length; i += 2) {
+      const x = p[i] / 10, z = -p[i + 1] / 10, k = key(x, z);
+      if (near.has(k)) trees.has(k) ? trees.get(k).push([x, z]) : trees.set(k, [[x, z]]);
+      if (i % 8000 === 7998) yield;
+    }
   }
   yield;
-  for (const s of along) { plan(ctx, s, trees); yield; }
+  for (const [s, street] of along) {
+    plan(ctx, s, street, [-10, 0, 10].flatMap((i) => [-10, 0, 10].flatMap((j) => trees.get(key(s.x + i, s.z + j)) || [])));
+    yield;
+  }
 }
 
-function plan(ctx, s, trees) {
+function plan(ctx, s, street, trees) {
   const h = (k) => hash01('terrace' + k + s.seed);
-  if (h('any') > 0.85) return;
+  if (h('any') > street.share) return;
   const hw = s.w / 2 - 0.05, at = (u, d) => [s.x + s.nz * u + s.nx * d, s.z - s.nx * u + s.nz * d];
   const free = (d) => [-hw, -hw / 2, 0, hw / 2, hw].every((u) => {
     const [x, z] = at(u, d);
@@ -46,7 +61,7 @@ function plan(ctx, s, trees) {
     const [x, z] = at(u, d), r = ctx.nearestRoad(x, z, 16, (g) => g.level >= 0);
     return !r || r.dist > (r.seg.cls === 'footway' || r.seg.cls === 'path' ? WALKWAY : (r.seg.width || 4) / 2 + 2);
   });
-  let depth = 0, most = MOST;
+  let depth = 0, most = street.most;
   for (const [x, z] of trees) {
     const u = (x - s.x) * s.nz - (z - s.z) * s.nx, d = (x - s.x) * s.nx + (z - s.z) * s.nz;
     if (Math.abs(u) < hw + 0.6 && d > -1) most = Math.min(most, d - 0.8);
@@ -62,7 +77,7 @@ function plan(ctx, s, trees) {
   if (p && Math.abs((p.x - s.x) * s.nz - (p.z - s.z) * s.nx) < hw + 2 && Math.abs((p.x - s.x) * s.nx + (p.z - s.z) * s.nz) < depth + 2) return; // the rider stands there
   ctx.addCollider(ring, 'terrace', s);
   const k = h('kind');
-  s.terrace = { depth, floor: Math.max(0.1, high + 0.06), low, kind: s.type === 'bar' ? (k < 0.55 ? PARASOLS : SCREENS) : k < 0.55 ? GLASS : k < 0.78 ? SCREENS : PARASOLS };
+  s.terrace = { depth, floor: Math.max(0.1, high + 0.06), low, kind: k < (s.type === 'bar' ? 0 : street.glass) ? GLASS : k < 0.78 && s.type !== 'bar' || k > 0.55 && s.type === 'bar' ? SCREENS : PARASOLS };
 }
 
 const opening = (hw, door) => { const gate = Math.max(0.75 - hw, Math.min(hw - 0.75, door)); return [gate - 0.6, gate + 0.6]; };
