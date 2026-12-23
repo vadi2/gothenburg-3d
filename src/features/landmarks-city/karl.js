@@ -41,10 +41,10 @@ export function buildKarl(THREE, p, drop) {
   };
   TREADS.forEach(([w, l, y], i) => {
     const under = i ? TREADS[i - 1][2] - 0.02 : -drop - 0.4;
-    skin([[w, l, under], [w, l, y - 0.02]], 0.3, 0.14, i === 3 ? C.granite : C.step); skin([[w, l, y - 0.02], [w - 0.02, l - 0.02, y]], 0.3, 0.14, C.step); lid(w - 0.02, l - 0.02, y, 0.3, 0.14, C.step);
+    skin([[w, l, under], [w, l, y - 0.02]], 0.3, 0.14, C.step); skin([[w, l, y - 0.02], [w - 0.02, l - 0.02, y]], 0.3, 0.14, C.step); lid(w - 0.02, l - 0.02, y, 0.3, 0.14, C.step);
   });
   for (const a of [-1, 1]) for (const b of [-1, 1]) { // piers of granite at the corners, down to the second step
-    const g = new THREE.BoxGeometry(0.8, STONE - 0.4, 0.8); p.add(g, C.granite, new THREE.Matrix4().makeTranslation(a * 1.29, STONE / 2 + 0.2, b * 2.13));
+    const g = new THREE.BoxGeometry(0.8, STONE - 0.4, 0.8); p.add(g, C.step, new THREE.Matrix4().makeTranslation(a * 1.29, STONE / 2 + 0.2, b * 2.13));
   }
   PROFILE.forEach((rows, i) => skin(rows, 0.2, 0.07, i === 4 || i === 6 ? RELIEF : GREEN, STONE));
   for (const [i, j] of [[0, 1], [2, 0], [5, 3], [7, 0], [9, 1]]) { const [w, l, y] = PROFILE[i][j]; if (i !== 0) lid(w, l, STONE + y, 0.2, 0.07, i === 2 ? DARK : GREEN); }
