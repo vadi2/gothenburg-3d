@@ -1,6 +1,7 @@
 // Canvas textures for the shops: one with 152 name signs, icons, chalk boards and awning stripes, so everything outside
 // the glass is one material, and one with the 28 rooms behind it.
 import { rng } from '../../core/geo.js';
+import { uploadCanvas } from '../../core/upload-canvas.js';
 import { TYPES } from './catalog.js';
 import { shaded } from './shade.js';
 
@@ -105,14 +106,10 @@ export function* buildAtlas(THREE, renderer, sharp = false) {
     }));
   }
 
-  const upload = (canvas) => {
-    const x = new THREE.CanvasTexture(canvas);
-    x.colorSpace = THREE.SRGBColorSpace;
-    x.premultiplyAlpha = true; // only the window displays have see-through parts
-    x.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-    return x;
-  };
-  const texture = upload(canvas), rooms = upload(own), vacant = upload(empty);
+  const settings = { colorSpace: THREE.SRGBColorSpace, anisotropy: Math.min(4, renderer.capabilities.getMaxAnisotropy()),
+    premultiplyAlpha: true }; // only the window displays have see-through parts
+  const upload = (drawing) => uploadCanvas(THREE, renderer, drawing, settings);
+  const texture = yield* upload(canvas), rooms = yield* upload(own), vacant = yield* upload(empty);
   return { texture, rooms, vacant, fronts, signs, icons, boards, stripes, cards, white: [wm[0], wm[1], wm[0], wm[1]] };
 }
 

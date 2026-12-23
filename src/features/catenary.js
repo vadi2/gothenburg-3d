@@ -68,7 +68,7 @@ function* build(ctx) {
       if (!tr.inTunnel(tr.len + l / 2)) trackGrid.insert({ tr, ax, az, bx, bz, l, s0: tr.len }, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
       cum.push(tr.len += l);
     }
-    tracks.push(tr);
+    if (tracks.push(tr) % 100 === 0) yield;
   }
 
   function nearestTrack(x, z, r) {
@@ -193,12 +193,15 @@ function* build(ctx) {
     const r = inLane(m.x, m.z, 0.3);
     if (!r) return true;
     const nx = Math.cos(r.dir), nz = -Math.sin(r.dir);
-    for (let d = 0.2; d <= 12; d += 0.2) for (const k of [d, -d]) {
-      const x = m.x + nx * k, z = m.z + nz * k;
-      if (inLane(x, z, -0.4) || nearestTrack(x, z, MAST_CLEAR) || ctx.blockedAt(x, z) || afloat(x, z)) continue;
+    const move = (dx, dz) => {
+      const x = m.x + dx, z = m.z + dz;
+      if (inLane(x, z, -0.4) || nearestTrack(x, z, MAST_CLEAR) || ctx.blockedAt(x, z) || afloat(x, z)) return false;
       m.x = x; m.z = z; offLane++;
       return true;
-    }
+    };
+    for (let d = 0.2; d <= 12; d += 0.2) if (move(nx * d, nz * d) || move(-nx * d, -nz * d)) return true;
+    // At a crossing the kerb is not straight across the street: the nearest corner, whichever way it lies.
+    for (let d = 1; d <= 12; d += 0.5) for (let a = 0; a < 24; a++) if (move(Math.cos(a * Math.PI / 12) * d, Math.sin(a * Math.PI / 12) * d)) return true;
     const t = nearestTrack(m.x, m.z, 5);
     return !!t && !crossing(m.x, m.z, t.dx, t.dz) && !!nearestTrack(2 * m.x - t.x, 2 * m.z - t.z, 1.5);
   }
@@ -253,7 +256,9 @@ function* build(ctx) {
   // ---------- Fill stretches with no mapped mast
   const { furniture } = ctx;
   while (furniture && furniture.placed === undefined) yield true; // the new masts look for a spot clear of lamps and benches
-  const vacant = (x, z) => furniture?.room?.fits({ x, z }, MAST, furniture.placed) ?? true;
+  const bins = new Grid(10), bin = points.waste_basket || []; // they come later, up to 2 m from where the map has them
+  for (let i = 0; i < bin.length; i += 2) { const o = { x: bin[i] / 10, z: -bin[i + 1] / 10 }; bins.insert(o, o.x, o.z, o.x, o.z); }
+  const vacant = (x, z) => (furniture?.room?.fits({ x, z }, MAST, furniture.placed) ?? true) && !bins.near(x, z, 2.5).some((o) => Math.hypot(o.x - x, o.z - z) < 2.5);
   const drivable = (s) => !FOOT.has(s.cls);
   /** Distance along n to a free spot for a generated mast (off the carriageway, clear of every track), or null. */
   function mastSpot(x, z, nx, nz, max) {
@@ -275,6 +280,7 @@ function* build(ctx) {
       if (ctx.blockedAt(px, pz) || nearestTrack(px, pz, 1.7) || crossing(px, pz, -nz, nx) || !vacant(px, pz)) continue;
       const t = nearestTrack(px, pz, 5); // among several, as where lines part
       if (t && crossing(px, pz, t.dx, t.dz)) continue;
+      if (d > 2.6 && inLane(px, pz, 0.3)) continue; // tracks this far apart have a lane between them
       addMast(px, pz);
       for (const e of [1, -1]) arm(px, pz, e * nx, e * nz, crossings(px, pz, e * nx, e * nz, d + 0.5));
       return true;

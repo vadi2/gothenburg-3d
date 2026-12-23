@@ -88,6 +88,7 @@ function* plan(ctx, segments, landuse, pick) {
       for (const [ax, az, bx, bz] of paths.at(px, pz)) if (distSqToSegment(px, pz, ax, az, bx, bz) < PATH_HALF ** 2) return false;
       if (ctx.blockedAt(px, pz)) return false;
     }
+    for (const u of [DEEP / 4, DEEP * 3 / 4]) for (const w of [-1, 1]) if (ctx.blockedAt(x + nx * u - nz * w * BAY / 2, z + nz * u + nx * w * BAY / 2)) return false; // a railing slips between the corners
     for (const ring of lawns.at(cx, cz)) if (pointInRing(cx, cz, ring)) return false;
     for (const t of trees.at(cx, cz)) if (Math.abs((t.x - cx) * nx + (t.z - cz) * nz) < DEEP / 2 + 0.4 && Math.abs((t.x - cx) * nz - (t.z - cz) * nx) < BAY / 2 + 0.4) return false;
     for (const u of [0.6, 1.35, 2.1, 2.85, 3.6, 4.35]) for (const w of [-0.7, 0, 0.7]) if (solid(x + nx * u - nz * w, z + nz * u + nx * w)) return false;

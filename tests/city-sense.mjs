@@ -15,12 +15,12 @@ import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense
 const LIMITS = {
   'thing inside another': 18, 'post in a guard rail': 9, 'thing on a track': 0, 'masts side by side': 2,
   'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
-  'street ends in nothing': 1, 'landmark without its building': 0, 'street through a house': 0,
+  'street ends in nothing': 1, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
-  'low bridge over a street': 9, 'street without a surface': 2, // decks a little wider than drawn
-  'track without rails': 0, 'street under the ground': 1, // a bridge end
+  'low bridge over a street': 2, 'street without a surface': 0,
+  'track without rails': 0, 'street under the ground': 0,
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 132, // narrow streets without a pavement
@@ -196,6 +196,34 @@ try {
       }
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
     }
+    // Two hand-built models of the same house: their roofs cover the same ground. Seen from above, metre by metre.
+    const roofs = [];
+    for (const name of ['landmarks-city', 'landmarks-buildings']) for (const m of ctx.scene.getObjectByName(name)?.children ?? []) {
+      const pos = m.geometry?.attributes.position, index = m.geometry?.index;
+      if (!pos || !m.name) continue;
+      m.updateWorldMatrix(true, false);
+      const e = m.matrixWorld.elements, cells = new Set(), v = [0, 0, 0, 0, 0, 0];
+      for (let t = 0, n = index ? index.count : pos.count; t + 2 < n; t += 3) {
+        let low = Infinity;
+        for (let k = 0; k < 3; k++) {
+          const i = index ? index.getX(t + k) : t + k, x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+          low = Math.min(low, y); v[2 * k] = e[0] * x + e[4] * y + e[8] * z + e[12]; v[2 * k + 1] = e[2] * x + e[6] * y + e[10] * z + e[14];
+        }
+        const [ax, az, bx, bz, cx, cz] = v, area = (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
+        if (low < 3 || Math.abs(area) < 0.02) continue;
+        for (let x = Math.ceil(Math.min(ax, bx, cx)); x <= Math.max(ax, bx, cx); x++) for (let z = Math.ceil(Math.min(az, bz, cz)); z <= Math.max(az, bz, cz); z++) {
+          const p = ((bx - x) * (cz - z) - (bz - z) * (cx - x)) / area, q = ((cx - x) * (az - z) - (cz - z) * (ax - x)) / area;
+          if (p >= 0 && q >= 0 && p + q <= 1) cells.add((x + 20000) * 40000 + z + 20000);
+        }
+      }
+      if (cells.size > 20) roofs.push([m.name, cells, m.position.x, m.position.z]);
+    }
+    for (const [i, [a, A]] of roofs.entries()) for (const [b, B, x, z] of roofs.slice(i + 1)) {
+      let both = 0;
+      for (const c of A.size < B.size ? A : B) if ((A.size < B.size ? B : A).has(c)) both++;
+      if (both > 0.2 * Math.min(A.size, B.size)) list.push(['two landmarks on one spot', x, z, `${a} / ${b}, ${both} m2`]);
+    }
+    kinds.landmarks = roofs.length;
     ctx.placing = false;
     // Every street and track is drawn: look straight down on the ground, streets, decks and rails every 5 m along each line.
     const CELL = 4, cells = new Map(), lookAt = [], id = (a, b) => a * 100003 + b;
