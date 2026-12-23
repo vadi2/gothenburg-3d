@@ -40,6 +40,11 @@ int main() {
     Scene s; s.materials.resize(1); s.materials[0].rough = 1; s.materials[0].spec = 0; for (auto& p : {std::array<float, 3>{-50, -1, -50}, {50, -1, -50}, {50, -1, 50}, {-50, -1, 50}}) s.verts.push_back({{p[0], p[1], p[2]}, packNormal(0, 1, 0), 0, 0xffffffff}); s.index = {0, 2, 1, 0, 3, 2}; s.triMat = {0, 0}; s.meshes = {{0, 2}}; Instance i{}; i.m[0] = i.m[5] = i.m[10] = 1; s.instances = {i};
     Renderer r(g); r.setScene(s, 1); r.setTextures({}); Env e; e.w = 1024; e.h = 512; e.rgb.assign(1024 * 512 * 3, 1); r.setEnv(e); r.look.fog = 0; r.cam.eye[1] = 1; r.cam.at[1] = -.9f; r.cam.at[2] = -2; r.resize(32, 32); for (r.frame = 0; r.frame < 128; r.frame++) r.trace(0, 0, 32, 32, 1);
     auto raw = g.read(r.film, 32 * 32 * 64); auto* f = reinterpret_cast<const float*>(raw.data()); double m = 0; for (int k = 0; k < 1024; k++) m += f[k * 16 + 1] / f[k * 16 + 3] / 1024; CHECK(m > .74 && m < 1.0, "light from an even sky: %.3f of it comes back from a white floor (0.92 at most, less grime)", m);
+    // The same spot by the light of one lamp 5 m above it, against what the sky gave it: radiance x radius^2 / distance^2.
+    s.lights.push_back({{0, 4, -2}, .2f, {1000, 1000, 1000}, -1, {0, -1, 0}}); s.lights.push_back({{40, 4, -2}, .2f, {10, 10, 10}, -1, {0, -1, 0}}); r.cam.at[1] = -1; r.cam.focal = 600; double both[2] = {0, 0};
+    for (int lamp = 0; lamp < 2; lamp++) { r.setScene(s, 1); r.look.lightScale = float(lamp); if (lamp) { std::fill(e.rgb.begin(), e.rgb.end(), 0.f); r.setEnv(e); } r.resize(32, 32); for (r.frame = 0; r.frame < 128; r.frame++) r.trace(0, 0, 32, 32, 1);
+      auto px = g.read(r.film, 32 * 32 * 64); auto* q = reinterpret_cast<const float*>(px.data()); for (int k = 0; k < 1024; k++) both[lamp] += q[k * 16 + 1] / q[k * 16 + 3] / 1024; }
+    CHECK(std::fabs(both[1] / both[0] - 1.6) < .06, "one lamp lights the floor as it should: %.3f (1.6 by hand)", both[1] / both[0]);
   }
   { // The film must keep black black and be brighter for more light.
     std::vector<float> l(64 * 32 * 4); for (size_t i = 0; i < 64 * 32; i++) { float v = float(i % 64) / 63; for (int k = 0; k < 3; k++) l[i * 4 + size_t(k)] = v * v * 4; l[i * 4 + 3] = 1; }
