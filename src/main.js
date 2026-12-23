@@ -1,6 +1,7 @@
 // Entry point: renderer, feature loading, fly-over intro, game loop.
 // Features live in src/features/*.js and are discovered automatically — add a file, don't edit this one.
 import * as THREE from 'three';
+import './core/fast-bounds.js';
 import { createContext } from './core/context.js';
 import { createBike } from './bike/bike.js';
 import { keys, isGameKey } from './core/keys.js';
@@ -106,7 +107,7 @@ const compiled = new WeakSet();
 /** Compile shaders for meshes added since the last call, with the lights of the whole scene. */
 function compileNew() {
   const fresh = [];
-  scene.traverse((o) => { if (o.material && !compiled.has(o)) { compiled.add(o); fresh.push(o); } });
+  scene.traverse((o) => { if (o.material && !compiled.has(o)) { compiled.add(o); fresh.push(o); ctx.sky?.reflect(o.material); } });
   renderer.compile({ traverse: (fn) => fresh.forEach(fn), traverseVisible() {} }, camera, scene);
 }
 
@@ -131,6 +132,14 @@ async function boot() {
     }
     ctx.timings[`feature:${f.name}`] = Math.round(performance.now() - t);
   }
+  const tb = performance.now();
+  for (const [name, work] of ctx._background) {
+    try { await work; } catch (err) {
+      console.error(`[feature ${name}]`, err);
+      window.__game.errors.push(`${name}: ${err.message}`);
+    }
+  }
+  ctx.timings.background = Math.round(performance.now() - tb); // only the time spent waiting
   const tp = performance.now();
   optimiseScene(ctx);
   ctx.timings.perf = Math.round(performance.now() - tp);
@@ -142,6 +151,7 @@ async function boot() {
   window.__game.ready = true;
   document.getElementById('loading').classList.add('done');
   document.getElementById('hud').hidden = false;
+  ctx._startLater();
   console.info('[timings]', JSON.stringify(ctx.timings), '[stats]', JSON.stringify(ctx.stats));
 }
 

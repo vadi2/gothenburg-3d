@@ -7,8 +7,10 @@ import { createSites } from '../core/landmark-kit.js';
 import { facade } from './landmarks/facade.js';
 import oldTown from './landmarks/old-town.js';
 import station from './landmarks/station.js';
+import churches from './landmarks/churches.js';
+import parks from './landmarks/parks.js';
 
-const BUILDINGS = [...oldTown, ...station];
+const BUILDINGS = [...oldTown, ...station, ...churches, ...parks];
 
 export default {
   name: 'landmarks-buildings',
