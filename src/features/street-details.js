@@ -273,7 +273,7 @@ const NONE = 0, FULL = 1, DROPPED = 2, KERB_ONLY = 3;
 // state >> 2 = extra pavement steps needed to reach the wall behind it.
 const STEP_W = 1.8, MAX_STEPS = 3;
 const GRANITE = [0.7, 0.69, 0.66], PAVING = [0.74, 0.73, 0.7]; // tints of the pavement texture
-const SIDES = { haga: [0.78, 0.7, 0.6], dark: [0.62, 0.6, 0.58] }, GUTTER = [0.42, 0.4, 0.37]; // in streets of setts: up to the wall, and the long stones between
+const SIDES = { haga: [0.78, 0.7, 0.6], dark: [0.62, 0.6, 0.58] }, GUTTER = [0.6, 0.55, 0.48], SMOOTH = [0.7, 0.68, 0.65]; // in streets of setts: up to the wall, the gutter, and lines of slabs
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
@@ -355,17 +355,20 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
       quad(out, pt(A, d0, y0), pt(B, d0, y0), pt(B, d1, y1), pt(A, d1, y1), nrm, c, [u0, va, u0, vb, u1, vb, u1, va].map((q, i) => (i % 2 ? q : q / PAVE.size)));
     const UP = [0, 1, 0], stone = p.setts ? GUTTER : GRANITE, [k0, k1] = PAVE.kerb, [l0] = PAVE.setts;
     strip(hw, 0, hw, ky, [-nx, 0, -nz], stone, k0, k1);            // face towards the road
-    strip(hw, ky, back, ky, UP, stone, k0, k1);                    // kerbstones, 1 m each
+    if (p.setts) strip(hw, ky, back, ky, UP, stone, l0, l0 + KERB_W); // three straight rows of setts as a gutter
+    else strip(hw, ky, back, ky, UP, stone, k0, k1);               // kerbstones, 1 m each
     if (st === KERB_ONLY) { strip(back, ky, back, 0, [nx, 0, nz], GRANITE, k0, k1); return; }
     // Strips of stone side by side, d metres from the kerb.
-    const lay = (kind, from, to) => {
+    const lay = (kind, from, to, tint = p.setts ? SIDES[p.setts] : PAVING) => {
       const [u0, u1] = PAVE[kind], w = u1 - u0;
       for (let d = from, k = kind === 'granite' ? Math.round(from) : 0; d < to - 0.01; d += w, k++) {
         const e = Math.min(to, d + w);
-        strip(back + d, py, back + e, py, UP, p.setts ? SIDES[p.setts] : PAVING, k * PAVE.size + u0, k * PAVE.size + u0 + e - d);
+        strip(back + d, py, back + e, py, UP, tint, k * PAVE.size + u0, k * PAVE.size + u0 + e - d);
       }
     };
-    if (p.setts) lay('setts', 0, width);
+    if (p.setts === 'dark') { // Magasinsgatan: two lines of smooth slabs
+      lay('granite', 0, 0.65, SMOOTH); lay('setts', 0.65, 0.95); lay('granite', 0.95, 1.6, SMOOTH); lay('setts', 1.6, width);
+    } else if (p.setts) lay('setts', 0, width);
     else if (p.granite ??= inInnerCity(p.ax, p.az) ? 1 : -1, p.granite > 0) {
       // The Gothenburg footway: lines of long granite slabs with small setts between them and on both sides.
       let done = 0;

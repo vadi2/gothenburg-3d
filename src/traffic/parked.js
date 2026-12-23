@@ -257,6 +257,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     const found = yield* plan(ctx, segments, landuse, pick), along = yield* kerbs(ctx, segments, lanes, pick), me = ctx.player.position;
     ctx.stats.parkedAtKerb = along.cars.length;
     for (const c of along.cars) if (Math.hypot(c.x - me.x, c.z - me.z) > 6) found.cars.push(c); // not on top of the rider
+    for (const more of ctx.parking) yield* more(found.cars, pick); // see car-meets.js
     let n = 0;
     for (const c of found.cars) {
       c.matrix = matrixOf(c, LIFT);
