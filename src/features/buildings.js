@@ -7,6 +7,7 @@
 //           on roofs: (metres along the eaves, metres up the slope, 0, 0)
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors, flags)
 import { flatToXZArray, hash01 } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
 import { heightField } from '../core/height-field.js';
 import { loadPassages, wallOpenings, passageHeight } from './passages.js';
 
@@ -78,6 +79,9 @@ const COTTAGES = new Set(['detached', 'house', 'allotment_house', 'cabin', undef
 // where the data guesses six for lack of a height.
 const HAGA = [-830, -935, -785, -850, -357, -785, -357, -985, -430, -1110, -620, -1110, -720, -1060, -820, -1010];
 const SHED_WALLS = ['#7f3f34', '#8a4437', '#8d8375', '#6f7468', '#d9d5c8'];
+// Small unclassified buildings with no house nearby (b.hut): substations, bin sheds, bike sheds, technical huts and kiosks.
+const HUT_WALLS = ['#565b56', '#6d716c', '#8b8a83', '#5c574f', '#6b5747', '#a7a59c', '#55625b', '#7a6a58']; // sheet metal, concrete, stained boards
+const HUT_AREA = 60, GARDEN = 40; // m2; m from a house, where it is a garden shed or a cottage
 const GARAGE_DOORS = 2, SHED_DOOR = 3; // sent to the shader as the "floors" of a plain wall
 const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre', 'sports_hall', 'stadium', 'grandstand']);
 const ARENAS = new Set(['sports_centre', 'sports_hall', 'stadium', 'grandstand']); // one tall room, whatever the height
@@ -88,7 +92,7 @@ const FLATS = new Set([undefined, null, 'apartments', 'residential', 'dormitory'
 function classify(b, h, area, dist) {
   const c = b.c;
   if (CHURCHES.has(c)) return CHURCH;
-  if (SHEDS.has(c) || area < 28) return PLAIN;
+  if (SHEDS.has(c) || b.hut || area < 28) return PLAIN;
   if (HOUSES.has(c)) return WOOD;
   if (INDUSTRIAL.has(c)) return INDUSTRY;
   if (h > 27 || (OFFICES.has(c) && (area > 4000 || dist > 1500))) return MODERN;
@@ -176,7 +180,10 @@ function chance({ r: [at] }) { return hash01(Math.abs(at[0] * 31 + at[1] * 17 + 
 
 /** Low outbuildings and cottages whose height is a guess. Written back at once: bridges, wires and shops ask how high a wall is. */
 function settleHeights(ctx, buildings) {
-  let outbuildings = 0, cottages = 0, haga = 0;
+  let outbuildings = 0, cottages = 0, haga = 0, huts = 0;
+  const homes = new Grid(GARDEN * 10);
+  for (const b of buildings) if (HOUSES.has(b.c)) homes.insert(b, b.r[0][0], b.r[0][1], b.r[0][0], b.r[0][1]);
+  const garden = ([x, y]) => homes.near(x, y, GARDEN * 10).some((o) => Math.abs(o.r[0][0] - x) < GARDEN * 10 && Math.abs(o.r[0][1] - y) < GARDEN * 10);
   for (const b of buildings) {
     if (!b.g || b.mh) continue;
     if (b.h > 80 && FLATS.has(b.c) && inside(HAGA, b.r[0][0] / 10, b.r[0][1] / 10)) {
@@ -188,10 +195,11 @@ function settleHeights(ctx, buildings) {
     if (!(LOW.has(b.c) || COTTAGES.has(b.c))) continue;
     const rings = b.r.map((r, i) => orient(r, i === 0)), area = rings.reduce((a, r) => a + signedArea(r), 0);
     const style = classify(b, b.h / 10, area, Math.hypot(rings[0][0], rings[0][1])), j = chance(b);
-    if (isLow(b, style)) { b.h = Math.round(b.c === 'garage' || b.c === 'garages' ? 26 + 3 * j : 24 + 4 * j); outbuildings++; }
+    if (!b.c && !b.n && area < HUT_AREA && !garden(b.r[0])) { b.hut = 1; b.h = Math.round(24 + 7 * j); huts++; }
+    else if (isLow(b, style) || (!b.c && area < 28)) { b.h = Math.round(b.c === 'garage' || b.c === 'garages' ? 26 + 3 * j : 24 + 4 * j); outbuildings++; }
     else if (style === WOOD && area < 60 && COTTAGES.has(b.c)) { b.h = Math.round(28 + 6 * j); cottages++; }
   }
-  Object.assign(ctx.stats, { outbuildings, cottages, haga });
+  Object.assign(ctx.stats, { outbuildings, cottages, haga, huts });
 }
 
 function inside(ring, x, y) {
@@ -249,7 +257,7 @@ export function isOldHouse(b) {
   return (style >= LANDSHOVDING && style <= WOOD) || style === CHURCH;
 }
 
-function isLow(b, style) { return style === PLAIN && !!b.g && !b.mh && b.h < 60 && LOW.has(b.c); }
+function isLow(b, style) { return !!b.hut || style === PLAIN && !!b.g && !b.mh && b.h < 60 && LOW.has(b.c); }
 
 export const extruder = {
   /** The geometry of all buildings as plain arrays. `ctx` is { THREE, heightAt }: this also runs in a worker. */
@@ -320,14 +328,14 @@ export const extruder = {
       } else {
         const p = style === STONE ? 0.3 : style === LAMELLA ? 0.55 : style === INDUSTRY ? 0.3 : 0;
         brick = j2 < p;
-        const pal = brick ? BRICK : low && !garage ? SHED_WALLS : PALETTE[style];
+        const pal = brick ? BRICK : b.hut ? HUT_WALLS : low && !garage ? SHED_WALLS : PALETTE[style];
         col.set(pal[Math.floor(j * pal.length)]);
       }
 
-      const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < 0.7);
+      const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7));
       if (roof.kind !== 'flat') pitched++;
       const roofStyle = roof.kind === 'flat' && !steeple ? ROOF_FLAT
-        : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY ? ROOF_METAL : ROOF_TILE;
+        : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut ? ROOF_METAL : ROOF_TILE;
       if (steeple) roofCol.set(steeple.roof);
       else if (b.rc) {
         // Tagged colours are often read off sunlit aerial photos; our own sun brightens them once more.
