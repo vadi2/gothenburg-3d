@@ -561,6 +561,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms) {
     // Just below every surface, so neighbouring decks never z-fight with the filler between them.
     const top = -0.03 - d.lift * 0.5 - Math.max(a.kerb, b.kerb);
     structure.strip(a, b, q.l, -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
+    if (!rail && !major && (colour === 'paving' || colour === 'plaza')) structure.way(a, b, q.l, -q.r, -hw);
     if (a.h > 1 || b.h > 1) structure.strip(a, b, q.l, -q.r, -thick, body);
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;
