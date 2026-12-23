@@ -6,6 +6,7 @@ import { TYPES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { slice } from './street-index.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
+import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;          // metres; one mesh per tile
@@ -56,17 +57,23 @@ vec4 shopWindow(vec2 cell, vec2 at, float w, vec2 gx, vec2 gy) {
   vec2 q = vec2(clamp(at.x / w, 0.004, 0.996), clamp((at.y - 0.4375) / 2.1, 0.02, 0.98));
   return textureGrad(shopVacant, (cell + q) / vec2(4.0, 7.0), gx * vec2(1.0, 2.0), gy * vec2(1.0, 2.0)); // same width, taller cells
 }
-vec3 shopRoom() {
+${PHOTO}vec3 shopRoom() {
   const float DEEP = 3.2, FLOOR = 0.44, TOP = 2.8, SHOW = 0.55;
   vec2 grid = vMapUv * vec2(4.0, 7.0), cell = floor(grid), gx = dFdx(vMapUv), gy = dFdy(vMapUv);
   float w = abs(vRoom);
   vec3 o = vec3(fract(grid) * vec2(w, 2.8), 0.0), d = normalize(vRay);
   d.x *= sign(vRoom); d.z = max(d.z, 0.02);
+  vec3 real;
+  bool photo = shopPhoto(int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5)), o, d, w, real);
+  real *= vColor.rgb * vGlow * (0.55 + 0.55 * shopGlow) * mix(1.0, vLit, 0.5);
+  if (photo && fwidth(o.y) > 0.045) return real;
   // Nearest of back wall, side wall and floor or ceiling.
   if (fwidth(o.y) > 0.045) { // far away: just the two layers, flat
     vec4 m = shopWindow(cell, o.xy, w, gx, gy);
     return (shopLayer(cell, o.xy, w, 0.5, gx, gy).rgb * (1.0 - m.a) + m.rgb) * 0.8 * vColor.rgb * vGlow * (0.55 + 0.55 * shopGlow) * mix(1.0, vLit, 0.5);
   }
+  vec3 c = real;
+  if (!photo) {
   float tz = DEEP / d.z, tx = ((d.x > 0.0 ? w : 0.0) - o.x) / (abs(d.x) < 1e-4 ? 1e-4 : d.x), ty = ((d.y > 0.0 ? TOP : FLOOR) - o.y) / (abs(d.y) < 1e-4 ? 1e-4 : d.y);
   if (ty < 0.0) ty = 1e4; // the strip of glass below the floor
   if (tx < 0.0) tx = 1e4; // looking straight in
@@ -74,7 +81,7 @@ vec3 shopRoom() {
   vec3 h = o + d * t;
   float near = fwidth(o.x) * 12.0;
   // One texture read: the wall, the shelves going on round the corner, or a bare spot that gives the room its tone.
-  vec3 c = shopLayer(cell, t == tz ? h.xy : t == tx ? vec2(0.05 * w + h.z * 0.6, h.y) : vec2(w * 0.97, 2.3), w, 0.5, gx, gy).rgb;
+  c = shopLayer(cell, t == tz ? h.xy : t == tx ? vec2(0.05 * w + h.z * 0.6, h.y) : vec2(w * 0.97, 2.3), w, 0.5, gx, gy).rgb;
   if (t == tz) {}
   else if (t == tx) c *= 0.8;
   else if (d.y < 0.0) c = shopFloor(cell, h.xz, clamp(near, 0.0, 1.0)) * (0.4 + 1.1 * dot(c, vec3(0.333)));
@@ -97,6 +104,7 @@ vec3 shopRoom() {
     c = c * (1.0 - m.a) + m.rgb; // the texture is premultiplied, so edges have no halo
   }
   c *= vColor.rgb * vGlow * (0.55 + 0.55 * shopGlow) * mix(1.0, vLit, 0.5);
+  }
   // The glass mirrors the sky, more so at a slant; below the horizon it mirrors the darker street.
   float slant = 1.0 - abs(d.z), mirror = 0.05 + 0.75 * slant * slant * slant * slant;
   vec3 street = shopSky * mix(0.28, 1.0, smoothstep(-0.05, 0.3, d.y + 0.05 * sin(o.x * 1.7 + cell.x)));
@@ -196,10 +204,11 @@ export default {
       ctx.stats.shopTypes = count;
       ctx.shops = shops; // [{x, y, z, nx, nz, w, type, name}] for tests and other features
       ctx.buildings?.ready?.then(() => clearSteps(ctx.buildings.group, shops));
+      loadPhotos(ctx, { photos, on: photosOn });
       ctx.mark('shopsOpen');
     };
 
-    const glow = { value: 0.4 }, shuts = { value: new THREE.Vector4() }, vacant = { value: null }, env = { value: null }; // shuts: how far closed each group in HOURS is
+    const glow = { value: 0.4 }, shuts = { value: new THREE.Vector4() }, vacant = { value: null }, env = { value: null }, photos = { value: null }, photosOn = { value: 0 }; // shuts: how far closed each group in HOURS is
     const sky = { value: new THREE.Color() };
     // Per-vertex glow keeps signs readable in shade and lit after dark, without a second texture.
     // Negative glow: closes in the evening. Closed shops also look darker (vLit).
@@ -241,7 +250,7 @@ if (vKind > 1.5) { // gloss paint and metal pick up the sky at a slant
     const paneMat = new THREE.MeshBasicMaterial({ vertexColors: true });
     paneMat.onBeforeCompile = (sh) => {
       sh.uniforms.shopShuts = shuts;
-      sh.uniforms.shopVacant = vacant; sh.uniforms.shopEnv = env; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
+      sh.uniforms.shopVacant = vacant; sh.uniforms.shopPhotos = photos; sh.uniforms.shopPhotoOn = photosOn; sh.uniforms.shopEnv = env; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nvarying float vRoom;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\n#endif\n' + AWAY_PARS + '\n' + LIT)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat shopShut = shutNow(floor(abs(room) / 100.0));\n' + LIT_MAIN + `
 vRoom = sign(room) * mod(abs(room), 100.0); // hundreds: opening hours
