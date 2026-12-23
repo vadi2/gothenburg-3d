@@ -1,6 +1,7 @@
 // Pedestrians stand on what is drawn under them: pavement slabs, paths, streets, squares. The people feature finds the
 // slabs in the meshes of street-details, so a change there can leave everybody ankle-deep in the pavement without any
 // error. Steps the game itself in two places, then measures from each pair of feet to the ground that is drawn.
+// Also: nobody sits or stands inside a heap of others, as when something without a place puts people at the origin.
 // Build first (npm run build). Usage: node tests/people-feet.mjs [outDir]. Writes people-feet-report.json.
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -9,6 +10,7 @@ import { createRequire } from 'node:module';
 const PLACES = [['Haga Nygata', -811, 920], ['Drottningtorget', 423, -100]];
 const OFF = 0.07;          // m between feet and ground that counts as wrong; slabs are 0.12 m high
 const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are halfway up a kerb
+const ORIGIN = [6, 12], HEAP = 8; // Gustaf Adolfs torg, beside x = z = 0; more people than this in one square metre is a heap
 const ENOUGH = 20, SLABS = 10; // people measured per place, and on slabs over all places, for the result to mean something
 
 let pw;
@@ -75,14 +77,28 @@ try {
       return { people, slabs, wrong };
     }, { x, z, OFF }) });
   }
+  const heap = await page.evaluate(async ([x, z]) => {
+    const { ctx, land } = window.__game, squares = new Map();
+    land(x, z);
+    for (let i = 0; i < 240; i++) { ctx._update(1 / 30); if (i % 20 === 0) await new Promise((r) => setTimeout(r)); }
+    ctx.mode = 'shot'; // the camera stays where it is put: people further away are only drawn when they are in view
+    ctx.camera.position.set(x, 5, z);
+    ctx._update(1 / 30);
+    for (const layer of ['people-close', 'people-near', 'people-far']) {
+      const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array;
+      for (let i = 0; i < m.count; i++) { const k = `${Math.round(a[i * 16 + 12])}, ${Math.round(a[i * 16 + 14])}`; squares.set(k, (squares.get(k) || 0) + 1); }
+    }
+    return [...squares].sort((p, q) => q[1] - p[1])[0] || ['', 0];
+  }, ORIGIN);
   const failures = errors.map((e) => `error: ${e}`);
   for (const p of places) {
     if (p.people < ENOUGH) failures.push(`${p.name}: only ${p.people} people to measure`);
     if (p.wrong.length > p.people * MAX_SHARE) failures.push(`${p.name}: ${p.wrong.length} of ${p.people} people do not stand on the ground: [x, z, ground above feet (m)] ${JSON.stringify(p.wrong.slice(0, 8))}`);
   }
+  if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
-  writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, failures }, null, 1));
-  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground`).join('\n'));
+  writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, failures }, null, 1));
+  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground`).join('\n') + `\nGustaf Adolfs torg: at most ${heap[1]} in one square metre`);
   for (const f of failures) console.error(f);
   if (failures.length) exit = 1;
 } catch (e) {

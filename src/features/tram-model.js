@@ -11,7 +11,7 @@ import { rng } from '../core/geo.js';
 
 const WHITE = '#e4e5e0', BLUE = '#275a92', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
 const INSIDE = '#d8cfb4', WINDSCREEN = '#1b242d', LAMP = '#fffbe6', TAIL = '#d42a20', YELLOW = '#e3b32c', AMBER = '#c8691a';
-const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#27466f', FABRIC2 = '#335a8c', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#8b9196', WEB = '#3a3230', SPRING = '#4c5054';
+const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#38577d', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', BUTTON = '#a3211b', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#8b9196', WEB = '#3a3230', SPRING = '#4c5054';
 const FLOOR_Y = 0.75, CEILING_Y = 2.72, SILL_Y = 1.5, HEAD_Y = 2.455;
 const CAB_DOORS = [-2.6, 1.4], MID_DOORS = [-2.4, 2.4];
 const CAB_Z = 3.5; // the driver's cab begins here
@@ -199,13 +199,19 @@ export function tramModel(THREE) {
   const seat = (x, z) => {
     const y = FLOOR_Y + SEAT_UP;
     return [
-      paint(profile([[-0.2, y - 0.1], [0.22, y - 0.08], [0.23, y], [-0.14, y - 0.02], [-0.25, y + 0.62], [-0.31, y + 0.62]], 0.42).translate(x, 0, z), FABRIC),
-      paint(profile([[-0.24, y + 0.6], [-0.26, y + 0.76], [-0.32, y + 0.76], [-0.32, y + 0.6]], 0.34).translate(x, 0, z), FABRIC2),
+      // Cushions with rounded edges in a pale shell, and a handle on the corner by the aisle.
+      paint(cushion([[-0.15, y - 0.08], [0.19, y - 0.075], [0.23, y - 0.045], [0.225, y - 0.01], [0.19, y + 0.005], [-0.14, y - 0.015]], 0.43).translate(x, 0, z), FABRIC),
+      paint(cushion([[-0.19, y - 0.03], [-0.135, y - 0.02], [-0.225, y + 0.52], [-0.25, y + 0.56], [-0.29, y + 0.56]], 0.42).translate(x, 0, z), FABRIC),
+      paint(cushion([[-0.29, y + 0.575], [-0.235, y + 0.575], [-0.25, y + 0.73], [-0.275, y + 0.76], [-0.31, y + 0.75]], 0.34).translate(x, 0, z), FABRIC2),
+      paint(profile([[-0.2, y - 0.12], [0.2, y - 0.1], [0.2, y - 0.078], [-0.19, y - 0.09], [-0.295, y + 0.6], [-0.325, y + 0.6]], 0.44).translate(x, 0, z), SHELL),
+      ...(Math.abs(x) < 0.6 && x ? [box(0.025, 0.16, 0.03, x - Math.sign(x) * 0.215, y + 0.66, z - 0.31, YELLOW), box(0.09, 0.025, 0.03, x - Math.sign(x) * 0.18, y + 0.735, z - 0.31, YELLOW)] : []),
       box(0.05, SEAT_UP - 0.08, 0.3, x, FLOOR_Y + (SEAT_UP - 0.08) / 2, z, SHELL),
     ];
   };
   const profile = (p, w) => new THREE.ExtrudeGeometry(new THREE.Shape(p.map(([z, y]) => new THREE.Vector2(z, y))), { depth: w, bevelEnabled: false })
     .translate(0, 0, -w / 2).rotateY(-Math.PI / 2);
+  const cushion = (p, w, r = 0.018) => new THREE.ExtrudeGeometry(new THREE.Shape(p.map(([z, y]) => new THREE.Vector2(z, y))),
+    { depth: w - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelOffset: -r, bevelSegments: 1 }).translate(0, 0, r - w / 2).rotateY(-Math.PI / 2);
   const pole = (x, z) => paint(new THREE.CylinderGeometry(0.018, 0.018, CEILING_Y - FLOOR_Y, 8, 1, true).translate(x, (CEILING_Y + FLOOR_Y) / 2, z), YELLOW);
   const places = (z0, z1, doors, doorSide) => {
     const out = [];
@@ -220,13 +226,14 @@ export function tramModel(THREE) {
     const len = z1 - z0, mid = (z0 + z1) / 2;
     const out = [
       box(2.5, 0.02, len, 0, FLOOR_Y + 0.012, mid, FLOOR), box(2.44, 0.03, len, 0, CEILING_Y - 0.02, mid, LINING),
-      ...walls(z0, z1, FLOOR_Y, SILL_Y, doors, doorSide, LINING, 1.235, 0.03),
+      ...walls(z0, z1, FLOOR_Y, SILL_Y, doors, doorSide, LINING, 1.235, 0.03), ...walls(z0, z1, HEAD_Y, CEILING_Y - 0.03, doors, doorSide, LINING, 1.225, 0.03),
       box(0.16, 0.03, len, 0.5, CEILING_Y - 0.045, mid, LIGHT), box(0.16, 0.03, len, -0.5, CEILING_Y - 0.045, mid, LIGHT),
       box(0.03, 0.03, len, 0.42, 2.5, mid, YELLOW), box(0.03, 0.03, len, -0.42, 2.5, mid, YELLOW),
     ];
     for (const s of spots) if (!s.stand) out.push(...seat(s.x, s.z));
     for (const d of doors) for (const o of [-0.85, 0.85]) {
-      out.push(pole(doorSide * 0.95, d + o), box(0.5, 0.75, 0.03, doorSide * 0.98, FLOOR_Y + 0.4, d + o, SHELL)); // wind screens beside the doors
+      out.push(pole(doorSide * 0.95, d + o), box(0.045, 0.1, 0.055, doorSide * 0.95, FLOOR_Y + 1.2, d + o, YELLOW), box(0.05, 0.035, 0.035, doorSide * 0.95, FLOOR_Y + 1.2, d + o, BUTTON)); // stop button
+      out.push(box(0.5, 0.75, 0.03, doorSide * 0.98, FLOOR_Y + 0.4, d + o, SHELL)); // wind screens beside the doors
     }
     return out;
   };

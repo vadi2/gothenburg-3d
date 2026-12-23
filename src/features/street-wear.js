@@ -136,7 +136,7 @@ export function createWear(ctx, streets) {
   /** Wheel tracks, seams, patches, manholes on one piece of street. */
   function street(p, out) {
     if (p.kind !== MAJOR) return;
-    const step = 6, lanes = p.hw >= 4.5 && p.cls !== 'motorway' ? [-p.hw / 2, p.hw / 2] : p.hw > 2.9 ? [-p.hw * 0.5, p.hw * 0.5] : [0];
+    const step = 6, highway = p.lanes, lanes = highway ? Array.from({ length: highway.lanes }, (_, i) => (i + 0.5 - highway.lanes / 2) * highway.lane) : p.ramp ? [0] : p.hw >= 4.5 ? [-p.hw / 2, p.hw / 2] : p.hw > 2.9 ? [-p.hw * 0.5, p.hw * 0.5] : [0];
     const w = Math.min(2.5, p.hw * 0.86), n = Math.max(1, Math.round(p.len / step));
     for (const d of lanes) {
       const on = [];
@@ -150,13 +150,13 @@ export function createWear(ctx, streets) {
       }
     }
     // The seam where two widths of asphalt meet.
-    if (p.hw > 2.9) for (let t = 0, k = 0; t < p.len; t += 7, k++) {
+    if (p.hw > 2.9 && !highway) for (let t = 0, k = 0; t < p.len; t += 7, k++) {
       const e = Math.min(p.len, t + 7), h = hash01(`s${p.id}:${p.i}:${k}`);
       if (h < 0.45 && e - t > 1 && clear(p, t + 0.02, 0.28) && clear(p, e - 0.02, 0.28)) strip(out, p, t, e, 0.17, 0.39, 'seam');
     }
     every(p, 17, 'p', (t, h, k) => {
       const w1 = 1.1 + 1.6 * h[1], l = 1.4 + 5 * h[2] * h[2], d = (h[3] - 0.5) * 2 * (p.hw - w1 / 2 - 0.4);
-      if (h[0] > 0.5 || !clear(p, t - l / 2, d) || !clear(p, t + l / 2, d)) return;
+      if (h[0] > (highway ? 0.12 : 0.5) || !clear(p, t - l / 2, d) || !clear(p, t + l / 2, d)) return;
       const c = h[4] < 0.6 ? 0.75 + 0.35 * h[4] : 1.05 + 0.35 * h[4]; // new asphalt is darker, old lighter
       item(out, ...at(p, t, d), p.ux, p.uz, w1, l, 'patch', { col: [c, c, c * 1.02], a: 0.85 });
     });
@@ -169,7 +169,7 @@ export function createWear(ctx, streets) {
       const d = (h[1] > 0.5 ? 1 : -1) * p.hw * 0.5 + (h[3] - 0.5) * 0.8;
       if (h[0] < 0.4 && clear(p, t, d)) item(out, ...at(p, t, d), h[2] - 0.5, 0.5, 0.5 + h[4], 0.5 + h[4], 'stain', { a: 0.4 + 0.4 * h[2] });
     });
-    every(p, 29, 'm', (t, h) => {
+    if (!highway && !(p.ramp && (p.cls === 'motorway' || p.cls === 'trunk'))) every(p, 29, 'm', (t, h) => {
       const d = (h[1] > 0.5 ? 1 : -1) * (p.hw * (0.25 + 0.4 * h[3]));
       if (h[0] > 0.75 || !clear(p, t - 0.5, d) || !clear(p, t + 0.5, d)) return;
       item(out, ...at(p, t, d), p.ux, p.uz, 0.74, 0.74, 'manhole');

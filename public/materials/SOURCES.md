@@ -1,0 +1,29 @@
+# Photographed materials
+
+Made by `node scripts/fetch-materials.mjs` from textures of [Poly Haven](https://polyhaven.com), all
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) ([licence page](https://polyhaven.com/license)). Do not edit by hand.
+The last columns are the md5 sums of the 2k JPG files used: colour, normal (GL), and occlusion/roughness/metalness.
+
+| material | texture | author | licence | colour | normal | arm |
+|---|---|---|---|---|---|---|
+| brick-red | [Medieval Red Brick](https://polyhaven.com/a/medieval_red_brick) | Rob Tuytel | CC0 1.0 | 6b91c83521af46571d5c59175c0c81fd | 8798408548501d9db4a5b97a1d9bedd7 | bc9bfe9a4cb27587c7f668cb5d418fcf |
+| brick-yellow | [Brick Wall 12](https://polyhaven.com/a/brick_wall_12) | Dimitrios Savva | CC0 1.0 | 873f8a561b1248cae9931d83f204d7d6 | 687238e76b9b90f943ce9464c330a66f | fbae100381a95d6a11f1d7671b6df04f |
+| brick-dark | [Brick Wall 10](https://polyhaven.com/a/brick_wall_10) | Dimitrios Savva | CC0 1.0 | c431b487fec4d26b40ac934713d28892 | 487ece6c7963eff53bfcde3bda4d654f | ae289d4fc67a647d9cae3602262c75db |
+| plaster-smooth | [Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall) | Amal Kumar | CC0 1.0 | 32f4f4e5ded7d20e55e337004d0d9691 | 18faf9f7949aefdb3ae7cef7195cba04 | b66f912016257faa7e71a1530e387545 |
+| plaster-rough | [Plastered Wall](https://polyhaven.com/a/plastered_wall) | Amal Kumar | CC0 1.0 | 1cacf2ddbccc137473e717f23db200a9 | ccfd96ad464ed339f2df9d5d1bca878b | 9c3bc94f7d0131e8290f5668ebbfbe19 |
+| granite-blocks | [Medieval Blocks 03](https://polyhaven.com/a/medieval_blocks_03) | Rob Tuytel | CC0 1.0 | 1154ad6a83952dc50e14d27e236caa86 | 582bb92fd15482dd965051f2c9f45a6b | 18cdd4ef4109857687d57893032b77a9 |
+| granite-slabs | [Granite Tile 03](https://polyhaven.com/a/granite_tile_03) | Charlotte Baglioni | CC0 1.0 | 2152bc995a6567c2a223490de2964c61 | 87b9e70a34011dc112031aeba850c94b | 7e9c418263ba4bce94dcf18df4fd80a9 |
+| setts | [Cobblestone Square](https://polyhaven.com/a/cobblestone_square) | Rob Tuytel | CC0 1.0 | 1aaa1ed345fa084aea5f64a5b0d7b41f | 99ad6e0ad2103e2ff0e3b0538d0425fb | 2aa2659da793b0bb203308cbb0527ed2 |
+| cobbles | [Cobblestone Floor 08](https://polyhaven.com/a/cobblestone_floor_08) | Rob Tuytel | CC0 1.0 | 56404e8a3cdf04c8697dbbc7f9ddd65c | 3d1c34ed083de54949e8375d69033b0b | 6cbb7aa63416eb4ef1620477ac7b605b |
+| concrete-slabs | [Concrete Pavement 02](https://polyhaven.com/a/concrete_pavement_02) | Charlotte Baglioni | CC0 1.0 | d0aa888aa34ab72209591e0190d23b67 | 6d631458c9c41566ece8ffd479cdf41f | 57d3d0757ba5e46fe1cf198337c2ffd3 |
+| asphalt-new | [Asphalt Pit Lane](https://polyhaven.com/a/asphalt_pit_lane) | Dimitrios Savva | CC0 1.0 | 45339b41f99b4b5424882f8b4ae5d908 | 26c9cde27e15ce966abf0189e1b836b8 | f40ff64f2a2542d805e560b9279fa0df |
+| asphalt-worn | [Asphalt 04](https://polyhaven.com/a/asphalt_04) | Jenelle van Heerden, Sergej Majboroda | CC0 1.0 | a9c6f84cfd568368607898351fce9b51 | 7c908104ea09ed7749d287a85bdae485 | 86aa0c868aa1a4c3a0bc0e96732b506a |
+| wood-panel | [White Planks Clean](https://polyhaven.com/a/white_planks_clean) | Rob Tuytel | CC0 1.0 | f14e54f746dc08d4119544f8e52284a3 | af55360aebd7a7c96ef1a71ca308ecab | 2db451b09b12651c8d1f41d69979dc7b |
+| roof-tiles | [Roof 09](https://polyhaven.com/a/roof_09) | Rob Tuytel | CC0 1.0 | 2a6c442ba9675851adf0bab8fad7c55c | 53809b74f6ad5a6633c9c44af3482f15 | a2f1328d0ad5e066ff2ce264b5bae090 |
+| sheet-metal | [Blue Metal Plate](https://polyhaven.com/a/blue_metal_plate) | Rob Tuytel | CC0 1.0 | 6189f7c443f0b7767d3e046f021b5495 | c460b1b25b5d418218982d8b100822b8 | d0f422ae772522cc3978f2bf2bbb5902 |
+| painted-metal | [Green Metal Rust](https://polyhaven.com/a/green_metal_rust) | Rob Tuytel | CC0 1.0 | fed1afb0e3b6f5a5710cee229fd54897 | 379dfb43f495a44569674717e974b920 | d2b0d367da9f077b0f5727be761896fa |
+| concrete | [Concrete Wall 008](https://polyhaven.com/a/concrete_wall_008) | Dario Barresi, Charlotte Baglioni | CC0 1.0 | 9e834dad5c07a3ba452a2ad0f1454c9f | deca87f9fa074c7f041d23178f74ec95 | b2f992f83c82627c5e4a05ac0caff50d |
+| gravel | [Gravel Floor 02](https://polyhaven.com/a/gravel_floor_02) | Jenelle van Heerden, Dimitrios Savva | CC0 1.0 | db7865191e53523b2b9eabc85a7f73c3 | 6d1c9823f61e798fe15388e99668be7a | 864559719eba2c5784390aae97f88233 |
+| soil | [Brown Mud Dry](https://polyhaven.com/a/brown_mud_dry) | Rob Tuytel | CC0 1.0 | 7c062619553df423ce2085c48b2ef3c8 | 28547e43fce21a7ac1e71231bb84f433 | a5fd21eec7310b5d4a5223ce6d7ed4bd |
+| lawn | [Grass Ground](https://polyhaven.com/a/grass_ground) | Charlotte Baglioni | CC0 1.0 | fd97f2402677e6686b2d9159fc3a4256 | c8b2dd95f09868c4aacb91f62c673344 | 75b34cc0f86f6b7ccd7f41898963ad15 |
+| bark | [Bark Willow 02](https://polyhaven.com/a/bark_willow_02) | Charlotte Baglioni | CC0 1.0 | c6bc363160c1e91d7af4b579dd0345f4 | 1a1a98d8cf2654326a3f8f45e7508f53 | 2c23c6b3b10690690346da6b5b50176d |

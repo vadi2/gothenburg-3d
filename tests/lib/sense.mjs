@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds, ringTester } from '../../src/core/geo.js';
 import { Grid } from '../../src/core/spatial.js';
-import { ROAD_WIDTH } from '../../src/features/roads.js';
+import { roadWidth } from '../../src/core/road-width.js';
 import { findPassages, OPEN_CLASSES } from '../../src/core/passage-search.js';
 
 export const readLayer = (name, folder = 'public/data') => JSON.parse(readFileSync(`${folder}/${name}.json`, 'utf8'));
@@ -18,7 +18,7 @@ export function openCity({ buildings, segments, water }) {
   const lines = new Grid(20), wet = new Grid(40), blocks = new Grid(20);
   for (const s of segments) {
     if (s.tu || s.t === 'water') continue;
-    const p = flatToXZArray(s.p), hw = (s.t === 'rail' ? RAIL_WIDTH : ROAD_WIDTH[s.c] ?? 4) / 2;
+    const p = flatToXZArray(s.p), hw = (s.t === 'rail' ? RAIL_WIDTH : roadWidth(s)) / 2;
     for (let i = 0; i + 3 < p.length; i += 2) {
       const e = { s, ax: p[i], az: p[i + 1], bx: p[i + 2], bz: p[i + 3], hw };
       lines.insert(e, Math.min(e.ax, e.bx) - hw, Math.min(e.az, e.bz) - hw, Math.max(e.ax, e.bx) + hw, Math.max(e.az, e.bz) + hw);
