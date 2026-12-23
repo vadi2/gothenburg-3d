@@ -267,14 +267,14 @@ function stoneMaterial(ctx) {
         float u = kind == ${COLUMN} ? 0.0 : dot(vAt.xz, along), v = level ? dot(vAt.xz, vec2(-along.y, along.x)) : vAt.y;
         float wu = fwidth(u), wv = fwidth(v);
         vec2 spot = level ? vAt.xz : vec2(kind == ${COLUMN} ? vAt.x + vAt.z : u, v);
-        vec3 detail = texture2D(pattern, spot * 0.4167).rgb;
         // Photographed asphalt (laid out as on the streets, so that it runs on), setts and concrete. The drawn grain makes way, at its mean.
         int made = kind == ${ROAD} ? 0 : kind == ${PATH} ? (vColor.r > 0.44 ? 2 : 1) : kind == ${CONCRETE} || kind == ${COLUMN} ? 3 : -1;
         vec2 laid = made == 2 && vWay.z != 0.0 ? vWay.yx : spot;
+        vec3 detail = vec3(0.5, 0.0, 0.65);
+        if (made < 0 || photoOn < 1.0) detail = mix(texture2D(pattern, spot * 0.4167).rgb, detail, made < 0 ? 0.0 : photoOn); // one kind per face: no seams
         coverX = dFdx(laid); coverY = dFdy(laid);
         if (made >= 0 && photoOn > 0.0) {
           cover = photoPick(made, laid, coverX, coverY);
-          detail = mix(detail, vec3(0.5, 0.0, 0.65), photoOn);
           diffuseColor.rgb *= mix(vec3(1.0), cover.tint, photoOn);
         }
         float tone = textureLod(blotches, spot * 0.0031, 0.0).x, damp = textureLod(blotches, vec2(spot.x * 0.016, 0.3), 0.0).y;
@@ -325,7 +325,7 @@ function stoneMaterial(ctx) {
         }
       }`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = photoBend(normal, -vViewPosition, coverX, coverY, cover.tilt * photoOn);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (dot(cover.tilt, cover.tilt) > 1e-4) normal = photoBend(normal, -vViewPosition, coverX, coverY, cover.tilt * photoOn);')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, cover.occlusion, photoOn);');
     sh.fragmentShader = real ? sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(rough, 0.1, 1.0);')

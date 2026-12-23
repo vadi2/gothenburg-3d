@@ -221,7 +221,7 @@ float platJoint(vec2 q, vec2 size, float w, float px) { // 1 in the joints betwe
   if (vPlat.z > 0.5) c *= 0.8;
   diffuseColor.rgb = c * mix(vec3(1.0), laid.tint, photoOn);
 }`)
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = photoBend(normal, -vViewPosition, laidX, laidY, laid.tilt * photoOn);');
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (dot(laid.tilt, laid.tilt) > 1e-4) normal = photoBend(normal, -vViewPosition, laidX, laidY, laid.tilt * photoOn);');
   };
   return m;
 }
