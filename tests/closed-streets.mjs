@@ -64,6 +64,7 @@ try {
   await page.evaluate(async () => {
     const { ctx } = window.__game;
     for (let i = 0; i < 6000 && !(ctx.traffic?.network && ctx.stats.parked !== undefined); i++) { ctx._update(0.05); await new Promise((q) => { setTimeout(q, 0); }); }
+    for (let i = 0; i < 100; i++) ctx._update(0.05); // the lanes move over for the parked cars, half a metre per second
   });
   await hurry(page, false);
   const r = await page.evaluate(async ({ places, shut, open }) => {
