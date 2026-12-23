@@ -61,13 +61,13 @@ export function highLampFine(T, arm, h, sides) {
 }
 
 /** A park lantern of cast iron: a turned foot, and a six-sided glass under a hat. */
-export function lanternFine(T) {
+export function lanternFine(T, { iron = IRON, hood = iron, size = 1 } = {}) {
   const turned = [[0.19, 0], [0.19, 0.05], [0.15, 0.08], [0.14, 0.34], [0.155, 0.37], [0.155, 0.41], [0.1, 0.48], [0.082, 0.6], [0.075, 1.1], [0.09, 1.13], [0.09, 1.17], [0.068, 1.2],
     [0.052, 3.4], [0.075, 3.44], [0.075, 3.48], [0.05, 3.52], [0.05, 3.72], [0.09, 3.8], [0.135, 3.84], [0.135, 3.87], [0, 3.87]];
   const hat = [[0.31, 4.27], [0.31, 4.295], [0.2, 4.37], [0.12, 4.42], [0.1, 4.48], [0.1, 4.5], [0.03, 4.53], [0.02, 4.57], [0.035, 4.6], [0, 4.64]];
   const lathe = (p, n) => new T.LatheGeometry(p.map(([r, y]) => new T.Vector2(r, y)), n);
   const parts = [
-    [lathe(turned, 14), IRON], [lathe(hat, 12), IRON], [new T.CircleGeometry(0.31, 12).rotateX(Math.PI / 2).translate(0, 4.272, 0), DARK],
+    [lathe(turned, 14), iron], [lathe(hat, 12), hood], [new T.CircleGeometry(0.31, 12).rotateX(Math.PI / 2).translate(0, 4.272, 0), DARK],
     [new T.CylinderGeometry(0.2, 0.12, 0.4, 6, 1, true).translate(0, 4.07, 0), LENS],
   ];
   for (let i = 0; i < 8; i++) { // ribs on the foot
@@ -76,11 +76,11 @@ export function lanternFine(T) {
   }
   for (let i = 0; i < 6; i++) { // bars at the corners of the glass
     const a = (i / 6) * Math.PI * 2;
-    parts.push([new T.BoxGeometry(0.018, 0.42, 0.018).rotateX(0.197).translate(0, 4.07, 0.166).rotateY(a), IRON]);
+    parts.push([new T.BoxGeometry(0.018, 0.42, 0.018).rotateX(0.197).translate(0, 4.07, 0.166).rotateY(a), iron]);
   }
-  for (const [r, y] of [[0.125, 3.88], [0.205, 4.262]]) parts.push([new T.TorusGeometry(r, 0.014, 4, 6).rotateX(Math.PI / 2).rotateY(Math.PI / 6 + Math.PI / 2).translate(0, y, 0), IRON]);
-  parts.push([tube(T, [[-0.24, 3.62, 0], [0, 3.62, 0], [0.24, 3.62, 0]], 0.012, 1, 6), IRON]); // the bar for the lamplighter's ladder
-  return weathered(lit(T, model(T, parts)), 4.6);
+  for (const [r, y] of [[0.125, 3.88], [0.205, 4.262]]) parts.push([new T.TorusGeometry(r, 0.014, 4, 6).rotateX(Math.PI / 2).rotateY(Math.PI / 6 + Math.PI / 2).translate(0, y, 0), iron]);
+  parts.push([tube(T, [[-0.24, 3.62, 0], [0, 3.62, 0], [0.24, 3.62, 0]], 0.012, 1, 6), iron]); // the bar for the lamplighter's ladder
+  return weathered(lit(T, model(T, parts)), 4.6).scale(size, size, size);
 }
 
 /** Among the post-war blocks: a white glass globe on a plain galvanised post with a service door, the lower part thicker. */

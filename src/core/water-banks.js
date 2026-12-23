@@ -110,6 +110,7 @@ async function draw(ctx, water, pause) {
 /** GLSL: vec4 banks(vec3 p, vec3 dir). rgb: quay, tree or house that water at p mirrors in direction dir, a: how much of it is not sky. */
 export const BANKS_GLSL = /* glsl */`
   uniform sampler2D uBanks; uniform float uBanksOn;
+  float tall(vec2 at) { return textureLod(uBanks, (at - vec2(${X0}.0, ${Z0}.0)) / vec2(${COLS * CELL}.0, ${ROWS * CELL}.0), 0.0).a * ${TALL}.0 + ${LOW}.0; }
   vec4 banks(vec3 p, vec3 dir) {
     float l = max(length(dir.xz), 1e-3), up = dir.y / l, t = 2.5;
     vec2 way = dir.xz / l;
@@ -123,15 +124,24 @@ export const BANKS_GLSL = /* glsl */`
       float y = p.y + t * up, k = smoothstep(y, y + 0.5 + 0.05 * t, s.a * ${TALL}.0 + ${LOW}.0) * (1.0 - sum.a);
       if (k > 0.0) {
         vec3 c = s.rgb * day;
-        if (uNight > 0.02) {
-          // Lit windows in uneven stacks, and what the street lamps throw on the lowest floors. The steps are long: look where the wall is.
+        float high = s.a * ${TALL}.0 + ${LOW}.0, house = smoothstep(3.0, 6.0, high) * step(s.g, s.r); // trees are green
+        if (uNight > 0.02 || house > 0.0) {
+          // The steps are long: look where the wall is.
           float a = t / ${GROWTH}, b = t;
           for (int j = 0; j < 4; j++) {
             float m = 0.5 * (a + b);
-            if (textureLod(uBanks, (p.xz + way * m - vec2(${X0}.0, ${Z0}.0)) / vec2(${COLS * CELL}.0, ${ROWS * CELL}.0), 0.0).a * ${TALL}.0 + ${LOW}.0 > p.y + m * up) b = m; else a = m;
+            if (tall(p.xz + way * m) > p.y + m * up) b = m; else a = m;
           }
           vec2 w = p.xz + way * b;
-          float lit = smoothstep(0.5, 1.6, sin(w.x * 0.83) + sin(w.y * 0.71 + 1.0) + 0.6 * sin((w.x + w.y) * 0.31)) * smoothstep(3.0, 6.0, s.a * ${TALL}.0 + ${LOW}.0) * step(s.g, s.r);
+          float at = p.y + b * up;
+          // Rows of windows, along whichever axis the wall runs. Far away they melt into the wall.
+          vec2 fall = abs(vec2(tall(w + vec2(4.0, 0.0)) - tall(w - vec2(4.0, 0.0)), tall(w + vec2(0.0, 4.0)) - tall(w - vec2(0.0, 4.0))));
+          float along = fall.x > fall.y ? w.y : w.x;
+          vec2 pane = abs(fract(vec2(along / 3.1, (at - 1.2) / 3.5)) - 0.5);
+          float glass = (1.0 - smoothstep(0.17, 0.27, pane.x)) * (1.0 - smoothstep(0.24, 0.36, pane.y)) * house * smoothstep(1.0, 2.0, at) * (1.0 - smoothstep(high - 3.5, high - 2.5, at));
+          c *= 1.0 - 0.58 * glass * (1.0 - smoothstep(40.0, 90.0, b)) * (1.0 - uNight);
+          // At night lit ones in uneven stacks, and what the street lamps throw on the lowest floors.
+          float lit = smoothstep(0.5, 1.6, sin(w.x * 0.83) + sin(w.y * 0.71 + 1.0) + 0.6 * sin((w.x + w.y) * 0.31)) * house;
           c += uNight * (vec3(0.62, 0.4, 0.17) * lit + s.rgb * vec3(0.6, 0.38, 0.18) * exp(-max(y, 0.0) * 0.2));
         }
         sum += vec4(c * k, k);

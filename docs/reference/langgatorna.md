@@ -1,6 +1,6 @@
 # Långgatorna, the four long streets west of Järntorget
 
-First to Fourth Långgatan, about 1860 to 1930, with bars and small shops. **The game has the right scale**: narrow streets, houses wall to wall, lamps hung on wires. **What is wrong is the mix**: the marks of the quarter (police house, fire station, workshops, offices of the 1950s and 60s)
+First to Fourth Långgatan, about 1860 to 1930, with bars and small shops. **The game has the right scale**: narrow streets, houses wall to wall, lamps hung on wires. **What is wrong is the mix**: the marks of the quarter (fire station, workshops, offices of the 1950s and 60s; the police house is right since #666)
 are ordinary plaster houses, there are no bare fire walls, and the roofs have every colour where the real ones are nearly all red.
 Source: [lang] in [photos.md](photos.md), a report by the city's planning office from **2012**, with about 45 street photos, an air photo and maps of ages and plots. **Seen** = in a photo, (w) = written in the report, (a) = assumed. Photos are small; colours are a direction.
 Newer than the photos: Första Långgatan has been rebuilt since 2025, Draken stands at its east end, and the map makes most of Tredje Långgatan a walking street. Where map and photo disagree about the street itself, trust the map.
@@ -19,7 +19,7 @@ Newer than the photos: Första Långgatan has been rebuilt since 2025, Draken st
 ## The houses to build or change
 | Place x,z | Real | In the game (67debd1) |
 |---|---|---|
-| **Old police house** -1047,992, with -1035,1010 | 1911. **Dark red-brown brick** `#4a3a36`, two to three floors under a **very steep roof of orange tiles** `#e19c72`, nearly as high as the wall; tall plain gable to Tredje Långgatan, stepped edge; small white windows with arched tops and many panes, in groups of three; short brick buttresses; stout chimneys. "Like a church in the middle" (w) | Red brick town house with white window surrounds and a flat grey mansard |
+| **Old police house** -1047,992, with -1035,1010 | 1911. **Dark red-brown brick** `#4a3a36`, two to three floors under a **very steep roof of orange tiles** `#e19c72`, nearly as high as the wall; tall plain gable to Tredje Långgatan, stepped edge; small white windows with arched tops and many panes, in groups of three; short brick buttresses; stout chimneys. "Like a church in the middle" (w) | **Right since #666** (seen on 55137c6): dark brick, orange tiles, chimney, green copper edge |
 | **Old fire station, now a food hall** -1004,966; -990,989; -995,1010 | **Red brick** `#ca9787` in sun, with thin pale bands. Two corner blocks of three floors, and between them a **low hall, two floors**, set back behind a small square, with a row of arched windows above and wide openings below, each with a **dark grey awning**. Tables all along it. Low red roofs | Cream plaster houses with arched ground floors, all the same height (16.2 to 16.6 m, guessed), four shops side by side in red granite |
 | **Workshop of 1898** -1014,933 (a) | Three floors, red-brown brick `#8b7269` with **grey-yellow brick at the corners and in bands**; cut-off corner; very large windows of small panes in iron; round brick chimney behind. Red awnings, terrace with a plank fence | Cream plaster, arched ground floor |
 | Auction house -987,936 | Red-brown brick, tall arched openings, two flags. Four floors | Close: orange-red brick |
@@ -34,6 +34,6 @@ Newer than the photos: Första Långgatan has been rebuilt since 2025, Draken st
 | **Första Långgatan, north side**: -985,755 | Offices of the 1950s: **yellow brick** `#ceb389`, five floors with cross blocks, small square windows one by one, a **pale green copper edge**, glass annexe of two floors in front | A grey glass office. The banded white house beside it at -1048,768 is not in the photos; it may be newer |
 | -1034,826 | Corner to Nordhemsgatan: cream and yellow brick, round **corner tower with a red cap** | Cream plaster, four floors, plain cut-off corner |
 
-**Order by effect:** Första Långgatan's offices (seen from every tram); the police house and the fire station; red roofs in this quarter; bare fire walls; the corner turrets on Linnégatan; the board fence.
+**Order by effect:** Första Långgatan's offices (seen from every tram); the fire station; red roofs in this quarter; bare fire walls; the board fence. The corners on [Linnégatan](linnegatan.md) have their own page.
 
 Compared in Standard from -858,857; -1085,894; -905,937; -1008,955; -1185,988; -1000,1027; -1240,843; -1085,808; -1150,1050; -1065,806; -1024,975 and from -1040,1230 at 170 m up. In Cinematic only from -858,857 (Andra Långgatan from Järntorget): the same cream corner houses over red brick, with better light and asphalt.
