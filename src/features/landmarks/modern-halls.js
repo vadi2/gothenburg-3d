@@ -124,7 +124,7 @@ function hall(p, f, drop) {
   for (const [x, s] of [[t0, 1], [t1, -1]]) { f.quad(CONCRETE, [x, -drop, 57.3], [x, -drop, -85.6], [x, HEAD, -85.6], [x, HEAD, 57.3], [s, 0, 0]); for (let z = -80; z < 56; z += 9) f.block(x, z, s, 0, 0.5, -drop, HEAD, 0.25, EDGE); }
   for (let z = -78; z < 54; z += 9) for (const x of [-66.5, -61.5]) p.box(0.25, 0.08, 1.6, GLOW, x, HEAD - 0.05, z);
   // Garage doors where the parking lanes come out.
-  for (const [x, z, s] of [[-31.9, 57.2, 1], [-44, 57.23, 1], [-25.1, -85.6, -1]]) { const y = p.ground(x, z + s) - 0.05; f.window(x, z + (s > 0 ? 0.03 : 0), 0, s, y, 4.6, 2.5, { glass: SHUTTER, door: false, frame: EDGE, bar: MULLION, bars: [0, 7], fw: 0.2, depth: 0.35 }); }
+  for (const [x, z, s] of [[-31.9, 57.2, 1], [-44, 57.23, 1], [-25.1, -85.6, -1], [-42.1, -85.6, -1]]) { const y = p.ground(x, z + s) - 0.05; f.window(x, z + (s > 0 ? 0.03 : 0), 0, s, y, 4.6, 2.5, { glass: SHUTTER, door: false, frame: EDGE, bar: MULLION, bars: [0, 7], fw: 0.2, depth: 0.35 }); }
   for (let i = 0; i < 70; i++) { // boulders and bushes on the slope
     const a = A0 + 0.1 + (A1 - A0 - 0.2) * hash01(i * 5.9), far = crossing(a) - 3, r = GLASS + 6.5 + hash01(i * 2.3) * (far - GLASS - 6.5), s = 0.5 + hash01(i * 8.1);
     if (far < GLASS + 8) continue;

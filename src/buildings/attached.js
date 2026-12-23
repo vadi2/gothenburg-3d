@@ -84,6 +84,29 @@ export function balcony(t, d) {
   quad(0, 1, 0, W, [[-1, 0, d], [1, 0, d], [1, 0, 0], [-1, 0, 0]]);
 }
 
+/** Balcony of the 2010s in two parts, in the same frame: the slab with a white strip and a steel rail, or (`panes`) the glass between them. */
+export function glassBalcony(t, d, panes, white, steel) {
+  /** Front and two sides from y0 to y1, `e` further in than the edge. */
+  const around = (y0, y1, e = 0) => {
+    const x = 1 - e / 1.45, z = d - e;
+    for (const [n, a, b] of [[[0, 0, 1], [-x, z], [x, z]], [[-1, 0, 0], [-x, 0], [-x, z]], [[1, 0, 0], [x, z], [x, 0]]]) {
+      t.setNormal(...n);
+      for (const [p, y] of [[a, y0], [b, y0], [b, y1], [a, y1]]) t.vert(p[0], y, p[1], 0, 0, 1, 1);
+      t.quad();
+    }
+  };
+  const level = (y, up) => {
+    t.setNormal(0, up, 0);
+    for (const [x, z] of up > 0 ? [[-1, d], [1, d], [1, 0], [-1, 0]] : [[-1, 0], [1, 0], [1, d], [-1, d]]) t.vert(x, y, z, 0, 0, 1, 1);
+    t.quad();
+  };
+  t.setColor(white);
+  if (panes) { around(0.3, 1.08, 0.03); return; }
+  around(-0.2, 0.3); level(-0.2, -1); level(0, 1);
+  t.setColor(steel);
+  around(1.08, 1.13); level(1.13, 1);
+}
+
 /**
  * Stadium stands seen from the pitch: a low front wall, raked seats from the roof's inner edge `r` up to `back`,
  * the wall behind them and the fascia of the roof above.
@@ -144,4 +167,15 @@ export function lowerStand(t, r, hole, yB, y0, y1, wall, seat, seed, tris) {
   const start = t.nv;
   for (let v = 0; v < n; v += 2) t.vert(r[v], y[v / 2], -r[v + 1], s[v / 2], far - d[v / 2], 0, 0);
   t.faces(start, tris);
+}
+
+/** Slices of a wall with a level band on every floor above the first: [bottom, top, in the band], in metres above the ground floor; null is the foot or the eaves. */
+export function floorBands({ from, to }, eaves, floors) {
+  const fh = eaves / floors, slices = [];
+  let low = null;
+  for (let f = 1; f < floors; f++) {
+    slices.push([low, (f + from) * fh, false], [(f + from) * fh, (f + to) * fh, true]);
+    low = (f + to) * fh;
+  }
+  return [...slices, [low, null, false]];
 }

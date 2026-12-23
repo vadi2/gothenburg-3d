@@ -2,6 +2,7 @@
 //   - small ones that stand on a street or a railway. The map's sheds are partly guesses from aerial photographs: some are
 //     lorries on a motorway or shadows of signs; others stand a little too close to a street that is drawn at its full width.
 //   - the same building twice, or one hidden inside another.
+//   - shelters at stops: true on the map, but in the lanes of a street that is drawn at its full width.
 // Run after build_city.py, and again when streets get wider (src/core/road-width.js). Running it twice changes nothing.
 // Usage: node pipeline/clear_streets.mjs [public/data] [--dry]
 import { execFileSync } from 'node:child_process';
@@ -52,16 +53,30 @@ for (const h of city.all) {
   else note('left', h, `${Math.round(on * 100)}% on a street, no room beside it`);
 }
 
-/** The shortest way [x, z] to a place free of streets, paths, water and other buildings, or null. */
-function clear(h, points, inWay) {
-  const reach = h.area < SMALL ? FAR : 3.5;
+// Shelters go to the pavement or the platform, and stay on their side of the street if they can. Best clear of every path and
+// driveway; but one on the pavement, or at the edge of a bus lane, beats one in the lane or across the street.
+const WALK = ['footway', 'path', 'pedestrian', 'steps'], SLOW = [...WALK, 'service', 'busway', 'unknown'], NEAR = 4;
+for (const h of city.all) {
+  if (h.b.c !== 'shelter' || h.area > SMALL) continue;
+  const lane = (e) => (surface(e) || e.s.c === 'cycleway') && !e.s.br && !(e.s.lv < 0); // a shelter may stand under a bridge
+  const points = city.pointsIn(h), on = share(points, (x, z) => city.linesAt(x, z).some(lane));
+  if (on <= TOUCH) continue;
+  let to = null;
+  for (const [onto, reach] of [[[], NEAR], [WALK, NEAR], [SLOW, NEAR], [WALK, FAR]]) to ??= clear(h, points, lane, 0.15, onto, reach);
+  if (to) { moved.set(h, to); note('moved', h, `${Math.hypot(...to).toFixed(1)} m`); shift(h, to); }
+  else if (on > 0.2) { gone.add(h); note('gone', h, `${Math.round(on * 100)}% on a street, no room beside it`); }
+  else note('left', h, `${Math.round(on * 100)}% on a street, no room beside it`);
+}
+
+/** The shortest way [x, z] to a place free of streets, paths, water and other buildings, or null. `onto`: classes of streets that don't matter. */
+function clear(h, points, inWay, gap = GAP, onto = [], reach = h.area < SMALL ? FAR : 3.5) {
   const some = points.filter((_, i) => i % Math.ceil(points.length / 60) === 0);
   for (const r of h.rings[0].length > 40 ? [] : [h.rings[0]]) for (let i = 0; i < r.length; i += 2) { // corners and walls
     const k = (i + 2) % r.length, n = Math.max(1, Math.ceil(Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]) / 0.8));
     for (let t = 0; t < n; t++) some.push([r[i] + (r[k] - r[i]) * t / n, r[i + 1] + (r[k + 1] - r[i + 1]) * t / n]);
   }
   const free = (x, z) => !city.wetAt(x, z) && !city.buildingsAt(x, z).some((o) => o !== h && !gone.has(o))
-    && !city.linesAt(x, z, 0).some((e) => !e.s.br && !(e.s.t === 'rail' && e.s.lv < 0)) && !city.linesAt(x, z, GAP).some(inWay);
+    && !city.linesAt(x, z, 0).some((e) => !onto.includes(e.s.c) && !e.s.br && !(e.s.t === 'rail' && e.s.lv < 0)) && !city.linesAt(x, z, gap).some(inWay);
   for (let d = 0.5; d <= reach; d += 0.25) for (let a = 0; a < 24; a++) {
     const dx = d * Math.cos(a * Math.PI / 12), dz = d * Math.sin(a * Math.PI / 12);
     if (some.every(([x, z]) => free(x + dx, z + dz))) return [dx, dz];
