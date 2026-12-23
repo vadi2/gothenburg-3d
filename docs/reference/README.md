@@ -31,6 +31,8 @@ same photo are more reliable than any single value.
 | [chalmers-and-guldheden.md](chalmers-and-guldheden.md) | Every home over 27 m wrongly has a glass office wall. The campus is red brick and green copper, not flats; a copper hexagon; four red slabs in the forest; a curved house with blue and green balconies |
 | [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | One pink on 150 houses where two checked ones are yellow brick; ready lines for `SEEN`; the museum's onion tower |
 | [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, everything pink and white in Liseberg, one-floor cottages in the park drawn three floors tall; brick lines ready for `SEEN` |
+| [towers.md](towers.md) | Kineum, Draken and Gårda Vesta, three of the six tallest houses, are missing: diamonds of bronze, brown metal, rusty steel |
+| [drone-notes.md](drone-notes.md) | What photos from a drone could give us, tested, and which flights to ask for |
 | [building-sites-2026.md](building-sites-2026.md) | The new Central Station is open and is no white palace; two blocks on the new peninsula are not built yet |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
