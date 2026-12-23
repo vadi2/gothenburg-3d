@@ -333,7 +333,8 @@ function createMeshes(ctx, tiles, total) {
         uniform float uTime;
         uniform vec3 uEye;
         ${far ? 'attribute vec3 position1, position2, color1, color2;' : 'varying vec4 vLeaf;\nvarying float vClose;'}
-        ${near ? 'attribute float aSpecies, aCrown;' : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}`)
+        ${near ? 'attribute float aSpecies, aCrown;' : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
+        ${close && shadow ? 'varying vec3 vRay;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${far ? `transformed = ${pick('position', 'position1', 'position2')};` : `
         // How much of this tree the close-up model shows; the near model fills in the rest.
@@ -350,6 +351,10 @@ function createMeshes(ctx, tiles, total) {
         if (aUv.x >= 0.0 && dot(aOut, normalize(toEye)) < -0.3) transformed = vec3(0.0);` : ''}
         ${close ? `if (vClose <= 0.0) transformed = vec3(0.0);
         vLeaf = vec4(position, step(0.0, aUv.x)); vCard = aUv; vKind = iKind.x;` : ''}
+        ${close && shadow ? `// Where in the crown's shadow this lands: the same for all leaves along a ray of sun, and no matter where the camera is.
+        vec3 sun = normalize(vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z)), across = normalize(vec3(sun.z, 0.0, -sun.x) + 1e-4);
+        vec3 spot = mat3(instanceMatrix) * transformed;
+        vRay = vec3(dot(spot, across) + iKind.y * 37.0, dot(spot, cross(sun, across)) + iKind.y * 61.0, 0.5);` : ''}
         transformed.x += sin(uTime * 1.3 + iKind.y * 40.0 + transformed.y * 0.35) * 0.0012 * transformed.y * transformed.y;`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         ${far ? `vColor.rgb = ${pick('color', 'color1', 'color2')};` : ''}
@@ -382,6 +387,7 @@ function createMeshes(ctx, tiles, total) {
         uniform sampler2D uLeaves;
         varying vec2 vCard;
         varying float vKind;
+        ${shadow ? 'varying vec3 vRay;' : ''}
         /** Coverage, corrected for what smaller mip levels average away. */
         float covered(float g) {
           vec2 px = fwidth(vCard) * vec2(768.0, 256.0);
@@ -402,7 +408,12 @@ function createMeshes(ctx, tiles, total) {
         }`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;') // cards look alike from both sides
       .replace('#include <lights_fragment_end>', sunThrough('0.2', 'vLeaf.w * (vKind > 1.5 ? 0.6 : 1.0)', true))
-      .replace('#include <alphatest_fragment>', !shadow ? '' : 'if (vLeaf.w > 0.5 && covered(texture2D(uLeaves, vCard).g) < 0.5) discard;');
+      .replace('#include <alphatest_fragment>', !shadow ? '' : `
+        if (vLeaf.w > 0.5) {
+          if (covered(texture2D(uLeaves, vCard).g) < 0.5) discard;
+          // Sun flecks: many layers of cards would close every gap, so these go through all of them.
+          if (vKind < 1.5 && clump(vRay * vec3(1.5, 1.5, 1.0)) + 0.6 * clump(vRay.yxz * vec3(3.1, 3.1, 1.0)) < -0.8) discard;
+        }`);
   };
   /** Leaves let sunlight through, so the shaded side of a crown is green instead of black. glow: and shine against the sun. */
   const sunThrough = (amount, leaf, glow) => `#include <lights_fragment_end>
