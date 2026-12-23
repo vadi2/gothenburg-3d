@@ -370,13 +370,12 @@ export const extruder = {
       // ---- chimneys along the ridge
       if (roof.box && !mh && area > 60 && (homes || style === WOOD || style === LAMELLA)) {
         const { cx, cy, ax, ay, hl } = roof.box;
-        const count = homes ? Math.min(5, Math.max(1, Math.round(hl / 5.5))) : style === LAMELLA ? Math.min(4, Math.max(1, Math.round(hl / 9))) : 1;
+        const count = homes ? Math.min(style === STONE ? 5 : 3, Math.max(1, Math.round(hl / 6))) : style === LAMELLA ? Math.min(4, Math.max(1, Math.round(hl / 9))) : 1;
         stackLook();
         for (let q = 0; q < count; q++) {
           const s = count === 1 ? (j2 - 0.5) * hl : ((q + 0.5) / count * 2 - 1 + (chance2(q) - 0.5) * 0.5 / count) * hl * 0.94, px = cx + ax * s, py = cy + ay * s;
           const y = yE + roofAt(roof.planes, px, py), hu = count === 1 ? 0.55 : 0.45 + 0.4 * chance2(q + 9);
           chimney(t, px, py, ax, ay, hu, 0.4, y - 0.8, y + 0.9);
-          if (homes) stackTop(t, px, py, ax, ay, hu, 0.4, y + 0.9);
         }
       }
 
@@ -389,7 +388,7 @@ export const extruder = {
 
       /** Chimneys on the flat middle of a roof, a little way in from its edge. */
       function addStacks(rs, y, area) {
-        const r = rs[0], n = r.length, most = Math.min(8, Math.ceil(area / 160)), put = [];
+        const r = rs[0], n = r.length, most = Math.min(style === STONE ? 7 : 4, Math.ceil(area / 180)), put = [];
         stackLook();
         for (let i = 0; i < n && put.length < most; i += 2) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), ax = (r[k] - r[i]) / L, ay = (r[k + 1] - r[i + 1]) / L;
@@ -399,7 +398,7 @@ export const extruder = {
             put.push([px, py]);
             const up = 1.1 + 0.6 * chance2(u);
             chimney(t, px, py, ax, ay, hu, 0.36, y - 0.1, y + up);
-            stackTop(t, px, py, ax, ay, hu, 0.36, y + up);
+            if (style === STONE) stackTop(t, px, py, ax, ay, hu, 0.36, y + up);
           }
         }
         return put;
