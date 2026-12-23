@@ -60,7 +60,7 @@ function beside(p, x, z) {
 function* placeLamps(ctx, flat, streets) {
   const n = flat.length / 2, heads = new Float32Array(n * 3), dirs = new Float32Array(n), items = [];
   for (let i = 0; i < n; i++) {
-    if (i % 100 === 99) yield;
+    if (i % 25 === 24) yield;
     let x = flat[2 * i] / 10, z = -flat[2 * i + 1] / 10, rot = 0, kind = LANTERN;
     const p = streets.nearest(x, z, 14, CARS);
     if (p) {
@@ -73,12 +73,29 @@ function* placeLamps(ctx, flat, streets) {
       kind = p.kind === MAJOR && p.hw >= 4 ? TALL : SHORT;
       rot = Math.atan2(-nx, -nz); // models point to +z
     }
+    const verge = offPath(ctx, streets, x, z);
+    if (verge) ({ x, z } = verge);
     const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z);
     heads[3 * i] = x + Math.sin(rot) * arm; heads[3 * i + 1] = y + h; heads[3 * i + 2] = z + Math.cos(rot) * arm;
     dirs[i] = rot;
     items.push({ kind, x, y, z, rot });
   }
   return { heads, dirs, items };
+}
+
+const onFoot = (s) => s.level === 0 && s.cls !== 'steps' && s.width < 6;
+/** A lamp in the way on a footpath or cycleway: the nearest free place at its edge, on the same side if possible. */
+function offPath(ctx, streets, x, z) {
+  const r = ctx.nearestRoad(x, z, 3, onFoot);
+  if (!r || r.dist > r.seg.width / 2 + 0.15) return null;
+  const side = (x - r.x) * Math.cos(r.dir) - (z - r.z) * Math.sin(r.dir) < 0 ? -1 : 1, edge = r.seg.width / 2 + 0.3;
+  for (const o of [edge * side, -edge * side]) {
+    const ex = r.x + Math.cos(r.dir) * o, ez = r.z - Math.sin(r.dir) * o;
+    if (ctx.blockedAt(ex, ez) || streets.covering(ex, ez, M_ALL)) continue;
+    const other = ctx.nearestRoad(ex, ez, 3, onFoot); // where paths meet, not into the next one
+    if (!other || other.dist > other.seg.width / 2 + 0.15) return { x: ex, z: ez };
+  }
+  return null;
 }
 
 function* placeBenches(ctx, flat, streets) {
