@@ -1,10 +1,23 @@
-// The Standard / Cinematic switch in the time-and-weather panel (key T). What it switches: src/core/quality.js.
+// The Standard / Cinematic switch: at the top left, and in the time-and-weather panel (key T) for small screens.
+// What it switches: src/core/quality.js. Someone with a strong graphics card is told about Cinematic once.
 // Cinematic is drawn at a higher resolution, which never drops by itself. When it stays choppy the player is asked.
 import { cinematicPixelRatio, resume, switchQuality } from '../core/quality.js';
 
 const CHOPPY = 25, PATIENCE = 10; // fps; seconds in a row below it before asking
-const KEEP = 'gothenburg3d.keepCinematic';
+const KEEP = 'gothenburg3d.keepCinematic', TOLD = 'gothenburg3d.toldCinematic';
+const ABOUT = 'Finer picture. Needs a strong graphics card. Loads the city again.';
+// Firefox names an older card "or similar" instead of the real one, so that name stands for all newer ones.
+const STRONG = /\bRTX\b|GTX 980.*similar|\bRX [679]\d{3}\b|\bArc\b.*\b[AB][57]\d0\b|Apple M\d+ (Pro|Max|Ultra)/i;
 const CSS = `
+#quality-switch { position: fixed; z-index: 5; top: var(--hud-gap, 12px); left: calc(var(--hud-gap, 12px) + 88px); display: flex; height: 34px;
+  box-sizing: border-box; padding: 3px; border-radius: 9px; background: var(--hud-bg, #1d2b38e6); }
+#quality-switch button { padding: 0 11px; border: 0; border-radius: 7px; background: none; color: var(--hud-ink, #f3efe6);
+  font: 600 13px system-ui, sans-serif; cursor: pointer; }
+#quality-switch button:hover { background: #ffffff1f; }
+#quality-switch button[aria-pressed=true] { background: #f2c14e; color: #1d2b38; cursor: default; }
+#quality-switch button:focus-visible { outline: 2px solid var(--hud-accent, #f2c14e); outline-offset: 2px; }
+html.touch #quality-switch { display: none; }
+@media (max-width: 520px) { #quality-switch { display: none; } }
 #slow-ui { position: fixed; left: 50%; top: 25%; transform: translateX(-50%); z-index: 6; box-sizing: border-box; width: max-content;
   max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 12px; background: var(--hud-bg, #1d2b38e6); color: var(--hud-ink, #f3efe6);
   font-size: 14px; text-align: center; }
@@ -18,12 +31,14 @@ export default {
   order: 90,
   init(ctx) {
     const cinematic = ctx.quality === 'cinematic';
+    document.head.appendChild(Object.assign(document.createElement('style'), { textContent: CSS }));
+    addSwitch(ctx);
     const panel = document.getElementById('sky-ui');
     if (panel) {
       const label = document.createElement('label'), box = document.createElement('input');
       box.type = 'checkbox';
       box.checked = cinematic;
-      label.title = 'Finer picture. Needs a strong graphics card. Loads the city again.';
+      label.title = ABOUT;
       label.append(box, ' Cinematic');
       box.addEventListener('change', () => { box.disabled = true; switchQuality(ctx, box.checked ? 'cinematic' : 'standard'); });
       panel.append(label);
@@ -33,18 +48,42 @@ export default {
       sharpen();
       addEventListener('resize', sharpen);
     }
-    const watch = cinematic && !kept() ? choppy(() => ask(ctx)) : null;
+    const watch = cinematic && !stored(KEEP) ? choppy(() => ask(ctx)) : null;
     // Updates start once every feature has been built.
     let first = true;
     ctx.onUpdate(() => {
-      if (first) { first = false; resume(ctx); }
+      if (first) { first = false; resume(ctx); if (!cinematic && !stored(TOLD) && strongCard(ctx.renderer)) tell(ctx); }
       watch?.();
     });
   },
 };
 
-function kept() {
-  try { return !!localStorage.getItem(KEEP); } catch { return false; }
+function stored(key) {
+  try { return !!localStorage.getItem(key); } catch { return false; }
+}
+function store(key) {
+  try { localStorage.setItem(key, '1'); } catch { /* asked again next time */ }
+}
+
+function addSwitch(ctx) {
+  const root = Object.assign(document.createElement('div'), { id: 'quality-switch' });
+  root.setAttribute('role', 'group');
+  root.setAttribute('aria-label', 'Picture quality');
+  for (const [level, name, title] of [['standard', 'Standard', 'Smooth on any computer. Loads the city again.'], ['cinematic', 'Cinematic', ABOUT]]) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: name, title });
+    b.setAttribute('aria-pressed', String(level === ctx.quality));
+    b.addEventListener('click', () => {
+      b.blur(); // Space and Enter stay game keys
+      if (level !== ctx.quality) switchQuality(ctx, level);
+    });
+    root.append(b);
+  }
+  document.body.append(root);
+}
+
+function strongCard(renderer) {
+  const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+  return STRONG.test(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
 }
 
 /** Calls fn once, after PATIENCE seconds below CHOPPY frames per second. */
@@ -65,15 +104,22 @@ function choppy(fn) {
 }
 
 function ask(ctx) {
-  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: CSS }));
+  card('Cinematic runs slowly on this computer.', ['Use Standard', () => switchQuality(ctx, 'standard')], ['Keep Cinematic', () => store(KEEP)]);
+}
+
+function tell(ctx) {
+  card('Your graphics card looks strong enough for Cinematic, a finer picture.',
+    ['Switch to Cinematic', () => { store(TOLD); switchQuality(ctx, 'cinematic'); }], ['Not now', () => store(TOLD)]);
+}
+
+/** A question in the middle of the screen. choices: [text, what it does], the suggested one first. */
+function card(text, ...choices) {
   const ui = Object.assign(document.createElement('div'), { id: 'slow-ui' });
   ui.setAttribute('role', 'status');
-  ui.innerHTML = '<p>Cinematic runs slowly on this computer.</p><button type="button">Use Standard</button><button type="button">Keep Cinematic</button>';
-  const [standard, keep] = ui.querySelectorAll('button');
-  standard.addEventListener('click', () => switchQuality(ctx, 'standard'));
-  keep.addEventListener('click', () => {
-    ui.remove();
-    try { localStorage.setItem(KEEP, '1'); } catch { /* asked again next time */ }
-  });
+  ui.append(Object.assign(document.createElement('p'), { textContent: text }), ...choices.map(([name, act]) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: name });
+    b.addEventListener('click', () => { ui.remove(); act(); });
+    return b;
+  }));
   document.body.append(ui);
 }
