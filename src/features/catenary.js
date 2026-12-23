@@ -3,6 +3,7 @@
 // facades like in the real inner city, or from a generated mast when there is no facade nearby.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { MAST } from './elbow-room.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clearLens } from '../core/lens-fade.js';
 import { ROAD_WIDTH } from '../core/road-width.js';
@@ -29,7 +30,7 @@ export default {
       if (done) return;
       try {
         let step;
-        ctx.spare(() => { step = (work ??= build(ctx)).next(); return step.done || step.value; }, 2); // true: it waits for data
+        ctx.spare(() => { step = (work ??= build(ctx)).next(); return step.done || step.value; }, 5); // true: it waits for data
         done = step?.done ?? false;
       } catch (err) {
         done = true;
@@ -242,6 +243,9 @@ function* build(ctx) {
   }
 
   // ---------- Fill stretches with no mapped mast
+  const { furniture } = ctx;
+  while (furniture && furniture.placed === undefined) yield true; // the new masts look for a spot clear of lamps and benches
+  const vacant = (x, z) => furniture?.room?.fits({ x, z }, MAST, furniture.placed) ?? true;
   const drivable = (s) => !FOOT.has(s.cls);
   /** Distance along n to a free spot for a generated mast (off the carriageway, clear of every track), or null. */
   function mastSpot(x, z, nx, nz, max) {
@@ -250,7 +254,7 @@ function* build(ctx) {
       if (ctx.blockedAt(px, pz)) return null;
       if (nearestTrack(px, pz, MAST_CLEAR)) continue;
       const r = ctx.nearestRoad(px, pz, 8, drivable);
-      if ((!r || r.dist > (r.seg.width || 4) / 2 + 0.3) && !inLane(px, pz, -0.3)) return d; // a path may be nearer than the street that covers this spot
+      if ((!r || r.dist > (r.seg.width || 4) / 2 + 0.3) && !inLane(px, pz, -0.3) && vacant(px, pz)) return d; // a path may be nearer than the street that covers this spot
     }
     return null;
   }
@@ -260,7 +264,7 @@ function* build(ctx) {
       const c = crossings(x + k * nx, z + k * nz, k * nx, k * nz, 7)[0], d = c && (c.d + 1) / 2;
       if (!c || d < 1.75) continue; // no room for a mast between two trams
       const px = x + k * nx * d, pz = z + k * nz * d;
-      if (ctx.blockedAt(px, pz) || nearestTrack(px, pz, 1.7)) continue;
+      if (ctx.blockedAt(px, pz) || nearestTrack(px, pz, 1.7) || !vacant(px, pz)) continue;
       if (d > 2.6 && inLane(px, pz, 0.3)) continue; // tracks this far apart have a lane between them
       addMast(px, pz);
       for (const e of [1, -1]) arm(px, pz, e * nx, e * nz, crossings(px, pz, e * nx, e * nz, d + 0.5));
@@ -435,7 +439,7 @@ function* build(ctx) {
   yield* instances(geo.pole, masts, TILE / 2, 900, true, standThick, tint);
   yield* instances(geo.trim, masts, TILE / 4, 90, false, standThick, tint);
   o.scale.set(1, 1, 1);
-  ctx.posts.push({ kind: 'mast', items: masts, parts: [[0, 0, 0, 0, 0.2]] }); // solid for the bike
+  ctx.posts.push({ kind: 'mast', items: masts, parts: MAST }); // solid for the bike
   yield* instances(geo.arm, arms, TILE / 2, 500, false, (a) => { along(a); o.scale.set(1, 1, a.len); });
   o.scale.set(1, 1, 1);
   yield* instances(geo.insulator, insulators, TILE / 4, 60, false, along);

@@ -18,6 +18,7 @@ import { linesOf, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
 import { DROP, lowWater } from '../core/low-water.js';
 import { buildShore } from '../bridges/shore.js';
+import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } from '../bridges/great.js';
 import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
 import { HEADROOM, HIGH, PATHS, PIER, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
 
@@ -86,16 +87,20 @@ export default {
 
     // ---------- Meshes.
     const surface = new Soup(THREE), structure = new Soup(THREE), bars = new Soup(THREE), lines = new Soup(THREE);
-    const posts = [], whitePosts = [], columns = [];
+    const posts = [], whitePosts = [], columns = [], tall = [], list = groupMajors(majors);
+    let lit = null;
+    for (const g of list) { g.lift = /Hisingsbron/.test(g.name); for (const d of g.decks) d.group = g; }
     for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground);
     for (const d of decks) if (d.wet === 0 || d.major) drawLines(d, lines, deckAt);
     for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
     drawPlatforms(platforms, structure, posts, (x, z) => inWater(x, z) && !deckAt(x, z));
-    const list = groupMajors(majors);
     for (const g of list) {
-      g.lift = /Hisingsbron/.test(g.name);
-      supports(g, structure, columns, ground, segments, owned);
-      if (g.high) { const at = hideTowerBlocks(ctx, g); suspension(g, structure, at); } else if (g.lift) liftTowers(g, structure);
+      if (g.high) {
+        const at = hideTowerBlocks(ctx, g);
+        g.towers = [at.length ? Math.min(...at) : g.u0, at.length > 1 ? Math.max(...at) : g.u1];
+        lit = suspension(g, structure);
+      } else if (g.lift) liftTowers(g, structure);
+      supports(g, structure, g.high ? tall : columns, ground, segments, owned);
     }
     landSupports(decks.filter((d) => d.land), structure, columns);
     const bollards = [];
@@ -117,6 +122,8 @@ export default {
     instances(ctx, group, 'bridge-posts', post, C.iron, posts);
     instances(ctx, group, 'bridge-posts-white', post, C.white, whitePosts);
     instances(ctx, group, 'bridge-columns', new THREE.CylinderGeometry(0.5, 0.5, 1, 10).translate(0, 0.5, 0), C.concrete, columns, stone);
+    instances(ctx, group, 'bridge-columns-tall', new THREE.CylinderGeometry(0.95, 0.95, 1, 16).translate(0, 0.5, 0), C.pylon, tall, stone);
+    if (lit) group.add(nightLines(ctx, lit));
     instances(ctx, group, 'quay-bollards', new THREE.CylinderGeometry(0.2, 0.15, 0.5, 8).translate(0, 0.25, 0), '#2b2d30', bollards);
 
     const deckOf = new Map(decks.map((d) => [d.s, d]));
@@ -212,11 +219,12 @@ function lampsOutOfWater(lamps, decks, shore, deckAt) {
 const C = {
   asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', plaza: '#b9b0a0', steel: '#3a3530', gap: '#0d0d0d', wood: '#8a7358',
   concrete: '#b4b3ac', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', line: '#d9d9d2', earth: '#566a35',
+  pylon: '#a39b91', truss: '#88bbb6', cable: '#d3e4ea', hull: '#efe9da', // the two great bridges (../bridges/great.js)
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
-const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9;
-const MADE_OF = { asphalt: ROAD, cycle: ROAD, gap: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, wood: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, steel: STEEL, earth: EARTH };
+const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9, TOWER = 10;
+const MADE_OF = { asphalt: ROAD, cycle: ROAD, gap: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, wood: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, steel: STEEL, earth: EARTH, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT };
 
 // Photographed walls, coping stones, concrete, what the streets are paved with, and the banks (core/materials.js); "sort" in the shader is the place in this list.
 const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil'];
@@ -337,11 +345,16 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
           rough = 0.62; metal = 0.6; // worn by the wheels, with dirt in the groove
         } else if (kind >= ${CONCRETE}) {
           // Joints of the formwork, and dark runs below the edges where rain comes down.
-          float joint = kind == ${COLUMN} ? stripes(v, 1.5, 0.015, wv) : stripes(u, 4.0, 0.02, wu);
+          float joint = kind == ${COLUMN} ? stripes(v, 1.5, 0.015, wv) : kind == ${TOWER} ? stripes(v, 3.0, 0.05, wv) : stripes(u, 4.0, 0.02, wu);
           // Broad damp patches with narrow streaks in them; below a deck, stains spread from the joints.
           float broad = textureLod(blotches, vec2(spot.x * 0.006, v * 0.0025), 0.0).y, fine = texture2D(blotches, vec2(spot.x * 0.16, v * ${dry ? '0.03' : '0.004'})).z;
           float run = level ? 0.0 : smoothstep(0.38, 0.66, broad * 0.55 + fine * 0.45)${dry ? ' * 0.45' : ''};
           float seep = level ? smoothstep(0.35, 0.95, texture2D(blotches, spot * 0.014).w * 0.6 + texture2D(blotches, spot * 0.05).x * 0.4) * (0.6 + 0.4 * cos(u * 1.5708)) : 0.0;
+          if (kind == ${TOWER}) { // cast 3 m at a time, no two batches quite alike, with pale patches where it was mended
+            run *= 0.3;
+            diffuseColor.rgb *= (0.94 + 0.12 * dice(vec2(floor(v / 3.0), 5.0))) * (1.0 - 0.35 * joint * photoOn);
+            diffuseColor.rgb *= 1.0 + 0.09 * smoothstep(0.66, 0.76, texture2D(blotches, spot * vec2(0.09, 0.05)).x);
+          }
           sort = 2;
           diffuseColor.rgb *= (0.74 + 0.5 * tone) * mix((0.88 + 0.24 * detail.r) * (1.0 - 0.5 * joint), 1.0, photoOn);
           diffuseColor.rgb *= mix(vec3(1.0), vec3(0.58, 0.55, 0.5), max(run * 0.75, seep * 0.7));
@@ -364,7 +377,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
           rough *= mix(1.0, hewn.roughness * 1.18, photoOn);
         }
         // Weed and wet stone at the waterline, which is DROP below the ground of the harbour.
-        if (kind >= ${GRANITE} && kind < ${PAINT} && !level && ${!dry} && vAt.y < ${(1.1 - DROP).toFixed(2)}) {
+        if (kind >= ${GRANITE} && (kind < ${PAINT} || kind == ${TOWER}) && !level && ${!dry} && vAt.y < ${(1.1 - DROP).toFixed(2)}) {
           float above = vAt.y + ${DROP.toFixed(2)};
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.62, 0.58), 1.0 - smoothstep(0.35, 0.6 + 0.4 * damp, above));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.028, 0.036, 0.018), 0.85 * (1.0 - smoothstep(0.08, 0.2 + 0.25 * damp, above)));
@@ -589,8 +602,11 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (d.land && q.shared && joined(a, b, o, d, deckAt)) continue;
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !hangs(a, b);
-      structure.wall(a, b, o, solid ? -Math.max(a.h, b.h) - 0.6 : -thick, 0.12, body);
-      structure.strip(a, b, o, o - side * 0.3, 0.12, body);
+      if (d.group?.lift && !solid) edgeBand(d.group, structure, a, b, o, side);
+      else {
+        structure.wall(a, b, o, solid ? -Math.max(a.h, b.h) - 0.6 : -thick, 0.12, body);
+        structure.strip(a, b, o, o - side * 0.3, 0.12, body);
+      }
       if (!(a.wet || b.wet || h > 0.6)) continue;
       // A jetty stands on piles, one every 4 m on both sides.
       if (pier && a.wet && i % Math.max(1, Math.round(4 / Math.max(0.5, b.s - a.s))) === 0) {
@@ -613,6 +629,16 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       }
     }
   }
+}
+
+/** Hisingsbron's deck ends in a smooth white band with a sloping underside, deepest at the towers. */
+function edgeBand(g, structure, a, b, o, side) {
+  const i = o - side * 4.5, da = bandDepth(g, a), db = bandDepth(g, b);
+  const at = (p, off, y) => [p.x + p.nx * off, p.y + y, p.z + p.nz * off];
+  structure.wall(a, b, o, -0.95, 0.12, 'hull');
+  structure.strip(a, b, o, o - side * 0.3, 0.12, 'hull');
+  structure.quad(...at(a, o, -0.95), ...at(b, o, -0.95), ...at(b, i, -db), ...at(a, i, -da), 'hull');
+  structure.quad(...at(a, i, -da), ...at(b, i, -db), ...at(b, i, -1.3), ...at(a, i, -1.3), 'hull');
 }
 
 /** Cluster parallel river decks into bridges with a common axis. */
@@ -648,15 +674,23 @@ function groupMajors(majors) {
 }
 
 function supports(g, structure, columns, ground, segments, owned) {
-  const SPACING = g.high ? 60 : 36, found = [];
-  for (const d of g.decks) for (let i = 1; i < d.pts.length; i++) {
+  const SPACING = 36, found = [];
+  if (g.high) { // pairs of tall columns under the whole width, on both sides of the towers; the cables carry what is between them
+    const mid = (g.v0 + g.v1) / 2, w = (g.v1 - g.v0) / 2;
+    for (const [i, dir] of [-1, 1].entries()) for (let k = 1; k < 9; k++) {
+      const u = g.towers[i] + dir * k * 32, y = g.deckY(u), [x, z] = g.at(u, mid), b = { x, y, z, nx: -g.uz, nz: g.ux };
+      if (g.decks.every((d) => Math.abs(g.uv(d.pts[0])[0]) < Math.abs(u) && Math.abs(g.uv(d.pts[d.pts.length - 1])[0]) < Math.abs(u))) break;
+      if (y - ground(x, z) < 4) break;
+      for (const o of [-0.55, 0.55]) found.push({ x: x + b.nx * w * o, z: z + b.nz * w * o, y, b, reach: w * Math.sign(o) * 0.92 });
+    }
+  } else for (const d of g.decks) for (let i = 1; i < d.pts.length; i++) {
     const a = d.pts[i - 1], b = d.pts[i];
     if (b.h < 3) continue;
     const ua = g.uv(a)[0], ub = g.uv(b)[0];
     if (Math.floor(ua / SPACING) === Math.floor(ub / SPACING)) continue;
-    if (g.high && b.wet) continue; // the suspension cables carry the main span
+    if (g.lift && d.hw <= 2.5) continue; // carried by the piers of the carriageway beside it
     if (g.lift && Math.abs(ub - (g.u0 + g.u1) / 2) < LIFT_HALF) continue; // ships pass here
-    for (const o of d.hw > 2.5 ? [-0.6, 0.6] : [0]) found.push({ x: b.x + b.nx * d.hw * o, z: b.z + b.nz * d.hw * o, y: b.y, wet: b.wet, b, reach: o && d.hw * Math.sign(o) * 0.85 });
+    for (const o of d.hw > 2.5 && !g.lift ? [-0.6, 0.6] : [0]) found.push({ x: b.x + b.nx * d.hw * o, z: b.z + b.nz * d.hw * o, y: b.y, wet: b.wet, b, hw: d.hw, reach: o && d.hw * Math.sign(o) * 0.85 });
   }
   // Not in the middle of a street that passes below.
   const land = found.filter((c) => !c.wet);
@@ -677,6 +711,7 @@ function supports(g, structure, columns, ground, segments, owned) {
   for (const c of found) {
     if (c.off) continue;
     const y0 = c.wet ? -DROP - 1 : ground(c.x, c.z) - 1;
+    if (g.lift) { wedgePier(structure, c.b, y0, c.hw * 0.8); continue; }
     columns.push(c.x, y0, c.z, c.y - 1.2 - y0);
     // Half of the crosshead that carries the deck, from the middle out over this column.
     const { b, reach } = c;
@@ -693,66 +728,6 @@ function landSupports(decks, structure, columns) {
       for (const f of feet(d)) columns.push(x + nx * d.hw * f, base - 0.8, z + nz * d.hw * f, y - base - 0.27); // up to the crosshead
       for (const e of [-w, w]) structure.beam([x, y - 0.75, z], [x + nx * e, y - 0.62, z + nz * e], wide ? 0.5 : 0.32, wide ? 0.35 : 0.18, 'concrete');
     }
-  }
-}
-
-const LIFT_HALF = 17; // m from the middle of Hisingsbron's lifting span to its towers
-
-/** Hisingsbron: a lift bridge with four slender towers around the middle span. */
-function liftTowers(g, structure) {
-  const mid = (g.u0 + g.u1) / 2, HALF = LIFT_HALF, RISE = 30;
-  for (const end of [-1, 1]) for (const side of [-1, 1]) {
-    const u = mid + end * HALF, v = side < 0 ? g.v0 - 2.2 : g.v1 + 2.2, y = g.deckY(u) + RISE, [x, z] = g.at(u, v);
-    // A shaft with cut-off corners, in the bridge's own directions.
-    const ring = (h, r) => Array.from({ length: 8 }, (_, i) => {
-      const [p, q] = [[1, 0.55], [0.55, 1], [-0.55, 1], [-1, 0.55], [-1, -0.55], [-0.55, -1], [0.55, -1], [1, -0.55]][i];
-      const [cx, cz] = g.at(u + p * r, v + q * r);
-      return [cx, h, cz];
-    });
-    const shaft = (h0, r0, h1, r1, colour) => {
-      const a = ring(h0, r0), b = ring(h1, r1);
-      for (let i = 0; i < 8; i++) { const k = (i + 1) % 8; structure.quad(...a[k], ...a[i], ...b[i], ...b[k], colour); }
-      structure.quad(...b[0], ...b[2], ...b[4], ...b[6], colour);
-      for (const i of [0, 2, 4, 6]) structure.quad(...b[i], ...b[i + 1], ...b[(i + 2) % 8], ...b[(i + 2) % 8], colour);
-    };
-    structure.beam([x, -DROP - 1, z], [x, 1.6, z], 3, 2.6, 'concrete');
-    shaft(1.6, 1.75, y - 2.2, 1.15, 'cast');
-    shaft(y - 2.2, 0.95, y - 1.8, 0.95, 'girder'); // a shadow gap below the head with the rope wheels
-    shaft(y - 1.8, 1.35, y, 1.3, 'cast');
-    // The groove in which the span travels, on the side that faces it.
-    const face = (h, w) => { const r = 1.75 + (h - 1.6) / (y - 3.8) * -0.6, d = -end * (r + 0.02); return [g.at(u + d, v - w), g.at(u + d, v + w), h]; };
-    const [a0, a1, h0] = face(g.deckY(u) - 2, 0.4), [b0, b1, h1] = face(y - 3, 0.4);
-    structure.quad(a0[0], h0, a0[1], a1[0], h0, a1[1], b1[0], h1, b1[1], b0[0], h1, b0[1], 'girder');
-  }
-  // The steel girders of the lifting span, deeper than the concrete deck on both sides of it.
-  for (const v of [g.v0 + 0.8, (g.v0 + g.v1) / 2, g.v1 - 0.8]) {
-    const [ax, az] = g.at(mid - HALF, v), [bx, bz] = g.at(mid + HALF, v);
-    structure.beam([ax, g.deckY(mid - HALF) - 2.1, az], [bx, g.deckY(mid + HALF) - 2.1, bz], 0.85, 0.85, 'girder');
-  }
-}
-
-/** Älvsborgsbron: two portal towers, main cables and hangers. */
-function suspension(g, structure, at) {
-  const TOP = 62, SAG = 5, BACK = 150;
-  const u0 = at.length ? Math.min(...at) : g.u0, u1 = at.length > 1 ? Math.max(...at) : g.u1, edges = [g.v0 - 1.6, g.v1 + 1.6];
-  for (const u of [u0, u1]) {
-    const y = g.deckY(u), legs = edges.map((v) => g.at(u, v));
-    for (const [x, z] of legs) structure.beam([x, -DROP - 1, z], [x, y + TOP, z], 2.2, 1.5, 'green');
-    for (const h of [-3, TOP * 0.55, TOP - 2]) structure.beam([legs[0][0], y + h, legs[0][1]], [legs[1][0], y + h, legs[1][1]], 1.1, 1.1, 'green');
-  }
-  const y0 = g.deckY(u0) + TOP, y1 = g.deckY(u1) + TOP, low = g.deckY((u0 + u1) / 2) + SAG;
-  const cable = (u) => {
-    if (u < u0) return y0 + ((g.deckY(u0 - BACK) - y0) * (u0 - u)) / BACK;
-    if (u > u1) return y1 + ((g.deckY(u1 + BACK) - y1) * (u - u1)) / BACK;
-    const t = (2 * (u - u0)) / (u1 - u0) - 1;
-    return low + (y0 + (y1 - y0) * (t + 1) / 2 - low) * t * t;
-  };
-  for (const v of edges) for (let u = u0 - BACK; u < u1 + BACK - 1; ) {
-    const n = Math.min(u + 12, u < u0 ? u0 : u < u1 ? u1 : u1 + BACK);
-    const [ax, az] = g.at(u, v), [bx, bz] = g.at(n, v);
-    structure.beam([ax, cable(u), az], [bx, cable(n), bz], 0.28, 0.28, 'green');
-    if (u > u0 && u < u1) structure.beam([ax, g.deckY(u) - 0.5, az], [ax, cable(u), az], 0.07, 0.07, 'green');
-    u = n;
   }
 }
 
