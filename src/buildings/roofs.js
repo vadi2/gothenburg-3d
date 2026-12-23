@@ -194,34 +194,12 @@ export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, flo
   }
   t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED);
   drum(t, cx, cy, n, turn, r + 0.02, yE - 0.1, r + 0.02, top, yE);
-  drum(t, cx, cy, n, turn, r + 0.22, top - 0.35, r + 0.22, top, top);
-  lid(t, cx, cy, n, turn, r + 0.22, top);
+  // The cornice is as round as the cap and flares out from inside the flat sides, so neither shows an open underside.
+  drum(t, cx, cy, 16, turn, r * 0.86, top - 0.5, r + 0.26, top - 0.12, top);
+  drum(t, cx, cy, 16, turn, r + 0.26, top - 0.12, r + 0.26, top, top);
   t.setColor(sheet); t.setFac(ROOF_METAL, seed, 0, 0);
-  const c = CAPS[shape], w = r + 0.3, start = t.nv;
-  t.setNormal(0, -1, 0); // its underside: the cap is rounder than the cornice and stands out over the flat sides
-  for (let i = 0; i < 16; i++) { const a = turn + ((i - 0.5) * Math.PI) / 8; t.vert(cx + Math.cos(a) * w, top, -cy - Math.sin(a) * w, 0, 0, 0, 0); if (i > 1) t.tri(start, start + i, start + i - 1); }
+  const c = CAPS[shape], w = r + 0.26;
   for (let i = 0; i + 1 < c.length; i++) drum(t, cx, cy, 16, turn, c[i][0] * w, top + c[i][1] * r, c[i + 1][0] * w, top + c[i + 1][1] * r);
-}
-
-/** Columns in front of an entrance with a balcony on top: (x, y) on the wall, (ax, ay) along it, the street to the right of that. */
-export function portico(t, [x, y, ax, ay], y0, color, seed) {
-  const W = 6, D = 1.7, H = 4.7, at = (u, v) => [x + ax * u + ay * v, y + ay * u - ax * v];
-  t.setColor(color); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);
-  for (const u of [-5.4, -2, 2, 5.4]) {
-    const [cx, cy] = at(u, D - 0.45);
-    drum(t, cx, cy, 10, 0, 0.42, y0 - 1, 0.42, y0 + 0.3, y0);
-    drum(t, cx, cy, 10, 0, 0.32, y0 + 0.3, 0.27, y0 + H - 0.3, y0);
-    drum(t, cx, cy, 10, 0, 0.27, y0 + H - 0.3, 0.42, y0 + H, y0);
-  }
-  const [mx, my] = at(0, D / 2);
-  chimney(t, mx, my, ax, ay, W, D / 2, y0 + H, y0 + H + 0.55);
-  t.setNormal(0, -1, 0);
-  for (const [u, v] of [[-W, 0], [-W, D], [W, D], [W, 0]]) { const [px, py] = at(u, v); t.vert(px, y0 + H, -py, 0, 4, 0, 5); }
-  t.quad();
-  // The railing: three low walls.
-  const [fx, fy] = at(0, D - 0.1);
-  chimney(t, fx, fy, ax, ay, W, 0.1, y0 + H + 0.55, y0 + H + 1.4);
-  for (const e of [-1, 1]) { const [sx, sy] = at((W - 0.1) * e, D / 2); chimney(t, sx, sy, ax, ay, 0.1, D / 2, y0 + H + 0.55, y0 + H + 1.4); }
 }
 
 /** Flat square or octagonal top of a drum. */

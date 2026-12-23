@@ -19,7 +19,7 @@ export const AVENYN = [191, -385, 751, -1093], AVENYN_WIDTH = 110; // its middle
 export const AVENYN_WALLS = ['#dad8d0', '#d1cdbf', '#c3c7c8', '#d9d1bb', '#cdc2a9', '#cfcfc9', '#cdb78e'];
 // Houses set by hand after a photo: a point inside, then what stands there.
 // `brick`: laid in brick; `tiles`: a tiled roof, all others are sheet;
-// `towers`: round towers on corners, see cornerTower in roofs.js, `cap` their sheet; `portico`: see there;
+// `towers`: round towers on corners, see cornerTower in roofs.js, `cap` their sheet;
 // `steps`: [height, metres in from the edge] of blocks set back above each other;
 // `seed` (0 to 255) picks the details the shader makes up: here arches of two colours and red-brown casements. docs/reference/houses-by-address.md has the sources.
 export const SEEN = [
@@ -31,14 +31,14 @@ export const SEEN = [
   // Haga along the park, from the west
   { at: [-461, -853], style: 2, wall: '#a88b66', brick: 1, seed: 250, roof: '#8a5a4c' },
   { at: [-434, -855], style: 4, wall: '#dccfba', roof: '#80503f', tiles: 1 },  // the hussars' barracks
-  { at: [-408, -868], style: 1, wall: '#66675a', roof: '#3b3c3c', towers: [[-410.7, -855.4, 2.3, 'hood', 0.6]] },
+  { at: [-408, -868], style: 1, wall: '#66675a', roof: '#3b3c3c' },
   { at: [-394, -861], style: 1, wall: '#6a544a', roof: '#3b3c3c' },
-  { at: [-373, -864], style: 1, wall: '#80604f', roof: '#4a4d50', towers: [[-361.2, -859.1, 2.3, 'dome', 0.8]] },
+  { at: [-373, -864], style: 1, wall: '#80604f', roof: '#4a4d50' },
   { at: [-367, -883], style: 4, wall: '#cbc3bb', roof: '#704235', tiles: 1 },
   { at: [-376, -906], style: 2, wall: '#ebe2d8', roof: '#7a463c' },
-  { at: [-377, -932], style: 1, wall: '#d3c5b6', roof: '#8d5a4c', towers: [[-365.7, -927.4, 2.3, 'dome', 0.8]] },
+  { at: [-377, -932], style: 1, wall: '#d3c5b6', roof: '#8d5a4c' },
   { at: [-372, -964], style: 1, wall: '#d3c5b6', roof: '#8d5a4c' },
-  { at: [-381, -979], style: 1, wall: '#b4b8a6', roof: '#8d5a4c', towers: [[-369.8, -985.5, 2.3, 'dome', 0.8]] },
+  { at: [-381, -979], style: 1, wall: '#b4b8a6', roof: '#8d5a4c' },
   { at: [-378, -1005], style: 2, wall: '#e6dcd6', roof: '#7a4a3e' },
   { at: [-408, -976], style: 2, wall: '#a88a64', brick: 1, seed: 143, roof: '#45484b', towers: [[-419, -982, 2.1, 'hood', 0.4]] },  // Haga Nygata 24
   // Vasastaden, facing the park
@@ -50,10 +50,7 @@ export const SEEN = [
   { at: [-218, -1101], style: 2, wall: '#b8b5ae', roof: '#4a4d50' },
   // The climbing hall at Kristinedal, once SKF's offices: glass in a grid of red sheet
   { at: [2583, 2199], style: 5, wall: '#5e342d', seed: 60 },
-  // Packhusplatsen and the canal
-  { at: [-320, 76], style: 2, wall: '#b8835f', brick: 1, seed: 250, roof: '#9aab9f', cap: '#9fb3a6',
-    towers: [[-326.8, 53, 3, 'dome', 1.2, 9], [-315.6, 95, 3, 'dome', 1.2, 9], [-313.2, 58.6, 3, 'dome', 1.2, 9], [-303.6, 92.6, 3, 'dome', 1.2, 9], [-319.6, 73.6, 4.6, 'dome', 3, 9]] }, // Hertziahuset
-  { at: [-342, -60], style: 2, wall: '#e5dad3', roof: '#8fa79b', portico: [-356.1, -56.7, -0.245, -0.969] }, // the court of appeal
+  // The canal and the harbour
   { at: [-336, -174], style: 2, wall: '#e6e3da', roof: '#9fb0a5', towers: [[-333.9, -158.6, 4.2, 'dome', 1.4, 0]] }, // Wijkska huset
   { at: [260, 688], style: 5, wall: '#7d979a', seed: 225, steps: [[46, 0], [59, 7], [72, 15]] }, // Platinan
   // Järntorget

@@ -18,7 +18,7 @@ import { nested, chance, classify, isLow, HAGA, ARENAS, ROWS } from './classify.
 import { TileBuffer } from './tile-buffer.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight,
-  rowOfLights, dormer, stackTop, cornerTower, portico,
+  rowOfLights, dormer, stackTop, cornerTower,
   roofPlanes,
 } from './roofs.js';
 import { lowerStand, LOWER_TIER, balconySides, stands } from './attached.js';
@@ -378,7 +378,6 @@ export const extruder = {
         const sheet = cap.set(seen.cap ?? seen.roof).clone(), trim = cap.set(seen.wall).lerp(soffitCol, 0.5).clone(), wall = col.set(seen.wall).clone();
         for (const o of seen.towers) cornerTower(t, o, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet);
       }
-      if (seen?.portico) portico(t, seen.portico, base, col.set(seen.wall).lerp(soffitCol, 0.4), seed);
 
       if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
 
