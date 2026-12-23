@@ -26,8 +26,9 @@ async function open(context) {
 }
 const get = (page, fn, arg) => page.evaluate(fn, arg);
 /** Ride for a while from x,z and report counters, state and output level. `until` = { speed } or { rails: 1 }: first wait
- *  (up to 25 s) for the bike to get that far, because on a slow machine game time runs slower than the clock. */
-const ride = (page, x, z, pilot, ms, heading, until) => page.evaluate(async ([x, z, pilot, ms, heading, until]) => {
+ *  (up to 25 s) for the bike to get that far, because on a slow machine game time runs slower than the clock.
+ *  `calm`: measure only while no gull, bird or bell has called for 3 s, as long as the longest call lasts; waits up to 25 s for that. */
+const ride = (page, x, z, pilot, ms, heading, until, calm = false) => page.evaluate(async ([x, z, pilot, ms, heading, until, calm]) => {
   const { ctx, player } = window.__game, a = ctx.audio;
   if (heading === undefined) window.__game.land(x, z); else { player.spawn(x, z, heading); ctx.mode = 'ride'; }
   player.autopilot = pilot;
@@ -36,9 +37,15 @@ const ride = (page, x, z, pilot, ms, heading, until) => page.evaluate(async ([x,
   let sum = 0, n = 0, peak = 0;
   const there = () => !until || (until.speed ? player.speed >= until.speed : a.played.rails - before.rails >= until.rails);
   for (const t = performance.now(); !there() && performance.now() - t < 25_000;) await new Promise((r) => setTimeout(r, 30));
-  const end = performance.now() + ms, settle = performance.now() + ms * 0.4;
+  let end = performance.now() + ms, settle = performance.now() + ms * 0.4, calls = -1;
+  const latest = performance.now() + 25_000;
   while (performance.now() < end) {
     await new Promise((r) => setTimeout(r, 60));
+    const heard = a.played.gulls + a.played.birds + a.played.bells;
+    if (calm && heard !== calls) { // start again; the first time round too, for a call from just before
+      if (performance.now() > latest) break; // nothing measured counts as loud below
+      calls = heard; sum = n = peak = 0; settle = performance.now() + 3000; end = settle + ms * 0.6;
+    }
     surfaces[a.state.surface] = (surfaces[a.state.surface] || 0) + 1;
     if (performance.now() < settle) continue;
     an.getFloatTimeDomainData(d);
@@ -46,8 +53,8 @@ const ride = (page, x, z, pilot, ms, heading, until) => page.evaluate(async ([x,
     n += d.length;
   }
   const played = Object.fromEntries(Object.entries(a.played).map(([k, v]) => [k, v - before[k]]));
-  return { played, state: { ...a.state }, speed: +player.speed.toFixed(1), surfaces, rms: +(10 * Math.log10(sum / n + 1e-12)).toFixed(1), peak: +(20 * Math.log10(peak + 1e-6)).toFixed(1) };
-}, [x, z, pilot, ms, heading, until]);
+  return { played, state: { ...a.state }, speed: +player.speed.toFixed(1), surfaces, rms: n ? +(10 * Math.log10(sum / n + 1e-12)).toFixed(1) : 0, peak: +(20 * Math.log10(peak + 1e-6)).toFixed(1) };
+}, [x, z, pilot, ms, heading, until, calm]);
 
 try {
   const context = await browser.newContext({ viewport: { width: 640, height: 360 } });
@@ -115,7 +122,7 @@ try {
   });
   check(angled.every((n) => n === 1), 'riding into a wall at an angle always makes one thud', angled.join(' '));
 
-  const square = await ride(page, 0, 0, still, 1800);
+  const square = await ride(page, 0, 0, still, 1800, undefined, undefined, true);
   const park = await ride(page, -1650, 2700, still, 1800); // Slottsskogen
   check(park.state.green > square.state.green && park.state.hum < square.state.hum, 'the park is greener and quieter than the square', JSON.stringify([square.state, park.state]));
   check(square.rms < cruise.rms - 4, 'standing still is quieter than riding', `${square.rms} vs ${cruise.rms}`);
