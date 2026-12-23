@@ -4,7 +4,7 @@
 //     solids: rings of parts that stand outside the outline and stop the bike }
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
 import { createSites } from '../core/landmark-kit.js';
-import { facade } from './landmarks/facade.js';
+import { facade, LIT, ROOM } from './landmarks/facade.js';
 import oldTown from './landmarks/old-town.js';
 import station from './landmarks/station.js';
 import churches from './landmarks/churches.js';
@@ -29,7 +29,7 @@ export default {
       const level = ctx.heightAt(...world(lx, lz));
       for (const r of b.solids ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
       const m = site(b.name, x, z, rot, ring, (p, drop) => {
-        const f = facade(p, i + 1);
+        const f = facade(p, i + 1, b.hall ? LIT : ROOM);
         b.build(p, f, drop);
         f.done();
       }, () => level);
