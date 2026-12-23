@@ -6,11 +6,11 @@
 import { C, paint } from '../../core/landmark-kit.js';
 import { ROOM, UNLIT, LIT } from './facade.js';
 
-const FELT = paint('#55504e', 'roofing'), RIB = paint('#a9a6a2', 0), SOFFIT = paint('#8d857b', 0), UNDER = paint('#6d655d', 0);
-const WHITE = paint('#dad9d3', 'ochre'), LEG = paint('#d0cfca', 'ochre'), PYLON = paint('#e4e6e3', 'ochre'), LINE = paint('#3b6fa8', 0), BLUE = paint('#2f5f9c', 0);
-const SEAT = paint('#2a6e9e', 52), YELLOW = paint('#a9b45c', 52), STAIR = paint('#98948c', 0), DECK = paint('#85817b', 0), MOUTH = paint('#2b2c2e', 0);
+const FELT = paint('#55504e', 'roofing'), RIB = paint('#a9a6a2', 0), SOFFIT = paint('#c2c4c6', 0), UNDER = paint('#9fa3a8', 0), RISER = paint('#b5b1aa', 0);
+const WHITE = paint('#dad9d3', 'ochre'), LEG = paint('#d0cfca', 'ochre'), PYLON = paint('#e4e6e3', 'ochre'), LINE = paint('#3b6fa8', 0), BLUE = paint('#38597f', 0);
+const SEAT = paint('#2f5f85', 52), YELLOW = paint('#8d9a55', 52), STAIR = paint('#98948c', 0), DECK = paint('#85817b', 0), MOUTH = paint('#4a4a4a', 0);
 const CABLE = paint('#c9cccb', 0), STEEL = paint('#a8adae', 0), PALE = paint('#c9c4b4', 0), LAMP = paint('#e8ecee', 42);
-const TRACK = paint('#a4513f', 0), LANE = paint('#d9cfc6', 0), GREEN = paint('#3f5f4b', 0), POLISHED = paint('#b9c0c4', 'enamel');
+const TRACK = paint('#93493c', 0), LANE = paint('#d9cfc6', 0), GREEN = paint('#3f5f4b', 0), POLISHED = paint('#c3cace', 'pane'), BASIN = paint('#87827a', 0);
 
 const MID = [1221, 143], K = Math.SQRT1_2;
 /** Map metres (x east, z south) to the local frame. */
@@ -97,15 +97,20 @@ export function stadium(p, f, drop, ground = () => 0) {
     // Upper tier: seats between stairs, the white front with its rail, and what is seen of it from below.
     const s0 = (n) => n.low - 1, foot = (n) => [s0(n), n.front], back = (n) => [n.D - 0.85, n.seats];
     for (const [t0, t1, hex] of [[0, 0.05, STAIR], [0.05, 0.95, SEAT], [0.95, 1, STAIR]]) strip(hex, foot, back, tilt(foot, back), t0, t1);
-    strip(UNDER, (n) => [s0(n), n.front - 0.5], (n) => [n.D - 0.85, n.seats - 0.9], DOWN);
+    // From below the rows are steps of dark concrete.
+    const rows = Math.max(5, Math.round((a.seats - a.front) / 1.1)), under = (i, k) => (n) => [s0(n) + ((n.D - 0.55 - s0(n)) * i) / rows, n.front - 0.6 + ((n.seats - 0.4 - n.front + 0.6) * k) / rows];
+    for (let i = 0; i < rows; i++) { strip(UNDER, under(i, i), under(i + 1, i), DOWN); strip(RISER, under(i + 1, i), under(i + 1, i + 1), out); }
     const y = (h) => (n) => [s0(n), n.front + h];
     strip(WHITE, y(-0.6), y(0.75), inw); strip(WHITE, y(0.75), (n) => [s0(n) + 0.25, n.front + 0.75], UP); strip(STEEL, y(1), y(1.05), inw);
     if (seed % 2 && a.top > 13) { // the mouth of a stair, with white walls round it
       const t = 0.47, m = (k, u) => { const n = (u ? b : a), s = n.low + (n.D - n.low) * k; return [s, n.front + ((n.seats - n.front) * (s - s0(n))) / (n.D - 0.85 - s0(n))]; };
-      const k0 = 0.3, k1 = 0.42, q = (k, w, h) => { const A = P(a, ...m(k, 0)), B = P(b, ...m(k, 1)), r = mix(A, B, t + w); r[1] += h; return r; }, w = 0.09;
+      const k0 = 0.28, k1 = 0.42, q = (k, w, h) => { const A = P(a, ...m(k, 0)), B = P(b, ...m(k, 1)), r = mix(A, B, t + w); r[1] += h; return r; }, w = 0.11;
       const y1 = q(k1, 0, 0)[1] + 1 - q(k0, 0, 0)[1];
       f.quad(MOUTH, q(k0, -w, 0), q(k0, w, 0), q(k0, w, y1), q(k0, -w, y1), inw);
+      const low = (u, h) => q(k0 - 0.002, u, h);
       f.quad(WHITE, q(k0, -w, y1), q(k0, w, y1), q(k1, w, 1), q(k1, -w, 1), UP);
+      f.quad(WHITE, low(-w, y1 * 0.72), low(w, y1 * 0.72), low(w, y1), low(-w, y1), inw);
+      for (const e of [-1, 1]) f.quad(WHITE, low(e * w, 0), low(e * w * 0.72, 0), low(e * w * 0.72, y1), low(e * w, y1), inw);
       for (const s of [-1, 1]) f.quad(WHITE, q(k0, s * w, -0.2), q(k1, s * w, 0), q(k1, s * w, 1), q(k0, s * w, y1), [(b.o[0] - a.o[0]) * s, 0, (b.o[1] - a.o[1]) * s]);
     }
     if (open) continue;
@@ -118,7 +123,7 @@ export function stadium(p, f, drop, ground = () => 0) {
     // Ground floor, set back under the stand: glass and blue sheet, a deck with a railing on top.
     const wall = (y0, y1) => [(n) => [n.back, y0(n)], (n) => [n.back, y1(n)]], base = (n) => on(n, n.back)[1];
     for (let i = 0; i < 4; i++) {
-      const t0 = i / 4, t1 = (i + 1) / 4, kind = (seed * 5 + i * 3) % 7, hex = kind < 3 ? (kind ? ROOM : LIT) : kind < 5 ? BLUE : kind < 6 ? PALE : UNLIT;
+      const t0 = i / 4, t1 = (i + 1) / 4, kind = (seed * 5 + i * 3) % 7, hex = kind < 3 ? (kind ? ROOM : LIT) : kind < 4 ? BLUE : kind < 5 ? PALE : UNLIT;
       strip(hex, ...wall((n) => base(n) - 1, (n) => n.floor - 0.5), out, t0, t1);
       strip(WHITE, (n) => [n.back + 0.06, base(n) - 1], (n) => [n.back + 0.06, n.floor - 0.5], out, t0, t0 + 0.012);
       if (hex === ROOM || hex === LIT) for (const h of [0.35, 2.3]) strip(WHITE, (n) => [n.back + 0.05, Math.min(n.floor - 0.6, base(n) + h)], (n) => [n.back + 0.05, Math.min(n.floor - 0.5, base(n) + h + 0.09)], out, t0, t1);
@@ -168,7 +173,7 @@ const FOOT = [52.5, 104]; // of the pylons, give or take ten metres
 function pylon(p, f, bar, ground, P, s, beams) {
   const [x, z] = [FOOT[0] * s, FOOT[1]], y0 = ground(x, z) - 1, TOP = 53, side = [1, 0], c = [x, TOP - 0.6, z - 6];
   bar([x, y0, z], [x, TOP, z - 6], side, 3, 5, PYLON, 1.6, 2.5);
-  for (const q of [-1, 1]) bar([x + q * 1.2, 15, z - 3.2], [x + q * 13, 2.5, z - 7], [0, 1], 0.9, 1.1, PYLON); // the struts at its foot
+  for (const q of [-1, 1]) bar([x + q * 1.2, 15, z - 3.2], [x + q * 13, 5, z - 12], [0, 1], 0.9, 1.1, PYLON); // the struts at its foot
   // Platform with a railing, and the panel of lamps leaning over the pitch.
   p.box(4.4, 0.25, 4, STEEL, x, TOP + 0.1, z - 6.2);
   for (const e of [[-2.2, -2, 2.2, -2], [-2.2, 2, 2.2, 2], [-2.2, -2, -2.2, 2], [2.2, -2, 2.2, 2]]) for (const h of [0.6, 1.1]) p.limb([x + e[0], TOP + h, z - 6.2 + e[1]], [x + e[2], TOP + h, z - 6.2 + e[3]], 0.04, 0.04, STEEL, 4);
@@ -233,12 +238,18 @@ function square(p, f, bar, ground) {
   }
   for (const [x, z] of POLES) { const y = ground(x, z); p.limb([x, y - 0.3, z], [x, y + 10, z], 0.07, 0.04, C.white, 7); p.ball(0.09, C.white, x, y + 10, z); }
   const [x, z] = BALL, y = ground(x, z);
-  p.cyl(3.4, 3.4, 1, 28, C.graniteDark, x, y - 0.05, z); p.cyl(3.1, 3.1, 0.06, 28, C.water, x, y + 0.46, z); p.cyl(0.8, 1, 0.8, 16, C.graniteDark, x, y + 0.6, z);
-  ball(p, x, y + 2.35, z);
+  p.cyl(3.4, 3.4, 1, 36, BASIN, x, y - 0.05, z); p.cyl(3.1, 3.1, 0.06, 28, C.water, x, y + 0.46, z); p.cyl(0.8, 1, 0.8, 16, BASIN, x, y + 0.6, z);
+  sphere(p, 1.5, x, y + 2.35, z);
 }
-function ball(p, x, y, z) {
-  const R = 1.5, n = 14; // lathe(): flat rings are fine for polished steel at this size
-  p.lathe(Array.from({ length: n + 1 }, (_, i) => [Math.max(0.001, Math.sin((i / n) * Math.PI) * R), -Math.cos((i / n) * Math.PI) * R]), 28, POLISHED, x, y, z);
+/** Polished ball, smooth all round. */
+function sphere(p, R, x, y, z) {
+  const pos = [], nor = [], index = [], U = 36, V = 20;
+  for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) {
+    const a = (i / U) * 2 * Math.PI, b = (j / V) * Math.PI, n = [Math.cos(a) * Math.sin(b), Math.cos(b), Math.sin(a) * Math.sin(b)];
+    nor.push(...n); pos.push(x + n[0] * R, y + n[1] * R, z + n[2] * R);
+    if (i < U && j < V) { const k = j * (U + 1) + i; index.push(k, k + 1, k + U + 1, k + 1, k + U + 2, k + U + 1); }
+  }
+  p.put({ pos, nor, index }, POLISHED);
 }
 
 const around = ([x, z], r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];

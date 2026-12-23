@@ -288,10 +288,10 @@ vec3 drawn(vec3 c) {
   if (k == 20 && vPane > 0.5) { // kind 52: rows of stadium seats, 0.5 m apart; blue ones mixed with pale blue and green, a few orange in threes
     vec2 q = vSurf / vec2(0.5, 0.85), pq = fwidth(q);
     float near = 1.0 - smoothstep(0.25, 0.9, max(pq.x, pq.y)), h = sHash(floor(q) + 17.0), blue = step(c.g, c.b);
-    vec3 one = mix(c * (0.8 + 0.4 * h), h < 0.36 ? vec3(0.16, 0.38, 0.46) : h < 0.68 ? c : vec3(0.05, 0.22, 0.19), blue);
-    if (blue > 0.5 && sHash(floor(vec2(q.x / 3.0, q.y)) + 5.0) > 0.955) one = vec3(0.6, 0.12, 0.05);
+    vec3 one = mix(c * (0.8 + 0.4 * h), h < 0.36 ? vec3(0.15, 0.29, 0.35) : h < 0.68 ? c : vec3(0.05, 0.16, 0.15), blue);
+    if (blue > 0.5 && sHash(floor(vec2(q.x / 3.0, q.y)) + 5.0) > 0.955) one = vec3(0.45, 0.1, 0.05);
     one *= 1.0 - 0.6 * max(sLine(q.y, 1.0, 0.3, pq.y), 0.5 * sLine(q.x, 1.0, 0.14, pq.x));
-    return mix(mix(c * 0.8, vec3(0.1, 0.23, 0.27), blue) * (0.92 + 0.16 * sNoise(vSurf * 0.7)), one, near);
+    return mix(mix(c * 0.8, vec3(0.075, 0.16, 0.2), blue) * (0.92 + 0.16 * sNoise(vSurf * 0.7)), one, near);
   }
   if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // the wheel's cabins: gloss paint, grubby at the bottom
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
