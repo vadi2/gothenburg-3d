@@ -231,8 +231,12 @@ int photoOf(vec3 c) {
 }
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(sHash(i), sHash(i + vec2(1, 0)), f.x), mix(sHash(i + vec2(0, 1)), sHash(i + vec2(1, 1)), f.x), f.y);
+  vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
+  // sHash() of the four corners in one go, as in buildings/facade-shader.js.
+  vec4 q = fract(vec4(i, i + 1.0) * vec4(0.1031, 0.1030, 0.1031, 0.1030)), x = q.xzxz, y = q.yyww, s = x + y, d = 2.0 * x * y + 33.33 * s;
+  vec4 c = fract((s + 2.0 * d) * (x + d));
+  vec2 row = mix(c.xz, c.yw, f.x);
+  return mix(row.x, row.y, f.y);
 }
 // Line of width w every \`pitch\` metres; px = metres per pixel.
 float sLine(float x, float pitch, float w, float px) {

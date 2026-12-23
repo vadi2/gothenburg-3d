@@ -5,7 +5,7 @@ photo, **written** = in the text, (a) = assumed. Hex values are photo pixels. Co
 
 ## Korsvägen
 The photos are from about 2013. Since then the square has been dug up for the railway station under it, so the kiosk and paving may be gone; the houses round it stand (a).
-- **A concrete road bridge on pillars crosses the square in the game** (1210,1195 facing yaw 316). In the photos all streets and tracks meet on level ground. The map data marks parts
+- **The concrete road bridge that crossed the square in the game is gone** (5c85652, 1210,1195 facing yaw 316). In the photos all streets and tracks meet on level ground. The map data marks parts
   of Korsvägen and Örgrytevägen and three paths as `br: 1, lv: 1`, probably decks over the building pit (a). The station was still not open in December 2026 ([building sites](building-sites-2026.md)), so something temporary may really stand there; I have no photo of it. Suggested (a), for the square as it is meant to be: lay every road inside x 1130 to 1260, z 1080 to 1260 on the ground.
 - **Corner house of 1912** (1141,1124), the "castle" that closes the view from the south. Six floors: two of pale rough plaster `#c4c8c4`, then brown brick in patterns, `#a2846f` in sun; a rounded
   gable in the middle, bays, black iron balconies, a corner turret with a **pale green copper dome `#95b8ab`**, a steep broken roof of dark red tiles. *Game*: pale yellow plaster, flat top.
@@ -33,7 +33,7 @@ Not solved by them: the turret, the gable, the pale ground floors, and the flat 
 **The rule is written down: old or new, everything is pink and white in a light classical style, with green eaves.** The game mixes red boards, yellow brick, white plaster and grey sheds. Only the big wheel is there.
 - **Main entrance** (about 1429,1146, facing Örgrytevägen): two square **pink towers with white edges, about 20 to 25 m high, 3 m wide and 10 m apart** (a, measured against the people below), a white grid and a sign between them, a small
   star on top of each. Under them a gate about 20 m wide with a pale green roof and white columns. In front a paved square, flagpoles in pairs, a crowd. Leave the park's name and logo out.
-  *Game* from 1455,1098, 7 m up, facing yaw 208: grey and brown boxes behind an empty beige field, and a red wooden house of three floors.
+  *Game* from 1455,1098, 7 m up, facing yaw 208: right since #603 (5c85652): towers, gate, booths, flags and the pink hall.
 - **Beside it** a long two-floor hall, pink `#6d656f` under cloud, with two rows of green eaves `#7d8d81`.
 - **The hill behind** is a closed, dark wood of tall old trees. *Game*: lawn with single spruces.
 - From the air: roofs in pale green and grey, a round white restaurant, a glass dome.
