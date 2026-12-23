@@ -1,7 +1,7 @@
 // Hills. Loads the Copernicus height grid (pipeline/build_terrain.py), makes ctx.heightAt follow it
 // and draws the ground. Flat layers are laid onto the hills later by terrain-drape.js.
 // The river, canals and quays are y = 0.
-import { NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
+import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
 
 // Start the download with the other layers instead of waiting for our turn to build.
 const bin = fetch(`${import.meta.env.BASE_URL}data/terrain.bin`).then((r) => {
@@ -51,7 +51,7 @@ function buildMesh(ctx, T, head, buf) {
   const { THREE } = ctx;
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
   groundSurface(THREE, mat, true, ctx.quality);
-  const [low, high] = ['#7a8a58', '#7d8a63'].map((c) => new THREE.Color(c).toArray());
+  const [low, high] = LAWN.map((c) => new THREE.Color(c).toArray());
   const group = new THREE.Group();
   group.name = 'terrain';
   group.renderOrder = 1; // after buildings and streets, so the ground they hide is never shaded
@@ -185,6 +185,9 @@ vec3 rock(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, out vec2 tilt) {
 }
 `;
 
+// Colour of the grass in the low districts, and from HILL m up. Parks and yards both lean on it, so that no seam shows between them.
+const LAWN = ['#7a9358', '#7d925b'];
+
 /**
  * Gives a ground material (mesh in world coordinates) grain, uneven grass and, on slopes, bare granite.
  * Costs two lookups in one small texture, without costly filtering (one more on rock, five in Cinematic). wild: everything is natural ground; otherwise only what is
@@ -194,11 +197,12 @@ vec3 rock(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, out vec2 tilt) {
  */
 export function groundSurface(THREE, material, wild, quality) {
   if (quality === 'cinematic') material.defines = { ...material.defines, FINE_ROCK: '' };
+  const lawn = LAWN.map((c) => `vec3(${new THREE.Color(c).toArray().map((v) => v.toFixed(4))})`);
   material.onBeforeCompile = (s) => {
     s.uniforms.groundNoise = { value: groundNoise(THREE) };
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec4 vGround;${wild ? '\nattribute float paved;' : ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved' : '0.0'});`);
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved' : `clamp(position.y / ${HILL.toFixed(1)}, 0.0, 1.0)`});`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;${ROCK}${wild ? PAVING : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -213,7 +217,8 @@ export function groundSurface(THREE, material, wild, quality) {
         ${wild ? `// Paving starts and ends at a ragged edge, with grass left in the corners.
         float yard = smoothstep(0.42, 0.58, vGround.w + mid.g * 0.45 + near.g * 0.12);
         if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide), yard);
-        float natural = 1.0 - yard;` : 'float natural = smoothstep(0.0, 0.04, base.g - max(base.r, base.b));'}
+        float natural = 1.0 - yard;` : `float natural = smoothstep(0.0, 0.04, base.g - max(base.r, base.b));
+        base = mix(base, mix(${lawn[0]}, ${lawn[1]}, vGround.w), natural * 0.75);`}
         float grain = near.r * 0.5 + mid.r * 0.3;
         float patches = mid.g * (0.35 + wide) + wide * 0.6;
         vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.14, 1.03, 0.8), clamp(patches * 2.0, -1.0, 1.0));

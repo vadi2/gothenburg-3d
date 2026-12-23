@@ -1,4 +1,4 @@
-// The final image in Cinematic: contact shading (ambient occlusion), haze, light shafts, bloom and a colour grade, in one chain.
+// The final image in Cinematic: contact shading (ambient occlusion), haze, light shafts, depth of field, bloom and a colour grade, in one chain.
 // Standard draws straight to the screen, exactly as without this file.
 //
 // The city is drawn into a texture with its finished screen colours, not with linear light: the sky, the fog and
@@ -20,8 +20,8 @@ export function createPost(ctx) {
   city.texture.internalFormat = 'RGBA8'; // as three makes the multisampled buffer; by itself it would pick sRGB for the texture
   const shade = [target(), target()]; // r: how open to the sky, gba: distance, so that the blur stops at edges
   const bloom = Array.from({ length: BLOOM_LEVELS }, () => target({ type: THREE.HalfFloatType }));
-
   const shafts = target();
+  const soft = target({ type: THREE.HalfFloatType }); // what lies behind the rider, out of focus
 
   const size = new THREE.Vector2(), current = new THREE.Vector2();
   const texel = new THREE.Vector2(), shared = {
@@ -36,8 +36,10 @@ export function createPost(ctx) {
   Object.assign(up.material, { blending: THREE.AdditiveBlending, transparent: true });
   const sunAt = { value: new THREE.Vector3() }; // x, y: where on the screen; z: how strong the shafts are
   const rays = pass(RAYS, { depth: shared.depth, sunAt, aspect: { value: 1 } });
+  const lens = { value: new THREE.Vector2() }; // where the blur starts (m), and how wide it gets (part of the screen height)
+  const defocus = pass(DEFOCUS, { ...shared, lens, map: { value: city.texture }, aspect: { value: 1 } });
   const final = pass(FINAL, {
-    shafts: { value: shafts.texture }, sunAt, world: { value: camera.matrixWorld }, ground: { value: 0 }, haze: { value: 0 },
+    soft: { value: soft.texture }, lens, shafts: { value: shafts.texture }, sunAt, world: { value: camera.matrixWorld }, ground: { value: 0 }, haze: { value: 0 },
     horizon: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector3() }, sunDir: { value: new THREE.Vector3() },
     ...shared, reachFar, map: { value: city.texture }, shade: { value: shade[0].texture }, bloom: { value: bloom[0].texture },
     fog: { value: new THREE.Vector2() }, mood: { value: new THREE.Vector2() }, time: { value: 0 }, aspect: { value: 1 },
@@ -53,7 +55,8 @@ export function createPost(ctx) {
     bloom.forEach((t, i) => t.setSize(half(size.x, i + 1), half(size.y, i + 1)));
     occlusion.material.uniforms.halfSize.value.set(shade[0].width, shade[0].height);
     shafts.setSize(half(size.x, 2), half(size.y, 2));
-    rays.material.uniforms.aspect.value = final.material.uniforms.aspect.value = size.x / size.y;
+    soft.setSize(half(size.x, 1), half(size.y, 1));
+    rays.material.uniforms.aspect.value = defocus.material.uniforms.aspect.value = final.material.uniforms.aspect.value = size.x / size.y;
   };
   const draw = (quad, to, from) => {
     if (from) {
@@ -77,6 +80,12 @@ export function createPost(ctx) {
     sunAt.value.set(sun.x / 2 + 0.5, sun.y / 2 + 0.5, strength);
   };
 
+  /** Focus on the rider. A lens that looks at something far away, as from the air, blurs nothing behind it. */
+  const focus = () => {
+    const away = camera.position.distanceTo(ctx.player.position);
+    lens.value.set(Math.max(20, away * 4), 0.0021 * (1 - THREE.MathUtils.smoothstep(away, 12, 40)));
+  };
+
   renderer.info.autoReset = false; // count the whole frame, not only its last pass
   return () => {
     renderer.info.reset();
@@ -87,6 +96,7 @@ export function createPost(ctx) {
 
     const ground = ctx.heightAt(camera.position.x, camera.position.z), { sky } = ctx;
     placeSun(sky);
+    focus();
     // On the ground, far streets would only shimmer; from the air it is the blocks themselves that need it.
     reachFar.value = 400 + 4 * Math.max(0, camera.position.y - ground - 15);
     renderer.autoClear = false; // every pass covers its whole target, and `up` adds to what is there
@@ -97,6 +107,7 @@ export function createPost(ctx) {
     draw(blur, shade[0], shade[1]);
 
     if (sunAt.value.z) draw(rays, shafts);
+    if (lens.value.y) draw(defocus, soft);
     draw(bright, bloom[0], city);
     for (let i = 1; i < BLOOM_LEVELS; i++) draw(down, bloom[i], bloom[i - 1]);
     for (let i = BLOOM_LEVELS - 1; i > 0; i--) draw(up, bloom[i - 1], bloom[i]);
@@ -129,6 +140,10 @@ const VIEW_POSITION = /* glsl */`
     vec4 p = unproject * vec4(vec3(uv, textureLod(depth, uv, 0.0).r) * 2.0 - 1.0, 1.0);
     return p.xyz / p.w;
   }`;
+// How wide a point is smeared, as a part of the screen height.
+const LENS = /* glsl */`
+  uniform vec2 lens;
+  float smear(float dist) { float t = max(0.0, 1.0 - lens.x / dist); return lens.y * t * t; }`;
 const PACK = /* glsl */`
   uniform float reachFar; // m, no contact shading beyond this
   vec2 pack(float z) { float v = clamp(z / reachFar, 0.0, 1.0) * 255.0; return vec2(floor(v) / 255.0, fract(v)); }
@@ -225,13 +240,36 @@ const RAYS = /* glsl */`
     gl_FragColor = vec4(vec3(sum / float(STEPS)), 1.0);
   }`;
 
+// The background out of focus. Only what is itself out of focus counts, so the sharp rider leaves no halo around them.
+const DEFOCUS = /* glsl */`
+  uniform sampler2D map; uniform float aspect;
+  ${VIEW_POSITION} ${LENS}
+  const int SAMPLES = 12;
+  void main() {
+    float own = smear(-viewAt(vUv).z);
+    vec3 c = texture2D(map, vUv).rgb;
+    float w = clamp(own / lens.y * 4.0, 0.0, 1.0) * 0.6 + 1e-4;
+    vec4 sum = vec4(c * c, 1.0) * w; // in linear light, so that lamps stay bright discs
+    float wide = own > 0.0 ? own : lens.y, spin = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
+    for (int i = 0; i < SAMPLES; i++) {
+      float k = sqrt((float(i) + 0.5) / float(SAMPLES)), angle = float(i) * 2.3999632 + spin;
+      vec2 uv = vUv + vec2(cos(angle) / aspect, sin(angle)) * wide * k;
+      float s = smear(-viewAt(uv).z);
+      w = smoothstep(0.0, 0.5, s / (wide * k + 1e-6));
+      c = texture2D(map, uv).rgb;
+      sum += vec4(c * c, 1.0) * w;
+    }
+    gl_FragColor = vec4(sqrt(sum.rgb / sum.a), 1.0);
+  }`;
+
 const FINAL = /* glsl */`
-  uniform sampler2D map, shade, bloom, shafts; uniform vec3 sunAt, horizon, glow, sunDir; uniform mat4 world; uniform float ground, haze; uniform vec2 fog, mood; uniform float time, aspect;
-  ${VIEW_POSITION} ${PACK}
+  uniform sampler2D map, shade, bloom, shafts, soft; uniform vec3 sunAt, horizon, glow, sunDir; uniform mat4 world; uniform float ground, haze; uniform vec2 fog, mood; uniform float time, aspect;
+  ${VIEW_POSITION} ${PACK} ${LENS}
   void main() {
     vec3 col = texture2D(map, vUv).rgb;
     vec3 at = viewAt(vUv);
     float dist = -at.z;
+    if (lens.y > 0.0) col = mix(col, texture2D(soft, vUv).rgb, smoothstep(0.0002, 0.0009, smear(dist)));
     if (dist < reachFar) {
       // Contact shading takes away sky light. What the sun or a lamp lights keeps more of its colour, haze all of it.
       float open = texture2D(shade, vUv).r, luma = dot(col, vec3(0.299, 0.587, 0.114));
