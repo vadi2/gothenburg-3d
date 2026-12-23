@@ -150,12 +150,13 @@ try {
       }
       return res;
     });
-    // Up and down the ways between the quay and Hisingsbron, as the map draws them: a cycle path and stairs.
+    // Up and down the ways to Hisingsbron, as the map draws them: a cycle path and stairs from the quay, and on the north
+    // side stairs that leave the bridge's footpath halfway along it.
     below.ramps = await street.evaluate(() => {
       const { ctx, player: p } = window.__game;
-      const ways = [[[-88, -920], [-64, -936], [-50, -952], [-36, -962], [-29, -967], [-14, -976]], [[-27, -971], [-34, -966], [-38, -962], [-39, -955], [-30, -961], [-26, -964]]];
+      const ways = [[[-88, -920], [-64, -936], [-50, -952], [-36, -962], [-29, -967], [-14, -976]], [[-27, -971], [-34, -966], [-38, -962], [-39, -955], [-30, -961], [-26, -964]], [[-376.5, -1448.8], [-373.2, -1447.7], [-358.4, -1442.8]]];
       return ways.flatMap((way) => [way, [...way].reverse()]).map((way) => {
-        const [a, b] = way, top = way !== ways[0] && way !== ways[1], end = way[way.length - 1];
+        const [a, b] = way, top = !ways.includes(way), end = way[way.length - 1];
         const deck = ctx.bridges.list.reduce((y, d) => d.pts.reduce((m, q) => (Math.hypot(q.x - a[0], q.z - a[1]) < 1.5 ? Math.max(m, q.y) : m), y), ctx.groundAt(...a));
         p.spawn(...a, Math.atan2(b[0] - a[0], b[1] - a[1])); p.position.y = top ? deck : ctx.groundAt(...a);
         let k = 1, n = 0;
