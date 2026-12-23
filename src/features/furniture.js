@@ -198,7 +198,7 @@ function* placeBenches(ctx, flat, streets) {
         if (free(ex, ez)) { x = ex; z = ez; }
       }
     }
-    if (misplaced(ctx, x, z)) {
+    if (misplaced(ctx, x, z) || ctx.blockedAt(x, z)?.kind === 'water') {
       const spot = freeSpot(ctx, streets, x, z, 0.8);
       if (!spot) continue;
       ({ x, z } = spot);

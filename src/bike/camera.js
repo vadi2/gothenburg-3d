@@ -7,12 +7,19 @@
 import * as THREE from 'three';
 import { paceLens } from '../core/lens-fade.js';
 
-const BACK = 4.9, UP = 1.95;      // m behind and above the rider
+const UP = 1.95;                  // m above the rider
+// The lens. A wide one stretches the houses at the edge and gives a game away; a longer one from further back shows the
+// rider as large and the street as the eye knows it. An upright picture is narrow enough as it is and keeps the wide one.
+const WIDE = { back: 4.9, fov: 56, fast: 10 }, LONG = { back: 6.1, fov: 46, fast: 8 }; // m behind the rider, degrees, degrees added at full speed
+let BACK = LONG.back, FOV = LONG.fov, FOV_FAST = LONG.fast;
+function chooseLens(aspect) {
+  const k = THREE.MathUtils.clamp((aspect - 1) / 0.4, 0, 1), mix = (key) => WIDE[key] + (LONG[key] - WIDE[key]) * k;
+  BACK = mix('back'); FOV = mix('fov'); FOV_FAST = mix('fast');
+}
 const NEAR = 1.2, ROOM = 0.5;     // m: closest it comes, and what it keeps from walls
 const SWING_SPEED = 1.8;          // rad/s
 const TURN = 3.2;                 // rad/s: the view never turns faster
 const AHEAD = 8, LOOK_UP = 2.9;   // m: where it looks, ahead of the rider and above the ground
-const FOV = 56, FOV_FAST = 10;
 const SIDE = 1.2, SEE = 4.5;      // m: furthest drift to the side; how far walls beside the rider matter
 const ROOF = 0.3;                  // m below a ceiling
 const KEEP_IN = 0.5;               // how far from the middle the rider may slide, as a share of half the view
@@ -117,6 +124,7 @@ export function createChaseCamera(ctx, player) {
     },
     /** Straight behind the rider, at rest. */
     reset() {
+      chooseLens(ctx.camera.aspect);
       cam.yaw = cam.aim = player.heading; cam.y = player.position.y; cam.rise = riseAhead();
       cam.look = player.look.yaw; cam.pitch = player.look.pitch;
       chooseSide(); cam.side = cam.sideTo;
@@ -126,8 +134,9 @@ export function createChaseCamera(ctx, player) {
       turning = false;
     },
     /** While flying and landing. */
-    rest() { setFov(FOV); turning = false; },
+    rest() { chooseLens(ctx.camera.aspect); setFov(FOV); turning = false; },
     update(dt, lean, topSpeed) {
+      chooseLens(ctx.camera.aspect);
       const p = player.position, h = player.heading, v = Math.abs(player.speed), ease = (rate) => 1 - Math.exp(-rate * dt);
       const behind = (yaw) => wrap(h - yaw);
       cam.yaw += behind(cam.yaw) * ease(4);  // where the camera stands...

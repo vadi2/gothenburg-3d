@@ -508,6 +508,8 @@ function createMeshes(ctx, tiles, total) {
     return l;
   });
 
+  for (const { mesh } of [near, far, ...close]) ctx.prepare(mesh, true);
+
   const reach = CLOSE ? CLOSE[1] + 9 : 0; // the selection below stays valid while the camera moves 8 m
   const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), wide = camera.clone();
   const lastPos = new THREE.Vector3(Infinity, 0, 0), lastDir = new THREE.Vector3(), dir = new THREE.Vector3();

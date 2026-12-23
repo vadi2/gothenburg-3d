@@ -5,6 +5,7 @@ import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clearLens } from '../core/lens-fade.js';
+import { ROAD_WIDTH } from '../core/road-width.js';
 
 export const CONTACT_H = 5.5;     // contact wire above the ground (m); a pantograph should reach this
 const SPAN_CLEAR = 0.4;           // lowest point of a span wire above the contact wire
@@ -161,7 +162,7 @@ function* build(ctx) {
 
   // ---------- Mapped masts
   yield;
-  let moved = 0, dropped = 0;
+  let moved = 0, dropped = 0, offLane = 0;
   /** Masts are often mapped on or beside the rails: slide them sideways until trams can pass. */
   const afloat = (x, z) => !!ctx.bridges?.inWater(x, z) && !ctx.bridges.deckAt(x, z);
   function clearOfTrams(m) {
@@ -175,12 +176,27 @@ function* build(ctx) {
     }
     return false;
   }
+  const lane = (s) => ROAD_WIDTH[s.cls] >= 5 && s.cls !== 'pedestrian' && !s.bridge;
+  const inLane = (x, z, by) => { const r = ctx.nearestRoad(x, z, 10, lane); return r && r.dist < r.seg.width / 2 - by ? r : null; };
+  /** Streets are drawn wider or narrower than they are: a mast in a lane goes to the kerb, or stays if there is no room. */
+  function clearOfLanes(m) {
+    const r = inLane(m.x, m.z, 0.3);
+    if (!r) return;
+    const nx = Math.cos(r.dir), nz = -Math.sin(r.dir);
+    for (let d = 0.2; d <= 6; d += 0.2) for (const k of [d, -d]) {
+      const x = m.x + nx * k, z = m.z + nz * k;
+      if (inLane(x, z, -0.4) || nearestTrack(x, z, MAST_CLEAR) || ctx.blockedAt(x, z) || afloat(x, z)) continue;
+      m.x = x; m.z = z; offLane++;
+      return;
+    }
+  }
   const mastGrid = new Grid(30), mapped = [];
   const flat = points.catenary_mast || [];
   for (let i = 0; i < flat.length; i += 2) {
     const m = { x: flat[i] / 10, z: -flat[i + 1] / 10, used: false };
     if (inBuilding(m.x, m.z) || afloat(m.x, m.z)) continue;
     if (!clearOfTrams(m)) { dropped++; continue; }
+    clearOfLanes(m);
     mapped.push(m); masts.push(m);
     mastGrid.insert(m, m.x, m.z, m.x, m.z);
   }
@@ -418,7 +434,7 @@ function* build(ctx) {
   }
   ctx.stats.catenary = {
     unsupportedM: Math.round(unsupported),
-    wireKm: Math.round(wireLen / 100) / 10, mappedMasts: mapped.length, movedMasts: moved, droppedMasts: dropped, addedMasts: masts.length - mapped.length,
+    wireKm: Math.round(wireLen / 100) / 10, mappedMasts: mapped.length, movedMasts: moved, mastsOffLanes: offLane, droppedMasts: dropped, addedMasts: masts.length - mapped.length,
     arms: arms.length, spans, wirePieces: pieces,
   };
   ctx.mark('catenaryBuilt');

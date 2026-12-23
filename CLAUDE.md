@@ -95,5 +95,6 @@ in progress if it is ready, otherwise leave it as an open PR with a note, and en
 When your area has no real flaw left, widen it: new places on the map, other viewports, other times of day, cheaper
 code, better tests, or how your feature works together with the others. Do not make changes just to have a PR.
 At the start of each round merge the latest `main`: the city around your feature keeps changing.
+Then look at "Found by inspection" at the end of `TASKS.md`: fix the lines under your number first, and delete each line in the PR that fixes it.
 Quality includes speed: an improvement that costs noticeable load time or FPS is not finished until it is cheap (Standard level).
 Never claim something you did not check, and never loosen a test to make it pass.
