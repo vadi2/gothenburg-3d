@@ -204,21 +204,15 @@ export default {
         if (i % 9000 === 8997) yield;
       }
     }
-    // Benches are taken from the scene: furniture.js moves them beside the path, and builds them tile by tile.
-    const benchMeshes = new WeakSet();
-    let furniture = null;
+    let benches = null;
+    /** Benches as furniture.js placed them, some time after the start. */
     function findBenches(fx, fz) {
-      furniture ||= ctx.scene.getObjectByName('furniture');
-      for (const m of furniture?.children || []) {
-        if (!m.isInstancedMesh || !m.instanceColor || benchMeshes.has(m)) continue; // only benches are painted
-        benchMeshes.add(m);
-        const a = m.instanceMatrix.array;
-        for (let o = 0; o < m.instanceMatrix.count * 16; o += 16) {
-          const x = a[o + 12], z = a[o + 14], c = cellAt(x, z), pop = Math.min(0.6, 0.12 + density(x, z) * 8);
-          const it = { kind: 'bench', x, z, h: Math.atan2(a[o + 8], a[o + 10]), pop };
-          c.items.push(it); c.pop += pop;
-          if (c.active && Math.hypot(x - fx, z - fz) < RADIUS && rand() < pop) spawnOn(it);
-        }
+      benches = ctx.posts?.find((l) => l.kind === 'bench')?.items;
+      for (const { x, z, rot: h } of benches || []) {
+        const c = cellAt(x, z), pop = Math.min(0.6, 0.12 + density(x, z) * 8);
+        const it = { kind: 'bench', x, z, h, pop };
+        c.items.push(it); c.pop += pop;
+        if (c.active && Math.hypot(x - fx, z - fz) < RADIUS && rand() < pop) spawnOn(it);
       }
     }
     function findLamp(g) {
@@ -792,7 +786,7 @@ export default {
 
       frame++;
       uniforms.uTime.value = (uniforms.uTime.value + dt) % 3600;
-      if ((since += dt) > 0.3) { since = 0; refresh(fx, fz); findBenches(fx, fz); } // may ask for another go
+      if ((since += dt) > 0.3) { since = 0; refresh(fx, fz); if (!benches) findBenches(fx, fz); } // may ask for another go
       if (!lighting && ctx.lampHeads?.length > lampsKnown) { // sky-hung-lamps.js adds more some time later
         lighting = indexLamps(ctx.lampHeads, lampsKnown);
         lampsKnown = ctx.lampHeads.length;
