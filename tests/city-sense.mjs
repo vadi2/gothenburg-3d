@@ -11,12 +11,12 @@ import { distSqToSegment } from '../src/core/geo.js';
 import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense.mjs';
 
 const LIMITS = {
-  'building on a street': 7, 'hut on a bridge': 0, 'home on a railway': 9, 'building in the water': 13, 'buildings overlap': 7,
+  'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 1, 'landmark without its building': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
-  'lamp on a street': 0, 'tree on a street': 4, 'stop on a street': 0, 'mast on a street': 110, // masts: most stand between the tracks
+  'lamp on a street': 0, 'tree on a street': 4, 'stop on a street': 0, 'mast on a street': 62, // masts: most stand between the tracks
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
-  'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 134, // narrow streets without a pavement
+  'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 133, // narrow streets without a pavement
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
 for (const kind of Object.keys(LIMITS)) finds[kind] = [];
@@ -99,9 +99,9 @@ try {
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000, polling: 200 });
   const r = await page.evaluate(async (names) => {
     const { ctx, errors } = window.__game, streets = new Set(names), list = [];
-    // Furniture and shops are placed after boot, bit by bit: go on until nothing new arrives.
+    // Furniture and shops are placed after boot, bit by bit: go on until nothing new arrives for a while.
     let steps = 0;
-    for (let quiet = 0, seen = 0; quiet < 40 && steps < 6000; steps++) {
+    for (let quiet = 0, seen = 0; quiet < 300 && steps < 6000; steps++) {
       ctx._update(0.05);
       const n = ctx.posts.length + !!ctx.shops + !!ctx.trees;
       if (n !== seen || !ctx.shops || !ctx.trees || !ctx.lampHeads) { seen = n; quiet = 0; } else quiet++;
@@ -115,6 +115,7 @@ try {
       for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const c = ctx.blockedAt(x + a, z + b); if (!c) return null; hit ??= c.kind; }
       return hit;
     };
+    ctx.placing = true; // walls and water only: a tram that happens to pass a shop is not a wall
     const kinds = {};
     for (const { kind, items, onDeck } of ctx.posts) {
       kinds[kind] = (kinds[kind] ?? 0) + items.length;
@@ -132,6 +133,7 @@ try {
       if (up > 1 || up < -0.6) list.push(['shop floating or buried', s.x, s.z, `${up.toFixed(1)} m`]);
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
     }
+    ctx.placing = false;
     // People only live around the bike: land in places spread over the map and look at who is there.
     const { segments } = await ctx.load('roads'), visited = new Set();
     let people = 0;

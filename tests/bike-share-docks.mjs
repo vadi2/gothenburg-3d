@@ -9,8 +9,8 @@
 //   visible - dock pixels are really drawn when seen from the street
 //   ride    - the real bike physics gets 20 m away from the docks
 // It measures the rendered instance matrices and raw data, not what the feature claims about itself.
-// Build first (npm run build). Usage: node tests/bike-share-docks.mjs [outDir] [--workers=1] [--part=1/2]
-// --part=1/2 visits every second station, --part=2/2 the others; run-all.mjs runs both.
+// Build first (npm run build). Usage: node tests/bike-share-docks.mjs [outDir] [--workers=1] [--part=1/3]
+// --part=1/3 visits every third station, 2/3 and 3/3 the others; run-all.mjs runs all three.
 // Writes bike-share-report.json and bike-share-grid.png (9 stations over all parts); exits 1 if any station fails.
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -25,7 +25,7 @@ const out = args.find((a) => !a.startsWith('--')) || 'test-results';
 // One page is fastest without a graphics card: software rendering already uses every core, and each page loads the city.
 const workers = Number(args.find((a) => a.startsWith('--workers='))?.split('=')[1]) || 1;
 const [part, parts] = args.find((a) => a.startsWith('--part='))?.split('=')[1].split('/').map(Number) ?? [1, 1];
-if (!(part >= 1 && part <= parts)) throw new Error('--part: expected 1/2 or 2/2');
+if (!(part >= 1 && part <= parts)) throw new Error('--part: expected 1/3, 2/3 or 3/3');
 mkdirSync(out, { recursive: true });
 const t0 = Date.now();
 const PORT = Number(process.env.TEST_PORT) || 5200 + Math.floor(Math.random() * 700); // stays below 6000, which Chromium blocks

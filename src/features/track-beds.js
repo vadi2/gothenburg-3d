@@ -21,11 +21,12 @@ export default {
   order: 45,
   init(ctx) {
     let work = null, done = false;
+    const photo = ctx.materials.use(['gravel', 'setts']);
     ctx.onUpdate(() => {
       if (done) return;
       try {
         let step;
-        ctx.spare(() => { step = (work ??= build(ctx)).next(); return step.done || step.value; }); // true: it waits for data
+        ctx.spare(() => { step = (work ??= build(ctx, photo)).next(); return step.done || step.value; }); // true: it waits for data
         done = step?.done ?? false;
       } catch (err) {
         done = true;
@@ -36,7 +37,7 @@ export default {
   },
 };
 
-function* build(ctx) {
+function* build(ctx, photo) {
   const { THREE } = ctx;
   let data = null, lost = null;
   Promise.all([ctx.load('roads'), ctx.load('landuse')]).then((d) => { data = d; }, (err) => { lost = err; });
@@ -109,7 +110,7 @@ function* build(ctx) {
     yield;
   }
 
-  const material = bedMaterial(THREE), group = new THREE.Group();
+  const material = bedMaterial(THREE, photo), group = new THREE.Group();
   group.name = 'track-beds';
   let tris = 0;
   for (const t of tiles.values()) {
@@ -185,13 +186,17 @@ function quad(tiles, a, b, half, lift, kind, H) {
 }
 
 /** One material for all three surfaces; the pattern fades to its average colour where it gets finer than a pixel. */
-function bedMaterial(THREE) {
+function bedMaterial(THREE, photo) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, photo.uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 bed; varying vec3 vBed; varying vec2 vAt;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBed = bed; vAt = position.xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vBed; varying vec2 vAt;
+${photo.glsl}
+Photo bedding = PHOTO_NONE;
+vec2 beddingX, beddingY;
 float bedHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float bedNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f);
   return mix(mix(bedHash(i), bedHash(i + vec2(1, 0)), f.x), mix(bedHash(i + vec2(0, 1)), bedHash(i + 1.0), f.x), f.y); }`)
@@ -204,9 +209,19 @@ if (fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < smoothst
   float fine = clamp(1.4 - px / 0.05, 0.0, 1.0), mid = clamp(1.4 - px / 0.22, 0.0, 1.0);
   float u = abs(vBed.x), rail = 1.0 - smoothstep(0.05, 0.3, abs(u - 0.72));
   vec3 c;
+  // Photographed stones; sleepers, rust and the shade under the rails stay drawn. Railway ballast is coarser than the gravel of the photo.
+  bool stones = vBed.z < 0.5 || vBed.z > 1.5;
+  float laid = stones ? photoOn : 0.0, scale = vBed.z < 0.5 ? 0.55 : 1.0;
+  beddingX = dFdx(vBed.xy) * scale; beddingY = dFdy(vBed.xy) * scale;
+  if (laid > 0.0) { // a bed is too narrow for the repeat of the ballast to show, so one read is enough
+    if (vBed.z < 0.5) bedding = photoFixed(0, vBed.xy * scale, beddingX, beddingY);
+    else bedding = photoPick(1, vBed.xy, beddingX, beddingY);
+  }
+  fine *= 1.0 - laid;
   if (vBed.z < 0.5) {
-    float stone = mix(0.5, bedHash(floor(at / 0.055)), fine);
+    float stone = fine > 0.0 ? mix(0.5, bedHash(floor(at / 0.055)), fine) : 0.5;
     c = mix(vec3(0.20, 0.185, 0.165), vec3(0.34, 0.325, 0.30), stone * 0.7 + broad * 0.3);
+    c *= mix(vec3(1.0), bedding.tint, laid);
     c = mix(c, vec3(0.20, 0.13, 0.085), rail * 0.35);
     float v = abs(fract(vBed.y / 0.65) - 0.5) * 0.65;
     float sleeper = mix(0.38, 1.0 - smoothstep(0.115, 0.135, v), mid) * (1.0 - smoothstep(1.22, 1.26, u));
@@ -220,10 +235,12 @@ if (fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < smoothst
     vec2 e = abs(fract(q) - 0.5);
     float joint = mix(0.25, max(smoothstep(0.40, 0.47, e.x), smoothstep(0.42, 0.48, e.y)), fine);
     c = mix(vec3(0.27, 0.262, 0.25), vec3(0.40, 0.385, 0.365), mix(0.5, bedHash(floor(q)), fine) * 0.7 + broad * 0.3);
-    c = mix(c, vec3(0.15, 0.145, 0.135), joint * 0.7);
+    c = mix(c, vec3(0.15, 0.145, 0.135), joint * 0.7) * mix(vec3(1.0), bedding.tint * (0.85 + 0.3 * photoBlotch(at * 0.35)), laid);
   }
   diffuseColor.rgb = c;
-}`);
+}`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (dot(bedding.tilt, bedding.tilt) > 1e-4) normal = photoBend(normal, -vViewPosition, beddingX, beddingY, bedding.tilt * photoOn);')
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, bedding.occlusion, photoOn);');
   };
   return m;
 }

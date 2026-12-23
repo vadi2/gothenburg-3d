@@ -36,9 +36,10 @@ const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to whe
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
-const TYPES = Object.entries({ hatch: 0.33, estate: 0.12, van: 0.14, bus: 0 }).map(([name, share]) => typeOf(name, share, SPECS[name]));
-// Built in Gothenburg, see cars/specs.js: about four in ten, nearly all of them from this century.
-for (const [name, share] of Object.entries({ v60: 0.09, v70: 0.1, v90: 0.06, xc60: 0.09, xc90: 0.045, e740: 0.01, e240: 0.009, s240: 0.006 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
+const TYPES = Object.entries({ hatch: 0.309, estate: 0.12, van: 0.14, bus: 0 }).map(([name, share]) => typeOf(name, share, SPECS[name]));
+// Built in Gothenburg, see cars/specs.js: about four in ten, nearly all of them from this century. A classic is a treat.
+for (const [name, share] of Object.entries({ v60: 0.09, v70: 0.1, v90: 0.06, xc60: 0.09, xc90: 0.045, e740: 0.01, e240: 0.009, s240: 0.006,
+  amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
 const BUS = TYPES[3];
 const PAINT = ['#e9eaea', '#e9eaea', '#24272b', '#24272b', '#6d7278', '#6d7278', '#a9adb1', '#a9adb1', '#2a4468', '#7d1f1f', '#3d4a3c', '#b8a98c'];
 const BUS_PAINT = ['#2f8f83', '#e6e2d6', '#c9862b'];
@@ -626,7 +627,7 @@ export default {
       return v && !v.overBike ? { kind: 'vehicle', data: v } : null;
     };
     /** For tests and other features (minimap, audio). */
-    ctx.traffic = { vehicles, vehicleAt, network: null };
+    ctx.traffic = { types: TYPES, vehicles, vehicleAt, network: null };
 
     ctx.onUpdate((dt) => {
       // street-details.js starts its lamp clock in the frame in which it sets this, and updates before us.

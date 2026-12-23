@@ -246,7 +246,7 @@ function* build(ctx) {
       if (ctx.blockedAt(px, pz)) return null;
       if (nearestTrack(px, pz, MAST_CLEAR)) continue;
       const r = ctx.nearestRoad(px, pz, 8, drivable);
-      if (!r || r.dist > (r.seg.width || 4) / 2 + 0.3) return d;
+      if ((!r || r.dist > (r.seg.width || 4) / 2 + 0.3) && !inLane(px, pz, 0)) return d; // the nearest may be a path beside a wide street
     }
     return null;
   }

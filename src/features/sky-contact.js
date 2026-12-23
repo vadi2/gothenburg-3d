@@ -62,7 +62,7 @@ export default {
       for (const v of ctx.traffic?.vehicles || []) {
         if (!v.gone && Math.abs(v.x - eye.x) < REACH && Math.abs(v.z - eye.z) < REACH) patches.add(v.x, v.y + 0.02, v.z, v.type.width / 2 - 0.12, v.type.length / 2 - 0.1, v.heading, DARK.vehicle);
       }
-      for (const name of ['people-close', 'people-near']) {
+      for (const name of ['people-close', 'people-near', 'people-scanned']) {
         const crowd = ctx.scene.getObjectByName(name), m = crowd?.instanceMatrix.array;
         if (!crowd) break;
         for (let i = 0, o = 0; i < crowd.count; i++, o += 16) {
