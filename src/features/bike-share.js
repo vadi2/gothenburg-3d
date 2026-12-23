@@ -55,6 +55,8 @@ export default {
 
     bikes.instanceMatrix.setUsage(THREE.DynamicDrawUsage); // those near the camera are swapped for a detailed model
 
+    // Soft shade on the slab, for sky-contact.js: w, l = half sizes.
+    const shadeAt = (w, l, dark) => ({ x: d.position.x, z: d.position.z, top: d.position.y - 0.03, w, l, turn: d.rotation.y, dark });
     const stations = [], bikesOf = [];
     const d = new THREE.Object3D();
     let k = 0, parked = 0, unplaced = 0;
@@ -62,7 +64,7 @@ export default {
       const ox = flat[2 * i] / 10, oz = -flat[2 * i + 1] / 10;
       const s = place(ox, oz);
       if (!s.ok) unplaced++;
-      const first = parked;
+      const first = parked, shade = [];
       // u = along the kerb, v = towards the street.
       const ux = Math.sin(s.heading), uz = Math.cos(s.heading), vx = Math.sin(s.facing), vz = Math.cos(s.facing);
       const { slope, tilt } = s, base = s.base + (s.raised ? SLAB_KERBED : SLAB_FLAT);
@@ -76,13 +78,16 @@ export default {
       for (let j = 0; j < DOCKS; j++) {
         const along = (j - (DOCKS - 1) / 2) * SPACING + 0.3;
         put(docks, k++, along, -0.8);
+        shade.push(shadeAt(0.08, 0.14, 0.6));
         if (hash01(`${i}:${j}`) < 0.65) { // nobody parks quite straight: turned a little around the dock
           const turn = (hash01(`turn ${i}:${j}`) - 0.5) * 0.11, side = Math.sin(s.facing - s.heading); // side: which way along the kerb is a left turn
           put(bikes, parked++, along - side * 0.9 * Math.sin(turn), 0.1, 0, null, turn);
+          shade.push(shadeAt(0.02, 0.6, 0.45));
         }
       }
       bikesOf.push([first, parked]);
       put(sign, i, -HALF_LEN + 0.3, -0.5);
+      shade.push(shadeAt(0.05, 0.28, 0.6));
       for (const side of [-1, 1]) put(symbols, 2 * i + (side + 1) / 2, -HALF_LEN + 0.3 + side * 0.055, -0.5, 1.65, [0.06, 0.32, 0.32]);
       d.position.set(s.x, base, s.z);
       d.rotation.set(-Math.atan(slope), s.heading, Math.atan(tilt * Math.sin(s.facing - s.heading)), 'YXZ');
@@ -90,7 +95,7 @@ export default {
       d.updateMatrix();
       slabs.setMatrixAt(i, d.matrix);
       d.rotation.order = 'XYZ';
-      stations.push({ id: i, x: s.x, z: s.z, heading: s.heading, facing: s.facing, docks: DOCKS, halfLen: HALF_LEN, halfDepth: HALF_DEPTH, street: s.street, moved: Math.hypot(s.x - ox, s.z - oz) });
+      stations.push({ id: i, x: s.x, z: s.z, heading: s.heading, facing: s.facing, docks: DOCKS, halfLen: HALF_LEN, halfDepth: HALF_DEPTH, street: s.street, moved: Math.hypot(s.x - ox, s.z - oz), shade });
     }
     slabs.receiveShadow = true;
     bikes.count = parked;
