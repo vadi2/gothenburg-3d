@@ -87,6 +87,7 @@ export function amerikaskjulet(s, ring) {
   if (!ring) return;
   const f = frame(ring), WALL = '#e3dccd', PIER = '#d2c9b7', TILE = '#d8a739', EDGE = '#b9831f', GRANITE = '#7f7a75', FRAME = '#40515a', ROOF = '#74777a', TOP = '#c9ccc8';
   s.finish([TILE, EDGE], 0.25); s.finish([FRAME], 0.45); // glazed tiles
+  s.photo([WALL, PIER, TOP], 'plaster-rough'); s.photo([GRANITE], 'granite-blocks');
   s.at(f.e, f.n, f.A);
   const p = rect(f.l, f.w), BAY = 6.65, G = 5.4, H = 3.45, EAVES = G + 3 * H;
   s.prism(p, -3, EAVES, WALL, ROOF);
@@ -144,6 +145,7 @@ export function sjomagasinet(s, ring) {
   if (!ring) return;
   const f = frame(ring), RED = '#6b4539', BOARD = '#5b3b31', STONE = '#8c857b', TRIM = '#e8e2d4', TILE = '#84594a', RIDGE = '#6e4b3e', DARK = '#2f2b28', EAVES = 8.6, TOP = 16.2;
   s.finish([TRIM, DARK], 0.5);
+  s.photo([RED], 'wood-panel'); s.photo([STONE], 'granite-blocks'); s.photo([TILE], 'roof-tiles');
   s.at(f.e, f.n, f.A);
   const { l, w } = f, p = rect(l, w), flat = 0.62;
   s.prism(offsetRect(f, 0.18), -3, 0.9, STONE, STONE);
@@ -209,7 +211,7 @@ export function sjomagasinet(s, ring) {
 export function rodaSten(s, ring, ground, extra = []) {
   if (!ring) return;
   const BRICK = '#784a41', COURSE = '#694038', BLACK = '#2b2a2b', COPING = '#3a3738', FRAME = '#2f3436', H = 13.4;
-  s.finish([BRICK], 3.95);
+  s.photo([BRICK, COURSE], 'brick-red');
   s.finish([BLACK, FRAME], 0.5);
   s.at(0, 0, 0);
   const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -255,6 +257,7 @@ export function rodaSten(s, ring, ground, extra = []) {
 /** Made-up paintings along the foot of a wall: colour fields with fat outlined shapes like letters, none of them readable. */
 function graffiti(s, a, b, seed, top) {
   const COLORS = ['#e2b53a', '#3f8fb5', '#d8693a', '#5fa06a', '#d9d4c8', '#b9558c', '#6a5ba8', '#4fb0a5'], INK = '#1f1d22';
+  s.photo([...COLORS, INK], 'brick-yellow', 0.7); // paint on the bricks: their joints still show
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), du = (b[0] - a[0]) / l, dv = (b[1] - a[1]) / l;
   if (l < 2) return;
   let k = seed * 7.3;
