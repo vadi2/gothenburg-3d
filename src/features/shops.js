@@ -3,6 +3,7 @@
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { TYPES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
+import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, STRIPES } from './shops/atlas.js';
 
 const TILE = 200;          // metres; one mesh per tile
@@ -141,7 +142,7 @@ export default {
     const [{ places }, { buildings }, { segments }] = await Promise.all([ctx.load('places'), ctx.load('buildings'), ctx.load('roads')]);
     // Matching ~10 000 places to facades takes about half a second, so it runs in slices after the game is
     // ready instead of delaying the first ride. The result does not depend on frame rate or position.
-    let matching = placeShops(ctx, places, buildings, segments), atlas = null;
+    let gateways = null, matching = placeShops(ctx, places, buildings, segments, (b) => gateways.get(b)?.runs), atlas = null;
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.
     const mat = ctx.quality === 'cinematic' ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }) : new THREE.MeshLambertMaterial({ vertexColors: true });
     mat.name = 'shopfronts';
@@ -248,9 +249,15 @@ vMirror = reflect(toShop, normal);
       group.add(t.spill);
     };
     const fine = ctx.quality === 'cinematic' ? DETAIL : FINE;
-    let last = performance.now();
+    let last = performance.now(), held = false;
     ctx.onUpdate(() => {
       if (matching) {
+        if (!gateways) { // asked for only now, because landmarks change the list of buildings while loading
+          gateways = new Map();
+          held = true;
+          loadPassages(ctx).then((r) => { gateways = r.byBuilding; }, () => {}).finally(() => { held = false; });
+        }
+        if (held) return;
         const now = performance.now(), end = now + Math.min(100, Math.max(6, (now - last) * 0.25)); // a quarter of a slow frame
         last = now;
         let step;
@@ -280,7 +287,7 @@ vMirror = reflect(toShop, normal);
 };
 
 /** Match every shop-like place to a free, street-facing stretch of the nearest facade. Yields between places; returns the shops. */
-function* placeShops(ctx, places, buildings, segments) {
+function* placeShops(ctx, places, buildings, segments, runsOf) {
   const wanted = [];
   for (let i = 0; i < places.length; i++) {
     const [px, py, cat] = places[i];
@@ -293,7 +300,7 @@ function* placeShops(ctx, places, buildings, segments) {
 
   const index = new Grid(40);
   for (const b of buildings) {
-    if (b.mh || b.h < 38 || NO_SHOPS.has(b.c)) continue;
+    if (b.mh || b.open || b.h < 38 || NO_SHOPS.has(b.c)) continue;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     const r = b.r[0];
     for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
@@ -351,7 +358,7 @@ function* placeShops(ctx, places, buildings, segments) {
     const near = [], seen = new Set();
     for (const e of index.near(p.x, p.z, REACH)) {
       if (seen.has(e)) continue; seen.add(e);
-      for (const s of (e.slots ??= facadeSlots(e))) {
+      for (const s of (e.slots ??= facadeSlots(e, runsOf(e.b)))) {
         const d = Math.hypot(s.x - p.x, s.z - p.z);
         if (!s.taken && d < REACH) near.push([d, s, e]);
       }
@@ -382,7 +389,7 @@ function* placeShops(ctx, places, buildings, segments) {
       for (let k = 0; k < steps; k++) {
         yield;
         const x = l[i] + (l[i + 2] - l[i]) * (k + 0.5) / steps, z = l[i + 1] + (l[i + 3] - l[i + 1]) * (k + 0.5) / steps;
-        for (const e of new Set(index.near(x, z, FRONTAGE))) for (const s of (e.slots ??= facadeSlots(e))) {
+        for (const e of new Set(index.near(x, z, FRONTAGE))) for (const s of (e.slots ??= facadeSlots(e, runsOf(e.b)))) {
           if (s.taken || s.asked) continue;
           const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz);
           if (d > FRONTAGE || dx * s.nx + dz * s.nz < d * 0.8) continue; // must look straight at the street
@@ -402,7 +409,7 @@ function* placeShops(ctx, places, buildings, segments) {
 }
 
 /** Cut the outer walls of a building into shop-sized slots with outward normals. */
-function facadeSlots({ b }) {
+function facadeSlots({ b }, runs) {
   const f = b.r[0], n = f.length / 2, out = [];
   const ring = new Float64Array(f.length);
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
@@ -415,15 +422,17 @@ function facadeSlots({ b }) {
     const tx = dx / len, tz = dz / len;
     let nx = tz, nz = -tx;
     if (pointInRing(ax + dx / 2 + nx * 0.2, az + dz / 2 + nz * 0.2, ring)) { nx = -nx; nz = -nz; }
-    // Balconies hang at sign height, so shops go in the stretches of wall between them.
+    // Balconies hang at sign height and streets run through gateways, so shops go in the stretches of wall between them.
+    const taken = balconies?.(ax, az, tx, tz, len) ?? [];
+    if (runs?.length) for (const [s0, s1] of wallOpenings(runs, ax, az, ax + dx, az + dz)) taken.push([s0 * len - 0.2, s1 * len + 0.2]);
     let from = 0;
-    for (const [b0, b1] of [...(balconies?.(ax, az, tx, tz, len) ?? []), [len, len]]) {
+    for (const [b0, b1] of [...taken.sort((p, q) => p[0] - q[0]), [len, len]]) {
       const l = b0 - from - 0.6, cnt = Math.max(1, Math.round(l / SLOT)), pitch = l / cnt, w = Math.min(7, pitch - 0.3);
       if (w >= 3.7) for (let j = 0; j < cnt; j++) {
         const s = from + 0.3 + pitch * (j + 0.5), x = ax + tx * s, z = az + tz * s;
         out.push({ x, z, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null });
       }
-      from = b1;
+      from = Math.max(from, b1);
     }
   }
   return out;
