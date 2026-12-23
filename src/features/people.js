@@ -282,8 +282,8 @@ export default {
     function person(side, back, yaw, pose = POSE_NONE, child = false) {
       const woman = rand() < 0.5, sits = pose >= POSE_KNEES;
       const size = child ? between(0.6, 0.78) : woman ? between(0.89, 0.99) : between(0.96, 1.07);
-      const carries = rand(); // a backpack, a shoulder bag, a carrier bag, or nothing
-      let flags = (carries < 0.24 ? F_PACK : carries < (woman ? 0.52 : 0.36) && !child ? F_BAG : carries > 0.84 && !child && pose !== POSE_PHONE ? F_TOTE : 0) | (rand() < 0.12 ? F_HAT : 0) | (!child && side <= 0 && rand() < 0.6 ? F_UMBRELLA : 0);
+      const carries = rand(); // a backpack, a shoulder bag, a carrier bag, or (one in five of the women, one in three of the men) nothing
+      let flags = (carries < 0.3 ? F_PACK : carries < (woman ? 0.62 : 0.48) && !child ? F_BAG : carries > 0.82 && !child && pose !== POSE_PHONE ? F_TOTE : 0) | (rand() < 0.12 ? F_HAT : 0) | (!child && side <= 0 && rand() < 0.6 ? F_UMBRELLA : 0);
       const style = woman ? oneOf([HAIR.LONG, 0.33], [HAIR.TAIL, 0.21], [HAIR.BOB, 0.21], [HAIR.BUN, 0.12], [HAIR.SHORT, 0.08], [HAIR.SWEPT, 0.05])
         : oneOf([HAIR.SHORT, 0.52], [HAIR.SWEPT, 0.26], [HAIR.CROPPED, child ? 0 : 0.18], [HAIR.LONG, 0.04]);
       let top = oneOf([TOP.OPEN, 0.24], [TOP.SWEATER, 0.22], [TOP.HOODIE, 0.2], [TOP.TEE, 0.2], [TOP.COAT, 0.14]);
@@ -305,13 +305,14 @@ export default {
       for (const p of g.members) {
         if (p.scan || p.pose === POSE_KNEES || p.pose === POSE_LOUNGE) continue;
         const { look: [hair, top, legs], ...colours } = scanned.cast(p, !!g.run);
-        Object.assign(p, colours, { style: HAIR[hair], top: TOP[top], legs: LEGS_IN[legs], flags: p.flags & F_UMBRELLA, girth: 1 });
+        Object.assign(p, colours, { style: HAIR[hair], top: TOP[top], legs: LEGS_IN[legs], flags: p.flags & (F_UMBRELLA | F_PACK | F_BAG | F_TOTE), girth: 1 });
       }
     }
+    const photo = ctx.quality === 'cinematic' && ctx.materials.use(['denim', 'leather']); // for bags; must be asked for early
     ctx.later('people', async (tools) => {
       const { createScanned, REACH } = await import('./people/scanned.js'); // Cinematic only, so not in the main download
       scanReach = REACH;
-      const s = await createScanned(ctx, tools, { night: uniforms.uNight, seconds: uniforms.uTime, clearLens });
+      const s = await createScanned(ctx, tools, { night: uniforms.uNight, seconds: uniforms.uTime, wet: uniforms.uWet, photo, clearLens });
       scanned = s; ctx.scene.add(s.feet);
       for (const g of groups) embody(g);
     });

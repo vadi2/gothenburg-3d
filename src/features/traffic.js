@@ -40,8 +40,9 @@ const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
 const TYPES = Object.entries({ hatch: 0.199, estate: 0.08, van: 0.13, bus: 0 }).map(([name, share]) => typeOf(name, share, SPECS[name]));
 // Built or designed in Gothenburg, see cars/specs.js: nearly six in ten, nearly all of them from this century. A classic is a treat.
+// The car of 1927 is only at a gathering (car-meets.js).
 for (const [name, share] of Object.entries({ v60: 0.085, v70: 0.085, v90: 0.055, xc60: 0.095, xc90: 0.04, xc40: 0.06, v40: 0.045, ex30: 0.03, liftback: 0.03, suv: 0.01, coupe: 0.01, e740: 0.01, e240: 0.009, s240: 0.006,
-  amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
+  amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, tourer: 0, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
 const BUS = TYPES[3], LORRY = TYPES.at(-1); // these two keep to the roads marked for them in CLASS
 const PAINT = ['#e9eaea', '#e9eaea', '#24272b', '#24272b', '#6d7278', '#6d7278', '#a9adb1', '#a9adb1', '#2a4468', '#7d1f1f', '#3d4a3c', '#b8a98c'];
 const BUS_PAINT = ['#2f8f83', '#e6e2d6', '#c9862b'];
@@ -358,7 +359,7 @@ export default {
           if (f > -0.8 && Math.abs(side) < clear) {
             forBike = true;
             v.bikeWait = v.speed < 0.7 && Math.abs(ctx.player.speed) < 0.5 ? v.bikeWait + dt : 0;
-            if (v.bikeWait > 3 && f > 0.9 && lead.gap > 6) { // parked in our way: creep around it
+            if (v.bikeWait > 3 && f > 0.9 && lead.gap > 6 && (v.dodge || !oncoming(v))) { // parked in our way: creep around it
               v.dodge = Math.max(-2.6, Math.min(2.6, v.dodge - Math.sign(side || 1) * 0.9 * dt));
               a = Math.min(a, (0.6 - v.speed) * 4);
             } else {
@@ -392,6 +393,10 @@ export default {
       }
 
       if (!forBike) { v.bikeWait = 0; const d = v.squeeze - v.dodge; v.dodge += Math.sign(d) * Math.min(Math.abs(d), v.speed * (d > 0 ? 0.2 : 0.15) * dt); }
+      if (v.lane.tight) {                          // the kerb right beside us, or parked cars
+        const most = v.lane.shift < 0 ? 0.03 : 0.2;
+        if (v.dodge > most) v.dodge = Math.max(most, v.dodge - 0.5 * dt);
+      }
 
       a = Math.max(-8, Math.min(ACCEL, a));
       v.speed = Math.max(0, v.speed + a * dt);
@@ -419,6 +424,12 @@ export default {
         v.s -= v.lane.length; v.prev = v.lane; v.lane = n; if (n.ramp) v.side = 1; /* joins in the right lane */ if (!n.highway || !v.prev.highway) v.off = laneOffset(v); v.paused = false; v.wait = 0; v.stopDone = null;
         insertVehicle(n, v);
       }
+    }
+
+    /** Is anyone coming the other way, so that this is no time to go around something? */
+    function oncoming(v) {
+      const at = v.lane.length - v.s;              // where we are on their lane
+      return !!v.lane.reverse?.vehicles.some((w) => w.s < at + 5 && w.s > at - 25 && w.speed > 0.3);
     }
 
     // ---------- trams
@@ -576,7 +587,7 @@ export default {
     /** Who is at the zebra crossing at `at` on this lane? 2 = someone in our way or about to be, 1 = someone waiting at the kerb. */
     const middle = {};
     function atZebra(lane, at, y) {
-      const { offset } = lane, half = lane.half, mine = 1.5 + lane.laneGap;
+      const offset = offsetAt(lane, at), half = lane.half, mine = 1.5 + lane.laneGap;
       pointOnLane(lane, at, 0, middle);
       const { dx, dz } = middle, cx = middle.x + dz * offset, cz = middle.z - dx * offset; // the middle of the street
       let found = 0;
@@ -699,6 +710,7 @@ export default {
       return v && !v.overBike ? { kind: 'vehicle', data: v } : null;
     };
     /** For tests and other features (minimap, audio). */
+    ctx.parking = []; // generators that add parked cars, see car-meets.js
     ctx.traffic = { types: TYPES, vehicles, vehicleAt, network: null };
 
     ctx.onUpdate((dt) => {
@@ -748,14 +760,21 @@ export default {
       // The car parks last: trees, lamps and other things have found their places by then.
       const lamps = !ctx.stats.lamps || ctx.stats.postsMs?.lamp !== undefined; // furniture.js, if it is there
       if (!parking && !details && ctx.stats.streetProps && ctx.trees && lamps) {
-        parking = createParked(ctx, segments, landuse, (type) => fleet.models.get(type), (rnd) => {
-          let type = pickType(rnd);
-          if (type.name === 'van' && rnd() < 0.6) type = TYPES[0]; // most of them are out working by day
-          return { type, paint: new ctx.THREE.Color(pickPaint(type, rnd)) };
+        parking = createParked(ctx, segments, landuse, net.lanes, (type) => fleet.models.get(type), (rnd, name) => {
+          let type = TYPES.find((t) => t.name === name) ?? pickType(rnd);
+          if (!name && type.name === 'van' && rnd() < 0.6) type = TYPES[0]; // most of them are out working by day
+          let paint = null; // of twenty cars at a kerb about one is bright: docs/reference/cars-and-traffic.md
+          for (let i = 0; i < 3; i++) { paint = new ctx.THREE.Color(pickPaint(type, rnd)); if (name || Math.max(paint.r, paint.g, paint.b) - Math.min(paint.r, paint.g, paint.b) < 0.12) break; }
+          return { type, paint };
         });
       }
       if (parking?.planning) ctx.spare(parking.step);
       parking?.draw();
+      for (let i = (parking?.moved.length ?? 0) - 1; i >= 0; i--) { // the lanes make room for them, gently
+        const [lane, to, beside] = parking.moved[i], want = to - lane.offset, d = want - lane.shift;
+        lane.tight = true; lane.beside = beside;
+        if (Math.abs(d) < 0.01) { lane.shift = want; parking.moved.splice(i, 1); } else lane.shift += Math.sign(d) * Math.min(Math.abs(d), 0.5 * dt);
+      }
       ctx.stats.vehicles = kept;
     });
   },
@@ -775,12 +794,12 @@ function* buildNetwork(segments, points) {
   let count = 0;
   for (const s of segments) {
     if (++count % 1000 === 0) yield;
-    if (s.t !== 'road' || s.tu || !CLASS[s.c]) continue;
+    if (s.t !== 'road' || (s.tu && !s.tube) || !CLASS[s.c]) continue; // tube: the first stretch of a tunnel (tunnel-mouths.js)
     const xz = flatToXZArray(s.p), n = xz.length;
     if (n < 4) continue;
     const a = nodeAt(s.p, 0), b = nodeAt(s.p, n - 2);
     a.degree++; b.degree++;
-    segs.push({ xz, a, b, c: s.c, name: s.n || null, seg: s, bridge: !!s.br, oneway: s.c === 'motorway' || s.c === 'trunk' || isRamp(s), length: polyLength(xz), turn: totalTurn(xz) });
+    segs.push({ xz, a, b, c: s.c, name: s.n || null, seg: s, bridge: !!(s.br || s.tube), oneway: s.c === 'motorway' || s.c === 'trunk' || isRamp(s), length: polyLength(xz), turn: totalTurn(xz) });
   }
   yield* markDualCarriageways(segs);
   yield* markRoundabouts(segs);
@@ -879,7 +898,7 @@ function makeLane(g, xz, from, to) {
   const highway = isHighway(g.seg) && highwayLanes(g.seg), wide = !!highway || (g.oneway && width >= 10);
   return {
     xz, cum, from, to, cls, length, bridge: g.bridge, seg: g.seg, name: g.name, wide,
-    offset: g.oneway ? 0 : Math.max(1.4, width / 4),
+    offset: g.oneway ? 0 : Math.max(1.4, width / 4), shift: 0, // shift: see offsetAt
     laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width / 4 : 0, ramp: isRamp(g.seg), half: width / 2,
     lanes: highway ? highway.lanes : 0, highway: g.c === 'motorway' || g.c === 'trunk', // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
@@ -1115,6 +1134,14 @@ function pickType(random) {
 
 // ====================================================================== geometry on lanes
 
+/** Metres right of the middle of the street, s along the lane: `shift` more beside the rows of parked cars (`beside`: from, to in metres). */
+function offsetAt(lane, s) {
+  if (!lane.shift) return lane.offset;
+  let t = 0;
+  for (const [from, to] of lane.beside) t = Math.max(t, 1 - Math.max(0, from - s, s - to) / 8);
+  return lane.offset + lane.shift * t * t * (3 - 2 * t);
+}
+
 /** Point at distance s along the lane, `right` metres to the right of its middle, on the driving side. Also returns the direction (dx, dz). */
 function pointOnLane(lane, s, right, out = {}) {
   const { xz, cum } = lane;
@@ -1134,7 +1161,7 @@ function pointOnLane(lane, s, right, out = {}) {
     dx = dx * (1 - w) + (ex / el) * w; dz = dz * (1 - w) + (ez / el) * w;
     const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
   }
-  const off = lane.offset + right; // to the right: Sweden drives on the right
+  const off = offsetAt(lane, s) + right; // to the right: Sweden drives on the right
   out.x = x - dz * off; out.z = z + dx * off; out.dx = dx; out.dz = dz;
   return out;
 }

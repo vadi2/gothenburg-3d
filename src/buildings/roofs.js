@@ -1,5 +1,5 @@
 // Roofs and what stands on them: planes, parapets, skylights, chimneys, church towers.
-import { LANDSHOVDING, STONE, LAMELLA, WOOD, CHURCH, PLAIN, F_RAISED } from './styles.js';
+import { DORMER, DORMER_FRONT, ROOF_METAL, LANDSHOVDING, STONE, LAMELLA, WOOD, CHURCH, PLAIN, F_RAISED } from './styles.js';
 
 // How far the roof reaches out over the walls, in metres.
 export const EAVES = { [LANDSHOVDING]: 0.5, [STONE]: 0.35, [LAMELLA]: 0.45, [WOOD]: 0.4, [CHURCH]: 0.35 };
@@ -147,3 +147,54 @@ export function lid(t, cx, cy, n, turn, r, y) {
   for (let i = 0; i < n; i++) { const a = turn + ((i - 0.5) * 2 * Math.PI) / n; t.vert(cx + Math.cos(a) * r, y, -cy - Math.sin(a) * r, 0, 4, 0, 5); if (i > 1) tris.push([0, i - 1, i]); }
   t.faces(start, tris);
 }
+
+/** The stretch [from, to] at height `v` up a slope whose outline is `uv` (u along the eaves, v up the slope), or null. */
+export function slopeSpan(uv, v) {
+  let from = Infinity, to = -Infinity;
+  for (let i = 0; i < uv.length; i += 2) {
+    const k = (i + 2) % uv.length, a = uv[i + 1] - v, b = uv[k + 1] - v;
+    if (a > 0 === b > 0) continue;
+    const u = uv[i] + ((uv[k] - uv[i]) * a) / (a - b);
+    from = Math.min(from, u); to = Math.max(to, u);
+  }
+  return from < to ? [from, to] : null;
+}
+
+/** Where a row of roof windows fits on a slope: [start, length, height up the slope], or null. */
+export function rowOfLights(uv, share) {
+  let top = -Infinity;
+  for (let i = 1; i < uv.length; i += 2) top = Math.max(top, uv[i]);
+  if (top < 2.4) return null;
+  const at = Math.max(1.2, top * 0.48), lo = slopeSpan(uv, at - 0.75), hi = slopeSpan(uv, at + 0.75);
+  if (!lo || !hi) return null;
+  const a = Math.max(lo[0], hi[0]) + 0.8, b = Math.min(lo[1], hi[1]) - 0.8, L = (b - a) * share;
+  return L < 2 ? null : [a + (b - a - L) * 0.5, L, at];
+}
+
+/**
+ * Dormer with a window on a slope that rises `slope` metres per metre inwards. (x, y) is the middle of its front, `z` the height
+ * of the sill; (dx, dy) runs along the eaves with the house on the left.
+ */
+export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed) {
+  const [W, H] = DORMER, w = W / 2, deep = H / slope, over = 0.12, fall = 0.1;
+  const at = (u, d) => [x + dx * u - dy * d, y + dy * u + dx * d]; // d metres into the roof
+  const put = (u, d, h, s, v, L = 0, e = 0) => { const [px, py] = at(u, d); t.vert(px, z + h, -py, s, v, L, e); };
+  t.setColor(color); t.setFac(DORMER_FRONT, seed, 0, 0); t.setNormal(dy, 0, dx);
+  const own = Math.abs(Math.round((x * 7 + y * 13) * 10)) % 97 + 1; // which window it is, for its curtains and lamps
+  put(-w, 0, 0, 0, 0, 0, own); put(w, 0, 0, W, 0, 0, own); put(w, 0, H, W, H, 0, own); put(-w, 0, H, 0, H, 0, own);
+  t.quad();
+  t.setFac(ROOF_METAL, seed, 0, 0);
+  for (const e of [-1, 1]) {
+    t.setNormal(dx * e, 0, -dy * e);
+    const i = t.nv;
+    put(w * e, 0, 0, 0.1, 0); put(w * e, deep, H, 0.1 + deep, H); put(w * e, 0, H, 0.1, H);
+    if (e > 0) t.tri(i, i + 1, i + 2); else t.tri(i, i + 2, i + 1);
+  }
+  t.setColor(lead); t.setNormal(0, 1, 0);
+  const back = deep + fall / slope;
+  put(-w - over, -over, H + 0.02, 0, 0); put(w + over, -over, H + 0.02, W, 0); put(w + over, back, H + fall, W, deep); put(-w - over, back, H + fall, 0, deep);
+  t.quad();
+}
+
+/** Coping of a chimney: a slab a little wider than the stack. */
+export function stackTop(t, x, y, ax, ay, hu, hv, z) { chimney(t, x, y, ax, ay, hu + 0.07, hv + 0.07, z - 0.16, z + 0.02); }

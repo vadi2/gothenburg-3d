@@ -1,9 +1,10 @@
 # Roofs
 
-**Wrong in the game:** colours too dark, surfaces empty.
+**Wrong in the game:** surfaces empty. The colours are close since #418.
 
 ## Colour
-Sampled from [magasin-air] (evening sun and shade) against the game at the same position, 18:00, Standard:
+Sampled from [magasin-air] (evening sun and shade) against the game at the same position, 18:00, Standard, before #418.
+Checked again after it: copper `#8c977d` (good), brown-red sheet `#624640` and `#5d332d` (still darker than the photo), black `#42484b`:
 | Material | Photo | Game |
 |---|---|---|
 | Copper, weathered | `#99a782`, dome `#bfdcbd` | `#7b907a` |
@@ -14,15 +15,15 @@ Sampled from [magasin-air] (evening sun and shade) against the game at the same 
 | Light grey sheet | `#b1b9bb` | present, bluer |
 | Black sheet or felt | `#4a4841` | present |
 
-A likely cause, read in `src/features/buildings.js` (`addBuilding`, tagged roof colours): copper lightness is limited to 0.42–0.56
-and every pitched non-green roof to at most 0.36. In the photo the greens reach 0.80 and new tiles 0.50.
-
 ## How common is each colour
 - **Inside the moat green is common**, roughly a third of the roofs in [magasin-air] (counted by eye), on ordinary houses too. It is
   *pale*, and mixed roof by roof with red, grey, orange and black. This differs from the note in T25's list that green belongs on a few
   churches and public buildings: make the green paler and break up the runs, but don't remove it.
 - **Avenyn** [avenyn-air]: bright red sheet leads, then green, light grey, dark flat roofs. The game has red and black; add grey and green.
 - **Haga** [haga-roofs, haga-above]: nearly all red: sheet `#754d4f`, tiles `#815843`. One pale mint roof in view.
+
+- **Haga and Linné from Järntorget** [jarntorget-air]: a nearly unbroken field of **pink-red sheet and tiles**, `#c67d6d` to `#ed9e93` in full sun, far lighter than expected, with single
+  copper-green roofs `#b1c7c1` (about one in fifteen, counted by eye). Rows of small skylights and brick chimneys on each.
 
 ## What stands on them
 Seen in [magasin-air] and [avenyn-air], on almost every house; the game's roofs are nearly empty from above:

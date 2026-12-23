@@ -15,8 +15,9 @@ const LIMITS = {
   'street ends in nothing': 1, 'landmark without its building': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 29, // masts: most stand between the tracks
-  'low bridge over a street': 16, 'street without a surface': 2, // decks a little wider than drawn
-  'track without rails': 0, 'street under the ground': 5, // two bridge ends
+  'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
+  'low bridge over a street': 12, 'street without a surface': 2, // decks a little wider than drawn
+  'track without rails': 0, 'street under the ground': 1, // a bridge end
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 133, // narrow streets without a pavement
 };
@@ -122,11 +123,16 @@ try {
     for (const { kind, items, onDeck } of ctx.posts) {
       kinds[kind] = (kinds[kind] ?? 0) + items.length;
       if (onDeck) continue; // on a viaduct, above the streets this looks at
-      for (const { x, z } of items) {
-        const hit = inside(x, z, 0.3);
+      for (const item of items) {
+        const { x, z } = item, hit = inside(x, z, 0.3);
         if (hit === 'building') list.push([`${kind} inside a building`, x, z]);
         else if (hit === 'water') list.push([`${kind} in the water`, x, z]);
-        if (onStreet(x, z, 0.4)) list.push([`${kind} on a street`, x, z]);
+        if (item.kerb) { // parked along a street: both ends right at its kerb, so that there is room to pass and it blocks no other street
+          for (const e of [-2, 2]) {
+            const q = ctx.nearestRoad(x + Math.sin(item.rot) * e, z + Math.cos(item.rot) * e, 8, isStreet), inset = q ? q.seg.width / 2 - q.dist : 0;
+            if (inset < 0.7 || inset > 1.35) { list.push(['parked car away from the kerb', x, z, `${inset.toFixed(1)} m`]); break; }
+          }
+        } else if (onStreet(x, z, 0.4)) list.push([`${kind} on a street`, x, z]);
       }
     }
     for (const s of ctx.shops) {
@@ -146,7 +152,7 @@ try {
         const dx = (p[i + 2] - p[i]) / 10, dz = -(p[i + 3] - p[i + 1]) / 10, l = Math.hypot(dx, dz);
         for (; left < l; left += 5) {
           const x = p[i] / 10 + (dx * left - dz * side) / l, z = -p[i + 1] / 10 + (dz * left + dx * side) / l, k = id(Math.floor(x / CELL), Math.floor(z / CELL));
-          const at = { s, x, z, top: ctx.heightAt(x, z, Infinity), ground: -Infinity, drawn: false };
+          const at = { s, x, z, top: s.sunk ? ctx.bridges.heightOn(s, x, z) : ctx.heightAt(x, z, Infinity), ground: -Infinity, drawn: false };
           lookAt.push(at);
           if (cells.has(k)) cells.get(k).push(at); else cells.set(k, [at]);
         }
@@ -171,10 +177,10 @@ try {
         }
       }
     };
-    const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure', 'Götaplatsen'], RAILS = ['rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
+    const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure', 'sunk-roads', 'Götaplatsen'], RAILS = ['rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
     ctx.scene.updateMatrixWorld(true);
     ctx.scene.traverse((m) => {
-      if (!m.isMesh || m.isInstancedMesh || m.children.some((c) => c.isMesh)) return; // cut into tiles: look at those
+      if (!m.isMesh || m.layers.mask === 4 || m.isInstancedMesh || m.children.some((c) => c.isMesh)) return; // cut into tiles: look at those
       const named = (names) => names.includes(m.name) || names.includes(m.parent.name);
       if (named(['terrain'])) under(m, 0, (p, y) => { p.ground = Math.max(p.ground, y); });
       if (named(SURFACES)) under(m, 0.75, (p, y) => { if (p.s.t === 'road' && Math.abs(y - p.top) < 1) p.drawn = true; });
@@ -183,7 +189,8 @@ try {
     const low = []; // one for each bridge
     for (const p of lookAt) {
       const what = `${p.s.n ?? p.s.c}${p.s.br ? ' (bridge)' : ''}`;
-      if (p.s.t === 'road' && p.ground - p.top > 0.3) list.push(['street under the ground', p.x, p.z, what]);
+      const roofed = p.s.sunk && ctx.trenches.at(p.x, p.z, true)?.d < 0; // the covered part of a cutting
+      if (p.s.t === 'road' && !roofed && p.ground - p.top > 0.3) list.push(['street under the ground', p.x, p.z, what]);
       // Less than 1.6 m is the edge of a ramp beside the street, not a bridge across it.
       const room = p.top - ctx.groundAt(p.x, p.z);
       if (streets.has(p.s.c) && !p.s.br && room > 1.6 && room < 3.4 && !low.some(([, x, z]) => Math.hypot(x - p.x, z - p.z) < 30)) low.push(['low bridge over a street', p.x, p.z, `${what}, ${room.toFixed(1)} m`]);

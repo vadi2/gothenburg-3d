@@ -33,8 +33,10 @@ export default {
     }
 
     /** Height of what is under foot: people.js knows about kerbs and pavements. */
-    const surface = (x, z) => { const h = ctx.heightAt(x, z); return h + (ctx.floor?.above(x, z, h) ?? 0.05); };
+    const surface = (x, z, y) => { const h = ctx.heightAt(x, z, y); return h + (ctx.floor?.above(x, z, h) ?? 0.05); };
 
+    const CROWDS = ['people-close', 'people-near', ...(ctx.quality === 'cinematic' ? ['people-scanned'] : [])];
+    let crowds = [], seek = 0;
     ctx.onUpdate((dt) => {
       if (work || taken < ctx.posts.length) {
         ctx.spare(() => {
@@ -58,13 +60,14 @@ export default {
         for (const p of still) p.y = p.top ?? surface(p.x, p.z);
       }
       const pl = ctx.player;
-      if (ctx.mode === 'ride' && pl) patches.add(pl.position.x, surface(pl.position.x, pl.position.z), pl.position.z, 0.04, 0.8, pl.heading, DARK.rider);
+      if (ctx.mode === 'ride' && pl) patches.add(pl.position.x, surface(pl.position.x, pl.position.z, pl.position.y), pl.position.z, 0.04, 0.8, pl.heading, DARK.rider);
       for (const v of ctx.traffic?.vehicles || []) {
         if (!v.gone && Math.abs(v.x - eye.x) < REACH && Math.abs(v.z - eye.z) < REACH) patches.add(v.x, v.y + 0.02, v.z, v.type.width / 2 - 0.12, v.type.length / 2 - 0.1, v.heading, DARK.vehicle);
       }
-      for (const name of ['people-close', 'people-near', 'people-scanned']) {
-        const crowd = ctx.scene.getObjectByName(name), m = crowd?.instanceMatrix.array;
-        if (!crowd) break;
+      // They appear some time after the start. A search goes through the whole scene, so once a second until all are found.
+      if (crowds.length < CROWDS.length && (seek -= dt) < 0) { seek = 1; crowds = CROWDS.map((name) => ctx.scene.getObjectByName(name)).filter(Boolean); }
+      for (const crowd of crowds) {
+        const m = crowd.instanceMatrix.array;
         for (let i = 0, o = 0; i < crowd.count; i++, o += 16) {
           if (Math.abs(m[o + 12] - eye.x) < REACH && Math.abs(m[o + 14] - eye.z) < REACH) patches.add(m[o + 12], Math.max(m[o + 13] + 0.02, surface(m[o + 12], m[o + 14])), m[o + 14], 0.13, 0.1, Math.atan2(m[o + 8], m[o + 10]), DARK.person);
         }
