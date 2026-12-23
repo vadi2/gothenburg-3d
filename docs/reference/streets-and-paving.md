@@ -17,7 +17,7 @@ slab line are missing. The real order from the wall outwards
 [bf M1, M2]: setts, slab line, two or three rows of setts, slab line, three rows of long setts as gutter, then fans in the middle. Roadway about 4 m, sides
 2–2.2 m, slabs 0.6–0.7 × 0.8–1 m (estimated). Slabs are lighter and smoother than the setts when dry and turn red-brown when wet (`#6a5c5a`).
 Kungsgatan next to it has large pale slabs in rows, `#d7cbbb` in sun [bf M4]; **Kyrkogatan has setts in the middle and slabs at the sides**
-[night-ljus]; in the game it is asphalt at -92,265. At a crossing the real
+[night-ljus]; the game has setts there since #402 (-92,265), without the slabs. At a crossing the real
 street also has a ring laid in the setts [magasin-air] (assumed: Vallgatan).
 
 ## Haga Nygata
@@ -69,8 +69,8 @@ From above [jarntorget-air]: the square is divided by **long lines of pale slabs
 In sun it reads warm grey-beige, in shade blue-grey `#525d6d`.
 
 Seen [bf J1, J2, J4]: the whole square is **one field of oblong setts**, warm grey-brown `#817972`, 10–14 cm (estimated), in slightly curved rows, in parts divided by
-straight bands of pale slabs 0.35–0.4 m wide into large rectangles. Game (-830,860): setts and
-bands are there, but sand-coloured, far too pale, like Gustaf Adolfs torg.
+straight bands of pale slabs 0.35–0.4 m wide into large rectangles. Game (-830,860) on 7e17cee: setts and
+bands are there and the colour fits now, `#787a75` in shade and `#bfb8aa` in sun. The rows are dead straight.
 
 ## By the river
 Seen [packhuskajen, fishermen]: old large setts, worn round, grey, brown and pink mixed, wide sandy joints with grass; next to them

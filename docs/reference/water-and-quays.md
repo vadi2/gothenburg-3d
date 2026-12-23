@@ -42,3 +42,6 @@ Seen [garda], Åvägen: a slow narrow river, near black with small ripples, whol
 - on it a square granite block with slanted sides every 3 m or so (estimated), joined by a **heavy black chain**;
 - then a footway in the Göteborg pattern: two lines of smooth slabs `#b5b4af` with three or four rows of small setts `#938d85` between, moss along the parapet;
 - black cast-iron lantern posts, then a sett strip and parked cars.
+
+Game at 1507,850 facing north: light blue water `#6e8387`, a low plain kerb where the parapet should be, footway on the house side only, and a barge with
+containers on a river that real boats of that size cannot be expected on (assumed).

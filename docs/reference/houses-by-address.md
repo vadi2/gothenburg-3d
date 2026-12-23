@@ -7,6 +7,19 @@ the five at Parkgatan. Colours are photo pixels: "shade" or "sun" says in which 
 How sure the match is: plot number and street corner come from the source's captions, the centre is the building at that corner in
 `buildings.json`. **(o)** = matched only by the order of the blocks along the street, check before building something expensive on it.
 
+## What the game shows instead
+Compared on `main` 7e17cee at 14:00.
+- **Haga's park edge** (-325,822 facing southwest; -333,1010; -335,968): all houses white-grey boards with white frames, some on a red brick or grey stone ground
+  floor. No dark house, no corner tower or dome, no plaster or brick house. Four to six shop fronts in view where the photos show hardly any.
+- **Hertziahuset** (-392,-75 facing east): a flat-roofed box of dark red-brown brick, `#3f302d` with windows, no domes, no arcade.
+- **Court of appeal** (-425,40 facing east): five even floors, grey-white, green roof, no portico. The colour is close.
+- **Residenset** (-385,72 facing south): hand-built by the landmarks task with a pediment, but **yellow with a blue roof** instead of pale pink with a black-green one.
+- **Customs house** (-388,40 facing north-northwest): hand-built, yellow with stripes, pediment and clock. Close to the photo in kind.
+- **Norra Hamngatan** (-330,112 facing east): white and cream fronts, like the photos.
+- **Vasagatan's corner** (-242,1070 facing southeast): beige plaster over a grey stone ground floor with arches, a good match in kind; the corner balconies are missing.
+- **Gårda, Fabriksgatan** (1638,893 facing north): yellow boards over red brick on the right side, as in the photo, but freshly painted, with a restaurant in the
+  ground floor. The other side is a smooth grey plaster wall with hardly a window at street level.
+
 ## Haga, towards the park (east and north edge)
 Seen [vastlanken], spring, partly cloudy. This is what everyone sees first when riding past Haga, and the most varied row in the district:
 nine houses, eight wall colours, three of them dark.
