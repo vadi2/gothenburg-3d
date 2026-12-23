@@ -209,6 +209,7 @@ export function sjomagasinet(s, ring) {
 export function rodaSten(s, ring, ground, extra = []) {
   if (!ring) return;
   const BRICK = '#784a41', COURSE = '#694038', BLACK = '#2b2a2b', COPING = '#3a3738', FRAME = '#2f3436', H = 13.4;
+  s.finish([BRICK], 3.95);
   s.finish([BLACK, FRAME], 0.5);
   s.at(0, 0, 0);
   const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
