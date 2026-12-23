@@ -64,6 +64,7 @@ jobs:
           node renderer/tools/export.mjs --x 640 --z 950 --radius 800 --out renderer/scenes/avenyn
           node renderer/tools/export.mjs --x -590 --z 955 --radius 700 --out renderer/scenes/haga
           node renderer/tools/export.mjs --x -535 --z 690 --radius 700 --out renderer/scenes/canal
+          node renderer/tools/export.mjs --x 765 --z 1112 --radius 700 --out renderer/scenes/gota
       - name: Make the scenes
         run: sh renderer/tools/film-scenes.sh build
       - name: Pack
