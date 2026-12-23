@@ -48,6 +48,8 @@ fn sampleSun() -> vec3f {
   let r = rand2(); let c = mix(G.sunCos, 1.0, r.x); let s = sqrt(max(0.0, 1.0 - c * c)); let a = 2.0 * PI * r.y;
   return basis(G.sun) * vec3f(cos(a) * s, sin(a) * s, c);
 }
+/// 1 - cos of the angle whose sine squared is s2. Written so that it does not become 0 for a small lamp far away: 1 / 0 would light up half the city.
+fn capOf(s2: f32) -> f32 { return s2 / (1.0 + sqrt(1.0 - s2)); }
 fn sunPdf() -> f32 { return 1.0 / (2.0 * PI * (1.0 - G.sunCos)); }
 
 // ---- haze: thinner with height, lit by the sun and the sky around the line of sight
@@ -162,13 +164,13 @@ fn direct(s: Surf, l: Lobes, v: vec3f) -> vec3f {
     }
     if (best > 0.0) {
       let L = lights[pick]; let to = L.p - s.p; let dist = length(to); let dir = to / dist;
-      let sinMax2 = clamp(L.r * L.r / (dist * dist), 0.0, 0.98); let cosMax = sqrt(1.0 - sinMax2);
-      let r = rand2(); let cz = mix(cosMax, 1.0, r.x); let sz = sqrt(max(0.0, 1.0 - cz * cz)); let a = 2.0 * PI * r.y;
-      let i = basis(dir) * vec3f(cos(a) * sz, sin(a) * sz, cz); let e2 = evalBsdf(s, l, v, i);
+      let cap = capOf(clamp(L.r * L.r / (dist * dist), 0.0, 0.98));
+      let r = rand2(); let down = cap * r.x; let sz = sqrt(down * (2.0 - down)); let a = 2.0 * PI * r.y;
+      let i = basis(dir) * vec3f(cos(a) * sz, sin(a) * sz, 1.0 - down); let e2 = evalBsdf(s, l, v, i);
       let spot = select(1.0, smoothstep(L.cosCut, mix(L.cosCut, 1.0, 0.5), dot(-dir, L.dir)), L.cosCut > -0.99);
       if (luma(e2.f) * spot > 1e-7 && visible(offset(s, i), i, max(dist - L.r - 0.15, 0.01))) {
         // Smooth surfaces see the lamp itself (see M_EMIT in path()): the two share the light by how well each finds it.
-        let p = 1.0 / (2.0 * PI * (1.0 - cosMax));
+        let p = 1.0 / (2.0 * PI * cap);
         c += e2.f * L.color * G.lightScale * spot * (p / (p * p + e2.pdf * e2.pdf)) * (sum / best);
       }
     }
@@ -291,7 +293,7 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
     if (s.kind == M_EMIT) {
       if (step == first && materials[s.mat].extra < -1.5) { o = offset(s, d); before += h.t; first = step + 1u; continue; } // a spark: drawn afterwards, exactly (src/sparks.cpp, sparks.wgsl)
       let R = materials[s.mat].extra;                                    // also in the list of lamps: share with direct()
-      if (R > 0.0 && lastPdf > 0.0) { let p = 1.0 / (2.0 * PI * (1.0 - sqrt(1.0 - min(R * R / (h.t * h.t), 0.98)))); T *= lastPdf * lastPdf / (lastPdf * lastPdf + p * p); }
+      if (R > 0.0 && lastPdf > 0.0) { let p = 1.0 / (2.0 * PI * capOf(min(R * R / (h.t * h.t), 0.98))); T *= lastPdf * lastPdf / (lastPdf * lastPdf + p * p); }
       else if (R < 0.0 && !mirror) { break; }
       out.L += min(T * s.emit * G.lightScale, vec3f(select(G.clampAt, 1e9, mirror))); if (step == first) { out.direct = out.L; } break; }
     if (s.kind == M_WINDOW || s.kind == M_SHOP) {

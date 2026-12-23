@@ -1,0 +1,9 @@
+# Round the waiting tram, past its windows. Scene: valand
+# along 640,953 .61,.79
+all env assets/skies/bluehour.hdr tint .72,.95,1.3 wet .7 night 1 fog 0.0012 envscale .12 ev -1.3 contrast 1.42 stop 2.8
+t 0 eye -30,-3.4,1.5 at -58,6,2.6 focal 45 focus 26
+t 9 eye -39,-.4,1.5 at -60,6,2.4 focal 45 focus 18
+t 18 eye -45,9.8,1.5 at -58,5,2.2 focal 38 focus 11
+t 27 eye -55,11.6,1.8 at -64,6.2,1.9 focal 32 focus 8
+t 37 eye -70,11.2,2 at -80,6,2 focal 32 focus 9
+t 48 eye -84,10,5 at -40,2,4 focal 32 focus 30

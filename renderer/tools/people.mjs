@@ -3,7 +3,7 @@
 // Which files it needs is in PEOPLE and CLIPS; tools/fetch-people.sh fetches just those. tools/people-textures.py does the pictures.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { WINTER, dress, tailor } from './winter.mjs';
+import { PARTS, WINTER, dress, tailor } from './winter.mjs';
 
 const [from, to = 'renderer/assets/people'] = process.argv.slice(2);
 // Name in the library, code of its textures, women's or men's clips, holds an umbrella.
@@ -51,6 +51,9 @@ PEOPLE.forEach(([path, kind, umbrella], n) => {
   const plan = tailor(WINTER[name], first.length, index, parts, share, (v) => new T.Vector3().fromBufferAttribute(g.attributes.position, first[v]).toArray(), (v) => [g.attributes.uv.getX(first[v]), g.attributes.uv.getY(first[v])]);
   plan.head = first.map((i) => part[i] === 1);   // the skull; hair under a hat is left out
   if (WINTER[name]?.hat) { const top = Math.max(...first.map((i) => part[i] === 1 ? g.attributes.position.getY(i) : -1e9)); for (let t = 0; t < parts.length; t++) if (parts[t] === 2 && [0, 1, 2].every((c) => g.attributes.position.getY(first[index[t * 3 + c]]) > top - 10)) plan.drop.add(t); }
+  // Gloves: the hands' own skin, a little thicker, in cloth or leather.
+  const hand = (v) => part[first[v]] ? 0 : share(v, /Hand|Finger/), gloved = first.map((_, v) => hand(v));
+  for (let t = 0; t < parts.length; t++) if (!parts[t] && [0, 1, 2].every((c) => gloved[index[t * 3 + c]] > 0.5)) parts[t] = PARTS.glove;
   const person = { name, code: names[0].split('_')[0], umbrella, poses: [] }; let sewn = 0;
   const mixer = new T.AnimationMixer(root), walk = CLIPS[kind].walk[n % 5], stand = CLIPS[kind].stand;
   const poses = [['walk', walk, 0.1], ['walk', walk, 0.4], ['walk', CLIPS[kind].walk[(n + 2) % 5], 0.75], umbrella ? ['stand', stand[n % 2], 0.4] : ['stand', stand[(n * 3 + 1) % 5], 0.45]];
@@ -58,11 +61,16 @@ PEOPLE.forEach(([path, kind, umbrella], n) => {
   const cycle = clip(walk), hipsAt = (t) => { mixer.stopAllAction(); mixer.clipAction(cycle).reset().play(); mixer.setTime(Math.min(t, cycle.duration - 1e-4)); return root.getObjectByName('Bip01').position.clone(); };
   { const a = hipsAt(0); hipsAt.x0 = a.x; hipsAt.z0 = a.z; const b = hipsAt(cycle.duration); person.cycle = { seconds: cycle.duration, metres: a.distanceTo(b) / 100 }; }
   for (let k = 0; k < PHASES; k++) poses.push(['cycle', walk, k / PHASES]);
+  poses.push(['sit', CLIPS[kind].stand[0], 0.3]); // on a seat 44 cm high, hands in the lap
   for (const [what, name2, when] of poses) {
     mixer.stopAllAction(); const c = clip(name2); mixer.clipAction(c).reset().play(); mixer.setTime(c.duration * when);
     const hips = root.getObjectByName('Bip01'), ran = what === 'cycle' ? Math.hypot(hips.position.x - hipsAt.x0, hips.position.z - hipsAt.z0) / 100 - person.cycle.metres * when : 0; hips.position.x = hips.position.z = 0; root.updateMatrixWorld(true);
     let hold = null;
-    if (umbrella) { // the right hand before the shoulder, the elbow close to the body
+    if (what === 'sit') for (const S of ['L', 'R']) {
+      const at = (b) => bone(`${S}_${b}`).getWorldPosition(new T.Vector3()), limb = (b, tip, x, y, z) => { const o = at(b); aim(bone(`${S}_${b}`), bone(`${S}_${tip}`), o.add(new T.Vector3(x, y, z))); };
+      const out = Math.sign(at('Thigh').x); limb('Thigh', 'Calf', out * 4, -2, 44); limb('Calf', 'Foot', 0, -44, -2); limb('UpperArm', 'Forearm', out * 5, -27, 6); limb('Forearm', 'Hand', -out * 9, -5, 22);
+    }
+    else if (umbrella) { // the right hand before the shoulder, the elbow close to the body
       const s = bone('R_UpperArm').getWorldPosition(new T.Vector3()), out = Math.sign(s.x), upper = s.distanceTo(bone('R_Forearm').getWorldPosition(new T.Vector3()));
       aim(bone('R_UpperArm'), bone('R_Forearm'), s.clone().add(new T.Vector3(out * 5, -upper, 7)));
       aim(bone('R_Forearm'), bone('R_Hand'), s.clone().add(new T.Vector3(-out * 2, -4, 24)));
@@ -77,6 +85,7 @@ PEOPLE.forEach(([path, kind, umbrella], n) => {
       p.set([a.x / 100, a.y / 100, a.z / 100], v * 3); q.set(b.toArray(), v * 3); low = Math.min(low, a.y / 100);
     });
     for (let v = 1; v < p.length; v += 3) p[v] -= low;
+    gloved.forEach((w, v) => { for (let c = 0; c < 3; c++) p[v * 3 + c] += q[v * 3 + c] * 0.0022 * w; });
     const on = dress(plan, first.length, (v) => [p[v * 3], p[v * 3 + 1], p[v * 3 + 2]], share, (b) => { const w = bone(b).getWorldPosition(new T.Vector3()).multiplyScalar(0.01).toArray(); w[1] -= low; return w; });
     if (!person.poses.length) { // the first pose settles what is the same in all
       const keep = [...parts.keys()].filter((t) => !plan.drop.has(t)), all = new Uint32Array((keep.length + on.faces.length) * 3), kind = new Uint8Array((keep.length + on.faces.length + 3) & ~3), U = new Float32Array((first.length + on.p.length) * 2);

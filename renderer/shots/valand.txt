@@ -1,0 +1,6 @@
+# A tram at Valand, December, blue hour. Scene: valand.gscn, from the dump of Avenyn (see tools/places.sh)
+# along 640,953 .61,.79
+tram   env assets/skies/bluehour.hdr tint .72,.95,1.3 wet .7 night 1 fog 0.0012 envscale .12 ev -1.3 contrast 1.42 eye -34,-3,1.5 at -58,6,2.3 focal 50 stop 2.8 focus 24
+front  env assets/skies/bluehour.hdr tint .72,.95,1.3 wet .7 night 1 fog 0.0012 envscale .12 ev -1.3 contrast 1.42 eye -44,9.6,1.5 at -58,5,2.2 focal 40 stop 2.8 focus 11
+side   env assets/skies/bluehour.hdr tint .72,.95,1.3 wet .7 night 1 fog 0.0012 envscale .12 ev -1.3 contrast 1.42 eye -51,13,1.6 at -60,6,2 focal 32 stop 2.8 focus 8
+inside env assets/skies/bluehour.hdr tint .72,.95,1.3 wet .7 night 1 fog 0.0012 envscale .12 ev -1.3 contrast 1.42 eye -60,9.6,2 at -61.5,6.3,1.9 focal 24 stop 8 focus 3

@@ -26,7 +26,7 @@ struct Actor {
   uint32_t instance, phases;                 // phases 0: rigid; else the mesh is one of `morph`, blended from this many moments of a step cycle
   uint32_t firstVert, vertCount, firstMorph; // its own corners in `verts`, and phases * vertCount of `morph`
   uint32_t firstLight, lightCount;           // lamps that move along
-  float speed, start, metres;                // m/s; where in the cycle it starts (0..1) and how far a cycle carries
+  float speed, start, metres;                // m/s; where in the cycle it starts (0..1; for something rigid: how far it is turned from its way, radians) and how far a cycle carries
   float x, z, turn, size, step, y[64];       // y: height of the ground every `step` metres along its way
   float back, ahead, bend;                   // bend not 0: walks for ever, `ahead` metres, a half circle of this radius (to the left if positive), back until `back` metres behind the start, and round again
   float round() const { return 2 * (back + ahead) + 6.2831853f * std::fabs(bend); }
