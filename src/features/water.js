@@ -1,6 +1,7 @@
 // Göta älv, canals (Vallgraven), ponds. Water blocks the bike except on bridges.
 // The surface is one flat mesh; waves, sky reflection and sun glitter are all in the shader.
 import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
+import { isLow } from '../core/low-water.js';
 import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
 
 // Sheltered water, and painted pools. The rest is river, canal or stream.
@@ -15,12 +16,13 @@ export default {
     const { water } = await ctx.load('water');
     const pos = [], kinds = [], lines = [];
     const deep = new THREE.Color('#465954'); // the river carries clay: grey-green, not blue
-    // The vertex colour is not a colour: r = still water, g = a pool with painted walls. Draping to the hills keeps it.
+    // The vertex colour is not a colour: r = still water, g = a pool with painted walls,
+    // b = lies lower than the streets (low-water.js). Draping to the hills keeps it.
     const flowing = new THREE.Color(0, 0, 0);
     for (const w of water) {
       if (w.r) {
         triangulateRings(w.r, 0.05, pos);
-        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : 0, w.c === 'swimming_pool' ? 1 : 0, 0);
+        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : 0, w.c === 'swimming_pool' ? 1 : 0, isLow(w) ? 1 : 0);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
       } else if (w.l) {
         lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: flowing });
