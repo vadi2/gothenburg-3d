@@ -8,7 +8,7 @@ import { LIT, edges, wall } from './facade.js';
 import { hash01 } from '../../core/geo.js';
 
 const BRICK = paint('#87604f', 'brick'), FRAME = paint('#aaaba8', 'step'), EDGE = paint('#8aa595', 'copper'), FELT = paint('#5c5f61', 'roofing'), SLATE = paint('#33363a', 'slate');
-const IRON = paint('#24282b', 0), SASH = paint('#d9d9d3', 0), STONE = paint('#cbc7bb', 'step'), CURTAIN = paint('#7e2320', 0), DARK = paint('#1d1f21', 0), SHEET = paint('#8f9698', 0), GREEN_GLASS = paint('#7f9d98', 0);
+const IRON = paint('#24282b', 0), SASH = paint('#d9d9d3', 0), STONE = paint('#cbc7bb', 'step'), CURTAIN = paint('#7e2320', 0), DARK = paint('#1d1f21', 0), SHEET = paint('#8f9698', 0), GREEN_GLASS = paint('#7f9d98', 0), CUBE = paint('#efede6', 'step'), POLE = paint('#e4e3dd', 0), ROUGH = paint('#8c8780', 'step'), PLANK = paint('#8d7252', 'wood');
 const STRIPS = ['#67806f', '#60796a', '#6d8778', '#5a6e61', '#647d71', '#66705f'].map((c) => paint(c, 0)), RIB = paint('#5c7567', 0), DOME = paint('#9fb8ad', 'copper'), PORCH = paint('#30241f', 'wood');
 
 const O = [408.4, 1990.5], L = (list) => list.map(([x, z]) => [x - O[0], z - O[1]]);
@@ -19,8 +19,13 @@ const UNION = L([[413.7, 2017.6], [430, 2007.7], [441.1, 1997.5], [442.6, 2000.1
 const COURT = L([[488.5, 2068.5], [477.7, 2050.3], [461.2, 2060.1], [469.7, 2073.8], [462.9, 2077.9], [465.8, 2082.2]]);
 const COPPER = [812, 2195], HEX = [[804, 2178.1], [822.5, 2180], [829.9, 2195], [819.3, 2211.3], [800.8, 2209.4], [793.4, 2194.5]].map(([x, z]) => [x - COPPER[0], z - COPPER[1]]);
 
+// The square in front: a row of white stone cubes, a flagpole and, on the lawn, a long bench of rough granite with a wooden seat.
+const around = (x, z, r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
+const CUBES = L(Array.from({ length: 8 }, (_, i) => [404 + i * 1.95, 1974 - i * 1.18])), [FLAG] = L([[422.5, 1966.5]]);
+const SEAT = L([[388.3, 1944.4], [388.9, 1944], [394.1, 1952.3], [393.5, 1952.7]]);
+
 export default [
-  { name: 'Chalmers entrance', at: [456, 2036], origin: O, heading: 0, door: [-4, -6], hall: true, build: entrance, solids: [L([[416.6, 1985.6], [420.5, 1986.7], [428.7, 2000.4], [430, 2007.7]])] },
+  { name: 'Chalmers entrance', at: [456, 2036], origin: O, heading: 0, door: [-4, -6], hall: true, build: entrance, solids: [L([[416.6, 1985.6], [420.5, 1986.7], [428.7, 2000.4], [430, 2007.7]]), ...CUBES.map(([x, z]) => around(x, z, 0.3)), around(...FLAG, 0.12), SEAT] },
   { name: 'Kopparbunken', at: COPPER, origin: COPPER, heading: 0, door: [10, 19], build: copperHall },
 ];
 
@@ -41,6 +46,7 @@ function flatRoof(f, ring, holes, y, hex) {
 const copperEdge = (p, f, ring, y, h = 0.85) => { f.band(ring, y - h, y + 0.12, 0.09, EDGE); };
 
 function entrance(p, f, drop) {
+  square(p, f);
   // ---- assembly hall: the short side towards the square is all glass
   const H = 12.2, hall = edges(HALL), front = hall[0], W = front.len;
   for (const e of hall.slice(1)) wall(f, e, -drop, H, BRICK);
@@ -115,6 +121,28 @@ function entrance(p, f, drop) {
       for (let i = 0; i <= 3; i++) { const u = a[0] + ((b[0] - a[0]) * i) / 3, d = a[1] + ((b[1] - a[1]) * i) / 3; p.limb(P(u, 5.9, d), P(u, 6.95, d), 0.025, 0.025, SHEET, 5); }
     }
     for (const u of [-2.3, 2.3]) p.limb(P(u, 5.9, 2.5), P(u * 0.4, 12.4, 0), 0.03, 0.03, IRON, 5);
+  }
+}
+
+function square(p, f) {
+  for (const [x, z] of CUBES) { const y = p.ground(x, z); f.block(x, z, 0.52, -0.855, 0.6, y - 0.2, y + 0.55, 0.3, CUBE); f.block(x, z, -0.52, 0.855, 0.6, y - 0.2, y + 0.55, 0.3, CUBE); }
+  const [x, z] = FLAG, y = p.ground(x, z);
+  p.limb([x, y - 0.1, z], [x, y + 0.5, z], 0.11, 0.11, SHEET, 10); p.limb([x, y + 0.5, z], [x, y + 10.4, z], 0.065, 0.035, POLE, 10); p.limb([x, y + 10.4, z], [x, y + 10.52, z], 0.07, 0.05, POLE, 8);
+  // Granite blocks of uneven size, end to end, with planks on top.
+  const [a, , , d] = SEAT, len = Math.hypot(d[0] - a[0], d[1] - a[1]), u = [(d[0] - a[0]) / len, (d[1] - a[1]) / len], n = [-u[1], u[0]], mid = (s) => [a[0] + u[0] * s - n[0] * 0.36, a[1] + u[1] * s - n[1] * 0.36];
+  for (let s = 0, i = 0; s < len - 0.3; i++) {
+    const w = Math.min(0.7 + hash01(i * 3.7) * 0.7, len - s), c = mid(s + w / 2), g = p.ground(...c), out = 0.25 + hash01(i * 5.1) * 0.08;
+    for (const k of [1, -1]) f.block(...c, n[0] * k, n[1] * k, w - 0.03, g - 0.3, g + 0.36, out, ROUGH);
+    s += w;
+  }
+  for (const o of [-0.17, 0, 0.17]) {
+    const P = (s) => { const c = mid(s); return [c[0] + n[0] * o, 0, c[1] + n[1] * o]; };
+    for (let s = 0.25; s + 2 <= len; s += 2.05) {
+      const A = P(s), B = P(s + 2), ya = p.ground(A[0], A[2]) + 0.46, yb = p.ground(B[0], B[2]) + 0.46, h = 0.07;
+      const v = (E, y, m) => [E[0] + n[0] * m * h, y, E[2] + n[1] * m * h];
+      f.quad(PLANK, v(A, ya, -1), v(A, ya, 1), v(B, yb, 1), v(B, yb, -1), [0, 1, 0]);
+      for (const m of [-1, 1]) f.quad(PLANK, v(A, ya - 0.1, m), v(B, yb - 0.1, m), v(B, yb, m), v(A, ya, m), [n[0] * m, 0, n[1] * m]);
+    }
   }
 }
 
