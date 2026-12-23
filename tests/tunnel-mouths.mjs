@@ -36,6 +36,20 @@ let lip = 0;
 for (const { s, pts, tube } of T.runs) if (!tube) for (const [i, q] of [[0, pts[0]], [s.p.length - 2, pts.at(-1)]]) if (ends.get(`${s.p[i]},${s.p[i + 1]}`).length === 1) lip = Math.max(lip, q.depth);
 check('every ramp comes up to the ground', lip < 0.1, `${lip.toFixed(2)} m`);
 
+// Right behind a portal, above the tunnel, there is ground to ride on: also beside the middle, where the open part is as near.
+let drops = 0, portals = 0;
+for (const { pts } of T.runs) for (let i = 0; i + 1 < pts.length; i++) {
+  const [a, b] = pts[i].d < pts[i + 1].d ? [pts[i], pts[i + 1]] : [pts[i + 1], pts[i]]; // a: further in
+  if (a.d >= -0.5 || b.d < 0) continue;
+  portals++;
+  const l = Math.hypot(a.x - b.x, a.z - b.z), f = 1 / l;
+  for (const o of [-0.6, 0, 0.6]) {
+    const q = T.at(b.x + (a.x - b.x) * f + b.nx * b.hw * o, b.z + (a.z - b.z) * f + b.nz * b.hw * o);
+    if (q && q.d < 0.25) drops++; // further out is the ramp of a road beside this one, which is open there
+  }
+}
+check('nobody falls through the roof behind a portal', portals > 10 && drops === 0, `${drops} of ${portals * 3} places`);
+
 // A hole cut into a sheet of triangles has exactly the size of its outline, and nothing is left inside it.
 const pos = [], tone = [], idx = [], N = 21, at = (i, j) => i * N + j;
 for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { pos.push(i * 10 - 100, i * 0.5, j * 10 - 100); tone.push(i / N); }

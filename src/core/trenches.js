@@ -114,6 +114,15 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
     }
     // A stub of a few centimetres points anywhere, as places are rounded to a decimetre.
     for (let i = pts.length - 2; i > 0; i--) if (Math.min(Math.hypot(pts[i].x - pts[i + 1].x, pts[i].z - pts[i + 1].z), Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z)) < 0.5) pts.splice(i, 1);
+    // A sample right at every portal, so that the ground opens up to it and no further.
+    for (let i = pts.length - 1; i > 0; i--) {
+      const a = pts[i - 1], b = pts[i];
+      if (a.d * b.d >= 0) continue;
+      const t = a.d / (a.d - b.d), l = Math.hypot(b.x - a.x, b.z - a.z), mix = (k) => a[k] + (b[k] - a[k]) * t;
+      if (l * t < 0.5) a.d = 0;
+      else if (l * (1 - t) < 0.5) b.d = 0;
+      else pts.splice(i, 0, { ...a, x: mix('x'), z: mix('z'), base: mix('base'), depth: mix('depth'), y: mix('y'), d: 0 });
+    }
     pts.forEach((q, i) => {
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
       q.nx = (b.z - a.z) / l; q.nz = -(b.x - a.x) / l;
@@ -151,14 +160,15 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
   return {
     runs, mouths: mouths.length, skipped,
     at(x, z, tube = false, but = null, wider = 0) {
-      let best = null;
+      let best = null, lid = Infinity; // how close to the middle of a covered stretch
       for (const e of grid.at(x, z)) {
         if (e.run === but) continue;
         const q = on(e, x, z);
-        if (q.off > q.hw + wider || (q.d < 0 && !tube)) continue;
+        if (q.off > q.hw + wider) continue;
+        if (q.d < 0 && !tube) { lid = Math.min(lid, q.off); continue; }
         if (!best || q.off - q.hw < best.off - best.hw) best = Object.assign(q, { run: e.run });
       }
-      return best;
+      return best && lid < best.off ? null : best; // just behind a portal there is ground
     },
     on(s, x, z) {
       let best = null;
