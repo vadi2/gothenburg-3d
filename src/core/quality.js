@@ -1,0 +1,58 @@
+// Two quality levels. 'standard' must run smoothly on a normal laptop; 'cinematic' may need a strong graphics card.
+//
+// Features read ctx.quality once, while they build:   if (ctx.quality === 'cinematic') { ...expensive extras... }
+// It never changes while the city is running: switching saves the choice and loads the city again, and the player
+// comes back to the same place, time and weather. So no feature has to be able to switch over live.
+//
+// `?quality=cinematic` (or standard) wins over the saved choice and is not saved.
+export const LEVELS = ['standard', 'cinematic'];
+const KEY = 'gothenburg3d.quality', RESUME = 'gothenburg3d.resume';
+
+// Storage can be switched off in the browser; the game then just starts afresh in Standard.
+const attempt = (fn) => { try { return fn(); } catch { return null; } };
+
+export function readQuality() {
+  const wanted = [new URLSearchParams(location.search).get('quality'), attempt(() => localStorage.getItem(KEY))];
+  return wanted.find((q) => LEVELS.includes(q)) ?? 'standard';
+}
+
+/**
+ * Pixels drawn per CSS pixel in Cinematic. Drawing more than the screen shows gives clean thin lines (wires, window
+ * bars, paving joints). At most as many as a 4K screen has, but never fewer than Standard starts with.
+ */
+export function cinematicPixelRatio(width, height, screen) {
+  return Math.max(Math.min(screen, 2), Math.min(2, Math.sqrt((3840 * 2160) / (width * height))));
+}
+
+/** Save the level and load the city again. */
+export function switchQuality(ctx, level) {
+  const p = ctx.player, { position: { x, z }, heading } = p, { fly, sky } = ctx;
+  attempt(() => localStorage.setItem(KEY, level));
+  attempt(() => sessionStorage.setItem(RESUME, JSON.stringify({
+    ride: ctx.mode === 'ride' && { x, z, heading },
+    fly: fly && { x: fly.target.x, y: fly.target.y, z: fly.target.z, dist: fly.dist, yaw: fly.yaw, pitch: fly.pitch },
+    sky: sky && { time: sky.time, rain: sky.rain },
+  })));
+  // In the address too, or an older ?quality= there would win; and it still works without storage.
+  const url = new URL(location.href);
+  url.searchParams.set('quality', level);
+  location.replace(url);
+}
+
+/** After a switch: put the player back. Call once, when the city stands. */
+export function resume(ctx) {
+  const saved = attempt(() => {
+    const s = JSON.parse(sessionStorage.getItem(RESUME));
+    sessionStorage.removeItem(RESUME);
+    return s;
+  });
+  if (!saved) return;
+  if (saved.sky && ctx.sky) { ctx.sky.setTime(saved.sky.time); ctx.sky.setRain(saved.sky.rain); }
+  if (saved.fly && ctx.fly) {
+    const { x, y, z, ...view } = saved.fly;
+    ctx.fly.target.set(x, y, z);
+    Object.assign(ctx.fly, view);
+  }
+  if (saved.ride) { ctx.player.spawn(saved.ride.x, saved.ride.z, saved.ride.heading); ctx.mode = 'ride'; }
+  else { ctx.mode = 'fly'; ctx.player.model.visible = false; }
+}

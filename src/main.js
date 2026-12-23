@@ -102,6 +102,14 @@ function updateFly(dt) {
 }
 
 // ---------- Boot
+const compiled = new WeakSet();
+/** Compile shaders for meshes added since the last call, with the lights of the whole scene. */
+function compileNew() {
+  const fresh = [];
+  scene.traverse((o) => { if (o.material && !compiled.has(o)) { compiled.add(o); fresh.push(o); ctx.sky?.reflect(o.material); } });
+  renderer.compile({ traverse: (fn) => fresh.forEach(fn), traverseVisible() {} }, camera, scene);
+}
+
 async function boot() {
   ctx.mark('bootStart');
   let i = 0;
@@ -115,7 +123,7 @@ async function boot() {
       // Submit this feature's shaders now, so they link in parallel while the next feature builds.
       // Not before there is a sun: shaders depend on the lights.
       prepareScene(ctx);
-      if (ctx.sun) renderer.compile(scene, camera);
+      if (ctx.sun) compileNew();
     } catch (err) {
       // One broken feature must not take the whole city down.
       console.error(`[feature ${f.name}]`, err);
@@ -123,17 +131,26 @@ async function boot() {
     }
     ctx.timings[`feature:${f.name}`] = Math.round(performance.now() - t);
   }
+  const tb = performance.now();
+  for (const [name, work] of ctx._background) {
+    try { await work; } catch (err) {
+      console.error(`[feature ${name}]`, err);
+      window.__game.errors.push(`${name}: ${err.message}`);
+    }
+  }
+  ctx.timings.background = Math.round(performance.now() - tb); // only the time spent waiting
   const tp = performance.now();
   optimiseScene(ctx);
   ctx.timings.perf = Math.round(performance.now() - tp);
   ctx.mode = 'fly';
   const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z'));
   if (params.has('ride')) land(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz, true);
-  renderer.compile(scene, camera);
+  compileNew();
   ctx.mark('ready');
   window.__game.ready = true;
   document.getElementById('loading').classList.add('done');
   document.getElementById('hud').hidden = false;
+  ctx._startLater();
   console.info('[timings]', JSON.stringify(ctx.timings), '[stats]', JSON.stringify(ctx.stats));
 }
 

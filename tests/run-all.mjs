@@ -1,6 +1,6 @@
-// Runs every test in this folder, two at a time, and fails if one fails. New tests/*.mjs files are picked up by
+// Runs every test in this folder, three at a time, and fails if one fails. New tests/*.mjs files are picked up by
 // themselves: exit 0 is a pass, results go to the folder given as the first argument. Build first (npm run build).
-// Usage: node tests/run-all.mjs [outDir] [--jobs=2] [--only=smoke,city]
+// Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city]
 import { spawn } from 'node:child_process';
 import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,7 +13,7 @@ const LIMIT = 6 * 60_000; // per test
 const args = process.argv.slice(2);
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 const out = resolve(args.find((a) => !a.startsWith('--')) || 'test-results');
-const jobs = Number(option('jobs')) || 2; // more would slow down software rendering until tests time out
+const jobs = Number(option('jobs')) || 3; // more would slow down software rendering until tests time out
 const only = option('only')?.split(',');
 const tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
   .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)));
@@ -22,7 +22,7 @@ if (!tests.length || only?.some((t) => !tests.includes(t))) { console.error('No 
 async function run(test) {
   // Vite allows one preview server per project folder, so each test gets its own.
   const dir = mkdtempSync(join(tmpdir(), `test-${test}-`));
-  for (const f of ['dist', 'tests', 'public', 'package.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
+  for (const f of ['dist', 'src', 'tests', 'public', 'package.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
   mkdirSync(join(out, test), { recursive: true });
   const t0 = Date.now();

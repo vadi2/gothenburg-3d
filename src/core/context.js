@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { Grid } from './spatial.js';
 import { pointInRing, ringBounds, ringTester, distSqToSegment } from './geo.js';
 import { fetchLayer } from './layers.js';
+import { readQuality } from './quality.js';
+import { createLater } from './later.js';
 
 // Downloads that start immediately; keep in step with the preloads in index.html.
 // 'places' is fetched on first use.
@@ -23,6 +25,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
 
   const ctx = {
     THREE, renderer, scene, camera,
+    /** 'standard' | 'cinematic'. Fixed while the city runs, so read it once in init. See quality.js. */
+    quality: readQuality(),
     /** Milestones in ms since page start, e.g. timings.ready. Read by tests and the "make it faster" job. */
     timings: { contextCreated: Math.round(t0) },
     /** Free-form debug counters features can fill in (shown by tests). */
@@ -33,6 +37,13 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       if (!fetches[name]) fetches[name] = fetchLayer(name);
       return fetches[name];
     },
+
+    /**
+     * Cinematic only: run job({ texture, model, add, pause }) after the game is playable, for heavy textures, models
+     * and geometry. Does nothing in Standard. See later.js.
+     */
+    later(name, job) { extras.later(name, job); },
+    _startLater() { extras.start(); },
 
     /** Surface height (m) at world x,z, bridge decks included (see features/bridges.js: heightAt(x, z, y), groundAt). A terrain feature may replace it with setHeightFn. */
     heightAt: (x, z) => heightFn(x, z),
@@ -93,6 +104,13 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       return best;
     },
 
+    /** Work that goes on (in a worker) while later features build. Boot waits for it before the first frame. */
+    background(name, promise) {
+      promise.catch(() => {}); // reported by boot
+      ctx._background.push([name, promise]);
+    },
+    _background: [],
+
     /** Shared mutable state for the player; owned by src/bike/bike.js. */
     player: null,
     /** 'loading' | 'fly' | 'landing' | 'ride' */
@@ -101,5 +119,6 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     progress(msg, frac) { onProgress?.(msg, frac); },
     mark(name) { ctx.timings[name] = Math.round(performance.now()); },
   };
+  const extras = createLater(ctx);
   return ctx;
 }

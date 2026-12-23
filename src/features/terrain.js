@@ -1,6 +1,8 @@
 // Hills. Loads the Copernicus height grid (pipeline/build_terrain.py), makes ctx.heightAt follow it
 // and draws the ground. Flat layers are laid onto the hills later by terrain-drape.js.
 // The river, canals and quays are y = 0.
+import { heightField } from '../core/height-field.js';
+
 const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
 const MAX_MISS = 0.12;  // m the mesh may miss the true ground by before a cell is split
 const APRON = 1600;     // m of extra ground beyond the grid, hidden in the fog
@@ -39,8 +41,8 @@ export default {
         ctx.sun.target.position.y = p.position.y;
       }
       if (ctx.mode !== 'ride') return;
-      const dx = Math.sin(p.heading) * 0.55, dz = Math.cos(p.heading) * 0.55, { x, z } = p.position;
-      const slope = (ctx.heightAt(x + dx, z + dz) - ctx.heightAt(x - dx, z - dz)) / 1.1;
+      const dx = Math.sin(p.heading) * 0.55, dz = Math.cos(p.heading) * 0.55, { x, y, z } = p.position; // y: under a bridge the ground counts, not the deck
+      const slope = (ctx.heightAt(x + dx, z + dz, y) - ctx.heightAt(x - dx, z - dz, y)) / 1.1;
       pitch += (Math.atan(slope) - pitch) * Math.min(1, dt * 10);
       p.model.rotation.order = 'YXZ';
       p.model.rotation.x = -pitch;
@@ -56,29 +58,7 @@ function createHeightField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
   const h = new Float32Array(raw.length);
   for (let i = 0; i < h.length; i++) h[i] = raw[i] * scale;
 
-  const heightAt = (x, z) => {
-    const u = Math.min(Math.max((x - x0) / cell, 0), cols - 1), v = Math.min(Math.max((z - z0) / cell, 0), rows - 1);
-    const c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2);
-    const fu = u - c, fv = v - r, i = r * cols + c;
-    const a = h[i] + (h[i + 1] - h[i]) * fu, b = h[i + cols] + (h[i + cols + 1] - h[i + cols]) * fu;
-    return a + (b - a) * fv;
-  };
-  // Smooth normals at the grid points, interpolated in between.
-  const nx = new Float32Array(h.length), nz = new Float32Array(h.length);
-  for (let r = 0, i = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) {
-    nx[i] = (h[c ? i - 1 : i] - h[c < cols - 1 ? i + 1 : i]) / (2 * cell);
-    nz[i] = (h[r ? i - cols : i] - h[r < rows - 1 ? i + cols : i]) / (2 * cell);
-  }
-  /** Writes the unit ground normal at x, z into out[k..k+2]. */
-  const normalAt = (x, z, out, k = 0) => {
-    const u = Math.min(Math.max((x - x0) / cell, 0), cols - 1), v = Math.min(Math.max((z - z0) / cell, 0), rows - 1);
-    const c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2), fu = u - c, fv = v - r, i = r * cols + c;
-    const w00 = (1 - fu) * (1 - fv), w10 = fu * (1 - fv), w01 = (1 - fu) * fv, w11 = fu * fv;
-    const X = nx[i] * w00 + nx[i + 1] * w10 + nx[i + cols] * w01 + nx[i + cols + 1] * w11;
-    const Z = nz[i] * w00 + nz[i + 1] * w10 + nz[i + cols] * w01 + nz[i + cols + 1] * w11;
-    const l = 1 / Math.sqrt(X * X + Z * Z + 1);
-    out[k] = X * l; out[k + 1] = l; out[k + 2] = Z * l;
-  };
+  const field = heightField({ cols, rows, cell, x0, z0, h });
   /** How paved the open ground is at x, z: 0 = grass, 1 = paved. */
   const pavedAt = (x, z) => {
     const u = Math.min(Math.max((x - x0) / cell / paved.step, 0), paved.cols - 1), v = Math.min(Math.max((z - z0) / cell / paved.step, 0), paved.rows - 1);
@@ -86,7 +66,7 @@ function createHeightField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
     const a = pave[i] + (pave[i + 1] - pave[i]) * fu, b = pave[i + paved.cols] + (pave[i + paved.cols + 1] - pave[i + paved.cols]) * fu;
     return (a + (b - a) * fv) / 255;
   };
-  return { cols, rows, cell, x0, z0, h, heightAt, normalAt, pavedAt };
+  return { ...field, pavedAt };
 }
 
 function buildMesh(THREE, T) {
@@ -109,7 +89,7 @@ function buildMesh(THREE, T) {
   }
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
   groundSurface(THREE, mat, true);
-  const [soil, grass] = ['#8d8f7f', '#7d8a63'].map((c) => new THREE.Color(c).toArray());
+  const [low, high] = ['#7a8a58', '#7d8a63'].map((c) => new THREE.Color(c).toArray());
   const group = new THREE.Group();
   group.name = 'terrain';
   group.renderOrder = 1; // after buildings and streets, so the ground they hide is never shaded
@@ -132,9 +112,9 @@ function buildMesh(THREE, T) {
     const vertex = (x, z, y, down) => {
       pos[k] = x; pos[k + 1] = y - down; pos[k + 2] = z;
       T.normalAt(x, z, nor, k);
-      // Greener on the hills than down in the paved city. The bare rock comes from groundSurface.
-      const green = Math.min(y / 35, 1);
-      for (let j = 0; j < 3; j++) col[k + j] = soil[j] + (grass[j] - soil[j]) * green;
+      // Lawn between the houses, drier grass on the hills. Paving and bare rock come from groundSurface.
+      const hill = Math.min(y / 35, 1);
+      for (let j = 0; j < 3; j++) col[k + j] = low[j] + (high[j] - low[j]) * hill;
       pav[k / 3] = T.pavedAt(x, z);
       k += 3;
     };
@@ -212,6 +192,46 @@ function groundNoise(THREE) {
   return t;
 }
 
+// Yards are a patchwork, as they are dug up and mended piece by piece: worn asphalt with darker repairs and
+// tar along their seams, and fields of concrete slabs with moss in the joints. px, py: how far p moves per pixel.
+const PAVING = /* glsl */`
+float pHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
+/** 1 on a line of half-width w (m) at distance d, no thinner than a pixel but fainter instead. */
+float pLine(float d, float w, float pixel) { float r = max(w, pixel * 0.7); return (1.0 - smoothstep(r * 0.6, r * 1.4, d)) * min(w / r, 1.0); }
+vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
+  float pixel = max(length(px), length(py));
+  float grit = (textureGrad(groundNoise, p * 0.9, px * 0.9, py * 0.9).r - 0.5) * 1.3;
+  vec2 q = vec2(p.x * 0.88 - p.y * 0.475, p.x * 0.475 + p.y * 0.88); // roughly along the streets in the centre
+  // Fields of 26 x 19 m, every other row shifted.
+  vec2 f = q / vec2(26.0, 19.0); f.x += floor(f.y) * 0.37;
+  float field = pHash(floor(f));
+  float stain = smoothstep(0.08, 0.4, mid.g + near.g * 0.35);
+  if (field < 0.3) {
+    float side = field < 0.16 ? 1.0 : 2.4;
+    vec2 s = q / side, c = floor(s), e = (0.5 - abs(fract(s) - 0.5)) * side;
+    float far = smoothstep(0.1, 0.5, pixel / side); // slabs smaller than a few pixels melt together
+    float joint = max(pLine(e.x, 0.012, pixel), pLine(e.y, 0.012, pixel)) * (1.0 - far);
+    float moss = max(1.0 - smoothstep(0.02, 0.11, min(e.x, e.y) + near.g * 0.12), 0.0) * smoothstep(0.02, 0.25, mid.g) * (1.0 - far);
+    vec3 slab = vec3(0.238, 0.231, 0.217) * (1.0 + (pHash(c) - 0.5) * 0.2 * (1.0 - far) + grit * 0.22 + mid.g * 0.18 - stain * 0.16);
+    return mix(mix(slab, vec3(0.1, 0.098, 0.09), joint * 0.8), vec3(0.085, 0.115, 0.045), moss * 0.7);
+  }
+  vec3 asphalt = vec3(0.172, 0.169, 0.165) * (1.0 + (field - 0.65) * 0.3 + grit * 0.42 + mid.g * 0.22 + wide * 0.3 - stain * 0.22);
+  float crack = max(near.b, 0.0) * smoothstep(0.0, 0.25, mid.g + 0.05) + max(mid.b, 0.0) * 0.6;
+  asphalt *= 1.0 - 0.75 * clamp(crack * 1.6, 0.0, 1.0);
+  // One mended patch in some of the 9 x 7 m cells.
+  vec2 g = q / vec2(9.0, 7.0), id = floor(g); float luck = pHash(id + 3.7);
+  if (luck > 0.6) {
+    vec2 half2 = vec2(0.6 + 3.0 * pHash(id + 9.1), 0.4 + 1.6 * pHash(id + 5.3));
+    vec2 d = abs((fract(g) - 0.5) * vec2(9.0, 7.0)) - half2 + near.g * 0.04;
+    float edge = max(d.x, d.y);
+    float inside = 1.0 - smoothstep(-pixel, pixel, edge);
+    asphalt = mix(asphalt, vec3(0.105, 0.105, 0.108) * (1.0 + (luck - 0.8) * 1.5 + grit * 0.35), inside * 0.85);
+    asphalt *= 1.0 - 0.5 * pLine(abs(edge), 0.035, pixel);
+  }
+  return asphalt;
+}
+`;
+
 /**
  * Gives a ground material (mesh in world coordinates) grain, uneven grass and, on slopes, bare granite.
  * Costs two lookups in one small texture, without costly filtering. wild: everything is natural ground; otherwise only what is
@@ -225,7 +245,7 @@ export function groundSurface(THREE, material, wild) {
       .replace('#include <common>', `#include <common>\nvarying vec4 vGround;${wild ? '\nattribute float paved;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved' : '0.0'});`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;')
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;${wild ? PAVING : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       {
         vec2 p = vGround.xz;
@@ -234,14 +254,18 @@ export function groundSurface(THREE, material, wild) {
         vec3 mid = texture2D(groundNoise, vec2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8) * 0.027).rgb - 0.5;
         float wide = sin(p.x * 0.031 + 2.0 * sin(p.y * 0.017)) * sin(p.y * 0.027 + 2.0 * sin(p.x * 0.013)) * 0.3;
         vec3 base = diffuseColor.rgb;
-        // Paving starts and ends at a ragged edge, with grass left in the corners.
-        ${wild ? 'base = mix(base, vec3(0.27, 0.262, 0.245) * (1.0 + mid.g * 0.25 + wide * 0.3), smoothstep(0.42, 0.58, vGround.w + mid.g * 0.45 + near.g * 0.12));' : ''}
-        float natural = ${wild ? '1.0 - smoothstep(0.42, 0.58, vGround.w + mid.g * 0.45 + near.g * 0.12)' : 'smoothstep(0.0, 0.04, base.g - max(base.r, base.b))'};
+        ${wild ? `// Paving starts and ends at a ragged edge, with grass left in the corners.
+        float yard = smoothstep(0.42, 0.58, vGround.w + mid.g * 0.45 + near.g * 0.12);
+        vec2 px = dFdx(p), py = dFdy(p);
+        if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide), yard);
+        float natural = 1.0 - yard;` : 'float natural = smoothstep(0.0, 0.04, base.g - max(base.r, base.b));'}
         float grain = near.r * 0.5 + mid.r * 0.3;
         float patches = mid.g * (0.35 + wide) + wide * 0.6;
         vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.14, 1.03, 0.8), clamp(patches * 2.0, -1.0, 1.0));
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
-        float bare = (1.0 - vGround.y) * 11.0 + mid.g * 0.9 + wide * 1.4 + near.g * 0.25;
+        // The noise only counts on a slope (from about 5 degrees), or flat lawns would get grey smudges.
+        float slope = 1.0 - vGround.y;
+        float bare = slope * 11.0 + (mid.g * 0.9 + wide * 1.4 + near.g * 0.25) * smoothstep(0.003, 0.02, slope);
         // Weathered grey, darker and mossy in blotches, with cracks a few metres and tens of metres apart.
         float cracks = max(near.b, -0.4) * 0.5 + mid.b * 0.45 + 0.4;
         vec3 granite = mix(vec3(0.235, 0.225, 0.21), vec3(0.15, 0.165, 0.115), smoothstep(-0.05, 0.3, near.g * 0.6 - mid.g))

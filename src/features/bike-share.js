@@ -5,6 +5,7 @@
 import { distSqToSegment, flatToXZArray, hash01, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { mergeGeos } from './furniture.js';
+import { closeUps } from '../bike/share-close-ups.js';
 
 const DOCKS = 8, SPACING = 0.7;
 const HALF_LEN = (DOCKS * SPACING) / 2 + 0.6; // docks + sign at one end
@@ -45,13 +46,16 @@ export default {
     const slabs = mesh(new THREE.BoxGeometry(2 * HALF_DEPTH, SLAB_DEPTH, 2 * HALF_LEN).translate(0, -SLAB_DEPTH / 2, 0), '#8f8d88', n);
     docks.name = 'bike-share-docks'; sign.name = 'bike-share-signs'; bikes.name = 'bike-share-bikes'; slabs.name = 'bike-share-slabs'; symbols.name = 'bike-share-symbols';
 
-    const stations = [];
+    bikes.instanceMatrix.setUsage(THREE.DynamicDrawUsage); // those near the camera are swapped for a detailed model
+
+    const stations = [], bikesOf = [];
     const d = new THREE.Object3D();
     let k = 0, parked = 0, unplaced = 0;
     for (let i = 0; i < n; i++) {
       const ox = flat[2 * i] / 10, oz = -flat[2 * i + 1] / 10;
       const s = place(ox, oz);
       if (!s.ok) unplaced++;
+      const first = parked;
       // u = along the kerb, v = towards the street.
       const ux = Math.sin(s.heading), uz = Math.cos(s.heading), vx = Math.sin(s.facing), vz = Math.cos(s.facing);
       const { slope, tilt } = s, base = s.base + (s.raised ? SLAB_KERBED : SLAB_FLAT);
@@ -67,6 +71,7 @@ export default {
         put(docks, k++, along, -0.8);
         if (hash01(`${i}:${j}`) < 0.65) put(bikes, parked++, along, 0.1);
       }
+      bikesOf.push([first, parked]);
       put(sign, i, -HALF_LEN + 0.3, -0.5);
       for (const side of [-1, 1]) put(symbols, 2 * i + (side + 1) / 2, -HALF_LEN + 0.3 + side * 0.055, -0.5, 1.65, [0.06, 0.32, 0.32]);
       d.position.set(s.x, base, s.z);
@@ -81,6 +86,7 @@ export default {
     bikes.count = parked;
     ctx.scene.add(slabs, docks, sign, symbols, bikes);
     ctx.bikeShare = { stations, halfLen: HALF_LEN, halfDepth: HALF_DEPTH, meshes: { slabs, docks, sign, symbols, bikes } };
+    closeUps(ctx, { stations, bikesOf, docksPer: DOCKS, bikes, docks, sign });
     ctx.stats.bikeShareStations = n;
     ctx.stats.bikeShareUnplaced = unplaced;
   },
@@ -250,7 +256,6 @@ function within(x, z, p, r) {
   return false;
 }
 
-/** ~150-triangle bike, front wheel towards +z. */
 /** One colour per part, as vertex colours. parts: [colour, ...geometries][] */
 function painted(THREE, parts) {
   const colors = [];
@@ -263,6 +268,7 @@ function painted(THREE, parts) {
   return out;
 }
 
+/** ~150-triangle bike for the distance, front wheel towards +z. */
 function parkedBike(THREE) {
   // Flat shapes are drawn once per side: a DoubleSide material would cost an extra shader compile at load.
   const both = (make, x, y, z) => [1, -1].map((s) => make(s).rotateY((s * Math.PI) / 2).translate(s * x, y, z));
