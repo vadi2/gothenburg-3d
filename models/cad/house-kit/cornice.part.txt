@@ -1,0 +1,16 @@
+partdown 2
+part "Eaves cornice, one bay" {
+  material "Pine" (density: 0.0005 g/mm3)
+  color "#cfc4b4"
+  made by saw then glue
+  param bay: length = 2560 in 1500..4000 "One bay, end to end"
+  // Hangs from z = 0. A deep moulding on four carved brackets, with a plain board between them.
+  sketch crown_side on yz { crown = path([0, 0], line([-560, 0]), line([-560, -34]), arc([-500, -104], through: [-516, -58]), line([-486, -104]), line([-486, -170]), line([-440, -170]), line([-440, -190]), line([-70, -190]), arc([-34, -230], through: [-46, -202]), line([0, -230])) }
+  crown = extrude(crown_side, bay, both: true)
+  sketch board_side on yz { board = rect(34, 330, center: [-17, -385]) + rect(58, 60, center: [-29, -570], corner: [0, 0, 0, 0]) }
+  board = extrude(board_side, bay, both: true)
+  sketch bracket_side on yz { bracket = path([0, -180], line([-400, -180]), line([-400, -250]), arc([-250, -360], through: [-290, -260]), arc([-90, -520], through: [-215, -480]), line([0, -530])) }
+  bracket = extrude(bracket_side, 110, from: -bay / 2 + bay / 8 - 55)
+  brackets = repeat(bracket, count: 4, by: [bay / 4, 0, 0])
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

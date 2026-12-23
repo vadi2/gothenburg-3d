@@ -10,7 +10,7 @@
 //    are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
-import { closeGeometry } from './trees/close-up.js';
+import { closeGeometry, growWood } from './trees/close-up.js';
 import { bakeCards, cardGeometry, CARD_VERTEX, CARD_FRAGMENT, ROWS } from './trees/cards.js';
 
 const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
@@ -541,6 +541,8 @@ function createMeshes(ctx, tiles, total, photo) {
     l.mesh.customDepthMaterial = closeDepth;
     return l;
   });
+
+  if (CLOSE) ctx.later('lime-wood', async ({ model }) => growWood(THREE, close[LINDEN].mesh.geometry, LINDEN, await model('models/lime-wood.glb')), { standard: true, first: true });
 
   const cards = lod('trees-cards', cardGeometry(THREE), cardMaterial, Math.min(total, room * 2));
 

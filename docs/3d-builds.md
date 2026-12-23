@@ -1,14 +1,15 @@
 # Would "3D Builds" make the game more realistic?
 
-**Only for some things: manufactured objects that the rider passes at 3 to 45 m, where the shape is what gives the game away. There it is
-clearly worth it, but it makes shapes and nothing else, so it does not help houses, trees, people or ground, and the photographed surface
-still has to come from our own library.**
+**Yes, for two kinds of thing: manufactured objects that the rider passes at 3 to 45 m, and parts that are repeated all over the city,
+such as the trim around windows and the wood of a tree. It does not beat a photograph: people, paving and whole house fronts stay as they are.
+It makes shapes and nothing else, so the photographed surface still has to come from our own library.**
 
-Tried on 23 December 2026 (T34) with two objects, both now in the game: the park bench (3,415 of them) and the stop shelter (406).
+Tried on 23 December 2026 (T34). In the game now: the park bench (3,415 of them), the stop shelter (406), the wood of the lime trees near the
+rider, and a kit of house trim on Sprängkullsgatan in Haga. Tried and left out: a whole house front, a person, kerbs with paving and tram track.
 
 3D Builds is Claude's CAD tool: you write a design as text in millimetres, it builds exact solids and exports STL, STEP or 3MF.
 
-## Comparison
+## Bench and stop shelter
 Same place (Gustaf Adolfs torg), same cameras, 13:00.
 
 | | Today's bench | 3D Builds bench | Poly Haven bench (CC0) | Today's shelter | 3D Builds shelter |
@@ -43,9 +44,38 @@ Before (left) and after:
 
 ![Before and after: Bench, Cinematic, 13:00 (only streets, houses and furniture loaded)](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t34-3d-builds/20261223124221-6175.jpg)
 
+## House, tree, person and ground
+The first version of this page said that 3D Builds "does not help houses, trees, people or ground", without a try. So here is one of each, as good as
+the tool and an hour allow. **That was wrong for houses and trees, and right for people and ground.** All at 10:00.
+
+| | What was built | Triangles, near / simpler | Download | Against what the game has | **My pick** |
+|---|---|---|---|---|---|
+| House, whole front | Sprängkullsgatan 7–13, 1886–89: scored plaster below, boards with battens above, all windows, door, cornice | 14,400 / 11,500 | 274 kB | Real depth, but one house only, and dead glass: the game draws rooms, lamps and curtains behind its windows | today's |
+| House, **kit** | Window boards, sill on brackets, gable, flat hood, portal, moulding, cornice, rainwater pipe | 8,800 / 6,000 for a front of 5 bays | @@KB@@ kB for all houses | Real edges and shadows around the windows that the game draws anyway | **the kit** |
+| Lime tree, with our leaves | Trunk with roots and knots, 15 limbs, 45 twigs, along the skeleton the game already had | 9,400 (was 618) | 98 kB | Limbs that bend and swell into the trunk instead of straight sticks. The same from 13 m on | **the new wood** |
+| Lime tree, bare | The same with 345 fine twigs | 71,300 / 30,300 | 697 kB | The best-looking of all, but the game is in summer | keep for a winter |
+| Person | Adult in a wool coat with hands in the pockets, scarf, knitted cap | 20,300 / 6,400 | 203 kB | A good shop-window dummy: from 10 m it passes, at 3.5 m the skin and cloth are even paint, and it cannot walk | the photographed people |
+| Kerb, dropped kerb, gutter, grating, steps | Granite in the real sizes, 100 mm setts | 9,500 for 6 m | 136 kB | Barely another picture: the kerb is 6 cm high in the game, and its stones are photographed | today's |
+| Tram rail with its groove, in setts | Profile 113 mm wide, 36 mm groove | 85,400 for 6 m of track | 991 kB | Better at 3 m, invisible at 10 m, and 14,000 triangles for each metre | today's |
+
+@@PHOTOS@@
+
+- **What decides is repetition.** Eight parts of trim, 1,400 triangles together, dress every house; one modelled front dresses one.
+- **Let the model do the edges and the photo or shader the face.** The kit wins because the windows stay the game's own. The front lost by replacing them.
+- **Sculpting works.** The tool has a second way of building, `sculpt`, for shapes that melt into one another. Trunk and coat came out right the first time.
+- **For T07:** `ctx.houseKit.dress(test)` in `src/features/house-kit.js` puts the kit on every wall for which `test(wall)` says yes: old wooden, stone and
+  landshövdinge houses. It reads the walls back from the finished geometry and repeats the shader's measures, so a change of window sizes in
+  `facade-shader.js` must be made there too. Next would be a colour for the trim from the house's own paint, then street by street.
+- **For T02:** `growWood` in `src/features/trees/close-up.js`. Birch could follow the same way. The bare tree's fine twigs are in `models/cad/lime-tree/fine.part.txt`.
+- **For T16:** if tram tracks are ever done again, a rail with a real groove costs only 56 triangles a metre. The setts are what is too dear.
+
+@@SPEED@@
+
 ## What it cost
 - **Time.** Bench: 4 builds, under a minute from the first line to the finished shape. Shelter: 2 builds, about a minute. Each build takes 2 to 4 s. Finding
   the real dimensions, the converter and the wiring took far longer, about a quarter of an hour, and are mostly done once.
+- **The second round.** About an hour and a half for four things, of which building took under two minutes: 5 s for the house, 17 s for the person, 40 s for the tree.
+  Three rounds each at most. The weekly meter went from 29% to 30%.
 - **Usage.** The designs are small: 6 kB of text for the bench, 11 kB for the shelter. The tool's instructions are the main cost, about 105 kB to read
   once per session (an estimate: 25,000 to 30,000 tokens). So build several objects in one session. The weekly meter read 27% before and after.
 
@@ -55,7 +85,7 @@ Before (left) and after:
 | No textures or texture coordinates | True for STL. The converter makes them for boards, along the grain; metal gets its photo from the side, in the shader |
 | Far too many triangles | True: 16,000 for ten bolts. Simplifying with the normals kept takes 88 to 97% away; at 3.5 m I saw no corners in the curves |
 | Rounded edges are its strong side | True. They catch the light in the close pictures, and cost little once simplified. From 8 m on, only outline and colour are left |
-| Wrong for houses, trees, people, ground | Not tried. It describes solids by exact dimensions, and those are not what they lack: `reference/worst-first.md` asks for surface, variety and plants |
+| Wrong for houses, trees, people, ground | Half true, see above: right for people and ground, wrong for the trim of houses and the wood of trees |
 | Much work for each object | No, less than writing boxes by hand. Finding out what the real thing looks like is the work |
 
 - **Nobody sees furniture closer than 3.2 m** (shelters 1.6 m): `core/lens-fade.js` takes it out of the picture. Screws and millimetres are wasted; outline, proportions
@@ -71,16 +101,17 @@ get both objects by itself; I read its code but did not run it. It has the same 
 ## Worth redoing, best first
 | | Object | Why | Task |
 |---|---|---|---|
-| 1 | Car wheels: rims, tyres, brake discs | In every street picture, near the camera, round | T14, T28 |
-| 2 | Tram bogies, doors, couplings and pantograph | The city's signature, seen from the platform | T10 |
-| 3 | The bike: hubs, cranks, brakes, basket | Always in the picture; only what T04's photographed rider does not cover | T04 |
-| 4 | Street lamp heads and the Haga lantern | 29,494 lamps; the lantern's post is too thick today | T18, T16 |
-| 5 | Traffic signals and tram signals | Close at every stop, all hoods and brackets | T16 |
-| 6 | Green tube railings with ball-topped posts | At every tram stop; few in the game | T16 |
-| 7 | Litter bins and granite bollards | 1,578 in all; the pale granite ones are missing at Gustaf Adolfs torg | T16 |
-| 8 | Bike racks and bike-share docks | Repeated in rows, near the rider | T16, T04 |
-| 9 | Bridge railings, and the heavy chains along Mölndalsån | Long, near, repeated | T17 |
-| 10 | Ferry fittings: bollards, davits, windows | Only from the quay | T12 |
+| 1 | The house kit on more streets: Haga and Majorna first, then the stone town with its own hoods | Thousands of fronts are still flat; the parts are made | T07 |
+| 2 | Car wheels: rims, tyres, brake discs | In every street picture, near the camera, round | T14, T28 |
+| 3 | Tram bogies, doors, couplings and pantograph | The city's signature, seen from the platform | T10 |
+| 4 | The bike: hubs, cranks, brakes, basket | Always in the picture; only what T04's photographed rider does not cover | T04 |
+| 5 | Street lamp heads and the Haga lantern | 29,494 lamps; the lantern's post is too thick today | T18, T16 |
+| 6 | Traffic signals and tram signals | Close at every stop, all hoods and brackets | T16 |
+| 7 | Green tube railings with ball-topped posts | At every tram stop; few in the game | T16 |
+| 8 | Litter bins and granite bollards | 1,578 in all; the pale granite ones are missing at Gustaf Adolfs torg | T16 |
+| 9 | Bike racks and bike-share docks | Repeated in rows, near the rider | T16, T04 |
+| 10 | Bridge railings, and the heavy chains along Mölndalsån | Long, near, repeated | T17 |
+| 11 | Ferry fittings: bollards, davits, windows | Only from the quay | T12 |
 
 ## How to
 1. **Find the real thing**: `docs/reference/`, then tekniskhandbok.goteborg.se. Write down dimensions and colours. Never commit the photo or drawing.
@@ -88,7 +119,8 @@ get both objects by itself; I read its code but did not run it. It has the same 
    No weapons, no brands. `frame`, `part` and `use` are reserved words. Round only edges that a rider sees; skip threads and insides.
 3. **Keep the text** in `models/cad/<name>/`, without `*.mesh.txt` and `manifest.txt`, and export one STL per body (`--body boards --stl boards.stl`). STL files stay out of the repository.
 4. **Say what becomes of it** in `models/cad/<name>/game.json`: a material for each body, where copies stand, and how many millimetres each level may be off.
-   Good values: 0.5, 2 and 10 mm; `null` leaves a body out. Then:
+   Good values: 0.5, 2 and 10 mm; `null` leaves a body out. Sculpted bodies need `"smooth": true`, or thin parts keep every triangle: the tree
+   went from 130,000 to 20,000. Then:
    ```
    npm i --no-save @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer
    node scripts/cad-to-game.mjs models/cad/<name> <folder with the STL files>
