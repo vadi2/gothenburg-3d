@@ -2,6 +2,7 @@
 // Features list what they have drawn with ctx.posts.push({ kind, items: [{ x, z, rot }], parts }), at any time.
 //   parts: [[ax, az, bx, bz, r], ...] is the footprint in the model's own metres (front towards +z): bars of
 //   half thickness r from a to b, or round posts where a = b. It may also be a function of the item.
+//   onDeck: true for things on a viaduct: they stand at their own height, item.y, and the street below stays free.
 // This file indexes the lists and registers ctx.postAt(x, z, r, dx, dz, y), which src/bike/bike.js asks every
 // step: what does a disc of radius r at x,z touch while moving towards (dx, dz), at height y?
 // Posts are kept out of ctx.blockedAt on purpose: a lamp must not pull in the camera or count as a wall.
@@ -20,19 +21,26 @@ export default {
       if (!trees && ctx.trees) { trees = true; ctx.posts.push({ kind: 'tree', items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }); }
       if (!docks && ctx.bikeShare) { docks = true; ctx.posts.push(dockRows(ctx.bikeShare)); }
       if (taken === ctx.posts.length) return;
-      const t0 = performance.now(), { kind, items, parts } = ctx.posts[taken++]; // one list per frame
-      lists.push(index(kind, items, parts));
+      const t0 = performance.now(), { kind, items, parts, onDeck } = ctx.posts[taken++]; // one list per frame
+      lists.push(Object.assign(index(kind, items, parts), { onDeck: onDeck && nearestHeight(items) }));
       ms[kind] = Math.round(performance.now() - t0);
     });
 
     ctx.postAt = (x, z, r, dx, dz, y) => {
       for (const touching of lists) {
         const hit = touching(x, z, r, dx, dz);
-        if (hit && (y === undefined || Math.abs(ctx.heightAt(hit.x, hit.z) - y) < HEADROOM)) return hit;
+        if (hit && (y === undefined || Math.abs((touching.onDeck ? touching.onDeck(hit.x, hit.z) : ctx.heightAt(hit.x, hit.z)) - y) < HEADROOM)) return hit;
       }
       return null;
     };
   },
+};
+
+/** The height of whichever item stands nearest. For the few things that are not on the ground, and asked on touch only. */
+const nearestHeight = (items) => (x, z) => {
+  let best = Infinity, y = 0;
+  for (const it of items) { const d = (it.x - x) ** 2 + (it.z - z) ** 2; if (d < best) { best = d; y = it.y; } }
+  return y;
 };
 
 /** Bike-share stations: the docks with their bikes are one long block, front towards the street, with a sign at one end. */

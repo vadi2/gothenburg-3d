@@ -1,0 +1,24 @@
+# Trams and tracks
+
+**Wrong in the game:** the blue is far too dark. On Avenyn at 14:00 the side reads cobalt, `#1e3757`, while the white above it reads
+`#b1b3b5` in the same picture; the real one is a light sky blue. The split of blue below and white above is right.
+
+| Car | Light | Blue in the photo |
+|---|---|---|
+| New low-floor (510, 516) | Sun from the side | `#2e7eac` to `#3082b1` |
+| Older articulated (325) | Full sun, front | `#4299cd` to `#67cbfc` |
+| 1960s car (848) | Cloudy | `#1579a4` to `#1881ab` |
+
+Seen [jarntorget-trams, storan]. A paint colour around `#2f86b5` should land in this range (assumed; test in the game's light).
+- **Split:** blue below the windows, **cream-white** (not pure white) from the window line up, including the roof edge. Window band dark
+  only on the newest cars. Old cars: rounded cream front, single headlights set low, small round-cornered windows, a grey roof.
+- The car's number is on the front, line number in the destination box above. Older cars carry wide advert panels: use invented ones.
+- One car on the canal photo is mostly white with dark glass, so not every tram is blue.
+- Roofs carry grey boxes and one pantograph, brown dust around it. Skirts are dirty near the wheels.
+- Car width 2.65 m is a good ruler in photos (assumed standard figure).
+
+**Tracks.** Järntorget: rails lie in worn concrete slabs, asphalt and old reddish paving with patches, **not one even bed of setts**.
+Avenyn: asphalt. Rail heads shine, grooves are black, and the surface beside them is darker with rust-brown dust.
+
+**Platforms.** Cream edge stones, white ribbed strip, glass shelter, railing on the street side, blue stop signs, many waiting people.
+**Wires.** Dense at Järntorget: a web of crossing spans with small ring-shaped junctions, against the sky from every direction.

@@ -23,7 +23,7 @@ SPEC = {
     "buildings": [("buildings", "objects", [("r", "rings"), ("h", "int"), ("c", "str"), ("mh", "int"), ("g", "int"),
                                             ("n", "str"), ("rs", "str"), ("fc", "str"), ("rc", "str")])],
     "roads": [("segments", "objects", [("t", "str"), ("c", "str"), ("p", "flat"), ("sc", "str"), ("br", "int"),
-                                       ("tu", "int"), ("lv", "int"), ("n", "str"), ("bs", "flat"), ("w", "int")])],
+                                       ("tu", "int"), ("lv", "int"), ("n", "str"), ("bs", "flat"), ("w", "int"), ("e", "int")])],
     "water": [("water", "objects", [("r", "rings"), ("l", "flat"), ("c", "str"), ("n", "str")])],
     "landuse": [("landuse", "objects", [("r", "rings"), ("c", "str")])],
     "furniture": [("points", "dict", [("k", "str"), ("p", "flat")]),

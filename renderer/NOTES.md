@@ -1,0 +1,37 @@
+# Notes for whoever works on the renderer (T27)
+
+## Decision: WebGPU, one C++ code base, compute shaders only
+- **WebGPU rather than Vulkan.** The same C++ and WGSL runs on Linux through wgpu-native (Vulkan underneath) and in a browser
+  through Emscripten. The owner can open a link instead of installing something. Price: no hardware ray tracing in the
+  browser. wgpu-native has a ray query extension that a Linux build could use later; the traversal is one function (`trace`).
+- **Path tracing for everything**, first hit included. One algorithm gives soft shadows, bounce light, mirrors in windows and
+  water, and light from lamps. The reference mode and the live mode are the same code with different sample counts.
+- **Own hierarchy** (`src/bvh.cpp`): two levels, eight children per node, 80 bytes, after Ylitie et al. 2017. `gbg-test`
+  compares it with trying every triangle.
+
+## The parts
+| | |
+|---|---|
+| `tools/export.mjs` | takes a place out of the running game: raw meshes, instances, trees |
+| `tools/compile.cpp`, `facade.h`, `tree.h` | dump to `.gscn`: real windows, sills, cornices, grown trees, named materials |
+| `tools/fetch-assets.py` | materials and skies from Poly Haven (CC0) |
+| `shaders/pathtrace.wgsl`, `material.wgsl`, `trace.wgsl` | light |
+| `shaders/film.wgsl` | lens and film: glow, streaks, ghosts, halation, colour fringes, AgX curve, grain |
+| `shaders/live.wgsl`, `src/live.cpp` | live mode: history, noise filter, anti-aliasing on 1 ray per pixel |
+| `src/render_main.cpp` | stills (`gbg-render`) |
+| `src/viewer.cpp`, `web/` | window on Linux (`gbg-view`) and web page, one source |
+| `src/flight.cpp`, `shots/` | camera paths and still positions |
+| `tools/pack-web.py`, `pack-linux.sh` | the two downloads; `.github/workflows/renderer.yml` puts them into the release `renderer-latest` |
+
+## Things that cost time to find out
+- Storage buffers may be limited to 128 MB (the default of WebGPU, and all of lavapipe): 40 bytes per triangle, so about
+  3.3 million triangles. `--detail`, `--mid` and `--reach` of `gbg-compile` trade them.
+- The game hands trees to the graphics card only where the camera looks: the exporter lifts the camera to 300 m.
+- Half-precision texture coordinates run out of precision after a few dozen repeats: large surfaces use world coordinates.
+- The browser's shader compiler wants brackets where `*` or `<<` meets `^` or `|`, and reserves more words (`from`). `tests/shaders.mjs` checks.
+- Chromium without a graphics card shows WebGPU canvases only with `--use-angle=swiftshader --disable-vulkan-surface --use-vulkan=swiftshader`,
+  and even then screenshots miss them: read the canvas with `toDataURL`.
+- Release files on GitHub cannot be fetched by a web page (no CORS).
+
+## Next
+Avenyn, night and fog, people and better cars, then the film.

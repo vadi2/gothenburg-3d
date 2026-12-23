@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gothenburg at golden hour</title>
+<style>
+  :root { color-scheme: dark; font: 15px/1.5 system-ui, sans-serif; }
+  body { margin: 0; background: #000; color: #e9e2d8; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; outline: none; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+  #start { position: fixed; inset: 0; display: grid; place-items: center; background: #0a0908 url(cover.webp) center / cover; }
+  #start > div { background: #0b0a09d9; padding: 1.6rem 2rem; max-width: 30rem; border-radius: 4px; }
+  h1 { font-size: 1.5rem; font-weight: 500; margin: 0 0 .5rem; }
+  p { margin: .5rem 0; }
+  button { font: inherit; color: #14100a; background: #f0c48a; border: 0; border-radius: 3px; padding: .6rem 1.1rem; margin: .6rem 0 .2rem; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  progress { width: 100%; accent-color: #f0c48a; }
+  #time, #keys { position: fixed; bottom: .6rem; font-size: 13px; color: #cfc7bb; text-shadow: 0 1px 3px #000; pointer-events: none; }
+  #time { left: .8rem; font-variant-numeric: tabular-nums; }
+  #keys { right: .8rem; text-align: right; }
+  [hidden] { display: none !important; }
+</style>
+<canvas id="canvas" tabindex="0" aria-label="View of Gothenburg"></canvas>
+<div id="time"></div>
+<div id="keys" hidden>drag to look · W A S D to move, Q E down and up, Shift faster · 1–9 places · F flight · Space holds still and lets the picture develop<br>wheel: focal length · click: focus · G rain · J L turn the sun · + − exposure · R full size · H hides this</div>
+<div id="start"><div>
+  <h1>Gothenburg at golden hour</h1>
+  <p>Every ray of light is traced on your graphics card. This needs a strong one, and a browser with WebGPU.</p>
+  <p id="note"></p>
+  <button id="go">Start</button>
+  <progress id="bar" max="1" value="0" hidden></progress>
+  <p id="step" role="status"></p>
+  <p><a href="../" style="color:#f0c48a">Back to the bike game</a></p>
+</div></div>
+<script type="module" src="film.js"></script>
+</html>
