@@ -1,6 +1,7 @@
 // Houses that stand in the water get a timber platform on piles to stand on, wide enough to ride round them, and a
 // gangway to the nearest jetty or quay if no jetty touches it. Boats look after themselves (landmarks/ships.js).
 import { flatToXZArray, pointInRing } from '../core/geo.js';
+import { lowWater } from '../core/low-water.js';
 
 const OUT = 2.6, ABOVE = 0.24, REACH = 40, WIDE = 1.3; // ABOVE the water, just below the jetties (plan.js: PIER), WIDE: half a gangway
 const AFLOAT = new Set(['houseboat', 'shelter', 'service']);
@@ -42,8 +43,8 @@ export function planPlatforms(buildings, shore, deckAt, ground) {
     let level = -Infinity; // the small rivers lie higher than the harbour, and fall a little on their way
     for (let i = 0; i < edge.length; i += 2) if (shore.inWater(edge[i], edge[i + 1])) level = Math.max(level, ground(edge[i], edge[i + 1]));
     for (let i = 0; i < ring.length; i += 2) level = Math.max(level, ground(ring[i], ring[i + 1]));
-    const y = level + ABOVE;
-    list.push({ edge, y, gangway: gangway(edge, y, shore, deckAt), box: null });
+    const y = level + ABOVE, foot = lowWater(level) - 0.4;
+    list.push({ edge, y, foot, gangway: gangway(edge, y, shore, deckAt), box: null });
   }
   for (const p of list) {
     const all = [...p.edge, ...(p.gangway ?? [])], xs = all.filter((_, i) => !(i % 2)), zs = all.filter((_, i) => i % 2);
@@ -102,7 +103,7 @@ export function drawPlatforms({ list, at }, structure, posts, free) {
       const ix = -nx * o * 0.12, iz = -nz * o * 0.12;
       structure.beam([x0 + ix, Y + 0.98, z0 + iz], [x1 + ix, Y + 0.98, z1 + iz], 0.045, 0.045, 'wood');
       posts.push(x0 + ix, Y - 0.03, z0 + iz, 1, x1 + ix, Y - 0.03, z1 + iz, 1);
-      if (k % 2 === 0) structure.beam([x0 - ix, Y - 0.85, z0 - iz], [x0 - ix, Y + 0.12, z0 - iz], 0.14, 0.13, 'wood');
+      if (k % 2 === 0) structure.beam([x0 - ix, p.foot, z0 - iz], [x0 - ix, Y + 0.12, z0 - iz], 0.14, 0.13, 'wood');
     }
   }
 }

@@ -1,6 +1,7 @@
 // The arithmetic of the ground: heights, the tiles of its mesh and the noise in its material.
 // No three.js or ctx here: worker-terrain.js runs this too.
 import { heightField } from './height-field.js';
+import { Cutter } from './low-water.js';
 
 const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
 const MAX_MISS = 0.12;  // m the mesh may miss the true ground by before a cell is split
@@ -42,8 +43,11 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
   return { ...field, pavedAt, openAt };
 }
 
-/** Vertex arrays and index of every tile. low, high: colours [r, g, b] of the lowlands and the hills. */
-export function terrainTiles(T, low, high) {
+/**
+ * Vertex arrays and index of every tile. low, high: colours [r, g, b] of the lowlands and the hills.
+ * water: outlines of the water that lies lower than the ground (low-water.js), where the ground is left out.
+ */
+export function terrainTiles(T, low, high, water = []) {
   const { cols, rows, cell, x0, z0, h } = T;
   // Two flat triangles miss a twisted bilinear cell by up to a quarter of its twist, so such cells
   // are split n x n. Then every point sinks by what error is left next to it (plus 10 cm), so the
@@ -61,16 +65,23 @@ export function terrainTiles(T, low, high) {
     if (e > sink[i + cols]) sink[i + cols] = e;
     if (e > sink[i + cols + 1]) sink[i + cols + 1] = e;
   }
-  const tiles = [];
-
   // Vertex rows/cols -1 and cols/rows are the apron around the grid.
   const px = (c) => (c < 0 ? x0 - APRON : c >= cols ? x0 + (cols - 1) * cell + APRON : x0 + c * cell);
   const pz = (r) => (r < 0 ? z0 - APRON : r >= rows ? z0 + (rows - 1) * cell + APRON : z0 + r * cell);
+  const tiles = [];
+  // Cells at a shore: what is left of them, as pieces of four corners. Null: nothing. Not in the map: whole.
+  const cut = new Cutter(water), shores = new Map();
+  for (let r = -1; r < rows; r++) for (let c = -1; c < cols; c++) {
+    const [ax, bx, az, bz] = [px(c), px(c + 1), pz(r), pz(r + 1)], pieces = [];
+    if (cut.cut([ax, az, bx, az, bx, bz, ax, bz], (...p) => pieces.push(p))) shores.set(r * (cols + 2) + c, pieces);
+  }
+
   const clamp = (v, n) => Math.min(Math.max(v, 0), n - 1);
   for (let r0 = -1; r0 < rows; r0 += TILE) for (let c0 = -1; c0 < cols; c0 += TILE) {
     const r1 = Math.min(r0 + TILE, rows), c1 = Math.min(c0 + TILE, cols);
     const w = c1 - c0 + 1;
     let verts = w * (r1 - r0 + 1), quads = (w - 1) * (r1 - r0);
+    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) { const n = shores.get(r * (cols + 2) + c)?.length ?? 0; verts += 4 * n; quads += n; }
     for (let r = Math.max(r0, 0); r < Math.min(r1, rows - 1); r++) for (let c = Math.max(c0, 0); c < Math.min(c1, cols - 1); c++) {
       const n = split[r * cols + c];
       if (n > 1) { verts += (n + 1) ** 2; quads += n * n - 1; }
@@ -97,6 +108,15 @@ export function terrainTiles(T, low, high) {
       vertex(px(c), pz(r), h[i], sink[i]);
     }
     for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
+      const pieces = shores.get(r * (cols + 2) + c);
+      if (pieces) {
+        for (const p of pieces) {
+          const first = k / 3;
+          for (const i of [0, 2, 6, 4]) vertex(p[i], p[i + 1], T.heightAt(p[i], p[i + 1]), 0.1);
+          quad(first, 2);
+        }
+        continue;
+      }
       const inside = r >= 0 && c >= 0 && r < rows - 1 && c < cols - 1, i = r * cols + c, n = inside ? split[i] : 1;
       if (n === 1) { quad((r - r0) * w + c - c0, w); continue; }
       const first = k / 3;
@@ -107,7 +127,7 @@ export function terrainTiles(T, low, high) {
         if (a < n && b < n) quad(first + b * (n + 1) + a, n + 1);
       }
     }
-    tiles.push({ position: pos, normal: nor, color: col, paved: pav, index: idx });
+    tiles.push({ position: pos.slice(0, k), normal: nor.slice(0, k), color: col.slice(0, k), paved: pav.slice(0, k / 3 * 2), index: idx.slice(0, q) });
   }
   return tiles;
 }

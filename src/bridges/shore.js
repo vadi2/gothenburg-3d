@@ -1,6 +1,7 @@
 // Where the water is and how far off its shore. No three.js or ctx here: the build runs this too.
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { isLow } from '../core/low-water.js';
 
 export function buildShore(water, extent, ground) {
   const ROW = 5, rows = new Map(), polys = [];
@@ -22,7 +23,7 @@ export function buildShore(water, extent, ground) {
     polys.push({ rings, big: area > 5000, // what the ramps of river bridges are measured from
       // The harbour, the moat and the inner canal have stone quays; Säveån and Mölndalsån have natural banks.
       quay: w.c === 'canal' || (w.c === 'river' && (area > 1e6 || Math.hypot((x0 + x1) / 2, (z0 + z1) / 2) < 700)),
-      harbour: area > 1e6 });
+      harbour: area > 1e6, low: isLow(w) });
   }
   const odd = new Uint8Array(polys.length), hit = [];
   /** Point in any water polygon, islands excluded. */

@@ -16,6 +16,7 @@ import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { fromPlanes } from '../core/planes.js';
 import { linesOf, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
+import { DROP, lowWater } from '../core/low-water.js';
 import { buildShore } from '../bridges/shore.js';
 import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
 import { HEADROOM, HIGH, PATHS, PIER, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
@@ -82,7 +83,7 @@ export default {
     // ---------- Meshes.
     const surface = new Soup(THREE), structure = new Soup(THREE), bars = new Soup(THREE), lines = new Soup(THREE);
     const posts = [], whitePosts = [], columns = [];
-    for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms);
+    for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground);
     for (const d of decks) if (d.wet === 0 || d.major) drawLines(d, lines, deckAt);
     for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
     drawPlatforms(platforms, structure, posts, (x, z) => inWater(x, z) && !deckAt(x, z));
@@ -209,8 +210,8 @@ const C = {
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
-const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8;
-const MADE_OF = { asphalt: ROAD, cycle: ROAD, gap: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, wood: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, steel: STEEL };
+const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9;
+const MADE_OF = { asphalt: ROAD, cycle: ROAD, gap: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, wood: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, steel: STEEL, earth: EARTH };
 
 // Photographed walls, coping stones, concrete, and what the streets are paved with (core/materials.js); "sort" in the shader is the place in this list.
 const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts'];
@@ -319,6 +320,12 @@ function stoneMaterial(ctx) {
           float run = level ? 0.0 : smoothstep(0.5, 0.85, textureLod(blotches, vec2(spot.x * 0.029, v * 0.002), 0.0).z);
           diffuseColor.rgb *= (0.86 + 0.28 * tone) * (1.0 - 0.3 * seam) * mix(vec3(1.0), vec3(0.8, 0.74, 0.66), run);
           rough = 0.3 + 0.35 * tone + 0.2 * run;
+        } else if (kind == ${EARTH}) {
+          // A natural bank: grass at the top, bare soil and stones where the water comes.
+          vec4 tuft = texture2D(blotches, vAt.xz * 0.31), clod = texture2D(blotches, vAt.xz * 0.13);
+          float bare = smoothstep(0.35, 0.65, vWay.x + 0.5 * (clod.x - 0.5) + 0.35 * (tuft.y - 0.5));
+          vec3 soil = mix(vec3(0.1, 0.082, 0.055), vec3(0.2, 0.185, 0.16), smoothstep(0.55, 0.7, tuft.z));
+          diffuseColor.rgb = mix(diffuseColor.rgb * (0.6 + 0.8 * tuft.x), soil, bare) * (0.6 + 0.8 * detail.r) * (1.0 - 0.45 * smoothstep(0.65, 0.85, vWay.x));
         } else if (kind == ${STEEL}) {
           rough = 0.62; metal = 0.6; // worn by the wheels, with dirt in the groove
         } else if (kind >= ${CONCRETE}) {
@@ -349,11 +356,12 @@ function stoneMaterial(ctx) {
           diffuseColor.rgb *= mix(vec3(1.0), hewn.tint, photoOn);
           rough *= mix(1.0, hewn.roughness * 1.18, photoOn);
         }
-        // Weed and wet stone at the waterline.
-        if (kind >= ${GRANITE} && kind < ${PAINT} && !level && vAt.y < 1.1) {
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.62, 0.58), 1.0 - smoothstep(0.35, 0.6 + 0.4 * damp, vAt.y));
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.028, 0.036, 0.018), 0.85 * (1.0 - smoothstep(0.08, 0.2 + 0.25 * damp, vAt.y)));
-          rough = mix(rough, 0.16, 1.0 - smoothstep(0.3, 0.5 + 0.4 * damp, vAt.y)); // still wet from the last wave
+        // Weed and wet stone at the waterline, which is DROP below the ground of the harbour.
+        if (kind >= ${GRANITE} && kind < ${PAINT} && !level && vAt.y < ${(1.1 - DROP).toFixed(2)}) {
+          float above = vAt.y + ${DROP.toFixed(2)};
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.62, 0.58), 1.0 - smoothstep(0.35, 0.6 + 0.4 * damp, above));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.028, 0.036, 0.018), 0.85 * (1.0 - smoothstep(0.08, 0.2 + 0.25 * damp, above)));
+          rough = mix(rough, 0.16, 1.0 - smoothstep(0.3, 0.5 + 0.4 * damp, above)); // still wet from the last wave
         }
       }`);
     sh.fragmentShader = sh.fragmentShader
@@ -454,6 +462,12 @@ class Soup {
     }
     this.n++;
   }
+  /** Tells the shader how far down the bank the first two and the last two corners of the last quad lie. */
+  slope(low, high) {
+    const i = (this.n - 1) * 12, w = this.along ??= new Float32Array(this.pos.length);
+    if (i + 12 > w.length) (this.along = new Float32Array(this.pos.length)).set(w);
+    this.along.set([low, 0, 0, low, 0, 0, high, 0, 0, high, 0, 0], i);
+  }
   /** Tells the shader where on its deck the last quad lies, which must be a strip from l to r: see WORN. */
   way(a, b, l, r, hw) {
     const i = (this.n - 1) * 12, w = this.along ??= new Float32Array(this.pos.length);
@@ -538,7 +552,7 @@ function drawLines(d, lines, deckAt) {
   }
 }
 
-function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms) {
+function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground) {
   const { pts, hw, s, major, rail } = d;
   const pier = d.profile === PIER;
   const colour = pier ? 'wood' : s.c === 'cycleway' ? 'cycle' : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
@@ -571,6 +585,11 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms) {
       structure.wall(a, b, o, solid ? -Math.max(a.h, b.h) - 0.6 : -thick, 0.12, body);
       structure.strip(a, b, o, o - side * 0.3, 0.12, body);
       if (!(a.wet || b.wet || h > 0.6)) continue;
+      // A jetty stands on piles, one every 4 m on both sides.
+      if (pier && a.wet && i % Math.max(1, Math.round(4 / Math.max(0.5, b.s - a.s))) === 0) {
+        const px = a.x + a.nx * (o - side * 0.3), pz = a.z + a.nz * (o - side * 0.3);
+        structure.beam([px, lowWater(ground(px, pz)) - 0.4, pz], [px, a.y - 0.1, pz], 0.15, 0.14, 'wood');
+      }
       if (pier && platforms.at((a.x + b.x) / 2 + a.nx * (o + side * 0.5), (a.z + b.z) / 2 + a.nz * (o + side * 0.5)) !== null) continue; // straight on to the platform
       const r = o - side * 0.15, iron = major ? 'white' : pier ? 'wood' : 'iron';
       for (const y of pier ? [1] : [0.24, 1.05]) structure.wall(a, b, r, y - 0.05, y, iron);
@@ -650,7 +669,7 @@ function supports(g, structure, columns, ground, segments, owned) {
   }
   for (const c of found) {
     if (c.off) continue;
-    const y0 = (c.wet ? 0 : ground(c.x, c.z)) - 1;
+    const y0 = c.wet ? -DROP - 1 : ground(c.x, c.z) - 1;
     columns.push(c.x, y0, c.z, c.y - 1.2 - y0);
     // Half of the crosshead that carries the deck, from the middle out over this column.
     const { b, reach } = c;
@@ -689,7 +708,7 @@ function liftTowers(g, structure) {
       structure.quad(...b[0], ...b[2], ...b[4], ...b[6], colour);
       for (const i of [0, 2, 4, 6]) structure.quad(...b[i], ...b[i + 1], ...b[(i + 2) % 8], ...b[(i + 2) % 8], colour);
     };
-    structure.beam([x, -1, z], [x, 1.6, z], 3, 2.6, 'concrete');
+    structure.beam([x, -DROP - 1, z], [x, 1.6, z], 3, 2.6, 'concrete');
     shaft(1.6, 1.75, y - 2.2, 1.15, 'cast');
     shaft(y - 2.2, 0.95, y - 1.8, 0.95, 'girder'); // a shadow gap below the head with the rope wheels
     shaft(y - 1.8, 1.35, y, 1.3, 'cast');
@@ -711,7 +730,7 @@ function suspension(g, structure, at) {
   const u0 = at.length ? Math.min(...at) : g.u0, u1 = at.length > 1 ? Math.max(...at) : g.u1, edges = [g.v0 - 1.6, g.v1 + 1.6];
   for (const u of [u0, u1]) {
     const y = g.deckY(u), legs = edges.map((v) => g.at(u, v));
-    for (const [x, z] of legs) structure.beam([x, -1, z], [x, y + TOP, z], 2.2, 1.5, 'green');
+    for (const [x, z] of legs) structure.beam([x, -DROP - 1, z], [x, y + TOP, z], 2.2, 1.5, 'green');
     for (const h of [-3, TOP * 0.55, TOP - 2]) structure.beam([legs[0][0], y + h, legs[0][1]], [legs[1][0], y + h, legs[1][1]], 1.1, 1.1, 'green');
   }
   const y0 = g.deckY(u0) + TOP, y1 = g.deckY(u1) + TOP, low = g.deckY((u0 + u1) / 2) + SAG;
@@ -755,29 +774,40 @@ function hideTowerBlocks(ctx, g) {
 
 /** Granite coping along the harbour, the moat and the canal, with mooring bollards in the harbour. */
 function drawQuays(shore, structure, bollards, ground, deckAt) {
-  const H = 0.35, IN = 0.12, OUT = 0.5;
+  const H = 0.35, IN = 0.12, OUT = 0.5, BANK = 1.9; // BANK: m a natural bank reaches out into the water
   // Where two walls meet they share a mitre, or a slit would gape at the corner: per metre off the wall, x and z.
   const key = (x, z) => `${Math.round(x * 20)},${Math.round(z * 20)}`, starts = new Map(), ends = new Map();
-  for (const e of shore.edges) if (e.p.quay) { starts.set(key(e.ax, e.az), e); ends.set(key(e.bx, e.bz), e); }
+  for (const e of shore.edges) if (e.p.low) { starts.set(key(e.ax, e.az), e); ends.set(key(e.bx, e.bz), e); }
   const mitre = (e, o) => {
     const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0;
     return k > 0.35 ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
   let run = 0;
   for (const e of shore.edges) {
-    if (!e.p.quay || e.g > 4) continue;
+    if (!e.p.low) continue;
     const first = mitre(e, ends.get(key(e.ax, e.az))), last = mitre(e, starts.get(key(e.bx, e.bz)));
     const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = Math.max(1, Math.round(l / 8));
-    const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, y = e.g + H;
+    const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, y = e.g + H, foot = lowWater(e.g) - 0.45, stone = e.p.quay && e.g <= 4;
     for (let k = 0; k < n; k++) {
       const ax = e.ax + dx * k, az = e.az + dz * k, bx = ax + dx, bz = az + dz;
-      if (deckAt(ax, az) || deckAt(bx, bz) || deckAt((ax + bx) / 2, (az + bz) / 2)) continue;
+      const under = deckAt(ax, az) || deckAt(bx, bz) || deckAt((ax + bx) / 2, (az + bz) / 2);
       const [pa, qa] = k ? [e.nx, e.nz] : first, [pb, qb] = k < n - 1 ? [e.nx, e.nz] : last;
       // i = towards the water, o = towards land, at both ends.
       const aix = ax - pa * IN, aiz = az - qa * IN, bix = bx - pb * IN, biz = bz - qb * IN;
       const aox = ax + pa * OUT, aoz = az + qa * OUT, box = bx + pb * OUT, boz = bz + qb * OUT;
+      if (!stone) { // grass and earth down to the water, from just inside the lawn
+        const top = 0.35, ya = ground(ax, az), yb = ground(bx, bz);
+        structure.quad(ax - pa * BANK, foot + 0.2, az - qa * BANK, bx - pb * BANK, foot + 0.2, bz - qb * BANK, bx + pb * top, yb + 0.02, bz + qb * top, ax + pa * top, ya + 0.02, az + qa * top, 'earth');
+        structure.slope(1, 0);
+        continue;
+      }
+      if (under) { // below a bridge: the bare wall
+        structure.quad(aix, foot, aiz, bix, foot, biz, bix, e.g - 0.05, biz, aix, e.g - 0.05, aiz, 'granite');
+        structure.quad(aix, e.g - 0.05, aiz, bix, e.g - 0.05, biz, box, e.g - 0.05, boz, aox, e.g - 0.05, aoz, 'granite');
+        continue;
+      }
       structure.quad(aix, y, aiz, bix, y, biz, box, y, boz, aox, y, aoz, 'granite');
-      structure.quad(aix, -0.5, aiz, bix, -0.5, biz, bix, y, biz, aix, y, aiz, 'granite');
+      structure.quad(aix, foot, aiz, bix, foot, biz, bix, y, biz, aix, y, aiz, 'granite');
       const ga = Math.min(e.g, ground(aox, aoz)) - 0.1, gb = Math.min(e.g, ground(box, boz)) - 0.1;
       structure.quad(aox, ga, aoz, box, gb, boz, box, y, boz, aox, y, aoz, 'granite');
       run += l / n;
