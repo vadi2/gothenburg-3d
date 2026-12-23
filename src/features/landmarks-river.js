@@ -1,6 +1,6 @@
 // River landmarks: Göteborgsoperan, Göteborgs-Utkiken ("Läppstiftet"), Barken Viking, Feskekôrka,
 // the Eriksberg gantry crane, the Stenpiren terminal with its shelters, the ship moored next to it, two harbour sheds,
-// Karlatornet and Kuggen at Lindholmen, four buildings between Stigberget and Klippan,
+// the four cranes of the old Götaverken yard, Karlatornet and Kuggen at Lindholmen, four buildings between Stigberget and Klippan,
 // the Dome of Visions, the sauna in Frihamnen and the old post office.
 // The museum ships and houseboats are in ../landmarks/ships.js.
 // Hand-built low-poly models at their real positions. Runs before `buildings` so it can flatten the
@@ -15,6 +15,7 @@ import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
 import { DROP } from '../core/low-water.js';
 import { buildShip } from '../landmarks/ships.js';
 import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
+import { YARD_CRANES, tipLamps, yardCrane } from '../landmarks/shipyard-cranes.js';
 import { amerikaskjulet, rodaSten, sjomagasinet, sjomanstornet } from '../landmarks/klippan.js';
 
 const WHITE = '#ece8df', RED = '#a2372f';
@@ -47,12 +48,14 @@ export default {
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= clamp(vRope, 0.12, 1.0);');
     };
 
+    const tips = []; // red lamps on the yard's cranes
     const models = [
       { name: 'Göteborgsoperan', e: -210, n: 385, build: opera },
       { name: 'Göteborgs-Utkiken', e: 36, n: 675, build: utkiken, extra: [[10, 612]] },
       { name: 'Barken Viking', ...VIKING, build: viking, afloat: true },
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: crane },
+      ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       { name: 'Stenpiren', e: -560, n: -112, build: terminal },
       { name: 'Eira', ...EIRA, build: eira, afloat: true },
       { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#714036') },
@@ -109,6 +112,7 @@ export default {
       for (const p of wanted) if (p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1) return true;
       return false;
     });
+    let lit = 0;
     for (const m of models) {
       // Take the extruded footprint under the model's centre out of the layer (data is in decimetres, east/north).
       const take = (e, n) => { const i = near.findIndex((q) => pointInRing(e * 10, n * 10, q.r[0])); if (i < 0) return null; const [q] = near.splice(i, 1); buildings.splice(buildings.indexOf(q), 1); return q; };
@@ -128,8 +132,11 @@ export default {
       place(m.name, s, base);
       if (s.painted.pos.length) group.add(artMesh(ctx, s.painted, base));
       for (const l of s.lamps) { l.at[1] += base; lamps.push(l); }
+      for (; lit < tips.length; lit++) tips[lit] = [tips[lit][0], tips[lit][1] + base, -tips[lit][2]];
       if (!clear.empty) place(`${m.name} glass`, clear, base, clearMat);
     }
+
+    group.add(tipLamps(ctx, tips));
 
     // Open shelters at the riverfront stops and jetties, which are extruded as closed sheds otherwise.
     const s = sculptor(THREE), screens = sculptor(THREE);
@@ -1280,11 +1287,11 @@ function feskekorka(s, ring, ground) {
 /**
  * Eriksberg gantry crane, 1969: about 80 m high with some 73 m clearance (sources vary by a few metres) over the old
  * dry dock. The footprint gives the span and the girder's width. Leg shapes, trolley and bogies are interpreted, and
- * the name on the real girder is left out.
+ * the name on the real girder is left out. Colour: strong red since the repainting of 2021 (docs/reference/shipyard-cranes.md).
  */
 function crane(s, ring, ground) {
   if (!ring) return;
-  const RED = '#c8623a', DEEP = '#a34f30', STEEL = '#5a5f61', PALE = '#cfd2cf';
+  const RED = '#c4392d', DEEP = '#982d25', STEEL = '#5a5f61', PALE = '#cfd2cf';
   s.finish([RED, DEEP, PALE], 0.68); s.finish([STEEL], 0.45, true);
   const A = 0.1045, E = -3440.45, N = -1091.8, UNDER = 73, TOP = 79.4, END = 54.4;
   s.at(E, N, A);

@@ -32,6 +32,7 @@ python3 -I pipeline/extract_overture.py data-raw
 python3 -I pipeline/build_city.py data-raw public/data
 python3 -I pipeline/build_rocks.py data-raw public/data
 python3 -I pipeline/extend_water.py data-raw public/data     # the river beyond the edge of the map
+python3 -I pipeline/yard_piers.py public/data                 # the two piers under the shipyard cranes
 python3 -I pipeline/build_terrain.py data-raw public/data
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 ```
