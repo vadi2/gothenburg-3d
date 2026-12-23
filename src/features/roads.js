@@ -42,6 +42,7 @@ export default {
           if ((s.c === 'footway' || s.c === 'path') && !s.br) {
             // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
             for (const run of splitRuns(line, squares)) {
+              if (run.on?.r === STONE_RED.pier) continue; // its bands would break at the ribbon, which lies higher
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s); paths.push(p); seg.made = p.kind; });
             }

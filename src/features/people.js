@@ -228,7 +228,7 @@ export default {
     function findTables(fx, fz) {
       if (!(tables = ctx.cafeTables)) return;
       for (const table of tables.items) {
-        const c = cellAt(table.x, table.z), it = { kind: 'table', x: table.x, z: table.z, table, pop: table.seats ? 0.5 : 0.8 };
+        const c = cellAt(table.x, table.z), it = { kind: 'table', x: table.x, z: table.z, table, pop: table.top || !table.seats ? 0.8 : 0.5 };
         c.items.push(it); c.pop += it.pop;
         if (c.active && Math.hypot(it.x - fx, it.z - fz) < RADIUS && rand() < it.pop) spawnOn(it);
       }
@@ -411,8 +411,8 @@ export default {
         const x = it.x - Math.sin(it.h) * 0.03, z = it.z - Math.cos(it.h) * 0.03;
         addGroup({ mode: 'sit', x, z, hx: x, hz: z, h: it.h, y: 0, up: 0, rug: null, members });
       } else if (it.kind === 'table') {
-        const { table } = it, seat = tables.chair + 0.02, seats = table.seats || [[seat, 0], [-seat, 0], ...(table.third ? [[0, -seat]] : [])], n = rand() < 0.25 ? 1 : rand() < 0.6 ? 2 : seats.length;
-        const members = seats.slice(0, n).map(([side, back]) => person(side, back, Math.atan2(side, back) + between(-0.12, 0.12), POSE_BENCH)); // faces the table
+        const { table } = it, seat = tables.chair + 0.02, seats = table.seats || [[seat, 0], [-seat, 0], ...(table.third ? [[0, -seat]] : [])], n = table.long ? 2 + Math.floor(rand() * 5) : rand() < 0.25 ? 1 : rand() < 0.6 ? 2 : seats.length;
+        const members = seats.slice(0, n).map(([side, back, turn = Math.atan2(side, back)]) => person(side, back, turn + between(-0.12, 0.12), POSE_BENCH)); // faces the table
         for (const p of members) p.flags &= ~F_UMBRELLA; // the bag stands beside the feet
         addGroup({ mode: 'sit', table, x: it.x, z: it.z, hx: it.x, hz: it.z, h: table.rot, y: 0, deck: table.y, up: 0, rug: null, room: 1.15, members });
       } else if (it.kind === 'lawn') {

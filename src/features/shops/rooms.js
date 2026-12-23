@@ -11,7 +11,7 @@ const SPACES = {
 };
 const names = Object.keys(SPACES);
 const COLUMNS = 4, ROWS = Math.ceil(names.length / COLUMNS);
-const DOWN = 72 * Math.PI / 180, UP = 45 * Math.PI / 180; // as in shop_rooms.py
+const LOW = Math.sin(72 * Math.PI / 180), SPAN = LOW + Math.sin(45 * Math.PI / 180); // as in shop_rooms.py
 const f = (n) => n.toFixed(4);
 
 /** shopPhoto(room, o, d, w): colour of the photographed room where the ray `d` from `o` on the glass ends; false if there is no photo. */
@@ -29,7 +29,7 @@ bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
   vec3 away = vec3(d.x < 0.0 ? min(d.x, -1e-4) : max(d.x, 1e-4), d.y < 0.0 ? min(d.y, -1e-4) : max(d.y, 1e-4), d.z);
   vec3 t = (vec3(away.x > 0.0 ? s.x : -s.x, away.y > 0.0 ? s.w : -s.z, s.y) - p) / away;
   vec3 h = p + away * min(t.x, min(t.y, t.z));
-  vec2 at = vec2(0.5 + atan(h.x, max(h.z, 1e-3)) / 3.14159265, (atan(h.y, length(h.xz)) + ${f(DOWN)}) / ${f(DOWN + UP)});
+  vec2 at = vec2(0.5 + 0.5 * h.x / max(length(h.xz), 1e-3), (h.y / max(length(h), 1e-3) + ${f(LOW)}) / ${f(SPAN)}); // sines, as in the picture
   at = clamp(at, vec2(0.006, 0.01), vec2(0.994, 0.99));
   c = textureGrad(shopPhotos, (vec2(float(k % ${COLUMNS}), float(${ROWS - 1} - k / ${COLUMNS})) + at) / vec2(${f(COLUMNS)}, ${f(ROWS)}), dFdx(at) / vec2(${f(COLUMNS)}, ${f(ROWS)}), dFdy(at) / vec2(${f(COLUMNS)}, ${f(ROWS)})).rgb;
   return true;

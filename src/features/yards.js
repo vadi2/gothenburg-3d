@@ -125,10 +125,11 @@ export default {
         job ??= placeRows(ctx);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
-        const { count } = step.value, rows = step.value.rows.filter((r) => meshes[r.kind]), edges = ctx.plotEdges = step.value.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
+        const { count, gardens } = step.value, rows = step.value.rows.filter((r) => meshes[r.kind]), edges = ctx.plotEdges = step.value.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
         grid = new Grid(32);
         for (const r of rows) grid.insert(r, r.x, r.z, r.x, r.z);
         ctx.posts.push({ kind: 'planting', items: rows, parts: ({ len, kind }) => { const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38]]; } });
+        ctx.gardenThings = gardens; // gardens.js
         ctx.posts.push({ kind: 'fence', items: edges, parts: ({ len, kind }) => { const a = Math.max(0, len / 2 - 0.1); return [[0, -a, 0, a, kind === 'wall' ? 0.18 : 0.05]]; } });
         ctx.stats.yards = { rows: rows.length, edges: edges.length, ...count };
       }
