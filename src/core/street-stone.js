@@ -1,6 +1,7 @@
 // Which stone lies where, after docs/reference/streets-and-paving.md. No three.js or ctx: the workers use this too.
 // The names are streets seen in photos or named in the city's paving policy; the outline of the inner city is an estimate.
 import { distSqToSegment, flatToXZArray, pointInRing } from './geo.js';
+import { PIER_MIDDLE } from './pier-paving.js';
 import { roadWidth } from './road-width.js';
 import { Grid } from './spatial.js';
 
@@ -9,8 +10,8 @@ const SQUARES = new Set(['Kungstorget']); // seen in the photo that the setts in
 const DARK = new Set(['Magasinsgatan', 'Vallgatan']);
 const SLABS = new Set(['Kungsgatan', 'Postgatan', 'Köpmansgatan']); // large slabs in rows, where they are for walking only
 export const WIDE = new Set(['Kungsportsavenyen']); // footways of some 15 m, paved in strips from the kerb to the houses
-// Red of the vertex colour: tells street-surfaces.js which setts these are. Other paving has up to 0.49, bunkers over 0.6.
-export const STONE_RED = { dark: 0.52, haga: 0.55, torg: 0.58, slabs: 0.61 };
+// Red of the vertex colour: tells street-surfaces.js which setts these are. Other paving has up to 0.49, bunkers over 0.65.
+export const STONE_RED = { dark: 0.52, haga: 0.55, torg: 0.58, slabs: 0.61, pier: 0.635 };
 
 /** For walking only: mapped as such, or with a sign that closes it to cars (pipeline/street_access.py).
  * Closed 'unclassified' roads are links across car parks and squares, not streets to stroll in. */
@@ -50,9 +51,10 @@ export const inInnerCity = (x, z) => pointInRing(x, z, INNER);
 const TORGET = [-43, -4, 33, -25, 48, 28, -28, 50];
 export const onTorget = (x, z) => pointInRing(x, z, TORGET);
 
-/** Gustaf Adolfs torg has red-brown setts. ring: the outline of a square, x, z in metres. */
+/** Gustaf Adolfs torg has red-brown setts, Stenpiren slabs with dark bands. ring: the outline of a square, x, z in metres. */
 export function squareRed(ring, red) {
   let x = 0, z = 0;
   for (let i = 0; i < ring.length; i += 2) { x += ring[i]; z += ring[i + 1]; }
-  return Math.hypot((x * 2) / ring.length - 21, (z * 2) / ring.length - 14) < 12 ? STONE_RED.torg : red;
+  const at = (cx, cz) => Math.hypot((x * 2) / ring.length - cx, (z * 2) / ring.length - cz) < 12;
+  return at(21, 14) ? STONE_RED.torg : at(...PIER_MIDDLE) ? STONE_RED.pier : red;
 }

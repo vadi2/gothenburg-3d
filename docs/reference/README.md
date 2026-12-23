@@ -32,7 +32,7 @@ same photo are more reliable than any single value.
 | [chalmers-and-guldheden.md](chalmers-and-guldheden.md) | Every home over 27 m wrongly has a glass office wall; four red slabs in the forest; a curved house with blue and green balconies. The campus is red brick and green copper |
 | [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | Yellow-brown brick, two pointed copper caps, the museum's onion tower |
 | [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, everything pink and white in Liseberg, one-floor cottages in the park drawn three floors tall; brick lines ready for `SEEN` |
-| [towers.md](towers.md) | Heights and walls of the tall houses. Kineum, Draken and Gårda Vesta are in since #598; Gamlestads torg is still missing |
+| [towers.md](towers.md) | Heights and walls of the tall houses. Kineum, Draken and Gårda Vesta are in since #598; Gamlestads torg since #623 |
 | [drone-notes.md](drone-notes.md) | What photos from a drone could give us, tested, and which flights to ask for |
 | [lindholmshamnen.md](lindholmshamnen.md) | The new quarter by Karlatornet house by house: green metal diamonds, brick-red tiles, white slabs, no eaves |
 | [sannegardshamnen.md](sannegardshamnen.md) | White and cream homes round a boat harbour, house by house; pontoons, quays, lamps. Red brick and red roofs are wrong here |
@@ -40,12 +40,14 @@ same photo are more reliable than any single value.
 | [building-sites-2026.md](building-sites-2026.md) | The new Central Station is open (in the game since #612); two blocks on the new peninsula are not built yet |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
-| [gamlestaden.md](gamlestaden.md) | A white tower of 74 m missing on Gamlestads torg; the textile mill's brick and plaster houses drawn as offices and flats; SKF's slab 11 m too tall |
+| [gamlestaden.md](gamlestaden.md) | The tower on Gamlestads torg is there since #623; the textile mill's brick and plaster houses drawn as offices and flats; SKF's slab 11 m too tall |
 | [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
 | [heat-plant.md](heat-plant.md) | The plant at Rosenlund: its parts, colours and the chimneys' heights |
-| [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay |
+| [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay; the sugar works, the office of 1913 and the kiln |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 | [langgatorna.md](langgatorna.md) | The four Långgatorna: police house, fire station and offices are plaster palaces; roofs nearly all red; bare fire walls |
+| [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from |
+| [tradgardsforeningen.md](tradgardsforeningen.md) | Ochre villa, white greenhouse, shrubs, round flower beds, pink-grey paths, globe lamps with iron leaves |
 
 ## By place
 | Place | Position (x, z) | What is most wrong | Read |
@@ -55,6 +57,8 @@ same photo are more reliable than any single value.
 | Magasinsgatan | -316,210 to -178,674 | Bare roofs; courtyards empty seen from above | streets, roofs, people |
 | Järntorget | about -830,870 | Fountain and domed house are there since #464 and #502; Ny Tid since #600, Draken since #598 | towers, walls, post-war, trams |
 | Långgatorna | -1085,808; -1085,894; -1008,955 | Right scale, wrong houses: plaster for brick, offices and workshops | langgatorna |
+| Ullevi | 1060,215; 900,330 | A closed white drum without its pylons | ullevi |
+| Trädgårdsföreningen | 520,150; 470,290 | Bare lawn; the villa is a brick town house | tradgardsforeningen |
 | Stenpiren and the view across the river | -604,112 | Cranes and red sheds right since #587; cracked asphalt instead of light slabs | harbour |
 | Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607; the houses beside them are plaster palaces | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map, pale bollards and lanterns are there; statue base and its chain | streets, walls, furniture |
@@ -62,14 +66,14 @@ same photo are more reliable than any single value.
 | Götaplatsen | about 760,1100 | Bell-shaped bollards and chain | walls |
 | Majorna, Stigberget | -2895,1558; -1500,1196 | Seven to nine floors drawn as five; no window bands | post-war, walls, trams |
 | Police, Scandinavium, Skånegatan | 1000,208; 1132,850 | Fixed in #582 and #600; the police porch in pink stone is missing | post-war |
-| Högsbo | -1902,3819; -2165,3987; -2977,3746 | Lawn instead of forest; slabs red instead of yellow brick; a church of 1900 | suburbs |
+| Högsbo | -1902,3819; -2165,3987; -2977,3746 | Right since #585 | suburbs |
 | Chalmers | 350,1968; 505,2128; 852,2228 | Brick and green copper since #557; the assembly hall's glass front, the book tower and the close rows of windows are missing | chalmers |
 | Näckrosen | 960,1120 | Roofs of the library, court and music school; hardly any trees | chalmers |
 | Guldheden, Landala | 30,3010; 800,3130 | Fixed in #550 and #574 | chalmers |
 | Linnéplatsen, Slottsskogen's entrance | -845,1885; -938,1935; -895,2130 | Brick and copper caps are right since #557; the park road is a path over a lawn (not rechecked) | linneplatsen |
 | Lindholmshamnen | -1380,60, 110 m up; -1475,-60 | Town houses of 1900 instead of white, red and green new ones | lindholmshamnen |
 | Sannegårdshamnen | -2400,256; -2428,-40; -2318,-85 | 1940s brick flats with red roofs instead of white homes of the 2000s; no boats | sannegardshamnen |
-| Gamlestads torg, the mill, SKF | 2271,-2307; 2386,-2007; 2783,-2324 | Tower missing, five floors of glass instead of the mill's low brick halls | gamlestaden |
+| Gamlestads torg, the mill, SKF | 2271,-2307; 2386,-2007; 2783,-2324 | Tower there since #623; five floors of glass instead of the mill's low brick halls | gamlestaden |
 | Regnbågsgatan, Götaverken's halls | -1278,-201; -1267,-360 | Beige sheds of 7 m instead of brick halls of 24 m; white palaces instead of ochre and apricot offices | gotaverken-halls |
 | Kvillebäcken | -1262,-1520 | Right since #601: flat grey and planted roofs, white and grey fronts | suburbs |
 | Korsvägen, Liseberg | 1210,1195; 1455,1098 | Yellow plaster instead of brown brick; entrance towers since #603 | korsvagen |

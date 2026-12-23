@@ -1,0 +1,4 @@
+# The opening: morning mist on the river, the sun wanders into the rigging of Barken Viking. Scene: harbour
+all env assets/skies/clouds.hdr sunscale 7 stop 4 sun 208 fog 0.005 fogheight 0.035 contrast 1.35 ev -.35
+t 0 eye -3,2.7,-777 at -78,17.5,-597 focal 40 focus 110
+t 9 eye -16,2.9,-780.5 at -89,17.5,-600 focal 40 focus 110

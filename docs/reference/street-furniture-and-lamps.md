@@ -21,7 +21,7 @@
 
 ## Lindholmen
 Seen [lindholmen]: lamps are **tall plain grey steel poles**, about 8–10 m (estimated), with a flat bowl-shaped head, on one arm or a T with two; lower
-grey ones with a small hood along the paths. In the game black old-town lanterns stand here too, and on Hisingsbron. The old kind belongs in the inner city.
+grey ones with a small hood along the paths. The same in the game since T16's round 21: the old-town lanterns stand in the inner city only.
 A white railing along the hill has **posts cut from old rails** and two thin bars. Paths and pavements are often red-brown asphalt or paving at the crossings.
 
 ## Which lamp where

@@ -5,8 +5,8 @@ import { flatToXZArray } from '../core/geo.js';
 
 const VILLAS = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow']);
 const CARS = new Set(['garage', 'garages', 'carport']);
-const STREETS = new Set(['residential', 'unclassified', 'living_street', 'tertiary']);
-const BEHIND = 2.85;     // m from the edge of the carriageway: behind the pavement of street-details.js
+export const STREETS = new Set(['residential', 'unclassified', 'living_street', 'tertiary']);
+export const BEHIND = 2.85;     // m from the edge of the carriageway: behind the pavement of street-details.js
 const FRONT = 7;         // m from a paved spot to the wall of its house: further off it is a square or a car park
 const DEPTH = 20;        // m from the street to the wall of a house that has its plot there
 const STEP = 0.4, SHORTEST = 2.2, LONGEST = 9; // m
@@ -16,7 +16,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 
 /**
  * Generator: pauses often. tools: what placeRows (place.js) knows. free(x, z): is this spot off every way and thing?
- * add(x, z, dx, dz, len, kind, sort, luck, h): puts a row there; kind 'hedge', 'fence' or 'wall'.
+ * add(x, z, dx, dz, len, kind, sort, luck, h): puts a row there; kind 'hedge', 'fence' or 'wall'. Returns { villas, doors }.
  */
 export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, far }) {
   const villas = new Grid(24), drives = new Grid(24), doors = new Grid(24);
@@ -25,13 +25,13 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
     if (!(++n % 1500)) yield;
     const villa = VILLAS.has(b.c);
     if (!villa && !CARS.has(b.c)) continue;
-    const box = [Infinity, Infinity, -Infinity, -Infinity], r = b.r[0];
-    for (let i = 0; i < r.length; i += 2) { const x = r[i] / 10, z = -r[i + 1] / 10; box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], z); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], z); }
+    const box = [Infinity, Infinity, -Infinity, -Infinity], r = b.r[0], ring = [];
+    for (let i = 0; i < r.length; i += 2) { const x = r[i] / 10, z = -r[i + 1] / 10; ring.push(x, z); box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], z); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], z); }
     const x = (box[0] + box[2]) / 2, z = (box[1] + box[3]) / 2;
     if (Math.hypot(x, z) < far || skip(x, z)) continue;
     if (!villa) { drives.insert([x, z], x, z, x, z); continue; }
     const t = hash(x, z, 31), kind = t < 0.46 ? 'hedge' : t < 0.73 ? 'fence' : t < 0.91 ? 'wall' : null;
-    villas.insert({ box, x, z, kind, luck: hash(x, z, 32), h: kind === 'hedge' ? 0.95 + 0.6 * hash(x, z, 33) : 1, half: Math.max(box[2] - box[0], box[3] - box[1]) / 2, drive: hash(x, z, 34) < 0.5 ? 1 : -1 }, ...box);
+    villas.insert({ gates: [], way: null, box, ring, x, z, kind, luck: hash(x, z, 32), h: kind === 'hedge' ? 0.95 + 0.6 * hash(x, z, 33) : 1, half: Math.max(box[2] - box[0], box[3] - box[1]) / 2, drive: hash(x, z, 34) < 0.5 ? 1 : -1 }, ...box);
   }
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) { if (!(i % 4000)) yield; if (Math.hypot(e[i], e[i + 1]) > far) doors.insert([e[i], e[i + 1]], e[i], e[i + 1], e[i], e[i + 1]); }
@@ -82,8 +82,15 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
           if (v && last && v !== last) borders.push([x, z, hash(v.x + last.x, v.z + last.z, 35) < 0.5 ? v : last]);
           last = v;
           if (!v?.kind || !free(x, z) || crowded(x, z, 0.9) || ctx.blockedAt(x + nx * 0.9, z + nz * 0.9)) return null;
-          const beside = ((x - v.x) * dx + (z - v.z) * dz) * v.drive - v.half - DRIVE;
-          return Math.abs(beside) < DRIVE || opening(doors, x, z, nx, nz, GATE) || opening(drives, x, z, nx, nz, DRIVE) ? null : v;
+          const beside = Math.abs(((x - v.x) * dx + (z - v.z) * dz) * v.drive - v.half - DRIVE);
+          if (beside < STEP && !(v.way?.off <= beside)) v.way = { x, z, nx, nz, off: beside }; // gardens.js lays a drive there
+          if (beside < DRIVE) return null;
+          if (opening(doors, x, z, nx, nz, GATE)) {
+            const last = v.gates.at(-1), m = (x - p[i]) * dx + (z - p[i + 1]) * dz;
+            if (last?.i === i && last.side === side && m - last.to < 1.5 * STEP) last.to = m; else v.gates.push({ i, side, from: m, to: m, ax, az, dx, dz, nx, nz, kind: v.kind });
+            return null;
+          }
+          return opening(drives, x, z, nx, nz, DRIVE) ? null : v;
         }, 'plot', -side); // the posts of a fence stand on the inside
         yield;
         for (const [x, z, v] of borders) {
@@ -95,4 +102,5 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
       }
     }
   }
+  return { villas, doors };
 }

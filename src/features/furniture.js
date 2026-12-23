@@ -10,7 +10,7 @@ import { hash01 } from '../core/geo.js';
 import { streetIndex, along, CARS, M_ALL, MAJOR, RAIL } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
 import { lampFine, highLampFine, lanternFine, globeFine, domeFine, benchFine, shining } from './furniture-fine.js';
-import { onTorget } from '../core/street-stone.js';
+import { inInnerCity, onTorget } from '../core/street-stone.js';
 import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
 import { estates } from '../yards/estates.js';
@@ -112,7 +112,7 @@ function* placeLamps(ctx, flat, streets, room) {
         if (!ctx.blockedAt(bx, bz) && !streets.covering(bx, bz, M_ALL)) { x = bx; z = bz; }
       }
     }
-    if (kind === LANTERN) kind = MODERN.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ? DOME : among(x, z) ? GLOBE : LANTERN;
+    if (kind === LANTERN) kind = MODERN.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ? DOME : among(x, z) ? GLOBE : inOldTown(x, z) ? LANTERN : DOME;
     if (onTorget(x, z)) kind = Math.hypot(x - 1, z - 9) < 9 ? STATUE : SQUARE; // Gustaf Adolfs torg: no street lamps, also along its edges
     const verge = offPath(ctx, streets, x, z);
     if (verge) ({ x, z } = verge);
@@ -139,6 +139,12 @@ function* placeLamps(ctx, flat, streets, room) {
   ctx.stats.globeLamps = round.size;
   return { round, heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
 }
+
+/**
+ * Where paths and squares have cast iron lanterns: the inner city and Trädgårdsföreningen beside it. On the quays, on Hisingen
+ * and further out stand plain grey lamps (docs/reference/street-furniture-and-lamps.md).
+ */
+const inOldTown = (x, z) => inInnerCity(x, z) || Math.hypot(x - 620, z - 260) < 280;
 
 const highway = (s) => s.cls === 'motorway' || s.cls === 'trunk';
 /** The lamp for a place beside a highway, or null. A path nearer than the highway keeps a low lamp, but no old-town lantern. */
