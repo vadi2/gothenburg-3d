@@ -78,6 +78,8 @@ function land(x, z, instant = false) {
   fly.landing = createLanding(ctx);
 }
 
+ctx.land = land; // the map sends you places
+
 function placeFly() {
   camera.position.set(
     fly.target.x + Math.sin(fly.yaw) * Math.cos(fly.pitch) * fly.dist,
@@ -164,7 +166,8 @@ renderer.setAnimationLoop(() => {
     updateFly(dt);
     ctx._update(dt);
     updateHud(dt);
-    drawFrame(); // not while loading: the city is hidden and still changing
+    // Not while loading (the city is hidden and still changing), nor behind the full map.
+    if (!ctx.covered) drawFrame();
   }
 });
 
