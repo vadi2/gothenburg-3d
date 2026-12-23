@@ -67,7 +67,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     const b = buildings[i], last = buildings.pop(); // houses take their colour from their place in the list, so keep the rest in order
     if (last !== b) buildings[i] = last;
     const ring = flatToXZArray(b.r[0]);
-    if (solid) ctx.addCollider(ring, 'building', b);
+    if (solid) { ctx.addCollider(ring, 'building', b); (ctx.modelled ??= []).push(b); } // modelled: walls that are no longer in the list, for the trees
     taken.set(ring, b);
     return ring;
   };
