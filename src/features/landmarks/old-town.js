@@ -28,7 +28,7 @@ function statue(p, x, y, z, hex, k = 1.25) {
 }
 
 /** Height of rising ground at `t` along a wall, from samples every `step` metres. */
-const slope = (list, step) => (t) => { const i = Math.min(Math.max(t / step, 0), list.length - 1.001), k = Math.floor(i); return list[k] + (list[k + 1] - list[k]) * (i - k); };
+export const slope = (list, step) => (t) => { const i = Math.min(Math.max(t / step, 0), list.length - 1.001), k = Math.floor(i); return list[k] + (list[k + 1] - list[k]) * (i - k); };
 
 /** Börsen, 1849: white plaster, five oak doors behind iron columns, a balcony and arched state-room windows between a second
  * order of columns, statues before the attic. Proportions from the elevations in the owner's published building history. */
@@ -124,7 +124,7 @@ function borsen(p, f, drop) {
 
 /** Joints of a rusticated wall, left out round the openings: holes = [[t, half width, y0, y1], ...]. Drawn strips: blocks only
  * 4 cm proud let light through at their edges on the shaded side. */
-function rustic(f, e, y0, y1, n, hex, holes) {
+export function rustic(f, e, y0, y1, n, hex, holes) {
   const h = (y1 - y0) / n, P = (t, y) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * 0.015, y, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * 0.015], N = [e.n[0], 0, e.n[1]];
   for (let i = 0; i <= n; i++) {
     const y = Math.min(y0 + i * h, y1 - 0.03), cut = holes.filter((o) => o[2] < y && o[3] > y).sort((a, b) => a[0] - b[0]);
@@ -133,7 +133,7 @@ function rustic(f, e, y0, y1, n, hex, holes) {
   }
 }
 /** Flat strip `d` metres proud of a wall point with wide bevels, for shallow frames. */
-function strip(f, x, z, nx, nz, w, y0, y1, d, hex) {
+export function strip(f, x, z, nx, nz, w, y0, y1, d, hex) {
   const P = (u, y, q) => [x + nz * u + nx * q, y, z - nx * u + nz * q], h = w / 2, b = d * 1.6, N = [nx, 0, nz];
   const A = [P(-h, y0, 0), P(h, y0, 0), P(h, y1, 0), P(-h, y1, 0)], B = [P(-h + b, y0 + b, d), P(h - b, y0 + b, d), P(h - b, y1 - b, d), P(-h + b, y1 - b, d)];
   f.quad(hex, ...B, N);
@@ -370,16 +370,16 @@ function tyska(p, f, drop) {
   p.ball(0.18, C.gold, cx, 41.9, m); p.box(0.9, 0.4, 0.05, GREEN, cx + 0.35, 42.9, m); p.box(0.06, 1, 0.06, GREEN, cx, 42.8, m);
 }
 
-/** Carved relief on a wall facing +z: an outline on the wall whose middle stands `d` proud, so that its facets catch the light. */
-function relief(f, cx, cy, z, outline, d, hex) {
+/** Carved relief on a wall facing +z (`s` = -1: -z): an outline on the wall whose middle stands `d` proud, so that its facets catch the light. */
+export function relief(f, cx, cy, z, outline, d, hex, s = 1) {
   outline.forEach(([ax, ay], i) => {
-    const [bx, by] = outline[(i + 1) % outline.length], u = [ax, ay, -d], v = [bx, by, -d], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], k = (n[2] < 0 ? -1 : 1) / Math.hypot(...n);
-    f.tri(hex, [cx + ax, cy + ay, z], [cx + bx, cy + by, z], [cx, cy, z + d], n.map((q) => q * k));
+    const [bx, by] = outline[(i + 1) % outline.length], u = [ax, ay, -d * s], v = [bx, by, -d * s], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], k = (n[2] * s < 0 ? -1 : 1) / Math.hypot(...n);
+    f.tri(hex, [cx + ax, cy + ay, z], [cx + bx, cy + by, z], [cx, cy, z + d * s], n.map((q) => q * k));
   });
 }
-const oval = (rx, ry, n = 12) => Array.from({ length: n }, (_, i) => [Math.cos((i / n) * Math.PI * 2) * rx, Math.sin((i / n) * Math.PI * 2) * ry]);
+export const oval = (rx, ry, n = 12) => Array.from({ length: n }, (_, i) => [Math.cos((i / n) * Math.PI * 2) * rx, Math.sin((i / n) * Math.PI * 2) * ry]);
 /** Leaf `l` long and `w` wide, pointing at `angle`. */
-const leaf = (l, w, angle) => [[-l / 2, 0], [-l * 0.3, w * 0.42], [l * 0.05, w / 2], [l / 2, 0], [l * 0.05, -w / 2], [-l * 0.3, -w * 0.42]].map(([x, y]) => [x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle)]);
+export const leaf = (l, w, angle) => [[-l / 2, 0], [-l * 0.3, w * 0.42], [l * 0.05, w / 2], [l / 2, 0], [l * 0.05, -w / 2], [-l * 0.3, -w * 0.42]].map(([x, y]) => [x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle)]);
 
 /** Ostindiska huset (city museum): brown-yellow brick on a lighter arcaded ground floor, limestone frieze, one triangular and
  * two segmental pediments towards the canal, copper mansard roof round two courtyards. The front follows a photo; storey
