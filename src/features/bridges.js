@@ -235,6 +235,7 @@ function stoneMaterial(ctx) {
   // pattern = grit, -, setts, cracks; blotches = four soft random patterns.
   const flat = (...v) => { const t = new THREE.DataTexture(new Uint8Array(v), 1, 1); t.needsUpdate = true; return { value: t }; };
   const pattern = flat(128, 0, 160, 0), blotches = flat(128, 128, 128, 128);
+  const photo = ctx.materials.use(['asphalt-worn', 'asphalt-new', 'setts', 'concrete']); // core/materials.js
   let waiting = true;
   ctx.onUpdate(() => {
     if (!waiting) return;
@@ -244,14 +245,18 @@ function stoneMaterial(ctx) {
   });
   mat.onBeforeCompile = (sh) => {
     IN_WORLD(sh);
+    Object.assign(sh.uniforms, photo.uniforms);
     sh.uniforms.pattern = pattern; sh.uniforms.blotches = blotches; sh.uniforms.horizon = horizon;
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       uniform sampler2D pattern, blotches;
       uniform vec3 horizon;
-      float dice(vec2 p) { p = fract(p * vec2(0.1234, 0.3457)); p += dot(p, p + 34.345); return fract(p.x * p.y); }`)
+      float dice(vec2 p) { p = fract(p * vec2(0.1234, 0.3457)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+      ${photo.glsl}`)
       .replace('void main() {', `${WORN}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float rough = 0.9, metal = 0.0;
+      Photo cover = PHOTO_NONE;
+      vec2 coverX = vec2(0.0), coverY = vec2(0.0);
       {
         int kind = int(vColor.a * 10.2 + 0.5);
         diffuseColor.a = 1.0;
@@ -263,6 +268,15 @@ function stoneMaterial(ctx) {
         float wu = fwidth(u), wv = fwidth(v);
         vec2 spot = level ? vAt.xz : vec2(kind == ${COLUMN} ? vAt.x + vAt.z : u, v);
         vec3 detail = texture2D(pattern, spot * 0.4167).rgb;
+        // Photographed asphalt (laid out as on the streets, so that it runs on), setts and concrete. The drawn grain makes way, at its mean.
+        int made = kind == ${ROAD} ? 0 : kind == ${PATH} ? (vColor.r > 0.44 ? 2 : 1) : kind == ${CONCRETE} || kind == ${COLUMN} ? 3 : -1;
+        vec2 laid = made == 2 && vWay.z != 0.0 ? vWay.yx : spot;
+        coverX = dFdx(laid); coverY = dFdy(laid);
+        if (made >= 0 && photoOn > 0.0) {
+          cover = photoPick(made, laid, coverX, coverY);
+          detail = mix(detail, vec3(0.5, 0.0, 0.65), photoOn);
+          diffuseColor.rgb *= mix(vec3(1.0), cover.tint, photoOn);
+        }
         float tone = textureLod(blotches, spot * 0.0031, 0.0).x, damp = textureLod(blotches, vec2(spot.x * 0.016, 0.3), 0.0).y;
         if (kind == ${ROAD}) { // as asphalt() in street-surfaces.js
           float far = textureLod(blotches, spot * 0.0016, 0.0).x;
@@ -310,6 +324,9 @@ function stoneMaterial(ctx) {
           rough = mix(rough, 0.16, 1.0 - smoothstep(0.3, 0.5 + 0.4 * damp, vAt.y)); // still wet from the last wave
         }
       }`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = photoBend(normal, -vViewPosition, coverX, coverY, cover.tilt * photoOn);')
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, cover.occlusion, photoOn);');
     sh.fragmentShader = real ? sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(rough, 0.1, 1.0);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.55, 0.53), metal);')
