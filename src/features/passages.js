@@ -7,6 +7,7 @@ import { Grid } from '../core/spatial.js';
 import { isOldHouse } from './buildings.js';
 import { interiorMaterial, floorMaterial } from '../core/passage-look.js';
 import { findPassages, outlineKey, solidAt, unflatten, unpackPassages } from '../core/passage-search.js';
+import { inflate } from '../core/unpack.js';
 
 const only = new URLSearchParams(location.search).get('only')?.split(',');
 const worker = typeof document === 'undefined'; // worker-buildings.js only wants wallOpenings
@@ -18,7 +19,7 @@ async function download() {
   if (import.meta.env.DEV) throw new Error('not built');
   const r = await fetch(`${import.meta.env.BASE_URL}data/passages.bin`);
   if (!r.ok) throw new Error(`data/passages.bin: ${r.status}`);
-  return unpackPassages(await r.arrayBuffer());
+  return unpackPassages(await inflate(await r.arrayBuffer()));
 }
 
 let cached = null;

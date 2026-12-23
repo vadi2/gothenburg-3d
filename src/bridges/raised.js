@@ -24,18 +24,32 @@ const key = (p, i) => p[i] * 1e6 + p[i + 1];
 /**
  * segments, boxes: all streets and their world bounds [x0, z0, x1, z1]. owned: those drawn as bridges over water, fixed:
  * the height of their vertices by key(). Cut streets are changed in place and their other parts appended to `segments`.
- * Returns { decks: [{ s, pts: [{ x, z, y, base }] }], free(x, z, r) }, y being the height of the deck and free() whether
+ * Returns { decks: [{ s, pts: [{ x, z, y, base }] }], cuts: [{ s, parts }], free(x, z, r) }, y being the height of the deck and free() whether
  * a column of radius r there stands clear of all streets on the ground.
  */
 export function findRaised(city) {
-  const decks = [], above = heights();
+  const decks = [], cuts = [], above = heights();
   let free;
   for (const kind of KINDS) {
     const found = raise(kind, city, above);
     for (const d of found.decks) { decks.push(d); above.add(d, (city.widths[d.s.c] ?? 4) / 2); }
+    cuts.push(...found.cuts);
     free ??= found.free;
   }
-  return { decks, free };
+  return { decks, cuts, free };
+}
+
+/** Cuts street s into parts [{ p, up }]: it becomes the first one, the others are appended to `segments`. Returns them all. */
+export function cutStreet(segments, s, parts) {
+  const whole = { ...s };
+  return parts.map(({ p, up }, k) => {
+    const part = k ? { ...whole } : s;
+    part.p = p;
+    // Whatever is laid along streets on the ground (kerbs, lamps, trees) leaves the ramps of car roads alone.
+    if (DRIVE.has(s.c)) { if (up) { part.ramp = !part.br; part.br = 1; } else { delete part.br; delete part.lv; } }
+    if (k) segments.push(part);
+    return part;
+  });
 }
 
 /** Heights of the decks found so far. */
@@ -249,10 +263,10 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
     any = true;
   }
   const free = (x, z, r) => !streets(x, z).some((e) => !e.s.br && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (r + (e.s.t === 'rail' ? 1.6 : (widths[e.s.c] ?? 4) / 2)) ** 2);
-  if (!any) return { decks: [], free };
+  if (!any) return { decks: [], cuts: [], free };
 
   // ---------- Heights along every street within reach, and the cuts.
-  const out = [];
+  const out = [], cuts = [];
   for (const path of paths.values()) {
     const { s, at } = path;
     if (!path.along && !at.some((n) => n.tops)) continue;
@@ -268,17 +282,13 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
     let from = 0;
     for (const [a, b] of runs) { if (a > from) parts.push([from, a, false]); parts.push([a, b, true]); from = b; }
     if (from < pts.length - 1) parts.push([from, pts.length - 1, false]);
-    const whole = { ...s };
-    parts.forEach(([a, b, up], k) => {
-      const own = pts.slice(a, b + 1), flat = [];
-      own.forEach((p, i) => { if (p.keep || i === 0 || i === own.length - 1) flat.push(Math.round(p.x * 10), Math.round(-p.z * 10)); });
-      const part = k ? { ...whole } : s;
-      part.p = flat;
-      // Whatever is laid along streets on the ground (kerbs, lamps, trees) leaves the ramps of car roads alone.
-      if (!walks) { if (up) { part.ramp = !part.br; part.br = 1; } else { delete part.br; delete part.lv; } }
-      if (k) segments.push(part);
-      if (up) out.push({ s: part, pts: own });
-    });
+    const cut = { s, parts: parts.map(([a, b, up]) => {
+      const own = pts.slice(a, b + 1), p = [];
+      own.forEach((q, i) => { if (q.keep || i === 0 || i === own.length - 1) p.push(Math.round(q.x * 10), Math.round(-q.z * 10)); });
+      return { p, up, own };
+    }) };
+    cuts.push(cut);
+    cutStreet(segments, s, cut.parts).forEach((part, k) => { if (cut.parts[k].up) out.push({ s: part, pts: cut.parts[k].own }); });
   }
-  return { decks: out, free };
+  return { decks: out, cuts, free };
 }

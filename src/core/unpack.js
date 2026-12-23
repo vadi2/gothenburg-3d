@@ -2,12 +2,13 @@
 // Returns the same plain objects and arrays JSON.parse gives for the matching .json file.
 
 /** ArrayBuffer of a .bin file (gzipped, or already inflated by the browser) -> layer object. */
-export async function unpackLayer(buffer) {
-  const b = new Uint8Array(buffer);
-  if (b[0] === 0x1f && b[1] === 0x8b) {
-    buffer = await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  }
-  return decode(new Uint8Array(buffer));
+export const unpackLayer = async (buffer) => decode(new Uint8Array(await inflate(buffer)));
+
+/** Undoes gzip, if the browser hasn't already. */
+export async function inflate(buffer) {
+  const b = new Uint8Array(buffer, 0, 2);
+  if (b[0] !== 0x1f || b[1] !== 0x8b) return buffer;
+  return new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 
 function decode(b) {
