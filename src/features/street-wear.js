@@ -146,7 +146,14 @@ export function createWear(ctx, streets) {
       strip(out, p, s, e, -1.19, 0, 'setts', { col: GRANITE });
       strip(out, p, s, e, 0, 1.19, 'setts', { col: GRANITE, from: p.from + 1.75 });
     }
-    return () => { for (const [s, e] of runs) for (const o of [-0.72, 0.72]) strip(out, p, s, e, o - 0.125, o + 0.125, 'rail', { y: RAIL_Y }); };
+    // The rails are steel everywhere. On a bed of their own (track-beds.js) they lie clear of the plain ribbon that roads.js
+    // draws, which bends with the ground a little differently.
+    return () => {
+      const rails = (s, e, y) => { if (e - s > 0.01) for (const o of [-0.72, 0.72]) strip(out, p, s, e, o - 0.125, o + 0.125, 'rail', { y }); };
+      let from = 0;
+      for (const [s, e] of runs) { rails(from, s, RAIL_Y + 0.05); rails(s, e, RAIL_Y); from = e; }
+      rails(from, p.len, RAIL_Y + 0.05);
+    };
   }
 
   /** Wheel tracks, seams, patches, manholes on one piece of street. */
