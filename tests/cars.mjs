@@ -25,6 +25,7 @@ for (const [name, spec] of Object.entries(CARS)) {
     for (let i = 0; i < p.count; i++) if (p.getY(i) < 0.75) wide = Math.max(wide, Math.abs(p.getX(i)));
     check(`${id} width`, near(wide * 2, spec.W, 0.05), `${wide * 2} for ${spec.W}`);
     for (const [lamp, front] of [['HEADLIGHT', 1], ['BRAKE_LIGHT', -1], ['BLINK_LEFT', 0], ['BLINK_RIGHT', 0]]) {
+      if (spec.indicators === false && lamp.startsWith('BLINK')) continue; // 1927: the driver's arm
       const at = [];
       for (let i = 0; i < p.count; i++) if (part.getX(i) === PART[lamp]) at.push([p.getX(i), p.getZ(i)]);
       check(`${id} ${lamp} on both sides`, at.some(([x]) => x > 0.3) || lamp === 'BLINK_RIGHT', at.length);

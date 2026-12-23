@@ -67,10 +67,10 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
   streets without a pavement: check which ones are really wrong.
 
 **T24 (highways and railways)**
-- (903,-2034), (907,-2232), (-3624,2340): bridges with only 2 to 3 m of room over a motorway, 16 in all (`low bridge over a street`).
+- (903,-2034), (907,-2232), (-3624,2340): bridges with only 2 to 3 m of room over a motorway, 13 in all (`low bridge over a street`).
   At the first the motorway runs into the solid wall of the ramp above it.
 - (3349,442): a footbridge ends in mid-air above Birkagatan.
-- (-3768,2159), (-1630,3954): the end of the bridge lies up to 2 m below the ground, so the bike sinks into the hillside: the southern
-  end of Älvsborgsbron, and the path beside Högsboleden (`street under the ground`).
+- (-3747,2186), Västerleden at the southern end of Älvsborgsbron: the end of the bridge lies below the ground, so the bike
+  sinks into the hillside (`street under the ground`).
 - (-355,-64), Packhusplatsen: tracks marked level -1 in the data lie on the ground, across the square. They should not be drawn.
 - (121,-616): Gullbergs Strandgata ends in nothing.
