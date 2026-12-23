@@ -96,6 +96,11 @@ try {
         up.ray.origin.set(x, ctx.heightAt(x, z) + 0.5, z); roofs.raycast(up, hits);
         const under = Math.min(...hits.map((h) => h.point.y));
         if (!hits.length) continue;
+        const between = []; // a ramp or bridge that hides the roof: look at the next roof instead
+        up.ray.origin.y = under - 1.2; up.far = 1.1;
+        for (const name of ['bridge-structure', 'bridge-surface']) scene.getObjectByName(name).raycast(up, between);
+        up.far = Infinity;
+        if (between.length) { res.roofs.hidden = (res.roofs.hidden ?? 0) + 1; continue; }
         p.spawn(x, z, 0); for (let n = 0; n < 60; n++) ctx._update(1 / 60); // what is far away is not drawn
         p.model.visible = false; // stands right in front of the lens
         cam.position.set(x, under - 1.2, z); cam.lookAt(x + 0.1, under, z);
