@@ -11,6 +11,7 @@ import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
 import { highwayLanes, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 import { createParked } from '../traffic/parked.js';
+import { LAMP_NORMAL, LAMP_VERTEX } from './cars/lamps.js';
 import { PLATE_COLOUR, PLATE_PARS, PLATE_VERTEX, PLATE_VERTEX_PARS, plateSigns } from './cars/plates.js';
 import { THROUGH_WINDOW } from './cars/surroundings.js';
 import { buildCar } from './cars/body.js';
@@ -1417,7 +1418,7 @@ export function vehicleShader(material, night, glass) {
           : metal ? vec3(0.42, 0.6, 0.0) : vec3(0.8, 0.0, 0.0);` : ''}
         vLamp = vec3(0.0); // light given off, on top of what the sun and sky do
         if (P != P_PAINTED) vColor.rgb = color.rgb;
-        if (P == P_HEADLIGHT) vLamp = vec3(1.0, 0.95, 0.85) * (0.12 + 1.6 * uNight) * step(-0.5, motion.x);
+        if (P == P_HEADLIGHT) vLamp = vec3(1.0, 0.95, 0.85) * (0.5 + 1.1 * uNight) * step(-0.5, motion.x);
         if (P == P_BRAKE_LIGHT) { float on = max(motion.x, 0.0); vLamp = vec3(0.9, 0.03, 0.02) * (0.35 * uNight * step(-0.5, motion.x) + (0.45 + 0.6 * uNight) * on); vColor.rgb *= 0.6 + 1.8 * on; }
         if (P == P_BLINK_RIGHT || P == P_BLINK_LEFT) {
           bool on = P == P_BLINK_RIGHT ? motion.z > 0.5 : motion.z < -0.5;
@@ -1438,6 +1439,7 @@ export function vehicleShader(material, night, glass) {
         vCabin = P == P_GLOSSY && hub.y > 0.0 && color.b > 0.01 ? hub : vec3(0.0); // a dark pane; pillars are darker still
         vInside = position;
         ${PLATE_VERTEX}
+        ${LAMP_VERTEX}
         #ifdef USE_INSTANCING
           mat3 turned = mat3(instanceMatrix); vInto = position - (cameraPosition - instanceMatrix[3].xyz) * turned / dot(turned[0], turned[0]);
         #else
@@ -1451,6 +1453,8 @@ export function vehicleShader(material, night, glass) {
         .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
 ${glass ? '' : PLATE_COLOUR}`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }'}`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurface.y;')
         .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z;\n#endif')
@@ -1461,7 +1465,7 @@ ${glass ? '' : PLATE_COLOUR}`)
             clearcoatRadiance = mix(vec3(dot(clearcoatRadiance, vec3(0.2126, 0.7152, 0.0722))), clearcoatRadiance, 0.45);
           #endif`)
         // Glass: what it mirrors hides what is behind it.
-        .replace('#include <opaque_fragment>', `outgoingLight += vLamp;
+        .replace('#include <opaque_fragment>', `outgoingLight += vLamp${glass ? '' : ' * glow'};
           ${glass ? `float clear = diffuseColor.a, mirror = saturate(max(totalSpecular.r, max(totalSpecular.g, totalSpecular.b)));
           diffuseColor.a = clear + (1.0 - clear) * mirror;
           outgoingLight = ((totalDiffuse + vLamp) * clear + totalSpecular) / diffuseColor.a;` : ''}
@@ -1473,8 +1477,10 @@ ${glass ? '' : PLATE_COLOUR}`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
 ${glass ? '' : PLATE_COLOUR}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`)
       .replace('#include <opaque_fragment>', `
-        outgoingLight += vLamp;
+        outgoingLight += vLamp${glass ? '' : ' * glow'};
         #if NUM_HEMI_LIGHTS > 0
           vec3 eye = normalize(vViewPosition), away = reflect(-eye, normal);
           float up = dot(away, hemisphereLights[0].direction);
@@ -1483,7 +1489,7 @@ ${glass ? '' : PLATE_COLOUR}`)
           vec3 to = inverseTransformDirection(away, viewMatrix), seen = texture2D(uSurroundings, 0.5 + 0.4 * to.xz / (1.0 + max(to.y, -0.1))).rgb;
           vec3 mirrored = mix(ground * 0.35, mix(ground, sky, 0.35) * seen.g, smoothstep(-0.12, 0.02, up));
           mirrored = mix(mirrored, sky * (1.0 - 0.3 * up) * (0.95 + 0.6 * seen.b), seen.r);
-          float fresnel = 0.09 + 0.75 * pow(1.0 - saturate(dot(normal, eye)), 5.0);
+          float fresnel = 0.09 + 0.75 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
           vec3 shine = vGloss * fresnel * RECIPROCAL_PI * mirrored;
           #ifdef SUN_DIRECTION
             float facing = saturate(dot(normal, SUN_DIRECTION));
