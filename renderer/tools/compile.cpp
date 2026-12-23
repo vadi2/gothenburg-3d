@@ -3,6 +3,7 @@
 // The game draws brick, windows, paving and glass in shader code. Here they become geometry and named materials instead.
 #include <unistd.h>
 #include "facade.h"
+#include "shopfit.h"
 #include "wear.h"
 #include "garland.h"
 #include "people.h"
@@ -102,7 +103,7 @@ int main(int argc, char** argv) {
   // A tram of the game with all its parts: three carriages of 10 m, `x, z` the middle of the first; so many of its seats (0..1) are taken.
   std::vector<Extra> signs;
   struct Rider { V3 at; int who; bool sits; float turn, way, speed; }; std::vector<Rider> riders;
-  struct Pane { V3 at, n; float wide, floor; int kind; }; std::vector<Pane> panes; const float BELOW = 33.2f; // the shop windows close by, and how far below them their guests are: see shop() in shaders/pathtrace.wgsl
+  struct Pane { V3 at, n; float wide, floor; int kind; }; std::vector<Pane> panes; auto below = [](int kind) { return ShopFit::builds(kind) ? 33.2f : 42.8f; }; // the shop windows close by, and how far below them their guests are, apart from the shops that are built: see shop() in shaders/pathtrace.wgsl
   auto wholeTram = [&](float x, float z, float turn, float speed, float taken) {
     for (int k = 0; k < 3; k++) { const float cx = x - sinf(turn) * 10 * float(k), cz = z - cosf(turn) * 10 * float(k), ground = height(cx, cz);
       for (const char* part : {"trams-", "tram-detail-", "tram-glass-", "tram-interior-"}) extras.push_back({part + std::to_string(k), 0, 0, cx, cz, turn, {1, 1, 1}, speed});
@@ -183,8 +184,8 @@ int main(int argc, char** argv) {
           world.tri(p, n, c, mats(std::string(names[k]) + (b ? " lit " + std::to_string(b) : ""), mt), uv, true); continue; }
         float room = R[v0], w = std::fmod(std::fabs(room), 100.f), l = g * (.55f + .55f * .9f);
         uint32_t id = uint32_t(std::clamp(w * 20 + .5f, 1.f, 255.f)) | (room < 0 ? 256u : 0u) | uint32_t(std::clamp(l * .72f * 255, 0.f, 255.f)) << 16;
-        if (away(p[0]) < 45) { id |= 1u << 9; if (t % 2 == 0) { V3 a = p[0], b = p[0]; for (int k = 1; k < 3; k++) { a = {std::min(a.x, p[k].x), std::min(a.y, p[k].y), std::min(a.z, p[k].z)}; b = {std::max(b.x, p[k].x), std::max(b.y, p[k].y), std::max(b.z, p[k].z)}; }
-          const float cu = (uv[0][0] + uv[1][0] + uv[2][0]) / 3 * 4, cv = (uv[0][1] + uv[1][1] + uv[2][1]) / 3 * 7; panes.push_back({(a + b) * .5f, norm({n[0].x, 0, n[0].z}), std::hypot(b.x - a.x, b.z - a.z), p[0].y - (uv[0][1] * 7 - std::floor(cv)) * 2.8f + .44f, int(cu) + 4 * (6 - int(cv))}); } }
+        if (away(p[0]) < 62) { const float mu = (uv[0][0] + uv[1][0] + uv[2][0]) / 3 * 4, mv = (uv[0][1] + uv[1][1] + uv[2][1]) / 3 * 7; const int kind = int(mu) + 4 * (6 - int(mv)); id |= (ShopFit::builds(kind) ? 1u : 4u) << 9; if (t % 2 == 0) { V3 a = p[0], b = p[0]; for (int k = 1; k < 3; k++) { a = {std::min(a.x, p[k].x), std::min(a.y, p[k].y), std::min(a.z, p[k].z)}; b = {std::max(b.x, p[k].x), std::max(b.y, p[k].y), std::max(b.z, p[k].z)}; }
+          panes.push_back({(a + b) * .5f, norm({n[0].x, 0, n[0].z}), std::hypot(b.x - a.x, b.z - a.z), p[0].y - (uv[0][1] * 7 - std::floor(mv)) * 2.8f + .44f, kind}); } }
         world.triRaw(p, n[0], uv, id, mats("shop window", {.rough = .02f, .kind = M_SHOP}), true);
         if (t % 2 == 0) { // one lamp of the list for each pane: what falls out onto the pavement
           V3 far = p[0]; float top = 0; for (int k = 1; k < 3; k++) { V3 e = p[k] - p[0]; if (dot(e, e) > top) { top = dot(e, e); far = p[k]; } }
@@ -434,8 +435,15 @@ int main(int argc, char** argv) {
     static const char* what = ".SSSDDDDDDD.DDDDSSDDD.D.D..."; std::vector<V3> had; uint32_t dice = 77; int last = 0; auto roll = [&] { dice = dice * 1664525u + 1013904223u; return float(dice >> 16) / 65536; };
     const uint16_t wood = mats("guest table", {.color = {.2f, .1f, .05f}, .rough = .35f}), iron = mats("guest chair", {.color = {.045f, .04f, .038f}, .rough = .45f}), china = mats("guest china", {.color = {.75f, .74f, .7f}, .rough = .2f}), flame = mats("guest candle", {.emit = {60, 32, 11}, .kind = M_EMIT, .extra = .15f});
     auto guest = [&](V3 p, V3 to, bool sits) { int who = int(roll() * 14); if (who == last) who = (who + 5) % 14; last = who; riders.push_back({p, who, sits, std::atan2(to.x, to.z), 0, 0}); };
+    { // Trades without a photographed room get one that is built: neighbouring panes of the same trade on one line are one shop. The nearest first, as many as 170 000 triangles pay for.
+      std::stable_sort(panes.begin(), panes.end(), [&](const Pane& a, const Pane& b) { return away(a.at) < away(b.at); });
+      std::vector<bool> done(panes.size()); size_t shops = 0, before = world.tris(); std::string list;
+      for (size_t i = 0; i < panes.size(); i++) { if (done[i] || !ShopFit::builds(panes[i].kind) || away(panes[i].at) > 62 || world.tris() - before > 170000) continue; const Pane& q = panes[i]; const V3 T{-q.n.z, 0, q.n.x}; float lo = -q.wide / 2, hi = q.wide / 2, near = away(q.at);
+        for (bool more = true; more;) { more = false; for (size_t j = 0; j < panes.size(); j++) { if (j == i || done[j]) continue; const Pane& r = panes[j]; const V3 d = r.at - q.at; const float u = dot(d, T); if (r.kind != q.kind || dot(r.n, q.n) < .99f || std::fabs(dot(d, q.n)) > .5f || std::fabs(r.floor - q.floor) > .4f || u + r.wide / 2 < lo - 1.6f || u - r.wide / 2 > hi + 1.6f || std::max(hi, u + r.wide / 2) - std::min(lo, u - r.wide / 2) > 9) continue; done[j] = true; more = true; lo = std::min(lo, u - r.wide / 2); hi = std::max(hi, u + r.wide / 2); near = std::min(near, away(r.at)); } }
+        done[i] = true; const V3 in = q.n * -1.f, o = V3{q.at.x, q.floor - below(q.kind), q.at.z} + T * ((lo + hi) / 2) + in * .06f; ShopFit fit{world, mats, Frame{o, cross({0, 1, 0}, in), {0, 1, 0}, in}, std::max(1.2f, (hi - lo) / 2 + .15f), uint32_t(int(o.x * 9)) * 73856093u ^ uint32_t(int(o.z * 9)) * 19349663u}; fit.fine = near < 26; fit.roll(); fit.build(q.kind); shops++; char x[80]; snprintf(x, sizeof x, "shop %d at %.1f,%.1f,%.1f out %.2f,%.2f wide %.1f\n", q.kind, o.x, q.floor, o.z, q.n.x, q.n.z, hi - lo); list += x; }
+      if (shops) printf("%zu shops built, %zu triangles\n", shops, world.tris() - before); if (getenv("SHOPS")) printf("%s", list.c_str()); report["shops inside"] += world.tris() - before; }
     for (auto& q : panes) { const V3 T{q.n.z, 0, -q.n.x}, in = q.n * -1.f; const char k = what[std::clamp(q.kind, 0, 27)]; if (k == '.' || q.wide < .9f || roll() > (k == 'S' ? .9f : .65f)) continue;
-      V3 c = V3{q.at.x, q.floor - BELOW, q.at.z} + in * (k == 'S' ? .62f + roll() * .35f : .9f + roll() * 1.3f) + T * ((roll() - .5f) * .3f); bool near = false; for (auto& h : had) near |= std::hypot(h.x - c.x, h.z - c.z) < (k == 'S' ? 1.95f : 1.1f); if (near) continue; had.push_back(c);
+      V3 c = V3{q.at.x, q.floor - below(q.kind), q.at.z} + in * (k == 'S' ? .62f + roll() * .35f : .9f + roll() * 1.3f) + T * ((roll() - .5f) * .3f); bool near = false; for (auto& h : had) near |= std::hypot(h.x - c.x, h.z - c.z) < (k == 'S' ? 1.95f : 1.1f); if (near) continue; had.push_back(c);
       if (k == 'D') { const float a = roll() * 6.2832f; guest(c, {sinf(a), 0, cosf(a)}, false); if (roll() < .35f) guest(c + V3{sinf(a), 0, cosf(a)} * .85f, {-sinf(a), 0, -cosf(a)}, false); continue; }
       const V3 up{0, 1, 0}; Frame f{c, T, up, in}; box(world, f, -.35f, .35f, .72f, .75f, -.35f, .35f, {1, 1, 1}, wood); world.quad(f.at(-.35f, .75f, -.35f), f.at(-.35f, .75f, .35f), f.at(.35f, .75f, .35f), f.at(.35f, .75f, -.35f), {1, 1, 1}, wood); tube(world, c, c + up * .72f, .03f, 8, iron, {1, 1, 1}); tube(world, c, c + up * .02f, .22f, 12, iron, {1, 1, 1});
       tube(world, f.at(.05f, .75f, .04f), f.at(.05f, .82f, .04f), .032f, 10, china, {1, 1, 1}); tube(world, f.at(.05f, .82f, .04f), f.at(.05f, .85f, .04f), .009f, 6, flame, {1, 1, 1});
