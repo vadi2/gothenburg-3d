@@ -44,3 +44,26 @@ copy traffic-hatch-near 128 -2.3 near .03 .06 .12 7.5
 copy traffic-hatch-glass 128 -2.3 near 1 1 1 7.5
 copy traffic-estate-near 14 8.6 away .10 .10 .11 6.5
 copy traffic-estate-glass 14 8.6 away 1 1 1 6.5
+copy traffic-v60-near 92 8.6 away .30 .02 .02 6.5
+copy traffic-v60-glass 92 8.6 away 1 1 1 6.5
+copy traffic-xc90-near 118 8.6 away .03 .035 .05 6.5
+copy traffic-xc90-glass 118 8.6 away 1 1 1 6.5
+copy traffic-hatch-near 134 8.4 away .5 .5 .48 6.5
+copy traffic-hatch-glass 134 8.4 away 1 1 1 6.5
+copy traffic-v60-near 146 -2.3 near .2 .21 .22 7.5
+copy traffic-v60-glass 146 -2.3 near 1 1 1 7.5
+# up at Götaplatsen
+person 4 88 -6 near 1
+person 9 96 4.8 away 0
+person 10 104 -5.4 away 2
+person 3 112 14.4 near 1
+person 8 121 -12.4 near 0
+person 6 158 -9 away 0
+person 12 159 -8 away 1
+person 1 164 6 near 2
+person 0 171 12 left 0
+person 11 176 -4 away 1
+person 7 183 9 near 2
+person 2 188 -13 away 0
+person 5 189 -12.1 away 1
+person 13 196 14 near 2

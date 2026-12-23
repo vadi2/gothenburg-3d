@@ -2,9 +2,9 @@
 // Two extra vertex attributes drive it:
 //   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height); a negative length
 //           marks an outside corner where the wall starts, a negative height one where it ends
-//           on roofs: (metres along the eaves, metres up the slope, 0, 0)
+//           on roofs: (metres along the eaves, metres up the slope, length and height of a row of roof windows or 0, 0)
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors, flags)
-import { ENTRANCES } from './styles.js';
+import { ENTRANCES, DORMER } from './styles.js';
 
 export const FACADE_PARS = /* glsl */ `
 varying vec4 vWall; flat varying vec4 vFac;
@@ -30,6 +30,26 @@ float fNoise(vec2 p) {
 // Signed distance to a box and its anti-aliased coverage, where px is the size of a pixel in metres.
 float fBox(vec2 p, vec2 h) { vec2 d = abs(p) - h; return max(d.x, d.y); }
 float fCov(float d, float px) { return clamp(0.5 - d / px, 0.0, 1.0); }
+// Roof windows in a row along the slope: vWall.z is the length of the row, which starts at u = 0, and vWall.w its height
+// up the slope (both 0 on roofs without). A lead flashing, a dark frame and a pane that mirrors the sky.
+vec3 fRoofLights(vec3 c, float u, float v, float L, float at, float seed, vec2 px, vec3 nrm, vec3 viewDir) {
+  if (L < 1.0) return c;
+  float n = max(1.0, floor(L / (2.4 + 1.6 * fract(seed * 7.3)))), w = L / n, i = floor(u / w);
+  if (i < 0.0 || i >= n || abs(v - at) > 1.0) return c;
+  float r = fHash(vec2(i, seed * 91.0));
+  if (r < 0.22) return c; // a gap in the row
+  vec2 q = vec2(u - (i + 0.5) * w, v - at);
+  float p1 = max(px.x, px.y);
+  float lead = fCov(fBox(q, vec2(0.52, 0.74)), p1), frame = fCov(fBox(q, vec2(0.43, 0.64)), p1), pane = fCov(fBox(q, vec2(0.34, 0.54)), p1);
+  float fres = 0.12 + 0.88 * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 4.0);
+  vec3 glass = vec3(0.05, 0.06, 0.07) + vec3(0.42, 0.5, 0.58) * fres;
+  float lit = step(0.72, fract(r * 13.7)) * uNight;
+  fTilt *= 1.0 - lead; fNook = mix(fNook, 1.0, lead); fSun = mix(fSun, 1.0, lead);
+  fGlow = mix(fGlow, vec3(1.0, 0.66, 0.34) * 0.55 * lit, lead) * mix(1.0, pane, lead);
+  c = mix(c, vec3(0.27, 0.28, 0.29), lead);
+  c = mix(c, vec3(0.1, 0.1, 0.105), frame);
+  return mix(c, glass, pane);
+}
 // Thin dark line every \`step\` metres, fading out before it can shimmer.
 float fLine(float x, float stepM, float w, float px) {
   if (px > 0.6 * stepM) return 0.0;
@@ -300,7 +320,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
           fNook = mix(1.0, tiles.occlusion, photoOn);
         }
         fSun *= 1.0 + round_;
-        return mix(base * (1.0 + n * 0.2), vec3(0.12, 0.13, 0.06), moss * 0.33) * drawn;
+        return fRoofLights(mix(base * (1.0 + n * 0.2), vec3(0.12, 0.13, 0.06), moss * 0.33) * drawn, u, v, L, H, seed, px, nrm, viewDir);
       }
       // Sheet metal in strips with standing seams, each strip of sheets lapped at its own height; rain leaves streaks.
       float strip = floor(u / 0.6), lap = v + fHash(vec2(strip, seed * 20.0)) * 2.2;
@@ -315,7 +335,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         vec3 above = textureLod(uSky, transformDirectionByInverseViewMatrix(reflect(-viewDir, nrm), viewMatrix), 4.0).rgb;
         fGlow = mix(above, vec3(dot(above, vec3(0.3, 0.59, 0.11))), 0.55) * sheen * (0.7 + 0.6 * streak);
       #endif
-      return c * (1.0 - seam * mix(0.3, 0.12, close)) * (1.0 - 0.3 * close * fLine(lap, 2.2, 0.025, px.y));
+      return fRoofLights(c * (1.0 - seam * mix(0.3, 0.12, close)) * (1.0 - 0.3 * close * fLine(lap, 2.2, 0.025, px.y)), u, v, L, H, seed, px, nrm, viewDir);
     }
     if (style == 13) {
       // Glass roof: steel bars, sky in the panes, and lamplight from below once it is dark.
@@ -331,6 +351,17 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float stair = vFac.z < 0.5 ? 0.0 : fCov(abs(fract(u / 13.0) - 0.5) * 13.0 - 0.7, px.x);
       vec3 seats = base * (1.0 + 0.35 * seatTone) * (1.0 - 0.45 * fLine(v, 0.85, 0.3, px.y));
       return mix(seats, vec3(0.42, 0.41, 0.39), stair);
+    }
+    if (style == 15) {
+      // Front of a dormer, ${DORMER[0]} by ${DORMER[1]} m: sheet around a white casement with a post and a bar.
+      vec2 q = vec2(u - ${(DORMER[0] / 2).toFixed(2)}, v - ${(DORMER[1] / 2).toFixed(2)});
+      float frame = fCov(fBox(q, vec2(0.46, 0.6)), px1);
+      vec2 half_ = vec2(0.17, 0.52), k = vec2(abs(q.x) - 0.21, q.y);
+      float pane = fCov(fBox(k, half_), px1) * (1.0 - fCov(abs(q.y - 0.18) - 0.025, px1));
+      float fres = 0.1 + 0.9 * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 4.0), r = fHash(vec2(floor(H * 50.0), seed * 77.0));
+      vec3 glass = mix(vec3(0.07, 0.08, 0.09), vec3(0.4, 0.38, 0.34), 0.5 * step(0.6, r)) + vec3(0.35, 0.42, 0.5) * fres;
+      fGlow = vec3(1.0, 0.66, 0.34) * 0.6 * uNight * pane * step(0.62, fract(r * 7.7));
+      return mix(mix(base, vec3(0.8, 0.79, 0.75), frame), glass, pane);
     }
     // Roofing felt: metre-wide strips, a repaired patch here and there, paler where puddles have dried.
     float strip = fHash(vec2(floor(u), floor(v / 7.0) + seed * 40.0)) - 0.5;

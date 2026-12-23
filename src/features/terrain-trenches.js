@@ -1,0 +1,46 @@
+// Opens the ground above the cuttings of tunnel-mouths.js: the terrain, parks and streets lie across them like a lid.
+// Waits for the workers that make those meshes; the scene is cut into tiles after that.
+import { cutHoles } from '../core/trenches.js';
+
+const GROUND = ['landuse', 'roads', 'paths'];
+
+export default {
+  name: 'terrain-trenches',
+  order: 97, // after everything that lies on the ground has been asked for
+  init(ctx) {
+    const holes = ctx.trenches?.holes;
+    if (!holes?.length) return;
+    const { THREE, scene } = ctx, before = ctx._background.map(([, work]) => work.catch(() => {}));
+    ctx.background('terrain-trenches', Promise.all(before).then(() => {
+      const t0 = performance.now(), box = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const h of holes) for (let i = 0; i < 8; i += 2) { box[0] = Math.min(box[0], h[i]); box[1] = Math.min(box[1], h[i + 1]); box[2] = Math.max(box[2], h[i]); box[3] = Math.max(box[3], h[i + 1]); }
+      const open = (mesh) => {
+        const g = mesh.geometry, names = Object.keys(g.attributes), pos = g.attributes.position;
+        if (!pos?.count) return;
+        const { tiles } = g.userData;
+        const lists = tiles ? tiles.lists : [g.index ? g.index.array : Uint32Array.from({ length: pos.count }, (_, i) => i)];
+        names.sort((a, b) => (b === 'position') - (a === 'position'));
+        const made = cutHoles(holes, names.map((n) => ({ array: g.attributes[n].array, size: g.attributes[n].itemSize })), lists);
+        if (!made) return;
+        const cut = new THREE.BufferGeometry();
+        names.forEach((n, i) => cut.setAttribute(n, new THREE.BufferAttribute(made.attrs[i], g.attributes[n].itemSize, g.attributes[n].normalized)));
+        if (tiles) cut.userData.tiles = { ...tiles, lists: made.lists };
+        const total = made.lists.reduce((n, l) => n + l.length, 0), index = new Uint32Array(total);
+        let o = 0;
+        for (const l of made.lists) { index.set(l, o); o += l.length; }
+        cut.setIndex(new THREE.BufferAttribute(index, 1));
+        g.dispose();
+        mesh.geometry = cut;
+      };
+      const terrain = scene.getObjectByName('terrain');
+      for (const m of terrain?.children ?? []) {
+        const g = m.geometry;
+        if (!g.boundingBox) g.computeBoundingBox();
+        const { min, max } = g.boundingBox;
+        if (holes.some((h) => h[0] > min.x - 40 && h[0] < max.x + 40 && h[1] > min.z - 40 && h[1] < max.z + 40)) open(m);
+      }
+      for (const name of GROUND) { const m = scene.getObjectByName(name); if (m) open(m); }
+      ctx.stats.trenchesMs = Math.round(performance.now() - t0);
+    }));
+  },
+};
