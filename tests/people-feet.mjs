@@ -17,7 +17,7 @@ try { pw = await import('playwright'); } catch {
 }
 const out = process.argv[2] || 'test-results';
 mkdirSync(out, { recursive: true });
-const PORT = 8100 + Math.floor(Math.random() * 900);
+const PORT = Number(process.env.TEST_PORT) || 8100 + Math.floor(Math.random() * 900);
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
 let browser, exit = 0;
 try {
