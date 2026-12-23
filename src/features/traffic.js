@@ -923,6 +923,7 @@ function createBeams(ctx) {
 
 /** Adds what the vehicle parts do (paint, lamps, wheels, people) and what lacquer and glass reflect to a Lambert material. */
 function vehicleShader(material, night, glass) {
+  const real = material.isMeshStandardMaterial; // Cinematic: reflects the sky by itself, see sky-env.js
   const define = Object.entries(PART).map(([k, v]) => `#define P_${k} ${v}`).join('\n');
   material.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = night;
@@ -935,6 +936,7 @@ function vehicleShader(material, night, glass) {
         attribute float looks; // random number per vehicle: who drives it
         varying float vGloss;
         varying vec3 vLamp;
+        varying vec3 vSurface; // roughness, metalness, clear coat
         uniform float uNight;
         int P;
         vec3 spin(vec3 v) {
@@ -947,6 +949,14 @@ function vehicleShader(material, night, glass) {
       .replace('#include <color_vertex>', `#include <color_vertex>
         P = int(part + 0.5);
         vGloss = P == P_PAINTED ? 1.0 : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? 1.3 : P == P_FIXED ? 0.25 : 0.0;
+        if (P == P_PAINTED) { // road dirt low on the sides, more on some than on others
+          float dirt = (1.0 - smoothstep(0.15, 0.8, position.y)) * (0.12 + 0.45 * fract(looks * 7.0));
+          vColor.rgb = mix(vColor.rgb, vec3(0.13, 0.115, 0.095), dirt);
+          vGloss *= 1.0 - dirt;
+        }
+        ${real ? `bool metal = (P == P_WHEEL || P == P_STEERED_WHEEL) && color.r > 0.05;
+        vSurface = P == P_PAINTED ? vec3(0.42, fract(looks * 17.0) < 0.5 ? 0.2 : 0.0, vGloss) : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? vec3(0.1, 0.0, 1.0)
+          : metal ? vec3(0.42, 0.6, 0.0) : vec3(0.8, 0.0, 0.0);` : ''}
         vLamp = vec3(0.0); // light given off, on top of what the sun and sky do
         if (P != P_PAINTED) vColor.rgb = color.rgb;
         if (P == P_HEADLIGHT) vLamp = vec3(1.0, 0.95, 0.85) * (0.12 + 1.6 * uNight);
@@ -968,6 +978,26 @@ function vehicleShader(material, night, glass) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = hub + spin(transformed - hub);');
     // Lacquer and glass mirror their surroundings: sky above, a band of houses at the horizon, asphalt below. The hemisphere
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
+    if (real) {
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vSurface;\nvarying vec3 vLamp;')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
+        .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurface.y;')
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z;\n#endif')
+        // The clear blue overhead would tint paint and alloy; streets send back a mix with the pale horizon and the walls.
+        .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+          radiance = mix(vec3(dot(radiance, vec3(0.2126, 0.7152, 0.0722))), radiance, 0.45);
+          #ifdef USE_CLEARCOAT
+            clearcoatRadiance = mix(vec3(dot(clearcoatRadiance, vec3(0.2126, 0.7152, 0.0722))), clearcoatRadiance, 0.45);
+          #endif`)
+        // Glass: what it mirrors hides what is behind it.
+        .replace('#include <opaque_fragment>', `outgoingLight += vLamp;
+          ${glass ? `float clear = diffuseColor.a, mirror = saturate(max(totalSpecular.r, max(totalSpecular.g, totalSpecular.b)));
+          diffuseColor.a = clear + (1.0 - clear) * mirror;
+          outgoingLight = ((totalDiffuse + vLamp) * clear + totalSpecular) / diffuseColor.a;` : ''}
+          #include <opaque_fragment>`);
+      return;
+    }
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vGloss;\nvarying vec3 vLamp;')
       .replace('#include <opaque_fragment>', `
@@ -1000,6 +1030,13 @@ function createFleet(ctx) {
   const paint = vehicleShader(new THREE.MeshLambertMaterial({ name: 'vehicle', vertexColors: true }), night, false);
   const pane = vehicleShader(new THREE.MeshLambertMaterial({ name: 'vehicle-glass', vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false }), night, true);
   pane.customProgramCacheKey = () => 'vehicle-glass';
+  let paintNear = paint, paneNear = pane;
+  if (ctx.quality === 'cinematic' && ctx.sky?.reflect) { // lacquer, glass, rubber and alloy that mirror the real sky, up close only
+    paintNear = vehicleShader(new THREE.MeshPhysicalMaterial({ name: 'vehicle-lacquer', vertexColors: true, clearcoat: 1, clearcoatRoughness: 0.05 }), night, false);
+    paneNear = vehicleShader(new THREE.MeshStandardMaterial({ name: 'vehicle-window', vertexColors: true, transparent: true, opacity: 0.45, depthWrite: false }), night, true);
+    paneNear.customProgramCacheKey = () => 'vehicle-window';
+    ctx.sky.reflect([paintNear, paneNear]);
+  }
   const all = [];
   const mesh = (name, geometry, material, room) => {
     for (const [k, size] of [['motion', 4], ['looks', 1]]) geometry.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(room * size), size).setUsage(THREE.DynamicDrawUsage));
@@ -1010,7 +1047,7 @@ function createFleet(ctx) {
     m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     m.count = 0;
     m.frustumCulled = false; // instances surround the player
-    m.castShadow = material === paint;
+    m.castShadow = !material.transparent;
     m.receiveShadow = true;
     ctx.scene.add(m);
     all.push(m);
@@ -1029,10 +1066,10 @@ function createFleet(ctx) {
     * details() {
       for (const type of TYPES) {
         const { body, glass } = yield* buildVehicle(THREE, type.spec, true);
-        const near = [mesh(`traffic-${type.name}-near`, body, paint, MAX_NEAR), mesh(`traffic-${type.name}-glass`, glass, pane, MAX_NEAR)];
+        const near = [mesh(`traffic-${type.name}-near`, body, paintNear, MAX_NEAR), mesh(`traffic-${type.name}-glass`, glass, paneNear, MAX_NEAR)];
         yield;
-        // The glass is a new shader: have it ready before the first frame that needs it.
-        ctx.renderer.compileAsync(near[1], ctx.camera, ctx.scene).then(() => { models.get(type).near = near; });
+        // New shaders: have them ready before the first frame that needs them.
+        Promise.all(near.map((m) => ctx.renderer.compileAsync(m, ctx.camera, ctx.scene))).then(() => { models.get(type).near = near; });
         yield;
       }
     },

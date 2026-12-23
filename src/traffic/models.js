@@ -158,6 +158,9 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
   const { L, W, H, sill, tyre } = spec, f = L / 2, a = W / 2, arch = tyre + 0.07, [cabinF, cabinR] = spec.cabin;
   const o = outline(a, f, -f, spec.square);
 
+  const n2 = spec.square * 0.85, base = outline(a - 0.075, cabinF, cabinR, n2); // where the cabin meets the body
+  const tuck = spec.bus ? 0.02 : 0.13; // how far the lid goes in under the cabin
+
   // ---- lower body
   const top = (z) => (z > cabinF ? lerp(spec.nose, spec.cowl, Math.sin(clamp((f - z) / (f - cabinF)) * Math.PI / 2)) : lerp(spec.cowl, spec.tail, (cabinF - z) / (cabinF + f)));
   const inset = (y) => 0.07 * clamp(1 - (y - sill) / 0.22) ** 2 + 0.05 * clamp((y - 0.62) / 0.5) ** 1.5;
@@ -170,17 +173,19 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
   const ts = [...range(near ? 6 : 1, 0, o.front(a * 0.7)), ...range(near ? 8 : plain ? 1 : 2, o.front(a * 0.7), o.z(f * 0.8)), ...range(near ? 6 : plain ? 1 : 2, o.z(-f * 0.8), o.rear(a * 0.7)), ...range(near ? 5 : 1, o.rear(a * 0.7), 1),
     ...range(near ? 10 : 1, o.z(f * 0.8), o.z(-f * 0.8)), o.z(cabinF), o.z(Math.max(cabinR, -f * 0.98))];
   for (const w of spec.axles) for (const k of range(near ? 14 : plain ? 2 : 4, 0, Math.PI)) ts.push(o.z(w + Math.cos(k) * arch * 0.9999));
+  if (near) for (const k of [...range(8, 0, base.front((a - 0.075) * 0.97)), ...range(6, base.front((a - 0.075) * 0.97), base.z(cabinF - 0.6))]) ts.push(o.z(base.at(k)[1] - tuck)); // follow the rounded foot of the windscreen
   const us = stations(ts), nj = nw + ns + nt;
-  const inCabin = (t) => { const z = o.at(t)[1]; return z < cabinF - 0.02 && z > cabinR + 0.02; };
+  // The lid goes in to the centre line, or beside the cabin to just under its edge; in front a bit further, as the screen leans back.
+  const lidEnd = (x, z) => (plain || z >= cabinF - tuck - 1e-4 || z <= cabinR ? 1 : 1 - Math.min(1, Math.max(0, base.at(base.z(z + tuck))[0] - 0.02) / x));
   const edge = plain ? 0 : R; // plain: a sharp shoulder, so the wall itself has to reach the lid
   m.grid(us.length - 1, nj, (i, j) => {
     const t = us[i], z = o.at(t)[1], yt = top(z);
     if (j <= nw) return wall(t, lerp(bottom(z), yt - edge, j / nw));
     const k = (ns ? Math.min(1, (j - nw) / ns) : 1) * Math.PI / 2, p = wall(t, yt - edge), r = edge * (1 - Math.cos(k));
     p[0] *= 1 - r / a; p[2] *= 1 - r / f; p[1] = yt - edge + edge * Math.sin(k);
-    if (j > nw + ns) { const w = (j - nw - ns) / nt; p[0] *= 1 - w; p[1] += crown * smooth((f - Math.abs(p[2])) / 0.5) * (1 - (1 - w) ** 2); }
+    if (j > nw + ns) { const w = (j - nw - ns) / nt * lidEnd(p[0] || 1, z); p[0] *= 1 - w; p[1] += crown * smooth((f - Math.abs(p[2])) / 0.5) * (1 - (1 - w) ** 2); }
     return p;
-  }, (i, j) => (!plain && j >= nw + ns && inCabin((us[i] + us[i + 1]) / 2) ? null : [0xffffff, P.PAINTED]), { mirror: true, seam: true });
+  }, [0xffffff, P.PAINTED], { mirror: true, seam: true });
   yield;
   // Wheel housings and floor.
   if (!plain) for (const w of spec.axles) m.grid(near ? 10 : 4, 1, (i, j) => {
@@ -228,7 +233,7 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
 
   yield;
   // ---- cabin
-  const n2 = spec.square * 0.85, base = outline(a - 0.075, cabinF, cabinR, n2), roof = outline(a - 0.075 - spec.lean, spec.roof[0], spec.roof[1], n2);
+  const roof = outline(a - 0.075 - spec.lean, spec.roof[0], spec.roof[1], n2);
   const pane = 0.87, yr = H - 0.075;
   const shell = (t, s, out = 0) => {
     const [x0, z0] = base.at(t), x1 = roof.at(t)[0], y0 = Math.min(top(z0), top(0)) - 0.02, bulge = (spec.bus ? 0.01 : 0.03) * Math.sin(Math.PI * s) + out;
@@ -279,7 +284,7 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
   shutLines(m, spec, { wall, top, bottom, o, strip });
   if (!spec.bus) for (const [x0, x1] of [[0.05, 0.5], [-0.5, -0.05]]) { // wipers, resting on the lower edge of the windscreen
     const rest = (x, s) => { const q = shell(base.front(Math.abs(x)), s, 0.02); return [Math.sign(x) * q[0], q[1], q[2]]; };
-    m.bar(rest(x0, 0.03), rest(x1, 0.1), 0.008, [GAP, P.FIXED], 4);
+    m.bar(rest(x0, 0.17), rest(x1, 0.24), 0.008, [GAP, P.FIXED], 4);
   }
   if (spec.rails) for (const s of [-1, 1]) m.bar([s * (a - 0.33), H + 0.035, spec.roof[0] - 0.35], [s * (a - 0.33), H + 0.035, spec.roof[1] + 0.3], 0.016, [PLASTIC, P.GLOSSY]);
   if (!spec.bus && spec.rearPane) m.box(0, H + 0.03, spec.roof[1] + 0.22, 0.035, 0.05, 0.15, [PLASTIC, P.GLOSSY], { top: 0.4, tilt: -0.03 }); // aerial
@@ -370,6 +375,7 @@ function interior(m, spec, floor, look) {
       const elbow = [x + s * 0.27, y + 0.2, z + 0.12];
       m.bar([x + s * 0.18, y + 0.46, z - 0.08], elbow, 0.05, [0xffffff, P.SHIRT], 6);
       m.bar(elbow, [x + s * 0.15, y + 0.34, z + 0.4], 0.037, [0xffffff, P.SKIN], 6);
+      m.blob(x + s * 0.15, y + 0.345, z + 0.43, 0.045, 0.05, 0.05, [0xffffff, P.SKIN], 7);
     }
     m.centre = [0, 0, 0];
   };
