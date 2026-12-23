@@ -42,9 +42,9 @@ export default {
 
     surface('roads', 'diffuseColor.rgb *= vec3(1.85, 1.68, 1.42) * asphalt();');
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
-    surface('paths', 'diffuseColor.rgb *= vColor.r > 0.44 ? setts() : 0.35 + 0.65 * asphalt();');
+    surface('paths', 'diffuseColor.rgb *= vColor.r > 0.44 ? laid(diffuseColor.rgb) : 0.35 + 0.65 * asphalt();');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
-    surface('landuse', 'if (vColor.b > 0.25 && vColor.r < 0.6) diffuseColor.rgb *= setts();');
+    surface('landuse', 'if (vColor.b > 0.25 && vColor.r < 0.6) diffuseColor.rgb *= laid(diffuseColor.rgb);');
     // Rail heads are polished by the wheels.
     surface('rails', 'diffuseColor.rgb = vec3(0.2, 0.19, 0.18);');
   },
@@ -76,14 +76,31 @@ const COMMON = /* glsl */`
     float cracks = b.a * smoothstep(0.5, 0.75, far.x * 0.6 + close.x * 0.4) * smoothstep(0.35, 0.65, close.y);
     return (0.45 + 1.1 * mix(a.r, b.r, smoothstep(0.3, 0.7, close.x))) * (0.6 + 0.42 * far.x + 0.38 * close.x) * (1.0 - 0.5 * cracks);
   }
-  float setts() {
-    // Turned like the streets of the old town, 16 degrees off the compass.
-    vec2 at = mat2(0.9613, 0.2756, -0.2756, 0.9613) * vStreet * 0.4167;
+  // Paving on a square or a street: which of the two and its direction are packed into the blue of the colour (see
+  // squareBlue in geo.js), which gets its own value back here. Rows of slabs divide it, on squares both ways.
+  float laid(inout vec3 colour) {
+    float blue = colour.b;
+    bool square = blue < 0.405;
+    float t = floor((blue - (square ? 0.3 : 0.41)) * 3600.0 + 0.5) / 360.0 * (square ? 1.5708 : 3.14159);
+    colour.b = 0.8 * colour.g;
+    vec2 dir = vec2(cos(t), sin(t)), at = vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)) * 0.4167;
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
     slope = (texture2D(bumps, at).ba - 0.5) * 0.8;
     float stone = texture2D(pattern, at).b;
     rough = 0.95 - 0.5 * stone; // worn smooth on top, dirt in the joints
-    return (0.4 + 0.85 * stone) * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
+    float tone = 0.4 + 0.85 * stone;
+    // Every 7.2 m a row of slabs, 60 cm wide and 1.2 m long. All of it lines up with the setts, which are 10 cm.
+    vec2 m = abs(fract(at / 3.0) - 0.5) * 7.2, px = fwidth(vStreet);
+    float soft = 0.5 * (px.x + px.y) + 0.004, across = square ? min(m.x, m.y) : m.y, along = (square && m.x < m.y ? at.y : at.x) * 2.0;
+    float slab = 1.0 - smoothstep(0.3 - soft, 0.3 + soft, across);
+    if (slab > 0.0) {
+      float joint = min(0.6 * (1.0 - abs(2.0 * fract(along) - 1.0)), abs(across - 0.3));
+      float face = (0.72 + 0.3 * texture2D(pattern, at * 1.7).r) * (0.9 + 0.2 * fract(floor(along) * 0.618));
+      tone = mix(tone, face * mix(min(0.85, 0.4 + 6.0 * soft), 1.0, smoothstep(0.004, 0.012 + soft, joint)), slab);
+      slope *= 1.0 - slab;
+      rough = mix(rough, 0.7, slab);
+    }
+    return tone * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
   }`;
 
 /**
@@ -109,7 +126,7 @@ function patternTextures(THREE, anisotropy) {
       const edge = Math.min(rx, 1 - rx, ry, 1 - ry); // 0 in the joint
       const dome = Math.min(1, Math.max(0, (edge - 0.05) / 0.2));
       stone[i] = Math.sqrt(dome) + 0.12 * speck[i];
-      d[k + 2] = 255 * (edge < 0.07 ? 0.26 + 0.1 * speck[i] : tone[row * rows + (col % rows)] * (0.78 + 0.16 * dome + 0.12 * speck[i]));
+      d[k + 2] = 255 * Math.min(1, edge < 0.07 ? 0.26 + 0.1 * speck[i] : tone[row * rows + (col % rows)] * (0.78 + 0.16 * dome + 0.12 * speck[i]));
       // Distance to the two nearest points; equal means on a border.
       const cu = (x / n) * cr, cx = Math.floor(cu);
       let near = 9, next = 9;
