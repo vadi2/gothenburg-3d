@@ -8,8 +8,21 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import data from './boats.data.json';
 
 const TOUR_LEN = 15, FERRY_LEN = 30; // keep in sync with build_boats.py
-const SEE = { moored: [500, 900, 1300, 1500], tour: 1400, ferry: 1800 }; // m, beyond this a boat is a few pixels in the fog
+const QUAY = 0.35; // m, the granite edge of a quay above the street, as COPING in bridges.js
+const SEE = { tour: 1400, ferry: 1800 }; // m, beyond this a boat is a few pixels in the fog
 const HULL_TINTS = ['#f4f2ec', '#f4f2ec', '#e9e4d6', '#28435e', '#8f2f2a', '#2f5a4a', '#d8b24a', '#5b7f96'];
+const OLD_TINTS = ['#6f3f22', '#f1eee4', '#f1eee4', '#2c4a63', '#3c5a48', '#7a4a2a', '#e9e4d6']; // varnished oak, white, blue, green
+/** What lies at the quays, in the order of MOORED in build_boats.py: model, length, beam and freeboard, how much it rocks, how far it is seen. */
+const KINDS = [
+  { build: rowingBoat, size: [4.2, 1.6, 0.45], rock: 1.6, see: 500 },
+  { build: motorBoat, size: [7, 2.5, 0.85], rock: 1.3, see: 900 },
+  { build: yacht, size: [10, 3.2, 1], rock: 1, see: 1300 },
+  { build: tug, size: [18, 5.4, 1.35], rock: 0.4, see: 1500 },
+  { build: fishingBoat, size: [12, 3.9, 1.25], rock: 0.6, see: 1300, tints: OLD_TINTS },
+  { build: ketch, size: [15.5, 4.3, 1.35], rock: 0.5, see: 1500, tints: ['#f1eee4', '#f1eee4', '#2b3036', '#6f3f22'] },
+];
+/** Kind of a berth in the data: 0-3, plus 4 with the quay to starboard, plus 8 for the kinds from 4 on. */
+const kindOf = (type) => (type & 3) + ((type >> 3) << 2);
 
 export default {
   name: 'boats',
@@ -24,28 +37,35 @@ export default {
     const dummy = new THREE.Object3D();
 
     // ---------- moored: static instances, rocked by the vertex shader
-    const m = data.moored, colour = new THREE.Color(), WHITE = new THREE.Color('#ffffff'), ropes = [];
-    const moored = [rowingBoat, motorBoat, yacht, tug].map((build, k) => {
+    const m = data.moored, colour = new THREE.Color(), WHITE = new THREE.Color('#ffffff'), ropes = [], posts = [];
+    const moored = KINDS.map(({ build, size: [len, beam, top], rock, see, tints = HULL_TINTS }, k) => {
       const at = [];
-      for (let i = 0; i < m.length; i += 4) if (m[i] % 4 === k) at.push(i);
-      const mesh = instances(build(THREE), boatMaterial(THREE, time, night, [1.6, 1.3, 1, 0.4][k]), at.length); // no shadows: barely visible, and they double the cost
+      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k) at.push(i);
+      const mesh = instances(build(THREE), boatMaterial(THREE, time, night, rock), at.length); // no shadows: barely visible, and they double the cost
       const boats = at.map((i) => {
         dummy.position.set(m[i + 1] / 10, level, -m[i + 2] / 10);
         dummy.rotation.y = Math.PI - m[i + 3] / 100;
         dummy.updateMatrix();
-        const boat = { matrix: dummy.matrix.clone(), x: dummy.position.x, z: dummy.position.z, tint: new THREE.Color(HULL_TINTS[(i * 7 + k * 3 + (i >> 4)) % HULL_TINTS.length]) };
-        // Lines ashore: modelled towards +x (port, as the bow is +z), turned round when the quay is to starboard.
-        const [len, beam, top] = [[4.2, 1.6, 0.45], [7, 2.5, 0.85], [10, 3.2, 1], [18, 5.4, 1.35]][k];
-        if (m[i] >= 4) dummy.rotation.y += Math.PI;
-        dummy.scale.set(beam / 2, top, len / 2);
+        const boat = { matrix: dummy.matrix.clone(), x: dummy.position.x, z: dummy.position.z, tint: new THREE.Color(tints[(i * 7 + k * 3 + (i >> 4)) % tints.length]) };
+        // Lines ashore: modelled towards +x (port, as the bow is +z), turned round when the quay is to starboard. They leave the
+        // gunwale (x 0, y 0 in the model) and end (x 1, y 0) at a bollard 0.35 m in from the edge, which lies 0.6 m from the hull.
+        if (m[i] & 4) dummy.rotation.y += Math.PI;
         dummy.updateMatrix();
-        ropes.push({ matrix: dummy.matrix.clone(), x: boat.x, z: boat.z, tint: WHITE });
-        dummy.scale.set(1, 1, 1);
+        const a = dummy.matrix.elements, from = beam * 0.375, to = beam / 2 + 0.95;
+        const px = boat.x + to * a[0], pz = boat.z + to * a[2], shore = Math.max(level + 0.2, ctx.heightAt(px + 0.3 * a[0], pz + 0.3 * a[2]) + QUAY);
+        for (const end of [-1, 1]) {
+          const ox = end * len * 0.51 * a[8], oz = end * len * 0.51 * a[10];
+          posts.push({ matrix: new THREE.Matrix4().makeTranslation(px + ox, shore, pz + oz), x: px, z: pz, tint: WHITE });
+        }
+        const rope = new THREE.Matrix4().makeBasis(
+          new THREE.Vector3((to - from) * a[0], shore + 0.26 - level - top, (to - from) * a[2]), new THREE.Vector3(0, 1, 0), new THREE.Vector3(a[8] * len / 2, 0, a[10] * len / 2));
+        ropes.push({ matrix: rope.setPosition(boat.x + from * a[0], level + top, boat.z + from * a[2]), x: boat.x, z: boat.z, tint: WHITE });
         return boat;
       });
-      return { mesh, boats, see: SEE.moored[k] };
+      return { mesh, boats, see };
     });
     moored.push({ mesh: instances(mooringLines(THREE), boatMaterial(THREE, time, night, 0), ropes.length), boats: ropes, see: 120 });
+    moored.push({ mesh: instances(bollard(THREE), boatMaterial(THREE, time, night, 0), posts.length), boats: posts, see: 120 });
     /** Submit only the moored boats in view. */
     function pickMoored() {
       for (const { mesh, boats, see } of moored) {
@@ -293,22 +313,30 @@ function kit(THREE) {
       add(new THREE.IcosahedronGeometry(0.13, 0).translate(x, y + 0.66, z), skin);
       add(new THREE.BoxGeometry(0.2, 0.08, 0.2).translate(x, y + 0.77, z - 0.02), hair);
     },
-    /** Hull from stations [z, halfWidth, topY]: flared sides, coloured band at the gunwale, deck at `deck` (y or null = top). */
-    hull: (st, { below = 0.4, flare = 0.78, band = '#ffffff', deck = null, deckHex = '#b08a5a', tint = 1 }) => {
-      const side = [], rim = [], floor = [];
+    /** Hull from stations [z, halfWidth, topY]: flared sides, bottom paint up to `bottom` [y, colour], coloured band at the gunwale, deck at `deck` (y or null = top). */
+    hull: (st, { below = 0.4, flare = 0.78, band = '#ffffff', deck = null, deckHex = '#b08a5a', tint = 1, bottom = null }) => {
+      const side = [], rim = [], floor = [], paint = [];
       const quad = (o, a, b, p, q) => o.push(...a, ...b, ...p, ...p, ...b, ...q);
       for (let i = 0; i < st.length - 1; i++) for (const s of [-1, 1]) {
         const [z0, w0, y0] = st[i], [z1, w1, y1] = st[i + 1];
         const lo = (z, w) => [s * w * flare, -below, z], mid = (z, w, y) => [s * w * 0.97, y * 0.72, z], hi = (z, w, y) => [s * w, y, z];
         const Q = (o, a, b, p, q) => (s > 0 ? quad(o, b, a, q, p) : quad(o, a, b, p, q)); // keep normals outward
-        Q(side, lo(z0, w0), lo(z1, w1), mid(z0, w0, y0), mid(z1, w1, y1));
+        const line = (z, w, y) => { // where the bottom paint ends, on the same plank
+          const p = lo(z, w), q = mid(z, w, y), u = (bottom[0] - p[1]) / (q[1] - p[1]);
+          return p.map((v, n) => v + (q[n] - v) * u);
+        };
+        if (bottom) Q(paint, lo(z0, w0), lo(z1, w1), line(z0, w0, y0), line(z1, w1, y1));
+        const from = bottom ? [line(z0, w0, y0), line(z1, w1, y1)] : [lo(z0, w0), lo(z1, w1)];
+        Q(side, ...from, mid(z0, w0, y0), mid(z1, w1, y1));
         Q(rim, mid(z0, w0, y0), mid(z1, w1, y1), hi(z0, w0, y0), hi(z1, w1, y1));
         const d0 = deck ?? y0 - 0.02, d1 = deck ?? y1 - 0.02;
-        Q(floor, [s * w0 * 0.96, d0, z0], [s * w1 * 0.96, d1, z1], [0, d0, z0], [0, d1, z1]);
+        const inside = (w, y, d) => s * Math.max(0, w * (flare + (0.97 - flare) * Math.min(1, (d + below) / (0.72 * y + below))) - 0.03);
+        Q(floor, [inside(w0, y0, d0), d0, z0], [inside(w1, y1, d1), d1, z1], [0, d0, z0], [0, d1, z1]);
       }
       for (const [z, w, y] of [st[0], st[st.length - 1]]) if (w > 0.05) // transom(s)
         for (const s of z < 0 ? [1] : [-1]) quad(side, [-s * w * flare, -below, z], [-s * w, y, z], [s * w * flare, -below, z], [s * w, y, z]);
-      for (const [o, hex, t] of [[side, '#ffffff', tint], [rim, band, 0], [floor, deckHex, 0]]) {
+      for (const [o, hex, t] of [[side, '#ffffff', tint], [rim, band, 0], [floor, deckHex, 0], [paint, bottom?.[1], 0]]) {
+        if (!o.length) continue;
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(o, 3));
         g.computeVertexNormals();
@@ -379,14 +407,22 @@ function ferry(THREE) {
   return k.done();
 }
 
-/** Bow and stern line to a quay on the +x side, for a boat of unit half-beam, half-length and freeboard. */
+/** Bow and stern line from the gunwale (x 0) to the bollards (x 1), bent over the edge of the quay, for a boat of unit half-length. */
 function mooringLines(THREE) {
   const k = kit(THREE);
   for (const e of [-1, 1]) {
-    const from = [0.75, 1, e * 0.72], to = [1.7, 0.12, e * 1.02], mid = [1.25, 0.42, e * 0.88]; // slack in the middle
-    k.pole(0.022, from, mid, '#d8cba6'); k.pole(0.022, mid, to, '#d8cba6');
-    k.box(0.14, 0.22, 0.06, 1.75, 0, e * 1.02, '#2b2f33'); // bollard
+    const mid = [0.66, 0.1, e * 0.92]; // over the edge of the quay
+    k.pole(0.018, [0, 0, e * 0.72], mid, '#d8cba6'); k.pole(0.018, mid, [1, 0, e * 1.02], '#d8cba6');
   }
+  return k.done();
+}
+
+/** Cast-iron bollard with a turn of rope round it. */
+function bollard(THREE) {
+  const k = kit(THREE);
+  k.pole(0.09, [0, -QUAY - 0.1, 0], [0, 0.36, 0], '#2b2f33');
+  k.box(0.24, 0.07, 0.24, 0, 0.34, 0, '#2b2f33');
+  k.pole(0.115, [0, 0.21, 0], [0, 0.31, 0], '#d8cba6');
   return k.done();
 }
 
@@ -439,5 +475,87 @@ function tug(THREE) {
   k.pole(0.07, [0, 5.2, 1.4], [0, 8, 1.3], '#cfd4d6');
   k.box(0.9, 0.8, 0.9, 0, 1.25, -4.6, '#5a6066'); // winch
   for (const s of [-1, 1]) for (const z of [-5, -2.5, 0, 2.5]) k.box(0.25, 0.75, 0.75, s * 2.62, 0.35, z, '#1d2022');
+  return k.done();
+}
+
+/** Old wooden fishing boat: high bow, round stern, the wheelhouse aft and two short masts of oiled wood. */
+function fishingBoat(THREE) {
+  const k = kit(THREE), WOOD = '#9a6233', WHITE = '#efebdf', ROPE = '#4a4a46';
+  const st = [[-6, 0.5, 1.5], [-5.5, 1.15, 1.42], [-4.2, 1.7, 1.28], [-1.5, 1.95, 1.18], [1.5, 1.9, 1.28], [3.8, 1.4, 1.6], [5.2, 0.7, 1.95], [6, 0.06, 2.2]];
+  k.hull(st, { below: 0.7, flare: 0.74, band: '#5b3a22', deck: 0.78, deckHex: '#8d7a62', bottom: [0.2, '#7c3324'] });
+  for (const s of [-1, 1]) for (let i = 0; i < st.length - 1; i++) k.pole(0.055, [s * st[i][1], st[i][2], st[i][0]], [s * st[i + 1][1], st[i + 1][2], st[i + 1][0]], WOOD); // gunwale
+  k.box(0.16, 0.9, 0.2, 0, 1.6, 5.95, WOOD); // stem post
+  // Wheelhouse: boards up to the sill, five panes round the front, a door on each side, and the engine casing behind.
+  k.box(1.9, 1.25, 2.1, 0, 0.78, -2.6, WHITE);
+  k.box(1.84, 0.62, 2.04, 0, 2.03, -2.6, '#26343d', 2);
+  for (const s of [-1, 1]) {
+    for (const z of [-3.62, -2.95, -2.25, -1.58]) k.box(0.1, 0.62, 0.1, s * 0.91, 2.03, z, WHITE);
+    k.box(0.03, 1.55, 0.6, s * 0.95, 0.95, -2.6, '#a4552a');
+    k.box(0.04, 0.4, 0.36, s * 0.96, 1.98, -2.6, '#26343d');
+  }
+  for (const x of [-0.31, 0.31]) for (const z of [-1.57, -3.63]) k.box(0.09, 0.62, 0.06, x, 2.03, z, WHITE);
+  k.box(2.2, 0.1, 2.5, 0, 2.65, -2.5, WOOD);
+  k.box(1.5, 0.7, 1.3, 0, 0.78, -4.3, WHITE);
+  k.box(1.6, 0.06, 1.4, 0, 1.48, -4.3, '#5d6b63');
+  k.pole(0.11, [0.45, 1.5, -4.0], [0.45, 3.1, -4.05], '#3a3431');
+  // Hatch, winch and a skylight in front of it.
+  k.box(1.4, 0.38, 1.7, 0, 0.78, 0.4, WOOD);
+  k.box(1.5, 0.07, 1.8, 0, 1.16, 0.4, '#56655c');
+  k.pole(0.2, [-0.55, 1.12, 2.6], [0.55, 1.12, 2.6], '#4d5358');
+  for (const s of [-1, 1]) k.box(0.1, 0.55, 0.45, s * 0.6, 0.78, 2.6, '#6d3a2c');
+  k.box(0.9, 0.3, 0.8, 0, 0.78, 3.9, '#8c5a30');
+  k.box(0.7, 0.32, 0.45, -0.8, 0.78, -0.95, '#3f6f8d'); // fish boxes
+  k.box(0.7, 0.3, 0.45, -0.8, 1.1, -0.93, '#b9b3a2');
+  // Rig.
+  k.pole(0.09, [0, 0.8, 1.9], [0, 7.4, 1.75], WOOD);
+  k.pole(0.07, [0, 1.4, -5.1], [0, 5.6, -5.25], WOOD);
+  k.pole(0.06, [0, 2.95, 1.75], [0, 3.6, -1.9], WOOD);
+  k.pole(0.12, [0, 3.1, 1.5], [0, 3.62, -1.4], '#7a3b2b'); // tanned sail on the boom
+  k.pole(0.014, [0, 7.2, 1.75], [0, 2.4, 5.9], ROPE);
+  k.pole(0.014, [0, 7.2, 1.75], [0, 5.4, -5.25], ROPE);
+  for (const s of [-1, 1]) for (const z of [1.1, 2.1]) k.pole(0.014, [0, 6.6, 1.77], [s * 1.88, 1.3, z], ROPE);
+  k.box(0.2, 0.2, 0.2, 0, 5.3, 1.95, '#fff4dc', 3);
+  k.box(0.08, 0.5, 0.5, 0.98, 1.0, -3.35, '#d5552c'); // lifebuoy
+  for (const s of [-1, 1]) for (const z of [-3.6, -0.9, 1.9]) k.box(0.2, 0.55, 0.55, s * 1.95, 0.45, z, '#1f2224'); // tyres
+  return k.done();
+}
+
+/** Old two-master rebuilt to live aboard: bowsprit, long deckhouse, sails furled on their booms. */
+function ketch(THREE) {
+  const k = kit(THREE), WHITE = '#efece2', SPAR = '#d9cfb8', ROPE = '#50514e';
+  const st = [[-7.2, 1.0, 1.6], [-6, 1.6, 1.45], [-3.5, 2.05, 1.3], [0, 2.15, 1.27], [3, 1.85, 1.42], [5.4, 1.05, 1.75], [7.2, 0.06, 2.15]];
+  k.hull(st, { below: 0.8, flare: 0.76, band: '#33383b', deck: 1.0, deckHex: '#a58a64', bottom: [0.22, '#6f2f24'] });
+  for (const s of [-1, 1]) for (let i = 0; i < st.length - 1; i++) {
+    const [z0, w0, y0] = st[i], [z1, w1, y1] = st[i + 1];
+    k.pole(0.06, [s * w0, y0, z0], [s * w1, y1, z1], WHITE);
+    k.pole(0.018, [s * w0 * 0.97, y0 + 0.62, z0], [s * w1 * 0.97, y1 + 0.62, z1], '#c9cdcd'); // guard rail
+    k.pole(0.022, [s * w0 * 0.97, y0, z0], [s * w0 * 0.97, y0 + 0.62, z0], '#c9cdcd');
+  }
+  k.pole(0.11, [0, 2.05, 5.8], [0, 2.75, 9.6], SPAR); // bowsprit
+  k.box(2.3, 0.75, 4.4, 0, 1.0, -0.6, WHITE);
+  for (const s of [-1, 1]) for (const z of [-2.2, -1.1, 0, 1.0]) k.box(0.05, 0.3, 0.62, s * 1.14, 1.28, z, '#26343d', 2);
+  k.box(2.5, 0.08, 4.6, 0, 1.75, -0.6, '#8a6036');
+  k.box(1.8, 1.35, 1.7, 0, 1.0, -4.0, WHITE); // wheelhouse
+  k.box(1.84, 0.5, 1.74, 0, 1.75, -4.0, '#26343d', 2);
+  for (const x of [-0.9, -0.3, 0.3, 0.9]) for (const z of [-4.86, -3.14]) k.box(0.09, 0.5, 0.07, x, 1.75, z, WHITE);
+  k.box(2.1, 0.1, 2.0, 0, 2.35, -4.0, '#8a6036');
+  k.box(0.9, 0.35, 0.9, 0, 1.0, 3.8, '#8a6036'); // fore hatch
+  for (const [z, top, boom, foot] of [[2.3, 13.6, 4.6, 2.5], [-5.3, 10.6, 3.0, 2.9]]) {
+    k.pole(0.12, [0, 1, z], [0, top, z - 0.25], SPAR);
+    k.pole(0.07, [0, foot, z - 0.1], [0, foot + 0.25, z - boom], SPAR);
+    k.pole(0.17, [0, foot + 0.22, z - 0.25], [0, foot + 0.42, z - boom + 0.3], '#e4dcc8');
+    k.pole(0.013, [0, top - 0.2, z - 0.2], [0, foot + 0.25, z - boom], ROPE);
+    for (const s of [-1, 1]) {
+      const w = z > 0 ? 1.95 : 1.75;
+      for (const d of [-0.7, 0.1]) k.pole(0.015, [0, top * 0.86, z - 0.2], [s * w, 1.45, z + d], ROPE);
+      k.box(0.85, 0.05, 0.06, s * 0.42, top * 0.62, z - 0.12, SPAR);
+    }
+  }
+  k.pole(0.015, [0, 13.4, 2.05], [0, 2.75, 9.5], ROPE);
+  k.pole(0.015, [0, 11, 2.1], [0, 2.1, 7.1], ROPE);
+  k.pole(0.013, [0, 13.4, 2.05], [0, 10.4, -5.5], ROPE);
+  k.pole(0.1, [0, 2.95, 9.0], [0, 2.4, 6.0], '#e4dcc8'); // jib tied down on the bowsprit
+  k.box(0.2, 0.2, 0.2, 0, 7.2, 2.3, '#fff4dc', 3);
+  for (const s of [-1, 1]) for (const z of [-3.2, 0, 2.6]) k.box(0.22, 0.7, 0.24, s * 2.12, 0.4, z, '#e6e4dc'); // fenders
   return k.done();
 }
