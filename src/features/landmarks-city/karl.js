@@ -4,7 +4,7 @@
 // The horse and the king are sculpted in pipeline/statues/karl.mjs. He looks west, along the block north of him.
 import { C, KIND, paint } from '../../core/landmark-kit.js';
 
-const GREEN = paint('#7da593', KIND.bronze), RELIEF = paint('#8fb5a2', KIND.bronze), DARK = paint('#4f7466', KIND.bronze);
+const GREEN = paint('#5f9a88', KIND.bronze), RELIEF = paint('#76ab99', KIND.bronze), DARK = paint('#447263', KIND.bronze);
 const STONE = 1.25, DECK = STONE + 4.2; // m: the top of the granite, the hooves
 export const KARL = { x: 169.7, z: 306.9, rot: Math.atan2(-67, 19), solid: 3.1 };
 export const RIDER = { k: 1.55, y: DECK - 0.01, z: 0.38 };

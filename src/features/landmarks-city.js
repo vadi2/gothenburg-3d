@@ -115,8 +115,8 @@ export default {
       for (const [name, places] of FIGURES) brunnen.add(statue(THREE, mat, figures[name], places, '#86b8a2'));
       if (arcade) for (const [name, places] of terraceBronzes(arcade.axis, arcade.bay)) gota.add(statue(THREE, mat, figures[name], places, '#5f7364', UNLIT));
       gustaf.add(statue(THREE, mat, figures.gustaf, [{ k: 1.85, y: 3.97 }], C.bronzeDark));
-      karl.add(statue(THREE, mat, figures.karl, [RIDER], '#93c4b0'));
-      karl.add(statue(THREE, mat, figures.mask, MASKS, '#93c4b0'));
+      karl.add(statue(THREE, mat, figures.karl, [RIDER], '#82bda9'));
+      karl.add(statue(THREE, mat, figures.mask, MASKS, '#82bda9'));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
     ctx.stats.landmarksCity = group.children.length;
 
