@@ -1,6 +1,7 @@
 // Entry point: renderer, feature loading, fly-over intro, game loop.
 // Features live in src/features/*.js and are discovered automatically — add a file, don't edit this one.
 import * as THREE from 'three';
+import './core/fast-bounds.js';
 import { createContext } from './core/context.js';
 import { createBike } from './bike/bike.js';
 import { keys, isGameKey } from './core/keys.js';
