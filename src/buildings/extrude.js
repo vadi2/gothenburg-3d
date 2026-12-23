@@ -2,7 +2,7 @@
 import { hash01 } from '../core/geo.js';
 import { wallOpenings, passageHeight } from '../features/passages.js';
 import {
-  TILE, STONE, LAMELLA, INDUSTRY, WOOD, LANDSHOVDING, ROOF_FLAT, CHURCH, MODERN, ROOF_METAL, ROOF_TILE, PLAIN, FLOOR, BAY, F_BRICK,
+  TILE, STONE, LAMELLA, INDUSTRY, WOOD, LANDSHOVDING, ROOF_FLAT, CHURCH, MODERN, FRESH, ROOF_METAL, ROOF_TILE, PLAIN, FLOOR, BAY, F_BRICK,
   F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS,
 } from './styles.js';
 import {
@@ -159,6 +159,7 @@ export const extruder = {
       // Offices: bays as the shader draws them, and an entrance as wide as `span` bays on the front and the back.
       const narrow = seed / 255 < 0.45, wide = !narrow && seed / 255 < 0.75, span = wide ? 1 : 3;
       const bay = mh ? 0 : office ? (narrow ? 1.6 : wide ? 2.7 : 1.35) : BAY[style];
+      const kind = look?.fresh && style === LAMELLA ? FRESH : style; // for the shader
       const sunny = balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 && !look?.plain ? outer : null);
       const fronts = office ? houseDoors(outer, ground[0], base, bay, j) : small;
       for (let ri = 0; ri < rings.length; ri++) {
@@ -206,7 +207,7 @@ export const extruder = {
           }
           const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors, bits = flags | (door << DOOR_SHIFT);
           const blind = !ri && L < end; // the windowless end of a slab
-          if (blind) { door = 0; col.set(look.gable); t.setColor(col); t.setFac(LAMELLA | (15 << 4), seed, count, flags); } else t.setFac(style, seed, count, bits);
+          if (blind) { door = 0; col.set(look.gable); t.setColor(col); t.setFac(LAMELLA | (15 << 4), seed, count, flags); } else t.setFac(kind, seed, count, bits);
           let cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
           if (gates.length) cuts = [...new Set([...cuts, ...gates.flatMap((o) => [o[0], o[1]]), ...blanks.flatMap((o) => [o[0], o[1]])])].sort((p, q) => p - q);
           let d0 = base - g[i / 2], d1 = base - g[k / 2];
@@ -231,7 +232,7 @@ export const extruder = {
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
             const e0 = roof.planes ? roofAt(roof.planes, px, py) : 0, e1 = roof.planes ? roofAt(roof.planes, qx, qy) : 0;
             const gate = gateAt(s0, s1), y0 = gate ? gate[3] : bottom, v0 = y0 - base;
-            if (blanks.length) t.setFac(style | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
+            if (blanks.length) t.setFac(kind | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
             deep(s0); t.vert(px, y0, -py, L * s0, v0, L, eaves);
             deep(s1); t.vert(qx, y0, -qy, L * s1, v0, L, eaves);
             t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, eaves);
@@ -406,7 +407,7 @@ export const extruder = {
         const wall = col.set(colour).clone(), edge = col.copy(roofCol).lerp(soffitCol, 0.35).clone(), plan = withoutJogs(outer, 3); // small jogs turn inside out when moved in
         for (let q = 1; q < steps.length; q++) {
           const r = insetRing(plan, steps[q][1]);
-          if (!r || !block(r, base + steps[q - 1][0] - PARAPET, base + steps[q][0], style, 0, wall, edge, q === steps.length - 1)) return;
+          if (!r || !block(r, base + steps[q - 1][0] - PARAPET, base + steps[q][0], kind, 0, wall, edge, q === steps.length - 1)) return;
         }
       }
 
