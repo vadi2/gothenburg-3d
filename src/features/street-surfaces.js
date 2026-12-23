@@ -167,12 +167,14 @@ const COMMON = (deep) => /* glsl */`
     colour.b = 0.8 * colour.g;
     vec2 dir = vec2(cos(t), sin(t)), at = vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)) * 0.4167;
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
-    bool dark = false; vec3 slabs = colour;
+    bool dark = false, broken = colour.r > 0.565; vec3 slabs = colour; // broken: Gustaf Adolfs torg
     if (colour.r > 0.505) {
       vec4 mixed = texture2D(noise, at * 1.1); // stones from different quarries, side by side
       dark = colour.r < 0.565;
       colour = colour.r < 0.535 ? mix(vec3(0.18, 0.175, 0.17), vec3(0.25, 0.23, 0.21), mixed.x)
-        : dark ? mix(vec3(0.25, 0.235, 0.215), vec3(0.33, 0.28, 0.23), mixed.x) : mix(vec3(0.3, 0.285, 0.265), vec3(0.32, 0.235, 0.19), smoothstep(0.25, 0.65, mixed.x));
+        : dark ? mix(vec3(0.25, 0.235, 0.215), vec3(0.33, 0.28, 0.23), mixed.x) : mix(vec3(0.25, 0.235, 0.22), vec3(0.275, 0.195, 0.16), smoothstep(0.25, 0.65, mixed.x));
+      // Here and there a rusty stone or one that is nearly black.
+      colour *= mix(vec3(1.0), mix(vec3(1.0), vec3(1.1, 0.96, 0.88), smoothstep(0.62, 0.7, mixed.y)) * (1.0 - 0.24 * smoothstep(0.66, 0.78, mixed.z)), 1.0 - smoothstep(0.02, 0.08, fwidth(vStreet.x) + fwidth(vStreet.y)));
       slabs = vec3(0.36, 0.35, 0.335);
     }
     slope = (texture2D(bumps, at).ba - 0.5) * 0.8;
@@ -184,10 +186,18 @@ const COMMON = (deep) => /* glsl */`
     // Every 7.2 m a row of slabs, 60 cm wide and 1.2 m long. All of it lines up with the setts, which are 10 cm.
     vec2 m = abs(fract(at / 3.0) - 0.5) * 7.2, px = fwidth(vStreet);
     float soft = 0.5 * (px.x + px.y) + 0.004, across = square ? min(m.x, m.y) : m.y, along = (square && m.x < m.y ? at.y : at.x) * 2.0;
-    float slab = 1.0 - smoothstep(0.3 - soft, 0.3 + soft, across);
+    float wide = 0.3;
+    if (broken) { // narrower bands with gaps, so that they make open rectangles and corners instead of a grid
+      wide = 0.2;
+      vec2 band = floor(at / 3.0), piece = floor(at / 3.0 + 0.5);
+      if (fract(sin(dot(vec2(band.x, piece.y), vec2(12.99, 78.23))) * 437.58) < 0.42) m.x = 9.0;
+      if (fract(sin(dot(vec2(piece.x, band.y), vec2(39.35, 11.13))) * 437.58) < 0.42) m.y = 9.0;
+      across = min(m.x, m.y); along = (m.x < m.y ? at.y : at.x) * 2.0;
+    }
+    float slab = 1.0 - smoothstep(wide - soft, wide + soft, across);
     if (slab > 0.0 && !dark) { // streets of setts have none
       colour = mix(colour, slabs, slab);
-      float joint = min(0.6 * (1.0 - abs(2.0 * fract(along) - 1.0)), abs(across - 0.3));
+      float joint = min(0.6 * (1.0 - abs(2.0 * fract(along) - 1.0)), abs(across - wide));
       float face = (0.72 + 0.3 * texture2D(pattern, at * 1.7).r) * (0.9 + 0.2 * fract(floor(along) * 0.618));
       tone = mix(tone, vec3(face * mix(min(0.85, 0.4 + 6.0 * soft), 1.0, smoothstep(0.004, 0.012 + soft, joint))), slab);
       slope *= 1.0 - slab; nook = mix(nook, 1.0, slab);

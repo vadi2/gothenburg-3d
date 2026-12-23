@@ -2,9 +2,9 @@
 // Two extra vertex attributes drive it:
 //   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height); a negative length
 //           marks an outside corner where the wall starts, a negative height one where it ends
-//           on roofs: (metres along the eaves, metres up the slope, 0, 0)
+//           on roofs: (metres along the eaves, metres up the slope, length and height of a row of roof windows or 0, 0)
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors, flags)
-import { ENTRANCES } from './styles.js';
+import { ENTRANCES, DORMER } from './styles.js';
 
 export const FACADE_PARS = /* glsl */ `
 varying vec4 vWall; flat varying vec4 vFac;
@@ -30,6 +30,26 @@ float fNoise(vec2 p) {
 // Signed distance to a box and its anti-aliased coverage, where px is the size of a pixel in metres.
 float fBox(vec2 p, vec2 h) { vec2 d = abs(p) - h; return max(d.x, d.y); }
 float fCov(float d, float px) { return clamp(0.5 - d / px, 0.0, 1.0); }
+// Roof windows in a row along the slope: vWall.z is the length of the row, which starts at u = 0, and vWall.w its height
+// up the slope (both 0 on roofs without). A lead flashing, a dark frame and a pane that mirrors the sky.
+vec3 fRoofLights(vec3 c, float u, float v, float L, float at, float seed, vec2 px, vec3 nrm, vec3 viewDir) {
+  if (L < 1.0) return c;
+  float n = max(1.0, floor(L / (2.4 + 1.6 * fract(seed * 7.3)))), w = L / n, i = floor(u / w);
+  if (i < 0.0 || i >= n || abs(v - at) > 1.0) return c;
+  float r = fHash(vec2(i, seed * 91.0));
+  if (r < 0.22) return c; // a gap in the row
+  vec2 q = vec2(u - (i + 0.5) * w, v - at);
+  float p1 = max(px.x, px.y);
+  float lead = fCov(fBox(q, vec2(0.52, 0.74)), p1), frame = fCov(fBox(q, vec2(0.43, 0.64)), p1), pane = fCov(fBox(q, vec2(0.34, 0.54)), p1);
+  float fres = 0.12 + 0.88 * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 4.0);
+  vec3 glass = vec3(0.05, 0.06, 0.07) + vec3(0.42, 0.5, 0.58) * fres;
+  float lit = step(0.72, fract(r * 13.7)) * uNight;
+  fTilt *= 1.0 - lead; fNook = mix(fNook, 1.0, lead); fSun = mix(fSun, 1.0, lead);
+  fGlow = mix(fGlow, vec3(1.0, 0.66, 0.34) * 0.55 * lit, lead) * mix(1.0, pane, lead);
+  c = mix(c, vec3(0.27, 0.28, 0.29), lead);
+  c = mix(c, vec3(0.1, 0.1, 0.105), frame);
+  return mix(c, glass, pane);
+}
 // Thin dark line every \`step\` metres, fading out before it can shimmer.
 float fLine(float x, float stepM, float w, float px) {
   if (px > 0.6 * stepM) return 0.0;
@@ -218,6 +238,14 @@ float fHood(vec2 p, float w, bool gable) {
   return d;
 }
 
+// The paint on the casements: seldom white. Wine red, red-brown, dark brown, green or grey; white on a dark wall.
+vec3 fSash(int style, vec3 wall, float seed, vec3 white) {
+  float r = fract(seed * 61.7), some = style == 3 ? 0.55 : 0.3;
+  if (r < some || dot(wall, vec3(0.3, 0.6, 0.1)) < 0.17) return white;
+  r = (r - some) / (1.0 - some);
+  return r < 0.28 ? vec3(0.2, 0.06, 0.045) : r < 0.52 ? vec3(0.24, 0.105, 0.07) : r < 0.68 ? vec3(0.13, 0.08, 0.055) : r < 0.84 ? vec3(0.075, 0.15, 0.105) : vec3(0.3, 0.3, 0.29);
+}
+
 // Half the width and height of a street door.
 vec2 fDoorSize(int style) {
   return style == 6 ? vec2(1.6, 1.5) : style == 2 ? vec2(0.78, 1.45) : style == 3 ? vec2(0.72, 1.12) : style == 7 ? vec2(0.9, 1.5) : vec2(0.52, 1.15);
@@ -300,7 +328,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
           fNook = mix(1.0, tiles.occlusion, photoOn);
         }
         fSun *= 1.0 + round_;
-        return mix(base * (1.0 + n * 0.2), vec3(0.12, 0.13, 0.06), moss * 0.33) * drawn;
+        return fRoofLights(mix(base * (1.0 + n * 0.2), vec3(0.12, 0.13, 0.06), moss * 0.33) * drawn, u, v, L, H, seed, px, nrm, viewDir);
       }
       // Sheet metal in strips with standing seams, each strip of sheets lapped at its own height; rain leaves streaks.
       float strip = floor(u / 0.6), lap = v + fHash(vec2(strip, seed * 20.0)) * 2.2;
@@ -315,7 +343,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         vec3 above = textureLod(uSky, transformDirectionByInverseViewMatrix(reflect(-viewDir, nrm), viewMatrix), 4.0).rgb;
         fGlow = mix(above, vec3(dot(above, vec3(0.3, 0.59, 0.11))), 0.55) * sheen * (0.7 + 0.6 * streak);
       #endif
-      return c * (1.0 - seam * mix(0.3, 0.12, close)) * (1.0 - 0.3 * close * fLine(lap, 2.2, 0.025, px.y));
+      return fRoofLights(c * (1.0 - seam * mix(0.3, 0.12, close)) * (1.0 - 0.3 * close * fLine(lap, 2.2, 0.025, px.y)), u, v, L, H, seed, px, nrm, viewDir);
     }
     if (style == 13) {
       // Glass roof: steel bars, sky in the panes, and lamplight from below once it is dark.
@@ -331,6 +359,17 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float stair = vFac.z < 0.5 ? 0.0 : fCov(abs(fract(u / 13.0) - 0.5) * 13.0 - 0.7, px.x);
       vec3 seats = base * (1.0 + 0.35 * seatTone) * (1.0 - 0.45 * fLine(v, 0.85, 0.3, px.y));
       return mix(seats, vec3(0.42, 0.41, 0.39), stair);
+    }
+    if (style == 15) {
+      // Front of a dormer, ${DORMER[0]} by ${DORMER[1]} m: sheet around a white casement with a post and a bar.
+      vec2 q = vec2(u - ${(DORMER[0] / 2).toFixed(2)}, v - ${(DORMER[1] / 2).toFixed(2)});
+      float frame = fCov(fBox(q, vec2(0.46, 0.6)), px1);
+      vec2 half_ = vec2(0.17, 0.52), k = vec2(abs(q.x) - 0.21, q.y);
+      float pane = fCov(fBox(k, half_), px1) * (1.0 - fCov(abs(q.y - 0.18) - 0.025, px1));
+      float fres = 0.1 + 0.9 * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 4.0), r = fHash(vec2(floor(H * 50.0), seed * 77.0));
+      vec3 glass = mix(vec3(0.07, 0.08, 0.09), vec3(0.4, 0.38, 0.34), 0.5 * step(0.6, r)) + vec3(0.35, 0.42, 0.5) * fres;
+      fGlow = vec3(1.0, 0.66, 0.34) * 0.6 * uNight * pane * step(0.62, fract(r * 7.7));
+      return mix(mix(base, vec3(0.8, 0.79, 0.75), frame), glass, pane);
     }
     // Roofing felt: metre-wide strips, a repaired patch here and there, paler where puddles have dried.
     float strip = fHash(vec2(floor(u), floor(v / 7.0) + seed * 40.0)) - 0.5;
@@ -377,6 +416,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   bool hewn = rustic && fract(seed * 53.0) < 0.5;
   int kind = hewn ? 5 : rustic ? 3 : brick ? (base.g > 0.58 * base.r ? 1 : 0) : style == 1 && v <= g0 ? (seed < 0.6 ? 0 : 5) : style == 2 ? 2 : style == 3 || style == 7 ? 3
     : style == 4 || style == 1 || style == 0 ? 4 : style == 5 ? 6 : -1;
+  // Brick with arches of dark and light stones in turn over the windows, tied together by a dark band around the house.
+  bool banded = style == 2 && brick && floors > 2.5 && fract(seed * 23.1) >= 0.35;
   bool whole = kind == 0 || kind == 1 || kind == 4 || kind == 5; // the photo has the bricks or boards in it
   vec3 paint = c;
   if (rustic) paint = hewn ? vec3(0.37, 0.35, 0.32) * (0.85 + 0.3 * fract(seed * 17.0)) : mix(c, vec3(0.45, 0.42, 0.37), brick ? 0.8 : 0.45);
@@ -398,6 +439,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
   float shown = photoOn;                       // the photo itself is laid on further down, together with the plinth's
   if (whole) { c = mix(c, paint, photoOn); fRelief = mix(fRelief, 1.0, photoOn); }
+  if (kind == 0) c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.78); // old red brick is browner than the clay it is made of
 
   // Battens throw a thin shadow, corrugated sheet is bright on one flank and dark on the other.
   if (sunny && px.x < 0.06 && (kind != 4 || photoOn < 1.0)) {
@@ -502,6 +544,11 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     Photo photo = photoPick(kind, p + vec2(seed * 37.0, 0.0), dx, dy); // no two houses start at the same brick
     // The yellow bricks in the picture came from one batch; those of the 1890s did not.
     vec3 tint = kind == 1 ? photo.tint * mix(vec3(1.0), photo.tint, 0.8) : photo.tint;
+    if (kind == 0) {
+      // Red clay came out of the kiln in every shade from pink to nearly black, in some houses more than in others.
+      float mixed = 0.35 + 0.65 * fract(seed * 29.0);
+      tint *= mix(vec3(1.0), min(tint * 1.08, vec3(1.15)), mixed) * (1.0 + 0.06 * mixed);
+    }
     c *= mix(vec3(1.0), tint, shown);
     fTilt = photo.tilt * shown * (hewn && kind == 5 ? 0.55 : 1.0);
     fNook = mix(1.0, photo.occlusion, shown);
@@ -567,8 +614,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec2 q = vec2(x, y - mid);
     bool arched = half_.y > half_.x && (style == 7 || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5));
     float d = fHole(q, half_, arched);
-    float frameW = style == 5 ? 0.04 : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : 0.07;
-    float far = smoothstep(0.35, 1.3, px1);
+    float frameW = banded && !ground ? 0.015 : style == 5 ? 0.04 : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : 0.07;
+    float far = smoothstep(0.35, 1.3, px1), bandNear = 1.0 - smoothstep(0.15, 0.5, px1);
     float area = 4.0 * half_.x * half_.y / (bw * cellH);
     float open = mix(fCov(d, px1), portal ? 0.8 : door ? 0.0 : area, far);
     float frame = mix(fCov(d - frameW, px1), portal ? 0.8 : area * 1.15, far);
@@ -603,6 +650,17 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
 
     vec3 frameC = style == 1 || style == 4 ? vec3(0.8, 0.78, 0.72) : style == 5 || style == 6 ? vec3(0.12) : trim;
+    vec3 white = frameC;
+    // On most wooden houses the boards around a window have the colour of the wall. Red houses have white ones.
+    if ((style == 1 || style == 4) && fract(seed * 19.9) < 0.65 && base.r < base.g * 2.0) frameC = min(paint * 1.1 + 0.012, vec3(0.85));
+    if (banded && !ground && !door && bandNear > 0.0) {
+      float a = face.y - half_.y - 0.015, reach = half_.x + 0.05 + a * 0.4, t = face.x / reach;
+      float arch = fCov(max(abs(face.x) - reach, abs(a - 0.19) - 0.19), px1) * bandNear, course = fCov(abs(a - 0.06) - 0.1, px.y) * bandNear;
+      vec3 dark = base.g > 0.5 * base.r ? vec3(0.42, 0.27, 0.25) : vec3(0.5, 0.5, 0.56);
+      float turn = mix(step(0.5, fract(t * 3.5 + 0.25)), 0.5, smoothstep(0.05, 0.15, px1));
+      c *= mix(vec3(1.0), dark, course * (1.0 - arch));
+      c *= mix(vec3(1.0), mix(dark, vec3(1.35, 1.4, 1.35), turn), arch);
+    }
     vec3 inside = vec3(0.0);
     float glass = 0.0;
     if (open <= 0.0) {
@@ -691,7 +749,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         }
         bars = max(bars, near * (1.0 - fCov(max(rail.x, rail.y), px1)));   // the casement itself
       }
-      inside = mix(inside, frameC * 0.9, bars * (1.0 - far));
+      if (bars > 0.0 && far < 1.0) inside = mix(inside, (style >= 1 && style <= 4 ? fSash(style, base, seed, white) : white) * 0.9, bars * (1.0 - far));
       // Glass mirrors and lets light through; unlike paint it hardly brightens where the sun falls on it.
       fSun *= 1.0 - 0.6 * glass * (1.0 - bars) * (1.0 - side) * open * near;
       inside *= 1.0 - 0.45 * smoothstep(half_.y - 0.22, half_.y - 0.05, q.y) * (1.0 - far) * (1.0 - 0.6 * near);
@@ -784,7 +842,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec2 sunAt = (sunny ? clamp(toSun, -2.5, 2.5) : vec2(0.0, 1.0)) * 0.13;   // where a shadow here would come from
     float d = 9.0, dSun = 9.0, field = 0.0;
     float up = v - g0 - head;                  // above the frames of the first floor
-    if (kind < 0.8 && L > 4.0) {
+    if (kind < 0.8 && L > 4.0 && !banded) {
       float k = max(0.0, floor((up + 0.6) / fh)), y = up - k * fh;
       bool gable = k < 0.5 && kind < 0.4 && floors > 3.5;
       if (up > -1.0 && k < floors - 2.5 && (k < 0.5 || kind < 0.55)) {

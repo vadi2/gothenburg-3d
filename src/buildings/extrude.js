@@ -17,6 +17,7 @@ import { nested, chance, classify, isLow, HAGA, ARENAS, ROWS } from './classify.
 import { TileBuffer } from './tile-buffer.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, PLANT_AREA, ARCADES, chimney, drum, lid, skylight,
+  rowOfLights, dormer, stackTop,
   roofPlanes,
 } from './roofs.js';
 import { lowerStand, LOWER_TIER, balconySides, stands } from './attached.js';
@@ -84,7 +85,7 @@ export const extruder = {
 
       let brick = false;
       if (steeple?.wall) { col.set(steeple.wall); brick = !!steeple.brick; }
-      else if (seen) col.set(seen.wall);
+      else if (seen) { col.set(seen.wall); brick = !!seen.brick; }
       else if (b.fc) {
         // OSM colours are often pure primaries; pull them towards something a painter would mix.
         col.set(b.fc).getHSL(hsl, SRGB);
@@ -103,15 +104,16 @@ export const extruder = {
       const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7));
       if (roof.kind !== 'flat') pitched++;
       const roofStyle = roof.kind === 'flat' && !steeple ? ROOF_FLAT
-        : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || seen || (style === STONE && !b.rc && (j * 313) % 1 < 0.55) ? ROOF_METAL : ROOF_TILE;
+        : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && !b.rc && (j * 313) % 1 < 0.55) ? ROOF_METAL : ROOF_TILE;
       if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
       else if (b.rc) {
         // Tagged colours are often read off sunlit aerial photos; our own sun brightens them once more.
         roofCol.set(b.rc).getHSL(hsl, SRGB);
         const copper = hsl.h > 0.25 && hsl.h < 0.52; // verdigris is pale and chalky, never emerald
         const flat = roofStyle === ROOF_FLAT, blue = !copper && hsl.h > 0.5 && hsl.h < 0.75, grey = hsl.s < 0.13 || blue; // sheet, not clay
-        roofCol.setHSL(copper ? hsl.h * 0.45 + 0.13 + j3 * 0.04 : hsl.h, Math.min(hsl.s, copper ? 0.1 : blue ? 0.08 : 0.42),
-          copper ? Math.min(0.68, Math.max(0.5, hsl.l * 0.88)) : flat ? Math.min(hsl.l, 0.5) : grey ? Math.min(0.58, hsl.l * 0.75) : Math.min(0.43, hsl.l * 0.64), SRGB);
+        const ochre = hsl.h > 0.09 && hsl.h < 0.2; // nobody paints a roof yellow: weathered felt or sheet
+        roofCol.setHSL(copper ? hsl.h * 0.45 + 0.13 + j3 * 0.04 : hsl.h, Math.min(hsl.s, copper ? 0.1 : blue ? 0.08 : ochre ? 0.16 : flat ? 0.3 : 0.42),
+          copper ? Math.min(0.68, Math.max(0.5, hsl.l * 0.88)) : flat ? Math.min(hsl.l, grey ? 0.5 : 0.4) : grey ? Math.min(0.58, hsl.l * 0.75) : Math.min(0.43, hsl.l * 0.64), SRGB);
       }
       else if (roofStyle === ROOF_FLAT) roofCol.set(FELT[Math.floor(j3 * FELT.length)]).offsetHSL(0, 0, (j - 0.5) * 0.06);
       else { const pal = roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF; roofCol.set(pal[Math.floor(j2 * pal.length)]); }
@@ -132,7 +134,7 @@ export const extruder = {
       const eaves = roof.eaves, yE = base + eaves;
       // Churches get a single row of tall windows (two in towers).
       const floors = style === CHURCH ? (eaves > 18 ? 2 : 1) : ARENAS.has(b.c) || style === PLAIN ? 1 : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
-      const seed = Math.floor(j3 * 255);
+      const seed = seen?.seed ?? Math.floor(j3 * 255);
 
       const ov = roof.kind !== 'flat' && area > 40 && EAVES[style] || 0;
       const over = ov ? rings.map((r) => insetRing(r, -ov)) : NO_RINGS;
@@ -296,6 +298,9 @@ export const extruder = {
       }
 
       // ---- roof
+      // Roof windows on the share `lights` of the slopes, dormers along the steep ones of the stone town.
+      const chance2 = (i) => (j * 53 + i * 0.618034) % 1, homes = style === STONE || style === LANDSHOVDING;
+      const lights = steeple || mh || low || area < 70 ? 0 : homes ? 0.55 : style === LAMELLA ? 0.2 : style === WOOD ? 0.3 : 0;
       t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
       if (roof.planes) {
         for (let i = 0; i < roof.planes.length; i++) {
@@ -306,11 +311,15 @@ export const extruder = {
           t.setNormal(-a / nl, 1 / nl, c / nl);
           const ux = g > 1e-6 ? c / g : 1, uy = g > 1e-6 ? -a / g : 0; // u runs the same way as on the walls: the shader relies on it
           const up = g > 1e-6 ? nl / g : 0;
-          const start = t.nv;
+          const start = t.nv, uv = [];
           for (let v = 0; v < poly.length; v += 2) {
-            const x = poly[v], y = poly[v + 1], e = a * x + c * y + d;
-            const rx = x - x0, ry = y - y0n;
-            t.vert(x, yE + e, -y, rx * ux + ry * uy, up ? e * up : rx * uy - ry * ux, 0, 0);
+            const x = poly[v], y = poly[v + 1], rx = x - x0, ry = y - y0n;
+            uv.push(rx * ux + ry * uy, up ? (a * x + c * y + d) * up : rx * uy - ry * ux);
+          }
+          const row = lights && up && g < 1.3 && chance2(i) < lights ? rowOfLights(uv, style === WOOD ? 0.45 : 0.9) : null, u0 = row ? row[0] : 0;
+          for (let v = 0; v < poly.length; v += 2) {
+            const x = poly[v], y = poly[v + 1];
+            t.vert(x, yE + a * x + c * y + d, -y, uv[v] - u0, uv[v + 1], row ? row[1] : 0, row ? row[2] : 0);
           }
           t.faces(start, triangulate([poly]));
         }
@@ -334,6 +343,10 @@ export const extruder = {
               t.quad();
             }
           }
+          if (style === STONE && !mh && h > 8 && (j * 389) % 1 < 0.65) addDormers(outer, yE, roof.rise / roof.inset, seed);
+          const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
+          if (area > PLANT_AREA) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
+          t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
         }
         if (roof.kind === 'flat' && !steeple && area > 300 && h > 5) {
           // Footprints with very short edges only take a thin coping; the odd one takes none.
@@ -354,15 +367,56 @@ export const extruder = {
 
       if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
 
-      // ---- chimney on the ridge
-      if (roof.box && !mh && area > 60 && (style === WOOD || style === LANDSHOVDING || style === STONE || style === LAMELLA)) {
+      // ---- chimneys along the ridge
+      if (roof.box && !mh && area > 60 && (homes || style === WOOD || style === LAMELLA)) {
         const { cx, cy, ax, ay, hl } = roof.box;
-        const s = (j2 - 0.5) * hl;
-        const px = cx + ax * s, py = cy + ay * s;
-        const y1 = yE + roofAt(roof.planes, px, py);
-        col.set(BRICK[Math.floor(j3 * 3)]);
-        t.setColor(col); t.setFac(PLAIN, seed, 1, F_BRICK | F_RAISED);
-        chimney(t, px, py, ax, ay, 0.55, 0.4, y1 - 0.8, y1 + 0.9);
+        const count = homes ? Math.min(style === STONE ? 5 : 3, Math.max(1, Math.round(hl / 6))) : style === LAMELLA ? Math.min(4, Math.max(1, Math.round(hl / 9))) : 1;
+        stackLook();
+        for (let q = 0; q < count; q++) {
+          const s = count === 1 ? (j2 - 0.5) * hl : ((q + 0.5) / count * 2 - 1 + (chance2(q) - 0.5) * 0.5 / count) * hl * 0.94, px = cx + ax * s, py = cy + ay * s;
+          const y = yE + roofAt(roof.planes, px, py), hu = count === 1 ? 0.55 : 0.45 + 0.4 * chance2(q + 9);
+          chimney(t, px, py, ax, ay, hu, 0.4, y - 0.8, y + 0.9);
+        }
+      }
+
+      /** Bricks, or sheet in the colour of the roof. */
+      function stackLook() {
+        const clad = homes && j2 > 0.6;
+        if (clad) col.copy(roofCol); else col.set(BRICK[Math.floor(j3 * 3)]);
+        t.setColor(col); t.setFac(PLAIN, seed, 1, (clad ? 0 : F_BRICK) | F_RAISED);
+      }
+
+      /** Chimneys on the flat middle of a roof, a little way in from its edge. */
+      function addStacks(rs, y, area) {
+        const r = rs[0], n = r.length, most = Math.min(style === STONE ? 7 : 4, Math.ceil(area / 180)), put = [];
+        stackLook();
+        for (let i = 0; i < n && put.length < most; i += 2) {
+          const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), ax = (r[k] - r[i]) / L, ay = (r[k + 1] - r[i + 1]) / L;
+          for (let u = 3 + 4 * chance2(i); u < L - 2 && put.length < most; u += 9 + 4 * chance2(i + u)) {
+            const hu = 0.4 + 0.5 * chance2(i + u * 3), px = r[i] + ax * u - ay * 1.1, py = r[i + 1] + ay * u + ax * 1.1;
+            if (!clearOf(rs, px, py, 0.7) || put.some(([x, z]) => Math.hypot(x - px, z - py) < 6)) continue;
+            put.push([px, py]);
+            const up = 1.1 + 0.6 * chance2(u);
+            chimney(t, px, py, ax, ay, hu, 0.36, y - 0.1, y + up);
+            if (style === STONE) stackTop(t, px, py, ax, ay, hu, 0.36, y + up);
+          }
+        }
+        return put;
+      }
+
+      /** Dormers above the windows of the top floor, every bay or every other one. */
+      function addDormers(r, y, slope, seed) {
+        const n = r.length, sill = 0.45, every = (j * 71) % 1 < 0.4 ? 1 : 2;
+        cap.copy(roofCol).multiplyScalar(0.8); col.copy(roofCol);
+        for (let i = 0; i < n; i += 2) {
+          const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L;
+          const bays = Math.floor(L / BAY[STONE] + 0.25);
+          if (bays < 3) continue;
+          for (let b = 1; b < bays - 1; b += every) {
+            const u = (b + 0.5) * L / bays;
+            dormer(t, r[i] + dx * u - dy * sill / slope, r[i + 1] + dy * u + dx * sill / slope, y + sill, dx, dy, slope, col, cap, seed);
+          }
+        }
       }
     }
 
@@ -418,9 +472,9 @@ export const extruder = {
 
     /**
      * Fan rooms and air handlers on a big flat roof, lined up with its longest wall, around the glass roofs of
-     * arcades and, on halls, rows of skylights. Returns how many units fitted.
+     * arcades, the chimneys `stacked` and, on halls, rows of skylights. Returns how many units fitted.
      */
-    function addPlant(rs, y, area, seed, rnd, arcades, hall) {
+    function addPlant(rs, y, area, seed, rnd, arcades, hall, stacked = []) {
       const r = rs[0], n = r.length;
       let best = 0, ax = 1, ay = 0, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (let i = 0; i < n; i += 2) {
@@ -453,6 +507,7 @@ export const extruder = {
         const big = put.length === 0 && area > 900; // the lift and fan room
         const hu = big ? 3 + 2.5 * c : 1 + 1.4 * c, hv = big ? 2.2 : 0.8 + 0.5 * a, reach = Math.hypot(hu, hv) + 1.2;
         if (put.some((o) => Math.hypot(o[0] - px, o[1] - py) < o[2] + reach) || !clearOf(rs, px, py, reach)) continue;
+        if (stacked.some((o) => Math.hypot(o[0] - px, o[1] - py) < reach + 0.5)) continue;
         if (glass.some((g) => toSegment(px, py, g[0], g[1], g[2], g[3]) < g[4] + reach)) continue;
         put.push([px, py, reach]);
         col.set(PLANT[Math.floor(c * PLANT.length)]);

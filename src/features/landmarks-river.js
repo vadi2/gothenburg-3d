@@ -11,6 +11,7 @@
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { allmannaBastun, domeOfVisions, posthuset } from '../landmarks/dome-bath-post.js';
 import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
+import { DROP } from '../core/low-water.js';
 import { buildShip } from '../landmarks/ships.js';
 import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
 import { amerikaskjulet, rodaSten, sjomagasinet, sjomanstornet } from '../landmarks/klippan.js';
@@ -36,16 +37,23 @@ export default {
     const group = new THREE.Group();
     group.name = 'landmarks-river';
     const mat = surfaceMaterial(ctx);
-    const ropeMat = new THREE.LineBasicMaterial({ color: '#3a332b' });
+    // Lines are one pixel wide at any distance: far away they fade to the share of the pixel a 5 cm rope would cover.
+    const ropeMat = new THREE.LineBasicMaterial({ color: '#3a332b', transparent: true, depthWrite: false });
+    ropeMat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying float vRope;\nvoid main() {')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvRope = 0.05 * 500.0 * projectionMatrix[1][1] / max(1.0, -mvPosition.z);');
+      shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'varying float vRope;\nvoid main() {')
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= clamp(vRope, 0.12, 1.0);');
+    };
 
     const models = [
       { name: 'Göteborgsoperan', e: -210, n: 385, build: opera },
       { name: 'Göteborgs-Utkiken', e: 36, n: 675, build: utkiken, extra: [[10, 612]] },
-      { name: 'Barken Viking', ...VIKING, build: viking },
+      { name: 'Barken Viking', ...VIKING, build: viking, afloat: true },
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: crane },
       { name: 'Stenpiren', e: -560, n: -112, build: terminal },
-      { name: 'Eira', ...EIRA, build: eira },
+      { name: 'Eira', ...EIRA, build: eira, afloat: true },
       { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#714036') },
       { name: 'Hamnskjul 207', e: -41.5, n: 537.3, build: (s, ring) => shed(s, ring, 8.1, '#5f6a5e') },
       { name: 'Karlatornet', e: -1635, n: 294, build: karlatornet },
@@ -79,7 +87,9 @@ export default {
       if (s.ropes.length) {
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(s.ropes, 3));
-        mesh.add(new THREE.LineSegments(g, ropeMat));
+        const lines = new THREE.LineSegments(g, ropeMat);
+        lines.renderOrder = 2; // after the water, which is see-through as well
+        mesh.add(lines);
       }
       ctx.stats.landmarksRiver++;
       ctx.stats.landmarksRiverTriangles += mesh.geometry.attributes.position.count / 3;
@@ -108,6 +118,7 @@ export default {
       let base = Infinity;
       for (const [e, n] of ring || [[m.e, m.n]]) base = Math.min(base, ctx.heightAt(e, -n));
       if (!Number.isFinite(base)) base = 0;
+      if (m.afloat) base -= DROP; // the quay beside a ship is DROP above its waterline
 
       const s = sculptor(THREE), clear = sculptor(THREE); // `clear`: see-through parts
       // The builder returns the outlines that stop the bike; by default that is the data footprint.
@@ -138,10 +149,13 @@ export default {
       if (!fleet.has(key)) fleet.set(key, sculptor(THREE));
       buildShip(fleet.get(key), b, ring, { cabin: GLASS });
     }
-    for (const [key, f] of fleet) place(`Ships ${key}`, f, 0);
+    for (const [key, f] of fleet) place(`Ships ${key}`, f, -DROP);
     ctx.scene.add(group);
   },
 };
+
+/** Photographed materials (core/materials.js), all of them already in use on the houses and streets, so nothing more to fetch. */
+const PHOTOS = ['brick-yellow', 'brick-red', 'plaster-rough', 'plaster-smooth', 'concrete', 'wood-panel', 'granite-blocks', 'granite-slabs', 'roof-tiles', 'setts'];
 
 /**
  * One material for all models here. Cinematic: physically based, mirroring the sky through the environment map
@@ -150,7 +164,9 @@ export default {
  *   surface > 0.01  glass, and how strongly it mirrors: dark behind, each pane a little out of true, lit from inside at night
  *   0               matte: stone, brick, wood
  *   -1..0           paint and enamel, -roughness
- *   < -1            bare metal, -1 - roughness
+ *   -2..-1          bare metal, -1 - roughness
+ *   < -3            photographed: -3 - (place in PHOTOS) - roughness, laid on along the wall or down the slope of a roof;
+ *                   until the photos arrive, bricks are drawn and the rest is plain
  * Everything but glass gets wear: soft blotches, streaks down the walls and grime at the foot, duller where it is worn.
  */
 const ROOM = /* glsl */`
@@ -285,7 +301,7 @@ const ROOM = /* glsl */`
 
 function surfaceMaterial(ctx) {
   const { THREE } = ctx;
-  const real = ctx.quality === 'cinematic';
+  const real = ctx.quality === 'cinematic', photo = ctx.materials.use(PHOTOS);
   const mat = new THREE[real ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({ name: 'river-landmarks', vertexColors: true });
   const night = ctx.sky?.uniforms?.night ?? { value: 0 };
   const zenith = { value: new THREE.Color('#2f6fb5') }, horizon = { value: new THREE.Color('#b7cbdc') };
@@ -300,7 +316,7 @@ function surfaceMaterial(ctx) {
     });
   }
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uNight: night, uZenith: zenith, uHorizon: horizon, uSun: sun, uShine: shine });
+    Object.assign(sh.uniforms, photo.uniforms, { uNight: night, uZenith: zenith, uHorizon: horizon, uSun: sun, uShine: shine });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 glass;\nvarying vec2 vGlass;\nvarying vec3 vWorldP, vWorldN;\nvarying float vUp;')
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -320,10 +336,14 @@ function surfaceMaterial(ctx) {
           vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(lrHash(i), lrHash(i + vec2(1, 0)), f.x), mix(lrHash(i + vec2(0, 1)), lrHash(i + vec2(1, 1)), f.x), f.y);
         }
+        ${photo.glsl}
+        Photo skin = PHOTO_NONE;
+        vec3 skinRight = vec3(0.0), skinUp = vec3(0.0);
         ${real ? ROOM : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         bool pane = vGlass.x > 0.01;
         float rough = 0.95, metal = 0.0, bend;
+        vec3 stepX = dFdx(vWorldP), stepY = dFdy(vWorldP);
         if (pane) {
           diffuseColor.rgb *= 1.0 - 0.3 * vGlass.x; // a room behind it, not paint
           rough = 0.05;
@@ -340,18 +360,36 @@ function surfaceMaterial(ctx) {
           diffuseColor.rgb *= 1.0 + wear;
           bend = blotch - 0.5;
           if (vGlass.x < -3.0) {
-            // Bricks in courses, each burnt a little differently; from afar the joints blend in.
-            float row = floor(vWorldP.y / 0.077), course = across / 0.262 + 0.5 * mod(row, 2.0);
-            vec2 px = fwidth(vec2(across, vWorldP.y)), in1 = abs(vec2(fract(course) - 0.5, fract(vWorldP.y / 0.077) - 0.5)) * vec2(0.262, 0.077);
-            float seen = 1.0 - smoothstep(0.02, 0.06, max(px.x * 0.4, px.y)), each_ = lrHash(vec2(floor(course), row));
-            float joint = max(smoothstep(0.125 - px.x, 0.125 + px.x, in1.x), smoothstep(0.0325 - px.y, 0.0325 + px.y, in1.y));
-            vec3 burnt = mix(vec3(0.88, 0.86, 0.83), vec3(1.09, 1.09, 1.08), each_) * (each_ > 0.95 ? 0.8 : 1.0);
-            diffuseColor.rgb *= mix(vec3(1.0), mix(burnt, vec3(0.86, 0.90, 0.98), joint * 0.8), seen * wall);
+            int sort = int(-vGlass.x) - 3;
+            rough = fract(-vGlass.x);
+            // Metres on this face: to the right, and up the wall or the slope.
+            vec3 N = normalize(vWorldN);
+            skinRight = abs(N.y) > 0.98 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(N.z, 0.0, -N.x));
+            skinUp = cross(N, skinRight);
+            vec2 at = vec2(dot(vWorldP, skinRight), dot(vWorldP, skinUp)), ax = vec2(dot(stepX, skinRight), dot(stepX, skinUp)), ay = vec2(dot(stepY, skinRight), dot(stepY, skinUp));
+            float coarse = max(max(abs(ax.x), abs(ay.x)) * 0.4, max(abs(ax.y), abs(ay.y)));
+            if (sort < 2 && photoOn < 1.0 && coarse < 0.06) {
+              // Bricks in courses, each burnt a little differently; from afar the joints blend in.
+              float row = floor(at.y / 0.077), course = at.x / 0.262 + 0.5 * mod(row, 2.0), each_ = lrHash(vec2(floor(course), row));
+              vec2 px = abs(ax) + abs(ay), in1 = abs(vec2(fract(course) - 0.5, fract(at.y / 0.077) - 0.5)) * vec2(0.262, 0.077);
+              float joint = max(smoothstep(0.125 - px.x, 0.125 + px.x, in1.x), smoothstep(0.0325 - px.y, 0.0325 + px.y, in1.y));
+              vec3 burnt = mix(vec3(0.88, 0.86, 0.83), vec3(1.09, 1.09, 1.08), each_) * (each_ > 0.95 ? 0.8 : 1.0);
+              diffuseColor.rgb *= mix(vec3(1.0), mix(burnt, vec3(0.86, 0.90, 0.98), joint * 0.8), (1.0 - smoothstep(0.02, 0.06, coarse)) * (1.0 - photoOn));
+            }
+            if (photoOn > 0.0 && coarse < 0.5) {
+              if (sort == 5) skin = photoFixed(sort, at, ax, ay); else skin = photoPick(sort, at, ax, ay); // among boards nobody sees the repeat
+              diffuseColor.rgb *= mix(vec3(1.0), skin.tint, photoOn);
+              rough = clamp(rough * mix(1.0, skin.roughness * 1.18, photoOn), 0.08, 1.0);
+            }
           } else if (vGlass.x < 0.0) {
             metal = step(vGlass.x, -1.0);
             rough = clamp(-vGlass.x - metal - wear * 0.9, 0.08, 1.0);
           }
         }`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        if (vGlass.x < -3.0) normal = photoBend(normal, mat3(viewMatrix) * skinRight, mat3(viewMatrix) * skinUp, skin.tilt * photoOn);`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, skin.occlusion, photoOn);');
     const glow = `if (uNight * vGlass.y > 0.0) {
           // Lamps and things inside, blurred: patches of light behind the pane that shift a little as you pass.
           vec3 V = normalize(vWorldP - cameraPosition);
@@ -387,7 +425,8 @@ function surfaceMaterial(ctx) {
     sh.fragmentShader = real ? sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
-      .replace('#include <normal_fragment_maps>', `if (pane || vGlass.x < 0.0 && vGlass.x > -3.0) {
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        if (pane || vGlass.x < 0.0 && vGlass.x > -3.0) {
           vec3 tilt = vec3(bend, bend + (pane ? sin(vGlass.x * 91.0) * 0.5 : 0.0), -bend) * 0.035;
           normal = normalize(normal + (viewMatrix * vec4(tilt, 0.0)).xyz);
         }`)
@@ -430,6 +469,7 @@ function opera(s, ring) {
   const LOBBY = glass(FOYER.hex, 1, 1); // lit in every pane
   const SHUT = glass('#2d3f49', 0.8, 0.12);
   s.finish([SHEET, STEEL, DARK, TILE], 0.5); s.finish([ROOF], 0.6);
+  s.photo([CLAY, BASE], 'concrete'); s.photo([PLASTER], 'plaster-smooth');
   s.at(0, 0, 0);
   const DRUM = [-212.3, 415.6], round = (r, n, [e, m] = DRUM) => Array.from({ length: n }, (_, i) => { const a = ((i + 0.5) * 2 * Math.PI) / n; return [e + r * Math.cos(a), m + r * Math.sin(a)]; });
   const between = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -654,6 +694,7 @@ function utkiken(s, ring, _, [office]) {
   const { E, N, A, F } = UTK, STONE = '#a29a8a', GREY = '#8d8f90', FRAME = '#3d4a55', BLUE = '#39517c', DARK = '#3a3f45', PALE = '#cfd4d6', PANEL = '#dcdfdf';
   const NAVY = { hex: '#1d3150', g: 0.9, lit: 0.25 }, SLOPE = { hex: '#24424c', g: 0.8, lit: 0.45 };
   s.finish([WHITE, RED, FRAME, PALE, PANEL, BLUE], 0.45);
+  s.photo([STONE, '#aa9d88'], 'concrete');
   const PLAN = [[0, 0], [14, -5.9], [24, 2.7], [22.3, 16], [0, 24.4], [-23.5, 18.9], [-27, 6.5], [-18.1, -3.25]];
   // The solid ground floor stops short of the two quay paths, which pass below the river end.
   const cut = 142 * Math.PI / 180, ground = ring ? clip(ring, ([e, n]) => 8.5 - ((e - 36) * Math.cos(cut) + (n - 679) * Math.sin(cut))) : null;
@@ -871,8 +912,9 @@ function lowOffice(s, sides, ring, height, { STONE, FRAME, GREY }) {
 function viking(s) {
   const E = -86.5, N = 616, A = 221.9 * Math.PI / 180; // u points to the bow, +v to the quay
   s.at(E, N, A);
-  const HULL = '#f1eee6', DECK = '#9b7a52', SPAR = '#b5925c', NAVY = '#2d3b4a', RAIL = '#7a5434', GREY = '#8a8f92';
-  s.finish([HULL, NAVY, WHITE, GREY], 0.38); s.finish([SPAR, RAIL], 0.45); // paint and varnish
+  // Colours, plating, decks and rig follow a summer photo from the marina. What it hides, such as the after end, is a guess.
+  const HULL = '#eceeec', SEAM = '#c3c7c7', RED = '#964534', PRIMER = '#ad6a5a', DECK = ['#97836b', '#917d65', '#9c8870', '#94826e'], SPAR = '#cfae99', NAVY = '#2d3b4a', RAIL = '#7a5434', GREY = '#8a8f92', IRON = '#23282c';
+  s.finish([HULL, SEAM, RED, PRIMER, NAVY, WHITE, GREY], 0.42); s.finish([SPAR, RAIL], 0.5); // paint and varnish
   const BEAM = 6.95, BOW = 49, STERN = -47.5, QUAY = 12.9;
   // Hull form: t runs from -1 (stern) to 1 (bow), y is height above the water. Fine waterline, fuller deck.
   const sheer = (t) => 5.7 + (t > 0 ? 2.5 : 1.7) * t * t;
@@ -883,20 +925,42 @@ function viking(s) {
     return [u, BEAM * (0.93 + 0.07 * h) * Math.max(0, w) * (y < 0 ? 1 + y * 0.12 : 1)];
   };
   const T = Array.from({ length: 41 }, (_, i) => Math.sin(((i / 20 - 1) * Math.PI) / 2) * 0.6 + (i / 20 - 1) * 0.4);
-  const LEVELS = [() => -2, () => 0.6, () => 2, () => 3.4, (t) => sheer(t) - 1.55, (t) => sheer(t) - 1.2, sheer];
-  const PAINT = ['#7d3932', HULL, HULL, HULL, NAVY, HULL];
+  // Steel plating: every few levels a narrow seam that runs along with the rail.
+  const strake = (f, up = 0) => (t) => 1.25 + (sheer(t) - 1.25) * f + up;
+  const LEVELS = [() => -2, () => 1.25, ...[0.27, 0.5, 0.75].flatMap((f) => [strake(f), strake(f, 0.05)]), sheer];
+  const PAINT = [RED, HULL, SEAM, HULL, SEAM, HULL, SEAM, HULL];
+  // Raised decks above the rail of the well decks: forecastle, middle, poop. [from, to, height]
+  const RAISED = [[20.5, BOW, 1.1], [-23, 5, 1.4], [STERN, -34, 1]];
+  const atU = (u) => u / (u > 0 ? BOW : -STERN);
   for (const d of [-1, 1]) {
     const at = (t, y, out = 0) => { const [u, w] = hull(t, y); return [u, d * (w + out), y]; };
     s.grid(LEVELS.map((f) => T.map((t) => at(t, f(t)))), (r) => PAINT[r], d < 0);
     // Inside of the bulwark and its teak cap rail.
     s.grid([(t) => sheer(t) - 1.05, sheer].map((f) => T.map((t) => at(t, f(t), -0.12))), () => HULL, d > 0);
-    s.grid([-0.25, 0.12].map((o) => T.map((t) => at(t, sheer(t) + 0.03, o))), () => RAIL, d > 0);
+    s.grid([-0.2, 0.08].map((o) => T.map((t) => at(t, sheer(t) + 0.03, o))), () => SEAM, d > 0);
+    for (const [a, b, up] of RAISED) {
+      const n = Math.ceil((b - a) / 2), us = Array.from({ length: n + 1 }, (_, i) => atU(a + ((b - a) * i) / n));
+      const top = (t) => sheer(t) + up;
+      s.grid([sheer, (t) => top(t) - 0.12, top].map((f, k) => us.map((t) => at(t, f(t), k ? 0.02 : 0))), (q) => (q ? SEAM : HULL), d < 0);
+      // Open railing round the raised deck.
+      for (let i = 0; i < n; i++) {
+        const p = (t, h) => at(t, top(t) + h, -0.12);
+        for (const h of [0.35, 0.68, 1.02]) s.beam(p(us[i], h), p(us[i + 1], h), h > 1 ? 0.03 : 0.018, h > 1 ? 0.03 : 0.018, HULL, 3);
+        s.beam(p(us[i], 0), p(us[i], 1.02), 0.028, 0.028, HULL, 3);
+      }
+    }
+    // Patches of primer on the red, where the old paint was scraped off.
+    for (const [u, y, n] of [[20, 0.72, 9], [10.5, 0.6, 5], [-8, 0.75, 6], [-21, 0.55, 5], [-33, 0.7, 3]]) for (let k = 0; k < n; k++) {
+      // Each patch is a handful of overlapping dabs of uneven size.
+      const r = (q) => Math.abs(Math.sin((u + k * 7.3 + q * 3.1) * 12.9898) * 43758.5453) % 1, cu = u + (r(1) - 0.5) * n * 0.42, cy = y + (r(2) - 0.5) * 0.42, w = 0.16 + r(3) * 0.4, h = 0.05 + r(4) * 0.1;
+      s.poly(Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * Math.PI * 2 * -d, z = 0.8 + 0.4 * r(5 + i); return at(atU(cu + Math.cos(a) * w * z), cy + Math.sin(a) * h * z, 0.012 + k * 0.001); }), PRIMER);
+    }
     // Two rows of portholes, following the hull.
-    for (const [y, step, from, to] of [[3.35, 2.6, -34, 33], [1.75, 5.2, -29, 28]]) for (let u = from; u <= to; u += step) {
+    for (const [y, step, from, to] of [[3.75, 2.6, -34, 36], [2.25, 5.2, -29, 28]]) for (let u = from; u <= to; u += step) {
       if (d > 0 && Math.abs(u - 3.2) < 1.4) continue; // the gangway door
       const t = u / (u > 0 ? BOW : -STERN), a = at(t - 0.004, y, 0.03), b = at(t + 0.004, y, 0.03), c = at(t, y + 0.3, 0.03), o = at(t, y, 0.03);
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], lean = (c[1] - o[1]) / 0.3;
-      for (const [r, k, lift] of [[0.36, '#b9b4a8', 0], [0.25, GLASS, 0.03]]) {
+      for (const [r, k, lift] of [[0.22, SEAM, 0], [0.165, GLASS, 0.02]]) {
         const p = Array.from({ length: 8 }, (_, i) => {
           const q = ((i + 0.5) / 8) * Math.PI * 2 * d * -1, cx = Math.cos(q) * r, cy = Math.sin(q) * r;
           return [o[0] + x[0] * cx, o[1] + x[1] * cx + lean * cy + d * lift, y + cy];
@@ -905,13 +969,32 @@ function viking(s) {
       }
     }
   }
-  // Deck, one metre below the rail, with darker plank seams.
-  const deckAt = (u) => sheer(u / (u > 0 ? BOW : -STERN)) - 1;
-  for (let i = 0; i < T.length - 1; i++) {
-    const [a, wa] = hull(T[i], sheer(T[i])), [b, wb] = hull(T[i + 1], sheer(T[i + 1])), ya = sheer(T[i]) - 1, yb = sheer(T[i + 1]) - 1;
-    s.quad([a, -wa, ya], [b, -wb, yb], [b, wb, yb], [a, wa, ya], DECK);
+  // Decks: one metre below the rail in the wells, on top of the plating where the hull is raised.
+  const raised = (u) => RAISED.find(([a, b]) => u >= a && u <= b);
+  const deckAt = (u) => sheer(atU(u)) + (raised(u)?.[2] ?? -1);
+  const deckStrip = (a, b, up) => {
+    const n = Math.ceil((b - a) / 3), row = Array.from({ length: n + 1 }, (_, i) => { const t = atU(a + ((b - a) * i) / n), y = sheer(t), [u, w] = hull(t, y); return [u, w, y + up]; });
+    // Planks from end to end, neighbours a shade apart, cut off at the side of the ship.
+    const L = 0.33, m = Math.ceil(BEAM / L), on = ([u, w, y], v) => [u, Math.max(-w, Math.min(w, v)), y];
+    for (let i = 0; i < n; i++) for (let k = -m; k < m; k++) {
+      const [p, q] = [row[i], row[i + 1]], v = k * L;
+      if (Math.max(p[1], q[1]) > (k < 0 ? -v - L : v)) s.quad(on(p, v), on(q, v), on(q, v + L), on(p, v + L), DECK[((k * k * 7 + k * 3) % 11) % 4]);
+    }
+    return row;
+  };
+  deckStrip(-34, -23, -1); deckStrip(5, 20.5, -1);
+  for (const [a, b, up] of RAISED) {
+    const row = deckStrip(a, b, up);
+    // White bulkheads where the raised deck ends, each with a door, and a railing above.
+    for (const [[u, w, y], open, q] of [[row[0], a > STERN, -1], [row.at(-1), b < BOW, 1]]) if (open) {
+      const low = y - up - 1.05, face = (v0, v1, y0, y1, k, out) => { const c = [[u + q * out, v0, y0], [u + q * out, v1, y0], [u + q * out, v1, y1], [u + q * out, v0, y1]]; s.quad(...(q > 0 ? c : c.reverse()), k); };
+      face(-w, w, low, y, HULL, 0);
+      for (const v of [-3.4, 3.4]) { face(v - 0.45, v + 0.45, low + 0.15, y - 0.2, RAIL, 0.02); face(v - 0.17, v + 0.17, y - 0.85, y - 0.5, GLASS, 0.04); }
+      for (const h of [0.35, 0.68, 1.02]) s.beam([u, -w, y + h], [u, w, y + h], 0.025, 0.025, HULL, 3);
+      for (let v = -w; v <= w; v += w / 3) s.beam([u, v, y], [u, v, y + 1.02], 0.028, 0.028, HULL, 3);
+    }
   }
-  // Raised forecastle and poop decks, deckhouses, hatches.
+  // Deckhouses and hatches.
   const house = (a, b, w, h, roof = GREY) => {
     const y = Math.min(deckAt(a), deckAt(b)) - 0.1, top = Math.max(deckAt(a), deckAt(b)) + h;
     s.box(a, b, -w, w, y, top, HULL);
@@ -922,52 +1005,66 @@ function viking(s) {
     s.windows(p, y, y + 0.35, NAVY, { step: 90, gap: 0, out: 0.03 });
     return top + 0.18;
   };
-  const roofs = [house(-41, -32.5, 3.2, 2.1), house(-25, -14.5, 3.7, 2.4), house(-6.5, 5.5, 3.9, 2.4), house(14, 24, 3.6, 2.4), house(33.5, 39, 2.2, 1.9)];
-  s.railing([[-41, -3.3], [-32.5, -3.3], [-32.5, 3.3], [-41, 3.3]], roofs[0], 0.95, HULL, 1.7);
-  s.railing([[-6.5, -4], [5.5, -4], [5.5, 4], [-6.5, 4]], roofs[2], 0.95, HULL, 2);
+  const roofs = [house(-41, -35.2, 2.6, 1.9), house(-22, -14, 3.4, 2.2), house(-6.5, 3.6, 3.5, 2.2), house(12.3, 19.7, 3.6, 2.4)];
+  s.railing([[-41, -2.7], [-35.2, -2.7], [-35.2, 2.7], [-41, 2.7]], roofs[0], 0.95, HULL, 1.7);
+  s.railing([[-6.5, -3.6], [3.6, -3.6], [3.6, 3.6], [-6.5, 3.6]], roofs[2], 0.95, HULL, 2);
   for (const [a, b] of [[-13.9, -11.4], [6.2, 8.7], [24.9, 27.5]]) {
     s.box(a, b, -1.9, 1.9, deckAt(a) - 0.1, deckAt(a) + 0.75, '#c9c3b4');
     s.box(a + 0.2, b - 0.2, -1.7, 1.7, deckAt(a) + 0.75, deckAt(a) + 0.85, '#6f7a63');
   }
   // Lifeboats in chocks beside the after houses.
-  for (const u of [-19.8, 19]) for (const d of [-1, 1]) {
+  for (const u of [-18, 16]) for (const d of [-1, 1]) {
     const y = roofs[u < 0 ? 1 : 3] + 0.35, B = (x, w, h) => [u + x, d * 2.6 + w, y + h];
     const st = [[-3.4, 0.05, 1.05], [-2.2, 0.75, 0.85], [0, 1, 0.75], [2.2, 0.75, 0.85], [3.4, 0.05, 1.05]];
     for (const q of [-1, 1]) s.grid([st.map(([x]) => B(x * 0.8, 0, 0)), st.map(([x, w, h]) => B(x * 0.95, q * w * 0.8, h * 0.45)), st.map(([x, w, h]) => B(x, q * w, h))], () => WHITE, q < 0);
     for (let i = 0; i < 4; i++) s.quad(B(st[i][0], -st[i][1], st[i][2]), B(st[i + 1][0], -st[i + 1][1], st[i + 1][2]), B(st[i + 1][0], st[i + 1][1], st[i + 1][2]), B(st[i][0], st[i][1], st[i][2]), '#c97a45');
     for (const x of [-2, 2]) s.box(u + x - 0.1, u + x + 0.1, d * 2.6 - 0.6, d * 2.6 + 0.6, y - 0.35, y + 0.15, GREY);
   }
+  // Domed companion hatch and ventilators on the forecastle.
+  s.beam([24, 0, deckAt(24)], [24, 0, deckAt(24) + 1.1], 0.75, 0.75, HULL, 12, true);
+  s.beam([24, 0, deckAt(24) + 1.1], [24, 0, deckAt(24) + 1.55], 0.85, 0.25, '#4f5a52', 12, true);
+  for (const [u, v] of [[34, -1.6], [34, 1.6], [7.2, 3.4], [7.2, -3.4], [-27, 3], [-27, -3]]) {
+    s.beam([u, v, deckAt(u)], [u, v, deckAt(u) + 1.5], 0.2, 0.2, HULL, 8);
+    s.beam([u - 0.1, v, deckAt(u) + 1.45], [u + 0.45, v, deckAt(u) + 1.6], 0.26, 0.38, HULL, 8, true);
+  }
   s.box(-44.4, -43.9, -0.55, 0.55, deckAt(-44), deckAt(-44) + 1.3, RAIL); // wheel box
   // Masts: three square-rigged, the aftmost (jigger) carries fore-and-aft sails.
   const masts = [[29, 60.5], [10, 60], [-10, 59], [-29, 49]];
   masts.forEach(([u, top], i) => {
-    const y0 = deckAt(u), low = top * 0.4, mid = top * 0.7;
-    s.beam([u, 0, y0 - 0.5], [u, 0, low + 2], 0.46, 0.4, SPAR, 10, true);
-    s.beam([u + 0.55, 0, low - 1], [u + 0.55, 0, mid + 1.5], 0.32, 0.24, SPAR, 8, true);
-    s.beam([u + 0.2, 0, mid], [u + 0.2, 0, top], 0.22, 0.09, SPAR, 6, true);
-    s.box(u - 1.2, u + 1.3, -1.7, 1.7, low - 0.15, low + 0.1, HULL);
-    s.box(u - 0.6, u + 0.8, -0.7, 0.7, mid - 0.1, mid + 0.08, HULL);
+    // Steel masts in one piece, tapering; a round top a quarter of the way up and crosstrees above the middle.
+    const y0 = deckAt(u), up = (f) => y0 + (top - y0) * f, low = up(0.262), mid = up(0.571), thick = i < 3 ? 1 : 0.8;
+    const R = (f) => (0.43 - 0.27 * f) * thick;
+    s.beam([u, 0, y0 - 0.5], [u, 0, low], R(0), R(0.26), SPAR, 12);
+    s.beam([u, 0, low], [u, 0, mid], R(0.26), R(0.57), SPAR, 10);
+    s.beam([u, 0, mid], [u, 0, top], R(0.57), R(1), SPAR, 8, true);
+    s.beam([u, 0, low - 0.1], [u, 0, low + 0.04], 1.65, 1.75, SPAR, 14, true);
+    s.beam([u, 0, low + 0.04], [u, 0, low + 0.34], R(0.2) + 0.07, R(0.2) + 0.05, IRON, 10);
+    s.beam([u, 0, mid - 0.3], [u, 0, mid + 0.4], R(0.5) + 0.12, R(0.5) + 0.06, IRON, 8);
+    for (const d of [-1, 1]) s.beam([u, 0, mid], [u - 0.9, d * 2.3, mid + 0.1], 0.09, 0.05, SPAR, 5);
     if (i < 3) {
-      // Course, double topsails, double topgallants, royal.
-      for (const [f, half] of [[0.3, 13.6], [0.42, 12.4], [0.5, 11.8], [0.63, 10], [0.72, 9], [0.86, 7]]) {
-        const y = top * f, x = u + 1.15;
+      // Course, double topsails, double topgallants, royal. No sails are bent on, so the upper yard of each pair rests low.
+      for (const [f, half] of [[0.22, 13.6], [0.373, 12.9], [0.41, 12.3], [0.655, 10], [0.69, 9.3], [0.85, 7]]) {
+        const y = up(f), x = u + R(f) + 0.3, r = 0.13 + half * 0.009;
+        s.beam([u, 0, y], [x, 0, y], 0.16, 0.16, IRON, 5);
         for (const d of [-1, 1]) {
-          s.beam([x, 0, y], [x, d * half, y], 0.26, 0.12, SPAR, 6, true);
-          // Furled sail, thickest at the bunt.
-          s.beam([x, 0, y + 0.36], [x, d * half * 0.88, y + 0.24], 0.32, 0.12, '#e9e2d0', 6, true);
-          s.rope([x, d * half, y], [u + 0.3, 0, Math.min(top, y + top * 0.1)]);
-          s.rope([x - 0.15, d * 0.5, y - 0.75], [x - 0.15, d * half * 0.93, y - 0.75]);
+          s.beam([x, 0, y], [x, d * half * 0.45, y], r, r * 0.95, SPAR, 8);
+          s.beam([x, d * half * 0.45, y], [x, d * half, y], r * 0.95, r * 0.55, SPAR, 8, true);
+          if (f === 0.22 || f === 0.41 || f > 0.68) s.rope([x, d * half, y], [u + 0.3, 0, up(Math.min(0.98, f + 0.13))]);
+          // Foot rope, slack between its stirrups.
+          const foot = Array.from({ length: 7 }, (_, k) => [x - 0.12, d * half * (0.04 + 0.155 * k), y - (k % 6 ? (k % 2 ? 0.95 : 0.72) : 0.1)]);
+          for (let k = 0; k < 6; k++) s.rope(foot[k], foot[k + 1]);
+          // Brace, aft to the next mast.
+          if (f !== 0.41) { const [n, h] = masts[i + 1]; s.rope([x, d * half * 0.97, y], [n + 0.4, d * 0.2, Math.min(h * 0.93, Math.max(low - 2, y - 5))]); }
         }
       }
     } else {
-      s.beam([u - 0.6, 0, 11.2], [u - 16, 0, 12.6], 0.27, 0.17, SPAR, 6, true);
-      s.beam([u - 0.6, 0, 27], [u - 11, 0, 34], 0.2, 0.12, SPAR, 6, true);
-      s.beam([u - 1.2, 0, 11.8], [u - 14.5, 0, 13], 0.36, 0.2, '#e9e2d0', 6, true);
+      s.beam([u - 0.3, 0, 11.2], [u - 16, 0, 12.6], 0.27, 0.17, SPAR, 6, true);
+      s.beam([u - 0.2, 0, 27], [u - 11, 0, 34], 0.2, 0.12, SPAR, 6, true);
       s.rope([u - 11, 0, 34], [u, 0, top * 0.9]); s.rope([u - 11, 0, 34], [u - 16, 0, 12.6]); s.rope([u - 16, 0, 12.6], [u, 0, top * 0.85]);
     }
     // Shrouds with ratlines up to the lower top, then topmast shrouds and backstays.
     for (const d of [-1, 1]) {
-      const foot = (k) => [u - k * 1.1, d * (hull((u - k * 1.1) / BOW, 5.7)[1] - 0.05), deckAt(u) + 0.9], head = [u, d * 0.35, low];
+      const foot = (k) => [u - k * 1.1, d * (hull(atU(u - k * 1.1), 5.7)[1] - 0.05), sheer(atU(u)) + Math.max(0, raised(u - k * 1.1)?.[2] ?? 0)], head = [u, d * 0.35, low];
       for (let k = 0; k < 5; k++) s.rope(foot(k), head);
       const on = (k, f) => foot(k).map((c, q) => c + (head[q] - c) * f);
       for (let f = 0.05; f < 0.93; f += 0.045) s.rope(on(0, f), on(4, f));
@@ -977,15 +1074,37 @@ function viking(s) {
     const next = masts[i - 1];
     for (const [f, g] of [[0.4, 0.14], [0.7, 0.4], [0.96, 0.7]]) if (next) s.rope([u, 0, top * f], [next[0], 0, next[1] * g]);
   });
+  // Signal flags from the bowsprit over the mast heads to the stern.
+  const line = [[59, 0, 12.6], ...masts.map(([u, top]) => [u, 0, top - 0.4]), [-46.5, 0, 9.5]], FLAGS = ['#c8322c', '#e9b92c', '#2a4f9a', '#ece9e0', '#c8322c', '#23282c', '#ece9e0', '#e9b92c'];
+  let count = 0;
+  for (let i = 0; i < line.length - 1; i++) {
+    const [a, b] = [line[i], line[i + 1]], n = Math.max(6, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 1.5));
+    const p = (f) => [a[0] + (b[0] - a[0]) * f, 0, a[2] + (b[2] - a[2]) * f - 4 * f * (1 - f) * (i && i < 4 ? 3.5 : 2)];
+    for (let k = 0; k < n; k++) {
+      const q = p(k / n), e = p((k + 1) / n), m = p((k + 0.62) / n), sway = 0.12 + 0.3 * ((k * 0.37) % 1), drop = 0.75; s.rope(q, e);
+      if (k % 9 === 8) continue;
+      // Hangs from the line and swings out a little; one quad for each side.
+      const c = [q, m, [m[0] - 0.15, sway, m[2] - drop], [q[0] - 0.15, sway * 0.8, q[2] - drop]], colour = FLAGS[(count++ * 5) % 8];
+      s.quad(...c, colour); s.quad(...c.map(([x, y, z]) => [x, y + 0.01, z]).reverse(), colour);
+    }
+  }
   // Bowsprit, headstays, dolphin striker.
-  s.beam([44, 0, 7.6], [60, 0, 12.6], 0.42, 0.16, SPAR, 8, true);
+  s.beam([44, 0, 8.3], [60, 0, 12.6], 0.42, 0.18, SPAR, 10, true);
   for (const [f, u] of [[0.4, 48], [0.55, 52], [0.7, 56], [0.96, 59.8]]) s.rope([29, 0, 60.5 * f], [u, 0, 7.6 + (u - 44) * 0.3125]);
-  s.rope([59.8, 0, 12.5], [52, 0, 7.4]); s.rope([52, 0, 7.4], [47, 0, 4]); s.beam([52, 0, 10.1], [52, 0, 7.4], 0.08, 0.05, SPAR, 4);
-  // Anchors in their hawse pipes.
+  s.rope([59.8, 0, 12.5], [52, 0, 7.4]); s.rope([52, 0, 7.4], [46.2, 0, 4]); s.beam([52, 0, 10.1], [52, 0, 7.4], 0.08, 0.05, SPAR, 4);
+  // Anchors hung at the forecastle rail, stock upright, their chains slack to the hawse pipes.
   for (const d of [-1, 1]) {
-    const [, w] = hull(0.86, 4.6), v = d * (w + 0.12);
-    s.beam([42.3, v, 4.9], [42.1, v, 3.3], 0.1, 0.1, '#23282c', 5);
-    s.beam([41.2, v, 3.7], [42.1, v, 3.2], 0.12, 0.14, '#23282c', 5); s.beam([43, v, 3.7], [42.1, v, 3.2], 0.12, 0.14, '#23282c', 5);
+    const side = (u, y, out) => { const [x, w] = hull(atU(u), y); return [x, d * (w + out), y]; }, y = sheer(atU(33)) + 0.6;
+    const p = side(33, y, 0.35), hawse = side(43, 5.4, 0.05);
+    s.beam([p[0], p[1], y + 1.5], [p[0] - 0.15, p[1], y - 1.5], 0.06, 0.1, IRON, 6, true);
+    s.beam([p[0] - 0.55, p[1], y - 1.05], [p[0] - 0.12, p[1], y - 1.5], 0.05, 0.09, IRON, 5, true); s.beam([p[0] + 0.3, p[1], y - 1.05], [p[0] - 0.12, p[1], y - 1.5], 0.05, 0.09, IRON, 5, true);
+    s.beam([p[0], p[1] - d * 0.35, y + 0.15], [p[0], p[1], y + 0.1], 0.16, 0.16, IRON, 6, true);
+    let last = [p[0], p[1], y - 0.1];
+    for (let k = 1; k <= 8; k++) {
+      const f = k / 8, u = 33 + 10 * f, z = y - 0.1 + (hawse[2] - y + 0.1) * f - 1.1 * 4 * f * (1 - f), q = side(u, z, 0.12);
+      s.beam(last, q, 0.045, 0.045, IRON, 4); last = q;
+    }
+    s.poly(Array.from({ length: 8 }, (_, k) => { const a = (k / 8) * Math.PI * 2 * -d; return side(43 + Math.cos(a) * 0.24, 5.4 + Math.sin(a) * 0.24, 0.04); }), IRON);
   }
   // Swedish flag at the stern (0.1 m thick so it reads from both sides).
   s.beam([-46.4, 0, 7], [-49, 0, 13], 0.09, 0.06, WHITE, 5);
@@ -994,18 +1113,19 @@ function viking(s) {
   s.box(-53.4, -48.8, -0.06, 0.06, 11, 11.65, '#f3c62f');
   // Quay side: bollards with sagging mooring lines, fenders, and a railed gangway to a door in the hull.
   for (const [u, to] of [[-43, -34], [-38, -44], [40, 26], [34, 21], [-14, -22], [14, 8]]) {
-    s.beam([to, QUAY + 0.8, -0.3], [to, QUAY + 0.8, 0.55], 0.2, 0.2, '#23282c', 8, true);
-    s.beam([to, QUAY + 0.8, 0.5], [to, QUAY + 0.8, 0.68], 0.3, 0.27, '#23282c', 8, true);
-    const a = [u, hull(u / (u > 0 ? BOW : -STERN), 5)[1], deckAt(u) + 0.3], b = [to, QUAY + 0.8, 0.45];
+    s.beam([to, QUAY + 0.8, DROP - 0.3], [to, QUAY + 0.8, DROP + 0.55], 0.2, 0.2, '#23282c', 8, true);
+    s.beam([to, QUAY + 0.8, DROP + 0.5], [to, QUAY + 0.8, DROP + 0.68], 0.3, 0.27, '#23282c', 8, true);
+    const hole = sheer(atU(u)) - 0.3, a = [u, hull(atU(u), hole)[1] + 0.02, hole], b = [to, QUAY + 0.8, DROP + 0.45];
+    s.poly(Array.from({ length: 8 }, (_, k) => { const q = (k / 8) * Math.PI * 2, [x, w] = hull(atU(u + Math.cos(q) * 0.24), hole + Math.sin(q) * 0.15); return [x, w + 0.02, hole + Math.sin(q) * 0.15]; }).reverse(), IRON);
     let prev = a;
     for (let i = 1; i <= 8; i++) { const f = i / 8, q = a.map((c, k) => c + (b[k] - c) * f); q[2] -= 1.1 * 4 * f * (1 - f) * (1 - f / 2); s.rope(prev, q); prev = q; }
   }
   for (const u of [-24, -12, 10, 22]) s.beam([u, 7.3, -0.1], [u, 7.3, 1.35], 0.38, 0.38, '#23282c', 8, true);
-  const G = 3.2, HI = 2.35, LO = 0.2, V0 = 6.75, V1 = QUAY + 1;
+  const G = 3.2, HI = 2.35, LO = DROP + 0.2, V0 = 6.75, V1 = QUAY + 1;
   s.box(G - 0.75, G + 0.75, 6.4, 6.98, HI - 0.05, HI + 2.05, '#6d4a2f');
   // Lamps: over the gangway door, at the foot of the gangway and on every mast above the deck.
   s.box(G - 0.14, G + 0.14, 6.95, 7.2, HI + 2.2, HI + 2.4, LAMP); s.lamp(G, 7.25, HI + 2.25, 0, 1, true);
-  s.beam([G + 1.15, V1 - 0.3, 0], [G + 1.15, V1 - 0.3, 2.3], 0.05, 0.05, '#23282c', 6); s.box(G + 1.02, G + 1.28, V1 - 0.43, V1 - 0.17, 2.3, 2.6, LAMP, '#23282c'); s.lamp(G + 1.15, V1 - 0.3, 2.5, 0, 1);
+  s.beam([G + 1.15, V1 - 0.3, DROP], [G + 1.15, V1 - 0.3, DROP + 2.3], 0.05, 0.05, '#23282c', 6); s.box(G + 1.02, G + 1.28, V1 - 0.43, V1 - 0.17, DROP + 2.3, DROP + 2.6, LAMP, '#23282c'); s.lamp(G + 1.15, V1 - 0.3, DROP + 2.5, 0, 1);
   for (const [u] of masts) for (const d of [-1, 1]) { const y = deckAt(u) + 3.6; s.box(u - 0.12, u + 0.12, Math.min(d * 0.42, d * 0.62), Math.max(d * 0.42, d * 0.62), y, y + 0.22, LAMP); s.lamp(u, d * 0.66, y + 0.1, 0, d, true); }
   s.quad([G + 0.8, V0, HI], [G + 0.8, V1, LO], [G - 0.8, V1, LO], [G - 0.8, V0, HI], '#a58a64');
   s.quad([G - 0.8, V0, HI - 0.2], [G - 0.8, V1, LO - 0.2], [G + 0.8, V1, LO - 0.2], [G + 0.8, V0, HI - 0.2], GREY);
@@ -1029,15 +1149,15 @@ function viking(s) {
 function feskekorka(s, ring, ground) {
   const { E, N, A, L, W, EAVE, RIDGE, BAYS, GABLE } = FISH;
   s.at(E, N, A);
-  const BRICK = '#bbae91', HOOD = '#a99b7c', METAL = '#adaeab', SEAM = '#bdbebb', JOINT = '#83868a', FRAME = '#42291b', PANEL = '#4d3122', IRON = '#2a2c2d', STONE = '#8b8474';
-  s.finish([BRICK, HOOD], 3.95); s.finish([METAL, SEAM, JOINT], 0.5); s.finish([FRAME, PANEL, IRON], 0.55);
+  const BRICK = '#bbae91', HOOD = '#a99b7c', METAL = '#adaeab', SEAM = '#bdbebb', JOINT = '#83868a', FRAME = '#42291b', PANEL = '#4d3122', IRON = '#2a2c2d', STONE = '#8b8474', PAVING = '#988978';
+  s.photo([BRICK, HOOD], 'brick-yellow'); s.photo([STONE], 'granite-blocks'); s.photo([PAVING], 'setts'); s.finish([METAL, SEAM, JOINT], 0.5); s.finish([FRAME, PANEL, IRON], 0.55);
   const world = ([u, v]) => [E + u * Math.cos(A) - v * Math.sin(A), N + u * Math.sin(A) + v * Math.cos(A)];
   // Stone setts between the walls and the streets around, draped over the ground.
   const y = (u, v) => ground(...world([u, v])) + 0.07;
   const cu = [-22.6, -16, -8, 0, 8, 16, 21, 25.5], cv = [-9, -4.5, 0, 4.5, 9.6];
   for (let i = 0; i < cu.length - 1; i++) for (let j = 0; j < cv.length - 1; j++) {
     const [a, b, c, d] = [cu[i], cu[i + 1], cv[j], cv[j + 1]];
-    s.quad([a, c, y(a, c)], [b, c, y(b, c)], [b, d, y(b, d)], [a, d, y(a, d)], '#988978');
+    s.quad([a, c, y(a, c)], [b, c, y(b, c)], [b, d, y(b, d)], [a, d, y(a, d)], PAVING);
   }
   s.box(-L - 0.08, L + 0.08, -W - 0.08, W + 0.08, -1.5, 0.3, STONE);
 
@@ -1105,7 +1225,9 @@ function feskekorka(s, ring, ground) {
         }
       }
       finial(u, d * (OUT - 0.05), GABLE, 0.95);
-      s.poly([P(-half, 0.3, 0), P(half, 0.3, 0), P(half, foot - 0.1, 0), P(0, GABLE - 0.12, 0), P(-half, foot - 0.1, 0)], BRICK);
+      // In the valleys the wall reaches up to the big roof, which is higher here than at its edge.
+      const top = roof(W) - 0.03, at = (GABLE - 0.12 - top) / steep;
+      s.poly([P(-half, 0.3, 0), P(half, 0.3, 0), P(half, top, 0), P(at, top, 0), P(0, GABLE - 0.12, 0), P(-at, top, 0), P(-half, top, 0)], BRICK);
     }
     for (let i = 0; i <= BAYS; i++) { // rainwater from the valleys
       const u = Math.max(-L + 0.15, Math.min(L - 0.15, -L + i * bay));
@@ -1274,10 +1396,11 @@ function shed(s, ring, height, wall) {
   const TRIM = '#e3ddcf', DOOR = '#3b4a4d', ROOF = '#54595a';
   s.at((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0]));
   const L = len / 2, W = Math.hypot(c[0] - b[0], c[1] - b[1]) / 2, H = height - 1.9, plinth = '#8b8880';
+  s.photo([wall], 'wood-panel'); s.photo([plinth], 'concrete');
   const p = [[-L, -W], [L, -W], [L, W], [-L, W]], dark = shade(wall, 0.86);
-  s.prism(p, -1.2, H, wall, ROOF);
   s.windows(p, -1.2, 0.35, plinth, { step: 1e3, gap: 0, out: 0.1 });
   s.windows(p, 0.35, H, dark, { step: 0.5, gap: 0.42, out: 0.03 });
+  s.prism(p, -1.2, H, wall, ROOF);
   // Low gable roof with an overhang; the gable triangles are boarded too.
   const o = 0.7, y0 = H - 0.12, y1 = height;
   for (const d of [-1, 1]) {
@@ -1374,10 +1497,11 @@ function eira(s) {
   s.rope([10.5, 0, 10.6], [L - 0.3, 0, 3]); s.rope([10.5, 0, 10.6], [6, 0, 6.6]);
   for (const d of [-1, 1]) for (let u = -10; u <= 6; u += 4) s.rope([u, d * 3.2, 1.8], [u, d * 2.8, 4.1]);
   // Gangway, fenders and mooring lines to bollards on the quay.
-  s.quad([-2, -6.2, 0.12], [-0.7, -6.2, 0.12], [-0.7, -3, 1.85], [-2, -3, 1.85], WOOD, true);
-  for (const u of [-2, -0.7]) { s.beam([u, -6.2, 1.1], [u, -3, 2.85], 0.03, 0.03, WHITE_, 4); for (const t of [0, 0.5, 1]) s.beam([u, -6.2 + 3.2 * t, 0.12 + 1.73 * t], [u, -6.2 + 3.2 * t, 1.1 + 1.75 * t], 0.03, 0.03, WHITE_, 4); }
+  const Q = DROP + 0.12, rise = 1.85 - Q;
+  s.quad([-2, -6.2, Q], [-0.7, -6.2, Q], [-0.7, -3, 1.85], [-2, -3, 1.85], WOOD, true);
+  for (const u of [-2, -0.7]) { s.beam([u, -6.2, Q + 1], [u, -3, 2.85], 0.03, 0.03, WHITE_, 4); for (const t of [0, 0.5, 1]) s.beam([u, -6.2 + 3.2 * t, Q + rise * t], [u, -6.2 + 3.2 * t, Q + 1 + rise * t], 0.03, 0.03, WHITE_, 4); }
   for (const u of [-9, -4, 3, 8]) s.beam([u, -3.45, 0.2], [u, -3.45, 1.3], 0.2, 0.2, '#1d1f20', 8, true);
-  for (const [u, q] of [[13, 16], [-14, -17]]) { s.beam([q, -5, -0.3], [q, -5, 0.55], 0.2, 0.24, '#2b2e30', 8, true); s.rope([u, -2, sheer(u / L)], [q, -5, 0.45]); }
+  for (const [u, q] of [[13, 16], [-14, -17]]) { s.beam([q, -5, DROP - 0.3], [q, -5, DROP + 0.55], 0.2, 0.24, '#2b2e30', 8, true); s.rope([u, -2, sheer(u / L)], [q, -5, DROP + 0.45]); }
 }
 
 // ---------------------------------------------------------------- geometry kit
@@ -1441,8 +1565,10 @@ function sculptor(THREE) {
     /** A lamp that shines after dark like the street lamps: a halo, light near the rider and, unless `high`, a pool on the ground. Faces (du, dv). */
     lamp(u, v, y, du, dv, high = false) { lamps.push({ at: [oe + u * cos - v * sin, y, -(on + u * sin + v * cos)], turn: Math.atan2(du * cos - dv * sin, -(du * sin + dv * cos)), high }); },
     offset,
-    /** These colours are paint (or enamel, varnish) of the given roughness, or bare metal, instead of matte. From 3 up: brick. */
+    /** These colours are paint (or enamel, varnish) of the given roughness, or bare metal, instead of matte. */
     finish(colors, roughness, bare = false) { for (const c of colors) finishes.set(c, -roughness - (bare ? 1 : 0)); },
+    /** These colours are a photographed material from PHOTOS. Only for flat faces: on smooth round ones the picture would slide. */
+    photo(colors, name, roughness = 0.9) { for (const c of colors) finishes.set(c, -3 - PHOTOS.indexOf(name) - roughness); },
     get empty() { return !corners; },
     /** Frame on a wall from a to b of a counter-clockwise ring: origin at its middle, u along it, v into the building. */
     along(a, b) { s.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0])); },

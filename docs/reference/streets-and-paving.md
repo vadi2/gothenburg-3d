@@ -12,8 +12,8 @@ From the city's policy (Stadens golv, 2012); marked places also seen in photos.
 | Lindholmen, Gårda, Gullbergsvass, Ringön, Frihamnen | Asphalt | Grey concrete slabs, small setts against the wall |
 | Parks | Stone dust or gravel-like asphalt; the policy says black asphalt should be avoided | |
 
-**Magasinsgatan** has setts in the game since #402 (seen at -251,415, both levels), in straight rows with one slab line at each side: fans, gutter and the second
-slab line are missing. The real order from the wall outwards
+**Magasinsgatan** has setts in the game since #402 (seen at -251,415, both levels), in fans since #432: gutter rows and the
+second slab line are still missing. The real order from the wall outwards
 [bf M1, M2]: setts, slab line, two or three rows of setts, slab line, three rows of long setts as gutter, then fans in the middle. Roadway about 4 m, sides
 2–2.2 m, slabs 0.6–0.7 × 0.8–1 m (estimated). Slabs are lighter and smoother than the setts when dry and turn red-brown when wet (`#6a5c5a`).
 Kungsgatan next to it has large pale slabs in rows, `#d7cbbb` in sun [bf M4]; **Kyrkogatan has setts in the middle and slabs at the sides**
@@ -29,7 +29,7 @@ Seen [haga-street, haga-above]:
 - Closer photos [bf H1, H3, H5] give the order: fans in the middle (about 4.5 m), **two or three straight rows as gutter**, then oblong setts in
   straight courses to the wall (1.5–2 m). Setts 10–12 cm, joints 1–2 cm wide and sunk 1–1.5 cm, fans 1.2–1.5 m wide (estimated from a bicycle wheel).
 - **Joint and top differ a lot**: `#5d5e58` against `#cacac3`, and neighbours differ in hue: grey, pink, rust, nearly black. Grass tufts at the wall foot.
-- Game since #402 (-395,989, both levels): setts from wall to wall, the colour fits. Still a square grid without fans, and a **line of pale slabs at each side** that
+- Game since #402 (-395,989, both levels): setts from wall to wall, the colour fits. The arcs came with #432 and #440 and look right. Wrong is a **line of pale slabs at each side** that
   none of the photos shows; the real edge is two or three straight rows of setts. Every stone has the same tone.
 
 ## The Göteborg footway
@@ -51,11 +51,12 @@ Seen [radhuset]:
 
 ## Asphalt
 Mid grey, lighter than people expect: `#6b6465` to `#727678` in shade, `#8d8d89` cloudy (Avenyn), `#b1a9a6` in sun. Rectangular patches,
-long cracks, seams along the lanes, polished paler wheel tracks. The game's asphalt in shade is clearly darker and bluer.
+long cracks, seams along the lanes, polished paler wheel tracks. In the game sunlit asphalt is right (`#928c84` to `#9d9489` on Avenyn,
+14:00), but in shade it is far too dark and blue: `#46494e` on Andra Långgatan.
 
 ## Avenyn
 Seen [avenyn-air]: tracks lie in **asphalt** in the middle of the street; no sett bed. From the 2024 study: about 40 m between the
-fronts, about 15 m footway on each side. Game: tracks in a bed of setts.
+fronts, about 15 m footway on each side. The game matches since #438: asphalt, a double line, no sett bed.
 
 Closer [bf A1, A2]: each footway is 4–5 parallel strips from the wall to the kerb: slabs, small setts, long granite slabs, two rows of setts, slabs, two rows of
 setts, then a wide field of setts to the kerb. In sun: asphalt `#a3a097`, between the rails browner `#999089`, slab `#b6b4ae`, setts `#aaa095` with joints
