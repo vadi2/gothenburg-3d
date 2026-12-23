@@ -3,6 +3,7 @@
 // findPassages() works out where each street is inside a footprint. buildings.js cuts the walls open there,
 // this feature draws the inside of the passage and lets the bike through. Courtyards are open ground.
 import { flatToXZArray, pointInRing, distSqToSegment } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
 import { findPassages, outlineKey, solidAt, unflatten, unpackPassages } from '../core/passage-search.js';
 
 const only = new URLSearchParams(location.search).get('only')?.split(',');
@@ -99,6 +100,18 @@ export default {
     const mesh = buildInteriors(ctx, byBuilding);
     ctx.scene.add(mesh);
     ctx.passages = { byBuilding, mesh };
+
+    // The camera keeps below the ceilings, and landings keep out of the houses above.
+    const roofs = new Grid(20);
+    for (const [b, { runs }] of byBuilding) for (const { p, r, h } of runs) for (let i = 0; i + 3 < p.length; i += 2) {
+      const [ax, az, bx, bz] = [p[i], p[i + 1], p[i + 2], p[i + 3]];
+      roofs.insert({ ax, az, bx, bz, r2: r * r, h: passageHeight(h, b.h / 10), top: b.h / 10 },
+        Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
+    }
+    ctx.addRoof((x, z) => {
+      for (const q of roofs.at(x, z)) if (distSqToSegment(x, z, q.ax, q.az, q.bx, q.bz) < q.r2) { const y = ctx.heightAt(x, z); return { under: y + q.h, top: y + q.top }; }
+      return null;
+    });
   },
 };
 
