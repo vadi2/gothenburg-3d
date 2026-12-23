@@ -12,13 +12,13 @@ GLO-30 is a *surface* model: roofs and tree tops are in it. We want the ground, 
   5. ease the ground under streets that would be steeper than MAX_GRADE: 30 m data cannot tell a
      street from the cliff beside it.
 
-Output: terrain.bin  heights: int16 little-endian, row-major, first row = northernmost; then
+Output: terrain.bin  gzip of the heights, int16, row-major, first row = northernmost, packed by pack_heights(); then
                      one uint8 for every PAVED_STEP-th row and column: high 4 bits how paved the ground is,
                      low 4 bits how far from any building it is (OPEN_FROM..OPEN_TO)
         terrain.json header {cols, rows, cell, x0, z0, scale, paved: {step, cols, rows}}: height = value * scale metres at
                      world x = x0 + col * cell, z = z0 + row * cell  (three.js axes, z = -north).
 """
-import json, pathlib, shutil, sys, urllib.request
+import gzip, json, pathlib, shutil, sys, urllib.request
 import numpy as np
 import rasterio
 import shapely
@@ -49,6 +49,13 @@ PAVED_LAND = {"industrial", "commercial", "retail", "railway", "construction", "
 # the quays]. Lilla Bommen: the old Göta älv bridge landed here until it was taken down in 2021-22, among buildings
 # tall enough to fill the pixels between them, which left a 10 m hill on the riverbank.
 LEVEL = [([(-60, 610), (-20, 500), (110, 540), (330, 690), (480, 800), (420, 900), (150, 800), (40, 730)], 1.0)]
+
+
+def pack_heights(q):
+    """Each height minus (left + up - up left), zigzag, all low bytes before all high bytes: a third of the size gzipped."""
+    d = np.diff(np.diff(q.astype(np.int32), axis=0, prepend=0), axis=1, prepend=0)
+    z = ((d << 1) ^ (d >> 31)).astype("<u2")
+    return (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes()
 
 
 def fetch(raw):
@@ -225,7 +232,7 @@ def main(raw, data):
     paved = coarse(paved) * 16 + coarse(away)
 
     q = np.round(h / SCALE).astype("<i2")
-    (data / "terrain.bin").write_bytes(q.tobytes() + paved.tobytes())
+    (data / "terrain.bin").write_bytes(gzip.compress(pack_heights(q) + paved.tobytes(), 9, mtime=0))
     (data / "terrain.json").write_text(json.dumps({
         "cols": cols, "rows": rows, "cell": CELL, "x0": float(x0), "z0": float(-ytop), "scale": SCALE,
         "paved": {"step": PAVED_STEP, "cols": paved.shape[1], "rows": paved.shape[0]},
