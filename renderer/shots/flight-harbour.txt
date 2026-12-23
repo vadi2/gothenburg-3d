@@ -1,0 +1,7 @@
+# Camera path for gbg-view (key F) and for the film. t in seconds; what a moment leaves out stays as before.
+all env assets/skies/clouds.hdr stop 5.6 sunscale 6
+t 0  eye 60,34,-880 at -90,14,-600 focal 35 focus 150 sun 216
+t 9  eye 5,16,-800 at -120,14,-560 focal 35 focus 150
+t 18 eye -60,7,-705 at -170,12,-520 focal 32 focus 90
+t 28 eye -190,5,-610 at -300,9,-400 focal 32 focus 120
+t 38 eye -330,9,-540 at -200,12,-400 focal 35 focus 130
