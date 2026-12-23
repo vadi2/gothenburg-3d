@@ -145,3 +145,14 @@ export function lowerStand(t, r, hole, yB, y0, y1, wall, seat, seed, tris) {
   for (let v = 0; v < n; v += 2) t.vert(r[v], y[v / 2], -r[v + 1], s[v / 2], far - d[v / 2], 0, 0);
   t.faces(start, tris);
 }
+
+/** Slices of a wall with a level band on every floor above the first: [bottom, top, in the band], in metres above the ground floor; null is the foot or the eaves. */
+export function floorBands({ from, to }, eaves, floors) {
+  const fh = eaves / floors, slices = [];
+  let low = null;
+  for (let f = 1; f < floors; f++) {
+    slices.push([low, (f + from) * fh, false], [(f + from) * fh, (f + to) * fh, true]);
+    low = (f + to) * fh;
+  }
+  return [...slices, [low, null, false]];
+}
