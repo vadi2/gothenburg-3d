@@ -49,7 +49,7 @@ same photo are more reliable than any single value.
 | Haga's park edge | -461,853 to -378,1005 | Colours right since #473; towers and gables are on their way in #484 | houses |
 | Magasinsgatan | -316,210 to -178,674 | Bare roofs; courtyards empty seen from above | streets, roofs, people |
 | Järntorget | about -830,870 | Fountain and domed house are there since #464 and #502; Ny Tid's house still white plaster; Draken, 104 m, is missing | towers, walls, post-war, trams |
-| Stenpiren and the view across the river | -604,112 | White palaces instead of red sheds behind the cranes; cracked asphalt instead of light slabs | harbour |
+| Stenpiren and the view across the river | -604,112 | Cranes and red sheds right since #587; cracked asphalt instead of light slabs | harbour |
 | Skeppsbron | -603,215 | Otterhall without its copper, the heat plant's blue chimney missing | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map of 1644 and pale bollards missing; statue base | streets, walls, furniture |
 | Avenyn | 191,385 to 751,1093 | One long row of shop fronts | walls, roofs, shops |
