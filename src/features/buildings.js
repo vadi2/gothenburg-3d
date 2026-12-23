@@ -102,7 +102,7 @@ export default {
     // The sky as physically based materials mirror it, borrowed for the window glass (one texture, kept up to date by sky-env.js).
     const mirror = new THREE.MeshStandardMaterial();
     ctx.sky?.reflect?.(mirror);
-    const mat = facadeMaterial(THREE, ctx.sky?.uniforms?.night ?? { value: 0 }, mirror.envMap);
+    const mat = facadeMaterial(THREE, ctx.sky?.uniforms?.night ?? { value: 0 }, mirror.envMap, ctx.quality === 'cinematic');
     const group = new THREE.Group();
     group.name = 'buildings';
     // Tile by first vertex, then build tile by tile so that one scratch buffer serves them all.
@@ -1083,9 +1083,10 @@ class TileBuffer {
 
 // ---------------------------------------------------------------- facade shader
 
-function facadeMaterial(THREE, night, sky) {
+function facadeMaterial(THREE, night, sky, cinematic) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-  if (sky) mat.defines = { SKY_IN_GLASS: '' };
+  mat.defines = { ROOMS_FROM: cinematic ? '-1.0' : '0.0' };
+  if (sky) mat.defines.SKY_IN_GLASS = '';
   mat.onBeforeCompile = (s) => {
     if (sky) s.uniforms.uSky = { value: sky };
     s.uniforms.uNight = night; // 0 by day, 1 when dark: windows light up one by one in between
@@ -1414,10 +1415,11 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float curtain = id > 0.45 ? smoothstep(0.55, 0.62, abs(q.x) / half_.x) * 0.55 : id < 0.12 ? step(0.1, q.y) * 0.5 : 0.0;
       if (style == 5 || style == 6 || style == 7) curtain = 0.0;
       float grad = clamp(0.5 + q.y / half_.y * 0.5, 0.0, 1.0);
-      vec3 cloth = vec3(0.5, 0.47, 0.41) * (near > 0.0 ? 0.85 + 0.3 * fNoise(vec2(q.x * 22.0, id * 9.0)) : 1.0);
+      vec3 cloth = vec3(0.5, 0.47, 0.41) * (near > 0.0 && curtain > 0.0 ? 0.85 + 0.3 * fNoise(vec2(q.x * 22.0, id * 9.0)) : 1.0);
       vec3 indoors = vec3(0.35);
       float bulbs = 0.0;
-      if (near > 0.0 && style != 6 && style != 7) indoors = fRoom(q, into, vec4(style == 5 ? 6.0 : half_.x + 0.8, -mid, cellH - mid - 0.2, style == 5 ? 6.0 : 3.4), id, style == 5, px1, bulbs);
+      // By day a room is almost lost behind the reflection: Standard furnishes it only once lamps are lit.
+      if (near > 0.0 && uNight > ROOMS_FROM && style != 6 && style != 7) indoors = fRoom(q, into, vec4(style == 5 ? 6.0 : half_.x + 0.8, -mid, cellH - mid - 0.2, style == 5 ? 6.0 : 3.4), id, style == 5, px1, bulbs);
       vec3 room = mix(mix(vec3(0.025, 0.032, 0.04), vec3(0.07, 0.06, 0.045), id), indoors * 0.11, near);
       // Daylight reaches the curtains, not much more.
       inside = mix(room, cloth, curtain);
