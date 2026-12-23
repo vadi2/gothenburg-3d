@@ -15,7 +15,6 @@ import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
 import { offPath } from './furniture.js';
 import { elbowRoom } from './elbow-room.js';
-import { TRUNK as STEM } from './posts.js';
 import { cadParts } from './cad-parts.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
 import { bollardStone, placeGates, placeSeats, potGeo, crownGeo, seatGeo, walkSign, walkSignFine } from './street-walks.js';
@@ -642,7 +641,7 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
   const post = (r) => [[0, 0, 0, 0, r]];
   const GLASS = [[-1.9, -0.7, 1.9, -0.7, 0.05], [-1.9, -0.7, -1.9, 0.7, 0.05], [1.9, -0.7, 1.9, 0.7, 0.05]];
   const room = ctx.furniture?.room ?? elbowRoom(ctx); // with the lamps and benches in it
-  for (const [i, t] of (ctx.trees?.list ?? []).entries()) { if (i % 1000 === 999) yield; room.add({ x: t.x, z: t.z }, post(STEM[t.sp] * t.s)); }
+  yield* room.grow();
   const aside = (it) => room.settle(it, post(0.25), (x, z) => free(x, z) && !ctx.nearestRoad(x, z, 0.4, WALKED));
   const bins = allBins.filter(aside), boxes = allBoxes.filter(aside), bollards = allBollards.filter((it) => room.settle(it, post(0.1), () => false, 0));
   kind(binGeo(THREE), lambert, bins, { near: fine.binFine });

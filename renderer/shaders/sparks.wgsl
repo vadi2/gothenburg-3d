@@ -52,7 +52,7 @@ fn h01(x: u32) -> f32 { return f32(hash(x) >> 8u) / 16777216.0; }
   let c = P.low + vec3f(f32(i % P.box.x), f32(i / P.box.x % P.box.y), f32(i / (P.box.x * P.box.y))); let n = vec3i(c);
   let id2 = hash2((bitcast<u32>(n.x) * 0x8da6b343u) ^ (bitcast<u32>(n.y) * 0xd8163841u), bitcast<u32>(n.z)); let r = mix(0.0018, 0.0066, h01(id2 + 4u) * h01(id2 + 5u));
   let at = (c + 0.1 + 0.8 * vec3f(h01(id2 + 1u), h01(id2 + 2u), h01(id2 + 3u))) * P.cell; let sink = vec3f(0.55, -1.25, 0.2);
-  let e = image(at + sink * P.time - P.view.eye); if (e.z < 0.35) { return; }
+  let e = image(at + sink * P.time - P.view.eye); if (e.z < 0.8) { return; }
   // What lights the street lights the flake: the picture around it says how much.
   var around = vec3f(0.0); let wide = 0.09 * f32(P.res.y); for (var k = 0; k < 8; k++) { let a = 0.7854 * f32(k); let q = clamp(vec2i(e.xy + vec2f(cos(a), sin(a)) * wide * (0.4 + 0.3 * f32(k % 3))), vec2i(0), vec2i(P.res) - 1); around += min(picture[u32(q.y) * P.res.x + u32(q.x)].rgb, vec3f(6.0)) / 8.0; }
   for (var k = 0; k < 3; k++) { draw(at + sink * (P.time + 0.0035 * (f32(k) + 0.5)), r, around * 0.8, 0.0); } // the way it falls while the shutter is open
