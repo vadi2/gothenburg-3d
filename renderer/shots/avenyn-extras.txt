@@ -1,6 +1,8 @@
 # made by tools/place.py; see tools/compile.cpp for the columns
 clear 676.67 1000.49 75
 clear 731.67 1071.73 50
+clear 615.55 921.34 60
+loop 590.49 902.79 738.39 1094.33 10.30 7.0
 person 2 646.60 964.33 38 0
 person 7 657.27 966.20 218 1
 person 0 656.86 967.14 218 2

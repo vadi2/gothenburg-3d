@@ -16,6 +16,9 @@
 | `tools/compile.cpp`, `facade.h`, `tree.h` | dump to `.gscn`: real windows, sills, cornices, grown trees, named materials |
 | `tools/people.mjs`, `winter.mjs`, `people.h`, `fetch-people.sh` | Rocketbox people: 4 poses and 16 steps of a walk each; `winter.mjs` sews coats, collars, scarves and hats around them for every pose |
 | `tools/garland.h` | garlands with lit hearts across a street, from a line `garland` in `shots/*-street.txt` |
+| `tools/wear.h` | manholes, drains, patches, cracks, tar seams and leaves, where the game draws them |
+| `tools/stroll.h`, `src/crowd.cpp`, `shaders/crowd.wgsl` | people who walk about: free ways found when the scene is made, bodies bent and their trees refitted on the graphics card each frame |
+| `tools/film-scenes.sh`, `film-join.py`, `film-sound.py` | the film: its scenes, one file out of all shots, a soundtrack made in code |
 | `tools/place.py`, `shots/*-street.txt` | who and what stands where, written along a street, turned into `--extras` for `gbg-compile` |
 | `src/sparks.*` | fairy lights: points drawn exactly after tracing, since rays would hit them only now and then and flicker |
 | `tools/fetch-assets.py` | materials and skies from Poly Haven (CC0) |
@@ -28,8 +31,8 @@
 | `tools/pack-web.py`, `pack-linux.sh` | the two downloads; `.github/workflows/renderer.yml` puts them into the release `renderer-latest` |
 
 ## Things that cost time to find out
-- Storage buffers may be limited to 128 MB (the default of WebGPU, and all of lavapipe): 40 bytes per triangle, so about
-  3.3 million triangles. `--detail`, `--mid` and `--reach` of `gbg-compile` trade them.
+- Storage buffers may be limited to 128 MB (the default of WebGPU, and all of lavapipe): 36 bytes per triangle, so about
+  3.7 million triangles. `--detail`, `--mid` and `--reach` of `gbg-compile` trade them.
 - The game hands trees to the graphics card only where the camera looks: the exporter lifts the camera to 300 m.
 - Half-precision texture coordinates run out of precision after a few dozen repeats: large surfaces use world coordinates.
 - The browser's shader compiler wants brackets where `*` or `<<` meets `^` or `|`, and reserves more words (`from`). `tests/shaders.mjs` checks.
@@ -43,8 +46,13 @@
 - An `extras` entry without a name matched the game's unnamed far landscape: one copy per person, and half the speed. Check
   instance counts when a scene is slower than it should be.
 - The game loads shops, trees and lamps after its start; on a busy computer that takes longer than 300 steps. The exporter waits for them.
+- Four fifths of the windows of a city are far away. As single panes they took 460 000 triangles; a row is now one strip, and
+  `cutoutOpen` (`trace.wgsl`) lets rays through between the windows. That paid for fine house fronts up to 90 m.
 - Light from lamps in the haze (`lampHaze`) picks the point on the ray in even angles as seen from the lamp: nearly free of noise.
+- In the viewer, cars with a speed drive round a loop for ever (`loop` in `shots/avenyn-street.txt`, `rounds` in `tools/compile.cpp`); all have the same
+  timetable (`Actor::gone`), so they never meet. Their headlights are sorted into the cells of the lamp grid for every picture (`Renderer::drive`).
+  The compiler prints what stands in their way. The film (`--moving`) sends them straight on instead.
 
 ## Next
-Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: summer clothes in December, kerb ends that cross
-the pavement, plain upper walls away from Avenyn, people keep still in the interactive version.
+Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: bare hands in December, flat rooms behind shop
+windows.

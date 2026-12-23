@@ -1,7 +1,7 @@
 // The cars nobody looks twice at, for src/features/cars/body.js: a small hatchback, a crossover and a panel van of the
 // 2020s. No real makes: sizes and proportions are what is usual in their class, the rest is invented.
 // How a car is described: see features/cars/body.js.
-import { BLINK, COLOR as C } from '../features/cars/body.js';
+import { BLINK, COLOR as C, curve } from '../features/cars/body.js';
 import { cab } from '../features/cars/cab.js';
 
 /**
@@ -9,7 +9,23 @@ import { cab } from '../features/cars/cab.js';
  * corner, rise }, band: height of the dark strip between them, mouth: { w, y0, y1 } of the opening in the bumper,
  * clad: width of the unpainted arches, rear: { y, h, in, wrap, bar: a line of light across }.
  */
-function everyday({ lamp, band = 0, mouth, low, clad = 0, rear, plate, tall = false }) {
+function everyday(look) {
+  const outside = trims(look);
+  return (k) => { outside(k); if (k.near) lining(k); };
+}
+
+/** Closes the cabin below the windows: a shelf from the foot of the panes to the dashboard, the doors and the tailgate, then down to the floor. Without it you look past the seats at the road. */
+function lining({ m, spec, foot, K, r }) {
+  const belt = curve(spec.cabin.belt ?? spec.top), floor = spec.sill + 0.15, n = 28;
+  const front = Math.min(foot(0)[1] - 0.3, spec.seat + 1.06), back = Math.max(foot(K)[1], r + 0.08) + 0.12;
+  const edge = (i) => foot((i / n) * K), inner = (i) => { const [x, z] = edge(i); return [Math.max(0, x - 0.05), belt(z) - 0.022, Math.min(front, Math.max(back, z))]; };
+  m.grid(n, 1, (i, j) => { const [x, z] = edge(i); return j ? inner(i) : [x, belt(z) - 0.022, z]; }, C.DASH, { mirror: true });
+  m.grid(n, 1, (i, j) => { const [x, y, z] = inner(i); return [x, j ? floor : y, z]; }, C.DASH, { mirror: true });
+  m.grid(8, 1, (i, j) => { const [x, z] = foot((i / 8) * spec.cabin.sides[0]); return [x, belt(z) - (j ? 0.022 : 0.06), z + (j ? 0 : 0.32)]; }, C.UNDER, { mirror: true }); // where the wipers live: the bonnet ends a little above the foot of the windscreen
+  m.grid(n, 1, (i, j) => { const [x, , z] = inner(i); return [j ? 0 : x, floor, z]; }, C.DASH, { mirror: true });
+}
+
+function trims({ lamp, band = 0, mouth, low, clad = 0, rear, plate, tall = false }) {
   return (k) => {
     const { o, f, r, strip, spec, near, plain } = k, { sill, axles } = spec, arch = spec.arch ?? spec.tyre + 0.05, edge = clad || 0.01;
     // Unpainted plastic along the bottom.
