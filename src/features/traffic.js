@@ -28,6 +28,7 @@ const MAX_VEHICLES = 420;
 const RIDE_RADIUS = 420;
 const ACCEL = 2.2, BRAKE = 3, MIN_GAP = 2;
 const LANE_CAPACITY_GAP = 14;            // metres kept free around a newly placed vehicle
+const EXIT = 150, TAPER = 70;             // m before a motorway exit to look for the right lane; m of ramp that bend towards the lane it joins
 const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-details.js
 const NEAR = { standard: 42, cinematic: 110 }, MAX_NEAR = 48; // metres within which vehicles get their detailed model, and how many of a type
 const EYES = 420, ALERT = 100;           // metres from the focus within which drivers look out for vehicles from other lanes; further than ALERT every third frame
@@ -103,7 +104,8 @@ export default {
       const v = {
         type, lane, s, prev: null, route: [],
         speed: lane.speed * 0.7, cruise: 0.85 + random() * 0.25,
-        side: random() < 0.5 ? -1 : 1,             // which lane of a wide one-way road
+        side: lane.lanes === 3 ? Math.floor(random() * 3) - 1 : random() < 0.5 ? -1 : 1, // which lane of a wide one-way road: -1 left, 0 middle of three, 1 right
+        off: 0,                                    // metres to the right of the middle of a highway; eases towards its lane
         paint: new ctx.THREE.Color(pickPaint(type, random)),
         x: p.x, y: 0, z: p.z, heading: null, pitch: 0, tilt: 0, braking: 0,
         held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
@@ -111,6 +113,7 @@ export default {
         bikeWait: 0, squeeze: 0, dodge: 0,               // dodge: metres to the right of the normal path
         push: 0, courtesy: 0, since: 0, room: Infinity, onFoot: Infinity, creep: 0, waits: null, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
       };
+      v.off = laneOffset(v);
       insertVehicle(lane, v);
       vehicles.push(v);
     }
@@ -133,7 +136,8 @@ export default {
     function extendRoute(v) {
       let ahead = v.lane.length - v.s;
       for (const l of v.route) ahead += l.length;
-      while (ahead < 70 && v.route.length < 8) {
+      const far = v.lane.highway ? EXIT + 20 : 70; // see the exit in time to get into the right lane
+      while (ahead < far && v.route.length < 8) {
         const last = v.route.length ? v.route[v.route.length - 1] : v.lane;
         const next = chooseNext(last, v.type === BUS ? 'bus' : v.type === LORRY ? 'lorries' : null, random);
         if (!next) break;
@@ -141,9 +145,75 @@ export default {
       }
     }
 
+    /** Highways: into the right lane before an exit, onto its own side where two carriageways become one, and out to the middle where there are three. */
+    function changeLane(v, dt) {
+      const l = v.lane;
+      if (l.lanes) {
+        let to = l.lanes === 2 && v.side === 0 ? (v.looks < 0.5 ? 1 : -1) : l.lanes === 3 && v.side < 0 && v.looks < 0.6 ? 0 : v.side;
+        let d = l.length - v.s, from = l;
+        for (const n of v.route) {
+          if (d > EXIT) break;
+          if (n.ramp) { to = v.side < 0 && l.lanes === 3 ? 0 : 1; break; }
+          const join = joinSide(from);
+          if (join) { to = join; break; }
+          d += n.length; from = n;
+        }
+        // Nobody beside, and nobody who would have to brake hard: a car that comes up fast needs more room.
+        const beside = (side) => l.vehicles.some((o) => {
+          if (o === v || o.side !== side) return false;
+          const closing = Math.max(0, (o.s < v.s ? 1 : -1) * (o.speed - v.speed));
+          return Math.abs(o.s - v.s) < (o.type.length + v.type.length) / 2 + 9 + closing * closing / 4;
+        });
+        if (l.lanes === 2 && v.side === 0 && beside(to) && !beside(-to)) to = -to; // the middle lane ended
+        if (to !== v.side && Math.abs(laneOffset(v) - v.off) < 0.3 && (!beside(to) || (l.lanes === 2 && v.side === 0))) {
+          v.side = to;
+          l.vehicles.splice(l.vehicles.indexOf(v), 1); insertVehicle(l, v); // it may have overtaken some: line up again
+        }
+      }
+      const step = 1.2 * Math.min(1, v.speed / 10) * dt, d = laneOffset(v) - v.off;
+      v.off += Math.sign(d) * Math.min(Math.abs(d), step);
+      return d;
+    }
+
     /** Free distance to the vehicle in front, and its speed. */
     function leaderOf(v, out) {
       out.gap = Infinity; out.speed = 0; out.who = null;
+      inFront(v, out);
+      // Where a ramp or a second carriageway joins a highway, one after the other: whoever is nearer to the joint is in front of the rest.
+      let l = v.lane, d = l.length - v.s;
+      for (let k = 0; l.highway && v.route[k]?.highway && d < TAPER; l = v.route[k++], d += l.length) {
+        const n = v.route[k];
+        if (l.to.in.length > 1) for (const { m, root, far } of feeders(l.to)) if (root !== l) {
+          const second = l.ramp === root.ramp ? l.xz[0] > root.xz[0] : l.ramp; // of two at the same distance
+          for (const o of m.vehicles) {
+            const by = d - (far - o.s);
+            if (by < 0 || (by === 0 && !second) || !o.route.includes(n)) continue;
+            if (!l.ramp && !root.ramp ? v.side === joinSide(l) && o.side === joinSide(root) && v.side !== o.side : (l.lanes && v.side !== 1) || (root.lanes && o.side !== 1)) continue; // ramps join on the right
+            const gap = by - (o.type.length + v.type.length) / 2;
+            if (gap < out.gap) { out.gap = gap; out.speed = o.speed; out.who = o; }
+          }
+        }
+      }
+    }
+    /** Two carriageways become one: -1 for the left one, 1 for the right one, 0 where there is no such thing at the end of l. */
+    function joinSide(l) {
+      if (l.join !== undefined) return l.join;
+      const m = l.ramp || !l.highway ? null : l.to.in.find((o) => o !== l && o.highway && !o.ramp), back = m ? Math.min(20, l.length, m.length) : 0;
+      if (!m) return (l.join = 0);
+      const a = pointOnLane(l, l.length - back, 0), b = pointOnLane(m, m.length - back, 0);
+      return (l.join = (b.z - a.z) * a.dx - (b.x - a.x) * a.dz > 0 ? -1 : 1);
+    }
+    /** The highway lanes m that lead to a joint within TAPER, through its last lane root; far: metres from the start of m to the joint. */
+    function feeders(node) {
+      if (node.feeders) return node.feeders;
+      const list = node.in.filter((m) => m.highway).map((m) => ({ m, root: m, far: m.length }));
+      for (let i = 0; i < list.length && list.length < 24; i++) {
+        const { m, root, far } = list[i];
+        if (far < TAPER) for (const b of m.from.in) if (b.highway && !list.some((e) => e.m === b && e.root === root)) list.push({ m: b, root, far: far + b.length });
+      }
+      return (node.feeders = list);
+    }
+    function inFront(v, out) {
       const q = v.lane.vehicles;
       for (let i = q.indexOf(v) - 1; i >= 0; i--) {
         if (v.lane.wide && q[i].side !== v.side) continue;
@@ -333,7 +403,8 @@ export default {
       v.s += v.speed * dt;
       v.roll = (v.roll + (v.speed * dt) / v.type.wheel) % (Math.PI * 2);
       v.grow = Math.min(1, v.grow + dt * 2);
-      v.blink = blinker(v, toEnd) * (Math.floor(time * 3) % 2);
+      const slide = v.lane.highway ? changeLane(v, dt) : 0;
+      v.blink = (Math.abs(slide) > 0.4 ? Math.sign(slide) : blinker(v, toEnd)) * (Math.floor(time * 3) % 2);
       // Anything that hasn't moved for ages is gridlocked (not politely waiting for the bike).
       v.stuck = v.speed < 0.2 && !forBike ? v.stuck + dt : 0;
 
@@ -349,7 +420,7 @@ export default {
         if (!n) { removeVehicle(v); return; } // end of the network (map edge, tunnel mouth)
         for (const h of v.held) if (h.crossing === v.lane.to.crossing) h.entered = true;
         v.lane.vehicles.splice(v.lane.vehicles.indexOf(v), 1);
-        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; if (n.ramp) v.side = 1; /* joins in the right lane */ v.paused = false; v.wait = 0; v.stopDone = null;
+        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; if (n.ramp) v.side = 1; /* joins in the right lane */ if (!n.highway || !v.prev.highway) v.off = laneOffset(v); v.paused = false; v.wait = 0; v.stopDone = null;
         insertVehicle(n, v);
       }
     }
@@ -715,7 +786,7 @@ function* buildNetwork(segments, points) {
   const nodeAt = (p, i) => { // p: raw decimetre coordinates, exact at shared end points
     const k = p[i] * 1e6 + p[i + 1], x = p[i] / 10, z = -p[i + 1] / 10;
     let n = nodes.get(k);
-    if (!n) nodes.set(k, (n = { x, z, out: [], degree: 0, crossing: null }));
+    if (!n) nodes.set(k, (n = { x, z, out: [], in: [], degree: 0, crossing: null }));
     return n;
   };
   let count = 0;
@@ -743,7 +814,7 @@ function* buildNetwork(segments, points) {
   const laneGrid = new Grid(100);
   for (const l of lanes) {
     if (++count % 1000 === 0) yield;
-    l.from.out.push(l);
+    l.from.out.push(l); l.to.in.push(l);
     let minx = Infinity, minz = Infinity, maxx = -Infinity, maxz = -Infinity;
     for (let i = 0; i < l.xz.length; i += 2) {
       minx = Math.min(minx, l.xz[i]); maxx = Math.max(maxx, l.xz[i]);
@@ -821,12 +892,13 @@ function makeLane(g, xz, from, to) {
     cum[i / 2] = cum[i / 2 - 1] + Math.hypot(xz[i] - xz[i - 2], xz[i + 1] - xz[i - 1]);
   }
   const length = cum[n / 2 - 1], width = roadWidth(g.seg);
-  // Two lanes side by side, on a wider highway the outer two of three.
+  // Two lanes side by side; a wider highway has a third between them.
   const highway = isHighway(g.seg) && highwayLanes(g.seg), wide = !!highway || (g.oneway && width >= 10);
   return {
     xz, cum, from, to, cls, length, bridge: g.bridge, seg: g.seg, name: g.name, wide,
     offset: g.oneway ? 0 : Math.max(1.4, width / 4), shift: 0, // shift: see offsetAt
     laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width / 4 : 0, ramp: isRamp(g.seg), half: width / 2,
+    lanes: highway ? highway.lanes : 0, highway: g.c === 'motorway' || g.c === 'trunk', // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
     stopBack: null,                          // see stopLine
     startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),
@@ -949,13 +1021,13 @@ function stopLine(lane, laneGrid) {
     const comes = o.to.crossing === x, goes = o.from.crossing === x;
     if (o === lane || o === lane.reverse || !(comes || goes)) continue;
     for (const side of o.wide ? [-1, 1] : [0]) for (let d = 0; d <= Math.min(45, o.length); d += 1.5) {
-      pointOnLane(o, goes ? d : o.length - d, side, p);
+      pointOnLane(o, goes ? d : o.length - d, o.laneGap * side, p);
       others.push(p.x, p.z);
     }
   }
   const free = (d) => {
     for (const side of lane.wide ? [-1, 1] : [0]) for (const back of [0, 2.3, 4.6]) {
-      pointOnLane(lane, lane.length - d - back, side, p);
+      pointOnLane(lane, lane.length - d - back, lane.laneGap * side, p);
       for (let i = 0; i < others.length; i += 2) if (Math.hypot(others[i] - p.x, others[i + 1] - p.z) < 2.4) return false;
     }
     return true;
@@ -1034,7 +1106,7 @@ function pointAhead(v, d, out) {
   s -= v.lane.length;
   let lane = v.route[0] || v.lane;
   for (let i = 1; s > lane.length && i < v.route.length; i++) { s -= lane.length; lane = v.route[i]; }
-  pointOnLane(lane, Math.min(s, lane.length), v.side, E);
+  pointOnLane(lane, Math.min(s, lane.length), offsetOn(v, lane), E);
   out.x = E.x; out.z = E.z;
   return out;
 }
@@ -1068,8 +1140,8 @@ function offsetAt(lane, s) {
   return lane.offset + lane.shift * t * t * (3 - 2 * t);
 }
 
-/** Point at distance s along the lane, on the driving side. Also returns the direction (dx, dz). */
-function pointOnLane(lane, s, side, out = {}) {
+/** Point at distance s along the lane, `right` metres to the right of its middle, on the driving side. Also returns the direction (dx, dz). */
+function pointOnLane(lane, s, right, out = {}) {
   const { xz, cum } = lane;
   s = Math.max(0, Math.min(lane.length, s));
   let i = 0;
@@ -1087,12 +1159,20 @@ function pointOnLane(lane, s, side, out = {}) {
     dx = dx * (1 - w) + (ex / el) * w; dz = dz * (1 - w) + (ez / el) * w;
     const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
   }
-  const off = offsetAt(lane, s) + lane.laneGap * side; // to the right: Sweden drives on the right
+  const off = offsetAt(lane, s) + right; // to the right: Sweden drives on the right
   out.x = x - dz * off; out.z = z + dx * off; out.dx = dx; out.dz = dz;
   return out;
 }
 
 const P0 = {}, P1 = {}, P2 = {}, E = {};
+/** Where v should drive now, in metres to the right of the middle of its lane. The end of a ramp bends towards the lane it joins. */
+function laneOffset(v) {
+  const l = v.lane, n = v.route[0];
+  if (l.highway && l.ramp) return n?.lanes && l.length - v.s < TAPER ? n.laneGap : 0;
+  return l.laneGap * v.side;
+}
+/** Where v drives on l: on highways it glides from lane to lane, on city streets it keeps to one and turns with it. */
+const offsetOn = (v, l) => (l.highway && v.lane.highway ? v.off : l.laneGap * v.side);
 /** Point on the vehicle's path: its lane, with junctions rounded by a Bézier curve. */
 function pathPoint(v, s, out) {
   let a = null, b = null, d = 0; // d = signed distance from the node
@@ -1101,8 +1181,8 @@ function pathPoint(v, s, out) {
   if (a) {
     const r = Math.min(7, a.length * 0.45, b.length * 0.45);
     if (Math.abs(d) < r) {
-      pointOnLane(a, a.length - r, v.side, P0); pointOnLane(b, r, v.side, P2);
-      pointOnLane(a, a.length, v.side, P1); pointOnLane(b, 0, v.side, E);
+      pointOnLane(a, a.length - r, offsetOn(v, a), P0); pointOnLane(b, r, offsetOn(v, b), P2);
+      pointOnLane(a, a.length, offsetOn(v, a), P1); pointOnLane(b, 0, offsetOn(v, b), E);
       // Control point: where the two lane lines meet, or midway if they are nearly parallel.
       const cross = P1.dx * E.dz - P1.dz * E.dx;
       let cx = (P1.x + E.x) / 2, cz = (P1.z + E.z) / 2;
@@ -1115,10 +1195,10 @@ function pathPoint(v, s, out) {
       out.z = u * u * P0.z + 2 * u * t * cz + t * t * P2.z;
       return out;
     }
-    if (d > 0 && a === v.lane) { pointOnLane(b, d, v.side, E); out.x = E.x; out.z = E.z; return out; }
-    if (d < 0 && b === v.lane) { pointOnLane(a, a.length + d, v.side, E); out.x = E.x; out.z = E.z; return out; }
+    if (d > 0 && a === v.lane) { pointOnLane(b, d, offsetOn(v, b), E); out.x = E.x; out.z = E.z; return out; }
+    if (d < 0 && b === v.lane) { pointOnLane(a, a.length + d, offsetOn(v, a), E); out.x = E.x; out.z = E.z; return out; }
   }
-  pointOnLane(v.lane, s, v.side, E);
+  pointOnLane(v.lane, s, offsetOn(v, v.lane), E);
   // Past the end of the known path: carry on straight.
   const over = s < 0 ? s : Math.max(0, s - v.lane.length);
   out.x = E.x + E.dx * over; out.z = E.z + E.dz * over;
