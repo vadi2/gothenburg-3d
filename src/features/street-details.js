@@ -10,6 +10,7 @@ import { streetIndex, along, slice, MAJOR, CYCLE, CARS, M_MAJOR, M_RAIL, M_CUT, 
 import { ROAD_Y, CYCLE_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
+import { clearLens } from '../core/lens-fade.js';
 
 const TILE = 200;            // m
 const VIEW = 320;            // m, how far details are shown
@@ -349,9 +350,9 @@ function quad(out, a, b, c, d, nrm, col, uv) {
 // ---------- Instanced furniture.
 function* createProps(ctx, group, streets, crossings, points) {
   const { THREE } = ctx;
-  const lambert = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const glass = new THREE.MeshLambertMaterial({ color: '#bcd6dc', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
-  const glow = new THREE.MeshBasicMaterial();
+  const lambert = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const glass = clearLens(new THREE.MeshLambertMaterial({ color: '#bcd6dc', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }));
+  const glow = clearLens(new THREE.MeshBasicMaterial());
   const kinds = [];
   const kind = (geo, mat, items, shadow = true) => {
     if (!items.length) return null;
