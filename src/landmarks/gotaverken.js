@@ -29,7 +29,7 @@ function local(s, ring, e, n, deg) {
 
 /**
  * Walls and roof over an outline. The roof is made of strips [from, height, to, height] along axis 0 (u) or 1 (v).
- * `ribs`: colour of the corrugation; `band`: [below the eaves, thickness, colour]. Returns the walls for doors and windows.
+ * `ribs`: colour of the corrugation; `band`: [below the eaves, thickness, colour]. Returns the walls for doors and windows; `at(along, height, out)` is a point on one.
  */
 export function hall(s, p, axis, strips, { wall, ribs, step = 0.9, roof = ROOF, band, stripes = [] }) {
   const high = (x) => { const q = strips.find(([a, , b]) => x >= a - 0.01 && x <= b + 0.01) ?? strips[x < strips[0][0] ? 0 : strips.length - 1]; return q[1] + ((x - q[0]) / (q[2] - q[0])) * (q[3] - q[1]); };
@@ -55,7 +55,7 @@ export function hall(s, p, axis, strips, { wall, ribs, step = 0.9, roof = ROOF, 
       s.quad(at(t0, y0 + 0.06, 0.16), at(t1, y1 + 0.06, 0.16), at(t1, y1 + 0.06, -0.3), at(t0, y0 + 0.06, -0.3), SEAM);
       for (const [low, thick, k2] of stripes) s.quad(at(t0, low, 0.06), at(t1, low, 0.06), at(t1, low + thick, 0.06), at(t0, low + thick, 0.06), k2);
     }
-    walls.push({ l, face: (t0, t1, y0, y1, k, out = 0.09) => s.quad(at(t0, y0, out), at(t1, y0, out), at(t1, y1, out), at(t0, y1, out), k), top: (t) => top(t, l / 2) });
+    walls.push({ l, at, face: (t0, t1, y0, y1, k, out = 0.09) => s.quad(at(t0, y0, out), at(t1, y0, out), at(t1, y1, out), at(t0, y1, out), k), top: (t) => top(t, l / 2) });
   });
   strips.forEach(([x0, h0, x1, h1], i) => {
     const piece = clip(clip(p, (q) => q[axis] - x0), (q) => x1 - q[axis]);
