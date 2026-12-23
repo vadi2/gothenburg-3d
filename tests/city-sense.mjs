@@ -13,7 +13,7 @@ import { between } from '../src/features/elbow-room.js';
 import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense.mjs';
 
 const LIMITS = {
-  'thing inside another': 28, 'post in a guard rail': 71,
+  'thing inside another': 18, 'post in a guard rail': 12,
   'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 1, 'landmark without its building': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,

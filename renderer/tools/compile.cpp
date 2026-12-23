@@ -3,6 +3,7 @@
 // The game draws brick, windows, paving and glass in shader code. Here they become geometry and named materials instead.
 #include <unistd.h>
 #include "facade.h"
+#include "garland.h"
 #include "people.h"
 #include <sstream>
 #include "tree.h"
@@ -13,6 +14,7 @@
 #include <fstream>
 #include <functional>
 #include <map>
+#include <set>
 #include <nlohmann/json.hpp>
 using json = nlohmann::json;
 
@@ -79,11 +81,18 @@ int main(int argc, char** argv) {
     for (int turn = 0; turn < 6; turn++) { std::vector<float> old(bed); for (int z = 1; z + 1 < ch; z++) for (int x = 1; x + 1 < cw; x++) { size_t i = size_t(z) * size_t(cw) + size_t(x); if (sheet[i] > NONE || old[i] <= NONE) continue; float sum = 0; int n = 0; for (int b = -1; b < 2; b++) for (int a = -1; a < 2; a++) { float v = old[i + size_t(b * cw + a)]; if (v > NONE) { sum += v; n++; } } bed[i] = sum / float(n); } }
   }
   auto cellAt = [&](float px, float pz) { int x = int((px - bx0) / CELL), z = int((pz - bz0) / CELL); return x > 0 && z > 0 && x + 1 < cw && z + 1 < ch ? long(z) * cw + x : -1L; };
+  // The fine ground, piece by piece, and the points where one of them was cut in two: a neighbour that was not cut there gets the same point, or a crack opens between them.
+  struct Leaf { V3 p[3], n; uint16_t mat; }; std::vector<Leaf> leaves; std::set<std::pair<long, long>> joints; auto joint = [](V3 p) { return std::pair<long, long>{std::lround(p.x * 500), std::lround(p.z * 500)}; };
+  auto near = [&](V3 p) { long k = cellAt(p.x, p.z); return k < 0 ? 1e9f : far[size_t(k)]; };
+  auto settle = [&](V3 p) { long k = cellAt(p.x, p.z); if (k < 0) return p; size_t i = size_t(k); if (river[i] && sheet[i] <= NONE) { p.y -= 1.5f; return p; } if (sheet[i] > NONE) { float y = sheet[i]; for (int v : {-cw, -1, 1, cw}) { float w = sheet[size_t(k + v)]; if (w > NONE) y = std::min(y, w); } p.y = y - .05f; return p; }
+    float w = std::clamp((far[i] - 2) / 5, 0.f, 1.f); if (w < 1 && bed[i] > NONE) p.y = p.y * w + (bed[i] - .012f) * (1 - w); return p; };
   // Extras, one per line: "person <who> x z heading <pose 0-2 walk, 3 stands>" or "copy <mesh of the game> x z heading r g b [m/s]", heading in degrees from south to east;
   // "clear x z radius" takes away the game's own cars, trams and people there;
+  // "garland x z  x z up": spruce with lamps and a lit heart across the street, fastened that high;
   // "flood x z up  x z up  r g b half-angle": a floodlight, metres above the ground, aimed at a point; r g b is its power.
   struct Extra { std::string what; int who, pose; float x, z, turn; V3 tint; float speed; }; std::vector<Extra> extras; std::vector<std::array<float, 3>> clear; auto cleared = [&](float x, float z) { for (auto& c : clear) if (std::hypot(x - c[0], z - c[1]) < c[2]) return true; return false; };
-  if (opt.count("extras")) { std::ifstream f(opt["extras"]); std::string l; while (std::getline(f, l)) { std::istringstream in(l); std::string w; if (!(in >> w) || w[0] == '#') continue; Extra e{}; if (w == "clear") { std::array<float, 3> c{}; in >> c[0] >> c[1] >> c[2]; clear.push_back(c); continue; } if (w == "flood") { float q[10]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } V3 a{q[0], height(q[0], q[1]) + q[2], q[1]}, b{q[3], height(q[3], q[4]) + q[5], q[4]}, n = norm(b - a); const float r = .15f, k = 1 / (3.1416f * r * r); s.lights.push_back({{a.x, a.y, a.z}, r, {q[6] * k, q[7] * k, q[8] * k}, cosf(q[9] * 3.14159f / 180), {n.x, n.y, n.z}}); continue; } if (w == "person") in >> e.who >> e.x >> e.z >> e.turn >> e.pose; else in >> e.what >> e.x >> e.z >> e.turn >> e.tint.x >> e.tint.y >> e.tint.z; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } if (!(in >> e.speed)) e.speed = 0; e.turn *= 3.14159265f / 180; extras.push_back(e); } }
+  std::vector<std::array<V3, 2>> strings;
+  if (opt.count("extras")) { std::ifstream f(opt["extras"]); std::string l; while (std::getline(f, l)) { std::istringstream in(l); std::string w; if (!(in >> w) || w[0] == '#') continue; Extra e{}; if (w == "clear") { std::array<float, 3> c{}; in >> c[0] >> c[1] >> c[2]; clear.push_back(c); continue; } if (w == "flood") { float q[10]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } V3 a{q[0], height(q[0], q[1]) + q[2], q[1]}, b{q[3], height(q[3], q[4]) + q[5], q[4]}, n = norm(b - a); const float r = .15f, k = 1 / (3.1416f * r * r); s.lights.push_back({{a.x, a.y, a.z}, r, {q[6] * k, q[7] * k, q[8] * k}, cosf(q[9] * 3.14159f / 180), {n.x, n.y, n.z}}); continue; } if (w == "garland") { float q[5]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } const float y = height((q[0] + q[2]) / 2, (q[1] + q[3]) / 2) + q[4]; strings.push_back({V3{q[0], y, q[1]}, V3{q[2], y, q[3]}}); continue; } if (w == "person") in >> e.who >> e.x >> e.z >> e.turn >> e.pose; else in >> e.what >> e.x >> e.z >> e.turn >> e.tint.x >> e.tint.y >> e.tint.z; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } if (!(in >> e.speed)) e.speed = 0; e.turn *= 3.14159265f / 180; extras.push_back(e); } }
 
   // For films, --moving <seconds>: cars with a speed drive and everybody walking near the camera walks on, that long.
   const float MOVING = opt.count("moving") ? strtof(opt["moving"].c_str(), nullptr) : 0;
@@ -259,14 +268,11 @@ int main(int argc, char** argv) {
           uint16_t gm = pv ? street : mats("lawn", {.color = {.8f, .8f, .8f}, .rough = .95f, .layer = mats.layer("lawn"), .scale = 2.4f, .texMix = 1, .flags = F_WET});
           V3 a = q.point(pos(I[t * 3])), b = q.point(pos(I[t * 3 + 1])), c = q.point(pos(I[t * 3 + 2])), n = norm(q.dir(nor(I[t * 3]))); if (std::min({away(a), away(b), away(c)}) > MID) { plain(o, q, tint, t, gm, &g); return; }
           { Mat4 low = q; low.m[13] -= .45f; plain(o, low, tint, t, gm, &g); } // and once more deeper down, so that no crack shows the sky
-          auto near = [&](V3 p) { long k = cellAt(p.x, p.z); return k < 0 ? 1e9f : far[size_t(k)]; };
-          auto settle = [&](V3 p) { long k = cellAt(p.x, p.z); if (k < 0) return p; size_t i = size_t(k); if (river[i] && sheet[i] <= NONE) { p.y -= 1.5f; return p; } if (sheet[i] > NONE) { float y = sheet[i]; for (int v : {-cw, -1, 1, cw}) { float w = sheet[size_t(k + v)]; if (w > NONE) y = std::min(y, w); } p.y = y - .05f; return p; }
-            float w = std::clamp((far[i] - 2) / 5, 0.f, 1.f); if (w < 1 && bed[i] > NONE) p.y = p.y * w + (bed[i] - .012f) * (1 - w); return p; };
           std::function<void(V3, V3, V3)> split = [&](V3 a, V3 b, V3 c) { size_t on = 0, all = 0, wet = 0; cells(a, b, c, [&](size_t k, float) { all++; on += sheet[k] > NONE; wet += river[k]; }); if (all && wet == all && !on) return; float l[3] = {dot(b - a, b - a), dot(c - b, c - b), dot(a - c, a - c)}, top = std::max({l[0], l[1], l[2]}), side = std::sqrt(top); V3 mid = (a + b + c) * (1 / 3.f);
             if (all && on == all && near(a) + near(b) + near(c) == 0) { bool edge = false; for (V3 p : {a, b, c}) for (int d = 0; d < 4; d++) edge |= near(p + V3{d == 0 ? .5f : d == 1 ? -.5f : 0, 0, d == 2 ? .5f : d == 3 ? -.5f : 0}) > 0; if (!edge && away(mid) > 60) return; }
             const float want = away(mid) < 30 ? .6f : away(mid) < 60 ? 1.2f : 3.f, by = near(mid) - side; if (by > 7 || side < (all && on == all ? want * 2 : want) || (!on && by > .5f && side < 3)) {
-              V3 p[3] = {settle(a), settle(b), settle(c)}, m = norm(cross(p[1] - p[0], p[2] - p[0])), nn[3], w[3] = {g, g, g}; if (m.y < 0) m = m * -1.f; if (m.y < .8f) m = n; for (auto& x : nn) x = m;
-              o.tri(p, nn, w, near(mid) < 6 ? street : gm); return; }
+              leaves.push_back({{a, b, c}, n, near(mid) < 6 ? street : gm}); return; }
+            joints.insert(joint((l[0] == top ? a + b : l[1] == top ? b + c : c + a) * .5f));
             if (l[0] == top) { V3 m = (a + b) * .5f; split(a, m, c); split(m, b, c); } else if (l[1] == top) { V3 m = (b + c) * .5f; split(b, m, a); split(m, c, a); } else { V3 m = (c + a) * .5f; split(c, m, b); split(m, a, b); } };
           split(a, b, c); };
       } else {
@@ -320,7 +326,12 @@ int main(int argc, char** argv) {
     }
   }
 
+  { std::function<void(const Leaf&, int)> lay = [&](const Leaf& l, int deep) {
+      if (deep < 12) for (int k = 0; k < 3; k++) { V3 a = l.p[k], b = l.p[(k + 1) % 3], c = l.p[(k + 2) % 3], m = (a + b) * .5f; if (dot(b - a, b - a) < .01f || !joints.count(joint(m))) continue; lay({{a, m, c}, l.n, l.mat}, deep + 1); lay({{m, b, c}, l.n, l.mat}, deep + 1); return; }
+      V3 p[3] = {settle(l.p[0]), settle(l.p[1]), settle(l.p[2])}, m = norm(cross(p[1] - p[0], p[2] - p[0])), nn[3], w[3] = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}}; if (m.y < 0) m = m * -1.f; if (m.y < .8f) m = l.n; for (auto& x : nn) x = m; world.tri(p, nn, w, l.mat); };
+    for (auto& l : leaves) lay(l, 0); }
   tally("");
+  for (size_t i = 0; i < strings.size(); i++) garland(world, mats, s, strings[i][0], strings[i][1], uint32_t(i) + 7);
   // People, where the game has them, and those a file of extras puts before the camera: "person x z heading pose" (pose 0-2 walk, 3 stands).
   People folk; if (opt.count("people") && folk.open(opt["people"])) {
     std::map<int, std::vector<Instance>> in; std::vector<V3> taken; const float CROWD = opt.count("crowd") ? strtof(opt["crowd"].c_str(), nullptr) : 170;
