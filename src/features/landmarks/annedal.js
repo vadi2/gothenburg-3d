@@ -75,7 +75,7 @@ export function annedal(p, f, drop) {
   portal(p, f, cx + 0.5, cz - h, 0, -1, G(cx, cz - h - 1) + 0.65, 2.3, 3.7, drop, 0.45);
 
   // Round stair turret on the corner of the tower.
-  { const X = -20.9, Z = -15.4, T = 17, ring = Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2; return [X + Math.cos(a) * 1.75, Z + Math.sin(a) * 1.75]; }), foot = G(X, Z - 1.8);
+  { const X = -21.9, Z = -16.3, T = 17, ring = Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2; return [X + Math.cos(a) * 1.75, Z + Math.sin(a) * 1.75]; }), foot = G(X, Z - 1.8);
     f.walls(ring, -drop, T, RED); f.band(ring, -drop, foot + 2.2, 0.2, ROCK); f.band(ring, foot + 2.2, foot + 2.4, 0.12, STONE);
     for (const y of [5.6, 13]) f.band(ring, y, y + 0.25, 0.12, y > 9 ? STONE : RED_DARK); f.band(ring, T - 0.9, T - 0.65, 0.1, RED_DARK); f.band(ring, T - 0.3, T, 0.28, STONE);
     edges(ring).forEach((e, i) => { if (e.n[0] > 0.3 || e.n[1] > 0.3 || i % 2) return; f.window(...mid(e), ...e.n, 1.6 + ((i * 1.1) % 4.4), 0.32, 1.3, { arch: true, frame: STONE, fw: 0.09, bars: [0, 0], lit: 1, depth: 0.16 }); f.window(...mid(e), ...e.n, 14.2, 0.32, 1.3, { arch: true, frame: STONE, fw: 0.09, bars: [0, 0], lit: 1, depth: 0.16 }); });
