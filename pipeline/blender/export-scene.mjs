@@ -6,38 +6,14 @@
 //
 // out.bin: uint32 number of triangles, then per triangle 9 floats (three corners, x y z in metres), 3 floats (mean
 // colour, linear) and 1 float: 1 for a sheet that is seen from both sides, such as an awning, else 0.
-import { spawn, execSync } from 'node:child_process';
 import { closeSync, openSync, writeSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { hurry, paceFrames, startUndrawn } from '../../tests/lib/frames.mjs';
+import { inGame, settled } from './game.mjs';
 
 const [file, ...numbers] = process.argv.slice(2), [x0, z0, x1, z1, margin = 60] = numbers.map(Number);
 if (!file || !(x1 > x0) || !(z1 > z0)) { console.error('Usage: export-scene.mjs out.bin x0 z0 x1 z1 [margin]'); process.exit(2); }
 
-let pw;
-try { pw = await import('playwright'); } catch { pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'); }
-const port = 7000 + Math.floor(Math.random() * 1000);
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
-await new Promise((r, j) => { server.stdout.on('data', (d) => String(d).includes(String(port)) && r()); server.on('exit', (c) => j(new Error(`vite preview exited ${c}`))); });
-const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-let failed = 0;
-try {
-  const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
-  page.on('pageerror', (e) => console.error(String(e)));
-  await paceFrames(page);
-  await startUndrawn(page);
-  const x = (x0 + x1) / 2, z = (z0 + z1) / 2;
-  await page.goto(`http://localhost:${port}/?ride&x=${x}&z=${z}&t=13&quality=standard`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
-  await hurry(page, true);
-  // Kerbs, trim and the like are built while one rides: wait until the scene has stopped growing.
-  for (let calm = 0, last = '', i = 0; calm < 4 && i < 150; i++) {
-    await page.waitForTimeout(700);
-    const now = await page.evaluate(() => { const { scene, stats } = window.__game.ctx; let n = 0; scene.traverse(() => n++); return `${n}/${stats.later?.waiting ?? 0}`; });
-    calm = now === last && now.endsWith('/0') ? calm + 1 : 0;
-    last = now;
-  }
-
+await inGame(`x=${(x0 + x1) / 2}&z=${(z0 + z1) / 2}&t=13`, 320, 180, async (page) => {
+  await settled(page); // kerbs, trim and the like are built while one rides
   const out = openSync(file, 'w');
   writeSync(out, Buffer.alloc(4));
   let bytes = 4;
@@ -96,8 +72,5 @@ try {
   writeSync(out, head, 0, 4, 0);
   closeSync(out);
   console.log(`${file}: ${triangles} triangles, ${(bytes / 1e6).toFixed(1)} MB`, JSON.stringify(found));
-  if (!found.buildings) { console.error('No houses in it: is the box right?'); failed = 1; }
-} catch (e) { console.error(e); failed = 1; }
-await browser.close();
-server.kill();
-process.exit(failed);
+  if (!found.buildings) throw new Error('No houses in it: is the box right?');
+});

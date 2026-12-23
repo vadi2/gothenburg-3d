@@ -10,6 +10,9 @@ const DIRECTIONS = 16, STEPS = [0.7, 1.5, 2.5, 3.5, 5, 6.5, 8, 10, 12.5, 15.5, 1
 export const REACH = 50;
 const WALL = 0.36, GROUND = 0.3; // part of the light that an average facade and paving send back
 
+// Deep inside a house one only gets to be in a gateway, whose colours are already as dark as such a place is: the even light.
+const INSIDE = [0.45 * 255, 128, 0.6 * 255, 128];
+
 /** Light on an upright surface from the part of the view above the angle with this tangent, for one direction. 0.5: from the horizon up. */
 const above = (t) => (Math.PI / 2 - Math.atan(t) - t / (1 + t * t)) / Math.PI;
 
@@ -24,7 +27,6 @@ export const SCALE = { sky: 1, sun: 3 };
 export function solve({ heights: H, ground: G, width, depth, grid, sun }) {
   const { nx, ny, nz, cell, high, base } = grid, cells = nx * ny * nz;
   const shade = shadeTops(H, width, depth, sun);
-  const low = 0.13; // inside a house, where one only gets to be in a gateway: open at both ends, so not black
   const seen = new Float32Array(cells * 6), back = new Float32Array(cells * 6), solid = new Uint8Array(cells);
   const at = (x, z) => Math.min(depth - 1, Math.max(0, z | 0)) * width + Math.min(width - 1, Math.max(0, x | 0));
   const dirs = Array.from({ length: DIRECTIONS }, (_, i) => { const a = ((i + 0.5) * 2 * Math.PI) / DIRECTIONS; return [Math.cos(a), Math.sin(a)]; });
@@ -96,7 +98,7 @@ export function solve({ heights: H, ground: G, width, depth, grid, sun }) {
   spread(s6, b6, solid, nx, ny, nz);
   for (let c = 0; c < cells; c++) {
     const o = c * 6;
-    if (solid[c] === 1) { sky.set([low * 255, 128, 128, 128], c * 4); sunBack.set([0, 128, 128, 128], c * 4); continue; }
+    if (solid[c] === 1) { sky.set(INSIDE, c * 4); sunBack.set([0, 128, 128, 128], c * 4); continue; }
     pack(s6, o, SCALE.sky, sky, c * 4); pack(b6, o, SCALE.sun, sunBack, c * 4);
   }
   return { sky, sun: sunBack };

@@ -16,8 +16,10 @@ import { REACH, SCALE } from '../core/street-light.js';
 
 const SIDE = 256, CELL = 2, LEVELS = 22; // m, m (all three ways), cells
 const BELOW = 12;                        // m under the ground at the middle that the grid begins
-const FADE = 24;                         // m, from the edge of the grid inwards
-const AGAIN = 40;                        // m from the middle after which the next grid is made
+const AGAIN = 24;                        // m from the middle after which the next grid is made
+// m from the rider between which it fades, well inside the grid. So nothing changes at the moment the next grid takes over:
+// the cells of all grids lie in the same places.
+const FADE = [50, 90];
 const HIGH = [60, 110];                  // m above the ground between which it fades: from up there one sees far beyond the grid
 const NIGHT = 0.3;                       // how much of it counts at night: then the even light stands for lamps and windows low down, not for the sky
 // Eyes and cameras open up in a narrow street. OPEN: the even part under an open sky; below that, part of what is missing is given back.
@@ -52,7 +54,8 @@ THREE.ShaderChunk.lights_pars_begin += `
     vec3 n = normal * mat3( viewMatrix ); // into world space
     vec3 at = position * mat3( viewMatrix ) + cameraPosition + n * 0.6 - streetFrom.xyz;
     vec2 edge = min( at.xz, ${SIDE.toFixed(1)} - at.xz );
-    float inside = streetFrom.w * clamp( min( edge.x, edge.y ) / ${FADE.toFixed(1)}, 0.0, 1.0 ) * clamp( at.y * 0.25 + 1.0, 0.0, 1.0 );
+    float inside = streetFrom.w * ( 1.0 - smoothstep( ${FADE[0].toFixed(1)}, ${FADE[1].toFixed(1)}, distance( at.xz + streetFrom.xz, cameraPosition.xz ) ) )
+      * clamp( min( edge.x, edge.y ), 0.0, 1.0 ) * clamp( at.y * 0.25 + 1.0, 0.0, 1.0 );
     if ( inside <= 0.0 ) return even;
     at = at.xzy / vec3( ${SIDE.toFixed(1)}, ${SIDE.toFixed(1)}, ${(LEVELS * CELL).toFixed(1)} );
     vec4 sky = textureLod( streetSky, at, 0.0 );
@@ -81,8 +84,8 @@ export default {
         busy = false;
         fill(skyMap, data.sky); fill(sunMap, data.back);
         from.x = next.x; from.y = next.base; from.z = next.z;
-        ctx.stats.streetLight = { solved: id, ms: Math.round(performance.now() - next.began) };
-        if (use < 0) use = 0; // from now on it fades in
+        ctx.stats.streetLight = { solved: id, ms: Math.round(performance.now() - next.began), held: next.held };
+        if (use < 0 || next.jumped) use = 0; // from now on it fades in
       };
       use = -1;
       ctx.sky.onChange(() => { dark = true; wait = 0.3; }); // once the time slider rests
@@ -98,11 +101,13 @@ export default {
         if (!far && !(dark && (wait -= dt) <= 0)) return;
         busy = true; dark = false;
         const { x: sx, y: sy, z: sz } = direction(), began = performance.now();
-        if (!far) { next = { ...next, began }; worker.postMessage({ id: ++id, sun: { x: sx, y: sy, z: sz } }); return; }
+        if (!far) { next = { ...next, began, jumped: false }; worker.postMessage({ id: ++id, sun: { x: sx, y: sy, z: sz } }); return; }
+        const jumped = Math.hypot(x - centre.x, z - centre.y) > SIDE / 2; // a street clicked on the map
         centre.set(x, z);
         const snap = (v) => Math.round(v / CELL) * CELL;
-        next = { x: snap(x - SIDE / 2), z: snap(z - SIDE / 2), base: snap(ctx.heightAt(x, z) - BELOW), began };
-        map(next.x - REACH, next.z - REACH).then(({ heights, ground }) => {
+        next = { x: snap(x - SIDE / 2), z: snap(z - SIDE / 2), base: snap(ctx.heightAt(x, z) - BELOW), began, jumped };
+        map(next.x - REACH, next.z - REACH).then(({ heights, ground, held }) => {
+          next.held = held;
           const n = SIDE / CELL, size = SIDE + 2 * REACH;
           worker.postMessage({
             id: ++id, sun: { x: sx, y: sy, z: sz }, heights, ground, width: size, depth: size,
@@ -134,7 +139,9 @@ function heightMap(ctx) {
   });
   const solid = (m) => m.isMesh && !m.isInstancedMesh && !m.geometry.isInstancedBufferGeometry && [m.material].flat().every((k) => !k.transparent && !k.isShaderMaterial && !k.isMeshBasicMaterial);
   const old = new THREE.Color();
+  let held = 0; // ms that the game had to wait
   const look = async (roots, x, z) => {
+    let began = performance.now();
     const view = new THREE.Scene();
     view.matrixWorldAutoUpdate = false;
     for (const root of roots) root.traverse((o) => {
@@ -154,16 +161,21 @@ function heightMap(ctx) {
     renderer.setRenderTarget(before);
     renderer.setClearColor(old, alpha);
     const px = new Uint8Array(size * size * 4), out = new Float32Array(size * size);
-    await renderer.readRenderTargetPixelsAsync(target, 0, 0, size, size, px);
+    const read = renderer.readRenderTargetPixelsAsync(target, 0, 0, size, size, px);
+    held += performance.now() - began;
+    await read;
+    began = performance.now();
     for (let row = 0, q = 0; row < size; row++) for (let o = (size - 1 - row) * size * 4, i = 0; i < size; i++, q++, o += 4) {
       out[q] = px[o + 3] ? ((px[o] + px[o + 1] / 255) / 255) * RANGE + LOW : 0; // nothing there: water and open country, at about 0
     }
+    held += performance.now() - began;
     return out;
   };
   return async (x, z) => {
+    held = 0;
     const ground = await look(scene.children.filter((o) => o.name === 'terrain'), x, z);
     const heights = await look(scene.children.filter((o) => o.name === 'buildings' || /^landmarks-(buildings|city)/.test(o.name)), x, z);
     for (let q = 0; q < heights.length; q++) heights[q] = Math.max(heights[q], ground[q]);
-    return { heights, ground };
+    return { heights, ground, held };
   };
 }
