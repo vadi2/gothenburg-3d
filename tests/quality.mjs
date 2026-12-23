@@ -4,7 +4,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { paceFrames, screenshot } from './lib/frames.mjs';
+import { drawing, paceFrames, screenshot } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -94,6 +94,7 @@ check('draws at a higher resolution', await ratio() === 2);
 await page.waitForSelector('#slow-ui', { timeout: 90_000 });
 check('asks when it stays choppy, without lowering the resolution', await ratio() === 2);
 await screenshot(page, { path: `${out}/cinematic-slow.png`, timeout: 120_000 });
+await drawing(page, false); // seconds per frame would also delay the answer to a click
 await page.click('#slow-ui button:last-of-type');
 check('keeps Cinematic when told to', await page.locator('#slow-ui').count() === 0 && (await state()).quality === 'cinematic');
 check('no errors', !errors.length && !d.errors.length, [...errors, ...d.errors].join('\n'));
