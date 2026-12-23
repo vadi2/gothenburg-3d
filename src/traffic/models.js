@@ -8,6 +8,8 @@
 // see-through glass; the others are the same shape with fewer triangles and dark panes. `plain` ones, for far away, also
 // leave out what is a pixel or two there: wheel housings, trim, plates, mirrors, rims.
 
+import { lensPlace } from '../features/cars/lamps.js';
+
 /** What a vertex belongs to; the shader in features/traffic.js treats these differently. FIXED keeps its own colour. */
 export const PART = {
   FIXED: 0, PAINTED: 1, BRAKE_LIGHT: 2, WHEEL: 3, BLINK_RIGHT: 4, BLINK_LEFT: 5, HEADLIGHT: 6, LIT: 7, STEERED_WHEEL: 8,
@@ -60,11 +62,18 @@ export class Mesher {
       const l = (Math.hypot(...n) || 1) * (inside ? -1 : 1);
       n[0] /= l; n[1] /= l; n[2] /= l;
     });
+    let place = null; // on a lens: where in it, see cars/lamps.js
     for (const s of mirror ? [1, -1] : [1]) for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) {
       const l = typeof look === 'function' ? look(i, j, s) : look;
       if (!l) continue;
       const first = this.pos.length / 3, turn = (s < 0) !== inside;
-      for (const k of [id(i, j), id(i + 1, j), id(i + 1, j + 1), id(i, j + 1)]) this.vertex([s * pts[k][0], pts[k][1], pts[k][2]], [s * nrm[k][0], nrm[k][1], nrm[k][2]], l);
+      const lens = l[1] === P.HEADLIGHT && (place ??= lensPlace(pts, ni, nj)), was = this.centre;
+      for (const [u, v] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]) {
+        const k = id(u, v);
+        if (lens) this.centre = lens(u, v);
+        this.vertex([s * pts[k][0], pts[k][1], pts[k][2]], [s * nrm[k][0], nrm[k][1], nrm[k][2]], l);
+      }
+      this.centre = was;
       this.index.push(...(turn ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]).map((k) => first + k));
     }
     return this;

@@ -1,0 +1,16 @@
+partdown 2
+part "Window casing" {
+  material "Pine" (density: 0.0005 g/mm3)
+  color "#cfc4b4"
+  made by saw then glue
+  param w: length = 1040 in 700..1400 "Width of the opening"
+  param h: length = 1500 in 900..2200 "Height of the opening"
+  param board: length = 130 in 90..180 "Width of the boards around it"
+  // Boards around the opening, with a raised bead along the outer edge. The wall is the plane y = 0, the opening stands on z = 0.
+  sketch frame_plan on xz { ring = rect(w + 2 * board, h + board, center: [0, (h + board) / 2]) - rect(w, h, center: [0, h / 2]) }
+  boards = extrude(frame_plan, 32)
+  sketch bead_plan on xz { bead = rect(w + 2 * board, h + board, center: [0, (h + board) / 2]) - rect(w + 2 * board - 56, h + board - 28, center: [0, (h + board - 28) / 2]) }
+  bead = extrude(bead_plan, 52)
+  soft = fillet(edges(bead.end, bead.sides), 9)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
