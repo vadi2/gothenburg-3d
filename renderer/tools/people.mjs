@@ -48,19 +48,21 @@ PEOPLE.forEach(([path, kind, umbrella], n) => {
   // Winter clothes (winter.mjs): how much a corner follows certain bones decides what they cover.
   const bones = mesh.skeleton.bones.map((b) => b.name), si = g.attributes.skinIndex, sw = g.attributes.skinWeight, known = new Map();
   const share = (v, re) => { let a = known.get(re.source); if (!a) known.set(re.source, a = first.map((i) => { let w = 0; for (let k = 0; k < 4; k++) if (re.test(bones[si.getComponent(i, k)])) w += sw.getComponent(i, k); return w; })); return a[v]; };
-  const plan = tailor(WINTER[name], first.length, index, parts, share, (v) => new T.Vector3().fromBufferAttribute(g.attributes.position, first[v]).toArray(), (v) => [g.attributes.uv.getX(first[v]), g.attributes.uv.getY(first[v])]);
+  const mixer = new T.AnimationMixer(root), bare = Uint8Array.from(parts);
+  const make = (wear, umbrella, settle) => { // the same person in winter clothes, or (wear undefined) as they sit in a café
+  const parts = Uint8Array.from(bare), plan = tailor(wear, first.length, index, parts, share, (v) => new T.Vector3().fromBufferAttribute(g.attributes.position, first[v]).toArray(), (v) => [g.attributes.uv.getX(first[v]), g.attributes.uv.getY(first[v])]);
   plan.head = first.map((i) => part[i] === 1);   // the skull; hair under a hat is left out
-  if (WINTER[name]?.hat) { const top = Math.max(...first.map((i) => part[i] === 1 ? g.attributes.position.getY(i) : -1e9)); for (let t = 0; t < parts.length; t++) if (parts[t] === 2 && [0, 1, 2].every((c) => g.attributes.position.getY(first[index[t * 3 + c]]) > top - 10)) plan.drop.add(t); }
+  if (wear?.hat) { const top = Math.max(...first.map((i) => part[i] === 1 ? g.attributes.position.getY(i) : -1e9)); for (let t = 0; t < parts.length; t++) if (parts[t] === 2 && [0, 1, 2].every((c) => g.attributes.position.getY(first[index[t * 3 + c]]) > top - 10)) plan.drop.add(t); }
   // Gloves: the hands' own skin, a little thicker, in cloth or leather.
-  const hand = (v) => part[first[v]] ? 0 : share(v, /Hand|Finger/), gloved = first.map((_, v) => hand(v));
+  const hand = (v) => part[first[v]] ? 0 : share(v, /Hand|Finger/), gloved = first.map((_, v) => wear ? hand(v) : 0);
   for (let t = 0; t < parts.length; t++) if (!parts[t] && [0, 1, 2].every((c) => gloved[index[t * 3 + c]] > 0.5)) parts[t] = PARTS.glove;
   const person = { name, code: names[0].split('_')[0], umbrella, poses: [] }; let sewn = 0;
-  const mixer = new T.AnimationMixer(root), walk = CLIPS[kind].walk[n % 5], stand = CLIPS[kind].stand;
+  const walk = CLIPS[kind].walk[n % 5], stand = CLIPS[kind].stand;
   const poses = [['walk', walk, 0.1], ['walk', walk, 0.4], ['walk', CLIPS[kind].walk[(n + 2) % 5], 0.75], umbrella ? ['stand', stand[n % 2], 0.4] : ['stand', stand[(n * 3 + 1) % 5], 0.45]];
   // A whole step cycle as well, for films: PHASES moments of the walk, on the spot but for the small ways the body runs ahead of its average.
   const cycle = clip(walk), hipsAt = (t) => { mixer.stopAllAction(); mixer.clipAction(cycle).reset().play(); mixer.setTime(Math.min(t, cycle.duration - 1e-4)); return root.getObjectByName('Bip01').position.clone(); };
   { const a = hipsAt(0); hipsAt.x0 = a.x; hipsAt.z0 = a.z; const b = hipsAt(cycle.duration); person.cycle = { seconds: cycle.duration, metres: a.distanceTo(b) / 100 }; }
-  for (let k = 0; k < PHASES; k++) poses.push(['cycle', walk, k / PHASES]);
+  if (settle) poses.splice(0, 4, ['stand', stand[2], (n % 5) / 5], ['stand', stand[3], (n % 4) / 4]); else for (let k = 0; k < PHASES; k++) poses.push(['cycle', walk, k / PHASES]);
   poses.push(['sit', CLIPS[kind].stand[0], 0.3]); // on a seat 44 cm high, hands in the lap
   for (const [what, name2, when] of poses) {
     mixer.stopAllAction(); const c = clip(name2); mixer.clipAction(c).reset().play(); mixer.setTime(c.duration * when);
@@ -99,6 +101,9 @@ PEOPLE.forEach(([path, kind, umbrella], n) => {
     if (P.some(Number.isNaN) || Q.some(Number.isNaN)) throw new Error(`${name}: not a number in ${name2}`);
     person.poses.push({ what, clip: name2, hold, position: put(P), normal: put(Q) });
   }
+  return person; };
+  const person = make(WINTER[name], umbrella, false), { vertices, triangles, uv, index: corners, parts: kinds, poses } = make(undefined, 0, true);
+  person.indoor = { vertices, triangles, uv, index: corners, parts: kinds, poses };
   list.push(person); console.log(`${name}: ${person.vertices} vertices, ${person.triangles} triangles, ${person.poses.length} poses`);
 });
 mkdirSync(to, { recursive: true }); writeFileSync(`${to}/people.bin`, Buffer.concat(bin)); writeFileSync(`${to}/people.json`, JSON.stringify(list));
