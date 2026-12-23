@@ -9,6 +9,7 @@
 const CELL = 8;                           // hashed grid of 8 m cells
 const MARGIN = 0.5;                       // m; the largest disc that may be asked about
 const HEADROOM = 2.5;                     // m; a bike this far above or below passes, e.g. on a bridge
+const SLICE = 8192;                       // bars per step
 const TRUNK = [0.24, 0.16, 0.2];          // m, per species, as drawn by trees.js
 
 export default {
@@ -16,14 +17,20 @@ export default {
   order: 1, // only registers an updater; the lists arrive after boot
   init(ctx) {
     const lists = [], ms = (ctx.stats.postsMs = {});
-    let trees = false, docks = false, taken = 0;
+    let trees = false, docks = false, taken = 0, work = null, spent = 0;
     ctx.onUpdate(() => {
       if (!trees && ctx.trees) { trees = true; ctx.posts.push({ kind: 'tree', items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }); }
       if (!docks && ctx.bikeShare) { docks = true; ctx.posts.push(dockRows(ctx.bikeShare)); }
-      if (taken === ctx.posts.length) return;
-      const t0 = performance.now(), { kind, items, parts, onDeck } = ctx.posts[taken++]; // one list per frame
-      lists.push(Object.assign(index(kind, items, parts), { onDeck: onDeck && nearestHeight(items) }));
-      ms[kind] = Math.round(performance.now() - t0);
+      if (!work && taken === ctx.posts.length) return;
+      const { kind, items, parts, onDeck } = ctx.posts[work ? taken - 1 : taken++]; // one list at a time
+      work ??= index(kind, items, parts);
+      let step;
+      const t0 = performance.now(), finished = ctx.spare(() => (step = work.next()).done);
+      spent += performance.now() - t0;
+      if (!finished) return;
+      lists.push(Object.assign(step.value, { onDeck: onDeck && nearestHeight(items) }));
+      ms[kind] = Math.round(spent); // set only now: others wait for it
+      work = null; spent = 0;
     });
 
     ctx.postAt = (x, z, r, dx, dz, y) => {
@@ -54,10 +61,12 @@ function dockRows({ stations, halfLen }) {
   };
 }
 
-/** Counting sort into flat arrays: 60,000 trees in about 20 ms, once, and without keeping an object each. */
-function index(kind, items, parts) {
+/** Counting sort into flat arrays: 117,000 trees in about 40 ms, in slices, and without keeping an object each. */
+function* index(kind, items, parts) {
   const bars = []; // ax, az, bx, bz, r
+  let turn = 0;
   for (const it of items) {
+    if (++turn % SLICE === 0) yield;
     const s = Math.sin(it.rot || 0), c = Math.cos(it.rot || 0);
     for (const [ax, az, bx, bz, r] of typeof parts === 'function' ? parts(it) : parts) {
       bars.push(it.x + ax * c + az * s, it.z - ax * s + az * c, it.x + bx * c + bz * s, it.z - bx * s + bz * c, r);
@@ -73,10 +82,10 @@ function index(kind, items, parts) {
     }
   };
   const start = new Uint32Array(size + 1);
-  for (let i = 0; i < 5 * n; i += 5) eachCell(i, (c) => { start[c + 1]++; });
+  for (let i = 0; i < 5 * n; i += 5) { if (i % (5 * SLICE) === 0) yield; eachCell(i, (c) => { start[c + 1]++; }); }
   for (let c = 0; c < size; c++) start[c + 1] += start[c];
   const next = start.slice(), flat = new Float32Array(start[size] * 5);
-  for (let i = 0; i < 5 * n; i += 5) eachCell(i, (c) => { const o = 5 * next[c]++; for (let k = 0; k < 5; k++) flat[o + k] = bars[i + k]; });
+  for (let i = 0; i < 5 * n; i += 5) { if (i % (5 * SLICE) === 0) yield; eachCell(i, (c) => { const o = 5 * next[c]++; for (let k = 0; k < 5; k++) flat[o + k] = bars[i + k]; }); }
 
   return (x, z, r, dx, dz) => {
     const c = cellOf(Math.floor(x / CELL), Math.floor(z / CELL));
