@@ -1135,7 +1135,9 @@ function feskekorka(s, ring, ground) {
         }
       }
       finial(u, d * (OUT - 0.05), GABLE, 0.95);
-      s.poly([P(-half, 0.3, 0), P(half, 0.3, 0), P(half, foot - 0.1, 0), P(0, GABLE - 0.12, 0), P(-half, foot - 0.1, 0)], BRICK);
+      // In the valleys the wall reaches up to the big roof, which is higher here than at its edge.
+      const top = roof(W) - 0.03, at = (GABLE - 0.12 - top) / steep;
+      s.poly([P(-half, 0.3, 0), P(half, 0.3, 0), P(half, top, 0), P(at, top, 0), P(0, GABLE - 0.12, 0), P(-at, top, 0), P(-half, top, 0)], BRICK);
     }
     for (let i = 0; i <= BAYS; i++) { // rainwater from the valleys
       const u = Math.max(-L + 0.15, Math.min(L - 0.15, -L + i * bay));
