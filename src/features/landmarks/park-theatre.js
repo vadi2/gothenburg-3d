@@ -3,7 +3,7 @@
 // The outline follows the map, where each dome has its own bulge. Shapes, heights and colours are read off an aerial photo and a
 // street photo in the city's Korsvägen report of 2013 (reference only); walls, windows, terrace and stage house are guesses.
 import { C, paint } from '../../core/landmark-kit.js';
-import { edges, wall, beam, LIT, ROOM, UNLIT } from './facade.js';
+import { edges, beam, LIT, ROOM, UNLIT } from './facade.js';
 import { slidingDoors } from './glass-doors.js';
 
 const CREAM = paint('#dcd7cb', 'ochre'), WHITE = paint('#e8e6e0', 'ochre'), SHELL = paint('#b9c3be', 'copper'), MINT = paint('#a3c0b5', 'copper'), PINK = paint('#c9a6a2', 'ochre'), FLAT = paint('#a3a5a2', 'roofing'), METAL = paint('#d0d3d2', 0), PAVING = paint('#a8a49b', 'paving');
@@ -27,6 +27,7 @@ function shell(p, f, { x, z, r, foot, rise }, ribs, { hex, rib = WHITE, deep = 0
     for (let i = 0; i < steps; i++) {
       const m = at(i + 0.5, 1, 0), c = [m[0] - x, m[1] - foot, m[2] - z], a = (k / ribs) * Math.PI * 2, s = [-Math.sin(a), 0, Math.cos(a)];
       f.quad(rib, at(i, deep, -1), at(i, deep, 1), at(i + 1, deep, 1), at(i + 1, deep, -1), c);
+      if (deep < 0.3) continue; // thin ribs: the sides never show
       f.quad(rib, at(i, -0.05, 1), at(i, deep, 1), at(i + 1, deep, 1), at(i + 1, -0.05, 1), s);
       f.quad(rib, at(i, -0.05, -1), at(i, deep, -1), at(i + 1, deep, -1), at(i + 1, -0.05, -1), s.map((v) => -v));
     }
@@ -34,6 +35,8 @@ function shell(p, f, { x, z, r, foot, rise }, ribs, { hex, rib = WHITE, deep = 0
   }
 }
 const circle = (x, z, r, n) => Array.from({ length: n }, (_, i) => { const a = ((i + 0.5) / n) * Math.PI * 2; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; });
+/** One flat face `d` in front of the wall point c. */
+const pane = (f, [x, z], [nx, nz], w, y0, y1, d, hex) => { const at = (u, y) => [x + nx * d - nz * u, y, z + nz * d + nx * u]; f.quad(hex, at(-w / 2, y0), at(w / 2, y0), at(w / 2, y1), at(-w / 2, y1), [nx, 0, nz]); };
 const finial = (p, x, y, z, s) => { p.lathe([[0.3 * s, 0], [0.12 * s, 0.25 * s], [0.34 * s, 0.6 * s], [0.12 * s, 0.95 * s], [0.03, 2 * s]], 8, WHITE, x, y, z); };
 
 function theatre(p, f, drop) {
@@ -51,8 +54,8 @@ function theatre(p, f, drop) {
     for (let k = 0; k < n; k++) {
       const c = q((k + 0.5) / n), glass = i < 13;
       f.block(...c, ...e.n, w + 0.2, 0.7, 3.75, 0.05, WHITE);
-      f.block(...c, ...e.n, w, 0.8, 3.65, 0.06, glass ? [LIT, ROOM, UNLIT][(i * 3 + k) % 3] : PINK);
-      if (glass) { f.block(...c, ...e.n, 0.05, 0.8, 3.65, 0.09, WHITE); for (const y of [1.75, 2.7]) f.block(...c, ...e.n, w, y, y + 0.05, 0.09, WHITE); }
+      pane(f, c, e.n, w, 0.8, 3.65, 0.06, glass ? [LIT, ROOM, UNLIT][(i * 3 + k) % 3] : PINK);
+      if (glass) { pane(f, c, e.n, 0.05, 0.8, 3.65, 0.08, WHITE); for (const y of [1.75, 2.7]) pane(f, c, e.n, w, y, y + 0.05, 0.08, WHITE); }
     }
   });
   // The hall: a drum above the flat roof, then the shell. Its ribs run out over the edge.
@@ -70,13 +73,13 @@ function theatre(p, f, drop) {
   edges(TERRACE).forEach((e, i) => {
     if (i === 4 || i === 5) return; // along the house
     const n = Math.max(2, Math.round(e.len / 0.42)), q = (t) => [e.a[0] + (e.b[0] - e.a[0]) * t - e.n[0] * 0.2, e.a[1] + (e.b[1] - e.a[1]) * t - e.n[1] * 0.2];
-    for (let k = 0; k < n; k++) { const [x, z] = q(k / n); p.limb([x, LOW, z], [x, LOW + 0.85, z], k ? 0.05 : 0.13, k ? 0.05 : 0.13, WHITE, k ? 5 : 8); }
+    for (let k = 0; k < n; k++) { const [x, z] = q(k / n); p.limb([x, LOW, z], [x, LOW + 0.85, z], k ? 0.05 : 0.13, k ? 0.05 : 0.13, WHITE, k ? 4 : 8); }
     const [a, b] = [q(0), q(1)]; beam(p, [a[0], LOW + 0.88, a[1]], [b[0], LOW + 0.88, b[1]], 0.15, WHITE); beam(p, [a[0], LOW + 0.08, a[1]], [b[0], LOW + 0.08, b[1]], 0.12, WHITE);
   });
   const G = { x: -3.8, z: -20.9 }, posts = circle(G.x, G.z, 2.9, 8), y = LOW + 3.5;
   posts.forEach(([x, z], i) => {
     p.lathe([[0.24, 0], [0.24, 0.16], [0.16, 0.24], [0.14, 2.6], [0.24, 2.78], [0.24, 2.9]], 10, WHITE, x, LOW, z);
-    const b = posts[(i + 1) % 8], n = 6, arc = (t) => { const u = 2 * t - 1; return [x + (b[0] - x) * t, y - 0.68 * u * u, z + (b[1] - z) * t]; }; // arches from column to column
+    const b = posts[(i + 1) % 8], n = 4, arc = (t) => { const u = 2 * t - 1; return [x + (b[0] - x) * t, y - 0.68 * u * u, z + (b[1] - z) * t]; }; // arches from column to column
     for (let k = 0; k < n; k++) beam(p, arc(k / n), arc((k + 1) / n), 0.15, WHITE);
   });
   const ring = circle(G.x, G.z, 3.05, 16); f.band(ring, y, y + 0.42, 0.1, WHITE); f.walls(circle(G.x, G.z, 2.8, 16), y, y + 0.42, WHITE, true);
