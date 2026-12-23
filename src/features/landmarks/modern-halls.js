@@ -1,17 +1,15 @@
-// Three modern buildings: the round timber hall south of the amusement park, Valhallabadet and Guldhedskyrkan.
+// Two modern buildings: the round timber hall south of the amusement park and Guldhedskyrkan.
 // From published descriptions: the hall is 110 m across and almost 30 m high, has a slightly tilted planted roof with a
-// curved penthouse, 51 glulam columns along its edge and a roof that reaches 10 m past the glass. The bath (1956, Nils Olsson)
-// has ribbed yellow brick, a visible concrete frame, teak glazing bars in uneven grids, a copper roof with its ridge off
-// the middle, saw-tooth roof lights and a south side all of glass. The church (1966, Helge Zimdal) has dark brick, large
+// curved penthouse, 51 glulam columns along its edge and a roof that reaches 10 m past the glass. The church (1966, Helge Zimdal) has dark brick, large
 // plain walls, flat roofs and a glazed passage to the parish hall. Plans follow the map; all other details are guesses.
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { LIT, ROOM, UNLIT, edges, lid, rect, wall } from './facade.js';
-import { posterCase, revolvingDoor, slidingDoors } from './glass-doors.js';
+import { LIT, ROOM, UNLIT, edges, rect, wall } from './facade.js';
+import { revolvingDoor, slidingDoors } from './glass-doors.js';
 
 const SPRUCE = paint('#b59468', 0), SPRUCE_IN = paint('#7d6547', 0), SOFFIT = paint('#b0916a', 'wood'), EDGE = paint('#b9b2a3', 0), MULLION = paint('#4c4f4e', 0), FLOOR = paint('#8d877b', 0);
 const MEADOW = paint('#6d7650', 'step'), HEDGE = paint('#4f5c3c', 'step'), PATH = paint('#a8a294', 'paving'), CONCRETE = paint('#a5a198', 'step'), BOULDER = paint('#86827a', 'granite'), SHUTTER = paint('#6b7072', 0), GLOW = paint('#d8cdb2', 'paneLit');
-const YELLOW = paint('#b5a988', 'brick'), FRAME = paint('#aaa598', 'step'), TEAK = paint('#694c3b', 0), TEAK_DOOR = paint('#6f4c37', 'wood'), GREEN_ROOF = paint('#8aa797', 'copper'), SHEET = paint('#8b9a98', 0), OPAL = paint('#a9b7b4', 0);
+const SHEET = paint('#8b9a98', 0);
 const DARK_BRICK = paint('#694f45', 'brick'), FASCIA = paint('#3b3d3d', 0), FELT = paint('#6a6863', 'roofing'), PINE = paint('#7d6147', 'wood'), PINE_BAR = paint('#7a624b', 0);
 
 /** Clockwise from the north end of the garden deck to its south end; the square in the west stays open under the eaves. */
@@ -24,7 +22,6 @@ const arc = (r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => polar(r, a +
 export default [
   { name: 'Round timber hall', at: [1829.6, 1962.6], origin: [1829.617, 1962.591], heading: -159.5, door: [47, 0], hall: true, open: true, build: hall,
     solids: [[...DECK.filter(([x]) => x > -50).slice(0, 7), [TUNNEL[1], 57.3], [TUNNEL[1], -85.6], ...DECK.slice(11), ...arc(GLASS + 0.3, A1 - Math.PI * 2, A0, 24)], [[TUNNEL[0], 57.3], [-72.9, 57.3], [-72.8, -25], [-74.8, -25], [-74.7, -85.6], [TUNNEL[0], -85.6]]] },
-  { name: 'Valhallabadet', at: [1415, 797], origin: [1415, 797], heading: -178.7, door: [4, 21], hall: true, build: bath },
   { name: 'Guldhedskyrkan', at: [375.8, 2456], origin: [369, 2437], heading: 154.7, door: [-7, -4.5], build: church, also: [[353.5, 2419], [385, 2437]] },
 ];
 
@@ -129,85 +126,6 @@ function hall(p, f, drop) {
     const a = A0 + 0.1 + (A1 - A0 - 0.2) * hash01(i * 5.9), far = crossing(a) - 3, r = GLASS + 6.5 + hash01(i * 2.3) * (far - GLASS - 6.5), s = 0.5 + hash01(i * 8.1);
     if (far < GLASS + 8) continue;
     const [x, z] = polar(r, a); p.cyl(s * 0.3, s, s, i % 3 ? 7 : 5, i % 3 ? HEDGE : BOULDER, x, land(x) + s * 0.4, z);
-  }
-}
-
-/** Glass wall in an uneven grid of teak: posts at `cols`, rails at `rows` (metres), some fields closed with sheet metal or opal glass. */
-function teakGrid(f, e, y0, cols, rows, seed, closed = 0.18, out = 0.1) {
-  for (let i = 0; i + 1 < cols.length; i++) for (let k = 0; k + 1 < rows.length; k++) {
-    const h = hash01(seed + i * 17.3 + k * 5.1), low = rows[k + 1] - rows[k] < 1.3;
-    wall(f, span(e, cols[i], cols[i + 1]), y0 + rows[k], y0 + rows[k + 1], low && h < closed * 2.4 ? (h < closed ? SHEET : OPAL) : LIT);
-  }
-  for (const t of cols) f.block(...at(e, Math.min(e.len - 0.06, Math.max(0.06, t))), ...e.n, 0.12, y0, y0 + rows.at(-1), out + 0.06, TEAK);
-  for (const y of rows) f.block(...at(e, e.len / 2), ...e.n, e.len, y0 + y - 0.05, y0 + y + 0.05, out, TEAK);
-}
-const uneven = (len, steps) => { const l = [0]; for (let i = 0; l.at(-1) + steps[i % steps.length] < len - 0.8; i++) l.push(l.at(-1) + steps[i % steps.length]); return [...l, len]; };
-
-function bath(p, f, drop) {
-  const pool = [[-30.6, -10], [-28.8, -33.7], [24.7, -33.7], [27, -10]], mid = [[-32.1, 10.2], [-30.6, -10], [27, -10], [28.3, 3.4], [23.3, 4.1], [-18.7, 8.6]], front = [[-18.7, 8.6], [23.3, 4.1], [24.3, 17.4], [-18.1, 21.5]];
-  const ribbed = (e, y0, y1, bay = 5.6) => { // brick between concrete posts, under a concrete beam
-    const Y1 = typeof y1 === 'function' ? y1 : () => y1, n = Math.max(1, Math.round(e.len / bay));
-    wall(f, e, y0, y1, YELLOW);
-    for (let i = 0; i <= n; i++) { const q = at(e, Math.min(e.len - 0.18, Math.max(0.18, (e.len * i) / n))); f.block(...q, ...e.n, 0.36, y0, Y1(...q), 0.16, FRAME); }
-    const P = (v, y, d) => [v[0] + e.n[0] * d, y, v[1] + e.n[1] * d];
-    f.quad(FRAME, P(e.a, Y1(...e.a) - 0.45, 0.18), P(e.b, Y1(...e.b) - 0.45, 0.18), P(e.b, Y1(...e.b), 0.18), P(e.a, Y1(...e.a), 0.18), [e.n[0], 0, e.n[1]]);
-  };
-  const base = (ring, skip = []) => edges(ring).forEach((e, i) => { if (!skip.includes(i)) { wall(f, e, -drop, 1.9, FRAME); } });
-  /** Two slopes along x that meet off the middle, with a copper edge. `zs` = eaves, ridge, eaves; `ys` = their heights. */
-  const roof = (west, east, zs, ys, over = 0.55) => {
-    const X = (l, z) => { const [a, b] = l, k = (z - a[1]) / (b[1] - a[1]); return a[0] + (b[0] - a[0]) * k; }, tilt = [(ys[1] - ys[0]) / (zs[1] - zs[0]), (ys[2] - ys[1]) / (zs[2] - zs[1])];
-    const z = [zs[0] + Math.sign(zs[0] - zs[1]) * over, zs[1], zs[2] + Math.sign(zs[2] - zs[1]) * over], y = [ys[0] + tilt[0] * (z[0] - zs[0]), ys[1], ys[2] + tilt[1] * (z[2] - zs[2])], V = (l, i, s, d) => [X(l, z[i]) + s * over, y[i] + d, z[i]];
-    for (const i of [0, 1]) { f.quad(GREEN_ROOF, V(west, i, -1, 0.3), V(east, i, 1, 0.3), V(east, i + 1, 1, 0.3), V(west, i + 1, -1, 0.3), [0, 1, 0]); f.quad(FRAME, V(west, i, -1, 0), V(east, i, 1, 0), V(east, i + 1, 1, 0), V(west, i + 1, -1, 0), [0, -1, 0]); for (const [l, s] of [[west, -1], [east, 1]]) f.quad(GREEN_ROOF, V(l, i, s, 0), V(l, i + 1, s, 0), V(l, i + 1, s, 0.3), V(l, i, s, 0.3), [s, 0, 0]); }
-    for (const [i, d] of [[0, Math.sign(zs[0] - zs[1])], [2, Math.sign(zs[2] - zs[1])]]) f.quad(GREEN_ROOF, V(west, i, -1, 0), V(east, i, 1, 0), V(east, i, 1, 0.3), V(west, i, -1, 0.3), [0, 0, d]);
-  };
-  const line = (zs, ys) => (x, z) => { const i = (z - zs[1]) * (zs[0] - zs[1]) > 0 ? 0 : 1, a = i ? 1 : 0; return ys[a] + ((ys[a + 1] - ys[a]) * (z - zs[a])) / (zs[a + 1] - zs[a]); };
-
-  // Pool hall: brick to the east and west, glass from floor to roof in the south.
-  const PZ = [-10, -25.5, -33.7], PY = [9.8, 14.6, 12.6], pe = edges(pool); // east (street), south, west, north: local +x points west here
-  const gable = (e, ridge) => { const k = ((ridge - e.a[1]) / (e.b[1] - e.a[1])) * e.len; return [span(e, 0, k), span(e, k, e.len)]; };
-  base(pool, [3]);
-  for (const e of [pe[0], pe[2]]) for (const s of gable(e, PZ[1])) ribbed(s, 1.9, line(PZ, PY), 5.2);
-  teakGrid(f, pe[1], 1.9, uneven(pe[1].len, [1.7, 1.7, 2.6, 1.7, 3.4, 1.1]), [0, 1, 3.4, 4.3, 7.2, 8.1, 10.7], 3);
-  wall(f, pe[3], 6, PY[0], YELLOW); f.row(pe[3], 14, 7.6, 3, 1.3, { frame: TEAK, fw: 0.1, bars: [2, 0], lit: 1 });
-  roof([pool[0], pool[1]], [pool[3], pool[2]], PZ, PY);
-  { // tall uneven window in the street gable
-    const e = span({ ...pe[0], a: pe[0].b, b: pe[0].a }, 9.6, 18.8), g = { ...e, a: [e.a[0] - 0.2, e.a[1]], b: [e.b[0] - 0.2, e.b[1]] };
-    teakGrid(f, g, 3.2, [0, 1.3, 4.2, 5.5, 9.2], [0, 1, 3.6, 4.6, 7.4], 11);
-    f.block(...at(e, 4.6), ...e.n, 9.5, 2.95, 3.12, 0.45, FRAME); f.block(...at(e, 4.6), ...e.n, 9.5, 10.68, 10.85, 0.45, FRAME);
-  }
-
-  // Changing rooms between: a flat roof with saw-tooth lights that look north.
-  const H = 6.8, me = edges(mid);
-  base(mid, [1, 4]);
-  for (const i of [0, 2, 3, 5]) ribbed(me[i], 1.9, H);
-  for (const [i, n] of [[0, 4], [2, 2], [5, 2]]) f.row(me[i], n, 4.3, 2.4, 1.1, { frame: TEAK, fw: 0.1, bars: [1, 0], proud: 0.1 });
-  lid(f, p.grow(mid, 0.25), [0, -3], H + 0.02, FELT); f.band(mid, H - 0.05, H + 0.28, 0.25, GREEN_ROOF);
-  for (let i = 0; i < 4; i++) { const z = -7.4 + i * 3, x0 = -27, x1 = i > 2 ? -8 : 23, y = H + 0.05, N = [0, 0, 1]; f.quad(LIT, [x0, y, z + 1.1], [x1, y, z + 1.1], [x1, y + 1.5, z + 1.1], [x0, y + 1.5, z + 1.1], N); f.quad(GREEN_ROOF, [x0, y, z - 1.1], [x1, y, z - 1.1], [x1, y + 1.6, z + 1.2], [x0, y + 1.6, z + 1.2], [0, 1, 0]); for (const [x, s] of [[x0, -1], [x1, 1]]) f.tri(GREEN_ROOF, [x, y, z - 1.1], [x, y, z + 1.1], [x, y + 1.55, z + 1.1], [s, 0, 0]); f.grid({ a: [x0, z + 1.1], b: [x1, z + 1.1], n: [0, 1], len: x1 - x0 }, y, y + 1.5, 1.5, 1, TEAK); }
-
-  // Entrance wing: low towards the street, its ridge near the back.
-  const fe = edges(front), tilt = (x) => (-4.1 * (x + 18.1)) / 42.4, FZ = (x) => [21.5 + tilt(x), 11 + tilt(x), 8.6 + tilt(x) * 1.09], FY = [6.2, 9.4, 8.2];
-  const slope = (x, z) => line(FZ(x), FY)(x, z);
-  base(front, [0]);
-  for (const e of [fe[1], fe[3]]) for (const s of gable(e, FZ(e.a[0])[1])) ribbed(s, 1.9, slope, 4.4);
-  const street = fe[2], hx = street.b[0] < street.a[0]; // from the east end to the west end
-  const seg = (t0, t1) => (hx ? span(street, t0, t1) : span(street, street.len - t1, street.len - t0));
-  for (const [t0, t1] of [[0, 7], [31, street.len]]) ribbed(seg(t0, t1), 1.9, FY[0], 3.8);
-  { const e = seg(7, 31); teakGrid(f, e, 1.9, uneven(24, [1.2, 2.4, 1.2, 3]), [0, 0.9, 3.1, 3.85], 7, 0.12); wall(f, e, 5.7, FY[0], FRAME); f.block(...at(e, 12), ...e.n, 24.4, 5.7, FY[0], 0.2, FRAME); }
-  { // copper roof over the slanting wing
-    const V = (q, i, s, d) => { const x = q + s * 0.55, o = i ? (i > 1 ? 0 : 0) : 0.8, zz = FZ(q)[i] + o, y = FY[i] - (i ? 0 : 0.24); return [x, y + d, zz]; };
-    const W = [-18.4, 24];
-    for (const i of [0, 1]) { f.quad(GREEN_ROOF, V(W[0], i, -1, 0.3), V(W[1], i, 1, 0.3), V(W[1], i + 1, 1, 0.3), V(W[0], i + 1, -1, 0.3), [0, 1, 0]); f.quad(FRAME, V(W[0], i, -1, 0), V(W[1], i, 1, 0), V(W[1], i + 1, 1, 0), V(W[0], i + 1, -1, 0), [0, -1, 0]); for (const [q, s] of [[W[0], -1], [W[1], 1]]) f.quad(GREEN_ROOF, V(q, i, s, 0), V(q, i + 1, s, 0), V(q, i + 1, s, 0.3), V(q, i, s, 0.3), [s, 0, 0]); }
-    f.quad(GREEN_ROOF, V(W[0], 0, -1, 0), V(W[1], 0, 1, 0), V(W[1], 0, 1, 0.3), V(W[0], 0, -1, 0.3), [0, 0, 1]);
-    wall(f, { a: [W[0], FZ(W[0])[2]], b: [W[1], FZ(W[1])[2]], n: [0, -1] }, H, FY[2], YELLOW);
-  }
-  { // teak doors under a thin concrete roof on two posts
-    const e = seg(14.5, 21.5), [x, z] = at(e, 3.5), [nx, nz] = e.n, O = (u, d) => [x + nz * u + nx * d, z - nx * u + nz * d], y = Math.max(0.1, p.ground(...O(0, 1.5)) + 0.05);
-    f.block(x, z, nx, nz, 7.4, -drop, 3.3, 0.22, FRAME);
-    for (const u of [-2.3, 0, 2.3]) f.window(...O(u, 0.22), nx, nz, y, 1.8, 2.5, { glass: TEAK_DOOR, panes: true, fan: true, frame: TEAK, fw: 0.12, out: 0.06, bars: [1, 2], bar: TEAK, depth: 0.2 });
-    f.block(x, z, nx, nz, 10.4, 3.3, 3.52, 3.6, FRAME); for (const u of [-4.7, 4.7]) { const [a, b] = O(u, 3.3); p.cyl(0.09, 0.09, 4.2, 10, SHEET, a, 1.2, b); }
-    for (const u of [-3.4, -1.1, 1.1, 3.4]) { const [a, b] = O(u, 1.8); p.box(0.4, 0.06, 0.4, GLOW, a, 3.28, b); }
-    p.steps(...O(0, 0.22), nx, nz, 7.2, y, 2.2);
-    for (const [u, s] of [[-5.6, 3], [5.6, 8]]) posterCase(f, ...O(u, 0.2), nx, nz, { metal: TEAK, seed: s, y: 1 });
   }
 }
 
