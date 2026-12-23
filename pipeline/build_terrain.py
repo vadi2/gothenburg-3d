@@ -44,6 +44,8 @@ PAVED_STEP = 2   # the paved layer is this much coarser than the heights
 PAVED_FROM, PAVED_TO = 0.17, 0.28  # building cover within ~100 m: villas and lawns below, city blocks above
 OPEN_FROM, OPEN_TO = 14.0, 40.0  # m from the nearest building bigger than a shed: a yard below, open land (car parks, gravel, waste ground) above
 TOWN_FROM, TOWN_TO = 0.18, 0.28  # ... unless this much of the land within ~300 m is built on: the inner city has 0.3-0.55, car parks and docks 0.1
+QUAY_WIDE, QUAY_HIGH = 130.0, 3.0  # m: land this close to the river and this low is quay, unless it is planted
+GREEN_LAND = {"park", "grass", "garden", "allotments", "village_green", "recreation_ground", "nature_reserve", "golf_course", "cemetery", "green", "meadow", "beach", "camp_site"}
 PAVED_LAND = {"industrial", "commercial", "retail", "railway", "construction", "brownfield"}
 # Level quay land where the radar still saw things that are gone: [outline in metres east/north, highest ground above
 # the quays]. Lilla Bommen: the old Göta älv bridge landed here until it was taken down in 2021-22, among buildings
@@ -223,6 +225,15 @@ def main(raw, data):
     land = json.loads((data / "landuse.json").read_text())["landuse"]
     paved = np.clip((ndi.gaussian_filter(cover, 50 / CELL) - PAVED_FROM) / (PAVED_TO - PAVED_FROM), 0, 1)
     paved = np.maximum(paved, raster([poly(l["r"]) for l in land if l["c"] in PAVED_LAND]))
+    # The wide river and its basins only: small rivers have green banks, and so has the big one outside the play area.
+    wide_water = ndi.binary_opening(raster(sea) > 0.5, iterations=2)
+    left, bottom, right, top = json.loads((data / "meta.json").read_text())["extent_m"]
+    near_river = (ndi.distance_transform_edt(~wide_water) * CELL < QUAY_WIDE) & (X > left) & (X < right) & (Y > bottom) & (Y < top)
+    planted = [poly(l["r"]) for l in land if l["c"] in GREEN_LAND] + [poly(t["r"]) for t in json.loads((data / "trees.json").read_text())["woods"]]
+    quay = near_river & (h < QUAY_HIGH) & (raster(planted) < 0.3)
+    before = paved.copy()
+    paved = np.maximum(paved, quay)
+    print(f"quays: {(paved - before).sum() * CELL ** 2 / 1e4:.0f} ha more paved")
     away = np.clip((ndi.distance_transform_edt(cover < 0.15) * CELL - OPEN_FROM) / (OPEN_TO - OPEN_FROM), 0, 1)
     # In the middle of town the gaps between the blocks are squares and quays, not waste ground.
     wide = lambda a: ndi.gaussian_filter(a * 1.0, 160 / CELL)

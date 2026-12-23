@@ -44,6 +44,14 @@ The one exception is the list "Found by inspection" at the end: delete the lines
 | T32 | **Hisingen & Lindholmen pass**, **Majorna & Masthugget pass**, **Haga & Linné pass**, **Inom Vallgraven pass**: one agent per district comparing street-level views with its knowledge of the area and fixing what's off. |
 | T33 | **Landshövdingehus classifier**: better height/style guesses from footprint shape, age and district. |
 
+## Ideas for the downloadable version
+
+Not for the browser version. Nobody works on these yet.
+
+- **Tessellated ground.** Setts, kerbs and bark as real shapes, with outlines you can see from the side. WebGL has no tessellation
+  shaders, so this needs another engine or WebGPU with its own subdivision. The browser version imitates the depth in the photo
+  (`DEPTH` in `src/features/street-surfaces.js`), and the outlines stay flat. Heights: the shade in `setts-arcs-relief.webp`.
+
 ## Found by inspection
 
 Flaws T25 saw when looking over the whole map, sorted by session, worst first, five at most for each. Look here at the start of
@@ -63,10 +71,6 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 **T15 (shops)**
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
-
-**T17 (bridges and quays)**
-- (-2845,689), (-2828,728), (-3044,839): houses of three to five floors rise straight out of the river at Eriksberg. They need a
-  pier or a quay deck to stand on, joined to the wooden jetties beside them.
 
 **T24 (highways and railways)**
 - (903,-2034), (907,-2232), (-3624,2340): bridges with only 2 to 3 m of room over a motorway, 16 in all (`low bridge over a street`).

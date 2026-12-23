@@ -17,6 +17,7 @@ import { fromPlanes } from '../core/planes.js';
 import { linesOf, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
 import { buildShore } from '../bridges/shore.js';
+import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
 import { HEADROOM, HIGH, PATHS, PIER, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
@@ -32,7 +33,7 @@ export default {
   order: 18,
   async init(ctx) {
     const { THREE } = ctx;
-    const [{ water }, { segments }, meta, { points }, baked] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), planFile]);
+    const [{ water }, { segments }, meta, { points }, { buildings }, baked] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), ctx.load('buildings'), planFile]);
     ctx.progress('Building bridges', 0.55);
     const ground = ctx.heightAt, t0 = performance.now();
     const shore = buildShore(water, meta.extent_m, ground);
@@ -40,14 +41,14 @@ export default {
     // The file is for the whole city on its hills: not for ?only=... without them. The build must see the same streets and water.
     const use = ctx.stats.bridgesBaked = !!(ctx.terrain && baked && fits(baked, segments, shore));
     const { decks, owned, deckAt, heightOn, trackAt } = openPlan(use ? baked : packPlan({ segments, shore, ground }), segments);
-    const majors = decks.filter((d) => d.major);
+    const majors = decks.filter((d) => d.major), platforms = planPlatforms(buildings, shore, deckAt, ground);
 
     ctx.stats.bridgeLampsMoved = lampsOutOfWater(points.street_lamp, decks.filter((d) => !d.land), shore, deckAt);
     ctx.stats.bridgeLampsAside = lampsOffDecks(points.street_lamp, deckAt);
 
     // ---------- Hook into the world.
     ctx.groundAt = ground;
-    ctx.heightAt = (x, z, y) => deckAt(x, z, y)?.y ?? ground(x, z);
+    ctx.heightAt = (x, z, y) => deckAt(x, z, y)?.y ?? platforms.at(x, z) ?? ground(x, z);
     const elsewhere = (y) => ctx.mode === 'ride' && ctx.player && Math.abs(ctx.player.position.y - y) > HEADROOM;
     ctx.addPassRule((x, z, c) => {
       if (c.kind === 'railing') {
@@ -65,7 +66,7 @@ export default {
       const p = ctx.player?.position;
       // Standing on the quay below a high bridge doesn't let you ride out over the water.
       const y = p && ctx.mode === 'ride' && Math.hypot(p.x - x, p.z - z) < 10 ? p.y : Infinity;
-      return !!deckAt(x, z, y);
+      return !!deckAt(x, z, y) || platforms.at(x, z) !== null;
     });
 
     // Nobody rides off a raised footbridge, whichever way decks and stairs meet: a step down of more than a metre is shut.
@@ -81,9 +82,10 @@ export default {
     // ---------- Meshes.
     const surface = new Soup(THREE), structure = new Soup(THREE), bars = new Soup(THREE), lines = new Soup(THREE);
     const posts = [], whitePosts = [], columns = [];
-    for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt);
+    for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms);
     for (const d of decks) if (d.wet === 0 || d.major) drawLines(d, lines, deckAt);
     for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
+    drawPlatforms(platforms, structure, posts, (x, z) => inWater(x, z) && !deckAt(x, z));
     const list = groupMajors(majors);
     for (const g of list) {
       g.lift = /Hisingsbron/.test(g.name);
@@ -119,6 +121,7 @@ export default {
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
     ctx.stats.bridgeDecks = decks.length;
+    ctx.stats.housesOnPiles = platforms.list.length;
     ctx.stats.bridgeTriangles = (surface.n + structure.n + bars.n) * 2;
   },
 };
@@ -230,7 +233,7 @@ const IN_WORLD = (sh) => {
 };
 
 /** Granite blocks, cast concrete, planks, and the same asphalt and paving as the streets (street-surfaces.js). */
-function stoneMaterial(ctx) {
+export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the ground, away from the water (tunnel-mouths.js)
   const { THREE } = ctx;
   const real = ctx.quality === 'cinematic';
   const mat = new THREE[real ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({ vertexColors: true, side: THREE.DoubleSide, name: 'bridge-stone' });
@@ -322,8 +325,8 @@ function stoneMaterial(ctx) {
           // Joints of the formwork, and dark runs below the edges where rain comes down.
           float joint = kind == ${COLUMN} ? stripes(v, 1.5, 0.015, wv) : stripes(u, 4.0, 0.02, wu);
           // Broad damp patches with narrow streaks in them; below a deck, stains spread from the joints.
-          float broad = textureLod(blotches, vec2(spot.x * 0.006, v * 0.0025), 0.0).y, fine = texture2D(blotches, vec2(spot.x * 0.16, v * 0.004)).z;
-          float run = level ? 0.0 : smoothstep(0.38, 0.66, broad * 0.55 + fine * 0.45);
+          float broad = textureLod(blotches, vec2(spot.x * 0.006, v * 0.0025), 0.0).y, fine = texture2D(blotches, vec2(spot.x * 0.16, v * ${dry ? '0.03' : '0.004'})).z;
+          float run = level ? 0.0 : smoothstep(0.38, 0.66, broad * 0.55 + fine * 0.45)${dry ? ' * 0.45' : ''};
           float seep = level ? smoothstep(0.35, 0.95, texture2D(blotches, spot * 0.014).w * 0.6 + texture2D(blotches, spot * 0.05).x * 0.4) * (0.6 + 0.4 * cos(u * 1.5708)) : 0.0;
           sort = 2;
           diffuseColor.rgb *= (0.74 + 0.5 * tone) * mix((0.88 + 0.24 * detail.r) * (1.0 - 0.5 * joint), 1.0, photoOn);
@@ -347,7 +350,7 @@ function stoneMaterial(ctx) {
           rough *= mix(1.0, hewn.roughness * 1.18, photoOn);
         }
         // Weed and wet stone at the waterline.
-        if (kind >= ${GRANITE} && kind < ${PAINT} && !level && vAt.y < 1.1) {
+        if (kind >= ${GRANITE} && kind < ${PAINT} && !level && ${!dry} && vAt.y < 1.1) {
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.62, 0.58), 1.0 - smoothstep(0.35, 0.6 + 0.4 * damp, vAt.y));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.028, 0.036, 0.018), 0.85 * (1.0 - smoothstep(0.08, 0.2 + 0.25 * damp, vAt.y)));
           rough = mix(rough, 0.16, 1.0 - smoothstep(0.3, 0.5 + 0.4 * damp, vAt.y)); // still wet from the last wave
@@ -368,7 +371,7 @@ function stoneMaterial(ctx) {
         }
         #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'bridge-stone';
+  mat.customProgramCacheKey = () => (dry ? 'dry-stone' : 'bridge-stone');
   return mat;
 }
 
@@ -424,7 +427,7 @@ function barsMaterial(ctx) {
 }
 
 /** Flat-shaded quads in compact, growing buffers: float positions, byte normals and colours, shared corners. */
-class Soup {
+export class Soup {
   constructor(THREE) {
     this.THREE = THREE; this.n = 0; this.rgb = {}; this.kind = {};
     this.pos = new Float32Array(12 * 4096); this.nor = new Int8Array(16 * 4096); this.col = new Uint8Array(16 * 4096);
@@ -535,7 +538,7 @@ function drawLines(d, lines, deckAt) {
   }
 }
 
-function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
+function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms) {
   const { pts, hw, s, major, rail } = d;
   const pier = d.profile === PIER;
   const colour = pier ? 'wood' : s.c === 'cycleway' ? 'cycle' : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
@@ -547,7 +550,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
     if (rail) for (const o of [-0.72, 0.72]) surface.strip(a, b, o + 0.06, o - 0.06, 0.13, 'steel');
     else {
       surface.strip(a, b, hw, -hw, 0, colour);
-      if (cars) surface.way(a, b, hw, -hw, !q.shared ? hw : -hw);
+      if (cars || colour === 'plaza') surface.way(a, b, hw, -hw, !q.shared ? hw : -hw);
     }
     // A steel joint across the street where the ramp ends and the bridge begins, or comes down to the bank.
     if (cars && i && (major || d.land) && hangs(a, pts[i + 1]) !== hangs(pts[i - 1], a)) {
@@ -568,6 +571,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
       structure.wall(a, b, o, solid ? -Math.max(a.h, b.h) - 0.6 : -thick, 0.12, body);
       structure.strip(a, b, o, o - side * 0.3, 0.12, body);
       if (!(a.wet || b.wet || h > 0.6)) continue;
+      if (pier && platforms.at((a.x + b.x) / 2 + a.nx * (o + side * 0.5), (a.z + b.z) / 2 + a.nz * (o + side * 0.5)) !== null) continue; // straight on to the platform
       const r = o - side * 0.15, iron = major ? 'white' : pier ? 'wood' : 'iron';
       for (const y of pier ? [1] : [0.24, 1.05]) structure.wall(a, b, r, y - 0.05, y, iron);
       if (!pier) bars.wall(a, b, r, 0.24, 1, iron);
@@ -636,7 +640,7 @@ function supports(g, structure, columns, ground, segments, owned) {
   x0 -= M; x1 += M; z0 -= M; z1 += M;
   if (land.length) for (const s of segments) {
     const p = s.p;
-    if (s.t !== 'road' || s.tu || owned.has(s) || Math.hypot(p[0] / 10 - g.cx, -p[1] / 10 - g.cz) > 900) continue;
+    if ((p[0] / 10 - g.cx) ** 2 + (p[1] / 10 + g.cz) ** 2 > 900 * 900 || s.t !== 'road' || s.tu || owned.has(s)) continue;
     let ax = Infinity, bx = -Infinity, az = Infinity, bz = -Infinity;
     for (let i = 0; i < p.length; i += 2) { ax = Math.min(ax, p[i] / 10); bx = Math.max(bx, p[i] / 10); az = Math.min(az, -p[i + 1] / 10); bz = Math.max(bz, -p[i + 1] / 10); }
     if (ax > x1 || az > z1 || bx < x0 || bz < z0) continue;
