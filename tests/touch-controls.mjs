@@ -48,7 +48,7 @@ async function open(query) {
   };
 }
 // Input logic needs neither 24k buildings nor pixels, and drawing in software is what makes this test slow.
-// Everything else in the game loop runs as usual. fullCity() below does draw.
+// Everything else in the game loop runs as usual. fullCity() below does draw its pictures.
 const LIGHT = 'only=roads,touch-controls,map-gestures';
 
 async function flyChecks() {
@@ -160,19 +160,27 @@ const overlaps = (page) => page.evaluate(() => {
   return mine.flatMap((a, i) => [...others, ...mine.slice(i + 1)].filter((b) => hit(a, b)).map((b) => `${a.className} x ${b.id || b.className || b.tagName}`)).join(', ');
 });
 
-/** The whole city with every feature: look at these screenshots. */
+/** The whole city with every feature: look at these screenshots. It is drawn for them only: a frame takes seconds on a
+ *  busy machine, and touches and questions to the page have to wait for it. */
 async function fullCity() {
   const { page, errors, W, H, stick: s, touch, play, state, shot, box } = await open('');
-  await play(0.2); await shot('fly');
+  const picture = async (name) => {
+    await drawing(page, true);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+    await shot(name);
+    await drawing(page, false);
+  };
+  await drawing(page, false);
+  await play(0.2); await picture('fly');
   let clash = await overlaps(page); check('nothing overlaps (fly)', !clash, clash);
   await page.evaluate(() => window.__game.land(0, 0)); await play(0.5);
   const sprint = await box('#touch .sprint');
   await touch('touchStart', s, sprint); await touch('touchMove', [s[0] + 15, s[1] - 50], sprint); await play(1);
   check('rides in the full city', (await state()).speed > 1);
-  await shot('ride');
+  await picture('ride');
   await touch('touchEnd'); await play(0.2);
   clash = await overlaps(page); check('nothing overlaps (ride)', !clash, clash);
-  await page.setViewportSize({ width: H, height: W }); await play(0.2); await shot('landscape');
+  await page.setViewportSize({ width: H, height: W }); await play(0.2); await picture('landscape');
   clash = await overlaps(page); check('nothing overlaps (landscape)', !clash, clash);
   check('no page errors (full city)', !errors.length, errors.join('; '));
 }

@@ -28,6 +28,7 @@ SPEC = {
     "landuse": [("landuse", "objects", [("r", "rings"), ("c", "str")])],
     "furniture": [("points", "dict", [("k", "str"), ("p", "flat")]),
                   ("lines", "objects", [("c", "str"), ("p", "flat")])],
+    "trees": [("trees", "dict", [("k", "str"), ("p", "flat")]), ("woods", "objects", [("r", "rings")])],
     "places": [("places", "rows", [(0, "int"), (1, "int"), (2, "str"), (3, "str")])],
 }
 MISSING = object()
