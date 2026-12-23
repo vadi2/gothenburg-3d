@@ -291,10 +291,12 @@ function solidMaterial(ctx, reach) {
         /** One side of the thing: at, px, py in metres. */
         void lay(inout Side sum, float share, int i, vec2 at, vec2 px, vec2 py, float on, vec3 normal, vec3 seen) {
           if (share <= 0.0) return;
-          sum.grain += share * (textureGrad(groundNoise, at * 0.8, px * 0.8, py * 0.8).rgb - 0.5);
-          sum.wide += share * (textureGrad(groundNoise, at * 0.17, px * 0.17, py * 0.17).rgb - 0.5);
-          if (on <= 0.0) { sum.normal += share * normal; return; }
+          float lod = 0.5 * log2(max(max(dot(px, px), dot(py, py)), 1e-12)) + ${Math.log2(0.8 * groundNoise(THREE).image.width).toFixed(3)};
+          sum.wide += share * (textureLod(groundNoise, at * 0.17, lod - 2.24).rgb - 0.5);
+          vec3 grain = on < 1.0 ? textureLod(groundNoise, at * 0.8, lod).rgb - 0.5 : vec3(0.0);
+          if (on <= 0.0) { sum.grain += share * grain; sum.normal += share * normal; return; }
           Photo p = solidFixed(i, at, px, py);
+          sum.grain += share * mix(grain, vec3(clamp(p.tint.g - 1.0, -0.4, 0.4) * 0.5), on); // the photo has its own
           sum.photo.tint += share * p.tint; sum.photo.occlusion += share * p.occlusion;
           sum.normal += share * photoBend(normal, seen, px, py, p.tilt * on);
         }`)
@@ -305,7 +307,7 @@ function solidMaterial(ctx, reach) {
         int made = int(vMade.z + 0.5);
         float photoHere = made == 2 ? 0.0 : photoOn * solidReady(made);
         if (made == 0) {
-          vec3 share = pow(abs(normalize(vFace)), vec3(6.0)); share = max(share / (share.x + share.y + share.z) - 0.08, 0.0); share /= share.x + share.y + share.z;
+          vec3 share = pow(abs(normalize(vFace)), vec3(8.0)); share = max(share / (share.x + share.y + share.z) - 0.2, 0.0); share /= share.x + share.y + share.z;
           lay(all, share.y, 0, vOwn.xz + vShift, ownX.xz, ownY.xz, photoHere, upright, -vViewPosition);
           lay(all, share.x, 0, vOwn.zy + vShift, ownX.zy, ownY.zy, photoHere, upright, -vViewPosition);
           lay(all, share.z, 0, vOwn.xy + vShift, ownX.xy, ownY.xy, photoHere, upright, -vViewPosition);
@@ -316,7 +318,7 @@ function solidMaterial(ctx, reach) {
         if (made == 0) all.photo.tint = mix(all.photo.tint, vec3(dot(all.photo.tint, vec3(0.333))), 0.45); // the photo is bluer than the granite here
         diffuseColor.rgb *= mix(vec3(1.0 + grain.r * 0.9 + grain.g * 0.5), all.photo.tint, photoHere);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vec3(0.3, 0.3, 0.26), smoothstep(0.16, 0.26, grain.g - patch3.g * 0.4) * 0.4); // lichen
-        float moss = smoothstep(0.35, 0.75, vUp + patch3.g * 1.5 + grain.g * 0.5);
+        float moss = smoothstep(0.35, 0.75, vUp * (made == 2 ? 0.55 : 1.0) + patch3.g * 1.5 + grain.g * 0.5);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vec3(0.1, 0.13, 0.036) * (1.0 + grain.r * 1.4), moss * 0.9);`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(all.normal, upright, moss * 0.6));')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, all.photo.occlusion, photoHere);');
