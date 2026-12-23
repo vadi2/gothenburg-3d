@@ -7,6 +7,7 @@
 //   ground  - the ground under a ride is not a number, or jumps like a cliff
 //   roads   - too many rideable streets run through an obstacle
 //   mesh    - a mesh has broken (NaN or infinite) coordinates
+//   baked   - the bridges the build worked out were not used, as something changed the streets or water before (0.5 s slower)
 // Build first (npm run build). Usage: node tests/city.mjs [outDir]. Writes city-report.json.
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -116,7 +117,7 @@ try {
       errors, rides, spawn, trapped, ground, steepest: +steepest.toFixed(2),
       streets, blockedShare: +(blocked / streets).toFixed(4), kinds, blockedAt, arrays: checked.size, mesh,
       updateMs: { median: +stepMs[stepMs.length >> 1].toFixed(2), p99: +stepMs[Math.floor(stepMs.length * 0.99)].toFixed(2) },
-      readyMs: ctx.timings.ready,
+      readyMs: ctx.timings.ready, bridgesBaked: ctx.stats.bridgesBaked,
     };
   }, { RIDES, SAMPLES, MAX_STEP });
 
@@ -128,6 +129,7 @@ try {
     ground: r.ground.length > 0,
     roads: !(r.blockedShare <= MAX_BLOCKED),
     mesh: r.mesh.length > 0,
+    baked: !r.bridgesBaked,
   };
   const report = { failed: Object.keys(failures).filter((k) => failures[k]), pageErrors, ...r };
   writeFileSync(`${out}/city-report.json`, JSON.stringify(report, null, 1));

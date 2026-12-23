@@ -8,7 +8,7 @@ import { distSqToSegment } from '../core/geo.js';
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service']);
 const RAILS = new Set(['tram', 'standard_gauge']);
-export const RAIL_W = 3.2;              // deck width of one track
+const RAIL_W = 3.2;              // deck width of one track
 const STAIRS = 3;                       // steps climb this much faster
 const CELL = 50;
 /**
@@ -23,30 +23,50 @@ const KINDS = [
 const under = (s) => (s.t === 'rail' ? 'rail' : WALK.has(s.c) ? 'walk' : 'drive');
 const level = (s) => s.lv ?? 0;
 export const widthOf = (s, widths) => (s.t === 'rail' ? RAIL_W : widths[s.c] ?? 4);
+// What becomes of a part of a cut line: it lies on the ground, is raised, is a bridge of the map, or stays as it was.
+const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3;
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
 
 /**
  * segments, boxes: all streets and their world bounds [x0, z0, x1, z1]. owned: those drawn as bridges over water, fixed:
  * the height of their vertices by key(). Cut streets are changed in place and their other parts appended to `segments`.
- * Returns { decks: [{ s, pts: [{ x, z, y, base }] }], free(x, z, r) }, y being the height of the deck and free() whether
+ * Returns { decks: [{ s, pts: [{ x, z, y, base }] }], cuts: [{ s, parts }], free(x, z, r) }, y being the height of the deck and free() whether
  * a column of radius r there stands clear of all streets on the ground.
  */
 export function findRaised(city) {
-  const decks = [], above = heights();
+  const decks = [], cuts = [], above = heights();
   const frees = [];
   for (const kind of KINDS) {
     const found = raise(kind, city, above);
     for (const d of found.decks) { decks.push(d); above.add(d, widthOf(d.s, city.widths) / 2); }
+    cuts.push(...found.cuts);
     if (kind.on !== WALK) frees.push(found.free);
   }
-  return { decks, free: (x, z, r) => frees.every((f) => f(x, z, r)) };
+  return { decks, cuts, free: (x, z, r) => frees.every((f) => f(x, z, r)) };
+}
+
+/** Cuts street or track s into parts [{ p, up }], up being one of the above: it becomes the first one, the others are appended to `segments`. Returns them all. */
+export function cutStreet(segments, s, parts) {
+  const whole = { ...s };
+  return parts.map(({ p, up }, k) => {
+    const part = k ? { ...whole } : s;
+    part.p = p;
+    delete part.bs;
+    if (up === BRIDGE) { part.br = 1; part.lv = Math.max(1, whole.lv ?? 1); }
+    // Whatever is laid along streets on the ground (kerbs, lamps, trees) leaves the ramps of car roads alone.
+    else if (up !== AS_IS && !WALK.has(s.c)) { if (up) { part.ramp = !part.br; part.br = 1; } else { delete part.br; delete part.lv; } }
+    if (k) segments.push(part);
+    return part;
+  });
 }
 
 /**
  * Cuts the bridges out of the rail lines (field bs: from, to, ... in dm along the line), so that each is a segment of its
- * own like the bridges of streets. Those over water stay in one piece with their line: bridges.js shapes them by the shore.
+ * own like the bridges of streets. Those over water stay in one piece with their line: plan.js shapes them by the shore.
+ * Returns the cuts, like findRaised().
  */
 export function cutRailBridges(segments, inWater) {
+  const cuts = [];
   for (let si = 0, n = segments.length; si < n; si++) {
     const s = segments[si];
     if (!s.bs || s.t !== 'rail' || !RAILS.has(s.c) || s.tu || (s.c !== 'tram' && s.lv < 0)) continue; // not Västlänken: the rest of it is a tunnel
@@ -64,21 +84,21 @@ export function cutRailBridges(segments, inWater) {
       if (b - a > 40 && !wet(Math.max(0, a - 600), Math.min(len, b + 600))) dry.push([a < 15 ? 0 : a, len - b < 15 ? len : b]);
     }
     if (!dry.length) continue;
-    const parts = [];
+    const spans = [];
     let from = 0;
-    for (const [a, b] of dry) { if (a > from) parts.push([from, a, false]); parts.push([a, b, true]); from = b; }
-    if (from < len) parts.push([from, len, false]);
-    const whole = { ...s };
-    parts.forEach(([a, b, up], k) => {
-      const line = at(a), part = k ? { ...whole } : s;
+    for (const [a, b] of dry) { if (a > from) spans.push([from, a, AS_IS]); spans.push([a, b, BRIDGE]); from = b; }
+    if (from < len) spans.push([from, len, AS_IS]);
+    const parts = spans.map(([a, b, up]) => {
+      const line = at(a);
       const add = (x, y) => { const n = line.length; if (x !== line[n - 2] || y !== line[n - 1]) line.push(x, y); };
       for (let i = 1; i < cum.length - 1; i++) if (cum[i] > a && cum[i] < b) add(p[2 * i], p[2 * i + 1]);
       add(...at(b));
-      part.p = line; delete part.bs;
-      if (up) { part.br = 1; part.lv = Math.max(1, whole.lv ?? 1); }
-      if (k) segments.push(part);
+      return { p: line, up };
     });
+    cuts.push({ s, parts });
+    cutStreet(segments, s, parts);
   }
+  return cuts;
 }
 
 /** Heights of the decks found so far. */
@@ -319,10 +339,10 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
     any = true;
   }
   const free = (x, z, r) => !streets(x, z).some((e) => !e.s.br && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (r + widthOf(e.s, widths) / 2) ** 2);
-  if (!any) return { decks: [], free };
+  if (!any) return { decks: [], cuts: [], free };
 
   // ---------- Heights along every street within reach, and the cuts.
-  const out = [];
+  const out = [], cuts = [];
   for (const path of paths.values()) {
     const { s, at } = path;
     if (!path.along && !at.some((n) => n.tops)) continue;
@@ -338,17 +358,13 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
     let from = 0;
     for (const [a, b] of runs) { if (a > from) parts.push([from, a, false]); parts.push([a, b, true]); from = b; }
     if (from < pts.length - 1) parts.push([from, pts.length - 1, false]);
-    const whole = { ...s };
-    parts.forEach(([a, b, up], k) => {
-      const own = pts.slice(a, b + 1), flat = [];
-      own.forEach((p, i) => { if (p.keep || i === 0 || i === own.length - 1) flat.push(Math.round(p.x * 10), Math.round(-p.z * 10)); });
-      const part = k ? { ...whole } : s;
-      part.p = flat;
-      // Whatever is laid along streets on the ground (kerbs, lamps, trees) leaves the ramps of car roads alone.
-      if (!walks) { if (up) { part.ramp = !part.br; part.br = 1; } else { delete part.br; delete part.lv; } }
-      if (k) segments.push(part);
-      if (up) out.push({ s: part, pts: own });
-    });
+    const cut = { s, parts: parts.map(([a, b, up]) => {
+      const own = pts.slice(a, b + 1), p = [];
+      own.forEach((q, i) => { if (q.keep || i === 0 || i === own.length - 1) p.push(Math.round(q.x * 10), Math.round(-q.z * 10)); });
+      return { p, up: up ? RAISED : GROUND, own };
+    }) };
+    cuts.push(cut);
+    cutStreet(segments, s, cut.parts).forEach((part, k) => { if (cut.parts[k].up) out.push({ s: part, pts: cut.parts[k].own }); });
   }
-  return { decks: out, free };
+  return { decks: out, cuts, free };
 }

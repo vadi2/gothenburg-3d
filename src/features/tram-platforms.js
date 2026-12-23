@@ -2,6 +2,7 @@
 // on its own ground. In a street the pavement does that job. Built after `ready`, a few ms at a time.
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { Strips } from '../core/strips.js';
 import { ROAD_WIDTH } from './roads.js';
 import { keepRight, SHIFT_STEP } from './trams.js';
 
@@ -73,14 +74,8 @@ function* build(ctx) {
   };
 
   // For wheels, feet, benches and shelters: how far the platform at x,z lies above the ground, or 0.
-  const pieces = new Grid(10);
-  const platformAt = (x, z) => {
-    for (const { x: ax, z: az, dx, dz, l2, rx, rz, w, y0, y1 } of pieces.at(x, z)) {
-      const px = x - ax, pz = z - az, t = (px * dx + pz * dz) / l2, o = px * rx + pz * rz;
-      if (t > -0.03 && t < 1.03 && o >= 0 && o <= w) return y0 + (y1 - y0) * t - H(x, z);
-    }
-    return 0;
-  };
+  const pieces = new Strips();
+  const platformAt = (x, z) => Math.max(0, pieces.at(x, z) - H(x, z));
 
   const group = new THREE.Group(), material = paving(THREE);
   group.name = 'tram-platforms';
@@ -156,9 +151,8 @@ function strip(THREE, rows, w, H, pieces) {
     at(w, 1, 1, 0, 1); at(w, 0, 1, 0, 1);
   }
   for (let i = 0; i < last; i++) {
-    const a = (i * 6 + 2) * 3, b = a + 18, x = pos[a], z = pos[a + 2], dx = pos[b] - x, dz = pos[b + 2] - z;
-    const { rx, rz } = rows[i], xs = [x, x + dx, x + rx * w, x + dx + rx * w], zs = [z, z + dz, z + rz * w, z + dz + rz * w];
-    pieces.insert({ x, z, dx, dz, l2: dx * dx + dz * dz, rx, rz, w, y0: pos[a + 1], y1: pos[b + 1] }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+    const a = (i * 6 + 2) * 3;
+    pieces.add(pos.slice(a, a + 3), pos.slice(a + 18, a + 21), rows[i].rx, rows[i].rz, w);
   }
   for (let i = 0; i < last; i++) for (const k of [0, 2, 4]) {
     const a = i * 6 + k, b = a + 6;
