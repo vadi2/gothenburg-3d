@@ -48,7 +48,9 @@ export function createWear(ctx, streets) {
       float steel = step(${STRIP.rail[0]}.0, px) * step(px, ${STRIP.rail[1]}.0) * smoothstep(0.12, 0.3, lum);
       float iron = step(${ITEM.manhole[0]}.0, px) * step(py, ${ITEM.manhole[3]}.0) * smoothstep(0.03, 0.12, lum);
       float roughnessFactor = mix(mix(0.92 - 1.4 * min(lum, 0.3), 0.5, iron), 0.42, steel);`)
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = max(0.8 * steel, 0.7 * iron);');
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = max(0.8 * steel, 0.7 * iron);')
+      // Only metal shows the sky; looking it up for stone as well made Cinematic frames about 15% slower.
+      .replace('#include <lights_fragment_maps>', 'if (metalnessFactor > 0.01) {\n#include <lights_fragment_maps>\n}');
   };
   ctx.sky?.reflect(mat);
   const tint = tintMaterial(THREE, map), layer = () => ({ pos: [], col: [], uv: [] });

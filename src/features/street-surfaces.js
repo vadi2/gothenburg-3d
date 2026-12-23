@@ -37,7 +37,6 @@ export default {
       mat.customProgramCacheKey = () => `street-surface-${name}-${old.customProgramCacheKey()}`;
       tweak?.(mat);
       mesh.material = mat;
-      if (shiny) ctx.sky?.reflect(mat);
     };
 
     surface('roads', 'diffuseColor.rgb *= vec3(1.85, 1.68, 1.42) * asphalt();');
