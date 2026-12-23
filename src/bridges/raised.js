@@ -37,6 +37,7 @@ export const widthOf = (s) => (s.t === 'rail' ? RAIL_W : roadWidth(s));
 // What becomes of a part of a cut line: it lies on the ground, is raised, is a bridge of the map, or stays as it was.
 export const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3;
 const SLIP = [0.065, 0.085];             // slope of a slip road on its way up to the ramp that it joins: if there is room, at most
+const LOW = { edge: 0.1, from: 0.75, to: 2.5, long: 45, below: 0.08 }; // m: a street on the ground doesn't fit under a deck this low, so it crosses it on the level, unless it runs under it for longer
 const DIP = { long: 80, deep: 2.5 }; // m: a dip between two ramps up to this long and deep is filled in
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
 
@@ -60,7 +61,7 @@ export function findViaducts(segments) {
 
 /**
  * segments, boxes: all streets and their world bounds [x0, z0, x1, z1]. owned: those drawn as bridges over water, bridges:
- * their decks [{ s, pts, hw }], viaducts: see above, fixed: the height of their vertices by key(). Cut streets are changed in place and their other parts appended to `segments`.
+ * their decks [{ s, pts, hw }], carryOn(pts): brings a raised track down along the bridge it leads to, viaducts: see above, fixed: the height of their vertices by key(). Cut streets are changed in place and their other parts appended to `segments`.
  * Returns { decks: [{ s, pts: [{ x, z, y, base }] }], cuts: [{ s, parts }], free(x, z, r) }, y being the height of the deck and free() whether
  * a column of radius r there stands clear of all streets on the ground.
  */
@@ -72,6 +73,7 @@ export function findRaised(city) {
     const found = raise(kind, { ...city, riders }, above, water);
     for (const d of found.decks) { decks.push(d); above.add(d, widthOf(d.s) / 2); }
     cuts.push(...found.cuts);
+    if (kind === KINDS[0]) for (const { pts } of found.decks) city.carryOn(pts);
     if (kind.on !== WALK && !kind.ride) frees.push(found.free);
   }
   return { decks, cuts, free: (x, z, r) => frees.every((f) => f(x, z, r)) };
@@ -173,8 +175,10 @@ export function layFlat(segments, owned) {
 function heights() {
   const C = 20, cells = new Map(), joints = new Map(), at = (x, z) => cells.get(Math.floor(x / C) * 10007 + Math.floor(z / C)) ?? [];
   return {
+    points: [], // of all decks
     joints, // by key(): height at the streets' own vertices, and whether people walk there
     add(d, hw) {
+      for (const p of d.pts) this.points.push(p);
       if (d.s.t === 'road' && d.s.c !== 'motorway' && d.s.c !== 'trunk') for (const p of d.pts) if (p.keep) {
         const k = Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10);
         joints.set(k, { y: p.y, walk: WALK.has(d.s.c) || !!joints.get(k)?.walk });
@@ -193,6 +197,15 @@ function heights() {
         const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
         return Math.abs(a.y + (b.y - a.y) * t - y) < 1 && Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < hw + RIM;
       });
+    },
+    /** The low decks that (x, z) lies on or under: their height, and how much each runs along (ux, uz), 0..1. */
+    low(x, z, low, ux = 0, uz = 0) {
+      const out = [];
+      for (const { a, b, hw } of at(x, z)) {
+        const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)), y = a.y + (b.y - a.y) * t;
+        if (y - low > LOW.edge && y - low < LOW.to && Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < hw + RIM) out.push({ y, along: Math.abs(dx * ux + dz * uz) / Math.sqrt(l2) });
+      }
+      return out;
     },
     /** Highest deck whose middle lies within r of (x, z); with a direction, the nearest of those running along it, up to 6 m from their edge. */
     at(x, z, r, ux, uz) {
@@ -329,6 +342,11 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     for (let x = Math.floor((b[0] - reach) / CELL); x <= Math.floor((b[2] + reach) / CELL); x++)
       for (let z = Math.floor((b[1] - reach) / CELL); z <= Math.floor((b[3] + reach) / CELL); z++) cells.add(x * 10007 + z);
   }
+  // Streets that may cross a low deck on the level.
+  if (on === DRIVE) for (const p of [...above.points, ...water.points]) {
+    const h = p.y - ground(p.x, p.z), x = Math.floor(p.x / CELL), z = Math.floor(p.z / CELL);
+    if (h > LOW.from && h < LOW.to) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) cells.add((x + i) * 10007 + z + j);
+  }
   // Paths that join a raised street or a river bridge.
   const joints = new Set(), heightOf = (id) => (water.joints.has(id) ? fixed.get(id) : above.joints.get(id)?.y);
   if (walks) for (let i = 0; i < segments.length; i++) {
@@ -422,7 +440,9 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   for (const n of mouths) n.street = true;
   if (on === DRIVE) for (const { s, at } of paths.values()) if (!s.br) for (const n of at) {
     // Below raised rails a street may rise as far as they leave room; on the way into a tunnel it stays down, unless it comes from a bridge.
-    const rail = above.at(n.x, n.z, 9), top = rail === null ? Infinity : rail - TIGHT;
+    const rail = above.at(n.x, n.z, 9);
+    if (rail !== null && rail - ground(n.x, n.z) < LOW.to && !(s.lv < 0)) continue;
+    const top = rail === null ? Infinity : rail - TIGHT;
     if ((s.lv < 0 && !at.some((m) => m.links.some((q) => q[3]))) || top < ground(n.x, n.z) + 0.3) n.street = true; else if (rail !== null) n.ceil = top;
   }
 
@@ -488,12 +508,14 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   }
 
   function sample(path) {
-    const { at } = path, pts = [];
+    const { at } = path, pts = [], fine = crossers.has(path.s) ? 2 : step;
     for (let i = 0; i < at.length; i++) {
-      const a = at[i], b = at[i + 1], n = b ? Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / step)) : 1;
+      const a = at[i], b = at[i + 1], n = b ? Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / fine)) : 1;
       for (let k = 0; k < n; k++) {
         const x = a.x + (b ? ((b.x - a.x) * k) / n : 0), z = a.z + (b ? ((b.z - a.z) * k) / n : 0), low = ground(x, z);
-        pts.push({ x, z, y: height(path, i, k / n, x, z, low), base: low, keep: k === 0 });
+        let y = height(path, i, k / n, x, z, low);
+        if (fine < step) { const c = b ?? at[i - 1], l = Math.hypot(c.x - a.x, c.z - a.z) || 1; if (lowDecks(x, z).length) y = Math.max(low, Math.min(y, belowDecks(path.s, x, z, (c.x - a.x) / l, (c.z - a.z) / l))); }
+        pts.push({ x, z, y, base: low, keep: k === 0 });
       }
     }
     // A pavement that leaves its raised road comes down on a ramp of its own.
@@ -520,6 +542,35 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     if (!(n.y - ground(n.x, n.z) > JOINT) || n.tops) continue;
     const c = { s: null, i: -1, t: 0, y: n.y, half: 0, dist: spread([[n, 0]]) };
     if (fits(c)) { accept(c); any = true; }
+  }
+  // Streets that would run into the side of a low deck: up to its height, over it, and down again.
+  const crossers = new Set(), lowDecks = (x, z, ux, uz) => { // the upper ones of those: a lower one lies hidden below them
+    const low = ground(x, z), all = [...above.low(x, z, low, ux, uz), ...water.low(x, z, low, ux, uz)], top = Math.max(...all.map((d) => d.y));
+    return all.filter((d) => d.y > top - LOW.edge * 3);
+  };
+  /** Height for street s, running along (ux, uz), at which those decks and their tracks lie on top of it over its whole width; Infinity without any. */
+  const belowDecks = (s, x, z, ux, uz) => Math.min(...[-0.4, -0.2, 0, 0.2, 0.4].flatMap((f) => lowDecks(x - uz * f * widthOf(s), z + ux * f * widthOf(s)).map((d) => d.y))) - LOW.below;
+  if (on === DRIVE) {
+    const runs = [];
+    for (const [s, { at }] of paths) if (!s.br && !(s.lv < 0) && s.c !== 'motorway' && s.c !== 'trunk') for (let i = 1, run = null; i < at.length; i++) {
+      const a = at[i - 1], b = at[i], l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(l));
+      for (let k = 0; k < n; k++) {
+        const t = (k + 0.5) / n, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, found = lowDecks(x, z, (b.x - a.x) / l, (b.z - a.z) / l);
+        if (!found.length) { run = null; continue; }
+        if (!run) runs.push((run = { s, at, tops: [], long: 0, high: 0, along: 0 }));
+        run.long += l / n; run.high = Math.max(run.high, ...found.map((d) => d.y - ground(x, z)));
+        if (found.some((d) => d.along > 0.95)) run.along += l / n;
+        run.tops.push({ s, i, t, x, z, y: belowDecks(s, x, z, (b.x - a.x) / l, (b.z - a.z) / l), half: 0.5 });
+      }
+    }
+    const crossing = runs.filter((r) => r.high > LOW.from && r.long <= LOW.long && r.along < 0.3 * r.long);
+    for (const { at } of crossing) for (const n of at) if (lowDecks(n.x, n.z).length) n.street = false;
+    for (const { s, at, tops } of crossing) {
+      const list = tops.filter((_, k) => k % 3 === 0 || k === tops.length - 1);
+      for (const c of list) { const a = at[c.i - 1], b = at[c.i], l = Math.hypot(b.x - a.x, b.z - a.z); c.dist = spread([[a, l * c.t], [b, l * (1 - c.t)]]); }
+      const ok = list.every(fits);
+      if (ok) { list.forEach(accept); crossers.add(s); any = true; }
+    }
   }
   const plans = start.map((s) => {
     const path = paths.get(s), { at } = path, found = [];

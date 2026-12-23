@@ -7,6 +7,7 @@ import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
 import { inflate } from '../core/unpack.js';
 import { BASIN, FIGURES, buildFountain } from './landmarks-city/fountain.js';
 import { BRONZES, JOHANNA, buildJohanna } from './landmarks-city/johanna.js';
+import { KARL, MASKS, RIDER, buildKarl } from './landmarks-city/karl.js';
 import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows } from './landmarks-city/park-fountains.js';
 import { TREES, bronzes as terraceBronzes, buildSquareDetails } from './landmarks-city/square-details.js';
 import { addRiders } from './landmarks-city/riders.js';
@@ -79,6 +80,7 @@ export default {
     const gustaf = site('Gustaf II Adolf', 0.95, 9.2, 0.314, solid(0.95, 9.2, 2.3, 8), buildGustaf); // centred between its four lamps, facing the canal
     const brunnen = site('Järntorgsbrunnen', BASIN.x, BASIN.z, BASIN.rot, solid(BASIN.x, BASIN.z, BASIN.solid, 20), (p, drop) => buildFountain(THREE, p, drop), (mean, max) => max);
     const johanna = site('Johanna', JOHANNA.x, JOHANNA.z, JOHANNA.rot, solid(JOHANNA.x, JOHANNA.z, JOHANNA.solid, 20), (p, drop) => buildJohanna(THREE, p, drop), (mean, max) => max);
+    const karl = site('Karl IX', KARL.x, KARL.z, KARL.rot, solid(KARL.x, KARL.z, KARL.solid, 12), (p, drop) => buildKarl(THREE, p, drop), (mean, max) => max);
     for (const f of PARK_FOUNTAINS) {
       const basin = site(f.name, f.x, f.z, 0, solid(f.x, f.z, f.hedge ? f.hedge.r + f.hedge.wide / 2 - 0.1 : f.r, 24), (p, drop) => buildParkFountain(THREE, p, drop, f));
       if (!f.hedge) continue;
@@ -125,6 +127,8 @@ export default {
       for (const [name, places] of BRONZES) johanna.add(statue(THREE, mat, figures[name], places, '#7fae9b'));
       if (arcade) for (const [name, places] of terraceBronzes(arcade.axis, arcade.bay)) gota.add(statue(THREE, mat, figures[name], places, '#5f7364', UNLIT));
       gustaf.add(statue(THREE, mat, figures.gustaf, [{ k: 1.85, y: 3.97 }], C.bronzeDark));
+      karl.add(statue(THREE, mat, figures.karl, [RIDER], '#82bda9'));
+      karl.add(statue(THREE, mat, figures.mask, MASKS, '#82bda9'));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
     ctx.stats.landmarksCity = group.children.length;
 
