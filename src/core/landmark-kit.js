@@ -20,6 +20,7 @@ export const KIND = {
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour. */
 export const paint = (hex, like) => { KIND_OF.set(hex, typeof like === 'number' ? like : KIND[like]); return hex; };
+export const kindOf = (hex) => KIND_OF.get(hex) ?? 0;
 
 /** Everything a landmark feature needs; `closed` = the models have no open undersides,
  * `flood` = strength of the floodlights at night. Call it before `buildings` runs, so the footprints it replaces are not extruded. */
