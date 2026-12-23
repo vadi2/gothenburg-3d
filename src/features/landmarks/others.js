@@ -1,20 +1,20 @@
-// Skansen Lejonet on its hill, Stadsbiblioteket and Annedalskyrkan.
+// Skansen Lejonet on its hill and Stadsbiblioteket; Annedalskyrkan is in annedal.js.
 // Plans follow the map outlines. Heights, colours, windows and roof shapes are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect, lid, wall, curtain, posts } from './facade.js';
 import { slidingDoors } from './glass-doors.js';
+import { annedal } from './annedal.js';
 
 const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick');
 const VERDIGRIS = metal('#86b3a0'), FELT = paint('#6f7272', 0), DARK = paint('#3b4043', 0), ALU = paint('#c3c9cb', 0), DOOR = paint('#4a3324', 'wood');
 const LION_STONE = paint('#918b80', 'granite'), LION_DARK = paint('#6f6a61', 'granite');
 const YELLOW = brick('#c2a877'), YELLOW_DARK = brick('#9d855b'), WHITE = paint('#e4e3dd', 'ochre');
-const RED = brick('#86594a'), RED_DARK = brick('#634238'), TILE = paint('#835546', 'tile'), LOUVRE = paint('#2b2d2c', 'wood');
 const CLEAR = paint('#40565a', 'pane'), CLEAR_LIT = paint('#4c6466', 'paneRoom');
 
 export default [
   { name: 'Skansen Lejonet', at: [1348, -789], origin: [1348, -789], heading: 0, door: [2.6, 11], build: lionRedoubt },
   { name: 'Stadsbiblioteket', at: [755, 1035], origin: [760.8, 1031.7], heading: 38.4, door: [24, 13], build: library },
-  { name: 'Annedalskyrkan', at: [-759.7, 2231.1], origin: [-759.7, 2231.1], heading: 89.3, door: [-22.4, -0.5], hall: true, build: annedal },
+  { name: 'Annedalskyrkan', at: [-759.7, 2231.1], origin: [-759.7, 2231.1], heading: 89.3, door: [-22.4, -0.5], hall: true, solids: [[[-23.6, -18], [-20.2, -18], [-20.2, -14.6], [-23.6, -14.6]]], build: annedal },
 ];
 
 /** Skansen Lejonet, 1680s: a squat granite redoubt with four sharp points, a round upper storey, and a gilded lion on the roof. */
@@ -66,41 +66,4 @@ function library(p, f, drop) {
   slidingDoors(f, p, 22.15, 26.2, 0, 1, { metal: DARK, canopy: 1.6, out: 0.35 }); // the open end towards the street; the long side faces a passage
   for (let x = -18; x < 10; x += 7) for (let z = -20; z < 24; z += 11) { const r = rect(x, x + 3.4, z, z + 6); f.walls(r, EAVE, EAVE + 1, ALU); f.quad(CLEAR_LIT, ...r.map(([a, b]) => [a, EAVE + 1, b]), [0, 1, 0]); }
   p.box(12, 2.6, 8, ALU, -8, EAVE + 1.3, 26 - 5); // plant room
-}
-
-/** Annedalskyrkan, 1910: a broad brick church on the slope, round apses at both ends, and a tall corner tower. */
-function annedal(p, f, drop) {
-  const w = { arch: true, frame: RED_DARK, fw: 0.26, bars: [1, 3], bar: C.trim, lit: 1 }, EAVE = 12;
-  const block = (r, eave, ridge, o = {}) => { f.band(r, -drop, 1.2, 0.25, C.granite); f.walls(r, 1.2, eave, RED); f.band(r, eave - 0.8, eave - 0.5, 0.14, RED_DARK); f.band(r, eave - 0.3, eave, 0.3, RED_DARK); f.hip(r[0][0], r[1][0], r[0][1], r[2][1], eave, ridge, TILE, { over: 0.45, end: 0, wall: RED, ...o }); };
-  const nave = rect(-12.8, 13.9, -13.1, 13.1), [west, , east] = edges(nave);
-  block(nave, EAVE, 23.5);
-  for (const e of [west, east]) { f.row(e, 5, 3.4, 2.1, 6.4, { ...w, bars: [2, 4] }); for (let i = 0; i <= 5; i++) f.pilaster(e, Math.min(Math.max((e.len * i) / 5, 0.6), e.len - 0.6), -drop, 10.6, 1.1, 0.5, RED, false); }
-  const south = rect(-22.3, -12.7, -3, 17.7), north = rect(13.8, 23.4, -8.8, 16.4);
-  block(south, 11, 18); block(north, 10.6, 17.5);
-  for (const [r, s] of [[south, -1], [north, 1]]) {
-    const x = s < 0 ? -22.3 : 23.4, z1 = r[2][1], z0 = r[0][1], cx = (r[0][0] + r[1][0]) / 2;
-    f.window(cx, z1, 0, 1, s > 0 ? 7 : 5.2, 2, s > 0 ? 2.8 : 4.4, { ...w, bars: [1, 3] }); f.window(cx, z1, 0, 1, 12.2, 1.2, 1.9, { ...w, bars: [1, 1] });
-    if (s > 0) { f.window(cx, z0, 0, -1, 3.6, 2, 5.4, { ...w, bars: [1, 3] }); f.window(x, -4.6, 1, 0, 3.6, 1.6, 4.6, w); }
-    for (const z of s > 0 ? [12] : [13]) f.window(x, z, s, 0, s > 0 ? 7 : 4.4, 1.6, s > 0 ? 2.6 : 4.2, w);
-    const ap = f.apse(x, 3.8, s, 0, 4.3, -drop, 8, 11.6, RED, VERDIGRIS, 9); f.band(ap, -drop, 1.2, 0.25, C.granite);
-    edges(ap).slice(0, 9).forEach((e, i) => i % 2 === 0 && f.row(e, 1, s > 0 ? 5.6 : 3.4, 0.95, s > 0 ? 1.7 : 3.2, { ...w, bars: [0, s > 0 ? 1 : 2], fw: 0.18 }));
-  }
-  block(rect(-20.3, -12.7, -8, -2.5), 7.5, 10.5);
-  // Tower with its round stair turret.
-  const cx = -17, cz = -11.4, h = 4.4, sq = (k) => rect(cx - k, cx + k, cz - k, cz + k), TOP = 34;
-  f.band(sq(h), -drop, 1.4, 0.3, C.granite); f.walls(sq(h), 1.4, TOP, RED); for (const y of [13, 23.4, TOP - 0.6]) { f.band(sq(h), y, y + 0.4, 0.36, C.trim); f.band(sq(h), y - 0.5, y - 0.25, 0.32, RED_DARK); }
-  for (const e of edges(sq(h))) {
-    const x = (e.a[0] + e.b[0]) / 2, z = (e.a[1] + e.b[1]) / 2;
-    for (const t of [0.7, e.len - 0.7]) f.pilaster(e, t, -drop, TOP - 0.7, 1.4, 0.28, RED, false);
-    f.row(e, 3, 25.4, 1.3, 5.4, { arch: true, glass: LOUVRE, frame: RED_DARK, fw: 0.2, bars: [0, 7], margin: 1.3 }); f.row(e, 2, 15.4, 0.9, 3.6, { ...w, bars: [0, 2], margin: 1.8 });
-    f.window(x, z, ...e.n, 7, 1, 3, { ...w, bars: [0, 2] });
-    f.tri(RED, [x - e.n[1] * 3.2, TOP, z + e.n[0] * 3.2], [x + e.n[1] * 3.2, TOP, z - e.n[0] * 3.2], [x, TOP + 5, z], [e.n[0], 0, e.n[1]]); // gable with the clock
-    for (const s of [-1, 1]) f.quad(VERDIGRIS, [x + s * e.n[1] * 3.5 + e.n[0] * 0.2, TOP - 0.1, z - s * e.n[0] * 3.5 + e.n[1] * 0.2], [x + e.n[0] * 0.2, TOP + 5.3, z + e.n[1] * 0.2], [cx, TOP + 5.3, cz], [cx + s * e.n[1] * 3.5, TOP - 0.1, cz - s * e.n[0] * 3.5], [0, 1, 0]);
-    f.clock(x, z, ...e.n, TOP + 1.9, 1.15);
-  }
-  p.roof(p.grow(sq(h), 0.3), TOP, TOP + 5, VERDIGRIS, 0.62); p.cyl(0.08, 3.6, 19, 8, VERDIGRIS, cx, TOP + 13.2, cz);
-  p.ball(0.3, C.gold, cx, TOP + 22.8, cz); p.box(0.14, 2.2, 0.14, C.gold, cx, TOP + 24, cz); p.box(0.14, 0.14, 1.2, C.gold, cx, TOP + 24.4, cz);
-  p.cyl(1.7, 1.8, 17 + drop, 12, RED, -20.4, (17 - drop) / 2, -15.9); p.cyl(0.06, 2.1, 4.4, 12, VERDIGRIS, -20.4, 19.2, -15.9);
-  f.window(cx, cz - h, 0, -1, 1.4, 2.2, 4, { arch: true, glass: DOOR, frame: C.trim, fw: 0.5, out: 0.35, bars: [1, 1] });
-  f.window(-22.3, 9.4, -1, 0, 1.2, 1.8, 3.2, { arch: true, glass: DOOR, frame: C.trim, fw: 0.35, out: 0.25, bars: [1, 0] }); p.steps(-22.35, 9.4, -1, 0, 3, 1.2, 0.8);
 }

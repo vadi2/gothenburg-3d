@@ -1,0 +1,98 @@
+"""Give highways and ramps a width that fits what is beside them (T24).
+
+Usage: python3 -I pipeline/road_widths.py public/data/roads.json           set the widths in place
+       python3 -I pipeline/road_widths.py public/data/roads.json --check   exit 1 if they are out of date
+
+The map has no widths or lane counts. src/core/road-width.js knows a usual width per class; this adds "w" (dm) to
+motorways, trunk roads and all ramps. A carriageway is two lanes of 3.5 m with 1 m of asphalt outside the edge line on
+either side, a ramp one lane. Where the opposite carriageway is close, both get narrower so that a median is left.
+The E6 through town has three lanes wherever the distance between its carriageways shows that there is room for them.
+build_city.py calls fix(); after running this by hand, run pack.py too.
+"""
+import collections, json, math, pathlib, sys
+
+WANT = {"motorway": 9.0, "trunk": 8.5}
+THREE = 12.5            # m, three lanes
+LEAST = {"motorway": 7.0, "trunk": 6.5}
+RAMP = {"motorway": 5.0, "trunk": 5.0, "primary": 4.5, "secondary": 4.5, "tertiary": 4.5}
+MEDIAN = 1.6            # m between the asphalt of both directions
+E6 = (1500, -1700, 2150, 2100)  # x0, z0, x1, z1 in m, z to the south
+STEP, REACH, CELL = 10.0, 30.0, 30.0
+
+
+def fix(segs):
+    """Sets "w" on every segment that needs one. Returns the number of changes."""
+    big = [s for s in segs if s["t"] == "road" and s["c"] in WANT and s.get("sc") != "link" and not s.get("tu")]
+    lines = [[(s["p"][i] / 10, -s["p"][i + 1] / 10) for i in range(0, len(s["p"]), 2)] for s in big]
+    grid = collections.defaultdict(set)
+    for k, line in enumerate(lines):
+        for i, (a, b) in enumerate(zip(line, line[1:])):
+            n = int(math.dist(a, b) / 10) + 1
+            for j in range(n + 1):
+                grid[int((a[0] + (b[0] - a[0]) * j / n) // CELL), int((a[1] + (b[1] - a[1]) * j / n) // CELL)].add((k, i))
+
+    def opposite(k, x, z, ux, uz):
+        """Distance to the carriageway in the other direction on the same level."""
+        best = None
+        cx, cz = int(x // CELL), int(z // CELL)
+        for o, i in {e for u in (-1, 0, 1) for v in (-1, 0, 1) for e in grid.get((cx + u, cz + v), ())}:
+            if o == k or big[o].get("lv", 0) != big[k].get("lv", 0):
+                continue
+            a, b = lines[o][i], lines[o][i + 1]
+            dx, dz = b[0] - a[0], b[1] - a[1]
+            l = math.hypot(dx, dz)
+            if not l or (dx * ux + dz * uz) / l > -0.95:
+                continue
+            t = ((x - a[0]) * dx + (z - a[1]) * dz) / (l * l)
+            d = math.hypot(x - a[0] - t * dx, z - a[1] - t * dz)
+            if -0.02 <= t <= 1.02 and 4 < d < REACH and (best is None or d < best[0]):
+                best = (d, o)
+        return best
+
+    gaps = []
+    for k, line in enumerate(lines):
+        found = []
+        for a, b in zip(line, line[1:]):
+            l = math.dist(a, b)
+            if not l:
+                continue
+            n = max(1, round(l / STEP))
+            for j in range(n):
+                t = (j + 0.5) / n
+                q = opposite(k, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (b[0] - a[0]) / l, (b[1] - a[1]) / l)
+                if q:
+                    found.append(q[0])
+        found.sort()
+        gaps.append(found[len(found) // 10] if found else None)  # the narrowest place, but for a tenth
+
+    widths = {}
+    for s, line, gap in zip(big, lines, gaps):
+        w = WANT[s["c"]]
+        x, z = line[len(line) // 2]
+        if s["c"] == "motorway" and gap and gap >= THREE + MEDIAN and E6[0] < x < E6[2] and E6[1] < z < E6[3]:
+            w = THREE
+        elif gap:
+            w = max(LEAST[s["c"]], min(w, gap - MEDIAN))
+        widths[id(s)] = round(w * 2) * 5
+    changes = 0
+    for s in segs:
+        w = widths.get(id(s))
+        if w is None and s["t"] == "road":
+            w = round(RAMP[s["c"]] * 10) if s.get("sc") == "link" and s["c"] in RAMP else round(WANT[s["c"]] * 10) if s["c"] in WANT else None
+        if s.get("w") != w:
+            changes += 1
+            s.pop("w", None)
+            if w is not None:
+                s["w"] = w
+    return changes
+
+
+if __name__ == "__main__":
+    path = pathlib.Path(sys.argv[1])
+    data = json.loads(path.read_text(encoding="utf-8"))
+    changes = fix(data["segments"])
+    count = collections.Counter((s["c"], s.get("sc", ""), s["w"]) for s in data["segments"] if "w" in s)
+    print(f"{changes} changes", *(f"{c} {sc} {w / 10} m: {n}" for (c, sc, w), n in sorted(count.items())), sep="\n")
+    if "--check" in sys.argv:
+        sys.exit(1 if changes else 0)
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

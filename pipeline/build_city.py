@@ -2,6 +2,7 @@
 
 Usage: python3 -I pipeline/build_city.py RAW_DIR OUT_DIR   (OUT_DIR is normally public/data)
 Then: node pipeline/clear_streets.mjs OUT_DIR   (moves or drops buildings that stand on streets)
+And:  node pipeline/extend_water.mjs OUT_DIR     (draws the river on past the edge of the map; needs terrain.json)
 
 Coordinates: local metres around ORIGIN, x = east, y = north, rounded to 0.1 m and
 stored as integers (decimetres) to keep files small. The client converts to three.js
@@ -16,7 +17,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import pack, separate_tracks
+import pack, road_widths, separate_tracks
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -176,6 +177,7 @@ def main(raw, out):
             on_bridge, length = s["bs"]
             k = LineString(list(zip(s["p"][::2], s["p"][1::2]))).length / length
             s["bs"] = [round(v * k) for span in on_bridge for v in span]
+    road_widths.fix(segs)
     write(out / "roads.json", {"segments": segs})
 
     # ---------------- water + land use (parks, grass, plazas...)
