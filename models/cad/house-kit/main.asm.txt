@@ -1,0 +1,19 @@
+partdown 2
+assembly "House kit" {
+  use casing = part("casing.part")
+  use sill = part("sill.part")
+  use hood = part("hood.part")
+  use gable = part("gable.part")
+  use cornice = part("cornice.part")
+  use band = part("band.part")
+  use portal = part("portal.part")
+  use pipe = part("pipe.part")
+  frame zero = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint j_sill = fixed(casing.origin, sill.origin, same_way: true)
+  joint j_hood = fixed(casing.origin, hood.origin, same_way: true)
+  joint j_gable = fixed(casing.origin, gable.origin, same_way: true)
+  joint j_cornice = fixed(casing.origin, cornice.origin, same_way: true)
+  joint j_band = fixed(casing.origin, band.origin, same_way: true)
+  joint j_portal = fixed(casing.origin, portal.origin, same_way: true)
+  joint j_pipe = fixed(casing.origin, pipe.origin, same_way: true)
+}

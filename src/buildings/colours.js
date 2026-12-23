@@ -48,6 +48,12 @@ export const SEEN = [
   { at: [-216, -1004], style: 2, wall: '#d2cbc2', roof: '#6a3436' },
   { at: [-216, -1033], style: 2, wall: '#9c614f', brick: 1, roof: '#8d9496', towers: [[-228.5, -1046.2, 3.1, 'dome', 1.2, 0]] },
   { at: [-218, -1101], style: 2, wall: '#b8b5ae', roof: '#4a4d50' },
+  // Linnéplatsen, docs/reference/linneplatsen-and-slottsskogen.md
+  { at: [-935, -1808], style: 2, wall: '#a3917a', brick: 1, roof: '#8a5a50', tiles: 1, cap: '#93a39a', towers: [[-928.5, -1812.5, 2.6, 'hood', 1.2, 0], [-939.2, -1839.2, 2.6, 'hood', 1.2, 0]] }, // Malmgården
+  { at: [-906, -1756], style: 2, wall: '#a89f8a', brick: 1, roof: '#956264' },  // Bäckebron
+  { at: [-843, -1825], style: 3, wall: '#a08f74', brick: 1, roof: '#7a4038' },  // the rounded house of 1985, west and east
+  { at: [-798, -1791], style: 3, wall: '#a08f74', brick: 1, roof: '#7a4038' },
+  { at: [-758, -1924], style: 3, wall: '#8a5340', brick: 1 },                    // psychology
   // The climbing hall at Kristinedal, once SKF's offices: glass in a grid of red sheet
   { at: [2583, 2199], style: 5, wall: '#5e342d', seed: 60 },
   // The canal and the harbour

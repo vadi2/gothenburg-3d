@@ -102,6 +102,8 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
   // Near the middle always the finest version; the camera hangs high above everything.
   const mid = new THREE.Vector3(); scene.updateMatrixWorld(true);
   scene.traverse((o) => { if (o.isLOD && o.levels.length && mid.setFromMatrixPosition(o.matrixWorld).distanceTo({ x, y: mid.y, z }) < 330) { o.autoUpdate = false; o.levels.forEach((l, i) => { l.object.visible = i === 0; }); } });
+  // Tables, chairs and plants of the outdoor cafés, which the game draws only close by.
+  scene.traverse((o) => { const at = o.userData?.at; if ((at?.terrace && Math.hypot(at.x - x, at.z - z) < 330) || o.material?.name === 'terrace-glass') o.visible = true; });
   const sphere = new THREE.Sphere(), todo = [];
   scene.traverse((o) => { if ((o.isMesh || o.isLine) && o.geometry?.attributes?.position) todo.push(o); });
   const me = new THREE.Matrix4(), p = new THREE.Vector3();
@@ -156,6 +158,10 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
     const o = todo.find((e) => want(e) && e.material.map?.image?.toBlob); if (!o) continue;
     const blob = await new Promise((ok) => o.material.map.image.toBlob(ok, 'image/png'));
     await fetch(`http://localhost:${sinkPort}/${name}.png`, { method: 'POST', body: blob }); atlases.push(name);
+  }
+  { // photographs of rooms like these (src/features/shops/rooms.js)
+    const im = await createImageBitmap(await (await fetch('cinematic/shops/rooms.webp')).blob()), c = new OffscreenCanvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0);
+    await fetch(`http://localhost:${sinkPort}/shop-photos.jpg`, { method: 'POST', body: await c.convertToBlob({ type: 'image/jpeg', quality: 0.9 }) });
   }
   const groundAt = await send(ground);
   await flush();
