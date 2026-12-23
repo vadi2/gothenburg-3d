@@ -1,6 +1,7 @@
 // What lies beyond the edge of the map: real hills, woods, lakes, streets and houses, for as far as the haze lets one see.
 // The city is cut out along a straight line; this ring (pipeline/build_outskirts.py) is only ever seen from some way off, so a
-// house is a box with a roof and windows drawn by its shader, a tree is a trunk and a crown, and streets are pixels in a map of the ground.
+// house is a box with a roof and windows drawn by its shader, a tree is a trunk and a crown, and streets are plain ribbons
+// (the smallest only pixels in a map of the ground).
 // It arrives after the game is playable. Everything is cut into cells, and far ones draw fewer trees.
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
@@ -20,7 +21,9 @@ const HOUSES_END = 4500;               // m
 const LOW = 45;                        // m above the ground: from there most trees hide behind others
 const WOOD = 1;                        // as in KINDS of the pipeline
 // Colour of the ground, and how much of the terrain's own grass it hides
-const GROUND = [['#6a7744', 0], ['#4a4a2b', 0.95], ['#868350', 0.75], ['#6d6a64', 0.8], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
+const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#6d6a64', 0.8], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
+const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
+const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
 const WALLS = [
   ['#e6e0d2', '#ddd0a8', '#8a3a2c', '#d8d4cb', '#a9aeac', '#7b3327', '#cbb98a', '#efece4', '#6f7c83'],  // villas
   ['#c9b48a', '#a5694c', '#d5c7a5', '#b8a68a', '#8f5340', '#cfcac0', '#bfae98'],                         // flats
@@ -68,6 +71,7 @@ async function build(ctx, { add, pause: rest }) {
   await sowTrees(ctx, data, cellAt, out, pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   const solid = await placeHouses(data, cellAt, out, pause);
+  const streets = await streetGeometries(THREE, data, (x, z) => (inGrid(x, z) ? inner : ring), out, pause);
 
   const group = new THREE.Group();
   group.name = 'outskirts';
@@ -77,6 +81,15 @@ async function build(ctx, { add, pause: rest }) {
   ground.receiveShadow = false;
   ground.renderOrder = terrain.renderOrder;
   group.add(ground);
+  const tar = streetMaterial(THREE);
+  for (const geometry of streets) {
+    const mesh = new THREE.Mesh(geometry, tar);
+    mesh.name = 'outskirts-streets';
+    mesh.matrixAutoUpdate = false;
+    mesh.userData.noTile = true;
+    mesh.receiveShadow = false;
+    group.add(mesh);
+  }
   const materials = { trees: treeMaterial(ctx), houses: houseMaterial(ctx) };
   const shapes = { broad: tree(THREE, false), spruce: tree(THREE, true), pitched: house(THREE, true), flat: house(THREE, false) };
   const simple = { broad: tree(THREE, false, true), spruce: tree(THREE, true, true) }, drawn = [];
@@ -140,7 +153,10 @@ function read(buf) {
   }
   const ground = take(head.width * head.height), n = head.houses, x = wide(n), z = wide(n);
   for (let i = 1; i < n; i++) z[i] += z[i - 1]; // wraps around at 65536, as intended
-  return { ...head, h, ground, x, z, w: take(n), d: take(n), angle: take(n), tall: take(n), kind: take(n) };
+  const boxes = { w: take(n), d: take(n), angle: take(n), tall: take(n), kind: take(n) }, m = head.points;
+  const way = { kind: take(head.streets), count: take(head.streets), x: wide(m), z: wide(m) };
+  for (const p of [way.x, way.z]) for (let i = 0, v = 0; i < m; i++) p[i] = v += p[i] >> 1 ^ -(p[i] & 1);
+  return { ...head, h, ground, x, z, ...boxes, way };
 }
 
 /** The ground from above as a texture: colour, and in alpha how much of the grass it hides. */
@@ -192,6 +208,74 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     }
     if (r % 60 === 59) await pause();
   }
+}
+
+/** Height of the ground as it is drawn: in triangles, cut along whichever diagonal lies higher. */
+function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
+  const u = (x - x0) / cell, v = (z - z0) / cell, c = Math.min(Math.max(u | 0, 0), cols - 2), r = Math.min(Math.max(v | 0, 0), rows - 2);
+  const fu = u - c, fv = v - r, i = r * cols + c, a = h[i], b = h[i + 1], d = h[i + cols], e = h[i + cols + 1];
+  return Math.max(fu + fv < 1 ? a + (b - a) * fu + (d - a) * fv : e + (d - e) * (1 - fu) + (b - e) * (1 - fv),
+    fu > fv ? a + (b - a) * fu + (e - b) * fv : a + (e - d) * fu + (d - a) * fv);
+}
+
+/** Streets as ribbons on the ground, one geometry per quarter of the land around. Attribute `lane`: m from the middle, m along, half the width (0: no paint). */
+async function streetGeometries(THREE, { way, streets, widths, unit, x0, z0 }, gridAt, out, pause) {
+  const parts = Array.from({ length: 8 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0];
+  for (let s = 0, first = 0; s < streets; first += way.count[s++]) {
+    const kind = way.kind[s] & 15, half = widths[kind] / 2, bridge = way.kind[s] & 16, line = [];
+    for (let i = first; i < first + way.count[s]; i++) {
+      const x = x0 + way.x[i] * unit, z = z0 + way.z[i] * unit, [px, pz] = line.at(-1) ?? [x, z], n = Math.ceil(Math.hypot(x - px, z - pz) / STREET_STEP);
+      if (!line.length) line.push([x, z]);
+      for (let k = 1; k <= n; k++) line.push([px + (x - px) * k / n, pz + (z - pz) * k / n]);
+    }
+    if (line.length < 2) continue;
+    const { pos, nor, lane, idx } = parts[Math.floor((Math.atan2(line[0][1], line[0][0]) / Math.PI + 1) * 4) % 8], last = line.length - 1;
+    const level = ([x, z]) => drawnHeight(gridAt(x, z), x, z), from = level(line[0]), to = level(line[last]);
+    line.forEach(([x, z], i) => {
+      // Square to the street; at a corner, along the line that halves the angle.
+      const [ax, az] = line[Math.max(i - 1, 0)], [bx, bz] = line[Math.min(i + 1, last)], l = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / l * half, nz = (bx - ax) / l * half;
+      const lift = 0.25 + Math.min(out(x, z) / 2000, 1) * 0.6 - kind * 0.02, k = pos.length / 3; // where two meet, the larger one lies on top
+      gridAt(x, z).normalAt(x, z, up);
+      for (const side of [-1, 1]) {
+        const y = level([x + nx * side, z + nz * side]), middle = level([x, z]);
+        pos.push(x + nx * side, (bridge ? Math.max(middle, y, from + (to - from) * i / last) : Math.max(y, middle - half * 0.08)) + lift, z + nz * side);
+        nor.push(...up);
+        lane.push(side * half, i * STREET_STEP, kind < PAINTED ? half : 0);
+      }
+      if (i) idx.push(k - 2, k - 1, k, k, k - 1, k + 1);
+    });
+    if (s % 60 === 59) await pause();
+  }
+  return parts.filter((p) => p.idx.length).map(({ pos, nor, lane, idx }) => {
+    const g = new THREE.BufferGeometry();
+    for (const [name, a] of Object.entries({ position: pos, normal: nor, lane })) g.setAttribute(name, new THREE.Float32BufferAttribute(a, 3));
+    g.setIndex(idx);
+    g.computeBoundingSphere();
+    return g;
+  });
+}
+
+/** Worn asphalt with lines along both edges and dashes in the middle, that fade where they are thinner than a pixel. */
+function streetMaterial(THREE) {
+  const mat = new THREE.MeshLambertMaterial({ color: STREET, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.groundNoise = { value: groundNoise(THREE) };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 lane;\nvarying vec3 vLane;\nvarying vec2 vOn;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLane = lane; vOn = position.xz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        uniform sampler2D groundNoise; varying vec3 vLane; varying vec2 vOn;
+        float stripe(float d, float px) { float r = max(0.075, px * 0.7); return (1.0 - smoothstep(r * 0.6, r * 1.4, abs(d))) * min(0.075 / r, 1.0); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float px = fwidth(vLane.x), from = abs(vLane.x);
+        diffuseColor.rgb *= 1.0 + (texture2D(groundNoise, vOn * 0.027).g - 0.5) * 0.5 + (texture2D(groundNoise, vOn * 0.19).r - 0.5) * 0.35;
+        if (vLane.z > 0.0) {
+          diffuseColor.rgb *= 1.0 - 0.12 * (1.0 - smoothstep(0.3, 1.1, abs(from - vLane.z * 0.5))); // where the wheels run
+          float dash = mix(step(fract(vLane.y / 12.0), 0.25), 0.25, smoothstep(2.0, 6.0, fwidth(vLane.y)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62), 0.8 * max(stripe(from - vLane.z + 0.6, px), stripe(from, px) * dash));
+        }`);
+  };
+  mat.customProgramCacheKey = () => 'outskirts-streets';
+  return mat;
 }
 
 /** Sorts the houses into cells. Returns the outlines of those that one can ride to. */
