@@ -24,6 +24,7 @@ import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
 import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } from '../bridges/great.js';
 import { drawPiers, planPiers } from '../bridges/piers.js';
 import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
+import { freeParts, joinJetties, mix } from '../bridges/jetties.js';
 import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
@@ -47,6 +48,7 @@ export default {
     // The file is for the whole city on its hills: not for ?only=... without them. The build must see the same streets and water.
     const use = ctx.stats.bridgesBaked = !!(ctx.terrain && baked && fits(baked, segments, shore));
     const { decks, owned, deckAt, heightOn, trackAt } = openPlan(use ? baked : packPlan({ segments, shore, ground }), segments);
+    joinJetties(decks);
     const majors = decks.filter((d) => d.major), piers = planPiers(outlines, shore, deckAt, ground), platforms = planPlatforms(buildings, shore, deckAt, ground, piers);
 
     ctx.stats.bridgeLampsMoved = lampsOutOfWater(points.street_lamp, decks.filter((d) => !d.land), shore, deckAt);
@@ -205,9 +207,9 @@ function lampsOutOfWater(lamps, decks, shore, deckAt) {
         if (!q) continue;
         const { a, b } = q, dx = b.x - a.x, dz = b.z - a.z;
         const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
-        const cx = a.x + t * dx, cz = a.z + t * dz, l = Math.hypot(x - cx, z - cz);
-        const w = ((x - cx) * a.nx + (z - cz) * a.nz > 0 ? q.l : q.r) - 0.35; // just inside the railing
-        if (l - w < best) { best = l - w; bx = cx + ((x - cx) * w) / l; bz = cz + ((z - cz) * w) / l; }
+        const cx = a.x + t * dx, cz = a.z + t * dz, l = Math.hypot(x - cx, z - cz), off = (x - cx) * a.nx + (z - cz) * a.nz;
+        const w = (off > 0 ? q.l : q.r) - 0.35; // just inside the railing
+        if (l - w < best) { best = l - w; bx = cx + a.nx * Math.sign(off) * w; bz = cz + a.nz * Math.sign(off) * w; }
       }
     }
     if (best === REACH) {
@@ -658,6 +660,10 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
   }
   const thick = major ? 1.3 : pier ? 0.3 : 0.45, cars = colour === 'asphalt' && !rail;
   const hangs = (a, b) => a.wet || b.wet || Math.min(a.h, b.h) >= 2.5;
+  if (pier) for (const p of [pts[0], pts[pts.length - 1]]) if (p.wet && !p.open) { // the end of a jetty: a beam across
+    const w = hw + 0.4;
+    structure.quad(p.x + p.nx * w, p.y - 0.3, p.z + p.nz * w, p.x - p.nx * w, p.y - 0.3, p.z - p.nz * w, p.x - p.nx * w, p.y, p.z - p.nz * w, p.x + p.nx * w, p.y, p.z + p.nz * w, 'wood');
+  }
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], q = a.piece;
     if (!q) continue; // on the ground: roads.js
@@ -679,6 +685,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;
       const o = side * w, h = Math.min(a.h, b.h);
+      if (pier && a.wet + b.wet) { jettyEdge(a, b, o, side, i, d, structure, posts, deckAt, platforms, ground, piles, moorings); continue; }
       if (q.shared && joined(a, b, o, d, deckAt)) continue;
       // Hardly raised yet and beside it lies the asphalt of a street on the ground: one runs into the other, without a kerb or railing.
       if (cars && d.land && Math.max(a.h, b.h) < LEVEL && inStreet((a.x + b.x) / 2 + a.nx * (o + side * 0.3), (a.z + b.z) / 2 + a.nz * (o + side * 0.3))) { structure.wall(a, b, o, -LEVEL - 0.3, top, colour); continue; }
@@ -690,15 +697,6 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
         structure.strip(a, b, o, o - side * 0.3, 0.12, body);
       }
       if (!(a.wet || b.wet || h > 0.6)) continue;
-      // A jetty stands on piles, one every 4 m on both sides.
-      if (pier && a.wet && i % Math.max(1, Math.round(4 / Math.max(0.5, b.s - a.s))) === 0) {
-        const px = a.x + a.nx * (o - side * 0.3), pz = a.z + a.nz * (o - side * 0.3);
-        const foot = lowWater(ground(px, pz)) - 0.4;
-        piles.push(px, foot, pz, a.y - 0.1 - foot);
-        // Ferries lie against tall steel piles.
-        const mx = a.x + a.nx * (o + side * 0.32), mz = a.z + a.nz * (o + side * 0.32);
-        if (onPierDeck(px, pz) && piles.length % 16 === 0 && !deckAt(mx + a.nx * side, mz + a.nz * side)) moorings.push(mx, foot, mz, a.y + 2 - foot);
-      }
       if (pier && platforms.at((a.x + b.x) / 2 + a.nx * (o + side * 0.5), (a.z + b.z) / 2 + a.nz * (o + side * 0.5)) !== null) continue; // straight on to the platform
       const r = o - side * 0.15, iron = major ? 'white' : pier ? 'wood' : 'iron';
       for (const y of pier ? [1] : [0.24, 1.05]) structure.wall(a, b, r, y - 0.05, y, iron);
@@ -714,6 +712,34 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
           'railing', Math.min(a.y, b.y));
       }
     }
+  }
+}
+
+/** One side of a jetty between two samples: edge beam, handrail, and what it stands on. Left out where another piece joins. */
+function jettyEdge(a, b, o, side, i, d, structure, posts, deckAt, platforms, ground, piles, moorings) {
+  const { free, dry } = d.places, every = Math.max(1, Math.round(4 / Math.max(0.5, b.s - a.s)));
+  for (const [from, to] of freeParts(a, b, o, d, deckAt, 0.37)) {
+    const p = mix(a, b, from), q = mix(a, b, to);
+    structure.wall(p, q, o, -0.3, 0.12, 'wood');
+    structure.strip(p, q, o, o - side * 0.3, 0.12, 'wood');
+    if (from > 0 || !a.wet || i % every) continue;
+    // A pile every 4 m.
+    const px = a.x + a.nx * (o - side * 0.3), pz = a.z + a.nz * (o - side * 0.3), foot = lowWater(ground(px, pz)) - 0.4;
+    if (dry(px, pz)) piles.push(px, foot, pz, a.y - 0.1 - foot);
+    // Ferries lie against tall steel piles.
+    const mx = a.x + a.nx * (o + side * 0.32), mz = a.z + a.nz * (o + side * 0.32);
+    if (side < 0 && (i / every) % 2 && onPierDeck(px, pz) && !deckAt(mx + a.nx * side, mz + a.nz * side)) moorings.push(mx, foot, mz, a.y + 2 - foot);
+  }
+  // The handrail stands a little further in: two of them meet in the corner, at one post.
+  const r = o - side * 0.15;
+  const post = (p) => { const x = p.x + p.nx * r, z = p.z + p.nz * r; if (free(x, z)) posts.push(x, p.y, z, 1); };
+  for (const [from, to] of freeParts(a, b, r, d, deckAt, 0.22)) {
+    const p = mix(a, b, from), q = mix(a, b, to), m = mix(p, q, 0.5);
+    if (platforms.at(m.x + m.nx * (o + side * 0.5), m.z + m.nz * (o + side * 0.5)) !== null) continue; // straight on to the platform
+    structure.wall(p, q, r, 0.95, 1, 'wood');
+    structure.strip(p, q, r + 0.05, r - 0.05, 1, 'wood');
+    post(p);
+    if (to < 1 || !d.pts[i + 1].piece) post(q);
   }
 }
 
