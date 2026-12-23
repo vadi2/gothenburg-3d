@@ -104,14 +104,18 @@ try {
   const cdp = await t.context.newCDPSession(t.page);
   const touch = (type, ...points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([id, x, y]) => ({ id, x, y })) });
   await t.start();
+  const hint = () => t.page.evaluate(() => { const e = document.querySelector('#touch .around'); return e.getClientRects().length > 0 && e.style.opacity !== '0'; });
   const before = await t.view();
   await touch('touchStart', [1, 100, 600]); await touch('touchMove', [1, 100, 540]);
+  await t.play(0.3);
+  check('a hint tells you about it', await hint());
   await touch('touchStart', [1, 100, 540], [2, 280, 300]);
   for (let x = 290; x <= 370; x += 10) await touch('touchMove', [1, 100, 540], [2, x, 300]);
   await t.play(1);
   v = await t.view();
   const going = await t.page.evaluate(() => window.__game.player.speed);
   check('the right thumb looks around', v.left - before.left > 25 && v.rider, deg(v));
+  check('the hint goes once you know', !(await hint()));
   check('while the left one rides on', going > 2, `${going.toFixed(1)} m/s`);
   await touch('touchEnd', [2, 370, 300]); await touch('touchEnd');
   await t.start();
