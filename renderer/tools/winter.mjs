@@ -13,6 +13,8 @@ const SIDES = 32, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross
 /** What stays the same in every pose: which corners belong to the sleeves and chest. `share(v, re)` is how much corner v follows bones matching re; tri: corners of each triangle; rest(v): place in the first pose. */
 export function tailor(wear, count, tri, parts, share, rest, uv) {
   const plan = { wear, shell: null, drop: new Set() }; if (!wear?.coat) return plan;
+  // Trousers have long triangles: their edges count as well, not just their corners.
+  const legs = new Map(); for (let t = 0; t < parts.length; t++) if (!parts[t]) for (let k = 0; k < 3; k++) { const a = tri[t * 3 + k], b = tri[t * 3 + (k + 1) % 3]; if (a < b && [a, b].every((v) => share(v, /Pelvis|Thigh|Calf|Foot|Toe/) > 0.6)) legs.set(a * count + b, [a, b]); } plan.legs = [...legs.values()];
   const cover = new Float32Array(count); for (let v = 0; v < count; v++) cover[v] = share(v, /Spine|Clavicle|UpperArm|Forearm|Pelvis/);
   const inner = [], weld = new Map(), of = new Map(), verts = [], place = [], faces = [];
   const take = (v) => { let s = of.get(v); if (s === undefined) { s = verts.length; of.set(v, s); verts.push(v); const k = rest(v).map((x) => x.toFixed(4)).join(); if (!weld.has(k)) weld.set(k, weld.size); place.push(weld.get(k)); } return s; };
@@ -50,13 +52,13 @@ export function dress(plan, count, at, share, bone) {
     const base = p.length; verts.forEach((_, i) => { const m = unit(N[place[i]]), q = P[place[i]]; p.push(q.map((v, c) => v + m[c] * (thick + 0.004))); n.push(m); uv.push(skinUv[i].map((v) => v * 1.9)); });
     for (const f of skin) faces.push([...f.map((i) => i + base), PARTS.coat]);
     // Below the waist: rings around hips and legs, which only ever grow wider on their way down.
-    const hip = bone('Pelvis'), waist = bone('Spine')[1] + 0.05, end = hip[1] * hem, body = []; for (let v = 0; v < count; v++) if (share(v, /Spine|Pelvis|Thigh|Calf/) > 0.6) body.push(at(v));
+    const hip = bone('Pelvis'), waist = bone('Spine')[1] + 0.05, end = hip[1] * hem, body = []; for (let v = 0; v < count; v++) if (share(v, /Spine|Pelvis|Thigh|Calf|Foot|Toe/) > 0.6) body.push(at(v)); for (const [a, b] of plan.legs) { const A = at(a), B = at(b), m = Math.floor(Math.abs(A[1] - B[1]) / 0.02); for (let k = 1; k < m; k++) body.push(A.map((v, c) => v + (B[c] - v) * k / m)); }
     const rows = 6 + Math.round((1 - hem) * 22), rings = []; let last = null;
     for (let i = 0; i <= rows; i++) { const y = waist + (end - waist) * i / rows, slab = [i < 3 ? 0.022 : i > rows - 2 ? 0.08 : 0.05, 0.05, 0.1].map((h) => body.filter((q) => Math.abs(q[1] - y) < h)).find((l) => l.length > 5) ?? []; if (!slab.length) throw new Error(`no body at ${y}`);
-      const c = middle(slab), old = last; let r = soften(belt(slab, c)).map((v) => v + thick - 0.003); if (old) { const mid = [0, 1].map((k) => c[k] * 0.35 + old.c[k] * 0.65); r = soften(belt(slab, mid)).map((v, k) => Math.max(v + thick + Math.min(0.012, i * 0.004 - 0.002), old.r[k] * 0.995 + 0.0015)); last = { c: mid, r }; } else last = { c, r };
+      const c = middle(slab), old = last; let r = soften(belt(slab, c)).map((v) => v + thick - 0.003); if (old) { const mid = [0, 1].map((k) => c[k] * 0.35 + old.c[k] * 0.65); const tight = belt(slab, mid); r = soften(tight).map((v, k) => Math.max(tight[k] + (i > 2 ? 0.012 : 0), v + thick + Math.min(0.012, i * 0.004 - 0.002), old.r[k] * 0.995 + 0.0015)); last = { c: mid, r }; } else last = { c, r };
       const wave = (a) => 0.006 * (i / rows) * Math.sin(a * 5 + 1.3) + 0.004 * (i / rows) * Math.sin(a * 9 + i * 0.3); rings.push(ring(last.c, y, last.r.map((v, k) => v + wave(k / SIDES * 2 * Math.PI)))); }
     rings.unshift(ring([rings[0].reduce((a, q) => a + q[0] / SIDES, 0), rings[0].reduce((a, q) => a + q[2] / SIDES, 0)], waist + 0.004, belt(rings[0], middle(rings[0])).map((v) => v - 0.03)));
-    const foot = rings.at(-1); rings.push(ring(last.c, foot[0][1] + 0.004, last.r.map((v) => v - 0.02)), ring(last.c, foot[0][1] + 0.07, last.r.map((v) => v - 0.024)));   // the hem is turned in
+    const foot = rings.at(-1); rings.push(ring(last.c, foot[0][1] + 0.004, last.r.map((v) => v - 0.02)), rings.at(-3).map((q) => { const m = last.c, l = Math.hypot(q[0] - m[0], q[2] - m[1]) || 1; return [q[0] - (q[0] - m[0]) / l * 0.02, q[1], q[2] - (q[2] - m[1]) / l * 0.02]; }));   // the hem is turned in
     tube(rings, PARTS.coat);
     // The front: a strip where one side lies over the other, with buttons, from the collar to the hem.
     const chest = verts.map((_, i) => p[base + i]), neck = bone('Neck'), from = neck[1] - 0.045, steps = 22, zs = [], mid = last.c[0], strip = p.length;
