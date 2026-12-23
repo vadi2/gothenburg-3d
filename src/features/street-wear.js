@@ -223,7 +223,8 @@ export function createWear(ctx, streets) {
     put(out, a, b, c, d, [u0, v0, u0, v1, u1, v1, u1, v0], WHITE);
   }
 
-  return { newOut, track, street, gutter, paint, meshes };
+  const fade = (amount) => { mat.opacity = amount; tint.uniforms.shown.value = amount; };
+  return { newOut, track, street, gutter, paint, meshes, fade };
 }
 
 const LEAF = [[1, 1, 1], [0.8, 1, 0.6], [1.15, 0.9, 0.7], [0.7, 0.75, 0.6]];
@@ -231,11 +232,11 @@ const LEAF = [[1, 1, 1], [0.8, 1, 0.6], [1.15, 0.9, 0.7], [0.7, 0.75, 0.6]];
 /** What is below times two times this: mid-grey changes nothing, so it can brighten as well as darken. */
 function tintMaterial(THREE, map) {
   const m = new THREE.ShaderMaterial({
-    uniforms: { map: { value: map } }, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false,
+    uniforms: { map: { value: map }, shown: { value: 1 } }, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
     blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: 'varying vec2 vAt; varying float vA; void main() { vAt = uv; vA = color.a; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform sampler2D map; varying vec2 vAt; varying float vA; void main() { vec4 t = texture2D(map, vAt); gl_FragColor = vec4(mix(vec3(0.5), sqrt(t.rgb), t.a * vA), 1.0); }',
+    fragmentShader: 'uniform sampler2D map; uniform float shown; varying vec2 vAt; varying float vA; void main() { vec4 t = texture2D(map, vAt); gl_FragColor = vec4(mix(vec3(0.5), sqrt(t.rgb), t.a * vA * shown), 1.0); }',
   });
   m.name = 'street dirt';
   return m;
