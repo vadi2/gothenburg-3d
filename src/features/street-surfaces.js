@@ -39,7 +39,7 @@ export default {
       mesh.material = mat;
     };
 
-    surface('roads', 'if (vColor.r > 0.3) diffuseColor.rgb = driveway(diffuseColor.rgb); else diffuseColor.rgb *= vec3(1.9, 1.68, 1.38) * asphalt(1.0);');
+    surface('roads', 'if (vColor.r > 0.3) diffuseColor.rgb = driveway(diffuseColor.rgb); else { diffuseColor.rgb *= vec3(2.35, 2.05, 1.68) * asphalt(1.0); diffuseColor.rgb += stones; }');
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
     surface('paths', 'if (vColor.r > 0.44) diffuseColor.rgb *= laid(diffuseColor.rgb); else diffuseColor.rgb = footpath(diffuseColor.rgb);');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
@@ -65,16 +65,20 @@ const COMMON = /* glsl */`
   varying vec2 vStreet; uniform sampler2D pattern, bumps, noise;
   vec2 slope = vec2(0.0);
   float rough = 0.95; // used in Cinematic only
+  vec3 stones = vec3(0.0); // pale stones that show in worn asphalt, to be added by those who want them
   float asphalt(float cracked) {
     vec4 far = textureLod(noise, vStreet * 0.0016, 0.0), close = textureLod(noise, vStreet * 0.0081, 0.0);
     vec2 one = vStreet * 0.4167, two = mat2(0.8, 0.6, -0.6, 0.8) * vStreet * 0.25 + 0.2 * close.zw;
     vec4 a = texture2D(pattern, one), b = texture2D(pattern, two);
     slope = texture2D(bumps, one).rg * 0.5 - 0.25;
     rough = 0.92 - 0.3 * a.r;
+    // Blotches of a hand's width, which keep the ground alive between the grit at your feet and the large ones further off.
+    float mottle = mix(1.0, 0.9 + 0.2 * texture2D(noise, two * 0.7).y, 1.0 - smoothstep(0.03, 0.12, fwidth(one.x) + fwidth(one.y)));
+    stones = vec3(0.2, 0.185, 0.165) * smoothstep(0.66, 0.78, a.r) * (0.3 + 0.7 * far.x);
     // Fine cracks where the asphalt is oldest, which is also where it has gone pale.
     float cracks = cracked * b.a * smoothstep(0.5, 0.75, far.x * 0.6 + close.x * 0.4) * smoothstep(0.35, 0.65, close.y);
     if (cracks > 0.0) cracks *= smoothstep(0.42, 0.62, textureLod(noise, vStreet * 0.047, 0.0).z); // open ends, not a net
-    return (0.45 + 1.1 * mix(a.r, b.r, smoothstep(0.3, 0.7, close.x))) * (0.6 + 0.42 * far.x + 0.38 * close.x) * (1.0 - 0.5 * cracks);
+    return (0.45 + 1.1 * mix(a.r, b.r, smoothstep(0.3, 0.7, close.x))) * (0.6 + 0.42 * far.x + 0.38 * close.x) * mottle * (1.0 - 0.5 * cracks);
   }
   // Paving on a square or a street: which of the two and its direction are packed into the blue of the colour (see
   // squareBlue in geo.js), which gets its own value back here. Rows of slabs divide it, on squares both ways.
@@ -115,7 +119,7 @@ const COMMON = /* glsl */`
     float x, y, hw, kind; ribbon(code, x, y, hw, kind);
     float edge = hw - abs(x), tone = asphalt(1.0);
     float ragged = 0.2 * textureLod(noise, vStreet * 0.021, 0.0).y + 0.16 * texture2D(noise, vStreet * 0.13).x + 0.14 * texture2D(noise, vStreet * 0.55).y;
-    vec3 c = vec3(0.133, 0.128, 0.12) * tone * (1.0 - 0.14 * (1.0 - smoothstep(0.1, 0.5, abs(abs(x) - 0.75))));
+    vec3 c = vec3(0.164, 0.156, 0.146) * tone * (1.0 - 0.14 * (1.0 - smoothstep(0.1, 0.5, abs(abs(x) - 0.75)))) + stones;
     if (kind > 0.5) return c * mix(0.68, 1.0, smoothstep(0.0, 0.3, edge + 0.25 - ragged)); // dirt where it meets a yard
     float rim = edge - ragged + 0.08;
     if (rim < 0.0) discard;

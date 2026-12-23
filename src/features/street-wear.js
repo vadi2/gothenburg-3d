@@ -43,7 +43,19 @@ export function createWear(ctx, streets) {
   });
   mat.name = 'street wear';
   // Rails are bare steel, manhole covers and drains worn iron; of the rest, what is light is also worn smooth.
+  // Paint is worn here and not in the texture: its strip is stretched to any width, and chips have to be as long as wide.
   mat.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vStreet;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStreet = (modelMatrix * vec4(position, 1.0)).xz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${CHIPS}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      if (vMapUv.x > ${((STRIP.paint[0] - 6) / SIZE).toFixed(5)} && vMapUv.x < ${((STRIP.paint[1] + 6) / SIZE).toFixed(5)}) {
+        float soft = fwidth(vStreet.x) + fwidth(vStreet.y), old = 0.65 * soften(vStreet * 1.7) + 0.35 * soften(vStreet * 9.0);
+        float gone = 0.06 + 0.85 * smoothstep(0.42, 0.78, old); // how much of the paint is gone around here
+        float chip = 0.6 * soften(vStreet * 85.0) + 0.4 * soften(vStreet * 33.0);
+        diffuseColor.a *= mix(smoothstep(gone - 0.1, gone + 0.1, 0.12 + chip), 1.0 - 0.8 * gone, smoothstep(0.012, 0.05, soft));
+        diffuseColor.rgb *= 0.78 + 0.22 * soften(vStreet * 4.0 + 7.0); // tyre dirt
+      }`);
     s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `
       float lum = dot(sampledDiffuseColor.rgb, vec3(0.333)), px = vMapUv.x * ${SIZE}.0, py = (1.0 - vMapUv.y) * ${SIZE}.0;
       float steel = step(${STRIP.rail[0]}.0, px) * step(px, ${STRIP.rail[1]}.0) * smoothstep(0.12, 0.3, lum);
@@ -227,6 +239,15 @@ export function createWear(ctx, streets) {
   return { newOut, track, street, gutter, paint, meshes, fade };
 }
 
+/** Soft random blotches, one per unit, 0 to 1. */
+const CHIPS = `
+  varying vec2 vStreet;
+  float dice(vec2 c) { return fract(sin(dot(mod(c, 419.0), vec2(12.99, 78.23))) * 437.58); }
+  float soften(vec2 q) {
+    vec2 c = floor(q), f = q - c; f *= f * (3.0 - 2.0 * f);
+    return mix(mix(dice(c), dice(c + vec2(1.0, 0.0)), f.x), mix(dice(c + vec2(0.0, 1.0)), dice(c + 1.0), f.x), f.y);
+  }`;
+
 const LEAF = [[1, 1, 1], [0.8, 1, 0.6], [1.15, 0.9, 0.7], [0.7, 0.75, 0.6]];
 
 /** What is below times two times this: mid-grey changes nothing, so it can brighten as well as darken. */
@@ -270,7 +291,7 @@ function wearTexture({ THREE, quality }) {
   // Lane: two wheel tracks and the dark, oily middle between them.
   {
     const [x0, x1] = STRIP.lane, w = x1 - x0, band = g.createLinearGradient(x0, 0, x1, 0);
-    for (const [t, v, a] of [[0, 215, 0], [0.12, 215, 0.1], [0.2, 215, 0.17], [0.3, 215, 0.1], [0.38, 10, 0.02], [0.5, 10, 0.3], [0.62, 10, 0.02], [0.7, 215, 0.1], [0.8, 215, 0.17], [0.88, 215, 0.1], [1, 215, 0]]) band.addColorStop(t, grey(v, a, 2));
+    for (const [t, v, a] of [[0, 215, 0], [0.12, 215, 0.1], [0.2, 215, 0.17], [0.3, 215, 0.1], [0.4, 10, 0.02], [0.5, 10, 0.17], [0.6, 10, 0.02], [0.7, 215, 0.1], [0.8, 215, 0.17], [0.88, 215, 0.1], [1, 215, 0]]) band.addColorStop(t, grey(v, a, 2));
     g.fillStyle = band; g.fillRect(x0, 0, w, SIZE);
   }
   // Gutter: darker towards the kerb, sand and grit washed up against it.
@@ -303,14 +324,10 @@ function wearTexture({ THREE, quality }) {
     g.fillStyle = head; g.fillRect(x0 + 16, 0, 17, SIZE);
     g.fillStyle = '#080808'; g.fillRect(x0 + 33, 0, 11, SIZE);
   }
-  // Paint: thick in places, worn through to the stones in others.
+  // Paint. The material wears it through to the stones.
   {
     const [x0, x1] = STRIP.paint, w = x1 - x0;
     g.fillStyle = 'rgb(222,221,212)'; g.fillRect(x0, 0, w, SIZE);
-    dots(x0, 0, w, SIZE, 700, 6, () => grey(170 + R() * 40, 0.35, 4));
-    g.globalCompositeOperation = 'destination-out';
-    for (let i = 0; i < 4200; i++) { const y = R() * SIZE, worn = 0.5 + 0.5 * Math.sin((y / SIZE) * Math.PI * 6); if (R() > worn * worn) continue; const s = 1 + R() * 3; g.fillStyle = `rgba(0,0,0,${0.4 + R() * 0.6})`; g.fillRect(x0 + R() * w, y, s, s); }
-    g.globalCompositeOperation = 'source-over';
   }
 
   const at = (name, draw) => { const [x0, y0, x1, y1] = ITEM[name]; clip(x0, y0, x1 - x0, y1 - y0, () => { g.translate(x0, y0); draw(x1 - x0, y1 - y0); }); };
@@ -330,7 +347,7 @@ function wearTexture({ THREE, quality }) {
   });
   at('valve', (w) => { const m = w / 2; disc(m, m, m - 2, '#171615'); disc(m, m, m - 7, '#5a5450'); g.fillStyle = '#1b1a19'; g.fillRect(m - 12, m - 3, 24, 6); });
   at('patch', (w, h) => {
-    g.fillStyle = 'rgba(66,67,69,.8)'; g.strokeStyle = 'rgba(14,14,15,.9)'; g.lineWidth = 5;
+    g.fillStyle = 'rgba(82,82,83,.8)'; g.strokeStyle = 'rgba(14,14,15,.9)'; g.lineWidth = 5;
     g.beginPath();
     const edge = (x0, y0, x1, y1) => { for (let i = 0; i < 12; i++) g.lineTo(x0 + ((x1 - x0) * i) / 12 + R() * 3, y0 + ((y1 - y0) * i) / 12 + R() * 3); };
     edge(6, 6, w - 9, 6); edge(w - 9, 6, w - 9, h - 9); edge(w - 9, h - 9, 6, h - 9); edge(6, h - 9, 6, 6);
