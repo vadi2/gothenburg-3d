@@ -99,6 +99,18 @@
    "part": "-b"
   },
   {
+   "name": "45-canal",
+   "scene": "canal-film",
+   "piece": "--to 95",
+   "part": "-a"
+  },
+  {
+   "name": "45-canal",
+   "scene": "canal-film",
+   "piece": "--from 96",
+   "part": "-b"
+  },
+  {
    "name": "5-crossing",
    "scene": "avenyn-film",
    "piece": "--to 83",

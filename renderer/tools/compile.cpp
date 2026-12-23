@@ -5,6 +5,7 @@
 #include "chairs.h"
 #include "facade.h"
 #include "shopfit.h"
+#include "fishhall.h"
 #include "wear.h"
 #include "garland.h"
 #include "people.h"
@@ -104,6 +105,7 @@ int main(int argc, char** argv) {
   // A tram of the game with all its parts: three carriages of 10 m, `x, z` the middle of the first; so many of its seats (0..1) are taken.
   std::vector<Extra> signs;
   struct Rider { V3 at; int who; bool sits; float turn, way, speed; bool inside = false; }; std::vector<Rider> riders;
+  float hallFloor = 1e9f; // the lowest pane of the fish hall
   struct Pane { V3 at, n; float wide, floor; int kind; }; std::vector<Pane> panes; auto below = [](int kind) { return ShopFit::builds(kind) ? 33.2f : 42.8f; }; // the shop windows close by, and how far below them their guests are, apart from the shops that are built: see shop() in shaders/pathtrace.wgsl
   // Chairs of the outdoor cafés: the game's boxes are left out where one stands, see chairs.h.
   struct Seat { V3 at, table; bool terrace, roofed; V3 paint{.05f, .05f, .05f}; bool seen = false; }; std::vector<Seat> seats; struct OnTable { V3 sum[2] = {}; float n[2] = {}; }; std::map<std::pair<int, int>, OnTable> onTables; /* a candle, a glass; by the place of the table in cm */ std::map<std::pair<int, int>, std::vector<size_t>> seatsAt;
@@ -322,6 +324,8 @@ int main(int argc, char** argv) {
       plain(o, q, tint, t, w); };
     else if (!G2.empty()) put = [&](Geo& o, const Mat4& q, V3 tint, size_t t) {
       float k = G2[I[t * 3] * 2], lit = G2[I[t * 3] * 2 + 1];
+      if (k > .5f && lit > 1) { V3 p[3]; for (int c = 0; c < 3; c++) p[c] = q.point(pos(I[t * 3 + c])); if (std::hypot(p[0].x - FishHall::X, p[0].z - FishHall::Z) < 25 && away(p[0]) < MID) { // Feskekôrka: behind its glass is a hall that was built
+        V3 n = norm(cross(p[1] - p[0], p[2] - p[0])); if (dot(n, q.dir(nor(I[t * 3]))) < 0) n = n * -1.f; const float uv[3][2] = {}; for (V3& c : p) hallFloor = std::min(hallFloor, c.y); o.triRaw(p, n, uv, 10u << 9, mats("shop window", {.rough = .02f, .kind = M_SHOP}), true); return; } }
       if (k > .5f) { pane(o, q, t, mats("window", {.rough = .02f, .kind = M_WINDOW})); return; }
       if (k > .01f) { plain(o, q, tint, t, mats("lamp glass", {.rough = .2f, .emit = {6 * lit, 4.2f * lit, 2.4f * lit}, .kind = M_EMIT})); return; }
       V3 n = nor(I[t * 3]);
@@ -380,7 +384,7 @@ int main(int argc, char** argv) {
         else if (path == "bridges/bridge-surface") mt = mats("bridge deck", {.rough = .85f, .layer = mats.layer("asphalt"), .scale = 3.2f, .flags = F_WET | F_GROUND});
         else if (has("bridge-lines")) mt = mats("road paint", {.color = {.8f, .8f, .8f}, .rough = .6f, .flags = F_WET});
         else if (has("bridge-bars") || has("posts") || has("bollards")) mt = mats("painted metal", {.rough = .42f, .flags = F_WET});
-        else if (has("bridges")) mt = mats("bridge concrete", {.rough = .82f, .layer = mats.layer("concrete"), .scale = 3.f});
+        else if (has("bridges") || path == "bridges/bridge-structure") mt = mats("bridge concrete", {.rough = .82f, .layer = mats.layer("concrete"), .scale = 3.f});
         else if (path.compare(0, 13, "tram-interior") == 0) mt = mats("tram inside", {.rough = .5f});
         else if (name == "vehicle-window" || has("glass") || mat["transparent"].get<bool>()) mt = mats("clear glass", {.color = {.5f, .6f, .6f}, .rough = .02f, .kind = M_GLASS});
         else if (path.compare(0, 7, "traffic") == 0 || path.compare(0, 4, "tram") == 0) mt = mats("car paint", {.rough = .45f, .kind = M_PAINT});
@@ -402,6 +406,13 @@ int main(int argc, char** argv) {
             if (glow[v] > 1.5f) { V3 c = col(v) * 40.f; plain(o, q, tint, t, mats("tram lamp " + std::to_string(pack8(col(v)) & 0xffffff), {.emit = {c.x, c.y, c.z}, .kind = M_EMIT}), &white); return; }
             m2 = mats("tram window", {.color = {.03f, .035f, .035f}, .rough = .04f, .emit = {1.5f, 1.25f, .9f}, .kind = M_PAINT}); plain(o, q, tint, t, m2, &white); return; }
           plain(o, q, tint, t, m2, use); };
+        if (path == "bridges/bridge-structure" && cSize == 4) { // quays and bridges: the fourth number of the colour says what it is, MADE_OF in src/features/bridges.js
+          const std::array<uint16_t, 11> of = {mt, mt, mt, mats("quay stone", {.rough = .78f, .layer = mats.layer("granite"), .scale = 4.2f, .bump = 1.1f, .flags = F_WET}), mt, mats("bridge planks", {.rough = .75f, .layer = mats.layer("planks"), .scale = 1.6f, .flags = F_WET}), mt, mats("painted metal", {.rough = .42f, .flags = F_WET}), mats("bridge steel", {.rough = .35f, .metal = .8f, .flags = F_WET}), mats("lawn", {.color = {.8f, .8f, .8f}, .rough = .95f, .layer = mats.layer("lawn"), .scale = 2.4f, .texMix = 1, .flags = F_WET}), mt};
+          const uint16_t coping = mats("quay coping", {.rough = .7f, .layer = mats.layer("concrete"), .scale = 1.5f, .flags = F_WET});
+          put = [&, of, coping](Geo& o, const Mat4& q, V3 tint, size_t t) { const uint32_t v = I[t * 3]; const int k = std::clamp(int(C[v * 4 + 3] * 255 / 25 + .5f), 0, 10); plain(o, q, tint, t, k == 3 && std::fabs(nor(v).y) > .7f ? coping : of[size_t(k)]); }; }
+        if ((path == "water" || (path.empty() && own.x < .1f)) && cSize >= 3) { // the red says how sheltered it is, see src/features/water.js: a canal between houses hardly moves
+          const uint16_t canal = mats("canal water", {.color = {.012f, .022f, .02f}, .rough = .02f, .kind = M_WATER, .extra = .2f}), pond = mats("pond water", {.color = {.012f, .022f, .02f}, .rough = .02f, .kind = M_WATER, .extra = .3f});
+          put = [&, mt, canal, pond](Geo& o, const Mat4& q, V3 tint, size_t t) { const float still = C[I[t * 3] * cSize]; V3 one{1, 1, 1}; plain(o, q, tint, t, still < .1f ? mt : still < .9f ? canal : pond, &one); }; }
         if (!part.empty() && name != "vehicle-window") for (size_t k = 0; k < count; k++) { // dipped headlights
           Mat4 q; memcpy(q.m, M + k * 16, 64); const size_t firstLight = s.lights.size(); for (float side : {-1.f, 1.f}) { V3 c{0, 0, 0}; float n = 0; for (uint32_t v = 0; v < part.size(); v++) if (int(part[v] + .5f) == 6 && P[v * 3] * side > 0) { c = c + pos(v); n += 1; } if (!n) continue;
             V3 a = q.point(c * (1 / n) + V3{0, 0, .12f}), f = norm(q.dir({side * .02f, -.045f, 1})); if (away(a) > MID) continue; s.lights.push_back({{a.x, a.y, a.z}, .07f, {5600, 5100, 4350}, .80f, {f.x, f.y, f.z}, .22f}); } if (driven.count(k)) { Actor& a = s.actors[driven[k] - 1]; a.firstLight = uint32_t(firstLight); a.lightCount = uint32_t(s.lights.size() - firstLight); } }
@@ -461,6 +472,10 @@ int main(int argc, char** argv) {
       if (e.n[1] > 0) { V3 c = e.sum[1] * (1 / e.n[1]); c.y = y; tube(world, c, c + V3{0, .12f, 0}, .028f, 14, clear2, {1, 1, 1}, .034f); tube(world, c, c + V3{0, .008f, 0}, .027f, 12, clear2, {1, 1, 1}); } }
     printf("%zu café chairs outside, %zu of cane, %zu blankets, %zu guests\n", cane.size() + steel.size(), cane.size(), wool.size(), out);
     for (auto* l : {&cane, &steel, &wool}) if (!l->empty()) { Geo o = l == &cane ? Chairs::rattan(mats) : l == &steel ? Chairs::steel(mats) : Chairs::blanket(mats); report["café chairs"] += o.tris(); many.push_back({std::move(o), *l}); } }
+  if (hallFloor < 1e8f) { FishHall hall{world, mats, hallFloor - .08f}; size_t had = world.tris(); hall.build([&](V3 p, V3 c) { s.lights.push_back({{p.x, p.y, p.z}, .15f, {c.x, c.y, c.z}, -1, {0, -1, 0}}); }); report["fish hall"] += world.tris() - had;
+    // What falls out of its windows; and customers.
+    for (int i = 0; i <= FishHall::BAYS; i++) for (float d : {-1.f, 1.f}) { const bool end = i == FishHall::BAYS; const V3 n = (end ? hall.along() : hall.across()) * d, p = (end ? hall.at(d * (FishHall::L + .6f), 0, 3.4f) : hall.at(-FishHall::L + (float(i) + .5f) * hall.bay, d * (FishHall::W + .6f), 3.2f)) + V3{0, FishHall::DOWN, 0}; const float e = end ? 14 : 9; s.lights.push_back({{p.x, p.y, p.z}, .5f, {e, e * .68f, e * .4f}, 0, {n.x, n.y, n.z}}); }
+    if (opt.count("people")) { int who = 3; for (auto [u, v, a] : std::vector<std::array<float, 3>>{{-14, 1.9f, 1}, {-9, -1.8f, -1}, {-8.2f, -1.9f, -1}, {-3, 2, 1}, {2.5f, -2, -1}, {4, 5.2f, -1}, {-6, -5.1f, 1}, {9, 2, 1}, {9.8f, 1.9f, 1}, {13, -1.7f, -1}, {14, 5.2f, -1}}) { const V3 to = hall.across() * a; riders.push_back({hall.at(u, v, .25f), who = (who + 5) % 14, false, std::atan2(to.x, to.z), 0, 0, true}); } } }
   if (opt.count("people")) { // guests in cafés and shops, at real tables: S sits, T has a counter, D stands about
     static const char* what = ".SSSDDDDDDD.DDDDSSDDD.D.D..."; std::vector<V3> had; uint32_t dice = 77; int last = 0; auto roll = [&] { dice = dice * 1664525u + 1013904223u; return float(dice >> 16) / 65536; };
     const uint16_t wood = mats("guest table", {.color = {.2f, .1f, .05f}, .rough = .35f}), iron = mats("guest chair", {.color = {.045f, .04f, .038f}, .rough = .45f}), china = mats("guest china", {.color = {.75f, .74f, .7f}, .rough = .2f}), flame = mats("guest candle", {.emit = {60, 32, 11}, .kind = M_EMIT, .extra = .15f});

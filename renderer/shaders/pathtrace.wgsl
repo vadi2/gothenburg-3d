@@ -287,7 +287,7 @@ fn lampHaze(o: vec3f, d: vec3f, far: f32) -> vec3f {
 /// Snow on what lies open to the sky: thick on roofs, sills and branches, trodden down to slush along a path, where it keeps to the joints.
 fn settle(s: ptr<function, Surf>) {
   let kind = (*s).kind; if ((*s).ng.y < 0.2 || (kind != M_OPAQUE && kind != M_PAINT && kind != M_LEAF)) { return; }
-  let p = (*s).p; let flags = materials[(*s).mat].flags; let soft = fbm(p.xz * 1.9 + p.y, 71u);
+  let p = (*s).p; let flags = materials[(*s).mat].flags; let soft = fbm(p.xz * 1.9, 71u);
   var cover = smoothstep(0.38, 0.68, (*s).ng.y * (0.55 + 0.45 * G.snow.x) + 0.4 * (soft - 0.5)) * min(G.snow.x * 1.5, 1.0); if (cover <= 0.0) { return; }
   let r = select(rand2(), vec2f(0.5), G.live != 0u); if (!visible(p + (*s).ng * 0.015, normalize(vec3f((r.x - 0.5) * 0.8, 1.0, (r.y - 0.5) * 0.8)), 60.0)) { return; } // under a roof; soft at its edge, but live, where one ray must do, always the same ray
   var white = vec3f(0.84, 0.865, 0.90); var deep = 1.0;
@@ -378,6 +378,12 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
       if (R > 0.0 && lastPdf > 0.0) { let p = 1.0 / (2.0 * PI * capOf(min(R * R / (h.t * h.t), 0.98))); T *= lastPdf * lastPdf / (lastPdf * lastPdf + p * p); }
       else if (R < 0.0 && !mirror) { break; }
       out.L += min(T * s.emit * G.lightScale, vec3f(select(G.clampAt, 1e9, mirror))); if (step == first) { out.direct = out.L; } break; }
+    if (s.kind == M_SHOP && ((attrs[h.tri].color >> 9u) & 127u) == 10u) { // the fish hall (tools/fishhall.h): the ray goes on inside, 62 m further down
+      let f1 = schlick(vec3f(0.043), dot(s.n, v)).x; if (step == first) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; }
+      if (rand2().x < 2.0 * f1 / (1.0 + f1)) { d = reflect(d, s.n); o = offset(s, d); if (lastPdf > 0.0) { lastPdf = -2.0; } }
+      else { if (!mirror || dot(d, s.ng) > 0.0) { break; } T *= vec3f(0.86, 0.88, 0.86); o = s.p + d * 0.02 - vec3f(0.0, 62.0, 0.0); }
+      continue;
+    }
     if (s.kind == M_WINDOW || s.kind == M_SHOP) {
       var F = 0.0; var inside: vec3f;
       if (s.kind == M_SHOP) { inside = shop(&s, h, d, &F); if (!mirror) { inside *= 0.0; } } // its light on the street is in the list of lamps

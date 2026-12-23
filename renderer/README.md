@@ -20,15 +20,15 @@ a real card. What a real card manages is not known yet: nobody has measured it.
 ## Try it
 
 **In the browser:** <https://vadi2.github.io/gothenburg-3d/film/>. It needs WebGPU: Chrome or Edge. Chrome on Linux may need the
-switch `chrome://flags/#enable-unsafe-webgpu`. There are four places to
-choose from: Avenyn on a wet evening in December (about 92 MB), Haga in drizzle or snow (about 86 MB), a tram at Valand (about 81 MB) and the harbour in low sun (about 61 MB).
+switch `chrome://flags/#enable-unsafe-webgpu`. There are five places to
+choose from: the fish hall by the canal in the first snow (about CANAL MB), Avenyn on a wet evening in December (about 92 MB), Haga in drizzle or snow (about 86 MB), a tram at Valand (about 81 MB) and the harbour in low sun (about 61 MB).
 
 **On Linux**, with a Vulkan driver, nothing to install:
 
 ```sh
 curl -LO https://github.com/vadi2/gothenburg-3d/releases/download/renderer-latest/gothenburg-film-linux.tar.gz
 tar xzf gothenburg-film-linux.tar.gz
-gothenburg-film/start.sh            # Avenyn; `start.sh haga`, `start.sh valand` or `start.sh harbour` for the others. --full: whole screen, --fly: start with the flight
+gothenburg-film/start.sh            # Avenyn; `start.sh canal`, `start.sh haga`, `start.sh valand` or `start.sh harbour` for the others. --full: whole screen, --fly: start with the flight
 gothenburg-film/start.sh --bench    # how fast is this computer? 240 frames of 1920 x 804, then one line of figures
 ```
 

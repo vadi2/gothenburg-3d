@@ -100,6 +100,7 @@ jobs:
           node renderer/tools/export.mjs --x -260 --z -330 --out renderer/scenes/harbour
           node renderer/tools/export.mjs --x 640 --z 950 --radius 800 --out renderer/scenes/avenyn
           node renderer/tools/export.mjs --x -590 --z 955 --radius 700 --out renderer/scenes/haga
+          node renderer/tools/export.mjs --x -535 --z 690 --radius 700 --out renderer/scenes/canal
           sh renderer/tools/places.sh build
       - name: Build the web page
         run: |
