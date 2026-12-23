@@ -21,7 +21,7 @@ const LIMITS = {
   'low bridge over a street': 13, 'street without a surface': 2, // decks a little wider than drawn
   'track without rails': 0, 'street under the ground': 3, // two bridge ends
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
-  'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 133, // narrow streets without a pavement
+  'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 132, // narrow streets without a pavement
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
 for (const kind of Object.keys(LIMITS)) finds[kind] = [];

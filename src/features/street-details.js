@@ -47,7 +47,7 @@ export default {
       const crossings = findCrossings(points.crossing, streets, points.traffic_signals);
       ctx.stats.zebraCrossings = crossings.list.length;
       yield;
-      tiles = createTiles(ctx, group, streets, crossings, photo);
+      tiles = yield* createTiles(ctx, group, streets, crossings, photo);
       yield;
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       props = yield* createProps(ctx, group, streets, crossings, points);
@@ -116,11 +116,11 @@ function findCrossings(flat = [], streets, signals = []) {
 }
 
 // ---------- Kerbs, pavements and zebra stripes, merged per tile.
-function createTiles(ctx, group, streets, crossings, photo) {
+function* createTiles(ctx, group, streets, crossings, photo) {
   const { THREE } = ctx;
   const key = (x, z) => `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
   const content = new Map();
-  const wear = createWear(ctx, streets);
+  const wear = yield* createWear(ctx, streets);
   const bucket = (x, z) => {
     const k = key(x, z);
     let t = content.get(k);
@@ -128,12 +128,16 @@ function createTiles(ctx, group, streets, crossings, photo) {
     return t;
   };
   for (const p of streets.kerbed) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).kerbs.push(p);
+  yield;
   for (const p of streets.worn) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).streets.push(p);
+  yield;
   for (const p of streets.tracks) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).tracks.push(p);
+  yield;
   for (const p of streets.marked) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).lines.push(p);
   for (const c of crossings.list) bucket(c.x, c.z).zebras.push(c);
+  yield;
 
-  const fine = ctx.quality === 'cinematic', map = pavementTexture(ctx);
+  const fine = ctx.quality === 'cinematic', map = yield* pavementTexture(ctx);
   const shown = { value: 1 };
   const mat = dissolve(new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
     ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
@@ -510,7 +514,9 @@ function* createProps(ctx, group, streets, crossings, points) {
   const aside = (it) => room.settle(it, post(0.25), (x, z) => free(x, z) && !ctx.nearestRoad(x, z, 0.4, WALKED));
   const bins = allBins.filter(aside), boxes = allBoxes.filter(aside), bollards = allBollards.filter((it) => room.settle(it, post(0.1), () => false, 0));
   kind(binGeo(THREE), lambert, bins, { near: fine.binFine });
+  yield;
   kind(postBoxGeo(THREE), lambert, boxes, { near: fine.postBoxFine });
+  yield;
   kind(bollardGeo(THREE), lambert, bollards, { near: fine.bollardFine });
 
   // Kerbside poles: walk back from the point, against the traffic, until clear of side streets.
@@ -588,12 +594,15 @@ function* createProps(ctx, group, streets, crossings, points) {
     if (spot) { shelters.push(spot); room.add(spot, GLASS); }
   }
   kind(stopPoleGeo(THREE), lambert, stops, { near: fine.stopPoleFine });
+  yield;
   kind(shelterGeo(THREE), shelterFar, shelters, { near: fine.shelterFine, nearMat: shelterPaint });
+  yield;
   kind(shelterGlassGeo(THREE), glass, shelters, { shadow: false });
   const lightMat = clearLens(new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }), SHELTER);
   const light = kind(fine.shelterLight(THREE), lightMat, shelters, { shadow: false });
   if (light) ctx.sky?.onChange((sky) => { lightMat.color.setScalar(sky.night); light.mesh.visible = sky.night > 0.02; });
 
+  yield;
   for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards, post(0.1)],
     ['sign', signs, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS]]) ctx.posts.push({ kind, items, parts });
 
@@ -604,6 +613,7 @@ function* createProps(ctx, group, streets, crossings, points) {
     kind(rackGeo(THREE), lambert, hoops, { near: fine.rackFine });
     yield;
     kind(bikeGeo(THREE), lambert, all.filter((b) => !b.low), { near: fine.bikeFine });
+    yield;
     kind(bikeGeo(THREE), lambert, all.filter((b) => b.low), { near: fine.lowBikeFine });
     ctx.posts.push({ kind: 'rack', items: hoops, parts: [[0, -0.35, 0, 0.35, 0.03]] },
       { kind: 'bike', items: all, parts: ({ lean }) => (Math.abs(lean) > 1 ? [[-0.4 * Math.sign(lean), -0.5, -0.4 * Math.sign(lean), 0.5, 0.35]] : [[0, -0.75, 0, 0.75, 0.08]]) });

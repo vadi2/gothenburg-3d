@@ -29,7 +29,7 @@ export default {
       if (done) return;
       try {
         let step;
-        ctx.spare(() => { step = (work ??= build(ctx)).next(); return step.done || step.value; }); // true: it waits for data
+        ctx.spare(() => { step = (work ??= build(ctx)).next(); return step.done || step.value; }, 2); // true: it waits for data
         done = step?.done ?? false;
       } catch (err) {
         done = true;
@@ -193,6 +193,7 @@ function* build(ctx) {
   const mastGrid = new Grid(30), mapped = [];
   const flat = points.catenary_mast || [];
   for (let i = 0; i < flat.length; i += 2) {
+    if (i % 40 === 38) yield;
     const m = { x: flat[i] / 10, z: -flat[i + 1] / 10, used: false };
     if (inBuilding(m.x, m.z) || afloat(m.x, m.z)) continue;
     if (!clearOfTrams(m)) { dropped++; continue; }
@@ -385,6 +386,7 @@ function* build(ctx) {
   const wire = wireMaterial(ctx);
   let pieces = 0;
   for (const t of tiles.values()) {
+    yield;
     const g = new THREE.InstancedBufferGeometry();
     g.setAttribute('position', wire.quad); g.setIndex([0, 1, 2, 2, 1, 3]);
     const buf = new THREE.InstancedInterleavedBuffer(new Float32Array(t), 7);
@@ -399,10 +401,12 @@ function* build(ctx) {
     addTile(new THREE.Mesh(g, wire.material), WIRE_REACH);
   }
 
+  yield;
   const mat = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const o = new THREE.Object3D(), geo = supportGeometries(THREE);
+  yield;
   // Instances per tile so they can be culled.
-  function instances(g, items, size, reach, shadow, place, tint) {
+  function* instances(g, items, size, reach, shadow, place, tint) {
     const byTile = new Map();
     for (const it of items) {
       const k = Math.floor(it.x / size) + ',' + Math.floor(it.z / size);
@@ -410,6 +414,7 @@ function* build(ctx) {
       byTile.get(k).push(it);
     }
     for (const list of byTile.values()) {
+      yield;
       const im = new THREE.InstancedMesh(g, mat, list.length);
       list.forEach((it, i) => { place(it); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (tint) im.setColorAt(i, tint(it)); });
       im.castShadow = shadow; im.receiveShadow = true;
@@ -423,17 +428,18 @@ function* build(ctx) {
   // Järntorget has thick, pale grey poles (docs/reference/street-furniture-and-lamps.md); the rest of the city dark ones.
   const pale = ({ x, z }) => Math.hypot(x + 850, z - 880) < 110, PALE = new THREE.Color(2.1, 1.95, 2), AS_IS = new THREE.Color(1, 1, 1);
   const standThick = (m) => { stand(m); const w = pale(m) ? 1.15 : 1; o.scale.set(w, 1, w); }, tint = (m) => (pale(m) ? PALE : AS_IS);
-  instances(geo.pole, masts, TILE / 2, 900, true, standThick, tint);
-  instances(geo.trim, masts, TILE / 4, 90, false, standThick, tint);
+  yield* instances(geo.pole, masts, TILE / 2, 900, true, standThick, tint);
+  yield* instances(geo.trim, masts, TILE / 4, 90, false, standThick, tint);
   o.scale.set(1, 1, 1);
   ctx.posts.push({ kind: 'mast', items: masts, parts: [[0, 0, 0, 0, 0.2]] }); // solid for the bike
-  instances(geo.arm, arms, TILE / 2, 500, false, (a) => { along(a); o.scale.set(1, 1, a.len); });
+  yield* instances(geo.arm, arms, TILE / 2, 500, false, (a) => { along(a); o.scale.set(1, 1, a.len); });
   o.scale.set(1, 1, 1);
-  instances(geo.insulator, insulators, TILE / 4, 60, false, along);
+  yield* instances(geo.insulator, insulators, TILE / 4, 60, false, along);
   ctx.prepare(group, true);
   ctx.scene.add(group);
   ctx.onUpdate(wire.update);
 
+  yield;
   let unsupported = 0; // metres of wire in stretches much longer than planned, not counting tracks under a roof
   for (const tr of tracks) {
     const q = [0, ...tr.sup, tr.len].sort((m, n) => m - n);
