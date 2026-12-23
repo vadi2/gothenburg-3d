@@ -1,4 +1,4 @@
-"""Reads a baked grid (bake_grid.py, game_grid.py) the way a shader does: an even part and a slope per cell."""
+"""Reads a baked grid (bake_grid.py) the way a shader does: an even part and a slope per cell."""
 import numpy as np
 
 

@@ -10,7 +10,7 @@ import { inGame, settled } from './game.mjs';
 const [prefix, X, Z, YAW, PITCH, UP = 1.7, FOV = 60, HOURS = '13,19.25'] = process.argv.slice(2);
 if (!prefix || PITCH === undefined) { console.error('Usage: export-view.mjs out-prefix x z yaw pitch [up] [fov] [hours]'); process.exit(2); }
 
-await inGame(`x=${X}&z=${Z}&t=13&baked=0`, 1280, 720, async (page) => {
+await inGame(`x=${X}&z=${Z}&t=13`, 1280, 720, async (page) => {
   await page.addStyleTag({ content: 'body *:not(.the-view) { display: none !important }' });
   await page.evaluate(() => window.__game.ctx.renderer.domElement.classList.add('the-view'));
   await page.evaluate(([x, z, yaw, pitch, y, fov]) => {
