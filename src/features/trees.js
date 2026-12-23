@@ -343,11 +343,14 @@ function createMeshes(ctx, tiles, total) {
         attribute vec2 iKind;
         uniform float uTime;
         uniform vec3 uEye;
-        ${far ? 'attribute vec3 position1, position2, color1, color2;' : 'varying vec4 vLeaf;\nvarying float vClose;'}
+        ${far ? 'attribute vec3 position1, position2, color1, color2;\nattribute float aCrown;\nvarying vec4 vLeaf;' : 'varying vec4 vLeaf;\nvarying float vClose;'}
         ${near ? 'attribute float aSpecies, aCrown;' : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
         ${close && shadow ? 'varying vec3 vRay;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        ${far ? `transformed = ${pick('position', 'position1', 'position2')};` : `
+        ${far ? `transformed = ${pick('position', 'position1', 'position2')};
+        // No two crowns alike; the offset gives each its own leaf masses.
+        transformed += aCrown * (iKind.x > 1.5 ? 0.2 : 0.55) * sin(transformed.yzx * vec3(1.3, 1.9, 1.6) + iKind.y * vec3(40.0, 71.0, 23.0));
+        vLeaf = vec4(transformed + iKind.y * vec3(9.0, 5.0, 7.0), aCrown);` : `
         // How much of this tree the close-up model shows; the near model fills in the rest.
         vClose = ${CLOSE ? `1.0 - smoothstep(${CLOSE[0].toFixed(1)}, ${CLOSE[1].toFixed(1)}, distance(instanceMatrix[3].xyz + vec3(0.0, 5.0, 0.0), uEye))` : '0.0'};
         ${shadow ? 'vClose = step(0.5, vClose);' : ''}`}
@@ -373,7 +376,17 @@ function createMeshes(ctx, tiles, total) {
         vColor.rgb *= mix(vec3(0.74, 0.88, 0.98), vec3(1.12, 1.08, 0.82), iKind.y) * (0.82 + 0.36 * fract(iKind.y * 7.3));
         ${far ? '' : `// Within a crown, some boughs are yellower than others.
         vColor.rgb *= 1.0 + 0.45 * vLeaf.w * sin(dot(position, vec3(1.9, 1.3, 1.6)) + iKind.y * 50.0) * sin(dot(position, vec3(-1.1, 1.7, 1.4))) * vec3(0.32, 0.2, -0.3);`}`);
-    if (far) shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', sunThrough('0.24', '1.0'));
+    if (far) shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${LEAVES}`)
+      // Leaf masses with shade between them and a broken outline, until they are too small to see.
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float masses = vLeaf.w * smoothstep(380.0, 130.0, length(vViewPosition));
+        if (masses > 0.0) {
+          float mass = clump(vLeaf.xyz * vec3(0.8, 1.0, 0.8)), outline = smoothstep(190.0, 90.0, length(vViewPosition)); // further away it would flicker
+          if (outline > 0.0 && dot(normalize(vNormal), normalize(vViewPosition)) < outline * (0.12 - 0.5 * mass)) discard;
+          diffuseColor.rgb *= 1.0 + masses * 0.6 * mass;
+        }`)
+      .replace('#include <lights_fragment_end>', sunThrough('0.24', '1.0'));
     if (near) shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${LEAVES}`)
       // Leaves break the facets into lighter and darker clumps.
@@ -385,6 +398,12 @@ function createMeshes(ctx, tiles, total) {
           // Where the crown curves out of sight, drop the gaps between clumps: a leafy outline instead of straight edges.
           if (dot(normalize(vNormal), normalize(vViewPosition)) < leafFade * max(0.15, 0.3 - 1.1 * leaves)) discard;
           diffuseColor.rgb *= 1.0 + leafFade * leaves;
+        }
+        float masses = vLeaf.w - leafFade; // where leaves are too small to see, leaf masses as on the far model
+        if (masses > 0.0) {
+          float mass = clump(vLeaf.xyz * 1.6);
+          if (dot(normalize(vNormal), normalize(vViewPosition)) < masses * (0.12 - 0.5 * mass)) discard;
+          diffuseColor.rgb *= 1.0 + masses * 0.5 * mass;
         } else if (vLeaf.w < 0.5) {
           float seen = smoothstep(50.0, 25.0, length(vViewPosition));
           if (seen > 0.0) diffuseColor.rgb *= mix(vec3(1.0), bark(vLeaf.xyz, vLeaf.w < -0.5), seen);
@@ -668,5 +687,6 @@ function farGeometry(THREE) {
     g.setAttribute(`color${sp || ''}`, new THREE.Float32BufferAttribute(col, 3));
   }
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('aCrown', new THREE.Float32BufferAttribute(Array.from({ length: nor.length / 3 }, (_, i) => +(i < crown.count)), 1));
   return g;
 }

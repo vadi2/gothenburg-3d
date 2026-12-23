@@ -11,13 +11,21 @@ export const NOISE_SIZE = 256; // pixels, both ways
 /** How many tiles terrainTiles() makes. */
 export const tileCount = ({ cols, rows }) => Math.ceil((rows + 1) / TILE) * Math.ceil((cols + 1) / TILE);
 
-/** Height grid with bilinear sampling. Heights outside the grid repeat its edge. */
+/**
+ * Height grid with bilinear sampling. Heights outside the grid repeat its edge. `buf` = terrain.bin, inflated: each height as
+ * its difference from (left + up - up left), zigzag, all low bytes before all high bytes, then the map of the paving.
+ */
 export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
   const bytes = cols * rows * 2 + paved.cols * paved.rows;
   if (buf.byteLength !== bytes) throw new Error(`terrain.bin: ${buf.byteLength} bytes, expected ${bytes}`);
-  const raw = new Int16Array(buf, 0, cols * rows), pave = new Uint8Array(buf, cols * rows * 2);
-  const h = new Float32Array(raw.length);
-  for (let i = 0; i < h.length; i++) h[i] = raw[i] * scale;
+  const n = cols * rows, low = new Uint8Array(buf, 0, n), high = new Uint8Array(buf, n, n), pave = new Uint8Array(buf, 2 * n);
+  const h = new Float32Array(n), above = new Int32Array(cols); // the row above; 0 before the first
+  for (let r = 0, i = 0; r < rows; r++) for (let c = 0, left = 0, corner = 0; c < cols; c++, i++) {
+    const d = low[i] | high[i] << 8, up = above[c];
+    left += up - corner + (d >> 1 ^ -(d & 1));
+    corner = up;
+    h[i] = (above[c] = left) * scale;
+  }
 
   const field = heightField({ cols, rows, cell, x0, z0, h });
   // Each byte holds two maps: how paved (high 4 bits), and how far from any building (low 4 bits).
