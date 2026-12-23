@@ -775,12 +775,12 @@ function* buildNetwork(segments, points) {
   let count = 0;
   for (const s of segments) {
     if (++count % 1000 === 0) yield;
-    if (s.t !== 'road' || s.tu || !CLASS[s.c]) continue;
+    if (s.t !== 'road' || (s.tu && !s.tube) || !CLASS[s.c]) continue; // tube: the first stretch of a tunnel (tunnel-mouths.js)
     const xz = flatToXZArray(s.p), n = xz.length;
     if (n < 4) continue;
     const a = nodeAt(s.p, 0), b = nodeAt(s.p, n - 2);
     a.degree++; b.degree++;
-    segs.push({ xz, a, b, c: s.c, name: s.n || null, seg: s, bridge: !!s.br, oneway: s.c === 'motorway' || s.c === 'trunk' || isRamp(s), length: polyLength(xz), turn: totalTurn(xz) });
+    segs.push({ xz, a, b, c: s.c, name: s.n || null, seg: s, bridge: !!(s.br || s.tube), oneway: s.c === 'motorway' || s.c === 'trunk' || isRamp(s), length: polyLength(xz), turn: totalTurn(xz) });
   }
   yield* markDualCarriageways(segs);
   yield* markRoundabouts(segs);

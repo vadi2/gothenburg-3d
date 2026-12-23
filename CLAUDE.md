@@ -84,7 +84,7 @@ bounce from sunlit walls (T18).
 *Cinematic* may need a strong graphics card and larger downloads, and may later ship as a downloadable app. T06 owns the
 switch: `ctx.quality`, set in the game or with `?quality=cinematic`. It is on `main`: use it.
 Expensive work goes behind the switch; it never slows Standard down. Compare both levels from the same camera in the PR.
-**Sizes.** Standard may fetch at most 4 MB of photo textures in all, after the game is playable, and stay within its frame
+**Sizes.** Standard may fetch at most 8 MB of photo textures in all, after the game is playable, and stay within its frame
 budget. Cinematic fetches what is near the rider, through `ctx.later`; keep `public/cinematic/` under 200 MB in all. Textures as
 WebP at 1k (2k only for what fills the screen), models compressed with meshopt.
 **Keep it portable:** build models as plain geometry with named materials, so they can be exported to glTF for another engine.

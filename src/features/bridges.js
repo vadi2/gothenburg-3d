@@ -233,7 +233,7 @@ const IN_WORLD = (sh) => {
 };
 
 /** Granite blocks, cast concrete, planks, and the same asphalt and paving as the streets (street-surfaces.js). */
-function stoneMaterial(ctx) {
+export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the ground, away from the water (tunnel-mouths.js)
   const { THREE } = ctx;
   const real = ctx.quality === 'cinematic';
   const mat = new THREE[real ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({ vertexColors: true, side: THREE.DoubleSide, name: 'bridge-stone' });
@@ -325,8 +325,8 @@ function stoneMaterial(ctx) {
           // Joints of the formwork, and dark runs below the edges where rain comes down.
           float joint = kind == ${COLUMN} ? stripes(v, 1.5, 0.015, wv) : stripes(u, 4.0, 0.02, wu);
           // Broad damp patches with narrow streaks in them; below a deck, stains spread from the joints.
-          float broad = textureLod(blotches, vec2(spot.x * 0.006, v * 0.0025), 0.0).y, fine = texture2D(blotches, vec2(spot.x * 0.16, v * 0.004)).z;
-          float run = level ? 0.0 : smoothstep(0.38, 0.66, broad * 0.55 + fine * 0.45);
+          float broad = textureLod(blotches, vec2(spot.x * 0.006, v * 0.0025), 0.0).y, fine = texture2D(blotches, vec2(spot.x * 0.16, v * ${dry ? '0.03' : '0.004'})).z;
+          float run = level ? 0.0 : smoothstep(0.38, 0.66, broad * 0.55 + fine * 0.45)${dry ? ' * 0.45' : ''};
           float seep = level ? smoothstep(0.35, 0.95, texture2D(blotches, spot * 0.014).w * 0.6 + texture2D(blotches, spot * 0.05).x * 0.4) * (0.6 + 0.4 * cos(u * 1.5708)) : 0.0;
           sort = 2;
           diffuseColor.rgb *= (0.74 + 0.5 * tone) * mix((0.88 + 0.24 * detail.r) * (1.0 - 0.5 * joint), 1.0, photoOn);
@@ -350,7 +350,7 @@ function stoneMaterial(ctx) {
           rough *= mix(1.0, hewn.roughness * 1.18, photoOn);
         }
         // Weed and wet stone at the waterline.
-        if (kind >= ${GRANITE} && kind < ${PAINT} && !level && vAt.y < 1.1) {
+        if (kind >= ${GRANITE} && kind < ${PAINT} && !level && ${!dry} && vAt.y < 1.1) {
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.62, 0.58), 1.0 - smoothstep(0.35, 0.6 + 0.4 * damp, vAt.y));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.028, 0.036, 0.018), 0.85 * (1.0 - smoothstep(0.08, 0.2 + 0.25 * damp, vAt.y)));
           rough = mix(rough, 0.16, 1.0 - smoothstep(0.3, 0.5 + 0.4 * damp, vAt.y)); // still wet from the last wave
@@ -371,7 +371,7 @@ function stoneMaterial(ctx) {
         }
         #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'bridge-stone';
+  mat.customProgramCacheKey = () => (dry ? 'dry-stone' : 'bridge-stone');
   return mat;
 }
 
@@ -427,7 +427,7 @@ function barsMaterial(ctx) {
 }
 
 /** Flat-shaded quads in compact, growing buffers: float positions, byte normals and colours, shared corners. */
-class Soup {
+export class Soup {
   constructor(THREE) {
     this.THREE = THREE; this.n = 0; this.rgb = {}; this.kind = {};
     this.pos = new Float32Array(12 * 4096); this.nor = new Int8Array(16 * 4096); this.col = new Uint8Array(16 * 4096);
@@ -640,7 +640,7 @@ function supports(g, structure, columns, ground, segments, owned) {
   x0 -= M; x1 += M; z0 -= M; z1 += M;
   if (land.length) for (const s of segments) {
     const p = s.p;
-    if (s.t !== 'road' || s.tu || owned.has(s) || Math.hypot(p[0] / 10 - g.cx, -p[1] / 10 - g.cz) > 900) continue;
+    if ((p[0] / 10 - g.cx) ** 2 + (p[1] / 10 + g.cz) ** 2 > 900 * 900 || s.t !== 'road' || s.tu || owned.has(s)) continue;
     let ax = Infinity, bx = -Infinity, az = Infinity, bz = -Infinity;
     for (let i = 0; i < p.length; i += 2) { ax = Math.min(ax, p[i] / 10); bx = Math.max(bx, p[i] / 10); az = Math.min(az, -p[i + 1] / 10); bz = Math.max(bz, -p[i + 1] / 10); }
     if (ax > x1 || az > z1 || bx < x0 || bz < z0) continue;
