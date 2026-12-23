@@ -10,7 +10,9 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * shader makes up; `roof`: its shape where the map has none; `cap`: colour of the roof edge, on small houses too; `board`: its height in metres; `gable`: end walls without
  * windows, in this colour; `h`: height in decimetres and how much it varies; `stack`: one brick chimney on the flat roof;
  * `set`: a top floor set back, [height, metres in from the edge, wall]; `deck`: colours of a flat roof; `rail`: colour of the balconies; `fresh`: windows of after 2000;
- * `plain`: no balconies; `tower`: a slab standing on the roof, { ring, h, wall, brick, cap }; `sheet`: a pitched roof of metal in this colour; `felt`: a flat one;
+ * `plain`: no balconies; `tight`: narrow windows side by side; `foot`: [height, colour] of darker floors at the bottom;
+ * `tower`: a slab standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed` and `gable` as above;
+ * `sheet`: a pitched roof of metal in this colour; `felt`: a flat one;
  * `balcony`: { cols, every, from, min, long, court }, see lookSides(); `strip`: windows up the `gable`, { from, to, col, seed };
  * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west.
  */
