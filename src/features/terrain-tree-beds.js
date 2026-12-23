@@ -41,7 +41,9 @@ export default {
     scene.add(group);
     ctx.sky?.onChange?.((sky) => mesh.material.color.setScalar(sky.rain ? 0.6 : 1)); // wet soil is darker
 
-    let trees = null, onGreen = null;
+    const feet = new THREE.InstancedBufferAttribute(new Float32Array(ROOM), 1).setUsage(THREE.DynamicDrawUsage); // m, radius of a boulder
+    square.setAttribute('foot', feet);
+    let trees = null, onGreen = null, boulders = false;
     const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), n = [0, 1, 0];
     const turn = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), size = new THREE.Vector3();
     ctx.onUpdate(() => {
@@ -54,6 +56,10 @@ export default {
         for (const t of ctx.trees.list) trees.insert(t, t.x, t.z, t.x, t.z);
         onGreen = indexGreen(landuse);
       }
+      if (!boulders && terrain.boulders) { // of terrain-undergrowth.js: they lie in a hollow of bare soil, too
+        boulders = true;
+        for (const b of terrain.boulders) trees.insert({ x: b.x, z: b.z, s: 0.55 + 0.5 * b.s, sp: 0, tint: b.rot / 6.283, foot: 0.68 * b.s, paved: 0 }, b.x, b.z, b.x, b.z);
+      }
       at.set(x, z);
       const near = [];
       const to = reach + STEP;
@@ -65,14 +71,15 @@ export default {
       near.forEach(([, t], i) => {
         t.paved ??= !onGreen(t.x, t.z) && terrain.pavedAt(t.x, t.z) > 0.5 ? 1 : 0;
         terrain.normalAt(t.x, t.z, n, 0);
-        const s = t.paved ? 1 : HALF * t.s;
+        const s = t.paved ? 1 : HALF * t.s + (t.foot || 0);
+        feet.setX(i, t.foot || 0);
         m.compose(pos.set(t.x, ctx.heightAt(t.x, t.z) + LIFT, t.z), turn.setFromUnitVectors(Y, up.set(n[0], n[1], n[2])), size.set(s, 1, s));
         mesh.setMatrixAt(i, m);
         kinds.setXYZW(i, t.paved, t.tint, t.sp === SPRUCE ? 1 : 0, t.s);
       });
       mesh.count = near.length;
       mesh.instanceMatrix.needsUpdate = true;
-      kinds.needsUpdate = true;
+      kinds.needsUpdate = feet.needsUpdate = true;
     });
   },
 };
@@ -98,18 +105,18 @@ function bedMaterial(THREE, reach) {
   m.onBeforeCompile = (s) => {
     s.uniforms.groundNoise = { value: groundNoise(THREE) };
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 bed;\nvarying vec4 vBed; varying vec4 vSpot;')
+      .replace('#include <common>', '#include <common>\nattribute vec4 bed; attribute float foot;\nvarying float vFoot; varying vec4 vBed; varying vec4 vSpot;')
       .replace('#include <project_vertex>', `#include <project_vertex>
         vec4 middle = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-        vBed = bed;
+        vBed = bed; vFoot = foot;
         // Place in the world, and from the trunk; far away the bed shrinks.
         vSpot = vec4((instanceMatrix * vec4(position, 1.0)).xz, 0.0, 0.0);
         vSpot.zw = (vSpot.xy - middle.xz) / max(1.0 - smoothstep(${(reach * 0.65).toFixed(1)}, ${reach.toFixed(1)}, distance(middle.xz, cameraPosition.xz)), 0.01);`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vBed; varying vec4 vSpot; uniform sampler2D groundNoise;')
+      .replace('#include <common>', '#include <common>\nvarying float vFoot; varying vec4 vBed; varying vec4 vSpot; uniform sampler2D groundNoise;')
       .replace('#include <color_fragment>', `
         vec3 fine = texture2D(groundNoise, vSpot.xy * 0.9).rgb - 0.5, soft = texture2D(groundNoise, vSpot.xy * 0.23 + vBed.y).rgb - 0.5;
-        float from = length(vSpot.zw);
+        float from = max(length(vSpot.zw) - vFoot, 0.0);
         vec3 soil = mix(vec3(0.1, 0.077, 0.052), vec3(0.17, 0.136, 0.09), clamp(0.5 + soft.g + fine.g, 0.0, 1.0)) * (1.0 + fine.r * 1.1);
         // Leaves, a few cm each, brown to yellow; needles lie closer together and are redder.
         vec2 cell = vSpot.xy * mix(17.0, 30.0, vBed.z), id = floor(cell);
