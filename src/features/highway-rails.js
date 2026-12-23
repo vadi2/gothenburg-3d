@@ -7,7 +7,7 @@ import { isHighway } from '../core/road-width.js';
 import { streetIndex, along, MAJOR, RAIL, M_ALL } from './street-index.js';
 
 const STEP = 4;          // m between posts, the usual spacing on Swedish roads
-const OUT = 0.6;         // m from the asphalt to the beam
+export const OUT = 0.6;         // m from the asphalt to the beam
 const MEDIAN = 12;       // m between the carriageways: with more than that there is room to stop
 const NARROW = 3.2;      // m: one beam for both directions
 const NEAR = 7;          // m: something hard this close to the asphalt needs a rail

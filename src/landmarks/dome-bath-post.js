@@ -181,6 +181,7 @@ export function posthuset(s, ring) {
   if (!ring) return;
   const STONE = '#b3a48f', PALE = '#c6b9a5', JOINT = '#93866f', GRANITE = '#5f6165', FRAME = '#e3ddd0', ROOF = '#5e6b71', SEAM = '#515d63', OAK = '#4f3a28', RECESS = '#a29480';
   s.finish([ROOF, SEAM], 0.5); s.finish([FRAME, OAK], 0.5);
+  s.photo([STONE, RECESS], 'plaster-rough'); s.photo([GRANITE], 'granite-blocks');
   const Y = 2.3, G = Y + 4.6, C = G + 0.4, E = C + 7.6, TOP = E + 1.8, n = ring.length; // the ground falls 2 m towards the canal
   s.at(0, 0, 0);
   s.prism(ring, -2, TOP, STONE, ROOF);
