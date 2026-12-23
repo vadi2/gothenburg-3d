@@ -56,8 +56,8 @@ export default {
           }
           else roads.push({ xz: line, width: w, y: top, color, tips: s.e });
         }
-        // no: closed to cars, see pipeline/street_access.py. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
-        const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, no: s.no, top, drawn: lines };
+        // no: closed to cars, see pipeline/street_access.py. way: the street as loaded, by which bridges.js knows it. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
+        const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, no: s.no, way: s, top, drawn: lines };
         ctx.addRoad(seg);
         if (s.br) bridges.push(seg);
       } else if (s.t === 'rail') {
