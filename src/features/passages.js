@@ -195,19 +195,24 @@ function buildInteriors(ctx, byBuilding) {
   return mesh;
 }
 
-/** A round bulkhead lamp under the ceiling: an iron collar and an opal bowl. */
-function lamp(out, x, y, z, cm, bits) {
-  const N = 8, spot = (k, r) => [x + Math.cos(k * 2 * Math.PI / N) * r, z + Math.sin(k * 2 * Math.PI / N) * r];
-  const face = (n, kind, corners) => {
-    const add = out.quad(n, cm, bits + kind);
-    for (const [k, r, d] of corners) { const [px, pz] = spot(k, r); add(px, y - d, pz, 0, 0); }
-  };
+/** A round bulkhead lamp under the ceiling, an iron collar and an opal bowl, as [normal, kind, corners x, y, z]. */
+const LAMP_FACES = (() => {
+  const N = 8, faces = [];
+  const face = (n, kind, corners) => faces.push([n, kind, corners.flatMap(([k, r, d]) => [Math.cos(k * 2 * Math.PI / N) * r, -d, Math.sin(k * 2 * Math.PI / N) * r])]);
   for (let k = 0; k < N; k++) {
     const c = (k + 0.5) * 2 * Math.PI / N, n = [Math.cos(c) * 0.7, -0.7, Math.sin(c) * 0.7];
     face(n, IRON, [[k, 0.21, 0], [k + 1, 0.21, 0], [k + 1, 0.18, 0.07], [k, 0.18, 0.07]]);
     face(n, GLASS, [[k, 0.18, 0.07], [k + 1, 0.18, 0.07], [k + 1, 0.1, 0.15], [k, 0.1, 0.15]]);
   }
-  for (const [a, b, c, d] of [[0, 1, 2, 3], [0, 3, 4, 7], [4, 5, 6, 7]]) face([0, -1, 0], GLASS, [a, b, c, d].map((k) => [k, 0.1, 0.15]));
+  for (const f of [[0, 1, 2, 3], [0, 3, 4, 7], [4, 5, 6, 7]]) face(DOWN, GLASS, f.map((k) => [k, 0.1, 0.15]));
+  return faces;
+})();
+
+function lamp(out, x, y, z, cm, bits) {
+  for (const [n, kind, c] of LAMP_FACES) {
+    const add = out.quad(n, cm, bits + kind);
+    for (let i = 0; i < 12; i += 3) add(x + c[i], y + c[i + 1], z + c[i + 2], 0, 0);
+  }
 }
 
 /** Growing buffers of quads. */
