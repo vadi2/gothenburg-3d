@@ -39,6 +39,8 @@
 //
 //   ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true }), 'concrete');
 //
+// Things made of single boards, posts and bars, lying or leaning any way: board-look.js cuts each from the photo `timber`, along its own grain.
+//
 // All pictures of a level share two texture arrays, so a material costs two samplers however many photos it uses.
 import { LEVELS, MATERIALS, MEAN, OPEN } from './material-table.js';
 

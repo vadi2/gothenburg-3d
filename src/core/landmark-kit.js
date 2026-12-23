@@ -292,6 +292,14 @@ vec3 drawn(vec3 c) {
     if (along * along / (reach * reach) + (1.0 - sFacing * sFacing) / mix(1.0, size, torn) > 1.0) discard;
   }
   if (k == 0 || (k > 8 && k < 16)) return c;
+  if (k == 20 && vPane > 0.5) { // kind 52: rows of stadium seats, 0.5 m apart; blue ones mixed with pale blue and green, a few orange in threes
+    vec2 q = vSurf / vec2(0.5, 0.85), pq = fwidth(q);
+    float near = 1.0 - smoothstep(0.25, 0.9, max(pq.x, pq.y)), h = sHash(floor(q) + 17.0), blue = step(c.g, c.b);
+    vec3 one = mix(c * (0.8 + 0.4 * h), h < 0.36 ? vec3(0.15, 0.29, 0.35) : h < 0.68 ? c : vec3(0.05, 0.16, 0.15), blue);
+    if (blue > 0.5 && sHash(floor(vec2(q.x / 3.0, q.y)) + 5.0) > 0.955) one = vec3(0.45, 0.1, 0.05);
+    one *= 1.0 - 0.6 * max(sLine(q.y, 1.0, 0.3, pq.y), 0.5 * sLine(q.x, 1.0, 0.14, pq.x));
+    return mix(mix(c * 0.8, vec3(0.075, 0.16, 0.2), blue) * (0.92 + 0.16 * sNoise(vSurf * 0.7)), one, near);
+  }
   if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // the wheel's cabins: gloss paint, grubby at the bottom
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   if (k == 1) { // hard-burnt bricks: some courses hold many, others hardly any; from afar only the average is left
@@ -378,7 +386,7 @@ vec2 surfaceFinish(inout vec3 c) {
   if (k == 12) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0), 0.75);
   if (k == 5) return vec2((0.5 + 0.25 * sNoise(vSurf * vec2(2.0, 0.4))) * wet, 0.25);
   if (k == 11) return vec2(1.0, 0.0); // wetLook() does the mirroring
-  if (k == 20) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0 + 40.0), 0.0);
+  if (k == 20) return vPane > 0.5 ? vec2(0.55, 0.0) : vec2(0.28 + 0.12 * sNoise(vSurf * 3.0 + 40.0), 0.0);
   if (k == 7 || k == 10) return vec2(0.55 * wet, 0.0);
   if (k == 3 || k == 4) return vec2(0.8 * wet, 0.0);
   if (k == 2 || k == 8 || k == 19) return vec2((k == 2 && vPane > 1.5 ? 0.6 : 0.88) * wet, 0.0);

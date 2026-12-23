@@ -254,6 +254,7 @@ vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float
   }
   c *= 1.0 - 0.32 * smoothstep(0.12, 0.35, -mid.g - near.g * 0.3); // damp hollows
   c *= 1.0 - 0.3 * rut;
+  c *= mix(vec3(1.0), vec3(1.13, 0.85, 0.72), 1.0 - smoothstep(34.0, 60.0, length(p - vec2(-3933.0, 2012.0)) + mid.r * 25.0)); // red-brown gravel at Röda Sten
   vec3 weed = mix(vec3(0.24, 0.215, 0.12), vec3(0.165, 0.205, 0.082), smoothstep(0.08, 0.24, green)) * (1.0 + near.r * 0.8 + grit * 0.4);
   float weeds = smoothstep(0.02, 0.16, green);
   if (weeds > 0.5 && groundPhoto == G_SOIL) groundPhoto = G_LAWN;
