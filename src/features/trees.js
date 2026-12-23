@@ -369,7 +369,10 @@ function createMeshes(ctx, tiles, total) {
         transformed.x += sin(uTime * 1.3 + iKind.y * 40.0 + transformed.y * 0.35) * 0.0012 * transformed.y * transformed.y;`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         ${far ? `vColor.rgb = ${pick('color', 'color1', 'color2')};` : ''}
-        vColor.rgb *= mix(vec3(0.80, 0.86, 0.80), vec3(1.18, 1.10, 0.92), iKind.y);`);
+        // No two trees alike: from deep blue-green to light yellow-green, and lighter or darker regardless of that.
+        vColor.rgb *= mix(vec3(0.74, 0.88, 0.98), vec3(1.12, 1.08, 0.82), iKind.y) * (0.82 + 0.36 * fract(iKind.y * 7.3));
+        ${far ? '' : `// Within a crown, some boughs are yellower than others.
+        vColor.rgb *= 1.0 + 0.45 * vLeaf.w * sin(dot(position, vec3(1.9, 1.3, 1.6)) + iKind.y * 50.0) * sin(dot(position, vec3(-1.1, 1.7, 1.4))) * vec3(0.32, 0.2, -0.3);`}`);
     if (far) shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', sunThrough('0.24', '1.0'));
     if (near) shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${LEAVES}`)
@@ -430,7 +433,7 @@ function createMeshes(ctx, tiles, total) {
   const sunThrough = (amount, leaf, glow) => `#include <lights_fragment_end>
     #ifdef SUN_COLOR
       ${glow ? `float against = max(0.0, -dot(normalize(vViewPosition), SUN_DIRECTION)), shaded = 1.0 - max(0.0, dot(normal, SUN_DIRECTION));
-      vec3 through = ${amount} + shaded * (0.16 + 0.7 * against * against) * vec3(1.05, 1.0, 0.5);` : `float through = ${amount};`}
+      vec3 through = ${amount} + shaded * (0.16 + 0.7 * against * against) * vec3(1.0, 1.0, 0.55);` : `float through = ${amount};`}
       reflectedLight.indirectDiffuse += ${leaf} * through * SUN_COLOR * BRDF_Lambert(diffuseColor.rgb);
     #endif`;
   const glsl = (hex) => { const c = new THREE.Color(hex); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; };
@@ -528,8 +531,9 @@ function createMeshes(ctx, tiles, total) {
   ctx.onUpdate((dt) => { time.value += dt; eye.value.copy(camera.position); select(); });
 }
 
-const LEAF = ['#5f8a3a', '#86a850', '#3c6040'];
-const BARK = ['#5d4c3c', '#dcd9cf', '#54422f'];
+// Darker and greyer than one expects of leaves: the sun does the rest.
+const LEAF = ['#4f6b38', '#6b8149', '#384e37'];
+const BARK = ['#5a5047', '#d2cfc6', '#54483c'];
 /** Darker towards the bottom of the crown, as if shaded by the leaves above. */
 const crownShade = (y, y0, y1) => 0.8 + 0.34 * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
 
@@ -608,10 +612,10 @@ function nearGeometry(THREE) {
 
   // Linden: broad rounded crown, clear stem so cyclists pass underneath. ~10 m.
   trunk(LINDEN, 0.24, 4.7);
-  crown(LINDEN, 6.35, 3, 3.6, 8, 1.7, [LEAF[LINDEN], '#668f3e', '#58823a'], [3, 10]);
+  crown(LINDEN, 6.35, 3, 3.6, 8, 1.7, [LEAF[LINDEN], '#586f3a', '#486438'], [3, 10]);
   // Birch: white stem, slender light crown. ~11 m.
   trunk(BIRCH, 0.16, 6);
-  crown(BIRCH, 7, 1.85, 4.2, 7, 1.2, [LEAF[BIRCH], '#7d9f4b'], [3, 11]);
+  crown(BIRCH, 7, 1.85, 4.2, 7, 1.2, [LEAF[BIRCH], '#627a48'], [3, 11]);
   // Spruce: tiers of drooping branches, every second rim point drawn in and up. ~12 m.
   trunk(SPRUCE, 0.2, 2);
   [[2.35, 3.2], [2, 3.1], [1.6, 3], [1.2, 2.8], [0.75, 2.4]].forEach(([r, h], tier) => {
