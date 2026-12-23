@@ -10,7 +10,7 @@ const LEVELS = { standard: { count: 2, reach: 40, ways: 2 }, cinematic: { count:
 const KEEP = 6;                                       // m; a station keeps its models a little longer, against flicker
 const LOOK_EVERY = 0.25;                              // s
 
-/** bikesOf[i] = [first, end) in the bikes mesh; docks are docksPer per station, signs one. */
+/** bikesOf[i] = [first, end) in the bikes mesh; docks are docksPer per station, signs one. Returns moved(i, up): station i went up by so much. */
 export function closeUps(ctx, { stations, bikesOf, docksPer, bikes, docks, sign }) {
   const { count, reach, ways } = LEVELS[ctx.quality] ?? LEVELS.standard;
   const kinds = [ // build, capacity, the simple mesh, its instances for a station
@@ -75,4 +75,8 @@ export function closeUps(ctx, { stations, bikesOf, docksPer, bikes, docks, sign 
     if (list.length !== shown.length || list.some((i) => !shown.includes(i))) show(list);
     else maps.update(LOOK_EVERY);
   });
+  return (i, up) => {
+    for (let [k, end] = bikesOf[i]; k < end; k++) at[16 * k + 13] += up;
+    if (shown.includes(i)) { maps.show(shown.filter((k) => k !== i)); show(shown); }
+  };
 }

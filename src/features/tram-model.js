@@ -311,14 +311,27 @@ export function tramModel(THREE, old = false) {
   ];
 
   // ---- Inside
+  /** A copy of g somewhere else. It shares what taper() leaves alone. */
+  const moved = (g, x, z) => {
+    const copy = new THREE.BufferGeometry(), { position, normal, ...rest } = g.attributes, p = position.array.slice();
+    for (let i = 0; i < p.length; i += 3) { p[i] += x; p[i + 2] += z; }
+    copy.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    copy.setAttribute('normal', new THREE.BufferAttribute(normal.array.slice(), 3));
+    for (const name in rest) copy.setAttribute(name, rest[name]);
+    return copy;
+  };
+  let soft = null; // the parts of a seat with curves, made once
   const seat = (x, z) => {
     const y = FLOOR_Y + SEAT_UP;
-    return [
+    soft ??= [
       // Cushions with rounded edges in a pale shell, and a handle on the corner by the aisle.
-      paint(cushion([[-0.15, y - 0.08], [0.19, y - 0.075], [0.23, y - 0.045], [0.225, y - 0.01], [0.19, y + 0.005], [-0.14, y - 0.015]], 0.43).translate(x, 0, z), FABRIC),
-      paint(cushion([[-0.19, y - 0.03], [-0.135, y - 0.02], [-0.225, y + 0.52], [-0.25, y + 0.56], [-0.29, y + 0.56]], 0.42).translate(x, 0, z), FABRIC),
-      paint(cushion([[-0.29, y + 0.575], [-0.235, y + 0.575], [-0.25, y + 0.73], [-0.275, y + 0.76], [-0.31, y + 0.75]], 0.34).translate(x, 0, z), FABRIC2),
-      paint(profile([[-0.2, y - 0.12], [0.2, y - 0.1], [0.2, y - 0.078], [-0.19, y - 0.09], [-0.295, y + 0.6], [-0.325, y + 0.6]], 0.44).translate(x, 0, z), SHELL),
+      paint(cushion([[-0.15, y - 0.08], [0.19, y - 0.075], [0.23, y - 0.045], [0.225, y - 0.01], [0.19, y + 0.005], [-0.14, y - 0.015]], 0.43).translate(0, 0, 0), FABRIC),
+      paint(cushion([[-0.19, y - 0.03], [-0.135, y - 0.02], [-0.225, y + 0.52], [-0.25, y + 0.56], [-0.29, y + 0.56]], 0.42).translate(0, 0, 0), FABRIC),
+      paint(cushion([[-0.29, y + 0.575], [-0.235, y + 0.575], [-0.25, y + 0.73], [-0.275, y + 0.76], [-0.31, y + 0.75]], 0.34).translate(0, 0, 0), FABRIC2),
+      paint(profile([[-0.2, y - 0.12], [0.2, y - 0.1], [0.2, y - 0.078], [-0.19, y - 0.09], [-0.295, y + 0.6], [-0.325, y + 0.6]], 0.44).translate(0, 0, 0), SHELL),
+    ];
+    return [
+      ...soft.map((g) => moved(g, x, z)),
       ...(Math.abs(x) < 0.6 && x ? [box(0.025, 0.16, 0.03, x - Math.sign(x) * 0.215, y + 0.66, z - 0.31, YELLOW), box(0.09, 0.025, 0.03, x - Math.sign(x) * 0.18, y + 0.735, z - 0.31, YELLOW)] : []),
       box(0.05, SEAT_UP - 0.08, 0.3, x, FLOOR_Y + (SEAT_UP - 0.08) / 2, z, SHELL),
     ];
@@ -404,7 +417,15 @@ function tools(THREE) {
     g.deleteAttribute('uv');
     return g;
   };
-  const box = (w, h, l, x, y, z, color, slide) => paint(new THREE.BoxGeometry(w, h, l).translate(x, y, z), color, slide);
+  // There are over a thousand boxes: their corners are written straight away, in the order that BoxGeometry has.
+  const { position: { array: corners }, normal: { array: normals } } = new THREE.BoxGeometry(2, 2, 2).toNonIndexed().attributes; // corners: 1 and -1
+  const box = (w, h, l, x, y, z, color, slide) => {
+    const g = new THREE.BufferGeometry(), a = new Float32Array(corners.length), half = Float32Array.of(w / 2, h / 2, l / 2), at = [x, y, z];
+    for (let i = 0; i < a.length; i++) a[i] = corners[i] * half[i % 3] + at[i % 3];
+    g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(normals.slice(), 3));
+    return paint(g, color, slide);
+  };
   /** Side profile [[z, y], ...] extruded across the width, in `steps` strips. */
   const slab = (p, w, color, steps) => paint(new THREE.ExtrudeGeometry(
     new THREE.Shape(p.map(([z, y]) => new THREE.Vector2(z, y))), { depth: w, bevelEnabled: false, steps: steps || 1 },
