@@ -154,7 +154,7 @@ async function rideChecks() {
 /** Other features also draw on the screen: names of controls that overlap them (or each other). */
 const overlaps = (page) => page.evaluate(() => {
   const shown = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length);
-  const mine = shown('#touch button, #touch .stick, #touch .hint');
+  const mine = shown('#touch button, #touch .stick, #touch .hint, #touch .around');
   const others = shown('body > canvas:not(#c), body > button, #hud > div, #credits-link').filter((e) => e.offsetHeight);
   const hit = (a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1; };
   return mine.flatMap((a, i) => [...others, ...mine.slice(i + 1)].filter((b) => hit(a, b)).map((b) => `${a.className} x ${b.id || b.className || b.tagName}`)).join(', ');

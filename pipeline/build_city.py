@@ -10,6 +10,7 @@ import json, math, sys, pathlib, hashlib
 import pyarrow.parquet as pq
 from shapely import wkb
 from shapely.geometry import Polygon, MultiPolygon, LineString, MultiLineString, Point, box
+from shapely.ops import substring
 import numpy as np
 import shapely
 
@@ -97,6 +98,22 @@ def guess_height(r, area, centre_dist):
         floors = 3 + int(j * 2)
     return floors * 3.1 + 0.5 + j * 1.5, mh, True
 
+def bridge_spans(r, lines, g):
+    """Where a railway runs on a bridge: for each of its lines [(from, to), ...] in dm along the line."""
+    out = [[] for _ in lines]
+    for f in r.get("rail_flags") or []:
+        if "is_bridge" not in (f.get("values") or []):
+            continue
+        a, b = f.get("between") or (0, 1)
+        part = substring(g, a or 0, 1 if b is None else b, normalized=True).intersection(CLIP)
+        for piece in part.geoms if hasattr(part, "geoms") else [part]:
+            if piece.length < 0.5:
+                continue
+            i = min(range(len(lines)), key=lambda k: lines[k].distance(piece.interpolate(0.5, normalized=True)))
+            ends = sorted(lines[i].project(Point(piece.coords[k])) for k in (0, -1))
+            out[i].append(tuple(ends))
+    return [sorted(o) for o in out]
+
 def main(raw, out):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -130,14 +147,17 @@ def main(raw, out):
     # ---------------- roads, paths, rail
     segs = []
     for r in pq.read_table(raw / "segments.parquet").to_pylist():
-        g = proj_geom(wkb.loads(r["geometry"])).intersection(CLIP)
+        g0 = proj_geom(wkb.loads(r["geometry"]))
+        g = g0.intersection(CLIP)
         flags = set()
         for fr in (r.get("road_flags") or []):
             flags.update(fr.get("values") or [])
         level = 0
         for lr in (r.get("level_rules") or []):
             level = lr.get("value") or level
+        spans = iter(bridge_spans(r, lines(g), g0)) if r["subtype"] == "rail" else None
         for ln in lines(g):
+            on_bridge = next(spans) if spans else None
             if ln.length < 0.5:
                 continue
             s = {"t": r["subtype"], "c": r.get("class") or "unknown", "p": dm(ln.coords)}
@@ -147,8 +167,14 @@ def main(raw, out):
             if level: s["lv"] = level
             name = (r.get("names") or {}).get("primary")
             if name: s["n"] = name
+            if on_bridge: s["bs"] = (on_bridge, ln.length)
             segs.append(s)
     separate_tracks.fix(segs)  # room for trams to pass each other
+    for s in segs:             # bridges of railways: [from, to, ...] in dm along "p", which fix() may have moved a little
+        if "bs" in s:
+            on_bridge, length = s["bs"]
+            k = LineString(list(zip(s["p"][::2], s["p"][1::2]))).length / length
+            s["bs"] = [round(v * k) for span in on_bridge for v in span]
     write(out / "roads.json", {"segments": segs})
 
     # ---------------- water + land use (parks, grass, plazas...)

@@ -100,10 +100,17 @@ export default {
           const gate = i === 4 && k === 1; // the gate faces the path on the north-east side
           p.window(x * 0.965, z * 0.965, nx * s, nz * s, 7.7, 1.1, 1.3, true, (i + k) % 3 ? PORT : PANE, 0.35, C.graniteDark, 2);
           if (gate) { p.window(x, z, nx * s, nz * s, 0.95, 3, 3.6, true, C.wood, 0.2, C.graniteDark); p.terrace(x, z, nx * s, nz * s, 2.2, 2.7, 0.95, [1]);
+            for (const u of [-2.25, 2.25]) bracket(p, 'Skansen Kronan', x, z, nx * s, nz * s, u, 4.02);
+            // Two leaves of planks held by forged straps with bolts, and a ring to pull.
             const f = face(p, x, z, nx * s, nz * s);
-            for (const u of [-2.25, 2.25]) { // iron lanterns on brackets
-              f.box(u, 4.55, 0.1, 0.07, 0.07, 1, C.dark); f.box(u, 4.42, 0.5, 0.05, 0.22, 0.05, C.dark); lantern(f, u, 4.02, 0.5);
-              lights.push(['Skansen Kronan', x + nx * s * 0.5 + nz * s * u, 4.02, z + nz * s * 0.5 - nx * s * u, nx * s, nz * s]);
+            f.box(0, 2.6, 0.23, 0.05, 3.3, 0.03, C.dark);
+            for (const e of [-1, 1]) {
+              for (const y of [1.65, 2.75]) {
+                f.box(e * 0.78, y, 0.23, 1.36, 0.13, 0.04, C.dark); f.box(e * 0.24, y, 0.23, 0.16, 0.24, 0.04, C.dark);
+                for (const u of [0.24, 0.62, 1, 1.34]) f.box(e * u, y, 0.26, 0.06, 0.06, 0.04, C.graniteDark);
+              }
+              f.box(e * 0.25, 2.15, 0.24, 0.12, 0.2, 0.05, C.dark);
+              f.add(new THREE.TorusGeometry(0.1, 0.02, 5, 12), C.dark, new THREE.Matrix4().makeTranslation(e * 0.25, 2.06, 0.29));
             }
           }
           else p.window(x * 0.985, z * 0.985, nx * s, nz * s, 3, 1.3, 1.5, true, PORT, 0.35, C.graniteDark, 2);
@@ -124,6 +131,12 @@ export default {
 
     // ---------------------------------------------------------------- Masthuggskyrkan (tower 60 m)
     function face(...a) { return faceOf(THREE, ...a); }
+    /** Lantern on an iron bracket, `u` metres along the wall from (x, z), which faces (nx, nz). */
+    function bracket(p, name, x, z, nx, nz, u, y) {
+      const f = face(p, x, z, nx, nz);
+      f.box(u, y + 0.53, 0.1, 0.07, 0.07, 1, C.dark); f.box(u, y + 0.4, 0.5, 0.05, 0.22, 0.05, C.dark); lantern(f, u, y, 0.5);
+      lights.push([name, x + nx * 0.5 + nz * u, y, z + nz * 0.5 - nx * u, nx, nz]);
+    }
     /** Lantern on a rod from the ceiling at height `top`, shining towards (nx, nz). */
     function hang(p, name, x, y, z, top, nx, nz) {
       lantern(face(p, x, z, nx, nz), 0, y, 0); p.box(0.035, top - y - 0.25, 0.035, C.dark, x, (top + y + 0.25) / 2, z);
@@ -189,6 +202,7 @@ export default {
       door.panel(2.6, 4, 0.8, 0.03, C.granite); door.doors(2.6, 2.7, 0.8, 0.05);
       door.box(0, 3.6, 0.1, 2.6, 0.2, 0.2, C.graniteDark);
       door.box(0, 4.15, 0.06, 0.12, 0.7, 0.06, C.graniteDark); door.box(0, 4.27, 0.06, 0.42, 0.12, 0.06, C.graniteDark);
+      for (const u of [-3.4, 3.4]) bracket(p, 'Masthuggskyrkan', -32.9, 1.35, -1, 0, u, 3.7);
       p.terrace(-32.9, 1.35, -1, 0, 2.1, 2.6, 0.8, [-1]); // a footway passes on the south side
       p.window(-32.9, 1.35, -1, 0, 8, 2.2, 5.5, true, PANE, 0.06, C.brickDark, 3);
       door.arch(2.68, 5.74, 8, 0.3, 0.4, C.brick); door.box(0, 7.7, 0.24, 3.4, 0.2, 0.5, C.granite);
@@ -282,6 +296,7 @@ export default {
         face(p, -7, s < 0 ? -4.56 : 5.16, 0, s).teeth(1.9, 10.14, 0.18, 0.2, 0.14, C.trim);
       }
       p.window(-5.9, 0.3, -1, 0, 0.9, 2.8, 5.4, true, PANE, 0.06, C.trim, 4);
+      hang(p, 'Göteborgs domkyrka', -7.1, 5.1, 0.3, 9.35, -1, 0);
       west.doors(2.8, 3.5, 0.9, 0.1); west.box(0, 4.5, 0.14, 2.8, 0.2, 0.2, C.trim);
       west.arch(3.3, 5.65, 0.9, 0.22, 0.36, C.trim); west.box(0, 6.6, 0.3, 0.44, 0.7, 0.36, C.trim); // outer moulding and keystone
       for (const z of [-8.4, 9]) { p.window(-5.9, z, -1, 0, 3.4, 1.8, 6, true, PANE, 0.06, C.trim, 4); p.window(-5.9, z, -1, 0, 12.4, 1.8, 2.6, false, PANE, 0.06, C.trim, 4); }

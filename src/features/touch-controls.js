@@ -1,12 +1,13 @@
 // Touch controls: floating joystick + sprint button for phones and tablets.
 //   Ride: thumb on the left side steers and sets the pace, right thumb holds "Sprint".
+//         The rest of the right side looks around (look-around.js).
 //   Fly:  only the hint; map-gestures.js moves the map and main.js lands on a tap.
 // Appears on coarse-pointer devices, or on the first touch on hybrid laptops. It drives the bike through
 // player.autopilot, only while a finger is down, and never replaces an autopilot set by somebody else.
 
 const REACH = 56;            // px from stick centre to full deflection
 const DEAD = 0.14;
-const STICK_SIDE = 0.6;      // the left part of the screen that starts the stick while riding
+export const STICK_SIDE = 0.6; // the left part of the screen that starts the stick while riding
 
 const CSS = `
 html.touch, html.touch body { overscroll-behavior: none; }
@@ -30,6 +31,9 @@ html.touch #hud-help { display: none; }
   #touch .street { bottom: 48px; }
   #touch .fly { bottom: 100px; }
 }
+#touch .around { position: absolute; right: 24px; bottom: 268px; max-width: calc(40vw - 24px); box-sizing: border-box;
+  padding: 7px 12px; border-radius: 18px; text-align: center; text-wrap: balance; background: rgba(16, 28, 40, .6); transition: opacity .6s; }
+@media (max-height: 520px) { #touch .around { bottom: 148px; } }
 #touch button.on { background: rgba(255, 255, 255, .9); color: #10202e; }
 #touch .hint { position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 48px);
   box-sizing: border-box; padding: 8px 16px; border-radius: 20px; text-align: center; text-wrap: balance; background: rgba(16, 28, 40, .6); }
@@ -51,10 +55,11 @@ export default {
       <button type="button" class="small fly">Fly</button>
       <button type="button" class="small street">To street</button>
       <button type="button" class="sprint">Sprint</button>
-      <div class="hint">Tap a street to land<br>Drag to move · pinch to zoom · twist to turn</div>`;
+      <div class="hint">Tap a street to land<br>Drag to move · pinch to zoom · twist to turn</div>
+      <div class="around">Drag here to look around</div>`;
     document.body.appendChild(root);
     const el = (cls) => root.querySelector(`.${cls}`);
-    const stickEl = el('stick'), knob = el('knob'), sprintBtn = el('sprint'), hint = el('hint');
+    const stickEl = el('stick'), knob = el('knob'), sprintBtn = el('sprint'), hint = el('hint'), around = el('around');
     const rideButtons = root.querySelectorAll('button');
 
     let enabled = false;
@@ -62,7 +67,7 @@ export default {
 
     const stick = { id: null, ox: 0, oy: 0, x: 0, y: 0, live: false }; // x right, y up, both -1..1
     const drive = { throttle: 0, steer: 0, boost: false };
-    let sprintId = null, lastMode = null;
+    let sprintId = null, lastMode = null, untold = 8; // s of riding for which the hint about looking around stays
 
     function releaseStick() { Object.assign(stick, { id: null, x: 0, y: 0, live: false }); }
     function releaseSprint() { sprintId = null; sprintBtn.classList.remove('on'); }
@@ -113,12 +118,15 @@ export default {
       player.autopilot = drive;
     }
 
-    function draw(mode) {
+    function draw(mode, dt) {
       root.hidden = !enabled;
       if (!enabled) return;
       const riding = mode !== 'fly';
       for (const b of rideButtons) b.hidden = !riding;
       hint.hidden = riding || ctx.fly.still; // gone once you know how
+      if (mode === 'ride') untold = player.look.yaw || player.look.pitch ? 0 : untold - (Math.abs(player.speed) > 1 ? dt : 0);
+      around.style.opacity = untold > 0.6 ? 1 : 0; // fades
+      around.hidden = mode !== 'ride' || untold < -1;
       stickEl.hidden = !riding;
       const x = stick.live ? stick.ox : 96, y = stick.live ? stick.oy : innerHeight - 156; // clear of the street name
       stickEl.style.transform = `translate(${x}px, ${y}px)`;
@@ -126,7 +134,7 @@ export default {
       knob.style.transform = `translate(${stick.x * REACH}px, ${-stick.y * REACH}px)`;
     }
 
-    ctx.onUpdate(() => {
+    ctx.onUpdate((dt) => {
       const mode = ctx.mode;
       if (mode !== lastMode) {
         if (mode !== 'ride' || lastMode !== 'landing') releaseAll(); // a thumb put down while landing keeps working
@@ -134,7 +142,7 @@ export default {
       }
       if (mode === 'ride') driveBike();
       else if (player.autopilot === drive) player.autopilot = null;
-      if (enabled) draw(mode);
+      if (enabled) draw(mode, dt);
     });
 
     if (matchMedia('(pointer: coarse)').matches) enable();
