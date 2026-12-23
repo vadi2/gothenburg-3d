@@ -1,0 +1,154 @@
+// What stands between the houses of the suburbs and housing estates: clipped hedges and beds of shrubs along the walls,
+// along the paths and on the lawns. Where: src/yards/place.js. What they look like: src/yards/plants.js.
+// Placed once, a little per frame. Each kind is one instanced mesh that holds what is near the camera.
+import { Grid } from '../core/spatial.js';
+import { likeMesh } from '../core/warm-programs.js';
+import { placeRows } from '../yards/place.js';
+import { hedge, shrub, sprays, paintFoliage, bodyMaterial, sprayMaterial, soilMaterial } from '../yards/plants.js';
+
+// reach: m to which plants are drawn; fine: with all corners; loose: with sprays that stick out; many: sprays per plant; room: plants at once
+const LEVELS = {
+  standard: { reach: 130, fine: 26, loose: 20, many: 34, room: 2200, px: 512, file: 'materials/leaves.webp' },
+  cinematic: { reach: 280, fine: 60, loose: 48, many: 70, room: 7000, px: 1024, file: 'cinematic/leaves.webp' },
+};
+const STEP = 5;        // m the camera may move before the nearest are chosen again
+const MAX_ABOVE = 70;  // m above the ground at which they are too small to matter
+const APART = 0.72;    // m between shrubs in a row
+// Yew and box, privet, spiraea, cotoneaster, dogwood, barberry. Linear.
+const SORTS = [[0.14, 0.255, 0.085], [0.235, 0.36, 0.105], [0.31, 0.41, 0.115], [0.185, 0.29, 0.13], [0.26, 0.335, 0.165], [0.24, 0.115, 0.085]];
+
+const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+
+export default {
+  name: 'yards',
+  order: 98,
+  async init(ctx) {
+    const { THREE, scene, camera, terrain } = ctx;
+    if (!terrain || !ctx.buildings) return;
+    const level = LEVELS[ctx.quality] ?? LEVELS.standard;
+    const foliage = { value: null }, there = { value: 0 };
+    foliage.value = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+    foliage.value.needsUpdate = true;
+    const body = bodyMaterial(ctx, level.reach, foliage, there), soil = soilMaterial(THREE, 60);
+    const make = (name, geometry, material, room, shadow, parent = scene) => {
+      const mesh = new THREE.InstancedMesh(geometry, material, room);
+      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room), 3);
+      for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
+      Object.assign(mesh, { name, count: 0, visible: false, frustumCulled: false, castShadow: shadow, receiveShadow: true });
+      mesh.userData.noTile = true;
+      parent.add(mesh);
+      return mesh;
+    };
+    const shapes = { hedge: [hedge(THREE, true), hedge(THREE, false)], shrubs: [shrub(THREE, true), shrub(THREE, false)] };
+    const meshes = {};
+    for (const kind in shapes) meshes[kind] = { fine: make(`yard-${kind}`, shapes[kind][0], body, 600, true), far: make(`yard-${kind}-far`, shapes[kind][1], body, level.room, true), loose: null };
+    const ground = new THREE.Group(); // after the parks (terrain-drape.js), before the grass
+    ground.renderOrder = 2.55;
+    scene.add(ground);
+    const beds = make('tree-beds', new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), soil, 1200, false, ground); // the name tells terrain-grass.js that no grass grows there
+    const like = likeMesh(body);
+    ctx.prepare(like);
+    const wet = [body, soil];
+    let rain = 1;
+    ctx.sky?.onChange?.((sky) => { rain = sky.rain ? 0.7 : 1; for (const m of wet) m.color.setScalar(rain); });
+
+    const at = new THREE.Vector2(Infinity, 0);
+    ctx.later('yard-leaves', async ({ texture, pause }) => {
+      const map = await texture(level.file, { srgb: true, anisotropy: 2 }), job = paintFoliage(map.image, level.px);
+      let step;
+      while (!(step = job.next()).done) await pause();
+      const t = new THREE.CanvasTexture(step.value);
+      Object.assign(t, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 4 });
+      ctx.renderer.initTexture(t);
+      foliage.value = t;
+      there.value = 1;
+      const material = sprayMaterial(THREE, level.loose, map);
+      wet.push(material);
+      material.color.setScalar(rain);
+      for (const kind in shapes) {
+        const many = kind === 'hedge' ? level.many : Math.round(level.many * 1.3);
+        meshes[kind].loose = make(`yard-${kind}-loose`, sprays(THREE, shapes[kind][0], many, 0.27, kind === 'hedge' ? 0.9 : 0.85), material, 260, false);
+      }
+      ctx.prepare(meshes.hedge.loose, true);
+      ctx.prepare(meshes.shrubs.loose, true);
+      at.x = Infinity;
+    }, { standard: true });
+
+    // ---------- From rows to single plants, worked out when first seen: 16 numbers for its place and 3 for its colour
+    const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), n = [0, 1, 0];
+    function plantsOf(r) {
+      const list = [], dx = Math.sin(r.rot), dz = Math.cos(r.rot), h = (x, z) => ctx.heightAt(x, z);
+      if (r.kind === 'hedge') {
+        const sort = SORTS[Math.floor(r.luck * 0.999 * 3)], many = Math.max(1, Math.round(r.len)), l = r.len / many, wide = 0.7 + 0.25 * hash(r.rot, r.h, 21);
+        for (let i = 0; i < many; i++) {
+          const a = (i + 0.5) * l - r.len / 2, x = r.x + dx * a, z = r.z + dz * a, y0 = h(x - (dx * l) / 2, z - (dz * l) / 2), y1 = h(x + (dx * l) / 2, z + (dz * l) / 2);
+          m.makeBasis(X.set(dz * wide, 0, -dx * wide), Y.set(0, r.h, 0), Z.set(dx * l, y1 - y0, dz * l)).setPosition(x, (y0 + y1) / 2 - 0.04, z);
+          list.push({ x, z, place: Float32Array.from(m.elements), tint: sort, bed: bedOf(x, z, 0.85, r.rot) });
+        }
+      } else {
+        const many = Math.max(2, Math.round(r.len / APART)), l = r.len / many;
+        for (let i = 0; i < many; i++) {
+          const a = (i + 0.5) * l - r.len / 2, luck = hash(r.x + i, r.z, 22), off = (luck - 0.5) * 0.3, x = r.x + dx * a + dz * off, z = r.z + dz * a - dx * off;
+          // A few metres of one sort, then the next.
+          const sort = SORTS[Math.floor(hash(Math.round(r.luck * 50), Math.floor((r.x * dx + r.z * dz + a) / 4.5), 23) * 0.999 * SORTS.length)];
+          const size = 0.85 + 0.4 * hash(r.x, r.z + i, 24), high = r.h * (0.75 + 0.45 * hash(r.z + i, r.x, 25)), turn = 6.283 * hash(i, r.x - r.z, 26), c = Math.cos(turn), s = Math.sin(turn), k = 0.85 + 0.3 * luck;
+          m.makeBasis(X.set(c * size, 0, -s * size), Y.set(0, high, 0), Z.set(s * size, 0, c * size)).setPosition(x, h(x, z) - 0.06, z);
+          list.push({ x, z, place: Float32Array.from(m.elements), tint: sort.map((v) => v * k), bed: bedOf(x, z, 0.85, turn) });
+        }
+      }
+      return list;
+    }
+    function bedOf(x, z, r, rot) {
+      terrain.normalAt(x, z, n, 0);
+      const s = Math.sin(rot), c = Math.cos(rot), slope = (a, b) => -(n[0] * a + n[2] * b) / n[1];
+      m.makeBasis(X.set(c * r, slope(c, -s) * r, -s * r), Y.set(...n), Z.set(s * r, slope(s, c) * r, c * r)).setPosition(x, ctx.heightAt(x, z) + 0.016, z);
+      return Float32Array.from(m.elements);
+    }
+
+    function fill(mesh, near, bed = false) {
+      if (!mesh) return;
+      const room = mesh.instanceMatrix.count, places = mesh.instanceMatrix.array, tints = mesh.instanceColor.array;
+      if (near.length > room) near.sort((a, b) => a.d - b.d).length = room;
+      near.forEach((p, i) => { places.set(bed ? p.bed : p.place, 16 * i); if (bed) tints.fill(1, 3 * i, 3 * i + 3); else tints.set(p.tint, 3 * i); });
+      mesh.count = near.length;
+      mesh.visible = near.length > 0;
+      mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
+    }
+
+    let job = null, grid = null;
+    const all = () => [...Object.values(meshes).flatMap((k) => [k.fine, k.far, k.loose]), beds].filter(Boolean);
+    ctx.onUpdate(() => {
+      // After the trees, the lamps, the goods on industrial land and the parked cars: they were there first.
+      if (!ctx.trees || !ctx.lampHeads || !terrain.yards || !ctx.buildings.entrances || !ctx.stats.parked) return;
+      if (!grid) {
+        if (!job && !ctx.postsIndexed) return;
+        job ??= placeRows(ctx);
+        let step;
+        if (!ctx.spare(() => (step = job.next()).done)) return;
+        const { rows, count } = step.value;
+        grid = new Grid(32);
+        for (const r of rows) grid.insert(r, r.x, r.z, r.x, r.z);
+        ctx.posts.push({ kind: 'planting', items: rows, parts: ({ len, kind }) => { const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38]]; } });
+        ctx.stats.yards = { rows: rows.length, ...count };
+      }
+      const { x, y, z } = camera.position;
+      if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const o of all()) o.visible = false; at.x = Infinity; return; }
+      if (Math.hypot(x - at.x, z - at.y) < STEP) return;
+      at.set(x, z);
+      const to = level.reach + STEP, near = { hedge: { fine: [], far: [], loose: [] }, shrubs: { fine: [], far: [], loose: [] } }, soils = [];
+      for (const r of grid.near(x, z, to + 6)) {
+        if (Math.hypot(r.x - x, r.z - z) > to + 6) continue;
+        const lists = near[r.kind];
+        for (const p of r.plants ??= plantsOf(r)) {
+          p.d = Math.hypot(p.x - x, p.z - z);
+          if (p.d > to) continue;
+          (p.d < level.fine ? lists.fine : lists.far).push(p);
+          if (p.d < level.loose + STEP) lists.loose.push(p);
+          if (p.d < 60 + STEP) soils.push(p);
+        }
+      }
+      for (const kind in near) for (const k in near[kind]) fill(meshes[kind][k], near[kind][k]);
+      fill(beds, soils, true);
+    });
+  },
+};
