@@ -9,7 +9,7 @@ export const ARM = 0.17;                               // crank length
 export const GRIP = [0.275, 1.1, 0.135];               // middle of the left grip
 export const HEADLAMP = [0, 0.735, 0.66], TAILLAMP = [0, 0.71, -0.768];
 
-const RED = '#a81f1a', CREAM = '#e9dfc6', BLACK = '#17181a', STEEL = '#d3d6d9', TAN = '#7a4424', WICKER = '#a87f4c';
+const RED = '#a81f1a', CREAM = '#e9dfc6', BLACK = '#17181a', STEEL = '#d3d6d9', TAN = '#5d3822', WICKER = '#a87f4c';
 const TAU = Math.PI * 2;
 
 export function wheel() {
@@ -91,7 +91,7 @@ export function frame() {
 }
 
 function saddle(k) {
-  const paint = (x, y) => { const w = 0.75 + 0.25 * Math.min(1, Math.max(0, (y - 0.925) / 0.03)); return [0.195 * w, 0.058 * w, 0.018 * w]; };
+  const paint = (x, y) => { const w = 0.75 + 0.25 * Math.min(1, Math.max(0, (y - 0.925) / 0.03)); return [0.11 * w, 0.04 * w, 0.016 * w]; };
   k.add('leather', hull([[-0.425, 0.012, 0.945, 0.957], [-0.415, 0.062, 0.922, 0.968], [-0.37, 0.092, 0.916, 0.972], [-0.31, 0.083, 0.918, 0.963], [-0.25, 0.046, 0.922, 0.956], [-0.19, 0.026, 0.922, 0.955], [-0.145, 0.019, 0.922, 0.952], [-0.13, 0.006, 0.93, 0.943]], 20, 22), paint);
   for (const s of [1, -1]) {
     const coil = [];
