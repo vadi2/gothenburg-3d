@@ -11,6 +11,7 @@ import { ROAD_Y, CYCLE_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
+import { offPath, racksOffPaths } from './furniture.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -412,9 +413,11 @@ function* createProps(ctx, group, streets, crossings, points) {
     return res;
   }
 
-  const bins = yield* placed('waste_basket'), boxes = yield* placed('post_box'), bollards = yield* placed('bollard'), racks = yield* placed('bicycle_parking');
+  const bins = yield* placed('waste_basket'), boxes = yield* placed('post_box'), bollards = yield* placed('bollard'), parking = yield* placed('bicycle_parking');
+  for (const it of [...bins, ...boxes]) Object.assign(it, offPath(ctx, streets, it.x, it.z));
+  yield;
   // A parked bike is longer than its hoop: keep its front wheel off the street where there is room behind.
-  for (const r of racks) {
+  for (const r of parking) {
     const p = streets.nearest(r.x, r.z, 12, CARS);
     if (!p) continue;
     const t = along(p, r.x, r.z), dx = r.x - p.ax - p.ux * t, dz = r.z - p.az - p.uz * t, d = Math.sqrt(dx * dx + dz * dz), k = p.hw + 1.15 - d;
@@ -422,6 +425,8 @@ function* createProps(ctx, group, streets, crossings, points) {
     const x = r.x + (dx / d) * k, z = r.z + (dz / d) * k;
     if (free(x, z) && free(x + (dx / d) * 0.85, z + (dz / d) * 0.85)) { r.x = x; r.z = z; }
   }
+  yield;
+  const racks = yield* racksOffPaths(ctx, streets, parking); // last: a free footpath matters more
   kind(binGeo(THREE), lambert, bins, { near: fine.binFine });
   kind(postBoxGeo(THREE), lambert, boxes, { near: fine.postBoxFine });
   kind(bollardGeo(THREE), lambert, bollards, { near: fine.bollardFine });
@@ -438,19 +443,26 @@ function* createProps(ctx, group, streets, crossings, points) {
   kind(bikeGeo(THREE), lambert, parked, { near: fine.bikeFine });
 
   // Kerbside poles: walk back from the point, against the traffic, until clear of side streets.
+  // Preferably not in the middle of a footpath: closer to the crossing or further back, or behind the path.
+  const walked = (s) => s.cls !== 'steps' && s.level === 0 && s.width < 6;
   function kerbside(x, z, p, dir, from) {
-    const ux = p.ux * dir, uz = p.uz * dir, off = p.hw + 0.55;
-    for (let b = from; b <= from + 12; b += 1.5) {
+    const ux = p.ux * dir, uz = p.uz * dir;
+    let first = null;
+    for (const off of [p.hw + 0.55, p.hw + 1.5]) for (let b = from; b <= from + 12; b += 1.5) {
+      if (first && b > from + 3) break;
       const qx = x - uz * off - ux * b, qz = z + ux * off - uz * b; // right-hand side
-      if (free(qx, qz)) return { x: qx, z: qz, rot: facing(-ux, -uz), ux, uz };
+      if (!free(qx, qz)) continue;
+      const q = { x: qx, z: qz, rot: facing(-ux, -uz), ux, uz };
+      if (!ctx.nearestRoad(qx, qz, 0.6, walked)) return q;
+      first ??= q;
     }
-    return null;
+    return first;
   }
 
   const signs = [];
   let count = 0;
   for (const c of crossings.list) {
-    if (++count % 200 === 0) yield;
+    if (++count % 50 === 0) yield;
     if (c.p.kind !== MAJOR) continue;
     for (const dir of [1, -1]) { const q = kerbside(c.x, c.z, c.p, dir, 2); if (q) signs.push(q); }
   }
@@ -460,7 +472,7 @@ function* createProps(ctx, group, streets, crossings, points) {
   const taken = new Grid(10);
   const sig = points.traffic_signals || [];
   for (let i = 0; i < sig.length; i += 2) {
-    if (i % 200 === 0) yield;
+    if (i % 60 === 0) yield;
     const x = sig[i] / 10, z = -sig[i + 1] / 10;
     const p = streets.nearest(x, z, 4, CARS);
     if (!p) continue;
@@ -520,7 +532,7 @@ function* createProps(ctx, group, streets, crossings, points) {
 
   const o3 = new THREE.Object3D();
   const RED = new THREE.Color('#ff3020'), AMBER = new THREE.Color('#ffb020'), GREEN = new THREE.Color('#30f070');
-  let lx = Infinity, lz = Infinity, clock = 0, tick = 0;
+  let lx = Infinity, lz = Infinity, clock = 0, tick = 0, platforms = false;
 
   function refill(x, z) {
     for (const k of kinds) {
@@ -531,7 +543,7 @@ function* createProps(ctx, group, streets, crossings, points) {
         if (d > VIEW) continue;
         k.near.push(it);
         if (d < k.from || d >= k.to) continue;
-        o3.position.set(it.x, ctx.heightAt(it.x, it.z), it.z);
+        o3.position.set(it.x, ctx.heightAt(it.x, it.z) + (ctx.platformAt?.(it.x, it.z) || 0), it.z);
         o3.rotation.set(0, it.rot, 0);
         o3.updateMatrix();
         k.mesh.setMatrixAt(n, o3.matrix);
@@ -566,7 +578,9 @@ function* createProps(ctx, group, streets, crossings, points) {
     counts: { bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, bikeRacks: racks.length, crossingSigns: signs.length, signals: signals.length, stops: stops.length, shelters: shelters.length },
     update(x, z, dt) {
       clock += dt;
-      const moved = Math.hypot(x - lx, z - lz) > 12; // so models change at least 33 m away
+      // 12 m, so that models change at least 33 m away.
+      const moved = Math.hypot(x - lx, z - lz) > 12 || (!platforms && !!ctx.platformAt); // tram-platforms.js: stops stand on them
+      if (moved) platforms = !!ctx.platformAt;
       if (moved) { lx = x; lz = z; refill(x, z); }
       if (moved || (tick += dt) > 0.5) { tick = 0; updateLights(); }
     },

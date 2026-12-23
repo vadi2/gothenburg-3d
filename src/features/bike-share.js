@@ -7,7 +7,7 @@ import { Grid } from '../core/spatial.js';
 import { mergeGeos } from './furniture.js';
 import { closeUps } from '../bike/share-close-ups.js';
 import { outdoors } from '../bike/materials.js';
-import { slabMaterial } from './bike-share-slab.js';
+import { slabGeometry, slabMaterial } from './bike-share-slab.js';
 
 const DOCKS = 8, SPACING = 0.7;
 const HALF_LEN = (DOCKS * SPACING) / 2 + 0.6; // docks + sign at one end
@@ -19,6 +19,7 @@ const ESCAPE = 22;                            // the bike must be able to get th
 const PATHS = new Set(['footway', 'path', 'steps', 'bridleway', 'track']);
 // Streets that street-details.js gives a raised pavement (22 cm above the terrain, kerb 24 cm).
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
+const PAVEMENT = 2.1; // width, with its kerb
 const SLAB_KERBED = 0.27, SLAB_FLAT = 0.16, SLAB_DEPTH = 2; // deep: the drawn terrain can lie >1 m below heightAt
 const NO_BIKE = new Set(['motorway', 'trunk', 'steps']);
 const ZEBRA = 1.9;                            // half a crossing's width, plus a little
@@ -47,13 +48,15 @@ export default {
     const bikes = mesh(parkedBike(THREE), null, n * DOCKS);
     const symbols = mesh(bikeSymbol(THREE), '#d9dcd6', n * 2); // both sides of the sign
     symbols.castShadow = false;
-    const slabs = mesh(new THREE.BoxGeometry(2 * HALF_DEPTH, SLAB_DEPTH, 2 * HALF_LEN).translate(0, -SLAB_DEPTH / 2, 0), '#8f8d88', n);
+    const slabs = mesh(slabGeometry(HALF_DEPTH, SLAB_DEPTH, HALF_LEN), '#8f8d88', n);
     slabs.material = slabMaterial({ halfDepth: HALF_DEPTH, halfLen: HALF_LEN, docks: DOCKS, spacing: SPACING, middle: 0.3 });
     sign.material = outdoors(docks.material, 0.12); // street dirt and rain; one material, so one shader to compile
     docks.name = 'bike-share-docks'; sign.name = 'bike-share-signs'; bikes.name = 'bike-share-bikes'; slabs.name = 'bike-share-slabs'; symbols.name = 'bike-share-symbols';
 
     bikes.instanceMatrix.setUsage(THREE.DynamicDrawUsage); // those near the camera are swapped for a detailed model
 
+    // Soft shade on the slab, for sky-contact.js: w, l = half sizes.
+    const shadeAt = (w, l, dark) => ({ x: d.position.x, z: d.position.z, top: d.position.y - 0.03, w, l, turn: d.rotation.y, dark });
     const stations = [], bikesOf = [];
     const d = new THREE.Object3D();
     let k = 0, parked = 0, unplaced = 0;
@@ -61,7 +64,7 @@ export default {
       const ox = flat[2 * i] / 10, oz = -flat[2 * i + 1] / 10;
       const s = place(ox, oz);
       if (!s.ok) unplaced++;
-      const first = parked;
+      const first = parked, shade = [];
       // u = along the kerb, v = towards the street.
       const ux = Math.sin(s.heading), uz = Math.cos(s.heading), vx = Math.sin(s.facing), vz = Math.cos(s.facing);
       const { slope, tilt } = s, base = s.base + (s.raised ? SLAB_KERBED : SLAB_FLAT);
@@ -75,13 +78,16 @@ export default {
       for (let j = 0; j < DOCKS; j++) {
         const along = (j - (DOCKS - 1) / 2) * SPACING + 0.3;
         put(docks, k++, along, -0.8);
+        shade.push(shadeAt(0.08, 0.14, 0.6));
         if (hash01(`${i}:${j}`) < 0.65) { // nobody parks quite straight: turned a little around the dock
           const turn = (hash01(`turn ${i}:${j}`) - 0.5) * 0.11, side = Math.sin(s.facing - s.heading); // side: which way along the kerb is a left turn
           put(bikes, parked++, along - side * 0.9 * Math.sin(turn), 0.1, 0, null, turn);
+          shade.push(shadeAt(0.02, 0.6, 0.45));
         }
       }
       bikesOf.push([first, parked]);
       put(sign, i, -HALF_LEN + 0.3, -0.5);
+      shade.push(shadeAt(0.05, 0.28, 0.6));
       for (const side of [-1, 1]) put(symbols, 2 * i + (side + 1) / 2, -HALF_LEN + 0.3 + side * 0.055, -0.5, 1.65, [0.06, 0.32, 0.32]);
       d.position.set(s.x, base, s.z);
       d.rotation.set(-Math.atan(slope), s.heading, Math.atan(tilt * Math.sin(s.facing - s.heading)), 'YXZ');
@@ -89,7 +95,7 @@ export default {
       d.updateMatrix();
       slabs.setMatrixAt(i, d.matrix);
       d.rotation.order = 'XYZ';
-      stations.push({ id: i, x: s.x, z: s.z, heading: s.heading, facing: s.facing, docks: DOCKS, halfLen: HALF_LEN, halfDepth: HALF_DEPTH, street: s.street, moved: Math.hypot(s.x - ox, s.z - oz) });
+      stations.push({ id: i, x: s.x, z: s.z, heading: s.heading, facing: s.facing, docks: DOCKS, halfLen: HALF_LEN, halfDepth: HALF_DEPTH, street: s.street, moved: Math.hypot(s.x - ox, s.z - oz), shade });
     }
     slabs.receiveShadow = true;
     bikes.count = parked;
@@ -132,11 +138,16 @@ function createPlacer(ctx, points, segments) {
     if (!best) return { ok: false, x: ox, z: oz, heading: 0, facing: Math.PI / 2, raised: false, slope: 0, tilt: 0, base: ctx.heightAt(ox, oz), street: { x: ox, z: oz } };
     taken.push(best);
     // A pavement may belong to another street than the one the rack faces.
-    const kerbed = [...roads].some((r) => KERBED.has(r.cls) && within(best.x, best.z, r.xz, r.width / 2 + 2.1 + HALF_LEN));
+    const spots = [];
+    for (const a of [-1, -0.5, 0, 0.5, 1]) for (const b of [-1, 1]) spots.push([best.x + best.ux * a * HALF_LEN + best.vx * b * HALF_DEPTH, best.z + best.uz * a * HALF_LEN + best.vz * b * HALF_DEPTH]);
+    const raised = [...roads].some((r) => KERBED.has(r.cls) && spots.some(([x, z]) => within(x, z, r.xz, r.width / 2 + PAVEMENT)))
+      || [...paths].some((p) => p.bridge && spots.some(([x, z]) => within(x, z, p.xz, p.width / 2 + 0.2)));
     const { slope, tilt, base } = lie(best);
+    // Along the kerb with the street on the right hand (+x of the slab), so that its bank is always on the other side.
+    const way = best.ux * best.vz - best.uz * best.vx > 0 ? -1 : 1;
     return {
-      ok: true, x: best.x, z: best.z, heading: Math.atan2(best.ux, best.uz), facing: Math.atan2(best.vx, best.vz), street: best.street,
-      slope, tilt, base, raised: kerbed || onPath(best, paths) > 0,
+      ok: true, x: best.x, z: best.z, heading: Math.atan2(way * best.ux, way * best.uz), facing: Math.atan2(best.vx, best.vz), street: best.street,
+      slope: way * slope, tilt, base, raised,
     };
   };
 
@@ -309,7 +320,7 @@ function parkedBike(THREE) {
 
 /** A bike as a pictogram for the sign, seen from the side. */
 function bikeSymbol(THREE) {
-  const wheel = (z) => [1, -1].map((s) => new THREE.RingGeometry(0.27, 0.34, 12, 1).rotateY((s * Math.PI) / 2).translate(0, 0.34, z));
+  const wheel = (z) => [1, -1].map((s) => new THREE.RingGeometry(0.27, 0.34, 28, 1).rotateY((s * Math.PI) / 2).translate(0, 0.34, z));
   const tube = (len, y, z, rx) => new THREE.BoxGeometry(0.05, len, 0.05).rotateX(rx).translate(0, y, z);
   return mergeGeos(THREE, [
     ...wheel(-0.52), ...wheel(0.52),

@@ -65,12 +65,12 @@ try {
       }
       return res;
     }, KINDS);
-    // Lamps belong beside footpaths and cycleways, not on them.
-    const lampsInWay = await street.evaluate(() => {
-      const { ctx } = window.__game, { items } = ctx.posts.find((l) => l.kind === 'lamp');
+    // Lamps and bike racks belong beside footpaths and cycleways, not on them.
+    const [lampsInWay, racksInWay] = await street.evaluate(() => ['lamp', 'rack'].map((kind) => {
+      const { ctx } = window.__game, { items } = ctx.posts.find((l) => l.kind === kind);
       const onPath = ({ x, z }) => { const r = ctx.nearestRoad(x, z, 3, (s) => s.level === 0 && ['footway', 'path', 'cycleway'].includes(s.cls)); return r && r.dist < r.seg.width / 2; };
       return items.filter(onPath).length / items.length;
-    });
+    }));
     // Straight through below bridges: the bike must follow the ground, not the deck above it.
     const below = await street.evaluate(() => {
       const { ctx, player: p } = window.__game, res = { rides: 0, reared: 0 };
@@ -175,8 +175,22 @@ try {
       ctx.mode = 'ride';
       return res;
     });
+    // Standing with a wall right behind: the camera finds a place from which the rider is in the picture.
+    const backed = await street.evaluate(() => {
+      const { ctx, player: p } = window.__game, c = ctx.camera, res = { n: 0, unseen: 0 }, head = new ctx.THREE.Vector3();
+      const house = (x, z) => ctx.blockedAt(x, z)?.kind === 'building';
+      for (let i = 0; i < 6000 && res.n < 50; i++) {
+        const x = (i * 0.618 % 1 - 0.5) * 2400, z = (i * 0.414 % 1 - 0.5) * 2400, h = i * 2.4, s = Math.sin(h), k = Math.cos(h);
+        if (ctx.blockedAt(x, z) || !house(x - s * 1.5, z - k * 1.5) || ctx.blockedAt(x + s * 3, z + k * 3)) continue;
+        p.spawn(x, z, h); ctx.mode = 'ride'; p.autopilot = { throttle: 0, steer: 0 };
+        for (let n = 0; n < 60; n++) ctx._update(1 / 60);
+        c.updateMatrixWorld(); head.copy(p.position); head.y += 1.5; head.project(c);
+        res.n++; if (Math.abs(head.x) > 0.95 || Math.abs(head.y) > 0.95 || head.z > 1) res.unseen++;
+      }
+      return res;
+    });
     await street.close();
-    return { posts: result, below, shots, upright, lampsInWay, sides, gateways };
+    return { posts: result, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed };
   })();
   streetRides.catch(() => {}); // reported where it is awaited
   const m = await page.evaluate(() => {
@@ -293,7 +307,7 @@ try {
     return out;
   });
   m.handover = handover;
-  const { posts, below, shots, upright, lampsInWay, sides, gateways } = await streetRides;
+  const { posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed } = await streetRides;
   console.log(JSON.stringify(m));
   const near = (v, want, tol) => Math.abs(v - want) <= tol;
   check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
@@ -322,9 +336,11 @@ try {
   check('off-centre trunks are glanced off', m.trees.glancedPct > 85, `${m.trees.glancedPct}% ride on`);
   check('no trunks on the streets', m.trees.onRoad === 0, `${m.trees.onRoad} found`);
   check('lamps stand beside the paths', lampsInWay < 0.02, `${(lampsInWay * 100).toFixed(1)}% stand on one`);
+  check('bike racks stand beside the paths', racksInWay < 0.02, `${(racksInWay * 100).toFixed(1)}% stand on one`);
   check('the rider stays in view on an upright phone', upright.rides > 30 && upright.far < 0.7, `at most ${upright.far} of the way to the edge`);
   check('starts on the right-hand side', sides.n > 40 && sides.right >= sides.n * 0.85 && sides.left + sides.against <= sides.n * 0.03, JSON.stringify(sides));
   check('back to the street keeps your direction', sides.turned === 0, `turned round ${sides.turned} of ${sides.n} times`);
+  check('the rider is in view with a wall right behind', backed.n > 30 && backed.unseen === 0, `out of the picture in ${backed.unseen} of ${backed.n}`);
   check('the camera stays below the ceiling in gateways', gateways.rides > 40 && gateways.above === 0, `${gateways.above} of ${gateways.rides} rides went above it`);
   check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
   check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
