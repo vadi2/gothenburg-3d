@@ -3,7 +3,7 @@
 import { INDUSTRY, LAMELLA, MODERN, STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
-const home = (walls, more) => ({ style: LAMELLA, walls, roof: 'flat', cap: walls[0], ...more });
+const home = (walls, more) => ({ style: LAMELLA, fresh: 1, walls, roof: 'flat', cap: walls[0], ...more });
 /** Wall and roof in the same metal, turning at a sharp edge. */
 const metal = (col, more) => home([col], { roof: 'gabled', sheet: col, ...more });
 

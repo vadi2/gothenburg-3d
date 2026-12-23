@@ -78,7 +78,8 @@ try {
   }, filter);
   const on = {};
   for (const [name, filter, surface] of [['street', "s.cls === 'residential' && !s.bridge", 'asphalt'], ['pedestrian street', "s.cls === 'pedestrian' && !s.bridge", 'sett'],
-    ['bridge', 's.bridge && s.width > 5', 'deck'], ['park path', "s.cls === 'path' && !s.bridge", 'gravel']]) {
+    ['bridge', 's.bridge && s.width > 5', 'deck'], ['gravel path', "s.cls === 'path' && !s.bridge && s.made === 0", 'gravel'],
+    ['asphalt path', "s.cls === 'path' && !s.bridge && s.made === 3", 'asphalt']]) { // made: see roads.js
     const p = await spot(filter);
     const r = (on[name] = await ride(page, p.x, p.z, go, 1800, p.h, { speed: 7 }));
     check(r.surfaces[surface] > 0, `${name} sounds like ${surface}`, JSON.stringify(r));
