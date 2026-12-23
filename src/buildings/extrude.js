@@ -18,7 +18,7 @@ import { nested, chance, classify, isLow, HAGA, ARENAS, ROWS } from './classify.
 import { TileBuffer } from './tile-buffer.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight,
-  rowOfLights, dormer, stackTop,
+  rowOfLights, dormer, stackTop, cornerTower, portico,
   roofPlanes,
 } from './roofs.js';
 import { lowerStand, LOWER_TIER, balconySides, stands } from './attached.js';
@@ -66,7 +66,6 @@ export const extruder = {
     function addBuilding(bi) {
       const b = buildings[bi];
       const steeple = STEEPLES[b.n], mh = (b.mh || 0) / 10;
-      const h = steeple ? steeple.eaves : b.h / 10;
       if (b.g) guessed++;
       const j = chance(b), j2 = (j * 977) % 1, j3 = (j * 7919) % 1;
 
@@ -79,6 +78,7 @@ export const extruder = {
       for (const r of rings) { area += signedArea(r); perim += perimeter(r); }
       const x0 = outer[0], y0n = outer[1];
       const seen = SEEN.find(({ at: [x, y] }) => Math.abs(x - x0) < 120 && Math.abs(y - y0n) < 120 && inside(outer, x, y));
+      const h = steeple ? steeple.eaves : seen?.steps ? seen.steps[0][0] : b.h / 10;
       const avenyn = !seen && h > 9 && toSegment(x0, y0n, ...AVENYN) < AVENYN_WIDTH;
       let style = seen ? seen.style : classify(b, h, area, Math.hypot(x0, y0n));
       if (avenyn && style === STONE && !b.fc && (j * 131) % 1 < 0.3) style = LAMELLA; // a third of the avenue was rebuilt after the war
@@ -364,7 +364,7 @@ export const extruder = {
             if (look?.cap) fascia(t, rings, yE - (look.board ?? 0.38), yE, col, seed);
             if (look?.stack) addStacks(top, yT, area);
           } else bare++;
-          if (area > PLANT_AREA && b.c !== 'stadium') plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
+          if (area > PLANT_AREA && b.c !== 'stadium' && !seen?.steps) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
           t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
         }
         t.setNormal(0, 1, 0);
@@ -372,6 +372,13 @@ export const extruder = {
         for (const r of top) for (let v = 0; v < r.length; v += 2) t.vert(r[v], yT, -r[v + 1], r[v] - x0, r[v + 1] - y0n, 0, 0);
         t.faces(start, roof.tris || triangulate(top));
       }
+
+      if (seen?.steps) setBack(seen.steps);
+      if (seen?.towers) {
+        const sheet = cap.set(seen.cap ?? seen.roof).clone(), trim = cap.set(seen.wall).lerp(soffitCol, 0.5).clone(), wall = col.set(seen.wall).clone();
+        for (const o of seen.towers) cornerTower(t, o, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet);
+      }
+      if (seen?.portico) portico(t, seen.portico, base, col.set(seen.wall).lerp(soffitCol, 0.4), seed);
 
       if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
 
@@ -384,6 +391,31 @@ export const extruder = {
           const s = count === 1 ? (j2 - 0.5) * hl : ((q + 0.5) / count * 2 - 1 + (chance2(q) - 0.5) * 0.5 / count) * hl * 0.94, px = cx + ax * s, py = cy + ay * s;
           const y = yE + roofAt(roof.planes, px, py), hu = count === 1 ? 0.55 : 0.45 + 0.4 * chance2(q + 9);
           chimney(t, px, py, ax, ay, hu, 0.4, y - 0.8, y + 0.9);
+        }
+      }
+
+      /** Blocks on top of each other, each a little smaller than the one below. */
+      function setBack(steps) {
+        const shell = col.set(seen.wall).clone();
+        for (let q = 1; q < steps.length; q++) {
+          const r = insetRing(outer, steps[q][1]), y0 = base + steps[q - 1][0] - PARAPET, y1 = base + steps[q][0], H = y1 - y0;
+          const lined = r && insetRing(r, COPING);
+          if (!lined) return;
+          t.setColor(shell); t.setFac(style, seed, Math.round(H / FLOOR), F_RAISED);
+          for (let i = 0; i < r.length; i += 2) {
+            const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
+            if (L < 0.01) continue;
+            t.setNormal(dy / L, 0, dx / L);
+            t.vert(r[i], y0, -r[i + 1], 0, 0, L, H); t.vert(r[k], y0, -r[k + 1], L, 0, L, H);
+            t.vert(r[k], y1, -r[k + 1], L, H, L, H); t.vert(r[i], y1, -r[i + 1], 0, H, L, H);
+            t.quad();
+          }
+          parapet(t, [r], [lined], y1, y1 - PARAPET, col.copy(roofCol).lerp(soffitCol, 0.35), seed);
+          if (q === steps.length - 1) plant += addPlant([lined], y1 - PARAPET, signedArea(lined), seed, j, undefined, true);
+          t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0); t.setNormal(0, 1, 0);
+          const start = t.nv;
+          for (let v = 0; v < lined.length; v += 2) t.vert(lined[v], y1 - PARAPET, -lined[v + 1], lined[v] - x0, lined[v + 1] - y0n, 0, 0);
+          t.faces(start, triangulate([lined]));
         }
       }
 
@@ -461,19 +493,19 @@ export const extruder = {
       const o = hw / Math.cos(Math.PI / 8); // an octagon as wide as the tower
       if (s.top === 'lantern') {
         const H = y1 - y0;
-        drum(t, cx, cy, 4, turn, R, y0 + 0.3, hw * 0.75, y0 + H * 0.3, y0);
+        drum(t, cx, cy, 4, turn, R, y0 + 0.3, hw * 0.75, y0 + H * 0.3);
         t.setColor(cornice); t.setFac(CHURCH, seed, 1, F_RAISED | F_BRICK);
         drum(t, cx, cy, 8, turn, o * 0.55, y0 + H * 0.28, o * 0.55, y0 + H * 0.55, y0 + H * 0.28);
         t.setColor(cap); t.setFac(ROOF_METAL, seed, 0, 0);
-        drum(t, cx, cy, 8, turn, o * 0.66, y0 + H * 0.55, o * 0.45, y0 + H * 0.68, y0);
-        drum(t, cx, cy, 8, turn, o * 0.45, y0 + H * 0.68, o * 0.1, y0 + H * 0.78, y0);
-        drum(t, cx, cy, 8, turn, o * 0.1, y0 + H * 0.78, 0.04, y1, y0);
+        drum(t, cx, cy, 8, turn, o * 0.66, y0 + H * 0.55, o * 0.45, y0 + H * 0.68);
+        drum(t, cx, cy, 8, turn, o * 0.45, y0 + H * 0.68, o * 0.1, y0 + H * 0.78);
+        drum(t, cx, cy, 8, turn, o * 0.1, y0 + H * 0.78, 0.04, y1);
       } else {
-        drum(t, cx, cy, 8, turn, o * 0.94, y0 + 0.3, 0.05, y1, y0);
+        drum(t, cx, cy, 8, turn, o * 0.94, y0 + 0.3, 0.05, y1);
         for (let i = 0; s.turrets && i < 4; i++) {
           const a = turn + (i + 0.5) * Math.PI / 2, d = R - 0.75;
           drum(t, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 4, turn, 1, y0 + 0.3, 1, y0 + s.turrets * 0.35, y0);
-          drum(t, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 4, turn, 1.15, y0 + s.turrets * 0.35, 0.04, y0 + s.turrets, y0);
+          drum(t, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 4, turn, 1.15, y0 + s.turrets * 0.35, 0.04, y0 + s.turrets);
         }
       }
     }

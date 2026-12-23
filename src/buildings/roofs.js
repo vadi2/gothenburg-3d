@@ -1,6 +1,6 @@
 // Roofs and what stands on them: planes, parapets, skylights, chimneys, church towers.
 import { insetRing } from './shapes.js';
-import { DORMER, DORMER_FRONT, ROOF_METAL, LANDSHOVDING, STONE, LAMELLA, WOOD, CHURCH, PLAIN, F_RAISED } from './styles.js';
+import { DORMER, DORMER_FRONT, ROOF_METAL, LANDSHOVDING, STONE, LAMELLA, WOOD, CHURCH, PLAIN, F_BRICK, F_RAISED } from './styles.js';
 
 // How far the roof reaches out over the walls, in metres.
 export const EAVES = { [LANDSHOVDING]: 0.5, [STONE]: 0.35, [LAMELLA]: 0.45, [WOOD]: 0.4, [CHURCH]: 0.35 };
@@ -147,19 +147,79 @@ export function chimney(t, cx, cy, ax, ay, hu, hv, y0, y1) {
   t.quad();
 }
 
-/** Sides of an n-sided drum, cone or spire around a vertical axis, with flat sides facing `turn`; v counts from yv. */
+/** Sides of an n-sided drum, cone or spire around a vertical axis, with flat sides facing `turn`; v counts from yv. Without yv it is sheet roofing. */
 export function drum(t, cx, cy, n, turn, r0, y0, r1, y1, yv) {
+  const sheet = yv === undefined, H = sheet ? 0 : y1 - yv; // the shader takes these measures of a sheet roof for a row of skylights
+  if (sheet) yv = y0;
   const step = (2 * Math.PI) / n, k = Math.cos(step / 2), run = (r0 - r1) * k, sl = Math.hypot(run, y1 - y0);
   for (let i = 0; i < n; i++) {
     const a = turn + (i - 0.5) * step, b = a + step, m = a + step / 2, L = 2 * r0 * Math.sin(step / 2), in_ = (1 - r1 / r0) * L / 2;
     const h = (y1 - y0) / sl;
     t.setNormal(Math.cos(m) * h, run / sl, -Math.sin(m) * h);
-    t.vert(cx + Math.cos(a) * r0, y0, -cy - Math.sin(a) * r0, 0, y0 - yv, L, y1 - yv);
-    t.vert(cx + Math.cos(b) * r0, y0, -cy - Math.sin(b) * r0, L, y0 - yv, L, y1 - yv);
-    t.vert(cx + Math.cos(b) * r1, y1, -cy - Math.sin(b) * r1, L - in_, y1 - yv, L, y1 - yv);
-    t.vert(cx + Math.cos(a) * r1, y1, -cy - Math.sin(a) * r1, in_, y1 - yv, L, y1 - yv);
+    t.vert(cx + Math.cos(a) * r0, y0, -cy - Math.sin(a) * r0, 0, y0 - yv, sheet ? 0 : L, H);
+    t.vert(cx + Math.cos(b) * r0, y0, -cy - Math.sin(b) * r0, L, y0 - yv, sheet ? 0 : L, H);
+    t.vert(cx + Math.cos(b) * r1, y1, -cy - Math.sin(b) * r1, L - in_, y1 - yv, sheet ? 0 : L, H);
+    t.vert(cx + Math.cos(a) * r1, y1, -cy - Math.sin(a) * r1, in_, y1 - yv, sheet ? 0 : L, H);
     t.quad();
   }
+}
+
+// Caps of corner towers: [share of the radius, height in radii] from the foot up.
+const CAPS = {
+  dome: [[1, 0], [0.97, 0.3], [0.82, 0.62], [0.58, 0.88], [0.2, 1.02], [0.16, 1.28], [0.02, 1.65]],
+  onion: [[0.95, 0], [1.1, 0.25], [1.05, 0.5], [0.72, 0.8], [0.34, 1.08], [0.12, 1.45], [0.02, 2.3]],
+  hood: [[1, 0], [0.76, 0.55], [0.5, 1.4], [0.24, 2.5], [0.02, 3.8]],
+};
+
+/**
+ * A round tower on a corner: [x, y, radius, cap, metres above the eaves, floors left out at the foot].
+ * It takes windows from the same shader as the walls, so its storeys line up with them.
+ */
+export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, floors, style, flags, seed, wall, trim, sheet) {
+  const n = Math.max(6, Math.min(10, Math.floor((2 * Math.PI * r) / 2.1))), H = yE - y0, foot = y0 + (H / floors) * skip, turn = 0.3, top = yE + up;
+  t.setColor(wall); t.setFac(style, seed, floors, flags | F_RAISED);
+  if (foot < yE - 1) {
+    // Storeys count from the ground, whatever floor the tower starts on.
+    const step = (2 * Math.PI) / n;
+    for (let i = 0; i < n; i++) {
+      const a = turn + (i - 0.5) * step, b = a + step, m = a + step / 2, L = 2 * r * Math.sin(step / 2);
+      t.setNormal(Math.cos(m), 0, -Math.sin(m));
+      t.vert(cx + Math.cos(a) * r, foot, -cy - Math.sin(a) * r, 0, foot - y0, L, H);
+      t.vert(cx + Math.cos(b) * r, foot, -cy - Math.sin(b) * r, L, foot - y0, L, H);
+      t.vert(cx + Math.cos(b) * r, yE, -cy - Math.sin(b) * r, L, H, L, H);
+      t.vert(cx + Math.cos(a) * r, yE, -cy - Math.sin(a) * r, 0, H, L, H);
+      t.quad();
+    }
+    if (skip) { t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED); drum(t, cx, cy, n, turn, r * 0.35, foot - 0.9, r + 0.08, foot, foot); }
+  }
+  t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED);
+  drum(t, cx, cy, n, turn, r + 0.02, yE - 0.1, r + 0.02, top, yE);
+  drum(t, cx, cy, n, turn, r + 0.22, top - 0.35, r + 0.22, top, top);
+  lid(t, cx, cy, n, turn, r + 0.22, top);
+  t.setColor(sheet); t.setFac(ROOF_METAL, seed, 0, 0);
+  const c = CAPS[shape], w = r + 0.2; // as wide as the cornice: no gap to look through from below
+  for (let i = 0; i + 1 < c.length; i++) drum(t, cx, cy, 16, turn, c[i][0] * w, top + c[i][1] * r, c[i + 1][0] * w, top + c[i + 1][1] * r);
+}
+
+/** Columns in front of an entrance with a balcony on top: (x, y) on the wall, (ax, ay) along it, the street to the right of that. */
+export function portico(t, [x, y, ax, ay], y0, color, seed) {
+  const W = 6, D = 1.7, H = 4.7, at = (u, v) => [x + ax * u + ay * v, y + ay * u - ax * v];
+  t.setColor(color); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);
+  for (const u of [-5.4, -2, 2, 5.4]) {
+    const [cx, cy] = at(u, D - 0.45);
+    drum(t, cx, cy, 10, 0, 0.42, y0 - 1, 0.42, y0 + 0.3, y0);
+    drum(t, cx, cy, 10, 0, 0.32, y0 + 0.3, 0.27, y0 + H - 0.3, y0);
+    drum(t, cx, cy, 10, 0, 0.27, y0 + H - 0.3, 0.42, y0 + H, y0);
+  }
+  const [mx, my] = at(0, D / 2);
+  chimney(t, mx, my, ax, ay, W, D / 2, y0 + H, y0 + H + 0.55);
+  t.setNormal(0, -1, 0);
+  for (const [u, v] of [[-W, 0], [-W, D], [W, D], [W, 0]]) { const [px, py] = at(u, v); t.vert(px, y0 + H, -py, 0, 4, 0, 5); }
+  t.quad();
+  // The railing: three low walls.
+  const [fx, fy] = at(0, D - 0.1);
+  chimney(t, fx, fy, ax, ay, W, 0.1, y0 + H + 0.55, y0 + H + 1.4);
+  for (const e of [-1, 1]) { const [sx, sy] = at((W - 0.1) * e, D / 2); chimney(t, sx, sy, ax, ay, 0.1, D / 2, y0 + H + 0.55, y0 + H + 1.4); }
 }
 
 /** Flat square or octagonal top of a drum. */
