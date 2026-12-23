@@ -102,6 +102,10 @@ export function findPassages(buildings, segments) {
     }
     if (!near.length) return;
     const gates = runs.filter((q) => depth(q.p, rs) >= MIN_DEPTH);
+    for (const g of gates) { // a street with a point right on the wall has no crossing to find there
+      g.open0 ||= toWall(g.p[0], g.p[1], rs) < 0.05;
+      g.open1 ||= toWall(g.p[g.p.length - 2], g.p[g.p.length - 1], rs) < 0.05;
+    }
     const rr = gates.length ? r : NEAR_R;
     let e = byBuilding.get(buildings[bi]);
     if (!e) byBuilding.set(buildings[bi], (e = { pieces: [], runs: [] }));
@@ -122,11 +126,16 @@ function depth(p, rs) {
   let best = 0;
   for (let i = 0; i + 3 < p.length; i += 2) for (const t of [0.25, 0.5, 0.75, 1]) {
     const x = p[i] + (p[i + 2] - p[i]) * t, z = p[i + 1] + (p[i + 3] - p[i + 1]) * t;
-    let d = Infinity;
-    for (const ring of rs) for (let k = 0, n = ring.length; k < n; k += 2) d = Math.min(d, distSqToSegment(x, z, ring[k], ring[k + 1], ring[(k + 2) % n], ring[(k + 3) % n]));
-    best = Math.max(best, Math.sqrt(d));
+    best = Math.max(best, toWall(x, z, rs));
   }
   return best;
+}
+
+/** Distance from (x, z) to the nearest wall. */
+function toWall(x, z, rs) {
+  let d = Infinity;
+  for (const ring of rs) for (let k = 0, n = ring.length; k < n; k += 2) d = Math.min(d, distSqToSegment(x, z, ring[k], ring[k + 1], ring[(k + 2) % n], ring[(k + 3) % n]));
+  return Math.sqrt(d);
 }
 
 /** A number that tells buildings apart by their first two corners (terraced houses often share the first). */

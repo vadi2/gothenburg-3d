@@ -1,0 +1,41 @@
+// Shapes for the edges of villa plots: a picket fence and a low wall of split granite. Each piece is one metre long along z, so that
+// the feature can stretch it a little; colours are multiplied with that of the instance.
+import { model, box } from '../features/street-models.js';
+
+export const PAINT = [[0.8, 0.8, 0.77], [0.8, 0.8, 0.77], [0.74, 0.73, 0.68], [0.24, 0.035, 0.025], [0.33, 0.31, 0.28], [0.1, 0.075, 0.055]]; // white, red, bare wood, tarred. Linear.
+
+const hash = (a, b) => { const v = Math.sin(a * 91.7 + b * 47.3) * 43758.5453; return v - Math.floor(v); };
+
+/** Nine pickets with slanted tops on two rails, and a post at the start. */
+export function picketFence(THREE) {
+  const parts = [[box(THREE, 0.035, 0.07, 1, 0.03, 0.27, 0), '#d8d8d4'], [box(THREE, 0.035, 0.07, 1, 0.03, 0.72, 0), '#d8d8d4'], [box(THREE, 0.08, 0.98, 0.08, 0.06, 0.44, -0.46), '#e4e4e0']];
+  for (let i = 0; i < 9; i++) {
+    const g = box(THREE, 0.02, 0.86, 0.062, 0, 0.51, -0.444 + i / 9), p = g.attributes.position;
+    for (let k = 0; k < p.count; k++) if (p.getY(k) > 0.9 && p.getZ(k) > -0.444 + i / 9) p.setY(k, 0.9); // cut at a slant, so that rain runs off
+    g.computeVertexNormals();
+    parts.push([g, ['#ffffff', '#f4f4f0', '#fafaf6'][i % 3]]);
+  }
+  return model(THREE, parts);
+}
+
+/** Three courses of rough stones, no two the same, with flat ones on top. */
+export function stoneWall(THREE) {
+  const parts = [[box(THREE, 0.26, 0.5, 0.96, 0, 0.17, 0), '#4c4a46']], tones = ['#a7a49d', '#8f8c86', '#b4aea4', '#99938c', '#a39a92'];
+  let y = -0.08;
+  [[0.26, 3], [0.2, 4], [0.13, 2]].forEach(([h, many], row) => {
+    let z = -0.5;
+    for (let i = 0; i < many; i++) {
+      const left = many - i, len = left === 1 ? 0.5 - z : ((0.5 - z) / left) * (0.75 + 0.5 * hash(row, i)), wide = (row === 2 ? 0.4 : 0.36) + 0.06 * hash(i, row + 5);
+      const g = new THREE.BoxGeometry(wide, h - 0.012, len - 0.016), p = g.attributes.position;
+      for (let k = 0; k < p.count; k++) { // the same shift for corners that belong together
+        const key = Math.sign(p.getX(k)) * 1 + Math.sign(p.getY(k)) * 3 + Math.sign(p.getZ(k)) * 9 + 40 * i + 400 * row;
+        p.setXYZ(k, p.getX(k) + 0.03 * (hash(key, 1) - 0.5), p.getY(k) + 0.02 * (hash(key, 2) - 0.5), p.getZ(k));
+      }
+      g.computeVertexNormals();
+      parts.push([g.translate(0, y + h / 2, z + len / 2), tones[Math.floor(hash(i + 3, row) * tones.length)]]);
+      z += len;
+    }
+    y += h;
+  });
+  return model(THREE, parts);
+}

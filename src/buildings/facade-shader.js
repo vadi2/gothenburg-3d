@@ -25,8 +25,12 @@ float fSun = 1.0;       // how much of the wall's sunlight gets here: 0 in the s
 
 float fHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float fNoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(fHash(i), fHash(i + vec2(1, 0)), f.x), mix(fHash(i + vec2(0, 1)), fHash(i + vec2(1, 1)), f.x), f.y);
+  vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
+  // fHash() of the four corners in one go, with the shared part worked out once: two thirds of the steps, the same numbers.
+  vec4 q = fract(vec4(i, i + 1.0) * vec4(0.1031, 0.1030, 0.1031, 0.1030)), x = q.xzxz, y = q.yyww, s = x + y, d = 2.0 * x * y + 33.33 * s;
+  vec4 c = fract((s + 2.0 * d) * (x + d));
+  vec2 row = mix(c.xz, c.yw, f.x);
+  return mix(row.x, row.y, f.y);
 }
 // The ragged edge of render that has come off, -0.18 to 0.18.
 float fRagged(vec2 q) { return 0.2 * fNoise(q * vec2(2.3, 3.1)) + 0.1 * fNoise(q * 8.7) + 0.06 * fNoise(q * 27.0) - 0.18; }
@@ -193,7 +197,7 @@ vec3 fMirror(vec3 back, vec3 nrm, vec2 at, float seed, float far, float px1, flo
     vec3 wUp = viewMatrix[1].xyz;
     vec2 hit = at + vec2(dot(back, cross(wUp, nrm)), dot(back, wUp)) * 17.0 / max(dot(back, nrm), 0.06);
     // Old panes are not flat (bend, in metres): what they mirror is a little out of true.
-    hit += (vec2(fNoise(at * 2.6 + seed * 17.0), fNoise(at.yx * 2.2 + seed * 31.0)) - 0.5) * bend * (1.0 - far);
+    if (bend > 0.0) hit += (vec2(fNoise(at * 2.6 + seed * 17.0), fNoise(at.yx * 2.2 + seed * 31.0)) - 0.5) * bend * (1.0 - far);
     return mix(fAcross(hit, seed, px1 * 2.0 + 0.1) * grey * 1.7, mirrored, smoothstep(-0.3, 0.3, hit.y - fEaves(hit.x, seed)));
   #else
     return vec3(0.1, 0.13, 0.16);
@@ -472,7 +476,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (style == 4 || style == 0 || (style == 1 && v > g0)) {
       float gap = style == 1 ? 0.2 : 0.22;
       fRelief = 1.0 - 0.6 * crisp * fLine(u + toSun.x * 0.022, gap, 0.035, px.x) * (1.0 - fLine(u, gap, 0.035, px.x));
-    } else if (style == 6) fRelief = 1.0 + 0.4 * crisp * sin(u * 20.944) * clamp(toSun.x, -1.2, 1.2);
+    } else if (style == 6 && !brick) fRelief = 1.0 + 0.4 * crisp * sin(u * 20.944) * clamp(toSun.x, -1.2, 1.2);
   }
   if (near > 0.0 && style == 5) {
     // Facade panels: open joints, no two quite the same shade, rain streaks from the edges down.
@@ -507,8 +511,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (age > 0.0) {
       // Where the gutter leaks, brown water has run down the wall: a few places on each house, each a bunch of narrow runs that
       // start under the eaves, sway a little and end where they dried.
-      float fall = H - 0.3 - v, spot = smoothstep(0.68 - 0.18 * age, 0.84 - 0.18 * age, fNoise(vec2(u * 0.55 + seed * 51.0, 3.0)));
-      if (spot > 0.0 && fall < 9.0) {
+      float fall = H - 0.3 - v, spot = fall < 9.0 ? smoothstep(0.68 - 0.18 * age, 0.84 - 0.18 * age, fNoise(vec2(u * 0.55 + seed * 51.0, 3.0))) : 0.0;
+      if (spot > 0.0) {
         float at = u + 0.05 * fNoise(vec2(u * 3.0, v * 0.9)) + seed * 23.0, run = smoothstep(0.3, 0.75, fNoise(vec2(at * 5.5, v * 0.12)));
         float reach = 0.8 + 6.2 * spot * (0.25 + 0.75 * run) * (0.35 + fNoise(vec2(at * 2.3, 7.0)));
         float wet = (0.25 + 0.75 * run) * (1.0 + 0.5 * (fNoise(vec2(at * 31.0, v * 0.5)) - 0.5) * (1.0 - smoothstep(0.01, 0.05, px1)));
@@ -559,27 +563,27 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float rise = below + tilt * ((next + 0.5) * bw - u);
     if (next > 0.5 && next < bays - 1.5 && rise > -0.13 && rise < 0.66) { doorBay = next; if (floor(u / bw) == next) lift = 0.0; }
   }
-  if (!raised && (style != 5 || v < 0.0)) {
+  if (!raised && (style != 5 || v < 0.0) && v - lift < 0.42 + 0.5 * px.y) {
     float v0 = v; v -= lift;                   // uphill the plinth climbs in steps, one for each bay
     // Dressed granite that sticks out a little: from a bike its top edge shows as a pale line.
     float ledge = 0.42 + clamp(fInto.y, -3.0, 0.0) * 0.07, wall = fRelief;
     vec3 granite = vec3(0.27, 0.26, 0.24) * (0.9 + 0.2 * fract(seed * 29.0));
     fRelief = 1.0;
-    vec3 stone = v < 0.42 && photoOn < 1.0 ? fBricks(granite, vec2(u, v - 0.42), vec2(1.15, v < 0.0 ? 0.42 : 0.84), 0.02, px) : granite;
+    vec3 stone = v < 0.42 && photoOn < 1.0 && !fresh ? fBricks(granite, vec2(u, v - 0.42), vec2(1.15, v < 0.0 ? 0.42 : 0.84), 0.02, px) : granite;
     if (photoOn > 0.0) { stone = mix(stone, granite, photoOn); fRelief = mix(fRelief, 1.0, photoOn); }
     if (near > 0.0) stone *= 1.0 + near * (0.3 * (fNoise(vec2(u * 2.3, v * 0.7) + seed * 60.0) - 0.5) - 0.22 * (1.0 - smoothstep(0.0, 0.28, abs(v0 + below))));
-    float top = near * fCov(max(ledge - v, v - 0.42), px.y);
+    float top = fresh ? 0.0 : near * fCov(max(ledge - v, v - 0.42), px.y);
     stone = mix(stone, granite * 1.55, top);
     float block = mix(fRelief, clamp(fToSun.y, 0.6, 1.6), top);
     fRelief = wall;
     // The threshold cuts through the plinth.
     float sillCut = doorBay < 0.0 || bays < 0.5 ? 0.0 : fCov(abs(u - (doorBay + 0.5) * bw) - min(fDoorSize(style).x, bw * 0.46), px.x) * step(0.0, v);
-    float base_ = fCov(v - 0.42, px.y) * (1.0 - sillCut);
+    float base_ = fCov(fresh ? v0 + below - 0.5 : v - 0.42, px.y) * (1.0 - sillCut); // new flats: half a metre above the street, and the wall goes down to it
     c = mix(c, stone, base_);
     if (base_ > 0.5) { kind = 7; shown = photoOn; p.y = v - 0.42; }
     fRelief = mix(fRelief, block, base_); fSun = mix(fSun, 1.0, base_ * near);
     v = v0;
-    if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0 && v > -1.2 && blank == 0 && !under && shallow > 1.2) {
+    if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0 && v > -1.2 && blank == 0 && !under && !fresh && shallow > 1.2) {
       // Too low for a storey: cellar windows.
       vec2 q = vec2((fract(u / bw) - 0.5) * bw, v + 0.75);
       float cd = fBox(q, vec2(0.42, 0.24)), near = 1.0 - smoothstep(0.35, 1.0, px1);
@@ -876,7 +880,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     inside = mix(inside, reveal, side);
     // A sheet-metal sill, and the shadow and rain streaks under it.
     float sill = fCov(fBox(face + vec2(0.0, half_.y + frameW + 0.08), vec2(half_.x + frameW, 0.07)), px1) * (1.0 - far);
-    if (!door && style != 5 && near > 0.0 && face.y < -half_.y) {
+    if (!door && style != 5 && near > 0.0 && face.y < -half_.y && face.y > -half_.y - frameW - 1.9 && abs(face.x) < half_.x + frameW * 0.5 + 0.17) {
       float below = -face.y - half_.y - frameW, edge = abs(abs(face.x) - half_.x - frameW * 0.5);
       float run = (1.0 - smoothstep(0.04, 0.16, edge)) * 0.7 + 0.5 * fNoise(vec2(face.x * 14.0, id * 60.0)) * step(abs(face.x), half_.x + frameW);
       c *= 1.0 - (brick ? 0.55 : 0.42) * near * run * step(0.0, below) * (1.0 - smoothstep(0.1, 0.8 + 1.1 * id, below));
@@ -960,7 +964,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     c = mix(c, c * 0.82, field * fade * (1.0 - on));
     // Edges that turn towards the sun, or the sky, are brighter.
     float top = clamp((dSun - d) * 10.0, -1.0, 1.0);
-    vec3 dressed = mix(trim, base, block * 0.35) * (0.93 + 0.12 * fNoise(p * 2.3 + seed * 20.0) + 0.1 * top);
+    vec3 dressed = mix(trim, base, block * 0.35) * (0.93 + 0.12 * (on > 0.0 ? fNoise(p * 2.3 + seed * 20.0) : 0.0) + 0.1 * top);
     c = mix(c, dressed, on);
     fSun = mix(fSun, 1.0, on); fRelief = mix(fRelief, 1.0, on);
     fTilt *= 1.0 - 0.9 * on; fNook = mix(fNook, 1.0, on); fRound *= 1.0 - on;

@@ -1,18 +1,19 @@
 // What lies and grows between the trees of the mapped woods: boulders the ice left behind, fallen trunks and stumps
-// with moss on top, and ferns in groups. All of it is invented, but always in the same places.
+// with moss on top, and ferns in groups; and the rough stones along the water at Röda Sten. All of it is invented, but always in the same places.
 // The solid things are placed once, a little per frame, as the bike bumps into them (ctx.posts). Ferns are
 // placed around the rider only. Each kind is one instanced mesh that holds what is near the camera.
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { groundNoise } from './terrain.js';
+import { RODA_STEN } from './terrain-tall-grass.js';
 
 // reach: m to which solid things and ferns are drawn; ferns: at most this many; fronds, steps: of one fern
 const LEVELS = {
   standard: { reach: 90, fernReach: 42, ferns: 350, fronds: 8, steps: 8 },
   cinematic: { reach: 160, fernReach: 85, ferns: 1400, fronds: 11, steps: 11 },
 };
-const ROOM = 160;     // at most this many of each solid kind
+const ROOM = 260;     // at most this many of each solid kind
 const SPOT = 9;       // m; at most one solid thing in each square of this size
 const BLOCK = 16;     // m, ferns are placed one square of this size at a time
 const FERN_STEP = 1.25; // m between places for a fern
@@ -73,7 +74,7 @@ export default {
       near.forEach(([, t], i) => {
         terrain.normalAt(t.x, t.z, n, 0);
         turn.setFromUnitVectors(Y, up.set(n[0] * lean, 1 + (n[1] - 1) * lean, n[2] * lean).normalize()).multiply(spin.setFromAxisAngle(Y, t.rot));
-        mesh.setMatrixAt(i, m.compose(pos.set(t.x, ctx.heightAt(t.x, t.z) - 0.05, t.z), turn, size.setScalar(t.s)));
+        mesh.setMatrixAt(i, m.compose(pos.set(t.x, t.y ?? ctx.heightAt(t.x, t.z) - 0.05, t.z), turn, size.setScalar(t.s)));
       });
       mesh.count = near.length;
       mesh.visible = near.length > 0;
@@ -96,6 +97,10 @@ export default {
           ctx.posts.push({ kind, items, parts: KINDS[kind].parts, ...(kind === 'boulder' && { shade: [] }) });
           ctx.stats[`${kind}s`] = items.length;
         }
+        for (const t of shoreStones()) placed.boulder.insert(t, t.x, t.z, t.x, t.z);
+        // For the bike the heap is one low wall, not two hundred stones.
+        const [[x, z], ...on] = RODA_STEN.line.slice(1), ends = [[0, 0.8], ...on.map(([a, b]) => [a - x, b - z + 0.8])];
+        ctx.posts.push({ kind: 'shore-stones', items: [{ x, z, rot: 0 }], parts: on.map((_, i) => [...ends[i], ...ends[i + 1], 0.7]), shade: [] });
       }
       const { x, y, z } = camera.position, low = y - ctx.heightAt(x, z) < MAX_ABOVE;
       if (!low) { for (const k in meshes) meshes[k].visible = false; ferns.visible = false; at.x = Infinity; return; }
@@ -145,6 +150,20 @@ function* place(ctx, free, garden) {
       }
     }
     yield;
+  }
+  return out;
+}
+/** Rough stones heaped along the shore at Röda Sten, from below the water up to the gravel. */
+function shoreStones() {
+  const out = [], { line } = RODA_STEN;
+  for (let i = 1; i + 1 < line.length; i++) {
+    const [ax, az] = line[i], [bx, bz] = line[i + 1], l = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l;
+    // Rows: m towards the land, height, size.
+    for (const [k, [off, y, size]] of [[-1.7, -1.75, 1.25], [-0.75, -0.95, 1.15], [0.2, -0.12, 0.95], [1.2, -0.05, 0.6]].entries()) for (let d = 0; d < l; d += size * 1.15) {
+      const j = Math.round(d * 10) + 1000 * i, u = d + (hash(j, k, 21) - 0.5) * 0.5, v = off + (hash(j, k, 22) - 0.5) * 0.7;
+      if (k === 3 && hash(j, k, 23) < 0.4) continue;
+      out.push({ x: ax + dx * u + dz * v, z: az + dz * u - dx * v, y: y + 0.25 * (hash(j, k, 24) - 0.5), s: size * (0.75 + 0.5 * hash(j, k, 25)), rot: 6.283 * hash(j, k, 26) });
+    }
   }
   return out;
 }
@@ -284,6 +303,7 @@ function solidMaterial(ctx, reach) {
         vOwn = position * size; vFace = normal; vMade = vec3(aMade.xy * size, aMade.z);
         vShift = fract(instanceMatrix[3].xz * 0.37) * 3.0; // every one shows another part of the photo
         vUp = normalize(mat3(instanceMatrix) * normal).y;
+        if (instanceMatrix[3].y < 0.12) vUp -= 1.2; // no moss down by the salt water
         #endif`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${varyings} uniform sampler2D groundNoise;\n${photo.glsl}

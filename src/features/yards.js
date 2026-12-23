@@ -118,18 +118,20 @@ export default {
     let job = null, grid = null;
     const all = () => [...Object.values(meshes).flatMap((k) => [k.fine, k.far, k.loose]), beds].filter(Boolean);
     ctx.onUpdate(() => {
-      // After the trees, the lamps, the goods on industrial land, the parked cars and the playgrounds: they were there first.
-      if (!ctx.trees || !ctx.lampHeads || !terrain.yards || !ctx.buildings.entrances || !ctx.stats.parked || !ctx.stats.playgrounds) return;
+      // After the trees, the lamps, the goods on industrial land, the parked cars, the playgrounds and what stands at the doors: they were there first.
+      if (!ctx.trees || !ctx.lampHeads || !terrain.yards || !ctx.buildings.entrances || !ctx.stats.parked || !ctx.stats.playgrounds || !ctx.stats.doorThings) return;
       if (!grid) {
         if (!job && !ctx.postsIndexed) return;
         job ??= placeRows(ctx);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
-        const { rows, count } = step.value;
+        const { count, gardens } = step.value, rows = step.value.rows.filter((r) => meshes[r.kind]), edges = ctx.plotEdges = step.value.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
         grid = new Grid(32);
         for (const r of rows) grid.insert(r, r.x, r.z, r.x, r.z);
         ctx.posts.push({ kind: 'planting', items: rows, parts: ({ len, kind }) => { const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38]]; } });
-        ctx.stats.yards = { rows: rows.length, ...count };
+        ctx.gardenThings = gardens; // gardens.js
+        ctx.posts.push({ kind: 'fence', items: edges, parts: ({ len, kind }) => { const a = Math.max(0, len / 2 - 0.1); return [[0, -a, 0, a, kind === 'wall' ? 0.18 : 0.05]]; } });
+        ctx.stats.yards = { rows: rows.length, edges: edges.length, ...count };
       }
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const o of all()) o.visible = false; at.x = Infinity; return; }

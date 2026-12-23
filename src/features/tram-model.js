@@ -13,7 +13,7 @@ import { rng } from '../core/geo.js';
 const NEW_PAINT = { WHITE: '#e6dfcd', BLUE: '#4aa0de', ROOF: '#e6dfcd' }, OLD_PAINT = { WHITE: '#ddd8c6', BLUE: '#66abd8', ROOF: '#858b8b' };
 const GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
 const INSIDE = '#d8cfb4', WINDSCREEN = '#1b242d', LAMP = '#fffbe6', TAIL = '#d42a20', YELLOW = '#e3b32c', AMBER = '#c8691a', TAIL_GLASS = '#8e1f1a', STRIPE = '#c62a22';
-const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#38577d', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', FOLD = '#6a6d6c', FOLD2 = '#4a4d4d', BUTTON = '#a3211b', CAB_GLASS = '#1c252e', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#4a4643', WEB = '#332c29', SPRING = '#4c5054';
+const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#38577d', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', FOLD = '#6a6d6c', FOLD2 = '#4a4d4d', BUTTON = '#a3211b', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#4a4643', WEB = '#332c29', SPRING = '#4c5054';
 const FLOOR_Y = 0.75, CEILING_Y = 2.72, SILL_Y = 1.5, HEAD_Y = 2.455;
 const CAB_DOORS = [-2.6, 1.4], MID_DOORS = [-2.4, 2.4];
 const CAB_Z = 3.5; // the driver's cab begins here
@@ -209,7 +209,25 @@ export function tramModel(THREE, old = false) {
   const lens = (radius, x, y, z, color) => paint(new THREE.SphereGeometry(radius, 14, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.3, 1).rotateX(Math.PI / 2).translate(x, y, z), color);
   /** Older type: a profile drawn across the flat middle of the nose and its two slanted corners. */
   const facets = (p, w, color) => [slab(p, 2 * FOLD_X, color), ...[-1, 1].map((s) => slab(p, w / 2 - FOLD_X, color).translate(s * (w / 2 + FOLD_X) / 2, 0, 0))];
-  const screen = (color) => old ? mergeGeometries(facets([[4.79, 1.5], [4.82, 1.5], [4.632, 2.46], [4.602, 2.46]], 2.4, color)) : slab([[4.72, 1.45], [4.81, 1.45], [4.2, 2.92], [4.08, 2.92]], 2.3, color, ROUND);
+  /** Side window of the driver's cab: its outline [z, y] with round corners, `grow` metres larger all round. */
+  const cabWindow = (grow = 0) => {
+    const [z0, z1, z2, y0, y1] = old ? [3.68, 4.5, 4.36, 1.57, 2.4] : [3.6, 4.46, 4.19, 1.56, 2.4], r = (old ? 0.12 : 0.06) + grow;
+    const p = [[z0 - grow, y0 - grow], [z1 + grow, y0 - grow], [z2 + grow, y1 + grow], [z0 - grow, y1 + grow]].map((q) => new THREE.Vector2(...q));
+    return p.flatMap((q, i) => {
+      const a = p[(i + 3) % 4].clone().sub(q).setLength(r).add(q), b = p[(i + 1) % 4].clone().sub(q).setLength(r).add(q);
+      return [0, 1, 2, 3, 4].map((k) => { const t = k / 4; return a.clone().multiplyScalar((1 - t) ** 2).addScaledVector(q, 2 * t * (1 - t)).addScaledVector(b, t * t); });
+    });
+  };
+  /** A side wall of the cab, `t` thick, with the window cut out; and what lies in or round the window. */
+  const cabWall = (p, t, color, hole = cabWindow()) => {
+    const shape = new THREE.Shape(p.map((q) => (q.isVector2 ? q : new THREE.Vector2(...q))));
+    if (hole) shape.holes.push(new THREE.Path(hole));
+    return paint(new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false }).translate(0, 0, -t / 2).rotateY(-Math.PI / 2), color);
+  };
+  const screen = (color) => mergeGeometries([
+    ...(old ? facets([[4.79, 1.5], [4.82, 1.5], [4.632, 2.46], [4.602, 2.46]], 2.4, color) : [slab([[4.72, 1.45], [4.81, 1.45], [4.2, 2.92], [4.08, 2.92]], 2.3, color, ROUND)]),
+    ...[-1, 1].map((s) => cabWall(cabWindow(0.01), 0.014, color, null).translate(s * 1.285, 0, 0)),
+  ]);
 
   /** Roof with sloping shoulders over the side profile's z range; `front` leans back as well. */
   const roof = (z0, z1, front = 0) => [
@@ -261,11 +279,11 @@ export function tramModel(THREE, old = false) {
     slab([[4.3, 1.32], [4.87, 1.32], [4.81, 1.45], [4.3, 1.45]], 2.34, PANEL, ROUND),
     // Cab sides, from the first door pillar to the windscreen.
     ...[-1, 1].flatMap((s) => [
-      slab([[3.5, 1.32], [4.87, 1.32], [4.75, 1.45], [4.2, 2.76], [3.5, 2.76]], 0.15, WHITE).translate(s * 1.225, 0, 0),
+      cabWall([[3.46, 1.32], [4.87, 1.32], [4.75, 1.45], [4.2, 2.76], [3.46, 2.76]], 0.15, WHITE, cabWindow(0.03)).translate(s * 1.225, 0, 0),
       slab([[3.5, FLOOR_Y], [4.4, FLOOR_Y], [4.4, 1.32], [3.5, 1.32]], 0.15, BLUE).translate(s * 1.245, 0, 0),
       slab([[3.5, 1.32], [4.872, 1.32], [4.753, 1.45], [4.733, SILL_Y], [3.5, SILL_Y]], 0.15, BLUE).translate(s * 1.2455, 0, 0),
-      slab([[3.24, 1.3], [4.7, 1.3], [4.68, 1.46], [4.13, 2.74], [3.24, 2.74]], 0.02, DARK).translate(s * 1.135, 0, 0), // lining, seen through the windscreen
-      slab([[3.5, SILL_Y], [4.58, SILL_Y], [4.22, HEAD_Y], [3.5, HEAD_Y]], 0.15, PANEL).translate(s * 1.232, 0, 0), // side window of the cab
+      cabWall([[3.24, 1.3], [4.7, 1.3], [4.68, 1.46], [4.13, 2.74], [3.24, 2.74]], 0.02, DARK).translate(s * 1.135, 0, 0), // lining, seen through the windscreen
+      cabWall([[3.5, SILL_Y], [4.58, SILL_Y], [4.22, HEAD_Y], [3.5, HEAD_Y]], 0.15, PANEL).translate(s * 1.232, 0, 0), // band round the cab's side window
     ]),
     // Indicators on the sides, small lamps in a dark rim.
     ...fine([-1, 1].flatMap((s) => [box(0.02, 0.075, 0.15, s * 1.319, 1.12, 3.7, RUBBER), box(0.03, 0.045, 0.115, s * 1.322, 1.12, 3.7, AMBER)])),
@@ -326,16 +344,16 @@ export function tramModel(THREE, old = false) {
       ...facets([[CAB_Z, 2.44], [pane(2.44) + 0.006, 2.44], [pane(2.56), 2.56], [4.7, 2.6], [4.7, 3.06], [4.64, 3.14], [3.9, 3.1], [CAB_Z, 3.0]], 2.6, WHITE),
       // The bumper bulges out and is split beside the middle.
       ...facets([[CAB_Z, 0.28], [4.85, 0.28], [4.92, 0.35], [4.945, 0.46], [4.93, 0.62], [4.9, 0.71], [CAB_Z, 0.71]], 2.69, BLUE),
-      ...fine([...facets([[4.7, 0.71], [4.87, 0.71], [4.87, 0.722], [4.7, 0.722]], 2.66, DARK), plate(-FOLD_X - 0.006, -FOLD_X + 0.006, 0.34, 0.7, 4.95, DARK),
+      ...fine([...facets([[CAB_Z, 0.71], [4.87, 0.71], [4.87, 0.722], [CAB_Z, 0.722]], 2.67, DARK), plate(-FOLD_X - 0.006, -FOLD_X + 0.006, 0.34, 0.7, 4.95, DARK),
         slab([[4.7, 0.765], [4.865, 0.765], [4.85, 0.785], [4.7, 0.785]], 1.4, BLUE)]),
       post(0.75, 0.12), post(-0.75, 0.12), post(1.24, 0.14), post(-1.24, 0.14),
       ...rim(-0.7, 0.7, 1.5, 2.46, 0.11, 0.035), ...rim(0.8, 1.19, 1.5, 2.46, 0.1, 0.035), ...rim(-1.19, -0.8, 1.5, 2.46, 0.1, 0.035),
       screen(WINDSCREEN),
       ...[-1, 1].flatMap((s) => [
-        slab([[3.5, FLOOR_Y], [4.5, FLOOR_Y], [4.5, EDGE_Y], [3.5, EDGE_Y]], 0.15, BLUE).translate(s * 1.245, 0, 0),
-        slab([[3.5, EDGE_Y], [4.82, EDGE_Y], [4.82, 1.52], [4.57, 2.76], [3.5, 2.76]], 0.15, WHITE).translate(s * 1.24, 0, 0),
-        slab([[3.24, 1.3], [4.7, 1.3], [4.68, 1.52], [4.5, 2.74], [3.24, 2.74]], 0.02, DARK).translate(s * 1.135, 0, 0),
-        slab([[3.72, 1.58], [4.4, 1.58], [4.46, 1.64], [4.34, 2.32], [4.27, 2.38], [3.72, 2.38], [3.66, 2.32], [3.66, 1.64]], 0.15, CAB_GLASS).translate(s * 1.247, 0, 0), // side window of the cab
+        slab([[3.46, FLOOR_Y], [4.5, FLOOR_Y], [4.5, EDGE_Y], [3.46, EDGE_Y]], 0.15, BLUE).translate(s * 1.2475, 0, 0),
+        cabWall([[3.46, EDGE_Y], [4.82, EDGE_Y], [4.82, 1.52], [4.57, 2.76], [3.46, 2.76]], 0.15, WHITE).translate(s * 1.2475, 0, 0),
+        cabWall([[3.24, 1.3], [4.7, 1.3], [4.68, 1.52], [4.5, 2.74], [3.24, 2.74]], 0.02, DARK).translate(s * 1.135, 0, 0),
+        ...fine([cabWall(cabWindow(0.012), 0.16, RUBBER, cabWindow(-0.022)).translate(s * 1.2475, 0, 0)]),
         ...fine([box(0.03, 0.05, 0.12, s * 1.322, 1.16, 3.72, AMBER)]),
         // In front two lamps close together under a ledge; behind, upright red plates with a white and a red lamp each.
         ...(front ? [
@@ -489,7 +507,7 @@ function tools(THREE) {
     const way = new Float32Array(3 * n);
     if (slide) for (let i = 0; i < n; i++) way[3 * i] = slide;
     g.setAttribute('slide', new THREE.BufferAttribute(way, 3));
-    fill('glow', color === GLASS ? 0.6 : color === INSIDE ? 1 : color === WINDSCREEN || color === CAB_GLASS ? 0.01 : color === LAMP || color === TAIL || color === LIGHT ? 2 : 0);
+    fill('glow', color === GLASS ? 0.6 : color === INSIDE ? 1 : color === WINDSCREEN ? 0.01 : color === LAMP || color === TAIL || color === LIGHT ? 2 : 0);
     fill('far', color === GLASS || color === WINDSCREEN || color === INSIDE ? 1 : 0);
     g.deleteAttribute('uv');
     return g;

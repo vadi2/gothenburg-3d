@@ -14,17 +14,20 @@ import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense
 
 const LIMITS = {
   'kerb on a carriageway': 0,
-  'thing inside another': 18, 'post in a guard rail': 9, 'thing on a track': 0, 'masts side by side': 2,
+  'landing under or above the street': 0,
+  'shelter on a street': 0, // or on a track; fix the data with pipeline/clear_streets.mjs
+  'thing inside another': 18, 'post in a guard rail': 0, 'thing on a track': 0, 'masts side by side': 2,
   'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
-  'street ends in nothing': 1, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
+  'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
-  'low bridge over a street': 2, 'street without a surface': 0,
+  'low bridge over a street': 1, 'street without a surface': 0,
   'track without rails': 0, 'street under the ground': 0,
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
-  'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 132, // narrow streets without a pavement
+  'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 132, // narrow streets without a pavement
+  'house in a lane': 62, 'wall or water in a lane': 9, // more than 1.2 m in from the edge of the street, where you ride into it
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
 for (const kind of Object.keys(LIMITS)) finds[kind] = [];
@@ -36,6 +39,7 @@ const city = openCity({ buildings, segments, water: readLayer('water').water });
 const street = (e) => e.s.t === 'road' && STREETS.has(e.s.c) && !e.s.br;
 const track = (e) => e.s.t === 'rail' && !e.s.br && !(e.s.lv < 0);
 for (const h of city.all) {
+  if (h.b.c === 'shelter' && h.area < 60 && share(city.pointsIn(h), (x, z) => city.linesAt(x, z).some((e) => street(e) && !(e.s.lv < 0) || track(e))) > 0.1) found('shelter on a street', ...middle(h.rings[0]), `${Math.round(h.area)} m2`);
   if (isOpen(h.b)) continue;
   const points = city.pointsIn(h), at = middle(h.rings[0]), what = `${h.b.n ?? h.b.c ?? 'building'} ${Math.round(h.area)} m2`;
   const gate = city.passages.get(h.b)?.runs.length; // a street through a house, with a gateway
@@ -206,6 +210,10 @@ try {
       }
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
     }
+    for (const t of ctx.cafeTables.items) if (!t.seats) for (const u of [-ctx.cafeTables.chair, 0, ctx.cafeTables.chair]) { // those with seats of their own stand on a deck
+      const off = t.y - ctx.heightAt(t.x + Math.cos(t.rot) * u, t.z - Math.sin(t.rot) * u);
+      if (Math.abs(off) > 0.17) { list.push(['café table off the ground', t.x, t.z, `${off.toFixed(2)} m`]); break; }
+    }
     // Two hand-built models of the same house: their roofs cover the same ground. Seen from above, metre by metre.
     const roofs = [];
     for (const name of ['landmarks-city', 'landmarks-buildings']) for (const m of ctx.scene.getObjectByName(name)?.children ?? []) {
@@ -235,6 +243,34 @@ try {
     }
     kinds.landmarks = roofs.length;
     ctx.placing = false;
+    // Ride along every lane, at the height of the street itself: nothing solid may stand more than 1.2 m in from the edge.
+    const CARS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street']);
+    const rider = ctx.player.position, before = [ctx.mode, rider.clone()], MOVES = ['tram', 'car', 'vehicle'];
+    let lanes = 0; // km
+    ctx.mode = 'ride';
+    for (const s of segments) {
+      if (s.t !== 'road' || s.tu || !CARS.has(s.c)) continue;
+      const p = s.p, i0 = Math.min(2 * Math.floor(p.length / 4), p.length - 4), same = (o) => o.xz.length === p.length && Math.abs(o.xz[0] - p[0] / 10) < 0.01 && Math.abs(o.xz[1] + p[1] / 10) < 0.01;
+      const width = ctx.nearestRoad((p[i0] + p[i0 + 2]) / 20, -(p[i0 + 1] + p[i0 + 3]) / 20, 1, same)?.seg.width;
+      if (!width) continue;
+      const reach = Math.max(0, width / 2 - 1.2), across = Math.max(1, Math.ceil(2 * reach)), hits = [];
+      for (let i = 0; i + 3 < p.length; i += 2) {
+        const ax = p[i] / 10, az = -p[i + 1] / 10, dx = p[i + 2] / 10 - ax, dz = -p[i + 3] / 10 - az, l = Math.hypot(dx, dz);
+        lanes += l / 1000;
+        for (let d = 0.5; d < l; d++) for (let k = 0; k <= across; k++) {
+          const o = -reach + 2 * reach * k / across, x = ax + (dx * d - dz * o) / l, z = az + (dz * d + dx * o) / l;
+          const up = ctx.bridges.heightOn(s, x, z) ?? ctx.groundAt(x, z);
+          rider.set(x, ctx.heightAt(x, z, up), z);
+          const c = ctx.blockedAt(x, z);
+          if (!c || MOVES.includes(c.kind)) continue;
+          const near = hits.find((h) => h.kind === c.kind && Math.hypot(h.x - x, h.z - z) < 12); // one for each stretch
+          if (near) { near.n++; near.x = x; near.z = z; } else hits.push({ kind: c.kind, x, z, x0: x, z0: z, n: 1 });
+        }
+      }
+      for (const h of hits) list.push([h.kind === 'building' ? 'house in a lane' : 'wall or water in a lane', h.x0, h.z0, `${s.n || s.c}, ${h.kind}, ${h.n} m2`]);
+    }
+    ctx.mode = before[0]; rider.copy(before[1]);
+    if (lanes < 500) errors.push(`rode only ${Math.round(lanes)} km of lanes, too few to check`);
     // Every street and track is drawn: look straight down on the ground, streets, decks and rails every 5 m along each line.
     const CELL = 4, cells = new Map(), lookAt = [], id = (a, b) => a * 100003 + b;
     for (const s of segments) {
@@ -291,7 +327,19 @@ try {
       if (p.s.t === 'rail' && !p.drawn) list.push(['track without rails', p.x, p.z, what]);
     }
     list.push(...low);
+    let landed = 0;
     if (!lookAt.some((p) => p.ground > -Infinity)) errors.push('found no ground to compare the streets with');
+    // Ramps, bridges and what runs beneath them: you land on the street you picked, not under or above it.
+    for (const s of segments) {
+      if (s.t !== 'road' || s.tu || s.lv || ['motorway', 'trunk', 'steps'].includes(s.c)) continue;
+      const i = Math.min(2 * Math.floor(s.p.length / 4), s.p.length - 4), x = (s.p[i] + s.p[i + 2]) / 20, z = -(s.p[i + 1] + s.p[i + 3]) / 20;
+      const on = (px, pz) => ctx.bridges.heightOn(s, px, pz) ?? ctx.groundAt(px, pz);
+      if (on(x, z) - ctx.groundAt(x, z) < 1 && ctx.heightAt(x, z, Infinity) - on(x, z) < 1.3) continue;
+      window.__game.land(x, z);
+      const p = ctx.player.position;
+      landed++;
+      if (Math.hypot(p.x - x, p.z - z) < 8 && Math.abs(p.y - on(p.x, p.z)) > 1.5) list.push(['landing under or above the street', x, z, `${s.n || s.c}, ${(p.y - on(p.x, p.z)).toFixed(1)} m`]);
+    }
     // People only live around the bike: land in places spread over the map and look at who is there.
     const visited = new Set();
     let people = 0;
@@ -318,7 +366,7 @@ try {
         }
       });
     }
-    return { list, kinds, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, looked: lookAt.length };
+    return { list, kinds, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length };
   }, [...STREETS]);
   for (const f of r.list) found(...f);
   // Benches in lamps, bike racks in hire bikes. Rails and fences are chains whose links do touch.
@@ -339,7 +387,8 @@ try {
   console.log(`Looked at ${city.all.length} buildings, ${r.shops} shops and`, JSON.stringify(r.kinds));
   for (const k of ['lamp', 'bench', 'tree', 'bin', 'mast', 'sign', 'bike', 'vehicle']) if (!r.kinds[k]) errors.push(`no ${k} was placed, so none was checked`);
   if (!r.shops) errors.push('no shops were checked');
-  console.log(`and at ${r.people} people in ${r.places} places, and straight down on streets and tracks in ${r.looked} places`);
+  console.log(`and at ${r.people} people in ${r.places} places, and straight down on streets and tracks in ${r.looked} places, and landed on ${r.landed} ramps and streets under bridges`);
+  if (r.landed < 300) errors.push(`only ${r.landed} landings on ramps and under bridges, too few to check`);
   if (r.people < 100) errors.push(`only ${r.people} people were out, too few to check`);
 
   for (const [kind, places] of Object.entries(finds).sort((a, b) => b[1].length - a[1].length)) {
