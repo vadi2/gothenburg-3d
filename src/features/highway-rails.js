@@ -1,5 +1,5 @@
-// Guard rails along the motorways and trunk roads: down the median, and on the outside where something hard or low is
-// near. Steel W-beams on posts, one ribbon per tile. Planned and built in slices once the city runs, so that they
+// Guard rails along the motorways and trunk roads: down the median and along the outer edge, and on ramps where something
+// hard or low is near. Steel W-beams on posts, one ribbon per tile. Planned and built in slices once the city runs, so that they
 // don't delay `ready`. Solid for the bike through ctx.posts. Railings of decks belong to bridges.js; only the barrier
 // between the two halves of a viaduct is made here.
 import { hash01 } from '../core/geo.js';
@@ -107,6 +107,7 @@ function wanted(ctx, streets, p, { x, z, nx, nz }, ground, side) {
       }
     }
   }
+  if (side > 0 && p.lanes) return own; // the outer edge of a highway always has one
   const y = ground(x, z);
   for (const g of [2, 4.5, NEAR]) {
     const qx = x + nx * (p.hw + g), qz = z + nz * (p.hw + g);
@@ -168,7 +169,7 @@ function* draw(ctx, runs) {
   const steel = (name, color) => Object.assign(fine
     ? new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.35, side: THREE.DoubleSide, vertexColors: true })
     : new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide, vertexColors: true }), { name });
-  const beam = steel('guard-rail', '#a3a7a6'), post = steel('guard-rail-post', '#6f7475');
+  const beam = steel('guard-rail', '#a4acb3'), post = steel('guard-rail-post', '#6f7475');
   const tiles = new Map(), solid = [], above = [];
   const tile = (x, z) => {
     const k = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
@@ -226,7 +227,7 @@ function ribbon({ pos, nor, col, index }, a, b, lowA, lowB, s) {
       const out = s * (0.06 + BEAM[j][0]), c = 255 * plate * DIRT[j];
       pos.push(p.x + p.nx * out, p.y + BEAM[j][1] - low, p.z + p.nz * out);
       nor.push(p.nx * side, up, p.nz * side);
-      col.push(c, c * 0.985, c * 0.96);
+      col.push(c, c, c * 0.985);
     }
     if (flip) index.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); else index.push(v, v + 2, v + 1, v + 1, v + 2, v + 3);
   }
