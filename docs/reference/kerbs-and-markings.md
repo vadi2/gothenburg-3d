@@ -11,3 +11,6 @@
 - Paint is broken up by cracks and patches, never full white: fade most of it.
 
 To do: measure zebra stripes and lane lines from closer photos.
+
+Stigberget [stigberget]: parking bays marked by short white ticks at right angles to the kerb, a **double solid line** between the tracks, the
+kerb of granite worn round, low (about 8 cm, estimated). Edge lines on Lundbyleden: see [bridges-and-highways.md](bridges-and-highways.md).
