@@ -1,0 +1,297 @@
+// What lies and grows between the trees of the mapped woods: boulders the ice left behind, fallen trunks and stumps
+// with moss on top, and ferns in groups. All of it is invented, but always in the same places.
+// The solid things are placed once, a little per frame, as the bike bumps into them (ctx.posts). Ferns are
+// placed around the rider only. Each kind is one instanced mesh that holds what is near the camera.
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Grid } from '../core/spatial.js';
+import { likeMesh } from '../core/warm-programs.js';
+import { groundNoise } from './terrain.js';
+
+// reach: m to which solid things and ferns are drawn; ferns: at most this many; fronds, steps: of one fern
+const LEVELS = {
+  standard: { reach: 90, fernReach: 42, ferns: 350, fronds: 8, steps: 8 },
+  cinematic: { reach: 160, fernReach: 85, ferns: 1400, fronds: 11, steps: 11 },
+};
+const ROOM = 160;     // at most this many of each solid kind
+const SPOT = 9;       // m; at most one solid thing in each square of this size
+const BLOCK = 16;     // m, ferns are placed one square of this size at a time
+const FERN_STEP = 1.25; // m between places for a fern
+const STEP = 5;       // m the camera may move before the nearest are chosen again
+const MAX_ABOVE = 45; // m above the ground at which they are too small to matter
+const CLEAR = 2.6;    // m from the middle of a path or street that stays free
+// share: of all squares; size: smallest and largest; parts: footprint for the bike, for size 1
+const KINDS = {
+  boulder: { share: 0.1, size: [0.35, 1.25], parts: ({ s }) => [[-0.25 * s, 0, 0.25 * s, 0, 0.62 * s]] },
+  log: { share: 0.035, size: [0.7, 1.2], parts: ({ s }) => [[0, -2.7 * s, 0, 2.7 * s, 0.17 * s]] },
+  stump: { share: 0.045, size: [0.7, 1.3], parts: ({ s }) => [[0, 0, 0, 0, 0.27 * s]] },
+};
+
+const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+
+export default {
+  name: 'terrain-undergrowth',
+  order: 96,
+  async init(ctx) {
+    const { THREE, scene, camera, terrain } = ctx;
+    if (!terrain) return;
+    const level = LEVELS[ctx.quality] ?? LEVELS.standard;
+    const wet = [];
+    const make = (name, geometry, material, room, shadow) => {
+      const mesh = new THREE.InstancedMesh(geometry, material, room);
+      Object.assign(mesh, { name, count: 0, visible: false, frustumCulled: false, castShadow: shadow, receiveShadow: true });
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.userData.noTile = true;
+      scene.add(mesh);
+      return mesh;
+    };
+    const solid = solidMaterial(THREE, level.reach), leafy = fernMaterial(THREE, level.fernReach);
+    wet.push(solid, leafy);
+    for (const m of wet) ctx.prepare(likeMesh(m));
+    const shapes = { boulder: boulder(THREE), log: log(THREE), stump: stump(THREE) };
+    const meshes = Object.fromEntries(Object.keys(KINDS).map((k) => [k, make(k, shapes[k], solid, ROOM, true)]));
+    const ferns = make('fern', fern(THREE, level), leafy, level.ferns, false);
+    ctx.sky?.onChange?.((sky) => wet.forEach((m) => m.color.setScalar(sky.rain ? 0.72 : 1)));
+
+    const free = (x, z, gap) => terrain.woodAt(x, z) > 0.9 && !ctx.nearestRoad(x, z, CLEAR + gap) && !ctx.blockedAt(x, z);
+    const garden = (x, z) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => ctx.blockedAt(x + 9 * Math.cos(k * 0.785), z + 9 * Math.sin(k * 0.785)));
+    let job = null, placed = null, due = [];
+    const blocks = new Map();
+    const fernsIn = (bx, bz) => {
+      const out = [], n = Math.round(BLOCK / FERN_STEP);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+        const a = bx * n + i, b = bz * n + j, x = (a + hash(a, b, 1)) * BLOCK / n, z = (b + hash(a, b, 2)) * BLOCK / n;
+        const group = Math.sin(x * 0.19 + 2 * Math.sin(z * 0.11)) * Math.sin(z * 0.23 + 2 * Math.sin(x * 0.13)); // where it is damp
+        if (hash(a, b, 3) < (group - 0.3) * 1.1 && free(x, z, -1)) out.push({ x, z, s: 0.55 + 0.6 * hash(a, b, 4), rot: 6.283 * hash(a, b, 5) });
+      }
+      return out;
+    };
+
+    const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+    const turn = new THREE.Quaternion(), spin = new THREE.Quaternion(), pos = new THREE.Vector3(), size = new THREE.Vector3(), n = [0, 1, 0];
+    const show = (mesh, near, room, lean) => {
+      if (near.length > room) near.sort((a, b) => a[0] - b[0]).length = room;
+      near.forEach(([, t], i) => {
+        terrain.normalAt(t.x, t.z, n, 0);
+        turn.setFromUnitVectors(Y, up.set(n[0] * lean, 1 + (n[1] - 1) * lean, n[2] * lean).normalize()).multiply(spin.setFromAxisAngle(Y, t.rot));
+        mesh.setMatrixAt(i, m.compose(pos.set(t.x, ctx.heightAt(t.x, t.z) - 0.05, t.z), turn, size.setScalar(t.s)));
+      });
+      mesh.count = near.length;
+      mesh.visible = near.length > 0;
+      mesh.instanceMatrix.needsUpdate = true;
+    };
+
+    ctx.onUpdate((dt) => {
+      if (!terrain.woodAt || !ctx.trees) return;
+      if (!placed) {
+        job ??= place(ctx, free, garden);
+        const end = performance.now() + Math.max(2, dt * 250); // slow machines do not wait forever
+        let step;
+        do step = job.next(); while (!step.done && performance.now() < end);
+        if (!step.done) return;
+        placed = {};
+        terrain.boulders = step.value.boulder;
+        for (const [kind, items] of Object.entries(step.value)) {
+          placed[kind] = new Grid(32);
+          for (const t of items) placed[kind].insert(t, t.x, t.z, t.x, t.z);
+          // sky-contact.js lifts its shade towards the eye, onto the round side of a rock: terrain-tree-beds.js shades those.
+          ctx.posts.push({ kind, items, parts: KINDS[kind].parts, ...(kind === 'boulder' && { shade: [] }) });
+          ctx.stats[`${kind}s`] = items.length;
+        }
+      }
+      const { x, y, z } = camera.position, low = y - ctx.heightAt(x, z) < MAX_ABOVE;
+      if (!low) { for (const k in meshes) meshes[k].visible = false; ferns.visible = false; at.x = Infinity; return; }
+      if (due.length) { // one kind per frame, after the ferns
+        const kind = due.pop(), close = [], far = level.reach + STEP;
+        for (const t of placed[kind].near(x, z, far)) { const d = Math.hypot(t.x - x, t.z - z); if (d < far) close.push([d, t]); }
+        return show(meshes[kind], close, ROOM, kind === 'stump' ? 0.3 : 1);
+      }
+      if (Math.hypot(x - at.x, z - at.y) < STEP) return;
+
+      // New ground first: a few blocks per frame.
+      const to = level.fernReach + STEP, near = [], end = performance.now() + Math.max(1, dt * 60);
+      for (let bz = Math.floor((z - to) / BLOCK); bz <= (z + to) / BLOCK; bz++) for (let bx = Math.floor((x - to) / BLOCK); bx <= (x + to) / BLOCK; bx++) {
+        const key = `${bx},${bz}`;
+        let list = blocks.get(key);
+        if (!list) {
+          if (performance.now() > end) return;
+          blocks.set(key, list = fernsIn(bx, bz));
+        }
+        for (const t of list) { const d = Math.hypot(t.x - x, t.z - z); if (d < to) near.push([d, t]); }
+      }
+      if (blocks.size > 2000) blocks.clear();
+      at.set(x, z);
+      show(ferns, near, level.ferns, 0.6);
+      due = Object.keys(meshes);
+    });
+  },
+};
+
+/** Chooses a place for every boulder, log and stump, not in the garden of a house; pauses after each row. */
+function* place(ctx, free, garden) {
+  const out = Object.fromEntries(Object.keys(KINDS).map((k) => [k, []]));
+  const { extent_m: [x0, z0, x1, z1] } = yield* wait(ctx.load('meta'));
+  const trees = new Grid(8);
+  let count = 0;
+  for (const t of ctx.trees.list) { if (ctx.terrain.woodAt(t.x, t.z) > 0) trees.insert(t, t.x, t.z, t.x, t.z); if (!(++count % 500)) yield; }
+  for (let j = Math.floor(z0 / SPOT); j < z1 / SPOT; j++) {
+    for (let i = Math.floor(x0 / SPOT); i < x1 / SPOT; i++) {
+      let luck = hash(i, j, 11);
+      for (const [kind, { share, size: [from, to] }] of Object.entries(KINDS)) {
+        if ((luck -= share) > 0) continue;
+        const x = (i + 0.15 + 0.7 * hash(i, j, 12)) * SPOT, z = (j + 0.15 + 0.7 * hash(i, j, 13)) * SPOT;
+        const s = from + (to - from) * hash(i, j, 14) ** 2.2, rot = 6.283 * hash(i, j, 15), long = kind === 'log' ? 2.7 * s : 0;
+        const ends = long ? [-1, -0.5, 0, 0.5, 1].map((k) => [x + Math.sin(rot) * long * k, z + Math.cos(rot) * long * k]) : [[x, z]];
+        if (!garden(x, z) && ends.every(([a, b]) => free(a, b, 0.5) && ![...trees.near(a, b, 1)].some((t) => Math.hypot(t.x - a, t.z - b) < 0.5 + s * 0.6))) out[kind].push({ x, z, s, rot });
+        break;
+      }
+    }
+    yield;
+  }
+  return out;
+}
+function* wait(promise) {
+  let value;
+  promise.then((v) => { value = v; });
+  while (!value) yield;
+  return value;
+}
+
+// ---------- Models: plain geometry with a colour per corner ----------
+
+const bump = (x, y, z) => Math.sin(x * 2.3 + 1.7 * Math.sin(y * 1.9 + 0.6)) * Math.sin(y * 2.7 + 1.3 * Math.sin(z * 2.1)) + Math.sin(z * 2.5 + 1.1 * Math.sin(x * 3.1 + 2));
+
+function paint(THREE, g, fn) {
+  const { position: p, normal: n } = g.attributes, c = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) c.set(fn(p.getX(i), p.getY(i), p.getZ(i), n?.getY(i)), 3 * i);
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  return g;
+}
+
+/** About 1.6 x 1 x 1.3 m, a third of it in the ground, with a few flat broken sides. */
+function boulder(THREE) {
+  const raw = new THREE.IcosahedronGeometry(1, 3);
+  raw.deleteAttribute('uv'); raw.deleteAttribute('normal');
+  const g = mergeVertices(raw), p = g.attributes.position;
+  const cuts = [[0.8, 0.25, 0.55, 0.72], [-0.6, 0.5, 0.62, 0.74], [-0.35, 0.3, -0.89, 0.7], [0.55, 0.75, -0.37, 0.76], [0.1, 0.99, 0.1, 0.8]];
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    v.multiplyScalar(1 + 0.09 * bump(v.x * 1.3, v.y * 1.3, v.z * 1.3));
+    for (const [x, y, z, d] of cuts) { const over = v.x * x + v.y * y + v.z * z - d; if (over > 0) v.addScaledVector(new THREE.Vector3(x, y, z), -over * 0.85); }
+    p.setXYZ(i, v.x * 0.95, v.y * 0.72 + 0.16, v.z * 0.8);
+  }
+  g.computeVertexNormals();
+  return paint(THREE, g, (x, y, z) => { const k = (0.85 + 0.12 * bump(x * 3, y * 3, z * 3)) * Math.min(1, 0.55 + Math.max(y, 0) * 1.6); return [0.215 * k, 0.205 * k, 0.19 * k]; });
+}
+
+/** A trunk of 5.4 m along z, a little bent, thinner at one end, with the stubs of a few branches. */
+function log(THREE) {
+  const wood = [0.3, 0.215, 0.125];
+  const tube = (from, to, r0, r1, sides, rings, bend, open) => {
+    const g = new THREE.CylinderGeometry(r1, r0, 1, sides, rings, open), p = g.attributes.position, v = new THREE.Vector3();
+    const axis = new THREE.Vector3().subVectors(to, from), turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.clone().normalize());
+    const cap = Array.from({ length: p.count }, (_, i) => Math.abs(g.attributes.normal.getY(i)) > 0.9);
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      const t = v.y + 0.5, knob = 1 + 0.07 * bump(v.x * 9, t * 11, v.z * 9);
+      v.set(v.x * knob, 0, v.z * knob).applyQuaternion(turn).add(from).addScaledVector(axis, t);
+      v.x += bend * Math.sin(t * 3.1);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    g.computeVertexNormals();
+    let i = 0;
+    paint(THREE, g, (x, y, z) => { const c = cap[i++]; const k = 0.8 + 0.2 * bump(x * 7, y * 7, z * 3); return c ? wood : [0.125 * k, 0.098 * k, 0.074 * k]; });
+    g.deleteAttribute('uv');
+    return g;
+  };
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  return mergeGeometries([tube(V(0, 0.16, -2.7), V(0, 0.13, 2.7), 0.2, 0.12, 10, 9, 0.16, false),
+    tube(V(0.1, 0.2, 0.5), V(0.42, 0.62, 0.8), 0.05, 0.02, 5, 1, 0, false), tube(V(0.1, 0.2, 1.5), V(-0.3, 0.45, 1.85), 0.04, 0.016, 5, 1, 0, false),
+    tube(V(0.12, 0.2, -0.6), V(0.0, 0.52, -0.42), 0.045, 0.03, 5, 1, 0, false)]);
+}
+
+/** A sawn stump, wider at its foot where the roots leave it. */
+function stump(THREE) {
+  const side = new THREE.CylinderGeometry(0.21, 0.3, 0.42, 14, 4, true), p = side.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), low = (0.21 - p.getY(i)) / 0.42;
+    const k = 1 + 0.05 * Math.sin(a * 7) + low * low * (0.22 + 0.3 * Math.max(0, Math.sin(a * 4 + 1)));
+    p.setXYZ(i, x * k, p.getY(i) + 0.19, z * k);
+  }
+  side.computeVertexNormals();
+  paint(THREE, side, (x, y, z) => { const k = 0.8 + 0.25 * Math.sin(Math.atan2(z, x) * 14) ** 2; return [0.13 * k, 0.1 * k, 0.075 * k]; });
+  const top = new THREE.RingGeometry(0, 0.212, 14, 4).rotateX(-Math.PI / 2).translate(0, 0.4, 0);
+  paint(THREE, top, (x, y, z) => { const r = Math.hypot(x, z), k = 0.8 + 0.2 * Math.cos(r * 120); return r > 0.2 ? [0.12, 0.09, 0.06] : [0.3 * k, 0.22 * k, 0.135 * k]; });
+  for (const g of [side, top]) g.deleteAttribute('uv');
+  return mergeGeometries([side, top]);
+}
+
+/** Fronds of about 0.8 m that arch outwards, each a stalk with leaflets that get shorter towards the tip. */
+function fern(THREE, { fronds, steps }) {
+  const pos = [], col = [], nor = [];
+  for (let f = 0; f < fronds; f++) {
+    const a = (f + 0.35 * hash(f, 1, 1)) / fronds * 6.283, long = 0.65 + 0.3 * hash(f, 2, 1), rise = 0.95 + 0.4 * hash(f, 3, 1);
+    const ox = Math.cos(a), oz = Math.sin(a), sx = -oz, sz = ox;
+    const at = (t) => { const r = long * (0.06 + 0.94 * t ** 1.15); return [ox * r, long * rise * (t * 0.98 - 0.62 * t * t * t), oz * r]; };
+    for (let i = 0; i < steps; i++) {
+      const t = (i + 0.6) / (steps + 0.3), w = long * 0.3 * Math.sin(Math.min(1, t * 2.4 + 0.12) * 1.571) * (1 - t) ** 0.75, half = 0.47 / steps;
+      const b0 = at(Math.max(0, t - half)), b1 = at(Math.min(1, t + half)), tip = at(Math.min(1, t + half * 1.4));
+      for (const side of [-1, 1]) {
+        const p = [tip[0] + sx * w * side, tip[1] - w * 0.22, tip[2] + sz * w * side];
+        pos.push(...(side > 0 ? [...b0, ...b1, ...p] : [...b1, ...b0, ...p]));
+        const k = 0.75 + 0.5 * t;
+        for (const e of [0.6, 0.6, 1.1]) { col.push(0.18 * k * e, 0.25 * k * e, 0.075 * k * e); nor.push(ox * 0.35 + sx * side * 0.3, 0.85, oz * 0.35 + sz * side * 0.3); }
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  for (const [name, list] of Object.entries({ position: pos, normal: nor, color: col })) g.setAttribute(name, new THREE.Float32BufferAttribute(list, 3));
+  return g;
+}
+
+// ---------- Materials ----------
+
+/** Over the last fifth of their reach things sink into the ground. */
+const shrink = (reach) => `
+  vec4 undergrowthAt = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+  transformed *= 1.0 - smoothstep(${(reach * 0.8).toFixed(1)}, ${reach.toFixed(1)}, distance(undergrowthAt.xz, cameraPosition.xz));`;
+
+/** Rock, bark and wood with grain, and moss where a side looks up. */
+function solidMaterial(THREE, reach) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  m.name = 'mossy';
+  m.onBeforeCompile = (s) => {
+    s.uniforms.groundNoise = { value: groundNoise(THREE) };
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSpot; varying float vUp;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+        ${shrink(reach)}
+        vSpot = (instanceMatrix * vec4(position, 1.0)).xyz; vUp = normalize(mat3(instanceMatrix) * normal).y;
+        #endif`);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSpot; varying float vUp; uniform sampler2D groundNoise;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 grain = texture2D(groundNoise, vec2(vSpot.x + vSpot.y * 0.7, vSpot.z - vSpot.y * 0.6) * 0.8).rgb - 0.5;
+        vec3 patch3 = texture2D(groundNoise, vec2(vSpot.x - vSpot.y * 0.4, vSpot.z + vSpot.y * 0.5) * 0.17).rgb - 0.5;
+        diffuseColor.rgb *= 1.0 + grain.r * 0.9 + grain.g * 0.5;
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vec3(0.3, 0.3, 0.26), smoothstep(0.16, 0.26, grain.g - patch3.g * 0.4) * 0.4); // lichen
+        float moss = smoothstep(0.35, 0.75, vUp + patch3.g * 1.5 + grain.g * 0.5);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vec3(0.1, 0.13, 0.036) * (1.0 + grain.r * 1.4), moss * 0.9);`);
+  };
+  return m;
+}
+
+/** Leaves let the light through: both sides are lit as if they look up. */
+function fernMaterial(THREE, reach) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  m.name = 'fern';
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+      ${shrink(reach)}
+      #endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
+  };
+  return m;
+}
