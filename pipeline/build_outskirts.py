@@ -4,13 +4,16 @@ Usage: python3 -I pipeline/build_outskirts.py [RAW_DIR] [DATA_DIR]   (defaults: 
 Run after build_terrain.py (needs its heights and its RAW_DIR/dem). Fetches the map data it needs into RAW_DIR/outer.
 
 The game's city is cut out along a straight line. What lies beyond is only looked at from afar, so it is kept very simple:
-a coarse height grid, a ground map with 8 m pixels, and every house as a box.
+a coarse height grid, a ground map with 8 m pixels, streets as centre lines, and every house as a box.
 
 Output: gzip of a JSON line (the header, see main()) and these arrays, one after the other:
   heights   int16, (rows, cols), first row = northernmost, step `cell` m; differences as in terrain.bin, low bytes first
-  ground    uint8, (rows, cols), step `pixel` m: bits 0-2 what it is (KINDS), 3-4 how much of it is road, 5 a tree stands here
+  ground    uint8, (rows, cols), step `pixel` m: bits 0-2 what it is (KINDS), 3-4 how much of it is road without a line of its own,
+            5 a tree stands here
   houses    a column per field: x, z (uint16, `unit` m from the corner; low bytes first, differences in z), width, depth
             (uint8, `unit` m), angle (uint8, 180/256 degrees), height (uint8, 0.25 m), kind (uint8: 0 villa, 1 flats, 2 large)
+  streets   a column per field: kind (uint8: bits 0-3 a place in STREETS, 4 a bridge), number of points (uint8); then for all points
+            in a row x and z (uint16, `unit` m, low bytes first), as zigzag differences from the point before, also between lines
 """
 import gzip, json, pathlib, sys, time
 import numpy as np
@@ -19,6 +22,7 @@ import pyarrow.fs as pafs
 import pyarrow.parquet as pq
 import rasterio
 import shapely
+import shapely.ops
 from rasterio.features import rasterize
 from rasterio.merge import merge
 from rasterio.transform import Affine
@@ -40,10 +44,13 @@ STRIP = 2 * PIXEL  # m
 KINDS = ["grass", "wood", "meadow", "yard", "water", "rock"]
 SMALL = 40.0     # m2: sheds and garages smaller than this are left out ...
 NEAR = 250.0     # ... beyond this distance (m) from the play area
-COLUMNS = {"buildings": ["geometry", "class", "height", "num_floors"], "segments": ["geometry", "subtype", "class"],
+COLUMNS = {"buildings": ["geometry", "class", "height", "num_floors"], "segments": ["geometry", "subtype", "class", "road_flags"],
            "water": ["geometry", "class"], "land": ["geometry", "class"], "land_use": ["geometry", "class"], "land_cover": ["geometry", "subtype"]}
 WIDTH = {"motorway": 20, "trunk": 15, "primary": 12, "secondary": 9, "tertiary": 8, "unclassified": 6.5, "residential": 6, "living_street": 5.5,
          "service": 4, "pedestrian": 5}  # paths are too narrow to see
+STREETS = {"motorway": 11, "trunk": 9.5, "primary": 9, "secondary": 8, "tertiary": 7, "link": 6, "unclassified": 6, "residential": 5.5, "living_street": 5}  # m
+MINOR = 1400.0   # m from the play area up to which the small streets, from "unclassified" on, get lines too: farther off they stay pixels
+LANDING = 45.0   # m
 MEADOW = {"meadow", "farmland", "crop", "golf_course", "fairway", "pitch", "scrub", "wetland", "heath"}
 YARD = {"industrial", "commercial", "retail", "railway", "construction", "brownfield", "plaza", "landfill", "quarry"}
 
@@ -71,6 +78,48 @@ def table(raw, name):
     t = pq.read_table(raw / "outer" / f"{name}.parquet").to_pydict()
     t["geometry"] = proj_geom(np.array([shapely.make_valid(g) for g in shapely.from_wkb(t["geometry"])], dtype=object))
     return t
+
+
+def span(rule):
+    a, b = rule.get("between") or (0, 1)
+    return a or 0, 1 if b is None else b
+
+
+def streets(roads, play, frame):
+    """Centre lines beyond the play area as [(place in STREETS, on a bridge?, line)], tunnels left out, and what is left for the ground map."""
+    names, kept, rest = list(STREETS), {}, []
+    small, near = names.index("unclassified"), play.buffer(MINOR)
+    for g, subtype, cls, flags in zip(roads["geometry"], roads["subtype"], roads["class"], roads["road_flags"]):
+        if subtype != "road" or cls not in WIDTH or play.contains(g):
+            continue
+        # Fractions of the length where something begins or ends
+        rules = [(*span(f), set(f.get("values") or ())) for f in flags or []]
+        cuts = sorted({0, 1, *(v for a, b, _ in rules for v in (a, b))})
+        for a, b in zip(cuts, cuts[1:]):
+            here = set().union(*(v for c, d, v in rules if c <= a and b <= d))
+            if here & {"is_tunnel", "is_under_construction", "is_indoor"}:
+                continue
+            part = shapely.ops.substring(g, a, b, normalized=True).intersection(frame).difference(play)
+            kind = names.index("link" if "is_link" in here else cls) if cls in STREETS else None
+            for line in shapely.get_parts(part):
+                if line.geom_type != "LineString" or line.length < 0.5:
+                    continue
+                if kind is None or kind >= small and not line.intersects(near):
+                    rest.append((cls, line))
+                else:
+                    kept.setdefault((kind, "is_bridge" in here), []).append(line)
+    lines = []
+    for (kind, bridge), parts in sorted(kept.items()):
+        for line in shapely.get_parts(shapely.line_merge(shapely.MultiLineString(parts))):
+            on = bridge
+            # bridges.js brings those that begin in the play area to the ground; their last metres lie there as a street, up to the deck
+            if bridge and line.distance(play) < 1:
+                ends = [shapely.Point(line.coords[i]).distance(play) for i in (0, -1)]
+                if max(ends) < 1:
+                    continue
+                on, line = False, shapely.ops.substring(line, *((0, LANDING) if ends[0] > ends[1] else (max(line.length - LANDING, 0), line.length)))
+            lines.append((kind, on, line.simplify(1.0 if kind < small else 1.5)))
+    return lines, rest
 
 
 def boxes(shape, depth=2):
@@ -115,9 +164,13 @@ def main(raw, data):
                          ("rock", classes(land, {"bare_rock", "rock"})), ("water", wet)]:
         ground[raster(shapes, PIXEL, W, H) > 0] = KINDS.index(kind)
     SUB = 4  # of roads, how much of a pixel they cover
-    strips = [g.buffer(WIDTH[c] / 2, cap_style="flat") for g, s, c in zip(roads["geometry"], roads["subtype"], roads["class"]) if s == "road" and c in WIDTH]
+    lines, rest = streets(roads, shapely.box(west, south, east, north), shapely.box(x0 + 10, bottom + 10, x1 - 10, top - 10))
+    strips = [g.buffer(WIDTH[c] / 2, cap_style="flat") for c, g in rest]
     share = raster(strips, PIXEL / SUB, W * SUB, H * SUB).reshape(H, SUB, W, SUB).mean(axis=(1, 3))
     ground |= np.round(share * 3).astype(np.uint8) << 3
+    # Beside the lines there are verges, not trees.
+    verges = raster([g.buffer(list(STREETS.values())[k] / 2 + 3, cap_style="flat") for k, bridge, g in lines if not bridge], PIXEL, W, H)
+    ground[(verges > 0) & ((ground & 7) == KINDS.index("wood"))] &= 0b11111000
     trees = shapely.get_coordinates([g for g, c in zip(land["geometry"], land["class"]) if c == "tree" and g.geom_type == "Point"])
     c, r = ((trees[:, 0] - x0) / PIXEL).astype(int), ((top - trees[:, 1]) / PIXEL).astype(int)
     ok = (c >= 0) & (r >= 0) & (c < W) & (r < H)
@@ -191,13 +244,25 @@ def main(raw, data):
     columns = [two(hx), two(np.diff(hz, prepend=0) & 65535), *(a.tobytes() for a in (q(out[:, 2], UNIT), q(out[:, 3], UNIT),
                (np.round(out[:, 4] / 180 * 256).astype(int) & 255).astype(np.uint8), q(out[:, 5], 0.25), out[:, 6].astype(np.uint8)))]
 
+    # ---- streets
+    pieces = []
+    for kind, bridge, line in lines:
+        xy = shapely.get_coordinates(line)
+        q2 = np.round(np.stack([xy[:, 0] - x0, top - xy[:, 1]], 1) / UNIT).astype(np.int64)
+        pieces += [(kind | bridge << 4, q2[i:i + 255]) for i in range(0, max(len(q2) - 1, 1), 254)]
+    pieces = [pieces[i] for i in np.lexsort(([p[0][1] for _, p in pieces], [p[0][0] // 800 for _, p in pieces]))]
+    step2 = np.diff(np.concatenate([p for _, p in pieces]), axis=0, prepend=0)
+    zigzag = lambda v: (v << 1) ^ (v >> 63)
+    street = [bytes(k for k, _ in pieces), bytes(len(p) for _, p in pieces), two(zigzag(step2[:, 0])), two(zigzag(step2[:, 1]))]
+
     head = {"x0": x0, "z0": -top, "cell": CELL, "cols": thin.shape[1], "rows": thin.shape[0], "scale": SCALE, "pixel": PIXEL, "width": W, "height": H,
-            "houses": len(out), "unit": UNIT, "kinds": KINDS, "source": f"Overture Maps {RELEASE}, Copernicus DEM GLO-30"}
-    parts = [json.dumps(head, separators=(",", ":")).encode() + b"\n", pack_heights(thin), ground.tobytes(), *columns]
+            "houses": len(out), "streets": len(pieces), "points": len(step2), "widths": list(STREETS.values()), "unit": UNIT, "kinds": KINDS, "source": f"Overture Maps {RELEASE}, Copernicus DEM GLO-30"}
+    parts = [json.dumps(head, separators=(",", ":")).encode() + b"\n", pack_heights(thin), ground.tobytes(), *columns, *street]
     whole = gzip.compress(b"".join(parts), 9, mtime=0)
     (data / "outskirts.bin").write_bytes(whole)
     print(f"{len(whole) / 1e3:.0f} kB: heights {len(gzip.compress(parts[1])) / 1e3:.0f}, ground {len(gzip.compress(parts[2])) / 1e3:.0f}, "
-          f"{len(out)} house boxes {len(gzip.compress(b''.join(columns))) / 1e3:.0f}; kinds {np.bincount(out[:, 6].astype(int))}")
+          f"{len(out)} house boxes {len(gzip.compress(b''.join(columns))) / 1e3:.0f}; kinds {np.bincount(out[:, 6].astype(int))}, "
+          f"{len(pieces)} streets of {len(step2)} points {len(gzip.compress(b''.join(street))) / 1e3:.0f}")
     print("ground, share outside the city:", dict(zip(KINDS, (np.bincount(ground[~inside] & 7, minlength=6) / (~inside).sum()).round(3))), "trees", ok.sum())
 
 
