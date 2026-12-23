@@ -48,11 +48,12 @@ export default {
         dummy.updateMatrix();
         const boat = { matrix: dummy.matrix.clone(), x: dummy.position.x, z: dummy.position.z, tint: new THREE.Color(tints[(i * 7 + k * 3 + (i >> 4)) % tints.length]) };
         // Lines ashore: modelled towards +x (port, as the bow is +z), turned round when the quay is to starboard. They leave the
-        // gunwale (x 0, y 0 in the model) and end (x 1, y 0) at a bollard 0.35 m in from the edge, which lies 0.6 m from the hull.
+        // gunwale, from inside the hull as the bow is narrow (x 0, y 0 in the model), and end (x 1, y 0) at a bollard 0.35 m in from the edge, which lies 0.6 m from the hull.
         if (m[i] & 4) dummy.rotation.y += Math.PI;
         dummy.updateMatrix();
-        const a = dummy.matrix.elements, from = beam * 0.375, to = beam / 2 + 0.95;
-        const px = boat.x + to * a[0], pz = boat.z + to * a[2], shore = Math.max(level + 0.2, ctx.heightAt(px + 0.3 * a[0], pz + 0.3 * a[2]) + QUAY);
+        const a = dummy.matrix.elements, from = beam * 0.2, to = beam / 2 + 0.95;
+        const px = boat.x + to * a[0], pz = boat.z + to * a[2], pier = ctx.bridges?.pierAt?.(px, pz) ?? null; // a pier has no granite edge
+        const shore = pier ?? Math.max(level + 0.2, ctx.heightAt(px + 0.3 * a[0], pz + 0.3 * a[2]) + QUAY);
         for (const end of [-1, 1]) {
           const ox = end * len * 0.51 * a[8], oz = end * len * 0.51 * a[10];
           posts.push({ matrix: new THREE.Matrix4().makeTranslation(px + ox, shore, pz + oz), x: px, z: pz, tint: WHITE });
