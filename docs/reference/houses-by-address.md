@@ -11,6 +11,10 @@ How sure the match is: plot number and street corner come from the source's capt
 Compared on `main` 7e17cee at 14:00.
 - **Haga's park edge** (-325,822 facing southwest; -333,1010; -335,968): all houses white-grey boards with white frames, some on a red brick or grey stone ground
   floor. No dark house, no corner tower or dome, no plaster or brick house. Four to six shop fronts in view where the photos show hardly any.
+- **Haga Nygata 24** (-427,992 facing northeast, looking up): a cream house of three floors with smooth walls, white frames, a flat top and a shop front on each side of
+  the corner. The real one is the most decorated house in the street. It has a floor more, golden-brown brick, striped arches, a corner bay and a gable.
+- **Järntorget from the air** (-885,722, 62 m up, facing south-southeast): both big houses at the square have white-grey walls and red roofs. The brick house with the domes is one of them.
+  The field of red roofs behind is right in colour, but has neither chimneys nor skylights.
 - **Hertziahuset** (-392,-75 facing east): a flat-roofed box of dark red-brown brick, `#3f302d` with windows, no domes, no arcade.
 - **Court of appeal** (-425,40 facing east): five even floors, grey-white, green roof, no portico. The colour is close.
 - **Residenset** (-385,72 facing south): hand-built by the landmarks task with a pediment, but **yellow with a blue roof** instead of pale pink with a black-green one.
