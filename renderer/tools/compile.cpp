@@ -108,7 +108,7 @@ int main(int argc, char** argv) {
     std::vector<float> moreM, moreC; std::map<size_t, uint32_t> driven;
     if (count > 1 || path.compare(0, 4, "traf") == 0) if (!clear.empty() && (path.compare(0, 7, "traffic") == 0 || path.compare(0, 4, "tram") == 0)) { size_t kept = 0; for (size_t k = 0; k < count; k++) { const float* q = M + k * 16; if (cleared(q[12], q[14])) continue; kept++; moreM.insert(moreM.end(), q, q + 16); for (int c = 0; c < 3; c++) moreC.push_back(IC ? IC[k * 3 + size_t(c)] : 1.f); }
       count = kept; if (!kept) { moreM.reserve(16 * 32); moreM.clear(); } M = moreM.data(); IC = moreC.data(); }
-    for (auto& e : extras) if (e.what == path) { // the game's own model once more, somewhere else
+    for (auto& e : extras) if (!e.what.empty() && e.what == path) { // the game's own model once more, somewhere else
       if (moreM.empty() && count) { moreM.assign(M, M + count * 16); if (IC) moreC.assign(IC, IC + count * 3); else moreC.assign(count * 3, 1.f); }
       float c = cosf(e.turn), q = sinf(e.turn), a = height(e.x + q * 1.5f, e.z + c * 1.5f), b = height(e.x - q * 1.5f, e.z - c * 1.5f), sl = (a - b) / 3, k = 1 / std::sqrt(1 + sl * sl);
       for (float v : {c, 0.f, -q, 0.f, -q * sl * k, k, -c * sl * k, 0.f, q * k, sl * k, c * k, 0.f, e.x, (a + b) / 2, e.z, 1.f}) moreM.push_back(v);
@@ -315,7 +315,8 @@ int main(int argc, char** argv) {
       std::map<std::pair<uint64_t, uint64_t>, std::pair<int, size_t>> edge;
       for (size_t t = 0; t < tris; t++) { if (away(q.point(pos(I[t * 3]))) > MID * 1.3f) continue; for (size_t e = 0; e < 3; e++) { uint64_t a = id(q.point(pos(I[t * 3 + e]))), b = id(q.point(pos(I[t * 3 + (e + 1) % 3]))); if (a == b) continue; auto& x = edge[{std::min(a, b), std::max(a, b)}]; x.first++; x.second = t * 3 + e; } }
       for (auto& [k, x] : edge) if (x.first == 1) { size_t t = x.second / 3 * 3, e = x.second % 3; V3 a = q.point(pos(I[t + e])), b = q.point(pos(I[t + (e + 1) % 3])), c = q.point(pos(I[t + (e + 2) % 3])); V3 n = cross(b - a, V3{0, 1, 0}); if (dot(n, c - a) > 0) std::swap(a, b);
-        V3 dn{0, -.32f, 0}; world.quad(a + dn, b + dn, b, a, {1, 1, 1}, mt); }
+        // Where one sheet ends just above another, a short slope instead of a step.
+        V3 out = norm(V3{b.z - a.z, 0, a.x - b.x}); if (dot(out, c - a) > 0) out = out * -1.f; V3 sl = out * .3f + V3{0, -.1f, 0}, dn = sl + V3{0, -.22f, 0}; world.quad(a + sl, b + sl, b, a, {1, 1, 1}, mt); world.quad(a + dn, b + dn, b + sl, a + sl, {1, 1, 1}, mt); }
     }
   }
 
@@ -345,7 +346,7 @@ int main(int argc, char** argv) {
       const float* q = M + i * 16; int sp = std::clamp(int(K[i * 2]), 0, 2); uint32_t h = uint32_t(K[i * 2 + 1] * 65535) * 2654435761u; int v = int(h >> 20) % VAR;
       Instance x; for (int r = 0; r < 3; r++) for (int c = 0; c < 4; c++) x.m[r * 4 + c] = q[c * 4 + r]; x.seed = h; float g = float(h >> 8 & 255) / 255; x.tint = pack8({.8f + .2f * g, .86f + .14f * float(h >> 16 & 255) / 255, .8f}); 
       if (winter && sp == 0 && along(q[12], q[14]) < 27) { // the trees along the street wear lights; for what they give to the ground, each is one large faint lamp
-        lit[size_t(v)].push_back(x); strung++; s.lights.push_back({{q[12], q[13] + 4.8f, q[14]}, 1.f, {11, 6.4f, 2.6f}, 0, {0, -1, 0}}); continue; }
+        lit[size_t(v)].push_back(x); strung++; s.lights.push_back({{q[12], q[13] + 5.4f, q[14]}, 2.6f, {1.1f, .63f, .25f}, -1, {0, -1, 0}}); continue; }
       (away({q[12], 0, q[14]}) < MID ? in : low)[size_t(sp * VAR + v)].push_back(x);
     }
     for (int k = 0; k < 3 * VAR; k++) for (int far = 0; far < 2; far++) { auto& list = far ? low[size_t(k)] : in[size_t(k)]; if (list.empty()) continue; Geo o; tree(o, mats, k / VAR, uint32_t(k % VAR) * 77 + 5, far ? .22f : 1.f, winter); report["trees"] += o.tris() * list.size(); many.push_back({std::move(o), std::move(list)}); }

@@ -278,7 +278,7 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
       if (rand2().x < F) { d = reflect(d, s.n); } else { T *= mix(vec3f(1.0), s.albedo, 0.35); }
       o = offset(s, d); continue;
     }
-    out.L += T * s.emit * G.lightScale;
+    out.L += T * s.emit * G.lightScale * select(1.0, 11.0 * luma(s.albedo), s.kind == M_OPAQUE && materials[s.mat].extra == 0.0); // light on bark, from its own small lamps
     let l = lobes(s, v);
     let c = T * direct(s, l, v);
     out.L += select(min(c, vec3f(G.clampAt)), c, bounce == 0u);

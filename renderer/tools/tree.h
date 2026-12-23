@@ -32,7 +32,7 @@ inline void tree(Geo& g, Mats& M, int species, uint32_t seed, float amount, bool
   }
   for (size_t k = t.size(); k-- > 0;) { if (t[k].w == 0) t[k].w = 1; if (t[k].up >= 0) t[size_t(t[k].up)].w += t[k].w; }
   float thick = birch ? .15f : .21f, total = t[0].w; auto rad = [&](const Node& n) { return std::max(.004f, thick * std::pow(n.w / total, .47f)); };
-  uint16_t bark = birch ? M("birch bark", {.rough = .7f, .layer = M.layer("plaster_old"), .scale = 1 / .9f, .flags = F_UV | F_TANGENT}) : M("trunk", {.rough = .95f, .layer = M.layer("bark"), .scale = 1 / .9f, .bump = 1.6f, .flags = F_UV | F_TANGENT}), leaf = M(birch ? "birch leaves" : "leaves", {.rough = .5f, .kind = M_LEAF});
+  uint16_t bark = birch ? M("birch bark", {.rough = .7f, .layer = M.layer("plaster_old"), .scale = 1 / .9f, .flags = F_UV | F_TANGENT}) : M(lights ? "trunk with lights" : "trunk", {.rough = .95f, .emit = {lights ? .03f : 0.f, lights ? .0175f : 0.f, lights ? .007f : 0.f}, .layer = M.layer("bark"), .scale = 1 / .9f, .bump = 1.6f, .flags = F_UV | F_TANGENT}) /* what its own small lamps give it, which are not in the list of lamps */, leaf = M(birch ? "birch leaves" : "leaves", {.rough = .5f, .kind = M_LEAF});
   std::vector<int> kids(t.size(), 0); for (auto& n : t) if (n.up >= 0) kids[size_t(n.up)]++;
   // Limbs: from every fork the thickest branch goes on, the others start a limb of their own inside it.
   std::vector<int> next(t.size(), -1); for (size_t k = 1; k < t.size(); k++) { int& n = next[size_t(t[k].up)]; if (n < 0 || t[k].w > t[size_t(n)].w) n = int(k); }
