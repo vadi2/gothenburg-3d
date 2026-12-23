@@ -11,11 +11,12 @@ import { rng } from '../core/geo.js';
 
 const WHITE = '#e4e5e0', BLUE = '#275a92', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
 const INSIDE = '#d8cfb4', WINDSCREEN = '#1b242d', LAMP = '#fffbe6', TAIL = '#d42a20', YELLOW = '#e3b32c', AMBER = '#c8691a';
-const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#27466f', FABRIC2 = '#335a8c', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#8b9196', WEB = '#3a3230', SPRING = '#4c5054';
+const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#27466f', FABRIC2 = '#335a8c', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#8b9196', WEB = '#3a3230', SPRING = '#4c5054';
 const FLOOR_Y = 0.75, CEILING_Y = 2.72, SILL_Y = 1.5, HEAD_Y = 2.455;
 const CAB_DOORS = [-2.6, 1.4], MID_DOORS = [-2.4, 2.4];
 const CAB_Z = 3.5; // the driver's cab begins here
 const NOSE_CURVE = 0.3, ROUND = 8; // how far the corners of the nose lie back (m), and the strips that make the curve
+const NOSE_LEAN = 0.22; // how far the lamps tip down with the front they sit in
 const SEAT_UP = 0.44, SEAT_X = [0.99, 0.52], ROW = 0.82;
 
 /** All geometry, as { body, detail, glass, interior: [front, middle, rear], spots: [[{x, z, yaw, stand}]], floor }. */
@@ -149,7 +150,7 @@ export function tramModel(THREE) {
   ];
   const nose = (lamp) => [
     slab([[CAB_Z, 0.3], [4.8, 0.3], [4.9, FLOOR_Y], [CAB_Z, FLOOR_Y]], 2.64, BLUE, ROUND), ...roof(CAB_Z, 4.1, 1),
-    slab([[4.3, FLOOR_Y], [4.9, FLOOR_Y], [5, 1.15], [4.88, 1.32], [4.3, 1.32]], 2.64, BLUE, ROUND),
+    slab([[4.3, FLOOR_Y], [4.9, FLOOR_Y], [4.955, 0.93], [4.98, 1.07], [4.968, 1.18], [4.93, 1.26], [4.87, 1.32], [4.3, 1.32]], 2.64, BLUE, ROUND),
     slab([[4.3, 1.32], [4.87, 1.32], [4.75, 1.45], [4.3, 1.45]], 2.6, WHITE, ROUND),
     // Cab sides, from the first door pillar to the windscreen.
     ...[-1, 1].flatMap((s) => [
@@ -157,13 +158,16 @@ export function tramModel(THREE) {
       slab([[3.5, FLOOR_Y], [4.4, FLOOR_Y], [4.4, 1.32], [3.5, 1.32]], 0.15, BLUE).translate(s * 1.245, 0, 0),
     ]),
     screen(WINDSCREEN),
-    // Front: a round lamp and an indicator on each side in a dark housing, coupler cover, bumper, wiper and mirrors.
+    // Front: on each side a dark glossy panel that follows the nose, with a light strip along its top, a projector lamp and an
+    // indicator; coupler cover, bumper, wiper and mirrors.
     ...[-1, 1].flatMap((s) => [
-      box(0.28, 0.21, 0.1, s * 0.84, 0.96, 4.925, RUBBER), lens(0.108, s * 0.98, 0.96, 5.0, lamp),
+      slab([[4.85, 0.82], [4.936, 0.82], [4.97, 0.93], [4.994, 1.065], [4.85, 1.085]], 0.72, PANEL, 5).translate(s * 0.9, 0, 0),
+      slab([[4.9, 1.032], [4.996, 1.032], [5.0, 1.054], [4.9, 1.054]], 0.66, lamp, 5).translate(s * 0.9, 0, 0),
+      lens(0.062, 0, 0, 0.012, lamp).rotateX(NOSE_LEAN).translate(s * 0.98, 0.925, 4.976),
       ...fine([
-        disc(0.155, 0.1, s * 0.98, 0.96, 4.93, RUBBER), disc(0.105, 0.1, s * 0.7, 0.96, 4.94, RUBBER), disc(0.128, 0.03, s * 0.98, 0.96, 4.985, STEEL),
-        disc(0.08, 0.03, s * 0.7, 0.96, 4.995, STEEL), lens(0.068, s * 0.7, 0.96, 5.01, AMBER),
-      ]),
+        disc(0.084, 0.02, 0, 0, 0, STEEL), disc(0.074, 0.022, 0, 0, 0, RUBBER),
+      ].map((g) => g.rotateX(NOSE_LEAN).translate(s * 0.98, 0.925, 4.976))),
+      ...fine([disc(0.058, 0.02, 0, 0, 0, STEEL), lens(0.05, 0, 0, 0.01, AMBER)].map((g) => g.rotateX(NOSE_LEAN).translate(s * 0.74, 0.925, 4.976))),
     ]),
     slab([[4.6, 0.34], [4.9, 0.34], [4.96, 0.38], [4.97, 0.5], [4.91, 0.54], [4.6, 0.54]], 2.68, RUBBER, ROUND),
     slab([[4.8, 0.56], [4.9, 0.56], [4.935, 0.8], [4.8, 0.8]], 0.74, RUBBER, 4),
