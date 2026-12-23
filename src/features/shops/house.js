@@ -6,7 +6,7 @@ import { orient, signedArea } from '../../buildings/shapes.js';
 import { BAY, LANDSHOVDING, STONE, WOOD } from '../../buildings/styles.js';
 import { SIGN_ASPECT, STRIPES } from './atlas.js';
 
-const LOW = 14, KEPT = 0.55;                     // metres; of the taller stone houses this share keeps its wall too, the rest have proper shopfronts
+const LOW = 14, KEPT = 0.55;                     // metres; of the taller stone houses this share keeps its wall too, for the rest see claddingOf
 const CLAD = 0.7, CLADDING = ['#d3ccbe', '#a6a7a6', '#b79a89', '#c4b8a3', '#858482', '#b9b7b2']; // pale limestone, grey and red granite
 const TRIM = ['#d8d2c3', '#cfc6b2', '#4a3b2f', '#2f4438', '#5a2a27', '#33383a', '#6d5a43', '#dedbd2'];
 export const CANVAS = ['#24382d', '#4f1f22', '#1f2022', '#5a5347', '#2b3440']; // plain awnings, faded dark cloth
