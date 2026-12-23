@@ -231,9 +231,7 @@ function quad(tiles, a, b, half, lift, kind, H) {
 
 /** One material for all these surfaces; the pattern fades to its average colour where it gets finer than a pixel. */
 function bedMaterial(ctx, photo) {
-  const { THREE } = ctx, m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide,
-    // On a bridge the bed lies closer to the deck than the depth buffer can tell apart from 300 m on: the pale deck came through in dots.
-    polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -2 });
+  const { THREE } = ctx, m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   // Gone by the distance at which core/perf.js hides the tile, so that it does not appear in one go.
   const fade = partly(ctx, m, `1.0 - smoothstep(${REACH - 200}.0, ${REACH}.0, length(vViewPosition))`);
   m.onBeforeCompile = (s) => {
