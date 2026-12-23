@@ -41,6 +41,8 @@ function* build(ctx, photo) {
   let segments = null;
   ctx.load('roads').then((d) => { segments = d.segments; });
   while (!segments) yield true;
+  // The railings leave gaps for shelters, bins and lamps, so those have to be there first.
+  while (ctx.streetDetails && !(ctx.streetDetails.done && ctx.postsIndexed)) yield true;
 
   // Only streets and rails near a stop matter.
   const stops = [], near = new Set(), cell = (v) => Math.floor(v / 60);

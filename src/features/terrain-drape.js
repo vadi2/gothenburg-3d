@@ -2,6 +2,7 @@
 // The fitting itself is in core/drape.js.
 import { drape } from '../core/drape.js';
 import { heightField } from '../core/height-field.js';
+import { Cutter, lowWater } from '../core/low-water.js';
 import { groundSurface } from './terrain.js';
 
 // Streets come from roads.js as centre lines, and become triangles here. Rails lie only 4 cm above the asphalt; a bit
@@ -44,7 +45,13 @@ export default {
     const large = [];
     for (const [mesh, lift, tol] of jobs) {
       const job = { ...corners(mesh.geometry), lawns: mesh.name === 'landuse', lift, tol };
-      if (triangles(job) < SMALL) finish(mesh, drape(job, terrain));
+      if (mesh.name === 'landuse') job.cut = terrain.water;
+      else if (!job.ribbons && !street(mesh) && mesh !== ctx.water?.mesh) Object.assign(job, aboveLow(job, terrain.water));
+      if (triangles(job) < SMALL) {
+        const made = drape(job, terrain);
+        if (mesh === ctx.water?.mesh) lower(made, terrain);
+        finish(mesh, made);
+      }
       else large.push({ mesh, job });
       if (mesh.name === 'landuse') {
         // Parks, lawns and pitches overlap at the same height. Let the later one win, as on the flat
@@ -60,6 +67,20 @@ export default {
     if (large.length) ctx.background('terrain-drape', drapeInWorkers(large, terrain, finish));
   },
 };
+
+const street = (mesh) => !!(STREETS[mesh.name] || STREETS[mesh.parent?.name]);
+
+/** The river, the canals and the moat lie lower than the ground that the rest is laid on. */
+function lower({ position: p, color: c }, terrain) {
+  for (let i = 0; i < p.length; i += 3) if (c[i + 2] > 0.5) p[i + 1] = lowWater(terrain.heightAt(p[i], p[i + 2]));
+}
+
+/** Streams are drawn along their middle, on into the river they join: leave out the triangles over it. */
+function aboveLow({ position: p, color: c }, water) {
+  const cut = new Cutter(water), out = [], colours = [];
+  for (let i = 0; i < p.length; i += 9) if (!cut.wet((p[i] + p[i + 3] + p[i + 6]) / 3, (p[i + 2] + p[i + 5] + p[i + 8]) / 3)) for (let k = i; k < i + 9; k++) { out.push(p[k]); if (c) colours.push(c[k]); }
+  return { position: Float32Array.from(out), color: c && Float32Array.from(colours) };
+}
 
 /** Shares the layers out over a few workers. What a worker does not deliver is made here instead. */
 async function drapeInWorkers(layers, { cols, rows, cell, x0, z0, h, pavedMap }, finish) {
