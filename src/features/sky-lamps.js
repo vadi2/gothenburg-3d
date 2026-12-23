@@ -145,7 +145,8 @@ function addNearbyLights(THREE, ctx, group) {
       l.intensity = c ? CANDELA * low * ctx.sky.lamps * Math.min(1, Math.max(0, limit - c.d) / 6) : 0;
       if (c) { // a metre further out than the head, away from the pole, or its top would burn out to white
         const a = ctx.lampDirs[c.i / 3];
-        l.position.set(heads[c.i] + Math.sin(a), heads[c.i + 1] - 0.55, heads[c.i + 2] + Math.cos(a));
+        if (ctx.lampsRound?.has(c.i / 3)) l.position.set(heads[c.i], heads[c.i + 1] + 0.5, heads[c.i + 2]); // a globe: right above its pole, all of which stays dim
+        else l.position.set(heads[c.i] + Math.sin(a), heads[c.i + 1] - 0.55, heads[c.i + 2] + Math.cos(a));
       }
     });
   });
