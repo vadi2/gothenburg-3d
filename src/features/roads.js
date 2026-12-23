@@ -1,5 +1,6 @@
 // Streets, footways, cycleways and tram/rail tracks as flat ribbons.
 import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
+import { packRibbons } from '../core/ribbons.js';
 import { ROAD_WIDTH, roadWidth } from '../core/road-width.js';
 import { settStreet, squareRed, STONE_RED } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
@@ -63,7 +64,10 @@ export default {
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     for (const [name, items] of [['roads', roads], ['paths', paths], ['rails', rails]]) {
-      const m = new THREE.Mesh(buildRibbons(items, ctx.groundAt ?? ctx.heightAt), mat);
+      // On hills, terrain-drape.js makes the triangles, in a worker: here they would only be thrown away again.
+      const g = ctx.terrain ? new THREE.BufferGeometry() : buildRibbons(items, ctx.heightAt);
+      if (ctx.terrain) g.userData.ribbons = packRibbons(items);
+      const m = new THREE.Mesh(g, mat);
       m.receiveShadow = true;
       m.name = name;
       ctx.scene.add(m);
