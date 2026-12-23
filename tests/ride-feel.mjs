@@ -180,13 +180,30 @@ try {
         return Math.max(0, Math.round((y - ctx.groundAt(x, z)) * 10) / 10);
       });
     });
+    // Footbridges end on the ground or at another deck of about their height, not in the air above the street they lead to.
+    // The ten left are mostly gangways for the ferries and walkways between buildings.
+    below.loose = await street.evaluate(() => {
+      const { ctx } = window.__game, WALK = ['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway'];
+      const cells = new Map(), key = (x, z) => Math.floor(x / 8) * 1e5 + Math.floor(z / 8);
+      for (const d of ctx.bridges.list) for (const q of d.pts) { const k = key(q.x, q.z); (cells.get(k) ?? cells.set(k, []).get(k)).push([q, d]); }
+      const out = [];
+      for (const d of ctx.bridges.list) if (d.land && WALK.includes(d.cls)) for (const q of [d.pts[0], d.pts[d.pts.length - 1]]) {
+        if (q.y - ctx.groundAt(q.x, q.z) < 1.5) continue;
+        let held = false;
+        for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) held ||= (cells.get(key(q.x + i, q.z + j)) ?? []).some(([o, e]) => e !== d && Math.abs(o.y - q.y) < 1 && Math.hypot(o.x - q.x, o.z - q.z) < 8);
+        if (!held) out.push(`${Math.round(q.x)},${Math.round(q.z)}`);
+      }
+      return out;
+    });
     // Up and down the ways to Hisingsbron, as the map draws them: a cycle path and stairs from the quay, and on the north
     // side stairs that leave the bridge's footpath halfway along it. And the stairs of a footbridge at Gustaf Dalénsgatan,
-    // which have to reach the ground at their foot, where the pavement of the street begins.
+    // which have to reach the ground at their foot, where the pavement of the street begins. And the footpath of
+    // Sankt Sigfridsgatan, which a long walking route on the map belongs to.
     below.ramps = await street.evaluate(() => {
       const { ctx, player: p } = window.__game;
       const ways = [[[-88, -920], [-64, -936], [-50, -952], [-36, -962], [-29, -967], [-14, -976]], [[-27, -971], [-34, -966], [-38, -962], [-39, -955], [-30, -961], [-26, -964]], [[-376.5, -1448.8], [-373.2, -1447.7], [-358.4, -1442.8]],
-        [[-1303, -1446.2], [-1311.7, -1446], [-1315.9, -1446.7], [-1322.6, -1450], [-1321.1, -1453.8], [-1317.9, -1460.2]]];
+        [[-1303, -1446.2], [-1311.7, -1446], [-1315.9, -1446.7], [-1322.6, -1450], [-1321.1, -1453.8], [-1317.9, -1460.2]],
+        [[2171.2, 2108.3], [2178.5, 2105.1], [2184.6, 2099.1], [2193, 2087.4], [2200.9, 2075.8], [2209.7, 2062.4]]];
       return ways.flatMap((way) => [way, [...way].reverse()]).map((way) => {
         const [a, b] = way, top = !ways.includes(way), end = way[way.length - 1];
         const deck = ctx.bridges.list.reduce((y, d) => d.pts.reduce((m, q) => (Math.hypot(q.x - a[0], q.z - a[1]) < 1.5 ? Math.max(m, q.y) : m), y), ctx.groundAt(...a));
@@ -493,7 +510,8 @@ try {
     const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
     check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20°`);
     check('road bridges pass over the rails below', below.over.every((y) => y > 5.5), `${below.over.join(', ')} m up`);
-    check('ramps and stairs lead up to Hisingsbron and a footbridge, and down again', below.ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
+    check('footbridges do not end in the air', below.loose.length <= 10, `${below.loose.length}: ${below.loose.join(' ')}`);
+    check('ramps and stairs lead up to Hisingsbron, a footbridge and Sankt Sigfridsgatan, and down again', below.ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
     check('Älvsborgsbron carries you high over the river', below.high.every((r) => r.metres > r.of - 10 && r.top > 40 && r.steep < 0.15), JSON.stringify(below.high));
     check('street furniture is solid', Object.values(posts).every((r) => r.rides > 5 && r.met > r.rides * 0.8) && sum('through') === 0, `${sum('through')} of ${sum('rides')} rides went through; ${Object.entries(posts).map(([k, r]) => `${k} ${r.met}/${r.rides}`).join(', ')}`);
     check('street furniture rarely stops the bike', sum('stopped') < sum('rides') * 0.15, `${sum('stopped')} of ${sum('rides')} rides: ${Object.entries(posts).filter(([, r]) => r.stopped).map(([k, r]) => `${k} ${r.stopped}`).join(', ')}`);
