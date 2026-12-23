@@ -18,6 +18,9 @@ const WHITE = '#ece8df', RED = '#b32a25';
 /** Glass colours mirror the sky (g = how strongly), and `lit` is the share of panes with a light on at night. */
 const glass = (hex, g = 1, lit = 0.35) => ({ hex, g, lit });
 const GLASS = glass('#3f5a68'), FOYER = glass('#6b8590', 1, 0.95), HALL = glass('#3f5a68', 1, 0.8), LAMP = glass('#f3efe2', 0.05, 1.2);
+const ONE_HALL = glass('#3f5a68', 1, 1.01); // all panes look into the same lit space
+// Feskekôrka: centre and turn on the map, half length and width, heights of eaves and ridge, bays along the walls.
+const FISH = { E: -535.1, N: -689.7, A: Math.atan2(-9.1, 39.1), L: 19.6, W: 8.35, EAVE: 4.8, RIDGE: 16.5, BAYS: 9 };
 
 /** Where shelters are rebuilt: [east, north, radius] around Stenpiren and Lilla Bommen. */
 const SHELTERS = [[-555, -145, 60], [-90, 430, 120]];
@@ -194,6 +197,84 @@ const ROOM = /* glsl */`
       }
     }
     return vec4(c, light * (0.6 + 0.4 * own));
+  }
+  // Feskekôrka is one open hall up to the roof: timber trusses, a counter with ice along each side, hanging lamps.
+  // o = where the eye's ray meets the pane, v = its direction; x along the hall, y up, z across.
+  float lrHangs(vec3 lamp, vec3 o, vec3 v, float d) {
+    vec3 to = lamp - o;
+    return dot(to, v) > d || dot(to, v) < 0.0 ? 0.0 : 1.0 - smoothstep(0.17, 0.21, length(cross(to, v)));
+  }
+  vec4 lrHall(vec3 o, vec3 v, float lamps) {
+    const float L = ${(FISH.L - 0.4).toFixed(2)}, W = ${(FISH.W - 0.4).toFixed(2)}, TOP = ${(FISH.RIDGE - 0.4).toFixed(2)}, FLOOR = 0.5;
+    const float K = ${((FISH.RIDGE - FISH.EAVE) / FISH.W).toFixed(4)}, BAY = ${(2 * FISH.L / FISH.BAYS).toFixed(4)}, FIRST = ${(-FISH.L).toFixed(2)};
+    vec3 way = vec3(v.x < 0.0 ? -1.0 : 1.0, v.y < 0.0 ? -1.0 : 1.0, v.z < 0.0 ? -1.0 : 1.0), per = 1.0 / max(abs(v), 1e-4);
+    float ends = (L - way.x * o.x) * per.x, sides = (W - way.z * o.z) * per.z, ground = v.y < 0.0 ? (o.y - FLOOR) * per.y : 1e4, roof = 1e4;
+    vec2 rise = v.y + K * v.z * vec2(1.0, -1.0), room = TOP - o.y - K * o.z * vec2(1.0, -1.0);
+    // A dormer's pane stands outside the roof plane: looking up from there meets the dormer's own ceiling.
+    if (rise.x > 1e-4) roof = max(room.x / rise.x, 0.7);
+    if (rise.y > 1e-4) roof = min(roof, max(room.y / rise.y, 0.7));
+    float d = max(min(min(ends, sides), min(ground, roof)), 0.0), light = 0.8;
+    vec3 at = o + v * d, c;
+    vec3 outside = mix(vec3(2.0, 2.3, 2.6), vec3(0.03, 0.04, 0.07), uNight);
+    if (d == ground) {
+      c = vec3(0.34, 0.33, 0.31) * (0.9 + 0.2 * lrHash(floor(at.xz / 0.6) + 40.0));
+      light *= 0.55 + 0.45 * smoothstep(0.0, 0.9, abs(abs(at.z) - 3.4) - 0.7);
+    } else if (d == roof) c = vec3(0.27, 0.17, 0.09) * (0.85 + 0.3 * lrHash(vec2(floor(at.y / 0.22), at.z < 0.0 ? 1.0 : 2.0)));
+    else {
+      c = vec3(0.58, 0.54, 0.45);
+      vec2 w = d == sides ? vec2((fract((at.x - FIRST) / BAY) - 0.5) * BAY, at.y) : vec2(at.z, (at.y - 5.7) * 0.42 + 1.25);
+      float half_ = d == sides ? 0.8 : 1.9;
+      if (w.y > 1.25 && w.y < 3.9 && abs(w.x) < half_ * min(1.0, sqrt(max(3.9 - w.y, 0.0) / 1.2)) && abs(w.x) > 0.04) c = outside / light;
+      light *= 0.7 + 0.3 * smoothstep(0.0, 1.2, at.y - FLOOR);
+    }
+    // Counters: two long boxes with a gap at every truss.
+    for (int i = 0; i < 2; i++) {
+      vec3 mid = vec3(0.0, FLOOR + 0.5, i == 0 ? 3.4 : -3.4), size = vec3(15.0, 0.5, 0.7);
+      vec3 a = (mid - o - way * size) * per * way, b = (mid - o + way * size) * per * way;
+      float enter = max(a.x, max(a.y, a.z)), leave = min(b.x, min(b.y, b.z));
+      if (enter > leave || enter < 0.0 || enter > d) continue;
+      vec3 p = o + v * enter;
+      float stall = floor((p.x - FIRST) / BAY), h = lrHash(vec2(stall, float(i) + 7.0));
+      if (enter == a.y) {
+        vec2 dish = floor(p.xz / vec2(0.62, 0.45));
+        float e = lrHash(dish + 3.0);
+        vec2 edge = abs(fract(p.xz / vec2(0.62, 0.45)) - 0.5);
+        c = e < 0.35 || max(edge.x, edge.y) > 0.39 ? vec3(0.62, 0.66, 0.68) : e < 0.6 ? vec3(0.55, 0.24, 0.15) : e < 0.8 ? vec3(0.36, 0.42, 0.46) : vec3(0.52, 0.47, 0.20);
+        light = 1.0;
+      } else {
+        c = h < 0.4 ? vec3(0.50, 0.52, 0.50) : h < 0.7 ? vec3(0.10, 0.20, 0.26) : vec3(0.30, 0.18, 0.09);
+        light = 0.45 + 0.4 * smoothstep(FLOOR, FLOOR + 1.0, p.y);
+      }
+      if (fract((p.x - FIRST) / BAY + 0.06) < 0.12) c *= 0.3;
+      d = enter; at = p;
+    }
+    // Trusses across the hall, nearest first; behind them everything is hidden.
+    float glare = 0.0, n = way.x > 0.0 ? ceil((o.x - FIRST) / BAY) : floor((o.x - FIRST) / BAY);
+    for (int i = 0; i < 10; i++) {
+      float x = FIRST + (n + way.x * float(i)) * BAY, z = (x - o.x) * v.x * per.x * per.x;
+      if (z > d) break;
+      if (abs(x) > L) continue; // the end walls themselves
+      vec3 p = o + v * z;
+      glare = max(glare, max(lrHangs(vec3(x, 4.3, 3.4), o, v, d), lrHangs(vec3(x, 4.3, -3.4), o, v, d)));
+      float under = TOP - K * abs(p.z) - p.y;
+      if (under > 0.0 && (under < 0.5 || abs(p.y - 6.4) < 0.15 || abs(p.y - 10.6) < 0.12 || abs(p.z) < 0.11 && p.y > 6.4)) {
+        c = vec3(0.17, 0.10, 0.055); light = 0.85; d = z; at = p;
+        break;
+      }
+    }
+    // The same lamps seen from the side, where the ray passes their rows.
+    for (int i = 0; i < 2; i++) {
+      float row = i == 0 ? 3.4 : -3.4, z = (row - o.z) * v.z * per.z * per.z;
+      if (z < 0.0 || z > d) continue;
+      vec3 p = o + v * z;
+      float x = FIRST + floor((p.x - FIRST) / BAY + 0.5) * BAY;
+      glare = max(glare, lrHangs(vec3(x, 4.3, row), o, v, d));
+      if (abs(p.x - x) < 0.012 && p.y > 4.3 && p.y < 6.4) c *= 0.5;
+    }
+    // Light falls off from the nearest lamp; by day the windows fill the hall more evenly.
+    vec3 reach = at - vec3(clamp(FIRST + floor((at.x - FIRST) / BAY + 0.5) * BAY, -15.3, 15.3), 4.3, at.z < 0.0 ? -3.4 : 3.4);
+    light *= mix(1.0, 0.16 + 1.0 / (1.0 + 0.16 * dot(reach, reach)), 0.35 + 0.65 * uNight);
+    return vec4(mix(c, vec3(0.6), glare), mix(light, 0.55 + lamps, glare));
   }`;
 
 function surfaceMaterial(ctx) {
@@ -274,7 +355,14 @@ function surfaceMaterial(ctx) {
           if (near > 0.0) {
             vec3 T = normalize(vec3(-N.z, 0.0, N.x));
             into = max(into, 0.12);
-            vec4 room = lrRoom(vec2(dot(vWorldP, T), vUp), vec2(dot(V, T), V.y) / into, 1.0 + 4.0 * uNight);
+            float lamps = 1.0 + 4.0 * uNight;
+            vec2 from = vWorldP.xz - vec2(${FISH.E.toFixed(1)}, ${(-FISH.N).toFixed(1)});
+            const mat2 turn = mat2(${[Math.cos(FISH.A), -Math.sin(FISH.A), -Math.sin(FISH.A), -Math.cos(FISH.A)].map((x) => x.toFixed(6)).join(', ')});
+            vec4 room;
+            if (dot(from, from) < 576.0) {
+              vec2 o = turn * from, v = turn * V.xz;
+              room = lrHall(vec3(o.x, vUp, o.y), vec3(v.x, V.y, v.y), lamps);
+            } else room = lrRoom(vec2(dot(vWorldP, T), vUp), vec2(dot(V, T), V.y) / into, lamps);
             float clear = 1.0 - 0.8 * pow(1.0 - into, 3.0);
             diffuseColor.rgb *= 1.0 - 0.8 * near;
             vec3 lit = room.rgb * room.a * clear * ((1.0 - uNight) * vec3(0.17, 0.16, 0.145) + vec3(1.8, 1.32, 0.86) * vGlass.y * uNight);
@@ -673,9 +761,8 @@ function viking(s) {
  * re-established in the 2024 restoration. Bay count, ornament and roof height are estimates.
  */
 function feskekorka(s, ring, ground) {
-  const E = -535.1, N = -689.7, A = Math.atan2(-9.1, 39.1);
+  const { E, N, A, L, W, EAVE, RIDGE, BAYS } = FISH;
   s.at(E, N, A);
-  const L = 19.6, W = 8.35, EAVE = 4.8, RIDGE = 16.5;
   const BRICK = '#dcc48f', BAND = '#c4a566', TRIM = '#f0e4c4', DOOR = '#6b4630', IRON = '#2f3437', STONE = '#8f8a80', COPPER = '#5d6a68';
   s.finish([IRON, DOOR], 0.5); s.finish([COPPER], 0.55);
   const world = ([u, v]) => [E + u * Math.cos(A) - v * Math.sin(A), N + u * Math.sin(A) + v * Math.cos(A)];
@@ -720,10 +807,10 @@ function feskekorka(s, ring, ground) {
     }
     s.beam([e - d * 0.1, 0, RIDGE], [e - d * 0.1, 0, RIDGE + 2.6], 0.24, 0.05, TRIM, 6);
     s.beam([e - d * 0.1, -0.5, RIDGE + 1.7], [e - d * 0.1, 0.5, RIDGE + 1.7], 0.09, 0.09, TRIM, 4);
-    s.lancetU(e, d, 0, 5.7, 12, 2.15, HALL, TRIM, 4);
-    for (const v of [-4.6, 4.6]) s.lancetU(e, d, v, 4.7, 8, 0.85, HALL, TRIM, 2);
+    s.lancetU(e, d, 0, 5.7, 12, 2.15, ONE_HALL, TRIM, 4);
+    for (const v of [-4.6, 4.6]) s.lancetU(e, d, v, 4.7, 8, 0.85, ONE_HALL, TRIM, 2);
     s.lancetU(e, d, 0, 12.9, 14.2, 0.35, IRON, TRIM);
-    for (const v of [-5, 5]) s.lancetU(e, d, v, 1.4, 3.7, 0.75, HALL, TRIM, 2);
+    for (const v of [-5, 5]) s.lancetU(e, d, v, 1.4, 3.7, 0.75, ONE_HALL, TRIM, 2);
     // Corner piers with pitched stone caps.
     for (const v of [-W, W]) {
       s.box(e - 0.55, e + 0.55, v - 0.55, v + 0.55, -1.5, 0.9, STONE);
@@ -746,17 +833,17 @@ function feskekorka(s, ring, ground) {
   }
   const doors = (put, h) => { // Arched double door: leaves, glazed upper panels, centre joint.
     put(0, h, 1.25, DOOR, TRIM, 0);
-    for (const q of [-1, 1]) { put.panel(q * 0.62, 0.42, 0.35, 1.15, '#7d5439'); put.panel(q * 0.6, 0.32, 1.4, h * 0.66, HALL); put.panel(q * 0.6, 0.02, 1.4, h * 0.66, DOOR); }
+    for (const q of [-1, 1]) { put.panel(q * 0.62, 0.42, 0.35, 1.15, '#7d5439'); put.panel(q * 0.6, 0.32, 1.4, h * 0.66, ONE_HALL); put.panel(q * 0.6, 0.02, 1.4, h * 0.66, DOOR); }
     put.panel(0, 0.025, 0.1, h * 0.9, IRON);
   };
   const face = (P3, lan) => Object.assign((v, h, w, c, t) => lan(0.1, h, w, c, t), {
-    panel: (x, w, y0, y1, c) => s.quad(...[[x - w, y0], [x + w, y0], [x + w, y1], [x - w, y1]].map(([a, h]) => P3(a, h, c === HALL ? 0 : 0.02)), c),
+    panel: (x, w, y0, y1, c) => s.quad(...[[x - w, y0], [x + w, y0], [x + w, y1], [x - w, y1]].map(([a, h]) => P3(a, h, c === ONE_HALL ? 0 : 0.02)), c),
   });
   doors(face((x, h, o) => [P + 0.15 + o, x, h], (a, h, w, c, t) => s.lancetU(P, 1, 0, a, h, w, c, t)), 3.5);
   doors(face((x, h, o) => [-L - 0.15 - o, -x, h], (a, h, w, c, t) => s.lancetU(-L, -1, 0, a, h, w, c, t)), 3.7);
   doors(face((x, h, o) => [x, -W - 0.15 - o, h], (a, h, w, c, t) => s.lancetV(0, -W, -1, a, h, w, c, t)), 3.9);
   // Long walls: buttresses, pointed windows and a gabled dormer in every other bay.
-  const BAYS = 9, bay = (2 * L) / BAYS;
+  const bay = (2 * L) / BAYS;
   for (const d of [-1, 1]) for (let i = 0; i < BAYS; i++) {
     const u = -L + (i + 0.5) * bay, V = (a, b) => [Math.min(d * a, d * b), Math.max(d * a, d * b)];
     if (i) {
@@ -768,13 +855,13 @@ function feskekorka(s, ring, ground) {
       s.tri([b - 0.34, d * (W + 0.42), 3.3], [b - 0.34, d * W, 3.3], [b - 0.34, d * W, 4.05], TRIM, true);
       s.tri([b + 0.34, d * (W + 0.42), 3.3], [b + 0.34, d * W, 3.3], [b + 0.34, d * W, 4.05], TRIM, true);
     }
-    if (d > 0 || i !== 4) s.lancetV(u, d * W, d, 1.25, 4.15, 0.9, HALL, TRIM, 2);
+    if (d > 0 || i !== 4) s.lancetV(u, d * W, d, 1.25, 4.15, 0.9, ONE_HALL, TRIM, 2);
     if (i % 2) {
       // Dormer: front wall at v = f, ridge running back into the roof.
       const f = 6.2, y0 = RIDGE - k * f, y1 = y0 + 1.5, y2 = y1 + 2.2, h = 1.35, back = (y) => (RIDGE - y) / k;
       const F = (x, y) => [u + x * -d, d * f, y];
       s.poly([F(-h, y0), F(h, y0), F(h, y1), F(0, y2), F(-h, y1)], BRICK);
-      s.lancetV(u, d * f, d, y0 + 0.35, y1 + 1.1, 0.68, HALL, TRIM, 2);
+      s.lancetV(u, d * f, d, y0 + 0.35, y1 + 1.1, 0.68, ONE_HALL, TRIM, 2);
       s.beam([u, d * (f + 0.25), y2], [u, d * (f + 0.25), y2 + 0.8], 0.09, 0.03, TRIM, 4);
       for (const q of [-1, 1]) {
         const a = [u + q * h, d * f, y0], b = [u + q * h, d * f, y1], c = [u + q * h, d * back(y1), y1];

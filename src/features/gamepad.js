@@ -1,10 +1,12 @@
 // Gamepad (standard layout, e.g. any Xbox- or PlayStation-style pad):
-//   Ride: left stick steers, right trigger pedals (analog), left trigger brakes, A sprints, X back to street, Y fly.
+//   Ride: left stick steers, right trigger pedals (analog), left trigger brakes, A sprints, X back to street, Y fly,
+//         right stick looks around.
 //   Fly:  left stick moves, right stick turns, triggers zoom, A lands.
 //   Both: the View (back) button shows or hides the list of buttons.
 // Like touch-controls.js it drives player.autopilot only while in use and never replaces somebody else's.
 
 const DEAD = 0.15;
+const LOOK = 2.6; // rad/s with the right stick all the way
 
 export default {
   name: 'gamepad',
@@ -42,8 +44,8 @@ export default {
 
       const mode = ctx.mode, now = pad.buttons.map((b) => b.pressed);
       const hit = (i) => now[i] && !was[i];
-      const x = axis(pad.axes[0]), y = axis(pad.axes[1]), rx = axis(pad.axes[2]), gas = value(pad, 7), brake = value(pad, 6);
-      const active = !!(x || y || rx || gas || brake || now.some(Boolean));
+      const x = axis(pad.axes[0]), y = axis(pad.axes[1]), rx = axis(pad.axes[2]), ry = axis(pad.axes[3]), gas = value(pad, 7), brake = value(pad, 6);
+      const active = !!(x || y || rx || ry || gas || brake || now.some(Boolean));
       if (active) ctx.pad = true;
       if (mode !== lastMode) { letGo(); lastMode = mode; lastBumps = player.bumps; }
 
@@ -58,6 +60,7 @@ export default {
           Object.assign(drive, { throttle, steer, boost });
           player.autopilot = throttle || steer ? drive : null;
         }
+        if (rx || ry) player.look.turn(-rx * LOOK * dt, ry * LOOK * 0.4 * dt);
         if (player.bumps > lastBumps) pad.vibrationActuator?.playEffect?.('dual-rumble', { duration: 120, strongMagnitude: 0.6, weakMagnitude: 0.3 })?.catch?.(() => {});
         lastBumps = player.bumps;
         if (hit(2)) player.spawnOnRoad(player.position.x, player.position.z, player.heading);

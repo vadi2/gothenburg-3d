@@ -85,18 +85,63 @@ function* placeLamps(ctx, flat, streets) {
 }
 
 const onFoot = (s) => s.level === 0 && s.cls !== 'steps' && s.width < 6;
-/** A lamp in the way on a footpath or cycleway: the nearest free place at its edge, on the same side if possible. */
-function offPath(ctx, streets, x, z) {
+/**
+ * Something in the way on a footpath or cycleway: the nearest free place at its edge, on the same side if possible.
+ * Where walls stand at both edges, as in front of a gateway, a few metres along the path.
+ */
+export function offPath(ctx, streets, x, z) {
   const r = ctx.nearestRoad(x, z, 3, onFoot);
   if (!r || r.dist > r.seg.width / 2 + 0.15) return null;
-  const side = (x - r.x) * Math.cos(r.dir) - (z - r.z) * Math.sin(r.dir) < 0 ? -1 : 1, edge = r.seg.width / 2 + 0.3;
-  for (const o of [edge * side, -edge * side]) {
-    const ex = r.x + Math.cos(r.dir) * o, ez = r.z - Math.sin(r.dir) * o;
+  const sin = Math.sin(r.dir), cos = Math.cos(r.dir);
+  const side = (x - r.x) * cos - (z - r.z) * sin < 0 ? -1 : 1, edge = r.seg.width / 2 + 0.3;
+  for (const a of [0, 1.5, -1.5, 3, -3, 4.5, -4.5]) for (const o of [edge * side, -edge * side]) {
+    const ex = r.x + cos * o + sin * a, ez = r.z - sin * o + cos * a;
     if (ctx.blockedAt(ex, ez) || streets.covering(ex, ez, M_ALL)) continue;
     const other = ctx.nearestRoad(ex, ez, 3, onFoot); // where paths meet, not into the next one
     if (!other || other.dist > other.seg.width / 2 + 0.15) return { x: ex, z: ez };
   }
   return null;
+}
+
+/**
+ * Bike racks (rows of 3 m) that stand across a footpath or cycleway move beside it, front towards the path.
+ * A rack for which there is no room there is left out: the path matters more.
+ */
+export function* racksOffPaths(ctx, streets, racks) {
+  const kept = [], waiting = [];
+  const fits = (x, z, rot, wall) => {
+    for (const u of [-1.6, -0.8, 0, 0.8, 1.6]) for (const v of [-0.75, 0, 0.75]) {
+      const px = x + Math.cos(rot) * u + Math.sin(rot) * v, pz = z - Math.sin(rot) * u + Math.cos(rot) * v;
+      if (wall && (ctx.blockedAt(px, pz) || streets.covering(px, pz, M_ALL))) return false;
+      const r = ctx.nearestRoad(px, pz, 3, onFoot);
+      if (r && r.dist < r.seg.width / 2) return false;
+    }
+    return true;
+  };
+  for (let i = 0; i < racks.length; i++) {
+    if (i % 20 === 19) yield;
+    const r = racks[i];
+    (fits(r.x, r.z, r.rot, false) ? kept : waiting).push(r);
+  }
+  const near = new Map(), key = (x, z) => `${Math.floor(x / 8)},${Math.floor(z / 8)}`;
+  const note = (r) => { const k = key(r.x, r.z); if (near.has(k)) near.get(k).push(r); else near.set(k, [r]); };
+  const taken = (x, z) => [-8, 0, 8].some((i) => [-8, 0, 8].some((j) => near.get(key(x + i, z + j))?.some((r) => Math.hypot(r.x - x, r.z - z) < 3.4)));
+  kept.forEach(note);
+  for (let i = 0; i < waiting.length; i++) {
+    if (i % 5 === 4) yield;
+    const it = waiting[i], r = ctx.nearestRoad(it.x, it.z, 5, onFoot);
+    if (!r) continue;
+    const sin = Math.sin(r.dir), cos = Math.cos(r.dir), side = (it.x - r.x) * cos - (it.z - r.z) * sin < 0 ? -1 : 1;
+    const o = r.seg.width / 2 + 0.95;
+    search: for (const a of [0, 1.8, -1.8, 3.6, -3.6, 5.4, -5.4, 7.2, -7.2]) for (const s of [side, -side]) {
+      const x = r.x + cos * o * s + sin * a, z = r.z - sin * o * s + cos * a, rot = Math.atan2(-cos * s, sin * s);
+      if (taken(x, z) || !fits(x, z, rot, true)) continue;
+      const moved = { ...it, x, z, rot };
+      kept.push(moved); note(moved);
+      break search;
+    }
+  }
+  return kept;
 }
 
 function* placeBenches(ctx, flat, streets) {
