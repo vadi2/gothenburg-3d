@@ -318,7 +318,7 @@ function* plant(mask, mapped, ctx, segments) {
   const lot = rng(2012);
   for (let i = 0; i < young.length; i += 2) {
     const x = young[i] / 10, z = -young[i + 1] / 10, s = 0.42 + lot() * 0.3, a = lot() * Math.PI * 2, tint = lot();
-    if (free(x, z, []) && !crowded(x, z, 3.2)) trees.push({ x, z, sp: noise(x / 40, z / 40) > 0.5 ? BIRCH : LINDEN, s, a, tint, wide: 1 });
+    if (free(x, z, []) && !crowded(x, z, 3.2)) trees.push({ x, z, sp: noise(x / 40, z / 40) > 0.5 ? BIRCH : LINDEN, s, sunk: 0, a, tint, wide: 1 });
   }
   return trees;
 }
