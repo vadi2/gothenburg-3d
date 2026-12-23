@@ -61,11 +61,16 @@ PEOPLE.forEach(([path, kind, umbrella], n) => {
   const cycle = clip(walk), hipsAt = (t) => { mixer.stopAllAction(); mixer.clipAction(cycle).reset().play(); mixer.setTime(Math.min(t, cycle.duration - 1e-4)); return root.getObjectByName('Bip01').position.clone(); };
   { const a = hipsAt(0); hipsAt.x0 = a.x; hipsAt.z0 = a.z; const b = hipsAt(cycle.duration); person.cycle = { seconds: cycle.duration, metres: a.distanceTo(b) / 100 }; }
   for (let k = 0; k < PHASES; k++) poses.push(['cycle', walk, k / PHASES]);
+  poses.push(['sit', CLIPS[kind].stand[0], 0.3]); // on a seat 44 cm high, hands in the lap
   for (const [what, name2, when] of poses) {
     mixer.stopAllAction(); const c = clip(name2); mixer.clipAction(c).reset().play(); mixer.setTime(c.duration * when);
     const hips = root.getObjectByName('Bip01'), ran = what === 'cycle' ? Math.hypot(hips.position.x - hipsAt.x0, hips.position.z - hipsAt.z0) / 100 - person.cycle.metres * when : 0; hips.position.x = hips.position.z = 0; root.updateMatrixWorld(true);
     let hold = null;
-    if (umbrella) { // the right hand before the shoulder, the elbow close to the body
+    if (what === 'sit') for (const S of ['L', 'R']) {
+      const at = (b) => bone(`${S}_${b}`).getWorldPosition(new T.Vector3()), limb = (b, tip, x, y, z) => { const o = at(b); aim(bone(`${S}_${b}`), bone(`${S}_${tip}`), o.add(new T.Vector3(x, y, z))); };
+      const out = Math.sign(at('Thigh').x); limb('Thigh', 'Calf', out * 4, -2, 44); limb('Calf', 'Foot', 0, -44, -2); limb('UpperArm', 'Forearm', out * 5, -27, 6); limb('Forearm', 'Hand', -out * 9, -5, 22);
+    }
+    else if (umbrella) { // the right hand before the shoulder, the elbow close to the body
       const s = bone('R_UpperArm').getWorldPosition(new T.Vector3()), out = Math.sign(s.x), upper = s.distanceTo(bone('R_Forearm').getWorldPosition(new T.Vector3()));
       aim(bone('R_UpperArm'), bone('R_Forearm'), s.clone().add(new T.Vector3(out * 5, -upper, 7)));
       aim(bone('R_Forearm'), bone('R_Hand'), s.clone().add(new T.Vector3(-out * 2, -4, 24)));

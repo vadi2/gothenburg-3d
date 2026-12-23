@@ -52,7 +52,11 @@
 - In the viewer, cars with a speed drive round a loop for ever (`loop` in `shots/avenyn-street.txt`, `rounds` in `tools/compile.cpp`); all have the same
   timetable (`Actor::gone`), so they never meet. Their headlights are sorted into the cells of the lamp grid for every picture (`Renderer::drive`).
   The compiler prints what stands in their way. The film (`--moving`) sends them straight on instead.
+- 1 - cos of a small angle is 0 in 32 bits. Headlights 300 m away therefore got an endless brightness and lit half the city; `capOf` in
+  `pathtrace.wgsl` does it without the loss. White light without a source in the picture: switch lamps off (`lights 0`) and compare first.
+- The game changes how it marks surfaces. `glass` below -3 is a photographed material (`landmarks-river.js`); read as metal it was black.
+  When something is black or missing, look at the same view in the game first.
+- The game hands moored boats to the graphics card only where the camera looks, like the trees: `export.mjs` remembers them from high up.
 
 ## Next
-Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: bare hands in December, flat rooms behind shop
-windows.
+Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: flat rooms behind shop windows.

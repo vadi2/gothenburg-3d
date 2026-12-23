@@ -39,6 +39,18 @@
    "part": "-b"
   },
   {
+   "name": "21-tram",
+   "scene": "valand-film",
+   "piece": "--to 83",
+   "part": "-a"
+  },
+  {
+   "name": "21-tram",
+   "scene": "valand-film",
+   "piece": "--from 84",
+   "part": "-b"
+  },
+  {
    "name": "3-headlights",
    "scene": "avenyn-film",
    "piece": "--to 63",
