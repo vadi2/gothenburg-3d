@@ -13,7 +13,7 @@ Compared in Standard and Cinematic from the same positions: all of them show in 
 | 4 | Magasinsgatan is asphalt; real street is dark setts wall to wall | T16 | -251,415 | magasin-air; [paving](streets-and-paving.md) |
 | 5 | Tree crowns are solid balls: no gaps, no dark inside, no visible limbs (Cinematic close-ups are better) | T02 | -868,900 | canal, storan; [trees](trees-and-planting.md) |
 | 6 | Full modern shop fronts on nearly every old house | T15 | Haga -395,989 | haga-street, haga-above; [shops](shop-fronts-and-signs.md) |
-| 7 | Lundbyleden flat on open ground: no guard rails, grass banks, sign gantries or height-warning masts | T24 | -160,-2005 | lundbyleden; [highways](bridges-and-highways.md) |
+| 7 | Lundbyleden flat on open ground: no grass banks or cuttings, sign gantries or height-warning masts; guard rails only in the middle where checked | T24 | -160,-2005 | lundbyleden; [highways](bridges-and-highways.md) |
 | 8 | Tram blue is dark cobalt; real is light sky blue with cream | T10 | Avenyn 470,715 | jarntorget-trams; [trams](trams-and-tracks.md) |
 | 9 | Tram tracks in a bed of setts; in asphalt on Avenyn and Stigberget | T10, T16 | Avenyn 330,560; -2895,1558 | stigberget, avenyn-air; [trams](trams-and-tracks.md) |
 | 10 | Haga Nygata: dark slab strips and square grid instead of arcs of small setts with sett bands to the wall | T16 | -395,989 | haga-street; [paving](streets-and-paving.md) |

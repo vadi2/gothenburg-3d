@@ -37,7 +37,7 @@ same photo are more reliable than any single value.
 | Avenyn | 191,385 to 751,1093 | White and cream houses drawn as red brick; no glass verandas | walls, roofs, shops |
 | Götaplatsen | about 760,1100 | Konserthuset's front and upper hall; bell-shaped bollards and chain | walls |
 | Majorna, Stigberget | -2895,1558; -1500,1196 | Tracks in setts; houses too even in height; no balconies on 1960s blocks | walls, trams |
-| Lundbyleden | -160,-2005 | Flat and bare: no rails, banks or gantries | highways |
+| Lundbyleden | -160,-2005 | Flat and bare: no banks, sign gantries or outer guard rails | highways |
 | River and opera | -200,-640 | Opera white instead of red; water too rough | water, walls |
 
 ## Not covered yet
