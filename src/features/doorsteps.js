@@ -2,6 +2,7 @@
 // Where: src/yards/doors.js. What they look like: src/yards/door-models.js. Each kind is one instanced mesh that holds what is near.
 import { Grid } from '../core/spatial.js';
 import { clearLens } from '../core/lens-fade.js';
+import { boardLook } from '../core/board-look.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { bikeGeo } from './street-details.js';
 import { bikeFine, lowBikeFine } from './street-models-fine.js';
@@ -26,7 +27,7 @@ export default {
     const { THREE, scene, camera, terrain } = ctx;
     if (!terrain || !ctx.buildings) return;
     const cinematic = ctx.quality === 'cinematic', level = LEVELS[ctx.quality] ?? LEVELS.standard;
-    const material = clearLens(cinematic ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68, metalness: 0.08 }) : new THREE.MeshLambertMaterial({ vertexColors: true }));
+    const material = boardLook(ctx, clearLens(cinematic ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68, metalness: 0.08 }) : new THREE.MeshLambertMaterial({ vertexColors: true })));
     if (cinematic) ctx.sky?.reflect?.(material);
     const ground = new THREE.Group();
     ground.renderOrder = 2.55; // after the parks, before the grass

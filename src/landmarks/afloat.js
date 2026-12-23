@@ -6,6 +6,9 @@ import { isShip } from './ships.js';
 /** Moored ships that landmarks-river.js models by itself: middle in metres, east and north. */
 export const VIKING = { e: -86.5, n: 616 }, EIRA = { e: -612.2, n: -202.6 };
 
+/** Ships that the map still has but that have left: the hotel ship Astoria was towed from Gullbergskajen to Sundsvall in September 2017. */
+const LEFT = new Set(['Astoria']);
+
 /** Middles (decimetres, east and north) of all that floats: islands of the map there are no land. */
 export function moorings(buildings) {
   const at = [VIKING, EIRA].map(({ e, n }) => [e * 10, n * 10]);
@@ -24,7 +27,8 @@ export function clearShips({ buildings, water, segments }) {
   const ships = [], at = moorings(buildings);
   for (let i = buildings.length - 1; i >= 0; i--) {
     const b = buildings[i];
-    if (!isShip(b)) continue;
+    if (LEFT.has(b.n)) buildings.splice(i, 1);
+    if (LEFT.has(b.n) || !isShip(b)) continue;
     buildings.splice(i, 1);
     ships.push(b);
   }

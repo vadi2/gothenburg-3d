@@ -2,7 +2,7 @@
 
 Between Ullevi and Scandinavium, along Valhallagatan and the river Mölndalsån. **Real: yellow brick with white concrete posts, a tall glass front with a sun balcony, a rusty chimney, a green football pitch with a stand, and a full car park. In the game: one large block of red brick, a lawn, and a red town house where the low stand should be.**
 **Seen** = in a photo, (w) = written in the source, (p) = measured on the report's plan or elevations against the map's outlines, (a) = assumed. Photo names: [photos.md](photos.md): [valhalla], [event], [scandinavium-2024].
-Compared in Standard on 2125e0c. Cinematic is still to be compared.
+Compared in Standard on 2125e0c, in Cinematic on 36d4005 from 1492,905 only: the same red block, with sharper brick, a few shrubs and clearer reflections.
 
 | Look from | Yaw | What |
 |---|---|---|
