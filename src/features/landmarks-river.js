@@ -367,9 +367,9 @@ function surfaceMaterial(ctx) {
             rough = fract(-vGlass.x);
             // Metres on this face: to the right, and up the wall or the slope.
             vec3 N = normalize(vWorldN);
-            skinRight = abs(N.y) > 0.98 || sort == 10 && N.y > 0.4 ? // rounded rock takes its picture from above
-               vec3(1.0, 0.0, 0.0) : normalize(vec3(N.z, 0.0, -N.x));
+            skinRight = abs(N.y) > 0.98 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(N.z, 0.0, -N.x));
             skinUp = cross(N, skinRight);
+            if (sort == 10 && N.y > 0.4) { skinRight = vec3(1.0, 0.0, 0.0); skinUp = vec3(0.0, 0.0, -1.0); } // rounded rock takes its picture from above
             vec2 at = vec2(dot(vWorldP, skinRight), dot(vWorldP, skinUp)), ax = vec2(dot(stepX, skinRight), dot(stepX, skinUp)), ay = vec2(dot(stepY, skinRight), dot(stepY, skinUp));
             float coarse = max(max(abs(ax.x), abs(ay.x)) * 0.4, max(abs(ax.y), abs(ay.y)));
             if (sort < 2 && photoOn < 1.0 && coarse < 0.06) {

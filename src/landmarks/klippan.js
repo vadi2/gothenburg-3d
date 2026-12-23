@@ -6,6 +6,7 @@ import { uv } from './graffiti.js';
 
 const glass = (hex, g = 1, lit = 0.35) => ({ hex, g, lit });
 const TAU = Math.PI * 2, PANE = glass('#3f5260', 1, 0.35), HALL = glass('#5f7884', 1, 0.8), LIGHT = glass('#f3efe2', 0.05, 1.2);
+const DIM = glass('#3f5260', 1, 0), BRIGHT = glass('#3f5260', 1, 1.01); // for windows that are lit as a whole or not at all
 const chance = (k) => Math.abs(Math.sin(k * 127.1) * 43758.5453) % 1;
 
 /** Frame of a roughly rectangular outline: u along its longest wall, +v to the side facing `north` most. */
@@ -225,7 +226,7 @@ export function rodaSten(s, ring, ground, extra = []) {
   /** Steel window: `rows` high, two panes wide. */
   const pane = (u, w, y0, y1, rows, frame = FRAME) => {
     wall(u - w / 2 - 0.09, u + w / 2 + 0.09, y0 - 0.09, y1 + 0.09, 0.03, frame);
-    for (let i = 0; i < rows; i++) for (const d of [-1, 1]) wall(u + (d < 0 ? -w / 2 : 0.03), u + (d < 0 ? -0.03 : w / 2), y0 + ((y1 - y0) * i) / rows + 0.03, y0 + ((y1 - y0) * (i + 1)) / rows - 0.03, 0.05, PANE);
+    for (let i = 0; i < rows; i++) for (const d of [-1, 1]) wall(u + (d < 0 ? -w / 2 : 0.03), u + (d < 0 ? -0.03 : w / 2), y0 + ((y1 - y0) * i) / rows + 0.03, y0 + ((y1 - y0) * (i + 1)) / rows - 0.03, 0.05, chance(u * 1.7 + y0) < 0.62 ? BRIGHT : DIM);
     s.box(u - w / 2 - 0.15, u + w / 2 + 0.15, -0.14, 0, y0 - 0.2, y0 - 0.1, frame); // sill
   };
   const side = ring.map((p, i) => [p, ring[(i + 1) % ring.length]]), len = ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -246,7 +247,7 @@ export function rodaSten(s, ring, ground, extra = []) {
   s.along(...north);
   s.box(-1.2, 10.3, -1.7, 0, 2.95, 7, TAR);
   for (const y of [3.02, 6.93]) s.box(-1.25, 10.35, -1.75, 0, y - 0.05, y + 0.05, FRAME);
-  s.box(3, 6.2, -0.1, 0, 0, 2.9, FRAME); for (const u of [3.85, 5.35]) wall(u - 0.68, u + 0.68, 0.1, 2.75, 0.13, HALL);
+  s.box(3, 6.2, -0.1, 0, 0, 2.9, FRAME); for (const u of [3.85, 5.35]) wall(u - 0.68, u + 0.68, 0.1, 2.75, 0.13, BRIGHT);
   for (const u of [0.6, 4.6, 8.6]) { s.box(u - 0.15, u + 0.15, -1.25, -0.95, 2.86, 2.95, LIGHT); s.lamp(u, -1.1, 2.8, 0, -1); }
   s.box(11, 13.4, -0.08, 0, 0, 3.2, FRAME); for (let y = 0.4; y < 3.2; y += 0.4) wall(11.05, 13.35, y - 0.02, y + 0.02, 0.1, EDGE);
   s.box(-17.6, -16, -0.35, -0.25, 4.1, 11.8, TAR); for (const y of [4.6, 8, 11.4]) s.beam([-16.8, 0, y], [-16.8, -0.3, y], 0.04, 0.04, FRAME, 4);
