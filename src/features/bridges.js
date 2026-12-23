@@ -13,6 +13,7 @@
 //      ctx.bridges.onGround(s)  the parts of an owned segment that lie on the ground, as lines: roads.js draws those
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
+import { fromPlanes } from '../core/planes.js';
 import { linesOf, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
 import { buildShore } from '../bridges/shore.js';
@@ -23,7 +24,7 @@ const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(
 async function readPlan() {
   const r = await fetch(`${import.meta.env.BASE_URL}data/bridges.bin`);
   if (!r.ok) throw new Error(`data/bridges.bin: ${r.status}`);
-  return new Int32Array(await inflate(await r.arrayBuffer()));
+  return fromPlanes(await inflate(await r.arrayBuffer()));
 }
 
 export default {

@@ -334,7 +334,7 @@ export const fits = (a, segments, shore) => stamp(segments, shore).every((v, i) 
  *   number of streets, water outlines, cuts, decks and samples;
  *   per cut street its number and that of its parts, then per part: what becomes of it (raised.js), number of coordinates, coordinates (dm);
  *   per deck: street, profile, major, land 1 or lifted by a railway on land 2, length over water, number of samples;
- *   per sample its x, z, height above the ground and ground height, each as the difference to the one before, column by column;
+ *   per sample its x, z, height above the ground and ground height, column by column, each as the change of the step from the one before;
  *   per sample: wet 1, up 2, shared 4, foot 8, gapL x 16, gapR x 256 (gaps in half metres, 0 for none).
  */
 export function packPlan({ segments, shore, ground }) {
@@ -348,7 +348,7 @@ export function packPlan({ segments, shore, ground }) {
     for (const { up, p } of parts) { out.push(up, p.length); for (const v of p) out.push(v); }
   }
   for (const d of decks) out.push(number.get(d.s), PROFILES.indexOf(d.profile), +d.major, +d.land | !!d.raised << 1, Math.round(d.wet * UNITS), d.pts.length);
-  for (const k of ['x', 'z', 'h', 'base']) { let last = 0; for (const p of pts) { const v = Math.round(p[k] * UNITS); out.push(v - last); last = v; } }
+  for (const k of ['x', 'z', 'h', 'base']) { let last = 0, step = 0; for (const p of pts) { const v = Math.round(p[k] * UNITS), d = v - last; out.push(d - step); last = v; step = d; } }
   for (const { wet, up, piece: q, foot } of pts) out.push(wet | up << 1 | !!q?.shared << 2 | !!foot << 3 | (q?.gapL ?? 0) * 2 << 4 | (q?.gapR ?? 0) * 2 << 8);
   return Int32Array.from(out);
 }
@@ -366,7 +366,7 @@ export function openPlan(a, segments) {
     cutStreet(segments, s, parts);
   }
   const X = at + 6 * count, Z = X + n, H = Z + n, B = H + n, F = B + n;
-  let x = 0, z = 0, h = 0, base = 0;
+  let x = 0, z = 0, h = 0, base = 0, dx = 0, dz = 0, dh = 0, db = 0;
   for (let i = 0, k = 0; i < count; i++, at += 6) {
     const s = segments[a[at]], d = decks[i] = deckOf(s, a[at + 4] / UNITS, PROFILES[a[at + 1]], !!a[at + 2], !!(a[at + 3] & 1));
     d.raised = !!(a[at + 3] & 2);
@@ -374,7 +374,7 @@ export function openPlan(a, segments) {
     let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
     d.pts = new Array(a[at + 5]);
     for (let j = 0; j < d.pts.length; j++, k++) {
-      x += a[X + k]; z += a[Z + k]; h += a[H + k]; base += a[B + k];
+      x += dx += a[X + k]; z += dz += a[Z + k]; h += dh += a[H + k]; base += db += a[B + k];
       const f = a[F + k];
       d.pts[j] = { x: x / UNITS, z: z / UNITS, y: 0, base: base / UNITS, h: h / UNITS, s: 0, nx: 0, nz: 0, kerb: 0, wet: !!(f & 1), up: !!(f & 2), foot: !!(f & 8), more: f, piece: undefined };
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z;
