@@ -1,10 +1,14 @@
 # Blender for the browser game: what it is good for (T37)
 
-**Edges, dirt and worn paint baked on to the parts of houses: not worth it**, see [Parts of houses](#parts-of-houses). The parts themselves are.
+| Trial | Worth it? |
+|---|---|
+| Light baked for the streets | No, see below |
+| Pictures of trees with real leaves, 15 m and further away | **Yes, in the game**: [Trees](#trees-in-the-middle-distance) |
+| Edges, dirt and worn paint on the parts of houses | No, but the parts themselves are: [Parts of houses](#parts-of-houses) |
 
 **Light baked in Blender is not worth it for the streets of the game: once the brightness is right, the picture with it is hard to tell
 from the one without, and the inner city would cost an estimated 180 MB of download.** Blender is worth it as a yardstick: it shows
-what a view would look like with perfect light, and that says work on geometry and materials pays more. Nothing of this trial is in the game.
+what a view would look like with perfect light, and that says work on geometry and materials pays more. Nothing of that trial is in the game.
 
 The trial street is Haga Nygata, box -560,940 to -340,1040 (2.2 ha). All times are from a machine with 4 cores and no graphics card.
 
@@ -63,7 +67,36 @@ still easy to tell apart. What is left, in this order, by eye:
 2. **Materials.** The same few bricks and planks repeat, too clean and too even: no patches, stains or repairs.
 3. **Light.** The smallest part.
 
-Pictures of trees rendered in Blender, and detail from dense models, were not tried at that time.
+## Trees in the middle distance
+
+From 16 to 22 m on, a tree in Standard is one upright card with a picture of it (`src/features/trees/cards.js`). The game used to draw these
+pictures itself, from its close-up model: about 230 flat cards with leaves on them. They now come from Blender, where 23 000 to 29 000 single scanned
+leaves grow on the same twigs. Two files hold four trees from eight sides:
+
+- `trees-colour.webp`: the colour under an even sky. It is dark inside the crown because little sky reaches there.
+- `trees-sun.webp`: how much sunlight comes back from each point, for any place of the sun. It is fitted to eight suns that Cycles rendered, so
+  it holds the shadow the crown throws on itself and the light through the leaves. The normal and depth pictures of the first plan were not needed.
+
+| | Drawn in the game | From Blender |
+|---|---|---|
+| Real crowns appear, after the game is playable (Standard, no graphics card, two runs) | 35 and 38 s | 32 and 33 s |
+| Download | 0 beyond the leaves for close trees | 0.77 MB |
+| Draw calls, frame time | | the same, within the scatter |
+| Making them | in the game, every time | 16 min, once |
+
+So the gain is in how the trees look, not in how soon they are there.
+
+What to know before making more:
+- The colour is raised a little for leaves (`GAIN` in `pack_pictures.py`), to match crowns in photos: `#556e3b` lit, `#30451d` in shade.
+- WebP below quality 80 smears the leaves.
+- When `SHAPE` in `close-up.js` or the wood of the lime changes, make them again, or a tree changes shape as one rides up to it.
+
+```sh
+npm run build && mkdir trees && node pipeline/blender/export-trees.mjs trees
+for t in linden birch spruce; do ~/bvenv/bin/python pipeline/blender/tree_pictures.py $t trees/$t.bin trees/$t; done
+~/bvenv/bin/python pipeline/blender/tree_pictures.py linden trees/linden-forked.bin trees/linden-forked
+~/bvenv/bin/python pipeline/blender/pack_pictures.py public/materials/trees trees/linden trees/birch trees/spruce trees/linden-forked  # prints OUTLINE
+```
 
 ## Parts of houses
 
