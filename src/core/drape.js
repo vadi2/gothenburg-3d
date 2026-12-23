@@ -10,13 +10,25 @@ class Floats {
 /**
  * Three corners per triangle in, x y z each, with a colour per corner (or none).
  * follows: corners already include the terrain height (streets); otherwise y is height above ground.
+ * lawns: leave out the green triangles that lie on unpaved ground, as the terrain below looks the same (terrain.js).
  * lift: m added to every corner. tol: m a triangle may miss the ground by.
  */
-export function drape({ position: a, color: C, follows, lift, tol }, T) {
+export function drape({ position: a, color: C, follows, lawns, lift, tol }, T) {
   const { cols, rows, cell, x0, z0, h, heightAt, normalAt } = T;
   const size = Math.ceil(a.length * 1.6);
   const pos = new Floats(size), nor = new Floats(size), col = C ? new Floats(size) : null;
   let cr = 0, cg = 0, cb = 0;
+
+  // Is the ground free of paving in the whole box around a triangle? The map has a value every `side` m, with an even change in between.
+  const { map, step, cols: mc, rows: mr } = T.pavedMap ?? {}, side = cell * step;
+  const unpaved = (ax, az, bx, bz, cx, cz) => {
+    const near = (v, n) => Math.min(Math.max(v, 0), n - 1);
+    const c0 = near(Math.floor((Math.min(ax, bx, cx) - x0) / side), mc), c1 = near(Math.ceil((Math.max(ax, bx, cx) - x0) / side), mc);
+    const r0 = near(Math.floor((Math.min(az, bz, cz) - z0) / side), mr), r1 = near(Math.ceil((Math.max(az, bz, cz) - z0) / side), mr);
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (map[r * mc + c] >> 4) return false;
+    return true;
+  };
+  let green = false;
 
   // Does the ground along a straight edge stay within tol of it? Two triangles that share an edge must
   // get the same answer, or one splits it and the other doesn't and light shows through the crack; so
@@ -58,6 +70,7 @@ export function drape({ position: a, color: C, follows, lift, tol }, T) {
     if (!(ok & 1) && edgeFits(ax, az, ha, bx, bz, hb)) ok |= 1;
     if (!(ok & 2) && edgeFits(bx, bz, hb, cx, cz, hc)) ok |= 2;
     if (!(ok & 4) && edgeFits(cx, cz, hc, ax, az, ha)) ok |= 4;
+    if (green && unpaved(ax, az, bx, bz, cx, cz)) return;
     if (ok === 7) {
       if (area > 2 && !insideFits(ax, az, ha, bx, bz, hb, cx, cz, hc)) {
         const x = (ax + bx + cx) / 3, z = (az + bz + cz) / 3, o = (oa + ob + oc) / 3, g = heightAt(x, z);
@@ -89,7 +102,7 @@ export function drape({ position: a, color: C, follows, lift, tol }, T) {
   };
 
   for (let i = 0; i < a.length; i += 9) {
-    if (col) { cr = C[i]; cg = C[i + 1]; cb = C[i + 2]; }
+    if (col) { cr = C[i]; cg = C[i + 1]; cb = C[i + 2]; green = lawns && map && cg - Math.max(cr, cb) >= 0.04; }
     const ax = a[i], az = a[i + 2], bx = a[i + 3], bz = a[i + 5], cx = a[i + 6], cz = a[i + 8];
     const ha = heightAt(ax, az), hb = heightAt(bx, bz), hc = heightAt(cx, cz), k = follows ? 1 : 0;
     add(ax, a[i + 1] - ha * k + lift, az, ha, bx, a[i + 4] - hb * k + lift, bz, hb, cx, a[i + 7] - hc * k + lift, cz, hc, 0);
