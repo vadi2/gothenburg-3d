@@ -57,6 +57,7 @@ const ZONES = [
   { of: ['wood'], perHa: 95, mix: [0.42, 0.26], size: 1.05 },
 ];
 const WOOD = ZONES.length; // its raster value
+const YARD = { perHa: 0, mix: [0.45, 0.4], size: 0.85 }; // ground without any mapped use: trees only where the cover says so
 const COVER = 64;        // raster flag: satellites see mostly tree crowns here
 const LEAFY = 45;        // so at least this many trees per hectare there, or LEAFIER times as many as elsewhere in that zone
 const LEAFIER = 1.5;
@@ -293,8 +294,8 @@ function* plant(mask, mapped, ctx, segments) {
     for (let x = mask.minx; x < mask.maxx; x += STEP) {
       const px = x + rand() * STEP, pz = z + rand() * STEP, roll = rand();
       const m = mask.at(px, pz);
-      if (m === 0 || m >= FIRM) continue;
-      const zone = ZONES[m - 1], share = (STEP * STEP) / 10000;
+      if (m >= FIRM || (m === 0 && !mask.covered(px, pz))) continue;
+      const zone = ZONES[m - 1] ?? YARD, share = (STEP * STEP) / 10000;
       const wood = m === WOOD, leafy = wood || mask.covered(px, pz);
       const perHa = leafy && !wood ? Math.max(LEAFY, zone.perHa * LEAFIER) : zone.perHa;
       if (roll > perHa * MAX_GROVE * share) continue; // cheap reject before the noise
@@ -339,11 +340,12 @@ function valueNoise(rand) {
 /** Group trees into tiles, with their instance data packed contiguously per tile. */
 function* buildTiles({ THREE, heightAt }, trees) {
   const groups = new Map();
-  for (const t of trees) {
-    const k = `${Math.floor(t.x / TILE)},${Math.floor(t.z / TILE)}`;
+  for (let i = 0; i < trees.length; i++) {
+    const t = trees[i], k = Math.floor(t.x / TILE) * 100003 + Math.floor(t.z / TILE);
     let g = groups.get(k);
     if (!g) groups.set(k, (g = []));
     g.push(t);
+    if (i % 4000 === 3999) yield; // there are 170,000
   }
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   const tiles = [];

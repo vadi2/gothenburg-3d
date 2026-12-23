@@ -4,6 +4,7 @@
 // metres by a small addition to their material. Overlapping pieces of street therefore match exactly.
 // What follows the street (wheel tracks, gutters, patches) is in street-wear.js.
 import { rng } from '../core/geo.js';
+import { PIER_PAVING } from '../core/pier-paving.js';
 import { settStreet } from '../core/street-stone.js';
 
 const N = 512; // px per side of the pattern
@@ -53,7 +54,7 @@ export default {
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
     surface('paths', 'if (vColor.r > 0.44) diffuseColor.rgb *= laid(diffuseColor.rgb); else diffuseColor.rgb = footpath(diffuseColor.rgb);');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
-    surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (vColor.b > 0.25 && vColor.r < 0.6) diffuseColor.rgb *= laid(diffuseColor.rgb);');
+    surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
     // Rail heads are polished by the wheels.
     surface('rails', 'diffuseColor.rgb = vec3(0.2, 0.19, 0.18);');
   },
@@ -178,13 +179,25 @@ const COMMON = (deep) => /* glsl */`
     }
     return tone * (0.86 + 0.28 * pick) * worn;
   }
+  // Götaplatsen: a field of dark, rough slabs round the fountain, of uneven length and never one tone. x across the axis, y along it, m.
+  vec3 darkField(inout vec3 colour, vec2 at, vec2 dir) {
+    at.x *= 0.78 + 0.62 * fract(floor(at.y / 2.25) * 0.618);
+    vec3 tone = slabRows(colour, at, dir, 1.0);
+    vec4 far = textureLod(noise, vStreet * 0.012, 0.0), close = textureLod(noise, vStreet * 0.075, 0.0);
+    colour = mix(vec3(0.2, 0.189, 0.176), vec3(0.168, 0.165, 0.163), far.y);
+    return tone * (0.62 + 0.42 * far.x + 0.34 * close.x);
+  }
+  ${PIER_PAVING}
   vec3 laid(inout vec3 colour) {
+    vec2 field = vec2(dot(vStreet - vec2(805.49, 1173.34), vec2(-0.7913, 0.6114)), dot(vStreet - vec2(805.49, 1173.34), vec2(-0.6114, -0.7913)));
+    if (abs(field.x) < 13.5 && abs(field.y - 67.0) < 18.5) return darkField(colour, field, vec2(-0.6114, -0.7913));
     float blue = colour.b;
     bool square = blue < 0.405;
     float t = floor((blue - (square ? 0.3 : 0.41)) * 3600.0 + 0.5) / 360.0 * (square ? 1.5708 : 3.14159);
     colour.b = 0.8 * colour.g;
     vec2 dir = vec2(cos(t), sin(t)), at = vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)) * 0.4167;
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
+    if (colour.r > 0.622) return pierSlabs(colour, blotch);
     if (colour.r > 0.595) return slabRows(colour, at * 2.4, dir, 0.7 + 0.3 * blotch.x + 0.3 * blotch.y);
     bool dark = false, broken = colour.r > 0.565; vec3 slabs = colour; // broken: Gustaf Adolfs torg
     if (colour.r > 0.505) {
