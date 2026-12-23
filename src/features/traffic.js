@@ -982,6 +982,8 @@ function vehicleShader(material, night, glass) {
     if (real) {
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vSurface;\nvarying vec3 vLamp;')
+        .replace('#include <color_fragment>', `${LENS_FADE}
+#include <color_fragment>`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurface.y;')
         .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z;\n#endif')
