@@ -28,9 +28,9 @@ export function keepRight(ctx, r, facing, free) {
   for (let out = outBy(r.seg); out > 0.3; out -= 0.5) {
     const x = r.x - Math.cos(heading) * out, z = r.z + Math.sin(heading) * out;
     // Room to set off, too: not right behind a post or a corner.
-    if ([0, 2, 4].every((d) => free(x + Math.sin(heading) * d, z + Math.cos(heading) * d, heading))) return { x, z, heading };
+    if ([0, 2, 4].every((d) => free(x + Math.sin(heading) * d, z + Math.cos(heading) * d, heading))) return { x, z, heading, seg: r.seg };
   }
-  return { x: r.x, z: r.z, heading };
+  return { x: r.x, z: r.z, heading, seg: r.seg };
 }
 
 /** Metres you can ride along the street from `at` ({ x, z, heading }) before something is in the way; `most` if nothing is. */
