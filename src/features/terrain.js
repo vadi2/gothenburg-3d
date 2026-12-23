@@ -1,11 +1,7 @@
 // Hills. Loads the Copernicus height grid (pipeline/build_terrain.py), makes ctx.heightAt follow it
 // and draws the ground. Flat layers are laid onto the hills later by terrain-drape.js.
 // The river, canals and quays are y = 0.
-import { heightField } from '../core/height-field.js';
-
-const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
-const MAX_MISS = 0.12;  // m the mesh may miss the true ground by before a cell is split
-const APRON = 1600;     // m of extra ground beyond the grid, hidden in the fog
+import { NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
 
 // Start the download with the other layers instead of waiting for our turn to build.
 const bin = fetch(`${import.meta.env.BASE_URL}data/terrain.bin`).then((r) => {
@@ -21,11 +17,11 @@ export default {
     const { THREE, scene } = ctx;
     const [head, buf] = await Promise.all([ctx.load('terrain'), bin]);
     const t0 = performance.now();
-    const T = createHeightField(head, buf);
+    const T = terrainField(head, buf);
     ctx.setHeightFn(T.heightAt);
     ctx.terrain = T;
 
-    scene.add(buildMesh(THREE, T));
+    scene.add(buildMesh(ctx, T, head, buf));
     ctx.stats.terrainBuildMs = Math.round(performance.now() - t0); // without waiting for the download
     const flat = scene.getObjectByName('ground');
     if (flat) flat.visible = false;
@@ -50,43 +46,9 @@ export default {
   },
 };
 
-/** Height grid with bilinear sampling. Heights outside the grid repeat its edge. */
-function createHeightField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
-  const bytes = cols * rows * 2 + paved.cols * paved.rows;
-  if (buf.byteLength !== bytes) throw new Error(`terrain.bin: ${buf.byteLength} bytes, expected ${bytes}`);
-  const raw = new Int16Array(buf, 0, cols * rows), pave = new Uint8Array(buf, cols * rows * 2);
-  const h = new Float32Array(raw.length);
-  for (let i = 0; i < h.length; i++) h[i] = raw[i] * scale;
-
-  const field = heightField({ cols, rows, cell, x0, z0, h });
-  /** How paved the open ground is at x, z: 0 = grass, 1 = paved. */
-  const pavedAt = (x, z) => {
-    const u = Math.min(Math.max((x - x0) / cell / paved.step, 0), paved.cols - 1), v = Math.min(Math.max((z - z0) / cell / paved.step, 0), paved.rows - 1);
-    const c = Math.min(u | 0, paved.cols - 2), r = Math.min(v | 0, paved.rows - 2), fu = u - c, fv = v - r, i = r * paved.cols + c;
-    const a = pave[i] + (pave[i + 1] - pave[i]) * fu, b = pave[i + paved.cols] + (pave[i + paved.cols + 1] - pave[i + paved.cols]) * fu;
-    return (a + (b - a) * fv) / 255;
-  };
-  return { ...field, pavedAt };
-}
-
-function buildMesh(THREE, T) {
-  const { cols, rows, cell, x0, z0, h } = T;
-  // Two flat triangles miss a twisted bilinear cell by up to a quarter of its twist, so such cells
-  // are split n x n. Then every point sinks by what error is left next to it (plus 10 cm), so the
-  // ground never pokes through the parks and streets.
-  const split = new Uint8Array(h.length).fill(1);
-  const sink = new Float32Array(h.length).fill(0.1);
-  for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
-    const i = r * cols + c;
-    const miss = Math.abs(h[i] + h[i + cols + 1] - h[i + 1] - h[i + cols]) / 4;
-    const n = Math.min(Math.max(Math.ceil(Math.sqrt(miss / MAX_MISS)), 1), 6);
-    split[i] = n;
-    const e = 0.1 + miss / (n * n);
-    if (e > sink[i]) sink[i] = e;
-    if (e > sink[i + 1]) sink[i + 1] = e;
-    if (e > sink[i + cols]) sink[i + cols] = e;
-    if (e > sink[i + cols + 1]) sink[i + cols + 1] = e;
-  }
+/** The ground, its tiles still empty. A worker makes their contents, in place before the scene is cut into tiles. */
+function buildMesh(ctx, T, head, buf) {
+  const { THREE } = ctx;
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
   groundSurface(THREE, mat, true);
   const [low, high] = ['#7a8a58', '#7d8a63'].map((c) => new THREE.Color(c).toArray());
@@ -94,101 +56,52 @@ function buildMesh(THREE, T) {
   group.name = 'terrain';
   group.renderOrder = 1; // after buildings and streets, so the ground they hide is never shaded
 
-  // Vertex rows/cols -1 and cols/rows are the apron around the grid.
-  const px = (c) => (c < 0 ? x0 - APRON : c >= cols ? x0 + (cols - 1) * cell + APRON : x0 + c * cell);
-  const pz = (r) => (r < 0 ? z0 - APRON : r >= rows ? z0 + (rows - 1) * cell + APRON : z0 + r * cell);
-  const clamp = (v, n) => Math.min(Math.max(v, 0), n - 1);
-  for (let r0 = -1; r0 < rows; r0 += TILE) for (let c0 = -1; c0 < cols; c0 += TILE) {
-    const r1 = Math.min(r0 + TILE, rows), c1 = Math.min(c0 + TILE, cols);
-    const w = c1 - c0 + 1;
-    let verts = w * (r1 - r0 + 1), quads = (w - 1) * (r1 - r0);
-    for (let r = Math.max(r0, 0); r < Math.min(r1, rows - 1); r++) for (let c = Math.max(c0, 0); c < Math.min(c1, cols - 1); c++) {
-      const n = split[r * cols + c];
-      if (n > 1) { verts += (n + 1) ** 2; quads += n * n - 1; }
-    }
-    const pos = new Float32Array(verts * 3), nor = new Float32Array(verts * 3), col = new Float32Array(verts * 3), pav = new Float32Array(verts);
-    const idx = new (verts > 65535 ? Uint32Array : Uint16Array)(quads * 6);
-    let k = 0, q = 0;
-    const vertex = (x, z, y, down) => {
-      pos[k] = x; pos[k + 1] = y - down; pos[k + 2] = z;
-      T.normalAt(x, z, nor, k);
-      // Lawn between the houses, drier grass on the hills. Paving and bare rock come from groundSurface.
-      const hill = Math.min(y / 35, 1);
-      for (let j = 0; j < 3; j++) col[k + j] = low[j] + (high[j] - low[j]) * hill;
-      pav[k / 3] = T.pavedAt(x, z);
-      k += 3;
-    };
-    const quad = (a, width) => {
-      idx[q++] = a; idx[q++] = a + width; idx[q++] = a + 1;
-      idx[q++] = a + 1; idx[q++] = a + width; idx[q++] = a + width + 1;
-    };
-    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
-      const i = clamp(r, rows) * cols + clamp(c, cols);
-      vertex(px(c), pz(r), h[i], sink[i]);
-    }
-    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
-      const inside = r >= 0 && c >= 0 && r < rows - 1 && c < cols - 1, i = r * cols + c, n = inside ? split[i] : 1;
-      if (n === 1) { quad((r - r0) * w + c - c0, w); continue; }
-      const first = k / 3;
-      for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
-        const x = px(c) + (a / n) * cell, z = pz(r) + (b / n) * cell, u = a / n, v = b / n;
-        const down = (sink[i] * (1 - u) + sink[i + 1] * u) * (1 - v) + (sink[i + cols] * (1 - u) + sink[i + cols + 1] * u) * v;
-        vertex(x, z, T.heightAt(x, z), down);
-        if (a < n && b < n) quad(first + b * (n + 1) + a, n + 1);
-      }
-    }
+  // Three.js picks the shader by the attributes a mesh has: with empty ones the right shader compiles while the city loads.
+  const none = new THREE.BufferAttribute(new Float32Array(0), 3);
+  const meshes = Array.from({ length: tileCount(T) }, () => {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.setAttribute('paved', new THREE.BufferAttribute(pav, 1));
-    g.setIndex(new THREE.BufferAttribute(idx, 1));
+    for (const name of ['position', 'normal', 'color']) g.setAttribute(name, none);
     const m = new THREE.Mesh(g, mat);
     m.receiveShadow = true;
     m.matrixAutoUpdate = false;
     group.add(m);
-  }
+    return m;
+  });
+  ctx.background('terrain', makeInWorker({ head, buf, low, high }).catch((err) => {
+    console.warn(`terrain worker: ${err.message || 'did not start'}; building on the main thread`);
+    return { tiles: terrainTiles(T, low, high), noise: noisePixels() };
+  }).then(({ tiles, noise }) => {
+    tiles.forEach(({ index, ...arrays }, i) => {
+      const g = meshes[i].geometry;
+      for (const name in arrays) g.setAttribute(name, new THREE.BufferAttribute(arrays[name], name === 'paved' ? 1 : 3));
+      g.setIndex(new THREE.BufferAttribute(index, 1));
+    });
+    const t = groundNoise(THREE);
+    t.image.data.set(noise);
+    t.needsUpdate = true;
+  }));
   return group;
+}
+
+function makeInWorker(job) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('../core/worker-terrain.js', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }) => { worker.terminate(); resolve(data); };
+    worker.onerror = (err) => { worker.terminate(); reject(err); };
+    worker.postMessage(job);
+  });
 }
 
 let noiseTexture = null;
 
-/** Tiling noise: red = fine grain, green = soft blotches, blue = thin cracks. */
+/** Tiling noise, filled in by buildMesh. */
 function groundNoise(THREE) {
   if (noiseTexture) return noiseTexture;
-  const N = 256, data = new Uint8Array(N * N * 4);
-  let seed = 20261;
-  const rnd = () => ((seed = Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) + 0x9e3779b9 | 0) >>> 0) / 4294967296;
-  /** Sum of smooth value noises with `from`, 2 x from, ... knots across the tile, about -1..1. */
-  const layers = (from, count) => {
-    const out = new Float32Array(N * N);
-    for (let l = 0, n = from, amp = 0.6; l < count; l++, n *= 2, amp *= 0.55) {
-      const knots = Float32Array.from({ length: n * n }, () => rnd() * 2 - 1);
-      for (let y = 0, i = 0; y < N; y++) {
-        const v = (y / N) * n, r = v | 0, r2 = ((r + 1) % n) * n, fv = v - r, sv = fv * fv * (3 - 2 * fv);
-        for (let x = 0; x < N; x++, i++) {
-          const u = (x / N) * n, c = u | 0, c2 = (c + 1) % n, fu = u - c, su = fu * fu * (3 - 2 * fu);
-          const a = knots[r * n + c], b = knots[r2 + c];
-          const top = a + (knots[r * n + c2] - a) * su, bottom = b + (knots[r2 + c2] - b) * su;
-          out[i] += (top + (bottom - top) * sv) * amp;
-        }
-      }
-    }
-    return out;
-  };
-  const grain = layers(64, 2), blotch = layers(4, 4), crack = layers(5, 5);
-  for (let i = 0; i < N * N; i++) {
-    data[i * 4] = Math.min(Math.max(127 + grain[i] * 150, 0), 255);
-    data[i * 4 + 1] = Math.min(Math.max(127 + blotch[i] * 150, 0), 255);
-    data[i * 4 + 2] = 255 * Math.max(0, 1 - Math.abs(crack[i]) * 22);
-    data[i * 4 + 3] = 255;
-  }
-  const t = noiseTexture = new THREE.DataTexture(data, N, N);
+  const t = noiseTexture = new THREE.DataTexture(new Uint8Array(NOISE_SIZE * NOISE_SIZE * 4), NOISE_SIZE, NOISE_SIZE);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.magFilter = THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapNearestFilter;
   t.generateMipmaps = true;
-  t.needsUpdate = true;
   return t;
 }
 
@@ -262,6 +175,11 @@ export function groundSurface(THREE, material, wild) {
         float grain = near.r * 0.5 + mid.r * 0.3;
         float patches = mid.g * (0.35 + wide) + wide * 0.6;
         vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.14, 1.03, 0.8), clamp(patches * 2.0, -1.0, 1.0));
+        // Clover in some places; others are trodden thin, down to straw and soil. The blades of terrain-grass.js follow.
+        float clover = smoothstep(0.1, 0.2, -mid.g * 0.8 - near.g * 0.5 + wide * 0.3);
+        grass = mix(grass, base * vec3(0.7, 0.88, 0.85) * (1.0 + near.r * 0.9), clover * 0.5);
+        float worn = smoothstep(0.25, 0.42, mid.g * 0.8 + near.g * 0.7 - wide * 0.3);
+        grass = mix(grass, vec3(0.23, 0.2, 0.115) * (1.0 + near.r * 0.8 + mid.r * 0.3), worn * 0.7);
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
         // The noise only counts on a slope (from about 5 degrees), or flat lawns would get grey smudges.
         float slope = 1.0 - vGround.y;

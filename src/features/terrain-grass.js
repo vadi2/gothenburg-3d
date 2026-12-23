@@ -5,14 +5,17 @@
 // keep off streets, paths, paving, rock and water without anyone telling them where those are.
 const TILE = 4;         // m, side of a tile
 // Two layers: sparse out to the distance, dense close by. reach: m; spacing: m between tufts.
+// flowers: true = heads of daisies, dandelions and clover instead of blades.
 // The ground texture is `view` m wide and its middle lies `ahead` m in front of the camera.
 const LEVELS = {
   standard: {
-    layers: [{ reach: 28, spacing: 0.38, blades: 3, width: 1.5 }, { reach: 8, spacing: 0.2, blades: 3, width: 1 }],
+    layers: [{ reach: 28, spacing: 0.38, blades: 3, width: 1.5 }, { reach: 8, spacing: 0.2, blades: 3, width: 1 },
+      { reach: 20, spacing: 0.33, flowers: true }],
     ahead: 14, view: 60, pixels: 256, tips: [1, 1, 1],
   },
   cinematic: {
-    layers: [{ reach: 65, spacing: 0.32, blades: 4, width: 1.5 }, { reach: 16, spacing: 0.13, blades: 4, width: 0.9 }],
+    layers: [{ reach: 65, spacing: 0.32, blades: 4, width: 1.5 }, { reach: 16, spacing: 0.13, blades: 4, width: 0.9 },
+      { reach: 40, spacing: 0.25, flowers: true }],
     ahead: 32, view: 112, pixels: 512, tips: [0.84, 0.93, 0.8], // tips hide all of the ground here: keep its colour
   },
 };
@@ -67,10 +70,10 @@ export default {
     const last = new THREE.Group(); // drawn after the parks (terrain-drape.js), which would paint over the blades
     last.renderOrder = 3;
     last.visible = false;
-    const layers = LAYERS.map(({ reach, spacing, blades, width }) => {
-      const geometry = tile(THREE, spacing, blades, width);
+    const layers = LAYERS.map(({ reach, spacing, blades, width, flowers }) => {
+      const geometry = tile(THREE, spacing, blades, width, flowers);
       const cells = geometry.attributes.cell;
-      const mesh = new THREE.Mesh(geometry, grassMaterial(THREE, { ...uniforms, gReach: { value: reach } }));
+      const mesh = new THREE.Mesh(geometry, grassMaterial(THREE, { ...uniforms, gReach: { value: reach } }, flowers));
       mesh.name = 'grass';
       mesh.receiveShadow = true;
       mesh.frustumCulled = false; // done per tile below
@@ -116,12 +119,16 @@ export default {
 };
 
 /** The tufts of one tile, in one geometry. Each instance is a tile; `cell` is its middle. */
-function tile(THREE, spacing, blades, width) {
+function tile(THREE, spacing, blades, width, flowers) {
   let seed = 7;
   const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return (seed >>> 8) / 0x7fffff; };
   const n = Math.round(TILE / spacing), pos = [], root = [], spot = [];
   for (let i = 0; i < n * n; i++) {
     const sx = (((i % n) + rnd()) / n - 0.5) * TILE, sz = ((Math.floor(i / n) + rnd()) / n - 0.5) * TILE, size = rnd();
+    if (flowers) { // a square, cut round by the shader
+      for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { pos.push(u, 1, v); root.push(0, 0); spot.push(sx, sz, size); }
+      continue;
+    }
     for (let b = 0; b < blades; b++) {
       const a = rnd() * 6.283, r = 0.03 + rnd() * 0.15, t = rnd() * 6.283, lean = 0.25 + rnd() * 0.4;
       const w = (0.011 + rnd() * 0.005) * width, wx = Math.cos(t) * w, wz = -Math.sin(t) * w;
@@ -141,9 +148,10 @@ function tile(THREE, spacing, blades, width) {
   return g;
 }
 
-function grassMaterial(THREE, uniforms) {
+function grassMaterial(THREE, uniforms, flowers) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
-  m.name = 'grass';
+  m.name = flowers ? 'flowers' : 'grass';
+  if (flowers) m.defines = { FLOWERS: '' };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
     s.vertexShader = s.vertexShader
@@ -151,6 +159,9 @@ function grassMaterial(THREE, uniforms) {
         attribute vec2 root, cell; attribute vec3 spot;
         uniform sampler2D gHeights, gGround; uniform vec3 gGrid; uniform vec2 gCentre; uniform float gTime, gReach, gView; uniform vec3 gTips;
         varying vec3 vGrass;
+        #ifdef FLOWERS
+        varying vec3 vHead; // place in the flower (-1..1), and its kind
+        #endif
         float gHeight(vec2 p) { // as heightAt() in terrain.js
           vec2 size = vec2(textureSize(gHeights, 0)), u = clamp((p - gGrid.xy) / gGrid.z, vec2(0.0), size - 1.0);
           ivec2 c = ivec2(min(floor(u), size - 2.0)); vec2 f = u - vec2(c);
@@ -171,6 +182,20 @@ function grassMaterial(THREE, uniforms) {
         if (max(abs(uv2.x - 0.5), abs(uv2.y - 0.5)) > 0.5) tall = 0.0;
         float tip = step(0.1, position.y);
         vec3 transformed = vec3(at.x, -1000.0, at.y);
+        #ifdef FLOWERS
+        // They grow in drifts some metres wide, one kind in most of them, few in between.
+        float drift = sin(at.x * 0.21 + 2.0 * sin(at.y * 0.13)) * sin(at.y * 0.17 + 2.0 * sin(at.x * 0.11)) + clump * 0.3;
+        float kind = floor(clamp(1.5 + 1.5 * sin(at.x * 0.09 + 1.3 * sin(at.y * 0.07)) + (size - 0.5) * 1.6, 0.0, 2.99));
+        vHead = vec3(position.xz, kind);
+        if (tall > 0.05 && fract(spot.z * 7.31 + luck * 3.7) < smoothstep(0.0, 0.8, drift) * 0.7 + 0.025) {
+          // Turned half to the sky, half to the camera, and never much smaller than a pixel.
+          vec3 to = normalize(cameraPosition - vec3(at.x, gHeight(at), at.y)), n = normalize(to + vec3(0.0, 1.0, 0.0));
+          vec3 u = normalize(cross(n, vec3(0.31, 0.0, 0.95))), v = cross(n, u);
+          float wide = (kind == 1.0 ? 0.021 : 0.016) * (0.8 + 0.4 * size) * (1.0 + away * 0.08) * (1.0 - smoothstep(0.7, 1.0, away / gReach));
+          transformed = vec3(at.x, gHeight(at) - 0.02 + tall * 0.95, at.y) + (u * position.x + v * position.z) * wide;
+        }
+        vGrass = kind == 0.0 ? vec3(0.8, 0.8, 0.76) : kind == 1.0 ? vec3(0.85, 0.56, 0.02) : vec3(0.62, 0.45, 0.5);
+        #else
         if (tall > 0.02) {
           vec2 foot = at + turn * root, side = turn * position.xz * mix(1.0 + away * 0.12, tall, tip);
           float sway = (sin(gTime * 1.7 + at.x * 0.35 + at.y * 0.22) * 0.6 + sin(gTime * 4.1 + spot.z * 6.3) * 0.25) * tip * tall;
@@ -179,10 +204,18 @@ function grassMaterial(THREE, uniforms) {
         // Dark at the root, light and a little yellow at some of the tips.
         // Far away they average out to the colour of the ground, so the patch has no visible edge.
         vec3 shade = mix(vec3(0.7, 0.74, 0.7), mix(vec3(1.06, 1.22, 0.9), vec3(1.42, 1.38, 0.9), size * size * size) * gTips, tip);
-        vGrass = ground * mix(shade, vec3(1.0), smoothstep(8.0, 26.0, away));`);
+        vGrass = ground * mix(shade, vec3(1.0), smoothstep(8.0, 26.0, away));
+        #endif`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vGrass;')
-      .replace('#include <color_fragment>', 'diffuseColor.rgb = vGrass;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGrass;\n#ifdef FLOWERS\nvarying vec3 vHead;\n#endif')
+      .replace('#include <color_fragment>', `diffuseColor.rgb = vGrass;
+        #ifdef FLOWERS
+        // Round, with petals: 11 for a daisy, a fine fringe for the others.
+        float far = length(vHead.xy), petals = cos(atan(vHead.y, vHead.x + 1e-5) * (vHead.z == 0.0 ? 11.0 : 17.0));
+        if (far > 0.84 + 0.16 * petals) discard;
+        if (vHead.z == 0.0 && far < 0.42) diffuseColor.rgb = vec3(0.75, 0.5, 0.03); // the yellow eye of a daisy
+        else diffuseColor.rgb *= 0.6 + 0.35 * far + 0.12 * petals * far;
+        #endif`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); vec3 nonPerturbedNormal = normal;');
   };
   return m;
