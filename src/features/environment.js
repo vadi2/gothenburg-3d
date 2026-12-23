@@ -4,6 +4,7 @@
 //   ctx.sky.time            local clock time 0..24       ctx.sky.setTime(h)
 //   ctx.sky.rain            0 or 1                        ctx.sky.setRain(on)
 //   ctx.sky.night           0 (day) .. 1 (dark)           ctx.sky.uniforms.night (share it with shaders)
+//   ctx.sky.lamps           0 .. 1: street lamps and windows, lit a little before it gets dark; ctx.sky.uniforms.lamps
 //   ctx.sky.onChange(fn)    called now and after every change
 //   ctx.sky.reflect(mat)    let a physically based material made after loading mirror the sky (see sky-env.js)
 // URL params: ?t=22.5 (or ?t=22:30) and ?rain
@@ -45,7 +46,7 @@ export default {
     const uniforms = {
       zenith: { value: new THREE.Vector3() }, horizon: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector3() },
       sunDir: { value: new THREE.Vector3() }, moonDir: { value: new THREE.Vector3(-0.35, 0.55, 0.75).normalize() },
-      glowI: { value: 0 }, night: { value: 0 }, rain: { value: 0 }, time: { value: 0 },
+      glowI: { value: 0 }, night: { value: 0 }, lamps: { value: 0 }, rain: { value: 0 }, time: { value: 0 },
       ...photoUniforms(),
     };
     const dome = makeDome(THREE, uniforms);
@@ -57,7 +58,7 @@ export default {
     const grey = new THREE.Color(), cityLit = new THREE.Color(), hsl = {}, tmp = new THREE.Color();
     const toVec = (c, v) => { c.getRGB(tmp, srgb); v.set(tmp.r, tmp.g, tmp.b); };
     const sky = ctx.sky = {
-      time: DEFAULT_TIME, rain: 0, night: 0, uniforms, sunDir: uniforms.sunDir.value,
+      time: DEFAULT_TIME, rain: 0, night: 0, lamps: 0, uniforms, sunDir: uniforms.sunDir.value,
       setTime(h) { if (Number.isFinite(h)) { sky.time = ((h % 24) + 24) % 24; apply(); } },
       setRain(on) { sky.rain = on ? 1 : 0; apply(); },
       onChange(fn) { listeners.push(fn); fn(sky); },
@@ -68,6 +69,7 @@ export default {
       sky.sunDir.set(s.x, s.y, s.z);
       sunFlat.set(s.x, s.z).normalize();
       sky.night = uniforms.night.value = 1 - THREE.MathUtils.smoothstep(s.elevation, -7, 1);
+      sky.lamps = uniforms.lamps.value = 1 - THREE.MathUtils.smoothstep(s.elevation, -3, 7);
       ctx.renderer.toneMappingExposure = nightExposure(sky.night);
       uniforms.rain.value = sky.rain;
       paletteAt(THREE, s.elevation, pal);
