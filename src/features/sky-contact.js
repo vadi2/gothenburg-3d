@@ -96,10 +96,10 @@ function createPatches(ctx) {
         vP = position.xz * (box.xy + vSpread);
         float s = sin(box.z), c = cos(box.z);
         vec2 o = vec2(vP.x * c + vP.y * s, vP.y * c - vP.x * s);
-        vec4 mv = viewMatrix * vec4(at.xyz + vec3(o.x, dot(o, slope) + 0.015, o.y), 1.0);
+        vec4 mv = viewMatrix * vec4(at.xyz + vec3(o.x, dot(o, slope) + 0.055, o.y), 1.0);
         float dist = length(mv.xyz);
         vA = box.w * (1.0 - smoothstep(${(REACH * 0.55).toFixed(1)}, ${REACH.toFixed(1)}, dist));
-        mv.xyz *= 1.0 - min(0.2, 0.08 / dist); // a little towards the eye: in front of slabs, behind what stands on them
+        mv.xyz *= 1.0 - min(0.2, 0.16 / dist); // a little towards the eye: in front of slabs, behind what stands on them
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
