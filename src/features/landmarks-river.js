@@ -143,6 +143,9 @@ export default {
   },
 };
 
+/** Photographed materials (core/materials.js), all of them already in use on the houses and streets, so nothing more to fetch. */
+const PHOTOS = ['brick-yellow', 'brick-red', 'plaster-rough', 'plaster-smooth', 'concrete', 'wood-panel', 'granite-blocks', 'granite-slabs', 'roof-tiles', 'setts'];
+
 /**
  * One material for all models here. Cinematic: physically based, mirroring the sky through the environment map
  * (sky-env.js). Standard: matte light plus a sketch of the same reflection, which is far cheaper.
@@ -150,7 +153,9 @@ export default {
  *   surface > 0.01  glass, and how strongly it mirrors: dark behind, each pane a little out of true, lit from inside at night
  *   0               matte: stone, brick, wood
  *   -1..0           paint and enamel, -roughness
- *   < -1            bare metal, -1 - roughness
+ *   -2..-1          bare metal, -1 - roughness
+ *   < -3            photographed: -3 - (place in PHOTOS) - roughness, laid on along the wall or down the slope of a roof;
+ *                   until the photos arrive, bricks are drawn and the rest is plain
  * Everything but glass gets wear: soft blotches, streaks down the walls and grime at the foot, duller where it is worn.
  */
 const ROOM = /* glsl */`
@@ -285,7 +290,7 @@ const ROOM = /* glsl */`
 
 function surfaceMaterial(ctx) {
   const { THREE } = ctx;
-  const real = ctx.quality === 'cinematic';
+  const real = ctx.quality === 'cinematic', photo = ctx.materials.use(PHOTOS);
   const mat = new THREE[real ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({ name: 'river-landmarks', vertexColors: true });
   const night = ctx.sky?.uniforms?.night ?? { value: 0 };
   const zenith = { value: new THREE.Color('#2f6fb5') }, horizon = { value: new THREE.Color('#b7cbdc') };
@@ -300,7 +305,7 @@ function surfaceMaterial(ctx) {
     });
   }
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uNight: night, uZenith: zenith, uHorizon: horizon, uSun: sun, uShine: shine });
+    Object.assign(sh.uniforms, photo.uniforms, { uNight: night, uZenith: zenith, uHorizon: horizon, uSun: sun, uShine: shine });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 glass;\nvarying vec2 vGlass;\nvarying vec3 vWorldP, vWorldN;\nvarying float vUp;')
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -320,10 +325,14 @@ function surfaceMaterial(ctx) {
           vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(lrHash(i), lrHash(i + vec2(1, 0)), f.x), mix(lrHash(i + vec2(0, 1)), lrHash(i + vec2(1, 1)), f.x), f.y);
         }
+        ${photo.glsl}
+        Photo skin = PHOTO_NONE;
+        vec3 skinRight = vec3(0.0), skinUp = vec3(0.0);
         ${real ? ROOM : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         bool pane = vGlass.x > 0.01;
         float rough = 0.95, metal = 0.0, bend;
+        vec3 stepX = dFdx(vWorldP), stepY = dFdy(vWorldP);
         if (pane) {
           diffuseColor.rgb *= 1.0 - 0.3 * vGlass.x; // a room behind it, not paint
           rough = 0.05;
@@ -340,18 +349,36 @@ function surfaceMaterial(ctx) {
           diffuseColor.rgb *= 1.0 + wear;
           bend = blotch - 0.5;
           if (vGlass.x < -3.0) {
-            // Bricks in courses, each burnt a little differently; from afar the joints blend in.
-            float row = floor(vWorldP.y / 0.077), course = across / 0.262 + 0.5 * mod(row, 2.0);
-            vec2 px = fwidth(vec2(across, vWorldP.y)), in1 = abs(vec2(fract(course) - 0.5, fract(vWorldP.y / 0.077) - 0.5)) * vec2(0.262, 0.077);
-            float seen = 1.0 - smoothstep(0.02, 0.06, max(px.x * 0.4, px.y)), each_ = lrHash(vec2(floor(course), row));
-            float joint = max(smoothstep(0.125 - px.x, 0.125 + px.x, in1.x), smoothstep(0.0325 - px.y, 0.0325 + px.y, in1.y));
-            vec3 burnt = mix(vec3(0.88, 0.86, 0.83), vec3(1.09, 1.09, 1.08), each_) * (each_ > 0.95 ? 0.8 : 1.0);
-            diffuseColor.rgb *= mix(vec3(1.0), mix(burnt, vec3(0.86, 0.90, 0.98), joint * 0.8), seen * wall);
+            int sort = int(-vGlass.x) - 3;
+            rough = fract(-vGlass.x);
+            // Metres on this face: to the right, and up the wall or the slope.
+            vec3 N = normalize(vWorldN);
+            skinRight = abs(N.y) > 0.98 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(N.z, 0.0, -N.x));
+            skinUp = cross(N, skinRight);
+            vec2 at = vec2(dot(vWorldP, skinRight), dot(vWorldP, skinUp)), ax = vec2(dot(stepX, skinRight), dot(stepX, skinUp)), ay = vec2(dot(stepY, skinRight), dot(stepY, skinUp));
+            float coarse = max(max(abs(ax.x), abs(ay.x)) * 0.4, max(abs(ax.y), abs(ay.y)));
+            if (sort < 2 && photoOn < 1.0 && coarse < 0.06) {
+              // Bricks in courses, each burnt a little differently; from afar the joints blend in.
+              float row = floor(at.y / 0.077), course = at.x / 0.262 + 0.5 * mod(row, 2.0), each_ = lrHash(vec2(floor(course), row));
+              vec2 px = abs(ax) + abs(ay), in1 = abs(vec2(fract(course) - 0.5, fract(at.y / 0.077) - 0.5)) * vec2(0.262, 0.077);
+              float joint = max(smoothstep(0.125 - px.x, 0.125 + px.x, in1.x), smoothstep(0.0325 - px.y, 0.0325 + px.y, in1.y));
+              vec3 burnt = mix(vec3(0.88, 0.86, 0.83), vec3(1.09, 1.09, 1.08), each_) * (each_ > 0.95 ? 0.8 : 1.0);
+              diffuseColor.rgb *= mix(vec3(1.0), mix(burnt, vec3(0.86, 0.90, 0.98), joint * 0.8), (1.0 - smoothstep(0.02, 0.06, coarse)) * (1.0 - photoOn));
+            }
+            if (photoOn > 0.0 && coarse < 0.5) {
+              if (sort == 5) skin = photoFixed(sort, at, ax, ay); else skin = photoPick(sort, at, ax, ay); // among boards nobody sees the repeat
+              diffuseColor.rgb *= mix(vec3(1.0), skin.tint, photoOn);
+              rough = clamp(rough * mix(1.0, skin.roughness * 1.18, photoOn), 0.08, 1.0);
+            }
           } else if (vGlass.x < 0.0) {
             metal = step(vGlass.x, -1.0);
             rough = clamp(-vGlass.x - metal - wear * 0.9, 0.08, 1.0);
           }
         }`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        if (vGlass.x < -3.0) normal = photoBend(normal, mat3(viewMatrix) * skinRight, mat3(viewMatrix) * skinUp, skin.tilt * photoOn);`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, skin.occlusion, photoOn);');
     const glow = `if (uNight * vGlass.y > 0.0) {
           // Lamps and things inside, blurred: patches of light behind the pane that shift a little as you pass.
           vec3 V = normalize(vWorldP - cameraPosition);
@@ -387,7 +414,8 @@ function surfaceMaterial(ctx) {
     sh.fragmentShader = real ? sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
-      .replace('#include <normal_fragment_maps>', `if (pane || vGlass.x < 0.0 && vGlass.x > -3.0) {
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        if (pane || vGlass.x < 0.0 && vGlass.x > -3.0) {
           vec3 tilt = vec3(bend, bend + (pane ? sin(vGlass.x * 91.0) * 0.5 : 0.0), -bend) * 0.035;
           normal = normalize(normal + (viewMatrix * vec4(tilt, 0.0)).xyz);
         }`)
@@ -430,6 +458,7 @@ function opera(s, ring) {
   const LOBBY = glass(FOYER.hex, 1, 1); // lit in every pane
   const SHUT = glass('#2d3f49', 0.8, 0.12);
   s.finish([SHEET, STEEL, DARK, TILE], 0.5); s.finish([ROOF], 0.6);
+  s.photo([CLAY, BASE], 'concrete'); s.photo([PLASTER], 'plaster-smooth');
   s.at(0, 0, 0);
   const DRUM = [-212.3, 415.6], round = (r, n, [e, m] = DRUM) => Array.from({ length: n }, (_, i) => { const a = ((i + 0.5) * 2 * Math.PI) / n; return [e + r * Math.cos(a), m + r * Math.sin(a)]; });
   const between = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -654,6 +683,7 @@ function utkiken(s, ring, _, [office]) {
   const { E, N, A, F } = UTK, STONE = '#a29a8a', GREY = '#8d8f90', FRAME = '#3d4a55', BLUE = '#39517c', DARK = '#3a3f45', PALE = '#cfd4d6', PANEL = '#dcdfdf';
   const NAVY = { hex: '#1d3150', g: 0.9, lit: 0.25 }, SLOPE = { hex: '#24424c', g: 0.8, lit: 0.45 };
   s.finish([WHITE, RED, FRAME, PALE, PANEL, BLUE], 0.45);
+  s.photo([STONE, '#aa9d88'], 'concrete');
   const PLAN = [[0, 0], [14, -5.9], [24, 2.7], [22.3, 16], [0, 24.4], [-23.5, 18.9], [-27, 6.5], [-18.1, -3.25]];
   // The solid ground floor stops short of the two quay paths, which pass below the river end.
   const cut = 142 * Math.PI / 180, ground = ring ? clip(ring, ([e, n]) => 8.5 - ((e - 36) * Math.cos(cut) + (n - 679) * Math.sin(cut))) : null;
@@ -1029,15 +1059,15 @@ function viking(s) {
 function feskekorka(s, ring, ground) {
   const { E, N, A, L, W, EAVE, RIDGE, BAYS, GABLE } = FISH;
   s.at(E, N, A);
-  const BRICK = '#bbae91', HOOD = '#a99b7c', METAL = '#adaeab', SEAM = '#bdbebb', JOINT = '#83868a', FRAME = '#42291b', PANEL = '#4d3122', IRON = '#2a2c2d', STONE = '#8b8474';
-  s.finish([BRICK, HOOD], 3.95); s.finish([METAL, SEAM, JOINT], 0.5); s.finish([FRAME, PANEL, IRON], 0.55);
+  const BRICK = '#bbae91', HOOD = '#a99b7c', METAL = '#adaeab', SEAM = '#bdbebb', JOINT = '#83868a', FRAME = '#42291b', PANEL = '#4d3122', IRON = '#2a2c2d', STONE = '#8b8474', PAVING = '#988978';
+  s.photo([BRICK, HOOD], 'brick-yellow'); s.photo([STONE], 'granite-blocks'); s.photo([PAVING], 'setts'); s.finish([METAL, SEAM, JOINT], 0.5); s.finish([FRAME, PANEL, IRON], 0.55);
   const world = ([u, v]) => [E + u * Math.cos(A) - v * Math.sin(A), N + u * Math.sin(A) + v * Math.cos(A)];
   // Stone setts between the walls and the streets around, draped over the ground.
   const y = (u, v) => ground(...world([u, v])) + 0.07;
   const cu = [-22.6, -16, -8, 0, 8, 16, 21, 25.5], cv = [-9, -4.5, 0, 4.5, 9.6];
   for (let i = 0; i < cu.length - 1; i++) for (let j = 0; j < cv.length - 1; j++) {
     const [a, b, c, d] = [cu[i], cu[i + 1], cv[j], cv[j + 1]];
-    s.quad([a, c, y(a, c)], [b, c, y(b, c)], [b, d, y(b, d)], [a, d, y(a, d)], '#988978');
+    s.quad([a, c, y(a, c)], [b, c, y(b, c)], [b, d, y(b, d)], [a, d, y(a, d)], PAVING);
   }
   s.box(-L - 0.08, L + 0.08, -W - 0.08, W + 0.08, -1.5, 0.3, STONE);
 
@@ -1105,7 +1135,9 @@ function feskekorka(s, ring, ground) {
         }
       }
       finial(u, d * (OUT - 0.05), GABLE, 0.95);
-      s.poly([P(-half, 0.3, 0), P(half, 0.3, 0), P(half, foot - 0.1, 0), P(0, GABLE - 0.12, 0), P(-half, foot - 0.1, 0)], BRICK);
+      // In the valleys the wall reaches up to the big roof, which is higher here than at its edge.
+      const top = roof(W) - 0.03, at = (GABLE - 0.12 - top) / steep;
+      s.poly([P(-half, 0.3, 0), P(half, 0.3, 0), P(half, top, 0), P(at, top, 0), P(0, GABLE - 0.12, 0), P(-at, top, 0), P(-half, top, 0)], BRICK);
     }
     for (let i = 0; i <= BAYS; i++) { // rainwater from the valleys
       const u = Math.max(-L + 0.15, Math.min(L - 0.15, -L + i * bay));
@@ -1274,10 +1306,11 @@ function shed(s, ring, height, wall) {
   const TRIM = '#e3ddcf', DOOR = '#3b4a4d', ROOF = '#54595a';
   s.at((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0]));
   const L = len / 2, W = Math.hypot(c[0] - b[0], c[1] - b[1]) / 2, H = height - 1.9, plinth = '#8b8880';
+  s.photo([wall], 'wood-panel'); s.photo([plinth], 'concrete');
   const p = [[-L, -W], [L, -W], [L, W], [-L, W]], dark = shade(wall, 0.86);
-  s.prism(p, -1.2, H, wall, ROOF);
   s.windows(p, -1.2, 0.35, plinth, { step: 1e3, gap: 0, out: 0.1 });
   s.windows(p, 0.35, H, dark, { step: 0.5, gap: 0.42, out: 0.03 });
+  s.prism(p, -1.2, H, wall, ROOF);
   // Low gable roof with an overhang; the gable triangles are boarded too.
   const o = 0.7, y0 = H - 0.12, y1 = height;
   for (const d of [-1, 1]) {
@@ -1441,8 +1474,10 @@ function sculptor(THREE) {
     /** A lamp that shines after dark like the street lamps: a halo, light near the rider and, unless `high`, a pool on the ground. Faces (du, dv). */
     lamp(u, v, y, du, dv, high = false) { lamps.push({ at: [oe + u * cos - v * sin, y, -(on + u * sin + v * cos)], turn: Math.atan2(du * cos - dv * sin, -(du * sin + dv * cos)), high }); },
     offset,
-    /** These colours are paint (or enamel, varnish) of the given roughness, or bare metal, instead of matte. From 3 up: brick. */
+    /** These colours are paint (or enamel, varnish) of the given roughness, or bare metal, instead of matte. */
     finish(colors, roughness, bare = false) { for (const c of colors) finishes.set(c, -roughness - (bare ? 1 : 0)); },
+    /** These colours are a photographed material from PHOTOS. Only for flat faces: on smooth round ones the picture would slide. */
+    photo(colors, name, roughness = 0.9) { for (const c of colors) finishes.set(c, -3 - PHOTOS.indexOf(name) - roughness); },
     get empty() { return !corners; },
     /** Frame on a wall from a to b of a counter-clockwise ring: origin at its middle, u along it, v into the building. */
     along(a, b) { s.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0])); },

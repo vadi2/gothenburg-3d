@@ -34,7 +34,7 @@ export default {
       /** For the glow at night: x, y, z of every light, y being the height above sea level. */
       ctx.lampHeads = lamps.heads; ctx.lampDirs = lamps.dirs;
       const benches = yield* placeBenches(ctx, points.bench || [], streets);
-      tiles = createTiles(ctx, group, [...lamps.items, ...benches]);
+      tiles = yield* createTiles(ctx, group, [...lamps.items, ...benches]);
       ctx.posts.push({ kind: 'lamp', items: lamps.items, parts: [[0, 0, 0, 0, 0.1]] }, { kind: 'bench', items: benches, parts: [[-0.75, -0.05, 0.75, -0.05, 0.25]] });
     })();
 
@@ -219,11 +219,13 @@ function* placeBenches(ctx, flat, streets) {
   return items;
 }
 
-function createTiles(ctx, group, items) {
+function* createTiles(ctx, group, items) {
   const { THREE } = ctx;
   const mat = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const geos = [lampGeo(THREE, ...HEAD[TALL]), lampGeo(THREE, ...HEAD[SHORT]), lanternGeo(THREE), benchGeo(THREE)];
-  const near = createNear(ctx, group, items);
+  yield;
+  const near = yield* createNear(ctx, group, items);
+  yield;
   const tiles = new Map();
   for (const it of items) {
     const ix = Math.floor(it.x / TILE), iz = Math.floor(it.z / TILE), k = `${ix},${iz}`;
@@ -295,13 +297,14 @@ function createTiles(ctx, group, items) {
 }
 
 /** Detailed models for what stands within FINE of the camera: one mesh per kind, filled again after every 12 m. */
-function createNear(ctx, group, items) {
+function* createNear(ctx, group, items) {
   const { THREE } = ctx, cells = new Map(), key = (x, z) => `${Math.floor(x / FINE)},${Math.floor(z / FINE)}`;
   // In Cinematic the paint shines and shows the sky.
   const cinematic = ctx.quality === 'cinematic';
   const mat = shining(clearLens(cinematic ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2 }) : new THREE.MeshLambertMaterial({ vertexColors: true })), ctx.sky?.uniforms?.night ?? { value: 0 });
   if (cinematic) ctx.sky?.reflect?.(mat);
   for (const it of items) { const k = key(it.x, it.z); if (cells.has(k)) cells.get(k).push(it); else cells.set(k, [it]); }
+  yield;
   const o = new THREE.Object3D(), MOST = 256, WHITE = new THREE.Color(1, 1, 1);
   const meshes = [lampFine(THREE, ...HEAD[TALL]), lampFine(THREE, ...HEAD[SHORT]), lanternFine(THREE), benchFine(THREE)].map((geo) => {
     const m = new THREE.InstancedMesh(geo, mat, MOST);

@@ -36,9 +36,9 @@ export function miter(p, i) {
   return [nx * m, nz * m];
 }
 
-export function createWear(ctx, streets) {
+export function* createWear(ctx, streets) {
   const { THREE } = ctx;
-  const map = wearTexture(ctx), fine = ctx.quality === 'cinematic';
+  const map = yield* wearTexture(ctx), fine = ctx.quality === 'cinematic';
   const mat = new THREE.MeshStandardMaterial({
     map, bumpMap: fine ? map : null, bumpScale: 3, metalness: 0, roughness: 0.9, vertexColors: true, transparent: true, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
@@ -330,7 +330,7 @@ function tintMaterial(THREE, map) {
 }
 
 // ---------- The texture. Drawn with canvas calls, which are much faster than setting pixels one by one.
-function wearTexture({ THREE, quality }) {
+function* wearTexture({ THREE, quality }) {
   const c = document.createElement('canvas');
   c.width = c.height = SIZE;
   const g = c.getContext('2d');
@@ -360,12 +360,14 @@ function wearTexture({ THREE, quality }) {
     for (const [t, c, a] of [[0, '130,125,121', 0], [0.12, '124,117,111', 0.75], [0.21, '110,99,90', 1], [0.32, '126,119,114', 0.9], [0.5, '132,126,122', 0.9], [0.68, '126,119,114', 0.9], [0.79, '110,99,90', 1], [0.88, '124,117,111', 0.75], [1, '130,125,121', 0]]) band.addColorStop(t, `rgba(${c},${a})`);
     g.fillStyle = band; g.fillRect(x0, 0, w, SIZE);
   }
+  yield;
   // Lane: two wheel tracks and the dark, oily middle between them.
   {
     const [x0, x1] = STRIP.lane, w = x1 - x0, band = g.createLinearGradient(x0, 0, x1, 0);
     for (const [t, v, a] of [[0, 215, 0], [0.12, 215, 0.1], [0.2, 215, 0.17], [0.3, 215, 0.1], [0.4, 10, 0.02], [0.5, 10, 0.17], [0.6, 10, 0.02], [0.7, 215, 0.1], [0.8, 215, 0.17], [0.88, 215, 0.1], [1, 215, 0]]) band.addColorStop(t, grey(v, a, 2));
     g.fillStyle = band; g.fillRect(x0, 0, w, SIZE);
   }
+  yield;
   // Gutter: darker towards the kerb, sand and grit washed up against it.
   {
     const [x0, x1] = STRIP.gutter, w = x1 - x0, band = g.createLinearGradient(x0, 0, x1, 0);
@@ -375,6 +377,7 @@ function wearTexture({ THREE, quality }) {
       for (let i = 0; i < 2600; i++) { const s = 1 + R() * 2.5; g.fillStyle = R() < 0.6 ? `rgba(225,208,176,${0.25 + R() * 0.4})` : 'rgba(15,13,11,.5)'; g.fillRect(x0 + w * Math.sqrt(R()) , R() * SIZE, s, s); }
     });
   }
+  yield;
   // Seam: a wandering crack, sealed with tar in places. It ends where it began, as the strip repeats.
   {
     const [x0, x1] = STRIP.seam, mid = (x0 + x1) / 2, ph = [R() * 6, R() * 6, R() * 6];
@@ -385,6 +388,7 @@ function wearTexture({ THREE, quality }) {
       g.beginPath(); g.moveTo(X(y - 1), y - 1); g.lineTo(X(y + 5), y + 5); g.stroke();
     }
   }
+  yield;
   // Rail: tar, steel head, groove, tar. 25 cm wide in all.
   {
     const [x0, x1] = STRIP.rail, w = x1 - x0;
@@ -402,6 +406,7 @@ function wearTexture({ THREE, quality }) {
     g.fillStyle = 'rgb(222,221,212)'; g.fillRect(x0, 0, w, SIZE);
   }
 
+  yield;
   const at = (name, draw) => { const [x0, y0, x1, y1] = ITEM[name]; clip(x0, y0, x1 - x0, y1 - y0, () => { g.translate(x0, y0); draw(x1 - x0, y1 - y0); }); };
   const disc = (x, y, r, style) => { g.fillStyle = style; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   at('manhole', (w) => {
@@ -418,6 +423,7 @@ function wearTexture({ THREE, quality }) {
     for (let x = 14; x < w - 14; x += 13) { g.fillStyle = '#070707'; g.fillRect(x, 13, 7, h - 26); g.fillStyle = '#7b7570'; g.fillRect(x + 7, 13, 2, h - 26); }
   });
   at('valve', (w) => { const m = w / 2; disc(m, m, m - 2, '#171615'); disc(m, m, m - 7, '#5a5450'); g.fillStyle = '#1b1a19'; g.fillRect(m - 12, m - 3, 24, 6); });
+  yield;
   at('patch', (w, h) => {
     g.fillStyle = 'rgba(82,82,83,.8)'; g.strokeStyle = 'rgba(14,14,15,.9)'; g.lineWidth = 5;
     g.beginPath();
@@ -426,6 +432,7 @@ function wearTexture({ THREE, quality }) {
     g.closePath(); g.fill(); g.stroke();
     clip(10, 10, w - 20, h - 20, () => dots(0, 0, w, h, 5000, 2, () => (R() < 0.5 ? 'rgba(20,20,20,.4)' : 'rgba(140,138,134,.35)')));
   });
+  yield;
   at('stain', (w) => {
     const m = w / 2;
     for (let i = 0; i < 9; i++) { const x = m + (R() - 0.5) * 44, y = m + (R() - 0.5) * 44, r = 12 + R() * 16, s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, 'rgba(8,8,9,.4)'); s.addColorStop(1, 'rgba(8,8,9,0)'); g.fillStyle = s; g.fillRect(0, 0, w, w); }
@@ -442,6 +449,7 @@ function wearTexture({ THREE, quality }) {
     };
     run(w * 0.45, 8, Math.PI / 2, 40, 3.2);
   });
+  yield;
   at('leaves', (w, h) => {
     // Thickest at the kerb, which is on the right.
     for (let i = 0; i < 210; i++) {
@@ -454,6 +462,7 @@ function wearTexture({ THREE, quality }) {
       g.restore();
     }
   });
+  yield;
   const t = new THREE.CanvasTexture(c);
   t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
@@ -471,7 +480,7 @@ function round(g, x, y, w, h, r) {
  * Metres across -> u. A whole number added to u gives the next strip of the same stone, so that no two look alike.
  */
 export const PAVE = { size: 4, kerb: [0.05, 0.35], setts: [0.45, 0.95], slabs: [1.05, 2.45], granite: [2.65, 3.55] };
-export function pavementTexture({ THREE, quality }) {
+export function* pavementTexture({ THREE, quality }) {
   const c = document.createElement('canvas');
   c.width = c.height = SIZE;
   const g = c.getContext('2d'), px = SIZE / PAVE.size;
@@ -481,6 +490,7 @@ export function pavementTexture({ THREE, quality }) {
   g.fillStyle = '#6b665d'; g.fillRect(0, 0, SIZE, SIZE);
   // Kerbstones, 1 m long.
   for (let k = 0; k < 4; k++) { g.fillStyle = tone(205 + R() * 40, R() * 5); g.fillRect(0, k * px + 2, 0.4 * px, px - 4); }
+  yield;
   // Setts, 10 cm.
   for (let r = 0; r < 40; r++) for (let k = 0; k < 6; k++) {
     const s = px / 10, x = (0.4 + (k + (r % 2) * 0.5 - 0.5) * 0.1) * px, y = r * s, v = 120 + R() * 75;
@@ -488,6 +498,7 @@ export function pavementTexture({ THREE, quality }) {
     g.fillStyle = tone(v, R() * 7); round(g, x + 3, y + 3, s - 7, s - 7, 4); g.fill();
   }
   g.fillStyle = '#6b665d'; g.fillRect(px, 0, 4, SIZE);
+  yield;
   // Slabs, 35 x 40 cm, every other row shifted by half. A few are new, a few cracked.
   for (let k = 0; k < 4; k++) for (let r = 0; r < 10; r++) {
     const w = 0.35 * px, h = 0.4 * px, x = 1.0 * px + k * w, y = ((r + (k % 2) * 0.5) * h) % SIZE, v = 186 + (R() - 0.5) * 34 + (R() < 0.05 ? 34 : 0), warm = 3 + R() * 5;
@@ -497,11 +508,13 @@ export function pavementTexture({ THREE, quality }) {
     }
     if (R() < 0.08 && y + h < SIZE) { g.strokeStyle = 'rgba(50,46,40,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + w * R(), y + 2); g.lineTo(x + w * (0.3 + 0.4 * R()), y + h * 0.5); g.lineTo(x + w * R(), y + h - 2); g.stroke(); }
   }
+  yield;
   // Long granite slabs, 0.9 x 1.33 m.
   g.fillStyle = '#6b665d'; g.fillRect(2.5 * px, 0, 1.5 * px, SIZE);
   for (let r = 0; r < 3; r++) { g.fillStyle = tone(150 + R() * 24, R() * 3); g.fillRect(2.6 * px, (r * SIZE) / 3 + 2, px, SIZE / 3 - 4); }
+  yield;
   // Grit, chewing gum and damp patches.
-  for (let i = 0; i < 16000; i++) { g.fillStyle = R() < 0.5 ? 'rgba(60,54,46,.22)' : 'rgba(255,252,244,.2)'; const s = 1 + R() * 2; g.fillRect(R() * SIZE, R() * SIZE, s, s); }
+  for (let i = 0; i < 16000; i++) { if (i % 4000 === 3999) yield; g.fillStyle = R() < 0.5 ? 'rgba(60,54,46,.22)' : 'rgba(255,252,244,.2)'; const s = 1 + R() * 2; g.fillRect(R() * SIZE, R() * SIZE, s, s); }
   for (let i = 0; i < 46; i++) { g.fillStyle = 'rgba(70,64,58,.45)'; g.beginPath(); g.ellipse((1 + 3 * R()) * px, R() * SIZE, 2.5 + R() * 2.5, 2.5 + R() * 2, 0, 0, 7); g.fill(); }
   for (let i = 0; i < 16; i++) {
     const x = (1 + 3 * R()) * px, y = 90 + R() * (SIZE - 180), r = 30 + R() * 60, s = g.createRadialGradient(x, y, 0, x, y, r);
