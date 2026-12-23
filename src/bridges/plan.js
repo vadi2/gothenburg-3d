@@ -7,6 +7,7 @@ import { BRIDGE, cutRailBridges, cutStreet, findRaised, layFlat, widthOf } from 
 
 const STEP = 3;          // m between deck samples
 export const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
+export const STEP_DOWN = 1;     // a floor further than this below you is one to fall down to, not to ride on to
 const EDGE = 0.5;        // forgiveness beyond the railing, so tight corners on narrow footbridges don't trap a bike
 export const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 // slope at the start, height it levels out at, and how far inland the climb starts
@@ -137,7 +138,10 @@ function indexDecks(decks) {
       const off = ox * ox + oz * oz;
       if (off > w * w) continue;
       const h = a.y + t * (b.y - a.y);
-      if (h <= y + HEADROOM && (!best || (best.cap && !cap) || (best.cap === cap && (cap || (!top && (q.d.land || best.piece.d.land) && Math.min(h, best.y) > y - HEADROOM) ? off < best.off : h > best.y)))) best = { y: h, piece: q, cap, off };
+      if (h > y + HEADROOM) continue;
+      // First of all the floor you are on: at a bend, a ramp that passes below must not open a hole in it.
+      const level = !top && h >= y - STEP_DOWN;
+      if (!best || (best.level !== level ? level : (best.cap && !cap) || (best.cap === cap && (cap || (level && (q.d.land || best.piece.d.land)) ? off < best.off : h > best.y)))) best = { y: h, piece: q, cap, off, level };
     }
     return best;
   }
