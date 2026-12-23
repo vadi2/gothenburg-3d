@@ -183,13 +183,13 @@ function lampsOutOfWater(lamps, decks, shore, deckAt) {
 // ------------------------------------------------------------------ drawing
 
 const C = {
-  asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', plaza: '#b9b0a0', steel: '#3a3530', wood: '#8a7358',
+  asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', plaza: '#b9b0a0', steel: '#3a3530', gap: '#0d0d0d', wood: '#8a7358',
   concrete: '#b4b3ac', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', line: '#d9d9d2',
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8;
-const MADE_OF = { asphalt: ROAD, cycle: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, wood: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, steel: STEEL };
+const MADE_OF = { asphalt: ROAD, cycle: ROAD, gap: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, wood: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, steel: STEEL };
 
 // Share of a pixel (w wide, at x) covered by stripes of width b, one every p. Exact, so nothing flickers far away.
 const STRIPES = `float stripes(float x, float p, float b, float w) {
@@ -198,14 +198,14 @@ const STRIPES = `float stripes(float x, float p, float b, float w) {
   return clamp((f.y - f.x) / w, 0.0, 1.0);
 }`;
 const IN_WORLD = (sh) => {
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt, vUp;')
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 way;\nvarying vec3 vAt, vUp, vWay;')
     .replace('#include <begin_vertex>', `#include <begin_vertex>
       vec4 at = vec4(position, 1.0);
       #ifdef USE_INSTANCING
         at = instanceMatrix * at;
       #endif
-      vAt = (modelMatrix * at).xyz; vUp = normal;`);
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt, vUp;\n${STRIPES}`);
+      vAt = (modelMatrix * at).xyz; vUp = normal; vWay = way;`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt, vUp, vWay;\n${STRIPES}`);
 };
 
 /** Granite blocks, cast concrete, planks, and the same asphalt and paving as the streets (street-surfaces.js). */
@@ -214,22 +214,25 @@ function stoneMaterial(ctx) {
   const real = ctx.quality === 'cinematic';
   const mat = new THREE[real ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({ vertexColors: true, side: THREE.DoubleSide, name: 'bridge-stone' });
   const horizon = ctx.sky?.uniforms?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
-  // The streets' texture is made after the bridges, and shaders are compiled feature by feature: hand it over later.
-  const pattern = { value: new THREE.DataTexture(new Uint8Array([128, 128, 200, 255]), 1, 1) };
-  pattern.value.needsUpdate = true;
+  // The streets' textures (street-surfaces.js) are made after the bridges, and shaders are compiled feature by feature: hand them over later.
+  // pattern = grit, -, setts, cracks; blotches = four soft random patterns.
+  const flat = (...v) => { const t = new THREE.DataTexture(new Uint8Array(v), 1, 1); t.needsUpdate = true; return { value: t }; };
+  const pattern = flat(128, 0, 160, 0), blotches = flat(128, 128, 128, 128);
   let waiting = true;
   ctx.onUpdate(() => {
     if (!waiting) return;
     waiting = false;
-    pattern.value = ctx.scene.getObjectByName('roads')?.material.userData.maps?.[0] ?? pattern.value;
+    const maps = ctx.scene.getObjectByName('roads')?.material.userData.maps;
+    if (maps) { pattern.value = maps[0]; blotches.value = maps[2]; }
   });
   mat.onBeforeCompile = (sh) => {
     IN_WORLD(sh);
-    sh.uniforms.pattern = pattern; sh.uniforms.horizon = horizon;
+    sh.uniforms.pattern = pattern; sh.uniforms.blotches = blotches; sh.uniforms.horizon = horizon;
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D pattern;
+      uniform sampler2D pattern, blotches;
       uniform vec3 horizon;
       float dice(vec2 p) { p = fract(p * vec2(0.1234, 0.3457)); p += dot(p, p + 34.345); return fract(p.x * p.y); }`)
+      .replace('void main() {', `${WORN}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float rough = 0.9, metal = 0.0;
       {
@@ -243,8 +246,9 @@ function stoneMaterial(ctx) {
         float wu = fwidth(u), wv = fwidth(v);
         vec2 spot = level ? vAt.xz : vec2(kind == ${COLUMN} ? vAt.x + vAt.z : u, v);
         vec3 detail = texture2D(pattern, spot * 0.4167).rgb;
-        float tone = textureLod(pattern, spot * 0.025, 0.0).g, damp = textureLod(pattern, vec2(spot.x * 0.13, 0.3), 0.0).g;
-        if (kind == ${ROAD}) diffuseColor.rgb *= vec3(1.85, 1.68, 1.42) * (0.62 + 0.76 * detail.r) * (0.72 + 0.56 * tone);
+        float tone = textureLod(blotches, spot * 0.0031, 0.0).x, damp = textureLod(blotches, vec2(spot.x * 0.016, 0.3), 0.0).y;
+        if (kind == ${ROAD}) diffuseColor.rgb *= vec3(1.9, 1.68, 1.38) * (0.45 + 1.1 * detail.r) // as asphalt() in street-surfaces.js
+          * (0.6 + 0.42 * textureLod(blotches, spot * 0.0016, 0.0).x + 0.38 * textureLod(blotches, spot * 0.0081, 0.0).x) * (abs(vWay.z) > 1.5 ? worn(tone) : 1.0);
         else if (kind == ${PATH}) diffuseColor.rgb *= (vColor.r > 0.44 ? 0.45 + 0.75 * detail.b : 0.7 + 0.6 * detail.r) * (0.8 + 0.4 * tone);
         else if (kind == ${GRANITE}) {
           // Courses of blocks, each row shifted; on top, one row of long slabs.
@@ -261,7 +265,7 @@ function stoneMaterial(ctx) {
         } else if (kind == ${PAINT}) {
           // Welded plates, chalky where the weather gets at them, with dirt running down from the seams.
           float seam = stripes(level ? u : v, 3.0, 0.02, level ? wu : wv);
-          float run = level ? 0.0 : smoothstep(0.5, 0.85, textureLod(pattern, vec2(spot.x * 0.23, v * 0.015), 0.0).g);
+          float run = level ? 0.0 : smoothstep(0.5, 0.85, textureLod(blotches, vec2(spot.x * 0.029, v * 0.002), 0.0).z);
           diffuseColor.rgb *= (0.86 + 0.28 * tone) * (1.0 - 0.3 * seam) * mix(vec3(1.0), vec3(0.8, 0.74, 0.66), run);
           rough = 0.3 + 0.35 * tone + 0.2 * run;
         } else if (kind == ${STEEL}) {
@@ -269,8 +273,12 @@ function stoneMaterial(ctx) {
         } else if (kind >= ${CONCRETE}) {
           // Joints of the formwork, and dark runs below the edges where rain comes down.
           float joint = kind == ${COLUMN} ? stripes(v, 1.5, 0.015, wv) : stripes(u, 4.0, 0.02, wu);
-          float run = level ? 0.0 : smoothstep(0.45, 0.8, textureLod(pattern, vec2(spot.x * 0.19, v * 0.012), 0.0).g);
-          diffuseColor.rgb *= (0.8 + 0.4 * tone) * (0.9 + 0.2 * detail.r) * (1.0 - 0.28 * run) * (1.0 - 0.4 * joint);
+          // Broad damp patches with narrow streaks in them; below a deck, stains spread from the joints.
+          float broad = textureLod(blotches, vec2(spot.x * 0.006, v * 0.0025), 0.0).y, fine = texture2D(blotches, vec2(spot.x * 0.16, v * 0.004)).z;
+          float run = level ? 0.0 : smoothstep(0.38, 0.66, broad * 0.55 + fine * 0.45);
+          float seep = level ? smoothstep(0.35, 0.95, texture2D(blotches, spot * 0.014).w * 0.6 + texture2D(blotches, spot * 0.05).x * 0.4) * (0.6 + 0.4 * cos(u * 1.5708)) : 0.0;
+          diffuseColor.rgb *= (0.74 + 0.5 * tone) * (0.88 + 0.24 * detail.r) * (1.0 - 0.5 * joint);
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.58, 0.55, 0.5), max(run * 0.75, seep * 0.7));
         }
         // Weed and wet stone at the waterline.
         if (kind >= ${GRANITE} && kind < ${PAINT} && !level && vAt.y < 1.1) {
@@ -292,6 +300,39 @@ function stoneMaterial(ctx) {
   mat.customProgramCacheKey = () => 'bridge-stone';
   return mat;
 }
+
+// What years of traffic leave on a deck, like street-wear.js on the streets: how much darker or lighter it makes the asphalt.
+// vWay: metres along the deck, metres from its middle, half its width (negative where another deck joins on).
+const WORN = /* glsl */`float worn(float tone) {
+  float s = vWay.x, x = vWay.y, hw = abs(vWay.z), px = fwidth(x) + fwidth(s), f = 1.0;
+  bool two = hw > 2.9;
+  float lane = two ? abs(x) - hw * 0.5 : x, off = abs(lane) / min(2.5, hw * 0.86);
+  f += 0.13 * (1.0 - smoothstep(0.03, 0.12, abs(off - 0.3))) - 0.24 * (1.0 - smoothstep(0.0, 0.13, off)) * (0.6 + 0.8 * tone); // wheel tracks, oil between them
+  if (px < 0.6) {
+    // Repairs: about one in two stretches of 17 m has one, darker or paler than the rest, with a tarred edge.
+    float n = floor(s / 17.0), side = dice(vec2(n, hw + 3.0));
+    vec2 size = vec2(0.55 + 0.8 * dice(vec2(n, 5.0)), 0.8 + 2.4 * dice(vec2(n, 11.0)));
+    vec2 q = abs(vec2(x - (side - 0.5) * 2.0 * max(hw - size.x - 0.5, 0.0), s - (n + 0.5) * 17.0 - 4.0 * (side - 0.5))) - size;
+    float inside = max(q.x, q.y);
+    if (dice(vec2(n, hw + 17.0)) < 0.5) {
+      f *= mix(1.0, side < 0.6 ? 0.78 : 1.14, 1.0 - smoothstep(-px, px, inside));
+      f *= 1.0 - 0.4 * (1.0 - smoothstep(0.015, 0.03 + px, abs(inside))) / (1.0 + 12.0 * px);
+    }
+    // The seam between two widths of asphalt has opened here and there, and fine cracks spread where it is oldest.
+    float wander = 0.09 * sin(s * 1.57 + 2.0 * sin(s * 0.37)) + 0.03 * sin(s * 7.9);
+    float open = two && dice(vec2(floor(s / 7.0), hw + 29.0)) < 0.45 ? 1.0 : 0.0;
+    f *= 1.0 - 0.6 * open * (1.0 - smoothstep(0.012, 0.024 + px, abs(x - 0.28 - wander))) / (1.0 + 25.0 * px);
+    float old = smoothstep(0.5, 0.75, tone) * smoothstep(0.45, 0.65, textureLod(blotches, vAt.xz * 0.047, 0.0).z); // open ends, not a net
+    if (old > 0.0) f *= 1.0 - 0.45 * old * texture2D(pattern, vAt.xz * mat2(0.2, 0.15, -0.15, 0.2)).a;
+    // Oil drips where cars queue.
+    float m = floor(s / 13.0);
+    vec2 drop = vec2(lane - 0.6 * (dice(vec2(m, 41.0)) - 0.5), s - (m + 0.5) * 13.0 - 6.0 * (dice(vec2(m, 43.0)) - 0.5));
+    f *= 1.0 - 0.3 * (1.0 - smoothstep(0.05, 0.4, length(drop))) * step(0.5, dice(vec2(m, x > 0.0 ? 47.0 : 53.0)));
+  }
+  // Grit gathers along the parapet, where no wheel sweeps it away.
+  if (vWay.z > 0.0) f *= 1.0 - 0.34 * smoothstep(0.75, 0.0, hw - abs(x) + 0.35 * tone);
+  return f;
+}`;
 
 /** Upright bars between the rails, drawn on one quad per section. */
 function barsMaterial(ctx) {
@@ -339,6 +380,12 @@ class Soup {
     }
     this.n++;
   }
+  /** Tells the shader where on its deck the last quad lies, which must be a strip from l to r: see WORN. */
+  way(a, b, l, r, hw) {
+    const i = (this.n - 1) * 12, w = this.along ??= new Float32Array(this.pos.length);
+    if (i + 12 > w.length) (this.along = new Float32Array(this.pos.length)).set(w);
+    this.along.set([a.s, l, hw, b.s, l, hw, b.s, r, hw, a.s, r, hw], i);
+  }
   /** Upward-facing strip piece between deck samples a and b, from lateral offset l (left) to r. */
   strip(a, b, l, r, y, colour) {
     this.quad(a.x + a.nx * l, a.y + y, a.z + a.nz * l, b.x + b.nx * l, b.y + y, b.z + b.nz * l,
@@ -368,6 +415,11 @@ class Soup {
     g.setAttribute('position', new THREE.BufferAttribute(this.pos.subarray(0, n * 12), 3));
     g.setAttribute('normal', new THREE.BufferAttribute(this.nor.subarray(0, n * 16), 4, true));
     g.setAttribute('color', new THREE.BufferAttribute(this.col.subarray(0, n * 16), 4, true));
+    if (this.along) {
+      const way = new Float32Array(n * 12); // quads after the last call have none
+      way.set(this.along.subarray(0, n * 12));
+      g.setAttribute('way', new THREE.BufferAttribute(way, 3));
+    }
     g.setIndex(new THREE.BufferAttribute(index, 1));
     return g;
   }
@@ -421,12 +473,21 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
   const { pts, hw, s, major, rail } = d;
   const pier = d.profile === PIER;
   const colour = pier ? 'wood' : s.c === 'cycleway' ? 'cycle' : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
-  const thick = major ? 1.3 : pier ? 0.3 : 0.45;
+  const thick = major ? 1.3 : pier ? 0.3 : 0.45, cars = colour === 'asphalt' && !rail;
+  const hangs = (a, b) => a.wet || b.wet || Math.min(a.h, b.h) >= 2.5;
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], q = a.piece;
     if (rail) for (const o of [-0.72, 0.72]) surface.strip(a, b, o + 0.06, o - 0.06, 0.13, 'steel');
-    else surface.strip(a, b, hw, -hw, 0, colour);
+    else {
+      surface.strip(a, b, hw, -hw, 0, colour);
+      if (cars) surface.way(a, b, hw, -hw, q && !q.shared ? hw : -hw);
+    }
     if (!q) continue;
+    // A steel joint across the street where the ramp ends and the bridge begins, or comes down to the bank.
+    if (cars && i && (major || d.land) && hangs(a, pts[i + 1]) !== hangs(pts[i - 1], a)) {
+      const l = b.s - a.s || 1, at = (m) => ({ x: a.x + (b.x - a.x) * m / l, z: a.z + (b.z - a.z) * m / l, y: a.y + (b.y - a.y) * m / l, nx: a.nx, nz: a.nz });
+      surface.strip(at(0), at(0.16), hw, -hw, 0.03, 'steel'); surface.strip(at(0.16), at(0.22), hw, -hw, 0.03, 'gap'); surface.strip(at(0.22), at(0.38), hw, -hw, 0.03, 'steel');
+    }
     const body = pier ? 'wood' : major || d.land ? 'concrete' : 'granite';
     // Just below every surface, so neighbouring decks never z-fight with the filler between them.
     const top = -0.03 - d.lift * 0.5 - Math.max(a.kerb, b.kerb);
@@ -437,7 +498,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
       const o = side * w, h = Math.min(a.h, b.h);
       if (d.land && q.shared && joined(a, b, o, d, deckAt)) continue;
       // Low ramps are solid down to the ground; high decks show their edge beam only.
-      const solid = !a.wet && !b.wet && h < 2.5;
+      const solid = !hangs(a, b);
       structure.wall(a, b, o, solid ? -Math.max(a.h, b.h) - 0.6 : -thick, 0.12, body);
       structure.strip(a, b, o, o - side * 0.3, 0.12, body);
       if (!(a.wet || b.wet || h > 0.6)) continue;
@@ -533,7 +594,7 @@ function landSupports(decks, structure, columns) {
     const wide = d.hw > 2.5, w = d.hw * 0.85;
     for (const { x, z, y, base, nx, nz, foot } of d.pts) {
       if (!foot) continue;
-      for (const f of feet(d)) columns.push(x + nx * d.hw * f, base - 0.8, z + nz * d.hw * f, y - base);
+      for (const f of feet(d)) columns.push(x + nx * d.hw * f, base - 0.8, z + nz * d.hw * f, y - base - 0.27); // up to the crosshead
       for (const e of [-w, w]) structure.beam([x, y - 0.75, z], [x + nx * e, y - 0.62, z + nz * e], wide ? 0.5 : 0.32, wide ? 0.35 : 0.18, 'concrete');
     }
   }
