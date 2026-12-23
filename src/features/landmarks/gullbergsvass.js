@@ -3,8 +3,8 @@
 // photographed follow the fronts. Local frame of both: x along the quay to the north-east, z away from the river.
 import { ShapeUtils, Vector2 } from 'three';
 import { paint } from '../../core/landmark-kit.js';
-import { hash01 } from '../../core/geo.js';
 import { UNLIT, edges, rect } from './facade.js';
+import { CORTEN, RUST, planter } from './planters.js';
 import { SEAM, flatRoof, onWall, rod } from './on-wall.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0], ANGLE = 34.62;
@@ -19,8 +19,8 @@ function plate(p, f, ring, y, thick, busy) {
 }
 
 // ---------- Kämpegatan 3 to 7
-const BRICK = paint('#94624c', 'brick'), BRICK2 = paint('#80523f', 'brick'), SPLAY = flat('#d9d7d0'), CORTEN = paint('#82472b', 'step'), RUST = flat('#6b3820'), SOIL = flat('#3d342b'), TIMBER = paint('#a08c74', 'wood');
-const BLACK = flat('#2b2f33'), GREENS = ['#5f7040', '#77824b', '#8b8a5c', '#4f6339'].map(flat);
+const BRICK = paint('#94624c', 'brick'), BRICK2 = paint('#80523f', 'brick'), SPLAY = flat('#d9d7d0'), TIMBER = paint('#a08c74', 'wood');
+const BLACK = flat('#2b2f33');
 const G = 4.4, F = 3.45, TOP = G + 3 * F + 0.45, DEEP = 14;
 // Planters of rusty steel in front: [x0, x1, z0, z1, height at x0, height at x1]
 const BEDS = [[-37, -24, -8.4, -5.6, 0.5, 1.05], [-19, -11, -7.6, -5.4, 0.95, 0.5], [2.5, 12, -7.2, -4.8, 0.5, 1.1], [19, 27.5, -7.4, -4.8, 1, 0.55]];
@@ -110,13 +110,7 @@ function kampegatan(p, f) {
   for (let t = 9.3; t < 12.4; t += 0.31) s.box(RUST, t, t + 0.04, 2.8, 7.2, 1.5, 1.54); for (let y = 3.9; y < 7; y += 1.1) s.box(RUST, 9, 12.4, y, y + 0.05, 1.5, 1.55);
   // Planters, with a timber bench along each
   for (const [x0, x1, z0, z1, h0, h1] of BEDS) {
-    const g = Math.min(p.ground(x0, z0), p.ground(x1, z0), p.ground(x0, z1), p.ground(x1, z1)), y = (x) => g + h0 + ((h1 - h0) * (x - x0)) / (x1 - x0);
-    for (const { a, b, n } of edges(rect(x0, x1, z0, z1))) f.quad(CORTEN, [a[0], g - 0.6, a[1]], [b[0], g - 0.6, b[1]], [b[0], y(b[0]), b[1]], [a[0], y(a[0]), a[1]], [n[0], 0, n[1]]);
-    f.quad(RUST, [x0, y(x0), z0], [x1, y(x1), z0], [x1, y(x1), z1], [x0, y(x0), z1], UP); f.quad(SOIL, [x0 + 0.08, y(x0) + 0.01, z0 + 0.08], [x1 - 0.08, y(x1) + 0.01, z0 + 0.08], [x1 - 0.08, y(x1) + 0.01, z1 - 0.08], [x0 + 0.08, y(x0) + 0.01, z1 - 0.08], UP);
-    for (let i = 0, n = Math.round((x1 - x0) * (z1 - z0) * 5); i < n; i++) { // grasses and low shrubs
-      const r = (k) => hash01(i * 13.7 + k * 91.3 + x0), x = x0 + 0.25 + r(1) * (x1 - x0 - 0.5), z = z0 + 0.25 + r(2) * (z1 - z0 - 0.5), tall = 0.25 + r(3) * 0.45, hex = GREENS[Math.floor(hash01(Math.floor(x) * 7 + Math.floor(z * 1.5) * 3) * 4)];
-      for (let k = 0; k < 7; k++) { const q = k * 0.9 + r(4) * 6, l = 0.12 + 0.28 * hash01(i * 5 + k), c = Math.cos(q), d = Math.sin(q); f.fine.tri(hex, [x - d * 0.035, y(x), z + c * 0.035], [x + d * 0.035, y(x), z - c * 0.035], [x + c * l, y(x) + tall * (0.7 + 0.4 * hash01(i + k * 3)), z + d * l], [c * 0.4, 1, d * 0.4]); }
-    }
+    const g = planter(p, f, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], h0, h1, { seed: x0 });
     for (let k = 0; k < 3; k++) p.box(3.2, 0.06, 0.13, TIMBER, (x0 + x1) / 2, g + 0.47, z1 + 0.13 + k * 0.16); for (const o of [-1.3, 1.3]) p.box(0.1, 0.9, 0.42, RUST, (x0 + x1) / 2 + o, g, z1 + 0.27);
     p.bare([x0 - 0.2, z0 - 0.2], [x1 + 0.2, z0 - 0.2], [x1 + 0.2, z1 + 0.8], [x0 - 0.2, z1 + 0.8]);
   }
