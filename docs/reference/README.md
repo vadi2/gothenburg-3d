@@ -45,9 +45,11 @@ same photo are more reliable than any single value.
 | [heat-plant.md](heat-plant.md) | The plant at Rosenlund: its parts, colours and the chimneys' heights |
 | [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay; the sugar works, the office of 1913 and the kiln; Sjömagasinet with its terrace |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
-| [langgatorna.md](langgatorna.md) | The four Långgatorna: police house, fire station and offices are plaster palaces; roofs nearly all red; bare fire walls |
+| [langgatorna.md](langgatorna.md) | The four Långgatorna: landmarks built on 23 December; left are the tables and brick on Tredje Långgatan |
+| [skansen-kronan.md](skansen-kronan.md) | Rubble tower with a pale grey roof and red shutters in a dense wood; the red roofs behind it |
+| [eriksberg.md](eriksberg.md) | Dark red brick, white houses on a brick foot with grey tops, a thicket and car parks between the roads |
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
-| [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from |
+| [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from (built since #696) |
 | [valhalla.md](valhalla.md) | Yellow brick bath with its real length, boiler house and chimney; training halls; a football ground with stands, masts and car park |
 | [tradgardsforeningen.md](tradgardsforeningen.md) | Ochre villa, white greenhouse, shrubs, round flower beds, pink-grey paths, globe lamps with iron leaves |
 
@@ -58,9 +60,11 @@ same photo are more reliable than any single value.
 | Haga's park edge | -461,853 to -378,1005 | Colours right since #473; towers and gables are on their way in #484 | houses |
 | Magasinsgatan | -316,210 to -178,674 | Bare roofs; courtyards empty seen from above | streets, roofs, people |
 | Järntorget | about -830,870 | Fountain and domed house are there since #464 and #502; Ny Tid since #600, Draken since #598 | towers, walls, post-war, trams |
-| Långgatorna | -1085,808; -1085,894; -1008,955 | Right scale, wrong houses: plaster for brick, offices and workshops | langgatorna |
+| Långgatorna | -1085,808; -1024,975; -966,951 | Offices, fire station and workshop right since #674 and #675; no tables on Tredje Långgatan | langgatorna |
 | Linnégatan | -880,1378; -900,1008; -872,1352 | Plain blocks, many white; no tower, gable or spire | linnegatan |
-| Ullevi | 1060,215; 900,330 | A closed white drum without its pylons | ullevi |
+| Skansen Kronan | -650,1262; -583,1095, 58 m up | Dark roof and smooth beige walls on a bare hill | skansen-kronan |
+| Eriksberg | -2912,150, 62 m up; -2950,330 | White blocks on lawn; cream towers | eriksberg |
+| Ullevi | 1060,215; 900,330 | Right since #696 | ullevi |
 | Valhalla: bath, halls, football ground | 1492,905; 1325,775; 1330,1010 | One red brick block, a lawn, a town house for a stand | valhalla |
 | Trädgårdsföreningen | 520,150; 470,290 | Bare lawn; the villa is a brick town house | tradgardsforeningen |
 | Stenpiren and the view across the river | -604,112 | Cranes, red sheds and paving right since #587 and #624 | harbour |
@@ -80,7 +84,7 @@ same photo are more reliable than any single value.
 | Gamlestads torg, the mill, SKF | 2271,-2307; 2386,-2007; 2783,-2324 | Right since #623, #628 and #642 | gamlestaden |
 | Regnbågsgatan, Götaverken's halls | -1278,-201; -1267,-360 | Right since #634; the orange stepped gable is missing | gotaverken-halls |
 | Kvillebäcken | -1262,-1520 | Right since #601: flat grey and planted roofs, white and grey fronts | suburbs |
-| Korsvägen, Liseberg | 1210,1195; 1455,1098 | Yellow plaster instead of brown brick; entrance towers since #603 | korsvagen |
+| Korsvägen, Liseberg | 1210,1195; 1455,1098 | Brown brick with a green dome since #674, entrance towers since #603 | korsvagen |
 | Slottsskogen, Botanical garden | -1085,2275; -1270,2665; -1035,2712 | Low houses right since #634; no gatehouses | korsvagen |
 | Örgryte | 2100,1000; 1825,1000 | Mostly right; gardens without fences and hedges, both church towers | korsvagen |
 | New Central Station, Park Central | 385,-530; 560,-560 | Right since #612 | building sites |
