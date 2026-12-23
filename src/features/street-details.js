@@ -566,7 +566,7 @@ function* createProps(ctx, group, streets, crossings, points) {
     counts: { bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, bikeRacks: racks.length, crossingSigns: signs.length, signals: signals.length, stops: stops.length, shelters: shelters.length },
     update(x, z, dt) {
       clock += dt;
-      const moved = Math.hypot(x - lx, z - lz) > 30;
+      const moved = Math.hypot(x - lx, z - lz) > 12; // so models change at least 33 m away
       if (moved) { lx = x; lz = z; refill(x, z); }
       if (moved || (tick += dt) > 0.5) { tick = 0; updateLights(); }
     },
