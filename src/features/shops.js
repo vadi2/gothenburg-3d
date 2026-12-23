@@ -3,6 +3,7 @@
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { TYPES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
+import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, STRIPES } from './shops/atlas.js';
 
 const TILE = 200;          // metres; one mesh per tile
@@ -14,7 +15,15 @@ const FRONTAGE = 20;       // how far from its centre line a shopping street get
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
   'hut', 'church', 'cathedral', 'chapel', 'mosque', 'synagogue', 'school', 'kindergarten', 'hospital', 'greenhouse', 'roof', 'parking', 'stadium', 'bridge']);
-const OPEN_LATE = new Set(['restaurang', 'bar', 'snabbmat', 'hotell', 'gym', 'livs']); // the rest dim their windows at night
+// Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
+const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
+const HOURS_OF = { livs: 1, gym: 1, restaurang: 2, bar: 3, snabbmat: 3, hotell: 4 }; // the rest: 0; 4 never closes
+const hoursOf = (type) => HOURS_OF[type] ?? 0;
+/** How far closed, 0 to 1, a group is at this hour of the day. */
+const shutAt = ([closes, opens], hour) => {
+  const h = (hour - opens + 24) % 24, open = (closes - opens + 24) % 24; // hours since opening, hours open
+  return Math.max(0, Math.min(1, h - open, 24 - h));
+};
 // Same lists as in buildings.js, for balconiesOf (kinds that never get shops are left out).
 const FLATS = new Set(['apartments', 'residential', 'dormitory']), OFFICES = new Set(['office', 'commercial', 'hotel', 'retail', 'supermarket']);
 const WITHOUT_BALCONIES = new Set(['cabin', 'bungalow', 'farm', 'shelter', 'kiosk', 'service', 'toilets', 'boathouse',
@@ -22,8 +31,11 @@ const WITHOUT_BALCONIES = new Set(['cabin', 'bungalow', 'farm', 'shelter', 'kios
 const BACK_STREETS = new Set(['service', 'footway', 'path', 'cycleway', 'track']);
 
 // A window fragment follows the eye ray into a room 3.2 m deep. Units are metres, x runs along the drawing, z inwards.
-const ROOM = `uniform float shopGlow; uniform float shopClosed; uniform vec3 shopSky; uniform sampler2D shopVacant;
+const ROOM = `uniform float shopGlow; uniform vec3 shopSky; uniform sampler2D shopVacant;
 varying float vGlow; varying float vLit; varying float vRoom; varying vec3 vRay;
+#ifdef SHOP_REFLECT
+  uniform samplerCube shopEnv; varying vec3 vMirror;
+#endif
 vec4 shopLayer(vec2 cell, vec2 at, float w, float layer, vec2 gx, vec2 gy) { // drawn rows cover 0.4375 to 2.5375 m
   vec2 q = vec2(clamp(at.x / w, 0.004, 0.996), clamp((at.y - 0.4375) / 2.1, 0.012, 0.988) * 0.5 + layer);
   return textureGrad(map, (cell + q) / vec2(4.0, 16.0), gx, gy);
@@ -73,7 +85,13 @@ vec3 shopRoom() {
   c *= vColor.rgb * vGlow * (0.55 + 0.55 * shopGlow) * mix(1.0, vLit, 0.5);
   // The glass mirrors the sky, more so at a slant; below the horizon it mirrors the darker street.
   float slant = 1.0 - abs(d.z), mirror = 0.05 + 0.75 * slant * slant * slant * slant;
-  return mix(c, shopSky * mix(0.28, 1.0, smoothstep(-0.05, 0.3, d.y + 0.05 * sin(o.x * 1.7 + cell.x))), mirror);
+  vec3 street = shopSky * mix(0.28, 1.0, smoothstep(-0.05, 0.3, d.y + 0.05 * sin(o.x * 1.7 + cell.x)));
+  #ifdef SHOP_REFLECT // the real sky over the roofs across the street, a little wavy as large panes are
+    vec3 m = normalize(vMirror); m.y += 0.012 * sin(o.x * 2.3 + cell.x) + 0.006 * sin(o.y * 5.0 + o.x * 3.0);
+    street = textureLod(shopEnv, m, 0.0).rgb;
+    mirror = 0.10 + 0.85 * slant * slant * sqrt(slant); // two faces of glass, and a street far brighter than the room
+  #endif
+  return mix(c, street, mirror);
 }
 `;
 
@@ -105,9 +123,10 @@ vec3 shopSurface(vec3 c, vec3 at, float px) {
 `;
 
 // After closing: awnings wind in to the wall, and what stands on the pavement goes indoors. `away` holds the wall's
-// outward direction (x, z) and when: +t for an awning, -t for a thing outside, t running from 0 to 1 over the closing hour.
-const AWAY_PARS = 'attribute vec3 away;\nuniform float shopShut;';
-const AWAY = `if (away.z < 0.0) { if (shopShut > -away.z) transformed = vec3(0.0); } // no size, so nothing is drawn
+// outward direction (x, z), when: +t for an awning, -t for a thing outside, t running from 0 to 1 over the closing hour, and its group in HOURS.
+const AWAY_PARS = 'attribute vec4 away;\nuniform vec4 shopShuts;\nfloat shutNow(float g) { return g > 3.5 ? 0.0 : shopShuts[int(g + 0.5)]; }';
+const AWAY = `float shopShut = shutNow(away.w * 127.0);
+if (away.z < 0.0) { if (shopShut > -away.z) transformed = vec3(0.0); } // no size, so nothing is drawn
 else if (away.z > 0.0) {
   float wound = smoothstep(away.z, away.z + 0.2, shopShut) * clamp((at.z - 0.28) / 0.97, 0.0, 1.0);
   transformed += vec3(-0.85 * away.x, 0.44, -0.85 * away.y) * wound;
@@ -123,7 +142,7 @@ export default {
     const [{ places }, { buildings }, { segments }] = await Promise.all([ctx.load('places'), ctx.load('buildings'), ctx.load('roads')]);
     // Matching ~10 000 places to facades takes about half a second, so it runs in slices after the game is
     // ready instead of delaying the first ride. The result does not depend on frame rate or position.
-    let matching = placeShops(ctx, places, buildings, segments), atlas = null;
+    let gateways = null, matching = placeShops(ctx, places, buildings, segments, (b) => gateways.get(b)?.runs), atlas = null;
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.
     const mat = ctx.quality === 'cinematic' ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }) : new THREE.MeshLambertMaterial({ vertexColors: true });
     mat.name = 'shopfronts';
@@ -140,6 +159,7 @@ export default {
       atlas = buildAtlas(THREE, ctx.renderer);
       mat.map = paneMat.map = atlas.texture;
       ctx.sky?.reflect?.(mat);
+      if (mat.envMap) { paneMat.defines = { SHOP_REFLECT: '' }; env.value = mat.envMap; paneMat.needsUpdate = true; }
       ctx.stats.shops = shops.length;
       ctx.stats.shopTiles = tiles.size;
       ctx.stats.shopTypes = count;
@@ -147,14 +167,14 @@ export default {
       ctx.mark('shopsOpen');
     };
 
-    const glow = { value: 0.4 }, closed = { value: 1 }, shutting = { value: 0 }, vacant = { value: null }; // closed: how bright shops that are shut stay
+    const glow = { value: 0.4 }, shuts = { value: new THREE.Vector4() }, vacant = { value: null }, env = { value: null }; // shuts: how far closed each group in HOURS is
     const sky = { value: new THREE.Color() };
     // Per-vertex glow keeps signs readable in shade and lit after dark, without a second texture.
     // Negative glow: closes in the evening. Closed shops also look darker (vLit).
-    const LIT = 'attribute float glow;\nuniform float shopClosed;\nvarying float vGlow;\nvarying float vLit;';
-    const LIT_MAIN = 'vLit = glow < 0.0 && glow > -1.5 ? sqrt(shopClosed) : 1.0;\nvGlow = glow < 0.0 ? -glow * shopClosed : glow;';
+    const LIT = 'attribute float glow;\nvarying float vGlow;\nvarying float vLit;';
+    const LIT_MAIN = 'float shopClosed = 1.0 - 0.84 * shopShut;\nvLit = glow < 0.0 && glow > -1.5 ? sqrt(shopClosed) : 1.0;\nvGlow = glow < 0.0 ? -glow * shopClosed : glow;';
     mat.onBeforeCompile = (sh) => {
-      sh.uniforms.shopShut = shutting; sh.uniforms.shopGlow = glow; sh.uniforms.shopClosed = closed; sh.uniforms.shopSky = sky; sh.uniforms.shopFine = { value: ctx.quality === 'cinematic' ? 1 : 0 };
+      sh.uniforms.shopShuts = shuts; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky; sh.uniforms.shopFine = { value: ctx.quality === 'cinematic' ? 1 : 0 };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;\nattribute vec3 at;\nvarying float vKind;\nvarying vec3 vAt;\nvarying vec3 vEye;\n' + AWAY_PARS + '\n' + LIT)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + AWAY + '\n' + LIT_MAIN + '\nvKind = kind; vAt = at; vEye = position - cameraPosition;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // -2: door sign, behind the glass until then
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float shopGlow;\nvarying float vGlow;\nvarying float vLit;\n' + SURFACE)
@@ -177,25 +197,34 @@ if (vKind > 1.5) { // gloss paint and metal pick up the sky at a slant
     // Shadows follow the awnings and the things that are put away.
     const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
     depth.onBeforeCompile = (sh) => {
-      sh.uniforms.shopShut = shutting;
+      sh.uniforms.shopShuts = shuts;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 at;\n' + AWAY_PARS)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + AWAY);
     };
     // The glass is a mesh of its own: a room lit by its own lamps needs no sun or shadows, which saves more than the extra draw call.
     const paneMat = new THREE.MeshBasicMaterial({ vertexColors: true });
     paneMat.onBeforeCompile = (sh) => {
-      sh.uniforms.shopVacant = vacant; sh.uniforms.shopGlow = glow; sh.uniforms.shopClosed = closed; sh.uniforms.shopSky = sky;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nvarying float vRoom;\nvarying vec3 vRay;\n' + LIT)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + LIT_MAIN + `
-vRoom = room;
+      sh.uniforms.shopShuts = shuts;
+      sh.uniforms.shopVacant = vacant; sh.uniforms.shopEnv = env; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nvarying float vRoom;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\n#endif\n' + AWAY_PARS + '\n' + LIT)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat shopShut = shutNow(floor(abs(room) / 100.0));\n' + LIT_MAIN + `
+vRoom = sign(room) * mod(abs(room), 100.0); // hundreds: opening hours
 vec3 toShop = position - cameraPosition; // tiles are never moved: local is world
-vRay = vec3(dot(toShop, vec3(normal.z, 0.0, -normal.x)), toShop.y, -dot(toShop, normal));`);
+vRay = vec3(dot(toShop, vec3(normal.z, 0.0, -normal.x)), toShop.y, -dot(toShop, normal));
+#ifdef SHOP_REFLECT
+vMirror = reflect(toShop, normal);
+#endif`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n' + ROOM)
         .replace('#include <map_fragment>', '').replace('#include <color_fragment>', 'diffuseColor.rgb = shopRoom();');
     };
     // Light falling out of the windows onto the pavement: additive, drawn only after dark and close by.
     const spillMat = new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
       fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    spillMat.onBeforeCompile = (sh) => { // goes out with the shop
+      sh.uniforms.shopShuts = shuts;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float hours;\n' + AWAY_PARS)
+        .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= 1.0 - 0.9 * shutNow(hours);');
+    };
     const group = new THREE.Group();
     group.name = 'shops';
     ctx.scene.add(group);
@@ -220,9 +249,15 @@ vRay = vec3(dot(toShop, vec3(normal.z, 0.0, -normal.x)), toShop.y, -dot(toShop, 
       group.add(t.spill);
     };
     const fine = ctx.quality === 'cinematic' ? DETAIL : FINE;
-    let last = performance.now();
+    let last = performance.now(), held = false;
     ctx.onUpdate(() => {
       if (matching) {
+        if (!gateways) { // asked for only now, because landmarks change the list of buildings while loading
+          gateways = new Map();
+          held = true;
+          loadPassages(ctx).then((r) => { gateways = r.byBuilding; }, () => {}).finally(() => { held = false; });
+        }
+        if (held) return;
         const now = performance.now(), end = now + Math.min(100, Math.max(6, (now - last) * 0.25)); // a quarter of a slow frame
         last = now;
         let step;
@@ -232,10 +267,8 @@ vRay = vec3(dot(toShop, vec3(normal.z, 0.0, -normal.x)), toShop.y, -dot(toShop, 
       }
       const c = ctx.camera.position, night = ctx.sky?.night ?? 0, hour = ctx.sky?.time ?? 12;
       glow.value = 0.4 + 0.75 * night;
-      const shut = hour > 12 ? Math.min(1, Math.max(0, hour - 20.5)) : Math.min(1, Math.max(0, 7.5 - hour)); // fades over an hour
-      closed.value = 1 - 0.84 * shut;
-      shutting.value = shut;
-      if (shut > 0) vacant.value ??= atlas.vacant();
+      HOURS.forEach((h, i) => shuts.value.setComponent(i, shutAt(h, hour)));
+      if (Math.max(...shuts.value.toArray()) > 0) vacant.value ??= atlas.vacant();
       spillMat.color.setScalar(night);
       sky.value.setRGB(0.5, 0.62, 0.78).multiplyScalar(Math.max(0.02, 1 - night));
       let next = null, nd = VISIBLE;
@@ -254,7 +287,7 @@ vRay = vec3(dot(toShop, vec3(normal.z, 0.0, -normal.x)), toShop.y, -dot(toShop, 
 };
 
 /** Match every shop-like place to a free, street-facing stretch of the nearest facade. Yields between places; returns the shops. */
-function* placeShops(ctx, places, buildings, segments) {
+function* placeShops(ctx, places, buildings, segments, runsOf) {
   const wanted = [];
   for (let i = 0; i < places.length; i++) {
     const [px, py, cat] = places[i];
@@ -267,7 +300,7 @@ function* placeShops(ctx, places, buildings, segments) {
 
   const index = new Grid(40);
   for (const b of buildings) {
-    if (b.mh || b.h < 38 || NO_SHOPS.has(b.c)) continue;
+    if (b.mh || b.open || b.h < 38 || NO_SHOPS.has(b.c)) continue;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     const r = b.r[0];
     for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
@@ -325,7 +358,7 @@ function* placeShops(ctx, places, buildings, segments) {
     const near = [], seen = new Set();
     for (const e of index.near(p.x, p.z, REACH)) {
       if (seen.has(e)) continue; seen.add(e);
-      for (const s of (e.slots ??= facadeSlots(e))) {
+      for (const s of (e.slots ??= facadeSlots(e, runsOf(e.b)))) {
         const d = Math.hypot(s.x - p.x, s.z - p.z);
         if (!s.taken && d < REACH) near.push([d, s, e]);
       }
@@ -356,7 +389,7 @@ function* placeShops(ctx, places, buildings, segments) {
       for (let k = 0; k < steps; k++) {
         yield;
         const x = l[i] + (l[i + 2] - l[i]) * (k + 0.5) / steps, z = l[i + 1] + (l[i + 3] - l[i + 1]) * (k + 0.5) / steps;
-        for (const e of new Set(index.near(x, z, FRONTAGE))) for (const s of (e.slots ??= facadeSlots(e))) {
+        for (const e of new Set(index.near(x, z, FRONTAGE))) for (const s of (e.slots ??= facadeSlots(e, runsOf(e.b)))) {
           if (s.taken || s.asked) continue;
           const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz);
           if (d > FRONTAGE || dx * s.nx + dz * s.nz < d * 0.8) continue; // must look straight at the street
@@ -376,7 +409,7 @@ function* placeShops(ctx, places, buildings, segments) {
 }
 
 /** Cut the outer walls of a building into shop-sized slots with outward normals. */
-function facadeSlots({ b }) {
+function facadeSlots({ b }, runs) {
   const f = b.r[0], n = f.length / 2, out = [];
   const ring = new Float64Array(f.length);
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
@@ -389,15 +422,17 @@ function facadeSlots({ b }) {
     const tx = dx / len, tz = dz / len;
     let nx = tz, nz = -tx;
     if (pointInRing(ax + dx / 2 + nx * 0.2, az + dz / 2 + nz * 0.2, ring)) { nx = -nx; nz = -nz; }
-    // Balconies hang at sign height, so shops go in the stretches of wall between them.
+    // Balconies hang at sign height and streets run through gateways, so shops go in the stretches of wall between them.
+    const taken = balconies?.(ax, az, tx, tz, len) ?? [];
+    if (runs?.length) for (const [s0, s1] of wallOpenings(runs, ax, az, ax + dx, az + dz)) taken.push([s0 * len - 0.2, s1 * len + 0.2]);
     let from = 0;
-    for (const [b0, b1] of [...(balconies?.(ax, az, tx, tz, len) ?? []), [len, len]]) {
+    for (const [b0, b1] of [...taken.sort((p, q) => p[0] - q[0]), [len, len]]) {
       const l = b0 - from - 0.6, cnt = Math.max(1, Math.round(l / SLOT)), pitch = l / cnt, w = Math.min(7, pitch - 0.3);
       if (w >= 3.7) for (let j = 0; j < cnt; j++) {
         const s = from + 0.3 + pitch * (j + 0.5), x = ax + tx * s, z = az + tz * s;
         out.push({ x, z, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null });
       }
-      from = b1;
+      from = Math.max(from, b1);
     }
   }
   return out;
@@ -495,7 +530,7 @@ class Builder {
       this.nor.push(rx * nu + s.nx * nd, ny, rz * nu + s.nz * nd);
       this.uv.push(i === 1 || i === 2 ? uv[2] : uv[0], i > 1 ? uv[3] : uv[1]);
       this.col.push(c.r, c.g, c.b);
-      this.glow.push(glow); this.room.push(room); this.kind.push(this.k); this.at.push(u + s.seed % 97, y, d); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, 0);
+      this.glow.push(glow); this.room.push(room); this.kind.push(this.k); this.at.push(u + s.seed % 97, y, d); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));
     }
     // Coarse quads go first in the index, so a far tile can stop drawing after them.
     (this.coarse ? this.idx : this.fine).push(first, first + 1, first + 2, first, first + 2, first + 3);
@@ -534,15 +569,15 @@ class Builder {
 /** Warm light in front of each window: brightest at the wall, fading out over the pavement and to both sides. */
 function spillGeometry(ctx, shops) {
   const { THREE } = ctx;
-  const pos = [], col = [], idx = [];
+  const pos = [], col = [], hours = [], idx = [];
   for (const s of shops) {
-    const rx = s.nz, rz = -s.nx, hw = s.w / 2, first = pos.length / 3, k = OPEN_LATE.has(s.type) ? 1 : 0.1;
+    const rx = s.nz, rz = -s.nx, hw = s.w / 2, first = pos.length / 3, group = hoursOf(s.type);
     // Columns across the shop: [offset at the wall, offset at the outer edge, brightness].
     for (const [u0, u1, b] of [[-hw, -hw - 1.6, 0], [-hw * 0.6, -hw * 0.8, 1], [hw * 0.6, hw * 0.8, 1], [hw, hw + 1.6, 0]])
       for (const [u, d, f] of [[u0, 0.25, 1], [(u0 + u1) / 2, 1.6, 0.4], [u1, 3.6, 0]]) {
         const x = s.x + rx * u + s.nx * d, z = s.z + rz * u + s.nz * d;
         pos.push(x, ctx.heightAt(x, z) + 0.26, z); // just above kerbs and pavement slabs, following the slope
-        const l = b * f * k; col.push(0.3 * l, 0.17 * l, 0.07 * l);
+        const l = b * f; hours.push(group); col.push(0.3 * l, 0.17 * l, 0.07 * l);
       }
     for (let c = 0; c < 3; c++) for (let r = 0; r < 2; r++) {
       const a = first + c * 3 + r;
@@ -552,6 +587,7 @@ function spillGeometry(ctx, shops) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('hours', new THREE.Uint8BufferAttribute(hours, 1));
   g.setIndex(idx);
   g.computeBoundingSphere();
   return g;
@@ -570,14 +606,14 @@ const FLOWERS = ['#d8436a', '#f0b429', '#fbeff0', '#a24fa8', '#e8703a'];
 function buildShop(t, panes, s, atlas) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
   t.frame(s); panes.frame(s);
-  const late = OPEN_LATE.has(s.type) ? 1 : -1;
+  const group = hoursOf(s.type), late = group > 3 ? 1 : -1; // negative glow: goes out at closing time
   const frame = frameFor(t.c, T, h('f'));
 
   // Window and door, mirrored half of the time.
   const f = atlas.fronts[s.look], plain = h('m') < 0.5;
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer or cooler
   const light = `rgb(${lamp | 0},${lamp * (0.93 + 0.07 * cool) | 0},${lamp * (0.84 + 0.16 * cool) | 0})`;
-  panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], 0.8 * late, plain ? s.w : -s.w);
+  panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], 0.8 * late, (plain ? 1 : -1) * (s.w + 100 * group));
   t.k = WOOD;
   // Joinery in front of the glass. `at` places it as fractions of the width from the window end; the door is at the other.
   const at = (a, b) => { const p = (a - 0.5) * s.w, q = (b - 0.5) * s.w; return plain ? [p, q] : [-q, -p]; };
