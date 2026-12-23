@@ -8,6 +8,7 @@
 //   aFac  = (style, random seed 0..255, number of floors, flags)
 import { flatToXZArray, hash01 } from '../core/geo.js';
 import { heightField } from '../core/height-field.js';
+import { loadPassages, wallOpenings, passageHeight } from './passages.js';
 
 const TILE = 400;
 const FLOOR = 3.1;
@@ -100,10 +101,11 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const { buildings } = await ctx.load('buildings');
+    const passages = await loadPassages(ctx);
     ctx.progress('Raising buildings', 0.5);
     settleHeights(ctx, buildings);
-    // Colliders (outer ring only; courtyards are reachable only through gates, which we don't model yet).
-    for (const b of buildings) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
+    // Colliders (outer ring only; passages.js opens the courtyards and gateways).
+    for (const b of buildings) if (!b.open) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
 
     // The sky as physically based materials mirror it, borrowed for the window glass (one texture, kept up to date by sky-env.js).
     const mirror = new THREE.MeshStandardMaterial();
@@ -124,9 +126,11 @@ export default {
     ctx.scene.add(group);
 
     const { cols, rows, cell, x0, z0, h } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h } : null;
-    const ready = extrudeInWorker({ buildings, grid }).catch((err) => {
+    const runs = new Map(); // building index -> the streets through it
+    buildings.forEach((b, i) => { const e = passages.byBuilding.get(b); if (e?.runs.length) runs.set(i, e.runs); });
+    const ready = extrudeInWorker({ buildings, grid, runs }).catch((err) => {
       console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
-      return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings);
+      return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs);
     }).then(({ tiles, stacks, doorsteps, canopies, stats }) => {
       group.clear();
       tiles.forEach(add);
@@ -183,7 +187,7 @@ function isLow(b, style) { return style === PLAIN && !!b.g && !b.mh && b.h < 60 
 
 export const extruder = {
   /** The geometry of all buildings as plain arrays. `ctx` is { THREE, heightAt }: this also runs in a worker. */
-  build(ctx, buildings) {
+  build(ctx, buildings, gateways) {
     const { THREE } = ctx, SRGB = THREE.SRGBColorSpace;
     // Tile by first vertex, then build tile by tile so that one scratch buffer serves them all.
     const tiles = new Map();
@@ -208,7 +212,7 @@ export const extruder = {
     const meshes = [];
     for (const list of tiles.values()) {
       t.reset();
-      for (const bi of list) addBuilding(bi);
+      for (const bi of list) if (!buildings[bi].open) addBuilding(bi); // open roofs: canopies.js
       meshes.push(t.arrays());
     }
     return {
@@ -290,6 +294,7 @@ export const extruder = {
       if (lower) { col.set('#a5a39c'); lowerStand(t, outer, lower.hole, lo - 0.5, base + 1, base + LOWER_TIER, col, lower.seat, seed, triangulate([outer])); return; }
 
       // ---- walls
+      const runs = gateways.get(bi);
       t.setColor(col);
       // Row houses keep a door on every wall: their longest ones are shared, so those doors are never seen.
       const small = style === WOOD && area < 400 && !ROWS.has(b.c) ? houseDoors(outer, ground[0], base, BAY[WOOD], j) : null;
@@ -336,14 +341,19 @@ export const extruder = {
             if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
           t.setFac(style, seed, doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors, flags | (door << DOOR_SHIFT));
-          const cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
+          let cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
+          // Gateways: the wall starts above the opening where a street goes through (see passages.js).
+          const gates = runs?.length ? wallOpenings(runs, ax, -ay, ax + dx, -ay - dy) : NO_GATES;
+          if (gates.length) cuts = [...new Set([...cuts, ...gates.flatMap((g) => [g[0], g[1]])])].sort((p, q) => p - q);
           for (let q = 0; q < cuts.length - 1; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
             const e0 = roof.planes ? roofAt(roof.planes, px, py) : 0, e1 = roof.planes ? roofAt(roof.planes, qx, qy) : 0;
-            const v0 = bottom - base;
-            t.vert(px, bottom, -py, L * s0, v0, L, eaves);
-            t.vert(qx, bottom, -qy, L * s1, v0, L, eaves);
+            const gate = gates.find((g) => s0 >= g[0] - 1e-9 && s1 <= g[1] + 1e-9);
+            const y0 = gate ? Math.min(yE, Math.min(ctx.heightAt(px, -py), ctx.heightAt(qx, -qy)) + passageHeight(gate[2], h) - 0.15) : bottom;
+            const v0 = y0 - base;
+            t.vert(px, y0, -py, L * s0, v0, L, eaves);
+            t.vert(qx, y0, -qy, L * s1, v0, L, eaves);
             t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, eaves);
             t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, eaves);
             t.quad();
@@ -623,7 +633,7 @@ export const extruder = {
 
 // ---------------------------------------------------------------- footprint geometry (x east, y north)
 
-const NO_CUTS = [0, 1], NO_RINGS = [];
+const NO_CUTS = [0, 1], NO_GATES = [], NO_RINGS = [];
 
 function signedArea(r) {
   let a = 0;
