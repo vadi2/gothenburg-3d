@@ -1,4 +1,0 @@
-# Avenyn: behind somebody with an umbrella, slowly closer. Scene: avenyn-film (see README.md)
-all env assets/skies/bluehour.hdr stop 2.8 wet .7 night 1 fog 0.0012 envscale .12 ev -1.4
-t 0  eye 640.5,11.9,953.3 at 700,16.2,1031 focal 40 focus 13
-t 12 eye 648.3,12.05,963.5 at 706,16.8,1039 focal 40 focus 17

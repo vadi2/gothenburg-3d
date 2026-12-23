@@ -62,7 +62,7 @@ static bool shoot(Gpu& g, Renderer& r, Scene& s, Options& o, int cores) {
   const float fps = o.num("fps", 24), shutter = o.num("shutter", 0.5f), lean = o.num("lean", 0.6f); const uint32_t spp = uint32_t(o.num("spp", 8)), tile = uint32_t(o.num("tile", 128));
   int from = int(o.num("from", 0)), to = int(o.num("to", floorf(fl.length() * fps))); uint32_t w = 960, h = 402; if (o.count("size")) sscanf(o["size"].c_str(), "%ux%u", &w, &h); const size_t n = size_t(w) * h;
   const Scene was = s; Env e; Film film(g); std::string sky; WGPUBuffer light = g.buffer("light", n * 16, WGPUBufferUsage_Storage, nullptr); r.resize(w, h);
-  std::vector<float> col(n * 3), alb(n * 3), nrm(n * 3), px(n * 4, 1.f), points(n * 3), old, dist(n), oldDist; Globals before{}; float exposure = o.num("exposure", 0);
+  std::vector<float> col(n * 3), alb(n * 3), nrm(n * 3), px(n * 4, 1.f), points(n * 3), old, dist(n), oldDist; Globals before{}; float exposure = o.num("exposure", fl.at(0).num("exposure", 0));
   auto at = [&](float t) { Options q = fl.at(std::max(0.f, t)); for (auto& [k, v] : o) if (k != "t") q[k] = v; return q; };
   // The picture before `from` is made as well, so that films made in pieces join without a jump.
   for (int f = std::max(0, from - 2); f <= to; f++) {

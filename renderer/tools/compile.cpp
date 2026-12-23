@@ -1,6 +1,7 @@
 // gbg-compile: turns a dump of the game (tools/export.mjs) into a scene for the renderer (.gscn).
 //   gbg-compile renderer/scenes/harbour out.gscn [--detail 170] [--mid 480] [--focus x,z[,x,z...]]
 // The game draws brick, windows, paving and glass in shader code. Here they become geometry and named materials instead.
+#include <unistd.h>
 #include "facade.h"
 #include "people.h"
 #include <sstream>
@@ -212,10 +213,11 @@ int main(int argc, char** argv) {
         case 11: w = mats("pool", {.color = {.02f, .03f, .03f}, .rough = .03f, .kind = M_WATER, .extra = .15f}); break;
         case 12: w = mats("gold", {.rough = .28f, .metal = 1}); break;
         case 13: return;
-        case 16: w = mats("bronze", {.rough = .45f, .metal = .8f}); break;
+        case 16: w = mats("bronze", {.rough = .55f, .metal = .45f, .layer = mats.layer("rust"), .scale = 1.1f, .bump = .5f}); break;
         case 18: w = mats.felt(); break; case 19: w = mats.paving("slabs", 1.6f); break;
         default: w = flat ? mats("stone top", {.rough = .75f, .layer = mats.layer("concrete"), .scale = 2.5f, .flags = F_WET}) : mats.plaster();
       }
+      if (path.find("Poseidon") != std::string::npos && k == 16) { V3 x = col(I[t * 3]); float l = x.x * .3f + x.y * .6f + x.z * .1f; x = {(x.x * .6f + l * .4f) * .55f, (x.y * .6f + l * .4f) * .55f, (x.z * .6f + l * .4f) * .55f}; plain(o, q, tint, t, w, &x); return; } // old bronze is greyer
       plain(o, q, tint, t, w); };
     else if (!G2.empty()) put = [&](Geo& o, const Mat4& q, V3 tint, size_t t) {
       float k = G2[I[t * 3] * 2], lit = G2[I[t * 3] * 2 + 1];
@@ -363,6 +365,10 @@ int main(int argc, char** argv) {
   auto add = [&](Geo& o) { Mesh me{uint32_t(s.index.size()), uint32_t(o.index.size() / 3)}; uint32_t b = uint32_t(s.verts.size()); s.verts.insert(s.verts.end(), o.verts.begin(), o.verts.end()); for (uint32_t i : o.index) s.index.push_back(b + i); s.triMat.insert(s.triMat.end(), o.mat.begin(), o.mat.end()); s.meshes.push_back(me); return uint32_t(s.meshes.size() - 1); };
   Instance one{}; one.m[0] = one.m[5] = one.m[10] = 1; one.mesh = add(world); s.instances.push_back(one);
   for (auto& [o, in] : many) { uint32_t id = add(o); for (auto& i : in) { i.mesh = id; if (i.pad) { Actor& a = s.actors[i.pad - 1]; a.instance = uint32_t(s.instances.size()); if (a.phases) a.firstVert = uint32_t(s.verts.size() - o.verts.size()); i.pad = 0; } s.instances.push_back(i); } }
+  // A buffer may be 128 MB everywhere: 40 bytes per triangle. Too many, and it runs again with a little less detail.
+  if (s.index.size() / 3 > 3340000 && MID > 60) { printf("%zu triangles are too many: again with --detail %.0f --mid %.0f\n", s.index.size() / 3, NEAR * .9f, MID * .9f); fflush(stdout);
+    std::vector<std::string> a{argv[0], argv[1], argv[2]}; opt["detail"] = std::to_string(NEAR * .9f); opt["mid"] = std::to_string(MID * .9f); for (auto& [k, v] : opt) { a.push_back("--" + k); a.push_back(v); }
+    std::vector<char*> c; for (auto& x : a) c.push_back(x.data()); c.push_back(nullptr); execv("/proc/self/exe", c.data()); return 1; }
   if (!s.save(argv[2])) return 1;
   { std::string f = argv[2]; f = f.substr(0, f.rfind('.')) + ".layers"; std::ofstream o(f); for (auto& l : s.layers) o << l << "\n"; } // the texture sets it needs, for tools/pack-web.py
   for (auto& [k, n] : report) printf("  %-22s %zu\n", k.c_str(), n);

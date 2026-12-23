@@ -37,8 +37,8 @@ flood 228 -20 1 250 -20 11 1100 850 570 38
 flood 228 -7 1 250 -7 11 1100 850 570 38
 flood 228 7 1 250 7 11 1100 850 570 38
 flood 228 20 1 250 20 11 1100 850 570 38
-flood 193 -5 .4 203 0 5 260 235 190 26
-flood 193 5 .4 203 0 5 260 235 190 26
+flood 184 -10 3.5 203 0 5 900 780 600 24
+flood 184 11 3.5 203 0 5 520 450 340 24
 # further cars, for the film
 copy traffic-hatch-near 128 -2.3 near .03 .06 .12 7.5
 copy traffic-hatch-glass 128 -2.3 near 1 1 1 7.5

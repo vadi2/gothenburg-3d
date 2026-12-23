@@ -1,0 +1,5 @@
+# Over Avenyn towards Götaplatsen, sinking. Scene: avenyn
+# along 640,953 .61,.79
+all env assets/skies/bluehour.hdr wet .7 night 1 fog 0.0012 envscale .12 ev -1.4 stop 4
+t 0 eye 6,1,24 at 203,1,6 focal 60 focus 120
+t 7 eye 40,1,12.5 at 203,1,7 focal 60 focus 100
