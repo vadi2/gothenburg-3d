@@ -310,11 +310,11 @@ float leaf(vec2 at, out float tone) {
   return 1.0 - smoothstep(0.75, 1.0, abs(dot(d, way)) / 0.5 + across * across / 0.07);
 }
 vec3 forestFloor(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
-  vec3 shade = vec3(0.092, 0.155, 0.048) * (1.0 + near.r * 1.7);
+  vec3 shade = vec3(0.083, 0.125, 0.041) * (1.0 + near.r * 1.7);
   float shrub = smoothstep(-0.06, 0.1, mid.g + near.g * 0.5 + wide * 0.35);
   if (shrub >= 1.0) return shade;
   float moss = smoothstep(-0.02, 0.16, near.g * 0.8 - mid.g * 0.5 + wide * 0.3), pixel = max(length(px), length(py));
-  vec3 c = mix(vec3(0.125, 0.1, 0.056), vec3(0.2, 0.16, 0.088), clamp(0.5 + mid.r * 1.2 + near.g * 0.8 + wide, 0.0, 1.0)) * (1.0 + near.r * 0.9);
+  vec3 c = mix(vec3(0.105, 0.084, 0.05), vec3(0.17, 0.137, 0.08), clamp(0.5 + mid.r * 1.2 + near.g * 0.8 + wide, 0.0, 1.0)) * (1.0 + near.r * 0.9);
   if (pixel < 0.035 && moss < 1.0) {
     float tone, there = (1.0 - smoothstep(0.012, 0.035, pixel)) * 0.85, on;
 #ifdef FINE_ROCK
@@ -325,13 +325,14 @@ vec3 forestFloor(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
     c = mix(c, mix(vec3(0.12, 0.085, 0.045), vec3(0.24, 0.18, 0.095), tone), on * there);
   }
   c *= 1.0 - 0.5 * clamp(near.b * 1.6, 0.0, 1.0); // twigs and roots
-  c = mix(c, vec3(0.12, 0.152, 0.045) * (1.0 + near.r * 1.3), moss * 0.85);
+  c = mix(c, vec3(0.1, 0.124, 0.04) * (1.0 + near.r * 1.3), moss * 0.85);
   return mix(c, shade, shrub * 0.92);
 }
 `;
 
 // Colour of the grass in the low districts, and from HILL m up. Parks and yards both lean on it, so that no seam shows between them.
-const LAWN = ['#7a9358', '#7d925b'];
+// Turf reflects little light (some 14% of the red, 18% of the green and 6% of the blue here, still on the light side) and is more olive than one remembers.
+const LAWN = ['#6a7744', '#717946'];
 
 /**
  * Gives a ground material (mesh in world coordinates) grain, uneven grass and, on slopes, bare granite.
@@ -352,7 +353,7 @@ export function groundSurface(THREE, material, wild, quality) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;${ROCK}${FOREST}${wild ? `varying float vOpen;${PAVING}` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      vec2 rockTilt = vec2(0.0); float litter = 0.0;
+      vec2 rockTilt = vec2(0.0); float soaks = 0.0;
       {
         vec2 p = vGround.xz, px = dFdx(p), py = dFdy(p);
         // Tiles of 5 and 37 m, turned against each other, and slow waves so that no repeat shows from the air.
@@ -364,20 +365,19 @@ export function groundSurface(THREE, material, wild, quality) {
         float yard = smoothstep(0.45, 0.55, vGround.w + mid.g * 0.45 + near.g * 0.28 + near.r * 0.2);
         if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide, vOpen, vGround.w), yard);
         float natural = 1.0 - yard;` : `float natural = smoothstep(0.0, 0.04, base.g - max(base.r, base.b));
-        base = mix(base, mix(${lawn[0]}, ${lawn[1]}, vGround.w), natural * 0.75);`}
+        base = mix(base, mix(${lawn[0]}, ${lawn[1]}, vGround.w), natural * 0.88);`}
         float grain = near.r * 0.5 + mid.r * 0.3;
         float patches = mid.g * (0.35 + wide) + wide * 0.6;
-        vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.14, 1.03, 0.8), clamp(patches * 2.0, -1.0, 1.0));
+        vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.1, 1.02, 0.82), clamp(patches * 2.0, -1.0, 1.0));
         // Clover in some places; others are trodden thin, down to straw and soil. The blades of terrain-grass.js follow.
         float clover = smoothstep(0.1, 0.2, -mid.g * 0.8 - near.g * 0.5 + wide * 0.3);
         grass = mix(grass, base * vec3(0.7, 0.88, 0.85) * (1.0 + near.r * 0.9), clover * 0.5);
         float worn = smoothstep(0.25, 0.42, mid.g * 0.8 + near.g * 0.7 - wide * 0.3);
-        grass = mix(grass, vec3(0.23, 0.2, 0.115) * (1.0 + near.r * 0.8 + mid.r * 0.3), worn * 0.7);
+        grass = mix(grass, vec3(0.185, 0.158, 0.093) * (1.0 + near.r * 0.8 + mid.r * 0.3), worn * 0.7);
         float wood = texture2D(woodsMap, (p - woodsArea.xy) * woodsArea.zw).r;
         if (wood > 0.0) {
           wood = smoothstep(0.4, 0.6, wood + (mid.g * 0.5 + near.g * 0.3) * step(wood, 0.99));
           grass = mix(grass, forestFloor(p, px, py, near, mid, wide), wood);
-          litter = wood * natural;
         }
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
         // The noise only counts on a slope (from about 5 degrees), or flat lawns would get grey smudges.
@@ -387,14 +387,14 @@ export function groundSurface(THREE, material, wild, quality) {
         if (stone * natural > 0.0) {
           grass = mix(grass, rock(p, px, py, near, mid, rockTilt), stone);
           rockTilt *= stone * natural;
-          litter *= 1.0 - stone;
         }
+        soaks = natural * (1.0 - stone);
         diffuseColor.rgb = mix(base * (1.0 + grain * 0.35), grass, natural);
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       normal = normalize(normal - (viewMatrix * vec4(rockTilt.x, 0.0, rockTilt.y, 0.0)).xyz);`)
-      // The light is done. In rain, sky-wet.js lets whatever is green here soak it up: so do leaves and moss.
-      .replace('#include <opaque_fragment>', 'diffuseColor.g += 0.1 * litter;\n#include <opaque_fragment>');
+      // The light is done. In rain, sky-wet.js lets what is clearly green soak it up: so do dry grass, leaves and moss.
+      .replace('#include <opaque_fragment>', 'diffuseColor.g += 0.1 * soaks;\n#include <opaque_fragment>');
   };
   material.customProgramCacheKey = () => `ground-${wild}`;
 }
