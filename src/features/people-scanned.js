@@ -1,0 +1,304 @@
+// Cinematic: people modelled and photographed for the Microsoft Rocketbox library take the place of the built figures near the
+// camera (see pipeline/build_people.mjs). people.js decides who is where; this file dresses, moves and draws them.
+//
+//  * One InstancedMesh per person and detail level, so each has its own shape and texture. perf.js culls them one by one.
+//  * Movements are recorded ones. For everybody in view the CPU blends the turns of the joints (walk, stand, sit), works out
+//    the bones, and writes them to one row of a texture; the vertex shader reads that. Further away this happens less often.
+//  * A step is as long as the recorded one, so feet do not slide.
+const DIR = 'cinematic/people/';
+const ROWS = 256, ROOM = 48;            // people moving at once; per person and detail level
+export const REACH = 75;                // m; beyond it stands the built figure in the same colours
+const LEVELS = [13, 32, REACH];         // m, to where each detail level is used
+const STRIDE = 1.42;                    // as in people.js: metres per turn of g.phase
+
+// What can be dyed without looking odd, and the height where the top ends (m). look: [hair style, top, legs] of the built figure,
+// by the names in people-body.js. sporty: may go for a run.
+const CAST = {
+  female_01: { hem: 0.93, legs: 1, look: ['TAIL', 'TEE', 'JEANS'] },
+  female_04: { hem: 0.99, look: ['BUN', 'OPEN', 'TROUSERS'] },
+  female_05: { hem: 0.94, legs: 1, look: ['BOB', 'OPEN', 'JEANS'] },
+  female_06: { hem: 0.4, look: ['LONG', 'COAT', 'TROUSERS'] },
+  female_07: { hem: 0.94, look: ['TAIL', 'OPEN', 'JEANS'] },
+  female_09: { hem: 0.7, look: ['BUN', 'COAT', 'TROUSERS'] },
+  female_11: { hem: 0.55, look: ['BUN', 'SWEATER', 'SKIRT'] },
+  female_13: { hem: 0.93, top: 1, legs: 1, look: ['CROPPED', 'TEE', 'JEANS'] },
+  female_14: { hem: 0.88, legs: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
+  female_15: { hem: 0.93, top: 1, look: ['LONG', 'SWEATER', 'SKIRT'] },
+  female_17: { hem: 0.95, top: 1, legs: 1, sporty: 1, look: ['BUN', 'TEE', 'JEANS'] },
+  business_female_02: { hem: 0.9, look: ['BOB', 'OPEN', 'TROUSERS'] },
+  male_02: { hem: 0.98, look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
+  male_03: { hem: 0.86, look: ['SHORT', 'COAT', 'TROUSERS'] },
+  male_04: { hem: 0.96, look: ['SHORT', 'OPEN', 'TROUSERS'] },
+  male_06: { hem: 0.95, top: 1, legs: 1, sporty: 1, look: ['SWEPT', 'SWEATER', 'JEANS'] },
+  male_07: { hem: 0.88, look: ['SHORT', 'OPEN', 'JEANS'] },
+  male_08: { hem: 0.95, top: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
+  male_11: { hem: 0.95, legs: 1, look: ['CROPPED', 'TEE', 'JEANS'] },
+  male_12: { hem: 1.02, legs: 1, look: ['CROPPED', 'OPEN', 'JEANS'] },
+  male_13: { hem: 0.97, look: ['CROPPED', 'SWEATER', 'JEANS'] },
+  male_14: { hem: 1.02, top: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
+  male_20: { hem: 0.96, legs: 1, sporty: 1, look: ['SHORT', 'HOODIE', 'JEANS'] },
+  business_male_04: { hem: 0.96, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
+  female_child_01: { hem: 0.72, top: 1, always: 1, legs: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
+  male_child_01: { hem: 0.7, top: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
+};
+const TOP_DYES = ['#3a4252', '#5b6660', '#7a7468', '#6d4a44', '#a9a49a', '#4b4a4d', '#7f8b96', '#8c7a5e'];
+const LEG_DYES = ['#2e3440', '#46536a', '#5c6675', '#2f2e30'];
+
+const HEAD_GLSL = /* glsl */`
+attribute vec4 aJoint, aWeight, aWho;  // aWho: row of bones, share dissolved, lamp x and z from here
+attribute vec2 aDye;                    // packed colours of top and legs, or -1
+uniform highp sampler2D uBones;
+mat4 scanBone(float j) {
+  int x = int(j + 0.5) * 3, y = int(aWho.x + 0.5);
+  vec4 a = texelFetch(uBones, ivec2(x, y), 0), b = texelFetch(uBones, ivec2(x + 1, y), 0), c = texelFetch(uBones, ivec2(x + 2, y), 0);
+  return mat4(a.x, b.x, c.x, 0.0, a.y, b.y, c.y, 0.0, a.z, b.z, c.z, 0.0, a.w, b.w, c.w, 1.0);
+}
+mat4 scanPose() { return scanBone(aJoint.x) * aWeight.x + scanBone(aJoint.y) * aWeight.y + scanBone(aJoint.z) * aWeight.z + scanBone(aJoint.w) * aWeight.w; }
+`;
+
+function materials(ctx, person, texture, bones, night) {
+  const { THREE } = ctx, own = CAST[person.name];
+  const linear = (hex) => new THREE.Color(hex);
+  const lum = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
+  const skin = linear(person.skin), k = skin.r + skin.g + skin.b;
+  const uniforms = { uBones: bones, uNight: night, uHem: { value: own.hem }, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
+    uLum: { value: new THREE.Vector3(lum(linear(person.top)), lum(linear(person.legs)), lum(skin)) } };
+  const mat = new THREE.MeshStandardMaterial({ name: 'people-scanned', map: texture.map, normalMap: texture.normalMap, roughness: 0.86, side: THREE.DoubleSide });
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}
+      varying vec4 vScan; varying vec3 vTop, vLegs, vLamp;
+      vec3 scanUnpack(float v) { return pow(vec3(floor(v / 65536.0), floor(mod(v, 65536.0) / 256.0), mod(v, 256.0)) / 255.0, vec3(2.2)); }`)
+      .replace('#include <beginnormal_vertex>', `mat4 pose = scanPose();
+        vec3 objectNormal = mat3(pose) * normal, scanAt = (pose * vec4(position, 1.0)).xyz;
+        vScan = vec4(position.y, aWho.y, aDye);
+        vTop = aDye.x < 0.0 ? vec3(0.0) : scanUnpack(aDye.x); vLegs = aDye.y < 0.0 ? vec3(0.0) : scanUnpack(aDye.y);
+        vec3 toLamp = vec3(aWho.z, 5.9 - scanAt.y, aWho.w);
+        float away = min(1.0, dot(aWho.zw, aWho.zw) / 72.0);
+        vLamp = vec3(1.0, 0.70, 0.38) * (0.12 + 0.88 * max(0.0, dot(normalize(mat3(instanceMatrix) * objectNormal), normalize(toLamp)))) * (1.0 - away) * (1.0 - away) * 0.9;`)
+      .replace('#include <begin_vertex>', 'vec3 transformed = scanAt;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec4 vScan; varying vec3 vTop, vLegs, vLamp;
+      uniform float uNight, uHem; uniform vec2 uSkin; uniform vec3 uLum;`)
+      .replace('#include <map_fragment>', `
+        float grain = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
+        if (vScan.y > 0.005 && grain < vScan.y) discard;
+        vec4 photo = texture2D(map, vMapUv);
+        if (photo.a < 0.25 + 0.5 * grain) discard; // tips of hair, softly
+        #ifdef SCAN_DYE
+        if (vMapUv.x < 0.6667) {
+          bool upper = vScan.x > uHem;
+          vec3 dye = upper ? vTop : vLegs;
+          float s = photo.r + photo.g + photo.b, light = dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), l = light / (upper ? uLum.x : uLum.y);
+          float cloth = smoothstep(0.035, 0.075, distance(photo.rg / max(s, 0.001), uSkin));
+          cloth = max(cloth, 1.0 - smoothstep(0.12, 0.25, light / uLum.z)); // the hue of what is nearly black says little
+          cloth *= (upper ? vScan.z : vScan.w) < 0.0 || vScan.x < 0.13 ? 0.0 : 1.0; // shoes keep their colour
+          photo.rgb = mix(photo.rgb, dye * min(l, 1.9), cloth * 0.9);
+        }
+        #endif
+        diffuseColor *= vec4(photo.rgb, 1.0);`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
+        if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair`)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vLamp * uNight;');
+  };
+  const dyed = !!(own.top || own.legs);
+  if (dyed) mat.defines = { ...mat.defines, SCAN_DYE: 1 };
+  mat.customProgramCacheKey = () => `scanned${dyed}`;
+  const depth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
+  depth.onBeforeCompile = (sh) => {
+    sh.uniforms.uBones = bones;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}`)
+      .replace('#include <begin_vertex>', 'vec3 transformed = (scanPose() * vec4(position, 1.0)).xyz;');
+  };
+  depth.customProgramCacheKey = () => 'scanned-depth';
+  return { mat, depth };
+}
+
+/** Downloads everybody. Returns { cast(p), draw(...), begin(dt), end() } once they can be drawn. */
+export async function createScanned(ctx, tools, { night, seconds, clearLens }) {
+  const { THREE } = ctx;
+  const info = await (await fetch(`${import.meta.env.BASE_URL}${DIR}people.json`)).json();
+  const [{ scene: rig, animations }, ...models] = await Promise.all(['moves', ...info.people.map((p) => p.name)].map((n) => tools.model(`${DIR}${n}.glb`)));
+
+  // ---------- Joints, parents first, and the recorded movements as plain arrays.
+  const joints = [];
+  rig.traverse((o) => { if (/^Bip01/.test(o.name)) joints.push(o.name); });
+  const J = joints.length, order = new Map(joints.map((n, i) => [n, i]));
+  const parent = joints.map((n) => order.get(rig.getObjectByName(n).parent.name) ?? -1);
+  const FPS = 15, clips = {};
+  let since = performance.now();
+  const breathe = async () => { if (performance.now() - since > 6) { await tools.pause(); since = performance.now(); } };
+  for (const a of animations) {
+    await breathe();
+    const m = info.moves[a.name], frames = Math.max(2, Math.round(m.seconds * (m.loop ? 24 : FPS))), turn = new Float32Array((frames + 1) * J * 4), hip = new Float32Array((frames + 1) * 3);
+    for (const t of a.tracks) {
+      const [node, what] = t.name.split('.'), j = order.get(node), at = t.createInterpolant();
+      for (let f = 0; f <= frames; f++) {
+        const v = at.evaluate(((f / frames) * m.seconds));
+        if (what === 'position') hip.set(v, f * 3); else if (what === 'quaternion') turn.set(v, (f * J + j) * 4);
+      }
+    }
+    clips[a.name] = { ...m, frames, turn, hip };
+  }
+
+  // ---------- Bones of everybody in one texture: three texels (rows of a 3x4 matrix) per joint, one row per person.
+  const data = new Float32Array(J * 3 * 4 * ROWS), tex = new THREE.DataTexture(data, J * 3, ROWS, THREE.RGBAFormat, THREE.FloatType);
+  tex.needsUpdate = true;
+  const bones = { value: tex }, free = Array.from({ length: ROWS }, (_, i) => ROWS - 1 - i), holders = new Set();
+
+  // ---------- People.
+  const group = new THREE.Group(); group.name = 'people-scans';
+  const everybody = [];
+  for (const [i, person] of info.people.entries()) {
+    const { scene } = models[i];
+    const parts = [0, 1, 2].map((l) => scene.getObjectByName(`level${l}`)), { skeleton, material } = parts[0];
+    material.map.anisotropy = 4;
+    const { mat, depth } = materials(ctx, person, material, bones, night);
+    ctx.sky?.reflect?.(mat);
+    clearLens(mat);
+    const index = skeleton.bones.map((b) => order.get(b.name)), offset = new Float32Array(J * 3), inverse = new Float32Array(J * 16);
+    skeleton.bones.forEach((b, i) => { b.position.toArray(offset, index[i] * 3); skeleton.boneInverses[i].toArray(inverse, index[i] * 16); });
+    const levels = parts.map((part, l) => {
+      const from = part.geometry, geo = new THREE.BufferGeometry();
+      geo.setIndex(from.index);
+      for (const k of ['position', 'normal', 'uv']) geo.setAttribute(k, from.attributes[k]);
+      const joint = from.attributes.skinIndex, own = new Uint8Array(joint.count * 4);
+      for (let i = 0; i < own.length; i++) own[i] = index[joint.getComponent(i >> 2, i & 3)];
+      geo.setAttribute('aJoint', new THREE.BufferAttribute(own, 4)); geo.setAttribute('aWeight', from.attributes.skinWeight);
+      const who = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage), dye = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 2), 2).setUsage(THREE.DynamicDrawUsage);
+      geo.setAttribute('aWho', who); geo.setAttribute('aDye', dye);
+      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, person.tall / 2, 0), person.tall / 2 + 0.15);
+      geo.boundingBox = new THREE.Box3(new THREE.Vector3(-0.35, 0, -0.35), new THREE.Vector3(0.35, person.tall, 0.35));
+      const mesh = new THREE.InstancedMesh(geo, mat, ROOM);
+      mesh.name = `${person.name}-${l}`;
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.castShadow = mesh.receiveShadow = true; mesh.customDepthMaterial = depth; mesh.frustumCulled = false; mesh.count = 0;
+      group.add(mesh);
+      return { mesh, who, dye, n: 0 };
+    });
+    everybody.push({ ...person, top: 0, legs: 0, photo: person, ...CAST[person.name], offset, inverse, levels });
+    // To the graphics card, a few per frame.
+    ctx.renderer.initTexture(material.map); ctx.renderer.initTexture(material.normalMap);
+    if (i % 3 === 2) await new Promise((done) => requestAnimationFrame(() => done()));
+  }
+  await ctx.renderer.compileAsync(group, ctx.camera, ctx.scene);
+  ctx.scene.add(group);
+
+  // ---------- Who plays whom: everybody has a turn before anyone comes back, so twins rarely meet.
+  const casts = { f: [], m: [], fc: [], mc: [], fs: [], ms: [] }, next = {};
+  for (const e of everybody) { casts[e.sex + (e.child ? 'c' : '')].push(e); if (e.sporty) casts[e.sex + 's'].push(e); }
+  const int = (hex) => parseInt(hex.slice(1), 16);
+  /** Gives p a body. Returns the size, colours and look of the built figure that stands in for it in the distance. */
+  function cast(p, running) {
+    const key = (p.woman ? 'f' : 'm') + (p.child ? 'c' : running ? 's' : ''), list = casts[key];
+    const i = (next[key] = (next[key] ?? 0) + 1), e = list[(i * 5) % list.length]; // no list is a multiple of 5 long
+    const r = (k) => (p.seed * k) % 1, pick = (l, k) => int(l[(r(k) * l.length) | 0]);
+    const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1;
+    p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,
+      walk: `${e.sex}_walk${1 + ((r(2.9) * 5) | 0)}`, dye: [top, legs] };
+    const { photo } = e;
+    return { size: (p.scan.scale * e.tall) / 1.75, look: e.look, shirt: top < 0 ? int(photo.top) : top, trousers: legs < 0 ? int(photo.legs) : legs, skin: int(photo.skin), hair: int(photo.hair) };
+  }
+
+  // ---------- Movement.
+  const A = new Float32Array(J * 4), B = new Float32Array(J * 4), ha = [0, 0, 0], hb = [0, 0, 0], world = new Float32Array(J * 12);
+  /** Reads a clip at a moment into q and h. Walks go round; the rest goes to and fro. */
+  function sample(clip, t, q, h, leg) {
+    let u = t / clip.seconds;
+    if (clip.loop) u -= Math.floor(u); else { u %= 2; if (u > 1) u = 2 - u; }
+    const x = u * clip.frames, f = Math.min(clip.frames - 1, x | 0), k = x - f, a = f * J * 4, b = a + J * 4, src = clip.turn;
+    for (let i = 0; i < J * 4; i += 4) { // neighbours in time are close: a straight line will do
+      const dot = src[a + i] * src[b + i] + src[a + i + 1] * src[b + i + 1] + src[a + i + 2] * src[b + i + 2] + src[a + i + 3] * src[b + i + 3], w = dot < 0 ? -k : k;
+      for (let c = 0; c < 4; c++) q[i + c] = src[a + i + c] * (1 - k) + src[b + i + c] * w;
+    }
+    const s = leg / clip.leg;
+    for (let c = 0; c < 3; c++) h[c] = (clip.hip[f * 3 + c] * (1 - k) + clip.hip[f * 3 + 3 + c] * k) * s;
+  }
+  function blend(q, h, q2, h2, w) {
+    for (let i = 0; i < J * 4; i += 4) {
+      const v = q[i] * q2[i] + q[i + 1] * q2[i + 1] + q[i + 2] * q2[i + 2] + q[i + 3] * q2[i + 3] < 0 ? -w : w;
+      for (let c = 0; c < 4; c++) q[i + c] = q[i + c] * (1 - w) + q2[i + c] * v;
+    }
+    for (let c = 0; c < 3; c++) h[c] += (h2[c] - h[c]) * w;
+  }
+  function write(row, q, h, { offset, inverse }) {
+    for (let j = 0; j < J; j++) {
+      let x = q[j * 4], y = q[j * 4 + 1], z = q[j * 4 + 2], w = q[j * 4 + 3];
+      const l = 1 / Math.sqrt(x * x + y * y + z * z + w * w || 1); x *= l; y *= l; z *= l; w *= l;
+      const a = 1 - 2 * (y * y + z * z), b = 2 * (x * y - z * w), c = 2 * (x * z + y * w), d = 2 * (x * y + z * w), e = 1 - 2 * (x * x + z * z), f = 2 * (y * z - x * w), g = 2 * (x * z - y * w), i = 2 * (y * z + x * w), k = 1 - 2 * (x * x + y * y);
+      const o = j * 12, p = parent[j] * 12;
+      if (p < 0) { world[o] = a; world[o + 1] = b; world[o + 2] = c; world[o + 3] = h[0]; world[o + 4] = d; world[o + 5] = e; world[o + 6] = f; world[o + 7] = h[1]; world[o + 8] = g; world[o + 9] = i; world[o + 10] = k; world[o + 11] = h[2]; }
+      else for (let r = 0; r < 12; r += 4) {
+        const m0 = world[p + r], m1 = world[p + r + 1], m2 = world[p + r + 2];
+        world[o + r] = m0 * a + m1 * d + m2 * g; world[o + r + 1] = m0 * b + m1 * e + m2 * i; world[o + r + 2] = m0 * c + m1 * f + m2 * k;
+        world[o + r + 3] = m0 * offset[j * 3] + m1 * offset[j * 3 + 1] + m2 * offset[j * 3 + 2] + world[p + r + 3];
+      }
+      const n = j * 16, out = row * J * 12 + o;
+      for (let r = 0; r < 12; r += 4) {
+        const m0 = world[o + r], m1 = world[o + r + 1], m2 = world[o + r + 2];
+        for (let s = 0; s < 4; s++) data[out + r + s] = m0 * inverse[n + s * 4] + m1 * inverse[n + s * 4 + 1] + m2 * inverse[n + s * 4 + 2] + (s === 3 ? world[o + r + 3] : 0);
+      }
+    }
+  }
+  function stance(g, p, sex) {
+    const n = (k) => 1 + Math.floor(((p.seed * 1.37) % 1) * k);
+    if (g.mode === 'sit') return `${sex}_sit${n(3)}`;
+    if (p.pose === 2 || (g.mode === 'stand' && g.members.length > 1)) { // they take turns to talk
+      const turn = Math.floor(seconds.value / 7 + g.id * 0.37) % g.members.length;
+      return g.members[turn] === p ? `${sex}_talk${n(3)}` : `${sex}_listen${n(2)}`;
+    }
+    if (p.pose === 1 || g.pause > 1) return `${sex}_phone1`;
+    return `${sex}_idle${n(4)}`;
+  }
+
+  let frame = 0, dt = 0, moved = false;
+  // sky-contact.js puts a soft shadow under everybody listed here.
+  const feet = Object.assign(new THREE.Object3D(), { name: 'people-scanned', count: 0, instanceMatrix: { array: new Float32Array(ROWS * 16) } });
+  return {
+    everybody, cast, feet,
+    begin(step) { frame++; dt = step; moved = false; feet.count = 0; for (const e of everybody) for (const l of e.levels) l.n = 0; },
+    /** Draws p, or returns false if there is no room (the built figure is drawn then). d: metres from the camera. */
+    draw(g, p, x, y, z, h, d) {
+      const s = p.scan, { e } = s, level = e.levels[d < LEVELS[0] ? 0 : d < LEVELS[1] ? 1 : 2];
+      if (level.n === ROOM) return false;
+      const fresh = s.row < 0;
+      if (fresh) { if (!free.length) return false; s.row = free.pop(); holders.add(s); }
+      s.seen = frame; s.wait += dt;
+      const every = d < 25 ? 1 : d < 45 ? 2 : 3;
+      if (fresh || (frame + s.row) % every === 0) {
+        const want = stance(g, p, e.sex), step = s.wait; s.wait = 0;
+        if (want !== s.clip) { s.was = fresh ? null : s.clip; s.clip = want; s.mix = s.was ? 0 : 1; }
+        s.mix = Math.min(1, s.mix + step * 2.2);
+        const leg = e.leg, t = seconds.value + p.seed * 7, up = g.mode === 'sit' ? g.up : 0, go = g.run ? 1 : Math.min(1, g.v / 0.75);
+        if (up < 1 && go < 1) {
+          sample(clips[s.clip], t, A, ha, leg);
+          if (s.mix < 1 && s.was) { sample(clips[s.was], t, B, hb, leg); blend(A, ha, B, hb, 1 - s.mix * s.mix * (3 - 2 * s.mix)); }
+        } else sample(clips[`${e.sex}_idle1`], t, A, ha, leg);
+        if (up > 0 && up < 1) { sample(clips[`${e.sex}_idle1`], t, B, hb, leg); blend(A, ha, B, hb, up); }
+        if (go > 0.02 && (g.mode !== 'sit' || up > 0.5)) {
+          const clip = clips[g.run ? `${e.sex}_run1` : s.walk], way = clip.way * (leg / clip.leg) * s.scale;
+          const far = ((g.phase / (Math.PI * 2)) * (g.run ? 2 : STRIDE)) / way + p.seed;
+          sample(clip, far * clip.seconds, B, hb, leg); blend(A, ha, B, hb, go);
+        }
+        write(s.row, A, ha, e); moved = true;
+      }
+      const m = level.mesh.instanceMatrix.array, i = level.n++, o = i * 16, sin = Math.sin(h) * s.scale, cos = Math.cos(h) * s.scale;
+      m[o] = cos; m[o + 1] = 0; m[o + 2] = -sin; m[o + 3] = 0; m[o + 4] = 0; m[o + 5] = s.scale; m[o + 6] = 0; m[o + 7] = 0;
+      m[o + 8] = sin; m[o + 9] = 0; m[o + 10] = cos; m[o + 11] = 0; m[o + 12] = x; m[o + 13] = y; m[o + 14] = z; m[o + 15] = 1;
+      const w = level.who.array; w[i * 4] = s.row; w[i * 4 + 1] = 1 - g.shown * (1 - p.gone); w[i * 4 + 2] = g.lx - x; w[i * 4 + 3] = g.lz - z;
+      level.dye.array[i * 2] = s.dye[0]; level.dye.array[i * 2 + 1] = s.dye[1];
+      if (feet.count < ROWS) { const f = feet.instanceMatrix.array, q = feet.count++ * 16; for (let k = 0; k < 16; k++) f[q + k] = m[o + k]; }
+      return true;
+    },
+    end() {
+      for (const s of holders) if (frame - s.seen > 30) { free.push(s.row); s.row = -1; holders.delete(s); }
+      if (moved) tex.needsUpdate = true;
+      let n = 0;
+      for (const e of everybody) for (const l of e.levels) {
+        l.mesh.count = l.n; n += l.n;
+        for (const a of [l.mesh.instanceMatrix, l.who, l.dye]) { a.clearUpdateRanges(); a.addUpdateRange(0, l.n * a.itemSize); a.needsUpdate = l.n > 0; }
+      }
+      return n;
+    },
+  };
+}

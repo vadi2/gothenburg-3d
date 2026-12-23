@@ -58,6 +58,7 @@ export default {
   async init(ctx) {
     // Riding doesn't need trees, so they don't hold up the start: planting runs as a generator, a few
     // milliseconds per frame, starting once every feature is up (updaters don't run before that).
+    const photo = ctx.materials.use(['bark']);
     let data = null, asked = false;
     const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees'].map((n) => ctx.load(n))).then((d) => { data = d; });
     const job = (function* () {
@@ -65,7 +66,7 @@ export default {
       const mask = yield* paintMask(meta.extent_m, { landuse, woods: mapped.woods, buildings, water, segments, points });
       const trees = yield* plant(mask, mapped.trees, ctx);
       const tiles = yield* buildTiles(ctx, trees);
-      createMeshes(ctx, tiles, trees.length);
+      createMeshes(ctx, tiles, trees.length, photo);
       ctx.stats.trees = trees.length;
       ctx.trees = { list: trees };
       ctx.mark('treesPlanted');
@@ -326,7 +327,7 @@ function* buildTiles({ THREE, heightAt }, trees) {
   return tiles;
 }
 
-function createMeshes(ctx, tiles, total) {
+function createMeshes(ctx, tiles, total, photo) {
   const { THREE, scene, camera } = ctx;
   const { close: CLOSE, near: NEAR, room, leaves, thin } = DETAIL[ctx.quality];
   const time = { value: 0 };
@@ -389,9 +390,10 @@ function createMeshes(ctx, tiles, total) {
         }`)
       .replace('#include <lights_fragment_end>', sunThrough('0.24', '1.0'));
     if (near) shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LEAVES}`)
+      .replace('#include <common>', `#include <common>\n${LEAVES}${shadow ? '' : TRUNK}`)
       // Leaves break the facets into lighter and darker clumps.
       .replace('#include <color_fragment>', `#include <color_fragment>
+        ${shadow ? '' : BARK_STEPS}
         ${CLOSE ? 'if (vClose > 0.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) < vClose) discard; // the trunk changes in one go' : ''}
         float leafFade = vLeaf.w * smoothstep(${leaves}, length(vViewPosition)); // gone before the far model takes over
         if (leafFade > 0.0) {
@@ -407,7 +409,7 @@ function createMeshes(ctx, tiles, total) {
           diffuseColor.rgb *= 1.0 + masses * 0.5 * mass;
         } else if (vLeaf.w < 0.5) {
           float seen = smoothstep(50.0, 25.0, length(vViewPosition));
-          if (seen > 0.0) diffuseColor.rgb *= mix(vec3(1.0), bark(vLeaf.xyz, vLeaf.w < -0.5), seen);
+          if (seen > 0.0) diffuseColor.rgb *= mix(vec3(1.0), ${shadow ? 'vec3(1.0)' : 'trunk(vLeaf.xyz, alongX, alongY, vLeaf.w < -0.5, false)'}, seen);
         }`)
       // Sun flecks: the crown's shadow has gaps, larger than the drawn ones so they survive the shadow map's blur.
       .replace('#include <alphatest_fragment>', !shadow ? '' : `
@@ -417,7 +419,7 @@ function createMeshes(ctx, tiles, total) {
         }`)
       .replace('#include <lights_fragment_end>', sunThrough('0.3', 'max(vLeaf.w, 0.0)'));
     if (close) shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LEAVES}
+      .replace('#include <common>', `#include <common>\n${LEAVES}${shadow ? '' : TRUNK}
         uniform sampler2D uLeaves;
         varying vec2 vCard;
         varying float vKind;
@@ -428,6 +430,7 @@ function createMeshes(ctx, tiles, total) {
           return g * (1.0 + 0.25 * max(0.0, log2(max(min(px.x, px.y), 0.5 * max(px.x, px.y))))); // the level that 2x anisotropic filtering reads
         }`)
       .replace('#include <color_fragment>', `
+        ${shadow ? '' : BARK_STEPS}
         if (vClose < 1.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) >= vClose) discard;
         if (vLeaf.w > 0.5) {
           vec4 leaf = texture2D(uLeaves, vCard);
@@ -436,9 +439,9 @@ function createMeshes(ctx, tiles, total) {
           if (abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))) < 0.2) discard;
           diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(LEAF[LINDEN])} : vKind < 1.5 ? ${glsl(LEAF[BIRCH])} : ${glsl(LEAF[SPRUCE])}) * leaf.rgb * 2.5; // the mean of the texture is 0.4
         } else if (length(vLeaf.xz) > 0.5) { // limbs and twigs
-          diffuseColor.rgb = vColor.rgb * mix(${glsl(BARK[LINDEN])}, mix(${glsl(BARK[BIRCH])}, vec3(0.13, 0.11, 0.1), smoothstep(0.5, 1.1, length(vLeaf.xz))), min(vKind, 1.0));
+          diffuseColor.rgb = vColor.rgb * mix(${glsl(BARK[LINDEN])}, mix(${glsl(BARK[BIRCH])}, vec3(0.13, 0.11, 0.1), smoothstep(0.5, 1.1, length(vLeaf.xz))), min(vKind, 1.0))${shadow ? '' : ' * trunk(vLeaf.xyz, alongX, alongY, false, true)'};
         } else {
-          diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(BARK[LINDEN])} : vKind < 1.5 ? ${glsl(BARK[BIRCH])} : ${glsl(BARK[SPRUCE])}) * bark(vLeaf.xyz, vKind > 0.5 && vKind < 1.5);
+          diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(BARK[LINDEN])} : vKind < 1.5 ? ${glsl(BARK[BIRCH])} : ${glsl(BARK[SPRUCE])}) ${shadow ? '' : ' * trunk(vLeaf.xyz, alongX, alongY, vKind > 0.5 && vKind < 1.5, false)'};
         }`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;') // cards look alike from both sides
       .replace('#include <lights_fragment_end>', sunThrough('0.2', 'vLeaf.w * (vKind > 1.5 ? 0.6 : 1.0)', true))
@@ -448,6 +451,15 @@ function createMeshes(ctx, tiles, total) {
           // Sun flecks: many layers of cards would close every gap, so these go through all of them.
           if (vKind < 1.5 && clump(vRay * vec3(1.5, 1.5, 1.0)) + 0.6 * clump(vRay.yxz * vec3(3.1, 3.1, 1.0)) < -0.8) discard;
         }`);
+    if (!far && !shadow) {
+      Object.assign(shader.uniforms, photo.uniforms);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>\n${photo.glsl}`)
+        .replace('#include <normal_fragment_maps>', `
+          vec3 trunkUp = mat3(viewMatrix) * vec3(0.0, 1.0, 0.0);
+          normal = photoBend(normal, cross(normal, trunkUp), trunkUp, barkTilt);`)
+        .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= barkOpen;');
+    }
   };
   /** Leaves let sunlight through, so the shaded side of a crown is green instead of black. glow: and shine against the sun. */
   const sunThrough = (amount, leaf, glow) => `#include <lights_fragment_end>
@@ -559,7 +571,7 @@ function createMeshes(ctx, tiles, total) {
 
 // Darker and greyer than one expects of leaves: the sun does the rest.
 const LEAF = ['#4f6b38', '#6b8149', '#384e37'];
-const BARK = ['#5a5047', '#d2cfc6', '#54483c'];
+const BARK = ['#5d574e', '#d2cfc6', '#54483c'];
 /** Darker towards the bottom of the crown, as if shaded by the leaves above. */
 const crownShade = (y, y0, y1) => 0.8 + 0.34 * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
 
@@ -574,7 +586,7 @@ float clump(vec3 p) {
 }
 varying float vClose;
 /** Bark as a factor on its colour: ridges, or on birch dark dashes around a white stem that is cracked at the foot. */
-vec3 bark(vec3 p, bool birch) {
+vec3 drawnBark(vec3 p, bool birch) {
   if (!birch) return vec3(0.98 + 0.5 * clump(p * vec3(17.0, 3.2, 17.0)));
   float dash = smoothstep(0.1, 0.4, clump(p * vec3(4.0, 13.0, 4.0))), foot = smoothstep(1.3, 0.2, p.y + clump(p * vec3(9.0, 4.0, 9.0)));
   return mix(vec3(1.0), vec3(0.08, 0.07, 0.066), max(0.8 * foot, 0.75 * dash));
@@ -584,6 +596,26 @@ float piece(vec3 p) {
   vec3 h = fract(floor(p * 5.0 + 2.0 * clump(p * 3.0)) * vec3(0.1031, 0.1030, 0.0973));
   h += dot(h, h.yxz + 33.33);
   return fract((h.x + h.y) * h.z);
+}`;
+
+/** Photographed bark (T26's library) over the drawn one. The photo goes once around the stem, so it has no seam; on limbs it runs outwards. */
+const BARK_STEPS = 'vec3 alongX = dFdx(vLeaf.xyz), alongY = dFdy(vLeaf.xyz); vec2 barkTilt = vec2(0.0); float barkOpen = 1.0;';
+const TRUNK = `
+#define trunk(p, px, py, birch, limb) trunkAt(p, px, py, birch, limb, barkTilt, barkOpen)
+vec3 trunkAt(vec3 p, vec3 px, vec3 py, bool birch, bool limb, inout vec2 tilt, inout float open) {
+  vec3 drawn = limb ? vec3(1.0) : drawnBark(p, birch);
+  if (photoOn <= 0.0) return drawn;
+  const float turn = 1.6 / 6.2831853; // metres of photo per radian
+  float r = max(length(p.xz), 0.03);
+  vec2 around = vec2(-p.z, p.x) / (r * r) * turn, outward = p.xz / r;
+  vec2 at = limb ? vec2(p.y, r) : vec2(atan(p.z, p.x) * turn, p.y);
+  vec2 ax = limb ? vec2(px.y, dot(outward, px.xz)) : vec2(dot(around, px.xz), px.y);
+  vec2 ay = limb ? vec2(py.y, dot(outward, py.xz)) : vec2(dot(around, py.xz), py.y);
+  Photo b = bark(at, ax, ay);
+  float rough = birch ? 0.3 : 1.0; // birch bark is smooth
+  if (!limb) tilt = b.tilt * rough * photoOn;
+  open = mix(1.0, b.occlusion, rough * photoOn);
+  return mix(drawn, (birch ? drawn : vec3(1.0)) * mix(vec3(1.0), b.tint, rough), photoOn);
 }`;
 
 /** Detailed models of all three species in one geometry (metres), tagged by aSpecies; aCrown is 1 on foliage, -1 on birch bark, 0 on other bark. */

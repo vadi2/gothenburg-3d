@@ -3,7 +3,8 @@
 // A worker makes the geometry while the next features build (core/worker-buildings.js runs `extruder` below).
 // All facade detail (windows, doors, brick, wood panel, roof tiles) is drawn in the fragment shader, so a
 // wall is still just one quad. Two extra vertex attributes drive it:
-//   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height)
+//   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height); a negative length
+//           marks an outside corner where the wall starts, a negative height one where it ends
 //           on roofs: (metres along the eaves, metres up the slope, 0, 0)
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors, flags)
 import { flatToXZArray, hash01 } from '../core/geo.js';
@@ -200,6 +201,13 @@ function settleHeights(ctx, buildings) {
     else if (style === WOOD && area < 60 && COTTAGES.has(b.c)) { b.h = Math.round(28 + 6 * j); cottages++; }
   }
   Object.assign(ctx.stats, { outbuildings, cottages, haga, huts });
+}
+
+/** Does the outline (house on the left) turn left by more than some 12 degrees at point i? */
+function outsideCorner(r, i) {
+  const n = r.length, h = (i + n - 2) % n, k = (i + 2) % n;
+  const ax = r[i] - r[h], ay = r[i + 1] - r[h + 1], bx = r[k] - r[i], by = r[k + 1] - r[i + 1];
+  return ax * by - ay * bx > 0.2 * Math.hypot(ax, ay) * Math.hypot(bx, by);
 }
 
 function inside(ring, x, y) {
@@ -446,6 +454,7 @@ export const extruder = {
           }
           const deep = (s) => t.setDepth(mh ? 0 : d0 + (d1 - d0) * s);
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
+          t.setCorners(outsideCorner(r, i), outsideCorner(r, k));
           for (let q = 0; q < cuts.length - 1; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
@@ -465,6 +474,7 @@ export const extruder = {
             if (left) t.tri(at, m, l);
             t.tri(l, m, at + 2); t.tri(l, at + 2, at + 3);
           }
+          t.setCorners(false, false);
           if (gates.length && !mh && (style >= LANDSHOVDING && style <= WOOD || style === CHURCH)) {
             cap.setRGB(0.82, 0.8, 0.74).lerp(col, 0.4); // the shader's colour for window surrounds
             t.setColor(cap); t.setFac(ROOF_FLAT, seed, 1, 0);
@@ -1253,7 +1263,7 @@ function lid(t, cx, cy, n, turn, r, y) {
 /** Typed scratch arrays reused for every tile; arrays() copies out exactly what the tile used. */
 class TileBuffer {
   constructor(cap = 65536) {
-    this.cap = cap; this.icap = this.cap * 2; this.nv = this.ni = 0;
+    this.cap = cap; this.icap = this.cap * 2; this.nv = this.ni = 0; this.first = this.last = 1;
     this.pos = new Float32Array(this.cap * 3); this.wall = new Int16Array(this.cap * 4);
     this.nrm = new Uint32Array(this.cap); this.col = new Uint32Array(this.cap); this.fac = new Uint32Array(this.cap);
     this.idx = new Uint32Array(this.icap);
@@ -1264,13 +1274,15 @@ class TileBuffer {
   setColor(c) { this.c = (Math.round(c.r * 255) | (Math.round(c.g * 255) << 8) | (Math.round(c.b * 255) << 16) | (127 << 24)) >>> 0; }
   /** How far below the street door the ground lies here (negative: above it), for walls on a slope. Colour's fourth byte, 127 = level. */
   setDepth(m) { this.c = ((this.c & 0xffffff) | (127 - Math.max(-127, Math.min(127, Math.round(m * 20)))) << 24) >>> 0; }
+  /** Whether the wall starts and ends in an outside corner, which the shader rounds off. Until the next call. */
+  setCorners(first, last) { this.first = first ? -1 : 1; this.last = last ? -1 : 1; }
   setFac(style, seed, floors, flags) { this.f = (style | (seed << 8) | (Math.min(floors, 255) << 16) | (flags << 24)) >>> 0; }
   vert(x, y, z, u, v, L, H) {
     if (this.nv === this.cap) this.grow();
     const i = this.nv++, p = i * 3, w = i * 4;
     this.pos[p] = x; this.pos[p + 1] = y; this.pos[p + 2] = z;
     // Metres in 2 cm steps, see aWall in the vertex shader.
-    this.wall[w] = Math.round(u * 50); this.wall[w + 1] = Math.round(v * 50); this.wall[w + 2] = Math.round(L * 50); this.wall[w + 3] = Math.round(H * 50);
+    this.wall[w] = Math.round(u * 50); this.wall[w + 1] = Math.round(v * 50); this.wall[w + 2] = Math.round(L * 50) * this.first; this.wall[w + 3] = Math.round(H * 50) * this.last;
     this.nrm[i] = this.n; this.col[i] = this.c; this.fac[i] = this.f;
   }
   grow() {
@@ -1332,12 +1344,13 @@ function facadeMaterial(THREE, night, sky, cinematic, photo) {
       .replace('#include <common>', `#include <common>
 attribute vec4 aWall; attribute vec4 aFac;
 varying vec4 vWall; flat varying vec4 vFac;`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = aWall * 0.02; vFac = aFac;');
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = vec4(aWall.xy, abs(aWall.zw)) * 0.02; vFac = aFac; vFac.w += 256.0 * step(aWall.z, -0.5) + 512.0 * step(aWall.w, -0.5);');
     s.fragmentShader = s.fragmentShader
       .replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${photo.glsl}${FACADE_PARS}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = facade(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-if (fTilt != vec2(0.0)) { vec3 right = normalize(cross(viewMatrix[1].xyz, normal)); normal = photoBend(normal, right, cross(normal, right), fTilt); }`)
+if (fTilt != vec2(0.0)) { vec3 right = normalize(cross(viewMatrix[1].xyz, normal)); normal = photoBend(normal, right, cross(normal, right), fTilt); }
+normal = normalize(normal + fRound);`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= fNook;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += fGlow;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -1358,6 +1371,7 @@ uniform samplerCube uSky;
 vec2 fToSun = vec2(0.0); // along the wall towards the sun, per metre out; 0 in the distance or when the wall turns away
 vec2 fInto = vec2(0.0);  // along the wall per metre inwards on the line of sight; 0 in the distance
 float fRelief = 1.0;     // sunlight on the relief of the wall itself: joints in shade, ribs lit from one side
+vec3 fRound = vec3(0.0); // turns the normal where an outside corner is rounded
 float fGlint = 0.0;      // the sun mirrored in a pane
 vec3 fGlow = vec3(0.0); // lamplight from inside, set by facade()
 vec2 fTilt = vec2(0.0);  // the relief of a photographed wall: how it leans along the wall and up
@@ -1436,7 +1450,9 @@ void fMould(inout vec3 c, float v, float lo, float hi, float d, vec3 paint, floa
   c = mix(c, paint * 0.5, under);
   c = mix(c, paint * 1.2, top);
   fSun = mix(mix(mix(fSun, 1.0, front), 0.0, under), clamp(fToSun.y, 0.6, 1.8), top);
-  fRelief = mix(fRelief, 1.0, max(front, max(under, top)));
+  float dressed = max(front, max(under, top));
+  fRelief = mix(fRelief, 1.0, dressed);
+  fTilt *= 1.0 - 0.9 * dressed; fNook = mix(fNook, 1.0, dressed);   // however rough the wall behind it
 }
 
 // A furnished room behind the pane: walls, floor and ceiling of a box, lit by a pendant lamp or, in offices, by strips.
@@ -1680,7 +1696,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   int flags = int(vFac.w + 0.5);
-  float doorBay = float(flags >> 2) - 1.0;
+  float doorBay = float((flags >> 2) & 63) - 1.0;
   bool brick = (flags & 1) != 0, raised = (flags & 2) != 0;
   float floors = max(vFac.z, 1.0);
   vec2 p = vec2(u, v);
@@ -1713,13 +1729,16 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
 
   // Photographed, once the photos are there: until then, and for joints between panels and blocks, it is drawn.
   bool rustic = style == 2 && floors > 2.5 && v < g0;
-  int kind = brick && !rustic ? (base.g > 0.58 * base.r ? 1 : 0) : style == 1 && v <= g0 ? (seed < 0.6 ? 0 : 5) : style == 2 ? 2 : style == 3 || style == 7 ? 3
+  // Under a town house: hewn granite, or render with joints drawn in it to look like stone.
+  bool hewn = rustic && fract(seed * 53.0) < 0.5;
+  int kind = hewn ? 5 : rustic ? 3 : brick ? (base.g > 0.58 * base.r ? 1 : 0) : style == 1 && v <= g0 ? (seed < 0.6 ? 0 : 5) : style == 2 ? 2 : style == 3 || style == 7 ? 3
     : style == 4 || style == 1 || style == 0 ? 4 : style == 5 ? 6 : -1;
   bool whole = kind == 0 || kind == 1 || kind == 4 || kind == 5; // the photo has the bricks or boards in it
   vec3 paint = c;
+  if (rustic) paint = hewn ? vec3(0.37, 0.35, 0.32) * (0.85 + 0.3 * fract(seed * 17.0)) : mix(c, vec3(0.45, 0.42, 0.37), brick ? 0.8 : 0.45);
   if (style == 1 && v <= g0) paint = seed < 0.6 ? vec3(0.36, 0.15, 0.09) * (0.85 + seed * 0.5) : vec3(0.42, 0.4, 0.36);
   if (!whole || photoOn < 1.0) {
-    if (brick) c = fBricks(c, p, vec2(0.27, 0.085), 0.014, px);
+    if (brick && !rustic) c = fBricks(c, p, vec2(0.27, 0.085), 0.014, px);
     else if (style == 1 && v > g0) c *= 1.0 - 0.3 * fLine(u, 0.2, 0.035, px.x);          // vertical wood panel
     else if (style == 4 || style == 0) c *= 1.0 - 0.32 * fLine(u, 0.22, 0.035, px.x);
     else if (style == 6) c *= 1.0 - 0.22 * fLine(u, 0.3, 0.1, px.x);                      // corrugated sheet
@@ -1729,8 +1748,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       // Landshovdingehus: the "stone" storey under two wooden ones, in brick or granite-grey blocks.
       c = seed < 0.6 ? fBricks(vec3(0.36, 0.15, 0.09) * (0.85 + seed * 0.5), p, vec2(0.27, 0.085), 0.014, px)
                      : fBricks(vec3(0.42, 0.4, 0.36), p, vec2(0.95, 0.45), 0.03, px);
-    } else if (style == 2 && floors > 2.5 && v < g0) {
-      c = fBricks(mix(c, vec3(0.45, 0.42, 0.37), 0.45), p, vec2(1.3, 0.5), 0.05, px);     // rusticated base
+    } else if (rustic) {
+      c = fBricks(paint, p, vec2(1.3, 0.5), 0.05, px);     // rusticated base
     }
   }
   float shown = photoOn;                       // the photo itself is laid on further down, together with the plinth's
@@ -1758,12 +1777,12 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (near > 0.0 && style != 5 && style != 0) {
     float streak = fNoise(vec2(u * 3.1 + seed * 40.0, v * 0.2)), blotch = fNoise(p * 1.3 + seed * 33.0);
     float wear = (streak - 0.5) * 0.17 + (blotch - 0.5) * 0.12;
-    if (!brick && (style == 2 || style == 3)) {
+    if ((!brick || rustic) && (style == 2 || style == 3)) {
       wear += 0.07 * smoothstep(0.7, 0.72, fNoise(p * vec2(0.42, 0.33) + seed * 70.0) + 0.04 * blotch);
       if (px1 < 0.03 && photoOn < 1.0) wear += (fNoise(p * 38.0) - 0.5) * 0.09 * (1.0 - smoothstep(0.008, 0.03, px1));
     }
     wear -= 0.2 * (1.0 - smoothstep(0.3, 0.75 + 0.7 * streak, v));
-    if (brick || (style == 1 && v <= g0 && seed < 0.6)) {
+    if ((brick && !rustic) || (style == 1 && v <= g0 && seed < 0.6)) {
       // Batches from different kilns, a few bricks across, and a day's work at a time. Seen when single bricks no longer are.
       wear += (fNoise(p * vec2(1.9, 5.5) + seed * 61.0) - 0.5) * 0.2 + (fHash(vec2(floor(v / 1.36 + 0.3 * streak), seed * 77.0)) - 0.5) * 0.07;
     }
@@ -1837,8 +1856,10 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
 
   if (kind >= 0 && shown > 0.0 && px1 < 0.4) {
     Photo photo = photoPick(kind, p + vec2(seed * 37.0, 0.0), dx, dy); // no two houses start at the same brick
-    c *= mix(vec3(1.0), photo.tint, shown);
-    fTilt = photo.tilt * shown;
+    // The yellow bricks in the picture came from one batch; those of the 1890s did not.
+    vec3 tint = kind == 1 ? photo.tint * mix(vec3(1.0), photo.tint, 0.8) : photo.tint;
+    c *= mix(vec3(1.0), tint, shown);
+    fTilt = photo.tilt * shown * (hewn && kind == 5 ? 0.55 : 1.0);
     fNook = mix(1.0, photo.occlusion, shown);
   }
 
@@ -2016,7 +2037,16 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       if (style == 1 || style == 2 || style == 4) bars = max(fCov(abs(q.x) - 0.035, px.x), fCov(abs(q.y - half_.y * 0.35) - 0.03, px.y));
       else if (style == 3) bars = fCov(abs(q.x - half_.x * 0.3) - 0.035, px.x);
       else if (style == 7) bars = max(fLine(q.x, 0.45, 0.04, px.x), fLine(q.y, 0.6, 0.04, px.y));
-      if (style != 5) bars = max(bars, near * (1.0 - fCov(fBox(q, half_ - 0.055), px1)));   // the casement itself
+      if (style != 5) {
+        vec2 rail = abs(q) - half_ + 0.055;
+        // Bars are flat in front and puttied in at a slant: one side turns to the light, the other away.
+        if (bars > 0.0 && near > 0.0 && px1 < 0.02 && style != 7) {
+          bool lying = style != 3 && abs(q.y - half_.y * 0.35) < 0.03;
+          float off = lying ? (q.y - half_.y * 0.35) / 0.03 : (style == 3 ? q.x - half_.x * 0.3 : q.x) / 0.035;
+          fRound += (lying ? up : right) * sign(off) * smoothstep(0.45, 0.6, abs(off)) * 0.4 * bars * open * (1.0 - side) * (1.0 - smoothstep(0.008, 0.02, px1));
+        }
+        bars = max(bars, near * (1.0 - fCov(max(rail.x, rail.y), px1)));   // the casement itself
+      }
       inside = mix(inside, frameC * 0.9, bars * (1.0 - far));
       // Glass mirrors and lets light through; unlike paint it hardly brightens where the sun falls on it.
       fSun *= 1.0 - 0.6 * glass * (1.0 - bars) * (1.0 - side) * open * near;
@@ -2060,6 +2090,22 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     c *= 1.0 - 0.35 * sill * (door ? 0.0 : 1.0);
     // Under a door lies a stone threshold instead of the frame.
     if (door && !portal && face.y < -half_.y) frameC = vec3(0.3, 0.29, 0.27);
+    if (near > 0.0 && frame > 0.0 && open < 1.0 && px1 < 0.03 && style >= 1 && style <= 4 && !portal) {
+      // Boards or dressed stone, not a drawn outline: rounded edges, joints under the head, grain, and dirt where rain leaves it.
+      float fine = 1.0 - smoothstep(0.012, 0.03, px1);
+      vec2 over = abs(face) - half_;
+      bool lying = over.y > 0.0 && (over.y > over.x || !(style == 2));
+      vec2 along = lying ? face.yx : face.xy;
+      float grain = fNoise(vec2(along.x * 70.0, along.y * 3.0) + id * 37.0) - 0.5, spots = fNoise(vec2(face.x * 17.0, face.y * 2.3) + id * 53.0);
+      float low = 1.0 - smoothstep(0.0, 0.5, face.y + half_.y + frameW);
+      frameC *= 1.0 + fine * (0.13 * grain + 0.16 * (id - 0.6) - 0.16 * low * spots - 0.07 * smoothstep(0.4, 0.9, spots));
+      frameC = mix(frameC, frameC * vec3(0.86, 0.82, 0.74), fine * smoothstep(0.3, 0.9, spots) * (0.25 + 0.4 * low));
+      if (style != 2) frameC *= 1.0 - 0.45 * fine * fCov(abs(over.y) - 0.002, px1) * step(0.0, over.x);
+      float bend = smoothstep(frameW - 0.016, frameW, d) - (1.0 - smoothstep(0.0, 0.014, d));
+      if (style == 2) bend += 0.8 * (smoothstep(0.045, 0.06, d) - smoothstep(0.06, 0.075, d));   // a moulding cut into the stone
+      vec2 way = arched && face.y > 0.0 ? normalize(face) : over.x > over.y ? vec2(sign(face.x), 0.0) : vec2(0.0, sign(face.y));
+      fRound += (right * way.x + up * way.y) * bend * 0.75 * fine * frame * (1.0 - open);
+    }
     c = mix(c, frameC, frame);
     c = mix(c, inside, open);
     opening = max(open, frame);
@@ -2123,6 +2169,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec3 dressed = mix(trim, base, block * 0.35) * (0.93 + 0.12 * fNoise(p * 2.3 + seed * 20.0) + 0.1 * top);
     c = mix(c, dressed, on);
     fSun = mix(fSun, 1.0, on); fRelief = mix(fRelief, 1.0, on);
+    fTilt *= 1.0 - 0.9 * on; fNook = mix(fNook, 1.0, on); fRound *= 1.0 - on;
   }
   // ---- a globe lamp beside the street door, and its light on the wall
   if (style >= 1 && style <= 4 && doorBay >= 0.0 && bays > 0.5 && blank == 0 && px1 < 0.6 && v < 4.5) {
@@ -2150,6 +2197,17 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float bend = clamp(a, -1.0, 1.0);
     c = mix(c, tin * (0.72 + 0.4 * sqrt(max(0.0, 1.0 - bend * bend))), body);
     if (sunny) fSun = mix(fSun, clamp(bend * toSun.x + sqrt(max(0.0, 1.0 - bend * bend)), 0.0, 2.0), body);
+  }
+  // ---- no corner is razor-sharp: render is rounded by a few centimetres, boards and bricks by one, and knocks take off more
+  if (near > 0.0 && flags > 255) {
+    float toFirst = (flags & 256) != 0 ? u : 1e3, toLast = (flags & 512) != 0 ? L - u : 1e3, edge = min(toFirst, toLast);
+    if (edge < 0.3) {
+      float knock = fNoise(vec2(v * 5.0, seed * 80.0 + step(toLast, toFirst) * 7.0));
+      float radius = (brick || style == 1 || style == 4 || style == 5 ? 0.014 : 0.032) * (0.6 + 0.8 * knock) + 0.03 * smoothstep(0.78, 0.95, knock);
+      float wide = max(radius, px.x), bend = clamp(1.0 - edge / wide, 0.0, 1.0) * near * (radius / wide);
+      fRound += right * (toFirst < toLast ? -bend : bend);
+      c *= 1.0 + 0.1 * bend - 0.1 * near * knock * (1.0 - smoothstep(0.0, 0.3, edge)) * (1.0 - bend);
+    }
   }
   fSun *= mix(fRelief, 1.0, opening);
   fTilt *= 1.0 - opening; fNook = mix(fNook, 1.0, opening);
