@@ -10,13 +10,15 @@ const RAIL_HALF = 2.5;    // m from the middle of a track to the wall; two track
 const BED = 1.6;          // m from the middle of a track on the ground, where its bed would hang over the edge
 const SIDING = 100;       // m
 const RAMP = 120, STEEP = 62; // m a cutting is long, if nothing crosses it; with less room than STEEP it would be too steep
-const COVER = 45;         // m a mouth may move out to pass below streets that cross right in front of it
+const COVER = 45, RAIL_COVER = 55; // m a mouth may move out to pass below streets that cross right in front of it, or run above the track
 const TUBE = 60;          // m of the tunnel itself that is drawn; its far end is black
 const STEP = 4;           // m between samples
 const SHOULDER = 0.6;     // m between the asphalt and the wall
+const EASY = 0.08, HARD = 0.12; // slope of a ramp below a stretch that it shares with another road: if there is room, at most
 
 const HIGHWAY = new Set(['motorway', 'trunk']);
 const isHigh = (s) => s.t === 'road' && HIGHWAY.has(s.c);
+const CARS = new Set([...HIGHWAY, 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street']);
 const isTrain = (s) => s.t === 'rail' && s.c === 'standard_gauge';
 const sinks = (s) => isHigh(s) || isTrain(s);
 const half = (s) => (s.t === 'rail' ? RAIL_HALF : roadWidth(s) / 2 + SHOULDER);
@@ -55,7 +57,7 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
     }
     return { mouth, out, seen };
   });
-  const { crossing, beside } = crossings(segments, leads.flatMap((l) => [...l.seen]));
+  const { crossing, beside: bedBeside, under } = crossings(segments, leads.flatMap((l) => [...l.seen]));
   const ramps = new Map(), tubes = new Map(); // s -> [{ first, from: m from the mouth at that end, room }]
   let skipped = 0, rails = 0; // rails: of those, railways
   for (const { mouth, out, seen } of leads) {
@@ -64,7 +66,8 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
       if (stop(s)) hits.push(from);
       walk(s, first, (x, z, nx, nz, d) => { if (wet(x + nx * roadWidth(s) / 2, z + nz * roadWidth(s) / 2) || wet(x - nx * roadWidth(s) / 2, z - nz * roadWidth(s) / 2)) hits.push(from + d); });
       for (const d of crossing(s, seen)) hits.push(from + (first ? d : len - d));
-      walk(s, first, (x, z, nx, nz, d) => { if (beside(x, z, seen, half(s) + BED)) (isTrain(s) ? hits : edges).push(from + d); });
+      walk(s, first, (x, z, nx, nz, d) => { if (bedBeside(x, z, seen, half(s) + BED)) (isTrain(s) ? hits : edges).push(from + d); });
+      if (isTrain(s)) walk(s, first, (x, z, nx, nz, d) => { if (under(x, z, nx, nz)) edges.push(from + d); });
     }
     const reach = Math.max(...out.map((e) => e.from + e.len));
     // The first place far enough from the next thing that crosses. Only a single road can be covered for a stretch.
@@ -72,7 +75,7 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
       list.sort((a, b) => a - b);
       for (let i = -1; i < list.length; i++) {
         const at = i < 0 ? 0 : list[i] + 7, room = Math.min(Math.max(STEEP, RAMP - at), (list[i + 1] ?? Infinity) - at - 5); // up at the same place, wherever the mouth is
-        if (room >= STEEP) return at > COVER || reach - at < STEEP || (at > 0 && out.some((e) => e.from > 0 && e.from < at + 1)) ? null : { at, room };
+        if (room >= STEEP) return at > (isTrain(mouth[0].s) ? RAIL_COVER : COVER) || reach - at < STEEP || (at > 0 && out.some((e) => e.from > 0 && e.from < at + 1)) ? null : { at, room };
       }
       return null;
     };
@@ -161,6 +164,8 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
   for (const l of joints.values()) for (const { q, r, next } of l) { if (next) Object.assign(q, next); else if (r.tube && l.length === 1) q.end = true; }
 
   // ---------- Which road is at a place?
+  const flat = levelRoads(segments, runs);
+  shareDepth(runs, joints, flat);
   const grid = new Grid(20);
   for (const run of runs) for (let i = 0; i + 1 < run.pts.length; i++) {
     const a = run.pts[i], b = run.pts[i + 1], m = Math.max(a.hw, b.hw) + 1;
@@ -177,7 +182,7 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
   }
   const railMouths = mouths.filter((l) => isTrain(l[0].s)).length;
   return {
-    runs, mouths: mouths.length - railMouths, skipped: skipped - rails, rails: { mouths: railMouths, skipped: rails }, at, // the railways' apart
+    runs, mouths: mouths.length - railMouths, skipped: skipped - rails, rails: { mouths: railMouths, skipped: rails }, at, level: (x, z, room = 0) => flat(x, z, room), // the railways' apart
     on(s, x, z) {
       let best = null;
       for (const e of grid.at(x, z)) if (e.run.s === s) { const q = on(e, x, z); if (!best || q.off < best.off) best = q; }
@@ -197,6 +202,70 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
   }
 }
 
+/** Tells whether (x, z) lies on the carriageway of a street on the ground, or up to `room` m beside it: level(x, z, room). Knows those near the runs. */
+function levelRoads(segments, runs) {
+  const CELL = 20, near = new Set(), grid = new Grid(CELL), cell = (x, z) => Math.floor(x / CELL) * 16384 + Math.floor(z / CELL);
+  for (const { pts, rail } of runs) if (!rail) for (const p of pts) for (let i = -1; i < 2; i++) for (let k = -1; k < 2; k++) near.add(cell(p.x + i * CELL, p.z + k * CELL));
+  for (const s of segments) {
+    if (s.t !== 'road' || !CARS.has(s.c) || s.tu || s.br || s.sunk) continue;
+    const { p } = s, w = roadWidth(s) / 2;
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const ax = p[i] / 10, az = -p[i + 1] / 10, bx = p[i + 2] / 10, bz = -p[i + 3] / 10, n = Math.ceil(Math.hypot(bx - ax, bz - az) / CELL);
+      let hit = false;
+      for (let k = 0; k <= n && !hit; k++) hit = near.has(cell(ax + (bx - ax) * k / (n || 1), az + (bz - az) * k / (n || 1)));
+      if (hit) grid.insert({ ax, az, bx, bz, w, first: i === 0, last: i + 5 >= p.length }, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
+    }
+  }
+  return (x, z, room) => grid.near(x, z, 12 + Math.max(0, room)).some((e) => {
+    const { off, t } = beside(e.ax, e.az, e.bx, e.bz, x, z);
+    return off < e.w + room && !(e.first && t <= 0) && !(e.last && t >= 1); // not where it only goes on from here
+  });
+}
+/** How far (x, z) is from a-b, and at which share t of it. */
+function beside(ax, az, bx, bz, x, z) {
+  const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+  return { t, off: Math.hypot(x - ax - t * dx, z - az - t * dz) };
+}
+
+/**
+ * Two roads whose lanes run together are as deep as the shallower of them, and level with a street on the ground: otherwise a wall
+ * would stand in the lanes. From there the deeper one goes down again towards its mouth, which stays where it is.
+ */
+function shareDepth(runs, joints, flat) {
+  const links = new Map(), link = (a, b, l) => { for (const [p, q] of [[a, b], [b, a]]) { if (!links.has(p)) links.set(p, []); links.get(p).push([q, l]); } };
+  const open = runs.filter((r) => !r.rail && !r.tube), grid = new Grid(20), todo = [];
+  for (const run of open) for (let i = 0; i + 1 < run.pts.length; i++) {
+    const a = run.pts[i], b = run.pts[i + 1], m = 2 * run.hw + 6;
+    link(a, b, Math.hypot(b.x - a.x, b.z - a.z));
+    grid.insert({ a, b, run, first: i === 0, last: i + 2 === run.pts.length }, Math.min(a.x, b.x) - m, Math.min(a.z, b.z) - m, Math.max(a.x, b.x) + m, Math.max(a.z, b.z) + m);
+  }
+  for (const l of joints.values()) for (const a of l) for (const b of l) if (a !== b && !a.r.rail && !a.r.tube && !b.r.tube) link(a.q, b.q, 0);
+  const deep = new Map(), held = new Set(); // held: on a street on the ground
+  const lift = (q, depth) => { // but the way down to its mouth must not get too steep
+    depth = Math.max(depth, Math.min(q.depth, DEPTH - HARD * q.d));
+    if (depth < q.depth - 0.01) { if (!deep.has(q)) deep.set(q, q.depth); q.depth = depth; todo.push(q); }
+  };
+  for (const run of open) for (const p of run.pts) for (const { a, b, run: o, first, last } of grid.at(p.x, p.z)) {
+    if (o === run) continue;
+    const { t, off } = beside(a.x, a.z, b.x, b.z, p.x, p.z), l = Math.hypot(b.x - a.x, b.z - a.z);
+    if (off > run.hw + o.hw - 2 * SHOULDER || (first && t <= 0) || (last && t >= 1)) continue;
+    link(p, a, t * l); link(p, b, (1 - t) * l);
+    const y = a.depth + (b.depth - a.depth) * t;
+    lift(p, y);
+    if (p.depth < y) for (const [q, m] of [[a, t * l], [b, (1 - t) * l]]) lift(q, p.depth + EASY * m);
+  }
+  for (const run of open) for (const p of run.pts) if (p.depth > 0 && flat(p.x, p.z, run.hw - 2 * SHOULDER)) { lift(p, 0); held.add(p); }
+  while (todo.length) { const p = todo.pop(); for (const [q, l] of links.get(p) ?? []) lift(q, p.depth + EASY * l); }
+  // Close to a mouth the deeper one may not come up far enough: then the other one stays down with it.
+  const sink = (q, depth) => {
+    depth = Math.min(depth, deep.get(q) ?? q.depth);
+    if (depth > q.depth + 0.01 && !held.has(q)) { q.depth = depth; todo.push(q); }
+  };
+  todo.push(...deep.keys());
+  while (todo.length) { const p = todo.pop(); for (const [q, l] of links.get(p) ?? []) sink(q, p.depth - HARD * l); }
+  for (const p of deep.keys()) p.y = p.base - p.depth;
+}
+
 /** What lies on the ground around the roads `asked`. crossing(s, own): how far along s (one of them) streets, paths and tracks cross it, but for those in the set own. */
 function crossings(segments, asked) {
   const CELL = 50, N = 512, grid = new Grid(CELL), wanted = new Uint8Array(N * N); // cells that a question can be about; what lies further out shares the last ones
@@ -207,9 +276,9 @@ function crossings(segments, asked) {
     for (let x = cell(Math.min(p[i], p[i + 2]) - room); x <= x1; x++) for (let y = y0; y <= y1; y++) if (mark) wanted[x * N + y] = 1; else if (wanted[x * N + y]) return true;
     return false;
   };
-  for (const s of asked) for (let i = 0; i + 3 < s.p.length; i += 2) touches(s.p, i, 10 * (half(s) + BED) + 10, true);
+  for (const s of asked) for (let i = 0; i + 3 < s.p.length; i += 2) touches(s.p, i, 10 * (half(s) + (isTrain(s) ? 9 : BED)) + 10, true);
   for (const s of segments) {
-    if (s.tu || (s.t !== 'road' && s.t !== 'rail') || (s.t === 'rail' && s.lv < 0) || (s.br && !(s.lv < 1))) continue;
+    if (s.tu || (s.t !== 'road' && s.t !== 'rail') || (s.t === 'rail' && s.lv < 0) || (s.br && !(s.lv < 1) && !(s.lv === 1 && HIGHWAY.has(s.c)))) continue;
     let p = null;
     for (let i = 0, a, b = cell(s.p[0]) * N + cell(s.p[1]); i + 3 < s.p.length; i += 2) {
       a = b; b = cell(s.p[i + 2]) * N + cell(s.p[i + 3]);
@@ -219,17 +288,22 @@ function crossings(segments, asked) {
     }
   }
   /** Does a track that stays on the ground run so close beside a sunk one that its bed would hang over the edge? */
-  const beside = (x, z, own, r) => {
+  const bedBeside = (x, z, own, r) => {
     for (const [o, ax, az, bx, bz] of grid.near(x, z, r)) if (o.t === 'rail' && !own.has(o) && distSqToSegment(x, z, ax, az, bx, bz) < r * r) return true;
     return false;
   };
+  /** Would the cutting of a track at (x, z) take a piece out of a lane beside it? On a bridge too, if that runs the way the track does. */
+  const under = (x, z, nx, nz) => grid.near(x, z, 12).some(([o, ax, az, bx, bz]) => {
+    const r = o.t === 'road' && CARS.has(o.c) && RAIL_HALF + roadWidth(o) / 2 - SHOULDER;
+    return r && !(o.br && Math.abs((bx - ax) * nx + (bz - az) * nz) > 0.4 * Math.hypot(bx - ax, bz - az)) && distSqToSegment(x, z, ax, az, bx, bz) < r * r;
+  });
   const crossing = (s, own) => {
     const p = flatToXZArray(s.p), found = [];
     let m = 0;
     for (let i = 0; i + 3 < p.length; i += 2) {
       const [ax, az, bx, bz] = p.subarray(i, i + 4), l = Math.hypot(bx - ax, bz - az), r = l / 2 + 1;
       for (const [o, cx, cz, dx, dz] of new Set(grid.near((ax + bx) / 2, (az + bz) / 2, r))) {
-        if (own.has(o)) continue;
+        if (own.has(o) || (o.br && !(o.lv < 1))) continue;
         const det = (bx - ax) * (dz - cz) - (bz - az) * (dx - cx);
         if (Math.abs(det) < 1e-9) continue;
         const t = ((cx - ax) * (dz - cz) - (cz - az) * (dx - cx)) / det, u = ((cx - ax) * (bz - az) - (cz - az) * (bx - ax)) / det;
@@ -240,7 +314,7 @@ function crossings(segments, asked) {
     }
     return found;
   };
-  return { crossing, beside };
+  return { crossing, beside: bedBeside, under };
 }
 
 function length(s) {

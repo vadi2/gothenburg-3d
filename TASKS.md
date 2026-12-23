@@ -59,20 +59,13 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls.
 
-**T02 (trees)**, with T06
-- Avenyn (420,700), Standard, on the live game: the painted balls stand in for the photographed leaves for more than a minute on a machine
-  without a graphics card, because `tree-leaves` waits in `ctx.later` behind the rider, slabs, bark, lawn and gravel, one at a time. Trees
-  fill more of the picture than any of those: let the leaves go first, and make the stand-in darker and less like scales. Measure how long it
-  takes with the processor slowed four times, not only here.
+**T02 (trees)**
 - `plant()` in `trees.js`: `taken` keeps only the last tree of each 4 m bucket, so a third tree can land on one it has forgotten: (-1423,4034)
   gets two in one spot as soon as the random numbers shift.
 - `add()` returns before its random draws where something new stands, so one new wall on a mapped tree reshuffles every later tree in the city, and
   `thing inside another` in `city-sense` goes over its limit far away from the change. Drawing first, as is done for the bike racks, stops that.
 
 **T24 (what stands in the lanes)**: `house in a lane` and `wall or water in a lane` in `city-sense` list every place
-- (1880,1807): the portal of the railway tunnel stands in the southbound motorway, over half its width.
-- (657,-868), (1500,-1432), (439,-662): stubs of wall across lanes that run together. `trenches.js` sets the depth by the distance from the
-  mouth alone, so two sunk roads that already overlap still differ by 0.3 m or more, and each gets its own wall.
 - (184,-712), (244,-583): a street on the ground meets a raised cycle path or tram ramp: a step of 0.8 to 1 m and a railing across the lane.
 - (-3,2392), (-229,242), (-3886,764), (1131,2936), 62 in all: the usual width of a street is more than there is between the houses, which
   stand up to 2 m inside the lane. A width of its own (`w`) for such a stretch, measured from the walls, would do.
