@@ -13,9 +13,11 @@
 //      ctx.bridges.onGround(s)  the parts of an owned segment that lie on the ground, as lines: roads.js draws those
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
+import { fromPlanes } from '../core/planes.js';
 import { linesOf, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
 import { buildShore } from '../bridges/shore.js';
+import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
 import { HEADROOM, HIGH, PATHS, PIER, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
@@ -23,7 +25,7 @@ const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(
 async function readPlan() {
   const r = await fetch(`${import.meta.env.BASE_URL}data/bridges.bin`);
   if (!r.ok) throw new Error(`data/bridges.bin: ${r.status}`);
-  return new Int32Array(await inflate(await r.arrayBuffer()));
+  return fromPlanes(await inflate(await r.arrayBuffer()));
 }
 
 export default {
@@ -31,7 +33,7 @@ export default {
   order: 18,
   async init(ctx) {
     const { THREE } = ctx;
-    const [{ water }, { segments }, meta, { points }, baked] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), planFile]);
+    const [{ water }, { segments }, meta, { points }, { buildings }, baked] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), ctx.load('buildings'), planFile]);
     ctx.progress('Building bridges', 0.55);
     const ground = ctx.heightAt, t0 = performance.now();
     const shore = buildShore(water, meta.extent_m, ground);
@@ -39,14 +41,14 @@ export default {
     // The file is for the whole city on its hills: not for ?only=... without them. The build must see the same streets and water.
     const use = ctx.stats.bridgesBaked = !!(ctx.terrain && baked && fits(baked, segments, shore));
     const { decks, owned, deckAt, heightOn, trackAt } = openPlan(use ? baked : packPlan({ segments, shore, ground }), segments);
-    const majors = decks.filter((d) => d.major);
+    const majors = decks.filter((d) => d.major), platforms = planPlatforms(buildings, shore, deckAt, ground);
 
     ctx.stats.bridgeLampsMoved = lampsOutOfWater(points.street_lamp, decks.filter((d) => !d.land), shore, deckAt);
     ctx.stats.bridgeLampsAside = lampsOffDecks(points.street_lamp, deckAt);
 
     // ---------- Hook into the world.
     ctx.groundAt = ground;
-    ctx.heightAt = (x, z, y) => deckAt(x, z, y)?.y ?? ground(x, z);
+    ctx.heightAt = (x, z, y) => deckAt(x, z, y)?.y ?? platforms.at(x, z) ?? ground(x, z);
     const elsewhere = (y) => ctx.mode === 'ride' && ctx.player && Math.abs(ctx.player.position.y - y) > HEADROOM;
     ctx.addPassRule((x, z, c) => {
       if (c.kind === 'railing') {
@@ -64,7 +66,7 @@ export default {
       const p = ctx.player?.position;
       // Standing on the quay below a high bridge doesn't let you ride out over the water.
       const y = p && ctx.mode === 'ride' && Math.hypot(p.x - x, p.z - z) < 10 ? p.y : Infinity;
-      return !!deckAt(x, z, y);
+      return !!deckAt(x, z, y) || platforms.at(x, z) !== null;
     });
 
     // Nobody rides off a raised footbridge, whichever way decks and stairs meet: a step down of more than a metre is shut.
@@ -80,9 +82,10 @@ export default {
     // ---------- Meshes.
     const surface = new Soup(THREE), structure = new Soup(THREE), bars = new Soup(THREE), lines = new Soup(THREE);
     const posts = [], whitePosts = [], columns = [];
-    for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt);
+    for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms);
     for (const d of decks) if (d.wet === 0 || d.major) drawLines(d, lines, deckAt);
     for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
+    drawPlatforms(platforms, structure, posts, (x, z) => inWater(x, z) && !deckAt(x, z));
     const list = groupMajors(majors);
     for (const g of list) {
       g.lift = /Hisingsbron/.test(g.name);
@@ -118,6 +121,7 @@ export default {
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
     ctx.stats.bridgeDecks = decks.length;
+    ctx.stats.housesOnPiles = platforms.list.length;
     ctx.stats.bridgeTriangles = (surface.n + structure.n + bars.n) * 2;
   },
 };
@@ -534,7 +538,7 @@ function drawLines(d, lines, deckAt) {
   }
 }
 
-function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
+function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms) {
   const { pts, hw, s, major, rail } = d;
   const pier = d.profile === PIER;
   const colour = pier ? 'wood' : s.c === 'cycleway' ? 'cycle' : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
@@ -546,7 +550,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
     if (rail) for (const o of [-0.72, 0.72]) surface.strip(a, b, o + 0.06, o - 0.06, 0.13, 'steel');
     else {
       surface.strip(a, b, hw, -hw, 0, colour);
-      if (cars) surface.way(a, b, hw, -hw, !q.shared ? hw : -hw);
+      if (cars || colour === 'plaza') surface.way(a, b, hw, -hw, !q.shared ? hw : -hw);
     }
     // A steel joint across the street where the ramp ends and the bridge begins, or comes down to the bank.
     if (cars && i && (major || d.land) && hangs(a, pts[i + 1]) !== hangs(pts[i - 1], a)) {
@@ -567,6 +571,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
       structure.wall(a, b, o, solid ? -Math.max(a.h, b.h) - 0.6 : -thick, 0.12, body);
       structure.strip(a, b, o, o - side * 0.3, 0.12, body);
       if (!(a.wet || b.wet || h > 0.6)) continue;
+      if (pier && platforms.at((a.x + b.x) / 2 + a.nx * (o + side * 0.5), (a.z + b.z) / 2 + a.nz * (o + side * 0.5)) !== null) continue; // straight on to the platform
       const r = o - side * 0.15, iron = major ? 'white' : pier ? 'wood' : 'iron';
       for (const y of pier ? [1] : [0.24, 1.05]) structure.wall(a, b, r, y - 0.05, y, iron);
       if (!pier) bars.wall(a, b, r, 0.24, 1, iron);

@@ -7,30 +7,35 @@ build_city.py calls this for every layer it writes. If you change a layer's JSON
 The JSON stays the readable reference; src/core/unpack.js turns the .bin back into exactly the same objects.
 
 Format: gzip of
-  "G3D1" | u32le header length | header JSON | varint streams
+  "G3D2" | u32le header length | header JSON | varint streams
 The header lists the tables (see SPEC) and the byte length of each stream. Fields are stored column by
 column, each as a stream of LEB128 varints, with 0 meaning "this item has no such key":
   int    zigzag(v) + 1
   str    1 = null, otherwise 2 + index into header.strings (most frequent first)
-  flat   point count + 1; the points go to a second stream as zigzag deltas x, y, x, y...
+  flat   point count + 1; the points go to two more streams, x, y, x, y...
   rings  ring count + 1, then the point count of every ring; points as for flat
-Deltas run on from the previous point of the column, across rings and items.
+Points are zigzag differences from the previous point of the column, across rings and items. One stream has the low
+byte of each, the next the rest as varints: apart they compress better. A third entry in SPEC says what is taken off
+the difference first, where that helps:
+  line   the step before (streets go on the way they went)
+  box    minus the step two before (the sides of a house come in pairs)
 """
 import collections, gzip, json, pathlib, struct, sys
 
-# layer -> [(key, kind, [(field, type)])]. kind: "objects" | "rows" (arrays) | "dict" ({k: p}).
+# layer -> [(key, kind, [(field, type[, points])])]. kind: "objects" | "rows" (arrays) | "dict" ({k: p}).
 SPEC = {
-    "buildings": [("buildings", "objects", [("r", "rings"), ("h", "int"), ("c", "str"), ("mh", "int"), ("g", "int"),
+    "buildings": [("buildings", "objects", [("r", "rings", "box"), ("h", "int"), ("c", "str"), ("mh", "int"), ("g", "int"),
                                             ("n", "str"), ("rs", "str"), ("fc", "str"), ("rc", "str")])],
-    "roads": [("segments", "objects", [("t", "str"), ("c", "str"), ("p", "flat"), ("sc", "str"), ("br", "int"),
+    "roads": [("segments", "objects", [("t", "str"), ("c", "str"), ("p", "flat", "line"), ("sc", "str"), ("br", "int"),
                                        ("tu", "int"), ("lv", "int"), ("n", "str"), ("bs", "flat"), ("w", "int"), ("e", "int")])],
     "water": [("water", "objects", [("r", "rings"), ("l", "flat"), ("c", "str"), ("n", "str")])],
     "landuse": [("landuse", "objects", [("r", "rings"), ("c", "str")])],
     "furniture": [("points", "dict", [("k", "str"), ("p", "flat")]),
-                  ("lines", "objects", [("c", "str"), ("p", "flat")])],
+                  ("lines", "objects", [("c", "str"), ("p", "flat", "line")])],
     "trees": [("trees", "dict", [("k", "str"), ("p", "flat")]), ("woods", "objects", [("r", "rings")])],
-    "places": [("places", "rows", [(0, "int"), (1, "int"), (2, "str"), (3, "str")])],
+    "places": [("places", "rows", [(0, "int"), (1, "int"), (2, "str")])],
 }
+LEFT_OUT = {("places", 3)}  # the real names of shops: never shown (names are invented), so not downloaded
 MISSING = object()
 
 
@@ -63,11 +68,11 @@ def pack(layer, obj):
 
     freq = collections.Counter()
     for key, _, fields in tables:
-        known = {f for f, _ in fields}
+        known = {f for f, *_ in fields} | {f for k, f in LEFT_OUT if k == key}
         for it in items[key]:
             if not known.issuperset(it):
                 raise ValueError(f"{layer}.{key}: unknown field(s) {set(it) - known}; add them to pack.py SPEC")
-        for f, typ in fields:
+        for f, typ, *_ in fields:
             if typ == "str":
                 freq.update(it[f] for it in items[key] if it.get(f) is not None)
     strings = [s for s, _ in sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))]
@@ -75,16 +80,23 @@ def pack(layer, obj):
 
     streams, head = [], []
     for key, kind, fields in tables:
-        for f, typ in fields:
-            a, pts, last = bytearray(), bytearray(), [0, 0]
+        for f, typ, *guess in fields:
+            a, low, high, last = bytearray(), bytearray(), bytearray(), [0, 0]
 
             def points(flat):
                 if len(flat) % 2:
                     raise ValueError(f"{layer}.{key}.{f}: odd coordinate count")
                 varint(a, len(flat) // 2 + (typ == "flat"))
                 for i, v in enumerate(flat):
-                    varint(pts, zigzag(v - last[i & 1]))
+                    d = v - last[i & 1]
                     last[i & 1] = v
+                    if guess == ["line"] and i >= 4:
+                        d -= flat[i - 2] - flat[i - 4]
+                    elif guess == ["box"] and i >= 6:
+                        d += flat[i - 4] - flat[i - 6]
+                    z = zigzag(d)
+                    low.append(z & 255)
+                    varint(high, z >> 8)
 
             for it in items[key]:
                 v = it.get(f, MISSING)
@@ -100,11 +112,11 @@ def pack(layer, obj):
                     varint(a, len(v) + 1)
                     for ring in v:
                         points(ring)
-            streams += [a, pts] if typ in ("flat", "rings") else [a]
+            streams += [a, low, high] if typ in ("flat", "rings") else [a]
         head.append({"key": key, "kind": kind, "n": len(items[key]), "fields": fields})
     header = json.dumps({"tables": head, "strings": strings, "streams": [len(s) for s in streams]},
                         separators=(",", ":"), ensure_ascii=False).encode()
-    raw = b"G3D1" + struct.pack("<I", len(header)) + header + b"".join(streams)
+    raw = b"G3D2" + struct.pack("<I", len(header)) + header + b"".join(streams)
     return gzip.compress(raw, 9, mtime=0)
 
 

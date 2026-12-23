@@ -7,12 +7,16 @@ From the city's policy (Stadens golv, 2012); marked places also seen in photos.
 | Haga | Setts (seen) | Setts, flush, no kerb (seen) |
 | Inom Vallgraven, pedestrian streets | Granite slabs | same surface |
 | Inom Vallgraven, walking-speed streets | Small setts in the middle, slabs at the sides | |
-| Magasinsgatan | **Dark setts wall to wall** (seen) | |
+| Magasinsgatan | **Setts in fans** (seen) | Setts with two lines of smooth slabs, no real kerb (seen) |
 | Vasastaden, Lorensberg, Linné, Långgatorna | Asphalt (seen) | "Göteborg footway", see below (seen) |
 | Lindholmen, Gårda, Gullbergsvass, Ringön, Frihamnen | Asphalt | Grey concrete slabs, small setts against the wall |
 | Parks | Stone dust or gravel-like asphalt; the policy says black asphalt should be avoided | |
 
-**Magasinsgatan in the game is asphalt from wall to wall** (seen at -251,415 and in the aerial view). At a crossing the real
+**Magasinsgatan in the game is asphalt from wall to wall** (seen at -251,415 and in the aerial view). The real order from the wall outwards
+[bf M1, M2]: setts, slab line, two or three rows of setts, slab line, three rows of long setts as gutter, then fans in the middle. Roadway about 4 m, sides
+2–2.2 m, slabs 0.6–0.7 × 0.8–1 m (estimated). Slabs are lighter and smoother than the setts when dry and turn red-brown when wet (`#6a5c5a`).
+Kungsgatan next to it has large pale slabs in rows, `#d7cbbb` in sun [bf M4]; **Kyrkogatan has setts in the middle and slabs at the sides**
+[night-ljus]; in the game it is asphalt at -92,265. At a crossing the real
 street also has a ring laid in the setts [magasin-air] (assumed: Vallgatan).
 
 ## Haga Nygata
@@ -21,6 +25,9 @@ Seen [haga-street, haga-above]:
 - Sides: bands of **larger setts in straight rows**, then a gutter line of long stones, then setts up to the wall.
 - Colour grey-brown and shiny from wear: `#82705d` to `#a9957e` in warm dusk light, `#786654` near the walls. Joints dark, green at the wall.
 - Round manholes, square cast-iron gullies, patches where stones were relaid.
+- Closer photos [bf H1, H3, H5] give the order: fans in the middle (about 4.5 m), **two or three straight rows as gutter**, then oblong setts in
+  straight courses to the wall (1.5–2 m). Setts 10–12 cm, joints 1–2 cm wide and sunk 1–1.5 cm, fans 1.2–1.5 m wide (estimated from a bicycle wheel).
+- **Joint and top differ a lot**: `#5d5e58` against `#cacac3`, and neighbours differ in hue: grey, pink, rust, nearly black. Grass tufts at the wall foot.
 - Game: pale, even square grid (`#ae9d8d`), **dark slab strips along the walls** and a slab band across. None of these is in the photos.
 
 ## The Göteborg footway
@@ -33,6 +40,9 @@ Weeds and moss in the joints, cigarette ends and leaves along the kerb. The game
 Seen [radhuset]:
 - Small setts, **red-brown** mixed with grey (one photo reads `#918d8c`, another clearly red-brown), with rows of grey slabs.
   Game: pale beige `#c5bcac`. This is the largest single patch of wrong colour in the centre.
+- From above [bf G2]: setts `#8b7874` in straight rows; **granite bands 0.4–0.5 m wide** (estimated), `#8d8c8c`, make broken rectangles and L-shapes, some
+  at a slant, not a full grid. Setts are browner and *darker or equal* to the bands. Game from the same side (-5,-20): sand-coloured setts and bands in one tone.
+- Along the houses: arcs, then straight rows as a gutter. The colour changes at the gutter, not at a kerb [bf G4].
 - In the southwest part lies a **stone map of Gothenburg in 1644**, roughly 15–20 m across (estimated): pale slabs for the blocks, dark
   stone for the streets, small setts for the water. Restored in 1991. Missing in the game.
 - Dark oil and damp stains, darker wheel tracks along the edge.
@@ -44,6 +54,15 @@ long cracks, seams along the lanes, polished paler wheel tracks. The game's asph
 ## Avenyn
 Seen [avenyn-air]: tracks lie in **asphalt** in the middle of the street; no sett bed. From the 2024 study: about 40 m between the
 fronts, about 15 m footway on each side. Game: tracks in a bed of setts.
+
+Closer [bf A1, A2]: each footway is 4–5 parallel strips from the wall to the kerb: slabs, small setts, long granite slabs, two rows of setts, slabs, two rows of
+setts, then a wide field of setts to the kerb. In sun: asphalt `#a3a097`, between the rails browner `#999089`, slab `#b6b4ae`, setts `#aaa095` with joints
+`#4f483c`. A double white line runs between the two tracks, and a pale kerb strip separates them from the lane. Game: one field of slabs plus one strip of setts.
+
+## Järntorget
+Seen [bf J1, J2, J4]: the whole square is **one field of oblong setts**, warm grey-brown `#817972`, 10–14 cm (estimated), in slightly curved rows, in parts divided by
+straight bands of pale slabs 0.35–0.4 m wide into large rectangles. Game (-830,860): setts and
+bands are there, but sand-coloured, far too pale, like Gustaf Adolfs torg.
 
 ## By the river
 Seen [packhuskajen, fishermen]: old large setts, worn round, grey, brown and pink mixed, wide sandy joints with grass; next to them
