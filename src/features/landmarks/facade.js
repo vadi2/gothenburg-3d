@@ -259,12 +259,13 @@ const boxed = (pts) => {
 
 /** Cut the openings out of the upright triangles in `lists` and set each window back into its hole. */
 function recess(lists, openings) {
-  const walls = [];
+  const walls = [], ledges = []; // ledges: tops and undersides of thin bands, which would cross the holes
   for (const [hex, l] of lists) {
     const keep = [];
     for (let i = 0; i < l.length; i += 9) {
       const ux = l[i + 3] - l[i], uy = l[i + 4] - l[i + 1], uz = l[i + 5] - l[i + 2], vx = l[i + 6] - l[i], vy = l[i + 7] - l[i + 1], vz = l[i + 8] - l[i + 2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, len = Math.hypot(nx, ny, nz);
+      if (Math.abs(ny) > len * 0.999 && len < 0.25 * Math.max(Math.hypot(ux, uz), Math.hypot(vx, vz))) { ledges.push({ hex, y: l[i + 1], polys: [[[l[i], l[i + 2]], [l[i + 3], l[i + 5]], [l[i + 6], l[i + 8]]]] }); continue; }
       if (len < 0.3 || Math.abs(ny) > len * 1e-3) { for (let k = i; k < i + 9; k++) keep.push(l[k]); continue; } // too small to hold a window, or not upright
       const X = nx / len, Z = nz / len, q = [];
       for (let k = i; k < i + 9; k += 3) q.push([l[k] * Z - l[k + 2] * X, l[k + 1]]); // (along the wall, height)
@@ -279,7 +280,7 @@ function recess(lists, openings) {
     const cuts = [];
     const cover = new Map(); // area found per wall plane, in centimetres behind the surface
     for (const w of walls) {
-      if (w.X * o.nx + w.Z * o.nz < 0.99999 || w.d > d + 0.015 || w.d < d - o.depth - 0.05) continue; // also what stands just behind the surface
+      if (w.X * o.nx + w.Z * o.nz < 0.99999 || w.d > d + 0.14 || w.d < d - o.depth - 0.05) continue; // also plinths just in front and layers just behind
       let hit = false;
       const polys = [];
       for (const q of w.polys) {
@@ -301,10 +302,23 @@ function recess(lists, openings) {
       if (hit) cuts.push([w, polys]);
     }
     const need = area(hole) * 0.985;
-    let whole = false;
-    for (const [back, a] of cover) if (back <= 10 && a > need) whole = true;
-    if (whole) for (const [w, polys] of cuts) w.polys = polys;
+    let plinth = 0, best = 0; // a wall may start on top of a plinth that stands further out
+    for (const [back, a] of cover) if (back < -2) plinth = Math.max(plinth, a); else if (back <= 10) best = Math.max(best, a);
+    const whole = best > need * 0.5 && best + plinth > need;
+    if (whole) {
+      for (const [w, polys] of cuts) w.polys = polys;
+      const along = ([x, z]) => [x * o.nz - z * o.nx, x * o.nx + z * o.nz], back = ([a, s]) => [a * o.nz + s * o.nx, s * o.nz - a * o.nx];
+      for (const g of ledges) if (g.y > bot && g.y < top) g.polys = g.polys.flatMap((q) => {
+        const v = q.map(along);
+        if (v.some(([, s]) => s > d + 0.14 || s < d - o.depth - 0.05) || v.every(([a]) => a <= lo) || v.every(([a]) => a >= hi)) return [q];
+        return [split(v, [lo, 0], [lo, 1])[0], split(v, [hi, 0], [hi, 1])[1]].filter((k) => k.length > 2).map((k) => k.map(back));
+      });
+    }
     o.set(whole ? -o.depth : 0.02);
+  }
+  for (const { hex, y, polys } of ledges) {
+    const l = lists.get(hex);
+    for (const q of polys) for (let i = 1; i + 1 < q.length; i++) l.push(q[0][0], y, q[0][1], q[i][0], y, q[i][1], q[i + 1][0], y, q[i + 1][1]);
   }
   for (const { hex, X, Z, d, polys } of walls) {
     const l = lists.get(hex), put = ([u, y]) => l.push(X * d + Z * u, y, Z * d - X * u);
