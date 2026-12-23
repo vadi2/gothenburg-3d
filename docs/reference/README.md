@@ -40,6 +40,7 @@ same photo are more reliable than any single value.
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
 | [gamlestaden.md](gamlestaden.md) | A white tower of 74 m missing on Gamlestads torg; the textile mill's brick and plaster houses drawn as offices and flats; SKF's slab 11 m too tall |
 | [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
+| [heat-plant.md](heat-plant.md) | The plant at Rosenlund: its parts, colours and the chimneys' heights |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 
 ## By place
