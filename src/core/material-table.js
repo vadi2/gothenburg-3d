@@ -17,7 +17,7 @@ export const MATERIALS = {
   'granite-blocks': { source: 'medieval_blocks_03', size: [2.2, 2.2], break: 'along', flat: 0.7 },
   'granite-slabs': { source: 'granite_tile_03', size: [1.8, 1.8], break: 'along', shift: 1 / 3, flat: 0.8 },
   setts: { source: 'cobblestone_square', size: [1.4, 1.4], break: 'along', flat: 0.8 },
-  'setts-arcs': { own: 'Kungstorget', size: [2.81, 2.28], break: 'along', shift: 1 / 2, flat: 0.8 }, // the arcs bulge towards the bottom
+  'setts-arcs': { own: 'Kungstorget', size: [2.81, 2.28], break: 'along', shift: 1, flat: 0.8 }, // two arcs wide; shift 1: a second copy would cut across them
   cobbles: { source: 'cobblestone_floor_08', size: [2, 2], break: 'along', flat: 0.8 },
   'concrete-slabs': { source: 'concrete_pavement_02', size: [2.1, 2.1], break: 'along', shift: 1 / 2, flat: 0.8 },
   'asphalt-new': { own: 'Gothenburg', size: [1.6, 1.6], break: 'turn', flat: 0.9 },
