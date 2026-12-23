@@ -1,0 +1,4 @@
+# Over the roofs of Haga after snowfall, blue hour; heights are above the sea. Scene: scenes/roofs, from the dump of Haga (see tools/places.sh)
+skansen   env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .6 night 1 fog 0.0014 fogheight .012 envscale .16 lights 3 ev -.4 contrast 1.5 snow 1 flakes 8 stop 5.6 eye -515,38,862 at -690,31,1140 focal 75 focus 260
+roofs     env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .6 night 1 fog 0.0014 fogheight .012 envscale .16 lights 3 ev -.4 contrast 1.5 snow 1 flakes 8 stop 4 eye -470,34,900 at -730,20,1130 focal 45 focus 200
+chimneys  env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .6 night 1 fog 0.0014 fogheight .012 envscale .16 lights 3 ev -.4 contrast 1.5 snow 1 flakes 8 stop 4 eye -430,36,960 at -700,18,1090 focal 45 focus 200
