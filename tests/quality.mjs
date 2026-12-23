@@ -39,6 +39,7 @@ const state = () => page.evaluate(() => {
 });
 const SWITCH = '#sky-ui label:has-text("Cinematic") input';
 const flip = async () => {
+  await drawing(page, false); // unfinished frames of the old page would hold up the new one
   await page.keyboard.press('t');
   await Promise.all([page.waitForNavigation(), page.click(SWITCH)]);
   await ready();
