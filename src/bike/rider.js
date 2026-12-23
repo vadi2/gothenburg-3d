@@ -32,6 +32,8 @@ function surface(ctx, x, y, z) {
     return false;
   });
   if (ctx.bridges?.deckAt(x, z, y)) return street > 0 ? STREET : PATH; // over water: heightAt is the deck itself
+  const platform = ctx.platformAt?.(x, z); // tram-platforms.js
+  if (platform) return platform;
   if (street > 0) return Math.max(street, path);
   return pavement ? Math.max(PAVEMENT, path) : path > 0 ? path : OPEN;
 }

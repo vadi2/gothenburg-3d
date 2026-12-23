@@ -1,29 +1,35 @@
 // The chase camera: low behind the rider, looking down the street rather than at the asphalt.
 //  - It has weight: it follows turns, kerbs and pace a little late, and springs softly.
 //  - Beside a wall it drifts to the open side, so that the city stays in view and not a facade.
-//  - It never goes through a wall, and only banks slightly in corners (not at all with "reduce motion").
+//  - With a wall right behind the rider it swings out to an open side, and the rider always stays in the picture.
+//  - It keeps out of walls, and only banks slightly in corners (not at all with "reduce motion").
 import * as THREE from 'three';
 
 const BACK = 4.9, UP = 1.95;      // m behind and above the rider
 const NEAR = 1.2, ROOM = 0.5;     // m: closest it comes, and what it keeps from walls
+const SWING_SPEED = 1.8;          // rad/s
+const TURN = 3.2;                 // rad/s: the view never turns faster
 const AHEAD = 8, LOOK_UP = 2.9;   // m: where it looks, ahead of the rider and above the ground
 const FOV = 56, FOV_FAST = 10;
 const SIDE = 1.2, SEE = 4.5;      // m: furthest drift to the side; how far walls beside the rider matter
 const ROOF = 0.3;                  // m below a ceiling
 const KEEP_IN = 0.5;               // how far from the middle the rider may slide, as a share of half the view
+const HEAD = 1.5, KEEP_UP = 0.72; // m: the rider's head, and how far down the picture it may be, as a share of half the view
+const TIGHT = 3, SWINGS = [0.5, 0.9, 1.3, 1.7]; // with less than this behind the rider (m), it tries these angles to both sides
 const BANK = 0.06;                // share of the rider's lean
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function createChaseCamera(ctx, player) {
-  const cam = { yaw: 0, aim: 0, y: 0, rise: 0, side: 0, sideTo: 0, back: BACK, backV: 0, up: 9 };
+  const cam = { yaw: 0, aim: 0, y: 0, rise: 0, side: 0, sideTo: 0, swing: 0, swingTo: 0, back: BACK, backV: 0, up: 9 };
   const look = new THREE.Vector3();
-  let sinceProbe = 0;
+  const was = new THREE.Quaternion();
+  let sinceProbe = 0, turning = false;
   const wall = (x, z) => { const c = ctx.blockedAt(x, z); return !!c && c.kind !== 'water'; }; // water does not block the view
 
   /** How far behind the rider the camera can go before a wall gets in between. */
-  function freeBack(want) {
-    const { x, z } = player.position, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw), k = cam.side / BACK;
+  function freeBack(want, swing = cam.swing) {
+    const { x, z } = player.position, s = Math.sin(cam.yaw + swing), c = Math.cos(cam.yaw + swing), k = cam.side / BACK;
     for (let d = NEAR; d < want + ROOM; d += 0.5) {
       if (wall(x - (s + c * k) * d, z - (c - s * k) * d)) return Math.max(NEAR, d - ROOM);
     }
@@ -43,6 +49,17 @@ export function createChaseCamera(ctx, player) {
     cam.sideTo = Math.sign(to) * Math.min(Math.abs(to), Math.max(0, (to > 0 ? right : left) - ROOM - 0.4));
   }
 
+  /** No room behind: the smallest swing with enough of it, else the one with most. Stays where it is while that will do. */
+  function chooseSwing() {
+    if (freeBack(BACK, 0) >= (cam.swingTo ? TIGHT + 0.6 : TIGHT)) { cam.swingTo = 0; return; }
+    if (cam.swingTo && freeBack(BACK, cam.swingTo) >= TIGHT) return;
+    let best = 0, most = freeBack(BACK, 0) + 0.5;
+    const tryAll = (list) => { for (const a of list) if (most < TIGHT) { const d = freeBack(BACK, a); if (d > most) { most = d; best = a; } } };
+    if (Math.abs(cam.swing) > 0.2) tryAll(SWINGS.map((a) => a * Math.sign(cam.swing))); // rather not across to the other side
+    tryAll(SWINGS.flatMap((a) => [a, -a]));
+    cam.swingTo = best;
+  }
+
   /** Height difference of the ground ahead, so that the view tilts with a hill instead of staring at it. */
   function riseAhead() {
     const { x, y, z } = player.position, h = player.heading;
@@ -59,9 +76,16 @@ export function createChaseCamera(ctx, player) {
     target.x = eye.x + Math.sin(to) * far; target.z = eye.z + Math.cos(to) * far;
   }
 
+  /** The same up and down: squeezed in close behind, the camera would look out over the rider's head. */
+  function keepLow(eye, target) {
+    const p = player.position, far = Math.hypot(target.x - eye.x, target.z - eye.z), near = Math.hypot(p.x - eye.x, p.z - eye.z);
+    const low = Math.atan2(p.y + HEAD - eye.y, near) + KEEP_UP * ctx.camera.fov * Math.PI / 360;
+    target.y = Math.min(target.y, eye.y + Math.tan(low) * far);
+  }
+
   /** How high above the ground the camera may be: gateways are low. The rider gets there first, so it ducks in time. */
   function headroom() {
-    const { x, y, z } = player.position, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw);
+    const { x, y, z } = player.position, s = Math.sin(cam.yaw + cam.swing), c = Math.cos(cam.yaw + cam.swing);
     let room = 3.2; // more than it ever needs
     for (const d of [0, cam.back / 2, cam.back]) {
       const roof = ctx.roofAt(x - s * d, z - c * d);
@@ -79,22 +103,26 @@ export function createChaseCamera(ctx, player) {
     /** Write where the camera sits and what it looks at. */
     view(eye, target) {
       const p = player.position, squeeze = Math.max(0, BACK - cam.back), side = cam.side * (cam.back / BACK);
-      const x = p.x - Math.sin(cam.yaw) * cam.back - Math.cos(cam.yaw) * side, z = p.z - Math.cos(cam.yaw) * cam.back + Math.sin(cam.yaw) * side;
+      const sy = Math.sin(cam.yaw + cam.swing), cy = Math.cos(cam.yaw + cam.swing);
+      const x = p.x - sy * cam.back - cy * side, z = p.z - cy * cam.back + sy * side;
       eye.set(x, Math.max(cam.y + Math.min(UP + squeeze * 0.3, cam.up), ctx.heightAt(x, z, p.y) + 1), z); // squeezed in: over the rider's shoulder
       // A little further out than the camera itself: the view turns slightly away from the wall.
       const s = Math.sin(cam.aim), c = Math.cos(cam.aim), out = side * 1.5;
       target.set(p.x + s * AHEAD - c * out, cam.y + LOOK_UP + cam.rise * 0.75 - squeeze * 0.2, p.z + c * AHEAD + s * out);
       keepIn(eye, target);
+      keepLow(eye, target);
     },
     /** Straight behind the rider, at rest. */
     reset() {
       cam.yaw = cam.aim = player.heading; cam.y = player.position.y; cam.rise = riseAhead();
       chooseSide(); cam.side = cam.sideTo;
+      cam.swingTo = 0; chooseSwing(); cam.swing = cam.swingTo;
       cam.back = freeBack(BACK); cam.backV = 0;
       cam.up = headroom();
+      turning = false;
     },
     /** While flying and landing. */
-    rest() { setFov(FOV); },
+    rest() { setFov(FOV); turning = false; },
     update(dt, lean, topSpeed) {
       const p = player.position, h = player.heading, v = Math.abs(player.speed), ease = (rate) => 1 - Math.exp(-rate * dt);
       const behind = (yaw) => Math.atan2(Math.sin(h - yaw), Math.cos(h - yaw));
@@ -102,17 +130,20 @@ export function createChaseCamera(ctx, player) {
       cam.aim += behind(cam.aim) * ease(10); // ...and, sooner, where it looks
       cam.y += (p.y - cam.y) * ease(10); // kerbs and steps
       cam.rise += (riseAhead() - cam.rise) * ease(2.5);
-      if ((sinceProbe += dt) > 0.1) { sinceProbe = 0; chooseSide(); }
+      if ((sinceProbe += dt) > 0.1) { sinceProbe = 0; chooseSide(); chooseSwing(); }
       cam.side += (cam.sideTo - cam.side) * ease(1.8);
+      cam.swing += THREE.MathUtils.clamp((cam.swingTo - cam.swing) * ease(3), -SWING_SPEED * dt, SWING_SPEED * dt);
       const free = freeBack(BACK + v * 0.12);
       // Critically damped spring: starts and stops softly. Quickly out of a wall, gently back.
-      const w = free < cam.back ? 9 : 3, gap = cam.back - free, k = (cam.backV + w * gap) * dt, e = Math.exp(-w * dt);
+      const w = free < cam.back ? 12 : 3, gap = cam.back - free, k = (cam.backV + w * gap) * dt, e = Math.exp(-w * dt);
       cam.backV = (cam.backV - w * k) * e;
       cam.back = Math.max(NEAR, free + (gap + k) * e);
       cam.up += (headroom() - cam.up) * ease(6);
       chase.view(ctx.camera.position, look);
       ctx.camera.lookAt(look);
       if (!calm.matches) ctx.camera.rotateZ(lean * BANK);
+      if (turning) ctx.camera.quaternion.copy(was.rotateTowards(ctx.camera.quaternion, TURN * dt));
+      else { was.copy(ctx.camera.quaternion); turning = true; }
       setFov(ctx.camera.fov + (FOV + FOV_FAST * Math.min(1, v / topSpeed) ** 2 - ctx.camera.fov) * ease(3));
     },
   };

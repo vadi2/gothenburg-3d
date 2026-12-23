@@ -31,7 +31,7 @@ const DETAIL = 90;                                 // m within which a tram show
 const TUNNEL_DEPTH = 8, TUNNEL_RAMP = 45;
 const PLAYER_CLEAR = 2.1;
 const CAR_CLEAR = 1.05, PATIENCE = 60;             // m beside the track's middle that a car may not touch; s to wait for it
-const TRACK_GAP = 2.95, SHIFT_STEP = 5;           // room two passing trams need; spacing of shift samples
+export const TRACK_GAP = 2.95, SHIFT_STEP = 5;           // room two passing trams need; spacing of shift samples
 
 export default {
   name: 'trams',
@@ -673,7 +673,7 @@ function makeEdge(p, a, b, enters, leaves) {
  * Opposite tracks are mapped as little as 1 m apart in places. Returns how far (m, every SHIFT_STEP)
  * trams on edge e must move to the right so that two of them can pass there.
  */
-function keepRight(e, grid) {
+export function keepRight(e, grid) {
   const out = new Float32Array(Math.max(2, Math.ceil(e.len / SHIFT_STEP) + 1));
   for (let n = 0, k = 1; n < out.length; n++) {
     const s = Math.min(e.len, n * SHIFT_STEP);
