@@ -10,7 +10,8 @@ Still missing: rails on the outer edge, banks. What follows was written before.
 ## The road
 - It runs in a **cutting or between grass banks** 3–6 m high (estimated from the bridges); local roads cross above it.
 - **Steel guard rails on both outer edges and in the middle**: a W-shaped grey band about 0.3 m high, top at about 0.75 m, posts every
-  2–4 m (estimated). The game has had rails since #361; at -160,-2005 they stand in the middle but not along the outer edge.
+  2–4 m (estimated). The game has had rails since #361, and now also along slip roads beside
+  the highway and round tight ramps. At -160,-2005 there is no longer a road.
 - Two lanes each way, white solid edge line, hard shoulder of about 1–2 m. The slip road's edge line is *ribbed*: short cross bars.
 - Asphalt is pale and slightly violet-grey: `#89878c` cloudy, `#a4a0a1` further off. Shoulder darker, `#7a7a81`. The dark strip between the
   carriageways is asphalt with a low kerb. Gravel and dead leaves gather at the foot of the rail.

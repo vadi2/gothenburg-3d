@@ -22,7 +22,7 @@ import {
   roofPlanes,
 } from './roofs.js';
 import { dress } from './districts/dressing.js';
-import { lowerStand, LOWER_TIER, balconySides, lookSides, stands } from './attached.js';
+import { lowerStand, LOWER_TIER, balconySides, lookSides, floorBands, stands } from './attached.js';
 import { houseDoors, shedDoors, blankBays, doorBay, freeBay, gateSurround } from './openings.js';
 
 export const extruder = {
@@ -232,6 +232,7 @@ export const extruder = {
           // Stretches in another colour: a strip of windows up a closed end wall, or pale parts at the bends of a long front.
           const parts = !ri && (blind ? look.strip : look?.panels && dy < 0 && L > 20 && Math.hypot(r[(k + 2) % n] - r[k], r[(k + 3) % n] - r[k + 1]) > 15 ? { ...look.panels, from: 1 - look.panels.width / L, to: 1 } : null);
           if (parts) cuts = [...new Set([...cuts, parts.from, parts.to])].sort((p, q) => p - q);
+          const bands = look?.bands && !ri && !roof.planes ? floorBands(look.bands, eaves, floors) : null;
           const deep = (s) => t.setDepth(mh ? 0 : d0 + (d1 - d0) * s);
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
           t.setCorners(outsideCorner(r, i), outsideCorner(r, k));
@@ -245,6 +246,16 @@ export const extruder = {
               t.setColor(on ? cap.set(parts.col) : col);
               if (blind) { if (on) t.setFac(MODERN, parts.seed, count, flags); else t.setFac(LAMELLA | (15 << 4), seed, count, flags); }
               else t.setFac(kind, seed, count, on ? bits & ~F_BRICK : bits);
+            }
+            if (bands && !gate) {
+              for (const [low, high, on] of bands) {
+                t.setColor(on ? cap.set(look.bands.col) : col);
+                const b = low ?? y0 - base, top = high ?? eaves;
+                deep(s0); t.vert(px, base + b, -py, L * s0, b, L, eaves);
+                deep(s1); t.vert(qx, base + b, -qy, L * s1, b, L, eaves); t.vert(qx, base + top, -qy, L * s1, top, L, eaves);
+                deep(s0); t.vert(px, base + top, -py, L * s0, top, L, eaves); t.quad();
+              }
+              t.setColor(col); continue;
             }
             if (blanks.length) t.setFac(kind | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
             if (look?.foot && !blind && cuts.length === 2 && !gate) {
