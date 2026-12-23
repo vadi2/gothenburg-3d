@@ -178,7 +178,17 @@ const COMMON = (deep) => /* glsl */`
     }
     return tone * (0.86 + 0.28 * pick) * worn;
   }
+  // Götaplatsen: a field of dark, rough slabs round the fountain, of uneven length and never one tone. x across the axis, y along it, m.
+  vec3 darkField(inout vec3 colour, vec2 at, vec2 dir) {
+    at.x *= 0.78 + 0.62 * fract(floor(at.y / 2.25) * 0.618);
+    vec3 tone = slabRows(colour, at, dir, 1.0);
+    vec4 far = textureLod(noise, vStreet * 0.012, 0.0), close = textureLod(noise, vStreet * 0.075, 0.0);
+    colour = mix(vec3(0.2, 0.189, 0.176), vec3(0.168, 0.165, 0.163), far.y);
+    return tone * (0.62 + 0.42 * far.x + 0.34 * close.x);
+  }
   vec3 laid(inout vec3 colour) {
+    vec2 field = vec2(dot(vStreet - vec2(805.49, 1173.34), vec2(-0.7913, 0.6114)), dot(vStreet - vec2(805.49, 1173.34), vec2(-0.6114, -0.7913)));
+    if (abs(field.x) < 13.5 && abs(field.y - 67.0) < 18.5) return darkField(colour, field, vec2(-0.6114, -0.7913));
     float blue = colour.b;
     bool square = blue < 0.405;
     float t = floor((blue - (square ? 0.3 : 0.41)) * 3600.0 + 0.5) / 360.0 * (square ? 1.5708 : 3.14159);
