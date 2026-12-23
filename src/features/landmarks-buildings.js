@@ -58,7 +58,7 @@ export default {
         else b.build(p, f, drop);
         f.done();
       }, () => level);
-      if (details) { details.castShadow = details.userData.depthFirst = false; triangles += details.geometry.attributes.position.count / 3; }
+      if (details) { m.add(details); details.position.set(0, 0, 0); details.rotation.set(0, 0, 0); details.castShadow = details.userData.depthFirst = false; triangles += details.geometry.attributes.position.count / 3; }
       triangles += m.geometry.attributes.position.count / 3;
     });
     noGrass();
