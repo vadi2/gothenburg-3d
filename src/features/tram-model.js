@@ -13,7 +13,7 @@ import { rng } from '../core/geo.js';
 const NEW_PAINT = { WHITE: '#e6dfcd', BLUE: '#4aa0de', ROOF: '#e6dfcd' }, OLD_PAINT = { WHITE: '#ddd8c6', BLUE: '#66abd8', ROOF: '#858b8b' };
 const GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
 const INSIDE = '#d8cfb4', WINDSCREEN = '#1b242d', LAMP = '#fffbe6', TAIL = '#d42a20', YELLOW = '#e3b32c', AMBER = '#c8691a', TAIL_GLASS = '#8e1f1a', STRIPE = '#c62a22';
-const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#38577d', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', FOLD = '#6a6d6c', FOLD2 = '#4a4d4d', BUTTON = '#a3211b', CAB_GLASS = '#1c252e', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#4a4643', WEB = '#332c29', SPRING = '#4c5054';
+const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#38577d', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', FOLD = '#6a6d6c', FOLD2 = '#4a4d4d', BUTTON = '#a3211b', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#4a4643', WEB = '#332c29', SPRING = '#4c5054';
 const FLOOR_Y = 0.75, CEILING_Y = 2.72, SILL_Y = 1.5, HEAD_Y = 2.455;
 const CAB_DOORS = [-2.6, 1.4], MID_DOORS = [-2.4, 2.4];
 const CAB_Z = 3.5; // the driver's cab begins here
@@ -21,6 +21,9 @@ const NOSE_CURVE = 0.3, ROUND = 8; // how far the corners of the nose lie back (
 const NOSE_LEAN = -0.2; // the lamps tip up with the front they sit in
 const EDGE_Y = 1.42; // where the blue ends on the older type
 const FOLD_X = 0.75, FOLD_BACK = 0.3, OLD_FACE = 4.83; // older type: a flat middle this far out, corners slanting back to the sides, and z of the front
+const LEAF = 0.3575, LEAF_PANES = [[1.2, 1.9], [1.97, 2.67]]; // older type: a door has four leaves this wide, each with two panes (from, to)
+/** Older type: the leaves stand this far out (m) and turn this much (rad) when the door is open. */
+export const LEAF_X = 1.345, LEAF_TURN = 1.4;
 /** For the signs, numbers and halos in trams.js, all after `taper`: `lamps` in front, `tails` behind, `corner(x)` = how far the slanted corner lies back. */
 export const OLD_SIGN = { y: 2.84, z: 4.713 }, OLD_LAMPS = { x: 0.21, y: 0.98, z: 4.9 }, OLD_TAILS = { x: 0.47, y: 0.92, z: 4.9 };
 export const oldFace = (x) => OLD_FACE + 0.006 - FOLD_BACK * Math.max(0, Math.abs(x) - 0.876 * FOLD_X) / (0.876 * (1.32 - FOLD_X));
@@ -83,10 +86,25 @@ export function tramModel(THREE, old = false) {
     for (const d of doors) for (const o of [-0.78, 0.78]) out.push(box(0.12, 2.36, 0.095, doorSide * 1.266, 1.6, d + Math.sign(o) * 0.7675, PANEL)); // door frames, floor to roof
     return out;
   };
+  /** Older type: the four leaves of the door at z, two folding inwards to each side. `make(c)` gives the parts of a leaf with its middle at c. */
+  const leaves = (z, doorSide, make) => [-1, 1].flatMap((o) => [0.5, 1.5].flatMap((n) => {
+    const jamb = z + o * 2 * LEAF, spin = (n < 1 ? -1 : 1) * o * doorSide;
+    return make(jamb - o * n * LEAF).map((g) => {
+      const p = g.attributes.position, slide = g.attributes.slide;
+      for (let i = 0; i < p.count; i++) {
+        const d = o * (jamb - p.getZ(i)); // from the hinge on the frame
+        slide.setXYZ(i, o * d, -doorSide * (n < 1 ? d : 2 * LEAF - d), spin);
+      }
+      return g;
+    });
+  }));
   /** Side windows and door panes; `far` makes the opaque ones that belong to the body. */
   const panes = (z0, z1, doors, doorSide) => {
     const out = [...walls(z0, z1, SILL_Y - 0.02, HEAD_Y + 0.02, doors, doorSide, GLASS, 1.28, 0.02)];
-    for (const z of doors) for (const o of [-1, 1]) out.push(box(0.02, 1.95, 0.56, doorSide * 1.36, 1.62, z + o * 0.375, GLASS, o * 0.66));
+    for (const z of doors) {
+      if (old) out.push(...leaves(z, doorSide, (c) => LEAF_PANES.map(([a, b]) => box(0.014, b - a, 0.25, doorSide * LEAF_X, (a + b) / 2, c, GLASS))));
+      else for (const o of [-1, 1]) out.push(box(0.02, 1.95, 0.56, doorSide * 1.36, 1.62, z + o * 0.375, GLASS, o * 0.66));
+    }
     return out;
   };
   /** Older type: a sheet round each window, with a hole that has round corners, and the rubber the pane sits in. */
@@ -121,11 +139,20 @@ export function tramModel(THREE, old = false) {
     }
     return out;
   };
-  /** Older type: folding doors in the colours of the side, tall narrow panes in rubber. */
-  const oldLeaf = (x, c, s) => [
-    ...[-0.315, 0.315].flatMap((o) => [box(0.035, EDGE_Y - 0.425, 0.12, x, (EDGE_Y + 0.425) / 2, c + o, BLUE, s), box(0.035, 2.775 - EDGE_Y, 0.12, x, (2.775 + EDGE_Y) / 2, c + o, WHITE, s)]),
-    box(0.04, 0.42, 0.55, x, 0.635, c, BLUE, s), box(0.035, 0.2, 0.55, x, 2.68, c, WHITE, s), box(0.045, 1.8, 0.035, x, 1.7, c, RUBBER, s),
-  ];
+  /** Older type: a door leaf, a blue sheet with two panes in rubber, and the seal along its edges. */
+  const oldLeaf = (x) => (c) => {
+    const hole = (P, [a, b], w, r, n) => new P([[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([u, v], k) => Array.from({ length: n + 1 }, (_, i) => { // round corners in n steps
+      const q = (k + i / n) * Math.PI / 2;
+      return new THREE.Vector2(u * (w - r) + r * Math.cos(q), (a + b) / 2 + v * ((b - a) / 2 - r) + r * Math.sin(q));
+    })));
+    const sheet = (s, t, color) => paint(new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false }).translate(0, 0, -t / 2).rotateY(-Math.PI / 2).translate(x, 0, c), color);
+    const w = LEAF / 2 - 0.004, leaf = new THREE.Shape([[-w, 0.465], [w, 0.465], [w, 2.76], [-w, 2.76]].map((q) => new THREE.Vector2(...q)));
+    leaf.holes = LEAF_PANES.map((p) => hole(THREE.Path, p, 0.122, 0.08, 2));
+    return [sheet(leaf, 0.03, BLUE), ...fine([
+      ...LEAF_PANES.map((p) => { const ring = hole(THREE.Shape, [p[0] - 0.012, p[1] + 0.012], 0.134, 0.092, 4); ring.holes = [hole(THREE.Path, [p[0] + 0.012, p[1] - 0.012], 0.11, 0.068, 4)]; return sheet(ring, 0.04, RUBBER); }),
+      ...[-1, 1].map((o) => box(0.036, 2.295, 0.014, x, 1.6125, c + o * (LEAF / 2 - 0.007), RUBBER)),
+    ])];
+  };
   /** Older type: what years in service leave on the lower side. An advert (invented, only fields of colour) in a frame, and a sheet that was painted again. */
   const service = (z, side, colors) => fine([
     box(0.012, 0.5, 1.36, side * 1.326, 1.09, z, STEEL), box(0.012, 0.46, 1.32, side * 1.33, 1.09, z, colors[0]),
@@ -138,8 +165,8 @@ export function tramModel(THREE, old = false) {
       ...walls(z0, z1, HEAD_Y, CEILING_Y + 0.02, doors, doorSide, WHITE, 1.287), ...windows(z0, z1, doors, doorSide),
       ...doors.flatMap((z) => [
         box(0.05, CEILING_Y - FLOOR_Y, 1.5, doorSide * 1.2, (CEILING_Y + FLOOR_Y) / 2, z, INSIDE),
-        box(0.05, 0.3, 1.5, doorSide * 1.31, 0.6, z, GREY), box(0.07, 0.03, 1.5, doorSide * 1.31, FLOOR_Y, z, YELLOW),
-        ...[-1, 1].flatMap((o) => oldLeaf(doorSide * 1.362, z + o * 0.375, o * 0.66)),
+        box(0.05, 0.3, 1.42, doorSide * 1.307, 0.6, z, GREY), box(0.07, 0.03, 1.42, doorSide * 1.292, FLOOR_Y, z, YELLOW),
+        box(0.09, 0.03, 1.44, doorSide * 1.32, 0.445, z, YELLOW), ...leaves(z, doorSide, oldLeaf(doorSide * LEAF_X)),
       ]),
     ];
     const out = [
@@ -182,7 +209,25 @@ export function tramModel(THREE, old = false) {
   const lens = (radius, x, y, z, color) => paint(new THREE.SphereGeometry(radius, 14, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.3, 1).rotateX(Math.PI / 2).translate(x, y, z), color);
   /** Older type: a profile drawn across the flat middle of the nose and its two slanted corners. */
   const facets = (p, w, color) => [slab(p, 2 * FOLD_X, color), ...[-1, 1].map((s) => slab(p, w / 2 - FOLD_X, color).translate(s * (w / 2 + FOLD_X) / 2, 0, 0))];
-  const screen = (color) => old ? mergeGeometries(facets([[4.79, 1.5], [4.82, 1.5], [4.632, 2.46], [4.602, 2.46]], 2.4, color)) : slab([[4.72, 1.45], [4.81, 1.45], [4.2, 2.92], [4.08, 2.92]], 2.3, color, ROUND);
+  /** Side window of the driver's cab: its outline [z, y] with round corners, `grow` metres larger all round. */
+  const cabWindow = (grow = 0) => {
+    const [z0, z1, z2, y0, y1] = old ? [3.68, 4.5, 4.36, 1.57, 2.4] : [3.6, 4.46, 4.19, 1.56, 2.4], r = (old ? 0.12 : 0.06) + grow;
+    const p = [[z0 - grow, y0 - grow], [z1 + grow, y0 - grow], [z2 + grow, y1 + grow], [z0 - grow, y1 + grow]].map((q) => new THREE.Vector2(...q));
+    return p.flatMap((q, i) => {
+      const a = p[(i + 3) % 4].clone().sub(q).setLength(r).add(q), b = p[(i + 1) % 4].clone().sub(q).setLength(r).add(q);
+      return [0, 1, 2, 3, 4].map((k) => { const t = k / 4; return a.clone().multiplyScalar((1 - t) ** 2).addScaledVector(q, 2 * t * (1 - t)).addScaledVector(b, t * t); });
+    });
+  };
+  /** A side wall of the cab, `t` thick, with the window cut out; and what lies in or round the window. */
+  const cabWall = (p, t, color, hole = cabWindow()) => {
+    const shape = new THREE.Shape(p.map((q) => (q.isVector2 ? q : new THREE.Vector2(...q))));
+    if (hole) shape.holes.push(new THREE.Path(hole));
+    return paint(new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false }).translate(0, 0, -t / 2).rotateY(-Math.PI / 2), color);
+  };
+  const screen = (color) => mergeGeometries([
+    ...(old ? facets([[4.79, 1.5], [4.82, 1.5], [4.632, 2.46], [4.602, 2.46]], 2.4, color) : [slab([[4.72, 1.45], [4.81, 1.45], [4.2, 2.92], [4.08, 2.92]], 2.3, color, ROUND)]),
+    ...[-1, 1].map((s) => cabWall(cabWindow(0.01), 0.014, color, null).translate(s * 1.285, 0, 0)),
+  ]);
 
   /** Roof with sloping shoulders over the side profile's z range; `front` leans back as well. */
   const roof = (z0, z1, front = 0) => [
@@ -234,11 +279,11 @@ export function tramModel(THREE, old = false) {
     slab([[4.3, 1.32], [4.87, 1.32], [4.81, 1.45], [4.3, 1.45]], 2.34, PANEL, ROUND),
     // Cab sides, from the first door pillar to the windscreen.
     ...[-1, 1].flatMap((s) => [
-      slab([[3.5, 1.32], [4.87, 1.32], [4.75, 1.45], [4.2, 2.76], [3.5, 2.76]], 0.15, WHITE).translate(s * 1.225, 0, 0),
+      cabWall([[3.46, 1.32], [4.87, 1.32], [4.75, 1.45], [4.2, 2.76], [3.46, 2.76]], 0.15, WHITE, cabWindow(0.03)).translate(s * 1.225, 0, 0),
       slab([[3.5, FLOOR_Y], [4.4, FLOOR_Y], [4.4, 1.32], [3.5, 1.32]], 0.15, BLUE).translate(s * 1.245, 0, 0),
       slab([[3.5, 1.32], [4.872, 1.32], [4.753, 1.45], [4.733, SILL_Y], [3.5, SILL_Y]], 0.15, BLUE).translate(s * 1.2455, 0, 0),
-      slab([[3.24, 1.3], [4.7, 1.3], [4.68, 1.46], [4.13, 2.74], [3.24, 2.74]], 0.02, DARK).translate(s * 1.135, 0, 0), // lining, seen through the windscreen
-      slab([[3.5, SILL_Y], [4.58, SILL_Y], [4.22, HEAD_Y], [3.5, HEAD_Y]], 0.15, PANEL).translate(s * 1.232, 0, 0), // side window of the cab
+      cabWall([[3.24, 1.3], [4.7, 1.3], [4.68, 1.46], [4.13, 2.74], [3.24, 2.74]], 0.02, DARK).translate(s * 1.135, 0, 0), // lining, seen through the windscreen
+      cabWall([[3.5, SILL_Y], [4.58, SILL_Y], [4.22, HEAD_Y], [3.5, HEAD_Y]], 0.15, PANEL).translate(s * 1.232, 0, 0), // band round the cab's side window
     ]),
     // Indicators on the sides, small lamps in a dark rim.
     ...fine([-1, 1].flatMap((s) => [box(0.02, 0.075, 0.15, s * 1.319, 1.12, 3.7, RUBBER), box(0.03, 0.045, 0.115, s * 1.322, 1.12, 3.7, AMBER)])),
@@ -299,16 +344,16 @@ export function tramModel(THREE, old = false) {
       ...facets([[CAB_Z, 2.44], [pane(2.44) + 0.006, 2.44], [pane(2.56), 2.56], [4.7, 2.6], [4.7, 3.06], [4.64, 3.14], [3.9, 3.1], [CAB_Z, 3.0]], 2.6, WHITE),
       // The bumper bulges out and is split beside the middle.
       ...facets([[CAB_Z, 0.28], [4.85, 0.28], [4.92, 0.35], [4.945, 0.46], [4.93, 0.62], [4.9, 0.71], [CAB_Z, 0.71]], 2.69, BLUE),
-      ...fine([...facets([[4.7, 0.71], [4.87, 0.71], [4.87, 0.722], [4.7, 0.722]], 2.66, DARK), plate(-FOLD_X - 0.006, -FOLD_X + 0.006, 0.34, 0.7, 4.95, DARK),
+      ...fine([...facets([[CAB_Z, 0.71], [4.87, 0.71], [4.87, 0.722], [CAB_Z, 0.722]], 2.67, DARK), plate(-FOLD_X - 0.006, -FOLD_X + 0.006, 0.34, 0.7, 4.95, DARK),
         slab([[4.7, 0.765], [4.865, 0.765], [4.85, 0.785], [4.7, 0.785]], 1.4, BLUE)]),
       post(0.75, 0.12), post(-0.75, 0.12), post(1.24, 0.14), post(-1.24, 0.14),
       ...rim(-0.7, 0.7, 1.5, 2.46, 0.11, 0.035), ...rim(0.8, 1.19, 1.5, 2.46, 0.1, 0.035), ...rim(-1.19, -0.8, 1.5, 2.46, 0.1, 0.035),
       screen(WINDSCREEN),
       ...[-1, 1].flatMap((s) => [
-        slab([[3.5, FLOOR_Y], [4.5, FLOOR_Y], [4.5, EDGE_Y], [3.5, EDGE_Y]], 0.15, BLUE).translate(s * 1.245, 0, 0),
-        slab([[3.5, EDGE_Y], [4.82, EDGE_Y], [4.82, 1.52], [4.57, 2.76], [3.5, 2.76]], 0.15, WHITE).translate(s * 1.24, 0, 0),
-        slab([[3.24, 1.3], [4.7, 1.3], [4.68, 1.52], [4.5, 2.74], [3.24, 2.74]], 0.02, DARK).translate(s * 1.135, 0, 0),
-        slab([[3.72, 1.58], [4.4, 1.58], [4.46, 1.64], [4.34, 2.32], [4.27, 2.38], [3.72, 2.38], [3.66, 2.32], [3.66, 1.64]], 0.15, CAB_GLASS).translate(s * 1.247, 0, 0), // side window of the cab
+        slab([[3.46, FLOOR_Y], [4.5, FLOOR_Y], [4.5, EDGE_Y], [3.46, EDGE_Y]], 0.15, BLUE).translate(s * 1.2475, 0, 0),
+        cabWall([[3.46, EDGE_Y], [4.82, EDGE_Y], [4.82, 1.52], [4.57, 2.76], [3.46, 2.76]], 0.15, WHITE).translate(s * 1.2475, 0, 0),
+        cabWall([[3.24, 1.3], [4.7, 1.3], [4.68, 1.52], [4.5, 2.74], [3.24, 2.74]], 0.02, DARK).translate(s * 1.135, 0, 0),
+        ...fine([cabWall(cabWindow(0.012), 0.16, RUBBER, cabWindow(-0.022)).translate(s * 1.2475, 0, 0)]),
         ...fine([box(0.03, 0.05, 0.12, s * 1.322, 1.16, 3.72, AMBER)]),
         // In front two lamps close together under a ledge; behind, upright red plates with a white and a red lamp each.
         ...(front ? [
@@ -424,7 +469,7 @@ export function tramModel(THREE, old = false) {
 
   const turn = (parts) => { // the rear module is a cab turned round, so its door leaves go the other way
     const g = mergeGeometries(parts).rotateY(Math.PI), slide = g.attributes.slide.array;
-    for (let i = 0; i < slide.length; i++) slide[i] = -slide[i];
+    for (let i = 0; i < slide.length; i++) if (i % 3 < 2) slide[i] = -slide[i];
     return g;
   };
   const front = cab(-1, LAMP), rear = cab(1, TAIL), small = (g) => g.userData.fine === true, coarse = (g) => !small(g);
@@ -449,7 +494,7 @@ export function tramModel(THREE, old = false) {
 const ADVERTS = [['#d9572e', '#f1e3c4', '#fbf4e6'], ['#e9e2cf', '#3b6b4c', '#2c2f33'], ['#e2b63c', '#7c2f3c', '#2b2a2c']];
 
 /**
- * Vertex attributes besides colour: `slide` = which way a door leaf moves, `far` = 1 for parts that only distant trams show,
+ * Vertex attributes besides colour: `slide` = how a door leaf moves (along the side, inwards, and which way it turns; no turn: it only slides), `far` = 1 for parts that only distant trams show,
  * `glow` = light at night: up to 1 warm light from inside, 2 a lamp shining in its own colour; 0 < glow < 0.9 is glass.
  */
 function tools(THREE) {
@@ -459,8 +504,10 @@ function tools(THREE) {
     for (let i = 0; i < n; i++) { a[3 * i] = c.r; a[3 * i + 1] = c.g; a[3 * i + 2] = c.b; }
     const fill = (name, v) => g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(n).fill(v), 1));
     g.setAttribute('color', new THREE.BufferAttribute(a, 3));
-    fill('slide', slide);
-    fill('glow', color === GLASS ? 0.6 : color === INSIDE ? 1 : color === WINDSCREEN || color === CAB_GLASS ? 0.01 : color === LAMP || color === TAIL || color === LIGHT ? 2 : 0);
+    const way = new Float32Array(3 * n);
+    if (slide) for (let i = 0; i < n; i++) way[3 * i] = slide;
+    g.setAttribute('slide', new THREE.BufferAttribute(way, 3));
+    fill('glow', color === GLASS ? 0.6 : color === INSIDE ? 1 : color === WINDSCREEN ? 0.01 : color === LAMP || color === TAIL || color === LIGHT ? 2 : 0);
     fill('far', color === GLASS || color === WINDSCREEN || color === INSIDE ? 1 : 0);
     g.deleteAttribute('uv');
     return g;
