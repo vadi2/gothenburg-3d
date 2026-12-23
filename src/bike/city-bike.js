@@ -1,6 +1,7 @@
 // Geometry of the player's city bike, in metres: forward +z, up +y, left +x, ground at y = 0.
 // Each function returns a Kit; rider.js turns them into meshes and moves them.
 import * as THREE from 'three';
+import { hash01 } from '../core/geo.js';
 import { Kit, ball, hull, loft, pillow, pipe, slab } from './shapes.js';
 
 export const R = 0.34;                                 // wheel radius
@@ -9,7 +10,7 @@ export const ARM = 0.17;                               // crank length
 export const GRIP = [0.275, 1.1, 0.135];               // middle of the left grip
 export const HEADLAMP = [0, 0.735, 0.66], TAILLAMP = [0, 0.71, -0.768];
 
-const RED = '#a81f1a', CREAM = '#e9dfc6', BLACK = '#17181a', STEEL = '#d3d6d9', TAN = '#5d3822', WICKER = '#a87f4c';
+const RED = '#a81f1a', CREAM = '#e9dfc6', BLACK = '#17181a', STEEL = '#d3d6d9', TAN = '#5d3822', WICKER = '#957553';
 const TAU = Math.PI * 2;
 
 export function wheel() {
@@ -133,7 +134,7 @@ export function steering() {
 
 /** Woven willow basket on a carrier: upright stakes with bands passing in front of and behind them. */
 function basket(k) {
-  const cy = 0.785, h = 0.2, cz = 0.62, stakes = 34, rows = 10;
+  const cy = 0.785, h = 0.2, cz = 0.62, stakes = 34, rows = 25;
   // Rounded rectangle, wider at the top. s 0..1 around, y 0..1 up.
   const at = (s, y, out = 0) => {
     const a = s * TAU, c = Math.cos(a), d = Math.sin(a), e = 0.5, w = 0.152 + 0.028 * y + out, l = 0.102 + 0.022 * y + out;
@@ -145,16 +146,25 @@ function basket(k) {
   const acc = [0];
   for (let i = 1; i <= fine; i++) { const p = at(i / fine, 0.5); total += Math.hypot(p[0] - prev[0], p[2] - prev[2]); acc.push(total); prev = p; }
   for (let i = 0, j = 0; i < stakes * 2; i++) { while (acc[j + 1] < (i / (stakes * 2)) * total) j++; even.push((j + ((i / (stakes * 2)) * total - acc[j]) / (acc[j + 1] - acc[j] || 1)) / fine); }
-  const c = new THREE.Color(WICKER), shade = (x, y, z) => {
-    const w = 0.62 + 0.38 * Math.min(1, (y - cy) / h + 0.15) + 0.16 * Math.sin(x * 210 + z * 170 + y * 90); // sun-bleached rim, uneven willow
-    return [c.r * w, c.g * w, c.b * w];
+  // Every rod its own brown, some grey, darker towards the floor where dirt stays and light does not come.
+  const c = new THREE.Color(WICKER), rod = (n) => {
+    const own = 0.78 + 0.44 * hash01(`rod ${n}`), grey = 0.45 * hash01(`grey ${n}`) ** 2, g = (c.r + c.g + c.b) / 3;
+    return (x, y, z) => {
+      const w = own * (0.6 + 0.4 * Math.min(1, (y - cy) / h + 0.15)) * (1 + 0.13 * Math.sin(x * 97 + n * 5) * Math.sin(z * 83 + n * 3));
+      return [c.r, c.g, c.b].map((v) => (v + (g - v) * grey) * w);
+    };
   };
-  for (let i = 0; i < stakes; i++) k.add('wicker', pipe([at(even[2 * i], 0), at(even[2 * i], 1)], 0.0034, 4, 1), shade);
+  for (let i = 0; i < stakes; i++) k.add('wicker', pipe([at(even[2 * i], 0), at(even[2 * i], 1)], 0.0034, 4, 1), rod(i));
   for (let r = 0; r < rows; r++) {
-    const y = 0.05 + (r / (rows - 1)) * 0.87;
-    k.add('wicker', pipe(even.map((s, i) => at(s, y, i % 2 ? 0 : ((i / 2 + r) % 2 ? 0.0048 : -0.0048))), 0.0066, 6, stakes * 3, true), shade);
+    const y = 0.035 + (r / (rows - 1)) * 0.92;
+    k.add('wicker', pipe(even.map((s, i) => at(s, y, i % 2 ? 0 : ((i / 2 + r) % 2 ? 0.0042 : -0.0042))), 0.0036, 5, stakes * 2, true), rod(100 + r));
   }
-  for (const [y, r] of [[0, 0.007], [1, 0.0095]]) k.add('wicker', pipe(even.map((s, i) => at(s, y, 0.003 * Math.sin(i * 1.9))), r, 6, stakes * 4, true), shade);
+  // Foot and rim: three rods twisted into a rope.
+  for (const [y, thick, wide] of [[0, 0.0032, 0.0034], [1, 0.0042, 0.0046]]) for (let n = 0; n < 3; n++) {
+    const turn = (i) => (i / even.length) * TAU * 17 + (n / 3) * TAU;
+    k.add('wicker', pipe(even.map((s, i) => { const p = at(s, y, wide * Math.cos(turn(i))); p[1] += wide * Math.sin(turn(i)); return p; }), thick, 5, stakes * 4, true), rod(200 + n + 3 * y));
+  }
+  const shade = rod(300);
   for (let i = -4; i <= 4; i++) k.add('wicker', slab(0.03, 0.006, 0.208 * (1 - ((Math.abs(i) * 0.033 + 0.013) / 0.152) ** 4) ** 0.25, [i * 0.033, cy + 0.002, cz]), shade); // floor, cut to the outline
   for (const s of [1, -1]) {
     k.add('leather', slab(0.02, 0.09, 0.005, [s * 0.07, cy + 0.165, cz - 0.132]), TAN).add('chrome', slab(0.024, 0.014, 0.004, [s * 0.07, cy + 0.15, cz - 0.1355]), STEEL);

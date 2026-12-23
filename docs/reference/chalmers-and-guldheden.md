@@ -1,0 +1,107 @@
+# Chalmers, Näckrosen, Landala and Guldheden
+
+The hills south of the centre, read off the city museum's book [chalmers] (see [photos.md](photos.md)). **Seen** = in a photo; **written** = in the book's text;
+**assumed** is marked. Hex values are photo pixels. Compared in Standard on b147e21 at 14:00.
+
+## Every tall house of flats has an office's glass wall
+`classify()` in `src/buildings/classify.js` says `if (h > 27 ...) return MODERN` before it looks at the kind of house. So **all 132 homes over 27 m** (counted in `buildings.json`: classes
+`apartments`, `residential`, `dormitory`) get the wall of a glass office: dark panes from side to side, speckled from afar. Seen in the game on Doktor Forselius backe, in
+Landala's slabs and on Guldheden's point houses. The photos show plain walls in one colour with separate windows and stacked balconies, however tall the house is: cream, yellow or red
+brick, red sheet, grey panels. Suggested (assumed): test the kind of house first, and give homes over 27 m the `LAMELLA` wall; check that Karlatornet and other named towers stay as they are.
+The same function sends `university` to `STONE` or `LAMELLA`, which is why the campus looks like homes (next section).
+
+## The campus looks like blocks of flats
+Seen from the air and from the ground: **red-brown brick, flat or low roofs, and green copper on nearly every old house.** The game gives the houses with
+class `university` (guessed height, no colour) the look of 1950s homes: yellow brick or white plaster, six floors, a grey stone foot, small square windows, stacks of balconies.
+A cheap way in (assumed): for class `university` inside x 440 to 860, z 1540 to 2350, dark red brick, a green copper edge, no balconies, and the heights below. The
+library is the exception, in yellow brick.
+
+| House | Centre x,z | Height now, m | Real (floors seen or written; metres assumed) |
+|---|---|---|---|
+| Administration, long wing at the tram stop | 441,1946 | 16.7 | **3** floors, about 11 |
+| Assembly hall and student union (one outline) | 456,2042 | 16.1 | **3** floors, about 13; the hall is one tall glass box, about 12 |
+| School of architecture (named "SSPA" in the data) | 608,2139 (a) | 16.7 | **5** floors, about 18, fits |
+| Library | 703,1867 | 13.6 | office wing **3** floors, about 10; the book tower behind it is higher and has no windows |
+| Kopparbunken, high-voltage hall | 812,2195 | 14.0 | one room, 10 to 12 at the edge of the roof, about 14 at the top (a car beside it as the scale) |
+
+(a) = matched by street and shape, not by number.
+
+## House by house
+**Chalmersplatsen**, from 350,1968 facing east:
+- *Wing on the left*: brick `#603d35` in shade. Windows upright, about 1.2 m wide, **in close, even rows of 14**, white frames with a white panel on top; **small grey awnings
+  that tilt out**, half of them down. Copper edge `#5b6f6e`, turned down about 1 m over the wall. No balconies.
+- *Gate in the middle*: a low passage under a hanging room clad in near-black slate; big letters on it (leave the name out). Copper roof.
+- *Hall on the right*: a **frame of pale concrete `#9fa1a3` round one glass wall** of ten upright panes, mirrored sky in it, dark entrance under it. Closed brick wall beside it.
+- *Ground*: pinkish setts or bricks `#868390` to the left, grey-blue slabs `#8e9cb3` in front of the hall, white stone cubes in a row, a flagpole, black lamp masts with two or three spotlights,
+  six bikes at simple hoops, lawn with a long low bench of rough granite blocks and a wooden seat.
+- *Game*: yellow brick with red balconies, white plaster beside it, a shop front, six floors.
+
+**Student union**, inner court, about 515,2030 facing west: brick `#684232` with **pale stone squares set in at every corner of the frames**; two large openings with
+red curtains behind, a glass balcony. To the left the steep gable of the first union house of 1952: orange-red brick `#7c4832`, a lopsided roof of **dark grey glazed tiles `#7e808a`** nearly down
+to the ground floor. Ground: large pale slabs `#c3bab0` with bands and rings of small setts, bare trees standing in the paving. The game has a lawn with a grove here.
+
+**School of architecture**, from 505,2128 facing east: square plan, brown-red brick `#674f43` shade, `#8c705d` lit. Three rows of square windows close together, **a thin
+row of windows right under a flat copper edge**, ground floor recessed behind upright green slats. Lawn stepped in curved low stone edges, a row of small trees along the front.
+
+**Kopparbunken**, from 852,2228 facing northwest. The best small landmark up here, and the outline is right in the data:
+- A **closed hexagon wrapped in green copper**: strips about 0.5 m wide running upright, `#566c61` to `#5b7468`, single strips darker or browner than the next.
+- **A thick rib at each corner** stands about 1 m out from the wall, slants inwards as it rises, and carries on over the roof to meet the others in the middle.
+- The roof is a low dome, paler `#c3d1d2` (sky in it), above a row of small dark vents. One brown-black door porch, no windows.
+- *Game*: orange-red corrugated sheet with window bands, upright walls and a flat top.
+
+**Library**, on Chalmers tvärgata: office wing in yellow brick `#5d5944` in shade (about `#8c8053` in even light, assumed) with climbing plants, white square frames nearly touching; beside it a white-framed reading room with
+black upright boards, thin roof hanging out. Asphalt path with a low kerb on each side, large clipped bushes, a tall lamp with an upturned cone. The game's height is close.
+
+**Chemistry houses along Gibraltargatan** (written): red brick with **square windows at every three metres**, stepping down towards the homes opposite; the terrace walls are copper.
+
+**Hotel tower**, 1236,1965, from 1150,2000 at 28 m: the height (44.4 m) and the dark and pale bands are right. Missing: the **white short end** `#fdfdf7` with a column of green panels, bands darker and
+bluer (`#172d3f`) against pale grey-green sheet (`#7f949e`), and a dark closed top floor. The large painted faces across the front are a work of art: leave them out.
+
+**Student homes at Olofshöjd**: about thirty three-floor houses round yards, 1968. Orange-red brick `#aa6b46` sun, `#bd8360` in raking light; **closed gables without a window**; white
+windows in groups; bay windows in brown copper; a dark brown band `#3f3630` as roof edge; concrete ground floor where the land falls. Not compared with the game.
+
+## Näckrosen
+From the air, early autumn (compare from 960,1120, 110 m up, facing south-southeast):
+
+| House | Centre x,z | Real | Game |
+|---|---|---|---|
+| Music and drama school | 933,1186 | Several sloping planes of **pale metal**, like a folded sheet; yellow brick walls | One dark flat roof with a box |
+| Former court of appeal | 1025,1236 | Pale **green copper** roof round the court | Red tiles |
+| University library | 1102,1312 | **Flat, nearly white roof** with a court or light well in the middle | Red pitched roof |
+| Humanities | 1086,1428 | Low, brown-grey flat roofs in steps towards the lawn | Right shape and flat; taller and more even |
+| Languages tower | 1124,1504 | Yellow brick slab, **7** floors (written) | 22.7 m, fits |
+
+**Trees**: seen from the air, crowns touch each other all round the library, the court house and the pond, so that only the big lawn is open. The game has single
+trees on grass, and between the houses at 1000,1180 and 1180,1200 **bare paving** where the photo has dense planting.
+
+## Landala
+Written, not seen close up: slabs of 1969 to 1973 in red brick above and yellow brick towards the centre; south of Kapellplatsen **corridor houses of raw concrete with exposed stone and ribbed parts, open
+balconies running the whole length** (329,1610 by place, assumed), and eleven slabs on a car-park deck against the rock, with yards free of cars. The heights are in the data (25.8 and 28.9 m). In the air photo the old blocks to the
+west of Aschebergsgatan have orange and dark red roofs, as in the game.
+
+## Guldheden
+**Doctors' houses on Dr Linds gata**: four slabs of seven floors on a rock above the hospital, visible from far away. Centres -3,2814; 51,2827; -19,2877; 28,2915; the height 25.8 m is right.
+
+| | Photo | Game (from 30,3010, 70 m up, facing north) |
+|---|---|---|
+| Walls | **All four alike**: red sheet `#af4832`; in the gable an upright strip of white bands and dark windows in the middle, a third of its width | One red, two yellow, one white |
+| Long sides | A grid of raw concrete balconies, every bay, all floors | Red balconies on some |
+| Roof | **One flat dark plane** `#4a4c56`, thin edge, a small hatch or two | Pitched, with dormer-like boxes and gables |
+| Foot | Pale concrete storey on the rock | Thin stone foot |
+| Ground | Forest right up to the walls; bare rock **pink-grey** `#8c7963` on the slope to the south, in tongues between the trees | Lawn with single trees; rock blue-grey |
+
+Next to them the point houses of Syster Estrids gata (217,2875 and the row) have low **orange tile roofs** and walls either pale yellow or brick red, one colour a house. The game has the roofs right.
+
+**The curved slabs on Doktor Forselius backe**, 827,3196 and 745,3236, five to eight floors, from 800,3130 facing southeast:
+- Not glass: **panels of pale grey-beige `#bcb6b4`** with visible joints about every 3 m, one or two darker; ground floor dark grey-green `#444641` with doorways and passages through the house.
+- Balconies in stacks, **fronts of blue `#3f7887` or green `#77a15d` glass**, mixed floor by floor, white rails, white side walls. Green copper downpipes between the stacks.
+- Windows single, white-framed, one large and one small beside each other. Paths of asphalt, tall birches and willows in the yard.
+- *Game*: a mirror-glass office front bent in an arc, from the ground up, for the reason given at the top.
+
+**Studio houses for the art school** on Syster Estrids gata: three floors, built into the foot of the rock under the water tower. Dark grey plaster `#6e7172` over brown-pink `#64534a`, dark red sheet `#5b3c3b` under a band of windows,
+a glazed skylight raised in the lopsided roof, grey-green garage doors.
+
+## Avenyn, two houses from 1960
+Not placed on the map: the book gives numbers 21 to 23 and 34, the data has none.
+- *21 to 23*: a concrete grid `#7e8489` filled with brown panels, tall narrow windows and deep balconies, six and seven floors, thin green copper line at the top.
+- *34*, a corner: **smooth white-grey stone slabs** `#bcb8af` with fine joints, five floors with deep corner balconies and small bays, a dark glazed ground floor all along.

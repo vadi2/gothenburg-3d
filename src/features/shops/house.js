@@ -9,7 +9,7 @@ import { SIGN_ASPECT, STRIPES } from './atlas.js';
 const LOW = 14;                                  // metres; taller stone houses have proper shopfronts
 const TRIM = ['#d8d2c3', '#cfc6b2', '#4a3b2f', '#2f4438', '#5a2a27', '#33383a', '#6d5a43', '#dedbd2'];
 const CANVAS = ['#24382d', '#4f1f22', '#1f2022', '#5a5347', '#2b3440']; // plain awnings, faded dark cloth
-const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, BLOCKS = 5; // surfaces, as in shops.js
+const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, STEP = 6; // surfaces, as in shops.js
 
 /**
  * The window grid of an old house, or null for any other building.
@@ -118,9 +118,9 @@ export function houseFront(t, panes, s, o) {
     card(0.05, atlas.cards[0], 0.3);
     if (late < 0) card(0.06, atlas.cards[1], -2);
     // Steps of stone up to a raised floor, down to the pavement in any case.
-    t.k = BLOCKS;
+    t.k = STEP;
     const reach = side + 0.12, steps = Math.max(1, Math.round(rise / 0.17));
-    for (let k = 0; k < steps; k++) {
+    for (let k = steps - 1; k >= 0; k--) { // the lowest first: it hides much of the others
       const y = rise - (rise * k) / steps;
       if (y > 0.05) t.box(c - reach, c + reach, -s.drop - 0.3, y + 0.02, 0, 0.36 + 0.26 * k, '#858279');
     }
