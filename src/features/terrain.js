@@ -2,12 +2,13 @@
 // and draws the ground. Flat layers are laid onto the hills later by terrain-drape.js.
 // The river, canals and quays are y = 0.
 import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
+import { inflate } from '../core/unpack.js';
 
 // Start the download with the other layers instead of waiting for our turn to build.
 const bin = fetch(`${import.meta.env.BASE_URL}data/terrain.bin`).then((r) => {
   if (!r.ok) throw new Error(`data/terrain.bin: ${r.status}`);
   return r.arrayBuffer();
-});
+}).then(inflate);
 bin.catch(() => {}); // reported by init
 
 export default {

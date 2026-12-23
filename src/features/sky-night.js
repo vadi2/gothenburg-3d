@@ -13,6 +13,11 @@ if (!chunk.includes(ACES)) throw new Error('sky-night: three.js changed its tone
 THREE.ShaderChunk.tonemapping_pars_fragment = chunk.replace(ACES, `${ACES}
   float night = clamp( ( 1.0 - toneMappingExposure ) * ${(1 / STEP).toFixed(1)}, 0.0, 1.0 );
   color /= toneMappingExposure; // undo the signal, see sky-night.js
+  // Strong colours come out calmer, as in a photograph; the blue of the sky is right as it is.
+  float top = max( color.r, max( color.g, color.b ) ), low = min( color.r, min( color.g, color.b ) );
+  float strong = smoothstep( 0.4, 1.0, ( top - low ) / max( top, 1e-4 ) ) * ( 1.0 - smoothstep( 1.0, 1.3, color.b / max( color.g, 1e-4 ) ) * step( color.r, color.g ) );
+  strong *= 1.0 - 0.6 * night;
+  color = mix( color, vec3( dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.12 * strong ) * ( 1.0 - 0.2 * strong ); // darker rather than paler
   if ( night > 0.0 ) {
     float seen = dot( color, vec3( 0.18, 0.66, 0.16 ) );
     float warm = smoothstep( 0.9, 1.3, color.r / max( color.g, 1e-4 ) ); // lamplight and what it falls on
