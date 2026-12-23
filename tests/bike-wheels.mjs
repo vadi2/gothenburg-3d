@@ -70,7 +70,7 @@ try {
   for (const id of STATIONS) slabs.push({ id, ...await page.evaluate(async (id) => {
     const { ctx, player } = window.__game, { THREE, scene, bikeShare } = ctx, s = bikeShare.stations[id];
     player.spawn(s.street.x, s.street.z, s.heading);
-    const laid = () => ctx.floor?.slab(s.x, s.z) != null;
+    const laid = () => ctx.floor?.knows(s.x, s.z); // every tile around it: a station settles only then, and one tile is known sooner on a slow machine
     for (let i = 0; i < 1200 && !(i > 60 && laid()); i++) { ctx._update(0.05); if (i % 4 === 0) await new Promise((r) => setTimeout(r, 0)); }
     for (let i = 0; i < 80; i++) ctx._update(0.05);
     const ground = [];

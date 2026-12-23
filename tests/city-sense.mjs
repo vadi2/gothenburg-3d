@@ -16,7 +16,7 @@ const LIMITS = {
   'kerb on a carriageway': 0,
   'landing under or above the street': 0,
   'shelter on a street': 0, // or on a track; fix the data with pipeline/clear_streets.mjs
-  'thing inside another': 18, 'post in a guard rail': 0, 'thing on a track': 0, 'masts side by side': 2,
+  'thing inside another': 0, 'post in a guard rail': 0, 'thing on a track': 0, 'masts side by side': 2,
   'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
@@ -24,9 +24,10 @@ const LIMITS = {
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'street under the ground': 0,
+  'cars drive through a house': 1,
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
-  'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 132, // narrow streets without a pavement
+  'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 130, // narrow streets without a pavement
   'house in a lane': 62, 'wall or water in a lane': 3, // more than 1.2 m in from the edge of the street, where you ride into it
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
@@ -366,6 +367,24 @@ try {
         }
       });
     }
+    // Every lane, on the path that cars take: both sides of a car stay out of the houses. One find for each stretch.
+    for (let i = 0; i < 4000 && !ctx.traffic.network; i++) { ctx._update(0.05); if (i % 8 === 0) await new Promise((q) => { setTimeout(q, 0); }); }
+    const paths = ctx.traffic.network?.lanes ?? [], car = {};
+    ctx.placing = true;
+    for (const l of paths) {
+      if (l.bridge) continue; // under or over the houses
+      for (let s = 1, last = -99; s < l.length; s += 2) for (const right of l.laneGap ? [-l.laneGap, l.laneGap] : [0]) {
+        ctx.traffic.pointOnLane(l, s, right, car);
+        for (const w of [-0.9, 0.9]) {
+          const x = car.x - car.dz * w, z = car.z + car.dx * w;
+          if (ctx.blockedAt(x, z)?.kind !== 'building') continue;
+          if (s - last > 12) list.push(['cars drive through a house', x, z, l.name || l.seg.c]);
+          last = s;
+        }
+      }
+    }
+    ctx.placing = false;
+    if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
     return { list, kinds, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length };
   }, [...STREETS]);
   for (const f of r.list) found(...f);
