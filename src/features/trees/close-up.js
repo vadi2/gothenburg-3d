@@ -15,6 +15,7 @@ const SHAPE = [
  * color holds the baked shade (dark inside and below the crown); trees.js multiplies in the leaf or bark colour.
  */
 export function closeGeometry(THREE, sp) {
+  if (sp === 2) return spruceGeometry(THREE);
   const { seed, crown: [cy, rx, ry], stem: [thick, top], limbs: [from, to, count], rise, clusters, card, bend, droop } = SHAPE[sp];
   const rand = rng(seed), pos = [], nor = [], col = [], uv = [], facing = [], V = (x, y, z) => new THREE.Vector3(x, y, z);
   const push = (p, n, shade, u, v, o = null) => { facing.push(o ? o.x : 0, o ? o.y : 0, o ? o.z : 0); pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); col.push(shade, shade, shade); uv.push(u, v); };
@@ -91,12 +92,54 @@ export function closeGeometry(THREE, sp) {
         // Round, crown-wide normals: the light falls on the crown as a whole, not on each card.
         const n = V(q.x, (q.y - cy) * (rx / ry), q.z).normalize().lerp(out, 0.3).normalize();
         const height = Math.max(0, Math.min(1, (q.y - (cy - ry)) / (2 * ry)));
-        push(q, n, (0.5 + 0.5 * far) * (0.8 + 0.34 * height), sp * 0.5 + 0.25 + a * flip * 0.245, 0.5 + b * 0.49, out);
+        push(q, n, (0.68 + 0.32 * far) * (0.86 + 0.26 * height), (sp + 0.5 + a * flip * 0.49) / 3, 0.5 + b * 0.49, out);
       }
     }
   }
+  return build(THREE, { pos, nor, col, uv, facing });
+}
+
+/** Spruce: a straight stem with whorls of boughs, each a drooping, slightly folded card. ~12 m. */
+function spruceGeometry(THREE) {
+  const rand = rng(47), pos = [], nor = [], col = [], uv = [], facing = [];
+  const push = (p, n, shade, u, v, o) => { pos.push(...p); nor.push(...n); col.push(shade, shade, shade); uv.push(u, v); facing.push(...o); };
+  const TOP = 11.9, FOOT = 0.9;
+  for (let y = TOP - 0.45, i = 0; y > FOOT; i++) {
+    const down = (TOP - y) / (TOP - FOOT), reach = 0.3 + 2.15 * down ** 0.8; // 0..1 from the top, bough length
+    const boughs = 5 + Math.round(down * 3);
+    for (let k = 0; k < boughs; k++) {
+      const a = (k / boughs) * Math.PI * 2 + i * 2.4 + rand() * 0.4, l = reach * (0.82 + rand() * 0.3), w = 0.14 + l * 0.3;
+      const x = Math.cos(a), z = Math.sin(a), y0 = y + (rand() - 0.5) * 0.25;
+      // Young boughs at the top reach up, old ones hang and turn up again at the tip.
+      const slope = 0.75 - 1.25 * down ** 0.5 + (rand() - 0.5) * 0.15;
+      const at = (t, side) => [x * l * t - z * side * w, y0 + l * (slope * t + 0.22 * t * t) - Math.abs(side) * w * 0.55, z * l * t + x * side * w];
+      const out = [x, 0.15, z], tone = rand();
+      // Twigs hanging below the bough, so that it has body from the side.
+      const hang = l * (0.18 + 0.16 * down);
+      for (const [t, h] of [[0.12, 0], [1, 0], [1, 1], [0.12, 0], [1, 1], [0.12, 1]]) {
+        const p = at(t, 0);
+        push([p[0], p[1] - h * hang * (1 - 0.6 * t), p[2]], [x * 0.8, 0.6, z * 0.8], (0.4 + 0.5 * t) * (0.8 + 0.3 * tone), (2.5 + h * 0.48) / 3, 0.02 + 0.96 * t, out);
+      }
+      for (const side of [-1, 1]) for (const [t0, t1] of [[0, 0.5], [0.5, 1]])
+        for (const [t, s] of [[t0, 0], [t1, 0], [t1, side], [t0, 0], [t1, side], [t0, side]]) {
+          const n = [x * 0.75 - z * s * 0.35, 0.55, z * 0.75 + x * s * 0.35], len = Math.hypot(...n);
+          push(at(t, s), n.map((c) => c / len), (0.5 + 0.7 * t) * (1.1 - 0.2 * down) * (0.85 + 0.3 * tone), (2.5 + s * 0.48) / 3, 0.02 + 0.96 * t, out);
+        }
+    }
+    y -= 0.28 + 0.24 * down;
+  }
+  const ring = (y, r) => Array.from({ length: 8 }, (_, k) => { const t = (k / 7) * Math.PI * 2; return [[Math.cos(t) * r, y, Math.sin(t) * r], [Math.cos(t), 0, Math.sin(t)]]; });
+  const rings = [ring(0, 0.3), ring(0.4, 0.21), ring(2, 0.18), ring(TOP, 0.01)];
+  for (let i = 0; i < 3; i++) for (let k = 0; k < 7; k++) {
+    const [a, b, c, d] = [rings[i][k], rings[i + 1][k], rings[i + 1][k + 1], rings[i][k + 1]];
+    for (const [p, n] of [a, b, c, a, c, d]) push(p, n, i < 2 ? 0.85 : 0.5, -1, 0, [0, 0, 0]);
+  }
+  return build(THREE, { pos, nor, col, uv, facing });
+}
+
+function build(THREE, { pos, nor, col, uv, facing }) {
   // Leaves before bark: most limbs are hidden, and hidden pixels are then skipped.
-  const bark = uv.findIndex((u, i) => i % 2 === 0 && u >= 0) / 2;
+  const bark = uv[0] < 0 ? uv.findIndex((u, i) => i % 2 === 0 && u >= 0) / 2 : 0;
   for (const [a, n] of [[pos, 3], [nor, 3], [col, 3], [uv, 2], [facing, 3]]) a.push(...a.splice(0, bark * n));
   const g = new THREE.BufferGeometry();
   const set = (name, a, n) => g.setAttribute(name, new THREE.Float32BufferAttribute(a, n));
@@ -105,13 +148,13 @@ export function closeGeometry(THREE, sp) {
 }
 
 /**
- * Leafy twigs, linden left and birch right. Opaque, so that no colour is lost where nothing is drawn:
+ * Leafy twigs of linden and birch, and a bough of spruce (stem end at the bottom), side by side. Opaque, so that no colour is lost where nothing is drawn:
  * red = brightness, green = coverage, blue = how yellow the leaf is.
  */
 export function leafTexture(THREE) {
-  const N = 256, canvas = Object.assign(document.createElement('canvas'), { width: 2 * N, height: N });
+  const N = 256, canvas = Object.assign(document.createElement('canvas'), { width: 3 * N, height: N });
   const g = canvas.getContext('2d'), rand = rng(5);
-  g.fillStyle = 'rgb(110,0,110)'; g.fillRect(0, 0, 2 * N, N);
+  g.fillStyle = 'rgb(110,0,110)'; g.fillRect(0, 0, 3 * N, N);
   for (const [sp, leaves, size] of [[0, 125, 17], [1, 210, 11]]) {
     g.save();
     g.beginPath(); g.rect(sp * N, 0, N, N); g.clip();
@@ -137,6 +180,23 @@ export function leafTexture(THREE) {
     }
     g.restore();
   }
+  // Spruce: side twigs slant forward from the bough and carry needles all along.
+  g.save(); g.translate(2.5 * N, N);
+  const line = (x0, y0, x1, y1, w, color) => { g.strokeStyle = color; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  const twig = (x, y, a, l) => {
+    const dx = Math.sin(a), dy = -Math.cos(a);
+    line(x, y, x + dx * l, y + dy * l, 2.5, 'rgb(55,255,120)');
+    for (let s = 0; s < l; s += 3.4) for (const side of [-1, 1]) {
+      const b = a + side * (0.75 + rand() * 0.35), n = 6 + rand() * 4, light = Math.round(45 + 120 * (s / l) + rand() * 70);
+      line(x + dx * s, y + dy * s, x + dx * s + Math.sin(b) * n, y + dy * s - Math.cos(b) * n, 1.8, `rgb(${light},255,${Math.round(rand() * 160)})`);
+    }
+  };
+  for (let y = 6; y < N * 0.9; y += 21) for (const side of [-1, 1]) {
+    const t = y / N, l = N * 0.44 * Math.min(1, 0.45 + 2.2 * t) * (1 - t) ** 0.6 * (0.8 + rand() * 0.35);
+    twig(0, -y, side * (0.95 + rand() * 0.25), Math.min(l, N * 0.42));
+  }
+  twig(0, 0, 0, N * 0.94);
+  g.restore();
   const t = new THREE.CanvasTexture(canvas);
   t.minFilter = THREE.LinearMipmapNearestFilter; // half the reads; leaves hide the steps between levels
   return t;

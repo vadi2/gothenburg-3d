@@ -4,3 +4,21 @@
 export const LENS_FADE = `
   if (length(vViewPosition) < 2.5 &&
     fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) > smoothstep(1.9, 2.5, length(vViewPosition))) discard;`;
+
+/**
+ * For things that stand still beside the way: lamps, signs, masts. They dissolve once they are nearer to the camera
+ * than the rider is, instead of cutting the picture in two. Works with any material, and keeps what it already does.
+ * gone, whole: metres in front of the camera.
+ */
+export function clearLens(material, gone = 3.2, whole = 4.2) {
+  const before = material.onBeforeCompile, key = material.customProgramCacheKey.call(material);
+  material.onBeforeCompile = function (shader, renderer) {
+    before.call(this, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
+      if (gl_FragCoord.w > ${(1 / whole).toFixed(4)} && // 1 / distance along the view
+        fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) > smoothstep(${gone.toFixed(1)}, ${whole.toFixed(1)}, 1.0 / gl_FragCoord.w)) discard;
+      #include <color_fragment>`);
+  };
+  material.customProgramCacheKey = () => `${key}|lens ${gone} ${whole}`;
+  return material;
+}

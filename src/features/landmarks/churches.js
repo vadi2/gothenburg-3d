@@ -10,9 +10,9 @@ const VERDIGRIS = metal('#86b3a0'), SLATE = paint('#50555a', 'slate'), DOOR = pa
 const SAND = stone('#cfc3a8'), PALE = brick('#b9ab8b'), RED = brick('#80503f'), RED_DARK = brick('#603c33'), GRANITE = paint('#aaa598', 'granite'), GRANITE_DARK = paint('#8a867b', 'granite');
 
 export default [
-  { name: 'Hagakyrkan', at: [-275, 908], origin: [-275, 907.7], heading: -4, door: [-25, 1.4], build: haga },
-  { name: 'Vasakyrkan', at: [390, 1140], origin: [396, 1139], heading: 7, door: [2, -10.5], build: vasa },
-  { name: 'Oscar Fredriks kyrka', at: [-1166, 1180], origin: [-1166, 1180], heading: 9.5, door: [-33, 0.8], build: oscar },
+  { name: 'Hagakyrkan', at: [-275, 908], origin: [-275, 907.7], heading: -4, door: [-25, 1.4], hall: true, build: haga },
+  { name: 'Vasakyrkan', at: [390, 1140], origin: [396, 1139], heading: 7, door: [2, -10.5], hall: true, build: vasa },
+  { name: 'Oscar Fredriks kyrka', at: [-1166, 1180], origin: [-1166, 1180], heading: 9.5, door: [-33, 0.8], hall: true, build: oscar },
 ];
 
 const sq = (cx, cz, h) => rect(cx - h, cx + h, cz - h, cz + h);

@@ -106,7 +106,7 @@ function groundNoise(THREE) {
 }
 
 // Yards are a patchwork, as they are dug up and mended piece by piece: worn asphalt with darker repairs and
-// tar along their seams, and fields of concrete slabs with moss in the joints. px, py: how far p moves per pixel.
+// tar along their seams, and fields of concrete slabs between rows of small setts, with moss in the joints. px, py: how far p moves per pixel.
 const PAVING = /* glsl */`
 float pHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
 /** 1 on a line of half-width w (m) at distance d, no thinner than a pixel but fainter instead. */
@@ -119,16 +119,43 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
   vec2 f = q / vec2(26.0, 19.0); f.x += floor(f.y) * 0.37;
   float field = pHash(floor(f));
   float stain = smoothstep(0.08, 0.4, mid.g + near.g * 0.35);
-  if (field < 0.3) {
-    float side = field < 0.16 ? 1.0 : 2.4;
-    vec2 s = q / side, c = floor(s), e = (0.5 - abs(fract(s) - 0.5)) * side;
-    float far = smoothstep(0.1, 0.5, pixel / side); // slabs smaller than a few pixels melt together
-    float joint = max(pLine(e.x, 0.012, pixel), pLine(e.y, 0.012, pixel)) * (1.0 - far);
-    float moss = max(1.0 - smoothstep(0.02, 0.11, min(e.x, e.y) + near.g * 0.12), 0.0) * smoothstep(0.02, 0.25, mid.g) * (1.0 - far);
-    vec3 slab = vec3(0.238, 0.231, 0.217) * (1.0 + (pHash(c) - 0.5) * 0.2 * (1.0 - far) + grit * 0.22 + mid.g * 0.18 - stain * 0.16);
-    return mix(mix(slab, vec3(0.1, 0.098, 0.09), joint * 0.8), vec3(0.085, 0.115, 0.045), moss * 0.7);
+  // Where people walk, some 3 m wide and winding: rubbed pale and clean, with chewing gum trodden in.
+  float walked = 1.0 - smoothstep(0.1, 0.45, abs(sin(q.x * 0.09 + 1.6 * sin(q.y * 0.061)) + mid.r * 0.5));
+  vec2 rim = (0.5 - abs(fract(f) - 0.5)) * vec2(26.0, 19.0);
+  float kerb = pLine(min(rim.x, rim.y), 0.15, pixel);
+  if (field < 0.45) {
+    // Concrete slabs in rows, each shifted by half a slab, and a double row of small granite setts after every few.
+    float side = field < 0.2 ? 0.5 : 0.7, period = side * (field < 0.1 ? 4.0 : 6.0) + 0.22;
+    float along = mod(q.y, period), sett = step(period - 0.22, along);
+    vec2 size = sett > 0.5 ? vec2(0.11) : vec2(side * (field < 0.3 ? 1.0 : 1.5), side);
+    vec2 s = vec2(q.x, sett > 0.5 ? along - period + 0.22 : along) / size;
+    float row = floor(s.y) + floor(q.y / period) * 13.0 + sett * 7.0;
+    s.x += fract(row * 0.5) + sett * pHash(vec2(row, 1.0));
+    vec2 c = vec2(floor(s.x), row), e = (0.5 - abs(fract(s) - 0.5)) * size;
+    float far = smoothstep(0.12, 0.5, pixel / size.y); // slabs smaller than a few pixels melt together
+    float tone = pHash(c), other = pHash(c + 5.3);
+    float joint = max(pLine(e.x, 0.007 + sett * 0.005, pixel), pLine(e.y, 0.007 + sett * 0.005, pixel)) * (1.0 - far);
+    float inner = min(e.x, e.y);
+    vec3 slab = mix(vec3(0.232, 0.226, 0.214), vec3(0.25, 0.226, 0.2), other * 0.8) * (0.84 + 0.28 * mix(tone, 0.5, far));
+    slab *= 1.0 + (step(0.93, tone) * 0.22 - step(tone, 0.07) * 0.18) * (1.0 - far) * (1.0 - sett); // new ones, and old ones put back
+    slab = mix(slab, vec3(0.2, 0.186, 0.178) * (0.65 + 0.7 * mix(tone, 0.5, far)), sett);
+    // A few are cracked right across.
+    float split = abs(dot(fract(s) - 0.5, vec2(other - 0.5, 0.6)) + near.g * 0.12) * size.y;
+    slab *= 1.0 - 0.6 * pLine(split, 0.004, pixel) * step(0.94, pHash(c + 2.1)) * (1.0 - sett) * (1.0 - far);
+    slab *= 1.0 + grit * 0.26 + mid.g * 0.2 + wide * 0.25 - stain * 0.24;
+    slab *= 1.0 - 0.16 * (1.0 - smoothstep(0.0, 0.07, inner)) * (1.0 - far) * (1.0 - walked * 0.6); // dirt gathers along the joints
+    slab *= 1.0 + walked * 0.13;
+    float moss = (1.0 - smoothstep(0.01, 0.05, inner + near.g * 0.08)) * smoothstep(0.05, 0.25, mid.g) * (1.0 - far) * (1.0 - walked);
+    slab = mix(mix(slab, vec3(0.085, 0.08, 0.07), joint * 0.8), vec3(0.085, 0.108, 0.05), moss * 0.5);
+    if (pixel < 0.02) {
+      vec2 g = p * 3.1, id = floor(g);
+      float gum = 1.0 - smoothstep(0.05, 0.075, length(fract(g) - 0.2 - 0.6 * vec2(pHash(id), pHash(id + 4.4))) + near.r * 0.03);
+      slab *= 1.0 - 0.3 * gum * step(1.0 - 0.45 * walked, pHash(id + 8.8));
+    }
+    return mix(slab, vec3(0.31, 0.293, 0.277) * (1.0 + grit * 0.5) * (1.0 - 0.4 * pLine(abs(min(rim.x, rim.y) - 0.15), 0.01, pixel)), kerb);
   }
-  vec3 asphalt = vec3(0.172, 0.169, 0.165) * (1.0 + (field - 0.65) * 0.3 + grit * 0.42 + mid.g * 0.22 + wide * 0.3 - stain * 0.22);
+  vec3 asphalt = mix(vec3(0.17, 0.168, 0.166), vec3(0.225, 0.213, 0.195), clamp(0.5 + wide * 1.2 + mid.r * 0.9, 0.0, 1.0));
+  asphalt *= 1.0 + (field - 0.7) * 0.5 + grit * 0.5 + mid.g * 0.25 - stain * 0.3 + walked * 0.12;
   float crack = max(near.b, 0.0) * smoothstep(0.0, 0.25, mid.g + 0.05) + max(mid.b, 0.0) * 0.6;
   asphalt *= 1.0 - 0.75 * clamp(crack * 1.6, 0.0, 1.0);
   // One mended patch in some of the 9 x 7 m cells.
@@ -138,8 +165,8 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
     vec2 d = abs((fract(g) - 0.5) * vec2(9.0, 7.0)) - half2 + near.g * 0.04;
     float edge = max(d.x, d.y);
     float inside = 1.0 - smoothstep(-pixel, pixel, edge);
-    asphalt = mix(asphalt, vec3(0.105, 0.105, 0.108) * (1.0 + (luck - 0.8) * 1.5 + grit * 0.35), inside * 0.85);
-    asphalt *= 1.0 - 0.5 * pLine(abs(edge), 0.035, pixel);
+    asphalt = mix(asphalt, mix(asphalt, vec3(0.115, 0.115, 0.117), 0.65) * (1.0 + (luck - 0.8) * 1.5 + grit * 0.35), inside * 0.85);
+    asphalt *= 1.0 - 0.4 * pLine(abs(edge + near.r * 0.05), 0.02, pixel) * smoothstep(-0.25, 0.1, near.g + mid.b);
   }
   return asphalt;
 }

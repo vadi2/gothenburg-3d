@@ -4,6 +4,7 @@
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { clearLens } from '../core/lens-fade.js';
 
 export const CONTACT_H = 5.5;     // contact wire above the ground (m); a pantograph should reach this
 const SPAN_CLEAR = 0.4;           // lowest point of a span wire above the contact wire
@@ -375,7 +376,7 @@ async function build(ctx) {
     addTile(new THREE.Mesh(g, wire.material), WIRE_REACH);
   }
 
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const mat = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const o = new THREE.Object3D(), geo = supportGeometries(THREE);
   // Instances per tile so they can be culled.
   function instances(g, items, size, reach, shadow, place) {
@@ -426,7 +427,7 @@ async function build(ctx) {
  * Wires as camera-facing strips with a real thickness. Far away they stay one pixel wide and fade
  * instead, so they neither shimmer nor turn into black bars.
  */
-function wireMaterial({ THREE, renderer, camera }) {
+export function wireMaterial({ THREE, renderer, camera }) {
   const pixel = { value: 0.002 }; // size of one pixel at 1 m distance
   const material = new THREE.MeshBasicMaterial({ color: '#23262a', transparent: true, depthWrite: false, side: THREE.DoubleSide });
   material.onBeforeCompile = (sh) => {

@@ -3,8 +3,8 @@
 //
 // 1. Everything is painted into one coarse raster: planting zones first, then no-go areas
 //    (buildings, water, roads, rails, pitches), so testing a candidate spot is one array read.
-// 2. Drawing takes two instanced meshes (near + far LOD) shared by all species, plus a detailed model each of
-//    linden and birch for the trees around the camera in Cinematic (trees/close-up.js). The near geometry holds
+// 2. Drawing takes two instanced meshes (near + far LOD) shared by all species, plus a detailed model of
+//    each species for the trees around the camera in Cinematic (trees/close-up.js). The near geometry holds
 //    three models and the vertex shader collapses the two an instance is not; the far geometry is one
 //    26-triangle shape that morphs into each species. Trees are stored per tile, and only tiles in view
 //    are copied into the instance buffers.
@@ -333,11 +333,12 @@ function createMeshes(ctx, tiles, total) {
         uniform float uTime;
         uniform vec3 uEye;
         ${far ? 'attribute vec3 position1, position2, color1, color2;' : 'varying vec4 vLeaf;\nvarying float vClose;'}
-        ${near ? 'attribute float aSpecies, aCrown;' : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}`)
+        ${near ? 'attribute float aSpecies, aCrown;' : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
+        ${close && shadow ? 'varying vec3 vRay;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${far ? `transformed = ${pick('position', 'position1', 'position2')};` : `
-        // How much of this tree the close-up model shows; the near model fills in the rest. Spruces have no close-up.
-        vClose = ${CLOSE ? `iKind.x > 1.5 ? 0.0 : 1.0 - smoothstep(${CLOSE[0].toFixed(1)}, ${CLOSE[1].toFixed(1)}, distance(instanceMatrix[3].xyz + vec3(0.0, 5.0, 0.0), uEye))` : '0.0'};
+        // How much of this tree the close-up model shows; the near model fills in the rest.
+        vClose = ${CLOSE ? `1.0 - smoothstep(${CLOSE[0].toFixed(1)}, ${CLOSE[1].toFixed(1)}, distance(instanceMatrix[3].xyz + vec3(0.0, 5.0, 0.0), uEye))` : '0.0'};
         ${shadow ? 'vClose = step(0.5, vClose);' : ''}`}
         ${far ? '' : `// No two crowns alike: push the leaves and limbs about, more towards the edge.
         vec3 lump = sin(position.yzx * vec3(0.9, 1.3, 1.1) + iKind.y * vec3(40.0, 71.0, 23.0));
@@ -350,11 +351,15 @@ function createMeshes(ctx, tiles, total) {
         if (aUv.x >= 0.0 && dot(aOut, normalize(toEye)) < -0.3) transformed = vec3(0.0);` : ''}
         ${close ? `if (vClose <= 0.0) transformed = vec3(0.0);
         vLeaf = vec4(position, step(0.0, aUv.x)); vCard = aUv; vKind = iKind.x;` : ''}
+        ${close && shadow ? `// Where in the crown's shadow this lands: the same for all leaves along a ray of sun, and no matter where the camera is.
+        vec3 sun = normalize(vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z)), across = normalize(vec3(sun.z, 0.0, -sun.x) + 1e-4);
+        vec3 spot = mat3(instanceMatrix) * transformed;
+        vRay = vec3(dot(spot, across) + iKind.y * 37.0, dot(spot, cross(sun, across)) + iKind.y * 61.0, 0.5);` : ''}
         transformed.x += sin(uTime * 1.3 + iKind.y * 40.0 + transformed.y * 0.35) * 0.0012 * transformed.y * transformed.y;`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         ${far ? `vColor.rgb = ${pick('color', 'color1', 'color2')};` : ''}
         vColor.rgb *= mix(vec3(0.80, 0.86, 0.80), vec3(1.18, 1.10, 0.92), iKind.y);`);
-    if (far) shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', sunThrough('0.24'));
+    if (far) shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', sunThrough('0.24', '1.0'));
     if (near) shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${LEAVES}`)
       // Leaves break the facets into lighter and darker clumps.
@@ -366,6 +371,9 @@ function createMeshes(ctx, tiles, total) {
           // Where the crown curves out of sight, drop the gaps between clumps: a leafy outline instead of straight edges.
           if (dot(normalize(vNormal), normalize(vViewPosition)) < leafFade * max(0.15, 0.3 - 1.1 * leaves)) discard;
           diffuseColor.rgb *= 1.0 + leafFade * leaves;
+        } else if (vLeaf.w < 0.5) {
+          float seen = smoothstep(50.0, 25.0, length(vViewPosition));
+          if (seen > 0.0) diffuseColor.rgb *= mix(vec3(1.0), bark(vLeaf.xyz, vLeaf.w < -0.5), seen);
         }`)
       // Sun flecks: the crown's shadow has gaps, larger than the drawn ones so they survive the shadow map's blur.
       .replace('#include <alphatest_fragment>', !shadow ? '' : `
@@ -373,15 +381,16 @@ function createMeshes(ctx, tiles, total) {
           float gap = clump(vLeaf.xyz * 1.7);
           if (gap < -0.25 && gap + clump(vLeaf.zxy * 2.3) < -0.85) discard; // a clump is never below -0.6
         }`)
-      .replace('#include <lights_fragment_end>', sunThrough('0.3 * vLeaf.w'));
+      .replace('#include <lights_fragment_end>', sunThrough('0.3', 'max(vLeaf.w, 0.0)'));
     if (close) shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${LEAVES}
         uniform sampler2D uLeaves;
         varying vec2 vCard;
         varying float vKind;
+        ${shadow ? 'varying vec3 vRay;' : ''}
         /** Coverage, corrected for what smaller mip levels average away. */
         float covered(float g) {
-          vec2 px = fwidth(vCard) * vec2(512.0, 256.0);
+          vec2 px = fwidth(vCard) * vec2(768.0, 256.0);
           return g * (1.0 + 0.25 * max(0.0, log2(max(px.x, px.y))));
         }`)
       .replace('#include <color_fragment>', `
@@ -389,26 +398,29 @@ function createMeshes(ctx, tiles, total) {
         if (vLeaf.w > 0.5) {
           vec3 leaf = texture2D(uLeaves, vCard).rgb;
           if (covered(leaf.g) < 0.5) discard;
-          diffuseColor.rgb = vColor.rgb * mix(${glsl(LEAF[LINDEN])}, ${glsl(LEAF[BIRCH])}, vKind) * (0.45 + 1.25 * leaf.r) * mix(vec3(0.92, 1.0, 0.95), vec3(1.16, 1.05, 0.8), leaf.b);
+          // A card seen edge-on would be a spike.
+          if (abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))) < 0.2) discard;
+          diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(LEAF[LINDEN])} : vKind < 1.5 ? ${glsl(LEAF[BIRCH])} : ${glsl(LEAF[SPRUCE])}) * (0.45 + 1.25 * leaf.r) * mix(vec3(0.92, 1.0, 0.95), vec3(1.16, 1.05, 0.8), leaf.b);
         } else if (length(vLeaf.xz) > 0.5) { // limbs and twigs
-          diffuseColor.rgb = vColor.rgb * mix(${glsl(BARK[LINDEN])}, vec3(0.13, 0.11, 0.1), vKind);
-        } else if (vKind < 0.5) {
-          float ridge = clump(vLeaf.xyz * vec3(17.0, 3.2, 17.0));
-          diffuseColor.rgb = vColor.rgb * ${glsl(BARK[LINDEN])} * (0.98 + 0.5 * ridge);
+          diffuseColor.rgb = vColor.rgb * mix(${glsl(BARK[LINDEN])}, mix(${glsl(BARK[BIRCH])}, vec3(0.13, 0.11, 0.1), smoothstep(0.5, 1.1, length(vLeaf.xz))), min(vKind, 1.0));
         } else {
-          // Birch: dark dashes around a white stem, black and cracked at the foot; thin twigs are brown.
-          float dash = smoothstep(0.1, 0.4, clump(vLeaf.xyz * vec3(4.0, 13.0, 4.0))), foot = smoothstep(1.3, 0.2, vLeaf.y + clump(vLeaf.xyz * vec3(9.0, 4.0, 9.0)));
-          float twig = smoothstep(0.12, 0.7, length(vLeaf.xz));
-          diffuseColor.rgb = vColor.rgb * mix(${glsl(BARK[BIRCH])}, vec3(0.06, 0.05, 0.045), max(0.8 * foot, max(0.75 * dash, 0.85 * twig)));
+          diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(BARK[LINDEN])} : vKind < 1.5 ? ${glsl(BARK[BIRCH])} : ${glsl(BARK[SPRUCE])}) * bark(vLeaf.xyz, vKind > 0.5 && vKind < 1.5);
         }`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;') // cards look alike from both sides
-      .replace('#include <lights_fragment_end>', sunThrough('0.34 * vLeaf.w'))
-      .replace('#include <alphatest_fragment>', !shadow ? '' : 'if (vLeaf.w > 0.5 && covered(texture2D(uLeaves, vCard).g) < 0.5) discard;');
+      .replace('#include <lights_fragment_end>', sunThrough('0.2', 'vLeaf.w * (vKind > 1.5 ? 0.6 : 1.0)', true))
+      .replace('#include <alphatest_fragment>', !shadow ? '' : `
+        if (vLeaf.w > 0.5) {
+          if (covered(texture2D(uLeaves, vCard).g) < 0.5) discard;
+          // Sun flecks: many layers of cards would close every gap, so these go through all of them.
+          if (vKind < 1.5 && clump(vRay * vec3(1.5, 1.5, 1.0)) + 0.6 * clump(vRay.yxz * vec3(3.1, 3.1, 1.0)) < -0.8) discard;
+        }`);
   };
-  /** Leaves let sunlight through, so the shaded side of a crown is green instead of black. */
-  const sunThrough = (amount) => `#include <lights_fragment_end>
+  /** Leaves let sunlight through, so the shaded side of a crown is green instead of black. glow: and shine against the sun. */
+  const sunThrough = (amount, leaf, glow) => `#include <lights_fragment_end>
     #ifdef SUN_COLOR
-      reflectedLight.indirectDiffuse += ${amount} * SUN_COLOR * BRDF_Lambert(diffuseColor.rgb);
+      ${glow ? `float against = max(0.0, -dot(normalize(vViewPosition), SUN_DIRECTION)), shaded = 1.0 - max(0.0, dot(normal, SUN_DIRECTION));
+      vec3 through = ${amount} + shaded * (0.16 + 0.7 * against * against) * vec3(1.05, 1.0, 0.5);` : `float through = ${amount};`}
+      reflectedLight.indirectDiffuse += ${leaf} * through * SUN_COLOR * BRDF_Lambert(diffuseColor.rgb);
     #endif`;
   const glsl = (hex) => { const c = new THREE.Color(hex); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; };
   /** A material and its shadow counterpart. The callbacks share their source text, so each needs its own cache key. */
@@ -457,8 +469,8 @@ function createMeshes(ctx, tiles, total) {
   near.mesh.castShadow = true; // not receiveShadow: barely visible on foliage, and a third of the cost of near trees
   near.mesh.customDepthMaterial = nearDepth;
   const far = lod('trees-far', farGeometry(THREE), farMaterial, total);
-  const close = !CLOSE ? [] : [LINDEN, BIRCH].map((sp) => {
-    const l = lod(`trees-close-${sp ? 'birch' : 'linden'}`, closeGeometry(THREE, sp), closeMaterial, 600);
+  const close = !CLOSE ? [] : [LINDEN, BIRCH, SPRUCE].map((sp) => {
+    const l = lod(`trees-close-${['linden', 'birch', 'spruce'][sp]}`, closeGeometry(THREE, sp), closeMaterial, 600);
     l.mesh.castShadow = true;
     l.mesh.customDepthMaterial = closeDepth;
     return l;
@@ -490,7 +502,7 @@ function createMeshes(ctx, tiles, total) {
       if (d < reach) for (let i = 0; i < t.n; i++) {
         const m = i * 16;
         const away = Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 13] + 5 - camera.position.y, t.mat[m + 14] - camera.position.z);
-        if (t.kind[i * 2] < SPRUCE && away < reach) around.push([away, t, i]);
+        if (away < reach) around.push([away, t, i]);
       }
       if (d >= NEAR) far.push(t, (low && thin.find(([m]) => d > m)?.[1]) || 1);
     }
@@ -520,6 +532,12 @@ float clump(vec3 p) {
   return smoothstep(0.55, 0.2, d) * (0.6 + 0.8 * h.x) - 0.6;
 }
 varying float vClose;
+/** Bark as a factor on its colour: ridges, or on birch dark dashes around a white stem that is cracked at the foot. */
+vec3 bark(vec3 p, bool birch) {
+  if (!birch) return vec3(0.98 + 0.5 * clump(p * vec3(17.0, 3.2, 17.0)));
+  float dash = smoothstep(0.1, 0.4, clump(p * vec3(4.0, 13.0, 4.0))), foot = smoothstep(1.3, 0.2, p.y + clump(p * vec3(9.0, 4.0, 9.0)));
+  return mix(vec3(1.0), vec3(0.08, 0.07, 0.066), max(0.8 * foot, 0.75 * dash));
+}
 /** 0..1 per leaf-sized piece of the tree; the close-up and near models show complementary pieces while they swap. */
 float piece(vec3 p) {
   vec3 h = fract(floor(p * 5.0 + 2.0 * clump(p * 3.0)) * vec3(0.1031, 0.1030, 0.0973));
@@ -527,7 +545,7 @@ float piece(vec3 p) {
   return fract((h.x + h.y) * h.z);
 }`;
 
-/** Detailed models of all three species in one geometry (metres), tagged by aSpecies; aCrown is 1 on foliage. */
+/** Detailed models of all three species in one geometry (metres), tagged by aSpecies; aCrown is 1 on foliage, -1 on birch bark, 0 on other bark. */
 function nearGeometry(THREE) {
   const pos = [], nor = [], col = [], species = [], leafy = [];
   const c = new THREE.Color(), v = new THREE.Vector3(), out = new THREE.Vector3();
@@ -543,10 +561,13 @@ function nearGeometry(THREE) {
       // Foliage: blend facet normals with outward ones, for soft shading that keeps some facets.
       if (crown) v.multiplyScalar(0.6).add(out.set(x, y - crown[2], z).normalize()).normalize();
       c.set(hex).multiplyScalar(crown ? crownShade(y, crown[0], crown[1]) : 0.9);
-      pos.push(x, y, z); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); species.push(sp); leafy.push(crown ? 1 : 0);
+      pos.push(x, y, z); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); species.push(sp); leafy.push(crown ? 1 : sp === BIRCH ? -1 : 0);
     }
   }
-  const trunk = (sp, r, h) => part(sp, new THREE.CylinderGeometry(r * 0.7, r, h, 6, 1, true).translate(0, h / 2, 0), BARK[sp], null);
+  const trunk = (sp, r, h) => {
+    part(sp, new THREE.CylinderGeometry(r * 0.7, r, h - 0.4, 6, 1, true).translate(0, h / 2 + 0.2, 0), BARK[sp], null);
+    part(sp, new THREE.CylinderGeometry(r, r * 1.4, 0.4, 6, 1, true).translate(0, 0.2, 0), BARK[sp], null); // flared foot
+  };
   function blob(sp, x, y, z, rx, ry, hex, crown, detail) {
     const g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
