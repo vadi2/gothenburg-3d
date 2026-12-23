@@ -87,3 +87,14 @@ struct Mats {
   uint16_t plinth() { return (*this)("granite", {.rough = .7f, .layer = layer("granite"), .scale = 2.f}); }
   uint16_t paving(const char* set, float metres) { return (*this)(std::string("paving ") + set, {.rough = .72f, .layer = layer(set), .scale = metres, .flags = F_WET | F_GROUND}); }
 };
+
+inline float SNOW = 0; // `--snow <m>`: how deep it lies on sills, ledges and garlands
+/// A ridge of snow from a to b, `half` wide to each side, rounded and uneven; `gaps` of it have slid off.
+inline void drift(Geo& g, Mats& M, V3 a, V3 b, V3 side, float half, float gaps, uint32_t seed) {
+  if (SNOW <= 0) return; Rng r(seed); const V3 along = b - a; const float L = std::sqrt(dot(along, along)); if (L < .05f) return;
+  const uint16_t m = M("snow", {.color = {.84f, .865f, .9f}, .rough = .9f, .spec = .25f}); const int N = std::max(2, int(L / .11f)), K = 5; std::vector<float> h(size_t(N) + 1); float now = r.in(.6f, 1.1f);
+  bool off = false; for (int i = 0; i <= N; i++) { now = std::clamp(now + r.in(-.22f, .22f), .45f, 1.25f); if (r() < (off ? .35f : gaps * .3f)) off = !off; h[size_t(i)] = i == 0 || i == N || off ? 0 : now; }
+  auto at = [&](int i, int k) { const float q = float(k) / K * 3.14159265f, t = float(i) / float(N), y = h[size_t(i)]; return a + along * t + side * (-cosf(q) * half * (y > 0 ? .8f + .2f * y : .5f)) + V3{0, SNOW * y * std::pow(std::max(sinf(q), 0.f), .6f), 0}; };
+  for (int i = 0; i < N; i++) { if (h[size_t(i)] == 0 && h[size_t(i) + 1] == 0) continue; for (int k = 0; k < K; k++) { V3 p[4] = {at(i, k), at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)}, n[4]; for (int j = 0; j < 4; j++) { const float q = float(k + (j == 1 || j == 2)) / K * 3.14159265f; n[j] = norm(side * -cosf(q) + V3{0, sinf(q) + .15f, 0}); }
+    const V3 c[3] = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}}; V3 p1[3] = {p[0], p[1], p[2]}, n1[3] = {n[0], n[1], n[2]}, p2[3] = {p[0], p[2], p[3]}, n2[3] = {n[0], n[2], n[3]}; g.tri(p1, n1, c, m); g.tri(p2, n2, c, m); } }
+}
