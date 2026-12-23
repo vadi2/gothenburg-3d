@@ -366,7 +366,7 @@ function surfaceMaterial(ctx) {
               diffuseColor.rgb *= mix(vec3(1.0), mix(burnt, vec3(0.86, 0.90, 0.98), joint * 0.8), (1.0 - smoothstep(0.02, 0.06, coarse)) * (1.0 - photoOn));
             }
             if (photoOn > 0.0 && coarse < 0.5) {
-              skin = photoPick(sort, at, ax, ay);
+              skin = sort == 5 ? photoFixed(sort, at, ax, ay) : photoPick(sort, at, ax, ay); // among boards nobody sees the repeat
               diffuseColor.rgb *= mix(vec3(1.0), skin.tint, photoOn);
               rough = clamp(rough * mix(1.0, skin.roughness * 1.18, photoOn), 0.08, 1.0);
             }
@@ -1308,9 +1308,9 @@ function shed(s, ring, height, wall) {
   const L = len / 2, W = Math.hypot(c[0] - b[0], c[1] - b[1]) / 2, H = height - 1.9, plinth = '#8b8880';
   s.photo([wall], 'wood-panel'); s.photo([plinth], 'concrete');
   const p = [[-L, -W], [L, -W], [L, W], [-L, W]], dark = shade(wall, 0.86);
-  s.prism(p, -1.2, H, wall, ROOF);
   s.windows(p, -1.2, 0.35, plinth, { step: 1e3, gap: 0, out: 0.1 });
   s.windows(p, 0.35, H, dark, { step: 0.5, gap: 0.42, out: 0.03 });
+  s.prism(p, -1.2, H, wall, ROOF);
   // Low gable roof with an overhang; the gable triangles are boarded too.
   const o = 0.7, y0 = H - 0.12, y1 = height;
   for (const d of [-1, 1]) {
