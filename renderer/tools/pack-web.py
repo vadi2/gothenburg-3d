@@ -49,8 +49,8 @@ out.mkdir(parents=True, exist_ok=True)
 for f in ['index.html', 'film.js']: shutil.copy(here / 'web' / f, out / f)
 for f in ['gbg-web.js', 'gbg-web.wasm']: shutil.copy(build / f, out / f)
 used = {}; (out / 'places').mkdir(exist_ok=True)
-for p, picture in {'harbour': 'sunset', 'avenyn': 'avenyn', 'haga': 'haga', 'valand': 'tram'}.items():
-    if (here / f'gallery/{picture}.webp').exists(): im = Image.open(here / f'gallery/{picture}.webp'); im.thumbnail((1280, 1280)); im.save(out / f'{p}.webp', quality=78)
+for p, picture in {'harbour': 'sunset', 'avenyn': 'fog', 'haga': 'haga', 'valand': 'tram'}.items():
+    im = Image.open(here / f'gallery/{picture}.webp'); im.thumbnail((1280, 1280)); im.save(out / f'{p}.webp', quality=78)
     shutil.copy(here / f'scenes/{p}-web.gscn', out / f'places/{p}.gscn'); used[p] = (here / f'scenes/{p}-web.layers').read_text().split()
     for f in ['shots', 'flight']: shutil.copy(here / f'scenes/{p}-{f}.txt', out / f'places/{p}-{f}.txt')
 (out / 'assets/textures').mkdir(parents=True, exist_ok=True); (out / 'assets/skies').mkdir(parents=True, exist_ok=True)
