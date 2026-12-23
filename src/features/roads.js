@@ -23,7 +23,7 @@ export default {
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
       cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), steel = new THREE.Color('#3a3530');
-    const bridges = [], later = []; // footpaths, once all streets are known
+    const bridges = [], ends = [], later = []; // footpaths, once all streets are known
 
     const onWalk = walkingArea(segments);
 
@@ -56,6 +56,7 @@ export default {
           }
           else roads.push({ xz: line, width: w, y: top, color, tips: s.e });
         }
+        if (top === ROAD_Y && color === asphalt && !isPath && !setts && !DRIVEWAYS.has(s.c)) ends.push([xz, w]);
         // no: closed to cars, see pipeline/street_access.py. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
         const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, no: s.no, top, drawn: lines };
         ctx.addRoad(seg);
@@ -68,6 +69,7 @@ export default {
     }
 
     for (const add of later) add();
+    for (const b of bends(ends)) roads.push({ ...b, y: ROAD_Y - 0.004, color: asphalt }); // just under the streets that meet there
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     for (const [name, items] of [['roads', roads], ['paths', paths], ['rails', rails]]) {
@@ -99,6 +101,30 @@ export default {
     ctx.stats.bridges = bridges.length;
   },
 };
+
+/**
+ * The map cuts streets into parts, and each is drawn with square ends. Where the next part goes on at an angle that leaves
+ * a wedge without asphalt on the outside of the bend: short ribbons [{ xz, width }] around such corners.
+ */
+function bends(streets) {
+  const nodes = new Map(), out = [];
+  for (const [p, width] of streets) for (const [a, b] of [[0, 2], [p.length - 2, p.length - 4]]) {
+    const l = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1]);
+    if (!l) continue;
+    const key = Math.round(p[a] * 10) * 1e6 + Math.round(p[a + 1] * 10), arm = { x: p[a], z: p[a + 1], ux: (p[b] - p[a]) / l, uz: (p[b + 1] - p[a + 1]) / l, width };
+    if (nodes.has(key)) nodes.get(key).push(arm); else nodes.set(key, [arm]);
+  }
+  for (const arms of nodes.values()) for (let i = 1; i < arms.length; i++) for (let j = 0; j < i; j++) {
+    const a = arms[i], b = arms[j], turn = Math.PI - Math.acos(Math.max(-1, Math.min(1, a.ux * b.ux + a.uz * b.uz)));
+    if (turn < 0.1 || turn > 1.8) continue;
+    const ox = -(a.ux + b.ux), oz = -(a.uz + b.uz); // outwards; another street that leaves that way covers the wedge
+    if (arms.some((c) => c !== a && c !== b && c.ux * ox + c.uz * oz > 0.3 * Math.hypot(ox, oz))) continue;
+    const width = Math.min(a.width, b.width), l = width / 2 * Math.tan(turn / 2) + 0.3, s = 0.05 / Math.hypot(b.ux - a.ux, b.uz - a.uz);
+    const mx = (b.ux - a.ux) * s, mz = (b.uz - a.uz) * s; // two half turns instead of one sharp corner
+    out.push({ xz: Float64Array.of(a.x + a.ux * l, a.z + a.uz * l, a.x - mx, a.z - mz, a.x + mx, a.z + mz, a.x + b.ux * l, a.z + b.uz * l), width });
+  }
+  return out;
+}
 
 /** A colour for every piece of a pedestrian street: its setts follow the street, or the square it crosses. */
 function laid(xz, squares, color, red = color.r) {
