@@ -21,7 +21,7 @@ const LEVELS = {
 };
 const STEP = 6;         // m the ground texture may move before it is drawn again
 const MAX_ABOVE = 14;   // m above the ground at which blades are too small to matter
-const GROUND = ['terrain', 'landuse', 'water', 'roads', 'paths', 'rails'];
+const GROUND = ['terrain', 'landuse', 'water', 'roads', 'paths', 'rails', 'tree-beds'];
 
 export default {
   name: 'terrain-grass',
@@ -37,7 +37,8 @@ export default {
     const white = new THREE.AmbientLight(0xffffff, Math.PI); // makes a Lambert material show its plain colour
     const collect = () => {
       const list = [white];
-      scene.traverse((o) => { if (GROUND.includes(o.name)) list.push(o); });
+      // With the group that sets when it is drawn, or the bare ground would paint over the parks.
+      scene.traverse((o) => { if (GROUND.includes(o.name)) list.push(o.parent.isGroup && o.parent.renderOrder ? o.parent : o); });
       above.children = list;
     };
     const eye = new THREE.OrthographicCamera(-VIEW / 2, VIEW / 2, VIEW / 2, -VIEW / 2, 1, 600);
