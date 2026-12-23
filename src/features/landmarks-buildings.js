@@ -18,17 +18,18 @@ import waterfrontPark from './landmarks/waterfront-park.js';
 import hillHarbour from './landmarks/hill-harbour.js';
 import canalLundby from './landmarks/canal-lundby.js';
 import torget from './landmarks/torget.js';
+import villaHisingen from './landmarks/villa-hisingen.js';
 import stampenLinne from './landmarks/stampen-linne.js';
 import museumSchool from './landmarks/museum-school.js';
 import hagaHarbour from './landmarks/haga-harbour.js';
 
-const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour];
+const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen];
 
 export default {
   name: 'landmarks-buildings',
   order: 9, // after terrain, before buildings: the extruded footprints we replace are taken out of the layer first
   async init(ctx) {
-    const { replace, site, group } = await createSites(ctx, 'landmarks-buildings', { closed: true, flood: 0.3 });
+    const { replace, site, group, noGrass } = await createSites(ctx, 'landmarks-buildings', { closed: true, flood: 0.3 });
     let triangles = 0;
     BUILDINGS.forEach((b, i) => {
       const ring = replace(...b.at, { reach: 150 });
@@ -45,6 +46,7 @@ export default {
       }, () => level);
       triangles += m.geometry.attributes.position.count / 3;
     });
+    noGrass();
     ctx.stats.landmarkBuildings = group.children.length;
     ctx.stats.landmarkBuildingsTriangles = triangles;
   },
