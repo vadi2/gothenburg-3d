@@ -7,7 +7,7 @@ import { edges, rect } from './facade.js';
 import { rustic, slope, strip } from './old-town.js';
 
 const metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), granite = (hex) => paint(hex, 'granite'), wood = (hex) => paint(hex, 'wood'), brick = (hex) => paint(hex, 'brick');
-const UP = [0, 1, 0], FOOT = granite('#a89d92'), GLASS = paint('#5d7079', 'glass');
+const UP = [0, 1, 0], FOOT = granite('#a89d92'), GLASS = paint('#5d7079', 'pane');
 
 export default [
   { name: 'Södra Allégatan/Husargatan', at: [-408, 860], origin: [-407.5, 868], heading: 175.8, door: [4.5, 15.5], build: olive },
@@ -110,7 +110,7 @@ function domed(p, f, drop) {
   for (const e of edges(bay)) if (e.n[0] * n[0] + e.n[1] * n[1] > 0.3) for (const y of [4.75, 7.9]) f.window(...at(e, e.len / 2), ...e.n, y, 1, 1.8, { ...o, fw: 0.12, lit: 0.7 });
   const [hx, hz] = hood(p, p.grow(bay, 0.32), EAVE + 0.14, [[1, 0], [0.99, 0.45], [0.92, 0.95], [0.77, 1.4], [0.55, 1.75], [0.3, 1.95]], ROOF);
   p.cyl(0.62, 0.72, 0.3, 8, ROOF, hx, EAVE + 2.2, hz); p.cyl(0.34, 0.34, 1, 8, C.dark, hx, EAVE + 2.8, hz); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; p.cyl(0.12, 0.12, 0.98, 6, TRIM, hx + Math.cos(a) * 0.47, EAVE + 2.8, hz + Math.sin(a) * 0.47); }
-  p.lathe([[0.78, 0], [0.74, 0.12], [0.42, 0.45], [0.26, 1.1], [0.1, 2.1], [0.02, 3]], 8, ROOF, hx, EAVE + 3.25, hz);
+  p.cyl(0.76, 0.6, 0.1, 8, TRIM, hx, EAVE + 3.22, hz); p.lathe([[0.78, 0], [0.74, 0.12], [0.42, 0.45], [0.26, 1.1], [0.1, 2.1], [0.02, 3]], 8, ROOF, hx, EAVE + 3.25, hz);
   // The dark red house beside it.
   const red = [[-3, -5.7], [14, -5.7], [14, 7], [-3, 7]], [rb, rs, rf] = edges(red), q = { frame: DTRIM, fw: 0.15, out: 0.07, bar: DSASH, bars: [1, 1], lit: 0.45 }, LOW = brick('#ab8d80');
   f.walls(red, -drop, 3.6, LOW); f.walls(red, 3.6, EAVE - 0.2, DARK); f.band(red, 3.5, 3.7, 0.1, DTRIM); f.band(red, EAVE - 0.45, EAVE - 0.2, 0.45, DTRIM); f.block(5.5, 7, 0, 1, 16.9, -drop, -0.25, 0.08, FOOT);
