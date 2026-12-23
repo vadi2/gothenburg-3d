@@ -1,6 +1,6 @@
 // Heavy extras for the Cinematic level: big textures, dense models, geometry that takes long to build.
 // They are fetched and built after the game is playable, one job at a time, so they never delay loading.
-// In Standard the jobs are dropped: nothing runs and nothing is downloaded.
+// In Standard nearly all jobs are dropped: nothing runs and nothing is downloaded.
 //
 //   ctx.later('cathedral', async ({ texture, model, add, pause }) => {
 //     const stone = await texture('cinematic/stone.webp', { srgb: true, repeat: true });
@@ -9,6 +9,8 @@
 //     await add(scene);        // drawn from now on
 //     simple.visible = false;  // the Standard version makes way only once its successor is there
 //   });
+//
+// A small extra that Standard needs too (core/materials.js) says so: ctx.later(name, job, { standard: true }).
 //
 // Always draw the Standard version first: a job starts seconds after the city appears, and may fail.
 // Files go in public/cinematic/. Textures: WebP or AVIF. Models: .glb, compressed with
@@ -91,8 +93,8 @@ export function createLater(ctx) {
   }
 
   return {
-    later(name, job) {
-      if (ctx.quality !== 'cinematic') return;
+    later(name, job, { standard = false } = {}) {
+      if (ctx.quality !== 'cinematic' && !standard) return;
       ctx.stats.later = stats;
       stats.waiting++;
       queue.push({ name, job });
