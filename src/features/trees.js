@@ -211,14 +211,15 @@ function* plant(mask, mapped, ctx, segments) {
     const ux = Math.sin(r.heading), uz = Math.cos(r.heading);
     return Math.abs(dx * ux + dz * uz) < r.halfLen + 1.5 && Math.abs(dx * uz - dz * ux) < r.halfDepth + 1.5;
   });
-  function add(x, z, sp, s, sunk = 0) {
+  function add(x, z, sp, s, sunk) { // sunk: a plant on a verge, m. Those keep apart by themselves, closer than the buckets can tell
     // Obstacles other features added (landmarks, ...) are not in the raster. Water is, holes included,
     // whereas its colliders would also rule out islands.
     const hit = ctx.blockedAt(x, z);
     if (hit && hit.kind !== 'water') return;
-    const t = { x, z, sp, s, sunk, a: rand() * Math.PI * 2, tint: rand() };
+    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() };
     if (inRack(x, z)) return; // after the draws, so a moved rack doesn't reshuffle every later tree
-    trees.push(t); taken.set(bucket(x, z), t);
+    trees.push(t);
+    if (sunk === undefined) taken.set(bucket(x, z), t);
   }
 
   /** May a mapped tree stand here? Close to walls and kerbs the raster is too coarse, so measure. */
@@ -289,7 +290,7 @@ function* plant(mask, mapped, ctx, segments) {
   }
   const before = trees.length;
   yield* plantVerges({
-    segments, ctx, noise, free: (x, z) => mask.at(x, z) < WOOD && !crowded(x, z, 1),
+    segments, ctx, noise, free: (x, z) => mask.at(x, z) < WOOD && !crowded(x, z, 1.5),
     add: (x, z, birch, size, sunk) => add(x, z, birch ? BIRCH : LINDEN, size, sunk),
   });
   ctx.stats.vergePlants = trees.length - before;

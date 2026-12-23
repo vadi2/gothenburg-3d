@@ -9,10 +9,20 @@ const FROM = 5.5, TO = 17;      // m from the edge of the asphalt: mown up to th
 const THICK = 0.53;             // of the noise (0..1): where a thicket begins
 /** How deep a bush stands, for a linden of size 1, m. Its crown is widest at 6.3 m. */
 const SUNK = 4.7;
+const APART = 1.4;              // m, at least, between two stems
 
 /** Calls add(x, z, birch, size, sunk) for each plant. free(x, z): nothing else is there. noise(u, v): smooth, 0..1. */
 export function* plantVerges({ segments, ctx, free, noise, add }) {
   const rand = rng(1967), highway = (s) => HIGHWAY.has(s.cls); // the year Tingstadstunneln was dug
+  const cells = new Map(), key = (x, z) => Math.floor(x / APART) * 65536 + Math.floor(z / APART);
+  const apart = (x, z) => {
+    for (let i = -APART; i <= APART; i += APART) for (let j = -APART; j <= APART; j += APART) {
+      const o = cells.get(key(x + i, z + j));
+      if (o && Math.hypot(o[0] - x, o[1] - z) < APART) return false;
+    }
+    return true;
+  };
+  const put = (x, z, ...how) => { cells.set(key(x, z), [x, z]); add(x, z, ...how); };
   let n = 0;
   for (const s of segments) {
     if (s.t !== 'road' || !HIGHWAY.has(s.c) || s.tu || s.br || (s.lv || 0) !== 0) continue;
@@ -27,18 +37,18 @@ export function* plantVerges({ segments, ctx, free, noise, add }) {
         const thick = noise(x / 23 + 90, z / 23 + 40) * 0.6 + noise(x / 85, z / 85 + 200) * 0.4 - THICK;
         if (thick < 0 || rand() > 0.35 + thick * 8) continue; // thinner towards the rim of a thicket
         const clear = (u, v) => {
-          if (!free(u, v)) return false;
+          if (!free(u, v) || !apart(u, v)) return false;
           const r = ctx.nearestRoad(u, v, 14, highway);
           return !r || r.dist > r.seg.width / 2 + FROM - 0.5;
         };
         if (!clear(x, z)) continue;
-        if (kind < 0.14) { add(x, z, true, 0.5 + size * 0.4, 0); continue; }
+        if (kind < 0.14) { put(x, z, true, 0.5 + size * 0.4, 0); continue; }
         // A bush seldom stands alone; the tallest are in the middle of a thicket.
         const tall = 0.3 + Math.min(0.2, thick * 1.5) + size * 0.12;
-        add(x, z, false, tall, tall * SUNK);
+        put(x, z, false, tall, tall * SUNK);
         for (let k = 0, a = kind * 40; k < 2; k++, a += 1.9 + size) {
           const d = tall * (3 + size), u = x + Math.cos(a) * d, v = z + Math.sin(a) * d, low = tall * (0.65 + 0.3 * rand());
-          if (clear(u, v)) add(u, v, false, low, low * SUNK);
+          if (clear(u, v)) put(u, v, false, low, low * SUNK);
         }
       }
       from += l;
