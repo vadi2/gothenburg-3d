@@ -33,8 +33,9 @@ import liseberg from './landmarks/liseberg.js';
 import chalmers from './landmarks/chalmers.js';
 import guldheden from './landmarks/guldheden.js';
 import nordstan from './landmarks/nordstan.js';
+import hisingsbron from './landmarks/hisingsbron.js';
 
-const BUILDINGS = [...oldTown, ...packhusplatsen, ...hagaEdge, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen, ...modernHalls, ...harlandaTerminal, ...schoolJarntorget, ...hagaCorners, ...chalmers, ...guldheden, ...nordstan, ...liseberg];
+const BUILDINGS = [...oldTown, ...packhusplatsen, ...hagaEdge, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen, ...modernHalls, ...harlandaTerminal, ...schoolJarntorget, ...hagaCorners, ...chalmers, ...guldheden, ...nordstan, ...hisingsbron, ...liseberg];
 
 export default {
   name: 'landmarks-buildings',
@@ -46,6 +47,7 @@ export default {
       const ring = replace(...b.at, { reach: 150, solid: !b.open, keep: b.keep });
       if (!ring) return; // the data changed: keep whatever stands there now
       for (const [x, z] of b.also ?? []) replace(x, z, { reach: 150 });
+      for (const [x, z] of b.gone ?? []) replace(x, z, { solid: false }); // pulled down since the map was drawn
       const [x, z] = b.origin, rot = (b.heading * Math.PI) / 180, [lx, lz] = b.door ?? [0, 0];
       const world = (a, c) => [x + a * Math.cos(rot) + c * Math.sin(rot), z - a * Math.sin(rot) + c * Math.cos(rot)];
       const level = ctx.heightAt(...world(lx, lz));
