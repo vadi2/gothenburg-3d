@@ -5,50 +5,122 @@
   {
    "name": "0-sunset",
    "scene": "harbour",
-   "piece": "",
-   "part": ""
+   "piece": "--to 107",
+   "part": "-a"
+  },
+  {
+   "name": "0-sunset",
+   "scene": "harbour",
+   "piece": "--from 108",
+   "part": "-b"
   },
   {
    "name": "1-harbour",
    "scene": "harbour",
-   "piece": "",
-   "part": ""
+   "piece": "--to 95",
+   "part": "-a"
+  },
+  {
+   "name": "1-harbour",
+   "scene": "harbour",
+   "piece": "--from 96",
+   "part": "-b"
   },
   {
    "name": "2-avenue",
    "scene": "avenyn-film",
-   "piece": "",
-   "part": ""
+   "piece": "--to 83",
+   "part": "-a"
+  },
+  {
+   "name": "2-avenue",
+   "scene": "avenyn-film",
+   "piece": "--from 84",
+   "part": "-b"
   },
   {
    "name": "3-headlights",
    "scene": "avenyn-film",
-   "piece": "",
-   "part": ""
+   "piece": "--to 63",
+   "part": "-a"
+  },
+  {
+   "name": "3-headlights",
+   "scene": "avenyn-film",
+   "piece": "--from 64",
+   "part": "-b"
   },
   {
    "name": "4-umbrella",
    "scene": "avenyn-film",
-   "piece": "",
-   "part": ""
+   "piece": "--to 95",
+   "part": "-a"
+  },
+  {
+   "name": "4-umbrella",
+   "scene": "avenyn-film",
+   "piece": "--from 96",
+   "part": "-b"
   },
   {
    "name": "5-crossing",
    "scene": "avenyn-film",
-   "piece": "",
-   "part": ""
+   "piece": "--to 83",
+   "part": "-a"
+  },
+  {
+   "name": "5-crossing",
+   "scene": "avenyn-film",
+   "piece": "--from 84",
+   "part": "-b"
   },
   {
    "name": "6-poseidon",
    "scene": "avenyn-film",
-   "piece": "",
-   "part": ""
+   "piece": "--to 83",
+   "part": "-a"
+  },
+  {
+   "name": "6-poseidon",
+   "scene": "avenyn-film",
+   "piece": "--from 84",
+   "part": "-b"
   },
   {
    "name": "7-city",
    "scene": "avenyn-film",
-   "piece": "",
-   "part": ""
+   "piece": "--to 95",
+   "part": "-a"
+  },
+  {
+   "name": "7-city",
+   "scene": "avenyn-film",
+   "piece": "--from 96",
+   "part": "-b"
+  },
+  {
+   "name": "8-haga",
+   "scene": "haga-film",
+   "piece": "--to 95",
+   "part": "-a"
+  },
+  {
+   "name": "8-haga",
+   "scene": "haga-film",
+   "piece": "--from 96",
+   "part": "-b"
+  },
+  {
+   "name": "9-hearts-haga",
+   "scene": "haga-film",
+   "piece": "--to 95",
+   "part": "-a"
+  },
+  {
+   "name": "9-hearts-haga",
+   "scene": "haga-film",
+   "piece": "--from 96",
+   "part": "-b"
   }
  ]
 }

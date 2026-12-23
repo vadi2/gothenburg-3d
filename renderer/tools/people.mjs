@@ -3,6 +3,7 @@
 // Which files it needs is in PEOPLE and CLIPS; tools/fetch-people.sh fetches just those. tools/people-textures.py does the pictures.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { WINTER, dress, tailor } from './winter.mjs';
 
 const [from, to = 'renderer/assets/people'] = process.argv.slice(2);
 // Name in the library, code of its textures, women's or men's clips, holds an umbrella.
@@ -43,8 +44,14 @@ PEOPLE.forEach(([path, kind, umbrella], n) => {
   // Corners that are the same are kept once.
   const seen = new Map(), first = [], index = new Uint32Array(count), key = (i) => ['position', 'normal', 'uv'].map((k) => { const a = g.attributes[k]; let s = part[i] + ''; for (let c = 0; c < a.itemSize; c++) s += ',' + a.getComponent(i, c).toFixed(4); return s; }).join();
   for (let i = 0; i < count; i++) { const k = key(i); let v = seen.get(k); if (v === undefined) { v = first.length; seen.set(k, v); first.push(i); } index[i] = v; }
-  const uv = new Float32Array(first.length * 2), parts = new Uint8Array(count / 3); first.forEach((i, v) => { uv[v * 2] = g.attributes.uv.getX(i); uv[v * 2 + 1] = g.attributes.uv.getY(i); }); for (let t = 0; t < parts.length; t++) parts[t] = part[t * 3];
-  const person = { name, code: names[0].split('_')[0], umbrella, vertices: first.length, triangles: parts.length, uv: put(uv), index: put(index), parts: put(Uint8Array.from({ length: (parts.length + 3) & ~3 }, (_, i) => parts[i] ?? 0)), poses: [] };
+  const parts = new Uint8Array(count / 3); for (let t = 0; t < parts.length; t++) parts[t] = part[t * 3];
+  // Winter clothes (winter.mjs): how much a corner follows certain bones decides what they cover.
+  const bones = mesh.skeleton.bones.map((b) => b.name), si = g.attributes.skinIndex, sw = g.attributes.skinWeight, known = new Map();
+  const share = (v, re) => { let a = known.get(re.source); if (!a) known.set(re.source, a = first.map((i) => { let w = 0; for (let k = 0; k < 4; k++) if (re.test(bones[si.getComponent(i, k)])) w += sw.getComponent(i, k); return w; })); return a[v]; };
+  const plan = tailor(WINTER[name], first.length, index, parts, share, (v) => new T.Vector3().fromBufferAttribute(g.attributes.position, first[v]).toArray(), (v) => [g.attributes.uv.getX(first[v]), g.attributes.uv.getY(first[v])]);
+  plan.head = first.map((i) => part[i] === 1);   // the skull; hair under a hat is left out
+  if (WINTER[name]?.hat) { const top = Math.max(...first.map((i) => part[i] === 1 ? g.attributes.position.getY(i) : -1e9)); for (let t = 0; t < parts.length; t++) if (parts[t] === 2 && [0, 1, 2].every((c) => g.attributes.position.getY(first[index[t * 3 + c]]) > top - 10)) plan.drop.add(t); }
+  const person = { name, code: names[0].split('_')[0], umbrella, poses: [] }; let sewn = 0;
   const mixer = new T.AnimationMixer(root), walk = CLIPS[kind].walk[n % 5], stand = CLIPS[kind].stand;
   const poses = [['walk', walk, 0.1], ['walk', walk, 0.4], ['walk', CLIPS[kind].walk[(n + 2) % 5], 0.75], umbrella ? ['stand', stand[n % 2], 0.4] : ['stand', stand[(n * 3 + 1) % 5], 0.45]];
   // A whole step cycle as well, for films: PHASES moments of the walk, on the spot but for the small ways the body runs ahead of its average.
@@ -69,10 +76,21 @@ PEOPLE.forEach(([path, kind, umbrella], n) => {
       mesh.applyBoneTransform(i, a).applyMatrix4(mesh.matrixWorld); mesh.applyBoneTransform(i, b).applyMatrix4(mesh.matrixWorld); b.sub(a).normalize();
       p.set([a.x / 100, a.y / 100, a.z / 100], v * 3); q.set(b.toArray(), v * 3); low = Math.min(low, a.y / 100);
     });
-    for (let v = 1; v < p.length; v += 3) { p[v] -= low; p[v + 1] += ran; } if (hold) { hold[1] -= low; hold[2] += ran; }
-    person.poses.push({ what, clip: name2, hold, position: put(p), normal: put(q) });
+    for (let v = 1; v < p.length; v += 3) p[v] -= low;
+    const on = dress(plan, first.length, (v) => [p[v * 3], p[v * 3 + 1], p[v * 3 + 2]], share, (b) => { const w = bone(b).getWorldPosition(new T.Vector3()).multiplyScalar(0.01).toArray(); w[1] -= low; return w; });
+    if (!person.poses.length) { // the first pose settles what is the same in all
+      const keep = [...parts.keys()].filter((t) => !plan.drop.has(t)), all = new Uint32Array((keep.length + on.faces.length) * 3), kind = new Uint8Array((keep.length + on.faces.length + 3) & ~3), U = new Float32Array((first.length + on.p.length) * 2);
+      keep.forEach((t, k) => { kind[k] = parts[t]; for (let c = 0; c < 3; c++) all[k * 3 + c] = index[t * 3 + c]; }); on.faces.forEach((f, k) => { kind[keep.length + k] = f[3]; for (let c = 0; c < 3; c++) all[(keep.length + k) * 3 + c] = first.length + f[c]; });
+      first.forEach((i, v) => { U[v * 2] = g.attributes.uv.getX(i); U[v * 2 + 1] = g.attributes.uv.getY(i); }); U.set(on.uv.flat(), first.length * 2); sewn = on.p.length;
+      Object.assign(person, { vertices: first.length + sewn, triangles: keep.length + on.faces.length, uv: put(U), index: put(all), parts: put(kind) });
+    }
+    if (on.p.length !== sewn) throw new Error(`${name}: the clothes change shape in ${name2}`);
+    const P = new Float32Array(person.vertices * 3), Q = new Float32Array(person.vertices * 3); P.set(p); P.set(on.p.flat(), p.length); Q.set(q); Q.set(on.n.flat(), q.length);
+    for (let v = 2; v < P.length; v += 3) P[v] += ran; if (hold) { hold[1] -= low; hold[2] += ran; }
+    if (P.some(Number.isNaN) || Q.some(Number.isNaN)) throw new Error(`${name}: not a number in ${name2}`);
+    person.poses.push({ what, clip: name2, hold, position: put(P), normal: put(Q) });
   }
-  list.push(person); console.log(`${name}: ${first.length} vertices, ${parts.length} triangles, ${person.poses.length} poses`);
+  list.push(person); console.log(`${name}: ${person.vertices} vertices, ${person.triangles} triangles, ${person.poses.length} poses`);
 });
 mkdirSync(to, { recursive: true }); writeFileSync(`${to}/people.bin`, Buffer.concat(bin)); writeFileSync(`${to}/people.json`, JSON.stringify(list));
 console.log(`${(at / 1e6).toFixed(0)} MB`);
