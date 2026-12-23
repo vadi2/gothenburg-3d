@@ -78,6 +78,7 @@
 - Room photos can show real names. `shopPhoto` darkens the one that was found; look at a photo at full size before adding it.
 - Snow: `snow 0..1` lies (`settle` in `pathtrace.wgsl`: whatever is level and has open sky above it), `flakes 80` falls, `trod x,z,dx,dz,half width` is where
   people have walked. Those work with every scene. `gbg-compile --snow <m>` also builds ridges on sills, ledges and garlands (`drift` in `geo.h`).
+- A list of viewpoints (`shots/<place>.txt`) needs all settings on every line; only camera paths know `all`. Without them the viewer opens at 0,0.
 - Footprints (`tracks` in `pathtrace.wgsl`) cross every surface marked `F_GROUND` under untrodden snow; they fade out where a pixel is wider than 5 cm.
 - Lamps for a floodlit statue belong inside its basin, for a wall 12 m before it and close to the ground: from further off they shine into the picture.
 - Bronze has no photographed layer with streaks: with `rust` on it Poseidon looked carved from driftwood.
