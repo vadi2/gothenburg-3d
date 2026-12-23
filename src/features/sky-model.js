@@ -22,10 +22,10 @@ const KEYS = [
   { e: -16, zenith: '#070d1e', horizon: '#1a2740', glow: '#24324a', light: '#b4c3e0', lightI: 1.1, sky: '#7d8cad', ground: '#454853', hemiI: 1.6, glowI: 0.2 },
   { e: -8,  zenith: '#111f42', horizon: '#3a4a6c', glow: '#8a6a72', light: '#b4c3e0', lightI: 0.7, sky: '#8b98b8', ground: '#54555f', hemiI: 2.0, glowI: 0.6 },
   { e: -4,  zenith: '#22396a', horizon: '#6f7a98', glow: '#d98b66', light: '#ff9a62', lightI: 0, sky: '#a3abc4', ground: '#6b6668', hemiI: 2.5, glowI: 0.95 },
-  { e: 1,   zenith: '#3b629b', horizon: '#b3a9b0', glow: '#ffab6b', light: '#ff9050', lightI: 1.0, sky: '#bdc2d2', ground: '#857a72', hemiI: 2.6, glowI: 1 },
-  { e: 8,   zenith: '#4a7fbd', horizon: '#cfc6bd', glow: '#ffd092', light: '#ffb878', lightI: 3.4, sky: '#c6d0e4', ground: '#9c8672', hemiI: 2.7, glowI: 0.95 },
-  { e: 18,  zenith: '#4785c6', horizon: '#c3d1d9', glow: '#ffe6ba', light: '#ffdcb0', lightI: 3.2, sky: '#c9daf1', ground: '#907f6d', hemiI: 2.2, glowI: 0.6 },
-  { e: 40,  zenith: '#3f80c6', horizon: '#bdd3e4', glow: '#eef3f0', light: '#fff1dc', lightI: 3.0, sky: '#d0e2fa', ground: '#7c6d5e', hemiI: 1.7, glowI: 0.35 },
+  { e: 1,   zenith: '#4a6890', horizon: '#b9b0b0', glow: '#fbb27c', light: '#ff9050', lightI: 1.4, sky: '#bdc2d2', ground: '#857a72', hemiI: 2.2, glowI: 1 },
+  { e: 8,   zenith: '#5d84ae', horizon: '#d3ccc3', glow: '#fbd6a4', light: '#ffb878', lightI: 4.6, sky: '#c9d1e0', ground: '#9c8672', hemiI: 2.05, glowI: 0.95 },
+  { e: 18,  zenith: '#5b88b8', horizon: '#c8d3d9', glow: '#fbe7c6', light: '#ffdcb0', lightI: 4.2, sky: '#ccdaec', ground: '#907f6d', hemiI: 1.75, glowI: 0.6 },
+  { e: 40,  zenith: '#4f80b6', horizon: '#c3d4e1', glow: '#eef3f0', light: '#fff1dc', lightI: 3.7, sky: '#d3e1f4', ground: '#7c6d5e', hemiI: 1.5, glowI: 0.35 },
 ];
 const COLOURS = ['zenith', 'horizon', 'glow', 'light', 'sky', 'ground'];
 const NUMBERS = ['lightI', 'hemiI', 'glowI'];

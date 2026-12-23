@@ -43,6 +43,36 @@ try {
     await street.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,bridges,passages,canopies,posts,furniture,street-details,catenary,bike-share`);
     const KINDS = ['lamp', 'bench', 'bin', 'postbox', 'bollard', 'rack', 'bike', 'sign', 'signal', 'stop', 'shelter', 'mast', 'dock'];
     await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 });
+    // Things right in front of the lens are there or gone, not half there as grain: walk up to a road sign, stopping at every 2 cm.
+    const lens = await street.evaluate(() => {
+      const { ctx, player: p } = window.__game, { renderer, scene, camera: cam } = ctx, N = 16;
+      renderer.setAnimationLoop(null);
+      ctx.mode = 'ride';
+      const sign = ctx.posts.find((l) => l.kind === 'sign').items.find((s) => !ctx.blockedAt(s.x + Math.sin(s.rot) * 5, s.z + Math.cos(s.rot) * 5) && Math.abs(ctx.heightAt(s.x + Math.sin(s.rot) * 3, s.z + Math.cos(s.rot) * 3) - ctx.heightAt(s.x, s.z)) < 0.1);
+      const y = ctx.heightAt(sign.x, sign.z) + 2.45, sx = Math.sin(sign.rot), sz = Math.cos(sign.rot);
+      const flat = Object.assign(document.createElement('canvas'), { width: N, height: N }).getContext('2d', { willReadFrequently: true });
+      const middle = () => { // the middle of the picture: only the sign's face
+        renderer.render(scene, cam);
+        const c = renderer.domElement;
+        flat.drawImage(c, (c.width - N) / 2, (c.height - N) / 2, N, N, 0, 0, N, N);
+        return flat.getImageData(0, 0, N, N).data;
+      };
+      p.spawn(sign.x + sx * 6, sign.z + sz * 6, sign.rot); p.autopilot = { throttle: 0, steer: 0 };
+      for (let n = 0; n < 90; n++) ctx._update(1 / 60);
+      const meshes = []; scene.traverse((o) => { if (o.isInstancedMesh) meshes.push(o); });
+      const res = { there: 0, gone: 0, half: 0 };
+      for (let d = 2.4; d < 4.6; d += 0.02) {
+        cam.position.set(sign.x + sx * d, y, sign.z + sz * d); cam.lookAt(sign.x, y, sign.z); cam.updateMatrixWorld();
+        const a = middle(), shown = meshes.map((m) => m.visible);
+        for (const m of meshes) m.visible = false;
+        const b = middle();
+        meshes.forEach((m, i) => { m.visible = shown[i]; });
+        let differ = 0;
+        for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > 8) differ++;
+        res[differ > 0.9 * N * N ? 'there' : differ < 0.1 * N * N ? 'gone' : 'half']++;
+      }
+      return res;
+    });
     const result = await street.evaluate((kinds) => {
       const { ctx, player: p } = window.__game, res = {};
       ctx.renderer.setAnimationLoop(null);
@@ -209,7 +239,7 @@ try {
       return res;
     });
     await street.close();
-    return { posts: result, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed };
+    return { lens, posts: result, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed };
   })();
   streetRides.catch(() => {}); // reported where it is awaited
   const m = await page.evaluate(() => {
@@ -326,7 +356,7 @@ try {
     return out;
   });
   m.handover = handover;
-  const { posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed } = await streetRides;
+  const { lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed } = await streetRides;
   console.log(JSON.stringify(m));
   const near = (v, want, tol) => Math.abs(v - want) <= tol;
   check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
@@ -361,6 +391,7 @@ try {
   check('starts on the right-hand side', sides.n > 40 && sides.right >= sides.n * 0.85 && sides.left + sides.against <= sides.n * 0.03, JSON.stringify(sides));
   check('back to the street keeps your direction', sides.turned === 0, `turned round ${sides.turned} of ${sides.n} times`);
   check('the rider is in view with a wall right behind', backed.n > 30 && backed.unseen === 0, `out of the picture in ${backed.unseen} of ${backed.n}`);
+  check('a sign close to a still camera is there or gone, not grainy', lens.there > 20 && lens.gone > 20 && lens.half <= 3, `there at ${lens.there} distances, gone at ${lens.gone}, half there at ${lens.half}`);
   check('the camera stays below the ceiling in gateways', gateways.rides > 40 && gateways.above === 0, `${gateways.above} of ${gateways.rides} rides went above it`);
   check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
   check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
