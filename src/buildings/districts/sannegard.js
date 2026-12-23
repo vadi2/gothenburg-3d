@@ -23,7 +23,7 @@ export const LOOKS = {
   quayPlain: plaster('#dfdfdb', { balcony: rails(RIBBED) }),
   quayPearl: plaster('#d4d8cb', { set: [2.9, 1.8, '#d4d8cb'] }),
   quayGreen: plaster('#7d9f8f', { cap: '#6b8a7b', balcony: rails('#8fae9f'), tower: { ring: [-2420.2, 98.3, -2414.9, 111.2, -2424.6, 115.2, -2429.9, 102.4], h: 22, ground: 1, wall: '#7d9f8f', cap: '#6b8a7b' } }),
-  quayHipped: plaster('#cccfbe', { roof: 'hipped', sheet: '#3b484c', cap: '#cccfbe', foot: [0.3, '#a5a296'] }),
+  quayHipped: plaster('#cccfbe', { roof: 'hipped', sheet: '#474a4b', cap: '#cccfbe', foot: [0.3, '#a5a296'] }),
   quayBlack: plaster('#4f535c', { brick: 1, cap: '#3a3e45', deck: DARK }),
   headTower: plaster('#e3dab6', { cap: '#dedcd2', balcony: rails('#dfe4e2') }),
   eastWhite: plaster(['#dbdcd9', '#c6c9c8', '#dfdeda'], { set: [2.9, 2, '#c6c9c8'], cap: '#555c60', deck: DARK }),
