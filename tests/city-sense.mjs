@@ -22,6 +22,7 @@ const LIMITS = {
   'low bridge over a street': 12, 'street without a surface': 2, // decks a little wider than drawn
   'track without rails': 0, 'street under the ground': 1, // a bridge end
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
+  'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 132, // narrow streets without a pavement
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
@@ -116,9 +117,9 @@ try {
     const isStreet = (s) => streets.has(s.cls) && !s.bridge;
     const onStreet = (x, z, inset) => { const q = ctx.nearestRoad(x, z, 8, isStreet); return !!q && q.dist < q.seg.width / 2 - inset; };
     /** What a point is well inside of: not merely touching a wall. */
-    const inside = (x, z, r) => {
+    const inside = (x, z, r, own = null) => { // own: the shop whose own terrace may be there
       let hit = null;
-      for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const c = ctx.blockedAt(x + a, z + b); if (!c) return null; hit ??= c.kind; }
+      for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const c = ctx.blockedAt(x + a, z + b); if (!c || (own && c.kind === 'terrace' && c.data === own)) return null; hit ??= c.kind; }
       return hit;
     };
     // Tracks, by the 10 m cells they run through.
@@ -171,6 +172,7 @@ try {
         const { x, z } = item, hit = inside(x, z, 0.3);
         if (hit === 'building') list.push([`${kind} inside a building`, x, z]);
         else if (hit === 'water') list.push([`${kind} in the water`, x, z]);
+        else if (hit === 'terrace') list.push(['thing inside a terrace', x, z, kind]);
         if (item.kerb) { // parked along a street: both ends right at its kerb, so that there is room to pass and it blocks no other street
           for (const e of [-2, 2]) {
             const q = ctx.nearestRoad(x + Math.sin(item.rot) * e, z + Math.cos(item.rot) * e, 8, isStreet), inset = q ? q.seg.width / 2 - q.dist : 0;
@@ -183,8 +185,14 @@ try {
     masts.forEach((m, i) => { if (masts.some((o, j) => j < i && Math.hypot(o.x - m.x, o.z - m.z) < 2)) list.push(['masts side by side', m.x, m.z]); });
     for (const s of ctx.shops) {
       const at = (d) => [s.x + s.nx * d, s.z + s.nz * d], up = s.y - ctx.heightAt(...at(0.6));
-      if (inside(...at(1), 0.1) || inside(...at(1.8), 0.1)) list.push(['shop facing a wall', s.x, s.z, s.type]);
+      if (inside(...at(1), 0.1, s) || inside(...at(1.8), 0.1, s)) list.push(['shop facing a wall', s.x, s.z, s.type]);
       if (up > 1 || up < -0.6) list.push(['shop floating or buried', s.x, s.z, `${up.toFixed(1)} m`]);
+      if (s.terrace) { // the whole edge of the deck stays clear of streets, and of the line people walk along
+        const line = (u, d) => [s.x + s.nz * u + s.nx * d, s.z - s.nx * u + s.nz * d];
+        const edge = [-0.5, -0.25, 0, 0.25, 0.5].map((u) => line(u * s.w, s.terrace.depth));
+        if (edge.some(([x, z]) => onStreet(x, z, 0) || ctx.nearestRoad(x, z, 1.2, (g) => g.level >= 0))) list.push(['terrace in the way', s.x, s.z, s.type]);
+        if (edge.some(([x, z]) => ctx.blockedAt(x, z)?.kind === 'building')) list.push(['terrace into a wall', s.x, s.z, s.type]);
+      }
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
     }
     ctx.placing = false;
