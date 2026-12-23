@@ -21,6 +21,7 @@ import {
   rowOfLights, dormer, stackTop, cornerTower,
   roofPlanes,
 } from './roofs.js';
+import { dress } from './districts/dressing.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, floorBands, stands } from './attached.js';
 import { partyWalls, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
 import { houseDoors, shedDoors, blankBays, doorBay, freeBay, gateSurround } from './openings.js';
@@ -294,6 +295,7 @@ export const extruder = {
           }
           t.setCorners(false, false);
           if (parts) t.setColor(col);
+          if (look?.dress && !ri && !blind) dress(t, look.dress, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, seed, col, cap });
           if (blind) { col.set(look.walls[Math.floor(j * look.walls.length)]); t.setColor(col); }
           if (fire) { col.copy(own); t.setColor(col); }
           if (gates.length && !mh && (style >= LANDSHOVDING && style <= WOOD || style === CHURCH)) {

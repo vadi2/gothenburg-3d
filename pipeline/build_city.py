@@ -52,6 +52,18 @@ def rings(poly):
         return None
     return [dm(ext)] + [dm(list(r.coords)[:-1]) for r in poly.interiors if len(r.coords) > 3]
 
+
+def rough_shore(area):
+    """At Röda Sten only the ground round the art hall is paved: west of it lies gravel down to a shore of rough stones."""
+    if area["c"] != "plaza":
+        return area
+    shell, *holes = [list(zip(r[::2], r[1::2])) for r in area["r"]]
+    if min(x for x, _ in shell) > -39600 or not -20800 < min(y for _, y in shell) < -19000:
+        return area
+    left = max(polys(Polygon(shell, holes).intersection(box(-39050, -30000, 0, 0))), key=lambda p: p.area)
+    return {**area, "r": [[round(c) for p in list(r.coords)[:-1] for c in p] for r in [left.exterior, *left.interiors]]}
+
+
 def polys(g):
     if g.geom_type == "Polygon":
         return [g]
@@ -292,6 +304,7 @@ def main(raw, out):
             rg = rings(p)
             if rg:
                 landuse.append({"r": rg, "c": r.get("class")})
+    landuse = [rough_shore(l) for l in landuse]
     write(out / "landuse.json", {"landuse": landuse})
 
     # ---------------- point furniture: street lamps, benches, bike rental, stops...
