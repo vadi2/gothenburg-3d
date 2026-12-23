@@ -158,7 +158,11 @@ function createPlacer(ctx, points, segments) {
     for (const s of spots) {
       if (s.cost >= bestCost) break;
       if (ctx.blockedAt(s.x, s.z)) continue;
-      s.total = s.cost + Math.max(0, s.cost - TREE_FREE) + clutter(s) + (s.cost < bestCost ? onPath(s, paths) + 100 * Math.max(0, lie(s).rise - 0.08) : 0);
+      // Cheapest checks first; most spots are out before the ground under them is measured.
+      s.total = s.cost + Math.max(0, s.cost - TREE_FREE);
+      if (s.total < bestCost) s.total += clutter(s);
+      if (s.total < bestCost) s.total += onPath(s, paths);
+      if (s.total < bestCost) s.total += 100 * Math.max(0, lie(s).rise - 0.08);
       if (s.total < bestCost && isClear(s, roads) && canLeave(s.street)) { best = s; bestCost = s.total; }
     }
     return best;
@@ -201,7 +205,8 @@ function createPlacer(ctx, points, segments) {
     const touches = (p, r) => at.some(([x, z]) => within(x, z, p.xz, r));
     let cost = 0;
     for (const p of paths) {
-      if (!touches(p, p.width / 2 + HALF_DEPTH + 0.2)) continue;
+      const r = p.width / 2 + HALF_DEPTH + 0.2;
+      if (!within(s.x, s.z, p.xz, r + HALF_LEN) || !touches(p, r)) continue; // most are nowhere near
       cost = Math.max(cost, p.bridge ? 60 : touches(p, HALF_DEPTH + 0.4) ? 40 : 6); // bridge decks are raised
     }
     return cost;
