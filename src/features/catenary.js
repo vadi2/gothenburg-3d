@@ -427,7 +427,7 @@ async function build(ctx) {
  * Wires as camera-facing strips with a real thickness. Far away they stay one pixel wide and fade
  * instead, so they neither shimmer nor turn into black bars.
  */
-function wireMaterial({ THREE, renderer, camera }) {
+export function wireMaterial({ THREE, renderer, camera }) {
   const pixel = { value: 0.002 }; // size of one pixel at 1 m distance
   const material = new THREE.MeshBasicMaterial({ color: '#23262a', transparent: true, depthWrite: false, side: THREE.DoubleSide });
   material.onBeforeCompile = (sh) => {
