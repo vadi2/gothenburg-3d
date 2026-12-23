@@ -39,7 +39,7 @@ export default {
       mesh.material = mat;
     };
 
-    surface('roads', 'diffuseColor.rgb *= vec3(1.9, 1.68, 1.38) * asphalt();');
+    surface('roads', 'if (vColor.r > 0.3) diffuseColor.rgb = driveway(diffuseColor.rgb); else diffuseColor.rgb *= vec3(1.9, 1.68, 1.38) * asphalt(1.0);');
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
     surface('paths', 'if (vColor.r > 0.44) diffuseColor.rgb *= laid(diffuseColor.rgb); else diffuseColor.rgb = footpath(diffuseColor.rgb);');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
@@ -65,14 +65,15 @@ const COMMON = /* glsl */`
   varying vec2 vStreet; uniform sampler2D pattern, bumps, noise;
   vec2 slope = vec2(0.0);
   float rough = 0.95; // used in Cinematic only
-  float asphalt() {
+  float asphalt(float cracked) {
     vec4 far = textureLod(noise, vStreet * 0.0016, 0.0), close = textureLod(noise, vStreet * 0.0081, 0.0);
     vec2 one = vStreet * 0.4167, two = mat2(0.8, 0.6, -0.6, 0.8) * vStreet * 0.25 + 0.2 * close.zw;
     vec4 a = texture2D(pattern, one), b = texture2D(pattern, two);
     slope = texture2D(bumps, one).rg * 0.5 - 0.25;
     rough = 0.92 - 0.3 * a.r;
     // Fine cracks where the asphalt is oldest, which is also where it has gone pale.
-    float cracks = b.a * smoothstep(0.5, 0.75, far.x * 0.6 + close.x * 0.4) * smoothstep(0.35, 0.65, close.y);
+    float cracks = cracked * b.a * smoothstep(0.5, 0.75, far.x * 0.6 + close.x * 0.4) * smoothstep(0.35, 0.65, close.y);
+    if (cracks > 0.0) cracks *= smoothstep(0.42, 0.62, textureLod(noise, vStreet * 0.047, 0.0).z); // open ends, not a net
     return (0.45 + 1.1 * mix(a.r, b.r, smoothstep(0.3, 0.7, close.x))) * (0.6 + 0.42 * far.x + 0.38 * close.x) * (1.0 - 0.5 * cracks);
   }
   // Paving on a square or a street: which of the two and its direction are packed into the blue of the colour (see
@@ -101,16 +102,32 @@ const COMMON = /* glsl */`
     }
     return tone * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
   }
-  // Footpaths: the colour holds direction, centre line, width and kind (see footpathColor in geo.js).
-  vec3 footpath(vec3 code) {
+  // Footpaths and driveways: the colour holds direction, centre line, width and kind (see footpathColor in geo.js).
+  // x = metres from the centre line, y = metres along it.
+  void ribbon(vec3 code, out float x, out float y, out float hw, out float kind) {
     float t = floor((code.g - 0.33) / 0.03 * 4096.0 + 0.5) / 4096.0 * 3.14159265;
-    float kind = floor((code.b - 0.2) / 0.03 + 0.01), hw = (code.b - 0.2 - 0.03 * kind) * 100.0;
-    vec2 dir = vec2(cos(t), sin(t)), px = fwidth(vStreet);
-    float x = mod(dot(vStreet, vec2(-dir.y, dir.x)) - (code.r - 0.36) * 1600.0 + 32.0, 64.0) - 32.0, y = dot(vStreet, dir);
+    vec2 dir = vec2(cos(t), sin(t));
+    kind = floor((code.b - 0.2) / 0.03 + 0.01); hw = (code.b - 0.2 - 0.03 * kind) * 100.0;
+    x = mod(dot(vStreet, vec2(-dir.y, dir.x)) - (code.r - 0.36) * 1600.0 + 32.0, 64.0) - 32.0; y = dot(vStreet, dir);
+  }
+  // Driveways and service roads have no kerb: asphalt that wears off at the sides, with two wheel tracks.
+  vec3 driveway(vec3 code) {
+    float x, y, hw, kind; ribbon(code, x, y, hw, kind);
+    float edge = hw - abs(x), tone = asphalt(1.0);
+    float ragged = 0.2 * textureLod(noise, vStreet * 0.021, 0.0).y + 0.16 * texture2D(noise, vStreet * 0.13).x + 0.14 * texture2D(noise, vStreet * 0.55).y;
+    vec3 c = vec3(0.133, 0.128, 0.12) * tone * (1.0 - 0.14 * (1.0 - smoothstep(0.1, 0.5, abs(abs(x) - 0.75))));
+    if (kind > 0.5) return c * mix(0.68, 1.0, smoothstep(0.0, 0.3, edge + 0.25 - ragged)); // dirt where it meets a yard
+    float rim = edge - ragged + 0.08;
+    if (rim < 0.0) discard;
+    return mix(vec3(0.17, 0.155, 0.09) * (0.45 + 0.6 * tone), c, smoothstep(0.05, 0.3, rim)); // grit and moss
+  }
+  vec3 footpath(vec3 code) {
+    float x, y, hw, kind; ribbon(code, x, y, hw, kind);
+    vec2 px = fwidth(vStreet);
     float edge = hw - abs(x), soft = 0.5 * (px.x + px.y) + 0.003;
     vec4 blotch = textureLod(noise, vStreet * 0.021, 0.0), fine = texture2D(noise, vStreet * 0.13), tufts = texture2D(noise, vStreet * 0.55);
     if (kind < 0.5) { // gravel, trodden pale in the middle; soil and grass creep in from the sides
-      float grain = asphalt(), rim = edge - 0.36 * blotch.y - 0.2 * fine.x - 0.22 * tufts.y + 0.14;
+      float grain = asphalt(0.0), rim = edge - 0.36 * blotch.y - 0.2 * fine.x - 0.22 * tufts.y + 0.14;
       if (rim < 0.0) discard;
       vec3 c = mix(vec3(0.27, 0.225, 0.165), vec3(0.4, 0.345, 0.265), smoothstep(0.0, 0.9, edge - 0.5 * blotch.x)) * (0.3 + 0.75 * grain);
       return mix(vec3(0.15, 0.17, 0.065) * (0.5 + 0.6 * grain), c, smoothstep(0.0, 0.3, rim + 0.1 * tufts.x - 0.03));

@@ -11,11 +11,11 @@ export const C = {
 };
 
 // Surface pattern per palette colour, drawn in the fragment shader (0 = plain): brick courses, stone blocks,
-// clay tiles, slate, seamed copper, plaster, planks, patinated bronze, roofing felt. From 9 up they only matter at night:
+// clay tiles, slate, seamed copper, plaster, planks, patinated bronze, roofing felt, slabs. From 9 up they only matter at night:
 // lit windows, the wheel's running lights, lit water, gilding. 11 and 13 also move: ripples and falling water.
 export const KIND = {
   yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
-  roofing: 18, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
+  roofing: 18, paving: 19, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour. */
@@ -66,7 +66,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
       const above = [], below = []; // outline of the body under the treads: [distance, height]
       for (let i = 0; i < 45 && y > low(d + run) + 0.04; i++) {
         const foot = low(d + run) - 0.6, mid = d + run / 2;
-        parts.add(new THREE.BoxGeometry(w + 0.05, RISE, run + 0.03), i % 2 ? TREAD_PALE : C.step, new THREE.Matrix4().makeRotationY(turn).setPosition(sx + nx * mid, y - RISE / 2, sz + nz * mid)); // stone tread with a nosing
+        parts.add(new THREE.BoxGeometry(w + 0.05, RISE, run + 0.03), i % 2 ? TREAD_PALE : i || run < 0.9 ? C.step : PAVING, new THREE.Matrix4().makeRotationY(turn).setPosition(sx + nx * mid, y - RISE / 2, sz + nz * mid)); // stone tread with a nosing
         above.push(new THREE.Vector2(d, y - RISE), new THREE.Vector2(d + run, y - RISE)); below.unshift(new THREE.Vector2(d + run, Math.min(foot, y - RISE - 0.05)), new THREE.Vector2(d, Math.min(foot, y - RISE - 0.05)));
         d += run; run = TREAD; y -= RISE;
       }
@@ -234,6 +234,15 @@ vec3 surface(vec3 c) {
   }
   if (k == 7) return c * (1.0 - 0.4 * sLine(p.x, 0.22, 0.03, px.x));
   if (k == 8 || k == 16) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
+  if (k == 19) { // stone floors: slabs in rows of two widths, each its own shade, some long since replaced; plain on the edges
+    c *= 0.93 + 0.14 * sNoise(p * 3.0 + 7.0);
+    if (vWall > 0.1) return c;
+    float pair = mod(p.y, 1.5), low = step(pair, 0.65), row = floor(p.y / 1.5) * 2.0 + low, x = p.x + 1.7 * sHash(vec2(row + 60.0, 3.0));
+    float one = sHash(vec2(floor(x / 1.15) + 80.0, row + 60.0)), fade = 1.0 - smoothstep(0.15, 0.5, px.y);
+    float across = min(min(pair, abs(pair - 0.65)), 1.5 - pair), seam = clamp(0.5 - (across - 0.012) / px.y, 0.0, 1.0) * fade;
+    c *= 1.0 + fade * (0.26 * (one - 0.5) - 0.12 * step(0.9, one));
+    return c * (1.0 - 0.5 * max(seam, sLine(x, 1.15, 0.024, px.x) * fade));
+  }
   if (k == 18) { // roofing felt: rolls a metre wide with tarred laps, patched here and there, pale where puddles have dried
     float roll = floor(p.x), y = p.y + 8.0 * sHash(vec2(roll + 200.0, 5.0));
     float sheet = sHash(vec2(roll + 200.0, floor(y / 8.0) + 90.0)), pool = sNoise(p * 0.16 + 70.0) * 0.7 + 0.3 * sNoise(p * 0.9 + 30.0);
@@ -257,7 +266,7 @@ vec2 surfaceFinish(inout vec3 c) {
   if (k == 11) return vec2(0.12, 0.0);
   if (k == 7 || k == 10) return vec2(0.55 * wet, 0.0);
   if (k == 3 || k == 4) return vec2(0.8 * wet, 0.0);
-  if (k == 2 || k == 8) return vec2(0.88 * wet, 0.0);
+  if (k == 2 || k == 8 || k == 19) return vec2(0.88 * wet, 0.0);
   return vec2(k == 0 ? 0.7 : 1.0, 0.0);
 }
 // Water mirrors the sky more the lower you look. In rain stone darkens, and level stone shines.
@@ -310,11 +319,11 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 11) return vec3(0.03, 0.22, 0.27);
   if (k == 13) return vec3(0.35, 0.5, 0.52);
   float reach = 0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0);
-  return uFlood * c * (k == 12 ? vec3(0.9, 0.7, 0.45) : (k == 8 || k == 16 ? vec3(0.62, 0.58, 0.48) : vec3(0.9, 0.62, 0.34)) * reach * vWall);
+  return uFlood * c * (k == 12 ? vec3(0.9, 0.7, 0.45) : (k == 8 || k == 16 || k == 19 ? vec3(0.62, 0.58, 0.48) : vec3(0.9, 0.62, 0.34)) * reach * vWall);
 }
 `;
 
-const TREAD_PALE = paint('#a09a8d', 'step');
+const TREAD_PALE = paint('#a09a8d', 'step'), PAVING = paint('#9b9588', 'paving');
 const NICHE = paint('#a5906a', 'brick');
 const PLANT = '#a9adab'; // sheet metal on the roofs
 /** Tiny modelling kit: collects coloured primitives and merges them into one BufferGeometry. */

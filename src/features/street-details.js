@@ -10,12 +10,13 @@ import { streetIndex, along, slice, MAJOR, CYCLE, CARS, M_MAJOR, M_RAIL, M_CUT, 
 import { ROAD_Y, CYCLE_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
-import { clearLens } from '../core/lens-fade.js';
+import { clearLens, dissolve } from '../core/lens-fade.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;            // m
 const VIEW = 320;            // m, how far details are shown
-const MAX_ALTITUDE = 260;    // m above ground; hide everything in the high fly-over
+const MAX_ALTITUDE = 300;    // m above ground; hide everything in the high fly-over
+const WHOLE_ALTITUDE = 210;  // m; kerbs, pavements and markings fade in between the two
 
 const KERB_W = 0.2, KERB_Y = 0.24;
 const PAVE_W = 1.9, PAVE_Y = 0.22;
@@ -55,8 +56,10 @@ export default {
         }
       }
       const cam = ctx.camera.position;
-      group.visible = cam.y - ctx.heightAt(cam.x, cam.z) < MAX_ALTITUDE;
+      const height = cam.y - ctx.heightAt(cam.x, cam.z);
+      group.visible = height < MAX_ALTITUDE;
       if (!group.visible) return;
+      tiles?.fade(Math.min(1, (MAX_ALTITUDE - height) / (MAX_ALTITUDE - WHOLE_ALTITUDE)));
       if (!work) tiles?.update(cam.x, cam.z, dt);
       props?.update(cam.x, cam.z, dt);
     });
@@ -107,9 +110,10 @@ function createTiles(ctx, group, streets, crossings) {
   for (const c of crossings.list) bucket(c.x, c.z).zebras.push(c);
 
   const fine = ctx.quality === 'cinematic', map = pavementTexture(ctx);
-  const mat = new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
+  const shown = { value: 1 };
+  const mat = dissolve(new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
     ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
-  });
+  }), shown);
   ctx.prepare(likeMesh(mat));
   const built = new Map(); // key -> Mesh | null (empty)
   let job = null;          // the tile being built: { k, steps }
@@ -157,6 +161,8 @@ function createTiles(ctx, group, streets, crossings) {
   const drop = (made) => { if (!made) return; group.remove(made); for (const m of made.children) m.geometry.dispose(); };
 
   return {
+    /** 0: nothing to see, 1: everything. */
+    fade(amount) { shown.value = amount; wear.fade(amount); },
     update(x, z, dt) {
       const R = Math.ceil(VIEW / TILE), cx = Math.floor(x / TILE), cz = Math.floor(z / TILE);
       const missing = [];
@@ -493,7 +499,7 @@ function* createProps(ctx, group, streets, crossings, points) {
 
   const o3 = new THREE.Object3D();
   const RED = new THREE.Color('#ff3020'), AMBER = new THREE.Color('#ffb020'), GREEN = new THREE.Color('#30f070');
-  let lx = Infinity, lz = Infinity, clock = 0, tick = 0;
+  let lx = Infinity, lz = Infinity, clock = 0, tick = 0, platforms = false;
 
   function refill(x, z) {
     for (const k of kinds) {
@@ -501,7 +507,7 @@ function* createProps(ctx, group, streets, crossings, points) {
       k.near.length = 0;
       for (const it of k.items) {
         if (Math.abs(it.x - x) > VIEW || Math.abs(it.z - z) > VIEW) continue;
-        o3.position.set(it.x, ctx.heightAt(it.x, it.z), it.z);
+        o3.position.set(it.x, ctx.heightAt(it.x, it.z) + (ctx.platformAt?.(it.x, it.z) || 0), it.z);
         o3.rotation.set(0, it.rot, 0);
         o3.updateMatrix();
         k.mesh.setMatrixAt(n, o3.matrix);
@@ -537,7 +543,8 @@ function* createProps(ctx, group, streets, crossings, points) {
     counts: { bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, bikeRacks: racks.length, crossingSigns: signs.length, signals: signals.length, stops: stops.length, shelters: shelters.length },
     update(x, z, dt) {
       clock += dt;
-      const moved = Math.hypot(x - lx, z - lz) > 30;
+      const moved = Math.hypot(x - lx, z - lz) > 30 || (!platforms && !!ctx.platformAt); // tram-platforms.js: stops stand on them
+      if (moved) platforms = !!ctx.platformAt;
       if (moved) { lx = x; lz = z; refill(x, z); }
       if (moved || (tick += dt) > 0.5) { tick = 0; updateLights(); }
     },

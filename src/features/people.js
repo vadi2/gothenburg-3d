@@ -10,7 +10,7 @@
 //  * Leg phase is driven by distance walked, so feet don't slide.
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
 import { createFloor } from './people-floor.js';
-import { bodyGeometry, dress, POSE_GLSL, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
+import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
@@ -284,13 +284,16 @@ export default {
     function person(side, back, yaw, pose = POSE_NONE, child = false) {
       const woman = rand() < 0.5, sits = pose >= POSE_KNEES;
       const size = child ? between(0.6, 0.78) : woman ? between(0.89, 0.99) : between(0.96, 1.07);
-      const flags = (rand() < 0.24 ? F_PACK : 0) | (rand() < 0.12 ? F_HAT : 0) | (!child && side <= 0 && rand() < 0.6 ? F_UMBRELLA : 0);
+      const carries = rand(); // a backpack, a shoulder bag, a carrier bag, or nothing
+      let flags = (carries < 0.24 ? F_PACK : carries < (woman ? 0.52 : 0.36) && !child ? F_BAG : carries > 0.84 && !child && pose !== POSE_PHONE ? F_TOTE : 0) | (rand() < 0.12 ? F_HAT : 0) | (!child && side <= 0 && rand() < 0.6 ? F_UMBRELLA : 0);
       const style = woman ? oneOf([HAIR.LONG, 0.33], [HAIR.TAIL, 0.21], [HAIR.BOB, 0.21], [HAIR.BUN, 0.12], [HAIR.SHORT, 0.08], [HAIR.SWEPT, 0.05])
         : oneOf([HAIR.SHORT, 0.52], [HAIR.SWEPT, 0.26], [HAIR.CROPPED, child ? 0 : 0.18], [HAIR.LONG, 0.04]);
       let top = oneOf([TOP.OPEN, 0.24], [TOP.SWEATER, 0.22], [TOP.HOODIE, 0.2], [TOP.TEE, 0.2], [TOP.COAT, 0.14]);
       if (top === TOP.COAT && (child || sits)) top = TOP.OPEN;
       let legs = oneOf([LEGS_IN.JEANS, 0.5], [LEGS_IN.TROUSERS, 0.3], [LEGS_IN.SHORTS, 0.08], [LEGS_IN.SKIRT, 0.12]);
       if (top === TOP.COAT || (legs === LEGS_IN.SKIRT && (!woman || sits))) legs = rand() < 0.5 ? LEGS_IN.JEANS : LEGS_IN.TROUSERS;
+      if (legs === LEGS_IN.SHORTS) top = rand() < 0.75 ? TOP.TEE : TOP.SWEATER; // dressed for one kind of weather
+      if (top === TOP.TEE) flags &= ~F_HAT;
       const tone = (rand() * SKINS.length) | 0, dark = SKINS.length - tone; // dark skin goes with dark hair
       return { side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
         hips: child ? 0.52 : woman ? between(0.75, 1) : between(0, 0.25), belly: child ? 0.15 : rand() ** 3, style, top, legs,
@@ -300,7 +303,7 @@ export default {
     let groups = [], count = 0, nextId = 0;
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
-      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
+      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, hold: 9, over: 0, passing: 0, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
     }
     function company() {
@@ -330,7 +333,7 @@ export default {
           out.push(person(side, back, Math.atan2(side, back), pose));
         }
       }
-      for (const p of out) p.flags &= ~(F_PACK | F_UMBRELLA);
+      for (const p of out) p.flags &= F_HAT;
       return out;
     }
     function jogger() {
@@ -359,7 +362,7 @@ export default {
         const two = rand() < 0.4, side = between(0.3, 0.5) * (rand() < 0.5 ? 1 : -1);
         const members = [person(side, 0, between(-0.15, 0.15), POSE_BENCH)];
         if (two) members.push(person(-side, 0, between(-0.15, 0.15), POSE_BENCH));
-        for (const p of members) p.flags &= ~(F_PACK | F_UMBRELLA);
+        for (const p of members) p.flags &= F_HAT;
         const x = it.x - Math.sin(it.h) * 0.03, z = it.z - Math.cos(it.h) * 0.03;
         addGroup({ mode: 'sit', x, z, hx: x, hz: z, h: it.h, y: 0, up: 0, rug: null, members });
       } else if (it.kind === 'lawn') {
@@ -367,7 +370,8 @@ export default {
         const p = lawnPoint(it);
         if (!p) return;
         const members = picnic(), rug = members.length > 1 || rand() < 0.4 ? person(0, 0, 0) : null;
-        if (rug) Object.assign(rug, { flags: F_RUG, size: 1, girth: members.length > 2 ? 1.15 : 1 });
+        if (rug) Object.assign(rug, { flags: members.length > 1 ? F_RUG | F_BAG : F_RUG, // the bit of the shoulder bag: the basket on the rug
+          size: 1, girth: members.length > 2 ? 1.15 : 1 });
         addGroup({ mode: 'sit', x: p[0], z: p[1], hx: p[0], hz: p[1], y: 0.02, up: 0, rug, members });
       } else {
         for (let t = 0; t < 5; t++) {
@@ -468,11 +472,20 @@ export default {
         if (g.fresh || g.mode === 'sit' || !isOut(g)) continue;
         const ix = Math.floor(g.x / HASH), iz = Math.floor(g.z / HASH);
         let sx = 0, sz = 0;
+        g.hold = 9;
         for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
           const l = crowdHash.get(hkey(ix + i, iz + j));
           if (l) for (const o of l) {
             if (o === g) continue;
             const room = g.room + o.room, rx = g.x - o.x, rz = g.z - o.z;
+            // Somebody slower ahead, going the same way: walk past on the left, or keep a step behind.
+            if (g.mode === 'path' && g.v > 0.1 && o.v > 0.1 && g.ux * o.ux + g.uz * o.uz > 0.8) {
+              const lead = -rx * g.ux - rz * g.uz, beside = Math.abs(rx * g.uz - rz * g.ux), space = room + 0.75;
+              if (lead > 0 && lead < space + 0.8 && beside < room * 0.75) {
+                if (g.speed > o.speed + 0.12 && !g.squeeze) g.passing = 1.5;
+                g.hold = Math.min(g.hold, lead < space ? o.v * 0.8 : o.v * 1.05);
+              } else if (g.passing > 0 && lead > -0.6 && lead < space && beside < room * 1.6) g.passing = 1;
+            }
             const wx = g.ux * g.v - o.ux * o.v, wz = g.uz * g.v - o.uz * o.v, w2 = wx * wx + wz * wz;
             // Separation at the closest moment within the next AHEAD seconds.
             const t = w2 > 0.01 ? Math.max(0, Math.min(AHEAD, -(rx * wx + rz * wz) / w2)) : 0;
@@ -568,7 +581,7 @@ export default {
     let frame = 0;
     const bike = { on: false, x: 0, z: 0, fx: 0, fz: 0, reach: 0 };
     function step(g, dt) {
-      let go = g.pause > 0 ? 0 : wet && !g.run ? g.speed * 1.15 : g.speed, zone = null;
+      let go = g.pause > 0 ? 0 : Math.min(g.hold, wet && !g.run ? g.speed * 1.15 : g.speed), zone = null;
       if (zoneCount && !g.fresh) {
         const ux = Math.sin(g.h), uz = Math.cos(g.h);
         zone = zoneAt(g.x, g.z);
@@ -590,7 +603,9 @@ export default {
         const j = 2 * g.i, l = cum[g.i + 1] - cum[g.i] || 1, t = (g.s - cum[g.i]) / l;
         const ux = ((xz[j + 2] - xz[j]) / l) * g.dir, uz = ((xz[j + 3] - xz[j + 1]) / l) * g.dir;
         const cx = xz[j] + (xz[j + 2] - xz[j]) * t, cz = xz[j + 1] + (xz[j + 3] - xz[j + 1]) * t;
-        const lat = g.lane * g.e.hw; // keep to the right, like (most) people do
+        g.passing -= dt;
+        g.over += ((g.passing > 0 && !g.squeeze ? 0.95 : 0) - g.over) * Math.min(1, dt * 1.6);
+        const lat = g.lane * g.e.hw - g.over; // keep to the right, like (most) people do
         if (check) {
           const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
           g.squeeze = !!(solidAt(cx + ux - uz * wide, cz + uz + ux * wide) || solidAt(cx + ux - uz * left, cz + uz + ux * left));
@@ -792,7 +807,7 @@ export default {
         const feet = d < FEET && g.mode !== 'sit'; // near enough to see what the shoes stand on
         for (const p of g.members) {
           // Where it gets narrow, companions fall in behind each other.
-          const row = Math.min(g.shrink, g.file), side = p.side * row, back = p.back + (1 - row) * (p.side > 0 ? 0.35 : p.back > 0.5 ? 0.15 : -0.35);
+          const row = Math.min(g.shrink, g.file), side = p.side * row, back = p.back + (1 - row) * (p.side > 0 ? 0.55 : p.back > 0.5 ? 0.75 : -0.55);
           const x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
           const ground = c === far && !feet ? gy : ctx.heightAt(x, z, gy);

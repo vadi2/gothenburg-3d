@@ -33,9 +33,10 @@ export default {
     });
     ctx.stats.drapedLayers = jobs.length;
     ctx.stats.drapedTriangles = 0;
-    const finish = (mesh, arrays) => {
+    const finish = (mesh, arrays, tiles) => {
       const g = new THREE.BufferGeometry();
       for (const name in arrays) g.setAttribute(name, new THREE.BufferAttribute(arrays[name], 3));
+      if (tiles) g.userData.tiles = tiles; // for perf.js
       mesh.geometry.dispose();
       mesh.geometry = g;
       ctx.stats.drapedTriangles += arrays.position.length / 9;
@@ -81,13 +82,16 @@ async function drapeInWorkers(layers, { cols, rows, cell, x0, z0, h }, finish) {
     };
     try {
       worker = new Worker(new URL('../core/worker-drape.js', import.meta.url), { type: 'module' });
-      worker.onmessage = ({ data }) => { made[data.id] = data.mesh; if (!--left) stop(); };
+      worker.onmessage = ({ data }) => { made[data.id] = data; if (!--left) stop(); };
       worker.onerror = stop;
       worker.postMessage({ grid, jobs });
     } catch (err) { stop(err); }
   })));
   let field;
-  layers.forEach(({ mesh, job }, id) => finish(mesh, made[id] ?? drape(job, (field ??= heightField(grid)))));
+  layers.forEach(({ mesh, job }, id) => {
+    if (made[id]) finish(mesh, made[id].mesh, made[id].tiles);
+    else finish(mesh, drape(job, (field ??= heightField(grid))));
+  });
 }
 
 /** An attribute as three plain floats per corner. */

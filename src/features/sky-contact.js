@@ -18,7 +18,8 @@ export default {
     const patches = createPatches(ctx);
 
     /** Sorts one list of ctx.posts into the grid. A bar of the footprint becomes a box: half width, half length, turn. */
-    function* sort({ kind, items, parts }) {
+    function* sort({ kind, items, parts, shade }) {
+      if (shade) { for (const s of shade) standing.insert(s, s.x, s.z, s.x, s.z); return; } // knows better: { x, z, top, w, l, turn, dark }
       const dark = DARK[kind] ?? OTHER;
       let n = 0;
       for (const it of items) {
@@ -55,7 +56,7 @@ export default {
         for (const p of standing.near(eye.x, eye.z, REACH + 3)) {
           if ((p.x - eye.x) ** 2 + (p.z - eye.z) ** 2 < (REACH + 3) ** 2) still.push(p);
         }
-        for (const p of still) p.y = surface(p.x, p.z);
+        for (const p of still) p.y = p.top ?? surface(p.x, p.z);
       }
       const pl = ctx.player;
       if (ctx.mode === 'ride' && pl) patches.add(pl.position.x, surface(pl.position.x, pl.position.z), pl.position.z, 0.04, 0.8, pl.heading, DARK.rider);

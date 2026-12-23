@@ -28,7 +28,7 @@ function build(THREE, ctx) {
   /** More lamps can be added at the end of ctx.lampHeads: only those get new meshes. */
   const catchUp = () => {
     if (ctx.lampHeads.length <= shown) return;
-    for (const o of glow(THREE, ctx, ctx.lampHeads.subarray(shown), uniforms)) { o.frustumCulled = false; o.raycast = () => {}; group.add(o); }
+    for (const o of glow(THREE, ctx, ctx.lampHeads.subarray(shown), uniforms, shown / 3)) { o.frustumCulled = false; o.raycast = () => {}; group.add(o); }
     shown = ctx.lampHeads.length;
   };
   catchUp();
@@ -44,14 +44,16 @@ function build(THREE, ctx) {
   return group;
 }
 
-/** Halos and pools of light for these lamps (x, y, z each). */
-function glow(THREE, ctx, lights, uniforms) {
+/** Halos and pools of light for these lamps (x, y, z each), `first` being the number of the first one.
+ * Lamps on a wall or a raised deck, numbered in the set ctx.lampsNoPool, get no pool: it would cut through the stone. */
+function glow(THREE, ctx, lights, uniforms, first) {
   const n = lights.length / 3;
   const heads = new Float32Array(n * 3), pools = new Float32Array(n * 3), slopes = new Float32Array(n * 2);
   for (let i = 0; i < n; i++) {
     const x = lights[3 * i], z = lights[3 * i + 2], y = ctx.heightAt(x, z);
     heads.set([x, lights[3 * i + 1] - 0.05, z], 3 * i);
-    pools.set([x, y + 0.22, z], 3 * i);
+    // Above pavements (0.22) and tram platforms (0.3); far away = not drawn.
+    pools.set([x, ctx.lampsNoPool?.has(first + i) ? -1e5 : y + 0.32, z], 3 * i);
     slopes[2 * i] = (ctx.heightAt(x + 4, z) - ctx.heightAt(x - 4, z)) / 8;
     slopes[2 * i + 1] = (ctx.heightAt(x, z + 4) - ctx.heightAt(x, z - 4)) / 8;
   }

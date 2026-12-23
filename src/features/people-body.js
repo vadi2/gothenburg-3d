@@ -3,11 +3,11 @@
 //
 // A body faces +z and is 1.78 m tall, arms hanging down. Every vertex has aPart = (bone, colour slot, worn when):
 // Bones: 0 torso, 1/2 legs, 3/4 arms, 5 head, 6 coat skirt or skirt, 7 backpack, 8 umbrella, 9 rug.
-// Slots: 0 top, 1 legs, 2 face and neck, 3 hair, 4 shoe, 5 bag, 6 hat, 7 hand, 8 umbrella, 9/10 rug, 11 sole.
+// Slots: 0 top, 1 legs, 2 face and neck, 3 hair, 4 shoe, 5 bag, 6 hat, 7 hand, 8 umbrella, 9/10 rug, 11 sole, 12 carrier bag, basket.
 // Worn when: 0 always, > 0 a bit in the flags, -1.. hair style, -10.. type of top, -20.. type of legs.
 import { LENS_FADE } from '../core/lens-fade.js';
 
-export const F_PACK = 4, F_HAT = 8, F_UMBRELLA = 16, F_RUG = 32; // bits in aLook.x
+export const F_BAG = 1, F_TOTE = 2, F_PACK = 4, F_HAT = 8, F_UMBRELLA = 16, F_RUG = 32; // bits in aLook.x
 export const HAIR = { SHORT: 0, SWEPT: 1, BOB: 2, LONG: 3, BUN: 4, TAIL: 5, CROPPED: 6 };
 export const TOP = { TEE: 0, SWEATER: 1, OPEN: 2, HOODIE: 3, COAT: 4 };
 export const LEGS_IN = { JEANS: 0, TROUSERS: 1, SHORTS: 2, SKIRT: 3 };
@@ -180,6 +180,29 @@ export function bodyGeometry(THREE, level) {
     return [side * (0.103 + 0.02 * t) + w, y + o, z + o * Math.sign(z)];
   }, 0, 5, F_PACK);
 
+  // ---- Shoulder bag on the right hip, its strap across the body from the left shoulder. Not drawn far away.
+  if (fine) {
+    const n = close ? 22 : 12, girth = [[0.9, 0.172, 0.114, 0.13], [1.1, 0.15, 0.111, 0.104], [1.3, 0.169, 0.123, 0.117], [1.4, 0.178, 0.104, 0.115], [1.458, 0.145, 0.074, 0.097], [1.49, 0.1, 0.064, 0.085]];
+    skin(n + 1, 4, (r, c) => {
+      const a = (r / n) * Math.PI * 2, t = (Math.cos(a) + 1) / 2, across = [-1, 1, 1, -1][c] * 0.013, out = c < 2 ? 0.01 : 0.002;
+      const x0 = -0.15 + 0.245 * t, y0 = 0.985 + 0.487 * t ** 0.9, x = x0 + across * 0.9, y = y0 - across * 0.45;
+      let i = 1;
+      while (i < girth.length - 1 && girth[i][0] < y) i++;
+      const A = girth[i - 1], B = girth[i], k = Math.max(0, Math.min(1, (y - A[0]) / (B[0] - A[0]))), at = (j) => A[j] + (B[j] - A[j]) * k;
+      const z = Math.sqrt(Math.max(0, 1 - (x / at(1)) ** 2)) * at(Math.sin(a) > 0 ? 2 : 3) + out;
+      return [x, y + (t > 0.93 ? out : 0), z * Math.sign(Math.sin(a) || 1) * Math.min(1, Math.abs(Math.sin(a)) * 4)];
+    }, 0, 5, F_BAG);
+    const box = [0.105, 0.028];
+    loft([[0.83, E, E, E], [0.832, 0.97, 0.8], [0.85, 1, 1], [0.96, 1, 1.05], [1.0, 0.97, 0.8], [1.004, E, E, E]].map(([y, w, d]) => [y, w * box[0] * 1.25, d * box[1] * 1.35, d * box[1] * 1.35, -0.09, -0.154]), close ? 12 : 8, 0, 5, F_BAG);
+  }
+  // ---- Carrier bag in the right hand: four sides, open at the top, two handles. The shader keeps it hanging down.
+  const side4 = [[1, 1], [-1, 1], [-1, -1], [1, -1]], bag = (rows) => skin(rows.length, 4, (r, c) => { const [y, w, d] = rows[r]; return [-0.225 + side4[c][0] * d, y, side4[c][1] * w]; }, 4, 12, F_TOTE);
+  bag(fine ? [[0.29, 0.001, 0.001], [0.29, 0.135, 0.05], [0.44, 0.145, 0.056], [0.6, 0.142, 0.042], [0.597, 0.138, 0.038], [0.42, 0.13, 0.04]] : [[0.29, 0.135, 0.05], [0.6, 0.142, 0.045]]);
+  if (fine) for (const x of [-0.262, -0.19]) for (const s of [1, -1]) skin(3, 4, (r, c) => {
+    const [y, z, dx] = [[0.57, 0.075, 0], [0.7, 0.05, 0.5], [0.765, 0.012, 1]][r], [i, j] = side4[c];
+    return [x + (-0.196 - x) * dx + i * 0.002, y, s * z + j * 0.006];
+  }, 4, 12, F_TOTE);
+
   // ---- Umbrella, held in the left hand: canopy (outside, inside) and handle.
   const U = fine ? 8 : 6, dome = [[1.9, 0.5, 0.5, 0.5, 0.12, 0.08], [2.02, 0.36, 0.36, 0.36, 0.12, 0.08], [2.09, 0.18, 0.18, 0.18, 0.12, 0.08], [2.11, E, E, E, 0.12, 0.08]].filter((_, i) => fine || i !== 2);
   loft(dome, U, 8, 8, F_UMBRELLA);
@@ -191,6 +214,14 @@ export function bodyGeometry(THREE, level) {
     const base = pos.length / 3, x0 = -0.9 + i * 0.3;
     for (const [x, z] of [[x0, -0.85], [x0 + 0.3, -0.85], [x0, 0.85], [x0 + 0.3, 0.85]]) { pos.push(x, 0, z); part.push(9, i % 2 ? 10 : 9, 0); }
     index.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+  }
+
+  // What stands on it when there is company: a basket with a lid, a flask, two cups.
+  if (fine) {
+    const n = close ? 12 : 8;
+    loft([[0, 0.12, 0.09], [0.01, 0.13, 0.1], [0.14, 0.155, 0.12], [0.155, 0.165, 0.13], [0.175, 0.15, 0.115], [0.185, E, E]].map(([y, w, d]) => [y, w, d, d, 0, 0.02]), n, 9, 12, 1);
+    loft([[0, 0.036, 0.036], [0.19, 0.036, 0.036], [0.2, 0.027, 0.027], [0.255, 0.027, 0.027], [0.257, E, E]].map(([y, w, d]) => [y, w, d, d, 0.06, -0.17]), n, 9, 6, 1);
+    for (const [x, z] of [[-0.06, -0.2], [-0.03, 0.24]]) loft([[0, 0.026, 0.026], [0.075, 0.034, 0.034], [0.072, 0.029, 0.029], [0.05, E, E]].map(([y, w, d]) => [y, w, d, d, x, z]), n, 9, 11, 1);
   }
 
   const g = new THREE.BufferGeometry();
@@ -267,12 +298,14 @@ void pplPose(inout vec3 p, inout vec3 n) {
   else if (worn < -7.5) on = on && (aBody.z < 1.5 || (aBody.z > 3.5 && aBody.z < 5.5));
   else if (worn < -0.5) on = on && abs(aBody.z + worn + 1.0) < 0.5;
   if (!on) { p = vec3(0.0, 1.2, 0.0); return; }
-  bool umbrella = uWet > 0.5 && aLook.x >= 16.0;
+  bool umbrella = uWet > 0.5 && aLook.x >= 16.0, tote = aLook.x < 32.0 && mod(floor(aLook.x / 2.0), 2.0) > 0.5;
+  vec3 hangs = vec3(0.0);
+  if (worn > 1.5 && worn < 2.5) { vec3 hand = vec3(-0.196, 0.765, 0.008); hangs = p - hand; p = hand; } // the bag follows the hand, upright
 
   // Build: shoulders, waist, hips, chest, belly.
   float f = aBody.x, arm = bone > 2.5 && bone < 4.5 ? 1.0 : 0.0;
   if (bone < 0.5 && worn == 0.0 && top < 2.5 && p.y > 1.44) p.y -= 0.036 * smoothstep(1.44, 1.5, p.y) * smoothstep(-0.03, 0.055, p.z); // necklines dip at the throat
-  if (bone > 4.5 && bone < 5.5 && aPart.y < 2.5) p.x *= 1.0 - 0.15 * f * (1.0 - smoothstep(1.53, 1.58, p.y)); // slimmer necks
+  if (bone > 4.5 && bone < 5.5 && aPart.y < 2.5) p.xz *= 1.0 - vec2(0.05 + 0.17 * f, 0.1 * f) * (1.0 - smoothstep(1.53, 1.58, p.y)); // slimmer necks
   if (bone < 0.5 || (bone > 5.5 && bone < 7.5)) {
     p.x *= 1.0 + mix(0.03, -0.075, f) * smoothstep(1.15, 1.38, p.y) - f * 0.1 * pplBell(p.y - 1.1, 0.12) + f * 0.035 * pplBell(p.y - 0.9, 0.12);
     if (bone < 6.5 && p.z > 0.0) p.z += f * 0.024 * pplBell(p.y - 1.29, 0.06) * pplBell(abs(p.x) - 0.07, 0.055) + aBody.y * 0.075 * pplBell(p.y - 1.03, 0.14) * (1.0 - 9.0 * p.x * p.x);
@@ -321,7 +354,6 @@ void pplPose(inout vec3 p, inout vec3 n) {
     bool right = bone > 3.5;
     float a = ph + (right ? 0.0 : 3.14159), up = -0.85 * swing * sin(a), elbow = mix(0.16 + 0.2 * amp - 0.22 * walk * sin(a), 1.6, run);
     if (aAnim.z > 0.5 && aAnim.z < 1.5 && right) { up = 0.35; elbow = 1.75; }
-    if (aAnim.z > 1.5 && aAnim.z < 2.5) { float w = sin(idle * 1.7 + bone * 2.0) * 0.5 + 0.5; up = 0.12 + 0.2 * w; elbow = 0.5 + 1.0 * w * w; }
     if (umbrella && !right) { up = 0.1; elbow = 2.1; }
     if (aAnim.z < -0.5 && !right) { up = -4.0 * (aAnim.z + 1.0); elbow = 3.1 - up; } // pose -1 - up / 4: holding a rail overhead (trams.js)
     if (sit > 0.0) { // hands in the lap, leaning back on them, or arms around the knees; now and then a gesture
@@ -331,11 +363,18 @@ void pplPose(inout vec3 p, inout vec3 n) {
     bool quiet = aAnim.z > 5.995; // pose 6: like 5, both hands resting on the lap (trams.js)
     if (quiet) { up = 0.2; elbow = 0.92; }
     float fold = quiet ? 0.32 : 0.0, lower = 1.0 - smoothstep(1.09, 1.21, p.y), habit = fract(aAnim.w * 13.7);
-    if (abs(aAnim.z) < 0.5 && run <= 0.0 && !(umbrella && !right)) {
+    bool talks = aAnim.z > 1.5 && aAnim.z < 2.5;
+    if (tote && right && run <= 0.0) { up *= 0.5; elbow = 0.1; }
+    else if ((abs(aAnim.z) < 0.5 || talks) && run <= 0.0 && !(umbrella && !right)) {
       float pocket = (habit < 0.3 ? 1.0 : 0.0) * mix(still, 1.0, step(habit, 0.12)); // some walk like that too
       up = mix(up, -0.2, pocket); elbow = mix(elbow, 0.62, pocket); fold = 0.42 * pocket;
-      float crossed = habit > 0.8 && !umbrella ? smoothstep(0.7, 1.0, still) : 0.0;
+      float crossed = habit > 0.8 && !umbrella && !tote ? smoothstep(0.7, 1.0, still) : 0.0;
       up = mix(up, right ? 0.16 : 0.24, crossed); elbow = mix(elbow, right ? 1.42 : 1.26, crossed); fold = mix(fold, right ? 1.42 : 1.36, crossed);
+      if (talks) { // says something now and then, one or both hands beating time in front of the belly; listens in between
+        float one = fract(aAnim.w * 4.9), says = smoothstep(-0.05, 0.3, sin(idle * 0.43)) * (one < 0.35 && right || one > 0.7 && !right ? 0.0 : 1.0);
+        float beat = sin(idle * 3.1 + bone * 0.6) * sin(idle * 0.9), sweep = sin(idle * 1.3 + bone * 1.9);
+        up = mix(up, 0.02 + 0.09 * sweep + 0.05 * beat, says); elbow = mix(elbow, 1.15 + 0.7 * fract(aAnim.w * 2.9 + bone * 0.31) + 0.3 * sweep + 0.18 * beat, says); fold = mix(fold, 0.72 - 0.4 * sweep, says);
+      }
     }
     pplTurn(p, n, 1.15, elbow * lower);
     if (fold > 0.0) { // forearm turned in, about the upper arm
@@ -343,8 +382,15 @@ void pplPose(inout vec3 p, inout vec3 n) {
       p.x -= cx; pplYaw(p, n, -sign(cx) * fold * lower); p.x += cx;
     }
     pplTurn(p, n, 1.41, up);
+    p += hangs;
   } else if (bone > 4.5 && bone < 5.5) {
     float skull = smoothstep(1.5, 1.56, p.y); // the neck stays with the shoulders
+    // No two heads alike: width, length of the face, jaw, chin and nose.
+    vec4 h = fract(aAnim.w * vec4(6.1, 8.3, 10.7, 19.3)) - 0.5;
+    float face = smoothstep(0.02, 0.06, p.z), low = 1.0 - smoothstep(1.56, 1.67, p.y);
+    p.x *= 1.0 + skull * (0.11 * h.x + (0.17 * h.z - 0.05 * f) * pplBell(p.y - 1.585, 0.035));
+    if (aPart.y < 2.5) p.z += face * (0.011 * h.w * pplBell(p.x, 0.013) * pplBell(p.y - 1.624, 0.017) + 0.01 * h.z * pplBell(p.y - 1.565, 0.018));
+    p.y -= (0.016 * h.y + 0.004 * f) * low * skull + 0.015 + 0.012 * h.y + 0.01 * shape; // chin, and a short or a long neck
     p.y = 1.5 + (p.y - 1.5) * mix(1.0, aLook.y, skull); p.xz *= mix(1.0, aLook.y * mix(1.0, 0.955, f), skull);
     float yaw = (1.0 - 0.7 * walk) * 0.55 * sin(idle * 0.45) * sin(idle * 0.17);
     pplYaw(p, n, yaw * skull);
@@ -424,6 +470,7 @@ vec3 pplColor(vec3 rest, out vec3 other) {
   if (s < 6.5) return mix(vec3(0.12), pplDye(seed * 3.1) * 0.35, 0.55); // hat
   if (s < 7.5) return skin;
   if (s < 8.5) return fract(seed * 7.0) < 0.55 ? vec3(0.02, 0.02, 0.025) : 0.04 + 0.4 * pow(pplDye(seed * 3.0), vec3(2.0)); // umbrella
+  if (s > 11.5) return aPart.x > 8.5 ? vec3(0.3, 0.17, 0.075) : shoe < 0.4 ? vec3(0.4, 0.27, 0.15) : shoe < 0.7 ? vec3(0.6, 0.55, 0.45) : pplDye(seed * 2.1) * 0.3 + 0.04; // paper, canvas or coloured
   if (s > 10.5) return shoe < 0.5 ? vec3(0.55, 0.54, 0.5) : vec3(0.025);
   return s < 9.5 ? pplUnpack(aCol.x) * 0.9 + 0.03 : mix(pplUnpack(aCol.x), vec3(0.75, 0.7, 0.6), 0.75); // rug
 }
@@ -505,13 +552,14 @@ vec3 pplFace(vec3 skin, vec3 hair, vec3 p, float f, float cropped, float seed) {
   c = mix(c, hair * 0.75, beard * max(jaw, 0.8 * front * pplB(p.x, 0.022) * pplB(y - 1.611, 0.0035)));
   c = mix(c, hair * 0.8, cropped * 0.75 * smoothstep(-0.012, 0.022, 0.012 * (pplNoise(p * 240.0) - 0.5) + y - mix(1.61, 1.737, smoothstep(-0.05, 0.05, p.z)) - 0.25 * max(0.0, 0.05 - abs(p.z - 0.01)) * step(0.06, ax)) * step(1.55, y));
   // Lips.
-  float w = 0.0225 - 0.002 * f, l = y - 1.5985, u = p.x / w;
-  float lips = pplIn(abs(l + 0.0008) - (0.0062 + 0.0016 * f) * (1.0 - u * u)) * front;
+  vec4 who = fract(seed * vec4(7.7, 12.1, 15.7, 21.3)); // mouth, smile, brows, eyes
+  float w = 0.0205 + 0.0045 * who.x - 0.002 * f, u = p.x / w, l = y - 1.5985 - (0.0052 * who.y - 0.001) * min(u * u, 1.3);
+  float lips = pplIn(abs(l + 0.0008) - (0.0048 + 0.0028 * who.x + 0.0016 * f) * (1.0 - u * u)) * front;
   c = mix(c, skin * mix(vec3(0.83, 0.55, 0.52), vec3(0.85, 0.36, 0.36), f), 0.85 * lips);
   c *= 1.0 - 0.65 * front * pplIn(abs(l) - 0.0008) * step(ax, w * 1.02);
   // Eyes: white, iris, pupil, a glint; lashes and lid above.
   vec2 e = vec2(ax - 0.0305, y - 1.664 - 0.0012 * (ax - 0.03) * 40.0);
-  float open = 0.0056 + 0.0008 * f, lid = 1.0 - pow(abs(e.x) / 0.0138, 2.0), d = abs(e.y) - open * lid;
+  float open = 0.0047 + 0.0014 * who.w + 0.0008 * f, lid = 1.0 - pow(abs(e.x) / 0.0138, 2.0), d = abs(e.y) - open * lid;
   float eye = pplIn(d) * front * step(0.0, lid);
   vec3 iris = fract(seed * 17.1) < 0.55 ? vec3(0.12, 0.22, 0.33) : fract(seed * 17.1) < 0.75 ? vec3(0.1, 0.16, 0.08) : vec3(0.09, 0.04, 0.02);
   if (skin.g < 0.28) iris = vec3(0.045, 0.02, 0.012);
@@ -523,8 +571,8 @@ vec3 pplFace(vec3 skin, vec3 hair, vec3 p, float f, float cropped, float seed) {
   float lash = pplIn(abs(e.y - open * max(lid, 0.0)) - (0.0009 + 0.0008 * f)) * step(-0.12, lid) * front;
   c = mix(c, ball, eye); c = mix(c, vec3(0.012, 0.008, 0.006), 0.85 * lash);
   // Brows.
-  float bx = (ax - 0.031) / 0.019, by = y - 1.6835 - 0.0035 * (1.0 - bx * bx) - 0.001 * bx;
-  float brow = pplIn(abs(by) - (0.0031 - 0.0012 * f) * (1.0 - 0.55 * smoothstep(-0.2, 1.0, bx))) * step(abs(bx), 1.0) * front;
+  float bx = (ax - 0.031) / 0.019, by = y - 1.6825 - 0.003 * who.w - (0.0015 + 0.004 * who.z) * (1.0 - bx * bx) - 0.004 * (who.y - 0.5) * bx;
+  float brow = pplIn(abs(by) - (0.0022 + 0.0018 * fract(seed * 25.7) - 0.001 * f) * (1.0 - 0.55 * smoothstep(-0.2, 1.0, bx))) * step(abs(bx), 1.0) * front;
   return mix(c, hair * 0.55, (0.8 - 0.15 * f) * brow);
 }
 /** Colour of the cloth here: seams, zips, the shirt underneath, bare arms and legs. */
@@ -599,6 +647,9 @@ vec3 pplPaint(vec3 c, vec3 other, vec3 p, float slot) {
     return (c + 0.012) * (0.55 + 0.6 * s + 0.35 * t) * mix(0.72, 1.0, smoothstep(1.55, 1.74, p.y)) * (1.0 + 0.55 * t * pplB(p.y - 1.745 + 0.02 * s, 0.022));
   }
   if (slot < 4.5) return mix(c, c * 0.45 + 0.05, pplIn(abs(fract(p.y * 62.0) - 0.5) - 0.2) * step(0.052, p.y) * step(p.y, 0.092) * step(0.02, p.z) * pplIn(abs(ax - 0.086) - 0.014)); // laces
+  if (slot > 11.5) return p.y < 0.2 ? c * (0.6 + 0.4 * abs(sin(p.y * 130.0)) * (0.6 + 0.4 * step(0.0, sin(atan(p.x, p.z) * 24.0 + 3.1416 * floor(p.y * 41.4))))) // wickerwork
+    : c * (0.9 + 0.12 * pplNoise(p * 40.0 + seed)) * (1.0 - 0.2 * pplIn(abs(p.y - 0.575) - 0.0015)) * (1.0 - 0.3 * pplIn(abs(p.x + 0.225) - 0.0012) * step(p.y, 0.6));
+  if (slot > 4.6 && slot < 5.5 && p.y < 1.01 && p.x < 0.02) return c * (1.0 - 0.45 * pplIn(abs(p.y - 0.9 - 1.5 * (p.x + 0.09) * (p.x + 0.09)) - 0.002)); // flap
   if (slot > 4.6 && slot < 5.5 && p.z < -0.1) return c * (1.0 - 0.4 * pplIn(abs(p.y - 1.17) - 0.002) - 0.3 * pplIn(abs(p.y - 1.34 + p.x * p.x * 3.0) - 0.002)); // zips of the bag
   if (slot > 6.5 && slot < 7.5) return c * (1.0 - 0.35 * step(p.y, 0.8) * pplIn(abs(fract((p.z + 0.012) * 58.0) - 0.5) - 0.08)) * vec3(1.03, 0.95, 0.93); // fingers
   return c;
