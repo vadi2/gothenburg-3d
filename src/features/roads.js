@@ -30,7 +30,7 @@ export default {
       const xz = flatToXZArray(s.p);
       // What crosses water is drawn by bridges.js, but only as far as its deck reaches.
       const deck = ctx.bridges?.owns(s), lines = deck ? ctx.bridges.onGround(s) : [xz];
-      const y = s.br && !deck ? 0.25 : 0; // bridges: slight lift
+      const y = s.br && !deck && (s.t !== 'rail' || s.c === 'tram') ? 0.25 : 0; // bridges: slight lift
       if (s.t === 'road') {
         const w = roadWidth(s), setts = settStreet(s);
         const isPath = PATHS.has(s.c);

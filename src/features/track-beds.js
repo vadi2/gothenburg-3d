@@ -11,6 +11,7 @@ const SHOULDER = 0.35;  // m of sloping edge
 const BEND = 0.03;      // m the ground may bend away before a bed needs another cross-section
 const TILE = 200, REACH = 700;
 const NONE = -1, BALLAST = 0, GRASS = 1, SETTS = 2;
+const ON_DECK = 0.07, KERB = 0.3; // m of ballast on a railway bridge, below the top of its rails; m of its edge that stays bare
 const LAWN = new Set(['grass', 'park', 'garden', 'recreation_ground', 'village_green', 'meadow', 'green', 'flowerbed']);
 const SQUARE = new Set(['pedestrian', 'plaza']);
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
@@ -85,9 +86,20 @@ function* build(ctx, photo) {
   for (const s of segments) {
     if (s.t !== 'rail' || s.tu) continue;
     const deck = ctx.bridges?.owns(s);
-    if (s.br && !deck) continue;
+    if (s.br && !deck && s.c === 'tram') continue; // a railway bridge with nothing below it lies on the ground
     const lift = TOP - (track++ % 4) * 0.006; // neighbours overlap at switches
     for (const line of deck ? ctx.bridges.onGround(s) : [flatToXZArray(s.p)]) yield* lay(s, line, lift);
+  }
+  // Railway bridges carry their ballast with them, from edge to edge. Trams run on the bare deck.
+  for (const pts of ctx.bridges?.railways ?? []) {
+    const lift = ON_DECK - (track++ % 4) * 0.006;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const q = pts[i].piece;
+      if (!q) continue; // on the ground
+      deckQuad(tiles, pts[i], pts[i + 1], q.l - (q.gapL === null ? KERB : 0), -q.r + (q.gapR === null ? KERB : 0), lift);
+      metres[BALLAST] += pts[i + 1].s - pts[i].s;
+    }
+    yield;
   }
 
   function* lay(s, line, lift) {
@@ -168,11 +180,26 @@ function straight(pts, i, j, H) {
   return true;
 }
 
-function quad(tiles, a, b, half, lift, kind, H) {
-  const key = Math.floor(a.x / TILE) + ',' + Math.floor(a.z / TILE);
+function tileOf(tiles, { x, z }) {
+  const key = Math.floor(x / TILE) + ',' + Math.floor(z / TILE);
   let t = tiles.get(key);
   if (!t) tiles.set(key, (t = { pos: [], nor: [], bed: [], idx: [] }));
-  const v = t.pos.length / 3;
+  return t;
+}
+
+/** Flat ballast on the deck of a bridge, from `l` to `r` metres beside its middle. */
+function deckQuad(tiles, a, b, l, r, lift) {
+  const t = tileOf(tiles, a), v = t.pos.length / 3;
+  for (const q of [a, b]) for (const u of [r, l]) {
+    t.pos.push(q.x + q.nx * u, q.y + lift, q.z + q.nz * u);
+    t.nor.push(0, 1, 0);
+    t.bed.push(u, q.s, BALLAST);
+  }
+  t.idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+}
+
+function quad(tiles, a, b, half, lift, kind, H) {
+  const t = tileOf(tiles, a), v = t.pos.length / 3;
   for (const q of [a, b]) {
     for (const [u, y] of [[-half, 0], [SHOULDER - half, lift], [half - SHOULDER, lift], [half, 0]]) {
       const x = q.x + q.nx * u, z = q.z + q.nz * u;
