@@ -65,14 +65,16 @@ static bool shoot(Gpu& g, Renderer& r, Scene& s, Options& o, int cores) {
   std::vector<float> col(n * 3), alb(n * 3), nrm(n * 3), px(n * 4, 1.f), points(n * 3), old, dist(n), oldDist; Globals before{}; float exposure = o.num("exposure", fl.at(0).num("exposure", 0));
   auto at = [&](float t) { Options q = fl.at(std::max(0.f, t)); for (auto& [k, v] : o) if (k != "t") q[k] = v; return q; };
   // The picture before `from` is made as well, so that films made in pieces join without a jump.
-  for (int f = std::max(0, from - 2); f <= to; f++) {
-    const float t = float(f) / fps; double t0 = now(); Options q = at(t); const bool warm = f < from;
+  // The exposure comes from the very first picture of the shot, also for a piece from its middle: else the brightness would jump between pieces.
+  std::vector<int> list; if (exposure <= 0 && from > 2) list.push_back(0); for (int f = std::max(0, from - 2); f <= to; f++) list.push_back(f);
+  for (int f : list) {
+    const float t = float(f) / fps; double t0 = now(); Options q = at(t); const bool warm = f < from, gauge = warm && f == 0 && exposure <= 0 && from > 2;
     if (sky != q.str("env")) { sky = q.str("env"); e = Env{}; if (!loadEnv(sky, e, q.str("tint"))) return false; e.takeSun(r.look.sunCos); r.setEnv(e); }
     r.salt = uint32_t(f) * spp; r.bounces = uint32_t(q.num("bounces", 4)); r.clampAt = q.num("clamp", 20); Globals mid{};
     for (uint32_t i = 0; i < spp; i++) { const float ti = t + (float(i) + .5f) / float(spp) * shutter / fps; Options qi = at(ti); applyCamera(qi, r.cam); applyLook(qi, e, r.look); r.time = 3 + ti; r.frame = i;
       if (!s.actors.empty()) { s.move(ti, was); r.refresh(s, cores); if (i == 0) r.relight(s); }
       if (i == spp / 2) mid = r.globals();
-      if (!i) points.assign(n * 3, 0.f); if (!warm) addSparks(r, s.sparks, points, 1 / float(spp));
+      if (!i) points.assign(n * 3, 0.f); if (!warm || gauge) addSparks(r, s.sparks, points, 1 / float(spp));
       for (uint32_t y = 0; y < h; y += tile) for (uint32_t x = 0; x < w; x += tile) { r.trace(x, y, std::min(tile, w - x), std::min(tile, h - y), 1); g.wait(); } }
     auto raw = g.read(r.film, uint64_t(n) * 64); const float* p = (const float*)raw.data(); const float k = 1 / float(spp);
     for (size_t i = 0; i < n; i++) { for (size_t c = 0; c < 3; c++) { col[i * 3 + c] = p[i * 16 + c] * k; alb[i * 3 + c] = p[i * 16 + 4 + c] * k; nrm[i * 3 + c] = p[i * 16 + 8 + c] * k; } dist[i] = p[i * 16 + 7]; }
@@ -85,9 +87,10 @@ static bool shoot(Gpu& g, Renderer& r, Scene& s, Options& o, int cores) {
         const float away = sqrtf(V(v, v)); if (std::fabs(std::min(oldDist[j], 4000.f) - away) > .08f * away + .2f) continue;
         for (size_t c = 0; c < 3; c++) { float lo = 1e30f, hi = 0; for (int yy = std::max(0, int(y) - 1); yy <= std::min(int(h) - 1, int(y) + 1); yy++) for (int xx = std::max(0, int(x) - 1); xx <= std::min(int(w) - 1, int(x) + 1); xx++) { float q1 = now_[(size_t(yy) * w + size_t(xx)) * 3 + c]; lo = std::min(lo, q1); hi = std::max(hi, q1); }
           const float o1 = (old[j * 3 + c] * (1 - u) + old[(j + 1) * 3 + c] * u) * (1 - vv) + (old[(j + w) * 3 + c] * (1 - u) + old[(j + w + 1) * 3 + c] * u) * vv; col[i * 3 + c] = now_[i * 3 + c] * (1 - lean) + std::clamp(o1, lo * .92f, hi * 1.08f) * lean; } } }
-    old = col; oldDist = dist; before = mid; if (warm) continue;
+    old = col; oldDist = dist; before = mid; if (warm && !gauge) continue;
     for (size_t i = 0; i < n; i++) for (size_t c = 0; c < 3; c++) px[i * 4 + c] = col[i * 3 + c] + points[i * 3 + c];
-    applyFilm(q, film.look); if (exposure <= 0) { exposure = meter(px.data(), n) * powf(2, q.num("ev", 0)); printf("exposure %.3f, kept for the whole film\n", exposure); } film.look.exposure = exposure; film.look.seed = float(f % 997);
+    applyFilm(q, film.look); if (exposure <= 0) { exposure = meter(px.data(), n) * powf(2, q.num("ev", 0)); printf("exposure %.3f, kept for the whole film\n", exposure); }
+    if (gauge) { old.clear(); continue; } film.look.exposure = exposure; film.look.seed = float(f % 997);
     g.write(light, px.data(), n * 16); film.develop(light, w, h); auto out = g.read(film.picture, uint64_t(n) * 4); std::vector<uint8_t> rgb(n * 3); for (size_t i = 0; i < n; i++) for (size_t c = 0; c < 3; c++) rgb[i * 3 + c] = out[i * 4 + c];
     char name[32]; snprintf(name, sizeof name, "/%05d.png", f); writePng(o.str("out", ".") + name, int(w), int(h), rgb.data()); printf("picture %d of %d, %.1f s\n", f, to, now() - t0);
   }

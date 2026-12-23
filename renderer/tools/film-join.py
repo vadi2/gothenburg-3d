@@ -11,6 +11,26 @@ place = lambda shot: 'snow' if 'snow' in shot else 'haga' if 'haga' in shot else
 shots = {}
 for d in sorted(src.glob('frames-*')):
     shots.setdefault(d.name[7:].removesuffix('-a').removesuffix('-b').removesuffix('-c'), []).append(d)
+def level(pieces, folder):
+    """Pieces of one shot made with exposures of their own: where one begins, its tones are matched to the picture before it, and the change fades over the piece."""
+    import numpy as np
+    from PIL import Image
+    read = lambda f: np.asarray(Image.open(f).convert('RGB')); done = []
+    for files in pieces:
+        curve = None
+        if done:
+            a, b = read(done[-1]), read(files[0]); curve = np.zeros((3, 256)); steps = np.arange(256)
+            for c in range(3):
+                share = lambda im: np.cumsum(np.bincount(im[..., c].ravel(), minlength=256)) / im[..., c].size
+                m = np.interp(share(b), share(a), steps); w = np.bincount(b[..., c].ravel(), minlength=256) + 1.0; fit = np.polyfit(steps, m - steps, 3, w=np.sqrt(w)); curve[c] = np.polyval(fit, steps)
+            if np.abs(curve).mean() < 0.4: curve = None
+            else: print(f'  {files[0].parent.name}: exposure matched, {np.abs(curve).mean():.1f} of 255')
+        for i, f in enumerate(files):
+            if curve is not None:
+                k = 1 - i / len(files); k = k * k * (3 - 2 * k); im = read(f); new = np.stack([(np.arange(256) + curve[c] * k)[im[..., c]] for c in range(3)], -1)
+                f = folder / f.name; Image.fromarray(np.clip(new + np.random.default_rng(i).random(new.shape), 0, 255).astype('uint8')).save(f, compress_level=1)
+            done.append(f)
+    return done
 def title(text, size, path):
     """Wide capitals in the middle, white on nothing."""
     from PIL import Image, ImageDraw, ImageFont
@@ -22,7 +42,7 @@ def title(text, size, path):
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp); inputs, chain, length, last, seconds = [], [], 0.0, '', {}
     for k, (name, dirs) in enumerate(sorted(shots.items())):
-        frames = sorted({f.name: f for d in dirs for f in d.glob('*.png')}.values(), key=lambda f: f.name); numbers = [int(f.stem) for f in frames]
+        (tmp / (name + '-level')).mkdir(); frames = level([p for p in (sorted(d.glob('*.png')) for d in dirs) if p], tmp / (name + '-level')); numbers = [int(f.stem) for f in frames]
         if numbers != list(range(numbers[0], numbers[0] + len(numbers))): sys.exit(f'{name}: frames are missing')
         (tmp / name).mkdir()
         for i, f in enumerate(frames): (tmp / name / f'{i:05d}.png').symlink_to(f.resolve())
