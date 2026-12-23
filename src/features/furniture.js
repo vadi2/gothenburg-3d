@@ -84,6 +84,12 @@ function* placeLamps(ctx, flat, streets, room) {
       }
       kind = p.kind === MAJOR && p.hw >= 4 ? TALL : SHORT;
       rot = Math.atan2(-nx, -nz); // models point to +z
+    } else { // the great bridges are not streets of the index: tall poles, not park lanterns
+      const q = ctx.bridges?.deckAt(x, z)?.piece;
+      if (q?.d.major) {
+        const s = (x - q.a.x) * q.a.nx + (z - q.a.z) * q.a.nz > 0 ? 1 : -1;
+        kind = TALL; rot = Math.atan2(-q.a.nx * s, -q.a.nz * s);
+      }
     }
     if (p && (p.lanes || p.ramp)) { // behind the guard rail of a highway, not in it
       const { cx, cz, nx, nz } = beside(p, x, z), off = Math.hypot(x - cx, z - cz), behind = p.hw + RAIL_OUT + 0.4;
