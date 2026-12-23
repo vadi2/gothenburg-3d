@@ -6,7 +6,7 @@
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { slice } from './street-index.js';
-import { ROAD_WIDTH } from './roads.js';
+import { roadWidth } from '../core/road-width.js';
 import { model, cyl, box } from './street-models.js';
 import { wireMaterial } from './catenary.js';
 
@@ -117,7 +117,7 @@ function* atKerbs(ctx, segments, taken) {
   };
   for (const s of segments) {
     if (s.t !== 'road' || !KERB.has(s.c) || s.tu || s.br || s.lv) continue;
-    const p = flatToXZArray(s.p), side = (ROAD_WIDTH[s.c] ?? 6) / 2 + 0.9;
+    const p = flatToXZArray(s.p), side = roadWidth(s) / 2 + 0.9;
     let next = STEP / 2;
     for (let i = 0; i + 3 < p.length; i += 2) {
       const len = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]);
