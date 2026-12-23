@@ -7,7 +7,7 @@ import subprocess, sys, tempfile
 from pathlib import Path
 
 src, out, fps = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 24
-place = lambda shot: 'canal' if 'canal' in shot else 'roofs' if 'roofs' in shot else 'snow' if 'snow' in shot else 'haga' if 'haga' in shot else 'fog' if 'fog' in shot else 'mist' if 'mist' in shot else 'harbour' if shot[0] in '01' else 'avenyn'
+place = lambda shot: 'canal' if 'canal' in shot else 'roofs' if 'roofs' in shot else 'gota' if 'gota' in shot else 'snow' if 'snow' in shot else 'haga' if 'haga' in shot else 'fog' if 'fog' in shot else 'mist' if 'mist' in shot else 'harbour' if shot[0] in '01' else 'avenyn'
 shots = {}
 for d in sorted(src.glob('frames-*')):
     shots.setdefault(d.name[7:].removesuffix('-a').removesuffix('-b').removesuffix('-c'), []).append(d)
@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory() as tmp:
             soft = 1.0 if place(name) != last else 0
             chain.append(f'[{k}:v]settb=1/{fps},format=yuv420p[s{k}]')
             chain.append(f'[v{k-1}][s{k}]xfade=transition=fade:duration={soft}:offset={length - soft:.4f}[v{k}]' if soft else f'[v{k-1}][s{k}]concat=n=2:v=1,settb=1/{fps}[v{k}]'); length += long - soft; long -= soft
-        last = place(name); sounds = {'fog': 'haga', 'canal': 'haga', 'roofs': 'haga', 'snow': 'haga', 'mist': 'harbour'}.get(last, last); seconds[sounds] = seconds.get(sounds, 0) + long  # fog, canal, snow and roofs end the film with the sound of Haga
+        last = place(name); sounds = {'fog': 'haga', 'canal': 'haga', 'roofs': 'haga', 'gota': 'haga', 'snow': 'haga', 'mist': 'harbour'}.get(last, last); seconds[sounds] = seconds.get(sounds, 0) + long  # fog, canal, snow, roofs and gota end the film with the sound of Haga
     n = len(shots); from PIL import Image; title('GÖTEBORG', Image.open(next((tmp / min(shots)).glob('*.png'))).size, tmp / 'title.png')
     chain.append(f'[{n + 1}:v]format=rgba,fade=t=in:st=2:d=1.6:alpha=1,fade=t=out:st=6:d=1.6:alpha=1[title]'); chain.append(f'[v{n-1}][title]overlay=eof_action=pass:format=auto,format=yuv420p[t]')
     chain.append(f'[t]fade=t=in:d=1.2,fade=t=out:st={length - 2:.3f}:d=2[v]')
