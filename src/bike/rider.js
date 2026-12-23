@@ -34,12 +34,12 @@ export function buildRider(ctx) {
   lean.add(tilt); tilt.add(fork);
   // Modelled in the bike's upright space; in the fork's own space the steering axis is vertical.
   const toFork = (p) => new THREE.Vector3(...p).sub(new THREE.Vector3(...FRONT)).applyAxisAngle(new THREE.Vector3(1, 0, 0), RAKE);
-  // The hands are part of the bars, which saves a draw call. In Cinematic a photographed rider takes over: apart there.
-  const cinematic = ctx.quality === 'cinematic', bars = steering(), fists = cinematic ? new Kit() : bars;
+  // The hands apart from the bars: a photographed rider takes over from the built one, with hands of her own.
+  const bars = steering(), fists = new Kit();
   hand(fists, 1, GRIP); hand(fists, -1, GRIP);
   const onFork = (kit) => { const mesh = add(kit, fork, WEAR.bike); mesh.geometry.translate(0, -FRONT[1], -FRONT[2]).rotateX(RAKE); return mesh; };
   onFork(bars);
-  const hands = cinematic && onFork(fists);
+  const hands = onFork(fists);
   const front = place(new THREE.Mesh(rear.geometry, rear.material), fork);
   const cranks = add(crankset(), lean, WEAR.crank);
   cranks.position.set(...CRANK);
@@ -114,14 +114,14 @@ export function buildRider(ctx) {
 
   // How the body is built. The photographed rider has other measures than the built one.
   let photo = null, size = BUILT;
-  if (cinematic) ctx.later('rider', async (tools) => {
+  ctx.later('rider', async (tools) => {
     const named = { pelvis, chest, head: skull };
     for (const { s, ...m } of sides) for (const k of ['upper', 'fore', 'thigh', 'shin', 'foot']) named[k + (s > 0 ? 'L' : 'R')] = k === 'foot' ? m.shoe : m[k];
-    const made = await photoRider(tools, { lean, fork, rake: RAKE, bones: named, materials });
+    const made = await photoRider(tools, ctx.quality, { lean, fork, rake: RAKE, bones: named, materials });
     for (const side of sides) side.wrist = made.size.wrists[side.s];
     size = made.size; photo = made;
     skin.visible = face.visible = hands.visible = false;
-  });
+  }, { standard: true });
 
   let lights = null;
   const headlamp = toFork(HEADLAMP).toArray();

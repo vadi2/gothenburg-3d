@@ -17,10 +17,49 @@ function versionLine() {
   return `<p>Version <a href="https://github.com/vadi2/gothenburg-3d/commit/${hash}"><code>${hash.slice(0, 7)}</code></a>, ${when} UTC.</p>`;
 }
 
+/**
+ * Shaders are text to the bundler, so their comments and indentation would be downloaded with the game: 23 KB, compressed.
+ * Works on the text between the ${...} of a template, or on a whole string. A comment
+ * that runs into a ${...}, or has a backslash in it, stays.
+ */
+const GLSL = /\b(?:vec[234]|float|uniform|varying|gl_\w+)\b/;
+const bare = (text, last) => text
+  .replace(/(?<=^|[\s;{},()])\/\/[^\n]*/g, (all, at) => (all.includes('\\') || (!last && at + all.length === text.length) ? all : ''))
+  .replace(/\/\*[\s\S]*?\*\//g, ' ')
+  .replace(/[ \t]*\n\s*/g, '\n');
+function bareShaders(code, ast) {
+  const cuts = [];
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (node.type === 'TemplateLiteral' && node.quasis.some((q) => /\n/.test(q.value.raw)) && node.quasis.some((q) => GLSL.test(q.value.raw))) {
+      node.quasis.forEach((q, i) => cuts.push([q.value.raw, bare(q.value.raw, i === node.quasis.length - 1), q.start, q.end]));
+    } else if (node.type === 'Literal' && typeof node.value === 'string' && /\n/.test(node.value) && GLSL.test(node.value)) {
+      cuts.push([node.raw, JSON.stringify(bare(node.value, true)), node.start, node.end]);
+    }
+    for (const key in node) if (key !== 'type') walk(node[key]);
+  };
+  walk(ast);
+  let out = '', at = 0;
+  for (const [raw, less, start, end] of cuts.sort((a, b) => a[2] - b[2])) {
+    const from = code.indexOf(raw, start); // some parsers count the ` or the } before it as part of the text
+    if (from < at || from + raw.length > end) throw new Error('bareShaders: lost its place');
+    out += code.slice(at, from) + less; at = from + raw.length;
+  }
+  return out + code.slice(at);
+}
+
 let outDir, root;
 export default defineConfig({
   base,
   plugins: [{
+    name: 'bare-shaders',
+    apply: 'build',
+    transform(code, id) {
+      if (!/\/src\/.*\.js$|\/three\/build\/.*\.js$/.test(id) || !GLSL.test(code)) return null;
+      return { code: bareShaders(code, this.parse(code)), map: null };
+    },
+  }, {
     // Vite rewrites asset URLs in index.html but leaves <a href="/..."> alone.
     name: 'base-path-links',
     apply: 'build',
@@ -46,7 +85,7 @@ export default defineConfig({
     async closeBundle() {
       const load = (file) => import(pathToFileURL(resolve(root, 'src', file)).href); // `vite preview` may run without src/
       const read = (name) => JSON.parse(readFileSync(resolve(outDir, `data/${name}.json`), 'utf8'));
-      const write = (name, bytes) => writeFileSync(resolve(outDir, `data/${name}.bin`), gzipSync(bytes, { level: 9 }));
+      const write = (name, bytes) => writeFileSync(resolve(outDir, `data/${name}.bin`), gzipSync(bytes, { level: 9, memLevel: 6 })); // smaller blocks suit these better
       const { segments } = read('roads');
       const { buildings } = read('buildings'), { water } = read('water');
       write('passages', (await load('core/passage-search.js')).packPassages(buildings, segments));

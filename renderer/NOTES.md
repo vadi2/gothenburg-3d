@@ -14,7 +14,8 @@
 |---|---|
 | `tools/export.mjs` | takes a place out of the running game: raw meshes, instances, trees |
 | `tools/compile.cpp`, `facade.h`, `tree.h` | dump to `.gscn`: real windows, sills, cornices, grown trees, named materials |
-| `tools/people.mjs`, `people.h`, `fetch-people.sh` | Rocketbox people: 4 poses and 16 steps of a walk each |
+| `tools/people.mjs`, `winter.mjs`, `people.h`, `fetch-people.sh` | Rocketbox people: 4 poses and 16 steps of a walk each; `winter.mjs` sews coats, collars, scarves and hats around them for every pose |
+| `tools/garland.h` | garlands with lit hearts across a street, from a line `garland` in `shots/*-street.txt` |
 | `tools/place.py`, `shots/*-street.txt` | who and what stands where, written along a street, turned into `--extras` for `gbg-compile` |
 | `src/sparks.*` | fairy lights: points drawn exactly after tracing, since rays would hit them only now and then and flicker |
 | `tools/fetch-assets.py` | materials and skies from Poly Haven (CC0) |
@@ -39,6 +40,11 @@
 - The site's address ends at its own domain over plain http, where browsers have no WebGPU: `web/film.js` changes to https.
 - Release files on GitHub cannot be fetched by a web page (no CORS).
 
+- An `extras` entry without a name matched the game's unnamed far landscape: one copy per person, and half the speed. Check
+  instance counts when a scene is slower than it should be.
+- The game loads shops, trees and lamps after its start; on a busy computer that takes longer than 300 steps. The exporter waits for them.
+- Light from lamps in the haze (`lampHaze`) picks the point on the ray in even angles as seen from the lamp: nearly free of noise.
+
 ## Next
-The film: Avenyn behind an umbrella, low over the wet street, Götaplatsen, the harbour at golden hour. Then Avenyn in the two
-downloads, fog, a third place. Weak: near asphalt too smooth, plain dark house fronts, empty quay in the harbour.
+Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: summer clothes in December, kerb ends that cross
+the pavement, plain upper walls away from Avenyn, people keep still in the interactive version.
