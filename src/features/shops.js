@@ -34,23 +34,17 @@ const BACK_STREETS = new Set(['service', 'footway', 'path', 'cycleway', 'track']
 
 // A window fragment follows the eye ray into a room 3.2 m deep. Units are metres, x runs along the drawing, z inwards.
 const ROOM = `uniform float shopGlow; uniform vec3 shopSky; uniform sampler2D shopVacant;
-#ifdef SHOP_SHARP
-  uniform sampler2D shopRooms;
-#endif
 varying float vGlow; varying float vLit; varying float vRoom; varying vec3 vRay;
 #ifdef SHOP_REFLECT
   uniform samplerCube shopEnv; varying vec3 vMirror;
 #endif
 vec4 shopLayer(vec2 cell, vec2 at, float w, float layer, vec2 gx, vec2 gy) { // drawn rows cover 0.4375 to 2.5375 m
   vec2 q = vec2(clamp(at.x / w, 0.004, 0.996), clamp((at.y - 0.4375) / 2.1, 0.012, 0.988) * 0.5 + layer);
-  #ifdef SHOP_SHARP
-    return textureGrad(shopRooms, (cell - vec2(0.0, 10.0) + q) / vec2(4.0, 6.0), gx * vec2(1.0, 2.667), gy * vec2(1.0, 2.667));
-  #endif
-  return textureGrad(map, (cell + q) / vec2(4.0, 16.0), gx, gy);
+  return textureGrad(map, (cell + q) / vec2(4.0, 7.0), gx, gy);
 }
 /** Tiles, a smooth floor or floorboards, at \`p\` in metres. Joints fade out with \`far\`. */
 vec3 shopFloor(vec2 cell, vec2 p, float far) {
-  int room = int(cell.x + 0.5) + 4 * (15 - int(cell.y + 0.5));
+  int room = int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5));
   if ((${SMOOTH} >> room & 1) > 0) return vec3(0.27, 0.28, 0.28);
   if ((${TILED} >> room & 1) > 0) return mix(vec3(0.40, 0.36, 0.29), vec3(0.17, 0.15, 0.13), mix(mod(floor(p.x * 3.0) + floor(p.y * 3.0), 2.0), 0.5, far));
   float n = floor(p.x * 7.0), v = fract(sin(n * 12.9898 + floor(p.y * 0.7 + fract(n * 0.37)) * 78.233) * 43758.5453);
@@ -60,11 +54,11 @@ vec3 shopFloor(vec2 cell, vec2 p, float far) {
 vec4 shopWindow(vec2 cell, vec2 at, float w, vec2 gx, vec2 gy) {
   if (vLit > 0.75) return shopLayer(cell, at, w, 0.0, gx, gy);
   vec2 q = vec2(clamp(at.x / w, 0.004, 0.996), clamp((at.y - 0.4375) / 2.1, 0.02, 0.98));
-  return textureGrad(shopVacant, (cell - vec2(0.0, 10.0) + q) / vec2(4.0, 6.0), gx * vec2(1.0, 5.333), gy * vec2(1.0, 5.333)); // same width, taller cells
+  return textureGrad(shopVacant, (cell + q) / vec2(4.0, 7.0), gx * vec2(1.0, 2.0), gy * vec2(1.0, 2.0)); // same width, taller cells
 }
 vec3 shopRoom() {
   const float DEEP = 3.2, FLOOR = 0.44, TOP = 2.8, SHOW = 0.55;
-  vec2 grid = vMapUv * vec2(4.0, 16.0), cell = floor(grid), gx = dFdx(vMapUv), gy = dFdy(vMapUv);
+  vec2 grid = vMapUv * vec2(4.0, 7.0), cell = floor(grid), gx = dFdx(vMapUv), gy = dFdy(vMapUv);
   float w = abs(vRoom);
   vec3 o = vec3(fract(grid) * vec2(w, 2.8), 0.0), d = normalize(vRay);
   d.x *= sign(vRoom); d.z = max(d.z, 0.02);
@@ -189,8 +183,8 @@ export default {
         count[s.type] = (count[s.type] || 0) + 1;
       }
       vacant.value = atlas.vacant;
-      if (atlas.rooms) { sharp.value = atlas.rooms; paneMat.defines = { ...paneMat.defines, SHOP_SHARP: '' }; paneMat.needsUpdate = true; }
-      mat.map = paneMat.map = atlas.texture;
+      if (ctx.quality === 'cinematic') { paneMat.defines = { ...paneMat.defines, SHOP_SHARP: '' }; paneMat.needsUpdate = true; }
+      mat.map = atlas.texture; paneMat.map = atlas.rooms;
       ctx.sky?.reflect?.(mat);
       if (mat.envMap) { paneMat.defines = { ...paneMat.defines, SHOP_REFLECT: '' }; env.value = mat.envMap; paneMat.needsUpdate = true; }
       const front = likeMesh(mat);
@@ -205,7 +199,7 @@ export default {
       ctx.mark('shopsOpen');
     };
 
-    const glow = { value: 0.4 }, shuts = { value: new THREE.Vector4() }, vacant = { value: null }, sharp = { value: null }, env = { value: null }; // shuts: how far closed each group in HOURS is
+    const glow = { value: 0.4 }, shuts = { value: new THREE.Vector4() }, vacant = { value: null }, env = { value: null }; // shuts: how far closed each group in HOURS is
     const sky = { value: new THREE.Color() };
     // Per-vertex glow keeps signs readable in shade and lit after dark, without a second texture.
     // Negative glow: closes in the evening. Closed shops also look darker (vLit).
@@ -243,7 +237,7 @@ if (vKind > 1.5) { // gloss paint and metal pick up the sky at a slant
     const paneMat = new THREE.MeshBasicMaterial({ vertexColors: true });
     paneMat.onBeforeCompile = (sh) => {
       sh.uniforms.shopShuts = shuts;
-      sh.uniforms.shopVacant = vacant; sh.uniforms.shopRooms = sharp; sh.uniforms.shopEnv = env; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
+      sh.uniforms.shopVacant = vacant; sh.uniforms.shopEnv = env; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nvarying float vRoom;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\n#endif\n' + AWAY_PARS + '\n' + LIT)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat shopShut = shutNow(floor(abs(room) / 100.0));\n' + LIT_MAIN + `
 vRoom = sign(room) * mod(abs(room), 100.0); // hundreds: opening hours
@@ -658,6 +652,7 @@ function spillGeometry(ctx, shops) {
   return g;
 }
 
+const CANVAS = '#ddd6c6'; // the pale stripe of an awning
 const FRAMES = ['#3a3f3a', '#6b5336', '#4a3a2e'];
 /** Woodwork in a darker shade of the sign (its lettering colour if the sign is pale), sometimes plain wood or iron. */
 function frameFor(c, T, r) {
@@ -754,7 +749,7 @@ function buildShop(t, panes, s, atlas) {
       t.quad([[hw, y0 - 0.01, d0], [-hw, y0 - 0.01, d0], [-hw, y1 - 0.01, d1], [hw, y1 - 0.01, d1]], '#a8a8a8', [uv[2], v0, uv[0], v1]);
     }
     for (let i = 0; i < 8; i++) {
-      const a = -hw + (s.w * i) / 8, b = a + s.w / 8, e = s.w * 0.022, col = i % 2 ? '#ffffff' : STRIPES[k];
+      const a = -hw + (s.w * i) / 8, b = a + s.w / 8, e = s.w * 0.022, col = i % 2 ? CANVAS : STRIPES[k];
       t.quad([[a + e, yv, out], [b - e, yv, out], [b, yv + 0.08, out], [a, yv + 0.08, out]], col);
       t.quad([[a, yv + 0.08, out], [b, yv + 0.08, out], [b, yb, out], [a, yb, out]], col);
       t.quad([[b - e, yv, out - 0.01], [a + e, yv, out - 0.01], [a, yb, out - 0.01], [b, yb, out - 0.01]], '#a8a8a8');
