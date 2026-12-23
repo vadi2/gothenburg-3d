@@ -7,7 +7,7 @@ import { landIn } from './land.js';
 const PALE = ['#a9aba8', '#8f9492', '#b7b6b0'], DARK = ['#4f5659', '#5a6062'], GLASS_RAIL = '#b9c6ca', RIBBED = '#a4aaab';
 const rails = (col) => ({ cols: [col], every: 4, min: 13 });
 /** Smooth plaster, a flat roof with a thin edge, stacks of glazed balconies on the long sides and towards the water. */
-const plaster = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall].flat(), roof: 'flat', cap: '#8f9596', deck: PALE, balcony: rails(GLASS_RAIL), ...more });
+const plaster = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall].flat(), roof: 'flat', cap: '#8f9596', deck: PALE, glazed: 1, balcony: rails(GLASS_RAIL), ...more });
 /** The narrow houses in a fan: the end towards the water is glass from side to side, in a frame of dark sheet. */
 const fan = (wall, more) => plaster(wall, { balcony: undefined, plain: 1, cap: '#4b5659', deck: DARK, front: { to: [-0.7, -0.7], deep: 1.8, seed: 230, wall: '#c3cbc6', cap: '#364445' }, ...more });
 
