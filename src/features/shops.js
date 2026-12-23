@@ -162,7 +162,8 @@ vec3 shopSurface(vec3 c, vec3 at, float px) {
       hewn = photoFixed(0, vec2(mod(slab, 3.0) * 0.6, floor(slab / 3.0) * 0.9) + 0.07 + cell, hewnX, hewnY);
     }
     c *= 0.86 + 0.3 * id;
-    c *= mix(vec3(1.0 + close * (0.30 * (shopNoise(vFace * 55.0) - 0.5) + 0.24 * (shopNoise(vFace * 5.0) - 0.5))), hewn.tint, photoOn);
+    if (photoOn < 1.0) c *= mix(1.0 + close * (0.30 * (shopNoise(vFace * 55.0) - 0.5) + 0.24 * (shopNoise(vFace * 5.0) - 0.5)), 1.0, photoOn);
+    c *= mix(vec3(1.0), hewn.tint, photoOn);
     c *= 1.0 - 0.5 * joint;
   }
   return c;

@@ -120,7 +120,7 @@ export function houseFront(t, panes, s, o) {
     // Steps of stone up to a raised floor, down to the pavement in any case.
     t.k = STEP;
     const reach = side + 0.12, steps = Math.max(1, Math.round(rise / 0.17));
-    for (let k = 0; k < steps; k++) {
+    for (let k = steps - 1; k >= 0; k--) { // the lowest first: it hides much of the others
       const y = rise - (rise * k) / steps;
       if (y > 0.05) t.box(c - reach, c + reach, -s.drop - 0.3, y + 0.02, 0, 0.36 + 0.26 * k, '#858279');
     }
