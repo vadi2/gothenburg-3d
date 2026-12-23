@@ -80,34 +80,40 @@ export function optimiseScene(ctx) {
       if (sphere && sphere.radius < 1000 && (sphere.radius > 50 || maxDist < Infinity)) culled.push({ object: mesh, sphere, maxDist, mask: mesh.layers.mask });
     }
   }
-  /** Look for meshes that have not been handled yet. */
-  function scan() {
+  /** Look under `roots` for meshes that have not been handled yet. */
+  function scan(roots) {
     const found = [];
-    scene.traverse((o) => {
+    for (const root of roots) root.traverse((o) => {
       if (!(o.isMesh || o.isLineSegments) || seen.has(o)) return;
       seen.add(o);
       if (!o.isSkinnedMesh && !o.isBatchedMesh && !o.userData.noTile) found.push(o);
     });
     for (const o of found) { o.updateWorldMatrix(true, false); adopt(o); }
-    if (found.length) for (const c of culled) hidden.watch(c.object.parent);
+    if (!found.length) return false;
+    for (const c of culled) hidden.watch(c.object.parent);
     hidden.refresh();
-    return found.length;
+    return true;
   }
-  scan();
+  scan([scene]);
 
-  const centre = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0);
+  const last = new THREE.Vector3(Infinity, 0, 0);
   let lastFog = -1;
   const cull = () => {
     const fog = fogLimit(scene.fog);
     if (fog === lastFog && camera.position.distanceToSquared(last) < 25) return;
     last.copy(camera.position); lastFog = fog;
-    for (const c of culled) {
-      centre.copy(c.sphere.center).applyMatrix4(c.object.matrixWorld);
+    let changed = false;
+    for (let i = culled.length; i-- > 0;) {
+      const { object, sphere: { center, radius }, maxDist, mask } = culled[i];
+      if (!object.parent) { culled.splice(i, 1); continue; }
+      const m = object.matrixWorld.elements, { x, y, z } = center; // written out, as this runs for thousands of tiles
+      const dx = m[0] * x + m[4] * y + m[8] * z + m[12] - last.x, dy = m[1] * x + m[5] * y + m[9] * z + m[13] - last.y, dz = m[2] * x + m[6] * y + m[10] * z + m[14] - last.z;
+      const scale = Math.sqrt(Math.max(m[0] * m[0] + m[1] * m[1] + m[2] * m[2], m[4] * m[4] + m[5] * m[5] + m[6] * m[6], m[8] * m[8] + m[9] * m[9] + m[10] * m[10]));
       // 10 m margin: this only re-runs after the camera has moved 5 m.
-      const d = centre.distanceTo(camera.position) - c.sphere.radius * c.object.matrixWorld.getMaxScaleOnAxis() - 10;
-      c.object.layers.mask = d < Math.min(c.maxDist, fog) ? c.mask : 0;
+      const now = Math.sqrt(dx * dx + dy * dy + dz * dz) - radius * scale - 10 < Math.min(maxDist, fog) ? mask : 0;
+      if (object.layers.mask !== now) { object.layers.mask = now; changed = true; }
     }
-    hidden.refresh();
+    if (changed) hidden.refresh();
   };
   const untile = (i) => {
     const e = tiled[i], own = new Set(e.tiles.map((t) => t.object));
@@ -119,15 +125,16 @@ export function optimiseScene(ctx) {
   };
 
   const adapt = ctx.quality === 'cinematic' ? null : adaptivePixelRatio(renderer); // Cinematic asks the player instead: quality-control.js
-  let lastScan = performance.now();
+  let turn = 0; // the scene is looked through a little per frame, all of it about once a second
   ctx.onUpdate(() => {
     hidden.end(); // only if drawing the last frame failed
     for (let i = tiled.length - 1; i >= 0; i--) if (!tiled[i].same()) untile(i);
-    const now = performance.now();
-    if (now - lastScan > 1000) { lastScan = now; if (scan()) lastFog = -1; }
+    const roots = scene.children, some = Math.ceil(roots.length / 60);
+    if (turn >= roots.length) turn = 0;
+    if (scan(roots.slice(turn, turn + some))) lastFog = -1;
+    turn += some;
     nearPlane(ctx);
     cull();
-    for (let i = culled.length; i-- > 0;) if (!culled[i].object.parent) culled.splice(i, 1);
     adapt?.();
   });
   // Right before drawing, when every feature has moved its instances: some register their update after ours.

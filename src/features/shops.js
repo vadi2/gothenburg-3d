@@ -4,6 +4,7 @@ import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { TYPES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
+import { slice } from './street-index.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, STRIPES } from './shops/atlas.js';
 
 const TILE = 200;          // metres; one mesh per tile
@@ -229,28 +230,31 @@ vMirror = reflect(toShop, normal);
     group.name = 'shops';
     ctx.scene.add(group);
 
-    // A tile is built the first time the camera comes near (one per frame, nearest first),
-    // so shops far away cost neither load time nor memory.
-    const build = (t) => {
+    // A tile is built the first time the camera comes near (nearest first), so shops far away cost neither load
+    // time nor memory. A busy tile takes 40 ms, so it is made in steps over several frames and shown when complete.
+    let job = null;
+    function* build(t) {
       const b = new Builder(THREE, atlas.white), p = new Builder(THREE, atlas.white);
-      for (const s of t.shops) buildShop(b, p, s, atlas);
-      t.mesh = new THREE.Mesh(b.geometry(), mat);
+      for (const s of t.shops) { buildShop(b, p, s, atlas); yield; }
+      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = spillGeometry(ctx, t.shops);
+      yield;
+      t.mesh = new THREE.Mesh(front, mat);
       t.mesh.receiveShadow = true;
       t.mesh.customDepthMaterial = depth;
       t.mesh.userData.coarse = b.idx.length;
       t.mesh.matrixAutoUpdate = false;
       group.add(t.mesh);
-      t.panes = new THREE.Mesh(p.geometry(true), paneMat);
+      t.panes = new THREE.Mesh(glass, paneMat);
       t.panes.matrixAutoUpdate = false;
       group.add(t.panes);
-      t.spill = new THREE.Mesh(spillGeometry(ctx, t.shops), spillMat);
+      t.spill = new THREE.Mesh(light, spillMat);
       t.spill.matrixAutoUpdate = false;
       t.spill.visible = false;
       group.add(t.spill);
-    };
+    }
     const fine = ctx.quality === 'cinematic' ? DETAIL : FINE;
     let last = performance.now(), held = false;
-    ctx.onUpdate(() => {
+    ctx.onUpdate((dt) => {
       if (matching) {
         if (!gateways) { // asked for only now, because landmarks change the list of buildings while loading
           gateways = new Map();
@@ -281,7 +285,10 @@ vMirror = reflect(toShop, normal);
           t.mesh.geometry.setDrawRange(0, d < fine ? Infinity : t.mesh.userData.coarse);
         } else if (d < nd) { nd = d; next = t; }
       }
-      if (next) build(next);
+      if (!job && next) job = build(next);
+      if (!job) return;
+      const end = performance.now() + (nd < DETAIL ? slice(dt) : slice(dt) / 2); // no hurry far away
+      while (job && performance.now() < end) if (job.next().done) job = null;
     });
   },
 };
@@ -551,16 +558,23 @@ class Builder {
     this.quad([[u0, y1, d1], [u1, y1, d1], [u1, y1, d0], [u0, y1, d0]], color);
     if (y0 > 1) this.quad([[u0, y0, d0], [u1, y0, d0], [u1, y0, d1], [u0, y0, d1]], color);
   }
-  geometry(rooms = false) {
+  /** Yields between the larger steps; returns the geometry. */
+  *geometry(rooms = false) {
     const T = this.THREE, g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3));
+    yield;
     g.setAttribute('normal', new T.Float32BufferAttribute(this.nor, 3));
+    yield;
     g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2));
+    yield;
     g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));
+    yield;
     g.setAttribute('glow', new T.Float32BufferAttribute(this.glow, 1));
     if (rooms) g.setAttribute('room', new T.Float32BufferAttribute(this.room, 1));
     else { g.setAttribute('kind', new T.Uint8BufferAttribute(this.kind, 1)); g.setAttribute('at', new T.Float32BufferAttribute(this.at, 3)); g.setAttribute('away', new T.Int8BufferAttribute(this.away, 4, true)); }
+    yield;
     g.setIndex(this.idx.concat(this.fine));
+    yield;
     g.computeBoundingSphere();
     return g;
   }
