@@ -512,6 +512,12 @@ export default {
     }
     const turnTo = (h, want, k) => h + Math.atan2(Math.sin(want - h), Math.cos(want - h)) * k;
 
+    /** Is there no room for group g, moved by dx,dz to x+dx,z+dz? Whoever walks on the outside must fit too. */
+    function tight(g, x, z, dx, dz) {
+      const d = Math.hypot(dx, dz) || 1, body = (g.members.length > 1 ? 0.7 : 0.3) / d;
+      return !!(solidAt(x + dx, z + dz) || solidAt(x + dx * (1 + body), z + dz * (1 + body)));
+    }
+
     // Personal space: every few frames groups that are too close, or will be in a moment, drift apart
     // (ax, az = where to). Looking ahead lets people who meet head-on pass each other on the right.
     const AHEAD = 1.4, HASH = 3; // s, m
@@ -563,7 +569,7 @@ export default {
           let x = g.px + sx, z = g.pz + sz;
           const m = Math.hypot(x, z);
           if (m > 1.3) { x *= 1.3 / m; z *= 1.3 / m; }
-          const ok = !solidAt(g.x - g.px + x * 1.3, g.z - g.pz + z * 1.3);
+          const ok = !tight(g, g.x - g.px, g.z - g.pz, x, z);
           g.ax = ok ? x : 0; g.az = ok ? z : 0;
         } else { g.ax *= 0.93; g.az *= 0.93; }
       }
@@ -682,10 +688,12 @@ export default {
           const p = plazaPoint(g.it, false);
           if (p) {
             let ok = true;
-            const n = Math.ceil(Math.hypot(p[0] - g.x, p[1] - g.z) / 0.4); // small steps, or the way cuts through the corner of a house
+            const far = Math.hypot(p[0] - g.x, p[1] - g.z) || 1, wide = g.members.length > 1 ? 0.6 : -1;
+            const ex = ((p[1] - g.z) / far) * wide, ez = (-(p[0] - g.x) / far) * wide; // to the companion's side
+            const n = Math.ceil(far / 0.4); // small steps, or the way cuts through the corner of a house
             for (let k = 1; k < n && ok; k++) {
               const x = g.x + ((p[0] - g.x) * k) / n, z = g.z + ((p[1] - g.z) * k) / n;
-              ok = inPlaza(g.it, x, z) && !solidAt(x, z);
+              ok = inPlaza(g.it, x, z) && !solidAt(x, z) && (wide < 0 || !(solidAt(x + ex, z + ez) || solidAt(x - ex, z - ez)));
             }
             if (ok) { g.tx = p[0]; g.tz = p[1]; } else if (!(g.pause > 0)) g.pause = 0.5;
           }
@@ -706,7 +714,10 @@ export default {
             let sign = right < 0 ? -1 : 1;
             const base = (tx - bike.x) * -bike.fz + (tz - bike.z) * bike.fx;
             let push = sign * room - base;
-            if (solidAt(tx - bike.fz * push, tz + bike.fx * push)) push = -sign * room - base;
+            if (tight(g, tx, tz, -bike.fz * push, bike.fx * push)) {
+              push = -sign * room - base;
+              if (tight(g, tx, tz, -bike.fz * push, bike.fx * push)) push = 0; // at the water's edge: rather stand still
+            }
             flee = true; wx = -bike.fz * push; wz = bike.fx * push; quick = 5;
           }
         }
@@ -714,7 +725,10 @@ export default {
       if (zone) {
         const lat = (g.x - zone.x) * zone.dz - (g.z - zone.z) * zone.dx, base = (tx - zone.x) * zone.dz - (tz - zone.z) * zone.dx;
         let push = (lat < 0 ? -1 : 1) * (zone.room + 0.15) - base;
-        if (solidAt(tx + zone.dz * push, tz - zone.dx * push)) push = -push - 2 * base;
+        if (tight(g, tx, tz, zone.dz * push, -zone.dx * push)) {
+          push = -push - 2 * base;
+          if (tight(g, tx, tz, zone.dz * push, -zone.dx * push)) push = 0;
+        }
         wx = zone.dz * push; wz = -zone.dx * push; quick = 5;
       }
       if (g.mode === 'sit') { // gets up first, and sits down again once back on the rug
@@ -730,7 +744,10 @@ export default {
         const k = Math.min(1, dt * 6); // rounds corners off
         g.x += (tx + g.px - g.x) * k; g.z += (tz + g.pz - g.z) * k;
       } else { g.x = tx + g.px; g.z = tz + g.pz; }
-      if (check && (g.px || g.pz) && solidAt(g.x, g.z)) g.px = g.pz = g.ax = g.az = 0;
+      if (check && (g.px || g.pz)) {
+        if (solidAt(g.x, g.z)) g.px = g.pz = g.ax = g.az = 0;
+        else if (tight(g, g.x - g.px, g.z - g.pz, g.px, g.pz)) g.ax = g.az = 0; // it got narrower along the way: back to the middle
+      }
       g.phase += ((g.v * dt) / (g.run ? 2 : STRIDE)) * Math.PI * 2;
       g.fresh = false;
     }
