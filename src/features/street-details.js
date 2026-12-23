@@ -6,7 +6,7 @@
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
 import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { streetIndex, along, slice, MAJOR, CYCLE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetIndex, along, slice, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { ROAD_Y, CYCLE_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
@@ -138,7 +138,7 @@ function createTiles(ctx, group, streets, crossings) {
     }
     for (const p of src.lines) {
       if (++n % 8 === 0) yield;
-      for (const line of LINES[p.cls]) laneLine(ctx, streets, crossings, p, line, wear, flat);
+      for (const line of p.lines) laneLine(ctx, streets, crossings, p, line, wear, flat);
     }
     for (const c of src.zebras) {
       zebra(ctx, c, wear, flat);
@@ -306,15 +306,6 @@ function zebra(ctx, { x, z, p }, wear, flat) {
   }
 }
 
-// Painted lines per class: offset from the middle, width, dash and gap in metres (gap 0 = unbroken).
-const DASH = { off: 0, w: 0.12, dash: 3, gap: 9 };
-const LINES = {
-  motorway: [{ ...DASH, off: -1.8 }, { ...DASH, off: 1.8 }, { off: -5.4, w: 0.2, dash: 4, gap: 0 }, { off: 5.4, w: 0.2, dash: 4, gap: 0 }],
-  trunk: [DASH, { off: -4.4, w: 0.2, dash: 4, gap: 0 }, { off: 4.4, w: 0.2, dash: 4, gap: 0 }],
-  primary: [DASH], secondary: [DASH], tertiary: [DASH],
-  cycleway: [{ off: 0, w: 0.1, dash: 1, gap: 2 }],
-};
-
 function laneLine(ctx, streets, crossings, p, { off, w, dash, gap }, wear, flat) {
   const rx = -p.uz, rz = p.ux, step = dash + gap, y = (p.kind === CYCLE ? CYCLE_Y : ROAD_Y) + LIFT;
   for (let k = Math.floor(p.from / step); k * step < p.from + p.len; k++) {
@@ -323,7 +314,8 @@ function laneLine(ctx, streets, crossings, p, { off, w, dash, gap }, wear, flat)
     const tm = (t0 + t1) / 2, x = p.ax + p.ux * tm + rx * off, z = p.az + p.uz * tm + rz * off;
     // No paint at junctions, on tram tracks or running into a zebra crossing.
     if (crossings.near(p.ax + p.ux * tm, p.az + p.uz * tm, dash / 2 + 2.5)) continue;
-    if (streets.unpainted(p, x, z, gap === 0)) continue;
+    const no = streets.unpainted(p, x, z, gap === 0);
+    if (no && !(no === MERGE && k % 2)) continue;
     const pt = (t, d) => { const px = p.ax + p.ux * t + rx * (off + d), pz = p.az + p.uz * t + rz * (off + d); return [px, ctx.heightAt(px, pz) + y, pz]; };
     wear.paint(flat, pt(t0, -w / 2), pt(t1, -w / 2), pt(t1, w / 2), pt(t0, w / 2), t1 - t0, gap ? hash01(p.id + k) : 0);
   }
@@ -443,8 +435,9 @@ function* createProps(ctx, group, streets, crossings, points) {
   const parked = [];
   for (const r of racks) for (let j = 0; j < 5; j++) {
     if (hash01(`${r.id}:${j}`) > 0.55) continue;
-    const o = (j - 2) * 0.7 + 0.16;
-    parked.push({ x: r.x + Math.cos(r.rot) * o, z: r.z - Math.sin(r.rot) * o, rot: r.rot + (hash01(`${j}:${r.id}`) > 0.5 ? Math.PI : 0), color: PAINTS[Math.floor(hash01(`c${r.id}${j}`) * PAINTS.length)] });
+    const o = (j - 2) * 0.7 + 0.16, x = r.x + Math.cos(r.rot) * o, z = r.z - Math.sin(r.rot) * o;
+    if (ctx.blockedAt(x, z)) continue; // the rack ends at a wall
+    parked.push({ x, z, rot: r.rot + (hash01(`${j}:${r.id}`) > 0.5 ? Math.PI : 0), color: PAINTS[Math.floor(hash01(`c${r.id}${j}`) * PAINTS.length)] });
   }
   kind(bikeGeo(THREE), lambert, parked, { near: fine.bikeFine });
 
