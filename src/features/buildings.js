@@ -1171,6 +1171,8 @@ uniform float uNight;
 #ifdef SKY_IN_GLASS
 uniform samplerCube uSky;
 #endif
+vec2 fToSun = vec2(0.0); // along the wall towards the sun, per metre out; 0 in the distance or when the wall turns away
+float fRelief = 1.0;     // sunlight on the relief of the wall itself: joints in shade, ribs lit from one side
 float fGlint = 0.0;      // the sun mirrored in a pane
 vec3 fGlow = vec3(0.0); // lamplight from inside, set by facade()
 float fSun = 1.0;       // how much of the wall's sunlight gets here: 0 in the shade of a lintel, over 1 on a jamb that faces the sun
@@ -1196,6 +1198,12 @@ vec3 fBricks(vec3 c, vec2 p, vec2 size, float joint, vec2 px) {
   float fade = 1.0 - smoothstep(0.25, 0.7, px.y / size.y);
   float m = max(fLine(x, size.x, joint, px.x), fLine(p.y, size.y, joint, px.y));
   float tone = fHash(vec2(floor(x / size.x), row)) - 0.5;
+  if (fToSun != vec2(0.0) && px.y < 0.03) {
+    // Joints lie deeper than the face: the brick on the sunny side shades them.
+    vec2 q = vec2(x, p.y) + fToSun * joint * 0.6;
+    float open = max(fLine(q.x, size.x, joint, px.x), fLine(q.y, size.y, joint, px.y));
+    fRelief = 1.0 - 0.75 * m * (1.0 - open) * (1.0 - smoothstep(0.01, 0.03, px.y));
+  }
   return mix(c * (1.0 + tone * 0.22 * fade), c * 0.72 + 0.05, m * 0.6);
 }
 
@@ -1251,7 +1259,7 @@ vec3 fAcross(vec2 hit, float seed, float px) {
   vec3 paint = own < 0.3 ? vec3(0.5, 0.44, 0.33) : own < 0.55 ? vec3(0.42, 0.22, 0.15) : own < 0.8 ? vec3(0.56, 0.52, 0.45) : vec3(0.45, 0.4, 0.3);
   vec2 q = abs(fract(hit / vec2(2.71, 3.3)) - 0.5) * vec2(2.71, 3.3) - vec2(0.55, 0.85);
   float pane = clamp(0.5 - max(q.x, q.y) / px, 0.0, 1.0) * clamp(2.0 - px, 0.0, 1.0);
-  return hit.y < 0.0 ? vec3(0.22) : paint * (1.0 - 0.65 * pane) * (0.6 + 0.03 * min(hit.y, 12.0));
+  return hit.y < 0.0 ? vec3(0.4, 0.39, 0.37) : paint * (1.0 - 0.65 * pane) * (0.6 + 0.03 * min(hit.y, 12.0));
 }
 
 vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
@@ -1313,6 +1321,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float out_ = dot(sun, nrm);
       sunny = out_ > 0.02;
       if (sunny) toSun = clamp(vec2(dot(sun, right), dot(sun, up)) / out_, -6.0, 6.0);
+      fToSun = toSun * near;
     #endif
   }
 
@@ -1335,6 +1344,24 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
                    : fBricks(vec3(0.42, 0.4, 0.36), p, vec2(0.95, 0.45), 0.03, px);
   } else if (style == 2 && floors > 2.5 && v < g0) {
     c = fBricks(mix(c, vec3(0.45, 0.42, 0.37), 0.45), p, vec2(1.3, 0.5), 0.05, px);     // rusticated base
+  }
+
+  // Battens throw a thin shadow, corrugated sheet is bright on one flank and dark on the other.
+  if (sunny && px.x < 0.06) {
+    float crisp = 1.0 - smoothstep(0.02, 0.06, px.x);
+    if (style == 4 || style == 0 || (style == 1 && v > g0)) {
+      float gap = style == 1 ? 0.2 : 0.22;
+      fRelief = 1.0 - 0.6 * crisp * fLine(u + toSun.x * 0.022, gap, 0.035, px.x) * (1.0 - fLine(u, gap, 0.035, px.x));
+    } else if (style == 6) fRelief = 1.0 + 0.4 * crisp * sin(u * 20.944) * clamp(toSun.x, -1.2, 1.2);
+  }
+  if (near > 0.0 && style == 5) {
+    // Facade panels: open joints, no two quite the same shade, rain streaks from the edges down.
+    vec2 size = vec2(seed < 0.45 ? 3.2 : 2.7, fh), cell = floor(vec2(u, v) / size);
+    float run = fNoise(vec2(u * 5.0 + seed * 40.0, v * 0.12 + cell.y)), low = 1.0 - fract(v / fh);
+    float joint = max(fLine(u, size.x, 0.02, px.x), fLine(v, fh, 0.02, px.y));
+    float tone = (fHash(cell + seed * 90.0) - 0.5) * 0.09 - 0.16 * smoothstep(0.45, 0.8, run) * (1.0 - 0.7 * low) + (fNoise(p * 1.7) - 0.5) * 0.06;
+    if (px1 < 0.03) tone += (fNoise(p * 45.0) - 0.5) * 0.06 * (1.0 - smoothstep(0.008, 0.03, px1));
+    c *= (1.0 + near * tone) * (1.0 - 0.5 * near * joint);
   }
 
   // ---- wear: soot and washed-out streaks run down plaster, damp climbs from the ground, repairs never quite match
@@ -1361,6 +1388,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   // ---- windows
+  float opening = 0.0;
   float bay = style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
   float bays = floor(L / bay + 0.25);
   bool ground = v < g0;                         // v < 0 is the basement on a slope
@@ -1557,6 +1585,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     c *= 1.0 - 0.35 * sill * (door ? 0.0 : 1.0);
     c = mix(c, frameC, frame);
     c = mix(c, inside, open);
+    opening = max(open, frame);
     if (!door && style >= 1 && style <= 4 && near > 0.0) {
       float ledge = fCov(fBox(face + vec2(0.0, half_.y + frameW * 0.5 + 0.02), vec2(half_.x + frameW + 0.03, 0.035)), px1) * near;
       c = mix(c, vec3(0.33, 0.34, 0.34), ledge * 0.85); fSun = mix(fSun, 1.25, ledge);
@@ -1585,6 +1614,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float bw = L / max(bays, 1.0);
     float sillCut = doorBay < 0.0 || bays < 0.5 ? 0.0 : fCov(abs(u - (doorBay + 0.5) * bw) - (style == 6 ? 1.6 : 0.6), px.x) * step(0.0, v);
     c = mix(c, stone, fCov(v - 0.42, px.y) * (1.0 - sillCut));
+    if (v >= 0.0) fRelief = mix(fRelief, 1.0, fCov(v - 0.42, px.y));      // the plinth is smooth
     if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0) {
       // Cellar windows; the pavement hides the ones below it.
       vec2 q = vec2((fract(u / bw) - 0.5) * bw, v + 0.75);
@@ -1604,6 +1634,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     c = mix(c, tin * (0.72 + 0.4 * sqrt(max(0.0, 1.0 - bend * bend))), body);
     if (sunny) fSun = mix(fSun, clamp(bend * toSun.x + sqrt(max(0.0, 1.0 - bend * bend)), 0.0, 2.0), body);
   }
+  fSun *= mix(fRelief, 1.0, opening);
   // Grime and bounce-light falloff towards the pavement.
   return c * mix(0.8, 1.0, smoothstep(0.0, 3.5, v));
 }
