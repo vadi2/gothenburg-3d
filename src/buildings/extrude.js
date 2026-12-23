@@ -108,8 +108,9 @@ export const extruder = {
       const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7));
       if (roof.kind !== 'flat') pitched++;
       const roofStyle = roof.kind === 'flat' && !steeple ? ROOF_FLAT
-        : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && !b.rc && (j * 313) % 1 < 0.55) ? ROOF_METAL : ROOF_TILE;
+        : roof.kind === 'inset' || look?.sheet || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && !b.rc && (j * 313) % 1 < 0.55) ? ROOF_METAL : ROOF_TILE;
       if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
+      else if (look?.sheet && roof.kind !== 'flat') roofCol.set(look.sheet);
       else if (b.rc) {
         // Tagged colours are often read off sunlit aerial photos; our own sun brightens them once more.
         roofCol.set(b.rc).getHSL(hsl, SRGB);
