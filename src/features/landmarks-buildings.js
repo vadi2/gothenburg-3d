@@ -23,8 +23,9 @@ import stampenLinne from './landmarks/stampen-linne.js';
 import museumSchool from './landmarks/museum-school.js';
 import hagaHarbour from './landmarks/haga-harbour.js';
 import modernHalls from './landmarks/modern-halls.js';
+import harlandaTerminal from './landmarks/harlanda-terminal.js';
 
-const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen, ...modernHalls];
+const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen, ...modernHalls, ...harlandaTerminal];
 
 export default {
   name: 'landmarks-buildings',
