@@ -63,8 +63,10 @@
 - Behind shop windows (`shopRoom` in `material.wgsl`) stand photographs where the game has them (`public/cinematic/shops/rooms.webp`, exported as
   `shop-photos.jpg`), else drawings. In front of these, people and tables: they really stand 33.2 m below the pavement, and `shop()` in
   `pathtrace.wgsl` lets the ray go on there. `compile.cpp` puts them behind panes less than 45 m from the focus line (bit 9 of a pane's number).
+- Shops without a photograph are built (`tools/shopfit.h`): shelves, goods, counters. They stand on their own level below the panes (33 m, photo rooms 43 m),
+  so that the walls of one never show in the next. Nearest first, until 170 000 triangles are spent. `SHOPS=1 gbg-compile ...` lists them with their positions.
 - What the game shows only close by is hidden during the export, which looks from high above: `export.mjs` has to switch it on (tables of the cafés).
   What it shows only at certain hours is always in the dump: `compile.cpp` has to leave it out (the "Stängt" cards).
 
 ## Next
-Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: shops without a photograph (flat drawings), guests all in winter coats.
+Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: the wicker and steel chairs of the outdoor cafés are plain boxes.
