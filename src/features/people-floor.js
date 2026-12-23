@@ -7,7 +7,7 @@ const CELL = 4, REACH = 70; // m: grid over the slabs, how near a tile must be t
 
 export function createFloor(ctx, isWalk) {
   const tiles = new Map(); // mesh of street-details.js -> { x0, z0, x1, z1, cells }
-  let details = null, job = null, complete = false; // complete: all slabs around are in `tiles`
+  let details = null, job = null, complete = null; // complete: { x, z }, all slabs within REACH of there are in `tiles`
   const key = (ix, iz) => (ix + 5000) * 10000 + iz + 5000;
 
   /** Kerbs and slabs of one tile, sorted into a grid. */
@@ -58,19 +58,20 @@ export function createFloor(ctx, isWalk) {
 
   return {
     /** Height in the world of the kerb or slab drawn at x,z; -Infinity: none; null: not known (yet, or too far from the camera). For the bike's wheels. */
-    slab: (x, z) => slabAt(x, z, complete ? -Infinity : null),
+    slab: (x, z) => slabAt(x, z, complete && Math.hypot(complete.x - x, complete.z - z) < REACH ? -Infinity : null),
     /** Keep up with the tiles around x,z; at most about a millisecond. */
     update(x, z) {
       details ||= ctx.scene.getObjectByName('street-details');
       if (!details) return;
       if (!job) {
-        complete = !!details.userData.laid;
+        const laid = details.userData.laid; // where the camera was; it may have jumped since
+        complete = laid && Math.hypot(laid.x - x, laid.z - z) < 100 ? { x, z } : null;
         for (const m of tiles.keys()) if (m.parent?.parent !== details) tiles.delete(m);
         search: for (const tile of details.children) for (const m of tile.children) { // a group per tile: wear on the asphalt (named materials), kerbs and slabs
           if (m.isInstancedMesh || !m.isMesh || tiles.has(m) || m.material.name || !m.geometry.attributes.color || !m.geometry.attributes.normal || m.geometry.index) continue;
           if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
           const b = m.geometry.boundingSphere;
-          if (Math.hypot(b.center.x - x, b.center.z - z) - b.radius < REACH) { job = index(m); complete = false; break search; }
+          if (Math.hypot(b.center.x - x, b.center.z - z) - b.radius < REACH) { job = index(m); complete = null; break search; }
         }
       }
       const until = performance.now() + 1;
