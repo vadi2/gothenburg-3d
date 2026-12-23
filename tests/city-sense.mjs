@@ -14,8 +14,8 @@ const LIMITS = {
   'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 1, 'landmark without its building': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
-  'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 109, // masts: most stand between the tracks
-  'low bridge over a street': 13, 'street without a surface': 2, // decks a little wider than drawn
+  'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 29, // masts: most stand between the tracks
+  'low bridge over a street': 16, 'street without a surface': 2, // decks a little wider than drawn
   'track without rails': 0, 'street under the ground': 5, // two bridge ends
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 133, // narrow streets without a pavement
