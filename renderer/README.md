@@ -7,7 +7,7 @@ stock simulated behind it. No game engine and no three.js. The browser game in `
 
 | | Place | Size | Mode | Render time here |
 |---|---|---|---|---|
-| ![](gallery/haga.webp) | Haga Nygata in December drizzle | 1920 x 804 | still, 40 rays per pixel, denoised | HAGATIME |
+| ![](gallery/haga.webp) | Haga Nygata in December drizzle | 1920 x 804 | still, 40 rays per pixel, denoised | 9 min |
 | ![](gallery/avenyn.webp) | Avenyn towards Götaplatsen, a wet evening in December | 1920 x 804 | still, 40 rays per pixel, denoised | 10 min |
 | ![](gallery/sunset.webp) | Barken Viking, the opera and the river in low sun | 1920 x 804 | still, 48 rays per pixel, denoised | 6 min |
 | ![](gallery/bridge.webp) | From Hisingsbron: Läppstiftet, Barken Viking, the opera, the river to the west | 1920 x 804 | still, 48 rays per pixel, denoised | 3 min |
