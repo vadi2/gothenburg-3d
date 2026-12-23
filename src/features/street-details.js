@@ -10,6 +10,7 @@ import { streetIndex, along, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, 
 import { ROAD_Y, CYCLE_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
+import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
 import { offPath, racksOffPaths } from './furniture.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
@@ -116,6 +117,7 @@ function createTiles(ctx, group, streets, crossings) {
   const mat = dissolve(new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
     ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   }), shown);
+  photographed(mat, ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs']));
   ctx.prepare(likeMesh(mat));
   const built = new Map(); // key -> Mesh | null (empty)
   let job = null;          // the tile being built: { k, steps }
@@ -198,6 +200,41 @@ function createTiles(ctx, group, streets, crossings) {
       }
     },
   };
+}
+
+/** Photographed stone in place of the drawn pavement of street-wear.js, in the same colours. */
+function photographed(mat, photo) {
+  const before = mat.onBeforeCompile, key = mat.customProgramCacheKey.call(mat), { size, setts, slabs } = PAVE, edge = [(PAVE.kerb[1] + setts[0]) / 2, (setts[1] + slabs[0]) / 2];
+  mat.onBeforeCompile = function (s, r) {
+    before.call(this, s, r);
+    Object.assign(s.uniforms, photo.uniforms);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPaveAt;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPaveAt = (modelMatrix * vec4(position, 1.0)).xz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec2 vPaveAt;
+        ${photo.glsl}${SLAB_JOINTS}`)
+      .replace('#include <map_fragment>', 'if (photoOn < 1.0) {\n#include <map_fragment>\n}')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        Photo paving = PHOTO_NONE;
+        vec2 paveX = dFdx(vMapUv) * ${size}.0, paveY = dFdy(vMapUv) * ${size}.0;
+        if (photoOn > 0.0) {
+          // The strips begin again every ${size} m, so each picture is stretched a little to fit a whole number of times.
+          vec2 m = vMapUv * ${size}.0; int kind = m.x < ${edge[0].toFixed(3)} ? 0 : m.x < ${edge[1].toFixed(3)} ? 1 : 2;
+          vec2 fit = vec2(1.0, kind == 0 ? 0.9 : 1.05);
+          vec3 stone = kind == 0 ? vec3(0.74, 0.72, 0.7) : kind == 1 ? vec3(0.29, 0.28, 0.265) : vec3(0.5, 0.48, 0.45);
+          m = (m - vec2(kind == 0 ? 0.0 : ${slabs[0].toFixed(3)}, 0.0)) * fit;
+          paving = photoFixed(kind, m, paveX * fit, paveY * fit);
+          if (kind == 2) stone *= slabJoints(m, paveX * fit, paveY * fit);
+          stone *= paving.tint * (0.8 + 0.4 * photoBlotch(vPaveAt * 0.35));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb * stone, photoOn);
+        }`)
+      .replace('#include <normal_fragment_maps>', `
+        vec3 flat_ = normal;
+        #include <normal_fragment_maps>
+        normal = mix(normal, photoBend(flat_, -vViewPosition, paveX, paveY, paving.tilt), photoOn);`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, paving.occlusion, photoOn);');
+  };
+  mat.customProgramCacheKey = () => `${key}|paved`;
 }
 
 const NONE = 0, FULL = 1, DROPPED = 2, KERB_ONLY = 3;

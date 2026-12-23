@@ -5,3 +5,8 @@ data-raw/
 *.log
 .DS_Store
 __pycache__/
+
+# renderer
+renderer/build*/
+renderer/assets/
+renderer/scenes/
