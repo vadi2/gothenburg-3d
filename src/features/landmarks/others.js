@@ -8,12 +8,12 @@ const VERDIGRIS = metal('#86b3a0'), FELT = paint('#6f7272', 0), DARK = paint('#3
 const LION_STONE = paint('#918b80', 'granite'), LION_DARK = paint('#6f6a61', 'granite');
 const YELLOW = brick('#c2a877'), YELLOW_DARK = brick('#9d855b'), WHITE = paint('#e4e3dd', 'ochre');
 const RED = brick('#86594a'), RED_DARK = brick('#634238'), TILE = paint('#835546', 'tile'), LOUVRE = paint('#2b2d2c', 'wood');
-const CLEAR = paint('#40565a', 'pane'), CLEAR_LIT = paint('#4c6466', 'paneLit');
+const CLEAR = paint('#40565a', 'pane'), CLEAR_LIT = paint('#4c6466', 'paneRoom');
 
 export default [
   { name: 'Skansen Lejonet', at: [1348, -789], origin: [1348, -789], heading: 0, door: [2.6, 11], build: lionRedoubt },
   { name: 'Stadsbiblioteket', at: [755, 1035], origin: [760.8, 1031.7], heading: 38.4, door: [24, 13], build: library },
-  { name: 'Annedalskyrkan', at: [-759.7, 2231.1], origin: [-759.7, 2231.1], heading: 89.3, door: [-22.4, -0.5], build: annedal },
+  { name: 'Annedalskyrkan', at: [-759.7, 2231.1], origin: [-759.7, 2231.1], heading: 89.3, door: [-22.4, -0.5], hall: true, build: annedal },
 ];
 
 /** Skansen Lejonet, 1680s: a squat granite redoubt with four sharp points, a round upper storey, and a gilded lion on the roof. */

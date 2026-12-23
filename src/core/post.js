@@ -288,7 +288,7 @@ const FINAL = /* glsl */`
     vec3 light = col * col;
     if (sunAt.z > 0.0) { // there is more lit air in front of what is far away; the sky has its own glow
       float lit = texture2D(depth, vUv).r < 1.0 ? 1.0 - exp(-dist / 45.0) : 0.15;
-      light += glow * glow * texture2D(shafts, vUv).r * sunAt.z * lit * 0.55 * (1.0 - min(light, 1.0));
+      light += glow * glow * texture2D(shafts, vUv).r * sunAt.z * lit * (1.0 - min(light, 1.0));
     }
     light += texture2D(bloom, vUv).rgb * 0.09 * (1.0 - min(light, 1.0)); // less where it is bright already, or the sun becomes a white plate
     col = sqrt(light);

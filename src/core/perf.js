@@ -5,7 +5,8 @@
 //  2. Tiles that are lost in the fog, or whose instances would only be a few pixels big, are skipped.
 //  3. Sun shadows are drawn in two cascades that move in whole texels (sun-shadow.js).
 //  4. Moving InstancedMeshes are drawn through copies that hold only the visible instances (perf-instances.js).
-//  5. On high-DPI screens the pixel ratio drops (never below 1) while the frame rate is poor.
+//  5. three.js does not even look at what is hidden by 2 (skip-hidden.js).
+//  6. On high-DPI screens the pixel ratio drops (never below 1) while the frame rate is poor.
 // Feature code keeps its own mesh: tiles are children of it that read its material and shadow flags live.
 // If a feature later rewrites instance matrices/colours/count or swaps the geometry, the mesh is un-tiled.
 //
@@ -15,6 +16,7 @@
 import * as THREE from 'three';
 import { installSunShadow, swapSun } from './sun-shadow.js';
 import { apparentSize, canCompact, compactInstances } from './perf-instances.js';
+import { skipHidden } from './skip-hidden.js';
 
 const TILE = 250;            // m, instances
 const GROUND_TILE = 400;     // m, merged geometry
@@ -43,6 +45,7 @@ export function optimiseScene(ctx) {
   const tiled = [];  // {mesh, tiles, mask, same()}
   const culled = []; // {object, sphere, maxDist, mask}
   const compacted = [];
+  const hidden = skipHidden();
   const seen = new WeakSet();
   if (shadow) shadow.onCascade = (i, frustum) => { for (const c of compacted) c.cascade(i, frustum); };
 
@@ -86,6 +89,8 @@ export function optimiseScene(ctx) {
       if (!o.isSkinnedMesh && !o.isBatchedMesh && !o.userData.noTile) found.push(o);
     });
     for (const o of found) { o.updateWorldMatrix(true, false); adopt(o); }
+    if (found.length) for (const c of culled) hidden.watch(c.object.parent);
+    hidden.refresh();
     return found.length;
   }
   scan();
@@ -102,6 +107,7 @@ export function optimiseScene(ctx) {
       const d = centre.distanceTo(camera.position) - c.sphere.radius * c.object.matrixWorld.getMaxScaleOnAxis() - 10;
       c.object.layers.mask = d < Math.min(c.maxDist, fog) ? c.mask : 0;
     }
+    hidden.refresh();
   };
   const untile = (i) => {
     const e = tiled[i], own = new Set(e.tiles.map((t) => t.object));
@@ -115,6 +121,7 @@ export function optimiseScene(ctx) {
   const adapt = ctx.quality === 'cinematic' ? null : adaptivePixelRatio(renderer); // Cinematic asks the player instead: quality-control.js
   let lastScan = performance.now();
   ctx.onUpdate(() => {
+    hidden.end(); // only if drawing the last frame failed
     for (let i = tiled.length - 1; i >= 0; i--) if (!tiled[i].same()) untile(i);
     const now = performance.now();
     if (now - lastScan > 1000) { lastScan = now; if (scan()) lastFog = -1; }
@@ -133,6 +140,12 @@ export function optimiseScene(ctx) {
       compacted[i].restore();
       compacted.splice(i, 1);
     }
+    hidden.begin(cam);
+  };
+  const after = scene.onAfterRender;
+  scene.onAfterRender = function (...args) {
+    hidden.end();
+    after.apply(this, args);
   };
 }
 

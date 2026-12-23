@@ -8,7 +8,7 @@ let pw;
 try { pw = await import('playwright'); } catch {
   pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 }
-const PORT = 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
+const PORT = Number(process.env.TEST_PORT) || 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
 await new Promise((r, j) => {
   server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
@@ -112,8 +112,50 @@ try {
       ctx.mode = 'ride';
       return { n, through, away, whip: Math.round(whip) };
     });
+    // An upright phone shows a narrow strip of the city: the rider must stay in it, in corners and beside walls too.
+    const upright = await street.evaluate(() => {
+      const { ctx, player: p } = window.__game, { camera: c } = ctx, wide = c.aspect, at = c.position.clone();
+      let seed = 9, far = 0, rides = 0;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      c.aspect = 0.49; c.updateProjectionMatrix();
+      for (let i = 0; i < 40; i++) {
+        const q = ctx.nearestRoad((rnd() - 0.5) * 2400, (rnd() - 0.5) * 2400, 80, (s) => s.level === 0 && !['motorway', 'trunk', 'steps'].includes(s.cls));
+        if (!q) continue;
+        p.spawn(q.x, q.z, q.dir); rides++;
+        for (let n = 0; n < 300; n++) {
+          p.autopilot = { throttle: 1, steer: [1, 0, -1, 0.5, -0.5][Math.floor(n / 60)] };
+          ctx._update(1 / 60); c.updateMatrixWorld();
+          at.copy(p.position); at.y += 1; far = Math.max(far, Math.abs(at.project(c).x));
+        }
+      }
+      c.aspect = wide; c.updateProjectionMatrix();
+      return { rides, far: +far.toFixed(2) };
+    });
+    // Sweden rides on the right: where the bike lands, and where "back to the street" (R) puts it, without turning it round.
+    const sides = await street.evaluate(() => {
+      const { ctx, player: p, land } = window.__game, res = { n: 0, right: 0, left: 0, turned: 0, against: 0 };
+      const cars = (s) => s.level === 0 && ['primary', 'secondary', 'tertiary', 'residential'].includes(s.cls);
+      const rightOf = (r) => (r.x - p.position.x) * Math.cos(p.heading) - (r.z - p.position.z) * Math.sin(p.heading);
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 300; i++) {
+        const q = ctx.nearestRoad((rnd() - 0.5) * 3000, (rnd() - 0.5) * 3000, 120, cars);
+        if (!q || ctx.nearestRoad(q.x, q.z, 40, (s) => s !== q.seg && s.name !== q.seg.name && s.level === 0)?.dist < 8) continue; // away from other streets
+        land(q.x, q.z);
+        const side = rightOf(q);
+        res.n++; if (side > 0.5) res.right++; if (side < -0.5) res.left++;
+        p.heading += Math.PI; // the other way: over to the other side, or to the other half of a divided street
+        const h = p.heading;
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyR', bubbles: true }));
+        p.autopilot = null; ctx._update(1 / 60);
+        document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyR', bubbles: true }));
+        if (Math.cos(p.heading - h) < 0.5) res.turned++;
+        if (rightOf(ctx.nearestRoad(p.position.x, p.position.z, 9, cars) ?? q) < -0.5) res.against++;
+      }
+      return res;
+    });
     await street.close();
-    return { posts: result, below, shots, lampsInWay };
+    return { posts: result, below, shots, upright, lampsInWay, sides };
   })();
   streetRides.catch(() => {}); // reported where it is awaited
   const m = await page.evaluate(() => {
@@ -230,7 +272,7 @@ try {
     return out;
   });
   m.handover = handover;
-  const { posts, below, shots, lampsInWay } = await streetRides;
+  const { posts, below, shots, upright, lampsInWay, sides } = await streetRides;
   console.log(JSON.stringify(m));
   const near = (v, want, tol) => Math.abs(v - want) <= tol;
   check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
@@ -259,6 +301,9 @@ try {
   check('off-centre trunks are glanced off', m.trees.glancedPct > 85, `${m.trees.glancedPct}% ride on`);
   check('no trunks on the streets', m.trees.onRoad === 0, `${m.trees.onRoad} found`);
   check('lamps stand beside the paths', lampsInWay < 0.02, `${(lampsInWay * 100).toFixed(1)}% stand on one`);
+  check('the rider stays in view on an upright phone', upright.rides > 30 && upright.far < 0.7, `at most ${upright.far} of the way to the edge`);
+  check('starts on the right-hand side', sides.n > 40 && sides.right >= sides.n * 0.85 && sides.left + sides.against <= sides.n * 0.03, JSON.stringify(sides));
+  check('back to the street keeps your direction', sides.turned === 0, `turned round ${sides.turned} of ${sides.n} times`);
   check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
   check('landings turn calmly', shots.whip < 200, `at most ${shots.whip}° per second`);
   check('the rider is there while landing', shots.away === 0, `missing in ${shots.away} of ${shots.n}`);

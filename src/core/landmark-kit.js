@@ -1,7 +1,7 @@
 // Toolbox for hand-built landmarks: a palette whose colours carry a surface pattern, a small modelling kit, one shared
 // material, and helpers that swap an extruded data footprint for a model standing on the terrain.
 // Used by the landmarks-*.js features: `const { kit, mat, group, replace, site, circle, solid } = await createSites(ctx, name)`.
-import { flatToXZArray, pointInRing } from './geo.js';
+import { flatNormals, flatToXZArray, pointInRing } from './geo.js';
 
 export const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
@@ -15,7 +15,7 @@ export const C = {
 // lit windows, the wheel's running lights, lit water, gilding. 11 and 13 also move: ripples and falling water.
 export const KIND = {
   yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
-  pane: 14, paneLit: 15, // for paint(): window panes that mirror the sky, dark or lit at night
+  pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour. */
@@ -62,10 +62,16 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
       const RISE = 0.17, TREAD = 0.31, turn = Math.atan2(nx, nz);
       const low = (d) => Math.min(...[-w / 2, 0, w / 2].map((o) => ctx.heightAt(...world(sx + nx * d + nz * o, sz + nz * d - nx * o)))) - ground;
       let d = 0, y = top, run = landing;
+      const above = [], below = []; // outline of the body under the treads: [distance, height]
       for (let i = 0; i < 45 && y > low(d + run) + 0.04; i++) {
         const foot = low(d + run) - 0.6, mid = d + run / 2;
-        parts.add(new THREE.BoxGeometry(w, y - foot, run), i % 2 ? C.granite : C.step, new THREE.Matrix4().makeRotationY(turn).setPosition(sx + nx * mid, (y + foot) / 2, sz + nz * mid));
+        parts.add(new THREE.BoxGeometry(w + 0.05, RISE, run + 0.03), i % 2 ? TREAD_PALE : C.step, new THREE.Matrix4().makeRotationY(turn).setPosition(sx + nx * mid, y - RISE / 2, sz + nz * mid)); // stone tread with a nosing
+        above.push(new THREE.Vector2(d, y - RISE), new THREE.Vector2(d + run, y - RISE)); below.unshift(new THREE.Vector2(d + run, Math.min(foot, y - RISE - 0.05)), new THREE.Vector2(d, Math.min(foot, y - RISE - 0.05)));
         d += run; run = TREAD; y -= RISE;
+      }
+      if (above.length) { // one solid body, so the courses of its side walls run through
+        const turned = new THREE.Matrix4().makeBasis(new THREE.Vector3(nx, 0, nz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-nz, 0, nx));
+        parts.add(new THREE.ExtrudeGeometry(new THREE.Shape([...above, ...below]), { depth: w, bevelEnabled: false }), C.granite, turned.setPosition(sx + nz * w / 2, 0, sz - nx * w / 2));
       }
       if (top - y < 0.3) return;
       for (const o of [-w / 2 + 0.12, w / 2 - 0.12]) { // handrails
@@ -119,36 +125,52 @@ export function surfaceMaterial(THREE, sky, fog, physical = false) {
   mat.onBeforeCompile = (s) => {
     s.uniforms.uFlood = flood; s.uniforms.uNight = night; s.uniforms.uClock = time; s.uniforms.uRain = rain; s.uniforms.uHorizon = horizon; s.uniforms.uHaze = haze;
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aKind;\nvarying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind;')
+      .replace('#include <common>', '#include <common>\nattribute float aKind;\nvarying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind, vPane, vRoom;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         // u runs level along the face, v up its slope, both in metres
         vec3 sT = abs(normal.y) > 0.999 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(normal.z, 0.0, -normal.x));
-        vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vKind = aKind;
+        vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vPane = floor(aKind / 32.0); vKind = aKind - 32.0 * vPane; vRoom = step(16.5, vKind); vKind -= 2.0 * vRoom;
         vSpot = position; vWall = min(0.55 - 0.5 * normal.y, 0.7); // lit from below`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${SURFACE_PARS}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = surface(diffuseColor.rgb);')
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        if (vKind > 13.5 && vKind < 15.5) { // no pane is quite upright or quite flat, so each mirrors its own piece of the street
+          float bend = sNoise(vSurf * 0.8 + vPane * 5.0) - 0.5;
+          normal = normalize(normal + mat3(viewMatrix) * vec3(sin(vPane * 2.4) + bend, sin(vPane * 4.1 + 1.0) + bend, cos(vPane * 2.4) - bend) * 0.016);
+        }`)
       .replace('#include <opaque_fragment>', `outgoingLight = wetLook(outgoingLight, normal, normalize(vViewPosition), (normal * mat3(viewMatrix)).y);
-${physical ? '' : PANES}
+${physical ? COATED_PANES : PANES}
         #include <opaque_fragment>`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (uNight > 0.0) totalEmissiveRadiance += uNight * nightLight(diffuseColor.rgb);');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (uNight > 0.0) totalEmissiveRadiance += uNight * nightLight(diffuseColor.rgb, normalize(vViewPosition), normal);');
   };
   mat.customProgramCacheKey = () => 'landmark-surface';
   return mat;
 }
 
+// Window panes: a dark room behind a mirror of the street and the sky, stronger at grazing angles.
 const PANES = /* glsl */ `
-        if (vKind > 13.5 && vKind < 15.5) { // window panes mirror the sky, more so at grazing angles
+        if (vKind > 13.5 && vKind < 15.5) {
           vec3 V = normalize(vViewPosition), R = reflect(-V, normal);
-          float up = dot(R, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), f = 0.16 + 0.7 * pow(1.0 - abs(dot(V, normal)), 3.0);
-          outgoingLight = mix(outgoingLight, uHaze * mix(vec3(0.3, 0.3, 0.28), mix(vec3(1.0), vec3(0.5, 0.68, 0.9), smoothstep(0.05, 0.8, up)), smoothstep(-0.1, 0.06, up)), f);
+          vec4 street = across(R, normal);
+          vec3 mirror = uHaze * mix(vec3(1.0), vec3(0.5, 0.68, 0.9), smoothstep(0.05, 0.8, dot(R, viewMatrix[1].xyz)));
+          outgoingLight = mix(outgoingLight * mix(0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal));
+        }`;
+// Cinematic mirrors the real sky, and window glass greys its deep blue.
+const COATED_PANES = /* glsl */ `
+        if (vKind > 13.5 && vKind < 15.5 || abs(vKind - 9.0) < 0.5) {
+          vec3 V = normalize(vViewPosition), day = outgoingLight - totalEmissiveRadiance;
+          day = mix(day, vec3(dot(day, vec3(0.3, 0.59, 0.11))), 0.45) * (1.25 + 0.15 * sin(vPane * 7.0));
+          day /= 1.0 + uNight * 5.0 * day.g; // the moon in a pane is a glint, not a lamp
+          vec4 street = vKind < 13.5 ? vec4(0.0) : across(reflect(-V, normal), normal);
+          outgoingLight = totalEmissiveRadiance + mix(day, uHaze * street.rgb * paneMirror(V, normal), street.a) + uHaze * 0.012 * (1.0 - uNight);
         }`;
 
 const SURFACE_PARS = /* glsl */ `
 uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
-varying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind;
+varying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind, vPane, vRoom;
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -165,6 +187,19 @@ vec3 sBlocks(vec3 c, vec2 p, vec2 size, float joint, float vary, vec3 mortar, ve
   float tone = (sHash(vec2(floor(x / size.x) + 57.0, row + 91.0)) - 0.5) * vary * fade;
   return mix(c * (1.0 + tone), mortar, 0.6 * max(sLine(x, size.x, joint, px.x) * fade, sLine(p.y, size.y, joint, px.y)));
 }
+// What a pane mirrors is an invented row of houses 17 m away, each with its own height, paint and windows. It shifts as you
+// pass. rgb = their colour, a = 0 where the sky shows above them.
+vec4 across(vec3 r, vec3 n) {
+  vec3 Y = viewMatrix[1].xyz;
+  vec2 hit = vSurf + vec2(dot(r, cross(Y, n)), dot(r, Y)) * 17.0 / max(dot(r, n), 0.06);
+  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)) * 2.0 + 0.1, house = floor(hit.x / 19.0);
+  float eaves = 7.0 + 7.0 * sHash(vec2(house, 53.0)), own = sHash(vec2(house, 71.0));
+  vec2 q = abs(fract(hit / vec2(2.71, 3.3)) - 0.5) * vec2(2.71, 3.3) - vec2(0.55, 0.85);
+  float hole = clamp(0.5 - max(q.x, q.y) / px, 0.0, 1.0) * clamp(2.0 - px, 0.0, 1.0);
+  vec3 wall = (own < 0.3 ? vec3(0.5, 0.44, 0.33) : own < 0.55 ? vec3(0.42, 0.22, 0.15) : vec3(0.52, 0.47, 0.39)) * (1.0 - 0.65 * hole);
+  return vec4(hit.y < 0.0 ? vec3(0.24) : wall, 1.0 - smoothstep(-0.3, 0.3, hit.y - eaves));
+}
+float paneMirror(vec3 v, vec3 n) { return 0.26 + 0.05 * sin(vPane * 7.0) + 0.7 * pow(1.0 - abs(dot(v, n)), 4.0); }
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
   if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 13.0 - uClock * 22.0)) > mix(1.0, 0.58, smoothstep(2.3, 3.6, length(vSpot.xz)))) discard; // broken-up jets
@@ -176,12 +211,26 @@ vec3 surface(vec3 c) {
     float foot = exp(-max(vSpot.y - 0.6, 0.0) * 0.9) * (0.5 + sNoise(p * 1.7));
     c *= 1.0 - (k == 1 ? 1.0 : 0.6) * vec3(0.26, 0.28, 0.32) * smoothstep(0.2, 0.8, streak) * smoothstep(1.0, 4.0, vSpot.y) - vec3(0.16, 0.18, 0.21) * foot;
   }
-  if (k == 1) c *= mix(vec3(1.06, 1.0, 0.97), vec3(0.86, 0.84, 0.88), smoothstep(0.3, 0.8, sNoise(p * vec2(0.9, 2.3) + 20.0) * 0.3 + 0.7 * sNoise(p * vec2(3.0, 9.0)))); // batches of darker brick
-  if (k == 1) return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.3, c * 0.8 + 0.09, px);
+  if (k == 1) { // hard-burnt bricks: some courses hold many, others hardly any; from afar only the average is left
+    float row = floor(p.y / 0.1), burnt = sHash(vec2(floor(p.x / 0.3 + mod(row, 2.0) * 0.5) + 13.0, row + 37.0)), share = 0.62 * sNoise(p * vec2(0.4, 0.6) + 20.0) * (0.3 + sNoise(p * vec2(1.5, 3.2) + 5.0));
+    float dark = mix(step(burnt, share), share * 1.25, smoothstep(0.2, 0.7, max(px.y / 0.1, px.x / 0.3)));
+    c *= mix(vec3(1.05, 1.01, 0.98), vec3(0.74, 0.7, 0.74), dark);
+    return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.22, c * 0.8 + 0.09, px);
+  }
   if (k == 2) return sBlocks(c * (0.94 + 0.12 * sNoise(p * 6.0)), p, vec2(1.05, 0.48), 0.035, 0.3, c * 0.5, px);
+  if (k == 3) { // tiles from several firings, replaced here and there, and moss creeping up from the eaves
+    float close = 1.0 - smoothstep(0.2, 0.6, max(px.x / 0.24, px.y / 0.36)), one = sHash(floor(p / vec2(0.24, 0.36) + 0.5) + 71.0) - 0.5;
+    c *= 1.0 + 0.34 * one * close + 0.3 * (sNoise(p * vec2(0.7, 0.35) + 13.0) - 0.5);
+    c = mix(c, vec3(0.09, 0.095, 0.055), 0.4 * smoothstep(0.55, 0.85, sNoise(p * vec2(1.1, 0.5) + 51.0)));
+  }
   if (k == 3) return c * (1.0 - 0.34 * sLine(p.y, 0.36, 0.08, px.y) - 0.2 * sLine(p.x, 0.24, 0.05, px.x));
   if (k == 4) return sBlocks(c, p, vec2(0.36, 0.3), 0.03, 0.3, c * 0.5, px);
   if (k == 5) return c * (1.0 - 0.3 * sLine(p.x, 0.62, 0.06, px.x)) * (0.9 + 0.2 * sNoise(vec2(p.x * 2.2, p.y * 0.3) + 9.0));
+  if (k == 6) { // lime plaster: coats of slightly different age, chalky where the sun has bleached it, and a fine grain
+    float coat = 0.6 * sNoise(p * vec2(0.3, 0.42) + 60.0) + 0.4 * sNoise(p * 1.4 + 5.0);
+    c = mix(c, dot(c, vec3(0.34)) * vec3(1.06, 1.0, 0.9), 0.34 * smoothstep(0.4, 0.75, coat));
+    return c * (1.0 + 0.1 * (sNoise(p * 16.0) - 0.5) * (1.0 - smoothstep(0.02, 0.07, max(px.x, px.y))));
+  }
   if (k == 7) return c * (1.0 - 0.4 * sLine(p.x, 0.22, 0.03, px.x));
   if (k == 8 || k == 16) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
   return c;
@@ -218,13 +267,31 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
   float level = smoothstep(0.6, 0.95, up);
   return c * mix(1.0, mix(0.86, 0.62, level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.04 + 0.5 * glance);
 }
+// How bright a lit room is behind its pane: cupboards and shelves along a back wall 4 m in, and a row of lamps half way.
+float room(vec3 v, vec3 n) {
+  vec3 Y = viewMatrix[1].xyz;
+  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = (1.0 - smoothstep(0.08, 0.3, px)) * step(abs(dot(n, Y)), 0.3) * vRoom; // not in glass roofs
+  if (near <= 0.0) return 0.42 + 0.6 * sNoise(vSurf * 0.45 + 11.0);
+  vec2 into = -vec2(dot(v, cross(Y, n)), dot(v, Y)) / max(dot(v, n), 0.2), back = vSurf + into * 4.0, mid = vSurf + into * 2.0;
+  float y = fract(back.y / 3.5) * 3.5, storey = floor(back.y / 3.5), soft = px * 1.5 + 0.03;
+  float light = 0.34 + 0.3 * sNoise(back * 0.45 + 11.0) + 0.1 * y;
+  float x = back.x / 1.3 + 0.6 * sHash(vec2(storey, 3.0)), what = sHash(vec2(floor(x), storey + 29.0)), side = (0.5 - abs(fract(x) - 0.5)) * 1.3;
+  float tall = what < 0.3 ? 0.0 : what < 0.65 ? 0.9 : 1.5 + what; // gaps, low cupboards, bookcases
+  float body = smoothstep(0.0, soft, side - 0.03) * smoothstep(0.0, soft, tall - y);
+  float shelf = tall > 1.0 ? 0.25 + 0.45 * sHash(vec2(floor(back.x * 14.0), floor(y / 0.38) + storey * 9.0)) * (1.0 - smoothstep(0.02, 0.06, px)) : 0.3;
+  if (tall > 1.0) shelf *= 1.0 - 0.5 * sLine(y, 0.38, 0.05, px);
+  light *= mix(1.0, 0.45 + shelf, near * body);
+  vec2 lamp = vec2((fract(mid.x / 2.4) - 0.5) * 2.4, fract(mid.y / 3.5) * 3.5 - 2.75);
+  float d = length(lamp * vec2(0.6, 1.0));
+  return light + near * (0.9 * (1.0 - smoothstep(0.09, 0.11 + px, d)) + 0.3 * exp(-d * 1.5));
+}
 // After dark: floodlights at the foot of the walls, lit windows, and lights running round the wheel.
-vec3 nightLight(vec3 c) {
+vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   int k = int(vKind + 0.5);
   if (k == 0) return vec3(0.0);
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
-  if (k == 15) return vec3(1.0, 0.56, 0.22) * (0.42 + 0.6 * sNoise(vSurf * 0.45 + 11.0)); // brighter near the lamps inside
+  if (k == 15) return vec3(1.0, 0.56, 0.22) * room(v, n);
   if (k == 10) {
     float a = atan(vSpot.y, vSpot.x) / 6.2832, q = a * 3.0 - length(vSpot.xy) * 0.02 - uClock * 0.08;
     vec3 h = 0.5 + 0.5 * cos(6.2832 * (q + vec3(0.0, 0.33, 0.67)));
@@ -240,6 +307,7 @@ vec3 nightLight(vec3 c) {
 }
 `;
 
+const TREAD_PALE = paint('#a09a8d', 'step');
 const NICHE = paint('#a5906a', 'brick');
 /** Tiny modelling kit: collects coloured primitives and merges them into one BufferGeometry. */
 export function createKit(THREE) {
@@ -256,13 +324,25 @@ export function createKit(THREE) {
         if (flat) g.computeVertexNormals();
         color.set(hex);
         const a = g.attributes.position.array;
-        chunks.push([size, a, g.attributes.normal.array, color.r, color.g, color.b, KIND_OF.get(hex) ?? 0]);
+        const kind = KIND_OF.get(hex) ?? 0;
+        // Panes also carry a number 0..7, so that each differs a little: one per triangle fan, or one for a whole shape.
+        let ids = null;
+        if (kind === KIND.pane || kind === KIND.paneLit || kind === KIND.paneRoom) {
+          ids = new Uint8Array(a.length / 9);
+          for (let i = 0; i < ids.length; i++) { const k = flat ? i * 9 : 0; ids[i] = Math.abs(Math.round(a[k] * 7.3 + a[k + 1] * 13.7 + a[k + 2] * 5.1)) % 8; }
+        }
+        chunks.push([size, a, g.attributes.normal.array, color.r, color.g, color.b, kind, ids]);
         size += a.length;
       },
       tris(list, hex, matrix = null) {
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute(list, 3));
-        p.add(g, hex, matrix, true);
+        const a = new Float32Array(list), e = matrix?.elements;
+        if (e) for (let i = 0; i < a.length; i += 3) {
+          const x = a[i], y = a[i + 1], z = a[i + 2], w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]);
+          a[i] = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w; a[i + 1] = (e[1] * x + e[5] * y + e[9] * z + e[13]) * w; a[i + 2] = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
+        }
+        color.set(hex);
+        chunks.push([size, a, flatNormals(a), color.r, color.g, color.b, KIND_OF.get(hex) ?? 0]);
+        size += a.length;
       },
       box(w, h, d, hex, x, y, z) { p.add(new THREE.BoxGeometry(w, h, d), hex, at(x, y, z)); },
       block(x0, x1, y0, y1, z0, z1, hex) { p.box(x1 - x0, y1 - y0, z1 - z0, hex, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); },
@@ -440,8 +520,9 @@ export function createKit(THREE) {
       merge() {
         const g = new THREE.BufferGeometry();
         const pos = new Float32Array(size), nor = new Float32Array(size), col = new Float32Array(size), kind = new Uint8Array(size / 3);
-        for (const [o, a, n, cr, cg, cb, k] of chunks) {
+        for (const [o, a, n, cr, cg, cb, k, ids] of chunks) {
           if (k) kind.fill(k, o / 3, (o + a.length) / 3);
+          if (ids) for (let i = 0; i < ids.length; i++) kind.fill(k + 32 * ids[i], o / 3 + i * 3, o / 3 + i * 3 + 3);
           pos.set(a, o); nor.set(n, o);
           for (let i = o; i < o + a.length; i += 3) { col[i] = cr; col[i + 1] = cg; col[i + 2] = cb; }
         }
