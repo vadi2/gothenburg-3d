@@ -4,7 +4,7 @@
 such as the trim around windows and the wood of a tree. It does not beat a photograph: people, paving and whole house fronts stay as they are.
 It makes shapes and nothing else, so the photographed surface still has to come from our own library.**
 
-Tried on 23 December 2026 (T34). In the game now: the park bench (3,415 of them), the stop shelter (406), the wood of the lime trees near the
+Tried on 23 December 2026 (T34). In the game now: the park bench (3,415 of them), the stop shelter (406), the wood of the upright lime trees near the
 rider, and a kit of house trim on Västra Skansgatan in Haga. Tried and left out: a whole house front, a person, kerbs with paving and tram track.
 
 3D Builds is Claude's CAD tool: you write a design as text in millimetres, it builds exact solids and exports STL, STEP or 3MF.
@@ -89,7 +89,7 @@ Before (left) and after:
 - **For T07:** `ctx.houseKit.dress(test)` in `src/features/house-kit.js` puts the kit on every wall for which `test(wall)` says yes: old wooden, stone and
   landshövdinge houses. It reads the walls back from the finished geometry and repeats the shader's measures, so a change of window sizes in
   `facade-shader.js` must be made there too. Next would be a colour for the trim from the house's own paint, then street by street.
-- **For T02:** `growWood` in `src/features/trees/close-up.js`. Birch could follow the same way. The bare tree's fine twigs are in `models/cad/lime-tree/fine.part.txt`.
+- **For T02:** `growWood` in `src/features/trees/close-up.js`. It dresses the upright lime. The forked lime (#526), which came while this was made, and birch could follow the same way. The bare tree's fine twigs are in `models/cad/lime-tree/fine.part.txt`.
 - **For T16:** if tram tracks are ever done again, a rail with a real groove costs only 56 triangles a metre. The setts are what is too dear.
 
 **Speed.** Load time +2% (3 pairs; under 5% is noise), and 156 kB more to fetch, after the game is playable. On the dressed street about 210,000 to 260,000 triangles more

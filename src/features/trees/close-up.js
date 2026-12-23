@@ -7,16 +7,22 @@ import { rng } from '../../core/geo.js';
 const SHAPE = [
   { seed: 11, crown: [6.3, 2.9, 3.5], stem: [0.25, 8.6], limbs: [3.9, 8, 15], rise: 0.75, clusters: 125, card: [1.3, 1.9], bend: 0.12, droop: 0.1 },
   { seed: 29, crown: [6.9, 1.7, 4.2], stem: [0.16, 10.4], limbs: [3.7, 9.8, 17], rise: 0.9, clusters: 105, card: [0.95, 1.5], bend: 0.16, droop: 0.45 },
+  null, // spruce, see below
+  // A lime that forks low into thick limbs and carries its leaves in layers, with sky between them, as along Avenyn.
+  { seed: 57, crown: [6.5, 3.3, 3.7], stem: [0.27, 6.4], limbs: [2.5, 5.4, 9], rise: 1.15, clusters: 128, card: [1.25, 1.95], bend: 0.2, droop: 0.32, limb: 0.62, gaps: 0.3, fork: 0.5 },
 ];
+/** How many different trees there are, and the species (row of leaves, colours) of each. */
+export const SPECIES = [0, 1, 2, 0];
 
 /**
- * Non-indexed geometry of species sp. aUv points into public/cinematic/leaves.webp, or is (-1, 0) on bark.
+ * Non-indexed geometry of shape no. shape, see SPECIES. aUv points into public/cinematic/leaves.webp, or is (-1, 0) on bark.
  * aOut is the direction a leaf card lies in from the crown's middle, zero on bark.
  * color holds the baked shade (dark inside and below the crown); trees.js multiplies in the leaf or bark colour.
  */
-export function closeGeometry(THREE, sp) {
+export function closeGeometry(THREE, shape) {
+  const sp = SPECIES[shape];
   if (sp === 2) return spruceGeometry(THREE);
-  const { seed, crown: [cy, rx, ry], stem: [thick, top], limbs: [from, to, count], rise, clusters, card, bend, droop } = SHAPE[sp];
+  const { seed, crown: [cy, rx, ry], stem: [thick, top], limbs: [from, to, count], rise, clusters, card, bend, droop, limb = 0.42, gaps = 0, fork = 0 } = SHAPE[shape];
   const rand = rng(seed), pos = [], nor = [], col = [], uv = [], facing = [], V = (x, y, z) => new THREE.Vector3(x, y, z);
   const push = (p, n, shade, u, v, o = null) => { facing.push(o ? o.x : 0, o ? o.y : 0, o ? o.z : 0); pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); col.push(shade, shade, shade); uv.push(u, v); };
 
@@ -52,17 +58,20 @@ export function closeGeometry(THREE, sp) {
     // Reach most of the way to the crown's edge in this direction.
     const dir = V(Math.cos(turn), climb, Math.sin(turn)).normalize();
     let reach = 0.3;
-    while (reach < 5 && inside(start.clone().addScaledVector(dir, reach)) > 0.14) reach += 0.15;
+    const depth = () => inside(start.clone().addScaledVector(dir, reach));
+    while (reach < 3 && start.y < cy - ry * 0.8 && depth() <= 0.14) reach += 0.15; // starts below the crown: first into it
+    while (reach < 5 && depth() > 0.14) reach += 0.15;
     reach *= 0.8 + rand() * 0.25;
     const end = start.clone().addScaledVector(dir, reach), mid = start.clone().lerp(end, 0.5).add(V(0, -0.1 * reach, 0));
-    const r = thick * (0.42 - 0.24 * t);
+    const r = thick * limb * (1 - 0.57 * t);
     tube([start, mid, end], [r, r * 0.65, r * 0.25], 4);
     ends.push(end);
+    const joint = mid.clone().lerp(end, fork);
     for (let k = 0; k < 3; k++) {
       const a = turn + (k - 1) * 0.9 + (rand() - 0.5) * 0.5, l = reach * (0.35 + rand() * 0.25);
-      const tip = mid.clone().add(V(Math.cos(a) * l, l * (climb * 0.8 - droop), Math.sin(a) * l));
-      tube([mid, tip], [r * 0.4, r * 0.12], 3);
-      ends.push(tip);
+      const tip = joint.clone().add(V(Math.cos(a) * l, l * (climb * 0.8 - droop), Math.sin(a) * l));
+      tube([joint, tip], [r * 0.4, r * 0.12], 3);
+      if (tip.y > cy - ry * 0.62) ends.push(tip); // no tufts around the stem
     }
   }
 
@@ -78,7 +87,7 @@ export function closeGeometry(THREE, sp) {
         a = i * 2.39996 + rand() * 0.5, w = Math.sqrt(1 - h * h);
       const d = V(Math.cos(a) * w, h, Math.sin(a) * w);
       const lobe = Math.max(...lobes.map((l) => l.dot(d)));
-      const k = (0.62 + 0.36 * lobe ** 3) * (0.86 + rand() * 0.2);
+      const k = (0.62 - gaps + (0.36 + gaps) * lobe ** 3) * (0.86 + rand() * 0.2);
       p = V(d.x * rx * k, cy + d.y * ry * k, d.z * rx * k);
       p.lerp(ends.reduce((m, e) => (e.distanceToSquared(p) < m.distanceToSquared(p) ? e : m)), 0.5);
     }
@@ -95,7 +104,7 @@ export function closeGeometry(THREE, sp) {
         // Round, crown-wide normals, a little different for each spray: the light falls on the crown as a whole.
         const n = q.clone().sub(centre).multiply(V(1, rx / ry, 1)).normalize().lerp(lean, 0.4).normalize();
         const height = Math.max(0, Math.min(1, (q.y - (cy - ry)) / (2 * ry)));
-        push(q, n, bright * (0.3 + 0.7 * far ** 1.6) * (0.8 + 0.3 * height), (sp + 0.5 + a * flip * 0.49) / 3, 0.01 + 0.98 * b, out);
+        push(q, n, bright * (0.2 + 0.84 * far ** 1.8) * (0.8 + 0.3 * height), (sp + 0.5 + a * flip * 0.49) / 3, 0.01 + 0.98 * b, out);
       }
     }
   }
@@ -106,8 +115,8 @@ export function closeGeometry(THREE, sp) {
  * Puts sculpted wood (models/cad/lime-tree, see docs/3d-builds.md) in the place of the tubes. It was grown along the very same stem and
  * limbs, so the leaves still sit on its twigs. Change SHAPE or the order of the dice above, and it no longer fits.
  */
-export function growWood(THREE, geometry, sp, gltf) {
-  const { crown: [cy, rx, ry] } = SHAPE[sp], old = geometry.attributes, leaves = old.aUv.array.findIndex((u, i) => i % 2 === 0 && u < 0) / 2;
+export function growWood(THREE, geometry, shape, gltf) {
+  const { crown: [cy, rx, ry] } = SHAPE[shape], old = geometry.attributes, leaves = old.aUv.array.findIndex((u, i) => i % 2 === 0 && u < 0) / 2;
   const wood = { position: [], normal: [], color: [], aUv: [], aOut: [] }, v = new THREE.Vector3(), turn = new THREE.Matrix3();
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.getObjectByName('lod0').traverse((o) => {

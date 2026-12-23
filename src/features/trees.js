@@ -10,10 +10,11 @@
 //    are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
-import { closeGeometry, growWood } from './trees/close-up.js';
+import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
 import { bakeCards, cardGeometry, CARD_VERTEX, CARD_FRAGMENT, ROWS } from './trees/cards.js';
 
 const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
+const FORKED = 0.25; // iKind.x of a linden drawn as the second shape near the rider; rounds to LINDEN for all else
 
 const CELL = 2;          // raster cell, m
 const STEP = 5;          // candidate spacing for area planting, m (so at most 400 trees/ha)
@@ -318,9 +319,10 @@ function* buildTiles({ THREE, heightAt }, trees) {
     const box = new THREE.Box3();
     list.forEach((t, i) => {
       p.set(t.x, heightAt(t.x, t.z) - 0.1, t.z);
-      const wide = t.s * (0.88 + t.tint * 0.24);
-      m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, t.s, wide)).toArray(mat, i * 16);
-      kind[2 * i] = t.sp; kind[2 * i + 1] = t.tint;
+      // Neighbours differ in height and width, and half of the lindens fork low.
+      const vary = (k) => (t.tint * k) % 1, wide = t.s * (0.86 + vary(37) * 0.28), tall = t.s * (0.9 + vary(91) * 0.2);
+      m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, tall, wide)).toArray(mat, i * 16);
+      kind[2 * i] = t.sp === LINDEN && vary(53) < 0.5 ? FORKED : t.sp; kind[2 * i + 1] = t.tint;
       box.expandByPoint(p);
     });
     box.min.x -= 5; box.min.z -= 5; box.max.x += 5; box.max.z += 5; box.max.y += 18;
@@ -336,7 +338,7 @@ function createMeshes(ctx, tiles, total, photo) {
   const time = { value: 0 };
 
   const eye = { value: new THREE.Vector3() }, leafMap = { value: null }, ready = { value: 0 }; // 0..1, the close-up model takes over once its leaves are here
-  const cardMap = { value: null }, facingMap = { value: null }, outline = { value: new Array(3 * ROWS.length).fill(0) }, flat = { value: 0 }; // flat 0..1: near the ground the cards take over from the near model
+  const cardMap = { value: null }, facingMap = { value: null }, outline = { value: new Array(SPECIES.length * ROWS.length).fill(0) }, flat = { value: 0 }; // flat 0..1: near the ground the cards take over from the near model
 
   // Pick the species, vary the leaf colour, and sway a little in the wind. model: 'close' | 'near' | 'far' | 'card'.
   const patch = (model, shadow = false) => (shader) => {
@@ -350,7 +352,7 @@ function createMeshes(ctx, tiles, total, photo) {
         uniform vec3 uEye;
         uniform float uReady, uFlat;
         ${far ? 'attribute vec3 position1, position2, color1, color2;\nattribute float aCrown;\nvarying vec4 vLeaf;' : 'varying vec4 vLeaf;\nvarying float vClose;'}
-        ${near ? 'attribute float aSpecies, aCrown;' : card ? `uniform float uOutline[${3 * ROWS.length}];\nvarying vec2 vCard, vTurn;\nvarying vec3 vViews;\nvarying float vKind;` : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
+        ${near ? 'attribute float aSpecies, aCrown;' : card ? `uniform float uOutline[${SPECIES.length * ROWS.length}];\nvarying vec2 vCard;\nvarying vec3 vViews, vTurn;\nvarying float vKind;` : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
         ${close && shadow ? 'varying vec3 vRay;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${far ? `transformed = ${pick('position', 'position1', 'position2')};
@@ -445,7 +447,7 @@ function createMeshes(ctx, tiles, total, photo) {
           if (abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))) < 0.2) discard;
           diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(LEAF[LINDEN])} : vKind < 1.5 ? ${glsl(LEAF[BIRCH])} : ${glsl(LEAF[SPRUCE])}) * leaf.rgb * 2.5; // the mean of the texture is 0.4
         } else if (length(vLeaf.xz) > 0.5) { // limbs and twigs
-          diffuseColor.rgb = vColor.rgb * mix(${glsl(BARK[LINDEN])}, mix(${glsl(BARK[BIRCH])}, vec3(0.13, 0.11, 0.1), smoothstep(0.5, 1.1, length(vLeaf.xz))), min(vKind, 1.0))${shadow ? '' : ' * trunk(vLeaf.xyz, alongX, alongY, false, true)'};
+          diffuseColor.rgb = vColor.rgb * mix(${glsl(BARK[LINDEN])}, mix(${glsl(BARK[BIRCH])}, vec3(0.13, 0.11, 0.1), smoothstep(0.5, 1.1, length(vLeaf.xz))), step(0.5, vKind))${shadow ? '' : ' * trunk(vLeaf.xyz, alongX, alongY, false, true)'};
         } else {
           diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(BARK[LINDEN])} : vKind < 1.5 ? ${glsl(BARK[BIRCH])} : ${glsl(BARK[SPRUCE])}) ${shadow ? '' : ' * trunk(vLeaf.xyz, alongX, alongY, vKind > 0.5 && vKind < 1.5, false)'};
         }`)
@@ -461,8 +463,8 @@ function createMeshes(ctx, tiles, total, photo) {
       .replace('#include <common>', `#include <common>\n${LEAVES}
         uniform sampler2D uCards, uFacing;
         uniform float uFlat;
-        varying vec2 vCard, vTurn;
-        varying vec3 vViews;
+        varying vec2 vCard;
+        varying vec3 vViews, vTurn;
         varying float vKind;`)
       .replace('#include <color_fragment>', `
         if (uFlat < 1.0 || vClose > 0.0) { float part = piece(vLeaf.xyz); if (part >= uFlat * 2.0 || part < vClose) discard; }
@@ -535,8 +537,8 @@ function createMeshes(ctx, tiles, total, photo) {
   near.mesh.castShadow = true; // not receiveShadow: barely visible on foliage, and a third of the cost of near trees
   near.mesh.customDepthMaterial = nearDepth;
   const far = lod('trees-far', farGeometry(THREE), farMaterial, total);
-  const close = !CLOSE ? [] : [LINDEN, BIRCH, SPRUCE].map((sp) => {
-    const l = lod(`trees-close-${['linden', 'birch', 'spruce'][sp]}`, closeGeometry(THREE, sp), closeMaterial, 600);
+  const close = !CLOSE ? [] : SPECIES.map((_, shape) => {
+    const l = lod(`trees-close-${['linden', 'birch', 'spruce', 'linden-forked'][shape]}`, closeGeometry(THREE, shape), closeMaterial, 600);
     l.mesh.castShadow = shadows;
     l.mesh.customDepthMaterial = closeDepth;
     return l;
@@ -587,7 +589,7 @@ function createMeshes(ctx, tiles, total, photo) {
     }
     // Front to back, so that crowns behind crowns cost little.
     around.sort((a, b) => a[0] - b[0]);
-    for (const [, t, i] of around) close[t.kind[i * 2]].add(t, i);
+    for (const [, t, i] of around) close[t.kind[i * 2] === FORKED ? 3 : t.kind[i * 2]].add(t, i);
     flats.sort((a, b) => a[0] - b[0]);
     for (const [, t, i] of flats) cards.add(t, i);
     near.mesh.userData.shadowOnly = flat.value >= 1; // see perf-instances.js
