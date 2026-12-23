@@ -34,7 +34,7 @@ const slope = (list, step) => (t) => { const i = Math.min(Math.max(t / step, 0),
  * order of columns, statues before the attic. Proportions from the elevations in the owner's published building history. */
 function borsen(p, f, drop) {
   const D = 50.4, main = rect(-15.5, 15.5, -D, 0), [back, right, front, left] = edges(main), BASE = 0.9, LOW = 7.2, FLOOR = 8.55, TOP = 13.25, CORN = 14.95;
-  const LIME = plaster('#efebe1'), FIELD = plaster('#dcd3c6'), JOINT = plaster('#a9a49a'), PLINTH = paint('#b5afa6', 'granite'), OAK = paint('#7a5233', 'wood'), SASH = paint('#24332c', 'wood'), TIN = metal('#5a6062');
+  const LIME = plaster('#efebe1'), FIELD = plaster('#dcd3c6'), JOINT = plaster('#a9a49a'), PLINTH = paint('#b5afa6', 'granite'), OAK = paint('#8c5936', 'wood'), SASH = paint('#24332c', 'wood'), TIN = metal('#5a6062');
   f.walls(main, -drop, BASE, PLINTH); f.walls(main, BASE, FLOOR, LIME); f.walls(main, FLOOR, CORN, FIELD);
   f.band(main, BASE - 0.1, BASE + 0.05, 0.1, PLINTH);
   f.band(main, LOW, 7.55, 0.14, LIME); f.band(main, 7.55, 7.75, 0.34, LIME); f.band(main, FLOOR - 0.12, FLOOR, 0.14, LIME);
