@@ -21,6 +21,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
   const colliders = new Grid(40);
   const roadIndex = new Grid(30);
   const passFns = [];
+  const roofFns = [];
   let heightFn = () => 0;
 
   const ctx = {
@@ -74,6 +75,14 @@ export function createContext({ renderer, scene, camera, onProgress }) {
         if (passFns.some((fn) => fn(x, z, c))) continue;
         return c;
       }
+      return null;
+    },
+
+    /** fn(x, z): a roof one can ride under there, as {under, top} (heights of its two sides), or null. */
+    addRoof(fn) { roofFns.push(fn); },
+    /** The roof over (x, z) that one can ride under, or null under the open sky. */
+    roofAt(x, z) {
+      for (const fn of roofFns) { const r = fn(x, z); if (r) return r; }
       return null;
     },
 
