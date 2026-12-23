@@ -117,7 +117,7 @@ try {
     };
     const kinds = {};
     for (const { kind, items } of ctx.posts) {
-      kinds[kind] = items.length;
+      kinds[kind] = (kinds[kind] ?? 0) + items.length;
       for (const { x, z } of items) {
         const hit = inside(x, z, 0.3);
         if (hit === 'building') list.push([`${kind} inside a building`, x, z]);
@@ -151,7 +151,9 @@ try {
           const hit = inside(px, pz, 0.1);
           if (hit === 'building') list.push(['person inside a building', px, pz]);
           else if (hit === 'water') list.push(['person in the water', px, pz]);
-          if (Math.abs(py - ctx.heightAt(px, pz, py)) > 0.6) list.push(['person off the ground', px, pz]);
+          // Bridges have two floors, and a companion may walk half a step beside the deck: any floor within 1 m will do.
+          const floors = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].flatMap(([u, v]) => [ctx.heightAt(px + u, pz + v, py), ctx.groundAt(px + u, pz + v)]);
+          if (Math.min(...floors.map((y) => Math.abs(py - y))) > 0.6) list.push(['person off the ground', px, pz]);
         }
       });
     }
