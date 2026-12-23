@@ -185,7 +185,7 @@ ${mirror ? `
           skyCol = mix(skyCol, bank.rgb, bank.a * level);
         }` : `
         // No mirror image in Standard: a hint of the dark trees that stand round a pond.
-        skyCol *= mix(vec3(1.0), vec3(0.62, 0.7, 0.55), still * (1.0 - vColor.g) * (1.0 - uNight) * (1.0 - smoothstep(0.08, 0.4, rd.y)));`}
+        skyCol *= mix(vec3(1.0), vec3(0.62, 0.7, 0.55), still * (1.0 - vColor.g) * (1.0 - uNight) * (1.0 - smoothstep(0.05, 0.13, rd.y)));`}
         float fres = 0.06 + 0.69 * pow(1.0 - max(dot(eye, wn), 0.0), 4.0);
         gl_FragColor.rgb = mix(gl_FragColor.rgb, skyCol, fres) + max(gl_FragColor.rgb - 0.6, 0.0) * fres;
         if (uNight > 0.02) {
