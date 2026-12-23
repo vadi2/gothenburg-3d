@@ -369,9 +369,9 @@ try {
     }
     // Every lane, on the path that cars take: both sides of a car stay out of the houses. One find for each stretch.
     for (let i = 0; i < 4000 && !ctx.traffic.network; i++) { ctx._update(0.05); if (i % 8 === 0) await new Promise((q) => { setTimeout(q, 0); }); }
-    const lanes = ctx.traffic.network?.lanes ?? [], car = {};
+    const paths = ctx.traffic.network?.lanes ?? [], car = {};
     ctx.placing = true;
-    for (const l of lanes) {
+    for (const l of paths) {
       if (l.bridge) continue; // under or over the houses
       for (let s = 1, last = -99; s < l.length; s += 2) for (const right of l.laneGap ? [-l.laneGap, l.laneGap] : [0]) {
         ctx.traffic.pointOnLane(l, s, right, car);
@@ -384,7 +384,7 @@ try {
       }
     }
     ctx.placing = false;
-    if (lanes.length < 5000) errors.push(`only ${lanes.length} lanes, too few to check`);
+    if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
     return { list, kinds, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length };
   }, [...STREETS]);
   for (const f of r.list) found(...f);
