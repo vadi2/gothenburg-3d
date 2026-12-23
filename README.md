@@ -12,7 +12,7 @@ npm run dev        # http://localhost:5173  (?ride&x=0&z=0 to start on the bike)
 
 ## Test
 ```bash
-npm run build && npm run smoke    # headless boot + 4 s ride, screenshots in test-results/
+npm run build && npm run smoke    # headless boot + short ride, screenshots in test-results/
 node tests/city.mjs               # 200 landings and short rides all over the map, about 30 s
 node tests/city-sense.mjs         # houses on streets, lamps in walls and other nonsense, about 15 s
 ```
