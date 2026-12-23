@@ -1,7 +1,11 @@
 // Materials of the bikes and the rider, by name. Colour comes from the vertices. Shiny ones reflect the sky
 // (src/features/sky-env.js). In Standard several names share one material, which saves draw calls; in Cinematic each
 // has its own, with fine relief worked out in the shader: weave, twill, grain and small wrinkles.
+// In rain they get wet: cloth soaks and darkens, everything shines a little at low angles, and drops sit on it.
 import * as THREE from 'three';
+
+/** Shared by all bike materials; rider.js keeps them up to date. wet and wind: 0 to 1. sky: linear light. */
+export const weather = { wet: { value: 0 }, wetSky: { value: new THREE.Color() }, wind: { value: 0 }, windTime: { value: 0 } };
 
 export function bikeMaterials(quality = 'standard') {
   return quality === 'cinematic' ? cinematic() : standard();
@@ -9,10 +13,12 @@ export function bikeMaterials(quality = 'standard') {
 
 function standard() {
   const matte = new THREE.MeshLambertMaterial({ vertexColors: true, name: 'matte' });
+  const skin = new THREE.MeshLambertMaterial({ vertexColors: true, name: 'skin' }); // apart from cloth, because it does not soak
   const pbr = (name, roughness, metalness = 0) => new THREE.MeshStandardMaterial({ vertexColors: true, name, roughness, metalness });
   const satin = pbr('satin', 0.5), shiny = pbr('shiny', 0.22), metal = pbr('metal', 0.2, 1);
+  outdoors(matte, 0.34); outdoors(skin, 0); outdoors(satin, 0.15); outdoors(shiny, 0); outdoors(metal, 0);
   return {
-    cloth: matte, denim: matte, rubber: matte, wicker: matte, black: matte, skin: matte,
+    cloth: matte, denim: matte, rubber: matte, wicker: matte, black: matte, skin,
     leather: satin, hair: satin, reflex: satin,
     paint: shiny, gloss: shiny, lens: shiny, eye: shiny,
     chrome: metal, metal,
@@ -23,7 +29,7 @@ function cinematic() {
   const pbr = (name, roughness, more = {}, relief = null) => {
     const Type = 'clearcoat' in more || 'sheen' in more ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
     const m = new Type({ vertexColors: true, name, roughness, ...more });
-    if (relief) addRelief(m, relief);
+    if (name !== 'eye') outdoors(m, SOAK[name] ?? 0, relief);
     return m;
   };
   const sheen = (color, sheenRoughness = 0.6) => ({ sheen: 0.2, sheenColor: new THREE.Color(color), sheenRoughness });
@@ -54,11 +60,33 @@ const RELIEF = {
   pores: 'bumps(p * 1300.0) * 0.00006',
   fibre: 'bumps(p * vec3(700.0, 90.0, 700.0)) * 0.0005',
 };
-function addRelief(material, kind) {
+/** How much darker each gets when soaked. */
+const SOAK = { cloth: 0.32, denim: 0.42, wicker: 0.3, hair: 0.3, rubber: 0.15, leather: 0.12 };
+
+/** Adds wind (skinned meshes only), rain and, if asked, relief to a material. */
+function outdoors(material, soak, relief = null) {
   material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
+    Object.assign(shader.uniforms, weather, { soak: { value: soak } }); // not a constant: materials then share programs
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', /* glsl */`#include <common>
+      varying vec3 vRest;
+      uniform float wind, windTime;`)
+      .replace('#include <begin_vertex>', /* glsl */`#include <begin_vertex>
+      vRest = position;
+      #ifdef USE_SKINNING
+        // In the rest pose of rider-body.js: the skirt of the coat (in front it lies still on the thighs),
+        // the sleeves and the lower trouser legs.
+        float skirt = (1.0 - smoothstep(-0.14, 0.06, position.y)) * smoothstep(-0.32, -0.17, position.y);
+        float sleeve = smoothstep(0.19, 0.22, abs(position.x)) * smoothstep(-0.03, 0.05, position.y);
+        float calf = (1.0 - smoothstep(-0.7, -0.5, position.y)) * smoothstep(-0.86, -0.8, position.y);
+        float flap = sin(position.y * 34.0 + position.x * 21.0 + windTime) + 0.6 * sin(position.x * 47.0 - position.z * 39.0 + windTime * 2.0);
+        transformed += objectNormal * wind * flap * (0.005 * skirt * (1.0 - smoothstep(-0.08, 0.0, position.z)) + 0.0022 * sleeve + 0.002 * calf);
+        // Behind the rider the skirt lifts and streams back.
+        float behind = skirt * (1.0 - smoothstep(-0.14, -0.04, position.z)) * wind;
+        transformed += vec3(0.012 * sin(windTime), 0.02, -0.035) * behind * (0.75 + 0.25 * sin(windTime + position.x * 14.0));
+      #endif`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', /* glsl */`#include <common>
       varying vec3 vRest;
+      uniform float wet, soak; uniform vec3 wetSky;
       float restHash(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
       // Both patterns fade out where they get finer than the pixels, so they never shimmer.
       float bumps(vec3 p) {
@@ -69,14 +97,38 @@ function addRelief(material, kind) {
         return (n - 0.5) * (1.0 - smoothstep(0.25, 0.7, max(w.x, max(w.y, w.z))));
       }
       float wave(float x, float size) { x /= size; return sin(x * 6.2832) * (1.0 - smoothstep(0.15, 0.4, fwidth(x))); }`)
-      .replace('#include <normal_fragment_maps>', /* glsl */`#include <normal_fragment_maps>
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= 1.0 - 0.4 * wet;')
+      .replace('#include <opaque_fragment>', /* glsl */`
+      float grain = fwidth(vRest.x) + fwidth(vRest.y) + fwidth(vRest.z);
+      if (wet > 0.0) {
+        float up = (normal * mat3(viewMatrix)).y;
+        float soaked = wet * smoothstep(-0.7, 0.5, up + bumps(vRest * 17.0) * 1.1 + wet - 0.6);
+        outgoingLight *= 1.0 - soak * soaked;
+        float rim = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 4.0);
+        outgoingLight += wetSky * wet * (0.35 * rim + 0.03) * smoothstep(-0.6, 0.6, up);
+        // Drops: one in some of the cells of a grid through the model. Each shows the sky upside down, with a glint on top.
+        float seen = 1.0 - smoothstep(0.0012, 0.003, grain);
+        if (seen > 0.0) {
+          vec3 q = vRest / 0.0085, cell = floor(q);
+          float h = restHash(cell + 7.0);
+          if (h < 0.55 * wet) {
+            vec3 d = fract(q) - 0.35 - 0.3 * vec3(restHash(cell + 1.3), restHash(cell + 2.7), restHash(cell + 4.1));
+            float r = 0.14 + 0.32 * h, l = length(d) / r;
+            float drop = seen * (1.0 - smoothstep(0.8, 1.0, l));
+            vec3 inside = outgoingLight * 0.72 + wetSky * (0.38 * smoothstep(-0.1, 0.9, -d.y / r) + 0.9 * (1.0 - smoothstep(0.2, 0.42, length(d / r - vec3(0.0, 0.5, 0.0)))));
+            outgoingLight = mix(outgoingLight, inside, drop);
+          }
+        }
+      }
+      #include <opaque_fragment>`);
+    if (relief) shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', /* glsl */`#include <normal_fragment_maps>
       {
         vec3 p = vRest;
-        float h = ${RELIEF[kind]};
+        float h = ${RELIEF[relief]};
         vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), rx = cross(sy, normal), ry = cross(normal, sx);
         float det = dot(sx, rx) * faceDirection;
         normal = normalize(abs(det) * normal - sign(det) * (dFdx(h) * rx + dFdy(h) * ry));
       }`);
   };
-  material.customProgramCacheKey = () => `relief-${kind}`;
+  material.customProgramCacheKey = () => `outdoors|${relief}`;
 }

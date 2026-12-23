@@ -229,7 +229,7 @@ function tileGeometry(mesh) {
     tg.setIndex(new THREE.BufferAttribute(list, 1));
     tg.boundingBox = new THREE.Box3(new THREE.Vector3().fromArray(lo, 3 * n), new THREE.Vector3().fromArray(hi, 3 * n));
     tg.boundingSphere = tg.boundingBox.getBoundingSphere(new THREE.Sphere());
-    return { object: new THREE.Mesh(tg, mesh.material), sphere: tg.boundingSphere, maxDist: Infinity };
+    return { object: new THREE.Mesh(tg, mesh.material), sphere: tg.boundingSphere, maxDist: mesh.userData.maxDist ?? Infinity };
   });
   return { mesh, tiles, same: () => mesh.geometry === g };
 }
