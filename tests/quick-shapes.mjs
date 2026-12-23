@@ -1,0 +1,61 @@
+// The quick boxes and cylinders of core/quick-shapes.js, and the tiles of core/tile-split.js, against the slow and obvious way.
+import * as THREE from 'three';
+import { box, cylinder, loose } from '../src/core/quick-shapes.js';
+import { splitTiles } from '../src/core/tile-split.js';
+
+let failed = 0, seed = 1;
+const check = (name, ok, note) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${note})`); if (!ok) failed++; };
+const rand = (a, b) => a + (b - a) * ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+const place = (kind) => {
+  const at = new THREE.Vector3(rand(-900, 900), rand(-5, 90), rand(-900, 900));
+  if (kind === 0) return new THREE.Matrix4().makeTranslation(at.x, at.y, at.z);
+  const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(rand(-3, 3), rand(-3, 3), rand(-3, 3)));
+  return new THREE.Matrix4().compose(at, turn, kind === 1 ? new THREE.Vector3(1, 1, 1) : new THREE.Vector3(rand(0.2, 3), rand(0.2, 3), -rand(0.2, 3)));
+};
+/** three.js's own way. */
+const slow = (geo, matrix, flat) => {
+  const g = geo.toNonIndexed();
+  if (matrix) g.applyMatrix4(matrix);
+  if (flat) g.computeVertexNormals();
+  return [g.attributes.position.array, g.attributes.normal.array];
+};
+const N = 3000, wrong = { box: 0, cylinder: 0, sphere: 0 };
+for (let i = 0; i < N; i++) {
+  const matrix = i % 4 === 3 ? null : place(i % 4), flat = i % 3 === 0;
+  const size = [rand(0.01, 30), rand(0.01, 30), i % 50 ? rand(0.01, 30) : -2];
+  const tube = [i % 7 ? rand(0.01, 4) : 0, i % 11 ? rand(0.01, 4) : 0.5, rand(0.01, 40), 3 + (i % 24)], start = i % 2 ? Math.PI / tube[3] : 0;
+  const ball = new THREE.SphereGeometry(rand(0.1, 3), 8, 5);
+  for (const [name, quick, geo] of [
+    ['box', box(...size), new THREE.BoxGeometry(...size)],
+    ['cylinder', cylinder(...tube, start), new THREE.CylinderGeometry(...tube, 1, false, start)],
+    ['sphere', { pos: ball.attributes.position.array, nor: ball.attributes.normal.array, index: ball.index.array }, ball],
+  ]) {
+    const [a, n] = loose(quick.pos, quick.nor, quick.index, matrix, flat), [b, m] = slow(geo, matrix, flat);
+    if (!same(a, b) || !same(n, m)) wrong[name]++;
+  }
+}
+for (const name in wrong) check(`a quick ${name} is what three.js makes`, wrong[name] === 0, `${wrong[name]} of ${N} differ`);
+
+// Triangles in long runs and in none, with and without an index.
+for (const indexed of [false, true]) {
+  const p = [], idx = [];
+  let x = 0, z = 0;
+  for (let t = 0; t < 20000; t++) {
+    if (t % 97 === 0 || t > 15000) { x = rand(-3000, 3000); z = rand(-3000, 3000); }
+    for (let c = 0; c < 3; c++) { idx.push(p.length / 3); p.push(x + rand(-40, 40), rand(-5, 90), z + rand(-40, 40)); }
+  }
+  if (indexed) for (let i = 0; i < idx.length; i += 3) if (i % 2) [idx[i], idx[i + 1]] = [idx[i + 1], idx[i]];
+  const want = new Map(), pos = Float32Array.from(p);
+  for (let i = 0; i < idx.length; i += 3) {
+    const key = `${Math.floor(pos[3 * idx[i]] / 400)} ${Math.floor(pos[3 * idx[i] + 2] / 400)}`;
+    if (!want.has(key)) want.set(key, []);
+    want.get(key).push(idx[i], idx[i + 1], idx[i + 2]);
+  }
+  const { lists, lo, hi } = splitTiles(pos, 3, indexed ? Uint32Array.from(idx) : undefined), tiles = [...want.values()];
+  const bounds = (n, f, start) => [0, 1, 2].map((k) => tiles[n].reduce((m, i) => f(m, pos[3 * i + k]), start));
+  const ok = lists.length === tiles.length && lists.every((l, n) => same(l, tiles[n]) && same([...lo.slice(3 * n, 3 * n + 3)], bounds(n, Math.min, Infinity)) && same([...hi.slice(3 * n, 3 * n + 3)], bounds(n, Math.max, -Infinity)));
+  check(`tiles hold the right triangles and bounds, ${indexed ? 'with' : 'without'} an index`, ok, `${lists.length} tiles`);
+}
+process.exit(failed ? 1 : 0);

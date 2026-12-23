@@ -30,8 +30,10 @@ same photo are more reliable than any single value.
 | [harbour.md](harbour.md) | The far shore is a shipyard: orange cranes 70 m high over dark red sheds, not white palaces |
 | [chalmers-and-guldheden.md](chalmers-and-guldheden.md) | Every home over 27 m wrongly has a glass office wall. The campus is red brick and green copper, not flats; a copper hexagon; four red slabs in the forest; a curved house with blue and green balconies |
 | [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | One pink on 150 houses where two checked ones are yellow brick; ready lines for `SEEN`; the museum's onion tower |
+| [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, everything pink and white in Liseberg, one-floor cottages in the park drawn three floors tall; brick lines ready for `SEEN` |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
+| [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 
 ## By place
@@ -54,6 +56,9 @@ same photo are more reliable than any single value.
 | Guldheden, Landala | 30,3010; 800,3130 | Four red slabs in three colours; all tall flats as glass offices | chalmers |
 | Linnéplatsen, Slottsskogen's entrance | -845,1885; -938,1935; -895,2130 | Pink plaster instead of yellow brick; no towers with copper caps; the park road is a path over a lawn | linneplatsen |
 | Kvillebäcken | -1262,-1520 | Red tile roofs instead of flat grey and green ones; towers cut or in office glass | suburbs |
+| Korsvägen, Liseberg | 1210,1195; 1455,1098 | A road bridge that is not there; yellow plaster instead of brown brick; no entrance towers | korsvagen |
+| Slottsskogen, Botanical garden | -1085,2275; -1270,2665; -1035,2712 | Small old houses drawn three floors tall; no gatehouses | korsvagen |
+| Örgryte | 2100,1000; 1825,1000 | Mostly right; gardens without fences and hedges, both church towers | korsvagen |
 | Sahlgrenska | -329,2800 | The 18-floor slab is missing from the skyline | post-war |
 | Östra Hamngatan, Rosenlund, Kungsgatan | 34,-28; -602,698; -322,428 | Stone and metal fronts of the 1960s and 70s drawn as old plaster | post-war |
 | Lundbyleden | -200,-1916 | Better since #451; no bushes or outer guard rails | highways |
@@ -65,6 +70,6 @@ same photo are more reliable than any single value.
 | River and opera | -200,-640 | Water too rough and hardly mirrors anything; the opera was fixed in #406 | water, walls |
 
 ## Not covered yet
-Örgryte, Slottsskogen beyond its entrance and the pond, the Botanical garden, Liseberg, the ferry terminals at Masthugget. Outside the map, so nobody needs photos of them:
+The ferry terminals at Masthugget, the inside of Liseberg, Slottsskogen's zoo and hills, Kålltorp. Outside the map, so nobody needs photos of them:
 Frölunda, Flatås, Järnbrott, Backa, Kärra, Tuve, Björkekärr (the map is x -3970 to 3760, z -2540 to 4140). Photos so far are few, mostly
 publicity pictures (tidy, good weather, edited colours), so wear and litter are probably *under*-reported.
