@@ -6,6 +6,7 @@
 import { rng } from '../core/geo.js';
 
 const N = 512; // px per side of the pattern
+const PHOTOS = ['asphalt-worn', 'asphalt-new', 'gravel', 'setts', 'concrete-slabs']; // core/materials.js; the pattern is there until they arrive
 
 export default {
   name: 'street-surfaces',
@@ -13,6 +14,8 @@ export default {
   init(ctx) {
     const { THREE, scene } = ctx;
     const [look, slopes] = patternTextures(THREE, ctx.quality === 'cinematic' ? 16 : 2), pattern = { value: look }, bumps = { value: slopes }, noise = { value: noiseTexture(THREE) };
+
+    const photo = ctx.materials.use(PHOTOS);
 
     // Cinematic: a low sun glints on grit and stone. In Standard only what lies on the street does (street-wear.js).
     const shiny = ctx.quality === 'cinematic';
@@ -23,15 +26,17 @@ export default {
       mat.userData.maps = [look, slopes];
       mat.onBeforeCompile = (sh, renderer) => {
         old.onBeforeCompile(sh, renderer); // the parks already have grass and rock from terrain.js
+        Object.assign(sh.uniforms, photo.uniforms);
         sh.uniforms.pattern = pattern;
         sh.uniforms.bumps = bumps;
         sh.uniforms.noise = noise;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vStreet;')
           .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStreet = (modelMatrix * vec4(position, 1.0)).xz;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}`)
-          .replace('#include <color_fragment>', `#include <color_fragment>\n{ ${glsl} }`)
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${photo.glsl}${SLAB_JOINTS}${COMMON}`)
+          .replace('#include <color_fragment>', `#include <color_fragment>\npx_ = dFdx(vStreet); py_ = dFdy(vStreet);\n{ ${glsl} }`)
           .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
             normal = normalize(normal - (viewMatrix * vec4(slope.x, 0.0, slope.y, 0.0)).xyz);`)
+          .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= nook;')
           .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;');
       };
       mat.customProgramCacheKey = () => `street-surface-${name}-${old.customProgramCacheKey()}`;
@@ -39,7 +44,7 @@ export default {
       mesh.material = mat;
     };
 
-    surface('roads', 'if (vColor.r > 0.3) diffuseColor.rgb = driveway(diffuseColor.rgb); else { diffuseColor.rgb *= vec3(2.35, 2.05, 1.68) * asphalt(1.0); diffuseColor.rgb += stones; }');
+    surface('roads', 'if (vColor.r > 0.3) diffuseColor.rgb = driveway(diffuseColor.rgb); else { diffuseColor.rgb *= vec3(2.35, 2.05, 1.68) * asphalt(1.0, 0); diffuseColor.rgb += stones; }');
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
     surface('paths', 'if (vColor.r > 0.44) diffuseColor.rgb *= laid(diffuseColor.rgb); else diffuseColor.rgb = footpath(diffuseColor.rgb);');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
@@ -61,28 +66,58 @@ export function physical(THREE, m) {
 // The pattern repeats every 2.4 m, which would show. So asphalt mixes two copies at different scales and angles,
 // and soft blotches, looked up at two sizes that never line up, decide which one wins and how light it is.
 // `noise` holds four independent blotch patterns, so one lookup gives all that is needed at one size.
+/** For the photo of concrete slabs, 35 cm: dirt in the joints and a tone for each slab. at, px, py: metres, as for the photo. */
+export const SLAB_JOINTS = /* glsl */`
+  float slabJoints(vec2 at, vec2 px, vec2 py) {
+    vec2 q = at / 0.35, cell = floor(q), f = 0.35 * min(fract(q), 1.0 - fract(q)), wide = abs(px) + abs(py);
+    float soft = 0.5 * (wide.x + wide.y), pick = fract(sin(dot(mod(cell, 289.0), vec2(12.99, 78.23))) * 437.58);
+    float joint = mix(min(0.92, 0.42 + 8.0 * soft), 1.0, smoothstep(0.002, 0.008 + soft, min(f.x, f.y)));
+    return joint * (0.88 + 0.24 * pick - 0.2 * step(0.95, pick));
+  }`;
+
 const COMMON = /* glsl */`
+  // How bright the drawn stones are on average: the photos take over at the same.
+  #define ASPHALT 1.0
+  #define SETTS 0.94
+  #define SLABS 0.87
   varying vec2 vStreet; uniform sampler2D pattern, bumps, noise;
   vec2 slope = vec2(0.0);
   float rough = 0.95; // used in Cinematic only
+  float nook = 1.0;   // how much of the sky reaches into the joints
+  vec2 px_, py_;      // how vStreet changes per pixel
+  // Photo number i of PHOTOS, laid along dir (unit vector): the slope and so on are set, the tint comes back.
+  vec3 lay(int i, vec2 at, vec2 dir) {
+    mat2 m = mat2(-dir.y, dir.x, dir.x, dir.y); // its own opposite
+    Photo p = photoPick(i, at, m * px_, m * py_);
+    slope = mix(slope, -(m * p.tilt), photoOn); rough = mix(rough, p.roughness, photoOn); nook = mix(1.0, p.occlusion, photoOn);
+    return p.tint;
+  }
   vec3 stones = vec3(0.0); // pale stones that show in worn asphalt, to be added by those who want them
-  float asphalt(float cracked) {
+  vec3 asphalt(float cracked, int made) {
     vec4 far = textureLod(noise, vStreet * 0.0016, 0.0), close = textureLod(noise, vStreet * 0.0081, 0.0);
     vec2 one = vStreet * 0.4167, two = mat2(0.8, 0.6, -0.6, 0.8) * vStreet * 0.25 + 0.2 * close.zw;
-    vec4 a = texture2D(pattern, one), b = texture2D(pattern, two);
-    slope = texture2D(bumps, one).rg * 0.5 - 0.25;
-    rough = 0.92 - 0.3 * a.r;
-    // Blotches of a hand's width, which keep the ground alive between the grit at your feet and the large ones further off.
-    float mottle = mix(1.0, 0.9 + 0.2 * texture2D(noise, two * 0.7).y, 1.0 - smoothstep(0.03, 0.12, fwidth(one.x) + fwidth(one.y)));
-    stones = vec3(0.2, 0.185, 0.165) * smoothstep(0.66, 0.78, a.r) * (0.3 + 0.7 * far.x);
     // Fine cracks where the asphalt is oldest, which is also where it has gone pale.
-    float cracks = cracked * b.a * smoothstep(0.5, 0.75, far.x * 0.6 + close.x * 0.4) * smoothstep(0.35, 0.65, close.y);
+    float cracks = cracked * smoothstep(0.5, 0.75, far.x * 0.6 + close.x * 0.4) * smoothstep(0.35, 0.65, close.y);
+    vec2 wide = abs(px_) + abs(py_);
+    vec4 b = photoOn < 1.0 || cracks > 0.0 ? textureLod(pattern, two, 7.0 + log2(max(wide.x, wide.y))) : vec4(0.0);
+    vec3 tone = vec3(1.0);
+    if (photoOn < 1.0) {
+      vec4 a = texture2D(pattern, one);
+      slope = texture2D(bumps, one).rg * 0.5 - 0.25;
+      rough = 0.92 - 0.3 * a.r;
+      // Blotches of a hand's width, which keep the ground alive between the grit at your feet and the large ones further off.
+      float mottle = mix(1.0, 0.9 + 0.2 * texture2D(noise, two * 0.7).y, 1.0 - smoothstep(0.03, 0.12, fwidth(one.x) + fwidth(one.y)));
+      stones = vec3(0.2, 0.185, 0.165) * smoothstep(0.66, 0.78, a.r) * (0.3 + 0.7 * far.x) * (1.0 - photoOn);
+      tone *= (0.45 + 1.1 * mix(a.r, b.r, smoothstep(0.3, 0.7, close.x))) * mottle;
+    }
+    if (photoOn > 0.0) tone = mix(tone, ASPHALT * lay(made, vStreet, vec2(0.0, 1.0)), photoOn);
+    cracks *= b.a;
     if (cracks > 0.0) cracks *= smoothstep(0.42, 0.62, textureLod(noise, vStreet * 0.047, 0.0).z); // open ends, not a net
-    return (0.45 + 1.1 * mix(a.r, b.r, smoothstep(0.3, 0.7, close.x))) * (0.6 + 0.42 * far.x + 0.38 * close.x) * mottle * (1.0 - 0.5 * cracks);
+    return tone * (0.6 + 0.42 * far.x + 0.38 * close.x) * (1.0 - 0.5 * cracks);
   }
   // Paving on a square or a street: which of the two and its direction are packed into the blue of the colour (see
   // squareBlue in geo.js), which gets its own value back here. Rows of slabs divide it, on squares both ways.
-  float laid(inout vec3 colour) {
+  vec3 laid(inout vec3 colour) {
     float blue = colour.b;
     bool square = blue < 0.405;
     float t = floor((blue - (square ? 0.3 : 0.41)) * 3600.0 + 0.5) / 360.0 * (square ? 1.5708 : 3.14159);
@@ -90,9 +125,10 @@ const COMMON = /* glsl */`
     vec2 dir = vec2(cos(t), sin(t)), at = vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)) * 0.4167;
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
     slope = (texture2D(bumps, at).ba - 0.5) * 0.8;
-    float stone = texture2D(pattern, at).b;
+    float stone = photoOn < 1.0 ? texture2D(pattern, at).b : 1.0;
     rough = 0.95 - 0.5 * stone; // worn smooth on top, dirt in the joints
-    float tone = 0.4 + 0.85 * stone;
+    vec3 tone = vec3(0.4 + 0.85 * stone);
+    if (photoOn > 0.0) tone = mix(tone, SETTS * lay(3, at * 2.4, dir), photoOn);
     // Every 7.2 m a row of slabs, 60 cm wide and 1.2 m long. All of it lines up with the setts, which are 10 cm.
     vec2 m = abs(fract(at / 3.0) - 0.5) * 7.2, px = fwidth(vStreet);
     float soft = 0.5 * (px.x + px.y) + 0.004, across = square ? min(m.x, m.y) : m.y, along = (square && m.x < m.y ? at.y : at.x) * 2.0;
@@ -100,24 +136,26 @@ const COMMON = /* glsl */`
     if (slab > 0.0) {
       float joint = min(0.6 * (1.0 - abs(2.0 * fract(along) - 1.0)), abs(across - 0.3));
       float face = (0.72 + 0.3 * texture2D(pattern, at * 1.7).r) * (0.9 + 0.2 * fract(floor(along) * 0.618));
-      tone = mix(tone, face * mix(min(0.85, 0.4 + 6.0 * soft), 1.0, smoothstep(0.004, 0.012 + soft, joint)), slab);
-      slope *= 1.0 - slab;
+      tone = mix(tone, vec3(face * mix(min(0.85, 0.4 + 6.0 * soft), 1.0, smoothstep(0.004, 0.012 + soft, joint))), slab);
+      slope *= 1.0 - slab; nook = mix(nook, 1.0, slab);
       rough = mix(rough, 0.7, slab);
     }
     return tone * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
   }
   // Footpaths and driveways: the colour holds direction, centre line, width and kind (see footpathColor in geo.js).
   // x = metres from the centre line, y = metres along it.
+  vec2 dir_; // along the path
   void ribbon(vec3 code, out float x, out float y, out float hw, out float kind) {
     float t = floor((code.g - 0.33) / 0.03 * 4096.0 + 0.5) / 4096.0 * 3.14159265;
     vec2 dir = vec2(cos(t), sin(t));
     kind = floor((code.b - 0.2) / 0.03 + 0.01); hw = (code.b - 0.2 - 0.03 * kind) * 100.0;
+    dir_ = dir;
     x = mod(dot(vStreet, vec2(-dir.y, dir.x)) - (code.r - 0.36) * 1600.0 + 32.0, 64.0) - 32.0; y = dot(vStreet, dir);
   }
   // Driveways and service roads have no kerb: asphalt that wears off at the sides, with two wheel tracks.
   vec3 driveway(vec3 code) {
     float x, y, hw, kind; ribbon(code, x, y, hw, kind);
-    float edge = hw - abs(x), tone = asphalt(1.0);
+    float edge = hw - abs(x); vec3 tone = asphalt(1.0, 1);
     float ragged = 0.2 * textureLod(noise, vStreet * 0.021, 0.0).y + 0.16 * texture2D(noise, vStreet * 0.13).x + 0.14 * texture2D(noise, vStreet * 0.55).y;
     vec3 c = vec3(0.164, 0.156, 0.146) * tone * (1.0 - 0.14 * (1.0 - smoothstep(0.1, 0.5, abs(abs(x) - 0.75)))) + stones;
     if (kind > 0.5) return c * mix(0.68, 1.0, smoothstep(0.0, 0.3, edge + 0.25 - ragged)); // dirt where it meets a yard
@@ -131,7 +169,7 @@ const COMMON = /* glsl */`
     float edge = hw - abs(x), soft = 0.5 * (px.x + px.y) + 0.003;
     vec4 blotch = textureLod(noise, vStreet * 0.021, 0.0), fine = texture2D(noise, vStreet * 0.13), tufts = texture2D(noise, vStreet * 0.55);
     if (kind < 0.5) { // gravel, trodden pale in the middle; soil and grass creep in from the sides
-      float grain = asphalt(0.0), rim = edge - 0.36 * blotch.y - 0.2 * fine.x - 0.22 * tufts.y + 0.14;
+      vec3 grain = asphalt(0.0, 2); float rim = edge - 0.36 * blotch.y - 0.2 * fine.x - 0.22 * tufts.y + 0.14;
       if (rim < 0.0) discard;
       vec3 c = mix(vec3(0.27, 0.225, 0.165), vec3(0.4, 0.345, 0.265), smoothstep(0.0, 0.9, edge - 0.5 * blotch.x)) * (0.3 + 0.75 * grain);
       return mix(vec3(0.15, 0.17, 0.065) * (0.5 + 0.6 * grain), c, smoothstep(0.0, 0.3, rim + 0.1 * tufts.x - 0.03));
@@ -148,7 +186,9 @@ const COMMON = /* glsl */`
       float stone = texture2D(pattern, at).b;
       slope = (texture2D(bumps, at).ba - 0.5) * 0.5;
       rough = 0.95 - 0.5 * stone;
-      return vec3(0.29, 0.28, 0.265) * (0.4 + 0.85 * stone) * wear;
+      vec3 tone = vec3(0.4 + 0.85 * stone);
+      if (photoOn > 0.0) tone = mix(tone, SETTS * lay(3, vec2(x, y), dir_), photoOn);
+      return vec3(0.29, 0.28, 0.265) * tone * wear;
     }
     // Concrete slabs, 35 cm, every other row shifted by half.
     vec2 q = vec2(x, y) / 0.35; q.y += 0.5 * mod(floor(q.x), 2.0);
@@ -158,7 +198,12 @@ const COMMON = /* glsl */`
     float joint = mix(min(0.88, 0.35 + 8.0 * soft), 1.0, smoothstep(0.002, 0.008 + soft, gap));
     slope = (texture2D(bumps, vStreet * 0.71).rg - 0.5) * 0.25;
     rough = 0.85;
-    return vec3(0.36, 0.345, 0.315) * face * joint * wear;
+    vec3 tone = vec3(face * joint);
+    if (photoOn > 0.0) {
+      mat2 m = mat2(-dir_.y, dir_.x, dir_.x, dir_.y);
+      tone = mix(tone, SLABS * lay(4, vec2(x, y), dir_) * slabJoints(vec2(x, y), m * px_, m * py_), photoOn);
+    }
+    return vec3(0.36, 0.345, 0.315) * tone * wear;
   }`;
 
 /**
