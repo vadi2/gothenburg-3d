@@ -520,6 +520,7 @@ int main(int argc, char** argv) {
   // Trees: a few grown models per species, turned and scaled so that no two look alike.
   if (d.j.contains("trees")) {
     const json& tr = d.j["trees"]; size_t n = tr["count"]; const float* M = d.raw(tr["matrices"]); const float* K = d.raw(tr["kinds"]);
+    const float FAR = opt.count("trees") ? strtof(opt["trees"].c_str(), nullptr) : opt.count("season") && opt["season"] == "winter" ? .4f : .22f; // detail of the trees beyond --mid
     const int VAR = 4; std::vector<std::vector<Instance>> in(3 * VAR), low(3 * VAR), lit(VAR); const bool winter = opt.count("season") && opt["season"] == "winter"; int strung = 0;
     auto along = [&](float x, float z) { float best = 1e9f; for (size_t i = 0; i + 3 < focus.size(); i += 2) { float ax = focus[i], az = focus[i + 1], dx = focus[i + 2] - ax, dz = focus[i + 3] - az, t = std::clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0.f, 1.f); best = std::min(best, std::hypot(x - ax - dx * t, z - az - dz * t)); } return best; };
     for (size_t i = 0; i < n; i++) {
@@ -527,9 +528,9 @@ int main(int argc, char** argv) {
       Instance x; for (int r = 0; r < 3; r++) for (int c = 0; c < 4; c++) x.m[r * 4 + c] = q[c * 4 + r]; x.seed = h; float g = float(h >> 8 & 255) / 255; x.tint = pack8({.8f + .2f * g, .86f + .14f * float(h >> 16 & 255) / 255, .8f}); 
       if (winter && sp == 0 && along(q[12], q[14]) < 27) { // the trees along the street wear lights; for what they give to the ground, each is one large faint lamp
         lit[size_t(v)].push_back(x); strung++; s.lights.push_back({{q[12], q[13] + 5.4f, q[14]}, 2.6f, {1.1f, .63f, .25f}, -1, {0, -1, 0}}); continue; }
-      (winter || away({q[12], 0, q[14]}) < MID ? in : low)[size_t(sp * VAR + v)].push_back(x);
+      (away({q[12], 0, q[14]}) < MID ? in : low)[size_t(sp * VAR + v)].push_back(x);
     }
-    for (int k = 0; k < 3 * VAR; k++) for (int far = 0; far < 2; far++) { auto& list = far ? low[size_t(k)] : in[size_t(k)]; if (list.empty()) continue; Geo o; tree(o, mats, k / VAR, uint32_t(k % VAR) * 77 + 5, far ? .22f : 1.f, winter); report["trees"] += o.tris() * list.size(); many.push_back({std::move(o), std::move(list)}); }
+    for (int k = 0; k < 3 * VAR; k++) for (int far = 0; far < 2; far++) { auto& list = far ? low[size_t(k)] : in[size_t(k)]; if (list.empty()) continue; Geo o; tree(o, mats, k / VAR, uint32_t(k % VAR) * 77 + 5, far ? FAR : 1.f, winter); report["trees"] += o.tris() * list.size(); many.push_back({std::move(o), std::move(list)}); }
     for (int k = 0; k < VAR; k++) if (!lit[size_t(k)].empty()) { Geo o; std::vector<V3> at; tree(o, mats, 0, uint32_t(k) * 77 + 5, 1, true, true, &at); for (auto& i : lit[size_t(k)]) for (V3 p : at) { const uint32_t dice = uint32_t(s.sparks.size()) * 2654435761u; const float b = .45f + float(dice >> 24) / 255 * .75f, w = float(dice >> 16 & 255) / 255 * .16f; s.sparks.push_back({{i.m[0] * p.x + i.m[1] * p.y + i.m[2] * p.z + i.m[3], i.m[4] * p.x + i.m[5] * p.y + i.m[6] * p.z + i.m[7], i.m[8] * p.x + i.m[9] * p.y + i.m[10] * p.z + i.m[11]}, .008f, {37 * b, 20.5f * b * (1 + w), 7.4f * b * (1 + 2 * w)}}); } report["trees lit"] += o.tris(); many.push_back({std::move(o), std::move(lit[size_t(k)])}); }
     if (strung) printf("%d trees with lights\n", strung);
   }

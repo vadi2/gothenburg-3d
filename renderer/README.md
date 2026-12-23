@@ -7,10 +7,10 @@ stock simulated behind it. No game engine and no three.js. The browser game in `
 
 | | Place | Size | Mode | Render time here |
 |---|---|---|---|---|
+| ![](gallery/roofs.webp) | Skansen Kronan above the snowy roofs of Haga | 1920 x 804 | still, 48 rays per pixel, denoised | 7 min |
 | ![](gallery/canal.webp) | The fish hall by the canal, first snow | 1920 x 804 | still, 48 rays per pixel, denoised | 8 min |
 | ![](gallery/snow.webp) | Haga Nygata in snowfall | 1920 x 804 | still, 48 rays per pixel, denoised | 14 min |
 | ![](gallery/fog.webp) | Avenyn in fog: every lamp lights the air around it | 1920 x 804 | still, 64 rays per pixel, denoised | 34 min |
-| ![](gallery/haga.webp) | Haga Nygata in December drizzle | 1920 x 804 | still, 48 rays per pixel, denoised | 12 min |
 | ![](gallery/tram.webp) | Valand on Avenyn: a tram, wet setts and people crossing | 1920 x 804 | still, 48 rays per pixel, denoised | 16 min |
 | ![](gallery/mist.webp) | The river on a misty December morning | 1920 x 804 | still, 48 rays per pixel, denoised | 12 min |
 
@@ -20,15 +20,15 @@ a real card. What a real card manages is not known yet: nobody has measured it.
 ## Try it
 
 **In the browser:** <https://vadi2.github.io/gothenburg-3d/film/>. It needs WebGPU: Chrome or Edge. Chrome on Linux may need the
-switch `chrome://flags/#enable-unsafe-webgpu`. There are five places to
-choose from: the fish hall by the canal in the first snow (about 80 MB), Avenyn on a wet evening in December (about 93 MB), Haga in drizzle or snow (about 86 MB), a tram at Valand (about 81 MB) and the harbour in low sun (about 61 MB).
+switch `chrome://flags/#enable-unsafe-webgpu`. There are six places to
+choose from: the roofs of Haga in snow (about 83 MB), the fish hall by the canal in the first snow (about 80 MB), Avenyn on a wet evening in December (about 93 MB), Haga in drizzle or snow (about 86 MB), a tram at Valand (about 81 MB) and the harbour in low sun (about 61 MB).
 
 **On Linux**, with a Vulkan driver, nothing to install:
 
 ```sh
 curl -LO https://github.com/vadi2/gothenburg-3d/releases/download/renderer-latest/gothenburg-film-linux.tar.gz
 tar xzf gothenburg-film-linux.tar.gz
-gothenburg-film/start.sh            # Avenyn; `start.sh canal`, `start.sh haga`, `start.sh valand` or `start.sh harbour` for the others. --full: whole screen, --fly: start with the flight
+gothenburg-film/start.sh            # Avenyn; `start.sh roofs`, `start.sh canal`, `start.sh haga`, `start.sh valand` or `start.sh harbour` for the others. --full: whole screen, --fly: start with the flight
 gothenburg-film/start.sh --bench    # how fast is this computer? 240 frames of 1920 x 804, then one line of figures
 ```
 
