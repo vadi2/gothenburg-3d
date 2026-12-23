@@ -15,11 +15,10 @@ import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
 import { offPath } from './furniture.js';
 import { elbowRoom } from './elbow-room.js';
-import { TRUNK as STEM } from './posts.js';
 import { cadParts } from './cad-parts.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
 import { bollardStone, placeGates, placeSeats, potGeo, crownGeo, seatGeo, walkSign, walkSignFine } from './street-walks.js';
-import { inInnerCity } from '../core/street-stone.js';
+import { inInnerCity, onTorget } from '../core/street-stone.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -44,6 +43,7 @@ export default {
     ctx.scene.add(group);
     // Asked for here and not in setup(), which may run after the photos have been loaded. Covers street-wear.js too.
     const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs']);
+    const stone = ctx.materials.cover(clearLens(new ctx.THREE.MeshLambertMaterial({ vertexColors: true })), 'concrete'); // granite bollards: the grain of a cast wall
     cadParts(ctx); // its photos too
 
     let tiles = null, props = null;
@@ -62,7 +62,7 @@ export default {
       yield;
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       while (ctx.seating && !ctx.seating.done) yield true; // then the tables outside cafés
-      props = yield* createProps(ctx, group, streets, crossings, points);
+      props = yield* createProps(ctx, group, streets, crossings, points, stone);
       state.done = true;
     }
     function* parkBikes() { yield* props.parkBikes(); ctx.stats.streetProps = props.counts; }
@@ -565,7 +565,7 @@ function quad(out, a, b, c, d, nrm, col, uv) {
 }
 
 // ---------- Instanced furniture.
-function* createProps(ctx, group, streets, crossings, points) {
+function* createProps(ctx, group, streets, crossings, points, stone) {
   const { THREE } = ctx;
   const lambert = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const SHELTER = { gone: 1.6, half: [2, 0.8] }; // a shelter is in the way when the camera is nearly under its roof
@@ -641,20 +641,22 @@ function* createProps(ctx, group, streets, crossings, points) {
   const post = (r) => [[0, 0, 0, 0, r]];
   const GLASS = [[-1.9, -0.7, 1.9, -0.7, 0.05], [-1.9, -0.7, -1.9, 0.7, 0.05], [1.9, -0.7, 1.9, 0.7, 0.05]];
   const room = ctx.furniture?.room ?? elbowRoom(ctx); // with the lamps and benches in it
-  for (const [i, t] of (ctx.trees?.list ?? []).entries()) { if (i % 1000 === 999) yield; room.add({ x: t.x, z: t.z }, post(STEM[t.sp] * t.s)); }
+  yield* room.grow();
   const aside = (it) => room.settle(it, post(0.25), (x, z) => free(x, z) && !ctx.nearestRoad(x, z, 0.4, WALKED));
   const bins = allBins.filter(aside), boxes = allBoxes.filter(aside), bollards = allBollards.filter((it) => room.settle(it, post(0.1), () => false, 0));
   kind(binGeo(THREE), lambert, bins, { near: fine.binFine });
   yield;
   kind(postBoxGeo(THREE), lambert, boxes, { near: fine.postBoxFine });
   yield;
-  kind(bollardGeo(THREE), lambert, bollards, { near: fine.bollardFine });
+  for (const it of bollards) it.stone = onTorget(it.x, it.z);
+  kind(bollardGeo(THREE), lambert, bollards.filter((it) => !it.stone), { near: fine.bollardFine });
+  kind(bollardStone(THREE, 0.9, '#7f8286'), stone, bollards.filter((it) => it.stone));
 
   // Where streets for walking begin: granite bollards and the sign.
   const gates = yield* placeGates(ctx, streets, bollards);
   gates.stones = gates.stones.filter((it) => room.settle(it, post(0.14), () => false, 0));
   gates.signs = gates.signs.filter((it) => room.settle(it, post(0.05), () => false, 0));
-  kind(bollardStone(THREE), lambert, gates.stones);
+  kind(bollardStone(THREE), stone, gates.stones);
   yield;
   kind(walkSign(THREE), lambert, gates.signs, { near: walkSignFine });
   yield;
@@ -765,7 +767,7 @@ function* createProps(ctx, group, streets, crossings, points) {
   if (light) ctx.sky?.onChange((sky) => { lightMat.color.setScalar(sky.night); light.mesh.visible = sky.night > 0.02; });
 
   yield;
-  for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards, post(0.1)],
+  for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards.filter((it) => !it.stone), post(0.1)], ['bollard', bollards.filter((it) => it.stone), post(0.14)],
     ['sign', signs, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS],
     ['bollard', gates.stones, post(0.14)], ['sign', gates.signs, post(0.05)]]) ctx.posts.push({ kind, items, parts });
 

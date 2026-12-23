@@ -1,6 +1,6 @@
 // Landmark buildings: hand-built models of the houses every Gothenburger knows, standing on their real outlines.
 // The models live in src/features/landmarks/*.js, each file exporting a list of
-//   { name, at: [x, z] inside the footprint, origin: [x, z], heading, door: [lx, lz], build(p, f, drop),
+//   { name, at: [x, z] inside the footprint, origin: [x, z], heading, door: [lx, lz], build(p, f, drop, ground, quality),
 //     solids: rings of parts that stand outside the outline and stop the bike, open: true = only the solids stop it,
 //     gates: false = no gateway where a street goes straight through the outline (landmarks/gateways.js),
 //     keep: height in dm = the outline stays in the list of buildings, for its shops and passages, and only is not extruded }
@@ -42,6 +42,7 @@ export default {
       for (const r of b.solids ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
       const cos = Math.cos(rot), sin = Math.sin(rot), local = (wx, wz) => [(wx - x) * cos - (wz - z) * sin, (wx - x) * sin + (wz - z) * cos];
       const blocks = gates.flatMap((g) => gateBlocks(resample(g.p, 2), g.r, g.h, g.outline, (wx, wz) => ctx.heightAt(wx, wz) - level, local));
+      const ground = (a, c) => ctx.heightAt(...world(a, c)) - level; // of the terrain at a local point, for models as wide as a stadium
       let details;
       const m = site(b.name, x, z, rot, ring, (p, drop) => {
         const f = facade(p, i + 1, b.hall ? LIT : ROOM);
@@ -49,10 +50,10 @@ export default {
         if (b.fine) details = site(`${b.name}, details`, x, z, rot, ring, (q) => { // `fine`: window frames and the like in a mesh that casts no shadow
           f.fine = facade(q, i + 1);
           f.fine.gates = blocks;
-          b.build(p, f, drop);
+          b.build(p, f, drop, ground, ctx.quality);
           f.fine.done();
         }, () => level);
-        else b.build(p, f, drop);
+        else b.build(p, f, drop, ground, ctx.quality);
         f.done();
       }, () => level);
       if (details) { m.add(details); details.position.set(0, 0, 0); details.rotation.set(0, 0, 0); details.castShadow = details.userData.depthFirst = false; triangles += details.geometry.attributes.position.count / 3; }
