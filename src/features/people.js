@@ -439,6 +439,10 @@ export default {
         if (rand() * sum < o.w) choice = o;
       }
       if (!choice) { g.dir = -g.dir; g.s = Math.max(0, Math.min(e.len, g.s)); return; }
+      if (choice.cross && !e.cross && !g.fresh && !g.run && oncoming(choice)) { // wait at the kerb
+        g.s = Math.max(0, Math.min(e.len, g.s)); g.pause = between(0.4, 0.8);
+        return;
+      }
       const over = g.dir > 0 ? g.s - e.len : -g.s;
       g.e = choice; g.dir = choice.a === node ? 1 : -1;
       g.s = g.dir > 0 ? Math.min(over, choice.len) : Math.max(0, choice.len - over);
@@ -548,6 +552,17 @@ export default {
         }
       }
       return found;
+    }
+
+    /** Will something drive over this crossing in a moment? */
+    function oncoming(e) {
+      if (!zoneCount) return false;
+      const p = e.xz;
+      for (let i = 0; i < p.length - 2; i += 2) {
+        const n = Math.ceil((e.cum[i / 2 + 1] - e.cum[i / 2]) / 1.5);
+        for (let k = 0; k <= n; k++) if (zoneAt(p[i] + ((p[i + 2] - p[i]) * k) / n, p[i + 1] + ((p[i + 3] - p[i + 1]) * k) / n)?.ahead) return true;
+      }
+      return false;
     }
 
     let frame = 0;
@@ -767,7 +782,8 @@ export default {
         if (!g.shown) continue;
         if (uniforms.uNight.value > 0.05 && (g.fresh || g.lx === 1e6 || (frame + g.id) % 12 === 0)) findLamp(g);
         step(g, dt);
-        const sin = Math.sin(g.h), cos = Math.cos(g.h), gy = ctx.heightAt(g.x, g.z);
+        // Their own last height tells the deck of a footbridge from the street below it; the first time, bridge paths are up.
+        const sin = Math.sin(g.h), cos = Math.cos(g.h), gy = (g.at = ctx.heightAt(g.x, g.z, g.at ?? (g.e?.y === 0.35 ? Infinity : undefined)));
         const d = Math.hypot(g.x - cp.x, gy - cp.y, g.z - cp.z);
         ball.center.set(g.x, gy + 1, g.z);
         if (d > 30 && !frustum.intersectsSphere(ball)) continue; // close ones may still throw a shadow into view
@@ -779,7 +795,7 @@ export default {
           const row = Math.min(g.shrink, g.file), side = p.side * row, back = p.back + (1 - row) * (p.side > 0 ? 0.35 : p.back > 0.5 ? 0.15 : -0.35);
           const x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
-          const ground = c === far && !feet ? gy : ctx.heightAt(x, z);
+          const ground = c === far && !feet ? gy : ctx.heightAt(x, z, gy);
           if (!feet) p.lift = null;
           else if (p.lift == null) p.lift = p.step = floor.above(x, z, ground);
           else {

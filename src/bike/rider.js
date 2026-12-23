@@ -6,6 +6,7 @@ import { createLights } from './lights.js';
 import { ARM, CRANK, FRONT, GRIP, HEADLAMP, REAR, TAILLAMP, crankset, frame, pedal, steering, wheel } from './city-bike.js';
 import { BONES, CHEST, FORE, HIP, NECK, PELVIS, SHIN, SHOULDER, THIGH, UPPER, WAIST, WRIST, body, hand, head, lids, limbBone, tail } from './rider-body.js';
 import { bikeMaterials, weather } from './materials.js';
+import { WEAR, wear } from './wear.js';
 import { simplifyShadows } from '../core/shadow-shape.js';
 
 const RAKE = Math.atan2(0.19, 0.58);                  // backwards tilt of the steering axis
@@ -41,10 +42,10 @@ export function buildRider(ctx) {
   const g = new THREE.Group(), lean = new THREE.Group();
   g.add(lean);
   const place = (mesh, parent) => { mesh.castShadow = true; parent.add(mesh); return mesh; };
-  const add = (kit, parent = lean) => place(new THREE.Mesh(...kit.build(materials)), parent);
+  const add = (kit, parent = lean, dirt = null) => { const [geo, mats] = kit.build(materials); if (dirt) wear(geo, dirt); return place(new THREE.Mesh(geo, mats), parent); };
 
-  add(frame());
-  const rear = add(wheel());
+  add(frame(), lean, WEAR.bike);
+  const rear = add(wheel(), lean, WEAR.wheel);
   rear.position.set(...REAR);
   const tilt = new THREE.Group(), fork = new THREE.Group();
   tilt.position.set(...FRONT); tilt.rotation.x = -RAKE;
@@ -53,13 +54,15 @@ export function buildRider(ctx) {
   const toFork = (p) => new THREE.Vector3(...p).sub(new THREE.Vector3(...FRONT)).applyAxisAngle(new THREE.Vector3(1, 0, 0), RAKE);
   const bars = steering();
   hand(bars, 1, GRIP); hand(bars, -1, GRIP);
-  add(bars, fork).geometry.translate(0, -FRONT[1], -FRONT[2]).rotateX(RAKE);
+  add(bars, fork, WEAR.bike).geometry.translate(0, -FRONT[1], -FRONT[2]).rotateX(RAKE);
   const front = place(new THREE.Mesh(rear.geometry, rear.material), fork);
-  const cranks = add(crankset());
+  const cranks = add(crankset(), lean, WEAR.crank);
   cranks.position.set(...CRANK);
 
   // The body is one skin over bones that pose() places directly.
-  const [skinGeo, skinMat] = body().build(materials), skin = place(new THREE.SkinnedMesh(skinGeo, skinMat), lean);
+  const [skinGeo, skinMat] = body().build(materials);
+  wear(skinGeo, WEAR.body);
+  const skin = place(new THREE.SkinnedMesh(skinGeo, skinMat), lean);
   const bones = BONES.map(() => { const b = new THREE.Bone(); lean.add(b); return b; });
   skin.bind(new THREE.Skeleton(bones, BONES.map((p) => new THREE.Matrix4().makeTranslation(-p[0], -p[1], -p[2]))), new THREE.Matrix4());
   skin.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1.6); // room for every pose; computed bounds would be those of the rest pose
@@ -69,7 +72,7 @@ export function buildRider(ctx) {
   blink.castShadow = false;
   const sides = [1, -1].map((s) => {
     const [upper, fore, thigh, shin, shoe] = [0, 1, 2, 3, 4].map((k) => bones[limbBone(s, k)]);
-    return { s, upper, fore, thigh, shin, shoe, pedal: add(pedal(s)), wrist: toFork(WRIST(s, GRIP)) };
+    return { s, upper, fore, thigh, shin, shoe, pedal: add(pedal(s), lean, WEAR.pedal), wrist: toFork(WRIST(s, GRIP)) };
   });
 
   const v = () => new THREE.Vector3();
