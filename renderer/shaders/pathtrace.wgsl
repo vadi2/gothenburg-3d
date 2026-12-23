@@ -145,6 +145,7 @@ fn direct(s: Surf, l: Lobes, v: vec3f) -> vec3f {
   if (G.lights > 0u && G.lightScale > 0.0) {
     // One of the strongest lamps around here, picked by what each would give this surface.
     var pick = 0u; var sum = 0.0; var best = 0.0; var u = rand2().x;
+    let gloss = s.coat > 0.05 || s.rough < 0.55;                          // a wet street is lit by the lamps it mirrors
     let H = &lights[0]; let c0 = floor((s.p.xz - (*H).p.xy) / (*H).p.z); let size = (*H).color.xy;
     if (all(c0 >= vec2f(0.0)) && all(c0 < size)) {
       let C = lights[1u + u32((*H).color.z) + u32(c0.y * size.x + c0.x)];
@@ -153,8 +154,9 @@ fn direct(s: Surf, l: Lobes, v: vec3f) -> vec3f {
         let two = q[k / 2u]; let hi = floor(two / 4096.0); let j = u32(select(two - hi * 4096.0, hi, (k & 1u) == 1u)); if (j == 0u) { break; }
         let L = lights[j]; let to = L.p - s.p; let d2 = max(dot(to, to), L.r * L.r); let dir = to / sqrt(d2);
         let spot = smoothstep(L.cosCut, mix(L.cosCut, 1.0, 0.5), dot(-dir, L.dir));
-        let w = luma(L.color) * L.r * L.r / d2 * (max(dot(s.n, dir), 0.0) + 0.05 + s.trans) * select(1.0, spot, L.cosCut > -0.99);
-        if (w <= 0.0) { continue; }
+        var w = luma(L.color) * L.r * L.r / d2 * select(1.0, spot, L.cosCut > -0.99); if (w <= 0.0) { continue; }
+        if (gloss) { var wide = l; let more = L.r / sqrt(d2) * 0.5; wide.a += more; wide.aCoat += more; w *= luma(evalBsdf(s, wide, v, dir).f) + 0.01 * (max(dot(s.n, dir), 0.0) + 0.05); }
+        else { w *= max(dot(s.n, dir), 0.0) + 0.05 + s.trans; }
         sum += w; let p = w / sum; if (u < p) { pick = j; best = w; u /= p; } else { u = (u - p) / (1.0 - p); }
       }
     }

@@ -55,4 +55,4 @@
 
 ## Next
 Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: bare hands in December, flat rooms behind shop
-windows, large bricks in Haga.
+windows.

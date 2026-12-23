@@ -94,6 +94,12 @@ static bool shoot(Gpu& g, Renderer& r, Scene& s, Options& o, int cores) {
   return true;
 }
 
+/// --keep <file>: the light before lens and film.
+static bool keep(Options& o, const std::vector<float>& light, uint32_t w, uint32_t h) {
+  if (!o.count("keep")) return true; FILE* q = fopen(o["keep"].c_str(), "wb"); if (!q) { fprintf(stderr, "cannot write %s\n", o["keep"].c_str()); return false; }
+  uint32_t d[2] = {w, h}; fwrite(d, 4, 2, q); fwrite(light.data(), 16, size_t(w) * h, q); fclose(q); return true;
+}
+
 /// One still: light, denoiser, lens and film.
 static bool still(Gpu& g, Renderer& r, const Scene& s, Options& o, std::string& sky, Env& e) {
   if (sky != o.str("env") || sky.empty()) { sky = o.str("env"); e = Env{}; if (!sky.empty()) { if (!loadEnv(sky, e, o.str("tint"))) return false; e.takeSun(r.look.sunCos); } else { e.w = 1024; e.h = 512; e.rgb.assign(size_t(e.w) * e.h * 3, 1); e.sunRad[0] = 60000; e.sunRad[1] = 45000; e.sunRad[2] = 30000; e.sunDir[0] = .8f; e.sunDir[1] = .36f; e.sunDir[2] = -.48f; } r.setEnv(e); }
@@ -103,8 +109,8 @@ static bool still(Gpu& g, Renderer& r, const Scene& s, Options& o, std::string& 
   r.resize(w, h); uint32_t spp = uint32_t(o.num("spp", 4)); double t = now(); const uint32_t tile = uint32_t(o.num("tile", 128)); // small, or a slow graphics card seems to hang
   if (!o.count("live")) for (uint32_t i = 0; i < spp; i++) { r.frame = i; for (uint32_t y = 0; y < h; y += tile) for (uint32_t x = 0; x < w; x += tile) { r.trace(x, y, std::min(tile, w - x), std::min(tile, h - y), 1); g.wait(); } }
   if (o.count("live")) { // what the live mode makes of --live frames of one ray per pixel while the camera moves 0.3 m sideways per frame
-    Live live(r); live.setSparks(s.sparks); int n = int(o.num("live", 8)); float step = o.num("step", 0.3f); Globals u = r.globals(); for (int i = 0; i < n; i++) { for (int c = 0; c < 3; c++) { r.cam.eye[c] += u.right[c] * step * (i ? 1.f : 0.f); r.cam.at[c] += u.right[c] * step * (i ? 1.f : 0.f); } r.time += 0.04f; live.frame(true); g.wait(); }
-    auto raw = g.read(live.light, uint64_t(w) * h * 16); std::vector<float> light(size_t(w) * h * 4); memcpy(light.data(), raw.data(), raw.size()); printf("%d live frames in %.1f s\n", n, now() - t); develop(g, light, w, h, o); return true; }
+    Live live(r); live.setSparks(s.sparks, uint32_t(s.lights.size())); int n = int(o.num("live", 8)); float step = o.num("step", 0.3f); Globals u = r.globals(); for (int i = 0; i < n; i++) { for (int c = 0; c < 3; c++) { r.cam.eye[c] += u.right[c] * step * (i ? 1.f : 0.f); r.cam.at[c] += u.right[c] * step * (i ? 1.f : 0.f); } r.time += 0.04f; live.beacons(beacons(r.globals(), s.lights, w)); live.frame(true); g.wait(); }
+    auto raw = g.read(live.light, uint64_t(w) * h * 16); std::vector<float> light(size_t(w) * h * 4); memcpy(light.data(), raw.data(), raw.size()); if (!keep(o, light, w, h)) return false; printf("%d live frames in %.1f s\n", n, now() - t); develop(g, light, w, h, o); return true; }
   auto raw = g.read(r.film, uint64_t(w) * h * 64); const float* f = (const float*)raw.data(); double el = now() - t, rays = 0;
   size_t n = size_t(w) * h; std::vector<float> col(n * 3), alb(n * 3), nrm(n * 3), light(n * 4, 1.f);
   for (size_t i = 0; i < n; i++) { rays += f[i * 16 + 11]; float q = 1 / std::max(1.f, f[i * 16 + 3]); for (int c = 0; c < 3; c++) { col[i * 3 + size_t(c)] = f[i * 16 + size_t(c)] * q; alb[i * 3 + size_t(c)] = f[i * 16 + 4 + size_t(c)] * q; nrm[i * 3 + size_t(c)] = f[i * 16 + 8 + size_t(c)] * q; } }
@@ -112,7 +118,7 @@ static bool still(Gpu& g, Renderer& r, const Scene& s, Options& o, std::string& 
   if (!o.count("raw")) { t = now(); denoise(col, alb, nrm, w, h); printf("denoise %.1f s\n", now() - t); }
   addSparks(r, s.sparks, col, 1);
   for (size_t i = 0; i < n; i++) for (size_t c = 0; c < 3; c++) light[i * 4 + c] = col[i * 3 + c];
-  if (o.count("keep")) { FILE* q = fopen(o["keep"].c_str(), "wb"); if (!q) { fprintf(stderr, "cannot write %s\n", o["keep"].c_str()); return false; } uint32_t d[2] = {w, h}; fwrite(d, 4, 2, q); fwrite(light.data(), 16, n, q); fclose(q); }
+  if (!keep(o, light, w, h)) return false;
   develop(g, light, w, h, o); return true;
 }
 

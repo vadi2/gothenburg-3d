@@ -336,7 +336,7 @@ int main(int argc, char** argv) {
           plain(o, q, tint, t, m2, use); };
         if (!part.empty() && name != "vehicle-window") for (size_t k = 0; k < count; k++) { // dipped headlights
           Mat4 q; memcpy(q.m, M + k * 16, 64); const size_t firstLight = s.lights.size(); for (float side : {-1.f, 1.f}) { V3 c{0, 0, 0}; float n = 0; for (uint32_t v = 0; v < part.size(); v++) if (int(part[v] + .5f) == 6 && P[v * 3] * side > 0) { c = c + pos(v); n += 1; } if (!n) continue;
-            V3 a = q.point(c * (1 / n) + V3{0, 0, .12f}), f = norm(q.dir({side * .02f, -.045f, 1})); if (away(a) > MID) continue; s.lights.push_back({{a.x, a.y, a.z}, .07f, {5600, 5100, 4350}, .80f, {f.x, f.y, f.z}}); } if (driven.count(k)) { Actor& a = s.actors[driven[k] - 1]; a.firstLight = uint32_t(firstLight); a.lightCount = uint32_t(s.lights.size() - firstLight); } }
+            V3 a = q.point(c * (1 / n) + V3{0, 0, .12f}), f = norm(q.dir({side * .02f, -.045f, 1})); if (away(a) > MID) continue; s.lights.push_back({{a.x, a.y, a.z}, .07f, {5600, 5100, 4350}, .80f, {f.x, f.y, f.z}, .22f}); } if (driven.count(k)) { Actor& a = s.actors[driven[k] - 1]; a.firstLight = uint32_t(firstLight); a.lightCount = uint32_t(s.lights.size() - firstLight); } }
       }
       // Few or small: into the one big mesh. Many: instances.
       if ((count > 1 && tris * count > 3000) || !driven.empty()) {
@@ -434,6 +434,7 @@ int main(int argc, char** argv) {
     for (size_t i = 0; i < n; i++) { V3 p{L[i * 4], L[i * 4 + 1] - .06f, L[i * 4 + 2]}; if (away(p) > REACH) continue;
       int ix = std::clamp(int((p.x - gx) / gs + float(gn - 1) / 2 + .5f), 0, gn - 1), iz = std::clamp(int((p.z - gz) / gs + float(gn - 1) / 2 + .5f), 0, gn - 1); float up = p.y - G[iz * gn + ix]; bool low = up < 5;
       Light a{{p.x, p.y - .02f, p.z}, .15f, {300, 205, 118}, low ? -.2f : .15f, {0, -1, 0}}; float k = low ? .22f : up < 7 ? .6f : 1.f; for (float& c : a.color) c *= k;
+      a.shows = .7f; // half a ball of glass
       s.lights.push_back(a); if (away(p) < MID) bowl(world, p, .15f, .06f, k < 1 ? mats(low ? "path lamp" : "side street lamp", {.emit = {300 * k, 205 * k, 118 * k}, .kind = M_EMIT, .extra = .15f}) : lens); }
   }
   for (int k = 0; k < 2; k++) { std::ifstream f(std::string(argv[1]) + (k ? "/shop-rooms.png" : "/shop-fronts.png"), std::ios::binary); if (f) s.atlas[k].assign(std::istreambuf_iterator<char>(f), {}); }

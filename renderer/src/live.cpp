@@ -2,7 +2,10 @@
 #include <algorithm>
 #include <cstring>
 
-void Live::setSparks(const std::vector<Spark>& s) { if (sparks) { wgpuBufferRelease(sparks); sparks = nullptr; } count = uint32_t(s.size()); if (count) sparks = r.g.buffer("sparks", s.size() * sizeof(Spark), WGPUBufferUsage_Storage, s.data()); }
+void Live::setSparks(const std::vector<Spark>& s, uint32_t more) {
+  if (sparks) { wgpuBufferRelease(sparks); sparks = nullptr; } fixed = count = uint32_t(s.size()); room = more; if (!(count + more)) return;
+  std::vector<Spark> all = s; all.resize(s.size() + more); sparks = r.g.buffer("sparks", all.size() * sizeof(Spark), WGPUBufferUsage_Storage, all.data()); }
+void Live::beacons(const std::vector<Spark>& s) { const uint32_t n = std::min(room, uint32_t(s.size())); if (n) r.g.write(sparks, s.data(), n * sizeof(Spark), fixed * sizeof(Spark)); count = fixed + n; }
 
 void Live::frame(bool moved, uint32_t spp) {
   Gpu& g = r.g; const auto ST = WGPUBufferUsage_Storage;
@@ -10,7 +13,7 @@ void Live::frame(bool moved, uint32_t spp) {
   if (w != r.w || h != r.h) {
     w = r.w; h = r.h; fresh = true; auto again = [&](WGPUBuffer& b, const char* n) { if (b) wgpuBufferRelease(b); b = g.buffer(n, uint64_t(w) * h * 16, ST | WGPUBufferUsage_CopySrc); };
     for (int i = 0; i < 2; i++) { again(hist[i], "history"); again(guide[i], "guide"); again(tmp[i], "filter"); again(pic[i], "live picture"); }
-    if (count) { again(lit, "live picture with sparks"); if (heap) wgpuBufferRelease(heap); heap = g.buffer("sparks added up", uint64_t(w) * h * 12, ST); }
+    if (fixed + room) { again(lit, "live picture with sparks"); if (heap) wgpuBufferRelease(heap); heap = g.buffer("sparks added up", uint64_t(w) * h * 12, ST); }
   }
   if (moved || fresh) { r.frame = 0; flip ^= 1; } else r.frame++;   // while nothing moves, the same history stays the base
   r.live = true; r.count++;

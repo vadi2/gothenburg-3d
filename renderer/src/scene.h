@@ -20,7 +20,7 @@ struct Material {
   float bump = 1, texMix = 0;                // 0: the photo varies the model's own colour, 1: it replaces it
   uint32_t kind = 0, flags = 0; float spec = 0.5f, extra = 0; // extra, M_EMIT: radius of the light in `lights` it belongs to; -1: seen, but its light comes from the list alone; -2: and it is one of `sparks`
 };
-struct Light { float p[3], r; float color[3]; float cosCut; float dir[3]; float pad = 0; }; // sphere light, radiance; cosCut -1 = all round
+struct Light { float p[3], r; float color[3]; float cosCut; float dir[3]; float shows = 0; }; // shows: how much brighter than its light it looks, 0: nothing to see there; sphere light, radiance; cosCut -1 = all round
 /// Something that moves in a film: a car, or somebody walking. It goes straight ahead from where its instance stands at time 0, over the heights in y.
 struct Actor {
   uint32_t instance, phases;                 // phases 0: rigid; else the mesh is one of `morph`, blended from this many moments of a step cycle
