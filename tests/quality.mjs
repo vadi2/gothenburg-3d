@@ -22,7 +22,8 @@ const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 
-const page = await (await browser.newContext({ viewport: { width: 960, height: 540 } })).newPage();
+// Small: Cinematic draws four times as many pixels, and CI draws them on the CPU.
+const page = await (await browser.newContext({ viewport: { width: 640, height: 360 } })).newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (/GL_INVALID|Shader Error/.test(m.text())) errors.push(m.text().slice(0, 300)); }); // the browser calls these warnings
@@ -39,6 +40,7 @@ const state = () => page.evaluate(() => {
 });
 const SWITCH = '#sky-ui label:has-text("Cinematic") input';
 const flip = async () => {
+  await drawing(page, false); // until the page reloads: slow frames would delay the answer to the key and the click
   await page.keyboard.press('t');
   await Promise.all([page.waitForNavigation(), page.click(SWITCH)]);
   await ready();
@@ -65,7 +67,6 @@ await flip();
 const c = await state();
 check('switches back to Standard, still flying', c.quality === 'standard' && c.mode === 'fly' && Math.abs(c.dist - 420) < 5, JSON.stringify(c));
 
-await page.setViewportSize({ width: 640, height: 360 }); // Cinematic draws four times as many pixels, and CI draws them on the CPU
 await page.evaluate(() => localStorage.setItem('gothenburg3d.quality', 'cinematic'));
 await open('?ride&x=0&z=0&t=13');
 await screenshot(page, { path: `${out}/cinematic.png`, timeout: 120_000 });
