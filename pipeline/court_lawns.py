@@ -1,9 +1,9 @@
-"""Lawns in the courts of Kvillebäcken, which the map leaves blank and the game therefore paves.
+"""Lawns and young trees in the courts of Kvillebäcken, which the map leaves blank and the game therefore paves.
 
 Usage: python3 -I pipeline/court_lawns.py [DATA_DIR]   (default: public/data)
 Needs: pip install numpy shapely zopfli. Run it after build_city.py; running it again changes nothing.
 An air photo shows planted courts inside the blocks (docs/reference/suburbs.md), not their beds: the lawns here fill
-what walls, streets and the mapped paths leave free.
+what walls, streets and the mapped paths leave free, and the trees stand scattered on them.
 """
 import json, pathlib, sys
 import numpy as np
@@ -17,6 +17,7 @@ AREA = box(-1345, 1555, -1045, 1838)  # m east and north, the blocks of 2010 to 
 WALL, STREET, PATH = 3.5, 11.0, 1.4   # m that stay paved: from a wall, and from the middle of a street or path
 LEAST = 30.0                          # m2
 WALKS = {"footway", "path", "cycleway", "pedestrian", "steps", "service"}
+TREE, FROM_EDGE, FROM_WALL = 7.0, 1.5, 6.0  # m between the trees, and from the edge of the lawn and a wall
 MADE = "garden"                       # their class; the map has none here
 
 
@@ -54,6 +55,24 @@ def add(data):
     path = data / "landuse.json"
     path.write_text(json.dumps(land, separators=(",", ":"), ensure_ascii=False))
     pack.write_bin(path, land)
+
+    # In a list of their own ("young"), the last one, so that they are replaced and not doubled.
+    layer, rng = load("trees"), np.random.default_rng(2012)
+    trees = {k: p for k, p in layer["trees"].items() if k != "young"}
+    stand = [p for flat in trees.values() for p in ring(flat) if AREA.contains(shapely.Point(p))]
+    young = []
+    for g in lawns:
+        room, (x0, y0, x1, y1) = g.buffer(-FROM_EDGE).difference(houses.buffer(FROM_WALL)), g.bounds
+        for p in rng.uniform((x0, y0), (x1, y1), (int(g.area / 12), 2)):
+            if room.contains(shapely.Point(p)) and all(np.hypot(*(p - q)) >= TREE for q in stand):
+                stand.append(p)
+                young.append(p)
+    print(f"{len(young)} young trees")
+    trees["young"] = [int(v) for v in np.round(np.array(young) * 10).ravel()]
+    layer["trees"] = trees
+    path = data / "trees.json"
+    path.write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
+    pack.write_bin(path, layer)
 
 
 if __name__ == "__main__":

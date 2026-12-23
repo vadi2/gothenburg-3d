@@ -268,7 +268,8 @@ function* plant(mask, mapped, ctx) {
   const survey = count(SURVEY), dense = count(32);
 
   let n = 0;
-  for (const [kind, p] of Object.entries(mapped)) for (let i = 0; i < p.length; i += 2) {
+  const { young = [], ...grown } = mapped;
+  for (const [kind, p] of Object.entries(grown)) for (let i = 0; i < p.length; i += 2) {
     if (++n % 200 === 0) yield;
     const mx = p[i] / 10, mz = -p[i + 1] / 10;
     survey.add(mx, mz); dense.add(mx, mz);
@@ -303,6 +304,13 @@ function* plant(mask, mapped, ctx) {
       const k = patch(px, pz, 0.6);
       add(px, pz, k < zone.mix[0] ? LINDEN : k < zone.mix[0] + zone.mix[1] ? BIRCH : SPRUCE, zone.size * (0.7 + rand() * 0.55));
     }
+  }
+
+  // Planted lately (pipeline/court_lawns.py). They come last and draw their own lots, so that every other tree stays as it is.
+  const lot = rng(2012);
+  for (let i = 0; i < young.length; i += 2) {
+    const x = young[i] / 10, z = -young[i + 1] / 10, s = 0.42 + lot() * 0.3, a = lot() * Math.PI * 2, tint = lot();
+    if (free(x, z, []) && !crowded(x, z, 3.2)) trees.push({ x, z, sp: noise(x / 40, z / 40) > 0.5 ? BIRCH : LINDEN, s, a, tint, wide: 1 });
   }
   return trees;
 }
