@@ -1,0 +1,16 @@
+# The same for the film: the tram comes nearer while people cross well before it.
+clear -60 0 90
+tram -90 6.05 -0.6 4.4 .6
+person 2 -44 7.6 left 0
+person 7 -46.5 5 left 2
+person 0 -47.6 -2.6 right 1
+person 11 -45.2 -2.2 right 0
+person 12 -50 11.5 away 0
+person 4 -51 12.3 away 1
+person 8 -66 11.5 near 1
+person 5 -73 12 near 0
+person 13 -56 -2.5 away 1
+person 9 -70 -3 near 2
+person 3 -48 -7.6 near 0
+person 6 -48.5 -8.5 near 2
+person 1 -74 -8 away 0
