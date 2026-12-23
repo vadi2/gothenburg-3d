@@ -59,7 +59,6 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 **T07 (facades and roofs)**
 - (227,200), (-287,284): roofs of whole blocks in bright turquoise, mint and pale blue next to wine red. Copper green belongs on a few
   churches and public buildings; most roofs here are red tile, black sheet metal or grey.
-- (-1367,1030), (-2968,509): buildings drawn inside each other, 7 places in all (`buildings overlap`).
 
 **T14 (traffic)**
 - (584,-876), (-617,-1786), (2207,2743): large yards and car parks without a single parked car.

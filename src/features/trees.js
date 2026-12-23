@@ -228,7 +228,7 @@ function* plant(mask, mapped, ctx) {
   function settle(x, z) {
     if (mask.at(x, z) < FIRM) return [x, z];
     const streets = [];
-    ctx.nearestRoad(x, z, 12, (s) => { if (s.level >= 0) streets.push(s); return false; }); // only collects
+    ctx.nearestRoad(x, z, 12, (s) => { streets.push(s); return false; }); // only collects. Level -1 too: tunnels are not in there, but dips under a bridge are
     if (free(x, z, streets)) return [x, z];
     for (let r = 1; r <= 4; r++) for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2, u = x + Math.cos(a) * r, v = z + Math.sin(a) * r;
