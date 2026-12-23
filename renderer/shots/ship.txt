@@ -1,0 +1,6 @@
+# The sailing ship at the quay after sunset, strung with lights in December. Scene: ship
+all env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .4 night 1 fog 0.0012 fogheight .02 envscale .15 lights 1.6 ev -.3 contrast 1.5 snow 1 flakes 0
+ship      eye -22,2.2,-752 at -92,27,-600 focal 30 stop 2.8 focus 150
+portholes eye -72,2.4,-672 at -110,7,-604 focal 40 stop 4 focus 60
+bow       eye -40,2.2,-662 at -160,12,-500 focal 28 stop 2.8 focus 50
+quay      eye -420,8,-480 at 0,20,-560 focal 50 stop 2.8 focus 330

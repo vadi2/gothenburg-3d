@@ -1,0 +1,4 @@
+# Back from the lit portholes until the whole ship stands in lights. Scene: ship-film
+all env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .4 night 1 fog 0.0012 fogheight .02 envscale .15 lights 1.6 ev -.3 contrast 1.5 snow 1 flakes 0 stop 4
+t 0 eye -66,2.3,-682 at -108,8,-604 focal 36 focus 60
+t 10 eye -24,2.7,-750 at -92,26,-600 focal 30 focus 145

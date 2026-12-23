@@ -94,5 +94,8 @@
 - Smoke: `gbg-compile` finds the chimneys as small level tops of the houses' walls and puts a box on one in sixteen; `smoke()` in `pathtrace.wgsl` steps through it.
   `smoke x z  height length` in a file of extras adds one, for the heat plant. Rays stop at it only when `smoky` is set: seen directly or in a mirror.
 
+- The ship at night: `lights` and `floodat` in a file of extras take absolute heights. A bulb is drawn after tracing (`sparks`), hidden when anything stands more than 6 cm
+  before its centre: a bulb with a larger radius than that hides itself. Stains and dents on a hull (`M_PAINT` with `F_WET`) run along one of eight fixed directions, or they jump from plate to plate.
+
 ## Next
-Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: ship hulls are too clean, faces close up, leaves of the plant boxes are too shiny and angular.
+Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: faces close up, leaves of the plant boxes are too shiny and angular.
