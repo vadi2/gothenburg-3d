@@ -13,7 +13,7 @@ const LIMITS = {
   'building on a street': 7, 'hut on a bridge': 0, 'home on a railway': 9, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 1, 'landmark without its building': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
-  'lamp on a street': 0, 'tree on a street': 4, 'stop on a street': 1, 'mast on a street': 129, // masts: most stand between the tracks
+  'lamp on a street': 0, 'tree on a street': 4, 'stop on a street': 0, 'mast on a street': 110, // masts: most stand between the tracks
   'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 134, // narrow streets without a pavement
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));

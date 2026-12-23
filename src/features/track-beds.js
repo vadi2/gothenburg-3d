@@ -3,7 +3,7 @@
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { Strips } from '../core/strips.js';
-import { ROAD_WIDTH } from './roads.js';
+import { roadWidth } from '../core/road-width.js';
 
 const STEP = 3;         // m between the places where the surroundings are looked at
 const TOP = 0.19;       // m above the ground; the rails (roads.js, terrain-drape.js) lie at 0.24
@@ -58,7 +58,7 @@ async function build(ctx) {
   const roads = new Grid(20), places = tramPlaces(ctx);
   for (const s of segments) {
     if (s.t !== 'road' || s.tu || s.br) continue; // a bridge passes above the track
-    const p = flatToXZArray(s.p), walk = WALK.has(s.c), r = (walk ? 2.6 : (ROAD_WIDTH[s.c] ?? 4) / 2 + 0.6);
+    const p = flatToXZArray(s.p), walk = WALK.has(s.c), r = (walk ? 2.6 : roadWidth(s) / 2 + 0.6);
     for (let i = 0; i < p.length - 2; i += 2) {
       roads.insert({ walk, r, p, i }, Math.min(p[i], p[i + 2]) - r, Math.min(p[i + 1], p[i + 3]) - r, Math.max(p[i], p[i + 2]) + r, Math.max(p[i + 1], p[i + 3]) + r);
     }

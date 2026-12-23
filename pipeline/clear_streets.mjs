@@ -2,7 +2,7 @@
 //   - small ones that stand on a street or a railway. The map's sheds are partly guesses from aerial photographs: some are
 //     lorries on a motorway or shadows of signs; others stand a little too close to a street that is drawn at its full width.
 //   - the same building twice, or one hidden inside another.
-// Run after build_city.py, and again when streets get wider (src/features/roads.js ROAD_WIDTH). Running it twice changes nothing.
+// Run after build_city.py, and again when streets get wider (src/core/road-width.js). Running it twice changes nothing.
 // Usage: node pipeline/clear_streets.mjs [public/data] [--dry]
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
