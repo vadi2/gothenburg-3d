@@ -3,7 +3,6 @@
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { OPEN_CLASSES } from '../core/passage-search.js';
-import { ROAD_WIDTH } from './roads.js';
 
 const THICK = 0.28, POST = 0.09, SPAN = 7;
 
@@ -32,7 +31,7 @@ function build(ctx, list) {
   const roofs = [c('#5d6469'), c('#6b7072'), c('#4f5a55'), c('#7a746a')], under = c('#c9c6bd'), steel = c('#4a4f53'), pane = c('#ffffff');
   const onStreet = (x, z) => {
     const r = ctx.nearestRoad(x, z, 8);
-    return !!r && r.dist < (ROAD_WIDTH[r.seg.cls] ?? 4) / 2 + 0.3;
+    return !!r && r.dist < r.seg.width / 2 + 0.3;
   };
   list.forEach((b, bi) => {
     const rings = b.r.map(flatToXZArray), o = rings[0], n = o.length;

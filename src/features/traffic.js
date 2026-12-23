@@ -7,7 +7,7 @@
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
-import { ROAD_WIDTH } from './roads.js';
+import { highwayLanes, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 
 // speed: m/s, density: vehicles per metre of lane, rank: used to prefer the bigger road at junctions.
@@ -343,7 +343,7 @@ export default {
         if (!n) { removeVehicle(v); return; } // end of the network (map edge, tunnel mouth)
         for (const h of v.held) if (h.crossing === v.lane.to.crossing) h.entered = true;
         v.lane.vehicles.splice(v.lane.vehicles.indexOf(v), 1);
-        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; v.paused = false; v.wait = 0; v.stopDone = null;
+        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; if (n.ramp) v.side = 1; /* joins in the right lane */ v.paused = false; v.wait = 0; v.stopDone = null;
         insertVehicle(n, v);
       }
     }
@@ -584,7 +584,7 @@ export default {
       const half = v.type.length * 0.3;
       pathPoint(v, v.s + half, A); pathPoint(v, v.s - half, B);
       // On a deck its surface, else the ground. A vehicle's own last height tells which of two streets above each other it is on.
-      const flat = ROAD_Y + (v.lane.bridge ? 0.25 : 0), near = v.heading !== null ? v.y : v.lane.bridge ? ctx.bridges?.heightOn(v.lane.seg, A.x, A.z) : undefined;
+      const flat = ROAD_Y + (v.lane.bridge && !ctx.bridges?.owns(v.lane.seg) ? 0.25 : 0), near = v.heading !== null ? v.y : v.lane.bridge ? ctx.bridges?.heightOn(v.lane.seg, A.x, A.z) : undefined;
       const floor = (x, z) => ctx.bridges?.deckAt(x, z, near)?.y ?? (ctx.groundAt ?? ctx.heightAt)(x, z) + flat;
       const ya = floor(A.x, A.z), yb = floor(B.x, B.z);
       const dx = A.x - B.x, dz = A.z - B.z, l = Math.hypot(dx, dz);
@@ -699,7 +699,7 @@ function* buildNetwork(segments, points) {
     if (n < 4) continue;
     const a = nodeAt(s.p, 0), b = nodeAt(s.p, n - 2);
     a.degree++; b.degree++;
-    segs.push({ xz, a, b, c: s.c, name: s.n || null, seg: s, bridge: !!s.br, oneway: s.c === 'motorway' || s.c === 'trunk', length: polyLength(xz), turn: totalTurn(xz) });
+    segs.push({ xz, a, b, c: s.c, name: s.n || null, seg: s, bridge: !!s.br, oneway: s.c === 'motorway' || s.c === 'trunk' || isRamp(s), length: polyLength(xz), turn: totalTurn(xz) });
   }
   yield* markDualCarriageways(segs);
   yield* markRoundabouts(segs);
@@ -793,12 +793,13 @@ function makeLane(g, xz, from, to) {
   for (let i = 2; i < n; i += 2) {
     cum[i / 2] = cum[i / 2 - 1] + Math.hypot(xz[i] - xz[i - 2], xz[i + 1] - xz[i - 1]);
   }
-  const length = cum[n / 2 - 1], width = ROAD_WIDTH[g.c];
-  const wide = g.oneway && width >= 10;
+  const length = cum[n / 2 - 1], width = roadWidth(g.seg);
+  // Two lanes side by side, on a wider highway the outer two of three.
+  const highway = isHighway(g.seg) && highwayLanes(g.seg), wide = !!highway || (g.oneway && width >= 10);
   return {
     xz, cum, from, to, cls, length, bridge: g.bridge, seg: g.seg, name: g.name, wide,
     offset: g.oneway ? 0 : Math.max(1.4, width / 4),
-    laneGap: wide ? width / 4 : 0, half: width / 2,
+    laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width / 4 : 0, ramp: isRamp(g.seg), half: width / 2,
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
     stopBack: null,                          // see stopLine
     startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),

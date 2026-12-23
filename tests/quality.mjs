@@ -30,12 +30,15 @@ await page.evaluate(() => {
 const a = await state();
 await flip();
 const b = await state();
+check('the switch at the top shows the level', await page.getAttribute('#quality-switch button:has-text("Cinematic")', 'aria-pressed') === 'true');
 check('switches to Cinematic', b.quality === 'cinematic' && await page.isChecked(SWITCH));
 check('comes back to the same place', b.mode === 'ride' && Math.hypot(a.x - b.x, a.z - b.z) < 1 && Math.abs(a.heading - b.heading) < 0.05, JSON.stringify([a, b]));
 check('keeps time and weather', Math.abs(b.time - 21.5) < 0.1 && !!b.rain);
 
 await page.evaluate(() => { const { ctx } = window.__game; ctx.mode = 'fly'; ctx.fly.dist = 420; ctx.fly.still = true; });
-await flip();
+await drawing(page, false);
+await Promise.all([page.waitForNavigation(), page.click('#quality-switch button:has-text("Standard")')]);
+await ready();
 const c = await state();
 check('switches back to Standard, still flying', c.quality === 'standard' && c.mode === 'fly' && Math.abs(c.dist - 420) < 5, JSON.stringify(c));
 
