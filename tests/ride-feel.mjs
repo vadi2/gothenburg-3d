@@ -40,7 +40,7 @@ try {
   const streetRides = (async () => {
     const street = await browser.newPage({ viewport: { width: 320, height: 180 } });
     street.on('pageerror', (e) => errors.push(String(e)));
-    await street.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,bridges,posts,furniture,street-details,catenary,bike-share`);
+    await street.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,bridges,passages,canopies,posts,furniture,street-details,catenary,bike-share`);
     const KINDS = ['lamp', 'bench', 'bin', 'postbox', 'bollard', 'rack', 'bike', 'sign', 'signal', 'stop', 'shelter', 'mast', 'dock'];
     await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 });
     const result = await street.evaluate((kinds) => {
@@ -154,8 +154,29 @@ try {
       }
       return res;
     });
+    // Gateways: the camera stays below the ceiling, and a landing does not come down through the house above.
+    const gateways = await street.evaluate(() => {
+      const { ctx, player: p } = window.__game, { camera: c, fly: f } = ctx, res = { rides: 0, above: 0, landings: 0, through: 0 };
+      const runs = [...ctx.passages.byBuilding.values()].flatMap((e) => e.runs).filter((r) => Math.hypot(r.p[2] - r.p[0], r.p[3] - r.p[1]) > 6);
+      const inRoof = () => { const r = ctx.roofAt(c.position.x, c.position.z); return !!r && c.position.y > r.under && c.position.y < r.top; };
+      for (let i = 0; i < runs.length; i += Math.ceil(runs.length / 60)) {
+        const [ax, az, bx, bz] = runs[i].p, h = Math.atan2(bx - ax, bz - az);
+        p.spawn(ax + Math.sin(h), az + Math.cos(h), h); ctx.mode = 'ride'; p.autopilot = { throttle: 0.8, steer: 0 };
+        let above = false;
+        for (let n = 0; n < 150; n++) { ctx._update(1 / 60); above ||= inRoof(); }
+        res.rides++; if (above) res.above++;
+        const x = (ax + bx) / 2, z = (az + bz) / 2;
+        f.target.set(x, ctx.heightAt(x, z), z); f.dist = 400; f.yaw = i; f.pitch = 0.9; f.place(); ctx.mode = 'fly';
+        for (const type of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(type, { code: 'Enter', bubbles: true }));
+        let hit = false;
+        for (let k = 0; k < 600 && !f.landing(1 / 60); k++) hit ||= inRoof();
+        res.landings++; if (hit) res.through++;
+      }
+      ctx.mode = 'ride';
+      return res;
+    });
     await street.close();
-    return { posts: result, below, shots, upright, lampsInWay, sides };
+    return { posts: result, below, shots, upright, lampsInWay, sides, gateways };
   })();
   streetRides.catch(() => {}); // reported where it is awaited
   const m = await page.evaluate(() => {
@@ -272,7 +293,7 @@ try {
     return out;
   });
   m.handover = handover;
-  const { posts, below, shots, upright, lampsInWay, sides } = await streetRides;
+  const { posts, below, shots, upright, lampsInWay, sides, gateways } = await streetRides;
   console.log(JSON.stringify(m));
   const near = (v, want, tol) => Math.abs(v - want) <= tol;
   check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
@@ -304,6 +325,8 @@ try {
   check('the rider stays in view on an upright phone', upright.rides > 30 && upright.far < 0.7, `at most ${upright.far} of the way to the edge`);
   check('starts on the right-hand side', sides.n > 40 && sides.right >= sides.n * 0.85 && sides.left + sides.against <= sides.n * 0.03, JSON.stringify(sides));
   check('back to the street keeps your direction', sides.turned === 0, `turned round ${sides.turned} of ${sides.n} times`);
+  check('the camera stays below the ceiling in gateways', gateways.rides > 40 && gateways.above === 0, `${gateways.above} of ${gateways.rides} rides went above it`);
+  check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
   check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
   check('landings turn calmly', shots.whip < 200, `at most ${shots.whip}° per second`);
   check('the rider is there while landing', shots.away === 0, `missing in ${shots.away} of ${shots.n}`);
