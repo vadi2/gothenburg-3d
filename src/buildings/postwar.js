@@ -47,7 +47,7 @@ const HOUSES = [
   [-329, -2800, 'hospital', 17],          // Sahlgrenska: low wings around an eighteen-floor slab
 ];
 
-/** Sets `look` and height of the houses in the list. Returns how many were found. */
+/** Sets `look` and height of the houses in the list; the map's own height goes first unless a fifth value is set. Returns how many were found. */
 export function settlePostwar(buildings, houses = HOUSES) {
   const near = 200, xs = houses.map((h) => h[0]), ys = houses.map((h) => h[1]); // m; no house is longer than that
   const west = (Math.min(...xs) - near) * 10, east = (Math.max(...xs) + near) * 10, south = (Math.min(...ys) - near) * 10, north = (Math.max(...ys) + near) * 10;
@@ -56,11 +56,11 @@ export function settlePostwar(buildings, houses = HOUSES) {
     const o = b.r[0], x0 = o[0], y0 = o[1];
     if (x0 < west || x0 > east || y0 < south || y0 > north) continue;
     for (let i = left.length - 1; i >= 0; i--) {
-      const [x, y, look, h] = left[i];
+      const [x, y, look, h, sure] = left[i];
       if (Math.abs(x0 - x * 10) >= near * 10 || Math.abs(y0 - y * 10) >= near * 10 || !inside(o, x * 10, y * 10)) continue;
       left.splice(i, 1);
       b.look = look;
-      if (h && b.g) b.h = h * 10;
+      if (h && (b.g || sure)) b.h = h * 10;
     }
   }
   return houses.length - left.length;

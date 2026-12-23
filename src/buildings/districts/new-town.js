@@ -6,8 +6,8 @@ import { settlePostwar } from '../postwar.js';
 const GREY = ['#565d62', '#5f6465', '#6a6c6b'], SEDUM = ['#5f5a48', '#5c6045', '#66614c'];
 
 export const LOOKS = {
-  steelBands: { style: MODERN, walls: ['#a3a7ab'], seed: 45, roof: 'flat', cap: '#8f9498' }, // bright steel between dark bands of windows
-  darkBrick: { style: MODERN, walls: ['#5a3028'], brick: 1, seed: 140, roof: 'flat', cap: '#5c6064', board: 0.9 },
+  steelBands: { style: MODERN, walls: ['#a3a7ab'], seed: 45, foot: [3.7, '#4b5155'], roof: 'flat', cap: '#8f9498' }, // bright steel between dark bands of windows
+  beigeBands: { style: MODERN, walls: ['#b3a68f'], seed: 62, foot: [3.7, '#5d564c'], roof: 'flat', cap: '#8d8a84' },
   // Offices of about 1990 by Lilla Bommens torg, beside the ones modelled in src/features/landmarks/lilla-bommen.js, in the colours of those.
   harbourOffice: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#b8b4ac', '#cdc9c4'], foot: [4.2, '#9f978e'], roof: 'flat', cap: '#bfc4c5', deck: GREY },
   // Kvillebäcken, 2010 to 2015 (docs/reference/suburbs.md): flat roofs, some planted, pale fronts with a dark one between, tops set back.
@@ -30,7 +30,7 @@ const PLACES = [
 // A point inside each house (metres east and north), its look, its height in metres.
 const HOUSES = [
   [264, 818, 'steelBands', 20], // five floors
-  [345, 855, 'darkBrick', 20],
+  [330, 740, 'beigeBands'],
   [12, 490, 'harbourOffice'],
   [20, 512, 'harbourOffice'],
   [3, 587, 'harbourOffice'],

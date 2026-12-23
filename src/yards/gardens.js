@@ -9,10 +9,10 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 
 /**
  * Generator: pauses often. villas, doors: from placePlots. tools as there, and occupy(x, z): keeps later rows away.
- * Returns { path, letterbox, table, trampoline, flagpole }: lists of { x, z, rot, luck }.
+ * Returns { path, drive, gate, letterbox, table, trampoline, flagpole }: lists of { x, z, rot, luck }.
  */
 export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occupy, along, add }) {
-  const things = { path: [], letterbox: [], table: [], trampoline: [], flagpole: [] }, houses = new Set();
+  const things = { path: [], drive: [], gate: [], letterbox: [], table: [], trampoline: [], flagpole: [] }, houses = new Set();
   for (const list of villas.map.values()) for (const v of list) houses.add(v);
   let n = 0;
   for (const v of houses) {
@@ -39,6 +39,26 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occ
       }
       const bx = x + ux * (end - 0.75) - uz * BESIDE * side, bz = z + uz * (end - 0.75) + ux * BESIDE * side;
       if (free(bx, bz) && !ctx.blockedAt(bx, bz)) { things.letterbox.push({ x: bx, z: bz, rot, luck: hash(v.x, v.z, 41) }); occupy(bx, bz); }
+    }
+
+    // A drive beside the house, from the pavement to where the car would stand.
+    if (v.way) {
+      const { x, z, nx, nz } = v.way, rot = Math.atan2(nx, nz);
+      let deep = 0;
+      for (; deep < 9; deep += 0.5) if (![-1.25, 0, 1.25].every((o) => { const px = x + nx * deep - nz * o, pz = z + nz * deep + nx * o; return lawn(px, pz) && free(px, pz, 0.6) && !crowded(px, pz, 0.5); })) break;
+      if (deep >= 4.5) for (let m = 0; m < Math.floor(deep); m++) {
+        const px = x + nx * (m + 0.05), pz = z + nz * (m + 0.05);
+        things.drive.push({ x: px, z: pz, rot, luck });
+        for (const o of [-1, 0, 1]) occupy(px - nz * o, pz + nx * o);
+      }
+    }
+    // A wooden gate in the opening at the door, some of them left ajar.
+    for (const g of v.gates) {
+      const wide = g.to - g.from + 0.4;
+      if (g.kind !== 'fence' && hash(v.x, v.z, 47) < 0.4 || wide < 1 || wide > 2) continue;
+      const m = (g.from + g.to) / 2, x = g.ax + g.dx * m, z = g.az + g.dz * m;
+      const met = [-1, 1].every((e) => crowded(x + g.dx * e * (wide / 2 + 0.5), z + g.dz * e * (wide / 2 + 0.5), 0.7)); // by a hedge, fence or wall
+      if (met && free(x, z, 0.6)) things.gate.push({ x, z, rot: Math.atan2(-g.nx, -g.nz), luck: g.kind === 'fence' ? v.luck : 0.9 * v.luck, ajar: hash(v.z, v.x, 48) < 0.35 });
     }
 
     // Shrubs along two or three of its walls.
