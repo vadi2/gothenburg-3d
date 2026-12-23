@@ -13,7 +13,7 @@ const STAGE = [[-20.5, 12.8], [-5.5, 19.9], [-5.8, 20.9], [5.4, 25.4], [9.3, 16.
 const TERRACE = [[-2.9, -25.4], [-0.1, -24], [1.1, -20.9], [6, -19], [9.1, -15.9], [1, -16.4], [-11.1, -14.8], [-12, -17.7], [-8.3, -19.4], [-8.6, -21.7], [-7.9, -23.6], [-6.1, -24.9]];
 const HALL = { x: 0, z: 2, r: 10.2, foot: 5.2, rise: 8.2 }, LOW = -1.2; // the terrace lies lower than the hall floor
 
-export default [{ name: 'Park theatre', at: [1413, 1191], origin: [1413, 1191], heading: 0, door: [17, -8.5], hall: true, build: theatre }];
+export default [{ name: 'Park theatre', at: [1413, 1191], origin: [1413, 1191], heading: 0, door: [17, -8.5], solids: [TERRACE], hall: true, build: theatre }];
 
 /** Half a ball on (x, z), `rise` high, with ribs standing out of it that lean a little to one side on their way up. */
 function shell(p, f, { x, z, r, foot, rise }, ribs, { hex, rib = WHITE, deep = 0.4, wide = 0.16, lean = 0.12, steps = 12, sides = 56 }) {
@@ -39,7 +39,7 @@ const finial = (p, x, y, z, s) => { p.lathe([[0.3 * s, 0], [0.12 * s, 0.25 * s],
 function theatre(p, f, drop) {
   const TOP = 4.6;
   p.prism(BODY, -drop, TOP, CREAM, FLAT);
-  f.band(BODY, -0.1, 0.45, 0.07, C.granite); f.band(BODY, TOP - 0.5, TOP - 0.38, 0.08, WHITE); f.band(BODY, TOP, TOP + 0.3, 0.28, WHITE);
+  f.band(BODY, -drop, 0.45, 0.07, C.granite); f.band(BODY, TOP - 0.5, TOP - 0.38, 0.08, WHITE); f.band(BODY, TOP, TOP + 0.3, 0.28, WHITE);
   p.prism(STAGE, 1, 7.6, PINK, FLAT); f.band(STAGE, 7.6, 7.85, 0.25, WHITE); f.band(STAGE, 4.95, 5.07, 0.05, WHITE);
   // White half columns all round; behind them tall windows to the north and east, blind panels elsewhere.
   edges(BODY).forEach((e, i) => {
@@ -84,8 +84,8 @@ function theatre(p, f, drop) {
   p.prism(circle(G.x, G.z, 3.1, 16), y + 0.36, y + 0.44, WHITE, WHITE);
   finial(p, G.x, y + 2.85, G.z, 0.6); p.limb([G.x, y + 3.6, G.z], [G.x, y + 5, G.z], 0.035, 0.02, METAL, 5);
   // A pergola along the north front, from the pavilion to the west corner: columns, two beams and white rafters.
-  const A = [-1.2, -16.9], B = [-10.6, -15.8], len = Math.hypot(B[0] - A[0], B[1] - A[1]), nx = (A[1] - B[1]) / len * -1, nz = (B[0] - A[0]) / len, out = 1.7;
-  const P = (t, o) => [A[0] + (B[0] - A[0]) * t - nx * 0, A[1] + (B[1] - A[1]) * t + nz * o]; const yy = LOW + 3.05;
+  const A = [-1.2, -16.9], B = [-10.6, -15.8], len = Math.hypot(B[0] - A[0], B[1] - A[1]), nz = (B[0] - A[0]) / len, out = 1.7;
+  const P = (t, o) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t + nz * o]; const yy = LOW + 3.05;
   for (let k = 0; k <= 5; k++) { const [x, z] = P(k / 5, out); p.limb([x, LOW, z], [x, yy, z], 0.15, 0.13, WHITE, 8); }
   for (const o of [0.2, out]) { const [a, b] = [P(-0.03, o), P(1.03, o)]; beam(p, [a[0], yy + 0.08, a[1]], [b[0], yy + 0.08, b[1]], 0.2, WHITE); }
   for (let k = 0; k <= 16; k++) { const a = P(k / 16, -0.1), b = P(k / 16, out + 0.45); beam(p, [a[0], yy + 0.24, a[1]], [b[0], yy + 0.24, b[1]], 0.12, WHITE); }
