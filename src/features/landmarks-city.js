@@ -255,8 +255,8 @@ export default {
       p.lathe([[5, -drop], [5, 0.75], [4.85, 0.85], [4.45, 0.85], [4.4, 0.3]], 24, C.granite, 0, 0, 0);
       p.cyl(4.42, 4.42, 0.05, 24, C.water, 0, 0.6, 0);
       for (let i = 0; i < 14; i++) { // thin jets from the foot of the plinth into the basin
-        const a = ((i + 0.5) / 14) * Math.PI * 2, at = (t) => { const q = 1.75 + 1.95 * t; return [Math.cos(a) * q, 0.62 + 4.4 * t * (1 - t) + 0.28 * (1 - t), Math.sin(a) * q]; };
-        for (let k = 0; k < 6; k++) p.limb(at(k / 6), at((k + 1) / 6), 0.03 + k * 0.006, 0.036 + k * 0.006, C.spray, 4);
+        const a = ((i + 0.5) / 14) * Math.PI * 2, at = (t) => { const q = 1.75 + 1.95 * t; return new THREE.Vector3(Math.cos(a) * q, 0.62 + 4.4 * t * (1 - t) + 0.28 * (1 - t), Math.sin(a) * q); };
+        p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(at(0), at(0.5).multiplyScalar(2).sub(at(0).add(at(1)).multiplyScalar(0.5)), at(1)), 12, 0.032, 6), C.spray);
       }
       p.cyl(1.35, 1.7, 1.5 + drop, 12, C.graniteDark, 0, (1.5 - drop) / 2, 0);
       p.cyl(1.5, 1.4, 0.3, 12, C.granite, 0, 1.6, 0);
@@ -326,7 +326,7 @@ export default {
         face.holes.push(hole);
         p.box(bay - 2 * w + 0.16, 0.5, 1.56, C.granite, c + bay / 2 - (i === 6 ? 0.3 : 0), 0.25, -0.7);      // plinth and impost of each pier
         p.window(c, -3.4, 0, 1, 0.1, 2, 3.4, false, C.wood, 0.08, C.granite);
-        p.window(c, -3.4, 0, 1, 4.6, 2, 5.4, true, C.glass, 0.08, C.granite, 4);
+        p.window(c, -3.4, 0, 1, 4.6, 2, 5.4, true, PANE, 0.08, C.granite, 4);
       }
       p.add(new THREE.ExtrudeGeometry(face, { depth: 1.4, bevelEnabled: false, curveSegments: 8 }), C.yellow, new THREE.Matrix4().makeTranslation(0, 0, -1.4));
       p.block(x0, x1, 12, 17.6, -14, -1.4, C.yellow);
@@ -358,7 +358,7 @@ export default {
       p.block(Math.min(x, x + s * (depth + 0.15)), Math.max(x, x + s * (depth + 0.15)), 4, 4.15, z0 - 0.15, z1 + 0.15, C.graniteDark);
       for (let i = 0; i < columns; i++) p.cyl(0.24, 0.27, 3.55, 12, hex, x + s * (depth - 0.55), 1.775, z0 + 0.7 + ((w - 1.4) * i) / (columns - 1));
       const n = Math.floor(w / 3.3);
-      for (let i = 0; i < n; i++) p.window(x, z0 + (w * (i + 0.5)) / n, s, 0, 0, 2.3, 2.9, false, i % 2 ? C.wood : C.glass, 0.08, C.graniteDark, i % 2 ? 0 : 1);
+      for (let i = 0; i < n; i++) p.window(x, z0 + (w * (i + 0.5)) / n, s, 0, 0, 2.3, 2.9, false, i % 2 ? C.wood : PANE, 0.08, C.graniteDark, i % 2 ? 0 : 1);
     }
     function buildConcertHall(p, drop, ring) {
       p.hall(ring, -drop, 14.5, (x, z) => x < 33 || z > 87);
@@ -366,21 +366,21 @@ export default {
       portico(p, -1, 32.1, 50.5, 73.8, 4.1, 9, C.steel);
       // Tall window fronts towards Poseidon, set in a pale stone frame, and round the corner to the street.
       p.block(31.75, 32.2, 4.9, 12.7, 51.4, 87, C.trim);
-      for (let i = 0; i < 11; i++) p.window(31.75, 53.1 + i * 3.21, -1, 0, 5.4, 2.2, 6.8, false, C.glass, 0.06, C.trim, 4);
-      for (let i = 0; i < 5; i++) p.window(36.5 + i * 3.6, 88.45, 0, 1, 5.4, 2.2, 6.8, false, C.glass, 0.06, C.trim, 4);
-      for (let i = 0; i < 9; i++) for (const y of [4.2, 8.4]) p.window(60 + i * 6.4, 88.45, 0, 1, y, 1.5, 2, false, C.glass, 0.06, C.granite, 1);
+      for (let i = 0; i < 11; i++) p.window(31.75, 53.1 + i * 3.21, -1, 0, 5.4, 2.2, 6.8, false, PANE, 0.06, C.trim, 4);
+      for (let i = 0; i < 5; i++) p.window(36.5 + i * 3.6, 88.45, 0, 1, 5.4, 2.2, 6.8, false, PANE, 0.06, C.trim, 4);
+      for (let i = 0; i < 9; i++) for (const y of [4.2, 8.4]) p.window(60 + i * 6.4, 88.45, 0, 1, y, 1.5, 2, false, PANE, 0.06, C.granite, 1);
     }
     function buildTheatre(p, drop, ring) {
       p.hall(ring, -drop, 15, (x, z) => x > -48 || z > 87);
       p.block(-88, -52, 15, 18, 54, 84, C.yellow); p.block(-88.3, -51.7, 17.6, 18.2, 53.7, 84.3, C.granite); // the house
       p.block(-94, -76, 15, 26, 55, 84, C.yellow); p.block(-94.3, -75.7, 25.5, 26.2, 54.7, 84.3, C.granite); // fly tower over the stage
       portico(p, 1, -31.35, 52.3, 76.8, 4.7, 8, C.trim);
-      for (let i = 0; i < 7; i++) p.window(-31.35, 53.4 + i * 5.2, 1, 0, 5.6, 2.5, 5.6, false, C.glass, 0.06, C.trim, 4);
+      for (let i = 0; i < 7; i++) p.window(-31.35, 53.4 + i * 5.2, 1, 0, 5.6, 2.5, 5.6, false, PANE, 0.06, C.trim, 4);
       for (let i = 0; i < 8; i++) p.box(0.5, 8, 1.1, C.trim, -31.2, 8.8, 50.8 + i * 5.2); // flat pilasters
       p.block(-31.4, -30.8, 12.6, 13.3, 49.9, 88.1, C.trim);
-      for (let i = 0; i < 4; i++) p.window(-35 - i * 3.6, 88.5, 0, 1, 5.6, 1.9, 5.6, false, C.glass, 0.06, C.trim, 4);
-      for (let i = 0; i < 4; i++) p.window(-35 - i * 3.6, 49.5, 0, -1, 5.6, 1.9, 5.6, false, C.glass, 0.06, C.trim, 4);
-      for (let i = 0; i < 6; i++) for (const y of [2, 6, 10]) p.window(-52 - i * 3.4, 87.5, 0, 1, y, 1.4, 1.9, false, C.glass, 0.06, C.granite, 1);
+      for (let i = 0; i < 4; i++) p.window(-35 - i * 3.6, 88.5, 0, 1, 5.6, 1.9, 5.6, false, PANE, 0.06, C.trim, 4);
+      for (let i = 0; i < 4; i++) p.window(-35 - i * 3.6, 49.5, 0, -1, 5.6, 1.9, 5.6, false, PANE, 0.06, C.trim, 4);
+      for (let i = 0; i < 6; i++) for (const y of [2, 6, 10]) p.window(-52 - i * 3.4, 87.5, 0, 1, y, 1.4, 1.9, false, PANE, 0.06, C.granite, 1);
     }
 
     // ---------------------------------------------------------------- Gustaf II Adolf
