@@ -212,9 +212,18 @@ vec3 surface(vec3 c) {
     float foot = exp(-max(vSpot.y - 0.6, 0.0) * 0.9) * (0.5 + sNoise(p * 1.7));
     c *= 1.0 - (k == 1 ? 1.0 : 0.6) * vec3(0.26, 0.28, 0.32) * smoothstep(0.2, 0.8, streak) * smoothstep(1.0, 4.0, vSpot.y) - vec3(0.16, 0.18, 0.21) * foot;
   }
-  if (k == 1) c *= mix(vec3(1.06, 1.0, 0.97), vec3(0.86, 0.84, 0.88), smoothstep(0.3, 0.8, sNoise(p * vec2(0.9, 2.3) + 20.0) * 0.3 + 0.7 * sNoise(p * vec2(3.0, 9.0)))); // batches of darker brick
-  if (k == 1) return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.3, c * 0.8 + 0.09, px);
+  if (k == 1) { // hard-burnt bricks: some courses hold many, others hardly any; from afar only the average is left
+    float row = floor(p.y / 0.1), burnt = sHash(vec2(floor(p.x / 0.3 + mod(row, 2.0) * 0.5) + 13.0, row + 37.0)), share = 0.62 * sNoise(p * vec2(0.4, 0.6) + 20.0) * (0.3 + sNoise(p * vec2(1.5, 3.2) + 5.0));
+    float dark = mix(step(burnt, share), share * 1.25, smoothstep(0.2, 0.7, max(px.y / 0.1, px.x / 0.3)));
+    c *= mix(vec3(1.05, 1.01, 0.98), vec3(0.74, 0.7, 0.74), dark);
+    return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.22, c * 0.8 + 0.09, px);
+  }
   if (k == 2) return sBlocks(c * (0.94 + 0.12 * sNoise(p * 6.0)), p, vec2(1.05, 0.48), 0.035, 0.3, c * 0.5, px);
+  if (k == 3) { // tiles from several firings, replaced here and there, and moss creeping up from the eaves
+    float close = 1.0 - smoothstep(0.2, 0.6, max(px.x / 0.24, px.y / 0.36)), one = sHash(floor(p / vec2(0.24, 0.36) + 0.5) + 71.0) - 0.5;
+    c *= 1.0 + 0.34 * one * close + 0.3 * (sNoise(p * vec2(0.7, 0.35) + 13.0) - 0.5);
+    c = mix(c, vec3(0.09, 0.095, 0.055), 0.4 * smoothstep(0.55, 0.85, sNoise(p * vec2(1.1, 0.5) + 51.0)));
+  }
   if (k == 3) return c * (1.0 - 0.34 * sLine(p.y, 0.36, 0.08, px.y) - 0.2 * sLine(p.x, 0.24, 0.05, px.x));
   if (k == 4) return sBlocks(c, p, vec2(0.36, 0.3), 0.03, 0.3, c * 0.5, px);
   if (k == 5) return c * (1.0 - 0.3 * sLine(p.x, 0.62, 0.06, px.x)) * (0.9 + 0.2 * sNoise(vec2(p.x * 2.2, p.y * 0.3) + 9.0));
