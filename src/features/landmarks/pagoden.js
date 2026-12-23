@@ -4,10 +4,11 @@
 import { paint } from '../../core/landmark-kit.js';
 import { ROOM, edges, rect } from './facade.js';
 import { flatRoof, onWall, rod } from './on-wall.js';
+import { planter } from './planters.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
 const BRICK = paint('#81695d', 'brick'), DARK = paint('#66534b', 'brick'), STONE = paint('#b9b2a5', 'step'), PLASTER = flat('#d3cfc5'), TILE = paint('#63493f', 'tile'), GRANITE = paint('#8f9496', 'granite');
-const CREAM = flat('#cfc79f'), OAK = flat('#a8672f'), OAK2 = flat('#8a5225'), IRON = flat('#3a3633'), COPPER = flat('#6d4636'), SOFFIT = flat('#dfe3e4'), ZINC = flat('#7d8283');
+const CREAM = flat('#cfc79f'), OAK = flat('#a8672f'), OAK2 = flat('#8a5225'), IRON = flat('#3a3633'), COPPER = flat('#6d4636'), SOFFIT = flat('#dfe3e4'), ZINC = flat('#7d8283'), RAIL = flat('#a9adaf');
 const L = 86.4, W = 32.1, BELT = 17.7, EAVE = 22.1, RIDGE = 34;
 
 /** Window with many small panes in a flat stone frame that stands a little out of the brick. */
@@ -123,7 +124,20 @@ function mainHouse(p, f) {
   }
   for (const x of [18, L / 2, L - 18]) { const c = rect(x - 2.7, x + 2.7, W / 2 - 0.65, W / 2 + 0.65); f.walls(c, RIDGE - 1.4, RIDGE + 0.9, DARK); f.band(c, RIDGE + 0.7, RIDGE + 0.95, 0.12, GRANITE); f.quad(IRON, ...c.map(([a, b]) => [a, RIDGE + 0.93, b]), UP); }
   for (const e of [E[0], E[2]]) for (const t of [0.75, e.len - 0.75]) f.drain(e, t, 0, EAVE - 0.4, { out: 0.16 });
-  p.steps(back === 8 ? E[0].a[0] + (8.5 * L) / 14 : L - (5.5 * L) / 14, 0, 0, -1, 5.6, 0.86, 1.8);
+  p.steps(back === 8 ? E[0].a[0] + (8.5 * L) / 14 : L - (5.5 * L) / 14, 0, 0, -1, 4.6, 0.86, 3.2);
+}
+
+// The forecourt, from the ground plan. Planters: [x and z of the left end at the back, x and z of the right end, how deep, plants]
+const BEDS = [[6, -10.8, 12.1, -9.8, 1.9], [18.4, -7.1, 24.5, -6.1, 1.9], [28.2, -8.4, 37.2, -6.8, 1.9, [0.12, 0.5, 0.88]], [40.9, -6.8, 49.9, -5.2, 1.9, [0.5, 0.93]], [54.9, -7.1, 56.7, -7.1, 5.8, [0.5]], [62.2, -8.4, 63.9, -8.4, 3], [73.6, -9.9, 75.3, -9.9, 3]]
+  .map(([a, b, c, d, deep, trees]) => ({ ring: [[a, b], [c, d], [c, d + deep], [a, b + deep]], trees }));
+const RACKS = [57.6, 61.4]; // x of the bicycle stands beside the door, from and to
+
+function forecourt(p, f) {
+  BEDS.forEach(({ ring, trees }, i) => { planter(p, f, ring, 0.95, 0.95, { grow: 'shrubs', trees, seed: 40 + i * 9 }); p.bare(...p.grow(ring, 0.15)); });
+  for (let z = -6.4; z < -1; z += 0.95) for (const x of [RACKS[0] + 0.3, RACKS[1] - 0.9]) { // hoops to lean a bicycle on
+    const g = p.ground(x, z), q = [[x, g - 0.1, z], [x, g + 0.72, z], [x + 0.6, g + 0.72, z], [x + 0.6, g - 0.1, z]];
+    for (let k = 0; k < 3; k++) rod(f, q[k], q[k + 1], 0.024, RAIL);
+  }
 }
 
 /** Long wing of the same brick with rows of small windows and a pitched roof. `skip(edge)` = joined to something there. */
@@ -145,7 +159,7 @@ function wing(f, x0, x1, z0, z1, eave, ridge, floors, seed, skip) {
 }
 
 function build(p, f) {
-  mainHouse(p, f);
+  mainHouse(p, f); forecourt(p, f);
   wing(f, 0, 20.4, W, 146.8, 14.6, 19.6, 4, 981, [0, 2]); // along Kämpegatan
   f.hip(0, 20.4, W, 147.2, 14.6, 19.8, TILE, { over: 0.45, end: 0, wall: BRICK });
   wing(f, 0, 29.2, 146.8, 182.3, 17.6, 25, 5, 985, []); f.hip(0, 29.2, 146.8, 182.3, 17.6, 25, TILE, { over: 0.6 });
@@ -160,5 +174,5 @@ function build(p, f) {
 }
 
 export default [
-  { name: 'Pagoden', at: [410, -935], origin: [372.7, -923.2], heading: 34.63, door: [49.8, -1], fine: true, build },
+  { name: 'Pagoden', at: [410, -935], origin: [372.7, -923.2], heading: 34.63, door: [49.8, -1], fine: true, solids: BEDS.map((b) => b.ring), build },
 ];

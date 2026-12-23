@@ -1,5 +1,7 @@
 # Blender for the browser game: what it is good for (T37)
 
+**Edges, dirt and worn paint baked on to the parts of houses: not worth it**, see [Parts of houses](#parts-of-houses). The parts themselves are.
+
 **Light baked in Blender is not worth it for the streets of the game: once the brightness is right, the picture with it is hard to tell
 from the one without, and the inner city would cost an estimated 180 MB of download.** Blender is worth it as a yardstick: it shows
 what a view would look like with perfect light, and that says work on geometry and materials pays more. Nothing of this trial is in the game.
@@ -61,7 +63,32 @@ still easy to tell apart. What is left, in this order, by eye:
 2. **Materials.** The same few bricks and planks repeat, too clean and too even: no patches, stains or repairs.
 3. **Light.** The smallest part.
 
-Pictures of trees rendered in Blender, and detail from dense models, were not tried.
+Pictures of trees rendered in Blender, and detail from dense models, were not tried at that time.
+
+## Parts of houses
+
+The game has eight light parts that stand out from a front: window boards, sills, gables, mouldings, a door frame, a cornice, a pipe
+(`src/features/house-kit.js`, T34). Blender gave them rounded edges, wood grain, dirt in the corners and chipped paint, as two pictures for all
+eight. Compared on the wooden houses with stone or brick ground floors on Haga Nygata, at 3 m (-451,985) and 15 m (-462,986):
+
+| | What one sees | Costs |
+|---|---|---|
+| The parts alone, against the painted trim of today | A clear gain at 3 m and 15 m: gables, sills with brackets and cornices that throw shadows | 30 to 40 draw calls and about 0.5 to 0.7 million triangles in that street |
+| The parts with the bake, against the parts alone | Hardly anything: at 3 m the mouldings are drawn a little sharper, at 15 m nothing | 140 kB of pictures, heavier geometry with texture coordinates, 4.5 min of baking |
+
+Why so little: a rounded edge of 5 mm is one pixel wide at 3 m. The photographed paint that is already on the parts shows more surface than the bake.
+Looked at in Standard at 13:00 and 19:15, and in Cinematic at 3 m at 13:00. Not tried: 22:30, frame time, and baking the boards of the upper storeys
+and door leaves; the boards start 4 m up, so what holds for the parts at 3 m holds there even more.
+
+**Worth doing instead (T07):** put the parts on Haga Nygata with `ctx.houseKit.dress(...)`. First see to three things: the moulding between the storeys
+stops at gateways, the painted sill shows below the new one, and the frame time needs measuring on a real graphics card.
+
+The trial ran in the game at commit `a8ff8c6ef9` (`?kit=kit` and `?kit=worn`). To bake again:
+
+```sh
+npm run build && mkdir kit && node pipeline/blender/export-kit.mjs kit/kit.json
+~/bvenv/bin/python pipeline/blender/bake_kit.py kit/kit.json kit
+```
 
 ## How to run it again
 
