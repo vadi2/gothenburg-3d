@@ -63,11 +63,12 @@ export function createFloor(ctx, isWalk) {
       details ||= ctx.scene.getObjectByName('street-details');
       if (!details) return;
       if (!job) {
-        for (const m of tiles.keys()) if (m.parent !== details) tiles.delete(m);
-        for (const m of details.children) {
-          if (m.isInstancedMesh || !m.isMesh || tiles.has(m) || !m.geometry.attributes.color || !m.geometry.attributes.normal || m.geometry.index) continue;
+        for (const m of tiles.keys()) if (m.parent?.parent !== details) tiles.delete(m);
+        search: for (const tile of details.children) for (const m of tile.children) { // a group per tile: wear on the asphalt (named materials), kerbs and slabs
+          if (m.isInstancedMesh || !m.isMesh || tiles.has(m) || m.material.name || !m.geometry.attributes.color || !m.geometry.attributes.normal || m.geometry.index) continue;
+          if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
           const b = m.geometry.boundingSphere;
-          if (b && Math.hypot(b.center.x - x, b.center.z - z) - b.radius < REACH) { job = index(m); break; }
+          if (Math.hypot(b.center.x - x, b.center.z - z) - b.radius < REACH) { job = index(m); break search; }
         }
       }
       const until = performance.now() + 1;

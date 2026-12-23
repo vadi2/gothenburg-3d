@@ -15,7 +15,8 @@
 // `?perf=off` disables everything, for A/B measurements.
 import * as THREE from 'three';
 import { installSunShadow, swapSun } from './sun-shadow.js';
-import { apparentSize, canCompact, compactInstances } from './perf-instances.js';
+import { SHADOW_LAYER, apparentSize, canCompact, compactInstances } from './perf-instances.js';
+import { warmPrograms } from './warm-programs.js';
 import { skipHidden } from './skip-hidden.js';
 
 const TILE = 250;            // m, instances
@@ -41,6 +42,7 @@ export function optimiseScene(ctx) {
   const minPixels = MIN_PIXELS[ctx.quality];
   scene.updateMatrixWorld(true);
   const shadow = installSunShadow(ctx);
+  const warm = warmPrograms(ctx, shadow);
 
   const tiled = [];  // {mesh, tiles, mask, same()}
   const culled = []; // {object, sphere, maxDist, mask}
@@ -80,12 +82,14 @@ export function optimiseScene(ctx) {
       if (sphere && sphere.radius < 1000 && (sphere.radius > 50 || maxDist < Infinity)) culled.push({ object: mesh, sphere, maxDist, mask: mesh.layers.mask });
     }
   }
+  let starting = true; // main.js compiles these itself
   /** Look under `roots` for meshes that have not been handled yet. */
   function scan(roots) {
     const found = [];
     for (const root of roots) root.traverse((o) => {
       if (!(o.isMesh || o.isLineSegments) || seen.has(o)) return;
       seen.add(o);
+      warm.add(o, starting || o.layers.mask === 1 << SHADOW_LAYER);
       if (!o.isSkinnedMesh && !o.isBatchedMesh && !o.userData.noTile) found.push(o);
     });
     for (const o of found) { o.updateWorldMatrix(true, false); adopt(o); }
@@ -95,6 +99,7 @@ export function optimiseScene(ctx) {
     return true;
   }
   scan([scene]);
+  starting = false;
 
   const last = new THREE.Vector3(Infinity, 0, 0);
   let lastFog = -1;
@@ -133,6 +138,7 @@ export function optimiseScene(ctx) {
     if (turn >= roots.length) turn = 0;
     if (scan(roots.slice(turn, turn + some))) lastFog = -1;
     turn += some;
+    warm.step();
     nearPlane(ctx);
     cull();
     adapt?.();
