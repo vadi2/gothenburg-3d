@@ -33,10 +33,14 @@ same photo are more reliable than any single value.
 | [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, everything pink and white in Liseberg, one-floor cottages in the park drawn three floors tall; brick lines ready for `SEEN` |
 | [towers.md](towers.md) | Kineum, Draken and Gårda Vesta, three of the six tallest houses, are missing: diamonds of bronze, brown metal, rusty steel |
 | [drone-notes.md](drone-notes.md) | What photos from a drone could give us, tested, and which flights to ask for |
+<<<<<<< HEAD
 | [lindholmshamnen.md](lindholmshamnen.md) | The new quarter by Karlatornet house by house: green metal diamonds, brick-red tiles, white slabs, no eaves |
+=======
+>>>>>>> origin/main
 | [building-sites-2026.md](building-sites-2026.md) | The new Central Station is open and is no white palace; two blocks on the new peninsula are not built yet |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
+| [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 
 ## By place
@@ -46,7 +50,11 @@ same photo are more reliable than any single value.
 | Haga's park edge | -461,853 to -378,1005 | Colours right since #473; towers and gables are on their way in #484 | houses |
 | Magasinsgatan | -316,210 to -178,674 | Bare roofs; courtyards empty seen from above | streets, roofs, people |
 | Järntorget | about -830,870 | Fountain and domed house are there since #464 and #502; Ny Tid's house still white plaster; Draken, 104 m, is missing | towers, walls, post-war, trams |
+<<<<<<< HEAD
 | Stenpiren and the view across the river | -604,112 | White palaces instead of red sheds behind the cranes; cracked asphalt instead of light slabs | harbour |
+=======
+| Stenpiren and the view across the river | -604,112 | No cranes, no red sheds; cracked asphalt instead of light slabs | harbour |
+>>>>>>> origin/main
 | Skeppsbron | -603,215 | Otterhall without its copper, the heat plant's blue chimney missing | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map of 1644 and pale bollards missing; statue base | streets, walls, furniture |
 | Avenyn | 191,385 to 751,1093 | Dome lamps on wires missing; one long row of shop fronts | walls, roofs, shops |
@@ -58,7 +66,10 @@ same photo are more reliable than any single value.
 | Näckrosen | 960,1120 | Roofs of the library, court and music school; hardly any trees | chalmers |
 | Guldheden, Landala | 30,3010; 800,3130 | Four red slabs in three colours; all tall flats as glass offices | chalmers |
 | Linnéplatsen, Slottsskogen's entrance | -845,1885; -938,1935; -895,2130 | Brick and copper caps are right since #557; the park road is a path over a lawn (not rechecked) | linneplatsen |
+<<<<<<< HEAD
 | Lindholmshamnen | -1380,60, 110 m up; -1475,-60 | Town houses of 1900 instead of white, red and green new ones; the brick hall M1 far too low | lindholmshamnen |
+=======
+>>>>>>> origin/main
 | Kvillebäcken | -1262,-1520 | Red tile roofs instead of flat grey and green ones; towers cut or in office glass | suburbs |
 | Korsvägen, Liseberg | 1210,1195; 1455,1098 | A road bridge that is not there; yellow plaster instead of brown brick; no entrance towers | korsvagen |
 | Slottsskogen, Botanical garden | -1085,2275; -1270,2665; -1035,2712 | Small old houses drawn three floors tall; no gatehouses | korsvagen |

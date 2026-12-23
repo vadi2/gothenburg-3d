@@ -45,7 +45,7 @@ row of windows right under a flat copper edge**, ground floor recessed behind up
 
 **Kopparbunken**, from 852,2228 facing northwest. The best small landmark up here, and the outline is right in the data:
 - A **closed hexagon wrapped in green copper**: strips about 0.5 m wide running upright, `#566c61` to `#5b7468`, single strips darker or browner than the next.
-- **A thick rib at each corner** stands about 1 m out from the wall, slants inwards as it rises, and carries on over the roof to meet the others in the middle.
+- **A thick rib up the middle of each side** (not at the corners: checked on the enlarged photo) stands about 1 m out from the wall and carries on over the roof to meet the others in the middle. The walls lean inwards.
 - The roof is a low dome, paler `#c3d1d2` (sky in it), above a row of small dark vents. One brown-black door porch, no windows.
 - *Game*: orange-red corrugated sheet with window bands, upright walls and a flat top.
 
@@ -100,6 +100,15 @@ Next to them the point houses of Syster Estrids gata (217,2875 and the row) have
 
 **Studio houses for the art school** on Syster Estrids gata: three floors, built into the foot of the rock under the water tower. Dark grey plaster `#6e7172` over brown-pink `#64534a`, dark red sheet `#5b3c3b` under a band of windows,
 a glazed skylight raised in the lopsided roof, grey-green garage doors.
+
+**Block by block** (written, city museum's conservation programme, volume 2 part 1, PDF pages 175 to 183, https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_2_del_1.pdf; built 1949 to 1953).
+The table in `src/buildings/districts/guldheden.js` follows it:
+- *Doktor Fries torg*: two parallel rows of **three** floors, shops and loggias at the ground, rendered above with recessed balconies in pairs, low sheet roofs without eaves. The square lies a little
+  lower than the shops and is laid in **stone slabs in a chequered pattern**, with a pool on its east side (the sculpture in it is a work of art: leave it out).
+- *Doktor Belfrages gata*: one block 180 m long, slightly bent, seven floors, render with paler stretches; balconies of corrugated sheet.
+- *Doktor Saléns gata*: seven point houses in **yellow brick** under low sheet-metal hipped roofs without eaves, and two rows of three to four floors, one with studio windows to the park.
+- *Doktor Heymans gata*: point houses of eight to nine floors in two parts, coloured render, sheet roofs.
+- *Syster Ainas gata, Doktor Liborius gata*: nine point houses of nine floors, two halves shifted sideways under low roofs that slope opposite ways; glass from top to bottom at the stairs.
 
 ## Avenyn, two houses from 1960
 Not placed on the map: the book gives numbers 21 to 23 and 34, the data has none.

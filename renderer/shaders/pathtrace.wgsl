@@ -204,6 +204,8 @@ fn window(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> ve
 }
 
 /// The room behind a shop window. `size`: width of the room, which way the drawing runs, brightness; packed by the scene compiler.
+/// In shops close by stand real people and tables: far below the street, where a ray through the pane goes on (`shopFolk` in tools/compile.cpp).
+/// They get their light from the ceiling of the room, without rays of their own but one that feels for corners.
 fn shop(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> vec3f {
   let a = &attrs[h.tri]; let w = 1.0 - h.u - h.v; let id = (*a).color;
   let uv = unpack2x16unorm((*a).uv[0]) * w + unpack2x16unorm((*a).uv[1]) * h.u + unpack2x16unorm((*a).uv[2]) * h.v;
@@ -214,7 +216,21 @@ fn shop(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> vec3
   let turn = select(1.0, -1.0, ((id >> 8u) & 1u) == 1u);
   let light = vec3f(1.0, 0.76, 0.50) * f32((id >> 16u) & 0xffu) / 255.0 * 6.0 * G.lightScale;
   let day = sky(vec3f(n.x, 0.35, n.z), 6.0) * PI;
-  return shopRoom(uv, vec3f(dot(d, T) * turn, d.y, -dot(d, n)), f32(id & 0xffu) * 0.05, coneWidth, light, day) * 0.88;
+  var seen = shopRoom(uv, vec3f(dot(d, T) * turn, d.y, -dot(d, n)), f32(id & 0xffu) * 0.05, coneWidth, light, day);
+  let level = (id >> 9u) & 127u; if (level == 0u) { return seen * 0.88; }
+  let p = (*s).p - vec3f(0.0, 30.0 + 3.2 * f32(level), 0.0); let hit = trace(p, d, 9.0, false); let two = rand2();
+  if (hit.tri != 0xffffffffu) {
+    let wide = coneWidth; coneWidth += 0.0006 * hit.t; let q = surface(hit, p, d); coneWidth = wide;
+    if (q.kind == M_EMIT) { return q.emit * G.lightScale; }
+    let a = sqrt(1.0 - two.x) * 0.98; let r = sqrt(two.x); let t0 = normalize(cross(q.ng, select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(q.ng.y) > 0.9))); let t1 = cross(q.ng, t0);
+    let open = select(0.3, 1.0, visible(offset(q, q.ng), normalize(t0 * (r * cos(6.2831853 * two.y)) + t1 * (r * sin(6.2831853 * two.y)) + q.ng * (a + 0.02)), 0.9));
+    let key = normalize(vec3f(0.35, 0.8, 0.0) + T * 0.4);
+    seen = q.albedo * (mix(light, vec3f(luma(light)), 0.35) * open * (0.34 + 0.3 * q.n.y + 0.55 * max(dot(q.n, key), 0.0)) + day * 0.12 * max(dot(q.n, n), 0.0));
+  } else if (d.y < -0.02) { // what stands on the floor darkens it
+    let up = fract(uv.y * 7.0) * 2.8 - 0.44; let t = up / -d.y;
+    if (t > 0.0 && t < 6.0 && !visible(p + d * t + vec3f(0.0, 0.02, 0.0), normalize(vec3f(two.x - 0.5, 0.45, two.y - 0.5)), 0.8)) { seen *= 0.4; }
+  }
+  return seen * 0.88;
 }
 
 /// What the lamps give to the haze between the eye and `far`: one cell of the lamp list on the way, one lamp of it, one point on the line of

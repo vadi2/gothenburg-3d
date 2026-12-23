@@ -60,6 +60,11 @@
 - Trams near the camera have a saloon, glass and small parts only within 38 m: `export.mjs` writes these parts as patterns with a count of 0, and
   `tram <x z heading m/s share of seats taken>` in a file of extras (`wholeTram` in `compile.cpp`) builds a tram with passengers, lamps and sign from them.
   Its passengers are pose 20 of `people.mjs`, on a seat 44 cm high.
+- Behind shop windows (`shopRoom` in `material.wgsl`) stand photographs where the game has them (`public/cinematic/shops/rooms.webp`, exported as
+  `shop-photos.jpg`), else drawings. In front of these, people and tables: they really stand 33.2 m below the pavement, and `shop()` in
+  `pathtrace.wgsl` lets the ray go on there. `compile.cpp` puts them behind panes less than 45 m from the focus line (bit 9 of a pane's number).
+- What the game shows only close by is hidden during the export, which looks from high above: `export.mjs` has to switch it on (tables of the cafés).
+  What it shows only at certain hours is always in the dump: `compile.cpp` has to leave it out (the "Stängt" cards).
 
 ## Next
-Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: flat rooms behind shop windows.
+Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: shops without a photograph (flat drawings), guests all in winter coats.

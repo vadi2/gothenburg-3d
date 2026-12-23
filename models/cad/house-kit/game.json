@@ -1,0 +1,23 @@
+{
+  "out": "public/models/house-kit.glb",
+  "materials": {
+    "casing": { "color": "#ffffff" },
+    "sill": { "color": "#ffffff" },
+    "gable": { "color": "#ffffff" },
+    "hood": { "color": "#ffffff" },
+    "cornice": { "color": "#ffffff" },
+    "band": { "color": "#ffffff" },
+    "portal": { "color": "#ffffff" },
+    "pipe": { "color": "#ffffff" }
+  },
+  "parts": [
+    { "body": "casing", "material": "casing", "error": [1.5, 4, 8] },
+    { "body": "sill", "material": "sill", "error": [2, 6, 14] },
+    { "body": "gable", "material": "gable", "error": [2, 6, 10] },
+    { "body": "hood", "material": "hood", "error": [2, 6, 14] },
+    { "body": "cornice", "material": "cornice", "error": [2, 7, 16] },
+    { "body": "band", "material": "band", "error": [2, 6, 12] },
+    { "body": "portal", "material": "portal", "error": [2, 6, 12] },
+    { "body": "pipe", "material": "pipe", "error": [2, 5, 10] }
+  ]
+}
