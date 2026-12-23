@@ -63,6 +63,7 @@ const COVER = 64;        // raster flag: satellites see mostly tree crowns here
 const LEAFY = 45;        // so at least this many trees per hectare there, or LEAFIER times as many as elsewhere in that zone
 const LEAFIER = 1.5;
 const CROWDED = 1.32;    // in a wood crowns grow into each other: this much wider than on a tree by itself
+const PATIENCE = 600;    // frames to wait for the tram masts, at most
 const NO_TREES = new Set(['pitch', 'playground', 'track', 'tee', 'green', 'bunker', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'marina', 'plant_nursery']);
 
@@ -99,7 +100,7 @@ export default {
       if (!asked) { asked = true; load(); } // the map of trees must not compete with the downloads that the start waits for
       if (done || !data) return;
       const t = performance.now();
-      done = ctx.spare(() => job.next().done, 4); // a city without trees looks bare: these first
+      ctx.spare(() => { const step = job.next(); done = !!step.done; return done || step.value; }, 4); // a city without trees looks bare: these first
       ctx.stats.treesMs = Math.round((ctx.stats.treesMs || 0) + performance.now() - t);
     });
   },
@@ -216,14 +217,13 @@ function* plant(mask, mapped, ctx, segments) {
   const grid = rng(1621); // three numbers for each square, whatever comes of it
   let rand = grid; // of the tree at hand
   const trees = [];
-  // One tree per 4 m bucket is enough to keep trunks apart (neighbouring buckets are distance-checked).
+  // Trees by the 4 m bucket they stand in, chained by `next` where there are more.
   const B = 4, bw = Math.ceil((mask.maxx - mask.minx) / B) + 2, taken = new Map();
   const bucket = (x, z) => (Math.floor((z - mask.minz) / B) + 1) * bw + Math.floor((x - mask.minx) / B) + 1;
   function crowded(x, z, d) {
     const k = bucket(x, z);
     for (let j = -bw; j <= bw; j += bw) for (let i = -1; i <= 1; i++) {
-      const t = taken.get(k + i + j);
-      if (t && (t.x - x) ** 2 + (t.z - z) ** 2 < d * d) return true;
+      for (let t = taken.get(k + i + j); t; t = t.next) if ((t.x - x) ** 2 + (t.z - z) ** 2 < d * d) return true;
     }
     return false;
   }
@@ -247,7 +247,10 @@ function* plant(mask, mapped, ctx, segments) {
     const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: wood ? CROWDED : 1 };
     if (inRack(x, z)) return;
     trees.push(t);
-    if (sunk === undefined) taken.set(bucket(x, z), t);
+    if (sunk !== undefined) return;
+    const k = bucket(x, z);
+    t.next = taken.get(k);
+    taken.set(k, t);
   }
 
   /** May a mapped tree stand here? Close to walls and kerbs the raster is too coarse, so measure. */
@@ -336,7 +339,19 @@ function* plant(mask, mapped, ctx, segments) {
     const x = young[i] / 10, z = -young[i + 1] / 10, s = 0.42 + lot() * 0.3, a = lot() * Math.PI * 2, tint = lot();
     if (free(x, z, []) && !crowded(x, z, 3.2)) trees.push({ x, z, sp: noise(x / 40, z / 40) > 0.5 ? BIRCH : LINDEN, s, sunk: 0, a, tint, wide: 1 });
   }
-  return trees;
+
+  // Most tram masts are not on the map. catenary.js has put them up by now, as a rule.
+  const masts = () => ctx.posts.find((p) => p.kind === 'mast')?.items;
+  for (let i = 0; i < PATIENCE && 'feature:catenary' in ctx.timings && !masts(); i++) yield true;
+  const gone = new Set();
+  for (const m of masts() ?? []) {
+    if (++n % 500 === 0) yield;
+    for (let k = bucket(m.x, m.z), j = -bw; j <= bw; j += bw) for (let i = -1; i <= 1; i++) for (let t = taken.get(k + i + j); t; t = t.next) {
+      if (Math.hypot(t.x - m.x, t.z - m.z) < 0.6) gone.add(t);
+    }
+  }
+  for (const t of trees) delete t.next;
+  return gone.size ? trees.filter((t) => !gone.has(t)) : trees;
 }
 
 function valueNoise(rand) {
@@ -606,7 +621,12 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     return l;
   });
 
-  if (CLOSE) ctx.later('lime-wood', async ({ model }) => growWood(THREE, close[LINDEN].mesh.geometry, LINDEN, await model('models/lime-wood.glb')), { standard: true, first: true });
+  // Trees fill more of the picture than anything else that comes late, so neither waits in the queue.
+  let grown; // settled once the limes have their wood, or have to do without
+  const wood = new Promise((r) => { grown = r; });
+  if (CLOSE) ctx.later('lime-wood', async ({ model }) => {
+    try { growWood(THREE, close[LINDEN].mesh.geometry, LINDEN, await model('models/lime-wood.glb')); } finally { grown(); }
+  }, { standard: true, first: true });
 
   const cards = lod('trees-cards', shapes.card, cardMaterial, Math.min(total, room * 2));
 
@@ -675,10 +695,11 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
       cardMap.value = baked.colour; facingMap.value = baked.facing; outline.value = baked.outline;
       lastPos.x = Infinity; // select again
     };
+    await wood; // the cards are pictures of it
     await bake();
     // Pictures drawn on the graphics card are gone when it is reset.
     ctx.renderer.domElement.addEventListener('webglcontextrestored', () => { cardMap.value = null; flat.value = 0; lastPos.x = Infinity; bake(); });
-  }, { standard: true });
+  }, { standard: true, first: true });
   ctx.onUpdate((dt) => {
     time.value += dt;
     if (leafMap.value) ready.value = Math.min(1, ready.value + dt);

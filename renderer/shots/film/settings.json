@@ -171,6 +171,18 @@
    "part": "-b"
   },
   {
+   "name": "992-canal",
+   "scene": "canal-film",
+   "piece": "--to 95",
+   "part": "-a"
+  },
+  {
+   "name": "992-canal",
+   "scene": "canal-film",
+   "piece": "--from 96",
+   "part": "-b"
+  },
+  {
    "name": "995-snow-haga",
    "scene": "haga-snow-film",
    "piece": "--to 79",
@@ -185,6 +197,42 @@
   {
    "name": "995-snow-haga",
    "scene": "haga-snow-film",
+   "piece": "--from 160",
+   "part": "-c"
+  },
+  {
+   "name": "996-roofs",
+   "scene": "roofs-film",
+   "piece": "--to 87",
+   "part": "-a"
+  },
+  {
+   "name": "996-roofs",
+   "scene": "roofs-film",
+   "piece": "--from 88 --to 175",
+   "part": "-b"
+  },
+  {
+   "name": "996-roofs",
+   "scene": "roofs-film",
+   "piece": "--from 176",
+   "part": "-c"
+  },
+  {
+   "name": "997-gota",
+   "scene": "gota-film",
+   "piece": "--to 79",
+   "part": "-a"
+  },
+  {
+   "name": "997-gota",
+   "scene": "gota-film",
+   "piece": "--from 80 --to 159",
+   "part": "-b"
+  },
+  {
+   "name": "997-gota",
+   "scene": "gota-film",
    "piece": "--from 160",
    "part": "-c"
   }

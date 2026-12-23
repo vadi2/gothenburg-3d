@@ -22,6 +22,8 @@ import {
   roofPlanes,
 } from './roofs.js';
 import { dress } from './districts/dressing.js';
+import { dressPairs } from './districts/pairs.js';
+import { dressSlab, SLAB } from './districts/slabs.js';
 import { dressPenny, entrancesOf, headOf } from './districts/penny.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, floorBands, stands } from './attached.js';
 import { partyWalls, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
@@ -88,7 +90,7 @@ export const extruder = {
       if (avenyn && style === STONE && !b.fc && (j * 131) % 1 < 0.3) style = LAMELLA; // a third of the avenue was rebuilt after the war
       const low = isLow(b, style), garage = low && (b.c === 'garage' || b.c === 'garages');
 
-      const look = seen ? null : LOOKS[b.look], end = look?.gable ? longest(outer) * (look.strip ? 0.5 : 0.35) : 0; // walls shorter than this are windowless ends
+      const look = seen ? null : LOOKS[b.look], end = look?.gable ? longest(outer) * (look.ends ?? (look.strip ? 0.5 : 0.35)) : 0; // walls shorter than this are windowless ends
 
       let brick = false;
       if (steeple?.wall) { col.set(steeple.wall); brick = !!steeple.brick; }
@@ -164,7 +166,7 @@ export const extruder = {
       // Offices: bays as the shader draws them, and an entrance as wide as `span` bays on the front and the back.
       const narrow = seed / 255 < 0.45, wide = !narrow && seed / 255 < 0.75, span = wide ? 1 : 3;
       const bay = mh ? 0 : office ? (narrow ? 1.6 : wide ? 2.7 : 1.35) : look?.tight ? TIGHT_BAY : BAY[style];
-      const kind = look?.fresh && style === LAMELLA ? FRESH : look?.penny ? LAMELLA | (15 << 4) : style; // for the shader
+      const kind = look?.fresh && style === LAMELLA ? FRESH : look?.penny || look?.pairs ? LAMELLA | (15 << 4) : look?.slab ? SLAB : style; // for the shader
       const sunny = look?.balcony ? lookSides(outer, look.balcony) : balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 && !look?.plain ? outer : null);
       const next = !mh && !low && (style === STONE || style === LAMELLA || style === LANDSHOVDING || style === MODERN) ? beside(bi, outer) : null; // the houses along each wall
       if (next && sunny.sides.length) sunny.sides = sunny.sides.filter((i) => !next[i]);
@@ -202,6 +204,7 @@ export const extruder = {
           const fire = !ri && !look?.blind && !look?.penny && L >= end && next?.[i] > 0; // against the house next door
           let door = fire || !bays || (fronts && (ri || !fronts.includes(i))) || (office && bays < span + 2) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
           if (door && !ri && sunny.backs && sunny.sides.includes(i)) door = 0; // the entrances are on the other side
+          if (look?.slab) door = 0; // dressSlab() sets its own, on the ground
           if (door && blanks.length) door = freeBay(door - 1, blanks, bays, office ? (span - 1) / 2 : 0, g[i / 2] - base, g[k / 2] - base) + 1;
           if (door && office) {
             door = Math.min(Math.max(door, 2), bays - 1, 62);
@@ -213,7 +216,7 @@ export const extruder = {
             const m = (door - 0.5) / bays, rise = base - (g[i / 2] + (g[k / 2] - g[i / 2]) * m);
             if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
-          const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors + (look?.tight ? TIGHT : 0), bits = look?.penny ? flags : flags | (door << DOOR_SHIFT);
+          const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors + (look?.tight ? TIGHT : 0), bits = look?.penny || look?.pairs ? flags : flags | (door << DOOR_SHIFT);
           const blind = !ri && (look?.blind || L < end); // the windowless end of a slab
           const own = fire ? col.clone() : null;
           if (blind) { door = 0; col.set(look.gable); t.setColor(col); t.setFac(LAMELLA | (15 << 4), seed, count, flags); }
@@ -283,10 +286,11 @@ export const extruder = {
               t.vert(qx, yE, -qy, L, eaves, L, eaves); deep(0); t.vert(px, yE, -py, 0, eaves, L, eaves); t.quad();
               continue;
             }
-            deep(s0); t.vert(px, y0, -py, L * s0, v0, L, eaves);
-            deep(s1); t.vert(qx, y0, -qy, L * s1, v0, L, eaves);
-            t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, eaves);
-            deep(s0); t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, eaves);
+            const crown = look?.pairs ? eaves + 3 : eaves; // no moulding under this roof
+            deep(s0); t.vert(px, y0, -py, L * s0, v0, L, crown);
+            deep(s1); t.vert(qx, y0, -qy, L * s1, v0, L, crown);
+            t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, crown);
+            deep(s0); t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, crown);
             if (gate || !gates.length) { t.quad(); continue; }
             // A corner where the top of the opening beside it ends, or a hairline of sky shows along the joint.
             const at = t.nv - 4, left = q ? gateAt(cuts[q - 1], s0) : null, right = q < cuts.length - 2 ? gateAt(s1, cuts[q + 2]) : null;
@@ -299,6 +303,14 @@ export const extruder = {
           t.setCorners(false, false);
           if (parts) t.setColor(col);
           if (look?.penny) dressPenny(t, look.penny, { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, eaves, floors, bays, door, seed, col, cap, ways, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
+          if (look?.pairs && !ri) {
+            const up = (x, y) => (roof.planes ? roofAt(roof.planes, x, y) : 0);
+            dressPairs(t, look.pairs, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, seed, col, cap, up0: up(ax, ay), up1: up(r[k], r[k + 1]), ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
+          }
+          if (look?.slab && !ri) {
+            const at = { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, eaves, floors, seed, col, cap, gates, yard: lookSides(outer, { min: 6, court: 1 }).sides.includes(i), ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base };
+            for (const u of dressSlab(t, look.slab, at)) entrances.push(ax + at.ux * u, -ay - at.uy * u);
+          }
           if (look?.dress && !ri && !blind) dress(t, look.dress, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, seed, col, cap });
           if (blind) { col.set(look.walls[Math.floor(j * look.walls.length)]); t.setColor(col); }
           if (fire) { col.copy(own); t.setColor(col); }
@@ -456,7 +468,7 @@ export const extruder = {
       if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
 
       // ---- chimneys along the ridge
-      if (roof.box && !mh && !look?.fresh && area > 60 && (homes || style === WOOD || style === LAMELLA)) {
+      if (roof.box && !mh && !look?.fresh && !look?.pairs && area > 60 && (homes || style === WOOD || style === LAMELLA)) {
         const { cx, cy, ax, ay, hl } = roof.box;
         const count = homes ? Math.min(style === STONE ? 5 : 3, Math.max(1, Math.round(hl / 6))) : style === LAMELLA ? Math.min(4, Math.max(1, Math.round(hl / 9))) : 1;
         stackLook();
@@ -666,6 +678,8 @@ export const extruder = {
       const own = LOOKS[b.look]?.pitch; // a low roof over a stepped plan too
       const box = rings.length === 1 && outer.length <= 48 ? orientedBox(outer) : null;
       if (box && area / (4 * box.hl * box.hw) > (own ? 0.5 : rs ? 0.72 : 0.84) && box.hw < (style === INDUSTRY ? 22 : 13)) {
+        const falls = LOOKS[b.look]?.falls; // the point that roofs with one slope fall towards
+        if (falls && box.ay * (falls[0] - box.cx) - box.ax * (falls[1] - box.cy) < 0) { box.ax = -box.ax; box.ay = -box.ay; }
         const shape = rs || (style === WOOD || style === CHURCH || hut || r < 0.7 ? 'gabled' : 'hipped');
         const pitch = own ?? (style === CHURCH ? 1.1 : style === LAMELLA ? 0.42 : style === WOOD ? 0.72 : hut ? 0.5 : style === INDUSTRY ? 0.22 : 0.62);
         const rise = Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
