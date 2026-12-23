@@ -85,10 +85,13 @@ export function createPost(ctx) {
     sunAt.value.set(sun.x / 2 + 0.5, sun.y / 2 + 0.5, strength);
   };
 
-  /** Focus on the rider. A lens that looks at something far away, as from the air, blurs nothing behind it. */
-  const focus = () => {
+  /**
+   * Focus on the rider. A lens that looks at something far away, as from the air, blurs nothing behind it; neither
+   * does one that is nearly closed because the sun is high, as in every photo of a street at noon.
+   */
+  const focus = (noon) => {
     const away = camera.position.distanceTo(ctx.player.position);
-    lens.value.set(Math.max(20, away * 4), 0.0021 * (1 - THREE.MathUtils.smoothstep(away, 12, 40)));
+    lens.value.set(Math.max(20, away * 4), 0.0021 * (1 - THREE.MathUtils.smoothstep(away, 12, 40)) * (1 - noon));
   };
 
   renderer.info.autoReset = false; // count the whole frame, not only its last pass
@@ -101,7 +104,9 @@ export function createPost(ctx) {
 
     const ground = ctx.heightAt(camera.position.x, camera.position.z), { sky } = ctx;
     placeSun(sky);
-    focus();
+    // 0 in the evening and at night, 1 under a high, clear sun: sunDir.y is the sine of its height, 16 to 33 degrees here.
+    const noon = sky && !sky.rain ? THREE.MathUtils.smoothstep(sky.sunDir.y, 0.28, 0.54) * (1 - sky.night) : 0;
+    focus(noon);
     // On the ground, far streets would only shimmer; from the air it is the blocks themselves that need it.
     reachFar.value = 400 + 4 * Math.max(0, camera.position.y - ground - 15);
     renderer.autoClear = false; // every pass covers its whole target, and `up` adds to what is there
@@ -124,7 +129,7 @@ export function createPost(ctx) {
     if (sky) {
       u.mood.value.set(sky.uniforms.glowI.value, sky.night);
       for (const k of ['horizon', 'glow', 'sunDir']) u[k].value.copy(sky.uniforms[k].value);
-      u.haze.value = 0.0007 * (sky.rain ? 1.8 : 1 + 0.5 * sky.uniforms.glowI.value);
+      u.haze.value = 0.0007 * (sky.rain ? 1.8 : 1 + 0.5 * sky.uniforms.glowI.value - 0.65 * noon);
       u.ground.value = ground;
     }
     u.time.value = performance.now() / 1000 % 64;

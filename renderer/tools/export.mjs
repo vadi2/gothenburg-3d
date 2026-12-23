@@ -56,7 +56,10 @@ await page.evaluate(({ x, z }) => {
     list.push([m, o.geometry.attributes.iKind.getX(i), o.geometry.attributes.iKind.getY(i)]);
   } });
   window.__trees = list;
+  // Moored boats are treated the same way: remember all of them as they are now, and put them back once the camera is home.
+  const boats = []; ctx.scene.traverse((o) => { if (o.isInstancedMesh && o.parent && [o.name, o.parent.name].includes('boats')) boats.push([o, o.count, o.instanceMatrix.array.slice(0, o.count * 16), o.instanceColor?.array.slice(0, o.count * 3)]); });
   cam.updateMatrixWorld = own; cam.position.copy(was[0]); cam.quaternion.copy(was[1]); cam.fov = was[2]; cam.updateProjectionMatrix(); ctx._update(0.001);
+  for (const [o, count, places, tints] of boats) if (count > o.count) { o.count = count; o.visible = true; o.instanceMatrix.array.set(places); if (tints) o.instanceColor.array.set(tints); }
 }, { x, z });
 console.log(`city ready after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 
@@ -106,19 +109,21 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
     let shown = true; const path = [];
     for (let q = o; q; q = q.parent) { shown &&= q.visible; if (q.name) path.unshift(q.name); }
     const why = (s) => { skipped[s] = (skipped[s] ?? 0) + 1; };
-    if (!shown) { why('hidden'); continue; }
+    // The parts of a tram as patterns, also when none is near: gbg-compile puts whole trams where a file of extras wants one.
+    const pattern = /^tram(s|-detail|-glass|-interior)-\d$/.test(o.name);
+    if (!shown && !pattern) { why('hidden'); continue; }
     const g = o.geometry;
     const entry = { path: path.join('/'), type: o.type, lines: !!o.isLine, segments: !!o.isLineSegments, material: [o.material].flat().map(material), castShadow: o.castShadow };
     if (!g.boundingSphere) g.computeBoundingSphere();
     if (o.isInstancedMesh) {
-      if (!o.count) { why('empty'); continue; }
+      if (!o.count && !pattern) { why('empty'); continue; }
       const keep = [];
-      for (let i = 0; i < o.count; i++) {
+      for (let i = 0; i < o.count && shown; i++) {
         o.getMatrixAt(i, me); me.premultiply(o.matrixWorld); p.setFromMatrixPosition(me);
         const s = me.getMaxScaleOnAxis(); if (s < 1e-5) continue;
         if (Math.hypot(p.x - x, p.z - z) < radius + (g.boundingSphere?.radius || 0) * s) keep.push(i);
       }
-      if (!keep.length) { why('far'); continue; }
+      if (!keep.length && !pattern) { why('far'); continue; }
       const m = new Float32Array(keep.length * 16); keep.forEach((i, k) => { o.getMatrixAt(i, me); me.premultiply(o.matrixWorld); me.toArray(m, k * 16); });
       entry.count = keep.length; entry.matrices = await send(m);
       if (o.instanceColor) { const c = new Float32Array(keep.length * 3); keep.forEach((i, k) => { for (let q = 0; q < 3; q++) c[k * 3 + q] = o.instanceColor.array[i * 3 + q]; }); entry.colors = await send(c); }

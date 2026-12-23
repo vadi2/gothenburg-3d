@@ -21,6 +21,7 @@ The last columns are the md5 sums of the files used (2k JPG from Poly Haven): co
 | asphalt-new | Photo of the ground in Gothenburg | the owner of this game | for this game | ae680e848a9aa8483c8f16db1a0440f8 | 696ba00372ada2217881c8332500edc6 | 8f39eada63b34c1ac55ab280590326b4 |
 | asphalt-worn | [Asphalt 04](https://polyhaven.com/a/asphalt_04) | Jenelle van Heerden, Sergej Majboroda | CC0 1.0 | a9c6f84cfd568368607898351fce9b51 | 7c908104ea09ed7749d287a85bdae485 | 86aa0c868aa1a4c3a0bc0e96732b506a |
 | wood-panel | [White Planks Clean](https://polyhaven.com/a/white_planks_clean) | Rob Tuytel | CC0 1.0 | f14e54f746dc08d4119544f8e52284a3 | af55360aebd7a7c96ef1a71ca308ecab | 2db451b09b12651c8d1f41d69979dc7b |
+| paint-peeling | [Wood Peeling Paint Weathered](https://polyhaven.com/a/wood_peeling_paint_weathered) | Rob Tuytel, Dimitrios Savva | CC0 1.0 | 068bc6219393fa397ea419e8b399b310 | ac0ac16338d9e4f362a7cb87bf24ef3d | 97076128f8b480b85766e577c2975b2e |
 | roof-tiles | [Roof 09](https://polyhaven.com/a/roof_09) | Rob Tuytel | CC0 1.0 | 2a6c442ba9675851adf0bab8fad7c55c | 53809b74f6ad5a6633c9c44af3482f15 | a2f1328d0ad5e066ff2ce264b5bae090 |
 | sheet-metal | [Blue Metal Plate](https://polyhaven.com/a/blue_metal_plate) | Rob Tuytel | CC0 1.0 | 6189f7c443f0b7767d3e046f021b5495 | c460b1b25b5d418218982d8b100822b8 | d0f422ae772522cc3978f2bf2bbb5902 |
 | painted-metal | [Green Metal Rust](https://polyhaven.com/a/green_metal_rust) | Rob Tuytel | CC0 1.0 | fed1afb0e3b6f5a5710cee229fd54897 | 379dfb43f495a44569674717e974b920 | d2b0d367da9f077b0f5727be761896fa |

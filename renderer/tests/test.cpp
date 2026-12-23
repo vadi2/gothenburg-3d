@@ -81,6 +81,9 @@ int main() {
     for (int lamp = 0; lamp < 2; lamp++) { r.setScene(s, 1); r.look.lightScale = float(lamp); if (lamp) { std::fill(e.rgb.begin(), e.rgb.end(), 0.f); r.setEnv(e); } r.resize(32, 32); for (r.frame = 0; r.frame < 128; r.frame++) r.trace(0, 0, 32, 32, 1);
       auto px = g.read(r.film, 32 * 32 * 64); auto* q = reinterpret_cast<const float*>(px.data()); for (int k = 0; k < 1024; k++) both[lamp] += q[k * 16 + 1] / q[k * 16 + 3] / 1024; }
     CHECK(std::fabs(both[1] / both[0] - 1.6) < .06, "one lamp lights the floor as it should: %.3f (1.6 by hand)", both[1] / both[0]);
+    // A headlight 400 m away is a very small ball: rounding must not make it brighter (nor endless) than it is.
+    s.lights[0] = {{0, 399, -2}, .07f, {5.224e7f, 5.224e7f, 5.224e7f}, -1, {0, -1, 0}}; s.lights.pop_back(); r.setScene(s, 1); r.resize(32, 32); for (r.frame = 0; r.frame < 128; r.frame++) r.trace(0, 0, 32, 32, 1);
+    double far = 0; { auto px = g.read(r.film, 32 * 32 * 64); auto* q = reinterpret_cast<const float*>(px.data()); for (int k = 0; k < 1024; k++) far += q[k * 16 + 1] / q[k * 16 + 3] / 1024; } CHECK(std::fabs(far / both[0] - 1.6) < .06, "so does a small one 400 m away: %.3f (1.6 by hand)", far / both[0]);
   }
   { // The film must keep black black and be brighter for more light.
     std::vector<float> l(64 * 32 * 4); for (size_t i = 0; i < 64 * 32; i++) { float v = float(i % 64) / 63; for (int k = 0; k < 3; k++) l[i * 4 + size_t(k)] = v * v * 4; l[i * 4 + 3] = 1; }

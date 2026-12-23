@@ -1,6 +1,6 @@
 // Winter clothes over the characters of people.mjs: a coat, a scarf, a knitted hat. All is made anew from the body for every pose, always with
 // the same corners. Coat: the body's own skin of arms and chest, smoothed and moved outwards, and below the waist a wide tube around both legs.
-export const PARTS = { coat: 3, scarf: 4, hat: 5, button: 6 };
+export const PARTS = { coat: 3, scarf: 4, hat: 5, button: 6, glove: 7 };
 // coat: [hem as a share of the hip's height, how thick (m)]; what a person does not have stays away.
 export const WINTER = {
   Female_Adult_04: { scarf: 1, hat: 1 }, Female_Adult_07: { coat: [0.58, 0.016], scarf: 1 }, Female_Adult_09: { coat: [0.5, 0.016], hat: 1 }, Female_Adult_11: { coat: [0.62, 0.018], scarf: 1, hat: 1 },
@@ -58,7 +58,7 @@ export function dress(plan, count, at, share, bone) {
       const c = middle(slab), old = last; let r = soften(belt(slab, c)).map((v) => v + thick - 0.003); if (old) { const mid = [0, 1].map((k) => c[k] * 0.35 + old.c[k] * 0.65); const tight = belt(slab, mid); r = soften(tight).map((v, k) => Math.max(tight[k] + (i > 2 ? 0.012 : 0), v + thick + Math.min(0.012, i * 0.004 - 0.002), old.r[k] * 0.995 + 0.0015)); last = { c: mid, r }; } else last = { c, r }; cut.push({ y, ...last }); }
     // Cloth falls from the ribs to the hips in one line: no ring is much narrower than the one below it.
     for (let i = rows - 1; i >= 0; i--) { const drop = (cut[i].y - cut[i + 1].y) * 0.3; cut[i].r = cut[i].r.map((v, k) => Math.max(v, cut[i + 1].r[k] - drop)); }
-    cut.forEach(({ c, y, r }, i) => { const wave = (a) => 0.006 * (i / rows) * Math.sin(a * 5 + 1.3) + 0.004 * (i / rows) * Math.sin(a * 9 + i * 0.3); rings.push(ring(c, y, r.map((v, k) => v + wave(k / SIDES * 2 * Math.PI)))); });
+    cut.forEach(({ c, y, r }, i) => { const wave = (a) => (i / rows) ** 1.3 * (0.011 * Math.sin(a * 5 + 1.3) + 0.007 * Math.sin(a * 8 + i * 0.12) + 0.003 * Math.sin(a * 13 + 2)); rings.push(ring(c, y, r.map((v, k) => v + wave(k / SIDES * 2 * Math.PI)))); });
     rings.unshift(ring([rings[0].reduce((a, q) => a + q[0] / SIDES, 0), rings[0].reduce((a, q) => a + q[2] / SIDES, 0)], waist + 0.004, belt(rings[0], middle(rings[0])).map((v) => v - 0.05)));
     const foot = rings.at(-1); rings.push(ring(last.c, foot[0][1] + 0.004, last.r.map((v) => v - 0.02)), rings.at(-3).map((q) => { const m = last.c, l = Math.hypot(q[0] - m[0], q[2] - m[1]) || 1; return [q[0] - (q[0] - m[0]) / l * 0.02, q[1], q[2] - (q[2] - m[1]) / l * 0.02]; }));   // the hem is turned in
     tube(rings, PARTS.coat);
@@ -71,6 +71,16 @@ export function dress(plan, count, at, share, bone) {
     for (let i = 0; i < steps; i++) for (let k = 0; k < 3; k++) { const a = strip + i * 4 + k; faces.push([a, a + 4, a + 1, PARTS.coat], [a + 1, a + 4, a + 5, PARTS.coat]); }
     for (let b = 0; b < 5; b++) { const i = 1 + b * 3, y = from + (foot[0][1] + 0.004 - from) * i / steps, at0 = p.length; p.push([mid + 0.008, y, zs[i] + 0.0115]); n.push([0, 0, 1]); uv.push([0, 0]); for (let k = 0; k < 10; k++) { const a = k / 10 * 2 * Math.PI; for (const [l, d] of [[0.0105, 0.0105], [0.0125, 0.005]]) { p.push([mid + 0.008 + l * Math.cos(a), y + l * Math.sin(a), zs[i] + d]); n.push(unit([Math.cos(a), Math.sin(a), l < 0.012 ? 2.5 : 0.4])); uv.push([0, 0]); } }
       for (let k = 0; k < 10; k++) { const a = at0 + 1 + k * 2, c = at0 + 1 + (k + 1) % 10 * 2; faces.push([at0, a, c, PARTS.button], [a, a + 1, c, PARTS.button], [c, a + 1, c + 1, PARTS.button]); } }
+    // The back: a slit from below the hips to the hem, one side over the other, and a half belt with two buttons at the waist.
+    const back = (x, y) => { let z = 1e9; for (const q of chest) if (y > waist - 0.06 && Math.abs(q[1] - y) < 0.025 && Math.abs(q[0] - x) < 0.03) z = Math.min(z, q[2]);
+      for (let j = 1; j + 1 < rings.length - 2; j++) { const [A, B] = [rings[j], rings[j + 1]]; if (A[0][1] < y - 1e-6 || B[0][1] > y + 1e-6) continue; const t = (A[0][1] - y) / Math.max(1e-6, A[0][1] - B[0][1]);
+        for (let k = SIDES / 2; k < SIDES; k++) { const a = A[k].map((v, c) => v + (B[k][c] - v) * t), e = (k + 1) % SIDES, b = A[e].map((v, c) => v + (B[e][c] - v) * t); if ((a[0] - x) * (b[0] - x) <= 0) z = Math.min(z, a[2] + (b[2] - a[2]) * (x - a[0]) / ((b[0] - a[0]) || 1)); } } return z < 1e8 ? z : hip[2] - 0.1; };
+    const sheet = (rows2) => { const at0 = p.length, W = rows2[0].length; for (const r of rows2) for (const [x, y, z, m] of r) { p.push([x, y, z]); n.push(unit(m)); uv.push([x, y]); } for (let i = 0; i + 1 < rows2.length; i++) for (let k = 0; k + 1 < W; k++) { const a = at0 + i * W + k; faces.push([a, a + 1, a + W, PARTS.coat], [a + 1, a + W + 1, a + W, PARTS.coat]); } };
+    const low = foot[0][1] + 0.003, slit = Math.min(waist - 0.12, low + (waist - low) * 0.6), long = [];
+    for (let i = 0; i <= 12; i++) { const y = slit + (low - slit) * i / 12, z = back(mid, y), o = 0.0075 * Math.min(1, i / 3); long.push([[mid - 0.055, y, back(mid - 0.055, y) + 0.002, [-0.1, 0, -1]], [mid - 0.02, y, z - o * 0.6, [-0.1, 0, -1]], [mid + 0.003, y, z - o, [0.15, 0, -1]], [mid + 0.005, y, z - o * 0.7, [1, 0, -0.5]], [mid + 0.005, y, z + 0.006, [1, 0, -0.2]]]); } sheet(long);
+    const belt2 = [[0.0, 0.01, 1], [0.002, -0.004, 0.6], [0.006, -0.006, 0], [0.036, -0.006, 0], [0.04, -0.004, -0.6], [0.042, 0.01, -1]].map(([d, out, up]) => { const y = waist - 0.006 - d, r = []; for (let k = 0; k <= 8; k++) { const x = mid + (k / 8 - 0.5) * 0.23, e = Math.abs(k - 4) === 4; r.push([x, y, back(x, waist - 0.027) + (e ? 0.004 : out), [(k - 4) * 0.12, up, -1]]); } return r; }); sheet(belt2);
+    for (const s of [-1, 1]) { const x = mid + s * 0.078, y = waist - 0.027, z = back(x, y) - 0.0105, at0 = p.length; p.push([x, y, z]); n.push([0, 0, -1]); uv.push([0, 0]); for (let k = 0; k < 10; k++) { const a = k / 10 * 2 * Math.PI; for (const [l, d] of [[0.0105, 0], [0.0125, 0.006]]) { p.push([x + l * Math.cos(a), y + l * Math.sin(a), z + d]); n.push(unit([Math.cos(a), Math.sin(a), l < 0.012 ? -2.5 : -0.4])); uv.push([0, 0]); } }
+      for (let k = 0; k < 10; k++) { const a = at0 + 1 + k * 2, c = at0 + 1 + (k + 1) % 10 * 2; faces.push([at0, c, a, PARTS.button], [a, c, a + 1, PARTS.button], [c, c + 1, a + 1, PARTS.button]); } }
   }
   if (wear.scarf || wear.coat) {
     const neck = bone('Neck'), head = bone('Head'), list = []; for (let v = 0; v < count; v++) { const q = at(v); if (Math.abs(q[1] - (neck[1] + 0.035)) < 0.03 && share(v, /Neck|Head|Spine2/) > 0.8 && Math.hypot(q[0] - neck[0], q[2] - neck[2]) < 0.12) list.push(q); }
