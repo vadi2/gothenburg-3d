@@ -47,7 +47,7 @@ const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const range = (n, a = 0, b = 1) => Array.from({ length: n + 1 }, (_, i) => lerp(a, b, i / n));
 
 /** Triangles with smooth normals. Every shape is a grid of points, so curved surfaces shade as curved. */
-class Mesher {
+export class Mesher {
   pos = []; nor = []; col = []; part = []; hub = []; index = []; centre = [0, 0, 0];
 
   /**
@@ -293,7 +293,7 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
 }
 
 /** Turned profile: tyre, rim and, up close, spokes with the brake disc behind them. */
-function wheel(m, s, outer, z, r, near, plain, steered) {
+export function wheel(m, s, outer, z, r, near, plain, steered) {
   const part = steered ? P.STEERED_WHEEL : P.WHEEL, n = near ? 24 : plain ? 6 : 9, rim = r * 0.68, w = r > 0.4 ? 0.28 : 0.21;
   m.centre = [s * (outer - w / 2), r, z];
   const turn = (profile, look) => m.grid(n, profile.length - 1, (i, j) => {
@@ -358,7 +358,7 @@ function shutLines(m, spec, { wall, top, bottom, o, strip }) {
 }
 
 /** Seats, dashboard and people. Sweden: the driver sits on the left (+x). */
-function interior(m, spec, floor, look) {
+export function interior(m, spec, floor, look) {
   const seat = [SEAT, look], x0 = spec.bus ? 0.72 : spec.W * 0.2, z0 = spec.seat, hip = spec.eyes - 0.68;
   const chair = (x, z, y, w = 0.48) => {
     m.box(x, y - 0.08, z + 0.05, w, 0.16, 0.5, seat);

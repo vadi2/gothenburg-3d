@@ -29,6 +29,8 @@ export const MATERIALS = {
   soil: { source: 'brown_mud_dry', size: [1.3, 1.3], break: 'turn', flat: 0.8 },
   lawn: { source: 'grass_ground', size: [2.5, 2.5], break: 'turn', flat: 0.8 },
   bark: { source: 'bark_willow_02', size: [1.6, 1.6], break: 'along', flat: 0.8 },
+  denim: { source: 'denmin_fabric_02', size: [0.2, 0.2], break: 'turn', flat: 0.7, standard: false },
+  leather: { source: 'brown_leather', size: [0.3, 0.3], break: 'turn', flat: 0.8, standard: false },
 };
 
 /** Two pictures for each: `<name>-colour.webp` and `<name>-relief.webp`, `px` square. How they are laid out is told in materials.js. */
