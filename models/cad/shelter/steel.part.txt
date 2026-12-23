@@ -1,0 +1,29 @@
+partdown 2
+part "Frame" {
+  material "1018 steel"
+  color "#5a6066"
+  made by saw then weld then coat
+  param span: length = 3800 in 3000..6000 "Between the posts, along the platform"
+  param depth: length = 1400 in 1000..2000 "Between the posts, across"
+  param height: length = 2410 in 2200..2800 "Top of the posts"
+  param post_d: length = 90 in 60..120 "Posts"
+  let corners = grid(center: [0, 0], count: [2, 2], step: [span, depth])
+  // Four round posts, sunk into the paving.
+  sketch post_plan on xy(-60) { posts = repeat(circle(d: post_d), at: corners) }
+  posts = extrude(post_plan, height + 60)
+  // A turned cover hides the bolts at each foot.
+  sketch cover_plan on xy(-10) { covers = repeat(circle(d: post_d + 74), at: corners) }
+  covers = extrude(cover_plan, 34)
+  soft_covers = fillet(edges(covers.end, covers.sides), 14)
+  // Beams under the roof: two along, two across.
+  beam_back = tube(along: [[-span / 2, depth / 2, height - 50], [span / 2, depth / 2, height - 50]], d: 60)
+  beam_front = tube(along: [[-span / 2, -depth / 2, height - 50], [span / 2, -depth / 2, height - 50]], d: 60)
+  beam_left = tube(along: [[-span / 2, -depth / 2, height - 50], [-span / 2, depth / 2, height - 50]], d: 60)
+  beam_right = tube(along: [[span / 2, -depth / 2, height - 50], [span / 2, depth / 2, height - 50]], d: 60)
+  // Slim uprights behind the joints of the glass.
+  sketch upright_plan on xy(-20) { uprights = rect(22, 50, center: [-632, depth / 2 + 32], corner: 4) + rect(22, 50, center: [632, depth / 2 + 32], corner: 4) }
+  uprights = extrude(upright_plan, height)
+  sketch foot_plan on xy(-10) { feet = rect(90, 130, center: [-632, depth / 2 + 32], corner: 12) + rect(90, 130, center: [632, depth / 2 + 32], corner: 12) }
+  feet = extrude(foot_plan, 20)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
