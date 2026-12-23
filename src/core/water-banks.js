@@ -42,7 +42,7 @@ async function draw(ctx, water, pause) {
   await pause();
 
   const { trees } = await ctx.load('trees').catch(() => ({ trees: {} }));
-  const high = code(TREE + LOW) ;
+  const high = code(TREE + LOW);
   for (const flat of Object.values(trees)) for (let k = 0; k < flat.length; k += 2) {
     const x = flat[k] / 10, z = -flat[k + 1] / 10;
     if (!inside(x, z)) continue;
@@ -136,7 +136,7 @@ export const BANKS_GLSL = /* glsl */`
         }
         sum += vec4(c * k, k);
       }
-      if (sum.a > 0.96) break;
+      if (sum.a > 0.96 || y > ${TALL + LOW}.0) break; // above every roof
       t *= ${GROWTH};
     }
     return vec4(sum.rgb / max(sum.a, 0.01), sum.a);
