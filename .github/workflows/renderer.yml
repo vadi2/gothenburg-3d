@@ -77,30 +77,34 @@ jobs:
           name: gothenburg-linux-programs
           path: build
       - uses: actions/cache@v5
+        id: assets
         with:
           path: renderer/assets
-          key: renderer-assets-${{ hashFiles('renderer/tools/fetch-assets.py') }}
+          key: renderer-assets-${{ hashFiles('renderer/tools/fetch-assets.py', 'renderer/tools/people.mjs', 'renderer/tools/people-textures.py', 'renderer/tools/fetch-people.sh') }}
       - name: Install tools
         run: |
-          pip install --quiet pillow numpy
-          sudo apt-get install -y --no-install-recommends libstb-dev ninja-build
+          sudo apt-get install -y --no-install-recommends libstb-dev ninja-build python3-numpy python3-pil
           npm install -g "playwright@$PLAYWRIGHT_VERSION" && playwright install --only-shell chromium
           git clone --quiet --depth 1 https://github.com/emscripten-core/emsdk.git ../emsdk
           ../emsdk/emsdk install "$EMSDK_VERSION" && ../emsdk/emsdk activate "$EMSDK_VERSION"
           chmod +x build/gbg-*
-      - name: Fetch materials and skies
-        run: python3 renderer/tools/fetch-assets.py
+      - run: npm ci
+      - name: Fetch materials, skies and people
+        if: steps.assets.outputs.cache-hit != 'true'
+        run: |
+          python3 renderer/tools/fetch-assets.py
+          bash renderer/tools/fetch-people.sh "$RUNNER_TEMP/rocketbox"
       - name: Take the city out of the game
         run: |
-          npm ci && npm run build
+          npm run build
           node renderer/tools/export.mjs --x -260 --z -330 --out renderer/scenes/harbour
-          build/gbg-compile renderer/scenes/harbour renderer/scenes/harbour.gscn --detail 110 --mid 400
-          build/gbg-compile renderer/scenes/harbour renderer/scenes/harbour-web.gscn --detail 45 --mid 170 --reach 900 --focus -100,-600
+          node renderer/tools/export.mjs --x 640 --z 950 --radius 800 --out renderer/scenes/avenyn
+          sh renderer/tools/places.sh build
       - name: Build the web page
         run: |
           source ../emsdk/emsdk_env.sh
           emcmake cmake -S renderer -B build-web -G Ninja && ninja -C build-web
-          python3 renderer/tools/pack-web.py build-web renderer/scenes/harbour-web.gscn out/film
+          python3 renderer/tools/pack-web.py build-web out/film
           tar -C out -czf gothenburg-film-web.tar.gz film
       - name: Pack the Linux download
         run: |

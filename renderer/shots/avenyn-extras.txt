@@ -42,3 +42,25 @@ copy traffic-hatch-near 720.05 1052.91 218 .03 .06 .12 7.5
 copy traffic-hatch-glass 720.05 1052.91 218 1 1 1 7.5
 copy traffic-estate-near 641.75 969.34 38 .10 .10 .11 6.5
 copy traffic-estate-glass 641.75 969.34 38 1 1 1 6.5
+copy traffic-v60-near 689.42 1031.07 38 .30 .02 .02 6.5
+copy traffic-v60-glass 689.42 1031.07 38 1 1 1 6.5
+copy traffic-xc90-near 705.31 1051.65 38 .03 .035 .05 6.5
+copy traffic-xc90-glass 705.31 1051.65 38 1 1 1 6.5
+copy traffic-hatch-near 715.25 1064.20 38 .5 .5 .48 6.5
+copy traffic-hatch-glass 715.25 1064.20 38 1 1 1 6.5
+copy traffic-v60-near 731.05 1067.15 218 .2 .21 .22 7.5
+copy traffic-v60-glass 731.05 1067.15 218 1 1 1 7.5
+person 4 698.53 1018.99 218 1
+person 9 694.87 1031.92 38 0
+person 10 707.84 1032.02 38 2
+person 3 697.05 1050.45 218 1
+person 8 723.77 1041.19 218 0
+person 6 743.69 1072.56 38 0
+person 12 743.51 1073.96 38 1
+person 1 735.48 1086.47 218 2
+person 0 735.01 1095.68 128 0
+person 11 750.73 1089.86 38 1
+person 7 744.72 1103.35 218 2
+person 2 765.19 1093.86 38 0
+person 5 765.09 1095.20 38 1
+person 13 748.71 1116.69 218 2

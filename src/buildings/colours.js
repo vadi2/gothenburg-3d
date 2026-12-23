@@ -28,15 +28,15 @@ export const SEEN = [
   { at: [353, -663], style: 2, wall: '#d9ceb3', roof: '#a1553f' },
   // Haga along the park, from the west
   { at: [-461, -853], style: 2, wall: '#a88b66', brick: 1, seed: 250, roof: '#8a5a4c' },
-  { at: [-434, -855], style: 4, wall: '#dccfba', roof: '#97523c', tiles: 1 },  // the hussars' barracks
+  { at: [-434, -855], style: 4, wall: '#dccfba', roof: '#80503f', tiles: 1 },  // the hussars' barracks
   { at: [-408, -868], style: 1, wall: '#66675a', roof: '#3b3c3c' },
   { at: [-394, -861], style: 1, wall: '#6a544a', roof: '#3b3c3c' },
   { at: [-373, -864], style: 1, wall: '#80604f', roof: '#4a4d50' },
-  { at: [-367, -883], style: 4, wall: '#cbc3bb', roof: '#84452f', tiles: 1 },
+  { at: [-367, -883], style: 4, wall: '#cbc3bb', roof: '#704235', tiles: 1 },
   { at: [-376, -906], style: 2, wall: '#ebe2d8', roof: '#7a463c' },
-  { at: [-377, -932], style: 1, wall: '#d3c5b6', roof: '#b06050' },
-  { at: [-372, -964], style: 1, wall: '#d3c5b6', roof: '#b06050' },
-  { at: [-381, -979], style: 1, wall: '#b4b8a6', roof: '#b06050' },
+  { at: [-377, -932], style: 1, wall: '#d3c5b6', roof: '#8d5a4c' },
+  { at: [-372, -964], style: 1, wall: '#d3c5b6', roof: '#8d5a4c' },
+  { at: [-381, -979], style: 1, wall: '#b4b8a6', roof: '#8d5a4c' },
   { at: [-378, -1005], style: 2, wall: '#e6dcd6', roof: '#7a4a3e' },
   { at: [-408, -976], style: 2, wall: '#a88a64', brick: 1, seed: 143, roof: '#45484b' },  // Haga Nygata 24
   // Vasastaden, facing the park

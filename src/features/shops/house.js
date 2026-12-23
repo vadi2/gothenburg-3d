@@ -1,0 +1,142 @@
+// Shops in old houses: Haga, Majorna, Annedal. The house keeps its wall, and each window and door the shop uses gets
+// a frame, glass and perhaps an awning of its own, right in front of the one that src/buildings/ draws there.
+import { classify, chance } from '../../buildings/classify.js';
+import { doorBay } from '../../buildings/openings.js';
+import { orient, signedArea } from '../../buildings/shapes.js';
+import { BAY, LANDSHOVDING, STONE, WOOD } from '../../buildings/styles.js';
+import { SIGN_ASPECT, STRIPES } from './atlas.js';
+
+const LOW = 14;                                  // metres; taller stone houses have proper shopfronts
+const TRIM = ['#d8d2c3', '#cfc6b2', '#4a3b2f', '#2f4438', '#5a2a27', '#33383a', '#6d5a43', '#dedbd2'];
+const CANVAS = ['#24382d', '#4f1f22', '#1f2022', '#5a5347', '#2b3440']; // plain awnings, faded dark cloth
+const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, BLOCKS = 5; // surfaces, as in shops.js
+
+/**
+ * The window grid of an old house, or null for any other building.
+ * `wall(ax, az, bx, bz)` takes a wall as the outline lists it and gives { bays, bw, door }: the door's bay counted from a, or -1.
+ */
+export function houseOf(ctx, b) {
+  const h = b.h / 10;
+  if (b.mh || h > LOW) return null;
+  const rings = b.r.map((r, i) => orient(r, i === 0)), f = rings[0], area = rings.reduce((a, r) => a + signedArea(r), 0);
+  const style = classify(b, h, area, Math.hypot(f[0], f[1]));
+  if (style !== LANDSHOVDING && style !== STONE && style !== WOOD) return null;
+  let base = -Infinity, lo = Infinity;
+  for (let i = 0; i < f.length; i += 2) { const y = ctx.heightAt(f[i], -f[i + 1]); base = Math.max(base, y); lo = Math.min(lo, y); }
+  if (base - lo >= 2) return null; // from here on the ground floor lies below the highest corner, see extrude.js
+  const j = chance(b), ccw = signedArea(b.r[0]) > 0; // extrude.js walks every wall counter-clockwise
+  return {
+    base, stone: style === STONE,
+    wall(ax, az, bx, bz) {
+      const L = Math.hypot(bx - ax, bz - az), bays = Math.floor(L / BAY[style] + 0.25);
+      if (!bays) return null;
+      const g = [ctx.heightAt(ax, az) - base, ctx.heightAt(bx, bz) - base];
+      const d = doorBay(bays, g[ccw ? 0 : 1], g[ccw ? 1 : 0], (j * 131 + L * 0.37) % 1);
+      return { bays, bw: L / bays, door: d < 0 || ccw ? d : bays - 1 - d };
+    },
+  };
+}
+
+/** Awning over one window: cloth that sags a little, and a valance. `striped` or one dark colour. */
+function awning(t, atlas, c, hw, top, look, rolled, shuts) {
+  const striped = look >= CANVAS.length, k = striped ? STRIPES.length - 1 : 0, uv = striped ? atlas.stripes[k] : t.white, cloth = striped ? '#ffffff' : CANVAS[look];
+  const a = c - hw, b = c + hw, out = 0.95, yt = top + 0.06, yb = top - 0.36, yv = yb - 0.17;
+  if (rolled) {
+    t.k = CLOTH; t.box(a, b, yt - 0.1, yt + 0.03, 0.06, 0.2, striped ? '#8b8a86' : cloth);
+    t.k = METAL; t.box(a - 0.03, b + 0.03, yt + 0.03, yt + 0.05, 0, 0.22, '#5a5d5e');
+    t.k = 0; return;
+  }
+  t.k = CLOTH; t.t = shuts;
+  const u1 = striped ? uv[0] + (uv[2] - uv[0]) * 0.5 : uv[2], half = (uv[1] + uv[3]) / 2, mid = [(yb + yt) / 2 - 0.035, (out + 0.1) / 2];
+  for (const [y0, d0, y1, d1, v0, v1] of [[yb, out, ...mid, uv[1], half], [...mid, yt, 0.1, half, uv[3]]]) {
+    t.coarse = true;
+    t.quad([[a, y0, d0], [b, y0, d0], [b, y1, d1], [a, y1, d1]], cloth, [uv[0], v0, u1, v1]);
+    t.coarse = false;
+    t.quad([[b, y0 - 0.01, d0], [a, y0 - 0.01, d0], [a, y1 - 0.01, d1], [b, y1 - 0.01, d1]], striped ? '#a8a8a8' : cloth, [u1, v0, uv[0], v1]);
+  }
+  for (let i = 0; i < 4; i++) {
+    const p = a + (hw * i) / 2, q = p + hw / 2, col = striped ? (i % 2 ? '#ddd6c6' : STRIPES[k]) : cloth;
+    t.quad([[p, yv, out], [q, yv, out], [q, yb, out], [p, yb, out]], col);
+    t.quad([[q, yv, out - 0.01], [p, yv, out - 0.01], [p, yb, out - 0.01], [q, yb, out - 0.01]], col);
+  }
+  t.k = METAL;
+  for (const u of [a + 0.05, b - 0.05]) t.box(u - 0.012, u + 0.012, yb - 0.03, yb - 0.006, 0.1, out, '#4d5051');
+  t.k = 0; t.t = 0;
+}
+
+/** Everything on the wall. `o`: { atlas, type, light, late, night, group, shuts, h }. */
+export function houseFront(t, panes, s, o) {
+  const { atlas, T, light, late, night, group, shuts, h } = o, { n, bw, door, rise, stone } = s.house, f = atlas.fronts[s.look];
+  const pick = (list, k) => list[Math.floor(h(k) * list.length) % list.length];
+  const plain = door >= n / 2, hw = s.w / 2, tall = stone ? 3.3 : 2.8, glow = night ? -1.3 : 0.8 * late, room = (plain ? 1 : -1) * (s.w + 100 * group);
+  const trim = pick(TRIM, 'f'), dark = '#' + t.c.set(trim).multiplyScalar(0.72).getHexString(), leaf = h('dl') < 0.5 ? trim : pick(TRIM.slice(2, 7), 'dc');
+  const glass = (u0, u1, y0, y1) => {
+    const U = (u) => { const q = Math.min(1, Math.max(0, (u + hw) / s.w)); return plain ? f[0] + (f[2] - f[0]) * q : f[2] + (f[0] - f[2]) * q; };
+    const V = (y) => f[1] + (f[3] - f[1]) * y / tall;
+    panes.quad([[u0, rise + y0, 0.03], [u1, rise + y0, 0.03], [u1, rise + y1, 0.03], [u0, rise + y1, 0.03]], light, [U(u0), V(y0), U(u1), V(y1)], glow, room);
+  };
+  const bar = (u0, u1, y0, y1, d, color) => t.bar(u0, u1, rise + y0, rise + y1, 0.03, d, color);
+  // The openings cover the ones drawn on the wall: narrow in wooden houses, wide and high in stone ones.
+  const half = stone ? 0.92 : h('ww') < 0.5 ? 0.62 : 0.74, sill = stone ? 0.62 : 0.66, head = stone ? 3.1 : 2.58, w = 0.1, cx = (i) => (i - (n - 1) / 2) * bw;
+  const awn = h('a') < T.awning, look = Math.floor(h('s') * (CANVAS.length + 2)), rolled = h('ro') < 0.35, cross = h('mu') < 0.6;
+  for (let i = 0; i < n; i++) {
+    const c = cx(i);
+    t.k = PAINT;
+    if (i !== door) {
+      glass(c - half, c + half, sill, head);
+      bar(c - half - w, c - half, sill, head + w, 0.09, trim); bar(c + half, c + half + w, sill, head + w, 0.09, trim);
+      t.k = BOARD;
+      bar(c - half, c + half, head, head + w, 0.09, trim);
+      bar(c - half - w - 0.03, c + half + w + 0.03, sill - 0.09, sill, 0.17, stone ? '#8f897e' : trim);
+      t.k = PAINT;
+      if (cross) bar(c - 0.025, c + 0.025, sill, head, 0.065, trim);
+      bar(c - half, c + half, head - 0.52, head - 0.47, 0.065, trim);
+      if (awn) awning(t, atlas, c, half + w + 0.04, rise + head, look, rolled, shuts);
+      continue;
+    }
+    // The door, with a light over it, and a narrow window on each side where the opening is wide.
+    const d = 0.52, side = stone ? half : d;
+    glass(c - side, c + side, 0.05, head);
+    if (stone) for (const q of [-1, 1]) {
+      const p = c + q * d, e = c + q * side;
+      bar(Math.min(p, e), Math.max(p, e), 0, 0.72, 0.075, dark);
+      bar(p - 0.04, p + 0.04, 0, head, 0.09, trim);
+    }
+    const e = stone ? w : 0.15; // covers the frame drawn on the wall
+    bar(c - side - e, c - side, 0, head + w, 0.09, trim); bar(c + side, c + side + e, 0, head + w, 0.09, trim);
+    t.k = BOARD;
+    bar(c - side, c + side, head, head + w, 0.09, trim);
+    bar(c - side, c + side, 2.12, 2.19, 0.09, trim);
+    t.k = PAINT;
+    bar(c - d, c + d, 0, 0.72, 0.06, leaf);
+    bar(c - d + 0.14, c + d - 0.14, 0.14, 0.6, 0.068, '#' + t.c.set(leaf).multiplyScalar(0.8).getHexString());
+    bar(c - d, c - d + 0.1, 0.72, 2.12, 0.06, leaf); bar(c + d - 0.1, c + d, 0.72, 2.12, 0.06, leaf);
+    bar(c - d + 0.1, c + d - 0.1, 2.02, 2.12, 0.06, leaf);
+    const grip = c + (plain ? -1 : 1) * (d - 0.05);
+    t.k = METAL; t.box(grip - 0.009, grip + 0.009, rise + 0.96, rise + 1.16, 0.08, 0.096, '#8c7038', true); t.k = 0;
+    const card = (z, uv, g) => t.quad([[c - 0.14, rise + 1.5, z], [c + 0.14, rise + 1.5, z], [c + 0.14, rise + 1.64, z], [c - 0.14, rise + 1.64, z]], '#ffffff', uv, g);
+    card(0.05, atlas.cards[0], 0.3);
+    if (late < 0) card(0.06, atlas.cards[1], -2);
+    // Steps of stone up to a raised floor, down to the pavement in any case.
+    t.k = BLOCKS;
+    const reach = side + 0.12, steps = Math.max(1, Math.round(rise / 0.17));
+    for (let k = 0; k < steps; k++) {
+      const y = rise - (rise * k) / steps;
+      if (y > 0.05) t.box(c - reach, c + reach, -s.drop - 0.3, y + 0.02, 0, 0.36 + 0.26 * k, '#858279');
+    }
+    if (h('la') < 0.6) { // a lamp beside the door
+      const u = c + (door ? -1 : 1) * bw / 2, y = rise + 2.3;
+      t.k = METAL; t.box(u - 0.03, u + 0.03, y - 0.02, y + 0.04, 0, 0.2, '#232323', true); t.box(u - 0.09, u + 0.09, y - 0.06, y - 0.02, 0.09, 0.27, '#232323', true);
+      t.k = 0; t.box(u - 0.06, u + 0.06, y - 0.22, y - 0.06, 0.12, 0.24, '#ffdca8', true, 1.1);
+    }
+  }
+  // The sign: a small board over the door or in the middle, or one narrow band along the shop.
+  const band = h('si') < 0.25, sw = band ? Math.min(1.45, hw - 0.1) : 1.02 + 0.3 * h('sw'), sh = sw / SIGN_ASPECT, y = rise + head + w + 0.07 + sh;
+  const c = band || h('sd') < 0.5 ? 0 : Math.max(sw - hw, Math.min(hw - sw, cx(door))), wide = band ? hw : sw + 0.03;
+  t.k = BOARD;
+  t.box(c - wide, c + wide, y - sh - 0.02, y + sh + 0.02, 0, 0.05, T.bg, false, late);
+  t.coarse = true;
+  t.quad([[c - sw, y - sh, 0.055], [c + sw, y - sh, 0.055], [c + sw, y + sh, 0.055], [c - sw, y + sh, 0.055]], '#ffffff', atlas.signs[s.type][s.nameIdx], night ? -1.45 : late);
+  t.coarse = false; t.k = 0;
+  return y + sh;
+}
