@@ -3,30 +3,41 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <map>
 
 static const WGPUBufferUsage STORE = WGPUBufferUsage_Storage;
 template <class T> static WGPUBuffer store(Gpu& g, const char* name, const std::vector<T>& v) {
   T none{}; return g.buffer(name, std::max<size_t>(1, v.size()) * sizeof(T), STORE, v.empty() ? &none : v.data());
 }
 
+using Best = std::vector<std::pair<float, int>>;
+static float worth(const Light& l, float x, float z) { // how much a lamp matters round here
+  const float dx = l.p[0] - x, dz = l.p[2] - z, d2 = dx * dx + dz * dz;
+  if (l.cosCut > -.99f && d2 > 144) { float q = sqrtf(d2); if ((-dx * l.dir[0] - dz * l.dir[2]) / q < l.cosCut * .8f - .2f) return 0; } // turned away
+  return (l.color[0] + l.color[1] + l.color[2]) * l.r * l.r / std::max(d2, 25.f);
+}
+static Light cellOf(const std::pair<float, int>* best, size_t k) {
+  float f[12] = {}; for (size_t i = 0; i < k; i++) f[i / 2] += float(best[i].second + 1) * (i % 2 ? 4096.f : 1.f);
+  Light c; static_assert(sizeof c == sizeof f); memcpy(&c, f, sizeof f); return c;
+}
+
 /// The lamps, and which of them matter where: a header (origin, cell size, cells each way), the lamps, then per cell of the city the 24
 /// strongest, as two numbers (from 1, 0 = none) per float. Everything has the size of a Light, so one binding serves all.
-static std::vector<Light> lightList(const std::vector<Light>& in) {
+/// Lamps in `drives` are left out of the cells, and `still` gets what stands in each: see Renderer::drive.
+static std::vector<Light> lightList(const std::vector<Light>& in, const std::vector<uint8_t>& drives = {}, Best* still = nullptr) {
   std::vector<Light> o(1); if (in.empty()) return o;
   const float cell = 8; float lo[2] = {1e9f, 1e9f}, hi[2] = {-1e9f, -1e9f};
   for (auto& l : in) for (int k = 0; k < 2; k++) { lo[k] = std::min(lo[k], l.p[k * 2] - 60); hi[k] = std::max(hi[k], l.p[k * 2] + 60); }
   int nx = int((hi[0] - lo[0]) / cell) + 1, nz = int((hi[1] - lo[1]) / cell) + 1; size_t n = std::min<size_t>(in.size(), 4095);
   o[0].p[0] = lo[0]; o[0].p[1] = lo[1]; o[0].p[2] = cell; o[0].color[0] = float(nx); o[0].color[1] = float(nz); o[0].color[2] = float(n);
   o.insert(o.end(), in.begin(), in.begin() + long(n));
-  std::vector<std::pair<float, int>> best;
+  Best best;
   for (int z = 0; z < nz; z++) for (int x = 0; x < nx; x++) {
     float cx = lo[0] + (float(x) + .5f) * cell, cz = lo[1] + (float(z) + .5f) * cell; best.clear();
-    for (size_t i = 0; i < n; i++) { const Light& l = in[i]; float dx = l.p[0] - cx, dz = l.p[2] - cz, d2 = dx * dx + dz * dz;
-      if (l.cosCut > -.99f && d2 > 144) { float q = sqrtf(d2); if ((-dx * l.dir[0] - dz * l.dir[2]) / q < l.cosCut * .8f - .2f) continue; } // turned away
-      best.push_back({-(l.color[0] + l.color[1] + l.color[2]) * l.r * l.r / std::max(d2, 25.f), int(i)}); }
-    size_t k = std::min<size_t>(24, best.size()); std::partial_sort(best.begin(), best.begin() + long(k), best.end());
-    float f[12] = {}; for (size_t i = 0; i < k; i++) f[i / 2] += float(best[i].second + 1) * (i % 2 ? 4096.f : 1.f);
-    Light c; static_assert(sizeof c == sizeof f); memcpy(&c, f, sizeof f); o.push_back(c);
+    for (size_t i = 0; i < n; i++) { if (!drives.empty() && drives[i]) continue; if (float w = worth(in[i], cx, cz); w > 0) best.push_back({-w, int(i)}); }
+    size_t k = std::min<size_t>(24, best.size()); std::partial_sort(best.begin(), best.begin() + long(k), best.end()); best.resize(k);
+    if (still) still->insert(still->end(), best.begin(), best.end()), still->resize(still->size() + 24 - k, {0.f, -1});
+    o.push_back(cellOf(best.data(), k));
   }
   return o;
 }
@@ -34,8 +45,11 @@ static std::vector<Light> lightList(const std::vector<Light>& in) {
 void Renderer::setScene(const Scene& s, int threads) {
   bvh.build(s, threads);
   bNodes = store(g, "nodes", bvh.nodes); bTris = store(g, "triangles", bvh.tris); bAttrs = store(g, "attributes", bvh.attrs);
-  bInst = store(g, "instances", bvh.instances); bMat = store(g, "materials", s.materials); bLights = store(g, "lights", lightList(s.lights));
-  nLights = uint32_t(s.lights.size()); g0 = nullptr;
+  bInst = store(g, "instances", bvh.instances); bMat = store(g, "materials", s.materials); home.lights = s.lights;
+  std::vector<uint8_t> drives; for (auto& a : s.actors) if (a.bend != 0 && a.lightCount) { drives.resize(s.lights.size()); std::fill_n(drives.begin() + a.firstLight, a.lightCount, uint8_t(1)); }
+  driving.clear(); stillLamps.clear(); for (uint32_t i = 0; i < drives.size(); i++) if (drives[i]) driving.push_back(i);
+  lamps = lightList(s.lights, drives, &stillLamps); bLights = store(g, "lights", lamps); drive(s);
+  nLights = uint32_t(s.lights.size()); g0 = nullptr; setCrowd(s);
 }
 
 void Renderer::refresh(const Scene& s, int threads) {
@@ -43,6 +57,19 @@ void Renderer::refresh(const Scene& s, int threads) {
   for (auto& r : c.nodes) g.write(bNodes, &bvh.nodes[r.first], r.count * sizeof(Node8), r.first * sizeof(Node8));
   for (auto& r : c.tris) { g.write(bTris, &bvh.tris[r.first], r.count * sizeof(TriPos), r.first * sizeof(TriPos)); g.write(bAttrs, &bvh.attrs[r.first], r.count * sizeof(TriAttr), r.first * sizeof(TriAttr)); }
   g.write(bInst, bvh.instances.data(), bvh.instances.size() * sizeof(GpuInstance));
+}
+/// Headlights of cars that drive for ever: sorted into the cells they reach, among the lamps that stand there.
+void Renderer::drive(const Scene& s) {
+  if (driving.empty()) return; const float x0 = lamps[0].p[0], z0 = lamps[0].p[1], cell = lamps[0].p[2]; const int nx = int(lamps[0].color[0]), nz = int(lamps[0].color[1]); const size_t n = size_t(lamps[0].color[2]), first = 1 + n;
+  std::map<size_t, Best> more; const int REACH = 11; // cells: beyond 90 m nobody sees by them
+  for (uint32_t i : driving) { if (i >= n) continue; const Light& l = s.lights[i]; lamps[1 + i] = l; const int cx = int((l.p[0] - x0) / cell), cz = int((l.p[2] - z0) / cell);
+    for (int z = std::max(0, cz - REACH); z <= std::min(nz - 1, cz + REACH); z++) for (int x = std::max(0, cx - REACH); x <= std::min(nx - 1, cx + REACH); x++)
+      if (float w = worth(l, x0 + (float(x) + .5f) * cell, z0 + (float(z) + .5f) * cell); w > 0) more[size_t(z * nx + x)].push_back({-w, int(i)}); }
+  auto put = [&](size_t c, const Best* extra) { Best b(stillLamps.begin() + long(c * 24), stillLamps.begin() + long(c * 24 + 24)); while (!b.empty() && b.back().second < 0) b.pop_back();
+    if (extra) { b.insert(b.end(), extra->begin(), extra->end()); std::sort(b.begin(), b.end()); } lamps[first + c] = cellOf(b.data(), std::min<size_t>(24, b.size())); };
+  for (size_t c : lit) if (!more.count(c)) put(c, nullptr);
+  lit.clear(); for (auto& [c, b] : more) { put(c, &b); lit.push_back(c); }
+  g.write(bLights, lamps.data(), lamps.size() * sizeof(Light));
 }
 void Renderer::relight(const Scene& s) { auto l = lightList(s.lights); const uint64_t size = l.size() * sizeof(Light); if (size > wgpuBufferGetSize(bLights)) { bLights = store(g, "lights", l); g0 = nullptr; } else g.write(bLights, l.data(), size); }
 

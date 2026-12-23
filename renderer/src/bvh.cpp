@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <functional>
 #include <limits>
 #ifndef __EMSCRIPTEN__
 #include <thread>
@@ -61,6 +62,24 @@ struct Builder {
   }
 };
 
+/// Writes the boxes of a node's children, 8 bits per side and rounded outwards; the rest of the node stays.
+void fit(Node8& o, const Box& box, const Box* kid, uint32_t used) {
+  int e[3]; uint8_t q8[6][8] = {};
+  for (int k = 0; k < 3; k++) {
+    float w = std::max(box.hi[k] - box.lo[k], 1e-6f);
+    e[k] = (int)ceilf(log2f(w / 255.f)); while (ldexpf(255.f, e[k]) < w) e[k]++;
+    const float sc = ldexpf(1.f, e[k]);
+    for (int s = 0; s < 8; s++) if (used >> s & 1) {
+      int lo = std::clamp((int)floorf((kid[s].lo[k] - box.lo[k]) / sc), 0, 255), hi = std::clamp((int)ceilf((kid[s].hi[k] - box.lo[k]) / sc), 0, 255);
+      while (lo > 0 && box.lo[k] + lo * sc > kid[s].lo[k]) lo--;
+      while (hi < 255 && box.lo[k] + hi * sc < kid[s].hi[k]) hi++;
+      q8[k][s] = uint8_t(lo); q8[k + 3][s] = uint8_t(hi);
+    }
+  }
+  memcpy(o.w, box.lo, 12); o.w[3] = (o.w[3] & 0xff000000u) | uint32_t(e[0] & 255) | uint32_t(e[1] & 255) << 8 | uint32_t(e[2] & 255) << 16;
+  for (int k = 0; k < 6; k++) memcpy(o.w + 8 + 2 * k, q8[k], 8);
+}
+
 // Collapse to eight children by always opening the child with the largest surface. `out` primitives are renumbered
 // into leaf order; node and primitive numbers are relative to this tree and get their offset later.
 struct Wide {
@@ -91,24 +110,12 @@ struct Wide {
         }
         slotOf[bi] = bs; taken[bs] = bi;
       }
-      Node8 o{}; int e[3];
-      for (int k = 0; k < 3; k++) {
-        float w = std::max(box.hi[k] - box.lo[k], 1e-6f);
-        e[k] = (int)ceilf(log2f(w / 255.f)); while (ldexpf(255.f, e[k]) < w) e[k]++;
-      }
-      memcpy(o.w, box.lo, 12);
+      Node8 o{}; Box in8[8]; uint32_t used = 0; for (int s = 0; s < 8; s++) if (taken[s] >= 0) { in8[s] = b.nodes[kids[taken[s]]].b; used |= 1u << s; } fit(o, box, in8, used);
       uint32_t imask = 0; uint32_t childBase = uint32_t(nodes.size()), primBase = uint32_t(prims.size()), primAt = 0;
-      uint8_t meta[8] = {}, q8[6][8] = {};
+      uint8_t meta[8] = {};
       for (int s = 0; s < 8; s++) {
         if (taken[s] < 0) continue;
         const Node2& c = b.nodes[kids[taken[s]]];
-        for (int k = 0; k < 3; k++) {
-          float sc = ldexpf(1.f, e[k]);
-          int lo = std::clamp((int)floorf((c.b.lo[k] - box.lo[k]) / sc), 0, 255), hi = std::clamp((int)ceilf((c.b.hi[k] - box.lo[k]) / sc), 0, 255);
-          while (lo > 0 && box.lo[k] + lo * sc > c.b.lo[k]) lo--;
-          while (hi < 255 && box.lo[k] + hi * sc < c.b.hi[k]) hi++;
-          q8[k][s] = uint8_t(lo); q8[k + 3][s] = uint8_t(hi);
-        }
         if (c.count) {
           meta[s] = uint8_t((c.count == 1 ? 1 : c.count == 2 ? 3 : 7) << 5 | primAt);
           for (uint32_t i = 0; i < c.count; i++) prims.push_back(b.order[c.first + i]);
@@ -118,10 +125,9 @@ struct Wide {
           queue.push_back({kids[taken[s]], uint32_t(nodes.size())}); nodes.push_back({});
         }
       }
-      o.w[3] = uint32_t(e[0] & 255) | uint32_t(e[1] & 255) << 8 | uint32_t(e[2] & 255) << 16 | imask << 24;
+      o.w[3] |= imask << 24;
       o.w[4] = childBase; o.w[5] = primBase;
       memcpy(o.w + 6, meta, 8);
-      for (int k = 0; k < 6; k++) memcpy(o.w + 8 + 2 * k, q8[k], 8);
       nodes[dst] = o;
     }
   }
@@ -135,7 +141,7 @@ void invert(const float* m, float* o) {
 }
 } // namespace
 
-struct Part { std::vector<Node8> nodes; std::vector<TriPos> tris; std::vector<TriAttr> attrs; Box box; };
+struct Part { std::vector<Node8> nodes; std::vector<TriPos> tris; std::vector<TriAttr> attrs; std::vector<uint32_t> prims; Box box; };
 static Part buildMesh(const Scene& s, const Mesh& m) {
   Part out; std::vector<Box> boxes(m.triCount);
   for (uint32_t t = 0; t < m.triCount; t++) { for (int c = 0; c < 3; c++) boxes[t].add(s.verts[s.index[m.firstIndex + t * 3 + c]].p); out.box.add(boxes[t]); }
@@ -147,12 +153,12 @@ static Part buildMesh(const Scene& s, const Mesh& m) {
     const Vertex *a = &s.verts[s.index[at]], *q = &s.verts[s.index[at + 1]], *r = &s.verts[s.index[at + 2]];
     TriPos& p = out.tris[i]; TriAttr& x = out.attrs[i];
     for (int k = 0; k < 3; k++) { p.v0[k] = a->p[k]; p.e1[k] = q->p[k] - a->p[k]; p.e2[k] = r->p[k] - a->p[k]; }
-    p.mat = s.triMat[at / 3]; const uint32_t f = s.materials[p.mat].flags, kind = s.materials[p.mat].kind; if (f & F_CUTOUT) p.mat |= 0x10000; if (kind == M_GLASS) p.mat |= 0x20000; // what the traversal has to know
+    x.mat = s.triMat[at / 3]; const uint32_t f = s.materials[x.mat].flags, kind = s.materials[x.mat].kind; if (f & F_CUTOUT) x.mat |= 0x10000; if (kind == M_GLASS) x.mat |= 0x20000; // what the traversal has to know
     x.n[0] = a->n; x.n[1] = q->n; x.n[2] = r->n; x.uv[0] = a->uv; x.uv[1] = q->uv; x.uv[2] = r->uv;
     uint32_t c = 0; for (int k = 0; k < 32; k += 8) c |= ((a->color >> k & 255) + (q->color >> k & 255) + (r->color >> k & 255) + 1) / 3 << k;
     x.color = c;
   }
-  return out;
+  out.prims = std::move(w.prims); return out;
 }
 
 /// f(0) .. f(n - 1), spread over the processor's cores; alone in the browser, which has no threads here.
@@ -172,6 +178,7 @@ void Bvh::build(const Scene& s, int threads) {
   std::sort(bySize.begin(), bySize.end(), [&](size_t a, size_t b) { return s.meshes[a].triCount > s.meshes[b].triCount; });
   spread(nm, threads, [&](size_t i) { parts[bySize[i]] = buildMesh(s, s.meshes[bySize[i]]); });
   std::vector<bool> moves(nm); for (auto& a : s.actors) if (a.phases) moves[s.instances[a.instance].mesh] = true;
+  order.assign(nm, {}); for (size_t i = 0; i < nm; i++) if (moves[i]) order[i] = parts[i].prims;
   for (size_t i = 0; i < nm; i++) { memcpy(places[i].lo, parts[i].box.lo, 12); memcpy(places[i].hi, parts[i].box.hi, 12); }
   topRoom = 0; top(s); topRoom = uint32_t(nodes.size()); if (!s.actors.empty()) { topRoom += topRoom / 2 + 64; nodes.resize(topRoom); }
   for (size_t i = 0; i < nm; i++) {
@@ -183,12 +190,34 @@ void Bvh::build(const Scene& s, int threads) {
   top(s);
 }
 
+static Box around(const float* m, const Bvh::Place& b) {
+  Box w; for (int c = 0; c < 8; c++) { float p[3] = {c & 1 ? b.hi[0] : b.lo[0], c & 2 ? b.hi[1] : b.lo[1], c & 4 ? b.hi[2] : b.lo[2]}, q[3]; for (int k = 0; k < 3; k++) q[k] = m[k * 4] * p[0] + m[k * 4 + 1] * p[1] + m[k * 4 + 2] * p[2] + m[k * 4 + 3]; w.add(q); } return w;
+}
+
+/// The box of one node of the top level, from what is in it.
+void Bvh::refit(uint32_t n) {
+  Node8& o = nodes[n]; Box kid[8], all; uint32_t used = 0, next = o.w[4]; const uint8_t* meta = (const uint8_t*)(o.w + 6);
+  for (int s = 0; s < 8; s++) { if (!meta[s]) continue; used |= 1u << s;
+    if (o.w[3] >> (24 + s) & 1) { parent[next] = n; memcpy(kid[s].lo, &nodeBox[next * 6], 12); memcpy(kid[s].hi, &nodeBox[next * 6 + 3], 12); next++; }
+    else for (uint32_t k = 0, c = meta[s] >> 5; c; c >>= 1, k++) { const uint32_t p = o.w[5] + (meta[s] & 31) + k; above[p] = n; kid[s].add(&leafBox[p * 6]); kid[s].add(&leafBox[p * 6 + 3]); }
+    all.add(kid[s]); }
+  fit(o, all, kid, used); memcpy(&nodeBox[n * 6], all.lo, 12); memcpy(&nodeBox[n * 6 + 3], all.hi, 12);
+}
+
+/// Everybody who walks has moved: only the branches that hold them change.
+void Bvh::shift(const Scene& s) {
+  std::vector<uint32_t> todo; for (size_t k = 0; k < s.actors.size(); k++) { if (s.actors[k].bend == 0) continue; const Instance& in = s.instances[s.actors[k].instance]; const uint32_t p = slots[k];
+    memcpy(instances[p].fwd, in.m, 48); invert(in.m, instances[p].inv); const Box b = around(in.m, places[in.mesh]); memcpy(&leafBox[p * 6], b.lo, 12); memcpy(&leafBox[p * 6 + 3], b.hi, 12);
+    for (uint32_t n = above[p];; n = parent[n]) { todo.push_back(n); if (!n) break; } }
+  std::sort(todo.begin(), todo.end(), std::greater<>()); todo.erase(std::unique(todo.begin(), todo.end()), todo.end()); for (uint32_t n : todo) refit(n); // children have higher numbers than their parents
+}
+
 /// Top level over the instances. The first time, before the meshes have their places, only its size matters.
 void Bvh::top(const Scene& s) {
-  std::vector<Box> boxes; std::vector<uint32_t> which;
+  std::vector<Box> boxes; std::vector<uint32_t> which; std::vector<int> walks(s.instances.size(), -1); for (size_t k = 0; k < s.actors.size(); k++) if (s.actors[k].bend != 0) walks[s.actors[k].instance] = int(k);
   for (size_t i = 0; i < s.instances.size(); i++) {
-    const Instance& in = s.instances[i]; const Place& b = places[in.mesh]; if (b.lo[0] > b.hi[0]) continue;
-    Box w; for (int c = 0; c < 8; c++) { float p[3] = {c & 1 ? b.hi[0] : b.lo[0], c & 2 ? b.hi[1] : b.lo[1], c & 4 ? b.hi[2] : b.lo[2]}, q[3]; for (int k = 0; k < 3; k++) q[k] = in.m[k * 4] * p[0] + in.m[k * 4 + 1] * p[1] + in.m[k * 4 + 2] * p[2] + in.m[k * 4 + 3]; w.add(q); }
+    const Instance& in = s.instances[i]; const Place& b = places[in.mesh]; if (b.lo[0] > b.hi[0]) continue; Box w = around(in.m, b);
+    if (walks[i] >= 0) { const Actor& a = s.actors[size_t(walks[i])]; for (int k = 0; k < 16; k++) { float o[3]; a.at(a.round() * float(k) / 16, o); for (float r : {-.6f, .6f}) { float p[3] = {o[0] + r, w.lo[1], o[1] + r}; w.add(p); } } } // sorted in with all the ground it covers
     boxes.push_back(w); which.push_back(uint32_t(i));
   }
   Builder b(boxes); Wide t(b);
@@ -198,8 +227,11 @@ void Bvh::top(const Scene& s) {
   std::copy(t.nodes.begin(), t.nodes.end(), nodes.begin()); instances.clear();
   for (uint32_t p : t.prims) {
     const Instance& in = s.instances[which[p]]; GpuInstance g{};
-    memcpy(g.fwd, in.m, 48); invert(in.m, g.inv); g.root = places[in.mesh].node; g.tint = in.tint; g.seed = in.seed; instances.push_back(g);
+    memcpy(g.fwd, in.m, 48); invert(in.m, g.inv); g.root = places[in.mesh].node; g.tint = in.tint; g.seed = in.seed; g.actor = in.pad; instances.push_back(g);
   }
+  slots.assign(s.actors.size(), 0); for (uint32_t p = 0; p < t.prims.size(); p++) if (walks[which[t.prims[p]]] >= 0) slots[size_t(walks[which[t.prims[p]]])] = p;
+  leafBox.resize(t.prims.size() * 6); for (size_t p = 0; p < t.prims.size(); p++) { const Box& q = boxes[t.prims[p]]; memcpy(&leafBox[p * 6], q.lo, 12); memcpy(&leafBox[p * 6 + 3], q.hi, 12); }
+  topNodes = uint32_t(t.nodes.size()); nodeBox.assign(topNodes * 6, 0); parent.assign(topNodes, 0); above.assign(t.prims.size(), 0); for (uint32_t n = topNodes; n-- > 0;) refit(n);
 }
 
 Bvh::Changes Bvh::refresh(const Scene& s, int threads) {

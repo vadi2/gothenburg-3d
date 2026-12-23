@@ -1,6 +1,7 @@
 // What the renderer draws: triangle meshes, instances of them, materials, lights and suggested cameras.
 // A .gscn file is this, packed and compressed.
 #pragma once
+#include <cmath>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -19,7 +20,7 @@ struct Material {
   float bump = 1, texMix = 0;                // 0: the photo varies the model's own colour, 1: it replaces it
   uint32_t kind = 0, flags = 0; float spec = 0.5f, extra = 0; // extra, M_EMIT: radius of the light in `lights` it belongs to; -1: seen, but its light comes from the list alone; -2: and it is one of `sparks`
 };
-struct Light { float p[3], r; float color[3]; float cosCut; float dir[3]; float pad = 0; }; // sphere light, radiance; cosCut -1 = all round
+struct Light { float p[3], r; float color[3]; float cosCut; float dir[3]; float shows = 0; }; // shows: how much brighter than its light it looks, 0: nothing to see there; sphere light, radiance; cosCut -1 = all round
 /// Something that moves in a film: a car, or somebody walking. It goes straight ahead from where its instance stands at time 0, over the heights in y.
 struct Actor {
   uint32_t instance, phases;                 // phases 0: rigid; else the mesh is one of `morph`, blended from this many moments of a step cycle
@@ -27,6 +28,10 @@ struct Actor {
   uint32_t firstLight, lightCount;           // lamps that move along
   float speed, start, metres;                // m/s; where in the cycle it starts (0..1) and how far a cycle carries
   float x, z, turn, size, step, y[64];       // y: height of the ground every `step` metres along its way
+  float back, ahead, bend;                   // bend not 0: walks for ever, `ahead` metres, a half circle of this radius (to the left if positive), back until `back` metres behind the start, and round again
+  float round() const { return 2 * (back + ahead) + 6.2831853f * std::fabs(bend); }
+  void at(float d, float* xzTurn) const;     // where it is after d metres
+  float gone(float t) const;                 // how many metres after t seconds: cars take their time round the ends of a loop
 };
 /// A lamp too small for rays to find reliably: seen directly it is drawn as a point (sparks.cpp), in mirrors it is a small ball of material extra -2.
 struct Spark { float p[3], r; float color[3], pad = 0; };
@@ -49,7 +54,7 @@ struct Scene {
   bool save(const std::string& path) const;
   bool load(const std::string& path);
   /// Puts all actors where they are at a time (s): instances, corners of walking people, headlights. Needs the scene as it was loaded in `was`.
-  void move(float t, const Scene& was);
+  void move(float t, const Scene& was, bool corners = true); // without `corners`, walking people are left to src/crowd.cpp
   bool parse(const uint8_t* data, size_t size);
 };
 
