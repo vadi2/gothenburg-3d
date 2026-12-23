@@ -138,8 +138,9 @@ async function setup() {
   const inWater = (x, z) => water.some((w) => w.r && w.r.reduce((c, r) => c !== inRing(r, x, z), false));
 
   // Trees, kerbs and pavements are built in slices after `ready`; wait, so we test the finished city.
+  // The limit catches a build that hangs. It is as long as the one for loading: with a quarter of a core the work itself takes over 60 s.
   for (const t = Date.now(); !(ctx.trees && ctx.stats.streetProps);) {
-    if (Date.now() - t > 60_000) throw new Error('trees / street details never finished');
+    if (Date.now() - t > 180_000) throw new Error('trees / street details never finished');
     ctx._update(0.1);
     await new Promise((done) => setTimeout(done, 0));
   }
@@ -260,11 +261,12 @@ async function setup() {
   const round = (x) => Math.round(x * 10) / 10;
   window.__dockTest = {
     check(id) {
-      const { pos, c } = rack(id), fails = [];
+      const { c } = rack(id), fails = [];
       const movedM = Math.hypot(c.x - raw[2 * id] / 10, c.z + raw[2 * id + 1] / 10);
       if (!(movedM <= 50)) fails.push(`placed: ${round(movedM)} m from its data point`);
       const vps = viewpoints(c);
       aim(c, vps[0] ?? [c.x, c.z]); settle();
+      const { pos } = rack(id); // the station has come down to the ground that is drawn, its docks with it
       const [gap, surface, step, hollow] = footGap(pos);
       if (hollow) fails.push('ground: the slab hangs in the air');
       if (Math.abs(gap) > 0.05) fails.push(`ground: dock ${gap > 0 ? 'floats' : 'buried'} ${Math.round(Math.abs(gap) * 100)} cm (${surface})`);

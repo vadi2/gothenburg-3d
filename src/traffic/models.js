@@ -283,7 +283,7 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
 
 /** Turned profile: tyre, rim and, up close, spokes with the brake disc behind them. */
 export function wheel(m, s, outer, z, r, near, plain, steered) {
-  const part = steered ? P.STEERED_WHEEL : P.WHEEL, n = near ? 24 : plain ? 6 : 9, rim = r * 0.68, w = r > 0.4 ? 0.28 : 0.21;
+  const part = steered ? P.STEERED_WHEEL : P.WHEEL, n = near ? 24 : plain ? 6 : 15, rim = r * 0.68, w = r > 0.4 ? 0.28 : 0.21;
   m.centre = [s * (outer - w / 2), r, z];
   const turn = (profile, look) => m.grid(n, profile.length - 1, (i, j) => {
     const k = (i / n) * 2 * Math.PI * -s, [q, x] = profile[j];
@@ -294,7 +294,7 @@ export function wheel(m, s, outer, z, r, near, plain, steered) {
     turn([[r, 0], [rim, 0], [0.001, 0]], (i, j) => [j ? ALLOY : RUBBER, part]);
   } else if (!near) {
     turn([[r, 0.14], [r, 0.02], [rim, 0]], [RUBBER, part]);
-    turn([[rim, 0], [0.001, 0.02]], (i) => [i % 2 ? ALLOY : DISC, part]);
+    turn([[rim, 0], [0.001, 0.02]], (i) => [i % 3 ? ALLOY : HOUSING, part]);
   } else {
     turn([[r * 0.97, w], [r, w - 0.03], [r, 0.035], [r * 0.975, 0.012], [r * 0.88, 0], [rim * 1.04, 0.008], [rim, 0.018]], [RUBBER, part]);
     turn([[rim, 0.018], [rim * 0.95, 0.014], [rim * 0.9, 0.03], [rim * 0.88, 0.1]], [ALLOY, part]);

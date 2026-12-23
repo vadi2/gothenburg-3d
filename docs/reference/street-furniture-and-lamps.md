@@ -14,7 +14,7 @@
 - The statue: the king in green-stained bronze on a **white marble** upper block with green run-off, standing on steps and a lower part of
   **red Bohus granite**, with bollards and chain around. Game: dark grey-brown stone, no chain.
 - Kungsportsplatsen [kungsportsplatsen]: granite bollards with rounded tops, long seats on granite blocks, several gratings in the slabs.
-- By the river [packhuskajen]: benches with grey weathered wood and flaking white iron frames; white round bins. The game's benches are fresh orange.
+- By the river [packhuskajen]: benches with grey weathered wood and flaking white iron frames; white round bins. The game's benches follow the city's guideline (T34).
 - **Bikes**: 10–30 parked together at Järntorget, along the canal and outside every café, leaning, mixed colours, a few fallen, with
   electric scooters between them.
 - Bronze figures are part of the street: fishermen group near -505,704; child on a beast at 117,348.
@@ -37,8 +37,8 @@ Seen, mostly in [browser-finds.md](browser-finds.md); sizes are estimates from t
 | Gustaf Adolfs torg | Black lantern posts about 3.9 m with a cross bar and copper-green hood; those round the statue have green posts [bf G2, G3] |
 | Newer streets (Nordenskiöldsgatan) | Slim pale steel poles, white light; lit advertising panels in the shelters [night-ljus] |
 
-## Järntorget's fountain is missing in the game
-Seen [bf J1, J3, night-ljus]; nothing in the code builds it. The middle of the square and its best-known object:
+## Järntorget's fountain
+Seen [bf J1, J3, night-ljus]; built in `src/features/landmarks-city/fountain.js`. The middle of the square and its best-known object:
 - Angular basin with a thick rounded granite rim `#6c625a`, about 0.6 m high and 0.5 m thick (estimated; people sit on it), on a wide flat step `#666669`.
 - A dark, richly moulded cast bowl on a foot in the middle, water running over its edge; seated bronze women, green-streaked `#404a3d`, on stone posts
   round the rim with carved panels between; yellow-brown stains on the inside.

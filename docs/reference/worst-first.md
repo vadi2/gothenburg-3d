@@ -26,7 +26,7 @@ Compared from the same positions in Standard and Cinematic: all of them show in 
 | 16 | Canal and harbour basins an even blue-green with steep ripples in Standard; real is olive-black with mirrored walls and trees, between high granite walls | T17 | 100,62 facing west; -330,112 facing east | canal; [water](water-and-quays.md) |
 | 17 | Järntorget lacks its fountain with the seated bronze women and its tall orange-pink brick house with three blue-grey onion domes | T09, T07 | -830,860; -868,900 facing north | jarntorget-air, bf J1–J4; [furniture](street-furniture-and-lamps.md), [walls](walls-and-windows.md) |
 | 18 | Lindholmen's hill Skateberget: open lawn instead of rock inside a dense belt of trees; roofs mixed instead of red; Karlatornet a grid of small windows instead of long upright lines | T01, T02, T07, T23 | -1893,-86; -1905,20 | lindholmen, lindholmen-air; [trees](trees-and-planting.md), [walls](walls-and-windows.md) |
-| 19 | Street furniture: no dome lamps on wires over Avenyn; benches fresh orange | T16, T10, T18 | 369,612; -868,900 | bf A2, packhuskajen; [furniture](street-furniture-and-lamps.md) |
+| 19 | Street furniture: no dome lamps on wires over Avenyn | T16, T10, T18 | 369,612; -868,900 | bf A2, packhuskajen; [furniture](street-furniture-and-lamps.md) |
 | 20 | Many cars still have the long, low shapes of the 1990s; real streets are full of tall hatchbacks and SUVs, mostly black, grey and white (six new models came with #425) | T14, T28 | Andra Långgatan -1100,898; Avenyn 330,560 | avenyn-air, stigberget; [cars](cars-and-traffic.md) |
 
 Struck off: tram blue (#367, #419); the white opera (#406); Gustaf Adolfs torg's colour and Magasinsgatan's asphalt (#402; the stone map of 1644 is

@@ -11,7 +11,7 @@
 //                             (nearby bells also ring through ctx.audio.tramBell when the audio feature is there)
 //   ctx.trams.at(x, z, pad)   the tram car covering a point, or null
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { DM, buildRibbons, rng } from '../core/geo.js';
+import { DM, buildRibbons, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { tramModel, boardPassengers, OLD_SIGN, OLD_LAMPS } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
@@ -528,7 +528,7 @@ const isClosed = (p) => {
  * Tram streets that the source maps as a road only, which breaks the track in two: [start, end].
  * Järntorget towards Stenpiren; without it no tram could leave Järntorget along the river.
  */
-const LINKS = [['-7777,-7714', '-7203,-6014']];
+const LINKS = [[[-7777, -7714], [-7203, -6014]]];
 
 /** Copy of a line with both ends moved onto the nearest track vertex: pipeline/separate_tracks.py shifts tracks a little. */
 function snapEnds(line, tracks) {
@@ -536,6 +536,7 @@ function snapEnds(line, tracks) {
   for (const i of [0, p.length - 2]) {
     let best = 20; // dm
     for (const { p: q } of tracks) for (let k = 0; k < q.length; k += 2) {
+      if (Math.abs(q[k] - line[i]) > best) continue;
       const d = Math.hypot(q[k] - line[i], q[k + 1] - line[i + 1]);
       if (d < best) { best = d; p[i] = q[k]; p[i + 1] = q[k + 1]; }
     }
@@ -546,8 +547,8 @@ function snapEnds(line, tracks) {
 /** Directed graph of the tram tracks: only edges from which a tram can carry on forever. */
 export function buildNetwork(segments, extent) {
   const tram = segments.filter((s) => s.t === 'rail' && s.c === 'tram');
-  const key = (p, i) => `${p[i]},${p[i + 1]}`;
-  const links = segments.filter((s) => s.t === 'road' && LINKS.some(([a, b]) => key(s.p, 0) === a && key(s.p, s.p.length - 2) === b))
+  const key = (p, i) => p[i] * 1e6 + p[i + 1]; // a number for every place
+  const links = segments.filter((s) => s.t === 'road' && LINKS.some(([a, b]) => key(s.p, 0) === key(a, 0) && key(s.p, s.p.length - 2) === key(b, 0)))
     .map((s) => ({ ...s, p: snapEnds(s.p, tram) }));
   tram.push(...links);
   const [minx, miny, maxx, maxy] = extent.map((v) => v / DM);
@@ -555,7 +556,7 @@ export function buildNetwork(segments, extent) {
 
   // Split segments wherever they share a vertex.
   const uses = new Map();
-  for (const s of tram) for (let i = 0; i < s.p.length; i += 2) uses.set(key(s.p, i), (uses.get(key(s.p, i)) || 0) + 1);
+  for (const s of tram) for (let i = 0; i < s.p.length; i += 2) { const k = key(s.p, i); uses.set(k, (uses.get(k) || 0) + 1); }
   const edges = [];
   for (const s of tram) {
     let cur = [s.p[0], s.p[1]];
@@ -678,7 +679,7 @@ function makeEdge(p, a, b, enters, leaves) {
     if (v < VMAX) curves.push([cum[i], v]);
   }
   return {
-    pts, cum, len: cum[n - 1], a, b, enters, leaves, curves, dirIn: dir(0), dirOut: dir(n - 2),
+    pts, cum, len: cum[n - 1], bounds: ringBounds(pts), a, b, enters, leaves, curves, dirIn: dir(0), dirOut: dir(n - 2),
     next: [], prev: [], stops: [], crossings: [], weight: 1, tunnel: null, returnBy: null, shift: null,
   };
 }
@@ -724,12 +725,15 @@ function bend(e, f) {
 
 function project(edges, x, z, r) {
   let best = null, bd = r;
-  for (const e of edges) for (let i = 0; i < e.cum.length - 1; i++) {
-    if (Math.abs(e.pts[2 * i] - x) > r + e.cum[i + 1] - e.cum[i]) continue;
-    const ax = e.pts[2 * i], az = e.pts[2 * i + 1], dx = e.pts[2 * i + 2] - ax, dz = e.pts[2 * i + 3] - az;
-    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    const d = Math.hypot(ax + t * dx - x, az + t * dz - z);
-    if (d < bd) { bd = d; best = { edge: e, s: e.cum[i] + t * (e.cum[i + 1] - e.cum[i]) }; }
+  for (const e of edges) {
+    const { minx, minz, maxx, maxz } = e.bounds;
+    if (x < minx - r || x > maxx + r || z < minz - r || z > maxz + r) continue;
+    for (let i = 0; i < e.cum.length - 1; i++) {
+      const ax = e.pts[2 * i], az = e.pts[2 * i + 1], dx = e.pts[2 * i + 2] - ax, dz = e.pts[2 * i + 3] - az;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      const d = Math.hypot(ax + t * dx - x, az + t * dz - z);
+      if (d < bd) { bd = d; best = { edge: e, s: e.cum[i] + t * (e.cum[i + 1] - e.cum[i]) }; }
+    }
   }
   return best;
 }

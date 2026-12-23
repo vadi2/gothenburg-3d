@@ -7,6 +7,7 @@ import { hash01 } from '../core/geo.js';
 import { streetIndex, along, CARS, M_ALL, MAJOR } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
 import { lampFine, lanternFine, benchFine, shining } from './furniture-fine.js';
+import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
 import { elbowRoom, MAST } from './elbow-room.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
@@ -17,7 +18,7 @@ const FINE = 45;                           // m; closer than this they have thei
 const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3;
 const POLE = [[0, 0, 0, 0, 0.1]], SEAT = [[-0.75, -0.05, 0.75, -0.05, 0.25]]; // footprints, see posts.js
 const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1]]; // arm length, height of the light
-const WOOD = ['#8a5a34', '#7a4d2c', '#97683f', '#3f6248'];
+const WOOD = ['#8f8776', '#6a3b30', '#7d7463', '#34402f']; // the city's: yellow-grey glaze (NCS S 3502-Y), English red (6030-Y80R), dark green (8010-G10Y)
 
 export default {
   name: 'furniture',
@@ -29,6 +30,7 @@ export default {
     const group = new ctx.THREE.Group();
     group.name = 'furniture';
     ctx.scene.add(group);
+    cadParts(ctx); // asks for its photos: too late once they have been loaded
 
     let tiles = null;
     const state = (ctx.furniture = { done: false }); // street-details.js waits for this
@@ -84,6 +86,12 @@ function* placeLamps(ctx, flat, streets, room) {
       }
       kind = p.kind === MAJOR && p.hw >= 4 ? TALL : SHORT;
       rot = Math.atan2(-nx, -nz); // models point to +z
+    } else { // the great bridges are not streets of the index: tall poles, not park lanterns
+      const q = ctx.bridges?.deckAt(x, z)?.piece;
+      if (q?.d.major) {
+        const s = (x - q.a.x) * q.a.nx + (z - q.a.z) * q.a.nz > 0 ? 1 : -1;
+        kind = TALL; rot = Math.atan2(-q.a.nx * s, -q.a.nz * s);
+      }
     }
     if (p && (p.lanes || p.ramp)) { // behind the guard rail of a highway, not in it
       const { cx, cz, nx, nz } = beside(p, x, z), off = Math.hypot(x - cx, z - cz), behind = p.hw + RAIL_OUT + 0.4;
@@ -339,6 +347,21 @@ function* createNear(ctx, group, items) {
     return m;
   });
   let lx = Infinity, ly = 0, lz = 0, now = [];
+  // The bench designed in CAD takes over once it is there.
+  const cad = cadParts(ctx), wood = cad.cover(clearLens(cinematic ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.1 }) : new THREE.MeshLambertMaterial({ vertexColors: true })));
+  if (cinematic) ctx.sky?.reflect?.(wood);
+  ctx.later('bench', async ({ model, add }) => {
+    const m = new THREE.InstancedMesh(cad.read(await model('models/bench.glb'), cinematic ? 0 : 1).solid, wood, MOST), old = meshes[BENCH];
+    m.setColorAt(0, WHITE);
+    m.castShadow = true;
+    m.receiveShadow = old.receiveShadow;
+    m.frustumCulled = false;
+    m.count = 0;
+    await add(m, group);
+    meshes[BENCH] = m;
+    group.remove(old); old.geometry.dispose(); old.dispose();
+    lx = Infinity; // draw them now
+  }, { standard: true });
   return {
     reset() { lx = Infinity; },
     update(x, y, z, show) {
