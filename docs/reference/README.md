@@ -63,7 +63,7 @@ same photo are more reliable than any single value.
 | Trädgårdsföreningen | 520,150; 470,290 | Bare lawn; the villa is a brick town house | tradgardsforeningen |
 | Stenpiren and the view across the river | -604,112 | Cranes, red sheds and paving right since #587 and #624 | harbour |
 | Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607; the houses beside them are plaster palaces | harbour |
-| Gustaf Adolfs torg | about 10,20 | Stone map of 1644 and pale bollards missing; statue base | streets, walls, furniture |
+| Gustaf Adolfs torg | about 10,20 | Stone map, pale bollards and lanterns are there; statue base and its chain | streets, walls, furniture |
 | Avenyn | 191,385 to 751,1093 | One long row of shop fronts | walls, roofs, shops |
 | Götaplatsen | about 760,1100 | Bell-shaped bollards and chain | walls |
 | Majorna, Stigberget | -2895,1558; -1500,1196 | Seven to nine floors drawn as five; no window bands | post-war, walls, trams |

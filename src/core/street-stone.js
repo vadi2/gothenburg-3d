@@ -47,6 +47,10 @@ const INNER = [-1650, 700, -900, 600, -450, 60, 200, -150, 480, 50, 520, 400, 10
 /** Inside Vallgraven, Haga, Vasastaden, Lorensberg, Linné and Långgatorna: footways with lines of granite slabs between setts. */
 export const inInnerCity = (x, z) => pointInRing(x, z, INNER);
 
+/** Gustaf Adolfs torg, up to just outside its bollards. */
+const TORGET = [-43, -4, 33, -25, 48, 28, -28, 50];
+export const onTorget = (x, z) => pointInRing(x, z, TORGET);
+
 /** Gustaf Adolfs torg has red-brown setts, Stenpiren slabs with dark bands. ring: the outline of a square, x, z in metres. */
 export function squareRed(ring, red) {
   let x = 0, z = 0;
