@@ -1,8 +1,9 @@
-// The player's bike: arcade physics, collision with buildings/water, chase camera.
+// The player's bike: arcade physics and collision with buildings/water. The chase camera is in camera.js.
 // Input comes from the keyboard OR from ctx.player.autopilot (used by the robot rider tests).
 import * as THREE from 'three';
 import { keys } from '../core/keys.js';
 import { buildRider } from './rider.js';
+import { createChaseCamera } from './camera.js';
 
 const MAX_SPEED = 8.5;       // m/s (~30 km/h)
 const BOOST_SPEED = 12.5;
@@ -19,8 +20,6 @@ const POST_RADIUS = 0.3;     // the same against trunks, lamps and other posts: 
 const STEP = 1 / 60;         // longest physics step; slower frames are split up
 const PROBES = [0, 0.6, -0.6, 1.2, -1.2]; // where the front half of the bike's circle is tested, from its direction of travel
 const SLIDES = [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2, 1.4]; // rad a blocked move may be bent to follow a wall
-
-const CAM = { back: 5.5, up: 2.3, near: 1.2, room: 0.5, fov: 60, fovFast: 9 };
 
 export function createBike(ctx) {
   const model = buildRider(ctx);
@@ -44,7 +43,9 @@ export function createBike(ctx) {
       player.position.set(x, ctx.heightAt(x, z), z);
       player.heading = heading; player.speed = 0; player.bumps = 0; player.distance = 0;
       model.visible = true;
-      cam.yaw = cam.aim = heading; cam.y = player.position.y; cam.back = freeBack(heading, CAM.back); cam.backV = 0; lean = 0;
+      model.position.copy(player.position); model.rotation.set(0, heading, 0); // there already while the camera lands
+      lean = 0;
+      chase.reset();
     },
     /** Snap to the nearest rideable road near x,z. */
     spawnOnRoad(x, z) {
@@ -64,55 +65,18 @@ export function createBike(ctx) {
       if (r) player.spawn(r.x, r.z, r.dir); else player.spawn(x, z, 0);
       return !!r;
     },
-    /** Write where the chase camera sits and what it looks at (main.js ends the landing here). */
-    chaseView(eye, target) {
-      const p = player.position;
-      const x = p.x - Math.sin(cam.yaw) * cam.back, z = p.z - Math.cos(cam.yaw) * cam.back;
-      const up = CAM.up + Math.max(0, CAM.back - cam.back) * 0.25; // squeezed in: look over the rider's shoulder
-      eye.set(x, Math.max(cam.y + up, ctx.heightAt(x, z, p.y) + 1), z);
-      target.set(p.x + Math.sin(cam.aim) * 4, cam.y + 1.2, p.z + Math.cos(cam.aim) * 4);
-    },
+    /** Write where the chase camera sits and what it looks at (the landing ends here). */
+    chaseView(eye, target) { chase.view(eye, target); },
   };
   ctx.player = player;
 
-  const cam = { yaw: 0, aim: 0, y: 0, back: CAM.back, backV: 0 };
-  const look = new THREE.Vector3();
+  const chase = createChaseCamera(ctx, player);
   let lean = 0;        // radians into the corner
 
   /** Room for the bike at x,z whichever way it points. */
   function clear(x, z) {
     const m = RADIUS * 2;
     return ![[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].some(([dx, dz]) => ctx.blockedAt(x + dx, z + dz));
-  }
-
-  /** How far behind the rider the camera can go before a wall gets in between. Water does not block the view. */
-  function freeBack(yaw, want) {
-    const { x, z } = player.position, sx = -Math.sin(yaw), sz = -Math.cos(yaw);
-    for (let d = CAM.near; d < want + CAM.room; d += 0.5) {
-      const c = ctx.blockedAt(x + sx * d, z + sz * d);
-      if (c && c.kind !== 'water') return Math.max(CAM.near, d - CAM.room);
-    }
-    return want;
-  }
-
-  function moveCamera(dt) {
-    const p = player.position, h = player.heading, v = Math.abs(player.speed), ease = (rate) => 1 - Math.exp(-rate * dt);
-    const behind = (yaw) => Math.atan2(Math.sin(h - yaw), Math.cos(h - yaw));
-    cam.yaw += behind(cam.yaw) * ease(4);  // where the camera stands...
-    cam.aim += behind(cam.aim) * ease(10); // ...and, sooner, where it looks
-    cam.y += (p.y - cam.y) * ease(10); // kerbs and steps
-    const free = freeBack(cam.yaw, CAM.back + v * 0.12);
-    // Critically damped spring: starts and stops softly. Quickly out of a wall, gently back.
-    const w = free < cam.back ? 9 : 3, gap = cam.back - free, k = (cam.backV + w * gap) * dt, e = Math.exp(-w * dt);
-    cam.backV = (cam.backV - w * k) * e;
-    cam.back = Math.max(CAM.near, free + (gap + k) * e);
-    player.chaseView(ctx.camera.position, look);
-    ctx.camera.lookAt(look);
-    setFov(ctx.camera.fov + (CAM.fov + CAM.fovFast * Math.min(1, v / BOOST_SPEED) ** 2 - ctx.camera.fov) * ease(3));
-  }
-  function setFov(fov) {
-    if (Math.abs(ctx.camera.fov - fov) < 0.01) return;
-    ctx.camera.fov = fov; ctx.camera.updateProjectionMatrix();
   }
 
   /** Would a step from the bike's position in direction dir hit something? Moving along or away from a wall is always free. */
@@ -178,7 +142,7 @@ export function createBike(ctx) {
   }
 
   ctx.onUpdate((dt) => {
-    if (ctx.mode !== 'ride') { setFov(CAM.fov); return; }
+    if (ctx.mode !== 'ride') { chase.rest(); return; }
     const ap = player.autopilot;
     let throttle, steerIn, boost;
     if (ap) { throttle = ap.throttle ?? 0; steerIn = ap.steer ?? 0; boost = !!ap.boost; }
@@ -198,7 +162,7 @@ export function createBike(ctx) {
     model.children[0].rotation.z = -lean;
     for (const w of model.userData.wheels) w.rotation.x += (player.speed * dt) / 0.34;
 
-    moveCamera(dt);
+    chase.update(dt, lean, BOOST_SPEED);
     model.userData.pose(dt, player, throttle);
   });
 
