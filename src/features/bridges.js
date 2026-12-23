@@ -63,6 +63,8 @@ export default {
         major: wet > MAJOR_SPAN && (!!s.br || rail),
         profile: wet > MAJOR_SPAN && (s.br || rail) ? (wet > 300 ? HIGH : RIVER) : s.br || rail ? CANAL : PIER,
         lift: rail ? 0.1 : PATHS.has(s.c) ? 0.1 : 0.14,
+        // Overlapping decks differ by a few cm between samples, so pavements and tracks stand clear of the asphalt.
+        kerb: rail ? 0 : PATHS.has(s.c) ? 0.11 : s.c === 'cycleway' ? 0.05 : 0,
       });
       owned.add(s);
     }
@@ -80,6 +82,8 @@ export default {
     // ---------- Height profile along each deck.
     const majors = decks.filter((d) => d.major);
     for (const d of decks) sampleDeck(d, majors, shore, ground);
+    levelMajors(majors);
+    for (const d of decks) finishDeck(d);
 
     // ---------- Footprint index: which deck is at (x, z)?
     const grid = new Grid(20);
@@ -101,13 +105,14 @@ export default {
         if (q.d === skip) continue;
         const { a, b } = q, dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
         const along = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, along));
-        // Round caps only fill the wedge at bends; a piece that really spans the point wins.
+        // Round caps only fill the wedge at bends; a piece that really spans the point wins, then the nearest cap.
         const cap = along !== t;
         const ox = x - a.x - t * dx, oz = z - a.z - t * dz;
         const w = (ox * -dz + oz * dx > 0 ? q.l : q.r) + (skip ? 0 : EDGE);
-        if (ox * ox + oz * oz > w * w) continue;
+        const off = ox * ox + oz * oz;
+        if (off > w * w) continue;
         const h = a.y + t * (b.y - a.y);
-        if (h <= y + HEADROOM && (!best || (best.cap && !cap) || (best.cap === cap && h > best.y))) best = { y: h, piece: q, cap };
+        if (h <= y + HEADROOM && (!best || (best.cap && !cap) || (best.cap === cap && (cap ? off < best.off : h > best.y)))) best = { y: h, piece: q, cap, off };
       }
       return best;
     }
@@ -135,9 +140,9 @@ export default {
     // ---------- Hook into the world.
     ctx.groundAt = ground;
     ctx.heightAt = (x, z, y) => deckAt(x, z, y)?.y ?? ground(x, z);
-    const under = (y) => ctx.mode === 'ride' && ctx.player && ctx.player.position.y < y - HEADROOM;
+    const elsewhere = (y) => ctx.mode === 'ride' && ctx.player && Math.abs(ctx.player.position.y - y) > HEADROOM;
     ctx.addPassRule((x, z, c) => {
-      if (c.kind === 'railing') return under(c.data);
+      if (c.kind === 'railing') return elsewhere(c.data);
       if (c.kind === 'building') { // houses below a high deck, and the bridge's own towers
         const p = ctx.mode === 'ride' && ctx.player?.position, d = p && deckAt(x, z, p.y);
         return !!d && d.piece.d.major && d.piece.a.h > 3;
@@ -208,7 +213,7 @@ function buildShore(water, extent, ground) {
     });
     area = Math.abs(area);
     const flowing = w.c === 'river' || w.c === 'canal';
-    polys.push({ rings, river: flowing && area > 5000,
+    polys.push({ rings, big: area > 5000, // what the ramps of river bridges are measured from
       // The harbour, the moat and the inner canal have stone quays; Säveån and Mölndalsån have natural banks.
       quay: w.c === 'canal' || (w.c === 'river' && (area > 1e6 || Math.hypot((x0 + x1) / 2, (z0 + z1) / 2) < 700)),
       harbour: area > 1e6 });
@@ -264,7 +269,7 @@ function buildShore(water, extent, ground) {
     return true;
   }
   /** Distance to the shore (<= reach) and the bank height there, blended between banks. */
-  function near(x, z, reach, riverOnly) {
+  function near(x, z, reach, bigOnly) {
     let best = Infinity, gw = 0, w = 0;
     // Widen the search ring by ring; most queries are close to a bank.
     for (let r = Math.min(30, reach); ; r = Math.min(r * 2, reach)) {
@@ -274,7 +279,7 @@ function buildShore(water, extent, ground) {
         const cell = grid.map.get(grid.key(cx, cz));
         if (cell) for (let i = 0; i < cell.length; i++) {
           const e = cell[i];
-          if (riverOnly && !e.p.river) continue;
+          if (bigOnly && !e.p.big) continue;
           const d2 = distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz), k = 1 / (d2 * d2 + 0.01);
           if (d2 < best) best = d2;
           gw += e.g * k; w += k;
@@ -290,17 +295,18 @@ function buildShore(water, extent, ground) {
 // ------------------------------------------------------------------ deck profile
 
 const DRY = { dist: 0, bank: 0 };
+const rise = (f, t) => f.top * (1 - Math.exp((-t * f.slope) / f.top));
 
 function sampleDeck(d, majors, shore, ground) {
-  const { xz, profile: f } = d, pts = [];
+  const { xz, profile: f } = d, pts = (d.pts = []);
   let s = 0;
   const add = (x, z, keep) => {
     const wet = shore.inWater(x, z), n = wet || d.major ? shore.near(x, z, f.reach, d.major) : DRY;
     const t = (wet ? n.dist : -n.dist) + f.inland;
-    const h = t > 0 && (wet || d.major) ? f.top * (1 - Math.exp((-t * f.slope) / f.top)) : 0;
+    const h = t > 0 && (wet || d.major) ? rise(f, t) : 0;
     const last = pts[pts.length - 1];
     if (last) s += Math.hypot(x - last.x, z - last.z);
-    pts.push({ x, z, s, wet, h, base: wet ? n.bank : ground(x, z), keep });
+    pts.push({ x, z, s, wet, h, low: wet && d.major ? rise(CANAL, n.dist) : 0, base: wet ? n.bank : ground(x, z), keep });
   };
   for (let i = 0; i < xz.length - 2; i += 2) {
     const dx = xz[i + 2] - xz[i], dz = xz[i + 3] - xz[i + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / STEP));
@@ -310,12 +316,50 @@ function sampleDeck(d, majors, shore, ground) {
 
   if (d.major) {
     // A ramp that ends without joining another river bridge has to come down to the street (or the map edge).
-    const TAPER = 130;
-    for (const [end, dist] of [[pts[0], (p) => p.s], [pts[pts.length - 1], (p) => s - p.s]]) {
-      const joined = majors.some((m) => m !== d && touches(m.xz, end.x, end.z));
-      if (!joined) for (const p of pts) p.h *= Math.min(1, dist(p) / TAPER);
+    // Side by side, carriageways start climbing at the same point even where one of them is drawn further out.
+    const TAPER = 130, own = openEnds(d, majors);
+    for (const e of own) {
+      let flat = 0;
+      for (const m of majors) if (m !== d) for (const o of openEnds(m, majors)) {
+        const dx = o.x - e.x, dz = o.z - e.z, along = dx * e.ux + dz * e.uz, across = Math.abs(dx * e.uz - dz * e.ux);
+        if (o.ux * e.ux + o.uz * e.uz > 0.9 && across < 40 && along < 80) flat = Math.max(flat, along);
+      }
+      for (const p of pts) p.h *= Math.max(0, Math.min(1, ((e.first ? p.s : s - p.s) - flat) / TAPER));
     }
   }
+}
+
+/** Where river decks run into each other (a fork, twin carriageways) they share the lower height; it fades out along the deck. */
+function levelMajors(majors) {
+  const FADE = 0.05, REACH = 16, grid = new Grid(20);
+  for (const d of majors) for (const p of d.pts) grid.insert({ p, d }, p.x, p.z, p.x, p.z);
+  // Per sample, the closest sample of every other deck beside it.
+  const beside = new Map(majors.map((d) => [d, d.pts.map((p) => {
+    const by = new Map();
+    for (const o of grid.near(p.x, p.z, REACH)) {
+      if (o.d === d || o.d.profile !== d.profile) continue;
+      const e = Math.hypot(o.p.x - p.x, o.p.z - p.z);
+      if (e < d.hw + o.d.hw + 2 && !(by.get(o.d)?.e <= e)) by.set(o.d, { e, p: o.p });
+    }
+    return [...by.values()];
+  })]));
+  for (let pass = 0; pass < 4; pass++) for (const d of majors) {
+    const { pts } = d, cut = pts.map((p, i) => {
+      let c = 0;
+      for (const o of beside.get(d)[i]) if (p.h - o.p.h > c && p.h - o.p.h < 3) c = p.h - o.p.h;
+      return c;
+    });
+    for (let i = 1; i < pts.length; i++) cut[i] = Math.max(cut[i], cut[i - 1] - (pts[i].s - pts[i - 1].s) * FADE);
+    for (let i = pts.length - 2; i >= 0; i--) cut[i] = Math.max(cut[i], cut[i + 1] - (pts[i + 1].s - pts[i].s) * FADE);
+    pts.forEach((p, i) => { p.h = Math.max(0, p.h - cut[i]); });
+  }
+}
+
+/** Smooths the profile and turns it into deck surface heights. */
+function finishDeck(d) {
+  const { pts } = d;
+  // Over water never lower than a small bridge, which may be what this one runs into.
+  for (const p of pts) p.h = Math.max(p.h, p.low);
   for (let pass = d.major ? 24 : 2; pass > 0; pass--) {
     let prev = pts[0].h, pb = pts[0].base;
     for (let i = 1; i < pts.length - 1; i++) {
@@ -332,8 +376,24 @@ function sampleDeck(d, majors, shore, ground) {
     const q = a[Math.max(0, i - 1)], r = a[Math.min(a.length - 1, i + 1)];
     const dx = r.x - q.x, dz = r.z - q.z, l = Math.hypot(dx, dz) || 1;
     p.nx = -dz / l; p.nz = dx / l;
-    p.y = p.base + p.h + d.lift;
+    p.kerb = d.kerb * Math.min(1, p.h / 0.3); // level with the street at the ends
+    p.y = p.base + p.h + d.lift + p.kerb;
   });
+}
+
+/** Ends of a river deck that join no other one, each with its direction towards the bridge. */
+function openEnds(d, majors) {
+  if (d.open) return d.open;
+  const { xz } = d, n = xz.length;
+  return (d.open = [true, false].flatMap((first) => {
+    const x = xz[first ? 0 : n - 2], z = xz[first ? 1 : n - 1];
+    if (majors.some((m) => m !== d && touches(m.xz, x, z))) return [];
+    // Direction to the first vertex at least 60 m away: the last bend before the street doesn't count.
+    let ux = 0, uz = 0;
+    for (let k = 1; k < n / 2 && Math.hypot(ux, uz) < 60; k++) { const i = first ? 2 * k : n - 2 - 2 * k; ux = xz[i] - x; uz = xz[i + 1] - z; }
+    const l = Math.hypot(ux, uz) || 1;
+    return [{ first, x, z, ux: ux / l, uz: uz / l }];
+  }));
 }
 
 function touches(xz, x, z) {
@@ -350,6 +410,7 @@ const endsOn = (a, b) => touches(b, a[0], a[1]) || touches(b, a[a.length - 2], a
  */
 function lampsOutOfWater(lamps, decks, shore, deckAt) {
   const REACH = 9, ASHORE = 8;
+  const placed = [];
   let moved = 0, out = 0;
   for (let i = 0; i < (lamps?.length ?? 0); i += 2) {
     const x = lamps[i] / 10, z = -lamps[i + 1] / 10;
@@ -376,6 +437,8 @@ function lampsOutOfWater(lamps, decks, shore, deckAt) {
       }
       if (best === ASHORE * ASHORE) continue;
     }
+    if (placed.some((q) => Math.hypot(q[0] - bx, q[1] - bz) < 5)) continue; // two rows squeezed onto one edge
+    placed.push([bx, bz]);
     lamps[out++] = Math.round(bx * 10); lamps[out++] = Math.round(-bz * 10); moved++;
   }
   if (lamps) lamps.length = out;
@@ -453,12 +516,12 @@ function drawDeck(d, surface, structure, posts, ctx, deckAt) {
   const thick = major ? 1.3 : pier ? 0.3 : 0.45;
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], q = a.piece;
-    if (rail) for (const o of [-0.72, 0.72]) surface.strip(a, b, o + 0.06, o - 0.06, 0.08, 'steel');
+    if (rail) for (const o of [-0.72, 0.72]) surface.strip(a, b, o + 0.06, o - 0.06, 0.13, 'steel');
     else surface.strip(a, b, hw, -hw, 0, colour);
     if (!q) continue;
     const body = pier ? 'wood' : major ? 'concrete' : 'granite';
     // Just below every surface, so neighbouring decks never z-fight with the filler between them.
-    const top = -0.03 - d.lift * 0.5;
+    const top = -0.03 - d.lift * 0.5 - Math.max(a.kerb, b.kerb);
     structure.strip(a, b, q.l, -q.r, top, rail ? 'asphalt' : major || pier ? body : colour);
     if (a.h > 1 || b.h > 1) structure.strip(a, b, q.l, -q.r, -thick, body);
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
@@ -475,8 +538,8 @@ function drawDeck(d, surface, structure, posts, ctx, deckAt) {
       posts.push(a.x + a.nx * r, a.y, a.z + a.nz * r, 1);
       if (!pts[i + 1].piece) posts.push(b.x + b.nx * r, b.y, b.z + b.nz * r, 1);
       const near = deckAt((a.x + b.x) / 2 + a.nx * (o + side), (a.z + b.z) / 2 + a.nz * (o + side), a.y + 2, d);
-      if (major && h > HEADROOM && !(near && near.y > a.y - 3)) {
-        // Keeps riders on the ramp; whoever is below the deck passes (see the pass rule).
+      if (major && !(near && Math.abs(near.y - a.y) < HEADROOM)) {
+        // Keeps riders on the ramp; whoever is on a deck above or below passes (see the pass rule).
         const e = o + side * 1.2;
         ctx.addCollider(Float64Array.of(a.x + a.nx * o, a.z + a.nz * o, b.x + b.nx * o, b.z + b.nz * o, b.x + b.nx * e, b.z + b.nz * e, a.x + a.nx * e, a.z + a.nz * e),
           'railing', Math.min(a.y, b.y));

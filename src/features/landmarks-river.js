@@ -1,6 +1,7 @@
 // River landmarks: Göteborgsoperan, Göteborgs-Utkiken ("Läppstiftet"), Barken Viking, Feskekôrka,
 // the Eriksberg gantry crane, the Stenpiren terminal with its shelters, the ship moored next to it, two harbour sheds,
-// Karlatornet and Kuggen at Lindholmen, and four buildings between Stigberget and Klippan.
+// Karlatornet and Kuggen at Lindholmen, four buildings between Stigberget and Klippan,
+// the Dome of Visions, the sauna in Frihamnen and the old post office.
 // The museum ships and houseboats are in ../landmarks/ships.js.
 // Hand-built low-poly models at their real positions. Runs before `buildings` so it can flatten the
 // auto-extruded footprints it replaces (they stay in the data as thin slabs, so colliders still work).
@@ -8,6 +9,7 @@
 // Models are written in local metres: (u, v) on the ground plus height y. A frame places them:
 // `at(east, north, angle)` puts u along `angle` (radians, counter-clockwise from east), v to its left.
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
+import { allmannaBastun, domeOfVisions, posthuset } from '../landmarks/dome-bath-post.js';
 import { buildShip, isShip } from '../landmarks/ships.js';
 import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
 import { amerikaskjulet, rodaSten, sjomagasinet, sjomanstornet } from '../landmarks/klippan.js';
@@ -47,7 +49,11 @@ export default {
       { name: 'Amerikaskjulet', e: -2090.4, n: -783.1, build: amerikaskjulet },
       { name: 'Sjömagasinet', e: -3434.1, n: -1737.6, build: sjomagasinet },
       { name: 'Röda Sten Konsthall', e: -3871.6, n: -2006.8, build: rodaSten, extra: [[-3894.7, -2016.1], [-3865.2, -2011.8]] },
+      { name: 'Dome of Visions', e: -1713.8, n: -26.4, build: domeOfVisions, extra: [[-1726.5, -18.5]] },
+      { name: 'Allmänna bastun', e: -577.5, n: 1080.3, build: allmannaBastun },
+      { name: 'Posthuset', e: 500, n: 98.8, build: posthuset },
     ];
+    const clearMat = new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
     const place = (name, s, base, m = mat) => {
       const mesh = new THREE.Mesh(s.geometry(), m);
       mesh.name = name;
@@ -79,11 +85,12 @@ export default {
       for (const [e, n] of ring || [[m.e, m.n]]) base = Math.min(base, ctx.heightAt(e, -n));
       if (!Number.isFinite(base)) base = 0;
 
-      const s = sculptor(THREE);
+      const s = sculptor(THREE), clear = sculptor(THREE); // `clear`: see-through parts
       // The builder returns the outlines that stop the bike; by default that is the data footprint.
-      const solids = m.build(s, ring, (e, n) => ctx.heightAt(e, -n) - base, extra) || (ring ? [ring] : []);
+      const solids = m.build(s, ring, (e, n) => ctx.heightAt(e, -n) - base, extra, clear) || (ring ? [ring] : []);
       for (const r of solids) solid(r, b);
       place(m.name, s, base);
+      if (!clear.empty) place(`${m.name} glass`, clear, base, clearMat);
     }
 
     // Open shelters at the riverfront stops and jetties, which are extruded as closed sheds otherwise.
@@ -95,7 +102,7 @@ export default {
       solid(shelter(s, screens, ccw(toPoints(b.r[0])), b.h / 10, (e, n) => ctx.heightAt(e, -n)), b);
     }
     place('Riverfront shelters', s, 0);
-    place('Riverfront shelter glass', screens, 0, new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
+    place('Riverfront shelter glass', screens, 0, clearMat);
 
     // Ships and houseboats that the data has as buildings: one mesh per 600 m, so far-off ones are culled.
     const fleet = new Map(), decks = [];
@@ -910,6 +917,8 @@ function sculptor(THREE) {
 
   const s = {
     ropes,
+    offset,
+    get empty() { return !pos.length; },
     /** Frame on a wall from a to b of a counter-clockwise ring: origin at its middle, u along it, v into the building. */
     along(a, b) { s.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0])); },
     at(e, n, angle) { oe = e; on = n; cos = Math.cos(angle); sin = Math.sin(angle); },
@@ -918,7 +927,7 @@ function sculptor(THREE) {
       const q = color(k), flat = n ? null : unit(face(a, b, c));
       // Glass varies a little from pane to pane, as real glazing does.
       const g = k.g ? k.g * (0.8 + 0.2 * Math.abs(Math.sin(panes * 12.9898))) : 0;
-      const chance = Math.abs(Math.sin(panes * 78.233) * 43758.5453) % 1, lit = k.lit > 1 ? k.lit : k.g && chance < k.lit ? 0.45 + 0.55 * (chance / k.lit) : 0;
+      const chance = Math.abs(Math.sin(panes * 78.233) * 43758.5453) % 1, lit = k.glow ?? (k.lit > 1 ? k.lit : k.g && chance < k.lit ? 0.45 + 0.55 * (chance / k.lit) : 0); // `glow`: the same steady light on every face
       [a, b, c].forEach((p, i) => {
         put(pos, p);
         const [u, v, y] = n ? n[i] : flat;
@@ -954,12 +963,12 @@ function sculptor(THREE) {
     },
     /** Convex polygon fan. */
     poly(p, k) { for (let i = 1; i < p.length - 1; i++) s.tri(p[0], p[i], p[i + 1], k); },
-    /** Horizontal cap over a simple (possibly concave) ring. */
+    /** Cap over a simple (possibly concave) ring: level at y, or tilted when y is a function of the point. */
     cap(ring, y, k, down) {
       const tris = THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), []);
       for (const [a, b, c] of tris) {
         const up = area([ring[a], ring[b], ring[c]]) > 0;
-        const P = (i) => [...ring[i], y];
+        const P = (i) => [...ring[i], typeof y === 'function' ? y(ring[i]) : y];
         if (up !== !!down) s.tri(P(a), P(b), P(c), k); else s.tri(P(a), P(c), P(b), k);
       }
     },

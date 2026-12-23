@@ -34,6 +34,8 @@ export function createBike(ctx) {
     steer: 0,
     bumps: 0,            // collisions since spawn (tests read this)
     distance: 0,         // metres ridden
+    throttle: 0,         // what the rider asks for: > 0 pedalling, 0 coasting, < 0 braking (audio reads this)
+    wall: 0,             // rad the path was bent to follow a wall in the last step, 0 = nothing touched
     model,
     /** Set to {throttle: -1..1, steer: -1..1, boost: bool} to drive without a keyboard. */
     autopilot: null,
@@ -122,6 +124,7 @@ export function createBike(ctx) {
   }
 
   function move(dt) {
+    player.wall = 0;
     const dist = Math.abs(player.speed) * dt;
     if (!dist) return;
     const dir = player.heading + (player.speed < 0 ? Math.PI : 0);
@@ -134,6 +137,7 @@ export function createBike(ctx) {
         if (!blocked(dir - a * first, dist)) { bend = -a * first; break; }
       }
       if (!bend) { if (Math.abs(player.speed) > 1) player.bumps++; player.speed = 0; return; }
+      player.wall = Math.abs(bend);
       player.heading += THREE.MathUtils.clamp(bend * 10, -WALL_TURN, WALL_TURN) * dt;
       player.speed *= 1 - Math.min(1, (1 - Math.cos(bend)) * dt * 8);
     }
@@ -168,7 +172,9 @@ export function createBike(ctx) {
     player.heading += rate * dt;
     lean = Math.atan((v * rate) / G) * 0.65;
     move(dt);
-    player.position.y = ctx.heightAt(player.position.x, player.position.z, player.position.y);
+    // Kerbs and bridge ends lift the bike quickly, but not in one frame.
+    const gap = ctx.heightAt(player.position.x, player.position.z, player.position.y) - player.position.y, rise = (2.5 + Math.abs(v) / 2) * dt;
+    player.position.y += THREE.MathUtils.clamp(gap, -rise, rise);
   }
 
   ctx.onUpdate((dt) => {
@@ -182,6 +188,7 @@ export function createBike(ctx) {
       boost = keys.has('ShiftLeft') || keys.has('ShiftRight');
       if (keys.has('KeyR')) { player.spawnOnRoad(player.position.x, player.position.z); keys.delete('KeyR'); }
     }
+    player.throttle = throttle;
     for (let n = Math.ceil(dt / STEP), h = dt / n; n > 0; n--) ride(h, throttle, steerIn, boost);
     const p = player.position;
 
