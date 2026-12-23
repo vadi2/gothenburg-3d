@@ -145,7 +145,7 @@ function waterMaterial(ctx, color, lamps) {
         float wind = clamp(0.5 + 0.6 * gust.x, 0.0, 1.0); // 0: a calm slick, 1: ruffled
         float near = 1.0 - smoothstep(12.0, 70.0, far);
         vec2 sl = slope(mat2(0.91, -0.41, 0.41, 0.91) * wp / 13.7 + uTime * vec2(0.030, 0.019)) * (1.0 - smoothstep(150.0, 520.0, far));
-        if (far < 260.0) sl += slope(mat2(0.78, 0.62, -0.62, 0.78) * wp / 4.9 + uTime * vec2(-0.043, 0.056)) * (1.0 - smoothstep(60.0, 260.0, far));
+        if (far < 260.0) sl += slope(mat2(0.78, 0.62, -0.62, 0.78) * wp / 4.9 + sl * 0.06 + uTime * vec2(-0.043, 0.056)) * (1.0 - smoothstep(60.0, 260.0, far));
         // The larger waves bend the small ripples, which hides the straight rows of the tile.
         if (near > 0.0) sl += near * (0.3 + 0.7 * wind) * slope(mat2(0.34, 0.94, -0.94, 0.34) * wp / 2.3 + sl * 0.05 + uTime * vec2(0.075, -0.05));
         sl *= 0.14 * (0.4 + 1.2 * wind) * (1.0 + 0.6 * uRain);

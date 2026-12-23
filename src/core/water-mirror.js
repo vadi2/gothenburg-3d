@@ -1,5 +1,5 @@
 // The river mirrors its banks, in Cinematic: the city is drawn once more, at half size, as seen from below the water.
-// Only while level water is in view. Ponds and brooks up in the hills lie at other heights and mirror the sky alone.
+// Only while level water can be seen: the graphics card tells, a frame or two later, whether houses hide all of it. Ponds and brooks up in the hills lie at other heights and mirror the sky alone.
 import * as THREE from 'three';
 
 const LEVEL = 0.1;     // m, height of the river and the canals after draping
@@ -51,7 +51,7 @@ export function mirrorScene(ctx, material) {
       before: scene.onBeforeRender, matrices: scene.matrixWorldAutoUpdate, sky: sky?.visible,
     };
     renderer.getClearColor(clear);
-    material.visible = false;
+    material.visible = probe.visible = false;
     if (sky) sky.visible = false; // the water shader has its own sky, wherever nothing was drawn
     renderer.shadowMap.autoUpdate = false;
     scene.matrixWorldAutoUpdate = false;
@@ -66,22 +66,54 @@ export function mirrorScene(ctx, material) {
     scene.matrixWorldAutoUpdate = was.matrices;
     renderer.shadowMap.autoUpdate = was.shadows;
     if (sky) sky.visible = was.sky;
-    material.visible = true;
+    material.visible = probe.visible = true;
   };
 
-  // Called for every piece of water that is in view. The first level one in a frame draws the mirror image.
-  let now = 0;
-  ctx.onUpdate(() => { now++; });
-  material.onBeforeRender = (r, s, cam, geometry) => {
+  // Can any of it be seen? The graphics card counts, when everything solid has been drawn, on an invisible copy of the river.
+  const gl = renderer.getContext(), query = gl.createQuery();
+  let now = 0, seen = -Infinity, open = false, asking = false, shown = 0, probe = null;
+  const addProbe = () => {
+    probe = new THREE.Mesh(levelPart(ctx.water.mesh.geometry), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
+    probe.userData.noTile = true;
+    probe.onBeforeRender = (r, s, cam) => {
+      if (cam !== camera || open && !gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) return;
+      if (open && gl.getQueryParameter(query, gl.QUERY_RESULT)) seen = now;
+      gl.beginQuery(gl.ANY_SAMPLES_PASSED, query);
+      open = asking = true;
+    };
+    probe.onAfterRender = () => {
+      if (asking) gl.endQuery(gl.ANY_SAMPLES_PASSED);
+      asking = false;
+    };
+    const last = new THREE.Group(); // groups are sorted before single meshes; the terrain is one too
+    last.renderOrder = 5;
+    scene.add(last.add(probe));
+  };
+  ctx.onUpdate((dt) => {
+    if (!probe) addProbe(); // by now the water lies at its final height
+    now++;
+    shown = now - seen < 12 ? Math.min(1, shown + dt * 4) : 0; // fades in, because the answer comes late
+  });
+
+  // Called for every piece of water in the direction of view. The first one in a frame draws the mirror image.
+  material.onBeforeRender = (r, s, cam) => {
     if (cam !== camera || !camera.layers.isEnabled(0) || frame === now) return;
-    if (!geometry.boundingBox) geometry.computeBoundingBox();
-    if (geometry.boundingBox.min.y > LEVEL + 0.5) return;
     frame = now;
     const height = camera.position.y - LEVEL;
-    uniforms.uMirrorOn.value = height > 0.3 ? 1 - THREE.MathUtils.smoothstep(height, HIGHEST * 0.6, HIGHEST) : 0;
+    uniforms.uMirrorOn.value = height > 0.3 ? shown * (1 - THREE.MathUtils.smoothstep(height, HIGHEST * 0.6, HIGHEST)) : 0;
     if (uniforms.uMirrorOn.value > 0) draw();
   };
   return uniforms;
+}
+
+/** The triangles at the height of the river. */
+function levelPart(geometry) {
+  const { array } = geometry.attributes.position, index = geometry.index?.array, out = [], n = index?.length ?? array.length / 3;
+  for (let i = 0; i < n; i += 3) {
+    const at = [0, 1, 2].map((k) => 3 * (index ? index[i + k] : i + k));
+    if (at.every((a) => array[a + 1] < LEVEL + 0.5)) for (const a of at) out.push(array[a], array[a + 1], array[a + 2]);
+  }
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
 }
 
 /** GLSL: vec4 mirrored(vec3 p, vec3 eye, vec3 normal, float rough). rgb: what the water at p mirrors, a: how much of it is not sky. */
