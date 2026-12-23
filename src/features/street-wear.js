@@ -42,12 +42,14 @@ export function createWear(ctx, streets) {
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
   mat.name = 'street wear';
+  const photo = ctx.materials.use(['setts']);
   // Rails are bare steel, manhole covers and drains worn iron; of the rest, what is light is also worn smooth.
   // Paint is worn here and not in the texture: its strip is stretched to any width, and chips have to be as long as wide.
   mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, photo.uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vStreet;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStreet = (modelMatrix * vec4(position, 1.0)).xz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${CHIPS}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${CHIPS}\n${photo.glsl}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       if (vMapUv.x > ${((STRIP.paint[0] - 6) / SIZE).toFixed(5)} && vMapUv.x < ${((STRIP.paint[1] + 6) / SIZE).toFixed(5)}) {
         float soft = fwidth(vStreet.x) + fwidth(vStreet.y), old = 0.65 * soften(vStreet * 1.7) + 0.35 * soften(vStreet * 9.0);
@@ -55,12 +57,26 @@ export function createWear(ctx, streets) {
         float chip = 0.6 * soften(vStreet * 85.0) + 0.4 * soften(vStreet * 33.0);
         diffuseColor.a *= mix(smoothstep(gone - 0.1, gone + 0.1, 0.12 + chip), 1.0 - 0.8 * gone, smoothstep(0.012, 0.05, soft));
         diffuseColor.rgb *= 0.78 + 0.22 * soften(vStreet * 4.0 + 7.0); // tyre dirt
+      }
+      // The setts between the rails, photographed. The strip begins again every ${M} m: three pictures of 1.4 m, pressed a little.
+      Photo sett = PHOTO_NONE;
+      vec2 settM = vec2(${(1.19 * SIZE / (STRIP.setts[1] - STRIP.setts[0]) * 1.05).toFixed(4)}, ${(M * 1.05).toFixed(4)}), settX = dFdx(vMapUv) * settM, settY = dFdy(vMapUv) * settM;
+      float setts = vMapUv.x < ${((STRIP.setts[1] + 7) / SIZE).toFixed(5)} ? photoOn : 0.0;
+      if (setts > 0.0) {
+        sett = settsLoose(vMapUv * settM, settX, settY);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb * vec3(0.125, 0.12, 0.112) * sett.tint * (0.8 + 0.4 * photoBlotch(vStreet * 0.35)), setts);
       }`);
+    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `
+      vec3 even = normal;
+      #include <normal_fragment_maps>
+      if (setts > 0.0) normal = mix(normal, photoBend(even, -vViewPosition, settX, settY, sett.tilt), setts);`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, sett.occlusion, setts);');
     s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `
       float lum = dot(sampledDiffuseColor.rgb, vec3(0.333)), px = vMapUv.x * ${SIZE}.0, py = (1.0 - vMapUv.y) * ${SIZE}.0;
       float steel = step(${STRIP.rail[0]}.0, px) * step(px, ${STRIP.rail[1]}.0) * smoothstep(0.12, 0.3, lum);
       float iron = step(${ITEM.manhole[0]}.0, px) * step(py, ${ITEM.manhole[3]}.0) * smoothstep(0.03, 0.12, lum);
-      float roughnessFactor = mix(mix(0.92 - 1.4 * min(lum, 0.3), 0.5, iron), 0.42, steel);`)
+      float roughnessFactor = mix(mix(0.92 - 1.4 * min(lum, 0.3), 0.5, iron), 0.42, steel);
+      roughnessFactor = mix(roughnessFactor, sett.roughness, setts);`)
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = max(0.8 * steel, 0.7 * iron);')
       // Only metal shows the sky; looking it up for stone as well made Cinematic frames about 15% slower.
       .replace('#include <lights_fragment_maps>', 'if (metalnessFactor > 0.01) {\n#include <lights_fragment_maps>\n}');
