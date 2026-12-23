@@ -9,8 +9,9 @@ import oldTown from './landmarks/old-town.js';
 import station from './landmarks/station.js';
 import churches from './landmarks/churches.js';
 import parks from './landmarks/parks.js';
+import korsvagen from './landmarks/korsvagen.js';
 
-const BUILDINGS = [...oldTown, ...station, ...churches, ...parks];
+const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen];
 
 export default {
   name: 'landmarks-buildings',

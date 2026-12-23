@@ -20,7 +20,7 @@ export function closeUps(ctx, { stations, bikesOf, docksPer, bikes, docks, sign 
   let materials = null, built = 0, warm = false, wait = 0, shown = [];
 
   function make(kind) {
-    materials ??= bikeMaterials();
+    materials ??= bikeMaterials(ctx.quality);
     const [geometry, list] = kind.build().build(materials);
     const m = new THREE.InstancedMesh(geometry, list, count * kind.per);
     m.name = `${kind.from.name}-close`;
@@ -51,6 +51,7 @@ export function closeUps(ctx, { stations, bikesOf, docksPer, bikes, docks, sign 
     if (built < kinds.length) { // one per frame, then their shaders in the background
       make(kinds[built++]);
       if (built < kinds.length) return;
+      ctx.sky?.reflect(Object.values(materials));
       const all = new THREE.Group().add(...kinds.map((k) => k.close));
       const done = () => { for (const k of kinds) k.from.add(k.close); warm = true; }; // children: hidden together with the simple ones
       ctx.renderer.compileAsync(all, ctx.camera, ctx.scene).then(done, done);
