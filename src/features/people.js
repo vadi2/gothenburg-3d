@@ -10,7 +10,7 @@
 //  * Leg phase is driven by distance walked, so feet don't slide.
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
 import { createFloor } from './people-floor.js';
-import { bodyGeometry, dress, POSE_GLSL, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
+import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
@@ -284,13 +284,16 @@ export default {
     function person(side, back, yaw, pose = POSE_NONE, child = false) {
       const woman = rand() < 0.5, sits = pose >= POSE_KNEES;
       const size = child ? between(0.6, 0.78) : woman ? between(0.89, 0.99) : between(0.96, 1.07);
-      const flags = (rand() < 0.24 ? F_PACK : 0) | (rand() < 0.12 ? F_HAT : 0) | (!child && side <= 0 && rand() < 0.6 ? F_UMBRELLA : 0);
+      const carries = rand(); // a backpack, a shoulder bag, a carrier bag, or nothing
+      let flags = (carries < 0.24 ? F_PACK : carries < (woman ? 0.52 : 0.36) && !child ? F_BAG : carries > 0.84 && !child && pose !== POSE_PHONE ? F_TOTE : 0) | (rand() < 0.12 ? F_HAT : 0) | (!child && side <= 0 && rand() < 0.6 ? F_UMBRELLA : 0);
       const style = woman ? oneOf([HAIR.LONG, 0.33], [HAIR.TAIL, 0.21], [HAIR.BOB, 0.21], [HAIR.BUN, 0.12], [HAIR.SHORT, 0.08], [HAIR.SWEPT, 0.05])
         : oneOf([HAIR.SHORT, 0.52], [HAIR.SWEPT, 0.26], [HAIR.CROPPED, child ? 0 : 0.18], [HAIR.LONG, 0.04]);
       let top = oneOf([TOP.OPEN, 0.24], [TOP.SWEATER, 0.22], [TOP.HOODIE, 0.2], [TOP.TEE, 0.2], [TOP.COAT, 0.14]);
       if (top === TOP.COAT && (child || sits)) top = TOP.OPEN;
       let legs = oneOf([LEGS_IN.JEANS, 0.5], [LEGS_IN.TROUSERS, 0.3], [LEGS_IN.SHORTS, 0.08], [LEGS_IN.SKIRT, 0.12]);
       if (top === TOP.COAT || (legs === LEGS_IN.SKIRT && (!woman || sits))) legs = rand() < 0.5 ? LEGS_IN.JEANS : LEGS_IN.TROUSERS;
+      if (legs === LEGS_IN.SHORTS) top = rand() < 0.75 ? TOP.TEE : TOP.SWEATER; // dressed for one kind of weather
+      if (top === TOP.TEE) flags &= ~F_HAT;
       const tone = (rand() * SKINS.length) | 0, dark = SKINS.length - tone; // dark skin goes with dark hair
       return { side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
         hips: child ? 0.52 : woman ? between(0.75, 1) : between(0, 0.25), belly: child ? 0.15 : rand() ** 3, style, top, legs,
@@ -330,7 +333,7 @@ export default {
           out.push(person(side, back, Math.atan2(side, back), pose));
         }
       }
-      for (const p of out) p.flags &= ~(F_PACK | F_UMBRELLA);
+      for (const p of out) p.flags &= F_HAT;
       return out;
     }
     function jogger() {
@@ -359,7 +362,7 @@ export default {
         const two = rand() < 0.4, side = between(0.3, 0.5) * (rand() < 0.5 ? 1 : -1);
         const members = [person(side, 0, between(-0.15, 0.15), POSE_BENCH)];
         if (two) members.push(person(-side, 0, between(-0.15, 0.15), POSE_BENCH));
-        for (const p of members) p.flags &= ~(F_PACK | F_UMBRELLA);
+        for (const p of members) p.flags &= F_HAT;
         const x = it.x - Math.sin(it.h) * 0.03, z = it.z - Math.cos(it.h) * 0.03;
         addGroup({ mode: 'sit', x, z, hx: x, hz: z, h: it.h, y: 0, up: 0, rug: null, members });
       } else if (it.kind === 'lawn') {
@@ -367,7 +370,8 @@ export default {
         const p = lawnPoint(it);
         if (!p) return;
         const members = picnic(), rug = members.length > 1 || rand() < 0.4 ? person(0, 0, 0) : null;
-        if (rug) Object.assign(rug, { flags: F_RUG, size: 1, girth: members.length > 2 ? 1.15 : 1 });
+        if (rug) Object.assign(rug, { flags: members.length > 1 ? F_RUG | F_BAG : F_RUG, // the bit of the shoulder bag: the basket on the rug
+          size: 1, girth: members.length > 2 ? 1.15 : 1 });
         addGroup({ mode: 'sit', x: p[0], z: p[1], hx: p[0], hz: p[1], y: 0.02, up: 0, rug, members });
       } else {
         for (let t = 0; t < 5; t++) {

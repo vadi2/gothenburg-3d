@@ -2,6 +2,7 @@
 // city is ready, so they cost nothing while loading, and only a few stations have them at any time.
 import * as THREE from 'three';
 import { bikeMaterials } from './materials.js';
+import { signMaps } from './sign-map.js';
 import { dockDetail, shareBike, signDetail } from './share-bike.js';
 
 const LEVELS = { standard: { count: 2, reach: 40 }, cinematic: { count: 5, reach: 110 } };
@@ -17,7 +18,7 @@ export function closeUps(ctx, { stations, bikesOf, docksPer, bikes, docks, sign 
     { build: signDetail, per: 1, from: sign, range: (i) => [i, i + 1] },
   ];
   const at = new Float32Array(bikes.instanceMatrix.array); // all bikes in place
-  let materials = null, built = 0, warm = false, wait = 0, shown = [];
+  let maps = null, materials = null, built = 0, warm = false, wait = 0, shown = [];
 
   function make(kind) {
     materials ??= bikeMaterials(ctx.quality);
@@ -43,6 +44,7 @@ export function closeUps(ctx, { stations, bikesOf, docksPer, bikes, docks, sign 
       close.instanceMatrix.needsUpdate = true;
       if (replace) from.instanceMatrix.needsUpdate = true;
     }
+    maps.show(list);
     shown = list;
   }
 
@@ -52,8 +54,9 @@ export function closeUps(ctx, { stations, bikesOf, docksPer, bikes, docks, sign 
       make(kinds[built++]);
       if (built < kinds.length) return;
       ctx.sky?.reflect(Object.values(materials));
-      const all = new THREE.Group().add(...kinds.map((k) => k.close));
-      const done = () => { for (const k of kinds) k.from.add(k.close); warm = true; }; // children: hidden together with the simple ones
+      maps = signMaps(ctx, { count, stations, signs: sign });
+      const all = new THREE.Group().add(...kinds.map((k) => k.close), ...maps.meshes);
+      const done = () => { for (const k of kinds) k.from.add(k.close); if (maps.meshes.length) sign.add(...maps.meshes); warm = true; }; // children: hidden together with the simple ones
       ctx.renderer.compileAsync(all, ctx.camera, ctx.scene).then(done, done);
     }
     if (!warm) return;
@@ -67,5 +70,6 @@ export function closeUps(ctx, { stations, bikesOf, docksPer, bikes, docks, sign 
     if (near.length && y - ctx.heightAt(x, z) > reach) near.length = 0; // flying high above
     const list = near.sort((a, b) => a[0] - b[0]).slice(0, count).map(([, i]) => i);
     if (list.length !== shown.length || list.some((i) => !shown.includes(i))) show(list);
+    else maps.update(LOOK_EVERY);
   });
 }

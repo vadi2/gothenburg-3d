@@ -142,6 +142,24 @@ function createTiles(ctx, group, items) {
   }
   const list = [...tiles.values()], o = new THREE.Object3D();
 
+  /** Once the tram platforms are there, the benches on them stand on top. */
+  let raised = false;
+  function raise() {
+    raised = true;
+    for (const t of list) {
+      const m = t.meshes?.[BENCH];
+      t.kinds[BENCH].forEach((it, i) => {
+        const up = ctx.platformAt(it.x, it.z);
+        if (!up) return;
+        it.y += up;
+        if (!m) return;
+        m.getMatrixAt(i, o.matrix);
+        m.setMatrixAt(i, o.matrix.setPosition(it.x, it.y, it.z));
+        m.instanceMatrix.needsUpdate = true;
+      });
+    }
+  }
+
   function build(t) {
     t.meshes = t.kinds.map((its, kind) => {
       if (!its.length) return null;
@@ -163,6 +181,7 @@ function createTiles(ctx, group, items) {
   let lx = Infinity, ly = 0, lz = 0;
   return {
     update({ x, y, z }) {
+      if (!raised && ctx.platformAt) raise();
       if ((x - lx) ** 2 + (y - ly) ** 2 + (z - lz) ** 2 < 25) return;
       let built = 0;
       for (const t of list) {

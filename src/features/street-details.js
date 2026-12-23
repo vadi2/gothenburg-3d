@@ -499,7 +499,7 @@ function* createProps(ctx, group, streets, crossings, points) {
 
   const o3 = new THREE.Object3D();
   const RED = new THREE.Color('#ff3020'), AMBER = new THREE.Color('#ffb020'), GREEN = new THREE.Color('#30f070');
-  let lx = Infinity, lz = Infinity, clock = 0, tick = 0;
+  let lx = Infinity, lz = Infinity, clock = 0, tick = 0, platforms = false;
 
   function refill(x, z) {
     for (const k of kinds) {
@@ -507,7 +507,7 @@ function* createProps(ctx, group, streets, crossings, points) {
       k.near.length = 0;
       for (const it of k.items) {
         if (Math.abs(it.x - x) > VIEW || Math.abs(it.z - z) > VIEW) continue;
-        o3.position.set(it.x, ctx.heightAt(it.x, it.z), it.z);
+        o3.position.set(it.x, ctx.heightAt(it.x, it.z) + (ctx.platformAt?.(it.x, it.z) || 0), it.z);
         o3.rotation.set(0, it.rot, 0);
         o3.updateMatrix();
         k.mesh.setMatrixAt(n, o3.matrix);
@@ -543,7 +543,8 @@ function* createProps(ctx, group, streets, crossings, points) {
     counts: { bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, bikeRacks: racks.length, crossingSigns: signs.length, signals: signals.length, stops: stops.length, shelters: shelters.length },
     update(x, z, dt) {
       clock += dt;
-      const moved = Math.hypot(x - lx, z - lz) > 30;
+      const moved = Math.hypot(x - lx, z - lz) > 30 || (!platforms && !!ctx.platformAt); // tram-platforms.js: stops stand on them
+      if (moved) platforms = !!ctx.platformAt;
       if (moved) { lx = x; lz = z; refill(x, z); }
       if (moved || (tick += dt) > 0.5) { tick = 0; updateLights(); }
     },
