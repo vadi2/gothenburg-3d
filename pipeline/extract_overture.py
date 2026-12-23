@@ -18,6 +18,7 @@ THEMES = {
     "segments": "transportation/type=segment",
     "connectors": "transportation/type=connector",
     "water": "base/type=water",
+    "land": "base/type=land",
     "land_use": "base/type=land_use",
     "land_cover": "base/type=land_cover",
     "infrastructure": "base/type=infrastructure",
