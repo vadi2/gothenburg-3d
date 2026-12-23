@@ -46,6 +46,7 @@ same photo are more reliable than any single value.
 | [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay; the sugar works, the office of 1913 and the kiln; Sjömagasinet with its terrace |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 | [langgatorna.md](langgatorna.md) | The four Långgatorna: police house, fire station and offices are plaster palaces; roofs nearly all red; bare fire walls |
+| [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
 | [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from |
 | [valhalla.md](valhalla.md) | Yellow brick bath with its real length, boiler house and chimney; training halls; a football ground with stands, masts and car park |
 | [tradgardsforeningen.md](tradgardsforeningen.md) | Ochre villa, white greenhouse, shrubs, round flower beds, pink-grey paths, globe lamps with iron leaves |
@@ -58,6 +59,7 @@ same photo are more reliable than any single value.
 | Magasinsgatan | -316,210 to -178,674 | Bare roofs; courtyards empty seen from above | streets, roofs, people |
 | Järntorget | about -830,870 | Fountain and domed house are there since #464 and #502; Ny Tid since #600, Draken since #598 | towers, walls, post-war, trams |
 | Långgatorna | -1085,808; -1085,894; -1008,955 | Right scale, wrong houses: plaster for brick, offices and workshops | langgatorna |
+| Linnégatan | -880,1378; -900,1008; -872,1352 | Plain blocks, many white; no tower, gable or spire | linnegatan |
 | Ullevi | 1060,215; 900,330 | A closed white drum without its pylons | ullevi |
 | Valhalla: bath, halls, football ground | 1492,905; 1325,775; 1330,1010 | One red brick block, a lawn, a town house for a stand | valhalla |
 | Trädgårdsföreningen | 520,150; 470,290 | Bare lawn; the villa is a brick town house | tradgardsforeningen |
