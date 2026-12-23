@@ -1,5 +1,5 @@
 // Streets, footways, cycleways and tram/rail tracks as flat ribbons.
-import { flatToXZArray, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue } from '../core/geo.js';
+import { flatToXZArray, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
 export const ROAD_WIDTH = {
@@ -21,7 +21,7 @@ export default {
     const squares = indexSquares(landuse, new THREE.Color('#b9b0a0'));
     ctx.progress('Paving streets', 0.6);
     const roads = [], paths = [], rails = [];
-    const asphalt = new THREE.Color('#4b4e53'), paving = new THREE.Color('#a8a194'),
+    const asphalt = new THREE.Color('#4b4e53'),
       cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), steel = new THREE.Color('#3a3530');
     const bridges = [];
 
@@ -34,13 +34,14 @@ export default {
         const w = ROAD_WIDTH[s.c] ?? 4;
         const isPath = PATHS.has(s.c);
         const top = (isPath ? PATH_Y : s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y;
-        const color = s.c === 'cycleway' ? cycle : s.c === 'pedestrian' ? plaza : isPath ? paving : asphalt;
+        const color = s.c === 'cycleway' ? cycle : s.c === 'pedestrian' ? plaza : asphalt;
         if (deck) { /* drawn by bridges.js */ }
         else if (s.c === 'footway' && !s.br) {
           // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
-          for (const run of splitRuns(xz, (x, z) => squares(x, z))) paths.push({ xz: run.xz, width: w, y: top, color: run.on ?? color });
+          for (const run of splitRuns(xz, (x, z) => squares(x, z))) paths.push(run.on ? { xz: run.xz, width: w, y: top, color: run.on } : footpath(ctx, run.xz, w, top));
         } else if (s.c === 'pedestrian') paths.push({ xz, width: w, y: top, colors: laid(xz, squares, plaza) });
-        else (isPath ? paths : roads).push({ xz, width: w, y: top, color });
+        else if (isPath) paths.push(footpath(ctx, xz, w, top, s.c === 'steps'));
+        else roads.push({ xz, width: w, y: top, color });
         const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0 };
         ctx.addRoad(seg);
         if (s.br) bridges.push(seg);
@@ -88,6 +89,29 @@ function laid(xz, squares, color) {
     c.b = streetBlue(bx - ax, bz - az);
     return c;
   });
+}
+
+/** Slabs between houses, gravel over grass, treads on steps. */
+function footpath(ctx, line, width, y, steps) {
+  const xz = steps ? line : rounded(line), n = xz.length / 2 - 1, m = 2 * (n >> 1);
+  const kind = steps ? 2 : ctx.terrain?.pavedAt((xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 ? 1 : 0;
+  return { xz, width, y, colors: Array.from({ length: n }, (_, k) => footpathColor(xz[2 * k], xz[2 * k + 1], xz[2 * k + 2], xz[2 * k + 3], width, kind)) };
+}
+
+/** Rounds the sharp corners (more than 25 degrees) of a line. */
+function rounded(p) {
+  let out = null; // most lines have none
+  for (let i = 2; i < p.length - 2; i += 2) {
+    const ax = p[i - 2] - p[i], az = p[i - 1] - p[i + 1], bx = p[i + 2] - p[i], bz = p[i + 3] - p[i + 1];
+    const la = Math.hypot(ax, az), lb = Math.hypot(bx, bz), r = Math.min(2.5, 0.45 * la, 0.45 * lb);
+    if (r < 0.3 || (ax * bx + az * bz) / (la * lb) < -0.906) { out?.push(p[i], p[i + 1]); continue; }
+    out ??= Array.from(p.subarray(0, i));
+    for (const t of [0, 0.33, 0.67, 1]) {
+      const a = (r * (1 - t) * (1 - t)) / la, b = (r * t * t) / lb;
+      out.push(p[i] + ax * a + bx * b, p[i + 1] + az * a + bz * b);
+    }
+  }
+  return out ? Float64Array.from([...out, p.at(-2), p.at(-1)]) : p;
 }
 
 /** Returns fn(x, z): the colour of the paved square at this point, or null. */
