@@ -53,7 +53,7 @@ export const extruder = {
     const meshes = [];
     for (const list of tiles.values()) {
       t.reset();
-      for (const bi of list) if (!buildings[bi].open && !within.get(bi)) addBuilding(bi); // open roofs: canopies.js
+      for (const bi of list) if (!buildings[bi].open && !buildings[bi].modelled && !within.get(bi)) addBuilding(bi); // open roofs: canopies.js, modelled: landmark-kit.js
       meshes.push(t.arrays());
     }
     return {

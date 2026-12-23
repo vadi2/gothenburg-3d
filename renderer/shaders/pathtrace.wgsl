@@ -222,10 +222,10 @@ fn shop(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> vec3
   if (hit.tri != 0xffffffffu) {
     let wide = coneWidth; coneWidth += 0.0006 * hit.t; let q = surface(hit, p, d); coneWidth = wide;
     if (q.kind == M_EMIT) { return q.emit * G.lightScale; }
-    let a = sqrt(1.0 - two.x) * 0.98; let r = sqrt(two.x); let t0 = normalize(cross(q.ng, select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(q.ng.y) > 0.9))); let t1 = cross(q.ng, t0);
-    let open = select(0.3, 1.0, visible(offset(q, q.ng), normalize(t0 * (r * cos(6.2831853 * two.y)) + t1 * (r * sin(6.2831853 * two.y)) + q.ng * (a + 0.02)), 0.9));
-    let key = normalize(vec3f(0.35, 0.8, 0.0) + T * 0.4);
-    seen = q.albedo * (mix(light, vec3f(luma(light)), 0.35) * open * (0.34 + 0.3 * q.n.y + 0.55 * max(dot(q.n, key), 0.0)) + day * 0.12 * max(dot(q.n, n), 0.0));
+    // The ceiling is one large lamp: a point of it above, seen or not.
+    let above = vec3f(q.p.x + 3.2 * (two.x - 0.5), p.y - fract(uv.y * 7.0) * 2.8 + 3.02, q.p.z + 3.2 * (two.y - 0.5)) - q.p; let far = length(above); let to = above / max(far, 0.05); let falls = dot(q.n, to) * to.y;
+    var lit = 0.0; if (falls > 0.0 && far > 0.1 && dot(q.ng, to) > 0.0) { lit = select(0.0, falls, visible(offset(q, q.ng), to, far - 0.06)); }
+    seen = q.albedo * (mix(light, vec3f(luma(light)), 0.35) * (0.13 + 0.05 * q.n.y + 0.75 * lit) + day * 0.1 * max(dot(q.n, n), 0.0));
   } else if (d.y < -0.02) { // what stands on the floor darkens it
     let up = fract(uv.y * 7.0) * 2.8 - 0.44; let t = up / -d.y;
     if (t > 0.0 && t < 6.0 && !visible(p + d * t + vec3f(0.0, 0.02, 0.0), normalize(vec3f(two.x - 0.5, 0.45, two.y - 0.5)), 0.8)) { seen *= 0.4; }
