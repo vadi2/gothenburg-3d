@@ -44,6 +44,9 @@ export function createLanding(ctx) {
       if (c && c.kind !== 'water') {
         const above = p.y - ctx.heightAt(p.x, p.z) - (c.data?.h ?? 200) / 10; // h in decimetres
         sum += above < 0 ? 1 : above < CLEARANCE ? 0.2 : 0;
+      } else {
+        const roof = ctx.roofAt(p.x, p.z); // over a gateway there is a house too
+        if (roof && p.y > roof.under && p.y < roof.top + CLEARANCE) sum += p.y < roof.top ? 1 : 0.2;
       }
       fastest = Math.max(fastest, before.angleTo(q) * THREE.MathUtils.RAD2DEG * STEPS / SECONDS);
       before.copy(q);
