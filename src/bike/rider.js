@@ -14,9 +14,9 @@ import { simplifyShadows } from '../core/shadow-shape.js';
 const RAKE = Math.atan2(0.19, 0.58);                  // backwards tilt of the steering axis
 const METRES_PER_TURN = 6;                            // of the cranks: 85 rpm at full speed
 
-// How far above ctx.heightAt the ground is drawn: roads.js for streets and paths, street-details.js for pavements, terrain.js for the rest.
-const STREET = 0.14, CYCLE = 0.08, PATH = 0.1, PAVEMENT = 0.22, PAVEMENT_REACH = 2.1, OPEN = -0.1;
-const LAND_BRIDGE = 0.25;                             // extra for bridges over land, also from roads.js
+// How far above ctx.heightAt the ground is drawn: street-details.js for pavements, terrain-drape.js for lawns and plazas,
+// terrain.js for the rest. Streets and paths say it themselves (roads.js), and the deck of a bridge is ctx.heightAt.
+const STREET = 0.14, PAVEMENT = 0.22, PAVEMENT_REACH = 2.1, LAWN = -0.02, OPEN = -0.1;
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
 
@@ -25,24 +25,27 @@ const BUILT = { upper: UPPER, fore: FORE, thigh: THIGH, shin: SHIN, hip: [HIP, 0
 const RIM = [[0, 0], [0.2, -0.065], [0.3, -0.18]];    // m ahead of the hub, and how much higher the wheel's rim is there
 
 function surface(ctx, x, y, z) {
+  const platform = ctx.platformAt?.(x, z); // tram-platforms.js
+  if (platform) return platform;
   let street = -1, path = -1, pavement = false;
   // The filter hook visits every road around; the topmost one that covers this spot counts.
   ctx.nearestRoad(x, z, 12, (s) => {
-    const p = s.xz;
     let d = Infinity;
-    for (let i = 0; i < p.length - 2; i += 2) d = Math.min(d, distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]));
-    const over = Math.sqrt(d) - s.width / 2, up = s.bridge ? LAND_BRIDGE : 0;
-    if (PATHS.has(s.cls)) { if (over < 0) path = Math.max(path, PATH + up); }
-    else if (over < 0) street = Math.max(street, (s.cls === 'cycleway' && !up ? CYCLE : STREET) + up);
+    for (const p of s.drawn) for (let i = 0; i < p.length - 2; i += 2) d = Math.min(d, distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]));
+    const over = Math.sqrt(d) - s.width / 2;
+    if (PATHS.has(s.cls)) { if (over < 0) path = Math.max(path, s.top); }
+    else if (over < 0) street = Math.max(street, s.top);
     else if (over < PAVEMENT_REACH && KERBED.has(s.cls)) pavement = true;
     return false;
   });
-  if (ctx.bridges?.deckAt(x, z, y)) return street > 0 ? STREET : PATH; // over water: heightAt is the deck itself
-  const platform = ctx.platformAt?.(x, z); // tram-platforms.js
-  if (platform) return platform;
   path = Math.max(path, ctx.trackBedAt?.(x, z) || -1); // track-beds.js
+  // At its ends a bridge dips below the street on the bank; higher up there is only its deck.
+  if (ctx.bridges?.deckAt(x, z, y)) return Math.max(0, Math.max(street, path) + ctx.groundAt(x, z) - ctx.heightAt(x, z, y));
   if (street > 0) return Math.max(street, path);
-  return pavement ? Math.max(PAVEMENT, path) : path > 0 ? path : OPEN;
+  const slab = ctx.floor?.slab(x, z) ?? null; // people-floor.js reads the slabs as drawn: some reach the wall, some streets have none
+  const paved = slab === null ? (pavement ? PAVEMENT : -1) : slab - ctx.heightAt(x, z);
+  if (paved > 0 && paved < 0.6) return Math.max(paved, path);
+  return path > 0 ? path : ctx.lawnAt?.(x, z) ? LAWN : OPEN;
 }
 
 /** Returns a group whose first child is what leans in corners. userData: wheels (spun by the caller), pose(dt, player, throttle). */
@@ -152,7 +155,7 @@ export function buildRider(ctx) {
 
   let lights = null;
   const headlamp = toFork(HEADLAMP).toArray();
-  let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, lift = STREET, frontY = STREET, rearY = STREET, frontTo = STREET, rearTo = STREET, liftX = Infinity, liftZ = 0, liftH = 0, flow = 0;
+  let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, lift = STREET, frontY = STREET, rearY = STREET, frontTo = STREET, rearTo = STREET, liftX = Infinity, liftZ = 0, liftH = 0, looked = 0, flow = 0;
   function pose(dt, player, throttle) {
     const speed = player.speed, ease = (rate) => 1 - Math.exp(-rate * dt);
     stand += ((speed < 0.4 && throttle <= 0 ? 1 : 0) - stand) * ease(7);
@@ -173,8 +176,9 @@ export function buildRider(ctx) {
     if (p) {
       const s = Math.sin(player.heading), c = Math.cos(player.heading), jump = Math.hypot(p.x - liftX, p.z - liftZ);
       // The bike follows the slope of the land already (terrain.js). Each wheel rests on what lies on top of it, and starts to climb a kerb when its rim touches it.
-      if (jump > 0.07 || Math.abs(player.heading - liftH) > 0.1) {
-        liftX = p.x; liftZ = p.z; liftH = player.heading;
+      // Standing still, it looks again now and then: the pavement around a new place takes a moment to be laid.
+      if ((looked += dt) > 0.5 || jump > 0.07 || Math.abs(player.heading - liftH) > 0.1) {
+        looked = 0; liftX = p.x; liftZ = p.z; liftH = player.heading;
         const way = speed < 0 ? -1 : 1;
         const floor = (at) => {
           let y = -Infinity;

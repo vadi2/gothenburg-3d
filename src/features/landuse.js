@@ -1,6 +1,8 @@
 // Parks, lawns, pitches, plazas. The triangles are made in a worker while earlier features build.
 import { packedLayer } from '../core/layers.js';
-import { landuseMesh } from '../core/landuse-mesh.js';
+import { COLORS, landuseMesh } from '../core/landuse-mesh.js';
+import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
 
 const only = new URLSearchParams(location.search).get('only');
 const early = only && !only.split(',').includes('landuse') ? null : inWorker();
@@ -35,5 +37,18 @@ export default {
     m.receiveShadow = true;
     m.name = 'landuse';
     ctx.scene.add(m);
+    ctx.lawnAt = await lawns(ctx);
   },
 };
+
+/** Tells whether a park, lawn, pitch or plaza is drawn at x,z. Unpacks the areas of a neighbourhood when first asked about it. */
+async function lawns(ctx) {
+  const { landuse } = await ctx.load('landuse'), areas = new Grid(80);
+  for (const l of landuse) {
+    if (!COLORS[l.c]) continue;
+    const b = ringBounds(flatToXZArray(l.r[0]));
+    areas.insert({ ...b, flat: l.r, rings: null }, b.minx, b.minz, b.maxx, b.maxz);
+  }
+  return (x, z) => areas.at(x, z).some((a) => x >= a.minx && x <= a.maxx && z >= a.minz && z <= a.maxz
+    && (a.rings ??= a.flat.map(flatToXZArray)).reduce((inside, r) => inside !== pointInRing(x, z, r), false));
+}

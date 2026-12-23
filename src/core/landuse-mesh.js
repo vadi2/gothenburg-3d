@@ -3,7 +3,7 @@
 import { Color } from 'three';
 import { flatToXZArray, triangulateRings, flatNormals, squareBlue } from './geo.js';
 
-const COLORS = {
+export const COLORS = {
   grass: '#7f9a5c', park: '#76935a', garden: '#7c9860', recreation_ground: '#7c9860', village_green: '#7f9a5c',
   meadow: '#8aa264', cemetery: '#71895a', allotments: '#86995f', playground: '#a39a72', pitch: '#6e8f55',
   golf_course: '#7fa35e', fairway: '#86ab63', green: '#8db968', tee: '#8db968', flowerbed: '#8e7f5a',
