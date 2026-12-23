@@ -38,6 +38,7 @@ same photo are more reliable than any single value.
 | [building-sites-2026.md](building-sites-2026.md) | The new Central Station is open and is no white palace; two blocks on the new peninsula are not built yet |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
+| [gamlestaden.md](gamlestaden.md) | A white tower of 74 m missing on Gamlestads torg; the textile mill's brick and plaster houses drawn as offices and flats; SKF's slab 11 m too tall |
 | [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 
@@ -48,19 +49,20 @@ same photo are more reliable than any single value.
 | Haga's park edge | -461,853 to -378,1005 | Colours right since #473; towers and gables are on their way in #484 | houses |
 | Magasinsgatan | -316,210 to -178,674 | Bare roofs; courtyards empty seen from above | streets, roofs, people |
 | Järntorget | about -830,870 | Fountain and domed house are there since #464 and #502; Ny Tid's house still white plaster; Draken, 104 m, is missing | towers, walls, post-war, trams |
-| Stenpiren and the view across the river | -604,112 | White palaces instead of red sheds behind the cranes; cracked asphalt instead of light slabs | harbour |
+| Stenpiren and the view across the river | -604,112 | Cranes and red sheds right since #587; cracked asphalt instead of light slabs | harbour |
 | Skeppsbron | -603,215 | Otterhall without its copper, the heat plant's blue chimney missing | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map of 1644 and pale bollards missing; statue base | streets, walls, furniture |
-| Avenyn | 191,385 to 751,1093 | Dome lamps on wires missing; one long row of shop fronts | walls, roofs, shops |
+| Avenyn | 191,385 to 751,1093 | One long row of shop fronts | walls, roofs, shops |
 | Götaplatsen | about 760,1100 | Bell-shaped bollards and chain | walls |
 | Majorna, Stigberget | -2895,1558; -1500,1196 | Seven to nine floors drawn as five; no window bands | post-war, walls, trams |
-| Police, Scandinavium, Skånegatan | 1000,208; 1132,850 | Nine dark brick floors drawn as five of white plaster; arena red-brown instead of grey | post-war |
+| Police, Scandinavium, Skånegatan | 1000,208; 1132,850 | Nine dark brick floors drawn as five of white plaster | post-war |
 | Högsbo | -1902,3819; -2165,3987; -2977,3746 | Lawn instead of forest; slabs red instead of yellow brick; a church of 1900 | suburbs |
 | Chalmers | 350,1968; 505,2128; 852,2228 | Brick and green copper since #557; the assembly hall's glass front, the book tower and the close rows of windows are missing | chalmers |
 | Näckrosen | 960,1120 | Roofs of the library, court and music school; hardly any trees | chalmers |
 | Guldheden, Landala | 30,3010; 800,3130 | Fixed in #550 and #574 | chalmers |
 | Linnéplatsen, Slottsskogen's entrance | -845,1885; -938,1935; -895,2130 | Brick and copper caps are right since #557; the park road is a path over a lawn (not rechecked) | linneplatsen |
 | Lindholmshamnen | -1380,60, 110 m up; -1475,-60 | Town houses of 1900 instead of white, red and green new ones | lindholmshamnen |
+| Gamlestads torg, the mill, SKF | 2271,-2307; 2386,-2007; 2783,-2324 | Tower missing, five floors of glass instead of the mill's low brick halls | gamlestaden |
 | Regnbågsgatan, Götaverken's halls | -1278,-201; -1267,-360 | Beige sheds of 7 m instead of brick halls of 24 m; white palaces instead of ochre and apricot offices | gotaverken-halls |
 | Kvillebäcken | -1262,-1520 | Red tile roofs instead of flat grey and green ones; towers cut or in office glass | suburbs |
 | Korsvägen, Liseberg | 1210,1195; 1455,1098 | A road bridge that is not there; yellow plaster instead of brown brick; no entrance towers | korsvagen |
