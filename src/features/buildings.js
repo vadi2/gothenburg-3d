@@ -1450,7 +1450,9 @@ void fMould(inout vec3 c, float v, float lo, float hi, float d, vec3 paint, floa
   c = mix(c, paint * 0.5, under);
   c = mix(c, paint * 1.2, top);
   fSun = mix(mix(mix(fSun, 1.0, front), 0.0, under), clamp(fToSun.y, 0.6, 1.8), top);
-  fRelief = mix(fRelief, 1.0, max(front, max(under, top)));
+  float dressed = max(front, max(under, top));
+  fRelief = mix(fRelief, 1.0, dressed);
+  fTilt *= 1.0 - 0.9 * dressed; fNook = mix(fNook, 1.0, dressed);   // however rough the wall behind it
 }
 
 // A furnished room behind the pane: walls, floor and ceiling of a box, lit by a pendant lamp or, in offices, by strips.
@@ -1847,7 +1849,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     // The yellow bricks in the picture came from one batch; those of the 1890s did not.
     vec3 tint = kind == 1 ? photo.tint * mix(vec3(1.0), photo.tint, 0.8) : photo.tint;
     c *= mix(vec3(1.0), tint, shown);
-    fTilt = photo.tilt * shown;
+    fTilt = photo.tilt * shown * (hewn && kind == 5 ? 0.55 : 1.0);
     fNook = mix(1.0, photo.occlusion, shown);
   }
 
@@ -2086,8 +2088,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       vec2 along = lying ? face.yx : face.xy;
       float grain = fNoise(vec2(along.x * 70.0, along.y * 3.0) + id * 37.0) - 0.5, spots = fNoise(vec2(face.x * 17.0, face.y * 2.3) + id * 53.0);
       float low = 1.0 - smoothstep(0.0, 0.5, face.y + half_.y + frameW);
-      frameC *= 1.0 + fine * (0.13 * grain + 0.16 * (id - 0.6) - 0.3 * low * spots - 0.07 * smoothstep(0.4, 0.9, spots));
-      frameC = mix(frameC, frameC * vec3(0.86, 0.82, 0.74), fine * smoothstep(0.3, 0.9, spots) * (0.25 + 0.6 * low));
+      frameC *= 1.0 + fine * (0.13 * grain + 0.16 * (id - 0.6) - 0.16 * low * spots - 0.07 * smoothstep(0.4, 0.9, spots));
+      frameC = mix(frameC, frameC * vec3(0.86, 0.82, 0.74), fine * smoothstep(0.3, 0.9, spots) * (0.25 + 0.4 * low));
       if (style != 2) frameC *= 1.0 - 0.45 * fine * fCov(abs(over.y) - 0.002, px1) * step(0.0, over.x);
       float bend = smoothstep(frameW - 0.016, frameW, d) - (1.0 - smoothstep(0.0, 0.014, d));
       if (style == 2) bend += 0.8 * (smoothstep(0.045, 0.06, d) - smoothstep(0.06, 0.075, d));   // a moulding cut into the stone
@@ -2157,6 +2159,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec3 dressed = mix(trim, base, block * 0.35) * (0.93 + 0.12 * fNoise(p * 2.3 + seed * 20.0) + 0.1 * top);
     c = mix(c, dressed, on);
     fSun = mix(fSun, 1.0, on); fRelief = mix(fRelief, 1.0, on);
+    fTilt *= 1.0 - 0.9 * on; fNook = mix(fNook, 1.0, on); fRound *= 1.0 - on;
   }
   // ---- a globe lamp beside the street door, and its light on the wall
   if (style >= 1 && style <= 4 && doorBay >= 0.0 && bays > 0.5 && blank == 0 && px1 < 0.6 && v < 4.5) {
