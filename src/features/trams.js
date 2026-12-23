@@ -739,12 +739,24 @@ function project(edges, x, z, r) {
 /** Warm light from the saloon ceiling: strongest on what faces up, some bounced back from the floor. */
 const CEILING_LAMPS = `vec3 ceilingLamps(vec3 n, float lit) {
   float up = dot(n, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-  return lit * lit * vec3(1.6, 1.2, 0.74) * (0.62 + 0.5 * up + 0.12 * abs(n.x));
+  return lit * lit * vec3(2.0, 1.48, 0.86) * (0.62 + 0.5 * up + 0.12 * abs(n.x));
 }
 `;
 
 // Tinted glass closes up towards the distance where the opaque panes take over.
 const SHUT = `float shut = smoothstep(${(NEAR * 0.55).toFixed(1)}, ${NEAR.toFixed(1)}, length(vViewPosition));`;
+
+/** What a lit pane shows from afar: the pale ceiling, the far side, and the heads and seats in front of it. */
+const LIT_PANE = `vec3 litPane(vec3 at, float glow) {
+  float y = at.y, w = max(fwidth(at.z), 1e-3), sharp = clamp(1.5 - w * 4.0, 0.0, 1.0);
+  float cell = floor(at.z / 0.41), who = fract(sin(cell * 12.9898 + step(0.0, at.x) * 7.0) * 43758.5453);
+  vec2 head = vec2((fract(at.z / 0.41) - 0.5) * 0.41, y - 1.98 - 0.06 * who) / vec2(0.1, 0.14);
+  float seats = 1.0 - smoothstep(1.86, 1.86 + 0.03 + w, y), person = step(0.55, who) * (1.0 - smoothstep(0.8, 1.1 + w * 8.0, length(head)));
+  float ceiling = smoothstep(2.2, 2.35, y);
+  vec3 c = mix(vec3(0.8, 0.56, 0.3), vec3(1.15, 0.92, 0.62), ceiling);
+  return min(1.0, glow * 1.6) * c * (1.0 - step(1.45, y) * step(glow, 0.9) * mix(0.3, max(0.62 * seats, 0.7 * person), sharp));
+}
+`;
 
 /** Inside: a woven pattern of small squares on whatever is blue, grit in the floor; both fade out before they shimmer. */
 const WOVEN = `#include <color_fragment>
@@ -772,7 +784,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;\ntransformed.z += slide * door;\ntransformed *= 1.0 - far * near;\nvGlow = glow;');
     // Lights: `glow` up to 1 is warm light from inside, 2 is a lamp shining in its own colour.
     sh.uniforms.lit = lit; sh.uniforms.haze = haze;
-    sh.fragmentShader = CEILING_LAMPS + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow;\nvarying vec3 vAt;\n' + sh.fragmentShader
+    sh.fragmentShader = CEILING_LAMPS + LIT_PANE + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow;\nvarying vec3 vAt;\n' + sh.fragmentShader
       // Paint: joints between the side panels, and road dirt that thickens towards the rail.
       .replace('#include <color_fragment>', kind === 'interior' ? WOVEN : !body ? '#include <color_fragment>' : `#include <color_fragment>
         float side = step(1.25, abs(vAt.x)) * step(vAt.y, 3.2), w = max(fwidth(vAt.z), 1e-3);
@@ -801,19 +813,21 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         float across = sin(vAt.z * 9.0 + 1.6 * sin(vAt.z * 2.3)) * 0.5 + 0.3 * sin(vAt.z * 31.0) * clamp(1.5 - w * 12.0, 0.0, 1.0);
         float soot = smoothstep(3.0, 3.12, vAt.y) * step(vGlow, 0.001) * (0.5 + 0.28 * across * smoothstep(0.2, 1.1, abs(vAt.x)) + 0.2 * sin(vAt.x * 3.1 + sin(vAt.z * 1.3) * 2.0));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.034), 0.5 * max(dirt, soot));
-        dirt = max(dirt, min(1.0, 1.6 * soot));`)
+        dirt = max(dirt, min(1.0, 1.6 * soot));
+        // At night there is little light to see colours by, and the street lamps have hardly any blue in it.
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.44, 0.38) * dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)), 0.7 * lit * step(vGlow, 0.001));`)
       // Smooth glass, varnished paint that is duller where it is dirty, dull rubber. Glass is never perfectly flat.
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${body ? 'vGlow > 0.005 && vGlow < 0.9 ? 0.05 : mix(0.75, 0.26 + 0.5 * dirt, gloss)' : '0.05'};`)
       .replace('#include <normal_fragment_maps>', !pbr ? '#include <normal_fragment_maps>' : `if (vGlow > 0.005 && vGlow < 0.9)
           normal = normalize(normal + 0.006 * vec3(sin(vAt.z * 4.1 + vAt.y * 2.3), sin(vAt.z * 2.7 - vAt.y * 5.0), 0.0));
         ${body ? '// Sheet metal is never quite flat either.\n        else normal = normalize(normal + 0.012 * vec3(sin(vAt.z * 3.9 + 1.7 * sin(vAt.y * 3.0)), sin(vAt.y * 6.0 + 1.3 * sin(vAt.z * 2.1)), 0.0));' : ''}`)
       .replace('#include <emissivemap_fragment>', glass ? '' : `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vGlow > 1.5 ? ${kind === 'interior' ? 'lit' : 'max(lit, 0.6)'} * 2.0 * diffuseColor.rgb : ${kind === 'interior' ? 'step(0.7, vAt.y) * diffuseColor.rgb * (ceilingLamps(normal, lit) + step(2.45, vAt.y) * lit * vec3(0.4, 0.42, 0.46))' : 'lit * lit * lit * vGlow * vec3(0.72, 0.47, 0.2)'};`)
+        totalEmissiveRadiance += vGlow > 1.5 ? ${kind === 'interior' ? 'lit' : 'max(lit, 0.6)'} * 2.0 * diffuseColor.rgb : ${kind === 'interior' ? 'step(0.7, vAt.y) * diffuseColor.rgb * (ceilingLamps(normal, lit) + step(2.45, vAt.y) * lit * vec3(0.4, 0.42, 0.46))' : 'lit * lit * lit * litPane(vAt, vGlow)'};`)
       .replace('#include <opaque_fragment>', pbr ? `${glass ? `
         ${SHUT}
-        diffuseColor.a = mix(0.3 + 0.5 * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0), 1.0, shut);
+        diffuseColor.a = mix(0.3 - 0.18 * lit + 0.5 * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0), 1.0, shut);
         // What it mirrors is not dimmed by being see-through.
-        outgoingLight = outgoingLight / diffuseColor.a + shut * lit * lit * lit * vGlow * vec3(0.72, 0.47, 0.2);` : ''}
+        outgoingLight = outgoingLight / diffuseColor.a + shut * lit * lit * lit * litPane(vAt, vGlow);` : ''}
         #include <opaque_fragment>`
       // Standard: glass (0 < glow < 1), and faintly the glossy paint, mirrors the sky above a simple skyline, which slides along as the tram passes.
       : `if (${body ? 'vGlow < 0.9 && max(diffuseColor.r, diffuseColor.b) > 0.012' : 'vGlow > 0.005 && vGlow < 0.9'}) {
@@ -824,8 +838,8 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
           float fresnel = pow(1.0 - abs(dot(V, normal)), 3.0);
           outgoingLight += mirror * (vGlow < 0.005 ? 0.02 + 0.3 * fresnel : 0.1 + 0.55 * fresnel);
           ${glass ? `${SHUT}
-          diffuseColor.a = mix(0.32 + 0.5 * fresnel, 1.0, shut);
-          outgoingLight = outgoingLight / diffuseColor.a * mix(0.75, 1.0, shut) + shut * lit * lit * lit * vGlow * vec3(0.72, 0.47, 0.2);` : ''}
+          diffuseColor.a = mix(0.32 - 0.2 * lit + 0.5 * fresnel, 1.0, shut);
+          outgoingLight = outgoingLight / diffuseColor.a * mix(0.75, 1.0, shut) + shut * lit * lit * lit * litPane(vAt, vGlow);` : ''}
         }
         #include <opaque_fragment>`);
   };
@@ -897,6 +911,8 @@ function signMesh(THREE, trams) {
   return mesh;
 }
 
+const SPILL_Y = 0.3;
+
 /** Lamp halos and light on the ground, white ahead and red behind: one draw call, night only. */
 function beamMesh(THREE, trams, lit) {
   const quad = (w, l, power) => {
@@ -904,7 +920,10 @@ function beamMesh(THREE, trams, lit) {
     g.setAttribute('power', new THREE.BufferAttribute(new Float32Array(4).fill(power), 1));
     return g;
   };
-  const ground = () => quad(6, 13, 0.5).rotateX(-Math.PI / 2).translate(0, 0.03, 10.5);
+  // Ahead on the ground, and what falls out of the windows on both sides of the half of the tram behind this cab. `power` below 0
+  // marks the latter, high enough to lie on a platform as well.
+  const ground = () => mergeGeometries([quad(6, 13, 0.5).rotateX(-Math.PI / 2).translate(0, 0.03, 10.5),
+    ...[-1, 1].map((s) => quad(15, 5, -0.36).rotateX(-Math.PI / 2).rotateY(s * Math.PI / 2).translate(s * 3.7, SPILL_Y, -2.5))]);
   const geo = bothTypes(THREE, trams,
     mergeGeometries([...[-1, 1].map((s) => quad(1.5, 1.5, 0.9).rotateY(0.38 * s).translate(0.86 * s, 1.16, 4.93)), ground()]), // along the curve of the nose
     mergeGeometries([...[-1, 1].map((s) => quad(1.3, 1.3, 0.9).rotateY(0.3 * s).translate(OLD_LAMPS.x * s, OLD_LAMPS.y, OLD_LAMPS.z)), ground()]));
@@ -915,18 +934,21 @@ function beamMesh(THREE, trams, lit) {
     uniforms: { lit }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
     vertexShader: /* glsl */`
-      attribute float power, type, own; attribute vec3 tint; varying vec2 vP; varying vec3 vC;
+      attribute float power, type, own; attribute vec3 tint; varying vec2 vP; varying vec3 vC; varying float vSpill;
       void main() {
+        vSpill = step(power, 0.0);
         vP = uv * 2.0 - 1.0;
         vec4 mv = modelViewMatrix * instanceMatrix * vec4(position * ${ONLY_OWN}, 1.0);
-        vC = tint * power * (position.y < 0.1 ? tint.r : 1.0) * (1.0 - smoothstep(500.0, 1200.0, -mv.z));
+        vC = (power < 0.0 ? -power * vec3(1.0, 0.74, 0.42) : tint * power * (position.y < 0.1 ? tint.r : 1.0)) * (1.0 - smoothstep(500.0, 1200.0, -mv.z));
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
-      uniform float lit; varying vec2 vP; varying vec3 vC;
+      uniform float lit; varying vec2 vP; varying vec3 vC; varying float vSpill;
       void main() {
         float f = max(0.0, 1.0 - length(vP));
-        gl_FragColor = vec4(vC, f * f * lit);
+        // From the windows, over the edge of the side: brightest a metre out, open towards the other half of the tram.
+        float out1 = 0.5 - 0.5 * vP.y, beside = smoothstep(0.02, 0.3, out1) * (1.0 - out1), along = 1.0 - smoothstep(0.75, 1.0, abs(vP.x));
+        gl_FragColor = vec4(vC, mix(f * f, beside * beside * along, vSpill) * lit);
       }`,
   }), 2 * trams.length);
   mesh.frustumCulled = false; mesh.name = 'tram-beams'; mesh.visible = false;
