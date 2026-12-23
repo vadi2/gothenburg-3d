@@ -208,6 +208,9 @@ const C = {
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8;
 const MADE_OF = { asphalt: ROAD, cycle: ROAD, gap: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, wood: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, steel: STEEL };
 
+// Photographed walls, coping stones and concrete (core/materials.js); "sort" in the shader is the place in this list.
+const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete'];
+
 // Share of a pixel (w wide, at x) covered by stripes of width b, one every p. Exact, so nothing flickers far away.
 const STRIPES = `float stripes(float x, float p, float b, float w) {
   w = max(w, 0.001);
@@ -235,6 +238,7 @@ function stoneMaterial(ctx) {
   // pattern = grit, -, setts, cracks; blotches = four soft random patterns.
   const flat = (...v) => { const t = new THREE.DataTexture(new Uint8Array(v), 1, 1); t.needsUpdate = true; return { value: t }; };
   const pattern = flat(128, 0, 160, 0), blotches = flat(128, 128, 128, 128);
+  const photo = ctx.materials.use(PHOTOS);
   let waiting = true;
   ctx.onUpdate(() => {
     if (!waiting) return;
@@ -245,13 +249,17 @@ function stoneMaterial(ctx) {
   mat.onBeforeCompile = (sh) => {
     IN_WORLD(sh);
     sh.uniforms.pattern = pattern; sh.uniforms.blotches = blotches; sh.uniforms.horizon = horizon;
+    Object.assign(sh.uniforms, photo.uniforms);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       uniform sampler2D pattern, blotches;
       uniform vec3 horizon;
+      ${photo.glsl}
       float dice(vec2 p) { p = fract(p * vec2(0.1234, 0.3457)); p += dot(p, p + 34.345); return fract(p.x * p.y); }`)
       .replace('void main() {', `${WORN}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float rough = 0.9, metal = 0.0;
+      Photo hewn = PHOTO_NONE;
+      vec3 hewnRight = vec3(0.0), hewnUp = vec3(0.0);
       {
         int kind = int(vColor.a * 10.2 + 0.5);
         diffuseColor.a = 1.0;
@@ -263,6 +271,11 @@ function stoneMaterial(ctx) {
         float wu = fwidth(u), wv = fwidth(v);
         vec2 spot = level ? vAt.xz : vec2(kind == ${COLUMN} ? vAt.x + vAt.z : u, v);
         vec3 detail = texture2D(pattern, spot * 0.4167).rgb;
+        // The photographed stone: metres on this face, and how they change per pixel.
+        vec3 ax = dFdx(vAt), ay = dFdy(vAt);
+        vec2 right = kind == ${COLUMN} ? vec2(1.0) : along, up = vec2(-along.y, along.x);
+        vec2 face = vec2(dot(vAt.xz, right), v), fx = vec2(dot(ax.xz, right), level ? dot(ax.xz, up) : ax.y), fy = vec2(dot(ay.xz, right), level ? dot(ay.xz, up) : ay.y);
+        int sort = -1;
         float tone = textureLod(blotches, spot * 0.0031, 0.0).x, damp = textureLod(blotches, vec2(spot.x * 0.016, 0.3), 0.0).y;
         if (kind == ${ROAD}) { // as asphalt() in street-surfaces.js
           float far = textureLod(blotches, spot * 0.0016, 0.0).x;
@@ -278,8 +291,16 @@ function stoneMaterial(ctx) {
           float row = level ? 0.0 : floor(v / 0.42), size = level ? 1.7 : 1.25;
           float x = u + row * 0.47 + 0.3 * dice(vec2(row, 7.0));
           float joint = max(stripes(x, size, 0.018, wu), level ? 0.0 : stripes(v, 0.42, 0.016, wv));
-          diffuseColor.rgb *= (0.8 + 0.42 * dice(vec2(floor(x / size), row))) * (0.72 + 0.56 * detail.r) * (0.85 + 0.3 * tone);
-          diffuseColor.rgb *= 1.0 - 0.6 * joint;
+          float drawn = level ? 1.0 : 1.0 - photoOn; // the photo of a wall has its own blocks and joints
+          float own = dice(vec2(floor(x / size), row));
+          diffuseColor.rgb *= mix(1.0, 0.8 + 0.42 * own, drawn) * mix(0.72 + 0.56 * detail.r, 1.0, photoOn) * (0.85 + 0.3 * tone);
+          diffuseColor.rgb *= 1.0 - 0.6 * joint * drawn;
+          if (level) {
+            // A long slab has no joints of its own: stay within the one slab of the photo, 0.6 by 0.9 m, that lies lengthwise here.
+            sort = 1;
+            face = 0.03 + mod(vec2(v, u) + own * 7.0, vec2(0.54, 0.84)); fx = fx.yx; fy = fy.yx;
+            hewnRight.xz = up; hewnUp.xz = along;
+          } else sort = 0;
           rough = (level ? 0.5 : 0.7) + 0.3 * detail.r + 0.2 * joint; // on top, polished by feet and ropes
         } else if (kind == ${WOOD}) {
           float x = level ? u : v;
@@ -300,8 +321,15 @@ function stoneMaterial(ctx) {
           float broad = textureLod(blotches, vec2(spot.x * 0.006, v * 0.0025), 0.0).y, fine = texture2D(blotches, vec2(spot.x * 0.16, v * 0.004)).z;
           float run = level ? 0.0 : smoothstep(0.38, 0.66, broad * 0.55 + fine * 0.45);
           float seep = level ? smoothstep(0.35, 0.95, texture2D(blotches, spot * 0.014).w * 0.6 + texture2D(blotches, spot * 0.05).x * 0.4) * (0.6 + 0.4 * cos(u * 1.5708)) : 0.0;
-          diffuseColor.rgb *= (0.74 + 0.5 * tone) * (0.88 + 0.24 * detail.r) * (1.0 - 0.5 * joint);
+          sort = 2;
+          diffuseColor.rgb *= (0.74 + 0.5 * tone) * mix((0.88 + 0.24 * detail.r) * (1.0 - 0.5 * joint), 1.0, photoOn);
           diffuseColor.rgb *= mix(vec3(1.0), vec3(0.58, 0.55, 0.5), max(run * 0.75, seep * 0.7));
+        }
+        if (sort >= 0 && photoOn > 0.0 && max(wu, wv) < 0.5) {
+          hewn = photoPick(sort, face, fx, fy);
+          if (hewnRight == vec3(0.0)) { hewnRight.xz = right; if (level) hewnUp.xz = up; else hewnUp.y = 1.0; }
+          diffuseColor.rgb *= mix(vec3(1.0), hewn.tint, photoOn);
+          rough *= mix(1.0, hewn.roughness * 1.18, photoOn);
         }
         // Weed and wet stone at the waterline.
         if (kind >= ${GRANITE} && kind < ${PAINT} && !level && vAt.y < 1.1) {
@@ -310,6 +338,10 @@ function stoneMaterial(ctx) {
           rough = mix(rough, 0.16, 1.0 - smoothstep(0.3, 0.5 + 0.4 * damp, vAt.y)); // still wet from the last wave
         }
       }`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        if (hewnRight != vec3(0.0)) normal = photoBend(normal, mat3(viewMatrix) * hewnRight, mat3(viewMatrix) * hewnUp, hewn.tilt * photoOn);`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, hewn.occlusion, photoOn);');
     sh.fragmentShader = real ? sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(rough, 0.1, 1.0);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.55, 0.53), metal);')
@@ -704,22 +736,32 @@ function hideTowerBlocks(ctx, g) {
 /** Granite coping along the harbour, the moat and the canal, with mooring bollards in the harbour. */
 function drawQuays(shore, structure, bollards, ground, deckAt) {
   const H = 0.35, IN = 0.12, OUT = 0.5;
+  // Where two walls meet they share a mitre, or a slit would gape at the corner: per metre off the wall, x and z.
+  const key = (x, z) => `${Math.round(x * 20)},${Math.round(z * 20)}`, starts = new Map(), ends = new Map();
+  for (const e of shore.edges) if (e.p.quay) { starts.set(key(e.ax, e.az), e); ends.set(key(e.bx, e.bz), e); }
+  const mitre = (e, o) => {
+    const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0;
+    return k > 0.35 ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
+  };
   let run = 0;
   for (const e of shore.edges) {
     if (!e.p.quay || e.g > 4) continue;
+    const first = mitre(e, ends.get(key(e.ax, e.az))), last = mitre(e, starts.get(key(e.bx, e.bz)));
     const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = Math.max(1, Math.round(l / 8));
     const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, y = e.g + H;
     for (let k = 0; k < n; k++) {
       const ax = e.ax + dx * k, az = e.az + dz * k, bx = ax + dx, bz = az + dz;
       if (deckAt(ax, az) || deckAt(bx, bz) || deckAt((ax + bx) / 2, (az + bz) / 2)) continue;
-      const { nx, nz } = e;
-      const wx = -nx * IN, wz = -nz * IN, ox = nx * OUT, oz = nz * OUT;
-      structure.quad(ax + wx, y, az + wz, bx + wx, y, bz + wz, bx + ox, y, bz + oz, ax + ox, y, az + oz, 'granite');
-      structure.quad(ax + wx, -0.5, az + wz, bx + wx, -0.5, bz + wz, bx + wx, y, bz + wz, ax + wx, y, az + wz, 'granite');
-      const ga = Math.min(e.g, ground(ax + ox, az + oz)) - 0.1, gb = Math.min(e.g, ground(bx + ox, bz + oz)) - 0.1;
-      structure.quad(ax + ox, ga, az + oz, bx + ox, gb, bz + oz, bx + ox, y, bz + oz, ax + ox, y, az + oz, 'granite');
+      const [pa, qa] = k ? [e.nx, e.nz] : first, [pb, qb] = k < n - 1 ? [e.nx, e.nz] : last;
+      // i = towards the water, o = towards land, at both ends.
+      const aix = ax - pa * IN, aiz = az - qa * IN, bix = bx - pb * IN, biz = bz - qb * IN;
+      const aox = ax + pa * OUT, aoz = az + qa * OUT, box = bx + pb * OUT, boz = bz + qb * OUT;
+      structure.quad(aix, y, aiz, bix, y, biz, box, y, boz, aox, y, aoz, 'granite');
+      structure.quad(aix, -0.5, aiz, bix, -0.5, biz, bix, y, biz, aix, y, aiz, 'granite');
+      const ga = Math.min(e.g, ground(aox, aoz)) - 0.1, gb = Math.min(e.g, ground(box, boz)) - 0.1;
+      structure.quad(aox, ga, aoz, box, gb, boz, box, y, boz, aox, y, aoz, 'granite');
       run += l / n;
-      if (e.p.harbour && run > 20) { run = 0; bollards.push(ax + nx * 0.2, y, az + nz * 0.2, 1); }
+      if (e.p.harbour && run > 20) { run = 0; bollards.push(ax + e.nx * 0.2, y, az + e.nz * 0.2, 1); }
     }
   }
 }

@@ -10,7 +10,7 @@
 //    are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
-import { closeGeometry, leafTexture } from './trees/close-up.js';
+import { closeGeometry } from './trees/close-up.js';
 
 const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
 
@@ -330,18 +330,19 @@ function createMeshes(ctx, tiles, total) {
   const { close: CLOSE, near: NEAR, room, leaves, thin } = DETAIL[ctx.quality];
   const time = { value: 0 };
 
-  const eye = { value: new THREE.Vector3() }, leafMap = { value: CLOSE && leafTexture(THREE) };
+  const eye = { value: new THREE.Vector3() }, leafMap = { value: null }, ready = { value: 0 }; // 0..1, the close-up model takes over once its leaves are here
 
   // Pick the species, vary the leaf colour, and sway a little in the wind. model: 'close' | 'near' | 'far'.
   const patch = (model, shadow = false) => (shader) => {
     const close = model === 'close', near = model === 'near', far = model === 'far';
-    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uLeaves: leafMap });
+    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uLeaves: leafMap, uReady: ready });
     const pick = (a, b, c) => `(iKind.x < 0.5 ? ${a} : iKind.x < 1.5 ? ${b} : ${c})`;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec2 iKind;
         uniform float uTime;
         uniform vec3 uEye;
+        uniform float uReady;
         ${far ? 'attribute vec3 position1, position2, color1, color2;\nattribute float aCrown;\nvarying vec4 vLeaf;' : 'varying vec4 vLeaf;\nvarying float vClose;'}
         ${near ? 'attribute float aSpecies, aCrown;' : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
         ${close && shadow ? 'varying vec3 vRay;' : ''}`)
@@ -351,7 +352,7 @@ function createMeshes(ctx, tiles, total) {
         transformed += aCrown * (iKind.x > 1.5 ? 0.2 : 0.55) * sin(transformed.yzx * vec3(1.3, 1.9, 1.6) + iKind.y * vec3(40.0, 71.0, 23.0));
         vLeaf = vec4(transformed + iKind.y * vec3(9.0, 5.0, 7.0), aCrown);` : `
         // How much of this tree the close-up model shows; the near model fills in the rest.
-        vClose = ${CLOSE ? `1.0 - smoothstep(${CLOSE[0].toFixed(1)}, ${CLOSE[1].toFixed(1)}, distance(instanceMatrix[3].xyz + vec3(0.0, 5.0, 0.0), uEye))` : '0.0'};
+        vClose = ${CLOSE ? `uReady - uReady * smoothstep(${CLOSE[0].toFixed(1)}, ${CLOSE[1].toFixed(1)}, distance(instanceMatrix[3].xyz + vec3(0.0, 5.0, 0.0), uEye))` : '0.0'};
         ${shadow ? 'vClose = step(0.5, vClose);' : ''}`}
         ${far ? '' : `// No two crowns alike: push the leaves and limbs about, more towards the edge.
         vec3 lump = sin(position.yzx * vec3(0.9, 1.3, 1.1) + iKind.y * vec3(40.0, 71.0, 23.0));
@@ -422,17 +423,17 @@ function createMeshes(ctx, tiles, total) {
         ${shadow ? 'varying vec3 vRay;' : ''}
         /** Coverage, corrected for what smaller mip levels average away. */
         float covered(float g) {
-          vec2 px = fwidth(vCard) * vec2(1536.0, 512.0);
-          return g * (1.0 + 0.25 * max(0.0, log2(max(px.x, px.y))));
+          vec2 px = fwidth(vCard) * vec2(3072.0, 1024.0);
+          return g * (1.0 + 0.25 * max(0.0, log2(max(min(px.x, px.y), 0.5 * max(px.x, px.y))))); // the level that 2x anisotropic filtering reads
         }`)
       .replace('#include <color_fragment>', `
         if (vClose < 1.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) >= vClose) discard;
         if (vLeaf.w > 0.5) {
-          vec3 leaf = texture2D(uLeaves, vCard).rgb;
-          if (covered(leaf.g) < 0.5) discard;
+          vec4 leaf = texture2D(uLeaves, vCard);
+          if (covered(leaf.a) < 0.5) discard;
           // A card seen edge-on would be a spike.
           if (abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))) < 0.2) discard;
-          diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(LEAF[LINDEN])} : vKind < 1.5 ? ${glsl(LEAF[BIRCH])} : ${glsl(LEAF[SPRUCE])}) * (0.45 + 1.25 * leaf.r) * mix(vec3(0.92, 1.0, 0.95), vec3(1.16, 1.05, 0.8), leaf.b);
+          diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(LEAF[LINDEN])} : vKind < 1.5 ? ${glsl(LEAF[BIRCH])} : ${glsl(LEAF[SPRUCE])}) * leaf.rgb * 2.5; // the mean of the texture is 0.4
         } else if (length(vLeaf.xz) > 0.5) { // limbs and twigs
           diffuseColor.rgb = vColor.rgb * mix(${glsl(BARK[LINDEN])}, mix(${glsl(BARK[BIRCH])}, vec3(0.13, 0.11, 0.1), smoothstep(0.5, 1.1, length(vLeaf.xz))), min(vKind, 1.0));
         } else {
@@ -442,7 +443,7 @@ function createMeshes(ctx, tiles, total) {
       .replace('#include <lights_fragment_end>', sunThrough('0.2', 'vLeaf.w * (vKind > 1.5 ? 0.6 : 1.0)', true))
       .replace('#include <alphatest_fragment>', !shadow ? '' : `
         if (vLeaf.w > 0.5) {
-          if (covered(texture2D(uLeaves, vCard).g) < 0.5) discard;
+          if (covered(texture2D(uLeaves, vCard).a) < 0.5) discard;
           // Sun flecks: many layers of cards would close every gap, so these go through all of them.
           if (vKind < 1.5 && clump(vRay * vec3(1.5, 1.5, 1.0)) + 0.6 * clump(vRay.yxz * vec3(3.1, 3.1, 1.0)) < -0.8) discard;
         }`);
@@ -548,7 +549,13 @@ function createMeshes(ctx, tiles, total) {
     ctx.stats.treesFar = far.mesh.count;
     ctx.stats.treesClose = close.reduce((n, c) => n + c.mesh.count, 0);
   }
-  ctx.onUpdate((dt) => { time.value += dt; eye.value.copy(camera.position); select(); });
+  if (CLOSE) ctx.later('tree-leaves', async ({ texture }) => {
+    const t = await texture('cinematic/leaves.webp', { srgb: true, anisotropy: 2 });
+    t.minFilter = THREE.LinearMipmapNearestFilter; // half the reads; leaves hide the steps between levels
+    ctx.renderer.initTexture(t);
+    leafMap.value = t;
+  });
+  ctx.onUpdate((dt) => { if (leafMap.value) ready.value = Math.min(1, ready.value + dt); time.value += dt; eye.value.copy(camera.position); select(); });
 }
 
 // Darker and greyer than one expects of leaves: the sun does the rest.

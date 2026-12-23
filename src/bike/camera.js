@@ -24,6 +24,7 @@ const SIDE = 1.2, SEE = 4.5;      // m: furthest drift to the side; how far wall
 const ROOF = 0.3;                  // m below a ceiling
 const KEEP_IN = 0.5;               // how far from the middle the rider may slide, as a share of half the view
 const HEAD = 1.5, KEEP_UP = 0.72; // m: the rider's head, and how far down the picture it may be, as a share of half the view
+const WHEEL = 0.6, WHEELS_IN = 0.93, CLOSE = 3; // m: rear tyre behind the rider; how far down the picture it may be; nearer than this (m) it need not be in it
 const TIGHT = 3, SWINGS = [0.5, 0.9, 1.3, 1.7]; // with less than this behind the rider (m), it tries these angles to both sides
 const BANK = 0.06;                // share of the rider's lean
 
@@ -91,6 +92,10 @@ export function createChaseCamera(ctx, player) {
     const p = player.position, far = Math.hypot(target.x - eye.x, target.z - eye.z), near = Math.hypot(p.x - eye.x, p.z - eye.z);
     const low = Math.atan2(p.y + HEAD - eye.y, near) + KEEP_UP * ctx.camera.fov * Math.PI / 360 - Math.min(0, cam.pitch); // unless you look up
     target.y = Math.min(target.y, eye.y + Math.tan(low) * far);
+    // Uphill the view tilts up with the street, but not so far that the wheels drop out of the picture. From close by, they do.
+    const tyre = Math.atan2(p.y - WHEEL * Math.max(0, cam.rise) / AHEAD - eye.y, Math.max(0.1, near - WHEEL)) + WHEELS_IN * ctx.camera.fov * Math.PI / 360 - Math.min(0, cam.pitch);
+    const over = target.y - (eye.y + Math.tan(tyre) * far);
+    if (over > 0) target.y -= over * THREE.MathUtils.smoothstep(near, CLOSE, CLOSE + 2);
   }
 
   /** How high above the ground the camera may be: gateways are low. The rider gets there first, so it ducks in time. */
