@@ -1,12 +1,14 @@
 <!doctype html><title>Car studio</title><style>body{margin:0}canvas{display:block}</style>
 <script type="module">
 // The cars on their own, for looking at them: npx vite, then /tests/car-studio.html?car=s240&view=front&detail=2&night=0
-// view: front | side | rear | top | nose. car: names from src/features/cars/specs.js, comma separated; or hatch, estate, van, bus.
+// view: front | side | rear | top | nose. car: names from src/features/cars/specs.js, comma separated; or hatch, crossover, van (src/traffic/everyday.js), bus.
 import * as THREE from 'three';
 import { vehicleShader } from '/src/features/traffic.js';
 import { SPECS, buildVehicle } from '/src/traffic/models.js';
 import { buildCar } from '/src/features/cars/body.js';
-import { CARS, PAINTS } from '/src/features/cars/specs.js';
+import * as made from '/src/features/cars/specs.js';
+import { EVERYDAY, EVERYDAY_PAINT } from '/src/traffic/everyday.js';
+const CARS = { ...made.CARS, ...EVERYDAY }, PAINTS = { ...made.PAINTS, ...EVERYDAY_PAINT };
 const q = new URLSearchParams(location.search), names = q.get('car').split(','), detail = Number(q.get('detail') ?? 2), dark = Number(q.get('night') ?? 0);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(innerWidth, innerHeight); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true;

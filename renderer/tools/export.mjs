@@ -38,7 +38,11 @@ await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 
 // Trees, people, shop interiors and close-up models arrive in the seconds of play after that. Play them without drawing.
 await page.evaluate(async (steps) => {
   const { ctx, player } = window.__game; ctx.renderer.setAnimationLoop(null);
-  for (let i = 0; i < steps; i++) { ctx._update(0.05); await new Promise((r) => setTimeout(r, i % 10 ? 0 : 30)); }
+  const step = async (i) => { ctx._update(0.05); await new Promise((r) => setTimeout(r, i % 10 ? 0 : 30)); };
+  const there = (re) => { let hit = false; ctx.scene.traverse((o) => { hit ||= re.test(o.name); }); return hit; };
+  const from = performance.now(); let i = 0; while (performance.now() - from < 90_000 && ![/^shops/, /^trees-near/, /lamps/].every(there)) await step(i++); // a busy computer needs longer
+  if (![/^trees-near/, /lamps/].every(there)) throw new Error('trees or lamps did not arrive');
+  for (i = 0; i < steps; i++) await step(i);
   player.model.visible = false; // the rider stays at home
 }, +(arg.steps ?? 300));
 // Trees are only handed to the graphics card where the camera looks: look down from high up to get all of them.
