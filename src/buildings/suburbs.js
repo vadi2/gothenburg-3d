@@ -3,7 +3,7 @@ import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { LAMELLA, MODERN } from './styles.js';
 import { POSTWAR, settlePostwar } from './postwar.js';
-import { NEW_HOUSES, NEW_TOWN } from './districts/new-town.js';
+import { NEW_HOUSES, NEW_PLACES, NEW_TOWN } from './districts/new-town.js';
 
 /**
  * Looks a building can be given as `b.look`. `walls`: colours to pick from; `brick`: laid in brick; `seed`: the details the
@@ -31,6 +31,7 @@ export const LOOKS = {
 
 // Whole neighbourhoods seen in photos (docs/reference/suburbs.md): [west, south, east, north] in metres, the kinds of building, the look.
 const PLACES = [
+  ...NEW_PLACES,
   { area: [400, -2360, 880, -1610], kinds: ['university'], look: 'campus', under: 200 },
   { area: [2385, -225, 2475, 40], kinds: ['apartments'], look: 'copperSlab' },
   { area: [2385, -358, 2665, -276], kinds: ['house'], look: 'atrium' },
@@ -62,7 +63,7 @@ export function settleSuburbs(buildings, chance) {
     if (b.mh || b.look) continue;
     const [x, y] = b.r[0], place = PLACES.find((p) => within(p.area, x / 10, y / 10) && p.kinds.includes(b.c ?? null) && (!p.most || big(b.r[0]) < p.most) && !(b.h > p.under) && (b.c || big(b.r[0]) > 40));
     if (place) {
-      b.look = place.look; named++;
+      b.look = Array.isArray(place.look) ? place.look[Math.floor(chance(b) * place.look.length)] : place.look; named++;
       const { h } = LOOKS[b.look];
       if (h && b.g) b.h = Math.round(h[0] + h[1] * chance(b));
     } else if (ROW.has(b.c) && !b.fc && Math.hypot(x, y) > CENTRE) { rows.push(b); grid.insert(b, x, y, x, y); }

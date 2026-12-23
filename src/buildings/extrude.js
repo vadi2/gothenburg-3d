@@ -79,7 +79,7 @@ export const extruder = {
       for (const r of rings) { area += signedArea(r); perim += perimeter(r); }
       const x0 = outer[0], y0n = outer[1];
       const seen = SEEN.find(({ at: [x, y] }) => Math.abs(x - x0) < 120 && Math.abs(y - y0n) < 120 && inside(outer, x, y));
-      const h = steeple ? steeple.eaves : seen?.steps ? seen.steps[0][0] : b.h / 10;
+      const h = steeple ? steeple.eaves : seen?.steps ? seen.steps[0][0] : b.h / 10 - (LOOKS[b.look]?.set?.[0] ?? 0);
       const avenyn = !seen && h > 9 && toSegment(x0, y0n, ...AVENYN) < AVENYN_WIDTH;
       let style = seen ? seen.style : classify(b, h, area, Math.hypot(x0, y0n));
       if (avenyn && style === STONE && !b.fc && (j * 131) % 1 < 0.3) style = LAMELLA; // a third of the avenue was rebuilt after the war
@@ -121,7 +121,7 @@ export const extruder = {
         roofCol.setHSL(copper ? hsl.h * 0.45 + 0.13 + j3 * 0.04 : hsl.h, Math.min(hsl.s, copper ? 0.1 : blue ? 0.08 : ochre ? 0.16 : flat ? 0.3 : 0.42),
           copper ? Math.min(0.68, Math.max(0.5, hsl.l * 0.88)) : flat ? Math.min(hsl.l, grey ? 0.5 : 0.4) : grey ? Math.min(0.58, hsl.l * 0.75) : Math.min(0.43, hsl.l * 0.64), SRGB);
       }
-      else if (roofStyle === ROOF_FLAT) roofCol.set(FELT[Math.floor(j3 * FELT.length)]).offsetHSL(0, 0, (j - 0.5) * 0.06);
+      else if (roofStyle === ROOF_FLAT) roofCol.set((look?.deck ?? FELT)[Math.floor(j3 * (look?.deck ?? FELT).length)]).offsetHSL(0, 0, (j - 0.5) * 0.06);
       else { const pal = roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF; roofCol.set(pal[Math.floor(j2 * pal.length)]); }
 
       // The street door sits near the uphill side so no floor is buried; the walls run down to the lowest
@@ -261,7 +261,7 @@ export const extruder = {
       // ---- balconies: stacks of them along the sunny long side of post-war blocks
       if (sunny.sides.length) {
         const r = outer, n = r.length, fh = eaves / floors, every = j < 0.5 ? 3 : 4;
-        col.set(BALCONY[Math.floor(j3 * BALCONY.length)]);
+        col.set(look?.rail ?? BALCONY[Math.floor(j3 * BALCONY.length)]);
         for (const i of sunny.sides) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), door = sunny.doors[i];
           const dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L, bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
@@ -368,7 +368,7 @@ export const extruder = {
             if (look?.cap) fascia(t, rings, yE - (look.board ?? 0.38), yE, col, seed);
             if (look?.stack) addStacks(top, yT, area);
           } else bare++;
-          if (area > PLANT_AREA && b.c !== 'stadium' && !seen?.steps) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
+          if (area > PLANT_AREA && b.c !== 'stadium' && !seen?.steps && !look?.set) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
           t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
         }
         t.setNormal(0, 1, 0);
@@ -377,7 +377,8 @@ export const extruder = {
         t.faces(start, roof.tris || triangulate(top));
       }
 
-      if (seen?.steps) setBack(seen.steps);
+      if (seen?.steps) setBack(seen.steps, seen.wall);
+      if (look?.set) setBack([[h, 0], [h + look.set[0], look.set[1]]], look.set[2]);
       if (look?.tower) {
         const o = look.tower, edge = cap.set(o.cap).clone();
         block(o.ring, yE - PARAPET, base + o.h, LAMELLA, o.brick ? F_BRICK : 0, col.set(o.wall).clone(), edge, true);
@@ -403,8 +404,8 @@ export const extruder = {
       }
 
       /** Blocks on top of each other, each a little smaller than the one below. */
-      function setBack(steps) {
-        const wall = col.set(seen.wall).clone(), edge = col.copy(roofCol).lerp(soffitCol, 0.35).clone(), plan = withoutJogs(outer, 3); // small jogs turn inside out when moved in
+      function setBack(steps, colour) {
+        const wall = col.set(colour).clone(), edge = col.copy(roofCol).lerp(soffitCol, 0.35).clone(), plan = withoutJogs(outer, 3); // small jogs turn inside out when moved in
         for (let q = 1; q < steps.length; q++) {
           const r = insetRing(plan, steps[q][1]);
           if (!r || !block(r, base + steps[q - 1][0] - PARAPET, base + steps[q][0], style, 0, wall, edge, q === steps.length - 1)) return;
