@@ -22,6 +22,8 @@ const DEAD_END = 12, WAY_OUT = 20; // m: with less than this ahead a landing tur
 const POST_RADIUS = 0.3;     // the same against trunks, lamps and other posts: a near miss is a miss
 const STEP = 1 / 60;         // longest physics step; slower frames are split up
 const PROBES = [0, 0.6, -0.6, 1.2, -1.2]; // where the front half of the bike's circle is tested, from its direction of travel
+// No gateway may be over the bike or, whichever way it faces, over the camera coming down 6 m behind: m east and south.
+const UNROOFED = [[0, 0], ...[3, 5, 7].flatMap((d) => Array.from({ length: 5 * d }, (_, i) => [Math.sin(i * 1.2566 / d) * d, Math.cos(i * 1.2566 / d) * d]))];
 const SLIDES = [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2, 1.4]; // rad a blocked move may be bent to follow a wall
 
 export function createBike(ctx) {
@@ -57,7 +59,7 @@ export function createBike(ctx) {
     spawnOnRoad(x, z, facing = null, outside = false) {
       const rideable = (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
-      const fits = (px, pz) => clear(px, pz) && !(outside && [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6]].some(([i, j]) => ctx.roofAt(px + i, pz + j)));
+      const fits = (px, pz) => clear(px, pz) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
       // Some streets run through a building or water (passages, piers): the bike would be stuck there for good.
       // Look for the nearest clear street point in growing circles; keep the first answer if there is none.
       for (let d = 6; r && !fits(r.x, r.z) && d < 250; d *= 1.5) {
