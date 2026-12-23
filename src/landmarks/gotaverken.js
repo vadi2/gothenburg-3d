@@ -1,5 +1,6 @@
 // The sheds, halls and the yellow office of the old Götaverken yard, behind the cranes: the far shore as seen from Stenpiren.
-// Outlines from the map data. Colours, roofs and which house is which: an aerial photo and photos from the south bank, see docs/reference/harbour.md.
+// Outlines from the map data. Colours, roofs and which house is which: the aerial photo on p. 30 of the crane report (docs/reference/shipyard-cranes.md)
+// and photos from the south bank (docs/reference/harbour.md).
 // Heights the data only guesses, doors and windows are interpreted. Company names on the walls are left out.
 // Drawn with the sculptor of landmarks-river.js: u runs along each house, v across it to its left.
 
@@ -30,7 +31,7 @@ function local(s, ring, e, n, deg) {
  * Walls and roof over an outline. The roof is made of strips [from, height, to, height] along axis 0 (u) or 1 (v).
  * `ribs`: colour of the corrugation; `band`: [below the eaves, thickness, colour]. Returns the walls for doors and windows.
  */
-function hall(s, p, axis, strips, { wall, ribs, step = 1.15, roof = ROOF, band, stripes = [] }) {
+function hall(s, p, axis, strips, { wall, ribs, step = 0.9, roof = ROOF, band, stripes = [] }) {
   const high = (x) => { const q = strips.find(([a, , b]) => x >= a - 0.01 && x <= b + 0.01) ?? strips[x < strips[0][0] ? 0 : strips.length - 1]; return q[1] + ((x - q[0]) / (q[2] - q[0])) * (q[3] - q[1]); };
   const walls = [];
   p.forEach((a, i) => {
@@ -48,7 +49,7 @@ function hall(s, p, axis, strips, { wall, ribs, step = 1.15, roof = ROOF, band, 
       const t0 = cuts[k - 1], t1 = cuts[k]; if (t1 - t0 < 0.02) continue;
       const y0 = top(t0, t1), y1 = top(t1, t0), y = (t) => y0 + ((t - t0) / (t1 - t0)) * (y1 - y0);
       s.quad(at(t0, FOOT), at(t1, FOOT), at(t1, y1), at(t0, y0), wall);
-      if (ribs) for (let n = Math.round((t1 - t0) / step), j = 0; j < n; j++) { const t = t0 + ((j + 0.5) * (t1 - t0)) / n; s.quad(at(t - 0.13, FOOT, 0.04), at(t + 0.13, FOOT, 0.04), at(t + 0.13, y(t + 0.13), 0.04), at(t - 0.13, y(t - 0.13), 0.04), ribs); }
+      if (ribs) for (let n = Math.round((t1 - t0) / step), j = 0; j < n; j++) { const t = t0 + ((j + 0.5) * (t1 - t0)) / n; s.quad(at(t - 0.1, FOOT, 0.04), at(t + 0.1, FOOT, 0.04), at(t + 0.1, y(t + 0.1), 0.04), at(t - 0.1, y(t - 0.1), 0.04), ribs); }
       if (band) s.quad(at(t0, y0 - band[0] - band[1], 0.07), at(t1, y1 - band[0] - band[1], 0.07), at(t1, y1 - band[0], 0.07), at(t0, y0 - band[0], 0.07), band[2]);
       s.quad(at(t0, y0 - 0.3, 0.16), at(t1, y1 - 0.3, 0.16), at(t1, y1 + 0.06, 0.16), at(t0, y0 + 0.06, 0.16), SEAM); // edge of the roof
       s.quad(at(t0, y0 + 0.06, 0.16), at(t1, y1 + 0.06, 0.16), at(t1, y1 + 0.06, -0.3), at(t0, y0 + 0.06, -0.3), SEAM);
