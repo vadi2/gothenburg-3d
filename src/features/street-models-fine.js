@@ -5,14 +5,14 @@ import { model, box, cyl } from './street-models.js';
 const GALVANISED = '#9aa1a6', GREY = '#5d6368', DARK = '#2b3033', BLACK = '#17191b', PAPER = '#e9e9e2', INK = '#3a3f44';
 
 /** A round pole on a base plate with four bolts, closed by a cap. */
-function pole(T, r0, r1, h, colour) {
+export function pole(T, r0, r1, h, colour) {
   const parts = [[cyl(T, r0, r1, h, 12, 0, h / 2, 0), colour], [cyl(T, r0 * 1.12, r0 * 1.12, 0.03, 12, 0, h, 0), DARK], [cyl(T, r1 * 1.45, r1 * 1.6, 0.05, 12, 0, 0.025, 0), DARK]];
   for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) parts.push([cyl(T, 0.012, 0.012, 0.03, 6, x * r1 * 1.05, 0.06, z * r1 * 1.05), GALVANISED]);
   return parts;
 }
 
 /** A plate with round corners, r in m, standing up and facing +z; `z` is its back. */
-function plate(T, w, h, d, r, x, y, z, bevel = 0) {
+export function plate(T, w, h, d, r, x, y, z, bevel = 0) {
   const s = new T.Shape(), a = w / 2 - bevel, b = h / 2 - bevel;
   s.moveTo(-a + r, -b);
   s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r);
@@ -23,11 +23,11 @@ function plate(T, w, h, d, r, x, y, z, bevel = 0) {
 }
 
 /** A bent tube through points. */
-const tube = (T, points, r, segments, sides = 7) =>
+export const tube = (T, points, r, segments, sides = 7) =>
   new T.TubeGeometry(new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)), false, 'catmullrom', 0.35), segments, r, sides);
 
 /** Street dirt: darker towards the ground, and paler on top where the sun has bleached the paint. */
-function weathered(geo, height) {
+export function weathered(geo, height) {
   const p = geo.attributes.position.array, n = geo.attributes.normal.array, c = geo.attributes.color.array;
   for (let i = 0; i < p.length; i += 3) {
     const k = (0.62 + 0.38 * Math.min(1, p[i + 1] / 0.35)) * (0.95 + 0.07 * Math.min(1, p[i + 1] / height)) * (n[i + 1] < -0.5 ? 0.7 : 1);
