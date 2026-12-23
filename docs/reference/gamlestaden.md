@@ -1,6 +1,6 @@
 # Gamlestaden: the white tower, the textile mill and SKF's office
 
-Three things make this part of town: a white tower of 17 floors on Gamlestads torg with a rust-red library at its foot, a brick textile mill from 1733 to 1959, and SKF's office slab at the river Säveån. **In the game the tower is a block of six floors, and the mill is glass offices and housing slabs.**
+Three things make this part of town: a white tower of 17 floors on Gamlestads torg with a rust-red library at its foot, a brick textile mill from 1733 to 1959, and SKF's office slab at the river Säveån. **In the game the tower and library stand since #623 (1dddbe5); the mill was glass offices and housing slabs on a6e6e74.**
 **Seen** = in a photo, (w) = written in the source, (a) = assumed. Photo names: [photos.md](photos.md). Compared in Standard on a6e6e74; Cinematic still to do. All mill photos were taken under a grey sky, so colours are for shade.
 
 | Look from | Yaw | What |
