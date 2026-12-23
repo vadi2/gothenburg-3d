@@ -10,9 +10,10 @@ on:
 permissions:
   contents: read
 
+# One run at a time, whichever branch it is for: three computers in all. A waiting run gives way to a newer one.
 concurrency:
-  group: film-${{ github.ref }}
-  cancel-in-progress: true
+  group: film
+  cancel-in-progress: false
 
 env:
   WGPU_VERSION: v29.0.1.1
@@ -62,6 +63,7 @@ jobs:
           node renderer/tools/export.mjs --x -260 --z -330 --out renderer/scenes/harbour
           node renderer/tools/export.mjs --x 640 --z 950 --radius 800 --out renderer/scenes/avenyn
           node renderer/tools/export.mjs --x -590 --z 955 --radius 700 --out renderer/scenes/haga
+          node renderer/tools/export.mjs --x -535 --z 690 --radius 700 --out renderer/scenes/canal
       - name: Make the scenes
         run: sh renderer/tools/film-scenes.sh build
       - name: Pack
