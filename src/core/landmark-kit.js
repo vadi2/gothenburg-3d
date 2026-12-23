@@ -335,7 +335,7 @@ vec2 surfaceFinish(inout vec3 c) {
   }
   if (k == 12) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0), 0.75);
   if (k == 5) return vec2((0.5 + 0.25 * sNoise(vSurf * vec2(2.0, 0.4))) * wet, 0.25);
-  if (k == 11) return vec2(0.12, 0.0);
+  if (k == 11) return vec2(1.0, 0.0); // wetLook() does the mirroring
   if (k == 20) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0 + 40.0), 0.0);
   if (k == 7 || k == 10) return vec2(0.55 * wet, 0.0);
   if (k == 3 || k == 4) return vec2(0.8 * wet, 0.0);
@@ -348,13 +348,21 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
   float facing = clamp(dot(n, v), 0.0, 1.0), glance = pow(1.0 - facing, 4.0);
   if (k == 11) {
     // Rings spread from where Poseidon's jets land, six 4.9 m out and six 2.3 m out between them, and foam gathers there.
-    float d = length(vSpot.xz), t = uClock, turn = atan(vSpot.z, vSpot.x) * 0.95493;
-    vec2 away = vec2(length(vec2((fract(turn + 0.5) - 0.5) * 1.0472 * d, d - 4.9)), length(vec2((fract(turn) - 0.5) * 1.0472 * d, d - 2.3)));
-    float r = vPane > 0.5 ? min(away.x, away.y) : 9.0, chop = sNoise(vSpot.xz * 5.0 + t * 0.9) + sNoise(vSpot.zx * 9.0 - t * 1.3) - 1.0;
-    float w = 0.7 * sin(r * 26.0 - t * 9.0) * exp(-r * 2.6) + 0.9 * chop + 0.5 * (sNoise(vSpot.xz * 1.3 - t * 0.3) - 0.5);
-    float foam = smoothstep(0.42, 0.08, r + 0.35 * (sNoise(vSpot.xz * 14.0 + t * 3.0) - 0.5));
-    vec3 sky = pow(uHorizon, vec3(2.2)) * (1.0 - 0.8 * uNight);
-    return mix(mix(c * (0.75 + 0.2 * w), sky, clamp(0.04 + 0.6 * glance + 0.08 * w, 0.0, 0.8)), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.55 * foam);
+    vec2 q = vSpot.xz;
+    float d = length(q), t = uClock, turn = atan(q.y, q.x) * 0.95493, calm = 1.0 / (1.0 + 30.0 * length(fwidth(q)));
+    vec2 out1 = vec2((fract(turn + 0.5) - 0.5) * 1.0472 * d, d - 4.9), out2 = vec2((fract(turn) - 0.5) * 1.0472 * d, d - 2.3);
+    vec2 from = dot(out1, out1) < dot(out2, out2) ? out1 : out2;
+    float r = vPane > 0.5 ? length(from) : 9.0;
+    // The slope of the surface: rings running outwards, and the chop they leave behind.
+    vec2 radial = q / max(d, 0.01), away = (from.x * vec2(-radial.y, radial.x) + from.y * radial) / max(r, 0.01);
+    vec2 slope = away * cos(r * 26.0 - t * 9.0) * exp(-r * 1.9) * 0.5
+      + 0.34 * vec2(sNoise(q * 4.0 + t * 0.9) - 0.5, sNoise(q.yx * 4.0 - t * 0.8 + 31.0) - 0.5) + 0.3 * vec2(sNoise(q * 9.0 - t * 1.4 + 7.0) - 0.5, sNoise(q.yx * 9.0 + t * 1.2 + 57.0) - 0.5);
+    vec3 m = normalize(n + mat3(viewMatrix) * vec3(slope.x, 0.0, slope.y) * (0.25 + 0.75 * calm)), back = reflect(-v, m) * mat3(viewMatrix);
+    float foam = smoothstep(0.42, 0.08, r + 0.35 * (sNoise(q * 14.0 + t * 3.0) - 0.5));
+    vec3 sky = pow(uHorizon, vec3(2.2)) * (1.0 - 0.8 * uNight), town = sky * vec3(0.3, 0.25, 0.18);
+    vec3 mirror = mix(town, sky * mix(vec3(1.0), vec3(0.4, 0.58, 0.85), smoothstep(0.2, 0.9, back.y)), smoothstep(0.12, 0.3, back.y)); // houses low down, blue overhead
+    float share = 0.02 + 0.98 * pow(1.0 - clamp(dot(m, v), 0.0, 1.0), 5.0);
+    return mix(mix(c * (0.55 + 0.45 * uNight), mirror, share), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.5 * foam);
   }
   if (k == 13) return mix(pow(uHorizon, vec3(2.2)) * 0.45, c, 0.2 + 0.8 * (1.0 - facing)); // clear water, bright at the rim of the jet
   if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16)) return c;
