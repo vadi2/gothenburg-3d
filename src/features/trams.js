@@ -13,7 +13,7 @@
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DM, buildRibbons, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { tramModel, boardPassengers, OLD_SIGN, OLD_LAMPS } from './tram-model.js';
+import { tramModel, boardPassengers, OLD_SIGN, OLD_LAMPS, OLD_TAILS, oldFace } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
 
 const COUNT = 36;
@@ -912,13 +912,12 @@ function passengerMaterial(THREE, lit, time) {
 
 /**
  * Signs and lamps sit elsewhere on the older trams. Both sets are in one geometry, still one draw call: vertices with `type`
- * 1 belong to the new trams, 2 to the old ones, and ONLY_OWN folds away those of the other type.
+ * 1 belong to the new trams, 2 to the front of the old ones and 3 to their rear, and ONLY_OWN folds away the others.
  */
-function bothTypes(THREE, trams, forNew, forOld) {
-  const geo = mergeGeometries([forNew, forOld]), type = new Float32Array(geo.attributes.position.count).fill(2);
-  type.fill(1, 0, forNew.attributes.position.count);
+function bothTypes(THREE, trams, forNew, forOld, forOldRear) {
+  const sets = [forNew, forOld, forOldRear], geo = mergeGeometries(sets), type = Float32Array.from(sets.flatMap((g, k) => Array(g.attributes.position.count).fill(k + 1)));
   geo.setAttribute('type', new THREE.BufferAttribute(type, 1));
-  geo.setAttribute('own', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 2 * trams.length }, (_, i) => (trams[i >> 1].old ? 2 : 1)), 1));
+  geo.setAttribute('own', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 2 * trams.length }, (_, i) => (trams[i >> 1].old ? 2 + i % 2 : 1)), 1));
   return geo;
 }
 const ONLY_OWN = 'step(abs(type - own), 0.5)';
@@ -957,9 +956,15 @@ function signMesh(THREE, trams) {
   const plate = (w, x, y, z) => new THREE.PlaneGeometry(w, w * H / W).rotateY(Math.sign(x) * Math.PI / 2).translate(x, y, z);
   const front = new THREE.PlaneGeometry(1.6, 0.3, 12, 1).rotateX(-0.393).translate(0, 2.69, 4.306), p = front.attributes.position;
   for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - 0.083 * p.getX(i) ** 2);
-  // The older trams have it in a box on the roof, and on the side in the first window.
+  // Behind, the older trams show only the middle of the picture, with the number.
+  const oldSign = (rear) => {
+    const part = rear ? 0.3 : 1, tall = rear ? 0.26 : 0.23, g = new THREE.PlaneGeometry(tall * part * W / H, tall).translate(0, OLD_SIGN.y, OLD_SIGN.z), u = g.attributes.uv;
+    for (let i = 0; i < u.count; i++) u.setX(i, 0.5 + part * (u.getX(i) - 0.5));
+    return g;
+  };
+  // The older trams have it in a box above the windscreen, and on the side above the first window.
   const geo = bothTypes(THREE, trams, mergeGeometries([front, plate(1, 1.33, 2.86, 3.12), plate(1, -1.33, 2.86, 3.12)]),
-    mergeGeometries([new THREE.PlaneGeometry(1.4, 0.263).rotateX(OLD_SIGN.lean).translate(0, OLD_SIGN.y, OLD_SIGN.z), plate(0.8, 1.34, 2.6, 3.26), plate(0.8, -1.34, 2.6, 3.26)]));
+    ...[0, 1].map((rear) => mergeGeometries([oldSign(rear), plate(0.8, 1.34, 2.6, 3.26), plate(0.8, -1.34, 2.6, 3.26)])));
   const uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3, 1 - (1 - uv.getY(i)) / LINES);
   const cell = new Float32Array(4 * trams.length);
@@ -992,15 +997,15 @@ function numberMesh(THREE, trams) {
   alphaMap.anisotropy = 4;
 
   // Three digits, `wide` apart, laid on the nose: z(x, y) is its surface (tram-model.js).
-  const digits = (tall, wide, y, z) => mergeGeometries([-1, 0, 1].map((k) => {
-    const d = new THREE.PlaneGeometry(tall * W / H, tall, 2, 2).translate(k * wide, y, 0), p = d.attributes.position;
+  const digits = (tall, wide, y, z, x = 0) => mergeGeometries([-1, 0, 1].map((k) => {
+    const d = new THREE.PlaneGeometry(tall * W / H, tall, 2, 2).translate(x + k * wide, y, 0), p = d.attributes.position;
     for (let i = 0; i < p.count; i++) p.setZ(i, z(p.getX(i), p.getY(i)) + 0.006);
     d.computeVertexNormals();
     d.setAttribute('place', new THREE.BufferAttribute(new Float32Array(3 * p.count).map((_, i) => +(i % 3 === k + 1)), 3));
     return d;
   }));
   const geo = bothTypes(THREE, trams, digits(0.17, 0.092, 0.79, (x, y) => 4.915 + 0.285 * (y - 0.8) - 0.27 * x * x),
-    digits(0.18, 0.098, 0.88, (x, y) => 4.836 + 0.03 * (y - 0.88) - 0.05 * x * x));
+    digits(0.18, 0.09, 0.95, oldFace, -0.9), digits(0.18, 0.098, 0.9, oldFace)); // in front on the slanted corner by the door
   const uv = geo.attributes.uv, number = new Float32Array(6 * trams.length);
   for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) / 10);
   trams.forEach((t, i) => {
@@ -1035,7 +1040,7 @@ function beamMesh(THREE, trams, lit) {
     ...[-1, 1].map((s) => quad(15, 5, -0.36).rotateX(-Math.PI / 2).rotateY(s * Math.PI / 2).translate(s * 3.7, SPILL_Y, -2.5))]);
   const geo = bothTypes(THREE, trams,
     mergeGeometries([...[-1, 1].map((s) => quad(1.5, 1.5, 0.9).rotateY(0.38 * s).translate(0.86 * s, 1.16, 4.93)), ground()]), // along the curve of the nose
-    mergeGeometries([...[-1, 1].map((s) => quad(1.3, 1.3, 0.9).rotateY(0.3 * s).translate(OLD_LAMPS.x * s, OLD_LAMPS.y, OLD_LAMPS.z)), ground()]));
+    ...[OLD_LAMPS, OLD_TAILS].map((l) => mergeGeometries([...[-1, 1].map((s) => quad(1.2, 1.2, 0.8).translate(l.x * s, l.y, l.z)), ground()])));
   const tint = new Float32Array(6 * trams.length);
   for (let i = 0; i < trams.length; i++) tint.set([1, 0.92, 0.72, 0.5, 0.04, 0.02], 6 * i);
   geo.setAttribute('tint', new THREE.InstancedBufferAttribute(tint, 3));

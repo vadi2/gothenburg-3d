@@ -18,6 +18,25 @@ export function balconySides(r) {
   return out;
 }
 
+/**
+ * The same for a house whose look says where its balconies are. `min`: shortest wall that has them; `long`: only the long sides;
+ * `court`: only the walls that look in on the yard of a bent house.
+ */
+export function lookSides(r, { min = 9, long, court }) {
+  const out = { sides: [], backs: false, doors: {} }, n = r.length, xs = r.filter((_, i) => !(i % 2)), ys = r.filter((_, i) => i % 2);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const len = (i) => Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]);
+  let best = 0;
+  for (let i = 0; i < n; i += 2) best = Math.max(best, len(i));
+  for (let i = 0; i < n; i += 2) {
+    const k = (i + 2) % n, nx = r[k + 1] - r[i + 1], ny = r[i] - r[k]; // outwards
+    if (len(i) < (long ? best * 0.7 : min)) continue;
+    if (court && nx * (cx - (r[i] + r[k]) / 2) + ny * (cy - (r[i + 1] + r[k + 1]) / 2) <= 0) continue;
+    out.sides.push(i);
+  }
+  return out;
+}
+
 /** Stone landing in front of a raised door and two steps below it. All reach down into the ground, and where it is higher they are buried in it. */
 export function stepModel(t) {
   // For the shader: metres along the step (the front and the tread are stretched with it) and across it, how far the point

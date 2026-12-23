@@ -1,6 +1,6 @@
 // River landmarks: Göteborgsoperan, Göteborgs-Utkiken ("Läppstiftet"), Barken Viking, Feskekôrka,
 // the Eriksberg gantry crane, the Stenpiren terminal with its shelters, the ship moored next to it, two harbour sheds,
-// the four cranes of the old Götaverken yard, Karlatornet and Kuggen at Lindholmen, four buildings between Stigberget and Klippan,
+// the cranes, sheds and halls of the old Götaverken yard, Karlatornet and Kuggen at Lindholmen, four buildings between Stigberget and Klippan,
 // the Dome of Visions, the sauna in Frihamnen and the old post office.
 // The museum ships and houseboats are in ../landmarks/ships.js.
 // Hand-built low-poly models at their real positions. Runs before `buildings` so it can flatten the
@@ -16,8 +16,10 @@ import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
 import { DROP } from '../core/low-water.js';
 import { buildShip } from '../landmarks/ships.js';
 import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
+import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { YARD_CRANES, tipLamps, yardCrane } from '../landmarks/shipyard-cranes.js';
 import { amerikaskjulet, rodaSten, sjomagasinet, sjomanstornet } from '../landmarks/klippan.js';
+import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
 
 const WHITE = '#ece8df', RED = '#a2372f';
 /** Glass colours mirror the sky (g = how strongly), and `lit` is the share of panes with a light on at night. */
@@ -55,8 +57,9 @@ export default {
       { name: 'Göteborgs-Utkiken', e: 36, n: 675, build: utkiken, extra: [[10, 612]] },
       { name: 'Barken Viking', ...VIKING, build: viking, afloat: true },
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
-      { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: crane },
+      { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
+      ...YARD_HOUSES,
       { name: 'Stenpiren', e: -560, n: -112, build: terminal },
       { name: 'Eira', ...EIRA, build: eira, afloat: true },
       { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#714036') },
@@ -1283,85 +1286,6 @@ function feskekorka(s, ring, ground) {
     s.poly([P(-W - 0.02, 0.3, 0), P(W + 0.02, 0.3, 0), P(W + 0.02, EAVE - 0.1, 0), P(0, RIDGE - 0.1, 0), P(-W - 0.02, EAVE - 0.1, 0)], BRICK);
   }
   return [[[-L - 0.1, -W - 0.15], [L + 0.1, -W - 0.15], [L + 0.1, W + 0.15], [-L - 0.1, W + 0.15]].map(world)];
-}
-
-/**
- * Eriksberg gantry crane, 1969: about 80 m high with some 73 m clearance (sources vary by a few metres) over the old
- * dry dock. The footprint gives the span and the girder's width. Leg shapes, trolley and bogies are interpreted, and
- * the name on the real girder is left out. Colour: strong red since the repainting of 2021 (docs/reference/shipyard-cranes.md).
- */
-function crane(s, ring, ground) {
-  if (!ring) return;
-  const RED = '#c4392d', DEEP = '#982d25', STEEL = '#5a5f61', PALE = '#cfd2cf';
-  s.finish([RED, DEEP, PALE], 0.68); s.finish([STEEL], 0.45, true);
-  const A = 0.1045, E = -3440.45, N = -1091.8, UNDER = 73, TOP = 79.4, END = 54.4;
-  s.at(E, N, A);
-  const world = (u, v) => [E + u * Math.cos(A) - v * Math.sin(A), N + u * Math.sin(A) + v * Math.cos(A)];
-  const h = (u, v) => ground(...world(u, v));
-  const rect = (u, v, du, dv) => [[u - du, v - dv], [u + du, v - dv], [u + du, v + dv], [u - du, v + dv]];
-  const solids = [];
-
-  // Twin box girders with stiffener plates, tied together at both ends; the trolley runs on top of them.
-  for (const d of [-1, 1]) {
-    const box = rect(0, d * 3.05, END, 1.5);
-    s.prism(box, UNDER, TOP, RED, DEEP, DEEP);
-    s.windows(box, UNDER, UNDER + 0.3, DEEP, { step: 1e3, gap: 0, out: 0.12 });
-    s.windows(box, TOP - 0.3, TOP, DEEP, { step: 1e3, gap: 0, out: 0.12 });
-    s.windows(box, UNDER + 0.3, TOP - 0.3, DEEP, { step: 6, gap: 5.8, out: 0.05 });
-    s.box(-END, END, d * 2.6 - 0.12, d * 2.6 + 0.12, TOP, TOP + 0.22, STEEL);
-    s.railing(rect(0, d * 4.35, END - 0.1, 0.1), TOP, 1.1, DEEP, 3, true);
-  }
-  for (const u of [-END + 1.4, END - 1.4]) s.box(u - 1.4, u + 1.4, -1.55, 1.55, UNDER + 1, TOP - 0.6, RED, DEEP);
-
-  // Legs: a stiff, broad pair in the west and a slender pair in the east, both spreading towards the rails.
-  for (const [d, wide, spread] of [[-1, 1.55, 13], [1, 0.95, 11.5]]) {
-    const foot = d * 53, head = d * (END - wide - 1);
-    for (const q of [-1, 1]) {
-      const at = (t, k) => rect(foot + (head - foot) * t, q * (spread + (3.05 - spread) * t), wide * k, wide * (0.85 + 0.25 * t));
-      s.loft([[at(0, 0.75), 4.2], [at(0.5, 1), 4.2 + (UNDER - 4.2) / 2], [at(1, 1.35), UNDER]], RED, DEEP);
-      // Weld lines.
-      for (let t = 0.12; t < 0.99; t += 0.146) {
-        const y = 4.2 + (UNDER - 4.2) * t, k = t < 0.5 ? 0.75 + 0.5 * t : 1 + 0.7 * (t - 0.5);
-        s.skin(offset(at(t, k), 0.06), () => y, offset(at(t, k), 0.06), () => y + 0.25, DEEP);
-      }
-    }
-    // Cross ties between the pair, the sill beam above the rail, and the bogies it stands on.
-    for (const t of d < 0 ? [0.33, 0.68] : [0.5]) {
-      const y = 4.2 + (UNDER - 4.2) * t, v = spread + (3.05 - spread) * t, u = foot + (head - foot) * t;
-      s.box(u - wide * 0.6, u + wide * 0.6, -v, v, y - wide * 0.8, y + wide * 0.8, RED, DEEP);
-    }
-    s.box(foot - 0.95, foot + 0.95, -spread - 3, spread + 3, 2.5, 4.4, RED, DEEP);
-    for (const q of [-1, 1]) for (const o of [-1.9, 1.9]) {
-      const v = q * spread + o, y = h(foot, v);
-      s.box(foot - 0.5, foot + 0.5, v - 1.55, v + 1.55, y + 0.65, y + 1.5, DEEP);
-      s.pyramid(foot, v, 0.75, y + 1.4, 3.4, DEEP);
-      for (const w of [-0.95, 0.95]) s.beam([foot - 0.22, v + w, y + 0.5], [foot + 0.22, v + w, y + 0.5], 0.45, 0.45, STEEL, 12, true);
-    }
-    for (const q of [-1, 1]) solids.push(rect(foot, q * spread, 1.1, 3.6).map(([u, v]) => world(u, v)));
-    // The crane rail, flush with the quay so a bike can cross it.
-    for (let v = -26; v < 26; v += 4) for (const w of [-0.05, 0.05]) {
-      const a = h(foot, v) + 0.06, b = h(foot, v + 4) + 0.06;
-      s.quad([foot + w * 6 - 0.12, v, a], [foot + w * 6 + 0.12, v, a], [foot + w * 6 + 0.12, v + 4, b], [foot + w * 6 - 0.12, v + 4, b], STEEL);
-    }
-  }
-  // Caged ladder with rest platforms up the inside of a west leg.
-  const rung = (t) => [-53 + (-51.85 + 53) * t + 1.9, -13 + 9.95 * t, 4.4 + (UNDER - 4.4) * t];
-  for (const o of [-0.35, 0.35]) s.beam(rung(0).map((x, i) => x + (i === 1 ? o : 0)), rung(1).map((x, i) => x + (i === 1 ? o : 0)), 0.07, 0.07, PALE, 4);
-  for (let i = 1; i < 8; i++) {
-    const [u, v, y] = rung(i / 8), p = rect(u + 0.3, v, 1, 1.3);
-    s.prism(p, y - 0.1, y, STEEL, STEEL, STEEL); s.railing(p, y, 1.1, PALE, 1.5);
-  }
-  // Trolley with its winch house, driver's cab below the girder, and an empty lifting beam.
-  const T = 17;
-  s.box(T - 5, T + 5, -4, 4, TOP + 0.3, TOP + 1.1, DEEP);
-  s.box(T - 4, T + 2.5, -3.4, 3.4, TOP + 1.1, TOP + 3.9, PALE, '#a9adaa');
-  s.windows(rect(T - 0.75, 0, 3.25, 3.4), TOP + 2.2, TOP + 3.2, GLASS, { step: 1.6, gap: 0.5 });
-  s.box(T + 5.5, T + 8.1, -1.2, 1.2, UNDER - 2.8, UNDER + 0.4, PALE);
-  s.windows(rect(T + 6.8, 0, 1.3, 1.2), UNDER - 1.9, UNDER - 0.6, GLASS, { step: 1.3, gap: 0.16 });
-  for (const u of [T - 3, T + 3]) for (const v of [-0.6, 0.6]) s.rope([u, v, UNDER + 1], [u, v, 61]);
-  s.box(T - 4.5, T + 4.5, -0.6, 0.6, 59.6, 61, DEEP);
-  for (const u of [T - 3.6, T + 3.6]) s.beam([u, 0, 59.6], [u, 0, 58.2], 0.3, 0.12, STEEL, 6);
-  return solids;
 }
 
 /**

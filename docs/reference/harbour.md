@@ -3,19 +3,20 @@
 Read off four photos: [hamn-1], [hamn-2] (June 2023), [skeppsbron] (August 2021) and [stenpiren] (September 2016), see [photos.md](photos.md). Hex values are
 photo pixels. Compared with the game at 14:00 in Standard, on `main` c88141e, from the positions given. **Seen** unless marked estimated or assumed.
 
-**The largest fault:** the far shore, which you see from every quay in the centre, is a **shipyard**: orange cranes 70 m high over low dark red sheds.
-The game has a row of white palaces with red roofs there, and no crane between Karlatornet and the opera.
+**Was the largest fault:** the far shore, which you see from every quay in the centre, is a **shipyard**: orange cranes 70 m high over low dark red sheds.
+Fixed on 23 December 2026: the cranes (#560), the red sheds and the yellow office (#587). The table's last column is how it was before.
 
 ## The far shore, from Stenpiren
 Camera -604,112 facing yaw 291 (Karlatornet) to 322.
 
-**Two big yard cranes and an older, smaller one** (T23 or T09)
+**Two big yard cranes and an older, smaller one** (T08)
 - Alike, painted in three colours: **legs dark red-brown** `#6e4546`, a long flat **machine house in blue** `#788ebe` (haze, so stronger close up) with a row of small windows,
   and **jib, back stay and counterweight in salmon orange** `#ddbbaf` in haze, `#f6964c` on orange things close by.
 - Shape: four legs joined by a cross-beam a third of the way up, with a V-brace above; machine house on a turntable; a steep main jib leaning about 20° from
   upright, a thinner stay beside it to a round counterweight behind; at the top a folded fly jib hanging down with the hook under it.
 - Size, estimated from bearing and distance: **about 72 m** to the top, machine house at 25 to 30 m, legs about 17 m apart, machine house 15 m long and 6 m high.
 - Position, estimated from two photos against Karlatornet and The Pier, good to about 20 m:
+  - By the county's inventory A is crane 11, B is crane 10 and C is crane 42; crane 47, 94 m high, stands further out near -1028,124 (T08's #560 has the sources and builds them).
   - **A** at **-865,30**, on the south end of the pier that Overture has at x -877 to -783, z -169 to 50.
   - **B** at **-815,-152**, where the game has four tiny houses: -814,-154; -824,-146; -826,-138; -826,-166. They are probably parts of the crane and its shed (assumed), so take them away.
   - **C**, the older one: a thin lattice jib in dull red `#6e4546` on a grey-green cab, about 48 m, near -960,35 on the next pier (distance assumed).

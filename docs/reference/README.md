@@ -28,11 +28,17 @@ same photo are more reliable than any single value.
 | [people-and-clothing.md](people-and-clothing.md) | Groups, and most of them sitting |
 | [shop-fronts-and-signs.md](shop-fronts-and-signs.md) | Shops sit inside the house's own openings; many ground floors have none |
 | [harbour.md](harbour.md) | The far shore is a shipyard: orange cranes 70 m high over dark red sheds, not white palaces |
-| [chalmers-and-guldheden.md](chalmers-and-guldheden.md) | Every home over 27 m wrongly has a glass office wall. The campus is red brick and green copper, not flats; a copper hexagon; four red slabs in the forest; a curved house with blue and green balconies |
-| [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | One pink on 150 houses where two checked ones are yellow brick; ready lines for `SEEN`; the museum's onion tower |
+| [chalmers-and-guldheden.md](chalmers-and-guldheden.md) | Every home over 27 m wrongly has a glass office wall; four red slabs in the forest; a curved house with blue and green balconies. The campus is red brick and green copper |
+| [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | Yellow-brown brick, two pointed copper caps, the museum's onion tower |
 | [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, everything pink and white in Liseberg, one-floor cottages in the park drawn three floors tall; brick lines ready for `SEEN` |
+| [towers.md](towers.md) | Kineum, Draken and Gårda Vesta, three of the six tallest houses, are missing: diamonds of bronze, brown metal, rusty steel |
+| [drone-notes.md](drone-notes.md) | What photos from a drone could give us, tested, and which flights to ask for |
+| [lindholmshamnen.md](lindholmshamnen.md) | The new quarter by Karlatornet house by house: green metal diamonds, brick-red tiles, white slabs, no eaves |
+| [gotaverken-halls.md](gotaverken-halls.md) | The shipyard's halls are dark red brick up to 28 m, with orange plaster and red sheet; measured elevations of M1 |
+| [building-sites-2026.md](building-sites-2026.md) | The new Central Station is open and is no white palace; two blocks on the new peninsula are not built yet |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
+| [gamlestaden.md](gamlestaden.md) | A white tower of 74 m missing on Gamlestads torg; the textile mill's brick and plaster houses drawn as offices and flats; SKF's slab 11 m too tall |
 | [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 
@@ -42,23 +48,28 @@ same photo are more reliable than any single value.
 | Haga Nygata | -812,920 to -361,992 | Better since #450 and #473; no corner bays or gables | houses, walls, streets, shops |
 | Haga's park edge | -461,853 to -378,1005 | Colours right since #473; towers and gables are on their way in #484 | houses |
 | Magasinsgatan | -316,210 to -178,674 | Bare roofs; courtyards empty seen from above | streets, roofs, people |
-| Järntorget | about -830,870 | Fountain and domed house are there since #464 and #502; Ny Tid's house still white plaster | walls, post-war, trams |
-| Stenpiren and the view across the river | -604,112 | No cranes, no red sheds; the pier is a stone wall instead of a deck on pillars | harbour |
+| Järntorget | about -830,870 | Fountain and domed house are there since #464 and #502; Ny Tid's house still white plaster; Draken, 104 m, is missing | towers, walls, post-war, trams |
+| Stenpiren and the view across the river | -604,112 | Cranes and red sheds right since #587; cracked asphalt instead of light slabs | harbour |
 | Skeppsbron | -603,215 | Otterhall without its copper, the heat plant's blue chimney missing | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map of 1644 and pale bollards missing; statue base | streets, walls, furniture |
-| Avenyn | 191,385 to 751,1093 | Dome lamps on wires missing; one long row of shop fronts | walls, roofs, shops |
+| Avenyn | 191,385 to 751,1093 | One long row of shop fronts | walls, roofs, shops |
 | Götaplatsen | about 760,1100 | Bell-shaped bollards and chain | walls |
 | Majorna, Stigberget | -2895,1558; -1500,1196 | Seven to nine floors drawn as five; no window bands | post-war, walls, trams |
-| Police, Scandinavium, Skånegatan | 1000,208; 1132,850 | Nine dark brick floors drawn as five of white plaster; arena red-brown instead of grey | post-war |
-| Högsbo | -1902,3819; -2165,3987; -2977,3746 | Lawn instead of forest; slabs grey instead of yellow brick; a church of 1900 | suburbs |
-| Chalmers | 350,1968; 505,2128; 852,2228 | Yellow and white flats instead of red brick with green copper; Kopparbunken orange instead of green | chalmers |
+| Police, Scandinavium, Skånegatan | 1000,208; 1132,850 | Nine dark brick floors drawn as five of white plaster | post-war |
+| Högsbo | -1902,3819; -2165,3987; -2977,3746 | Lawn instead of forest; slabs red instead of yellow brick; a church of 1900 | suburbs |
+| Chalmers | 350,1968; 505,2128; 852,2228 | Brick and green copper since #557; the assembly hall's glass front, the book tower and the close rows of windows are missing | chalmers |
 | Näckrosen | 960,1120 | Roofs of the library, court and music school; hardly any trees | chalmers |
-| Guldheden, Landala | 30,3010; 800,3130 | Four red slabs in three colours; all tall flats as glass offices | chalmers |
-| Linnéplatsen, Slottsskogen's entrance | -845,1885; -938,1935; -895,2130 | Pink plaster instead of yellow brick; no towers with copper caps; the park road is a path over a lawn | linneplatsen |
+| Guldheden, Landala | 30,3010; 800,3130 | Fixed in #550 and #574 | chalmers |
+| Linnéplatsen, Slottsskogen's entrance | -845,1885; -938,1935; -895,2130 | Brick and copper caps are right since #557; the park road is a path over a lawn (not rechecked) | linneplatsen |
+| Lindholmshamnen | -1380,60, 110 m up; -1475,-60 | Town houses of 1900 instead of white, red and green new ones | lindholmshamnen |
+| Gamlestads torg, the mill, SKF | 2271,-2307; 2386,-2007; 2783,-2324 | Tower missing, five floors of glass instead of the mill's low brick halls | gamlestaden |
+| Regnbågsgatan, Götaverken's halls | -1278,-201; -1267,-360 | Beige sheds of 7 m instead of brick halls of 24 m; white palaces instead of ochre and apricot offices | gotaverken-halls |
 | Kvillebäcken | -1262,-1520 | Red tile roofs instead of flat grey and green ones; towers cut or in office glass | suburbs |
 | Korsvägen, Liseberg | 1210,1195; 1455,1098 | A road bridge that is not there; yellow plaster instead of brown brick; no entrance towers | korsvagen |
 | Slottsskogen, Botanical garden | -1085,2275; -1270,2665; -1035,2712 | Small old houses drawn three floors tall; no gatehouses | korsvagen |
 | Örgryte | 2100,1000; 1825,1000 | Mostly right; gardens without fences and hedges, both church towers | korsvagen |
+| New Central Station, Park Central | 385,-530; 560,-560 | White plaster palace with a red roof instead of pale brick with great arches | building sites |
+| Masthuggskajen | -900,300 | Finished palaces on a peninsula that is still bare ground | building sites |
 | Sahlgrenska | -329,2800 | The 18-floor slab is missing from the skyline | post-war |
 | Östra Hamngatan, Rosenlund, Kungsgatan | 34,-28; -602,698; -322,428 | Stone and metal fronts of the 1960s and 70s drawn as old plaster | post-war |
 | Lundbyleden | -200,-1916 | Better since #451; no bushes or outer guard rails | highways |
@@ -70,6 +81,6 @@ same photo are more reliable than any single value.
 | River and opera | -200,-640 | Water too rough and hardly mirrors anything; the opera was fixed in #406 | water, walls |
 
 ## Not covered yet
-The ferry terminals at Masthugget, the inside of Liseberg, Slottsskogen's zoo and hills, Kålltorp. Outside the map, so nobody needs photos of them:
+The ferry terminals at Masthugget, building sites at Gårda and Backaplan, the inside of Liseberg, Slottsskogen's zoo and hills, Kålltorp. Outside the map, so nobody needs photos of them:
 Frölunda, Flatås, Järnbrott, Backa, Kärra, Tuve, Björkekärr (the map is x -3970 to 3760, z -2540 to 4140). Photos so far are few, mostly
 publicity pictures (tidy, good weather, edited colours), so wear and litter are probably *under*-reported.
