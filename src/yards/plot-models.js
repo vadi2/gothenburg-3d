@@ -1,6 +1,7 @@
 // Shapes for the edges of villa plots: a picket fence and a low wall of split granite. Each piece is one metre long along z, so that
 // the feature can stretch it a little; colours are multiplied with that of the instance.
 import { model, box } from '../features/street-models.js';
+import { pieces, without } from './plot-look.js';
 
 const hash = (a, b) => { const v = Math.sin(a * 91.7 + b * 47.3) * 43758.5453; return v - Math.floor(v); };
 
@@ -13,12 +14,13 @@ export function picketFence(THREE) {
     g.computeVertexNormals();
     parts.push([g, ['#ffffff', '#f4f4f0', '#fafaf6'][i % 3]]);
   }
-  return model(THREE, parts);
+  for (const [g] of parts) without(g, ['-y']);
+  return pieces(THREE, model(THREE, parts), parts, (i) => -1 - i);
 }
 
 /** Three courses of rough stones, no two the same, with flat ones on top. */
 export function stoneWall(THREE) {
-  const parts = [[box(THREE, 0.26, 0.5, 0.96, 0, 0.17, 0), '#4c4a46']], tones = ['#a7a49d', '#8f8c86', '#b4aea4', '#99938c', '#a39a92'];
+  const parts = [[without(box(THREE, 0.26, 0.5, 0.96, 0, 0.17, 0), ['y', 'z']), '#4c4a46']], tones = ['#a5a5a3', '#8f8f8e', '#b0ada8', '#98958f', '#a49e98'];
   let y = -0.08;
   [[0.26, 3], [0.2, 4], [0.13, 2]].forEach(([h, many], row) => {
     let z = -0.5;
@@ -30,10 +32,10 @@ export function stoneWall(THREE) {
         p.setXYZ(k, p.getX(k) + 0.03 * (hash(key, 1) - 0.5), p.getY(k) + 0.02 * (hash(key, 2) - 0.5), p.getZ(k));
       }
       g.computeVertexNormals();
-      parts.push([g.translate(0, y + h / 2, z + len / 2), tones[Math.floor(hash(i + 3, row) * tones.length)]]);
+      parts.push([without(g, row === 2 ? ['-y'] : ['y']).translate(0, y + h / 2, z + len / 2), tones[Math.floor(hash(i + 3, row) * tones.length)]]);
       z += len;
     }
     y += h;
   });
-  return model(THREE, parts);
+  return pieces(THREE, model(THREE, parts), parts, (i) => i); // 0: the core
 }
