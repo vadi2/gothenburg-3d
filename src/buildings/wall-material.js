@@ -3,7 +3,7 @@ import { FACADE_PARS } from './facade-shader.js';
 import { STEPS } from './styles.js';
 
 // Photographed walls (core/materials.js). `kind` in facade() below is the place in this list.
-export const WALL_PHOTOS = ['brick-red', 'brick-yellow', 'plaster-smooth', 'plaster-rough', 'wood-panel', 'granite-blocks', 'concrete', 'granite-slabs', 'roof-tiles', 'paint-peeling'];
+export const WALL_PHOTOS = ['brick-red', 'brick-yellow', 'plaster-smooth', 'plaster-rough', 'wood-panel', 'granite-blocks', 'concrete', 'granite-slabs', 'roof-tiles', 'paint-peeling', 'brick-bare'];
 
 export function facadeMaterial(THREE, night, sky, cinematic, photo) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });

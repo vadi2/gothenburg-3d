@@ -1,10 +1,11 @@
 // Houses of 1980 to 2020: by the river and in Kvillebäcken, one by one or by the block, in the way of ../postwar.js. The ones with a shape of their own are models:
 // src/features/landmarks/hisingsbron.js. Read off a photo of July 2026 from the quay east of Kaj 16.
 import { LAMELLA, MODERN } from '../styles.js';
+import { settlePostwar } from '../postwar.js';
 
 const GREY = ['#565d62', '#5f6465', '#6a6c6b'], SEDUM = ['#5f5a48', '#5c6045', '#66614c'], GLASS_RAIL = '#b9c6ca';
 
-export const NEW_TOWN = {
+export const LOOKS = {
   steelBands: { style: MODERN, walls: ['#a3a7ab'], seed: 45, roof: 'flat', cap: '#8f9498' }, // bright steel between dark bands of windows
   darkBrick: { style: MODERN, walls: ['#5a3028'], brick: 1, seed: 140, roof: 'flat', cap: '#5c6064', board: 0.9 },
   // Kvillebäcken, 2010 to 2015 (docs/reference/suburbs.md): flat roofs, some planted, pale fronts with a dark one between, tops set back.
@@ -20,12 +21,12 @@ export const NEW_TOWN = {
 
 // Whole blocks: [west, south, east, north] in metres, the kinds of building, and the looks they take turns with.
 const TURNS = ['kvilleWhite', 'kvilleGrey', 'kvilleBrick', 'kvilleWhiteFlat', 'kvilleWhite', 'kvilleDark', 'kvilleGrey'];
-export const NEW_PLACES = [
+const PLACES = [
   { area: [-1352, 1500, -1040, 1850], kinds: ['apartments'], look: TURNS },
 ];
 
 // A point inside each house (metres east and north), its look, its height in metres.
-export const NEW_HOUSES = [
+const HOUSES = [
   [264, 818, 'steelBands', 20], // five floors
   [345, 855, 'darkBrick', 20],
   [-1186, 1533, 'glasshouse'],
@@ -37,3 +38,17 @@ export const NEW_HOUSES = [
   [-1066, 1598, 'kvilleTower'],
   [-1319, 1824, 'kvilleTower'],
 ];
+
+/** Sets look and height of the houses above, then the look of the blocks around them. Returns how many were found. */
+export function settle(buildings, chance) {
+  let found = settlePostwar(buildings, HOUSES);
+  for (const b of buildings) {
+    if (b.mh || b.look) continue;
+    const x = b.r[0][0] / 10, y = b.r[0][1] / 10;
+    const place = PLACES.find(({ area: [x0, y0, x1, y1], kinds }) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && kinds.includes(b.c));
+    if (!place) continue;
+    b.look = place.look[Math.floor(chance(b) * place.look.length)];
+    found++;
+  }
+  return found;
+}

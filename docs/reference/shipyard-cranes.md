@@ -1,0 +1,44 @@
+# Shipyard and harbour cranes
+
+Which cranes still stand in December 2026, and what they look like. Main source [inv]: Hans Hellman, *Hamn- och varvskranar i Västra Götalands län*,
+Västarvet report 2018:5, https://www.vastarvet.se/contentassets/b33cbcffb1f549e09276bf33f75283df/pdf-kranar/rapport-hamn--och-varvskranar-i-vastra-gotalands-lan-2018.pdf
+(also at slojdochbyggnadsvard.se). It counted twelve in Gothenburg, out of more than 220 around 1950. Its photos are reference only: copyright.
+
+## Standing
+| Crane | Place (game east, north) | Maker, year | Sizes | Source for "still there" |
+|---|---|---|---|---|
+| 10 | Stapelkajen, inner end of the pier (-801, 147) | Hensen, Rotterdam 1962, new jib 1974 | gauge 15 m, 90 t at 20 m, 25 t at 57 m, lifts 36 m | owner, May 2026 [own]; OpenStreetMap |
+| 11 | the same pier, outer end (-861, -30) | the same | the same | the same |
+| 42 | root of the pier in the dock bay (-995, -38) | Kampnagel, Hamburg 1954, portal rebuilt about 1961 | gauge 15 m, 19.5 m over the buffers, 40 t at 21 m, 6 t at 39 m, lifts 42.6 m | the same |
+| 47 | outer on that pier (-1028, -124) | Kone K4476, Finland 1974 | gauge 15 m, portal 12 m high, 93.8 m high with the jib up, 75 m with it out, 12 t at 63 m | the same |
+| Eriksberg gantry | over the old dry dock (-3440, -1092) | PHB, Cologne 1968-69; beam by NOHAB | beam 120 m long, 8 m high; span 107.85 m; 73 m clear; 1750 t | listed building since 2012 |
+
+[own] The owner's statement of 8 May 2026, quoted in full at
+https://www.helahisingen.se/alvstranden-utveckling-darfor-river-vi-annu-en-kran-i-goteborgs-hamn-oldsbergs-avtal-galler-inte-langre/ :
+it owns 10, 11, 24, 42 and 47, and is taking down 24. Nothing found says that another one went after that.
+
+## Gone: these must not be in the game (`tests/shipyard-cranes.mjs` checks the yard)
+- **24** (Landsverk, Landskrona 1947), Götaverken: taken down from 4 May 2026.
+  https://www.sjofartstidningen.se/kultur/haer-rivs-en-av-goeteborgs-aeldsta-kranar/317575
+- **43** (Kampnagel 1955), Hammarkajen: gone, for the new ferry stop at Lundbystrand [own article].
+- **50** (Götaverken 1917), Lundbyhamnen, and **89** (Götaverken 1925), Packhuskajen: both gone in the 2020s, 89 in early 2021 [own article].
+
+## Not confirmed for 2026, so not built
+- Gotenius yard on Ringön: two Kampnagel cranes, 1957 (gauge 7 m, 100 t) and 1960 (gauge 6 m, 200 t). Both in use in 2018, one freshly painted in 2019.
+- Blue Marine on Ringön: a crane of unknown make from Lindholmen, on concrete blocks, yellow framework, in use in 2018.
+  OpenStreetMap has one crane without a name on Ringön (100, 1069), drawn in July 2024.
+
+## Shapes and colours
+Seen [inv, photos of 2017-18, mostly under cloud]:
+- **10 and 11:** four box legs joined by a frame at about 10 m, above it a framework that narrows to the slewing ring at about 20 m. Blue machine house with
+  small windows. The jib is a smooth box girder, widest a little above its foot. From its head hangs a pointed framework; a tie runs from there back to a frame behind
+  the house, with the counterweight in a pair of drums. Legs brown-red; jib orange on 10, bleached to salmon on 11.
+- **42:** everything is open framework. Four legs lean in to the ring, crossed bars above the first level, lorries can pass below. House pale sea-green with rust, orange tower and jib.
+- **47:** long skirts over the bogies, an arch, then one square column up to about 35 m. Light blue house. The mast leans back and carries the counterweight; the jib and the tie are boxes,
+  only the outermost part is framework. Orange-red above, darker red below.
+- Paint is chalky and uneven: every bar has its own shade, with rust at joints and edges.
+- **Eriksberg gantry:** dark green until 1979, orange-red from 1992, faded to salmon by 2016. Repainted in 2021 in a strong red; a photo from the work shows new beside old,
+  about `#ee4440` beside `#dbaf9a` in full sun: https://www.gp.se/nyheter/goteborg/folj-med-upp-i-den-nymalade-eriksbergskranen.552e42a7-84cf-4e40-8c22-df3648dfb43f
+  It also shows one broad leg that narrows towards the ground at one end, and an A-shaped pair at the other.
+
+Assumed: heights not given above (measured in photos against the gauge), the directions the jibs point, the red lamps at the ends (`[bf L2]` shows them on cranes of this kind).
