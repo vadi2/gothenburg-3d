@@ -1,19 +1,17 @@
-// Inside and beside the moat: the synagogue, Hotel Eggers and Landshövdingeresidenset.
+// Inside and beside the moat: the synagogue and Hotel Eggers.
 // Plans follow the map outlines. From the map data as well: the hotel's mansard roof and pale front, the synagogue's hipped
-// roof and the residence's blue-grey roof. Heights, windows, towers and all details are interpretations.
+// roof. Heights, windows, towers and all details are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
 const SAND = plaster('#dbc79c'), SAND_TRIM = plaster('#efe4c8'), SLATE = paint('#565c60', 'slate'), DOME = metal('#7fae9b');
 const PEACH = plaster('#e6ccae'), PEACH_LOW = stone('#cdb99d'), CREAM = plaster('#f4ead8'), MANSARD = metal('#50565a'), COURT = plaster('#d8c8b0');
-const ROYAL = plaster('#e6dbbd'), ROYAL_LOW = stone('#cdc4ae'), ROYAL_TRIM = plaster('#f2ecdb'), BLUE_TIN = metal('#6c8087');
 const OAK = paint('#4d3522', 'wood'), IRON = paint('#25282a', 0);
 
 export default [
   { name: 'Göteborgs synagoga', at: [324.7, 177.2], origin: [324.7, 177.2], heading: -22.1, door: [17, 0], hall: true, build: synagogue },
   { name: 'Hotel Eggers', at: [306, -98], origin: [319.6, -98.2], heading: 23.5, door: [0, 15.5], build: eggers },
-  { name: 'Landshövdingeresidenset', at: [-402, 144.7], origin: [-406.8, 162.1], heading: -15.5, door: [-1.65, -27.5], build: residence },
 ];
 
 const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
@@ -87,41 +85,4 @@ function eggers(p, f, drop) {
   f.tri(MANSARD, T[0], T[1], K[1], up); f.tri(MANSARD, T[1], T[2], K[1], up); f.quad(MANSARD, T[2], T[3], K[2], K[1], up); f.quad(MANSARD, T[3], T[4], K[3], K[2], up); f.quad(MANSARD, T[4], T[5], K[0], K[3], up); f.quad(MANSARD, T[5], T[0], K[1], K[0], up);
   f.walls(court, -drop, TOP, COURT, true);
   for (const e of edges(court)) { const q = { a: e.b, b: e.a, n: [-e.n[0], -e.n[1]], len: e.len }; for (const y of [1.6, 5.9, 9.6, 12.7, 16.4]) f.row(q, Math.round(e.len / 3), y, 1.1, 1.8, { ...w, sill: 0 }); }
-}
-
-/** Landshövdingeresidenset: a palace from the 1650s behind a 19th-century front of plaster, facing Stora Hamnkanalen from its slope. */
-function residence(p, f, drop) {
-  const X = -1.65, EAVE = 16.4, w = { frame: ROYAL_TRIM, fw: 0.2, bars: [1, 2], sill: 0.2, lit: 0.5 }, main = rect(-32.8, 29.5, -26, -10.9);
-  const dress = (r, eave, low = true) => {
-    f.band(r, -drop, 0.9, 0.2, C.granite); f.walls(r, 0.9, 4.9, low ? ROYAL_LOW : ROYAL); f.band(r, 4.9, 5.25, 0.22, ROYAL_TRIM); f.walls(r, 5.25, eave, ROYAL);
-    f.band(r, eave - 0.95, eave - 0.75, 0.12, ROYAL_TRIM); f.band(r, eave - 0.45, eave, 0.6, ROYAL_TRIM);
-  };
-  dress(main, EAVE); f.hip(-32.8, 29.5, -26, -10.9, EAVE, 21.4, BLUE_TIN, { over: 0.6, end: 7 });
-  const [front, east, rear, west] = edges(main), R = rect(X - 8, X + 8, -26.7, -20), mid = edges(R)[0];
-  for (let y = 1.5; y < 4.8; y += 0.66) { f.band(main, y, y + 0.06, 0.03, ROYAL); }
-  /** Ground floor, tall main floor with gables over the windows, upper floor, low attic windows. */
-  const storeys = (e, n, o = {}) => {
-    if (!o.high) f.row(e, n, 1.3, 1.45, 2.7, { ...w, arch: 0.35, bars: [1, 2], skip: o.skip });
-    f.row(e, n, 6.2, 1.4, 3, { ...w, bars: [1, 3], at: (i) => (i % 2 ? { hood: 0.26 } : { pediment: 0.5 }), skip: o.skipMain }); f.row(e, n, 11.2, 1.3, 2.3, w); f.row(e, n, 14.35, 1.15, 0.95, { ...w, bars: [1, 0], sill: 0 });
-  };
-  const wing = (front.len - 16) / 2; storeys(span(front, 0.4, wing - 0.4), 7); storeys(span(front, wing + 16.4, front.len - 0.4), 7);
-  for (const t of [0.45, wing - 0.5]) f.drains(front, t, -drop, EAVE - 0.95, { out: 0.23 });
-  storeys(east, 4, { high: true }); storeys(west, 4); storeys(span(rear, 7.4, 19), 3, { high: true }); storeys(span(rear, 19.2, 47.5), 8, { high: true });
-  // Middle part: five bays between tall pilasters, a balcony, a pediment.
-  f.band(R, -drop, 0.9, 0.2, C.granite); f.walls(R, 0.9, 4.9, ROYAL_LOW); f.band(R, 4.9, 5.25, 0.22, ROYAL_TRIM); f.walls(R, 5.25, EAVE, ROYAL); f.band(R, EAVE - 0.95, EAVE - 0.75, 0.12, ROYAL_TRIM); f.band(R, EAVE - 0.45, EAVE, 0.6, ROYAL_TRIM);
-  storeys(mid, 5, { skip: (i) => i === 2 }); for (let i = 0; i <= 5; i++) f.pilaster(mid, Math.min(Math.max(3.2 * i, 0.45), 15.55), 5.25, 14, 0.62, 0.22, ROYAL_TRIM);
-  f.pediment(X, -26.7, 0, -1, 16, EAVE, 3.2, 8, ROYAL, ROYAL_TRIM, BLUE_TIN, 0.6);
-  f.window(X, -26.7, 0, -1, 0.35, 2.3, 3.9, { proud: 0.17, arch: true, glass: OAK, frame: ROYAL_TRIM, fw: 0.3, out: 0.25, bars: [1, 1], bar: paint('#6d4c31', 'wood') });
-  for (const u of [-2.4, -1.6, 1.6, 2.4]) { f.block(X + u, -26.7, 0, -1, 0.32, 4.2, 4.82, 1, ROYAL_TRIM); f.block(X + u, -26.7, 0, -1, 0.26, 3.75, 4.2, 0.55, ROYAL_TRIM); }
-  p.box(5.8, 0.38, 1.5, ROYAL_TRIM, X, 5.01, -27.45);
-  for (const [a, b] of [[[2.7, -28.05], [-2.7, -28.05]], [[2.7, -26.9], [2.7, -28.05]], [[-2.7, -28.05], [-2.7, -26.9]]]) f.balustrade([X + a[0], a[1]], [X + b[0], b[1]], 5.2, ROYAL_TRIM);
-  // Wings up the slope, their lower floors lost in the hill.
-  const W = rect(-33, -18.2, -11.2, 13.5), E = rect(10.4, 22.2, -11.2, 18.5), Q = rect(19.4, 29.2, 11.6, 27), N = rect(10.4, 14.1, 18.4, 24.2);
-  const plain = (r, eave, ridge, end) => { f.walls(r, -drop, eave, ROYAL); f.band(r, eave - 0.45, eave, 0.45, ROYAL_TRIM); f.hip(r[0][0], r[1][0], r[0][1], r[2][1], eave, ridge, BLUE_TIN, { over: 0.45, end }); };
-  plain(W, 15.6, 20.2, 6); plain(E, 15.6, 19.6, 5); plain(Q, 17.4, 20.8, 4.5); f.walls(N, -drop, 15.6, ROYAL); f.quad(BLUE_TIN, ...p.grow(N, 0.3).map(([x, z]) => [x, 15.6, z]), [0, 1, 0]);
-  const upper = (e, n) => { for (const y of [6.8, 11.3]) f.row(e, n, y, 1.25, 2.3, w); };
-  const [, we, ws, ww] = edges(W), [, ee, , ew] = edges(E), [, qe, qs, qw] = edges(Q);
-  f.band(W, 5.9, 6.15, 0.12, ROYAL_TRIM); f.row(ww, 7, 3.3, 1.2, 1.6, { ...w, bars: [1, 1], skip: (i) => bay(ww, 7, i)[1] > -3 }); // the hill covers the rest
-  upper(we, 7); upper(ws, 4); upper(ww, 7); upper(span(ee, 0.5, 22), 6); upper(span(ew, 7.6, 29), 6); for (const [e, n] of [[qe, 4], [qs, 3], [qw, 2]]) f.row(e, n, 14, 1.2, 1.9, w);
-  for (const [x, z, y] of [[-24, -18.5, 24], [-12, -18.5, 24], [9, -18.5, 24], [21, -18.5, 24], [-25.6, 2, 22.6], [16.3, 4, 22]]) f.chimney(x, z, 18, y, 1.8, 0.9, ROYAL_LOW);
 }
