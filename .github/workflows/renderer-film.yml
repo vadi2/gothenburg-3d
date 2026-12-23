@@ -38,7 +38,7 @@ jobs:
         id: assets
         with:
           path: renderer/assets
-          key: renderer-assets-${{ hashFiles('renderer/tools/fetch-assets.py', 'renderer/tools/people.mjs', 'renderer/tools/people-textures.py', 'renderer/tools/fetch-people.sh') }}
+          key: renderer-assets-${{ hashFiles('renderer/tools/fetch-assets.py', 'renderer/tools/people.mjs', 'renderer/tools/winter.mjs', 'renderer/tools/people-textures.py', 'renderer/tools/fetch-people.sh') }}
       - name: Install tools
         run: |
           sudo apt-get update

@@ -14,7 +14,7 @@
 |---|---|
 | `tools/export.mjs` | takes a place out of the running game: raw meshes, instances, trees |
 | `tools/compile.cpp`, `facade.h`, `tree.h` | dump to `.gscn`: real windows, sills, cornices, grown trees, named materials |
-| `tools/people.mjs`, `people.h`, `fetch-people.sh` | Rocketbox people: 4 poses and 16 steps of a walk each |
+| `tools/people.mjs`, `winter.mjs`, `people.h`, `fetch-people.sh` | Rocketbox people: 4 poses and 16 steps of a walk each; `winter.mjs` sews coats, collars, scarves and hats around them for every pose |
 | `tools/garland.h` | garlands with lit hearts across a street, from a line `garland` in `shots/*-street.txt` |
 | `tools/place.py`, `shots/*-street.txt` | who and what stands where, written along a street, turned into `--extras` for `gbg-compile` |
 | `src/sparks.*` | fairy lights: points drawn exactly after tracing, since rays would hit them only now and then and flicker |
