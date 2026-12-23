@@ -353,6 +353,7 @@ function createCity(ctx) {
     if (path?.bridge) return { surface: 'deck', kerbed: false };
     if (path?.cls === 'pedestrian' || path?.cls === 'steps') return { surface: 'sett', kerbed: false };
     const park = within(green, x, z);
+    if (path?.made !== undefined) return { surface: ['gravel', 'paving', 'paving', 'asphalt'][path.made], kerbed: false };
     if (path) return { surface: GRAVEL.has(path.cls) || park ? 'gravel' : 'paving', kerbed: false };
     if (park) return { surface: 'grass', kerbed: false };
     return { surface: within(plaza, x, z) ? 'sett' : 'asphalt', kerbed: false };

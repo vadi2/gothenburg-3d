@@ -43,13 +43,13 @@ export default {
             // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
             for (const run of splitRuns(line, squares)) {
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
-              else later.push(() => paths.push(footpath(ctx, run.xz, w, top)));
+              else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s); paths.push(p); seg.made = p.kind; });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, width: w, y: top, color, tips: s.e });
           } else if (setts) paths.push({ xz: line, width: w, y: isPath ? top : top - 0.004, colors: laid(line, squares, plaza, STONE_RED[setts]) }); // where it meets asphalt, that lies on top
           else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
-          else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null)));
+          else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null, s)));
           else if (DRIVEWAYS.has(s.c) && !s.br) {
             if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
             roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
@@ -57,6 +57,7 @@ export default {
           else roads.push({ xz: line, width: w, y: top, color, tips: s.e });
         }
         // no: closed to cars, see pipeline/street_access.py. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
+        // made: once known, what a footpath is made of (kind in core/ribbons.js).
         const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, no: s.no, top, drawn: lines };
         ctx.addRoad(seg);
         if (s.br) bridges.push(seg);
@@ -111,12 +112,16 @@ function laid(xz, squares, color, red = color.r) {
   });
 }
 
-/** A footpath: slabs between houses, gravel over grass, treads on steps. Or a driveway, over a yard or over grass. */
-function footpath(ctx, line, width, y, kind = null) {
+/**
+ * A footpath: of what the map says (s.s, see pipeline/path_surfaces.py). Where it says nothing: slabs between houses, treads on steps,
+ * and over grass asphalt if people have laid it, gravel if they have only walked it. Or a driveway, over a yard or over grass.
+ */
+function footpath(ctx, line, width, y, kind = null, s = null) {
   const xz = kind === 2 ? line : rounded(line), n = xz.length / 2 - 1, m = 2 * (n >> 1), colors = [];
-  kind ??= ctx.terrain?.pavedAt((xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : 0;
+  if (s?.s > 1) kind ??= s.s === 2 ? 1 : 0;
+  kind ??= ctx.terrain?.pavedAt((xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : s && (s.s === 1 || s.c === 'footway') ? 3 : 0;
   for (let i = 0; i < 2 * n; i += 2) colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, kind));
-  return { xz, width, y, colors };
+  return { xz, width, y, colors, kind };
 }
 
 /** A drive that stops just short of a house goes on to its wall. ends: the loose ones, 1 the first, 2 the last, 3 both. */
