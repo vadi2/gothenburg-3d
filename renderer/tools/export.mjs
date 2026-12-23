@@ -152,6 +152,11 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
   const heads = ctx.lampHeads ?? new Float32Array(), dirs = ctx.lampDirs ?? new Float32Array(), lit = [];
   for (let i = 0; i < dirs.length; i++) if (Math.hypot(heads[i * 3] - x, heads[i * 3 + 2] - z) < radius) lit.push(heads[i * 3], heads[i * 3 + 1], heads[i * 3 + 2], dirs[i]);
   const lamps = { count: lit.length / 4, at: await send(new Float32Array(lit)) };
+  // Tables of the outdoor cafés and the middles of their chairs, [x, z] each.
+  const tables = (ctx.cafeTables?.items ?? []).filter((t) => Math.hypot(t.x - x, t.z - z) < 330).map((t) => {
+    const nx = Math.sin(t.rot), nz = Math.cos(t.rot), C = ctx.cafeTables.chair, own = t.seats?.map(([a, b]) => [-a, -b]) ?? [[-C, 0], [C, 0], ...(t.third ? [[0, C]] : [])];
+    return { x: t.x, y: t.y, z: t.z, terrace: !!t.seats, roofed: !!t.roofed, seats: own.map(([a, b]) => [t.x + nz * a + nx * b, t.z - nx * a + nz * b]) };
+  });
   // Drawings that a mesh shows through its texture coordinates.
   const atlases = [];
   for (const [name, want] of [['shop-fronts', (e) => e.isMesh && e.material.name === 'shopfronts'], ['shop-rooms', (e) => e.isMesh && e.geometry.attributes.room]]) {
@@ -165,7 +170,7 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
   }
   const groundAt = await send(ground);
   await flush();
-  return { x, z, radius, bytes: at, geometries: [...geometries.values()], meshes, skipped, trees, ground: { n, step: 4, at: groundAt }, lamps, atlases };
+  return { x, z, radius, bytes: at, geometries: [...geometries.values()], meshes, skipped, trees, ground: { n, step: 4, at: groundAt }, lamps, tables, atlases };
 }, { x, z, radius, sinkPort });
 await browser.close(); sink.close(); site.kill();
 await new Promise((ok) => bin.end(ok));
