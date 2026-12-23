@@ -53,6 +53,10 @@ def rings(poly):
     return [dm(ext)] + [dm(list(r.coords)[:-1]) for r in poly.interiors if len(r.coords) > 3]
 
 
+# The low wooden pier at Röda Sten where people fish, which the map lacks; length and place are guessed from a photo. dm, x and y.
+FISHING_PIER = [{"t": "road", "c": "path", "p": p} for p in ([-39317, -20022, -39474, -19732], [-39536, -19765, -39474, -19732, -39412, -19699])]
+
+
 def rough_shore(area):
     """At Röda Sten only the ground round the art hall is paved: west of it lies gravel down to a shore of rough stones."""
     if area["c"] != "plaza":
@@ -284,7 +288,7 @@ def main(raw, out):
 
     # ---------------- roads, paths, rail
     segs = roads(raw, blds)
-    write(out / "roads.json", {"segments": segs})
+    write(out / "roads.json", {"segments": segs + FISHING_PIER})
 
     # ---------------- water + land use (parks, grass, plazas...)
     water = []

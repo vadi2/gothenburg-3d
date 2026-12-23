@@ -1,7 +1,7 @@
 // Pedestrians stand on what is drawn under them: pavement slabs, paths, streets, squares. The people feature finds the
 // slabs in the meshes of street-details, so a change there can leave everybody ankle-deep in the pavement without any
 // error. Steps the game itself in two places, then measures from each pair of feet to the ground that is drawn.
-// Also: nobody sits or stands inside a heap of others, as when something without a place puts people at the origin.
+// Also: some push a pram, whose wheels stand on the ground too. And nobody sits or stands inside a heap of others, as when something without a place puts people at the origin.
 // Build first (npm run build). Usage: node tests/people-feet.mjs [outDir]. Writes people-feet-report.json.
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -55,10 +55,18 @@ try {
       // Not the light from shop windows, which lies over the street and is hidden by day.
       ctx.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && !o.material.transparent && !/people|water|building|sky/.test(o.name)) ground.push(o); });
       ray.far = 1.5;
-      let people = 0, slabs = 0;
-      const wrong = [];
+      let people = 0, slabs = 0, prams = 0, near = 0;
+      const wrong = [], floating = [];
       for (let moment = 0; moment < 4; moment++) { // 5 s apart: the result should not hang on who happens to walk by
       if (moment) for (let i = 0; i < 150; i++) ctx._update(1 / 30);
+        prams = Math.max(prams, ctx.stats.prams);
+        for (const p of ctx.pramSpots) {
+          if (Math.hypot(p.x - cam.x, p.z - cam.z) > 35) continue;
+          ray.set(new THREE.Vector3(p.x, p.y + 0.6, p.z), down);
+          const hit = ray.intersectObjects(ground, false)[0];
+          if (hit) near++;
+          if (hit && Math.abs(hit.point.y - p.y) > OFF * 2) floating.push([Math.round(p.x), Math.round(p.z), +(hit.point.y - p.y).toFixed(2)]); // it may be halfway over a kerb
+        }
         for (const layer of layers) {
           const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array, pose = m.geometry.attributes.aAnim.array;
           for (let i = 0; i < m.count; i++) {
@@ -74,7 +82,7 @@ try {
           }
         }
       }
-      return { people, slabs, wrong };
+      return { people, slabs, wrong, prams, near, floating };
     }, { x, z, OFF }) });
   }
   const heap = await page.evaluate(async ([x, z]) => {
@@ -95,10 +103,13 @@ try {
     if (p.people < ENOUGH) failures.push(`${p.name}: only ${p.people} people to measure`);
     if (p.wrong.length > p.people * MAX_SHARE) failures.push(`${p.name}: ${p.wrong.length} of ${p.people} people do not stand on the ground: [x, z, ground above feet (m)] ${JSON.stringify(p.wrong.slice(0, 8))}`);
   }
+  if (!places[0].prams) failures.push(`${places[0].name}: nobody pushes a pram`);
+  const floating = places.flatMap((p) => p.floating);
+  if (floating.length) failures.push(`prams off the ground: [x, z, ground above wheels (m)] ${JSON.stringify(floating.slice(0, 8))}`);
   if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
   writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, failures }, null, 1));
-  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground`).join('\n') + `\nGustaf Adolfs torg: at most ${heap[1]} in one square metre`);
+  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams, ${p.near} measured`).join('\n') + `\nGustaf Adolfs torg: at most ${heap[1]} in one square metre`);
   for (const f of failures) console.error(f);
   if (failures.length) exit = 1;
 } catch (e) {
