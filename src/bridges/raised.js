@@ -245,12 +245,16 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
     }
   }
   const streets = (x, z) => pieces.get(Math.floor(x / CELL) * 10007 + Math.floor(z / CELL)) ?? [];
-  // A street with tram tracks in it stays down with its tracks.
+  // A street with tram tracks in it stays down with its tracks; a bridge across tracks does not.
+  const passesOver = (n, e) => n.links.some((q) => q[3]) && n.links.every(([m]) => {
+    const x = m.x - n.x, z = m.z - n.z, ex = e.bx - e.ax, ez = e.bz - e.az;
+    return Math.abs(x * ex + z * ez) < 0.9 * Math.hypot(x, z) * Math.hypot(ex, ez);
+  });
   const tracks = new Map();
   if (on === DRIVE) for (const [c, l] of pieces) { const t = l.filter((e) => e.s.t === 'rail' && !e.s.br && !(e.s.lv < 0)); if (t.length) tracks.set(c, t); }
   if (tracks.size) for (const n of nodes.values()) if (!n.street) {
     const near = tracks.get(Math.floor(n.x / CELL) * 10007 + Math.floor(n.z / CELL));
-    if (near) n.street = near.some((e) => distSqToSegment(n.x, n.z, e.ax, e.az, e.bx, e.bz) < 9);
+    if (near) n.street = near.some((e) => distSqToSegment(n.x, n.z, e.ax, e.az, e.bx, e.bz) < 9 && !passesOver(n, e));
   }
 
   // Rails stay down where they cross a street on the level or run in it; streets stay down below raised rails. Right
