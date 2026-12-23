@@ -180,6 +180,14 @@ try {
         return Math.max(0, Math.round((y - ctx.groundAt(x, z)) * 10) / 10);
       });
     });
+    // Drives are drawn up to the house, but the road that riders follow ends in front of its wall.
+    below.walled = await street.evaluate(async () => {
+      const { ctx } = window.__game, { segments } = await ctx.load('roads'), DRIVES = ['service', 'track', 'unknown'], drives = new Set();
+      for (const s of segments) if (s.t === 'road' && s.e && !s.br && !s.tu && DRIVES.includes(s.c)) ctx.nearestRoad(s.p[0] / 10, -s.p[1] / 10, 4, (q) => { if (DRIVES.includes(q.cls) && !q.bridge) drives.add(q); return false; });
+      let walled = 0;
+      for (const { xz } of drives) for (const i of [0, xz.length - 2]) if (ctx.blockedAt(xz[i], xz[i + 1])?.kind === 'building') walled++;
+      return [walled, drives.size];
+    });
     // Footbridges end on the ground or at another deck of about their height, not in the air above the street they lead to.
     // The ten left are mostly gangways for the ferries and walkways between buildings.
     below.loose = await street.evaluate(() => {
@@ -510,6 +518,7 @@ try {
     const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
     check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20°`);
     check('road bridges pass over the rails below', below.over.every((y) => y > 5.5), `${below.over.join(', ')} m up`);
+    check('drives end in front of the house, not in its wall', below.walled[1] > 1000 && below.walled[0] === 0, `${below.walled[0]} of ${below.walled[1]} drives end in a wall`);
     check('footbridges do not end in the air', below.loose.length <= 10, `${below.loose.length}: ${below.loose.join(' ')}`);
     check('ramps and stairs lead up to Hisingsbron, a footbridge and Sankt Sigfridsgatan, and down again', below.ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
     check('Älvsborgsbron carries you high over the river', below.high.every((r) => r.metres > r.of - 10 && r.top > 40 && r.steep < 0.15), JSON.stringify(below.high));
