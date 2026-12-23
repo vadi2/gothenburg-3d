@@ -6,7 +6,7 @@ import { flatNormals, flatToXZArray, pointInRing } from './geo.js';
 export const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
   yellow: '#b8a37c', yellowDark: '#94805d', roofing: '#6f726e',
-  brick: '#865145', brickDark: '#6d4339', tile: '#a8604a', copper: '#7fb8a2', ochre: '#e2cc88', trim: '#f1e8d0',
+  brick: '#75574c', brickDark: '#5f483f', tile: '#a8604a', copper: '#7fb8a2', ochre: '#d3c199', trim: '#f1e8d0',
   bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#3f6f7c', spray: '#dfeaee', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
 };
 
@@ -51,6 +51,8 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     return ring;
   };
 
+  const footings = []; // world corners [x,z] x 4 of each flight of steps, see noGrass()
+
   /** Place one site. `ring` = flat world [x,z,...] outline used to find the ground level: its mean, or `level(mean, max)`. */
   const site = (name, x, z, rot, ring, build, level = (mean) => mean) => {
     let min = Infinity, max = -Infinity, sum = 0;
@@ -74,6 +76,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
         const turned = new THREE.Matrix4().makeBasis(new THREE.Vector3(nx, 0, nz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-nz, 0, nx));
         parts.add(new THREE.ExtrudeGeometry(new THREE.Shape([...above, ...below]), { depth: w, bevelEnabled: false }), C.granite, turned.setPosition(sx + nz * w / 2, 0, sz - nx * w / 2));
       }
+      if (above.length) footings.push([[-0.2, -1], [d + 0.5, -1], [d + 0.5, 1], [-0.2, 1]].map(([q, o]) => { const u = o * (w / 2 + 0.35); return world(sx + nx * q + nz * u, sz + nz * q - nx * u); }));
       if (top - y < 0.3) return;
       for (const o of [-w / 2 + 0.12, w / 2 - 0.12]) { // handrails
         const at = (q, h) => [sx + nx * q + nz * o, h, sz + nz * q - nx * o], a = at(landing, top + 0.95), b = at(d, y + RISE + 0.95);
@@ -104,6 +107,18 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     group.add(m);
     return m;
   };
+  /** Call after the last site: a sheet over all steps that only terrain-grass.js sees (layer 2), so no blades grow through them. */
+  const noGrass = () => {
+    const pos = footings.flatMap((c) => [0, 2, 1, 0, 3, 2].flatMap((i) => [c[i][0], ctx.heightAt(...c[i]) + 0.4, c[i][1]]));
+    const sheet = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)), new THREE.MeshBasicMaterial({ color: '#77736c', side: THREE.DoubleSide }));
+    sheet.name = 'landmark-steps';
+    sheet.layers.set(2);
+    sheet.userData.noTile = true;
+    const last = new THREE.Group(); // over the parks
+    last.renderOrder = 2.6;
+    last.add(sheet);
+    ctx.scene.add(last);
+  };
   /** Convex collider around a world point. */
   const circle = (x, z, r, n = 12) => {
     const out = new Float64Array(n * 2);
@@ -112,7 +127,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   };
   const solid = (x, z, r, n) => { const c = circle(x, z, r, n); ctx.addCollider(c, 'landmark'); return c; };
 
-  return { kit, mat, group, replace, site, circle, solid };
+  return { kit, mat, group, replace, site, circle, solid, noGrass };
 }
 
 /** Procedural masonry and roofing. Patterns fade out before they get smaller than a pixel.
@@ -214,8 +229,8 @@ vec3 surface(vec3 c) {
   }
   if (k == 1) { // hard-burnt bricks: some courses hold many, others hardly any; from afar only the average is left
     float row = floor(p.y / 0.1), burnt = sHash(vec2(floor(p.x / 0.3 + mod(row, 2.0) * 0.5) + 13.0, row + 37.0)), share = 0.62 * sNoise(p * vec2(0.4, 0.6) + 20.0) * (0.3 + sNoise(p * vec2(1.5, 3.2) + 5.0));
-    float dark = mix(step(burnt, share), share * 1.25, smoothstep(0.2, 0.7, max(px.y / 0.1, px.x / 0.3)));
-    c *= mix(vec3(1.05, 1.01, 0.98), vec3(0.74, 0.7, 0.74), dark);
+    float dark = mix(smoothstep(-0.12, 0.2, share - burnt), share * 1.25, smoothstep(0.12, 0.5, max(px.y / 0.1, px.x / 0.3)));
+    c *= mix(vec3(1.04, 1.01, 0.98), vec3(0.76, 0.74, 0.78), dark);
     return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.22, c * 0.8 + 0.09, px);
   }
   if (k == 2) return sBlocks(c * (0.94 + 0.12 * sNoise(p * 6.0)), p, vec2(1.05, 0.48), 0.035, 0.3, c * 0.5, px);
@@ -233,7 +248,14 @@ vec3 surface(vec3 c) {
     return c * (1.0 + 0.1 * (sNoise(p * 16.0) - 0.5) * (1.0 - smoothstep(0.02, 0.07, max(px.x, px.y))));
   }
   if (k == 7) return c * (1.0 - 0.4 * sLine(p.x, 0.22, 0.03, px.x));
-  if (k == 8 || k == 16) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
+  if (k == 16) { // old bronze: brown where it is sheltered, pale green on what faces the sky and where the rain runs down
+    float bend = 1.6 * sNoise(vec2(vSpot.x - vSpot.z, vSpot.y) * 2.3 + 60.0);
+    float cloud = 0.6 * sNoise(vSpot.xy * 1.7 + vSpot.z + 60.0) + 0.4 * sNoise(vSpot.zy * 4.6 + vSpot.x + 60.0);
+    float run = 0.6 * sNoise(vec2((vSpot.x + vSpot.z) * 13.0 + bend + 60.0, vSpot.y * 1.1 + 3.0)) + 0.4 * sNoise(vec2((vSpot.x - vSpot.z) * 29.0 + bend + 90.0, vSpot.y * 2.4));
+    float green = clamp(0.25 + 0.75 * smoothstep(0.32, 0.62, 0.78 * cloud + 0.22 * run) + 0.4 * (1.0 - smoothstep(0.3, 0.6, vWall)), 0.0, 1.0);
+    return mix(c * vec3(0.72, 0.54, 0.54), mix(c, vec3(dot(c, vec3(0.4))), 0.3) * (1.0 + 0.16 * smoothstep(0.5, 0.75, run)), green);
+  }
+  if (k == 8) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
   if (k == 19) { // stone floors: slabs in rows of two widths, each its own shade, some long since replaced; plain on the edges
     c *= 0.93 + 0.14 * sNoise(p * 3.0 + 7.0);
     if (vWall > 0.1) return c;

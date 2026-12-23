@@ -31,6 +31,7 @@ const PALETTE = {
   [PLAIN]: ['#8f3a2d', '#8d8375', '#a49a88', '#6f7468', '#b5ab97'],
 };
 const BRICK = ['#9c6a57', '#8c5b4b', '#ab7a60', '#c4a673', '#cbb184', '#84574b']; // red and Gothenburg-yellow brick
+const ENTRANCES = 5; // a post-war block has a stairwell every so many bays, see the shader
 const BALCONY = ['#d8d4c8', '#c9b98e', '#8fa3a0', '#b7a48c', '#7f8f9c', '#a8553f'];
 const TILE_ROOF = ['#84452f', '#773c2a', '#6b3828', '#5a352c', '#403c3a'];
 const METAL_ROOF = ['#4a4d50', '#3f4346', '#5b5f61', '#7a4438', '#84a794'];
@@ -313,6 +314,8 @@ export const extruder = {
         // OSM colours are often pure primaries; pull them towards something a painter would mix.
         col.set(b.fc).getHSL(hsl, SRGB);
         const lemon = hsl.h > 0.12 && hsl.h < 0.2; // pure yellow -> ochre
+        // "blue" on the map is a dusty blue-grey on a wall; toned down in place it would turn violet.
+        if (hsl.h > 0.5 && hsl.h < 0.78 && hsl.s > 0.25) { hsl.h = 0.57; hsl.s = 0.2; hsl.l = Math.min(0.75, Math.max(0.52, hsl.l)); }
         col.setHSL(lemon ? 0.115 : hsl.h, Math.min(hsl.s, 0.42), Math.min(0.82, Math.max(0.3, hsl.l * (hsl.s > 0.8 && hsl.l < 0.55 ? 0.75 : 1) + (lemon ? 0.2 : 0))), SRGB);
       } else {
         const p = style === STONE ? 0.3 : style === LAMELLA ? 0.55 : style === INDUSTRY ? 0.3 : 0;
@@ -370,6 +373,7 @@ export const extruder = {
       // Offices: bays as the shader draws them, and an entrance as wide as `span` bays on the front and the back.
       const narrow = seed / 255 < 0.45, wide = !narrow && seed / 255 < 0.75, span = wide ? 1 : 3;
       const bay = mh ? 0 : office ? (narrow ? 1.6 : wide ? 2.7 : 1.35) : BAY[style];
+      const sunny = balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 ? outer : null);
       const fronts = office ? houseDoors(outer, ground[0], base, bay, j) : small;
       for (let ri = 0; ri < rings.length; ri++) {
         const r = rings[ri], g = ground[ri], n = r.length;
@@ -402,12 +406,14 @@ export const extruder = {
           for (const o of gates) o.push(Math.max(bottom, Math.min(yE, Math.min(...[o[0], o[1]].map((s) => ctx.heightAt(ax + dx * s, -ay - dy * s))) + passageHeight(o[2], h) - 0.15)));
           const blanks = gates.length && bays ? blankBays(gates, bays, L, base, eaves, floors, style) : NO_GATES;
           let door = !bays || (fronts && (ri || !fronts.includes(i))) || (office && bays < span + 2) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
+          if (door && !ri && sunny.backs && sunny.sides.includes(i)) door = 0; // the entrances are on the other side
           if (door && blanks.length) door = freeBay(door - 1, blanks, bays, office ? (span - 1) / 2 : 0, g[i / 2] - base, g[k / 2] - base) + 1;
           if (door && office) {
             door = Math.min(Math.max(door, 2), bays - 1, 62);
             const m = (door - 0.5) / bays, w = (L / bays) * span * 0.5, ch = Math.min(2.72, (eaves / floors) * 0.92 + 0.09);
             canopies.push(ax + dx * m, base + ch, -ay - dy * m, dx / L, dy / L, w + 0.25, 0, 1, 0.055, 0.06, 0.065);
           }
+          if (door && !ri) sunny.doors[i] = door;
           if (door && style !== INDUSTRY) {
             const m = (door - 0.5) / bays, rise = base - (g[i / 2] + (g[k / 2] - g[i / 2]) * m);
             if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
@@ -422,6 +428,13 @@ export const extruder = {
             let up = 0;
             for (const m of [0.25, 0.5, 0.75]) up = Math.max(up, d0 + (d1 - d0) * m - base + ctx.heightAt(ax + dx * m, -ay - dy * m));
             d0 -= up; d1 -= up;
+          }
+          if (door && style === LAMELLA && L > 14 && floors > 2 && !mh) {
+            // The other entrances of a long block, the same ones as in the shader: steps up to those above the ground.
+            for (let b = (door - 1) % ENTRANCES; b < bays - 1; b += ENTRANCES) {
+              const m = (b + 0.5) / bays, rise = d0 + (d1 - d0) * m;
+              if (b > 0 && b !== door - 1 && rise > 0.12 && rise < 0.66) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
+            }
           }
           const deep = (s) => t.setDepth(mh ? 0 : d0 + (d1 - d0) * s);
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
@@ -454,21 +467,20 @@ export const extruder = {
       }
 
       // ---- balconies: stacks of them along the sunny long side of post-war blocks
-      if (style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72) {
-        const r = outer, n = r.length;
-        let best = 0;
-        for (let i = 0; i < n; i += 2) { const k = (i + 2) % n; best = Math.max(best, Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1])); }
-        const fh = eaves / floors, every = j < 0.5 ? 3 : 4;
-        if (best > 14) for (let i = 0; i < n; i += 2) {
-          const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]);
-          if (L < best * 0.8) continue;
+      if (sunny.sides.length) {
+        const r = outer, n = r.length, fh = eaves / floors, every = j < 0.5 ? 3 : 4;
+        col.set(BALCONY[Math.floor(j3 * BALCONY.length)]);
+        for (const i of sunny.sides) {
+          const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), door = sunny.doors[i];
           const dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L, bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
-          if (dy * 0.6 - dx * 0.8 > 0) continue; // the wall faces north-east; balconies want sun
-          col.set(BALCONY[Math.floor(j3 * BALCONY.length)]);
           for (let b = 1; b < bays - 1; b += every) {
-            const u = (b + 0.5) * bw;
-            stacks.push(r[i] + dx * u, base + fh, -r[i + 1] - dy * u, dx, dy, Math.min(1.45, bw * 0.46), fh, floors - 1, col.r, col.g, col.b);
-            balconies += floors - 1;
+            if (door && (b - door + 1) % ENTRANCES === 0) continue; // a stairwell
+            const u = (b + 0.5) * bw, x = r[i] + dx * u, z = -r[i + 1] - dy * u;
+            // Uphill the street would run through the lowest ones.
+            const first = Math.max(1, Math.ceil((ctx.heightAt(x, z) - base + 1.6) / fh)), count = floors - first;
+            if (count < 1) continue;
+            stacks.push(x, base + fh * first, z, dx, dy, Math.min(1.45, bw * 0.46), fh, count, col.r, col.g, col.b);
+            balconies += count;
           }
         }
       }
@@ -744,6 +756,21 @@ function perimeter(r) {
  * Bay (0-based) for the street door of a wall whose pavement runs from g0 to g1 metres relative to the ground
  * floor, or -1 if it is nowhere near the threshold. `r` (0..1) picks among equally good bays.
  */
+/** The long walls of a post-war block that get balconies, those that want sun. `backs`: another long side is left for the doors. */
+function balconySides(r) {
+  const out = { sides: [], backs: false, doors: {} }, n = r?.length ?? 0;
+  const len = (i) => Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]);
+  let best = 0;
+  for (let i = 0; i < n; i += 2) best = Math.max(best, len(i));
+  if (best <= 14) return out;
+  for (let i = 0; i < n; i += 2) {
+    if (len(i) < best * 0.8) continue;
+    if ((r[(i + 3) % n] - r[i + 1]) * 0.6 - (r[(i + 2) % n] - r[i]) * 0.8 > 0) out.backs = true; // faces north-east
+    else out.sides.push(i);
+  }
+  return out;
+}
+
 function doorBay(bays, g0, g1, r) {
   const at = (b) => Math.abs(g0 + ((g1 - g0) * (b + 0.5)) / bays);
   let b = Math.floor(r * bays);
@@ -1696,6 +1723,14 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (v >= 0.0 && floor(u / bw) != doorBay && bays > 0.5) lift = max(0.0, -shallow - 0.1);
     under = v < 0.0 && style >= 1 && style <= 5 && blank == 0 && shallow > storey * 3.1 + 2.5;
   }
+  // Long post-war blocks have a row of entrances: from here on doorBay is the nearest one with at most a few steps up to it.
+  bool stairs = style == 3 && doorBay >= 0.0 && L > 14.0 && floors > 2.5;
+  if (stairs) {
+    float next = doorBay + floor((floor(u / bw) - doorBay) / ${ENTRANCES}.0 + 0.5) * ${ENTRANCES}.0;
+    float tilt = abs(dFdx(u)) > abs(dFdy(u)) ? dFdx(below) / dFdx(u) : dFdy(below) / dFdy(u);
+    float rise = below + tilt * ((next + 0.5) * bw - u);
+    if (next > 0.5 && next < bays - 1.5 && rise > -0.13 && rise < 0.66) { doorBay = next; if (floor(u / bw) == next) lift = 0.0; }
+  }
   if (!raised && (style != 5 || v < 0.0)) {
     float v0 = v; v -= lift;                   // uphill the plinth climbs in steps, one for each bay
     // Dressed granite that sticks out a little: from a bike its top edge shows as a pale line.
@@ -1746,6 +1781,15 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     half_ = min(half_, vec2(bw * 0.46, cellH * 0.42));
     float id = fHash(vec2(bi + seed * 71.0, fl * 7.0 + seed * 13.0 + floor(L * 3.0)));
 
+    // Over the entrance of a post-war block the windows sit on the landings, half a storey off the others.
+    bool landing = stairs && bi == doorBay && blank == 0 && v > g0 - 0.42;
+    if (landing) {
+      float k = floor((v - g0 - 0.3) / fh + 0.5);
+      ground = false; fl = 40.0 + k; cellH = fh; mid = 1.4; y = v - g0 - 0.3 - k * fh + mid;
+      half_ = vec2(0.5); id = 0.2 + 0.2 * id;
+      if (k > floors - 1.5) { half_ = vec2(0.01); mid = -50.0; }
+    }
+
     bool door = ground && bi == doorBay;
     if (door) { half_ = min(fDoorSize(style), vec2(bw * 0.46, cellH * 0.45)); mid = half_.y + 0.1; }
 
@@ -1758,7 +1802,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       half_ = vec2(bw * (reach + 0.5) - 0.05, min(1.3, cellH * 0.46)); mid = half_.y + 0.03;
     }
 
-    if (!door && style >= 1 && style <= 4 && fl > floors - 1.5) {
+    if (!door && !landing && style >= 1 && style <= 4 && fl > floors - 1.5) {
       // The top row stays clear of the cornice.
       float sillY = mid - half_.y, head = max(min(mid + half_.y, cellH - (style == 2 ? 0.95 : 0.5)), sillY + 0.7);
       half_.y = (head - sillY) * 0.5; mid = sillY + half_.y;
@@ -1897,7 +1941,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       if (uNight > 0.0 && style != 7) {
         // Homes glow warm behind their curtains, a few offices stay on in cooler light. Each window has its own
         // hour; from far away, where windows are smaller than a pixel, use the average so nothing flickers.
-        float share = style == 5 ? 0.22 : style == 6 ? 0.1 : ground && style == 2 ? 0.3 : 0.42;
+        float share = style == 5 ? 0.22 : style == 6 ? 0.1 : ground && style == 2 ? 0.3 : landing ? 0.8 : 0.42;
         float own = fHash(vec2(id * 57.0 + bi, seed * 31.0 + fl * 3.0));
         float on = mix(step(own, share * uNight), share * uNight, far);
         float warm = fract(own * 91.0 + id);
