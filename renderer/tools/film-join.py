@@ -7,10 +7,30 @@ import subprocess, sys, tempfile
 from pathlib import Path
 
 src, out, fps = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 24
-place = lambda shot: 'haga' if 'haga' in shot else 'fog' if 'fog' in shot else 'mist' if 'mist' in shot else 'harbour' if shot[0] in '01' else 'avenyn'
+place = lambda shot: 'snow' if 'snow' in shot else 'haga' if 'haga' in shot else 'fog' if 'fog' in shot else 'mist' if 'mist' in shot else 'harbour' if shot[0] in '01' else 'avenyn'
 shots = {}
 for d in sorted(src.glob('frames-*')):
-    shots.setdefault(d.name[7:].removesuffix('-a').removesuffix('-b'), []).append(d)
+    shots.setdefault(d.name[7:].removesuffix('-a').removesuffix('-b').removesuffix('-c'), []).append(d)
+def level(pieces, folder):
+    """Pieces of one shot made with exposures of their own: where one begins, its tones are matched to the picture before it, and the change fades over the piece."""
+    import numpy as np
+    from PIL import Image
+    read = lambda f: np.asarray(Image.open(f).convert('RGB')); done = []
+    for files in pieces:
+        curve = None
+        if done:
+            a, b = read(done[-1]), read(files[0]); curve = np.zeros((3, 256)); steps = np.arange(256)
+            for c in range(3):
+                share = lambda im: np.cumsum(np.bincount(im[..., c].ravel(), minlength=256)) / im[..., c].size
+                m = np.interp(share(b), share(a), steps); w = np.bincount(b[..., c].ravel(), minlength=256) + 1.0; fit = np.polyfit(steps, m - steps, 3, w=np.sqrt(w)); curve[c] = np.polyval(fit, steps)
+            if np.abs(curve).mean() < 0.4: curve = None
+            else: print(f'  {files[0].parent.name}: exposure matched, {np.abs(curve).mean():.1f} of 255')
+        for i, f in enumerate(files):
+            if curve is not None:
+                k = 1 - i / len(files); k = k * k * (3 - 2 * k); im = read(f); new = np.stack([(np.arange(256) + curve[c] * k)[im[..., c]] for c in range(3)], -1)
+                f = folder / f.name; Image.fromarray(np.clip(new + np.random.default_rng(i).random(new.shape), 0, 255).astype('uint8')).save(f, compress_level=1)
+            done.append(f)
+    return done
 def title(text, size, path):
     """Wide capitals in the middle, white on nothing."""
     from PIL import Image, ImageDraw, ImageFont
@@ -22,7 +42,7 @@ def title(text, size, path):
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp); inputs, chain, length, last, seconds = [], [], 0.0, '', {}
     for k, (name, dirs) in enumerate(sorted(shots.items())):
-        frames = sorted({f.name: f for d in dirs for f in d.glob('*.png')}.values(), key=lambda f: f.name); numbers = [int(f.stem) for f in frames]
+        (tmp / (name + '-level')).mkdir(); frames = level([p for p in (sorted(d.glob('*.png')) for d in dirs) if p], tmp / (name + '-level')); numbers = [int(f.stem) for f in frames]
         if numbers != list(range(numbers[0], numbers[0] + len(numbers))): sys.exit(f'{name}: frames are missing')
         (tmp / name).mkdir()
         for i, f in enumerate(frames): (tmp / name / f'{i:05d}.png').symlink_to(f.resolve())
@@ -32,7 +52,7 @@ with tempfile.TemporaryDirectory() as tmp:
             soft = 1.0 if place(name) != last else 0
             chain.append(f'[{k}:v]settb=1/{fps},format=yuv420p[s{k}]')
             chain.append(f'[v{k-1}][s{k}]xfade=transition=fade:duration={soft}:offset={length - soft:.4f}[v{k}]' if soft else f'[v{k-1}][s{k}]concat=n=2:v=1,settb=1/{fps}[v{k}]'); length += long - soft; long -= soft
-        last = place(name); sounds = {'fog': 'haga', 'mist': 'harbour'}.get(last, last); seconds[sounds] = seconds.get(sounds, 0) + long  # the fog ends the film with the sound of Haga
+        last = place(name); sounds = {'fog': 'haga', 'snow': 'haga', 'mist': 'harbour'}.get(last, last); seconds[sounds] = seconds.get(sounds, 0) + long  # fog and snow end the film with the sound of Haga
     n = len(shots); from PIL import Image; title('GÖTEBORG', Image.open(next((tmp / min(shots)).glob('*.png'))).size, tmp / 'title.png')
     chain.append(f'[{n + 1}:v]format=rgba,fade=t=in:st=2:d=1.6:alpha=1,fade=t=out:st=6:d=1.6:alpha=1[title]'); chain.append(f'[v{n-1}][title]overlay=eof_action=pass:format=auto,format=yuv420p[t]')
     chain.append(f'[t]fade=t=in:d=1.2,fade=t=out:st={length - 2:.3f}:d=2[v]')
