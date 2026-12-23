@@ -1,0 +1,113 @@
+// Makes the photographed materials of src/core/material-table.js: downloads each from Poly Haven (CC0), scales it down
+// and packs it as WebP into public/materials (Standard) and public/cinematic/materials (Cinematic).
+// Writes where everything came from to public/materials/SOURCES.md and to the list in public/credits.html.
+//
+//   npm i --no-save sharp
+//   node scripts/fetch-materials.mjs [name ...]     (no names: all of them)
+//
+// The downloads are kept in data-raw/materials (git-ignored) and checked against the md5 the site gives.
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { LEVELS, MATERIALS, MEAN, OPEN } from '../src/core/material-table.js';
+
+const { default: sharp } = await import('sharp').catch(() => { console.error('First: npm i --no-save sharp'); process.exit(1); });
+const HEADERS = { 'user-agent': 'texture-fetch/1.0' }, RAW = 'data-raw/materials', LIST = 'public/materials/SOURCES.md';
+const only = process.argv.slice(2), unknown = only.filter((n) => !MATERIALS[n]);
+if (unknown.length) { console.error(`Not in material-table.js: ${unknown}`); process.exit(1); }
+
+const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
+async function get(url) {
+  for (let again = false; ; again = true) {
+    const res = await fetch(url, { headers: HEADERS });
+    if (res.ok) return Buffer.from(await res.arrayBuffer());
+    if (res.status !== 429 || again) throw new Error(`${url}: ${res.status}`);
+    await wait(Number(res.headers.get('retry-after')) || 30);
+  }
+}
+const json = async (url) => JSON.parse(await get(url));
+
+/** One map of a material at 2k, from the disk or the site. */
+async function map(id, files, kind) {
+  const { url, md5 } = files[kind]['2k'].jpg, path = `${RAW}/${id}-${kind}.jpg`;
+  if (!existsSync(path)) { writeFileSync(path, await get(url)); await wait(0.5); }
+  const data = readFileSync(path), sum = createHash('md5').update(data).digest('hex');
+  if (sum !== md5) throw new Error(`${path}: md5 ${sum} instead of ${md5}. The site has a new version: delete the file to get it.`);
+  return { data, url, md5 };
+}
+
+const pixels = (data, px) => sharp(data).resize(px, px, { fit: 'fill' }).removeAlpha().raw().toBuffer();
+const toLinear = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+const toSrgb = (v) => 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+
+/** The colour divided by its mean, without the slow changes that would show as a grid when the picture repeats. */
+function evenColour(rgb, n, flat) {
+  const cells = 8, k = n / cells, out = Buffer.alloc(rgb.length);
+  for (let c = 0; c < 3; c++) {
+    const slow = new Float64Array(cells * cells);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) slow[Math.floor(y / k) * cells + Math.floor(x / k)] += toLinear[rgb[3 * (y * n + x) + c]] / (k * k);
+    const v = new Float32Array(n * n);
+    let mean = 0;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const u = (x + 0.5) / k - 0.5 + cells, w = (y + 0.5) / k - 0.5 + cells, i = Math.floor(u), j = Math.floor(w);
+      const at = (a, b) => slow[(b % cells) * cells + (a % cells)], fx = (u - i) ** 2 * (3 - 2 * (u - i)), fy = (w - j) ** 2 * (3 - 2 * (w - j));
+      const around = (at(i, j) * (1 - fx) + at(i + 1, j) * fx) * (1 - fy) + (at(i, j + 1) * (1 - fx) + at(i + 1, j + 1) * fx) * fy;
+      mean += v[y * n + x] = toLinear[rgb[3 * (y * n + x) + c]] / around ** flat;
+    }
+    mean /= n * n;
+    for (let i = 0; i < n * n; i++) out[3 * i + c] = Math.round(toSrgb(Math.min(1, (v[i] / mean) * MEAN)));
+  }
+  return out;
+}
+
+async function make(name) {
+  const { source: id, flat, standard = true } = MATERIALS[name];
+  const files = await json(`https://api.polyhaven.com/files/${id}`), info = await json(`https://api.polyhaven.com/info/${id}`);
+  const [colour, normal, arm] = [await map(id, files, 'Diffuse'), await map(id, files, 'nor_gl'), await map(id, files, 'arm')];
+  const sizes = {};
+  for (const [level, { px, dir, planes, quality }] of Object.entries(LEVELS)) {
+    if (level === 'standard' && !standard) continue;
+    const [rgb, n, a] = await Promise.all([colour, normal, arm].map((m) => pixels(m.data, px)));
+    const from = { x: [n, 0], y: [n, 1], occlusion: [a, 0], roughness: [a, 1] }, relief = Buffer.alloc(px * px * planes.length);
+    planes.forEach((p, k) => {
+      const [data, c] = from[p];
+      let mean = 0;
+      for (let i = 0; i < px * px; i++) mean += data[3 * i + c] / (px * px);
+      // On average a photo neither leans nor darkens, so a surface keeps its light in the distance.
+      const even = p === 'x' || p === 'y' ? (v) => v - mean + 127.5 : p === 'occlusion' ? (v) => (v / mean) * OPEN * 255 : (v) => v;
+      for (let i = 0; i < px * px; i++) relief[k * px * px + i] = Math.max(0, Math.min(255, Math.round(even(data[3 * i + c]))));
+    });
+    mkdirSync(`public/${dir}`, { recursive: true });
+    const path = (what) => `public/${dir}/${name}-${what}.webp`;
+    const even = evenColour(rgb, px, flat);
+    // Soft pictures such as plaster lose what little they have at the usual quality, and are small at a high one.
+    const save = async (picture, q, file) => { await picture(q).toFile(file); if (statSync(file).size < px * px / 8) await picture(92).toFile(file); };
+    await save((q) => sharp(even, { raw: { width: px, height: px, channels: 3 } }).webp({ quality: q, effort: 6, smartSubsample: true }), quality.colour, path('colour'));
+    await save((q) => sharp(relief, { raw: { width: px, height: px * planes.length, channels: 1 } }).webp({ quality: q, effort: 6 }), quality.relief, path('relief'));
+    sizes[level] = ['colour', 'relief'].map((w) => Math.round(statSync(path(w)).size / 1024));
+  }
+  console.log(name, id, JSON.stringify(sizes));
+  return `| ${name} | [${info.name}](https://polyhaven.com/a/${id}) | ${Object.keys(info.authors).join(', ')} | CC0 1.0 | ${colour.md5} | ${normal.md5} | ${arm.md5} |`;
+}
+
+mkdirSync(RAW, { recursive: true });
+mkdirSync('public/materials', { recursive: true });
+const rows = new Map();
+if (existsSync(LIST)) for (const line of readFileSync(LIST, 'utf8').split('\n')) { const name = line.split(' ')[1]; if (MATERIALS[name]) rows.set(name, line); }
+const todo = only.length ? only : Object.keys(MATERIALS);
+await Promise.all([0, 1, 2].map(async () => { while (todo.length) { const name = todo.shift(); rows.set(name, await make(name)); } }));
+
+const names = Object.keys(MATERIALS).filter((n) => rows.has(n));
+writeFileSync(LIST, `# Photographed materials
+
+Made by \`node scripts/fetch-materials.mjs\` from textures of [Poly Haven](https://polyhaven.com), all
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) ([licence page](https://polyhaven.com/license)). Do not edit by hand.
+The last columns are the md5 sums of the 2k JPG files used: colour, normal (GL), and occlusion/roughness/metalness.
+
+| material | texture | author | licence | colour | normal | arm |
+|---|---|---|---|---|---|---|
+${names.map((n) => rows.get(n)).join('\n')}
+`);
+const links = names.map((n) => { const [, , texture, author] = rows.get(n).split('|'), [, title, url] = texture.match(/\[(.*)\]\((.*)\)/); return `<a href="${url}">${title}</a> by ${author.trim()}`; });
+const page = readFileSync('public/credits.html', 'utf8'), marks = /<!-- materials -->[\s\S]*?<!-- \/materials -->/;
+if (!marks.test(page)) throw new Error('public/credits.html lost its <!-- materials --> markers');
+writeFileSync('public/credits.html', page.replace(marks, `<!-- materials -->\n<li>Photographed materials from <a href="https://polyhaven.com">Poly Haven</a> (CC0): ${links.join(',\n')}.</li>\n<!-- /materials -->`));

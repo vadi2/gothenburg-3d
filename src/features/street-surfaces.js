@@ -20,7 +20,7 @@ export default {
       const mesh = scene.getObjectByName(name);
       if (!mesh?.isMesh) return;
       const old = mesh.material, mat = shiny ? physical(THREE, old) : old.clone();
-      mat.userData.maps = [look, slopes];
+      mat.userData.maps = [look, slopes, noise.value];
       mat.onBeforeCompile = (sh, renderer) => {
         old.onBeforeCompile(sh, renderer); // the parks already have grass and rock from terrain.js
         sh.uniforms.pattern = pattern;

@@ -17,7 +17,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import pack, separate_tracks
+import pack, road_widths, separate_tracks
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -177,6 +177,7 @@ def main(raw, out):
             on_bridge, length = s["bs"]
             k = LineString(list(zip(s["p"][::2], s["p"][1::2]))).length / length
             s["bs"] = [round(v * k) for span in on_bridge for v in span]
+    road_widths.fix(segs)
     write(out / "roads.json", {"segments": segs})
 
     # ---------------- water + land use (parks, grass, plazas...)
