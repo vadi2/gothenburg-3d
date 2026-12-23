@@ -96,7 +96,7 @@ export function drawStone(sides, structure) {
       const c = line.at(u), lamp = i % 2 === 0, [x, z] = out(c, n, -HALF), h = lamp ? 1.32 : 1.2, k = lamp ? 1 : 0.8;
       block(structure, x, c.y - 0.05, z, n, PEDESTAL * k, h - 0.12, 0);
       block(structure, x, c.y + h - 0.17, z, n, PEDESTAL * k + 0.06, 0.15, 0.03);
-      if (lamp) lamps.push({ x, y: c.y + h - 0.02, z, rot: Math.atan2(n.x, n.z), up: POST, mid: u === 0.5 });
+      if (lamp) lamps.push({ x, y: c.y + h - 0.02, z, rot: Math.atan2(n.x, n.z), up: POST });
       if (!i) return;
       const from = stands[i - 1] * line.length + PEDESTAL, to = u * line.length - PEDESTAL, count = Math.floor((to - from) / PITCH);
       for (let j = 0; j < count; j++) {
@@ -189,11 +189,5 @@ export function addLamps(ctx, group, lamps) {
   im.name = 'bridge-lamps'; im.castShadow = true;
   group.add(im);
   let told = false; // their glow, once furniture.js has listed the others
-  ctx.onUpdate(() => { if (!told && ctx.lampHeads) { 
-    told = true;
-    const first = ctx.lampHeads.length / 3;
-    announce(ctx, lamps);
-    // The pool of light of those over the pier would lie on the air beside the bridge.
-    ctx.lampsNoPool = new Set([...(ctx.lampsNoPool ?? []), ...lamps.map((l, i) => (l.mid ? first + i : -1)).filter((i) => i >= 0)]);
-  } });
+  ctx.onUpdate(() => { if (!told && ctx.lampHeads) { told = true; announce(ctx, lamps); } });
 }
