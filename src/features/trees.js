@@ -605,6 +605,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     return l;
   });
 
+  // Trees fill more of the picture than anything else that comes late, so none of their jobs waits in the queue.
   if (CLOSE) ctx.later('lime-wood', async ({ model }) => growWood(THREE, close[LINDEN].mesh.geometry, LINDEN, await model('models/lime-wood.glb')), { standard: true, first: true });
 
   const cards = lod('trees-cards', shapes.card, cardMaterial, Math.min(total, room * 2));
@@ -676,7 +677,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     t.minFilter = THREE.LinearMipmapNearestFilter; // half the reads; leaves hide the steps between levels
     ctx.renderer.initTexture(t);
     leafMap.value = t;
-  }, { standard: true });
+  }, { standard: true, first: true });
   ctx.onUpdate((dt) => {
     time.value += dt;
     if (leafMap.value) ready.value = Math.min(1, ready.value + dt);
