@@ -475,7 +475,7 @@ export function groundSurface(ctx, material, wild) {
         soaks = natural * (1.0 - stone);
         diffuseColor.rgb = mix(base * (1.0 + grain * 0.35), grass, natural);
         if (photoOn > 0.0 && groundPhotoOn > 0.0 && max(dot(px, px), dot(py, py)) < 0.12) { // from 0.35 m per pixel nothing is left of it
-          ${wild ? '' : 'if (natural < 0.5) { groundPhoto = G_GRAVEL; if (vColor.b > 0.25 && vColor.r < 0.6) groundPhotoOn = 0.0; } // street-surfaces.js paves the squares'}
+          ${wild ? '' : 'if (natural < 0.5) { groundPhoto = G_GRAVEL; if (vColor.b > 0.25 && vColor.r < 0.65) groundPhotoOn = 0.0; } // street-surfaces.js paves the squares'}
           skin = groundPick(groundPhoto, groundPhotoAt, alongStreets(px), alongStreets(py));
           groundPhotoOn *= photoOn * groundReady(groundPhoto);
           // The rocks here are greyer than the one in the picture, and so are the fallen leaves.

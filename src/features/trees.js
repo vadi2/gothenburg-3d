@@ -341,11 +341,12 @@ function valueNoise(rand) {
 /** Group trees into tiles, with their instance data packed contiguously per tile. */
 function* buildTiles({ THREE, heightAt }, trees) {
   const groups = new Map();
-  for (const t of trees) {
-    const k = `${Math.floor(t.x / TILE)},${Math.floor(t.z / TILE)}`;
+  for (let i = 0; i < trees.length; i++) {
+    const t = trees[i], k = Math.floor(t.x / TILE) * 100003 + Math.floor(t.z / TILE);
     let g = groups.get(k);
     if (!g) groups.set(k, (g = []));
     g.push(t);
+    if (i % 4000 === 3999) yield; // there are 170,000
   }
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   const tiles = [];
