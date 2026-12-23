@@ -1,12 +1,8 @@
 // Streets, footways, cycleways and tram/rail tracks as flat ribbons.
 import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
+import { ROAD_WIDTH, roadWidth } from '../core/road-width.js';
 import { Grid } from '../core/spatial.js';
 
-export const ROAD_WIDTH = {
-  motorway: 14, trunk: 12, primary: 11, secondary: 10, tertiary: 8, residential: 6.5,
-  unclassified: 6, living_street: 5, service: 4, pedestrian: 5, footway: 2.4, path: 1.8,
-  cycleway: 2.6, steps: 2, track: 3, bridleway: 2, unknown: 4,
-};
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
 // surfaces at the same height would flicker through each other.
 export const ROAD_Y = 0.14, CYCLE_Y = 0.08, PATH_Y = 0.1;
@@ -34,7 +30,7 @@ export default {
       const deck = ctx.bridges?.owns(s), lines = deck ? ctx.bridges.onGround(s) : [xz];
       const y = s.br && !deck ? 0.25 : 0; // bridges: slight lift
       if (s.t === 'road') {
-        const w = ROAD_WIDTH[s.c] ?? 4;
+        const w = roadWidth(s);
         const isPath = PATHS.has(s.c);
         const top = isPath ? PATH_Y : (s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y; // a path on a deck must not cover the streets there
         const color = s.c === 'cycleway' ? cycle : s.c === 'pedestrian' ? plaza : asphalt;

@@ -1,6 +1,6 @@
 // Flattens the city layers into typed arrays the map worker can take over without copying.
 // Works in short slices so the ride never stutters while it runs.
-import { ROAD_WIDTH } from '../../features/roads.js';
+import { roadWidth } from '../../core/road-width.js';
 import { KINDS } from './kinds.js';
 
 const K = Object.fromEntries(KINDS.map((k, i) => [k, i]));
@@ -59,7 +59,7 @@ export async function packCity({ segments, water, landuse, buildings }) {
     if (s.t === 'rail') return shape(K.rail, [s.p], 1.6);
     if (s.t !== 'road') return; // ferry lines
     const k = s.c === 'cycleway' ? K.cycleway : PATHS.has(s.c) || s.c === 'service' ? K.path : MAIN.has(s.c) ? K.main : K.road;
-    shape(k, [s.p], ROAD_WIDTH[s.c] ?? 4, s.n);
+    shape(k, [s.p], roadWidth(s), s.n);
   });
   return {
     xz: xz.slice(0, n), ringAt: Uint32Array.from(ringAt), shapeAt: Uint32Array.from(shapeAt),
