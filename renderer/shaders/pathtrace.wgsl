@@ -309,15 +309,15 @@ fn settle(s: ptr<function, Surf>) {
 fn lump(p: vec2f) -> f32 { return 0.035 * noise(p * 3.7, 77u) + 0.012 * noise(p * 11.0, 78u) + 0.0035 * noise(p * 41.0, 79u); }
 
 /// Falling snow: one flake in every cell of a grid that sinks through the city. Every ray sees it at its own moment, which draws the flakes out
-/// as a shutter does, and each flake is a real thing in the scene: lamps light it, the lens blurs it. Returns the distance, or -1.
+/// as a shutter does, and each flake is a real thing in the scene: lamps light it, the lens blurs it. It is loose: half the light goes through. Returns the distance, or -1.
 fn flake(o: vec3f, d: vec3f, far: f32) -> f32 {
   let size = pow(1.0 / G.snow.y, 1.0 / 3.0); let at = G.time + rand2().x * 0.0104; let drift = vec3f(0.55, -1.25, 0.2) * at;
-  var t = 0.35; let end = min(far, 22.0); let q = (o - drift) / size; let step = sign(d); let per = size / max(abs(d), vec3f(1e-6));
+  var t = 0.8; let end = min(far, 22.0); let q = (o - drift) / size; let step = sign(d); let per = size / max(abs(d), vec3f(1e-6));
   var c = floor(q + d * t / size); var next = (c + max(step, vec3f(0.0)) - q) * size / select(d, vec3f(1e-6), abs(d) < vec3f(1e-6));
   for (var k = 0u; k < 220u && t < end; k++) {
     let i = vec3i(c); let id = hash2((bitcast<u32>(i.x) * 0x8da6b343u) ^ (bitcast<u32>(i.y) * 0xd8163841u), bitcast<u32>(i.z)); let r = mix(0.0018, 0.0066, h01(id + 4u) * h01(id + 5u));
     let m = (c + 0.1 + 0.8 * vec3f(h01(id + 1u), h01(id + 2u), h01(id + 3u)) - q) * size; let near = dot(m, d);
-    if (near > 0.35 && near < end) { let off = m - d * near; if (dot(off, off) < r * r) { return near; } }
+    if (near > 0.8 && near < end) { let off = m - d * near; if (dot(off, off) < r * r) { return near; } }
     if (next.x < next.y && next.x < next.z) { t = next.x; next.x += per.x; c.x += step.x; } else if (next.y < next.z) { t = next.y; next.y += per.y; c.y += step.y; } else { t = next.z; next.z += per.z; c.z += step.z; }
   }
   return -1.0;
@@ -334,7 +334,7 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
     let h = trace(o, d, 1e5, false);
     var miss = h.tri == 0xffffffffu;
     var far = select(h.t, 9000.0, miss); var snows = false;
-    if (step == 0u && G.snow.y > 0.0 && G.live == 0u) { let t = flake(o, d, far); if (t > 0.0) { let r = rand2(); if (visible(o + d * t, normalize(vec3f(r.x * 0.5, 1.0, r.y * 0.3)), 60.0)) { snows = true; miss = false; far = t; } } }
+    if (step == 0u && G.snow.y > 0.0 && G.live == 0u && rand2().x < 0.5) { let t = flake(o, d, far); if (t > 0.0) { let r = rand2(); if (visible(o + d * t, normalize(vec3f(r.x * 0.5, 1.0, r.y * 0.3)), 60.0)) { snows = true; miss = false; far = t; } } }
     if (step == first && G.fog.x >= 0.002 && G.lights > 0u && G.lightScale > 0.0) { glow += min(T * lampHaze(o, d, far), vec3f(4.0)); }
     // Haze in front of what was hit.
     if (G.fog.x > 0.0) {
