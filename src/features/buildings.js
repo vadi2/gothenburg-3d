@@ -3,7 +3,8 @@
 // A worker makes the geometry while the next features build (core/worker-buildings.js runs `extruder` below).
 // All facade detail (windows, doors, brick, wood panel, roof tiles) is drawn in the fragment shader, so a
 // wall is still just one quad. Two extra vertex attributes drive it:
-//   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height)
+//   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height); a negative length
+//           marks an outside corner where the wall starts, a negative height one where it ends
 //           on roofs: (metres along the eaves, metres up the slope, 0, 0)
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors, flags)
 import { flatToXZArray, hash01 } from '../core/geo.js';
@@ -200,6 +201,13 @@ function settleHeights(ctx, buildings) {
     else if (style === WOOD && area < 60 && COTTAGES.has(b.c)) { b.h = Math.round(28 + 6 * j); cottages++; }
   }
   Object.assign(ctx.stats, { outbuildings, cottages, haga, huts });
+}
+
+/** Does the outline (house on the left) turn left by more than some 12 degrees at point i? */
+function outsideCorner(r, i) {
+  const n = r.length, h = (i + n - 2) % n, k = (i + 2) % n;
+  const ax = r[i] - r[h], ay = r[i + 1] - r[h + 1], bx = r[k] - r[i], by = r[k + 1] - r[i + 1];
+  return ax * by - ay * bx > 0.2 * Math.hypot(ax, ay) * Math.hypot(bx, by);
 }
 
 function inside(ring, x, y) {
@@ -446,6 +454,7 @@ export const extruder = {
           }
           const deep = (s) => t.setDepth(mh ? 0 : d0 + (d1 - d0) * s);
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
+          t.setCorners(outsideCorner(r, i), outsideCorner(r, k));
           for (let q = 0; q < cuts.length - 1; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
@@ -465,6 +474,7 @@ export const extruder = {
             if (left) t.tri(at, m, l);
             t.tri(l, m, at + 2); t.tri(l, at + 2, at + 3);
           }
+          t.setCorners(false, false);
           if (gates.length && !mh && (style >= LANDSHOVDING && style <= WOOD || style === CHURCH)) {
             cap.setRGB(0.82, 0.8, 0.74).lerp(col, 0.4); // the shader's colour for window surrounds
             t.setColor(cap); t.setFac(ROOF_FLAT, seed, 1, 0);
@@ -1253,7 +1263,7 @@ function lid(t, cx, cy, n, turn, r, y) {
 /** Typed scratch arrays reused for every tile; arrays() copies out exactly what the tile used. */
 class TileBuffer {
   constructor(cap = 65536) {
-    this.cap = cap; this.icap = this.cap * 2; this.nv = this.ni = 0;
+    this.cap = cap; this.icap = this.cap * 2; this.nv = this.ni = 0; this.first = this.last = 1;
     this.pos = new Float32Array(this.cap * 3); this.wall = new Int16Array(this.cap * 4);
     this.nrm = new Uint32Array(this.cap); this.col = new Uint32Array(this.cap); this.fac = new Uint32Array(this.cap);
     this.idx = new Uint32Array(this.icap);
@@ -1264,13 +1274,15 @@ class TileBuffer {
   setColor(c) { this.c = (Math.round(c.r * 255) | (Math.round(c.g * 255) << 8) | (Math.round(c.b * 255) << 16) | (127 << 24)) >>> 0; }
   /** How far below the street door the ground lies here (negative: above it), for walls on a slope. Colour's fourth byte, 127 = level. */
   setDepth(m) { this.c = ((this.c & 0xffffff) | (127 - Math.max(-127, Math.min(127, Math.round(m * 20)))) << 24) >>> 0; }
+  /** Whether the wall starts and ends in an outside corner, which the shader rounds off. Until the next call. */
+  setCorners(first, last) { this.first = first ? -1 : 1; this.last = last ? -1 : 1; }
   setFac(style, seed, floors, flags) { this.f = (style | (seed << 8) | (Math.min(floors, 255) << 16) | (flags << 24)) >>> 0; }
   vert(x, y, z, u, v, L, H) {
     if (this.nv === this.cap) this.grow();
     const i = this.nv++, p = i * 3, w = i * 4;
     this.pos[p] = x; this.pos[p + 1] = y; this.pos[p + 2] = z;
     // Metres in 2 cm steps, see aWall in the vertex shader.
-    this.wall[w] = Math.round(u * 50); this.wall[w + 1] = Math.round(v * 50); this.wall[w + 2] = Math.round(L * 50); this.wall[w + 3] = Math.round(H * 50);
+    this.wall[w] = Math.round(u * 50); this.wall[w + 1] = Math.round(v * 50); this.wall[w + 2] = Math.round(L * 50) * this.first; this.wall[w + 3] = Math.round(H * 50) * this.last;
     this.nrm[i] = this.n; this.col[i] = this.c; this.fac[i] = this.f;
   }
   grow() {
@@ -1328,10 +1340,11 @@ function facadeMaterial(THREE, night, sky, cinematic) {
       .replace('#include <common>', `#include <common>
 attribute vec4 aWall; attribute vec4 aFac;
 varying vec4 vWall; flat varying vec4 vFac;`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = aWall * 0.02; vFac = aFac;');
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = vec4(aWall.xy, abs(aWall.zw)) * 0.02; vFac = aFac; vFac.w += 256.0 * step(aWall.z, -0.5) + 512.0 * step(aWall.w, -0.5);');
     s.fragmentShader = s.fragmentShader
       .replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${FACADE_PARS}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = facade(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(normal + fRound);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += fGlow;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 // The sun itself in a pane. The light on the wall, divided by its colour, says whether the pane is in the shade.
@@ -1351,6 +1364,7 @@ uniform samplerCube uSky;
 vec2 fToSun = vec2(0.0); // along the wall towards the sun, per metre out; 0 in the distance or when the wall turns away
 vec2 fInto = vec2(0.0);  // along the wall per metre inwards on the line of sight; 0 in the distance
 float fRelief = 1.0;     // sunlight on the relief of the wall itself: joints in shade, ribs lit from one side
+vec3 fRound = vec3(0.0); // turns the normal where an outside corner is rounded
 float fGlint = 0.0;      // the sun mirrored in a pane
 vec3 fGlow = vec3(0.0); // lamplight from inside, set by facade()
 float fSun = 1.0;       // how much of the wall's sunlight gets here: 0 in the shade of a lintel, over 1 on a jamb that faces the sun
@@ -1661,7 +1675,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   int flags = int(vFac.w + 0.5);
-  float doorBay = float(flags >> 2) - 1.0;
+  float doorBay = float((flags >> 2) & 63) - 1.0;
   bool brick = (flags & 1) != 0, raised = (flags & 2) != 0;
   float floors = max(vFac.z, 1.0);
   vec2 p = vec2(u, v);
@@ -2109,6 +2123,17 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float bend = clamp(a, -1.0, 1.0);
     c = mix(c, tin * (0.72 + 0.4 * sqrt(max(0.0, 1.0 - bend * bend))), body);
     if (sunny) fSun = mix(fSun, clamp(bend * toSun.x + sqrt(max(0.0, 1.0 - bend * bend)), 0.0, 2.0), body);
+  }
+  // ---- no corner is razor-sharp: render is rounded by a few centimetres, boards and bricks by one, and knocks take off more
+  if (near > 0.0 && flags > 255) {
+    float toFirst = (flags & 256) != 0 ? u : 1e3, toLast = (flags & 512) != 0 ? L - u : 1e3, edge = min(toFirst, toLast);
+    if (edge < 0.3) {
+      float knock = fNoise(vec2(v * 5.0, seed * 80.0 + step(toLast, toFirst) * 7.0));
+      float radius = (brick || style == 1 || style == 4 || style == 5 ? 0.014 : 0.032) * (0.6 + 0.8 * knock) + 0.03 * smoothstep(0.78, 0.95, knock);
+      float wide = max(radius, px.x), bend = clamp(1.0 - edge / wide, 0.0, 1.0) * near * (radius / wide);
+      fRound = right * (toFirst < toLast ? -bend : bend);
+      c *= 1.0 + 0.1 * bend - 0.1 * near * knock * (1.0 - smoothstep(0.0, 0.3, edge)) * (1.0 - bend);
+    }
   }
   fSun *= mix(fRelief, 1.0, opening);
   // Grime and bounce-light falloff towards the pavement.
