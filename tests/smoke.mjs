@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
+import { paceFrames, screenshot } from './lib/frames.mjs';
 
 // Prefer a project-local playwright; fall back to the globally installed one (cloud sessions have it).
 let pw;
@@ -29,35 +30,8 @@ try {
   const consoleErrors = [];
   page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  // Software rendering can take ~1 s per frame, but the game loop queues frames without waiting for the GPU.
-  // The queue then grows until page.screenshot times out (seen in CI). So wait for the GPU after every frame,
-  // and hold new frames while a screenshot is taken.
-  await page.addInitScript(() => {
-    let gl = null, held = null;
-    const getContext = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
-      const c = getContext.call(this, type, ...rest);
-      if (type === 'webgl2' && c) gl ??= c;
-      return c;
-    };
-    const px = new Uint8Array(4);
-    const raf = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = (fn) => {
-      if (held) { held.push(fn); return 0; }
-      return raf((t) => { fn(t); gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); });
-    };
-    window.__holdFrames = (on) => {
-      if (on) { held ??= []; return; }
-      const q = held ?? [];
-      held = null;
-      q.forEach((fn) => window.requestAnimationFrame(fn));
-    };
-  });
-  const shot = async (name) => {
-    await page.evaluate(() => window.__holdFrames(true));
-    await page.screenshot({ path: `${out}/${name}.png` });
-    await page.evaluate(() => window.__holdFrames(false));
-  };
+  await paceFrames(page);
+  const shot = (name) => screenshot(page, { path: `${out}/${name}.png` });
   const t0 = Date.now();
   await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });

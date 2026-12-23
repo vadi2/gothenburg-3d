@@ -158,11 +158,11 @@ function createPlacer(ctx, points, segments) {
     for (const s of spots) {
       if (s.cost >= bestCost) break;
       if (ctx.blockedAt(s.x, s.z)) continue;
-      // Cheapest checks first; most spots are out before the ground under them is measured.
+      // Cheapest question first; a spot that already costs too much needs no further answers.
       s.total = s.cost + Math.max(0, s.cost - TREE_FREE);
       if (s.total < bestCost) s.total += clutter(s);
-      if (s.total < bestCost) s.total += onPath(s, paths);
       if (s.total < bestCost) s.total += 100 * Math.max(0, lie(s).rise - 0.08);
+      if (s.total < bestCost) s.total += onPath(s, paths);
       if (s.total < bestCost && isClear(s, roads) && canLeave(s.street)) { best = s; bestCost = s.total; }
     }
     return best;
@@ -256,7 +256,13 @@ function createPlacer(ctx, points, segments) {
   }
 }
 
+const bounds = new WeakMap(); // of each line that within() was asked about
+
+/** Is (x, z) less than r from the line p? */
 function within(x, z, p, r) {
+  let b = bounds.get(p);
+  if (!b) bounds.set(p, (b = ringBounds(p)));
+  if (x < b.minx - r || x > b.maxx + r || z < b.minz - r || z > b.maxz + r) return false;
   for (let i = 0; i < p.length - 2; i += 2) if (distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]) < r * r) return true;
   return false;
 }
