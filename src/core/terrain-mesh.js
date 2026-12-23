@@ -27,7 +27,7 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
     h[i] = (above[c] = left) * scale;
   }
 
-  const field = heightField({ cols, rows, cell, x0, z0, h });
+  const field = heightField({ cols, rows, cell, x0, z0, h, pavedMap: { ...paved, map: pave.slice() } });
   // Each byte holds two maps: how paved (high 4 bits), and how far from any building (low 4 bits).
   const between = (get) => (x, z) => {
     const u = Math.min(Math.max((x - x0) / cell / paved.step, 0), paved.cols - 1), v = Math.min(Math.max((z - z0) / cell / paved.step, 0), paved.rows - 1);
