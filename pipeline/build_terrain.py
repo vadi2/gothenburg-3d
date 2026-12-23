@@ -28,6 +28,9 @@ from rasterio.transform import Affine
 from scipy import ndimage as ndi, sparse
 from shapely.geometry import LineString, Polygon
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import highway_verges
+
 BUCKET = "https://copernicus-dem-30m.s3.amazonaws.com"
 TILES = [f"Copernicus_DSM_COG_10_N57_00_E{lon:03d}_00_DEM" for lon in (11, 12)]
 CELL = 16.0      # m; the source is 30 m, so finer adds bytes but no detail
@@ -248,6 +251,8 @@ def main(raw, data):
         "cols": cols, "rows": rows, "cell": CELL, "x0": float(x0), "z0": float(-ytop), "scale": SCALE,
         "paved": {"step": PAVED_STEP, "cols": paved.shape[1], "rows": paved.shape[0]},
         "source": "Copernicus DEM GLO-30, filtered to ground level"}, separators=(",", ":")))
+
+    highway_verges.add(data)
 
     # ---- report
     h = q * SCALE

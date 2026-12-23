@@ -17,6 +17,7 @@ same photo are more reliable than any single value.
 | [walls-and-windows.md](walls-and-windows.md) | Neighbours differ in colour and material; brick is often yellow with red bands |
 | [houses-by-address.md](houses-by-address.md) | About thirty single houses with their place in the game's data, to set by hand |
 | [suburbs.md](suburbs.md) | 1950s to 1970s: flat roofs, bands of windows, dark brick and hedges, not wooden houses |
+| [post-war-buildings.md](post-war-buildings.md) | Tall houses are cut to six floors; the big houses after 1940 look like palaces of 1890 |
 | [roofs.md](roofs.md) | Bright, varied and full of objects: chimneys, skylights, dormers, plant |
 | [streets-and-paving.md](streets-and-paving.md) | Haga and Magasinsgatan are setts from wall to wall; Gustaf Adolfs torg is red-brown |
 | [kerbs-and-markings.md](kerbs-and-markings.md) | Always granite, and in Haga there is none |
@@ -33,22 +34,25 @@ same photo are more reliable than any single value.
 ## By place
 | Place | Position (x, z) | What is most wrong | Read |
 |---|---|---|---|
-| Haga Nygata | -812,920 to -361,992 | Every house the same white-grey, shops in every house | houses, walls, streets, shops |
-| Haga's park edge | -461,853 to -378,1005 | Nine houses in eight colours drawn as one white-grey row; no towers | houses |
+| Haga Nygata | -812,920 to -361,992 | Better since #450 and #473; no corner bays or gables | houses, walls, streets, shops |
+| Haga's park edge | -461,853 to -378,1005 | Colours right since #473; towers and gables are on their way in #484 | houses |
 | Magasinsgatan | -316,210 to -178,674 | Bare roofs; courtyards empty seen from above | streets, roofs, people |
 | Järntorget | about -830,870 | Brick house with three onion domes and the fountain missing | walls, furniture, trams |
 | Gustaf Adolfs torg | about 10,20 | Stone map of 1644 and pale bollards missing; statue base | streets, walls, furniture |
-| Avenyn | 191,385 to 751,1093 | No glass verandas, dome lamps or parasols | walls, roofs, shops |
+| Avenyn | 191,385 to 751,1093 | Dome lamps on wires missing; one long row of shop fronts | walls, roofs, shops |
 | Götaplatsen | about 760,1100 | Bell-shaped bollards and chain | walls |
-| Majorna, Stigberget | -2895,1558; -1500,1196 | Houses too even in height; no balconies on 1960s blocks | walls, trams |
+| Majorna, Stigberget | -2895,1558; -1500,1196 | Seven to nine floors drawn as five; no window bands | post-war, walls, trams |
+| Police, Scandinavium, Skånegatan | 1000,208; 1132,850 | Nine dark brick floors drawn as five of white plaster; arena red-brown instead of grey | post-war |
+| Sahlgrenska | -329,2800 | The 18-floor slab is missing from the skyline | post-war |
+| Östra Hamngatan, Rosenlund, Kungsgatan | 34,-28; -602,698; -322,428 | Stone and metal fronts of the 1960s and 70s drawn as old plaster | post-war |
 | Lundbyleden | -160,-2005 | Flat and bare: no banks or outer guard rails | highways |
 | Lindholmen | -1893,-86; -1905,20 | Hill without its rock and woods, old lanterns, Karlatornet's lines | trees, walls, roofs, furniture |
-| Hisingsbron, Älvsborgsbron | -130,-790; -4350,2000 | Shape and colour of the towers, no truss | bridges |
-| Packhusplatsen, river front | -314,-74 to -407,162 | Hertziahuset without domes, Residenset yellow instead of pink | houses |
-| Lunden, Gårda's hill, Kallebäck, Gamlestaden | 2420,120; 2005,-270; 3023,3048; 2584,-2200 | 1960s and 70s drawn as old wooden houses and plain slabs | suburbs |
+| Hisingsbron, Älvsborgsbron | -130,-790; -4350,2000 | Fixed in #491; Älvsborgsbron's towers a little pale | bridges |
+| Packhusplatsen, river front | -314,-74 to -407,162 | Fixed in #465 | houses |
+| Lunden, Gårda's hill, Kallebäck, Gamlestaden | 2420,120; 2005,-270; 3023,3048; 2584,-2200 | Walls and roofs right since #483; yards still open lawn | suburbs |
 | Gårda | 1571,864; 1507,850 | River bright blue without its parapet; everything freshly painted | houses, water |
 | River and opera | -200,-640 | Water too rough and hardly mirrors anything; the opera was fixed in #406 | water, walls |
 
 ## Not covered yet
-Northern and western suburbs; the harbour close up. Photos so far are few, mostly
+The southwest (Högsbo, Frölunda), Backa, Kärra and Tuve; the harbour close up. Photos so far are few, mostly
 publicity pictures (tidy, good weather, edited colours), so wear and litter are probably *under*-reported.
