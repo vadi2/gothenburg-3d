@@ -5,8 +5,8 @@ import { rng } from '../../core/geo.js';
 // Crown per species, in metres: ellipsoid [centre height, radius, half height], where branching starts and ends,
 // how steeply limbs climb, and the number and size of the leaf cards. Sized like the models used further away.
 const SHAPE = [
-  { seed: 11, crown: [6.3, 2.9, 3.5], stem: [0.25, 8.6], limbs: [2.7, 8, 15], rise: 0.75, clusters: 125, card: [1.3, 1.9], bend: 0.12, droop: 0.1 },
-  { seed: 29, crown: [6.9, 1.7, 4.2], stem: [0.16, 10.4], limbs: [2.9, 9.8, 17], rise: 0.9, clusters: 105, card: [0.95, 1.5], bend: 0.16, droop: 0.45 },
+  { seed: 11, crown: [6.3, 2.9, 3.5], stem: [0.25, 8.6], limbs: [3.9, 8, 15], rise: 0.75, clusters: 125, card: [1.3, 1.9], bend: 0.12, droop: 0.1 },
+  { seed: 29, crown: [6.9, 1.7, 4.2], stem: [0.16, 10.4], limbs: [3.7, 9.8, 17], rise: 0.9, clusters: 105, card: [0.95, 1.5], bend: 0.16, droop: 0.45 },
 ];
 
 /**
@@ -74,7 +74,8 @@ export function closeGeometry(THREE, sp) {
     let p;
     if (i < ends.length) p = ends[i].clone();
     else {
-      const h = 1 - (2 * (i - ends.length + 0.5)) / (clusters - ends.length), a = i * 2.39996 + rand() * 0.5, w = Math.sqrt(1 - h * h);
+      const h = 1 - (1.45 * (i - ends.length + 0.5)) / (clusters - ends.length), // none around the stem below the crown
+        a = i * 2.39996 + rand() * 0.5, w = Math.sqrt(1 - h * h);
       const d = V(Math.cos(a) * w, h, Math.sin(a) * w);
       const lobe = Math.max(...lobes.map((l) => l.dot(d)));
       const k = (0.62 + 0.36 * lobe ** 3) * (0.86 + rand() * 0.2);
