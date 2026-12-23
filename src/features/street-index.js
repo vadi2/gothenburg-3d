@@ -68,7 +68,7 @@ function* indexStreets(segments, bridges) {
         }
         grid.insert(p, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
         if (s.sunk || k >= ground) continue;
-        if (hasKerb) kerbed.push(p);
+        if (hasKerb) { kerbed.push(p); p.kerb = true; }
         if (kind === MAJOR) worn.push(p);
         if (kind === RAIL) tracks.push(p);
         if (lines.length) marked.push(p);
@@ -87,6 +87,16 @@ function* indexStreets(segments, bridges) {
         if (distSq(p, x, z) < r * r) return p;
       }
       return null;
+    },
+    /** The pieces of streets and cycleways that begin or end at x,z: { p, ux, uz } with the direction away from there. */
+    armsAt(x, z) {
+      const out = [];
+      for (const p of grid.at(x, z)) {
+        if (p.kind === RAIL) continue;
+        if (Math.hypot(p.ax - x, p.az - z) < 0.15) out.push({ p, ux: p.ux, uz: p.uz });
+        else if (Math.hypot(p.bx - x, p.bz - z) < 0.15) out.push({ p, ux: -p.ux, uz: -p.uz });
+      }
+      return out;
     },
     /**
      * Would paint of street p at x,z be wrong? True on tracks, at junctions, and where p merges with a
