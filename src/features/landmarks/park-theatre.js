@@ -45,7 +45,7 @@ function theatre(p, f, drop) {
   edges(BODY).forEach((e, i) => {
     if (i >= 14 && i < 20) return; // the stage house
     const n = Math.max(1, Math.round(e.len / 2.1)), q = (t) => [e.a[0] + (e.b[0] - e.a[0]) * t, e.a[1] + (e.b[1] - e.a[1]) * t];
-    for (let k = 0; k <= n; k++) { const [x, z] = q(k / n); p.limb([x, i === 0 || i === 1 ? LOW : -0.2, z], [x, TOP - 0.45, z], 0.19, 0.16, WHITE, 8); }
+    for (let k = 0; k <= n; k++) { const [x, z] = q(k / n); p.limb([x, i === 0 || i === 1 ? LOW : -drop, z], [x, TOP - 0.45, z], 0.19, 0.16, WHITE, 8); }
     if (i === 6) { slidingDoors(f, p, ...q(0.5), ...e.n, { sets: 1, metal: WHITE, canopy: 2.2 }); return; }
     const w = e.len / n - 0.75; if (w < 0.6) return;
     for (let k = 0; k < n; k++) {
