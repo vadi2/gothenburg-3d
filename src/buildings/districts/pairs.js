@@ -13,7 +13,7 @@ export function dressPairs(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays,
   const flat = (u0, u1, y0, y1, out) => { t.setNormal(nx, 0, nz); P(u0, y0, out); P(u1, y0, out); P(u1, y1, out); P(u0, y1, out); t.quad(); };
   const side = (u, y0, y1, o, s) => { t.setNormal(ux * s, 0, -uy * s); const [a, b] = s > 0 ? [o, 0] : [0, o]; P(u, y0, a); P(u, y0, b); P(u, y1, b); P(u, y1, a); t.quad(); };
   const level = (u0, u1, y, o, s) => { t.setNormal(0, s, 0); const [a, b] = s > 0 ? [o, 0] : [0, o]; P(u0, y, a); P(u1, y, a); P(u1, y, b); P(u0, y, b); t.quad(); };
-  const paint = (hex, flags = F_RAISED) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, seed, 1, flags); };
+  const paint = (hex, flags = F_RAISED, luck = seed) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, luck, 1, flags); };
   const luck = (u, f) => { const v = Math.sin((ax + ux * u) * 127.1 + (ay + uy * u) * 311.7 + f * 74.7) * 43758.5453; return Math.floor((v - Math.floor(v)) * 255); };
   t.setDepth(0);
 
@@ -57,7 +57,8 @@ export function dressPairs(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays,
   for (const u of doors) {
     const y = Math.max(0.02, ground(u / L) + 0.04);
     paint(d.door); flat(u - 0.85, u + 0.85, Math.min(y, 0.4), 2.35, 0.02);
-    paint('#4a5a60', LAMPLIT); flat(u - 0.72, u + 0.1, y + 0.25, 2.2, 0.03); flat(u + 0.22, u + 0.72, y + 0.25, 2.2, 0.03);
+    paint('#4a5a60', LAMPLIT, 255); // the stairwell is lit all night
+    flat(u - 0.72, u + 0.1, y + 0.25, 2.2, 0.03); flat(u + 0.22, u + 0.72, y + 0.25, 2.2, 0.03);
     paint(d.edge); flat(u - 1.1, u + 1.1, 2.48, 2.62, 0.9); side(u - 1.1, 2.48, 2.62, 0.9, -1); side(u + 1.1, 2.48, 2.62, 0.9, 1); level(u - 1.1, u + 1.1, 2.48, 0.9, -1); level(u - 1.1, u + 1.1, 2.62, 0.9, 1);
     for (let f = 1; f < floors; f++) pane(u, 1.1, f * fh - 0.55, f * fh + 1.25, 0.012, luck(u, f)); // the landings
   }
