@@ -15,10 +15,10 @@ import { CARS, PAINTS } from './cars/specs.js';
 
 // speed: m/s, density: vehicles per metre of lane, rank: used to prefer the bigger road at junctions.
 const CLASS = {
-  motorway:      { speed: 21,  density: 0.016, rank: 6 },
-  trunk:         { speed: 18,  density: 0.016, rank: 6 },
-  primary:       { speed: 13,  density: 0.018, rank: 5, bus: true },
-  secondary:     { speed: 13,  density: 0.018, rank: 5, bus: true },
+  motorway:      { speed: 21,  density: 0.016, rank: 6, lorries: 0.12 },
+  trunk:         { speed: 18,  density: 0.016, rank: 6, lorries: 0.12 },
+  primary:       { speed: 13,  density: 0.018, rank: 5, bus: true, lorries: 0.05 },
+  secondary:     { speed: 13,  density: 0.018, rank: 5, bus: true, lorries: 0.03 },
   tertiary:      { speed: 11,  density: 0.016, rank: 4, bus: true },
   unclassified:  { speed: 9,   density: 0.007, rank: 2 },
   residential:   { speed: 8,   density: 0.007, rank: 2 },
@@ -29,7 +29,6 @@ const RIDE_RADIUS = 420;
 const ACCEL = 2.2, BRAKE = 3, MIN_GAP = 2;
 const LANE_CAPACITY_GAP = 14;            // metres kept free around a newly placed vehicle
 const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-details.js
-const BUILD_BUDGET_MS = 6;               // per frame, while the lane network is being built
 const NEAR = { standard: 42, cinematic: 110 }, MAX_NEAR = 48; // metres within which vehicles get their detailed model, and how many of a type
 const EYES = 420, ALERT = 100;           // metres from the focus within which drivers look out for vehicles from other lanes; further than ALERT every third frame
 const ZEBRA_STOP = 2.6;                  // metres from the middle of a zebra crossing to where drivers stop for it
@@ -38,11 +37,11 @@ const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to whe
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
-const TYPES = Object.entries({ hatch: 0.309, estate: 0.12, van: 0.14, bus: 0 }).map(([name, share]) => typeOf(name, share, SPECS[name]));
-// Built in Gothenburg, see cars/specs.js: about four in ten, nearly all of them from this century. A classic is a treat.
-for (const [name, share] of Object.entries({ v60: 0.09, v70: 0.1, v90: 0.06, xc60: 0.09, xc90: 0.045, e740: 0.01, e240: 0.009, s240: 0.006,
-  amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
-const BUS = TYPES[3];
+const TYPES = Object.entries({ hatch: 0.199, estate: 0.08, van: 0.13, bus: 0 }).map(([name, share]) => typeOf(name, share, SPECS[name]));
+// Built or designed in Gothenburg, see cars/specs.js: nearly six in ten, nearly all of them from this century. A classic is a treat.
+for (const [name, share] of Object.entries({ v60: 0.085, v70: 0.085, v90: 0.055, xc60: 0.095, xc90: 0.04, xc40: 0.06, v40: 0.045, ex30: 0.03, liftback: 0.03, suv: 0.01, coupe: 0.01, e740: 0.01, e240: 0.009, s240: 0.006,
+  amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
+const BUS = TYPES[3], LORRY = TYPES.at(-1); // these two keep to the roads marked for them in CLASS
 const PAINT = ['#e9eaea', '#e9eaea', '#24272b', '#24272b', '#6d7278', '#6d7278', '#a9adb1', '#a9adb1', '#2a4468', '#7d1f1f', '#3d4a3c', '#b8a98c'];
 const BUS_PAINT = ['#2f8f83', '#e6e2d6', '#c9862b'];
 
@@ -93,7 +92,7 @@ export default {
       let pick = random() * nearbyWeight, lane = null;
       for (const l of nearby) if ((pick -= l.weight) <= 0) { lane = l; break; }
       if (!lane || lane.internal || lane.length < 12) return;
-      const type = lane.cls.bus && random() < 0.12 ? BUS : pickType(random);
+      const type = lane.cls.bus && random() < 0.12 ? BUS : random() < lane.cls.lorries ? LORRY : pickType(random);
       const s = type.length / 2 + random() * Math.max(0, lane.length - type.length);
       const p = pointOnLane(lane, s, 0);
       const d = Math.hypot(p.x - focus.x, p.z - focus.z);
@@ -136,7 +135,7 @@ export default {
       for (const l of v.route) ahead += l.length;
       while (ahead < 70 && v.route.length < 8) {
         const last = v.route.length ? v.route[v.route.length - 1] : v.lane;
-        const next = chooseNext(last, v.type === BUS, random);
+        const next = chooseNext(last, v.type === BUS ? 'bus' : v.type === LORRY ? 'lorries' : null, random);
         if (!next) break;
         v.route.push(next); ahead += next.length;
       }
@@ -634,7 +633,7 @@ export default {
     const staticBlockedAt = ctx.blockedAt;
     ctx.blockedAt = (x, z) => {
       const c = staticBlockedAt(x, z);
-      if (c || !close.length) return c;
+      if (c || !close.length || ctx.placing) return c;
       const v = vehicleAt(x, z);
       return v && !v.overBike ? { kind: 'vehicle', data: v } : null;
     };
@@ -645,18 +644,14 @@ export default {
       // street-details.js starts its lamp clock in the frame in which it sets this, and updates before us.
       if (ctx.stats.streetProps) lampTime += dt;
       if (!net) {
-        const until = performance.now() + BUILD_BUDGET_MS;
-        while (!net && performance.now() < until) {
-          const step = building.next();
-          if (step.done) net = ctx.traffic.network = step.value;
-        }
-        if (!net) return;
+        let step;
+        if (!ctx.spare(() => (step = building.next()).done)) return;
+        net = ctx.traffic.network = step.value;
         ctx.stats.trafficLanes = net.lanes.length;
         ctx.mark('traffic');
       }
       if (details) { // also the shapes that the first cars need
-        const until = performance.now() + BUILD_BUDGET_MS / 2;
-        while (details && performance.now() < until) if (details.next().done) details = null;
+        if (ctx.spare(() => details.next().done)) details = null;
         if (!fleet.ready()) return;
       }
       time += dt; frame++;
@@ -690,7 +685,8 @@ export default {
       vehicles.length = kept;
       fleet.draw(vehicles);
       // The car parks last: trees, lamps and other things have found their places by then.
-      if (!parking && !details && ctx.stats.streetProps && ctx.trees) {
+      const lamps = !ctx.stats.lamps || ctx.stats.postsMs?.lamp !== undefined; // furniture.js, if it is there
+      if (!parking && !details && ctx.stats.streetProps && ctx.trees && lamps) {
         parking = createParked(ctx, segments, landuse, net.lanes, (type) => fleet.models.get(type), (rnd) => {
           let type = pickType(rnd);
           if (type.name === 'van' && rnd() < 0.6) type = TYPES[0]; // most of them are out working by day
@@ -699,13 +695,12 @@ export default {
           return { type, paint };
         });
       }
-      if (parking?.step(performance.now() + BUILD_BUDGET_MS / 2)) {
-        parking.draw();
-        for (let i = parking.moved.length - 1; i >= 0; i--) { // the lanes make room for them, gently
-          const [lane, to, beside] = parking.moved[i], want = to - lane.offset, d = want - lane.shift;
-          lane.tight = true; lane.beside = beside;
-          if (Math.abs(d) < 0.01) { lane.shift = want; parking.moved.splice(i, 1); } else lane.shift += Math.sign(d) * Math.min(Math.abs(d), 0.5 * dt);
-        }
+      if (parking?.planning) ctx.spare(parking.step);
+      parking?.draw();
+      for (let i = (parking?.moved.length ?? 0) - 1; i >= 0; i--) { // the lanes make room for them, gently
+        const [lane, to, beside] = parking.moved[i], want = to - lane.offset, d = want - lane.shift;
+        lane.tight = true; lane.beside = beside;
+        if (Math.abs(d) < 0.01) { lane.shift = want; parking.moved.splice(i, 1); } else lane.shift += Math.sign(d) * Math.min(Math.abs(d), 0.5 * dt);
       }
       ctx.stats.vehicles = kept;
     });
@@ -912,7 +907,7 @@ function* markRoundabouts(segs) {
   }
 }
 
-function chooseNext(lane, bus, random) {
+function chooseNext(lane, only, random) {
   let total = 0;
   const w = [];
   for (const o of lane.to.out) {
@@ -921,7 +916,7 @@ function chooseNext(lane, bus, random) {
       const turn = Math.abs(wrap(o.startDir - lane.endDir));
       k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : 0.05);
       if (o.deadEnd) k *= 0.03;
-      if (bus && !o.cls.bus) k *= 0.001;
+      if (only && !o.cls[only]) k *= 0.001;
     }
     w.push(k); total += k;
   }

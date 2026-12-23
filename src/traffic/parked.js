@@ -176,7 +176,7 @@ function* kerbs(ctx, segments, lanes, pick) {
       if (!clear) continue;
       const rot = Math.atan2(ux, uz) + (random() - 0.5) * 0.03, f = type.wheelbase / 2, front = ground(x + ux * f, z + uz * f), back = ground(x - ux * f, z - uz * f);
       const left = ground(x - nx * 0.8, z - nz * 0.8), right = ground(x + nx * 0.8, z + nz * 0.8);
-      cars.push({ x, z, y: (front + back) / 2 + ROAD_Y - LIFT, rot, pitch: -Math.atan2(front - back, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), fade: 0.45 + 0.2 * random() });
+      cars.push({ x, z, y: (front + back) / 2 + ROAD_Y - LIFT, rot, pitch: -Math.atan2(front - back, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), fade: 0.45 + 0.2 * random(), kerb: true });
       const last = rows[rows.length - 1];
       if (last && s - 4.5 - last[1] < 10) last[1] = s + 4.5; else rows.push([s - 4.5, s + 4.5]);
     }
@@ -188,8 +188,8 @@ function* kerbs(ctx, segments, lanes, pick) {
 
 /**
  * `models(type)`: { near: [body, glass], far: [mesh], plain: [mesh] } of the moving cars, whose shapes and materials are shared.
- * `pick(random)`: a type and its paint. Returns { step(until): does a bit of the planning, draw(): once per frame,
- * moved: see kerbs }.
+ * `pick(random)`: a type and its paint. Returns { planning, step(): one bit of the planning, for ctx.spare(),
+ * draw(): once per frame, moved: see kerbs }.
  */
 export function createParked(ctx, segments, landuse, lanes, models, pick) {
   const { THREE } = ctx, grid = new Grid(60), sets = new Map();
@@ -238,7 +238,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       for (const i of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) tiles.get(key).push(q[2 * i], 0, q[2 * i + 1]);
     }
     for (const flat of tiles.values()) {
-      const made = drape({ position: flat, color: null, follows: false, lift: LIFT, tol: 0.04 }, ctx.terrain), geo = new THREE.BufferGeometry();
+      const made = drape({ position: flat, color: null, lift: LIFT, tol: 0.04 }, ctx.terrain), geo = new THREE.BufferGeometry();
       const color = new Float32Array(made.position.length);
       for (let i = 0; i < color.length; i += 3) { color[i] = r; color[i + 1] = g; color[i + 2] = b; }
       for (const [name, a] of [['position', made.position], ['normal', made.normal], ['color', color]]) geo.setAttribute(name, new THREE.BufferAttribute(a, 3));
@@ -296,14 +296,12 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
 
   return {
     moved,
-    /** Plans on until `until` (performance.now()). True when done. */
-    step(until) {
-      while (work && performance.now() < until) {
-        const { done, value } = work.next();
-        if (done) work = null;
-        if (value === 'wait') break;
-      }
-      return !work;
+    /** Still planning? */
+    get planning() { return !!work; },
+    step() {
+      const { done, value } = work.next();
+      if (done) work = null;
+      return done || value === 'wait';
     },
     draw() {
       if (work) return;

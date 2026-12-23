@@ -323,15 +323,16 @@ export function createSynth(ac, random = Math.random) {
         },
       };
     },
-    car(out) {
+    /** An electric car: only its tyres are heard. */
+    electric: (out) => VOICES.car(out, true),
+    car(out, quiet = false) {
       const roll = gainNode(0), tone = filter('bandpass', 700, 0.5), engine = gainNode(0), motor = ac.createOscillator(), src = loop(noise(), 1.05);
       const base = rand(0.88, 1.15);
       chain(src, tone, filter('lowpass', 2200), roll, out);
       motor.type = 'sawtooth';
-      chain(motor, filter('highpass', 80), filter('lowpass', 240), engine, out);
-      motor.start();
+      if (!quiet) { chain(motor, filter('highpass', 80), filter('lowpass', 240), engine, out); motor.start(); }
       return {
-        sources: [src, motor],
+        sources: quiet ? [src] : [src, motor],
         set(v, doppler) {
           const k = Math.min(1.3, v / 14);
           glide(roll.gain, 0.42 * k ** 1.3); glide(tone.frequency, (480 + 480 * k) * base * doppler);

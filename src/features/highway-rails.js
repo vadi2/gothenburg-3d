@@ -4,7 +4,7 @@
 // between the two halves of a viaduct is made here.
 import { hash01 } from '../core/geo.js';
 import { isHighway } from '../core/road-width.js';
-import { streetIndex, along, slice, MAJOR, RAIL, M_ALL } from './street-index.js';
+import { streetIndex, along, MAJOR, RAIL, M_ALL } from './street-index.js';
 
 const STEP = 4;          // m between posts, the usual spacing on Swedish roads
 const OUT = 0.6;         // m from the asphalt to the beam
@@ -26,11 +26,10 @@ export default {
     const { segments } = await ctx.load('roads');
     const work = build(ctx, segments);
     let done = false;
-    ctx.onUpdate((dt) => {
+    ctx.onUpdate(() => {
       if (done) return;
-      const t0 = performance.now();
       try {
-        while (!done && performance.now() - t0 < slice(dt) / 2) done = !!work.next().done;
+        done = ctx.spare(() => work.next().done);
       } catch (err) {
         console.error('[feature highway-rails]', err);
         done = true; // the roads work without rails

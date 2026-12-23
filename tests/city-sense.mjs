@@ -15,6 +15,7 @@ const LIMITS = {
   'street ends in nothing': 1, 'landmark without its building': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 29, // masts: most stand between the tracks
+  'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 16, 'street without a surface': 2, // decks a little wider than drawn
   'track without rails': 0, 'street under the ground': 5, // two bridge ends
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
@@ -101,9 +102,9 @@ try {
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000, polling: 200 });
   const r = await page.evaluate(async (names) => {
     const { ctx, errors } = window.__game, streets = new Set(names), list = [];
-    // Furniture and shops are placed after boot, bit by bit: go on until nothing new arrives.
+    // Furniture and shops are placed after boot, bit by bit: go on until nothing new arrives for a while.
     let steps = 0;
-    for (let quiet = 0, seen = 0; quiet < 40 && steps < 6000; steps++) {
+    for (let quiet = 0, seen = 0; quiet < 300 && steps < 6000; steps++) {
       ctx._update(0.05);
       const n = ctx.posts.length + !!ctx.shops + !!ctx.trees;
       if (n !== seen || !ctx.shops || !ctx.trees || !ctx.lampHeads) { seen = n; quiet = 0; } else quiet++;
@@ -117,15 +118,21 @@ try {
       for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const c = ctx.blockedAt(x + a, z + b); if (!c) return null; hit ??= c.kind; }
       return hit;
     };
+    ctx.placing = true; // walls and water only: a tram that happens to pass a shop is not a wall
     const kinds = {};
     for (const { kind, items, onDeck } of ctx.posts) {
       kinds[kind] = (kinds[kind] ?? 0) + items.length;
       if (onDeck) continue; // on a viaduct, above the streets this looks at
-      for (const { x, z } of items) {
-        const hit = inside(x, z, 0.3);
+      for (const item of items) {
+        const { x, z } = item, hit = inside(x, z, 0.3);
         if (hit === 'building') list.push([`${kind} inside a building`, x, z]);
         else if (hit === 'water') list.push([`${kind} in the water`, x, z]);
-        if (onStreet(x, z, 0.4)) list.push([`${kind} on a street`, x, z]);
+        if (item.kerb) { // parked along a street: both ends right at its kerb, so that there is room to pass and it blocks no other street
+          for (const e of [-2, 2]) {
+            const q = ctx.nearestRoad(x + Math.sin(item.rot) * e, z + Math.cos(item.rot) * e, 8, isStreet), inset = q ? q.seg.width / 2 - q.dist : 0;
+            if (inset < 0.7 || inset > 1.35) { list.push(['parked car away from the kerb', x, z, `${inset.toFixed(1)} m`]); break; }
+          }
+        } else if (onStreet(x, z, 0.4)) list.push([`${kind} on a street`, x, z]);
       }
     }
     for (const s of ctx.shops) {
@@ -134,6 +141,7 @@ try {
       if (up > 1 || up < -0.6) list.push(['shop floating or buried', s.x, s.z, `${up.toFixed(1)} m`]);
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
     }
+    ctx.placing = false;
     // Every street and track is drawn: look straight down on the ground, streets, decks and rails every 5 m along each line.
     const { segments } = await ctx.load('roads'), CELL = 4, cells = new Map(), lookAt = [], id = (a, b) => a * 100003 + b;
     for (const s of segments) {

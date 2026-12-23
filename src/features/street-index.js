@@ -5,8 +5,8 @@ import { Grid } from '../core/spatial.js';
 import { highwayLanes, isHighway, isRamp, linesOf, roadWidth } from '../core/road-width.js';
 import { settStreet } from '../core/street-stone.js';
 
-// Setup work / tile building per frame, ms: 5 at 60 fps, more when frames are slow anyway.
-export const slice = (dt) => Math.min(20, Math.max(5, dt * 200));
+/** Older way to share out time, for branches that still import it. Use ctx.spare() instead: core/spare-time.js. */
+export const slice = () => 4; // ms
 
 export const MAJOR = 0, SERVICE = 1, CYCLE = 2, RAIL = 3;
 export const CARS = (1 << MAJOR) | (1 << SERVICE), M_MAJOR = 1 << MAJOR, M_RAIL = 1 << RAIL;

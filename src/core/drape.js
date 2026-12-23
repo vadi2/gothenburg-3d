@@ -1,6 +1,8 @@
 // Fits triangles to the hills. They can be far longer than a terrain cell, so any triangle that would miss the
 // ground is split until it fits. Every corner keeps its own height above the ground.
 // No three.js or ctx here: worker-drape.js runs this too.
+import { ribbonMesh } from './ribbons.js';
+
 class Floats {
   constructor(n) { this.a = new Float32Array(n); this.n = 0; }
   room(k) { if (this.n + k > this.a.length) { const b = new Float32Array(Math.max(this.a.length * 2, this.n + k)); b.set(this.a); this.a = b; } }
@@ -9,11 +11,12 @@ class Floats {
 
 /**
  * Three corners per triangle in, x y z each, with a colour per corner (or none).
- * follows: corners already include the terrain height (streets); otherwise y is height above ground.
+ * y is height above ground. ribbons: streets as ribbons.js packs them, instead of corners.
  * lawns: leave out the green triangles that lie on unpaved ground, as the terrain below looks the same (terrain.js).
  * lift: m added to every corner. tol: m a triangle may miss the ground by.
  */
-export function drape({ position: a, color: C, follows, lawns, lift, tol }, T) {
+export function drape({ ribbons, position: a, color: C, lawns, lift, tol }, T) {
+  if (ribbons) ({ position: a, color: C } = ribbonMesh(ribbons));
   const { cols, rows, cell, x0, z0, h, heightAt, normalAt } = T;
   const size = Math.ceil(a.length * 1.6);
   const pos = new Floats(size), nor = new Floats(size), col = C ? new Floats(size) : null;
@@ -104,8 +107,8 @@ export function drape({ position: a, color: C, follows, lawns, lift, tol }, T) {
   for (let i = 0; i < a.length; i += 9) {
     if (col) { cr = C[i]; cg = C[i + 1]; cb = C[i + 2]; green = lawns && map && cg - Math.max(cr, cb) >= 0.04; }
     const ax = a[i], az = a[i + 2], bx = a[i + 3], bz = a[i + 5], cx = a[i + 6], cz = a[i + 8];
-    const ha = heightAt(ax, az), hb = heightAt(bx, bz), hc = heightAt(cx, cz), k = follows ? 1 : 0;
-    add(ax, a[i + 1] - ha * k + lift, az, ha, bx, a[i + 4] - hb * k + lift, bz, hb, cx, a[i + 7] - hc * k + lift, cz, hc, 0);
+    const ha = heightAt(ax, az), hb = heightAt(bx, bz), hc = heightAt(cx, cz);
+    add(ax, a[i + 1] + lift, az, ha, bx, a[i + 4] + lift, bz, hb, cx, a[i + 7] + lift, cz, hc, 0);
   }
   return { position: pos.done(), normal: nor.done(), ...(col && { color: col.done() }) };
 }
