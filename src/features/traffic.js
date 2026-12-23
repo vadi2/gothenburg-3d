@@ -398,7 +398,7 @@ export default {
 
       if (!forBike) { v.bikeWait = 0; const d = v.squeeze - v.dodge; v.dodge += Math.sign(d) * Math.min(Math.abs(d), v.speed * (d > 0 ? 0.2 : 0.15) * dt); }
       if (v.lane.tight) {                          // the kerb right beside us, or parked cars
-        const most = v.lane.shift < 0 ? 0.03 : 0.2;
+        const most = v.lane.shift < 0 || !v.lane.reverse ? 0.03 : 0.2;
         if (v.dodge > most) v.dodge = Math.max(most, v.dodge - 0.5 * dt);
       }
 
