@@ -8,7 +8,7 @@
 //    three models and the vertex shader collapses the two an instance is not; the far geometry is one
 //    26-triangle shape that morphs into each species. Trees are stored per tile, and only tiles in view
 //    are copied into the instance buffers.
-import { rng } from '../core/geo.js';
+import { distSqToSegment, rng } from '../core/geo.js';
 import { ROAD_WIDTH } from './roads.js';
 import { closeGeometry, leafTexture } from './trees/close-up.js';
 
@@ -195,7 +195,9 @@ function* plant(mask, mapped, ctx) {
   }
   // Bike-share racks move from their data point (the raster keeps that free) to the nearest clear kerb.
   const racks = ctx.bikeShare?.stations ?? [];
-  const inRack = (x, z) => racks.some((r) => {
+  const cell = (x, z) => Math.floor(x / 16) * 4096 + Math.floor(z / 16), nearRack = new Set();
+  for (const r of racks) for (const i of [-10, 10]) for (const j of [-10, 0, 10]) { nearRack.add(cell(r.x + i, r.z + j)); nearRack.add(cell(r.x, r.z + j)); }
+  const inRack = (x, z) => nearRack.has(cell(x, z)) && racks.some((r) => {
     const dx = x - r.x, dz = z - r.z;
     if (dx * dx + dz * dz > 100) return false;
     const ux = Math.sin(r.heading), uz = Math.cos(r.heading);
@@ -212,22 +214,25 @@ function* plant(mask, mapped, ctx) {
   }
 
   /** May a mapped tree stand here? Close to walls and kerbs the raster is too coarse, so measure. */
-  function free(x, z) {
+  function free(x, z, streets) {
     const m = mask.at(x, z);
     if (m < FIRM) return true;
     if (m === FIRM) return false;
-    for (const wide of [true, false]) {
-      const near = ctx.nearestRoad(x, z, wide ? 7.5 : 4, (s) => s.width >= 8 === wide && s.level >= 0);
-      if (near && near.dist < near.seg.width / 2 + 0.5) return false;
+    for (const { xz, width } of streets) {
+      const d2 = (width / 2 + 0.5) ** 2;
+      for (let i = 0; i < xz.length - 2; i += 2) if (distSqToSegment(x, z, xz[i], xz[i + 1], xz[i + 2], xz[i + 3]) < d2) return false;
     }
     return !ctx.blockedAt(x + 1.4, z) && !ctx.blockedAt(x - 1.4, z) && !ctx.blockedAt(x, z + 1.4) && !ctx.blockedAt(x, z - 1.4);
   }
   /** The mapped spot or the nearest free one: streets here are drawn a little wider or narrower than they are. */
   function settle(x, z) {
-    if (free(x, z)) return [x, z];
+    if (mask.at(x, z) < FIRM) return [x, z];
+    const streets = [];
+    ctx.nearestRoad(x, z, 12, (s) => { if (s.level >= 0) streets.push(s); return false; }); // only collects
+    if (free(x, z, streets)) return [x, z];
     for (let r = 1; r <= 4; r++) for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2, u = x + Math.cos(a) * r, v = z + Math.sin(a) * r;
-      if (free(u, v)) return [u, v];
+      if (free(u, v, streets)) return [u, v];
     }
     return null;
   }
@@ -235,7 +240,10 @@ function* plant(mask, mapped, ctx) {
   const noise = valueNoise(rng(57));
   // Trees come in patches of a kind, so that a street or a grove looks planted together.
   const patch = (x, z, own) => rand() * own + noise(x / 90 + 500, z / 90) * (1 - own);
-  const count = (size) => { const m = new Map(), key = (x, z) => `${Math.floor(x / size)},${Math.floor(z / size)}`; return { add: (x, z) => m.set(key(x, z), (m.get(key(x, z)) || 0) + 1), at: (x, z) => m.get(key(x, z)) || 0 }; };
+  const count = (size) => {
+    const m = new Map(), key = (x, z) => Math.floor(x / size) * 4096 + Math.floor(z / size);
+    return { add(x, z) { const k = key(x, z); m.set(k, (m.get(k) || 0) + 1); }, at: (x, z) => m.get(key(x, z)) || 0 };
+  };
   const survey = count(SURVEY), dense = count(32);
 
   let n = 0;
