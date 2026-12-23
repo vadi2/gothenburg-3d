@@ -3,7 +3,7 @@
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect, lid, wall, curtain, posts, beam, LIT, ROOM, UNLIT } from './facade.js';
 import { posterCase, revolvingDoor, slidingDoors } from './glass-doors.js';
-import { arena } from './scandinavium.js';
+import { ARENA_SOLIDS, arena } from './scandinavium.js';
 
 const CONCRETE = paint('#b9b6ae', 'ochre'), CONCRETE_DARK = paint('#8b887f', 'ochre'), TIMBER = paint('#a9825a', 'wood'), TIMBER_DARK = paint('#7f5f42', 'wood');
 const FELT = paint('#6f7272', 0), ALU = paint('#c3c9cb', 0), DARK = paint('#3b4043', 0), SOLAR = paint('#243247', 'pane');
@@ -18,7 +18,7 @@ export default [
   { name: 'Hotelltorn väst', at: [1294, 1086.2], origin: [1294, 1086.2], heading: 7.6, door: [0, 15], build: (p, f, d) => tower(p, f, d, W1, 77, 11, tone('#2f4d4c', '#38585a', '#6f8583', '#243c3c'), [0.667, 0.27]) },
   { name: 'Hotelltorn mitt', at: [1347.3, 1079.7], origin: [1347.3, 1079.7], heading: 7.2, door: [0, 15], build: (p, f, d) => tower(p, f, d, W2, 82, 12, tone('#34516a', '#3e5c74', '#8596a0', '#274054'), [0.667, 0.34]) },
   { name: 'Hotelltorn öst', at: [1401.1, 1072.9], origin: [1401.1, 1072.9], heading: 7, door: [0, 14], build: (p, f, d) => tower(p, f, d, W3, 100, 14, tone('#456880', '#4f738a', '#a3b1b9', '#35566c'), [0.5, 0.34]) },
-  { name: 'Scandinavium', at: [1240.4, 882.1], origin: [1240.4, 882.1], heading: 92.1, door: [66, 20], build: arena },
+  { name: 'Scandinavium', at: [1240.4, 882.1], origin: [1240.4, 882.1], heading: 92.1, door: [66, 20], solids: ARENA_SOLIDS, build: arena },
   { name: 'Universeum', at: [1339.7, 1300.7], origin: [1339.7, 1300.7], heading: 163.4, door: [52, -6], build: scienceCentre },
   { name: 'Världskulturmuseet', at: [1354.3, 1395.2], origin: [1354.3, 1395.2], heading: 29.4, door: [-30, 8], build: museum },
 ];

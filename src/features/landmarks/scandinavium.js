@@ -82,6 +82,12 @@ export function arena(p, f, drop) {
   entrance(p, f, drop);
 }
 
+/** What a rider bumps into: the hall out to the front of its columns, and the posts under the terrace of the entrance building. */
+export const ARENA_SOLIDS = [
+  Array.from({ length: 48 }, (_, i) => at(i * 7.5, R + 0.55)),
+  ...Array.from({ length: 8 }, (_, i) => { const [x, z] = at(-40 + (69 * (i + 1)) / 15, 77.9); return [[x - 0.15, z - 0.15], [x + 0.15, z - 0.15], [x + 0.15, z + 0.15], [x - 0.15, z + 0.15]]; }),
+];
+
 /** The glazed bay along the east side, 2001: a silver box hanging out over the drive. */
 function restaurant(f) {
   const N = 10, A = 36, r = R + 3, lo = 3.9, hi = 9, deg = (i) => 90 - A + (2 * A * i) / N;
