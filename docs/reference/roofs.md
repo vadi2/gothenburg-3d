@@ -35,3 +35,10 @@ Seen in [magasin-air] and [avenyn-air], on almost every house; the game's roofs 
 
 The low hall at the southwest corner is one plain dark box in the game. In reality it is three parallel roofs: orange pantiles at the
 street, then red sheet with long skylights, then red sheet with chimneys and a row of cooling units.
+
+## Lindholmen from above
+Seen [lindholmen-air], against the game at -1500,-260, 190 m up:
+- Skateberget is **nearly all red**: orange tiles on the rows of small houses, wine-red sheet on the larger ones. Two or three dark roofs. The game mixes in green and
+  black. Chimneys: two to four small ones per house, in line on the ridge.
+- Campus and newer blocks: flat or low dark grey roofs covered with **rows of black solar panels** and long skylights. None in the game.
+- The old workshop hall is a single black surface with lines of low skylights; the car park's roof is pale concrete with parked cars.

@@ -14,3 +14,21 @@ Seen [canal]:
 Vallgraven [moat]: grass banks down to a rough stone wall, willows and limes over the water, stone bridge with balusters.
 
 River quays [packhuskajen, fishermen]: granite edge, wide flat steps down to the water, granite posts with chain, black iron mooring posts.
+
+## The river
+Seen [opera-dusk, majorna-air]:
+- From the air by day the river is dark **green-grey** and smooth, with long V-shaped wakes; no visible waves.
+- At dusk it mirrors the sky almost completely (`#969a9c`), and red walls and white masts appear as long broken stripes under the objects.
+  The game's river has steep, high-contrast ripples and hardly mirrors the opera at all.
+- The south shore west of Masthugget is ferry terminal, parked lorries, large asphalt areas and pontoon quays, then the road, then houses.
+
+## At night
+Seen [canal-night, night-ljus, night-guide]:
+- The canal is **smooth and nearly black**, `#141416` to `#362e28`, with long unbroken gold streaks (`#a86e2f`) under every lamp and window, and red
+  or blue ones under signs. The river by Älvsborgsbron does the same: yellow and white streaks from shore to shore, straight down towards the viewer.
+- By Feskekörka the water is still enough to mirror the whole building.
+- Game at -190,108 facing east, 22:30: blue water with strong small ripples in Standard, darker in Cinematic; in both only two short broken
+  streaks, although a dozen lamps and hundreds of lit windows stand along the far side. Calmer water and a streak per light would do most of it.
+- Around the canal: walls lit warm `#bb8441` from below, a light line along some eaves, the granite quay wall lit only near lamps.
+
+By day the canal in Cinematic is now dark grey-green, close to the photo; Standard is still light blue (seen from above at -5,-20).

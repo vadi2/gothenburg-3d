@@ -2,19 +2,8 @@
 // Length, width, height, wheelbase and wheel size are the published ones; the rest was read off photographs.
 // By the project's rules there are no badges, no names and no slanted bar across the grille.
 import { BLINK, COLOR as C } from './body.js';
-
-/**
- * The two rows of points of a cabin. foot, head: z of [front glass at the centre, at its edge, first point of the side,
- * ...pillars, last point of the side, rear glass at its edge, at the centre]; footX, headX: half the width at the side.
- */
-function cab({ foot, head, footX, headX, glass = 0.07, tail = glass }) {
-  const row = (z, a) => {
-    const n = z.length, g = a - glass, h = a - tail, b = z.slice(3, n - 3);
-    return [[0, z[0]], [g * 0.55, z[0] + (z[1] - z[0]) * 0.3], [g, z[1]], [a - 0.012, z[2]], ...b.map((q) => [a, q]), [a - 0.02, z[n - 3]], [h, z[n - 2]], [h * 0.55, z[n - 1] + (z[n - 2] - z[n - 1]) * 0.3], [0, z[n - 1]]];
-  };
-  const f = row(foot, footX), K = f.length - 1;
-  return { foot: f, head: row(head, headX), sides: [3, K - 3], glass: 1.9 };
-}
+import { cab } from './cab.js';
+import { classics, PAINT } from './classics.js';
 
 const PLATE_Y = 0.46;
 
@@ -225,5 +214,5 @@ const e740 = {
 const TODAY = [['#e9eaea', 5], ['#17191b', 5], ['#5d6268', 4], ['#a4a8ab', 3], ['#27405e', 2], ['#3f4a47', 1], ['#c9c1b2', 1], ['#6b1d22', 1]];
 const EIGHTIES = [['#d9d4c4', 3], ['#8f1f1d', 3], ['#23395c', 3], ['#e4e4e0', 3], ['#8d9296', 2], ['#234236', 2], ['#17191b', 1], ['#c08a2e', 1], ['#9a8a6a', 1]];
 
-export const CARS = { v60, v90, v70, xc60, xc90, s240, e240, e740 };
-export const PAINTS = { v60: TODAY, v90: TODAY, v70: TODAY, xc60: TODAY, xc90: TODAY, s240: EIGHTIES, e240: EIGHTIES, e740: EIGHTIES };
+export const CARS = { v60, v90, v70, xc60, xc90, s240, e240, e740, ...classics(s240) };
+export const PAINTS = { v60: TODAY, v90: TODAY, v70: TODAY, xc60: TODAY, xc90: TODAY, s240: EIGHTIES, e240: EIGHTIES, e740: EIGHTIES, ...PAINT };

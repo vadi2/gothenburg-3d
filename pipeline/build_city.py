@@ -12,7 +12,7 @@ import json, math, sys, pathlib, hashlib
 import pyarrow.parquet as pq
 from shapely import wkb
 from shapely.geometry import Polygon, MultiPolygon, LineString, MultiLineString, Point, box
-from shapely.ops import substring
+from shapely.ops import substring, unary_union
 import numpy as np
 import shapely
 
@@ -31,6 +31,7 @@ def proj_geom(g):
     return shapely.transform(g, lambda c: (c - _O) * _S)
 
 CLIP = proj_geom(box(*BBOX))
+SLIVER, GATEWAY = 5, 60  # m
 
 def dm(coords):
     """Flatten [(x,y),...] -> [x_dm, y_dm, ...] dropping consecutive duplicates."""
@@ -116,6 +117,95 @@ def bridge_spans(r, lines, g):
             out[i].append(tuple(ends))
     return [sorted(o) for o in out]
 
+class Houses:
+    """Tells a gateway through a building, which the map calls a tunnel too, from a real one."""
+
+    def __init__(self, blds):
+        self.shapes = [Polygon(list(zip(ring[::2], ring[1::2]))).buffer(0) for ring in (b["r"][0] for b in blds)]
+        self.tree = shapely.STRtree(self.shapes)
+
+    def gateway(self, line):
+        if line.length > GATEWAY:
+            return False
+        line = LineString([(x * 10, y * 10) for x, y in line.coords])
+        near = [self.shapes[i] for i in self.tree.query(line)]
+        return bool(near) and unary_union(near).intersection(line).length > line.length / 2
+
+
+def tunnels(r, g0, houses):
+    """Stretches of a road or railway that are in a tunnel, as [[from, to], ...] fractions of its length.
+
+    Overture keeps a street as one long segment and says which part of it is a tunnel. Trams are left whole: trams.js
+    has its own tunnels. What is left open for less than SLIVER metres counts as tunnel too. Gateways through houses
+    stay open: passages.js cuts the opening.
+    """
+    if r["subtype"] not in ("road", "rail") or r.get("class") == "tram":
+        return []
+    out, gap = [], SLIVER / g0.length
+    flags = (r.get("road_flags") or []) + (r.get("rail_flags") or [])
+    for a, b in sorted(span(f) for f in flags if "is_tunnel" in (f.get("values") or [])):
+        a, b = 0 if a < gap else a, 1 if b > 1 - gap else b
+        if out and a - out[-1][1] < gap:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    below = [span(lr) for lr in r.get("level_rules") or [] if (lr.get("value") or 0) < 0]
+    return [[a, b] for a, b in out if any(min(b, d) > max(a, c) for c, d in below)
+            or not houses.gateway(substring(g0, a, b, normalized=True))]
+
+
+def span(rule):
+    a, b = rule.get("between") or (0, 1)
+    return a or 0, 1 if b is None else b
+
+
+def stretches(r, g0, houses):
+    """Cuts a road or railway where its tunnels begin and end: (geometry, in a tunnel?, flags, level) of each stretch."""
+    under = tunnels(r, g0, houses)
+    cuts = sorted({0, 1, *(v for t in under for v in t)})
+    for a, b in zip(cuts, cuts[1:]):
+        tunnel = any(t[0] <= a and b <= t[1] for t in under)
+        here = lambda rule: min(b, span(rule)[1]) - max(a, span(rule)[0]) > 0.5 / g0.length
+        flags, level = set(), 0
+        for f in filter(here, r.get("road_flags") or []) if under else r.get("road_flags") or []:
+            flags.update(f.get("values") or [])
+        for lr in filter(here, r.get("level_rules") or []) if under else r.get("level_rules") or []:
+            level = lr.get("value") or level
+        if under and r["subtype"] == "rail":
+            level = min(level, -1) if tunnel else max(level, 0)
+        yield substring(g0, a, b, normalized=True) if under else g0, tunnel, flags, level
+
+
+def roads(raw, blds):
+    """Every road, path and track as a list of segments for roads.json."""
+    segs, houses = [], Houses(blds)
+    for r in pq.read_table(raw / "segments.parquet").to_pylist():
+        g0 = proj_geom(wkb.loads(r["geometry"]))
+        parts = [(ln, *rest) for g, *rest in stretches(r, g0, houses) for ln in lines(g.intersection(CLIP))]
+        spans = iter(bridge_spans(r, [p[0] for p in parts], g0)) if r["subtype"] == "rail" else None
+        for ln, tunnel, flags, level in parts:
+            on_bridge = next(spans) if spans else None
+            if ln.length < 0.5:
+                continue
+            s = {"t": r["subtype"], "c": r.get("class") or "unknown", "p": dm(ln.coords)}
+            if r.get("subclass"): s["sc"] = r["subclass"]
+            if "is_bridge" in flags and not tunnel: s["br"] = 1
+            if tunnel: s["tu"] = 1
+            if level: s["lv"] = level
+            name = (r.get("names") or {}).get("primary")
+            if name: s["n"] = name
+            if on_bridge: s["bs"] = (on_bridge, ln.length)
+            segs.append(s)
+    separate_tracks.fix(segs)  # room for trams to pass each other
+    for s in segs:             # bridges of railways: [from, to, ...] in dm along "p", which fix() may have moved a little
+        if "bs" in s:
+            on_bridge, length = s["bs"]
+            k = LineString(list(zip(s["p"][::2], s["p"][1::2]))).length / length
+            s["bs"] = [round(v * k) for span in on_bridge for v in span]
+    road_widths.fix(segs)
+    road_ends.fix(segs)
+    return segs
+
 def main(raw, out):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -147,38 +237,7 @@ def main(raw, out):
     write(out / "buildings.json", {"buildings": blds})
 
     # ---------------- roads, paths, rail
-    segs = []
-    for r in pq.read_table(raw / "segments.parquet").to_pylist():
-        g0 = proj_geom(wkb.loads(r["geometry"]))
-        g = g0.intersection(CLIP)
-        flags = set()
-        for fr in (r.get("road_flags") or []):
-            flags.update(fr.get("values") or [])
-        level = 0
-        for lr in (r.get("level_rules") or []):
-            level = lr.get("value") or level
-        spans = iter(bridge_spans(r, lines(g), g0)) if r["subtype"] == "rail" else None
-        for ln in lines(g):
-            on_bridge = next(spans) if spans else None
-            if ln.length < 0.5:
-                continue
-            s = {"t": r["subtype"], "c": r.get("class") or "unknown", "p": dm(ln.coords)}
-            if r.get("subclass"): s["sc"] = r["subclass"]
-            if "is_bridge" in flags: s["br"] = 1
-            if "is_tunnel" in flags: s["tu"] = 1
-            if level: s["lv"] = level
-            name = (r.get("names") or {}).get("primary")
-            if name: s["n"] = name
-            if on_bridge: s["bs"] = (on_bridge, ln.length)
-            segs.append(s)
-    separate_tracks.fix(segs)  # room for trams to pass each other
-    for s in segs:             # bridges of railways: [from, to, ...] in dm along "p", which fix() may have moved a little
-        if "bs" in s:
-            on_bridge, length = s["bs"]
-            k = LineString(list(zip(s["p"][::2], s["p"][1::2]))).length / length
-            s["bs"] = [round(v * k) for span in on_bridge for v in span]
-    road_widths.fix(segs)
-    road_ends.fix(segs)
+    segs = roads(raw, blds)
     write(out / "roads.json", {"segments": segs})
 
     # ---------------- water + land use (parks, grass, plazas...)

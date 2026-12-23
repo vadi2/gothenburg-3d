@@ -1,6 +1,6 @@
 // Bilinear sampling of the terrain's height grid. No three.js or ctx here: workers use it too.
 // Heights outside the grid repeat its edge.
-export function heightField({ cols, rows, cell, x0, z0, h }) {
+export function heightField({ cols, rows, cell, x0, z0, h, pavedMap }) {
   const heightAt = (x, z) => {
     const u = Math.min(Math.max((x - x0) / cell, 0), cols - 1), v = Math.min(Math.max((z - z0) / cell, 0), rows - 1);
     const c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2);
@@ -24,5 +24,5 @@ export function heightField({ cols, rows, cell, x0, z0, h }) {
     const l = 1 / Math.sqrt(X * X + Z * Z + 1);
     out[k] = X * l; out[k + 1] = l; out[k + 2] = Z * l;
   };
-  return { cols, rows, cell, x0, z0, h, heightAt, normalAt };
+  return { cols, rows, cell, x0, z0, h, pavedMap, heightAt, normalAt };
 }
