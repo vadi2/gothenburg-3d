@@ -32,3 +32,11 @@ Seen [lindholmen, lindholmen-air]:
 Seen [bf A1, A2, J4, J5]: Avenyn has one row on each side, trunks bare up to about 3 m, open layered crowns. In late August and September **neighbouring trees differ**:
 one brown and thin, the next green; tops yellow-green above dark green. Järntorget has Japanese cherries: short trunk forking at 2–2.5 m, crowns wider than high
 and touching, blossom before most leaves; and an avenue of thick straight trunks with ridged bark, 6–8 m apart (estimated).
+
+## Nya Allén
+Seen [vastlanken], early summer: **four rows** of large trees, two on each side of the road. The crowns nearly meet over the lanes and hang down to about 3 m; seen along the road they
+make two unbroken green walls with a strip of sky between. Crown `#30451d` in shade, `#556e3b` lit. Trunks are dark, straight and slender, 8–10 m apart (estimated).
+Between the two rows on each side runs a **path of brown gravel** `#8e8277`, leaf litter at the edges, no kerb. Lawn beside it is uneven, with bare earth under the trees.
+A blue direction sign on a grey gantry spans the road (photographed near Sprängkullsgatan).
+
+Gårda [garda]: hardly any street trees on Fabriksgatan's southern half, the fronts stand straight on the footway; at the north end a row of tall dark **spruces** in a grass strip.
