@@ -1,0 +1,404 @@
+// What years of traffic leave on a street: polished wheel tracks, repaired patches, cracks, gutters with dirt and
+// leaves, manholes, drains, and the setts and grooves that tram rails lie in. Used by street-details.js.
+//
+// Two see-through meshes per tile, drawn after the ground in the order things were added and without writing depth, so
+// layers that overlap never flicker through each other. `solid` has things with a colour of their own. `tint` only makes
+// what is below it darker or lighter: it needs no light or shadow of its own, which makes it cheap although it is big.
+import { hash01 } from '../core/geo.js';
+import { ROAD_Y } from './roads.js';
+import { MAJOR, CARS } from './street-index.js';
+
+export const LIFT = 0.055;          // clears the 5 cm by which terrain-drape.js lets streets miss the ground
+const RAIL_Y = 0.195;        // with LIFT just above the rails, which terrain-drape.js lifts to 0.24
+const SIZE = 1024, M = 4;    // the texture is SIZE px square and its strips repeat every M metres along the street
+
+// Where things are in the texture, px: [left, right] for strips, [left, top, right, bottom] for single items.
+const STRIP = { setts: [8, 312], lane: [326, 454], gutter: [470, 550], seam: [566, 598], rail: [612, 676], paint: [692, 724] };
+const ITEM = {
+  manhole: [744, 8, 872, 136], drain: [888, 8, 1016, 104], patch: [744, 152, 1016, 424], leaves: [744, 440, 1016, 712],
+  stain: [744, 728, 872, 856], crack: [888, 728, 1016, 1016], valve: [744, 872, 808, 936],
+};
+// Told apart by their left edge.
+const TINT = new Set([STRIP.lane, STRIP.gutter, STRIP.seam, ITEM.stain, ITEM.crack].map((r) => r[0]));
+const WHITE = [1, 1, 1], GRANITE = [1.35, 1.33, 1.3];
+
+/** Offsets of a street's edge from its centreline at point i, as buildRibbons mitres them (for a half width of 1). */
+export function miter(p, i) {
+  const n = p.length / 2;
+  let nx = 0, nz = 0, m = 1, fx = 0, fz = 0;
+  if (i > 0) { const dx = p[2 * i] - p[2 * i - 2], dz = p[2 * i + 1] - p[2 * i - 1], l = Math.hypot(dx, dz) || 1; fx = -dz / l; fz = dx / l; nx += fx; nz += fz; }
+  if (i < n - 1) { const dx = p[2 * i + 2] - p[2 * i], dz = p[2 * i + 3] - p[2 * i + 1], l = Math.hypot(dx, dz) || 1; nx += -dz / l; nz += dx / l; }
+  const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+  if (i > 0 && i < n - 1) m = Math.min(1 / Math.max(Math.abs(fx * nx + fz * nz), 0.3), 2.5);
+  return [nx * m, nz * m];
+}
+
+export function createWear(ctx, streets) {
+  const { THREE } = ctx;
+  const mat = new THREE.MeshLambertMaterial({
+    map: wearTexture(ctx), vertexColors: true, transparent: true, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+  });
+  mat.name = 'street wear';
+  const tint = tintMaterial(THREE, mat.map), layer = () => ({ pos: [], col: [], uv: [] });
+  const newOut = () => ({ solid: layer(), tint: layer() });
+
+  /** One flat quad a-b-c-d (each [x, y, z]), uv in px, alpha at a+d and b+c. Turned to face up. */
+  function put(out, a, b, c, d, uv, col, a0 = 1, a1 = a0) {
+    out = out[TINT.has(uv[0]) ? 'tint' : 'solid'];
+    const v = [a, b, c, d], up = (c[2] - a[2]) * (d[0] - b[0]) - (c[0] - a[0]) * (d[2] - b[2]) > 0;
+    for (const k of up ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) {
+      out.pos.push(v[k][0], v[k][1], v[k][2]);
+      out.col.push(col[0], col[1], col[2], k === 0 || k === 3 ? a0 : a1);
+      out.uv.push(uv[2 * k] / SIZE, 1 - uv[2 * k + 1] / SIZE);
+    }
+  }
+
+  /** Runs along piece p from t0 to t1 (metres), between the offsets d0 and d1, cut to follow the ground. */
+  function strip(out, p, t0, t1, d0, d1, name, { y = ROAD_Y, col = WHITE, a0 = 1, a1 = a0, from = p.from } = {}) {
+    const [u0, u1] = STRIP[name], e0 = (p.m0 ??= miter(p.xz, p.i / 2)), e1 = (p.m1 ??= miter(p.xz, p.i / 2 + 1));
+    const pt = (t, d) => {
+      const f = t / p.len, x = p.ax + p.ux * t + (e0[0] + (e1[0] - e0[0]) * f) * d, z = p.az + p.uz * t + (e0[1] + (e1[1] - e0[1]) * f) * d;
+      return [x, ctx.heightAt(x, z) + y + LIFT, z];
+    };
+    const cut = (s, e, A, D, B, C, as, ae) => {
+      const len = e - s;
+      if (len > 3) {
+        const m = (s + e) / 2, P = pt(m, d0), Q = pt(m, d1);
+        if (len > 16 || Math.abs(P[1] - (A[1] + B[1]) / 2) > 0.015 || Math.abs(Q[1] - (C[1] + D[1]) / 2) > 0.015) {
+          cut(s, m, A, D, P, Q, as, (as + ae) / 2); cut(m, e, P, Q, B, C, (as + ae) / 2, ae);
+          return;
+        }
+      }
+      const base = Math.floor((from + s) / M) * M, v0 = ((from + s - base) / M) * SIZE, v1 = ((from + e - base) / M) * SIZE;
+      put(out, A, B, C, D, [u0, v0, u0, v1, u1, v1, u1, v0], col, as, ae);
+    };
+    cut(t0, t1, pt(t0, d0), pt(t0, d1), pt(t1, d0), pt(t1, d1), a0, a1);
+  }
+
+  /** A single item of w x l metres lying at x,z, turned along ux,uz. */
+  function item(out, x, z, ux, uz, w, l, name, { y = ROAD_Y, col = WHITE, a = 1 } = {}) {
+    const [x0, y0, x1, y1] = ITEM[name];
+    const pt = (r, f) => { const px = x - uz * r + ux * f, pz = z + ux * r + uz * f; return [px, ctx.heightAt(px, pz) + y + LIFT, pz]; };
+    put(out, pt(-w / 2, -l / 2), pt(-w / 2, l / 2), pt(w / 2, l / 2), pt(w / 2, -l / 2), [x0, y1, x0, y0, x1, y0, x1, y1], col, a);
+  }
+
+  const at = (p, t, d) => [p.ax + p.ux * t - p.uz * d, p.az + p.uz * t + p.ux * d];
+  const clear = (p, t, d) => t > 0 && t < p.len && !streets.unpainted(p, ...at(p, t, d));
+
+  /** Tram tracks in a street lie in setts, and every rail has a groove beside it. */
+  function track(p, out) {
+    const step = 4, n = Math.max(1, Math.round(p.len / step));
+    let start = -1;
+    const flush = (end) => { if (start >= 0) runs.push([start, end]); start = -1; };
+    const runs = [];
+    for (let k = 0; k < n; k++) {
+      const s = (k / n) * p.len, e = ((k + 1) / n) * p.len;
+      const paved = [s + 0.05, e - 0.05].every((t) => [-1.1, 1.1].every((d) => streets.covering(...at(p, t, d), CARS)));
+      if (paved && start < 0) start = s;
+      if (!paved) flush(s);
+    }
+    flush(p.len);
+    for (const [s, e] of runs) {
+      strip(out, p, s, e, -1.19, 0, 'setts', { col: GRANITE });
+      strip(out, p, s, e, 0, 1.19, 'setts', { col: GRANITE, from: p.from + 1.75 });
+    }
+    return () => { for (const [s, e] of runs) for (const o of [-0.72, 0.72]) strip(out, p, s, e, o - 0.125, o + 0.125, 'rail', { y: RAIL_Y }); };
+  }
+
+  /** Wheel tracks, seams, patches, manholes on one piece of street. */
+  function street(p, out) {
+    if (p.kind !== MAJOR) return;
+    const step = 6, lanes = p.hw >= 4.5 && p.cls !== 'motorway' ? [-p.hw / 2, p.hw / 2] : p.hw > 2.9 ? [-p.hw * 0.5, p.hw * 0.5] : [0];
+    const w = Math.min(2.5, p.hw * 0.86), n = Math.max(1, Math.round(p.len / step));
+    for (const d of lanes) {
+      const on = [];
+      for (let k = 0; k <= n; k++) on.push(clear(p, Math.min(p.len - 0.02, Math.max(0.02, (k / n) * p.len)), d) ? 1 : 0);
+      let s = 0;
+      for (let k = 1; k <= n; k++) {
+        // Long even stretches become one strip.
+        if (k < n && on[k] === on[k - 1] && on[k + 1] === on[k] && on[s] === on[k]) continue;
+        if (on[s] || on[k]) strip(out, p, (s / n) * p.len, (k / n) * p.len, d - w / 2, d + w / 2, 'lane', { a0: on[s], a1: on[k] });
+        s = k;
+      }
+    }
+    // The seam where two widths of asphalt meet.
+    if (p.hw > 2.9) for (let t = 0, k = 0; t < p.len; t += 7, k++) {
+      const e = Math.min(p.len, t + 7), h = hash01(`s${p.id}:${p.i}:${k}`);
+      if (h < 0.45 && e - t > 1 && clear(p, t + 0.02, 0.28) && clear(p, e - 0.02, 0.28)) strip(out, p, t, e, 0.17, 0.39, 'seam');
+    }
+    every(p, 17, 'p', (t, h, k) => {
+      const w1 = 1.1 + 1.6 * h[1], l = 1.4 + 5 * h[2] * h[2], d = (h[3] - 0.5) * 2 * (p.hw - w1 / 2 - 0.4);
+      if (h[0] > 0.5 || !clear(p, t - l / 2, d) || !clear(p, t + l / 2, d)) return;
+      const c = h[4] < 0.6 ? 0.75 + 0.35 * h[4] : 1.05 + 0.35 * h[4]; // new asphalt is darker, old lighter
+      item(out, ...at(p, t, d), p.ux, p.uz, w1, l, 'patch', { col: [c, c, c * 1.02], a: 0.85 });
+    });
+    every(p, 11, 'c', (t, h) => {
+      const d = (h[3] - 0.5) * 2 * (p.hw - 1.2), turn = h[2] > 0.5;
+      if (h[0] > 0.42 || !clear(p, t - 1.5, d) || !clear(p, t + 1.5, d)) return;
+      item(out, ...at(p, t, d), turn ? -p.uz : p.ux, turn ? p.ux : p.uz, 1 + h[1], 2 + h[1], 'crack', { a: 0.55 + 0.4 * h[4] });
+    });
+    every(p, 13, 'o', (t, h) => {
+      const d = (h[1] > 0.5 ? 1 : -1) * p.hw * 0.5 + (h[3] - 0.5) * 0.8;
+      if (h[0] < 0.4 && clear(p, t, d)) item(out, ...at(p, t, d), h[2] - 0.5, 0.5, 0.5 + h[4], 0.5 + h[4], 'stain', { a: 0.4 + 0.4 * h[2] });
+    });
+    every(p, 29, 'm', (t, h) => {
+      const d = (h[1] > 0.5 ? 1 : -1) * (p.hw * (0.25 + 0.4 * h[3]));
+      if (h[0] > 0.75 || !clear(p, t - 0.5, d) || !clear(p, t + 0.5, d)) return;
+      item(out, ...at(p, t, d), p.ux, p.uz, 0.92, 0.92, 'manhole');
+      if (h[4] < 0.5 && clear(p, t + 1.6, d * 0.8)) item(out, ...at(p, t + 1.6, d * 0.8), p.ux, p.uz, 0.26, 0.26, 'valve');
+    });
+  }
+
+  /** Calls fn(distance along p, five random numbers) about every `gap` metres of the whole street. */
+  function every(p, gap, key, fn) {
+    for (let k = Math.floor(p.from / gap); k * gap < p.from + p.len; k++) {
+      const h = [0, 1, 2, 3, 4].map((j) => hash01(`${key}${p.id}:${k}:${j}`)), t = (k + 0.15 + 0.7 * h[4]) * gap - p.from;
+      if (t > 0 && t < p.len) fn(t, h, k);
+    }
+  }
+
+  /** Dirt, drains and leaves along a kerb: side is 1 or -1, t0..t1 metres along p. */
+  function gutter(p, side, t0, t1, out) {
+    strip(out, p, t0, t1, side * (p.hw - 0.32), side * p.hw, 'gutter');
+    every(p, 26, side > 0 ? 'dr' : 'dl', (t, h) => {
+      if (h[0] < 0.7 && t > t0 + 0.4 && t < t1 - 0.4) item(out, ...at(p, t, side * (p.hw - 0.2)), p.ux, p.uz, 0.4, 0.3, 'drain');
+    });
+    every(p, 3.1, side > 0 ? 'lr' : 'll', (t, h) => {
+      if (t < t0 + 0.5 || t > t1 - 0.5) return;
+      const [x, z] = at(p, t, side * (p.hw - 0.42));
+      const n = shade(x, z);
+      if (h[0] < 0.1 + 0.75 * n) item(out, x, z, side * p.ux, side * p.uz, 0.8, 1 + h[1] * 1.2, 'leaves', { col: LEAF[Math.floor(h[2] * LEAF.length)], a: 0.95 });
+    });
+  }
+
+  // How much a spot lies under trees, 0 to 1.
+  let trees = null;
+  function shade(x, z) {
+    if (!trees) {
+      if (!ctx.trees) return 0; // still being planted
+      trees = new Set();
+      for (const t of ctx.trees.list) trees.add(`${Math.floor(t.x / 8)},${Math.floor(t.z / 8)}`);
+    }
+    const ix = Math.floor(x / 8), iz = Math.floor(z / 8);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (trees.has(`${ix + a},${iz + b}`)) return 1;
+    return 0;
+  }
+
+  function meshes(out) {
+    return [build(out.solid, mat, -2), build(out.tint, tint, -1)].filter(Boolean);
+  }
+  function build(out, material, order) {
+    if (!out.pos.length) return null;
+    const g = new THREE.BufferGeometry(), n = out.pos.length / 3, nor = new Float32Array(n * 3);
+    for (let i = 1; i < nor.length; i += 3) nor[i] = 1;
+    g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(out.col, 4));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(out.uv, 2));
+    const m = new THREE.Mesh(g, material);
+    m.receiveShadow = material === mat;
+    m.renderOrder = order; // before other see-through things, after everything solid
+    return m;
+  }
+
+  /** Paint: a quad between offsets d0 and d1, worn like the rest. `v` picks which part of the strip is used. */
+  function paint(out, a, b, c, d, len, v = 0) {
+    const [u0, u1] = STRIP.paint, v0 = v * SIZE, v1 = v0 + (len / M) * SIZE;
+    put(out, a, b, c, d, [u0, v0, u0, v1, u1, v1, u1, v0], WHITE);
+  }
+
+  return { newOut, track, street, gutter, paint, meshes };
+}
+
+const LEAF = [[1, 1, 1], [0.8, 1, 0.6], [1.15, 0.9, 0.7], [0.7, 0.75, 0.6]];
+
+/** What is below times two times this: mid-grey changes nothing, so it can brighten as well as darken. */
+function tintMaterial(THREE, map) {
+  const m = new THREE.ShaderMaterial({
+    uniforms: { map: { value: map } }, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    vertexShader: 'varying vec2 vAt; varying float vA; void main() { vAt = uv; vA = color.a; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D map; varying vec2 vAt; varying float vA; void main() { vec4 t = texture2D(map, vAt); gl_FragColor = vec4(mix(vec3(0.5), sqrt(t.rgb), t.a * vA), 1.0); }',
+  });
+  m.name = 'street dirt';
+  return m;
+}
+
+// ---------- The texture. Drawn with canvas calls, which are much faster than setting pixels one by one.
+function wearTexture({ THREE, quality }) {
+  const c = document.createElement('canvas');
+  c.width = c.height = SIZE;
+  const g = c.getContext('2d');
+  let seed = 11;
+  const R = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const grey = (v, a = 1, warm = 0) => `rgba(${Math.round(v + warm)},${Math.round(v)},${Math.round(v - warm)},${a})`;
+  const clip = (x, y, w, h, draw) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); draw(); g.restore(); };
+  const dots = (x, y, w, h, n, r, style) => { for (let i = 0; i < n; i++) { g.fillStyle = style(); const s = r * (0.5 + R()); g.fillRect(x + R() * w, y + R() * h, s, s); } };
+
+  // Setts, 12 x 16 cm, in rows across the track. The strip is 1.19 m wide and 4 m long.
+  {
+    const [x0, x1] = STRIP.setts, w = x1 - x0, rows = 32, rh = SIZE / rows, cols = 8;
+    clip(x0 - 6, 0, w + 12, SIZE, () => {
+      g.fillStyle = '#35322e'; g.fillRect(x0 - 6, 0, w + 12, SIZE);
+      for (let r = 0; r < rows; r++) for (let k = -1; k <= cols; k++) {
+        const cw = w / cols, x = x0 + (k + (r % 2) * 0.5) * cw + 2 + R() * 2, y = r * rh + 2 + R() * 1.5, v = 74 + R() * 44, warm = R() * 8;
+        g.fillStyle = grey(v * 0.8, 1, warm); round(g, x, y, cw - 4, rh - 4, 5); g.fill();
+        g.fillStyle = grey(v, 1, warm); round(g, x + 1, y + 1, cw - 8, rh - 8, 5); g.fill();
+        g.fillStyle = grey(v * 1.15, 0.5, warm); g.fillRect(x + 6 + R() * 6, y + 5 + R() * 5, 8 + R() * 8, 5 + R() * 6);
+      }
+      dots(x0, 0, w, SIZE, 2600, 2.5, () => (R() < 0.5 ? 'rgba(20,18,16,.35)' : 'rgba(190,184,172,.22)'));
+    });
+  }
+  // Lane: two wheel tracks and the dark, oily middle between them.
+  {
+    const [x0, x1] = STRIP.lane, w = x1 - x0, band = g.createLinearGradient(x0, 0, x1, 0);
+    for (const [t, v, a] of [[0, 215, 0], [0.12, 215, 0.1], [0.2, 215, 0.17], [0.3, 215, 0.1], [0.38, 10, 0.02], [0.5, 10, 0.3], [0.62, 10, 0.02], [0.7, 215, 0.1], [0.8, 215, 0.17], [0.88, 215, 0.1], [1, 215, 0]]) band.addColorStop(t, grey(v, a, 2));
+    g.fillStyle = band; g.fillRect(x0, 0, w, SIZE);
+  }
+  // Gutter: darker towards the kerb, sand and grit washed up against it.
+  {
+    const [x0, x1] = STRIP.gutter, w = x1 - x0, band = g.createLinearGradient(x0, 0, x1, 0);
+    for (const [t, a] of [[0, 0], [0.4, 0.22], [0.8, 0.5], [1, 0.75]]) band.addColorStop(t, `rgba(24,21,17,${a})`);
+    clip(x0, 0, w + 8, SIZE, () => {
+      g.fillStyle = band; g.fillRect(x0, 0, w + 8, SIZE);
+      for (let i = 0; i < 2600; i++) { const s = 1 + R() * 2.5; g.fillStyle = R() < 0.6 ? `rgba(225,208,176,${0.25 + R() * 0.4})` : 'rgba(15,13,11,.5)'; g.fillRect(x0 + w * Math.sqrt(R()) , R() * SIZE, s, s); }
+    });
+  }
+  // Seam: a wandering crack, sealed with tar in places. It ends where it began, as the strip repeats.
+  {
+    const [x0, x1] = STRIP.seam, mid = (x0 + x1) / 2, ph = [R() * 6, R() * 6, R() * 6];
+    const X = (y) => { const a = (y / SIZE) * Math.PI * 2; return mid + 5 * Math.sin(a + ph[0]) + 2 * Math.sin(a * 5 + ph[1]) + 0.8 * Math.sin(a * 23 + ph[2]); };
+    for (let y = 0; y < SIZE; y += 4) {
+      const sealed = Math.sin((y / SIZE) * Math.PI * 4 + ph[1]) > 0.1;
+      g.strokeStyle = sealed ? 'rgba(16,16,17,.6)' : 'rgba(14,13,12,.7)'; g.lineWidth = sealed ? 6 + Math.sin(y * 0.05) : 1.8 + 0.9 * Math.sin(y * 0.11);
+      g.beginPath(); g.moveTo(X(y - 1), y - 1); g.lineTo(X(y + 5), y + 5); g.stroke();
+    }
+  }
+  // Rail: tar, steel head, groove, tar. 25 cm wide in all.
+  {
+    const [x0, x1] = STRIP.rail, w = x1 - x0;
+    g.fillStyle = '#1d1c1c'; g.fillRect(x0 - 4, 0, w + 8, SIZE);
+    dots(x0, 0, w, SIZE, 900, 2.5, () => grey(40 + R() * 50, 0.6, 3));
+    g.fillStyle = '#4c3f36'; g.fillRect(x0 + 14, 0, 36, SIZE);
+    const head = g.createLinearGradient(x0 + 16, 0, x0 + 33, 0);
+    head.addColorStop(0, '#6e6a66'); head.addColorStop(0.35, '#b9bbbc'); head.addColorStop(0.7, '#9fa1a3'); head.addColorStop(1, '#5a5551');
+    g.fillStyle = head; g.fillRect(x0 + 16, 0, 17, SIZE);
+    g.fillStyle = '#080808'; g.fillRect(x0 + 33, 0, 11, SIZE);
+  }
+  // Paint: thick in places, worn through to the stones in others.
+  {
+    const [x0, x1] = STRIP.paint, w = x1 - x0;
+    g.fillStyle = 'rgb(222,221,212)'; g.fillRect(x0, 0, w, SIZE);
+    dots(x0, 0, w, SIZE, 700, 6, () => grey(170 + R() * 40, 0.35, 4));
+    g.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 4200; i++) { const y = R() * SIZE, worn = 0.5 + 0.5 * Math.sin((y / SIZE) * Math.PI * 6); if (R() > worn * worn) continue; const s = 1 + R() * 3; g.fillStyle = `rgba(0,0,0,${0.4 + R() * 0.6})`; g.fillRect(x0 + R() * w, y, s, s); }
+    g.globalCompositeOperation = 'source-over';
+  }
+
+  const at = (name, draw) => { const [x0, y0, x1, y1] = ITEM[name]; clip(x0, y0, x1 - x0, y1 - y0, () => { g.translate(x0, y0); draw(x1 - x0, y1 - y0); }); };
+  const disc = (x, y, r, style) => { g.fillStyle = style; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  at('manhole', (w) => {
+    const m = w / 2;
+    disc(m, m, m - 2, 'rgba(18,17,17,.75)'); disc(m, m, m - 8, '#4b4744'); disc(m, m, m - 14, '#141312'); disc(m, m, m - 16, '#57524e');
+    // A waffle of raised squares, brighter where shoes and tyres polish them.
+    g.save(); g.beginPath(); g.arc(m, m, m - 20, 0, 7); g.clip();
+    for (let y = 0; y < w; y += 11) for (let x = 0; x < w; x += 11) { g.fillStyle = '#2a2726'; g.fillRect(x, y, 11, 11); g.fillStyle = grey(98 + R() * 30, 1, 4); g.fillRect(x + 2, y + 2, 7, 7); }
+    g.restore();
+    for (const x of [m - 26, m + 26]) { g.fillStyle = '#0c0b0b'; g.fillRect(x - 5, m - 3, 10, 6); }
+  });
+  at('drain', (w, h) => {
+    g.fillStyle = '#1a1918'; g.fillRect(0, 0, w, h); g.fillStyle = '#524d49'; g.fillRect(5, 5, w - 10, h - 10);
+    for (let x = 14; x < w - 14; x += 13) { g.fillStyle = '#070707'; g.fillRect(x, 13, 7, h - 26); g.fillStyle = '#7b7570'; g.fillRect(x + 7, 13, 2, h - 26); }
+  });
+  at('valve', (w) => { const m = w / 2; disc(m, m, m - 2, '#171615'); disc(m, m, m - 7, '#5a5450'); g.fillStyle = '#1b1a19'; g.fillRect(m - 12, m - 3, 24, 6); });
+  at('patch', (w, h) => {
+    g.fillStyle = 'rgba(66,67,69,.8)'; g.strokeStyle = 'rgba(14,14,15,.9)'; g.lineWidth = 5;
+    g.beginPath();
+    const edge = (x0, y0, x1, y1) => { for (let i = 0; i < 12; i++) g.lineTo(x0 + ((x1 - x0) * i) / 12 + R() * 3, y0 + ((y1 - y0) * i) / 12 + R() * 3); };
+    edge(6, 6, w - 9, 6); edge(w - 9, 6, w - 9, h - 9); edge(w - 9, h - 9, 6, h - 9); edge(6, h - 9, 6, 6);
+    g.closePath(); g.fill(); g.stroke();
+    clip(10, 10, w - 20, h - 20, () => dots(0, 0, w, h, 5000, 2, () => (R() < 0.5 ? 'rgba(20,20,20,.4)' : 'rgba(140,138,134,.35)')));
+  });
+  at('stain', (w) => {
+    const m = w / 2;
+    for (let i = 0; i < 9; i++) { const x = m + (R() - 0.5) * 44, y = m + (R() - 0.5) * 44, r = 12 + R() * 16, s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, 'rgba(8,8,9,.4)'); s.addColorStop(1, 'rgba(8,8,9,0)'); g.fillStyle = s; g.fillRect(0, 0, w, w); }
+  });
+  at('crack', (w, h) => {
+    g.strokeStyle = 'rgba(10,9,9,.85)'; g.lineCap = 'round';
+    const run = (x, y, dir, len, wide) => {
+      for (let i = 0; i < len && x > 4 && x < w - 4 && y > 4 && y < h - 4; i++) {
+        const a = dir + (R() - 0.5) * 1.5, nx = x + Math.cos(a) * 9, ny = y + Math.sin(a) * 9;
+        g.lineWidth = wide * (1 - (i / len) * 0.7); g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke();
+        if (wide > 1.5 && R() < 0.16) run(nx, ny, a + (R() < 0.5 ? 0.9 : -0.9), 9, wide * 0.6);
+        x = nx; y = ny;
+      }
+    };
+    run(w * 0.45, 8, Math.PI / 2, 40, 3.2);
+  });
+  at('leaves', (w, h) => {
+    // Thickest at the kerb, which is on the right.
+    for (let i = 0; i < 210; i++) {
+      const x = w - 4 - Math.abs(R() + R() - 1) * w * 0.95, y = 14 + (h - 28) * (0.5 + 0.5 * (R() + R() - 1)), s = 4.5 + R() * 5;
+      const hue = R() < 0.35 ? [96, 104, 46] : R() < 0.6 ? [140, 106, 44] : [98, 68, 38], v = 0.7 + R() * 0.5;
+      g.save(); g.translate(x, y); g.rotate(R() * 7);
+      g.fillStyle = 'rgba(8,7,6,.45)'; g.beginPath(); g.ellipse(1.5, 1.5, s, s * 0.6, 0, 0, 7); g.fill();
+      g.fillStyle = `rgb(${hue.map((q) => Math.round(q * v)).join()})`; g.beginPath(); g.ellipse(0, 0, s, s * 0.55, 0, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(40,30,18,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-s, 0); g.lineTo(s * 1.2, 0); g.stroke();
+      g.restore();
+    }
+  });
+  const t = new THREE.CanvasTexture(c);
+  t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = quality === 'cinematic' ? 16 : 4;
+  t.flipY = true;
+  return t;
+}
+
+function round(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+
+/** Pavement: granite kerb, a band of small setts, then rows of worn concrete slabs. Metres across -> u. */
+export const PAVE = { size: 4, kerb: [0.05, 0.35], setts: [0.45, 0.95], slabs: [1.05, 3.85] };
+export function pavementTexture({ THREE, quality }) {
+  const c = document.createElement('canvas');
+  c.width = c.height = SIZE;
+  const g = c.getContext('2d'), px = SIZE / PAVE.size;
+  let seed = 5;
+  const R = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const tone = (v, w = 0) => `rgb(${Math.round(v + w)},${Math.round(v)},${Math.round(v - w)})`;
+  g.fillStyle = '#6b665d'; g.fillRect(0, 0, SIZE, SIZE);
+  // Kerbstones, 1 m long.
+  for (let k = 0; k < 4; k++) { g.fillStyle = tone(205 + R() * 40, R() * 5); g.fillRect(0, k * px + 2, 0.4 * px, px - 4); }
+  // Setts, 10 cm.
+  for (let r = 0; r < 40; r++) for (let k = 0; k < 6; k++) {
+    const s = px / 10, x = (0.4 + (k + (r % 2) * 0.5 - 0.5) * 0.1) * px, y = r * s, v = 120 + R() * 75;
+    g.fillStyle = tone(v * 0.82, R() * 7); round(g, x + 1.5, y + 1.5, s - 3, s - 3, 4); g.fill();
+    g.fillStyle = tone(v, R() * 7); round(g, x + 3, y + 3, s - 7, s - 7, 4); g.fill();
+  }
+  g.fillStyle = '#6b665d'; g.fillRect(px, 0, 4, SIZE);
+  // Slabs, 35 x 40 cm, every other row shifted by half. A few are new, a few cracked.
+  for (let k = 0; k < 9; k++) for (let r = 0; r < 10; r++) {
+    const w = 0.35 * px, h = 0.4 * px, x = 1.0 * px + k * w, y = ((r + (k % 2) * 0.5) * h) % SIZE, v = 186 + (R() - 0.5) * 34 + (R() < 0.05 ? 34 : 0), warm = 3 + R() * 5;
+    for (const yy of y + h > SIZE ? [y, y - SIZE] : [y]) {
+      g.fillStyle = tone(v * 0.86, warm); g.fillRect(x + 1.5, yy + 1.5, w - 3, h - 3);
+      g.fillStyle = tone(v, warm); g.fillRect(x + 3, yy + 3, w - 7, h - 7);
+    }
+    if (R() < 0.08 && y + h < SIZE) { g.strokeStyle = 'rgba(50,46,40,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + w * R(), y + 2); g.lineTo(x + w * (0.3 + 0.4 * R()), y + h * 0.5); g.lineTo(x + w * R(), y + h - 2); g.stroke(); }
+  }
+  // Grit, chewing gum and damp patches.
+  for (let i = 0; i < 16000; i++) { g.fillStyle = R() < 0.5 ? 'rgba(60,54,46,.22)' : 'rgba(255,252,244,.2)'; const s = 1 + R() * 2; g.fillRect(R() * SIZE, R() * SIZE, s, s); }
+  for (let i = 0; i < 46; i++) { g.fillStyle = 'rgba(70,64,58,.45)'; g.beginPath(); g.ellipse((1 + 3 * R()) * px, R() * SIZE, 2.5 + R() * 2.5, 2.5 + R() * 2, 0, 0, 7); g.fill(); }
+  for (let i = 0; i < 16; i++) {
+    const x = (1 + 3 * R()) * px, y = 90 + R() * (SIZE - 180), r = 30 + R() * 60, s = g.createRadialGradient(x, y, 0, x, y, r);
+    s.addColorStop(0, 'rgba(66,58,48,.22)'); s.addColorStop(1, 'rgba(66,58,48,0)'); g.fillStyle = s; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = quality === 'cinematic' ? 16 : 4;
+  return t;
+}

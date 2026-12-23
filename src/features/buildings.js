@@ -1191,6 +1191,16 @@ vec3 fRoom(vec2 p, vec2 into, vec4 box, float id, bool office, float px, out flo
   return c * 1.5 / (1.0 + 0.45 * dot(away, away));
 }
 
+// The houses across the street, as a pane sees them: 17 m away, each with its own height, paint and rows of windows.
+float fEaves(float x, float seed) { return 7.0 + 7.0 * fHash(vec2(floor(x / 19.0), seed * 53.0)); }
+vec3 fAcross(vec2 hit, float seed, float px) {
+  float own = fHash(vec2(floor(hit.x / 19.0), seed * 71.0));
+  vec3 paint = own < 0.3 ? vec3(0.5, 0.44, 0.33) : own < 0.55 ? vec3(0.42, 0.22, 0.15) : own < 0.8 ? vec3(0.56, 0.52, 0.45) : vec3(0.45, 0.4, 0.3);
+  vec2 q = abs(fract(hit / vec2(2.71, 3.3)) - 0.5) * vec2(2.71, 3.3) - vec2(0.55, 0.85);
+  float pane = clamp(0.5 - max(q.x, q.y) / px, 0.0, 1.0) * clamp(2.0 - px, 0.0, 1.0);
+  return hit.y < 0.0 ? vec3(0.22) : paint * (1.0 - 0.65 * pane) * (0.6 + 0.03 * min(hit.y, 12.0));
+}
+
 vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   int style = int(vFac.x + 0.5);
   float seed = vFac.y / 255.0;
@@ -1412,8 +1422,15 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float fres = pow(1.0 - clamp(abs(dot(viewDir, nrm)), 0.0, 1.0), 3.0);
       float curtain = id > 0.45 ? smoothstep(0.55, 0.62, abs(q.x) / half_.x) * 0.55 : id < 0.12 ? step(0.1, q.y) * 0.5 : 0.0;
       if (style == 5 || style == 6 || style == 7) curtain = 0.0;
+      // Offices let blinds down, some a little, a few all the way.
+      float pull = fract(id * 31.0 + seed * 7.0), blind = 0.0;
+      if (style == 5) {
+        blind = pull < 0.55 ? 0.0 : pull < 0.9 ? (pull - 0.5) * 1.6 : 0.97;
+        curtain = 0.8 * mix(fCov((1.0 - blind) * 2.0 * half_.y - half_.y - q.y, px1), blind, far);
+      }
       float grad = clamp(0.5 + q.y / half_.y * 0.5, 0.0, 1.0);
       vec3 cloth = vec3(0.5, 0.47, 0.41) * (near > 0.0 && curtain > 0.0 ? 0.85 + 0.3 * fNoise(vec2(q.x * 22.0, id * 9.0)) : 1.0);
+      if (style == 5) cloth = vec3(0.5, 0.5, 0.48) * (1.0 - 0.3 * near * fLine(q.y, 0.05, 0.015, px.y));
       vec3 indoors = vec3(0.35);
       float bulbs = 0.0;
       // By day a room is almost lost behind the reflection: Standard furnishes it only once lamps are lit.
@@ -1429,10 +1446,13 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float mirror = (style == 5 ? 0.3 : 0.13) + (style == 5 ? 0.7 : 0.87) * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 5.0);
       #ifdef SKY_IN_GLASS
         vec3 to = transformDirectionByInverseViewMatrix(back, viewMatrix);
-        to.y -= 0.12 * (1.0 - smoothstep(3.0, 16.0, v));
+        to.y = max(to.y, 0.12);
         vec3 mirrored = textureLod(uSky, to, 0.7 + 2.0 * far).rgb;
-        mirrored = mix(mirrored, vec3(dot(mirrored, vec3(0.3, 0.59, 0.11))), 0.3);      // window glass greys a deep blue sky
-        mirrored *= mix(vec3(0.55, 0.64, 0.74), vec3(1.0), smoothstep(0.02, 0.24, to.y)); // the houses opposite, in their own shade
+        float grey = dot(mirrored, vec3(0.3, 0.59, 0.11));
+        mirrored = mix(mirrored, vec3(grey), 0.3);      // window glass greys a deep blue sky
+        vec3 wUp = viewMatrix[1].xyz;
+        vec2 hit = vec2(u, v) + vec2(dot(back, cross(wUp, nrm)), dot(back, wUp)) * 17.0 / max(dot(back, nrm), 0.06);
+        mirrored = mix(fAcross(hit, seed, px1 * 2.0 + 0.1) * grey * 1.7, mirrored, smoothstep(-0.3, 0.3, hit.y - fEaves(hit.x, seed)));
       #else
         vec3 mirrored = vec3(0.1, 0.13, 0.16);
       #endif
