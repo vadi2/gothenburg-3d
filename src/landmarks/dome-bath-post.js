@@ -85,7 +85,7 @@ export function domeOfVisions(s, ring, ground, extra, clear) {
     s.prism(circle(0.6, 10, u, v), Y + 0.7, Y + 0.76, LIGHT, LIGHT, LIGHT); s.beam([u, v, Y], [u, v, Y + 0.7], 0.05, 0.05, DARK, 6);
     for (const [a, b] of circle(1, 3, u, v)) { s.box(a - 0.2, a + 0.2, b - 0.2, b + 0.2, Y + 0.42, Y + 0.47, WOOD); s.beam([a, b, Y], [a, b, Y + 0.42], 0.05, 0.05, DARK, 4); }
   }
-  for (const [u, v, y] of [[2.7, 0, 4.4], [3.6, 3.8, 3.8], [3.6, -3.8, 3.8], [-3.4, 0, 6]]) { s.prism(circle(0.28, 8, u, v), Y + y, Y + y + 0.34, LAMP, DARK, LAMP); s.rope([u, v, Y + y + 0.3], [u, v, Y + Math.sqrt(R * R - u * u - v * v) * 0.97]); }
+  for (const [u, v, y] of [[2.7, 0, 4.4], [3.6, 3.8, 3.8], [3.6, -3.8, 3.8], [-3.4, 0, 6]]) { s.prism(circle(0.28, 8, u, v), Y + y, Y + y + 0.34, LAMP, DARK, LAMP); s.lamp(u, v, Y + y, 1, 0, true); s.rope([u, v, Y + y + 0.3], [u, v, Y + Math.sqrt(R * R - u * u - v * v) * 0.97]); }
   s.at(0, 0, 0); clear.at(0, 0, 0);
   for (const { ring: r } of extra) {
     s.prism(r, -2, 2.7, '#b98d5b', BASE);
@@ -153,7 +153,7 @@ export function allmannaBastun(s, ring) {
       Q(m - 0.6, m + 0.6, Y, 2.7, 0.09, DARK); Q(m - 0.5, m + 0.5, Y + 0.05, 2.6, 0.12, DECK);
       for (let x = m - 0.35; x < m + 0.5; x += 0.17) Q(x, x + 0.02, Y + 0.05, 2.6, 0.13, GAP);
       Q(m - 0.2, m + 0.2, 1.7, 2.3, 0.14, HALL); Q(m + 0.36, m + 0.41, 1.25, 1.6, 0.16, STEEL);
-      s.along(a, b); s.box(-0.9, 0.9, -0.9, 0, 2.85, 2.93, RUST[0]); s.box(-0.12, 0.12, -0.16, -0.06, 2.72, 2.84, LAMP); s.at(0, 0, 0);
+      s.along(a, b); s.box(-0.9, 0.9, -0.9, 0, 2.85, 2.93, RUST[0]); s.box(-0.12, 0.12, -0.16, -0.06, 2.72, 2.84, LAMP); s.lamp(0, -0.2, 2.75, 0, -1, true); s.at(0, 0, 0);
     }
     if (i === bottles) {
       Q(0.2, l - 0.2, 0.7, 3.2, 0.08, DARK);
@@ -241,7 +241,7 @@ export function posthuset(s, ring) {
       if (j < 8 || j > 10) { window(u, 0.95, Y + 1, Y + 3.6, OUT, 2, HALL); continue; }
       arch(1.45, Y, OUT + 0.05, PALE); arch(1.2, Y, OUT + 0.08, OAK); arch(1.02, Y + 2.75, OUT + 0.1, HALL);
       for (const d of [-0.55, 0.55]) { face(u + d - 0.42, u + d + 0.42, Y + 0.9, Y + 2.45, OUT + 0.1, HALL); face(u + d - 0.42, u + d + 0.42, Y + 0.15, Y + 0.75, OUT + 0.1, '#5d4632'); }
-      for (const d of j === 9 ? [-w / 2, w / 2] : []) { s.beam([u + d, -OUT - 0.05, Y + 3.1], [u + d, -OUT - 0.4, Y + 3.1], 0.04, 0.04, OAK, 5); s.box(u + d - 0.17, u + d + 0.17, -OUT - 0.57, -OUT - 0.23, Y + 2.7, Y + 3.25, LAMP, OAK); }
+      for (const d of j === 9 ? [-w / 2, w / 2] : []) { s.beam([u + d, -OUT - 0.05, Y + 3.1], [u + d, -OUT - 0.4, Y + 3.1], 0.04, 0.04, OAK, 5); s.box(u + d - 0.17, u + d + 0.17, -OUT - 0.57, -OUT - 0.23, Y + 2.7, Y + 3.25, LAMP, OAK); s.lamp(u + d, -OUT - 0.6, Y + 2.95, 0, -1); }
     }
     for (let k = 0; k < 3; k++) s.box(at(8) - w / 2 - 0.4 * k, at(10) + w / 2 + 0.4 * k, -OUT - 0.8 - 0.4 * k, -OUT, -2, Y - 0.02 - 0.15 * k, GRANITE, '#74767a');
     const du = (b[0] - a[0]) / l, dv = (b[1] - a[1]) / l, P = (u, o) => [(a[0] + b[0]) / 2 + du * u + dv * o, (a[1] + b[1]) / 2 + dv * u - du * o];
