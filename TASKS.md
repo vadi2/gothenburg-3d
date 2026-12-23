@@ -72,6 +72,7 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
   in which `played` counts a gull or a bell.
 - (1468,-690), Redbergsvägen into Friggagatan: at this hairpin between two one-way streets a car now and then swings so wide, 5 m from
   the corner, that `closed-streets` calls it the wrong way (once in some 200 landings there, on `main`).
+  The same at Nils Ericsonsgatan (204,-253), in 1 of 6 runs on `main`.
 
 **T24 (highways and railways)**
 - (-2472,-323), (2262,2485): bridges with only 2 to 3 m of room over a street (`low bridge over a street`).

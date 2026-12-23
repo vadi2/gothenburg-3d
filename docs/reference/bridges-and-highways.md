@@ -5,7 +5,7 @@ Brunnsbomotet in them is being torn down (Trafikverket project page), so use the
 The two big river bridges are at the end.
 
 **Better since #451** (seen at -200,-1916 facing yaw 70 and from 45 m up at -420,-1760, on b147e21): the road follows today's route, with grass on both sides, a sign arm and rails in the middle.
-Still missing: bushes and birches along the verge, rails on the outer edge, banks; old-town lanterns stand in the grass. What follows was written before.
+Still missing: rails on the outer edge, banks. What follows was written before.
 
 ## The road
 - It runs in a **cutting or between grass banks** 3–6 m high (estimated from the bridges); local roads cross above it.
