@@ -6,6 +6,7 @@
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors, flags)
 import { ENTRANCES, DORMER, STEPS } from './styles.js';
 
+const BOARD = (2.4 / 21).toFixed(5); // m, a board in the photo 'wood-panel'
 export const FACADE_PARS = /* glsl */ `
 varying vec4 vWall; flat varying vec4 vFac;
 uniform float uNight;
@@ -566,6 +567,23 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     c *= mix(vec3(1.0), tint, shown);
     fTilt = photo.tilt * shown * (hewn && kind == 5 ? 0.55 : 1.0);
     fNook = mix(1.0, photo.occlusion, shown);
+    // Old paint comes off the boards in flakes, down to grey wood: on most houses hardly, on a few in whole patches, board by
+    // board and most near the ground. The photo says in which order: the more orange its wood, the sooner it is bare.
+    float age = smoothstep(0.45, 1.0, fract(seed * 47.3));
+    if (kind == 4 && age > 0.0 && px1 < 0.12) {
+      float nth = floor((p.x + seed * 37.0) / ${BOARD}), board = fHash(vec2(nth, seed * 71.0)), patchy = fNoise(p * vec2(0.6, 0.45) + seed * 57.0);
+      float foot = 1.0 - smoothstep(0.0, 1.6, v - (style == 1 ? g0 : 0.42) + 0.5 * board);
+      float from = 1.75 - age * (1.1 * smoothstep(0.45, 0.8, patchy) + 0.75 * foot + 0.6 * board * board);
+      if (from < 1.5) {
+        // Every board shows a piece of its own, so no flake runs on across a joint.
+        vec2 piece = vec2(p.y + board * 53.0, -p.x + fract(board * 7.3));
+        Photo old = photoFixed(9, piece, vec2(dx.y, -dx.x), vec2(dy.y, -dy.x));
+        float orange = old.tint.r - 0.5 * (old.tint.g + old.tint.b), close = 1.0 - smoothstep(0.005, 0.02, px1);
+        float bare = mix(0.3 * exp(-2.0 * from), smoothstep(from - 0.1, from + 0.25, orange), close) * shown * (1.0 - smoothstep(0.06, 0.12, px1));
+        c = mix(c, mix(vec3(0.21, 0.19, 0.165), c, 0.3) * (0.6 + 0.3 * old.tint.r), 0.9 * bare);
+        fTilt = mix(fTilt, vec2(-old.tilt.y, old.tilt.x) * shown, close * (1.0 - smoothstep(0.9, 1.5, from)));
+      }
+    }
   }
 
   // ---- windows
