@@ -1,6 +1,7 @@
 // Fits triangles to the hills. They can be far longer than a terrain cell, so any triangle that would miss the
 // ground is split until it fits. Every corner keeps its own height above the ground.
 // No three.js or ctx here: worker-drape.js runs this too.
+import { Cutter } from './low-water.js';
 import { ribbonMesh } from './ribbons.js';
 
 class Floats {
@@ -13,10 +14,12 @@ class Floats {
  * Three corners per triangle in, x y z each, with a colour per corner (or none).
  * y is height above ground. ribbons: streets as ribbons.js packs them, instead of corners.
  * lawns: leave out the green triangles that lie on unpaved ground, as the terrain below looks the same (terrain.js).
+ * cut: outlines of the low water (low-water.js), where nothing is laid.
  * lift: m added to every corner. tol: m a triangle may miss the ground by.
  */
-export function drape({ ribbons, position: a, color: C, lawns, lift, tol }, T) {
+export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut }, T) {
   if (ribbons) ({ position: a, color: C } = ribbonMesh(ribbons));
+  if (cut) ({ position: a, color: C } = new Cutter(cut).trim(a, C));
   const { cols, rows, cell, x0, z0, h, heightAt, normalAt } = T;
   const size = Math.ceil(a.length * 1.6);
   const pos = new Floats(size), nor = new Floats(size), col = C ? new Floats(size) : null;
