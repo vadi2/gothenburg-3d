@@ -27,3 +27,14 @@ void addSparks(Renderer& r, const std::vector<Spark>& sparks, std::vector<float>
     for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) { const float q = w(x, y) * f; float* o = &rgb[(size_t(y) * r.w + size_t(x)) * 3]; for (int c = 0; c < 3; c++) o[c] += l.color[c] * q; }
   }
 }
+
+std::vector<Spark> beacons(const Globals& u, const std::vector<Light>& lights, uint32_t w) {
+  std::vector<Spark> o; const float px = 2 * u.tanX / float(w);
+  for (const Light& l : lights) {
+    if (l.shows <= 0) continue; float v[3], z = 0, d = 0, c = 0; for (int k = 0; k < 3; k++) { v[k] = u.eye[k] - l.p[k]; z -= v[k] * u.fwd[k]; d += v[k] * v[k]; } d = sqrtf(d); if (z < .3f) continue;
+    const float blur = u.lens[0] * std::fabs(1 / z - 1 / u.focus) / px; float q = std::clamp((l.r / (z * px) / (1 + blur) - 1) / 2, 0.f, 1.f), k = l.shows * (1 - q * q * (3 - 2 * q)); if (k <= 0) continue; // rays find it well enough
+    if (l.cosCut > .5f) { for (int i = 0; i < 3; i++) c += v[i] / d * l.dir[i]; if (c <= 0) continue; k *= std::min(1.f, c * 1.5f); } // a headlight, from its side
+    Spark s{}; const float near = l.r + .08f; for (int i = 0; i < 3; i++) { s.p[i] = l.p[i] + v[i] / d * near; s.color[i] = l.color[i] * k; } s.r = l.r; o.push_back(s);
+  }
+  return o;
+}

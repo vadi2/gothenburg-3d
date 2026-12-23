@@ -71,9 +71,17 @@ inline void wall(Geo& g, Mats& M, const WallTris& w) {
     float s = mirrored ? -1.f : 1.f, uv[4][2] = {{-hw * s, -hh}, {hw * s, -hh}, {hw * s, hh}, {-hw * s, hh}}; uint32_t id = paneId(hw, hh, uint32_t(int(p[0].x * 7)) * 73856093u ^ uint32_t(int(p[0].y * 7)) * 19349663u ^ uint32_t(int(p[0].z * 7)) * 83492791u); (void)cx; (void)cy;
     uint16_t m = M("window", {.rough = .02f, .kind = M_WINDOW}); for (auto t : {std::array<int, 3>{0, 1, 2}, std::array<int, 3>{0, 2, 3}}) { V3 a[3]; float b[3][2]; for (int k = 0; k < 3; k++) { a[k] = p[t[size_t(k)]]; b[k][0] = uv[t[size_t(k)]][0]; b[k][1] = uv[t[size_t(k)]][1]; } g.triRaw(a, f.N, b, id, m); } };
   static const V3 FRAMES[] = {{.7f, .69f, .65f}, {.7f, .69f, .65f}, {.62f, .58f, .48f}, {.05f, .1f, .07f}, {.16f, .05f, .03f}, {.05f, .05f, .055f}};
-  V3 fc = w.style == MODERN ? V3{.05f, .052f, .056f} : FRAMES[(w.seed / 7) % 6]; uint16_t paint = M("window paint", {.rough = .45f}), tin = M("sheet metal", {.rough = .4f, .layer = M.layer("sheet"), .scale = 2.f, .bump = .2f});
+  V3 fc = w.style == MODERN ? V3{.05f, .052f, .056f} : FRAMES[(w.seed / 7) % 6]; uint16_t paint = M("window paint", {.rough = .45f}), tin = M("sheet metal", {.rough = .42f, .flags = F_WET});
 
-  if (w.lod == 0) { flat(); for (auto& o : open) if (o.kind == 0) pane(o, .03f, 1); else box(g, f, o.x0, o.x1, o.y0, o.y1, 0, .04f, fc * .6f, paint); return; }
+  // Far away a row of equal windows is one strip; the shader leaves out what lies between them (cutoutOpen in shaders/trace.wgsl).
+  auto strip = [&](const Opening* const* o, int n) {
+    const Opening &a = *o[0], &z = *o[n - 1]; const float bay = (z.x0 - a.x0) / float(n - 1), hw = (a.x1 - a.x0) / 2, hh = (a.y1 - a.y0) / 2, s = mirrored ? -1.f : 1.f, far = bay * float(n - 1) + hw; uint32_t pitch; memcpy(&pitch, &bay, 4);
+    V3 p[4] = {f.at(a.x0, a.y0, .03f), f.at(z.x1, a.y0, .03f), f.at(z.x1, a.y1, .03f), f.at(a.x0, a.y1, .03f)}; const float uv[4][2] = {{-hw * s, -hh}, {far * s, -hh}, {far * s, hh}, {-hw * s, hh}};
+    const uint32_t id = paneId(hw, hh, uint32_t(int(p[0].x * 7)) * 73856093u ^ uint32_t(int(p[0].y * 7)) * 19349663u ^ uint32_t(int(p[0].z * 7)) * 83492791u); const uint16_t m = M("window row", {.rough = .02f, .kind = M_WINDOW, .flags = F_CUTOUT});
+    for (auto t : {std::array<size_t, 3>{0, 1, 2}, std::array<size_t, 3>{0, 2, 3}}) { V3 q[3]; float b[3][2]; for (size_t k = 0; k < 3; k++) { q[k] = p[t[k]]; b[k][0] = uv[t[k]][0]; b[k][1] = uv[t[k]][1]; } g.triRaw(q, f.N, b, id, m); for (size_t k = g.verts.size() - 3; k < g.verts.size(); k++) g.verts[k].n = pitch; } }; // the normal is known anyway: its place holds the distance from window to window
+  if (w.lod == 0) { flat(); std::vector<const Opening*> row; auto flush = [&] { if (row.size() == 1) pane(*row[0], .03f, 1); else if (!row.empty()) strip(row.data(), int(row.size())); row.clear(); };
+    for (auto& o : open) if (o.kind == 0) { const size_t n = row.size(); if (n && (std::fabs(o.y0 - row[0]->y0) + std::fabs(o.y1 - row[0]->y1) + std::fabs((o.x1 - o.x0) - (row[0]->x1 - row[0]->x0)) > .01f || n > 15 || (n > 1 && std::fabs((o.x0 - row[n - 1]->x0) - (row[1]->x0 - row[0]->x0)) > .01f))) flush(); row.push_back(&o); } flush();
+    for (auto& o : open) if (o.kind == 0) continue; else box(g, f, o.x0, o.x1, o.y0, o.y1, 0, .04f, fc * .6f, paint); return; }
 
   // The wall itself, with holes.
   float yb = w.style == LANDSHOVDING ? (w.floors > 1 ? w.H / float(w.floors) : 0) : 0; // brick or stone ground floor under wooden ones
@@ -106,19 +114,20 @@ inline void wall(Geo& g, Mats& M, const WallTris& w) {
       continue;
     }
     pane(o, w0 + .012f, 1);
-    if (!full) { box(g, f, o.x0, o.x0 + fw, o.y0, o.y1, w0, w1, fc, paint); box(g, f, o.x1 - fw, o.x1, o.y0, o.y1, w0, w1, fc, paint); box(g, f, o.x0, o.x1, o.y1 - fw, o.y1, w0, w1, fc, paint); box(g, f, o.x0, o.x1, o.y0, o.y0 + fw, w0, w1, fc, paint); if (old && W > .8f) box(g, f, (o.x0 + o.x1) / 2 - fw / 2, (o.x0 + o.x1) / 2 + fw / 2, o.y0, o.y1, w0, w1, fc, paint); continue; }
+    if (!full) { box(g, f, o.x0, o.x0 + fw, o.y0, o.y1, w0, w1, fc, paint, FRONT | RIGHT); box(g, f, o.x1 - fw, o.x1, o.y0, o.y1, w0, w1, fc, paint, FRONT | LEFT); box(g, f, o.x0, o.x1, o.y1 - fw, o.y1, w0, w1, fc, paint, FRONT | UNDER); box(g, f, o.x0, o.x1, o.y0, o.y0 + fw, w0, w1, fc, paint, FRONT); if (old && W > .8f) box(g, f, (o.x0 + o.x1) / 2 - fw / 2, (o.x0 + o.x1) / 2 + fw / 2, o.y0, o.y1, w0, w1, fc, paint, FRONT | LEFT | RIGHT); if (st == STONE) { box(g, f, o.x0 - .15f, o.x1 + .15f, o.y1, o.y1 + .26f, 0, .12f, trim, M.stone(), FRONT | UNDER); box(g, f, o.x0 - .15f, o.x1 + .15f, o.y0 - .13f, o.y0 - .01f, 0, .07f, trim, M.stone(), FRONT | TOP); } continue; }
     // Frame, then casements a little in front of it.
-    for (int s = 0; s < 2; s++) { box(g, f, s ? o.x1 - fw : o.x0, s ? o.x1 : o.x0 + fw, o.y0, o.y1, w0, w1, fc, paint); box(g, f, o.x0 + fw, o.x1 - fw, s ? o.y1 - fw : o.y0, s ? o.y1 : o.y0 + fw, w0, w1, fc, paint); }
+    for (int s = 0; s < 2; s++) { box(g, f, s ? o.x1 - fw : o.x0, s ? o.x1 : o.x0 + fw, o.y0, o.y1, w0, w1, fc, paint, FRONT | (s ? LEFT : RIGHT)); box(g, f, o.x0 + fw, o.x1 - fw, s ? o.y1 - fw : o.y0, s ? o.y1 : o.y0 + fw, w0, w1, fc, paint, FRONT | (s ? UNDER : TOP)); }
     int cols = st == INDUSTRY ? 4 : st == MODERN ? (W > 2 ? 2 : 1) : W > 1.45f ? 3 : W > .8f ? 2 : 1; float cw = (W - 2 * fw) / float(cols), ty = old && Hh > 1.3f ? o.y0 + Hh * .68f : 0;
-    for (int k = 1; k < cols; k++) { float x = o.x0 + fw + cw * float(k); box(g, f, x - fw * .55f, x + fw * .55f, o.y0 + fw, o.y1 - fw, w0, w1 + .01f, fc, paint); }
-    if (ty > 0) box(g, f, o.x0 + fw, o.x1 - fw, ty - fw * .5f, ty + fw * .5f, w0, w1 + .006f, fc, paint);
-    if (old) for (int k = 0; k < cols; k++) { float a = o.x0 + fw + cw * float(k), yt = ty > 0 ? ty : o.y1 - fw; box(g, f, a + .03f, a + cw - .03f, o.y0 + fw, o.y0 + fw + .045f, w0, w1 - .012f, fc, paint); if (st == WOOD || st == LANDSHOVDING) box(g, f, a, a + cw, (o.y0 + yt) / 2 - .013f, (o.y0 + yt) / 2 + .013f, w0, w1 - .02f, fc, paint); }
+    for (int k = 1; k < cols; k++) { float x = o.x0 + fw + cw * float(k); box(g, f, x - fw * .55f, x + fw * .55f, o.y0 + fw, o.y1 - fw, w0, w1 + .01f, fc, paint, FRONT | LEFT | RIGHT); }
+    if (ty > 0) box(g, f, o.x0 + fw, o.x1 - fw, ty - fw * .5f, ty + fw * .5f, w0, w1 + .006f, fc, paint, FRONT | TOP | UNDER);
+    if (old) for (int k = 0; k < cols; k++) { float a = o.x0 + fw + cw * float(k), yt = ty > 0 ? ty : o.y1 - fw; box(g, f, a + .03f, a + cw - .03f, o.y0 + fw, o.y0 + fw + .045f, w0, w1 - .012f, fc, paint, FRONT | TOP); if (st == WOOD || st == LANDSHOVDING) box(g, f, a, a + cw, (o.y0 + yt) / 2 - .013f, (o.y0 + yt) / 2 + .013f, w0, w1 - .02f, fc, paint, FRONT | TOP | UNDER); }
     // Sill of bent sheet metal, and a surround where the style has one.
     box(g, f, o.x0 - .05f, o.x1 + .05f, o.y0 - .035f, o.y0 - .004f, -dd * .5f, .07f, st == MODERN ? V3{.1f, .1f, .105f} : V3{.33f, .33f, .32f}, tin);
     if (st == STONE || st == WOOD || (st == LANDSHOVDING && !isLow)) { float b = st == STONE ? .15f : .1f, z = st == STONE ? .055f : .028f; uint16_t tm = st == STONE ? M.stone() : M("trim boards", {.rough = .6f});
-      box(g, f, o.x0 - b, o.x0, o.y0, o.y1, 0, z, trim, tm); box(g, f, o.x1, o.x1 + b, o.y0, o.y1, 0, z, trim, tm); box(g, f, o.x0 - b, o.x1 + b, o.y1, o.y1 + b * 1.2f, 0, z, trim, tm);
+      for (int s = 0; s < 2; s++) box(g, f, s ? o.x1 : o.x0 - b, s ? o.x1 + b : o.x0, o.y0, o.y1, 0, z, trim, tm, FRONT | LEFT | RIGHT); box(g, f, o.x0 - b, o.x1 + b, o.y1, o.y1 + b * 1.2f, 0, z, trim, tm);
       if (st == STONE) { box(g, f, o.x0 - b - .06f, o.x1 + b + .06f, o.y1 + b * 1.2f, o.y1 + b * 1.2f + .09f, 0, .16f, trim, tm); box(g, f, o.x0 - b, o.x1 + b, o.y0 - .13f, o.y0 - .035f, 0, .05f, trim, tm); } }
-    else if (brick) { V3 h = c * .8f; box(g, f, o.x0, o.x1, o.y1, o.y1 + .24f, 0, .012f, h, M("soldier course", {.rough = .85f, .layer = M.layer("brick_b"), .scale = 1.25f, .flags = F_TURN})); }
+    else if (!brick && (st == PLAIN || st == LAMELLA)) { const V3 pale = c * 1.14f; const uint16_t pm = M.plaster(); for (int s = 0; s < 2; s++) box(g, f, s ? o.x1 : o.x0 - .09f, s ? o.x1 + .09f : o.x0, o.y0, o.y1 + .09f, 0, .016f, pale, pm, FRONT | (s ? RIGHT : LEFT)); box(g, f, o.x0, o.x1, o.y1, o.y1 + .09f, 0, .016f, pale, pm, FRONT | UNDER); }
+    else if (brick) { V3 h = c * .8f; box(g, f, o.x0, o.x1, o.y1, o.y1 + .24f, 0, .012f, h, M("soldier course", {.rough = .85f, .layer = M.layer("brick_b"), .scale = 1.1f, .flags = F_TURN})); }
   }
   if (st == MODERN && seed < .75f && open.size() > 3) { // panels: a joint between every two, a thin metal edge over and under each row of windows
     const uint16_t gap = M("panel joint", {.rough = .8f}); std::vector<float> xs, tops, feet; for (auto& o : open) { xs.push_back(o.x0); tops.push_back(o.y1); feet.push_back(o.y0); }
@@ -133,7 +142,7 @@ inline void wall(Geo& g, Mats& M, const WallTris& w) {
       for (auto* o : col) { const float m = (o->x0 + o->x1) / 2, hw = (o->x1 - o->x0) / 2 + .42f, y = o->y0 - .2f;
         if (k % every == from && o->y0 > lowest + .5f && o->y0 < highest - .5f && m - hw > .1f && m + hw < w.L - .1f) { const float D = .95f, R = 1.02f;
           box(g, f, m - hw, m + hw, y - .16f, y, 0, D, trim, slab); for (float s : {-1.f, 1.f}) box(g, f, m + s * hw * .7f - .07f, m + s * hw * .7f + .07f, y - .5f, y - .16f, 0, .5f, trim, slab);
-          auto bar = [&](float u, float d) { if (full) box(g, f, u - .009f, u + .009f, y, y + R, d - .018f, d, black, iron); };
+          auto bar = [&](float u, float d) { if (full) box(g, f, u - .009f, u + .009f, y, y + R, d - .018f, d, black, iron, FRONT | LEFT | RIGHT); };
           for (float u = m - hw + .03f; u < m + hw; u += .115f) bar(u, D - .03f); for (float d = .1f; d < D - .05f; d += .115f) { bar(m - hw + .03f, d); bar(m + hw - .03f, d); }
           for (float h : {.1f, R}) { box(g, f, m - hw, m + hw, y + h - .02f, y + h + .02f, D - .06f, D - .01f, black, iron); for (float s : {-1.f, 1.f}) box(g, f, m + s * (hw - .03f) - .02f, m + s * (hw - .03f) + .02f, y + h - .02f, y + h + .02f, 0, D - .02f, black, iron); }
         } else if (full && o->y0 < lowest + .1f && k % 2 == 0) { const float b = o->y1 + .27f, W = hw - .12f; V3 A = f.at(m - W, b, .16f), B = f.at(m + W, b, .16f), C = f.at(m, b + .42f, .16f), a0 = f.at(m - W, b, 0), b0 = f.at(m + W, b, 0), c0 = f.at(m, b + .42f, 0);
@@ -147,7 +156,7 @@ inline void wall(Geo& g, Mats& M, const WallTris& w) {
   }
   if (head && L > 1.5f) {
     uint16_t cm = st == STONE || st == CHURCH ? M.stone() : M("trim boards", {.rough = .6f}); V3 cc = st == WOOD || st == LANDSHOVDING ? trim : st == STONE ? trim : c * .95f; float y = w.H;
-    if (st == STONE) { box(g, f, -.04f, L + .04f, y - .75f, y - .62f, 0, .09f, cc, cm); box(g, f, -.1f, L + .1f, y - .36f, y - .24f, 0, .2f, cc, cm); box(g, f, -.18f, L + .18f, y - .24f, y - .1f, 0, .34f, cc, cm); box(g, f, -.24f, L + .24f, y - .1f, y + .02f, 0, .46f, cc, cm); if (full) for (float x = .3f; x < L - .2f; x += .62f) box(g, f, x, x + .2f, y - .5f, y - .24f, 0, .26f, cc, cm); }
+    if (st == STONE) { box(g, f, -.04f, L + .04f, y - .75f, y - .62f, 0, .09f, cc, cm); box(g, f, -.1f, L + .1f, y - .36f, y - .24f, 0, .2f, cc, cm); box(g, f, -.18f, L + .18f, y - .24f, y - .1f, 0, .34f, cc, cm); box(g, f, -.24f, L + .24f, y - .1f, y + .02f, 0, .46f, cc, cm); if (full) for (float x = .3f; x < L - .2f; x += .62f) box(g, f, x, x + .2f, y - .5f, y - .24f, 0, .26f, cc, cm, FRONT | LEFT | RIGHT | UNDER); }
     else if (st == MODERN || st == INDUSTRY) box(g, f, 0, L, y - .12f, y + .03f, 0, .03f, {.1f, .1f, .105f}, tin);
     else { box(g, f, -.02f, L + .02f, y - .22f, y, 0, .1f, cc, cm); box(g, f, -.02f, L + .02f, y - .1f, y + .02f, .1f, .24f, {.2f, .19f, .18f}, tin); }
     if (st == STONE && w.floors > 2) { float g0 = std::min(4.f, w.H / float(w.floors) * 1.25f); box(g, f, 0, L, g0 - .14f, g0 + .04f, 0, .11f, cc, cm); box(g, f, 0, L, g0 + .04f, g0 + .07f, 0, .13f, {.3f, .3f, .29f}, tin); }
