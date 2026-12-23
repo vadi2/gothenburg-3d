@@ -1,10 +1,8 @@
 // What pedestrians stand on. ctx.heightAt gives the terrain; streets, paths and pavements lie a little above it.
 import { distSqToSegment } from '../core/geo.js';
-import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 
 const LAWN_Y = -0.02;    // squares and lawns, as terrain-drape.js lays them
 const CROSSING = 0.03;   // on a road: halfway up the paint of the zebra stripes
-const BRIDGE_Y = 0.25;   // extra on bridges that roads.js draws
 const CELL = 4, REACH = 70; // m: grid over the slabs, how near a tile must be to count
 
 export function createFloor(ctx, isWalk) {
@@ -30,11 +28,12 @@ export function createFloor(ctx, isWalk) {
     tiles.set(mesh, { x0, z0, x1, z1, cells, p });
   }
 
-  /** Height of the pavement at x,z, or -Infinity. */
-  function slabAt(x, z) {
-    let best = -Infinity;
+  /** Height of the pavement at x,z, -Infinity where there is none, `unknown` as long as no tile here is indexed. */
+  function slabAt(x, z, unknown = -Infinity) {
+    let best = unknown;
     for (const t of tiles.values()) {
       if (x < t.x0 || x > t.x1 || z < t.z0 || z > t.z1) continue;
+      best ??= -Infinity;
       const p = t.p, found = t.cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL)));
       if (found) for (const i of found) {
         const ux = p[i + 3] - p[i], uz = p[i + 5] - p[i + 2], vx = p[i + 6] - p[i], vz = p[i + 8] - p[i + 2], det = ux * vz - uz * vx;
@@ -50,14 +49,16 @@ export function createFloor(ctx, isWalk) {
   let px = 0, pz = 0, street = 0;
   function covers(s) { // looks at every street near the point and never picks one
     if (s.level < 0) return false;
-    const y = (isWalk(s) ? PATH_Y : s.cls === 'cycleway' ? CYCLE_Y : ROAD_Y + CROSSING) + (s.bridge ? BRIDGE_Y : 0);
+    const y = s.top + (isWalk(s) || s.cls === 'cycleway' ? 0 : CROSSING);
     if (y <= street) return false;
-    const p = s.xz, r = (s.width / 2) ** 2;
-    for (let i = 0; i < p.length - 2; i += 2) if (distSqToSegment(px, pz, p[i], p[i + 1], p[i + 2], p[i + 3]) < r) { street = y; break; }
+    const r = (s.width / 2) ** 2;
+    for (const p of s.drawn) for (let i = 0; i < p.length - 2; i += 2) if (distSqToSegment(px, pz, p[i], p[i + 1], p[i + 2], p[i + 3]) < r) { street = y; return false; }
     return false;
   }
 
   return {
+    /** Height in the world of the kerb or slab drawn at x,z; -Infinity: none; null: not known (yet). For the bike's wheels. */
+    slab: (x, z) => slabAt(x, z, null),
     /** Keep up with the tiles around x,z; at most about a millisecond. */
     update(x, z) {
       details ||= ctx.scene.getObjectByName('street-details');

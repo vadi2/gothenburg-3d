@@ -1,0 +1,73 @@
+// The rider in Cinematic: a photographed person (public/cinematic/rider.glb, made by scripts/build-rider.mjs) who takes
+// the place of the built one once loaded. It hangs on the bones that rider.js moves anyway, each with its own rest place,
+// so it pedals, leans, looks round and blinks the same way. The bike, backpack and helmet stay the built ones.
+import * as THREE from 'three';
+import { FRONT, GRIP } from './city-bike.js';
+import { WAIST, backpack, justHelmet, trainer } from './rider-body.js';
+import { outdoors } from './materials.js';
+
+const SOAK = { 'rider-clothes': 0.34, 'rider-head': 0, 'rider-hair': 0.3 };
+// Left hand on the grip, which runs front to back: out of the palm, and how far the fingers point forwards along the bar.
+const PALM = new THREE.Vector3(-0.62, -0.78, 0).normalize(), SKEW = 0.45;
+const OVER = 0.031, ALONG = 0.074;       // m from the middle of the bar to the bones of the hand, and from there back to the wrist
+const HELMET = { at: [0, -0.052, 0.018], scale: 1.0 };
+const PACK_BACK = 0.12;                  // m from the axis of the chest to the backpack, as built
+
+/** Where a hand rests on the bike at rest, before the fork turns: x along the fingers, y towards the index finger. */
+function onGrip(s) {
+  const out = new THREE.Vector3(-PALM.y, PALM.x, 0), ahead = new THREE.Vector3(0, 0, 1);
+  const x = out.clone().multiplyScalar(Math.cos(SKEW)).addScaledVector(ahead, Math.sin(SKEW)), wrist = new THREE.Vector3(...GRIP).addScaledVector(PALM, -OVER).addScaledVector(x, -ALONG);
+  for (const v of [x, wrist]) v.x *= s;
+  const y = ahead.addScaledVector(x, -ahead.dot(x)).normalize();
+  return new THREE.Matrix4().makeBasis(x, y, new THREE.Vector3().crossVectors(x, y)).setPosition(wrist);
+}
+
+/** The straps of the backpack: along the jacket of this person, and into the pack at both ends. */
+const straps = (size, z) => (s) => {
+  const over = [[s * 0.07, 0.455, -0.14 + z]], wide = [[s, 0, 0]], p = new THREE.Vector3(), out = new THREE.Vector3(), along = new THREE.Vector3(), list = size.straps[s > 0 ? 'L' : 'R'];
+  list.forEach((v, i) => {
+    out.fromArray(v, 3); p.fromArray(v).addScaledVector(out, 0.006);
+    along.fromArray(list[Math.min(list.length - 1, i + 1)]).sub(out.clone().fromArray(list[Math.max(0, i - 1)]));
+    over.push([p.x, p.y + WAIST, p.z]); wide.push(along.cross(out.fromArray(v, 3)).normalize().multiplyScalar(-s).toArray());
+  });
+  over.push([s * 0.11, 0.13, -0.16 + z]); wide.push([0, 1, 0]);
+  return [over, wide];
+};
+
+/**
+ * body: { lean, fork, rake, bones: name -> Object3D, materials, place(mesh, parent) }.
+ * Returns { size, wrists, meshes }: measures of this person for pose(), and what to show.
+ */
+export async function photoRider({ model, add }, { lean, fork, rake, bones, materials }) {
+  const { scene } = await model('cinematic/rider.glb');
+  const found = []; let size;
+  scene.traverse((o) => { if (o.isSkinnedMesh) found.push(o); if (o.userData.shoulder) size = { ...o.userData }; });
+  const toFork = new THREE.Matrix4().makeRotationX(rake).multiply(new THREE.Matrix4().makeTranslation(...FRONT.map((v) => -v)));
+  size.wrists = {};
+  for (const [s, S] of [[1, 'L'], [-1, 'R']]) {
+    const hand = bones[`hand${S}`] = new THREE.Bone();
+    toFork.clone().multiply(onGrip(s)).decompose(hand.position, hand.quaternion, hand.scale);
+    fork.add(hand);
+    size.wrists[s] = hand.position.clone();
+  }
+  const { skeleton: made } = found[0], skeleton = new THREE.Skeleton(made.bones.map((b) => bones[b.name]), made.boneInverses);
+  const group = new THREE.Group();
+  group.name = 'photo-rider';
+  for (const mesh of found) {
+    mesh.removeFromParent();
+    mesh.position.set(0, 0, 0); mesh.quaternion.identity(); mesh.scale.set(1, 1, 1);
+    mesh.bind(skeleton, new THREE.Matrix4());
+    mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1.6);
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.material.defines = { ...mesh.material.defines, TIGHT: '' }; // no skirt to flap in the wind
+    outdoors(mesh.material, SOAK[mesh.material.name] ?? 0);
+    group.add(mesh);
+  }
+  const built = (kit, parent) => { const mesh = new THREE.Mesh(...kit.build(materials)); mesh.castShadow = true; mesh.visible = false; parent.add(mesh); return mesh; };
+  const helmet = built(justHelmet(), bones.head), behind = PACK_BACK + size.back;
+  const pack = built(backpack(behind, straps(size, behind)), bones.chest), shoes = [1, -1].map((s) => built(trainer(s), bones[s > 0 ? 'footL' : 'footR']));
+  helmet.position.set(...HELMET.at); helmet.scale.setScalar(HELMET.scale); pack.position.y = -WAIST;
+  await add(group, lean);
+  for (const mesh of [helmet, pack, ...shoes]) mesh.visible = true;
+  return { size, blink: (shut) => { for (const m of found) m.morphTargetInfluences[0] = shut; } };
+}

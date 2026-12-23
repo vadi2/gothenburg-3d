@@ -46,7 +46,8 @@ export default {
           else if (DRIVEWAYS.has(s.c) && !s.br) roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
           else roads.push({ xz: line, width: w, y: top, color, tips: s.e });
         }
-        const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0 };
+        // top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
+        const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, top, drawn: lines };
         ctx.addRoad(seg);
         if (s.br) bridges.push(seg);
       } else if (s.t === 'rail') {
