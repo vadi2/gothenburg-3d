@@ -294,8 +294,9 @@ vMirror = reflect(toShop, normal);
         m.receiveShadow = true; m.customDepthMaterial = depth; m.matrixAutoUpdate = false; m.userData.at = s;
         t.inside.push(m);
       }
-      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = spillGeometry(ctx, t.shops);
+      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = spillGeometry(ctx, t.shops), panes = clear.pos.length ? yield* clear.geometry() : null;
       yield;
+      // From here on without a pause: the loop below takes a tile with a mesh for a finished one.
       t.mesh = new THREE.Mesh(front, mat);
       t.mesh.receiveShadow = true;
       t.mesh.customDepthMaterial = depth;
@@ -305,9 +306,9 @@ vMirror = reflect(toShop, normal);
       t.panes = new THREE.Mesh(glass, paneMat);
       t.panes.matrixAutoUpdate = false;
       group.add(t.panes);
-      if (t.inside.length) {
+      if (panes) {
         group.add(...t.inside);
-        t.clear = new THREE.Mesh(yield* clear.geometry(), clearMat);
+        t.clear = new THREE.Mesh(panes, clearMat);
         t.clear.matrixAutoUpdate = false;
         group.add(t.clear);
       }
