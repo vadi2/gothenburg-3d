@@ -1,6 +1,8 @@
 // Which stone lies where, after docs/reference/streets-and-paving.md. No three.js or ctx: the workers use this too.
 // The names are streets seen in photos or named in the city's paving policy; the outline of the inner city is an estimate.
-import { pointInRing } from './geo.js';
+import { distSqToSegment, flatToXZArray, pointInRing } from './geo.js';
+import { roadWidth } from './road-width.js';
+import { Grid } from './spatial.js';
 
 const HAGA = new Set(['Haga Nygata', 'Haga Östergata', 'Kaponjärgatan', 'Frigångsgatan', 'Bergsgatan', 'Mellangatan', 'Västra Skansgatan', 'Östra Skansgatan']);
 const SQUARES = new Set(['Kungstorget']); // seen in the photo that the setts in arcs are made from
@@ -9,6 +11,10 @@ const SLABS = new Set(['Kungsgatan', 'Postgatan', 'Köpmansgatan']); // large sl
 // Red of the vertex colour: tells street-surfaces.js which setts these are. Other paving has up to 0.49, bunkers over 0.6.
 export const STONE_RED = { dark: 0.52, haga: 0.55, torg: 0.58, slabs: 0.61 };
 
+/** For walking only: mapped as such, or with a sign that closes it to cars (pipeline/street_access.py).
+ * Closed 'unclassified' roads are links across car parks and squares, not streets to stroll in. */
+export const walkingOnly = (s) => s.c === 'pedestrian' || (s.no === 1 && (s.c === 'residential' || s.c === 'living_street'));
+
 const NOT_LAID = new Set(['footway', 'path', 'steps', 'service', 'track', 'cycleway']);
 /**
  * What street s (a segment of the roads layer) is laid with from wall to wall: 'haga' or 'dark' setts, 'slabs', or
@@ -16,9 +22,23 @@ const NOT_LAID = new Set(['footway', 'path', 'steps', 'service', 'track', 'cycle
  */
 export function settStreet(s) {
   if (!s.n || s.t !== 'road' || NOT_LAID.has(s.c)) return null;
-  const kind = HAGA.has(s.n) || SQUARES.has(s.n) ? 'haga' : DARK.has(s.n) ? 'dark' : s.c !== 'pedestrian' ? null : SLABS.has(s.n) ? 'slabs' : 'mixed';
+  const kind = HAGA.has(s.n) || SQUARES.has(s.n) ? 'haga' : DARK.has(s.n) ? 'dark' : !walkingOnly(s) ? null : SLABS.has(s.n) ? 'slabs' : 'mixed';
   const n = s.p.length;
   return kind && (inInnerCity(s.p[0] / 10, -s.p[1] / 10) || inInnerCity(s.p[n - 2] / 10, -s.p[n - 1] / 10)) ? kind : null;
+}
+
+/** Returns fn(x, z): is this on the paving of a street for walking only? segments: the roads layer. */
+export function walkingArea(segments) {
+  const grid = new Grid(20);
+  for (const s of segments) {
+    if (s.t !== 'road' || s.tu || !walkingOnly(s) || !settStreet(s)) continue;
+    const xz = flatToXZArray(s.p), r = roadWidth(s) / 2;
+    for (let i = 0; i + 3 < xz.length; i += 2) {
+      const [ax, az, bx, bz] = xz.subarray(i, i + 4);
+      grid.insert([ax, az, bx, bz, r * r], Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
+    }
+  }
+  return (x, z) => grid.at(x, z).some(([ax, az, bx, bz, r2]) => distSqToSegment(x, z, ax, az, bx, bz) < r2);
 }
 
 const INNER = [-1650, 700, -900, 600, -450, 60, 200, -150, 480, 50, 520, 400, 1000, 1000, 700, 1350, 0, 1350, -300, 1250, -600, 1700, -950, 1750, -1250, 1200, -1650, 1050];

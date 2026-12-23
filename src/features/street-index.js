@@ -3,7 +3,7 @@
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { highwayLanes, isHighway, isRamp, linesOf, roadWidth } from '../core/road-width.js';
-import { settStreet } from '../core/street-stone.js';
+import { settStreet, walkingArea, walkingOnly } from '../core/street-stone.js';
 
 /** Older way to share out time, for branches that still import it. Use ctx.spare() instead: core/spare-time.js. */
 export const slice = () => 4; // ms
@@ -30,6 +30,7 @@ export function* streetIndex(ctx, segments) {
 function* indexStreets(segments, bridges) {
   const grid = new Grid(20), walkGrid = new Grid(20);
   const kerbed = [], marked = [], worn = [], tracks = [];
+  const onWalk = walkingArea(segments);
   let count = 0;
   for (const s of segments) {
     if (++count % 2000 === 0) yield;
@@ -42,7 +43,7 @@ function* indexStreets(segments, bridges) {
     else if (s.t !== 'road') continue;
     else if (s.c === 'service') kind = SERVICE;
     else if (s.c === 'cycleway') kind = CYCLE;
-    else if (NOT_MAJOR.has(s.c)) { if (!setts) continue; }
+    else if (NOT_MAJOR.has(s.c) || (setts && walkingOnly(s))) { if (!setts) continue; }
     else kind = MAJOR;
     const hw = kind === RAIL ? 1.4 : roadWidth(s) / 2;
     const hasKerb = kind === MAJOR && (KERBED.has(s.c) || setts);
@@ -54,6 +55,7 @@ function* indexStreets(segments, bridges) {
         const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
         const len = Math.hypot(bx - ax, bz - az);
         if (len < 0.01) continue;
+        if (kind === CYCLE && onWalk((ax + bx) / 2, (az + bz) / 2)) { from += len; continue; } // there it has no asphalt or paint of its own, see roads.js
         const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw, kind, xz, i, cls: s.c, from, id: count, ramp, lines, lanes, setts };
         from += len;
         if (kind === undefined) { // a pedestrian street: only its paving is of interest
@@ -72,8 +74,8 @@ function* indexStreets(segments, bridges) {
   }
   return {
     kerbed, marked, worn, tracks,
-    /** Pieces near x,z: those whose bounds reach the same 20 m cell. */
-    around: (x, z) => grid.at(x, z),
+    /** Pieces near x,z, streets for walking too: those whose bounds reach the same 20 m cell. */
+    around: (x, z) => { const walk = walkGrid.at(x, z); return walk.length ? [...grid.at(x, z), ...walk] : grid.at(x, z); },
     /** First piece of one of the kinds (bit mask) whose surface, shrunk by `inset`, covers x,z. */
     covering(x, z, mask, inset = 0) {
       for (const p of grid.at(x, z)) {
