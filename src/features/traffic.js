@@ -35,6 +35,7 @@ const EYES = 420, ALERT = 100;           // metres from the focus within which d
 const ZEBRA_STOP = 2.6;                  // metres from the middle of a zebra crossing to where drivers stop for it
 const PEOPLE = 190, PATIENCE = 3;         // metres from the focus within which there are people (people.js); seconds a driver waits for someone who doesn't cross
 const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to where the plainest shape is enough
+const ONLY_BUSES = 2;                     // the field "no" of a street, see pipeline/street_access.py: 1 and 3 are closed to all traffic
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
@@ -94,7 +95,7 @@ export default {
       let pick = random() * nearbyWeight, lane = null;
       for (const l of nearby) if ((pick -= l.weight) <= 0) { lane = l; break; }
       if (!lane || lane.internal || lane.length < 12) return;
-      const type = lane.cls.bus && random() < 0.12 ? BUS : random() < lane.cls.lorries ? LORRY : pickType(random);
+      const type = lane.closed || (lane.cls.bus && random() < 0.12) ? BUS : random() < lane.cls.lorries ? LORRY : pickType(random);
       const s = type.length / 2 + random() * Math.max(0, lane.length - type.length);
       const p = pointOnLane(lane, s, 0);
       const d = Math.hypot(p.x - focus.x, p.z - focus.z);
@@ -798,6 +799,7 @@ function* buildNetwork(segments, points) {
     const xz = flatToXZArray(s.p), n = xz.length;
     if (n < 4) continue;
     const a = nodeAt(s.p, 0), b = nodeAt(s.p, n - 2);
+    if (s.no && s.no !== ONLY_BUSES) { a.closed = b.closed = true; continue; }
     a.degree++; b.degree++;
     segs.push({ xz, a, b, c: s.c, name: s.n || null, seg: s, bridge: !!(s.br || s.tube), oneway: s.c === 'motorway' || s.c === 'trunk' || isRamp(s), length: polyLength(xz), turn: totalTurn(xz) });
   }
@@ -825,8 +827,13 @@ function* buildNetwork(segments, points) {
     laneGrid.insert(l, minx, minz, maxx, maxz);
   }
   yield;
+  // Nobody turns into a street that is closed to them, nor into a one-way street that only leads to one.
+  for (const l of lanes) l.closed = l.seg.no === ONLY_BUSES;
+  closeTraps(lanes, 'closed');
+  closeTraps(lanes, 'busClosed');
+  for (const l of lanes) if (l.closed) l.weight *= l.busClosed ? 0 : 0.12;
   // Lanes that lead nowhere get less traffic.
-  for (const l of lanes) l.deadEnd = !l.to.out.some((o) => o !== l.reverse);
+  for (const l of lanes) l.deadEnd = !l.to.out.some((o) => o !== l.reverse && !o.closed);
 
   // Crossings: junction nodes, merged when only a short link apart (e.g. two divided streets
   // meeting in four nodes). A vehicle reserves a whole crossing, so nobody gets stuck inside one.
@@ -888,8 +895,19 @@ function* buildNetwork(segments, points) {
   return { nodes, lanes, laneGrid };
 }
 
+/** Marks, under `key`, the lanes from which one cannot drive on because every way out of them is closed. */
+function closeTraps(lanes, key) {
+  const queue = lanes.filter((l) => l.to.closed || l[key]);
+  for (let l; (l = queue.pop());) {
+    if (!l[key] && l.to.out.some((o) => !o[key])) continue; // turning around counts as a way out
+    if (!l[key] && !l.to.closed && !l.to.out.length) continue; // the edge of the map
+    l[key] = true;
+    for (const before of l.from.in) if (!before[key]) queue.push(before);
+  }
+}
+
 function makeLane(g, xz, from, to) {
-  const cls = CLASS[g.c], n = xz.length, cum = new Float64Array(n / 2);
+  const cls = g.seg.no === ONLY_BUSES ? { ...CLASS[g.c], bus: true } : CLASS[g.c], n = xz.length, cum = new Float64Array(n / 2);
   for (let i = 2; i < n; i += 2) {
     cum[i / 2] = cum[i / 2 - 1] + Math.hypot(xz[i] - xz[i - 2], xz[i + 1] - xz[i - 1]);
   }
@@ -904,7 +922,8 @@ function makeLane(g, xz, from, to) {
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
     stopBack: null,                          // see stopLine
     startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),
-    weight: length * cls.density, reverse: null, deadEnd: false, internal: false, stops: [], zebras: [], vehicles: [],
+    weight: length * cls.density, reverse: null, deadEnd: false, closed: false, busClosed: false, // closed: to cars; only buses if not busClosed
+    internal: false, stops: [], zebras: [], vehicles: [],
   };
 }
 
@@ -986,7 +1005,7 @@ function chooseNext(lane, only, random) {
   const w = [];
   for (const o of lane.to.out) {
     let k = 0;
-    if (o !== lane.reverse) {
+    if (o !== lane.reverse && !(only === 'bus' ? o.busClosed : o.closed)) {
       const turn = Math.abs(wrap(o.startDir - lane.endDir));
       k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : 0.05);
       if (o.deadEnd) k *= 0.03;

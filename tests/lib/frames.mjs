@@ -58,3 +58,12 @@ export const drawOnce = (page) => page.evaluate(() => new Promise((done) => {
   renderer.render = window.__render;
   requestAnimationFrame(() => { renderer.render = off; done(); }); // asked after the game loop, so it runs after it
 }));
+
+/** For tests that step the game themselves and need the finished city: trees, kerbs and the like are built in a few
+ *  milliseconds per frame (src/core/spare-time.js), which takes hundreds of frames, and far more on a busy machine. While this
+ *  is on, performance.now() runs at a twentieth of its speed, so the game gets twenty times as much done in a frame.
+ *  Measure a time limit with Date.now(). */
+export const hurry = (page, on) => page.evaluate((fast) => {
+  const now = window.__now ??= performance.now.bind(performance), from = now();
+  performance.now = fast ? () => from + (now() - from) / 20 : now;
+}, on);

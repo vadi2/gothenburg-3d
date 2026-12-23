@@ -1,0 +1,114 @@
+// Pedestrian streets stay free of cars: nothing drives or is parked on a street that is closed to motor traffic, and only
+// buses use the bus streets. First the data (the main shopping streets by name), then the traffic: it lands beside every
+// closed street in the city, watches for a minute of game time and measures where the vehicles are. Draws nothing.
+// Build first (npm run build). Usage: node tests/closed-streets.mjs [outDir]
+import { spawn, execSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { roadWidth } from '../src/core/road-width.js';
+import { readLayer, STREETS } from './lib/sense.mjs';
+
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
+
+const roads = readLayer('roads').segments.filter((s) => s.t === 'road');
+const length = (p) => { let l = 0; for (let i = 0; i + 3 < p.length; i += 2) l += Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 10; return l; };
+const closed = (s) => s.c === 'pedestrian' || s.no === 1 || s.no === 3;
+// Metres that must be closed to cars within the city centre, a little less than today's map has.
+for (const [name, metres, kind = closed] of [['Kungsgatan', 550], ['Fredsgatan', 190], ['Korsgatan', 270], ['Haga Nygata', 440], ['Postgatan', 200],
+  ['Haga Östergata', 40], ['Skolgatan', 110], ['Östra Larmgatan', 120], ['Vasabron', 60, (s) => s.no === 2]]) {
+  const is = roads.filter((s) => s.n === name && Math.hypot(s.p[0], s.p[1]) < 15000 && kind(s)).reduce((sum, s) => sum + length(s.p), 0);
+  check(`${name} is closed to cars`, is >= metres, `${Math.round(is)} m, at least ${metres}`);
+}
+
+// Where to land: near every closed street that cars could be on, none of them more than 250 m away from the next.
+const places = [];
+for (const s of roads) if (STREETS.has(s.c) ? s.no : s.c === 'pedestrian' && Math.hypot(s.p[0], s.p[1]) < 9000) {
+  if (s.tu) continue;
+  const i = s.p.length >> 2 << 1, x = s.p[i] / 10, z = -s.p[i + 1] / 10;
+  if (!places.some(([a, b]) => Math.hypot(a - x, b - z) < 250)) places.push([x, z]);
+}
+const lines = (list) => list.map((s) => ({ p: s.p.map((v, i) => (i & 1 ? -v : v) / 10), half: roadWidth(s) / 2, name: s.n ?? s.c }));
+// Highways are left to the check by lane: where a closed ramp leaves one, the two lie on top of each other for a while.
+const flat = roads.filter((s) => !s.tu && !s.br && !s.lv && (!s.no || (s.c !== 'motorway' && s.c !== 'trunk')));
+const shut = lines(flat.filter(closed)), open = lines(flat.filter((s) => STREETS.has(s.c) && !closed(s)));
+
+let pw;
+try { pw = await import('playwright'); } catch {
+  pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+}
+const PORT = Number(process.env.TEST_PORT) || 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
+await new Promise((r, j) => {
+  server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
+  server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
+});
+let browser;
+try {
+  browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const page = await browser.newPage({ viewport: { width: 320, height: 200 } }), errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0`);
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000, polling: 200 });
+  const r = await page.evaluate(async ({ places, shut, open }) => {
+    const { ctx, land } = window.__game, breathe = () => new Promise((q) => { setTimeout(q, 0); });
+    for (let i = 0; i < 6000 && !(ctx.traffic?.network && ctx.stats.parked !== undefined); i++) { ctx._update(0.05); if (i % 5 === 0) await breathe(); }
+    const CELL = 20, grid = new Map(), id = (i, j) => i * 100003 + j;
+    for (const [kind, list] of [['shut', shut], ['open', open]]) for (const { p, half, name } of list) for (let k = 0; k + 3 < p.length; k += 2) {
+      const e = { kind, half, name, ax: p[k], az: p[k + 1], bx: p[k + 2], bz: p[k + 3] };
+      for (let i = Math.floor((Math.min(e.ax, e.bx) - half) / CELL); i <= Math.floor((Math.max(e.ax, e.bx) + half) / CELL); i++)
+        for (let j = Math.floor((Math.min(e.az, e.bz) - half) / CELL); j <= Math.floor((Math.max(e.az, e.bz) + half) / CELL); j++) {
+          if (!grid.has(id(i, j))) grid.set(id(i, j), []);
+          grid.get(id(i, j)).push(e);
+        }
+    }
+    /** The closed street a point is on, unless a street for cars crosses it there. */
+    const closedAt = (x, z) => {
+      let on = null;
+      for (const e of grid.get(id(Math.floor(x / CELL), Math.floor(z / CELL))) ?? []) {
+        const dx = e.bx - e.ax, dz = e.bz - e.az, t = Math.max(0, Math.min(1, ((x - e.ax) * dx + (z - e.az) * dz) / (dx * dx + dz * dz || 1)));
+        const d = Math.hypot(x - e.ax - dx * t, z - e.az - dz * t);
+        if (e.kind === 'open' && d < e.half) return null;
+        if (e.kind === 'shut' && d < e.half - 0.4) on = e.name;
+      }
+      return on;
+    };
+    const driving = new Map(), wrong = new Map(), parked = [], stuck = new Map();
+    let seen = 0, buses = 0, cars = 0;
+    for (const { kind, items, onDeck } of ctx.posts) if (kind === 'vehicle' && !onDeck) for (const c of items) {
+      cars++;
+      const on = closedAt(c.x, c.z);
+      if (on) parked.push(`${on} ${Math.round(c.x)} ${Math.round(c.z)}`);
+    }
+    for (const [x, z] of places) {
+      land(x, z);
+      const met = new Set();
+      for (let i = 0; i < 600; i++) {
+        ctx._update(0.1);
+        if (i % 20 === 0) await breathe();
+        if (i % 5 === 0) for (const v of ctx.traffic.vehicles) {
+          met.add(v);
+          const { no, n, br, tu, lv } = v.lane.seg, at = `${Math.round(v.x)} ${Math.round(v.z)}`;
+          if (no === 2 && v.type.name === 'bus') buses++;
+          else if (no) wrong.set(`${n} (${v.type.name})`, at);
+          const on = br || tu || lv ? null : closedAt(v.x, v.z);
+          if (on) driving.set(on, at);
+        }
+      }
+      seen += met.size;
+      const still = ctx.traffic.vehicles.filter((v) => v.stuck > 25).length;
+      if (still) stuck.set(`${Math.round(x)} ${Math.round(z)}`, `${still} of ${ctx.traffic.vehicles.length}`);
+    }
+    return { driving: [...driving], wrong: [...wrong], parked, stuck: [...stuck], seen, buses, cars, errors: window.__game.errors };
+  }, { places, shut, open });
+  console.log(`Watched ${r.seen} vehicles for a minute each in ${places.length} places, and ${r.cars} parked cars`);
+  check('vehicles were about', r.seen > places.length * 10 && r.cars > 500);
+  check('nobody drives on a closed street', !r.driving.length, r.driving.map((d) => d.join(' ')).join('; '));
+  check('nobody takes a closed street, and only buses a bus street', !r.wrong.length, r.wrong.map((d) => d.join(' ')).join('; '));
+  check('no car is parked on a closed street', !r.parked.length, r.parked.slice(0, 30).join('; '));
+  console.log(`Buses on bus streets: ${r.buses} sightings. Standing still for 25 s at the end: ${r.stuck.map((s) => s.join(': ')).join('; ') || 'nobody'}`);
+  check('no errors', !errors.length && !r.errors.length, [...errors, ...r.errors].join('\n'));
+} catch (e) { console.error(e); failed++; }
+await browser?.close();
+server.kill();
+process.exit(failed ? 1 : 0);
