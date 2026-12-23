@@ -196,7 +196,7 @@ vec4 across(vec3 r, vec3 n) {
 float paneMirror(vec3 v, vec3 n) { return 0.26 + 0.05 * sin(vPane * 7.0) + 0.7 * pow(1.0 - abs(dot(v, n)), 4.0); }
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
-  if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 13.0 - uClock * 22.0)) > 0.62) discard; // broken-up jets
+  if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 13.0 - uClock * 22.0)) > mix(1.0, 0.58, smoothstep(2.3, 3.6, length(vSpot.xz)))) discard; // broken-up jets
   if (k == 0 || (k > 8 && k < 16)) return c;
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
@@ -242,6 +242,7 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
     float w = sin((d - 3.7) * 16.0 - t * 5.0) * exp(-abs(d - 3.7) * 1.6) + 1.3 * (sNoise(vSpot.xz * 2.6 + t * 0.7) + sNoise(vSpot.zx * 4.1 - t * 0.9) - 1.0);
     return mix(c * (1.0 + 0.25 * w), pow(uHorizon, vec3(2.2)), clamp(0.1 + 0.6 * glance + 0.16 * w, 0.0, 0.8) * (1.0 - 0.8 * uNight));
   }
+  if (k == 13) return mix(pow(uHorizon, vec3(2.2)) * 0.45, c, 0.2 + 0.8 * (1.0 - facing)); // clear water, bright at the rim of the jet
   if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16)) return c;
   float level = smoothstep(0.6, 0.95, up);
   return c * mix(1.0, mix(0.86, 0.62, level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.04 + 0.5 * glance);
@@ -274,7 +275,10 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 10) {
     float a = atan(vSpot.y, vSpot.x) / 6.2832, q = a * 3.0 - length(vSpot.xy) * 0.02 - uClock * 0.08;
     vec3 h = 0.5 + 0.5 * cos(6.2832 * (q + vec3(0.0, 0.33, 0.67)));
-    return 0.9 * mix(vec3(1.0, 0.7, 0.35), h * h, 0.85);
+    float d = length(vSpot.xy), side = min(abs(d - 27.0), abs(d - 23.2)); // the wheel's two rims
+    vec2 at = side < 0.35 ? vec2(a * 6.2832 * d, side) : vec2(d, 0.0); // along and across a rim, or out along a spoke
+    float wide = fwidth(vSpot.x) + fwidth(vSpot.y), bulb = mix(smoothstep(0.13, 0.07, length(vec2((fract(at.x / 0.6) - 0.5) * 0.6, at.y))) * 2.2, 0.7, smoothstep(0.1, 0.35, wide));
+    return (0.22 + bulb) * mix(vec3(1.0, 0.7, 0.35), h * h, 0.8);
   }
   if (k == 11) return vec3(0.03, 0.22, 0.27);
   if (k == 13) return vec3(0.35, 0.5, 0.52);

@@ -11,8 +11,9 @@ import churches from './landmarks/churches.js';
 import parks from './landmarks/parks.js';
 import korsvagen from './landmarks/korsvagen.js';
 import others from './landmarks/others.js';
+import west from './landmarks/west.js';
 
-const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others];
+const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west];
 
 export default {
   name: 'landmarks-buildings',

@@ -6,6 +6,8 @@ import { distSqToSegment, flatToXZArray, hash01, ringBounds } from '../core/geo.
 import { Grid } from '../core/spatial.js';
 import { mergeGeos } from './furniture.js';
 import { closeUps } from '../bike/share-close-ups.js';
+import { outdoors } from '../bike/materials.js';
+import { slabMaterial } from './bike-share-slab.js';
 
 const DOCKS = 8, SPACING = 0.7;
 const HALF_LEN = (DOCKS * SPACING) / 2 + 0.6; // docks + sign at one end
@@ -39,11 +41,15 @@ export default {
       return m;
     };
     const docks = mesh(dockPost(THREE), null, n * DOCKS);
-    const sign = mesh(new THREE.BoxGeometry(0.1, 2.4, 0.6).translate(0, 1.2, 0), '#1f5c43', n);
+    const post = new THREE.BoxGeometry(0.1, 2.4, 0.6).translate(0, 1.2, 0), green = new THREE.Color('#1f5c43');
+    post.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: post.attributes.position.count }, () => green.toArray()).flat(), 3));
+    const sign = mesh(post, null, n);
     const bikes = mesh(parkedBike(THREE), null, n * DOCKS);
     const symbols = mesh(bikeSymbol(THREE), '#d9dcd6', n * 2); // both sides of the sign
     symbols.castShadow = false;
     const slabs = mesh(new THREE.BoxGeometry(2 * HALF_DEPTH, SLAB_DEPTH, 2 * HALF_LEN).translate(0, -SLAB_DEPTH / 2, 0), '#8f8d88', n);
+    slabs.material = slabMaterial({ halfDepth: HALF_DEPTH, halfLen: HALF_LEN, docks: DOCKS, spacing: SPACING, middle: 0.3 });
+    sign.material = outdoors(docks.material, 0.12); // street dirt and rain; one material, so one shader to compile
     docks.name = 'bike-share-docks'; sign.name = 'bike-share-signs'; bikes.name = 'bike-share-bikes'; slabs.name = 'bike-share-slabs'; symbols.name = 'bike-share-symbols';
 
     bikes.instanceMatrix.setUsage(THREE.DynamicDrawUsage); // those near the camera are swapped for a detailed model
