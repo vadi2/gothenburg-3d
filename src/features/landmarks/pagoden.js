@@ -84,13 +84,13 @@ function mainHouse(p, f) {
     return w;
   };
   // rect(): 0 = the river, 1 = Torsgatan, 2 = the courts, 3 = Kämpegatan
-  const back = E[0].b[0] > E[0].a[0] ? 7 : 5;
-  brick(E[0], 13, { [back]: 'main' }); const flip = (e, i) => (e.a[1] < e.b[1] ? i : 4 - i);
+  const back = E[0].b[0] > E[0].a[0] ? 8 : 5;
+  brick(E[0], 14, { [back]: 'main' }); const flip = (e, i) => (e.a[1] < e.b[1] ? i : 4 - i);
   brick(E[1], 5, { [flip(E[1], 4)]: 'small', [flip(E[1], 2)]: 'wide' }); brick(E[3], 5, { [flip(E[3], 4)]: 'small', [flip(E[3], 3)]: 'wide' });
   const r = E[2], w = onWall(f, r, 0, seed++), at = (u) => Math.abs(u - r.a[0]), [c0, c1] = [at(20.4), at(69.1)].sort((a, b) => a - b);
   w.lattice = f.fine ?? f;
   w.quad(BRICK, 0, r.len, BELT - 0.6, BELT); w.quad(BRICK, 0, c0, 12, BELT); w.quad(BRICK, c1, r.len, 12, BELT); w.quad(GRANITE, 0, r.len, -1.5, 0.05, 0.02);
-  attic(w, 13, 0, r.len);
+  attic(w, 14, 0, r.len);
   const n = 8, s = (c1 - c0) / n;
   for (let i = 0; i < n; i++) {
     const a = c0 + s * i, b = a + s, l = a + 0.95, q = b - 0.95, m = (l + q) / 2;
@@ -116,14 +116,14 @@ function mainHouse(p, f) {
     eyebrow(f, P, long ? [0, 0, side ? 1 : -1] : [side ? 1 : -1, 0, 0], u, y, d + 0.05, 1.45 * size, h, deep);
   };
   for (const side of [0, 1]) {
-    for (let i = 0; i < 11; i++) brow(true, side, L / 2 + (i - 5) * (L / 13), 24.6, 1);
-    for (let i = 0; i < 9; i++) brow(true, side, L / 2 + (i - 4) * (L / 13), 28.7, 0.8);
+    for (let i = 0; i < 12; i++) brow(true, side, L / 2 + (i - 5.5) * (L / 14), 24.6, 1);
+    for (let i = 0; i < 10; i++) brow(true, side, L / 2 + (i - 4.5) * (L / 14), 28.7, 0.8);
     for (let i = 0; i < 3; i++) brow(false, side, W / 2 + (i - 1) * (W / 5), 24.6, 1);
     brow(false, side, W / 2, 28.7, 0.8);
   }
   for (const x of [18, L / 2, L - 18]) { const c = rect(x - 2.7, x + 2.7, W / 2 - 0.65, W / 2 + 0.65); f.walls(c, RIDGE - 1.4, RIDGE + 0.9, DARK); f.band(c, RIDGE + 0.7, RIDGE + 0.95, 0.12, GRANITE); f.quad(IRON, ...c.map(([a, b]) => [a, RIDGE + 0.93, b]), UP); }
   for (const e of [E[0], E[2]]) for (const t of [0.75, e.len - 0.75]) f.drain(e, t, 0, EAVE - 0.4, { out: 0.16 });
-  p.steps(back === 7 ? E[0].a[0] + (7.5 * L) / 13 : L - (5.5 * L) / 13, 0, 0, -1, 5.6, 0.86, 1.8);
+  p.steps(back === 8 ? E[0].a[0] + (8.5 * L) / 14 : L - (5.5 * L) / 14, 0, 0, -1, 5.6, 0.86, 1.8);
 }
 
 /** Long wing of the same brick with rows of small windows and a pitched roof. `skip(edge)` = joined to something there. */
