@@ -1,0 +1,15 @@
+partdown 2
+part "Downpipe, one metre" {
+  material "1018 steel"
+  color "#3c3f40"
+  made by form then solder
+  param d: length = 100 in 70..130 "Pipe"
+  run = tube(along: [[0, -110, 0], [0, -110, 1000]], d: d)
+  sketch collar_plan on xy(470) { collar = circle(d: d + 22, center: [0, -110]) }
+  collar = extrude(collar_plan, 34)
+  sketch strap_plan on xy(478) { strap = rect(26, 100, center: [0, -20]) }
+  strap = extrude(strap_plan, 18)
+  sketch lap_plan on xy(960) { lap = circle(d: d + 10, center: [0, -110]) }
+  lap = extrude(lap_plan, 40)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
