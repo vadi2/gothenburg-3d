@@ -13,7 +13,7 @@ const DOOR = paint('#4a3324', 'wood'), GREEN_DOOR = paint('#31493c', 'wood');
 export default [
   { name: 'Börsen', at: [5, -50], origin: [17.8, -31.45], heading: 16.3, door: [0, 1.5], solids: [rect(-9.5, 9.5, 0, 3)], build: borsen },
   { name: 'Rådhuset', at: [-45, 40], origin: [-43.55, 35.75], heading: 106, door: [0, 1.5], solids: [rect(-2, 2, 0, 1.4)], build: radhuset },
-  { name: 'Tyska kyrkan', at: [-120, 58], origin: [-121, 55.7], heading: 16.3, door: [-14, 12], build: tyska },
+  { name: 'Tyska kyrkan', at: [-120, 58], origin: [-121, 55.7], heading: 16.3, door: [-14, 12], hall: true, build: tyska },
   { name: 'Ostindiska huset', at: [-200, 97], origin: [-200.2, 98.9], heading: 16.2, door: [0, 1.5], build: ostindiska },
   { name: 'Kronhuset', at: [-187, -73], origin: [-187.6, -73.1], heading: 16.6, door: [0, 9], build: kronhuset },
 ];
