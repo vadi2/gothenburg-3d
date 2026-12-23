@@ -14,7 +14,8 @@
 // `?perf=off` disables everything, for A/B measurements.
 import * as THREE from 'three';
 import { installSunShadow, swapSun } from './sun-shadow.js';
-import { apparentSize, canCompact, compactInstances } from './perf-instances.js';
+import { SHADOW_LAYER, apparentSize, canCompact, compactInstances } from './perf-instances.js';
+import { warmPrograms } from './warm-programs.js';
 
 const TILE = 250;            // m, instances
 const GROUND_TILE = 400;     // m, merged geometry
@@ -39,6 +40,7 @@ export function optimiseScene(ctx) {
   const minPixels = MIN_PIXELS[ctx.quality];
   scene.updateMatrixWorld(true);
   const shadow = installSunShadow(ctx);
+  const warm = warmPrograms(ctx, shadow);
 
   const tiled = [];  // {mesh, tiles, mask, same()}
   const culled = []; // {object, sphere, maxDist, mask}
@@ -77,18 +79,21 @@ export function optimiseScene(ctx) {
       if (sphere && sphere.radius < 1000 && (sphere.radius > 50 || maxDist < Infinity)) culled.push({ object: mesh, sphere, maxDist, mask: mesh.layers.mask });
     }
   }
+  let starting = true; // main.js compiles these itself
   /** Look for meshes that have not been handled yet. */
   function scan() {
     const found = [];
     scene.traverse((o) => {
       if (!(o.isMesh || o.isLineSegments) || seen.has(o)) return;
       seen.add(o);
+      warm.add(o, starting || o.layers.mask === 1 << SHADOW_LAYER);
       if (!o.isSkinnedMesh && !o.isBatchedMesh && !o.userData.noTile) found.push(o);
     });
     for (const o of found) { o.updateWorldMatrix(true, false); adopt(o); }
     return found.length;
   }
   scan();
+  starting = false;
 
   const centre = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0);
   let lastFog = -1;
@@ -118,6 +123,7 @@ export function optimiseScene(ctx) {
     for (let i = tiled.length - 1; i >= 0; i--) if (!tiled[i].same()) untile(i);
     const now = performance.now();
     if (now - lastScan > 1000) { lastScan = now; if (scan()) lastFog = -1; }
+    warm.step();
     nearPlane(ctx);
     cull();
     for (let i = culled.length; i-- > 0;) if (!culled[i].object.parent) culled.splice(i, 1);

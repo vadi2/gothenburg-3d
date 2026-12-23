@@ -5,6 +5,7 @@ import { Grid } from '../core/spatial.js';
 import { TYPES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, STRIPES } from './shops/atlas.js';
+import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;          // metres; one mesh per tile
 const DETAIL = 240;        // metres; beyond this only windows, signs and awnings are drawn, without shadows
@@ -160,6 +161,10 @@ export default {
       mat.map = paneMat.map = atlas.texture;
       ctx.sky?.reflect?.(mat);
       if (mat.envMap) { paneMat.defines = { SHOP_REFLECT: '' }; env.value = mat.envMap; paneMat.needsUpdate = true; }
+      const front = likeMesh(mat);
+      front.castShadow = true;
+      front.customDepthMaterial = depth;
+      for (const m of [front, likeMesh(paneMat)]) ctx.prepare(m);
       ctx.stats.shops = shops.length;
       ctx.stats.shopTiles = tiles.size;
       ctx.stats.shopTypes = count;

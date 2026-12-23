@@ -44,6 +44,13 @@ export default {
     eye.up.set(0, 0, -1);
     const target = new THREE.WebGLRenderTarget(PIXELS, PIXELS, { type: THREE.HalfFloatType });
     const centre = new THREE.Vector2(Infinity, 0), clear = new THREE.Color();
+    // The ground looks different to this scene's light, so it needs programs of its own.
+    const prepare = (mesh) => {
+      const was = renderer.getRenderTarget();
+      renderer.setRenderTarget(target);
+      renderer.compile({ traverse: (fn) => fn(mesh), traverseVisible() {} }, eye, above);
+      renderer.setRenderTarget(was);
+    };
     const look = (x, z) => {
       const y = ctx.heightAt(x, z);
       centre.set(x, z);
@@ -86,8 +93,15 @@ export default {
 
     const frustum = new THREE.Frustum(), clip = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), TILE * 0.8);
     const dir = new THREE.Vector3();
-    let due = false;
+    let due = false, prepared = false;
     ctx.onUpdate((dt) => {
+      if (!prepared) {
+        prepared = true;
+        collect();
+        const materials = new Map();
+        for (const o of above.children) o.traverse((m) => { if (m.isMesh && !materials.has(m.material)) materials.set(m.material, m); });
+        for (const m of materials.values()) ctx.prepare(() => prepare(m));
+      }
       const { x, y, z } = camera.position;
       last.visible = y - ctx.heightAt(x, z) < MAX_ABOVE;
       if (!last.visible) return;
