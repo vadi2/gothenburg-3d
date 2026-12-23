@@ -3,6 +3,12 @@
  "spp": "2",
  "shots": [
   {
+   "name": "0-sunset",
+   "scene": "harbour",
+   "piece": "",
+   "part": ""
+  },
+  {
    "name": "1-harbour",
    "scene": "harbour",
    "piece": "",

@@ -119,6 +119,12 @@ inline void wall(Geo& g, Mats& M, const WallTris& w) {
       if (st == STONE) { box(g, f, o.x0 - b - .06f, o.x1 + b + .06f, o.y1 + b * 1.2f, o.y1 + b * 1.2f + .09f, 0, .16f, trim, tm); box(g, f, o.x0 - b, o.x1 + b, o.y0 - .13f, o.y0 - .035f, 0, .05f, trim, tm); } }
     else if (brick) { V3 h = c * .8f; box(g, f, o.x0, o.x1, o.y1, o.y1 + .24f, 0, .012f, h, M("soldier course", {.rough = .85f, .layer = M.layer("brick_b"), .scale = 1.25f, .flags = F_TURN})); }
   }
+  if (st == MODERN && seed < .75f && open.size() > 3) { // panels: a joint between every two, a thin metal edge over and under each row of windows
+    const uint16_t gap = M("panel joint", {.rough = .8f}); std::vector<float> xs, tops, feet; for (auto& o : open) { xs.push_back(o.x0); tops.push_back(o.y1); feet.push_back(o.y0); }
+    auto once = [](std::vector<float>& q) { std::sort(q.begin(), q.end()); q.erase(std::unique(q.begin(), q.end(), [](float a, float b) { return b - a < .2f; }), q.end()); }; once(xs); once(tops); once(feet);
+    for (size_t k = 1; k < xs.size(); k += 2) { float x = xs[k] - .06f; if (inside(x, 1) && inside(x, w.H - .3f)) box(g, f, x - .011f, x + .011f, .1f, w.H - .12f, -.005f, .004f, c * .22f, gap); }
+    for (auto* rows2 : {&tops, &feet}) for (float y : *rows2) if (y > .6f && inside(.05f, y) && inside(w.L - .05f, y)) { const float e = rows2 == &tops ? y + .01f : y - .06f; box(g, f, 0, w.L, e, e + .05f, 0, .05f, V3{.3f, .3f, .29f}, tin); }
+  }
   // Along the whole wall: plinth, string course, cornice, gutter and downpipes. Only where the wall really reaches that high.
   float L = w.L; bool foot = inside(.05f, .3f) && inside(L - .05f, .3f), head = inside(.05f, w.H - .05f) && inside(L - .05f, w.H - .05f) && w.H > 2.3f;
   if (foot && L > 1.5f) {

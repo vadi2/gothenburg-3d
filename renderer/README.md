@@ -60,7 +60,7 @@ node renderer/tools/export.mjs --x -260 --z -330 --out renderer/scenes/harbour
 
 cmake -S renderer -B renderer/build -G Ninja -DCMAKE_CXX_COMPILER=clang++ && ninja -C renderer/build
 cd renderer
-build/gbg-compile scenes/harbour scenes/harbour.gscn --detail 110 --mid 400
+build/gbg-compile scenes/harbour scenes/harbour.gscn --detail 90 --mid 400 --focus -70,-650,-220,-480
 build/gbg-render --scene scenes/harbour.gscn --shots shots/harbour.txt --only bridge --size 1920x804 --spp 40 --out .
 ```
 

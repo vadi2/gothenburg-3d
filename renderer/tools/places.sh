@@ -3,7 +3,7 @@
 # <place>.gscn is for Linux, <place>-web.gscn, with less detail, for the browser.
 set -e
 build="$(cd "$1" && pwd)"; cd "$(dirname "$0")/.."; compile="$build/gbg-compile"
-"$compile" scenes/harbour scenes/harbour.gscn --detail 110 --mid 400
+"$compile" scenes/harbour scenes/harbour.gscn --detail 90 --mid 400 --focus -70,-650,-220,-480
 "$compile" scenes/harbour scenes/harbour-web.gscn --detail 45 --mid 170 --reach 900 --focus -100,-600
 python3 tools/place.py 640,953 .61,.79 < shots/avenyn-street.txt > shots/avenyn-extras.txt
 street="--season winter --focus 745,1090,690,1022,630,945 --people assets/people --extras shots/avenyn-extras.txt"
