@@ -6,6 +6,7 @@
 import { hash01 } from '../core/geo.js';
 import { streetIndex, along, slice, CARS, M_ALL, MAJOR } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
+import { clearLens } from '../core/lens-fade.js';
 
 const TILE = 250;                          // m
 const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
@@ -130,7 +131,7 @@ function* placeBenches(ctx, flat, streets) {
 
 function createTiles(ctx, group, items) {
   const { THREE } = ctx;
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const mat = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const geos = [lampGeo(THREE, ...HEAD[TALL]), lampGeo(THREE, ...HEAD[SHORT]), lanternGeo(THREE), benchGeo(THREE)];
   const tiles = new Map();
   for (const it of items) {

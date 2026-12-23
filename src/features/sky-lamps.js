@@ -1,5 +1,5 @@
 // Street lamps glow at night: a halo at every lamp head and a pool of light under it.
-// Two draw calls in total, built the first time it gets dark and hidden during the day.
+// Two draw calls for the mapped lamps and two for those of sky-hung-lamps.js, built the first time it gets dark and hidden during the day.
 // The two lamps nearest to the rider are also real lights, so walls, trees and the bike catch their glow.
 const REAL_LIGHTS = 2, REACH = 34; // m from the rider within which a lamp can be a real light
 const CANDELA = 60;
@@ -9,7 +9,7 @@ export function addLampGlow(ctx) {
   // Updates only run once every feature (terrain included) is ready, so ctx.heightAt is final here.
   const prepare = () => {
     // furniture.js sets ctx.lampHeads some time after the start, once it knows which way every lamp points.
-    if (!group && ctx.lampHeads?.length) { group = build(ctx.THREE, ctx, ctx.lampHeads); group.visible = false; }
+    if (!group && ctx.lampHeads?.length) { group = build(ctx.THREE, ctx); group.visible = false; }
     return group;
   };
   ctx.onUpdate(() => {
@@ -20,7 +20,32 @@ export function addLampGlow(ctx) {
   return { prepare };
 }
 
-function build(THREE, ctx, lights) {
+function build(THREE, ctx) {
+  const uniforms = { night: ctx.sky.uniforms.night, pxPerM: { value: 600 }, fade: { value: 700 } };
+  const group = new THREE.Group(), size = new THREE.Vector2();
+  group.name = 'lamp-glow';
+  let shown = 0;
+  /** More lamps can be added at the end of ctx.lampHeads: only those get new meshes. */
+  const catchUp = () => {
+    if (ctx.lampHeads.length <= shown) return;
+    for (const o of glow(THREE, ctx, ctx.lampHeads.subarray(shown), uniforms)) { o.frustumCulled = false; o.raycast = () => {}; group.add(o); }
+    shown = ctx.lampHeads.length;
+  };
+  catchUp();
+  ctx.scene.add(group);
+  addNearbyLights(THREE, ctx, group);
+  ctx.onUpdate(() => {
+    if (!group.visible) return;
+    catchUp();
+    ctx.renderer.getDrawingBufferSize(size);
+    uniforms.pxPerM.value = (size.y * ctx.camera.projectionMatrix.elements[5]) / 2;
+    uniforms.fade.value = 450 + Math.max(0, ctx.camera.position.y) * 2;
+  });
+  return group;
+}
+
+/** Halos and pools of light for these lamps (x, y, z each). */
+function glow(THREE, ctx, lights, uniforms) {
   const n = lights.length / 3;
   const heads = new Float32Array(n * 3), pools = new Float32Array(n * 3), slopes = new Float32Array(n * 2);
   for (let i = 0; i < n; i++) {
@@ -30,7 +55,6 @@ function build(THREE, ctx, lights) {
     slopes[2 * i] = (ctx.heightAt(x + 4, z) - ctx.heightAt(x - 4, z)) / 8;
     slopes[2 * i + 1] = (ctx.heightAt(x, z + 4) - ctx.heightAt(x, z - 4)) / 8;
   }
-  const uniforms = { night: ctx.sky.uniforms.night, pxPerM: { value: 600 }, fade: { value: 700 } };
   const common = { uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false };
 
   const haloGeo = new THREE.BufferGeometry();
@@ -86,35 +110,23 @@ function build(THREE, ctx, lights) {
       }`,
   }));
 
-  const group = new THREE.Group();
-  group.name = 'lamp-glow';
-  for (const o of [pool, halos]) { o.frustumCulled = false; o.raycast = () => {}; group.add(o); }
-  ctx.scene.add(group);
-  addNearbyLights(THREE, ctx, group, heads);
-
-  const size = new THREE.Vector2();
-  ctx.onUpdate(() => {
-    if (!group.visible) return;
-    ctx.renderer.getDrawingBufferSize(size);
-    uniforms.pxPerM.value = (size.y * ctx.camera.projectionMatrix.elements[5]) / 2;
-    uniforms.fade.value = 450 + Math.max(0, ctx.camera.position.y) * 2;
-  });
-  return group;
+  return [pool, halos];
 }
 
 /** Point lights that hop between the lamps around the rider. They sit in `group`, so by day they cost nothing. */
-function addNearbyLights(THREE, ctx, group, heads) {
+function addNearbyLights(THREE, ctx, group) {
   const lights = Array.from({ length: REAL_LIGHTS }, () => new THREE.PointLight('#ffcd98', 0, 24, 2));
   group.add(...lights);
+  let known = null;
   const near = [], centre = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0);
   ctx.onUpdate(() => {
     if (!group.visible) return;
     if (ctx.mode !== 'ride' || !ctx.player) { for (const l of lights) l.intensity = 0; return; }
-    const { position, heading } = ctx.player;
+    const { position, heading } = ctx.player, heads = ctx.lampHeads;
     // What the rider sees is ahead, so look for lamps around a point in front of the bike.
     centre.set(position.x + Math.sin(heading) * 9, 0, position.z + Math.cos(heading) * 9);
-    if (centre.distanceToSquared(last) > 4) { // gather candidates only every 2 m
-      last.copy(centre); near.length = 0;
+    if (heads !== known || centre.distanceToSquared(last) > 4) { // gather candidates only every 2 m
+      known = heads; last.copy(centre); near.length = 0;
       for (let i = 0; i < heads.length; i += 3) {
         const dx = heads[i] - centre.x, dz = heads[i + 2] - centre.z;
         if (dx * dx + dz * dz < (REACH + 2) ** 2) near.push({ i, d: 0 });
@@ -129,7 +141,7 @@ function addNearbyLights(THREE, ctx, group, heads) {
       l.intensity = c ? CANDELA * ctx.sky.night * Math.min(1, Math.max(0, limit - c.d) / 6) : 0;
       if (c) { // a metre further out than the head, away from the pole, or its top would burn out to white
         const a = ctx.lampDirs[c.i / 3];
-        l.position.set(heads[c.i] + Math.sin(a), heads[c.i + 1] - 0.5, heads[c.i + 2] + Math.cos(a));
+        l.position.set(heads[c.i] + Math.sin(a), heads[c.i + 1] - 0.55, heads[c.i + 2] + Math.cos(a));
       }
     });
   });
