@@ -138,21 +138,20 @@ function waterMaterial(ctx, color, lamps) {
         float far = length(toEye);
         // Sizes at unrelated angles and speeds, so the tile never shows. Each one fades out before it gets so small on
         // the screen that its repeats would line up into a grid.
-        vec2 gust = slope(mat2(0.96, 0.28, -0.28, 0.96) * wp / 173.0 + uTime * 0.004);
-        vec2 patches = slope(mat2(0.60, -0.80, 0.80, 0.60) * wp / 610.0 + uTime * 0.0012);
-        float wind = clamp(0.5 + 0.55 * patches.x + 0.3 * gust.y, 0.0, 1.0); // 0: a calm slick, 1: ruffled
+        vec2 gust = slope(mat2(0.96, 0.28, -0.28, 0.96) * wp / 310.0 + uTime * 0.0022);
+        float wind = clamp(0.5 + 0.6 * gust.x, 0.0, 1.0); // 0: a calm slick, 1: ruffled
         float near = 1.0 - smoothstep(12.0, 70.0, far);
-        vec2 sl = slope(mat2(0.91, -0.41, 0.41, 0.91) * wp / 13.7 + uTime * vec2(0.030, 0.019)) * (1.0 - smoothstep(150.0, 520.0, far))
-          + slope(mat2(0.78, 0.62, -0.62, 0.78) * wp / 4.9 + uTime * vec2(-0.043, 0.056)) * (1.0 - smoothstep(60.0, 260.0, far));
+        vec2 sl = slope(mat2(0.91, -0.41, 0.41, 0.91) * wp / 13.7 + uTime * vec2(0.030, 0.019)) * (1.0 - smoothstep(150.0, 520.0, far));
+        if (far < 260.0) sl += slope(mat2(0.78, 0.62, -0.62, 0.78) * wp / 4.9 + uTime * vec2(-0.043, 0.056)) * (1.0 - smoothstep(60.0, 260.0, far));
         // The larger waves bend the small ripples, which hides the straight rows of the tile.
         if (near > 0.0) sl += near * (0.3 + 0.7 * wind) * slope(mat2(0.34, 0.94, -0.94, 0.34) * wp / 2.3 + sl * 0.05 + uTime * vec2(0.075, -0.05));
-        sl *= 0.14 * (0.55 + 0.9 * wind) * (1.0 + 0.5 * gust.x) * (1.0 + 0.6 * uRain);
+        sl *= 0.14 * (0.4 + 1.2 * wind) * (1.0 + 0.6 * uRain);
         vec3 wn = normalize(vec3(-sl.x, 1.0, -sl.y));
         normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);`)
       // The body of the river: clay in slow clouds, darker where the wind roughens it.
       .replace('#include <emissivemap_fragment>', `
         diffuseColor.rgb *= 1.1 - 0.22 * wind;
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 1.05, 0.94), smoothstep(-0.4, 0.9, patches.y + 0.4 * gust.x));`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 1.05, 0.94), smoothstep(-0.4, 0.9, gust.y));`)
       // Distant waves are averaged away by the mipmaps: a wider highlight stands in for them.
       .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
         material.specularShininess = mix(260.0, 60.0, smoothstep(20.0, 400.0, far));
