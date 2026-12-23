@@ -18,14 +18,15 @@ const CELL = 2;          // raster cell, m
 const STEP = 5;          // candidate spacing for area planting, m (so at most 400 trees/ha)
 const TILE = 64;         // culling / LOD tile, m
 const DETAIL = {
-  // close:  distance (m) over which the close-up model dissolves into the near one; Standard does without, because
-  //         its overlapping leaves cost 10-20% of a frame
+  // close:  distance (m) over which the close-up model dissolves into the near one
+  // shadows: whether the close-up model casts its own; otherwise the near one does it for both
+  // photo:  the leaves, how many pixels wide the picture of one species is, and its anisotropy
   // near:   tiles closer than this (m) use the detailed model, which also casts the shadows
   // room:   at most this many detailed trees
   // leaves: where the drawn leaves start to show and where they are complete, m
   // thin:   [beyond m, share]. From street level most distant trees hide behind something, so only a share is drawn
-  standard: { close: null, near: 85, room: 6000, leaves: '80.0, 35.0', thin: [[900, 0.25], [500, 0.4], [280, 0.65]] },
-  cinematic: { close: [42, 52], near: 400, room: 40000, leaves: '220.0, 60.0', thin: [[900, 0.5], [600, 0.75]] },
+  standard: { close: [16, 22], shadows: false, photo: ['materials/leaves.webp', 512, 1], near: 85, room: 6000, leaves: '80.0, 35.0', thin: [[900, 0.25], [500, 0.4], [280, 0.65]] },
+  cinematic: { close: [42, 52], shadows: true, photo: ['cinematic/leaves.webp', 1024, 2], near: 400, room: 40000, leaves: '220.0, 60.0', thin: [[900, 0.5], [600, 0.75]] },
 };
 const LOW = 45;          // "street level": camera less than this above the ground, m
 const FAR = 1600;        // matches the fog: nothing is visible beyond
@@ -329,7 +330,7 @@ function* buildTiles({ THREE, heightAt }, trees) {
 
 function createMeshes(ctx, tiles, total, photo) {
   const { THREE, scene, camera } = ctx;
-  const { close: CLOSE, near: NEAR, room, leaves, thin } = DETAIL[ctx.quality];
+  const { close: CLOSE, shadows, photo: [leafFile, leafWidth, anisotropy], near: NEAR, room, leaves, thin } = DETAIL[ctx.quality];
   const time = { value: 0 };
 
   const eye = { value: new THREE.Vector3() }, leafMap = { value: null }, ready = { value: 0 }; // 0..1, the close-up model takes over once its leaves are here
@@ -355,7 +356,7 @@ function createMeshes(ctx, tiles, total, photo) {
         vLeaf = vec4(transformed + iKind.y * vec3(9.0, 5.0, 7.0), aCrown);` : `
         // How much of this tree the close-up model shows; the near model fills in the rest.
         vClose = ${CLOSE ? `uReady - uReady * smoothstep(${CLOSE[0].toFixed(1)}, ${CLOSE[1].toFixed(1)}, distance(instanceMatrix[3].xyz + vec3(0.0, 5.0, 0.0), uEye))` : '0.0'};
-        ${shadow ? 'vClose = step(0.5, vClose);' : ''}`}
+        ${shadow ? (shadows ? 'vClose = step(0.5, vClose);' : 'vClose = 0.0;') : ''}`}
         ${far ? '' : `// No two crowns alike: push the leaves and limbs about, more towards the edge.
         vec3 lump = sin(position.yzx * vec3(0.9, 1.3, 1.1) + iKind.y * vec3(40.0, 71.0, 23.0));
         transformed += lump * vec3(0.32, 0.22, 0.32) * smoothstep(0.2, 2.0, length(position.xz));`}
@@ -426,8 +427,8 @@ function createMeshes(ctx, tiles, total, photo) {
         ${shadow ? 'varying vec3 vRay;' : ''}
         /** Coverage, corrected for what smaller mip levels average away. */
         float covered(float g) {
-          vec2 px = fwidth(vCard) * vec2(3072.0, 1024.0);
-          return g * (1.0 + 0.25 * max(0.0, log2(max(min(px.x, px.y), 0.5 * max(px.x, px.y))))); // the level that 2x anisotropic filtering reads
+          vec2 px = fwidth(vCard) * vec2(${3 * leafWidth}.0, ${leafWidth}.0);
+          return g * (1.0 + 0.25 * max(0.0, log2(max(min(px.x, px.y), max(px.x, px.y) / ${anisotropy}.0)))); // the level that the filter reads
         }`)
       .replace('#include <color_fragment>', `
         ${shadow ? '' : BARK_STEPS}
@@ -517,7 +518,7 @@ function createMeshes(ctx, tiles, total, photo) {
   const far = lod('trees-far', farGeometry(THREE), farMaterial, total);
   const close = !CLOSE ? [] : [LINDEN, BIRCH, SPRUCE].map((sp) => {
     const l = lod(`trees-close-${['linden', 'birch', 'spruce'][sp]}`, closeGeometry(THREE, sp), closeMaterial, 600);
-    l.mesh.castShadow = true;
+    l.mesh.castShadow = shadows;
     l.mesh.customDepthMaterial = closeDepth;
     return l;
   });
@@ -561,11 +562,11 @@ function createMeshes(ctx, tiles, total, photo) {
     ctx.stats.treesClose = close.reduce((n, c) => n + c.mesh.count, 0);
   }
   if (CLOSE) ctx.later('tree-leaves', async ({ texture }) => {
-    const t = await texture('cinematic/leaves.webp', { srgb: true, anisotropy: 2 });
+    const t = await texture(leafFile, { srgb: true, anisotropy });
     t.minFilter = THREE.LinearMipmapNearestFilter; // half the reads; leaves hide the steps between levels
     ctx.renderer.initTexture(t);
     leafMap.value = t;
-  });
+  }, { standard: true });
   ctx.onUpdate((dt) => { if (leafMap.value) ready.value = Math.min(1, ready.value + dt); time.value += dt; eye.value.copy(camera.position); select(); });
 }
 

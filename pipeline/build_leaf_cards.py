@@ -1,4 +1,4 @@
-"""Leafy twigs for the close-up trees (Cinematic), put together from scanned leaves: public/cinematic/leaves.webp.
+"""Leafy twigs for the close-up trees put together from scanned leaves: public/cinematic/leaves.webp, and at half the size public/materials/leaves.webp for Standard.
 
 Three square cells side by side: linden, birch, spruce bough. Stem end at the bottom, transparent around the leaves.
 Colours are relative: the mean of each cell is MEAN (linear), so that the game decides how green a tree is.
@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data-raw" / "leaves"
-OUT = ROOT / "public" / "cinematic" / "leaves.webp"
+OUT = {ROOT / "public" / "cinematic" / "leaves.webp": 1, ROOT / "public" / "materials" / "leaves.webp": 2}  # file: how much smaller
 N = 1024
 MEAN = 0.4
 
@@ -168,9 +168,10 @@ def main():
     sheet = Image.new("RGBA", (3 * N, N))
     for i, cell in enumerate(cells):
         sheet.paste(finish(cell), (i * N, 0))
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(OUT, quality=82, method=6, exact=True)
-    print(OUT, OUT.stat().st_size // 1024, "KB")
+    for out, k in OUT.items():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        sheet.resize((3 * N // k, N // k), Image.BOX).save(out, quality=82 if k == 1 else 70, alpha_quality=100 if k == 1 else 80, method=6, exact=True)
+        print(out, out.stat().st_size // 1024, "KB")
 
 
 if __name__ == "__main__":
