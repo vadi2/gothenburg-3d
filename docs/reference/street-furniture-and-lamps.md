@@ -28,7 +28,7 @@ A white railing along the hill has **posts cut from old rails** and two thin bar
 Seen, mostly in [browser-finds.md](browser-finds.md); sizes are estimates from there.
 | Place | Lamp |
 |---|---|
-| Avenyn, middle | **White dome lamps, 0.5–0.6 m, on span wires over the tracks**, one row the whole length [bf A2, A5]. None seen in the game at 369,612 |
+| Avenyn, middle | **White dome lamps, 0.5–0.6 m, on span wires over the tracks**, one row the whole length [bf A2, A5]. In the game since #565 |
 | Avenyn, sides | Tall green-grey poles, 8–9 m, one curved arm and a bell shade; between them 4 m posts with an upward glass cone [bf A4]; old posts with several arms and clear globes higher up [bf A1] |
 | Haga Nygata | Flat discs 0.6–0.7 m on wires, 6–7 m up, cool white [bf H4], *and* black cast-iron lanterns 3.7–4 m, slightly milky glass, warm [bf H3] |
 | Haga Östergata | Lamps on wires over the middle, small wall lamps at the doors [night-ljus] |

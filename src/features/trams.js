@@ -13,7 +13,7 @@
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DM, buildRibbons, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { tramModel, boardPassengers, OLD_SIGN, OLD_LAMPS } from './tram-model.js';
+import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, OLD_LAMPS, OLD_TAILS, oldFace } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
 
 const COUNT = 36;
@@ -73,7 +73,7 @@ export default {
     const haze = { value: ctx.scene.fog?.color ?? new THREE.Color('#b7cbdc') }; // the fog's own colour, so it follows the time of day
     // Cinematic: paint and glass reflect the real sky. Making that map would add a fifth to the load time, so Standard has a painted one.
     const pbr = ctx.quality === 'cinematic', material = (kind) => tramMaterial(THREE, kind === 'interior' ? saloon : lit, haze, kind, pbr && kind !== 'interior');
-    // Doors: leaf vertices carry `slide` (which way they go), each tram has `door` (0 shut .. 1 open).
+    // Doors: leaf vertices carry `slide` (how they move), each tram has `door` (0 shut .. 1 open).
     // Trams near the camera (`near` = 1) fold away their opaque panes: the glass and interior meshes take over.
     const bodyMat = material('body'), insideMat = material('interior'), glassMat = material('glass');
     // Each type of tram has its own meshes and its own slots in them.
@@ -817,14 +817,27 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
   mat.name = `tram-${kind}`;
   mat.customProgramCacheKey = () => mat.name;
   mat.onBeforeCompile = (sh) => {
-    sh.vertexShader = 'attribute float slide, door, glow, far, near;\nvarying float vGlow;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.vertexShader
+    sh.vertexShader = 'attribute float door, glow, far, near;\nattribute vec3 slide;\nvarying float vGlow;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.vertexShader
       .replace('#include <project_vertex>', `#include <project_vertex>
         vPlace = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
         // The nearest of eight compass directions: measured from the middle of the city, any finer turn would whip the mirrored street along.
         // z = 1 at the change from one to the next, in a curve: there the houses fade to one tone, so nothing jumps.
         float turn = atan(instanceMatrix[2].z, instanceMatrix[2].x) / 0.785398 + 0.5, way = floor(turn) * 0.785398;
         vAxis = vec3(cos(way), sin(way), 1.0 - smoothstep(0.01, 0.09, 0.5 - abs(fract(turn) - 0.5)));`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;\ntransformed.z += slide * door;\ntransformed *= 1.0 - far * near;\nvGlow = glow;');
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vAt = position;
+        if (slide.z == 0.0) transformed.z += slide.x * door;
+        else {
+          float t = position.x - sign(position.x) * ${LEAF_X};
+          transformed.x += slide.y * fold.y + t * (fold.x - 1.0);
+          transformed.z += slide.x * (1.0 - fold.x) + slide.z * fold.y * t;
+        }
+        transformed *= 1.0 - far * near;
+        vGlow = glow;`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+        // The older trams' folding doors: cosine and sine of the turn.
+        vec2 fold = vec2(cos(door * ${LEAF_TURN}), sin(door * ${LEAF_TURN}));
+        if (slide.z != 0.0) objectNormal.xz = vec2(fold.x * objectNormal.x - slide.z * fold.y * objectNormal.z, fold.x * objectNormal.z + slide.z * fold.y * objectNormal.x);`);
     // Lights: `glow` up to 1 is warm light from inside, 2 is a lamp shining in its own colour.
     sh.uniforms.lit = lit; sh.uniforms.haze = haze;
     sh.fragmentShader = CEILING_LAMPS + LIT_PANE + (kind === 'interior' ? '' : STREET_MIRROR) + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.fragmentShader
@@ -832,7 +845,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
       .replace('#include <color_fragment>', kind === 'interior' ? WOVEN : !body ? '#include <color_fragment>\nfloat gloss = 1.0, dirt = 0.0;' : `#include <color_fragment>
         float side = step(1.25, abs(vAt.x)) * step(vAt.y, 3.2), w = max(fwidth(vAt.z), 1e-3);
         float joint = abs(fract((vAt.z + 4.7) / 1.6 + 0.5) - 0.5) * 1.6;
-        diffuseColor.rgb *= 1.0 - 0.45 * side * step(abs(vAt.y - 1.98), 1.2) * (1.0 - smoothstep(0.004, 0.004 + w, joint)) * min(1.0, 0.012 / w);
+        diffuseColor.rgb *= 1.0 - 0.45 * side * step(abs(vAt.x), 1.327) * step(abs(vAt.y - 1.98), 1.2) * (1.0 - smoothstep(0.004, 0.004 + w, joint)) * min(1.0, 0.012 / w);
         // Hinged flaps along the bottom, here and there a hatch with its lock; both gone where they would be finer than a pixel.
         float up = max(fwidth(vAt.y), 1e-3), low = side * step(0.3, vAt.y) * step(vAt.y, 1.45) * step(abs(vAt.x), 1.33); // not on doors and adverts
         float flap = abs(fract((vAt.z + 4.7) / 0.8 + 0.5) - 0.5) * 0.8;
@@ -912,13 +925,12 @@ function passengerMaterial(THREE, lit, time) {
 
 /**
  * Signs and lamps sit elsewhere on the older trams. Both sets are in one geometry, still one draw call: vertices with `type`
- * 1 belong to the new trams, 2 to the old ones, and ONLY_OWN folds away those of the other type.
+ * 1 belong to the new trams, 2 to the front of the old ones and 3 to their rear, and ONLY_OWN folds away the others.
  */
-function bothTypes(THREE, trams, forNew, forOld) {
-  const geo = mergeGeometries([forNew, forOld]), type = new Float32Array(geo.attributes.position.count).fill(2);
-  type.fill(1, 0, forNew.attributes.position.count);
+function bothTypes(THREE, trams, forNew, forOld, forOldRear) {
+  const sets = [forNew, forOld, forOldRear], geo = mergeGeometries(sets), type = Float32Array.from(sets.flatMap((g, k) => Array(g.attributes.position.count).fill(k + 1)));
   geo.setAttribute('type', new THREE.BufferAttribute(type, 1));
-  geo.setAttribute('own', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 2 * trams.length }, (_, i) => (trams[i >> 1].old ? 2 : 1)), 1));
+  geo.setAttribute('own', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 2 * trams.length }, (_, i) => (trams[i >> 1].old ? 2 + i % 2 : 1)), 1));
   return geo;
 }
 const ONLY_OWN = 'step(abs(type - own), 0.5)';
@@ -957,9 +969,15 @@ function signMesh(THREE, trams) {
   const plate = (w, x, y, z) => new THREE.PlaneGeometry(w, w * H / W).rotateY(Math.sign(x) * Math.PI / 2).translate(x, y, z);
   const front = new THREE.PlaneGeometry(1.6, 0.3, 12, 1).rotateX(-0.393).translate(0, 2.69, 4.306), p = front.attributes.position;
   for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - 0.083 * p.getX(i) ** 2);
-  // The older trams have it in a box on the roof, and on the side in the first window.
+  // Behind, the older trams show only the middle of the picture, with the number.
+  const oldSign = (rear) => {
+    const part = rear ? 0.3 : 1, tall = rear ? 0.26 : 0.23, g = new THREE.PlaneGeometry(tall * part * W / H, tall).translate(0, OLD_SIGN.y, OLD_SIGN.z), u = g.attributes.uv;
+    for (let i = 0; i < u.count; i++) u.setX(i, 0.5 + part * (u.getX(i) - 0.5));
+    return g;
+  };
+  // The older trams have it in a box above the windscreen, and on the side above the first window.
   const geo = bothTypes(THREE, trams, mergeGeometries([front, plate(1, 1.33, 2.86, 3.12), plate(1, -1.33, 2.86, 3.12)]),
-    mergeGeometries([new THREE.PlaneGeometry(1.4, 0.263).rotateX(OLD_SIGN.lean).translate(0, OLD_SIGN.y, OLD_SIGN.z), plate(0.8, 1.34, 2.6, 3.26), plate(0.8, -1.34, 2.6, 3.26)]));
+    ...[0, 1].map((rear) => mergeGeometries([oldSign(rear), plate(0.8, 1.34, 2.6, 3.26), plate(0.8, -1.34, 2.6, 3.26)])));
   const uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3, 1 - (1 - uv.getY(i)) / LINES);
   const cell = new Float32Array(4 * trams.length);
@@ -992,15 +1010,15 @@ function numberMesh(THREE, trams) {
   alphaMap.anisotropy = 4;
 
   // Three digits, `wide` apart, laid on the nose: z(x, y) is its surface (tram-model.js).
-  const digits = (tall, wide, y, z) => mergeGeometries([-1, 0, 1].map((k) => {
-    const d = new THREE.PlaneGeometry(tall * W / H, tall, 2, 2).translate(k * wide, y, 0), p = d.attributes.position;
+  const digits = (tall, wide, y, z, x = 0) => mergeGeometries([-1, 0, 1].map((k) => {
+    const d = new THREE.PlaneGeometry(tall * W / H, tall, 2, 2).translate(x + k * wide, y, 0), p = d.attributes.position;
     for (let i = 0; i < p.count; i++) p.setZ(i, z(p.getX(i), p.getY(i)) + 0.006);
     d.computeVertexNormals();
     d.setAttribute('place', new THREE.BufferAttribute(new Float32Array(3 * p.count).map((_, i) => +(i % 3 === k + 1)), 3));
     return d;
   }));
   const geo = bothTypes(THREE, trams, digits(0.17, 0.092, 0.79, (x, y) => 4.915 + 0.285 * (y - 0.8) - 0.27 * x * x),
-    digits(0.18, 0.098, 0.88, (x, y) => 4.836 + 0.03 * (y - 0.88) - 0.05 * x * x));
+    digits(0.18, 0.09, 0.95, oldFace, -0.9), digits(0.18, 0.098, 0.9, oldFace)); // in front on the slanted corner by the door
   const uv = geo.attributes.uv, number = new Float32Array(6 * trams.length);
   for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) / 10);
   trams.forEach((t, i) => {
@@ -1035,7 +1053,7 @@ function beamMesh(THREE, trams, lit) {
     ...[-1, 1].map((s) => quad(15, 5, -0.36).rotateX(-Math.PI / 2).rotateY(s * Math.PI / 2).translate(s * 3.7, SPILL_Y, -2.5))]);
   const geo = bothTypes(THREE, trams,
     mergeGeometries([...[-1, 1].map((s) => quad(1.5, 1.5, 0.9).rotateY(0.38 * s).translate(0.86 * s, 1.16, 4.93)), ground()]), // along the curve of the nose
-    mergeGeometries([...[-1, 1].map((s) => quad(1.3, 1.3, 0.9).rotateY(0.3 * s).translate(OLD_LAMPS.x * s, OLD_LAMPS.y, OLD_LAMPS.z)), ground()]));
+    ...[OLD_LAMPS, OLD_TAILS].map((l) => mergeGeometries([...[-1, 1].map((s) => quad(1.2, 1.2, 0.8).translate(l.x * s, l.y, l.z)), ground()])));
   const tint = new Float32Array(6 * trams.length);
   for (let i = 0; i < trams.length; i++) tint.set([1, 0.92, 0.72, 0.5, 0.04, 0.02], 6 * i);
   geo.setAttribute('tint', new THREE.InstancedBufferAttribute(tint, 3));

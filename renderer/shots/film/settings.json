@@ -133,6 +133,18 @@
    "scene": "haga-film",
    "piece": "--from 96",
    "part": "-b"
+  },
+  {
+   "name": "99-fog",
+   "scene": "avenyn-film",
+   "piece": "--to 107",
+   "part": "-a"
+  },
+  {
+   "name": "99-fog",
+   "scene": "avenyn-film",
+   "piece": "--from 108",
+   "part": "-b"
   }
  ]
 }
