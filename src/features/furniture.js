@@ -121,7 +121,7 @@ function* placeLamps(ctx, flat, streets, room) {
 }
 
 /** So close to a track that a tram would hit it? */
-const onTrack = (streets, x, z, r = 0.1) => !!streets.covering(x, z, 1 << RAIL, -r);
+export const onTrack = (streets, x, z, r = 0.1) => !!streets.covering(x, z, 1 << RAIL, -r);
 const isCarriageway = (s) => s.width >= 4.5 && s.cls !== 'pedestrian' && !s.bridge;
 /** Inside a wall, or on the asphalt of a street? */
 function misplaced(ctx, x, z) {
