@@ -1,0 +1,128 @@
+// Outlines on the ground: rings as flat arrays [x0, y0, x1, y1, ...] in metres, x east, y north.
+
+/** Does the outline (house on the left) turn left by more than some 12 degrees at point i? */
+export function outsideCorner(r, i) {
+  const n = r.length, h = (i + n - 2) % n, k = (i + 2) % n;
+  const ax = r[i] - r[h], ay = r[i + 1] - r[h + 1], bx = r[k] - r[i], by = r[k + 1] - r[i + 1];
+  return ax * by - ay * bx > 0.2 * Math.hypot(ax, ay) * Math.hypot(bx, by);
+}
+
+export function inside(ring, x, y) {
+  let odd = false;
+  for (let i = 0, k = ring.length - 2; i < ring.length; k = i, i += 2) {
+    if (ring[i + 1] > y !== ring[k + 1] > y && x < ring[i] + (ring[k] - ring[i]) * (y - ring[i + 1]) / (ring[k + 1] - ring[i + 1])) odd = !odd;
+  }
+  return odd;
+}
+export const NO_CUTS = [0, 1], NO_GATES = [], NO_RINGS = [];
+
+export function signedArea(r) {
+  let a = 0;
+  for (let i = 0, n = r.length; i < n; i += 2) { const k = (i + 2) % n; a += r[i] * r[k + 1] - r[k] * r[i + 1]; }
+  return a / 2;
+}
+
+export function perimeter(r) {
+  let p = 0;
+  for (let i = 0, n = r.length; i < n; i += 2) { const k = (i + 2) % n; p += Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]); }
+  return p;
+}
+
+/** Decimetre ring -> metre ring with the wanted winding. */
+export function orient(flat, ccw) {
+  const n = flat.length, out = new Array(n);
+  if (signedArea(flat) > 0 === ccw) for (let i = 0; i < n; i++) out[i] = flat[i] / 10;
+  else for (let i = 0; i < n; i += 2) { out[i] = flat[n - 2 - i] / 10; out[i + 1] = flat[n - 1 - i] / 10; }
+  return out;
+}
+
+export function isConvex(r) {
+  const n = r.length;
+  for (let i = 0; i < n; i += 2) {
+    const k = (i + 2) % n, l = (i + 4) % n;
+    if ((r[k] - r[i]) * (r[l + 1] - r[k + 1]) - (r[k + 1] - r[i + 1]) * (r[l] - r[k]) < -1e-6) return false;
+  }
+  return true;
+}
+
+/** Smallest rectangle aligned with one of the edges: centre, long axis, half length, half width. */
+export function orientedBox(r) {
+  let best = null, bestA = Infinity;
+  for (let i = 0, n = r.length; i < n; i += 2) {
+    const k = (i + 2) % n;
+    let ax = r[k] - r[i], ay = r[k + 1] - r[i + 1];
+    const l = Math.hypot(ax, ay);
+    if (l < 1) continue;
+    ax /= l; ay /= l;
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (let p = 0; p < n; p += 2) {
+      const u = r[p] * ax + r[p + 1] * ay, v = r[p + 1] * ax - r[p] * ay;
+      if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v;
+    }
+    const A = (u1 - u0) * (v1 - v0);
+    if (A < bestA - 1e-6) { bestA = A; best = [ax, ay, u0, u1, v0, v1]; }
+  }
+  if (!best) return null;
+  const [ax, ay, u0, u1, v0, v1] = best;
+  const um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
+  const cx = um * ax - vm * ay, cy = um * ay + vm * ax;
+  const hu = (u1 - u0) / 2, hv = (v1 - v0) / 2;
+  return hu >= hv ? { cx, cy, ax, ay, hl: hu, hw: hv } : { cx, cy, ax: -ay, ay: ax, hl: hv, hw: hu };
+}
+
+/** The part of the footprint where plane i is the lowest one. */
+export function clipToPlane(ring, planes, i) {
+  let poly = ring;
+  const p = planes[i];
+  for (let k = 0; k < planes.length && poly.length; k++) {
+    if (k === i) continue;
+    const a = planes[k][0] - p[0], b = planes[k][1] - p[1], c = planes[k][2] - p[2];
+    const out = [];
+    for (let v = 0, n = poly.length; v < n; v += 2) {
+      const w = (v + 2) % n;
+      const d0 = a * poly[v] + b * poly[v + 1] + c, d1 = a * poly[w] + b * poly[w + 1] + c;
+      if (d0 >= 0) out.push(poly[v], poly[v + 1]);
+      if (d0 >= 0 !== d1 >= 0) { const s = d0 / (d0 - d1); out.push(poly[v] + (poly[w] - poly[v]) * s, poly[v + 1] + (poly[w + 1] - poly[v + 1]) * s); }
+    }
+    poly = out;
+  }
+  return poly;
+}
+
+/** Ring moved `d` metres into the solid (left of its edges), or null if an edge would flip. */
+export function insetRing(r, d) {
+  const n = r.length, out = new Array(n);
+  for (let i = 0; i < n; i += 2) {
+    const h = (i + n - 2) % n, k = (i + 2) % n;
+    let ax = r[i] - r[h], ay = r[i + 1] - r[h + 1], bx = r[k] - r[i], by = r[k + 1] - r[i + 1];
+    const la = Math.hypot(ax, ay) || 1, lb = Math.hypot(bx, by) || 1;
+    ax /= la; ay /= la; bx /= lb; by /= lb;
+    const m = 1 + ax * bx + ay * by;
+    if (m < 0.35) return null;
+    out[i] = r[i] - ((ay + by) / m) * d;
+    out[i + 1] = r[i + 1] + ((ax + bx) / m) * d;
+  }
+  for (let i = 0; i < n; i += 2) {
+    const k = (i + 2) % n;
+    if ((out[k] - out[i]) * (r[k] - r[i]) + (out[k + 1] - out[i + 1]) * (r[k + 1] - r[i + 1]) < 0) return null;
+  }
+  return out;
+}
+
+export function toSegment(x, y, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay;
+  const s = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(ax + dx * s - x, ay + dy * s - y);
+}
+
+/** Is a circle around (x, y) wholly inside the outer ring and outside the courtyards? */
+export function clearOf(rings, x, y, radius) {
+  let inside = false;
+  for (const r of rings) for (let i = 0, n = r.length; i < n; i += 2) {
+    const k = (i + 2) % n, ax = r[i], ay = r[i + 1], dx = r[k] - ax, dy = r[k + 1] - ay;
+    const s = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(ax + dx * s - x, ay + dy * s - y) < radius) return false;
+    if (ay > y !== r[k + 1] > y && x < ax + (dx * (y - ay)) / dy) inside = !inside;
+  }
+  return inside;
+}

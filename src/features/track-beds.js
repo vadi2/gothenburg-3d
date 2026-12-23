@@ -20,33 +20,29 @@ export default {
   name: 'track-beds',
   order: 45,
   init(ctx) {
-    let started = false;
+    let work = null, done = false;
     const photo = ctx.materials.use(['gravel', 'setts']);
     ctx.onUpdate(() => {
-      if (started) return;
-      started = true;
-      build(ctx, photo).catch((err) => {
+      if (done) return;
+      try {
+        let step;
+        ctx.spare(() => { step = (work ??= build(ctx, photo)).next(); return step.done || step.value; }); // true: it waits for data
+        done = step?.done ?? false;
+      } catch (err) {
+        done = true;
         console.error('[feature track-beds]', err);
         window.__game?.errors.push(`track-beds: ${err.message}`);
-      });
+      }
     });
   },
 };
 
-async function build(ctx, photo) {
+function* build(ctx, photo) {
   const { THREE } = ctx;
-  // Slice length follows the frame time: 5 ms at 60 fps, more on slow machines so it still finishes soon.
-  let start = performance.now(), lastFrame = start, budget = 5, done = false;
-  ctx.onUpdate(() => {
-    if (done) return;
-    const now = performance.now();
-    budget = Math.min(100, Math.max(5, (now - lastFrame) * 0.2));
-    lastFrame = now;
-  });
-  const pause = () => new Promise((r) => setTimeout(() => { start = performance.now(); r(); }, 0));
-  const rest = async () => { if (performance.now() - start > budget) await pause(); };
-
-  const [{ segments }, { landuse }] = await Promise.all([ctx.load('roads'), ctx.load('landuse')]);
+  let data = null, lost = null;
+  Promise.all([ctx.load('roads'), ctx.load('landuse')]).then((d) => { data = d; }, (err) => { lost = err; });
+  while (!data) { if (lost) throw lost; yield true; }
+  const [{ segments }, { landuse }] = data;
   const H = ctx.groundAt ?? ctx.heightAt;
   const areas = new Grid(60);
   for (const a of landuse) {
@@ -54,7 +50,7 @@ async function build(ctx, photo) {
     if (kind === NONE) continue;
     const ring = flatToXZArray(a.r[0]), b = ringBounds(ring);
     areas.insert({ kind, ring, holes: a.r.slice(1).map(flatToXZArray) }, b.minx, b.minz, b.maxx, b.maxz);
-    await rest();
+    yield;
   }
   const roads = new Grid(20), places = tramPlaces(ctx);
   for (const s of segments) {
@@ -63,7 +59,7 @@ async function build(ctx, photo) {
     for (let i = 0; i < p.length - 2; i += 2) {
       roads.insert({ walk, r, p, i }, Math.min(p[i], p[i + 2]) - r, Math.min(p[i + 1], p[i + 3]) - r, Math.max(p[i], p[i + 2]) + r, Math.max(p[i + 1], p[i + 3]) + r);
     }
-    await rest();
+    yield;
   }
 
   const kindAt = ({ x, z, nx, nz }, tram) => {
@@ -91,10 +87,10 @@ async function build(ctx, photo) {
     const deck = ctx.bridges?.owns(s);
     if (s.br && !deck) continue;
     const lift = TOP - (track++ % 4) * 0.006; // neighbours overlap at switches
-    for (const line of deck ? ctx.bridges.onGround(s) : [flatToXZArray(s.p)]) await lay(s, line, lift);
+    for (const line of deck ? ctx.bridges.onGround(s) : [flatToXZArray(s.p)]) yield* lay(s, line, lift);
   }
 
-  async function lay(s, line, lift) {
+  function* lay(s, line, lift) {
     const half = HALF[s.c] ?? 1.9, pts = sections(line);
     const kinds = pts.map((q) => kindAt(q, s.c === 'tram'));
     // A single odd one out is noise in the map, not another surface.
@@ -111,7 +107,7 @@ async function build(ctx, photo) {
       laid.add(side(a), side(b), -(b.z - a.z) / l, (b.x - a.x) / l, 2 * half, SHOULDER, lift);
       i = j;
     }
-    await rest();
+    yield;
   }
 
   const material = bedMaterial(THREE, photo), group = new THREE.Group();
@@ -129,14 +125,14 @@ async function build(ctx, photo) {
     m.userData.maxDist = REACH;
     group.add(m);
     tris += t.idx.length / 3;
-    await rest();
+    yield;
   }
+  ctx.prepare(group, true);
   ctx.scene.add(group);
   ctx.stats.trackBeds = { ballastM: Math.round(metres[BALLAST]), grassM: Math.round(metres[GRASS]), settsM: Math.round(metres[SETTS]), triangles: tris };
   /** For wheels and feet: how far the bed at x,z lies above the ground, or 0. */
   ctx.trackBedAt = (x, z) => Math.max(0, laid.at(x, z) - H(x, z));
   ctx.mark('trackBedsBuilt');
-  done = true;
 }
 
 /** Points every STEP metres or less along a track, with the sideways direction (mitred, so beds join). */
