@@ -1,0 +1,16 @@
+// Live mode: a few rays per pixel and frame, made watchable by shaders/live.wgsl. Still camera: the picture keeps improving.
+#pragma once
+#include "renderer.h"
+
+struct Live {
+  Renderer& r; WGPUBuffer light = nullptr; float strength = 1; uint32_t samples = 0; // light: the finished frame, for Film
+  explicit Live(Renderer& renderer) : r(renderer) {}
+  /// Renders the next frame. `moved`: the camera or the light changed since the last one.
+  void frame(bool moved, uint32_t spp = 1);
+  WGPUBuffer distances() const { return guide[flip]; }   // direction and (w) metres to what every pixel shows
+  void reset() { fresh = true; }                 // cut to another place
+private:
+  struct View { float eye[3], tanX, right[3], tanY, up[3], lens, fwd[3], pad; };
+  struct Params { View now, old; uint32_t res[2], moving, fresh; int32_t step; uint32_t last; float strength, pad; };
+  View old{}, base{}; bool fresh = true, held = true; uint32_t w = 0, h = 0, flip = 0; WGPUBuffer hist[2]{}, guide[2]{}, tmp[2]{}, pic[2]{}, u[8]{}; WGPUComputePipeline pT = nullptr, pV = nullptr, pS = nullptr, pR = nullptr;
+};
