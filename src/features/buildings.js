@@ -1176,15 +1176,20 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
 
   // The wall's own axes: right, up, out. \`into\` is how far the line of sight moves along the wall for each metre it goes
   // in; \`toSun\` how far the way to the sun does for each metre out. Both only matter close by.
-  vec3 up = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, right = normalize(cross(up, nrm));
-  float near = 1.0 - smoothstep(0.1, 0.32, px1);
-  vec2 into = -vec2(dot(viewDir, right), dot(viewDir, up)) / max(dot(viewDir, nrm), 0.08);
-  vec3 sun = vec3(0.0, 1.0, 0.0);
-  #if NUM_DIR_LIGHTS > 0
-    sun = directionalLights[0].direction; sun = vec3(dot(sun, right), dot(sun, up), dot(sun, nrm));
-  #endif
-  bool sunny = sun.z > 0.02 && near > 0.0;
-  vec2 toSun = sunny ? clamp(sun.xy / sun.z, -6.0, 6.0) : vec2(0.0);
+  float near = 1.0 - smoothstep(0.08, 0.2, px1);
+  vec3 up = vec3(0.0), right = vec3(0.0);
+  vec2 into = vec2(0.0), toSun = vec2(0.0);
+  bool sunny = false;
+  if (near > 0.0) {
+    up = viewMatrix[1].xyz; right = cross(up, nrm);
+    into = -vec2(dot(viewDir, right), dot(viewDir, up)) / max(dot(viewDir, nrm), 0.08);
+    #if NUM_DIR_LIGHTS > 0
+      vec3 sun = directionalLights[0].direction;
+      float out_ = dot(sun, nrm);
+      sunny = out_ > 0.02;
+      if (sunny) toSun = clamp(vec2(dot(sun, right), dot(sun, up)) / out_, -6.0, 6.0);
+    #endif
+  }
 
   // ---- wall material
   vec3 c = base * (0.95 + 0.1 * fNoise(p * 0.45 + seed * 90.0));
@@ -1208,17 +1213,15 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   // ---- wear: soot and washed-out streaks run down plaster, damp climbs from the ground, repairs never quite match
-  if (style != 5 && style != 0 && px1 < 0.8) {
-    float close = 1.0 - smoothstep(0.25, 0.8, px1);
-    float streak = fNoise(vec2(u * 2.3 + seed * 40.0, v * 0.16)) * 0.65 + fNoise(vec2(u * 9.0, v * 0.5 + seed * 9.0)) * 0.35;
-    float blotch = fNoise(p * 0.8 + seed * 33.0) * 0.6 + fNoise(p * 2.9) * 0.4;
-    c *= 1.0 + close * ((streak - 0.5) * 0.2 + (blotch - 0.5) * 0.14);
+  if (near > 0.0 && style != 5 && style != 0) {
+    float streak = fNoise(vec2(u * 3.1 + seed * 40.0, v * 0.2)), blotch = fNoise(p * 1.3 + seed * 33.0);
+    float wear = (streak - 0.5) * 0.17 + (blotch - 0.5) * 0.12;
     if (!brick && (style == 2 || style == 3)) {
-      float mend = smoothstep(0.7, 0.72, fNoise(p * vec2(0.42, 0.33) + seed * 70.0) + 0.05 * fNoise(p * 7.0));
-      c *= 1.0 + close * (0.07 * mend + (fNoise(p * 38.0) - 0.5) * 0.09 * (1.0 - smoothstep(0.008, 0.03, px1)));
+      wear += 0.07 * smoothstep(0.7, 0.72, fNoise(p * vec2(0.42, 0.33) + seed * 70.0) + 0.04 * blotch);
+      if (px1 < 0.03) wear += (fNoise(p * 38.0) - 0.5) * 0.09 * (1.0 - smoothstep(0.008, 0.03, px1));
     }
-    float damp = 1.0 - smoothstep(0.3, 0.75 + 0.7 * fNoise(vec2(u * 1.1 + seed * 20.0, 3.0)), v);
-    c *= 1.0 - 0.2 * damp * close;
+    wear -= 0.2 * (1.0 - smoothstep(0.3, 0.75 + 0.7 * streak, v));
+    c *= 1.0 + near * wear;
   }
 
   // ---- garage doors side by side (floors = 2) or the one door of a shed (3)
@@ -1311,9 +1314,11 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
 
     vec3 frameC = style == 1 || style == 4 ? vec3(0.8, 0.78, 0.72) : style == 5 || style == 6 ? vec3(0.12) : trim;
-    vec3 inside;
+    vec3 inside = vec3(0.0);
     float glass = 0.0;
-    if (portal) {
+    if (open <= 0.0) {
+      // plain wall: nothing of the opening shows
+    } else if (portal) {
       // The foyer is a box behind the glass: floor, ceiling with a strip of light, and a panelled back wall with lifts.
       float bottom = -half_.y - q.y, top = half_.y + 0.25 - q.y;
       float tz = min(5.0, into.y < 0.0 ? bottom / min(into.y, -1e-3) : top / max(into.y, 1e-3));
@@ -1348,13 +1353,17 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       if (style == 5 || style == 6 || style == 7) curtain = 0.0;
       room = mix(room, vec3(0.5, 0.47, 0.41), curtain);
       float grad = clamp(0.5 + q.y / half_.y * 0.5, 0.0, 1.0);
-      // Old panes never hang quite true, so each casement mirrors its own bit of sky or of the houses across the street.
-      vec3 back = reflect(-viewDir, nrm);
-      float pane = fHash(vec2(id * 91.0, floor(q.x / max(half_.x, 0.1) + 1.0)));
-      float rise = dot(back, up) + (pane - 0.5) * 0.14 + 0.03 * fNoise(q * 3.0 + id * 50.0);
-      float skyline = 0.04 + 0.22 * fNoise(vec2(dot(back, right) * 5.0 + u * 0.12, seed * 20.0));
-      vec3 mirrored = mix(mix(vec3(0.18, 0.2, 0.22), vec3(0.31, 0.31, 0.29), fNoise(vec2(dot(back, right) * 9.0 + u * 0.2, 7.0))), vec3(0.36, 0.46, 0.56) * (0.8 + 0.5 * clamp(rise, 0.0, 1.0)), smoothstep(-0.03, 0.05, rise - skyline));
-      mirrored = mix(vec3(0.32, 0.42, 0.52) * (0.6 + 0.5 * grad), mirrored, near);
+      vec3 mirrored = vec3(0.32, 0.42, 0.52) * (0.6 + 0.5 * grad);
+      if (near > 0.0) {
+        // Old panes never hang quite true, so each casement mirrors its own bit of sky or of the houses across the street.
+        vec3 back = reflect(-viewDir, nrm);
+        float pane = fHash(vec2(id * 91.0, floor(q.x / max(half_.x, 0.1) + 1.0)));
+        float rise = dot(back, up) + (pane - 0.5) * 0.14, along = dot(back, right) * 5.0 + u * 0.12;
+        float houses = fNoise(vec2(along, seed * 20.0));
+        vec3 street = mix(vec3(0.18, 0.2, 0.22), vec3(0.31, 0.31, 0.29), fract(houses * 3.0));
+        vec3 seen = mix(street, vec3(0.36, 0.46, 0.56) * (0.8 + 0.5 * clamp(rise, 0.0, 1.0)), smoothstep(-0.03, 0.05, rise - 0.04 - 0.22 * houses));
+        mirrored = mix(mirrored, seen, near);
+      }
       inside = mix(room, mirrored, clamp((style == 5 ? 0.34 : 0.18) + 0.12 * id + 0.6 * fres, 0.0, 0.85));
       glass = 1.0 - curtain;
       // Glazing bars, then the shadow of the lintel in the reveal.
@@ -1431,7 +1440,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
   }
   // ---- rainwater pipe down one corner, in sheet metal, with a bracket every other metre
-  if (style >= 1 && style <= 4 && L > 9.0 && near > 0.0 && v > 0.15 && v < H - 0.1) {
+  if (style >= 1 && style <= 4 && u < 0.8 && L > 9.0 && near > 0.0 && v > 0.15 && v < H - 0.1) {
     float a = (u - 0.24) / 0.055, r0 = 0.055;
     float body = fCov(abs(u - 0.24) - r0, px.x) * near;
     float shade = fCov(abs(u + toSun.x * 0.1 - 0.24) - r0, px.x + 0.01) * near * (1.0 - body);
