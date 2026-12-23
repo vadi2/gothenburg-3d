@@ -2,7 +2,8 @@
 // through this object, so many agents can add features without editing each other's files.
 import * as THREE from 'three';
 import { Grid } from './spatial.js';
-import { pointInRing, ringBounds, ringTester, distSqToSegment } from './geo.js';
+import { pointInRing, ringBounds, ringTester } from './geo.js';
+import { createRoadIndex } from './road-index.js';
 import { fetchLayer } from './layers.js';
 import { readQuality } from './quality.js';
 import { createLater } from './later.js';
@@ -19,7 +20,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
 
   const updaters = [];
   const colliders = new Grid(40);
-  const roadIndex = new Grid(30);
+  const roads = createRoadIndex();
   const passFns = [];
   const roofFns = [];
   let heightFn = () => 0;
@@ -87,31 +88,9 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     },
 
     /** Road/path centrelines for snapping & names. seg: {xz: Float64Array, cls, name, bridge, ...}. */
-    addRoad(seg) {
-      const b = ringBounds(seg.xz);
-      roadIndex.insert(seg, b.minx - 1, b.minz - 1, b.maxx + 1, b.maxz + 1);
-    },
-    /** Nearest road segment within r metres: {seg, dist, x, z} or null. filter(seg) optional. */
-    nearestRoad(x, z, r = 50, filter = null) {
-      let best = null, bd = r * r;
-      const seen = new Set();
-      for (const s of roadIndex.near(x, z, r)) {
-        if (seen.has(s)) continue; seen.add(s);
-        if (filter && !filter(s)) continue;
-        const p = s.xz;
-        for (let i = 0; i < p.length - 2; i += 2) {
-          const d = distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]);
-          if (d < bd) {
-            bd = d;
-            const ax = p[i], az = p[i + 1], dx = p[i + 2] - ax, dz = p[i + 3] - az;
-            const l2 = dx * dx + dz * dz;
-            const t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)) : 0;
-            best = { seg: s, dist: Math.sqrt(d), x: ax + t * dx, z: az + t * dz, dir: Math.atan2(dx, dz) };
-          }
-        }
-      }
-      return best;
-    },
+    addRoad(seg) { roads.add(seg); },
+    /** Nearest road segment within r metres: {seg, dist, x, z, dir} or null. filter(seg) optional. */
+    nearestRoad(x, z, r = 50, filter = null) { return roads.nearest(x, z, r, filter); },
 
     /**
      * Compile the shaders of a mesh that will only be made when the player comes near, before that: see

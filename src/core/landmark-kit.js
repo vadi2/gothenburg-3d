@@ -6,7 +6,7 @@ import { flatNormals, flatToXZArray, pointInRing } from './geo.js';
 export const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
   yellow: '#b8a37c', yellowDark: '#94805d', roofing: '#6f726e',
-  brick: '#865145', brickDark: '#6d4339', tile: '#a8604a', copper: '#7fb8a2', ochre: '#e2cc88', trim: '#f1e8d0',
+  brick: '#75574c', brickDark: '#5f483f', tile: '#a8604a', copper: '#7fb8a2', ochre: '#d3c199', trim: '#f1e8d0',
   bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#3f6f7c', spray: '#dfeaee', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
 };
 
@@ -214,8 +214,8 @@ vec3 surface(vec3 c) {
   }
   if (k == 1) { // hard-burnt bricks: some courses hold many, others hardly any; from afar only the average is left
     float row = floor(p.y / 0.1), burnt = sHash(vec2(floor(p.x / 0.3 + mod(row, 2.0) * 0.5) + 13.0, row + 37.0)), share = 0.62 * sNoise(p * vec2(0.4, 0.6) + 20.0) * (0.3 + sNoise(p * vec2(1.5, 3.2) + 5.0));
-    float dark = mix(step(burnt, share), share * 1.25, smoothstep(0.2, 0.7, max(px.y / 0.1, px.x / 0.3)));
-    c *= mix(vec3(1.05, 1.01, 0.98), vec3(0.74, 0.7, 0.74), dark);
+    float dark = mix(smoothstep(-0.12, 0.2, share - burnt), share * 1.25, smoothstep(0.12, 0.5, max(px.y / 0.1, px.x / 0.3)));
+    c *= mix(vec3(1.04, 1.01, 0.98), vec3(0.76, 0.74, 0.78), dark);
     return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.22, c * 0.8 + 0.09, px);
   }
   if (k == 2) return sBlocks(c * (0.94 + 0.12 * sNoise(p * 6.0)), p, vec2(1.05, 0.48), 0.035, 0.3, c * 0.5, px);
@@ -233,7 +233,14 @@ vec3 surface(vec3 c) {
     return c * (1.0 + 0.1 * (sNoise(p * 16.0) - 0.5) * (1.0 - smoothstep(0.02, 0.07, max(px.x, px.y))));
   }
   if (k == 7) return c * (1.0 - 0.4 * sLine(p.x, 0.22, 0.03, px.x));
-  if (k == 8 || k == 16) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
+  if (k == 16) { // old bronze: brown where it is sheltered, pale green on what faces the sky and where the rain runs down
+    float bend = 1.6 * sNoise(vec2(vSpot.x - vSpot.z, vSpot.y) * 2.3 + 60.0);
+    float cloud = 0.6 * sNoise(vSpot.xy * 1.7 + vSpot.z + 60.0) + 0.4 * sNoise(vSpot.zy * 4.6 + vSpot.x + 60.0);
+    float run = 0.6 * sNoise(vec2((vSpot.x + vSpot.z) * 13.0 + bend + 60.0, vSpot.y * 1.1 + 3.0)) + 0.4 * sNoise(vec2((vSpot.x - vSpot.z) * 29.0 + bend + 90.0, vSpot.y * 2.4));
+    float green = clamp(0.25 + 0.75 * smoothstep(0.32, 0.62, 0.78 * cloud + 0.22 * run) + 0.4 * (1.0 - smoothstep(0.3, 0.6, vWall)), 0.0, 1.0);
+    return mix(c * vec3(0.72, 0.54, 0.54), mix(c, vec3(dot(c, vec3(0.4))), 0.3) * (1.0 + 0.16 * smoothstep(0.5, 0.75, run)), green);
+  }
+  if (k == 8) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
   if (k == 19) { // stone floors: slabs in rows of two widths, each its own shade, some long since replaced; plain on the edges
     c *= 0.93 + 0.14 * sNoise(p * 3.0 + 7.0);
     if (vWall > 0.1) return c;
@@ -281,7 +288,8 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
   if (k == 13) return mix(pow(uHorizon, vec3(2.2)) * 0.45, c, 0.2 + 0.8 * (1.0 - facing)); // clear water, bright at the rim of the jet
   if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16)) return c;
   float level = smoothstep(0.6, 0.95, up);
-  return c * mix(1.0, mix(0.86, 0.62, level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.04 + 0.5 * glance);
+  float film = level > 0.0 ? smoothstep(0.42, 0.62, 0.7 * sNoise(vSurf * 0.55 + 23.0) + 0.3 * sNoise(vSurf * 2.3 + 4.0)) : 0.0; // puddles, with damp stone between
+  return c * mix(1.0, mix(0.86, mix(0.62, 0.45, film), level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.03 + glance * mix(0.1, 0.42, film));
 }
 // How bright a lit room is behind its pane: cupboards and shelves along a back wall 4 m in, and a row of lamps half way.
 float room(vec3 v, vec3 n) {
