@@ -5,7 +5,10 @@ build_city.py cuts a street where its rules change and writes the field "no" on 
   2  only buses
   3  closed to everybody, mostly for building works
 Without "no" cars may drive there. Walking-speed streets (living_street) are such streets too, unless
-a sign closes them. Only the classes in STREETS have the field: there is no traffic on the others, "pedestrian" among them.
+a sign closes them. The field "ow" is for one-way streets:
+  1  the way the street is drawn
+  2  against it
+Only the classes in STREETS have these fields: there is no traffic on the others, "pedestrian" among them.
 """
 STREETS = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"}
 CAR = {"motor_vehicle", "vehicle", "car"}
@@ -50,21 +53,32 @@ def rule_at(rules, t):
     return None if car else ONLY_BUSES if bus else CLOSED if everybody else NO_CARS
 
 
+def way_at(rules, t):
+    """The field "ow" at a fraction t of the way along a segment, or None."""
+    shut = {"forward": False, "backward": False}
+    for r in rules:
+        a, b = r.get("between") or (0, 1)
+        when = r.get("when") or {}
+        if (a or 0) <= t <= (1 if b is None else b) and when.get("heading") and applies({**when, "heading": None}, CAR):
+            shut[when["heading"]] = r["access_type"] == "denied"
+    return None if shut["forward"] == shut["backward"] else 1 if shut["backward"] else 2
+
+
 def spans(r, length):
-    """[[from, to, no], ...] in fractions of a segment's length: all of it, cut where the rules change."""
+    """[[from, to, no, ow], ...] in fractions of a segment's length: all of it, cut where the rules change."""
     if r.get("class") not in STREETS:
-        return [[0, 1, None]]
+        return [[0, 1, None, None]]
     rules = [x for x in r.get("access_restrictions") or [] if x["access_type"] in ("allowed", "denied", "designated")]
     name = (r.get("names") or {}).get("primary")
     cuts = sorted({0, 1, *(v for x in rules for v in x.get("between") or () if v is not None)})
     out = []
     for a, b in zip(cuts, cuts[1:]):
         no = rule_at(rules, (a + b) / 2)
-        no = CORRECTED.get((name, no), no)
-        if out and (out[-1][2] == no or (b - a) * length < SHORT):
+        no, ow = CORRECTED.get((name, no), no), way_at(rules, (a + b) / 2)
+        if out and (out[-1][2:] == [no, ow] or (b - a) * length < SHORT):
             out[-1][1] = b
         elif out and (out[-1][1] - out[-1][0]) * length < SHORT:
-            out[-1][1:] = [b, no]
+            out[-1][1:] = [b, no, ow]
         else:
-            out.append([a, b, no])
+            out.append([a, b, no, ow])
     return out

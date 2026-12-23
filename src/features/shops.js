@@ -120,10 +120,13 @@ ${PHOTO}vec3 shopRoom() {
 }
 `;
 
-const CLOTH = 1, WOOD = 2, BOARD = 3, METAL = 4, STONE = 5; // WOOD: grain runs up; BOARD: grain runs along the wall
+const CLOTH = 1, WOOD = 2, BOARD = 3, METAL = 4, STONE = 5, STEP = 6; // WOOD: grain runs up; BOARD: grain runs along the wall
 // Surface detail for woodwork, awnings and metal, in metres on the surface. Fades out before it is finer than a pixel.
 const SURFACE = `varying float vKind; varying vec3 vAt; varying vec3 vEye;
+varying vec2 vFace; // the two metres of the face itself: along and up, or along and out on top
 uniform vec3 shopSky; uniform float shopFine;
+Photo hewn = PHOTO_NONE;
+vec2 hewnX, hewnY;
 float shopHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1097)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float shopNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f);
@@ -143,12 +146,25 @@ vec3 shopSurface(vec3 c, vec3 at, float px) {
     c = mix(c, vec3(0.30, 0.23, 0.16), 0.4 * worn * close);
     c *= 0.72 + 0.28 * smoothstep(-0.1, 0.5, at.y);
   } else if (vKind < 4.5) c *= 0.9 + 0.2 * shopNoise(vec2(at.x * 260.0, at.y * 6.0)) * close; // brushed metal
-  else { // stone blocks, no two quite alike, stained towards the ground
-    float row = floor(at.y / 0.34), x = at.x / 0.72 + 0.5 * mod(row, 2.0);
-    vec2 edge = min(fract(vec2(x, at.y / 0.34)), 1.0 - fract(vec2(x, at.y / 0.34))) * vec2(0.72, 0.34);
-    c *= 0.86 + 0.3 * shopHash(vec2(floor(x), row) + 5.0);
-    c *= 1.0 + close * (0.30 * (shopNoise(at.xy * 55.0) - 0.5) + 0.24 * (shopNoise(at.xy * 5.0) - 0.5));
-    c *= 1.0 - 0.5 * close * smoothstep(0.011, 0.004, min(edge.x, edge.y));
+  else { // granite, each stone cut from the inside of one of the six slabs in the photo (0.6 x 0.9 m), no two quite alike
+    vec2 stone = vec2(0.34, 0.72); // up and along
+    float row = floor(vFace.y / 0.34), x = vFace.x / 0.72 + 0.5 * mod(row, 2.0);
+    vec2 cell = fract(vec2(vFace.y / 0.34, x)) * stone;
+    vec2 edge = min(cell, stone - cell);
+    if (vKind > 5.5) { // steps: long stones, joints only across, and never in line with those of the next step (0.26: see houseFront)
+      row = floor((at.z - 0.101) / 0.26); x = vFace.x / 0.8 + 0.37 * row;
+      cell = vec2(mod(vFace.y, 0.45), fract(x) * 0.8);
+      edge = vec2(1.0, min(cell.y, 0.8 - cell.y) * 1.8);
+    }
+    float joint = close * smoothstep(0.011, 0.004, min(edge.x, edge.y)), id = shopHash(vec2(floor(x), row) + 5.0);
+    if (photoOn > 0.0) {
+      float slab = floor(id * 5.99);
+      hewn = photoFixed(0, vec2(mod(slab, 3.0) * 0.6, floor(slab / 3.0) * 0.9) + 0.07 + cell, hewnX, hewnY);
+    }
+    c *= 0.86 + 0.3 * id;
+    if (photoOn < 1.0) c *= mix(1.0 + close * (0.30 * (shopNoise(vFace * 55.0) - 0.5) + 0.24 * (shopNoise(vFace * 5.0) - 0.5)), 1.0, photoOn);
+    c *= mix(vec3(1.0), hewn.tint, photoOn);
+    c *= 1.0 - 0.5 * joint;
   }
   return c;
 }
@@ -170,15 +186,21 @@ export default {
   // so terrain, building colliders and roads are all in place by then.
   order: 1,
   async init(ctx) {
-    const { THREE } = ctx;
+    const { THREE } = ctx, granite = ctx.materials.use(['granite-slabs']);
     const [{ places }, { buildings }, { segments }] = await Promise.all([ctx.load('places'), ctx.load('buildings'), ctx.load('roads')]);
     // Matching ~10 000 places to facades takes about half a second, so it runs in slices after the game is
     // ready instead of delaying the first ride. The result does not depend on frame rate or position.
     let gateways = null, atlas = null, mapped = null; // mapped: where trees will stand
+    const seating = (ctx.seating = { done: false }); // street-details.js waits for this: bins and racks go round the tables
     let matching = (function* () {
       const shops = yield* placeShops(ctx, places, buildings, segments, (b) => gateways.get(b)?.runs);
       yield* planTerraces(ctx, shops, mapped);
       atlas = yield* buildAtlas(THREE, ctx.renderer, ctx.quality === 'cinematic');
+      // Tables go between the lamps, benches and trees: see elbow-room.js. All three are there by now, as a rule.
+      while (ctx.furniture && !ctx.furniture.done) yield true;
+      const patience = performance.now() + 20000; // in case the trees failed to load
+      while (!ctx.trees && 'feature:trees' in ctx.timings && performance.now() < patience) yield true;
+      yield* publishTables(ctx, shops, atlas);
       return shops;
     })();
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.
@@ -223,18 +245,23 @@ float shopClosed = 1.0 - (shopNight ? 0.5 : 0.84) * shopShut;
 vLit = glow < 0.0 && glow > -1.5 ? sqrt(shopClosed) : 1.0;
 vGlow = glow < 0.0 ? (shopNight ? -glow - 0.5 : -glow) * shopClosed : glow;`;
     mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, granite.uniforms);
       sh.uniforms.shopShuts = shuts; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky; sh.uniforms.shopFine = { value: ctx.quality === 'cinematic' ? 1 : 0 };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;\nattribute vec3 at;\nvarying float vKind;\nvarying vec3 vAt;\nvarying vec3 vEye;\n' + AWAY_PARS + '\n' + LIT)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + AWAY + '\n' + LIT_MAIN + '\nvKind = kind; vAt = at; vEye = position - cameraPosition;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // -2: door sign, behind the glass until then
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float shopGlow;\nvarying float vGlow;\nvarying float vLit;\n' + SURFACE)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;\nattribute vec3 at;\nvarying float vKind;\nvarying vec3 vAt;\nvarying vec3 vEye;\nvarying vec2 vFace;\n' + AWAY_PARS + '\n' + LIT)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + AWAY + '\n' + LIT_MAIN + '\nvKind = kind; vAt = at; vFace = abs(normal.y) > 0.5 ? at.xz : abs(dot(normal.xz, away.xy)) > 0.5 ? at.xy : at.zy; vEye = position - cameraPosition;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // -2: door sign, behind the glass until then
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float shopGlow;\nvarying float vGlow;\nvarying float vLit;\n' + granite.glsl + SURFACE)
         .replace('#include <color_fragment>', `#include <color_fragment>
 diffuseColor.rgb *= vLit;
 float shopPx = length(vEye) * 0.0012; // metres per pixel, near enough
+hewnX = dFdx(vFace.yx); hewnY = dFdy(vFace.yx);
 if (vKind > 0.5 && shopPx < 0.06) diffuseColor.rgb = shopSurface(diffuseColor.rgb, vAt, shopPx);`)
         .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
-if (vKind > 4.5) roughnessFactor = 0.9; // stone
+if (vKind > 4.5) roughnessFactor = mix(0.9, hewn.roughness, photoOn); // stone
 else if (vKind > 3.5) { roughnessFactor = 0.34; metalnessFactor = 0.85; }
 else if (vKind > 1.5) roughnessFactor = 0.42 + 0.3 * shopNoise(vAt.xy * vec2(5.0, 3.0)); // gloss paint, worn dull in places`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+if (photoOn > 0.0 && vKind > 4.5 && shopPx < 0.03) normal = photoBend(normal, -vViewPosition, hewnX, hewnY, hewn.tilt * photoOn);`)
+        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, hewn.occlusion, photoOn);')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 totalEmissiveRadiance += diffuseColor.rgb * vGlow * shopGlow;
 #ifndef STANDARD
@@ -329,13 +356,14 @@ vMirror = reflect(toShop, normal);
         }
         if (held) return;
         let step;
-        if (ctx.spare(() => (step = matching.next()).done, 2)) { matching = null; open(step.value); }
+        ctx.spare(() => { step = matching.next(); return step.done || step.value; }, 2); // true: it waits for the lamps
+        if (step?.done) { matching = null; try { open(step.value); } finally { seating.done = true; } }
         return;
       }
-      const c = ctx.camera.position, night = ctx.sky?.night ?? 0, hour = ctx.sky?.time ?? 12;
-      glow.value = 0.4 + 0.75 * night;
+      const c = ctx.camera.position, night = ctx.sky?.night ?? 0, lamps = ctx.sky?.lamps ?? 0, hour = ctx.sky?.time ?? 12;
+      glow.value = 0.4 + 0.75 * lamps;
       HOURS.forEach((h, i) => shuts.value.setComponent(i, shutAt(h, hour)));
-      spillMat.color.setScalar(night);
+      spillMat.color.setScalar(lamps);
       sky.value.setRGB(0.5, 0.62, 0.78).multiplyScalar(Math.max(0.02, 1 - night));
       let next = null, nd = VISIBLE;
       for (const t of tiles.values()) {
@@ -348,7 +376,7 @@ vMirror = reflect(toShop, normal);
             m.visible = e < INSIDE; m.castShadow = e < INSIDE / 2;
           }
           t.mesh.castShadow = d < DETAIL;
-          t.spill.visible = night > 0.05 && d < DETAIL;
+          t.spill.visible = lamps > 0.05 && d < DETAIL;
           t.mesh.geometry.setDrawRange(0, d < fine ? Infinity : t.mesh.userData.coarse);
         } else if (d < nd) { nd = d; next = t; }
       }
@@ -730,7 +758,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   const group = hoursOf(s.type), late = group > 3 ? 1 : -1, night = late < 0 && h('n') < 0.4; // negative glow: goes out at closing time
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer or cooler
   const light = `rgb(${lamp | 0},${lamp * (0.93 + 0.07 * cool) | 0},${lamp * (0.84 + 0.16 * cool) | 0})`;
-  const shuts = late < 0 ? 0.15 + 0.6 * h('z') : 0; // when in the closing hour this one clears up
+  const shuts = shutsOf(s); // when in the closing hour this one clears up
   if (s.house) {
     const top = houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h });
     if (h('b') < 0.5) hangingSign(t, s, atlas, T, late, h, Math.max(2.9, top - 0.3));
@@ -782,8 +810,9 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   }
   t.k = STONE;
   t.box(-hw, hw, -s.drop - 0.3, 0.04, 0, 0.14, '#7d7870');
-  t.k = 0;
+  t.k = STEP;
   if (s.drop > 0.4) t.box(...at(door + m, 1 - 2 * m), -s.drop - 0.3, 0.02, 0.1, 0.55, '#8d8a83'); // a level step to stand on
+  t.k = 0;
   // Fascia with the name.
   const signW = Math.min(4.8, s.w - 0.2) / 2, signH = signW / SIGN_ASPECT;
   t.k = slim ? 0 : BOARD;
@@ -838,13 +867,56 @@ function hangingSign(t, s, atlas, T, late, h, y0) {
   t.quad([[u - 0.03, y0, d0], [u - 0.03, y0, d1], [u - 0.03, y1, d1], [u - 0.03, y1, d0]], '#ffffff', ic, 0.8 * late);
 }
 
+/** Where a café has its tables: [{ u, d, third }], third: a chair on the street side as well as the two along the wall. */
+function tablesOf(s, atlas) {
+  const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
+  if (s.drop > 0.25 || T.buckets || s.room <= 2.6 || s.w <= 4.8 || h('c') >= T.tables) return [];
+  const door = s.house && (s.house.door - (s.house.n - 1) / 2) * s.house.bw, board = atlas.boards[s.type] && h('p') < 0.55; // the A-board stands in the middle
+  const n = Math.max(2, Math.floor((s.w - 2.2) / 2.15) + 1), out = [];
+  for (const d of s.room > 5.8 ? [1.55, 3.55] : [1.55]) for (let i = 0; i < n; i++) {
+    const u = -hw + 1 + ((s.w - 2.2) * i) / (n - 1);
+    if (d < 2 && ((s.house?.rise > 0.1 && Math.abs(u - door) <= 1.85) || (board && Math.abs(u + 0.1) < 1.25))) continue;
+    out.push({ u, d, third: s.room > d + 2.4 && h('t' + i + d) < 0.5 });
+  }
+  return out;
+}
+const CHAIR = 0.66; // m from the middle of the table to that of a chair
+
+/** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts }], closing(item) 0..1, away(item) }, for the guests. */
+function* publishTables(ctx, shops, atlas) {
+  const parts = ({ third }) => [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])];
+  const items = [], room = ctx.furniture?.room, trunks = new Grid(8), wanted = new Set(), list = ctx.trees?.list || [];
+  for (const s of shops) for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) wanted.add(trunks.key(Math.floor((s.x + i) / 8), Math.floor((s.z + j) / 8)));
+  for (let i = 0; i < list.length; i++) {
+    if (i % 4000 === 0) yield;
+    const { x, z } = list[i];
+    if (wanted.has(trunks.key(Math.floor(x / 8), Math.floor(z / 8)))) trunks.insert(list[i], x, z, x, z);
+  }
+  const inTree = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8);
+  for (const s of shops) s.tables = (s.terrace ? [] : tablesOf(s, atlas)).filter(({ u, d, third }) => {
+    const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
+    const t = { x, y: s.y - s.drop / 2, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) };
+    if ([[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j))) || room?.fits(t, parts) === false) return false;
+    room?.add(t, parts);
+    return items.push(t);
+  });
+  const closing = (t) => (t.group > 3 ? 0 : shutAt(HOURS[t.group], ctx.sky?.time ?? 12)), away = (t) => t.shuts > 0 && closing(t) > t.shuts;
+  ctx.cafeTables = { items, closing, away, chair: CHAIR };
+  const near = new Grid(8);
+  for (const t of items) near.insert(t, t.x - 1.5, t.z - 1.5, t.x + 1.5, t.z + 1.5);
+  ctx.posts.push({ kind: 'table', items, parts,
+    away: (x, z) => { let best = 9, at = null; for (const t of near.at(x, z)) { const d = (t.x - x) ** 2 + (t.z - z) ** 2; if (d < best) { best = d; at = t; } } return !!at && away(at); } });
+}
+/** How far into the closing hour this shop clears up; 0: never. */
+const shutsOf = (s) => (hoursOf(s.type) > 3 ? 0 : 0.15 + 0.6 * hash01('z' + s.seed));
+
 /** Things on the pavement, only where they stay clear of the roadway and the ground is level. */
 function pavement(t, s, atlas, T, shuts, h) {
   if (s.drop > 0.25) return;
   const hw = s.w / 2, pick = picker(h);
   const y = -s.drop / 2;
   t.t = -shuts;
-  const seating = !T.buckets && s.room > 2.6 && s.w > 4.8 && h('c') < T.tables;
+  const { tables } = s, seating = tables.length > 0;
   if (s.room > 1.9 && atlas.boards[s.type] && h('p') < 0.55) {
     const list = atlas.boards[s.type], uv = list[Math.floor(h('pt') * list.length)], u = seating ? -0.1 : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45;
     // A-board standing square to the wall, facing riders in both directions.
@@ -860,11 +932,10 @@ function pavement(t, s, atlas, T, shuts, h) {
     }
   } else if (seating) {
     const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch');
-    for (const u of [-hw + 1, hw - 1.2]) {
-      const d = 1.55;
-      if (s.house?.rise > 0.1 && !clear(u, 0.8)) continue;
+    for (const { u, d, third } of tables) {
       cafeTable(t, u, y, d, wood);
-      for (const side of [-1, 1]) cafeChair(t, u + side * 0.62, y, d, side, seat);
+      for (const side of [-1, 1]) cafeChair(t, u + side * CHAIR, y, d, side, seat);
+      if (third) cafeChair(t, u, y, d + CHAIR, 1, seat, true);
     }
   }
   t.t = 0;
@@ -908,14 +979,15 @@ function cafeTable(t, u, y, d, color) {
   }
 }
 
-/** Light café chair whose back is on the `side` away from the table. */
-function cafeChair(t, u, y, d, side, color) {
+/** Light café chair whose back is on the `side` away from the table; out: the table is towards the wall instead of beside it. */
+function cafeChair(t, cu, y, cd, side, color, out = false) {
+  const put = (u0, u1, y0, y1, d0, d1) => (out ? t.box(cu + d0, cu + d1, y0, y1, cd + u0, cd + u1, color, true) : t.box(cu + u0, cu + u1, y0, y1, cd + d0, cd + d1, color, true));
   const w = 0.19, leg = 0.013;
   for (const a of [-1, 1]) for (const b of [-1, 1]) {
     const back = a === side;
-    t.box(u + a * w - leg, u + a * w + leg, y, y + (back ? 0.86 : 0.44), d + b * w - leg, d + b * w + leg, color, true);
+    put(a * w - leg, a * w + leg, y, y + (back ? 0.86 : 0.44), b * w - leg, b * w + leg);
   }
-  t.box(u - w - 0.02, u + w + 0.02, y + 0.43, y + 0.46, d - w - 0.02, d + w + 0.02, color, true);
-  t.box(u - w, u + w, y + 0.2, y + 0.215, d - w - 0.01, d - w + 0.01, color, true); t.box(u - w, u + w, y + 0.2, y + 0.215, d + w - 0.01, d + w + 0.01, color, true);
-  for (const [y0, y1] of [[0.56, 0.64], [0.74, 0.86]]) t.box(u + side * w - 0.01, u + side * w + 0.01, y + y0, y + y1, d - w, d + w, color, true);
+  put(-w - 0.02, w + 0.02, y + 0.43, y + 0.46, -w - 0.02, w + 0.02);
+  put(-w, w, y + 0.2, y + 0.215, -w - 0.01, -w + 0.01); put(-w, w, y + 0.2, y + 0.215, w - 0.01, w + 0.01);
+  for (const [y0, y1] of [[0.56, 0.64], [0.74, 0.86]]) put(side * w - 0.01, side * w + 0.01, y + y0, y + y1, -w, w);
 }

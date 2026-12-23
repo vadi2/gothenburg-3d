@@ -6,7 +6,7 @@
 //    the bones, and writes them to one row of a texture; the vertex shader reads that. Further away this happens less often.
 //  * What they carry is in kit.js.
 //  * A step is as long as the recorded one, so feet do not slide.
-import { withKit, KIT_VERTEX, KIT_FRAGMENT, PHONE, PACK, BAG, TOTE, UMBRELLA } from './kit.js';
+import { withKit, KIT_VERTEX, KIT_FRAGMENT, PHONE, PACK, BAG, TOTE, UMBRELLA, DOWN } from './kit.js';
 
 const DIR = 'cinematic/people/';
 const ROWS = 256, ROOM = 48;            // people moving at once; per person and detail level
@@ -55,7 +55,7 @@ const BAGS = { // bags of all kinds: mostly black, brown, beige and dark blue
 
 const HEAD_GLSL = /* glsl */`
 attribute vec4 aJoint, aWeight, aWho;  // aWho: row of bones, share dissolved, lamp x and z from here
-attribute vec4 aDye;                    // packed colours of top and legs, or -1; what is carried: a bit each, and which umbrella; colour of the bag
+attribute vec4 aDye;                    // packed colours of top and legs, or -1; what is carried: a bit each, whether the bag is put down, and which umbrella; colour of the bag
 uniform highp sampler2D uBones;
 mat4 scanBone(float j) {
   int x = int(j + 0.5) * 3, y = int(aWho.x + 0.5);
@@ -179,7 +179,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     material.map.anisotropy = 4;
     const rest = new Map(skeleton.bones.map((b, i) => [b.name, [order.get(b.name), new THREE.Matrix4().copy(skeleton.boneInverses[i]).invert()]]));
     const grip = (side) => ({ value: new THREE.Vector3(0.085, 0.024, 0).applyMatrix4(rest.get(`Bip01_${side}_Hand`)[1]) }); // where fingers close
-    const { mat, depth } = materials(ctx, person, material, bones, night, { uGripL: grip('L'), uGripR: grip('R') }, photo);
+    const foot = { value: null };
+    const { mat, depth } = materials(ctx, person, material, bones, night, { uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo);
     ctx.sky?.reflect?.(mat);
     clearLens(mat);
     const index = skeleton.bones.map((b) => order.get(b.name)), offset = new Float32Array(J * 3), inverse = new Float32Array(J * 16);
@@ -196,6 +197,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       geo.setAttribute('aWho', who); geo.setAttribute('aDye', dye);
       geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, person.tall / 2, 0), person.tall / 2 + 0.45);
       geo.boundingBox = new THREE.Box3(new THREE.Vector3(-0.35, 0, -0.35), new THREE.Vector3(0.35, person.tall, 0.35));
+      if (!l) foot.value = [PACK, BAG, TOTE].map((k) => geo.userData.foot[k]);
       const mesh = new THREE.InstancedMesh(geo, mat, ROOM);
       mesh.name = `${person.name}-${l}`;
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -222,7 +224,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const r = (k) => (p.seed * k) % 1, pick = (l, k) => int(l[(r(k) * l.length) | 0]);
     const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1;
     p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,
-      walk: `${e.sex}_walk${1 + ((r(2.9) * 5) | 0)}`, dye: [top, legs], bag: 0, bagColour: 0, carry: 0 };
+      walk: `${e.sex}_walk${1 + ((r(2.9) * 5) | 0)}`, dye: [top, legs], bag: 0, bagColour: 0, carry: 0, say: 0 };
     p.scan.bag = running ? 0 : p.flags & 4 ? PACK : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
     if (p.scan.bag) p.scan.bagColour = pick(BAGS[p.scan.bag], 13.7);
     const { photo } = e;
@@ -271,23 +273,26 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   }
   // Arms that hold something: the right one lifts an umbrella as if it were a phone, the left one hangs down with a bag.
   const arm = (side) => joints.flatMap((n, i) => (new RegExp(`_${side}_(UpperArm|Forearm|Hand)`).test(n) ? [i] : [])), ARM = { L: arm('L'), R: arm('R') };
+  const FINGERS = joints.flatMap((n, i) => (/Finger/.test(n) ? [i] : [])), LOOK = joints.flatMap((n, i) => (/Neck|Head/.test(n) ? [i] : []));
   const fist = ['L', 'R'].reduce((o, side) => ({ ...o, [side]: joints.flatMap((n, i) => (new RegExp(`_${side}_Finger[1-4]`).test(n) ? [[i, /\d\d$/.test(n) ? 0.72 : 0.6]] : [])) }), {});
   const HOLD = {};
   for (const sex of ['f', 'm']) for (const [side, clip, t] of [['R', 'phone1', 6], ['L', 'idle1', 1]]) { sample(clips[`${sex}_${clip}`], t, A, ha, 1); HOLD[sex + side] = A.slice(); }
-  function hold(q, sex, side, share) {
-    const from = HOLD[sex + side];
-    for (const j of ARM[side]) {
+  function take(q, from, list, share) { // these joints as they are in another pose
+    for (const j of list) {
       const i = j * 4, v = (q[i] * from[i] + q[i + 1] * from[i + 1] + q[i + 2] * from[i + 2] + q[i + 3] * from[i + 3] < 0 ? -1 : 1) * share;
       for (let c = 0; c < 4; c++) q[i + c] = q[i + c] * (1 - share) + from[i + c] * v;
     }
+  }
+  function hold(q, sex, side, share) {
+    take(q, HOLD[sex + side], ARM[side], share);
     for (const [j, half] of fist[side]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half); q[j * 4 + 3] = Math.cos(half); } // fingers bend about their z
   }
+  const TALKING = [...ARM.L, ...ARM.R, ...FINGERS], speaker = (g) => g.members[Math.floor(seconds.value / 7 + g.id * 0.37) % g.members.length];
   function stance(g, p, sex) {
     const n = (k) => 1 + Math.floor(((p.seed * 1.37) % 1) * k);
     if (g.mode === 'sit') return `${sex}_sit${n(3)}`;
     if (p.pose === 2 || (g.mode === 'stand' && g.members.length > 1)) { // they take turns to talk
-      const turn = Math.floor(seconds.value / 7 + g.id * 0.37) % g.members.length;
-      return g.members[turn] === p ? `${sex}_talk${n(3)}` : `${sex}_listen${n(2)}`;
+      return speaker(g) === p ? `${sex}_talk${n(3)}` : `${sex}_listen${n(2)}`;
     }
     if (p.pose === 1 || g.pause > 1) return `${sex}_phone1`;
     return `${sex}_idle${n(4)}`;
@@ -322,10 +327,19 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
           const far = ((g.phase / (Math.PI * 2)) * (g.run ? 2 : STRIDE)) / way + p.seed;
           sample(clip, far * clip.seconds, B, hb, leg); blend(A, ha, B, hb, go);
         }
+        // At a café table: the arms talk while the rest sits; whoever is alone looks at a phone.
+        const talks = g.table && g.members.length > 1 && speaker(g) === p, texts = g.table && g.members.length < 2;
+        s.say = Math.max(0, Math.min(1, s.say + step * (talks ? 1.6 : -1.6)));
+        if (s.say > 0) {
+          const k = s.say * s.say * (3 - 2 * s.say);
+          sample(clips[`${e.sex}_talk${1 + Math.floor(((p.seed * 1.37) % 1) * 3)}`], t, B, hb, leg);
+          take(A, B, TALKING, k); take(A, B, LOOK, k * 0.6);
+        }
+        if (texts) { sample(clips[`${e.sex}_phone1`], t, B, hb, leg); take(A, B, ARM.R, 1); take(A, B, LOOK, 0.8); }
         const rain = wet.value > 0.5 && p.flags & 16 && g.mode !== 'sit';
         if (rain) hold(A, e.sex, 'R', 1);
-        if (s.bag === TOTE && g.mode !== 'sit') hold(A, e.sex, 'L', 0.6);
-        s.carry = (g.mode !== 'sit' && s.bag ? 1 << (s.bag - 1) : 0) | (rain ? 1 << (UMBRELLA - 1) : s.clip.endsWith('phone1') && go < 0.5 ? 1 << (PHONE - 1) : 0) | (((p.seed * 3.3) % 1) * 8 << 6);
+        if (s.bag === TOTE && (g.mode !== 'sit' || up >= 0.5)) hold(A, e.sex, 'L', 0.6);
+        s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (g.mode === 'sit' && up < 0.5 ? DOWN : 0) | (rain ? 1 << (UMBRELLA - 1) : texts || (s.clip.endsWith('phone1') && go < 0.5) ? 1 << (PHONE - 1) : 0) | (((p.seed * 3.3) % 1) * 8 << 6);
         write(s.row, A, ha, e); moved = true;
       }
       const m = level.mesh.instanceMatrix.array, i = level.n++, o = i * 16, sin = Math.sin(h) * s.scale, cos = Math.cos(h) * s.scale;

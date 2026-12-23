@@ -216,6 +216,16 @@ export default {
         if (c.active && Math.hypot(x - fx, z - fz) < RADIUS && rand() < pop) spawnOn(it);
       }
     }
+    let tables = null;
+    /** Café tables as shops.js put them on the pavement. Most are taken. */
+    function findTables(fx, fz) {
+      if (!(tables = ctx.cafeTables)) return;
+      for (const table of tables.items) {
+        const c = cellAt(table.x, table.z), it = { kind: 'table', x: table.x, z: table.z, table, pop: 0.8 };
+        c.items.push(it); c.pop += it.pop;
+        if (c.active && Math.hypot(it.x - fx, it.z - fz) < RADIUS && rand() < it.pop) spawnOn(it);
+      }
+    }
     function findLamp(g) {
       const ix = Math.floor(g.x / LAMP_CELL), iz = Math.floor(g.z / LAMP_CELL);
       let best = 1e9;
@@ -390,9 +400,14 @@ export default {
         const two = rand() < 0.4, side = between(0.3, 0.5) * (rand() < 0.5 ? 1 : -1);
         const members = [person(side, 0, between(-0.15, 0.15), POSE_BENCH)];
         if (two) members.push(person(-side, 0, between(-0.15, 0.15), POSE_BENCH));
-        for (const p of members) p.flags &= F_HAT;
+        for (const p of members) p.flags &= ~F_UMBRELLA; // the bag stands beside the feet
         const x = it.x - Math.sin(it.h) * 0.03, z = it.z - Math.cos(it.h) * 0.03;
         addGroup({ mode: 'sit', x, z, hx: x, hz: z, h: it.h, y: 0, up: 0, rug: null, members });
+      } else if (it.kind === 'table') {
+        const { table } = it, seat = tables.chair + 0.02, seats = [[seat, 0], [-seat, 0], ...(table.third ? [[0, -seat]] : [])], n = rand() < 0.25 ? 1 : rand() < 0.6 ? 2 : seats.length;
+        const members = seats.slice(0, n).map(([side, back]) => person(side, back, Math.atan2(side, back) + between(-0.12, 0.12), POSE_BENCH)); // faces the table
+        for (const p of members) p.flags &= ~F_UMBRELLA; // the bag stands beside the feet
+        addGroup({ mode: 'sit', table, x: it.x, z: it.z, hx: it.x, hz: it.z, h: table.rot, y: table.y - ctx.heightAt(it.x, it.z), up: 0, rug: null, room: 1.15, members });
       } else if (it.kind === 'lawn') {
         if (!trunks) { lawnsWaiting.push(it); return; }
         const p = lawnPoint(it);
@@ -421,7 +436,7 @@ export default {
       shareSitting = wet ? 0 : share * share;   // nor sits on wet grass, and few do at night
       uniforms.uWet.value = wet ? 1 : 0;
     });
-    const isOut = (g) => g.rank < (g.mode === 'sit' ? shareSitting : g.mode === 'stand' && !g.waiting ? shareStanding : share);
+    const isOut = (g) => g.rank < (g.table ? (wet ? 0 : share * (1 - 4 * tables.closing(g.table))) : g.mode === 'sit' ? shareSitting : g.mode === 'stand' && !g.waiting ? shareStanding : share);
 
     const GROUP_SIZE = 1.4;
     function populate(cell) {
@@ -683,7 +698,7 @@ export default {
 
       // Step aside for the bike.
       let flee = false, wx = g.ax, wz = g.az, quick = 2.5;
-      if (bike.on) {
+      if (bike.on && !g.table) { // a table is solid: the bike cannot get at them
         const rx = g.x - bike.x, rz = g.z - bike.z, ahead = rx * bike.fx + rz * bike.fz;
         if (ahead > -0.8 && ahead < bike.reach) {
           const right = -rx * bike.fz + rz * bike.fx, room = g.members.length > 1 ? 1.7 : 1.3;
@@ -816,7 +831,7 @@ export default {
 
       frame++;
       uniforms.uTime.value = (uniforms.uTime.value + dt) % 3600;
-      if ((since += dt) > 0.3) { since = 0; refresh(fx, fz); if (!benches) findBenches(fx, fz); flattenGrass(); } // may ask for another go
+      if ((since += dt) > 0.3) { since = 0; refresh(fx, fz); if (!benches) findBenches(fx, fz); if (!tables) findTables(fx, fz); flattenGrass(); } // may ask for another go
       if (!lighting && ctx.lampHeads?.length > lampsKnown) { // sky-hung-lamps.js adds more some time later
         lighting = indexLamps(ctx.lampHeads, lampsKnown);
         lampsKnown = ctx.lampHeads.length;

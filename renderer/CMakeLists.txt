@@ -11,7 +11,7 @@ file(GLOB SHADERS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/shaders/*.wgsl)
 set(EMBED ${CMAKE_BINARY_DIR}/shaders_embedded.cpp)
 add_custom_command(OUTPUT ${EMBED} COMMAND ${CMAKE_COMMAND} -DOUT=${EMBED} -DDIR=${CMAKE_SOURCE_DIR}/shaders -P ${CMAKE_SOURCE_DIR}/tools/embed.cmake DEPENDS ${SHADERS} tools/embed.cmake)
 
-add_library(core STATIC src/gpu.cpp src/scene.cpp src/bvh.cpp src/renderer.cpp src/film.cpp src/live.cpp src/options.cpp src/flight.cpp src/sparks.cpp src/image.cpp ${EMBED})
+add_library(core STATIC src/gpu.cpp src/scene.cpp src/bvh.cpp src/renderer.cpp src/film.cpp src/live.cpp src/crowd.cpp src/options.cpp src/flight.cpp src/sparks.cpp src/image.cpp ${EMBED})
 target_include_directories(core PUBLIC src)
 
 if(EMSCRIPTEN) # the web page: emcmake cmake -S renderer -B build-web
