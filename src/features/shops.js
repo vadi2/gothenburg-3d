@@ -5,6 +5,7 @@ import { Grid } from '../core/spatial.js';
 import { TYPES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, STRIPES } from './shops/atlas.js';
+import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;          // metres; one mesh per tile
 const DETAIL = 240;        // metres; beyond this only windows, signs and awnings are drawn, without shadows
@@ -160,10 +161,15 @@ export default {
       mat.map = paneMat.map = atlas.texture;
       ctx.sky?.reflect?.(mat);
       if (mat.envMap) { paneMat.defines = { SHOP_REFLECT: '' }; env.value = mat.envMap; paneMat.needsUpdate = true; }
+      const front = likeMesh(mat);
+      front.castShadow = true;
+      front.customDepthMaterial = depth;
+      for (const m of [front, likeMesh(paneMat)]) ctx.prepare(m);
       ctx.stats.shops = shops.length;
       ctx.stats.shopTiles = tiles.size;
       ctx.stats.shopTypes = count;
       ctx.shops = shops; // [{x, y, z, nx, nz, w, type, name}] for tests and other features
+      ctx.buildings?.ready?.then(() => clearSteps(ctx.buildings.group, shops));
       ctx.mark('shopsOpen');
     };
 
@@ -348,7 +354,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       if (dmin > far) { far = dmin; pickIdx = idx; }
       if (dmin > 400) break;
     }
-    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, head: best.head, room: best.street.room,
+    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, room: best.street.room,
       type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed) };
     mine.push(shop); shops.push(shop);
     opened.insert(shop, best.x, best.z, best.x, best.z);
@@ -406,6 +412,21 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     }
   }
   return shops;
+}
+
+/** Take away the stone steps of street doors that a shopfront has covered: they would stand in its window. */
+function clearSteps(buildings, shops) {
+  const CELL = 12, cells = new Map(), key = (x, z) => Math.floor(x / CELL) * 65536 + Math.floor(z / CELL);
+  for (const s of shops) {
+    const reach = s.w / 2 + 1;
+    for (const k of new Set([[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => key(s.x + i * reach, s.z + j * reach)))) {
+      if (cells.has(k)) cells.get(k).push(s); else cells.set(k, [s]);
+    }
+  }
+  buildings.getObjectByName('doorsteps')?.userData.drop?.((x, z) => cells.get(key(x, z))?.some((s) => {
+    const dx = x - s.x, dz = z - s.z;
+    return Math.abs(dx * s.nx + dz * s.nz) < 1 && Math.abs(dx * s.nz - dz * s.nx) < s.w / 2; // more than half the door is covered
+  }));
 }
 
 /** Cut the outer walls of a building into shop-sized slots with outward normals. */
@@ -498,7 +519,7 @@ function eavesOf(ctx, b) {
 function streetSide(ctx, s, e) {
   const hx = s.nz * s.w / 2, hz = -s.nx * s.w / 2;
   const ha = ctx.heightAt(s.x - hx + s.nx, s.z - hz + s.nz), hb = ctx.heightAt(s.x + hx + s.nx, s.z + hz + s.nz);
-  s.y = Math.max(ha, hb); s.drop = Math.abs(ha - hb);
+  s.y = Math.max(ha, hb); s.drop = Math.abs(ha - hb); s.lean = hb - ha;
   s.head = (e.top ??= eavesOf(ctx, e.b)) - s.y;
   if (s.drop > 1.2 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up past the eaves
   const ox = s.nz * s.w * 0.45, oz = -s.nx * s.w * 0.45;
@@ -609,8 +630,8 @@ function buildShop(t, panes, s, atlas) {
   const group = hoursOf(s.type), late = group > 3 ? 1 : -1; // negative glow: goes out at closing time
   const frame = frameFor(t.c, T, h('f'));
 
-  // Window and door, mirrored half of the time.
-  const f = atlas.fronts[s.look], plain = h('m') < 0.5;
+  // Window and door, mirrored half of the time. On a slope the door is at the upper end, where you can walk in.
+  const f = atlas.fronts[s.look], plain = s.drop > 0.12 ? s.lean > 0 : h('m') < 0.5;
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer or cooler
   const light = `rgb(${lamp | 0},${lamp * (0.93 + 0.07 * cool) | 0},${lamp * (0.84 + 0.16 * cool) | 0})`;
   panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], 0.8 * late, (plain ? 1 : -1) * (s.w + 100 * group));
@@ -647,6 +668,7 @@ function buildShop(t, panes, s, atlas) {
   }
   t.k = 0;
   t.box(-hw, hw, -s.drop - 0.3, 0.04, 0, 0.14, '#6d6963');
+  if (s.drop > 0.4) t.box(...at(door + m, 1 - 2 * m), -s.drop - 0.3, 0.02, 0.1, 0.55, '#8d8a83'); // a level step to stand on
   // Fascia with the name.
   const signW = Math.min(4.8, s.w - 0.2) / 2, signH = signW / SIGN_ASPECT;
   t.k = BOARD;

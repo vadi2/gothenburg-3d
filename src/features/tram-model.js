@@ -10,7 +10,7 @@ import { rng } from '../core/geo.js';
 
 const WHITE = '#eef1f2', BLUE = '#1f5fa8', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
 const INSIDE = '#d8cfb4', WINDSCREEN = '#1b242d', LAMP = '#fffbe6', TAIL = '#d42a20', YELLOW = '#e3b32c', AMBER = '#c8691a';
-const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#27466f', FABRIC2 = '#335a8c', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', INSULATOR = '#6b3a24';
+const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#27466f', FABRIC2 = '#335a8c', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#8b9196', WEB = '#3a3230', SPRING = '#4c5054';
 const FLOOR_Y = 0.75, CEILING_Y = 2.72, SILL_Y = 1.5, HEAD_Y = 2.455;
 const CAB_DOORS = [-2.6, 1.4], MID_DOORS = [-2.4, 2.4];
 const CAB_Z = 3.5; // the driver's cab begins here
@@ -65,10 +65,10 @@ export function tramModel(THREE) {
       for (let z = z0 + 1.6; z < z1 - 0.5; z += 1.6) if (!near(z)) out.push(z);
       while (out.length && typeof out[out.length - 1] === 'number') {
         const z = out.pop();
-        out.unshift(box(0.07, HEAD_Y - SILL_Y, 0.09, side * 1.292, 1.98, z, WHITE));
+        out.unshift(box(0.07, HEAD_Y - SILL_Y, 0.09, side * 1.292, 1.98, z, RUBBER));
       }
     }
-    for (const z of [z0, z1]) for (const side of [-1, 1]) out.push(box(0.07, HEAD_Y - SILL_Y, 0.12, side * 1.292, 1.98, z, WHITE));
+    for (const z of [z0, z1]) for (const side of [-1, 1]) out.push(box(0.07, HEAD_Y - SILL_Y, 0.12, side * 1.292, 1.98, z, RUBBER));
     for (const d of doors) for (const o of [-0.78, 0.78]) out.push(box(0.12, 2.36, 0.095, doorSide * 1.266, 1.6, d + Math.sign(o) * 0.7675, WHITE)); // door frames, floor to roof
     return out;
   };
@@ -82,6 +82,7 @@ export function tramModel(THREE) {
     const out = [
       ...walls(z0, z1, FLOOR_Y - 0.02, 1.32, doors, doorSide, BLUE, 1.293), ...walls(z0, z1, 1.3, SILL_Y, doors, doorSide, WHITE, 1.27),
       ...walls(z0, z1, HEAD_Y, CEILING_Y + 0.02, doors, doorSide, WHITE, 1.273), ...posts(z0, z1, doors, doorSide),
+      ...[SILL_Y + 0.015, HEAD_Y - 0.02].flatMap((y) => walls(z0, z1, y - 0.03, y + 0.03, doors, doorSide, RUBBER, 1.294)), // window seals
     ];
     for (const z of doors) {
       out.push(box(0.05, CEILING_Y - FLOOR_Y, 1.5, doorSide * 1.2, (CEILING_Y + FLOOR_Y) / 2, z, INSIDE)); // the way in, seen from afar
@@ -101,12 +102,17 @@ export function tramModel(THREE) {
     ...[-0.58, 0.58].flatMap((o) => [-0.76, 0.76].map((x) => // plain discs from afar, inside the round wheels of the near trams
       paint(new THREE.CylinderGeometry(0.29, 0.29, 0.11, 8).rotateZ(Math.PI / 2).translate(x, 0.31, z + o), STEEL))),
   ];
-  const wheels = (z) => [
-    ...[-0.58, 0.58].flatMap((o) => [-0.76, 0.76].flatMap((x) => [
-      paint(new THREE.CylinderGeometry(0.31, 0.31, 0.13, 24).rotateZ(Math.PI / 2).translate(x, 0.31, z + o), STEEL),
-      paint(new THREE.CylinderGeometry(0.085, 0.1, 0.2, 14).rotateZ(Math.PI / 2 * Math.sign(-x)).translate(x * 1.25, 0.31, z + o), STEEL),
-    ])),
-  ];
+  const wheels = (z) => {
+    const round = (r0, r1, w, x, y, o, color, n) => paint(new THREE.CylinderGeometry(r0, r1, w, n).rotateZ(-Math.PI / 2).translate(x, y, z + o), color);
+    return [-1, 1].flatMap((s) => [
+      ...[-0.58, 0.58].flatMap((o) => [ // bright tyre, rusty web, axle box with its cover
+        round(0.31, 0.31, 0.13, s * 0.76, 0.31, o, TYRE, 24), round(0.25, 0.25, 0.14, s * 0.76, 0.31, o, WEB, 20),
+        box(0.16, 0.24, 0.26, s * 0.95, 0.33, z + o, DARK), round(0.085, 0.085, 0.24, s * 0.95, 0.31, o, SPRING, 14),
+      ]),
+      ...[-0.17, 0.17].flatMap((o) => [0.44, 0.5, 0.56, 0.62].map((y) => paint(new THREE.CylinderGeometry(0.075, 0.075, 0.03, 10).translate(s * 1.03, y, z + o), SPRING))), // coil springs
+      box(0.14, 0.07, 0.6, s * 1.0, 0.385, z, DARK), box(0.05, 0.1, 0.9, s * 0.76, 0.11, z, SPRING), // spring seat; track brake above the rail
+    ]);
+  };
   /** Round parts of the lamps, facing forwards: a flat disc, and a lens that bulges. */
   const disc = (radius, depth, x, y, z, color) => paint(new THREE.CylinderGeometry(radius, radius, depth, 14).rotateX(Math.PI / 2).translate(x, y, z), color);
   const lens = (radius, x, y, z, color) => paint(new THREE.SphereGeometry(radius, 14, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.3, 1).rotateX(Math.PI / 2).translate(x, y, z), color);
@@ -118,10 +124,23 @@ export function tramModel(THREE) {
     shape(slab([[z0, 3.0], [z1, 3.0], [z1 - front * 0.18, 3.14], [z0, 3.14]], 2.6, WHITE, front * ROUND), (x, y) => (y > 3.05 ? x * 0.945 : x)),
     shape(slab([[z0, 3.14], [z1 - front * 0.18, 3.14], [z1 - front * 0.5, 3.25], [z0, 3.25]], 2.457, WHITE, front * ROUND), (x, y) => (y > 3.2 ? x * 0.82 : x)),
   ];
+  /** Cooling equipment on the roof: a bevelled cover with joints, louvres along its sides and fans on top. */
+  const equipment = (len, z, h) => {
+    const n = Math.round(len / 1.3), step = len / n, top = 3.22 + h, out = [
+      slab([[z - len / 2, 3.2], [z + len / 2, 3.2], [z + len / 2 - 0.14, top - 0.05], [z + len / 2 - 0.22, top], [z - len / 2 + 0.22, top], [z - len / 2 + 0.14, top - 0.05]], 1.7, COVER),
+    ];
+    for (let i = 0; i < n; i++) {
+      const c = z - len / 2 + (i + 0.5) * step;
+      if (i) out.push(box(1.715, h - 0.02, 0.018, 0, 3.22 + h / 2, c - step / 2, DARK));
+      for (const y of [0.09, 0.15, 0.21]) out.push(box(1.72, 0.03, step - 0.5, 0, 3.22 + y, c, DARK));
+      out.push(paint(new THREE.CylinderGeometry(0.36, 0.38, 0.05, 14).translate(0, top + 0.02, c), GREY), paint(new THREE.CylinderGeometry(0.31, 0.31, 0.02, 14).translate(0, top + 0.04, c), DARK));
+    }
+    return out;
+  };
   const cab = (doorSide, lamp) => [
     slab([...sill(-4.8, CAB_Z, 0.3, -0.6), [CAB_Z, FLOOR_Y], [-4.8, FLOOR_Y]], 2.64, BLUE), ...roof(-4.8, CAB_Z),
     ...shell(-4.7, 3.5, CAB_DOORS, doorSide), ...panes(-4.7, 3.5, CAB_DOORS, doorSide), ...bogie(-0.6),
-    box(1.7, 0.35, 4, 0, 3.4, -1.2, GREY),
+    ...equipment(4, -1.2, 0.36),
     ...bellows(-5), ...nose(lamp),
   ];
   const nose = (lamp) => [
@@ -152,7 +171,7 @@ export function tramModel(THREE) {
     slab([...sill(-4.8, 4.8, 0.3, 0), [4.8, FLOOR_Y], [-4.8, FLOOR_Y]], 2.64, BLUE),
     ...roof(-4.8, 4.8),
     ...shell(-4.7, 4.7, MID_DOORS, -1), ...panes(-4.7, 4.7, MID_DOORS, -1), ...bogie(0),
-    box(1.7, 0.3, 2.6, 0, 3.38, -2.6, GREY),
+    ...equipment(2.6, -2.6, 0.3),
     // Pantograph: a folding arm of thin tubes with two contact strips, their ends bent down.
     box(1.1, 0.08, 1.4, 0, 3.31, 1.4, DARK), ...[-0.4, 0.4].flatMap((x) => [0.9, 1.9].map((z) => box(0.1, 0.14, 0.1, x, 3.4, z, INSULATOR))),
     tube([0, 3.4, 1.95], [0, 4.3, 0.55], 0.045), tube([0.12, 3.5, 1.7], [0.05, 4.2, 0.6], 0.018),

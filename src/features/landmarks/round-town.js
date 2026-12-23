@@ -32,6 +32,7 @@ function theatre(p, f, drop) {
     f.row(e, 11, 1.3, 1.3, 2.1, { ...w, bars: [1, 1], skip: (i) => i === 1 || i === 9 }); f.row(e, 11, 5.6, 1.6, 4.4, { ...w, arch: true, bars: [1, 4], at: (i) => (i > 2 && i < 8 ? { lit: 0.2 } : {}) });
     f.row(e, 11, 0.4, 1.5, 2.9, { proud: 0.21, glass: OAK, frame: STAGE_TRIM, fw: 0.24, out: 0.2, bars: [1, 1], bar: OAK_BAR, hood: 0.5, skip: (i) => i !== 1 && i !== 9 });
     for (let i = 0; i <= 11; i++) f.pilaster(e, Math.min(Math.max((e.len * i) / 11, 0.45), e.len - 0.45), 4.5, EAVE - 1.2, 0.7, 0.18, STAGE_TRIM);
+    f.drains(e, (e.len * 2) / 11 + 0.55, -drop, EAVE - 1.2, { out: 0.21 });
   }
   { const [n, , s, end] = edges(back); for (const [e, k] of [[span(n, 0.2, 9.8), 3], [span(s, 0.2, 9.8), 3], [end, 7]]) { f.row(e, k, 1.3, 1.2, 2, { ...w, bars: [1, 1], lit: 0.3, skip: (i) => k === 7 && i === 3 }); f.row(e, k, 5.6, 1.2, 2.6, { ...w, bars: [1, 2], lit: 0.4 }); } f.window(-27.2, -0.05, -1, 0, -1.7, 2.8, 4, { proud: 0.2, glass: OAK, frame: LEAD, fw: 0.2, out: 0.3, bars: [1, 3], bar: OAK_BAR }); }
   // Stage house over the roofs.
