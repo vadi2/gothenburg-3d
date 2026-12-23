@@ -233,12 +233,12 @@ function* placeShops(ctx, places, buildings, segments) {
   wanted.sort((a, b) => late(a.type) - late(b.type) || a.i - b.i);
 
   const index = new Grid(40);
-  for (const [bi, b] of buildings.entries()) {
+  for (const b of buildings) {
     if (b.mh || b.h < 38 || NO_SHOPS.has(b.c)) continue;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     const r = b.r[0];
     for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
-    index.insert({ b, bi, slots: null, top: null }, x0 / 10, -y1 / 10, x1 / 10, -y0 / 10);
+    index.insert({ b, slots: null, top: null }, x0 / 10, -y1 / 10, x1 / 10, -y0 / 10);
   }
 
   const byType = {}, shops = [];
@@ -343,11 +343,11 @@ function* placeShops(ctx, places, buildings, segments) {
 }
 
 /** Cut the outer walls of a building into shop-sized slots with outward normals. */
-function facadeSlots({ b, bi }) {
+function facadeSlots({ b }) {
   const f = b.r[0], n = f.length / 2, out = [];
   const ring = new Float64Array(f.length);
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
-  const balconies = balconiesOf(b, bi);
+  const balconies = balconiesOf(b);
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;
     const ax = ring[2 * i], az = ring[2 * i + 1], dx = ring[2 * k] - ax, dz = ring[2 * k + 1] - az;
@@ -374,8 +374,8 @@ function facadeSlots({ b, bi }) {
  * Where a post-war block has its balconies: null, or a function giving the [from, to] metres they cover along a wall.
  * Mirrors `classify` and the balcony part of buildings.js, which draws them only near the camera and does not list them.
  */
-function balconiesOf(b, bi) {
-  const h = b.h / 10, f = b.r[0], j = hash01(bi);
+function balconiesOf(b) {
+  const h = b.h / 10, f = b.r[0], j = hash01(Math.abs(f[0] * 31 + f[1] * 17 + f.length) % 1000003);
   if (h < 8 || h > 41 || (j * 977) % 1 >= 0.72 || WITHOUT_BALCONIES.has(b.c)) return null;
   let area = 0, best = 0, ccw = true;
   for (const r of b.r) {
