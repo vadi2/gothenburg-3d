@@ -39,7 +39,7 @@ export default {
     ctx.prepare(likeMesh(material));
     ctx.sky?.onChange?.((sky) => material.color.setScalar(sky.rain ? 0.66 : 1));
 
-    const sides = new Grid(CELL), known = new Map(); // squares: null while they wait, then their stones
+    const sides = new Grid(CELL), known = new Map(); // the squares worked out, with their stones
     let onGreen = null;
     const indexing = (function* () {
       let n = 0;
@@ -96,7 +96,7 @@ export default {
       if (!onGreen) { if (terrain.yards) ctx.spare(() => indexing.next().done); return; }
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { mesh.visible = false; at.x = Infinity; return; }
-      if (!job && queue.length) { const [i, j] = queue.pop(); job = { id: `${i},${j}`, work: stonesIn(i, j) }; }
+      if (!job && queue.length) { const [i, j] = queue.pop(), id = `${i},${j}`; if (!known.has(id)) job = { id, work: stonesIn(i, j) }; }
       if (job) {
         let step;
         if (ctx.spare(() => (step = job.work.next()).done)) { known.set(job.id, step.value); if (step.value.length) at.x = Infinity; job = null; }
@@ -106,7 +106,7 @@ export default {
       const near = [], wanted = [];
       for (let j = Math.floor((z - reach) / CELL); j <= (z + reach) / CELL; j++) for (let i = Math.floor((x - reach) / CELL); i <= (x + reach) / CELL; i++) {
         const id = `${i},${j}`, stones = known.get(id);
-        if (!stones) { if (stones === undefined || !job) wanted.push([i, j, Math.hypot((i + 0.5) * CELL - x, (j + 0.5) * CELL - z)]); continue; }
+        if (!stones) { wanted.push([i, j, Math.hypot((i + 0.5) * CELL - x, (j + 0.5) * CELL - z)]); continue; }
         for (const s of stones) if ((s.d = Math.hypot(s.x - x, s.z - z)) < reach) near.push(s);
       }
       queue.length = 0;
