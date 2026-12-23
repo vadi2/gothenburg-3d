@@ -4,6 +4,7 @@
 // Only the area around the player / fly-over target is simulated: vehicles appear at the edge of
 // that circle and vanish when they leave it, so the cost doesn't depend on the size of the city.
 // The bike is stopped by vehicles through a wrapped ctx.blockedAt, and vehicles brake for the bike.
+import { surroundings } from './cars/surroundings.js';
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
@@ -12,6 +13,7 @@ import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 import { createParked } from '../traffic/parked.js';
 import { buildCar } from './cars/body.js';
 import { CARS, PAINTS } from './cars/specs.js';
+import { EVERYDAY, EVERYDAY_PAINT } from '../traffic/everyday.js';
 
 // speed: m/s, density: vehicles per metre of lane, rank: used to prefer the bigger road at junctions.
 const CLASS = {
@@ -39,13 +41,12 @@ const ONLY_BUSES = 2;                     // the field "no" of a street, see pip
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
-const TYPES = Object.entries({ hatch: 0.199, estate: 0.08, van: 0.13, bus: 0 }).map(([name, share]) => typeOf(name, share, SPECS[name]));
+const TYPES = [...Object.entries({ hatch: 0.149, crossover: 0.13, van: 0.13 }).map(([name, share]) => typeOf(name, share, EVERYDAY[name], EVERYDAY_PAINT[name])), typeOf('bus', 0, SPECS.bus)];
 // Built or designed in Gothenburg, see cars/specs.js: nearly six in ten, nearly all of them from this century. A classic is a treat.
 // The car of 1927 is only at a gathering (car-meets.js).
 for (const [name, share] of Object.entries({ v60: 0.085, v70: 0.085, v90: 0.055, xc60: 0.095, xc90: 0.04, xc40: 0.06, v40: 0.045, ex30: 0.03, liftback: 0.03, suv: 0.01, coupe: 0.01, e740: 0.01, e240: 0.009, s240: 0.006,
   amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, tourer: 0, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
 const BUS = TYPES[3], LORRY = TYPES.at(-1); // these two keep to the roads marked for them in CLASS
-const PAINT = ['#e9eaea', '#e9eaea', '#24272b', '#24272b', '#6d7278', '#6d7278', '#a9adb1', '#a9adb1', '#2a4468', '#7d1f1f', '#3d4a3c', '#b8a98c'];
 const BUS_PAINT = ['#2f8f83', '#e6e2d6', '#c9862b'];
 
 export default {
@@ -1140,7 +1141,7 @@ function insertVehicle(lane, v) {
 }
 
 function pickPaint(type, random) {
-  if (!type.own) { const paint = type === BUS ? BUS_PAINT : PAINT; return paint[Math.floor(random() * paint.length)]; }
+  if (!type.own) return BUS_PAINT[Math.floor(random() * BUS_PAINT.length)];
   let r = random() * type.own.reduce((sum, [, n]) => sum + n, 0);
   return (type.own.find(([, n]) => (r -= n) < 0) ?? type.own[0])[0];
 }
@@ -1415,6 +1416,7 @@ export function vehicleShader(material, night, glass) {
   const define = Object.entries(PART).map(([k, v]) => `#define P_${k} ${v}`).join('\n');
   material.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = night; lensUniforms(sh);
+    if (!real) sh.uniforms.uSurroundings = { value: surroundings() };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         ${define}
@@ -1489,7 +1491,7 @@ export function vehicleShader(material, night, glass) {
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}varying float vGloss;\nvarying vec3 vLamp;`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}uniform sampler2D uSurroundings;\nvarying float vGloss;\nvarying vec3 vLamp;`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>`)
       .replace('#include <opaque_fragment>', `
@@ -1498,8 +1500,10 @@ export function vehicleShader(material, night, glass) {
           vec3 eye = normalize(vViewPosition), away = reflect(-eye, normal);
           float up = dot(away, hemisphereLights[0].direction);
           vec3 sky = hemisphereLights[0].skyColor, ground = hemisphereLights[0].groundColor;
-          vec3 mirrored = mix(ground * 0.35, mix(ground, sky, 0.35) * 0.45, smoothstep(-0.12, 0.02, up));
-          mirrored = mix(mirrored, sky * (1.0 - 0.3 * up), smoothstep(0.22, 0.42, up));
+          // A row of houses all round and clouds, see surroundings(): edges that slide over the body as it passes.
+          vec3 to = inverseTransformDirection(away, viewMatrix), seen = texture2D(uSurroundings, 0.5 + 0.4 * to.xz / (1.0 + max(to.y, -0.1))).rgb;
+          vec3 mirrored = mix(ground * 0.35, mix(ground, sky, 0.35) * seen.g, smoothstep(-0.12, 0.02, up));
+          mirrored = mix(mirrored, sky * (1.0 - 0.3 * up) * (0.95 + 0.6 * seen.b), seen.r);
           float fresnel = 0.09 + 0.75 * pow(1.0 - saturate(dot(normal, eye)), 5.0);
           vec3 shine = vGloss * fresnel * RECIPROCAL_PI * mirrored;
           #ifdef SUN_DIRECTION

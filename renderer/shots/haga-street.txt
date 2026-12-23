@@ -1,0 +1,25 @@
+# Places along Haga Nygata from -561,976 looking east: ahead, right
+clear 65 0 90
+garland 14 -5 5 5.6
+garland 28 -5 5 5.6
+garland 42 -5 5 5.6
+garland 56 -5 5 5.6
+garland 70 -5 5 5.6
+garland 84 -5 5 5.6
+garland 98 -5 5 5.6
+garland 112 -5 5 5.6
+garland 126 -5 5 5.6
+person 2 11 .9 away 0
+person 7 17 -1.6 near 1
+person 0 17.4 -.8 near 2
+person 8 24 1.8 away 0
+person 5 24.3 2.5 away 1
+person 11 21 2.6 near 2
+person 13 33 -2.4 away 0
+person 3 38 .6 near 1
+person 12 46 -1.4 near 0
+person 1 46.5 -.6 near 2
+person 9 55 1.8 away 1
+person 4 63 -2.2 away 2
+person 6 72 1 near 0
+person 10 83 -1 away 1
