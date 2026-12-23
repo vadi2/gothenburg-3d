@@ -2,8 +2,9 @@
 //   body      shell with real window and door openings; from afar, opaque mirrored panes fill them
 //   glass     see-through panes, only for the trams near the camera
 //   interior  floor, lining, ceiling lights, seats, poles, the driver's desk and the round wheels, near trams only
-//   people    seated and standing passengers, near trams only
+// The passengers are the bodies of people-body.js; boardPassengers() decides who is where.
 // Local +z is forward, y = 0 is the rail. Generic, no operator marks.
+import { HAIR, TOP, LEGS_IN, F_PACK, F_HAT } from './people-body.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng } from '../core/geo.js';
 
@@ -15,7 +16,7 @@ const CAB_DOORS = [-2.6, 1.4], MID_DOORS = [-2.4, 2.4];
 const CAB_Z = 3.5; // the driver's cab begins here
 const SEAT_UP = 0.44, SEAT_X = [0.99, 0.52], ROW = 0.82;
 
-/** All geometry, as { body, glass, interior: [front, middle, rear], seats: [[{x, z, yaw, stand}]], people: [seated, standing] }. */
+/** All geometry, as { body, glass, interior: [front, middle, rear], spots: [[{x, z, yaw, stand}]], floor }. */
 export function tramModel(THREE) {
   const { paint, box, slab } = tools(THREE);
   /** Moves the vertices across the tram: x becomes f(x, y, z). */
@@ -201,8 +202,7 @@ export function tramModel(THREE) {
     ],
     interior: [mergeGeometries([...cabInside(-1, true), ...wheels(-0.6)]), mergeGeometries([...inside(-4.7, 4.7, MID_DOORS, -1, midSpots), ...wheels(0)]), turn([...cabInside(1, false), ...wheels(-0.6)])],
     spots: [[driver, ...cabSpots(-1)], midSpots, back(cabSpots(1))],
-    people: [person(THREE, false), person(THREE, true)],
-    floor: FLOOR_Y, seat: FLOOR_Y + SEAT_UP,
+    floor: FLOOR_Y,
   };
 }
 
@@ -231,69 +231,49 @@ function tools(THREE) {
   return { paint, box, slab };
 }
 
-/** A passenger facing +z: seated with the hips at y = 0, or standing with the feet there, one hand on the rail above. `part`: 0 top, 1 legs, 2 skin, 3 hair, 4 shoes and eyes. */
-function person(THREE, standing) {
-  const v = (x, y, z) => new THREE.Vector3(x, y, z), parts = [];
-  const add = (g, part) => {
-    g = g.index ? g.toNonIndexed() : g;
-    g.deleteAttribute('uv');
-    g.setAttribute('part', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(part), 1));
-    parts.push(g);
-  };
-  const ball = (x, y, z, rx, ry, rz, part, seg = 10) => add(new THREE.SphereGeometry(1, seg, Math.ceil(seg * 0.7)).scale(rx, ry, rz).translate(x, y, z), part);
-  const limb = (a, b, r0, r1, part) => { // tapered, with a round joint at the far end
-    const d = b.clone().sub(a), q = new THREE.Quaternion().setFromUnitVectors(v(0, 1, 0), d.clone().normalize());
-    add(new THREE.CylinderGeometry(r1, r0, d.length(), 6, 1, true).applyQuaternion(q).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), part);
-    ball(b.x, b.y, b.z, r1, r1, r1, part, 5);
-  };
-  const h = standing ? 0.88 : 0.1; // hip joint
-  // Torso: a turned shape, flattened front to back.
-  const turned = [[0.15, -0.1], [0.165, 0], [0.15, 0.16], [0.17, 0.34], [0.175, 0.44], [0.12, 0.52], [0.055, 0.56]].map(([r, y]) => new THREE.Vector2(r, y));
-  add(new THREE.LatheGeometry(turned, 10).scale(1.05, 1, 0.68).translate(0, h, 0), 0);
-  ball(0, h + 0.6, 0.01, 0.05, 0.08, 0.05, 2, 6);                 // neck
-  ball(0, h + 0.745, 0.015, 0.078, 0.112, 0.092, 2, 10);         // head
-  ball(0, h + 0.735, 0.108, 0.014, 0.022, 0.018, 2, 5);          // nose
-  for (const s of [-1, 1]) {
-    ball(s * 0.03, h + 0.765, 0.093, 0.009, 0.007, 0.01, 4, 4);  // eyes
-    ball(s * 0.078, h + 0.74, 0.01, 0.012, 0.027, 0.018, 2, 4);  // ears
-  }
-  ball(0, h + 0.775, -0.018, 0.087, 0.107, 0.099, 3, 10);        // hair: an egg set back, so the face looks out of it
-  for (const s of [-1, 1]) {
-    const hip = v(s * 0.085, h - 0.02, 0), shoulder = v(s * 0.185, h + 0.45, 0);
-    ball(shoulder.x, shoulder.y, shoulder.z, 0.062, 0.062, 0.062, 0, 5);
-    if (standing) {
-      const knee = v(s * 0.09, 0.47, 0.02), foot = v(s * 0.095, 0.08, -0.01);
-      limb(hip, knee, 0.085, 0.06, 1); limb(knee, foot, 0.06, 0.045, 1);
-      ball(foot.x, 0.045, 0.05, 0.045, 0.045, 0.12, 4, 5);
-    } else {
-      const knee = v(s * 0.1, 0.09, 0.42), foot = v(s * 0.11, -0.36, 0.4);
-      limb(hip, knee, 0.088, 0.066, 1); limb(knee, foot, 0.062, 0.045, 1);
-      ball(foot.x, -0.4, 0.46, 0.045, 0.045, 0.12, 4, 5);
-    }
-    const raised = standing && s < 0;
-    const elbow = raised ? v(-0.3, h + 0.6, 0.1) : v(s * 0.235, h + 0.18, standing ? -0.02 : 0.04);
-    const hand = raised ? v(-0.27, h + 0.86, 0.16) : standing ? v(s * 0.23, h - 0.07, 0.06) : v(s * 0.08, h + 0.1, 0.27);
-    limb(shoulder, elbow, 0.056, 0.044, 0); limb(elbow, hand, 0.044, 0.034, 0);
-    ball(hand.x, hand.y, hand.z, 0.035, 0.035, 0.045, 2, 5);
-  }
-  return mergeGeometries(parts);
-}
-
 const TOPS = ['#1f2226', '#26324a', '#4a4f57', '#7d8288', '#b9a888', '#3d5240', '#8c4a2f', '#c79a3a', '#6b2733', '#dcd8cd', '#33506e'];
 const LEGS = ['#1c1d21', '#2b3a55', '#3f5678', '#54575c', '#8d7f66'];
 const SKINS = ['#f0c9ae', '#e6b795', '#d3a07a', '#a8744f', '#7a4f35', '#573726'];
 const HAIRS = ['#d9b777', '#a57c48', '#6d4a2f', '#4a3323', '#2a1f1a', '#191615', '#a9a6a0', '#9c4f2a'];
 
-/** Who sits where in one tram: [{ module, x, z, yaw, stand, scale, colors: [top, legs, skin, hair] as Float32Array(12) }]. */
+const POSE = { PHONE: 1, SEATED: 5 }; // as in people-body.js
+const RAIL_X = 0.42, RAIL_Y = 2.5 - FLOOR_Y;     // the yellow rails under the ceiling
+const SHOULDER = 1.41, UPPER = 0.26, LOWER = 0.37, HAND_X = 0.22; // of the body in people-body.js, up to the closed hand
+
+/**
+ * Who is where in one tram: [{ module, x, z, yaw, size, anim, look, col, body }].
+ * The last four are the instance attributes of a body in people-body.js.
+ */
 export function boardPassengers(THREE, model, seed) {
   const rand = rng(7919 * (seed + 1)), full = 0.25 + 0.35 * rand(), out = [], c = new THREE.Color();
-  const pick = (a) => a[Math.floor(rand() * a.length)];
+  const pick = (a) => a[Math.floor(rand() * a.length)], between = (a, b) => a + (b - a) * rand();
+  const dye = (hex, by) => c.set(hex).multiplyScalar(1 + (rand() - 0.5) * by).getHex();
   model.spots.forEach((spots, module) => {
     for (const s of spots) {
       if (rand() > (s.driver ? 1 : s.stand ? full * 0.6 : full)) continue;
-      const colors = new Float32Array(12);
-      [s.driver ? '#26324a' : pick(TOPS), pick(LEGS), pick(SKINS), pick(HAIRS)].forEach((k, i) => c.set(k).toArray(colors, 3 * i));
-      out.push({ module, x: s.x, z: s.z, yaw: s.yaw + (rand() - 0.5) * (s.driver ? 0 : 0.35), stand: s.stand, scale: 0.94 + 0.1 * rand(), colors });
+      const woman = rand() < 0.5, size = woman ? between(0.9, 0.99) : between(0.96, 1.06);
+      let { x, yaw } = s, pose = POSE.SEATED;
+      const back = s.stand ? 0 : 0.07; // against the backrest, clear of the seat in front
+      if (!s.stand) yaw += (rand() - 0.5) * (s.driver ? 0 : 0.2);
+      else if (rand() < 0.3) pose = POSE.PHONE;
+      else {
+        // One hand on the nearest rail: how far the upper arm has to go up, and where that puts the body.
+        const up = Math.acos(Math.max(-1, Math.min(1, -(RAIL_Y / size - SHOULDER - LOWER) / UPPER)));
+        const reach = Math.hypot(HAND_X, UPPER * Math.sin(up)) * size, rail = Math.sign(x) * RAIL_X, side = Math.abs(x) > RAIL_X ? -Math.sign(x) : Math.sign(x);
+        const turn = between(-0.5, 0.5);
+        yaw = Math.atan2(UPPER * Math.sin(up), HAND_X) + (side < 0 ? Math.PI : 0) + turn;
+        x = rail - side * Math.cos(turn) * reach;
+        pose = -1 - up / 4;
+      }
+      const top = s.driver ? TOP.SWEATER : pick(s.stand ? [TOP.OPEN, TOP.SWEATER, TOP.HOODIE, TOP.COAT] : [TOP.OPEN, TOP.SWEATER, TOP.HOODIE, TOP.TEE]);
+      const hair = woman ? pick([HAIR.LONG, HAIR.LONG, HAIR.TAIL, HAIR.BOB, HAIR.BUN, HAIR.SHORT]) : pick([HAIR.SHORT, HAIR.SHORT, HAIR.SWEPT, HAIR.CROPPED]);
+      const tone = Math.floor(rand() * SKINS.length), flags = (s.stand && pose !== POSE.PHONE && rand() < 0.25 ? F_PACK : 0) + (!s.driver && rand() < 0.1 ? F_HAT : 0);
+      out.push({
+        module, x: x - back * Math.sin(s.yaw), z: s.z - back * Math.cos(s.yaw), yaw, size,
+        anim: [0, 0, pose, rand() * 100], look: [flags, between(0.98, 1.03), 1e3, 1e3],
+        col: [dye(s.driver ? '#26324a' : pick(TOPS), 0.2), dye(pick(LEGS), 0.2), dye(SKINS[tone], 0.08), dye(tone > 2 ? pick(HAIRS.slice(3, 6)) : pick(HAIRS), 0.2)],
+        body: [woman ? between(0.75, 1) : between(0, 0.25), rand() ** 3, hair, top + 8 * (rand() < 0.6 ? LEGS_IN.JEANS : LEGS_IN.TROUSERS)],
+      });
     }
   });
   return out;

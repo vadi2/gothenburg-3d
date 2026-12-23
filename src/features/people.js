@@ -27,8 +27,8 @@ const WALK = { footway: [1, 0.8], pedestrian: [2.2, 2.2], living_street: [1.2, 2
 const QUIET = new Set(['parking', 'taxi_or_ride_share_service', 'storage_facility', 'home_service', 'automotive_service', 'building_or_construction_service', '']);
 const LIVELY = /restaurant|eatery|cafe|coffee|bar$|store|shopping|station|theat|museum/;
 
-const TOPS = ['#1f2226', '#1f2226', '#26324a', '#26324a', '#4a4f57', '#7d8288', '#b9a888', '#8a7a5c', '#3d5240', '#8c4a2f', '#c79a3a', '#6b2733', '#7fa0b8', '#dcd8cf', '#e0b62c', '#a33b34', '#4f7a78'];
-const COATS = ['#1f2226', '#26324a', '#a08560', '#6b6256', '#3b3f45', '#4c5a48', '#7a3b2e'];
+const TOPS = ['#1f2226', '#26324a', '#26324a', '#4a4f57', '#7d8288', '#b9a888', '#8a7a5c', '#3d5240', '#8c4a2f', '#c79a3a', '#6b2733', '#7fa0b8', '#dcd8cf', '#dcd8cf', '#e0b62c', '#a33b34', '#4f7a78', '#c4908a', '#93a88f', '#5a4a70', '#2f6782'];
+const COATS = ['#1f2226', '#26324a', '#a08560', '#b8a27c', '#8d8f8c', '#6b6256', '#3b3f45', '#4c5a48', '#7a3b2e'];
 const JEANS = ['#2b3a55', '#2b3a55', '#3f5678', '#1f2a3d', '#5f7793', '#23252b'];
 const LEGS = ['#1c1d21', '#1c1d21', '#2a2f3b', '#54575c', '#8d7f66', '#3a332d', '#5b5f4a'];
 const SKINS = ['#f0c9ae', '#f0c9ae', '#e6b795', '#e6b795', '#d3a07a', '#a8744f', '#7a4f35', '#573726'];
@@ -300,7 +300,7 @@ export default {
     let groups = [], count = 0, nextId = 0;
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
-      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
+      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
     }
     function company() {
@@ -336,6 +336,7 @@ export default {
     function jogger() {
       const p = person(0, 0, 0);
       p.flags &= F_HAT; p.top = TOP.TEE; p.shirt = packed(pick(SPORTY), 0.15); p.belly = 0; p.girth = between(0.92, 1);
+      while ((p.seed * 23.3) % 1 < 0.18 || ((p.seed * 23.3) % 1 > 0.3 && (p.seed * 23.3) % 1 < 0.44)) p.seed = rand() * 100; // no striped or checked shirts
       p.legs = rand() < 0.5 ? LEGS_IN.SHORTS : LEGS_IN.TROUSERS; p.trousers = packed(LEGS[0], 0.2);
       if (p.style === HAIR.LONG) p.style = HAIR.TAIL;
       return [p];
@@ -472,7 +473,11 @@ export default {
             // Separation at the closest moment within the next AHEAD seconds.
             const t = w2 > 0.01 ? Math.max(0, Math.min(AHEAD, -(rx * wx + rz * wz) / w2)) : 0;
             let dx = rx + wx * t, dz = rz + wz * t, d = Math.hypot(dx, dz);
-            const gap = room - d;
+            let gap = room - d;
+            if (gap <= 0) continue;
+            // Two or three abreast on a footpath: one behind the other until they have passed.
+            if (g.mode === 'path' && g.members.length > 1 && g.e.hw < 1.5) g.filing = 2;
+            gap -= Math.max(0, g.room - 0.55) * (1 - g.file) + Math.max(0, o.room - 0.55) * (1 - o.file);
             if (gap <= 0) continue;
             if (t > 0 && g.v > 0.1 && g.ux * o.ux + g.uz * o.uz < -0.5 && d < 0.3) { dx = -g.uz; dz = g.ux; d = 1; } // head-on: keep right
             else if (d < 0.05) { dx = g.id > o.id ? 1 : -1; dz = 0; d = 1; }
@@ -578,6 +583,8 @@ export default {
           if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !badSpot(cx, cz)) g.pause = between(3, 10);
         }
         g.shrink += ((g.squeeze ? 0 : 1) - g.shrink) * Math.min(1, dt * 3);
+        g.filing -= dt;
+        g.file += ((g.filing > 0 ? 0 : 1) - g.file) * Math.min(1, dt * 2);
         tx = cx - uz * lat * g.shrink; tz = cz + ux * lat * g.shrink;
         const want = Math.atan2(ux, uz);
         g.h = g.fresh ? want : turnTo(g.h, want, Math.min(1, dt * 5));
@@ -766,7 +773,7 @@ export default {
         const feet = d < FEET && g.mode !== 'sit'; // near enough to see what the shoes stand on
         for (const p of g.members) {
           // Where it gets narrow, companions fall in behind each other.
-          const side = p.side * g.shrink, back = p.back + (1 - g.shrink) * (p.side > 0 ? 0.7 : p.back > 0.5 ? 0.45 : 0);
+          const row = Math.min(g.shrink, g.file), side = p.side * row, back = p.back + (1 - row) * (p.side > 0 ? 0.35 : p.back > 0.5 ? 0.15 : -0.35);
           const x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
           const ground = c === far && !feet ? gy : ctx.heightAt(x, z);
