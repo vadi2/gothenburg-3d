@@ -40,7 +40,7 @@ Seen [night-ljus, canal-night, bf A4, H4, M3, J5]. Game compared at 22:30 in Sta
 | Järntorget's fountain | White light in the bowl; the brick corner house behind it washed pink |
 | Centralstationen | Roof washed blue, warm bright windows, name in blue neon. Not compared |
 | Feskekörka | Orange light under each gable, mirrored in still water. Not compared |
-| Gothia Towers and the wheel | Green strips up the corners; blue-white wheel. Not compared |
+| Gothia Towers and the wheel | The lift shaft in the middle of each front outlined in thin green tubes, a broad green strip on either side; blue-white wheel. In the game since T18's round 29. The photo also shows **flat** roofs with a lower, set-back cap; the game's slope down to the front |
 | Kungsgatan | Façade lit upwards from the cornice above the shops, light line under the eaves. Not compared |
 
 ## Winter
