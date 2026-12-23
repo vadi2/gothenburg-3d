@@ -128,10 +128,11 @@ try {
   await page.evaluate(() => { // birds, gulls and bells call at random: only measure levels when none has for 3.5 s
     const { played } = __game.ctx.audio, calls = () => played.birds + played.gulls + played.bells;
     let seen = calls(), at = performance.now();
-    setInterval(() => { if (calls() !== seen) { seen = calls(); at = performance.now(); } }, 30);
+    const quiet = () => { if (calls() !== seen) { seen = calls(); at = performance.now(); } return performance.now() - at >= 3500; };
+    setInterval(quiet, 30);
     window.undisturbed = async (measure) => {
       for (let i = 0; i < 12; i++) {
-        while (performance.now() - at < 3500) await new Promise((r) => setTimeout(r, 50));
+        while (!quiet()) await new Promise((r) => setTimeout(r, 50));
         const before = calls(), value = await measure();
         if (calls() === before) return value;
       }

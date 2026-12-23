@@ -767,7 +767,8 @@ export default {
         if (!g.shown) continue;
         if (uniforms.uNight.value > 0.05 && (g.fresh || g.lx === 1e6 || (frame + g.id) % 12 === 0)) findLamp(g);
         step(g, dt);
-        const sin = Math.sin(g.h), cos = Math.cos(g.h), gy = ctx.heightAt(g.x, g.z);
+        // Their own last height tells the deck of a footbridge from the street below it; the first time, bridge paths are up.
+        const sin = Math.sin(g.h), cos = Math.cos(g.h), gy = (g.at = ctx.heightAt(g.x, g.z, g.at ?? (g.e?.y === 0.35 ? Infinity : undefined)));
         const d = Math.hypot(g.x - cp.x, gy - cp.y, g.z - cp.z);
         ball.center.set(g.x, gy + 1, g.z);
         if (d > 30 && !frustum.intersectsSphere(ball)) continue; // close ones may still throw a shadow into view
@@ -779,7 +780,7 @@ export default {
           const row = Math.min(g.shrink, g.file), side = p.side * row, back = p.back + (1 - row) * (p.side > 0 ? 0.35 : p.back > 0.5 ? 0.15 : -0.35);
           const x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
-          const ground = c === far && !feet ? gy : ctx.heightAt(x, z);
+          const ground = c === far && !feet ? gy : ctx.heightAt(x, z, gy);
           if (!feet) p.lift = null;
           else if (p.lift == null) p.lift = p.step = floor.above(x, z, ground);
           else {
