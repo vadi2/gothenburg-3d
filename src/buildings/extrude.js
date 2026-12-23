@@ -22,7 +22,6 @@ import {
   roofPlanes,
 } from './roofs.js';
 import { lowerStand, LOWER_TIER, balconySides, stands } from './attached.js';
-import { copperHall } from './copper-hall.js';
 import { houseDoors, shedDoors, blankBays, doorBay, freeBay, gateSurround } from './openings.js';
 
 export const extruder = {
@@ -110,8 +109,9 @@ export const extruder = {
       const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7));
       if (roof.kind !== 'flat') pitched++;
       const roofStyle = roof.kind === 'flat' && !steeple ? ROOF_FLAT
-        : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && !b.rc && (j * 313) % 1 < 0.55) ? ROOF_METAL : ROOF_TILE;
+        : roof.kind === 'inset' || look?.sheet || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && !b.rc && (j * 313) % 1 < 0.55) ? ROOF_METAL : ROOF_TILE;
       if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
+      else if (look?.sheet && roof.kind !== 'flat') roofCol.set(look.sheet);
       else if (b.rc) {
         // Tagged colours are often read off sunlit aerial photos; our own sun brightens them once more.
         roofCol.set(b.rc).getHSL(hsl, SRGB);
@@ -141,8 +141,6 @@ export const extruder = {
       // Churches get a single row of tall windows (two in towers).
       const floors = style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
       const seed = seen?.seed ?? look?.seed ?? Math.floor(j3 * 255);
-
-      if (look?.hall) { copperHall(t, outer, bottom, yE, yE + look.hall, seed, col); return; }
 
       const ov = roof.kind !== 'flat' && area > 40 && EAVES[style] || 0;
       const over = ov ? rings.map((r) => insetRing(r, -ov)) : NO_RINGS;
