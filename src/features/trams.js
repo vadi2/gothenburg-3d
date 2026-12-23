@@ -64,9 +64,11 @@ export default {
     const perInstance = (n, size = 1) => new THREE.InstancedBufferAttribute(new Float32Array(n * size), size).setUsage(THREE.DynamicDrawUsage);
     const lit = { value: 0 }; // lights: 0 off .. 1 night
     const haze = { value: ctx.scene.fog?.color ?? new THREE.Color('#b7cbdc') }; // the fog's own colour, so it follows the time of day
+    // Cinematic: paint and glass reflect the real sky. Making that map would add a fifth to the load time, so Standard has a painted one.
+    const pbr = ctx.quality === 'cinematic', material = (kind) => tramMaterial(THREE, lit, haze, kind, pbr && kind !== 'interior');
     // Doors: leaf vertices carry `slide` (which way they go), each tram has `door` (0 shut .. 1 open).
     // Trams near the camera (`near` = 1) fold away their opaque panes: the glass and interior meshes take over.
-    const bodyMat = tramMaterial(THREE, lit, haze, 'body'), insideMat = tramMaterial(THREE, lit, haze, 'interior'), glassMat = tramMaterial(THREE, lit, haze, 'glass');
+    const bodyMat = material('body'), insideMat = material('interior'), glassMat = material('glass');
     const doors = perInstance(trams.length), near = perInstance(trams.length);
     const meshes = model.body.map((g, i) => {
       g.setAttribute('door', doors); g.setAttribute('near', near);
@@ -692,10 +694,14 @@ const CEILING_LAMPS = `vec3 ceilingLamps(vec3 n, float lit) {
 }
 `;
 
-/** `kind` body: vertex colours, lamps, opaque mirrored panes. `kind` glass: the same panes, see-through up close. `kind` interior: lit by the ceiling lamps. */
-function tramMaterial(THREE, lit, haze, kind) {
+// Tinted glass closes up towards the distance where the opaque panes take over.
+const SHUT = `float shut = smoothstep(${(NEAR * 0.55).toFixed(1)}, ${NEAR.toFixed(1)}, length(vViewPosition));`;
+
+/** `kind` body: vertex colours, lamps, opaque mirrored panes. `pbr`: physically based, else Lambert. `kind` glass: the same panes, see-through up close. `kind` interior: lit by the ceiling lamps. */
+function tramMaterial(THREE, lit, haze, kind, pbr) {
   const glass = kind === 'glass', body = kind === 'body';
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: glass, depthWrite: !glass });
+  // sky-env.js hands every MeshStandardMaterial its map of the sky.
+  const mat = new THREE[pbr ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({ vertexColors: true, transparent: glass, depthWrite: !glass });
   mat.name = `tram-${kind}`;
   mat.customProgramCacheKey = () => mat.name;
   mat.onBeforeCompile = (sh) => {
@@ -710,19 +716,30 @@ function tramMaterial(THREE, lit, haze, kind) {
         float joint = abs(fract((vAt.z + 4.7) / 1.6 + 0.5) - 0.5) * 1.6;
         diffuseColor.rgb *= 1.0 - 0.45 * side * step(abs(vAt.y - 1.98), 1.2) * (1.0 - smoothstep(0.004, 0.004 + w, joint)) * min(1.0, 0.012 / w);
         float streak = 0.6 + 0.25 * sin(vAt.z * 5.0 + 2.0 * sin(vAt.z * 1.7)) + 0.12 * sin(vAt.z * 17.0);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.034), 0.42 * (1.0 - smoothstep(0.3, 1.25, vAt.y + 0.25 * streak)) * step(vGlow, 0.001));`)
+        float dirt = (1.0 - smoothstep(0.3, 1.25, vAt.y + 0.25 * streak)) * step(vGlow, 0.001);
+        float gloss = step(0.012, max(diffuseColor.r, diffuseColor.b));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.034), 0.42 * dirt);`)
+      // Smooth glass, varnished paint that is duller where it is dirty, dull rubber. Glass is never perfectly flat.
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${body ? 'vGlow > 0.005 && vGlow < 0.9 ? 0.05 : mix(0.75, 0.26 + 0.5 * dirt, gloss)' : '0.05'};`)
+      .replace('#include <normal_fragment_maps>', !pbr ? '#include <normal_fragment_maps>' : `if (vGlow > 0.005 && vGlow < 0.9)
+          normal = normalize(normal + 0.006 * vec3(sin(vAt.z * 4.1 + vAt.y * 2.3), sin(vAt.z * 2.7 - vAt.y * 5.0), 0.0));`)
       .replace('#include <emissivemap_fragment>', glass ? '' : `#include <emissivemap_fragment>
         totalEmissiveRadiance += vGlow > 1.5 ? lit * 2.0 * diffuseColor.rgb : ${kind === 'interior' ? 'step(0.7, vAt.y) * diffuseColor.rgb * ceilingLamps(normal, lit)' : 'lit * lit * lit * vGlow * vec3(0.72, 0.47, 0.2)'};`)
-      // Glass (0 < glow < 1), and faintly the glossy paint, mirrors the sky above a simple skyline, which slides along as the tram passes.
-      .replace('#include <opaque_fragment>', `if (${body ? 'vGlow < 0.9 && max(diffuseColor.r, diffuseColor.b) > 0.012' : 'vGlow > 0.005 && vGlow < 0.9'}) {
+      .replace('#include <opaque_fragment>', pbr ? `${glass ? `
+        ${SHUT}
+        diffuseColor.a = mix(0.3 + 0.5 * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0), 1.0, shut);
+        // What it mirrors is not dimmed by being see-through.
+        outgoingLight = outgoingLight / diffuseColor.a + shut * lit * lit * lit * vGlow * vec3(0.72, 0.47, 0.2);` : ''}
+        #include <opaque_fragment>`
+      // Standard: glass (0 < glow < 1), and faintly the glossy paint, mirrors the sky above a simple skyline, which slides along as the tram passes.
+      : `if (${body ? 'vGlow < 0.9 && max(diffuseColor.r, diffuseColor.b) > 0.012' : 'vGlow > 0.005 && vGlow < 0.9'}) {
           vec3 V = -normalize(vViewPosition), R = inverseTransformDirection(reflect(V, normal), viewMatrix);
           float roofs = 0.08 + 0.14 * fract(sin(floor(atan(R.z, R.x) * 14.0) * 12.9898) * 43758.5);
           vec3 air = mix(haze, haze * vec3(0.42, 0.6, 0.85), smoothstep(0.05, 0.8, R.y));
           vec3 mirror = mix(haze * vec3(0.3, 0.29, 0.27), air, smoothstep(roofs - 0.01, roofs + 0.01, R.y));
           float fresnel = pow(1.0 - abs(dot(V, normal)), 3.0);
           outgoingLight += mirror * (vGlow < 0.005 ? 0.02 + 0.3 * fresnel : 0.1 + 0.55 * fresnel);
-          ${glass ? `// Tinted, and closing up towards the distance where the opaque panes take over.
-          float shut = smoothstep(${(NEAR * 0.55).toFixed(1)}, ${NEAR.toFixed(1)}, length(vViewPosition));
+          ${glass ? `${SHUT}
           diffuseColor.a = mix(0.32 + 0.5 * fresnel, 1.0, shut);
           outgoingLight = outgoingLight / diffuseColor.a * mix(0.75, 1.0, shut) + shut * lit * lit * lit * vGlow * vec3(0.72, 0.47, 0.2);` : ''}
         }

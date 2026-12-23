@@ -1,11 +1,13 @@
 // Buildings: extruded footprints with procedural facades and pitched roofs, one mesh per 400 m tile.
 //
+// A worker makes the geometry while the next features build (core/worker-buildings.js runs `extruder` below).
 // All facade detail (windows, doors, brick, wood panel, roof tiles) is drawn in the fragment shader, so a
 // wall is still just one quad. Two extra vertex attributes drive it:
 //   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height)
 //           on roofs: (metres along the eaves, metres up the slope, 0, 0)
 //   aFac  = (style, random seed 0..255, number of floors, flags)
 import { flatToXZArray, hash01 } from '../core/geo.js';
+import { heightField } from '../core/height-field.js';
 
 const TILE = 400;
 const FLOOR = 3.1;
@@ -96,15 +98,93 @@ export default {
   name: 'buildings',
   order: 10,
   async init(ctx) {
-    const { THREE } = ctx, SRGB = THREE.SRGBColorSpace;
+    const { THREE } = ctx;
     const { buildings } = await ctx.load('buildings');
     ctx.progress('Raising buildings', 0.5);
+    settleHeights(ctx, buildings);
+    // Colliders (outer ring only; courtyards are reachable only through gates, which we don't model yet).
+    for (const b of buildings) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
+
     // The sky as physically based materials mirror it, borrowed for the window glass (one texture, kept up to date by sky-env.js).
     const mirror = new THREE.MeshStandardMaterial();
     ctx.sky?.reflect?.(mirror);
     const mat = facadeMaterial(THREE, ctx.sky?.uniforms?.night ?? { value: 0 }, mirror.envMap, ctx.quality === 'cinematic');
     const group = new THREE.Group();
     group.name = 'buildings';
+    const add = (arrays) => {
+      const m = new THREE.Mesh(toGeometry(THREE, arrays), mat);
+      m.castShadow = true; m.receiveShadow = true;
+      group.add(m);
+    };
+    add(new TileBuffer(1).arrays()); // empty, but it lets the shader compile while the worker builds
+    // Don't draw the city behind the opaque loading screen: updates only start once loading is over.
+    group.visible = false;
+    let shown = false;
+    ctx.onUpdate(() => { if (!shown) shown = group.visible = true; });
+    ctx.scene.add(group);
+
+    const { cols, rows, cell, x0, z0, h } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h } : null;
+    const ready = extrudeInWorker({ buildings, grid }).catch((err) => {
+      console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
+      return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings);
+    }).then(({ tiles, stacks, doorsteps, canopies, stats }) => {
+      group.clear();
+      tiles.forEach(add);
+      if (stacks.length) group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
+      if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
+      if (canopies.length) {
+        const roofs = addNearby(ctx, mat, 'canopies', canopies, CANOPY_DIST, canopy);
+        group.add(roofs);
+        // Shops open once the city is ready, and some take over a wall with an entrance: no canopy through their sign.
+        let done = false;
+        ctx.onUpdate(() => {
+          if (done || !ctx.shops) return;
+          done = true;
+          const taken = new Set(), key = (x, z) => Math.floor(x / 12) * 65536 + Math.floor(z / 12);
+          for (const s of ctx.shops) for (const i of [-1, 0, 1]) for (const k of [-1, 0, 1]) taken.add(key(s.x + i * 6, s.z + k * 6));
+          roofs.userData.drop((x, z) => taken.has(key(x, z)));
+        });
+      }
+      Object.assign(ctx.stats, stats);
+    });
+    ctx.background('buildings', ready);
+    /** `group` is empty until the promise `ready` is fulfilled; `data` is final at once. */
+    ctx.buildings = { group, data: buildings, ready };
+    ctx.stats.buildings = buildings.length;
+  },
+};
+
+function extrudeInWorker(job) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('../core/worker-buildings.js', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }) => { worker.terminate(); resolve(data); };
+    worker.onerror = (err) => { worker.terminate(); reject(err); };
+    worker.postMessage(job);
+  });
+}
+
+/** 0..1 by place, not by position in the list: a building keeps its looks when others are added or removed. */
+function chance({ r: [at] }) { return hash01(Math.abs(at[0] * 31 + at[1] * 17 + at.length) % 1000003); }
+
+/** Low outbuildings and cottages whose height is a guess. Written back at once: bridges, wires and shops ask how high a wall is. */
+function settleHeights(ctx, buildings) {
+  let outbuildings = 0, cottages = 0;
+  for (const b of buildings) {
+    if (!b.g || b.mh || !(LOW.has(b.c) || COTTAGES.has(b.c))) continue;
+    const rings = b.r.map((r, i) => orient(r, i === 0)), area = rings.reduce((a, r) => a + signedArea(r), 0);
+    const style = classify(b, b.h / 10, area, Math.hypot(rings[0][0], rings[0][1])), j = chance(b);
+    if (isLow(b, style)) { b.h = Math.round(b.c === 'garage' || b.c === 'garages' ? 26 + 3 * j : 24 + 4 * j); outbuildings++; }
+    else if (style === WOOD && area < 60 && COTTAGES.has(b.c)) { b.h = Math.round(28 + 6 * j); cottages++; }
+  }
+  Object.assign(ctx.stats, { outbuildings, cottages });
+}
+
+function isLow(b, style) { return style === PLAIN && !!b.g && !b.mh && b.h < 60 && LOW.has(b.c); }
+
+export const extruder = {
+  /** The geometry of all buildings as plain arrays. `ctx` is { THREE, heightAt }: this also runs in a worker. */
+  build(ctx, buildings) {
+    const { THREE } = ctx, SRGB = THREE.SRGBColorSpace;
     // Tile by first vertex, then build tile by tile so that one scratch buffer serves them all.
     const tiles = new Map();
     for (let bi = 0; bi < buildings.length; bi++) {
@@ -122,44 +202,29 @@ export default {
     const t = new TileBuffer();
     const soffitCol = new THREE.Color(SOFFIT), cornice = new THREE.Color(), cap = new THREE.Color();
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
-    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0, outbuildings = 0, cottages = 0;
+    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0;
     const stacks = [], doorsteps = [], canopies = []; // see addNearby
 
+    const meshes = [];
     for (const list of tiles.values()) {
       t.reset();
       for (const bi of list) addBuilding(bi);
-      const m = new THREE.Mesh(t.geometry(THREE), mat);
-      m.castShadow = true; m.receiveShadow = true;
-      group.add(m);
+      meshes.push(t.arrays());
     }
-    if (stacks.length) group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
-    if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
-    if (canopies.length) {
-      const roofs = addNearby(ctx, mat, 'canopies', canopies, CANOPY_DIST, canopy);
-      group.add(roofs);
-      // Shops open once the city is ready, and some take over a wall with an entrance: no canopy through their sign.
-      let done = false;
-      ctx.onUpdate(() => {
-        if (done || !ctx.shops) return;
-        done = true;
-        const taken = new Set(), key = (x, z) => Math.floor(x / 12) * 65536 + Math.floor(z / 12);
-        for (const s of ctx.shops) for (const i of [-1, 0, 1]) for (const k of [-1, 0, 1]) taken.add(key(s.x + i * 6, s.z + k * 6));
-        roofs.userData.drop((x, z) => taken.has(key(x, z)));
-      });
-    }
-    ctx.scene.add(group);
-    // Don't draw the city behind the opaque loading screen: updates only start once loading is over.
-    group.visible = false;
-    let shown = false;
-    ctx.onUpdate(() => { if (!shown) shown = group.visible = true; });
+    return {
+      tiles: meshes, stacks: new Float32Array(stacks), doorsteps: new Float32Array(doorsteps), canopies: new Float32Array(canopies),
+      stats: {
+        buildingsGuessedHeight: guessed, buildingsPitchedRoof: pitched, balconies, doorsteps: doorsteps.length / STACK,
+        entrances: canopies.length / STACK, parapets, flatRoofsWithoutParapet: bare, roofPlant: plant,
+      },
+    };
 
     function addBuilding(bi) {
       const b = buildings[bi];
       const steeple = STEEPLES[b.n], mh = (b.mh || 0) / 10;
-      let h = steeple ? steeple.eaves : b.h / 10;
+      const h = steeple ? steeple.eaves : b.h / 10;
       if (b.g) guessed++;
-      // By place, not by position in the list: a building keeps its looks when others are added or removed.
-      const at = b.r[0], j = hash01(Math.abs(at[0] * 31 + at[1] * 17 + at.length) % 1000003), j2 = (j * 977) % 1, j3 = (j * 7919) % 1;
+      const j = chance(b), j2 = (j * 977) % 1, j3 = (j * 7919) % 1;
 
       // Rings in metres, x east / y north. Outer counter-clockwise, courtyards clockwise, so that the
       // solid is always on the left of an edge and (dy, -dx) points out of the wall.
@@ -169,11 +234,7 @@ export default {
       for (const r of rings) { area += signedArea(r); perim += perimeter(r); }
       const x0 = outer[0], y0n = outer[1];
       const style = classify(b, h, area, Math.hypot(x0, y0n));
-      const low = style === PLAIN && b.g && !mh && h < 6 && LOW.has(b.c), garage = low && (b.c === 'garage' || b.c === 'garages');
-      // Written back, because shops look for walls high enough for a shopfront.
-      if (low) { b.h = Math.round(garage ? 26 + 3 * j : 24 + 4 * j); h = b.h / 10; outbuildings++; }
-      const cottage = style === WOOD && b.g && !mh && area < 60 && COTTAGES.has(b.c);
-      if (cottage) { b.h = Math.round(28 + 6 * j); h = b.h / 10; cottages++; }
+      const low = isLow(b, style), garage = low && (b.c === 'garage' || b.c === 'garages');
 
       let brick = false;
       if (steeple?.wall) { col.set(steeple.wall); brick = !!steeple.brick; }
@@ -507,21 +568,6 @@ export default {
       return put.length;
     }
 
-    // Colliders (outer ring only; courtyards are reachable only through gates, which we don't model yet).
-    for (const b of buildings) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
-    ctx.stats.buildings = buildings.length;
-    ctx.stats.buildingsGuessedHeight = guessed;
-    ctx.stats.buildingsPitchedRoof = pitched;
-    ctx.stats.balconies = balconies;
-    ctx.stats.doorsteps = doorsteps.length / STACK;
-    ctx.stats.outbuildings = outbuildings;
-    ctx.stats.cottages = cottages;
-    ctx.stats.entrances = canopies.length / STACK;
-    ctx.stats.parapets = parapets;
-    ctx.stats.flatRoofsWithoutParapet = bare;
-    ctx.stats.roofPlant = plant;
-    ctx.buildings = { group, data: buildings };
-
     function triangulate(rs) {
       if (rs.length === 1 && isConvex(rs[0])) {
         const out = [];
@@ -776,16 +822,15 @@ const CANOPY_DIST = 500;
  * refilled when it has moved on. There are tens of thousands in the city; as geometry they would cost 100 ms of
  * loading. `build` draws one of them into a TileBuffer, from x = -1 to 1 along the wall and z outwards.
  */
-function addNearby(ctx, mat, name, stacks, dist, build) {
+function addNearby(ctx, mat, name, data, dist, build) {
   const { THREE, camera } = ctx;
   const t = new TileBuffer(64);
   t.setColor(new THREE.Color(1, 1, 1)); t.setFac(PLAIN, 0, 1, F_RAISED);
   build(t);
-  const data = new Float32Array(stacks);
   let cap = 0, mesh = null;
   const holder = new THREE.Group();
   holder.name = name;
-  const geometry = t.geometry(THREE), last = new THREE.Vector3(Infinity, 0, 0);
+  const geometry = toGeometry(THREE, t.arrays()), last = new THREE.Vector3(Infinity, 0, 0);
   function allocate(n) {
     if (mesh) { holder.remove(mesh); mesh.dispose(); }
     cap = Math.ceil(n * 1.5) + 256;
@@ -1027,7 +1072,7 @@ function lid(t, cx, cy, n, turn, r, y) {
   t.faces(start, tris);
 }
 
-/** Typed scratch arrays reused for every tile; geometry() copies out exactly what the tile used. */
+/** Typed scratch arrays reused for every tile; arrays() copies out exactly what the tile used. */
 class TileBuffer {
   constructor(cap = 65536) {
     this.cap = cap; this.icap = this.cap * 2; this.nv = this.ni = 0;
@@ -1067,18 +1112,26 @@ class TileBuffer {
       if (up >= 0) this.tri(i, k, l); else this.tri(i, l, k);
     }
   }
-  geometry(THREE) {
-    const g = new THREE.BufferGeometry(), n = this.nv;
-    const bytes = (a, T) => new T(a.buffer.slice(0, n * 4));
-    g.setAttribute('position', new THREE.BufferAttribute(this.pos.slice(0, n * 3), 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(bytes(this.nrm, Int8Array), 4, true));
-    g.setAttribute('color', new THREE.BufferAttribute(bytes(this.col, Uint8Array), 4, true));
-    g.setAttribute('aWall', new THREE.BufferAttribute(this.wall.slice(0, n * 4), 4));
-    g.setAttribute('aFac', new THREE.BufferAttribute(bytes(this.fac, Uint8Array), 4));
-    g.setIndex(new THREE.BufferAttribute(new (n > 65535 ? Uint32Array : Uint16Array)(this.idx.subarray(0, this.ni)), 1));
-    g.computeBoundingSphere();
-    return g;
+  arrays() {
+    const n = this.nv, bytes = (a, T) => new T(a.buffer.slice(0, n * 4));
+    return {
+      position: this.pos.slice(0, n * 3), normal: bytes(this.nrm, Int8Array), color: bytes(this.col, Uint8Array),
+      aWall: this.wall.slice(0, n * 4), aFac: bytes(this.fac, Uint8Array),
+      index: new (n > 65535 ? Uint32Array : Uint16Array)(this.idx.subarray(0, this.ni)),
+    };
   }
+}
+
+function toGeometry(THREE, { position, normal, color, aWall, aFac, index }) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(normal, 4, true));
+  g.setAttribute('color', new THREE.BufferAttribute(color, 4, true));
+  g.setAttribute('aWall', new THREE.BufferAttribute(aWall, 4));
+  g.setAttribute('aFac', new THREE.BufferAttribute(aFac, 4));
+  g.setIndex(new THREE.BufferAttribute(index, 1));
+  g.computeBoundingSphere();
+  return g;
 }
 
 // ---------------------------------------------------------------- facade shader
@@ -1118,6 +1171,8 @@ uniform float uNight;
 #ifdef SKY_IN_GLASS
 uniform samplerCube uSky;
 #endif
+vec2 fToSun = vec2(0.0); // along the wall towards the sun, per metre out; 0 in the distance or when the wall turns away
+float fRelief = 1.0;     // sunlight on the relief of the wall itself: joints in shade, ribs lit from one side
 float fGlint = 0.0;      // the sun mirrored in a pane
 vec3 fGlow = vec3(0.0); // lamplight from inside, set by facade()
 float fSun = 1.0;       // how much of the wall's sunlight gets here: 0 in the shade of a lintel, over 1 on a jamb that faces the sun
@@ -1143,6 +1198,12 @@ vec3 fBricks(vec3 c, vec2 p, vec2 size, float joint, vec2 px) {
   float fade = 1.0 - smoothstep(0.25, 0.7, px.y / size.y);
   float m = max(fLine(x, size.x, joint, px.x), fLine(p.y, size.y, joint, px.y));
   float tone = fHash(vec2(floor(x / size.x), row)) - 0.5;
+  if (fToSun != vec2(0.0) && px.y < 0.03) {
+    // Joints lie deeper than the face: the brick on the sunny side shades them.
+    vec2 q = vec2(x, p.y) + fToSun * joint * 0.6;
+    float open = max(fLine(q.x, size.x, joint, px.x), fLine(q.y, size.y, joint, px.y));
+    fRelief = 1.0 - 0.75 * m * (1.0 - open) * (1.0 - smoothstep(0.01, 0.03, px.y));
+  }
   return mix(c * (1.0 + tone * 0.22 * fade), c * 0.72 + 0.05, m * 0.6);
 }
 
@@ -1189,6 +1250,16 @@ vec3 fRoom(vec2 p, vec2 into, vec4 box, float id, bool office, float px, out flo
   if (dot(o, dir) < length(vec3(into, 1.0)) * z) lamp = fCov(miss - 0.17, px) * 1.8 + 0.12 / (1.0 + 60.0 * miss * miss);
   vec3 away = h - bulb;
   return c * 1.5 / (1.0 + 0.45 * dot(away, away));
+}
+
+// The houses across the street, as a pane sees them: 17 m away, each with its own height, paint and rows of windows.
+float fEaves(float x, float seed) { return 7.0 + 7.0 * fHash(vec2(floor(x / 19.0), seed * 53.0)); }
+vec3 fAcross(vec2 hit, float seed, float px) {
+  float own = fHash(vec2(floor(hit.x / 19.0), seed * 71.0));
+  vec3 paint = own < 0.3 ? vec3(0.5, 0.44, 0.33) : own < 0.55 ? vec3(0.42, 0.22, 0.15) : own < 0.8 ? vec3(0.56, 0.52, 0.45) : vec3(0.45, 0.4, 0.3);
+  vec2 q = abs(fract(hit / vec2(2.71, 3.3)) - 0.5) * vec2(2.71, 3.3) - vec2(0.55, 0.85);
+  float pane = clamp(0.5 - max(q.x, q.y) / px, 0.0, 1.0) * clamp(2.0 - px, 0.0, 1.0);
+  return hit.y < 0.0 ? vec3(0.4, 0.39, 0.37) : paint * (1.0 - 0.65 * pane) * (0.6 + 0.03 * min(hit.y, 12.0));
 }
 
 vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
@@ -1250,6 +1321,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float out_ = dot(sun, nrm);
       sunny = out_ > 0.02;
       if (sunny) toSun = clamp(vec2(dot(sun, right), dot(sun, up)) / out_, -6.0, 6.0);
+      fToSun = toSun * near;
     #endif
   }
 
@@ -1272,6 +1344,24 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
                    : fBricks(vec3(0.42, 0.4, 0.36), p, vec2(0.95, 0.45), 0.03, px);
   } else if (style == 2 && floors > 2.5 && v < g0) {
     c = fBricks(mix(c, vec3(0.45, 0.42, 0.37), 0.45), p, vec2(1.3, 0.5), 0.05, px);     // rusticated base
+  }
+
+  // Battens throw a thin shadow, corrugated sheet is bright on one flank and dark on the other.
+  if (sunny && px.x < 0.06) {
+    float crisp = 1.0 - smoothstep(0.02, 0.06, px.x);
+    if (style == 4 || style == 0 || (style == 1 && v > g0)) {
+      float gap = style == 1 ? 0.2 : 0.22;
+      fRelief = 1.0 - 0.6 * crisp * fLine(u + toSun.x * 0.022, gap, 0.035, px.x) * (1.0 - fLine(u, gap, 0.035, px.x));
+    } else if (style == 6) fRelief = 1.0 + 0.4 * crisp * sin(u * 20.944) * clamp(toSun.x, -1.2, 1.2);
+  }
+  if (near > 0.0 && style == 5) {
+    // Facade panels: open joints, no two quite the same shade, rain streaks from the edges down.
+    vec2 size = vec2(seed < 0.45 ? 3.2 : 2.7, fh), cell = floor(vec2(u, v) / size);
+    float run = fNoise(vec2(u * 5.0 + seed * 40.0, v * 0.12 + cell.y)), low = 1.0 - fract(v / fh);
+    float joint = max(fLine(u, size.x, 0.02, px.x), fLine(v, fh, 0.02, px.y));
+    float tone = (fHash(cell + seed * 90.0) - 0.5) * 0.09 - 0.16 * smoothstep(0.45, 0.8, run) * (1.0 - 0.7 * low) + (fNoise(p * 1.7) - 0.5) * 0.06;
+    if (px1 < 0.03) tone += (fNoise(p * 45.0) - 0.5) * 0.06 * (1.0 - smoothstep(0.008, 0.03, px1));
+    c *= (1.0 + near * tone) * (1.0 - 0.5 * near * joint);
   }
 
   // ---- wear: soot and washed-out streaks run down plaster, damp climbs from the ground, repairs never quite match
@@ -1298,6 +1388,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   // ---- windows
+  float opening = 0.0;
   float bay = style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
   float bays = floor(L / bay + 0.25);
   bool ground = v < g0;                         // v < 0 is the basement on a slope
@@ -1412,8 +1503,15 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float fres = pow(1.0 - clamp(abs(dot(viewDir, nrm)), 0.0, 1.0), 3.0);
       float curtain = id > 0.45 ? smoothstep(0.55, 0.62, abs(q.x) / half_.x) * 0.55 : id < 0.12 ? step(0.1, q.y) * 0.5 : 0.0;
       if (style == 5 || style == 6 || style == 7) curtain = 0.0;
+      // Offices let blinds down, some a little, a few all the way.
+      float pull = fract(id * 31.0 + seed * 7.0), blind = 0.0;
+      if (style == 5) {
+        blind = pull < 0.55 ? 0.0 : pull < 0.9 ? (pull - 0.5) * 1.6 : 0.97;
+        curtain = 0.8 * mix(fCov((1.0 - blind) * 2.0 * half_.y - half_.y - q.y, px1), blind, far);
+      }
       float grad = clamp(0.5 + q.y / half_.y * 0.5, 0.0, 1.0);
       vec3 cloth = vec3(0.5, 0.47, 0.41) * (near > 0.0 && curtain > 0.0 ? 0.85 + 0.3 * fNoise(vec2(q.x * 22.0, id * 9.0)) : 1.0);
+      if (style == 5) cloth = vec3(0.5, 0.5, 0.48) * (1.0 - 0.3 * near * fLine(q.y, 0.05, 0.015, px.y));
       vec3 indoors = vec3(0.35);
       float bulbs = 0.0;
       // By day a room is almost lost behind the reflection: Standard furnishes it only once lamps are lit.
@@ -1429,10 +1527,13 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float mirror = (style == 5 ? 0.3 : 0.13) + (style == 5 ? 0.7 : 0.87) * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 5.0);
       #ifdef SKY_IN_GLASS
         vec3 to = transformDirectionByInverseViewMatrix(back, viewMatrix);
-        to.y -= 0.12 * (1.0 - smoothstep(3.0, 16.0, v));
+        to.y = max(to.y, 0.12);
         vec3 mirrored = textureLod(uSky, to, 0.7 + 2.0 * far).rgb;
-        mirrored = mix(mirrored, vec3(dot(mirrored, vec3(0.3, 0.59, 0.11))), 0.3);      // window glass greys a deep blue sky
-        mirrored *= mix(vec3(0.55, 0.64, 0.74), vec3(1.0), smoothstep(0.02, 0.24, to.y)); // the houses opposite, in their own shade
+        float grey = dot(mirrored, vec3(0.3, 0.59, 0.11));
+        mirrored = mix(mirrored, vec3(grey), 0.3);      // window glass greys a deep blue sky
+        vec3 wUp = viewMatrix[1].xyz;
+        vec2 hit = vec2(u, v) + vec2(dot(back, cross(wUp, nrm)), dot(back, wUp)) * 17.0 / max(dot(back, nrm), 0.06);
+        mirrored = mix(fAcross(hit, seed, px1 * 2.0 + 0.1) * grey * 1.7, mirrored, smoothstep(-0.3, 0.3, hit.y - fEaves(hit.x, seed)));
       #else
         vec3 mirrored = vec3(0.1, 0.13, 0.16);
       #endif
@@ -1484,6 +1585,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     c *= 1.0 - 0.35 * sill * (door ? 0.0 : 1.0);
     c = mix(c, frameC, frame);
     c = mix(c, inside, open);
+    opening = max(open, frame);
     if (!door && style >= 1 && style <= 4 && near > 0.0) {
       float ledge = fCov(fBox(face + vec2(0.0, half_.y + frameW * 0.5 + 0.02), vec2(half_.x + frameW + 0.03, 0.035)), px1) * near;
       c = mix(c, vec3(0.33, 0.34, 0.34), ledge * 0.85); fSun = mix(fSun, 1.25, ledge);
@@ -1512,6 +1614,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float bw = L / max(bays, 1.0);
     float sillCut = doorBay < 0.0 || bays < 0.5 ? 0.0 : fCov(abs(u - (doorBay + 0.5) * bw) - (style == 6 ? 1.6 : 0.6), px.x) * step(0.0, v);
     c = mix(c, stone, fCov(v - 0.42, px.y) * (1.0 - sillCut));
+    if (v >= 0.0) fRelief = mix(fRelief, 1.0, fCov(v - 0.42, px.y));      // the plinth is smooth
     if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0) {
       // Cellar windows; the pavement hides the ones below it.
       vec2 q = vec2((fract(u / bw) - 0.5) * bw, v + 0.75);
@@ -1531,6 +1634,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     c = mix(c, tin * (0.72 + 0.4 * sqrt(max(0.0, 1.0 - bend * bend))), body);
     if (sunny) fSun = mix(fSun, clamp(bend * toSun.x + sqrt(max(0.0, 1.0 - bend * bend)), 0.0, 2.0), body);
   }
+  fSun *= mix(fRelief, 1.0, opening);
   // Grime and bounce-light falloff towards the pavement.
   return c * mix(0.8, 1.0, smoothstep(0.0, 3.5, v));
 }

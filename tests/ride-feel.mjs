@@ -252,7 +252,7 @@ try {
   check('street furniture rarely stops the bike', sum('stopped') < sum('rides') * 0.15, `${sum('stopped')} of ${sum('rides')} rides: ${Object.entries(posts).filter(([, r]) => r.stopped).map(([k, r]) => `${k} ${r.stopped}`).join(', ')}`);
   check('off-centre trunks are glanced off', m.trees.glancedPct > 85, `${m.trees.glancedPct}% ride on`);
   check('no trunks on the streets', m.trees.onRoad === 0, `${m.trees.onRoad} found`);
-  check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.08, `${shots.through} of ${shots.n} went through a building`);
+  check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
   check('landings turn calmly', shots.whip < 200, `at most ${shots.whip}° per second`);
   check('the rider is there while landing', shots.away === 0, `missing in ${shots.away} of ${shots.n}`);
   check('landing hands over without a jump', m.handover.metres < 0.5 && m.handover.degrees < 2, `${m.handover.metres} m, ${m.handover.degrees}°`);
