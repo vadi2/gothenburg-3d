@@ -3,7 +3,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { drawing, paceFrames, screenshot } from './lib/frames.mjs';
+import { drawing, drawOnce, paceFrames, screenshot } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -164,14 +164,9 @@ const overlaps = (page) => page.evaluate(() => {
  *  busy machine, and touches and questions to the page have to wait for it. */
 async function fullCity() {
   const { page, errors, W, H, stick: s, touch, play, state, shot, box } = await open('');
-  const picture = async (name) => {
-    await drawing(page, true);
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
-    await shot(name);
-    await drawing(page, false);
-  };
+  const picture = async (name) => { await drawOnce(page); await shot(name); };
   await drawing(page, false);
-  await play(0.2); await picture('fly');
+  await play(1.5); await picture('fly'); // by then the round map is filled in
   let clash = await overlaps(page); check('nothing overlaps (fly)', !clash, clash);
   await page.evaluate(() => window.__game.land(0, 0)); await play(0.5);
   const sprint = await box('#touch .sprint');
