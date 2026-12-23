@@ -21,7 +21,7 @@ export function edges(ring) {
 }
 
 export function facade(p, seed = 1) {
-  const lists = new Map();
+  const lists = new Map(), openings = [];
   let count = 0;
   const f = {
     tri(hex, a, b, c, dir) {
@@ -48,7 +48,8 @@ export function facade(p, seed = 1) {
       });
     },
 
-    /** One window (or door, with `glass` a plain colour) standing on a wall point; y = sill. */
+    /** One window (or door, with `glass` a plain colour) in a wall point; y = sill. Set back `depth` metres into the wall by
+     * `done()`, which cuts the hole; it stays flat on the surface where the facade has no wall of its own behind it. */
     window(x, z, nx, nz, y, w, h, o = {}) {
       const { frame = C.trim, fw = 0.16, out = 0.09, bars = [1, 2], arch = false, sill = 0, hood = 0, lit = 0.4, proud = 0 } = o;
       const glass = o.glass ?? (hash01(seed * 7919 + count) < lit ? LIT : UNLIT);
@@ -66,8 +67,12 @@ export function facade(p, seed = 1) {
         l.push([-hw - e, -e]);
         return l;
       };
-      const inn = line(0);
-      for (let i = 1; i + 1 < inn.length; i++) f.tri(glass, at(...inn[0], 0.02), at(...inn[i], 0.02), at(...inn[i + 1], 0.02), N);
+      const inn = line(0), sash = bars[0] && w > 0.7 ? line(-0.07) : null;
+      const depth = o.depth ?? (typeof o.glass === 'string' && !bars[0] ? 0.32 : 0.2);
+      // The hole is a little larger than the opening: its edge hides behind the frame.
+      openings.push({ x, y, z, nx, nz, depth, line: line(fw * 0.4), set: (g) => { // g = where the glass stands: 0.02 = flat
+      for (let i = 1; i + 1 < inn.length; i++) f.tri(glass, at(...inn[0], g), at(...inn[i], g), at(...inn[i + 1], g), N);
+      if (g < 0 && sash) sash.forEach((a, i) => { const k = (i + 1) % sash.length; f.quad(o.bar ?? frame, at(...a, g + 0.04), at(...sash[k], g + 0.04), at(...inn[k], g + 0.04), at(...inn[i], g + 0.04), N); });
       if (fw) {
         const ext = line(fw), n = inn.length;
         for (let i = 0; i < n; i++) {
@@ -75,13 +80,14 @@ export function facade(p, seed = 1) {
           const side = [nz * mu, mv, -nx * mu], back = side.map((q) => -q);
           f.quad(frame, at(...a, out), at(...b, out), at(...c, out), at(...d, out), N);
           f.quad(frame, at(...c, 0), at(...d, 0), at(...d, out), at(...c, out), side);
-          f.quad(frame, at(...a, 0), at(...b, 0), at(...b, out), at(...a, out), back);
+          f.quad(frame, at(...a, Math.min(g, 0)), at(...b, Math.min(g, 0)), at(...b, out), at(...a, out), back);
         }
       }
-      const bar = (u0, u1, v0, v1) => f.quad(o.bar ?? frame, at(u0, v0, 0.05), at(u1, v0, 0.05), at(u1, v1, 0.05), at(u0, v1, 0.05), N);
+      const bar = (u0, u1, v0, v1) => f.quad(o.bar ?? frame, at(u0, v0, g + 0.03), at(u1, v0, g + 0.03), at(u1, v1, g + 0.03), at(u0, v1, g + 0.03), N);
       const rise = o.point ? spring : arch ? h - (arch === true ? hw : arch) : h;
       for (let i = 1; i <= bars[0]; i++) { const u = -hw + (w * i) / (bars[0] + 1); bar(u - 0.035, u + 0.035, 0, o.point ? spring + Math.sqrt(w * w - (Math.abs(u) + hw) ** 2) : arch ? rise + (h - rise) * Math.sqrt(1 - (u / hw) ** 2) : h); }
       for (let i = 1; i <= bars[1]; i++) { const v = (rise * i) / (bars[1] + (arch || o.point ? 0 : 1)); bar(-hw, hw, v - 0.03, v + 0.03); }
+      } });
       if (sill) f.block(x, z, nx, nz, w + 2 * fw + 0.2, y - fw - 0.12, y - fw, sill, frame);
       if (hood) f.block(x, z, nx, nz, w + 2 * fw + 0.3, y + h + fw + 0.1, y + h + fw + 0.28, hood, frame);
       if (o.pediment) {
@@ -123,7 +129,8 @@ export function facade(p, seed = 1) {
       const R0 = P(u0 + e, y1, m), R1 = P(u1 - e, y1, m);
       f.quad(hex, P(u0, y0, v0), P(u1, y0, v0), R1, R0, up); f.quad(hex, P(u0, y0, v1), P(u1, y0, v1), R1, R0, up);
       if (e) { f.tri(hex, P(u0, y0, v0), P(u0, y0, v1), R0, up); f.tri(hex, P(u1, y0, v0), P(u1, y0, v1), R1, up); }
-      if (over) f.quad(C.trim, P(u0, y0, v0), P(u1, y0, v0), P(u1, y0, v1), P(u0, y0, v1), down);
+      if (over && e) f.quad(C.trim, P(u0, y0, v0), P(u1, y0, v0), P(u1, y0, v1), P(u0, y0, v1), down);
+      else if (over) for (const [a, b] of [[v0, v0 + over], [v1 - over, v1]]) f.quad(C.trim, P(u0, y0, a), P(u1, y0, a), P(u1, y0, b), P(u0, y0, b), down); // only the eaves: the gable ends are open
       if (!e) for (const [u, s] of [[u0 + over, -1], [u1 - over, 1]]) {
         const slope = (y1 - y0) / (m - v0), y = y0 + over * slope - 0.05;
         f.tri(wall ?? hex, P(u, y, v0 + over), P(u, y, v1 - over), P(u, y1 - 0.05, m), X ? [s, 0, 0] : [0, 0, s]);
@@ -220,7 +227,87 @@ export function facade(p, seed = 1) {
       const hand = (a, l, w) => { const s = Math.sin(a), c = Math.cos(a), P = (u, v) => [x + nz * u + nx * 0.16, y + v, z - nx * u + nz * 0.16]; f.quad(C.dark, P(-c * w, s * w), P(c * w, -s * w), P(s * l + c * w * 0.5, c * l - s * w * 0.5), P(s * l - c * w * 0.5, c * l + s * w * 0.5), [nx, 0, nz]); };
       hand(5.25, r * 0.55, r * 0.07); hand(1.05, r * 0.85, r * 0.05);
     },
-    done() { for (const [hex, l] of lists) p.tris(l, hex); lists.clear(); },
+    done() {
+      recess(lists, openings);
+      openings.length = 0;
+      for (const [hex, l] of lists) p.tris(l, hex);
+      lists.clear();
+    },
   };
   return f;
+}
+
+const area = (q) => { let a = 0; for (let i = 0; i < q.length; i++) { const v = q[i], w = q[(i + 1) % q.length]; a += v[0] * w[1] - w[0] * v[1]; } return a / 2; };
+/** Split convex polygon `q` by the line a -> b: [left of it, right of it]. */
+function split(q, a, b) {
+  const L = [], R = [], side = (v) => (b[0] - a[0]) * (v[1] - a[1]) - (b[1] - a[1]) * (v[0] - a[0]);
+  q.forEach((v, i) => {
+    const w = q[(i + 1) % q.length], s = side(v), t = side(w);
+    if (s >= 0) L.push(v);
+    if (s <= 0) R.push(v);
+    if (s * t < 0) { const k = s / (s - t), m = [v[0] + (w[0] - v[0]) * k, v[1] + (w[1] - v[1]) * k]; L.push(m); R.push(m); }
+  });
+  return [L, R];
+}
+
+/** A polygon with its bounds, which rule out most walls cheaply. */
+const boxed = (pts) => {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return { pts, x0, x1, y0, y1 };
+};
+
+/** Cut the openings out of the upright triangles in `lists` and set each window back into its hole. */
+function recess(lists, openings) {
+  const walls = [];
+  for (const [hex, l] of lists) {
+    const keep = [];
+    for (let i = 0; i < l.length; i += 9) {
+      const ux = l[i + 3] - l[i], uy = l[i + 4] - l[i + 1], uz = l[i + 5] - l[i + 2], vx = l[i + 6] - l[i], vy = l[i + 7] - l[i + 1], vz = l[i + 8] - l[i + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, len = Math.hypot(nx, ny, nz);
+      if (len < 0.3 || Math.abs(ny) > len * 1e-3) { for (let k = i; k < i + 9; k++) keep.push(l[k]); continue; } // too small to hold a window, or not upright
+      const X = nx / len, Z = nz / len, q = [];
+      for (let k = i; k < i + 9; k += 3) q.push([l[k] * Z - l[k + 2] * X, l[k + 1]]); // (along the wall, height)
+      walls.push({ hex, X, Z, d: l[i] * X + l[i + 2] * Z, polys: [boxed(q)] });
+    }
+    lists.set(hex, keep);
+  }
+  for (const o of openings) {
+    const d = o.x * o.nx + o.z * o.nz, u = o.x * o.nz - o.z * o.nx, hole = o.line.map(([a, b]) => [a + u, b + o.y]), n = hole.length;
+    const lo = Math.min(...hole.map((v) => v[0])), hi = Math.max(...hole.map((v) => v[0])), bot = Math.min(...hole.map((v) => v[1])), top = Math.max(...hole.map((v) => v[1]));
+    const order = [0, n - 2, n - 1, ...Array.from({ length: n - 3 }, (_, i) => i + 1)]; // sides first: whole columns of wall stay in one piece
+    const cuts = [];
+    const cover = new Map(); // area found per wall plane, in centimetres behind the surface
+    for (const w of walls) {
+      if (w.X * o.nx + w.Z * o.nz < 0.99999 || w.d > d + 0.015 || w.d < d - o.depth - 0.05) continue; // also what stands just behind the surface
+      let hit = false;
+      const polys = [];
+      for (const q of w.polys) {
+        if (q.x0 >= hi || q.x1 <= lo || q.y0 >= top || q.y1 <= bot) { polys.push(q); continue; }
+        let rest = q.pts;
+        const bits = [];
+        for (const i of order) {
+          const [L, R] = split(rest, hole[i], hole[(i + 1) % n]);
+          if (R.length > 2 && area(R) > 1e-5) bits.push(boxed(R));
+          rest = L;
+          if (rest.length < 3 || area(rest) < 1e-5) { rest = null; break; }
+        }
+        if (!rest) { polys.push(q); continue; }
+        hit = true;
+        const back = Math.round((d - w.d) * 100);
+        cover.set(back, (cover.get(back) ?? 0) + area(rest));
+        polys.push(...bits);
+      }
+      if (hit) cuts.push([w, polys]);
+    }
+    const need = area(hole) * 0.985;
+    let whole = false;
+    for (const [back, a] of cover) if (back <= 10 && a > need) whole = true;
+    if (whole) for (const [w, polys] of cuts) w.polys = polys;
+    o.set(whole ? -o.depth : 0.02);
+  }
+  for (const { hex, X, Z, d, polys } of walls) {
+    const l = lists.get(hex), put = ([u, y]) => l.push(X * d + Z * u, y, Z * d - X * u);
+    for (const { pts: q } of polys) for (let i = 1; i + 1 < q.length; i++) { put(q[0]); put(q[i]); put(q[i + 1]); }
+  }
 }
