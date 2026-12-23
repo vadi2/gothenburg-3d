@@ -84,6 +84,9 @@ export default {
   order: 21, // after the streets
   async init(ctx) {
     const { byBuilding } = await loadPassages(ctx);
+    // A landmark that stands in for a house has no gateway unless one was cut out of it (landmarks/gateways.js).
+    const standing = new Set((await ctx.load('buildings')).buildings);
+    for (const b of byBuilding.keys()) if (!standing.has(b) && !b.carved) byBuilding.delete(b);
     const holes = new Map();
     ctx.addPassRule((x, z, c) => {
       if (c.kind !== 'building' || !c.data) return false;
@@ -287,7 +290,7 @@ function toWall(x, z, fx, fz, max, rings) {
 /** Height of the opening in a building of height h: always some wall left above it. */
 export const passageHeight = (want, h) => Math.max(2.2, Math.min(want, h - 0.4));
 
-function resample(p, step) {
+export function resample(p, step) {
   const out = [[p[0], p[1]]];
   for (let i = 0; i + 3 < p.length; i += 2) {
     const L = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.max(1, Math.ceil(L / step));

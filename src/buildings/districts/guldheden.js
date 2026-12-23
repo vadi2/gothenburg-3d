@@ -3,7 +3,7 @@
 import { LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const WHITE = ['#e4e3de'], GREY = ['#8f948f'];
+const WHITE = ['#e4e3de'];
 
 export const LOOKS = {
   // Doktor Linds gata: four slabs in red sheet on a rock, a strip of windows up the end walls, balconies of raw concrete.
@@ -27,8 +27,10 @@ export const LOOKS = {
   friesRow: { style: LAMELLA, walls: ['#98695a'], roof: 'gabled', sheet: '#4b5157', balcony: { cols: ['#dad6cb'], every: 3, long: 1 } },
   friesLow: { style: MODERN, walls: ['#a9aca8'], seed: 60, roof: 'flat', cap: '#59616a' },
   forum: { style: MODERN, walls: ['#c9c3b6'], seed: 140, roof: 'flat', cap: '#59616a' },
-  // Syster Ainas and Doktor Liborius gata: two thin volumes pushed past each other, pale render, dark balconies.
-  liborius: { style: LAMELLA, walls: ['#d8d3c6', '#d2ccbd'], roof: 'flat', cap: '#9a9c9a', board: 0.25, balcony: { cols: GREY, every: 3, min: 9 } },
+  // Syster Ainas and Doktor Liborius gata: two thin volumes pushed past each other, highest where they meet; pale render, no
+  // eaves, one row of windows up the end walls, glass from top to bottom at the stairs between them, dark balconies.
+  liborius: { style: LAMELLA, walls: ['#d8d3c6'], roof: 'gabled', pitch: 0.18, sheet: '#8d9193', gable: '#d8d3c6', strip: { from: 0.5, to: 1, col: '#d8d3c6' }, trim: 1,
+    stairs: { from: 0, to: 1, under: 4.5, col: '#6d7375', seed: 20 }, balcony: { cols: ['#4c4f50'], every: 3, min: 12 } },
   redRow: { style: LAMELLA, walls: ['#875c50'], brick: 1, roof: 'hipped' },
   yellowRow: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'gabled' },
   westring: { style: LAMELLA, walls: ['#6e4a42'], brick: 1, roof: 'gabled', balcony: { cols: WHITE, every: 3, min: 20 } },
