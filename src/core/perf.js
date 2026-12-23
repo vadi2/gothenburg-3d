@@ -185,30 +185,52 @@ function tileGeometry(mesh) {
   const g = mesh.geometry, pos = g.attributes.position;
   if (!pos?.isBufferAttribute || pos.isInterleavedBufferAttribute || pos.count < MIN_VERTS) return null;
   if (!mesh.frustumCulled || Array.isArray(mesh.material) || g.isInstancedBufferGeometry || Object.keys(g.morphAttributes).length) return null;
-  if (g.drawRange.start !== 0 || g.drawRange.count !== Infinity) return null;
-  if (!g.boundingSphere) g.computeBoundingSphere();
-  if (!(g.boundingSphere.radius > MIN_SPREAD)) return null;
-
+  if (g.drawRange.start !== 0 || g.drawRange.count !== Infinity || !usesFog(mesh)) return null;
   const p = pos.array, stride = pos.itemSize, idx = g.index?.array;
-  const at = idx ? (i) => idx[i] : (i) => i;
+  // Two corners further apart than its diameter prove that the sphere is too big, and are quickly found.
+  const wide = () => {
+    for (let i = stride, n = pos.count * stride; i < n; i += stride) if ((p[i] - p[0]) ** 2 + (p[i + 2] - p[2]) ** 2 > (2 * MIN_SPREAD) ** 2) return true;
+    return false;
+  };
+  if (g.boundingSphere || !wide()) {
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    if (!(g.boundingSphere.radius > MIN_SPREAD)) return null;
+  }
+
   const tris = Math.floor((idx ? idx.length : pos.count) / 3);
-  const tiles = [];
-  for (const list of bucket(tris, (t) => p[at(3 * t) * stride], (t) => p[at(3 * t) * stride + 2], GROUND_TILE)) {
-    const index = new Uint32Array(list.length * 3);
-    const box = new THREE.Box3(), v = new THREE.Vector3();
-    for (let i = 0, k = 0; i < list.length; i++) for (let c = 0; c < 3; c++) {
-      const vi = at(3 * list[i] + c);
-      index[k++] = vi;
-      box.expandByPoint(v.fromArray(p, vi * stride));
+  // Number the tiles in order of appearance and count their triangles, then fill all of them in one go.
+  const tileOf = new Uint16Array(tris), numbers = new Map(), counts = [];
+  for (let t = 0, lastX = NaN, lastZ = NaN, n = 0; t < tris; t++) {
+    const v = (idx ? idx[3 * t] : 3 * t) * stride, x = Math.floor(p[v] / GROUND_TILE), z = Math.floor(p[v + 2] / GROUND_TILE);
+    if (x !== lastX || z !== lastZ) { // mostly the same tile as the triangle before
+      const key = x * 100003 + z;
+      n = numbers.get(key);
+      if (n === undefined) { numbers.set(key, (n = counts.length)); counts.push(0); }
+      lastX = x; lastZ = z;
     }
+    tileOf[t] = n;
+    counts[n]++;
+  }
+  const index = counts.map((c) => new Uint32Array(c * 3)), used = new Uint32Array(counts.length);
+  const lo = new Float32Array(counts.length * 3).fill(Infinity), hi = new Float32Array(counts.length * 3).fill(-Infinity);
+  for (let t = 0; t < tris; t++) {
+    const n = tileOf[t], out = index[n], b = 3 * n;
+    for (let c = 0; c < 3; c++) {
+      const vi = idx ? idx[3 * t + c] : 3 * t + c, v = vi * stride, x = p[v], y = p[v + 1], z = p[v + 2];
+      out[used[n]++] = vi;
+      if (x < lo[b]) lo[b] = x; if (x > hi[b]) hi[b] = x;
+      if (y < lo[b + 1]) lo[b + 1] = y; if (y > hi[b + 1]) hi[b + 1] = y;
+      if (z < lo[b + 2]) lo[b + 2] = z; if (z > hi[b + 2]) hi[b + 2] = z;
+    }
+  }
+  const tiles = index.map((list, n) => {
     const tg = new THREE.BufferGeometry();
     for (const name in g.attributes) tg.setAttribute(name, g.attributes[name]);
-    tg.setIndex(new THREE.BufferAttribute(index, 1));
-    tg.boundingBox = box;
-    tg.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
-    tiles.push({ object: new THREE.Mesh(tg, mesh.material), sphere: tg.boundingSphere, maxDist: Infinity });
-  }
-  if (!usesFog(mesh)) return null;
+    tg.setIndex(new THREE.BufferAttribute(list, 1));
+    tg.boundingBox = new THREE.Box3(new THREE.Vector3().fromArray(lo, 3 * n), new THREE.Vector3().fromArray(hi, 3 * n));
+    tg.boundingSphere = tg.boundingBox.getBoundingSphere(new THREE.Sphere());
+    return { object: new THREE.Mesh(tg, mesh.material), sphere: tg.boundingSphere, maxDist: Infinity };
+  });
   return { mesh, tiles, same: () => mesh.geometry === g };
 }
 
