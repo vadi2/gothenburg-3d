@@ -1,0 +1,335 @@
+// Where highways go underground: how the road sinks into a cutting towards a tunnel mouth, and how deep it lies there.
+// Works on the roads layer alone, without three.js or ctx.
+import { flatToXZArray } from './geo.js';
+import { roadWidth } from './road-width.js';
+import { Grid } from './spatial.js';
+
+const DEPTH = 5.6;        // m below the ground at the mouth: lorries need 4.7, the roof and the soil the rest
+const RAMP = 120, STEEP = 62; // m a cutting is long, if nothing crosses it; with less room than STEEP it would be too steep
+const COVER = 45;         // m a mouth may move out to pass below streets that cross right in front of it
+const TUBE = 60;          // m of the tunnel itself that is drawn; its far end is black
+const STEP = 4;           // m between samples
+const SHOULDER = 0.6;     // m between the asphalt and the wall
+
+const HIGHWAY = new Set(['motorway', 'trunk']);
+const isHigh = (s) => s.t === 'road' && HIGHWAY.has(s.c);
+const key = (p, i) => p[i] * 1e6 + p[i + 1];
+const smooth = (t) => t * t * (3 - 2 * t);
+/** Depth at a share t of the way up from the mouth: 0 = mouth, 1 = level ground. Mostly an even slope, rounded at both ends. */
+const depthAt = (t) => (t <= 0 ? DEPTH : t >= 1 ? 0 : DEPTH * (1 - (0.45 * t + 0.55 * smooth(t))));
+
+/**
+ * Cuts the highways of `segments` in place where they sink: the parts get sunk: 1 (and br: 1, so that nothing meant for
+ * streets on the ground is put there), those inside the tunnel tube: 1. ground(x, z): height. stop(s): roads that may not sink. wet(x, z): water.
+ * Returns { runs, at(x, z, tube), on(s, x, z) }. runs: [{ s, hw, pts: [{ x, z, nx, nz: to the left, hw: middle to wall, base: ground, y: road, d: m from
+ * the mouth, below 0 inside, end: a tunnel is cut off here }] }]. at() gives the lowest road over (x, z) as { y, d, run, x, z: on its middle, off: m from there, ... } or null.
+ */
+export function findTrenches(segments, { ground, stop = () => false, wet = () => false }) {
+  const nodes = new Map();
+  for (const s of segments) if (isHigh(s)) for (const i of [0, s.p.length - 2]) {
+    const k = key(s.p, i);
+    if (!nodes.has(k)) nodes.set(k, []);
+    nodes.get(k).push({ s, first: i === 0 });
+  }
+  const other = (e) => key(e.s.p, e.first ? e.s.p.length - 2 : 0);
+  const mouths = [...nodes.values()].filter((l) => l.some((e) => e.s.tu) && l.some((e) => !e.s.tu));
+  if (!mouths.length) return { runs: [], at: () => null, on: () => undefined, mouths: 0, skipped: 0 };
+
+  const crossing = crossings(segments);
+  const sinks = new Map(), tubes = new Map(); // s -> [{ first, from: m from the mouth at that end, room }]
+  let skipped = 0;
+  for (const mouth of mouths) {
+    // Every road that leads out of it, with its distance.
+    const out = [], seen = new Set(), todo = mouth.filter((e) => !e.s.tu).map((e) => [e, 0]);
+    while (todo.length) {
+      const [e, from] = todo.shift();
+      if (seen.has(e.s) || from > RAMP + COVER) continue;
+      seen.add(e.s);
+      const len = length(e.s);
+      out.push({ ...e, from, len });
+      for (const n of nodes.get(other(e))) if (n.s !== e.s && !n.s.tu) todo.push([n, from + len]);
+    }
+    const hits = [];
+    for (const { s, first, from, len } of out) {
+      if (stop(s)) hits.push(from);
+      walk(s, first, (x, z, nx, nz, d) => { if (wet(x + nx * roadWidth(s) / 2, z + nz * roadWidth(s) / 2) || wet(x - nx * roadWidth(s) / 2, z - nz * roadWidth(s) / 2)) hits.push(from + d); });
+      for (const d of crossing(s, seen)) hits.push(from + (first ? d : len - d));
+    }
+    hits.sort((a, b) => a - b);
+    // The first place far enough from the next thing that crosses. Only a single road can be covered for a stretch.
+    let at = 0, room = 0;
+    for (let i = -1; i < hits.length; i++) {
+      at = i < 0 ? 0 : hits[i] + 7;
+      room = Math.min(RAMP, (hits[i + 1] ?? Infinity) - at - 5);
+      if (room >= STEEP) break;
+    }
+    const reach = Math.max(...out.map((e) => e.from + e.len));
+    if (room < STEEP || at > COVER || reach - at < STEEP || (at > 0 && out.some((e) => e.from > 0 && e.from < at + 1))) { skipped++; continue; }
+    room = Math.min(room, reach - at);
+    for (const { s, first, from } of out) if (from < at + room) {
+      if (!sinks.has(s)) sinks.set(s, []);
+      sinks.get(s).push({ first, from: from - at, room });
+    }
+    // Into the tunnel. A short one is entered from both ends and meets in the middle.
+    const down = new Set(), inside = mouth.filter((e) => e.s.tu).map((e) => [e, at]);
+    while (inside.length) {
+      const [e, from] = inside.shift();
+      if (down.has(e.s) || from > TUBE - 1) continue;
+      down.add(e.s);
+      if (!tubes.has(e.s)) tubes.set(e.s, []);
+      tubes.get(e.s).push({ first: e.first, from, room: TUBE });
+      for (const n of nodes.get(other(e))) if (n.s !== e.s && n.s.tu) inside.push([n, from + length(e.s)]);
+    }
+  }
+
+  // ---------- Cut the roads and sample them.
+  const runs = [];
+  const lay = (s, from, marks, at) => {
+    const len = length(s), near = (m, f) => f.from + (f.first ? m : len - m);
+    // Sunk from the start, up to its end, or both with level ground (or a tunnel that is not drawn) in between.
+    const a = from.filter((f) => f.first).map((f) => f.room - f.from), b = from.filter((f) => !f.first).map((f) => f.room - f.from);
+    const lo = a.length ? Math.min(len, Math.max(...a)) : 0, hi = b.length ? Math.max(0, len - Math.max(...b)) : len;
+    const whole = lo >= hi - 1 || lo > len - 1 || hi < 1;
+    const spans = whole ? [[0, len, true]] : [[0, lo, true], [lo, hi, false], [hi, len, true]].filter(([p, q]) => q - p > 0.5);
+    cut(segments, s, spans, len).forEach((part, i) => {
+      if (!spans[i][2]) return;
+      Object.assign(part, marks);
+      if (marks.br) delete part.lv;
+      runs.push(sample(part, (m) => at(Math.min(...from.map((f) => near(spans[i][0] + m, f))), Math.min(...from.map((f) => near(spans[i][0] + m, f) / f.room)))));
+    });
+  };
+  for (const [s, from] of sinks) lay(s, from, { br: 1, sunk: 1 }, (d, share) => ({ d, depth: depthAt(share) }));
+  for (const [s, from] of tubes) lay(s, from, { sunk: 1, tube: 1 }, (d) => ({ d: -d, depth: DEPTH })); // still tu: only cars know their way in
+
+  function sample(s, at) {
+    const pts = [], p = flatToXZArray(s.p), hw = roadWidth(s) / 2 + SHOULDER;
+    let m = 0;
+    for (let i = 0; i + 1 < p.length; i += 2) {
+      const l = i + 3 < p.length ? Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) : 0, n = Math.max(1, Math.ceil(l / STEP));
+      for (let k = 0; k < (l ? n : i ? 1 : 0); k++) {
+        const t = k / n, x = p[i] + (l ? (p[i + 2] - p[i]) * t : 0), z = p[i + 1] + (l ? (p[i + 3] - p[i + 1]) * t : 0), base = ground(x, z), { d, depth } = at(m + l * t);
+        pts.push({ x, z, hw, base, depth, y: base - depth, d, nx: 0, nz: 0 });
+      }
+      m += l;
+    }
+    // A stub of a few centimetres points anywhere, as places are rounded to a decimetre.
+    for (let i = pts.length - 2; i > 0; i--) if (Math.min(Math.hypot(pts[i].x - pts[i + 1].x, pts[i].z - pts[i + 1].z), Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z)) < 0.5) pts.splice(i, 1);
+    // A sample right at every portal, so that the ground opens up to it and no further.
+    for (let i = pts.length - 1; i > 0; i--) {
+      const a = pts[i - 1], b = pts[i];
+      if (a.d * b.d >= 0) continue;
+      const t = a.d / (a.d - b.d), l = Math.hypot(b.x - a.x, b.z - a.z), mix = (k) => a[k] + (b[k] - a[k]) * t;
+      if (l * t < 0.5) a.d = 0;
+      else if (l * (1 - t) < 0.5) b.d = 0;
+      else pts.splice(i, 0, { ...a, x: mix('x'), z: mix('z'), base: mix('base'), depth: mix('depth'), y: mix('y'), d: 0 });
+    }
+    pts.forEach((q, i) => {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+      q.nx = (b.z - a.z) / l; q.nz = -(b.x - a.x) / l;
+    });
+    return { s, hw, pts, tube: !!s.tube };
+  }
+
+  // ---------- Where one piece goes on as another, walls and surfaces meet: the same direction and width on both sides.
+  const joints = new Map();
+  for (const r of runs) for (const first of [true, false]) {
+    const k = key(r.s.p, first ? 0 : r.s.p.length - 2), q = r.pts[first ? 0 : r.pts.length - 1];
+    if (!joints.has(k)) joints.set(k, []);
+    joints.get(k).push({ q, r, out: first ? 1 : -1 }); // out: which way the road leads from the joint
+  }
+  for (const l of joints.values()) for (const a of l) {
+    const b = l.filter((o) => o !== a).sort((o, p) => (o.q.nx * o.out - p.q.nx * p.out) * a.q.nx * a.out + (o.q.nz * o.out - p.q.nz * p.out) * a.q.nz * a.out)[0];
+    if (!b || (a.q.nx * b.q.nx + a.q.nz * b.q.nz) * a.out * b.out > -0.8) continue;
+    const same = a.out * b.out < 0 ? 1 : -1;
+    const nx = a.q.nx + (b.was ?? b.q).nx * same, nz = a.q.nz + (b.was ?? b.q).nz * same, n = Math.hypot(nx, nz);
+    a.was = { nx: a.q.nx, nz: a.q.nz };
+    a.next = { nx: nx / n, nz: nz / n, hw: Math.max(a.r.hw, b.r.hw) };
+  }
+  for (const l of joints.values()) for (const { q, r, next } of l) { if (next) Object.assign(q, next); else if (r.tube && l.length === 1) q.end = true; }
+
+  // ---------- Which road is at a place?
+  const grid = new Grid(20);
+  for (const run of runs) for (let i = 0; i + 1 < run.pts.length; i++) {
+    const a = run.pts[i], b = run.pts[i + 1], m = Math.max(a.hw, b.hw) + 1;
+    grid.insert({ a, b, run }, Math.min(a.x, b.x) - m, Math.min(a.z, b.z) - m, Math.max(a.x, b.x) + m, Math.max(a.z, b.z) + m);
+  }
+  const on = ({ a, b }, x, z) => {
+    const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+    return { x: a.x + t * dx, z: a.z + t * dz, nx: a.nx, nz: a.nz, off: Math.hypot(x - a.x - t * dx, z - a.z - t * dz), hw: a.hw + (b.hw - a.hw) * t, y: a.y + (b.y - a.y) * t, base: a.base + (b.base - a.base) * t, d: a.d + (b.d - a.d) * t };
+  };
+  return {
+    runs, mouths: mouths.length, skipped,
+    at(x, z, tube = false, but = null, wider = 0) {
+      let best = null, lid = Infinity; // how close to the middle of a covered stretch
+      for (const e of grid.at(x, z)) {
+        if (e.run === but) continue;
+        const q = on(e, x, z);
+        if (q.off > q.hw + wider) continue;
+        if (q.d < 0 && !tube) { lid = Math.min(lid, q.off); continue; }
+        if (!best || q.off - q.hw < best.off - best.hw) best = Object.assign(q, { run: e.run });
+      }
+      return best && lid < best.off ? null : best; // just behind a portal there is ground
+    },
+    on(s, x, z) {
+      let best = null;
+      for (const e of grid.at(x, z)) if (e.run.s === s) { const q = on(e, x, z); if (!best || q.off < best.off) best = q; }
+      return best?.y;
+    },
+  };
+}
+
+/** Finds how far along a road the streets, paths and tracks on the ground cross it. */
+function crossings(segments) {
+  const grid = new Grid(50);
+  for (const s of segments) {
+    if (s.tu || (s.t !== 'road' && s.t !== 'rail') || (s.t === 'rail' && s.lv < 0) || (s.br && !(s.lv < 1))) continue;
+    const p = flatToXZArray(s.p);
+    for (let i = 0; i + 3 < p.length; i += 2) grid.insert([s, p[i], p[i + 1], p[i + 2], p[i + 3]], Math.min(p[i], p[i + 2]), Math.min(p[i + 1], p[i + 3]), Math.max(p[i], p[i + 2]), Math.max(p[i + 1], p[i + 3]));
+  }
+  return (s, own) => {
+    const p = flatToXZArray(s.p), found = [];
+    let m = 0;
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const [ax, az, bx, bz] = p.subarray(i, i + 4), l = Math.hypot(bx - ax, bz - az), r = l / 2 + 1;
+      for (const [o, cx, cz, dx, dz] of new Set(grid.near((ax + bx) / 2, (az + bz) / 2, r))) {
+        if (own.has(o)) continue;
+        const det = (bx - ax) * (dz - cz) - (bz - az) * (dx - cx);
+        if (Math.abs(det) < 1e-9) continue;
+        const t = ((cx - ax) * (dz - cz) - (cz - az) * (dx - cx)) / det, u = ((cx - ax) * (bz - az) - (cz - az) * (bx - ax)) / det;
+        // Another highway that only starts or ends here is a ramp of ours.
+        if (t >= 0 && t <= 1 && u >= 0 && u <= 1 && !(isHigh(o) && (u < 0.001 || u > 0.999))) found.push(m + t * l);
+      }
+      m += l;
+    }
+    return found;
+  };
+}
+
+function length(s) {
+  let l = 0;
+  for (let i = 2; i < s.p.length; i += 2) l += Math.hypot(s.p[i] - s.p[i - 2], s.p[i + 1] - s.p[i - 1]) / 10;
+  return l;
+}
+
+/** Calls fn(x, z, nx, nz, m) every few metres along s, m from its first or its last point. */
+function walk(s, first, fn) {
+  const p = flatToXZArray(s.p), len = length(s);
+  let m = 0;
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz) || 1e-6, n = Math.ceil(l / STEP);
+    for (let k = 0; k < n; k++) fn(p[i] + dx * k / n, p[i + 1] + dz * k / n, dz / l, -dx / l, first ? m + l * k / n : len - m - l * k / n);
+    m += l;
+  }
+}
+
+/** Cuts s at the ends of `spans` ([from, to] in m): it becomes the first part, the others are appended to segments. Returns all. */
+function cut(segments, s, spans, len) {
+  if (spans.length === 1) return [s];
+  const { p } = s, whole = { ...s }, parts = spans.map(() => []);
+  let m = 0, k = 0;
+  parts[0].push(p[0], p[1]);
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 10;
+    while (k < spans.length - 1 && spans[k][1] <= m + l + 1e-6 && spans[k][1] < len) {
+      const t = l ? (spans[k][1] - m) / l : 0, x = Math.round(p[i] + (p[i + 2] - p[i]) * t), y = Math.round(p[i + 1] + (p[i + 3] - p[i + 1]) * t);
+      add(parts[k], x, y); add(parts[++k], x, y);
+    }
+    add(parts[k], p[i + 2], p[i + 3]);
+    m += l;
+  }
+  return parts.map((q, i) => {
+    const part = i ? { ...whole } : s;
+    part.p = q;
+    if (whole.e) part.e = (i ? 0 : whole.e & 1) | (i < parts.length - 1 ? 0 : whole.e & 2);
+    if (i) segments.push(part);
+    return part;
+  });
+}
+const add = (q, x, y) => { if (q[q.length - 2] !== x || q[q.length - 1] !== y) q.push(x, y); };
+
+/**
+ * Cuts holes into a ground mesh. quads: convex, as [x, z, x, z, x, z, x, z]. attrs: [{ array, size }], the first of them the positions.
+ * lists: lists of corner numbers, three per triangle. Returns { attrs, lists } with the new corners at the end of the arrays, or null where nothing is hit.
+ */
+export function cutHoles(quads, attrs, lists) {
+  const cell = 40, grid = new Grid(cell), pos = attrs[0].array, count = pos.length / 3;
+  let X0 = Infinity, Z0 = Infinity, X1 = -Infinity, Z1 = -Infinity;
+  for (const q of quads) {
+    let area = 0;
+    for (let i = 0; i < 8; i += 2) area += q[i] * q[(i + 3) % 8] - q[(i + 2) % 8] * q[i + 1];
+    const c = area < 0 ? [q[6], q[7], q[4], q[5], q[2], q[3], q[0], q[1]] : q;
+    const xs = [c[0], c[2], c[4], c[6]], zs = [c[1], c[3], c[5], c[7]], box = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+    grid.insert({ c, box }, ...box);
+    X0 = Math.min(X0, box[0]); Z0 = Math.min(Z0, box[1]); X1 = Math.max(X1, box[2]); Z1 = Math.max(Z1, box[3]);
+  }
+  const width = attrs.reduce((n, a) => n + a.size, 0), extra = [];
+  const corner = (i) => { const v = []; for (const { array, size } of attrs) for (let k = 0; k < size; k++) v.push(array[i * size + k]); return v; };
+  let hit = false;
+  const out = lists.map((list) => {
+    let kept = null;
+    for (let t = 0; t < list.length; t += 3) {
+      const a = 3 * list[t], b = 3 * list[t + 1], c = 3 * list[t + 2];
+      const x0 = Math.min(pos[a], pos[b], pos[c]), x1 = Math.max(pos[a], pos[b], pos[c]), z0 = Math.min(pos[a + 2], pos[b + 2], pos[c + 2]), z1 = Math.max(pos[a + 2], pos[b + 2], pos[c + 2]);
+      let near = null;
+      if (x1 > X0 && x0 < X1 && z1 > Z0 && z0 < Z1) {
+        const r = Math.max(x1 - x0, z1 - z0) / 2;
+        near = r > 1000 ? null : [...new Set(grid.near((x0 + x1) / 2, (z0 + z1) / 2, r))].filter(({ box }) => box[0] < x1 && box[2] > x0 && box[1] < z1 && box[3] > z0);
+      }
+      let polys = null;
+      if (near?.length) {
+        polys = [[corner(list[t]), corner(list[t + 1]), corner(list[t + 2])]];
+        let changed = false;
+        for (const { c: q } of near) {
+          const next = [];
+          for (const poly of polys) {
+            const pieces = [];
+            let rest = poly;
+            for (let i = 0; i < 8 && rest.length; i += 2) {
+              const [outside, inside] = split(rest, q[i], q[i + 1], q[(i + 2) % 8], q[(i + 3) % 8]);
+              if (outside.length > 2) pieces.push(outside);
+              rest = inside;
+            }
+            if (rest.length > 2) { next.push(...pieces); changed = true; } else next.push(poly);
+          }
+          polys = next;
+        }
+        if (!changed) polys = null;
+      }
+      if (!polys) { kept?.push(list[t], list[t + 1], list[t + 2]); continue; }
+      if (!kept) kept = Array.from(list.subarray(0, t));
+      hit = true;
+      for (const poly of polys) {
+        const first = count + extra.length / width;
+        for (const v of poly) for (const x of v) extra.push(x);
+        for (let i = 2; i < poly.length; i++) kept.push(first, first + i - 1, first + i);
+      }
+    }
+    return kept ? Uint32Array.from(kept) : list;
+  });
+  if (!hit) return null;
+  const n = extra.length / width;
+  let o = 0;
+  const grown = attrs.map(({ array, size }) => {
+    const g = new array.constructor(array.length + n * size);
+    g.set(array);
+    for (let i = 0; i < n; i++) for (let k = 0; k < size; k++) g[array.length + i * size + k] = extra[i * width + o + k];
+    o += size;
+    return g;
+  });
+  return { attrs: grown, lists: out };
+}
+
+/** Parts of a convex polygon to the right (outside) and to the left (inside) of the line a-b, seen with x to the right and z up. */
+function split(poly, ax, az, bx, bz) {
+  const side = poly.map((v) => (bx - ax) * (v[2] - az) - (bz - az) * (v[0] - ax));
+  if (side.every((d) => d >= -1e-6)) return [[], poly];
+  if (side.every((d) => d <= 1e-6)) return [poly, []];
+  const outside = [], inside = [];
+  poly.forEach((v, i) => {
+    const j = (i + 1) % poly.length, w = poly[j], d = side[i], e = side[j];
+    if (d <= 0) outside.push(v);
+    if (d >= 0) inside.push(v);
+    if ((d < 0 && e > 0) || (d > 0 && e < 0)) { const t = d / (d - e), m = v.map((x, k) => x + (w[k] - x) * t); outside.push(m); inside.push(m); }
+  });
+  return [outside, inside];
+}

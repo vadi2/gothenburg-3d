@@ -32,7 +32,7 @@ inline void tree(Geo& g, Mats& M, int species, uint32_t seed, float amount, bool
   }
   for (size_t k = t.size(); k-- > 0;) { if (t[k].w == 0) t[k].w = 1; if (t[k].up >= 0) t[size_t(t[k].up)].w += t[k].w; }
   float thick = birch ? .15f : .21f, total = t[0].w; auto rad = [&](const Node& n) { return std::max(.004f, thick * std::pow(n.w / total, .47f)); };
-  uint16_t bark = birch ? M("birch bark", {.rough = .7f, .layer = M.layer("plaster_old"), .scale = 1 / .9f, .flags = F_UV | F_TANGENT}) : M("trunk", {.rough = .95f, .layer = M.layer("bark"), .scale = 1 / .9f, .bump = 1.6f, .flags = F_UV | F_TANGENT}), leaf = M(birch ? "birch leaves" : "leaves", {.rough = .5f, .kind = M_LEAF});
+  uint16_t bark = birch ? M("birch bark", {.rough = .7f, .layer = M.layer("plaster_old"), .scale = 1 / .9f, .flags = F_UV | F_TANGENT}) : M(lights ? "trunk with lights" : "trunk", {.rough = .95f, .emit = {lights ? .03f : 0.f, lights ? .0175f : 0.f, lights ? .007f : 0.f}, .layer = M.layer("bark"), .scale = 1 / .9f, .bump = 1.6f, .flags = F_UV | F_TANGENT}) /* what its own small lamps give it, which are not in the list of lamps */, leaf = M(birch ? "birch leaves" : "leaves", {.rough = .5f, .kind = M_LEAF});
   std::vector<int> kids(t.size(), 0); for (auto& n : t) if (n.up >= 0) kids[size_t(n.up)]++;
   // Limbs: from every fork the thickest branch goes on, the others start a limb of their own inside it.
   std::vector<int> next(t.size(), -1); for (size_t k = 1; k < t.size(); k++) { int& n = next[size_t(t[k].up)]; if (n < 0 || t[k].w > t[size_t(n)].w) n = int(k); }
@@ -49,8 +49,8 @@ inline void tree(Geo& g, Mats& M, int species, uint32_t seed, float amount, bool
     for (size_t k = 1; k < t.size(); k++) { const V3 a = t[size_t(t[k].up)].p, b = t[k].p, dir = norm(b - a), out = norm(b - V3{0, cy, 0}); float rk = rad(t[k]);
       if (rk < .02f && b.y > first - .2f) for (int i = 0; i < (amount > .5f ? 3 + (kids[k] ? 0 : 3) : 1); i++) { V3 p = a + (b - a) * r(), d = norm(dir * .7f + out * .35f + V3{r.in(-1, 1), r.in(-.5f, 1), r.in(-1, 1)} * .8f); float l = r.in(.16f, .42f); V3 m = p + d * (l * .5f), e = m + norm(d + V3{r.in(-.4f, .4f), .3f, r.in(-.4f, .4f)}) * (l * .5f); tube(g, p, m, .0035f, 3, bark, {.08f, .062f, .05f}, .0026f); tube(g, m, e, .0026f, 3, bark, {.08f, .062f, .05f}, .0012f); }
       if (!lights || b.y < .5f || rk < .007f) continue;
-      V3 s = norm(cross(dir, {.3f, .2f, .9f})), u = cross(dir, s); float every = rk > .06f ? .075f : .32f;
-      for (walked += D; walked > every; walked -= every) { float turn = r() * 6.283f, q = .02f; V3 c = a + (b - a) * r() + (s * cosf(turn) + u * sinf(turn)) * (rk + .009f); if (sparks) sparks->push_back(c); V3 e[6] = {c + V3{q, 0, 0}, c + V3{0, 0, q}, c - V3{q, 0, 0}, c - V3{0, 0, q}, c + V3{0, q, 0}, c - V3{0, q, 0}}, w[3] = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}};
+      V3 s = norm(cross(dir, {.3f, .2f, .9f})), u = cross(dir, s); float every = rk > .06f ? .085f : .16f;
+      for (walked += D; walked > every; walked -= every) { const float on = 1 - (walked - every) / D, turn = (b.y * 7 + on * 2.2f) * (rk > .06f ? 3.f : 1.f) + r() * .8f, q = .014f; V3 c = a + (b - a) * std::clamp(on, 0.f, 1.f) + (s * cosf(turn) + u * sinf(turn)) * (rk + .009f); if (sparks) sparks->push_back(c); V3 e[6] = {c + V3{q, 0, 0}, c + V3{0, 0, q}, c - V3{q, 0, 0}, c - V3{0, 0, q}, c + V3{0, q, 0}, c - V3{0, q, 0}}, w[3] = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}};
         for (int i = 0; i < 4; i++) for (int j = 4; j < 6; j++) { V3 p[3] = {e[i], e[(i + 1) % 4], e[j]}, m = norm(p[0] + p[1] + p[2] - c * 3.f), n[3] = {m, m, m}; g.tri(p, n, w, bulb); } } }
     return;
   }
