@@ -9,6 +9,7 @@ import { hash01 } from '../core/geo.js';
 import { streetIndex, along, CARS, M_ALL, MAJOR, RAIL } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
 import { lampFine, lanternFine, globeFine, domeFine, benchFine, shining } from './furniture-fine.js';
+import { inInnerCity } from '../core/street-stone.js';
 import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
 import { estates } from '../yards/estates.js';
@@ -108,7 +109,7 @@ function* placeLamps(ctx, flat, streets, room) {
         if (!ctx.blockedAt(bx, bz) && !streets.covering(bx, bz, M_ALL)) { x = bx; z = bz; }
       }
     }
-    if (kind === LANTERN) kind = MODERN.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ? DOME : among(x, z) ? GLOBE : LANTERN;
+    if (kind === LANTERN) kind = MODERN.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ? DOME : among(x, z) ? GLOBE : inOldTown(x, z) ? LANTERN : DOME;
     const verge = offPath(ctx, streets, x, z);
     if (verge) ({ x, z } = verge);
     if (misplaced(ctx, x, z) || onTrack(streets, x, z)) { // houses, streets and tracks are not always drawn exactly where the lamp was surveyed
@@ -130,6 +131,12 @@ function* placeLamps(ctx, flat, streets, room) {
   ctx.stats.globeLamps = round.size;
   return { round, heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
 }
+
+/**
+ * Where paths and squares have cast iron lanterns: the inner city and Trädgårdsföreningen beside it. On the quays, on Hisingen
+ * and further out stand plain grey lamps (docs/reference/street-furniture-and-lamps.md).
+ */
+const inOldTown = (x, z) => inInnerCity(x, z) || Math.hypot(x - 620, z - 260) < 280;
 
 /** So close to a track that a tram would hit it? */
 export const onTrack = (streets, x, z, r = 0.1) => !!streets.covering(x, z, 1 << RAIL, -r);
