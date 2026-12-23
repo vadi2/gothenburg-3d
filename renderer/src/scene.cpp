@@ -69,7 +69,7 @@ bool Scene::save(const std::string& path) const {
   s.clear(); char b[512];
   for (auto& t : shots) { snprintf(b, sizeof b, "%s %g %g %g %g %g %g %g %g %g %g\n", t.name.c_str(), t.eye[0], t.eye[1], t.eye[2], t.at[0], t.at[1], t.at[2], t.focal, t.focus, t.stop, t.roll); s += b; }
   put(f, 10, s.data(), s.size());
-  for (uint32_t k = 0; k < 2; k++) if (!atlas[k].empty()) putv(f, 11 + k, atlas[k]);
+  for (uint32_t k = 0; k < 3; k++) if (!atlas[k].empty()) putv(f, k < 2 ? 11 + k : 16, atlas[k]);
   if (!sparks.empty()) putv(f, 15, sparks);
   if (!actors.empty()) { putv(f, 13, actors); auto d2 = morph; if (stepwise(actors)) differences(d2, actors, false); auto m = planes((const uint8_t*)d2.data(), d2.size() * sizeof(Moment), sizeof(Moment), false); putv(f, 14, m); }
   fclose(f); return true;
@@ -94,7 +94,7 @@ bool Scene::parse(const uint8_t* d, size_t size) {
       case 8: materialNames = split(s); break; case 9: layers = split(s); break;
       case 15: take(sparks); break;
       case 13: take(actors); break; case 14: raw = planes(raw.data(), raw.size(), sizeof(Moment), true); take(morph); if (stepwise(actors)) differences(morph, actors, true); break;
-      case 11: take(atlas[0]); break; case 12: take(atlas[1]); break;
+      case 11: take(atlas[0]); break; case 12: take(atlas[1]); break; case 16: take(atlas[2]); break;
       case 10: for (auto& l : split(s)) { Shot t; char nm[64]; if (sscanf(l.c_str(), "%63s %f %f %f %f %f %f %f %f %f %f", nm, t.eye, t.eye + 1, t.eye + 2, t.at, t.at + 1, t.at + 2, &t.focal, &t.focus, &t.stop, &t.roll) >= 7) { t.name = nm; shots.push_back(t); } }
     }
   }

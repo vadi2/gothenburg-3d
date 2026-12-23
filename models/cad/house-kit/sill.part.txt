@@ -1,0 +1,15 @@
+partdown 2
+part "Window sill" {
+  material "Pine" (density: 0.0005 g/mm3)
+  color "#cfc4b4"
+  made by saw then glue
+  param w: length = 1040 in 700..1400 "Width of the opening"
+  param h: length = 1500 in 900..2200 "Height of the opening"
+  // A shelf that slopes outwards, on two carved brackets.
+  sketch shelf_side on yz { shelf = path([0, 8], line([-118, -8]), arc([-118, -38], through: [-130, -23]), line([-70, -44]), line([-60, -62]), line([0, -62])) }
+  shelf = extrude(shelf_side, w + 330, both: true)
+  sketch bracket_side on yz { bracket = path([0, -50], line([-88, -50]), line([-88, -78]), arc([-46, -128], through: [-52, -92]), arc([-30, -190], through: [-52, -166]), line([0, -200])) }
+  bracket_right = extrude(bracket_side, 80, from: w / 2)
+  bracket_left = mirror(bracket_right, across: yz)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
