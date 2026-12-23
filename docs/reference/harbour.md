@@ -64,12 +64,12 @@ Camera -603,215 facing yaw 183 to 190. The view has changed since: the car park 
 
 | What | Position | Real | Game |
 |---|---|---|---|
-| **Otterhall**, 66 m | -567,364 | A tower clad in **dark green copper** `#2d3837` with lighter green streaks, upright ribs from foot to top, white windows in stacks, two stepped balconies near the top, a flat roof with **turned-up corners and a spike**. A best-known silhouette | A grey tower with blue glass bands and white edges, like an office of 1970 |
+| **Otterhall**, 66 m | -567,364 | A tower clad in **dark green copper** `#2d3837` with lighter green streaks, upright ribs from foot to top, white windows in stacks, two stepped balconies near the top, a flat roof with **turned-up corners and a spike**. A best-known silhouette | Right since #586 (5c85652) |
 | Its white wing | beside it, towards the river | Cream plaster `#b1aba3`, seven rows of small square windows, green copper edge | Missing |
 | Long house on Stora Badhusgatan | -525,310; -552,335 | Six floors, **pale green sheet** `#92a296` between unbroken bands of dark windows, flat roof, a row of round discs along the roof edge | White palace with a stone ground floor |
 | Next house south | about -594,396 | Dark red brick, black set-back attic | Dark red brick: right |
 | Beige tower | behind it, direction 174° | About 45 to 50 m (estimated), beige slabs with narrow window bands, five-sided | Missing; no tall house there in the data |
-| **Heat plant's chimney** | about **-695,478**, in the plant -729,481 | **Pale blue** `#97b4c5` steel, about **110 m** high (estimated: Otterhall's known height checks the method), 5 to 6 m thick, dark rings every 10 m and a spiral strake, a ladder; a shorter one beside it | Missing, the plant is an 8 m box |
+| **Heat plant's chimney** | about **-695,478**, in the plant -729,481 | **Pale blue** `#97b4c5` steel, about **110 m** high (estimated: Otterhall's known height checks the method), 5 to 6 m thick, dark rings every 10 m and a spiral strake, a ladder; a shorter one beside it | There since #607 (67debd1) |
 | House with the red gable | -670,347 | **Blind gable painted deep red** `#7a2b2e`, the long side brown brick and stone `#61544d`, seven floors with stepped gables, about 33 m (estimated) | Cream plaster, six floors, 16.8 m |
 
 On the ground: parked cars in rows, slim **columnar trees** (hornbeam or oak) along the houses, grey double-armed lamps with hanging bells, red-brown gravel `#846653` with white wooden sun
