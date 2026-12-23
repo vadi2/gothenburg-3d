@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { distSqToSegment } from '../core/geo.js';
 import { createLights } from './lights.js';
 import { ARM, CRANK, FRONT, GRIP, HEADLAMP, REAR, TAILLAMP, crankset, frame, pedal, steering, wheel } from './city-bike.js';
-import { BONES, CHEST, FORE, HIP, NECK, PELVIS, SHIN, SHOULDER, THIGH, UPPER, WAIST, WRIST, body, hand, head, limbBone, tail } from './rider-body.js';
-import { bikeMaterials } from './materials.js';
+import { BONES, CHEST, FORE, HIP, NECK, PELVIS, SHIN, SHOULDER, THIGH, UPPER, WAIST, WRIST, body, hand, head, lids, limbBone, tail } from './rider-body.js';
+import { bikeMaterials, weather } from './materials.js';
 
 const RAKE = Math.atan2(0.19, 0.58);                  // backwards tilt of the steering axis
 const METRES_PER_TURN = 6;                            // of the cranks: 85 rpm at full speed
@@ -64,6 +64,8 @@ export function buildRider(ctx) {
   skin.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1.6); // room for every pose; computed bounds would be those of the rest pose
   const pelvis = bones[PELVIS], chest = bones[CHEST], skull = add(head()), hair = add(tail(), skull);
   hair.position.set(0, 0.098, -0.099);
+  const blink = add(lids(), skull);
+  blink.castShadow = false;
   const sides = [1, -1].map((s) => {
     const [upper, fore, thigh, shin, shoe] = [0, 1, 2, 3, 4].map((k) => bones[limbBone(s, k)]);
     return { s, upper, fore, thigh, shin, shoe, pedal: add(pedal(s)), wrist: toFork(WRIST(s, GRIP)) };
@@ -86,6 +88,39 @@ export function buildRider(ctx) {
     aim(second, joint, b);
   }
 
+  /** Rain and wind on everything that uses the bike materials, the share bikes too. */
+  function outdoors(dt, speed) {
+    const { wet, wetSky, wind, windTime } = weather, sky = ctx.sky;
+    wind.value += (THREE.MathUtils.clamp((Math.abs(speed) - 1) / 9, 0, 1) - wind.value) * (1 - Math.exp(-2.5 * dt));
+    windTime.value = (windTime.value + dt * (6 + 14 * wind.value)) % 6283.1853; // whole turns for every rate in the shader
+    if (!sky) return;
+    if (dry === null) wet.value = sky.rain; // rains from the start
+    dry = !sky.rain;
+    wet.value = THREE.MathUtils.clamp(wet.value + dt * (dry ? -1 / 30 : 1 / 12), 0, 1);
+    if (wet.value) wetSky.value.setFromVector3(sky.uniforms.horizon.value).convertSRGBToLinear();
+  }
+
+  // Small signs of life: blinking, looking around (more when standing still) and breathing.
+  let dry = null, seed = 7, blinkIn = 2, glanceIn = 1.5, breath = 0, effort = 0, yaw = 0, nod = 0, yawTo = 0, nodTo = 0;
+  const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function live(dt, ease) {
+    if ((glanceIn -= dt) < 0) {
+      const ahead = chance() < 0.45, wide = 0.12 + 0.4 * stand;
+      yawTo = ahead ? 0 : (chance() * 2 - 1) * wide;
+      nodTo = ahead ? 0 : (chance() - 0.35) * 0.16;
+      glanceIn = 1.2 + chance() * 3.5;
+      if (Math.abs(yawTo - yaw) > 0.2) blinkIn = Math.min(blinkIn, 0.05); // people blink when they turn their head
+    }
+    yaw += (yawTo - yaw) * ease(6);
+    nod += (nodTo - nod) * ease(6);
+    if ((blinkIn -= dt) < -0.13) blinkIn = 1.8 + chance() * 4;
+    blink.visible = blinkIn < 0;
+    effort += (sprint - effort) * ease(sprint > effort ? 0.4 : 0.12); // out of breath for a while after a sprint
+    breath += dt * (1.6 + 2.6 * effort);
+    const full = Math.sin(breath) * (0.006 + 0.008 * effort);
+    chest.scale.set(1 + full * 0.5, 1 + full * 0.35, 1 + full);
+  }
+
   let lights = null;
   const headlamp = toFork(HEADLAMP).toArray();
   let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, lift = STREET, liftTo = STREET, liftX = Infinity, liftZ = 0, flow = 0;
@@ -98,6 +133,8 @@ export function buildRider(ctx) {
     if (throttle > 0 && speed > 0) turn += (speed * dt * 2 * Math.PI) / METRES_PER_TURN;
     else turn += (Math.round(turn / Math.PI) * Math.PI - turn) * ease(4); // coasting: pedals level
     stride += speed * dt;
+    outdoors(dt, speed);
+    live(dt, ease);
     cranks.rotation.x = turn;
     fork.rotation.y = steer;
     fork.updateMatrix(); tilt.updateMatrix();
@@ -122,7 +159,7 @@ export function buildRider(ctx) {
     chest.rotation.set(bend * 1.25, steer * 0.3, -Math.sin(turn) * 0.015 * (1 - stand));
     chest.updateMatrix();
     skull.position.set(0, NECK - WAIST, 0).applyMatrix4(chest.matrix);
-    skull.rotation.set(0.05 + sprint * 0.08, steer * 0.9 + player.steer * 0.25, 0);
+    skull.rotation.set(0.05 + sprint * 0.08 + nod, steer * 0.9 + player.steer * 0.25 + yaw, 0);
     // The tail of hair streams back with speed and swings with the pedalling.
     flow += (THREE.MathUtils.clamp(speed / 14, 0, 1) - flow) * ease(3);
     hair.rotation.set(flow * 0.75 + bend * 0.3 + Math.sin(turn * 2 + 1) * 0.05 * flow, 0, Math.sin(turn) * 0.1 * (1 - stand) + player.steer * 0.12);
