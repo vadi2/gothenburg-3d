@@ -16,7 +16,7 @@ const LIMITS = {
   'kerb on a carriageway': 0,
   'landing under or above the street': 0,
   'shelter on a street': 0, // or on a track; fix the data with pipeline/clear_streets.mjs
-  'thing inside another': 18, 'post in a guard rail': 0, 'thing on a track': 0, 'masts side by side': 2,
+  'thing inside another': 0, 'post in a guard rail': 0, 'thing on a track': 0, 'masts side by side': 2,
   'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
