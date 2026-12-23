@@ -26,11 +26,17 @@ const axis = new THREE.Vector3(), light = new THREE.Matrix4(), toLight = new THR
 
 const RIDE_FOV = 70;         // degrees, at least the widest view of the chase camera
 const FAR_MIN = 1.4;         // m, smaller things are left out of the coarse cascade
+const DROP = 10;             // m below the ground at the camera to which shadows are followed: slopes, quays, underpasses
 const FAINT = [0.15, 0.35]; // light intensity over which shadows fade in; in rain (0.13) they change no pixel by more than 6 of 255
 
-/** Skips objects too small for the cascade, and the instance copies made for the other one. */
+/**
+ * Skips objects too small for the cascade, those whose shadow only shows where the finer cascade is used, and the
+ * instance copies made for the other one.
+ */
 class CascadeFrustum extends THREE.Frustum {
   minSize = 0;
+  /** {eye, axis, begin, ground}: this cascade is only looked at from `begin` m in front of the eye. null: draw everything. */
+  used = null;
   constructor(index) { super(); this.index = index; }
   intersectsObject(o) {
     if (o.userData.cascade !== undefined) return o.userData.cascade === this.index; // already culled per instance
@@ -41,6 +47,17 @@ class CascadeFrustum extends THREE.Frustum {
       size = o.isInstancedMesh ? apparentSize(g) : 2 * g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis();
     }
     return !(size < this.minSize) && super.intersectsObject(o);
+  }
+  intersectsSphere(sphere) { // also called for every object and instance
+    return !(this.used && this.shadowEndsBefore(sphere)) && super.intersectsSphere(sphere);
+  }
+  /** Does the shadow end before this cascade begins? It runs from the object, away from the sun, to well below the ground. */
+  shadowEndsBefore({ center, radius }) {
+    const { eye, axis, begin, ground } = this.used;
+    const depth = (center.x - eye.x) * axis.x + (center.y - eye.y) * axis.y + (center.z - eye.z) * axis.z;
+    if (depth + radius >= begin) return false;
+    const length = Math.max(0, center.y + radius - ground + DROP) / Math.max(dir.y, 1e-3);
+    return depth + radius - length * dir.dot(axis) < begin;
   }
 }
 
@@ -118,6 +135,9 @@ class RideShadow extends SunLightShadow {
       this._viewports[i].set(i + inset, inset, 1 - 2 * inset, 1 - 2 * inset);
             this._updateMatrix(cam, this._matrices[i], this._frustums[i], this._viewports[i]);
       this._frustums[i].minSize = this.altitude > AIR ? texel * 2 : i * FAR_MIN;
+      // Close to the ground the map is redrawn every frame; from the air it is reused while the camera moves.
+      this._frustums[i].used = i && this.altitude < AIR
+        ? { eye: view.getWorldPosition(new THREE.Vector3()), axis, begin: begin - 1, ground: view.position.y - this.altitude } : null;
       this.onCascade?.(i, this._frustums[i]);
       if (i === 0) this.normalBias = 0.02 + texel * 0.5;
       begin = fade;

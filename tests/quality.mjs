@@ -25,6 +25,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} 
 const page = await (await browser.newContext({ viewport: { width: 960, height: 540 } })).newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
+page.on('console', (m) => { if (/GL_INVALID|Shader Error/.test(m.text())) errors.push(m.text().slice(0, 300)); }); // the browser calls these warnings
 await paceFrames(page);
 const ready = async () => {
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
@@ -73,6 +74,23 @@ await page.setViewportSize({ width: 640, height: 360 }); // Cinematic draws four
 await page.evaluate(() => localStorage.setItem('gothenburg3d.quality', 'cinematic'));
 await open('?ride&x=0&z=0&t=13');
 await screenshot(page, { path: `${out}/cinematic.png`, timeout: 120_000 });
+// The picture goes through several textures on its way to the screen (post.js): it must not get lost there.
+const picture = await page.evaluate(() => new Promise((r) => {
+  const { renderer } = window.__game.ctx, gl = renderer.getContext(), px = new Uint8Array(4), seen = [];
+  const { render } = renderer;
+  renderer.render = function (...args) { // read right after the last drawing of a frame: the canvas is cleared later
+    render.apply(this, args);
+    if (renderer.getRenderTarget() || seen.length) return;
+    const { width: w, height: h } = renderer.domElement;
+    for (const y of [0.2, 0.4, 0.6, 0.95]) for (const x of [0.2, 0.5, 0.8]) {
+      gl.readPixels(w * x, h * y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      seen.push(px[0] + px[1] + px[2]);
+    }
+    renderer.render = render;
+    r(seen);
+  };
+}));
+check('Cinematic shows a picture', Math.max(...picture) > 200 && new Set(picture).size > 6, picture.join(' '));
 const d = await state();
 check('remembers the choice and boots the whole city in Cinematic', d.quality === 'cinematic' && d.mode === 'ride');
 const ratio = () => page.evaluate(() => window.__game.ctx.renderer.getPixelRatio());
