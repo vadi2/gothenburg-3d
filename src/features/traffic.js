@@ -6,7 +6,7 @@
 // The bike is stopped by vehicles through a wrapped ctx.blockedAt, and vehicles brake for the bike.
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { LENS_FADE } from '../core/lens-fade.js';
+import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
 import { ROAD_WIDTH } from './roads.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 
@@ -1137,7 +1137,7 @@ function vehicleShader(material, night, glass) {
   const real = material.isMeshStandardMaterial; // Cinematic: reflects the sky by itself, see sky-env.js
   const define = Object.entries(PART).map(([k, v]) => `#define P_${k} ${v}`).join('\n');
   material.onBeforeCompile = (sh) => {
-    sh.uniforms.uNight = night;
+    sh.uniforms.uNight = night; lensUniforms(sh);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         ${define}
@@ -1191,7 +1191,7 @@ function vehicleShader(material, night, glass) {
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     if (real) {
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vSurface;\nvarying vec3 vLamp;')
+        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}varying vec3 vSurface;\nvarying vec3 vLamp;`)
         .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
@@ -1212,7 +1212,7 @@ function vehicleShader(material, night, glass) {
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vGloss;\nvarying vec3 vLamp;')
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}varying float vGloss;\nvarying vec3 vLamp;`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>`)
       .replace('#include <opaque_fragment>', `
