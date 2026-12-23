@@ -4,6 +4,7 @@
 // metres by a small addition to their material. Overlapping pieces of street therefore match exactly.
 // What follows the street (wheel tracks, gutters, patches) is in street-wear.js.
 import { rng } from '../core/geo.js';
+import { settStreet } from '../core/street-stone.js';
 
 const N = 512; // px per side of the pattern
 const PHOTOS = ['asphalt-worn', 'asphalt-new', 'gravel', 'setts', 'concrete-slabs', 'setts-arcs']; // core/materials.js; the pattern is there until they arrive
@@ -16,6 +17,7 @@ export default {
     const [look, slopes] = patternTextures(THREE, ctx.quality === 'cinematic' ? 16 : 2), pattern = { value: look }, bumps = { value: slopes }, noise = { value: noiseTexture(THREE) };
 
     const photo = ctx.materials.use(PHOTOS);
+    ctx.materials.near('setts-arcs', (x, z) => !!ctx.nearestRoad(x, z, 100, (s) => ['haga', 'dark'].includes(settStreet({ n: s.name, t: 'road', c: s.cls, p: [s.xz[0] * 10, -s.xz[1] * 10] }))));
 
     // Cinematic: a low sun glints on grit and stone. In Standard only what lies on the street does (street-wear.js).
     const shiny = ctx.quality === 'cinematic';
@@ -88,7 +90,7 @@ const DEPTH = /* glsl */`
   vec2 sink(vec2 at, mat2 m) {
     vec3 to = transpose(mat3(viewMatrix)) * vViewPosition; // to the camera
     float away = length(to);
-    sunk.deep = JOINTS * photoOn * (1.0 - smoothstep(10.0, 18.0, away));
+    sunk.deep = JOINTS * photoOn * photoReady(5) * (1.0 - smoothstep(10.0, 18.0, away));
     if (sunk.deep <= 0.0) return at;
     sunk.wide = photoList[5].xy; sunk.way = m;
     vec2 px = max(abs(px_), abs(py_)) * sunk.wide, on = at * sunk.wide, over = m * to.xz / max(to.y, 0.2 * away) * sunk.deep * sunk.wide;
@@ -128,7 +130,8 @@ const COMMON = (deep) => /* glsl */`
     mat2 m = mat2(-dir.y, dir.x, dir.x, dir.y); // its own opposite
     ${deep ? 'if (i == 5 && photoOn > 0.0) at = sink(at, m);' : ''}
     Photo p = photoPick(i, at, m * px_, m * py_);
-    slope = mix(slope, -(m * p.tilt), photoOn); rough = mix(rough, p.roughness, photoOn); nook = mix(1.0, p.occlusion, photoOn);
+    float on = photoOn * photoReady(i);
+    slope = mix(slope, -(m * p.tilt), on); rough = mix(rough, p.roughness, on); nook = mix(1.0, p.occlusion, on);
     return p.tint${deep ? ' * (1.0 - 0.6 * sunk.down)' : ''}; // dirt down in the joints
   }
   vec3 stones = vec3(0.0); // pale stones that show in worn asphalt, to be added by those who want them
@@ -175,10 +178,11 @@ const COMMON = (deep) => /* glsl */`
       slabs = vec3(0.36, 0.35, 0.335);
     }
     slope = (texture2D(bumps, at).ba - 0.5) * 0.8;
-    float stone = photoOn < 1.0 ? texture2D(pattern, at).b : 1.0;
+    int laying = dark ? 5 : 3; float on = photoOn * photoReady(laying);
+    float stone = on < 1.0 ? texture2D(pattern, at).b : 1.0;
     rough = 0.95 - 0.5 * stone; // worn smooth on top, dirt in the joints
     vec3 tone = vec3(0.4 + 0.85 * stone);
-    if (photoOn > 0.0) tone = mix(tone, SETTS * lay(dark ? 5 : 3, at * 2.4, dir), photoOn);
+    if (on > 0.0) tone = mix(tone, SETTS * lay(laying, at * 2.4, dir), on);
     // Every 7.2 m a row of slabs, 60 cm wide and 1.2 m long. All of it lines up with the setts, which are 10 cm.
     vec2 m = abs(fract(at / 3.0) - 0.5) * 7.2, px = fwidth(vStreet);
     float soft = 0.5 * (px.x + px.y) + 0.004, across = square ? min(m.x, m.y) : m.y, along = (square && m.x < m.y ? at.y : at.x) * 2.0;
