@@ -4,7 +4,7 @@
 //  * One InstancedMesh per person and detail level, so each has its own shape and texture. perf.js culls them one by one.
 //  * Movements are recorded ones. For everybody in view the CPU blends the turns of the joints (walk, stand, sit), works out
 //    the bones, and writes them to one row of a texture; the vertex shader reads that. Further away this happens less often.
-//  * What they carry is in people-kit.js.
+//  * What they carry is in kit.js.
 //  * A step is as long as the recorded one, so feet do not slide.
 import { withKit, KIT_VERTEX, KIT_FRAGMENT, PHONE, PACK, BAG, TOTE, UMBRELLA } from './kit.js';
 
