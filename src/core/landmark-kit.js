@@ -50,8 +50,9 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   ctx.scene.add(group);
 
   const { buildings } = await ctx.load('buildings');
-  /** Remove the data building under (x, z); its true outline stays as our collider unless it is not `solid`. `reach` = distance to its first corner. */
-  const replace = (x, z, { solid = true, reach = 80 } = {}) => {
+  /** Remove the data building under (x, z); its true outline stays as our collider unless it is not `solid`. `reach` = distance to its first corner.
+   * With `keep` (its height, dm) it stays in the list, for passages, shops and collisions, and only is not extruded. */
+  const replace = (x, z, { solid = true, reach = 80, keep = 0 } = {}) => {
     let i = Infinity; // the first in the list, should several overlap
     for (const b of byCorner(buildings).near(x, z, reach)) {
       const p = b.r[0];
@@ -60,6 +61,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
       if (at >= 0) i = Math.min(i, at); // -1: replaced before
     }
     if (i === Infinity) { console.warn(`[${featureName}] no building at ${x},${z}`); return null; }
+    if (keep) { Object.assign(buildings[i], { modelled: 1, h: keep }); return flatToXZArray(buildings[i].r[0]); }
     const b = buildings[i], last = buildings.pop(); // houses take their colour from their place in the list, so keep the rest in order
     if (last !== b) buildings[i] = last;
     const ring = flatToXZArray(b.r[0]);

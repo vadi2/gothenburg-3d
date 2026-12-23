@@ -1,7 +1,8 @@
 // Landmark buildings: hand-built models of the houses every Gothenburger knows, standing on their real outlines.
 // The models live in src/features/landmarks/*.js, each file exporting a list of
 //   { name, at: [x, z] inside the footprint, origin: [x, z], heading, door: [lx, lz], build(p, f, drop),
-//     solids: rings of parts that stand outside the outline and stop the bike, open: true = only the solids stop it }
+//     solids: rings of parts that stand outside the outline and stop the bike, open: true = only the solids stop it,
+//     keep: height in dm = the outline stays in the list of buildings, for its shops and passages, and only is not extruded }
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
 import { createSites } from '../core/landmark-kit.js';
 import { facade, LIT, ROOM } from './landmarks/facade.js';
@@ -27,8 +28,9 @@ import modernHalls from './landmarks/modern-halls.js';
 import harlandaTerminal from './landmarks/harlanda-terminal.js';
 import packhusplatsen from './landmarks/packhusplatsen.js';
 import schoolJarntorget from './landmarks/school-jarntorget.js';
+import nordstan from './landmarks/nordstan.js';
 
-const BUILDINGS = [...oldTown, ...packhusplatsen, ...hagaEdge, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen, ...modernHalls, ...harlandaTerminal, ...schoolJarntorget];
+const BUILDINGS = [...oldTown, ...packhusplatsen, ...hagaEdge, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen, ...modernHalls, ...harlandaTerminal, ...schoolJarntorget, ...nordstan];
 
 export default {
   name: 'landmarks-buildings',
@@ -37,7 +39,7 @@ export default {
     const { replace, site, group, noGrass } = await createSites(ctx, 'landmarks-buildings', { closed: true, flood: 0.3 });
     let triangles = 0;
     BUILDINGS.forEach((b, i) => {
-      const ring = replace(...b.at, { reach: 150, solid: !b.open });
+      const ring = replace(...b.at, { reach: 150, solid: !b.open, keep: b.keep });
       if (!ring) return; // the data changed: keep whatever stands there now
       for (const [x, z] of b.also ?? []) replace(x, z, { reach: 150 });
       const [x, z] = b.origin, rot = (b.heading * Math.PI) / 180, [lx, lz] = b.door ?? [0, 0];
