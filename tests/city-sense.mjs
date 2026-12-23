@@ -115,7 +115,8 @@ try {
       if (steps % 5 === 0) await new Promise((q) => { setTimeout(q, 0); });
     }
     const isStreet = (s) => streets.has(s.cls) && !s.bridge;
-    const onStreet = (x, z, inset) => { const q = ctx.nearestRoad(x, z, 8, isStreet); return !!q && q.dist < q.seg.width / 2 - inset; };
+    const withCars = (s) => isStreet(s) && s.no !== 1; // what closes a street to cars stands on it, but never on one that has cars
+    const onStreet = (x, z, inset, which = isStreet) => { const q = ctx.nearestRoad(x, z, 8, which); return !!q && q.dist < q.seg.width / 2 - inset; };
     /** What a point is well inside of: not merely touching a wall. */
     const inside = (x, z, r, own = null) => { // own: the shop whose own terrace may be there
       let hit = null;
@@ -178,7 +179,7 @@ try {
             const q = ctx.nearestRoad(x + Math.sin(item.rot) * e, z + Math.cos(item.rot) * e, 8, isStreet), inset = q ? q.seg.width / 2 - q.dist : 0;
             if (inset < 0.7 || inset > 1.35) { list.push(['parked car away from the kerb', x, z, `${inset.toFixed(1)} m`]); break; }
           }
-        } else if (onStreet(x, z, 0.4) && !(kind === 'mast' && betweenTracks(x, z))) list.push([`${kind} on a street`, x, z]);
+        } else if (onStreet(x, z, 0.4, item.gate ? withCars : isStreet) && !(kind === 'mast' && betweenTracks(x, z))) list.push([`${kind} on a street`, x, z]);
       }
     }
     const masts = ctx.posts.filter((p) => p.kind === 'mast').flatMap((p) => p.items);
