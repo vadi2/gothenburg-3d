@@ -304,6 +304,11 @@ try {
     out.down10 = pace(-0.10, { throttle: 1 });
     out.roll5 = onSlope(-0.05, () => { p.speed = 3; go(30, { throttle: 0 }); return round(p.speed); });
     out.parked10 = onSlope(-0.10, () => { go(5, { throttle: 0 }); return round(Math.abs(p.speed)); });
+    // How far down the picture the rear tyre is, 1 = the lower edge.
+    out.tyre = [0, 0.05, 0.1, 0.15].map((g) => onSlope(g, () => {
+      go(6, { throttle: 1 }); ctx.camera.updateMatrixWorld(); p.model.updateMatrixWorld();
+      return round(-p.model.localToWorld(new ctx.THREE.Vector3(0, 0, -0.55)).project(ctx.camera).y);
+    }));
     out.to5 = onSlope(0, () => { let t = 0; while (p.speed < 5 && t < 20) { go(1 / 60, { throttle: 1 }); t += 1 / 60; } return round(t); });
     out.stopM = onSlope(0, () => { p.speed = 8.5; let n = 0; while (p.speed > 0 && n++ < 600) go(1 / 60, { throttle: -1 }); return round(p.position.z); });
     out.coastM = onSlope(0, () => { p.speed = 8.5; go(60, { throttle: 0 }); return round(p.position.z); });
@@ -410,6 +415,7 @@ try {
     check('scraping a wall rarely stops the bike', m.stuckPct < 5, `${m.stuckPct}% of ${m.rides} rides`);
     check('camera stays out of walls', m.camInsidePct < 0.5, `${m.camInsidePct}% of frames inside`);
     check('camera stays above ground', m.camUnderPct === 0, `${m.camUnderPct}% of frames`);
+    check('uphill the wheels stay in the picture', Math.max(...m.tyre) < 0.98 && Math.min(...m.tyre) > 0.6, `rear tyre at ${m.tyre.join(', ')} of the way to the lower edge on 0, 5, 10 and 15%`);
     check('camera has no jolts', m.camJump < 13, `largest change ${m.camJump} m/s in one frame`);
     check('the view never whips round', m.whip < 200, `at most ${m.whip}° per second`);
     check('corners within grip, sprinting wider', m.corner.every((c) => c.g < 0.95 && c.lean > 15 && c.lean < 40) && m.corner[1].radius > m.corner[0].radius * 1.5, m.corner.map((c) => `${c.radius} m at ${c.g} g, leaning ${c.lean}°`).join('; '));

@@ -1,16 +1,16 @@
 // Close-up trees: a real branch skeleton with cards of leaves on it, used for the trees around the camera in Cinematic.
-// Plain geometry and one generated texture; trees.js places, lights and fades them.
+// Plain geometry; the leaves are photographed (pipeline/build_leaf_cards.py). trees.js places, lights and fades them.
 import { rng } from '../../core/geo.js';
 
 // Crown per species, in metres: ellipsoid [centre height, radius, half height], where branching starts and ends,
 // how steeply limbs climb, and the number and size of the leaf cards. Sized like the models used further away.
 const SHAPE = [
-  { seed: 11, crown: [6.3, 2.9, 3.5], stem: [0.25, 8.6], limbs: [2.7, 8, 15], rise: 0.75, clusters: 150, card: [1.35, 2.0], bend: 0.12, droop: 0.1 },
-  { seed: 29, crown: [6.9, 1.7, 4.2], stem: [0.16, 10.4], limbs: [2.9, 9.8, 17], rise: 0.9, clusters: 105, card: [1.05, 1.6], bend: 0.16, droop: 0.45 },
+  { seed: 11, crown: [6.3, 2.9, 3.5], stem: [0.25, 8.6], limbs: [3.9, 8, 15], rise: 0.75, clusters: 125, card: [1.3, 1.9], bend: 0.12, droop: 0.1 },
+  { seed: 29, crown: [6.9, 1.7, 4.2], stem: [0.16, 10.4], limbs: [3.7, 9.8, 17], rise: 0.9, clusters: 105, card: [0.95, 1.5], bend: 0.16, droop: 0.45 },
 ];
 
 /**
- * Non-indexed geometry of species sp. aUv points into leafTexture(), or is (-1, 0) on bark.
+ * Non-indexed geometry of species sp. aUv points into public/cinematic/leaves.webp, or is (-1, 0) on bark.
  * aOut is the direction a leaf card lies in from the crown's middle, zero on bark.
  * color holds the baked shade (dark inside and below the crown); trees.js multiplies in the leaf or bark colour.
  */
@@ -66,33 +66,36 @@ export function closeGeometry(THREE, sp) {
     }
   }
 
-  // Leaf cards: first at the twig ends, the rest spread over an uneven shell, so the outline has bays and lobes.
+  // Leafy sprays: first at the twig ends, the rest over an uneven shell but drawn towards the nearest limb,
+  // so that the crown falls into boughs with sky between them.
   const centre = V(0, cy, 0), lobes = Array.from({ length: 7 }, () => V(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize());
+  const jitter = (k) => V(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(k);
   for (let i = clusters - 1; i >= 0; i--) { // outer ones first, they hide the rest
     let p;
     if (i < ends.length) p = ends[i].clone();
     else {
-      const h = 1 - (2 * (i - ends.length + 0.5)) / (clusters - ends.length), a = i * 2.39996 + rand() * 0.5, w = Math.sqrt(1 - h * h);
+      const h = 1 - (1.45 * (i - ends.length + 0.5)) / (clusters - ends.length), // none around the stem below the crown
+        a = i * 2.39996 + rand() * 0.5, w = Math.sqrt(1 - h * h);
       const d = V(Math.cos(a) * w, h, Math.sin(a) * w);
       const lobe = Math.max(...lobes.map((l) => l.dot(d)));
       const k = (0.62 + 0.36 * lobe ** 3) * (0.86 + rand() * 0.2);
       p = V(d.x * rx * k, cy + d.y * ry * k, d.z * rx * k);
+      p.lerp(ends.reduce((m, e) => (e.distanceToSquared(p) < m.distanceToSquared(p) ? e : m)), 0.5);
     }
     const out = V(p.x / rx, (p.y - cy) / ry, p.z / rx), far = Math.min(1, out.length());
     out.set(p.x, (p.y - cy) * (rx / ry) + 0.25, p.z).normalize();
-    // Two cards: one roughly facing outwards, one across it.
-    const size = card[0] + (card[1] - card[0]) * rand();
-    const n1 = out.clone().add(V(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(0.9)).normalize();
-    const u1 = V(0, 0, 0).crossVectors(n1, V(rand() - 0.5, 1, rand() - 0.5)).normalize(), v1 = V(0, 0, 0).crossVectors(n1, u1);
-    for (const [u, v] of [[u1, v1], [n1, v1.clone().lerp(u1, rand() - 0.5).normalize()]]) {
-      const flip = rand() < 0.5 ? -1 : 1;
-      const at = (a, b) => p.clone().addScaledVector(u, a * size * 0.5).addScaledVector(v, b * size * 0.5);
-      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
-        const q = at(a, b);
-        // Round, crown-wide normals: the light falls on the crown as a whole, not on each card.
-        const n = V(q.x, (q.y - cy) * (rx / ry), q.z).normalize().lerp(out, 0.3).normalize();
+    // Two sprays from one twig, spread apart and turned about their stems.
+    const size = card[0] + (card[1] - card[0]) * rand(), roll = rand() * Math.PI, bright = 0.88 + rand() * 0.24;
+    for (const turn of [0, 1.3]) {
+      const v = out.clone().add(jitter(1.5)).add(V(0, 0.15 - droop * 1.6, 0)).normalize();
+      const side = V(0, 0, 0).crossVectors(v, Math.abs(v.y) > 0.9 ? V(1, 0, 0) : V(0, 1, 0)).normalize().applyAxisAngle(v, roll + turn);
+      const foot = p.clone().addScaledVector(v, -0.4 * size), flip = rand() < 0.5 ? -1 : 1, lean = out.clone().add(jitter(0.9));
+      for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) {
+        const q = foot.clone().addScaledVector(side, a * size * 0.5).addScaledVector(v, b * size);
+        // Round, crown-wide normals, a little different for each spray: the light falls on the crown as a whole.
+        const n = q.clone().sub(centre).multiply(V(1, rx / ry, 1)).normalize().lerp(lean, 0.4).normalize();
         const height = Math.max(0, Math.min(1, (q.y - (cy - ry)) / (2 * ry)));
-        push(q, n, (0.3 + 0.7 * far ** 1.6) * (0.8 + 0.3 * height), (sp + 0.5 + a * flip * 0.49) / 3, 0.5 + b * 0.49, out);
+        push(q, n, bright * (0.3 + 0.7 * far ** 1.6) * (0.8 + 0.3 * height), (sp + 0.5 + a * flip * 0.49) / 3, 0.01 + 0.98 * b, out);
       }
     }
   }
@@ -145,59 +148,4 @@ function build(THREE, { pos, nor, col, uv, facing }) {
   const set = (name, a, n) => g.setAttribute(name, new THREE.Float32BufferAttribute(a, n));
   set('position', pos, 3); set('normal', nor, 3); set('color', col, 3); set('aUv', uv, 2); set('aOut', facing, 3);
   return g;
-}
-
-/**
- * Leafy twigs of linden and birch, and a bough of spruce (stem end at the bottom), side by side. Opaque, so that no colour is lost where nothing is drawn:
- * red = brightness, green = coverage, blue = how yellow the leaf is.
- */
-export function leafTexture(THREE) {
-  const N = 512, canvas = Object.assign(document.createElement('canvas'), { width: 3 * N, height: N });
-  const g = canvas.getContext('2d'), rand = rng(5);
-  g.fillStyle = 'rgb(110,0,110)'; g.fillRect(0, 0, 3 * N, N);
-  for (const [sp, leaves, size] of [[0, 420, 19], [1, 620, 13]]) {
-    g.save();
-    g.beginPath(); g.rect(sp * N, 0, N, N); g.clip();
-    g.translate((sp + 0.5) * N, N / 2);
-    // Twigs radiate from the middle; leaves sit along them, denser inside.
-    const twigs = Array.from({ length: 13 }, (_, i) => [(i / 13) * Math.PI * 2 + rand() * 0.4, N * (0.27 + rand() * 0.18)]);
-    g.strokeStyle = 'rgb(60,255,60)'; g.lineWidth = 2;
-    for (const [a, l] of twigs) { g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.stroke(); }
-    for (let i = 0; i < leaves; i++) {
-      const [a, l] = twigs[i % 13], t = (0.12 + 0.93 * Math.sqrt(rand())) * l, spread = (rand() - 0.5) * (sp ? 44 : 56);
-      const light = Math.round(70 + 120 * (i / leaves) * (0.5 + rand())), hue = Math.round(rand() * 220), s = size * (0.75 + rand() * 0.5);
-      g.save();
-      g.translate(Math.cos(a) * t - Math.sin(a) * spread, Math.sin(a) * t + Math.cos(a) * spread);
-      g.rotate(a + (rand() - 0.5) * 2.4);
-      for (const half of [-1, 1]) { // the two halves of a blade catch the light differently
-        g.fillStyle = `rgb(${light + half * 14},255,${hue})`;
-        g.beginPath(); g.moveTo(-s * 0.45, 0);
-        if (sp === 0) g.bezierCurveTo(-s * 0.75, half * s * 0.55, s * 0.1, half * s * 0.75, s * 0.65, 0); // heart
-        else { g.lineTo(-s * 0.2, half * s * 0.42); g.lineTo(s * 0.6, 0); }                                 // rhombus
-        g.fill();
-      }
-      g.restore();
-    }
-    g.restore();
-  }
-  // Spruce: side twigs slant forward from the bough and carry needles all along.
-  g.save(); g.translate(2.5 * N, N); g.scale(N / 256, N / 256);
-  const line = (x0, y0, x1, y1, w, color) => { g.strokeStyle = color; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
-  const twig = (x, y, a, l) => {
-    const dx = Math.sin(a), dy = -Math.cos(a);
-    line(x, y, x + dx * l, y + dy * l, 2.5, 'rgb(55,255,120)');
-    for (let s = 0; s < l; s += 3.4) for (const side of [-1, 1]) {
-      const b = a + side * (0.75 + rand() * 0.35), n = 6 + rand() * 4, light = Math.round(45 + 120 * (s / l) + rand() * 70);
-      line(x + dx * s, y + dy * s, x + dx * s + Math.sin(b) * n, y + dy * s - Math.cos(b) * n, 1.8, `rgb(${light},255,${Math.round(rand() * 160)})`);
-    }
-  };
-  for (let y = 6; y < 256 * 0.9; y += 21) for (const side of [-1, 1]) {
-    const t = y / 256, l = 256 * 0.44 * Math.min(1, 0.45 + 2.2 * t) * (1 - t) ** 0.6 * (0.8 + rand() * 0.35);
-    twig(0, -y, side * (0.95 + rand() * 0.25), Math.min(l, 256 * 0.42));
-  }
-  twig(0, 0, 0, 256 * 0.94);
-  g.restore();
-  const t = new THREE.CanvasTexture(canvas);
-  t.minFilter = THREE.LinearMipmapNearestFilter; // half the reads; leaves hide the steps between levels
-  return t;
 }
