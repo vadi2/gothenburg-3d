@@ -3,8 +3,8 @@
 Read off four photos: [hamn-1], [hamn-2] (June 2023), [skeppsbron] (August 2021) and [stenpiren] (September 2016), see [photos.md](photos.md). Hex values are
 photo pixels. Compared with the game at 14:00 in Standard, on `main` c88141e, from the positions given. **Seen** unless marked estimated or assumed.
 
-**The largest fault:** the far shore, which you see from every quay in the centre, is a **shipyard**: orange cranes 70 m high over low dark red sheds.
-The game has a row of white palaces with red roofs there, and no crane between Karlatornet and the opera.
+**Was the largest fault:** the far shore, which you see from every quay in the centre, is a **shipyard**: orange cranes 70 m high over low dark red sheds.
+Fixed on 23 December 2026: the cranes (#560), the red sheds and the yellow office (#587). The table's last column is how it was before.
 
 ## The far shore, from Stenpiren
 Camera -604,112 facing yaw 291 (Karlatornet) to 322.
@@ -53,6 +53,7 @@ Seen [hamn-1, hamn-2], bright high cloud, light wind:
 ## Stenpiren's terminal
 The game has it (-557,118) and the shape is right: glass box, large flat roof with a wooden underside. What differs, camera -508,112 facing west:
 - The roof **juts out 6 to 8 m in a sharp point** at the corner (estimated) and rises towards it; in the game it sticks out about 2 m and is level. Roof edge light grey metal, about 0.8 m high.
+  Built since: see [stenpiren.md](stenpiren.md).
 - Glass is **clear**: you see a shop, lamps and people inside. The game has dark mirror glass.
 - A **portal of rough grey granite** stands in the glass front; a round clock on a bracket under the roof; box hedges in wooden tubs; orange sign posts shaped like a crane, `#f6964c`.
 - **Ground:** large smooth slabs, about 0.4 × 1 m, light grey `#95938f`, with **bands of dark grey** `#6c655e` of the same slab, thinning out like a barcode towards the water. Not a crack, no

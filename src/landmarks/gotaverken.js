@@ -31,7 +31,7 @@ function local(s, ring, e, n, deg) {
  * Walls and roof over an outline. The roof is made of strips [from, height, to, height] along axis 0 (u) or 1 (v).
  * `ribs`: colour of the corrugation; `band`: [below the eaves, thickness, colour]. Returns the walls for doors and windows.
  */
-function hall(s, p, axis, strips, { wall, ribs, step = 0.9, roof = ROOF, band, stripes = [] }) {
+export function hall(s, p, axis, strips, { wall, ribs, step = 0.9, roof = ROOF, band, stripes = [] }) {
   const high = (x) => { const q = strips.find(([a, , b]) => x >= a - 0.01 && x <= b + 0.01) ?? strips[x < strips[0][0] ? 0 : strips.length - 1]; return q[1] + ((x - q[0]) / (q[2] - q[0])) * (q[3] - q[1]); };
   const walls = [];
   p.forEach((a, i) => {
@@ -81,7 +81,7 @@ function doors(w, n, wide, high, k = DOOR) {
   }
 }
 /** A row of windows along a wall. */
-function row(w, y0, y1, step, gap, k = PANE, from = 0.8, to = w.l - 0.8, frame = null) {
+export function row(w, y0, y1, step, gap, k = PANE, from = 0.8, to = w.l - 0.8, frame = null) {
   const n = Math.max(1, Math.round((to - from) / step)), d = (to - from) / n;
   for (let i = 0; i < n; i++) { const a = from + i * d + gap / 2, b = a + d - gap; if (frame) w.face(a - 0.12, b + 0.12, y0 - 0.12, y1 + 0.12, frame, 0.09); w.face(a, b, y0, y1, k, 0.13); }
 }

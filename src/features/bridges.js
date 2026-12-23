@@ -320,9 +320,9 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         else if (kind == ${PATH}) diffuseColor.rgb *= (vColor.r > 0.44 ? 0.45 + 0.75 * detail.b : 0.7 + 0.6 * detail.r) * (0.8 + 0.4 * tone);
         else if (kind == ${GRANITE}) {
           // Courses of blocks, each row shifted; on top, one row of long slabs.
-          float row = level ? 0.0 : floor(v / 0.42), size = level ? 1.7 : 1.25;
+          float row = level ? 0.0 : floor(v / 0.44), size = level ? 1.7 : 1.25;
           float x = u + row * 0.47 + 0.3 * dice(vec2(row, 7.0));
-          float joint = max(stripes(x, size, 0.018, wu), level ? 0.0 : stripes(v, 0.42, 0.016, wv));
+          float joint = max(stripes(x, size, 0.018, wu), level ? 0.0 : stripes(v, 0.44, 0.016, wv));
           float drawn = level ? 1.0 : 1.0 - photoOn; // the photo of a wall has its own blocks and joints
           float own = dice(vec2(floor(x / size), row));
           diffuseColor.rgb *= mix(1.0, 0.8 + 0.42 * own, drawn) * mix(0.72 + 0.56 * detail.r, 1.0, photoOn) * (0.85 + 0.3 * tone);
@@ -332,7 +332,16 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
             sort = 1;
             face = 0.03 + mod(vec2(v, u) + own * 7.0, vec2(0.54, 0.84)); fx = fx.yx; fy = fy.yx;
             hewnRight.xz = up; hewnUp.xz = along;
-          } else sort = 0;
+          } else {
+            sort = 0;
+            ${dry ? '' : `// Quay walls (docs/reference/water-and-quays.md): brown stone, no two courses alike, with lime that ran out of the joints.
+            // What stands above the ground, a parapet, stays pale.
+            float under = 1.0 - smoothstep(0.2, 0.45, vAt.y);
+            float batch = smoothstep(0.3, 0.7, textureLod(blotches, vec2(u * 0.021 + row * 0.37, row * 0.173), 0.0).w);
+            diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.58, 0.525, 0.47), vec3(0.87, 0.81, 0.75), batch), under);
+            float lime = smoothstep(0.6, 0.78, textureLod(blotches, vec2(u * 0.11, v * 0.012), 0.0).z * 0.7 + textureLod(blotches, vec2(u * 0.013, 0.7), 0.0).x * 0.3);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.39, 0.34), 0.45 * lime * under * (0.5 + detail.r));`}
+          }
           rough = (level ? 0.5 : 0.7) + 0.3 * detail.r + 0.2 * joint; // on top, polished by feet and ropes
         } else if (kind == ${WOOD}) {
           float x = level ? u : v;
@@ -390,8 +399,10 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         // Weed and wet stone at the waterline, which is DROP below the ground of the harbour.
         if (kind >= ${GRANITE} && (kind < ${PAINT} || kind == ${TOWER}) && !level && ${!dry} && vAt.y < ${(1.1 - DROP).toFixed(2)}) {
           float above = vAt.y + ${DROP.toFixed(2)};
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.62, 0.58), 1.0 - smoothstep(0.35, 0.6 + 0.4 * damp, above));
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.028, 0.036, 0.018), 0.85 * (1.0 - smoothstep(0.08, 0.2 + 0.25 * damp, above)));
+          // Its upper edge is ragged: the stone drinks here more, there less.
+          float rag = damp + 0.6 * (textureLod(blotches, vec2(spot.x * 0.09, v * 0.05), 0.0).x - 0.5) + 0.25 * (detail.r - 0.5);
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.5, 0.49, 0.45), 1.0 - smoothstep(0.4 + 0.35 * rag, 0.62 + 0.45 * rag, above));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.03, 0.042, 0.017), 0.85 * (1.0 - smoothstep(0.1 + 0.15 * rag, 0.24 + 0.4 * rag, above)));
           rough = mix(rough, 0.16, 1.0 - smoothstep(0.3, 0.5 + 0.4 * damp, above)); // still wet from the last wave
         }
       }`);
