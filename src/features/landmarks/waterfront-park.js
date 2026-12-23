@@ -61,6 +61,7 @@ function villa(p, f, drop) {
     f.row(e, n, 6.9, 1.25, 2.7, { ...w, margin: 0.8, hood: 0.35, skip: (k) => porch && Math.abs(k - mid) < 2 });
     f.row(e, n, 10.55, 0.95, 0.75, { ...w, margin: 0.8, bars: [1, 0], sill: 0, lit: 0.3 });
     for (const t of [0.45, e.len - 0.45]) f.pilaster(e, t, F1 + 0.35, EAVE - 1, 0.8, 0.16, VILLA_TRIM);
+    f.drains(e, 1.12, -drop, EAVE - 1, { out: 0.25 });
     for (let k = 1; k * 0.75 < e.len; k++) f.block(...at(e, k * 0.75), e.n[0], e.n[1], 0.22, EAVE - 0.66, EAVE - 0.4, 0.4, VILLA_TRIM);
     if (!porch) return;
     // Middle bays: tall arched windows over a balcony, half columns and a pediment.

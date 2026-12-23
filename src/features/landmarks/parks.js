@@ -32,12 +32,13 @@ function theatre(p, f, drop) {
     f.row(e, 13, 1.5, 1.5, 2.9, { ...low, at: (i) => (i === 6 ? { glass: DOOR, bars: [1, 0] } : {}) });
     f.row(e, 13, 6.2, 1.35, 2.9, { ...high, at: (i) => (i % 2 ? {} : { pediment: 0.45 }) });
     for (let i = 0; i <= 13; i++) f.pilaster(e, Math.min(Math.max((e.len * i) / 13, 0.45), e.len - 0.45), 5.4, EAVE - 0.5, 0.55, 0.13, C.trim);
+    f.drains(e, (e.len * 2) / 13 + 0.46, -drop, EAVE - 0.55, { out: 0.29 });
   }
   for (const s of [-1, 1]) for (const y of [1.5, 6.2]) f.window(23.5, s * 12.9, 1, 0, y, 1.35, 2.9, y > 5 ? high : low);
   f.row(edges(rear)[3], 5, 1.6, 1.3, 2.5, low); f.row(edges(rear)[3], 5, 6, 1.2, 2, { ...high, hood: 0 });
   // The front: five arched doors under five arched foyer windows between half columns, and a gable over the middle.
   const front = edges(foyer)[1], mid = 0.35;
-  f.row(front, 5, 0.9, 1.9, 3.6, { arch: true, fw: 0.22, glass: DOOR, bars: [1, 1], proud: 0.06 });
+  f.row(front, 5, 0.9, 1.9, 3.6, { arch: true, fw: 0.22, glass: DOOR, panes: true, bars: [1, 1], proud: 0.06 });
   f.row(front, 5, 6, 2, 3.7, { arch: true, fw: 0.24, bars: [1, 2], lit: 1 });
   for (let i = 0; i <= 5; i++) { const z = Math.min(Math.max(-10.2 + 4.22 * i, -9.7), 10.4); p.cyl(0.3, 0.35, 4.2, 10, C.trim, 30.2, 7.75, z); p.box(0.9, 0.3, 0.9, C.trim, 30.2, 5.55, z); p.box(0.85, 0.3, 0.85, C.trim, 30.2, 9.9, z); }
   for (const e of [edges(foyer)[0], edges(foyer)[2]]) { f.row(e, 2, 1.4, 1.5, 3, low); f.row(e, 2, 6, 1.7, 3.5, { arch: true, fw: 0.22, bars: [1, 2], lit: 1 }); }
@@ -63,7 +64,7 @@ function marketHall(p, f, drop) {
     f.pediment(...at, nx, nz, half * 2, 8.8, 2.1, 5.7, YELLOW, C.trim, ZINC, 0.35);
     f.tri(YELLOW, [x - nx * 5 + nz * half, 8.75, z - nz * 5 - nx * half], [x - nx * 5 - nz * half, 8.75, z - nz * 5 + nx * half], [x - nx * 5, 11, z - nz * 5], [-nx, 0, -nz]); // back of the gable
     f.window(...at, nx, nz, 0.15, w, 5.8, { arch: true, frame: STONE, fw: 0.4, out: 0.14, bars: [3, 2], bar: GREEN_IRON, lit: 1 });
-    f.window(...at, nx, nz, 0.12, w * 0.62, 2.6, { frame: GREEN_IRON, fw: 0.12, glass: DOOR, bars: [1, 0], out: 0.16, proud: 0.05 });
+    f.window(...at, nx, nz, 0.12, w * 0.62, 2.6, { frame: GREEN_IRON, fw: 0.12, glass: DOOR, panes: true, bars: [1, 0], out: 0.16, proud: 0.05 });
   };
   for (const i of [0, 4]) f.row(e[i], 15, 2.2, 2.2, 2.6, { ...win, skip: (k) => k === 7 || k === 2 || k === 12 });
   for (const i of [2, 6]) f.row(e[i], 7, 2.2, 2.2, 2.6, { ...win, skip: (k) => k === 3 });
@@ -118,7 +119,7 @@ function university(p, f, drop) {
   const g = { arch: 0.5, fw: 0.2, frame: STONE, bars: [1, 2] }, a = { fw: 0.24, frame: STONE, bars: [1, 2], sill: 0.25, lit: 0.5 };
   const bays = (e, n, o = {}) => { f.row(e, n, 2, 1.6, 2.6, { ...g, ...o }); f.row(e, n, 6.7, 1.6, 3.2, { ...a, hood: 0.25, ...o }); f.row(e, n, 12, 1.5, 2.6, { ...a, arch: 0.4, ...o }); };
   coat(front, EAVE); f.hip(-24, 30, 4, 20.6, EAVE, 22.5, VERDIGRIS, { over: 0.6 });
-  bays(edges(front)[2], 13, { skip: (i) => i > 3 && i < 9 }); bays(edges(front)[0], 13, { skip: (i) => i > 3 && i < 10 });
+  bays(edges(front)[2], 13, { skip: (i) => i > 3 && i < 9 }); f.drains(edges(front)[2], (47 / 13) * 2, -drop, EAVE - 0.7, { out: 0.26 }); bays(edges(front)[0], 13, { skip: (i) => i > 3 && i < 10 });
   for (const r of [L, R]) { // end pavilions with their own gables
     coat(r, EAVE); const [n, e, s, w] = edges(r), x = (r[0][0] + r[1][0]) / 2, z = r[2][1];
     f.hip(r[0][0], r[1][0], r[0][1], z, EAVE, 24, VERDIGRIS, { over: 0.6 }); bays(s, 3); bays(n, 3); bays(r === L ? w : e, 6);
