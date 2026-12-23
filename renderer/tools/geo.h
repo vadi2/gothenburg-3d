@@ -76,6 +76,7 @@ struct Mats {
   uint16_t brick() { return (*this)("brick", {.rough = .85f, .layer = layer("brick_b"), .scale = 1.1f}); }
   uint16_t plaster() { return (*this)("plaster", {.rough = .88f, .layer = layer("plaster_old"), .scale = 2.6f, .bump = .7f}); }
   uint16_t stone() { return (*this)("ashlar", {.rough = .8f, .layer = layer("plaster"), .scale = 2.2f, .bump = .8f}); }
+  uint16_t uprights() { return (*this)("wood boards upright", {.rough = .72f, .layer = layer("planks"), .scale = 1.5f}); }
   uint16_t boards() { return (*this)("wood boards", {.rough = .72f, .layer = layer("planks"), .scale = 1.5f, .flags = F_TURN}); }
   uint16_t corrugated() { return (*this)("corrugated sheet", {.rough = .5f, .layer = layer("corrugated"), .scale = 1.6f}); }
   uint16_t panels() { return (*this)("panels", {.rough = .5f, .layer = layer("concrete"), .scale = 4.f, .bump = .3f}); }
