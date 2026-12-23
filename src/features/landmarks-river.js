@@ -131,7 +131,8 @@ export default {
 };
 
 /**
- * One physically based material for all models here; the sky is mirrored through the environment map (sky-env.js).
+ * One material for all models here. Cinematic: physically based, mirroring the sky through the environment map
+ * (sky-env.js). Standard: matte light plus a sketch of the same reflection, at two thirds of the time per pixel.
  * The vertex attribute `glass` = (surface, lit) tells the surfaces apart:
  *   surface > 0.01  glass, and how strongly it mirrors: dark behind, each pane a little out of true, lit from inside at night
  *   0               matte: stone, brick, wood
@@ -141,10 +142,22 @@ export default {
  */
 function surfaceMaterial(ctx) {
   const { THREE } = ctx;
-  const mat = new THREE.MeshStandardMaterial({ name: 'river-landmarks', vertexColors: true });
+  const real = ctx.quality === 'cinematic';
+  const mat = new THREE[real ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({ name: 'river-landmarks', vertexColors: true });
   const night = ctx.sky?.uniforms?.night ?? { value: 0 };
+  const zenith = { value: new THREE.Color('#2f6fb5') }, horizon = { value: new THREE.Color('#b7cbdc') };
+  const sun = { value: new THREE.Vector3(0, 1, 0) }, shine = { value: new THREE.Color() };
+  if (!real) {
+    // The sky's colours are finished screen colours; the shader works in linear light.
+    ctx.sky?.onChange?.((sky) => { for (const [to, from] of [[zenith, 'zenith'], [horizon, 'horizon']]) to.value.setFromVector3(sky.uniforms[from].value).convertSRGBToLinear(); });
+    ctx.onUpdate(() => {
+      if (!ctx.sun) return;
+      sun.value.copy(ctx.sun.position).sub(ctx.sun.target.position).normalize();
+      shine.value.copy(ctx.sun.color).multiplyScalar(Math.min(1, ctx.sun.intensity / 2) * (1 - night.value));
+    });
+  }
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uNight = night;
+    Object.assign(sh.uniforms, { uNight: night, uZenith: zenith, uHorizon: horizon, uSun: sun, uShine: shine });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 glass;\nvarying vec2 vGlass;\nvarying vec3 vWorldP, vWorldN;\nvarying float vUp;')
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -155,6 +168,7 @@ function surfaceMaterial(ctx) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         uniform float uNight;
+        uniform vec3 uZenith, uHorizon, uSun, uShine;
         varying vec2 vGlass;
         varying vec3 vWorldP, vWorldN;
         varying float vUp;
@@ -185,7 +199,15 @@ function surfaceMaterial(ctx) {
             metal = step(vGlass.x, -1.0);
             rough = clamp(-vGlass.x - metal - wear * 0.9, 0.08, 1.0);
           }
-        }`)
+        }`);
+    const glow = `if (uNight * vGlass.y > 0.0) {
+          // Lamps and things inside, blurred: patches of light behind the pane that shift a little as you pass.
+          vec3 V = normalize(vWorldP - cameraPosition);
+          vec2 room = vec2(vWorldP.x + vWorldP.z, vWorldP.y) + V.xy * 1.5;
+          float inside = 0.5 + 0.75 * lrNoise(room * vec2(0.9, 0.7)) + 0.25 * lrNoise(room * 3.1);
+          totalEmissiveRadiance += vec3(1.0, 0.66, 0.34) * vGlass.y * uNight * inside * (0.89 - 0.35 * pow(1.0 - abs(dot(V, normalize(vWorldN))), 3.0));
+        }`;
+    sh.fragmentShader = real ? sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
       .replace('#include <normal_fragment_maps>', `if (pane || vGlass.x < 0.0) {
@@ -195,13 +217,26 @@ function surfaceMaterial(ctx) {
       // Coated panes, two layers of them, mirror more than the 4 % of a single clear surface.
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         if (pane) material.specularColor = material.specularColorBlended = vec3(0.04 + 0.14 * vGlass.x);`)
-      .replace('#include <emissivemap_fragment>', `if (uNight * vGlass.y > 0.0) {
-          // Lamps and things inside, blurred: patches of light behind the pane that shift a little as you pass.
-          vec3 V = normalize(vWorldP - cameraPosition);
-          vec2 room = vec2(vWorldP.x + vWorldP.z, vWorldP.y) + V.xy * 1.5;
-          float inside = 0.5 + 0.75 * lrNoise(room * vec2(0.9, 0.7)) + 0.25 * lrNoise(room * 3.1);
-          totalEmissiveRadiance += vec3(1.0, 0.66, 0.34) * vGlass.y * uNight * inside * (0.89 - 0.35 * pow(1.0 - abs(dot(V, normalize(vWorldN))), 3.0));
-        }`);
+      .replace('#include <emissivemap_fragment>', glow)
+      : sh.fragmentShader
+        .replace('#include <emissivemap_fragment>', glow)
+        .replace('#include <opaque_fragment>', `if (pane || vGlass.x < 0.0) {
+          vec3 V = normalize(vWorldP - cameraPosition), N = normalize(vWorldN + vec3(bend, bend + (pane ? sin(vGlass.x * 91.0) * 0.5 : 0.0), -bend) * 0.035);
+          vec3 R = reflect(V, N);
+          float edge = 1.0 - abs(dot(V, N)), blur = pane ? 0.0 : rough;
+          vec3 mirror = mix(uHorizon, uZenith, smoothstep(0.0, 0.7, R.y));
+          if (pane) {
+            // Roofs of the other side of the street or river, in steps of about three degrees.
+            float turn = atan(R.z, R.x) * 19.0, roof = 0.05 + 0.13 * mix(lrHash(vec2(floor(turn), 3.0)), lrHash(vec2(floor(turn * 0.31), 5.0)), 0.5);
+            mirror = mix(uHorizon * mix(vec3(0.16, 0.15, 0.13), vec3(0.3, 0.27, 0.23), lrHash(vec2(floor(turn), 9.0))), mirror, smoothstep(roof - 0.008, roof + 0.008, R.y));
+          } else mirror *= smoothstep(-0.3 - blur, 0.2 + blur, R.y);
+          float toSun = max(dot(R, uSun), 0.0);
+          mirror += uShine * (pane ? 8.0 * pow(toSun, 900.0) + 0.5 * pow(toSun, 24.0) : 0.6 * (1.0 - blur) * pow(toSun, 12.0));
+          edge *= edge * edge * edge;
+          float f = pane ? 0.04 + 0.14 * vGlass.x + 0.7 * edge : mix(0.04 + 0.5 * (1.0 - blur) * edge, 0.8, metal);
+          outgoingLight = mix(outgoingLight, mirror * mix(vec3(1.0), diffuseColor.rgb, metal), f);
+        }
+        #include <opaque_fragment>`);
   };
   return mat;
 }
