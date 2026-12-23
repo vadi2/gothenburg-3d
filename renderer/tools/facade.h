@@ -71,7 +71,7 @@ inline void wall(Geo& g, Mats& M, const WallTris& w) {
     float s = mirrored ? -1.f : 1.f, uv[4][2] = {{-hw * s, -hh}, {hw * s, -hh}, {hw * s, hh}, {-hw * s, hh}}; uint32_t id = paneId(hw, hh, uint32_t(int(p[0].x * 7)) * 73856093u ^ uint32_t(int(p[0].y * 7)) * 19349663u ^ uint32_t(int(p[0].z * 7)) * 83492791u); (void)cx; (void)cy;
     uint16_t m = M("window", {.rough = .02f, .kind = M_WINDOW}); for (auto t : {std::array<int, 3>{0, 1, 2}, std::array<int, 3>{0, 2, 3}}) { V3 a[3]; float b[3][2]; for (int k = 0; k < 3; k++) { a[k] = p[t[size_t(k)]]; b[k][0] = uv[t[size_t(k)]][0]; b[k][1] = uv[t[size_t(k)]][1]; } g.triRaw(a, f.N, b, id, m); } };
   static const V3 FRAMES[] = {{.7f, .69f, .65f}, {.7f, .69f, .65f}, {.62f, .58f, .48f}, {.05f, .1f, .07f}, {.16f, .05f, .03f}, {.05f, .05f, .055f}};
-  V3 fc = w.style == MODERN ? V3{.05f, .052f, .056f} : FRAMES[(w.seed / 7) % 6]; uint16_t paint = M("window paint", {.rough = .45f}), tin = M("sheet metal", {.rough = .4f, .layer = M.layer("sheet"), .scale = 2.f, .bump = .2f});
+  V3 fc = w.style == MODERN ? V3{.05f, .052f, .056f} : FRAMES[(w.seed / 7) % 6]; uint16_t paint = M("window paint", {.rough = .45f}), tin = M("sheet metal", {.rough = .42f, .flags = F_WET});
 
   if (w.lod == 0) { flat(); for (auto& o : open) if (o.kind == 0) pane(o, .03f, 1); else box(g, f, o.x0, o.x1, o.y0, o.y1, 0, .04f, fc * .6f, paint); return; }
 
