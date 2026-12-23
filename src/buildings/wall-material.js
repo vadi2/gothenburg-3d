@@ -1,5 +1,6 @@
 // The one material of all buildings: Lambert, with the facade drawn by facade-shader.js.
 import { FACADE_PARS } from './facade-shader.js';
+import { STEPS } from './styles.js';
 
 // Photographed walls (core/materials.js). `kind` in facade() below is the place in this list.
 export const WALL_PHOTOS = ['brick-red', 'brick-yellow', 'plaster-smooth', 'plaster-rough', 'wood-panel', 'granite-blocks', 'concrete', 'granite-slabs', 'roof-tiles'];
@@ -17,7 +18,13 @@ export function facadeMaterial(THREE, night, sky, cinematic, photo) {
       .replace('#include <common>', `#include <common>
 attribute vec4 aWall; attribute vec4 aFac;
 varying vec4 vWall; flat varying vec4 vFac;`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = vec4(aWall.xy, abs(aWall.zw)) * 0.02; vFac = aFac; vFac.w += 256.0 * step(aWall.z, -0.5) + 512.0 * step(aWall.w, -0.5);');
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWall = vec4(aWall.xy, abs(aWall.zw)) * 0.02; vFac = aFac; vFac.w += 256.0 * step(aWall.z, -0.5) + 512.0 * step(aWall.w, -0.5);
+#ifdef USE_INSTANCING
+if (aFac.x < 0.5 && aFac.z > ${STEPS - 0.5}) { // steps: true metres along them, and one of the six slabs in the photo
+  if (abs(normal.x) < 0.5) vWall.x *= length(instanceMatrix[0].xyz);
+  vWall.xy += vec2(0.32 * aFac.y, 0.0) + floor(fract(instanceMatrix[3].xz * 0.37) * vec2(2.0, 3.0)) * vec2(0.9, 0.6);
+}
+#endif`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${photo.glsl}${FACADE_PARS}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = facade(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));')
