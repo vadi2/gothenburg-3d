@@ -63,7 +63,7 @@ export default {
     for (const kind in points) points[kind] = clearOut(points[kind], T, kind === 'street_lamp');
 
     // ---------- Walls, portals, tunnels.
-    const soup = new Soup(THREE), lamps = [], walls = [], inner = baked(THREE);
+    const soup = new Soup(THREE), rails = new Soup(THREE), lamps = [], walls = [], inner = baked(THREE);
     const roads = [], lines = [];
     const asphalt = new THREE.Color('#4b4e53'), paint = new THREE.Color('#d9d9d2');
     for (const run of T.runs) {
@@ -95,7 +95,7 @@ export default {
       if (tube) return;
       let s = 0;
       const bed = pts.map((p, i) => ({ x: p.x, z: p.z, nx: -p.nx, nz: -p.nz, y: p.y + ROAD_Y, s: i ? (s += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z)) : 0, piece: { l: p.hw, r: p.hw, gapL: 1, gapR: 1 } }));
-      for (let i = 0; i + 1 < bed.length; i++) for (const o of [-0.72, 0.72]) soup.strip(bed[i], bed[i + 1], o + 0.06, o - 0.06, 0.13, 'steel');
+      for (let i = 0; i + 1 < bed.length; i++) for (const o of [-0.72, 0.72]) rails.strip(bed[i], bed[i + 1], o + 0.06, o - 0.06, 0.13, 'steel');
       bridges.railways?.push(bed);
     }
     function at(p, o, y) { return [p.x + p.nx * o, y, p.z + p.nz * o]; }
@@ -145,6 +145,7 @@ export default {
     ctx.scene.add(group);
     const mesh = (name, geometry, material) => { const m = new THREE.Mesh(geometry, material); m.name = name; m.receiveShadow = true; m.userData.maxDist = 1500; group.add(m); return m; };
     mesh('tunnel-walls', soup.geometry(), stone).castShadow = true;
+    if (rails.n) mesh('sunk-rails', rails.geometry(), stone);
     mesh('tunnel-inside', inner.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })).castShadow = true; // lamps burn day and night
 
     // The road is made like the streets, so that it goes on without a seam, at the height of the run it belongs to.
