@@ -19,7 +19,8 @@ async function open(query, options = {}) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(`http://localhost:${PORT}/?only=roads,minimap,bike-share,touch-controls&${query}`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 });
-  await page.evaluate(() => { const r = window.__game.ctx.renderer; r.shadowMap.enabled = false; r.setPixelRatio(0.25); window.frames = 0; window.__game.ctx.onUpdate(() => { window.frames++; }); });
+  // Drawing the city in software takes a third of the processor time, and this test only looks at the maps.
+  await page.evaluate(() => { const r = window.__game.ctx.renderer; r.render = () => {}; window.frames = 0; window.__game.ctx.onUpdate(() => { window.frames++; }); });
   return {
     page, errors,
     state: () => page.evaluate(() => {
