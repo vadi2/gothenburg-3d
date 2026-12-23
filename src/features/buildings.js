@@ -1183,8 +1183,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (near > 0.0) {
     up = viewMatrix[1].xyz; right = cross(up, nrm);
     into = -vec2(dot(viewDir, right), dot(viewDir, up)) / max(dot(viewDir, nrm), 0.08);
-    #if NUM_DIR_LIGHTS > 0
-      vec3 sun = directionalLights[0].direction;
+    #ifdef SUN_DIRECTION
+      vec3 sun = SUN_DIRECTION;
       float out_ = dot(sun, nrm);
       sunny = out_ > 0.02;
       if (sunny) toSun = clamp(vec2(dot(sun, right), dot(sun, up)) / out_, -6.0, 6.0);

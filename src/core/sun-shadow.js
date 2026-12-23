@@ -132,6 +132,18 @@ const LOOKUP = '( directLight.visible && receiveShadow ) ? getSunShadow(';
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin
   .replace(LOOKUP, '( directLight.visible && receiveShadow && sunLightShadow.shadowIntensity > 0.0 && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getSunShadow(');
 
+// For feature shaders that need the sun itself. `directionalLights[0]` does not exist once the light has been swapped, and
+// a block behind `#if NUM_DIR_LIGHTS > 0` disappears without an error. Use `#ifdef SUN_DIRECTION` instead.
+THREE.ShaderChunk.lights_pars_begin += `
+#if NUM_SUN_LIGHTS > 0
+  #define SUN_DIRECTION sunLights[ 0 ].direction
+  #define SUN_COLOR sunLights[ 0 ].color
+#elif NUM_DIR_LIGHTS > 0
+  #define SUN_DIRECTION directionalLights[ 0 ].direction
+  #define SUN_COLOR directionalLights[ 0 ].color
+#endif
+`;
+
 const FIVE_SAMPLES = /shadow = \(\s*texture\( shadowMap[\s\S]*?\) \* 0\.2;/;
 const useSamples = (n) => {
   THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace(FIVE_SAMPLES, `

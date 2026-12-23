@@ -345,8 +345,8 @@ function createMeshes(ctx, tiles, total) {
           diffuseColor.rgb *= 1.0 + leafFade * leaves;
         }`}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        #if NUM_DIR_LIGHTS > 0
-          reflectedLight.indirectDiffuse += ${morph ? '0.24' : '0.3 * vLeaf.w'} * directionalLights[0].color * BRDF_Lambert(diffuseColor.rgb);
+        #ifdef SUN_COLOR
+          reflectedLight.indirectDiffuse += ${morph ? '0.24' : '0.3 * vLeaf.w'} * SUN_COLOR * BRDF_Lambert(diffuseColor.rgb);
         #endif`);
     // Sun flecks: the crown's shadow has gaps, larger than the drawn ones so they survive the shadow map's blur.
     if (shadow) shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>', `
