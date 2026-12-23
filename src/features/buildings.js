@@ -1392,10 +1392,15 @@ vec3 fBricks(vec3 c, vec2 p, vec2 size, float joint, vec2 px) {
     fRelief = 1.0 - 0.75 * m * (1.0 - open) * (1.0 - smoothstep(0.01, 0.03, px.y));
   }
   bool stone = size.y > 0.3;
-  // Every fifth brick or so is burnt darker; lime mortar is paler than red brick.
+  // No two bricks left the kiln alike: from burnt, towards plum (red clay) or brown (yellow clay), to pale and sandy.
   vec3 face = c * (1.0 + tone * 0.22 * fade), bed = c * 0.72 + 0.05;
+  if (!stone) {
+    float fired = tone + 0.5;
+    vec3 burnt = c.r > c.g * 1.7 ? vec3(0.66, 0.68, 0.84) : vec3(0.74, 0.68, 0.6);
+    face = c * mix(vec3(1.0), fired < 0.5 ? mix(burnt, vec3(1.0), smoothstep(0.0, 0.42, fired)) : mix(vec3(1.0), vec3(1.2, 1.27, 1.26), smoothstep(0.55, 1.0, fired)), fade);
+  }
   float sharp = stone ? 0.0 : 1.0 - smoothstep(0.08, 0.25, px.y / size.y);   // only where a brick covers several pixels
-  face *= 1.0 + sharp * (tone * 0.1 - 0.22 * smoothstep(0.28, 0.34, tone));
+  if (!stone) face *= 1.0 - sharp * 0.2 * step(0.93, fract(tone * 37.0));       // a few almost black
   bed = mix(bed, c * 0.55 + 0.11, sharp);
   if (fInto != vec2(0.0) && px.y < 0.03) {
     float close = 1.0 - smoothstep(0.01, 0.03, px.y);
@@ -1748,6 +1753,10 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       if (px1 < 0.03 && photoOn < 1.0) wear += (fNoise(p * 38.0) - 0.5) * 0.09 * (1.0 - smoothstep(0.008, 0.03, px1));
     }
     wear -= 0.2 * (1.0 - smoothstep(0.3, 0.75 + 0.7 * streak, v));
+    if (brick || (style == 1 && v <= g0 && seed < 0.6)) {
+      // Batches from different kilns, a few bricks across, and a day's work at a time. Seen when single bricks no longer are.
+      wear += (fNoise(p * vec2(1.9, 5.5) + seed * 61.0) - 0.5) * 0.2 + (fHash(vec2(floor(v / 1.36 + 0.3 * streak), seed * 77.0)) - 0.5) * 0.07;
+    }
     c *= 1.0 + near * wear;
   }
 
@@ -2036,7 +2045,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (!door && style != 5 && near > 0.0 && face.y < -half_.y) {
       float below = -face.y - half_.y - frameW, edge = abs(abs(face.x) - half_.x - frameW * 0.5);
       float run = (1.0 - smoothstep(0.04, 0.16, edge)) * 0.7 + 0.5 * fNoise(vec2(face.x * 14.0, id * 60.0)) * step(abs(face.x), half_.x + frameW);
-      c *= 1.0 - 0.38 * near * run * step(0.0, below) * (1.0 - smoothstep(0.1, 0.6 + 0.9 * id, below));
+      c *= 1.0 - (brick ? 0.55 : 0.42) * near * run * step(0.0, below) * (1.0 - smoothstep(0.1, 0.8 + 1.1 * id, below));
     }
     c *= 1.0 - 0.35 * sill * (door ? 0.0 : 1.0);
     // Under a door lies a stone threshold instead of the frame.
@@ -2122,6 +2131,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (style >= 1 && style <= 4 && u < 0.8 && L > 9.0 && near > 0.0 && v > 0.15 - below && v < H - 0.1) {
     float a = (u - 0.24) / 0.055, r0 = 0.055;
     float body = fCov(abs(u - 0.24) - r0, px.x) * near;
+    // Leaking joints and splashes at the foot have left the wall beside it dark.
+    float leak = fNoise(vec2(u * 9.0, v * 0.35 + seed * 30.0)) * (1.0 - fract(v / 2.0) * 0.6);
+    c *= 1.0 - near * (0.85 * leak * (1.0 - smoothstep(0.08, 0.42, abs(u - 0.27))) + 0.2 * (1.0 - smoothstep(0.2, 1.1, length(vec2(u - 0.3, v + below)))));
     float shade = fCov(abs(u + toSun.x * 0.1 - 0.24) - r0, px.x + 0.01) * near * (1.0 - body);
     if (sunny) fSun *= 1.0 - 0.85 * shade; else c *= 1.0 - 0.2 * shade;
     vec3 tin = mix(vec3(0.3, 0.31, 0.31), base * 0.85, step(0.5, fract(seed * 17.0))) * (1.0 - 0.35 * fLine(v, 2.0, 0.05, px.y));
