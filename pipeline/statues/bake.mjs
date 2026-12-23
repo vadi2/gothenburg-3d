@@ -12,10 +12,10 @@ import * as figures from './figures.mjs';
 const from = process.env.MESHOPT ?? createRequire(import.meta.url).resolve('meshoptimizer');
 const { MeshoptSimplifier: simplifier } = await import(pathToFileURL(from));
 await simplifier.ready;
-const LODS = [14000, 1500]; // triangles: close up, and from across the square
+const LODS = [14000, 1500]; // triangles: close up, and from across the square (or the figure's own `lods`)
 
 const header = [], blobs = [];
-for (const [name, make] of Object.entries(figures)) {
+for (const [name, make] of Object.entries(figures).filter(([, f]) => typeof f === 'function')) {
   const made = make(THREE), skins = made.map(([g]) => g), pos = [], nor = [], shade = [], index = [];
   for (const [g, share] of made) {
     const P = g.attributes.position.array, N = g.attributes.normal.array, base = pos.length / 3;
@@ -27,12 +27,20 @@ for (const [name, make] of Object.entries(figures)) {
       }
       shade.push(Math.round(255 * Math.max(0, 1 - dark)));
     }
+    let ids = g.index.array;
+    if (made.bend) { // unrolled round a drum of this radius: bend it, and leave out the back nobody sees
+      ids = ids.filter((_, i, a) => { const t = i - (i % 3); return [0, 1, 2].some((k) => N[3 * a[t + k] + 2] > -0.5); });
+      for (let i = 0; i < P.length; i += 3) {
+        const a = P[i] / made.bend, q = made.bend + P[i + 2], [nx, nz] = [N[i], N[i + 2]], c = Math.cos(a), s = Math.sin(a);
+        P[i] = s * q; P[i + 2] = c * q; N[i] = nx * c + nz * s; N[i + 2] = nz * c - nx * s;
+      }
+    }
     for (const v of P) pos.push(v);
     for (const v of N) nor.push(v);
-    index.push([Uint32Array.from(g.index.array, (v) => base + v), share]);
+    index.push([Uint32Array.from(ids, (v) => base + v), share]);
   }
   const scale = pos.reduce((m, v) => Math.max(m, Math.abs(v)), 0), P = Float32Array.from(pos), entry = { name, scale, lods: [] };
-  for (const target of LODS) {
+  for (const target of made.lods ?? LODS) {
     const small = index.flatMap(([full, share]) => [...simplifier.simplify(full, P, 3, Math.min(Math.round(target * share) * 3, full.length), 0.05)[0]]);
     const ids = new Map(), out = new Uint16Array(small.length);
     small.forEach((v, i) => { if (!ids.has(v)) ids.set(v, ids.size); out[i] = ids.get(v); });

@@ -1,6 +1,7 @@
 // Ride feel test: drives the real bike through the real city with a fixed clock (no waiting for frames), and
 // measures pace, hills, wall contact and the chase camera. Build first (npm run build).
-// Usage: node tests/ride-feel.mjs
+// Usage: node tests/ride-feel.mjs [--part=1/2]
+// --part=1/2 is the bike and the camera on the open road, --part=2/2 street furniture, gateways and landings; run-all.mjs runs both.
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
@@ -15,29 +16,33 @@ await new Promise((r, j) => {
   server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
 });
 const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const part = Number(process.argv.find((a) => a.startsWith('--part='))?.slice(7).split('/')[0] ?? 0); // 0: everything
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${detail}`); if (!ok) failed++; };
 try {
-  const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
   const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,trees,posts`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
-  // Landing hands the camera from main.js to the bike: the view must not jump. Uses the real game loop.
-  const handover = await page.evaluate(() => new Promise((done) => {
-    const { ctx } = window.__game, cam = ctx.camera, prev = { p: cam.position.clone(), q: cam.quaternion.clone() };
-    dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyF' }));
-    ctx.onUpdate(() => {
-      if (ctx.mode === 'ride' && prev.mode === 'landing') done({ metres: +cam.position.distanceTo(prev.p).toFixed(2), degrees: +(cam.quaternion.angleTo(prev.q) * 57.3).toFixed(1) });
-      prev.p.copy(cam.position); prev.q.copy(cam.quaternion); prev.mode = ctx.mode;
-    });
-    setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' })), 300);
-  }));
-  // From here on every ride is stepped by hand, so stop drawing: it would only slow down the page below.
-  await page.evaluate(() => window.__game.ctx.renderer.setAnimationLoop(null));
+  let page, handover;
+  if (part !== 2) {
+    page = await browser.newPage({ viewport: { width: 320, height: 180 } });
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,trees,posts`);
+    await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+    // Landing hands the camera from main.js to the bike: the view must not jump. Uses the real game loop.
+    handover = await page.evaluate(() => new Promise((done) => {
+      const { ctx } = window.__game, cam = ctx.camera, prev = { p: cam.position.clone(), q: cam.quaternion.clone() };
+      dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyF' }));
+      ctx.onUpdate(() => {
+        if (ctx.mode === 'ride' && prev.mode === 'landing') done({ metres: +cam.position.distanceTo(prev.p).toFixed(2), degrees: +(cam.quaternion.angleTo(prev.q) * 57.3).toFixed(1) });
+        prev.p.copy(cam.position); prev.q.copy(cam.quaternion); prev.mode = ctx.mode;
+      });
+      setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' })), 300);
+    }));
+    // From here on every ride is stepped by hand, so stop drawing: it would only slow down the page below.
+    await page.evaluate(() => window.__game.ctx.renderer.setAnimationLoop(null));
+  }
   // Street furniture, on a page of its own: ride at every kind of post, bench and rack, head on and a little off centre.
   // It shares nothing with the rides further down, so both run at the same time.
-  const streetRides = (async () => {
+  const streetRides = part !== 1 && (async () => {
     const street = await browser.newPage({ viewport: { width: 320, height: 180 } });
     street.on('pageerror', (e) => errors.push(String(e)));
     await street.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,bridges,passages,canopies,posts,furniture,street-details,catenary,bike-share`);
@@ -53,10 +58,11 @@ try {
       const flat = Object.assign(document.createElement('canvas'), { width: N, height: N }).getContext('2d', { willReadFrequently: true });
       const middle = () => { // the middle of the picture: only the sign's face
         renderer.render(scene, cam);
-        const c = renderer.domElement;
-        flat.drawImage(c, (c.width - N) / 2, (c.height - N) / 2, N, N, 0, 0, N, N);
+        flat.drawImage(renderer.domElement, 0, renderer.domElement.height - N, N, N, 0, 0, N, N);
         return flat.getImageData(0, 0, N, N).data;
       };
+      // Draw only that, or the whole city is drawn some 250 times.
+      cam.setViewOffset(320, 180, (320 - N) / 2, (180 - N) / 2, N, N); renderer.setViewport(0, 0, N, N); renderer.shadowMap.autoUpdate = false;
       p.spawn(sign.x + sx * 6, sign.z + sz * 6, sign.rot); p.autopilot = { throttle: 0, steer: 0 };
       for (let n = 0; n < 90; n++) ctx._update(1 / 60);
       const meshes = []; scene.traverse((o) => { if (o.isInstancedMesh) meshes.push(o); });
@@ -71,6 +77,35 @@ try {
         for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > 8) differ++;
         res[differ > 0.9 * N * N ? 'there' : differ < 0.1 * N * N ? 'gone' : 'half']++;
       }
+      // Small open roofs: seen from the street, gone once the camera is under them. Large ones stay as a ceiling.
+      let roofs; scene.traverse((o) => { if (o.name === 'canopies' && o.geometry?.attributes.aFoot) roofs ??= o; });
+      const foot = roofs.geometry.attributes.aFoot, seen = new Set();
+      res.roofs = { small: 0, blocks: 0, unseen: 0, large: 0, open: 0 };
+      const up = new ctx.THREE.Raycaster(); up.ray.direction.set(0, 1, 0);
+      const drawn = () => {
+        cam.updateMatrixWorld(); roofs.visible = true;
+        const a = middle(); roofs.visible = false;
+        const b = middle(); roofs.visible = true;
+        return a.some((v, i) => Math.abs(v - b[i]) > 8);
+      };
+      for (let i = 0; i < foot.count && Math.min(res.roofs.small, res.roofs.large) < 8; i++) {
+        const x = foot.getX(i), z = foot.getY(i), key = `${x},${z}`, small = foot.getZ(i) > 0;
+        if (seen.has(key) || res.roofs[small ? 'small' : 'large'] >= 8) continue;
+        seen.add(key);
+        const hits = []; // what is right above the ground here; some roofs have a hole or a bend in the middle
+        up.ray.origin.set(x, ctx.heightAt(x, z) + 0.5, z); roofs.raycast(up, hits);
+        const under = Math.min(...hits.map((h) => h.point.y));
+        if (!hits.length) continue;
+        p.spawn(x, z, 0); for (let n = 0; n < 60; n++) ctx._update(1 / 60); // what is far away is not drawn
+        p.model.visible = false; // stands right in front of the lens
+        cam.position.set(x, under - 1.2, z); cam.lookAt(x + 0.1, under, z);
+        const over = drawn();
+        if (!small) { res.roofs.large++; if (!over) res.roofs.open++; continue; }
+        res.roofs.small++; if (over) res.roofs.blocks++;
+        cam.position.set(x, under + 6, z + foot.getW(i) + 4); cam.lookAt(x, under, z); // from outside, above the trees' trunks and walls
+        if (!drawn()) res.roofs.unseen++;
+      }
+      p.model.visible = true; cam.clearViewOffset();
       return res;
     });
     // No more pictures from here on. While its group is hidden, street-details does not rebuild kerbs and paving around the
@@ -246,8 +281,8 @@ try {
     await street.close();
     return { lens, posts: result, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed };
   })();
-  streetRides.catch(() => {}); // reported where it is awaited
-  const m = await page.evaluate(() => {
+  if (streetRides) streetRides.catch(() => {}); // reported where it is awaited
+  const m = page && await page.evaluate(() => {
     const { ctx, player: p } = window.__game;
     ctx.renderer.setAnimationLoop(null);
     ctx.mode = 'ride';
@@ -360,49 +395,54 @@ try {
     out.inside = w.inside; out.rides = w.rides;
     return out;
   });
-  m.handover = handover;
-  const { lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed } = await streetRides;
-  console.log(JSON.stringify(m));
-  const near = (v, want, tol) => Math.abs(v - want) <= tol;
-  check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
-  check('half throttle is half pace', near(m.half, 4.25, 0.1), `${m.half} m/s`);
-  check('climbing is slower, steeper slower still', m.up4 < m.flat - 0.8 && m.up10 < m.up4 - 1 && m.up10 > 3, `4%: ${m.up4}, 10%: ${m.up10} m/s`);
-  check('downhill is faster, within reason', m.down10 > m.flat + 1 && m.down10 < 14, `${m.down10} m/s`);
-  check('rolls down a hill without pedalling', m.roll5 > 3, `${m.roll5} m/s`);
-  check('a parked bike stays put on a hill', m.parked10 === 0, `${m.parked10} m/s`);
-  check('both wheels follow a hill', Math.max(...m.tilt) < 0.02, `${m.tilt.join(' and ')} m off the ground up and down 10%`);
-  check('no hop at a step in the ground', m.step.most < 0.15 && m.step.off === 0, `45 cm step: at most ${m.step.most} m per frame`);
-  check('pushes off briskly', m.to5 < 1.5, `5 m/s after ${m.to5} s`);
-  check('brakes within 8 m', m.stopM < 8, `${m.stopM} m`);
-  check('same ride at 60, 30 and 10 fps', Math.max(...m.fpsDrift) < 0.25, `${m.fpsDrift} m apart`);
-  check('never inside a wall', m.inside === 0, `${m.inside} frames`);
-  check('scraping a wall rarely stops the bike', m.stuckPct < 5, `${m.stuckPct}% of ${m.rides} rides`);
-  check('camera stays out of walls', m.camInsidePct < 0.5, `${m.camInsidePct}% of frames inside`);
-  check('camera stays above ground', m.camUnderPct === 0, `${m.camUnderPct}% of frames`);
-  check('camera has no jolts', m.camJump < 13, `largest change ${m.camJump} m/s in one frame`);
-  check('the view never whips round', m.whip < 200, `at most ${m.whip}° per second`);
-  check('corners within grip, sprinting wider', m.corner.every((c) => c.g < 0.95 && c.lean > 15 && c.lean < 40) && m.corner[1].radius > m.corner[0].radius * 1.5, m.corner.map((c) => `${c.radius} m at ${c.g} g, leaning ${c.lean}°`).join('; '));
-  check('tree trunks are solid', m.trees.n === 150 && m.trees.through === 0, `${m.trees.through} of ${m.trees.n * 2} rides went through a trunk`);
-  const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
-  check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20°`);
-  check('ramps and stairs lead up to Hisingsbron and down again', below.ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
-  check('street furniture is solid', Object.values(posts).every((r) => r.rides > 5 && r.met > r.rides * 0.8) && sum('through') === 0, `${sum('through')} of ${sum('rides')} rides went through; ${Object.entries(posts).map(([k, r]) => `${k} ${r.met}/${r.rides}`).join(', ')}`);
-  check('street furniture rarely stops the bike', sum('stopped') < sum('rides') * 0.15, `${sum('stopped')} of ${sum('rides')} rides: ${Object.entries(posts).filter(([, r]) => r.stopped).map(([k, r]) => `${k} ${r.stopped}`).join(', ')}`);
-  check('off-centre trunks are glanced off', m.trees.glancedPct > 85, `${m.trees.glancedPct}% ride on`);
-  check('no trunks on the streets', m.trees.onRoad === 0, `${m.trees.onRoad} found`);
-  check('lamps stand beside the paths', lampsInWay < 0.02, `${(lampsInWay * 100).toFixed(1)}% stand on one`);
-  check('bike racks stand beside the paths', racksInWay < 0.02, `${(racksInWay * 100).toFixed(1)}% stand on one`);
-  check('the rider stays in view on an upright phone', upright.rides > 30 && upright.far < 0.7, `at most ${upright.far} of the way to the edge`);
-  check('starts on the right-hand side', sides.n > 40 && sides.right >= sides.n * 0.85 && sides.left + sides.against <= sides.n * 0.03, JSON.stringify(sides));
-  check('back to the street keeps your direction', sides.turned === 0, `turned round ${sides.turned} of ${sides.n} times`);
-  check('the rider is in view with a wall right behind', backed.n > 30 && backed.unseen === 0, `out of the picture in ${backed.unseen} of ${backed.n}`);
-  check('a sign close to a still camera is there or gone, not grainy', lens.there > 20 && lens.gone > 20 && lens.half <= 3, `there at ${lens.there} distances, gone at ${lens.gone}, half there at ${lens.half}`);
-  check('the camera stays below the ceiling in gateways', gateways.rides > 40 && gateways.above === 0, `${gateways.above} of ${gateways.rides} rides went above it`);
-  check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
-  check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
-  check('landings turn calmly', shots.whip < 200, `at most ${shots.whip}° per second`);
-  check('the rider is there while landing', shots.away === 0, `missing in ${shots.away} of ${shots.n}`);
-  check('landing hands over without a jump', m.handover.metres < 0.5 && m.handover.degrees < 2, `${m.handover.metres} m, ${m.handover.degrees}°`);
+  if (m) {
+    m.handover = handover;
+    console.log(JSON.stringify(m));
+    const near = (v, want, tol) => Math.abs(v - want) <= tol;
+    check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
+    check('half throttle is half pace', near(m.half, 4.25, 0.1), `${m.half} m/s`);
+    check('climbing is slower, steeper slower still', m.up4 < m.flat - 0.8 && m.up10 < m.up4 - 1 && m.up10 > 3, `4%: ${m.up4}, 10%: ${m.up10} m/s`);
+    check('downhill is faster, within reason', m.down10 > m.flat + 1 && m.down10 < 14, `${m.down10} m/s`);
+    check('rolls down a hill without pedalling', m.roll5 > 3, `${m.roll5} m/s`);
+    check('a parked bike stays put on a hill', m.parked10 === 0, `${m.parked10} m/s`);
+    check('both wheels follow a hill', Math.max(...m.tilt) < 0.02, `${m.tilt.join(' and ')} m off the ground up and down 10%`);
+    check('no hop at a step in the ground', m.step.most < 0.15 && m.step.off === 0, `45 cm step: at most ${m.step.most} m per frame`);
+    check('pushes off briskly', m.to5 < 1.5, `5 m/s after ${m.to5} s`);
+    check('brakes within 8 m', m.stopM < 8, `${m.stopM} m`);
+    check('same ride at 60, 30 and 10 fps', Math.max(...m.fpsDrift) < 0.25, `${m.fpsDrift} m apart`);
+    check('never inside a wall', m.inside === 0, `${m.inside} frames`);
+    check('scraping a wall rarely stops the bike', m.stuckPct < 5, `${m.stuckPct}% of ${m.rides} rides`);
+    check('camera stays out of walls', m.camInsidePct < 0.5, `${m.camInsidePct}% of frames inside`);
+    check('camera stays above ground', m.camUnderPct === 0, `${m.camUnderPct}% of frames`);
+    check('camera has no jolts', m.camJump < 13, `largest change ${m.camJump} m/s in one frame`);
+    check('the view never whips round', m.whip < 200, `at most ${m.whip}° per second`);
+    check('corners within grip, sprinting wider', m.corner.every((c) => c.g < 0.95 && c.lean > 15 && c.lean < 40) && m.corner[1].radius > m.corner[0].radius * 1.5, m.corner.map((c) => `${c.radius} m at ${c.g} g, leaning ${c.lean}°`).join('; '));
+    check('tree trunks are solid', m.trees.n === 150 && m.trees.through === 0, `${m.trees.through} of ${m.trees.n * 2} rides went through a trunk`);
+    check('off-centre trunks are glanced off', m.trees.glancedPct > 85, `${m.trees.glancedPct}% ride on`);
+    check('no trunks on the streets', m.trees.onRoad === 0, `${m.trees.onRoad} found`);
+    check('landing hands over without a jump', m.handover.metres < 0.5 && m.handover.degrees < 2, `${m.handover.metres} m, ${m.handover.degrees}°`);
+  }
+  if (streetRides) {
+    const { lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed } = await streetRides;
+    const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
+    check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20°`);
+    check('ramps and stairs lead up to Hisingsbron and down again', below.ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
+    check('street furniture is solid', Object.values(posts).every((r) => r.rides > 5 && r.met > r.rides * 0.8) && sum('through') === 0, `${sum('through')} of ${sum('rides')} rides went through; ${Object.entries(posts).map(([k, r]) => `${k} ${r.met}/${r.rides}`).join(', ')}`);
+    check('street furniture rarely stops the bike', sum('stopped') < sum('rides') * 0.15, `${sum('stopped')} of ${sum('rides')} rides: ${Object.entries(posts).filter(([, r]) => r.stopped).map(([k, r]) => `${k} ${r.stopped}`).join(', ')}`);
+    check('lamps stand beside the paths', lampsInWay < 0.02, `${(lampsInWay * 100).toFixed(1)}% stand on one`);
+    check('bike racks stand beside the paths', racksInWay < 0.02, `${(racksInWay * 100).toFixed(1)}% stand on one`);
+    check('the rider stays in view on an upright phone', upright.rides > 30 && upright.far < 0.7, `at most ${upright.far} of the way to the edge`);
+    check('starts on the right-hand side', sides.n > 40 && sides.right >= sides.n * 0.85 && sides.left + sides.against <= sides.n * 0.03, JSON.stringify(sides));
+    check('back to the street keeps your direction', sides.turned === 0, `turned round ${sides.turned} of ${sides.n} times`);
+    check('the rider is in view with a wall right behind', backed.n > 30 && backed.unseen === 0, `out of the picture in ${backed.unseen} of ${backed.n}`);
+    check('a sign close to a still camera is there or gone, not grainy', lens.there > 20 && lens.gone > 20 && lens.half <= 3, `there at ${lens.there} distances, gone at ${lens.gone}, half there at ${lens.half}`);
+    check('small roofs make way for the camera, large ones stay', lens.roofs.small === 8 && lens.roofs.large === 8 && !lens.roofs.blocks && !lens.roofs.open && lens.roofs.unseen <= 1, JSON.stringify(lens.roofs));
+    check('the camera stays below the ceiling in gateways', gateways.rides > 40 && gateways.above === 0, `${gateways.above} of ${gateways.rides} rides went above it`);
+    check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
+    check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
+    check('landings turn calmly', shots.whip < 200, `at most ${shots.whip}° per second`);
+    check('the rider is there while landing', shots.away === 0, `missing in ${shots.away} of ${shots.n}`);
+  }
   check('no page errors', !errors.length, errors.join(' '));
 } catch (e) { console.error(e); failed++; }
 await browser.close();

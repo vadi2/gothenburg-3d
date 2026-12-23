@@ -1,0 +1,31 @@
+#include "live.h"
+#include <algorithm>
+#include <cstring>
+
+void Live::frame(bool moved, uint32_t spp) {
+  Gpu& g = r.g; const auto ST = WGPUBufferUsage_Storage;
+  if (!pT) { auto m = g.shader("live", shaderSource("live.wgsl")); pT = g.compute("temporal", m, "temporal"); pV = g.compute("variance", m, "variance"); pS = g.compute("smooth", m, "smooth_"); pR = g.compute("resolve", m, "resolve"); for (auto& b : u) b = g.buffer("live", sizeof(Params), WGPUBufferUsage_Uniform); }
+  if (w != r.w || h != r.h) {
+    w = r.w; h = r.h; fresh = true; auto again = [&](WGPUBuffer& b, const char* n) { if (b) wgpuBufferRelease(b); b = g.buffer(n, uint64_t(w) * h * 16, ST | WGPUBufferUsage_CopySrc); };
+    for (int i = 0; i < 2; i++) { again(hist[i], "history"); again(guide[i], "guide"); again(tmp[i], "filter"); again(pic[i], "live picture"); }
+  }
+  if (moved || fresh) { r.frame = 0; flip ^= 1; } else r.frame++;   // while nothing moves, the same history stays the base
+  r.live = true; r.count++;
+  for (uint32_t y = 0; y < h; y += 256) r.trace(0, y, w, std::min(256u, h - y), spp);
+  samples = (r.frame + 1) * spp;
+  Globals c = r.globals(); View v{}; memcpy(v.eye, c.eye, 12); memcpy(v.right, c.right, 12); memcpy(v.up, c.up, 12); memcpy(v.fwd, c.fwd, 12); v.tanX = c.tanX; v.tanY = c.tanY; v.lens = c.lens[2];
+  if (moved || fresh) base = old;
+  Params p{}; p.now = v; p.old = base; p.res[0] = w; p.res[1] = h; p.moving = moved; p.strength = strength;
+  if (fresh) held = true; else if (moved) held = false; p.fresh = held;
+  WGPUCommandEncoder e = wgpuDeviceCreateCommandEncoder(g.device, nullptr); std::vector<WGPUBindGroup> groups; int k = 0;
+  auto pass = [&](WGPUComputePipeline pipe, std::vector<std::pair<uint32_t, Bind>> in, bool uses = true) {
+    g.write(u[k], &p, sizeof p); (void)uses; in.push_back({0, u[k++]}); auto lay = wgpuComputePipelineGetBindGroupLayout(pipe, 0); groups.push_back(bindGroup(g, lay, in)); wgpuBindGroupLayoutRelease(lay);
+    auto q = wgpuCommandEncoderBeginComputePass(e, nullptr); wgpuComputePassEncoderSetPipeline(q, pipe); wgpuComputePassEncoderSetBindGroup(q, 0, groups.back(), 0, nullptr); wgpuComputePassEncoderDispatchWorkgroups(q, (w + 7) / 8, (h + 7) / 8, 1); wgpuComputePassEncoderEnd(q); wgpuComputePassEncoderRelease(q); };
+  uint32_t a = flip, b = flip ^ 1; // b holds the frame before the last movement
+  pass(pT, {{1, r.film}, {2, hist[b]}, {3, guide[b]}, {4, hist[a]}, {5, guide[a]}});
+  pass(pV, {{6, guide[a]}, {8, tmp[0]}, {9, hist[a]}});
+  const int N = 5; for (int i = 0; i < N; i++) { p.step = 1 << i; p.last = i == N - 1; pass(pS, {{1, r.film}, {6, guide[a]}, {7, tmp[i & 1]}, {8, tmp[(i & 1) ^ 1]}, {9, hist[a]}}); }
+  pass(pR, {{1, r.film}, {6, guide[a]}, {7, tmp[N & 1]}, {8, pic[a]}, {10, pic[b]}}); light = pic[a];
+  auto c2 = wgpuCommandEncoderFinish(e, nullptr); wgpuQueueSubmit(g.queue, 1, &c2); wgpuCommandBufferRelease(c2); wgpuCommandEncoderRelease(e); for (auto x : groups) wgpuBindGroupRelease(x);
+  old = v; fresh = false;
+}
