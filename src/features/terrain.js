@@ -153,6 +153,7 @@ vec2 rockShape(vec2 p, vec3 n, vec3 m) {
   vec2 slow = vec2(sin(p.y * 0.043 + 1.7 * sin(p.x * 0.021)), sin(p.x * 0.051 + 1.9 * sin(p.y * 0.027)));
   float s = fract(dot(p, vec2(0.075, 0.1)) + m.g * 2.1 + n.g * 0.1 + slow.x * 0.8 + slow.y * 0.6);
   float drop = smoothstep(0.86, 0.97, s) * smoothstep(-0.25, 0.15, slow.x * slow.y + m.r * 1.6);
+  drop *= smoothstep(-0.16, 0.12, n.g + m.r * 0.5); // broken into pieces, or they look like contour lines
   float fissure = clamp(max(n.b, 0.0) * 1.2 * smoothstep(-0.1, 0.2, m.g) + max(m.b, 0.0) * 1.8, 0.0, 1.0);
   return vec2(s * (1.0 - drop) * 0.75 + m.g * 0.8 + n.g * 0.2 + n.r * 0.035 - fissure * 0.12, max(drop * (1.0 - smoothstep(0.97, 1.0, s)), fissure));
 }
@@ -215,7 +216,7 @@ export function groundSurface(THREE, material, wild, quality) {
         float wide = sin(p.x * 0.031 + 2.0 * sin(p.y * 0.017)) * sin(p.y * 0.027 + 2.0 * sin(p.x * 0.013)) * 0.3;
         vec3 base = diffuseColor.rgb;
         ${wild ? `// Paving starts and ends at a ragged edge, with grass left in the corners.
-        float yard = smoothstep(0.42, 0.58, vGround.w + mid.g * 0.45 + near.g * 0.12);
+        float yard = smoothstep(0.45, 0.55, vGround.w + mid.g * 0.45 + near.g * 0.28 + near.r * 0.2);
         if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide), yard);
         float natural = 1.0 - yard;` : `float natural = smoothstep(0.0, 0.04, base.g - max(base.r, base.b));
         base = mix(base, mix(${lawn[0]}, ${lawn[1]}, vGround.w), natural * 0.75);`}

@@ -1,7 +1,7 @@
 // Wet streets: while it rains, the ground materials get darker, reflect the sky at low angles, collect puddles
 // and mirror the street lamps. The shader patch is put on when it starts to rain and taken off when it stops,
 // so dry weather costs nothing and the features that own the materials need not know about it.
-const GROUND = ['roads', 'paths', 'landuse', 'terrain', 'ground'];
+const GROUND = ['roads', 'paths', 'landuse', 'terrain', 'ground', 'bridge-surface'];
 
 export function addWetGround(ctx) {
   const wet = new Map(); // material -> what to put back
