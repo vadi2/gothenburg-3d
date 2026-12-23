@@ -1,11 +1,13 @@
 // Buildings: extruded footprints with procedural facades and pitched roofs, one mesh per 400 m tile.
 //
+// A worker makes the geometry while the next features build (core/worker-buildings.js runs `extruder` below).
 // All facade detail (windows, doors, brick, wood panel, roof tiles) is drawn in the fragment shader, so a
 // wall is still just one quad. Two extra vertex attributes drive it:
 //   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height)
 //           on roofs: (metres along the eaves, metres up the slope, 0, 0)
 //   aFac  = (style, random seed 0..255, number of floors, flags)
 import { flatToXZArray, hash01 } from '../core/geo.js';
+import { heightField } from '../core/height-field.js';
 
 const TILE = 400;
 const FLOOR = 3.1;
@@ -96,12 +98,90 @@ export default {
   name: 'buildings',
   order: 10,
   async init(ctx) {
-    const { THREE } = ctx, SRGB = THREE.SRGBColorSpace;
+    const { THREE } = ctx;
     const { buildings } = await ctx.load('buildings');
     ctx.progress('Raising buildings', 0.5);
+    settleHeights(ctx, buildings);
+    // Colliders (outer ring only; courtyards are reachable only through gates, which we don't model yet).
+    for (const b of buildings) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
+
     const mat = facadeMaterial(THREE, ctx.sky?.uniforms?.night ?? { value: 0 });
     const group = new THREE.Group();
     group.name = 'buildings';
+    const add = (arrays) => {
+      const m = new THREE.Mesh(toGeometry(THREE, arrays), mat);
+      m.castShadow = true; m.receiveShadow = true;
+      group.add(m);
+    };
+    add(new TileBuffer(1).arrays()); // empty, but it lets the shader compile while the worker builds
+    // Don't draw the city behind the opaque loading screen: updates only start once loading is over.
+    group.visible = false;
+    let shown = false;
+    ctx.onUpdate(() => { if (!shown) shown = group.visible = true; });
+    ctx.scene.add(group);
+
+    const { cols, rows, cell, x0, z0, h } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h } : null;
+    const ready = extrudeInWorker({ buildings, grid }).catch((err) => {
+      console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
+      return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings);
+    }).then(({ tiles, stacks, doorsteps, canopies, stats }) => {
+      group.clear();
+      tiles.forEach(add);
+      if (stacks.length) group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
+      if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
+      if (canopies.length) {
+        const roofs = addNearby(ctx, mat, 'canopies', canopies, CANOPY_DIST, canopy);
+        group.add(roofs);
+        // Shops open once the city is ready, and some take over a wall with an entrance: no canopy through their sign.
+        let done = false;
+        ctx.onUpdate(() => {
+          if (done || !ctx.shops) return;
+          done = true;
+          const taken = new Set(), key = (x, z) => Math.floor(x / 12) * 65536 + Math.floor(z / 12);
+          for (const s of ctx.shops) for (const i of [-1, 0, 1]) for (const k of [-1, 0, 1]) taken.add(key(s.x + i * 6, s.z + k * 6));
+          roofs.userData.drop((x, z) => taken.has(key(x, z)));
+        });
+      }
+      Object.assign(ctx.stats, stats);
+    });
+    ctx.background('buildings', ready);
+    /** `group` is empty until the promise `ready` is fulfilled; `data` is final at once. */
+    ctx.buildings = { group, data: buildings, ready };
+    ctx.stats.buildings = buildings.length;
+  },
+};
+
+function extrudeInWorker(job) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('../core/worker-buildings.js', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }) => { worker.terminate(); resolve(data); };
+    worker.onerror = (err) => { worker.terminate(); reject(err); };
+    worker.postMessage(job);
+  });
+}
+
+/** 0..1 by place, not by position in the list: a building keeps its looks when others are added or removed. */
+function chance({ r: [at] }) { return hash01(Math.abs(at[0] * 31 + at[1] * 17 + at.length) % 1000003); }
+
+/** Low outbuildings and cottages whose height is a guess. Written back at once: bridges, wires and shops ask how high a wall is. */
+function settleHeights(ctx, buildings) {
+  let outbuildings = 0, cottages = 0;
+  for (const b of buildings) {
+    if (!b.g || b.mh || !(LOW.has(b.c) || COTTAGES.has(b.c))) continue;
+    const rings = b.r.map((r, i) => orient(r, i === 0)), area = rings.reduce((a, r) => a + signedArea(r), 0);
+    const style = classify(b, b.h / 10, area, Math.hypot(rings[0][0], rings[0][1])), j = chance(b);
+    if (isLow(b, style)) { b.h = Math.round(b.c === 'garage' || b.c === 'garages' ? 26 + 3 * j : 24 + 4 * j); outbuildings++; }
+    else if (style === WOOD && area < 60 && COTTAGES.has(b.c)) { b.h = Math.round(28 + 6 * j); cottages++; }
+  }
+  Object.assign(ctx.stats, { outbuildings, cottages });
+}
+
+function isLow(b, style) { return style === PLAIN && !!b.g && !b.mh && b.h < 60 && LOW.has(b.c); }
+
+export const extruder = {
+  /** The geometry of all buildings as plain arrays. `ctx` is { THREE, heightAt }: this also runs in a worker. */
+  build(ctx, buildings) {
+    const { THREE } = ctx, SRGB = THREE.SRGBColorSpace;
     // Tile by first vertex, then build tile by tile so that one scratch buffer serves them all.
     const tiles = new Map();
     for (let bi = 0; bi < buildings.length; bi++) {
@@ -119,44 +199,29 @@ export default {
     const t = new TileBuffer();
     const soffitCol = new THREE.Color(SOFFIT), cornice = new THREE.Color(), cap = new THREE.Color();
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
-    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0, outbuildings = 0, cottages = 0;
+    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0;
     const stacks = [], doorsteps = [], canopies = []; // see addNearby
 
+    const meshes = [];
     for (const list of tiles.values()) {
       t.reset();
       for (const bi of list) addBuilding(bi);
-      const m = new THREE.Mesh(t.geometry(THREE), mat);
-      m.castShadow = true; m.receiveShadow = true;
-      group.add(m);
+      meshes.push(t.arrays());
     }
-    if (stacks.length) group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
-    if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
-    if (canopies.length) {
-      const roofs = addNearby(ctx, mat, 'canopies', canopies, CANOPY_DIST, canopy);
-      group.add(roofs);
-      // Shops open once the city is ready, and some take over a wall with an entrance: no canopy through their sign.
-      let done = false;
-      ctx.onUpdate(() => {
-        if (done || !ctx.shops) return;
-        done = true;
-        const taken = new Set(), key = (x, z) => Math.floor(x / 12) * 65536 + Math.floor(z / 12);
-        for (const s of ctx.shops) for (const i of [-1, 0, 1]) for (const k of [-1, 0, 1]) taken.add(key(s.x + i * 6, s.z + k * 6));
-        roofs.userData.drop((x, z) => taken.has(key(x, z)));
-      });
-    }
-    ctx.scene.add(group);
-    // Don't draw the city behind the opaque loading screen: updates only start once loading is over.
-    group.visible = false;
-    let shown = false;
-    ctx.onUpdate(() => { if (!shown) shown = group.visible = true; });
+    return {
+      tiles: meshes, stacks: new Float32Array(stacks), doorsteps: new Float32Array(doorsteps), canopies: new Float32Array(canopies),
+      stats: {
+        buildingsGuessedHeight: guessed, buildingsPitchedRoof: pitched, balconies, doorsteps: doorsteps.length / STACK,
+        entrances: canopies.length / STACK, parapets, flatRoofsWithoutParapet: bare, roofPlant: plant,
+      },
+    };
 
     function addBuilding(bi) {
       const b = buildings[bi];
       const steeple = STEEPLES[b.n], mh = (b.mh || 0) / 10;
-      let h = steeple ? steeple.eaves : b.h / 10;
+      const h = steeple ? steeple.eaves : b.h / 10;
       if (b.g) guessed++;
-      // By place, not by position in the list: a building keeps its looks when others are added or removed.
-      const at = b.r[0], j = hash01(Math.abs(at[0] * 31 + at[1] * 17 + at.length) % 1000003), j2 = (j * 977) % 1, j3 = (j * 7919) % 1;
+      const j = chance(b), j2 = (j * 977) % 1, j3 = (j * 7919) % 1;
 
       // Rings in metres, x east / y north. Outer counter-clockwise, courtyards clockwise, so that the
       // solid is always on the left of an edge and (dy, -dx) points out of the wall.
@@ -166,11 +231,7 @@ export default {
       for (const r of rings) { area += signedArea(r); perim += perimeter(r); }
       const x0 = outer[0], y0n = outer[1];
       const style = classify(b, h, area, Math.hypot(x0, y0n));
-      const low = style === PLAIN && b.g && !mh && h < 6 && LOW.has(b.c), garage = low && (b.c === 'garage' || b.c === 'garages');
-      // Written back, because shops look for walls high enough for a shopfront.
-      if (low) { b.h = Math.round(garage ? 26 + 3 * j : 24 + 4 * j); h = b.h / 10; outbuildings++; }
-      const cottage = style === WOOD && b.g && !mh && area < 60 && COTTAGES.has(b.c);
-      if (cottage) { b.h = Math.round(28 + 6 * j); h = b.h / 10; cottages++; }
+      const low = isLow(b, style), garage = low && (b.c === 'garage' || b.c === 'garages');
 
       let brick = false;
       if (steeple?.wall) { col.set(steeple.wall); brick = !!steeple.brick; }
@@ -504,21 +565,6 @@ export default {
       return put.length;
     }
 
-    // Colliders (outer ring only; courtyards are reachable only through gates, which we don't model yet).
-    for (const b of buildings) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
-    ctx.stats.buildings = buildings.length;
-    ctx.stats.buildingsGuessedHeight = guessed;
-    ctx.stats.buildingsPitchedRoof = pitched;
-    ctx.stats.balconies = balconies;
-    ctx.stats.doorsteps = doorsteps.length / STACK;
-    ctx.stats.outbuildings = outbuildings;
-    ctx.stats.cottages = cottages;
-    ctx.stats.entrances = canopies.length / STACK;
-    ctx.stats.parapets = parapets;
-    ctx.stats.flatRoofsWithoutParapet = bare;
-    ctx.stats.roofPlant = plant;
-    ctx.buildings = { group, data: buildings };
-
     function triangulate(rs) {
       if (rs.length === 1 && isConvex(rs[0])) {
         const out = [];
@@ -773,16 +819,15 @@ const CANOPY_DIST = 500;
  * refilled when it has moved on. There are tens of thousands in the city; as geometry they would cost 100 ms of
  * loading. `build` draws one of them into a TileBuffer, from x = -1 to 1 along the wall and z outwards.
  */
-function addNearby(ctx, mat, name, stacks, dist, build) {
+function addNearby(ctx, mat, name, data, dist, build) {
   const { THREE, camera } = ctx;
   const t = new TileBuffer(64);
   t.setColor(new THREE.Color(1, 1, 1)); t.setFac(PLAIN, 0, 1, F_RAISED);
   build(t);
-  const data = new Float32Array(stacks);
   let cap = 0, mesh = null;
   const holder = new THREE.Group();
   holder.name = name;
-  const geometry = t.geometry(THREE), last = new THREE.Vector3(Infinity, 0, 0);
+  const geometry = toGeometry(THREE, t.arrays()), last = new THREE.Vector3(Infinity, 0, 0);
   function allocate(n) {
     if (mesh) { holder.remove(mesh); mesh.dispose(); }
     cap = Math.ceil(n * 1.5) + 256;
@@ -1024,7 +1069,7 @@ function lid(t, cx, cy, n, turn, r, y) {
   t.faces(start, tris);
 }
 
-/** Typed scratch arrays reused for every tile; geometry() copies out exactly what the tile used. */
+/** Typed scratch arrays reused for every tile; arrays() copies out exactly what the tile used. */
 class TileBuffer {
   constructor(cap = 65536) {
     this.cap = cap; this.icap = this.cap * 2; this.nv = this.ni = 0;
@@ -1064,18 +1109,26 @@ class TileBuffer {
       if (up >= 0) this.tri(i, k, l); else this.tri(i, l, k);
     }
   }
-  geometry(THREE) {
-    const g = new THREE.BufferGeometry(), n = this.nv;
-    const bytes = (a, T) => new T(a.buffer.slice(0, n * 4));
-    g.setAttribute('position', new THREE.BufferAttribute(this.pos.slice(0, n * 3), 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(bytes(this.nrm, Int8Array), 4, true));
-    g.setAttribute('color', new THREE.BufferAttribute(bytes(this.col, Uint8Array), 4, true));
-    g.setAttribute('aWall', new THREE.BufferAttribute(this.wall.slice(0, n * 4), 4));
-    g.setAttribute('aFac', new THREE.BufferAttribute(bytes(this.fac, Uint8Array), 4));
-    g.setIndex(new THREE.BufferAttribute(new (n > 65535 ? Uint32Array : Uint16Array)(this.idx.subarray(0, this.ni)), 1));
-    g.computeBoundingSphere();
-    return g;
+  arrays() {
+    const n = this.nv, bytes = (a, T) => new T(a.buffer.slice(0, n * 4));
+    return {
+      position: this.pos.slice(0, n * 3), normal: bytes(this.nrm, Int8Array), color: bytes(this.col, Uint8Array),
+      aWall: this.wall.slice(0, n * 4), aFac: bytes(this.fac, Uint8Array),
+      index: new (n > 65535 ? Uint32Array : Uint16Array)(this.idx.subarray(0, this.ni)),
+    };
   }
+}
+
+function toGeometry(THREE, { position, normal, color, aWall, aFac, index }) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(normal, 4, true));
+  g.setAttribute('color', new THREE.BufferAttribute(color, 4, true));
+  g.setAttribute('aWall', new THREE.BufferAttribute(aWall, 4));
+  g.setAttribute('aFac', new THREE.BufferAttribute(aFac, 4));
+  g.setIndex(new THREE.BufferAttribute(index, 1));
+  g.computeBoundingSphere();
+  return g;
 }
 
 // ---------------------------------------------------------------- facade shader
