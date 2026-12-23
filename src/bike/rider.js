@@ -36,7 +36,7 @@ function surface(ctx, x, y, z) {
 
 /** Returns a group whose first child is what leans in corners. userData: wheels (spun by the caller), pose(dt, player, throttle). */
 export function buildRider(ctx) {
-  const materials = bikeMaterials();
+  const materials = bikeMaterials(ctx.quality);
   const g = new THREE.Group(), lean = new THREE.Group();
   g.add(lean);
   const place = (mesh, parent) => { mesh.castShadow = true; parent.add(mesh); return mesh; };
