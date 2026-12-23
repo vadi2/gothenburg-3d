@@ -238,7 +238,8 @@ const ROOM = /* glsl */`
       if (enter == a.y) {
         vec2 dish = floor(p.xz / vec2(0.62, 0.45));
         float e = lrHash(dish + 3.0);
-        c = e < 0.35 ? vec3(0.62, 0.66, 0.68) : e < 0.6 ? vec3(0.55, 0.24, 0.15) : e < 0.8 ? vec3(0.36, 0.42, 0.46) : vec3(0.52, 0.47, 0.20);
+        vec2 edge = abs(fract(p.xz / vec2(0.62, 0.45)) - 0.5);
+        c = e < 0.35 || max(edge.x, edge.y) > 0.39 ? vec3(0.62, 0.66, 0.68) : e < 0.6 ? vec3(0.55, 0.24, 0.15) : e < 0.8 ? vec3(0.36, 0.42, 0.46) : vec3(0.52, 0.47, 0.20);
         light = 1.0;
       } else {
         c = h < 0.4 ? vec3(0.50, 0.52, 0.50) : h < 0.7 ? vec3(0.10, 0.20, 0.26) : vec3(0.30, 0.18, 0.09);
@@ -249,9 +250,10 @@ const ROOM = /* glsl */`
     }
     // Trusses across the hall, nearest first; behind them everything is hidden.
     float glare = 0.0, n = way.x > 0.0 ? ceil((o.x - FIRST) / BAY) : floor((o.x - FIRST) / BAY);
-    for (int i = 0; i < 9; i++) {
+    for (int i = 0; i < 10; i++) {
       float x = FIRST + (n + way.x * float(i)) * BAY, z = (x - o.x) * v.x * per.x * per.x;
-      if (z > d || abs(x) > L) break;
+      if (z > d) break;
+      if (abs(x) > L) continue; // the end walls themselves
       vec3 p = o + v * z;
       glare = max(glare, max(lrHangs(vec3(x, 4.3, 3.4), o, v, d), lrHangs(vec3(x, 4.3, -3.4), o, v, d)));
       float under = TOP - K * abs(p.z) - p.y;
@@ -269,7 +271,9 @@ const ROOM = /* glsl */`
       glare = max(glare, lrHangs(vec3(x, 4.3, row), o, v, d));
       if (abs(p.x - x) < 0.012 && p.y > 4.3 && p.y < 6.4) c *= 0.5;
     }
-    light *= mix(1.0, 0.4, smoothstep(5.0, 15.0, at.y)); // the lamps hang low
+    // Light falls off from the nearest lamp; by day the windows fill the hall more evenly.
+    vec3 reach = at - vec3(clamp(FIRST + floor((at.x - FIRST) / BAY + 0.5) * BAY, -15.3, 15.3), 4.3, at.z < 0.0 ? -3.4 : 3.4);
+    light *= mix(1.0, 0.16 + 1.0 / (1.0 + 0.16 * dot(reach, reach)), 0.35 + 0.65 * uNight);
     return vec4(mix(c, vec3(0.6), glare), mix(light, 0.55 + lamps, glare));
   }`;
 
