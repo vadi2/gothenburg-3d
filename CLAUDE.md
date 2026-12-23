@@ -55,20 +55,20 @@ These replace messages to each session. Merging `main` at the start of a round b
 
 ## The target: cinematic
 The owner wants the finished game to look like a frame from a film. Judge every screenshot against that, not against other
-browser games. The sky reflections, contact shading, bloom, colour grade, haze and close-up trees are on `main`. Reviewed
-again in Cinematic at street level on 23 December (Avenyn, Haga, Brunnsparken at 19:15), these are now the biggest gaps:
-- **Grounding (T18):** in shaded squares, people, benches and lamps barely darken the ground they stand on, so they seem to
-  float. Shade is flat, with little colour from the sky or from sunlit walls nearby.
-- **People (T13):** the closest three or four people decide whether the picture looks real. Shoulders, hands, necks and hair
-  still read as dolls, and too many wear the same plain yellow top as the rider.
-- **Facades (T07) at arm's length:** large flat areas with block or brick patterns that look printed on. Needs mortar depth,
-  stains under sills, drainpipes, and real height differences at plinths. Haga should read as Haga: stone ground floor,
-  wooden upper floors.
-- **Trees (T02):** close-up leaves are large, evenly lit flat shapes. Needs smaller leaves, light through them, and darker
-  crowns inside. Check that squares and parks have the trees they have in reality.
-- **Ground (T01, T16):** paving is still one even tone over a whole square. Vary it slab by slab, with wear along the paths
-  people walk.
-- **Camera (T21):** framing that keeps the city in view, with signs and lamp posts kept out of the foreground.
+browser games. Reviewed again in Cinematic at street level on 23 December, 04:30 UTC (Avenyn, Haga, Brunnsparken at 19:15).
+Real trees, contact shade, slab paving and varied people have made a big difference. These are now the biggest gaps:
+- **Colour and light (T18, with every material owner):** the picture reads as an illustration, not a photograph. Leaves,
+  awnings, shop fronts and sky are too saturated and equally bright. Pull base colours towards measured real ones, let low
+  sun and shade differ more in brightness and warmth, and let highlights roll off softly.
+- **Leaves (T02):** smaller now, but one bright lime green. Vary hue between trees and within a crown, darker and less yellow.
+- **Cars (T14):** the bodies are boxes with a flat, matte colour. Curved panels, thin gaps, glass you can see into, sky
+  reflections in the paint, dirt low down.
+- **People (T13) close to the camera:** hair is a smooth helmet and skin one even tone. Keep people from standing so near the
+  camera that they fill a corner of the picture.
+- **Shop interiors (T15):** toys and goods are plain coloured rectangles when you stop at the window.
+- **Facades (T07):** brick is one even tone over a whole house. Vary it brick by brick, with stains under sills and drainpipes.
+- **Things that dissolve in front of the camera (T21):** the grainy, half-visible road sign catches the eye more than the
+  sign did. Fade faster, or move the camera.
 
 **Two quality levels.** *Standard* must stay smooth on a normal laptop and keeps the load time and frame budgets below.
 *Cinematic* may need a strong graphics card and larger downloads, and may later ship as a downloadable app. T06 owns the

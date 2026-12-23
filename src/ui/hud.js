@@ -9,9 +9,9 @@ const NAME_R = 25;           // metres to look for a named street
 const STICKY = 4;            // metres another street must be closer before the name changes
 
 const HINTS = {
-  ride: [['W', 'S', 'Pedal, brake'], ['A', 'D', 'Steer'], ['Shift', 'Sprint'], ['R', 'Back to the street'], ['F', 'Fly over the city']],
+  ride: [['W', 'S', 'Pedal, brake'], ['A', 'D', 'Steer'], ['Shift', 'Sprint'], ['Drag', 'Look around, or with Q and E'], ['R', 'Back to the street'], ['F', 'Fly over the city']],
   fly: [['Click', 'Ride there'], ['Drag', 'Move, or turn with the right button'], ['W', 'A', 'S', 'D', 'Move'], ['Q', 'E', 'Turn'], ['Scroll', 'Zoom'], ['Enter', 'Land in the middle']],
-  padRide: [['RT', 'Pedal'], ['LT', 'Brake'], ['Left stick', 'Steer'], ['A', 'Sprint'], ['X', 'Back to the street'], ['Y', 'Fly over the city']],
+  padRide: [['RT', 'Pedal'], ['LT', 'Brake'], ['Left stick', 'Steer'], ['Right stick', 'Look around'], ['A', 'Sprint'], ['X', 'Back to the street'], ['Y', 'Fly over the city']],
   padFly: [['A', 'Land in the middle'], ['Left stick', 'Move'], ['Right stick', 'Turn'], ['RT', 'LT', 'Zoom']],
   padExtra: [['View', 'Show or hide this']],
   brief: [['K', 'Map'], ['H', 'All keys']],
