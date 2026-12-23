@@ -7,12 +7,12 @@ stock simulated behind it. No game engine and no three.js. The browser game in `
 
 | | Place | Size | Mode | Render time here |
 |---|---|---|---|---|
+| ![](gallery/snow.webp) | Haga Nygata in snowfall | 1920 x 804 | still, 48 rays per pixel, denoised | 14 min |
 | ![](gallery/fog.webp) | Avenyn in fog: every lamp lights the air around it | 1920 x 804 | still, 64 rays per pixel, denoised | 34 min |
 | ![](gallery/haga.webp) | Haga Nygata in December drizzle | 1920 x 804 | still, 48 rays per pixel, denoised | 12 min |
 | ![](gallery/tram.webp) | Valand on Avenyn: a tram, wet setts and people crossing | 1920 x 804 | still, 48 rays per pixel, denoised | 16 min |
 | ![](gallery/mist.webp) | The river on a misty December morning | 1920 x 804 | still, 48 rays per pixel, denoised | 12 min |
 | ![](gallery/sunset.webp) | Barken Viking, the opera and the river in low sun | 1920 x 804 | still, 40 rays per pixel, denoised | 4 min |
-| ![](gallery/bridge.webp) | From Hisingsbron: Läppstiftet, Barken Viking, the opera, the river to the west | 1920 x 804 | still, 40 rays per pixel, denoised | 4 min |
 
 These were made on a computer **without a graphics card** (4 processor cores emulating one), so the times say nothing about
 a real card. What a real card manages is not known yet: nobody has measured it.
@@ -21,7 +21,7 @@ a real card. What a real card manages is not known yet: nobody has measured it.
 
 **In the browser:** <https://vadi2.github.io/gothenburg-3d/film/>. It needs WebGPU: Chrome or Edge. Chrome on Linux may need the
 switch `chrome://flags/#enable-unsafe-webgpu`. There are four places to
-choose from: Avenyn on a wet evening in December (about 88 MB), Haga in drizzle (about 73 MB), a tram at Valand (about 75 MB) and the harbour in low sun (about 60 MB).
+choose from: Avenyn on a wet evening in December (about 92 MB), Haga in drizzle or snow (about 86 MB), a tram at Valand (about 81 MB) and the harbour in low sun (about 61 MB).
 
 **On Linux**, with a Vulkan driver, nothing to install:
 
@@ -44,7 +44,7 @@ gothenburg-film/start.sh --bench    # how fast is this computer? 240 frames of 1
 | R | full size, or a size that keeps it smooth (standard) |
 | P (Linux) | saves the picture |
 
-In Avenyn, Haga and at Valand people walk about. The bar shows how long the card needs for a frame and at which size.
+In Haga, viewpoint 4 is in snowfall. In Avenyn, Haga and at Valand people walk about. The bar shows how long the card needs for a frame and at which size.
 
 ## Make a picture (Linux)
 
@@ -67,7 +67,7 @@ build/gbg-render --scene scenes/harbour.gscn --shots shots/harbour.txt --only br
 ```
 
 `gbg-render` options: camera `--eye x,y,z --at x,y,z --focal mm --stop T --focus m`, light `--env sky.hdr --sun bearing
---wet 0..1 --night 0..1 --fog per-metre`, picture `--ev stops --streak --ghosts --bloom --halation --grain --contrast
+--wet 0..1 --night 0..1 --fog per-metre --snow 0..1 --flakes per-cubic-metre`, picture `--ev stops --streak --ghosts --bloom --halation --grain --contrast
 --saturation`. `--keep file.light` saves the light, and `--redo file.light` runs lens and film again in a second.
 
 ### Avenyn in December, with people
