@@ -7,6 +7,7 @@
 import { hash01 } from '../core/geo.js';
 import { ROAD_Y } from './roads.js';
 import { MAJOR, CARS } from './street-index.js';
+import { likeMesh } from '../core/warm-programs.js';
 
 export const LIFT = 0.055;          // clears the 5 cm by which terrain-drape.js lets streets miss the ground
 const RAIL_Y = 0.195;        // with LIFT just above the rails, which terrain-drape.js lifts to 0.24
@@ -54,6 +55,7 @@ export function createWear(ctx, streets) {
   };
   ctx.sky?.reflect(mat);
   const tint = tintMaterial(THREE, map), layer = () => ({ pos: [], col: [], uv: [] });
+  for (const m of [mat, tint]) ctx.prepare(likeMesh(m, 4));
   const newOut = () => ({ solid: layer(), tint: layer() });
 
   /** One flat quad a-b-c-d (each [x, y, z]), uv in px, alpha at a+d and b+c. Turned to face up. */

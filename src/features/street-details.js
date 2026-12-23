@@ -11,6 +11,7 @@ import { ROAD_Y, CYCLE_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
 import { clearLens } from '../core/lens-fade.js';
+import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;            // m
 const VIEW = 320;            // m, how far details are shown
@@ -109,6 +110,7 @@ function createTiles(ctx, group, streets, crossings) {
   const mat = new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
     ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
+  ctx.prepare(likeMesh(mat));
   const built = new Map(); // key -> Mesh | null (empty)
   let job = null;          // the tile being built: { k, steps }
 
