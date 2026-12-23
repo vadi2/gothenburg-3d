@@ -439,6 +439,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
   float shown = photoOn;                       // the photo itself is laid on further down, together with the plinth's
   if (whole) { c = mix(c, paint, photoOn); fRelief = mix(fRelief, 1.0, photoOn); }
+  if (kind == 0) c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.78); // old red brick is browner than the clay it is made of
 
   // Battens throw a thin shadow, corrugated sheet is bright on one flank and dark on the other.
   if (sunny && px.x < 0.06 && (kind != 4 || photoOn < 1.0)) {
@@ -543,6 +544,11 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     Photo photo = photoPick(kind, p + vec2(seed * 37.0, 0.0), dx, dy); // no two houses start at the same brick
     // The yellow bricks in the picture came from one batch; those of the 1890s did not.
     vec3 tint = kind == 1 ? photo.tint * mix(vec3(1.0), photo.tint, 0.8) : photo.tint;
+    if (kind == 0) {
+      // Red clay came out of the kiln in every shade from pink to nearly black, in some houses more than in others.
+      float mixed = 0.35 + 0.65 * fract(seed * 29.0);
+      tint *= mix(vec3(1.0), min(tint * 1.08, vec3(1.15)), mixed) * (1.0 + 0.06 * mixed);
+    }
     c *= mix(vec3(1.0), tint, shown);
     fTilt = photo.tilt * shown * (hewn && kind == 5 ? 0.55 : 1.0);
     fNook = mix(1.0, photo.occlusion, shown);

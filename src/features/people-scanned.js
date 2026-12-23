@@ -4,7 +4,10 @@
 //  * One InstancedMesh per person and detail level, so each has its own shape and texture. perf.js culls them one by one.
 //  * Movements are recorded ones. For everybody in view the CPU blends the turns of the joints (walk, stand, sit), works out
 //    the bones, and writes them to one row of a texture; the vertex shader reads that. Further away this happens less often.
+//  * What they carry is in people-kit.js.
 //  * A step is as long as the recorded one, so feet do not slide.
+import { withKit, KIT_VERTEX, KIT_FRAGMENT, PHONE, PACK, BAG, TOTE, UMBRELLA } from './people-kit.js';
+
 const DIR = 'cinematic/people/';
 const ROWS = 256, ROOM = 48;            // people moving at once; per person and detail level
 export const REACH = 75;                // m; beyond it stands the built figure in the same colours
@@ -44,9 +47,15 @@ const CAST = {
 const TOP_DYES = ['#3a4252', '#5b6660', '#7a7468', '#6d4a44', '#a9a49a', '#4b4a4d', '#7f8b96', '#8c7a5e'];
 const LEG_DYES = ['#2e3440', '#46536a', '#5c6675', '#2f2e30'];
 
+const BAGS = { // bags of all kinds: mostly black, brown, beige and dark blue
+  [PACK]: ['#17181b', '#17181b', '#1f2a3d', '#4a4d50', '#3d4433', '#6b2a2c', '#8f6d2c'],
+  [BAG]: ['#151312', '#151312', '#4a2f20', '#7a5233', '#a58a68', '#2c2a2b', '#5a1f22'],
+  [TOTE]: ['#cfc5ae', '#cfc5ae', '#a98a62', '#1b1b1d', '#d8d6d0', '#36425a'],
+};
+
 const HEAD_GLSL = /* glsl */`
 attribute vec4 aJoint, aWeight, aWho;  // aWho: row of bones, share dissolved, lamp x and z from here
-attribute vec2 aDye;                    // packed colours of top and legs, or -1
+attribute vec4 aDye;                    // packed colours of top and legs, or -1; what is carried: a bit each, and which umbrella; colour of the bag
 uniform highp sampler2D uBones;
 mat4 scanBone(float j) {
   int x = int(j + 0.5) * 3, y = int(aWho.x + 0.5);
@@ -54,24 +63,25 @@ mat4 scanBone(float j) {
   return mat4(a.x, b.x, c.x, 0.0, a.y, b.y, c.y, 0.0, a.z, b.z, c.z, 0.0, a.w, b.w, c.w, 1.0);
 }
 mat4 scanPose() { return scanBone(aJoint.x) * aWeight.x + scanBone(aJoint.y) * aWeight.y + scanBone(aJoint.z) * aWeight.z + scanBone(aJoint.w) * aWeight.w; }
-`;
+${KIT_VERTEX}`;
 
-function materials(ctx, person, texture, bones, night) {
+function materials(ctx, person, texture, bones, night, grips, photo) {
   const { THREE } = ctx, own = CAST[person.name];
   const linear = (hex) => new THREE.Color(hex);
   const lum = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
   const skin = linear(person.skin), k = skin.r + skin.g + skin.b;
-  const uniforms = { uBones: bones, uNight: night, uHem: { value: own.hem }, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
+  const uniforms = { ...grips, uBones: bones, uNight: night, uHem: { value: own.hem }, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
     uLum: { value: new THREE.Vector3(lum(linear(person.top)), lum(linear(person.legs)), lum(skin)) } };
   const mat = new THREE.MeshStandardMaterial({ name: 'people-scanned', map: texture.map, normalMap: texture.normalMap, roughness: 0.86, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uniforms);
+    Object.assign(sh.uniforms, uniforms, photo.uniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}
-      varying vec4 vScan; varying vec3 vTop, vLegs, vLamp;
+      varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vBag; varying vec2 vKit; varying float vUmbrella;
       vec3 scanUnpack(float v) { return pow(vec3(floor(v / 65536.0), floor(mod(v, 65536.0) / 256.0), mod(v, 256.0)) / 255.0, vec3(2.2)); }`)
       .replace('#include <beginnormal_vertex>', `mat4 pose = scanPose();
-        vec3 objectNormal = mat3(pose) * normal, scanAt = (pose * vec4(position, 1.0)).xyz;
-        vScan = vec4(position.y, aWho.y, aDye);
+        vec3 objectNormal = kitNormal(pose), scanAt = kitAway() ? vec3(0.0) : kitPlace(pose);
+        vScan = vec4(position.y, aWho.y, aDye.xy);
+        vKit = aKit; vBag = scanUnpack(aDye.w); vUmbrella = floor(aDye.z / 64.0) / 8.0;
         vTop = aDye.x < 0.0 ? vec3(0.0) : scanUnpack(aDye.x); vLegs = aDye.y < 0.0 ? vec3(0.0) : scanUnpack(aDye.y);
         vec3 toLamp = vec3(aWho.z, 5.9 - scanAt.y, aWho.w);
         float away = min(1.0, dot(aWho.zw, aWho.zw) / 72.0);
@@ -79,14 +89,20 @@ function materials(ctx, person, texture, bones, night) {
       .replace('#include <begin_vertex>', 'vec3 transformed = scanAt;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec4 vScan; varying vec3 vTop, vLegs, vLamp;
-      uniform float uNight, uHem; uniform vec2 uSkin; uniform vec3 uLum;`)
+      uniform float uNight, uHem; uniform vec2 uSkin; uniform vec3 uLum;
+      ${photo.glsl}
+      ${KIT_FRAGMENT}`)
       .replace('#include <map_fragment>', `
         float grain = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
         if (vScan.y > 0.005 && grain < vScan.y) discard;
+        vec3 kitColour; float kitRough, kitGlow; vec2 kitTilt, kitX = dFdx(vMapUv), kitY = dFdy(vMapUv);
+        bool kit = vKit.y > 0.5;
+        if (kit) kitLook(vMapUv * 2.0, kitX * 2.0, kitY * 2.0, kitColour, kitRough, kitTilt, kitGlow);
         vec4 photo = texture2D(map, vMapUv);
-        if (photo.a < 0.25 + 0.5 * grain) discard; // tips of hair, softly
+        if (kit) photo = vec4(kitColour, 1.0);
+        else if (photo.a < 0.25 + 0.5 * grain) discard; // tips of hair, softly
         #ifdef SCAN_DYE
-        if (vMapUv.x < 0.6667) {
+        if (!kit && vMapUv.x < 0.6667) {
           bool upper = vScan.x > uHem;
           vec3 dye = upper ? vTop : vLegs;
           float s = photo.r + photo.g + photo.b, light = dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), l = light / (upper ? uLum.x : uLum.y);
@@ -98,24 +114,32 @@ function materials(ctx, person, texture, bones, night) {
         #endif
         diffuseColor *= vec4(photo.rgb, 1.0);`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
-        if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair`)
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vLamp * uNight;');
+        if (kit) roughnessFactor = kitRough;
+        else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair`)
+      .replace('#include <normal_fragment_maps>', `vec3 plain = normal;
+        #include <normal_fragment_maps>
+        if (kit) {
+          vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), east = px * kitY.y - py * kitX.y, south = py * kitX.x - px * kitY.x;
+          float turned = sign(kitX.x * kitY.y - kitX.y * kitY.x);
+          normal = dot(east, east) * dot(south, south) > 0.0 ? photoBend(plain, normalize(east) * turned, normalize(south) * turned, kitTilt) : plain;
+        }`)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * (vLamp * uNight + (kit ? kitGlow : 0.0));');
   };
   const dyed = !!(own.top || own.legs);
   if (dyed) mat.defines = { ...mat.defines, SCAN_DYE: 1 };
   mat.customProgramCacheKey = () => `scanned${dyed}`;
   const depth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => {
-    sh.uniforms.uBones = bones;
+    Object.assign(sh.uniforms, grips, { uBones: bones });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}`)
-      .replace('#include <begin_vertex>', 'vec3 transformed = (scanPose() * vec4(position, 1.0)).xyz;');
+      .replace('#include <begin_vertex>', 'vec3 transformed = kitAway() ? vec3(0.0) : kitPlace(scanPose());');
   };
   depth.customProgramCacheKey = () => 'scanned-depth';
   return { mat, depth };
 }
 
 /** Downloads everybody. Returns { cast(p), draw(...), begin(dt), end() } once they can be drawn. */
-export async function createScanned(ctx, tools, { night, seconds, clearLens }) {
+export async function createScanned(ctx, tools, { night, seconds, wet, photo, clearLens }) {
   const { THREE } = ctx;
   const info = await (await fetch(`${import.meta.env.BASE_URL}${DIR}people.json`)).json();
   const [{ scene: rig, animations }, ...models] = await Promise.all(['moves', ...info.people.map((p) => p.name)].map((n) => tools.model(`${DIR}${n}.glb`)));
@@ -153,29 +177,32 @@ export async function createScanned(ctx, tools, { night, seconds, clearLens }) {
     const { scene } = models[i];
     const parts = [0, 1, 2].map((l) => scene.getObjectByName(`level${l}`)), { skeleton, material } = parts[0];
     material.map.anisotropy = 4;
-    const { mat, depth } = materials(ctx, person, material, bones, night);
+    const rest = new Map(skeleton.bones.map((b, i) => [b.name, [order.get(b.name), new THREE.Matrix4().copy(skeleton.boneInverses[i]).invert()]]));
+    const grip = (side) => ({ value: new THREE.Vector3(0.085, 0.024, 0).applyMatrix4(rest.get(`Bip01_${side}_Hand`)[1]) }); // where fingers close
+    const { mat, depth } = materials(ctx, person, material, bones, night, { uGripL: grip('L'), uGripR: grip('R') }, photo);
     ctx.sky?.reflect?.(mat);
     clearLens(mat);
     const index = skeleton.bones.map((b) => order.get(b.name)), offset = new Float32Array(J * 3), inverse = new Float32Array(J * 16);
     skeleton.bones.forEach((b, i) => { b.position.toArray(offset, index[i] * 3); skeleton.boneInverses[i].toArray(inverse, index[i] * 16); });
-    const levels = parts.map((part, l) => {
-      const from = part.geometry, geo = new THREE.BufferGeometry();
-      geo.setIndex(from.index);
-      for (const k of ['position', 'normal', 'uv']) geo.setAttribute(k, from.attributes[k]);
-      const joint = from.attributes.skinIndex, own = new Uint8Array(joint.count * 4);
+    const plain = parts.map((part) => {
+      const from = part.geometry, joint = from.attributes.skinIndex, own = new Uint8Array(joint.count * 4);
       for (let i = 0; i < own.length; i++) own[i] = index[joint.getComponent(i >> 2, i & 3)];
-      geo.setAttribute('aJoint', new THREE.BufferAttribute(own, 4)); geo.setAttribute('aWeight', from.attributes.skinWeight);
-      const who = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage), dye = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 2), 2).setUsage(THREE.DynamicDrawUsage);
+      return { ...from.attributes, index: from.index, joint: new THREE.BufferAttribute(own, 4), weight: from.attributes.skinWeight };
+    });
+    const levels = [];
+    for (const [l, body] of plain.entries()) { // 7 ms for the three levels of a person: no pause in between, each can take half a second
+      const geo = withKit(THREE, body, plain[0], (name) => rest.get(name), { child: person.child, detail: 2 - l });
+      const who = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage), dye = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage);
       geo.setAttribute('aWho', who); geo.setAttribute('aDye', dye);
-      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, person.tall / 2, 0), person.tall / 2 + 0.15);
+      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, person.tall / 2, 0), person.tall / 2 + 0.45);
       geo.boundingBox = new THREE.Box3(new THREE.Vector3(-0.35, 0, -0.35), new THREE.Vector3(0.35, person.tall, 0.35));
       const mesh = new THREE.InstancedMesh(geo, mat, ROOM);
       mesh.name = `${person.name}-${l}`;
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.castShadow = mesh.receiveShadow = true; mesh.customDepthMaterial = depth; mesh.frustumCulled = false; mesh.count = 0;
       group.add(mesh);
-      return { mesh, who, dye, n: 0 };
-    });
+      levels.push({ mesh, who, dye, n: 0 });
+    }
     everybody.push({ ...person, top: 0, legs: 0, photo: person, ...CAST[person.name], offset, inverse, levels });
     // To the graphics card, a few per frame.
     ctx.renderer.initTexture(material.map); ctx.renderer.initTexture(material.normalMap);
@@ -195,7 +222,9 @@ export async function createScanned(ctx, tools, { night, seconds, clearLens }) {
     const r = (k) => (p.seed * k) % 1, pick = (l, k) => int(l[(r(k) * l.length) | 0]);
     const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1;
     p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,
-      walk: `${e.sex}_walk${1 + ((r(2.9) * 5) | 0)}`, dye: [top, legs] };
+      walk: `${e.sex}_walk${1 + ((r(2.9) * 5) | 0)}`, dye: [top, legs], bag: 0, bagColour: 0, carry: 0 };
+    p.scan.bag = running ? 0 : p.flags & 4 ? PACK : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
+    if (p.scan.bag) p.scan.bagColour = pick(BAGS[p.scan.bag], 13.7);
     const { photo } = e;
     return { size: (p.scan.scale * e.tall) / 1.75, look: e.look, shirt: top < 0 ? int(photo.top) : top, trousers: legs < 0 ? int(photo.legs) : legs, skin: int(photo.skin), hair: int(photo.hair) };
   }
@@ -240,6 +269,19 @@ export async function createScanned(ctx, tools, { night, seconds, clearLens }) {
       }
     }
   }
+  // Arms that hold something: the right one lifts an umbrella as if it were a phone, the left one hangs down with a bag.
+  const arm = (side) => joints.flatMap((n, i) => (new RegExp(`_${side}_(UpperArm|Forearm|Hand)`).test(n) ? [i] : [])), ARM = { L: arm('L'), R: arm('R') };
+  const fist = ['L', 'R'].reduce((o, side) => ({ ...o, [side]: joints.flatMap((n, i) => (new RegExp(`_${side}_Finger[1-4]`).test(n) ? [[i, /\d\d$/.test(n) ? 0.72 : 0.6]] : [])) }), {});
+  const HOLD = {};
+  for (const sex of ['f', 'm']) for (const [side, clip, t] of [['R', 'phone1', 6], ['L', 'idle1', 1]]) { sample(clips[`${sex}_${clip}`], t, A, ha, 1); HOLD[sex + side] = A.slice(); }
+  function hold(q, sex, side, share) {
+    const from = HOLD[sex + side];
+    for (const j of ARM[side]) {
+      const i = j * 4, v = (q[i] * from[i] + q[i + 1] * from[i + 1] + q[i + 2] * from[i + 2] + q[i + 3] * from[i + 3] < 0 ? -1 : 1) * share;
+      for (let c = 0; c < 4; c++) q[i + c] = q[i + c] * (1 - share) + from[i + c] * v;
+    }
+    for (const [j, half] of fist[side]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half); q[j * 4 + 3] = Math.cos(half); } // fingers bend about their z
+  }
   function stance(g, p, sex) {
     const n = (k) => 1 + Math.floor(((p.seed * 1.37) % 1) * k);
     if (g.mode === 'sit') return `${sex}_sit${n(3)}`;
@@ -280,13 +322,17 @@ export async function createScanned(ctx, tools, { night, seconds, clearLens }) {
           const far = ((g.phase / (Math.PI * 2)) * (g.run ? 2 : STRIDE)) / way + p.seed;
           sample(clip, far * clip.seconds, B, hb, leg); blend(A, ha, B, hb, go);
         }
+        const rain = wet.value > 0.5 && p.flags & 16 && g.mode !== 'sit';
+        if (rain) hold(A, e.sex, 'R', 1);
+        if (s.bag === TOTE && g.mode !== 'sit') hold(A, e.sex, 'L', 0.6);
+        s.carry = (g.mode !== 'sit' && s.bag ? 1 << (s.bag - 1) : 0) | (rain ? 1 << (UMBRELLA - 1) : s.clip.endsWith('phone1') && go < 0.5 ? 1 << (PHONE - 1) : 0) | (((p.seed * 3.3) % 1) * 8 << 6);
         write(s.row, A, ha, e); moved = true;
       }
       const m = level.mesh.instanceMatrix.array, i = level.n++, o = i * 16, sin = Math.sin(h) * s.scale, cos = Math.cos(h) * s.scale;
       m[o] = cos; m[o + 1] = 0; m[o + 2] = -sin; m[o + 3] = 0; m[o + 4] = 0; m[o + 5] = s.scale; m[o + 6] = 0; m[o + 7] = 0;
       m[o + 8] = sin; m[o + 9] = 0; m[o + 10] = cos; m[o + 11] = 0; m[o + 12] = x; m[o + 13] = y; m[o + 14] = z; m[o + 15] = 1;
       const w = level.who.array; w[i * 4] = s.row; w[i * 4 + 1] = 1 - g.shown * (1 - p.gone); w[i * 4 + 2] = g.lx - x; w[i * 4 + 3] = g.lz - z;
-      level.dye.array[i * 2] = s.dye[0]; level.dye.array[i * 2 + 1] = s.dye[1];
+      const c = level.dye.array; c[i * 4] = s.dye[0]; c[i * 4 + 1] = s.dye[1]; c[i * 4 + 2] = s.carry; c[i * 4 + 3] = s.bagColour;
       if (feet.count < ROWS) { const f = feet.instanceMatrix.array, q = feet.count++ * 16; for (let k = 0; k < 16; k++) f[q + k] = m[o + k]; }
       return true;
     },
