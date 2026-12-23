@@ -48,7 +48,7 @@ const TYPES = [...Object.entries({ hatch: 0.149, crossover: 0.13, van: 0.13 }).m
 for (const [name, share] of Object.entries({ v60: 0.075, v70: 0.065, v90: 0.045, xc60: 0.08, xc90: 0.04, oldXc90: 0.035, e850: 0.02, xc40: 0.06, v40: 0.045, ex30: 0.03, liftback: 0.03, suv: 0.01, coupe: 0.01, e740: 0.01, e240: 0.009, s240: 0.006,
   amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, tourer: 0, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
 const BUS = TYPES[3], LORRY = TYPES.at(-1); // these two keep to the roads marked for them in CLASS
-const BUS_PAINT = ['#2f8f83', '#e6e2d6', '#c9862b'];
+const BUS_PAINT = ['#1f5f8b', '#1f5f8b', '#2f7199', '#e6e2d6']; // most buses in the photos are blue, see docs/reference/browser-finds.md
 
 export default {
   name: 'traffic',
