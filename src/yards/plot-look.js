@@ -17,7 +17,7 @@ export function without(box, hidden) {
 }
 
 /** parts: [geometry, colour][] as for model(), boxes only. Adds to `geometry`, made of them, for each corner: its place on its own box, half the size
- * of that box, and `what`: above 0 a stone, below 0 a board, 0 the dark core of a wall. */
+ * of that box, and `what`: above 0 a stone, below 0 a board, 0 the mortar inside a wall. */
 export function pieces(THREE, geometry, parts, what) {
   const at = [], half = [], box = new THREE.Box3(), mid = new THREE.Vector3(), size = new THREE.Vector3();
   parts.forEach(([g], i) => {

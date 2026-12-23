@@ -22,16 +22,16 @@ export function picketFence(THREE) {
 
 /** Three courses of rough stones, no two the same, with flat ones on top. */
 export function stoneWall(THREE) {
-  const parts = [[without(box(THREE, 0.26, 0.5, 0.96, 0, 0.17, 0), ['y', 'z']), '#4c4a46']], tones = ['#a5a5a3', '#8f8f8e', '#b0ada8', '#98958f', '#a49e98'];
+  const parts = [[without(box(THREE, 0.31, 0.56, 1, 0, 0.17, 0), ['y', 'z']), '#6d6a64']], tones = ['#a5a5a3', '#8f8f8e', '#b0ada8', '#98958f', '#a49e98']; // first the mortar behind them
   let y = -0.08;
   [[0.26, 3], [0.2, 4], [0.13, 2]].forEach(([h, many], row) => {
     let z = -0.5;
     for (let i = 0; i < many; i++) {
       const left = many - i, len = left === 1 ? 0.5 - z : ((0.5 - z) / left) * (0.75 + 0.5 * hash(row, i)), wide = (row === 2 ? 0.4 : 0.36) + 0.06 * hash(i, row + 5);
-      const g = new THREE.BoxGeometry(wide, h - 0.012, len - 0.016), p = g.attributes.position;
+      const g = new THREE.BoxGeometry(wide, h - 0.004, len - 0.012), p = g.attributes.position;
       for (let k = 0; k < p.count; k++) { // the same shift for corners that belong together
         const key = Math.sign(p.getX(k)) * 1 + Math.sign(p.getY(k)) * 3 + Math.sign(p.getZ(k)) * 9 + 40 * i + 400 * row;
-        p.setXYZ(k, p.getX(k) + 0.03 * (hash(key, 1) - 0.5), p.getY(k) + 0.02 * (hash(key, 2) - 0.5), p.getZ(k));
+        p.setXYZ(k, p.getX(k) + 0.03 * (hash(key, 1) - 0.5), p.getY(k) + 0.009 * (hash(key, 2) - 0.5), p.getZ(k));
       }
       g.computeVertexNormals();
       parts.push([without(g, row === 2 ? ['-y'] : ['y']).translate(0, y + h / 2, z + len / 2), tones[Math.floor(hash(i + 3, row) * tones.length)]]);
@@ -39,5 +39,5 @@ export function stoneWall(THREE) {
     }
     y += h;
   });
-  return pieces(THREE, model(THREE, parts), parts, (i) => i); // 0: the core
+  return pieces(THREE, model(THREE, parts), parts, (i) => i); // 0: the mortar
 }
