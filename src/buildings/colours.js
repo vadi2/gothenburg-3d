@@ -2,7 +2,7 @@
 import { LANDSHOVDING, STONE, LAMELLA, WOOD, MODERN, INDUSTRY, CHURCH, PLAIN } from './styles.js';
 
 export const PALETTE = {
-  [LANDSHOVDING]: ['#e6e2d6', '#d6d5cc', '#e4d8b8', '#dac591', '#c8ccbe', '#bcc2c0', '#dfd3bf', '#e9e6de', '#cdb99c', '#9c5b4c'],
+  [LANDSHOVDING]: ['#e6e2d6', '#d6d5cc', '#e4d8b8', '#dac591', '#c8ccbe', '#bcc2c0', '#dfd3bf', '#e9e6de', '#cdb99c', '#9c5b4c', '#64745f'],
   [STONE]: ['#e6e2d7', '#dbd8ce', '#cdcfcb', '#e6dcc4', '#d6cab0', '#c6bca7', '#dbc391', '#d0ab92', '#c1c5b6', '#e2dccd'],
   [LAMELLA]: ['#e2d8bd', '#d9c79c', '#d0cbbf', '#c9bba4', '#dedad0', '#e6e4dd', '#c8cbc7'],
   [WOOD]: ['#8a4437', '#7f3f34', '#e8e4da', '#dcc68f', '#e8dcbd', '#b2babb', '#bfc5b3', '#ece9e1', '#d8d8d2'],
@@ -12,18 +12,43 @@ export const PALETTE = {
   [PLAIN]: ['#8f3a2d', '#8d8375', '#a49a88', '#6f7468', '#b5ab97'],
 };
 export const BRICK = ['#9c6a57', '#8c5b4b', '#ab7a60', '#b59c74', '#bea986', '#a98f6c']; // red and Gothenburg-yellow brick
-// What the photos in docs/reference show: Haga's wooden houses are white to pale grey, Avenyn is white and cream.
-export const HAGA_WALLS = ['#e9e7df', '#dcdad2', '#cfd0cb', '#c3c8bd', '#e5dfce', '#e6e4dc', '#d6ccb6'];
+// What the photos in docs/reference show: next-door houses in Haga hardly ever share a colour, and a third of them are dark.
+export const HAGA_WALLS = ['#e9e7df', '#cfd0cb', '#d8cdb8', '#b9bfae', '#68685a', '#80604f', '#d9c48c', '#bfb3a4', '#e3dccd', '#70584f', '#c9b48f'];
 export const HAGA_NYGATA = [-812, -920, -340, -995];
 export const AVENYN = [191, -385, 751, -1093], AVENYN_WIDTH = 110; // its middle line, metres east/north
 export const AVENYN_WALLS = ['#dad8d0', '#d1cdbf', '#c3c7c8', '#d9d1bb', '#cdc2a9', '#cfcfc9', '#cdb78e'];
 // Houses set by hand after a photo: a point inside, then what stands there.
+// `brick`: laid in brick; `tiles`: a tiled roof, all others are sheet;
+// `seed` (0 to 255) picks the details the shader makes up: here arches of two colours and red-brown casements. docs/reference/houses-by-address.md has the sources.
 export const SEEN = [
   { at: [405, -563], style: 2, wall: '#c9cccc', roof: '#8d9496' },   // Parkgatan's east corner: grey-white palace, pale sheet roof
   { at: [333, -621], style: 2, wall: '#dbd4c2', roof: '#6a3a38' },   // its west corner: cream, wine-red mansard
   { at: [450, -600], style: 3, wall: '#d6d7d3', roof: '#8fa38c' },
   { at: [460, -642], style: 3, wall: '#d2d4d1' },
   { at: [353, -663], style: 2, wall: '#d9ceb3', roof: '#a1553f' },
+  // Haga along the park, from the west
+  { at: [-461, -853], style: 2, wall: '#a88b66', brick: 1, seed: 250, roof: '#8a5a4c' },
+  { at: [-434, -855], style: 4, wall: '#dccfba', roof: '#80503f', tiles: 1 },  // the hussars' barracks
+  { at: [-408, -868], style: 1, wall: '#66675a', roof: '#3b3c3c' },
+  { at: [-394, -861], style: 1, wall: '#6a544a', roof: '#3b3c3c' },
+  { at: [-373, -864], style: 1, wall: '#80604f', roof: '#4a4d50' },
+  { at: [-367, -883], style: 4, wall: '#cbc3bb', roof: '#704235', tiles: 1 },
+  { at: [-376, -906], style: 2, wall: '#ebe2d8', roof: '#7a463c' },
+  { at: [-377, -932], style: 1, wall: '#d3c5b6', roof: '#8d5a4c' },
+  { at: [-372, -964], style: 1, wall: '#d3c5b6', roof: '#8d5a4c' },
+  { at: [-381, -979], style: 1, wall: '#b4b8a6', roof: '#8d5a4c' },
+  { at: [-378, -1005], style: 2, wall: '#e6dcd6', roof: '#7a4a3e' },
+  { at: [-408, -976], style: 2, wall: '#a88a64', brick: 1, seed: 143, roof: '#45484b' },  // Haga Nygata 24
+  // Vasastaden, facing the park
+  { at: [-188, -877], style: 3, wall: '#cfc0a8' },
+  { at: [-211, -933], style: 2, wall: '#d3d2cc', roof: '#3f4143' },
+  { at: [-208, -960], style: 2, wall: '#d6c9b5', roof: '#5b4a45' },
+  { at: [-216, -1004], style: 2, wall: '#d2cbc2', roof: '#6a3436' },
+  { at: [-216, -1033], style: 2, wall: '#9c614f', brick: 1, roof: '#8d9496' },
+  { at: [-218, -1101], style: 2, wall: '#b8b5ae', roof: '#4a4d50' },
+  // Järntorget
+  { at: [-830, -865], style: 2, wall: '#b98a76', brick: 1, roof: '#6f757f' },
+  { at: [-786, -872], style: 2, wall: '#ddd0c6', roof: '#96493c' },
 ];
 export const BALCONY = ['#d8d4c8', '#c9b98e', '#8fa3a0', '#b7a48c', '#7f8f9c', '#a8553f'];
 export const TILE_ROOF = ['#97523c', '#84452f', '#7c4534', '#6b3828', '#5a352c', '#403c3a'];
