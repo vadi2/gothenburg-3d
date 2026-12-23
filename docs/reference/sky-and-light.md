@@ -18,7 +18,35 @@ have clear edges but are filled with blue and with light from sunlit walls.
 Seen [avenyn-air]: no shadows, wet-looking dark asphalt, and painted roofs look *more* colourful than in sun.
 
 ## Night
-No photos yet.
+Seen [night-ljus, canal-night, bf A4, H4, M3, J5]. Game compared at 22:30 in Standard (six places) and Cinematic (four), and at 20:48 on Kyrkogatan (Standard).
+- **The sky is lit by the city.** Clouds are brown to violet-brown (`#482a19`), a clear or rainy sky brown-black (`#1a1108`, `#1c1915`). None of the
+  night photos shows a sky full of stars. Game, both levels: navy blue with dozens of large bright stars. This is the first thing that gives a night picture away.
+- Dusk is a different matter: deep saturated blue (`#01234c` to `#2246c6`) for the half hour in which most publicity photos are taken.
+- **Light comes from low down and in pools**: shop windows light the nearest 2–3 m of paving [bf M3], small lamps by the doors light the wall around
+  them, and walls get darker upwards. Upstairs about one window in five is lit [bf H4].
+- Colours under lamps: setts `#6b4b38`, pale wall `#be9c7f` (Kyrkogatan); asphalt `#7e6652` under the lamp and `#3b3127` in the tram lanes (Avenyn, bf A4).
+- **Rails are the brightest lines on the ground**, long thin highlights towards the camera; dry asphalt still has a broad soft sheen [bf A4].
+- Wet setts are thousands of single glints, not a mirror; coloured signs stretch 5–10 m towards the viewer and break at each joint [bf H4].
+- Trees near a lamp are lit from below or inside, trunks nearly black [bf J5].
+
+**Lit on purpose** (each seen in a photo, none lit like this in the game where compared):
+| What | How |
+|---|---|
+| Konstmuseet, Götaplatsen | Seven high arches glow orange from inside (`#a54a0f` to `#cc7213`), a lit line under the cornice, the wall between dark; low granite walls in front washed with light. Compared at 800,1130 |
+| Poseidon | Green light on the bronze |
+| Älvsborgsbron | Main cables as bright white lines, towers and road lit. Compared at -4350,2000: dark |
+| Järntorget's fountain | White light in the bowl; the brick corner house behind it washed pink |
+| Centralstationen | Roof washed blue, warm bright windows, name in blue neon. Not compared |
+| Feskekörka | Orange light under each gable, mirrored in still water. Not compared |
+| Gothia Towers and the wheel | Green strips up the corners; blue-white wheel. Not compared |
+| Kungsgatan | Façade lit upwards from the cornice above the shops, light line under the eaves. Not compared |
+
+## Winter
+Seen [haga-snow, haga-winter]. The game has no winter; these are for whoever builds one.
+- Trampled snow is **grey-pink, not white** (`#c7c3c1`): smooth and packed in the middle, clean banks only along the walls, a thin layer on awnings, sills and signs.
+- With snow the night is much brighter: the ground reflects the lamps and clouds turn grey-violet.
+- December in Haga: garlands with lit hearts across the street, small spruces in pots at nearly every shop door, stars and candle arches in the windows.
+- By about 16:40 in December [bf H4] it is full night while the shops are open and the street is busy.
 
 Cinematic at 19:15 in Haga gets the glare and the warm haze towards the sun right, better than Standard. What it lacks is the lit windows and
 the clouds.

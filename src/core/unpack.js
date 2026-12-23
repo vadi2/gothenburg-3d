@@ -12,7 +12,7 @@ export async function inflate(buffer) {
 }
 
 function decode(b) {
-  if (String.fromCharCode(b[0], b[1], b[2], b[3]) !== 'G3D1') throw new Error('not a packed data layer');
+  if (String.fromCharCode(b[0], b[1], b[2], b[3]) !== 'G3D2') throw new Error('not a packed data layer');
   const headEnd = 8 + new DataView(b.buffer, b.byteOffset).getUint32(4, true);
   const { tables, strings, streams } = JSON.parse(new TextDecoder().decode(b.subarray(8, headEnd)));
   let at = headEnd, si = 0;
@@ -22,10 +22,10 @@ function decode(b) {
   for (const { key, kind, n, fields } of tables) {
     const items = new Array(n);
     for (let i = 0; i < n; i++) items[i] = kind === 'rows' ? [] : {};
-    for (const [f, type] of fields) {
+    for (const [f, type, guess] of fields) {
       if (type === 'int') ints(b, next(), items, f);
       else if (type === 'str') strs(b, next(), items, f, strings);
-      else shapes(b, next(), next(), items, f, type === 'rings');
+      else shapes(b, next(), next(), next(), items, f, type === 'rings', guess);
     }
     layer[key] = kind === 'dict' ? Object.fromEntries(items.map((it) => [it.k, it.p])) : items;
   }
@@ -48,22 +48,28 @@ function strs(b, p, items, f, strings) {
   }
 }
 
-function shapes(b, p, q, items, f, isRings) {
+function shapes(b, p, low, high, items, f, isRings, guess) {
   let x = 0, y = 0;
   const count = () => {
     let v = 0, s = 0, c;
     do { c = b[p++]; v |= (c & 127) << s; s += 7; } while (c > 127);
     return v;
   };
+  const step = () => {
+    let v = b[low++], s = 8, c;
+    do { c = b[high++]; v |= (c & 127) << s; s += 7; } while (c > 127);
+    return (v >>> 1) ^ -(v & 1);
+  };
+  // What the packer expected of each step: `line` = the step before again, `box` = back along the step two before.
+  const line = guess === 'line', box = guess === 'box';
   const points = (n) => {
     const out = [];
+    let ax = 0, ay = 0, bx = 0, by = 0; // the last step and the one before it
     for (let i = 0; i < n; i++) {
-      let c = b[q++], v = c & 127, s = 7;
-      while (c > 127) { c = b[q++]; v |= (c & 127) << s; s += 7; }
-      x += (v >>> 1) ^ -(v & 1);
-      c = b[q++]; v = c & 127; s = 7;
-      while (c > 127) { c = b[q++]; v |= (c & 127) << s; s += 7; }
-      y += (v >>> 1) ^ -(v & 1);
+      let dx = step(), dy = step();
+      if (line) { dx += ax; dy += ay; } else if (box) { dx -= bx; dy -= by; }
+      x += dx; y += dy;
+      if (i) { bx = ax; by = ay; ax = dx; ay = dy; }
       out.push(x, y);
     }
     return out;

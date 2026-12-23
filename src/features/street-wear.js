@@ -197,6 +197,7 @@ export function createWear(ctx, streets) {
   /** Wheel tracks, seams, patches, manholes on one piece of street. */
   function street(p, out) {
     if (p.kind !== MAJOR) return;
+    if (p.setts) return manholes(p, out);
     const step = 6, highway = p.lanes, lanes = highway ? Array.from({ length: highway.lanes }, (_, i) => (i + 0.5 - highway.lanes / 2) * highway.lane) : p.ramp ? [0] : p.hw >= 4.5 ? [-p.hw / 2, p.hw / 2] : p.hw > 2.9 ? [-p.hw * 0.5, p.hw * 0.5] : [0];
     const w = Math.min(2.5, p.hw * 0.86), n = Math.max(1, Math.round(p.len / step));
     for (const d of lanes) {
@@ -230,7 +231,11 @@ export function createWear(ctx, streets) {
       const d = (h[1] > 0.5 ? 1 : -1) * p.hw * 0.5 + (h[3] - 0.5) * 0.8;
       if (h[0] < 0.4 && clear(p, t, d)) item(out, ...at(p, t, d), h[2] - 0.5, 0.5, 0.5 + h[4], 0.5 + h[4], 'stain', { a: 0.4 + 0.4 * h[2] });
     });
-    if (!highway && !(p.ramp && (p.cls === 'motorway' || p.cls === 'trunk'))) every(p, 29, 'm', (t, h) => {
+    if (!highway && !(p.ramp && (p.cls === 'motorway' || p.cls === 'trunk'))) manholes(p, out);
+  }
+
+  function manholes(p, out) {
+    every(p, 29, 'm', (t, h) => {
       const d = (h[1] > 0.5 ? 1 : -1) * (p.hw * (0.25 + 0.4 * h[3]));
       if (h[0] > 0.75 || !clear(p, t - 0.5, d) || !clear(p, t + 0.5, d)) return;
       item(out, ...at(p, t, d), p.ux, p.uz, 0.74, 0.74, 'manhole');
@@ -461,8 +466,11 @@ function round(g, x, y, w, h, r) {
   g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 }
 
-/** Pavement: granite kerb, a band of small setts, then rows of worn concrete slabs. Metres across -> u. */
-export const PAVE = { size: 4, kerb: [0.05, 0.35], setts: [0.45, 0.95], slabs: [1.05, 3.85] };
+/**
+ * What pavements are made of: kerbstones, small setts, rows of worn concrete slabs, one line of long granite slabs.
+ * Metres across -> u. A whole number added to u gives the next strip of the same stone, so that no two look alike.
+ */
+export const PAVE = { size: 4, kerb: [0.05, 0.35], setts: [0.45, 0.95], slabs: [1.05, 2.45], granite: [2.65, 3.55] };
 export function pavementTexture({ THREE, quality }) {
   const c = document.createElement('canvas');
   c.width = c.height = SIZE;
@@ -481,7 +489,7 @@ export function pavementTexture({ THREE, quality }) {
   }
   g.fillStyle = '#6b665d'; g.fillRect(px, 0, 4, SIZE);
   // Slabs, 35 x 40 cm, every other row shifted by half. A few are new, a few cracked.
-  for (let k = 0; k < 9; k++) for (let r = 0; r < 10; r++) {
+  for (let k = 0; k < 4; k++) for (let r = 0; r < 10; r++) {
     const w = 0.35 * px, h = 0.4 * px, x = 1.0 * px + k * w, y = ((r + (k % 2) * 0.5) * h) % SIZE, v = 186 + (R() - 0.5) * 34 + (R() < 0.05 ? 34 : 0), warm = 3 + R() * 5;
     for (const yy of y + h > SIZE ? [y, y - SIZE] : [y]) {
       g.fillStyle = tone(v * 0.86, warm); g.fillRect(x + 1.5, yy + 1.5, w - 3, h - 3);
@@ -489,6 +497,9 @@ export function pavementTexture({ THREE, quality }) {
     }
     if (R() < 0.08 && y + h < SIZE) { g.strokeStyle = 'rgba(50,46,40,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + w * R(), y + 2); g.lineTo(x + w * (0.3 + 0.4 * R()), y + h * 0.5); g.lineTo(x + w * R(), y + h - 2); g.stroke(); }
   }
+  // Long granite slabs, 0.9 x 1.33 m.
+  g.fillStyle = '#6b665d'; g.fillRect(2.5 * px, 0, 1.5 * px, SIZE);
+  for (let r = 0; r < 3; r++) { g.fillStyle = tone(150 + R() * 24, R() * 3); g.fillRect(2.6 * px, (r * SIZE) / 3 + 2, px, SIZE / 3 - 4); }
   // Grit, chewing gum and damp patches.
   for (let i = 0; i < 16000; i++) { g.fillStyle = R() < 0.5 ? 'rgba(60,54,46,.22)' : 'rgba(255,252,244,.2)'; const s = 1 + R() * 2; g.fillRect(R() * SIZE, R() * SIZE, s, s); }
   for (let i = 0; i < 46; i++) { g.fillStyle = 'rgba(70,64,58,.45)'; g.beginPath(); g.ellipse((1 + 3 * R()) * px, R() * SIZE, 2.5 + R() * 2.5, 2.5 + R() * 2, 0, 0, 7); g.fill(); }
@@ -497,7 +508,7 @@ export function pavementTexture({ THREE, quality }) {
     s.addColorStop(0, 'rgba(66,58,48,.22)'); s.addColorStop(1, 'rgba(66,58,48,0)'); g.fillStyle = s; g.fillRect(x - r, y - r, 2 * r, 2 * r);
   }
   const t = new THREE.CanvasTexture(c);
-  t.wrapT = THREE.RepeatWrapping;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = quality === 'cinematic' ? 16 : 4;
   return t;
