@@ -2,6 +2,7 @@
 // Plans follow the map outlines. Heights, colours, windows and roof shapes are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect, lid, wall, curtain, posts } from './facade.js';
+import { slidingDoors } from './glass-doors.js';
 
 const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick');
 const VERDIGRIS = metal('#86b3a0'), FELT = paint('#6f7272', 0), DARK = paint('#3b4043', 0), ALU = paint('#c3c9cb', 0), DOOR = paint('#4a3324', 'wood');
@@ -61,7 +62,8 @@ function library(p, f, drop) {
   const T = 17.2; f.band(hall, -drop, 0.3, 0.1, C.granite);
   for (const e of edges(hall)) { if (e.n[0] < -0.5) { wall(f, e, EAVE, T, WHITE); continue; } curtain(f, e, 0.3, T - 0.8, 4, 1.75, [CLEAR, CLEAR_LIT], WHITE, { lit: 0.95, solid: 0.09 }); posts(f, e, 4.2, T - 0.8, 1.75, 0.12, 0.45, WHITE); wall(f, e, T - 0.8, T, WHITE); }
   f.band(hall, T - 0.5, T + 0.4, 1.3, WHITE); f.quad(FELT, ...hall.map(([x, z]) => [x, T + 0.1, z]), [0, 1, 0]);
-  f.block(24.2, 13, 1, 0, 9, 3.4, 3.8, 2.4, WHITE); f.window(24.2, 13, 1, 0, 0.1, 5, 3, { frame: DARK, fw: 0.14, bars: [3, 0], lit: 1, proud: 0.08 });
+  f.block(24.2, 13, 1, 0, 9, 3.4, 3.8, 2.4, WHITE); slidingDoors(f, p, 24.2, 13, 1, 0, { sets: 2, metal: DARK, canopy: 0, out: 0.35 });
+  slidingDoors(f, p, 22.15, 26.2, 0, 1, { metal: DARK, canopy: 1.6, out: 0.35 }); // the open end towards the street; the long side faces a passage
   for (let x = -18; x < 10; x += 7) for (let z = -20; z < 24; z += 11) { const r = rect(x, x + 3.4, z, z + 6); f.walls(r, EAVE, EAVE + 1, ALU); f.quad(CLEAR_LIT, ...r.map(([a, b]) => [a, EAVE + 1, b]), [0, 1, 0]); }
   p.box(12, 2.6, 8, ALU, -8, EAVE + 1.3, 26 - 5); // plant room
 }

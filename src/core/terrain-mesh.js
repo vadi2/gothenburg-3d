@@ -20,14 +20,18 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
   for (let i = 0; i < h.length; i++) h[i] = raw[i] * scale;
 
   const field = heightField({ cols, rows, cell, x0, z0, h });
-  /** How paved the open ground is at x, z: 0 = grass, 1 = paved. */
-  const pavedAt = (x, z) => {
+  // Each byte holds two maps: how paved (high 4 bits), and how far from any building (low 4 bits).
+  const between = (get) => (x, z) => {
     const u = Math.min(Math.max((x - x0) / cell / paved.step, 0), paved.cols - 1), v = Math.min(Math.max((z - z0) / cell / paved.step, 0), paved.rows - 1);
     const c = Math.min(u | 0, paved.cols - 2), r = Math.min(v | 0, paved.rows - 2), fu = u - c, fv = v - r, i = r * paved.cols + c;
-    const a = pave[i] + (pave[i + 1] - pave[i]) * fu, b = pave[i + paved.cols] + (pave[i + paved.cols + 1] - pave[i + paved.cols]) * fu;
-    return (a + (b - a) * fv) / 255;
+    const a = get(i) + (get(i + 1) - get(i)) * fu, b = get(i + paved.cols) + (get(i + paved.cols + 1) - get(i + paved.cols)) * fu;
+    return (a + (b - a) * fv) / 15;
   };
-  return { ...field, pavedAt };
+  /** How paved the ground is at x, z: 0 = grass, 1 = paved. */
+  const pavedAt = between((i) => pave[i] >> 4);
+  /** 0 = a yard among buildings, 1 = wide open. */
+  const openAt = between((i) => pave[i] & 15);
+  return { ...field, pavedAt, openAt };
 }
 
 /** Vertex arrays and index of every tile. low, high: colours [r, g, b] of the lowlands and the hills. */
@@ -63,7 +67,7 @@ export function terrainTiles(T, low, high) {
       const n = split[r * cols + c];
       if (n > 1) { verts += (n + 1) ** 2; quads += n * n - 1; }
     }
-    const pos = new Float32Array(verts * 3), nor = new Float32Array(verts * 3), col = new Float32Array(verts * 3), pav = new Float32Array(verts);
+    const pos = new Float32Array(verts * 3), nor = new Float32Array(verts * 3), col = new Float32Array(verts * 3), pav = new Float32Array(verts * 2);
     const idx = new (verts > 65535 ? Uint32Array : Uint16Array)(quads * 6);
     let k = 0, q = 0;
     const vertex = (x, z, y, down) => {
@@ -72,7 +76,8 @@ export function terrainTiles(T, low, high) {
       // Lawn between the houses, drier grass on the hills. Paving and bare rock come from groundSurface.
       const hill = Math.min(Math.max(y / HILL, 0), 1);
       for (let j = 0; j < 3; j++) col[k + j] = low[j] + (high[j] - low[j]) * hill;
-      pav[k / 3] = T.pavedAt(x, z);
+      pav[k / 3 * 2] = T.pavedAt(x, z);
+      pav[k / 3 * 2 + 1] = T.openAt(x, z);
       k += 3;
     };
     const quad = (a, width) => {

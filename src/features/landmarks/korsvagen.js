@@ -3,6 +3,7 @@
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { edges, rect, lid, wall, curtain, posts, beam, LIT, ROOM, UNLIT } from './facade.js';
+import { posterCase, revolvingDoor, slidingDoors } from './glass-doors.js';
 
 const CONCRETE = paint('#b9b6ae', 'ochre'), CONCRETE_DARK = paint('#8b887f', 'ochre'), TIMBER = paint('#a9825a', 'wood'), TIMBER_DARK = paint('#7f5f42', 'wood');
 const MEMBRANE = paint('#aeb2b0', 'copper'), FELT = paint('#6f7272', 0), ALU = paint('#c3c9cb', 0), DARK = paint('#3b4043', 0), PANEL = paint('#9a5f45', 'copper'), SOLAR = paint('#243247', 'pane');
@@ -14,16 +15,16 @@ const W3 = [[-16.1, -13.6], [15, -13.6], [15.3, -7.9], [21.5, -2.3], [6.2, 13.2]
 const tone = (dark, lit, frame, band) => ({ glass: [paint(dark, 'pane'), paint(lit, 'paneRoom')], frame: paint(frame, 0), band: paint(band, 'pane') });
 
 export default [
-  { name: 'Hotelltorn väst', at: [1294, 1086.2], origin: [1294, 1086.2], heading: 7.6, door: [0, 15], build: (p, f, d) => tower(p, f, d, W1, 77, 11, tone('#2f4d4c', '#38585a', '#6f8583', '#243c3c')) },
-  { name: 'Hotelltorn mitt', at: [1347.3, 1079.7], origin: [1347.3, 1079.7], heading: 7.2, door: [0, 15], build: (p, f, d) => tower(p, f, d, W2, 82, 12, tone('#34516a', '#3e5c74', '#8596a0', '#274054')) },
-  { name: 'Hotelltorn öst', at: [1401.1, 1072.9], origin: [1401.1, 1072.9], heading: 7, door: [0, 14], build: (p, f, d) => tower(p, f, d, W3, 100, 14, tone('#456880', '#4f738a', '#a3b1b9', '#35566c')) },
+  { name: 'Hotelltorn väst', at: [1294, 1086.2], origin: [1294, 1086.2], heading: 7.6, door: [0, 15], build: (p, f, d) => tower(p, f, d, W1, 77, 11, tone('#2f4d4c', '#38585a', '#6f8583', '#243c3c'), [0.667, 0.27]) },
+  { name: 'Hotelltorn mitt', at: [1347.3, 1079.7], origin: [1347.3, 1079.7], heading: 7.2, door: [0, 15], build: (p, f, d) => tower(p, f, d, W2, 82, 12, tone('#34516a', '#3e5c74', '#8596a0', '#274054'), [0.667, 0.34]) },
+  { name: 'Hotelltorn öst', at: [1401.1, 1072.9], origin: [1401.1, 1072.9], heading: 7, door: [0, 14], build: (p, f, d) => tower(p, f, d, W3, 100, 14, tone('#456880', '#4f738a', '#a3b1b9', '#35566c'), [0.5, 0.34]) },
   { name: 'Scandinavium', at: [1240.4, 882.1], origin: [1240.4, 882.1], heading: 92.1, door: [66, 20], build: arena },
   { name: 'Universeum', at: [1339.7, 1300.7], origin: [1339.7, 1300.7], heading: 163.4, door: [52, -6], build: scienceCentre },
   { name: 'Världskulturmuseet', at: [1354.3, 1395.2], origin: [1354.3, 1395.2], heading: 29.4, door: [-30, 8], build: museum },
 ];
 
 /** Mirror-glass hotel tower with an arrow-shaped plan; the top is cut on a slope that falls towards the point. */
-function tower(p, f, drop, ring, H, slope, { glass, frame, band }) {
+function tower(p, f, drop, ring, H, slope, { glass, frame, band }, [T1, T2]) {
   const cut = H - slope - 2, top = (x, z) => cut + 1.5 + ((15 - z) / 29.8) * (slope + 0.5), LOBBY = 5.6;
   f.band(ring, -drop, 0.35, 0.12, C.graniteDark);
   edges(ring).forEach((e, i) => {
@@ -40,6 +41,13 @@ function tower(p, f, drop, ring, H, slope, { glass, frame, band }) {
   ring.forEach((a, i) => { const j = (i + 1) % ring.length; f.quad(frame, up(a), up(ring[j]), up(rim[j]), up(rim[i]), [0, 1, 0]); const o = edges([a, ring[j], [0, 0]])[0].n; const low = (v) => { const q = up(v); q[1] -= 0.7; return q; }; f.quad(frame, up(rim[i]), up(rim[j]), low(rim[j]), low(rim[i]), [o[0], 0, o[1]]); });
   for (let z = -11; z <= 8; z += 3.2) { const w = z < -8 ? 13.5 : z < -2 ? 15 : Math.max(2, 16 - (z + 2) * 1.25); f.quad(frame, [-w, top(0, z) + 0.06, z], [w, top(0, z) + 0.06, z], [w, top(0, z + 0.16) + 0.06, z + 0.16], [-w, top(0, z + 0.16) + 0.06, z + 0.16], [0, 1, 0]); }
   p.cyl(0.05, 0.12, 9, 6, ALU, -4, H + 3, -11); // mast
+  // Entrances in the two slanting sides: a revolving door between sliding ones, and a smaller one on the other side.
+  // T1, T2: how far along the wall they sit, clear of the lower wings built against the towers.
+  const [main, side] = [1, -1].map((s) => edges(ring).filter((e) => e.n[0] * s > 0.5 && e.n[1] > 0.5).sort((a, b) => b.len - a.len)[0]);
+  const on = (e, t) => [e.a[0] + (e.b[0] - e.a[0]) * t, e.a[1] + (e.b[1] - e.a[1]) * t], [mx, mz] = on(main, T1);
+  p.steps(mx + main.n[0] * 0.35, mz + main.n[1] * 0.35, ...main.n, 10.9, 0.02, 2.4); revolvingDoor(f, p, mx, mz, ...main.n, { metal: frame }); for (const s of [-1, 1]) slidingDoors(f, p, ...on(main, T1 + (s * 3.9) / main.len), ...main.n, { metal: frame, canopy: 0, landing: 0 });
+  f.block(mx, mz, ...main.n, 13, 3.75, 4.05, 3.4, frame); f.block(mx, mz, ...main.n, 12.6, 3.7, 3.75, 3.2, TIMBER);
+  slidingDoors(f, p, ...on(side, T2), ...side.n, { metal: frame, canopy: 2 });
 }
 
 /** Scandinavium, 1971: a round arena under a saddle roof hung in a concrete ring that rises and falls round the hall. */
@@ -76,6 +84,13 @@ function arena(p, f, drop) {
   const ks = [0, 0.18, 0.36, 0.54, 0.7, 0.84, 0.972];
   for (let r = 0; r + 1 < ks.length; r++) { const a = sag(ks[r]), b = sag(ks[r + 1]); a.forEach((v, i) => { const j = (i + 1) % N; if (r) f.quad(MEMBRANE, v, a[j], b[j], b[i], [0, 1, 0]); else f.tri(MEMBRANE, v, b[j], b[i], [0, 1, 0]); }); }
   for (const [x, z] of [[-18, -14], [-18, 14], [18, -14], [18, 14], [0, 0]]) p.box(4, 1.4, 3, ALU, x, rim(x, z) + 0.2, z); // ventilation
+  // Doors: a long row under the canopy, pairs in the other glass bays. The closed blocks show the joints of their formwork, and posters.
+  edges(outline).forEach((e, i) => {
+    const [x, z] = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2], front = x > 63.5 && z > -9 && z < 8;
+    if (e.len >= 4.5) { if (front) slidingDoors(f, p, x, z, ...e.n, { sets: Math.floor((e.len - 1.6) / 2.9), metal: DARK, canopy: 0, out: 0.42, y: 0.05 }); else if (i % 2) slidingDoors(f, p, x, z, ...e.n, { metal: DARK, canopy: 0, out: 0.42, y: 0.05 }); return; }
+    for (const y of [1.65, 2.9]) f.block(x, z, ...e.n, e.len, y, y + 0.03, 0.012, CONCRETE_DARK);
+    if (e.len > 1.9) posterCase(f, x, z, ...e.n, { metal: DARK, seed: i });
+  });
   // Main entrance: canopy on slim columns towards the avenue.
   const c = [66.2, 3];
   p.box(9, 0.5, 26, CONCRETE, c[0] + 2.5, 4.6, c[1]); for (const z of [-8, -1, 6, 13]) p.cyl(0.16, 0.16, 4.6, 8, ALU, c[0] + 6, 2.1, z);
@@ -101,6 +116,7 @@ function scienceCentre(p, f, drop) {
   // Entrance along the slanting front.
   const front = edges(low)[0], mid = [(front.a[0] + front.b[0]) / 2, (front.a[1] + front.b[1]) / 2];
   f.block(...mid, ...front.n, 20, 3.9, 4.3, 3.2, TIMBER_DARK); f.block(...mid, ...front.n, 12, 0.1, 3.8, 0.5, CLEAR_LIT); f.grid({ a: [mid[0] + front.n[1] * 6 + front.n[0] * 0.5, mid[1] - front.n[0] * 6 + front.n[1] * 0.5], b: [mid[0] - front.n[1] * 6 + front.n[0] * 0.5, mid[1] + front.n[0] * 6 + front.n[1] * 0.5], n: front.n, len: 12 }, 0.1, 3.8, 1.5, 1, DARK, 0.1);
+  slidingDoors(f, p, mid[0] + front.n[0] * 0.5, mid[1] + front.n[1] * 0.5, ...front.n, { sets: 3, metal: DARK, canopy: 0, out: 0.2, y: 0.06 });
   for (const s of [-1, 1]) beam(p, [mid[0] + front.n[1] * 9 * s + front.n[0] * 2.8, 0, mid[1] - front.n[0] * 9 * s + front.n[1] * 2.8], [mid[0] + front.n[1] * 9 * s + front.n[0] * 2.8, 4, mid[1] - front.n[0] * 9 * s + front.n[1] * 2.8], 0.3, TIMBER);
   // Glass hall.
   const hz = (x) => slope(x);
@@ -144,6 +160,7 @@ function museum(p, f, drop) {
   wall(f, span(-19.7, 23.1), F1, TOP, CONCRETE);
   curtain(f, span(-19.7, 23.1), 0.3, F1, 4.3, 2.14, [CLEAR, CLEAR_LIT], DARK, { solid: 0, lit: 0.95 }); f.grid(span(-19.7, 23.1), 0.3, F1, 2.14, 1, DARK, 0.1); posts(f, span(-19.7, 23.1), 0, F1, 8.56, 0.7, 0.3, CONCRETE);
   f.block(X, 1.7, -1, 0, 42.8, F1, F1 + 0.5, 0.25, CONCRETE_DARK);
+  slidingDoors(f, p, X, 5.4, -1, 0, { sets: 2, metal: DARK, canopy: 1.9 }); for (const z of [-15, 17.2]) posterCase(f, X - 0.05, z, -1, 0, { metal: ALU, seed: z + 40 });
   const z0 = -11, z1 = 15, D = 2.6, y0 = 6.6, y1 = 14.8, box = [[X - D, z0], [X, z0], [X, z1], [X - D, z1]];
   for (const e of edges(box)) {
     if (e.n[0] > 0.5) continue;

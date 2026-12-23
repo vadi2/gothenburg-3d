@@ -92,7 +92,7 @@ export function closeGeometry(THREE, sp) {
         // Round, crown-wide normals: the light falls on the crown as a whole, not on each card.
         const n = V(q.x, (q.y - cy) * (rx / ry), q.z).normalize().lerp(out, 0.3).normalize();
         const height = Math.max(0, Math.min(1, (q.y - (cy - ry)) / (2 * ry)));
-        push(q, n, (0.68 + 0.32 * far) * (0.86 + 0.26 * height), (sp + 0.5 + a * flip * 0.49) / 3, 0.5 + b * 0.49, out);
+        push(q, n, (0.3 + 0.7 * far ** 1.6) * (0.8 + 0.3 * height), (sp + 0.5 + a * flip * 0.49) / 3, 0.5 + b * 0.49, out);
       }
     }
   }
@@ -152,19 +152,19 @@ function build(THREE, { pos, nor, col, uv, facing }) {
  * red = brightness, green = coverage, blue = how yellow the leaf is.
  */
 export function leafTexture(THREE) {
-  const N = 256, canvas = Object.assign(document.createElement('canvas'), { width: 3 * N, height: N });
+  const N = 512, canvas = Object.assign(document.createElement('canvas'), { width: 3 * N, height: N });
   const g = canvas.getContext('2d'), rand = rng(5);
   g.fillStyle = 'rgb(110,0,110)'; g.fillRect(0, 0, 3 * N, N);
-  for (const [sp, leaves, size] of [[0, 125, 17], [1, 210, 11]]) {
+  for (const [sp, leaves, size] of [[0, 420, 19], [1, 620, 13]]) {
     g.save();
     g.beginPath(); g.rect(sp * N, 0, N, N); g.clip();
     g.translate((sp + 0.5) * N, N / 2);
     // Twigs radiate from the middle; leaves sit along them, denser inside.
-    const twigs = Array.from({ length: 9 }, (_, i) => [(i / 9) * Math.PI * 2 + rand() * 0.5, N * (0.3 + rand() * 0.14)]);
+    const twigs = Array.from({ length: 13 }, (_, i) => [(i / 13) * Math.PI * 2 + rand() * 0.4, N * (0.27 + rand() * 0.18)]);
     g.strokeStyle = 'rgb(60,255,60)'; g.lineWidth = 2;
     for (const [a, l] of twigs) { g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.stroke(); }
     for (let i = 0; i < leaves; i++) {
-      const [a, l] = twigs[i % 9], t = (0.12 + 0.93 * Math.sqrt(rand())) * l, spread = (rand() - 0.5) * (sp ? 26 : 34);
+      const [a, l] = twigs[i % 13], t = (0.12 + 0.93 * Math.sqrt(rand())) * l, spread = (rand() - 0.5) * (sp ? 44 : 56);
       const light = Math.round(70 + 120 * (i / leaves) * (0.5 + rand())), hue = Math.round(rand() * 220), s = size * (0.75 + rand() * 0.5);
       g.save();
       g.translate(Math.cos(a) * t - Math.sin(a) * spread, Math.sin(a) * t + Math.cos(a) * spread);
@@ -181,7 +181,7 @@ export function leafTexture(THREE) {
     g.restore();
   }
   // Spruce: side twigs slant forward from the bough and carry needles all along.
-  g.save(); g.translate(2.5 * N, N);
+  g.save(); g.translate(2.5 * N, N); g.scale(N / 256, N / 256);
   const line = (x0, y0, x1, y1, w, color) => { g.strokeStyle = color; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
   const twig = (x, y, a, l) => {
     const dx = Math.sin(a), dy = -Math.cos(a);
@@ -191,11 +191,11 @@ export function leafTexture(THREE) {
       line(x + dx * s, y + dy * s, x + dx * s + Math.sin(b) * n, y + dy * s - Math.cos(b) * n, 1.8, `rgb(${light},255,${Math.round(rand() * 160)})`);
     }
   };
-  for (let y = 6; y < N * 0.9; y += 21) for (const side of [-1, 1]) {
-    const t = y / N, l = N * 0.44 * Math.min(1, 0.45 + 2.2 * t) * (1 - t) ** 0.6 * (0.8 + rand() * 0.35);
-    twig(0, -y, side * (0.95 + rand() * 0.25), Math.min(l, N * 0.42));
+  for (let y = 6; y < 256 * 0.9; y += 21) for (const side of [-1, 1]) {
+    const t = y / 256, l = 256 * 0.44 * Math.min(1, 0.45 + 2.2 * t) * (1 - t) ** 0.6 * (0.8 + rand() * 0.35);
+    twig(0, -y, side * (0.95 + rand() * 0.25), Math.min(l, 256 * 0.42));
   }
-  twig(0, 0, 0, N * 0.94);
+  twig(0, 0, 0, 256 * 0.94);
   g.restore();
   const t = new THREE.CanvasTexture(canvas);
   t.minFilter = THREE.LinearMipmapNearestFilter; // half the reads; leaves hide the steps between levels
