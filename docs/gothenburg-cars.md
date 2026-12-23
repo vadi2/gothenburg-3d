@@ -4,16 +4,16 @@ Which cars in the streets were made here, for `src/features/cars/`. "Here" means
 Torslanda from 1964, and Tuve for lorries from 1982. Many models were built in several places at once; the question is only
 whether Gothenburg was one of them.
 
-Status: ● in the game, ○ fits, not drawn yet.
+Status: ● in the game, ○ fits, not drawn yet. Of the PV only the PV544 is drawn, of the 140 only the 144.
 
 | | Model | Built | Here | Size L × W × H, wheelbase (mm) |
 |---|---|---|---|---|
 | ○ | ÖV4, open tourer | 1927–1929 | Lundby; the first left the works on 14 April 1927. Dark blue, black wings | wheelbase 2850 |
-| ○ | PV444 / PV544 | 1944–1958 / 1958–1965 | Lundby (Torslanda: final adjustments only) | |
+| ● | PV444 / PV544 | 1944–1958 / 1958–1965 | Lundby (Torslanda: final adjustments only) | 4450 × 1590 × 1560, 2600 (PV544) |
 | ○ | Duett (estate) | 1953–1969 | Lundby, Torslanda | 4400 × 1600 × 1700, 2600 |
-| ○ | Amazon, 2 and 4 doors, estate | 1956–1970 | Lundby; first car built at Torslanda, 1964 | 4395–4450 × 1620 × 1505, 2590 |
-| ○ | 1800 S / E | 1963–1972 | Lundby from spring 1963; the first 6000 (1961–63) came from England | 4350–4400 × 1700 × 1285, 2450 |
-| ○ | 140 | 1966–1974 | Torslanda | 4640 long, 2600 |
+| ● | Amazon, 2 and 4 doors, estate | 1956–1970 | Lundby; first car built at Torslanda, 1964 | 4450 × 1620 × 1505, 2600; estate 4490 long |
+| ● | 1800 S / E | 1963–1972 | Lundby from spring 1963; the first 6000 (1961–63) came from England | 4350–4400 × 1700 × 1285, 2450 |
+| ● | 140 | 1966–1974 | Torslanda | 4640 × 1730 × 1440, 2600 |
 | ● | 240 saloon and estate | 1974–1993 | Torslanda (also Kalmar, Ghent, ...) | 4790 × 1710 × 1430 / 1460, 2650 |
 | ● | 740 estate | 1985–1992 | Gothenburg (also Kalmar, Ghent, ...) | 4790 × 1760 × 1435, 2770 |
 | ○ | 850 | 1991–1997 | Torslanda | 4709 × 1760 × 1415, 2664 |
