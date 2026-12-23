@@ -284,12 +284,28 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
   return { body: m.geometry(THREE), glass: glass.geometry(THREE) };
 }
 
+/**
+ * Wheels of today, up close. n: spokes, or pairs of them; pair: half the angle between the two at the rim, hub: the same at
+ * the middle; w: half the width of a spoke at the middle and at the rim, in radii; face, side: colours, dish: metres the
+ * middle lies deeper than the rim. cover: a plastic trim on a steel wheel, so nothing shows between the spokes but black.
+ */
+const DARK_ALLOY = 0x2b2e31, SPOKES = [
+  { n: 5, pair: 0.16, hub: 0.16, w: [0.045, 0.055], face: ALLOY, side: 0x6d7175, dish: 0.012 }, // five double spokes
+  { n: 10, w: [0.052, 0.062], face: ALLOY, side: 0x6d7175, dish: 0.022 }, // ten slim ones
+  { n: 5, w: [0.14, 0.2], face: ALLOY, side: DARK_ALLOY, dish: 0.004 }, // five broad blades, bright in front and dark at the sides
+  { n: 5, pair: 0.23, hub: 0.02, w: [0.06, 0.07], face: ALLOY, side: DARK_ALLOY, dish: 0.016 }, // five that fork into a Y
+  { n: 7, w: [0.075, 0.13], face: 0x7f8387, side: 0x5b5f63, dish: 0.008, cover: true }, // seven petals of a wheel trim
+];
+/** The callers only say how large a wheel is and how far out, so that picks the design: one model always gets the same. The two factors were
+ * searched for, so that the hatchback and the van get the wheel trim, the four commonest cars differ, and all five are in use. */
+const design = (r, outer) => (r > 0.4 ? SPOKES[0] : SPOKES[Math.round(r * 310 + outer * 600) % SPOKES.length]);
+
 /** Turned profile: tyre, rim and, up close, spokes with the brake disc behind them. */
 export function wheel(m, s, outer, z, r, near, plain, steered) {
-  const part = steered ? P.STEERED_WHEEL : P.WHEEL, n = near ? 24 : plain ? 6 : 15, rim = r * 0.68, w = r > 0.4 ? 0.28 : 0.21;
+  const part = steered ? P.STEERED_WHEEL : P.WHEEL, n = near ? 32 : plain ? 6 : 15, rim = r * (near ? 0.71 : 0.68), w = r > 0.4 ? 0.28 : 0.21;
   m.centre = [s * (outer - w / 2), r, z];
-  const turn = (profile, look) => m.grid(n, profile.length - 1, (i, j) => {
-    const k = (i / n) * 2 * Math.PI * -s, [q, x] = profile[j];
+  const turn = (profile, look, around = n) => m.grid(around, profile.length - 1, (i, j) => {
+    const k = (i / around) * 2 * Math.PI * -s, [q, x] = profile[j];
     return [s * (outer - x), r + Math.sin(k) * q, z + Math.cos(k) * q];
   }, look, { inside: false });
   if (plain) {
@@ -299,16 +315,28 @@ export function wheel(m, s, outer, z, r, near, plain, steered) {
     turn([[r, 0.14], [r, 0.02], [rim, 0]], [RUBBER, part]);
     turn([[rim, 0], [0.001, 0.02]], (i) => [i % 3 ? ALLOY : HOUSING, part]);
   } else {
-    turn([[r * 0.97, w], [r, w - 0.03], [r, 0.035], [r * 0.975, 0.012], [r * 0.88, 0], [rim * 1.04, 0.008], [rim, 0.018]], [RUBBER, part]);
-    turn([[rim, 0.018], [rim * 0.95, 0.014], [rim * 0.9, 0.03], [rim * 0.88, 0.1]], [ALLOY, part]);
-    turn([[rim * 0.88, 0.1], [0.001, 0.1]], [GAP, part]);
-    turn([[rim * 0.72, 0.085], [0.001, 0.085]], [DISC, part]);
-    for (let k = 0; k < 5; k++) for (const d of [-0.16, 0.16]) { // five double spokes
-      const c = (k / 5) * 2 * Math.PI, at = (q, x, e) => [s * (outer - x), r + Math.sin(c + d * (q / rim)) * q + Math.cos(c) * e, z + Math.cos(c + d * (q / rim)) * q - Math.sin(c) * e];
-      const e = r * 0.055, prof = [[-e, 0.06], [-e * 0.6, 0.024], [e * 0.6, 0.024], [e, 0.06]];
-      m.grid(2, 3, (i, j) => { const q = [rim * 0.12, rim * 0.5, rim * 0.93][i], [ee, x] = prof[s > 0 ? 3 - j : j]; return at(q, x + (i === 0 ? 0.004 : i === 1 ? 0.01 : 0), ee); }, [ALLOY, part], { inside: false });
+    const d = design(r, outer), deep = d.cover ? 0.045 : 0.1;
+    turn([[r * 0.97, w], [r, w - 0.03], [r, 0.035], [r * 0.975, 0.012], [r * 0.88, 0], [rim * 1.02, 0.008], [rim, 0.016]], [RUBBER, part]);
+    turn([[rim, 0.016], [rim * 0.965, 0.012], [rim * 0.94, 0.024]], [d.face, part]);
+    turn([[rim * 0.94, 0.024], [rim * 0.92, deep], [0.001, deep]], (i, j) => [j ? GAP : d.side, part]);
+    if (!d.cover) turn([[rim * 0.74, 0.085], [0.001, 0.085]], [DISC, part], 20);
+    for (let k = 0; k < d.n; k++) for (const h of d.pair ? [-1, 1] : [0]) {
+      const c = ((k + 0.5) / d.n) * 2 * Math.PI;
+      // Across a spoke: down into the wheel, the face with its edges broken, down again. Along it: from the middle out to the rim.
+      const across = [[-1, 0.04], [-0.86, 0], [0.86, 0], [1, 0.04]], along = [[0.14, 0], [0.55, 0.62], [0.95, 1]];
+      m.grid(2, 3, (i, j) => {
+        const [q0, u] = along[i], [v, x] = across[s > 0 ? 3 - j : j], q = q0 * rim, e = v * lerp(d.w[0], d.w[1], u) * r;
+        const t = c + (d.pair ? h * lerp(d.hub, d.pair, u) : 0);
+        return [s * (outer - 0.022 - d.dish * (1 - u) - x), r + Math.sin(t) * q + Math.cos(t) * e, z + Math.cos(t) * q - Math.sin(t) * e];
+      }, (i, j) => [j === 1 ? d.face : d.side, part]);
     }
-    turn([[rim * 0.2, 0.05], [rim * 0.18, 0.02], [0.001, 0.014]], [HOUSING, part]);
+    const cap = 0.022 + d.dish;
+    turn([[rim * 0.27, cap + 0.02], [rim * 0.25, cap - 0.003], [rim * 0.14, cap - 0.003]], [d.face, part], 15);
+    turn([[rim * 0.14, cap - 0.006], [rim * 0.12, cap - 0.01], [0.001, cap - 0.012]], [HOUSING, part], 15);
+    if (!d.cover) for (let k = 0; k < 5; k++) { // the bolts sit in dark holes
+      const t = (k / 5) * 2 * Math.PI, y = r + Math.sin(t) * rim * 0.2, q = z + Math.cos(t) * rim * 0.2, e = rim * 0.03;
+      m.grid(1, 1, (i, j) => [s * (outer - cap + 0.005), y + (j ? e : -e), q + (i ? -s : s) * e], [GAP, part]);
+    }
   }
   m.centre = [0, 0, 0];
 }
