@@ -91,6 +91,7 @@ export function tramModel(THREE) {
         const c = z + o * 0.375, s = o * 0.66, x = doorSide * 1.345;
         out.push(box(0.035, 2.35, 0.1, x, 1.6, c - 0.325, WHITE, s), box(0.035, 2.35, 0.1, x, 1.6, c + 0.325, WHITE, s));
         out.push(box(0.035, 0.24, 0.55, x, 0.545, c, WHITE, s), box(0.035, 0.2, 0.55, x, 2.68, c, WHITE, s));
+        out.push(box(0.05, 2.35, 0.028, x, 1.6, z + o * 0.014, RUBBER, s)); // rubber edge where the leaves meet
       }
     }
     return out;
@@ -141,7 +142,7 @@ export function tramModel(THREE) {
     slab([...sill(-4.8, CAB_Z, 0.3, -0.6), [CAB_Z, FLOOR_Y], [-4.8, FLOOR_Y]], 2.64, BLUE), ...roof(-4.8, CAB_Z),
     ...shell(-4.7, 3.5, CAB_DOORS, doorSide), ...panes(-4.7, 3.5, CAB_DOORS, doorSide), ...bogie(-0.6),
     ...equipment(4, -1.2, 0.36),
-    ...bellows(-5), ...nose(lamp),
+    ...bellows(-5), ...corner(-4.745), ...nose(lamp),
   ];
   const nose = (lamp) => [
     slab([[CAB_Z, 0.3], [4.8, 0.3], [4.9, FLOOR_Y], [CAB_Z, FLOOR_Y]], 2.64, BLUE, ROUND), ...roof(CAB_Z, 4.1, 1),
@@ -166,11 +167,15 @@ export function tramModel(THREE) {
       ...[-1, 1].flatMap((s) => [box(0.24, 0.03, 0.03, s * 1.38, 2.5, 4.36, RUBBER), box(0.14, 0.34, 0.07, s * 1.5, 2.32, 4.36, RUBBER)]),
     ] : []),
   ].map(taper);
-  const bellows = (z) => [0, 1, 2, 3].map((i) => box(i % 2 ? 2.2 : 2.36, 2.7, 0.13, 0, 1.75, z - 0.2 + i * 0.13, DARK));
+  const bellows = (z) => Array.from({ length: 11 }, (_, i) => box(i % 2 ? 2.34 : 2.46, i % 2 ? 2.68 : i % 10 ? 2.8 : 2.58, 0.05, 0, 1.76, z - 0.25 + i * 0.05, i % 2 ? RUBBER : DARK));
+  /** Closes the body side between the last window and the joint at z. */
+  const corner = (z) => [-1, 1].flatMap((s) => [
+    box(0.09, 0.59, 0.11, s * 1.278, 1.025, z, BLUE), box(0.09, 1.44, 0.11, s * 1.255, 2.04, z, WHITE),
+  ]);
   const middle = [
     slab([...sill(-4.8, 4.8, 0.3, 0), [4.8, FLOOR_Y], [-4.8, FLOOR_Y]], 2.64, BLUE),
     ...roof(-4.8, 4.8),
-    ...shell(-4.7, 4.7, MID_DOORS, -1), ...panes(-4.7, 4.7, MID_DOORS, -1), ...bogie(0),
+    ...shell(-4.7, 4.7, MID_DOORS, -1), ...panes(-4.7, 4.7, MID_DOORS, -1), ...bogie(0), ...corner(-4.745), ...corner(4.745),
     ...equipment(2.6, -2.6, 0.3),
     // Pantograph: a folding arm of thin tubes with two contact strips, their ends bent down.
     box(1.1, 0.08, 1.4, 0, 3.31, 1.4, DARK), ...[-0.4, 0.4].flatMap((x) => [0.9, 1.9].map((z) => box(0.1, 0.14, 0.1, x, 3.4, z, INSULATOR))),
@@ -273,7 +278,7 @@ const LEGS = ['#1c1d21', '#2b3a55', '#3f5678', '#54575c', '#8d7f66'];
 const SKINS = ['#f0c9ae', '#e6b795', '#d3a07a', '#a8744f', '#7a4f35', '#573726'];
 const HAIRS = ['#d9b777', '#a57c48', '#6d4a2f', '#4a3323', '#2a1f1a', '#191615', '#a9a6a0', '#9c4f2a'];
 
-const POSE = { PHONE: 1, SEATED: 5 }; // as in people-body.js
+const POSE = { PHONE: 1, DRIVING: 5, SEATED: 6 }; // as in people-body.js
 const RAIL_X = 0.42, RAIL_Y = 2.5 - FLOOR_Y;     // the yellow rails under the ceiling
 const SHOULDER = 1.41, UPPER = 0.26, LOWER = 0.37, HAND_X = 0.22; // of the body in people-body.js, up to the closed hand
 
@@ -289,7 +294,7 @@ export function boardPassengers(THREE, model, seed) {
     for (const s of spots) {
       if (rand() > (s.driver ? 1 : s.stand ? full * 0.6 : full)) continue;
       const woman = rand() < 0.5, size = woman ? between(0.9, 0.99) : between(0.96, 1.06);
-      let { x, yaw } = s, pose = POSE.SEATED;
+      let { x, yaw } = s, pose = s.driver ? POSE.DRIVING : POSE.SEATED;
       const back = s.stand ? 0 : 0.07; // against the backrest, clear of the seat in front
       if (!s.stand) yaw += (rand() - 0.5) * (s.driver ? 0 : 0.2);
       else if (rand() < 0.3) pose = POSE.PHONE;

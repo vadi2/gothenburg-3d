@@ -163,7 +163,7 @@ export default {
     };
 
     // ---------- Per frame
-    const last = { speed: 0, bumps: 0, wall: 0, distance: 0, x: 0, z: 0, riding: false };
+    const last = { speed: 0, bumps: 0, sharp: false, distance: 0, x: 0, z: 0, riding: false };
     let nextTick = 0, brakeOn = false, kerbAt = 0, railAt = 0, scrapeAt = 0, hitAt = 0;
     let prepared = false, fastIn = 0, slowIn = 0, gust = 1, gullIn = rand(4, 9), bellIn = rand(8, 20), birdIn = rand(3, 8);
     let around = { hum: 0, humPan: 0, green: 0, shore: null };
@@ -209,7 +209,9 @@ export default {
 
       // Hitting things, or sliding along a wall.
       // The bike slides out of most hits, even quite square ones: those start with a thud too.
-      const into = p.bumps > last.bumps ? Math.abs(last.speed) : p.wall > 0.5 && !last.wall ? Math.abs(last.speed) * Math.sin(p.wall) : 0;
+      // The first touch is often only a slight bend, so listen for the moment the contact gets sharp.
+      const sharp = p.wall > 0.5 || (p.wall > 0 && last.sharp);
+      const into = p.bumps > last.bumps ? Math.abs(last.speed) : sharp && !last.sharp ? Math.abs(last.speed) * Math.sin(p.wall) : 0;
       if (!jumped && into > 1 && now > hitAt) { hitAt = now + 0.4; synth.crash(clamp01(into / 10)); played.bumps++; }
       else if (p.wall && v > 1.5 && now > scrapeAt) { scrapeAt = now + rand(0.2, 0.5); synth.scrape(clamp01(v / 8) * rand(0.6, 1)); played.scrapes++; }
 
@@ -237,7 +239,7 @@ export default {
       }
       state.surface = ground.surface; state.kerbed = ground.kerbed;
       synth.setTyres(ground.surface, v, ctx.sky?.rain ?? 0);
-      Object.assign(last, { speed, bumps: p.bumps, wall: p.wall, distance: p.distance, x, z });
+      Object.assign(last, { speed, bumps: p.bumps, sharp, distance: p.distance, x, z });
     }
 
     function randomCalls(dt) {
