@@ -176,12 +176,15 @@ function radhuset(p, f, drop) {
   for (const [wall, n] of [[sq, 6], [e[1], 11], [e[0], 6]]) {
     const s = wall.len / n, flip = wall === sq ? 1 : -1, N = wall.n; // towards the old house
     const P = (t) => [wall.a[0] + ((wall.b[0] - wall.a[0]) * t) / wall.len, wall.a[1] + ((wall.b[1] - wall.a[1]) * t) / wall.len];
-    f.block(...P(wall.len / 2), ...N, wall.len, -drop, 1.95, 0.1, DARK);
+    // The street climbs 3 m behind the house: base and lowest windows follow it, and the windows end where the storey is buried.
+    const ground = ([x, z]) => (wall === sq ? 0 : wall === e[1] ? 1.25 - z * 0.077 : 1.5 + (x - 16) * 0.125), foot = (t) => Math.max(1.95, ground(P(t)) + 0.45);
+    for (let i = 0; i < n; i++) f.block(...P((i + 0.5) * s), ...N, s, -drop, foot((i + (ground(P((i + 1) * s)) > ground(P(i * s)) ? 1 : 0)) * s), 0.1, DARK);
     for (let i = 0; i <= n; i++) strip(f, ...P(Math.min(Math.max(i * s, 0.25), wall.len - 0.25)), ...N, 0.5, 1.95, TOP - 0.18, 0.07, FRAME);
     for (const y of [5.6, 9.9, 13.75]) strip(f, ...P(wall.len / 2), ...N, wall.len, y, y + 0.46, 0.06, FRAME);
     for (let i = 0; i < n; i++) {
       const t = (i + 0.5) * s + flip * (s * 0.5 - 0.2 - 1.05), u = t - flip * 1.35, bay = wall === sq ? (flip > 0 ? n - 1 - i : i) : 9;
-      f.window(...P(t), ...N, 2.55, 1.7, 2.35, { ...timber, bars: [1, 0] });
+      const low = Math.max(2.55, foot(t) + 0.45);
+      if (low < 3.95) f.window(...P(t), ...N, low, 1.7, 4.9 - low, { ...timber, bars: [1, 0] });
       f.window(...P(t), ...N, 6.45, 1.7, 2.5, { ...timber, bars: [1, 0] });
       if (bay < 4) f.window(...P(u), ...N, 6.45, 0.62, 2.5, { ...timber, bars: [0, 0], depth: 0.12 });
       f.window(...P(t), ...N, 10.75, 1.7, 2.3, { ...timber, bars: [1, 0] });
@@ -223,7 +226,7 @@ function tyska(p, f, drop) {
       f.window(x, z, 0, n, 2.4, 1.75, 4.1, glass); f.block(x, z, 0, n, 2.3, 2.12, 2.32, 0.2, LIME);
     }
   }
-  for (const e of edges(choir)) if (e.len > 4.5 && e.n[0] < 0.9 && e.n[0] > -0.5) f.row(e, 1, 2.4, 1.6, 4.1, { ...glass, sill: 0 });
+  for (const e of edges(choir)) if (e.len > 4.5 && e.n[0] < 0.9 && e.n[0] > -0.5 && e.n[1] > 0) f.row(e, 1, 2.4, 1.6, 4.1, { ...glass, sill: 0 });
   for (const s of [-1, 1]) f.row({ ...west, a: [-17.9, m + s * 7.2 - 1], b: [-17.9, m + s * 7.2 + 1], len: 2 }, 1, 2.6, 1.4, 3.9, glass);
   f.drains(south, 8.05, -drop, EAVE - 0.55, { out: 0.02 }); f.drains(north, 8.05, -drop, EAVE - 0.55, { out: 0.02 });
   const vestry = rect(19.7, 24.4, -12.4, -7); // small annexe on the north side
