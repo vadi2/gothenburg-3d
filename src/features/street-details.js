@@ -133,7 +133,7 @@ function createTiles(ctx, group, streets, crossings, photo) {
     let n = 0;
     for (const p of src.streets) { if (++n % 8 === 0) yield; wear.street(p, flat); }
     const rails = [];
-    for (const p of src.tracks) { if (++n % 8 === 0) yield; rails.push(wear.track(p, flat)); }
+    for (const p of src.tracks) { if (++n % 8 === 0) yield; rails.push(wear.track(p, flat, crossings)); }
     for (const rail of rails) rail();
     for (const p of src.kerbs) {
       if (++n % 8 === 0) yield;
@@ -258,6 +258,8 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
   const near = p.hw + KERB_W / 2, mid = p.hw + PAVE_W / 2, far = p.hw + KERB_W + PAVE_W;
   if (streets.covering(qx(near), qz(near), M_CUT, 0.15)) return NONE;
+  // Two carriageways that meet between a pair of tram tracks: one street, no kerb between the tracks.
+  if ([near - 1.6, near + 1.6].every((d) => streets.covering(qx(d), qz(d), M_RAIL)) && streets.covering(qx(near + 1.6), qz(near + 1.6), CARS)) return NONE;
   let state = crossings.near(x, z, 2) ? DROPPED : FULL;
   for (const d of [near, mid, far]) {
     if (streets.covering(qx(d), qz(d), M_CUT)) { state = KERB_ONLY; break; }
