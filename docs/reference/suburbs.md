@@ -1,7 +1,10 @@
-# Suburbs in the east: Lunden, Gårda's hill, Kallebäck, Gamlestaden
+# Suburbs: Lunden, Gårda's hill, Kallebäck, Gamlestaden, and Högsbo in the southwest
 
 What the 1950s to 1980s look like outside the centre. The photos are from [ostra] (see [photos.md](photos.md)); most were taken in March or on dull days, so
 greenery is under-reported and colours are flat. Hex values are photo pixels. **Seen** unless marked assumed.
+
+**Fixed in #483, checked on 1a51b93:** Pauli backe, the atrium houses and Prästgårdsängen now have dark brick, white edges, flat roofs and window bands. Still open there: the
+slabs lack the copper colour (they are near black), the yards are open lawn with old-town lanterns instead of beds, hedges and globe lamps. What follows is how it was before.
 
 **Wrong in the game:** every one of these places is drawn with old-town parts. Terrace houses, slabs and offices all get a stone base, small upright windows
 with broad surrounds and a red or green pitched roof. What is missing is the period: **flat roofs, long bands of windows, panels, dark brick and dense hedges**.
@@ -23,7 +26,7 @@ occurs in the city (assumed): long slabs with bands of windows, brown-brick terr
 
 ## Parts to reuse, by period
 East of the map's edge, so not in the game themselves, but the same kinds stand in many districts inside it (assumed: Guldheden, Johanneberg,
-Högsbo).
+Högsbo; for Högsbo see below).
 
 **1950s, three to four floors**
 - Long bent or curved blocks that follow the hill, in plain **red-brown or yellow brick**, from foot to eaves in one material. Low red-tiled roofs; from the air nearly
@@ -45,6 +48,21 @@ Högsbo).
 - Tall birches, oaks and pines, left standing in groups; bare rock with moss coming through the ground. Lawn is worn to earth under the trees.
 - Paths are asphalt with a strip of **red-brown gravel or slabs** along one side, a low granite edge, and patches and cracks everywhere.
 - Lamps: grey steel posts, 3–5 m, with a white globe or a flat dome.
+
+## Högsbo, in the southwest corner
+Seen [majorna], PDF pages 58 to 65; compared at 14:00 in Standard on c88141e. The map ends at z 4141, so Flatås, Järnbrott, Högsbo hospital and Frölunda torg lie outside it. Heights are known here and right.
+
+| Place, camera | Real | Game |
+|---|---|---|
+| **The woods**, from the air, -2300,4100 at 230 m facing north | The hills between the houses are **closed forest**, dark pine and birch `#374537` (shade `#263328`), crown to crown, with patches of bare grey rock. Houses stand in clearings; only the yards have lawn `#647c4d` | **Open lawn `#82894b` with single round trees**. The data has 16 mapped trees per hectare here and marks 23 % of the ground as wood (x -2700 to -1950, z 3300 to 4100), and `trees.js` fills woods to 70 per hectare. Closed forest has some 250 to 300 (assumed: crowns 6 to 7 m wide that touch). Overture's satellite layer `land_cover` may know the missing woods (assumed) (T02) |
+| Roofs there | Two kinds: 1950s long blocks with **red-brown tiles**, 1960s slabs with **black, almost flat** roofs `#354b63` (sky in them), with a pale gable end. New ones white-grey | Wine red and slate mixed house by house |
+| **Six slabs at Marklandsgatan**, nine floors: -1902,3819; -1849,3902; -1809,3987; -1775,4082; -1926,3722; -2020,3758; camera -1796,3812 facing yaw 275 | **Yellow brick** `#a3906a`, small square white windows in pairs, balcony fronts, roof edge and roof boxes of **green copper**. The two in the north are unchanged (-1926,3722 and -2020,3758 by position, assumed), the others partly re-clad | Grey concrete grid with square windows; the northern one red brick |
+| **Heating plant** in front of them, -1843,3810 with -1845,3794, 1960 | A landmark: one tall room with a **sloping front of glass** in white frames, pipes and boilers visible inside, roof of **four saw-teeth with copper edges** `#95a98c`; beside it a round **brick chimney** `#997660`, about 3 m thick and well above the slabs. Lawn and bushes round it | A three-floor grey office with glass bands; no chimney |
+| **Högsbo church**, -2165,3987, hall -2163,4029; camera -2098,3992 facing west | **Raw concrete with crushed stone showing** `#736e67`, 1966: a closed cube without windows about 13 m high, lower flat blocks beside it, glass only at ground level; a **free-standing square bell tower** of the same concrete, open at the top, about 20 m, north of the church near the street | A plaster gable church with five round-arched windows, 1900 style; the parish hall a white block of flats; no tower |
+| **Pennygången**, -3138,3717 to -2897,3760 and the long bent blocks north of it (-3152,3572 and around); camera -2972,3772 facing yaw 318 | Three to four floors in **level bands**: pale grey concrete or sheet, and between it a band of **ochre-yellow sheet** `#ab7c4b` holding white windows of different widths; black downpipes; entrances as deep openings with trellis; a nearly flat dark roof with vents in a row. Yard: asphalt path, clipped hedges along the wall, sand pit, table and benches, pines | Dark red brick with single white windows, grey ridge roof, lawn to the wall |
+| **Axel Dahlströms torg**, -2341,4002; camera -2322,4030 facing yaw 300 | Not seen in a photo. The book says one tall point block (-2319,4012, 53.7 m in the data) among low houses, brick fronts, an abstract decoration on the wall, from 1953 to 1955 | Red-brown houses round a square of pale setts with **old-town lanterns**; a 1950s square would have plain posts with globes (assumed) |
+
+**Order by effect:** forest, slabs in yellow brick with copper, Pennygången's bands, church and tower, heating plant with chimney.
 
 ## Sävenäs waste plant
 A **tall, slim, pale chimney** with a pale block of boxes at its foot and three short dark pipes beside it, seen over trees from kilometres away. Its place in the game's
