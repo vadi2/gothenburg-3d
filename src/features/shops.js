@@ -172,9 +172,12 @@ export default {
     // Matching ~10 000 places to facades takes about half a second, so it runs in slices after the game is
     // ready instead of delaying the first ride. The result does not depend on frame rate or position.
     let gateways = null, atlas = null;
+    const seating = (ctx.seating = { done: false }); // street-details.js waits for this: bins and racks go round the tables
     let matching = (function* () {
       const shops = yield* placeShops(ctx, places, buildings, segments, (b) => gateways.get(b)?.runs);
       atlas = yield* buildAtlas(THREE, ctx.renderer, ctx.quality === 'cinematic');
+      while (ctx.furniture && !ctx.furniture.done) yield true; // tables go between the lamps and benches: see elbow-room.js
+      publishTables(ctx, shops, atlas);
       return shops;
     })();
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.
@@ -203,7 +206,6 @@ export default {
       ctx.stats.shopTiles = tiles.size;
       ctx.stats.shopTypes = count;
       ctx.shops = shops; // [{x, y, z, nx, nz, w, type, name}] for tests and other features
-      publishTables(ctx, shops, atlas);
       ctx.buildings?.ready?.then(() => clearSteps(ctx.buildings.group, shops));
       loadPhotos(ctx, { photos, on: photosOn });
       ctx.mark('shopsOpen');
@@ -309,7 +311,8 @@ vMirror = reflect(toShop, normal);
         }
         if (held) return;
         let step;
-        if (ctx.spare(() => (step = matching.next()).done, 2)) { matching = null; open(step.value); }
+        ctx.spare(() => { step = matching.next(); return step.done || step.value; }, 2); // true: it waits for the lamps
+        if (step?.done) { matching = null; try { open(step.value); } finally { seating.done = true; } }
         return;
       }
       const c = ctx.camera.position, night = ctx.sky?.night ?? 0, hour = ctx.sky?.time ?? 12;
@@ -829,15 +832,20 @@ const CHAIR = 0.66; // m from the middle of the table to that of a chair
 
 /** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts }], closing(item) 0..1, away(item) }, for the guests. */
 function publishTables(ctx, shops, atlas) {
-  const taken = (x, z) => ctx.blockedAt(x, z) || ctx.postAt?.(x, z, 0.3, 1, 0) || ctx.postAt?.(x, z, 0.3, -1, 0);
-  for (const s of shops) s.tables = tablesOf(s, atlas).filter(({ u, d, third }) => ![[-CHAIR, 0], [CHAIR, 0], [0, third ? CHAIR : 0]].some(([i, j]) => taken(s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j))));
-  const items = shops.flatMap((s) => s.tables.map(({ u, d, third }) => ({ x: s.x + s.nz * u + s.nx * d, y: s.y - s.drop / 2, z: s.z - s.nx * u + s.nz * d,
-    rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) })));
+  const parts = ({ third }) => [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])];
+  const items = [], room = ctx.furniture?.room;
+  for (const s of shops) s.tables = tablesOf(s, atlas).filter(({ u, d, third }) => {
+    const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
+    const t = { x, y: s.y - s.drop / 2, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) };
+    if ([[-CHAIR, 0], [CHAIR, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j))) || room?.fits(t, parts) === false) return false;
+    room?.add(t, parts);
+    return items.push(t);
+  });
   const closing = (t) => (t.group > 3 ? 0 : shutAt(HOURS[t.group], ctx.sky?.time ?? 12)), away = (t) => t.shuts > 0 && closing(t) > t.shuts;
   ctx.cafeTables = { items, closing, away, chair: CHAIR };
   const near = new Grid(8);
   for (const t of items) near.insert(t, t.x - 1.5, t.z - 1.5, t.x + 1.5, t.z + 1.5);
-  ctx.posts.push({ kind: 'table', items, parts: ({ third }) => [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])],
+  ctx.posts.push({ kind: 'table', items, parts,
     away: (x, z) => { let best = 9, at = null; for (const t of near.at(x, z)) { const d = (t.x - x) ** 2 + (t.z - z) ** 2; if (d < best) { best = d; at = t; } } return !!at && away(at); } });
 }
 /** How far into the closing hour this shop clears up; 0: never. */

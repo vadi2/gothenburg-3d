@@ -50,6 +50,7 @@ export default {
       tiles = yield* createTiles(ctx, group, streets, crossings, photo);
       yield;
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
+      while (ctx.seating && !ctx.seating.done) yield true; // then the tables outside cafés
       props = yield* createProps(ctx, group, streets, crossings, points);
       state.done = true;
     }
