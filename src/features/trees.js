@@ -54,14 +54,15 @@ const ZONES = [
   { of: ['cemetery', 'grave_yard'], perHa: 60, mix: [0.5, 0.35], size: 1.05 },
   { of: ['grass'], perHa: 38, mix: [0.6, 0.35], size: 0.9 },
   { of: ['allotments'], perHa: 22, mix: [0.8, 0.2], size: 0.5 },
-  { of: ['wood'], perHa: 95, mix: [0.42, 0.26], size: 1.05 },
+  { of: ['wood'], perHa: 135, mix: [0.42, 0.26], size: 1.1 },
 ];
 const WOOD = ZONES.length; // its raster value
 const YARD = { perHa: 0, mix: [0.45, 0.4], size: 0.85 }; // ground without any mapped use: trees only where the cover says so
 const COVER = 64;        // raster flag: satellites see mostly tree crowns here
-const LEAFY = 45;        // so at least this many trees per hectare there, or LEAFIER times as many as elsewhere in that zone
+const LEAFY = 65;        // so at least this many trees per hectare there, or LEAFIER times as many as elsewhere in that zone
 const LEAFIER = 1.5;
-const CROWDED = 1.32;    // in a wood crowns grow into each other: this much wider than on a tree by itself
+const CROWDED = 1.6;     // in a wood crowns grow into each other: this much wider than on a tree by itself
+const TOUCHING = 1.25;   // and this much where satellites see crowns outside woods
 const NO_TREES = new Set(['pitch', 'playground', 'track', 'tee', 'green', 'bunker', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'marina', 'plant_nursery']);
 
@@ -231,7 +232,7 @@ function* plant(mask, mapped, ctx, segments) {
     const hit = ctx.blockedAt(x, z);
     if (hit && hit.kind !== 'water') return;
     const wood = mask.at(x, z) === WOOD; // darker there
-    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: wood ? CROWDED : 1 };
+    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: wood ? CROWDED : mask.covered(x, z) ? TOUCHING : 1 };
     if (inRack(x, z)) return; // after the draws, so a moved rack doesn't reshuffle every later tree
     trees.push(t);
     if (sunk === undefined) taken.set(bucket(x, z), t);
