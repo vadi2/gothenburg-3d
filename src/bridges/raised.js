@@ -29,7 +29,7 @@ const under = (s) => (s.t === 'rail' ? 'rail' : WALK.has(s.c) ? 'walk' : 'drive'
 const level = (s) => s.lv ?? 0;
 export const widthOf = (s) => (s.t === 'rail' ? RAIL_W : roadWidth(s));
 // What becomes of a part of a cut line: it lies on the ground, is raised, is a bridge of the map, or stays as it was.
-const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3;
+export const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3;
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
 
 /**
