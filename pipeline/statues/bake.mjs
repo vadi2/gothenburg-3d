@@ -1,10 +1,11 @@
 // Bakes the bronze figures in figures.mjs into public/data/statues.bin (needs `npm i --no-save meshoptimizer`).
 //   node pipeline/statues/bake.mjs
-// File: uint32 header length, JSON header [{ name, scale, lods: [{ vertices, indices }] }], then per level
+// File: gzip of uint32 header length, JSON header [{ name, scale, lods: [{ vertices, indices }] }], then per level
 // int16 xyz (position / scale * 32767), int8 xyz normal, uint8 shade (0 = deep fold, 255 = open), uint16 indices.
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import * as THREE from 'three';
 import * as figures from './figures.mjs';
 
@@ -49,6 +50,6 @@ for (const [name, make] of Object.entries(figures)) {
 let json = JSON.stringify(header);
 json += ' '.repeat((4 - (json.length % 4)) % 4);
 const size = Buffer.alloc(4); size.writeUInt32LE(json.length);
-const file = Buffer.concat([size, Buffer.from(json), ...blobs]);
+const file = gzipSync(Buffer.concat([size, Buffer.from(json), ...blobs]), { level: 9 });
 writeFileSync(new URL('../../public/data/statues.bin', import.meta.url), file);
 console.log(`${(file.length / 1024).toFixed(0)} kB`);
