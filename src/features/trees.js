@@ -591,7 +591,12 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     return l;
   });
 
-  if (CLOSE) ctx.later('lime-wood', async ({ model }) => growWood(THREE, close[LINDEN].mesh.geometry, LINDEN, await model('models/lime-wood.glb')), { standard: true, first: true });
+  // Trees fill more of the picture than anything else that comes late, so neither waits in the queue.
+  let grown; // settled once the limes have their wood, or have to do without
+  const wood = new Promise((r) => { grown = r; });
+  if (CLOSE) ctx.later('lime-wood', async ({ model }) => {
+    try { growWood(THREE, close[LINDEN].mesh.geometry, LINDEN, await model('models/lime-wood.glb')); } finally { grown(); }
+  }, { standard: true, first: true });
 
   const cards = lod('trees-cards', shapes.card, cardMaterial, Math.min(total, room * 2));
 
@@ -660,10 +665,11 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
       cardMap.value = baked.colour; facingMap.value = baked.facing; outline.value = baked.outline;
       lastPos.x = Infinity; // select again
     };
+    await wood; // the cards are pictures of it
     await bake();
     // Pictures drawn on the graphics card are gone when it is reset.
     ctx.renderer.domElement.addEventListener('webglcontextrestored', () => { cardMap.value = null; flat.value = 0; lastPos.x = Infinity; bake(); });
-  }, { standard: true });
+  }, { standard: true, first: true });
   ctx.onUpdate((dt) => {
     time.value += dt;
     if (leafMap.value) ready.value = Math.min(1, ready.value + dt);
