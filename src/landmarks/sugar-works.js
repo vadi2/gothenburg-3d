@@ -49,7 +49,8 @@ const square = (u, v, a, b = a) => [[u - a, v - b], [u + a, v - b], [u + a, v + 
 function sugarWorks(s, ring, ground) {
   if (!ring) return;
   paint(s);
-  for (const h of HOUSES) {
+  // The low houses first: they stand in front of the high ones, which then need no painting behind them
+  for (const h of HOUSES.slice().sort((a, b) => a.high - b.high)) {
     // An outline given in world metres keeps its frame, so that only one way of drawing is needed.
     const [e, n, A] = h.at, c = Math.cos(A), d = Math.sin(A), p = h.world ? h.world.map(([x, y]) => [(x - e) * c + (y - n) * d, (y - n) * c - (x - e) * d]) : h.p, shape = area(p) < 0 ? p.slice().reverse() : p;
     s.at(e, n, A);
