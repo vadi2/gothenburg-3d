@@ -267,6 +267,11 @@ int main(int argc, char** argv) {
       if (k > .5f) { pane(o, q, t, mats("window", {.rough = .02f, .kind = M_WINDOW})); return; }
       if (k > .01f) { plain(o, q, tint, t, mats("lamp glass", {.rough = .2f, .emit = {6 * lit, 4.2f * lit, 2.4f * lit}, .kind = M_EMIT})); return; }
       V3 n = nor(I[t * 3]);
+      if (k < -3) { // photographed: -3 - (place in PHOTOS of src/features/landmarks-river.js) - roughness
+        struct Skin { const char *name, *layer; float scale, bump; }; static const Skin skins[] = {{"yellow brick", "brick_b", 1.1f, 1}, {"red brick", "brick", 1.1f, 1}, {"rough plaster", "plaster_old", 2.6f, 1}, {"smooth plaster", "plaster", 2.2f, .7f}, {"cast stone", "concrete", 3.f, .7f},
+          {"wood panel", "planks", 1.6f, 1}, {"granite blocks", "granite", 2.2f, 1}, {"granite slabs", "slabs", 2.2f, .7f}, {"roof tiles", "rooftile", 2.2f, 1}, {"setts", "setts", 2.2f, 1}, {"rock", "granite", 4.f, 1}};
+        const Skin& c = skins[std::clamp(int(-k) - 3, 0, 10)]; const float rough = std::clamp(-k - std::floor(-k), .3f, 1.f);
+        plain(o, q, tint, t, mats("river " + std::string(c.name) + " " + std::to_string(int(rough * 10)), {.rough = rough, .layer = mats.layer(c.layer), .scale = c.scale, .bump = c.bump, .flags = F_WET})); return; }
       if (k < -1) plain(o, q, tint, t, mats("bare metal " + std::to_string(int(-1 - k * 10)), {.rough = std::max(.15f, -1 - k), .metal = 1}));
       else if (k < 0) { V3 c = col(I[t * 3]); bool wood = c.x > c.z * 1.6f && c.x > .12f;
         if (wood && n.y > .7f) plain(o, q, tint, t, mats("deck", {.rough = .6f, .layer = mats.layer("deck"), .scale = 1.4f, .flags = F_WET}));

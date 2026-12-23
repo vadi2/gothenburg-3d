@@ -56,7 +56,10 @@ await page.evaluate(({ x, z }) => {
     list.push([m, o.geometry.attributes.iKind.getX(i), o.geometry.attributes.iKind.getY(i)]);
   } });
   window.__trees = list;
+  // Moored boats are treated the same way: remember all of them as they are now, and put them back once the camera is home.
+  const boats = []; ctx.scene.traverse((o) => { if (o.isInstancedMesh && o.parent && [o.name, o.parent.name].includes('boats')) boats.push([o, o.count, o.instanceMatrix.array.slice(0, o.count * 16), o.instanceColor?.array.slice(0, o.count * 3)]); });
   cam.updateMatrixWorld = own; cam.position.copy(was[0]); cam.quaternion.copy(was[1]); cam.fov = was[2]; cam.updateProjectionMatrix(); ctx._update(0.001);
+  for (const [o, count, places, tints] of boats) if (count > o.count) { o.count = count; o.visible = true; o.instanceMatrix.array.set(places); if (tints) o.instanceColor.array.set(tints); }
 }, { x, z });
 console.log(`city ready after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 
