@@ -15,7 +15,6 @@
 // The instruments are in src/audio/synth.js; `node tests/audio.mjs` measures them.
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { ROAD_WIDTH } from './roads.js';
 import { createSynth } from '../audio/synth.js';
 
 const STORE_ON = 'g3d-sound', STORE_VOLUME = 'g3d-volume';
@@ -346,7 +345,7 @@ function createCity(ctx) {
     // Same stacking as roads.js: roads are drawn on top of paths, paths on top of plazas and grass.
     const on = (filter) => {
       const r = ctx.nearestRoad(x, z, 8, filter);
-      return r && r.dist <= (r.seg.width ?? ROAD_WIDTH[r.seg.cls] ?? 4) / 2 + 0.3 ? r.seg : null;
+      return r && r.dist <= r.seg.width / 2 + 0.3 ? r.seg : null;
     };
     const road = on(isRoad);
     if (road) return { surface: road.bridge ? 'deck' : 'asphalt', kerbed: road.cls !== 'cycleway' && road.cls !== 'service' };

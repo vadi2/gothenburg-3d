@@ -5,7 +5,7 @@ import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clearLens } from '../core/lens-fade.js';
-import { ROAD_WIDTH } from './roads.js';
+import { ROAD_WIDTH } from '../core/road-width.js';
 
 export const CONTACT_H = 5.5;     // contact wire above the ground (m); a pantograph should reach this
 const SPAN_CLEAR = 0.4;           // lowest point of a span wire above the contact wire
