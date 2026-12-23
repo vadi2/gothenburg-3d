@@ -5,7 +5,7 @@ import { keys } from '../core/keys.js';
 import { buildRider } from './rider.js';
 import { createChaseCamera } from './camera.js';
 import { createLook } from './look.js';
-import { keepRight } from './keep-right.js';
+import { keepRight, roomAhead } from './keep-right.js';
 
 const MAX_SPEED = 8.5;       // m/s (~30 km/h)
 const BOOST_SPEED = 12.5;
@@ -18,9 +18,12 @@ const TURN_RATE = 1.9;       // rad/s at low speed
 const GRIP = 0.85 * G;       // most sideways force in a corner: the faster, the wider the turn
 const RADIUS = 0.45;         // collision radius
 const WALL_TURN = 2.5;       // rad/s at most that a wall turns the bike
+const DEAD_END = 12, WAY_OUT = 20; // m: with less than this ahead a landing turns round, if there is this much the other way
 const POST_RADIUS = 0.3;     // the same against trunks, lamps and other posts: a near miss is a miss
 const STEP = 1 / 60;         // longest physics step; slower frames are split up
 const PROBES = [0, 0.6, -0.6, 1.2, -1.2]; // where the front half of the bike's circle is tested, from its direction of travel
+// No gateway may be over the bike or, whichever way it faces, over the camera coming down 6 m behind: m east and south.
+const UNROOFED = [[0, 0], ...[3, 5, 7].flatMap((d) => Array.from({ length: 5 * d }, (_, i) => [Math.sin(i * 1.2566 / d) * d, Math.cos(i * 1.2566 / d) * d]))];
 const SLIDES = [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2, 1.4]; // rad a blocked move may be bent to follow a wall
 
 export function createBike(ctx) {
@@ -56,7 +59,7 @@ export function createBike(ctx) {
     spawnOnRoad(x, z, facing = null, outside = false) {
       const rideable = (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
-      const fits = (px, pz) => clear(px, pz) && !(outside && [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6]].some(([i, j]) => ctx.roofAt(px + i, pz + j)));
+      const fits = (px, pz) => clear(px, pz) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
       // Some streets run through a building or water (passages, piers): the bike would be stuck there for good.
       // Look for the nearest clear street point in growing circles; keep the first answer if there is none.
       for (let d = 6; r && !fits(r.x, r.z) && d < 250; d *= 1.5) {
@@ -71,6 +74,11 @@ export function createBike(ctx) {
       if (r) {
         const free = (px, pz, h) => clear(px, pz) && !ctx.postAt?.(px, pz, POST_RADIUS, Math.sin(h), Math.cos(h), ctx.heightAt(px, pz));
         let at = keepRight(ctx, r, facing, free);
+        // Coming down to a dead end, a yard or the foot of a gangway: rather face the open street than the wall.
+        if ((outside || facing === null) && roomAhead(ctx, at, DEAD_END) < DEAD_END) {
+          const back = keepRight(ctx, r, at.heading + Math.PI, free);
+          if (roomAhead(ctx, back, WAY_OUT) === WAY_OUT) at = back;
+        }
         // The camera comes down behind the bike. With a wall there, start a little further along the street.
         const walled = (q) => [2, 4, 6].some((d) => ctx.blockedAt(q.x - Math.sin(q.heading) * d, q.z - Math.cos(q.heading) * d));
         for (let d = 3, first = at; outside && d <= 15 && walled(at); d += 3) {

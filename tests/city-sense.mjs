@@ -7,14 +7,18 @@ import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { isShip } from '../src/landmarks/ships.js';
+import { distSqToSegment } from '../src/core/geo.js';
 import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense.mjs';
 
 const LIMITS = {
-  'building on a street': 7, 'hut on a bridge': 0, 'home on a railway': 9, 'building in the water': 13, 'buildings overlap': 7,
-  'street ends in nothing': 1, 'landmark without its building': 0,
+  'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
+  'street ends in nothing': 1, 'landmark without its building': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
-  'lamp on a street': 0, 'tree on a street': 4, 'stop on a street': 0, 'mast on a street': 110, // masts: most stand between the tracks
-  'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 134, // narrow streets without a pavement
+  'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 29, // masts: most stand between the tracks
+  'low bridge over a street': 16, 'street without a surface': 2, // decks a little wider than drawn
+  'track without rails': 0, 'street under the ground': 5, // two bridge ends
+  'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
+  'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 133, // narrow streets without a pavement
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
 for (const kind of Object.keys(LIMITS)) finds[kind] = [];
@@ -35,6 +39,25 @@ for (const h of city.all) {
   if (['detached', 'semidetached_house', 'apartments', 'residential', 'house', 'terrace'].includes(h.b.c) && on(track) > 0.15) found('home on a railway', ...at, what);
   if (share(points, (x, z) => !!city.wetAt(x, z)) > 0.5 && !(h.b.h > 500)) found('building in the water', ...at, what);
   if (!h.b.mh && share(points, (x, z) => city.buildingsAt(x, z).some((o) => o.i < h.i && !isOpen(o.b) && !o.b.mh && Math.abs(o.b.h - h.b.h) < 60)) > 0.3) found('buildings overlap', ...at, what);
+}
+// Streets and paths through a house have a gateway. Stairs indoors do not need one.
+for (const s of segments) {
+  if (s.t !== 'road' || s.tu || s.lv < 0 || s.br || s.c === 'steps') continue;
+  const p = s.p, walls = new Map();
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    const L = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 10, n = Math.ceil(L / 0.5);
+    for (let k = 0; k < n; k++) {
+      const t = (k + 0.5) / n, x = (p[i] + (p[i + 2] - p[i]) * t) / 10, z = -(p[i + 1] + (p[i + 3] - p[i + 1]) * t) / 10;
+      for (const h of city.buildingsAt(x, z)) {
+        const open = city.passages.get(h.b)?.pieces ?? [];
+        if (isOpen(h.b) || h.b.mh || open.some((_, q) => q % 5 === 0 && distSqToSegment(x, z, open[q], open[q + 1], open[q + 2], open[q + 3]) < open[q + 4])) continue;
+        const w = walls.get(h) ?? { x, z, l: 0 };
+        w.l += L / n;
+        walls.set(h, w);
+      }
+    }
+  }
+  for (const [h, w] of walls) if (w.l > 2) found('street through a house', w.x, w.z, `${s.n ?? s.c} ${h.b.n ?? h.b.c ?? ''}`.trim());
 }
 // Larger streets do not simply stop: every end meets another street, or the edge of the map.
 const ends = new Map(), key = (x, y) => `${Math.round(x / 10)},${Math.round(y / 10)}`, [west, south, east, north] = readLayer('meta').extent_m;
@@ -96,7 +119,7 @@ try {
     };
     const kinds = {};
     for (const { kind, items, onDeck } of ctx.posts) {
-      kinds[kind] = items.length;
+      kinds[kind] = (kinds[kind] ?? 0) + items.length;
       if (onDeck) continue; // on a viaduct, above the streets this looks at
       for (const { x, z } of items) {
         const hit = inside(x, z, 0.3);
@@ -111,12 +134,96 @@ try {
       if (up > 1 || up < -0.6) list.push(['shop floating or buried', s.x, s.z, `${up.toFixed(1)} m`]);
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
     }
-    return { list, kinds, shops: ctx.shops.length, steps, errors };
+    // Every street and track is drawn: look straight down on the ground, streets, decks and rails every 5 m along each line.
+    const { segments } = await ctx.load('roads'), CELL = 4, cells = new Map(), lookAt = [], id = (a, b) => a * 100003 + b;
+    for (const s of segments) {
+      if (s.tu || (s.t !== 'road' && s.t !== 'rail')) continue;
+      const side = s.t === 'rail' ? 0.72 : 0; // a rail, not the middle of the track
+      let left = 2;
+      for (let i = 0, p = s.p; i + 3 < p.length; i += 2) {
+        const dx = (p[i + 2] - p[i]) / 10, dz = -(p[i + 3] - p[i + 1]) / 10, l = Math.hypot(dx, dz);
+        for (; left < l; left += 5) {
+          const x = p[i] / 10 + (dx * left - dz * side) / l, z = -p[i + 1] / 10 + (dz * left + dx * side) / l, k = id(Math.floor(x / CELL), Math.floor(z / CELL));
+          const at = { s, x, z, top: ctx.heightAt(x, z, Infinity), ground: -Infinity, drawn: false };
+          lookAt.push(at);
+          if (cells.has(k)) cells.get(k).push(at); else cells.set(k, [at]);
+        }
+        left -= l;
+      }
+    }
+    /** Calls fn(place, y) for every place under a triangle of the mesh, or at most `near` metres beside one. */
+    const under = (mesh, near, fn) => {
+      const a = mesh.geometry.attributes.position.array, index = mesh.geometry.index?.array, e = mesh.matrixWorld.elements, n = index?.length ?? a.length / 3;
+      const at = (i, k) => { const j = 3 * (index ? index[i] : i); return e[k] * a[j] + e[4 + k] * a[j + 1] + e[8 + k] * a[j + 2] + e[12 + k]; };
+      for (let i = 0; i < n; i += 3) {
+        const ax = at(i, 0), ay = at(i, 1), az = at(i, 2), bx = at(i + 1, 0) - ax, by = at(i + 1, 1), bz = at(i + 1, 2) - az, cx = at(i + 2, 0) - ax, cy = at(i + 2, 1), cz = at(i + 2, 2) - az;
+        const d = bx * cz - cx * bz;
+        if (Math.abs(d) < 1e-4) continue; // upright
+        const slack = 1e-6 + near * Math.max(Math.hypot(bx, bz), Math.hypot(cx, cz)) / Math.abs(d), low = Math.min(ay, by, cy), high = Math.max(ay, by, cy);
+        const x1 = Math.floor((ax + Math.max(0, bx, cx) + near) / CELL), z1 = Math.floor((az + Math.max(0, bz, cz) + near) / CELL);
+        for (let X = Math.floor((ax + Math.min(0, bx, cx) - near) / CELL); X <= x1; X++) for (let Z = Math.floor((az + Math.min(0, bz, cz) - near) / CELL); Z <= z1; Z++) {
+          for (const p of cells.get(id(X, Z)) ?? []) {
+            const u = ((p.x - ax) * cz - cx * (p.z - az)) / d, w = (bx * (p.z - az) - (p.x - ax) * bz) / d;
+            if (u >= -slack && w >= -slack && u + w <= 1 + slack) fn(p, Math.min(high, Math.max(low, ay + u * (by - ay) + w * (cy - ay))));
+          }
+        }
+      }
+    };
+    const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure', 'Götaplatsen'], RAILS = ['rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
+    ctx.scene.updateMatrixWorld(true);
+    ctx.scene.traverse((m) => {
+      if (!m.isMesh || m.isInstancedMesh || m.children.some((c) => c.isMesh)) return; // cut into tiles: look at those
+      const named = (names) => names.includes(m.name) || names.includes(m.parent.name);
+      if (named(['terrain'])) under(m, 0, (p, y) => { p.ground = Math.max(p.ground, y); });
+      if (named(SURFACES)) under(m, 0.75, (p, y) => { if (p.s.t === 'road' && Math.abs(y - p.top) < 1) p.drawn = true; });
+      if (named(RAILS)) under(m, 0.75, (p) => { if (p.s.t === 'rail') p.drawn = true; });
+    });
+    const low = []; // one for each bridge
+    for (const p of lookAt) {
+      const what = `${p.s.n ?? p.s.c}${p.s.br ? ' (bridge)' : ''}`;
+      if (p.s.t === 'road' && p.ground - p.top > 0.3) list.push(['street under the ground', p.x, p.z, what]);
+      // Less than 1.6 m is the edge of a ramp beside the street, not a bridge across it.
+      const room = p.top - ctx.groundAt(p.x, p.z);
+      if (streets.has(p.s.c) && !p.s.br && room > 1.6 && room < 3.4 && !low.some(([, x, z]) => Math.hypot(x - p.x, z - p.z) < 30)) low.push(['low bridge over a street', p.x, p.z, `${what}, ${room.toFixed(1)} m`]);
+      if (p.s.t === 'road' && !p.drawn && p.ground - p.top <= 0.3) list.push(['street without a surface', p.x, p.z, what]);
+      if (p.s.t === 'rail' && !p.drawn) list.push(['track without rails', p.x, p.z, what]);
+    }
+    list.push(...low);
+    if (!lookAt.some((p) => p.ground > -Infinity)) errors.push('found no ground to compare the streets with');
+    // People only live around the bike: land in places spread over the map and look at who is there.
+    const visited = new Set();
+    let people = 0;
+    for (const s of segments) {
+      if (s.t !== 'road' || s.tu || s.br || !['footway', 'pedestrian', 'living_street', 'residential', 'tertiary'].includes(s.c)) continue;
+      const x = s.p[0] / 10, z = -s.p[1] / 10, cell = `${Math.floor(x / 1200)},${Math.floor(z / 1200)}`;
+      if (visited.has(cell)) continue;
+      visited.add(cell);
+      window.__game.land(x, z);
+      for (let i = 0; i < 16; i++) { ctx._update(0.05); if (i % 8 === 0) await new Promise((q) => { setTimeout(q, 0); }); }
+      const seen = new Set();
+      ctx.scene.traverse((m) => {
+        if (!m.isInstancedMesh || !m.name.startsWith('people-')) return;
+        for (let i = 0, a = m.instanceMatrix.array; i < m.count * 16; i += 16) {
+          const [px, py, pz] = [a[i + 12], a[i + 13], a[i + 14]], id = `${px.toFixed(1)},${pz.toFixed(1)}`;
+          if (seen.has(id)) continue;
+          seen.add(id); people++;
+          const hit = inside(px, pz, 0.1);
+          if (hit === 'building') list.push(['person inside a building', px, pz]);
+          else if (hit === 'water') list.push(['person in the water', px, pz]);
+          // Bridges have two floors, and a companion may walk half a step beside the deck: any floor within 1 m will do.
+          const floors = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].flatMap(([u, v]) => [ctx.heightAt(px + u, pz + v, py), ctx.groundAt(px + u, pz + v)]);
+          if (Math.min(...floors.map((y) => Math.abs(py - y))) > 0.6) list.push(['person off the ground', px, pz]);
+        }
+      });
+    }
+    return { list, kinds, shops: ctx.shops.length, steps, errors, people, places: visited.size, looked: lookAt.length };
   }, [...STREETS]);
   for (const f of r.list) found(...f);
   console.log(`Looked at ${city.all.length} buildings, ${r.shops} shops and`, JSON.stringify(r.kinds));
   for (const k of ['lamp', 'bench', 'tree', 'bin', 'mast', 'sign', 'bike']) if (!r.kinds[k]) errors.push(`no ${k} was placed, so none was checked`);
   if (!r.shops) errors.push('no shops were checked');
+  console.log(`and at ${r.people} people in ${r.places} places, and straight down on streets and tracks in ${r.looked} places`);
+  if (r.people < 100) errors.push(`only ${r.people} people were out, too few to check`);
 
   for (const [kind, places] of Object.entries(finds).sort((a, b) => b[1].length - a[1].length)) {
     const limit = LIMITS[kind] ?? 0, bad = places.length > limit;

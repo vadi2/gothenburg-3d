@@ -142,10 +142,10 @@ function leg(k, s) {
   k.add('denim', pipe(seam, 0.0028, 5, 50), JEANS, skin);
 }
 
-function shoe(k, s) {
+function shoe(k, s, sock = 0.09) {
   const b = limbBone(s, 4), x = s * HIP, y = -THIGH - SHIN, on = () => [[b, 1]], add = (m, g, c) => k.add(m, g.translate(x, y, 0), c, on);
   // The ribbed sock goes up into the trouser leg and bends at the ankle, so it stays inside both.
-  k.add('cloth', stack([[0.09, 0.029, 0.031, -0.003], [0.055, 0.0285, 0.032, -0.006], [0.025, 0.0275, 0.0345, -0.013], [0, 0.026, 0.034, -0.015]], 24, 8, (a) => 0.0008 * Math.sin(a * 12)).translate(x, y, 0), cloth('#a33c2f', 0.1),
+  k.add('cloth', stack([[sock, 0.029, 0.031, -0.003], [sock * 0.61, 0.0285, 0.032, -0.006], [0.025, 0.0275, 0.0345, -0.013], [0, 0.026, 0.034, -0.015]], 24, 8, (a) => 0.0008 * Math.sin(a * 12)).translate(x, y, 0), cloth('#a33c2f', 0.1),
     (_, py) => { const w = smooth(0.02, 0.06, py - y); return [[b, 1 - w], [b - 1, w]]; });
   const upper = [[-0.068, 0.014, -0.062, -0.012], [-0.06, 0.03, -0.074, 0.008], [-0.03, 0.0365, -0.076, 0.012], [0.01, 0.038, -0.076, 0.012], [0.05, 0.041, -0.076, -0.008], [0.1, 0.046, -0.076, -0.03], [0.145, 0.043, -0.076, -0.041], [0.175, 0.03, -0.074, -0.05], [0.187, 0.01, -0.07, -0.058]];
   const worn = (px, py, pz) => { const c = cloth(SHOE, 0.03)(px, py, pz), low = smooth(-0.045, -0.07, py - y); return mix(c, rgb('#a59c8a'), 0.35 * low + 0.25 * bell(pz, 0.118, 0.012)); }; // scuffed low down, creased over the toes
@@ -165,8 +165,9 @@ function shoe(k, s) {
   add('leather', hull([[-0.071, 0.012, -0.03, 0.006], [-0.064, 0.022, -0.035, 0.012], [-0.055, 0.025, -0.032, 0.008]], 14, 5), '#2f5f63');
 }
 
-function pack(k) {
-  const add = (m, g, c) => k.add(m, g, c, chest), c = cloth(PACK, 0.1);
+/** z: where its back is, 0 against the built coat. straps(s): points and directions across for other clothes than that coat. */
+function pack(k, z = 0, straps = null) {
+  const add = (m, g, c, dz = z) => k.add(m, dz ? g.translate(0, 0, dz) : g, c, chest), c = cloth(PACK, 0.1);
   add('cloth', pillow(0.135, 0.19, 0.068, [0, 0.29, -0.185], 3.6, 32, (x, y, z) => 0.016 * Math.sin(y * 9 + x * 3) * Math.max(0, -z) - 0.05 * Math.max(0, y) ** 3), c);
   add('cloth', pillow(0.108, 0.082, 0.03, [0, 0.205, -0.25], 3.6, 24, (x, y) => 0.02 * Math.sin(x * 6 + y * 5)), c);
   add('cloth', pipe([[-0.128, 0.468, -0.175], [-0.06, 0.482, -0.18], [0.06, 0.482, -0.18], [0.128, 0.468, -0.175]], (t) => 0.024 + 0.006 * Math.sin(t * Math.PI), 14, 18), c); // rolled top
@@ -177,7 +178,7 @@ function pack(k) {
   add('cloth', strap([[-0.035, 0.47, -0.135], [-0.03, 0.525, -0.15], [0.03, 0.525, -0.15], [0.035, 0.47, -0.135]], 0.009, 0.003, [0, 0, 1]), STRAP);
   for (const s of [1, -1]) {
     // Over the shoulder and down the chest, flat on the coat all the way: many points, each lifted along the slope of the cloth.
-    const over = [[s * 0.07, 0.455, -0.14]], wide = [[s, 0, 0]];
+    let over = [[s * 0.07, 0.455, -0.14]], wide = [[s, 0, 0]];
     const route = new THREE.CatmullRomCurve3([[2.5, 0.492], [1.75, 0.509], [1.05, 0.497], [0.68, 0.45], [0.66, 0.37], [0.8, 0.29], [1.05, 0.2], [1.5, 0.14], [2.1, 0.12]].map(([a, y]) => new THREE.Vector3(a * 0.1, y, 0)));
     for (let i = 0; i <= 32; i++) {
       const { x: a, y } = route.getPoint(i / 32), next = route.getPoint(Math.min(1, i / 32 + 0.01)), last = route.getPoint(Math.max(0, i / 32 - 0.01));
@@ -189,12 +190,19 @@ function pack(k) {
       wide.push(along.cross(up).normalize().multiplyScalar(-s).toArray());
     }
     over.push([s * 0.11, 0.13, -0.16]); wide.push([0, 1, 0]);
-    add('cloth', strap(over, 0.02, 0.0055, wide, 60), STRAP);
+    if (straps) [over, wide] = straps(s);
+    add('cloth', strap(over, 0.02, 0.0055, wide, 60), STRAP, 0);
     add('cloth', pillow(0.012, 0.06, 0.045, [s * 0.135, 0.2, -0.185], 3, 14), c); // side pocket
   }
   add('metal', new THREE.CylinderGeometry(0.03, 0.03, 0.17, 18).translate(-0.16, 0.25, -0.185), '#a9b7b4');
   add('cloth', new THREE.CylinderGeometry(0.018, 0.021, 0.03, 14).translate(-0.16, 0.348, -0.185), DARK);
 }
+
+/** For the photographed rider, all apart and rigid: the backpack, the left or right shoe (origin at the ankle), the helmet with its straps. */
+const rigid = (k) => { for (const list of k.parts.values()) for (const part of list) part.bones = null; return k; };
+export function backpack(z, straps) { const k = new Kit(); pack(k, z, straps); return rigid(k); }
+export function trainer(s) { const k = new Kit(); shoe(k, s, 0.05); for (const list of k.parts.values()) for (const { geometry } of list) geometry.translate(-s * HIP, THIGH + SHIN, 0); return rigid(k); }
+export function justHelmet() { const k = new Kit(); chinStraps(k); helmet(k); return k; }
 
 // --- Head: origin at the base of the neck --------------------------------------------------------------------
 const SKULL = [[0.041, 0.013, 0.015, 0.068], [0.048, 0.027, 0.032, 0.058], [0.063, 0.041, 0.054, 0.042], [0.085, 0.053, 0.071, 0.026], [0.115, 0.062, 0.083, 0.015], [0.15, 0.069, 0.092, 0.008], [0.19, 0.073, 0.0965, 0.003], [0.225, 0.069, 0.09, 0.001], [0.252, 0.05, 0.066, 0], [0.268, 0.012, 0.015, 0]];
@@ -234,12 +242,17 @@ export function head() {
     k.add('hair', pipe(arc(0.0065, 0.0005, 0.0918), 0.0011, 5, 12), '#1d120c'); // lashes
     k.add('hair', pipe(arc(0.005, 0.0185, 0.0935), (t) => 0.0014 + 0.0018 * Math.sin(Math.PI * t), 6, 12), HAIR);
     k.add('skin', pillow(0.0085, 0.029, 0.017, [0, 0, 0], 2.2, 18, (x, y, z) => -0.25 * bell(Math.hypot(y * 1.2, z), 0.35, 0.3) * Math.max(0, x * s)).rotateX(-0.18).rotateY(-s * 0.3).translate(s * 0.0745, 0.148, -0.004), tone);
-    // Helmet straps meet under the chin.
+  }
+  chinStraps(k);
+  hairAndHelmet(k);
+  return k;
+}
+/** The straps of the helmet meet under the chin. */
+function chinStraps(k) {
+  for (const s of [1, -1]) {
     k.add('rubber', strap([[s * 0.081, 0.19, 0.04], [s * 0.075, 0.13, 0.029], [s * 0.057, 0.073, 0.034], [s * 0.022, 0.042, 0.048], [0, 0.038, 0.05]], 0.0065, 0.0016, [0, 0, 1], 22), DARK);
     k.add('rubber', strap([[s * 0.075, 0.182, -0.046], [s * 0.081, 0.14, -0.022], [s * 0.069, 0.102, 0.029]], 0.0065, 0.0016, [0, 0, 1], 14), DARK);
   }
-  hairAndHelmet(k);
-  return k;
 }
 /** Closed eyelids with their lashes, in the space of the head. Shown only while the rider blinks. */
 export function lids() {

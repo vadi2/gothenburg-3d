@@ -10,6 +10,7 @@ const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // wi
 const CAB = paint('#4a5a66', 'paneLit'); // cabin and booth windows
 const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352', RIM = paint('#a29c8f', 'step'), STEP = paint('#99938a', 'step');
 const PAVING = paint('#9b9588', 'paving');
+const GLOW = paint('#c3a56a', KIND.brick + 32), DIM = paint('#b8a37d', KIND.brick + 64); // the museum at night: niches in yellow light, the wall round them dark
 const oblong = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
 /** Capitals as pen strokes on a grid 2 wide and 4 tall: x, y, x, y ... */
@@ -99,9 +100,9 @@ export default {
     function buildSkansen(p, drop) {
       const ring = SKANSEN.map(([x, z]) => [x + 681, z - 1246]);
       const scaled = (k) => ring.map(([x, z]) => [x * k, z * k]);
-      p.walls(scaled(1.05), -drop - 1, 0.9, C.graniteDark, scaled(1.03));
+      p.walls(scaled(1.05), -drop - 1, 0.9, C.rubbleDark, scaled(1.03));
       p.roof(scaled(1.03), 0.9, 1.0, C.graniteDark, 0.9);
-      p.walls(scaled(1.0), 0.9, 10.5, C.granite, scaled(0.95));
+      p.walls(scaled(1.0), 0.9, 10.5, C.rubble, scaled(0.95));
       p.walls(scaled(0.955), 6.3, 6.7, C.graniteDark); // string course
       p.walls(scaled(0.99), 10.5, 11.1, C.graniteDark);
       p.roof(scaled(1.02), 11.1, 18.5, C.slate, 0.12);
@@ -175,15 +176,15 @@ export default {
         }
       };
       const nave = (x0, x1, z0, z1, eave, ridge, along, foot = 0.8) => { // `foot`: the hill rises to the north-east, and the stone base with it
-        p.block(x0 - (foot > 1 ? 0.15 : 0), x1 + (foot > 1 ? 0.15 : 0), b, foot, z0 - 0.15, z1 + 0.15, C.graniteDark);
+        p.block(x0 - (foot > 1 ? 0.15 : 0), x1 + (foot > 1 ? 0.15 : 0), b, foot, z0 - 0.15, z1 + 0.15, C.rubbleDark);
         p.gable(x0, x1, z0, z1, foot, eave, ridge, along, C.brick, ROOF);
       };
       nave(-32.9, 11.6, -8.2, 10.9, 9.5, 20, 'x');            // nave
       nave(-7, 6.6, 10.9, 19.2, 8.5, 15.5, 'z', 1.8);             // south transept
       nave(-8.1, 13.6, -35.4, -23, 6, 11.5, 'x', 1.9);            // low parish wing to the north
       p.apse(11.6, 1.2, 7.6, 4.6, b, 9, 14, C.brick, ROOF, C.brickDark, PANE); // choir
-      p.walls(Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i / 7 - 0.5); return i > 7 ? [11, 1.2] : [11.6 + Math.cos(a) * 4.8, 1.2 + Math.sin(a) * 7.8]; }), b, 2.3, C.graniteDark);
-      p.block(11, 11.75, b, 2.3, -8.35, 11.05, C.graniteDark);
+      p.walls(Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i / 7 - 0.5); return i > 7 ? [11, 1.2] : [11.6 + Math.cos(a) * 4.8, 1.2 + Math.sin(a) * 7.8]; }), b, 2.3, C.rubbleDark);
+      p.block(11, 11.75, b, 2.3, -8.35, 11.05, C.rubbleDark);
       for (let x = -28; x <= -10; x += 4.5) for (const s of [-1, 1]) {
         p.window(x, s < 0 ? -8.2 : 10.9, 0, s, 3, 1.3, 4.8, true, PANE, 0.06, C.brickDark, 3);
         // Buttress in two stages with sloping granite weatherings.
@@ -224,7 +225,7 @@ export default {
       for (let x = -4; x <= 10; x += 3.5) p.window(x, -35.4, 0, -1, 2.2, 1.4, 2, false, PANE, 0.06, C.brickDark, 3);
       // The heavy square tower: battered brick, belfry openings, stepped copper cap.
       const cx = 0, cz = -16.6, sq = (h) => [[cx - h, cz - h], [cx + h, cz - h], [cx + h, cz + h], [cx - h, cz + h]];
-      p.walls(sq(6.55), b, 3, C.graniteDark); p.walls(sq(6.55), 3, 3.25, C.graniteDark, sq(6.3)); // sloping top sheds the rain
+      p.walls(sq(6.55), b, 3, C.rubbleDark); p.walls(sq(6.55), 3, 3.25, C.graniteDark, sq(6.3)); // sloping top sheds the rain
       p.walls(sq(6.3), 1.2, 41, C.brick, sq(5.6));
       p.walls(sq(5.85), 30.5, 31.1, C.brickDark);
       for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -248,9 +249,9 @@ export default {
     // ---------------------------------------------------------------- Göteborgs domkyrka
     function buildDomkyrka(p, drop) {
       const b = -drop;
-      p.block(-6, 43, b, 0.9, -12.1, 12.7, C.granite);
+      p.block(-6, 43, b, 0.9, -12.1, 12.7, C.rubble);
       p.gable(6.9, 43, -11.9, 12.5, 0.9, 13.5, 18, 'x', C.ochre, C.slate);
-      p.block(16.1, 30.6, b, 0.9, -20.7, 20.7, C.granite);
+      p.block(16.1, 30.6, b, 0.9, -20.7, 20.7, C.rubble);
       p.gable(16.2, 30.5, -20.5, 20.5, 0.9, 13, 17.5, 'z', C.ochre, C.slate);
       p.apse(43, 0.3, 12.2, 9.6, b, 13.5, 17.6, C.ochre, C.slate, C.trim, PANE);
       // Cornices under the eaves, pilasters on the corners and between the windows.
@@ -298,7 +299,7 @@ export default {
         p.lathe([[0.41, 0], [0.47, 0.04], [0.47, 0.1], [0.42, 0.13], [0.42, 0.3], [0.5, 0.36], [0.58, 0.5], [0, 0.5]], 20, C.trim, -7.4, 8.55, z);
         p.box(1.24, 0.26, 1.24, C.trim, -7.4, 9.17, z);
       }
-      p.block(-8.4, -5.9, b, 0.9, -5, 5.6, C.granite);
+      p.block(-8.4, -5.9, b, 0.9, -5, 5.6, C.rubble);
       p.steps(-8.4, 0.3, -1, 0, 10.6, 0.9, 0.5);
       // Entablature in three steps, toothed cornice, and a pediment whose field lies back behind its mouldings.
       p.block(-8.0, -5.9, 9.3, 9.62, -4.5, 5.1, C.trim); p.block(-8.06, -5.9, 9.62, 10.05, -4.56, 5.16, C.trim);
@@ -387,7 +388,7 @@ export default {
         for (let i = 1; i < points.length; i++) {
           const [ax, az, ay] = points[i - 1], [bx, bz, by] = points[i], l = Math.hypot(bx - ax, bz - az), ox = (-(bz - az) / l) * 0.25, oz = ((bx - ax) / l) * 0.25;
           const quad = (a, b, c, d, hex) => p.tris([...a, ...b, ...c, ...a, ...c, ...d], hex);
-          for (const [y0, y1, w, hex] of [[low - ay, 0, 1, C.granite], [0, 0.16, 1.35, C.graniteDark]]) {
+          for (const [y0, y1, w, hex] of [[low - ay, 0, 1, C.rubble], [0, 0.16, 1.35, C.graniteDark]]) {
             const y0b = y0 ? low - by : 0, P = (e, s, h) => (e ? [bx + ox * s * w, by + h, bz + oz * s * w] : [ax + ox * s * w, ay + h, az + oz * s * w]);
             quad(P(0, 1, y0), P(1, 1, y0b), P(1, 1, y1), P(0, 1, y1), hex); quad(P(1, -1, y0b), P(0, -1, y0), P(0, -1, y1), P(1, -1, y1), hex);
             quad(P(0, 1, y1), P(1, 1, y1), P(1, -1, y1), P(0, -1, y1), hex);
@@ -402,37 +403,44 @@ export default {
       for (const v of [SIDE.z0 - 0.25, SIDE.z1 + 0.25]) wall([[-half - 0.5, v, 0.85], [-half - 1, v, 0.85], [-half - run, v, sideY(run) + 0.85]], foot);
       for (const s of [-1, 1]) { // pedestals that end the walls, capped with a flat stone
         const y = Math.max(stair(41.4), ground(s * (half + 0.6), 41.4)) + 1.25;
-        p.block(s * (half + 0.25) - 0.6, s * (half + 0.25) + 0.6, foot, y, 40.8, 42, C.granite); p.block(s * (half + 0.25) - 0.72, s * (half + 0.25) + 0.72, y, y + 0.2, 40.68, 42.12, C.graniteDark);
+        p.block(s * (half + 0.25) - 0.6, s * (half + 0.25) + 0.6, foot, y, 40.8, 42, C.rubble); p.block(s * (half + 0.25) - 0.72, s * (half + 0.25) + 0.72, y, y + 0.2, 40.68, 42.12, C.graniteDark);
       }
       const podium = [[769.2, 1139.2], [767.3, 1137.1], [776.4, 1128.9], [778.3, 1130.9]].map((v) => gotaLocal(...v)), py = ground(...podium[0]);
-      p.prism(podium, py - 1.5, py + 1.1, C.granite, C.graniteDark);
+      p.prism(podium, py - 1.5, py + 1.1, C.rubble, C.graniteDark);
 
       // Yellow-brick halls on the true outlines, nearly without windows: the galleries are lit from the roof.
       if (hall) p.hall(gotaRing(hall), -drop, 9);
       if (!museum) return;
-      // The arcade fills the recess between the wings: push that wall back to make room for the loggia.
-      const ring = gotaRing(museum).map(([a, b]) => (Math.abs(b) < 0.8 && Math.abs(a) < 16 ? [a, b - 3.4] : [a, b]));
-      const xs = ring.filter(([a, b]) => Math.abs(b + 3.4) < 0.8 && Math.abs(a) < 16).map((v) => v[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), bay = (x1 - x0) / 7;
-      const skylights = [[-24, -4, -32, -20], [2, 22, -32, -20], [-24, 22, -52, -38]]; // glass roofs over the galleries
-      p.hall(ring, -drop, 13.6, undefined, [[x0, x1, -15, 1], ...skylights]);
-      const front = new THREE.Shape([[x0, 0], [x1, 0], [x1, 17.6], [x0, 17.6]].map((v) => new THREE.Vector2(...v)));
+      // The tall block has a flat front with seven niches, 45 m wide; the wings on either side of it are low.
+      const ring = gotaRing(museum), TOP = 13.3, LOW = 5.4, side = 22.5, deep = 2.4;
+      const xs = ring.filter(([a, b]) => Math.abs(b) < 0.8 && Math.abs(a) < 16).map((v) => v[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), bay = (x1 - x0) / 7, axis = (x0 + x1) / 2;
+      const block = oblong(axis - side, axis + side, -38, -deep), roofs = [[axis - 18, axis - 2, -32, -16], [axis + 2, axis + 18, -32, -16]], back = [-44, -14, -66, -50]; // glass roofs over the galleries
+      const bare = () => true;
+      p.hall(ring.map(([a, b]) => (Math.abs(b) < 0.8 && Math.abs(a) < 16 ? [a, b - deep - 1] : [a, b])), -drop, LOW, bare, [[axis - side - 1, axis + side + 1, -39, 1], back], DIM);
+      p.hall(block, LOW - 1, TOP, bare, roofs, DIM);
+      const front = new THREE.Shape(oblong(axis - side, axis + side, -drop, 11.6).map((v) => new THREE.Vector2(...v)));
+      const arch = (Path, c, w, h, y = 0.05) => { const s = new Path(); s.moveTo(c - w, y); s.lineTo(c - w, h - w); s.absarc(c, h - w, w, Math.PI, 0, true); s.lineTo(c + w, y); s.closePath(); return s; };
       for (let i = 0; i < 7; i++) {
-        const c = x0 + bay * (i + 0.5), w = 1.42, h = 11.4, hole = new THREE.Path();
-        hole.moveTo(c - w, 0.02); hole.lineTo(c - w, h - w); hole.absarc(c, h - w, w, Math.PI, 0, true); hole.lineTo(c + w, 0.02); hole.closePath();
-        front.holes.push(hole);
-        p.box(bay - 2 * w + 0.16, 0.5, 1.56, C.granite, c + bay / 2 - (i === 6 ? 0.3 : 0), 0.25, -0.7);      // plinth and impost of each pier
-        p.window(c, -3.4, 0, 1, 0.1, 2, 3.4, false, C.wood, 0.08, C.granite); face(p, c, -3.4, 0, 1).doors(2, 3.4, 0.1, 0.1);
-        if (i % 2) hang(p, 'Götaplatsen', c, 4.3, -1.9, 12, 0, 1);
-        p.window(c, -3.4, 0, 1, 4.6, 2, 5.4, true, PANE, 0.08, C.granite, 4);
+        const c = x0 + bay * (i + 0.5), w = 1.15, h = 8.3;
+        front.holes.push(arch(THREE.Path, c, w, h));
+        const lining = arch(THREE.Shape, c, w + 0.01, h + 0.01); lining.holes.push(arch(THREE.Path, c, w - 0.03, h - 0.03, 0.06));
+        p.add(new THREE.ExtrudeGeometry(lining, { depth: deep - 0.06, bevelEnabled: false, curveSegments: 10 }), GLOW, new THREE.Matrix4().makeTranslation(0, 0, -deep + 0.02));
+        p.window(c, -deep + 0.02, 0, 1, 5.7, 1.3, 1.25, false, PORT, 0.06, C.granite, 5); // small barred window with a garland of stone under it
+        p.add(new THREE.TorusGeometry(0.62, 0.075, 6, 14, Math.PI), C.granite, new THREE.Matrix4().makeRotationZ(Math.PI).scale(new THREE.Vector3(1, 0.5, 1)).setPosition(c, 5.42, -deep + 0.1));
+        for (const s of [-1, 1]) p.box(0.14, 0.62, 0.12, C.granite, c + s * 0.62, 5.2, -deep + 0.1);
+        if (i === 3) face(p, c, -deep, 0, 1).doors(1.8, 3, 0.05, 0.1);
       }
-      p.add(new THREE.ExtrudeGeometry(front, { depth: 1.4, bevelEnabled: false, curveSegments: 8 }), C.yellow, new THREE.Matrix4().makeTranslation(0, 0, -1.4));
-      p.block(x0, x1, 12, 17.6, -14, -1.4, C.yellow);
-      p.block(x0, x1, -drop, 0.05, -3.5, 0.4, PAVING);
-      p.block(x0, x1, 0.05, 12, -3.5, -3.36, C.yellowDark); // the shaded back of the loggia
-      p.block(x0 - 0.25, x1 + 0.25, 14.6, 15, -14.2, 0.22, C.yellowDark); p.flatRoof(oblong(x0 - 0.35, x1 + 0.35, -14.3, 0.35), 17.4, 18);
-      for (const [a, b, c, d] of skylights) {
-        p.block(a, b, 13.6, 14.6, c, d, C.roofing); p.gable(a, b, c, d, 14.6, 14.9, 17, 'x', C.trim, CAB);
-      }
+      p.add(new THREE.ExtrudeGeometry(front, { depth: deep, bevelEnabled: false, curveSegments: 10 }), DIM, new THREE.Matrix4().makeTranslation(0, 0, -deep));
+      p.block(x0, x1, 0.05, 9, -deep - 0.2, -deep + 0.02, GLOW);
+      p.block(axis - side, axis + side, 11.6, 12.9, -deep, -0.25, GLOW); // frieze under the coping, lit from the ledge below it
+      p.block(axis - side - 0.35, axis + side + 0.35, 11.45, 11.65, -deep, 0.35, C.granite); p.block(axis - side - 0.4, axis + side + 0.4, 12.9, TOP + 0.42, -deep, 0.3, C.granite);
+      p.block(axis - side - 0.12, axis + side + 0.12, -drop, 0.5, -1, 0.12, C.graniteDark);
+      for (let i = 0; i < 7; i++) p.block(x0 + bay * (i + 0.5) - 1.13, x0 + bay * (i + 0.5) + 1.13, 0, 0.07, -deep, 0.3, C.step); // sills through the plinth
+      [[-19.6, '#23313d', '#c9b48a', '#7f9aa0'], [-16.4, '#6d1f22', '#d9a07a', '#2b2326'], [18.4, '#1f1f24', '#8f97a0', '#d8d3c6']].forEach(([x, a, b, c], i) => { // exhibition banners, all invented
+        p.box(2.7, 4.3, 0.08, a, axis + x, 8.6, 0.1); p.add(new THREE.CircleGeometry(0.75 - 0.1 * i, 20), b, new THREE.Matrix4().makeTranslation(axis + x + 0.2 * i - 0.2, 8.7 + 0.2 * i, 0.15)); p.box(1.6, 0.5, 0.02, c, axis + x - 0.2, 7.1 + 0.15 * i, 0.15);
+      });
+      for (const [a, b, c, d] of roofs) { p.block(a, b, TOP, TOP + 1, c, d, C.roofing); p.gable(a, b, c, d, TOP + 1, TOP + 1.3, TOP + 3, 'x', C.trim, CAB); }
+      { const [a, b, c, d] = back; p.block(a, b, LOW, LOW + 1, c, d, C.roofing); p.gable(a, b, c, d, LOW + 1, LOW + 1.3, LOW + 3, 'x', C.trim, CAB); }
 
       // Bikes and people use the stairs too. Streets and lawns are already laid on the hill by then, and stay under the stone.
       ctx.onUpdate(function raise() {
