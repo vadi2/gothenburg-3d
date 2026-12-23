@@ -33,6 +33,7 @@ python3 -I pipeline/build_city.py data-raw public/data
 python3 -I pipeline/build_rocks.py data-raw public/data
 python3 -I pipeline/extend_water.py data-raw public/data     # the river beyond the edge of the map
 python3 -I pipeline/yard_piers.py public/data                 # the two piers under the shipyard cranes
+python3 -I pipeline/pier_square.py public/data                # the paved ground of Stenpiren
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken
 python3 -I pipeline/build_terrain.py data-raw public/data
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
