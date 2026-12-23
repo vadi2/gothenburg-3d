@@ -2,7 +2,7 @@
 
 About 640 homes from 2018 to 2024 round a dock. **Real: white, sand, brick-red and green blocks with flat roofs. In the game: town houses of 1900** with cornices, arched ground floors, chimneys and
 red tile roofs. The outlines and heights in the data are right for the homes; only the look is wrong.
-**Seen** = in a photo, (a) = assumed. Photo names: [photos.md](photos.md). Colours come from small, contrasty previews, so take them as a direction. Compared in Standard on d2d38ca from -1380,60, 110 m up, yaw 340 (the same view as [lindholm-city]), and from the street at -1475,-60 yaw 10. Cinematic still to do.
+**Seen** = in a photo, (a) = assumed. Photo names: [photos.md](photos.md). Colours come from small, contrasty previews, so take them as a direction. Compared in Standard on d2d38ca from -1380,60, 110 m up, yaw 340 (the same view as [lindholm-city]), and from the street at -1475,-60 yaw 10. Cinematic on 7dd0c56 from the air shows the same.
 
 **Why the game does this:** `classify()` in `src/buildings/classify.js` ends with `dist < 1700 ? STONE : LAMELLA`: any larger house without another rule, less than 1,700 m from Gustaf Adolfs torg, becomes a stone house of 1900.
 On the north shore that is wrong nearly everywhere; it was shipyard land. A rule "north of the river, never STONE" helps this quarter and the palaces behind the cranes at once

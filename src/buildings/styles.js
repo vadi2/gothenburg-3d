@@ -5,10 +5,12 @@ export const FLOOR = 3.1;
 
 // Styles understood by the shader.
 export const PLAIN = 0, LANDSHOVDING = 1, STONE = 2, LAMELLA = 3, WOOD = 4, MODERN = 5, INDUSTRY = 6, CHURCH = 7;
+export const FRESH = 8; // to the shader only: a block of flats of after 2000, LAMELLA with taller windows in thin dark frames
 export const ROOF_TILE = 10, ROOF_METAL = 11, ROOF_FLAT = 12, ROOF_GLASS = 13, SEATS = 14, DORMER_FRONT = 15;
 export const F_BRICK = 1, F_RAISED = 2, DOOR_SHIFT = 2; // the six bits above the flags hold the door's bay + 1, 0 = no door
 // Width of a window bay in metres (offices choose their own in the shader and have no drawn doors).
 export const BAY = { [LANDSHOVDING]: 2.5, [STONE]: 2.6, [LAMELLA]: 3.3, [WOOD]: 2.9, [INDUSTRY]: 5 };
+export const TIGHT = 128, TIGHT_BAY = 1.7; // added to the floors of a post-war wall: narrow windows with only a pier between them
 export const ENTRANCES = 5; // a post-war block has a stairwell every so many bays, see the shader
 export const GARAGE_DOORS = 2, SHED_DOOR = 3, STEPS = 4; // sent to the shader as the "floors" of a plain wall
 export const DORMER = [1.3, 1.5]; // m, width and height of the front of a dormer
