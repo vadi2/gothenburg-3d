@@ -1,5 +1,5 @@
-// Trees. Placement is procedural and deterministic: avenue rows along the tree-lined streets, sparser
-// rows along some ordinary streets, and clusters in parks, lawns, cemeteries, reserves and gardens.
+// Trees. Nearly all of them stand where they stand in reality: 80,000 are mapped one by one (pipeline/build_trees.py).
+// Woods are only partly mapped, so they are filled up; places without any mapped tree get invented ones.
 //
 // 1. Everything is painted into one coarse raster: planting zones first, then no-go areas
 //    (buildings, water, roads, rails, pitches), so testing a candidate spot is one array read.
@@ -8,7 +8,7 @@
 //    three models and the vertex shader collapses the two an instance is not; the far geometry is one
 //    26-triangle shape that morphs into each species. Trees are stored per tile, and only tiles in view
 //    are copied into the instance buffers.
-import { rng } from '../core/geo.js';
+import { distSqToSegment, rng } from '../core/geo.js';
 import { ROAD_WIDTH } from './roads.js';
 import { closeGeometry, leafTexture } from './trees/close-up.js';
 
@@ -29,7 +29,9 @@ const DETAIL = {
 };
 const LOW = 45;          // "street level": camera less than this above the ground, m
 const FAR = 1600;        // matches the fog: nothing is visible beyond
-const BLOCKED = 255;
+const FIRM = 254;        // raster: water, tracks and street furniture, no tree at all
+const BLOCKED = 255;     // raster: a building or road, or the margin that invented trees keep to one
+const SURVEY = 128;      // m; no mapped tree within about this distance means that nobody has mapped the trees there
 const MAX_GROVE = 2.2;   // how much denser than average a grove can get
 
 // Planting zones: trees per hectare and species mix [linden, birch] (the rest is spruce), painted in this
@@ -44,12 +46,11 @@ const ZONES = [
   { of: ['cemetery', 'grave_yard'], perHa: 60, mix: [0.5, 0.35], size: 1.05 },
   { of: ['grass'], perHa: 38, mix: [0.6, 0.35], size: 0.9 },
   { of: ['allotments'], perHa: 22, mix: [0.8, 0.2], size: 0.5 },
+  { of: ['wood'], perHa: 70, mix: [0.5, 0.17], size: 1.05 },
 ];
+const WOOD = ZONES.length; // its raster value
 const NO_TREES = new Set(['pitch', 'playground', 'track', 'tee', 'green', 'bunker', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'marina', 'plant_nursery']);
-
-const AVENUE = /^(Kungsportsavenyen|Linnégatan|Vasagatan|Parkgatan|(Norra|Södra) Allégatan)$|all[ée]n?$/i;
-const STREET = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'pedestrian']);
 
 export default {
   name: 'trees',
@@ -57,12 +58,12 @@ export default {
   async init(ctx) {
     // Riding doesn't need trees, so they don't hold up the start: planting runs as a generator, a few
     // milliseconds per frame, starting once every feature is up (updaters don't run before that).
-    let data = null;
-    Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture'].map((n) => ctx.load(n))).then((d) => { data = d; });
+    let data = null, asked = false;
+    const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees'].map((n) => ctx.load(n))).then((d) => { data = d; });
     const job = (function* () {
-      const [meta, { landuse }, { buildings }, { water }, { segments }, { points }] = data;
-      const mask = yield* paintMask(meta.extent_m, { landuse, buildings: [...buildings, ...(ctx.replaced ?? [])], water, segments, points }); // with the footprints that landmarks took over
-      const trees = yield* plant(mask, segments, ctx);
+      const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped] = data;
+      const mask = yield* paintMask(meta.extent_m, { landuse, woods: mapped.woods, buildings, water, segments, points });
+      const trees = yield* plant(mask, mapped.trees, ctx);
       const tiles = yield* buildTiles(ctx, trees);
       createMeshes(ctx, tiles, trees.length);
       ctx.stats.trees = trees.length;
@@ -71,18 +72,20 @@ export default {
     })();
     let done = false;
     ctx.onUpdate((dt) => {
+      if (!asked) { asked = true; load(); } // the map of trees must not compete with the downloads that the start waits for
       if (done || !data) return;
       // Slow frames get longer slices, so slow machines don't wait forever.
       const end = performance.now() + Math.max(8, dt * 500);
       while (!done && performance.now() < end) done = job.next().done;
+      ctx.stats.treesMs = Math.round((ctx.stats.treesMs || 0) + performance.now() - end + Math.max(8, dt * 500));
     });
   },
 };
 
 // ---------- Raster ----------
 
-/** Raster over the play area in world x,z. Values: 0 = nothing, 1.. = ZONES index + 1, 255 = blocked. */
-function* paintMask([minx, miny, maxx, maxy], { landuse, buildings, water, segments, points }) {
+/** Raster over the play area in world x,z. Values: 0 = nothing, 1.. = ZONES index + 1, FIRM, BLOCKED. */
+function* paintMask([minx, miny, maxx, maxy], { landuse, woods, buildings, water, segments, points }) {
   const x0 = minx, z0 = -maxy;
   const w = Math.ceil((maxx - minx) / CELL), h = Math.ceil((maxy - miny) / CELL);
   const data = new Uint8Array(w * h);
@@ -123,8 +126,8 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, buildings, water, segme
     }
   }
 
-  /** Block every cell whose centre is within r metres of a data polyline (a union of capsules). */
-  function stroke(p, r, closed = false) {
+  /** Set every cell whose centre is within r metres of a data polyline (a union of capsules). */
+  function stroke(p, r, value, closed = false) {
     const n = p.length;
     for (let i = closed ? 0 : 2; i < n; i += 2) {
       const k = i ? i - 2 : n - 2;
@@ -144,43 +147,39 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, buildings, water, segme
           if (dx) { const u = (-pz * dz) / dx, v = (l2 - pz * dz) / dx; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); } else if (pz * dz < 0 || pz * dz > l2) b = -Infinity;
           if (a <= b) { lo = Math.min(lo, a); hi = Math.max(hi, b); }
         }
-        if (lo <= hi) span(j, ax + lo, ax + hi, BLOCKED);
+        if (lo <= hi) span(j, ax + lo, ax + hi, value);
       }
     }
   }
 
   // Margins include the ~1.4 m a tree can be from the centre of its cell.
-  const byClass = new Map();
+  const byClass = new Map([['wood', woods]]);
   for (const l of landuse) { if (!byClass.has(l.c)) byClass.set(l.c, []); byClass.get(l.c).push(l); }
   for (const [zi, zone] of ZONES.entries()) for (const c of zone.of) for (const l of byClass.get(c) || []) { fill(l.r, zi + 1); yield; }
   for (const l of landuse) if (NO_TREES.has(l.c)) { fill(l.r, 0); yield; }
+  for (const b of buildings) { fill([b.r[0]], BLOCKED, 3.4); stroke(b.r[0].slice(0, 2), 3.4, BLOCKED, true); yield; }
+  for (const s of segments) if (s.t === 'road' && !s.tu) { stroke(s.p, (ROAD_WIDTH[s.c] ?? 4) / 2 + 1.8, BLOCKED); yield; }
+  for (const s of segments) if (s.t === 'rail' && !s.tu) { stroke(s.p, 3, FIRM); yield; }
   for (const o of water) {
-    if (o.r) { fill(o.r, BLOCKED); for (const r of o.r) stroke(r, 2.4, true); } else if (o.l) stroke(o.l, 3.4);
+    if (o.r) { fill(o.r, FIRM); for (const r of o.r) stroke(r, 2.4, FIRM, true); } else if (o.l) stroke(o.l, 3.4, FIRM);
     yield;
   }
-  for (const b of buildings) { fill([b.r[0]], BLOCKED, 3.4); stroke(b.r[0].slice(0, 2), 3.4, true); yield; }
-  for (const s of segments) {
-    if (s.tu) continue;
-    if (s.t === 'road') stroke(s.p, (ROAD_WIDTH[s.c] ?? 4) / 2 + 1.8);
-    else if (s.t === 'rail') stroke(s.p, 3.4);
-    yield;
-  }
-  const dot = (flat, r) => { for (let i = 0; i < (flat?.length || 0); i += 2) stroke([flat[i], flat[i + 1], flat[i], flat[i + 1]], r); };
+  const dot = (flat, r) => { for (let i = 0; i < (flat?.length || 0); i += 2) stroke([flat[i], flat[i + 1], flat[i], flat[i + 1]], r, FIRM); };
   dot(points.street_lamp, 1.5); dot(points.catenary_mast, 1.5); dot(points.bench, 1.8);
-  dot(points.bus_stop, 4); dot(points.bicycle_rental, 9);
+  dot(points.bus_stop, 3); dot(points.bicycle_rental, 9);
 
   return {
     minx: x0, minz: z0, maxx: x0 + w * CELL, maxz: z0 + h * CELL,
     at(x, z) {
       const i = Math.floor((x - x0) / CELL), j = Math.floor((z - z0) / CELL);
-      return i < 0 || j < 0 || i >= w || j >= h ? BLOCKED : data[j * w + i];
+      return i < 0 || j < 0 || i >= w || j >= h ? FIRM : data[j * w + i];
     },
   };
 }
 
 // ---------- Placement ----------
 
-function* plant(mask, segments, ctx) {
+function* plant(mask, mapped, ctx) {
   const rand = rng(1621); // the year Gothenburg was founded
   const trees = [];
   // One tree per 4 m bucket is enough to keep trunks apart (neighbouring buckets are distance-checked).
@@ -196,7 +195,9 @@ function* plant(mask, segments, ctx) {
   }
   // Bike-share racks move from their data point (the raster keeps that free) to the nearest clear kerb.
   const racks = ctx.bikeShare?.stations ?? [];
-  const inRack = (x, z) => racks.some((r) => {
+  const cell = (x, z) => Math.floor(x / 16) * 4096 + Math.floor(z / 16), nearRack = new Set();
+  for (const r of racks) for (const i of [-10, 10]) for (const j of [-10, 0, 10]) { nearRack.add(cell(r.x + i, r.z + j)); nearRack.add(cell(r.x, r.z + j)); }
+  const inRack = (x, z) => nearRack.has(cell(x, z)) && racks.some((r) => {
     const dx = x - r.x, dz = z - r.z;
     if (dx * dx + dz * dz > 100) return false;
     const ux = Math.sin(r.heading), uz = Math.cos(r.heading);
@@ -212,60 +213,70 @@ function* plant(mask, segments, ctx) {
     trees.push(t); taken.set(bucket(x, z), t);
   }
 
-  /** Rows on both sides of a street; each tree slides outwards until it finds free ground. */
-  function row(s, spacing, slide, sp, size, keep) {
-    const p = s.p, half = (ROAD_WIDTH[s.c] ?? 4) / 2;
-    let next = spacing / 2, run = 0;
-    for (let i = 2; i < p.length; i += 2) {
-      const ax = p[i - 2] / 10, az = -p[i - 1] / 10, dx = p[i] / 10 - ax, dz = -p[i + 1] / 10 - az;
-      const l = Math.hypot(dx, dz);
-      if (!l) continue;
-      for (; next <= run + l; next += spacing) {
-        const t = (next - run) / l;
-        for (const side of [-1, 1]) {
-          if (rand() > keep) continue;
-          for (let off = half + 2; off <= half + 2 + slide; off += 1) {
-            const x = ax + dx * t - (dz / l) * off * side, z = az + dz * t + (dx / l) * off * side;
-            if (mask.at(x, z) === BLOCKED) continue;
-            if (!crowded(x, z, 4)) add(x, z, sp, size * (0.9 + rand() * 0.2));
-            break;
-          }
-        }
-      }
-      run += l;
+  /** May a mapped tree stand here? Close to walls and kerbs the raster is too coarse, so measure. */
+  function free(x, z, streets) {
+    const m = mask.at(x, z);
+    if (m < FIRM) return true;
+    if (m === FIRM) return false;
+    for (const { xz, width } of streets) {
+      const d2 = (width / 2 + 0.5) ** 2;
+      for (let i = 0; i < xz.length - 2; i += 2) if (distSqToSegment(x, z, xz[i], xz[i + 1], xz[i + 2], xz[i + 3]) < d2) return false;
     }
+    return !ctx.blockedAt(x + 1.4, z) && !ctx.blockedAt(x - 1.4, z) && !ctx.blockedAt(x, z + 1.4) && !ctx.blockedAt(x, z - 1.4);
+  }
+  /** The mapped spot or the nearest free one: streets here are drawn a little wider or narrower than they are. */
+  function settle(x, z) {
+    if (mask.at(x, z) < FIRM) return [x, z];
+    const streets = [];
+    ctx.nearestRoad(x, z, 12, (s) => { if (s.level >= 0) streets.push(s); return false; }); // only collects
+    if (free(x, z, streets)) return [x, z];
+    for (let r = 1; r <= 4; r++) for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2, u = x + Math.cos(a) * r, v = z + Math.sin(a) * r;
+      if (free(u, v, streets)) return [u, v];
+    }
+    return null;
   }
 
-  // Avenues first, so they get their even spacing before anything else claims the ground.
-  const usable = segments.filter((s) => s.t === 'road' && !s.tu && !s.br && s.n);
-  for (const s of usable) if (AVENUE.test(s.n)) { row(s, 8, 9, LINDEN, 1.05, 0.97); yield; }
-  // About a third of the other named streets get a looser row. Same name, same species.
-  const byName = new Map();
-  for (const s of usable) {
-    if (!STREET.has(s.c) || AVENUE.test(s.n)) continue;
-    if (!byName.has(s.n)) byName.set(s.n, [rand(), rand()]);
-    const [pick, kind] = byName.get(s.n);
-    if (pick < 0.35) row(s, 13, 3, kind < 0.7 ? LINDEN : BIRCH, 0.8, 0.7);
-    yield;
-  }
-
-  // Areas: jittered grid, thinned by smooth noise so parks get groves and open lawns.
   const noise = valueNoise(rng(57));
+  // Trees come in patches of a kind, so that a street or a grove looks planted together.
+  const patch = (x, z, own) => rand() * own + noise(x / 90 + 500, z / 90) * (1 - own);
+  const count = (size) => {
+    const m = new Map(), key = (x, z) => Math.floor(x / size) * 4096 + Math.floor(z / size);
+    return { add(x, z) { const k = key(x, z); m.set(k, (m.get(k) || 0) + 1); }, at: (x, z) => m.get(key(x, z)) || 0 };
+  };
+  const survey = count(SURVEY), dense = count(32);
+
+  let n = 0;
+  for (const [kind, p] of Object.entries(mapped)) for (let i = 0; i < p.length; i += 2) {
+    if (++n % 200 === 0) yield;
+    const mx = p[i] / 10, mz = -p[i + 1] / 10;
+    survey.add(mx, mz); dense.add(mx, mz);
+    const spot = settle(mx, mz);
+    if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
+    const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
+    const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
+    const sp = kind === 'needle' ? SPRUCE : kind === 'birch' ? BIRCH : wood && kind === 'any' && pick > 0.67 ? SPRUCE : pick > birch ? BIRCH : LINDEN;
+    // Trees against a wall or in a narrow yard stay small; along a street they are of one age.
+    const size = wood ? 0.8 + rand() * 0.5 : kind === 'broad' ? 0.85 + rand() * 0.25 : m === BLOCKED ? 0.6 + rand() * 0.25 : 0.65 + rand() * 0.45;
+    add(x, z, sp, size);
+  }
+  ctx.stats.treesMapped = trees.length;
+
+  // Woods are filled up, and what nobody has mapped is invented: a jittered grid, thinned by smooth noise into groves and glades.
+  const unmapped = (x, z) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (survey.at(x + i * SURVEY, z + j * SURVEY)) return false; return true; };
   for (let z = mask.minz; z < mask.maxz; z += STEP) {
     yield;
     for (let x = mask.minx; x < mask.maxx; x += STEP) {
       const px = x + rand() * STEP, pz = z + rand() * STEP, roll = rand();
       const m = mask.at(px, pz);
-      if (m === 0 || m === BLOCKED) continue;
-      const zone = ZONES[m - 1];
-      if (roll > (zone.perHa * MAX_GROVE * STEP * STEP) / 10000) continue; // cheap reject before the noise
-      const grove = noise(px / 38, pz / 38);
-      const density = zone.perHa * Math.min(MAX_GROVE, Math.max(0.08, (grove - 0.3) * 5));
-      if (roll > (density * STEP * STEP) / 10000 || crowded(px, pz, 3.2)) continue;
-      // Species also come in patches.
-      const k = rand() * 0.6 + noise(px / 90 + 500, pz / 90) * 0.4;
-      const sp = k < zone.mix[0] ? LINDEN : k < zone.mix[0] + zone.mix[1] ? BIRCH : SPRUCE;
-      add(px, pz, sp, zone.size * (0.7 + rand() * 0.55));
+      if (m === 0 || m >= FIRM) continue;
+      const zone = ZONES[m - 1], share = (STEP * STEP) / 10000;
+      if (roll > zone.perHa * MAX_GROVE * share) continue; // cheap reject before the noise
+      const grove = Math.min(MAX_GROVE, Math.max(m === WOOD ? 0.35 : 0.08, (noise(px / 38, pz / 38) - 0.3) * 5));
+      const there = m === WOOD ? dense.at(px, pz) * 9.8 : 0; // mapped trees per hectare around here
+      if (roll > (zone.perHa * grove - there) * share || (m !== WOOD && !unmapped(px, pz)) || crowded(px, pz, 3.2)) continue;
+      const k = patch(px, pz, 0.6);
+      add(px, pz, k < zone.mix[0] ? LINDEN : k < zone.mix[0] + zone.mix[1] ? BIRCH : SPRUCE, zone.size * (0.7 + rand() * 0.55));
     }
   }
   return trees;

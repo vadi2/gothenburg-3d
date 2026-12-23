@@ -13,7 +13,7 @@ const OAK = wood('#4a3424'), OAK_BAR = wood('#694a31'), LOUVRE = wood('#2c2a27')
 export default [
   { name: 'Chalmerska huset', at: [-186.7, 188.1], origin: [-181, 186.4], heading: 16.6, door: [0, -18.6], build: chalmers },
   { name: 'Frimurarehuset', at: [11.7, 143.1], origin: [18.4, 141.1], heading: 16.3, door: [0, -29.6], build: lodge },
-  { name: 'Lundby nya kyrka', at: [-3073.8, 2.1], origin: [-3073.8, 2.1], heading: -175.8, door: [25.2, -0.35], hall: true, solids: [rect(7.5, 24.1, -5.2, 4.5)], clear: [rect(8, 34, -9, 8)], build: lundby },
+  { name: 'Lundby nya kyrka', at: [-3073.8, 2.1], origin: [-3073.8, 2.1], heading: -175.8, door: [25.2, -0.35], hall: true, solids: [rect(7.5, 24.1, -5.2, 4.5)], build: lundby },
 ];
 
 const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
