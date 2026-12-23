@@ -140,7 +140,7 @@ function* kerbs(ctx, segments, lanes, pick) {
   let n = 0;
   for (const lane of lanes) {
     const { xz, cum, length, half, seg } = lane;
-    if (seg.c !== 'residential' || half < 3.2 || !lane.reverse || lane.bridge || seg.lv || length < 32 || lane.stops.length || lane.reverse.stops.length) continue;
+    if (seg.c !== 'residential' || seg.no || half < 3.2 || !lane.reverse || lane.bridge || seg.lv || length < 32 || lane.stops.length || lane.reverse.stops.length) continue;
     // The same side along a whole street: by its name and the way it runs, whichever way it was drawn.
     const ex = xz[xz.length - 2] - xz[0], ez = xz[xz.length - 1] - xz[1], east = ex + 0.3 * ez > 0;
     let h = 7;
