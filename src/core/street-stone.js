@@ -5,15 +5,20 @@ import { pointInRing } from './geo.js';
 const HAGA = new Set(['Haga Nygata', 'Haga Östergata', 'Kaponjärgatan', 'Frigångsgatan', 'Bergsgatan', 'Mellangatan', 'Västra Skansgatan', 'Östra Skansgatan']);
 const SQUARES = new Set(['Kungstorget']); // seen in the photo that the setts in arcs are made from
 const DARK = new Set(['Magasinsgatan', 'Vallgatan']);
+const SLABS = new Set(['Kungsgatan', 'Postgatan', 'Köpmansgatan']); // large slabs in rows, where they are for walking only
 // Red of the vertex colour: tells street-surfaces.js which setts these are. Other paving has up to 0.49, bunkers over 0.6.
-export const STONE_RED = { dark: 0.52, haga: 0.55, torg: 0.58 };
+export const STONE_RED = { dark: 0.52, haga: 0.55, torg: 0.58, slabs: 0.61 };
 
 const NOT_LAID = new Set(['footway', 'path', 'steps', 'service', 'track', 'cycleway']);
-/** 'haga' or 'dark' if street s (a segment of the roads layer) is laid with setts from wall to wall, else null. */
+/**
+ * What street s (a segment of the roads layer) is laid with from wall to wall: 'haga' or 'dark' setts, 'slabs', or
+ * 'mixed', setts in the middle and slabs at the sides. Null for streets with a carriageway and a kerb.
+ */
 export function settStreet(s) {
   if (!s.n || s.t !== 'road' || NOT_LAID.has(s.c)) return null;
-  const kind = HAGA.has(s.n) || SQUARES.has(s.n) ? 'haga' : DARK.has(s.n) ? 'dark' : null;
-  return kind && inInnerCity(s.p[0] / 10, -s.p[1] / 10) ? kind : null;
+  const kind = HAGA.has(s.n) || SQUARES.has(s.n) ? 'haga' : DARK.has(s.n) ? 'dark' : s.c !== 'pedestrian' ? null : SLABS.has(s.n) ? 'slabs' : 'mixed';
+  const n = s.p.length;
+  return kind && (inInnerCity(s.p[0] / 10, -s.p[1] / 10) || inInnerCity(s.p[n - 2] / 10, -s.p[n - 1] / 10)) ? kind : null;
 }
 
 const INNER = [-1650, 700, -900, 600, -450, 60, 200, -150, 480, 50, 520, 400, 1000, 1000, 700, 1350, 0, 1350, -300, 1250, -600, 1700, -950, 1750, -1250, 1200, -1650, 1050];

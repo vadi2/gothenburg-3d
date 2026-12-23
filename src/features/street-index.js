@@ -28,7 +28,7 @@ export function* streetIndex(ctx, segments) {
 
 /** One entry per straight piece of street/cycleway/track at ground level. */
 function* indexStreets(segments, bridges) {
-  const grid = new Grid(20);
+  const grid = new Grid(20), walkGrid = new Grid(20);
   const kerbed = [], marked = [], worn = [], tracks = [];
   let count = 0;
   for (const s of segments) {
@@ -56,7 +56,11 @@ function* indexStreets(segments, bridges) {
         if (len < 0.01) continue;
         const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw, kind, xz, i, cls: s.c, from, id: count, ramp, lines, lanes, setts };
         from += len;
-        if (kind === undefined) { kerbed.push(p); continue; } // a pedestrian street: only its paving is of interest
+        if (kind === undefined) { // a pedestrian street: only its paving is of interest
+          kerbed.push(p);
+          walkGrid.insert(p, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
+          continue;
+        }
         grid.insert(p, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
         if (s.sunk) continue;
         if (hasKerb) kerbed.push(p);
@@ -97,6 +101,11 @@ function* indexStreets(segments, bridges) {
         if (isEdge || o.hw > p.hw || (o.hw === p.hw && o.id < p.id)) return true;
       }
       return merge;
+    },
+    /** The pedestrian street, other than p's own line, whose middle covers x,z. */
+    walkAt(x, z, p = null) {
+      for (const o of walkGrid.at(x, z)) if (o.xz !== p?.xz && distSq(o, x, z) < o.hw * o.hw) return o;
+      return null;
     },
     /** Nearest piece of the given kinds within r metres of its centreline. */
     nearest(x, z, r, mask) {
