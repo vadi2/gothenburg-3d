@@ -7,6 +7,7 @@ import { dockRows } from './posts.js';
 
 const GAP = 0.1; // m of air between two things
 export const MAST = [[0, 0, 0, 0, 0.2]]; // footprint of a tram mast
+const LATER = ['tree', 'mast'], PATIENCE = 900; // frames
 
 /** The bars of a thing on the map: [ax, az, bx, bz, r]. */
 export function barsOf(it, parts) {
@@ -25,13 +26,29 @@ export function between(a, b) {
 
 export function elbowRoom(ctx) {
   const grid = new Grid(6);
+  let grown = false;
+  /** Does a bar touch a trunk or a tram mast? A step of 0.5 m along the bar will do, they are thicker than the rest with the air round it. */
+  const inTrunk = ([ax, az, bx, bz, r]) => {
+    const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5);
+    for (let i = 0; i <= n; i++) for (const s of [1, -1]) {
+      if (LATER.includes(ctx.postAt(ax + (bx - ax) * i / (n || 1), az + (bz - az) * i / (n || 1), Math.min(0.5, r + GAP), s, 0.01 * s)?.kind)) return true;
+    }
+    return false;
+  };
   const room = {
     count: 0, // of the bars so far
+    /** Waits for the trees and the masts of the trams, which are not in here. From then on everything keeps clear of those too. */
+    * grow() {
+      const there = (kind) => ctx.stats.postsMs?.[kind] !== undefined; // posts.js has them once it has timed them
+      for (let n = 0; n < PATIENCE && !LATER.every(there); n++) yield true; // not for ever: ?only=... may leave them out
+      grown = !!ctx.postAt;
+    },
     add(it, parts) {
       for (const b of barsOf(it, parts)) b.push(room.count++), grid.insert(b, Math.min(b[0], b[2]) - b[4], Math.min(b[1], b[3]) - b[4], Math.max(b[0], b[2]) + b[4], Math.max(b[1], b[3]) + b[4]);
     },
     /** Does it stand free? Of the first `among` bars only, for those who don't wait until everything is in. */
     fits: (it, parts, among = Infinity) => barsOf(it, parts).every((b) => {
+      if (grown && among === Infinity && inTrunk(b)) return false;
       const x = (b[0] + b[2]) / 2, z = (b[1] + b[3]) / 2, r = Math.hypot(b[2] - b[0], b[3] - b[1]) / 2 + b[4] + GAP;
       return grid.near(x, z, r).every((o) => o[5] >= among || between(b, o) > GAP);
     }),

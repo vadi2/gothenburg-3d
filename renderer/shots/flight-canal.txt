@@ -1,0 +1,8 @@
+# From the water up to the fish hall, and along the quay. Scene: canal
+# along -535.1,689.7 .974,.2267
+all env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .4 night 1 fog 0.0025 fogheight .02 envscale .2 lights 1.25 ev -.55 contrast 1.5 snow 1 flakes 18 stop 2.8
+t 0 eye 78,58,.5 at 6.8,11.1,4.5 focal 42 focus 80
+t 12 eye 61.7,48.6,-.35 at 6.8,11.1,3.4 focal 42 focus 58
+t 20 eye 50,33,1.2 at 0,8,3.8 focal 36 focus 40
+t 30 eye 38,18,1.8 at -8.7,6.4,3.6 focal 32 focus 22
+t 44 eye 14,17.5,1.8 at -40,9,3.4 focal 32 focus 20
