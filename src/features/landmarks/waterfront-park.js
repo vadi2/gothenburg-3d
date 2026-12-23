@@ -40,7 +40,7 @@ function quay(p, f, drop) {
     for (const t of [0.35, e.len - 0.35]) if (e.len > 10) { const y0 = g(i, t / e.len) - 0.5, [x, z] = at(e, t); p.cyl(0.07, 0.07, EAVE - 0.4 - y0, 6, TIN, x + e.n[0] * 0.24, (EAVE - 0.4 + y0) / 2, z + e.n[1] * 0.24); }
     if (gate < 0) return;
     // Doorways: one at the quay, one on the hill side four storeys higher up.
-    const [x, z] = at(e, (e.len * (gate + 0.5)) / n), y = i === 0 ? g(0, 0.5) + 0.15 : 0.15;
+    const [x, z] = at(e, (e.len * (gate + 0.5)) / n), y = i === 0 ? g(0, 0.5) - 0.25 : 0.15;
     f.block(x, z, e.n[0], e.n[1], 3.1, y - 1.5, y + 3.6, 0.28, QUAY_TRIM); f.window(x + e.n[0] * 0.28, z + e.n[1] * 0.28, e.n[0], e.n[1], y, 1.8, 2.9, { glass: OAK, frame: QUAY_TRIM, fw: 0.2, bars: [1, 2], bar: OAK_BAR, hood: 0.7 });
   });
   f.walls(yard, -drop, EAVE, QUAY, true);
