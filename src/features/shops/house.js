@@ -6,9 +6,10 @@ import { orient, signedArea } from '../../buildings/shapes.js';
 import { BAY, LANDSHOVDING, STONE, WOOD } from '../../buildings/styles.js';
 import { SIGN_ASPECT, STRIPES } from './atlas.js';
 
-const LOW = 14;                                  // metres; taller stone houses have proper shopfronts
+const LOW = 14, KEPT = 0.55;                     // metres; of the taller stone houses this share keeps its wall too, the rest have proper shopfronts
+const CLAD = 0.7, CLADDING = ['#d3ccbe', '#a6a7a6', '#b79a89', '#c4b8a3', '#858482', '#b9b7b2']; // pale limestone, grey and red granite
 const TRIM = ['#d8d2c3', '#cfc6b2', '#4a3b2f', '#2f4438', '#5a2a27', '#33383a', '#6d5a43', '#dedbd2'];
-const CANVAS = ['#24382d', '#4f1f22', '#1f2022', '#5a5347', '#2b3440']; // plain awnings, faded dark cloth
+export const CANVAS = ['#24382d', '#4f1f22', '#1f2022', '#5a5347', '#2b3440']; // plain awnings, faded dark cloth
 const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, STEP = 6; // surfaces, as in shops.js
 
 /**
@@ -17,10 +18,11 @@ const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, STEP = 6; // surfaces, as in s
  */
 export function houseOf(ctx, b) {
   const h = b.h / 10;
-  if (b.mh || h > LOW) return null;
+  if (b.mh) return null;
   const rings = b.r.map((r, i) => orient(r, i === 0)), f = rings[0], area = rings.reduce((a, r) => a + signedArea(r), 0);
   const style = classify(b, h, area, Math.hypot(f[0], f[1]));
   if (style !== LANDSHOVDING && style !== STONE && style !== WOOD) return null;
+  if (h > LOW && (style !== STONE || (chance(b) * 7.31) % 1 > KEPT)) return null; // one roll for the whole house: its shops look alike
   let base = -Infinity, lo = Infinity;
   for (let i = 0; i < f.length; i += 2) { const y = ctx.heightAt(f[i], -f[i + 1]); base = Math.max(base, y); lo = Math.min(lo, y); }
   if (base - lo >= 2) return null; // from here on the ground floor lies below the highest corner, see extrude.js
@@ -37,8 +39,15 @@ export function houseOf(ctx, b) {
   };
 }
 
+/** The stone round the shops of a town house that has no bays to fit them in, the same for the whole ground floor; null: each shop has a front of its own. */
+export function claddingOf(b) {
+  const h = b.h / 10, rings = b.r.map((r, i) => orient(r, i === 0)), f = rings[0], roll = (chance(b) * 13.7) % 1;
+  if (b.mh || roll > CLAD || classify(b, h, rings.reduce((a, r) => a + signedArea(r), 0), Math.hypot(f[0], f[1])) !== STONE) return null;
+  return CLADDING[Math.floor(roll / CLAD * CLADDING.length)];
+}
+
 /** Awning over one window: cloth that sags a little, and a valance. `striped` or one dark colour. */
-function awning(t, atlas, c, hw, top, look, rolled, shuts) {
+export function awning(t, atlas, c, hw, top, look, rolled, shuts) {
   const striped = look >= CANVAS.length, k = striped ? STRIPES.length - 1 : 0, uv = striped ? atlas.stripes[k] : t.white, cloth = striped ? '#ffffff' : CANVAS[look];
   const a = c - hw, b = c + hw, out = 0.95, yt = top + 0.06, yb = top - 0.36, yv = yb - 0.17;
   if (rolled) {
