@@ -15,10 +15,10 @@ import { CARS, PAINTS } from './cars/specs.js';
 
 // speed: m/s, density: vehicles per metre of lane, rank: used to prefer the bigger road at junctions.
 const CLASS = {
-  motorway:      { speed: 21,  density: 0.016, rank: 6 },
-  trunk:         { speed: 18,  density: 0.016, rank: 6 },
-  primary:       { speed: 13,  density: 0.018, rank: 5, bus: true },
-  secondary:     { speed: 13,  density: 0.018, rank: 5, bus: true },
+  motorway:      { speed: 21,  density: 0.016, rank: 6, lorries: 0.12 },
+  trunk:         { speed: 18,  density: 0.016, rank: 6, lorries: 0.12 },
+  primary:       { speed: 13,  density: 0.018, rank: 5, bus: true, lorries: 0.05 },
+  secondary:     { speed: 13,  density: 0.018, rank: 5, bus: true, lorries: 0.03 },
   tertiary:      { speed: 11,  density: 0.016, rank: 4, bus: true },
   unclassified:  { speed: 9,   density: 0.007, rank: 2 },
   residential:   { speed: 8,   density: 0.007, rank: 2 },
@@ -38,11 +38,11 @@ const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to whe
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
-const TYPES = Object.entries({ hatch: 0.309, estate: 0.12, van: 0.14, bus: 0 }).map(([name, share]) => typeOf(name, share, SPECS[name]));
-// Built in Gothenburg, see cars/specs.js: about four in ten, nearly all of them from this century. A classic is a treat.
-for (const [name, share] of Object.entries({ v60: 0.09, v70: 0.1, v90: 0.06, xc60: 0.09, xc90: 0.045, e740: 0.01, e240: 0.009, s240: 0.006,
-  amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
-const BUS = TYPES[3];
+const TYPES = Object.entries({ hatch: 0.199, estate: 0.08, van: 0.13, bus: 0 }).map(([name, share]) => typeOf(name, share, SPECS[name]));
+// Built or designed in Gothenburg, see cars/specs.js: nearly six in ten, nearly all of them from this century. A classic is a treat.
+for (const [name, share] of Object.entries({ v60: 0.085, v70: 0.085, v90: 0.055, xc60: 0.095, xc90: 0.04, xc40: 0.06, v40: 0.045, ex30: 0.03, liftback: 0.03, suv: 0.01, coupe: 0.01, e740: 0.01, e240: 0.009, s240: 0.006,
+  amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
+const BUS = TYPES[3], LORRY = TYPES.at(-1); // these two keep to the roads marked for them in CLASS
 const PAINT = ['#e9eaea', '#e9eaea', '#24272b', '#24272b', '#6d7278', '#6d7278', '#a9adb1', '#a9adb1', '#2a4468', '#7d1f1f', '#3d4a3c', '#b8a98c'];
 const BUS_PAINT = ['#2f8f83', '#e6e2d6', '#c9862b'];
 
@@ -93,7 +93,7 @@ export default {
       let pick = random() * nearbyWeight, lane = null;
       for (const l of nearby) if ((pick -= l.weight) <= 0) { lane = l; break; }
       if (!lane || lane.internal || lane.length < 12) return;
-      const type = lane.cls.bus && random() < 0.12 ? BUS : pickType(random);
+      const type = lane.cls.bus && random() < 0.12 ? BUS : random() < lane.cls.lorries ? LORRY : pickType(random);
       const s = type.length / 2 + random() * Math.max(0, lane.length - type.length);
       const p = pointOnLane(lane, s, 0);
       const d = Math.hypot(p.x - focus.x, p.z - focus.z);
@@ -136,7 +136,7 @@ export default {
       for (const l of v.route) ahead += l.length;
       while (ahead < 70 && v.route.length < 8) {
         const last = v.route.length ? v.route[v.route.length - 1] : v.lane;
-        const next = chooseNext(last, v.type === BUS, random);
+        const next = chooseNext(last, v.type === BUS ? 'bus' : v.type === LORRY ? 'lorries' : null, random);
         if (!next) break;
         v.route.push(next); ahead += next.length;
       }
@@ -893,7 +893,7 @@ function* markRoundabouts(segs) {
   }
 }
 
-function chooseNext(lane, bus, random) {
+function chooseNext(lane, only, random) {
   let total = 0;
   const w = [];
   for (const o of lane.to.out) {
@@ -902,7 +902,7 @@ function chooseNext(lane, bus, random) {
       const turn = Math.abs(wrap(o.startDir - lane.endDir));
       k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : 0.05);
       if (o.deadEnd) k *= 0.03;
-      if (bus && !o.cls.bus) k *= 0.001;
+      if (only && !o.cls[only]) k *= 0.001;
     }
     w.push(k); total += k;
   }
