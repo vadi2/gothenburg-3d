@@ -644,7 +644,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
 
     vec3 frameC = style == 1 || style == 4 ? vec3(0.8, 0.78, 0.72) : style == 5 || style == 6 ? vec3(0.12) : trim;
-    vec3 sash = style >= 1 && style <= 4 ? fSash(style, base, seed, frameC) : frameC;
+    vec3 white = frameC;
     // On most wooden houses the boards around a window have the colour of the wall. Red houses have white ones.
     if ((style == 1 || style == 4) && fract(seed * 19.9) < 0.65 && base.r < base.g * 2.0) frameC = min(paint * 1.1 + 0.012, vec3(0.85));
     if (banded && !ground && !door && bandNear > 0.0) {
@@ -743,7 +743,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         }
         bars = max(bars, near * (1.0 - fCov(max(rail.x, rail.y), px1)));   // the casement itself
       }
-      inside = mix(inside, sash * 0.9, bars * (1.0 - far));
+      if (bars > 0.0 && far < 1.0) inside = mix(inside, (style >= 1 && style <= 4 ? fSash(style, base, seed, white) : white) * 0.9, bars * (1.0 - far));
       // Glass mirrors and lets light through; unlike paint it hardly brightens where the sun falls on it.
       fSun *= 1.0 - 0.6 * glass * (1.0 - bars) * (1.0 - side) * open * near;
       inside *= 1.0 - 0.45 * smoothstep(half_.y - 0.22, half_.y - 0.05, q.y) * (1.0 - far) * (1.0 - 0.6 * near);
