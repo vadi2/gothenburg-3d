@@ -39,7 +39,7 @@ export function findFootbridges({ segments, boxes, ground, owned, widths }) {
   // Vertices of the local network, and its street and rail pieces by cell.
   const nodes = new Map(), pieces = new Map(), paths = [];
   const id = (p, i) => p[i] * 1e6 + p[i + 1];
-  const node = (p, i) => { const k = id(p, i); let n = nodes.get(k); if (!n) nodes.set(k, (n = { x: p[i] / 10, z: -p[i + 1] / 10, links: [], street: false })); return n; };
+  const node = (p, i) => { const k = id(p, i); let n = nodes.get(k); if (!n) nodes.set(k, (n = { x: p[i] / 10, z: -p[i + 1] / 10, links: [], street: false, tops: null })); return n; };
   for (let i = 0; i < segments.length; i++) {
     const s = segments[i], p = s.p;
     if (s.tu || (s.t !== 'road' && s.t !== 'rail') || s.c === 'unknown' || !near(i)) continue;
@@ -57,7 +57,7 @@ export function findFootbridges({ segments, boxes, ground, owned, widths }) {
     for (let k = 0; k < p.length; k += 2) node(p, k).street = true;
     if (walk(s)) continue; // over water
     for (let k = 2; k < p.length; k += 2) {
-      const e = { ax: p[k - 2] / 10, az: -p[k - 1] / 10, bx: p[k] / 10, bz: -p[k + 1] / 10, s };
+      const e = { ax: p[k - 2] / 10, az: -p[k - 1] / 10, bx: p[k] / 10, bz: -p[k + 1] / 10, s, seen: null };
       for (let x = Math.floor(Math.min(e.ax, e.bx) / CELL); x <= Math.floor(Math.max(e.ax, e.bx) / CELL); x++)
         for (let z = Math.floor(Math.min(e.az, e.bz) / CELL); z <= Math.floor(Math.max(e.az, e.bz) / CELL); z++) {
           const c = x * 10007 + z; let a = pieces.get(c); if (!a) pieces.set(c, (a = [])); a.push(e);
@@ -87,28 +87,31 @@ export function findFootbridges({ segments, boxes, ground, owned, widths }) {
     const { at, cost } = byStreet.get(s), found = [];
     let beside = 0, count = 0, blocked = false;
     for (let i = 1; i < at.length && !blocked; i++) {
-      const a = at[i - 1], b = at[i], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz), seen = new Set();
+      const a = at[i - 1], b = at[i], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz), seen = {};
+      const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), z0 = Math.min(a.z, b.z), z1 = Math.max(a.z, b.z);
       for (let k = 0, n = Math.max(1, Math.ceil(l / 10)); k < n; k++) {
         const x = a.x + (dx * (k + 0.5)) / n, z = a.z + (dz * (k + 0.5)) / n, list = streets(x, z);
         count++;
         // A pavement next to a road viaduct has to wait until that rises as well.
         if (list.some((e) => {
+          if (!e.s.br) return false;
           const ex = e.bx - e.ax, ez = e.bz - e.az, el = Math.hypot(ex, ez) || 1;
-          if (!e.s.br || level(e.s) < level(s) || Math.abs(ex * dx + ez * dz) < 0.9 * el * l) return false;
+          if (level(e.s) < level(s) || Math.abs(ex * dx + ez * dz) < 0.9 * el * l) return false;
           const t = ((x - e.ax) * ex + (z - e.az) * ez) / (el * el);
           return t > -0.1 && t < 1.1 && Math.abs((x - e.ax) * ez - (z - e.az) * ex) / el < 16;
         })) beside++;
-        for (const e of new Set([...list, ...streets(a.x, a.z), ...streets(b.x, b.z)])) {
-          if (seen.has(e) || level(e.s) >= level(s)) continue;
-          seen.add(e);
+        for (const part of [list, streets(a.x, a.z), streets(b.x, b.z)]) for (const e of part) {
+          if (e.seen === seen) continue;
+          e.seen = seen;
+          if (Math.max(e.ax, e.bx) < x0 || Math.min(e.ax, e.bx) > x1 || Math.max(e.az, e.bz) < z0 || Math.min(e.az, e.bz) > z1 || level(e.s) >= level(s)) continue;
           const ex = e.bx - e.ax, ez = e.bz - e.az, det = dx * ez - dz * ex;
           if (!det) continue;
           const t = ((e.ax - a.x) * ez - (e.az - a.z) * ex) / det, u = ((e.ax - a.x) * dz - (e.az - a.z) * dx) / det;
           if (t < 0 || t > 1 || u < 0 || u > 1) continue;
           if (owned.has(e.s) || (e.s.br && level(e.s) > 0)) { blocked = true; continue; } // its own height is not known here
-          const x0 = a.x + dx * t, z0 = a.z + dz * t, sin = Math.abs(det) / (l * Math.hypot(ex, ez));
+          const sin = Math.abs(det) / (l * Math.hypot(ex, ez));
           const w = e.s.t === 'rail' ? 3 : widths[e.s.c] ?? 4;
-          found.push({ s, i, t, y: ground(x0, z0) + CLEAR[e.s.t], half: Math.min(14, (w / 2 + 1.5) / Math.max(0.3, sin)),
+          found.push({ s, i, t, y: ground(a.x + dx * t, a.z + dz * t) + CLEAR[e.s.t], half: Math.min(14, (w / 2 + 1.5) / Math.max(0.3, sin)),
             dist: spread([[a, (l * t) / cost], [b, (l * (1 - t)) / cost]]) });
         }
       }
@@ -124,10 +127,11 @@ export function findFootbridges({ segments, boxes, ground, owned, widths }) {
   if (!tops.length) return { decks: [], free };
 
   // ---------- Heights along every path within reach, and the cuts.
+  for (const c of tops) for (const n of c.dist.keys()) (n.tops ??= []).push(c);
   const out = [];
   for (const { s, at, cost } of paths) {
-    const mine = tops.filter((c) => at.some((n) => c.dist.has(n)));
-    if (!mine.length) continue;
+    if (!at.some((n) => n.tops)) continue;
+    const mine = [...new Set(at.flatMap((n) => n.tops ?? []))];
     const pts = [];
     for (let i = 0; i < at.length; i++) {
       const a = at[i], b = at[i + 1], l = b ? Math.hypot(b.x - a.x, b.z - a.z) : 0, n = b ? Math.max(1, Math.ceil(l / STEP)) : 1;
