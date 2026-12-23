@@ -4,7 +4,6 @@ import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { TYPES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
-import { slice } from './street-index.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -288,8 +287,8 @@ vMirror = reflect(toShop, normal);
       group.add(t.spill);
     }
     const fine = ctx.quality === 'cinematic' ? DETAIL : FINE;
-    let last = performance.now(), held = false;
-    ctx.onUpdate((dt) => {
+    let held = false;
+    ctx.onUpdate(() => {
       if (matching) {
         if (!gateways) { // asked for only now, because landmarks change the list of buildings while loading
           gateways = new Map();
@@ -297,11 +296,8 @@ vMirror = reflect(toShop, normal);
           loadPassages(ctx).then((r) => { gateways = r.byBuilding; }, () => {}).finally(() => { held = false; });
         }
         if (held) return;
-        const now = performance.now(), end = now + Math.min(100, Math.max(6, (now - last) * 0.25)); // a quarter of a slow frame
-        last = now;
         let step;
-        do step = matching.next(); while (!step.done && performance.now() < end);
-        if (step.done) { matching = null; open(step.value); }
+        if (ctx.spare(() => (step = matching.next()).done, 2)) { matching = null; open(step.value); }
         return;
       }
       const c = ctx.camera.position, night = ctx.sky?.night ?? 0, hour = ctx.sky?.time ?? 12;
@@ -321,8 +317,7 @@ vMirror = reflect(toShop, normal);
       }
       if (!job && next) job = build(next);
       if (!job) return;
-      const end = performance.now() + (nd < DETAIL ? slice(dt) : slice(dt) / 2); // no hurry far away
-      while (job && performance.now() < end) if (job.next().done) job = null;
+      if (ctx.spare(() => job.next().done, 2)) job = null;
     });
   },
 };
