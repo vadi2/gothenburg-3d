@@ -5,7 +5,7 @@ import { heightField } from '../core/height-field.js';
 import { Cutter, lowWater } from '../core/low-water.js';
 import { groundSurface } from './terrain.js';
 
-// Streets are built with ctx.heightAt at their corners. Rails lie only 4 cm above the asphalt; a bit
+// Streets come from roads.js as centre lines, and become triangles here. Rails lie only 4 cm above the asphalt; a bit
 // more lift keeps them visible where the two bend differently.
 const STREETS = { roads: { lift: 0 }, paths: { lift: 0 }, rails: { lift: 0.06 } };
 const STREET_TOL = 0.05;  // m a triangle may miss the ground by
@@ -29,8 +29,8 @@ export default {
     ctx.scene.traverse((o) => {
       if (!o.isMesh || o.isInstancedMesh || !o.visible) return;
       const street = STREETS[o.name] || STREETS[o.parent?.name];
-      if (street) jobs.push([o, true, street.lift, STREET_TOL]);
-      else if (o.parent === ctx.scene && o.name !== 'ground' && isFlatLayer(o)) jobs.push([o, false, o.name === 'landuse' ? SHEET.lift : o === ctx.water?.mesh ? 0 : UNDER_WATER, SHEET.tol]);
+      if (street) jobs.push([o, street.lift, STREET_TOL]);
+      else if (o.parent === ctx.scene && o.name !== 'ground' && isFlatLayer(o)) jobs.push([o, o.name === 'landuse' ? SHEET.lift : o === ctx.water?.mesh ? 0 : UNDER_WATER, SHEET.tol]);
     });
     ctx.stats.drapedLayers = jobs.length;
     ctx.stats.drapedTriangles = 0;
@@ -43,12 +43,11 @@ export default {
       ctx.stats.drapedTriangles += arrays.position.length / 9;
     };
     const large = [];
-    for (const [mesh, follows, lift, tol] of jobs) {
-      const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
-      const job = { position: g.attributes.position.array, color: g.attributes.color && floats(g.attributes.color), follows, lawns: mesh.name === 'landuse', lift, tol };
+    for (const [mesh, lift, tol] of jobs) {
+      const job = { ...corners(mesh.geometry), lawns: mesh.name === 'landuse', lift, tol };
       if (mesh.name === 'landuse') job.cut = terrain.water;
-      else if (!street(mesh) && mesh !== ctx.water?.mesh) Object.assign(job, aboveLow(job, terrain.water));
-      if (job.position.length / 9 < SMALL) {
+      else if (!job.ribbons && !street(mesh) && mesh !== ctx.water?.mesh) Object.assign(job, aboveLow(job, terrain.water));
+      if (triangles(job) < SMALL) {
         const made = drape(job, terrain);
         if (mesh === ctx.water?.mesh) lower(made, terrain);
         finish(mesh, made);
@@ -87,11 +86,11 @@ function aboveLow({ position: p, color: c }, water) {
 async function drapeInWorkers(layers, { cols, rows, cell, x0, z0, h, pavedMap }, finish) {
   const grid = { cols, rows, cell, x0, z0, h, pavedMap };
   const share = Array.from({ length: Math.min(WORKERS, layers.length) }, () => ({ size: 0, jobs: [] }));
-  const order = layers.map(({ job }, id) => ({ id, job })).sort((a, b) => b.job.position.length - a.job.position.length);
+  const order = layers.map(({ job }, id) => ({ id, job })).sort((a, b) => triangles(b.job) - triangles(a.job));
   for (const entry of order) {
     const least = share.reduce((a, b) => (b.size < a.size ? b : a));
     least.jobs.push(entry);
-    least.size += entry.job.position.length;
+    least.size += triangles(entry.job);
   }
   const made = [];
   await Promise.all(share.map(({ jobs }) => new Promise((resolve) => {
@@ -114,6 +113,14 @@ async function drapeInWorkers(layers, { cols, rows, cell, x0, z0, h, pavedMap },
     else finish(mesh, drape(job, (field ??= heightField(grid))));
   });
 }
+
+/** What drape() starts from: the lines of a street, or the triangles of anything else. */
+function corners(geometry) {
+  if (geometry.userData.ribbons) return { ribbons: geometry.userData.ribbons };
+  const { position, color } = (geometry.index ? geometry.toNonIndexed() : geometry).attributes;
+  return { position: position.array, color: color && floats(color) };
+}
+const triangles = ({ ribbons, position }) => ribbons?.triangles ?? position.length / 9;
 
 /** An attribute as three plain floats per corner. */
 function floats(attr) {

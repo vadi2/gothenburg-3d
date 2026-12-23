@@ -101,9 +101,9 @@ try {
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000, polling: 200 });
   const r = await page.evaluate(async (names) => {
     const { ctx, errors } = window.__game, streets = new Set(names), list = [];
-    // Furniture and shops are placed after boot, bit by bit: go on until nothing new arrives.
+    // Furniture and shops are placed after boot, bit by bit: go on until nothing new arrives for a while.
     let steps = 0;
-    for (let quiet = 0, seen = 0; quiet < 40 && steps < 6000; steps++) {
+    for (let quiet = 0, seen = 0; quiet < 300 && steps < 6000; steps++) {
       ctx._update(0.05);
       const n = ctx.posts.length + !!ctx.shops + !!ctx.trees;
       if (n !== seen || !ctx.shops || !ctx.trees || !ctx.lampHeads) { seen = n; quiet = 0; } else quiet++;
@@ -117,6 +117,7 @@ try {
       for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const c = ctx.blockedAt(x + a, z + b); if (!c) return null; hit ??= c.kind; }
       return hit;
     };
+    ctx.placing = true; // walls and water only: a tram that happens to pass a shop is not a wall
     const kinds = {};
     for (const { kind, items, onDeck } of ctx.posts) {
       kinds[kind] = (kinds[kind] ?? 0) + items.length;
@@ -134,6 +135,7 @@ try {
       if (up > 1 || up < -0.6) list.push(['shop floating or buried', s.x, s.z, `${up.toFixed(1)} m`]);
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
     }
+    ctx.placing = false;
     // Every street and track is drawn: look straight down on the ground, streets, decks and rails every 5 m along each line.
     const { segments } = await ctx.load('roads'), CELL = 4, cells = new Map(), lookAt = [], id = (a, b) => a * 100003 + b;
     for (const s of segments) {
