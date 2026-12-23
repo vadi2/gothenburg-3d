@@ -36,7 +36,7 @@ function* indexStreets(segments, bridges) {
     if (++count % 2000 === 0) yield;
     // A deck has its own markings and railings; where a "bridge" lies on the ground, it is a street or track like any other.
     const deck = bridges?.owns(s);
-    if (s.tu || (!deck && (s.br || (s.lv && s.t === 'rail')))) continue;
+    if (s.tu || (!deck && (s.t === 'rail' ? s.lv < 0 : s.br))) continue; // a track of level 1 without a deck runs on the ground
     const setts = s.t === 'road' ? settStreet(s) : null;
     let kind;
     if (s.t === 'rail') kind = RAIL;
@@ -49,7 +49,10 @@ function* indexStreets(segments, bridges) {
     const hasKerb = kind === MAJOR && (KERBED.has(s.c) || setts);
     const lines = linesOf(s), ramp = isRamp(s), lanes = isHighway(s) ? highwayLanes(s) : null;
     // A road in a cutting (tunnel-mouths.js) only keeps other things away.
-    for (const xz of deck && !s.sunk ? bridges.onGround(s) : [flatToXZArray(s.p)]) {
+    const runs = deck && !s.sunk ? bridges.onGround(s) : [flatToXZArray(s.p)], ground = runs.length;
+    if (deck && !s.sunk && kind === RAIL) runs.push(...bridges.lowRuns(s)); // on a bank: it too only keeps other things away
+    for (let k = 0; k < runs.length; k++) {
+      const xz = runs[k];
       let from = 0; // distance along the whole street, so that dashes run on across bends
       for (let i = 0; i + 3 < xz.length; i += 2) {
         const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
@@ -64,7 +67,7 @@ function* indexStreets(segments, bridges) {
           continue;
         }
         grid.insert(p, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
-        if (s.sunk) continue;
+        if (s.sunk || k >= ground) continue;
         if (hasKerb) kerbed.push(p);
         if (kind === MAJOR) worn.push(p);
         if (kind === RAIL) tracks.push(p);

@@ -64,6 +64,15 @@ Seen [majorna], PDF pages 58 to 65; compared at 14:00 in Standard on c88141e. Th
 
 **Order by effect:** forest, slabs in yellow brick with copper, Pennygången's bands, church and tower, heating plant with chimney.
 
+## Kvillebäcken, new blocks north of the river
+From one air photo of 2015 [kvillebacken], taken from the west over x -1310 to -1060, z -1825 to -1530. It was not finished then: two plots were still building sites.
+- *Real*: blocks of about 2010 to 2015 round planted courts. **Flat roofs**, dark grey `#4e5a64` or brown-green sedum `#61594b`, with small plant rooms. Walls white and pale grey, some dark
+  red or black, top floors set back, balconies in rows. Towers of about 10 to 14 floors (a, counted from windows) along the creek. A long glass office with a sedum roof along the railway ("Glaciären" in the data, -1190,-1531).
+  To the south stand old factories in red brick, one with a saw-tooth or stepped gable row.
+- *Game* (-1480,-1660 from 150 m up facing yaw 82; -1262,-1520 facing yaw 10): flats of the 1940s, **red pitched tile roofs** and plaster walls; the towers are speckled glass offices.
+- *In the data*: 42 houses in that square, **25 with a guessed height**, so none of those is above 17.5 m. The highest known is 32 m (-1073,-1585).
+- Suggested (a): inside this square flat roofs for everything of class `apartments`, sedum on a third, white and pale grey walls.
+
 ## Sävenäs waste plant
 A **tall, slim, pale chimney** with a pale block of boxes at its foot and three short dark pipes beside it, seen over trees from kilometres away. Its place in the game's
 data was not found, and it may lie outside the map.

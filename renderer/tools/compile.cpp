@@ -99,7 +99,20 @@ int main(int argc, char** argv) {
   // "flood x z up  x z up  r g b half-angle": a floodlight, metres above the ground, aimed at a point; r g b is its power.
   struct Extra { std::string what; int who, pose; float x, z, turn; V3 tint; float speed; }; std::vector<Extra> extras; std::vector<std::array<float, 3>> clear; auto cleared = [&](float x, float z) { for (auto& c : clear) if (std::hypot(x - c[0], z - c[1]) < c[2]) return true; return false; };
   std::vector<std::array<V3, 2>> strings; float loop[6] = {};
-  if (opt.count("extras")) { std::ifstream f(opt["extras"]); std::string l; while (std::getline(f, l)) { std::istringstream in(l); std::string w; if (!(in >> w) || w[0] == '#') continue; Extra e{}; if (w == "clear") { std::array<float, 3> c{}; in >> c[0] >> c[1] >> c[2]; clear.push_back(c); continue; } if (w == "flood") { float q[10]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } V3 a{q[0], height(q[0], q[1]) + q[2], q[1]}, b{q[3], height(q[3], q[4]) + q[5], q[4]}, n = norm(b - a); const float r = .15f, k = 1 / (3.1416f * r * r); s.lights.push_back({{a.x, a.y, a.z}, r, {q[6] * k, q[7] * k, q[8] * k}, cosf(q[9] * 3.14159f / 180), {n.x, n.y, n.z}}); continue; } if (w == "loop") { for (float& x : loop) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } continue; } if (w == "garland") { float q[5]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } const float y = height((q[0] + q[2]) / 2, (q[1] + q[3]) / 2) + q[4]; strings.push_back({V3{q[0], y, q[1]}, V3{q[2], y, q[3]}}); continue; } if (w == "person") in >> e.who >> e.x >> e.z >> e.turn >> e.pose; else in >> e.what >> e.x >> e.z >> e.turn >> e.tint.x >> e.tint.y >> e.tint.z; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } if (!(in >> e.speed)) e.speed = 0; e.turn *= 3.14159265f / 180; extras.push_back(e); } }
+  // A tram of the game with all its parts: three carriages of 10 m, `x, z` the middle of the first; so many of its seats (0..1) are taken.
+  std::vector<Extra> signs;
+  struct Rider { V3 at; int who; bool sits; float turn, way, speed; }; std::vector<Rider> riders;
+  auto wholeTram = [&](float x, float z, float turn, float speed, float taken) {
+    for (int k = 0; k < 3; k++) { const float cx = x - sinf(turn) * 10 * float(k), cz = z - cosf(turn) * 10 * float(k), ground = height(cx, cz);
+      for (const char* part : {"trams-", "tram-detail-", "tram-glass-", "tram-interior-"}) extras.push_back({part + std::to_string(k), 0, 0, cx, cz, turn, {1, 1, 1}, speed});
+      uint32_t dice = uint32_t(k) * 7919 + uint32_t(std::fabs(x) * 10); auto roll = [&] { dice = dice * 1664525u + 1013904223u; return float(dice >> 16) / 65536; }; int last = 0;
+      auto rider = [&](float rx, float rz, float ry, bool sits) { if (k == 2) { rx = -rx; rz = -rz; ry += 3.14159265f; } int who = int(roll() * 14); if (who == last) who = (who + 5) % 14; last = who; const float c = cosf(turn), q = sinf(turn); riders.push_back({{cx + rx * c + rz * q, ground + .76f, cz - rx * q + rz * c}, who, sits, turn + ry, turn, speed}); };
+      // As in inside() of src/features/tram-model.js: rows of two, but none before the doors.
+      const float d0 = k == 1 ? -2.4f : -2.6f, d1 = k == 1 ? 2.4f : 1.4f; const float doors = k == 2 ? 1.f : -1.f;
+      for (float side : {-1.f, 1.f}) for (float rz = k == 1 ? -4.1f : -4.2f; rz <= (k == 1 ? 4.2f : 2.6f); rz += .82f) { if (side == doors && (std::fabs(d0 - rz) < 1.1f || std::fabs(d1 - rz) < 1.1f)) continue; for (float sx : {.99f, .52f}) if (roll() < taken * (sx > .9f ? 1.25f : .7f)) rider(side * sx, rz - .04f, 0, true); }
+      for (float dz : {d0, d1}) for (int n = 0; n < 2; n++) if (roll() < taken * 1.3f) rider(doors * (.1f + .65f * float(n)), dz + (n ? .3f : -.35f), doors * (n ? 1.f : 1.9f) + roll() * .6f, false);
+      if (!k) { rider(0, 3.68f, 0, true); signs.push_back({"", 0, 0, cx, cz, turn, {}, speed}); } } };
+  if (opt.count("extras")) { std::ifstream f(opt["extras"]); std::string l; while (std::getline(f, l)) { std::istringstream in(l); std::string w; if (!(in >> w) || w[0] == '#') continue; Extra e{}; if (w == "clear") { std::array<float, 3> c{}; in >> c[0] >> c[1] >> c[2]; clear.push_back(c); continue; } if (w == "flood") { float q[10]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } V3 a{q[0], height(q[0], q[1]) + q[2], q[1]}, b{q[3], height(q[3], q[4]) + q[5], q[4]}, n = norm(b - a); const float r = .15f, k = 1 / (3.1416f * r * r); s.lights.push_back({{a.x, a.y, a.z}, r, {q[6] * k, q[7] * k, q[8] * k}, cosf(q[9] * 3.14159f / 180), {n.x, n.y, n.z}}); continue; } if (w == "loop") { for (float& x : loop) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } continue; } if (w == "garland") { float q[5]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } const float y = height((q[0] + q[2]) / 2, (q[1] + q[3]) / 2) + q[4]; strings.push_back({V3{q[0], y, q[1]}, V3{q[2], y, q[3]}}); continue; } if (w == "tram") { float q[5]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } wholeTram(q[0], q[1], q[2] * 3.14159265f / 180, q[3], q[4]); continue; } if (w == "person") in >> e.who >> e.x >> e.z >> e.turn >> e.pose; else in >> e.what >> e.x >> e.z >> e.turn >> e.tint.x >> e.tint.y >> e.tint.z; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } if (!(in >> e.speed)) e.speed = 0; e.turn *= 3.14159265f / 180; extras.push_back(e); } }
 
   // For films, --moving <seconds>: cars with a speed drive and everybody walking near the camera walks on, that long.
   const float MOVING = opt.count("moving") ? strtof(opt["moving"].c_str(), nullptr) : 0;
@@ -267,6 +280,11 @@ int main(int argc, char** argv) {
       if (k > .5f) { pane(o, q, t, mats("window", {.rough = .02f, .kind = M_WINDOW})); return; }
       if (k > .01f) { plain(o, q, tint, t, mats("lamp glass", {.rough = .2f, .emit = {6 * lit, 4.2f * lit, 2.4f * lit}, .kind = M_EMIT})); return; }
       V3 n = nor(I[t * 3]);
+      if (k < -3) { // photographed: -3 - (place in PHOTOS of src/features/landmarks-river.js) - roughness
+        struct Skin { const char *name, *layer; float scale, bump; }; static const Skin skins[] = {{"yellow brick", "brick_b", 1.1f, 1}, {"red brick", "brick", 1.1f, 1}, {"rough plaster", "plaster_old", 2.6f, 1}, {"smooth plaster", "plaster", 2.2f, .7f}, {"cast stone", "concrete", 3.f, .7f},
+          {"wood panel", "planks", 1.6f, 1}, {"granite blocks", "granite", 2.2f, 1}, {"granite slabs", "slabs", 2.2f, .7f}, {"roof tiles", "rooftile", 2.2f, 1}, {"setts", "setts", 2.2f, 1}, {"rock", "granite", 4.f, 1}};
+        const Skin& c = skins[std::clamp(int(-k) - 3, 0, 10)]; const float rough = std::clamp(-k - std::floor(-k), .3f, 1.f);
+        plain(o, q, tint, t, mats("river " + std::string(c.name) + " " + std::to_string(int(rough * 10)), {.rough = rough, .layer = mats.layer(c.layer), .scale = c.scale, .bump = c.bump, .flags = F_WET})); return; }
       if (k < -1) plain(o, q, tint, t, mats("bare metal " + std::to_string(int(-1 - k * 10)), {.rough = std::max(.15f, -1 - k), .metal = 1}));
       else if (k < 0) { V3 c = col(I[t * 3]); bool wood = c.x > c.z * 1.6f && c.x > .12f;
         if (wood && n.y > .7f) plain(o, q, tint, t, mats("deck", {.rough = .6f, .layer = mats.layer("deck"), .scale = 1.4f, .flags = F_WET}));
@@ -318,19 +336,24 @@ int main(int argc, char** argv) {
         else if (has("bridge-lines")) mt = mats("road paint", {.color = {.8f, .8f, .8f}, .rough = .6f, .flags = F_WET});
         else if (has("bridge-bars") || has("posts") || has("bollards")) mt = mats("painted metal", {.rough = .42f, .flags = F_WET});
         else if (has("bridges")) mt = mats("bridge concrete", {.rough = .82f, .layer = mats.layer("concrete"), .scale = 3.f});
+        else if (path.compare(0, 13, "tram-interior") == 0) mt = mats("tram inside", {.rough = .5f});
         else if (name == "vehicle-window" || has("glass") || mat["transparent"].get<bool>()) mt = mats("clear glass", {.color = {.5f, .6f, .6f}, .rough = .02f, .kind = M_GLASS});
         else if (path.compare(0, 7, "traffic") == 0 || path.compare(0, 4, "tram") == 0) mt = mats("car paint", {.rough = .45f, .kind = M_PAINT});
         else if (name == "stone rim") mt = mats("granite kerb", {.rough = .7f, .layer = mats.layer("concrete"), .scale = 1.5f, .flags = F_WET});
         else mt = mats("painted metal", {.rough = .42f, .flags = F_WET});
-        std::vector<float> part = at.contains("part") ? d.floats(at["part"]) : std::vector<float>(), glow = at.contains("glow") && path.compare(0, 4, "tram") == 0 ? d.floats(at["glow"]) : std::vector<float>();
-        put = [&, mt, use, part, glow](Geo& o, const Mat4& q, V3 tint, size_t t) {
-          uint32_t v = I[t * 3]; uint16_t m2 = mt; V3 white{1, 1, 1};
+        const bool tram = path.compare(0, 6, "trams-") == 0 || path.compare(0, 9, "old-trams") == 0 || path.compare(0, 12, "tram-detail-") == 0 || path.compare(0, 14, "tram-interior-") == 0, whole = tram && !moreM.empty() && clear.empty() == false && path.compare(0, 4, "tram") == 0;
+        std::vector<float> distant = whole && at.contains("far") ? d.floats(at["far"]) : std::vector<float>(); // panes for trams far away; those of `tram` in the extras have real glass
+        std::vector<float> part = at.contains("part") ? d.floats(at["part"]) : std::vector<float>(), glow = at.contains("glow") && tram ? d.floats(at["glow"]) : std::vector<float>();
+        put = [&, mt, use, part, glow, distant](Geo& o, const Mat4& q, V3 tint, size_t t) {
+          uint32_t v = I[t * 3]; uint16_t m2 = mt; V3 white{1, 1, 1}; if (!distant.empty() && distant[v] > .5f) return;
           if (!part.empty()) { // PART in src/traffic/models.js
             int k = int(part[v] + .5f); if (k != 1) tint = white;
             if (k == 6) { plain(o, q, tint, t, mats("headlight", {.emit = {800, 760, 690}, .kind = M_EMIT, .extra = -1}), &white); return; }
             if (k == 2) { plain(o, q, tint, t, mats("tail light", {.emit = {9, .32f, .12f}, .kind = M_EMIT}), &white); return; }
             if (k == 0 || k == 3 || k == 8 || k >= 10) m2 = mats("car fittings", {.rough = .6f}); }
           if (!glow.empty() && glow[v] > .005f) {
+            if (glow[v] > 1.5f && path.compare(0, 13, "tram-interior") == 0) { plain(o, q, tint, t, mats("tram ceiling lamp", {.emit = {22, 18.5f, 13.8f}, .kind = M_EMIT, .extra = -1}), &white); return; }
+            if (glow[v] > 1.5f && !distant.empty() && col(v).z > .6f && std::fabs(P[v * 3]) > .85f && P[v * 3 + 1] > 1.05f && P[v * 3 + 1] < 1.35f) { plain(o, q, tint, t, mats("headlight", {.emit = {800, 760, 690}, .kind = M_EMIT, .extra = -1}), &white); return; }
             if (glow[v] > 1.5f) { V3 c = col(v) * 40.f; plain(o, q, tint, t, mats("tram lamp " + std::to_string(pack8(col(v)) & 0xffffff), {.emit = {c.x, c.y, c.z}, .kind = M_EMIT}), &white); return; }
             m2 = mats("tram window", {.color = {.03f, .035f, .035f}, .rough = .04f, .emit = {1.5f, 1.25f, .9f}, .kind = M_PAINT}); plain(o, q, tint, t, m2, &white); return; }
           plain(o, q, tint, t, m2, use); };
@@ -338,6 +361,11 @@ int main(int argc, char** argv) {
           Mat4 q; memcpy(q.m, M + k * 16, 64); const size_t firstLight = s.lights.size(); for (float side : {-1.f, 1.f}) { V3 c{0, 0, 0}; float n = 0; for (uint32_t v = 0; v < part.size(); v++) if (int(part[v] + .5f) == 6 && P[v * 3] * side > 0) { c = c + pos(v); n += 1; } if (!n) continue;
             V3 a = q.point(c * (1 / n) + V3{0, 0, .12f}), f = norm(q.dir({side * .02f, -.045f, 1})); if (away(a) > MID) continue; s.lights.push_back({{a.x, a.y, a.z}, .07f, {5600, 5100, 4350}, .80f, {f.x, f.y, f.z}, .22f}); } if (driven.count(k)) { Actor& a = s.actors[driven[k] - 1]; a.firstLight = uint32_t(firstLight); a.lightCount = uint32_t(s.lights.size() - firstLight); } }
       }
+      if (path.compare(0, 14, "tram-interior-") == 0 || path == "trams-0") for (size_t k = 0; k < count; k++) { // the ceiling lamps light the saloon and the street beside it, the headlights the rails
+        Mat4 q; memcpy(q.m, M + k * 16, 64); const size_t first = s.lights.size(); if (path == "trams-0" ? moreM.empty() : false) continue;
+        if (path == "trams-0") for (float side : {-1.f, 1.f}) { V3 a = q.point({side * .95f, 1.13f, 5.06f}), f = norm(q.dir({side * .02f, -.05f, 1})); s.lights.push_back({{a.x, a.y, a.z}, .07f, {5600, 5100, 4350}, .80f, {f.x, f.y, f.z}, .22f}); }
+        else for (float z : {-3.4f, -.4f, 2.4f}) for (float x : {-.5f, .5f}) { V3 a = q.point({x, 2.6f, z}), f = norm(q.dir({0, -1, 0})); s.lights.push_back({{a.x, a.y, a.z}, .09f, {380, 318, 236}, 0, {f.x, f.y, f.z}}); }
+        if (driven.count(k)) { Actor& a = s.actors[driven[k] - 1]; a.firstLight = uint32_t(first); a.lightCount = uint32_t(s.lights.size() - first); } }
       // Few or small: into the one big mesh. Many: instances.
       if ((count > 1 && tris * count > 3000) || !driven.empty()) {
         Geo o; Mat4 id{{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}}; model = true; for (size_t t = 0; t < tris; t++) put(o, id, {1, 1, 1}, t); model = false;
@@ -365,10 +393,20 @@ int main(int argc, char** argv) {
     for (auto& l : leaves) lay(l, 0); }
   tally("");
   for (size_t i = 0; i < strings.size(); i++) garland(world, mats, s, strings[i][0], strings[i][1], uint32_t(i) + 7);
+  for (auto& e : signs) { // the line and where it goes, in amber lamps: before the driver and above the first window on each side
+    static const std::map<char, std::array<const char*, 7>> font = {{'5', {"#####", "#....", "####.", "....#", "....#", "#...#", ".###."}}, {'T', {"#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."}}, {'O', {".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."}}, {'R', {"####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"}}, {'P', {"####.", "#...#", "#...#", "####.", "#....", "#....", "#...."}}};
+    const std::string text = "5  TORP"; Geo o; const uint16_t lamp = mats("sign lamp", {.emit = {9, 3.6f, .35f}, .kind = M_EMIT, .extra = -1}); const float c = .0205f, r = .0068f, wide = c * float(text.size() * 6 - 1);
+    for (size_t n = 0; n < text.size(); n++) { auto f = font.find(text[n]); if (f == font.end()) continue; for (int row = 0; row < 7; row++) for (int col = 0; col < 5; col++) if (f->second[size_t(row)][col] == '#') for (int side = 0; side < 3; side++) {
+      const float u = c * float(n * 6 + size_t(col)) - wide / 2, v = c * (3.f - float(row)); V3 x{1, 0, 0}, y{0, 1, 0}, at;
+      if (!side) { y = {0, .9238f, -.3829f}; at = V3{0, 2.69f, 4.318f - .083f * u * u} + x * u + y * v; } else { const float s = side == 1 ? 1.f : -1.f; x = {0, 0, -s}; at = V3{s * 1.336f, 2.85f, 2.9f} + x * u + y * v; }
+      o.quad(at - x * r - y * r, at + x * r - y * r, at + x * r + y * r, at - x * r + y * r, {1, 1, 1}, lamp); } }
+    Instance i{}; const float h = cosf(e.turn), q = sinf(e.turn), a = height(e.x + q * 1.5f, e.z + h * 1.5f), b = height(e.x - q * 1.5f, e.z - h * 1.5f), sl = (a - b) / 3, k = 1 / std::sqrt(1 + sl * sl); // stands like the carriage, see `extras` above
+    const float m[12] = {h, -q * sl * k, q * k, e.x, 0, k, sl * k, (a + b) / 2, -q, -h * sl * k, h * k, e.z}; memcpy(i.m, m, sizeof m); i.tint = 0xffffffff; if (MOVING > 0 && e.speed > 0) i.pad = actor(e.x, e.z, e.turn, 1, e.speed); report["tram signs"] += o.tris(); many.push_back({std::move(o), {i}}); }
   // People, where the game has them, and those a file of extras puts before the camera: "person x z heading pose" (pose 0-2 walk, 3 stands).
   People folk; if (opt.count("people") && folk.open(opt["people"])) {
     std::map<int, std::vector<Instance>> in; std::vector<V3> taken; const float CROWD = opt.count("crowd") ? strtof(opt["crowd"].c_str(), nullptr) : 170;
     auto add = [&](int who, int pose, V3 p, float h, float size) { Instance x{}; float c = cosf(h) * size, q = sinf(h) * size; float m[12] = {c, 0, q, p.x, 0, size, 0, p.y, -q, 0, c, p.z}; memcpy(x.m, m, sizeof m); x.tint = 0xffffffff; x.seed = uint32_t(taken.size()); in[who * 8 + pose].push_back(x); taken.push_back(p); };
+    for (auto& r : riders) { add(r.who, r.sits ? 4 : 3, r.at, r.turn, 1); if (MOVING > 0 && r.speed > 0) { in[r.who * 8 + (r.sits ? 4 : 3)].back().pad = actor(r.at.x, r.at.z, r.way, 1, r.speed); s.actors.back().start = r.turn - r.way; for (float& y : s.actors.back().y) y += .76f; } }
     for (auto& e : extras) if (e.what.empty()) add(e.who % folk.count(), std::clamp(e.pose, 0, 3), {e.x, height(e.x, e.z), e.z}, e.turn, 1);
     for (auto& m : d.j["meshes"]) { std::string path = m["path"]; if (path.compare(0, 7, "people-") || !m.contains("instanced") || !m["instanced"].contains("aAnim")) continue; const float *M = d.raw(m["matrices"]), *A = d.raw(m["instanced"]["aAnim"]["at"]);
       for (size_t k = 0; k < m["count"].get<size_t>(); k++) { const float* q = M + k * 16; float tall = q[5]; int pose = int(A[k * 4 + 2]); V3 p{q[12], height(q[12], q[14]), q[14]}; if (std::fabs(p.y - q[13]) > .6f) p.y = q[13]; if (tall < .85f || pose >= 3 || away(p) > CROWD || cleared(p.x, p.z)) continue; bool near = false; for (auto& t : taken) near |= std::hypot(t.x - p.x, t.z - p.z) < .45f; if (near) continue;
@@ -380,7 +418,7 @@ int main(int argc, char** argv) {
       list.clear(); }
     if (LIVING) { for (auto& [key, list] : in) if (key % 8 < 3) { for (auto& x : list) walks.push_back({key / 8, key % 8, x}); list.clear(); }
       std::sort(walks.begin(), walks.end(), [&](const Walk& a, const Walk& b) { return away({a.x.m[3], 0, a.x.m[11]}) < away({b.x.m[3], 0, b.x.m[11]}); }); }
-    for (auto& [key, list] : in) if (!list.empty()) { Geo o = folk.pose(key / 8, key % 8, mats); report["people"] += o.tris(); many.push_back({std::move(o), std::move(list)}); }
+    for (auto& [key, list] : in) if (!list.empty()) { Geo o = folk.pose(key / 8, key % 8 == 4 ? 20 : key % 8, mats); report["people"] += o.tris(); many.push_back({std::move(o), std::move(list)}); }
     printf("%zu people\n", taken.size());
   }
   // Trees: a few grown models per species, turned and scaled so that no two look alike.
@@ -424,7 +462,7 @@ int main(int argc, char** argv) {
         uint32_t first = uint32_t(s.morph.size()); Geo g; for (uint32_t k = 0; k < STEPS; k++) { g = folk.pose(w.who, 4 + int(k * 16 / STEPS), mats); for (auto& v : g.verts) { Moment q{{}, v.n}; for (int c = 0; c < 3; c++) q.p[c] = std::round(v.p[c] * 8192) / 8192; s.morph.push_back(q); } } for (auto& v : g.verts) { v.p[0] = v.p[1] = v.p[2] = 0; v.n = 0; } made[w.who] = {first, std::move(g)}; }
       auto& [first, g] = made[w.who]; Actor& a = w.a; const json& c = folk.j[size_t(w.who)]["cycle"]; a.phases = STEPS; a.vertCount = uint32_t(g.verts.size()); a.firstMorph = first; a.metres = c["metres"].get<float>() * a.size; a.speed = a.metres / c["seconds"].get<float>(); a.start = float(w.x.seed * 0x9E3779B1u >> 8 & 0xffff) / 65536;
       for (int k = 0; k < 64; k++) { float o[3]; a.at(a.round() * float(k) / 63 - a.back, o); a.y[k] = height(o[0], o[1]); } s.actors.push_back(a); w.x.pad = uint32_t(s.actors.size()); report["people"] += g.tris(); many.push_back({g, {w.x}}); }
-    for (auto& [key, list] : rest) { Geo o = folk.pose(key / 8, key % 8, mats); report["people"] += o.tris(); many.push_back({std::move(o), std::move(list)}); }
+    for (auto& [key, list] : rest) { Geo o = folk.pose(key / 8, key % 8 == 4 ? 20 : key % 8, mats); report["people"] += o.tris(); many.push_back({std::move(o), std::move(list)}); }
     float all = 0; for (auto& a : s.actors) all += a.back + a.ahead; printf("%zu of %zu people walk, %.1f m each on average, found in %.1f s\n", going, walks.size(), all / float(std::max<size_t>(1, going)), std::chrono::duration<double>(std::chrono::steady_clock::now() - t1).count());
   }
 
