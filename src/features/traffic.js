@@ -272,7 +272,7 @@ export default {
         if (dx * dx + dz * dz < 2500 && Math.abs(p.y - v.y) < 3) { // not above or below it
           const sh = Math.sin(v.heading), ch = Math.cos(v.heading);
           const f = dx * sh + dz * ch - v.type.length / 2, side = dz * sh - dx * ch; // side > 0: on our right
-          const clear = v.type.width / 2 + 0.55;
+          const clear = v.type.width / 2 + (v.dodge ? 0.8 : 0.55); // going around it: a little more
           if (f > -0.8 && Math.abs(side) < clear) {
             forBike = true;
             v.bikeWait = v.speed < 0.7 && Math.abs(ctx.player.speed) < 0.5 ? v.bikeWait + dt : 0;
