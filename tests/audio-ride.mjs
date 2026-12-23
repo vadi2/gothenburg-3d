@@ -100,6 +100,21 @@ try {
   });
   check(crash.bump > 0 && crash.bump < 6 && crash.scrape > 0, 'hitting and scraping a wall', JSON.stringify(crash));
 
+  const angled = await page.evaluate(async () => { // into a wall at 45 degrees, in even steps, from slightly different distances
+    const { ctx, player } = __game, a = ctx.audio, x = player.position.x, z = player.position.z, real = ctx.blockedAt, thuds = [];
+    for (let k = 0; k < 8; k++) {
+      const wall = z + 9 + k * 0.04, before = a.played.bumps;
+      ctx.blockedAt = (px, pz) => (pz > wall ? { kind: 'building' } : null);
+      player.spawn(x, z, 0.8); player.autopilot = { throttle: 1 };
+      for (let i = 0, touched = 0; i < 600 && touched < 20; i++) { ctx._update(1 / 60); if (player.wall) touched++; }
+      thuds.push(a.played.bumps - before);
+      player.spawn(x, z, Math.PI); player.autopilot = { throttle: 0 };
+      await new Promise((r) => setTimeout(r, 450)); // thuds closer together than 0.4 s are left out
+    }
+    ctx.blockedAt = real; return thuds;
+  });
+  check(angled.every((n) => n === 1), 'riding into a wall at an angle always makes one thud', angled.join(' '));
+
   const square = await ride(page, 0, 0, still, 1800);
   const park = await ride(page, -1650, 2700, still, 1800); // Slottsskogen
   check(park.state.green > square.state.green && park.state.hum < square.state.hum, 'the park is greener and quieter than the square', JSON.stringify([square.state, park.state]));
