@@ -4,6 +4,7 @@
 // Nothing here is visible from high up, so nothing is built at load time:
 //  - kerbs, pavements and painted markings are merged per TILE and built lazily around the camera;
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { streetIndex, along, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
@@ -14,6 +15,7 @@ import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
 import { offPath } from './furniture.js';
 import { elbowRoom } from './elbow-room.js';
+import { cadParts } from './cad-parts.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
 import { inInnerCity } from '../core/street-stone.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
@@ -39,6 +41,7 @@ export default {
     ctx.scene.add(group);
     // Asked for here and not in setup(), which may run after the photos have been loaded. Covers street-wear.js too.
     const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs']);
+    cadParts(ctx); // its photos too
 
     let tiles = null, props = null;
     const state = (ctx.streetDetails = { done: false }); // tram-platforms.js waits for this
@@ -599,9 +602,31 @@ function* createProps(ctx, group, streets, crossings, points) {
   }
   kind(stopPoleGeo(THREE), lambert, stops, { near: fine.stopPoleFine });
   yield;
-  kind(shelterGeo(THREE), shelterFar, shelters, { near: fine.shelterFine, nearMat: shelterPaint });
+  const cad = cadParts(ctx), shelterCad = cad.cover(steel(SHELTER));
+  const farShelter = kind(shelterGeo(THREE), shelterFar, shelters, { near: fine.shelterFine, nearMat: shelterPaint }), nearShelter = kinds.at(-2);
   yield;
-  kind(shelterGlassGeo(THREE), glass, shelters, { shadow: false });
+  const shelterGlass = kind(shelterGlassGeo(THREE), glass, shelters, { shadow: false });
+  // The shelter designed in CAD takes over once it is there.
+  if (farShelter) ctx.later('shelter', async ({ model, add }) => {
+    const file = await model('models/shelter.glb'), near = cad.read(file, ctx.quality === 'cinematic' ? 0 : 1, 2.5), far = cad.read(file, 2, 2.5);
+    const swap = async (k, geo, mat) => {
+      const old = k.mesh, m = new THREE.InstancedMesh(geo, mat, old.instanceMatrix.count);
+      m.castShadow = old.castShadow;
+      m.frustumCulled = false;
+      m.count = 0;
+      m.visible = old.visible;
+      await add(m, all);
+      k.mesh = m;
+      all.remove(old); old.geometry.dispose(); old.dispose();
+    };
+    const print = fine.shelterPrint(THREE);
+    print.setAttribute('aPart', new THREE.BufferAttribute(new Float32Array(print.attributes.position.array.length), 3));
+    await swap(nearShelter, mergeGeometries([near.solid, print]), shelterCad);
+    await swap(farShelter, far.solid, shelterFar);
+    await swap(shelterGlass, near.glass, glass);
+    await swap(light, mergeGeometries([fine.shelterLight(THREE), fine.shelterPoster(THREE, 0.004, 0.3).deleteAttribute('normal')]), lightMat); // its light box shines
+    lx = Infinity; // draw them now
+  }, { standard: true });
   const lightMat = clearLens(new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }), SHELTER);
   const light = kind(fine.shelterLight(THREE), lightMat, shelters, { shadow: false });
   if (light) ctx.sky?.onChange((sky) => { lightMat.color.setScalar(sky.night); light.mesh.visible = sky.night > 0.02; });
