@@ -53,11 +53,12 @@ export function karlatornet(s, ring) {
           if (r1 < v.t1 - 0.01) s.quad(P(r1, 0, y0), P(r1, DEPTH, y0), P(r1, DEPTH, Y), P(r1, 0, Y), WALL);
           s.quad(P(r0, DEPTH, y0), P(r1, DEPTH, y0), P(r1, 0, y0), P(r0, 0, y0), SLAB); s.quad(P(r0, 0, Y), P(r1, 0, Y), P(r1, DEPTH, Y), P(r0, DEPTH, Y), SLAB);
         }
-        if (g1 - g0 > 0.02) for (let f = 0; f < floors; f++) {
-          const h = (y1 - y0) / floors, y = y0 + f * h;
-          s.quad(P(g0, DEPTH, y), P(g1, DEPTH, y), P(g1, DEPTH, y + 0.14), P(g0, DEPTH, y + 0.14), FRAME);
-          s.quad(P(g0, DEPTH, y + h - 0.3), P(g1, DEPTH, y + h - 0.3), P(g1, DEPTH, y + h), P(g0, DEPTH, y + h), FRAME);
-          if (g1 - g0 > 0.3) s.quad(P(g0, DEPTH, y + 0.14), P(g1, DEPTH, y + 0.14), P(g1, DEPTH, y + h - 0.3), P(g0, DEPTH, y + h - 0.3), pane);
+        if (g1 - g0 < 0.02) continue;
+        // One dark strip per bay; the panes stand just in front of it, so that floors and frames show between them.
+        s.quad(P(g0, DEPTH, y0), P(g1, DEPTH, y0), P(g1, DEPTH, y1), P(g0, DEPTH, y1), FRAME);
+        if (g1 - g0 > 0.3) for (let f = 0; f < floors; f++) {
+          const h = (y1 - y0) / floors, y = y0 + f * h, d = DEPTH - 0.08;
+          s.quad(P(g0, d, y + 0.14), P(g1, d, y + 0.14), P(g1, d, y + h - 0.3), P(g0, d, y + h - 0.3), pane);
         }
       }
       if (gap) s.quad(P(v.t0, DEPTH, y1 - gap), P(v.t1, DEPTH, y1 - gap), P(v.t1, DEPTH, y1), P(v.t0, DEPTH, y1), FRAME);
