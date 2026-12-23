@@ -79,6 +79,7 @@ function* build(ctx) {
 
   const group = new THREE.Group(), material = paving(THREE);
   group.name = 'tram-platforms';
+  const platforms = []; // for those who wait there (people.js): points along the kerb, rx, rz = away from the track
   let count = 0, tris = 0;
   for (const { e, s } of stops) {
     const shift = (e.shift ||= keepRight(e, net.grid)), rows = [];
@@ -113,11 +114,13 @@ function* build(ctx) {
     mesh.matrixAutoUpdate = false;
     mesh.userData.maxDist = REACH;
     group.add(mesh);
+    platforms.push({ w: best.w, kerb: best.rows.map((q) => ({ x: q.x + q.rx * q.face, z: q.z + q.rz * q.face, rx: q.rx, rz: q.rz })) });
     count++;
     tris += mesh.geometry.index.count / 3;
     yield;
   }
   ctx.scene.add(group);
+  ctx.platforms = platforms;
   ctx.platformAt = platformAt; // others take its presence as a sign that all platforms are there
   ctx.stats.tramPlatforms = { count, triangles: tris };
 }
