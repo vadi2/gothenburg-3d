@@ -64,7 +64,6 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
   streets without a pavement: check which ones are really wrong.
 
 **T16 (street details)**
-- (-1269,-2243), (-2845,-1206): at junctions the kerbs run on into the carriageway, or cross each other.
 - (21,-455): a kerb goes right across the pavement like a step.
 
 **T22 (tests)**

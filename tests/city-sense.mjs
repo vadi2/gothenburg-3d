@@ -19,7 +19,7 @@ const LIMITS = {
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
-  'low bridge over a street': 9, 'street without a surface': 1, // decks a little wider than drawn
+  'low bridge over a street': 9, 'street without a surface': 1, 'kerb on a carriageway': 0, // decks a little wider than drawn
   'track without rails': 0, 'street under the ground': 1, // a bridge end
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
@@ -180,6 +180,15 @@ try {
             if (inset < 0.7 || inset > 1.35) { list.push(['parked car away from the kerb', x, z, `${inset.toFixed(1)} m`]); break; }
           }
         } else if (onStreet(x, z, 0.4, item.gate ? withCars : isStreet) && !(kind === 'mast' && betweenTracks(x, z))) list.push([`${kind} on a street`, x, z]);
+      }
+    }
+    // Kerbs end where the carriageway of a side street or a track begins.
+    const index = ctx.streetIndexJob.result;
+    for (const p of index.kerbed) for (const side of [1, -1]) for (const [[ax, az], [bx, bz]] of ctx.streetDetails.kerbs(p, side)) {
+      const n = Math.ceil(Math.hypot(bx - ax, bz - az) * 2) || 1;
+      for (let i = 0; i <= n; i++) {
+        const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n, o = index.covering(x, z, 1 << 0 | 1 << 3, 0.2); // streets and tracks
+        if (o) { list.push(['kerb on a carriageway', x, z, `${p.cls} into ${o.cls ?? 'track'}`]); break; }
       }
     }
     const masts = ctx.posts.filter((p) => p.kind === 'mast').flatMap((p) => p.items);

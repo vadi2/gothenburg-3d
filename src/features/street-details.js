@@ -30,6 +30,7 @@ const WHOLE_ALTITUDE = 210;  // m; kerbs, pavements and markings fade in between
 
 const KERB_W = 0.2, KERB_Y = 0.24;
 const PAVE_W = 1.9, PAVE_Y = 0.22;
+const INSET = 0.03;         // a kerb may reach this far into another carriageway
 const DROP_Y = 0.155;        // dropped kerb at crossings and driveways
 
 export default {
@@ -50,6 +51,11 @@ export default {
       const streets = yield* streetIndex(ctx, segments);
       const crossings = findCrossings(points.crossing, streets, points.traffic_signals);
       ctx.stats.zebraCrossings = crossings.list.length;
+      /** For tests: where the kerbs on one side of p begin and end, along their middle. */
+      state.kerbs = (p, side) => {
+        const frame = framesOf(p, side), d = p.hw + KERB_W / 2, at = (t) => { const [x, z, ex, ez] = frame(t); return [x + ex * d, z + ez * d]; };
+        return kerbRuns(ctx, streets, crossings, p, side).filter((r) => r[2] !== NONE).map(([t0, t1]) => [at(t0), at(t1)]);
+      };
       yield;
       tiles = yield* createTiles(ctx, group, streets, crossings, photo);
       yield;
@@ -285,7 +291,7 @@ const SIDES = { haga: [0.78, 0.7, 0.6], dark: [0.62, 0.6, 0.58], slabs: [0.95, 0
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
   const near = p.hw + KERB_W / 2, mid = p.hw + PAVE_W / 2, far = p.hw + KERB_W + PAVE_W;
-  if (streets.covering(qx(near), qz(near), M_CUT, 0.15)) return NONE;
+  if (streets.covering(qx(near), qz(near), M_CUT, INSET)) return NONE;
   // Across the mouth of a pedestrian street: no kerb, and two such streets share the paving where they cross.
   const walk = streets.walkAt(qx(near), qz(near), p);
   if (walk && p.setts) return NONE;
@@ -315,25 +321,36 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   return state;
 }
 
-function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
-  // Same mitred offsets as buildRibbons, so the kerb sits exactly on the asphalt edge.
+/** Point and mitred offset at the share t of p, the same as in buildRibbons, so that the kerb sits exactly on the asphalt edge. */
+function framesOf(p, side) {
   const e0 = miter(p.xz, p.i / 2), e1 = miter(p.xz, p.i / 2 + 1);
   const lerp = (a, b, t) => a + (b - a) * t;
-  const n = Math.max(1, Math.ceil(p.len / 2.5));
-  const frame = (t) => [lerp(p.ax, p.bx, t), lerp(p.az, p.bz, t), side * lerp(e0[0], e1[0], t), side * lerp(e0[1], e1[1], t)];
-  const stateAt = (t) => sideState(ctx, streets, crossings, p, ...frame(t));
-  let start = 0, prev = 0.5 / n, state = stateAt(prev);
-  for (let j = 1; j < n; j++) {
-    const t = (j + 0.5) / n, s = stateAt(t);
-    if (s !== state) {
-      let a = prev, b = t; // bisect the change to ~0.3 m
-      while ((b - a) * p.len > 0.3) { const m = (a + b) / 2; if (stateAt(m) === state) a = m; else b = m; }
-      run(start, b, state);
-      start = b; state = s;
+  return (t) => [lerp(p.ax, p.bx, t), lerp(p.az, p.bz, t), side * lerp(e0[0], e1[0], t), side * lerp(e0[1], e1[1], t)];
+}
+
+/** Stretches [t0, t1, state] of one side of p. The very ends count too: that is where the side streets are. */
+function kerbRuns(ctx, streets, crossings, p, side) {
+  const frame = framesOf(p, side), stateAt = (t) => sideState(ctx, streets, crossings, p, ...frame(t));
+  const n = Math.max(1, Math.ceil(p.len / 2.5)), runs = [];
+  let start = 0, prev = Math.min(0.02 / p.len, 0.5), state = stateAt(prev);
+  for (let j = 1; j <= n; j++) {
+    const t = j < n ? j / n : 1 - Math.min(0.02 / p.len, 0.5), s = stateAt(t);
+    while (s !== state) { // bisect the change to ~0.1 m; there may be another state in between
+      let a = prev, b = t, after = s;
+      while ((b - a) * p.len > 0.1) { const m = (a + b) / 2, q = stateAt(m); if (q === state) a = m; else { b = m; after = q; } }
+      const cut = after === NONE ? a : b; // never a piece too far into the other street
+      runs.push([start, cut, state]);
+      start = cut; state = after; prev = b;
     }
     prev = t;
   }
-  run(start, 1, state);
+  runs.push([start, 1, state]);
+  return runs;
+}
+
+function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
+  const frame = framesOf(p, side);
+  for (const r of kerbRuns(ctx, streets, crossings, p, side)) run(...r);
 
   function run(t0, t1, st) {
     if (st !== NONE && !p.setts) wear.gutter(p, side, t0 * p.len, t1 * p.len, flat);
