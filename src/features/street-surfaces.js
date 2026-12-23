@@ -53,7 +53,7 @@ export default {
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
     surface('paths', 'if (vColor.r > 0.44) diffuseColor.rgb *= laid(diffuseColor.rgb); else diffuseColor.rgb = footpath(diffuseColor.rgb);');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
-    surface('landuse', 'if (vColor.b > 0.25 && vColor.r < 0.6) diffuseColor.rgb *= laid(diffuseColor.rgb);');
+    surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (vColor.b > 0.25 && vColor.r < 0.6) diffuseColor.rgb *= laid(diffuseColor.rgb);');
     // Rail heads are polished by the wheels.
     surface('rails', 'diffuseColor.rgb = vec3(0.2, 0.19, 0.18);');
   },
@@ -245,6 +245,13 @@ const COMMON = (deep) => /* glsl */`
     if (rim < 0.0) discard;
     return mix(vec3(0.17, 0.155, 0.09) * (0.45 + 0.6 * tone), c, smoothstep(0.05, 0.3, rim)); // grit and moss
   }
+  // Sand and grit, trodden dark in places. Where few children run, grass comes back: what is green here, terrain.js makes a lawn.
+  vec3 playground() {
+    vec4 far = textureLod(noise, vStreet * 0.0081, 0.0), mid = texture2D(noise, vStreet * 0.043), fine = texture2D(noise, vStreet * 0.21);
+    float green = smoothstep(0.57, 0.63, 0.5 * far.x + 0.35 * mid.y + 0.15 * fine.x);
+    vec3 sand = mix(vec3(0.2, 0.16, 0.108), vec3(0.3, 0.25, 0.172), smoothstep(0.3, 0.7, 0.6 * mid.x + 0.4 * fine.y)) * (0.85 + 0.3 * far.z);
+    return mix(sand, vec3(0.15, 0.22, 0.07), green);
+  }
   vec3 footpath(vec3 code) {
     float x, y, hw, kind; ribbon(code, x, y, hw, kind);
     vec2 px = fwidth(vStreet);
@@ -255,6 +262,12 @@ const COMMON = (deep) => /* glsl */`
       if (rim < 0.0) discard;
       vec3 c = mix(vec3(0.27, 0.225, 0.165), vec3(0.4, 0.345, 0.265), smoothstep(0.0, 0.9, edge - 0.5 * blotch.x)) * (0.3 + 0.75 * grain);
       return mix(vec3(0.15, 0.17, 0.065) * (0.5 + 0.6 * grain), c, smoothstep(0.0, 0.3, rim + 0.1 * tufts.x - 0.03));
+    }
+    if (kind > 2.5) { // asphalt, old and pale: grass creeps over its sides, and moss and grit lie where nobody walks
+      vec3 tone = asphalt(1.0, 0); float rim = edge - 0.14 * blotch.y - 0.1 * fine.x - 0.12 * tufts.y + 0.1;
+      if (rim < 0.0) discard;
+      vec3 c = vec3(0.225, 0.212, 0.196) * tone * mix(0.8, 1.06, smoothstep(0.1, 0.7, edge)) + stones;
+      return mix(vec3(0.15, 0.145, 0.08) * (0.45 + 0.6 * tone), c, smoothstep(0.0, 0.2, rim - 0.12 * tufts.x));
     }
     float grit = texture2D(pattern, vStreet * 0.71).r, wear = 0.72 + 0.3 * blotch.x + 0.26 * blotch.z;
     if (kind > 1.5) { // steps: treads of 32 cm, worn pale at the front, dark where one meets the next

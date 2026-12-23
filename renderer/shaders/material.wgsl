@@ -222,9 +222,9 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
     let big = fbm(s.p.xz * 0.27, 41u) * 0.62 + 0.26 * fbm(s.p.xz * 1.1, 43u) + 0.12 * fbm(s.p.xz * 4.3, 47u);
     var grain = 0.0; // stones that stand up out of the film of water; each size only as long as a pixel is smaller
     if (flat_ && baseCone < 0.08) {
-      grain = (noise(mat2x2f(21.0, 13.0, -13.0, 21.0) * s.p.xz, 51u) - 0.5) * 0.36 * smoothstep(0.08, 0.03, baseCone);
+      grain = (noise(mat2x2f(21.0, 13.0, -13.0, 21.0) * s.p.xz, 51u) - 0.5) * 0.12 * smoothstep(0.08, 0.03, baseCone);
       if (baseCone < 0.035) { grain += (noise(mat2x2f(29.0, -51.0, 51.0, 29.0) * s.p.xz, 52u) - 0.5) * 0.34 * smoothstep(0.035, 0.014, baseCone); }
-      if (baseCone < 0.016) { grain += (noise(mat2x2f(118.0, 47.0, -47.0, 118.0) * s.p.xz, 53u) - 0.5) * 0.3 * smoothstep(0.016, 0.006, baseCone); }
+      if (baseCone < 0.016) { grain += (noise(mat2x2f(118.0, 47.0, -47.0, 118.0) * s.p.xz, 53u) - 0.5) * 0.44 * smoothstep(0.016, 0.006, baseCone); }
     }
     let low = big + (0.5 - s.open) * 0.10 + grain * 0.045;
     let pool = select(0.0, smoothstep(0.525, 0.595, low), flat_ && (m.flags & F_GROUND) != 0u) * smoothstep(0.35, 0.8, G.wet);
