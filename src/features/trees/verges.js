@@ -17,11 +17,11 @@ export function* plantVerges({ segments, ctx, free, noise, add }) {
   const cells = new Map(), key = (x, z) => Math.floor(x / APART) * 65536 + Math.floor(z / APART);
   const apart = (x, z) => {
     for (let i = -APART; i <= APART; i += APART) for (let j = -APART; j <= APART; j += APART) {
-      for (let o = cells.get(key(x + i, z + j)); o; o = o[2]) if (Math.hypot(o[0] - x, o[1] - z) < APART) return false;
+      if (cells.get(key(x + i, z + j))?.some((o) => Math.hypot(o[0] - x, o[1] - z) < APART)) return false;
     }
     return true;
   };
-  const put = (x, z, ...how) => { const k = key(x, z); cells.set(k, [x, z, cells.get(k)]); add(x, z, ...how); };
+  const put = (x, z, ...how) => { const k = key(x, z), l = cells.get(k); if (l) l.push([x, z]); else cells.set(k, [[x, z]]); add(x, z, ...how); };
   let n = 0;
   for (const s of segments) {
     if (s.t !== 'road' || !HIGHWAY.has(s.c) || s.tu || s.br || (s.lv || 0) !== 0) continue;
