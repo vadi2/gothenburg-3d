@@ -67,7 +67,7 @@ export default {
       return m;
     };
     const perInstance = (n, size = 1) => new THREE.InstancedBufferAttribute(new Float32Array(n * size), size).setUsage(THREE.DynamicDrawUsage);
-    const lit = { value: 0 }; // lights: 0 off .. 1 night
+    const lit = { value: 0 }; // lights: 0 off .. 1 night; front and rear lamps burn by day too
     const haze = { value: ctx.scene.fog?.color ?? new THREE.Color('#b7cbdc') }; // the fog's own colour, so it follows the time of day
     // Cinematic: paint and glass reflect the real sky. Making that map would add a fifth to the load time, so Standard has a painted one.
     const pbr = ctx.quality === 'cinematic', material = (kind) => tramMaterial(THREE, lit, haze, kind, pbr && kind !== 'interior');
@@ -760,7 +760,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
       .replace('#include <normal_fragment_maps>', !pbr ? '#include <normal_fragment_maps>' : `if (vGlow > 0.005 && vGlow < 0.9)
           normal = normalize(normal + 0.006 * vec3(sin(vAt.z * 4.1 + vAt.y * 2.3), sin(vAt.z * 2.7 - vAt.y * 5.0), 0.0));`)
       .replace('#include <emissivemap_fragment>', glass ? '' : `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vGlow > 1.5 ? lit * 2.0 * diffuseColor.rgb : ${kind === 'interior' ? 'step(0.7, vAt.y) * diffuseColor.rgb * ceilingLamps(normal, lit)' : 'lit * lit * lit * vGlow * vec3(0.72, 0.47, 0.2)'};`)
+        totalEmissiveRadiance += vGlow > 1.5 ? ${kind === 'interior' ? 'lit' : 'max(lit, 0.6)'} * 2.0 * diffuseColor.rgb : ${kind === 'interior' ? 'step(0.7, vAt.y) * diffuseColor.rgb * ceilingLamps(normal, lit)' : 'lit * lit * lit * vGlow * vec3(0.72, 0.47, 0.2)'};`)
       .replace('#include <opaque_fragment>', pbr ? `${glass ? `
         ${SHUT}
         diffuseColor.a = mix(0.3 + 0.5 * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0), 1.0, shut);
