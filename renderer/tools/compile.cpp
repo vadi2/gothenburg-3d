@@ -102,7 +102,7 @@ int main(int argc, char** argv) {
   std::vector<std::array<V3, 2>> strings; float loop[6] = {};
   // A tram of the game with all its parts: three carriages of 10 m, `x, z` the middle of the first; so many of its seats (0..1) are taken.
   std::vector<Extra> signs;
-  struct Rider { V3 at; int who; bool sits; float turn, way, speed; }; std::vector<Rider> riders;
+  struct Rider { V3 at; int who; bool sits; float turn, way, speed; bool inside = false; }; std::vector<Rider> riders;
   struct Pane { V3 at, n; float wide, floor; int kind; }; std::vector<Pane> panes; auto below = [](int kind) { return ShopFit::builds(kind) ? 33.2f : 42.8f; }; // the shop windows close by, and how far below them their guests are, apart from the shops that are built: see shop() in shaders/pathtrace.wgsl
   auto wholeTram = [&](float x, float z, float turn, float speed, float taken) {
     for (int k = 0; k < 3; k++) { const float cx = x - sinf(turn) * 10 * float(k), cz = z - cosf(turn) * 10 * float(k), ground = height(cx, cz);
@@ -434,7 +434,7 @@ int main(int argc, char** argv) {
   if (opt.count("people")) { // guests in cafés and shops, at real tables: S sits, T has a counter, D stands about
     static const char* what = ".SSSDDDDDDD.DDDDSSDDD.D.D..."; std::vector<V3> had; uint32_t dice = 77; int last = 0; auto roll = [&] { dice = dice * 1664525u + 1013904223u; return float(dice >> 16) / 65536; };
     const uint16_t wood = mats("guest table", {.color = {.2f, .1f, .05f}, .rough = .35f}), iron = mats("guest chair", {.color = {.045f, .04f, .038f}, .rough = .45f}), china = mats("guest china", {.color = {.75f, .74f, .7f}, .rough = .2f}), flame = mats("guest candle", {.emit = {60, 32, 11}, .kind = M_EMIT, .extra = .15f});
-    auto guest = [&](V3 p, V3 to, bool sits) { int who = int(roll() * 14); if (who == last) who = (who + 5) % 14; last = who; riders.push_back({p, who, sits, std::atan2(to.x, to.z), 0, 0}); };
+    auto guest = [&](V3 p, V3 to, bool sits) { int who = int(roll() * 14); if (who == last) who = (who + 5) % 14; last = who; riders.push_back({p, who, sits, std::atan2(to.x, to.z), 0, 0, true}); };
     { // Trades without a photographed room get one that is built: neighbouring panes of the same trade on one line are one shop. The nearest first, as many as 170 000 triangles pay for.
       std::stable_sort(panes.begin(), panes.end(), [&](const Pane& a, const Pane& b) { return away(a.at) < away(b.at); });
       std::vector<bool> done(panes.size()); size_t shops = 0, before = world.tris(); std::string list;
@@ -455,7 +455,7 @@ int main(int argc, char** argv) {
   People folk; if (opt.count("people") && folk.open(opt["people"])) {
     std::map<int, std::vector<Instance>> in; std::vector<V3> taken; const float CROWD = opt.count("crowd") ? strtof(opt["crowd"].c_str(), nullptr) : 170;
     auto add = [&](int who, int pose, V3 p, float h, float size) { Instance x{}; float c = cosf(h) * size, q = sinf(h) * size; float m[12] = {c, 0, q, p.x, 0, size, 0, p.y, -q, 0, c, p.z}; memcpy(x.m, m, sizeof m); x.tint = 0xffffffff; x.seed = uint32_t(taken.size()); in[who * 8 + pose].push_back(x); taken.push_back(p); };
-    for (auto& r : riders) { add(r.who, r.sits ? 4 : 3, r.at, r.turn, 1); if (MOVING > 0 && r.speed > 0) { in[r.who * 8 + (r.sits ? 4 : 3)].back().pad = actor(r.at.x, r.at.z, r.way, 1, r.speed); s.actors.back().start = r.turn - r.way; for (float& y : s.actors.back().y) y += .76f; } }
+    for (auto& r : riders) { add(r.who, r.inside ? r.sits ? 7 : 5 + int(taken.size()) % 2 : r.sits ? 4 : 3, r.at, r.turn, 1); if (MOVING > 0 && r.speed > 0) { in[r.who * 8 + (r.sits ? 4 : 3)].back().pad = actor(r.at.x, r.at.z, r.way, 1, r.speed); s.actors.back().start = r.turn - r.way; for (float& y : s.actors.back().y) y += .76f; } }
     for (auto& e : extras) if (e.what.empty()) add(e.who % folk.count(), std::clamp(e.pose, 0, 3), {e.x, height(e.x, e.z), e.z}, e.turn, 1);
     for (auto& m : d.j["meshes"]) { std::string path = m["path"]; if (path.compare(0, 7, "people-") || !m.contains("instanced") || !m["instanced"].contains("aAnim")) continue; const float *M = d.raw(m["matrices"]), *A = d.raw(m["instanced"]["aAnim"]["at"]);
       for (size_t k = 0; k < m["count"].get<size_t>(); k++) { const float* q = M + k * 16; float tall = q[5]; int pose = int(A[k * 4 + 2]); V3 p{q[12], height(q[12], q[14]), q[14]}; if (std::fabs(p.y - q[13]) > .6f) p.y = q[13]; if (tall < .85f || pose >= 3 || away(p) > CROWD || cleared(p.x, p.z)) continue; bool near = false; for (auto& t : taken) near |= std::hypot(t.x - p.x, t.z - p.z) < .45f; if (near) continue;
@@ -467,7 +467,7 @@ int main(int argc, char** argv) {
       list.clear(); }
     if (LIVING) { for (auto& [key, list] : in) if (key % 8 < 3) { for (auto& x : list) walks.push_back({key / 8, key % 8, x}); list.clear(); }
       std::sort(walks.begin(), walks.end(), [&](const Walk& a, const Walk& b) { return away({a.x.m[3], 0, a.x.m[11]}) < away({b.x.m[3], 0, b.x.m[11]}); }); }
-    for (auto& [key, list] : in) if (!list.empty()) { Geo o = folk.pose(key / 8, key % 8 == 4 ? 20 : key % 8, mats); report["people"] += o.tris(); many.push_back({std::move(o), std::move(list)}); }
+    for (auto& [key, list] : in) if (!list.empty()) { Geo o = key % 8 > 4 ? folk.pose(key / 8, key % 8 - 5, mats, true) : folk.pose(key / 8, key % 8 == 4 ? 20 : key % 8, mats); report["people"] += o.tris(); many.push_back({std::move(o), std::move(list)}); }
     printf("%zu people\n", taken.size());
   }
   // Trees: a few grown models per species, turned and scaled so that no two look alike.
@@ -511,7 +511,7 @@ int main(int argc, char** argv) {
         uint32_t first = uint32_t(s.morph.size()); Geo g; for (uint32_t k = 0; k < STEPS; k++) { g = folk.pose(w.who, 4 + int(k * 16 / STEPS), mats); for (auto& v : g.verts) { Moment q{{}, v.n}; for (int c = 0; c < 3; c++) q.p[c] = std::round(v.p[c] * 8192) / 8192; s.morph.push_back(q); } } for (auto& v : g.verts) { v.p[0] = v.p[1] = v.p[2] = 0; v.n = 0; } made[w.who] = {first, std::move(g)}; }
       auto& [first, g] = made[w.who]; Actor& a = w.a; const json& c = folk.j[size_t(w.who)]["cycle"]; a.phases = STEPS; a.vertCount = uint32_t(g.verts.size()); a.firstMorph = first; a.metres = c["metres"].get<float>() * a.size; a.speed = a.metres / c["seconds"].get<float>(); a.start = float(w.x.seed * 0x9E3779B1u >> 8 & 0xffff) / 65536;
       for (int k = 0; k < 64; k++) { float o[3]; a.at(a.round() * float(k) / 63 - a.back, o); a.y[k] = height(o[0], o[1]); } s.actors.push_back(a); w.x.pad = uint32_t(s.actors.size()); report["people"] += g.tris(); many.push_back({g, {w.x}}); }
-    for (auto& [key, list] : rest) { Geo o = folk.pose(key / 8, key % 8 == 4 ? 20 : key % 8, mats); report["people"] += o.tris(); many.push_back({std::move(o), std::move(list)}); }
+    for (auto& [key, list] : rest) { Geo o = key % 8 > 4 ? folk.pose(key / 8, key % 8 - 5, mats, true) : folk.pose(key / 8, key % 8 == 4 ? 20 : key % 8, mats); report["people"] += o.tris(); many.push_back({std::move(o), std::move(list)}); }
     float all = 0; for (auto& a : s.actors) all += a.back + a.ahead; printf("%zu of %zu people walk, %.1f m each on average, found in %.1f s\n", going, walks.size(), all / float(std::max<size_t>(1, going)), std::chrono::duration<double>(std::chrono::steady_clock::now() - t1).count());
   }
 
