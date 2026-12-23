@@ -54,6 +54,7 @@ export default {
         mesh.setColorAt(i, tint.setRGB(0.9 + 0.3 * rnd(), 0.95 + 0.12 * rnd(), 0.8 + 0.3 * rnd()));
       });
       add(ctx, mesh, p.name);
+      mesh.receiveShadow = ctx.quality === 'cinematic'; // thin blades in front of each other: many costly look-ups for little
     });
     ctx.stats.pondPlants = stands[0].length + stands[1].length;
   },
