@@ -238,6 +238,14 @@ float fHood(vec2 p, float w, bool gable) {
   return d;
 }
 
+// The paint on the casements: seldom white. Wine red, red-brown, dark brown, green or grey; white on a dark wall.
+vec3 fSash(int style, vec3 wall, float seed, vec3 white) {
+  float r = fract(seed * 61.7), some = style == 3 ? 0.55 : 0.3;
+  if (r < some || dot(wall, vec3(0.3, 0.6, 0.1)) < 0.17) return white;
+  r = (r - some) / (1.0 - some);
+  return r < 0.28 ? vec3(0.2, 0.06, 0.045) : r < 0.52 ? vec3(0.24, 0.105, 0.07) : r < 0.68 ? vec3(0.13, 0.08, 0.055) : r < 0.84 ? vec3(0.075, 0.15, 0.105) : vec3(0.3, 0.3, 0.29);
+}
+
 // Half the width and height of a street door.
 vec2 fDoorSize(int style) {
   return style == 6 ? vec2(1.6, 1.5) : style == 2 ? vec2(0.78, 1.45) : style == 3 ? vec2(0.72, 1.12) : style == 7 ? vec2(0.9, 1.5) : vec2(0.52, 1.15);
@@ -408,6 +416,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   bool hewn = rustic && fract(seed * 53.0) < 0.5;
   int kind = hewn ? 5 : rustic ? 3 : brick ? (base.g > 0.58 * base.r ? 1 : 0) : style == 1 && v <= g0 ? (seed < 0.6 ? 0 : 5) : style == 2 ? 2 : style == 3 || style == 7 ? 3
     : style == 4 || style == 1 || style == 0 ? 4 : style == 5 ? 6 : -1;
+  // Brick with arches of dark and light stones in turn over the windows, tied together by a dark band around the house.
+  bool banded = style == 2 && brick && floors > 2.5 && fract(seed * 23.1) >= 0.35;
   bool whole = kind == 0 || kind == 1 || kind == 4 || kind == 5; // the photo has the bricks or boards in it
   vec3 paint = c;
   if (rustic) paint = hewn ? vec3(0.37, 0.35, 0.32) * (0.85 + 0.3 * fract(seed * 17.0)) : mix(c, vec3(0.45, 0.42, 0.37), brick ? 0.8 : 0.45);
@@ -604,8 +614,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec2 q = vec2(x, y - mid);
     bool arched = half_.y > half_.x && (style == 7 || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5));
     float d = fHole(q, half_, arched);
-    float frameW = style == 5 ? 0.04 : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : 0.07;
-    float far = smoothstep(0.35, 1.3, px1);
+    float frameW = banded && !ground ? 0.015 : style == 5 ? 0.04 : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : 0.07;
+    float far = smoothstep(0.35, 1.3, px1), bandNear = 1.0 - smoothstep(0.15, 0.5, px1);
     float area = 4.0 * half_.x * half_.y / (bw * cellH);
     float open = mix(fCov(d, px1), portal ? 0.8 : door ? 0.0 : area, far);
     float frame = mix(fCov(d - frameW, px1), portal ? 0.8 : area * 1.15, far);
@@ -640,6 +650,17 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
 
     vec3 frameC = style == 1 || style == 4 ? vec3(0.8, 0.78, 0.72) : style == 5 || style == 6 ? vec3(0.12) : trim;
+    vec3 white = frameC;
+    // On most wooden houses the boards around a window have the colour of the wall. Red houses have white ones.
+    if ((style == 1 || style == 4) && fract(seed * 19.9) < 0.65 && base.r < base.g * 2.0) frameC = min(paint * 1.1 + 0.012, vec3(0.85));
+    if (banded && !ground && !door && bandNear > 0.0) {
+      float a = face.y - half_.y - 0.015, reach = half_.x + 0.05 + a * 0.4, t = face.x / reach;
+      float arch = fCov(max(abs(face.x) - reach, abs(a - 0.19) - 0.19), px1) * bandNear, course = fCov(abs(a - 0.06) - 0.1, px.y) * bandNear;
+      vec3 dark = base.g > 0.5 * base.r ? vec3(0.42, 0.27, 0.25) : vec3(0.5, 0.5, 0.56);
+      float turn = mix(step(0.5, fract(t * 3.5 + 0.25)), 0.5, smoothstep(0.05, 0.15, px1));
+      c *= mix(vec3(1.0), dark, course * (1.0 - arch));
+      c *= mix(vec3(1.0), mix(dark, vec3(1.35, 1.4, 1.35), turn), arch);
+    }
     vec3 inside = vec3(0.0);
     float glass = 0.0;
     if (open <= 0.0) {
@@ -728,7 +749,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         }
         bars = max(bars, near * (1.0 - fCov(max(rail.x, rail.y), px1)));   // the casement itself
       }
-      inside = mix(inside, frameC * 0.9, bars * (1.0 - far));
+      if (bars > 0.0 && far < 1.0) inside = mix(inside, (style >= 1 && style <= 4 ? fSash(style, base, seed, white) : white) * 0.9, bars * (1.0 - far));
       // Glass mirrors and lets light through; unlike paint it hardly brightens where the sun falls on it.
       fSun *= 1.0 - 0.6 * glass * (1.0 - bars) * (1.0 - side) * open * near;
       inside *= 1.0 - 0.45 * smoothstep(half_.y - 0.22, half_.y - 0.05, q.y) * (1.0 - far) * (1.0 - 0.6 * near);
@@ -821,7 +842,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec2 sunAt = (sunny ? clamp(toSun, -2.5, 2.5) : vec2(0.0, 1.0)) * 0.13;   // where a shadow here would come from
     float d = 9.0, dSun = 9.0, field = 0.0;
     float up = v - g0 - head;                  // above the frames of the first floor
-    if (kind < 0.8 && L > 4.0) {
+    if (kind < 0.8 && L > 4.0 && !banded) {
       float k = max(0.0, floor((up + 0.6) / fh)), y = up - k * fh;
       bool gable = k < 0.5 && kind < 0.4 && floors > 3.5;
       if (up > -1.0 && k < floors - 2.5 && (k < 0.5 || kind < 0.55)) {
