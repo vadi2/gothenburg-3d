@@ -87,8 +87,6 @@ export default {
     const museum = replace(840, 1180), hall = replace(765, 1190);
     replace(772.8, 1134); // a 12 x 3 m outline with a guessed height: a low stone podium, not a house in front of the museum
     const gota = site('Götaplatsen', GOTA.x, GOTA.z, GOTA.rot, museum ?? circle(GOTA.x, GOTA.z, 14), (p, drop) => buildGotaplatsen(p, drop, museum, hall, level), () => level);
-    const { trees } = await ctx.load('trees'); // the terraces' trees, planted by trees.js with all the others
-    for (const [x, z] of TREES) { const [a, b] = gotaWorld(x, z); trees.broad.push(Math.round(a * 10), Math.round(-b * 10)); }
     replace(744, 1143, { solid: false }); replace(787, 1103, { solid: false }); // entrance canopies: rebuilt as roofs on columns
     for (const [name, x, z, build] of [['Göteborgs konserthus', 703, 1165, buildConcertHall], ['Göteborgs stadsteater', 815, 1080, buildTheatre]]) {
       const outline = replace(x, z);
@@ -551,6 +549,8 @@ export default {
       ctx.onUpdate(function raise() {
         if (raise.done) return;
         raise.done = true;
+        // The terraces' trees, planted by trees.js with all the others: this runs before its own wait for the same file is over.
+        ctx.load('trees').then(({ trees }) => { for (const [x, z] of TREES) { const [u, v] = gotaWorld(x, z); trees.broad.push(Math.round(u * 10), Math.round(-v * 10)); } }).catch(() => {});
         ctx.setHeightFn((wx, wz) => {
           const h = terrain(wx, wz), [lx, lz] = gotaLocal(wx, wz);
           const round = Math.hypot(wx - poseidon.position.x, wz - poseidon.position.z) - FOUNTAIN.edge;
