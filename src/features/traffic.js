@@ -11,6 +11,7 @@ import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
 import { highwayLanes, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 import { createParked } from '../traffic/parked.js';
+import { clearOfWalls } from '../traffic/walls.js';
 import { LAMP_NORMAL, LAMP_VERTEX } from './cars/lamps.js';
 import { PLATE_COLOUR, PLATE_PARS, PLATE_VERTEX, PLATE_VERTEX_PARS, plateSigns } from './cars/plates.js';
 import { THROUGH_WINDOW } from './cars/surroundings.js';
@@ -61,7 +62,7 @@ export default {
     const random = rng(1404);
     // Built in slices of a few ms per frame once the game runs, so traffic doesn't delay loading.
     let net = null;
-    const building = buildNetwork(segments, points);
+    const blocked = ctx.blockedAt, building = buildNetwork(segments, points, (x, z) => blocked(x, z)?.kind !== 'building');
     const fleet = createFleet(ctx);
     let details = fleet.details(), parking = null;
     const vehicles = [];
@@ -715,7 +716,7 @@ export default {
     };
     /** For tests and other features (minimap, audio). */
     ctx.parking = []; // generators that add parked cars, see car-meets.js
-    ctx.traffic = { types: TYPES, vehicles, vehicleAt, network: null };
+    ctx.traffic = { types: TYPES, vehicles, vehicleAt, pointOnLane, network: null };
 
     ctx.onUpdate((dt) => {
       // street-details.js starts its lamp clock in the frame in which it sets this, and updates before us.
@@ -792,7 +793,7 @@ export default {
 // ====================================================================== lane network
 
 /** Generator: yields often so the caller can spread the work; returns the network. */
-function* buildNetwork(segments, points) {
+function* buildNetwork(segments, points, free) {
   const nodes = new Map(), lanes = [], segs = [];
   const nodeAt = (p, i) => { // p: raw decimetre coordinates, exact at shared end points
     const k = p[i] * 1e6 + p[i + 1], x = p[i] / 10, z = -p[i + 1] / 10;
@@ -907,6 +908,7 @@ function* buildNetwork(segments, points) {
     }
   }
   for (const l of lanes) l.zebras.sort((p, q) => p - q);
+  for (const l of lanes) l.free = free;
   return { nodes, lanes, laneGrid };
 }
 
@@ -935,6 +937,7 @@ function makeLane(g, xz, from, to) {
     laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width / 4 : 0, ramp: isRamp(g.seg), half: width / 2,
     lanes: highway ? highway.lanes : 0, highway: g.c === 'motorway' || g.c === 'trunk', // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
+    room: undefined, free: null,             // between the walls, see walls.js
     stopBack: null,                          // see stopLine
     startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),
     weight: length * cls.density, reverse: null, deadEnd: false, closed: false, busClosed: false, // closed: to cars; only buses if not busClosed
@@ -1156,7 +1159,7 @@ function pointOnLane(lane, s, right, out = {}) {
     dx = dx * (1 - w) + (ex / el) * w; dz = dz * (1 - w) + (ez / el) * w;
     const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
   }
-  const off = offsetAt(lane, s) + right; // to the right: Sweden drives on the right
+  const off = clearOfWalls(lane, s, offsetAt(lane, s) + right); // to the right: Sweden drives on the right
   out.x = x - dz * off; out.z = z + dx * off; out.dx = dx; out.dz = dz;
   return out;
 }
