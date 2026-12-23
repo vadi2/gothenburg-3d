@@ -102,7 +102,7 @@ export default {
       // Take the extruded footprint under the model's centre out of the layer (data is in decimetres, east/north).
       const take = (e, n) => { const i = near.findIndex((q) => pointInRing(e * 10, n * 10, q.r[0])); if (i < 0) return null; const [q] = near.splice(i, 1); buildings.splice(buildings.indexOf(q), 1); return q; };
       const b = take(m.e, m.n);
-      const extra = (m.extra || []).map((p) => take(...p)).filter(Boolean).map((q) => ({ ring: ccw(toPoints(q.r[0])), h: q.h / 10 }));
+      const extra = (m.extra || []).map((p) => take(...p)).filter(Boolean).map((q) => ({ ring: ccw(toPoints(q.r[0])), h: q.h / 10, data: q }));
       const ring = b ? ccw(toPoints(b.r[0])) : null;
       // Stand on the lowest ground under the footprint, like ordinary buildings do.
       let base = Infinity;
@@ -112,7 +112,7 @@ export default {
       const s = sculptor(THREE), clear = sculptor(THREE); // `clear`: see-through parts
       // The builder returns the outlines that stop the bike; by default that is the data footprint.
       const solids = m.build(s, ring, (e, n) => ctx.heightAt(e, -n) - base, extra, clear) || (ring ? [ring] : []);
-      for (const r of solids) solid(r, b);
+      for (const r of solids) solid(r, extra.find((x) => x.ring === r)?.data ?? b); // landing asks how high it is
       place(m.name, s, base);
       for (const l of s.lamps) { l.at[1] += base; lamps.push(l); }
       if (!clear.empty) place(`${m.name} glass`, clear, base, clearMat);
