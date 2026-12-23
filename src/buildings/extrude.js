@@ -10,7 +10,7 @@ import {
   isConvex, orientedBox, longest,
 } from './shapes.js';
 import {
-  SEAT, SOFFIT, SEEN, AVENYN, AVENYN_WIDTH, BRICK, HUT_WALLS, SHED_WALLS, AVENYN_WALLS, HAGA_NYGATA, HAGA_WALLS, PALETTE, FELT,
+  SEAT, SOFFIT, SEEN, AVENYN, AVENYN_WIDTH, BRICK, HUT_WALLS, SHED_WALLS, AVENYN_WALLS, LANGGATORNA, LANG_BRICK, LANG_PLASTER, LANG_ROOFS, HAGA_NYGATA, HAGA_WALLS, PALETTE, FELT,
   TILE_ROOF, METAL_ROOF, STEP, BALCONY, GLASS, PLANT,
 } from './colours.js';
 import { LOOKS } from './suburbs.js';
@@ -25,6 +25,7 @@ import { dress } from './districts/dressing.js';
 import { dressPairs } from './districts/pairs.js';
 import { dressPenny, entrancesOf, headOf } from './districts/penny.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, floorBands, stands } from './attached.js';
+import { partyWalls, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
 import { houseDoors, shedDoors, blankBays, doorBay, freeBay, gateSurround } from './openings.js';
 
 export const extruder = {
@@ -45,7 +46,7 @@ export const extruder = {
       const tiers = buildings.filter((o) => o.c === 'stadium' && o.r.length === 1 && clearOf([hole], o.r[0].reduce((q, x, i) => q + (i & 1 ? 0 : x), 0) / o.r[0].length / 5, o.r[0].reduce((q, y, i) => q + (i & 1 ? y : 0), 0) / o.r[0].length / 5, 0));
       return { b, hole, tiers, seat: SEAT[Math.floor(hash01(buildings.indexOf(b)) * SEAT.length)] };
     }).filter((o) => o.tiers.length);
-    const within = nested(buildings);
+    const within = nested(buildings), beside = partyWalls(buildings);
     const t = new TileBuffer();
     const soffitCol = new THREE.Color(SOFFIT), cornice = new THREE.Color(), cap = new THREE.Color();
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
@@ -103,9 +104,10 @@ export const extruder = {
         if (hsl.h > 0.5 && hsl.h < 0.78 && hsl.s > 0.25) { hsl.h = 0.57; hsl.s = 0.2; hsl.l = Math.min(0.75, Math.max(0.52, hsl.l)); }
         col.setHSL(lemon ? 0.115 : hsl.h, Math.min(hsl.s, 0.42), Math.min(0.82, Math.max(0.3, hsl.l * (hsl.s > 0.8 && hsl.l < 0.55 ? 0.75 : 1) + (lemon ? 0.2 : 0))), SRGB);
       } else {
-        const p = avenyn ? 0.14 : style === STONE ? 0.3 : style === LAMELLA ? 0.55 : style === INDUSTRY ? 0.3 : 0;
+        const lang = (style === STONE || style === LAMELLA) && inside(LANGGATORNA, x0, y0n);
+        const p = lang ? 0.6 : avenyn ? 0.14 : style === STONE ? 0.3 : style === LAMELLA ? 0.55 : style === INDUSTRY ? 0.3 : 0;
         brick = j2 < p;
-        const pal = brick ? BRICK : b.hut ? HUT_WALLS : low && !garage ? SHED_WALLS : avenyn && (style === STONE || style === LAMELLA) ? AVENYN_WALLS
+        const pal = lang ? (brick ? LANG_BRICK : LANG_PLASTER) : brick ? BRICK : b.hut ? HUT_WALLS : low && !garage ? SHED_WALLS : avenyn && (style === STONE || style === LAMELLA) ? AVENYN_WALLS
           : (style === WOOD || style === LANDSHOVDING) && (inside(HAGA, x0, y0n) || toSegment(x0, y0n, ...HAGA_NYGATA) < 70) ? HAGA_WALLS : PALETTE[style];
         col.set(pal[Math.floor(j * pal.length)]);
       }
@@ -126,7 +128,7 @@ export const extruder = {
           copper ? Math.min(0.68, Math.max(0.5, hsl.l * 0.88)) : flat ? Math.min(hsl.l, grey ? 0.5 : 0.4) : grey ? Math.min(0.58, hsl.l * 0.75) : Math.min(0.43, hsl.l * 0.64), SRGB);
       }
       else if (roofStyle === ROOF_FLAT) roofCol.set((look?.deck ?? FELT)[Math.floor(j3 * (look?.deck ?? FELT).length)]).offsetHSL(0, 0, (j - 0.5) * 0.06);
-      else { const pal = roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF; roofCol.set(pal[Math.floor(j2 * pal.length)]); }
+      else { const pal = !seen && !look && style === STONE && inside(LANGGATORNA, x0, y0n) ? LANG_ROOFS : roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF; roofCol.set(pal[Math.floor(j2 * pal.length)]); }
 
       // The street door sits near the uphill side so no floor is buried; the walls run down to the lowest
       // corner as a stone basement. On steep sites the lift is limited, so roofs don't tower over the hill.
@@ -165,6 +167,8 @@ export const extruder = {
       const bay = mh ? 0 : office ? (narrow ? 1.6 : wide ? 2.7 : 1.35) : look?.tight ? TIGHT_BAY : BAY[style];
       const kind = look?.fresh && style === LAMELLA ? FRESH : look?.penny || look?.pairs ? LAMELLA | (15 << 4) : style; // for the shader
       const sunny = look?.balcony ? lookSides(outer, look.balcony) : balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 && !look?.plain ? outer : null);
+      const next = !mh && !low && (style === STONE || style === LAMELLA || style === LANDSHOVDING || style === MODERN) ? beside(bi, outer) : null; // the houses along each wall
+      if (next && sunny.sides.length) sunny.sides = sunny.sides.filter((i) => !next[i]);
       const fronts = office ? houseDoors(outer, ground[0], base, bay, j) : small;
       for (let ri = 0; ri < rings.length; ri++) {
         const r = rings[ri], g = ground[ri], n = r.length;
@@ -196,7 +200,8 @@ export const extruder = {
           let gates = runs?.length ? wallOpenings(runs, ax, -ay, ax + dx, -ay - dy) : NO_GATES;
           for (const o of gates) o.push(Math.max(bottom, Math.min(yE, Math.min(...[o[0], o[1]].map((s) => ctx.heightAt(ax + dx * s, -ay - dy * s))) + passageHeight(o[2], h) - 0.15)));
           const blanks = gates.length && bays ? blankBays(gates, bays, L, base, eaves, floors, style) : NO_GATES;
-          let door = !bays || (fronts && (ri || !fronts.includes(i))) || (office && bays < span + 2) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
+          const fire = !ri && !look?.blind && !look?.penny && L >= end && next?.[i] > 0; // against the house next door
+          let door = fire || !bays || (fronts && (ri || !fronts.includes(i))) || (office && bays < span + 2) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
           if (door && !ri && sunny.backs && sunny.sides.includes(i)) door = 0; // the entrances are on the other side
           if (door && blanks.length) door = freeBay(door - 1, blanks, bays, office ? (span - 1) / 2 : 0, g[i / 2] - base, g[k / 2] - base) + 1;
           if (door && office) {
@@ -211,7 +216,14 @@ export const extruder = {
           }
           const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors + (look?.tight ? TIGHT : 0), bits = look?.penny || look?.pairs ? flags : flags | (door << DOOR_SHIFT);
           const blind = !ri && (look?.blind || L < end); // the windowless end of a slab
-          if (blind) { door = 0; col.set(look.gable); t.setColor(col); t.setFac(LAMELLA | (15 << 4), seed, count, flags); } else t.setFac(kind, seed, count, bits);
+          const own = fire ? col.clone() : null;
+          if (blind) { door = 0; col.set(look.gable); t.setColor(col); t.setFac(LAMELLA | (15 << 4), seed, count, flags); }
+          else if (fire) {
+            // Bare up to the roof, and where it shows above a lower house often clad in sheet or painted dark.
+            const w = (j * 409 + i * 0.31) % 1, clad = h - next[i] > SHOWS && style !== MODERN && !look, sheet = clad && w < 0.45, paint = clad && !sheet && w < 0.55;
+            if (sheet) col.set(FIRE_SHEET[Math.floor(w * 7) % FIRE_SHEET.length]); else if (paint) col.set(FIRE_PAINT);
+            t.setColor(col); t.setFac((sheet ? INDUSTRY : LAMELLA) | (15 << 4), seed, count, sheet || paint ? flags & ~F_BRICK : flags);
+          } else t.setFac(kind, seed, count, bits);
           const ways = look?.penny && door && !gates.length ? entrancesOf(door, bays, L) : NO_GATES; // deep entrances: openings like gateways
           if (ways.length) gates = ways.map((o) => [...o, headOf(base)]);
           let cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
@@ -234,9 +246,9 @@ export const extruder = {
             for (let b = style === LAMELLA ? (door - 1) % ENTRANCES : door - 1; b < bays; b += style === LAMELLA ? ENTRANCES : bays) entrances.push(ax + (dx * (b + 0.5)) / bays, -ay - (dy * (b + 0.5)) / bays);
           }
           // Stretches in another colour: a strip of windows up a closed end wall, or pale parts at the bends of a long front.
-          const parts = !ri && (blind ? (L > 1.2 && L < look.stairs?.under ? look.stairs : look.strip) : look?.panels && dy < 0 && L > 20 && Math.hypot(r[(k + 2) % n] - r[k], r[(k + 3) % n] - r[k + 1]) > 15 ? { ...look.panels, from: 1 - look.panels.width / L, to: 1 } : null);
+          const parts = !ri && !fire && (blind ? (L > 1.2 && L < look.stairs?.under ? look.stairs : look.strip) : look?.panels && dy < 0 && L > 20 && Math.hypot(r[(k + 2) % n] - r[k], r[(k + 3) % n] - r[k + 1]) > 15 ? { ...look.panels, from: 1 - look.panels.width / L, to: 1 } : null);
           if (parts) cuts = [...new Set([...cuts, parts.from, parts.to])].sort((p, q) => p - q);
-          const bands = look?.bands && !ri && !roof.planes ? floorBands(look.bands, eaves, floors) : null;
+          const bands = look?.bands && !ri && !fire && !roof.planes ? floorBands(look.bands, eaves, floors) : null;
           const deep = (s) => t.setDepth(mh ? 0 : d0 + (d1 - d0) * s);
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
           t.setCorners(outsideCorner(r, i), outsideCorner(r, k));
@@ -261,7 +273,7 @@ export const extruder = {
               }
               t.setColor(col); continue;
             }
-            if (blanks.length) t.setFac(kind | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
+            if (blanks.length && !fire) t.setFac(kind | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
             if (look?.foot && !blind && cuts.length === 2 && !gate) {
               // The lowest floors in another material: the same wall, cut in two.
               const f = look.foot[0], yF = base + f;
@@ -295,6 +307,7 @@ export const extruder = {
           }
           if (look?.dress && !ri && !blind) dress(t, look.dress, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, seed, col, cap });
           if (blind) { col.set(look.walls[Math.floor(j * look.walls.length)]); t.setColor(col); }
+          if (fire) { col.copy(own); t.setColor(col); }
           if (gates.length && !ways.length && !mh && (style >= LANDSHOVDING && style <= WOOD || style === CHURCH)) {
             cap.setRGB(0.82, 0.8, 0.74).lerp(col, 0.4); // the shader's colour for window surrounds
             t.setColor(cap); t.setFac(ROOF_FLAT, seed, 1, 0);
