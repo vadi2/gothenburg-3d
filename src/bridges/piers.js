@@ -48,7 +48,7 @@ export function planPiers(lines, shore, deckAt, ground) {
     if (areaOf(edge) < 0) edge = turned(edge);
     // Where two piers overlap, the later one lies a hair lower
     const y = level + ABOVE - (list.length % 7) * 0.006;
-    list.push({ pier: true, edge, y, foot: lowWater(level) - 0.4, gangway: null, box: null, wide, colour: wide > BROAD ? 'concrete' : 'wood' });
+    list.push({ pier: true, edge, y, foot: lowWater(level) - 0.4, gangway: null, box: null, wide, colour: wide > BROAD ? 'pier' : 'wood' });
   }
   return list;
 }
