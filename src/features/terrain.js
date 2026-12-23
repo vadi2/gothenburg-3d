@@ -262,6 +262,11 @@ export function groundSurface(THREE, material, wild) {
         float grain = near.r * 0.5 + mid.r * 0.3;
         float patches = mid.g * (0.35 + wide) + wide * 0.6;
         vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.14, 1.03, 0.8), clamp(patches * 2.0, -1.0, 1.0));
+        // Clover in some places; others are trodden thin, down to straw and soil. The blades of terrain-grass.js follow.
+        float clover = smoothstep(0.1, 0.2, -mid.g * 0.8 - near.g * 0.5 + wide * 0.3);
+        grass = mix(grass, base * vec3(0.7, 0.88, 0.85) * (1.0 + near.r * 0.9), clover * 0.5);
+        float worn = smoothstep(0.25, 0.42, mid.g * 0.8 + near.g * 0.7 - wide * 0.3);
+        grass = mix(grass, vec3(0.23, 0.2, 0.115) * (1.0 + near.r * 0.8 + mid.r * 0.3), worn * 0.7);
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
         // The noise only counts on a slope (from about 5 degrees), or flat lawns would get grey smudges.
         float slope = 1.0 - vGround.y;
