@@ -1,0 +1,284 @@
+// Bridges over streets, railways and paths on land. The map has them as flat lines, so this works out their height:
+// high enough above whatever passes below, falling away along the connected streets until it meets the ground, as
+// gently as the distance to the next fixed spot allows. Streets are cut where a ramp starts, so that only the raised
+// part becomes a deck; the rest stays an ordinary street. Car roads come first; foot and cycle paths then climb over
+// them, or run along with them as their pavement.
+import { distSqToSegment } from '../core/geo.js';
+
+const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
+const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service']);
+const STAIRS = 3;                       // steps climb this much faster
+const CELL = 50;
+/**
+ * clear: m from what passes below to the deck (the contact wire hangs at 5.5 m). gentle, steepest: slope of the ramps; a
+ * bridge that would need more stays flat. reach: m, the longest ramp looked at. step: m between samples.
+ */
+const KINDS = [
+  { on: DRIVE, clear: { drive: 5.2, walk: 3.3, rail: 6.4 }, gentle: 0.05, steepest: 0.1, reach: 150, step: 6 },
+  { on: WALK, clear: { drive: 4.9, walk: 0, rail: 6.3 }, gentle: 0.07, steepest: 0.2, reach: 95, step: 3 },
+];
+const under = (s) => (s.t === 'rail' ? 'rail' : WALK.has(s.c) ? 'walk' : 'drive');
+const level = (s) => s.lv ?? 0;
+const key = (p, i) => p[i] * 1e6 + p[i + 1];
+
+/**
+ * segments, boxes: all streets and their world bounds [x0, z0, x1, z1]. owned: those drawn as bridges over water, fixed:
+ * the height of their vertices by key(). Cut streets are changed in place and their other parts appended to `segments`.
+ * Returns { decks: [{ s, pts: [{ x, z, y, base }] }], free(x, z, r) }, y being the height of the deck and free() whether
+ * a column of radius r there stands clear of all streets on the ground.
+ */
+export function findRaised(city) {
+  const decks = [], above = heights();
+  let free;
+  for (const kind of KINDS) {
+    const found = raise(kind, city, above);
+    for (const d of found.decks) { decks.push(d); above.add(d, (city.widths[d.s.c] ?? 4) / 2); }
+    free ??= found.free;
+  }
+  return { decks, free };
+}
+
+/** Heights of the decks found so far. */
+function heights() {
+  const C = 20, cells = new Map(), at = (x, z) => cells.get(Math.floor(x / C) * 10007 + Math.floor(z / C)) ?? [];
+  return {
+    add(d, hw) {
+      for (let i = 1; i < d.pts.length; i++) {
+        const a = d.pts[i - 1], b = d.pts[i], q = { a, b, hw }, m = hw + 8;
+        for (let x = Math.floor((Math.min(a.x, b.x) - m) / C); x <= Math.floor((Math.max(a.x, b.x) + m) / C); x++)
+          for (let z = Math.floor((Math.min(a.z, b.z) - m) / C); z <= Math.floor((Math.max(a.z, b.z) + m) / C); z++) {
+            const k = x * 10007 + z; let l = cells.get(k); if (!l) cells.set(k, (l = [])); l.push(q);
+          }
+      }
+    },
+    /** Highest deck whose middle lies within r of (x, z); with a direction, the nearest of those running along it, up to 6 m from their edge. */
+    at(x, z, r, ux, uz) {
+      let y = null, best = Infinity;
+      for (const { a, b, hw } of at(x, z)) {
+        const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2));
+        if (ux !== undefined && Math.abs(dx * ux + dz * uz) < 0.9 * Math.sqrt(l2)) continue;
+        const off = Math.hypot(x - a.x - dx * t, z - a.z - dz * t), h = a.y + (b.y - a.y) * t;
+        if (off > (r ?? hw + 6)) continue;
+        if (ux !== undefined ? off - hw < best : y === null || h > y) { y = h; best = off - hw; }
+      }
+      return y;
+    },
+  };
+}
+
+function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, ground, owned, fixed, widths }, above) {
+  const mine = (s) => s.t === 'road' && on.has(s.c) && !s.tu, walks = on === WALK;
+
+  // Only streets near a candidate matter; the city has 36,000.
+  const cells = new Set(), start = [];
+  const box = (i) => {
+    if (4 * i < boxes.length) return [boxes[4 * i], boxes[4 * i + 1], boxes[4 * i + 2], boxes[4 * i + 3]];
+    const p = segments[i].p, b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (let k = 0; k < p.length; k += 2) { b[0] = Math.min(b[0], p[k] / 10); b[1] = Math.min(b[1], -p[k + 1] / 10); b[2] = Math.max(b[2], p[k] / 10); b[3] = Math.max(b[3], -p[k + 1] / 10); }
+    return b;
+  };
+  for (let i = 0; i < segments.length; i++) {
+    const s = segments[i];
+    if (!s.br || !mine(s) || owned.has(s) || level(s) < 1) continue;
+    start.push(s);
+    const b = box(i);
+    for (let x = Math.floor((b[0] - reach) / CELL); x <= Math.floor((b[2] + reach) / CELL); x++)
+      for (let z = Math.floor((b[1] - reach) / CELL); z <= Math.floor((b[3] + reach) / CELL); z++) cells.add(x * 10007 + z);
+  }
+  const near = (i) => {
+    const known = 4 * i < boxes.length, b = known ? boxes : box(i), o = known ? 4 * i : 0;
+    const x1 = Math.floor(b[o + 2] / CELL), z0 = Math.floor(b[o + 1] / CELL), z1 = Math.floor(b[o + 3] / CELL);
+    for (let x = Math.floor(b[o] / CELL); x <= x1; x++) for (let z = z0; z <= z1; z++) if (cells.has(x * 10007 + z)) return true;
+    return false;
+  };
+
+  // Vertices of the local network, and the pieces of everything that may pass below by cell.
+  const nodes = new Map(), pieces = new Map(), paths = new Map();
+  const node = (p, i) => {
+    const k = key(p, i); let n = nodes.get(k);
+    if (!n) nodes.set(k, (n = { x: p[i] / 10, z: -p[i + 1] / 10, links: [], street: false, tops: null, y: fixed.get(k) }));
+    return n;
+  };
+  const base = (n) => (n.y ??= (walks && n.street ? above.at(n.x, n.z, 1) : null) ?? ground(n.x, n.z));
+  for (let i = 0; i < segments.length; i++) {
+    const s = segments[i], p = s.p;
+    if (s.tu || (s.t !== 'road' && s.t !== 'rail') || s.c === 'unknown' || !near(i)) continue;
+    let path = null;
+    if (mine(s) && !owned.has(s)) {
+      const at = [];
+      for (let k = 0; k < p.length; k += 2) at.push(node(p, k));
+      const cost = s.c === 'steps' ? 1 / STAIRS : 1; // metres walked per metre of ramp
+      for (let k = 1; k < at.length; k++) {
+        const l = Math.hypot(at[k].x - at[k - 1].x, at[k].z - at[k - 1].z);
+        at[k].links.push([at[k - 1], l / cost]); at[k - 1].links.push([at[k], l / cost]);
+      }
+      paths.set(s, (path = { s, at, cost, along: false }));
+      if (walks) continue;
+    } else {
+      if (walks || owned.has(s)) for (let k = 0; k < p.length; k += 2) node(p, k).street = true;
+      if (mine(s)) continue; // over water
+    }
+    for (let k = 2; k < p.length; k += 2) {
+      const e = { ax: p[k - 2] / 10, az: -p[k - 1] / 10, bx: p[k] / 10, bz: -p[k + 1] / 10, s, path, k: k / 2, seen: null };
+      for (let x = Math.floor(Math.min(e.ax, e.bx) / CELL); x <= Math.floor(Math.max(e.ax, e.bx) / CELL); x++)
+        for (let z = Math.floor(Math.min(e.az, e.bz) / CELL); z <= Math.floor(Math.max(e.az, e.bz) / CELL); z++) {
+          const c = x * 10007 + z; let a = pieces.get(c); if (!a) pieces.set(c, (a = [])); a.push(e);
+        }
+    }
+  }
+  const streets = (x, z) => pieces.get(Math.floor(x / CELL) * 10007 + Math.floor(z / CELL)) ?? [];
+  // A street with tram tracks in it stays down with its tracks.
+  const tracks = new Map();
+  if (!walks) for (const [c, l] of pieces) { const t = l.filter((e) => e.s.t === 'rail' && !e.s.br && !(e.s.lv < 0)); if (t.length) tracks.set(c, t); }
+  if (tracks.size) for (const n of nodes.values()) if (!n.street) {
+    const near = tracks.get(Math.floor(n.x / CELL) * 10007 + Math.floor(n.z / CELL));
+    if (near) n.street = near.some((e) => distSqToSegment(n.x, n.z, e.ax, e.az, e.bx, e.bz) < 9);
+  }
+
+  /** Distances (m of ramp) from a spot between vertices to all vertices around it, over this network only, up to the first beyond reach. */
+  function spread(from) {
+    const dist = new Map(), queue = [...from];
+    while (queue.length) {
+      let b = 0;
+      for (let i = 1; i < queue.length; i++) if (queue[i][1] < queue[b][1]) b = i;
+      const [n, d] = queue.splice(b, 1)[0];
+      if (dist.has(n)) continue;
+      dist.set(n, d);
+      if ((!n.street || d === 0) && d < reach) for (const [m, l] of n.links) if (!dist.has(m)) queue.push([m, d + l]);
+    }
+    return dist;
+  }
+  /** Sets the slope that top c needs; false if that is too steep. */
+  const fits = (c) => {
+    c.slope = gentle;
+    for (const [n, d] of c.dist) if (d > 0 && (n.street || d >= reach)) c.slope = Math.max(c.slope, (c.y - base(n)) / Math.max(0.1, d - c.half));
+    return c.slope <= steepest;
+  };
+  const accept = (c) => { for (const n of c.dist.keys()) (n.tops ??= []).push(c); };
+  /** Height at share f of piece i (between vertices i and i + 1) of a path. */
+  function height({ s, at, cost, along }, i, f, x, z, y) {
+    const a = at[i], b = at[i + 1], l = b ? Math.hypot(b.x - a.x, b.z - a.z) : 0;
+    const reachFrom = (c) => {
+      const d = Math.min((c.dist.get(a) ?? Infinity) + (l * f) / cost, b ? (c.dist.get(b) ?? Infinity) + (l * (1 - f)) / cost : Infinity);
+      y = Math.max(y, c.y - c.slope * Math.max(0, (c.s === s && c.i === i + 1 ? Math.min(d, (l * Math.abs(f - c.t)) / cost) : d) - c.half));
+    };
+    if (a.tops) for (const c of a.tops) reachFrom(c);
+    if (b?.tops) for (const c of b.tops) if (!a.tops?.includes(c)) reachFrom(c);
+    if (along) { const q = at[i + 1] ?? at[i - 1], h = above.at(x, z, undefined, (q.x - a.x) / (Math.hypot(q.x - a.x, q.z - a.z) || 1), (q.z - a.z) / (Math.hypot(q.x - a.x, q.z - a.z) || 1)); if (h !== null) y = Math.max(y, h); }
+    return y;
+  }
+
+  function sample(path) {
+    const { at } = path, pts = [];
+    for (let i = 0; i < at.length; i++) {
+      const a = at[i], b = at[i + 1], n = b ? Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / step)) : 1;
+      for (let k = 0; k < n; k++) {
+        const x = a.x + (b ? ((b.x - a.x) * k) / n : 0), z = a.z + (b ? ((b.z - a.z) * k) / n : 0), low = ground(x, z);
+        pts.push({ x, z, y: height(path, i, k / n, x, z, low), base: low, keep: k === 0 });
+      }
+    }
+    // A pavement that leaves its raised road comes down on a ramp of its own.
+    if (path.along) for (const back of [false, true]) for (let k = 1; k < pts.length; k++) {
+      const p = pts[back ? pts.length - 1 - k : k], q = pts[back ? pts.length - k : k - 1];
+      p.y = Math.max(p.y, q.y - Math.hypot(p.x - q.x, p.z - q.z) * gentle * 1.5);
+    }
+    return pts;
+  }
+
+  // ---------- What passes below, and how steep the way up has to be. Upper levels stand on the lower ones.
+  start.sort((a, b) => level(a) - level(b));
+  let any = false;
+  const plans = start.map((s) => {
+    const path = paths.get(s), { at } = path, found = [];
+    let beside = 0, along = 0, count = 0, blocked = false;
+    for (let i = 1; i < at.length && !blocked; i++) {
+      const a = at[i - 1], b = at[i], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, seen = {};
+      const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), z0 = Math.min(a.z, b.z), z1 = Math.max(a.z, b.z);
+      for (let k = 0, n = Math.max(1, Math.ceil(l / 10)); k < n; k++) {
+        const x = a.x + (dx * (k + 0.5)) / n, z = a.z + (dz * (k + 0.5)) / n, list = streets(x, z);
+        count++;
+        if (walks && above.at(x, z, undefined, dx / l, dz / l) !== null) along++;
+        // Next to a bridge that stays flat (rails for now), this one has to stay flat too.
+        else if (list.some((e) => {
+          if (!e.s.br || (!walks && e.s.t !== 'rail')) return false;
+          const ex = e.bx - e.ax, ez = e.bz - e.az, el = Math.hypot(ex, ez) || 1;
+          if (level(e.s) < level(s) || Math.abs(ex * dx + ez * dz) < 0.9 * el * l) return false;
+          const t = ((x - e.ax) * ex + (z - e.az) * ez) / (el * el);
+          return t > -0.1 && t < 1.1 && Math.abs((x - e.ax) * ez - (z - e.az) * ex) / el < (walks ? 16 : 9);
+        })) beside++;
+        for (const part of new Set([list, streets(a.x + (dx * k) / n, a.z + (dz * k) / n), streets(a.x + (dx * (k + 1)) / n, a.z + (dz * (k + 1)) / n)])) for (const e of part) {
+          if (e.seen === seen) continue;
+          e.seen = seen;
+          if (Math.max(e.ax, e.bx) < x0 || Math.min(e.ax, e.bx) > x1 || Math.max(e.az, e.bz) < z0 || Math.min(e.az, e.bz) > z1 || (level(e.s) >= level(s) && !e.s.ramp)) continue;
+          const ex = e.bx - e.ax, ez = e.bz - e.az, det = dx * ez - dz * ex;
+          if (!det) continue;
+          const t = ((e.ax - a.x) * ez - (e.az - a.z) * ex) / det, u = ((e.ax - a.x) * dz - (e.az - a.z) * dx) / det;
+          if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+          if (e.path && [e.path.at[e.k - 1], e.path.at[e.k]].some((n) => n === a || n === b)) continue; // they meet here
+          if (owned.has(e.s) || (e.s.br && e.s.t === 'rail' && level(e.s) > 0)) { blocked = true; continue; } // its own height is not known here
+          const sin = Math.abs(det) / (l * Math.hypot(ex, ez)), w = e.s.t === 'rail' ? 3 : widths[e.s.c] ?? 4;
+          found.push({ s, i, t, e, u, x: a.x + dx * t, z: a.z + dz * t, half: Math.min(20, (w / 2 + 1.5) / Math.max(0.3, sin)) });
+          // In an interchange the bridge leads round to the street below: that stays on the ground here.
+          if (e.path && !e.s.br) e.path.at[e.k - 1].street = e.path.at[e.k].street = true;
+        }
+      }
+    }
+    return { s, path, found, beside: beside > count * 0.3, along: along > count * 0.3, blocked };
+  });
+  for (const { s, path, found, beside, along, blocked } of plans) {
+    const { at, cost } = path;
+    if (along) {
+      // The pavement of a raised road: level with it all along, ramps beyond both ends.
+      path.along = true;
+      const pts = sample(path);
+      const ends = [[at[0], pts[0]], [at[at.length - 1], pts[pts.length - 1]]].filter(([, p]) => p.y - p.base > 0.05)
+        .map(([n, p]) => ({ s: null, i: 0, t: 0, y: p.y, half: 0, slope: 0, dist: spread([[n, 0]]) }));
+      if (!ends.every(fits)) { path.along = false; continue; }
+      any = true;
+      ends.forEach(accept);
+      continue;
+    }
+    if (blocked || !found.length || beside) continue;
+    for (const c of found) {
+      const { e, x, z, i, t } = c, low = ground(x, z), a = at[i - 1], b = at[i], l = Math.hypot(b.x - a.x, b.z - a.z);
+      c.y = (e.path ? height(e.path, e.k - 1, c.u, x, z, low) : walks ? above.at(x, z, 1) ?? low : low) + clear[under(e.s)];
+      c.dist = spread([[a, (l * t) / cost], [b, (l * (1 - t)) / cost]]);
+    }
+    if (!found.every(fits)) continue;
+    found.forEach(accept);
+    any = true;
+  }
+  const free = (x, z, r) => !streets(x, z).some((e) => !e.s.br && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (r + (e.s.t === 'rail' ? 1.6 : (widths[e.s.c] ?? 4) / 2)) ** 2);
+  if (!any) return { decks: [], free };
+
+  // ---------- Heights along every street within reach, and the cuts.
+  const out = [];
+  for (const path of paths.values()) {
+    const { s, at } = path;
+    if (!path.along && !at.some((n) => n.tops)) continue;
+    const pts = sample(path);
+    // Runs of raised samples, with one flat sample at either end.
+    const runs = [];
+    for (let i = 0; i < pts.length; i++) if (pts[i].y - pts[i].base > 0.05) {
+      const r = runs[runs.length - 1];
+      if (r && i - 1 <= r[1] + 1) r[1] = Math.min(pts.length - 1, i + 1); else runs.push([Math.max(0, i - 1), Math.min(pts.length - 1, i + 1)]);
+    }
+    if (!runs.length) continue;
+    const parts = [];
+    let from = 0;
+    for (const [a, b] of runs) { if (a > from) parts.push([from, a, false]); parts.push([a, b, true]); from = b; }
+    if (from < pts.length - 1) parts.push([from, pts.length - 1, false]);
+    const whole = { ...s };
+    parts.forEach(([a, b, up], k) => {
+      const own = pts.slice(a, b + 1), flat = [];
+      own.forEach((p, i) => { if (p.keep || i === 0 || i === own.length - 1) flat.push(Math.round(p.x * 10), Math.round(-p.z * 10)); });
+      const part = k ? { ...whole } : s;
+      part.p = flat;
+      // Whatever is laid along streets on the ground (kerbs, lamps, trees) leaves the ramps of car roads alone.
+      if (!walks) { if (up) { part.ramp = !part.br; part.br = 1; } else { delete part.br; delete part.lv; } }
+      if (k) segments.push(part);
+      if (up) out.push({ s: part, pts: own });
+    });
+  }
+  return { decks: out, free };
+}
