@@ -1717,13 +1717,16 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
 
   // Photographed, once the photos are there: until then, and for joints between panels and blocks, it is drawn.
   bool rustic = style == 2 && floors > 2.5 && v < g0;
-  int kind = brick && !rustic ? (base.g > 0.58 * base.r ? 1 : 0) : style == 1 && v <= g0 ? (seed < 0.6 ? 0 : 5) : style == 2 ? 2 : style == 3 || style == 7 ? 3
+  // Under a town house: hewn granite, or render with joints drawn in it to look like stone.
+  bool hewn = rustic && fract(seed * 53.0) < 0.5;
+  int kind = hewn ? 5 : rustic ? 3 : brick ? (base.g > 0.58 * base.r ? 1 : 0) : style == 1 && v <= g0 ? (seed < 0.6 ? 0 : 5) : style == 2 ? 2 : style == 3 || style == 7 ? 3
     : style == 4 || style == 1 || style == 0 ? 4 : style == 5 ? 6 : -1;
   bool whole = kind == 0 || kind == 1 || kind == 4 || kind == 5; // the photo has the bricks or boards in it
   vec3 paint = c;
+  if (rustic) paint = hewn ? vec3(0.37, 0.35, 0.32) * (0.85 + 0.3 * fract(seed * 17.0)) : mix(c, vec3(0.45, 0.42, 0.37), brick ? 0.8 : 0.45);
   if (style == 1 && v <= g0) paint = seed < 0.6 ? vec3(0.36, 0.15, 0.09) * (0.85 + seed * 0.5) : vec3(0.42, 0.4, 0.36);
   if (!whole || photoOn < 1.0) {
-    if (brick) c = fBricks(c, p, vec2(0.27, 0.085), 0.014, px);
+    if (brick && !rustic) c = fBricks(c, p, vec2(0.27, 0.085), 0.014, px);
     else if (style == 1 && v > g0) c *= 1.0 - 0.3 * fLine(u, 0.2, 0.035, px.x);          // vertical wood panel
     else if (style == 4 || style == 0) c *= 1.0 - 0.32 * fLine(u, 0.22, 0.035, px.x);
     else if (style == 6) c *= 1.0 - 0.22 * fLine(u, 0.3, 0.1, px.x);                      // corrugated sheet
@@ -1733,8 +1736,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       // Landshovdingehus: the "stone" storey under two wooden ones, in brick or granite-grey blocks.
       c = seed < 0.6 ? fBricks(vec3(0.36, 0.15, 0.09) * (0.85 + seed * 0.5), p, vec2(0.27, 0.085), 0.014, px)
                      : fBricks(vec3(0.42, 0.4, 0.36), p, vec2(0.95, 0.45), 0.03, px);
-    } else if (style == 2 && floors > 2.5 && v < g0) {
-      c = fBricks(mix(c, vec3(0.45, 0.42, 0.37), 0.45), p, vec2(1.3, 0.5), 0.05, px);     // rusticated base
+    } else if (rustic) {
+      c = fBricks(paint, p, vec2(1.3, 0.5), 0.05, px);     // rusticated base
     }
   }
   float shown = photoOn;                       // the photo itself is laid on further down, together with the plinth's
@@ -1762,12 +1765,12 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (near > 0.0 && style != 5 && style != 0) {
     float streak = fNoise(vec2(u * 3.1 + seed * 40.0, v * 0.2)), blotch = fNoise(p * 1.3 + seed * 33.0);
     float wear = (streak - 0.5) * 0.17 + (blotch - 0.5) * 0.12;
-    if (!brick && (style == 2 || style == 3)) {
+    if ((!brick || rustic) && (style == 2 || style == 3)) {
       wear += 0.07 * smoothstep(0.7, 0.72, fNoise(p * vec2(0.42, 0.33) + seed * 70.0) + 0.04 * blotch);
       if (px1 < 0.03 && photoOn < 1.0) wear += (fNoise(p * 38.0) - 0.5) * 0.09 * (1.0 - smoothstep(0.008, 0.03, px1));
     }
     wear -= 0.2 * (1.0 - smoothstep(0.3, 0.75 + 0.7 * streak, v));
-    if (brick || (style == 1 && v <= g0 && seed < 0.6)) {
+    if ((brick && !rustic) || (style == 1 && v <= g0 && seed < 0.6)) {
       // Batches from different kilns, a few bricks across, and a day's work at a time. Seen when single bricks no longer are.
       wear += (fNoise(p * vec2(1.9, 5.5) + seed * 61.0) - 0.5) * 0.2 + (fHash(vec2(floor(v / 1.36 + 0.3 * streak), seed * 77.0)) - 0.5) * 0.07;
     }
@@ -1841,7 +1844,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
 
   if (kind >= 0 && shown > 0.0 && px1 < 0.4) {
     Photo photo = photoPick(kind, p + vec2(seed * 37.0, 0.0), dx, dy); // no two houses start at the same brick
-    c *= mix(vec3(1.0), photo.tint, shown);
+    // The yellow bricks in the picture came from one batch; those of the 1890s did not.
+    vec3 tint = kind == 1 ? photo.tint * mix(vec3(1.0), photo.tint, 0.8) : photo.tint;
+    c *= mix(vec3(1.0), tint, shown);
     fTilt = photo.tilt * shown;
     fNook = mix(1.0, photo.occlusion, shown);
   }
@@ -2020,7 +2025,16 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       if (style == 1 || style == 2 || style == 4) bars = max(fCov(abs(q.x) - 0.035, px.x), fCov(abs(q.y - half_.y * 0.35) - 0.03, px.y));
       else if (style == 3) bars = fCov(abs(q.x - half_.x * 0.3) - 0.035, px.x);
       else if (style == 7) bars = max(fLine(q.x, 0.45, 0.04, px.x), fLine(q.y, 0.6, 0.04, px.y));
-      if (style != 5) bars = max(bars, near * (1.0 - fCov(fBox(q, half_ - 0.055), px1)));   // the casement itself
+      if (style != 5) {
+        vec2 rail = abs(q) - half_ + 0.055;
+        // Bars are flat in front and puttied in at a slant: one side turns to the light, the other away.
+        if (bars > 0.0 && near > 0.0 && px1 < 0.02 && style != 7) {
+          bool lying = style != 3 && abs(q.y - half_.y * 0.35) < 0.03;
+          float off = lying ? (q.y - half_.y * 0.35) / 0.03 : (style == 3 ? q.x - half_.x * 0.3 : q.x) / 0.035;
+          fRound += (lying ? up : right) * sign(off) * smoothstep(0.45, 0.6, abs(off)) * 0.4 * bars * open * (1.0 - side) * (1.0 - smoothstep(0.008, 0.02, px1));
+        }
+        bars = max(bars, near * (1.0 - fCov(max(rail.x, rail.y), px1)));   // the casement itself
+      }
       inside = mix(inside, frameC * 0.9, bars * (1.0 - far));
       // Glass mirrors and lets light through; unlike paint it hardly brightens where the sun falls on it.
       fSun *= 1.0 - 0.6 * glass * (1.0 - bars) * (1.0 - side) * open * near;
@@ -2064,6 +2078,22 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     c *= 1.0 - 0.35 * sill * (door ? 0.0 : 1.0);
     // Under a door lies a stone threshold instead of the frame.
     if (door && !portal && face.y < -half_.y) frameC = vec3(0.3, 0.29, 0.27);
+    if (near > 0.0 && frame > 0.0 && open < 1.0 && px1 < 0.03 && style >= 1 && style <= 4 && !portal) {
+      // Boards or dressed stone, not a drawn outline: rounded edges, joints under the head, grain, and dirt where rain leaves it.
+      float fine = 1.0 - smoothstep(0.012, 0.03, px1);
+      vec2 over = abs(face) - half_;
+      bool lying = over.y > 0.0 && (over.y > over.x || !(style == 2));
+      vec2 along = lying ? face.yx : face.xy;
+      float grain = fNoise(vec2(along.x * 70.0, along.y * 3.0) + id * 37.0) - 0.5, spots = fNoise(vec2(face.x * 17.0, face.y * 2.3) + id * 53.0);
+      float low = 1.0 - smoothstep(0.0, 0.5, face.y + half_.y + frameW);
+      frameC *= 1.0 + fine * (0.13 * grain + 0.16 * (id - 0.6) - 0.3 * low * spots - 0.07 * smoothstep(0.4, 0.9, spots));
+      frameC = mix(frameC, frameC * vec3(0.86, 0.82, 0.74), fine * smoothstep(0.3, 0.9, spots) * (0.25 + 0.6 * low));
+      if (style != 2) frameC *= 1.0 - 0.45 * fine * fCov(abs(over.y) - 0.002, px1) * step(0.0, over.x);
+      float bend = smoothstep(frameW - 0.016, frameW, d) - (1.0 - smoothstep(0.0, 0.014, d));
+      if (style == 2) bend += 0.8 * (smoothstep(0.045, 0.06, d) - smoothstep(0.06, 0.075, d));   // a moulding cut into the stone
+      vec2 way = arched && face.y > 0.0 ? normalize(face) : over.x > over.y ? vec2(sign(face.x), 0.0) : vec2(0.0, sign(face.y));
+      fRound += (right * way.x + up * way.y) * bend * 0.75 * fine * frame * (1.0 - open);
+    }
     c = mix(c, frameC, frame);
     c = mix(c, inside, open);
     opening = max(open, frame);
@@ -2162,7 +2192,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float knock = fNoise(vec2(v * 5.0, seed * 80.0 + step(toLast, toFirst) * 7.0));
       float radius = (brick || style == 1 || style == 4 || style == 5 ? 0.014 : 0.032) * (0.6 + 0.8 * knock) + 0.03 * smoothstep(0.78, 0.95, knock);
       float wide = max(radius, px.x), bend = clamp(1.0 - edge / wide, 0.0, 1.0) * near * (radius / wide);
-      fRound = right * (toFirst < toLast ? -bend : bend);
+      fRound += right * (toFirst < toLast ? -bend : bend);
       c *= 1.0 + 0.1 * bend - 0.1 * near * knock * (1.0 - smoothstep(0.0, 0.3, edge)) * (1.0 - bend);
     }
   }
