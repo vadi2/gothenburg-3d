@@ -43,7 +43,7 @@ function modern({ grille = 0.42, lampY, lampH = 0.15, lampIn = 0.5, lampBack = 0
     const l0 = o.front(lampIn), l1 = o.z(f - lampBack), at = (s) => l0 + (l1 - l0) * s, rise = 0.045;
     strip(l0, l1, (s) => lampY - lampH + rise * s + 0.03 * s * s, (s) => lampY + rise * s, C.HOUSING, { n: 14, k: 3, out: 0.008 });
     strip(at(0.05), at(0.7), (s) => lampY - lampH * 0.6 + rise * s * 0.7, (s) => lampY - lampH * 0.4 + rise * s * 0.7, C.LENS, { n: 8, out: 0.014 });
-    if (near) for (const [a, b] of [[0.12, 0.28], [0.42, 0.58]]) strip(at(a), at(b), lampY - lampH * 0.88 + rise * a, lampY - lampH * 0.62 + rise * a, C.WHITE, { n: 2, out: 0.012 });
+    if (near) for (const [a, b] of [[0.12, 0.28], [0.42, 0.58]]) strip(at(a), at(b), lampY - lampH * 0.88 + rise * a, lampY - lampH * 0.62 + rise * a, C.LENS, { n: 2, out: 0.012 });
     strip(at(0.76), at(0.94), lampY - lampH * 0.42 + rise * 0.7, lampY - lampH * 0.34 + rise * 0.8, BLINK, { n: 3, out: 0.014 });
     // Rear lamps: on the wall, and up beside the rear window.
     const r0 = o.z(r + 0.34), r1 = o.rear(rearIn);
@@ -230,6 +230,7 @@ export const CARS = { v60, v90, v70, xc60, xc90, s240, e240, e740, ...classics(s
 for (const [name, how] of Object.entries({ v60: {}, v90: {}, xc60: {}, xc90: {}, xc40: { shoulder: 0.028, door: 0.036, rise: 0.09 }, v70: { shoulder: 0.045, line: 0.13, under: 0.016, door: 0.016 },
   v40: { rise: 0.12 }, ex30: { door: 0.022 }, liftback: { shoulder: 0.03, door: 0.034 }, suv: { shoulder: 0.026 }, coupe: { shoulder: 0.026 },
   oldXc90: { shoulder: 0.05, line: 0.14, under: 0.016, door: 0.014 } })) CARS[name].press = pressed(CARS[name], how);
+for (const name of ['s240', 'e240', 'e740', 'e850', ...Object.keys(classics(s240))]) CARS[name].oldPlate = true; // from before the blue field
 /** The electric ones, mostly in the quiet greys their maker sells them in. */
 const ELECTRIC = [['#e6e7e5', 5], ['#15171a', 5], ['#8c9093', 4], ['#4b5054', 3], ['#2b3a4c', 2], ['#b9b3a6', 1]];
 export const PAINTS = { v60: TODAY, xc40: TODAY, v40: TODAY, liftback: ELECTRIC, suv: ELECTRIC, coupe: ELECTRIC,

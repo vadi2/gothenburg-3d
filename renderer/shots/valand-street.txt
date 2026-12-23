@@ -13,3 +13,5 @@ person 9 -66 -3 near 2
 person 3 -48 -7 near 0
 person 6 -48.5 -7.9 near 2
 person 1 -74 -8 away 0
+person 2 -55.5 -9.8 away 1
+person 10 -56.2 -9 away 0
