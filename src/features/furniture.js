@@ -1,23 +1,26 @@
 // Street lamps and benches, placed from open data and turned towards the street or path they serve.
 //
-// Kinds of lamp: tall and short ones with an arm over the carriageway, lanterns along paths and in parks,
-// and high poles beside highways, with an arm to either side in the middle strip. Positions are worked out in slices after `ready`; meshes are built per tile
-// when the camera first comes near, because neither lamps nor benches are visible from far away.
+// Six kinds of lamp: tall and short ones with an arm over the carriageway, lanterns along
+// paths and in parks, white globes on plain posts among the post-war blocks of the suburbs, and high
+// poles beside highways, with an arm to either side in the middle strip.
+// Positions are worked out in slices after `ready`; meshes are built per tile when the camera
+// first comes near, because neither lamps nor benches are visible from far away.
 import { hash01 } from '../core/geo.js';
 import { streetIndex, along, CARS, M_ALL, MAJOR, RAIL } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
-import { lampFine, highLampFine, lanternFine, benchFine, shining } from './furniture-fine.js';
+import { lampFine, highLampFine, lanternFine, globeFine, benchFine, shining } from './furniture-fine.js';
 import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
+import { estates } from '../yards/estates.js';
 import { elbowRoom, MAST } from './elbow-room.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
 
 const TILE = 250;                          // m
 const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
 const FINE = 45;                           // m; closer than this they have their detailed models
-const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3, HIGH = 4, DOUBLE = 5;
+const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3, GLOBE = 4, HIGH = 5, DOUBLE = 6;
 const POLE = [[0, 0, 0, 0, 0.1]], SEAT = [[-0.75, -0.05, 0.75, -0.05, 0.25]]; // footprints, see posts.js
-const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1], null, [1.7, 10.8], [1.7, 10.8]]; // arm length, height of the light
+const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1], null, [0, 3.72], [1.7, 10.8], [1.7, 10.8]]; // arm length, height of the light
 const WOOD = ['#8f8776', '#6a3b30', '#7d7463', '#34402f']; // the city's: yellow-grey glaze (NCS S 3502-Y), English red (6030-Y80R), dark green (8010-G10Y)
 
 export default {
@@ -41,6 +44,7 @@ export default {
       const lamps = yield* placeLamps(ctx, points.street_lamp || [], streets, room);
       /** For the glow at night: x, y, z of every light, y being the height above sea level. */
       ctx.lampHeads = lamps.heads; ctx.lampDirs = lamps.dirs;
+      ctx.lampsRound = lamps.round; // the numbers of those that shine to all sides
       state.lamps = { items: lamps.items, parts: POLE }; // highway-rails.js goes round them
       const benches = yield* placeBenches(ctx, points.bench || [], streets, room);
       state.placed = room.count; // the masts of catenary.js keep clear of these
@@ -72,6 +76,8 @@ function beside(p, x, z) {
 
 function* placeLamps(ctx, flat, streets, room) {
   const n = flat.length / 2, heads = new Float32Array(n * 6), dirs = new Float32Array(n * 2), items = [];
+  const among = yield* estates(ctx);
+  const round = new Set();
   let k = 0;
   for (let i = 0; i < n; i++) {
     if (i % 25 === 24) yield;
@@ -102,6 +108,7 @@ function* placeLamps(ctx, flat, streets, room) {
         if (!ctx.blockedAt(bx, bz) && !streets.covering(bx, bz, M_ALL)) { x = bx; z = bz; }
       }
     }
+    if (kind === LANTERN && among(x, z)) kind = GLOBE;
     const verge = offPath(ctx, streets, x, z);
     if (verge) ({ x, z } = verge);
     if (misplaced(ctx, x, z) || onTrack(streets, x, z)) { // houses, streets and tracks are not always drawn exactly where the lamp was surveyed
@@ -116,6 +123,7 @@ function* placeLamps(ctx, flat, streets, room) {
     ({ x, z } = it);
     const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z);
     heads[3 * k] = x + Math.sin(rot) * arm; heads[3 * k + 1] = y + h; heads[3 * k + 2] = z + Math.cos(rot) * arm;
+    if (kind === GLOBE) round.add(k);
     dirs[k++] = rot;
     if (kind === DOUBLE) {
       heads[3 * k] = x - Math.sin(rot) * arm; heads[3 * k + 1] = y + h; heads[3 * k + 2] = z - Math.cos(rot) * arm;
@@ -123,7 +131,8 @@ function* placeLamps(ctx, flat, streets, room) {
     }
     items.push({ kind, x, y, z, rot });
   }
-  return { heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
+  ctx.stats.globeLamps = round.size;
+  return { round, heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
 }
 
 const highway = (s) => s.cls === 'motorway' || s.cls === 'trunk';
@@ -290,7 +299,7 @@ function* placeBenches(ctx, flat, streets, room) {
 function* createTiles(ctx, group, items) {
   const { THREE } = ctx;
   const mat = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
-  const geos = [lampGeo(THREE, ...HEAD[TALL]), lampGeo(THREE, ...HEAD[SHORT]), lanternGeo(THREE), benchGeo(THREE), highGeo(THREE, ...HEAD[HIGH], [1]), highGeo(THREE, ...HEAD[DOUBLE], [1, -1])];
+  const geos = [lampGeo(THREE, ...HEAD[TALL]), lampGeo(THREE, ...HEAD[SHORT]), lanternGeo(THREE), benchGeo(THREE), globeGeo(THREE), highGeo(THREE, ...HEAD[HIGH], [1]), highGeo(THREE, ...HEAD[DOUBLE], [1, -1])];
   yield;
   const near = yield* createNear(ctx, group, items);
   yield;
@@ -375,7 +384,7 @@ function* createNear(ctx, group, items) {
   yield;
   const o = new THREE.Object3D(), MOST = 256, WHITE = new THREE.Color(1, 1, 1);
   const shapes = [];
-  for (const make of [() => lampFine(THREE, ...HEAD[TALL]), () => lampFine(THREE, ...HEAD[SHORT]), () => lanternFine(THREE), () => benchFine(THREE), () => highLampFine(THREE, ...HEAD[HIGH], [1]), () => highLampFine(THREE, ...HEAD[DOUBLE], [1, -1])]) { shapes.push(make()); yield; }
+  for (const make of [() => lampFine(THREE, ...HEAD[TALL]), () => lampFine(THREE, ...HEAD[SHORT]), () => lanternFine(THREE), () => benchFine(THREE), () => globeFine(THREE), () => highLampFine(THREE, ...HEAD[HIGH], [1]), () => highLampFine(THREE, ...HEAD[DOUBLE], [1, -1])]) { shapes.push(make()); yield; }
   const meshes = shapes.map((geo) => {
     const m = new THREE.InstancedMesh(geo, mat, MOST);
     m.setColorAt(0, WHITE);
@@ -429,7 +438,7 @@ function* createNear(ctx, group, items) {
 }
 
 // ---------- Models. Fronts face +z, origin on the ground.
-const STEEL = '#7b8287', HIGH_STEEL = '#8f969a', IRON = '#2c3431', LENS = '#f3ead2';
+const STEEL = '#7b8287', HIGH_STEEL = '#8f969a', IRON = '#2c3431', LENS = '#f3ead2', GLASS = '#efeee8';
 const tube = (T, r0, r1, h, n, y) => new T.CylinderGeometry(r0, r1, h, n, 1, true).translate(0, y, 0);
 
 function lampGeo(T, arm, h) {
@@ -458,6 +467,13 @@ function lanternGeo(T) {
     [tube(T, 0.2, 0.12, 0.42, 6, 4.06), LENS],
     [new T.ConeGeometry(0.3, 0.18, 6, 1, true).translate(0, 4.36, 0), IRON],
     [new T.CircleGeometry(0.3, 6).rotateX(Math.PI / 2).translate(0, 4.27, 0), IRON],
+  ]);
+}
+
+function globeGeo(T) {
+  return model(T, [
+    [tube(T, 0.045, 0.045, 3.5, 5, 1.75), STEEL],
+    [new T.SphereGeometry(0.225, 8, 6).translate(0, 3.72, 0), GLASS],
   ]);
 }
 

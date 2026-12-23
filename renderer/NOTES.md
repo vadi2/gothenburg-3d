@@ -69,4 +69,4 @@
   What it shows only at certain hours is always in the dump: `compile.cpp` has to leave it out (the "Stängt" cards).
 
 ## Next
-Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: guests all in winter coats.
+Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: the wicker and steel chairs of the outdoor cafés are plain boxes.
