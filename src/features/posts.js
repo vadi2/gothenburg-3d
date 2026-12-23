@@ -2,6 +2,7 @@
 // Features list what they have drawn with ctx.posts.push({ kind, items: [{ x, z, rot }], parts }), at any time.
 //   parts: [[ax, az, bx, bz, r], ...] is the footprint in the model's own metres (front towards +z): bars of
 //   half thickness r from a to b, or round posts where a = b. It may also be a function of the item.
+//   away: (x, z) => true while the thing that stands there has been put away, like café tables at night.
 //   onDeck: true for things on a viaduct: they stand at their own height, item.y, and the street below stays free.
 // This file indexes the lists and registers ctx.postAt(x, z, r, dx, dz, y), which src/bike/bike.js asks every
 // step: what does a disc of radius r at x,z touch while moving towards (dx, dz), at height y?
@@ -23,13 +24,13 @@ export default {
       if (!docks && ctx.bikeShare) { docks = true; ctx.posts.push(dockRows(ctx.bikeShare)); }
       ctx.postsIndexed = !work && taken === ctx.posts.length; // false while postAt does not know all of them yet
       if (ctx.postsIndexed) return;
-      const { kind, items, parts, onDeck } = ctx.posts[work ? taken - 1 : taken++]; // one list at a time
+      const { kind, items, parts, onDeck, away } = ctx.posts[work ? taken - 1 : taken++]; // one list at a time
       work ??= index(kind, items, parts);
       let step;
       const t0 = performance.now(), finished = ctx.spare(() => (step = work.next()).done);
       spent += performance.now() - t0;
       if (!finished) return;
-      lists.push(Object.assign(step.value, { onDeck: onDeck && nearestHeight(items) }));
+      lists.push(Object.assign(step.value, { onDeck: onDeck && nearestHeight(items), away }));
       ms[kind] = Math.round(spent); // set only now: others wait for it
       work = null; spent = 0;
     });
@@ -37,7 +38,7 @@ export default {
     ctx.postAt = (x, z, r, dx, dz, y) => {
       for (const touching of lists) {
         const hit = touching(x, z, r, dx, dz);
-        if (hit && (y === undefined || Math.abs((touching.onDeck ? touching.onDeck(hit.x, hit.z) : ctx.heightAt(hit.x, hit.z)) - y) < HEADROOM)) return hit;
+        if (hit && !touching.away?.(hit.x, hit.z) && (y === undefined || Math.abs((touching.onDeck ? touching.onDeck(hit.x, hit.z) : ctx.heightAt(hit.x, hit.z)) - y) < HEADROOM)) return hit;
       }
       return null;
     };

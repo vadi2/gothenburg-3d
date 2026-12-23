@@ -750,6 +750,37 @@ const CEILING_LAMPS = `vec3 ceilingLamps(vec3 n, float lit) {
 // Tinted glass closes up towards the distance where the opaque panes take over.
 const SHUT = `float shut = smoothstep(${(NEAR * 0.55).toFixed(1)}, ${NEAR.toFixed(1)}, length(vViewPosition));`;
 
+/**
+ * What a flat side mirrors: a row of houses and trees 13 m away, the street in front of it and the sky above. rgb is the colour,
+ * a = 1 where it is open sky. It hangs on world coordinates, so it slides along the side as the tram passes. `blur` in metres.
+ */
+const STREET_MIRROR = `float hash1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+vec4 streetMirror(vec3 P, vec3 along, float height, vec3 N, vec3 R, float blur, vec3 haze) {
+  vec2 axis = along.xy;
+  float ahead = dot(R, N), open = smoothstep(0.35, 0.6, abs(N.y));
+  float t = 13.0 / max(ahead, 0.08), y = height + R.y * t, u = dot(P.xz + R.xz * t, abs(dot(N.xz, axis)) > 0.66 ? vec2(-axis.y, axis.x) : axis);
+  float wu = max(fwidth(u), blur) + 0.02, wy = max(fwidth(y), blur) + 0.02;
+  float house = floor(u / 17.0), h = hash1(house), at = (u / 17.0 - house) * 17.0;
+  float top = 11.0 + 9.0 * hash1(house + 5.3);
+  vec3 wall = haze * mix(vec3(0.72, 0.62, 0.5), vec3(0.46, 0.29, 0.22), step(0.6, h)) * (0.75 + 0.5 * hash1(house + 9.1));
+  vec2 bay = abs(fract(vec2(at / 2.43, y / 3.4)) - 0.5) * vec2(2.43, 3.4);
+  float pane = (1.0 - smoothstep(0.55 - wu * 0.5, 0.55 + wu * 0.5, bay.x)) * (1.0 - smoothstep(0.85 - wy * 0.5, 0.85 + wy * 0.5, bay.y));
+  wall *= 1.0 - 0.45 * mix(0.23, pane, clamp(1.25 - max(wu, wy), 0.0, 1.0));
+  float cell = floor(u / 9.0), k = hash1(cell + 2.7); // trees in front of about half of it
+  vec2 crown = vec2((u / 9.0 - cell - 0.5) * 9.0, y - 5.6 - k) / vec2(2.6 + k, 3.0);
+  float edge = 0.12 * sin(u * 3.1 + 2.0 * sin(y * 2.3)) + 0.08 * sin(y * 5.7 + u * 2.0);
+  float tree = step(0.45, k) * (1.0 - smoothstep(0.85, 1.0 + blur * 0.4, length(crown) + edge));
+  tree *= 1.0 - along.z;
+  wall = mix(wall, haze * vec3(0.44, 0.37, 0.3), along.z);
+  float sky = smoothstep(mix(top, 15.0, along.z) - wy, mix(top, 15.0, along.z) + wy, y), road = 1.0 - smoothstep(-wy, wy, y);
+  vec3 air = mix(haze, haze * vec3(0.42, 0.6, 0.85), smoothstep(0.05, 0.8, R.y));
+  vec3 c = mix(wall, air, sky);
+  c = mix(c, haze * vec3(0.15, 0.2, 0.08) * (1.0 + 2.0 * edge), tree); sky *= 1.0 - tree;
+  c = mix(c, haze * vec3(0.24, 0.235, 0.23), road);
+  return vec4(mix(c, air, open), mix(sky * (1.0 - road), 1.0, open));
+}
+`;
+
 /** What a lit pane shows from afar: the pale ceiling, the far side, and the heads and seats in front of it. */
 const LIT_PANE = `vec3 litPane(vec3 at, float glow) {
   float y = at.y, w = max(fwidth(at.z), 1e-3), sharp = clamp(1.5 - w * 4.0, 0.0, 1.0);
@@ -784,13 +815,19 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
   mat.name = `tram-${kind}`;
   mat.customProgramCacheKey = () => mat.name;
   mat.onBeforeCompile = (sh) => {
-    sh.vertexShader = 'attribute float slide, door, glow, far, near;\nvarying float vGlow;\nvarying vec3 vAt;\n' + sh.vertexShader
+    sh.vertexShader = 'attribute float slide, door, glow, far, near;\nvarying float vGlow;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.vertexShader
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vPlace = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+        // The nearest of eight compass directions: measured from the middle of the city, any finer turn would whip the mirrored street along.
+        // z = 1 at the change from one to the next, in a curve: there the houses fade to one tone, so nothing jumps.
+        float turn = atan(instanceMatrix[2].z, instanceMatrix[2].x) / 0.785398 + 0.5, way = floor(turn) * 0.785398;
+        vAxis = vec3(cos(way), sin(way), 1.0 - smoothstep(0.01, 0.09, 0.5 - abs(fract(turn) - 0.5)));`)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;\ntransformed.z += slide * door;\ntransformed *= 1.0 - far * near;\nvGlow = glow;');
     // Lights: `glow` up to 1 is warm light from inside, 2 is a lamp shining in its own colour.
     sh.uniforms.lit = lit; sh.uniforms.haze = haze;
-    sh.fragmentShader = CEILING_LAMPS + LIT_PANE + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow;\nvarying vec3 vAt;\n' + sh.fragmentShader
+    sh.fragmentShader = CEILING_LAMPS + LIT_PANE + (kind === 'interior' ? '' : STREET_MIRROR) + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.fragmentShader
       // Paint: joints between the side panels, and road dirt that thickens towards the rail.
-      .replace('#include <color_fragment>', kind === 'interior' ? WOVEN : !body ? '#include <color_fragment>' : `#include <color_fragment>
+      .replace('#include <color_fragment>', kind === 'interior' ? WOVEN : !body ? '#include <color_fragment>\nfloat gloss = 1.0, dirt = 0.0;' : `#include <color_fragment>
         float side = step(1.25, abs(vAt.x)) * step(vAt.y, 3.2), w = max(fwidth(vAt.z), 1e-3);
         float joint = abs(fract((vAt.z + 4.7) / 1.6 + 0.5) - 0.5) * 1.6;
         diffuseColor.rgb *= 1.0 - 0.45 * side * step(abs(vAt.y - 1.98), 1.2) * (1.0 - smoothstep(0.004, 0.004 + w, joint)) * min(1.0, 0.012 / w);
@@ -825,24 +862,31 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
       .replace('#include <normal_fragment_maps>', !pbr ? '#include <normal_fragment_maps>' : `if (vGlow > 0.005 && vGlow < 0.9)
           normal = normalize(normal + 0.006 * vec3(sin(vAt.z * 4.1 + vAt.y * 2.3), sin(vAt.z * 2.7 - vAt.y * 5.0), 0.0));
         ${body ? '// Sheet metal is never quite flat either.\n        else normal = normalize(normal + 0.012 * vec3(sin(vAt.z * 3.9 + 1.7 * sin(vAt.y * 3.0)), sin(vAt.y * 6.0 + 1.3 * sin(vAt.z * 2.1)), 0.0));' : ''}`)
+      // Cinematic: the map of the sky knows no houses, so put the street in front of it.
+      .replace('#include <lights_fragment_end>', !pbr ? '#include <lights_fragment_end>' : `#include <lights_fragment_end>
+        if (gloss > 0.5 && vGlow < 0.9) {
+          bool pane = vGlow > 0.005;
+          vec3 N = inverseTransformDirection(normal, viewMatrix), V = normalize(vPlace - cameraPosition);
+          vec4 street = streetMirror(vPlace, vAxis, vAt.y, N, reflect(V, N), pane ? 0.3 : 0.9, haze);
+          float f = 0.05 + 0.95 * pow(1.0 - abs(dot(V, N)), 5.0);
+          reflectedLight.indirectSpecular = mix(street.rgb * f * (pane ? 2.6 : 0.8 * (1.0 - dirt)), reflectedLight.indirectSpecular, street.a);
+        }`)
       .replace('#include <emissivemap_fragment>', glass ? '' : `#include <emissivemap_fragment>
         totalEmissiveRadiance += vGlow > 1.5 ? ${kind === 'interior' ? 'lit' : 'max(lit, 0.6)'} * 2.0 * diffuseColor.rgb : ${kind === 'interior' ? 'step(0.7, vAt.y) * diffuseColor.rgb * (ceilingLamps(normal, lit) + step(2.45, vAt.y) * lit * vec3(0.4, 0.42, 0.46))' : 'lit * lit * lit * litPane(vAt, vGlow)'};`)
-      .replace('#include <opaque_fragment>', pbr ? `${glass ? `
+      .replace('#include <opaque_fragment>', kind === 'interior' ? '#include <opaque_fragment>' : pbr ? `${glass ? `
         ${SHUT}
-        diffuseColor.a = mix(0.3 - 0.18 * lit + 0.5 * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0), 1.0, shut);
+        diffuseColor.a = mix(0.55 - 0.43 * lit + 0.35 * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0), 1.0, shut);
         // What it mirrors is not dimmed by being see-through.
         outgoingLight = outgoingLight / diffuseColor.a + shut * lit * lit * lit * litPane(vAt, vGlow);` : ''}
         #include <opaque_fragment>`
-      // Standard: glass (0 < glow < 1), and faintly the glossy paint, mirrors the sky above a simple skyline, which slides along as the tram passes.
+      // Standard: glass (0 < glow < 1), and faintly the glossy paint, mirrors the street.
       : `if (${body ? 'vGlow < 0.9 && max(diffuseColor.r, diffuseColor.b) > 0.012' : 'vGlow > 0.005 && vGlow < 0.9'}) {
-          vec3 V = -normalize(vViewPosition), R = inverseTransformDirection(reflect(V, normal), viewMatrix);
-          float roofs = 0.08 + 0.14 * fract(sin(floor(atan(R.z, R.x) * 14.0) * 12.9898) * 43758.5);
-          vec3 air = mix(haze, haze * vec3(0.42, 0.6, 0.85), smoothstep(0.05, 0.8, R.y));
-          vec3 mirror = mix(haze * vec3(0.3, 0.29, 0.27), air, smoothstep(roofs - 0.01, roofs + 0.01, R.y));
-          float fresnel = pow(1.0 - abs(dot(V, normal)), 3.0);
-          outgoingLight += mirror * (vGlow < 0.005 ? 0.02 + 0.3 * fresnel : 0.1 + 0.55 * fresnel);
+          vec3 V = normalize(vPlace - cameraPosition), N = inverseTransformDirection(normal, viewMatrix);
+          vec3 mirror = streetMirror(vPlace, vAxis, vAt.y, N, reflect(V, N), vGlow < 0.005 ? 0.9 : 0.3, haze).rgb;
+          float fresnel = pow(1.0 - abs(dot(V, N)), 3.0);
+          outgoingLight += mirror * (vGlow < 0.005 ? (0.05 + 0.32 * fresnel) * (1.0 - ${body ? 'dirt' : '0.0'}) : 0.2 + 0.55 * fresnel);
           ${glass ? `${SHUT}
-          diffuseColor.a = mix(0.32 - 0.2 * lit + 0.5 * fresnel, 1.0, shut);
+          diffuseColor.a = mix(0.55 - 0.43 * lit + 0.35 * fresnel, 1.0, shut);
           outgoingLight = outgoingLight / diffuseColor.a * mix(0.75, 1.0, shut) + shut * lit * lit * lit * litPane(vAt, vGlow);` : ''}
         }
         #include <opaque_fragment>`);
