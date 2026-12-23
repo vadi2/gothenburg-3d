@@ -14,5 +14,5 @@ struct Live {
 private:
   struct View { float eye[3], tanX, right[3], tanY, up[3], lens, fwd[3], pad; };
   struct Params { View now, old; uint32_t res[2], moving, fresh; int32_t step; uint32_t last; float strength, pad; };
-  View old{}, base{}; bool fresh = true, held = true; uint32_t w = 0, h = 0, flip = 0; WGPUBuffer hist[2]{}, guide[2]{}, tmp[2]{}, pic[2]{}, u[8]{}; WGPUBuffer sparks = nullptr, heap = nullptr, lit = nullptr, uP = nullptr; uint32_t count = 0, fixed = 0, room = 0; WGPUComputePipeline pP = nullptr, pJ = nullptr, pT = nullptr, pV = nullptr, pS = nullptr, pR = nullptr;
+  View old{}, base{}; bool fresh = true, held = true; uint32_t w = 0, h = 0, flip = 0; WGPUBuffer hist[2]{}, guide[2]{}, tmp[2]{}, pic[2]{}, u[8]{}; WGPUBuffer sparks = nullptr, heap = nullptr, lit = nullptr, uP = nullptr; uint32_t count = 0, fixed = 0, room = 0; WGPUComputePipeline pP = nullptr, pF = nullptr, pJ = nullptr, pT = nullptr, pV = nullptr, pS = nullptr, pR = nullptr;
 };
