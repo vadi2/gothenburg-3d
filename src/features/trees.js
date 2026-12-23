@@ -672,7 +672,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     [cardMap.value, cardSun.value] = maps;
     lastPos.x = Infinity; // select again
   }, { standard: true, first: true });
-  if (CLOSE) ctx.later('tree-leaves', async ({ texture, pause }) => {
+  if (CLOSE) ctx.later('tree-leaves', async ({ texture }) => {
     const t = await texture(leafFile, { srgb: true, anisotropy });
     t.minFilter = THREE.LinearMipmapNearestFilter; // half the reads; leaves hide the steps between levels
     ctx.renderer.initTexture(t);
