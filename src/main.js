@@ -6,10 +6,12 @@ import { createBike } from './bike/bike.js';
 import { keys, isGameKey } from './core/keys.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
 import { createPost } from './core/post.js';
+import { readQuality } from './core/quality.js';
 import { createHud } from './ui/hud.js';
 
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+// Cinematic smooths edges in its own texture (post.js); the canvas would only waste memory on it.
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic', powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
