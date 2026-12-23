@@ -93,25 +93,26 @@ function laid(xz, squares, color) {
 
 /** Slabs between houses, gravel over grass, treads on steps. */
 function footpath(ctx, line, width, y, steps) {
-  const xz = steps ? line : rounded(line), n = xz.length / 2 - 1, m = 2 * (n >> 1);
+  const xz = steps ? line : rounded(line), n = xz.length / 2 - 1, m = 2 * (n >> 1), colors = [];
   const kind = steps ? 2 : ctx.terrain?.pavedAt((xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 ? 1 : 0;
-  return { xz, width, y, colors: Array.from({ length: n }, (_, k) => footpathColor(xz[2 * k], xz[2 * k + 1], xz[2 * k + 2], xz[2 * k + 3], width, kind)) };
+  for (let i = 0; i < 2 * n; i += 2) colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, kind));
+  return { xz, width, y, colors };
 }
 
-/** Rounds the sharp corners (more than 25 degrees) of a line. */
+/** Rounds the sharp corners (more than 35 degrees) of a line. */
 function rounded(p) {
   let out = null; // most lines have none
   for (let i = 2; i < p.length - 2; i += 2) {
-    const ax = p[i - 2] - p[i], az = p[i - 1] - p[i + 1], bx = p[i + 2] - p[i], bz = p[i + 3] - p[i + 1];
-    const la = Math.hypot(ax, az), lb = Math.hypot(bx, bz), r = Math.min(2.5, 0.45 * la, 0.45 * lb);
-    if (r < 0.3 || (ax * bx + az * bz) / (la * lb) < -0.906) { out?.push(p[i], p[i + 1]); continue; }
-    out ??= Array.from(p.subarray(0, i));
-    for (const t of [0, 0.33, 0.67, 1]) {
-      const a = (r * (1 - t) * (1 - t)) / la, b = (r * t * t) / lb;
-      out.push(p[i] + ax * a + bx * b, p[i + 1] + az * a + bz * b);
-    }
+    const x = p[i], z = p[i + 1], ax = p[i - 2] - x, az = p[i - 1] - z, bx = p[i + 2] - x, bz = p[i + 3] - z;
+    const la = Math.sqrt(ax * ax + az * az), lb = Math.sqrt(bx * bx + bz * bz), r = Math.min(2.5, 0.45 * la, 0.45 * lb);
+    if (r < 0.4 || ax * bx + az * bz < -0.82 * la * lb) { out?.push(x, z); continue; }
+    if (!out) { out = []; for (let k = 0; k < i; k++) out.push(p[k]); }
+    const a = r / la, b = r / lb;
+    out.push(x + ax * a, z + az * a, x + 0.25 * (ax * a + bx * b), z + 0.25 * (az * a + bz * b), x + bx * b, z + bz * b);
   }
-  return out ? Float64Array.from([...out, p.at(-2), p.at(-1)]) : p;
+  if (!out) return p;
+  out.push(p[p.length - 2], p[p.length - 1]);
+  return Float64Array.from(out);
 }
 
 /** Returns fn(x, z): the colour of the paved square at this point, or null. */
