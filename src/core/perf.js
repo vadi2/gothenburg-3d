@@ -7,6 +7,7 @@
 //  4. Moving InstancedMeshes are drawn through copies that hold only the visible instances (perf-instances.js).
 //  5. three.js does not even look at what is hidden by 2 (skip-hidden.js).
 //  6. Large and high-DPI screens get fewer pixels while the frame rate is poor (sharpness.js).
+//  7. Walls close by are drawn as bare depth first, so that no colour is worked out for what they hide (depth-first.js).
 // Feature code keeps its own mesh: tiles are children of it that read its material and shadow flags live.
 // If a feature later rewrites instance matrices/colours/count or swaps the geometry, the mesh is un-tiled.
 //
@@ -19,6 +20,7 @@ import { SHADOW_LAYER, apparentSize, canCompact, compactInstances } from './perf
 import { skipHidden } from './skip-hidden.js';
 import { splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
+import { depthFirst } from './depth-first.js';
 
 const TILE = 250;            // m, instances (merged geometry: tile-split.js)
 const MIN_VERTS = 15000, MIN_INSTANCES = 400;
@@ -47,10 +49,13 @@ export function optimiseScene(ctx, warm) {
   const culled = []; // {object, sphere, maxDist, mask}
   const compacted = [];
   const hidden = skipHidden();
+  const walls = depthFirst();
   const seen = new WeakSet();
   if (shadow) shadow.onCascade = (i, frustum) => { for (const c of compacted) c.cascade(i, frustum); };
 
   function adopt(mesh) {
+    const first = walls.add(mesh);
+    if (first) { seen.add(first); warm.add(first); }
     if (shadow && canCompact(mesh)) {
       compacted.push(compactInstances(mesh, mirror, { pixels: minPixels, px: PX }));
       stats.compacted++;
@@ -118,6 +123,7 @@ export function optimiseScene(ctx, warm) {
       const now = Math.sqrt(dx * dx + dy * dy + dz * dz) - radius * scale - 10 < Math.min(maxDist, fog) ? mask : 0;
       if (object.layers.mask !== now) { object.layers.mask = now; changed = true; }
     }
+    stats.depthFirst = walls.update(last);
     if (changed) hidden.refresh();
   };
   const untile = (i) => {

@@ -2,16 +2,20 @@
 // Overture `places` say what kind of business sits where; names are invented (see shops/catalog.js).
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { classify } from '../buildings/classify.js';
+import { LAMELLA } from '../buildings/styles.js';
 import { TYPES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { houseOf, houseFront } from './shops/house.js';
+import { buildTerrace, planTerraces, terraceGlass } from './shops/terrace.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;          // metres; one mesh per tile
 const DETAIL = 240;        // metres; beyond this only windows, signs and awnings are drawn, without shadows
 const FINE = 170;          // metres; beyond this, small parts are left out in Standard
+const INSIDE = 50;          // metres; tables, chairs and rails of a terrace are drawn up to here
 const VISIBLE = 500;       // metres; tiles further than this from the camera are hidden
 const REACH = 32;          // how far a place may be from its facade
 const FRONTAGE = 20;       // how far from its centre line a shopping street gets extra shops
@@ -28,7 +32,6 @@ const shutAt = ([closes, opens], hour) => {
   return Math.max(0, Math.min(1, h - open, 24 - h));
 };
 // Same lists as in buildings.js, for balconiesOf (kinds that never get shops are left out).
-const FLATS = new Set(['apartments', 'residential', 'dormitory']), OFFICES = new Set(['office', 'commercial', 'hotel', 'retail', 'supermarket']);
 const WITHOUT_BALCONIES = new Set(['cabin', 'bungalow', 'farm', 'shelter', 'kiosk', 'service', 'toilets', 'boathouse',
   'industrial', 'warehouse', 'transportation', 'hangar', 'manufacture', 'sports_centre']);
 const BACK_STREETS = new Set(['service', 'footway', 'path', 'cycleway', 'track']);
@@ -171,10 +174,17 @@ export default {
     const [{ places }, { buildings }, { segments }] = await Promise.all([ctx.load('places'), ctx.load('buildings'), ctx.load('roads')]);
     // Matching ~10 000 places to facades takes about half a second, so it runs in slices after the game is
     // ready instead of delaying the first ride. The result does not depend on frame rate or position.
-    let gateways = null, atlas = null;
+    let gateways = null, atlas = null, mapped = null; // mapped: where trees will stand
+    const seating = (ctx.seating = { done: false }); // street-details.js waits for this: bins and racks go round the tables
     let matching = (function* () {
       const shops = yield* placeShops(ctx, places, buildings, segments, (b) => gateways.get(b)?.runs);
+      yield* planTerraces(ctx, shops, mapped);
       atlas = yield* buildAtlas(THREE, ctx.renderer, ctx.quality === 'cinematic');
+      // Tables go between the lamps, benches and trees: see elbow-room.js. All three are there by now, as a rule.
+      while (ctx.furniture && !ctx.furniture.done) yield true;
+      const patience = performance.now() + 20000; // in case the trees failed to load
+      while (!ctx.trees && 'feature:trees' in ctx.timings && performance.now() < patience) yield true;
+      yield* publishTables(ctx, shops, atlas);
       return shops;
     })();
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.
@@ -198,7 +208,7 @@ export default {
       const front = likeMesh(mat);
       front.castShadow = true;
       front.customDepthMaterial = depth;
-      for (const m of [front, likeMesh(paneMat)]) ctx.prepare(m);
+      for (const m of [front, likeMesh(paneMat), likeMesh(clearMat)]) ctx.prepare(m);
       ctx.stats.shops = shops.length;
       ctx.stats.shopTiles = tiles.size;
       ctx.stats.shopTypes = count;
@@ -271,6 +281,7 @@ vMirror = reflect(toShop, normal);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float hours;\n' + AWAY_PARS)
         .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= 1.0 - 0.9 * shutNow(hours);');
     };
+    const clearMat = terraceGlass(THREE, sky);
     const group = new THREE.Group();
     group.name = 'shops';
     ctx.scene.add(group);
@@ -279,10 +290,20 @@ vMirror = reflect(toShop, normal);
     // time nor memory. A busy tile takes 40 ms, so it is made in steps over several frames and shown when complete.
     let job = null;
     function* build(t) {
-      const b = new Builder(THREE, atlas.white), p = new Builder(THREE, atlas.white);
-      for (const s of t.shops) { buildShop(b, p, s, atlas); yield; }
-      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = spillGeometry(ctx, t.shops);
+      const b = new Builder(THREE, atlas.white), p = new Builder(THREE, atlas.white), clear = new Builder(THREE, atlas.white);
+      t.inside = [];
+      for (const s of t.shops) {
+        const inside = s.terrace && new Builder(THREE, atlas.white);
+        buildShop(b, p, s, atlas, clear, inside);
+        yield;
+        if (!inside) continue;
+        const m = new THREE.Mesh(yield* inside.geometry(), mat);
+        m.receiveShadow = true; m.customDepthMaterial = depth; m.matrixAutoUpdate = false; m.userData.at = s;
+        t.inside.push(m);
+      }
+      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = spillGeometry(ctx, t.shops), panes = clear.pos.length ? yield* clear.geometry() : null;
       yield;
+      // From here on without a pause: the loop below takes a tile with a mesh for a finished one.
       t.mesh = new THREE.Mesh(front, mat);
       t.mesh.receiveShadow = true;
       t.mesh.customDepthMaterial = depth;
@@ -292,6 +313,12 @@ vMirror = reflect(toShop, normal);
       t.panes = new THREE.Mesh(glass, paneMat);
       t.panes.matrixAutoUpdate = false;
       group.add(t.panes);
+      if (panes) {
+        group.add(...t.inside);
+        t.clear = new THREE.Mesh(panes, clearMat);
+        t.clear.matrixAutoUpdate = false;
+        group.add(t.clear);
+      }
       t.spill = new THREE.Mesh(light, spillMat);
       t.spill.matrixAutoUpdate = false;
       t.spill.visible = false;
@@ -304,11 +331,12 @@ vMirror = reflect(toShop, normal);
         if (!gateways) { // asked for only now, because landmarks change the list of buildings while loading
           gateways = new Map();
           held = true;
-          loadPassages(ctx).then((r) => { gateways = r.byBuilding; }, () => {}).finally(() => { held = false; });
+          Promise.all([loadPassages(ctx).then((r) => { gateways = r.byBuilding; }), ctx.load('trees').then((d) => { mapped = d.trees; })]).catch(() => {}).finally(() => { held = false; });
         }
         if (held) return;
         let step;
-        if (ctx.spare(() => (step = matching.next()).done, 2)) { matching = null; open(step.value); }
+        ctx.spare(() => { step = matching.next(); return step.done || step.value; }, 2); // true: it waits for the lamps
+        if (step?.done) { matching = null; try { open(step.value); } finally { seating.done = true; } }
         return;
       }
       const c = ctx.camera.position, night = ctx.sky?.night ?? 0, hour = ctx.sky?.time ?? 12;
@@ -321,6 +349,11 @@ vMirror = reflect(toShop, normal);
         const d = Math.hypot(t.x - c.x, t.z - c.z, c.y);
         if (t.mesh) {
           t.mesh.visible = t.panes.visible = d < VISIBLE;
+          if (t.clear) t.clear.visible = d < FINE;
+          for (const m of t.inside) {
+            const e = Math.hypot(m.userData.at.x - c.x, m.userData.at.y - c.y, m.userData.at.z - c.z);
+            m.visible = e < INSIDE; m.castShadow = e < INSIDE / 2;
+          }
           t.mesh.castShadow = d < DETAIL;
           t.spill.visible = night > 0.05 && d < DETAIL;
           t.mesh.geometry.setDrawRange(0, d < fine ? Infinity : t.mesh.userData.coarse);
@@ -518,7 +551,7 @@ function facadeSlots(ctx, { b }, runs) {
 
 /**
  * Where a post-war block has its balconies: null, or a function giving the [from, to] metres they cover along a wall.
- * Mirrors `classify` and the balcony part of buildings.js, which draws them only near the camera and does not list them.
+ * Mirrors the balcony part of buildings.js, which draws them only near the camera and does not list them.
  */
 function balconiesOf(b) {
   const h = b.h / 10, f = b.r[0], j = hash01(Math.abs(f[0] * 31 + f[1] * 17 + f.length) % 1000003);
@@ -534,9 +567,8 @@ function balconiesOf(b) {
     if (r === f) ccw = a > 0;
     area += r === f ? Math.abs(a) : -Math.abs(a);
   }
-  const dist = Math.hypot(f[0], f[1]) / 10, flats = !b.c || FLATS.has(b.c);
-  if (best <= 14 || h > 27 || (OFFICES.has(b.c) && (area > 4000 || dist > 1500))) return null;
-  if (flats && h < 8.5 ? area < 260 : (flats && h < 12.6 && area < 2500) || dist < 1700) return null;
+  const dist = Math.hypot(f[0], f[1]) / 10;
+  if (best <= 14 || classify(b, h, area, dist) !== LAMELLA) return null;
   return (ax, az, tx, tz, len) => {
     const side = ccw ? 1 : -1; // buildings.js walks every wall counter-clockwise
     if (len < best * 0.8 || (-tz * 0.6 - tx * 0.8) * side > 0) return [];
@@ -596,7 +628,7 @@ function streetSide(ctx, s, e) {
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */
 class Builder {
-  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.room = []; this.kind = []; this.at = []; this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.c = new THREE.Color(); }
+  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.room = []; this.kind = []; this.at = []; this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
   frame(s) { this.s = s; this.t = 0; this.rx = s.nz; this.rz = -s.nx; }
   /** Four [u, y, d] corners, counter-clockwise from the visible side. */
   quad(p, color = '#ffffff', uv = this.white, glow = 0, room = 0) {
@@ -612,7 +644,7 @@ class Builder {
       this.nor.push(rx * nu + s.nx * nd, ny, rz * nu + s.nz * nd);
       this.uv.push(i === 1 || i === 2 ? uv[2] : uv[0], i > 1 ? uv[3] : uv[1]);
       this.col.push(c.r, c.g, c.b);
-      this.glow.push(glow); this.room.push(room); this.kind.push(this.k); this.at.push(u + s.seed % 97, y, d); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));
+      this.glow.push(glow || this.lit); this.room.push(room); this.kind.push(this.k); this.at.push(u + s.seed % 97, y, d); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));
     }
     // Coarse quads go first in the index, so a far tile can stop drawing after them.
     (this.coarse ? this.idx : this.fine).push(first, first + 1, first + 2, first, first + 2, first + 3);
@@ -699,17 +731,18 @@ const ALUMINIUM = ['#26292c', '#3a3d40', '#4c4238', '#7f8587', '#d9d7d0'], PIER 
 const CHAIRS = ['#26282a', '#6b4a2e', '#a67c48', '#3b5040', '#7f2d2a', '#d8d2c4'];
 const FLOWERS = ['#d8436a', '#f0b429', '#fbeff0', '#a24fa8', '#e8703a'];
 
-function buildShop(t, panes, s, atlas) {
+function buildShop(t, panes, s, atlas, clear, inside) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
-  t.frame(s); panes.frame(s);
+  t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s);
   const group = hoursOf(s.type), late = group > 3 ? 1 : -1, night = late < 0 && h('n') < 0.4; // negative glow: goes out at closing time
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer or cooler
   const light = `rgb(${lamp | 0},${lamp * (0.93 + 0.07 * cool) | 0},${lamp * (0.84 + 0.16 * cool) | 0})`;
-  const shuts = late < 0 ? 0.15 + 0.6 * h('z') : 0; // when in the closing hour this one clears up
+  const shuts = shutsOf(s); // when in the closing hour this one clears up
   if (s.house) {
     const top = houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h });
     if (h('b') < 0.5) hangingSign(t, s, atlas, T, late, h, Math.max(2.9, top - 0.3));
-    pavement(t, s, atlas, T, shuts, h);
+    if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: (s.house.door - (s.house.n - 1) / 2) * s.house.bw });
+    else pavement(t, s, atlas, T, shuts, h);
     return;
   }
   const style = frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
@@ -773,7 +806,7 @@ function buildShop(t, panes, s, atlas) {
   t.coarse = false; t.k = 0;
 
   // Awning below the fascia: sloped cloth (seen from both sides) and a valance.
-  if (h('a') < T.awning) {
+  if (h('a') < T.awning && !s.terrace) {
     const k = Math.floor(h('s') * STRIPES.length), uv = atlas.stripes[k], out = 1.25, yb = 2.32, yt = 2.82, yv = yb - 0.22;
     t.k = CLOTH; t.t = shuts;
     // The cloth sags a little between the wall and the front bar, and its edge hangs down in tongues, one per stripe.
@@ -796,7 +829,8 @@ function buildShop(t, panes, s, atlas) {
   }
 
   if (h('b') < 0.8) hangingSign(t, s, atlas, T, late, h, 3.55);
-  pavement(t, s, atlas, T, shuts, h);
+  if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: (plain ? 0.38 : -0.38) * s.w });
+  else pavement(t, s, atlas, T, shuts, h);
 }
 
 const picker = (h) => (list, k) => list[Math.floor(h(k) * list.length) % list.length];
@@ -811,13 +845,56 @@ function hangingSign(t, s, atlas, T, late, h, y0) {
   t.quad([[u - 0.03, y0, d0], [u - 0.03, y0, d1], [u - 0.03, y1, d1], [u - 0.03, y1, d0]], '#ffffff', ic, 0.8 * late);
 }
 
+/** Where a café has its tables: [{ u, d, third }], third: a chair on the street side as well as the two along the wall. */
+function tablesOf(s, atlas) {
+  const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
+  if (s.drop > 0.25 || T.buckets || s.room <= 2.6 || s.w <= 4.8 || h('c') >= T.tables) return [];
+  const door = s.house && (s.house.door - (s.house.n - 1) / 2) * s.house.bw, board = atlas.boards[s.type] && h('p') < 0.55; // the A-board stands in the middle
+  const n = Math.max(2, Math.floor((s.w - 2.2) / 2.15) + 1), out = [];
+  for (const d of s.room > 5.8 ? [1.55, 3.55] : [1.55]) for (let i = 0; i < n; i++) {
+    const u = -hw + 1 + ((s.w - 2.2) * i) / (n - 1);
+    if (d < 2 && ((s.house?.rise > 0.1 && Math.abs(u - door) <= 1.85) || (board && Math.abs(u + 0.1) < 1.25))) continue;
+    out.push({ u, d, third: s.room > d + 2.4 && h('t' + i + d) < 0.5 });
+  }
+  return out;
+}
+const CHAIR = 0.66; // m from the middle of the table to that of a chair
+
+/** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts }], closing(item) 0..1, away(item) }, for the guests. */
+function* publishTables(ctx, shops, atlas) {
+  const parts = ({ third }) => [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])];
+  const items = [], room = ctx.furniture?.room, trunks = new Grid(8), wanted = new Set(), list = ctx.trees?.list || [];
+  for (const s of shops) for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) wanted.add(trunks.key(Math.floor((s.x + i) / 8), Math.floor((s.z + j) / 8)));
+  for (let i = 0; i < list.length; i++) {
+    if (i % 4000 === 0) yield;
+    const { x, z } = list[i];
+    if (wanted.has(trunks.key(Math.floor(x / 8), Math.floor(z / 8)))) trunks.insert(list[i], x, z, x, z);
+  }
+  const inTree = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8);
+  for (const s of shops) s.tables = (s.terrace ? [] : tablesOf(s, atlas)).filter(({ u, d, third }) => {
+    const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
+    const t = { x, y: s.y - s.drop / 2, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) };
+    if ([[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j))) || room?.fits(t, parts) === false) return false;
+    room?.add(t, parts);
+    return items.push(t);
+  });
+  const closing = (t) => (t.group > 3 ? 0 : shutAt(HOURS[t.group], ctx.sky?.time ?? 12)), away = (t) => t.shuts > 0 && closing(t) > t.shuts;
+  ctx.cafeTables = { items, closing, away, chair: CHAIR };
+  const near = new Grid(8);
+  for (const t of items) near.insert(t, t.x - 1.5, t.z - 1.5, t.x + 1.5, t.z + 1.5);
+  ctx.posts.push({ kind: 'table', items, parts,
+    away: (x, z) => { let best = 9, at = null; for (const t of near.at(x, z)) { const d = (t.x - x) ** 2 + (t.z - z) ** 2; if (d < best) { best = d; at = t; } } return !!at && away(at); } });
+}
+/** How far into the closing hour this shop clears up; 0: never. */
+const shutsOf = (s) => (hoursOf(s.type) > 3 ? 0 : 0.15 + 0.6 * hash01('z' + s.seed));
+
 /** Things on the pavement, only where they stay clear of the roadway and the ground is level. */
 function pavement(t, s, atlas, T, shuts, h) {
   if (s.drop > 0.25) return;
   const hw = s.w / 2, pick = picker(h);
   const y = -s.drop / 2;
   t.t = -shuts;
-  const seating = !T.buckets && s.room > 2.6 && s.w > 4.8 && h('c') < T.tables;
+  const { tables } = s, seating = tables.length > 0;
   if (s.room > 1.9 && atlas.boards[s.type] && h('p') < 0.55) {
     const list = atlas.boards[s.type], uv = list[Math.floor(h('pt') * list.length)], u = seating ? -0.1 : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45;
     // A-board standing square to the wall, facing riders in both directions.
@@ -833,11 +910,10 @@ function pavement(t, s, atlas, T, shuts, h) {
     }
   } else if (seating) {
     const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch');
-    for (const u of [-hw + 1, hw - 1.2]) {
-      const d = 1.55;
-      if (s.house?.rise > 0.1 && !clear(u, 0.8)) continue;
+    for (const { u, d, third } of tables) {
       cafeTable(t, u, y, d, wood);
-      for (const side of [-1, 1]) cafeChair(t, u + side * 0.62, y, d, side, seat);
+      for (const side of [-1, 1]) cafeChair(t, u + side * CHAIR, y, d, side, seat);
+      if (third) cafeChair(t, u, y, d + CHAIR, 1, seat, true);
     }
   }
   t.t = 0;
@@ -881,14 +957,15 @@ function cafeTable(t, u, y, d, color) {
   }
 }
 
-/** Light café chair whose back is on the `side` away from the table. */
-function cafeChair(t, u, y, d, side, color) {
+/** Light café chair whose back is on the `side` away from the table; out: the table is towards the wall instead of beside it. */
+function cafeChair(t, cu, y, cd, side, color, out = false) {
+  const put = (u0, u1, y0, y1, d0, d1) => (out ? t.box(cu + d0, cu + d1, y0, y1, cd + u0, cd + u1, color, true) : t.box(cu + u0, cu + u1, y0, y1, cd + d0, cd + d1, color, true));
   const w = 0.19, leg = 0.013;
   for (const a of [-1, 1]) for (const b of [-1, 1]) {
     const back = a === side;
-    t.box(u + a * w - leg, u + a * w + leg, y, y + (back ? 0.86 : 0.44), d + b * w - leg, d + b * w + leg, color, true);
+    put(a * w - leg, a * w + leg, y, y + (back ? 0.86 : 0.44), b * w - leg, b * w + leg);
   }
-  t.box(u - w - 0.02, u + w + 0.02, y + 0.43, y + 0.46, d - w - 0.02, d + w + 0.02, color, true);
-  t.box(u - w, u + w, y + 0.2, y + 0.215, d - w - 0.01, d - w + 0.01, color, true); t.box(u - w, u + w, y + 0.2, y + 0.215, d + w - 0.01, d + w + 0.01, color, true);
-  for (const [y0, y1] of [[0.56, 0.64], [0.74, 0.86]]) t.box(u + side * w - 0.01, u + side * w + 0.01, y + y0, y + y1, d - w, d + w, color, true);
+  put(-w - 0.02, w + 0.02, y + 0.43, y + 0.46, -w - 0.02, w + 0.02);
+  put(-w, w, y + 0.2, y + 0.215, -w - 0.01, -w + 0.01); put(-w, w, y + 0.2, y + 0.215, w - 0.01, w + 0.01);
+  for (const [y0, y1] of [[0.56, 0.64], [0.74, 0.86]]) put(side * w - 0.01, side * w + 0.01, y + y0, y + y1, -w, w);
 }

@@ -21,7 +21,9 @@ export function sunAt(hours) {
 // sun) are measured from the photographs in sky-photo.js, because the haze has to meet them.
 // hemiI is what fills the shade: in photos, asphalt in shade is #6b6465 to #727678 while in sun it is #b1a9a6.
 const KEYS = [
-  { e: -16, zenith: '#070d1e', horizon: '#1a2740', glow: '#24324a', light: '#b4c3e0', lightI: 1.1, sky: '#7d8cad', ground: '#454853', hemiI: 1.6, glowI: 0.2 },
+  // Once the blue of dusk is gone the city itself lights the sky from below: brown-black, never navy.
+  { e: -16, zenith: '#0f0d0f', horizon: '#33281f', glow: '#372b21', light: '#cbc8c6', lightI: 0.8, sky: '#978d86', ground: '#544a42', hemiI: 1.6, glowI: 0.2 },
+  { e: -10.5, zenith: '#131014', horizon: '#382c25', glow: '#43332a', light: '#c6c6ca', lightI: 0.8, sky: '#938e8f', ground: '#544c47', hemiI: 1.7, glowI: 0.3 },
   { e: -8,  zenith: '#111f42', horizon: '#3a4a6c', glow: '#8a6a72', light: '#b4c3e0', lightI: 0.7, sky: '#8b98b8', ground: '#54555f', hemiI: 2.0, glowI: 0.6 },
   { e: -4,  zenith: '#22396a', horizon: '#6f7a98', glow: '#d98b66', light: '#ff9a62', lightI: 0, sky: '#a3abc4', ground: '#6b6668', hemiI: 3.2, glowI: 0.95 },
   { e: 1,   zenith: '#4a6890', horizon: '#aaa5a6', glow: '#fbbd84', light: '#ff9050', lightI: 1.4, sky: '#c6c4cb', ground: '#857a72', hemiI: 3.3, glowI: 1 },
