@@ -152,12 +152,13 @@ export default {
       buildShip(fleet.get(key), b, ring, { cabin: GLASS });
     }
     for (const [key, f] of fleet) place(`Ships ${key}`, f, -DROP);
+    ctx.materials.near('rock', (x, z) => Math.hypot(x + 4005, z - 2052) < 160); // the shore by the red stone at Röda Sten
     ctx.scene.add(group);
   },
 };
 
-/** Photographed materials (core/materials.js), all of them already in use on the houses and streets, so nothing more to fetch. */
-const PHOTOS = ['brick-yellow', 'brick-red', 'plaster-rough', 'plaster-smooth', 'concrete', 'wood-panel', 'granite-blocks', 'granite-slabs', 'roof-tiles', 'setts'];
+/** Photographed materials (core/materials.js), all of them already in use on the houses, streets and ground, so nothing more to fetch. */
+const PHOTOS = ['brick-yellow', 'brick-red', 'plaster-rough', 'plaster-smooth', 'concrete', 'wood-panel', 'granite-blocks', 'granite-slabs', 'roof-tiles', 'setts', 'rock'];
 
 /**
  * One material for all models here. Cinematic: physically based, mirroring the sky through the environment map
@@ -366,7 +367,8 @@ function surfaceMaterial(ctx) {
             rough = fract(-vGlass.x);
             // Metres on this face: to the right, and up the wall or the slope.
             vec3 N = normalize(vWorldN);
-            skinRight = abs(N.y) > 0.98 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(N.z, 0.0, -N.x));
+            skinRight = abs(N.y) > 0.98 || sort == 10 && N.y > 0.4 ? // rounded rock takes its picture from above
+               vec3(1.0, 0.0, 0.0) : normalize(vec3(N.z, 0.0, -N.x));
             skinUp = cross(N, skinRight);
             vec2 at = vec2(dot(vWorldP, skinRight), dot(vWorldP, skinUp)), ax = vec2(dot(stepX, skinRight), dot(stepX, skinUp)), ay = vec2(dot(stepY, skinRight), dot(stepY, skinUp));
             float coarse = max(max(abs(ax.x), abs(ay.x)) * 0.4, max(abs(ax.y), abs(ay.y)));
@@ -378,10 +380,11 @@ function surfaceMaterial(ctx) {
               vec3 burnt = mix(vec3(0.88, 0.86, 0.83), vec3(1.09, 1.09, 1.08), each_) * (each_ > 0.95 ? 0.8 : 1.0);
               diffuseColor.rgb *= mix(vec3(1.0), mix(burnt, vec3(0.86, 0.90, 0.98), joint * 0.8), (1.0 - smoothstep(0.02, 0.06, coarse)) * (1.0 - photoOn));
             }
-            if (photoOn > 0.0 && coarse < 0.5) {
+            float there = photoOn * (sort == 10 ? photoReady(10) : 1.0);
+            if (there > 0.0 && coarse < 0.5) {
               if (sort == 5) skin = photoFixed(sort, at, ax, ay); else skin = photoPick(sort, at, ax, ay); // among boards nobody sees the repeat
-              diffuseColor.rgb *= mix(vec3(1.0), skin.tint, photoOn);
-              rough = clamp(rough * mix(1.0, skin.roughness * 1.18, photoOn), 0.08, 1.0);
+              diffuseColor.rgb *= mix(vec3(1.0), skin.tint, there);
+              rough = clamp(rough * mix(1.0, skin.roughness * 1.18, there), 0.08, 1.0);
             }
           } else if (vGlass.x < 0.0) {
             metal = step(vGlass.x, -1.0);

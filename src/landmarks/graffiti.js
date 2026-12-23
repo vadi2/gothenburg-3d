@@ -46,14 +46,15 @@ function paint() {
   };
   /** Fat letters like balloons; each is a blob round a bent spine. */
   const balloons = (x, y, w, h, n, fills, line, ground) => {
-    const spines = Array.from({ length: n }, (_, i) => {
-      const u = x + ((i + 0.5) * w) / n, d = (w / n) * 0.3, kind = Math.floor(r(5)), a = y - h * r(0.92, 0.78), b = y - h * r(0.2, 0.08), m = y - h * 0.5, j = () => r(d * 0.4, -d * 0.4);
+    const spines = Array.from({ length: n }, (_, i) => { // six shapes that are no letters
+      const u = x + ((i + 0.5) * w) / n, d = (w / n) * 0.3, kind = (i * 5 + Math.floor(r(2)) * 2 + n) % 6, a = y - h * r(0.92, 0.78), b = y - h * r(0.2, 0.08), m = y - h * 0.5, j = () => r(d * 0.4, -d * 0.4);
       return [
-        [[u - d, b], [u - d + j(), a], [u + d, a + h * 0.12], [u - d * 0.3, m], [u + d, m + h * 0.12], [u - d * 0.4, b]],
-        [[u + d, a + h * 0.1], [u - d, a + j()], [u - d, b], [u + d, b - h * 0.08]],
-        [[u - d, b], [u + j(), a], [u + d, b], [u + d * 0.4, m + h * 0.1], [u - d * 0.5, m + h * 0.1]],
-        [[u + d, a + j()], [u - d, a + h * 0.12], [u + d * 0.8, m + j()], [u + d * 0.6, b], [u - d, b]],
-        [[u - d, a], [u - d * 0.6, b], [u + d * 0.7, b + j()], [u + d, a]],
+        [[u - d, b], [u - d + j(), a], [u + d, a + h * 0.1], [u - d * 0.2, m], [u + d * 1.1, b]],
+        [[u + d, a + h * 0.1], [u - d, a + j()], [u - d, m], [u + d, m + h * 0.05], [u + d * 0.5, b]],
+        [[u - d, a + h * 0.1], [u + j(), b], [u + d, a], [u + d, b - h * 0.05]],
+        [[u + d, b], [u + d * 0.7, a + j()], [u - d, a + h * 0.2], [u - d * 0.8, b], [u + d * 0.2, m]],
+        [[u - d, m], [u + j(), a], [u + d, m + h * 0.1], [u - d * 0.6, b], [u + d * 1.1, b]],
+        [[u - d, a], [u - d * 0.5, m + h * 0.2], [u + d, a + h * 0.1], [u + j(), b], [u - d, b - h * 0.1]],
       ][kind];
     });
     const trace = (p) => { g.beginPath(); g.moveTo(...p[0]); for (let i = 1; i < p.length - 1; i++) g.quadraticCurveTo(...p[i], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); g.lineTo(...p.at(-1)); g.stroke(); };

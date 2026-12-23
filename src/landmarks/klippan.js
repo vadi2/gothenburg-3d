@@ -1,6 +1,6 @@
 // The south bank from Stigberget to Klippan: Sjömanstornet, Amerikaskjulet, Sjömagasinet and Röda Sten Konsthall.
 // All draw with the sculptor of landmarks-river.js, in world metres (east, north) with heights above the ground.
-// No photographs or drawings were at hand: each comment says what is published, everything else is interpreted.
+// Röda Sten follows photographs. For the others none were at hand: each comment says what is published, everything else is interpreted.
 
 import { uv } from './graffiti.js';
 
@@ -297,26 +297,49 @@ export function rodaSten(s, ring, ground, extra = []) {
   s.at(0, 0, 0);
   const E = -4005, N = -2052.4, y0 = ground(E, N), RED = ['#d3142c', '#c51027', '#dc2338'], STONES = ['#8f7f6c', '#7d766c', '#9b8063', '#6f6b66', '#a08c74'], SLAB = ['#80756a', '#776d64', '#887a6b'];
   s.finish(RED, 0.24);
-  /** A block with uneven, mostly flat sides. */
-  const rock = (e, n, y, a, b, c, k, paint, rings = 5, round = 9) => {
-    const turn = chance(k) * TAU, p = Array.from({ length: rings }, (_, j) => Array.from({ length: round }, (_, i) => {
-      const f = -0.45 + (j / (rings - 1)) * (Math.PI / 2 + 0.45), t = -(i / round) * TAU, w = j === rings - 1 ? 1 : 0.78 + 0.4 * chance(k + i * 3.1 + j * 0.31), x = a * w * Math.cos(f) ** 0.6 * Math.cos(t), z = b * w * Math.cos(f) ** 0.6 * Math.sin(t);
-      return [e + x * Math.cos(turn) - z * Math.sin(turn), n + x * Math.sin(turn) + z * Math.cos(turn), y + c * (j === rings - 1 ? 1 : 0.85 + 0.3 * chance(k + i * 1.7 + j * 5.3)) * Math.sin(f)];
-    }));
-    for (let j = 0; j < rings - 1; j++) for (let i = 0; i < round; i++) { const q = (i + 1) % round; s.quad(p[j][q], p[j][i], p[j + 1][i], p[j + 1][q], paint[Math.floor(chance(k + i + j * 9) * paint.length)]); }
+  s.photo([...STONES, ...SLAB], 'rock', 0.85);
+  /** A blasted block: a box with every corner pushed out of place, its edges broken off. */
+  const block = (e, n, y, size, k, paint) => {
+    const turn = chance(k) * TAU, tip = (chance(k + 0.4) - 0.5) * 0.9, c = [];
+    for (let i = 0; i < 8; i++) {
+      const j = (q) => 0.74 + 0.42 * chance(k * 1.3 + i * 2.7 + q * 7.1), [x, z, h] = [(i & 1 ? 1 : -1) * size[0] * j(1), (i & 2 ? 1 : -1) * size[1] * j(2), (i & 4 ? 1 : -1) * size[2] * j(3)];
+      const u = x * Math.cos(tip) - h * Math.sin(tip), v = x * Math.sin(tip) + h * Math.cos(tip);
+      c.push([e + u * Math.cos(turn) - z * Math.sin(turn), n + u * Math.sin(turn) + z * Math.cos(turn), y + v]);
+    }
+    const FACES = [[0, 1, 5, 4], [1, 3, 7, 5], [3, 2, 6, 7], [2, 0, 4, 6], [4, 5, 7, 6]], at = {}; // nobody sees the underside
+    FACES.forEach((f, i) => {
+      const mid = [0, 1, 2].map((q) => f.reduce((sum, p) => sum + c[p][q] / 4, 0));
+      const p = f.map((p) => (at[`${i},${p}`] = c[p].map((v, q) => v + (mid[q] - v) * 0.17)));
+      s.quad(...p, paint);
+    });
+    const edge = (f, g, p, q) => s.quad(at[`${f},${q}`], at[`${f},${p}`], at[`${g},${p}`], at[`${g},${q}`], paint);
+    for (let i = 0; i < 4; i++) {
+      const [, p, q] = FACES[i], g = (i + 1) % 4, low = p, high = q;
+      s.quad(at[`${i},${low}`], at[`${g},${low}`], at[`${g},${high}`], at[`${i},${high}`], paint);
+      edge(4, i, FACES[i][3], FACES[i][2]);
+      s.tri(at[`${i},${high}`], at[`${g},${high}`], at[`4,${high}`], paint);
+    }
   };
   // Bare rock, worn round by the ice: it dives into the grass on all sides and into the water in front.
-  const hump = (a, b, c, y, e, n, bump, k, rings, round, paint, foot = -0.5) => s.grid(Array.from({ length: rings }, (_, j) => Array.from({ length: round + 1 }, (_, i) => {
-    const t = -((i % round) / round) * TAU, q = foot + (j / (rings - 1)) * (Math.PI / 2 - foot), x = Math.cos(q) * Math.cos(t), z = Math.cos(q) * Math.sin(t), h = Math.sin(q);
-    // Broad dents and shoulders: a few waves that meet at the top without a crease.
-    const w = 1 + bump * (Math.sin(x * 2.7 + k) + Math.sin(z * 3.1 + h * 2 + k * 2) + 0.6 * Math.sin(x * 5.3 - z * 4.1 + h * 3 + k * 3) + 0.35 * Math.sin(z * 9 + x * 7 + h * 6 + k));
-    return [e + a * w * x, n + b * w * z, y + c * w * h];
-  })), paint);
-  hump(8.6, 4.4, 1.5, y0 - 1.15, E + 1, N + 1.9, 0.09, 1, 9, 26, (j, i) => SLAB[Math.floor(chance(j * 5 + (i % 26)) * 3)], -0.7);
-  hump(1.75, 1.45, 1.75, y0 + 0.75, E, N + 0.7, 0.085, 4, 13, 26, () => RED[0], -0.95);
-  for (let i = 0; i < 46; i++) {
-    const f = chance(i + 0.5), r = 0.45 + 0.75 * chance(i * 2.3), e = -4019 + 23 * f;
-    rock(e, -2048.6 + 2.6 * chance(i * 5.7), y0 - 1.75 + 0.9 * chance(i * 9.1), r * 1.3, r, r * 0.9, i * 1.9, STONES, 4, 6);
+  s.grid(Array.from({ length: 9 }, (_, j) => Array.from({ length: 27 }, (_, i) => {
+    const t = -((i % 26) / 26) * TAU, q = -0.7 + (j / 8) * (Math.PI / 2 + 0.7), x = Math.cos(q) * Math.cos(t), z = Math.cos(q) * Math.sin(t), h = Math.sin(q);
+    const w = 1 + 0.09 * (Math.sin(x * 2.7 + 1) + Math.sin(z * 3.1 + h * 2 + 2) + 0.6 * Math.sin(x * 5.3 - z * 4.1 + h * 3 + 3) + 0.35 * Math.sin(z * 9 + x * 7 + h * 6 + 1));
+    return [E + 1 + 8.6 * w * x, N + 1.9 + 4.4 * w * z, y0 - 1.15 + 1.5 * w * h];
+  })), () => SLAB[0]);
+  // The stone: split sides that meet in blunt edges, under many coats of gloss paint. [direction, distance] of each side.
+  const SIDES = [[[-1, -0.35, 0.12], 1.75], [[-0.35, -1, 0.3], 1.3], [[0.75, -0.8, -0.1], 1.5], [[1, 0.25, 0.35], 1.65], [[0.3, 1, 0.2], 1.35], [[-0.7, 0.8, 0.35], 1.45],
+    [[-0.5, -0.1, 1], 1.55], [[0.45, -0.25, 1], 1.4], [[0.1, 0.6, 1], 1.45], [[-1, -0.4, -0.7], 1.45], [[0.6, -0.7, -0.8], 1.35], [[0.2, 1, -0.8], 1.3], [[0, 0, -1], 1.2]].map(([d, l]) => { const m = Math.hypot(...d); return [d.map((v) => v / m), l]; });
+  s.grid(Array.from({ length: 17 }, (_, j) => Array.from({ length: 37 }, (_, i) => {
+    const t = -((i % 36) / 36) * TAU, q = -1 + (j / 16) * (Math.PI / 2 + 1), d = [Math.cos(q) * Math.cos(t), Math.cos(q) * Math.sin(t), Math.sin(q)];
+    // How far a ray gets before a side stops it; the sum of powers rounds off the edges.
+    const far = SIDES.reduce((sum, [n, l]) => sum + Math.max(0, d[0] * n[0] + d[1] * n[1] + d[2] * n[2]) ** 14 / l ** 14, 0) ** (-1 / 14);
+    const w = far * (1 + 0.012 * (Math.sin(d[0] * 13 + d[2] * 9) + Math.sin(d[1] * 15 - d[2] * 11 + 2)));
+    return [E + w * d[0] * 1.08, N + 0.7 + w * d[1], y0 + 1.15 + w * d[2]];
+  })), () => RED[0]);
+  // Broken stone from the edge of the grass down into the water: big blocks at the foot, smaller ones wedged on top.
+  for (let i = 0; i < 74; i++) {
+    const down = chance(i * 5.7), r = (0.42 + 0.4 * chance(i * 2.3)) * (0.75 + 0.5 * down);
+    block(-4021 + 27 * ((i + 0.6 * chance(i + 0.5)) / 74), -2050.1 + 3.6 * down, y0 - 0.25 - 1.55 * down, [r * 1.35, r, r * 0.8], i * 1.9 + 3, STONES[i % STONES.length]);
   }
   return [...solids, Array.from({ length: 12 }, (_, i) => [E + 1 + 7 * Math.cos((i / 12) * TAU), N + 1.6 + 3.4 * Math.sin((i / 12) * TAU)])];
 }
