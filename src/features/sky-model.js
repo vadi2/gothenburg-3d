@@ -22,11 +22,11 @@ export function sunAt(hours) {
 const KEYS = [
   { e: -16, zenith: '#070d1e', horizon: '#1a2740', glow: '#24324a', light: '#b4c3e0', lightI: 1.1, sky: '#7d8cad', ground: '#454853', hemiI: 1.6, glowI: 0.2 },
   { e: -8,  zenith: '#111f42', horizon: '#3a4a6c', glow: '#8a6a72', light: '#b4c3e0', lightI: 0.7, sky: '#8b98b8', ground: '#54555f', hemiI: 2.0, glowI: 0.6 },
-  { e: -4,  zenith: '#22396a', horizon: '#6f7a98', glow: '#d98b66', light: '#ff9a62', lightI: 0, sky: '#a3abc4', ground: '#6b6668', hemiI: 2.5, glowI: 0.95 },
-  { e: 1,   zenith: '#4a6890', horizon: '#aaa5a6', glow: '#fbbd84', light: '#ff9050', lightI: 1.4, sky: '#bdc2d2', ground: '#857a72', hemiI: 2.2, glowI: 1 },
-  { e: 8,   zenith: '#5d84ae', horizon: '#c0c1c0', glow: '#f6dcb8', light: '#ffb878', lightI: 4.6, sky: '#c9d1e0', ground: '#9c8672', hemiI: 2.05, glowI: 0.95 },
-  { e: 18,  zenith: '#5b88b8', horizon: '#c3ced4', glow: '#fbf1dc', light: '#ffdcb0', lightI: 4.2, sky: '#ccdaec', ground: '#907f6d', hemiI: 1.75, glowI: 0.6 },
-  { e: 40,  zenith: '#4f80b6', horizon: '#b7c3cb', glow: '#f4f8f7', light: '#fff1dc', lightI: 3.7, sky: '#d3e1f4', ground: '#7c6d5e', hemiI: 1.5, glowI: 0.35 },
+  { e: -4,  zenith: '#22396a', horizon: '#6f7a98', glow: '#d98b66', light: '#ff9a62', lightI: 0, sky: '#a3abc4', ground: '#6b6668', hemiI: 3.2, glowI: 0.95 },
+  { e: 1,   zenith: '#4a6890', horizon: '#aaa5a6', glow: '#fbbd84', light: '#ff9050', lightI: 1.4, sky: '#c6c4cb', ground: '#857a72', hemiI: 3.3, glowI: 1 },
+  { e: 8,   zenith: '#5d84ae', horizon: '#c0c1c0', glow: '#f6dcb8', light: '#ffb878', lightI: 4.6, sky: '#d2d3d9', ground: '#9c8672', hemiI: 2.9, glowI: 0.95 },
+  { e: 18,  zenith: '#5b88b8', horizon: '#c3ced4', glow: '#fbf1dc', light: '#ffdcb0', lightI: 4.2, sky: '#d1dae4', ground: '#907f6d', hemiI: 2.35, glowI: 0.6 },
+  { e: 40,  zenith: '#4f80b6', horizon: '#b7c3cb', glow: '#f4f8f7', light: '#fff1dc', lightI: 3.7, sky: '#d3e1f4', ground: '#7c6d5e', hemiI: 1.75, glowI: 0.35 },
 ];
 const COLOURS = ['zenith', 'horizon', 'glow', 'light', 'sky', 'ground'];
 const NUMBERS = ['lightI', 'hemiI', 'glowI'];

@@ -77,7 +77,7 @@ export default {
           grey.setHSL(0.58, 0.08, Math.min(1, hsl.l * dim), srgb);
           pal[k].lerp(grey, 0.88);
         }
-        pal.lightI *= 0.04; pal.glowI *= 0.25; pal.hemiI *= 1.35;
+        pal.lightI *= 0.04; pal.glowI *= 0.25; pal.hemiI *= 1.2 + THREE.MathUtils.smoothstep(s.elevation, 0, 35) + 0.15 * sky.night; // all the light there is comes from the clouds
       }
       toVec(pal.zenith, uniforms.zenith.value);
       toVec(pal.horizon, uniforms.horizon.value);
