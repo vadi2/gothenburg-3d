@@ -122,15 +122,11 @@ try {
     for (const { kind, items, onDeck } of ctx.posts) {
       kinds[kind] = (kinds[kind] ?? 0) + items.length;
       if (onDeck) continue; // on a viaduct, above the streets this looks at
-      for (const item of items) {
-        const { x, z } = item, hit = inside(x, z, 0.3);
+      for (const { x, z } of items) {
+        const hit = inside(x, z, 0.3);
         if (hit === 'building') list.push([`${kind} inside a building`, x, z]);
         else if (hit === 'water') list.push([`${kind} in the water`, x, z]);
-        if (item.kerb) { // parked along a street on purpose, see kerb-parking.js: against the kerb, off the pavement, and two cars can still pass each other
-          const q = ctx.nearestRoad(x, z, 8, isStreet), half = q ? q.seg.width / 2 : 0, w = item.type.width / 2, toKerb = q ? half - q.dist - w : 99;
-          if (toKerb > 0.45 || toKerb < 0) list.push(['kerb car away from its kerb', x, z, `${toKerb.toFixed(2)} m`]);
-          else if (half + q.dist - w < 4.2) list.push(['kerb car in the way', x, z, `${(half + q.dist - w).toFixed(2)} m left`]);
-        } else if (onStreet(x, z, 0.4)) list.push([`${kind} on a street`, x, z]);
+        if (onStreet(x, z, 0.4)) list.push([`${kind} on a street`, x, z]);
       }
     }
     for (const s of ctx.shops) {

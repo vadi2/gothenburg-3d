@@ -40,7 +40,7 @@ const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
 const TYPES = Object.entries({ hatch: 0.199, estate: 0.08, van: 0.13, bus: 0 }).map(([name, share]) => typeOf(name, share, SPECS[name]));
 // Built or designed in Gothenburg, see cars/specs.js: nearly six in ten, nearly all of them from this century. A classic is a treat.
-// The car of 1927 is only at a gathering (kerb-parking.js).
+// The car of 1927 is only at a gathering (car-meets.js).
 for (const [name, share] of Object.entries({ v60: 0.085, v70: 0.085, v90: 0.055, xc60: 0.095, xc90: 0.04, xc40: 0.06, v40: 0.045, ex30: 0.03, liftback: 0.03, suv: 0.01, coupe: 0.01, e740: 0.01, e240: 0.009, s240: 0.006,
   amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, tourer: 0, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
 const BUS = TYPES[3], LORRY = TYPES.at(-1); // these two keep to the roads marked for them in CLASS
@@ -700,7 +700,7 @@ export default {
       return v && !v.overBike ? { kind: 'vehicle', data: v } : null;
     };
     /** For tests and other features (minimap, audio). */
-    ctx.parking = []; // generators that add parked cars, see kerb-parking.js
+    ctx.parking = []; // generators that add parked cars, see car-meets.js
     ctx.traffic = { types: TYPES, vehicles, vehicleAt, network: null };
 
     ctx.onUpdate((dt) => {
