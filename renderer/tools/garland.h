@@ -22,3 +22,12 @@ inline void garland(Geo& g, Mats& M, Scene& s, V3 a, V3 b, uint32_t seed) {
   // What all of them together give to the street.
   s.lights.push_back({{mid.x, mid.y, mid.z}, .4f, {6.5f, .75f, .32f}, -1, {0, -1, 0}}); for (float t : {.22f, .78f}) { V3 o = at(t); s.lights.push_back({{o.x, o.y, o.z}, .4f, {5.6f, 3.1f, 1.15f}, -1, {0, -1, 0}}); }
 }
+
+/// A plain string of lamps between two points, `sag` metres lower in the middle: the rigging of a ship in December.
+inline void lampString(Geo& g, Mats& M, Scene& s, V3 a, V3 b, float sag, uint32_t seed) {
+  Rng r(seed); const uint16_t wire = M("garland wire", {.color = {.03f, .03f, .03f}, .rough = .5f}), warm = M("string lamp", {.emit = {22, 13, 5}, .kind = M_EMIT, .extra = -2}); const float L = std::sqrt(dot(b - a, b - a));
+  auto at = [&](float t) { return a + (b - a) * t - V3{0, 4 * sag * t * (1 - t), 0}; }; const int N = std::max(2, int(L / 1.5f)); for (int i = 0; i < N; i++) tube(g, at(float(i) / float(N)), at(float(i + 1) / float(N)), .008f, 4, wire, {1, 1, 1}, .008f);
+  for (float x = .2f; x < L; x += .5f) { const V3 c = at(x / L) - V3{0, .04f, 0}, w[3] = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}}; const float q = .055f; const V3 e[6] = {c + V3{q, 0, 0}, c + V3{0, 0, q}, c - V3{q, 0, 0}, c - V3{0, 0, q}, c + V3{0, q, 0}, c - V3{0, q, 0}};
+    for (int i = 0; i < 4; i++) for (int j = 4; j < 6; j++) { V3 p[3] = {e[i], e[(i + 1) % 4], e[j]}, m = norm(p[0] + p[1] + p[2] - c * 3.f), n[3] = {m, m, m}; g.tri(p, n, w, warm); }
+    const float k = r.in(.75f, 1.15f); s.sparks.push_back({{c.x, c.y, c.z}, .026f, {60 * k, 36 * k, 14 * k}}); }
+}
