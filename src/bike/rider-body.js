@@ -11,7 +11,7 @@ export const BONES = [[0, 0, 0], [0, WAIST, 0], ...[1, -1].flatMap((s) => [
   [s * HIP, 0, 0], [s * HIP, -THIGH, 0], [s * HIP, -THIGH - SHIN, 0]])];
 export const PELVIS = 0, CHEST = 1, limbBone = (s, k) => 2 + (s > 0 ? 0 : 5) + k; // k: upper arm, forearm, thigh, shin, foot
 
-const COAT = '#d99a12', LINING = '#8f640c', JEANS = '#27364f', SKIN = '#d59f7e', HAIR = '#4b2c18', HELMET = '#dfe2e0', PACK = '#21484f', STRAP = '#15282c', REFLEX = '#dfe6ea', SHOE = '#e6e2d8', SOLE = '#b98f5e', DARK = '#1b1b1e';
+const COAT = '#bd8a2e', LINING = '#765420', JEANS = '#27364f', SKIN = '#d59f7e', HAIR = '#38261a', HELMET = '#dfe2e0', PACK = '#21484f', STRAP = '#15282c', REFLEX = '#dfe6ea', SHOE = '#e6e2d8', SOLE = '#b98f5e', DARK = '#1b1b1e';
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const bell = (x, at, w) => Math.exp(-(((x - at) / w) ** 2));
@@ -32,6 +32,11 @@ function creases(a, y) {
     + hem * (0.0075 + 0.0045 * back) * Math.sin(w * 7 + Math.sin(w * 2) * 1.3) + back * smooth(0.1, -0.02, y) * 0.004 * Math.sin(w * 11 + y * 14)
     + bell(y, 0.33, 0.07) * 0.004 * Math.sin(y * 85 - Math.abs(w) * 7) * bell(Math.abs(w), 1.2, 0.5);
 }
+/** The coat has been out in all weathers: bleached on the shoulders, dull and a little grubby at the hem and in large soft patches. */
+const faded = (paint) => { const sun = rgb('#cfae72'), dirt = rgb('#7f6231'); return (x, y, z) => {
+  const patch = 0.5 + 0.5 * Math.sin(x * 13 + y * 9 + 1) * Math.sin(z * 11 - y * 17);
+  return mix(mix(paint(x, y, z), sun, 0.3 * smooth(0.3, 0.5, y) * (0.6 + 0.4 * patch)), dirt, 0.3 * smooth(0, -0.15, y) * patch + 0.1 * (1 - patch));
+}; };
 /** Paint for creased cloth: darker down in the folds. crease(x, y, z) gives their height in metres. */
 const creased = (color, crease, amount) => { const c = cloth(color, amount); return (x, y, z) => { const w = Math.min(1.12, Math.max(0.6, 1 + 26 * crease(x, y, z))); return c(x, y, z).map((v) => v * w); }; };
 function onCoat(a, y, out = 0) {
@@ -58,19 +63,19 @@ function strap(points, half, thick, across = [1, 0, 0], steps = points.length * 
 
 export function body() {
   const k = new Kit(), span = TORSO[TORSO.length - 1][0] - TORSO[0][0], yAt = (t) => TORSO[0][0] + t * span;
-  k.add('cloth', stack(TORSO, 40, 36, (a, t) => creases(a, yAt(t))), creased(COAT, (x, y, z) => creases(Math.atan2(x, z), y)), spine);
+  k.add('cloth', stack(TORSO, 40, 36, (a, t) => creases(a, yAt(t))), faded(creased(COAT, (x, y, z) => creases(Math.atan2(x, z), y))), spine);
   const hoop = (y0, y1, out, sides = 40) => stack([y0, y0 + 0.002, (y0 + y1) / 2, y1 - 0.002, y1].map((y, i) => { const [, rx, rz, z, n] = rowAt(TORSO, y, 5), o = i % 4 ? out : -0.004; return [y, rx + o, rz + o, z, n]; }), sides, 0, (a, t) => creases(a, y0 + t * (y1 - y0)));
   k.add('reflex', hoop(0.205, 0.24, 0.0022), REFLEX, spine);
-  k.add('cloth', hoop(-0.152, -0.128, 0.0035), cloth(COAT), spine);
+  k.add('cloth', hoop(-0.152, -0.128, 0.0035), faded(cloth(COAT)), spine);
   // Zip under a storm flap, pockets.
   const front = [];
   for (let i = 0; i <= 14; i++) front.push(onCoat(0.03, -0.14 + i * 0.047, 0.002));
-  k.add('cloth', strap(front, 0.017, 0.0035, [1, 0, 0], 40), cloth(COAT, 0.1), spine);
+  k.add('cloth', strap(front, 0.017, 0.0035, [1, 0, 0], 40), faded(cloth(COAT, 0.1)), spine);
   for (const y of [-0.09, 0.02, 0.13, 0.28, 0.4]) k.add('metal', ball(0.006, onCoat(0.03, y, 0.006), [1, 1, 0.5], 10, 6), DARK, spine);
   for (const s of [1, -1]) {
     const p = [];
     for (let i = 0; i <= 5; i++) p.push(onCoat(s * (0.55 + i * 0.12), -0.02 - i * 0.004, 0.003));
-    k.add('cloth', strap(p, 0.02, 0.004, [0, 1, 0], 16), cloth(COAT, 0.1), spine);
+    k.add('cloth', strap(p, 0.02, 0.004, [0, 1, 0], 16), faded(cloth(COAT, 0.1)), spine);
   }
   // Collar and a hood lying on the shoulders.
   const seat = (y, out) => { const [, rx, rz, z] = rowAt(TORSO, y, 5); return [y, rx + out, rz + out, z]; }; // its lower edge lies on the coat
@@ -79,7 +84,7 @@ export function body() {
     const a = Math.PI + t * 1.45, r = 0.088 + 0.018 * (1 - t * t), fat = 0.05 * Math.sqrt(1.03 - t * t);
     const out = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
     return { c: new THREE.Vector3(0, 0.525 - 0.012 * (1 - t * t), -0.006).addScaledVector(out, r * 0.98), u: out, v: new THREE.Vector3(0, 1, 0), ru: 0.006 + fat * 0.72, rv: 0.006 + fat * 0.9 };
-  }), 18, (a, t) => 0.004 * Math.sin(a * 3 + t * 17)), cloth(COAT), chest);
+  }), 18, (a, t) => 0.004 * Math.sin(a * 3 + t * 17)), faded(cloth(COAT)), chest);
   pack(k);
   k.add('cloth', stack([[-0.13, 0.15, 0.11], [-0.09, 0.168, 0.124], [0.02, 0.15, 0.11]], 24, 6), cloth(JEANS), () => [[PELVIS, 1]]);
   for (const s of [1, -1]) { sleeve(k, s); leg(k, s); shoe(k, s); }
@@ -100,7 +105,7 @@ function sleeve(k, s) {
   const crease = (px, py, pz) => folds(Math.atan2(px - s * x, pz), (0.062 - (py - y)) / 0.592);
   const head = stack(table.map(([d, ...r]) => [y + d, ...r]), 28, 44, folds, s * x), p = head.attributes.position;
   for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) - s * (0.02 * smooth(y - 0.04, y + 0.05, p.getY(i)) + 0.03 * inner(p.getX(i)) * smooth(y - 0.17, y - 0.06, p.getY(i)))); // runs into the coat
-  k.add('cloth', head, creased(COAT, crease), skin);
+  k.add('cloth', head, faded(creased(COAT, crease)), skin);
   k.add('cloth', stack([[y - 0.532, 0.036, 0.036], [y - 0.53, 0.0415, 0.0415], [y - 0.512, 0.0425, 0.0425], [y - 0.5, 0.039, 0.039]], 24, 0, null, s * x), cloth(LINING), skin);
   k.add('reflex', stack([[y - 0.413, 0.044, 0.046], [y - 0.411, 0.0495, 0.0515], [y - 0.392, 0.0505, 0.053], [y - 0.39, 0.045, 0.047]], 26, 0, null, s * x), REFLEX, skin);
 }
@@ -218,11 +223,21 @@ export function lids() {
   }
   return k;
 }
+const TIE = 0.098; // height of the hair tie on the head
 function hairAndHelmet(k) {
-  const c = rgb(HAIR), pale = rgb('#7d4f2c');
-  const strands = (x, y, z) => mix(c, pale, 0.35 + 0.35 * Math.sin(Math.atan2(x, z) * 46 + y * 30));
+  const c = rgb(HAIR), pale = rgb('#80603f');
+  const strands = (x, y, z) => mix(c, pale, 0.22 + 0.14 * Math.sin(Math.atan2(x, z) * 9 + y * 30));
   // Combed back to a tail: covers the back and sides of the head, not the face or ears.
-  k.add('hair', loft([[0.052, 0.036, 0.034, -0.04], [0.075, 0.056, 0.052, -0.036], [0.11, 0.069, 0.066, -0.03], [0.15, 0.0745, 0.076, -0.024], [0.2, 0.077, 0.089, -0.013], [0.24, 0.066, 0.08, -0.006]].map(([y, rx, rz, z]) => ({ c: new THREE.Vector3(0, y, z), u: new THREE.Vector3(0, 0, 1), v: new THREE.Vector3(1, 0, 0), ru: rz, rv: rx })), 56, (a) => 0.0013 * Math.sin(a * 23) + 0.0008 * Math.sin(a * 41)), strands);
+  const HEAD = [[0.052, 0.036, 0.034, -0.04], [0.075, 0.056, 0.052, -0.036], [0.11, 0.069, 0.066, -0.03], [0.15, 0.0745, 0.076, -0.024], [0.2, 0.077, 0.089, -0.013], [0.24, 0.066, 0.08, -0.006]];
+  k.add('hair', stack(HEAD, 40, 14), strands);
+  // Locks from the hairline to the tie, half sunk into it, overlapping: they give the combing its direction.
+  const on = (a, y, out) => { const [, rx, rz, z] = rowAt(HEAD, y, 4); return [Math.sin(a) * (rx + out), y, z + Math.cos(a) * (rz + out)]; };
+  const LOW = [[1.1, 0.152], [1.12, 0.136], [1.1, 0.117], [1.15, 0.101], [1.2, 0.084], [1.4, 0.07], [1.7, 0.059], [2.1, 0.052], [2.6, 0.0505]]; // where those from behind the ear and the nape begin: angle, height
+  for (const s of [1, -1]) for (let i = 0; i < 9 + LOW.length; i++) {
+    const h = Math.abs(Math.sin(i * 12.9 + s * 4.1) * 437.5) % 1, low = i > 8, [from, y] = low ? LOW[i - 9] : [1.72 + i * 0.17, i ? 0.185 : 0.164], tone = 0.3 + 0.25 * h;
+    const path = [0, 0.3, 0.6, 0.85, 1].map((t) => on(s * (from + (Math.PI - 0.06 - from) * t ** (low ? 1 : 1.25)), y + (TIE - y) * (low ? t : t ** 0.8), (low ? -0.0058 : -0.005) + 0.0055 * t * t));
+    k.add('hair', pipe(path, (t) => 0.0045 + (low ? 0.0032 + 0.0012 * h : 0.0042 + 0.002 * h) * Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.7)), 8, 12), (px, py, pz) => mix(c, pale, Math.max(0, tone + 0.16 * Math.sin(px * 700 + py * 900 + pz * 500))));
+  }
   for (const s of [1, -1]) k.add('hair', pipe([[s * 0.069, 0.19, 0.045], [s * 0.074, 0.16, 0.035], [s * 0.071, 0.125, 0.034], [s * 0.066, 0.1, 0.036]], (t) => 0.0055 * (1 - t * 0.8), 7, 12), strands);
   // Helmet: smooth city shell with vents, rim, peak and fit dial.
   const shell = [[0.176, 0.0885, 0.113, -0.002], [0.186, 0.0935, 0.119, -0.002], [0.215, 0.093, 0.1185, -0.003], [0.25, 0.082, 0.106, -0.005], [0.28, 0.059, 0.079, -0.007], [0.296, 0.03, 0.042, -0.008], [0.301, 0.004, 0.005, -0.008]];
@@ -239,8 +254,15 @@ function hairAndHelmet(k) {
 
 /** Hair gathered at the nape; origin at the hair tie. */
 export function tail() {
-  const c = rgb(HAIR), pale = rgb('#8a5a33'), k = new Kit();
-  k.add('hair', pipe([[0, 0.004, 0.012], [0, 0, -0.012], [0, -0.03, -0.034], [0, -0.09, -0.04], [0, -0.15, -0.03], [0, -0.19, -0.022]], (t) => 0.004 + 0.021 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.88)) ** 0.8, 18, 26), (x, y, z) => mix(c, pale, 0.4 + 0.4 * Math.sin(Math.atan2(x, z + 0.035) * 9 + y * 25)));
+  const c = rgb(HAIR), pale = rgb('#8d6c48'), k = new Kit();
+  const spine = new THREE.CatmullRomCurve3([[0, 0.004, 0.012], [0, 0, -0.012], [0, -0.03, -0.034], [0, -0.09, -0.04], [0, -0.15, -0.03], [0, -0.215, -0.018]].map((p) => new THREE.Vector3(...p)), false, 'centripetal');
+  const full = (t) => 0.004 + 0.018 * Math.sin(Math.PI * Math.min(1, 0.1 + t * 0.8)) ** 0.9;
+  // A bundle of locks that turn a little around each other and end at different lengths, each in a point.
+  for (let i = 0; i < 12; i++) {
+    const h = Math.abs(Math.sin(i * 7.3 + 1.7)), core = i === 0, a0 = i * 2.4, end = core ? 0.86 : 0.8 + 0.2 * h, tone = 0.24 + 0.36 * h, path = [];
+    for (let n = 0; n <= 8; n++) { const t = (n / 8) * end, a = a0 + t * 1.5, out = core ? 0 : full(t) * (0.62 + 0.12 * h); path.push(spine.getPointAt(t).add(new THREE.Vector3(Math.cos(a) * out, 0.35 * Math.sin(a) * out * (1 - t), Math.sin(a) * out))); }
+    k.add('hair', pipe(path, (t) => Math.max(0.0004, full(t * end) * (core ? 0.75 : 0.5) * smooth(1.02, 0.62, t)), 8, 22), (x, y, z) => mix(c, pale, Math.max(0, tone + 0.14 * Math.sin(x * 800 + z * 700 + y * 120) + 0.25 * smooth(-0.1, -0.2, y))));
+  }
   k.add('cloth', new THREE.TorusGeometry(0.0125, 0.005, 8, 16).translate(0, 0, -0.008), '#2f5f63');
   return k;
 }
