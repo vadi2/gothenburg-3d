@@ -130,31 +130,75 @@ export default {
   },
 };
 
-/** Vertex-coloured Lambert whose glass panes (attribute `glass` = mirror, lit) reflect a simple sky,
- * more so at grazing angles, and glow from inside after dark. */
+/** Vertex-coloured Lambert for all models here. Glass panes (attribute `glass` = mirror, lit) reflect a sketch of the
+ * city: sky, clouds, a skyline and the sun, more so at grazing angles, each pane a little out of true. They glow from
+ * inside after dark. Everything else gets wear: soft blotches, streaks down the walls and grime at the foot. */
 function glassMaterial(ctx) {
   const { THREE } = ctx;
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const sky = { value: new THREE.Color('#b7cbdc') }, night = ctx.sky?.uniforms?.night ?? { value: 0 };
-  // Follow the fog, so the panes darken with the sky when the time of day changes.
-  ctx.onUpdate(() => { if (ctx.scene.fog) sky.value.copy(ctx.scene.fog.color); });
+  const sun = { value: new THREE.Vector3(0, 1, 0) }, shine = { value: new THREE.Color() };
+  // Follow the fog and the sun, so the panes change with the time of day.
+  ctx.onUpdate(() => {
+    if (ctx.scene.fog) sky.value.copy(ctx.scene.fog.color);
+    if (!ctx.sun) return;
+    sun.value.copy(ctx.sun.position).sub(ctx.sun.target.position).normalize();
+    shine.value.copy(ctx.sun.color).multiplyScalar(Math.min(1, ctx.sun.intensity / 2) * (1 - night.value));
+  });
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uSky = sky; sh.uniforms.uNight = night;
+    Object.assign(sh.uniforms, { uSky: sky, uNight: night, uSun: sun, uShine: shine });
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec2 glass;\nvarying vec2 vGlass;\nvarying vec3 vWorldP, vWorldN;')
+      .replace('#include <common>', '#include <common>\nattribute vec2 glass;\nvarying vec2 vGlass;\nvarying vec3 vWorldP, vWorldN;\nvarying float vUp;')
       .replace('#include <project_vertex>', `#include <project_vertex>
         vGlass = glass;
+        vUp = transformed.y;
         vWorldP = (modelMatrix * vec4(transformed, 1.0)).xyz;
         vWorldN = mat3(modelMatrix) * objectNormal;`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uSky;\nuniform float uNight;\nvarying vec2 vGlass;\nvarying vec3 vWorldP, vWorldN;')
+      .replace('#include <common>', `#include <common>
+        uniform vec3 uSky, uSun, uShine;
+        uniform float uNight;
+        varying vec2 vGlass;
+        varying vec3 vWorldP, vWorldN;
+        varying float vUp;
+        float lrHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+        float lrNoise(vec2 p) {
+          vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(lrHash(i), lrHash(i + vec2(1, 0)), f.x), mix(lrHash(i + vec2(0, 1)), lrHash(i + vec2(1, 1)), f.x), f.y);
+        }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        if (vGlass.x < 0.01) {
+          float across = abs(vWorldN.x) > abs(vWorldN.z) ? vWorldP.z : vWorldP.x, wall = 1.0 - smoothstep(0.3, 0.7, abs(vWorldN.y));
+          vec2 flatP = mix(vWorldP.xz, vec2(across, vWorldP.y), step(0.5, wall));
+          float blotch = lrNoise(flatP * 0.7), wear = (blotch - 0.5) * 0.15;
+          if (wall > 0.0) {
+            wear -= wall * 0.16 * smoothstep(0.5, 0.95, lrNoise(vec2(across * 1.7, vWorldP.y * 0.13)));
+            wear -= wall * 0.18 * (1.0 - smoothstep(0.0, 1.6, vUp + blotch * 0.8));
+          }
+          diffuseColor.rgb *= 1.0 + wear;
+        }`)
       .replace('#include <opaque_fragment>', `if (vGlass.x > 0.0) {
-          vec3 V = normalize(vWorldP - cameraPosition), N = normalize(vWorldN), R = reflect(V, N);
+          vec3 V = normalize(vWorldP - cameraPosition), N = normalize(vWorldN);
+          // No pane is quite flat or quite upright: vGlass.x differs from pane to pane.
+          float bend = lrNoise(vec2(vWorldP.x + vWorldP.z, vWorldP.y) * 0.6) - 0.5;
+          N = normalize(N + vec3(bend, bend + sin(vGlass.x * 91.0) * 0.5, -bend) * 0.035);
+          vec3 R = reflect(V, N);
           vec3 up = mix(uSky, uSky * vec3(0.42, 0.6, 0.85), smoothstep(0.05, 0.8, R.y));
-          vec3 mirror = mix(uSky * vec3(0.3, 0.3, 0.27), up, smoothstep(-0.12, 0.06, R.y));
+          if (R.y > 0.05) up = mix(up, uSky * 1.1, 0.5 * smoothstep(0.45, 0.85, lrNoise(R.xz / (R.y + 0.25) * 2.0)));
+          // Roofs of the other side of the street or river, in steps of about three degrees.
+          float turn = atan(R.z, R.x) * 19.0, roof = 0.035 + 0.075 * mix(lrHash(vec2(floor(turn), 3.0)), lrHash(vec2(floor(turn * 0.31), 5.0)), 0.5);
+          vec3 town = uSky * mix(vec3(0.3, 0.29, 0.27), vec3(0.5, 0.46, 0.41), lrHash(vec2(floor(turn), 9.0)));
+          vec3 mirror = mix(town, up, smoothstep(roof - 0.008, roof + 0.008, R.y));
+          mirror = mix(uSky * vec3(0.3, 0.3, 0.28), mirror, smoothstep(-0.06, 0.0, R.y));
+          mirror += uShine * (0.9 * pow(max(dot(R, uSun), 0.0), 900.0) * 3.0 + 0.25 * pow(max(dot(R, uSun), 0.0), 24.0));
           float f = 0.22 + 0.7 * pow(1.0 - abs(dot(V, N)), 3.0);
           outgoingLight = mix(outgoingLight, mirror, min(f * vGlass.x, 0.9));
-          outgoingLight += vec3(1.0, 0.66, 0.34) * vGlass.y * uNight * (1.0 - 0.5 * f);
+          if (uNight * vGlass.y > 0.0) {
+            // Lamps and things inside, blurred: patches of light behind the pane that shift a little as you pass.
+            vec2 room = vec2(vWorldP.x + vWorldP.z, vWorldP.y) + V.xy * 1.5;
+            float inside = 0.5 + 0.75 * lrNoise(room * vec2(0.9, 0.7)) + 0.25 * lrNoise(room * 3.1);
+            outgoingLight += vec3(1.0, 0.66, 0.34) * vGlass.y * uNight * inside * (1.0 - 0.5 * f);
+          }
         }
         #include <opaque_fragment>`);
   };

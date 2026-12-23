@@ -1,6 +1,7 @@
 // Plays the game with sound on in headless Chromium and checks that sound reacts to place and action.
-// Needs a build. City meshes are left out so frames are quick. Usage: node tests/audio-ride.mjs
+// Needs a build. Nothing is drawn, so frames are quick. Usage: node tests/audio-ride.mjs
 import { createRequire } from 'node:module';
+import { drawing } from './lib/frames.mjs';
 import { execSync } from 'node:child_process';
 import { preview } from 'vite';
 
@@ -20,6 +21,7 @@ async function open(context) {
   page.on('console', (m) => m.type() === 'error' && check(false, 'console error', m.text()));
   await page.goto(url);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 60_000 });
+  await drawing(page, false); // sound follows the game loop; slow frames would only upset the timing
   return page;
 }
 const get = (page, fn, arg) => page.evaluate(fn, arg);
