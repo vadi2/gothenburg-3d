@@ -47,11 +47,18 @@ export default {
       const world = (a, c) => [x + a * Math.cos(rot) + c * Math.sin(rot), z - a * Math.sin(rot) + c * Math.cos(rot)];
       const level = ctx.heightAt(...world(lx, lz));
       for (const r of b.solids ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
+      let details;
       const m = site(b.name, x, z, rot, ring, (p, drop) => {
         const f = facade(p, i + 1, b.hall ? LIT : ROOM);
-        b.build(p, f, drop);
+        if (b.fine) details = site(`${b.name}, details`, x, z, rot, ring, (q) => { // `fine`: window frames and the like in a mesh that casts no shadow
+          f.fine = facade(q, i + 1);
+          b.build(p, f, drop);
+          f.fine.done();
+        }, () => level);
+        else b.build(p, f, drop);
         f.done();
       }, () => level);
+      if (details) { details.castShadow = details.userData.depthFirst = false; triangles += details.geometry.attributes.position.count / 3; }
       triangles += m.geometry.attributes.position.count / 3;
     });
     noGrass();

@@ -43,33 +43,35 @@ function onWall(f, e, g, seed, far = false) {
   const ux = (e.b[0] - e.a[0]) / e.len, uz = (e.b[1] - e.a[1]) / e.len, N = [e.n[0], 0, e.n[1]], A = [ux, 0, uz], Z = [-ux, 0, -uz];
   const P = (t, y, d) => [e.a[0] + ux * t + e.n[0] * d, g + y, e.a[1] + uz * t + e.n[1] * d];
   let count = 0;
+  const fine = f.fine ?? f, thin = (hex, t0, t1, y0, y1, d) => { if (t1 - t0 > 0.01) fine.quad(hex, P(t0, y0, d), P(t1, y0, d), P(t1, y1, d), P(t0, y1, d), N); }; // frames, reveals and blinds: no shadow of their own
+  const layer = (d) => (d > 0.001 && d < 0.31 ? fine : f); // so are thin things on the wall
   const w = {
     len: e.len, P, N,
-    quad(hex, t0, t1, y0, y1, d = 0) { if (t1 - t0 > 0.01 && y1 - y0 > 0.01) f.quad(hex, P(t0, y0, d), P(t1, y0, d), P(t1, y1, d), P(t0, y1, d), N); },
-    ledge(hex, t0, t1, y, d0, d1, dir = UP) { f.quad(hex, P(t0, y, d0), P(t1, y, d0), P(t1, y, d1), P(t0, y, d1), dir); },
+    quad(hex, t0, t1, y0, y1, d = 0) { if (t1 - t0 > 0.01 && y1 - y0 > 0.01) layer(d).quad(hex, P(t0, y0, d), P(t1, y0, d), P(t1, y1, d), P(t0, y1, d), N); },
+    ledge(hex, t0, t1, y, d0, d1, dir = UP) { layer(d1).quad(hex, P(t0, y, d0), P(t1, y, d0), P(t1, y, d1), P(t0, y, d1), dir); },
     /** Box from depth d0 out to d1. No back. */
     box(hex, t0, t1, y0, y1, d0, d1, ends = true) {
       w.quad(hex, t0, t1, y0, y1, d1); w.ledge(hex, t0, t1, y1, d0, d1); w.ledge(hex, t0, t1, y0, d0, d1, DOWN);
-      if (ends) for (const [t, dir] of [[t0, Z], [t1, A]]) f.quad(hex, P(t, y0, d0), P(t, y0, d1), P(t, y1, d1), P(t, y1, d0), dir);
+      if (ends) for (const [t, dir] of [[t0, Z], [t1, A]]) layer(d1).quad(hex, P(t, y0, d0), P(t, y0, d1), P(t, y1, d1), P(t, y1, d0), dir);
     },
     /** A hole in the wall: reveals, `n` panes between mullions, now and then a blind half down. */
     pane(t0, t1, y0, y1, { depth = 0.22, n = 1, rails = [], frame = STEEL, reveal = null, lit = 0.35, shop = false, bar = 0.05, d = 0, blinds = 0.3, widths = null } = {}) {
       const g0 = d - depth;
       if (far) { const h = hash01(seed * 7919 + 31 * count++); w.quad(h < 0.2 ? BLIND : h < 0.3 ? ROOM : UNLIT, t0, t1, y0, y1, d); return; }
       if (reveal) {
-        w.ledge(reveal, t0, t1, y0, g0, d); w.ledge(reveal, t0, t1, y1, g0, d, DOWN);
-        for (const [t, dir] of [[t0, A], [t1, Z]]) f.quad(reveal, P(t, y0, g0), P(t, y0, d), P(t, y1, d), P(t, y1, g0), dir);
+        for (const [y, dir] of [[y0, UP], [y1, DOWN]]) fine.quad(reveal, P(t0, y, g0), P(t1, y, g0), P(t1, y, d), P(t0, y, d), dir);
+        for (const [t, dir] of [[t0, A], [t1, Z]]) fine.quad(reveal, P(t, y0, g0), P(t, y0, d), P(t, y1, d), P(t, y1, g0), dir);
       }
       const at = [0]; // where the mullions are
       if (widths) { const sum = widths.reduce((a, b) => a + b, 0); let s = 0; for (const q of widths) at.push((s += q) / sum); } else for (let i = 1; i <= n; i++) at.push(i / n);
       for (let i = 0; i + 1 < at.length; i++) {
         const a = t0 + (t1 - t0) * at[i], b = t0 + (t1 - t0) * at[i + 1], h = hash01(seed * 7919 + 31 * count++), h2 = hash01(seed * 613 + 57 * count);
         w.quad(shop ? SHOP : h < lit ? (h < lit * 0.4 ? LIT : ROOM) : UNLIT, a, b, y0, y1, g0);
-        if (!shop && h2 < blinds) w.quad(BLIND, a, b, y1 - (y1 - y0) * (h2 < blinds * 0.4 ? 1 : 0.3 + 1.2 * h2), y1, g0 + 0.012);
+        if (!shop && h2 < blinds) thin(BLIND, a, b, y1 - (y1 - y0) * (h2 < blinds * 0.4 ? 1 : 0.3 + 1.2 * h2), y1, g0 + 0.012);
       }
       const c = bar / 2, o = g0 + 0.05;
-      at.forEach((q, i) => { const t = t0 + (t1 - t0) * q, l = i ? t - c : t, r = i < at.length - 1 ? t + c : t; w.quad(frame, i ? l - (i === at.length - 1 ? c : 0) : t, i ? r : t + bar, y0, y1, o); });
-      for (const y of [y0 + c, y1 - c, ...rails]) w.quad(frame, t0, t1, y - c, y + c, o + 0.005);
+      at.forEach((q, i) => { const t = t0 + (t1 - t0) * q, l = i ? t - c : t, r = i < at.length - 1 ? t + c : t; thin(frame, i ? l - (i === at.length - 1 ? c : 0) : t, i ? r : t + bar, y0, y1, o); });
+      for (const y of [y0 + c, y1 - c, ...rails]) thin(frame, t0, t1, y - c, y + c, o + 0.005);
     },
     /** Wall from y0 to y1 with holes in columns [[t0, t1]] by rows [[y0, y1]]; `hole(t0, t1, y0, y1, col, row)` fills each. */
     grid(hex, y0, y1, cols, rows, hole, t0 = 0, t1 = e.len, d = 0) {
@@ -507,7 +509,7 @@ function streets(p, f, at) {
 }
 
 export default [{
-  name: 'Nordstan', at: [80, -10], origin: ORIGIN, heading: HEADING, door: L([46, -98]), keep: 210,
+  name: 'Nordstan', at: [80, -10], origin: ORIGIN, heading: HEADING, door: L([46, -98]), keep: 210, fine: true,
   build(p, f) {
     const at = (v) => p.ground(...L(v)); // height of the pavement
     castHouse(p, f, at([32, -153])); marbleHouse(p, f, at([56, -71])); thule(p, f, at([80, 5]));
