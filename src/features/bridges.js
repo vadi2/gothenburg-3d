@@ -13,7 +13,7 @@
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { ROAD_WIDTH } from './roads.js';
-import { findFootbridges } from '../bridges/footbridges.js';
+import { findRaised } from '../bridges/raised.js';
 
 const STEP = 3;          // m between deck samples
 const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
@@ -87,7 +87,9 @@ export default {
     for (const d of decks) sampleDeck(d, majors, shore, ground);
     levelMajors(majors);
     for (const d of decks) finishDeck(d);
-    const land = findFootbridges({ segments, boxes, ground, owned, widths: ROAD_WIDTH });
+    const fixed = new Map(); // heights at the vertices of bridges over water
+    for (const { pts, lift } of decks) for (const p of pts) if (p.keep) fixed.set(Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10), p.y - lift - p.kerb);
+    const land = findRaised({ segments, boxes, ground, owned, fixed, widths: ROAD_WIDTH });
     for (const { s, pts } of land.decks) {
       let len = 0;
       const d = { s, wet: 0, land: true, hw: (ROAD_WIDTH[s.c] ?? 4) / 2, xz: flatToXZArray(s.p), lift: 0.1, kerb: 0, profile: CANAL };
