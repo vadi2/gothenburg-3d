@@ -195,8 +195,8 @@ export default {
     const LAMP_CELL = 9, lampCells = new Map();
     const lkey = (ix, iz) => (ix + 5000) * 20000 + iz + 5000;
     /** heads: x, y, z of every light, worked out by furniture.js after the start. */
-    function* indexLamps(heads) {
-      for (let i = 0; i < heads.length; i += 3) {
+    function* indexLamps(heads, from) {
+      for (let i = from; i < heads.length; i += 3) {
         const x = heads[i], z = heads[i + 2], k = lkey(Math.floor(x / LAMP_CELL), Math.floor(z / LAMP_CELL)), l = lampCells.get(k);
         if (l) l.push(x, z); else lampCells.set(k, [x, z]);
         if (i % 9000 === 8997) yield;
@@ -708,7 +708,7 @@ export default {
     }
 
     const frustum = new THREE.Frustum(), vp = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), 1.5), look = new THREE.Vector3();
-    let planting = null, lighting = null;
+    let planting = null, lighting = null, lampsKnown = 0;
     ctx.onUpdate((dt) => {
       if (!indexed) {
         if (!indexing) return;
@@ -734,8 +734,11 @@ export default {
       frame++;
       uniforms.uTime.value = (uniforms.uTime.value + dt) % 3600;
       if ((since += dt) > 0.3) { since = 0; refresh(fx, fz); findBenches(fx, fz); } // may ask for another go
-      if (!lighting && ctx.lampHeads) lighting = indexLamps(ctx.lampHeads);
-      lighting?.next();
+      if (!lighting && ctx.lampHeads?.length > lampsKnown) { // sky-hung-lamps.js adds more some time later
+        lighting = indexLamps(ctx.lampHeads, lampsKnown);
+        lampsKnown = ctx.lampHeads.length;
+      }
+      if (lighting?.next().done) lighting = null;
       if (!trunks && ctx.trees) {
         planting ||= indexTrunks(ctx.trees.list);
         planting.next();
