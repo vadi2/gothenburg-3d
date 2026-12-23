@@ -8,7 +8,8 @@ stock simulated behind it. No game engine and no three.js. The browser game in `
 | | Place | Size | Mode | Render time here |
 |---|---|---|---|---|
 | ![](gallery/haga.webp) | Haga Nygata in December drizzle | 1920 x 804 | still, 40 rays per pixel, denoised | 9 min |
-| ![](gallery/avenyn.webp) | Avenyn towards Götaplatsen, a wet evening in December | 1920 x 804 | still, 40 rays per pixel, denoised | 10 min |
+| ![](gallery/avenyn.webp) | Avenyn towards Götaplatsen, a wet evening in December | 1920 x 804 | still, 48 rays per pixel, denoised | 11 min |
+| ![](gallery/crossing.webp) | Avenyn from the middle, the art museum to the left | 1920 x 804 | still, 48 rays per pixel, denoised | 14 min |
 | ![](gallery/sunset.webp) | Barken Viking, the opera and the river in low sun | 1920 x 804 | still, 48 rays per pixel, denoised | 6 min |
 | ![](gallery/bridge.webp) | From Hisingsbron: Läppstiftet, Barken Viking, the opera, the river to the west | 1920 x 804 | still, 48 rays per pixel, denoised | 3 min |
 
@@ -19,7 +20,7 @@ a real card. What a real card manages is not known yet: nobody has measured it.
 
 **In the browser:** <https://vadi2.github.io/gothenburg-3d/film/>. It needs WebGPU: Chrome or Edge. Chrome on Linux may need the
 switch `chrome://flags/#enable-unsafe-webgpu`. There are three places to
-choose from: Avenyn on a wet evening in December (about 87 MB), Haga in drizzle (about 75 MB) and the harbour in low sun (about 57 MB).
+choose from: Avenyn on a wet evening in December (about 86 MB), Haga in drizzle (about 73 MB) and the harbour in low sun (about 60 MB).
 
 **On Linux**, with a Vulkan driver, nothing to install:
 
