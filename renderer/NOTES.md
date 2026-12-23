@@ -83,6 +83,10 @@
 - `pow` of a number a hair below 0, such as sin(pi), is not a number: ridges lost their fronts. `max(..., 0)` first.
 - Exposure is measured once per shot. A piece of a film shot that starts later renders frame 0 first and measures there, else brightness jumps at the seam;
   `film-join.py` also levels out seams of older pieces.
+- The fish hall (`tools/fishhall.h`) is really there inside: roof, counters, lamps and customers stand 62 m below, and a ray through its panes goes on there
+  (shop level 10 in `path()`). `shots/canal-street.txt` has the flood lamps on the gable: wide and weak, a narrow one draws a hard circle.
+- Bridges and quays come from the game as one mesh; the alpha of its colour says what each triangle is (`bridges/bridge-structure` in `compile.cpp`). Water has its
+  kind in the red channel: canals are calm and mirror the houses, the river has waves.
 
 ## Next
 Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: ship hulls are too clean, faces close up, leaves of the plant boxes are too shiny and angular.
