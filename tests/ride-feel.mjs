@@ -85,6 +85,25 @@ try {
       }
       return res;
     });
+    // Up and down the ways between the quay and Hisingsbron, as the map draws them: a cycle path and stairs.
+    const ramps = await street.evaluate(() => {
+      const { ctx, player: p } = window.__game;
+      const ways = [[[-88, -920], [-64, -936], [-50, -952], [-36, -962], [-29, -967], [-14, -976]], [[-27, -971], [-34, -966], [-38, -962], [-39, -955], [-30, -961], [-26, -964]]];
+      return ways.flatMap((way) => [way, [...way].reverse()]).map((way) => {
+        const [a, b] = way, top = way !== ways[0] && way !== ways[1], end = way[way.length - 1];
+        const deck = ctx.bridges.list.reduce((y, d) => d.pts.reduce((m, q) => (Math.hypot(q.x - a[0], q.z - a[1]) < 1.5 ? Math.max(m, q.y) : m), y), ctx.groundAt(...a));
+        p.spawn(...a, Math.atan2(b[0] - a[0], b[1] - a[1])); p.position.y = top ? deck : ctx.groundAt(...a);
+        let k = 1, n = 0;
+        for (; n < 60 * 60 && k < way.length; n++) {
+          const dx = way[k][0] - p.position.x, dz = way[k][1] - p.position.z;
+          if (Math.hypot(dx, dz) < 1.5) { k++; continue; }
+          const off = Math.atan2(Math.sin(Math.atan2(dx, dz) - p.heading), Math.cos(Math.atan2(dx, dz) - p.heading));
+          p.autopilot = { steer: Math.max(-1, Math.min(1, off * 2)), throttle: p.speed < (Math.abs(off) > 0.5 ? 1.2 : 3) ? 0.6 : -0.2 };
+          ctx._update(1 / 60);
+        }
+        return { there: k === way.length, y: Math.round((p.position.y - ctx.groundAt(...end)) * 10) / 10 };
+      });
+    });
     // Landings all over the city: over the roofs, not through them, and never whipping round.
     const shots = await street.evaluate(() => {
       const { ctx, player } = window.__game, { camera: c, fly: f } = ctx, q = c.quaternion.clone();
@@ -176,7 +195,7 @@ try {
       return res;
     });
     await street.close();
-    return { posts: result, below, shots, upright, lampsInWay, sides, gateways };
+    return { posts: result, below, ramps, shots, upright, lampsInWay, sides, gateways };
   })();
   streetRides.catch(() => {}); // reported where it is awaited
   const m = await page.evaluate(() => {
@@ -293,7 +312,7 @@ try {
     return out;
   });
   m.handover = handover;
-  const { posts, below, shots, upright, lampsInWay, sides, gateways } = await streetRides;
+  const { posts, below, ramps, shots, upright, lampsInWay, sides, gateways } = await streetRides;
   console.log(JSON.stringify(m));
   const near = (v, want, tol) => Math.abs(v - want) <= tol;
   check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
@@ -317,6 +336,7 @@ try {
   check('tree trunks are solid', m.trees.n === 150 && m.trees.through === 0, `${m.trees.through} of ${m.trees.n * 2} rides went through a trunk`);
   const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
   check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20°`);
+  check('ramps and stairs lead up to Hisingsbron and down again', ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
   check('street furniture is solid', Object.values(posts).every((r) => r.rides > 5 && r.met > r.rides * 0.8) && sum('through') === 0, `${sum('through')} of ${sum('rides')} rides went through; ${Object.entries(posts).map(([k, r]) => `${k} ${r.met}/${r.rides}`).join(', ')}`);
   check('street furniture rarely stops the bike', sum('stopped') < sum('rides') * 0.15, `${sum('stopped')} of ${sum('rides')} rides: ${Object.entries(posts).filter(([, r]) => r.stopped).map(([k, r]) => `${k} ${r.stopped}`).join(', ')}`);
   check('off-centre trunks are glanced off', m.trees.glancedPct > 85, `${m.trees.glancedPct}% ride on`);

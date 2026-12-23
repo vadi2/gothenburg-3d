@@ -89,7 +89,7 @@ export default {
     for (const d of decks) finishDeck(d);
     const fixed = new Map(); // heights at the vertices of bridges over water
     for (const { pts, lift } of decks) for (const p of pts) if (p.keep) fixed.set(Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10), p.y - lift - p.kerb);
-    const land = findRaised({ segments, boxes, ground, owned, fixed, widths: ROAD_WIDTH });
+    const land = findRaised({ segments, boxes, ground, owned, bridges: decks, fixed, widths: ROAD_WIDTH });
     for (const { s, pts } of land.decks) {
       let len = 0;
       const d = { s, wet: 0, land: true, hw: (ROAD_WIDTH[s.c] ?? 4) / 2, xz: flatToXZArray(s.p), lift: 0.1, kerb: 0, profile: CANAL };
@@ -126,13 +126,14 @@ export default {
         const { a, b } = q, dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
         const along = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, along));
         // Round caps only fill the wedge at bends; a piece that really spans the point wins, then the nearest cap.
+        // Where flights of stairs lie side by side, you stay on the one you are on.
         const cap = along !== t;
         const ox = x - a.x - t * dx, oz = z - a.z - t * dz;
         const w = (ox * -dz + oz * dx > 0 ? q.l : q.r) + (skip ? 0 : EDGE);
         const off = ox * ox + oz * oz;
         if (off > w * w) continue;
         const h = a.y + t * (b.y - a.y);
-        if (h <= y + HEADROOM && (!best || (best.cap && !cap) || (best.cap === cap && (cap ? off < best.off : h > best.y)))) best = { y: h, piece: q, cap, off };
+        if (h <= y + HEADROOM && (!best || (best.cap && !cap) || (best.cap === cap && (cap ? off < best.off : (q.d.land || best.piece.d.land) && !top ? Math.abs(h - y) < Math.abs(best.y - y) : h > best.y)))) best = { y: h, piece: q, cap, off };
       }
       return best;
     }
