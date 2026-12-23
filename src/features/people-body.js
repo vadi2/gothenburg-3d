@@ -295,6 +295,7 @@ void pplPose(inout vec3 p, inout vec3 n) {
     if (bare) p.z -= 0.013 * pplBell(p.y - 0.33, 0.09) * smoothstep(0.02, -0.03, p.z);
   }
   if (aLook.x >= 8.0 && mod(floor(aLook.x / 8.0), 2.0) > 0.5 && aPart.y > 2.5 && aPart.y < 3.5 && p.y > 1.675) { p.xz *= 0.86; p.y -= 0.03 * smoothstep(1.7, 1.8, p.y); } // hair under the hat
+  if (aBody.z > 1.5 && aBody.z < 3.5 && aPart.y > 1.5 && aPart.y < 2.5 && p.z < 0.02 && p.y > 1.6) p.x = clamp(p.x, -0.07, 0.07); // ears under long hair
 
   float sit = aAnim.z > 2.9 ? 1.0 - smoothstep(0.0, 0.98, fract(aAnim.z)) : 0.0, run = clamp(amp * 5.0 - 5.0, 0.0, 1.0);
   bool lounge = aAnim.z > 3.995 && aAnim.z < 4.995, bench = aAnim.z > 4.995;
