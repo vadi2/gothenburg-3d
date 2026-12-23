@@ -1,0 +1,89 @@
+// Sannegårdshamnen, the homes of about 2000 to 2015 round a boat harbour, house by house, and Eriksberg to the west of it by the block.
+// Colours and floors from docs/reference/sannegardshamnen.md. Eriksberg has no photo from the ground: "white in the air photo" is all that is known.
+import { LAMELLA, MODERN } from '../styles.js';
+import { settlePostwar } from '../postwar.js';
+import { landIn } from './land.js';
+
+const PALE = ['#a9aba8', '#8f9492', '#b7b6b0'], DARK = ['#4f5659', '#5a6062'], GLASS_RAIL = '#b9c6ca', RIBBED = '#a4aaab';
+const rails = (col) => ({ cols: [col], every: 4, min: 13 });
+/** Smooth plaster, a flat roof with a thin edge, stacks of glazed balconies on the long sides and towards the water. */
+const plaster = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall].flat(), roof: 'flat', cap: '#8f9596', deck: PALE, glazed: 1, balcony: rails(GLASS_RAIL), ...more });
+/** The narrow houses in a fan: the end towards the water is glass from side to side, in a frame of dark sheet. */
+const fan = (wall, more) => plaster(wall, { balcony: undefined, plain: 1, cap: '#4b5659', deck: DARK, front: { to: [-0.7, -0.7], deep: 1.8, seed: 230, wall: '#c3cbc6', cap: '#364445' }, ...more });
+
+export const LOOKS = {
+  quayBlue: plaster('#505c68', { balcony: rails('#dfe2e1'), cap: '#3d464e' }),
+  quayCream: plaster('#d8d3bd'),
+  quayYellow: plaster('#dccf9f', { balcony: rails('#e2e0d4') }),
+  quayWhite: plaster('#dfdcd6', { set: [3, 2, '#dfdcd6'] }),
+  quayBoards: plaster('#e0ddd7', { set: [2.9, 1.8, '#bdb5ac'], balcony: rails(RIBBED) }),
+  quayOrange: plaster('#e0ddd7', { set: [2.9, 2, '#8e4a37'] }),
+  quayOchre: plaster('#cdb492', { balcony: rails('#ded8ca') }),
+  quayStraw: plaster('#e0ddd7', { set: [2.9, 1.8, '#dccf9f'] }),
+  quayPlain: plaster('#dfdfdb', { balcony: rails(RIBBED) }),
+  quayPearl: plaster('#d4d8cb', { set: [2.9, 1.8, '#d4d8cb'] }),
+  quayGreen: plaster('#7d9f8f', { cap: '#6b8a7b', balcony: rails('#8fae9f'), tower: { ring: [-2420.2, 98.3, -2414.9, 111.2, -2424.6, 115.2, -2429.9, 102.4], h: 22, ground: 1, wall: '#7d9f8f', cap: '#6b8a7b' } }),
+  quayHipped: plaster('#cccfbe', { roof: 'hipped', sheet: '#474a4b', cap: '#cccfbe', foot: [0.3, '#a5a296'] }),
+  quayBlack: plaster('#4f535c', { brick: 1, cap: '#3a3e45', deck: DARK }),
+  headTower: plaster('#e3dab6', { cap: '#dedcd2', balcony: rails('#dfe4e2') }),
+  eastWhite: plaster(['#dbdcd9', '#c6c9c8', '#dfdeda'], { set: [2.9, 2, '#c6c9c8'], cap: '#555c60', deck: DARK }),
+  eastRed: plaster('#dbdcd9', { gable: '#97503f', cap: '#555c60' }),
+  eastRoof: plaster('#dfdfdb', { deck: ['#d2d4d2', '#c9ccca'] }),
+  eastGrey: plaster('#a3a8a8', { set: [2.9, 1.8, '#8f9697'], cap: '#555c60', deck: DARK }),
+  fanWhite: fan('#d9dad4'),
+  fanRed: fan('#5c3832', { brick: 1 }),
+  pierHouse: { style: MODERN, walls: ['#5a443b'], brick: 1, seed: 45, roof: 'flat', cap: '#463935' },
+  harbourOffice: { style: MODERN, walls: ['#b4bf6a'], seed: 45, roof: 'flat', cap: '#d4d8d2', deck: PALE }, // bands of glass with yellow-green between
+};
+
+// A point inside each house (metres east and north), its look, its height in metres where the map has none.
+const HOUSES = [
+  // West quay, from the bridge northwards
+  [-2500, -283, 'quayBlue'],
+  [-2502, -240, 'quayCream'], [-2549, -239, 'quayCream', 13.5], [-2579, -198, 'quayCream'],
+  [-2497, -202, 'quayYellow'], [-2544, -190, 'quayYellow'],
+  [-2498, -165, 'quayWhite', 16.5], [-2557, -157, 'quayWhite', 16.5],
+  [-2500, -129, 'quayBoards', 13.4], [-2558, -116, 'quayBoards'],
+  [-2510, -84, 'quayPlain'], [-2576, -74, 'quayPlain'],
+  [-2495, -54, 'quayOrange', 13.4], [-2628, -50, 'quayOrange'],
+  [-2497, -16, 'quayOchre'],
+  [-2470, 20, 'quayStraw', 13.4],
+  [-2470, 52, 'quayPlain', 16.5],
+  [-2454, 83, 'quayPearl'],
+  [-2449, 118, 'quayGreen', 16.4, 1],
+  [-2495, 160, 'quayHipped'],
+  [-2430, 190, 'quayBlack'],
+  [-2393, 215, 'headTower'],
+  // East quay and the head of the dock
+  [-2293, -227, 'eastWhite'], [-2315, -199, 'eastWhite'], [-2310, -170, 'eastWhite'], [-2310, -130, 'eastWhite'],
+  [-2298, -104, 'eastRed'], [-2312, -79, 'eastRed'],
+  [-2297, -58, 'eastRoof'], [-2298, -19, 'eastRoof'],
+  [-2286, 7, 'eastWhite'], [-2280, 48, 'eastWhite'],
+  [-2283, 96, 'eastGrey'],
+  [-2241, 167, 'quayPlain'],
+  [-2268, 156, 'fanRed'], [-2277, 189, 'fanWhite'], [-2297, 207, 'fanWhite'], [-2322, 225, 'fanWhite'],
+  [-2274, 246, 'quayPlain'], [-2241, 220, 'quayPlain'], [-2300, 261, 'quayPlain'],
+  [-2335, 262, 'harbourOffice'],
+  [-3045, -838, 'pierHouse', 7.5], // on its own pier off Eriksberg
+];
+
+// The blocks west of the quay and Eriksberg: which house gets which of these is made up.
+const LAND = [
+  [-2660, -300, -2440, -300, -2440, 330, -2760, 330, -2760, -60, -2660, -60], // behind the west quay
+  [-3060, -690, -2600, -630, -2600, -340, -2830, -300, -3130, -420], // Eriksberg, east of the shipyard's halls
+  [-3870, -1020, -3480, -1160, -3120, -1080, -3120, -740, -3260, -620, -3400, -620, -3560, -760, -3870, -790], // west of them
+];
+const TURNS = ['quayWhite', 'eastRoof', 'quayBoards', 'quayCream', 'quayPlain', 'eastWhite', 'quayWhite', 'quayYellow', 'eastGrey', 'quayPearl'];
+const KINDS = new Set(['apartments', 'residential']);
+
+/** Sets look and height of the houses above, then the look of the homes on the land around them. Returns how many were found. */
+export function settle(buildings, chance) {
+  let found = settlePostwar(buildings, HOUSES);
+  const near = landIn(LAND);
+  for (const b of buildings) {
+    if (b.mh || b.look || b.modelled || !KINDS.has(b.c) || !near(b.r[0][0], b.r[0][1])) continue;
+    b.look = b.h > 300 ? 'headTower' : TURNS[Math.floor(chance(b) * TURNS.length)];
+    found++;
+  }
+  return found;
+}
