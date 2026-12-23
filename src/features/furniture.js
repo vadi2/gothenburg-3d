@@ -8,7 +8,7 @@ import { streetIndex, along, CARS, M_ALL, MAJOR } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
 import { lampFine, lanternFine, benchFine, shining } from './furniture-fine.js';
 import { clearLens } from '../core/lens-fade.js';
-import { elbowRoom } from './elbow-room.js';
+import { elbowRoom, MAST } from './elbow-room.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
 
 const TILE = 250;                          // m
@@ -34,11 +34,14 @@ export default {
     const state = (ctx.furniture = { done: false }); // street-details.js waits for this
     let work = (function* () {
       const streets = yield* streetIndex(ctx, segments);
-      const room = (state.room = elbowRoom(ctx));
+      const room = (state.room = elbowRoom(ctx)), masts = points.catenary_mast || [];
+      for (let i = 0; i < masts.length; i += 2) room.add({ x: masts[i] / 10, z: -masts[i + 1] / 10 }, MAST); // catenary.js may move a few
       const lamps = yield* placeLamps(ctx, points.street_lamp || [], streets, room);
       /** For the glow at night: x, y, z of every light, y being the height above sea level. */
       ctx.lampHeads = lamps.heads; ctx.lampDirs = lamps.dirs;
+      state.lamps = { items: lamps.items, parts: POLE }; // highway-rails.js goes round them
       const benches = yield* placeBenches(ctx, points.bench || [], streets, room);
+      state.placed = room.count; // the masts of catenary.js keep clear of these
       tiles = yield* createTiles(ctx, group, [...lamps.items, ...benches]);
       ctx.posts.push({ kind: 'lamp', items: lamps.items, parts: POLE }, { kind: 'bench', items: benches, parts: SEAT });
       state.done = true;
@@ -50,7 +53,7 @@ export default {
           if (ctx.spare(() => work.next().done, 4)) work = null; // the rest of the street furniture waits for this
         } catch (err) {
           console.error('[feature furniture]', err);
-          work = null; state.done = true;
+          work = null; state.done = true; state.placed ??= 0; state.lamps ??= { items: [], parts: POLE };
         }
       }
       tiles?.update(ctx.camera.position);
@@ -81,6 +84,12 @@ function* placeLamps(ctx, flat, streets, room) {
       }
       kind = p.kind === MAJOR && p.hw >= 4 ? TALL : SHORT;
       rot = Math.atan2(-nx, -nz); // models point to +z
+    } else { // the great bridges are not streets of the index: tall poles, not park lanterns
+      const q = ctx.bridges?.deckAt(x, z)?.piece;
+      if (q?.d.major) {
+        const s = (x - q.a.x) * q.a.nx + (z - q.a.z) * q.a.nz > 0 ? 1 : -1;
+        kind = TALL; rot = Math.atan2(-q.a.nx * s, -q.a.nz * s);
+      }
     }
     if (p && (p.lanes || p.ramp)) { // behind the guard rail of a highway, not in it
       const { cx, cz, nx, nz } = beside(p, x, z), off = Math.hypot(x - cx, z - cz), behind = p.hw + RAIL_OUT + 0.4;
