@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/build_city.py RAW_DIR OUT_DIR   (OUT_DIR is normally public/data)
 Then: node pipeline/clear_streets.mjs OUT_DIR   (moves or drops buildings that stand on streets)
-And:  node pipeline/extend_water.mjs OUT_DIR     (draws the river on past the edge of the map; needs terrain.json)
+And:  python3 -I pipeline/extend_water.py RAW_DIR OUT_DIR   (draws the river on past the edge of the map; build_terrain.py and build_outskirts.py come next)
 
 Coordinates: local metres around ORIGIN, x = east, y = north, rounded to 0.1 m and
 stored as integers (decimetres) to keep files small. The client converts to three.js

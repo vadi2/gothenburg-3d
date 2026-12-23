@@ -9,7 +9,7 @@ import { SIGN_ASPECT, STRIPES } from './atlas.js';
 const LOW = 14;                                  // metres; taller stone houses have proper shopfronts
 const TRIM = ['#d8d2c3', '#cfc6b2', '#4a3b2f', '#2f4438', '#5a2a27', '#33383a', '#6d5a43', '#dedbd2'];
 const CANVAS = ['#24382d', '#4f1f22', '#1f2022', '#5a5347', '#2b3440']; // plain awnings, faded dark cloth
-const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, BLOCKS = 5; // surfaces, as in shops.js
+const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, STEP = 6; // surfaces, as in shops.js
 
 /**
  * The window grid of an old house, or null for any other building.
@@ -68,7 +68,7 @@ function awning(t, atlas, c, hw, top, look, rolled, shuts) {
 export function houseFront(t, panes, s, o) {
   const { atlas, T, light, late, night, group, shuts, h } = o, { n, bw, door, rise, stone } = s.house, f = atlas.fronts[s.look];
   const pick = (list, k) => list[Math.floor(h(k) * list.length) % list.length];
-  const plain = door >= n / 2, hw = s.w / 2, tall = stone ? 3.3 : 2.8, glow = night ? -1.3 : 0.8 * late, room = (plain ? 1 : -1) * (s.w + 100 * group);
+  const plain = door >= n / 2, hw = s.w / 2, tall = stone ? 3.3 : 2.8, glow = night || 0.8 * late, room = (plain ? 1 : -1) * (s.w + 100 * group);
   const trim = pick(TRIM, 'f'), dark = '#' + t.c.set(trim).multiplyScalar(0.72).getHexString(), leaf = h('dl') < 0.5 ? trim : pick(TRIM.slice(2, 7), 'dc');
   const glass = (u0, u1, y0, y1) => {
     const U = (u) => { const q = Math.min(1, Math.max(0, (u + hw) / s.w)); return plain ? f[0] + (f[2] - f[0]) * q : f[2] + (f[0] - f[2]) * q; };
@@ -118,9 +118,9 @@ export function houseFront(t, panes, s, o) {
     card(0.05, atlas.cards[0], 0.3);
     if (late < 0) card(0.06, atlas.cards[1], -2);
     // Steps of stone up to a raised floor, down to the pavement in any case.
-    t.k = BLOCKS;
+    t.k = STEP;
     const reach = side + 0.12, steps = Math.max(1, Math.round(rise / 0.17));
-    for (let k = 0; k < steps; k++) {
+    for (let k = steps - 1; k >= 0; k--) { // the lowest first: it hides much of the others
       const y = rise - (rise * k) / steps;
       if (y > 0.05) t.box(c - reach, c + reach, -s.drop - 0.3, y + 0.02, 0, 0.36 + 0.26 * k, '#858279');
     }
@@ -136,7 +136,7 @@ export function houseFront(t, panes, s, o) {
   t.k = BOARD;
   t.box(c - wide, c + wide, y - sh - 0.02, y + sh + 0.02, 0, 0.05, T.bg, false, late);
   t.coarse = true;
-  t.quad([[c - sw, y - sh, 0.055], [c + sw, y - sh, 0.055], [c + sw, y + sh, 0.055], [c - sw, y + sh, 0.055]], '#ffffff', atlas.signs[s.type][s.nameIdx], night ? -1.45 : late);
+  t.quad([[c - sw, y - sh, 0.055], [c + sw, y - sh, 0.055], [c + sw, y + sh, 0.055], [c - sw, y + sh, 0.055]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
   t.coarse = false; t.k = 0;
   return y + sh;
 }

@@ -9,6 +9,7 @@ import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { houseOf, houseFront } from './shops/house.js';
+import { onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass } from './shops/terrace.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -18,6 +19,7 @@ const FINE = 170;          // metres; beyond this, small parts are left out in S
 const INSIDE = 50;          // metres; tables, chairs and rails of a terrace are drawn up to here
 const VISIBLE = 500;       // metres; tiles further than this from the camera are hidden
 const REACH = 32;          // how far a place may be from its facade
+const CENTRE = [80, 420];   // the shopping streets inside the moat; Haga and Avenyn are within a kilometre
 const FRONTAGE = 20;       // how far from its centre line a shopping street gets extra shops
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
@@ -60,6 +62,11 @@ vec4 shopWindow(vec2 cell, vec2 at, float w, vec2 gx, vec2 gy) {
   vec2 q = vec2(clamp(at.x / w, 0.004, 0.996), clamp((at.y - 0.4375) / 2.1, 0.02, 0.98));
   return textureGrad(shopVacant, (cell + q) / vec2(4.0, 7.0), gx * vec2(1.0, 2.0), gy * vec2(1.0, 2.0)); // same width, taller cells
 }
+/** After dark the lamps carry into the corners of rooms that look dim by day: a lit window is the brightest thing in the street. */
+vec3 shopLamps(vec3 c) {
+  float dim = 1.0 - smoothstep(0.08, 0.5, max(c.r, max(c.g, c.b)) / max(vGlow, 0.05));
+  return c * (1.0 + 1.3 * dim * clamp((shopGlow - 0.4) / 0.75, 0.0, 1.0));
+}
 ${PHOTO}vec3 shopRoom() {
   const float DEEP = 3.2, FLOOR = 0.44, TOP = 2.8, SHOW = 0.55;
   vec2 grid = vMapUv * vec2(4.0, 7.0), cell = floor(grid), gx = dFdx(vMapUv), gy = dFdy(vMapUv);
@@ -69,11 +76,11 @@ ${PHOTO}vec3 shopRoom() {
   vec3 real;
   bool photo = shopPhoto(int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5)), o, d, w, real);
   real *= vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow) * mix(1.0, vLit, 0.5);
-  if (photo && fwidth(o.y) > 0.045) return real;
+  if (photo && fwidth(o.y) > 0.045) return shopLamps(real);
   // Nearest of back wall, side wall and floor or ceiling.
   if (fwidth(o.y) > 0.045) { // far away: just the two layers, flat
     vec4 m = shopWindow(cell, o.xy, w, gx, gy);
-    return (shopLayer(cell, o.xy, w, 0.5, gx, gy).rgb * (1.0 - m.a) + m.rgb) * 0.8 * vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow) * mix(1.0, vLit, 0.5);
+    return shopLamps((shopLayer(cell, o.xy, w, 0.5, gx, gy).rgb * (1.0 - m.a) + m.rgb) * 0.8 * vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow) * mix(1.0, vLit, 0.5));
   }
   vec3 c = real;
   if (!photo) {
@@ -108,6 +115,7 @@ ${PHOTO}vec3 shopRoom() {
   }
   c *= vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow) * mix(1.0, vLit, 0.5);
   }
+  c = shopLamps(c);
   // The glass mirrors the sky, more so at a slant; below the horizon it mirrors the darker street.
   float slant = 1.0 - abs(d.z), mirror = 0.05 + 0.75 * slant * slant * slant * slant;
   vec3 street = shopSky * mix(0.28, 1.0, smoothstep(-0.05, 0.3, d.y + 0.05 * sin(o.x * 1.7 + cell.x)));
@@ -120,10 +128,13 @@ ${PHOTO}vec3 shopRoom() {
 }
 `;
 
-const CLOTH = 1, WOOD = 2, BOARD = 3, METAL = 4, STONE = 5; // WOOD: grain runs up; BOARD: grain runs along the wall
+const CLOTH = 1, WOOD = 2, BOARD = 3, METAL = 4, STONE = 5, STEP = 6; // WOOD: grain runs up; BOARD: grain runs along the wall
 // Surface detail for woodwork, awnings and metal, in metres on the surface. Fades out before it is finer than a pixel.
 const SURFACE = `varying float vKind; varying vec3 vAt; varying vec3 vEye;
+varying vec2 vFace; // the two metres of the face itself: along and up, or along and out on top
 uniform vec3 shopSky; uniform float shopFine;
+Photo hewn = PHOTO_NONE;
+vec2 hewnX, hewnY;
 float shopHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1097)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float shopNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f);
@@ -143,12 +154,25 @@ vec3 shopSurface(vec3 c, vec3 at, float px) {
     c = mix(c, vec3(0.30, 0.23, 0.16), 0.4 * worn * close);
     c *= 0.72 + 0.28 * smoothstep(-0.1, 0.5, at.y);
   } else if (vKind < 4.5) c *= 0.9 + 0.2 * shopNoise(vec2(at.x * 260.0, at.y * 6.0)) * close; // brushed metal
-  else { // stone blocks, no two quite alike, stained towards the ground
-    float row = floor(at.y / 0.34), x = at.x / 0.72 + 0.5 * mod(row, 2.0);
-    vec2 edge = min(fract(vec2(x, at.y / 0.34)), 1.0 - fract(vec2(x, at.y / 0.34))) * vec2(0.72, 0.34);
-    c *= 0.86 + 0.3 * shopHash(vec2(floor(x), row) + 5.0);
-    c *= 1.0 + close * (0.30 * (shopNoise(at.xy * 55.0) - 0.5) + 0.24 * (shopNoise(at.xy * 5.0) - 0.5));
-    c *= 1.0 - 0.5 * close * smoothstep(0.011, 0.004, min(edge.x, edge.y));
+  else { // granite, each stone cut from the inside of one of the six slabs in the photo (0.6 x 0.9 m), no two quite alike
+    vec2 stone = vec2(0.34, 0.72); // up and along
+    float row = floor(vFace.y / 0.34), x = vFace.x / 0.72 + 0.5 * mod(row, 2.0);
+    vec2 cell = fract(vec2(vFace.y / 0.34, x)) * stone;
+    vec2 edge = min(cell, stone - cell);
+    if (vKind > 5.5) { // steps: long stones, joints only across, and never in line with those of the next step (0.26: see houseFront)
+      row = floor((at.z - 0.101) / 0.26); x = vFace.x / 0.8 + 0.37 * row;
+      cell = vec2(mod(vFace.y, 0.45), fract(x) * 0.8);
+      edge = vec2(1.0, min(cell.y, 0.8 - cell.y) * 1.8);
+    }
+    float joint = close * smoothstep(0.011, 0.004, min(edge.x, edge.y)), id = shopHash(vec2(floor(x), row) + 5.0);
+    if (photoOn > 0.0) {
+      float slab = floor(id * 5.99);
+      hewn = photoFixed(0, vec2(mod(slab, 3.0) * 0.6, floor(slab / 3.0) * 0.9) + 0.07 + cell, hewnX, hewnY);
+    }
+    c *= 0.86 + 0.3 * id;
+    if (photoOn < 1.0) c *= mix(1.0 + close * (0.30 * (shopNoise(vFace * 55.0) - 0.5) + 0.24 * (shopNoise(vFace * 5.0) - 0.5)), 1.0, photoOn);
+    c *= mix(vec3(1.0), hewn.tint, photoOn);
+    c *= 1.0 - 0.5 * joint;
   }
   return c;
 }
@@ -170,7 +194,7 @@ export default {
   // so terrain, building colliders and roads are all in place by then.
   order: 1,
   async init(ctx) {
-    const { THREE } = ctx;
+    const { THREE } = ctx, granite = ctx.materials.use(['granite-slabs']);
     const [{ places }, { buildings }, { segments }] = await Promise.all([ctx.load('places'), ctx.load('buildings'), ctx.load('roads')]);
     // Matching ~10 000 places to facades takes about half a second, so it runs in slices after the game is
     // ready instead of delaying the first ride. The result does not depend on frame rate or position.
@@ -223,24 +247,29 @@ export default {
     // Per-vertex glow keeps signs readable in shade and lit after dark, without a second texture.
     // Negative glow: closes in the evening. Closed shops also look darker (vLit).
     const LIT = 'attribute float glow;\nvarying float vGlow;\nvarying float vLit;';
-    // Between -1 and -1.5: a lamp stays on in the window all night; the glow itself is then half a unit less.
+    // Between -1 and -1.5: lamps stay on after closing, from faint (-1) to as bright as before (-1.5), see afterHours().
     const LIT_MAIN = `bool shopNight = glow < -1.001 && glow > -1.5;
-float shopClosed = 1.0 - (shopNight ? 0.5 : 0.84) * shopShut;
+float shopClosed = 1.0 - (shopNight ? 0.5 : 0.84) * shopShut, shopStays = 1.0 - shopShut * (1.0 + 2.0 * (glow + 1.0));
 vLit = glow < 0.0 && glow > -1.5 ? sqrt(shopClosed) : 1.0;
-vGlow = glow < 0.0 ? (shopNight ? -glow - 0.5 : -glow) * shopClosed : glow;`;
+vGlow = glow < 0.0 ? (shopNight ? 0.9 * shopStays : -glow * shopClosed) : glow;`;
     mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, granite.uniforms);
       sh.uniforms.shopShuts = shuts; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky; sh.uniforms.shopFine = { value: ctx.quality === 'cinematic' ? 1 : 0 };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;\nattribute vec3 at;\nvarying float vKind;\nvarying vec3 vAt;\nvarying vec3 vEye;\n' + AWAY_PARS + '\n' + LIT)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + AWAY + '\n' + LIT_MAIN + '\nvKind = kind; vAt = at; vEye = position - cameraPosition;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // -2: door sign, behind the glass until then
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float shopGlow;\nvarying float vGlow;\nvarying float vLit;\n' + SURFACE)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;\nattribute vec3 at;\nvarying float vKind;\nvarying vec3 vAt;\nvarying vec3 vEye;\nvarying vec2 vFace;\n' + AWAY_PARS + '\n' + LIT)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + AWAY + '\n' + LIT_MAIN + '\nvKind = kind; vAt = at; vFace = abs(normal.y) > 0.5 ? at.xz : abs(dot(normal.xz, away.xy)) > 0.5 ? at.xy : at.zy; vEye = position - cameraPosition;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // -2: door sign, behind the glass until then
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float shopGlow;\nvarying float vGlow;\nvarying float vLit;\n' + granite.glsl + SURFACE)
         .replace('#include <color_fragment>', `#include <color_fragment>
 diffuseColor.rgb *= vLit;
 float shopPx = length(vEye) * 0.0012; // metres per pixel, near enough
+hewnX = dFdx(vFace.yx); hewnY = dFdy(vFace.yx);
 if (vKind > 0.5 && shopPx < 0.06) diffuseColor.rgb = shopSurface(diffuseColor.rgb, vAt, shopPx);`)
         .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
-if (vKind > 4.5) roughnessFactor = 0.9; // stone
+if (vKind > 4.5) roughnessFactor = mix(0.9, hewn.roughness, photoOn); // stone
 else if (vKind > 3.5) { roughnessFactor = 0.34; metalnessFactor = 0.85; }
 else if (vKind > 1.5) roughnessFactor = 0.42 + 0.3 * shopNoise(vAt.xy * vec2(5.0, 3.0)); // gloss paint, worn dull in places`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+if (photoOn > 0.0 && vKind > 4.5 && shopPx < 0.03) normal = photoBend(normal, -vViewPosition, hewnX, hewnY, hewn.tilt * photoOn);`)
+        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, hewn.occlusion, photoOn);')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 totalEmissiveRadiance += diffuseColor.rgb * vGlow * shopGlow;
 #ifndef STANDARD
@@ -278,8 +307,8 @@ vMirror = reflect(toShop, normal);
       fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
     spillMat.onBeforeCompile = (sh) => { // goes out with the shop
       sh.uniforms.shopShuts = shuts;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float hours;\n' + AWAY_PARS)
-        .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= 1.0 - 0.9 * shutNow(hours);');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float hours;\nattribute float stays;\n' + AWAY_PARS)
+        .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= mix(1.0, stays, shutNow(hours));');
     };
     const clearMat = terraceGlass(THREE, sky);
     const group = new THREE.Group();
@@ -339,10 +368,10 @@ vMirror = reflect(toShop, normal);
         if (step?.done) { matching = null; try { open(step.value); } finally { seating.done = true; } }
         return;
       }
-      const c = ctx.camera.position, night = ctx.sky?.night ?? 0, hour = ctx.sky?.time ?? 12;
-      glow.value = 0.4 + 0.75 * night;
+      const c = ctx.camera.position, night = ctx.sky?.night ?? 0, lamps = ctx.sky?.lamps ?? 0, hour = ctx.sky?.time ?? 12;
+      glow.value = 0.4 + 0.75 * lamps;
       HOURS.forEach((h, i) => shuts.value.setComponent(i, shutAt(h, hour)));
-      spillMat.color.setScalar(night);
+      spillMat.color.setScalar(lamps);
       sky.value.setRGB(0.5, 0.62, 0.78).multiplyScalar(Math.max(0.02, 1 - night));
       let next = null, nd = VISIBLE;
       for (const t of tiles.values()) {
@@ -355,7 +384,7 @@ vMirror = reflect(toShop, normal);
             m.visible = e < INSIDE; m.castShadow = e < INSIDE / 2;
           }
           t.mesh.castShadow = d < DETAIL;
-          t.spill.visible = night > 0.05 && d < DETAIL;
+          t.spill.visible = lamps > 0.05 && d < DETAIL;
           t.mesh.geometry.setDrawRange(0, d < fine ? Infinity : t.mesh.userData.coarse);
         } else if (d < nd) { nd = d; next = t; }
       }
@@ -690,15 +719,15 @@ class Builder {
 /** Warm light in front of each window: brightest at the wall, fading out over the pavement and to both sides. */
 function spillGeometry(ctx, shops) {
   const { THREE } = ctx;
-  const pos = [], col = [], hours = [], idx = [];
+  const pos = [], col = [], hours = [], stays = [], idx = [];
   for (const s of shops) {
-    const rx = s.nz, rz = -s.nx, hw = s.w / 2, first = pos.length / 3, group = hoursOf(s.type);
+    const rx = s.nz, rz = -s.nx, hw = s.w / 2, first = pos.length / 3, group = hoursOf(s.type), after = Math.max(0.06, 0.85 * afterHours(s));
     // Columns across the shop: [offset at the wall, offset at the outer edge, brightness].
     for (const [u0, u1, b] of [[-hw, -hw - 1.6, 0], [-hw * 0.6, -hw * 0.8, 1], [hw * 0.6, hw * 0.8, 1], [hw, hw + 1.6, 0]])
       for (const [u, d, f] of [[u0, 0.25, 1], [(u0 + u1) / 2, 1.6, 0.4], [u1, 3.6, 0]]) {
         const x = s.x + rx * u + s.nx * d, z = s.z + rz * u + s.nz * d;
         pos.push(x, ctx.heightAt(x, z) + 0.26, z); // just above kerbs and pavement slabs, following the slope
-        const l = b * f; hours.push(group); col.push(0.3 * l, 0.17 * l, 0.07 * l);
+        const l = b * f; hours.push(group); stays.push(after); col.push(0.3 * l, 0.17 * l, 0.07 * l);
       }
     for (let c = 0; c < 3; c++) for (let r = 0; r < 2; r++) {
       const a = first + c * 3 + r;
@@ -709,11 +738,13 @@ function spillGeometry(ctx, shops) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setAttribute('hours', new THREE.Uint8BufferAttribute(hours, 1));
+  g.setAttribute('stays', new THREE.Float32BufferAttribute(stays, 1));
   g.setIndex(idx);
   g.computeBoundingSphere();
   return g;
 }
 
+const BULBS = new Set(['restaurang', 'bar', 'kafe', 'bageri', 'snabbmat']);
 const CANVAS = '#ddd6c6'; // the pale stripe of an awning
 const FRAMES = ['#3a3f3a', '#6b5336', '#4a3a2e'];
 /** Woodwork in a darker shade of the sign (its lettering colour if the sign is pale), sometimes plain wood or iron. */
@@ -731,12 +762,18 @@ const ALUMINIUM = ['#26292c', '#3a3d40', '#4c4238', '#7f8587', '#d9d7d0'], PIER 
 const CHAIRS = ['#26282a', '#6b4a2e', '#a67c48', '#3b5040', '#7f2d2a', '#d8d2c4'];
 const FLOWERS = ['#d8436a', '#f0b429', '#fbeff0', '#a24fa8', '#e8703a'];
 
+/** How bright the window of a closed shop stays, 0 to 1. In the centre nearly every one does; further out about four in ten. */
+function afterHours(s) {
+  const h = (k) => hash01(k + s.seed), out = Math.min(1, Math.max(0, (Math.hypot(s.x - CENTRE[0], s.z - CENTRE[1]) - 1000) / 900));
+  return h('n') < 0.93 - 0.53 * out ? 0.5 + 0.5 * h('nl') : 0;
+}
+
 function buildShop(t, panes, s, atlas, clear, inside) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
   t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s);
-  const group = hoursOf(s.type), late = group > 3 ? 1 : -1, night = late < 0 && h('n') < 0.4; // negative glow: goes out at closing time
-  const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer or cooler
-  const light = `rgb(${lamp | 0},${lamp * (0.93 + 0.07 * cool) | 0},${lamp * (0.84 + 0.16 * cool) | 0})`;
+  const group = hoursOf(s.type), late = group > 3 ? 1 : -1, stays = late < 0 ? afterHours(s) : 0, night = stays && -1.01 - 0.48 * stays; // negative glow: goes out at closing time
+  const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer (bulbs) or cooler (tubes)
+  const light = `rgb(${lamp * (1 - 0.1 * cool * cool) | 0},${lamp * (0.89 + 0.09 * cool) | 0},${lamp * (0.7 + 0.3 * cool) | 0})`;
   const shuts = shutsOf(s); // when in the closing hour this one clears up
   if (s.house) {
     const top = houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h });
@@ -750,7 +787,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
 
   // Window and door, mirrored half of the time. On a slope the door is at the upper end, where you can walk in.
   const f = atlas.fronts[s.look], plain = s.drop > 0.12 ? s.lean > 0 : h('m') < 0.5;
-  panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], night ? -1.3 : 0.8 * late, (plain ? 1 : -1) * (s.w + 100 * group));
+  panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], night || 0.8 * late, (plain ? 1 : -1) * (s.w + 100 * group));
   t.k = paint;
   // Joinery in front of the glass. `at` places it as fractions of the width from the window end; the door is at the other.
   const at = (a, b) => { const p = (a - 0.5) * s.w, q = (b - 0.5) * s.w; return plain ? [p, q] : [-q, -p]; };
@@ -789,8 +826,9 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   }
   t.k = STONE;
   t.box(-hw, hw, -s.drop - 0.3, 0.04, 0, 0.14, '#7d7870');
-  t.k = 0;
+  t.k = STEP;
   if (s.drop > 0.4) t.box(...at(door + m, 1 - 2 * m), -s.drop - 0.3, 0.02, 0.1, 0.55, '#8d8a83'); // a level step to stand on
+  t.k = 0;
   // Fascia with the name.
   const signW = Math.min(4.8, s.w - 0.2) / 2, signH = signW / SIGN_ASPECT;
   t.k = slim ? 0 : BOARD;
@@ -802,7 +840,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   }
   t.k = slim ? 0 : BOARD;
   t.coarse = true;
-  t.quad([[-signW, 3.13 - signH, face + 0.02], [signW, 3.13 - signH, face + 0.02], [signW, 3.13 + signH, face + 0.02], [-signW, 3.13 + signH, face + 0.02]], '#ffffff', atlas.signs[s.type][s.nameIdx], night ? -1.45 : late);
+  t.quad([[-signW, 3.13 - signH, face + 0.02], [signW, 3.13 - signH, face + 0.02], [signW, 3.13 + signH, face + 0.02], [-signW, 3.13 + signH, face + 0.02]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
   t.coarse = false; t.k = 0;
 
   // Awning below the fascia: sloped cloth (seen from both sides) and a valance.
@@ -825,7 +863,17 @@ function buildShop(t, panes, s, atlas, clear, inside) {
     }
     t.k = METAL;
     for (const u of [-hw + 0.12, hw - 0.12]) t.box(u - 0.015, u + 0.015, yb - 0.04, yb - 0.01, 0.1, out, '#5a5d5e'); // arms
-    t.k = 0; t.t = 0;
+    t.k = 0;
+    if (BULBS.has(s.type) ? h('bu') < 0.7 : h('bu') < 0.2) for (let i = 0, n = Math.floor(s.w / 0.45); i < n; i++) { // a string of lights along the lower edge, clear of the cloth so the street sees it
+      const u = -hw + s.w * (i + 0.5) / n, y = yv + 0.035, d = out + 0.012;
+      t.box(u - 0.006, u + 0.006, y, y + 0.03, d, d + 0.012, '#24211e');
+      const at = [[u + 0.027, d + 0.006], [u, d + 0.033], [u - 0.027, d + 0.006], [u, d - 0.021]];
+      for (let j = 0; j < 4; j++) { // eight faces from four bent quads: rounder than a box, and fewer of them
+        const p = at[j], q = at[(j + 1) % 4];
+        t.quad([[p[0], y - 0.03, p[1]], [u, y + 0.004, d + 0.006], [q[0], y - 0.03, q[1]], [u, y - 0.066, d + 0.006]], '#ffe2ab', undefined, night ? -1.49 : 0.99 * late);
+      }
+    }
+    t.t = 0;
   }
 
   if (h('b') < 0.8) hangingSign(t, s, atlas, T, late, h, 3.55);
@@ -870,11 +918,12 @@ function* publishTables(ctx, shops, atlas) {
     const { x, z } = list[i];
     if (wanted.has(trunks.key(Math.floor(x / 8), Math.floor(z / 8)))) trunks.insert(list[i], x, z, x, z);
   }
+  const streets = ctx.streetIndexJob?.result; // there once the furniture stands
   const inTree = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8);
   for (const s of shops) s.tables = (s.terrace ? [] : tablesOf(s, atlas)).filter(({ u, d, third }) => {
     const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
     const t = { x, y: s.y - s.drop / 2, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) };
-    if ([[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j))) || room?.fits(t, parts) === false) return false;
+    if ([[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
     room?.add(t, parts);
     return items.push(t);
   });

@@ -11,6 +11,7 @@
 //      ctx.groundAt(x, z)     terrain only
 //      ctx.bridges.trackAt(cls, x, z)  a raised tram track or railway on land
 //      ctx.bridges.onGround(s)  the parts of an owned segment that lie on the ground, as lines: roads.js draws those
+//      ctx.bridges.lowRuns(s)   the same, and where it is so low that nothing can stand below it
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { fromPlanes } from '../core/planes.js';
@@ -18,6 +19,7 @@ import { linesOf, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
 import { DROP, lowWater } from '../core/low-water.js';
 import { buildShore } from '../bridges/shore.js';
+import { drawEdges, PARAPET, planEdges } from '../bridges/edges.js';
 import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } from '../bridges/great.js';
 import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
 import { HEADROOM, HIGH, PATHS, PIER, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
@@ -103,8 +105,10 @@ export default {
       supports(g, structure, g.high ? tall : columns, ground, segments, owned);
     }
     landSupports(decks.filter((d) => d.land), structure, columns);
-    const bollards = [];
+    const bollards = [], granitePosts = [], tubePosts = [], chains = new Soup(THREE);
+    planEdges(shore, segments);
     drawQuays(shore, structure, bollards, ground, deckAt);
+    drawEdges(shore, structure, chains, granitePosts, tubePosts, COPING, (x, z) => !!deckAt(x, z) || platforms.at(x, z) !== null);
 
     // The loop already renders behind the loading screen; don't make every later feature pay for drawing this.
     const group = new THREE.Group();
@@ -112,10 +116,11 @@ export default {
     ctx.onUpdate(() => { group.visible = true; });
     ctx.scene.add(group);
     const stone = stoneMaterial(ctx);
-    for (const [name, soup] of [['bridge-surface', surface], ['bridge-structure', structure], ['bridge-bars', bars], ['bridge-lines', lines]]) {
-      const m = new THREE.Mesh(soup.geometry(), soup === bars ? barsMaterial(ctx) : stone);
+    for (const [name, soup] of [['bridge-surface', surface], ['bridge-structure', structure], ['bridge-bars', bars], ['bridge-lines', lines], ['quay-chains', chains]]) {
+      if (!soup.n) continue;
+      const m = new THREE.Mesh(soup.geometry(), soup === bars || soup === chains ? barsMaterial(ctx) : stone);
       m.name = name; m.receiveShadow = true; m.castShadow = soup === structure;
-      if (soup === bars || soup === lines) m.userData.maxDist = 350; // m; a faint veil beyond that
+      if (soup !== surface && soup !== structure) m.userData.maxDist = soup === chains ? 120 : 350; // m; a faint veil beyond that
       group.add(m);
     }
     const post = new THREE.BoxGeometry(0.07, 1.05, 0.07).translate(0, 0.52, 0);
@@ -124,11 +129,13 @@ export default {
     instances(ctx, group, 'bridge-columns', new THREE.CylinderGeometry(0.5, 0.5, 1, 10).translate(0, 0.5, 0), C.concrete, columns, stone);
     instances(ctx, group, 'bridge-columns-tall', new THREE.CylinderGeometry(0.95, 0.95, 1, 16).translate(0, 0.5, 0), C.pylon, tall, stone);
     if (lit) group.add(nightLines(ctx, lit));
+    instances(ctx, group, 'quay-posts', new THREE.LatheGeometry([[0.17, 0], [0.155, 0.5], [0.15, 0.58], [0.11, 0.64], [0, 0.665]].map(([x, y]) => new THREE.Vector2(x, y)), 10), C.post, granitePosts, stone);
+    instances(ctx, group, 'quay-tubes', new THREE.CylinderGeometry(0.03, 0.03, 0.76, 6).translate(0, 0.38, 0), C.iron, tubePosts);
     instances(ctx, group, 'quay-bollards', new THREE.CylinderGeometry(0.2, 0.15, 0.5, 8).translate(0, 0.25, 0), '#2b2d30', bollards);
 
     const deckOf = new Map(decks.map((d) => [d.s, d]));
     ctx.bridges = {
-      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), deckAt, heightOn, trackAt, inWater,
+      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, heightOn, trackAt, inWater,
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts })),
       railways: decks.filter((d) => d.s.t === 'rail' && d.s.c !== 'tram').map((d) => d.pts), // track-beds.js lays their ballast
     };
@@ -142,12 +149,13 @@ export default {
 /**
  * The stretches of a deck's line without a deck, as lines (x, z, x, z, ...). One canal makes a whole railway a "bridge",
  * kilometres of it on land, with no more points there than the map has: too few to follow the hills without draping.
+ * `low`: also where the deck is less than this many metres up, on a bank: nothing fits below.
  */
-function groundRuns({ pts }) {
+function groundRuns({ pts }, low = 0) {
   const runs = [];
   let run = null;
   for (let i = 0; i < pts.length - 1; i++) {
-    if (pts[i].piece) { run = null; continue; }
+    if (pts[i].piece && !(Math.max(pts[i].h, pts[i + 1].h) < low)) { run = null; continue; }
     if (!run) runs.push((run = [pts[i].x, pts[i].z]));
     run.push(pts[i + 1].x, pts[i + 1].z);
   }
@@ -220,11 +228,12 @@ const C = {
   asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', plaza: '#b9b0a0', steel: '#3a3530', gap: '#0d0d0d', wood: '#8a7358',
   concrete: '#b4b3ac', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', line: '#d9d9d2', earth: '#566a35',
   pylon: '#a39b91', truss: '#88bbb6', cable: '#d3e4ea', hull: '#efe9da', // the two great bridges (../bridges/great.js)
+  post: '#a29a90', chain: '#26282a', // along the water (../bridges/edges.js)
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9, TOWER = 10;
-const MADE_OF = { asphalt: ROAD, cycle: ROAD, gap: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, wood: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, steel: STEEL, earth: EARTH, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT };
+const MADE_OF = { asphalt: ROAD, cycle: ROAD, gap: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, wood: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, steel: STEEL, earth: EARTH, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, chain: PAINT };
 
 // Photographed walls, coping stones, concrete, what the streets are paved with, and the banks (core/materials.js); "sort" in the shader is the place in this list.
 const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil'];
@@ -447,6 +456,11 @@ function barsMaterial(ctx) {
         // Round bars look equally thick from every side, so at a slant they close up.
         float slant = max(abs(dot(normalize(vViewPosition), normalize(vNormal))), 0.05);
         diffuseColor.a = stripes(u, 0.12, min(0.12, 0.018 / slant), fwidth(u));
+        if (vWay.z > 0.5) { // a chain: links seen from the side and from the edge by turns; the other ribbon has them the other way round
+          float c = abs(fract(vWay.x / 0.22 + 0.5 * step(1.5, vWay.z)) * 2.0 - 1.0), t = abs(vWay.y), r = length(vec2(c / 0.72, t));
+          float link = max(smoothstep(0.5, 0.6, r) * (1.0 - smoothstep(0.92, 1.0, r)), step(0.45, c) * (1.0 - smoothstep(0.22, 0.32, t)));
+          diffuseColor.a = mix(link, 0.45, smoothstep(0.02, 0.07, fwidth(vWay.x)));
+        }
       }
       #include <opaque_fragment>`);
   };
@@ -487,6 +501,12 @@ export class Soup {
     const i = (this.n - 1) * 12, w = this.along ??= new Float32Array(this.pos.length);
     if (i + 12 > w.length) (this.along = new Float32Array(this.pos.length)).set(w);
     this.along.set([low, 0, 0, low, 0, 0, high, 0, 0, high, 0, 0], i);
+  }
+  /** Tells the shader that the last quad is a stretch of chain, from s to e metres along it. */
+  links(s, e, turned) {
+    const i = (this.n - 1) * 12, w = this.along ??= new Float32Array(this.pos.length), k = 1 + turned;
+    if (i + 12 > w.length) (this.along = new Float32Array(this.pos.length)).set(w);
+    this.along.set([s, -1, k, e, -1, k, e, 1, k, s, 1, k], i);
   }
   /** Tells the shader where on its deck the last quad lies, which must be a strip from l to r: see WORN. */
   way(a, b, l, r, hw) {
@@ -755,8 +775,10 @@ function hideTowerBlocks(ctx, g) {
 }
 
 /** Granite coping along the harbour, the moat and the canal, with mooring bollards in the harbour. */
+const COPING = 0.35; // m, top of a quay wall above the street
+
 function drawQuays(shore, structure, bollards, ground, deckAt) {
-  const H = 0.35, IN = 0.12, OUT = 0.5, BANK = 1.9; // BANK: m a natural bank reaches out into the water
+  const IN = 0.12, OUT = 0.5, BANK = 1.9; // BANK: m a natural bank reaches out into the water
   // Where two walls meet they share a mitre, or a slit would gape at the corner: per metre off the wall, x and z.
   const key = (x, z) => `${Math.round(x * 20)},${Math.round(z * 20)}`, starts = new Map(), ends = new Map();
   const all = [...shore.edges, ...shore.beyond], near = shore.edges.length;
@@ -765,12 +787,13 @@ function drawQuays(shore, structure, bollards, ground, deckAt) {
     const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0;
     return k > 0.35 ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
+  const walled = (e) => e.edge === 'parapet' || (e.p.quay && e.g <= 4);
   let run = 0;
   for (const [i, e] of all.entries()) {
     if (!e.p.low) continue;
     const first = mitre(e, ends.get(key(e.ax, e.az))), last = mitre(e, starts.get(key(e.bx, e.bz)));
     const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = Math.max(1, Math.round(l / 8));
-    const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, y = e.g + H, foot = lowWater(e.g) - 0.45, stone = e.p.quay && e.g <= 4 && i < near;
+    const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, y = e.g + (e.edge === 'parapet' ? PARAPET : COPING), foot = lowWater(e.g) - 0.45, stone = walled(e) && i < near;
     for (let k = 0; k < n; k++) {
       const ax = e.ax + dx * k, az = e.az + dz * k, bx = ax + dx, bz = az + dz;
       const under = deckAt(ax, az) || deckAt(bx, bz) || deckAt((ax + bx) / 2, (az + bz) / 2);
@@ -782,6 +805,11 @@ function drawQuays(shore, structure, bollards, ground, deckAt) {
         const top = 0.02, ya = ground(ax, az), yb = ground(bx, bz);
         structure.quad(ax - pa * BANK, foot + 0.2, az - qa * BANK, bx - pb * BANK, foot + 0.2, bz - qb * BANK, bx + pb * top, yb + 0.02, bz + qb * top, ax + pa * top, ya + 0.02, az + qa * top, 'earth');
         structure.slope(1, 0);
+        // Where a wall takes over, the bank shows its end.
+        for (const [o, x, z, p, q, h] of [[!k && ends.get(key(ax, az)), ax, az, pa, qa, ya], [k === n - 1 && starts.get(key(bx, bz)), bx, bz, pb, qb, yb]]) if (o && walled(o)) {
+          structure.quad(x + p * top, h + 0.02, z + q * top, x - p * BANK, foot + 0.2, z - q * BANK, x, foot, z, x, foot, z, 'earth');
+          structure.slope(0.5, 1);
+        }
         continue;
       }
       if (under) { // below a bridge: the bare wall

@@ -59,14 +59,17 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls.
 
-**T01 (ground)**
-- (-600,-800): the piers of Frihamnen are one big lawn down to the edge of the quay. They are asphalt and concrete.
-- (-3950,-717), (-3890,-2300), (3500,-1800): the city stops in a straight line and bare green hills follow. Seen from the air this
-  is the biggest flaw of all: woods, fields and a hint of houses should go on into the haze (trees with T02).
-
 **T15 (shops)**
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
+
+**T16 (street details)**
+- (-1269,-2243), (-2845,-1206): at junctions the kerbs run on into the carriageway, or cross each other.
+- (21,-455): a kerb goes right across the pavement like a step.
+
+**T22 (tests)**
+- (1468,-690), Redbergsvägen into Friggagatan: at this hairpin between two one-way streets a car now and then swings so wide, 5 m from
+  the corner, that `closed-streets` calls it the wrong way (once in some 200 landings there, on `main`).
 
 **T24 (highways and railways)**
 - (-2472,-323), (1608,72), (-3624,2340): bridges with only 2 to 3 m of room over a motorway, 9 in all (`low bridge over a street`).

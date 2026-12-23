@@ -59,7 +59,7 @@ export default {
       state.done = true;
     }
     function* parkBikes() { yield* props.parkBikes(); ctx.stats.streetProps = props.counts; }
-    // Bikes come after the trees, if there are any: they stand between the trunks.
+    // Bikes come after the trees and the lamps at the kerb, if there are any: they stand between them.
     const treeless = !(new URLSearchParams(location.search).get('only') ?? 'trees').split(',').includes('trees');
     // Setup runs in slices during the first frames, so it does not delay `ready`.
     let work = setup(), parking = null;
@@ -75,7 +75,7 @@ export default {
           work = null; state.done = true; // the city works without the details
         }
       }
-      if (props && !ctx.stats.streetProps && parking !== false && (ctx.trees || treeless)) {
+      if (props && !ctx.stats.streetProps && parking !== false && (ctx.trees || treeless) && ctx.kerbLamps?.done !== false) {
         try {
           parking ??= parkBikes();
           ctx.spare(() => parking.next().done);
