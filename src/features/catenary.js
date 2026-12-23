@@ -68,7 +68,7 @@ function* build(ctx) {
       if (!tr.inTunnel(tr.len + l / 2)) trackGrid.insert({ tr, ax, az, bx, bz, l, s0: tr.len }, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
       cum.push(tr.len += l);
     }
-    tracks.push(tr);
+    if (tracks.push(tr) % 100 === 0) yield;
   }
 
   function nearestTrack(x, z, r) {

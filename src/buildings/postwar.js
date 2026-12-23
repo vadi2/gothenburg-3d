@@ -7,7 +7,7 @@ const COPPER = '#8ea896';
 
 // `seed` for MODERN: under 115 bands of windows, to 190 separate ones, above that glass from floor to floor.
 export const POSTWAR = {
-  police: { style: LAMELLA, walls: ['#4a3a36'], brick: 1, roof: 'flat', cap: COPPER, board: 0.8 },
+  police: { style: LAMELLA, plain: 1, walls: ['#4a3a36'], brick: 1, roof: 'flat', cap: COPPER, board: 0.8 },
   copperTower: { style: MODERN, walls: ['#55645b'], seed: 140, roof: 'flat', cap: '#7d9489', board: 0.6 },
   redBands: { style: MODERN, walls: ['#54302a'], seed: 60, roof: 'flat', cap: COPPER, board: 0.7 },
   redSlab: { style: LAMELLA, walls: ['#8c685c'], brick: 1, roof: 'flat', cap: '#aec3bf', board: 0.8 },
@@ -17,7 +17,7 @@ export const POSTWAR = {
   travertine: { style: MODERN, walls: ['#978e7f'], seed: 130, roof: 'flat', cap: COPPER },
   yellowFlat: { style: LAMELLA, walls: ['#a99b84'], brick: 1, roof: 'flat', cap: '#6f6a60' },
   hospital: {
-    style: LAMELLA, walls: ['#85595c'], roof: 'flat', cap: '#8ca2aa',
+    style: LAMELLA, plain: 1, walls: ['#85595c'], roof: 'flat', cap: '#8ca2aa',
     tower: { ring: [-359.3, -2787.3, -309.8, -2824.6, -300.7, -2812.7, -350.2, -2775.4], h: 65, wall: '#bfa992', brick: 1, cap: '#8ca2aa' },
   },
 };

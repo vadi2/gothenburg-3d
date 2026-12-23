@@ -15,7 +15,7 @@ export default {
     const { THREE } = ctx;
     const { water } = await ctx.load('water');
     const pos = [], kinds = [], lines = [];
-    const deep = new THREE.Color('#465954'); // the river carries clay: grey-green, not blue
+    const deep = new THREE.Color('#38443a'); // the river carries clay: bottle green where you look down into it
     // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls,
     // b = lies lower than the streets (low-water.js). Draping to the hills keeps it.
     const flowing = new THREE.Color(0, 0, 0);
@@ -33,7 +33,7 @@ export default {
     g.setAttribute('color', new THREE.Float32BufferAttribute(kinds, 3));
     g.computeVertexNormals();
     const lamps = mirroredLamps(ctx, water);
-    const mat = waterMaterial(ctx, deep, lamps);
+    const mat = waterMaterial(ctx, deep, lamps, mouths(THREE, water));
     const mesh = new THREE.Mesh(g, mat);
     mesh.name = 'water';
     mesh.receiveShadow = true;
@@ -42,6 +42,19 @@ export default {
     ctx.water = { mesh, material: mat };
   },
 };
+
+/** Where canals and small rivers run into the wide river, as uniforms [ax, az, bx, bz]: the two kinds of water blend there. */
+const MOUTHS = 8;
+function mouths(THREE, water) {
+  const wide = new Set(), out = [], low = water.filter((w) => w.r && (w.c === 'river' || w.c === 'canal'));
+  for (const w of low) if (!narrow(w)) for (const r of w.r) for (let i = 0; i < r.length; i += 2) wide.add(r[i] * 1e6 + r[i + 1]);
+  for (const w of low) if (narrow(w)) for (const r of w.r) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    if (wide.has(r[i] * 1e6 + r[i + 1]) && wide.has(r[j] * 1e6 + r[j + 1])) out.push(new THREE.Vector4(r[j] / 10, -r[j + 1] / 10, r[i] / 10, -r[i + 1] / 10));
+  }
+  out.length = Math.min(out.length, MOUTHS);
+  while (out.length < MOUTHS) out.push(new THREE.Vector4(1e6, 1e6, 1e6, 1e6));
+  return { value: out };
+}
 
 /** Canals and the small rivers: houses, walls and trees stand close on both sides. */
 const NARROW = 0.6;
@@ -134,13 +147,13 @@ function waveTexture(THREE, size = 128) {
   return t;
 }
 
-function waterMaterial(ctx, color, lamps) {
+function waterMaterial(ctx, color, lamps, mouth) {
   const { THREE } = ctx;
   const mat = new THREE.MeshPhongMaterial({ color, shininess: 200, specular: '#ffffff', vertexColors: true });
   const u = ctx.sky.uniforms, waves = { value: waveTexture(THREE) };
   const mirror = ctx.quality === 'cinematic' ? mirrorScene(ctx, mat) : null;
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uWaves: waves, uTime: u.time, uZenith: u.zenith, uHorizon: u.horizon, uGlow: u.glow, uGlowI: u.glowI, uSunDir: u.sunDir, uRain: u.rain, uNight: u.night, uLamps: lamps }, mirror);
+    Object.assign(sh.uniforms, { uWaves: waves, uTime: u.time, uZenith: u.zenith, uHorizon: u.horizon, uGlow: u.glow, uGlowI: u.glowI, uSunDir: u.sunDir, uRain: u.rain, uNight: u.night, uLamps: lamps, uMouths: mouth }, mirror);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWater;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWater = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -150,12 +163,20 @@ function waterMaterial(ctx, color, lamps) {
         uniform sampler2D uWaves;
         uniform vec3 uZenith, uHorizon, uGlow, uSunDir;
         uniform float uTime, uGlowI, uRain, uNight;
-        uniform vec4 uLamps[${LAMPS}];
+        uniform vec4 uLamps[${LAMPS}], uMouths[${MOUTHS}];
         vec2 slope(vec2 uv) { return texture2D(uWaves, uv).xy * 2.0 - 1.0; }
         ${mirror ? MIRROR_GLSL : ''}`)
       // Ponds are brown and dark, a pool shows its painted floor.
       .replace('#include <color_fragment>', `
         float still = vColor.r;
+        if (still > 0.1 && still < 0.9) {
+          float off = 80.0;
+          for (int i = 0; i < ${MOUTHS}; i++) {
+            vec2 a = vWater.xz - uMouths[i].xy, b = uMouths[i].zw - uMouths[i].xy;
+            off = min(off, distance(a, b * clamp(dot(a, b) / max(dot(b, b), 1e-3), 0.0, 1.0)));
+          }
+          still *= smoothstep(0.0, 60.0, off);
+        }
         diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.062, 0.072, 0.048), still), vec3(0.07, 0.36, 0.42), vColor.g);
         diffuseColor.rgb *= 1.0 - 1.7 * still * (1.0 - still); // olive-black in the canals`)
       .replace('#include <normal_fragment_maps>', `
@@ -166,11 +187,11 @@ function waterMaterial(ctx, color, lamps) {
         // the screen that its repeats would line up into a grid.
         vec2 gust = slope(mat2(0.96, 0.28, -0.28, 0.96) * wp / 310.0 + uTime * 0.0022);
         float wind = clamp(0.5 + 0.6 * gust.x, 0.0, 1.0); // 0: a calm slick, 1: ruffled
-        float near = 1.0 - smoothstep(12.0, 70.0, far);
-        vec2 sl = slope(mat2(0.91, -0.41, 0.41, 0.91) * wp / 13.7 + uTime * vec2(0.030, 0.019)) * (1.0 - smoothstep(150.0, 520.0, far));
-        if (far < 260.0) sl += slope(mat2(0.78, 0.62, -0.62, 0.78) * wp / 4.9 + sl * 0.06 + uTime * vec2(-0.043, 0.056)) * (1.0 - smoothstep(60.0, 260.0, far));
+        float near = 1.0 - smoothstep(10.0, 60.0, far);
+        vec2 sl = slope(mat2(0.91, -0.41, 0.41, 0.91) * wp / 13.7 + uTime * vec2(0.030, 0.019)) * 0.5 * (1.0 - smoothstep(150.0, 520.0, far));
+        if (far < 260.0) sl += slope(mat2(0.78, 0.62, -0.62, 0.78) * wp / 4.9 + sl * 0.08 + uTime * vec2(-0.043, 0.056)) * 0.8 * (1.0 - smoothstep(60.0, 260.0, far));
         // The larger waves bend the small ripples, which hides the straight rows of the tile.
-        if (near > 0.0) sl += near * (0.3 + 0.7 * wind) * slope(mat2(0.34, 0.94, -0.94, 0.34) * wp / 2.3 + sl * 0.05 + uTime * vec2(0.075, -0.05));
+        if (near > 0.0) sl += near * (0.6 + 0.7 * wind) * slope(mat2(0.34, 0.94, -0.94, 0.34) * wp / 3.1 + sl * 0.085 + uTime * vec2(0.075, -0.05));
         sl *= 0.14 * (0.4 + 1.2 * wind) * (1.0 + 0.6 * uRain) * (1.0 - 0.72 * still); // trees and houses shelter a pond
         vec3 wn = normalize(vec3(-sl.x, 1.0, -sl.y));
         normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);`)
@@ -191,6 +212,8 @@ function waterMaterial(ctx, color, lamps) {
         float toSun = max(0.0, dot(normalize(rd.xz + 1e-5), normalize(uSunDir.xz)));
         float band = uGlowI * 0.85 * toSun * toSun * toSun;
         vec3 skyCol = mix(mix(uHorizon, uGlow, band), uZenith, 1.0 - exp(-rd.y * mix(3.6, 2.4, band)));
+        // Ripples too small to see mix high and low sky, clouds and all: pale grey further out, never the pure blue of the zenith.
+        skyCol = mix(skyCol, vec3(dot(skyCol, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.15, 1.13), 0.6 * (1.0 - vColor.g) * (1.0 - uNight));
 ${mirror ? `
         float level = uMirrorOn * (1.0 - smoothstep(0.3, 0.6, abs(vWater.y - uMirrorLevel)));
         if (level > 0.0) {
