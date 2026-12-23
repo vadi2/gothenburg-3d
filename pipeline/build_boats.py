@@ -7,7 +7,8 @@ outline against water minus buildings, so "boats move on water only" holds by co
   loop    closed sightseeing route Vallgraven -> river -> Stora Hamnkanalen, points at equal spacing
   under   [from, to] metres along the loop that are beneath a bridge
   ferries the ferry lines Overture maps from Stenpiren, trimmed so the hull stops at the pier
-  moored  flat [type, x, y, heading in 1/100 rad, ...] berths alongside quays; type + 4 = quay to starboard
+  moored  flat [type, x, y, heading in 1/100 rad, ...] berths alongside quays; type + 4 = quay to starboard,
+          + 8 for the kinds only gullberg_quay.py places (fishing boat 8, two-master 9)
 All boats follow one timetable (period/offsets below); `timetable` proves they never meet.
 Units as in build_city.py: decimetres, x = east, y = north. Headings: atan2(east, north).
 """

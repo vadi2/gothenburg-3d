@@ -40,6 +40,7 @@ export default {
       return mesh;
     };
     const shapes = { hedge: [hedge(THREE, true), hedge(THREE, false)], shrubs: [shrub(THREE, true), shrub(THREE, false)] };
+    ctx.hedgeLook = { geometry: shapes.hedge[1], material: body }; // for the low hedges between the graves, cemeteries.js
     const meshes = {};
     for (const kind in shapes) meshes[kind] = { fine: make(`yard-${kind}`, shapes[kind][0], body, 600, true), far: make(`yard-${kind}-far`, shapes[kind][1], body, level.room, true), loose: null };
     const ground = new THREE.Group(); // after the parks (terrain-drape.js), before the grass
@@ -81,7 +82,7 @@ export default {
     function plantsOf(r) {
       const list = [], dx = Math.sin(r.rot), dz = Math.cos(r.rot), h = (x, z) => ctx.heightAt(x, z);
       if (r.kind === 'hedge') {
-        const sort = SORTS[Math.floor(r.luck * 0.999 * 3)], many = Math.max(1, Math.round(r.len)), l = r.len / many, wide = 0.7 + 0.25 * hash(r.rot, r.h, 21);
+        const sort = SORTS[Math.floor(r.luck * 0.999 * 3)], many = Math.max(1, Math.round(r.len)), l = r.len / many, wide = r.wide ?? 0.7 + 0.25 * hash(r.rot, r.h, 21);
         for (let i = 0; i < many; i++) {
           const a = (i + 0.5) * l - r.len / 2, x = r.x + dx * a, z = r.z + dz * a, y0 = h(x - (dx * l) / 2, z - (dz * l) / 2), y1 = h(x + (dx * l) / 2, z + (dz * l) / 2);
           m.makeBasis(X.set(dz * wide, 0, -dx * wide), Y.set(0, r.h, 0), Z.set(dx * l, y1 - y0, dz * l)).setPosition(x, (y0 + y1) / 2 - 0.04, z);
@@ -129,7 +130,7 @@ export default {
         if (!ctx.spare(() => (step = job.next()).done)) return;
         const { count, gardens, planters } = step.value, rows = step.value.rows.filter((r) => meshes[r.kind]), edges = ctx.plotEdges = step.value.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
         grid = new Grid(32);
-        for (const r of rows) grid.insert(r, r.x, r.z, r.x, r.z);
+        for (const r of [...rows, ...(ctx.hedges ?? [])]) grid.insert(r, r.x, r.z, r.x, r.z); // ctx.hedges: those of a landmark, with a collider of its own
         ctx.posts.push({ kind: 'planting', items: rows.filter((r) => r.top === undefined), parts: ({ len, kind }) => { const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38]]; } });
         ctx.gardenThings = gardens; // gardens.js
         ctx.planters = planters; // planters.js draws their rims; the soft shade of sky-contact.js would lie across their fronts

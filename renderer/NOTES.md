@@ -78,11 +78,21 @@
 - Room photos can show real names. `shopPhoto` darkens the one that was found; look at a photo at full size before adding it.
 - Snow: `snow 0..1` lies (`settle` in `pathtrace.wgsl`: whatever is level and has open sky above it), `flakes 80` falls, `trod x,z,dx,dz,half width` is where
   people have walked. Those work with every scene. `gbg-compile --snow <m>` also builds ridges on sills, ledges and garlands (`drift` in `geo.h`).
+- Footprints (`tracks` in `pathtrace.wgsl`) cross every surface marked `F_GROUND` under untrodden snow; they fade out where a pixel is wider than 5 cm.
+- Lamps for a floodlit statue belong inside its basin, for a wall 12 m before it and close to the ground: from further off they shine into the picture.
+- Bronze has no photographed layer with streaks: with `rust` on it Poseidon looked carved from driftwood.
 - Falling snow is a grid of flakes that sinks through the city. Stills trace them (`flake`); the live picture draws the same flakes after its smoothing over time (`flakes` in
   `sparks.wgsl`), which would swallow them. Change both together.
 - `pow` of a number a hair below 0, such as sin(pi), is not a number: ridges lost their fronts. `max(..., 0)` first.
 - Exposure is measured once per shot. A piece of a film shot that starts later renders frame 0 first and measures there, else brightness jumps at the seam;
   `film-join.py` also levels out seams of older pieces.
+- The fish hall (`tools/fishhall.h`) is really there inside: roof, counters, lamps and customers stand 62 m below, and a ray through its panes goes on there
+  (shop level 10 in `path()`). `shots/canal-street.txt` has the flood lamps on the gable: wide and weak, a narrow one draws a hard circle.
+- Bridges and quays come from the game as one mesh; the alpha of its colour says what each triangle is (`bridges/bridge-structure` in `compile.cpp`). Water has its
+  kind in the red channel: canals are calm and mirror the houses, the river has waves.
+- Snow and streets: what cars drive on (`F_ROAD`) is mostly bare, unless the shot has a `trod` path. Trees are full models at every distance: far ones share the models of the near ones (`--trees 1`, the default), which is cheaper than a second, simpler set. With fewer twigs (`--trees .4`) a hill of bare trees looks like a hill of poles.
+- Smoke: `gbg-compile` finds the chimneys as small level tops of the houses' walls and puts a box on one in sixteen; `smoke()` in `pathtrace.wgsl` steps through it.
+  `smoke x z  height length` in a file of extras adds one, for the heat plant. Rays stop at it only when `smoky` is set: seen directly or in a mirror.
 
 ## Next
 Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: ship hulls are too clean, faces close up, leaves of the plant boxes are too shiny and angular.

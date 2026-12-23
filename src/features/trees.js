@@ -64,6 +64,7 @@ const LEAFY = 65;        // so at least this many trees per hectare there, or LE
 const LEAFIER = 1.5;
 const CROWDED = 1.6;     // in a wood crowns grow into each other: this much wider than on a tree by itself
 const TOUCHING = 1.25;   // and this much where satellites see crowns outside woods
+const PATIENCE = 600;    // frames to wait for the tram masts, at most
 const NO_TREES = new Set(['pitch', 'playground', 'track', 'tee', 'green', 'bunker', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'marina', 'plant_nursery']);
 
@@ -100,7 +101,7 @@ export default {
       if (!asked) { asked = true; load(); } // the map of trees must not compete with the downloads that the start waits for
       if (done || !data) return;
       const t = performance.now();
-      done = ctx.spare(() => job.next().done, 4); // a city without trees looks bare: these first
+      ctx.spare(() => { const step = job.next(); done = !!step.done; return done || step.value; }, 4); // a city without trees looks bare: these first
       ctx.stats.treesMs = Math.round((ctx.stats.treesMs || 0) + performance.now() - t);
     });
   },
@@ -183,7 +184,7 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, cover = [], buil
   for (const l of cover) { fill(l.r, COVER); yield; }
   for (const l of landuse) if (NO_TREES.has(l.c)) { fill(l.r, 0); yield; }
   for (const b of buildings) { fill([b.r[0]], BLOCKED, 3.4); stroke(b.r[0].slice(0, 2), 3.4, BLOCKED, true); yield; }
-  for (const s of segments) if (s.t === 'road' && !s.tu) { stroke(s.p, roadWidth(s) / 2 + 1.8, BLOCKED); yield; }
+  for (const s of segments) if (s.t === 'road' && !s.tu) { stroke(s.p, roadWidth(s) / 2 + (/^(motorway|trunk)/.test(s.c) ? 2.8 : 1.8), BLOCKED); yield; } // highways have a guard rail
   for (const s of segments) if (s.t === 'rail' && !s.tu) { stroke(s.p, 3, FIRM); yield; }
   for (const o of water) {
     if (o.r) { fill(o.r, FIRM); for (const r of o.r) stroke(r, 2.4, FIRM, true); } else if (o.l) stroke(o.l, 3.4, FIRM);
@@ -217,13 +218,13 @@ function* plant(mask, mapped, ctx, segments) {
   const grid = rng(1621); // three numbers for each square, whatever comes of it
   let rand = grid; // of the tree at hand
   const trees = [];
-  // Trunks keep apart: all trees by 4 m bucket (neighbouring buckets are distance-checked).
+  // Trees by the 4 m bucket they stand in, chained by `next` where there are more.
   const B = 4, bw = Math.ceil((mask.maxx - mask.minx) / B) + 2, taken = new Map();
   const bucket = (x, z) => (Math.floor((z - mask.minz) / B) + 1) * bw + Math.floor((x - mask.minx) / B) + 1;
   function crowded(x, z, d) {
     const k = bucket(x, z);
     for (let j = -bw; j <= bw; j += bw) for (let i = -1; i <= 1; i++) {
-      for (const t of taken.get(k + i + j) ?? []) if ((t.x - x) ** 2 + (t.z - z) ** 2 < d * d) return true;
+      for (let t = taken.get(k + i + j); t; t = t.next) if ((t.x - x) ** 2 + (t.z - z) ** 2 < d * d) return true;
     }
     return false;
   }
@@ -248,8 +249,9 @@ function* plant(mask, mapped, ctx, segments) {
     if (inRack(x, z)) return;
     trees.push(t);
     if (sunk !== undefined) return;
-    const k = bucket(x, z), others = taken.get(k);
-    if (others) others.push(t); else taken.set(k, [t]);
+    const k = bucket(x, z);
+    t.next = taken.get(k);
+    taken.set(k, t);
   }
 
   /** May a mapped tree stand here? Close to walls and kerbs the raster is too coarse, so measure. */
@@ -338,7 +340,19 @@ function* plant(mask, mapped, ctx, segments) {
     const x = young[i] / 10, z = -young[i + 1] / 10, s = 0.42 + lot() * 0.3, a = lot() * Math.PI * 2, tint = lot();
     if (free(x, z, []) && !crowded(x, z, 3.2)) trees.push({ x, z, sp: noise(x / 40, z / 40) > 0.5 ? BIRCH : LINDEN, s, sunk: 0, a, tint, wide: 1 });
   }
-  return trees;
+
+  // Most tram masts are not on the map. catenary.js has put them up by now, as a rule.
+  const masts = () => ctx.posts.find((p) => p.kind === 'mast')?.items;
+  for (let i = 0; i < PATIENCE && 'feature:catenary' in ctx.timings && !masts(); i++) yield true;
+  const gone = new Set();
+  for (const m of masts() ?? []) {
+    if (++n % 500 === 0) yield;
+    for (let k = bucket(m.x, m.z), j = -bw; j <= bw; j += bw) for (let i = -1; i <= 1; i++) for (let t = taken.get(k + i + j); t; t = t.next) {
+      if (Math.hypot(t.x - m.x, t.z - m.z) < 0.6) gone.add(t);
+    }
+  }
+  for (const t of trees) delete t.next;
+  return gone.size ? trees.filter((t) => !gone.has(t)) : trees;
 }
 
 function valueNoise(rand) {
