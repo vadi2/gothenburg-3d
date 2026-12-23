@@ -7,6 +7,7 @@ import { Grid } from '../core/spatial.js';
 import { hoopFits, racksOffPaths } from './furniture.js';
 
 const STEP = 0.7;      // m between hoops
+const LENGTH = 1.9;    // m between two rows, end to end: a bike and how far it may stand askew
 const TOWN = 1700;     // m from Gustaf Adolfs torg: here racks are full
 const FALLEN = 1.29;   // rad: lies on its wheels and the end of the handlebar
 const PAINTS = [['#1f2123', 5], ['#33373b', 3], ['#7f2b27', 2], ['#2b4766', 2], ['#cfcbbf', 2], ['#3c5c47', 1], ['#767c80', 2], ['#6d8fa3', 1], ['#b9a27a', 1], ['#58293d', 1]];
@@ -28,7 +29,9 @@ export function* placeHoops(ctx, streets, mapped) {
     things.insert({ x, z, r }, x - r, z - r, x + r, z + r);
   }
   const hoops = [], own = new Grid(4);
-  const clear = (x, z, sin, cos) => !own.near(x, z, 1).some((h) => Math.hypot(h.x - x, h.z - z) < STEP - 0.05)
+  // Next to a hoop of the same row there is room, in front of it only a bike's length away: the bikes of two rows must not meet.
+  const meets = (h, x, z, sin, cos) => { const dx = h.x - x, dz = h.z - z, v = Math.abs(dx * sin + dz * cos); return Math.abs(dx * cos - dz * sin) < STEP - 0.05 && v < LENGTH; };
+  const clear = (x, z, sin, cos) => !own.near(x, z, LENGTH).some((h) => Math.hypot(h.x - x, h.z - z) < STEP - 0.05 || meets(h, x, z, sin, cos) || meets({ x, z }, h.x, h.z, Math.sin(h.rot), Math.cos(h.rot)))
     && !things.near(x, z, 1).some((t) => { const dx = t.x - x, dz = t.z - z; return Math.abs(dx * cos - dz * sin) < 0.3 + t.r && Math.abs(dx * sin + dz * cos) < 0.85 + t.r; });
   /** Hoop i of the row through r; the five in the middle are on the map. */
   const add = (r, i) => {
