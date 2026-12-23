@@ -90,11 +90,11 @@ function build(ctx, list, material) {
       }
     });
 
-    // A square bar with its edges taken off, standing; and one lying from p to q, h high and 2 w wide.
+    // A square bar with its edges taken off (not a thin one), standing; and one lying from p to q, h high and 2 w wide.
     const column = (x, z, w, low, high) => {
-      const e = w * 0.72, ring = [[w, -e], [w, e], [e, w], [-e, w], [-w, e], [-w, -e], [-e, -w], [e, -w]];
+      const e = w * 0.72, ring = w < 0.03 ? [[w, -w], [w, w], [-w, w], [-w, -w]] : [[w, -e], [w, e], [e, w], [-e, w], [-w, e], [-w, -e], [-e, -w], [e, -w]];
       ring.forEach(([u0, v0], i) => {
-        const [u1, v1] = ring[(i + 1) % 8], l = Math.hypot(u1 - u0, v1 - v0), n = [(v1 - v0) / l, 0, (u0 - u1) / l];
+        const [u1, v1] = ring[(i + 1) % ring.length], l = Math.hypot(u1 - u0, v1 - v0), n = [(v1 - v0) / l, 0, (u0 - u1) / l];
         solid.quad([x + u0, low, z + v0], [x + u1, low, z + v1], [x + u1, high, z + v1], [x + u0, high, z + v0], n, bar, [[-l / 2, 0], [l / 2, 0], [l / 2, high - low], [-l / 2, high - low]], barLook);
       });
     };
