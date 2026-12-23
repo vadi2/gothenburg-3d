@@ -65,12 +65,12 @@ try {
       }
       return res;
     }, KINDS);
-    // Lamps belong beside footpaths and cycleways, not on them.
-    const lampsInWay = await street.evaluate(() => {
-      const { ctx } = window.__game, { items } = ctx.posts.find((l) => l.kind === 'lamp');
+    // Lamps and bike racks belong beside footpaths and cycleways, not on them.
+    const [lampsInWay, racksInWay] = await street.evaluate(() => ['lamp', 'rack'].map((kind) => {
+      const { ctx } = window.__game, { items } = ctx.posts.find((l) => l.kind === kind);
       const onPath = ({ x, z }) => { const r = ctx.nearestRoad(x, z, 3, (s) => s.level === 0 && ['footway', 'path', 'cycleway'].includes(s.cls)); return r && r.dist < r.seg.width / 2; };
       return items.filter(onPath).length / items.length;
-    });
+    }));
     // Straight through below bridges: the bike must follow the ground, not the deck above it.
     const below = await street.evaluate(() => {
       const { ctx, player: p } = window.__game, res = { rides: 0, reared: 0 };
@@ -155,7 +155,7 @@ try {
       return res;
     });
     await street.close();
-    return { posts: result, below, shots, upright, lampsInWay, sides };
+    return { posts: result, below, shots, upright, lampsInWay, racksInWay, sides };
   })();
   streetRides.catch(() => {}); // reported where it is awaited
   const m = await page.evaluate(() => {
@@ -272,7 +272,7 @@ try {
     return out;
   });
   m.handover = handover;
-  const { posts, below, shots, upright, lampsInWay, sides } = await streetRides;
+  const { posts, below, shots, upright, lampsInWay, racksInWay, sides } = await streetRides;
   console.log(JSON.stringify(m));
   const near = (v, want, tol) => Math.abs(v - want) <= tol;
   check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
@@ -301,6 +301,7 @@ try {
   check('off-centre trunks are glanced off', m.trees.glancedPct > 85, `${m.trees.glancedPct}% ride on`);
   check('no trunks on the streets', m.trees.onRoad === 0, `${m.trees.onRoad} found`);
   check('lamps stand beside the paths', lampsInWay < 0.02, `${(lampsInWay * 100).toFixed(1)}% stand on one`);
+  check('bike racks stand beside the paths', racksInWay < 0.02, `${(racksInWay * 100).toFixed(1)}% stand on one`);
   check('the rider stays in view on an upright phone', upright.rides > 30 && upright.far < 0.7, `at most ${upright.far} of the way to the edge`);
   check('starts on the right-hand side', sides.n > 40 && sides.right >= sides.n * 0.85 && sides.left + sides.against <= sides.n * 0.03, JSON.stringify(sides));
   check('back to the street keeps your direction', sides.turned === 0, `turned round ${sides.turned} of ${sides.n} times`);
