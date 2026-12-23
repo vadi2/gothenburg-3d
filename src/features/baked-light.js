@@ -12,7 +12,7 @@
 //
 // Below, `light(n) = even + slope . n` for a surface that looks towards n.
 import * as THREE from 'three';
-import { REACH, SCALE } from '../core/street-light.js';
+import { INSIDE, REACH, SCALE } from '../core/street-light.js';
 
 const SIDE = 256, CELL = 2, LEVELS = 22; // m, m (all three ways), cells
 const BELOW = 12;                        // m under the ground at the middle that the grid begins
@@ -23,7 +23,10 @@ const FADE = [50, 90];
 const HIGH = [60, 110];                  // m above the ground between which it fades: from up there one sees far beyond the grid
 const NIGHT = 0.3;                       // how much of it counts at night: then the even light stands for lamps and windows low down, not for the sky
 // Eyes and cameras open up in a narrow street. OPEN: the even part under an open sky; below that, part of what is missing is given back.
-const OPEN = 0.52, OPENS_UP = 0.35, MOST = 1.6;
+// PAVING: so much of the light of an open square is what the paving round the rider gets at least, by opening up for the whole
+// picture. Photos of streets in shade show asphalt of #6b6465 to #727678 (docs/reference/streets-and-paving.md).
+const OPEN = 0.52, OPENS_UP = 0.35, MOST = 1.6, PAVING = 0.72, WIDEST = 5;
+const ROUND = 4;                         // cells each way over which that is measured
 
 /** The same object in every material: three copies the uniforms of its shaders for each. */
 const shared = (value) => Object.assign(value, { clone() { return this; } });
@@ -35,7 +38,8 @@ const volume = () => {
 };
 const skyMap = volume(), sunMap = volume();
 const from = shared(new THREE.Vector4()); // corner of the grid; w: how much of it to use, 0 to 1
-const uniforms = { streetFrom: { value: from }, streetSky: { value: skyMap }, streetSun: { value: sunMap } };
+const eye = shared(new THREE.Vector2(1, 0)); // x: how far eyes have opened up, 0: not known yet
+const uniforms = { streetFrom: { value: from }, streetEye: { value: eye }, streetSky: { value: skyMap }, streetSun: { value: sunMap } };
 for (const name of ['lambert', 'phong', 'standard', 'physical']) Object.assign(THREE.ShaderLib[name].uniforms, uniforms);
 
 const HEMI = /#if \( NUM_HEMI_LIGHTS > 0 \)[\s\S]*?irradiance \+= getHemisphereLightIrradiance[\s\S]*?#pragma unroll_loop_end\s*#endif/;
@@ -48,6 +52,7 @@ THREE.ShaderChunk.lights_fragment_begin = chunk.replace(HEMI, (all) => `${all}
 THREE.ShaderChunk.lights_pars_begin += `
 #if ${OURS}
   uniform vec4 streetFrom;
+  uniform vec2 streetEye;
   uniform mediump sampler3D streetSky, streetSun;
   float streetRead( vec4 v, vec3 n ) { return max( 0.0, v.x + dot( v.yzw * 2.0 - 1.0, n ) ); }
   vec3 streetLight( vec3 even, vec3 position, vec3 normal ) {
@@ -63,7 +68,7 @@ THREE.ShaderChunk.lights_pars_begin += `
     #if NUM_SUN_LIGHTS > 0
       light += sunLights[ 0 ].color * streetRead( textureLod( streetSun, at, 0.0 ), n ) / ${SCALE.sun.toFixed(1)};
     #endif
-    return mix( even, light * clamp( pow( ${OPEN} / max( sky.x, 0.02 ), ${OPENS_UP.toFixed(2)} ), 1.0, ${MOST} ), inside );
+    return mix( even, light * clamp( pow( ${OPEN} / max( sky.x, 0.02 ), ${OPENS_UP.toFixed(2)} ), 1.0, ${MOST} ) * streetEye.x, inside );
   }
 #endif
 `;
@@ -78,14 +83,15 @@ export default {
       await ctx.buildings?.ready;
       const { camera } = ctx, sun = new THREE.Vector3(), centre = new THREE.Vector2(Infinity, 0), map = heightMap(ctx);
       const worker = new Worker(new URL('../core/worker-street-light.js', import.meta.url), { type: 'module', name: 'street-light' });
-      let id = 0, busy = false, dark = true, wait = 0, use = 0, next = null, failed = false;
+      let id = 0, busy = false, dark = true, wait = 0, use = 0, next = null, failed = false, sky = null;
       worker.onerror = (e) => { console.warn('[street light]', e.message); failed = true; };
       worker.onmessage = ({ data }) => {
         busy = false;
         fill(skyMap, data.sky); fill(sunMap, data.back);
+        sky = data.sky;
         from.x = next.x; from.y = next.base; from.z = next.z;
         ctx.stats.streetLight = { solved: id, ms: Math.round(performance.now() - next.began), held: next.held };
-        if (use < 0 || next.jumped) use = 0; // from now on it fades in
+        if (use < 0 || next.jumped) use = eye.x = 0; // from now on it fades in
       };
       use = -1;
       ctx.sky.onChange(() => { dark = true; wait = 0.3; }); // once the time slider rests
@@ -95,6 +101,10 @@ export default {
         const { x, z } = camera.position, up = camera.position.y - ctx.heightAt(x, z);
         const wanted = 1 - THREE.MathUtils.smoothstep(up, HIGH[0], HIGH[1]);
         if (use >= 0) use = Math.min(1, use + dt);
+        if (sky && use >= 0) {
+          const wide = opening(sky, x - from.x, ctx.heightAt(x, z) + 1 - from.y, z - from.z);
+          eye.x = eye.x ? eye.x + (wide - eye.x) * Math.min(1, dt * 1.5) : wide;
+        }
         from.w = Math.max(0, use) * wanted * light.amount * (1 - (1 - NIGHT) * ctx.sky.night);
         if (busy || failed || !wanted) return;
         const far = Math.max(Math.abs(x - centre.x), Math.abs(z - centre.y)) > AGAIN;
@@ -118,6 +128,21 @@ export default {
     }, { standard: true });
   },
 };
+
+/** How far eyes open up for the paving round this place in the grid, m. */
+function opening(sky, x, y, z) {
+  const n = SIDE / CELL, i = Math.floor(x / CELL), j = Math.floor(y / CELL), k = Math.floor(z / CELL);
+  if (j < 0 || j >= LEVELS) return 1;
+  let sum = 0, count = 0;
+  for (let b = Math.max(0, k - ROUND); b <= Math.min(n - 1, k + ROUND); b++) for (let a = Math.max(0, i - ROUND); a <= Math.min(n - 1, i + ROUND); a++) {
+    const o = ((j * n + b) * n + a) * 4;
+    if (INSIDE.every((v, c) => sky[o + c] === v)) continue;
+    const even = sky[o] / 255, up = Math.max(0, even + (sky[o + 2] / 255) * 2 - 1);
+    sum += up * Math.min(MOST, Math.max(1, (OPEN / Math.max(even, 0.02)) ** OPENS_UP));
+    count++;
+  }
+  return count ? Math.min(WIDEST, Math.max(1, (PAVING * count) / Math.max(sum, 1e-3))) : 1;
+}
 
 function fill(texture, data) {
   const n = SIDE / CELL;

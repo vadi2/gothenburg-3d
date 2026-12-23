@@ -11,7 +11,7 @@ export const REACH = 50;
 const WALL = 0.36, GROUND = 0.3; // part of the light that an average facade and paving send back
 
 // Deep inside a house one only gets to be in a gateway, whose colours are already as dark as such a place is: the even light.
-const INSIDE = [0.45 * 255, 128, 0.6 * 255, 128];
+export const INSIDE = [115, 128, 153, 128];
 
 /** Light on an upright surface from the part of the view above the angle with this tangent, for one direction. 0.5: from the horizon up. */
 const above = (t) => (Math.PI / 2 - Math.atan(t) - t / (1 + t * t)) / Math.PI;
