@@ -33,7 +33,7 @@ async function download(path) {
 
 export function createLater(ctx) {
   const { THREE, renderer, scene, camera } = ctx;
-  const queue = [], stats = { waiting: 0, done: 0, failed: 0 };
+  const queue = [], early = [], stats = { waiting: 0, done: 0, failed: 0 };
   let started = false, busy = false;
 
   /** An image for a material. srgb: true for colour, false for data such as normals and roughness. */
@@ -100,14 +100,16 @@ export function createLater(ctx) {
       if (ctx.quality !== 'cinematic' && !standard) return;
       ctx.stats.later = stats;
       stats.waiting++;
-      if (first && busy) { one({ name, job }); return; } // beside the job that is running
-      queue[first ? 'unshift' : 'push']({ name, job });
+      // Beside whatever is running. Before the start too: one of these may itself wait for something else, and the sky must not wait with it.
+      if (first) { if (started) one({ name, job }); else early.push({ name, job }); return; }
+      queue.push({ name, job });
       run();
     },
     /** Called once by boot. The first frames are the slowest: let them pass. */
     async start() {
       await frame(); await frame();
       started = true;
+      early.splice(0).forEach(one);
       run();
     },
   };
