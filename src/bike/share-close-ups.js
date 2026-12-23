@@ -21,7 +21,7 @@ export function closeUps(ctx, { stations, bikesOf, docksPer, bikes, docks, sign 
   let maps = null, materials = null, built = 0, warm = false, wait = 0, shown = [];
 
   function make(kind) {
-    materials ??= bikeMaterials(ctx.quality);
+    materials ??= bikeMaterials(ctx.quality, ctx.materials); // the rider has asked for the photos before the first frame
     const [geometry, list] = kind.build().build(materials);
     const m = new THREE.InstancedMesh(geometry, list, count * kind.per);
     m.name = `${kind.from.name}-close`;
