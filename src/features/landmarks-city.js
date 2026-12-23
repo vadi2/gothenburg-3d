@@ -4,7 +4,9 @@
 // Footprints are measured from Overture (see public/credits.html). Each site is modelled in a local frame
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
 import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
+import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { inflate } from '../core/unpack.js';
+import { CORNER, HOUSES, LOW, buildBrickHouse, squareCorners } from './landmarks-city/brick-house.js';
 import { addRiders } from './landmarks-city/riders.js';
 
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
@@ -72,6 +74,11 @@ export default {
     site('Göteborgs domkyrka', -111.7, 299.1, 0.1155, replace(-90, 297) ?? circle(-90, 297, 15), buildDomkyrka, (mean) => mean - 1);
     const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, FOUNTAIN.r + 0.1, 24), buildPoseidon); // looks down Avenyn
     const gustaf = site('Gustaf II Adolf', 0.95, 9.2, 0.314, solid(0.95, 9.2, 2.3, 8), buildGustaf); // centred between its four lamps, facing the canal
+    // Only the upper floors are ours: the ground floor stays an ordinary house, so shops still open in it.
+    const { buildings } = await ctx.load('buildings');
+    const low = buildings.filter((b) => HOUSES.some(([x, z]) => Math.abs(b.r[0][0] / 10 - x) < 30 && Math.abs(-b.r[0][1] / 10 - z) < 30 && pointInRing(x, z, flatToXZArray(b.r[0]))));
+    for (const b of low) Object.assign(b, { h: LOW, rs: 'flat', c: 'commercial', r: [squareCorners(b.r[0]), ...b.r.slice(1)] });
+    site('Järntorget brick house', ...CORNER, 0, Float64Array.of(CORNER[0], CORNER[1] - 2), (p) => buildBrickHouse(THREE, p, ctx.quality === 'cinematic'));
     const { segments } = await ctx.load('roads'); // the map's path runs straight through the terrace wall: lead it down the stair beside the entrance
     const near = (s, k, x, z) => { const [a, b] = gotaLocal(s.p[k] / 10, -s.p[k + 1] / 10); return Math.hypot(a - x, b - z) < 1; };
     for (const s of segments) if (s.c === 'footway' && s.p.length > 3 && near(s, 0, 1.8, 27.2) && near(s, 2, 1.6, 16.4)) {
