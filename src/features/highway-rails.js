@@ -14,6 +14,8 @@ const NARROW = 3.2;      // m: one beam for both directions
 const NEAR = 7;          // m: something hard this close to the asphalt needs a rail
 const DROP = 1.6;        // m: so does ground this much lower 5 m out
 const SHORTEST = 24;     // m
+const SHOULDER = 0.25;   // m closer to the asphalt than usual that a rail may come to pass a lamp
+const DIP = [0.72, 0.4, 0.14]; // m: a free end goes down into the ground over its last posts
 const BESIDE = 9;        // m between the asphalt of a ramp and of the highway it joins or leaves: its edge is the outer edge of both
 const TIGHT = 130;       // m, the radius of a ramp below which the outside of the bend has a rail
 const TILE = 250, REACH = 500, POST_REACH = 160; // m
@@ -64,10 +66,10 @@ function* build(ctx, segments, points) {
   }
   for (const run of betweenDecks(ctx)) runs.push(run);
   yield;
-  // Lamps and sign gantries come first: the rail goes round them.
-  const { furniture, highwaySigns } = ctx;
-  while ((furniture && !furniture.lamps) || (highwaySigns && !highwaySigns.poles)) yield true;
-  yield* makeWay(runs, [furniture?.lamps, highwaySigns?.poles]);
+  // Lamps, sign gantries, masts and traffic lights come first: the rail goes round them.
+  const { furniture, highwaySigns, catenary, streetDetails } = ctx;
+  while ((furniture && !furniture.lamps) || (highwaySigns && !highwaySigns.poles) || (catenary && !catenary.masts) || (streetDetails && !streetDetails.done)) yield true;
+  yield* makeWay(runs, [furniture?.lamps, highwaySigns?.poles, catenary?.masts, ctx.posts.find((l) => l.kind === 'signal')]);
   yield* draw(ctx, runs);
 }
 
@@ -215,7 +217,7 @@ function betweenDecks(ctx) {
 }
 
 /**
- * Where a lamp or a gantry stands in the line of a rail: a rail for one direction passes in front of it, the two beams of a
+ * Where a lamp, a gantry or a mast stands in the line of a rail: a rail for one direction passes in front of it, the two beams of a
  * rail for both directions pass on either side. Sets how far out they go at the posts before and after, `front` and `back`,
  * as far as there is room beside the asphalt.
  */
@@ -235,7 +237,7 @@ function* makeWay(runs, lists) {
       const t = ((o.x - a.x) * dx + (o.z - a.z) * dz) / l, e = (o.x - a.x) * nx + (o.z - a.z) * nz;
       if (t < -o.r || t > l + o.r || e - o.r > FACE || e + o.r < (run.both ? -FACE : -POST)) continue; // clear of it as it is
       const front = Math.max(0, e + o.r + POST), back = run.both ? Math.max(0, o.r + POST - e) : 0;
-      if (Math.max(front, back) > Math.min(a.room, b.room)) continue;
+      if (Math.max(front, back) > Math.min(a.room, b.room) + SHOULDER) continue;
       for (const p of [a, b]) { p.front = Math.max(p.front, front); p.back = Math.max(p.back, back); }
     }
   }
@@ -255,13 +257,12 @@ function* draw(ctx, runs) {
   };
   let metres = 0, n = 0;
   for (const run of runs) {
-    // A free end dips into the ground over the last stretch.
-    const low = (i) => (!run.joined[0] && i === 0) || (!run.joined[1] && i === run.length - 1) ? 0.72 : 0;
+    const low = (i) => Math.max((!run.joined[0] && DIP[i]) || 0, (!run.joined[1] && DIP[run.length - 1 - i]) || 0);
     for (let i = 0; i < run.length; i++) {
       const a = run[i], b = run[i + 1];
-      if (!low(i)) { // where the beams part, each has posts of its own
-        pole(tile(a.x, a.z).posts, a, a.front ?? 0);
-        if (a.front + a.back > 0.1 && run.both) pole(tile(a.x, a.z).posts, a, -a.back);
+      if (low(i) < DIP[0]) { // where the beams part, each has posts of its own
+        pole(tile(a.x, a.z).posts, a, a.front ?? 0, low(i));
+        if (a.front + a.back > 0.1 && run.both) pole(tile(a.x, a.z).posts, a, -a.back, low(i));
       }
       if (!b) break;
       const { beams } = tile(a.x, a.z), len = Math.hypot(b.x - a.x, b.z - a.z);
@@ -317,12 +318,12 @@ function ribbon({ pos, nor, col, index }, a, b, lowA, lowB, s) {
   }
 }
 
-/** A post, `off` metres from the line of the rail towards the road: a box without top or bottom. */
-function pole({ pos, nor, col, index }, { x: px, y, z: pz, nx, nz }, off) {
-  const w = 0.05, x = px + nx * off, z = pz + nz * off;
+/** A post, `off` metres from the line of the rail towards the road and `low` metres shorter than most: a box without top or bottom. */
+function pole({ pos, nor, col, index }, { x: px, y, z: pz, nx, nz }, off, low) {
+  const w = 0.05, top = 0.72 - low, x = px + nx * off, z = pz + nz * off;
   for (const [ux, uz] of [[nx, nz], [-nz, nx], [-nx, -nz], [nz, -nx]]) {
     const v = pos.length / 3, tx = -uz, tz = ux;
-    for (const [s, h] of [[1, -0.2], [-1, -0.2], [-1, 0.72], [1, 0.72]]) { pos.push(x + (ux + tx * s) * w, y + h, z + (uz + tz * s) * w); nor.push(ux, 0, uz); const c = h > 0 ? 235 : 120; col.push(c, c * 0.97, c * 0.92); }
+    for (const [s, h] of [[1, -0.2], [-1, -0.2], [-1, top], [1, top]]) { pos.push(x + (ux + tx * s) * w, y + h, z + (uz + tz * s) * w); nor.push(ux, 0, uz); const c = h > 0 ? 235 : 120; col.push(c, c * 0.97, c * 0.92); }
     index.push(v, v + 1, v + 2, v, v + 2, v + 3);
   }
 }
