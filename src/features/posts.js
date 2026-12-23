@@ -12,7 +12,7 @@ const MARGIN = 0.5;                       // m; the largest disc that may be ask
 const HEADROOM = 2.5;                     // m; a bike this far above or below passes, e.g. on a bridge
 const SQUARES = 2 ** 24;                  // hashed square metres, one bit each (2 MB): does anything stand near?
 const SLICE = 8192;                       // bars per step
-const TRUNK = [0.24, 0.16, 0.2];          // m, per species, as drawn by trees.js
+export const TRUNK = [0.24, 0.16, 0.2];          // m, per species, as drawn by trees.js
 
 export default {
   name: 'posts',
