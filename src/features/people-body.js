@@ -272,7 +272,7 @@ void pplPose(inout vec3 p, inout vec3 n) {
   // Build: shoulders, waist, hips, chest, belly.
   float f = aBody.x, arm = bone > 2.5 && bone < 4.5 ? 1.0 : 0.0;
   if (bone < 0.5 && worn == 0.0 && top < 2.5 && p.y > 1.44) p.y -= 0.036 * smoothstep(1.44, 1.5, p.y) * smoothstep(-0.03, 0.055, p.z); // necklines dip at the throat
-  if (bone > 4.5 && bone < 5.5 && aPart.y < 2.5) p.x *= 1.0 - 0.15 * f * (1.0 - smoothstep(1.53, 1.58, p.y)); // slimmer necks
+  if (bone > 4.5 && bone < 5.5 && aPart.y < 2.5) p.xz *= 1.0 - vec2(0.05 + 0.17 * f, 0.1 * f) * (1.0 - smoothstep(1.53, 1.58, p.y)); // slimmer necks
   if (bone < 0.5 || (bone > 5.5 && bone < 7.5)) {
     p.x *= 1.0 + mix(0.03, -0.075, f) * smoothstep(1.15, 1.38, p.y) - f * 0.1 * pplBell(p.y - 1.1, 0.12) + f * 0.035 * pplBell(p.y - 0.9, 0.12);
     if (bone < 6.5 && p.z > 0.0) p.z += f * 0.024 * pplBell(p.y - 1.29, 0.06) * pplBell(abs(p.x) - 0.07, 0.055) + aBody.y * 0.075 * pplBell(p.y - 1.03, 0.14) * (1.0 - 9.0 * p.x * p.x);
@@ -321,7 +321,6 @@ void pplPose(inout vec3 p, inout vec3 n) {
     bool right = bone > 3.5;
     float a = ph + (right ? 0.0 : 3.14159), up = -0.85 * swing * sin(a), elbow = mix(0.16 + 0.2 * amp - 0.22 * walk * sin(a), 1.6, run);
     if (aAnim.z > 0.5 && aAnim.z < 1.5 && right) { up = 0.35; elbow = 1.75; }
-    if (aAnim.z > 1.5 && aAnim.z < 2.5) { float w = sin(idle * 1.7 + bone * 2.0) * 0.5 + 0.5; up = 0.12 + 0.2 * w; elbow = 0.5 + 1.0 * w * w; }
     if (umbrella && !right) { up = 0.1; elbow = 2.1; }
     if (aAnim.z < -0.5 && !right) { up = -4.0 * (aAnim.z + 1.0); elbow = 3.1 - up; } // pose -1 - up / 4: holding a rail overhead (trams.js)
     if (sit > 0.0) { // hands in the lap, leaning back on them, or arms around the knees; now and then a gesture
@@ -329,11 +328,17 @@ void pplPose(inout vec3 p, inout vec3 n) {
       up = mix(up, mix(bench ? 0.3 : lounge ? -0.62 : 0.75, 0.5, w), sit); elbow = mix(elbow, mix(bench ? 0.95 : lounge ? 0.05 : 0.45, 1.3, w), sit);
     }
     float fold = 0.0, lower = 1.0 - smoothstep(1.09, 1.21, p.y), habit = fract(aAnim.w * 13.7);
-    if (abs(aAnim.z) < 0.5 && run <= 0.0 && !(umbrella && !right)) {
+    bool talks = aAnim.z > 1.5 && aAnim.z < 2.5;
+    if ((abs(aAnim.z) < 0.5 || talks) && run <= 0.0 && !(umbrella && !right)) {
       float pocket = (habit < 0.3 ? 1.0 : 0.0) * mix(still, 1.0, step(habit, 0.12)); // some walk like that too
       up = mix(up, -0.2, pocket); elbow = mix(elbow, 0.62, pocket); fold = 0.42 * pocket;
       float crossed = habit > 0.8 && !umbrella ? smoothstep(0.7, 1.0, still) : 0.0;
       up = mix(up, right ? 0.16 : 0.24, crossed); elbow = mix(elbow, right ? 1.42 : 1.26, crossed); fold = mix(fold, right ? 1.42 : 1.36, crossed);
+      if (talks) { // says something now and then, one or both hands beating time in front of the belly; listens in between
+        float one = fract(aAnim.w * 4.9), says = smoothstep(-0.05, 0.3, sin(idle * 0.43)) * (one < 0.35 && right || one > 0.7 && !right ? 0.0 : 1.0);
+        float beat = sin(idle * 3.1 + bone * 0.6) * sin(idle * 0.9), sweep = sin(idle * 1.3 + bone * 1.9);
+        up = mix(up, 0.02 + 0.09 * sweep + 0.05 * beat, says); elbow = mix(elbow, 1.15 + 0.7 * fract(aAnim.w * 2.9 + bone * 0.31) + 0.3 * sweep + 0.18 * beat, says); fold = mix(fold, 0.72 - 0.4 * sweep, says);
+      }
     }
     pplTurn(p, n, 1.15, elbow * lower);
     if (fold > 0.0) { // forearm turned in, about the upper arm
@@ -343,6 +348,12 @@ void pplPose(inout vec3 p, inout vec3 n) {
     pplTurn(p, n, 1.41, up);
   } else if (bone > 4.5 && bone < 5.5) {
     float skull = smoothstep(1.5, 1.56, p.y); // the neck stays with the shoulders
+    // No two heads alike: width, length of the face, jaw, chin and nose.
+    vec4 h = fract(aAnim.w * vec4(6.1, 8.3, 10.7, 19.3)) - 0.5;
+    float face = smoothstep(0.02, 0.06, p.z), low = 1.0 - smoothstep(1.56, 1.67, p.y);
+    p.x *= 1.0 + skull * (0.11 * h.x + (0.17 * h.z - 0.05 * f) * pplBell(p.y - 1.585, 0.035));
+    if (aPart.y < 2.5) p.z += face * (0.011 * h.w * pplBell(p.x, 0.013) * pplBell(p.y - 1.624, 0.017) + 0.01 * h.z * pplBell(p.y - 1.565, 0.018));
+    p.y -= (0.016 * h.y + 0.004 * f) * low * skull + 0.015 + 0.012 * h.y + 0.01 * shape; // chin, and a short or a long neck
     p.y = 1.5 + (p.y - 1.5) * mix(1.0, aLook.y, skull); p.xz *= mix(1.0, aLook.y * mix(1.0, 0.955, f), skull);
     float yaw = (1.0 - 0.7 * walk) * 0.55 * sin(idle * 0.45) * sin(idle * 0.17);
     pplYaw(p, n, yaw * skull);
@@ -503,13 +514,14 @@ vec3 pplFace(vec3 skin, vec3 hair, vec3 p, float f, float cropped, float seed) {
   c = mix(c, hair * 0.75, beard * max(jaw, 0.8 * front * pplB(p.x, 0.022) * pplB(y - 1.611, 0.0035)));
   c = mix(c, hair * 0.8, cropped * 0.75 * smoothstep(-0.012, 0.022, 0.012 * (pplNoise(p * 240.0) - 0.5) + y - mix(1.61, 1.737, smoothstep(-0.05, 0.05, p.z)) - 0.25 * max(0.0, 0.05 - abs(p.z - 0.01)) * step(0.06, ax)) * step(1.55, y));
   // Lips.
-  float w = 0.0225 - 0.002 * f, l = y - 1.5985, u = p.x / w;
-  float lips = pplIn(abs(l + 0.0008) - (0.0062 + 0.0016 * f) * (1.0 - u * u)) * front;
+  vec4 who = fract(seed * vec4(7.7, 12.1, 15.7, 21.3)); // mouth, smile, brows, eyes
+  float w = 0.0205 + 0.0045 * who.x - 0.002 * f, u = p.x / w, l = y - 1.5985 - (0.0052 * who.y - 0.001) * min(u * u, 1.3);
+  float lips = pplIn(abs(l + 0.0008) - (0.0048 + 0.0028 * who.x + 0.0016 * f) * (1.0 - u * u)) * front;
   c = mix(c, skin * mix(vec3(0.83, 0.55, 0.52), vec3(0.85, 0.36, 0.36), f), 0.85 * lips);
   c *= 1.0 - 0.65 * front * pplIn(abs(l) - 0.0008) * step(ax, w * 1.02);
   // Eyes: white, iris, pupil, a glint; lashes and lid above.
   vec2 e = vec2(ax - 0.0305, y - 1.664 - 0.0012 * (ax - 0.03) * 40.0);
-  float open = 0.0056 + 0.0008 * f, lid = 1.0 - pow(abs(e.x) / 0.0138, 2.0), d = abs(e.y) - open * lid;
+  float open = 0.0047 + 0.0014 * who.w + 0.0008 * f, lid = 1.0 - pow(abs(e.x) / 0.0138, 2.0), d = abs(e.y) - open * lid;
   float eye = pplIn(d) * front * step(0.0, lid);
   vec3 iris = fract(seed * 17.1) < 0.55 ? vec3(0.12, 0.22, 0.33) : fract(seed * 17.1) < 0.75 ? vec3(0.1, 0.16, 0.08) : vec3(0.09, 0.04, 0.02);
   if (skin.g < 0.28) iris = vec3(0.045, 0.02, 0.012);
@@ -521,8 +533,8 @@ vec3 pplFace(vec3 skin, vec3 hair, vec3 p, float f, float cropped, float seed) {
   float lash = pplIn(abs(e.y - open * max(lid, 0.0)) - (0.0009 + 0.0008 * f)) * step(-0.12, lid) * front;
   c = mix(c, ball, eye); c = mix(c, vec3(0.012, 0.008, 0.006), 0.85 * lash);
   // Brows.
-  float bx = (ax - 0.031) / 0.019, by = y - 1.6835 - 0.0035 * (1.0 - bx * bx) - 0.001 * bx;
-  float brow = pplIn(abs(by) - (0.0031 - 0.0012 * f) * (1.0 - 0.55 * smoothstep(-0.2, 1.0, bx))) * step(abs(bx), 1.0) * front;
+  float bx = (ax - 0.031) / 0.019, by = y - 1.6825 - 0.003 * who.w - (0.0015 + 0.004 * who.z) * (1.0 - bx * bx) - 0.004 * (who.y - 0.5) * bx;
+  float brow = pplIn(abs(by) - (0.0022 + 0.0018 * fract(seed * 25.7) - 0.001 * f) * (1.0 - 0.55 * smoothstep(-0.2, 1.0, bx))) * step(abs(bx), 1.0) * front;
   return mix(c, hair * 0.55, (0.8 - 0.15 * f) * brow);
 }
 /** Colour of the cloth here: seams, zips, the shirt underneath, bare arms and legs. */
