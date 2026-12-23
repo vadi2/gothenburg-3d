@@ -1,12 +1,12 @@
 // Around Korsvägen: the three Gothia towers, Scandinavium, Universeum and Världskulturmuseet.
-// Plans and tower heights follow the map data. Facades, roof shapes, the arena's height and all colours are interpretations.
+// Plans and tower heights follow the map data. Facades, roof shapes and all colours are interpretations; the arena is measured, see scandinavium.js.
 import { C, paint } from '../../core/landmark-kit.js';
-import { hash01 } from '../../core/geo.js';
 import { edges, rect, lid, wall, curtain, posts, beam, LIT, ROOM, UNLIT } from './facade.js';
 import { posterCase, revolvingDoor, slidingDoors } from './glass-doors.js';
+import { ARENA_SOLIDS, arena } from './scandinavium.js';
 
 const CONCRETE = paint('#b9b6ae', 'ochre'), CONCRETE_DARK = paint('#8b887f', 'ochre'), TIMBER = paint('#a9825a', 'wood'), TIMBER_DARK = paint('#7f5f42', 'wood');
-const MEMBRANE = paint('#aeb2b0', 'copper'), FELT = paint('#6f7272', 0), ALU = paint('#c3c9cb', 0), DARK = paint('#3b4043', 0), PANEL = paint('#9a5f45', 'copper'), SOLAR = paint('#243247', 'pane');
+const FELT = paint('#6f7272', 0), ALU = paint('#c3c9cb', 0), DARK = paint('#3b4043', 0), SOLAR = paint('#243247', 'pane');
 const CLEAR = paint('#40565a', 'pane'), CLEAR_LIT = paint('#4c6466', 'paneRoom');
 
 const W1 = [[-14.4, -14.8], [14.5, -14.8], [14.4, -8.3], [21, -1.7], [5.7, 13.6], [3.5, 11.4], [0, 14.8], [-3.3, 11], [-5.8, 13.6], [-21, -1.7], [-14.5, -8.3]];
@@ -18,7 +18,7 @@ export default [
   { name: 'Hotelltorn väst', at: [1294, 1086.2], origin: [1294, 1086.2], heading: 7.6, door: [0, 15], build: (p, f, d) => tower(p, f, d, W1, 77, 11, tone('#2f4d4c', '#38585a', '#6f8583', '#243c3c'), [0.667, 0.27]) },
   { name: 'Hotelltorn mitt', at: [1347.3, 1079.7], origin: [1347.3, 1079.7], heading: 7.2, door: [0, 15], build: (p, f, d) => tower(p, f, d, W2, 82, 12, tone('#34516a', '#3e5c74', '#8596a0', '#274054'), [0.667, 0.34]) },
   { name: 'Hotelltorn öst', at: [1401.1, 1072.9], origin: [1401.1, 1072.9], heading: 7, door: [0, 14], build: (p, f, d) => tower(p, f, d, W3, 100, 14, tone('#456880', '#4f738a', '#a3b1b9', '#35566c'), [0.5, 0.34]) },
-  { name: 'Scandinavium', at: [1240.4, 882.1], origin: [1240.4, 882.1], heading: 92.1, door: [66, 20], build: arena },
+  { name: 'Scandinavium', at: [1240.4, 882.1], origin: [1240.4, 882.1], heading: 92.1, door: [66, 20], solids: ARENA_SOLIDS, build: arena },
   { name: 'Universeum', at: [1339.7, 1300.7], origin: [1339.7, 1300.7], heading: 163.4, door: [52, -6], build: scienceCentre },
   { name: 'Världskulturmuseet', at: [1354.3, 1395.2], origin: [1354.3, 1395.2], heading: 29.4, door: [-30, 8], build: museum },
 ];
@@ -48,52 +48,6 @@ function tower(p, f, drop, ring, H, slope, { glass, frame, band }, [T1, T2]) {
   p.steps(mx + main.n[0] * 0.35, mz + main.n[1] * 0.35, ...main.n, 10.9, 0.02, 2.4); revolvingDoor(f, p, mx, mz, ...main.n, { metal: frame }); for (const s of [-1, 1]) slidingDoors(f, p, ...on(main, T1 + (s * 3.9) / main.len), ...main.n, { metal: frame, canopy: 0, landing: 0 });
   f.block(mx, mz, ...main.n, 13, 3.75, 4.05, 3.4, frame); f.block(mx, mz, ...main.n, 12.6, 3.7, 3.75, 3.2, TIMBER);
   slidingDoors(f, p, ...on(side, T2), ...side.n, { metal: frame, canopy: 2 });
-}
-
-/** Scandinavium, 1971: a round arena under a saddle roof hung in a concrete ring that rises and falls round the hall. */
-function arena(p, f, drop) {
-  const A = 64.5, B = 54, N = 72, at = (i, k = 1) => { const t = (i / N) * Math.PI * 2; return [Math.cos(t) * A * k, Math.sin(t) * B * k]; };
-  const rim = (x, z) => 17 + 4.2 * ((z / B) ** 2 - (x / A) ** 2);
-  // Ground floor on the true outline: foyers with glass between concrete piers, and the entrance blocks that stick out.
-  const outline = [[59.3, -30.6], [62.6, -20.9], [64.4, -12.3], [65.2, -3.9], [64.6, 9.2], [63.1, 16.8], [65.7, 18.2], [66.5, 20.9], [64.3, 24.3], [61.1, 24.6], [60.3, 26.9], [58.2, 26.3], [54, 35.4], [52.8, 35.9], [50.5, 35.3], [50.2, 33.6], [42.4, 30], [36.8, 33.3], [32.4, 36], [22.4, 44.7], [11.5, 51.4], [-1.8, 55.6], [-18.2, 55.1], [-30.9, 50.2], [-37.2, 47], [-45.7, 41.6], [-53.6, 35.7], [-59.3, 27.8], [-63.1, 19.4], [-66.3, 5.1], [-66.5, -8.1], [-63.3, -21.2], [-59, -29.2], [-53, -35.5], [-46.5, -41.5], [-39.3, -47], [-32.9, -50.5], [-19.7, -55.6], [-3.2, -55.6], [11.2, -51.5], [24.6, -43.9], [32.2, -37.9], [44.5, -44.8], [47, -47.5], [52.6, -39.9], [53.9, -40.6]];
-  const LOW = 5.4;
-  f.band(outline, -drop, 0.4, 0.1, CONCRETE_DARK);
-  for (const e of edges(outline)) {
-    if (e.len < 4.5) { wall(f, e, 0.4, LOW, CONCRETE); continue; }
-    curtain(f, e, 0.4, 4.1, 3.7, 2.2, [CLEAR, CLEAR_LIT], DARK, { lit: 0.85, solid: 0 }); f.grid(e, 0.4, 4.1, 2.2, 1, DARK, 0.1);
-    wall(f, e, 4.1, LOW, CONCRETE); posts(f, e, 0.4, 4.2, 6, 0.6, 0.35, CONCRETE);
-  }
-  f.band(outline, 4.2, LOW, 0.8, CONCRETE); lid(f, outline, [0, 0], LOW, FELT);
-  // The drum: ribbed panels leaning outwards between piers, under the ring beam.
-  const R0 = 0.93, y0 = LOW - 0.1;
-  const ring3 = (k, h) => Array.from({ length: N }, (_, i) => { const [x, z] = at(i, k); return [x, h(...at(i)), z]; });
-  const belt = (lo, hi, hex, out = 1) => lo.forEach((a, i) => { const j = (i + 1) % N, [nx, nz] = at(i + 0.5); f.quad(hex, a, lo[j], hi[j], hi[i], out ? [nx * out, 0, nz * out] : [0, 1, 0]); });
-  const K = (t) => R0 + (0.985 - R0) * t, H = (t) => (x, z) => y0 + (rim(x, z) - 1.6 - y0) * t;
-  belt(ring3(K(0), H(0)), ring3(K(0.12), H(0.12)), CONCRETE_DARK);
-  const g0 = ring3(K(0.12), H(0.12)), g1 = ring3(K(0.42), H(0.42));
-  g0.forEach((a, i) => { const j = (i + 1) % N; f.quad(hash01(i * 7.3) < 0.8 ? CLEAR_LIT : CLEAR, a, g0[j], g1[j], g1[i], [a[0], 0, a[2]]); });
-  belt(g1, ring3(K(1), H(1)), PANEL);
-  for (let i = 0; i < N; i++) { // piers, every third one heavy
-    const a = ring3(K(0), H(0))[i], b = ring3(K(1), H(1))[i], big = i % 3 === 0;
-    beam(p, [a[0], a[1], a[2]], [b[0], b[1], b[2]], big ? 0.9 : 0.28, CONCRETE);
-  }
-  belt(ring3(0.985, H(1)), ring3(1.02, (x, z) => rim(x, z) - 1.5), CONCRETE); belt(ring3(1.02, (x, z) => rim(x, z) - 1.5), ring3(1.02, (x, z) => rim(x, z) + 0.35), CONCRETE);
-  belt(ring3(1.02, (x, z) => rim(x, z) + 0.35), ring3(0.97, (x, z) => rim(x, z) + 0.35), CONCRETE, 0); belt(ring3(0.97, (x, z) => rim(x, z) + 0.35), ring3(0.97, (x, z) => rim(x, z) - 0.6), CONCRETE_DARK, -1);
-  // Saddle roof on its cable net.
-  const sag = (k) => ring3(k, () => 0).map(([x, , z]) => [x, rim(x, z) - 0.5, z]);
-  const ks = [0, 0.18, 0.36, 0.54, 0.7, 0.84, 0.972];
-  for (let r = 0; r + 1 < ks.length; r++) { const a = sag(ks[r]), b = sag(ks[r + 1]); a.forEach((v, i) => { const j = (i + 1) % N; if (r) f.quad(MEMBRANE, v, a[j], b[j], b[i], [0, 1, 0]); else f.tri(MEMBRANE, v, b[j], b[i], [0, 1, 0]); }); }
-  for (const [x, z] of [[-18, -14], [-18, 14], [18, -14], [18, 14], [0, 0]]) p.box(4, 1.4, 3, ALU, x, rim(x, z) + 0.2, z); // ventilation
-  // Doors: a long row under the canopy, pairs in the other glass bays. The closed blocks show the joints of their formwork, and posters.
-  edges(outline).forEach((e, i) => {
-    const [x, z] = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2], front = x > 63.5 && z > -9 && z < 8;
-    if (e.len >= 4.5) { if (front) slidingDoors(f, p, x, z, ...e.n, { sets: Math.floor((e.len - 1.6) / 2.9), metal: DARK, canopy: 0, out: 0.42, y: 0.05 }); else if (i % 2) slidingDoors(f, p, x, z, ...e.n, { metal: DARK, canopy: 0, out: 0.42, y: 0.05 }); return; }
-    for (const y of [1.65, 2.9]) f.block(x, z, ...e.n, e.len, y, y + 0.03, 0.012, CONCRETE_DARK);
-    if (e.len > 1.9) posterCase(f, x, z, ...e.n, { metal: DARK, seed: i });
-  });
-  // Main entrance: canopy on slim columns towards the avenue.
-  const c = [66.2, 3];
-  p.box(9, 0.5, 26, CONCRETE, c[0] + 2.5, 4.6, c[1]); for (const z of [-8, -1, 6, 13]) p.cyl(0.16, 0.16, 4.6, 8, ALU, c[0] + 6, 2.1, z);
 }
 
 /** Universeum, 2001: a timber house climbing the hillside, with the rainforest under a tall sloping glass roof in the middle. */

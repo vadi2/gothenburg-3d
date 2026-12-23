@@ -51,7 +51,7 @@ export default {
     const ready = extrudeInWorker({ buildings, grid, runs }).catch((err) => {
       console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
       return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs);
-    }).then(({ tiles, stacks, glazed, doorsteps, canopies, stats }) => {
+    }).then(({ tiles, stacks, glazed, doorsteps, canopies, entrances, stats }) => {
       group.clear();
       tiles.forEach(add);
       if (stacks.length) group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
@@ -74,10 +74,11 @@ export default {
           roofs.userData.drop((x, z) => taken.has(key(x, z)));
         });
       }
+      ctx.buildings.entrances = entrances;
       Object.assign(ctx.stats, stats);
     });
     ctx.background('buildings', ready);
-    /** `group` is empty until the promise `ready` is fulfilled; `data` is final at once. */
+    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door); `data` is final at once. */
     ctx.buildings = { group, data: buildings, ready };
     ctx.stats.buildings = buildings.length;
   },

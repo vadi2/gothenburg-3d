@@ -34,7 +34,6 @@ import guldheden from './landmarks/guldheden.js';
 import nordstan from './landmarks/nordstan.js';
 import hisingsbron from './landmarks/hisingsbron.js';
 
-
 const BUILDINGS = [...oldTown, ...packhusplatsen, ...hagaEdge, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen, ...modernHalls, ...harlandaTerminal, ...schoolJarntorget, ...hagaCorners, ...chalmers, ...guldheden, ...nordstan, ...hisingsbron];
 
 export default {
