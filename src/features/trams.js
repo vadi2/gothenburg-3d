@@ -765,14 +765,31 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         float side = step(1.25, abs(vAt.x)) * step(vAt.y, 3.2), w = max(fwidth(vAt.z), 1e-3);
         float joint = abs(fract((vAt.z + 4.7) / 1.6 + 0.5) - 0.5) * 1.6;
         diffuseColor.rgb *= 1.0 - 0.45 * side * step(abs(vAt.y - 1.98), 1.2) * (1.0 - smoothstep(0.004, 0.004 + w, joint)) * min(1.0, 0.012 / w);
+        // Hinged flaps along the bottom, here and there a hatch with its lock; both gone where they would be finer than a pixel.
+        float up = max(fwidth(vAt.y), 1e-3), low = side * step(0.3, vAt.y) * step(vAt.y, 1.45);
+        float flap = abs(fract((vAt.z + 4.7) / 0.8 + 0.5) - 0.5) * 0.8;
+        float line = (1.0 - smoothstep(0.004, 0.004 + up, abs(vAt.y - 0.7))) * min(1.0, 0.012 / up);
+        line = max(line, step(vAt.y, 0.7) * (1.0 - smoothstep(0.004, 0.004 + w, flap)) * min(1.0, 0.012 / w));
+        float cell = floor((vAt.z + 4.7) / 1.6), pick = fract(sin((cell + 17.0 * step(0.0, vAt.x) + 3.0) * 12.9898) * 43758.5453);
+        vec2 hatch = vec2(vAt.z + 4.7 - (cell + 0.35 + 0.3 * pick) * 1.6, vAt.y - 0.98), rim = vec2(0.17, 0.12 + 0.05 * pick) - abs(hatch);
+        float px = max(w, up), edge = min(rim.x, rim.y), hatched = step(0.45, pick);
+        line = max(line, hatched * step(0.0, edge) * (1.0 - smoothstep(0.003, 0.003 + px, edge)) * min(1.0, 0.01 / px));
+        line = max(line, hatched * (1.0 - smoothstep(0.012, 0.012 + px, length(hatch - vec2(0.13, 0.0)))) * min(1.0, 0.02 / px));
+        diffuseColor.rgb *= 1.0 - 0.5 * low * line;
+        // Grey runs where rain drips off the window seals, dust thrown up from the wheels.
+        float runs = fract(sin(floor(vAt.z * 23.0) * 78.233) * 43758.5453), seen = clamp(1.5 - w * 23.0, 0.0, 1.0);
+        float thin = smoothstep(0.5, 0.0, abs(fract(vAt.z * 23.0) - 0.5)) * step(0.62, runs) * seen;
+        float rain = low * thin * smoothstep(1.5 - 0.75 * runs, 1.5, vAt.y);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.15, 0.135), 0.22 * rain);
         float streak = 0.6 + 0.25 * sin(vAt.z * 5.0 + 2.0 * sin(vAt.z * 1.7)) + 0.12 * sin(vAt.z * 17.0);
         float dirt = (1.0 - smoothstep(0.3, 1.25, vAt.y + 0.25 * streak)) * step(vGlow, 0.001);
         float gloss = step(0.012, max(diffuseColor.r, diffuseColor.b));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.034), 0.42 * dirt);`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.034), 0.5 * dirt);`)
       // Smooth glass, varnished paint that is duller where it is dirty, dull rubber. Glass is never perfectly flat.
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${body ? 'vGlow > 0.005 && vGlow < 0.9 ? 0.05 : mix(0.75, 0.26 + 0.5 * dirt, gloss)' : '0.05'};`)
       .replace('#include <normal_fragment_maps>', !pbr ? '#include <normal_fragment_maps>' : `if (vGlow > 0.005 && vGlow < 0.9)
-          normal = normalize(normal + 0.006 * vec3(sin(vAt.z * 4.1 + vAt.y * 2.3), sin(vAt.z * 2.7 - vAt.y * 5.0), 0.0));`)
+          normal = normalize(normal + 0.006 * vec3(sin(vAt.z * 4.1 + vAt.y * 2.3), sin(vAt.z * 2.7 - vAt.y * 5.0), 0.0));
+        ${body ? '// Sheet metal is never quite flat either.\n        else normal = normalize(normal + 0.012 * vec3(sin(vAt.z * 3.9 + 1.7 * sin(vAt.y * 3.0)), sin(vAt.y * 6.0 + 1.3 * sin(vAt.z * 2.1)), 0.0));' : ''}`)
       .replace('#include <emissivemap_fragment>', glass ? '' : `#include <emissivemap_fragment>
         totalEmissiveRadiance += vGlow > 1.5 ? ${kind === 'interior' ? 'lit' : 'max(lit, 0.6)'} * 2.0 * diffuseColor.rgb : ${kind === 'interior' ? 'step(0.7, vAt.y) * diffuseColor.rgb * (ceilingLamps(normal, lit) + step(2.45, vAt.y) * lit * vec3(0.4, 0.42, 0.46))' : 'lit * lit * lit * vGlow * vec3(0.72, 0.47, 0.2)'};`)
       .replace('#include <opaque_fragment>', pbr ? `${glass ? `

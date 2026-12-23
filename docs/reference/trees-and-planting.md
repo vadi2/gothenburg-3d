@@ -16,3 +16,19 @@ Seen [canal, storan, jarntorget-trams]:
 
 Planting: large wooden or concrete boxes with shrubs screen café terraces [tredje-lang]; flower baskets hang on the canal bridges with
 red, violet and pink petunias in summer [canal]; mixed cosmos beds by Stora Teatern [storan].
+
+**Update, 23 December:** since #381 trees near the rider in Cinematic have photographed leaves, gaps and visible limbs, much closer to the photos.
+Standard still shows solid balls.
+
+## Lindholmen
+Seen [lindholmen, lindholmen-air]:
+- The hill Skateberget is **rock with a dense belt of full-grown trees around it**, ash, birch, elm and maple, their crowns closing into one dark mass. Between
+  them lie smooth grey rock faces with pale lichen spots, yellow grass and a worn path. In the game the slope is open lawn and paving with single trees.
+- Lindholmsallén: **four straight rows of trees with crowns clipped into blocks**, like thick hedges on stems, with the road and bus lanes between. The
+  game has the rows; the crowns are round.
+- Large car parks have rows of small trees between the bays.
+
+## Avenyn and Järntorget
+Seen [bf A1, A2, J4, J5]: Avenyn has one row on each side, trunks bare up to about 3 m, open layered crowns. In late August and September **neighbouring trees differ**:
+one brown and thin, the next green; tops yellow-green above dark green. Järntorget has Japanese cherries: short trunk forking at 2–2.5 m, crowns wider than high
+and touching, blossom before most leaves; and an avenue of thick straight trunks with ridged bark, 6–8 m apart (estimated).

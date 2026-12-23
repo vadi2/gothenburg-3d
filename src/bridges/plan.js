@@ -3,7 +3,7 @@
 // it out itself, through the same packing. No three.js or ctx here.
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { cutRailBridges, cutStreet, findRaised, layFlat, widthOf } from './raised.js';
+import { BRIDGE, cutRailBridges, cutStreet, findRaised, layFlat, widthOf } from './raised.js';
 
 const STEP = 3;          // m between deck samples
 export const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
@@ -13,7 +13,9 @@ export const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridlew
 const CANAL = { slope: 0.12, top: 1.8, inland: 0, reach: 40 };
 export const PIER = { slope: 0.1, top: 0.3, inland: 0, reach: 40 };
 const RIVER = { slope: 0.075, top: 11, inland: 110, reach: 260 };
-export const HIGH = { slope: 0.08, top: 24, inland: 200, reach: 300 };   // Älvsborgsbron
+// Älvsborgsbron: from the hill on one side to the hill on the other, `crest` higher in the middle. Ships pass below.
+// hill: height of the ground where it lands; crest: m above that; reach: how far from the middle the hills are looked for.
+export const HIGH = { hill: 29, crest: 14, reach: 700 };
 const MAJOR_SPAN = 100;  // m over water that makes a river bridge
 
 /** The deck of street s, without its course. */
@@ -66,10 +68,12 @@ function plan({ segments, shore, ground }) {
     }
   }
 
+  const longer = spanHills(decks.filter((d) => d.profile === HIGH), ground);
+
   // ---------- Height profile along each deck.
   const majors = decks.filter((d) => d.major);
   for (const d of decks) sampleDeck(d, majors, shore, ground);
-  levelMajors(majors);
+  levelMajors(majors.filter((d) => d.profile !== HIGH));
   for (const d of decks) finishDeck(d);
   const fixed = new Map(); // heights at the vertices of bridges over water
   for (const { pts, lift } of decks) for (const p of pts) if (p.keep) fixed.set(Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10), p.y - lift - p.kerb);
@@ -99,7 +103,7 @@ function plan({ segments, shore, ground }) {
     }
   }
   chooseFeet(decks.filter((d) => d.land), land.free);
-  return { decks, cuts: [...railCuts, ...land.cuts, ...layFlat(segments, owned)] };
+  return { decks, cuts: [...railCuts, ...longer, ...land.cuts, ...layFlat(segments, owned)] };
 }
 
 /** Footprint index: which deck is at (x, z)? */
@@ -164,6 +168,40 @@ function indexDecks(decks) {
   return { grid, deckAt, heightOn, trackAt };
 }
 
+/**
+ * The course of a high bridge: d.line(x, z) is the height of its roadway. Where the map ends before the bridge has reached
+ * the hill, its streets go on to there. Returns those, like findRaised() its cuts.
+ */
+function spanHills(decks, ground) {
+  if (!decks.length) return [];
+  // Along the longest straight piece, from its middle out to where the ground is high enough on either side.
+  let l = 0, ux, uz, mx, mz;
+  for (const { xz } of decks) for (let i = 2; i < xz.length; i += 2) {
+    const dx = xz[i] - xz[i - 2], dz = xz[i + 1] - xz[i - 1], e = Math.hypot(dx, dz);
+    if (e > l) { l = e; ux = dx / e; uz = dz / e; mx = xz[i] - dx / 2; mz = xz[i + 1] - dz / 2; }
+  }
+  const hill = (way) => { let t = 0; while (t < HIGH.reach && ground(mx + ux * t * way, mz + uz * t * way) < HIGH.hill) t += 2; return t * way; };
+  const u0 = hill(-1), u1 = hill(1), along = (x, z) => (x - mx) * ux + (z - mz) * uz;
+  const line = (x, z) => {
+    const u = along(x, z), t = (u - u0) / (u1 - u0);
+    return HIGH.hill + (t > 0 && t < 1 ? HIGH.crest * 4 * t * (1 - t) : -0.05 * Math.max(u0 - u, u - u1));
+  };
+  const longer = [];
+  for (const d of decks) {
+    const { s } = d, p = [...s.p], n = p.length;
+    const on = (i, j) => { // the point to add behind vertex i, reached from vertex j
+      const x = p[i] / 10, z = -p[i + 1] / 10, u = along(x, z), way = Math.sign(u - along(p[j] / 10, -p[j + 1] / 10)), to = (way > 0 ? u1 : u0) - u;
+      return to * way > 1 && to * way < 200 ? [Math.round((x + ux * to) * 10), Math.round(-(z + uz * to) * 10)] : [];
+    };
+    p.unshift(...on(0, 2)); p.push(...on(p.length - 2, p.length - 4));
+    d.line = line;
+    if (p.length === n) continue;
+    s.p = p; d.xz = flatToXZArray(p);
+    longer.push({ s, parts: [{ p, up: BRIDGE }] });
+  }
+  return longer;
+}
+
 const DRY = { dist: 0, bank: 0 };
 const rise = (f, t) => f.top * (1 - Math.exp((-t * f.slope) / f.top));
 
@@ -171,11 +209,12 @@ function sampleDeck(d, majors, shore, ground) {
   const { xz, profile: f } = d, pts = (d.pts = []);
   let s = 0;
   const add = (x, z, keep) => {
-    const wet = shore.inWater(x, z), n = wet || d.major ? shore.near(x, z, f.reach, d.major) : DRY;
+    const wet = shore.inWater(x, z), last = pts[pts.length - 1];
+    if (last) s += Math.hypot(x - last.x, z - last.z);
+    if (d.line) { const base = ground(x, z); pts.push({ x, z, s, wet, h: Math.max(0, d.line(x, z) - base), low: 0, base, keep }); return; }
+    const n = wet || d.major ? shore.near(x, z, f.reach, d.major) : DRY;
     const t = (wet ? n.dist : -n.dist) + f.inland;
     const h = t > 0 && (wet || d.major) ? rise(f, t) : 0;
-    const last = pts[pts.length - 1];
-    if (last) s += Math.hypot(x - last.x, z - last.z);
     pts.push({ x, z, s, wet, h, low: wet && d.major ? rise(CANAL, n.dist) : 0, base: wet ? n.bank : ground(x, z), keep });
   };
   for (let i = 0; i < xz.length - 2; i += 2) {
@@ -184,7 +223,7 @@ function sampleDeck(d, majors, shore, ground) {
   }
   add(xz[xz.length - 2], xz[xz.length - 1], true);
 
-  if (d.major) {
+  if (d.major && !d.line) {
     // A ramp that ends without joining another river bridge has to come down to the street (or the map edge).
     // Side by side, carriageways start climbing at the same point even where one of them is drawn further out.
     const TAPER = 130, own = openEnds(d, majors);
@@ -334,7 +373,7 @@ export const fits = (a, segments, shore) => stamp(segments, shore).every((v, i) 
  *   number of streets, water outlines, cuts, decks and samples;
  *   per cut street its number and that of its parts, then per part: what becomes of it (raised.js), number of coordinates, coordinates (dm);
  *   per deck: street, profile, major, land 1 or lifted by a railway on land 2, length over water, number of samples;
- *   per sample its x, z, height above the ground and ground height, each as the difference to the one before, column by column;
+ *   per sample its x, z, height above the ground and ground height, column by column, each as the change of the step from the one before;
  *   per sample: wet 1, up 2, shared 4, foot 8, gapL x 16, gapR x 256 (gaps in half metres, 0 for none).
  */
 export function packPlan({ segments, shore, ground }) {
@@ -348,7 +387,7 @@ export function packPlan({ segments, shore, ground }) {
     for (const { up, p } of parts) { out.push(up, p.length); for (const v of p) out.push(v); }
   }
   for (const d of decks) out.push(number.get(d.s), PROFILES.indexOf(d.profile), +d.major, +d.land | !!d.raised << 1, Math.round(d.wet * UNITS), d.pts.length);
-  for (const k of ['x', 'z', 'h', 'base']) { let last = 0; for (const p of pts) { const v = Math.round(p[k] * UNITS); out.push(v - last); last = v; } }
+  for (const k of ['x', 'z', 'h', 'base']) { let last = 0, step = 0; for (const p of pts) { const v = Math.round(p[k] * UNITS), d = v - last; out.push(d - step); last = v; step = d; } }
   for (const { wet, up, piece: q, foot } of pts) out.push(wet | up << 1 | !!q?.shared << 2 | !!foot << 3 | (q?.gapL ?? 0) * 2 << 4 | (q?.gapR ?? 0) * 2 << 8);
   return Int32Array.from(out);
 }
@@ -366,7 +405,7 @@ export function openPlan(a, segments) {
     cutStreet(segments, s, parts);
   }
   const X = at + 6 * count, Z = X + n, H = Z + n, B = H + n, F = B + n;
-  let x = 0, z = 0, h = 0, base = 0;
+  let x = 0, z = 0, h = 0, base = 0, dx = 0, dz = 0, dh = 0, db = 0;
   for (let i = 0, k = 0; i < count; i++, at += 6) {
     const s = segments[a[at]], d = decks[i] = deckOf(s, a[at + 4] / UNITS, PROFILES[a[at + 1]], !!a[at + 2], !!(a[at + 3] & 1));
     d.raised = !!(a[at + 3] & 2);
@@ -374,7 +413,7 @@ export function openPlan(a, segments) {
     let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
     d.pts = new Array(a[at + 5]);
     for (let j = 0; j < d.pts.length; j++, k++) {
-      x += a[X + k]; z += a[Z + k]; h += a[H + k]; base += a[B + k];
+      x += dx += a[X + k]; z += dz += a[Z + k]; h += dh += a[H + k]; base += db += a[B + k];
       const f = a[F + k];
       d.pts[j] = { x: x / UNITS, z: z / UNITS, y: 0, base: base / UNITS, h: h / UNITS, s: 0, nx: 0, nz: 0, kerb: 0, wet: !!(f & 1), up: !!(f & 2), foot: !!(f & 8), more: f, piece: undefined };
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z;

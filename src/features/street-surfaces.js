@@ -115,6 +115,7 @@ const COMMON = /* glsl */`
     if (cracks > 0.0) cracks *= smoothstep(0.42, 0.62, textureLod(noise, vStreet * 0.047, 0.0).z); // open ends, not a net
     return tone * (0.6 + 0.42 * far.x + 0.38 * close.x) * (1.0 - 0.5 * cracks);
   }
+  // Setts of their own colour in some places (STONE_RED in core/street-stone.js); all others as roads.js painted them.
   // Paving on a square or a street: which of the two and its direction are packed into the blue of the colour (see
   // squareBlue in geo.js), which gets its own value back here. Rows of slabs divide it, on squares both ways.
   vec3 laid(inout vec3 colour) {
@@ -124,6 +125,14 @@ const COMMON = /* glsl */`
     colour.b = 0.8 * colour.g;
     vec2 dir = vec2(cos(t), sin(t)), at = vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)) * 0.4167;
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
+    bool dark = false; vec3 slabs = colour;
+    if (colour.r > 0.505) {
+      vec4 mixed = texture2D(noise, at * 1.1); // stones from different quarries, side by side
+      dark = colour.r < 0.565;
+      colour = colour.r < 0.535 ? mix(vec3(0.18, 0.175, 0.17), vec3(0.25, 0.23, 0.21), mixed.x)
+        : dark ? mix(vec3(0.25, 0.235, 0.215), vec3(0.33, 0.28, 0.23), mixed.x) : mix(vec3(0.3, 0.285, 0.265), vec3(0.32, 0.235, 0.19), smoothstep(0.25, 0.65, mixed.x));
+      slabs = vec3(0.36, 0.35, 0.335);
+    }
     slope = (texture2D(bumps, at).ba - 0.5) * 0.8;
     float stone = photoOn < 1.0 ? texture2D(pattern, at).b : 1.0;
     rough = 0.95 - 0.5 * stone; // worn smooth on top, dirt in the joints
@@ -133,7 +142,8 @@ const COMMON = /* glsl */`
     vec2 m = abs(fract(at / 3.0) - 0.5) * 7.2, px = fwidth(vStreet);
     float soft = 0.5 * (px.x + px.y) + 0.004, across = square ? min(m.x, m.y) : m.y, along = (square && m.x < m.y ? at.y : at.x) * 2.0;
     float slab = 1.0 - smoothstep(0.3 - soft, 0.3 + soft, across);
-    if (slab > 0.0) {
+    if (slab > 0.0 && !dark) { // streets of setts have none
+      colour = mix(colour, slabs, slab);
       float joint = min(0.6 * (1.0 - abs(2.0 * fract(along) - 1.0)), abs(across - 0.3));
       float face = (0.72 + 0.3 * texture2D(pattern, at * 1.7).r) * (0.9 + 0.2 * fract(floor(along) * 0.618));
       tone = mix(tone, vec3(face * mix(min(0.85, 0.4 + 6.0 * soft), 1.0, smoothstep(0.004, 0.012 + soft, joint))), slab);
