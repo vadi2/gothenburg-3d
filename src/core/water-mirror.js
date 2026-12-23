@@ -2,8 +2,9 @@
 // Only while level water can be seen: the graphics card tells, a frame or two later, whether houses hide all of it.
 // There is one mirror. It lies in the nearest pond in view, else in the river; other water mirrors the sky alone.
 import * as THREE from 'three';
+import { DROP } from './low-water.js';
 
-const RIVER = 0.1;     // m, height of the river and the canals after draping
+const RIVER = 0.05 - DROP; // m, height of the river and the canals after draping
 const POND = 80;       // m², a smaller one is not worth a mirror
 const POND_FAR = 140;  // m, from its edge
 const HIGHEST = 250;   // m, camera height above which only the sky is mirrored: from there the banks are a few pixels

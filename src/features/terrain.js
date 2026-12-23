@@ -3,6 +3,7 @@
 // The river, canals and quays are y = 0.
 import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
 import { inflate } from '../core/unpack.js';
+import { lowRings } from '../core/low-water.js';
 
 // Start the download with the other layers instead of waiting for our turn to build.
 const bin = fetch(`${import.meta.env.BASE_URL}data/terrain.bin`).then((r) => {
@@ -16,11 +17,12 @@ export default {
   order: 5,
   async init(ctx) {
     const { THREE, scene } = ctx;
-    const [head, buf] = await Promise.all([ctx.load('terrain'), bin]);
+    const [head, buf, { water }, { buildings }] = await Promise.all([ctx.load('terrain'), bin, ctx.load('water'), ctx.load('buildings')]);
     const t0 = performance.now();
     const T = terrainField(head, buf);
     ctx.setHeightFn(T.heightAt);
     ctx.terrain = T;
+    T.water = lowRings(water, buildings); // where the ground is cut open
 
     scene.add(buildMesh(ctx, T, head, buf));
     mapWoods(ctx);
@@ -74,9 +76,9 @@ function buildMesh(ctx, T, head, buf) {
     group.add(m);
     return m;
   });
-  ctx.background('terrain', makeInWorker({ head, buf, low, high }).catch((err) => {
+  ctx.background('terrain', makeInWorker({ head, buf, low, high, water: T.water }).catch((err) => {
     console.warn(`terrain worker: ${err.message || 'did not start'}; building on the main thread`);
-    return { tiles: terrainTiles(T, low, high), noise: noisePixels() };
+    return { tiles: terrainTiles(T, low, high, T.water), noise: noisePixels() };
   }).then(({ tiles, noise }) => {
     tiles.forEach(({ index, ...arrays }, i) => {
       const g = meshes[i].geometry;

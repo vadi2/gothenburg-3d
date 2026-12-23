@@ -21,7 +21,8 @@ export default {
     ctx.onUpdate(() => {
       if (!trees && ctx.trees) { trees = true; ctx.posts.push({ kind: 'tree', items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }); }
       if (!docks && ctx.bikeShare) { docks = true; ctx.posts.push(dockRows(ctx.bikeShare)); }
-      if (!work && taken === ctx.posts.length) return;
+      ctx.postsIndexed = !work && taken === ctx.posts.length; // false while postAt does not know all of them yet
+      if (ctx.postsIndexed) return;
       const { kind, items, parts, onDeck } = ctx.posts[work ? taken - 1 : taken++]; // one list at a time
       work ??= index(kind, items, parts);
       let step;
@@ -51,7 +52,7 @@ const nearestHeight = (items) => (x, z) => {
 };
 
 /** Bike-share stations: the docks with their bikes are one long block, front towards the street, with a sign at one end. */
-function dockRows({ stations, halfLen }) {
+export function dockRows({ stations, halfLen }) {
   const row = halfLen - 1.05;
   return {
     kind: 'dock',
