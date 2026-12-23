@@ -23,6 +23,12 @@ export default [
   { name: 'Park hall', at: [1476, 1150], also: [[1468, 1141]], ...O, door: [-30, -10], solids: POLES.map(stud), build: hall },
 ];
 
+/** One small lamp: a single face, for there are hundreds of them. Arguments as for f.block(). */
+function bulb(f, x, z, nx, nz, w, y0, y1, d) {
+  const P = (u, y) => [x + nz * u + nx * d, y, z - nx * u + nz * d];
+  f.quad(BULB, P(-w / 2, y0), P(w / 2, y0), P(w / 2, y1), P(-w / 2, y1), [nx, 0, nz]);
+}
+
 /** A banner hanging along its mast, seen from both sides; it bends a little away from it. */
 function banner(f, x, y, z, w, h, hex) {
   const at = (i) => [x + (w * i) / 4, z + Math.sin(i * 1.3) * 0.09];
@@ -58,7 +64,7 @@ function tower(p, f, x) {
     const q = (t) => [e.a[0] + (e.b[0] - e.a[0]) * t, e.a[1] + (e.b[1] - e.a[1]) * t];
     for (const t of [0.07, 0.93]) f.block(...q(t), ...e.n, 0.34, y0, y1, 0.09, CREAM);
     for (const t of [0.35, 0.65]) f.block(...q(t), ...e.n, 0.12, y0, y1 - 0.4, 0.07, CREAM);
-    for (const t of [0.07, 0.93]) for (let y = y0 + 0.5; y < y1; y += 0.62) f.block(...q(t), ...e.n, 0.1, y, y + 0.1, 0.15, BULB);
+    for (const t of [0.07, 0.93]) for (let y = y0 + 0.5; y < y1; y += 0.62) bulb(f, ...q(t), ...e.n, 0.1, y, y + 0.1, 0.15);
     for (let y = y0 + 2.6; y < y1 - 1; y += 3.1) f.block(...q(0.5), ...e.n, 0.2, y, y + 0.34, 0.03, BROWN);
   }
   f.band(ring, y1 - 0.1, y1 + 0.18, 0.14, CREAM); f.band(ring, y1 + 0.18, y1 + 0.62, 0.3, JADE); f.band(ring, y1 + 0.62, y1 + 0.74, 0.12, CREAM);
@@ -110,7 +116,7 @@ function gate(p, f, drop) {
       for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, b = a + 0.3, c = a - 0.3, P = (t, r) => [x + Math.cos(t) * r, 7.1 + Math.sin(t) * r, z + s * 0.05]; f.tri(YELLOW, P(c, 0.27), P(a, 0.53), P(b, 0.27), [0, 0, s]); }
       p.disc(0.3, YELLOW, x, 7.1, z, 0, s, 0.055); p.disc(0.19, BROWN, x, 7.1, z, 0, s, 0.07);
     }
-    for (let x = -SIDE - 0.6; x <= SIDE + 0.6; x += 0.62) f.block(x, s * (DEEP + 0.95), 0, s, 0.1, 5.52, 5.62, 0.06, BULB);
+    for (let x = -SIDE - 0.6; x <= SIDE + 0.6; x += 0.62) bulb(f, x, s * (DEEP + 0.95), 0, s, 0.1, 5.52, 5.62, 0.06);
     // Lamps under the lintel, and the dark board with today's hours, without words.
     f.block(0, s * (DEEP - 0.1), 0, s, 5.2, 4.1, 4.9, 0.12, BROWN); for (const x of [-1.3, 1.3]) f.block(x, s * (DEEP - 0.1), 0, s, 1.9, 4.42, 4.52, 0.13, CREAM);
   }
@@ -118,7 +124,7 @@ function gate(p, f, drop) {
   const E = TOWER - 1.2, rail = (y, w = 0.16) => f.block(0, -w / 2, 0, 1, E * 2, y - w / 2, y + w / 2, w, WHITE);
   for (const y of [10.7, 13.4, 16.1, 18.8]) rail(y);
   for (const x of [-1.96, 0, 1.96]) f.block(x, -0.08, 0, 1, 0.16, 7.8, 18.8, 0.16, WHITE);
-  for (const s of [-1, 1]) for (const y of [13.4, 16.1, 18.8]) for (let x = -E + 0.3; x < E; x += 0.56) f.block(x, 0, 0, s, 0.1, y - 0.05, y + 0.05, 0.13, BULB);
+  for (const s of [-1, 1]) for (const y of [13.4, 16.1, 18.8]) for (let x = -E + 0.3; x < E; x += 0.56) bulb(f, x, 0, 0, s, 0.1, y - 0.05, y + 0.05, 0.13);
   p.prism(rect(-3.4, 2.9, -0.2, 0.2), 9.5, 12.1, CREAM, CREAM);
   for (const s of [-1, 1]) { [11.45, 11.05, 10.65, 10.25, 9.95].forEach((y, i) => f.block(-0.4, s * 0.2, 0, s, [3.6, 2.8, 3.9, 3.2, 1.6][i], y, y + 0.11, 0.012, ROSE)); }
   [[3.5, 11.9, 0.62], [4, 11.1, 0.5], [3.3, 10.4, 0.55], [3.7, 9.8, 0.42], [2.9, 12.3, 0.4]].forEach(([x, y, r], i) => { // painted flowers at the corner of the board
