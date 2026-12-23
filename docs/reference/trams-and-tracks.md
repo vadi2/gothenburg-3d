@@ -14,6 +14,8 @@ Seen [jarntorget-trams, storan]. A paint colour around `#2f86b5` should land in 
   only on the newest cars. Old cars: rounded cream front, single headlights set low, small round-cornered windows, a grey roof.
 - The car's number is on the front, line number in the destination box above. Older cars carry wide advert panels: use invented ones.
 - Destination sign: nearly the full width of the front. On its left a box in the line's colour with the number, then the place in amber or yellow-green; behind only the number box. The car's number is also on the rear, roughly 17 cm tall (judged by eye), white on the blue. Older cars hang one large black mirror from an arm at the front corner on the door side; the newest have none.
+- Face of the newest cars: a black panel under the windscreen, with a silver line over the swept headlight units that dips down between them. Two lamps and a round marker per unit, two more markers in the windscreen's upper corners, a double wiper. In the bumper a joint below each unit, one across, and two small reflectors.
+- Face of the older, long-serving type (car 372): three flat facets, each with its own pane in black rubber with round corners; the sign in a box above that juts out a little. In front two round lamps close together in the middle and the car number on the slanted corner. Behind: upright red lamp plates (white over red), a small sign with only the number, a red stripe along the roof edge. A deep blue bumper runs round the corners.
 - One car on the canal photo is mostly white with dark glass, so not every tram is blue.
 - Roofs carry grey boxes and one pantograph, brown dust around it. Skirts are dirty near the wheels.
 - Car width 2.65 m is a good ruler in photos (assumed standard figure).
