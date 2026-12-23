@@ -6,10 +6,12 @@
 import { hash01 } from '../core/geo.js';
 import { streetIndex, along, slice, CARS, M_ALL, MAJOR } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
+import { lampFine, lanternFine, benchFine, shining } from './furniture-fine.js';
 import { clearLens } from '../core/lens-fade.js';
 
 const TILE = 250;                          // m
 const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
+const FINE = 45;                           // m; closer than this they have their detailed models
 const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3;
 const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1]]; // arm length, height of the light
 const WOOD = ['#8a5a34', '#7a4d2c', '#97683f', '#3f6248'];
@@ -178,6 +180,7 @@ function createTiles(ctx, group, items) {
   const { THREE } = ctx;
   const mat = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const geos = [lampGeo(THREE, ...HEAD[TALL]), lampGeo(THREE, ...HEAD[SHORT]), lanternGeo(THREE), benchGeo(THREE)];
+  const near = createNear(ctx, group, items);
   const tiles = new Map();
   for (const it of items) {
     const ix = Math.floor(it.x / TILE), iz = Math.floor(it.z / TILE), k = `${ix},${iz}`;
@@ -197,12 +200,18 @@ function createTiles(ctx, group, items) {
         const up = ctx.platformAt(it.x, it.z);
         if (!up) return;
         it.y += up;
-        if (!m) return;
-        m.getMatrixAt(i, o.matrix);
-        m.setMatrixAt(i, o.matrix.setPosition(it.x, it.y, it.z));
-        m.instanceMatrix.needsUpdate = true;
+        if (m) show(it, true);
       });
     }
+  }
+
+  /** The simple model of an item: hidden (of no size) while the detailed one stands in its place. */
+  function show(it, on) {
+    if (!it.mesh) return;
+    o.position.set(it.x, it.y, it.z); o.rotation.y = it.rot; o.scale.setScalar(on ? 1 : 0);
+    o.updateMatrix();
+    it.mesh.setMatrixAt(it.index, o.matrix);
+    it.mesh.instanceMatrix.needsUpdate = true;
   }
 
   function build(t) {
@@ -210,14 +219,13 @@ function createTiles(ctx, group, items) {
       if (!its.length) return null;
       const m = new THREE.InstancedMesh(geos[kind], mat, its.length);
       its.forEach((it, i) => {
-        o.position.set(it.x, it.y, it.z);
-        o.rotation.y = it.rot;
-        o.updateMatrix();
-        m.setMatrixAt(i, o.matrix);
+        it.mesh = m; it.index = i;
+        show(it, true);
         if (it.color) m.setColorAt(i, it.color);
       });
       m.castShadow = true;
       m.computeBoundingSphere();
+      for (const it of its) if (it.near) show(it, false);
       group.add(m);
       return m;
     });
@@ -226,7 +234,8 @@ function createTiles(ctx, group, items) {
   let lx = Infinity, ly = 0, lz = 0;
   return {
     update({ x, y, z }) {
-      if (!raised && ctx.platformAt) raise();
+      if (!raised && ctx.platformAt) { raise(); near.reset(); }
+      near.update(x, y, z, show);
       if ((x - lx) ** 2 + (y - ly) ** 2 + (z - lz) ** 2 < 25) return;
       let built = 0;
       for (const t of list) {
@@ -238,6 +247,52 @@ function createTiles(ctx, group, items) {
         t.meshes.forEach((m, kind) => { if (m) m.visible = d < (kind === BENCH ? BENCH_VIEW : LAMP_VIEW); });
       }
       if (built < 2) { lx = x; ly = y; lz = z; } // otherwise go on with the rest next frame
+    },
+  };
+}
+
+/** Detailed models for what stands within FINE of the camera: one mesh per kind, filled again after every 12 m. */
+function createNear(ctx, group, items) {
+  const { THREE } = ctx, cells = new Map(), key = (x, z) => `${Math.floor(x / FINE)},${Math.floor(z / FINE)}`;
+  // In Cinematic the paint shines and shows the sky.
+  const cinematic = ctx.quality === 'cinematic';
+  const mat = shining(clearLens(cinematic ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2 }) : new THREE.MeshLambertMaterial({ vertexColors: true })), ctx.sky?.uniforms?.night ?? { value: 0 });
+  if (cinematic) ctx.sky?.reflect?.(mat);
+  for (const it of items) { const k = key(it.x, it.z); if (cells.has(k)) cells.get(k).push(it); else cells.set(k, [it]); }
+  const o = new THREE.Object3D(), MOST = 256, WHITE = new THREE.Color(1, 1, 1);
+  const meshes = [lampFine(THREE, ...HEAD[TALL]), lampFine(THREE, ...HEAD[SHORT]), lanternFine(THREE), benchFine(THREE)].map((geo) => {
+    const m = new THREE.InstancedMesh(geo, mat, MOST);
+    m.setColorAt(0, WHITE);
+    m.castShadow = true;
+    m.frustumCulled = false; // always around the camera
+    m.count = 0;
+    group.add(m);
+    ctx.prepare(m);
+    return m;
+  });
+  let lx = Infinity, ly = 0, lz = 0, now = [];
+  return {
+    reset() { lx = Infinity; },
+    update(x, y, z, show) {
+      if ((x - lx) ** 2 + (y - ly) ** 2 + (z - lz) ** 2 < 144) return;
+      lx = x; ly = y; lz = z;
+      const was = now;
+      now = [];
+      for (const it of was) it.near = false;
+      for (const m of meshes) m.count = 0;
+      for (const dx of [-FINE, 0, FINE]) for (const dz of [-FINE, 0, FINE]) for (const it of cells.get(key(x + dx, z + dz)) || []) {
+        const m = meshes[it.kind];
+        if (m.count === MOST || (it.x - x) ** 2 + (it.y - y) ** 2 + (it.z - z) ** 2 > FINE * FINE) continue;
+        o.position.set(it.x, it.y, it.z); o.rotation.y = it.rot;
+        o.updateMatrix();
+        m.setMatrixAt(m.count, o.matrix);
+        m.setColorAt(m.count++, it.color || WHITE);
+        it.near = true;
+        now.push(it);
+        if (!it.hidden) { it.hidden = true; show(it, false); }
+      }
+      for (const it of was) if (!it.near) { it.hidden = false; show(it, true); }
+      for (const m of meshes) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
     },
   };
 }
