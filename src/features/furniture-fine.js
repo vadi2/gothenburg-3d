@@ -43,6 +43,23 @@ export function lampFine(T, arm, h) {
   return weathered(lit(T, model(T, parts)), h);
 }
 
+/** A highway lamp: a high galvanised pole with a thin rising arm to the front (1) or the back (-1), and small bell-shaped heads. */
+export function highLampFine(T, arm, h, sides) {
+  const ZINC = '#979ea2', BELL = '#8b9296';
+  const bell = [[0.245, 0], [0.25, 0.02], [0.215, 0.09], [0.15, 0.17], [0.1, 0.24], [0.085, 0.31], [0, 0.33]].map(([r, y]) => new T.Vector2(r, y));
+  const parts = [
+    ...pole(T, 0.062, 0.12, h + 0.12, ZINC),
+    [plate(T, 0.1, 0.4, 0.03, 0.02, 0, 0.9, 0.1), '#7a8186'], // service door
+    [box(T, 0.05, 0.07, 0.004, 0, 1.75, 0.112), '#e3c13a'], // its number
+  ];
+  for (const s of sides) parts.push(
+    [tube(T, [[0, h - 0.35, 0], [0, h - 0.02, s * 0.35], [0, h + 0.2, s * 0.95], [0, h + 0.27, s * arm]], 0.034, 12, 7), ZINC],
+    [new T.LatheGeometry(bell, 14).translate(0, h, s * arm), BELL],
+    [new T.CircleGeometry(0.235, 14).rotateX(Math.PI / 2).translate(0, h + 0.006, s * arm), LENS],
+  );
+  return weathered(lit(T, model(T, parts)), h);
+}
+
 /** A park lantern of cast iron: a turned foot, and a six-sided glass under a hat. */
 export function lanternFine(T) {
   const turned = [[0.19, 0], [0.19, 0.05], [0.15, 0.08], [0.14, 0.34], [0.155, 0.37], [0.155, 0.41], [0.1, 0.48], [0.082, 0.6], [0.075, 1.1], [0.09, 1.13], [0.09, 1.17], [0.068, 1.2],
