@@ -673,7 +673,9 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     // Just below every surface, so neighbouring decks never z-fight with the filler between them.
     const top = -0.03 - d.lift * 0.5 - Math.max(a.kerb, b.kerb);
     structure.strip(a, b, q.l, -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
-    if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, q.l, -q.r, -thick, body); // seen from below
+    // Seen from below. Not below the filler beside another ramp: where that one is lower, it would lie on its asphalt.
+    const under = (gap, w) => (d.land && gap !== null ? hw : w);
+    if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, under(q.gapL, q.l), -under(q.gapR, q.r), -thick, body);
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;
       const o = side * w, h = Math.min(a.h, b.h);

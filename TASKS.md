@@ -77,5 +77,3 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 - (-604,112), the timber jetty at Stenpiren: where its pieces meet, handrails end in the air, two posts stand side by side, planks lie at
   two angles through each other, and edge beams stick up through the deck. A lamp post stands outside the railing, over the water.
 
-**T24 (highways and railways)**
-- (-2472,-323): a bridge with only 2.6 m of room over a street (`low bridge over a street`).
