@@ -97,10 +97,8 @@ export default {
       if (!ctx.trees) return; // planted during the first seconds
       if (!placed) {
         job ??= place(ctx);
-        const end = performance.now() + Math.max(1.5, dt * 150); // slow machines do not wait forever
         let step;
-        do step = job.next(); while (!step.done && performance.now() < end);
-        if (!step.done) return;
+        if (!ctx.spare(() => (step = job.next()).done)) return;
         placed = {};
         terrain.yards = step.value; // what stands where
         for (const kind in KINDS) { placed[kind] = new Grid(32); ctx.stats[`yard_${kind}`] = step.value[kind].length; }

@@ -29,7 +29,6 @@ const RIDE_RADIUS = 420;
 const ACCEL = 2.2, BRAKE = 3, MIN_GAP = 2;
 const LANE_CAPACITY_GAP = 14;            // metres kept free around a newly placed vehicle
 const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-details.js
-const BUILD_BUDGET_MS = 6;               // per frame, while the lane network is being built
 const NEAR = { standard: 42, cinematic: 110 }, MAX_NEAR = 48; // metres within which vehicles get their detailed model, and how many of a type
 const EYES = 420, ALERT = 100;           // metres from the focus within which drivers look out for vehicles from other lanes; further than ALERT every third frame
 const ZEBRA_STOP = 2.6;                  // metres from the middle of a zebra crossing to where drivers stop for it
@@ -624,7 +623,7 @@ export default {
     const staticBlockedAt = ctx.blockedAt;
     ctx.blockedAt = (x, z) => {
       const c = staticBlockedAt(x, z);
-      if (c || !close.length) return c;
+      if (c || !close.length || ctx.placing) return c;
       const v = vehicleAt(x, z);
       return v && !v.overBike ? { kind: 'vehicle', data: v } : null;
     };
@@ -635,18 +634,14 @@ export default {
       // street-details.js starts its lamp clock in the frame in which it sets this, and updates before us.
       if (ctx.stats.streetProps) lampTime += dt;
       if (!net) {
-        const until = performance.now() + BUILD_BUDGET_MS;
-        while (!net && performance.now() < until) {
-          const step = building.next();
-          if (step.done) net = ctx.traffic.network = step.value;
-        }
-        if (!net) return;
+        let step;
+        if (!ctx.spare(() => (step = building.next()).done)) return;
+        net = ctx.traffic.network = step.value;
         ctx.stats.trafficLanes = net.lanes.length;
         ctx.mark('traffic');
       }
       if (details) { // also the shapes that the first cars need
-        const until = performance.now() + BUILD_BUDGET_MS / 2;
-        while (details && performance.now() < until) if (details.next().done) details = null;
+        if (ctx.spare(() => details.next().done)) details = null;
         if (!fleet.ready()) return;
       }
       time += dt; frame++;
@@ -680,14 +675,16 @@ export default {
       vehicles.length = kept;
       fleet.draw(vehicles);
       // The car parks last: trees, lamps and other things have found their places by then.
-      if (!parking && !details && ctx.stats.streetProps && ctx.trees) {
+      const lamps = !ctx.stats.lamps || ctx.stats.postsMs?.lamp !== undefined; // furniture.js, if it is there
+      if (!parking && !details && ctx.stats.streetProps && ctx.trees && lamps) {
         parking = createParked(ctx, segments, landuse, (type) => fleet.models.get(type), (rnd) => {
           let type = pickType(rnd);
           if (type.name === 'van' && rnd() < 0.6) type = TYPES[0]; // most of them are out working by day
           return { type, paint: new ctx.THREE.Color(pickPaint(type, rnd)) };
         });
       }
-      if (parking?.step(performance.now() + BUILD_BUDGET_MS / 2)) parking.draw();
+      if (parking?.planning) ctx.spare(parking.step);
+      parking?.draw();
       ctx.stats.vehicles = kept;
     });
   },

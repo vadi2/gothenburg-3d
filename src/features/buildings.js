@@ -119,6 +119,7 @@ function addNearby(ctx, mat, name, data, dist, build) {
     for (let i = 0; i < data.length; i += STACK) if (test(data[i], data[i + 2])) data[i + 7] = 0;
     last.x = Infinity;
   };
+  allocate(0); // now, so that boot compiles its shader
   const near = [];
   ctx.onUpdate(() => {
     if (camera.position.distanceToSquared(last) < 50 * 50) return;
@@ -130,7 +131,7 @@ function addNearby(ctx, mat, name, data, dist, build) {
       const x = data[i] - cx, y = data[i + 1] - cy, z = data[i + 2] - cz;
       if (x * x + y * y + z * z < dist * dist) { near.push(i); n += data[i + 7]; }
     }
-    if (n > cap || !mesh) allocate(n);
+    if (n > cap) allocate(n);
     const m = mesh.instanceMatrix.array, c = mesh.instanceColor.array;
     let k = 0;
     for (const i of near) {
