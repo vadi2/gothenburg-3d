@@ -43,6 +43,7 @@ function theatre(p, f, drop) {
   E.forEach((e, i) => {
     if (e.len < 3) return;
     const k = 1, door = i >= 1 && i <= 5;
+    if (door) { const [x, z] = at(e, e.len / 2); f.block(x, z, e.n[0], e.n[1], 2.7, -drop, 0.15, 0.6, C.granite); }
     if (door) f.row(e, k, 0.15, 2, 3.3, { proud: 0.21, glass: i === 2 || i === 3 || i === 4 ? OAK : undefined, frame: STAGE_TRIM, fw: 0.26, out: 0.24, bars: [1, 2], bar: OAK_BAR, arch: true, lit: 1 });
     else f.row(e, k, 1.3, 1.3, 2.1, { ...w, bars: [1, 1] });
     f.row(e, k, 5, 1.7, 3, { ...w, arch: true, bars: [1, 3], lit: 1 });
