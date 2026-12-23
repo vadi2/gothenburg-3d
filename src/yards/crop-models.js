@@ -4,14 +4,22 @@ import { tuft } from './garden-models.js';
 
 const luckOf = (i, j) => Math.abs(Math.sin(i * 12.9 + j * 78.2 + 3.7) * 437.5) % 1;
 
-/** Small leaves all over a dome r wide and high m high at (x, y, z), each `size` long, turned its own way. Lit from above on both sides. */
+/** Leaves are seen and lit alike from both sides: half the triangles of a leaf with two faces. */
+export function leafMaterial(T) {
+  const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
+  material.onBeforeCompile = (shader) => { shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;'); };
+  material.customProgramCacheKey = () => 'garden-leaves';
+  return material;
+}
+
+/** Small leaves all over a dome r wide and high m high at (x, y, z), each `size` long, turned its own way. For leafMaterial(). */
 function bush(T, parts, x, y, z, r, high, many, size, luck, colours, narrow = 0.3) {
   for (let i = 0; i < many; i++) {
     const l = luckOf(i, luck * 40), k = luckOf(i, luck * 40 + 9), up = (i + 0.5) / many, out = Math.sqrt(1 - up * up) * (0.75 + 0.35 * l), a = 2.4 * i + 1.4 * k, c = Math.cos(a), s = Math.sin(a);
     const px = x + r * out * c, py = y + high * up, pz = z + r * out * s, turn = a + 1.6 * (k - 0.5), rise = 0.9 * (l - 0.45), n = size * (0.75 + 0.5 * l), w = narrow * n, dx = Math.cos(turn) * Math.cos(rise) * n, dy = Math.sin(rise) * n, dz = Math.sin(turn) * Math.cos(rise) * n, ex = -Math.sin(turn) * w, ez = Math.cos(turn) * w, roll = 0.7 * (k - 0.5) * w;
     const A = [px - dx / 2, py - dy / 2, pz - dz / 2], B = [px + ex, py + roll, pz + ez], C = [px + dx / 2, py + dy / 2 - 0.12 * n, pz + dz / 2], D = [px - ex, py - roll, pz - ez], g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute([A, B, C, A, C, D, A, C, B, A, D, C].flat(), 3));
-    g.setAttribute('normal', new T.Float32BufferAttribute(Array(12).fill([0.55 * c * out, 0.35 + 0.55 * up, 0.55 * s * out]).flat(), 3));
+    g.setAttribute('position', new T.Float32BufferAttribute([A, B, C, A, C, D].flat(), 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(Array(6).fill([0.55 * c * out, 0.35 + 0.55 * up, 0.55 * s * out]).flat(), 3));
     parts.push([g, new T.Color(colours[i % colours.length]).multiplyScalar(0.6 + 0.5 * up)]);
   }
 }
@@ -39,9 +47,9 @@ export function greens(T) {
   for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) {
     const l = luckOf(i, j), x = -1.3 + i * 0.325 + 0.05 * (l - 0.5), z = (j - 1) * 0.42;
     if (l < 0.08) continue;
-    if (j === 0) tuft(T, parts, x, 0.03, z, 0.36 * (0.8 + 0.4 * l), 5, 0.9, l, ['#5d7f5c', '#6b8d68', '#547552']);
-    else if (j === 1) tuft(T, parts, x, 0.05, z, 0.17 * (0.8 + 0.5 * l), 8, 0.4, l, i > 5 ? ['#6b3540', '#7a3f48', '#5d3a3a'] : ['#7ba63c', '#86b046', '#6f9a35']);
-    else tuft(T, parts, x, 0.06, z, 0.24 * (0.8 + 0.4 * l), 8, 0.45, l, ['#55776a', '#628575', '#4c6c60']);
+    if (j === 0) tuft(T, parts, x, 0.03, z, 0.36 * (0.8 + 0.4 * l), 5, 0.9, l, ['#5d7f5c', '#6b8d68', '#547552'], true);
+    else if (j === 1) tuft(T, parts, x, 0.05, z, 0.17 * (0.8 + 0.5 * l), 8, 0.4, l, i > 5 ? ['#6b3540', '#7a3f48', '#5d3a3a'] : ['#7ba63c', '#86b046', '#6f9a35'], true);
+    else tuft(T, parts, x, 0.06, z, 0.24 * (0.8 + 0.4 * l), 8, 0.45, l, ['#55776a', '#628575', '#4c6c60'], true);
   }
   return model(T, parts);
 }
@@ -82,12 +90,11 @@ export function blooms(T) {
   for (let i = 0; i < 10; i++) for (let j = 0; j < 3; j++) {
     const l = luckOf(i, j + 21), [petal, heart, tall, wide] = SORTS[Math.floor(((i >> 1) * 5 + j * 2 + (l > 0.8 ? 1 : 0)) % SORTS.length)], high = tall * (j === 1 ? 1.15 : 0.8) * (0.85 + 0.3 * l), x = -1.32 + i * 0.295 + 0.1 * (l - 0.5), z = (j - 1) * 0.42 + 0.1 * (luckOf(j, i) - 0.5);
     bush(T, parts, x, 0.02, z, 0.17, 0.78 * high, 14, 0.2, i + 11 * j, ['#4d7434', '#588040', '#41662c'], 0.2);
-    for (let k = 0; k < 4; k++) {
-      const m = luckOf(i * 4 + k, j + 31), a = 6.283 * (k / 4) + 3 * m, r = 0.13 * m + 0.05, tilt = 0.5 * m, y = high * (0.85 + 0.25 * m);
+    for (let k = 0; k < 3; k++) {
+      const m = luckOf(i * 4 + k, j + 31), a = 6.283 * (k / 3) + 3 * m, r = 0.13 * m + 0.05, tilt = 0.5 * m, y = high * (0.85 + 0.25 * m);
       const head = new T.ConeGeometry(wide * (0.85 + 0.4 * m), 0.35 * wide, 7, 1, true).rotateX(Math.PI).rotateX(tilt).rotateY(a).translate(x + r * Math.cos(a), y, z + r * Math.sin(a));
-      const back = head.clone(); back.index.array.reverse(); back.computeVertexNormals();
       const up = head.attributes.normal; for (let q = 0; q < up.count; q++) up.setXYZ(q, 0, 1, 0);
-      parts.push([head, petal], [back, petal], [new T.OctahedronGeometry(wide * 0.32, 0).translate(x + r * Math.cos(a), y + 0.1 * wide, z + r * Math.sin(a)), heart]);
+      parts.push([head, petal], [new T.OctahedronGeometry(wide * 0.32, 0).translate(x + r * Math.cos(a), y + 0.1 * wide, z + r * Math.sin(a)), heart]);
     }
   }
   return model(T, parts);
@@ -96,14 +103,14 @@ export function blooms(T) {
 /** The same beds from afar: rows of plain humps. rows: [colour, height, width, z, colours of the flowers] */
 export function humps(T, rows) {
   const parts = [];
-  if (!rows) { // beans: a tent of leaves, ragged along the top
-    for (let i = 0; i < 13; i++) for (const s of [-1, 1]) { const l = luckOf(i, s + 4), h = 1.5 + 0.65 * l; parts.push([new T.BoxGeometry(0.13 + 0.08 * l, h, 0.04).translate(0, h / 2, 0).rotateX(-s * 0.2).translate(-1.3 + i * 0.217, 0, s * 0.4), ['#41652a', '#527a36', '#4a6f30'][i % 3]]); }
+  if (!rows) { // beans: large leaves up the poles
+    for (let i = 0; i < 7; i++) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const t = 0.02 + k * 0.33; bush(T, parts, -1.3 + i * 0.433, 2.1 * t, s * (0.42 - 0.5 * t), 0.16, 0.66, 5, 0.3, i * 5 + k + s, ['#4c7430', '#588238', '#446a2b'], 0.42); }
     return model(T, parts);
   }
   for (const [colour, high, wide, z, petals] of rows) for (let i = 0; i < 6; i++) {
     const l = luckOf(i, z * 10), x = -1.25 + i * 0.5, top = high * (0.8 + 0.3 * l);
     parts.push([new T.OctahedronGeometry(1, 0).scale(0.32, top, wide).translate(x, top * 0.15, z), colour]);
-    if (petals) for (let k = 0; k < 4; k++) parts.push([new T.OctahedronGeometry(1, 0).scale(0.065, 0.03, 0.065).translate(x + 0.42 * (luckOf(i * 4 + k, 51) - 0.5), top * (0.75 + 0.45 * luckOf(k, i + 52)), z + 0.3 * (luckOf(i, k + 53) - 0.5)), petals[k % petals.length]]);
+    if (petals) for (let k = 0; k < 5; k++) parts.push([new T.PlaneGeometry(0.13, 0.13).rotateX(-1.1).rotateY(6.283 * l).translate(x + 0.42 * (luckOf(i * 5 + k, 51) - 0.5), top * (0.75 + 0.45 * luckOf(k, i + 52)), z + 0.3 * (luckOf(i, k + 53) - 0.5)), petals[k % petals.length]]);
   }
   return model(T, parts);
 }
