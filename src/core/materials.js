@@ -1,6 +1,6 @@
 // Photographed materials (Poly Haven, CC0) for any shader: ctx.materials. What there is: material-table.js.
 //
-// They arrive after the game is playable, all at once, and fade in over a second. So draw your surface as before, and
+// They arrive after the game is playable, nearly all at once, and fade in over a second. So draw your surface as before, and
 // lay the photo over it once it is there. In the feature's init:
 //
 //   const photo = ctx.materials.use(['brick-red', 'granite-slabs']);      // before the first frame, not later
@@ -29,6 +29,11 @@
 // * It works with vertex colours, merged and instanced geometry alike, as it needs nothing but metres.
 // * Far away the photo averages out to your own colour, so nothing changes in the distance.
 //
+// Photos that few places need (`near: true` in the table) are only fetched near one. Say where, in init, and multiply photoOn
+// by photoReady(i), which is 0 until the i-th photo is there (or groundReady(i), for the picker 'ground'):
+//
+//   ctx.materials.near('forest-floor', (x, z) => isThereAWoodAround(x, z));   // within 100 m will do. Asked twice a second: keep it cheap
+//
 // For an object without a shader of its own (a wall, a trunk, a pole), one line is enough. The photo is laid on in world
 // space, from the side that each face looks at:
 //
@@ -36,6 +41,8 @@
 //
 // All pictures of a level share two texture arrays, so a material costs two samplers however many photos it uses.
 import { LEVELS, MATERIALS, MEAN, OPEN } from './material-table.js';
+
+const SEEN_FROM = 100; // m above the ground: from higher up, a photo with `near: true` adds next to nothing
 
 const camel = (name) => name.replace(/-(.)/g, (_, c) => c.toUpperCase());
 const float = (v) => v.toFixed(5);
@@ -60,6 +67,7 @@ const common = ({ lod = '', level, far, none, tint, read }) => /* glsl */`
   precision highp sampler2DArray;
   uniform sampler2DArray photoColour, photoRelief;
   uniform float photoOn; // 0 until the photos are there, then up to 1
+  uniform vec4 photoLate; // the same for each of those that are only fetched near a place that has them
   struct Photo { vec3 tint; vec2 tilt; float occlusion; float roughness; };
   #define PHOTO_NONE Photo(vec3(1.0), vec2(0.0), 1.0, 0.85)
   ${lod}
@@ -102,7 +110,10 @@ const common = ({ lod = '', level, far, none, tint, read }) => /* glsl */`
 export function createMaterials(ctx) {
   const { THREE, renderer } = ctx, cinematic = ctx.quality === 'cinematic', level = LEVELS[ctx.quality];
   const layers = new Map(); // name -> layer
-  const uniforms = { photoColour: { value: null }, photoRelief: { value: null }, photoOn: { value: 0 } };
+  const uniforms = { photoColour: { value: null }, photoRelief: { value: null }, photoOn: { value: 0 }, photoLate: { value: new THREE.Vector4() } };
+  const late = Object.keys(MATERIALS).filter((name) => MATERIALS[name].near); // their place here is that in photoLate
+  if (late.length > 4) throw new Error('photoLate has room for four materials');
+  const places = new Map(); // name -> [fn(x, z)]
   let asked = false, started = false;
 
   function layerOf(name) {
@@ -146,28 +157,61 @@ export function createMaterials(ctx) {
     };
   }
 
-  async function load({ pause }) {
-    started = true;
-    const colour = arrayTexture(true), relief = arrayTexture(false), { unpack, end } = unpacker();
+  /** Says where a photo with `near: true` is needed: fn(x, z) => true if a place that has it is around. */
+  function near(name, fn) { places.set(name, [...(places.get(name) ?? []), fn]); }
+
+  function needed(name) {
+    if (!places.has(name)) return true;
+    const { x, y, z } = ctx.camera.position;
+    return y - ctx.heightAt(x, z) < SEEN_FROM && places.get(name).some((fn) => fn(x, z));
+  }
+
+  async function fill(names, colour, relief, pause) {
+    const { unpack, end } = unpacker();
     const frame = () => new Promise((r) => requestAnimationFrame(r)), at = new THREE.Vector3(), base = new URL(import.meta.env.BASE_URL, location.href);
     try {
-      for (const [name, layer] of layers) {
+      for (const name of names) {
+        const layer = layers.get(name);
         const urls = ['colour', 'relief'].map((w) => new URL(`${level.dir}/${name}-${w}.webp`, base).href);
         const m = await unpack({ urls, px: level.px, planes: level.planes.length });
         for (const [texture, data] of [[colour, m.colour], [relief, m.relief]]) {
           await pause(); await frame();
-          texture.mipmapsAutoUpdate = layer === layers.size - 1; // the smaller copies for the distance, of all layers together
+          texture.mipmapsAutoUpdate = name === names.at(-1); // the smaller copies for the distance, of all layers together
           renderer.copyTextureToTexture(new THREE.DataTexture(data, level.px, level.px), texture, null, at.set(0, 0, layer));
         }
       }
-    } catch (err) {
+    } finally { end(); }
+  }
+
+  async function load({ pause }) {
+    started = true;
+    const colour = arrayTexture(true), relief = arrayTexture(false), waiting = new Set([...layers.keys()].filter((name) => !needed(name)));
+    const ready = new Set(), arrived = (names) => { for (const name of names) if (late.includes(name)) ready.add(late.indexOf(name)); };
+    const first = [...layers.keys()].filter((name) => !waiting.has(name));
+    try { await fill(first, colour, relief, pause); } catch (err) {
       colour.dispose(); relief.dispose(); // the drawn surfaces stay
       throw err;
-    } finally { end(); }
+    }
+    arrived(first);
     uniforms.photoColour.value = colour; uniforms.photoRelief.value = relief;
     ctx.stats.materials = layers.size;
     ctx.mark('materials');
-    ctx.onUpdate((dt) => { if (uniforms.photoOn.value < 1) uniforms.photoOn.value = Math.min(1, uniforms.photoOn.value + dt); });
+    let since = 0;
+    ctx.onUpdate((dt) => {
+      if (uniforms.photoOn.value < 1) uniforms.photoOn.value = Math.min(1, uniforms.photoOn.value + dt);
+      for (const i of ready) {
+        const on = Math.min(1, uniforms.photoLate.value.getComponent(i) + dt);
+        uniforms.photoLate.value.setComponent(i, on);
+        if (on === 1) ready.delete(i);
+      }
+      if (!waiting.size || (since += dt) < 0.5) return;
+      since = 0;
+      for (const name of waiting) {
+        if (!needed(name)) continue;
+        waiting.delete(name);
+        ctx.later(`material ${name}`, async ({ pause }) => { await fill([name], colour, relief, pause); arrived([name]); }, { standard: true, first: true });
+      }
+    });
   }
 
   /** Names -> { uniforms, glsl }: see the top of this file. */
@@ -184,12 +228,13 @@ export function createMaterials(ctx) {
     const pick = `const vec4 ${picker}List[${names.length}] = vec4[](${table.join(', ')});
   Photo ${picker}Pick(int i, vec2 p, vec2 px, vec2 py) { vec4 m = ${picker}List[i]; return photoLoose(m.z, p * m.xy, px * m.xy, py * m.xy, m.w); }
   Photo ${picker}Fixed(int i, vec2 p, vec2 px, vec2 py) { vec4 m = ${picker}List[i]; return photoRead(m.z, p * m.xy, px * m.xy, py * m.xy); }`;
+    const ready = names.flatMap((name, i) => (late.includes(name) ? [`i == ${i} ? photoLate[${late.indexOf(name)}] : `] : []));
     return { uniforms, glsl: `
 #ifndef HAS_PHOTOS
 #define HAS_PHOTOS
 ${common(cinematic ? SHARP : CHEAP(level.px))}
 #endif
-  ${functions.join('\n  ')}\n  ${pick}\n` };
+  ${functions.join('\n  ')}\n  ${pick}\n  float ${picker}Ready(int i) { return ${ready.join('')}1.0; }\n` };
   }
 
   /** Covers a whole Lambert, Phong or Standard material with one photo, laid on in world space. Returns the material. */
@@ -230,5 +275,5 @@ ${common(cinematic ? SHARP : CHEAP(level.px))}
     return material;
   }
 
-  return { use, cover };
+  return { use, cover, near };
 }
