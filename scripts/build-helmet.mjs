@@ -138,7 +138,7 @@ const TW = W + 1, px = Buffer.alloc(TW * N * 3), rough = Buffer.alloc(TW * N * 3
 for (let c = 0; c < TW; c++) for (let k = 0; k < N; k++) {
   const cell = c % W, side = cell < half ? cell : W - 1 - cell, at = Math.min(H - 1, Math.floor(Math.min(1, k / ROWS) * rim(side))) * half + side;
   const foam = k > ROWS ? 1 : Math.min(1, Math.max(0, (vent[at] - 0.42) / 0.16)), shade = k > ROWS + 2 ? 0.4 : 1 - 0.55 * Math.min(1, Math.max(0, soft[at] - 0.25) / 1.6);
-  rough[3 * (k * TW + c) + 1] = 255 * (0.36 + 0.56 * foam);
+  rough[3 * (k * TW + c) + 1] = 255 * (0.17 + 0.73 * foam);
   for (let j = 0; j < 3; j++) px[3 * (k * TW + c) + j] = (SHELL[j] + (FOAM[j] - SHELL[j]) * foam) * shade;
 }
 if (debug) await sharp(px, { raw: { width: TW, height: N, channels: 3 } }).png().toFile(`${debug}/helmet-picture.png`);
