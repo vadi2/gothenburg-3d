@@ -37,7 +37,7 @@ For each stuck place:
 
 1. `ctx.addRoad` and `ctx.addCollider` are wrapped before the features load, so the tester does not depend
    on the format of the data files.
-2. Shared road vertices form a graph (no motorway, trunk, steps or tunnels). Each robot lands at a random
+2. Shared road vertices form a graph (no motorway, trunk, steps or tunnels); a bridge and the street below it only join where their heights meet. Each robot lands at a random
    spot and follows A* routes to random destinations: mostly within 900 m, 15% anywhere on the map.
 3. Rendering and 2D canvas drawing are off and the game is stepped with a fixed 1/30 s, so it runs much faster than real time.
    The bike steps every time, all other features every third step (0.1 s, the longest frame the game allows).
