@@ -4,7 +4,7 @@
 //           marks an outside corner where the wall starts, a negative height one where it ends
 //           on roofs: (metres along the eaves, metres up the slope, length and height of a row of roof windows or 0, 0)
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors, flags)
-import { ENTRANCES, DORMER } from './styles.js';
+import { ENTRANCES, DORMER, STEPS } from './styles.js';
 
 export const FACADE_PARS = /* glsl */ `
 varying vec4 vWall; flat varying vec4 vFac;
@@ -300,6 +300,20 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   float L = floor(vWall.z * 50.0 + 0.5) * 0.02, H = floor(vWall.w * 50.0 + 0.5) * 0.02;
   vec2 dx = dFdx(vWall.xy), dy = dFdy(vWall.xy), px = max(abs(dx) + abs(dy), 1e-4);
   float px1 = max(px.x, px.y);
+
+  if (style == 0 && vFac.z > ${STEPS - 0.5}) {
+    // ---- steps at a street door: sawn granite. L is the way to the front edge, H to the inner corner, where dirt stays.
+    float close = 1.0 - smoothstep(0.02, 0.08, px1);
+    vec3 c = base * (0.85 + 0.3 * fNoise(vec2(u, v) * 2.3));
+    float off = vWall.z, inner = vWall.w - off;
+    c *= 1.0 + close * (0.22 * (1.0 - smoothstep(0.012, 0.03, off)) - 0.4 * (1.0 - smoothstep(0.0, 0.07, inner)));
+    if (photoOn > 0.0) {
+      Photo stone = photoFixed(7, vec2(v, u), dx.yx, dy.yx);
+      c *= mix(vec3(1.0), stone.tint, photoOn);
+      fTilt = stone.tilt.yx * photoOn; fNook = mix(1.0, stone.occlusion, photoOn);
+    }
+    return c;
+  }
 
   // ---- roofs
   if (style >= 10) {
