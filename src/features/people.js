@@ -17,7 +17,7 @@ import { Grid } from '../core/spatial.js';
 const RADIUS = 190, KEEP = 60;       // spawn radius; extra distance before people are dropped (m)
 const CELL = 40;                     // population cell (m)
 const FEET = 40;                     // people stand exactly on kerbs and paths within this distance (m)
-const CLOSE = 11, NEAR = 30;         // finest and middle body, both with shadow, within this distance (m)
+const DETAIL = { standard: [11, 30], cinematic: [28, 75] }; // finest and middle body, both with shadow, within this distance (m)
 const MAX_PEOPLE = 1400;
 const HIDE_ABOVE = 450;              // fly-over height where people are smaller than a pixel
 const STRIDE = 1.42;                 // metres per walk cycle; SWING in people-body.js matches it
@@ -250,6 +250,7 @@ export default {
       segments = r.segments; places = p.places; landuse = l.landuse; stops = f.points.bus_stop || [];
       indexing = buildIndex();
     }).catch((err) => console.error('[feature people]', err));
+    const [CLOSE, NEAR] = DETAIL[ctx.quality];
     const floor = createFloor(ctx, (s) => !!WALK[s.cls]);
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
     /** Is this a bad spot to stand still: in a building, on tram tracks or in the carriageway? */
