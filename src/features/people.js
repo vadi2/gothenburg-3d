@@ -40,8 +40,9 @@ const OUT = [[0, 0.22], [3, 0.05], [5, 0.05], [7, 0.45], [9, 0.75], [11, 1], [20
 const POSE_NONE = 0, POSE_PHONE = 1, POSE_TALK = 2, POSE_KNEES = 3, POSE_LOUNGE = 4, POSE_BENCH = 5; // from 3 on: sitting
 const PARKS = new Set(['park', 'garden', 'village_green']);
 const LAWN = 0.9;                    // groups sitting on the grass per 40 m cell of park, at noon
+const RUGS = ['#6b2f2c', '#2c3a52', '#3c4f3a', '#7a6a4c', '#4c4a4e'];
 const CLEAR = 3.7;                   // m in front of the camera that stay free of people (the rider is at 4.9)
-const SPORTY = ['#d9482b', '#e07a3a', '#2f8fc4', '#3fa36b', '#2b2e33', '#e8e6e0', '#c23b78'];
+const SPORTY = ['#9c4c3b', '#a87551', '#557891', '#5b7a68', '#2b2e33', '#d6d4ce', '#874c63'];
 
 export default {
   name: 'people',
@@ -204,21 +205,15 @@ export default {
         if (i % 9000 === 8997) yield;
       }
     }
-    // Benches are taken from the scene: furniture.js moves them beside the path, and builds them tile by tile.
-    const benchMeshes = new WeakSet();
-    let furniture = null;
+    let benches = null;
+    /** Benches as furniture.js placed them, some time after the start. */
     function findBenches(fx, fz) {
-      furniture ||= ctx.scene.getObjectByName('furniture');
-      for (const m of furniture?.children || []) {
-        if (!m.isInstancedMesh || !m.instanceColor || benchMeshes.has(m)) continue; // only benches are painted
-        benchMeshes.add(m);
-        const a = m.instanceMatrix.array;
-        for (let o = 0; o < m.instanceMatrix.count * 16; o += 16) {
-          const x = a[o + 12], z = a[o + 14], c = cellAt(x, z), pop = Math.min(0.6, 0.12 + density(x, z) * 8);
-          const it = { kind: 'bench', x, z, h: Math.atan2(a[o + 8], a[o + 10]), pop };
-          c.items.push(it); c.pop += pop;
-          if (c.active && Math.hypot(x - fx, z - fz) < RADIUS && rand() < pop) spawnOn(it);
-        }
+      benches = ctx.posts?.find((l) => l.kind === 'bench')?.items;
+      for (const { x, z, rot: h } of benches || []) {
+        const c = cellAt(x, z), pop = Math.min(0.6, 0.12 + density(x, z) * 8);
+        const it = { kind: 'bench', x, z, h, pop };
+        c.items.push(it); c.pop += pop;
+        if (c.active && Math.hypot(x - fx, z - fz) < RADIUS && rand() < pop) spawnOn(it);
       }
     }
     function findLamp(g) {
@@ -386,7 +381,7 @@ export default {
         if (!p) return;
         const members = picnic(), rug = members.length > 1 || rand() < 0.4 ? person(0, 0, 0) : null;
         if (rug) Object.assign(rug, { flags: members.length > 1 ? F_RUG | F_BAG : F_RUG, // the bit of the shoulder bag: the basket on the rug
-          size: 1, girth: members.length > 2 ? 1.15 : 1 });
+          shirt: packed(pick(RUGS), 0.15), size: 1, girth: members.length > 2 ? 1.15 : 1 });
         addGroup({ mode: 'sit', x: p[0], z: p[1], hx: p[0], hz: p[1], y: 0.02, up: 0, rug, members });
       } else {
         for (let t = 0; t < 5; t++) {
@@ -758,10 +753,22 @@ export default {
       a = c.body.array; a[q] = p.hips; a[q + 1] = p.belly; a[q + 2] = p.style; a[q + 3] = p.top + 8 * p.legs;
     }
 
+    /** No blades of grass through the rugs: a sheet below each that only terrain-grass.js sees, as over the steps of landmarks. */
+    const sheets = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.8, 1.7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#77736c' }), 200);
+    sheets.count = 0; sheets.name = 'landmark-steps'; // the name it looks for
+    sheets.layers.set(2); sheets.frustumCulled = false; sheets.userData.noTile = true;
+    const overParks = new THREE.Group(), at = new THREE.Matrix4();
+    overParks.renderOrder = 2.6; overParks.add(sheets); ctx.scene.add(overParks);
+    function flattenGrass() {
+      let n = 0;
+      for (const g of groups) if (g.rug && n < 200) sheets.setMatrixAt(n++, at.makeRotationY(g.rugH ??= g.h).setPosition(g.hx, ctx.heightAt(g.hx, g.hz) + 0.4, g.hz));
+      sheets.count = n; sheets.instanceMatrix.needsUpdate = true;
+    }
+
     /** The rug stays where it was spread, and follows the slope. */
     function drawRug(c, g) {
       const o = c.n * 16, m = c.mesh.instanceMatrix.array, x = g.hx, z = g.hz;
-      draw(c, g, g.rug, x, ctx.heightAt(x, z) + 0.04, z, g.h, 0, 0, POSE_NONE);
+      draw(c, g, g.rug, x, ctx.heightAt(x, z) + 0.04, z, g.rugH ??= g.h, 0, 0, POSE_NONE);
       const sx = (ctx.heightAt(x + 0.8, z) - ctx.heightAt(x - 0.8, z)) / 1.6, sz = (ctx.heightAt(x, z + 0.8) - ctx.heightAt(x, z - 0.8)) / 1.6;
       m[o + 1] = m[o] * sx + m[o + 2] * sz; m[o + 9] = m[o + 8] * sx + m[o + 10] * sz;
     }
@@ -792,7 +799,7 @@ export default {
 
       frame++;
       uniforms.uTime.value = (uniforms.uTime.value + dt) % 3600;
-      if ((since += dt) > 0.3) { since = 0; refresh(fx, fz); findBenches(fx, fz); } // may ask for another go
+      if ((since += dt) > 0.3) { since = 0; refresh(fx, fz); if (!benches) findBenches(fx, fz); flattenGrass(); } // may ask for another go
       if (!lighting && ctx.lampHeads?.length > lampsKnown) { // sky-hung-lamps.js adds more some time later
         lighting = indexLamps(ctx.lampHeads, lampsKnown);
         lampsKnown = ctx.lampHeads.length;
