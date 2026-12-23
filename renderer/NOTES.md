@@ -69,6 +69,13 @@
   so that the walls of one never show in the next. Nearest first, until 170 000 triangles are spent. `SHOPS=1 gbg-compile ...` lists them with their positions.
 - What the game shows only close by is hidden during the export, which looks from high above: `export.mjs` has to switch it on (tables of the cafés).
   What it shows only at certain hours is always in the dump: `compile.cpp` has to leave it out (the "Stängt" cards).
+- `scene.json` has `tables`: every café table with its seats. `compile.cpp` leaves out the game's box chairs there and puts chairs of `tools/chairs.h` (cane, steel), blankets,
+  cups and candles in their place. Guests cost about 19 000 triangles per person and pose, however often they are used: keep to a few different ones.
+- Wooden houses near the focus line have real boards (`facade.h`), lapped or upright with battens by the house's seed. `WALLS=1 gbg-compile ...` lists the walls within 40 m.
+- Windows in December: candle arches and paper stars are drawn by `advent()` in `pathtrace.wgsl`, 11 cm behind the pane, when `night` is above 0.3. They cost no triangles.
+- `pack-web.py` takes the start page's backgrounds from `gallery/`: when a picture there is replaced, change the list.
+- Hair and skull above a hat's rim are left out when compiling (`people.h`): they poked through the wool.
+- Room photos can show real names. `shopPhoto` darkens the one that was found; look at a photo at full size before adding it.
 
 ## Next
-Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: the wicker and steel chairs of the outdoor cafés are plain boxes.
+Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: ship hulls are too clean, faces close up, leaves of the plant boxes are too shiny and angular.

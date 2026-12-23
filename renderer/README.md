@@ -7,10 +7,10 @@ stock simulated behind it. No game engine and no three.js. The browser game in `
 
 | | Place | Size | Mode | Render time here |
 |---|---|---|---|---|
+| ![](gallery/fog.webp) | Avenyn in fog: every lamp lights the air around it | 1920 x 804 | still, 64 rays per pixel, denoised | 34 min |
 | ![](gallery/haga.webp) | Haga Nygata in December drizzle | 1920 x 804 | still, 48 rays per pixel, denoised | 11 min |
-| ![](gallery/avenyn.webp) | Avenyn towards Götaplatsen, a wet evening in December | 1920 x 804 | still, 48 rays per pixel, denoised | 15 min |
 | ![](gallery/tram.webp) | Valand on Avenyn: a tram, wet setts and people crossing | 1920 x 804 | still, 48 rays per pixel, denoised | 16 min |
-| ![](gallery/crossing.webp) | Avenyn from the middle, the art museum to the left | 1920 x 804 | still, 48 rays per pixel, denoised | 14 min |
+| ![](gallery/mist.webp) | The river on a misty December morning | 1920 x 804 | still, 48 rays per pixel, denoised | 12 min |
 | ![](gallery/sunset.webp) | Barken Viking, the opera and the river in low sun | 1920 x 804 | still, 40 rays per pixel, denoised | 4 min |
 | ![](gallery/bridge.webp) | From Hisingsbron: Läppstiftet, Barken Viking, the opera, the river to the west | 1920 x 804 | still, 40 rays per pixel, denoised | 4 min |
 
