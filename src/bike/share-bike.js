@@ -87,8 +87,8 @@ export function dockDetail() {
   const k = new Kit(), top = Math.atan(0.1 / 0.3);
   k.add('black', pillow(0.098, 0.013, 0.17, [0, 0, 0], 6, 14).rotateX(top).translate(0, 0.857, 0), PLASTIC);                    // cap
   k.add('black', slab(0.115, 0.004, 0.12, [0, 0.0145, -0.045]).rotateX(top).translate(0, 0.857, 0), '#0d0f12');                // display
-  for (const [w, x, z, c] of [[0.05, -0.02, -0.075, '#7fb7a0'], [0.03, -0.03, -0.055, '#c9d3cf'], [0.07, -0.01, -0.02, '#4d6b60']]) k.add('black', slab(w, 0.002, 0.009, [x, 0.0172, z]).rotateX(top).translate(0, 0.857, 0), c);
-  k.add('lens', new THREE.TorusGeometry(0.03, 0.004, 5, 18).rotateX(Math.PI / 2).translate(0, 0.014, 0.075).rotateX(top).translate(0, 0.857, 0), '#7dff9a');
+  for (const [w, x, z, c] of [[0.05, -0.02, -0.075, '#7fb7a0'], [0.03, -0.03, -0.055, '#c9d3cf'], [0.07, -0.01, -0.02, '#4d6b60']]) k.add('screen', slab(w, 0.002, 0.009, [x, 0.0172, z]).rotateX(top).translate(0, 0.857, 0), c);
+  k.add('screen', new THREE.TorusGeometry(0.03, 0.004, 5, 18).rotateX(Math.PI / 2).translate(0, 0.014, 0.075).rotateX(top).translate(0, 0.857, 0), '#7dff9a');
   for (const s of [1, -1]) {
     for (const z of [-0.09, 0.09]) k.add('black', slab(0.004, 0.62, 0.006, [s * 0.0905, 0.42, z]), DEEP);
     k.add('black', slab(0.004, 0.1, 0.1, [s * 0.0905, 0.62, 0]), WHITE);
@@ -106,7 +106,7 @@ export function signDetail() {
   const k = new Kit();
   for (const s of [1, -1]) {
     k.add('metal', slab(0.112, 2.42, 0.022, [0, 1.21, s * 0.297]), STEEL);
-    const on = (h, d, y, z, c, out = 0) => k.add('black', slab(0.004, h, d, [s * (0.051 + out), y, z]), c);
+    const on = (h, d, y, z, c, out = 0) => k.add(out ? 'screen' : 'black', slab(0.004, h, d, [s * (0.051 + out), y, z]), c);
     on(0.74, 0.5, 1.02, 0, '#10211a'); on(0.7, 0.46, 1.02, 0, '#e8e4d6', 0.002);
     // An invented city map: river, parks, streets.
     on(0.09, 0.46, 1.22, 0, '#9cc3d8', 0.004); on(0.13, 0.12, 0.9, 0.12, '#b5cf9f', 0.004); on(0.1, 0.09, 1.08, -0.14, '#b5cf9f', 0.004);
