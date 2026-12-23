@@ -4,8 +4,11 @@ import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { OPEN_CLASSES } from '../core/passage-search.js';
 import { ROAD_WIDTH } from './roads.js';
+import { clearLens } from '../core/lens-fade.js';
 
 const THICK = 0.28, POST = 0.09, SPAN = 7;
+const SMALL = 12;       // m; roofs no longer than this make way for the camera, larger ones are a ceiling over it
+const EVER = -1e5;      // half size of a roof that never does
 
 export default {
   name: 'canopies',
@@ -49,13 +52,23 @@ function build(ctx, list) {
     const [xs, zs] = [0, 1].map((k) => Array.from(o).filter((_, i) => i % 2 === k));
     roofsAt.insert({ o, under: y0, top: y1 }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
 
+    const [mx, mz, hx, hz] = [xs, zs].map((v) => [(Math.min(...v) + Math.max(...v)) / 2, (Math.max(...v) - Math.min(...v)) / 2]).reduce((p, q) => [p[0], q[0], p[1], q[1]]);
+    const small = Math.max(hx, hz) * 2 <= SMALL;
+    solid.foot = glass.foot = small ? [mx, mz, hx, hz] : [mx, mz, EVER, EVER];
+
+    // The sheets and joists underneath run across the roof, square to its longest side.
+    let long = 0, ax = 1, az = 0;
+    for (let i = 0; i < n; i += 2) {
+      const k = (i + 2) % n, dx = o[k] - o[i], dz = o[k + 1] - o[i + 1], l = Math.hypot(dx, dz);
+      if (l > long) { long = l; ax = dx / l; az = dz / l; }
+    }
     // Slab.
     const v2 = rings.map((r) => { const p = []; for (let i = 0; i < r.length; i += 2) p.push(new THREE.Vector2(r[i], r[i + 1])); return p; });
     const all = v2.flat(), col = roofs[bi % roofs.length];
     for (const [p, q, r] of THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1))) {
       const t = [all[p], all[q], all[r]];
       solid.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], col);
-      solid.tri(...t.map((v) => [v.x, y0, v.y]), [0, -1, 0], under);
+      solid.tri(...t.map((v) => [v.x, y0, v.y]), [0, -1, 0], under, (p) => (p[0] - mx) * ax + (p[2] - mz) * az);
     }
     rings.forEach((r, ri) => {
       let a = 0;
@@ -111,26 +124,48 @@ function build(ctx, list) {
       }
     }
   });
-  const mesh = new THREE.Mesh(solid.geometry(THREE), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const mesh = new THREE.Mesh(solid.geometry(THREE), clearLens(ribbed(new THREE.MeshLambertMaterial({ vertexColors: true })), { gone: 1, merged: true }));
   mesh.name = 'canopies'; mesh.castShadow = mesh.receiveShadow = true;
-  const panes = new THREE.Mesh(glass.geometry(THREE), new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
+  const panes = new THREE.Mesh(glass.geometry(THREE), clearLens(new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }), { gone: 1, merged: true }));
   panes.name = 'canopy glass';
   ctx.scene.add(mesh, panes);
   ctx.stats.canopyTriangles = solid.pos.length / 9 + glass.pos.length / 9;
 }
 
+/** Corrugated sheet on joists, seen from below. Far away only the average is left. */
+function ribbed(material) {
+  material.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec2 aRib;\nvarying vec2 vRib; // metres along the roof, 1 underneath')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRib = aRib;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vRib;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        if (vRib.y > 0.5) {
+          float w = fwidth(vRib.x), joist = abs(fract(vRib.x / 2.4 + 0.5) - 0.5) * 2.4;
+          float wave = cos(vRib.x * 6.2832 / 0.18) * (1.0 - smoothstep(0.03, 0.09, w));
+          float beam = 1.0 - smoothstep(0.06, 0.06 + max(w, 0.004), joist), shade = 1.0 - smoothstep(0.06, 0.3, joist);
+          diffuseColor.rgb *= mix((0.8 + 0.16 * wave) * (1.0 - 0.3 * shade), 0.42, beam);
+        }`);
+  };
+  material.customProgramCacheKey = () => 'canopy ribs';
+  return material;
+}
+
 class Tris {
-  constructor() { this.pos = []; this.nrm = []; this.col = []; }
+  constructor() { this.pos = []; this.nrm = []; this.col = []; this.feet = []; this.ribs = []; }
   /** Wound so that it is seen from the side n points to. */
-  tri(a, b, c, n, k) {
+  tri(a, b, c, n, k, rib) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     const f = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2];
-    for (const p of f >= 0 ? [a, b, c] : [a, c, b]) { this.pos.push(...p); this.nrm.push(...n); this.col.push(k.r, k.g, k.b); }
+    for (const p of f >= 0 ? [a, b, c] : [a, c, b]) { this.pos.push(...p); this.nrm.push(...n); this.col.push(k.r, k.g, k.b); this.feet.push(...this.foot); this.ribs.push(rib ? rib(p) : 0, rib ? 1 : 0); }
   }
   quad(a, b, c, d, n, k) { this.tri(a, b, c, n, k); this.tri(a, c, d, n, k); }
   geometry(THREE) {
     const g = new THREE.BufferGeometry();
     for (const [name, v] of [['position', this.pos], ['normal', this.nrm], ['color', this.col]]) g.setAttribute(name, new THREE.Float32BufferAttribute(v, 3));
+    g.setAttribute('aFoot', new THREE.Float32BufferAttribute(this.feet, 4)); // which roof: see lens-fade.js
+    g.setAttribute('aRib', new THREE.Float32BufferAttribute(this.ribs, 2));
     return g;
   }
 }

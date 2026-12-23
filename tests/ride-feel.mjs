@@ -71,6 +71,35 @@ try {
         for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > 8) differ++;
         res[differ > 0.9 * N * N ? 'there' : differ < 0.1 * N * N ? 'gone' : 'half']++;
       }
+      // Small open roofs: seen from the street, gone once the camera is under them. Large ones stay as a ceiling.
+      let roofs; scene.traverse((o) => { if (o.name === 'canopies' && o.geometry?.attributes.aFoot) roofs ??= o; });
+      const foot = roofs.geometry.attributes.aFoot, seen = new Set();
+      res.roofs = { small: 0, blocks: 0, unseen: 0, large: 0, open: 0 };
+      const up = new ctx.THREE.Raycaster(); up.ray.direction.set(0, 1, 0);
+      const drawn = () => {
+        cam.updateMatrixWorld(); roofs.visible = true;
+        const a = middle(); roofs.visible = false;
+        const b = middle(); roofs.visible = true;
+        return a.some((v, i) => Math.abs(v - b[i]) > 8);
+      };
+      for (let i = 0; i < foot.count && Math.min(res.roofs.small, res.roofs.large) < 8; i++) {
+        const x = foot.getX(i), z = foot.getY(i), key = `${x},${z}`, small = foot.getZ(i) > 0;
+        if (seen.has(key) || res.roofs[small ? 'small' : 'large'] >= 8) continue;
+        seen.add(key);
+        const hits = []; // what is right above the ground here; some roofs have a hole or a bend in the middle
+        up.ray.origin.set(x, ctx.heightAt(x, z) + 0.5, z); roofs.raycast(up, hits);
+        const under = Math.min(...hits.map((h) => h.point.y));
+        if (!hits.length) continue;
+        p.spawn(x, z, 0); for (let n = 0; n < 60; n++) ctx._update(1 / 60); // what is far away is not drawn
+        p.model.visible = false; // stands right in front of the lens
+        cam.position.set(x, under - 1.2, z); cam.lookAt(x + 0.1, under, z);
+        const over = drawn();
+        if (!small) { res.roofs.large++; if (!over) res.roofs.open++; continue; }
+        res.roofs.small++; if (over) res.roofs.blocks++;
+        cam.position.set(x, under + 6, z + foot.getW(i) + 4); cam.lookAt(x, under, z); // from outside, above the trees' trunks and walls
+        if (!drawn()) res.roofs.unseen++;
+      }
+      p.model.visible = true;
       return res;
     });
     const result = await street.evaluate((kinds) => {
@@ -372,6 +401,7 @@ try {
   check('back to the street keeps your direction', sides.turned === 0, `turned round ${sides.turned} of ${sides.n} times`);
   check('the rider is in view with a wall right behind', backed.n > 30 && backed.unseen === 0, `out of the picture in ${backed.unseen} of ${backed.n}`);
   check('a sign close to a still camera is there or gone, not grainy', lens.there > 20 && lens.gone > 20 && lens.half <= 3, `there at ${lens.there} distances, gone at ${lens.gone}, half there at ${lens.half}`);
+  check('small roofs make way for the camera, large ones stay', lens.roofs.small === 8 && lens.roofs.large === 8 && !lens.roofs.blocks && !lens.roofs.open && lens.roofs.unseen <= 1, JSON.stringify(lens.roofs));
   check('the camera stays below the ceiling in gateways', gateways.rides > 40 && gateways.above === 0, `${gateways.above} of ${gateways.rides} rides went above it`);
   check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
   check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
