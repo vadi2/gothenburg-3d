@@ -1,13 +1,17 @@
 // Corner minimap (canvas 2D), compass ring and the current district (ctx.minimap.district, shown by src/ui/hud.js).
 // Starts after the player can already ride; the map itself is drawn by a worker (src/ui/map/).
-// Click the map or press N to switch between heading-up and north-up.
+// Click it or press K for the full map (src/ui/map/full-map.js), + and - to zoom, N for north-up.
 import { pointInRing, ringBounds } from '../core/geo.js';
+import { isGameKey } from '../core/keys.js';
 import { DISTRICTS } from '../ui/map/districts.js';
+import { drawLabels } from '../ui/map/draw-labels.js';
 import { createMapEngine } from '../ui/map/engine.js';
+import { createFullMap, drawArrow } from '../ui/map/full-map.js';
 
-const SIZE = 184;            // css px, shrinks on small screens
+const SIZE = 184;            // css px; shrinks on small screens, grows on very tall ones
 const REDRAW_S = 1 / 20;
-const RIDE_RADIUS = 190;     // metres from the bike to the map's edge
+const RADII = [110, 190, 320, 550, 950]; // zoom steps while riding: metres from the bike to the map's edge
+const BAND = 17;             // px, compass ring
 
 export default {
   name: 'minimap',
@@ -17,18 +21,35 @@ export default {
     const map = createMapEngine(ctx);
     let started = false;
     const districts = DISTRICTS.map(([name, flat]) => ({ name, ring: flat, ...ringBounds(flat) }));
-    let northUp = false, sinceDraw = Infinity, sinceDistrict = Infinity;
+    let northUp = false, zoom = 1, sinceDraw = Infinity, sinceDistrict = Infinity, wasFlying = true;
 
-    const toggle = () => { northUp = !northUp; sinceDraw = Infinity; };
-    ui.canvas.addEventListener('click', toggle);
-    addEventListener('keydown', (e) => { if (e.code === 'KeyN' && !e.repeat && !e.ctrlKey && !e.metaKey) toggle(); });
+    const toggle = () => { northUp = !northUp; sinceDraw = Infinity; full.setNorth(northUp); };
+    addEventListener('keydown', (e) => {
+      if (!isGameKey(e)) return;
+      if (e.code === 'KeyN' && !e.repeat) toggle();
+      else if (e.key === '+' || e.key === '=') zoomBy(-1);
+      else if (e.key === '-') zoomBy(1);
+    });
+    const zoomBy = (d) => { if (ctx.mode === 'ride') zoom = Math.max(0, Math.min(RADII.length - 1, zoom + d)); };
+    let turned = 0;
+    ui.canvas.addEventListener('wheel', (e) => {
+      if (ctx.mode !== 'ride') return; // while flying the wheel zooms the camera, and the map follows
+      e.preventDefault();
+      turned += e.deltaY * (e.deltaMode ? 30 : 1);
+      if (Math.abs(turned) > 60) { zoomBy(Math.sign(turned)); turned = 0; }
+    }, { passive: false });
+    ui.canvas.addEventListener('click', () => full.toggle());
 
     /** What the map shows; also read by tests. */
-    const state = (ctx.minimap = { x: 0, z: 0, heading: 0, radius: RIDE_RADIUS, district: '' });
+    const state = (ctx.minimap = { x: 0, z: 0, heading: 0, radius: RADII[zoom], district: '' });
+    const full = createFullMap(ctx, map, () => state, toggle);
+    state.full = full;
     const dir = new ctx.THREE.Vector3();
 
     ctx.onUpdate((dt) => {
       if (!started) { started = true; map.start().catch((err) => console.error('[minimap]', err)); } // first frame after boot
+      map.setNight(ctx.sky?.night > 0.5); // when the clock shows a moon
+      full.update();
       sinceDraw += dt; sinceDistrict += dt;
       if (sinceDraw < REDRAW_S) return;
       sinceDraw = 0;
@@ -45,9 +66,11 @@ export default {
         const p = ctx.player;
         state.x = p.position.x; state.z = p.position.z;
         state.heading = p.heading;
-        state.radius = RIDE_RADIUS;
+        const target = RADII[zoom];
+        state.radius = wasFlying || Math.abs(state.radius - target) < 1 ? target : state.radius + (target - state.radius) * 0.35;
       }
-      draw(ui, map, state, northUp);
+      wasFlying = flying;
+      if (!full.open) draw(ui, map, state, northUp, ctx.bikeShare?.stations ?? []);
       if (sinceDistrict > 0.5) {
         sinceDistrict = 0;
         state.district = districtAt(districts, state.x, state.z);
@@ -59,10 +82,10 @@ export default {
 function buildUi() {
   const canvas = document.createElement('canvas');
   canvas.id = 'minimap';
-  canvas.title = 'Click or press N: north up / heading up';
-  canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'Minimap');
-  canvas.style.cssText = `position:fixed;top:12px;right:12px;width:min(${SIZE}px,32vw,40vh);aspect-ratio:1;`
+  canvas.title = 'Open the map (K)';
+  canvas.setAttribute('role', 'button');
+  canvas.setAttribute('aria-label', 'Open the map');
+  canvas.style.cssText = `position:fixed;top:12px;right:12px;width:min(max(${SIZE}px,17vh),32vw,40vh);aspect-ratio:1;`
     + 'border-radius:50%;cursor:pointer;box-shadow:0 2px 10px #0006;user-select:none;';
   document.body.append(canvas);
 
@@ -88,7 +111,7 @@ function districtAt(districts, x, z) {
 
 // ---------- Drawing
 
-function draw(ui, map, s, northUp) {
+function draw(ui, map, s, northUp, stations) {
   const { g, canvas, size } = ui;
   const R = size / 2, k = canvas.width / size, px = R / s.radius; // css px per metre
   // Forward is (sin h, cos h) in (x, z); canvas x = east and y = south, so this turns forward to "up".
@@ -103,17 +126,15 @@ function draw(ui, map, s, northUp) {
   map.draw(g, s.x, s.z, px, s.radius, s.radius, k);
   g.restore();
 
-  // Player arrow (or view direction while flying).
+  const seen = R; // icons slide in from behind the ring
   g.save();
-  g.rotate(rot + Math.PI - s.heading);
-  g.beginPath();
-  g.moveTo(0, -9); g.lineTo(6.5, 7); g.lineTo(0, 3.5); g.lineTo(-6.5, 7); g.closePath();
-  g.fillStyle = '#d8432e'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.lineJoin = 'round';
-  g.stroke(); g.fill();
+  g.beginPath(); g.arc(0, 0, R - BAND, 0, Math.PI * 2); g.clip();
+  drawLabels(g, { x: s.x, z: s.z, px, rot }, map.labels(px, true, RADII.includes(s.radius)), stations, (x, y) => x * x + y * y < seen * seen, map.theme, R - BAND - 1);
   g.restore();
+  drawArrow(g, 0, 0, rot + Math.PI - s.heading); // the bike, or the view direction while flying
 
   // Compass ring.
-  const band = 17;
+  const band = BAND;
   g.beginPath();
   g.arc(0, 0, R - band / 2, 0, Math.PI * 2);
   g.strokeStyle = '#16222de0'; g.lineWidth = band;
