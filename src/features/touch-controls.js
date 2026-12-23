@@ -1,12 +1,13 @@
 // Touch controls: floating joystick + sprint button for phones and tablets.
 //   Ride: thumb on the left side steers and sets the pace, right thumb holds "Sprint".
+//         The rest of the right side looks around (look-around.js).
 //   Fly:  only the hint; map-gestures.js moves the map and main.js lands on a tap.
 // Appears on coarse-pointer devices, or on the first touch on hybrid laptops. It drives the bike through
 // player.autopilot, only while a finger is down, and never replaces an autopilot set by somebody else.
 
 const REACH = 56;            // px from stick centre to full deflection
 const DEAD = 0.14;
-const STICK_SIDE = 0.6;      // the left part of the screen that starts the stick while riding
+export const STICK_SIDE = 0.6; // the left part of the screen that starts the stick while riding
 
 const CSS = `
 html.touch, html.touch body { overscroll-behavior: none; }
