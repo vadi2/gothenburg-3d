@@ -53,6 +53,7 @@ Seen [hamn-1, hamn-2], bright high cloud, light wind:
 ## Stenpiren's terminal
 The game has it (-557,118) and the shape is right: glass box, large flat roof with a wooden underside. What differs, camera -508,112 facing west:
 - The roof **juts out 6 to 8 m in a sharp point** at the corner (estimated) and rises towards it; in the game it sticks out about 2 m and is level. Roof edge light grey metal, about 0.8 m high.
+  Built since: see [stenpiren.md](stenpiren.md).
 - Glass is **clear**: you see a shop, lamps and people inside. The game has dark mirror glass.
 - A **portal of rough grey granite** stands in the glass front; a round clock on a bracket under the roof; box hedges in wooden tubs; orange sign posts shaped like a crane, `#f6964c`.
 - **Ground:** large smooth slabs, about 0.4 × 1 m, light grey `#95938f`, with **bands of dark grey** `#6c655e` of the same slab, thinning out like a barcode towards the water. Not a crack, no
