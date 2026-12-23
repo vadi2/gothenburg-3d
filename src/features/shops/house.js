@@ -68,7 +68,7 @@ function awning(t, atlas, c, hw, top, look, rolled, shuts) {
 export function houseFront(t, panes, s, o) {
   const { atlas, T, light, late, night, group, shuts, h } = o, { n, bw, door, rise, stone } = s.house, f = atlas.fronts[s.look];
   const pick = (list, k) => list[Math.floor(h(k) * list.length) % list.length];
-  const plain = door >= n / 2, hw = s.w / 2, tall = stone ? 3.3 : 2.8, glow = night ? -1.3 : 0.8 * late, room = (plain ? 1 : -1) * (s.w + 100 * group);
+  const plain = door >= n / 2, hw = s.w / 2, tall = stone ? 3.3 : 2.8, glow = night || 0.8 * late, room = (plain ? 1 : -1) * (s.w + 100 * group);
   const trim = pick(TRIM, 'f'), dark = '#' + t.c.set(trim).multiplyScalar(0.72).getHexString(), leaf = h('dl') < 0.5 ? trim : pick(TRIM.slice(2, 7), 'dc');
   const glass = (u0, u1, y0, y1) => {
     const U = (u) => { const q = Math.min(1, Math.max(0, (u + hw) / s.w)); return plain ? f[0] + (f[2] - f[0]) * q : f[2] + (f[0] - f[2]) * q; };
@@ -136,7 +136,7 @@ export function houseFront(t, panes, s, o) {
   t.k = BOARD;
   t.box(c - wide, c + wide, y - sh - 0.02, y + sh + 0.02, 0, 0.05, T.bg, false, late);
   t.coarse = true;
-  t.quad([[c - sw, y - sh, 0.055], [c + sw, y - sh, 0.055], [c + sw, y + sh, 0.055], [c - sw, y + sh, 0.055]], '#ffffff', atlas.signs[s.type][s.nameIdx], night ? -1.45 : late);
+  t.quad([[c - sw, y - sh, 0.055], [c + sw, y - sh, 0.055], [c + sw, y + sh, 0.055], [c - sw, y + sh, 0.055]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
   t.coarse = false; t.k = 0;
   return y + sh;
 }
