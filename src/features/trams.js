@@ -27,6 +27,7 @@ const MAX_TURN = 1.1;                              // rad; sharper joints are sw
 const DOOR_TIME = 1.3, LINES = 12;                 // s to open or close; line numbers 1..12
 const NEAR = 38, NEAR_TRAMS = 4;                    // m from the camera and how many trams show their inside
 const BEHIND = 150;                                  // m: trams further off are skipped when behind the camera or in full fog
+const DETAIL = 90;                                 // m within which a tram shows its small parts
 const TUNNEL_DEPTH = 8, TUNNEL_RAMP = 45;
 const PLAYER_CLEAR = 2.1;
 const CAR_CLEAR = 1.05, PATIENCE = 60;             // m beside the track's middle that a car may not touch; s to wait for it
@@ -77,6 +78,13 @@ export default {
       g.setAttribute('door', doors); g.setAttribute('near', near);
       const m = instanced(g, bodyMat, trams.length, `trams-${i}`);
       m.castShadow = true; m.receiveShadow = true;
+      return m;
+    });
+    // Small parts, for the first slots only: flush() hands those to the closest trams. They share everything else with the bodies.
+    const details = model.detail.map((g, i) => {
+      g.setAttribute('door', doors); g.setAttribute('near', near);
+      const m = instanced(g, bodyMat, trams.length, `tram-detail-${i}`);
+      m.instanceMatrix = meshes[i].instanceMatrix; m.receiveShadow = true;
       return m;
     });
     const nearDoors = perInstance(NEAR_TRAMS), nearOff = perInstance(NEAR_TRAMS);
@@ -444,11 +452,18 @@ export default {
       const cam = ctx.camera.position, look = ctx.camera.getWorldDirection(gaze), far = ctx.scene.fog?.far ?? Infinity;
       let slots = 0;
       for (const t of trams) {
+        t.close = false;
         t.slot = t.cars.some((c) => {
           if (!c.visible || c.depth >= TUNNEL_DEPTH) return false;
           const x = c.x - cam.x, y = c.y - cam.y, z = c.z - cam.z, d = Math.hypot(x, y, z);
           return d < BEHIND || (d < far + HALF_L && x * look.x + y * look.y + z * look.z > 0);
-        }) ? slots++ : -1;
+        }) ? 0 : -1;
+        if (t.slot === 0) t.close = t.cars.some((c) => c.visible && Math.hypot(c.x - cam.x, c.y - cam.y, c.z - cam.z) < DETAIL);
+      }
+      for (const t of trams) if (t.close) t.slot = slots++;
+      for (const m of details) { m.count = slots; m.visible = slots > 0; }
+      for (const t of trams) {
+        if (t.slot >= 0 && !t.close) t.slot = slots++;
         if (t.slot >= 0 && doors.array[t.slot] !== t.door) { doors.array[t.slot] = t.door; doors.needsUpdate = true; }
       }
       for (const m of meshes) m.count = slots;

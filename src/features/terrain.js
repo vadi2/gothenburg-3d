@@ -73,7 +73,7 @@ function buildMesh(ctx, T, head, buf) {
   }).then(({ tiles, noise }) => {
     tiles.forEach(({ index, ...arrays }, i) => {
       const g = meshes[i].geometry;
-      for (const name in arrays) g.setAttribute(name, new THREE.BufferAttribute(arrays[name], name === 'paved' ? 1 : 3));
+      for (const name in arrays) g.setAttribute(name, new THREE.BufferAttribute(arrays[name], name === 'paved' ? 2 : 3));
       g.setIndex(new THREE.BufferAttribute(index, 1));
     });
     const t = groundNoise(THREE);
@@ -111,10 +111,48 @@ const PAVING = /* glsl */`
 float pHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
 /** 1 on a line of half-width w (m) at distance d, no thinner than a pixel but fainter instead. */
 float pLine(float d, float w, float pixel) { float r = max(w, pixel * 0.7); return (1.0 - smoothstep(r * 0.6, r * 1.4, d)) * min(w / r, 1.0); }
-vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
+// Land without houses: worn gravel with wheel ruts, hollows and weeds, and here and there an old car park.
+vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float pixel, float paved) {
+  vec2 lot = q / vec2(60.0, 48.0); lot.y += 0.5 * floor(lot.x);
+  float kind = pHash(floor(lot) + 2.9), fine = 1.0 - smoothstep(0.05, 0.4, pixel);
+  // Weeds grow where no one drives.
+  float lane = abs(sin(q.x * 0.05 + 1.7 * sin(q.y * 0.031)) + 0.25 * sin(q.y * 0.11)) * 18.0; // about m from the middle of a track
+  float rut = (1.0 - smoothstep(0.15, 0.45, abs(lane - 0.85) + near.g * 0.35)) * smoothstep(-0.3, 0.1, mid.r + near.r * 0.4);
+  float green = mid.g * 0.9 + near.g * 0.55 + wide * 0.5 + near.r * 0.12 - 0.3 * (1.0 - smoothstep(1.2, 4.0, lane));
+  if (kind < 0.34) {
+    // Rows of bays, 2.5 x 5 m, on either side of an aisle; the paint is mostly worn away.
+    vec2 l = (fract(lot) - 0.5) * vec2(60.0, 48.0), rim2 = vec2(30.0, 24.0) - abs(l) - vec2(12.0, 8.0) * vec2(pHash(floor(lot) + sign(l.x)), pHash(floor(lot) + 7.0 + sign(l.y))); // no two the same size
+    float inside = smoothstep(1.6, 1.9, min(rim2.x, rim2.y) + near.g * 1.6) * smoothstep(0.93, 0.97, paved + near.g * 0.03); // not on verges
+    float y = mod(l.y + 24.0, 16.0), bay = step(min(y, 16.0 - y), 5.0);
+    float line = max(pLine(abs(mod(l.x, 2.5) - 1.25), 0.05, pixel) * bay, pLine(min(y, 16.0 - y), 0.05, pixel));
+    line *= step(2.5, min(rim2.x, rim2.y)) * smoothstep(-0.25, 0.12, near.r * 0.7 + mid.r + grit * 0.5) * 0.75;
+    vec3 tar = mix(vec3(0.135, 0.134, 0.135), vec3(0.19, 0.183, 0.17), clamp(0.5 + mid.r + wide, 0.0, 1.0)) * (1.0 + grit * 0.45 + mid.g * 0.25);
+    float oil = step(0.45, pHash(floor(vec2(l.x + 1.25, l.y + 24.0) / vec2(2.5, 8.0)))) * (1.0 - smoothstep(0.03, 0.12, pixel));
+    tar *= 1.0 - 0.35 * oil * bay * (1.0 - smoothstep(0.2, 0.9, length(vec2(mod(l.x + 1.25, 2.5) - 1.25, min(y, 16.0 - y) - 1.6)) + near.g)); // dripped by parked cars
+    float crack = clamp(max(near.b, 0.0) * smoothstep(0.0, 0.2, mid.g) + max(mid.b, 0.0) * 0.8, 0.0, 1.0);
+    tar = mix(tar, vec3(0.09, 0.105, 0.05), crack * 0.8); // weeds in the cracks
+    tar = mix(tar, vec3(0.5, 0.49, 0.46), line);
+    if (inside >= 1.0) return tar;
+    green -= inside;
+    grit *= 1.0 + inside;
+  }
+  vec3 c = mix(vec3(0.215, 0.185, 0.145), vec3(0.36, 0.325, 0.27), clamp(0.5 + mid.r * 1.2 + near.g * 0.5, 0.0, 1.0));
+  c *= 1.0 + grit * 0.8 * fine + near.r * 0.3 + wide * 0.35;
+  if (pixel < 0.03) { // stones lying on top
+    vec2 at = p * 11.0, id = floor(at); float luck = pHash(id + 1.3);
+    float stone = 1.0 - smoothstep(0.2, 0.3, length(fract(at) - 0.3 - 0.4 * vec2(luck, pHash(id + 6.1))) / (0.5 + luck));
+    c = mix(c, vec3(0.34, 0.33, 0.315) * (0.55 + 0.9 * pHash(id + 8.2)), stone * step(0.45, luck) * (1.0 - smoothstep(0.012, 0.03, pixel)));
+  }
+  c *= 1.0 - 0.32 * smoothstep(0.12, 0.35, -mid.g - near.g * 0.3); // damp hollows
+  c *= 1.0 - 0.3 * rut;
+  vec3 weed = mix(vec3(0.24, 0.215, 0.12), vec3(0.165, 0.205, 0.082), smoothstep(0.08, 0.24, green)) * (1.0 + near.r * 0.8 + grit * 0.4);
+  return mix(c, weed, smoothstep(0.02, 0.16, green) * 0.9);
+}
+vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float open, float paved) {
   float pixel = max(length(px), length(py));
   float grit = (textureGrad(groundNoise, p * 0.9, px * 0.9, py * 0.9).r - 0.5) * 1.3;
   vec2 q = vec2(p.x * 0.88 - p.y * 0.475, p.x * 0.475 + p.y * 0.88); // roughly along the streets in the centre
+  if (open + mid.g * 0.5 + near.g * 0.15 > 0.5) return openLand(p, q, near, mid, wide, grit, pixel, paved);
   // Fields of 26 x 19 m, every other row shifted.
   vec2 f = q / vec2(26.0, 19.0); f.x += floor(f.y) * 0.37;
   float field = pHash(floor(f));
@@ -221,7 +259,7 @@ const LAWN = ['#7a9358', '#7d925b'];
  * Costs two lookups in one small texture, without costly filtering (one more on rock, five in Cinematic). wild: everything is natural ground; otherwise only what is
  * coloured green is, and the rest (plazas, playgrounds) gets the grain alone.
  * Bare rock has a relief that catches the light: exact in Cinematic, a cheap likeness in Standard.
- * A wild mesh needs a `paved` attribute: 1 = paved yard, 0 = grass.
+ * A wild mesh needs a `paved` attribute, vec2: x 0 = grass, 1 = paved; y 0 = yard among houses, 1 = open land.
  */
 export function groundSurface(THREE, material, wild, quality) {
   if (quality === 'cinematic') material.defines = { ...material.defines, FINE_ROCK: '' };
@@ -229,10 +267,10 @@ export function groundSurface(THREE, material, wild, quality) {
   material.onBeforeCompile = (s) => {
     s.uniforms.groundNoise = { value: groundNoise(THREE) };
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;${wild ? '\nattribute float paved;' : ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved' : `clamp(position.y / ${HILL.toFixed(1)}, 0.0, 1.0)`});`);
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;${wild ? '\nattribute vec2 paved; varying float vOpen;' : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved.x' : `clamp(position.y / ${HILL.toFixed(1)}, 0.0, 1.0)`});${wild ? '\nvOpen = paved.y;' : ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;${ROCK}${wild ? PAVING : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;${ROCK}${wild ? `varying float vOpen;${PAVING}` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 rockTilt = vec2(0.0);
       {
@@ -244,7 +282,7 @@ export function groundSurface(THREE, material, wild, quality) {
         vec3 base = diffuseColor.rgb;
         ${wild ? `// Paving starts and ends at a ragged edge, with grass left in the corners.
         float yard = smoothstep(0.45, 0.55, vGround.w + mid.g * 0.45 + near.g * 0.28 + near.r * 0.2);
-        if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide), yard);
+        if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide, vOpen, vGround.w), yard);
         float natural = 1.0 - yard;` : `float natural = smoothstep(0.0, 0.04, base.g - max(base.r, base.b));
         base = mix(base, mix(${lawn[0]}, ${lawn[1]}, vGround.w), natural * 0.75);`}
         float grain = near.r * 0.5 + mid.r * 0.3;
