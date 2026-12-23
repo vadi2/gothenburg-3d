@@ -1,4 +1,5 @@
 // Roofs and what stands on them: planes, parapets, skylights, chimneys, church towers.
+import { insetRing } from './shapes.js';
 import { DORMER, DORMER_FRONT, ROOF_METAL, LANDSHOVDING, STONE, LAMELLA, WOOD, CHURCH, PLAIN, F_RAISED } from './styles.js';
 
 // How far the roof reaches out over the walls, in metres.
@@ -105,6 +106,27 @@ export function parapet(t, rings, inner, y1, y0, color, seed) {
       t.setNormal(-dy / L, 0, -dx / L);
       t.vert(s[i], y1, -s[i + 1], 0, 4, 0, 5); t.vert(s[k], y1, -s[k + 1], 0, 4, 0, 5);
       t.vert(s[k], y0, -s[k + 1], 0, 4, 0, 5); t.vert(s[i], y0, -s[i + 1], 0, 4, 0, 5);
+      t.quad();
+    }
+  }
+}
+
+/** A board along the top of the walls, a little proud of them. */
+export function fascia(t, rings, y0, y1, color, seed) {
+  t.setColor(color); t.setFac(PLAIN, seed, 1, F_RAISED);
+  for (const r of rings) {
+    const o = insetRing(r, -0.05), n = r.length;
+    if (!o) continue;
+    for (let i = 0; i < n; i += 2) {
+      const k = (i + 2) % n, dx = o[k] - o[i], dy = o[k + 1] - o[i + 1], L = Math.hypot(dx, dy);
+      if (L < 0.01) continue;
+      t.setNormal(dy / L, 0, dx / L);
+      t.vert(o[i], y0, -o[i + 1], 0, 4, 0, 5); t.vert(o[k], y0, -o[k + 1], 0, 4, 0, 5);
+      t.vert(o[k], y1, -o[k + 1], 0, 4, 0, 5); t.vert(o[i], y1, -o[i + 1], 0, 4, 0, 5);
+      t.quad();
+      t.setNormal(0, 1, 0);
+      t.vert(o[i], y1, -o[i + 1], 0, 4, 0, 5); t.vert(o[k], y1, -o[k + 1], 0, 4, 0, 5);
+      t.vert(r[k], y1, -r[k + 1], 0, 4, 0, 5); t.vert(r[i], y1, -r[i + 1], 0, 4, 0, 5);
       t.quad();
     }
   }
