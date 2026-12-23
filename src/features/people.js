@@ -58,6 +58,12 @@ export default {
     // a passing car must not close a footpath for good. (Vehicles: see zoneAt.)
     const solidAt = (x, z) => { const hit = ctx.blockedAt(x, z); return hit && hit.kind !== 'tram' && hit.kind !== 'vehicle' ? hit : null; };
 
+    const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [0.7, -0.7], [-0.7, 0.7], [-0.7, -0.7]];
+    /** Is there nothing solid within r metres either? */
+    const roomy = (x, z, r) => !solidAt(x, z) && !AROUND.some(([i, j]) => solidAt(x + i * r, z + j * r));
+    /** How far a group reaches from its middle, whichever way it turns. */
+    const span = (members) => Math.max(0.25, ...members.map((p) => Math.hypot(p.side, p.back) + 0.1));
+
     // ---------- How busy is it here? (people per metre of footway)
     const busy = new Map(), green = new Set(); // green: cells in a park
     const bkey = (ix, iz) => (ix + 500) * 1000 + iz + 500;
@@ -176,7 +182,7 @@ export default {
       for (let t = 0; t < 6; t++) {
         const x = it.x + between(-0.5, 0.5) * CELL, z = it.z + between(-0.5, 0.5) * CELL, y = ctx.heightAt(x, z);
         if (!inPlaza(it, x, z) || ctx.nearestRoad(x, z, 5) || nearTrunk(x, z, 2.2)) continue;
-        if ([[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([i, j]) => solidAt(x + i, z + j) || Math.abs(ctx.heightAt(x + i, z + j) - y) > 0.15)) continue;
+        if (!roomy(x, z, 1.1) || [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([i, j]) => solidAt(x + i, z + j) || Math.abs(ctx.heightAt(x + i, z + j) - y) > 0.15)) continue;
         return [x, z];
       }
       return null;
@@ -271,10 +277,10 @@ export default {
     /** Room for a chat circle: nothing solid within arm's length either. */
     const cramped = (x, z) => badSpot(x, z) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => solidAt(x + i, z + j));
     const inPlaza = (it, x, z) => pointInRing(x, z, it.rings[0]) && !it.rings.slice(1).some((r) => pointInRing(x, z, r));
-    function plazaPoint(it, standing) {
+    function plazaPoint(it, standing, room = 0.25) {
       for (let t = 0; t < 12; t++) {
         const x = between(it.b.minx, it.b.maxx), z = between(it.b.minz, it.b.maxz);
-        if (inPlaza(it, x, z) && !(standing ? cramped(x, z) : solidAt(x, z))) return [x, z];
+        if (inPlaza(it, x, z) && (standing ? !cramped(x, z) : roomy(x, z, room))) return [x, z];
       }
       return null;
     }
@@ -303,7 +309,7 @@ export default {
       if (legs === LEGS_IN.SHORTS) top = rand() < 0.75 ? TOP.TEE : TOP.SWEATER; // dressed for one kind of weather
       if (top === TOP.TEE) flags &= ~F_HAT;
       const tone = (rand() * SKINS.length) | 0, dark = SKINS.length - tone; // dark skin goes with dark hair
-      return { woman, child, gone: 0, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
+      return { woman, child, gone: 0, near: 1, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
         hips: child ? 0.52 : woman ? between(0.75, 1) : between(0, 0.25), belly: child ? 0.15 : rand() ** 3, style, top, legs,
         shirt: packed(pick(top === TOP.COAT ? COATS : TOPS), 0.2), trousers: packed(pick(legs === LEGS_IN.JEANS ? JEANS : LEGS), 0.2), skin: packed(SKINS[tone], 0.08),
         hair: packed(dark > 4 ? pick(HAIRS) : pick(dark > 3 ? DARK_HAIRS : DARK_HAIRS.slice(2)), 0.2) };
@@ -379,10 +385,10 @@ export default {
         const members = run ? jogger() : company();
         addGroup({ mode: 'path', run, e: it, s: rand() * it.len, i: 0, dir: rand() < 0.5 ? 1 : -1, lane: between(-0.25, 1), members, speed: run ? between(2.4, 3.3) : pace(members), y: it.y });
       } else if (it.kind === 'plaza') {
-        const standing = rand() < 0.55, p = plazaPoint(it, standing);
+        const standing = rand() < 0.55, members = standing ? null : company(), p = plazaPoint(it, standing, members ? span(members) : 0);
         if (!p) return;
         if (standing) addGroup({ mode: 'stand', x: p[0], z: p[1], y: 0.05, members: rand() < 0.3 ? [person(0, 0, 0, POSE_PHONE)] : circle(rand() < 0.6 ? 2 : rand() < 0.7 ? 3 : 4) });
-        else { const members = company(); addGroup({ mode: 'roam', it, x: p[0], z: p[1], tx: p[0], tz: p[1], y: 0.05, members, speed: pace(members) }); }
+        else addGroup({ mode: 'roam', it, x: p[0], z: p[1], tx: p[0], tz: p[1], y: 0.05, members, reach: span(members), speed: pace(members) });
       } else if (it.kind === 'platform') {
         const { kerb, w } = it.on, pair = w > 1.7 && rand() < 0.25;
         for (let t = 0; t < 8; t++) {
@@ -512,6 +518,12 @@ export default {
     }
     const turnTo = (h, want, k) => h + Math.atan2(Math.sin(want - h), Math.cos(want - h)) * k;
 
+    /** Is there no room for group g, moved by dx,dz to x+dx,z+dz? Whoever walks on the outside must fit too. */
+    function tight(g, x, z, dx, dz) {
+      const d = Math.hypot(dx, dz) || 1, body = (g.members.length > 1 ? 0.7 : 0.3) / d;
+      return !!(solidAt(x + dx, z + dz) || solidAt(x + dx * (1 + body), z + dz * (1 + body)));
+    }
+
     // Personal space: every few frames groups that are too close, or will be in a moment, drift apart
     // (ax, az = where to). Looking ahead lets people who meet head-on pass each other on the right.
     const AHEAD = 1.4, HASH = 3; // s, m
@@ -563,7 +575,7 @@ export default {
           let x = g.px + sx, z = g.pz + sz;
           const m = Math.hypot(x, z);
           if (m > 1.3) { x *= 1.3 / m; z *= 1.3 / m; }
-          const ok = !solidAt(g.x - g.px + x * 1.3, g.z - g.pz + z * 1.3);
+          const ok = !tight(g, g.x - g.px, g.z - g.pz, x, z);
           g.ax = ok ? x : 0; g.az = ok ? z : 0;
         } else { g.ax *= 0.93; g.az *= 0.93; }
       }
@@ -679,13 +691,13 @@ export default {
         const dx = g.tx - g.x + g.px, dz = g.tz - g.z + g.pz, d = Math.hypot(dx, dz);
         if (d < 0.6) {
           if (rand() < 0.35 && !badSpot(g.x, g.z)) g.pause = between(3, 15);
-          const p = plazaPoint(g.it, false);
+          const p = plazaPoint(g.it, false, g.reach);
           if (p) {
             let ok = true;
             const n = Math.ceil(Math.hypot(p[0] - g.x, p[1] - g.z) / 0.4); // small steps, or the way cuts through the corner of a house
             for (let k = 1; k < n && ok; k++) {
               const x = g.x + ((p[0] - g.x) * k) / n, z = g.z + ((p[1] - g.z) * k) / n;
-              ok = inPlaza(g.it, x, z) && !solidAt(x, z);
+              ok = inPlaza(g.it, x, z) && roomy(x, z, g.reach);
             }
             if (ok) { g.tx = p[0]; g.tz = p[1]; } else if (!(g.pause > 0)) g.pause = 0.5;
           }
@@ -706,7 +718,10 @@ export default {
             let sign = right < 0 ? -1 : 1;
             const base = (tx - bike.x) * -bike.fz + (tz - bike.z) * bike.fx;
             let push = sign * room - base;
-            if (solidAt(tx - bike.fz * push, tz + bike.fx * push)) push = -sign * room - base;
+            if (tight(g, tx, tz, -bike.fz * push, bike.fx * push)) {
+              push = -sign * room - base;
+              if (tight(g, tx, tz, -bike.fz * push, bike.fx * push)) push = 0; // at the water's edge: rather stand still
+            }
             flee = true; wx = -bike.fz * push; wz = bike.fx * push; quick = 5;
           }
         }
@@ -714,7 +729,10 @@ export default {
       if (zone) {
         const lat = (g.x - zone.x) * zone.dz - (g.z - zone.z) * zone.dx, base = (tx - zone.x) * zone.dz - (tz - zone.z) * zone.dx;
         let push = (lat < 0 ? -1 : 1) * (zone.room + 0.15) - base;
-        if (solidAt(tx + zone.dz * push, tz - zone.dx * push)) push = -push - 2 * base;
+        if (tight(g, tx, tz, zone.dz * push, -zone.dx * push)) {
+          push = -push - 2 * base;
+          if (tight(g, tx, tz, zone.dz * push, -zone.dx * push)) push = 0;
+        }
         wx = zone.dz * push; wz = -zone.dx * push; quick = 5;
       }
       if (g.mode === 'sit') { // gets up first, and sits down again once back on the rug
@@ -730,7 +748,10 @@ export default {
         const k = Math.min(1, dt * 6); // rounds corners off
         g.x += (tx + g.px - g.x) * k; g.z += (tz + g.pz - g.z) * k;
       } else { g.x = tx + g.px; g.z = tz + g.pz; }
-      if (check && (g.px || g.pz) && solidAt(g.x, g.z)) g.px = g.pz = g.ax = g.az = 0;
+      if (check && (g.px || g.pz)) {
+        if (solidAt(g.x, g.z)) g.px = g.pz = g.ax = g.az = 0;
+        else if (tight(g, g.x - g.px, g.z - g.pz, g.px, g.pz)) g.ax = g.az = 0; // it got narrower along the way: back to the middle
+      }
       g.phase += ((g.v * dt) / (g.run ? 2 : STRIDE)) * Math.PI * 2;
       g.fresh = false;
     }
@@ -879,7 +900,14 @@ export default {
         for (const p of g.members) {
           // Where it gets narrow, companions fall in behind each other.
           const row = Math.min(g.shrink, g.file), side = p.side * row, back = p.back + (1 - row) * (p.side > 0 ? 0.55 : p.back > 0.5 ? 0.75 : -0.55);
-          const x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
+          let x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
+          // The way is free for the middle of the group. A companion with a wall in their place comes closer, and moves out again after it.
+          if (side || back) {
+            const blocked = (k) => solidAt(g.x + (x - g.x) * k, g.z + (z - g.z) * k);
+            if (p.near < 1) { const k = Math.min(1, p.near + dt * 0.7); if (!blocked(k)) p.near = k; }
+            while (p.near > 0 && blocked(p.near)) p.near = Math.max(0, p.near - 0.2);
+            x = g.x + (x - g.x) * p.near; z = g.z + (z - g.z) * p.near;
+          }
           // Nobody stands in a corner of the picture: who gets nearer to the lens than the rider is dissolves, quickly.
           const ahead = ride && d < 7 ? (x - cp.x) * look.x + (z - cp.z) * look.z : 9;
           if (ahead < 9 || p.gone) p.gone = Math.max(0, Math.min(1, p.gone + dt * (ahead > -1 && ahead < (p.gone ? CLEAR + 0.4 : CLEAR) ? 6 : -4)));

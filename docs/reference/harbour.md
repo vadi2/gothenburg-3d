@@ -3,8 +3,8 @@
 Read off four photos: [hamn-1], [hamn-2] (June 2023), [skeppsbron] (August 2021) and [stenpiren] (September 2016), see [photos.md](photos.md). Hex values are
 photo pixels. Compared with the game at 14:00 in Standard, on `main` c88141e, from the positions given. **Seen** unless marked estimated or assumed.
 
-**The largest fault:** the far shore, which you see from every quay in the centre, is a **shipyard**: orange cranes 70 m high over low dark red sheds.
-The game has a row of white palaces with red roofs there, and no crane between Karlatornet and the opera.
+**Was the largest fault:** the far shore, which you see from every quay in the centre, is a **shipyard**: orange cranes 70 m high over low dark red sheds.
+Fixed on 23 December 2026: the cranes (#560), the red sheds and the yellow office (#587). The table's last column is how it was before.
 
 ## The far shore, from Stenpiren
 Camera -604,112 facing yaw 291 (Karlatornet) to 322.
