@@ -10,6 +10,24 @@ export function slabs(T) {
   return model(T, parts);
 }
 
+/** A metre of drive: two tracks of slabs for the wheels, lawn between them. */
+export function tracks(T) {
+  const parts = [];
+  for (const x of [-0.72, 0.72]) for (const [z, k] of [[-0.25, '#ffffff'], [0.25, '#ebe8e1']]) parts.push([box(T, 0.5, 0.05, 0.485, x, 0, z), k]);
+  return model(T, parts);
+}
+
+/** A picket gate 1.1 m wide between two posts, front towards +z; ajar: swung inwards. */
+export function gate(T, ajar) {
+  const parts = [], leaf = [];
+  for (const s of [-1, 1]) parts.push([box(T, 0.1, 1.12, 0.1, s * 0.62, 0.52, 0), '#ececE8']);
+  for (let i = 0; i < 10; i++) leaf.push([box(T, 0.062, 0.8 + 0.1 * Math.sin((i + 0.5) * 0.314), 0.02, -0.5 + i / 9, 0.52, 0), i % 2 ? '#f4f4f0' : '#ffffff']);
+  for (const y of [0.27, 0.72]) leaf.push([box(T, 1.08, 0.07, 0.03, 0, y, -0.028), '#d8d8d4']);
+  leaf.push([new T.BoxGeometry(1.14, 0.06, 0.028).rotateZ(0.4).translate(0, 0.5, -0.03), '#d8d8d4']);
+  for (const [g, colour] of leaf) parts.push([ajar ? g.translate(0.56, 0, 0).rotateY(1.05).translate(-0.56, 0, 0) : g, colour]);
+  return model(T, parts);
+}
+
 /** A sheet box with a slanted lid on a post; the flap towards the street, +z. */
 export function letterbox(T) {
   const lid = new T.BoxGeometry(0.4, 0.02, 0.2).rotateX(0.35).translate(0, 1.2, 0.02);

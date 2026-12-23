@@ -69,11 +69,14 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 - `add()` returns before its random draws where something new stands, so one new wall on a mapped tree reshuffles every later tree in the city, and
   `thing inside another` in `city-sense` goes over its limit far away from the change. Drawing first, as is done for the bike racks, stops that.
 
+**T24 (what stands in the lanes)**: `house in a lane` and `wall or water in a lane` in `city-sense` list every place
+- (1880,1807): the portal of the railway tunnel stands in the southbound motorway, over half its width.
+- (657,-868), (1500,-1432), (439,-662): stubs of wall across lanes that run together. `trenches.js` sets the depth by the distance from the
+  mouth alone, so two sunk roads that already overlap still differ by 0.3 m or more, and each gets its own wall.
+- (184,-712), (244,-583): a street on the ground meets a raised cycle path or tram ramp: a step of 0.8 to 1 m and a railing across the lane.
+- (-3,2392), (-229,242), (-3886,764), (1131,2936), 62 in all: the usual width of a street is more than there is between the houses, which
+  stand up to 2 m inside the lane. A width of its own (`w`) for such a stretch, measured from the walls, would do.
+
 **T15 (shops)**
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
-
-**T17 (bridges and quays)**
-- (-604,112), the timber jetty at Stenpiren: where its pieces meet, handrails end in the air, two posts stand side by side, planks lie at
-  two angles through each other, and edge beams stick up through the deck. A lamp post stands outside the railing, over the water.
-
