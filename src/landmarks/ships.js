@@ -5,7 +5,7 @@
 //
 // Same local frame as the other river models: u points to the bow, v to port, y up from the water.
 
-const GREY = '#8d979c', DARK = '#5d666b', BLACK = '#24282b', CREAM = '#efeae0', RED = '#a8322a', WOOD = '#7d5233', PLANK = '#a08763', STEEL = '#767d80', ANTIFOUL = '#7c2f28', BUFF = '#d2a24a';
+const GREY = '#8d979c', DARK = '#5d666b', BLACK = '#24282b', CREAM = '#efeae0', RED = '#983a32', WOOD = '#7d5233', PLANK = '#a08763', STEEL = '#767d80', ANTIFOUL = '#703832', BUFF = '#d2a24a';
 
 /** Name in the data → builder, and the hull: `deck` height amidships, rise at bow and stern, bulwark, paint. */
 const SHIPS = {

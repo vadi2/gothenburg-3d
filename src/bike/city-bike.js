@@ -130,7 +130,7 @@ function basket(k) {
   const cy = 0.785, h = 0.2, cz = 0.62, stakes = 34, rows = 10;
   // Rounded rectangle, wider at the top. s 0..1 around, y 0..1 up.
   const at = (s, y, out = 0) => {
-    const a = s * TAU, c = Math.cos(a), d = Math.sin(a), e = 0.42, w = 0.152 + 0.028 * y + out, l = 0.102 + 0.022 * y + out;
+    const a = s * TAU, c = Math.cos(a), d = Math.sin(a), e = 0.5, w = 0.152 + 0.028 * y + out, l = 0.102 + 0.022 * y + out;
     return [Math.sign(c) * Math.abs(c) ** e * w, cy + y * h, cz + Math.sign(d) * Math.abs(d) ** e * l];
   };
   // Even spacing along the outline.
@@ -146,10 +146,10 @@ function basket(k) {
   for (let i = 0; i < stakes; i++) k.add('wicker', pipe([at(even[2 * i], 0), at(even[2 * i], 1)], 0.0034, 4, 1), shade);
   for (let r = 0; r < rows; r++) {
     const y = 0.05 + (r / (rows - 1)) * 0.87;
-    k.add('wicker', pipe(even.map((s, i) => at(s, y, i % 2 ? 0 : ((i / 2 + r) % 2 ? 0.0048 : -0.0048))), 0.0068, 3, stakes * 5 / 2, true), shade);
+    k.add('wicker', pipe(even.map((s, i) => at(s, y, i % 2 ? 0 : ((i / 2 + r) % 2 ? 0.0048 : -0.0048))), 0.0066, 6, stakes * 3, true), shade);
   }
-  for (const [y, r] of [[0, 0.007], [1, 0.0095]]) k.add('wicker', pipe(even.map((s, i) => at(s, y, 0.003 * Math.sin(i * 1.9))), r, 5, stakes * 2, true), shade);
-  for (let i = -4; i <= 4; i++) k.add('wicker', slab(0.03, 0.006, 0.215, [i * 0.033, cy + 0.002, cz]), shade);
+  for (const [y, r] of [[0, 0.007], [1, 0.0095]]) k.add('wicker', pipe(even.map((s, i) => at(s, y, 0.003 * Math.sin(i * 1.9))), r, 6, stakes * 4, true), shade);
+  for (let i = -4; i <= 4; i++) k.add('wicker', slab(0.03, 0.006, 0.208 * (1 - ((Math.abs(i) * 0.033 + 0.013) / 0.152) ** 4) ** 0.25, [i * 0.033, cy + 0.002, cz]), shade); // floor, cut to the outline
   for (const s of [1, -1]) {
     k.add('leather', slab(0.02, 0.09, 0.005, [s * 0.07, cy + 0.165, cz - 0.132]), TAN).add('chrome', slab(0.024, 0.014, 0.004, [s * 0.07, cy + 0.15, cz - 0.1355]), STEEL);
     k.add('black', pipe([[s * 0.09, cy - 0.006, cz + 0.08], [s * 0.09, cy - 0.006, cz - 0.09], [s * 0.05, cy - 0.02, cz - 0.16]], 0.0045, 6, 10), BLACK);
