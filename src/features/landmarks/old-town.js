@@ -1,6 +1,6 @@
 // The old town inside the moat: Börsen and the town hall at Gustaf Adolfs torg, Tyska kyrkan, the East India House
-// (city museum) and Kronhuset. Outlines come from the map data. Storey heights, window counts and ornaments are
-// interpretations of the general appearance, not a survey.
+// (city museum) and Kronhuset. Outlines come from the map data. Each function says what follows
+// drawings or photos; the rest is an interpretation of the general appearance, not a survey.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
