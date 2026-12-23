@@ -3,7 +3,28 @@
 import * as THREE from 'three';
 import { weather } from '../bike/materials.js';
 
-/** halfDepth along x, halfLen along z; the street can be on either side, so the pattern is the same for both. docks: how many, spaced `spacing` metres around z = `middle`. */
+const OUT = 0.75, DOWN = 0.52, LIP = 0.05; // the bank reaches this far out and down, from just below the slab's edge
+const RAMP_OUT = 0.32, RAMP_DOWN = 0.22;   // on the street side, up to the asphalt
+
+/**
+ * Slab with its top at y = 0 and the street at +x. Behind it and at its ends a bank of small setts runs down to the ground,
+ * which often lies 20-50 cm lower than the pavement; a short ramp fills the gap to the street.
+ * Where a pavement carries on, all of this is hidden under it.
+ */
+export function slabGeometry(halfDepth, depth, halfLen) {
+  const box = new THREE.BoxGeometry(2 * halfDepth, depth, 2 * halfLen).translate(0, -depth / 2, 0), g = box.toNonIndexed();
+  const top = [[-halfDepth, -halfLen], [-halfDepth, halfLen], [halfDepth, halfLen], [halfDepth, -halfLen]].map(([x, z]) => [x, -LIP, z]);
+  const foot = top.map(([x, , z]) => (x < 0 ? [x - OUT, -LIP - DOWN, z + Math.sign(z) * OUT] : [x + RAMP_OUT, -LIP - RAMP_DOWN, z + Math.sign(z) * OUT]));
+  const sides = [0, 1, 2, 3].flatMap((i) => { const j = (i + 1) % 4; return [top[i], foot[i], foot[j], top[i], foot[j], top[j]]; });
+  const bank = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(sides.flat(), 3));
+  bank.computeVertexNormals();
+  const out = new THREE.BufferGeometry();
+  for (const k of ['position', 'normal']) out.setAttribute(k, new THREE.Float32BufferAttribute([...g.attributes[k].array, ...bank.attributes[k].array], 3));
+  out.parameters = box.parameters; // the dock tester reads the height
+  return out;
+}
+
+/** halfDepth along x, halfLen along z; the street is at +x. docks: how many, spaced `spacing` metres around z = `middle`. */
 export function slabMaterial({ halfDepth, halfLen, docks, spacing, middle = 0 }) {
   const m = new THREE.MeshLambertMaterial({ color: '#8f8d88', name: 'station-slab' });
   const n = (v) => v.toFixed(4);
@@ -57,13 +78,28 @@ export function slabMaterial({ halfDepth, halfLen, docks, spacing, middle = 0 })
           vec2 spot = vec2(at.x - 0.1 - 0.35 * worn, off - 0.09);
           stone *= 1.0 - 0.4 * smoothstep(0.35, 1.0, worn) * (1.0 - smoothstep(0.02, 0.1, length(spot) + 0.05 * (slabNoise(at * 23.0) - 0.5)));
         }
+        // The bank: rows of 10 cm granite setts in sand, more and more overgrown towards the ground.
+        float outX = abs(at.x) - ${n(halfDepth)}, outZ = abs(at.y) - ${n(halfLen)}, away = max(outX, outZ);
+        bool bank = away > 0.0005;
+        if (bank) {
+          vec2 p = vec2(outX > outZ ? at.y : at.x + 40.0, away * ${n(Math.hypot(OUT, DOWN) / OUT)}) / 0.105;
+          p.x += 0.5 * mod(floor(p.y), 2.0) + 0.12 * (slabHash(vec2(floor(p.y), 3.0)) - 0.5);
+          vec2 id = floor(p), f = fract(p);
+          float moss = slabNoise(at * 3.1 + 5.0) * 0.7 + 0.3 * slabNoise(at * 11.0) + 0.55 * away - 0.06;
+          gap = joint(f, vec2(0.105), 0.007 + 0.012 * smoothstep(0.4, 0.9, moss));
+          stone = mix(vec3(0.72, 0.7, 0.69), vec3(1.0, 0.93, 0.89), slabHash(id + 7.0)) * (0.72 + 0.3 * slabHash(id)) * (1.0 + 0.4 * grit);
+          vec2 round = abs(f - 0.5) * 2.0; stone *= 1.0 - 0.3 * pow(max(round.x, round.y), 4.0);
+          stone *= 0.85 + 0.3 * blotch;
+          stone = mix(stone, vec3(0.3, 0.36, 0.17) * (0.7 + 0.6 * slabNoise(at * 60.0)), 0.75 * smoothstep(0.62, 0.95, moss));
+          side = vec2(1.0);
+        }
         // Sand and moss gather in the joints and along the edges.
         vec3 dirt = mix(vec3(0.42, 0.39, 0.33), vec3(0.33, 0.38, 0.2), smoothstep(0.45, 0.75, slabNoise(at * 2.3 + 9.0)));
         stone = mix(stone, dirt, max(0.8 * gap, 0.3 * (1.0 - smoothstep(0.0, 0.5, side.x)) * blotch));
-        float top = smoothstep(0.5, 0.9, vTop);
+        float top = bank ? 1.0 : smoothstep(0.5, 0.9, vTop);
         // The sides are the edge stones, then the concrete bed.
         diffuseColor.rgb *= mix(vec3(0.8, 0.78, 0.76) * (0.75 + 0.4 * blotch), stone, top);
-        puddle = wet * top * (1.0 - gap) * smoothstep(0.6, 0.72, slabNoise(at * 0.9 + 3.0) * 0.75 + blotch * 0.25);
+        puddle = bank ? 0.0 : wet * top * (1.0 - gap) * smoothstep(0.6, 0.72, slabNoise(at * 0.9 + 3.0) * 0.75 + blotch * 0.25);
         diffuseColor.rgb *= 1.0 - wet * (0.36 + 0.2 * puddle);
       }`)
       .replace('#include <opaque_fragment>', /* glsl */`

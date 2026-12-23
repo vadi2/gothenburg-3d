@@ -77,8 +77,11 @@ export function createFloor(ctx, isWalk) {
     /** How far the surface at x,z lies above ctx.heightAt(x, z) = h. */
     above(x, z, h) {
       if (ctx.groundAt && h > ctx.groundAt(x, z) + 0.01) return 0; // on the deck of a bridge
+      const platform = ctx.platformAt?.(x, z); // tram-platforms.js
+      if (platform) return platform;
       px = x; pz = z; street = LAWN_Y;
       ctx.nearestRoad(x, z, 10, covers);
+      street = Math.max(street, ctx.trackBedAt?.(x, z) || 0); // track-beds.js
       const slab = slabAt(x, z) - h;
       return slab > street && slab < 0.6 ? slab : street;
     },

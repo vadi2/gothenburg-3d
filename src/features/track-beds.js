@@ -2,6 +2,7 @@
 // In a street the asphalt is the track bed, so nothing is drawn there. Built after `ready`, a few ms at a time.
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { Strips } from '../core/strips.js';
 import { ROAD_WIDTH } from './roads.js';
 
 const STEP = 3;         // m between the places where the surroundings are looked at
@@ -82,7 +83,7 @@ async function build(ctx) {
     return kind;
   };
 
-  const tiles = new Map(), metres = [0, 0, 0];
+  const tiles = new Map(), metres = [0, 0, 0], laid = new Strips();
   let track = 0;
   for (const s of segments) {
     if (s.t !== 'rail' || s.tu || s.br || ctx.bridges?.owns(s)) continue;
@@ -98,6 +99,9 @@ async function build(ctx) {
       while (j < pts.length - 1 && kinds[j] === kind && straight(pts, i, j + 1, H)) j++;
       metres[kind] += pts[j].d - pts[i].d;
       quad(tiles, pts[i], pts[j], half, lift, kind, H);
+      const [a, b] = [pts[i], pts[j]], side = (q) => [q.x - q.nx * half, H(q.x, q.z) + lift, q.z - q.nz * half];
+      const l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+      laid.add(side(a), side(b), -(b.z - a.z) / l, (b.x - a.x) / l, 2 * half, SHOULDER, lift);
       i = j;
     }
     await rest();
@@ -122,6 +126,8 @@ async function build(ctx) {
   }
   ctx.scene.add(group);
   ctx.stats.trackBeds = { ballastM: Math.round(metres[BALLAST]), grassM: Math.round(metres[GRASS]), settsM: Math.round(metres[SETTS]), triangles: tris };
+  /** For wheels and feet: how far the bed at x,z lies above the ground, or 0. */
+  ctx.trackBedAt = (x, z) => Math.max(0, laid.at(x, z) - H(x, z));
   ctx.mark('trackBedsBuilt');
   done = true;
 }

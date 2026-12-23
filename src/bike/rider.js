@@ -18,6 +18,8 @@ const LAND_BRIDGE = 0.25;                             // extra for bridges over 
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
 
+const RIM = [[0, 0], [0.2, -0.065], [0.3, -0.18]];    // m ahead of the hub, and how much higher the wheel's rim is there
+
 function surface(ctx, x, y, z) {
   let street = -1, path = -1, pavement = false;
   // The filter hook visits every road around; the topmost one that covers this spot counts.
@@ -32,6 +34,9 @@ function surface(ctx, x, y, z) {
     return false;
   });
   if (ctx.bridges?.deckAt(x, z, y)) return street > 0 ? STREET : PATH; // over water: heightAt is the deck itself
+  const platform = ctx.platformAt?.(x, z); // tram-platforms.js
+  if (platform) return platform;
+  path = Math.max(path, ctx.trackBedAt?.(x, z) || -1); // track-beds.js
   if (street > 0) return Math.max(street, path);
   return pavement ? Math.max(PAVEMENT, path) : path > 0 ? path : OPEN;
 }
@@ -127,7 +132,7 @@ export function buildRider(ctx) {
 
   let lights = null;
   const headlamp = toFork(HEADLAMP).toArray();
-  let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, lift = STREET, liftTo = STREET, liftX = Infinity, liftZ = 0, flow = 0;
+  let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, lift = STREET, frontY = STREET, rearY = STREET, frontTo = STREET, rearTo = STREET, liftX = Infinity, liftZ = 0, liftH = 0, flow = 0;
   function pose(dt, player, throttle) {
     const speed = player.speed, ease = (rate) => 1 - Math.exp(-rate * dt);
     stand += ((speed < 0.4 && throttle <= 0 ? 1 : 0) - stand) * ease(7);
@@ -145,9 +150,29 @@ export function buildRider(ctx) {
 
     // Wheels on the surface that is drawn, which lies a little above the height the physics uses.
     const p = player.position;
-    if (p && Math.hypot(p.x - liftX, p.z - liftZ) > 0.15) { liftX = p.x; liftZ = p.z; liftTo = surface(ctx, p.x, p.y, p.z); }
-    lift += (liftTo - lift) * ease(14);
-    lean.position.y = lift;
+    if (p) {
+      const s = Math.sin(player.heading), c = Math.cos(player.heading), jump = Math.hypot(p.x - liftX, p.z - liftZ);
+      // The bike follows the slope of the land already (terrain.js). Each wheel rests on what lies on top of it, and starts to climb a kerb when its rim touches it.
+      if (jump > 0.07 || Math.abs(player.heading - liftH) > 0.1) {
+        liftX = p.x; liftZ = p.z; liftH = player.heading;
+        const way = speed < 0 ? -1 : 1;
+        const floor = (at) => {
+          let y = -Infinity;
+          for (const [ahead, rim] of RIM) {
+            const x = p.x + s * (at + ahead * way), z = p.z + c * (at + ahead * way);
+            y = Math.max(y, surface(ctx, x, p.y, z) + rim);
+          }
+          return y;
+        };
+        frontTo = floor(FRONT[2]); rearTo = floor(REAR[2]);
+        if (jump > 3) { frontY = frontTo; rearY = rearTo; } // landed somewhere else
+      }
+      frontY += (frontTo - frontY) * ease(28); rearY += (rearTo - rearY) * ease(28);
+      const pitch = THREE.MathUtils.clamp((frontY - rearY) / (FRONT[2] - REAR[2]), -0.4, 0.4);
+      lift = rearY - pitch * REAR[2];
+      lean.position.y = lift;
+      lean.rotation.x = -Math.atan(pitch);
+    }
 
     if (!lights && ctx.sky?.night > 0.05) lights = createLights(ctx, g, { front: fork, frontAt: headlamp, rear: lean, rearAt: TAILLAMP });
     lights?.(player.heading + steer, lift);

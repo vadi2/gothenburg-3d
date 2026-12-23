@@ -18,8 +18,9 @@ import waterfrontPark from './landmarks/waterfront-park.js';
 import hillHarbour from './landmarks/hill-harbour.js';
 import canalLundby from './landmarks/canal-lundby.js';
 import torget from './landmarks/torget.js';
+import museumSchool from './landmarks/museum-school.js';
 
-const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...canalLundby, ...torget];
+const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby];
 
 export default {
   name: 'landmarks-buildings',
