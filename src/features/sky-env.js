@@ -9,7 +9,12 @@
 import * as THREE from 'three';
 
 THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps
-  .replace('#if defined( STANDARD ) || defined( LAMBERT )', '#if defined( LAMBERT )');
+  .replace('#if defined( STANDARD ) || defined( LAMBERT )', '#if defined( LAMBERT )') + `
+// Something rough mirrors light from all around. In a street that is mostly the houses, not the open sky, which would turn asphalt blue.
+#if defined( RE_IndirectSpecular ) && defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_PMREM )
+  radiance *= 1.0 - 0.6 * smoothstep( 0.55, 0.95, material.roughness );
+#endif
+`;
 // three lets the hemisphere light shine in reflections as well. With the map it would be the sky a second time.
 THREE.ShaderChunk.lights_fragment_begin += `
 #if defined( RE_IndirectSpecular ) && defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_PMREM )

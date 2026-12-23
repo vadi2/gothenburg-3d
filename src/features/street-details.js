@@ -363,15 +363,21 @@ function quad(out, a, b, c, d, nrm, col, uv) {
 function* createProps(ctx, group, streets, crossings, points) {
   const { THREE } = ctx;
   const lambert = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
-  const glass = clearLens(new THREE.MeshLambertMaterial({ color: '#bcd6dc', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }));
+  const SHELTER = { gone: 1.6, half: [2, 0.8] }; // a shelter is in the way when the camera is nearly under its roof
+  const glass = clearLens(new THREE.MeshLambertMaterial({ color: '#bcd6dc', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }), SHELTER);
   const glow = clearLens(new THREE.MeshBasicMaterial());
   const kinds = [];
   // Painted steel: in Cinematic it shines, and shows the sky.
-  const paint = ctx.quality !== 'cinematic' ? lambert : clearLens(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.3 }));
-  if (paint !== lambert) ctx.sky?.reflect?.(paint);
+  const steel = (size) => {
+    if (ctx.quality !== 'cinematic') return clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }), size);
+    const m = clearLens(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.3 }), size);
+    ctx.sky?.reflect?.(m);
+    return m;
+  };
+  const paint = steel(), shelterPaint = steel(SHELTER), shelterFar = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }), SHELTER);
   /** near: the detailed model, for what stands within FINE; geo is for the rest. */
-  const kind = (geo, mat, items, { shadow = true, near = null } = {}) => {
-    if (near && items.length) { kind(near(THREE), paint, items).from = 0; kinds.at(-1).to = FINE; }
+  const kind = (geo, mat, items, { shadow = true, near = null, nearMat = paint } = {}) => {
+    if (near && items.length) { kind(near(THREE), nearMat, items).from = 0; kinds.at(-1).to = FINE; }
     if (!items.length) return null;
     const mesh = new THREE.InstancedMesh(geo, mat, items.length);
     mesh.castShadow = shadow;
@@ -518,9 +524,9 @@ function* createProps(ctx, group, streets, crossings, points) {
     if (spot) shelters.push(spot);
   }
   kind(stopPoleGeo(THREE), lambert, stops, { near: fine.stopPoleFine });
-  kind(shelterGeo(THREE), lambert, shelters, { near: fine.shelterFine });
+  kind(shelterGeo(THREE), shelterFar, shelters, { near: fine.shelterFine, nearMat: shelterPaint });
   kind(shelterGlassGeo(THREE), glass, shelters, { shadow: false });
-  const lightMat = clearLens(new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
+  const lightMat = clearLens(new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }), SHELTER);
   const light = kind(fine.shelterLight(THREE), lightMat, shelters, { shadow: false });
   if (light) ctx.sky?.onChange((sky) => { lightMat.color.setScalar(sky.night); light.mesh.visible = sky.night > 0.02; });
 

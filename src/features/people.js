@@ -11,6 +11,7 @@
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
 import { createFloor } from './people-floor.js';
 import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
+import { clearLens } from '../core/lens-fade.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
@@ -27,18 +28,19 @@ const WALK = { footway: [1, 0.8], pedestrian: [2.2, 2.2], living_street: [1.2, 2
 const QUIET = new Set(['parking', 'taxi_or_ride_share_service', 'storage_facility', 'home_service', 'automotive_service', 'building_or_construction_service', '']);
 const LIVELY = /restaurant|eatery|cafe|coffee|bar$|store|shopping|station|theat|museum/;
 
-const TOPS = ['#2b2e33', '#26324a', '#26324a', '#4a4f57', '#7d8288', '#b9a888', '#8a7a5c', '#3d5240', '#8c4a2f', '#9c6f38', '#6b2733', '#7fa0b8', '#dcd8cf', '#dcd8cf', '#a33b34', '#4f7a78', '#c4908a', '#93a88f', '#5a4a70', '#2f6782'];
+const TOPS = ['#2b2e33', '#26324a', '#26324a', '#4a4f57', '#7d8288', '#b9a888', '#8a7a5c', '#3d5240', '#7d5040', '#8a7048', '#6b2733', '#8b9dab', '#dcd8cf', '#dcd8cf', '#8a423c', '#5f7674', '#b39690', '#929f8e', '#574e62', '#456173'];
 const COATS = ['#2b2e33', '#26324a', '#a08560', '#b8a27c', '#8d8f8c', '#6b6256', '#3b3f45', '#4c5a48', '#7a3b2e'];
 const JEANS = ['#2b3a55', '#2b3a55', '#3f5678', '#1f2a3d', '#5f7793', '#2b2d33'];
 const LEGS = ['#292a2f', '#292a2f', '#2a2f3b', '#54575c', '#8d7f66', '#3a332d', '#5b5f4a'];
 const SKINS = ['#f0c9ae', '#f0c9ae', '#e6b795', '#e6b795', '#d3a07a', '#a8744f', '#80563c', '#694836'];
 const DARK_HAIRS = ['#4a3323', '#33241b', '#1f1815', '#191615'];
-const HAIRS = ['#d9b777', '#c79f5c', '#a57c48', '#6d4a2f', '#4a3323', '#2a1f1a', '#191615', '#a9a6a0', '#9c4f2a'];
+const HAIRS = ['#d9b777', '#c79f5c', '#a57c48', '#6d4a2f', '#4a3323', '#2a1f1a', '#191615', '#a9a6a0', '#85492e'];
 // Share of the full crowd that is out, by hour of the day.
 const OUT = [[0, 0.22], [3, 0.05], [5, 0.05], [7, 0.45], [9, 0.75], [11, 1], [20, 1], [22, 0.6], [24, 0.22]];
 const POSE_NONE = 0, POSE_PHONE = 1, POSE_TALK = 2, POSE_KNEES = 3, POSE_LOUNGE = 4, POSE_BENCH = 5; // from 3 on: sitting
 const PARKS = new Set(['park', 'garden', 'village_green']);
 const LAWN = 0.9;                    // groups sitting on the grass per 40 m cell of park, at noon
+const CLEAR = 3.7;                   // m in front of the camera that stay free of people (the rider is at 4.9)
 const SPORTY = ['#d9482b', '#e07a3a', '#2f8fc4', '#3fa36b', '#2b2e33', '#e8e6e0', '#c23b78'];
 
 export default {
@@ -260,6 +262,7 @@ export default {
       const road = ctx.nearestRoad(x, z, 7, carRoad);
       return !!road && road.dist < road.seg.width / 2 + 0.3;
     }
+    const byPost = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0) || ctx.postAt?.(x, z, r, -1, 0) || ctx.postAt?.(x, z, r, 0, 1) || ctx.postAt?.(x, z, r, 0, -1);
     /** Room for a chat circle: nothing solid within arm's length either. */
     const cramped = (x, z) => badSpot(x, z) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => solidAt(x + i, z + j));
     const inPlaza = (it, x, z) => pointInRing(x, z, it.rings[0]) && !it.rings.slice(1).some((r) => pointInRing(x, z, r));
@@ -295,7 +298,7 @@ export default {
       if (legs === LEGS_IN.SHORTS) top = rand() < 0.75 ? TOP.TEE : TOP.SWEATER; // dressed for one kind of weather
       if (top === TOP.TEE) flags &= ~F_HAT;
       const tone = (rand() * SKINS.length) | 0, dark = SKINS.length - tone; // dark skin goes with dark hair
-      return { side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
+      return { gone: 0, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
         hips: child ? 0.52 : woman ? between(0.75, 1) : between(0, 0.25), belly: child ? 0.15 : rand() ** 3, style, top, legs,
         shirt: packed(pick(top === TOP.COAT ? COATS : TOPS), 0.2), trousers: packed(pick(legs === LEGS_IN.JEANS ? JEANS : LEGS), 0.2), skin: packed(SKINS[tone], 0.08),
         hair: packed(dark > 4 ? pick(HAIRS) : pick(dark > 3 ? DARK_HAIRS : DARK_HAIRS.slice(2)), 0.2) };
@@ -357,6 +360,18 @@ export default {
         if (!p) return;
         if (standing) addGroup({ mode: 'stand', x: p[0], z: p[1], y: 0.05, members: rand() < 0.3 ? [person(0, 0, 0, POSE_PHONE)] : circle(rand() < 0.6 ? 2 : rand() < 0.7 ? 3 : 4) });
         else { const members = company(); addGroup({ mode: 'roam', it, x: p[0], z: p[1], tx: p[0], tz: p[1], y: 0.05, members, speed: pace(members) }); }
+      } else if (it.kind === 'platform') {
+        const { kerb, w } = it.on, pair = w > 1.7 && rand() < 0.25;
+        for (let t = 0; t < 8; t++) {
+          // Mostly where the front half of the tram stops, a good step back from the kerb.
+          const k = kerb[Math.min(kerb.length - 3, 2 + Math.floor((1 - rand() ** 1.5) * (kerb.length - 4)))], o = pair ? w / 2 + 0.15 : between(0.75, w - 0.3);
+          const x = k.x + k.rx * o, z = k.z + k.rz * o;
+          if (badSpot(x, z) || byPost(x, z, pair ? 0.5 : 0.4) || it.taken.some((q) => Math.hypot(q[0] - x, q[1] - z) < 1.3)) continue;
+          it.taken.push([x, z]);
+          const members = pair ? circle(2) : [person(0, 0, 0, rand() < 0.45 ? POSE_PHONE : POSE_NONE)];
+          addGroup({ mode: 'stand', waiting: true, x, z, y: 0.3, h: Math.atan2(-k.rx, -k.rz) + between(-0.7, 0.7), members });
+          return;
+        }
       } else if (it.kind === 'bench') {
         if (solidAt(it.x, it.z) || solidAt(it.x + Math.sin(it.h) * 0.5, it.z + Math.cos(it.h) * 0.5)) return;
         const two = rand() < 0.4, side = between(0.3, 0.5) * (rand() < 0.5 ? 1 : -1);
@@ -398,15 +413,29 @@ export default {
     const GROUP_SIZE = 1.4;
     function populate(cell) {
       for (const it of cell.items) {
+        if (it.taken) it.taken.length = 0;
         const n = it.pop / (it.kind !== 'path' && it.kind !== 'plaza' ? 1 : GROUP_SIZE);
         for (let k = Math.floor(n + rand()); k > 0; k--) spawnOn(it);
       }
     }
 
     // ---------- Keep the surroundings populated.
+    let onPlatforms = false;
+    /** The tram platforms are laid some seconds after the start. */
+    function addPlatforms() {
+      onPlatforms = true;
+      for (const on of ctx.platforms) {
+        if (on.w < 1.3 || on.kerb.length < 8) continue; // no room to stand back
+        const { x, z } = on.kerb[on.kerb.length >> 1], c = cellAt(x, z), pop = Math.min(8, 2 + density(x, z) * 25);
+        const it = { kind: 'platform', x, z, on, pop, taken: [] };
+        c.items.push(it); c.pop += pop;
+        if (c.active) for (let k = Math.floor(pop + rand()); k > 0; k--) spawnOn(it);
+      }
+    }
     let active = [], since = 1e9; // since: seconds since the last refresh
     const reach = Math.ceil((RADIUS + CELL) / CELL);
     function refresh(fx, fz) {
+      if (!onPlatforms && ctx.platforms) addPlatforms();
       active = active.filter((c) => (c.active = Math.hypot(c.x - fx, c.z - fz) < RADIUS + KEEP));
       const kept = [];
       count = 0;
@@ -679,8 +708,8 @@ export default {
     }
 
     // ---------- Drawing.
-    const painted = dress(new THREE.MeshLambertMaterial({ name: 'people' }), uniforms, true, ctx.quality === 'cinematic');
-    const plain = dress(new THREE.MeshLambertMaterial({ name: 'people-far' }), uniforms, false);
+    const painted = clearLens(dress(new THREE.MeshLambertMaterial({ name: 'people' }), uniforms, true, ctx.quality === 'cinematic'));
+    const plain = clearLens(dress(new THREE.MeshLambertMaterial({ name: 'people-far' }), uniforms, false));
     const depth = new THREE.MeshDepthMaterial();
     depth.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, uniforms);
@@ -724,7 +753,7 @@ export default {
       m[o + 8] = sin * s; m[o + 9] = 0; m[o + 10] = cos * s; m[o + 11] = 0;
       m[o + 12] = x; m[o + 13] = y; m[o + 14] = z; m[o + 15] = 1;
       let a = c.anim.array; a[q] = phase; a[q + 1] = amp; a[q + 2] = pose; a[q + 3] = p.seed;
-      a = c.look.array; a[q] = p.flags + 0.99 * (1 - g.shown); a[q + 1] = p.head; a[q + 2] = g.lx - x; a[q + 3] = g.lz - z;
+      a = c.look.array; a[q] = p.flags + 0.99 * (1 - g.shown * (1 - p.gone)); a[q + 1] = p.head; a[q + 2] = g.lx - x; a[q + 3] = g.lz - z;
       a = c.col.array; a[q] = p.shirt; a[q + 1] = p.trousers; a[q + 2] = p.skin; a[q + 3] = p.hair;
       a = c.body.array; a[q] = p.hips; a[q + 1] = p.belly; a[q + 2] = p.style; a[q + 3] = p.top + 8 * p.legs;
     }
@@ -789,6 +818,8 @@ export default {
       if (frame % 6 === 0) keepApart();
       close.n = near.n = far.n = 0;
       let out = 0;
+      const ride = ctx.mode === 'ride';
+      cam.getWorldDirection(look);
       for (const g of groups) {
         // People dissolve into view and out of it, over about half a second.
         const here = isOut(g);
@@ -809,6 +840,10 @@ export default {
           // Where it gets narrow, companions fall in behind each other.
           const row = Math.min(g.shrink, g.file), side = p.side * row, back = p.back + (1 - row) * (p.side > 0 ? 0.55 : p.back > 0.5 ? 0.75 : -0.55);
           const x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
+          // Nobody stands in a corner of the picture: who gets nearer to the lens than the rider is dissolves, quickly.
+          const ahead = ride && d < 7 ? (x - cp.x) * look.x + (z - cp.z) * look.z : 9;
+          if (ahead < 9 || p.gone) p.gone = Math.max(0, Math.min(1, p.gone + dt * (ahead > -1 && ahead < (p.gone ? CLEAR + 0.4 : CLEAR) ? 6 : -4)));
+          if (p.gone === 1) continue;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
           const ground = c === far && !feet ? gy : ctx.heightAt(x, z, gy);
           if (!feet) p.lift = null;
