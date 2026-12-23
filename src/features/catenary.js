@@ -400,7 +400,7 @@ function* build(ctx) {
   const o = new THREE.Object3D(), geo = supportGeometries(THREE);
   yield;
   // Instances per tile so they can be culled.
-  function* instances(g, items, size, reach, shadow, place) {
+  function* instances(g, items, size, reach, shadow, place, tint) {
     const byTile = new Map();
     for (const it of items) {
       const k = Math.floor(it.x / size) + ',' + Math.floor(it.z / size);
@@ -410,7 +410,7 @@ function* build(ctx) {
     for (const list of byTile.values()) {
       yield;
       const im = new THREE.InstancedMesh(g, mat, list.length);
-      list.forEach((it, i) => { place(it); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+      list.forEach((it, i) => { place(it); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (tint) im.setColorAt(i, tint(it)); });
       im.castShadow = shadow; im.receiveShadow = true;
       im.computeBoundingSphere();
       addTile(im, reach);
@@ -419,8 +419,12 @@ function* build(ctx) {
   const along = (a) => { o.position.set(a.x, a.y, a.z); o.rotation.set(0, Math.atan2(a.nx, a.nz), 0); };
   // Only the bare pole casts a shadow and is seen from afar; the trim is for looking at from the street.
   const stand = (m) => o.position.set(m.x, footH(m.x, m.z), m.z);
-  yield* instances(geo.pole, masts, TILE / 2, 900, true, stand);
-  yield* instances(geo.trim, masts, TILE / 4, 90, false, stand);
+  // Järntorget has thick, pale grey poles (docs/reference/street-furniture-and-lamps.md); the rest of the city dark ones.
+  const pale = ({ x, z }) => Math.hypot(x + 850, z - 880) < 110, PALE = new THREE.Color(2.1, 1.95, 2), AS_IS = new THREE.Color(1, 1, 1);
+  const standThick = (m) => { stand(m); const w = pale(m) ? 1.15 : 1; o.scale.set(w, 1, w); }, tint = (m) => (pale(m) ? PALE : AS_IS);
+  yield* instances(geo.pole, masts, TILE / 2, 900, true, standThick, tint);
+  yield* instances(geo.trim, masts, TILE / 4, 90, false, standThick, tint);
+  o.scale.set(1, 1, 1);
   ctx.posts.push({ kind: 'mast', items: masts, parts: [[0, 0, 0, 0, 0.2]] }); // solid for the bike
   yield* instances(geo.arm, arms, TILE / 2, 500, false, (a) => { along(a); o.scale.set(1, 1, a.len); });
   o.scale.set(1, 1, 1);
