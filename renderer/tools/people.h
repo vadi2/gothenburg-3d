@@ -24,10 +24,11 @@ struct People {
   bool open(const std::string& dir) { std::ifstream f(dir + "/people.json"); if (!f) return false; f >> j; std::ifstream b(dir + "/people.bin", std::ios::binary); bin.assign(std::istreambuf_iterator<char>(b), {}); return !bin.empty(); }
   int count() const { return int(j.size()); }
   bool holds(int p) const { return j[size_t(p)]["umbrella"].get<int>() != 0; }
-  Geo pose(int who, int which, Mats& M) const {
-    const auto& p = j[size_t(who)]; const auto& s = p["poses"][size_t(which)]; auto fl = [&](const nlohmann::json& o) { return reinterpret_cast<const float*>(&bin[o.get<size_t>()]); };
+  /// `indoor`: without coat, hat and gloves; which = 0, 1 stand and talk, 2 sits.
+  Geo pose(int who, int which, Mats& M, bool indoor = false) const {
+    const auto& p = indoor ? j[size_t(who)]["indoor"] : j[size_t(who)]; const auto& s = p["poses"][size_t(which)]; auto fl = [&](const nlohmann::json& o) { return reinterpret_cast<const float*>(&bin[o.get<size_t>()]); };
     const float *P = fl(s["position"]), *N = fl(s["normal"]), *U = fl(p["uv"]); const uint32_t* I = reinterpret_cast<const uint32_t*>(&bin[p["index"].get<size_t>()]); const uint8_t* K = &bin[p["parts"].get<size_t>()];
-    std::string code = p["code"]; int cell = who % 2; std::string head = "heads_" + std::to_string(who / 2); const uint32_t F = F_UV | F_TANGENT;
+    std::string code = j[size_t(who)]["code"]; int cell = who % 2; std::string head = "heads_" + std::to_string(who / 2); const uint32_t F = F_UV | F_TANGENT;
     // Winter clothes (winter.mjs): coat, scarf, hat. Dark wool or a shiny padded jacket, and something brighter around the neck.
     struct Dye { V3 coat; bool shiny; V3 knit, hat; }; static const Dye dyes[] = {
       {{.05f, .05f, .05f}, false, {.42f, .36f, .27f}, {.42f, .36f, .27f}}, {{.30f, .20f, .11f}, false, {.05f, .05f, .06f}, {.1f, .1f, .1f}}, {{.11f, .11f, .12f}, false, {.3f, .3f, .3f}, {.35f, .05f, .05f}},

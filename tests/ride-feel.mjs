@@ -188,6 +188,35 @@ try {
       for (const { xz } of drives) for (const i of [0, xz.length - 2]) if (ctx.blockedAt(xz[i], xz[i + 1])?.kind === 'building') walled++;
       return [walled, drives.size];
     });
+    // Along every ramp, stair and bridge on land, both ways and also off the middle: nothing below may open a hole in the floor
+    // (which shuts the way, as a drop does). Over the side of a high one it stays shut.
+    below.holes = await street.evaluate(() => {
+      const { ctx, player: p } = window.__game, R = 0.45, BIKE = [0, 0.6, -0.6, 1.2, -1.2], shut = new Set(), res = { rides: 0, shut: 0, edges: 0, open: 0 };
+      for (const d of ctx.bridges.list) if (d.land && !d.rail) for (const pts of [d.pts, [...d.pts].reverse()]) for (const off of [0, 0.6, -0.6]) {
+        let y = pts[0].y, stopped = false;
+        res.rides++;
+        for (let i = 0; i < pts.length - 1 && !stopped; i++) {
+          const a = pts[i], b = pts[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(l / 0.3)), h = Math.atan2(b.x - a.x, b.z - a.z);
+          for (let k = 0; k < n && !stopped; k++) {
+            const t = k / n, o = (a.nx + (b.nx - a.nx) * t) * off, q = (a.nz + (b.nz - a.nz) * t) * off, x = a.x + (b.x - a.x) * t + o, z = a.z + (b.z - a.z) * t + q;
+            y = ctx.heightAt(x, z, y);
+            if (Math.abs(y - a.y - (b.y - a.y) * t) > 0.8) { stopped = true; break; } // over on another ramp
+            p.position.set(x, y, z);
+            stopped = BIKE.some((e) => ctx.blockedAt(x + Math.sin(h + e) * R, z + Math.cos(h + e) * R)?.kind === 'water');
+            if (stopped) { res.shut++; shut.add(`${Math.round(x)},${Math.round(z)}`); }
+          }
+          if (off || l < 0.1 || !a.piece || a.y - ctx.groundAt(a.x, a.z) < 3) continue;
+          for (const side of [-1, 1]) {
+            const w = (side > 0 ? a.piece.l : a.piece.r) - 0.4, x = a.x + a.nx * side * (w + 1.5), z = a.z + a.nz * side * (w + 1.5);
+            p.position.set(a.x + a.nx * side * w, a.y, a.z + a.nz * side * w);
+            if (Math.abs(p.position.x - x) > 3 || Math.abs(ctx.heightAt(x, z, a.y) - a.y) < 1.5 || a.y - ctx.heightAt(p.position.x, p.position.z, a.y) > 0.5) continue;
+            res.edges++;
+            if (!ctx.blockedAt(x, z)) res.open++;
+          }
+        }
+      }
+      return { ...res, at: [...shut].slice(0, 8).join(' ') };
+    });
     // Footbridges end on the ground or at another deck of about their height, not in the air above the street they lead to.
     // The ten left are mostly gangways for the ferries and walkways between buildings.
     below.loose = await street.evaluate(() => {
@@ -519,6 +548,8 @@ try {
     check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20°`);
     check('road bridges pass over the rails below', below.over.every((y) => y > 5.5), `${below.over.join(', ')} m up`);
     check('drives end in front of the house, not in its wall', below.walled[1] > 1000 && below.walled[0] === 0, `${below.walled[0]} of ${below.walled[1]} drives end in a wall`);
+    check('no holes in ramps and bridges, and no way off over their edge', below.holes.rides > 5000 && below.holes.shut === 0 && below.holes.edges > 1000 && below.holes.open === 0,
+      `${below.holes.shut} of ${below.holes.rides} rides shut ${below.holes.at}, ${below.holes.open} of ${below.holes.edges} edges open`);
     check('footbridges do not end in the air', below.loose.length <= 10, `${below.loose.length}: ${below.loose.join(' ')}`);
     check('ramps and stairs lead up to Hisingsbron, a footbridge and Sankt Sigfridsgatan, and down again', below.ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
     check('Älvsborgsbron carries you high over the river', below.high.every((r) => r.metres > r.of - 10 && r.top > 40 && r.steep < 0.15), JSON.stringify(below.high));

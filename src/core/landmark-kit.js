@@ -51,8 +51,9 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   ctx.scene.add(group);
 
   const { buildings } = await ctx.load('buildings');
-  /** Remove the data building under (x, z); its true outline stays as our collider unless it is not `solid`. `reach` = distance to its first corner. */
-  const replace = (x, z, { solid = true, reach = 80 } = {}) => {
+  /** Remove the data building under (x, z); its true outline stays as our collider unless it is not `solid`. `reach` = distance to its first corner.
+   * With `keep` (its height, dm) it stays in the list, for passages, shops and collisions, and only is not extruded. */
+  const replace = (x, z, { solid = true, reach = 80, keep = 0 } = {}) => {
     let i = Infinity; // the first in the list, should several overlap
     for (const b of byCorner(buildings).near(x, z, reach)) {
       const p = b.r[0];
@@ -61,6 +62,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
       if (at >= 0) i = Math.min(i, at); // -1: replaced before
     }
     if (i === Infinity) { console.warn(`[${featureName}] no building at ${x},${z}`); return null; }
+    if (keep) { Object.assign(buildings[i], { modelled: 1, h: keep }); return flatToXZArray(buildings[i].r[0]); }
     const b = buildings[i], last = buildings.pop(); // houses take their colour from their place in the list, so keep the rest in order
     if (last !== b) buildings[i] = last;
     const ring = flatToXZArray(b.r[0]);
@@ -295,6 +297,10 @@ vec3 drawn(vec3 c) {
   }
   if (k == 3) return c * (1.0 - 0.34 * sLine(p.y, 0.36, 0.08, px.y) - 0.2 * sLine(p.x, 0.24, 0.05, px.x));
   if (k == 4) return sBlocks(c, p, vec2(0.36, 0.3), 0.03, 0.3, c * 0.5, px);
+  if (k == 5 && vPane > 0.5) { // ribbed sheet, one rib each 0.3 m: bright crests, dark troughs, streaks of dirt; from afar only the average
+    float u = abs(fract(p.x / 0.3) - 0.5) * 2.0, far = smoothstep(0.16, 0.5, px.x / 0.3);
+    return c * mix(mix(1.1, 0.62, smoothstep(0.52, 0.76, u)), 0.93, far) * (0.93 + 0.14 * sNoise(vec2(p.x * 1.9, p.y * 0.16) + 9.0));
+  }
   if (k == 5) return c * (1.0 - 0.3 * sLine(p.x, 0.62, 0.06, px.x)) * (0.9 + 0.2 * sNoise(vec2(p.x * 2.2, p.y * 0.3) + 9.0));
   if (k == 6) { // lime plaster: coats of slightly different age, chalky where the sun has bleached it, and a fine grain
     float coat = 0.6 * sNoise(p * vec2(0.3, 0.42) + 60.0) + 0.4 * sNoise(p * 1.4 + 5.0);

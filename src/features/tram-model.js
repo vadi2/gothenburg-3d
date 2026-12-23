@@ -12,7 +12,7 @@ import { rng } from '../core/geo.js';
 
 const NEW_PAINT = { WHITE: '#e6dfcd', BLUE: '#4aa0de', ROOF: '#e6dfcd' }, OLD_PAINT = { WHITE: '#ddd8c6', BLUE: '#66abd8', ROOF: '#858b8b' };
 const GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
-const INSIDE = '#d8cfb4', WINDSCREEN = '#1b242d', LAMP = '#fffbe6', TAIL = '#d42a20', YELLOW = '#e3b32c', AMBER = '#c8691a', TAIL_GLASS = '#8e1f1a';
+const INSIDE = '#d8cfb4', WINDSCREEN = '#1b242d', LAMP = '#fffbe6', TAIL = '#d42a20', YELLOW = '#e3b32c', AMBER = '#c8691a', TAIL_GLASS = '#8e1f1a', STRIPE = '#c62a22';
 const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#38577d', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', FOLD = '#6a6d6c', FOLD2 = '#4a4d4d', BUTTON = '#a3211b', CAB_GLASS = '#1c252e', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#4a4643', WEB = '#332c29', SPRING = '#4c5054';
 const FLOOR_Y = 0.75, CEILING_Y = 2.72, SILL_Y = 1.5, HEAD_Y = 2.455;
 const CAB_DOORS = [-2.6, 1.4], MID_DOORS = [-2.4, 2.4];
@@ -20,7 +20,10 @@ const CAB_Z = 3.5; // the driver's cab begins here
 const NOSE_CURVE = 0.3, ROUND = 8; // how far the corners of the nose lie back (m), and the strips that make the curve
 const NOSE_LEAN = -0.2; // the lamps tip up with the front they sit in
 const EDGE_Y = 1.42; // where the blue ends on the older type
-export const OLD_SIGN = { y: 3.215, z: 4.52, lean: -0.12 }, OLD_LAMPS = { x: 0.84, y: 0.93, z: 4.8 }; // for the signs and halos in trams.js
+const FOLD_X = 0.75, FOLD_BACK = 0.3, OLD_FACE = 4.83; // older type: a flat middle this far out, corners slanting back to the sides, and z of the front
+/** For the signs, numbers and halos in trams.js, all after `taper`: `lamps` in front, `tails` behind, `corner(x)` = how far the slanted corner lies back. */
+export const OLD_SIGN = { y: 2.84, z: 4.713 }, OLD_LAMPS = { x: 0.21, y: 0.98, z: 4.9 }, OLD_TAILS = { x: 0.47, y: 0.92, z: 4.9 };
+export const oldFace = (x) => OLD_FACE + 0.006 - FOLD_BACK * Math.max(0, Math.abs(x) - 0.876 * FOLD_X) / (0.876 * (1.32 - FOLD_X));
 const SEAT_UP = 0.44, SEAT_X = [0.99, 0.52], ROW = 0.82;
 
 /** All geometry of one type (the inside comes with the modern one and fits both), as { body, detail, glass, interior: [front, middle, rear], spots: [[{x, z, yaw, stand}]], floor }. */
@@ -43,7 +46,7 @@ export function tramModel(THREE, old = false) {
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i);
       p.setX(i, x * (1 - 0.13 * Math.max(0, z - CAB_Z) / 1.4));
-      p.setZ(i, z - (old ? 0.36 * Math.abs(x / 1.3) ** 3 : NOSE_CURVE * (x / 1.3) ** 2) * Math.max(0, Math.min(1, (z - 3.9) / 0.9)));
+      p.setZ(i, z - (old ? FOLD_BACK * Math.max(0, Math.abs(x) - FOLD_X) / (1.32 - FOLD_X) : NOSE_CURVE * (x / 1.3) ** 2) * Math.max(0, Math.min(1, (z - 3.9) / 0.9)));
     }
     if (p.count > 36) return toCreasedNormals(g, 0.45); // round parts; boxes stay flat
     g.computeVertexNormals();
@@ -177,7 +180,9 @@ export function tramModel(THREE, old = false) {
   /** Round parts of the lamps, facing forwards: a flat disc, and a lens that bulges. */
   const disc = (radius, depth, x, y, z, color) => paint(new THREE.CylinderGeometry(radius, radius, depth, 14).rotateX(Math.PI / 2).translate(x, y, z), color);
   const lens = (radius, x, y, z, color) => paint(new THREE.SphereGeometry(radius, 14, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.3, 1).rotateX(Math.PI / 2).translate(x, y, z), color);
-  const screen = (color) => old ? slab([[4.79, 1.52], [4.82, 1.52], [4.632, 2.46], [4.602, 2.46]], 2.2, color, 12) : slab([[4.72, 1.45], [4.81, 1.45], [4.2, 2.92], [4.08, 2.92]], 2.3, color, ROUND);
+  /** Older type: a profile drawn across the flat middle of the nose and its two slanted corners. */
+  const facets = (p, w, color) => [slab(p, 2 * FOLD_X, color), ...[-1, 1].map((s) => slab(p, w / 2 - FOLD_X, color).translate(s * (w / 2 + FOLD_X) / 2, 0, 0))];
+  const screen = (color) => old ? mergeGeometries(facets([[4.79, 1.5], [4.82, 1.5], [4.632, 2.46], [4.602, 2.46]], 2.4, color)) : slab([[4.72, 1.45], [4.81, 1.45], [4.2, 2.92], [4.08, 2.92]], 2.3, color, ROUND);
 
   /** Roof with sloping shoulders over the side profile's z range; `front` leans back as well. */
   const roof = (z0, z1, front = 0) => [
@@ -265,46 +270,63 @@ export function tramModel(THREE, old = false) {
       paint(new THREE.BoxGeometry(0.014, 0.8, 0.014).rotateZ(0.5).rotateX(-0.39).translate(0.18, 1.8, 4.712), RUBBER),
     ]) : []),
   ].map(taper);
-  /** Older type: an upright front with well rounded corners, two windscreens side by side and round lamps set low. */
+  /** Older type: an upright nose of three flat faces with a pane in each, a deep bumper, and a box for the sign above. */
   const oldNose = (lamp) => {
-    const FRONT = [[4.74, 0.3], [4.8, 0.45], [4.83, 0.7], [4.84, 1.0], [4.835, EDGE_Y], [4.82, 1.52]], at = (y) => { // z of the front at height y
-      const i = Math.max(1, FRONT.findIndex((q) => q[1] >= y)), [a, b] = [FRONT[i - 1], FRONT[i]];
-      return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]);
+    const front = lamp === LAMP, pane = (y) => 4.82 - 0.2 * (y - 1.52);
+    const plate = (x0, x1, y0, y1, z, color) => box(x1 - x0, y1 - y0, 0.02, (x0 + x1) / 2, (y0 + y1) / 2, z - 0.01, color);
+    const post = (x, w) => slab([[pane(1.5) - 0.05, 1.5], [pane(1.5) + 0.006, 1.5], [pane(2.48) + 0.006, 2.48], [pane(2.48) - 0.05, 2.48]], w, WHITE, 2).translate(x, 0, 0);
+    /** Rubber round a pane with round corners, and the white body that fills those corners. */
+    const rim = (x0, x1, y0, y1, r, t) => {
+      const path = (inset, sharp) => [[x1, y1, 0], [x0, y1, 1], [x0, y0, 2], [x1, y0, 3]].flatMap(([x, y, q]) => Array.from({ length: 6 }, (_, i) => {
+        if (sharp) return [x, y];
+        const a = (q + i / 5) * Math.PI / 2, sx = x === x1 ? -1 : 1, sy = y === y1 ? -1 : 1;
+        return [x + sx * r + Math.cos(a) * (r - inset), y + sy * r + Math.sin(a) * (r - inset)];
+      }));
+      const ribbon = (outer, inner, out, color) => {
+        const v = [], put = ([x, y]) => v.push(x, y, pane(y) + out);
+        for (let i = 0; i < outer.length; i++) { const j = (i + 1) % outer.length; put(outer[i]); put(outer[j]); put(inner[i]); put(outer[j]); put(inner[j]); put(inner[i]); }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(v), 3));
+        g.computeVertexNormals();
+        return paint(g, color);
+      };
+      return [ribbon(path(0), path(t), 0.014, RUBBER), ribbon(path(0, true), path(t / 2), 0.01, WHITE)];
     };
-    const N = 12, band = (y0, y1, w, color, out) => slab([[4.5, y0], [at(y0) + out, y0], [at(y1) + out, y1], [4.5, y1]], w, color, N);
-    const pane = (y) => 4.82 - 0.2 * (y - 1.52), strip = (y0, y1, w, color, out, back = 0.05) => slab([[pane(y0) - back, y0], [pane(y0) + out, y0], [pane(y1) + out, y1], [pane(y1) - back, y1]], w, color, w > 0.5 ? N / 2 : 1);
-    const front = lamp === LAMP;
     return [
-      slab([[CAB_Z, 0.3], ...FRONT.slice(0, 3), [4.832, FLOOR_Y], [CAB_Z, FLOOR_Y]], 2.64, BLUE, N), slab([[4.4, FLOOR_Y], [4.832, FLOOR_Y], ...FRONT.slice(3, 5), [4.4, EDGE_Y]], 2.64, BLUE, N),
-      slab([[4.4, EDGE_Y], ...FRONT.slice(4), [4.4, 1.52]], 2.64, WHITE, N), ...roof(CAB_Z, 4.5, 1),
-      strip(2.46, 2.74, 2.632, WHITE, 0.006, 0.3), // above the windscreens
+      ...facets([[CAB_Z, 0.7], [OLD_FACE + 0.01, 0.7], [OLD_FACE, 0.8], [OLD_FACE, EDGE_Y], [CAB_Z, EDGE_Y]], 2.64, BLUE),
+      ...facets([[4.4, EDGE_Y], [OLD_FACE, EDGE_Y], [4.82, 1.52], [4.4, 1.52]], 2.64, WHITE),
+      // Above the panes the whole front comes forward again as a box for the sign.
+      ...facets([[CAB_Z, 2.44], [pane(2.44) + 0.006, 2.44], [pane(2.56), 2.56], [4.7, 2.6], [4.7, 3.06], [4.64, 3.14], [3.9, 3.1], [CAB_Z, 3.0]], 2.6, WHITE),
+      // The bumper bulges out and is split beside the middle.
+      ...facets([[CAB_Z, 0.28], [4.85, 0.28], [4.92, 0.35], [4.945, 0.46], [4.93, 0.62], [4.9, 0.71], [CAB_Z, 0.71]], 2.69, BLUE),
+      ...fine([...facets([[4.7, 0.71], [4.87, 0.71], [4.87, 0.722], [4.7, 0.722]], 2.66, DARK), plate(-FOLD_X - 0.006, -FOLD_X + 0.006, 0.34, 0.7, 4.95, DARK),
+        slab([[4.7, 0.765], [4.865, 0.765], [4.85, 0.785], [4.7, 0.785]], 1.4, BLUE)]),
+      post(0.75, 0.12), post(-0.75, 0.12), post(1.24, 0.14), post(-1.24, 0.14),
+      ...rim(-0.7, 0.7, 1.5, 2.46, 0.11, 0.035), ...rim(0.8, 1.19, 1.5, 2.46, 0.1, 0.035), ...rim(-1.19, -0.8, 1.5, 2.46, 0.1, 0.035),
+      screen(WINDSCREEN),
       ...[-1, 1].flatMap((s) => [
         slab([[3.5, FLOOR_Y], [4.5, FLOOR_Y], [4.5, EDGE_Y], [3.5, EDGE_Y]], 0.15, BLUE).translate(s * 1.245, 0, 0),
         slab([[3.5, EDGE_Y], [4.82, EDGE_Y], [4.82, 1.52], [4.57, 2.76], [3.5, 2.76]], 0.15, WHITE).translate(s * 1.24, 0, 0),
         slab([[3.24, 1.3], [4.7, 1.3], [4.68, 1.52], [4.5, 2.74], [3.24, 2.74]], 0.02, DARK).translate(s * 1.135, 0, 0),
         slab([[3.72, 1.58], [4.4, 1.58], [4.46, 1.64], [4.34, 2.32], [4.27, 2.38], [3.72, 2.38], [3.66, 2.32], [3.66, 1.64]], 0.15, CAB_GLASS).translate(s * 1.247, 0, 0), // side window of the cab
-        strip(1.5, 2.48, 0.256, WHITE, 0.006).translate(s * 1.188, 0, 0), // corner posts
-        // Rubber round each windscreen, a wiper on each, and a lamp in a blue cup.
-        ...[0.075, 1.04].map((x) => strip(1.52, 2.46, 0.04, RUBBER, 0.012).translate(s * x, 0, 0)),
-        ...[1.52, 2.42].map((y) => strip(y, y + 0.04, 0.98, RUBBER, 0.012).translate(s * 0.558, 0, 0)),
-        disc(0.15, 0.1, s * OLD_LAMPS.x, OLD_LAMPS.y, at(OLD_LAMPS.y), BLUE), ...fine([disc(0.118, 0.106, s * OLD_LAMPS.x, OLD_LAMPS.y, at(OLD_LAMPS.y), STEEL)]),
-        lens(0.1, s * OLD_LAMPS.x, OLD_LAMPS.y, at(OLD_LAMPS.y) + 0.05, lamp),
-        ...(front ? fine([paint(new THREE.BoxGeometry(0.018, 0.6, 0.02).rotateZ(-0.5 * s).rotateX(-0.2).translate(s * 0.42, 1.8, 4.8), RUBBER)]) : [box(0.09, 0.26, 0.04, s * 1.06, 1.24, at(1.24), TAIL)]),
-        ...fine([disc(0.05, 0.05, s * 0.6, OLD_LAMPS.y, at(OLD_LAMPS.y), STEEL), lens(0.042, s * 0.6, OLD_LAMPS.y, at(OLD_LAMPS.y) + 0.025, AMBER), box(0.03, 0.05, 0.12, s * 1.322, 1.16, 3.72, AMBER)]),
+        ...fine([box(0.03, 0.05, 0.12, s * 1.322, 1.16, 3.72, AMBER)]),
+        // In front two lamps close together under a ledge; behind, upright red plates with a white and a red lamp each.
+        ...(front ? [
+          ...fine([disc(0.125, 0.06, s * 0.24, OLD_LAMPS.y, OLD_FACE, RUBBER), disc(0.108, 0.07, s * 0.24, OLD_LAMPS.y, OLD_FACE, SHELL)]), lens(0.095, s * 0.24, OLD_LAMPS.y, OLD_FACE + 0.035, lamp),
+          ...fine([paint(new THREE.BoxGeometry(0.018, 0.62, 0.02).rotateZ(0.45).rotateX(-0.2).translate(s * 0.34, 1.8, 4.8), RUBBER)]),
+        ] : [
+          ...fine([box(0.07, 0.1, 0.05, s * 1.2, 2.76, 4.71, AMBER)]), plate(s * 0.54 - 0.1, s * 0.54 + 0.1, 0.79, 1.21, OLD_FACE + 0.012, TAIL_GLASS),
+          ...[1.1, OLD_TAILS.y - 0.02].map((y, i) => lens(0.07, s * 0.54, y, OLD_FACE + 0.015, i ? lamp : SHELL)), ...fine([1.1, 0.9].map((y) => disc(0.082, 0.04, s * 0.54, y, OLD_FACE, STEEL))),
+        ]),
       ]),
-      strip(1.5, 2.48, 0.11, WHITE, 0.014), // post between the windscreens
-      screen(WINDSCREEN),
-      // The driver's mirror on the door side, hung from an arm above the window.
-      ...(front ? [box(0.21, 0.42, 0.1, -1.56, 2.2, 4.62, RUBBER), box(0.17, 0.36, 0.012, -1.56, 2.2, 4.566, STEEL),
-        ...fine([tube([-1.2, 2.62, 4.5], [-1.56, 2.66, 4.62], 0.022), tube([-1.56, 2.67, 4.62], [-1.56, 2.4, 4.62], 0.022)])] : []),
-      ...(front ? [disc(0.13, 0.05, 0, 1.17, at(1.17), STEEL), lens(0.105, 0, 1.17, at(1.17) + 0.025, LAMP)] : []),
-      ...fine([[0.52, 0.55], [0.6, 0.63], [0.68, 0.71]].map(([a, b]) => band(a, b, 2.65, BLUE, 0.02))), // three ribs at the height of a bumper
-      ...fine([band(EDGE_Y - 0.008, EDGE_Y + 0.008, 2.645, RUBBER, 0.004)]),
-      box(0.36, 0.2, 0.2, 0, 0.42, 4.76, DARK), box(0.3, 0.16, 0.06, 0, 0.42, 4.88, YELLOW), // cover of the coupler
-      // The number box grows out of the roof, with a lamp on top.
-      slab([[3.6, 3.1], [4.46, 2.96], [4.49, 3.06], [4.455, 3.36], [4.4, 3.42], [4.2, 3.44], [3.6, 3.24]], 1.8, WHITE, 6),
-      slab([[4.3, 3.08], [4.5, 3.08], [4.468, 3.35], [4.3, 3.35]], 1.56, PANEL, 6),
-      ...fine([paint(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 10).translate(0, 3.46, 4.24), AMBER)]),
+      ...(front ? [
+        slab([[4.7, 1.12], [4.86, 1.12], [4.84, 1.16], [4.7, 1.16]], 1.1, BLUE), slab([[4.6, 2.55], [4.86, 2.54], [4.86, 2.555], [4.6, 2.59]], 1.5, WHITE), // ledge over the lamps, sun visor
+        plate(-0.71, 0.71, 2.66, 3.02, 4.708, PANEL),
+        // The driver's mirror on the door side, hung from an arm above the window.
+        box(0.21, 0.42, 0.1, -1.52, 2.2, 4.8, RUBBER), box(0.17, 0.36, 0.012, -1.52, 2.2, 4.746, STEEL),
+        ...fine([tube([-1.25, 2.62, 4.62], [-1.52, 2.66, 4.8], 0.022), tube([-1.52, 2.67, 4.8], [-1.52, 2.4, 4.8], 0.022)]),
+      ] : [plate(-0.29, 0.29, 2.67, 2.985, 4.708, PANEL), ...facets([[4.6, 2.99], [4.704, 2.99], [4.704, 3.062], [4.6, 3.062]], 2.606, STRIPE)]),
+      ...fine(facets([[4.7, EDGE_Y - 0.008], [OLD_FACE + 0.004, EDGE_Y - 0.008], [OLD_FACE + 0.004, EDGE_Y + 0.008], [4.7, EDGE_Y + 0.008]], 2.645, RUBBER)),
     ].map(taper);
   };
   const bellows = (z) => Array.from({ length: 11 }, (_, i) => box(i % 2 ? 2.34 : 2.46, i % 2 ? 2.68 : i % 10 ? 2.8 : 2.58, 0.05, 0, 1.76, z - 0.25 + i * 0.05, i % 2 ? FOLD2 : FOLD));
