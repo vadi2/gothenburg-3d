@@ -71,9 +71,20 @@ export default {
     const solid = (ring, b) => ctx.addCollider(new Float64Array(ring.flatMap(([e, n]) => [e, -n])), 'building', b);
     ctx.stats.landmarksRiver = 0;
     ctx.stats.landmarksRiverTriangles = 0;
+    // One pass over the city for the few buildings that can hold one of the points looked up below.
+    const wanted = models.flatMap((m) => [[m.e * 10, m.n * 10], ...(m.extra || []).map(([e, n]) => [e * 10, n * 10])]);
+    const near = buildings.filter(({ r: [r] }) => {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let i = 0; i < r.length; i += 2) {
+        const x = r[i], y = r[i + 1];
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      for (const p of wanted) if (p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1) return true;
+      return false;
+    });
     for (const m of models) {
       // Take the extruded footprint under the model's centre out of the layer (data is in decimetres, east/north).
-      const take = (e, n) => { const i = buildings.findIndex((q) => pointInRing(e * 10, n * 10, q.r[0])); return i < 0 ? null : buildings.splice(i, 1)[0]; };
+      const take = (e, n) => { const i = near.findIndex((q) => pointInRing(e * 10, n * 10, q.r[0])); if (i < 0) return null; const [q] = near.splice(i, 1); buildings.splice(buildings.indexOf(q), 1); return q; };
       const b = take(m.e, m.n);
       const extra = (m.extra || []).map((p) => take(...p)).filter(Boolean).map((q) => ({ ring: ccw(toPoints(q.r[0])), h: q.h / 10 }));
       const ring = b ? ccw(toPoints(b.r[0])) : null;
@@ -993,8 +1004,10 @@ function clip(p, fn) {
 
 /** Collects coloured triangles, flat-shaded unless given normals. Points are [u, v, y]; faces wind counter-clockwise seen from outside. */
 function sculptor(THREE) {
-  const pos = [], col = [], nor = [], gla = [], ropes = [], cache = new Map(), finishes = new Map();
+  const ropes = [], cache = new Map(), finishes = new Map();
+  let pos = new Float32Array(9 * 512), nor = new Float32Array(9 * 512), col = new Float32Array(9 * 512), gla = new Float32Array(6 * 512), corners = 0;
   let oe = 0, on = 0, cos = 1, sin = 0;
+  const grown = (a) => { const b = new Float32Array(a.length * 4); b.set(a); return b; };
   const put = (arr, [u, v, y]) => arr.push(oe + u * cos - v * sin, y, -(on + u * sin + v * cos));
   const color = (c) => { let k = cache.get(c); if (!k) cache.set(c, (k = new THREE.Color(c.hex ?? c))); return k; };
   const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -1008,22 +1021,35 @@ function sculptor(THREE) {
     offset,
     /** These colours are paint (or enamel, varnish) of the given roughness, or bare metal, instead of matte. */
     finish(colors, roughness, bare = false) { for (const c of colors) finishes.set(c, -roughness - (bare ? 1 : 0)); },
-    get empty() { return !pos.length; },
+    get empty() { return !corners; },
     /** Frame on a wall from a to b of a counter-clockwise ring: origin at its middle, u along it, v into the building. */
     along(a, b) { s.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0])); },
     at(e, n, angle) { oe = e; on = n; cos = Math.cos(angle); sin = Math.sin(angle); },
     /** `n`: optional normals [na, nb, nc] for smooth shading. */
     tri(a, b, c, k, both, n) {
-      const q = color(k), flat = n ? null : unit(face(a, b, c));
+      const q = color(k), glazed = !!k.g;
+      let g = 0, lit = 0; // plain numbers, no small arrays: this runs for every triangle of every model
       // Glass varies a little from pane to pane, as real glazing does.
-      const g = k.g ? k.g * (0.8 + 0.2 * Math.abs(Math.sin(panes * 12.9898))) : finishes.get(k) ?? 0;
-      const chance = Math.abs(Math.sin(panes * 78.233) * 43758.5453) % 1, lit = k.glow ?? (k.lit > 1 ? k.lit : k.g && chance < k.lit ? 0.45 + 0.55 * (chance / k.lit) : 0); // `glow`: the same steady light on every face
-      [a, b, c].forEach((p, i) => {
-        put(pos, p);
-        const [u, v, y] = n ? n[i] : flat;
-        nor.push(u * cos - v * sin, y, -(u * sin + v * cos));
-        col.push(q.r, q.g, q.b); gla.push(g, lit);
-      });
+      if (glazed) g = k.g * (0.8 + 0.2 * Math.abs(Math.sin(panes * 12.9898))); else g = finishes.get(k) ?? 0;
+      if (k.glow != null) lit = k.glow; // `glow`: the same steady light on every face
+      else if (k.lit > 1) lit = k.lit;
+      else if (glazed) { const chance = Math.abs(Math.sin(panes * 78.233) * 43758.5453) % 1; if (chance < k.lit) lit = 0.45 + 0.55 * (chance / k.lit); }
+      let x = 0, y = 0, z = 0;
+      if (!n) {
+        const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+        x = uy * vz - uz * vy; y = uz * vx - ux * vz; z = ux * vy - uy * vx;
+        const l = Math.sqrt(x * x + y * y + z * z) || 1;
+        x /= l; y /= l; z /= l;
+      }
+      if (corners * 3 === pos.length) { pos = grown(pos); nor = grown(nor); col = grown(col); gla = grown(gla); }
+      for (let i = 0; i < 3; i++, corners++) {
+        const p = i ? (i === 1 ? b : c) : a, at = corners * 3;
+        if (n) { x = n[i][0]; y = n[i][1]; z = n[i][2]; }
+        pos[at] = oe + p[0] * cos - p[1] * sin; pos[at + 1] = p[2]; pos[at + 2] = -(on + p[0] * sin + p[1] * cos);
+        nor[at] = x * cos - y * sin; nor[at + 1] = z; nor[at + 2] = -(x * sin + y * cos);
+        col[at] = q.r; col[at + 1] = q.g; col[at + 2] = q.b;
+        gla[corners * 2] = g; gla[corners * 2 + 1] = lit;
+      }
       if (both) s.tri(a, c, b, k);
     },
     quad(a, b, c, d, k, both) { if (k.g) panes++; s.tri(a, b, c, k, both); s.tri(a, c, d, k, both); },
@@ -1136,14 +1162,20 @@ function sculptor(THREE) {
     },
     /** Tapered n-sided bar between two points; `round` shades it as a cylinder. */
     beam(a, b, ra, rb, k, n = 6, round = false) {
-      const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A).normalize();
-      const x = new THREE.Vector3(...(Math.abs(d.z) > 0.9 ? [1, 0, 0] : [0, 0, 1])).cross(d).normalize(), y = d.clone().cross(x);
-      const ring = (o, r) => Array.from({ length: n }, (_, i) => {
-        const t = ((i + 0.5) / n) * Math.PI * 2, p = Math.cos(t) * r, q = Math.sin(t) * r;
-        return [o[0] + x.x * p + y.x * q, o[1] + x.y * p + y.y * q, o[2] + x.z * p + y.z * q];
-      });
-      const p = ring(a, ra), q = ring(b, rb);
-      const out = p.map((c) => unit(minus(c, a)));
+      let dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = 1 / (Math.sqrt(dx * dx + dy * dy + dz * dz) || 1);
+      dx *= l; dy *= l; dz *= l;
+      let x0 = -dy, x1 = dx, x2 = 0; // two directions across the bar: x, and y = d x x
+      if (Math.abs(dz) > 0.9) { x0 = 0; x1 = -dz; x2 = dy; }
+      l = 1 / (Math.sqrt(x0 * x0 + x1 * x1 + x2 * x2) || 1);
+      x0 *= l; x1 *= l; x2 *= l;
+      const y0 = dy * x2 - dz * x1, y1 = dz * x0 - dx * x2, y2 = dx * x1 - dy * x0;
+      const p = [], q = [], out = [];
+      for (let i = 0; i < n; i++) {
+        const t = ((i + 0.5) / n) * Math.PI * 2, c = Math.cos(t), e = Math.sin(t);
+        p.push([a[0] + x0 * (c * ra) + y0 * (e * ra), a[1] + x1 * (c * ra) + y1 * (e * ra), a[2] + x2 * (c * ra) + y2 * (e * ra)]);
+        q.push([b[0] + x0 * (c * rb) + y0 * (e * rb), b[1] + x1 * (c * rb) + y1 * (e * rb), b[2] + x2 * (c * rb) + y2 * (e * rb)]);
+        if (round) out.push(unit(minus(p[i], a)));
+      }
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n;
         s.tri(p[i], p[j], q[j], k, false, round && [out[i], out[j], out[j]]);
@@ -1169,10 +1201,10 @@ function sculptor(THREE) {
     lancetV(u, v, d, y0, y1, w, k, frame, bars) { lancet((x, y, o) => [u - d * x, v + d * o, y], y0, y1, w, k, frame, bars); },
     geometry() {
       const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-      g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-      g.setAttribute('glass', new THREE.Float32BufferAttribute(gla, 2));
+      g.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, corners * 3), 3));
+      g.setAttribute('color', new THREE.BufferAttribute(col.slice(0, corners * 3), 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(nor.slice(0, corners * 3), 3));
+      g.setAttribute('glass', new THREE.BufferAttribute(gla.slice(0, corners * 2), 2));
       g.computeBoundingSphere();
       return g;
     },
