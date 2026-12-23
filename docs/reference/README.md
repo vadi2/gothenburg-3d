@@ -1,0 +1,41 @@
+# What the real city looks like
+
+Facts read off real photos, set against the game. Start here at the beginning of a round, then open the file for your subject.
+The twenty largest differences, with the area each belongs to: **[worst-first.md](worst-first.md)**.
+
+**Seen** = visible in the photo named in brackets. **Assumed** = my reading, check before building something expensive on it.
+Photo names such as `[haga-street]` are explained in [photos.md](photos.md): link, author, licence, date, direction and the game position.
+
+**About the colours.** Hex values are what a pixel in the photo shows: material *and* light *and* the photographer's editing.
+Compare them with a screenshot at a similar hour, not with a colour constant in the code. Differences between two things in the
+same photo are more reliable than any single value.
+
+## By subject
+| File | The one thing to remember |
+|---|---|
+| [walls-and-windows.md](walls-and-windows.md) | Much paler and more mixed than the game; brick is often yellow with red bands |
+| [roofs.md](roofs.md) | Bright, varied and full of objects: chimneys, skylights, dormers, plant |
+| [streets-and-paving.md](streets-and-paving.md) | Haga and Magasinsgatan are setts from wall to wall; Gustaf Adolfs torg is red-brown |
+| [kerbs-and-markings.md](kerbs-and-markings.md) | Always granite, and in Haga there is none |
+| [trees-and-planting.md](trees-and-planting.md) | Dark inside, bright outside, holes you see the sky through |
+| [street-furniture-and-lamps.md](street-furniture-and-lamps.md) | Tram poles are pale grey; bikes and railings are everywhere |
+| [trams-and-tracks.md](trams-and-tracks.md) | Light sky blue, not cobalt |
+| [cars-and-traffic.md](cars-and-traffic.md) | Kerbs lined with parked cars, pedestrian streets without any |
+| [people-and-clothing.md](people-and-clothing.md) | Groups, and most of them sitting |
+| [shop-fronts-and-signs.md](shop-fronts-and-signs.md) | Shops sit inside the house's own openings; many ground floors have none |
+| [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
+| [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon, lamps lit before dark |
+| [bridges-and-highways.md](bridges-and-highways.md) | Not looked at yet |
+
+## By place
+| Place | Position (x, z) | What is most wrong | Read |
+|---|---|---|---|
+| Haga Nygata | -812,920 to -361,992 | Slab strips along the walls, shops in every house, mustard boards | walls, streets, shops |
+| Magasinsgatan | -316,210 to -178,674 | Asphalt instead of dark setts; bare roofs; courtyards empty seen from above | streets, roofs, people |
+| Järntorget | about -830,870 | Tall pink corner house missing, poles too dark, no platform railings | walls, furniture, trams |
+| Gustaf Adolfs torg | about 10,20 | Pale beige paving; Rådhuset without its portico; statue base | streets, walls, furniture |
+| Avenyn | 191,385 to 751,1093 | White and cream houses drawn as red brick; no glass verandas | walls, roofs, shops |
+
+## Not covered yet
+Lindholmen, Majorna, Götaplatsen, the harbour, Lundbyleden, the suburbs; winter; night. Photos so far are few: five places, mostly
+publicity pictures (tidy, good weather, edited colours), so wear and litter are probably *under*-reported.
