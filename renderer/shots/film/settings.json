@@ -3,30 +3,6 @@
  "spp": "4",
  "shots": [
   {
-   "name": "0-sunset",
-   "scene": "harbour",
-   "piece": "--to 107",
-   "part": "-a"
-  },
-  {
-   "name": "0-sunset",
-   "scene": "harbour",
-   "piece": "--from 108",
-   "part": "-b"
-  },
-  {
-   "name": "1-harbour",
-   "scene": "harbour",
-   "piece": "--to 95",
-   "part": "-a"
-  },
-  {
-   "name": "1-harbour",
-   "scene": "harbour",
-   "piece": "--from 96",
-   "part": "-b"
-  },
-  {
    "name": "2-avenue",
    "scene": "avenyn-film",
    "piece": "--to 83",
