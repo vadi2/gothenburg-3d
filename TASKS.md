@@ -70,7 +70,7 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
   streets without a pavement: check which ones are really wrong.
 
 **T24 (highways and railways)**
-- (-2472,-323), (1608,72), (-3624,2340): bridges with only 2 to 3 m of room over a motorway, 10 in all (`low bridge over a street`).
+- (-2472,-323), (1608,72), (-3624,2340): bridges with only 2 to 3 m of room over a motorway, 9 in all (`low bridge over a street`).
 - (3349,442): a footbridge ends in mid-air above Birkagatan.
 - (-3768,2159), (-1630,3954): the end of the bridge lies up to 2 m below the ground, so the bike sinks into the hillside: the southern
   end of Älvsborgsbron, and the path beside Högsboleden (`street under the ground`).
