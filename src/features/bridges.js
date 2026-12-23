@@ -168,6 +168,7 @@ export default {
     }
 
     ctx.stats.bridgeLampsMoved = lampsOutOfWater(points.street_lamp, decks, shore, deckAt);
+    ctx.stats.bridgeLampsAside = lampsOffDecks(points.street_lamp, deckAt);
 
     // ---------- Hook into the world.
     ctx.groundAt = ground;
@@ -453,6 +454,24 @@ function touches(xz, x, z) {
 }
 
 const endsOn = (a, b) => touches(b, a[0], a[1]) || touches(b, a[a.length - 2], a[a.length - 1]);
+
+/** Lamps stand on the ground, so none may poke up through a viaduct: those move out to the side of it, or go if that is under another one. */
+function lampsOffDecks(lamps, deckAt) {
+  const raised = (x, z) => { const d = deckAt(x, z, Infinity); return d?.piece.d.land && d.piece.a.h > 0.6 ? d.piece : null; };
+  let moved = 0, out = 0;
+  for (let i = 0; i < (lamps?.length ?? 0); i += 2) {
+    let x = lamps[i] / 10, z = -lamps[i + 1] / 10;
+    const q = raised(x, z);
+    if (q) {
+      const { a, d } = q, off = (x - a.x) * a.nx + (z - a.z) * a.nz, side = off < 0 ? -1 : 1, by = side * (d.hw + 1.4) - off;
+      x += a.nx * by; z += a.nz * by; moved++;
+      if (raised(x, z)) continue;
+    }
+    lamps[out++] = Math.round(x * 10); lamps[out++] = Math.round(-z * 10);
+  }
+  if (lamps) lamps.length = out;
+  return moved;
+}
 
 /**
  * No lamp stands in the water: those mapped just outside a drawn deck move to its edge, those just off a quay move
