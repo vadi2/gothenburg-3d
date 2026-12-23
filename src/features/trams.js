@@ -15,7 +15,6 @@ import { DM, buildRibbons, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { tramModel, boardPassengers } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
-import { LENS_FADE } from '../core/lens-fade.js';
 
 const COUNT = 36;
 const CARS = 3, PITCH = 10, LENGTH = CARS * PITCH; // three 10 m modules
@@ -793,7 +792,6 @@ function passengerMaterial(THREE, lit, time) {
     dressed(sh);
     sh.uniforms.lit = lit;
     sh.fragmentShader = CEILING_LAMPS + 'uniform float lit;\n' + sh.fragmentShader
-      .replace(LENS_FADE, '') // behind glass nobody is in the way of the camera
       .replace('#include <lights_lambert_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * ceilingLamps(normal, lit);\n#include <lights_lambert_fragment>');
   };
   return mat;
