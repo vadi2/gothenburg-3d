@@ -297,9 +297,8 @@ const FINAL = /* glsl */`
     // Grade: a gentle S-curve, cooler shadows, warmer highlights; more of it at golden hour, bluer shadows at night.
     float y = dot(col, vec3(0.299, 0.587, 0.114));
     col = mix(col, col * col * (3.0 - 2.0 * col), 0.16) + 0.012 * (1.0 - col);
-    col = mix(vec3(y), col, 1.05);
-    float split = 0.6 + 0.8 * clamp(mood.x, 0.0, 1.0) * (1.0 - mood.y) + 0.5 * mood.y;
-    col *= 1.0 + split * mix(vec3(-0.035, 0.0, 0.05), vec3(0.028, 0.0, -0.04), smoothstep(0.1, 0.8, y));
+        float split = 0.6 + 0.8 * clamp(mood.x, 0.0, 1.0) * (1.0 - mood.y) + 0.5 * mood.y;
+    col *= 1.0 + split * mix(vec3(-0.012, 0.0, 0.018), vec3(0.028, 0.0, -0.04), smoothstep(0.1, 0.8, y));
     vec2 q = (vUv - 0.5) * vec2(min(aspect, 1.8) / 1.8, 1.0);
     col *= 1.0 - 0.3 * smoothstep(0.12, 0.62, dot(q, q));
     float grain = fract(sin(dot(gl_FragCoord.xy + time * 61.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
