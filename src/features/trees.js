@@ -36,7 +36,7 @@ const DETAIL = {
 };
 const LOW = 45;          // "street level": camera less than this above the ground, m
 const UPRIGHT = 20;      // cards only below this height: seen from above, an upright picture looks squashed
-const HIDDEN = 0.6;      // share of the trees further than 50 m away that is left out in the middle of a wood
+const HIDDEN = 0.7;      // share of the trees further than 50 m away that is left out in the middle of a wood
 const FAR = 1600;        // matches the fog: nothing is visible beyond
 const FIRM = 254;        // raster: water, tracks and street furniture, no tree at all
 const BLOCKED = 255;     // raster: a building or road, or the margin that invented trees keep to one
@@ -55,14 +55,15 @@ const ZONES = [
   { of: ['cemetery', 'grave_yard'], perHa: 60, mix: [0.5, 0.35], size: 1.05 },
   { of: ['grass'], perHa: 38, mix: [0.6, 0.35], size: 0.9 },
   { of: ['allotments'], perHa: 22, mix: [0.8, 0.2], size: 0.5 },
-  { of: ['wood'], perHa: 95, mix: [0.42, 0.26], size: 1.05 },
+  { of: ['wood'], perHa: 135, mix: [0.42, 0.26], size: 1.1 },
 ];
 const WOOD = ZONES.length; // its raster value
 const YARD = { perHa: 0, mix: [0.45, 0.4], size: 0.85 }; // ground without any mapped use: trees only where the cover says so
 const COVER = 64;        // raster flag: satellites see mostly tree crowns here
-const LEAFY = 45;        // so at least this many trees per hectare there, or LEAFIER times as many as elsewhere in that zone
+const LEAFY = 65;        // so at least this many trees per hectare there, or LEAFIER times as many as elsewhere in that zone
 const LEAFIER = 1.5;
-const CROWDED = 1.32;    // in a wood crowns grow into each other: this much wider than on a tree by itself
+const CROWDED = 1.6;     // in a wood crowns grow into each other: this much wider than on a tree by itself
+const TOUCHING = 1.25;   // and this much where satellites see crowns outside woods
 const PATIENCE = 600;    // frames to wait for the tram masts, at most
 const NO_TREES = new Set(['pitch', 'playground', 'track', 'tee', 'green', 'bunker', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'marina', 'plant_nursery']);
@@ -183,14 +184,14 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, cover = [], buil
   for (const l of cover) { fill(l.r, COVER); yield; }
   for (const l of landuse) if (NO_TREES.has(l.c)) { fill(l.r, 0); yield; }
   for (const b of buildings) { fill([b.r[0]], BLOCKED, 3.4); stroke(b.r[0].slice(0, 2), 3.4, BLOCKED, true); yield; }
-  for (const s of segments) if (s.t === 'road' && !s.tu) { stroke(s.p, roadWidth(s) / 2 + 1.8, BLOCKED); yield; }
+  for (const s of segments) if (s.t === 'road' && !s.tu) { stroke(s.p, roadWidth(s) / 2 + (/^(motorway|trunk)/.test(s.c) ? 2.8 : 1.8), BLOCKED); yield; } // highways have a guard rail
   for (const s of segments) if (s.t === 'rail' && !s.tu) { stroke(s.p, 3, FIRM); yield; }
   for (const o of water) {
     if (o.r) { fill(o.r, FIRM); for (const r of o.r) stroke(r, 2.4, FIRM, true); } else if (o.l) stroke(o.l, 3.4, FIRM);
     yield;
   }
   const dot = (flat, r) => { for (let i = 0; i < (flat?.length || 0); i += 2) stroke([flat[i], flat[i + 1], flat[i], flat[i + 1]], r, FIRM); };
-  dot(points.street_lamp, 1.5); dot(points.catenary_mast, 1.5); dot(points.bench, 1.8);
+  dot(points.street_lamp, 1.5); dot(points.catenary_mast, 1.5); dot(points.bench, 1.8); dot(points.waste_basket, 1.5);
   dot(points.bus_stop, 3); dot(points.bicycle_rental, 9);
 
   return {
@@ -244,7 +245,7 @@ function* plant(mask, mapped, ctx, segments) {
     const hit = ctx.blockedAt(x, z);
     if (hit && hit.kind !== 'water') return;
     const wood = mask.at(x, z) === WOOD; // darker there
-    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: wood ? CROWDED : 1 };
+    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: sp === SPRUCE ? 1 : wood ? CROWDED : mask.covered(x, z) ? TOUCHING : 1 }; // spruces stay slim: their branches reach down to the rider
     if (inRack(x, z)) return;
     trees.push(t);
     if (sunk !== undefined) return;
@@ -656,7 +657,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
       if (d > FAR) continue;
       // Tiles right around the camera stay in even when off screen: their shadows may be visible.
       if (d > 30 && !frustum.intersectsBox(t.box)) continue;
-      if (d < NEAR) near.push(t);
+      if (d < NEAR) near.push(t, d > 50 ? behind : 1);
       if (d < reach) for (let i = 0; i < t.n; i++) {
         const m = i * 16;
         const away = Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 13] + 5 - camera.position.y, t.mat[m + 14] - camera.position.z);
