@@ -30,30 +30,32 @@ export default {
     for (const s of segments) {
       if (s.tu) continue; // tunnels are underground (Götatunneln etc.)
       const xz = flatToXZArray(s.p);
-      const y = s.br ? 0.25 : 0; // bridges: slight lift
-      const deck = ctx.bridges?.owns(s); // crosses water: bridges.js draws it
+      // What crosses water is drawn by bridges.js, but only as far as its deck reaches.
+      const deck = ctx.bridges?.owns(s), lines = deck ? ctx.bridges.onGround(s) : [xz];
+      const y = s.br && !deck ? 0.25 : 0; // bridges: slight lift
       if (s.t === 'road') {
         const w = ROAD_WIDTH[s.c] ?? 4;
         const isPath = PATHS.has(s.c);
         const top = isPath ? PATH_Y : (s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y; // a path on a deck must not cover the streets there
         const color = s.c === 'cycleway' ? cycle : s.c === 'pedestrian' ? plaza : asphalt;
-        if (deck) { /* drawn by bridges.js */ }
-        else if ((s.c === 'footway' || s.c === 'path') && !s.br) {
-          // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
-          for (const run of splitRuns(xz, squares)) {
-            if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
-            else later.push(() => paths.push(footpath(ctx, run.xz, w, top)));
-          }
-        } else if (s.c === 'pedestrian') paths.push({ xz, width: w, y: top, colors: laid(xz, squares, plaza) });
-        else if (isPath) later.push(() => paths.push(footpath(ctx, xz, w, top, s.c === 'steps' ? 2 : null)));
-        else if (DRIVEWAYS.has(s.c) && !s.br) roads.push(footpath(ctx, xz, w, DRIVE_Y - 0.005 * (roads.length % 3)));
-        else roads.push({ xz, width: w, y: top, color });
+        for (const line of lines) {
+          if ((s.c === 'footway' || s.c === 'path') && !s.br) {
+            // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
+            for (const run of splitRuns(line, squares)) {
+              if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
+              else later.push(() => paths.push(footpath(ctx, run.xz, w, top)));
+            }
+          } else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
+          else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null)));
+          else if (DRIVEWAYS.has(s.c) && !s.br) roads.push(footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)));
+          else roads.push({ xz: line, width: w, y: top, color });
+        }
         const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0 };
         ctx.addRoad(seg);
         if (s.br) bridges.push(seg);
       } else if (s.t === 'rail') {
         // Two rails, standard gauge (Gothenburg trams are standard gauge too).
-        if (!deck) for (const off of [-0.72, 0.72]) rails.push({ xz: offset(xz, off), width: 0.12, y: 0.18 + y, color: steel });
+        for (const line of lines) for (const off of [-0.72, 0.72]) rails.push({ xz: offset(line, off), width: 0.12, y: 0.18 + y, color: steel });
         if (s.br) bridges.push({ xz, width: 4 });
       }
     }
