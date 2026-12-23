@@ -104,9 +104,11 @@ function createTiles(ctx, group, streets, crossings) {
   for (const p of streets.marked) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).lines.push(p);
   for (const c of crossings.list) bucket(c.x, c.z).zebras.push(c);
 
-  const mat = new THREE.MeshLambertMaterial({
-    vertexColors: true, map: pavementTexture(ctx), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+  const fine = ctx.quality === 'cinematic', map = pavementTexture(ctx);
+  const mat = new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
+    ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
+  ctx.sky?.reflect(mat);
   const built = new Map(); // key -> Mesh | null (empty)
   let job = null;          // the tile being built: { k, steps }
 
