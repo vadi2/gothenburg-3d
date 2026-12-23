@@ -6,7 +6,19 @@
 import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
 
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
+const CAB = paint('#4a5a66', 'paneLit'); // cabin and booth windows
 const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352';
+
+/** Capitals as pen strokes on a grid 2 wide and 4 tall: x, y, x, y ... */
+const STROKES = {
+  A: [[0, 0, 1, 4, 2, 0], [0.4, 1.4, 1.6, 1.4]], B: [[0, 0, 0, 4, 1.4, 4, 2, 3.4, 2, 2.6, 1.4, 2.1, 0, 2.1], [1.4, 2.1, 2, 1.5, 2, 0.6, 1.4, 0, 0, 0]],
+  D: [[0, 0, 0, 4, 1.1, 4, 2, 3, 2, 1, 1.1, 0, 0, 0]], E: [[2, 4, 0, 4, 0, 0, 2, 0], [0, 2.1, 1.5, 2.1]], F: [[2, 4, 0, 4, 0, 0], [0, 2.1, 1.5, 2.1]],
+  G: [[2, 3.3, 1.4, 4, 0.6, 4, 0, 3.2, 0, 0.8, 0.6, 0, 1.4, 0, 2, 0.7, 2, 1.8, 1.2, 1.8]], I: [[1, 0, 1, 4]], L: [[0, 4, 0, 0, 1.9, 0]], N: [[0, 0, 0, 4, 2, 0, 2, 4]],
+  O: [[0.6, 0, 0, 0.8, 0, 3.2, 0.6, 4, 1.4, 4, 2, 3.2, 2, 0.8, 1.4, 0, 0.6, 0]], R: [[0, 0, 0, 4, 1.4, 4, 2, 3.4, 2, 2.6, 1.4, 2, 0, 2], [1, 2, 2, 0]],
+  S: [[2, 3.4, 1.4, 4, 0.6, 4, 0, 3.4, 0, 2.7, 0.5, 2.2, 1.5, 1.8, 2, 1.3, 2, 0.6, 1.4, 0, 0.6, 0, 0, 0.6]], T: [[0, 4, 2, 4], [1, 4, 1, 0]], U: [[0, 4, 0, 0.8, 0.6, 0, 1.4, 0, 2, 0.8, 2, 4]],
+  1: [[0.4, 3.2, 1.1, 4, 1.1, 0]], 2: [[0, 3.3, 0.6, 4, 1.4, 4, 2, 3.3, 2, 2.6, 0, 0, 2, 0]], 6: [[1.8, 4, 0.8, 3.4, 0, 1.8, 0, 0.7, 0.6, 0, 1.4, 0, 2, 0.7, 2, 1.5, 1.4, 2.2, 0.6, 2.2, 0, 1.5]],
+};
+STROKES['Ö'] = [...STROKES.O.map((s) => s.map((v, i) => (i % 2 ? v * 0.88 : v))), [0.5, 4.3, 0.6, 4.3], [1.4, 4.3, 1.5, 4.3]];
 
 // Overture outlines, world metres [x, z].
 const SKANSEN = [[-695.5, 1251.3], [-681.9, 1261.3], [-674.8, 1259.7], [-666.5, 1246.3], [-667, 1240.1], [-680.8, 1230.6], [-687.5, 1232.2], [-696.3, 1246.6]];
@@ -334,7 +346,7 @@ export default {
       p.block(x0, x1, 0.05, 12, -3.5, -3.36, C.yellowDark); // the shaded back of the loggia
       p.block(x0 - 0.25, x1 + 0.25, 14.6, 15, -14.2, 0.22, C.yellowDark); p.block(x0 - 0.35, x1 + 0.35, 17.4, 18, -14.3, 0.35, C.granite);
       for (const [a, b, c, d] of [[-24, -4, -32, -20], [2, 22, -32, -20], [-24, 22, -52, -38]]) { // roof lights
-        p.block(a, b, 13.6, 14.6, c, d, C.roofing); p.gable(a, b, c, d, 14.6, 14.9, 17, 'x', C.trim, C.cabGlass);
+        p.block(a, b, 13.6, 14.6, c, d, C.roofing); p.gable(a, b, c, d, 14.6, 14.9, 17, 'x', C.trim, CAB);
       }
 
       // Bikes and people use the stairs too. Streets and lawns are already laid on the hill by then, and stay under the stone.
@@ -389,11 +401,20 @@ export default {
       p.cyl(1.75, 1.85, 0.4, 8, C.granite, 0, 0.55, 0);
       p.cyl(1.15, 1.3, 2.9, 8, C.graniteDark, 0, 2.2, 0);
       p.cyl(1.4, 1.15, 0.35, 8, C.granite, 0, 3.8, 0);
-      p.box(1.0, 0.9, 0.06, C.bronzeDark, 0, 2.3, 1.17);
-      for (const [y, words] of [[2.56, [0.5]], [2.39, [0.12, 0.42]], [2.22, [0.3, 0.2, 0.18]], [2.05, [0.36]]]) { // raised lettering, too small to read
-        let x = -(words.reduce((n, w) => n + w, 0.07 * (words.length - 1))) / 2;
-        for (const w of words) { for (let l = 0.02; l < w; l += 0.045) p.box(0.026, 0.07 + 0.02 * ((l * 700) % 2 | 0), 0.02, C.gold, x + l, y, 1.2); x += w + 0.07; }
-      }
+      p.box(1.0, 0.9, 0.06, paint('#38423c', 'bronze'), 0, 2.3, 1.17);
+      [['GUSTAF II', 2.58, 0.1], ['ADOLF', 2.42, 0.1], ['GRUNDADE', 2.26, 0.08], ['GÖTEBORG', 2.13, 0.08], ['1621', 1.98, 0.09]].forEach(([line, y, h]) => letters(p, line, y, h, 1.205));
+    }
+
+    /** Raised gold letters centred on x = 0, `h` metres tall, standing on the plane z. */
+    function letters(p, line, y, h, z) {
+      const u = h / 4, step = 3.1 * u, x0 = -((line.length - 1) * step + 2 * u) / 2;
+      [...line].forEach((ch, i) => {
+        for (const stroke of STROKES[ch] ?? []) for (let k = 0; k + 3 < stroke.length; k += 2) {
+          const [ax, ay, bx, by] = [stroke[k], stroke[k + 1], stroke[k + 2], stroke[k + 3]].map((v) => v * u), turn = Math.atan2(by - ay, bx - ax);
+          p.add(new THREE.BoxGeometry(Math.hypot(bx - ax, by - ay) + 0.5 * u, 0.62 * u, 0.012), C.gold,
+            new THREE.Matrix4().makeRotationZ(turn).setPosition(x0 + i * step + (ax + bx) / 2, y - h / 2 + (ay + by) / 2, z));
+        }
+      });
     }
 
     // ---------------------------------------------------------------- Ferris wheel (generic, no logos)
@@ -426,15 +447,15 @@ export default {
         p.block(-11.5, -9.1, 1, 3.3, 1.8, 4, C.red);
         for (const [cx, cz] of [[-11.5, 1.8], [-9.1, 1.8], [-11.5, 4], [-9.1, 4]]) p.box(0.16, 2.3, 0.16, C.white, cx, 2.15, cz);
         p.block(-11.8, -8.8, 3.3, 3.5, 1.55, 4.3, C.white);
-        p.window(-9.1, 2.9, 1, 0, 1.95, 1.3, 1, false, C.cabGlass, 0.06, C.white);
+        p.window(-9.1, 2.9, 1, 0, 1.95, 1.3, 1, false, CAB, 0.06, C.white);
         p.box(0.4, 0.07, 1.5, C.white, -8.95, 1.88, 2.9); // counter
-        p.window(-11.5, 2.9, -1, 0, 1.95, 1.3, 1, false, C.cabGlass, 0.06, C.white);
-        p.window(-10.3, 4, 0, 1, 1.95, 1.3, 1, false, C.cabGlass, 0.06, C.white);
+        p.window(-11.5, 2.9, -1, 0, 1.95, 1.3, 1, false, CAB, 0.06, C.white);
+        p.window(-10.3, 4, 0, 1, 1.95, 1.3, 1, false, CAB, 0.06, C.white);
       }, (mean, max) => max);
 
       const parts = kit.parts();
       for (const s of [-1.3, 1.3]) {
-        for (const [rr, t] of [[r, 0.17], [r * 0.86, 0.1]]) parts.add(new THREE.TorusGeometry(rr, t, 4, cabins * 2), C.rim, new THREE.Matrix4().makeTranslation(0, 0, s));
+        for (const [rr, t] of [[r, 0.17], [r * 0.86, 0.1]]) parts.add(new THREE.TorusGeometry(rr, t, 6, cabins * 4), C.rim, new THREE.Matrix4().makeTranslation(0, 0, s));
         for (let i = 0; i < cabins; i++) {
           const a = (i / cabins) * Math.PI * 2, n = a + Math.PI / cabins, c = Math.cos(a), q = Math.sin(a);
           parts.limb([0, 0, s * 1.7], [c * r, q * r, s], 0.07, 0.07, C.spoke, 4);
@@ -450,7 +471,7 @@ export default {
       // White takes the cabin's own colour; greys are darker shades of it.
       cab.box(1.7, 0.85, 1.7, '#ffffff', 0, -1.95, 0); cab.box(1.5, 0.16, 1.5, '#8a8a8a', 0, -2.44, 0);
       cab.box(1.78, 0.09, 1.78, '#d8d8d8', 0, -1.5, 0); // sill
-      cab.box(1.5, 0.9, 1.5, C.cabGlass, 0, -1.05, 0);
+      cab.box(1.5, 0.9, 1.5, CAB, 0, -1.05, 0);
       for (const e of [-0.79, 0.79]) for (const o of [-0.79, 0.79]) cab.box(0.12, 0.9, 0.12, '#ffffff', e, -1.02, o);
       for (const e of [-0.77, 0.77]) { cab.box(0.07, 0.9, 0.05, '#ffffff', 0, -1.02, e); cab.box(0.05, 0.9, 0.07, '#ffffff', e, -1.02, 0); } // window bars
       for (const e of [-0.86, 0.86]) { cab.box(0.8, 0.72, 0.03, '#b4b4b4', 0, -1.95, e); cab.box(0.16, 0.05, 0.05, '#4a4a4a', 0.25, -1.75, e * 1.02); } // doors
