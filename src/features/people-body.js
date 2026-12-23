@@ -270,7 +270,7 @@ float pplKind(float top, float seed) {
 vec3 pplSecond(vec3 c, float seed) {
   return dot(c, vec3(0.3, 0.6, 0.1)) < 0.16 ? mix(vec3(0.62, 0.59, 0.53), c, 0.12) : fract(seed * 31.7) < 0.6 ? vec3(0.02, 0.028, 0.055) : c * 0.3;
 }
-vec3 pplDye(float x) { return 0.46 + 0.29 * cos(6.2831 * (fract(x) + vec3(0.0, 0.33, 0.67))); }
+vec3 pplDye(float x) { return 0.42 + 0.2 * cos(6.2831 * (fract(x) + vec3(0.0, 0.33, 0.67))); }
 `;
 
 // ---------- Vertex shader: build, clothes and pose.
@@ -414,10 +414,11 @@ void pplPose(inout vec3 p, inout vec3 n) {
     if (aAnim.z > 0.5 && aAnim.z < 1.5) pplTurn(p, n, 1.52, -0.4 * skull); // looking at the phone
   }
   if ((bone < 0.5 || (bone > 5.5 && bone < 6.5)) && p.y < 0.92 && sit <= 0.0) { // cloth is pushed ahead by one thigh and drawn back by the other
-    float h = mix(pplHip(ph + 3.14159, amp), pplHip(ph, amp), smoothstep(-0.1, 0.1, p.x)) + 0.24 * still * abs(rest) * smoothstep(-0.06, 0.06, p.x * sign(rest)), ahead = smoothstep(-0.03, 0.03, p.z);
+    float side = mix(0.1, 0.03, run); // running, a thigh comes up right to its inner edge
+    float h = mix(pplHip(ph + 3.14159, amp), pplHip(ph, amp), smoothstep(-side, side, p.x)) + 0.24 * still * abs(rest) * smoothstep(-0.06, 0.06, p.x * sign(rest)), ahead = smoothstep(-0.03, 0.03, p.z);
     h = mix(min(h, 0.0), max(h, 0.0), ahead);
     float drop = 0.92 - p.y;
-    p.z += drop * sin(h) * (bone > 5.5 ? 1.0 : 1.15) + drop * 0.12 * walk * (ahead * 2.0 - 1.0);
+    p.z += drop * sin(h) * (bone > 5.5 ? 1.0 : 1.15 + 0.4 * run * ahead) + drop * 0.12 * walk * (ahead * 2.0 - 1.0);
     p.y += drop * (1.0 - cos(h)) * 0.8;
   }
   if (sit > 0.0 && (bone < 0.5 || bone > 2.5)) pplTurn(p, n, 0.90, sit * (bench ? 0.06 : lounge ? 0.27 : -0.12));
@@ -489,7 +490,7 @@ vec3 pplColor(vec3 rest, out vec3 other) {
   if (s < 8.5) return fract(seed * 7.0) < 0.55 ? vec3(0.02, 0.02, 0.025) : 0.04 + 0.4 * pow(pplDye(seed * 3.0), vec3(2.0)); // umbrella
   if (s > 11.5) return aPart.x > 8.5 ? vec3(0.3, 0.17, 0.075) : shoe < 0.4 ? vec3(0.4, 0.27, 0.15) : shoe < 0.7 ? vec3(0.6, 0.55, 0.45) : pplDye(seed * 2.1) * 0.3 + 0.04; // paper, canvas or coloured
   if (s > 10.5) return shoe < 0.5 ? vec3(0.55, 0.54, 0.5) : vec3(0.025);
-  return s < 9.5 ? pplUnpack(aCol.x) * 0.9 + 0.03 : mix(pplUnpack(aCol.x), vec3(0.75, 0.7, 0.6), 0.75); // rug
+  return s < 9.5 ? pplUnpack(aCol.x) : mix(pplUnpack(aCol.x), vec3(0.4, 0.36, 0.29), 0.45); // rug
 }
 varying vec3 vCloth;
 varying vec3 vOther;
@@ -604,9 +605,9 @@ vec3 pplFace(vec3 skin, vec3 hair, vec3 p, float f, float cropped, float seed) {
   if (skin.g < 0.28) iris = vec3(0.045, 0.02, 0.012);
   vec2 q = e - vec2(0.0, 0.0006);
   float r = length(q);
-  vec3 ball = vec3(0.62, 0.6, 0.58) * (0.72 + 0.28 * smoothstep(open, -open, e.y));
+  vec3 ball = vec3(0.42, 0.39, 0.37) * (0.72 + 0.28 * smoothstep(open, -open, e.y));
   ball = mix(ball, iris, pplIn(r - 0.0056)); ball = mix(ball, vec3(0.004), pplIn(r - 0.0025));
-  ball += 0.6 * pplIn(length(q - vec2(0.0016 * sign(p.x), 0.0022)) - 0.0011);
+  ball += 0.4 * pplIn(length(q - vec2(0.0016 * sign(p.x), 0.0022)) - 0.0011);
   float lash = pplIn(abs(e.y - open * max(lid, 0.0)) - (0.0009 + 0.0008 * f)) * step(-0.12, lid) * front;
   c = mix(c, ball, eye); c = mix(c, vec3(0.012, 0.008, 0.006), 0.85 * lash);
   // Brows.
@@ -696,6 +697,12 @@ vec3 pplPaint(vec3 c, vec3 other, vec3 p, float slot) {
     return c;
   }
   if (slot < 4.5) return mix(c, c * 0.45 + 0.05, pplIn(abs(fract(p.y * 62.0) - 0.5) - 0.2) * step(0.052, p.y) * step(p.y, 0.092) * step(0.02, p.z) * pplIn(abs(ax - 0.086) - 0.014)); // laces
+  if (slot > 8.5 && slot < 10.5) { // the rug: woven wool in checks, a hem along the edge
+    float edge = max(ax / 0.9, abs(p.z) / 0.85);
+    c *= 1.0 - 0.45 * pplBand(p.z / 0.3, 0.5);
+    c = mix(c, vec3(0.42, 0.38, 0.31), 0.7 * max(pplBand(p.z / 0.3 + 0.25, 0.05), pplBand(p.x / 0.3 + 0.5, 0.05)));
+    return c * (0.8 + 0.4 * pplNoise(p * 210.0)) * (0.9 + 0.2 * pplNoise(p * 7.0 + seed)) * (1.0 - 0.35 * pplIn(abs(edge - 0.965) - 0.004));
+  }
   if (slot > 11.5) return p.y < 0.2 ? c * (0.6 + 0.4 * abs(sin(p.y * 130.0)) * (0.6 + 0.4 * step(0.0, sin(atan(p.x, p.z) * 24.0 + 3.1416 * floor(p.y * 41.4))))) // wickerwork
     : c * (0.9 + 0.12 * pplNoise(p * 40.0 + seed)) * (1.0 - 0.2 * pplIn(abs(p.y - 0.575) - 0.0015)) * (1.0 - 0.3 * pplIn(abs(p.x + 0.225) - 0.0012) * step(p.y, 0.6));
   if (slot > 4.6 && slot < 5.5 && p.y < 1.01 && p.x < 0.02) return c * (1.0 - 0.45 * pplIn(abs(p.y - 0.9 - 1.5 * (p.x + 0.09) * (p.x + 0.09)) - 0.002)); // flap
