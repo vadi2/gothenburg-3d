@@ -11,6 +11,7 @@ import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
 import { highwayLanes, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 import { createParked } from '../traffic/parked.js';
+import { THROUGH_WINDOW } from './cars/surroundings.js';
 import { buildCar } from './cars/body.js';
 import { CARS, PAINTS } from './cars/specs.js';
 import { EVERYDAY, EVERYDAY_PAINT } from '../traffic/everyday.js';
@@ -797,14 +798,15 @@ function* buildNetwork(segments, points) {
   for (const s of segments) {
     if (++count % 1000 === 0) yield;
     if (s.t !== 'road' || (s.tu && !s.tube) || !CLASS[s.c]) continue; // tube: the first stretch of a tunnel (tunnel-mouths.js)
-    const xz = flatToXZArray(s.p), n = xz.length;
+    let xz = flatToXZArray(s.p);
+    const n = xz.length, against = s.ow === 2; // one-way, but drawn from its end to its start
     if (n < 4) continue;
-    const a = nodeAt(s.p, 0), b = nodeAt(s.p, n - 2);
+    const a = nodeAt(s.p, against ? n - 2 : 0), b = nodeAt(s.p, against ? 0 : n - 2);
+    if (against) xz = reversed(xz);
     if (s.no && s.no !== ONLY_BUSES) { a.closed = b.closed = true; continue; }
     a.degree++; b.degree++;
-    segs.push({ xz, a, b, c: s.c, name: s.n || null, seg: s, bridge: !!(s.br || s.tube), oneway: s.c === 'motorway' || s.c === 'trunk' || isRamp(s), length: polyLength(xz), turn: totalTurn(xz) });
+    segs.push({ xz, a, b, c: s.c, name: s.n || null, seg: s, bridge: !!(s.br || s.tube), oneway: !!s.ow || s.c === 'motorway' || s.c === 'trunk' || isRamp(s), length: polyLength(xz), turn: totalTurn(xz) });
   }
-  yield* markDualCarriageways(segs);
   yield* markRoundabouts(segs);
 
   for (const g of segs) {
@@ -828,7 +830,13 @@ function* buildNetwork(segments, points) {
     laneGrid.insert(l, minx, minz, maxx, maxz);
   }
   yield;
-  // Nobody turns into a street that is closed to them, nor into a one-way street that only leads to one.
+  // Where only a driveway goes on, there is no traffic to go on with.
+  for (const s of segments) {
+    if (++count % 1000 === 0) yield;
+    if (s.t !== 'road' || s.c !== 'service' || s.tu) continue;
+    for (let i = 0; i < s.p.length; i += 2) { const node = nodes.get(s.p[i] * 1e6 + s.p[i + 1]); if (node && !node.out.length) node.closed = true; }
+  }
+  // Nobody turns into a street that is closed to them, nor into a one-way street that only leads there.
   for (const l of lanes) l.closed = l.seg.no === ONLY_BUSES;
   closeTraps(lanes, 'closed');
   closeTraps(lanes, 'busClosed');
@@ -928,51 +936,7 @@ function makeLane(g, xz, from, to) {
   };
 }
 
-/**
- * The data has no one-way tags, but both halves of a divided street are drawn in driving direction:
- * a parallel, opposite segment on our left within 30 m means both are one-way.
- */
-function* markDualCarriageways(segs) {
-  const samples = (g) => {
-    const out = [], n = Math.max(1, Math.round(g.length / 20));
-    let i = 0, acc = 0;
-    for (let k = 0; k < n; k++) {
-      const want = ((k + 0.5) / n) * g.length;
-      for (; i < g.xz.length - 4; i += 2) {
-        const l = Math.hypot(g.xz[i + 2] - g.xz[i], g.xz[i + 3] - g.xz[i + 1]);
-        if (acc + l >= want) break;
-        acc += l;
-      }
-      const dx = g.xz[i + 2] - g.xz[i], dz = g.xz[i + 3] - g.xz[i + 1], l = Math.hypot(dx, dz) || 1, t = (want - acc) / l;
-      out.push({ g, x: g.xz[i] + dx * t, z: g.xz[i + 1] + dz * t, dx: dx / l, dz: dz / l });
-    }
-    return out;
-  };
-  const streets = new Map();
-  let count = 0;
-  for (const g of segs) {
-    if (++count % 500 === 0) yield;
-    if (!g.name || g.oneway) continue;
-    if (!streets.has(g.name)) streets.set(g.name, []);
-    streets.get(g.name).push(...samples(g));
-  }
-  for (const street of streets.values()) {
-    if (++count % 20 === 0) yield;
-    const hits = new Map(), total = new Map();
-    for (const p of street) {
-      total.set(p.g, (total.get(p.g) || 0) + 1);
-      for (const q of street) {
-        const ex = q.x - p.x, ez = q.z - p.z;
-        if (ex > 34 || ex < -34 || ez > 34 || ez < -34 || q.g === p.g || p.dx * q.dx + p.dz * q.dz > -0.9) continue;
-        const left = ex * p.dz - ez * p.dx, along = Math.abs(ex * p.dx + ez * p.dz);
-        if (left > 4 && left < 30 && along < 14) { hits.set(p.g, (hits.get(p.g) || 0) + 1); break; }
-      }
-    }
-    for (const [g, n] of hits) if (n >= total.get(g) * 0.5) g.oneway = true;
-  }
-}
-
-/** Small, round, counter-clockwise loops of segments are roundabouts: one-way. */
+/** Small, round, counter-clockwise loops of segments are roundabouts: one-way, which the data leaves unsaid. */
 function* markRoundabouts(segs) {
   const out = new Map();
   for (const g of segs) { if (!out.has(g.a)) out.set(g.a, []); out.get(g.a).push(g); }
@@ -1427,6 +1391,7 @@ export function vehicleShader(material, night, glass) {
         varying float vGloss;
         varying vec3 vLamp;
         varying vec3 vSurface; // roughness, metalness, clear coat
+        varying vec3 vInside, vInto, vCabin; // see THROUGH_WINDOW
         uniform float uNight;
         int P;
         vec3 spin(vec3 v) {
@@ -1465,7 +1430,15 @@ export function vehicleShader(material, night, glass) {
         if (P == P_SKIN) vColor.rgb = mix(vec3(0.72, 0.44, 0.31), vec3(0.16, 0.08, 0.045), pow(fract(who * 91.0), 2.5));
         if (P == P_HAIR) { float k = fract(who * 53.0); vColor.rgb = k < 0.35 ? vec3(0.03, 0.02, 0.015) : k < 0.65 ? vec3(0.12, 0.06, 0.03) : k < 0.85 ? vec3(0.42, 0.28, 0.12) : vec3(0.42); }`)
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = spin(objectNormal);')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = hub + spin(transformed - hub);');
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        transformed = hub + spin(transformed - hub);
+        vCabin = P == P_GLOSSY && hub.y > 0.0 && color.b > 0.01 ? hub : vec3(0.0); // a dark pane; pillars are darker still
+        vInside = position;
+        #ifdef USE_INSTANCING
+          mat3 turned = mat3(instanceMatrix); vInto = position - (cameraPosition - instanceMatrix[3].xyz) * turned / dot(turned[0], turned[0]);
+        #else
+          vInto = position;
+        #endif`);
     // Lacquer and glass mirror their surroundings: sky above, a band of houses at the horizon, asphalt below. The hemisphere
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     if (real) {
@@ -1491,7 +1464,7 @@ export function vehicleShader(material, night, glass) {
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}uniform sampler2D uSurroundings;\nvarying float vGloss;\nvarying vec3 vLamp;`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}uniform sampler2D uSurroundings;\nvarying float vGloss;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW}`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>`)
       .replace('#include <opaque_fragment>', `
@@ -1512,6 +1485,8 @@ export function vehicleShader(material, night, glass) {
             float sunlit = saturate(dot(reflectedLight.directDiffuse, vec3(1.0)) / max(full, 1e-4));
             shine += vGloss * sunlit * SUN_COLOR * 0.5 * pow(saturate(dot(away, SUN_DIRECTION)), 350.0);
           #endif
+          ${glass ? '' : `float soft = length(fwidth(vInside));
+          if (vCabin.y > 0.5) outgoingLight += (1.0 - fresnel) * 0.5 * RECIPROCAL_PI * mix(ground, sky, 0.35) * 0.45 * throughWindow(vInside, normalize(vInto), vCabin, soft);`}
           outgoingLight += shine;
           ${glass ? 'diffuseColor.a = saturate(diffuseColor.a + 3.0 * max(shine.g, vLamp.g * 0.02));' : ''}
         #endif

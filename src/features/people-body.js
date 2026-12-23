@@ -306,6 +306,15 @@ void pplPose(inout vec3 p, inout vec3 n) {
   else if (worn < -7.5) on = on && (aBody.z < 1.5 || (aBody.z > 3.5 && aBody.z < 5.5));
   else if (worn < -0.5) on = on && abs(aBody.z + worn + 1.0) < 0.5;
   if (!on) { p = vec3(0.0, 1.2, 0.0); return; }
+  if (aAnim.z > 4.995 && fract(aAnim.z) < 0.5 && worn > 0.5 && worn < 4.5 && bone < 8.5) { // sitting on a chair: the bag stands beside the left shin
+    vec3 foot = worn > 3.5 ? vec3(0.0, 0.98, -0.18) : worn > 1.5 ? vec3(-0.225, 0.29, 0.0) : vec3(-0.09, 0.83, -0.154);
+    p -= foot;
+    bool strap = bone < 0.5 && (worn > 3.5 || abs(p.x) > 0.135 || abs(p.z) > 0.045 || p.y > 0.176);
+    if (strap) p = vec3(0.0, 0.1, 0.0); // tucked in
+    if (worn < 1.5 || worn > 3.5) { p.xz = vec2(-p.z, p.x); n.xz = vec2(-n.z, n.x); }
+    p += vec3(0.29, 0.0, 0.27);
+    return;
+  }
   bool umbrella = uWet > 0.5 && aLook.x >= 16.0, tote = aLook.x < 32.0 && mod(floor(aLook.x / 2.0), 2.0) > 0.5;
   vec3 hangs = vec3(0.0);
   if (worn > 1.5 && worn < 2.5) { vec3 hand = vec3(-0.196, 0.765, 0.008); hangs = p - hand; p = hand; } // the bag follows the hand, upright

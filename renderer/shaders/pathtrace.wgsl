@@ -145,6 +145,7 @@ fn direct(s: Surf, l: Lobes, v: vec3f) -> vec3f {
   if (G.lights > 0u && G.lightScale > 0.0) {
     // One of the strongest lamps around here, picked by what each would give this surface.
     var pick = 0u; var sum = 0.0; var best = 0.0; var u = rand2().x;
+    let gloss = s.coat > 0.05 || s.rough < 0.55;                          // a wet street is lit by the lamps it mirrors
     let H = &lights[0]; let c0 = floor((s.p.xz - (*H).p.xy) / (*H).p.z); let size = (*H).color.xy;
     if (all(c0 >= vec2f(0.0)) && all(c0 < size)) {
       let C = lights[1u + u32((*H).color.z) + u32(c0.y * size.x + c0.x)];
@@ -153,8 +154,9 @@ fn direct(s: Surf, l: Lobes, v: vec3f) -> vec3f {
         let two = q[k / 2u]; let hi = floor(two / 4096.0); let j = u32(select(two - hi * 4096.0, hi, (k & 1u) == 1u)); if (j == 0u) { break; }
         let L = lights[j]; let to = L.p - s.p; let d2 = max(dot(to, to), L.r * L.r); let dir = to / sqrt(d2);
         let spot = smoothstep(L.cosCut, mix(L.cosCut, 1.0, 0.5), dot(-dir, L.dir));
-        let w = luma(L.color) * L.r * L.r / d2 * (max(dot(s.n, dir), 0.0) + 0.05 + s.trans) * select(1.0, spot, L.cosCut > -0.99);
-        if (w <= 0.0) { continue; }
+        var w = luma(L.color) * L.r * L.r / d2 * select(1.0, spot, L.cosCut > -0.99); if (w <= 0.0) { continue; }
+        if (gloss) { var wide = l; let more = L.r / sqrt(d2) * 0.5; wide.a += more; wide.aCoat += more; w *= luma(evalBsdf(s, wide, v, dir).f) + 0.01 * (max(dot(s.n, dir), 0.0) + 0.05); }
+        else { w *= max(dot(s.n, dir), 0.0) + 0.05 + s.trans; }
         sum += w; let p = w / sum; if (u < p) { pick = j; best = w; u /= p; } else { u = (u - p) / (1.0 - p); }
       }
     }
@@ -177,9 +179,10 @@ fn direct(s: Surf, l: Lobes, v: vec3f) -> vec3f {
 /// Window glass: mirrors the street, and shows a room behind it. Returns the room's light; `d` becomes the mirrored ray.
 fn window(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> vec3f {
   let a = &attrs[h.tri]; let w = 1.0 - h.u - h.v;
-  let uv = unpack2x16float((*a).uv[0]) * w + unpack2x16float((*a).uv[1]) * h.u + unpack2x16float((*a).uv[2]) * h.v; // m from the pane's middle
+  var uv = unpack2x16float((*a).uv[0]) * w + unpack2x16float((*a).uv[1]) * h.u + unpack2x16float((*a).uv[2]) * h.v; // m from the pane's middle
   let id = (*a).color;                                                 // half size (dm) and seed, packed by the scene compiler
-  let half_ = vec2f(f32(id & 0xffu), f32((id >> 8u) & 0xffu)) * 0.05; let seed = hash((id >> 16u) * 7919u + 13u);
+  let half_ = vec2f(f32(id & 0xffu), f32((id >> 8u) & 0xffu)) * 0.05; var seed = hash((id >> 16u) * 7919u + 13u);
+  if ((materials[(*s).mat].flags & F_CUTOUT) != 0u) { let bay = bitcast<f32>((*a).n[0]); let k = floor(uv.x / bay + 0.5); uv.x -= k * bay; seed = hash(seed + bitcast<u32>(i32(k))); }
   // Old panes are neither flat nor quite in line with each other.
   let T = normalize(cross(vec3f(0.0, 1.0, 0.0), (*s).ng)); let B = cross((*s).ng, T);
   let own = hash2(seed, u32(floor((uv.x + 50.0) / 0.55)) * 31u + u32(floor((uv.y + 50.0) / 0.7)));
@@ -239,9 +242,9 @@ fn lampHaze(o: vec3f, d: vec3f, far: f32) -> vec3f {
   return L.color * (PI * L.r * L.r * (b - a) / D * (sum / best) / chance * spot * thick * phase(dot(d, dir)) * exp(-thick * (t + dist)) * G.lightScale);
 }
 
-struct Path { L: vec3f, albedo: vec3f, normal: vec3f, dist: f32, direct: vec3f }; // direct: haze, sky and lamps seen without any bounce
+struct Path { L: vec3f, albedo: vec3f, normal: vec3f, dist: f32, direct: vec3f, actor: f32 }; // direct: haze, sky and lamps seen without any bounce
 fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
-  var out = Path(vec3f(0.0), vec3f(1.0), vec3f(0.0), 0.0, vec3f(0.0));
+  var out = Path(vec3f(0.0), vec3f(1.0), vec3f(0.0), 0.0, vec3f(0.0), 0.0);
   var o = o0; var d = d0; var T = vec3f(1.0); var lastPdf = -1.0;  // -1: seen directly or in a mirror
   var cone = 0.0; var gap = spread; var mirror = true;             // mirror: nothing rough on the way yet
   var glow = vec3f(0.0);                                           // from the lamps in the haze: noisy, so not part of `direct`
@@ -283,7 +286,7 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
     cone += gap * h.t; coneWidth = cone;
     var s = surface(h, o, d);
     if (step == first) { // mirrors are marked by a short normal: the live filter treats them with more care
-      out.albedo = s.albedo; out.normal = s.n; out.dist = before + h.t; if (s.kind == M_WATER) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; } else if (s.coat > 0.4 || s.rough < 0.12) { out.normal = s.n * 0.5; } }
+      out.albedo = s.albedo; out.normal = s.n; out.dist = before + h.t; out.actor = f32(instances[h.inst].actor); if (s.kind == M_WATER) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; } else if (s.coat > 0.4 || s.rough < 0.12) { out.normal = s.n * 0.5; } }
     let v = -d;
     if (s.kind == M_EMIT) {
       if (step == first && materials[s.mat].extra < -1.5) { o = offset(s, d); before += h.t; first = step + 1u; continue; } // a spark: drawn afterwards, exactly (src/sparks.cpp, sparks.wgsl)
@@ -352,7 +355,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
     let target_ = G.eye + dir * G.focus; let from_ = G.eye + G.right * lens.x + G.up * lens.y;
     let p = path(from_, normalize(target_ - from_), 2.0 * G.tanY / f32(G.res.y));
     if (all(p.L >= vec3f(0.0)) && all(p.L < vec3f(1e9))) {
-      sum.sum += vec4f(p.L, 1.0); sum.albedo += vec4f(p.albedo, 0.0); sum.normal += vec4f(p.normal, 0.0); sum.albedo.w = p.dist; sum.direct += vec4f(p.direct, 0.0);
+      sum.sum += vec4f(p.L, 1.0); sum.albedo += vec4f(p.albedo, 0.0); sum.normal += vec4f(p.normal, 0.0); sum.albedo.w = p.dist; sum.direct += vec4f(p.direct, 0.0); sum.direct.w = p.actor;
     }
   }
   sum.normal.w += f32(raysCast);

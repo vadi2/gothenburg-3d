@@ -13,7 +13,7 @@ export function addLampGlow(ctx) {
     return group;
   };
   ctx.onUpdate(() => {
-    const dark = ctx.sky.night > 0.05;
+    const dark = ctx.sky.lamps > 0.05;
     if (dark) prepare();
     if (group) group.visible = dark;
   });
@@ -21,7 +21,7 @@ export function addLampGlow(ctx) {
 }
 
 function build(THREE, ctx) {
-  const uniforms = { night: ctx.sky.uniforms.night, pxPerM: { value: 600 }, fade: { value: 700 } };
+  const uniforms = { night: ctx.sky.uniforms.lamps, pxPerM: { value: 600 }, fade: { value: 700 } };
   const group = new THREE.Group(), size = new THREE.Vector2();
   group.name = 'lamp-glow';
   let shown = 0;
@@ -142,7 +142,7 @@ function addNearbyLights(THREE, ctx, group) {
       const c = near[k];
       // A lantern hung lower than 4 m is a small one: a street lamp's light that close would burn out the wall behind it.
       const low = c ? Math.min(1, Math.max(0, heads[c.i + 1] - ctx.heightAt(heads[c.i], heads[c.i + 2])) / 4) ** 4 : 0;
-      l.intensity = c ? CANDELA * low * ctx.sky.night * Math.min(1, Math.max(0, limit - c.d) / 6) : 0;
+      l.intensity = c ? CANDELA * low * ctx.sky.lamps * Math.min(1, Math.max(0, limit - c.d) / 6) : 0;
       if (c) { // a metre further out than the head, away from the pole, or its top would burn out to white
         const a = ctx.lampDirs[c.i / 3];
         l.position.set(heads[c.i] + Math.sin(a), heads[c.i + 1] - 0.55, heads[c.i + 2] + Math.cos(a));

@@ -27,7 +27,6 @@ SETS = {
     'planks':      ('white_planks_clean', 0),
     'deck':        ('weathered_planks', 0),
     'rooftile':    ('clay_roof_tiles_02', 0),
-    'sheet':       ('metal_plate', 0),
     'paint':       ('blue_metal_plate', 0),
     'rust':        ('rusty_painted_metal', 0),
     'corrugated':  ('corrugated_iron_02', 0),
@@ -82,6 +81,37 @@ def pack(name, size, out):
     return f'{name}: {ph}, roughness {rr.mean() / 255:.2f}'
 
 
+
+def sheet(size, out):
+    """Sheet metal as on the roofs of the old town, made here: four standing seams per repeat (0.6 m apart), cross joints, soft dents and streaks."""
+    if os.path.exists(f'{out}/sheet_c.jpg') and Image.open(f'{out}/sheet_c.jpg').info.get('comment') == b'seams':
+        return 'sheet: there'
+    rng = np.random.default_rng(5)
+
+    def soft(nx, ny):  # noise that repeats
+        k = np.fft.fftfreq(size) * size
+        w = np.exp(-0.5 * ((k[None, :] / nx) ** 2 + (k[:, None] / ny) ** 2))
+        v = np.fft.ifft2(np.fft.fft2(rng.standard_normal((size, size))) * w).real
+        return v / v.std()
+    x = np.arange(size) / size * 4; near = np.abs(x - np.floor(x) - 0.5) * 2.4 / 4   # metres to the closest seam
+    ridge = np.broadcast_to(np.clip(1 - near / 0.012, 0, 1) ** 0.5, (size, size)).copy()
+    lane, y = np.floor(x + 0.5).astype(int) % 4, np.arange(size) / size
+    joint = np.zeros((size, size))
+    for c, at in enumerate((0.13, 0.62, 0.37, 0.86)):
+        joint[:, lane == c] = np.clip(1 - np.abs(y - at) * 2.4 / 0.008, 0, 1)[:, None]
+    metres = 0.022 * ridge + 0.003 * joint + 0.0012 * soft(9, 9)
+    step = 2.4 / size; dx = (np.roll(metres, -1, 1) - np.roll(metres, 1, 1)) / (2 * step); dy = (np.roll(metres, -1, 0) - np.roll(metres, 1, 0)) / (2 * step)
+    n = np.stack([-dx, dy, np.ones_like(dx)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    lin = 0.5 * np.clip(1 + 0.10 * soft(5, 5) + 0.09 * soft(60, 3) + 0.05 * soft(200, 200) - 0.35 * joint + 0.1 * ridge, 0.3, 1.7)
+    rough = np.clip(0.5 + 0.05 * soft(12, 4) + 0.03 * soft(150, 150), 0.25, 0.8)
+    byte = lambda v: (np.clip(v, 0, 1) * 255 + 0.5).astype(np.uint8)
+    dark = 1 - 0.5 * np.broadcast_to(np.exp(-((near - 0.02) / 0.012) ** 2), (size, size))
+    Image.fromarray(np.stack([byte(np.stack([ridge, rough, dark], -1))])[0]).save(f'{out}/sheet_h.jpg', quality=92, subsampling=0)
+    Image.fromarray(byte(n * 0.5 + 0.5)).save(f'{out}/sheet_n.jpg', quality=93, subsampling=0)
+    Image.fromarray(np.repeat(byte(lin ** (1 / 2.2))[..., None], 3, -1)).save(f'{out}/sheet_c.jpg', quality=92, comment=b'seams')
+    return 'sheet: made'
+
+
 def sky(name, out):
     path = f'{out}/{name}.hdr'
     if not os.path.exists(path):
@@ -93,6 +123,6 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('--size', type=int, default=1024); p.add_argument('--out', default=os.path.join(os.path.dirname(__file__), '../assets'))
     a = p.parse_args(); t, s = f'{a.out}/textures', f'{a.out}/skies'; os.makedirs(t, exist_ok=True); os.makedirs(s, exist_ok=True)
     with cf.ThreadPoolExecutor(4) as ex:
-        jobs = [ex.submit(pack, n, a.size, t) for n in SETS] + [ex.submit(sky, n, s) for n in SKIES]
+        jobs = [ex.submit(sheet, a.size, t)] + [ex.submit(pack, n, a.size, t) for n in SETS] + [ex.submit(sky, n, s) for n in SKIES]
         for j in jobs:
             print(j.result(), flush=True)

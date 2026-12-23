@@ -44,6 +44,16 @@ static std::vector<uint8_t> planes(const uint8_t* d, size_t size, size_t stride,
   return o;
 }
 
+/// Moments whose corners lie on a grid of 1/8192 m (--living) are kept as whole numbers, each as the difference to the moment before: a fifth of the size.
+static bool stepwise(const std::vector<Actor>& actors) { return !actors.empty() && actors[0].bend != 0; }
+static void differences(std::vector<Moment>& m, const std::vector<Actor>& actors, bool undo) {
+  std::vector<uint32_t> done; auto fold = [](int32_t x) { return uint32_t(x << 1) ^ uint32_t(x >> 31); }; auto open = [](uint32_t x) { return int32_t(x >> 1) ^ -int32_t(x & 1); };
+  for (auto& a : actors) { if (!a.phases || std::find(done.begin(), done.end(), a.firstMorph) != done.end()) continue; done.push_back(a.firstMorph); const size_t n = a.vertCount, all = n * a.phases; Moment* q = &m[a.firstMorph];
+    auto step = [&](size_t i) { for (int c = 0; c < 3; c++) { uint32_t bits; int32_t was = 0; if (undo) { memcpy(&bits, &q[i].p[c], 4); int32_t v = open(bits); if (i >= n) { was = int32_t(lroundf(q[i - n].p[c] * 8192)); } q[i].p[c] = float(v + was) / 8192; } else { if (i >= n) was = int32_t(lroundf(q[i - n].p[c] * 8192)); bits = fold(int32_t(lroundf(q[i].p[c] * 8192)) - was); memcpy(&q[i].p[c], &bits, 4); } }
+      if (i >= n) { uint32_t w = q[i - n].n, x = q[i].n, r = 0; for (int k = 0; k < 32; k += 16) { uint16_t a16 = uint16_t(x >> k), b16 = uint16_t(w >> k); r |= uint32_t(uint16_t(undo ? a16 + b16 : a16 - b16)) << k; } q[i].n = r; } };
+    if (undo) for (size_t i = 0; i < all; i++) step(i); else for (size_t i = all; i-- > 0;) step(i); }
+}
+
 bool Scene::save(const std::string& path) const {
   FILE* f = fopen(path.c_str(), "wb"); if (!f) return false;
   fwrite("GSC1", 1, 4, f);
@@ -61,7 +71,7 @@ bool Scene::save(const std::string& path) const {
   put(f, 10, s.data(), s.size());
   for (uint32_t k = 0; k < 2; k++) if (!atlas[k].empty()) putv(f, 11 + k, atlas[k]);
   if (!sparks.empty()) putv(f, 15, sparks);
-  if (!actors.empty()) { putv(f, 13, actors); auto m = planes((const uint8_t*)morph.data(), morph.size() * sizeof(Moment), sizeof(Moment), false); putv(f, 14, m); }
+  if (!actors.empty()) { putv(f, 13, actors); auto d2 = morph; if (stepwise(actors)) differences(d2, actors, false); auto m = planes((const uint8_t*)d2.data(), d2.size() * sizeof(Moment), sizeof(Moment), false); putv(f, 14, m); }
   fclose(f); return true;
 }
 
@@ -83,11 +93,12 @@ bool Scene::parse(const uint8_t* d, size_t size) {
       case 6: take(materials); break; case 7: take(lights); break;
       case 8: materialNames = split(s); break; case 9: layers = split(s); break;
       case 15: take(sparks); break;
-      case 13: take(actors); break; case 14: raw = planes(raw.data(), raw.size(), sizeof(Moment), true); take(morph); break;
+      case 13: take(actors); break; case 14: raw = planes(raw.data(), raw.size(), sizeof(Moment), true); take(morph); if (stepwise(actors)) differences(morph, actors, true); break;
       case 11: take(atlas[0]); break; case 12: take(atlas[1]); break;
       case 10: for (auto& l : split(s)) { Shot t; char nm[64]; if (sscanf(l.c_str(), "%63s %f %f %f %f %f %f %f %f %f %f", nm, t.eye, t.eye + 1, t.eye + 2, t.at, t.at + 1, t.at + 2, &t.focal, &t.focus, &t.stop, &t.roll) >= 7) { t.name = nm; shots.push_back(t); } }
     }
   }
+  for (auto& a : actors) if (a.bend != 0) { for (size_t k = 0; k < actors.size(); k++) instances[actors[k].instance].pad = uint32_t(k) + 1; move(0, *this); break; } // their corners are not in the file
   return !verts.empty();
 }
 
@@ -98,20 +109,39 @@ bool Scene::load(const std::string& path) {
   return n == d.size() && parse(d.data(), n);
 }
 
+void Actor::at(float d, float* o) const {
+  float s = d, side = 0, a = 0; const float r = std::fabs(bend), L = back + ahead, half = 3.14159265f * r;
+  if (r > 0) { float u = d + back; u -= floorf(u / round()) * round();
+    if (u < L) s = u - back; else if (u < L + half) { a = (u - L) / r; s = ahead + r * sinf(a); side = r * (1 - cosf(a)); }
+    else if (u < 2 * L + half) { a = 3.14159265f; s = ahead - (u - L - half); side = 2 * r; } else { float q = (u - 2 * L - half) / r; a = 3.14159265f + q; s = -back - r * sinf(q); side = r * (1 + cosf(q)); } }
+  if (bend < 0) { side = -side; a = -a; } const float dx = sinf(turn), dz = cosf(turn); o[0] = x + dx * s + dz * side; o[1] = z + dz * s - dx * side; o[2] = turn + a;
+}
+
+float Actor::gone(float t) const {
+  const float d = speed * t; if (phases || bend == 0) return d;
+  const float half = round() / 2, L = back + ahead, turns = L + (half - L) / 2, W = std::min(half / 2, 60.f); // the middle of the first turn, and how far from it they brake
+  float u = d + back - turns, n = floorf(u / half + .5f); u = (u - n * half) / W; if (std::fabs(u) >= 1) return d;
+  const float v = u * u; return n * half + turns - back + W * u * (.4f + v * (1.2f - .6f * v)); // slope .4 in the turn, 1 where it joins the straight
+}
+
 static void place(const Actor& a, float d, float* m) { // rows of a 3x4 matrix; rigid things lean with the ground
+  if (a.bend != 0) { float o[3]; a.at(d, o); float q = (d + a.back) / a.round(); q = (q - floorf(q)) * 63; int i = std::min(62, int(q)); // here the heights go once round
+    const float c = cosf(o[2]) * a.size, s = sinf(o[2]) * a.size, h = a.y[i] + (a.y[i + 1] - a.y[i]) * (q - float(i));
+    if (!a.phases) { const float sl = (a.y[i + 1] - a.y[i]) * 63 / a.round(), k = 1 / sqrtf(1 + sl * sl), r[12] = {c, -s * sl * k, s * k, o[0], 0, a.size * k, a.size * sl * k, h, -s, -c * sl * k, c * k, o[1]}; memcpy(m, r, sizeof r); return; }
+    const float r[12] = {c, 0, s, o[0], 0, a.size, 0, h, -s, 0, c, o[1]}; memcpy(m, r, sizeof r); return; }
   float dx = sinf(a.turn), dz = cosf(a.turn); auto y = [&](float s) { float q = std::clamp(s / a.step + 2, 0.f, 62.99f); int i = int(q); return a.y[i] + (a.y[i + 1] - a.y[i]) * (q - float(i)); };
   float slope = a.phases ? 0 : (y(d + 1.4f) - y(d - 1.4f)) / 2.8f, h = a.phases ? y(d) : (y(d + 1.4f) + y(d - 1.4f)) / 2, k = 1 / sqrtf(1 + slope * slope), g = a.size;
   float r[12] = {dz * g, -dx * slope * k * g, dx * k * g, a.x + dx * d, 0, k * g, slope * k * g, h, -dx * g, -dz * slope * k * g, dz * k * g, a.z + dz * d}; memcpy(m, r, sizeof r);
 }
 
-void Scene::move(float t, const Scene& was) {
+void Scene::move(float t, const Scene& was, bool corners) {
   for (const Actor& a : actors) {
-    float m0[12], *m = instances[a.instance].m; place(a, 0, m0); place(a, a.speed * t, m);
+    float m0[12], *m = instances[a.instance].m; place(a, 0, m0); place(a, a.gone(t), m);
     for (uint32_t i = a.firstLight; i < a.firstLight + a.lightCount; i++) { // rotation by m * m0^-1, both without scale
       const Light& w = was.lights[i]; Light& l = lights[i]; float p[3], q[3], e[3], f[3]; for (int k = 0; k < 3; k++) { p[k] = w.p[k] - m0[k * 4 + 3]; }
       for (int k = 0; k < 3; k++) { q[k] = m0[k] * p[0] + m0[4 + k] * p[1] + m0[8 + k] * p[2]; e[k] = m0[k] * w.dir[0] + m0[4 + k] * w.dir[1] + m0[8 + k] * w.dir[2]; }
       for (int k = 0; k < 3; k++) { l.p[k] = m[k * 4] * q[0] + m[k * 4 + 1] * q[1] + m[k * 4 + 2] * q[2] + m[k * 4 + 3]; f[k] = m[k * 4] * e[0] + m[k * 4 + 1] * e[1] + m[k * 4 + 2] * e[2]; l.dir[k] = f[k]; } }
-    if (!a.phases) continue;
+    if (!a.phases || !corners) continue;
     float c = a.start + a.speed * t / a.metres; c = (c - floorf(c)) * float(a.phases); uint32_t i = std::min(uint32_t(c), a.phases - 1), j = (i + 1) % a.phases; float u = c - float(i);
     const Moment *A = &morph[a.firstMorph + size_t(i) * a.vertCount], *B = &morph[a.firstMorph + size_t(j) * a.vertCount];
     for (uint32_t v = 0; v < a.vertCount; v++) { Vertex& o = verts[a.firstVert + v]; float n[3], p[3]; unpackNormal(A[v].n, n); unpackNormal(B[v].n, p); for (int k = 0; k < 3; k++) { o.p[k] = A[v].p[k] + (B[v].p[k] - A[v].p[k]) * u; n[k] += (p[k] - n[k]) * u; }
