@@ -6,7 +6,7 @@
 import { rng } from '../core/geo.js';
 
 const N = 512; // px per side of the pattern
-const PHOTOS = ['asphalt-worn', 'asphalt-new', 'gravel', 'setts', 'concrete-slabs']; // core/materials.js; the pattern is there until they arrive
+const PHOTOS = ['asphalt-worn', 'asphalt-new', 'gravel', 'setts', 'concrete-slabs', 'setts-arcs']; // core/materials.js; the pattern is there until they arrive
 
 export default {
   name: 'street-surfaces',
@@ -137,7 +137,7 @@ const COMMON = /* glsl */`
     float stone = photoOn < 1.0 ? texture2D(pattern, at).b : 1.0;
     rough = 0.95 - 0.5 * stone; // worn smooth on top, dirt in the joints
     vec3 tone = vec3(0.4 + 0.85 * stone);
-    if (photoOn > 0.0) tone = mix(tone, SETTS * lay(3, at * 2.4, dir), photoOn);
+    if (photoOn > 0.0) tone = mix(tone, SETTS * lay(dark ? 5 : 3, at * 2.4, dir), photoOn);
     // Every 7.2 m a row of slabs, 60 cm wide and 1.2 m long. All of it lines up with the setts, which are 10 cm.
     vec2 m = abs(fract(at / 3.0) - 0.5) * 7.2, px = fwidth(vStreet);
     float soft = 0.5 * (px.x + px.y) + 0.004, across = square ? min(m.x, m.y) : m.y, along = (square && m.x < m.y ? at.y : at.x) * 2.0;

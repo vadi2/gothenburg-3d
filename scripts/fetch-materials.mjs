@@ -1,5 +1,7 @@
 // Makes the photographed materials of src/core/material-table.js: downloads each from Poly Haven (CC0), scales it down
 // and packs it as WebP into public/materials (Standard) and public/cinematic/materials (Cinematic).
+// Materials marked `own` come from photos of Gothenburg by the owner of this game. The photos stay with them; what is made
+// from the ground in them goes into data-raw/materials/own/<name>-Diffuse.png, -nor_gl.png and -arm.png before this runs.
 // Writes where everything came from to public/materials/SOURCES.md and to the list in public/credits.html.
 //
 //   npm i --no-save sharp
@@ -11,7 +13,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { LEVELS, MATERIALS, MEAN, OPEN } from '../src/core/material-table.js';
 
 const { default: sharp } = await import('sharp').catch(() => { console.error('First: npm i --no-save sharp'); process.exit(1); });
-const HEADERS = { 'user-agent': 'texture-fetch/1.0' }, RAW = 'data-raw/materials', LIST = 'public/materials/SOURCES.md';
+const HEADERS = { 'user-agent': 'texture-fetch/1.0' }, RAW = 'data-raw/materials', LIST = 'public/materials/SOURCES.md', OWN = 'Photo of the ground in Gothenburg';
 const only = process.argv.slice(2), unknown = only.filter((n) => !MATERIALS[n]);
 if (unknown.length) { console.error(`Not in material-table.js: ${unknown}`); process.exit(1); }
 
@@ -33,6 +35,11 @@ async function map(id, files, kind) {
   const data = readFileSync(path), sum = createHash('md5').update(data).digest('hex');
   if (sum !== md5) throw new Error(`${path}: md5 ${sum} instead of ${md5}. The site has a new version: delete the file to get it.`);
   return { data, url, md5 };
+}
+
+function mine(name, kind) {
+  const data = readFileSync(`${RAW}/own/${name}-${kind}.png`);
+  return { data, md5: createHash('md5').update(data).digest('hex') };
 }
 
 const pixels = (data, px) => sharp(data).resize(px, px, { fit: 'fill' }).removeAlpha().raw().toBuffer();
@@ -60,9 +67,10 @@ function evenColour(rgb, n, flat) {
 }
 
 async function make(name) {
-  const { source: id, flat, standard = true } = MATERIALS[name];
-  const files = await json(`https://api.polyhaven.com/files/${id}`), info = await json(`https://api.polyhaven.com/info/${id}`);
-  const [colour, normal, arm] = [await map(id, files, 'Diffuse'), await map(id, files, 'nor_gl'), await map(id, files, 'arm')];
+  const { source: id, own, flat, standard = true } = MATERIALS[name];
+  const files = own ? null : await json(`https://api.polyhaven.com/files/${id}`), info = own ? null : await json(`https://api.polyhaven.com/info/${id}`);
+  const get = own ? (kind) => mine(name, kind) : (kind) => map(id, files, kind);
+  const [colour, normal, arm] = [await get('Diffuse'), await get('nor_gl'), await get('arm')];
   const sizes = {};
   for (const [level, { px, dir, planes, quality }] of Object.entries(LEVELS)) {
     if (level === 'standard' && !standard) continue;
@@ -85,7 +93,8 @@ async function make(name) {
     await save((q) => sharp(relief, { raw: { width: px, height: px * planes.length, channels: 1 } }).webp({ quality: q, effort: 6 }), quality.relief, path('relief'));
     sizes[level] = ['colour', 'relief'].map((w) => Math.round(statSync(path(w)).size / 1024));
   }
-  console.log(name, id, JSON.stringify(sizes));
+  console.log(name, own ?? id, JSON.stringify(sizes));
+  if (own) return `| ${name} | ${OWN}${own === 'Gothenburg' ? '' : `, ${own}`} | the owner of this game | for this game | ${colour.md5} | ${normal.md5} | ${arm.md5} |`;
   return `| ${name} | [${info.name}](https://polyhaven.com/a/${id}) | ${Object.keys(info.authors).join(', ')} | CC0 1.0 | ${colour.md5} | ${normal.md5} | ${arm.md5} |`;
 }
 
@@ -93,21 +102,22 @@ mkdirSync(RAW, { recursive: true });
 mkdirSync('public/materials', { recursive: true });
 const rows = new Map();
 if (existsSync(LIST)) for (const line of readFileSync(LIST, 'utf8').split('\n')) { const name = line.split(' ')[1]; if (MATERIALS[name]) rows.set(name, line); }
-const todo = only.length ? only : Object.keys(MATERIALS);
+const todo = only.length ? only : Object.keys(MATERIALS).filter((n) => !MATERIALS[n].own || existsSync(`${RAW}/own/${n}-arm.png`));
 await Promise.all([0, 1, 2].map(async () => { while (todo.length) { const name = todo.shift(); rows.set(name, await make(name)); } }));
 
 const names = Object.keys(MATERIALS).filter((n) => rows.has(n));
 writeFileSync(LIST, `# Photographed materials
 
 Made by \`node scripts/fetch-materials.mjs\` from textures of [Poly Haven](https://polyhaven.com), all
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) ([licence page](https://polyhaven.com/license)). Do not edit by hand.
-The last columns are the md5 sums of the 2k JPG files used: colour, normal (GL), and occlusion/roughness/metalness.
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) ([licence page](https://polyhaven.com/license)), and from photos taken
+in Gothenburg by the owner of this game. Do not edit by hand.
+The last columns are the md5 sums of the files used (2k JPG from Poly Haven): colour, normal (GL), and occlusion/roughness/metalness.
 
 | material | texture | author | licence | colour | normal | arm |
 |---|---|---|---|---|---|---|
 ${names.map((n) => rows.get(n)).join('\n')}
 `);
-const links = names.map((n) => { const [, , texture, author] = rows.get(n).split('|'), [, title, url] = texture.match(/\[(.*)\]\((.*)\)/); return `<a href="${url}">${title}</a> by ${author.trim()}`; });
+const links = names.filter((n) => !MATERIALS[n].own).map((n) => { const [, , texture, author] = rows.get(n).split('|'), [, title, url] = texture.match(/\[(.*)\]\((.*)\)/); return `<a href="${url}">${title}</a> by ${author.trim()}`; });
 const page = readFileSync('public/credits.html', 'utf8'), marks = /<!-- materials -->[\s\S]*?<!-- \/materials -->/;
 if (!marks.test(page)) throw new Error('public/credits.html lost its <!-- materials --> markers');
-writeFileSync('public/credits.html', page.replace(marks, `<!-- materials -->\n<li>Photographed materials from <a href="https://polyhaven.com">Poly Haven</a> (CC0): ${links.join(',\n')}.</li>\n<!-- /materials -->`));
+writeFileSync('public/credits.html', page.replace(marks, `<!-- materials -->\n<li>Photographed materials from <a href="https://polyhaven.com">Poly Haven</a> (CC0): ${links.join(',\n')}.</li>\n<li>${names.filter((n) => MATERIALS[n].own).map((n) => `<code>${n}</code> (${MATERIALS[n].own})`).join(', ')}: made from photos of the ground in Gothenburg, taken by the owner of this game.</li>\n<!-- /materials -->`));
