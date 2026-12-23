@@ -9,6 +9,8 @@ import { Grid } from '../core/spatial.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
 import { highwayLanes, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
+import { buildCar } from './cars/body.js';
+import { CARS, PAINTS } from './cars/specs.js';
 
 // speed: m/s, density: vehicles per metre of lane, rank: used to prefer the bigger road at junctions.
 const CLASS = {
@@ -33,10 +35,10 @@ const PEOPLE = 190, PATIENCE = 3;         // metres from the focus within which 
 const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to where the plainest shape is enough
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
-const TYPES = Object.entries({ hatch: 0.42, estate: 0.42, van: 0.16, bus: 0 }).map(([name, share]) => {
-  const spec = SPECS[name];
-  return { name, share, spec, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] };
-});
+const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
+const TYPES = Object.entries({ hatch: 0.33, estate: 0.12, van: 0.14, bus: 0 }).map(([name, share]) => typeOf(name, share, SPECS[name]));
+// Built in Gothenburg, see cars/specs.js: about four in ten, nearly all of them from this century.
+for (const [name, share] of Object.entries({ v60: 0.09, v70: 0.1, v90: 0.06, xc60: 0.09, xc90: 0.045, e740: 0.01, e240: 0.009, s240: 0.006 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
 const BUS = TYPES[3];
 const PAINT = ['#e9eaea', '#e9eaea', '#24272b', '#24272b', '#6d7278', '#6d7278', '#a9adb1', '#a9adb1', '#2a4468', '#7d1f1f', '#3d4a3c', '#b8a98c'];
 const BUS_PAINT = ['#2f8f83', '#e6e2d6', '#c9862b'];
@@ -96,12 +98,11 @@ export default {
       const pl = ctx.player.position;
       if (Math.hypot(p.x - pl.x, p.z - pl.z) < 18) return;
       for (const o of lane.vehicles) if (Math.abs(o.s - s) < (o.type.length + type.length) / 2 + LANE_CAPACITY_GAP) return;
-      const paint = type === BUS ? BUS_PAINT : PAINT;
       const v = {
         type, lane, s, prev: null, route: [],
         speed: lane.speed * 0.7, cruise: 0.85 + random() * 0.25,
         side: random() < 0.5 ? -1 : 1,             // which lane of a wide one-way road
-        paint: new ctx.THREE.Color(paint[Math.floor(random() * paint.length)]),
+        paint: new ctx.THREE.Color(pickPaint(type, random)),
         x: p.x, y: 0, z: p.z, heading: null, pitch: 0, tilt: 0, braking: 0,
         held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
         roll: random() * 6, blink: 0, steer: 0, looks: random(), grow: anywhere ? 1 : 0,
@@ -618,7 +619,10 @@ export default {
         ctx.stats.trafficLanes = net.lanes.length;
         ctx.mark('traffic');
       }
-      if (details && ctx.spare(() => details.next().done)) details = null;
+      if (details) { // also the shapes that the first cars need
+        if (ctx.spare(() => details.next().done)) details = null;
+        if (!fleet.ready()) return;
+      }
       time += dt; frame++;
       const jumped = updateFocus();
       if ((refreshIn -= dt) <= 0 || jumped) { refreshNearby(); refreshIn = 1; }
@@ -993,6 +997,12 @@ function insertVehicle(lane, v) {
   lane.vehicles.splice(i, 0, v);
 }
 
+function pickPaint(type, random) {
+  if (!type.own) { const paint = type === BUS ? BUS_PAINT : PAINT; return paint[Math.floor(random() * paint.length)]; }
+  let r = random() * type.own.reduce((sum, [, n]) => sum + n, 0);
+  return (type.own.find(([, n]) => (r -= n) < 0) ?? type.own[0])[0];
+}
+
 function pickType(random) {
   let r = random();
   for (const t of TYPES) if ((r -= t.share) < 0) return t;
@@ -1242,7 +1252,7 @@ function createLights(ctx, lampsOf) {
 
 
 /** Adds what the vehicle parts do (paint, lamps, wheels, people) and what lacquer and glass reflect to a Lambert material. */
-function vehicleShader(material, night, glass) {
+export function vehicleShader(material, night, glass) {
   const real = material.isMeshStandardMaterial; // Cinematic: reflects the sky by itself, see sky-env.js
   const define = Object.entries(PART).map(([k, v]) => `#define P_${k} ${v}`).join('\n');
   material.onBeforeCompile = (sh) => {
@@ -1379,11 +1389,12 @@ function createFleet(ctx) {
   };
   const models = new Map(), reach = NEAR[ctx.quality] ?? NEAR.standard;
   const finish = (steps) => { for (;;) { const s = steps.next(); if (s.done) return s.value; } };
-  for (const type of TYPES) models.set(type, { 
-    far: [mesh(`traffic-${type.name}`, finish(buildVehicle(THREE, type.spec, false)).body, paint, MAX_VEHICLES)],
-    plain: [mesh(`traffic-${type.name}-plain`, finish(buildVehicle(THREE, type.spec, false, true)).body, paint, MAX_VEHICLES)], near: null });
+  /** detail: 2 = close by, 1 = the usual, 0 = far away. */
+  const shape = (type, detail) => (type.own ? buildCar(THREE, type.spec, detail) : buildVehicle(THREE, type.spec, detail === 2, detail === 0));
   const lampPlaces = new Map(); // per type, where its lamps are: to the side, up, forward
-  for (const type of TYPES) {
+  function* simple(type) {
+    const one = (name, { body }) => mesh(name, body, paint, MAX_VEHICLES);
+    models.set(type, { far: [one(`traffic-${type.name}`, yield* shape(type, 1))], plain: [one(`traffic-${type.name}-plain`, yield* shape(type, 0))], near: null });
     const { position, part } = models.get(type).plain[0].geometry.attributes, middle = (look) => {
       let n = 0, x = 0, y = 0, z = 0;
       for (let i = 0; i < part.count; i++) if (part.getX(i) === look && position.getX(i) > 0) { n++; x += position.getX(i); y += position.getY(i); z += position.getZ(i); }
@@ -1391,14 +1402,18 @@ function createFleet(ctx) {
     };
     lampPlaces.set(type, { front: middle(PART.HEADLIGHT), back: middle(PART.BRAKE_LIGHT) });
   }
+  for (const type of TYPES) if (!type.own) finish(simple(type));
   const lights = createLights(ctx, (type) => lampPlaces.get(type));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ');
   const pos = new THREE.Vector3(), size = new THREE.Vector3();
   return {
+    /** Is there a shape for every type? */
+    ready: () => models.size === TYPES.length,
     /** The detailed models. Made in slices once the game runs; until then the simple ones are used everywhere. */
     * details() {
+      for (const type of TYPES) if (type.own) { yield* simple(type); yield; }
       for (const type of TYPES) {
-        const { body, glass } = yield* buildVehicle(THREE, type.spec, true);
+        const { body, glass } = yield* shape(type, 2);
         const near = [mesh(`traffic-${type.name}-near`, body, paintNear, MAX_NEAR), mesh(`traffic-${type.name}-glass`, glass, paneNear, MAX_NEAR)];
         yield;
         // New shaders: have them ready before the first frame that needs them.
@@ -1425,7 +1440,7 @@ function createFleet(ctx) {
         lights.add(v, M);
       }
       for (const m of all) {
-        if (!m.count) continue;
+        if (!(m.visible = m.count > 0)) continue; // no draw call for types that are not around
         const { motion, looks } = m.geometry.attributes;
         for (const a of [m.instanceMatrix, m.instanceColor, motion, looks]) {
           a.clearUpdateRanges(); a.addUpdateRange(0, m.count * a.itemSize); a.needsUpdate = true;

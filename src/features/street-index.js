@@ -4,6 +4,9 @@ import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { highwayLanes, isHighway, isRamp, linesOf, roadWidth } from '../core/road-width.js';
 
+/** Older way to share out time, for branches that still import it. Use ctx.spare() instead: core/spare-time.js. */
+export const slice = () => 4; // ms
+
 export const MAJOR = 0, SERVICE = 1, CYCLE = 2, RAIL = 3;
 export const CARS = (1 << MAJOR) | (1 << SERVICE), M_MAJOR = 1 << MAJOR, M_RAIL = 1 << RAIL;
 export const M_CUT = M_MAJOR | M_RAIL, M_MINOR = (1 << SERVICE) | (1 << CYCLE), M_ALL = 15;
@@ -60,6 +63,8 @@ function* indexStreets(segments, bridges) {
   }
   return {
     kerbed, marked, worn, tracks,
+    /** Pieces near x,z: those whose bounds reach the same 20 m cell. */
+    around: (x, z) => grid.at(x, z),
     /** First piece of one of the kinds (bit mask) whose surface, shrunk by `inset`, covers x,z. */
     covering(x, z, mask, inset = 0) {
       for (const p of grid.at(x, z)) {
