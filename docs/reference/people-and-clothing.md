@@ -1,5 +1,8 @@
 # People and clothing
 
+Winter [haga-winter, haga-snow]: nearly all dressed in black, navy and grey with single light hats and scarves; close together in the middle of the street,
+many in pairs, bags in hand. Night photos show people as dark shapes against lit windows.
+
 - **Most people at cafés sit.** In the courtyards off Magasinsgatan 30–50 sit on folding chairs, benches and steps, a few stand in line
   [magasin-yard]. Tredje Långgatan: about 20 at tables, 5 walking [tredje-lang].
 - They come in **groups of two to five**, turned towards each other. Singles look at a phone or carry something.
