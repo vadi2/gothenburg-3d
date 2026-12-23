@@ -419,6 +419,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
   if (k == 15) return vec3(1.0, 0.56, 0.22) * room(v, n);
+  if (k == 10 && vPane > 0.5) return vec3(1.0, 0.72, 0.4) * 1.7; // kind 42: small bulbs, white by day
   if (k == 10) {
     float a = atan(vSpot.y, vSpot.x) / 6.2832, q = a * 3.0 - length(vSpot.xy) * 0.02 - uClock * 0.08;
     vec3 h = 0.5 + 0.5 * cos(6.2832 * (q + vec3(0.0, 0.33, 0.67)));

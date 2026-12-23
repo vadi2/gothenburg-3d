@@ -28,10 +28,11 @@ import harlandaTerminal from './landmarks/harlanda-terminal.js';
 import packhusplatsen from './landmarks/packhusplatsen.js';
 import schoolJarntorget from './landmarks/school-jarntorget.js';
 import hagaCorners from './landmarks/haga-corners.js';
+import liseberg from './landmarks/liseberg.js';
 import chalmers from './landmarks/chalmers.js';
 import guldheden from './landmarks/guldheden.js';
 
-const BUILDINGS = [...oldTown, ...packhusplatsen, ...hagaEdge, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen, ...modernHalls, ...harlandaTerminal, ...schoolJarntorget, ...hagaCorners, ...chalmers, ...guldheden];
+const BUILDINGS = [...oldTown, ...packhusplatsen, ...hagaEdge, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen, ...modernHalls, ...harlandaTerminal, ...schoolJarntorget, ...hagaCorners, ...chalmers, ...guldheden, ...liseberg];
 
 export default {
   name: 'landmarks-buildings',
