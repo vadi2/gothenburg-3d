@@ -1,0 +1,13 @@
+partdown 2
+assembly "Park sofa" {
+  use boards = part("boards.part")
+  frame zero = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame left = place(origin: [-620, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame right = place(origin: [620, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  use end = part("end.part", copies: 2)
+  use bolts = part("bolts.part", copies: 2)
+  joint a = fixed(left, end[0].foot, same_way: true)
+  joint b = fixed(right, end[1].foot, same_way: true)
+  joint c = fixed(left, bolts[0].foot, same_way: true)
+  joint d = fixed(right, bolts[1].foot, same_way: true)
+}

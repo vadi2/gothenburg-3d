@@ -16,10 +16,10 @@ Status: ● in the game, ○ fits, not drawn yet. Of the PV only the PV544 is dr
 | ● | 140 | 1966–1974 | Torslanda | 4640 × 1730 × 1440, 2600 |
 | ● | 240 saloon and estate | 1974–1993 | Torslanda (also Kalmar, Ghent, ...) | 4790 × 1710 × 1430 / 1460, 2650 |
 | ● | 740 estate | 1985–1992 | Gothenburg (also Kalmar, Ghent, ...) | 4790 × 1760 × 1435, 2770 |
-| ○ | 850 | 1991–1997 | Torslanda | 4709 × 1760 × 1415, 2664 |
+| ● | 850 estate | 1991–1997 | Torslanda | 4709 × 1760 × 1415, 2664 |
 | ● | V70, third generation | 2006–2016 | Torslanda only | 4823 × 1861 × 1547, 2816 |
 | ○ | S80, S60 first and second generation | 1998–2018 | Torslanda | |
-| ○ | XC90, first generation | 2002–2014 | Torslanda | 4807 × 1909 × 1784, 2857 |
+| ● | XC90, first generation | 2002–2014 | Torslanda | 4807 × 1909 × 1784, 2857 |
 | ● | XC90, second generation | 2014– | Torslanda | 4950 × 1923 × 1776, 2984 |
 | ● | V90 | 2016–2025 | Torslanda only | 4936 × 1890 × 1475, 2941 |
 | ● | XC60, second generation | 2017– | Torslanda | 4688 × 1902 × 1658, 2865 |

@@ -104,6 +104,7 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
     mesh,
     same: () => mesh.geometry === g && mesh.instanceMatrix === matrix && names.every((k, j) => g.attributes[k] === attributes[j]),
     view(camera) {
+      if (mesh.userData.shadowOnly) { inView.visible = false; return; } // something else stands in for it in the picture
       viewFrustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       world.copy(mesh.matrixWorld);
       fill(inView, viewFrustum, camera.position, 0);
