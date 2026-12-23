@@ -65,6 +65,12 @@ try {
       }
       return res;
     }, KINDS);
+    // Lamps belong beside footpaths and cycleways, not on them.
+    const lampsInWay = await street.evaluate(() => {
+      const { ctx } = window.__game, { items } = ctx.posts.find((l) => l.kind === 'lamp');
+      const onPath = ({ x, z }) => { const r = ctx.nearestRoad(x, z, 3, (s) => s.level === 0 && ['footway', 'path', 'cycleway'].includes(s.cls)); return r && r.dist < r.seg.width / 2; };
+      return items.filter(onPath).length / items.length;
+    });
     // Straight through below bridges: the bike must follow the ground, not the deck above it.
     const below = await street.evaluate(() => {
       const { ctx, player: p } = window.__game, res = { rides: 0, reared: 0 };
@@ -107,7 +113,7 @@ try {
       return { n, through, away, whip: Math.round(whip) };
     });
     await street.close();
-    return { posts: result, below, shots };
+    return { posts: result, below, shots, lampsInWay };
   })();
   streetRides.catch(() => {}); // reported where it is awaited
   const m = await page.evaluate(() => {
@@ -224,7 +230,7 @@ try {
     return out;
   });
   m.handover = handover;
-  const { posts, below, shots } = await streetRides;
+  const { posts, below, shots, lampsInWay } = await streetRides;
   console.log(JSON.stringify(m));
   const near = (v, want, tol) => Math.abs(v - want) <= tol;
   check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
@@ -252,6 +258,7 @@ try {
   check('street furniture rarely stops the bike', sum('stopped') < sum('rides') * 0.15, `${sum('stopped')} of ${sum('rides')} rides: ${Object.entries(posts).filter(([, r]) => r.stopped).map(([k, r]) => `${k} ${r.stopped}`).join(', ')}`);
   check('off-centre trunks are glanced off', m.trees.glancedPct > 85, `${m.trees.glancedPct}% ride on`);
   check('no trunks on the streets', m.trees.onRoad === 0, `${m.trees.onRoad} found`);
+  check('lamps stand beside the paths', lampsInWay < 0.02, `${(lampsInWay * 100).toFixed(1)}% stand on one`);
   check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
   check('landings turn calmly', shots.whip < 200, `at most ${shots.whip}° per second`);
   check('the rider is there while landing', shots.away === 0, `missing in ${shots.away} of ${shots.n}`);

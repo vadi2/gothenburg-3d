@@ -8,6 +8,7 @@
 //   aFac  = (style, random seed 0..255, number of floors, flags)
 import { flatToXZArray, hash01 } from '../core/geo.js';
 import { heightField } from '../core/height-field.js';
+import { loadPassages, wallOpenings, passageHeight } from './passages.js';
 
 const TILE = 400;
 const FLOOR = 3.1;
@@ -100,10 +101,11 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const { buildings } = await ctx.load('buildings');
+    const passages = await loadPassages(ctx);
     ctx.progress('Raising buildings', 0.5);
     settleHeights(ctx, buildings);
-    // Colliders (outer ring only; courtyards are reachable only through gates, which we don't model yet).
-    for (const b of buildings) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
+    // Colliders (outer ring only; passages.js opens the courtyards and gateways).
+    for (const b of buildings) if (!b.open) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
 
     // The sky as physically based materials mirror it, borrowed for the window glass (one texture, kept up to date by sky-env.js).
     const mirror = new THREE.MeshStandardMaterial();
@@ -124,9 +126,11 @@ export default {
     ctx.scene.add(group);
 
     const { cols, rows, cell, x0, z0, h } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h } : null;
-    const ready = extrudeInWorker({ buildings, grid }).catch((err) => {
+    const runs = new Map(); // building index -> the streets through it
+    buildings.forEach((b, i) => { const e = passages.byBuilding.get(b); if (e?.runs.length) runs.set(i, e.runs); });
+    const ready = extrudeInWorker({ buildings, grid, runs }).catch((err) => {
       console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
-      return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings);
+      return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs);
     }).then(({ tiles, stacks, doorsteps, canopies, stats }) => {
       group.clear();
       tiles.forEach(add);
@@ -183,7 +187,7 @@ function isLow(b, style) { return style === PLAIN && !!b.g && !b.mh && b.h < 60 
 
 export const extruder = {
   /** The geometry of all buildings as plain arrays. `ctx` is { THREE, heightAt }: this also runs in a worker. */
-  build(ctx, buildings) {
+  build(ctx, buildings, gateways) {
     const { THREE } = ctx, SRGB = THREE.SRGBColorSpace;
     // Tile by first vertex, then build tile by tile so that one scratch buffer serves them all.
     const tiles = new Map();
@@ -208,7 +212,7 @@ export const extruder = {
     const meshes = [];
     for (const list of tiles.values()) {
       t.reset();
-      for (const bi of list) addBuilding(bi);
+      for (const bi of list) if (!buildings[bi].open) addBuilding(bi); // open roofs: canopies.js
       meshes.push(t.arrays());
     }
     return {
@@ -290,6 +294,7 @@ export const extruder = {
       if (lower) { col.set('#a5a39c'); lowerStand(t, outer, lower.hole, lo - 0.5, base + 1, base + LOWER_TIER, col, lower.seat, seed, triangulate([outer])); return; }
 
       // ---- walls
+      const runs = gateways.get(bi);
       t.setColor(col);
       // Row houses keep a door on every wall: their longest ones are shared, so those doors are never seen.
       const small = style === WOOD && area < 400 && !ROWS.has(b.c) ? houseDoors(outer, ground[0], base, BAY[WOOD], j) : null;
@@ -336,14 +341,19 @@ export const extruder = {
             if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
           t.setFac(style, seed, doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors, flags | (door << DOOR_SHIFT));
-          const cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
+          let cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
+          // Gateways: the wall starts above the opening where a street goes through (see passages.js).
+          const gates = runs?.length ? wallOpenings(runs, ax, -ay, ax + dx, -ay - dy) : NO_GATES;
+          if (gates.length) cuts = [...new Set([...cuts, ...gates.flatMap((g) => [g[0], g[1]])])].sort((p, q) => p - q);
           for (let q = 0; q < cuts.length - 1; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
             const e0 = roof.planes ? roofAt(roof.planes, px, py) : 0, e1 = roof.planes ? roofAt(roof.planes, qx, qy) : 0;
-            const v0 = bottom - base;
-            t.vert(px, bottom, -py, L * s0, v0, L, eaves);
-            t.vert(qx, bottom, -qy, L * s1, v0, L, eaves);
+            const gate = gates.find((g) => s0 >= g[0] - 1e-9 && s1 <= g[1] + 1e-9);
+            const y0 = gate ? Math.min(yE, Math.min(ctx.heightAt(px, -py), ctx.heightAt(qx, -qy)) + passageHeight(gate[2], h) - 0.15) : bottom;
+            const v0 = y0 - base;
+            t.vert(px, y0, -py, L * s0, v0, L, eaves);
+            t.vert(qx, y0, -qy, L * s1, v0, L, eaves);
             t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, eaves);
             t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, eaves);
             t.quad();
@@ -410,7 +420,7 @@ export const extruder = {
           const [a, c, d] = roof.planes[i];
           const g = Math.hypot(a, c), nl = Math.hypot(g, 1);
           t.setNormal(-a / nl, 1 / nl, c / nl);
-          const ux = g > 1e-6 ? -c / g : 1, uy = g > 1e-6 ? a / g : 0;
+          const ux = g > 1e-6 ? c / g : 1, uy = g > 1e-6 ? -a / g : 0; // u runs the same way as on the walls: the shader relies on it
           const up = g > 1e-6 ? nl / g : 0;
           const start = t.nv;
           for (let v = 0; v < poly.length; v += 2) {
@@ -623,7 +633,7 @@ export const extruder = {
 
 // ---------------------------------------------------------------- footprint geometry (x east, y north)
 
-const NO_CUTS = [0, 1], NO_RINGS = [];
+const NO_CUTS = [0, 1], NO_GATES = [], NO_RINGS = [];
 
 function signedArea(r) {
   let a = 0;
@@ -1140,6 +1150,7 @@ function facadeMaterial(THREE, night, sky, cinematic) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   mat.defines = { ROOMS_FROM: cinematic ? '-1.0' : '0.0' };
   if (sky) mat.defines.SKY_IN_GLASS = '';
+  if (cinematic) mat.defines.CINEMATIC = '';
   mat.onBeforeCompile = (s) => {
     if (sky) s.uniforms.uSky = { value: sky };
     s.uniforms.uNight = night; // 0 by day, 1 when dark: windows light up one by one in between
@@ -1164,10 +1175,6 @@ reflectedLight.directDiffuse *= fSun;`);
 const FACADE_PARS = /* glsl */ `
 varying vec4 vWall; flat varying vec4 vFac;
 uniform float uNight;
-// sun-shadow.js swaps the sun for a SunLight, so it is not among the directional lights.
-#if !defined(SUN_DIRECTION) && NUM_SUN_LIGHTS > 0
-#define SUN_DIRECTION sunLights[0].direction
-#endif
 #ifdef SKY_IN_GLASS
 uniform samplerCube uSky;
 #endif
@@ -1274,11 +1281,37 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   // ---- roofs
   if (style >= 10) {
     float n = fNoise(vec2(u, v) * 0.35) - 0.5;
-    if (style == 10) {
-      float shade = fLine(v, 0.36, 0.07, px.y) * 0.35 + fLine(u, 0.24, 0.05, px.x) * 0.22;
-      return base * (1.0 + n * 0.2) * (1.0 - shade);
+    if (style <= 11) {
+      // Close by, the sun picks out seams and tiles: how far the way to the sun moves along and up the slope per metre out.
+      float close = 1.0 - smoothstep(0.05, 0.16, px1), grain = 1.0 - smoothstep(0.2, 0.7, px1);
+      vec2 s = vec2(0.0);
+      #ifdef SUN_DIRECTION
+        vec3 along = cross(viewMatrix[1].xyz, nrm);
+        float out_ = dot(SUN_DIRECTION, nrm);
+        if (close > 0.0 && out_ > 0.02 && dot(along, along) > 0.01) s.x = clamp(dot(SUN_DIRECTION, normalize(along)) / out_, -2.0, 2.0) * close;
+      #endif
+      if (style == 10) {
+        float tile = fHash(floor(vec2(u / 0.24, v / 0.36)) + seed * 60.0) - 0.5;
+        float moss = smoothstep(0.52, 0.8, fNoise(vec2(u, v) * 0.8 + seed * 45.0)) * (1.0 - smoothstep(0.5, 6.0, v));
+        float shade = fLine(v, 0.36, 0.07, px.y) * 0.35 + fLine(u, 0.24, 0.05, px.x) * 0.22;
+        fSun *= 1.0 + 0.4 * clamp(s.x, -1.2, 1.2) * sin(u * 26.18);
+        return mix(base * (1.0 + n * 0.2 + tile * 0.24 * grain), vec3(0.12, 0.13, 0.06), moss * 0.33) * (1.0 - shade);
+      }
+      // Sheet metal in strips with standing seams, each strip of sheets lapped at its own height; rain leaves streaks.
+      float strip = floor(u / 0.6), lap = v + fHash(vec2(strip, seed * 20.0)) * 2.2;
+      float sheet = fHash(vec2(strip, floor(lap / 2.2)) + seed * 60.0) - 0.5;
+      float streak = fNoise(vec2(u * 1.5 + seed * 40.0, v * 0.2));
+      vec3 c = base * (1.0 + n * 0.08 + sheet * 0.13 * grain + (streak - 0.5) * 0.24);
+      if (base.g > base.r * 1.12 && base.g > base.b) c = mix(c, vec3(0.17, 0.15, 0.11), 0.45 * smoothstep(0.6, 0.85, streak)); // copper not yet green
+      float seam = fLine(u, 0.6, 0.05, px.x);
+      fSun *= (1.0 + 0.45 * seam * abs(s.x)) * (1.0 - 0.65 * close * step(0.05, abs(s.x)) * fLine(u + s.x * 0.05, 0.6, 0.04, px.x) * (1.0 - seam));
+      #if defined(CINEMATIC) && defined(SKY_IN_GLASS)
+        float sheen = 0.035 + 0.35 * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 4.0);
+        vec3 above = textureLod(uSky, transformDirectionByInverseViewMatrix(reflect(-viewDir, nrm), viewMatrix), 4.0).rgb;
+        fGlow = mix(above, vec3(dot(above, vec3(0.3, 0.59, 0.11))), 0.55) * sheen * (0.7 + 0.6 * streak);
+      #endif
+      return c * (1.0 - seam * mix(0.3, 0.12, close)) * (1.0 - 0.3 * close * fLine(lap, 2.2, 0.025, px.y));
     }
-    if (style == 11) return base * (1.0 + n * 0.06) * (1.0 - fLine(u, 0.6, 0.05, px.x) * 0.3);
     if (style == 13) {
       // Glass roof: steel bars, sky in the panes, and lamplight from below once it is dark.
       float bars = max(fLine(u, 1.2, 0.09, px.x), fLine(v, 1.5, 0.07, px.y));
@@ -1421,6 +1454,12 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       door = true;
       x = u - (doorBay + 0.5) * bw;
       half_ = vec2(bw * (reach + 0.5) - 0.05, min(1.3, cellH * 0.46)); mid = half_.y + 0.03;
+    }
+
+    if (!door && style >= 1 && style <= 4 && fl > floors - 1.5) {
+      // The top row stays clear of the cornice.
+      float sillY = mid - half_.y, head = max(min(mid + half_.y, cellH - (style == 2 ? 0.95 : 0.5)), sillY + 0.7);
+      half_.y = (head - sillY) * 0.5; mid = sillY + half_.y;
     }
 
     vec2 q = vec2(x, y - mid);

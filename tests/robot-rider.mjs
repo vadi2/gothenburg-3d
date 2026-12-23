@@ -43,6 +43,8 @@ const CAUSES = {
   'clipped-corner': 'Building footprint overlaps the edge of the road for a few metres: trim the collider or let roads win.',
   'near-wall': 'Road centreline is free but runs within bike width of the collider: robot scrapes or wedges on it.',
   'squeeze': 'Colliders on both sides closer than the bike is wide.',
+  'traffic': 'A car, bus or tram stood in the way for 15 s: a jam the bike cannot get past.',
+  'tree': 'A tree trunk in the way (ctx.postAt): the tree stands in the road.',
   'other-collider': 'Blocked by a collider that is neither building nor water: see its kind.',
   'no-collider': 'No static collider here: a moving object, or the robot could not steer the bend.',
 };
@@ -187,10 +189,13 @@ function setupRobot() {
   const inHole = (x, z, data) => Array.isArray(data?.r) && data.r.slice(1).some((h) => inFlat(x, z, h));
   const describe = (c) => c && { kind: c.kind, name: c.data?.n || null, class: c.data?.c || null, minHeight: c.data?.mh ? c.data.mh / 10 : 0, holes: Math.max(0, (c.data?.r?.length || 1) - 1) };
   const CANOPY = new Set(['roof', 'carport', 'shelter', 'canopy']);
+  const moving = (c) => c?.kind === 'vehicle' || c?.kind === 'tram';
   /** runM = length of blocked centreline, 0 if the centreline itself is free. */
   function guess(x, z, c, seg, runM) {
     if (!c) return 'no-collider';
     if (c.kind === 'water') return inHole(x, z, c.data) ? 'water-hole' : seg && isBridge(seg) ? 'bridge-gap' : runM ? 'unbridged-water' : 'near-wall';
+    if (moving(c)) return 'traffic';
+    if (c.kind === 'tree') return 'tree';
     if (c.kind !== 'building') return 'other-collider';
     if (c.data?.mh > 0) return 'overhead-building';
     if (CANOPY.has(c.data?.c)) return 'canopy';
@@ -206,7 +211,7 @@ function setupRobot() {
       if ((p[i + 1] > z) !== (p[j + 1] > z) && x < ((p[j] - p[i]) * (z - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) c = !c;
     return c && !inHole(x, z, w.data);
   });
-  const onDeck = (x, z) => { const b = ctx.nearestRoad(x, z, 12, isBridge); return !!b && b.dist < (b.seg.width || 4) / 2 + 3; };
+  const onDeck = (x, z) => { if (ctx.bridges?.deckAt(x, z)) return true; const b = ctx.nearestRoad(x, z, 12, isBridge); return !!b && b.dist < (b.seg.width || 4) / 2 + 3; };
   const streetAt = (x, z) => {
     const near = ctx.nearestRoad(x, z, 25, rideable), named = near?.seg.name ? near : ctx.nearestRoad(x, z, 80, (s) => !!s.name);
     return { street: named?.seg.name || null, road: near ? { cls: near.seg.cls, bridge: !!near.seg.bridge, level: near.seg.level || 0, dist: r1(near.dist) } : null, seg: near?.seg || null };
@@ -215,11 +220,16 @@ function setupRobot() {
   /** Static check of every rideable centreline: where does a collider lie across the street? */
   R.scan = () => {
     const runs = []; let metres = 0, blockedM = 0;
-    const STEP = 0.5, mode = ctx.mode;
-    ctx.mode = 'fly'; // moving obstacles (trams) only block in ride mode; this list is about fixed ones
+    const STEP = 0.5, mode = ctx.mode, pos = P.position, saved = pos.clone();
+    // Look at each spot as a rider there: below a bridge its railings are overhead, on the deck they are not.
+    // Roads that are a bridge, or start where one ends, begin on the deck; all others on the ground.
+    ctx.mode = 'ride';
+    const key = (x, z) => `${Math.round(x * 10)},${Math.round(z * 10)}`, deckEnds = new Set();
+    for (const { xz, ...s } of R.roads) if (isBridge(s)) deckEnds.add(key(xz[0], xz[1])).add(key(xz.at(-2), xz.at(-1)));
+    const ground = ctx.groundAt || ctx.heightAt;
     for (const seg of R.roads) {
       if (!rideable(seg)) continue;
-      let run = null;
+      let run = null, y = isBridge(seg) || deckEnds.has(key(seg.xz[0], seg.xz[1])) ? ctx.heightAt(seg.xz[0], seg.xz[1]) : ground(seg.xz[0], seg.xz[1]);
       const flush = () => {
         if (!run) return;
         const mid = run.pts[run.pts.length >> 1], m = Math.max(STEP, run.pts.length * STEP);
@@ -234,15 +244,38 @@ function setupRobot() {
         metres += l;
         for (let k = 0; k < n; k++) {
           const x = x0 + ((x1 - x0) * (k + 0.5)) / n, z = z0 + ((z1 - z0) * (k + 0.5)) / n;
-          const c = ctx.blockedAt(x, z);
+          pos.set(x, (y = ctx.heightAt(x, z, y)), z);
+          const hit = ctx.blockedAt(x, z), c = moving(hit) ? null : hit; // this list is about fixed obstacles
           if (run && (!c || c !== run.c)) flush();
           if (c) (run ||= { c, pts: [] }).pts.push([x, z]);
         }
       }
       flush();
     }
-    ctx.mode = mode;
+    ctx.mode = mode; pos.copy(saved);
     return { runs, metres: Math.round(metres), blockedMetres: Math.round(blockedM), graphNodes: nx.length, reachableNodes: main.length };
+  };
+
+  /** Street furniture and trees standing on a rideable centreline (ctx.postAt, see features/posts.js). */
+  R.scanPosts = () => {
+    const seen = new Map();
+    if (!ctx.postAt) return [];
+    for (const seg of R.roads) {
+      if (!rideable(seg)) continue;
+      for (let i = 0; i + 3 < seg.xz.length; i += 2) {
+        const [x0, z0, x1, z1] = [seg.xz[i], seg.xz[i + 1], seg.xz[i + 2], seg.xz[i + 3]], l = Math.hypot(x1 - x0, z1 - z0);
+        if (l < 0.1) continue;
+        const dx = (x1 - x0) / l, dz = (z1 - z0) / l, n = Math.ceil(l / 0.4);
+        for (let k = 0; k <= n; k++) {
+          const x = x0 + ((x1 - x0) * k) / n, z = z0 + ((z1 - z0) * k) / n;
+          const c = ctx.postAt(x, z, 0.3, dx, dz) || ctx.postAt(x, z, 0.3, -dx, -dz);
+          if (!c) continue;
+          const id = `${c.kind},${Math.round(c.x / 4)},${Math.round(c.z / 4)}`; // a shelter is hit at many points
+          if (!seen.has(id)) seen.set(id, { x: r1(x), z: r1(z), kind: c.kind, street: seg.name || streetAt(x, z).street, road: { cls: seg.cls, bridge: !!seg.bridge, level: seg.level || 0, dist: 0 } });
+        }
+      }
+    }
+    return [...seen.values()];
   };
 
   const visited = new Set();
@@ -251,7 +284,7 @@ function setupRobot() {
     let q = (seed * 7919 + id * 104729) >>> 0;
     const rnd = () => { q = (q + 0x6d2b79f5) >>> 0; let t = q; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const pick = () => main[Math.floor(rnd() * main.length)];
-    const out = { id, metres: 0, trips: 0, arrived: 0, bumps: 0, simSeconds: 0, stuck: [], water: [], landing: [] };
+    const out = { id, metres: 0, trips: 0, arrived: 0, bumps: 0, waits: 0, simSeconds: 0, stuck: [], water: [], landing: [] };
     const p = P.position, wall0 = performance.now();
 
     // Land the way a player does (click somewhere, snap to the road) and check that spot is free.
@@ -260,7 +293,7 @@ function setupRobot() {
     const c0 = ctx.blockedAt(p.x, p.z);
     if (c0) { const st = streetAt(p.x, p.z); out.landing.push({ x: r1(p.x), z: r1(p.z), street: st.street, road: st.road, cause: guess(p.x, p.z, c0, st.seg, 1), collider: describe(c0) }); }
 
-    let path = null, s = 0, best = 0, bestT = 0, t = 0, lastStuck = null, wet = false, detour = null, back = null, carried = 0, here = nearestNode(p.x, p.z);
+    let path = null, s = 0, best = 0, bestT = 0, waiting = 0, t = 0, lastStuck = null, wet = false, detour = null, back = null, carried = 0, here = nearestNode(p.x, p.z);
     const start = (from) => {
       path = null;
       // Mostly neighbourhood trips (back streets, courtyards), sometimes across the whole city.
@@ -305,6 +338,10 @@ function setupRobot() {
         any ||= { c, x, z };
         if (k > 1 && k < 7) left = c; if (k > 9 && k < 15) right = c;
       }
+      if (!any) { // trunks are not colliders, and a car may stop a bike without touching the points above
+        const v = ctx.traffic?.vehicleAt(p.x, p.z, 1.5), c = ctx.postAt?.(p.x, p.z, 0.8, Math.sin(P.heading), Math.cos(P.heading)) || (v && { kind: 'vehicle' });
+        if (c) any = { c, x: c.x ?? p.x, z: c.z ?? p.z };
+      }
       return any ? { ...any, run: 0, squeeze: !!(left && right) } : { c: null, x: p.x, z: p.z, run: 0 };
     };
 
@@ -328,7 +365,7 @@ function setupRobot() {
     ctx.mode = 'ride';
     while (t < seconds && performance.now() - wall0 < 60_000) {
       const pr = project(path, s, p.x, p.z); s = pr.s;
-      if (s > best + 1) { best = s; bestT = t; }
+      if (s > best + 1) { best = s; bestT = t; waiting = 0; }
 
       if (path.at(-1).s - s < 3) { out.arrived++; here = nearestNode(p.x, p.z); start(here); place(0); continue; }
 
@@ -336,6 +373,8 @@ function setupRobot() {
         const again = lastStuck && Math.abs(lastStuck.s - s) < 10;
         if (!again) {
           const o = obstacle(), st = streetAt(o.x, o.z);
+          // Behind a car or tram: wait like a cyclist would. Only a jam that lasts counts as stuck.
+          if (moving(o.c) && waiting < 12) { if (!waiting) out.waits++; waiting += 3; bestT = t; continue; }
           const f = { rider: id, t: r1(t), x: r1(p.x), z: r1(p.z), heading: r1(P.heading), hitX: r1(o.x), hitZ: r1(o.z), street: st.street, road: st.road,
             cause: o.squeeze ? 'squeeze' : guess(o.x, o.z, o.c, st.seg, o.run), blockedMetres: o.run, collider: describe(o.c), offRoute: r1(pr.off), recovered: true, wedged: false };
           out.stuck.push(f); lastStuck = { s, f };
@@ -443,6 +482,7 @@ try {
     for (const v of await page.evaluate(() => window.__robot.visited())) visited.add(v);
     if (page !== firstPage) await page.close();
   }));
+  const posts = await firstPage.evaluate(() => window.__robot.scanPosts()); // last: trees and furniture arrive after boot
 
   riders.sort((p, q) => p.id - q.id);
   const stuck = cluster(riders.flatMap((r) => r.stuck), (f) => [f.hitX, f.hitZ]);
@@ -452,7 +492,7 @@ try {
   const blockedRoads = scan.runs.sort((p, q) => score(q) - score(p));
   const water = cluster(riders.flatMap((r) => r.water), (f) => [f.x, f.z]);
   const landing = cluster(riders.flatMap((r) => r.landing), (f) => [f.x, f.z]);
-  for (const f of [...stuck, ...blockedRoads, ...water, ...landing]) f.url = `?ride&x=${f.x}&z=${f.z}`;
+  for (const f of [...stuck, ...blockedRoads, ...water, ...landing, ...posts]) f.url = `?ride&x=${f.x}&z=${f.z}`;
 
   const sum = (k) => riders.reduce((n, r) => n + r[k], 0);
   const report = {
@@ -460,12 +500,12 @@ try {
     options: { ...opt, only: a.only || null },
     summary: {
       wallSeconds: 0, riders: riders.length, ridersSkippedByBudget: skipped, km: +(sum('metres') / 1000).toFixed(1), simulatedMinutes: Math.round(sum('simSeconds') / 60),
-      trips: sum('trips'), arrived: sum('arrived'), bumps: sum('bumps'), tiles100mVisited: visited.size,
+      trips: sum('trips'), arrived: sum('arrived'), bumps: sum('bumps'), trafficWaits: sum('waits'), tiles100mVisited: visited.size,
       stuckPlaces: stuck.length, stuckUnrecovered: stuck.filter((f) => f.unrecovered).length, stuckWedged: stuck.filter((f) => f.wedged).length, stuckPerKm: +(sum('metres') ? riders.reduce((n, r) => n + r.stuck.length, 0) / (sum('metres') / 1000) : 0).toFixed(2),
       stuckByCause: count(stuck), inWater: water.length, blockedLandings: landing.length,
-      roadKmChecked: Math.round(scan.metres / 1000), blockedRoadRuns: blockedRoads.length, blockedRoadMetres: scan.blockedMetres, blockedRoadsByCause: count(blockedRoads),
+      roadKmChecked: Math.round(scan.metres / 1000), blockedRoadRuns: blockedRoads.length, blockedRoadMetres: scan.blockedMetres, blockedRoadsByCause: count(blockedRoads), postsOnRoads: posts.length, postsByKind: count(posts, 'kind'),
     },
-    causes: CAUSES, gameErrors: [...pageErrors], stuck, blockedRoads, water, landing,
+    causes: CAUSES, gameErrors: [...pageErrors], stuck, blockedRoads, water, landing, posts,
     riders: riders.map(({ stuck: s, water: w, landing: l, ...r }) => ({ ...r, stuck: s.length, water: w.length, landing: l.length })),
   };
 
@@ -498,9 +538,9 @@ function cluster(list, at) {
   }
   return out;
 }
-function count(list) {
+function count(list, key = 'cause') {
   const m = {};
-  for (const f of list) m[f.cause] = (m[f.cause] || 0) + 1;
+  for (const f of list) m[f[key]] = (m[f[key]] || 0) + 1;
   return Object.fromEntries(Object.entries(m).sort((p, q) => q[1] - p[1]));
 }
 function summarise(r) {
@@ -510,8 +550,10 @@ function summarise(r) {
   L.push('# Robot rider report', '',
     `${s.riders} robots, ${s.km} km, ${s.simulatedMinutes} simulated minutes in ${s.wallSeconds} s. ${s.arrived} of ${s.trips} trips arrived (the rest ran out of time or hit a dead end).${s.ridersSkippedByBudget ? ` ${s.ridersSkippedByBudget} robots skipped (time budget).` : ''}`,
     `- Stuck places: **${s.stuckPlaces}** (${s.stuckUnrecovered} could not be passed even after backing up and steering around, ${s.stuckWedged} trapped the bike so that only R helps), ${s.stuckPerKm} per km`,
+    `- Waited behind traffic: ${s.trafficWaits} times (not counted as stuck unless it lasted 15 s)`,
     `- In open water: **${s.inWater}**, landings inside a collider: **${s.blockedLandings}**`,
-    `- Colliders across a street: **${s.blockedRoadRuns}** runs, ${s.blockedRoadMetres} m of ${s.roadKmChecked} km`, '');
+    `- Colliders across a street: **${s.blockedRoadRuns}** runs, ${s.blockedRoadMetres} m of ${s.roadKmChecked} km`,
+    `- Posts, trees and street furniture on a road's centreline: **${s.postsOnRoads}** ${JSON.stringify(s.postsByKind)}`, '');
   if (r.gameErrors.length) L.push('Game errors:', ...r.gameErrors.map((e) => `- ${e}`), '');
   L.push('| Cause | Stuck | Blocked road runs | Meaning |', '|---|---|---|---|');
   for (const c of Object.keys(CAUSES)) if (s.stuckByCause[c] || s.blockedRoadsByCause[c]) L.push(`| ${c} | ${s.stuckByCause[c] || 0} | ${s.blockedRoadsByCause[c] || 0} | ${CAUSES[c]} |`);

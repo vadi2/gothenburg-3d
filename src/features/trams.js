@@ -14,6 +14,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { DM, buildRibbons, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { tramModel, boardPassengers } from './tram-model.js';
+import { bodyGeometry, dress } from './people-body.js';
+import { LENS_FADE } from '../core/lens-fade.js';
 
 const COUNT = 36;
 const CARS = 3, PITCH = 10, LENGTH = CARS * PITCH; // three 10 m modules
@@ -85,14 +87,12 @@ export default {
     };
     const interiors = model.interior.map((g, i) => { const m = nearMesh(g, insideMat, `tram-interior-${i}`); m.receiveShadow = true; return m; });
     const panes = model.glass.map((g, i) => { const m = nearMesh(g, glassMat, `tram-glass-${i}`); m.renderOrder = 2; return m; });
-    const riderMat = passengerMaterial(THREE, lit);
-    const riders = model.people.map((g, i) => {
-      const n = NEAR_TRAMS * model.spots.reduce((a, l) => a + l.filter((q) => q.stand === !!i).length, 0);
-      for (const k of ['cTop', 'cLegs', 'cSkin', 'cHair']) g.setAttribute(k, perInstance(n, 3));
-      const m = instanced(g, riderMat, n, `tram-passengers-${i}`);
-      m.count = 0; m.receiveShadow = true;
-      return m;
-    });
+    // Passengers have the same bodies as the people in the street.
+    const riderTime = { value: 0 }, riderBody = bodyGeometry(THREE, pbr ? 2 : 1), RIDER = { anim: 'aAnim', look: 'aLook', col: 'aCol', body: 'aBody' };
+    const maxRiders = NEAR_TRAMS * model.spots.reduce((a, l) => a + l.length, 0);
+    for (const k of Object.values(RIDER)) riderBody.setAttribute(k, perInstance(maxRiders, 4));
+    const riders = instanced(riderBody, passengerMaterial(THREE, lit, riderTime), maxRiders, 'tram-passengers');
+    riders.count = 0; riders.receiveShadow = true;
     const nearTrams = []; // the trams that show their inside now
     const signs = signMesh(THREE, trams.length);
     const beams = beamMesh(THREE, trams.length, lit);
@@ -261,12 +261,13 @@ export default {
       if (!same) {
         nearTrams.length = 0;
         for (const [, t] of found) nearTrams.push(t);
-        const n = [0, 0];
+        let n = 0;
         for (const t of nearTrams) for (const p of t.riders || (t.riders = boardPassengers(THREE, model, t.id))) {
-          const m = riders[+p.stand], a = m.geometry.attributes, k = n[+p.stand]++;
-          ['cTop', 'cLegs', 'cSkin', 'cHair'].forEach((name, i) => { a[name].array.set(p.colors.subarray(3 * i, 3 * i + 3), 3 * k); a[name].needsUpdate = true; });
+          for (const k in RIDER) riderBody.attributes[RIDER[k]].array.set(p[k], 4 * n);
+          n++;
         }
-        riders.forEach((m, i) => { m.count = n[i]; });
+        for (const k in RIDER) riderBody.attributes[RIDER[k]].needsUpdate = true;
+        riders.count = n;
         for (const m of [...interiors, ...panes]) m.count = nearTrams.length;
       }
       for (const t of trams) if (t.slot >= 0) {
@@ -274,18 +275,19 @@ export default {
         if (near.array[t.slot] !== v) { near.array[t.slot] = v; near.needsUpdate = true; }
       }
       if (!nearTrams.length) return;
-      const n = [0, 0];
+      riderTime.value = clock % 3600;
+      let n = 0;
       nearTrams.forEach((t, k) => {
         nearDoors.array[k] = t.door;
         for (let i = 0; i < CARS; i++) { meshes[i].getMatrixAt(t.slot, mtx); interiors[i].setMatrixAt(k, mtx); panes[i].setMatrixAt(k, mtx); }
         for (const p of t.riders) {
           meshes[p.module].getMatrixAt(t.slot, mtx);
-          seat.makeRotationY(p.yaw).scale(ax.setScalar(p.scale)).setPosition(p.x, p.stand ? model.floor : model.seat, p.z);
-          riders[+p.stand].setMatrixAt(n[+p.stand]++, mtx.multiply(seat));
+          seat.makeRotationY(p.yaw).scale(ax.setScalar(p.size)).setPosition(p.x, model.floor + 0.02, p.z);
+          riders.setMatrixAt(n++, mtx.multiply(seat));
         }
       });
       nearDoors.needsUpdate = true;
-      for (const m of [...interiors, ...panes, ...riders]) m.instanceMatrix.needsUpdate = true;
+      for (const m of [...interiors, ...panes, riders]) m.instanceMatrix.needsUpdate = true;
     }
 
     /** Never leave the bike inside a tram (tail swing, landing on one): slide it out sideways. */
@@ -748,17 +750,17 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
   return mat;
 }
 
-function passengerMaterial(THREE, lit) {
-  const mat = new THREE.MeshLambertMaterial();
-  mat.name = 'tram-passengers';
+/** The street's people (people-body.js) under the ceiling lamps, out of the rain. */
+function passengerMaterial(THREE, lit, time) {
+  const mat = dress(new THREE.MeshLambertMaterial({ name: 'tram-passengers' }), { uTime: time, uWet: { value: 0 }, uNight: { value: 0 } }, true);
+  const dressed = mat.onBeforeCompile;
+  mat.customProgramCacheKey = () => mat.name;
   mat.onBeforeCompile = (sh) => {
+    dressed(sh);
     sh.uniforms.lit = lit;
-    sh.vertexShader = 'attribute float part;\nattribute vec3 cTop, cLegs, cSkin, cHair;\nvarying vec3 vTint;\n' + sh.vertexShader
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vTint = part < 0.5 ? cTop : part < 1.5 ? cLegs : part < 2.5 ? cSkin : part < 3.5 ? cHair : vec3(0.02);`);
-    sh.fragmentShader = CEILING_LAMPS + 'uniform float lit;\nvarying vec3 vTint;\n' + sh.fragmentShader
-      .replace('#include <color_fragment>', 'diffuseColor.rgb = vTint;')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vTint * ceilingLamps(normal, lit);');
+    sh.fragmentShader = CEILING_LAMPS + 'uniform float lit;\n' + sh.fragmentShader
+      .replace(LENS_FADE, '') // behind glass nobody is in the way of the camera
+      .replace('#include <lights_lambert_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * ceilingLamps(normal, lit);\n#include <lights_lambert_fragment>');
   };
   return mat;
 }

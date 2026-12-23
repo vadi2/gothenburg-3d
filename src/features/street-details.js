@@ -108,7 +108,6 @@ function createTiles(ctx, group, streets, crossings) {
   const mat = new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
     ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
-  ctx.sky?.reflect(mat);
   const built = new Map(); // key -> Mesh | null (empty)
   let job = null;          // the tile being built: { k, steps }
 
@@ -452,6 +451,7 @@ function* createProps(ctx, group, streets, crossings, points) {
   const lit = signals.length ? new THREE.InstancedMesh(new THREE.CircleGeometry(0.1, 12), glow, signals.length) : null;
   if (lit) { lit.frustumCulled = false; lit.count = 0; group.add(lit); }
 
+  const WALKED = (s) => s.cls !== 'steps' && !s.bridge && !(s.level > 0);
   // Stops: a pole everywhere, and a shelter where its footprint fits beside the street or track.
   const stops = [], shelters = [];
   const bus = points.bus_stop || [];
@@ -467,13 +467,16 @@ function* createProps(ctx, group, streets, crossings, points) {
     const pole = [0.6, 1.2, Math.abs(lateral) - p.hw].map((o) => at(0, p.hw + o)).find((q) => free(...q));
     if (pole) stops.push({ x: pole[0], z: pole[1], rot: rot + Math.PI / 2 });
     const o = Math.max(p.hw + 1.9, Math.abs(lateral));
-    for (const a of [3, -3, 6, -6, 9, -9]) {
-      const fits = [-2, 0, 2].every((da) => [-0.8, 0.8].every((dd) => free(...at(a + da, o + dd))));
-      const [sx, sz] = at(a, o);
-      if (!fits || shelters.some((s) => Math.hypot(s.x - sx, s.z - sz) < 6)) continue;
-      shelters.push({ x: sx, z: sz, rot });
-      break;
+    // Pavement paths often run right here, and the shelter is solid: rather stand behind the path than on it.
+    let spot = null, open = false;
+    for (const back of [0, 1.2, 2.4]) for (const a of [3, -3, 6, -6, 9, -9]) {
+      if (open) break;
+      const [sx, sz] = at(a, o + back), corners = [-2, -1, 0, 1, 2].flatMap((da) => [-0.8, 0.8].map((dd) => at(a + da, o + back + dd)));
+      if (!corners.every((q) => free(...q)) || shelters.some((s) => Math.hypot(s.x - sx, s.z - sz) < 6)) continue;
+      open = [...corners, [sx, sz]].every((q) => !ctx.nearestRoad(...q, 0.75, WALKED));
+      if (open || !spot) spot = { x: sx, z: sz, rot };
     }
+    if (spot) shelters.push(spot);
   }
   kind(stopPoleGeo(THREE), lambert, stops);
   kind(shelterGeo(THREE), lambert, shelters);
