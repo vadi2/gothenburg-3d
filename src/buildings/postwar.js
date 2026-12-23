@@ -49,12 +49,19 @@ const HOUSES = [
 
 /** Sets `look` and height of the houses in the list. Returns how many were found. */
 export function settlePostwar(buildings, houses = HOUSES) {
-  let found = 0;
-  for (const [x, y, look, h] of houses) {
-    const b = buildings.find(({ r: [o] }) => Math.abs(o[0] / 10 - x) < 200 && Math.abs(o[1] / 10 - y) < 200 && inside(o, x * 10, y * 10));
-    if (!b) continue;
-    b.look = look; found++;
-    if (h && b.g) b.h = h * 10;
+  const near = 200, xs = houses.map((h) => h[0]), ys = houses.map((h) => h[1]); // m; no house is longer than that
+  const west = (Math.min(...xs) - near) * 10, east = (Math.max(...xs) + near) * 10, south = (Math.min(...ys) - near) * 10, north = (Math.max(...ys) + near) * 10;
+  const left = houses.slice();
+  for (const b of buildings) {
+    const o = b.r[0], x0 = o[0], y0 = o[1];
+    if (x0 < west || x0 > east || y0 < south || y0 > north) continue;
+    for (let i = left.length - 1; i >= 0; i--) {
+      const [x, y, look, h] = left[i];
+      if (Math.abs(x0 - x * 10) >= near * 10 || Math.abs(y0 - y * 10) >= near * 10 || !inside(o, x * 10, y * 10)) continue;
+      left.splice(i, 1);
+      b.look = look;
+      if (h && b.g) b.h = h * 10;
+    }
   }
-  return found;
+  return houses.length - left.length;
 }
