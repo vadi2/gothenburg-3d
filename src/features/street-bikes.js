@@ -10,7 +10,7 @@ const STEP = 0.7;      // m between hoops
 const TOWN = 1700;     // m from Gustaf Adolfs torg: here racks are full
 const FALLEN = 1.29;   // rad: lies on its wheels and the end of the handlebar
 const PAINTS = [['#1f2123', 5], ['#33373b', 3], ['#7f2b27', 2], ['#2b4766', 2], ['#cfcbbf', 2], ['#3c5c47', 1], ['#767c80', 2], ['#6d8fa3', 1], ['#b9a27a', 1], ['#58293d', 1]];
-const RADIUS = { bench: 0.9, dock: 3.4, tree: 0.35, shelter: 2.2 }; // the rest is as thin as a lamp
+const RADIUS = { bench: 0.9, dock: 3.4, tree: 0.35, shelter: 2.2, table: 0.9 }; // the rest is as thin as a lamp
 
 /**
  * The hoops of all racks, clear of trunks and street furniture: [{ x, z, rot, id, fill, end }], end: ±1 where a fallen bike lies.
