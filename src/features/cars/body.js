@@ -5,6 +5,7 @@
 //   the wall   goes round the car. `plan` is its outline from above, `section` how far the side comes in at each height,
 //              `nose` and `rump` the same for the front and rear face, `top` the height of its upper edge along the car,
 //              `relief(z, y)` how much further in the side lies in places: doors between wings that stand out.
+//              `press(z, y, top)` the same for what is pressed into the sides of a modern car, see `pressed`; not drawn far away.
 //   the decks  bonnet, boot and the ledge under the side windows, stretched between the wall and the foot of the cabin.
 //   the cabin  a shell between two rows of points, `foot` and `head`; the panes and pillars lie between numbered points.
 // Everything else is laid on those surfaces, so it follows their curves. +z = forward, +x = left, metres, y = 0 is the road.
@@ -37,6 +38,19 @@ export function curve(points) {
     return p[i][1] * (1 + 2 * t) * u * u + p[i + 1][1] * t * t * (3 - 2 * t) + h * (m[i] * t * u * u - m[i + 1] * t * t * u);
   };
 }
+
+/**
+ * The sides of a modern car, to give as `press`: a shoulder under the windows that leans in and so mirrors the sky, a hollow
+ * right below it, and doors that go in above the sill and come out again at a crease near the bottom. Depths in metres.
+ */
+export const pressed = ({ axles, tyre, arch = tyre + 0.05, sill }, { shoulder = 0.034, line = 0.16, under = 0.009, door = 0.03, crease = 0.13, rise = 0.05 } = {}) => (z, y, top) => {
+  const d = top - y, clear = Math.min(...axles.map((w) => Math.abs(z - w))) - arch; // from the shoulder down; from the wheel arches
+  let into = d < line ? shoulder * (1 - Math.max(0, d) / line) : under * Math.sin(Math.PI * clamp((d - line) / 0.2));
+  const between = z < axles[0] && z > axles[1] ? smooth((clear - 0.04) / 0.3) : 0;
+  const at = y - sill - crease - rise * clamp((axles[0] - z) / (axles[0] - axles[1])); // the crease climbs towards the rear
+  if (between) into += door * between * (at < 0 ? clamp(1 + at / 0.07) : (1 - smooth(at / 0.32)));
+  return into;
+};
 
 /** Half an outline from above as a function of the way along it, 0 = front centre … 1 = rear centre. */
 function outline({ f, r, W, front, rear, taper = 3 }) {
@@ -97,7 +111,7 @@ export function* buildCar(THREE, spec, detail) {
   const f = spec.plan.f, r = spec.plan.r;
 
   // ---- wall
-  const top = curve(spec.top), side = curve(spec.section), nose = curve(spec.nose), rump = curve(spec.rump), R = spec.edge ?? 0.05;
+  const top = curve(spec.top), side = curve(spec.section), nose = curve(spec.nose), rump = curve(spec.rump), R = spec.edge ?? 0.05, press = plain ? null : spec.press;
   const bottom = (z) => {
     let y = z > axles[0] ? curveEnd(z, axles[0] + arch, f, spec.chin ?? sill) : z < axles[1] ? curveEnd(-z, -axles[1] + arch, -r, spec.skirt ?? sill) : sill;
     for (const w of axles) if (Math.abs(z - w) < arch) y = Math.max(y, tyre + Math.sqrt(arch * arch - (z - w) ** 2));
@@ -105,7 +119,7 @@ export function* buildCar(THREE, spec, detail) {
   };
   function curveEnd(z, from, to, y) { return lerp(sill, y, smooth((z - from) / Math.max(0.05, to - from))); }
   const wall = (t, y, out = 0) => { // y may be below the body: bumpers hang there
-    const [x, z, nx, nz] = o.at(t), e = nz * nz, d = lerp(side(y) + (spec.relief?.(z, y) ?? 0), nz > 0 ? nose(y) : rump(y), e) - out;
+    const [x, z, nx, nz] = o.at(t), e = nz * nz, d = lerp(side(y) + (spec.relief?.(z, y) ?? 0) + (press?.(z, y, top(z)) ?? 0), nz > 0 ? nose(y) : rump(y), e) - out;
     return [Math.max(0, x - nx * d), y, z - nz * d];
   };
   const archStops = (n) => axles.flatMap((w) => range(n, 0, Math.PI).map((k) => o.z(w + Math.cos(k) * arch * 0.9999)));
@@ -124,9 +138,9 @@ export function* buildCar(THREE, spec, detail) {
   const footAt = (z) => { let i = A, j = B; for (let k = 0; k < 24; k++) { const c = (i + j) / 2; if (foot(c)[1] > z) i = c; else j = c; } return foot(i)[0]; };
 
   const nF = pick(11, 3, 2), fronts = range(nF, 0, o.corner), rears = range(nF, o.tail, 1), lampStops = near ? range(7, o.corner, o.z(f - 0.35)) : [];
-  const ts = sorted([...(near ? (spec.stops ?? []).map(o.z) : []), ...fronts, ...rears, ...lampStops, ...archStops(pick(14, 4, 2)), tA, tB, ...range(pick(12, 2, 1), o.corner, tA), ...range(pick(10, 1, 1), tA, tB), ...range(pick(8, 1, 1), tB, o.tail)]);
+  const ts = sorted([...(near ? (spec.stops ?? []).map(o.z) : []), ...fronts, ...rears, ...lampStops, ...archStops(pick(14, spec.press ? 6 : 4, 2)), ...(spec.press && detail === 1 ? [o.z(axles[0] - arch - 0.01), o.z(axles[1] + arch + 0.01)] : []), tA, tB, ...range(pick(12, 2, 1), o.corner, tA), ...range(pick(10, 1, 1), tA, tB), ...range(pick(8, 1, 1), tB, o.tail)]);
   const stop = (t) => { let k = 0; ts.forEach((s, i) => { if (Math.abs(s - t) < Math.abs(ts[k] - t)) k = i; }); return k; };
-  const nw = pick(9, 2, spec.relief ? 2 : 1), ns = pick(4, 1, 1);
+  const nw = pick(press ? 16 : 9, press ? 3 : 2, spec.relief ? 2 : 1), ns = pick(4, 1, 1);
   const lip = (t, k = 1) => { // the rounded upper edge; k = 1: where the deck starts
     const z = o.at(t)[1], y = top(z), q = k * Math.PI / 2, p = wall(t, y - R, -R * (1 - Math.cos(q)));
     p[1] = y - R + R * Math.sin(q);
@@ -162,7 +176,7 @@ export function* buildCar(THREE, spec, detail) {
 
   // ---- under it: wheel housings and floor
   if (!plain) {
-    const n = near ? 12 : 5, deep = spec.W / 2 - 0.42;
+    const n = near ? 12 : spec.press ? 6 : 5, deep = spec.W / 2 - 0.42;
     for (const w of axles) {
       const at = (i) => { const k = (i / n) * Math.PI; return [w + Math.cos(k) * arch, Math.max(sill, tyre + Math.sin(k) * arch)]; };
       m.grid(n, 1, (i, j) => { const [z, y] = at(i); return [j ? wall(o.z(z), y)[0] : deep, y, z]; }, C.UNDER, { mirror: true });
@@ -245,21 +259,28 @@ export function* buildCar(THREE, spec, detail) {
     /** A band round the wheel arches: cladding, or a rolled edge. */
     arches(look, w, out) {
       if (plain || (!near && look === C.PAINT)) return;
-      const n = pick(14, 5, 3);
+      const n = pick(14, spec.press ? 6 : 5, 3);
       for (const z0 of axles) {
         const lo = Math.asin(clamp((sill - tyre) / arch, -1, 1));
         m.grid(n, 1, (i, j) => { const k = lerp(lo, Math.PI - lo, i / n), q = arch + (j ? w : -0.03), y = Math.max(sill, tyre + Math.sin(k) * q); return wall(o.z(z0 + Math.cos(k) * q), y, out); }, look, { mirror: true });
       }
     },
-    plate(s, y, z = null) {
+    plate(s, y, z = null, out = 0.008) {
       if (plain) return;
       const at = z ?? (s > 0 ? wall(0, y)[2] : wall(1, y)[2]);
-      m.box(0, y, at + s * 0.008, 0.52, 0.115, 0.02, C.PLATE);
-      if (near) for (const x of [-0.19, -0.125, -0.06, 0.06, 0.125, 0.19]) m.box(x, y, at + s * 0.0195, 0.04, 0.066, 0.004, C.INK);
+      m.box(0, y, at + s * out, 0.52, 0.115, 0.02, C.PLATE);
+      for (const x of [-0.19, -0.125, -0.06, 0.06, 0.125, 0.19]) {
+        if (near) m.box(x, y, at + s * (out + 0.0115), 0.04, 0.066, 0.004, C.INK);
+        else if (z === null) m.grid(1, 1, (i, j) => [x + s * (i - 0.5) * 0.044, y + (j - 0.5) * 0.07, at + s * (out + 0.016)], C.INK);
+      }
     },
   };
   spec.details(kit);
   if (!plain) mirrors(kit, cabin);
+  if (spec.press && !near && !plain) for (const z of spec.doors) { // the gaps of the doors, all that is left of them from here
+    const t = o.z(z), lo = Math.max(sillLine(spec), bottom(z) + 0.05), hi = top(z) - 0.05;
+    m.grid(1, 3, (i, j) => wall(t + (i - 0.5) * 0.0035, lerp(lo, hi, j / 3), 0.014), C.GAP, both);
+  }
   if (!near) return { body: m.geometry(THREE), glass: null };
   yield;
 

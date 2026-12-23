@@ -28,10 +28,19 @@ struct People {
     const auto& p = j[size_t(who)]; const auto& s = p["poses"][size_t(which)]; auto fl = [&](const nlohmann::json& o) { return reinterpret_cast<const float*>(&bin[o.get<size_t>()]); };
     const float *P = fl(s["position"]), *N = fl(s["normal"]), *U = fl(p["uv"]); const uint32_t* I = reinterpret_cast<const uint32_t*>(&bin[p["index"].get<size_t>()]); const uint8_t* K = &bin[p["parts"].get<size_t>()];
     std::string code = p["code"]; int cell = who % 2; std::string head = "heads_" + std::to_string(who / 2); const uint32_t F = F_UV | F_TANGENT;
-    uint16_t mt[3] = {M("clothes " + code, {.rough = 1, .layer = M.layer((code + "_body").c_str()), .bump = 1, .texMix = 1, .flags = F, .spec = .35f}), M(head, {.rough = 1, .layer = M.layer(head.c_str()), .bump = 1, .texMix = 1, .flags = F, .spec = .4f}),
-      M(head + " hair", {.rough = 1, .layer = M.layer(head.c_str()), .bump = 0, .texMix = 1, .flags = F | F_CUTOUT, .spec = .4f})};
+    // Winter clothes (winter.mjs): coat, scarf, hat. Dark wool or a shiny padded jacket, and something brighter around the neck.
+    struct Dye { V3 coat; bool shiny; V3 knit, hat; }; static const Dye dyes[] = {
+      {{.05f, .05f, .05f}, false, {.42f, .36f, .27f}, {.42f, .36f, .27f}}, {{.30f, .20f, .11f}, false, {.05f, .05f, .06f}, {.1f, .1f, .1f}}, {{.11f, .11f, .12f}, false, {.3f, .3f, .3f}, {.35f, .05f, .05f}},
+      {{.05f, .058f, .08f}, false, {.5f, .47f, .42f}, {.5f, .47f, .42f}}, {{.16f, .035f, .03f}, true, {.1f, .1f, .1f}, {.10f, .11f, .14f}}, {{.028f, .028f, .032f}, false, {.33f, .06f, .05f}, {.1f, .1f, .1f}},
+      {{.24f, .22f, .19f}, false, {.06f, .09f, .16f}, {.1f, .1f, .1f}}, {{.04f, .042f, .05f}, false, {.17f, .18f, .2f}, {.1f, .1f, .1f}}, {{.04f, .05f, .075f}, true, {.1f, .1f, .1f}, {.05f, .05f, .055f}},
+      {{.05f, .05f, .05f}, false, {.09f, .13f, .10f}, {.09f, .10f, .09f}}, {{.055f, .07f, .045f}, true, {.1f, .1f, .1f}, {.30f, .14f, .04f}}, {{.13f, .12f, .11f}, false, {.05f, .07f, .12f}, {.1f, .1f, .1f}},
+      {{.022f, .022f, .024f}, true, {.3f, .28f, .25f}, {.04f, .06f, .11f}}, {{.032f, .034f, .042f}, false, {.28f, .24f, .19f}, {.1f, .1f, .1f}}};
+    const Dye& dye0 = dyes[size_t(who) % 14]; const std::string id = std::to_string(who); auto cloth = [&](const char* what, const char* layer, V3 c, float scale, float rough, float bump) { c = c * .85f; return M(what + id, {.color = {c.x, c.y, c.z}, .rough = rough, .layer = M.layer(layer), .scale = scale, .bump = bump, .flags = F, .spec = .35f}); };
+    uint16_t mt[7] = {M("clothes " + code, {.rough = 1, .layer = M.layer((code + "_body").c_str()), .bump = 1, .texMix = 1, .flags = F, .spec = .35f}), M(head, {.rough = 1, .layer = M.layer(head.c_str()), .bump = 1, .texMix = 1, .flags = F, .spec = .4f}),
+      M(head + " hair", {.rough = 1, .layer = M.layer(head.c_str()), .bump = 0, .texMix = 1, .flags = F | F_CUTOUT, .spec = .4f}),
+      cloth("coat ", dye0.shiny ? "fabric" : "wool", dye0.coat, dye0.shiny ? 1.5f : 3.5f, dye0.shiny ? .42f : .95f, dye0.shiny ? .3f : .8f), cloth("scarf ", "knit", dye0.knit, 5, 1, 1), cloth("hat ", "knit", dye0.hat, 5, 1, 1), M("buttons", {.color = {.02f, .017f, .015f}, .rough = .3f})};
     Geo o; size_t nv = p["vertices"], nt = p["triangles"]; std::vector<int> part(nv, 0); for (size_t t = 0; t < nt; t++) for (size_t k = 0; k < 3; k++) part[I[t * 3 + k]] = K[t];
-    for (size_t v = 0; v < nv; v++) { float u = U[v * 2], w = 1 - U[v * 2 + 1]; if (u < 0 || u > 1) u -= std::floor(u); if (w < 0 || w > 1) w -= std::floor(w); if (part[v]) { u = (u + float(cell)) / 2; w = (w + (part[v] == 2 ? 1.f : 0.f)) / 2; }
+    for (size_t v = 0; v < nv; v++) { float u = U[v * 2], w = 1 - U[v * 2 + 1]; if (part[v] >= 3) w = U[v * 2 + 1]; else if (u < 0 || u > 1) u -= std::floor(u); if (part[v] < 3 && (w < 0 || w > 1)) w -= std::floor(w); if (part[v] == 1 || part[v] == 2) { u = (u + float(cell)) / 2; w = (w + (part[v] == 2 ? 1.f : 0.f)) / 2; }
       o.verts.push_back({{P[v * 3], P[v * 3 + 1], P[v * 3 + 2]}, packNormal(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]), packUV(u, w), 0xffffffff}); }
     o.index.assign(I, I + nt * 3); for (size_t t = 0; t < nt; t++) o.mat.push_back(mt[K[t]]);
     if (s["hold"].is_array()) { V3 h{s["hold"][0], s["hold"][1], s["hold"][2]}; static const V3 dye[] = {{.012f, .012f, .014f}, {.02f, .03f, .06f}, {.16f, .018f, .02f}, {.012f, .012f, .014f}}; int c = who % 4;
