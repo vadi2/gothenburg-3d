@@ -10,7 +10,7 @@ const COPPER = paint('#8fa693', 'copper'), YELLOW = paint('#99896c', 'brick'), C
 const CHURCH = [-2165, 3987], PLANT = [-1843, 3800];
 const from = ([ox, oz], list) => list.map(([x, z]) => [x - ox, z - oz]);
 const box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-const TOWER = [38, -10], STACK = [-6, -23];
+const TOWER = [41.5, -8.5], STACK = [-6, -23];
 
 export default [
   { name: 'Högsbo church', at: CHURCH, also: [[-2165, 4007], [-2163, 4029]], origin: CHURCH, heading: 0, door: [18.5, 6], build: church,
