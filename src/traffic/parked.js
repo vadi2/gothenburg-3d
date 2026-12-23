@@ -1,0 +1,336 @@
+// Parked cars: the map has the aisles of the car parks, not the bays. Rows of bays, 2.5 x 5 m, are laid along both sides
+// of every aisle where nothing is in the way, painted, and partly filled. Planned once in slices when the game runs;
+// after that a frame only copies the cars in view. Solid for the bike through ctx.posts.
+import { flatToXZArray, distSqToSegment, pointInRing, ringBounds, rng } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
+import { drape } from '../core/drape.js';
+import { streetIndex } from '../features/street-index.js';
+import { PART } from './models.js';
+
+const BAY = 2.5, DEEP = 5, FRONT = 3;   // m: a bay, and from the middle of the aisle to where it begins
+const KERB = 3.2, GAP = 0.7;            // m kept free beside streets with a pavement, and beside other ones
+const LIFT = 0.08, TILE = 400;           // m: asphalt of the bays above the ground (the aisles lie a little higher); drawn in tiles
+const REACH = 420, PAINT_REACH = 130;   // m from the camera
+const ROOM = 260, ROOM_NEAR = 16, ROOM_PAINT = 1400; // at a time: cars of a type, those with an interior, painted lines
+const NEAR = { standard: 10, cinematic: 45 }, PLAIN = { standard: 45, cinematic: 120 };
+const TINY = { standard: 110, cinematic: 230 }, ROOM_TINY = 900; // from here on all are drawn with one shape of some 60 triangles, without a shadow
+const PEOPLE = new Set([PART.SKIN, PART.HAIR, PART.SHIRT]);
+const LAWNS = new Set(['grass', 'playground', 'pitch', 'garden', 'flowerbed', 'pedestrian', 'dog_park', 'track']); // of the landuse layer: no cars
+const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']), PATH_HALF = 1.3;
+
+/** Generator: finds the bays. Returns { cars: [{ x, y, z, rot, pitch, type, paint, looks, fade }], lines: [{ x, y, z, rot, pitch }], rows: [four corners] }. */
+function* plan(ctx, segments, landuse, pick) {
+  const streets = yield* streetIndex(ctx, segments);
+  const aisles = segments.filter((s) => s.sc === 'parking_aisle' && !s.tu && !s.br && !s.lv).map((s) => flatToXZArray(s.p));
+  const cells = new Grid(20), paths = new Grid(20), taken = new Grid(20), trees = new Grid(20), lawns = new Grid(20);
+  for (const xz of aisles) for (let i = 0; i + 3 < xz.length; i += 2) {
+    cells.insert(1, Math.min(xz[i], xz[i + 2]) - 12, Math.min(xz[i + 1], xz[i + 3]) - 12, Math.max(xz[i], xz[i + 2]) + 12, Math.max(xz[i + 1], xz[i + 3]) + 12);
+  }
+  yield;
+  let n = 0;
+  for (const s of segments) { // footpaths, where there are car parks
+    if (++n % 3000 === 0) yield;
+    if (s.t !== 'road' || s.tu || !PATHS.has(s.c)) continue;
+    for (let i = 0; i + 3 < s.p.length; i += 2) {
+      const [ax, az, bx, bz] = [s.p[i] / 10, -s.p[i + 1] / 10, s.p[i + 2] / 10, -s.p[i + 3] / 10];
+      if (cells.at(ax, az).length || cells.at(bx, bz).length || cells.at((ax + bx) / 2, (az + bz) / 2).length) {
+        paths.insert([ax, az, bx, bz], Math.min(ax, bx) - 2, Math.min(az, bz) - 2, Math.max(ax, bx) + 2, Math.max(az, bz) + 2);
+      }
+    }
+  }
+  yield;
+  for (const t of ctx.trees?.list || []) {
+    if (++n % 5000 === 0) yield;
+    if (cells.at(t.x, t.z).length) trees.insert(t, t.x - 1, t.z - 1, t.x + 1, t.z + 1);
+  }
+  yield;
+
+  for (const { c, r } of landuse) {
+    if (++n % 500 === 0) yield;
+    if (!LAWNS.has(c)) continue;
+    const ring = flatToXZArray(r[0]), b = ringBounds(ring);
+    for (let x = b.minx; x < b.maxx + 20; x += 20) for (let z = b.minz; z < b.maxz + 20; z += 20) if (cells.at(x, z).length) lawns.insert(ring, x, z, x, z);
+  }
+  yield;
+
+  const ground = ctx.groundAt ?? ctx.heightAt, solid = (x, z) => ctx.postAt?.(x, z, 0.5, 1, 0.01) || ctx.postAt?.(x, z, 0.5, -1, -0.01);
+  /** Is a bay free whose front edge has its middle at x,z and which goes back along (nx, nz)? */
+  function free(x, z, nx, nz) {
+    const cx = x + nx * DEEP / 2, cz = z + nz * DEEP / 2;
+    for (const o of taken.at(cx, cz)) { // boxes apart along one of their own axes?
+      const dx = o.x - cx, dz = o.z - cz, c = Math.abs(o.nx * nx + o.nz * nz), s = Math.abs(o.nx * nz - o.nz * nx);
+      const long = DEEP / 2 - 0.1, wide = BAY / 2 - 0.1, reach = [long + long * c + wide * s, wide + long * s + wide * c];
+      if (Math.abs(dx * nx + dz * nz) < reach[0] && Math.abs(dx * nz - dz * nx) < reach[1]
+        && Math.abs(dx * o.nx + dz * o.nz) < reach[0] && Math.abs(dx * o.nz - dz * o.nx) < reach[1]) return false;
+    }
+    const beside = new Set([-6, 6].flatMap((e) => [-6, 6].flatMap((f) => streets.around(cx + e, cz + f))));
+    for (const u of [0.05, DEEP / 2, DEEP - 0.1]) for (const w of [-1, 0, 1]) {
+      const px = x + nx * u - nz * w * BAY / 2, pz = z + nz * u + nx * w * BAY / 2;
+      for (const p of beside) {
+        const r = p.hw + (p.kind === 0 ? KERB : GAP);
+        if (distSqToSegment(px, pz, p.ax, p.az, p.bx, p.bz) < r * r) return false;
+      }
+      for (const [ax, az, bx, bz] of paths.at(px, pz)) if (distSqToSegment(px, pz, ax, az, bx, bz) < PATH_HALF ** 2) return false;
+      if (ctx.blockedAt(px, pz)) return false;
+    }
+    for (const ring of lawns.at(cx, cz)) if (pointInRing(cx, cz, ring)) return false;
+    for (const t of trees.at(cx, cz)) if (Math.abs((t.x - cx) * nx + (t.z - cz) * nz) < DEEP / 2 + 0.4 && Math.abs((t.x - cx) * nz - (t.z - cz) * nx) < BAY / 2 + 0.4) return false;
+    for (const u of [0.7, 1.9, 3.1, 4.3]) for (const w of [-0.5, 0.5]) if (solid(x + nx * u - nz * w, z + nz * u + nx * w)) return false;
+    return Math.abs(ground(x, z) - ground(x + nx * DEEP, z + nz * DEEP)) < 0.5 && Math.abs(ground(cx - nz, cz + nx) - ground(cx + nz, cz - nx)) < 0.25;
+  }
+
+  const cars = [], lines = [], rows = [];
+  for (let k = 0; k < aisles.length; k++) {
+    const xz = aisles[k], random = rng(9001 + k * 77);
+    const busy = 0.35 + 0.5 * random(); // some car parks are nearly full
+    for (let i = 0; i + 3 < xz.length; i += 2) {
+      const len = Math.hypot(xz[i + 2] - xz[i], xz[i + 3] - xz[i + 1]), bays = Math.floor(len / BAY);
+      if (!bays) continue;
+      const ux = (xz[i + 2] - xz[i]) / len, uz = (xz[i + 3] - xz[i + 1]) / len, rest = (len - bays * BAY) / 2;
+      for (const side of [-1, 1]) {
+        const nx = -uz * side, nz = ux * side;
+        let row = [];
+        for (let b = 0; b <= bays; b++) {
+          const at = rest + (b + 0.5) * BAY, x = xz[i] + ux * at + nx * FRONT, z = xz[i + 1] + uz * at + nz * FRONT;
+          if (b < bays && free(x, z, nx, nz)) { row.push([x, z]); continue; }
+          if (row.length > 1) fill(row, nx, nz, ux, uz, busy, random); // a lone bay is a gap between things, not a car park
+          row = [];
+        }
+        yield;
+      }
+    }
+  }
+  return { cars, lines, rows };
+
+  function fill(row, nx, nz, ux, uz, busy, random) {
+    const out = Math.atan2(nx, nz);
+    const line = (x, z) => {
+      const y0 = ground(x, z), y1 = ground(x + nx * DEEP, z + nz * DEEP);
+      lines.push({ x: x + nx * DEEP / 2, y: (y0 + y1) / 2, z: z + nz * DEEP / 2, rot: out, pitch: Math.atan2(y0 - y1, DEEP) });
+    };
+    line(row[0][0] - ux * BAY / 2, row[0][1] - uz * BAY / 2);
+    const end = BAY / 2 + 0.15, near = 1.5 - FRONT, far = DEEP + 0.15, [a, b] = [row[0], row[row.length - 1]]; // from under the aisle to just behind the bays
+    rows.push([[a, -end, near], [b, end, near], [b, end, far], [a, -end, far]].flatMap(([[x, z], along, deep]) => [x + ux * along + nx * deep, z + uz * along + nz * deep]));
+    for (const [x, z] of row) {
+      line(x + ux * BAY / 2, z + uz * BAY / 2);
+      const bay = { x: x + nx * DEEP / 2, z: z + nz * DEEP / 2, nx, nz };
+      taken.insert(bay, bay.x - 5.6, bay.z - 5.6, bay.x + 5.6, bay.z + 5.6);
+      if (random() > busy) continue;
+      const { type, paint } = pick(random), aside = (random() - 0.5) * 0.3, nose = random() < 0.72;
+      const deep = Math.min(DEEP / 2 + (random() - 0.5) * 0.5, DEEP - 0.1 - type.length / 2); // long ones stick out into the aisle
+      const rot = out + (nose ? 0 : Math.PI) + (random() - 0.5) * 0.05, cx = x + nx * deep + ux * aside, cz = z + nz * deep + uz * aside;
+      const s = Math.sin(rot), c = Math.cos(rot), half = type.wheelbase / 2, front = ground(cx + s * half, cz + c * half), back = ground(cx - s * half, cz - c * half);
+      const left = ground(cx + c * 0.8, cz - s * 0.8), right = ground(cx - c * 0.8, cz + s * 0.8);
+      cars.push({ x: cx, z: cz, y: (front + back) / 2, rot, pitch: -Math.atan2(front - back, half * 2), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), fade: 0.7 + 0.3 * random() });
+    }
+  }
+}
+
+/**
+ * `models(type)`: { near: [body, glass], far: [mesh], plain: [mesh] } of the moving cars, whose shapes and materials are shared.
+ * `pick(random)`: a type and its paint. Returns { planning, step(): one bit of the planning, for ctx.spare(), draw(): once per frame }.
+ */
+export function createParked(ctx, segments, landuse, models, pick) {
+  const { THREE } = ctx, grid = new Grid(60), sets = new Map();
+  const near2 = NEAR[ctx.quality] ?? NEAR.standard, plain = PLAIN[ctx.quality] ?? PLAIN.standard, tiny = TINY[ctx.quality] ?? TINY.standard;
+  let blocks = null;
+  const paved = [];
+  let work = build(), lines = null, paintGrid = null, around = [], last = new THREE.Vector3(Infinity, 0, 0), seen = '';
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
+  const looking = new THREE.Vector3();
+
+  const matrixOf = (o, y) => M.compose(P.set(o.x, o.y + y, o.z), Q.setFromEuler(R.set(o.pitch, o.rot, o.roll || 0)), ONE).toArray(new Float32Array(16));
+
+  /** The same shape as a moving car, with nobody in it. */
+  function empty(mesh, room) {
+    const from = mesh.geometry, geo = new THREE.BufferGeometry(), { part, position } = from.attributes;
+    for (const [name, a] of Object.entries(from.attributes)) if (!a.isInstancedBufferAttribute) geo.setAttribute(name, a);
+    const index = from.index?.array, count = index ? index.length : position.count, kept = [];
+    for (let i = 0; i < count; i += 3) {
+      const a = index ? index[i] : i;
+      if (!PEOPLE.has(part.getX(a))) kept.push(a, index ? index[i + 1] : i + 1, index ? index[i + 2] : i + 2);
+    }
+    geo.setIndex(kept);
+    const motion = new Float32Array(room * 4);
+    for (let i = 0; i < room; i++) motion[i * 4] = -1; // lamps off, see vehicleShader
+    geo.setAttribute('motion', new THREE.InstancedBufferAttribute(motion, 4));
+    geo.setAttribute('looks', new THREE.InstancedBufferAttribute(new Float32Array(room), 1).setUsage(THREE.DynamicDrawUsage));
+    const m = new THREE.InstancedMesh(geo, mesh.material, room);
+    m.name = mesh.name.replace('traffic-', 'parked-');
+    m.setColorAt(0, new THREE.Color(1, 1, 1));
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    m.count = 0; m.visible = false; m.frustumCulled = false; // instances surround the camera
+    m.castShadow = mesh.castShadow; m.receiveShadow = true;
+    ctx.scene.add(m);
+    return m;
+  }
+
+  /** The asphalt under the bays: what the map shows as lawn or yard is paved. Of the streets' own material, and named like them: that keeps the grass away. */
+  function* lay(rows) {
+    const streets = ctx.scene.getObjectByName('roads'), material = streets?.material ?? streets?.children[0]?.material;
+    if (!material || !ctx.terrain) return;
+    const tiles = new Map(), { r, g, b } = new THREE.Color('#4b4e53');
+    for (const q of rows) {
+      const key = `${Math.floor(q[0] / TILE)},${Math.floor(q[1] / TILE)}`;
+      if (!tiles.has(key)) tiles.set(key, []);
+      const flip = (q[2] - q[0]) * (q[5] - q[1]) - (q[3] - q[1]) * (q[4] - q[0]) > 0; // seen from above, always the same way round
+      for (const i of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) tiles.get(key).push(q[2 * i], 0, q[2 * i + 1]);
+    }
+    for (const flat of tiles.values()) {
+      const made = drape({ position: flat, color: null, follows: false, lift: LIFT, tol: 0.04 }, ctx.terrain), geo = new THREE.BufferGeometry();
+      const color = new Float32Array(made.position.length);
+      for (let i = 0; i < color.length; i += 3) { color[i] = r; color[i + 1] = g; color[i + 2] = b; }
+      for (const [name, a] of [['position', made.position], ['normal', made.normal], ['color', color]]) geo.setAttribute(name, new THREE.BufferAttribute(a, 3));
+      geo.computeBoundingSphere();
+      const m = new THREE.Mesh(geo, material);
+      m.name = 'roads'; m.receiveShadow = true;
+      ctx.scene.add(m);
+      paved.push(m);
+      yield;
+    }
+  }
+
+  function* build() {
+    const found = yield* plan(ctx, segments, landuse, pick);
+    let n = 0;
+    for (const c of found.cars) {
+      c.matrix = matrixOf(c, LIFT);
+      grid.insert(c, c.x, c.z, c.x, c.z);
+      if (++n % 200 === 0) yield;
+    }
+    paintGrid = new Grid(60);
+    for (const l of found.lines) {
+      l.matrix = matrixOf(l, LIFT + 0.03);
+      paintGrid.insert(l, l.x, l.z, l.x, l.z);
+      if (++n % 200 === 0) yield;
+    }
+    yield* shapes(new Set(found.cars.map((c) => c.type)));
+    yield* lay(found.rows);
+    lines = paintedLines(ctx, ROOM_PAINT);
+    ctx.scene.add(lines);
+    const shade = found.cars.map((c) => ({ x: c.x, z: c.z, top: c.y + LIFT, w: c.type.width / 2 - 0.12, l: c.type.length / 2 - 0.1, turn: c.rot, dark: 0.88 })); // for sky-contact.js
+    ctx.posts.push({ kind: 'vehicle', shade, items: found.cars, parts: ({ type: { length, width } }) => [[0, 0.75 * width - length / 2, 0, length / 2 - 0.75 * width, width / 2 - 0.08]] });
+    ctx.stats.parked = found.cars.length;
+    ctx.mark('parked');
+    last.x = Infinity;
+  }
+
+  /** Generator: the shapes, one at a time. */
+  function* shapes(types) {
+    for (const type of types) {
+      const from = models(type), s = { far: [empty(from.far[0], ROOM)], plain: [empty(from.plain[0], ROOM)], near: [] };
+      sets.set(type, s);
+      yield;
+      while (!from.near) yield 'wait'; // its shaders are being compiled
+      s.near = from.near.map((m) => empty(m, ROOM_NEAR));
+      const { min, max } = (from.plain[0].geometry.boundingBox || (from.plain[0].geometry.computeBoundingBox(), from.plain[0].geometry.boundingBox));
+      s.size = [type.width / 1.8, (max.y - min.y) / 1.5, type.length / 4.6];
+      yield;
+    }
+    blocks = empty({ name: 'traffic-blocks', geometry: block(THREE), material: models([...types][0]).plain[0].material, castShadow: false }, ROOM_TINY);
+  }
+
+  return {
+    /** Plans on until `until` (performance.now()). True when done. */
+    get planning() { return !!work; },
+    step() {
+      const { done, value } = work.next();
+      if (done) work = null;
+      return done || value === 'wait';
+    },
+    draw() {
+      if (work) return;
+      const eye = ctx.camera.position;
+      ctx.camera.getWorldDirection(looking);
+      const key = [eye.x, eye.y, eye.z].map((v) => Math.round(v * 2)).join() + [looking.x, looking.z].map((v) => Math.round(v * 40)).join();
+      if (key === seen) return;
+      seen = key;
+      if (last.distanceToSquared(eye) > 100) {
+        last.copy(eye);
+        for (const m of paved) { const { center, radius } = m.geometry.boundingSphere; m.visible = Math.hypot(center.x - eye.x, center.z - eye.z) < radius + 700; }
+        around = grid.near(eye.x, eye.z, REACH + 12);
+        lines.fill(paintGrid.near(eye.x, eye.z, PAINT_REACH + 12), eye, PAINT_REACH + 12);
+      }
+      for (const s of sets.values()) for (const level of [s.near, s.far, s.plain]) for (const m of level) m.count = 0;
+      blocks.count = 0;
+      const flat = Math.hypot(looking.x, looking.z) || 1, lx = looking.x / flat, lz = looking.z / flat, half = flat > 0.75 ? 0.35 : -2; // looking down: all around
+      for (const c of around) {
+        const dx = c.x - eye.x, dz = c.z - eye.z, away = Math.hypot(dx, dz, c.y - eye.y);
+        if (away > REACH * c.fade || (away > 45 && dx * lx + dz * lz < half * away)) continue; // behind the camera only shadows matter
+        const s = sets.get(c.type);
+        if (away > tiny) {
+          if (blocks.count === ROOM_TINY) continue;
+          const i = blocks.count++, to = blocks.instanceMatrix.array;
+          for (let k = 0; k < 16; k++) to[i * 16 + k] = c.matrix[k] * (k < 12 ? s.size[k >> 2] : 1);
+          blocks.setColorAt(i, c.paint);
+          blocks.geometry.attributes.looks.setX(i, c.looks);
+          continue;
+        }
+        const level = away < near2 && dx * lx + dz * lz > -2 && s.near[0].count < ROOM_NEAR ? s.near : away > plain ? s.plain : s.far;
+        for (const m of level) {
+          if (m.count >= ROOM) continue;
+          const i = m.count++;
+          m.instanceMatrix.array.set(c.matrix, i * 16);
+          m.setColorAt(i, c.paint);
+          m.geometry.attributes.looks.setX(i, c.looks);
+        }
+      }
+      let drawn = 0;
+      for (const m of [blocks, ...[...sets.values()].flatMap((s) => [...s.near, ...s.far, ...s.plain])]) {
+        if (!(m.visible = m.count > 0)) continue;
+        drawn += m.count;
+        for (const a of [m.instanceMatrix, m.instanceColor, m.geometry.attributes.looks]) { a.clearUpdateRanges(); a.addUpdateRange(0, m.count * a.itemSize); a.needsUpdate = true; }
+      }
+      ctx.stats.parkedDrawn = drawn;
+    },
+  };
+}
+
+/** A car of 4.6 x 1.8 x 1.5 m seen from afar: body, dark windows all around, roof, wheels. */
+function block(THREE) {
+  const position = [], normal = [], color = [], part = [];
+  const quad = (a, b, c, d, rgb, p) => {
+    const [ux, uy, uz] = b.map((v, k) => v - a[k]), [vx, vy, vz] = d.map((v, k) => v - a[k]), n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(...n);
+    for (const q of [a, b, c, a, c, d]) { position.push(...q); normal.push(...n.map((v) => v / l)); color.push(rgb, rgb, rgb); part.push(p); }
+  };
+  /** Four sides and a lid between two rectangles: half width, back, front, height. */
+  const box = ([w0, b0, f0, y0], [w1, b1, f1, y1], rgb, p, lid = true) => {
+    const lo = [[-w0, y0, f0], [w0, y0, f0], [w0, y0, b0], [-w0, y0, b0]], hi = [[-w1, y1, f1], [w1, y1, f1], [w1, y1, b1], [-w1, y1, b1]];
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(lo[i], lo[j], hi[j], hi[i], rgb, p); }
+    if (lid) quad(hi[0], hi[1], hi[2], hi[3], rgb, p);
+  };
+  for (const z of [-1.35, 1.38]) box([0.9, z - 0.32, z + 0.32, 0], [0.905, z - 0.3, z + 0.3, 0.6], 0.012, PART.FIXED, false);
+  box([0.84, -2.2, 2.2, 0.2], [0.89, -2.3, 2.28, 0.55], 1, PART.PAINTED, false);
+  box([0.89, -2.3, 2.28, 0.55], [0.84, -2.22, 2.1, 0.92], 1, PART.PAINTED);
+  box([0.8, -2.15, 1.05, 0.92], [0.64, -1.85, 0.3, 1.42], 0.01, PART.GLOSSY, false);
+  box([0.64, -1.85, 0.3, 1.42], [0.56, -1.75, 0.15, 1.5], 1, PART.PAINTED);
+  const geo = new THREE.BufferGeometry();
+  for (const [name, a, size] of [['position', position, 3], ['normal', normal, 3], ['color', color, 3], ['part', part, 1], ['hub', new Float32Array(position.length), 3]]) geo.setAttribute(name, new THREE.Float32BufferAttribute(a, size));
+  return geo;
+}
+
+/** The white lines between the bays: thin, worn, one draw call. */
+function paintedLines(ctx, room) {
+  const { THREE } = ctx, geo = new THREE.PlaneGeometry(0.1, DEEP, 1, 1).rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshLambertMaterial({ name: 'bay-lines', color: '#b9b7ae', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 });
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvAt = vec3((modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xz, -mvPosition.z);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vAt;
+      float spot(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
+      float worn(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f); return mix(mix(spot(i), spot(i + vec2(1, 0)), f.x), mix(spot(i + vec2(0, 1)), spot(i + 1.0), f.x), f.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      float wear = 0.5 * worn(vAt.xy * 1.3) + 0.3 * worn(vAt.xy * 9.0) + 0.2 * worn(vAt.xy * 37.0);
+      diffuseColor.a *= 0.75 * smoothstep(0.3, 0.55, wear) * (1.0 - smoothstep(${(PAINT_REACH * 0.5).toFixed(1)}, ${PAINT_REACH.toFixed(1)}, vAt.z));`);
+  };
+  const mesh = new THREE.InstancedMesh(geo, mat, room);
+  mesh.name = 'parked-lines';
+  mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true;
+  mesh.fill = (items, eye, reach) => {
+    let n = 0;
+    for (const l of items) if (n < room && Math.hypot(l.x - eye.x, l.z - eye.z) < reach) { mesh.instanceMatrix.array.set(l.matrix, n * 16); n++; }
+    mesh.count = n; mesh.visible = n > 0; mesh.instanceMatrix.needsUpdate = true;
+  };
+  return mesh;
+}

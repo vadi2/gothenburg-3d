@@ -3,7 +3,8 @@
 // A worker makes the geometry while the next features build (core/worker-buildings.js runs `extruder` below).
 // All facade detail (windows, doors, brick, wood panel, roof tiles) is drawn in the fragment shader, so a
 // wall is still just one quad. Two extra vertex attributes drive it:
-//   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height)
+//   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height); a negative length
+//           marks an outside corner where the wall starts, a negative height one where it ends
 //           on roofs: (metres along the eaves, metres up the slope, 0, 0)
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors, flags)
 import { flatToXZArray, hash01 } from '../core/geo.js';
@@ -22,20 +23,33 @@ const F_BRICK = 1, F_RAISED = 2, DOOR_SHIFT = 2; // the six bits above the flags
 const BAY = { [LANDSHOVDING]: 2.5, [STONE]: 2.6, [LAMELLA]: 3.3, [WOOD]: 2.9, [INDUSTRY]: 5 };
 
 const PALETTE = {
-  [LANDSHOVDING]: ['#e3cf98', '#d9bd7a', '#e9e0c8', '#c3c9a8', '#cdb79a', '#b9bfb8', '#d8c4a4', '#a9583f'],
-  [STONE]: ['#d8b574', '#e3d3ae', '#cfc2a4', '#d6a679', '#e9dfc9', '#c4b9a3', '#c99b78', '#b9bfa6'],
-  [LAMELLA]: ['#e0d2ae', '#d9c08c', '#cfc8b8', '#c9b79c', '#dcd6c6'],
-  [WOOD]: ['#8a4437', '#7f3f34', '#e8e3d6', '#dcbf78', '#e9d9ae', '#a9b4b5', '#b7c0a4', '#ece8de'],
+  [LANDSHOVDING]: ['#e6e2d6', '#d6d5cc', '#e4d8b8', '#dac591', '#c8ccbe', '#bcc2c0', '#dfd3bf', '#e9e6de', '#cdb99c', '#9c5b4c'],
+  [STONE]: ['#e6e2d7', '#dbd8ce', '#cdcfcb', '#e6dcc4', '#d6cab0', '#c6bca7', '#dbc391', '#d0ab92', '#c1c5b6', '#e2dccd'],
+  [LAMELLA]: ['#e2d8bd', '#d9c79c', '#d0cbbf', '#c9bba4', '#dedad0', '#e6e4dd', '#c8cbc7'],
+  [WOOD]: ['#8a4437', '#7f3f34', '#e8e4da', '#dcc68f', '#e8dcbd', '#b2babb', '#bfc5b3', '#ece9e1', '#d8d8d2'],
   [MODERN]: ['#b8bdbf', '#d3d0c8', '#9aa1a5', '#bfae98', '#8e6b5c', '#dcd9d2'],
   [INDUSTRY]: ['#a3a7a6', '#b9b3a4', '#8c989c', '#9c6a55', '#c4c0b4'],
   [CHURCH]: ['#d9cdb2', '#9a5642', '#cbbfa6'],
   [PLAIN]: ['#8f3a2d', '#8d8375', '#a49a88', '#6f7468', '#b5ab97'],
 };
-const BRICK = ['#9c6a57', '#8c5b4b', '#ab7a60', '#c4a673', '#cbb184', '#84574b']; // red and Gothenburg-yellow brick
+const BRICK = ['#9c6a57', '#8c5b4b', '#ab7a60', '#b59c74', '#bea986', '#a98f6c']; // red and Gothenburg-yellow brick
+// What the photos in docs/reference show: Haga's wooden houses are white to pale grey, Avenyn is white and cream.
+const HAGA_WALLS = ['#e9e7df', '#dcdad2', '#cfd0cb', '#c3c8bd', '#e5dfce', '#e6e4dc', '#d6ccb6'];
+const HAGA_NYGATA = [-812, -920, -340, -995];
+const AVENYN = [191, -385, 751, -1093], AVENYN_WIDTH = 110; // its middle line, metres east/north
+const AVENYN_WALLS = ['#dad8d0', '#d1cdbf', '#c3c7c8', '#d9d1bb', '#cdc2a9', '#cfcfc9', '#cdb78e'];
+// Houses set by hand after a photo: a point inside, then what stands there.
+const SEEN = [
+  { at: [405, -563], style: 2, wall: '#c9cccc', roof: '#8d9496' },   // Parkgatan's east corner: grey-white palace, pale sheet roof
+  { at: [333, -621], style: 2, wall: '#dbd4c2', roof: '#6a3a38' },   // its west corner: cream, wine-red mansard
+  { at: [450, -600], style: 3, wall: '#d6d7d3', roof: '#8fa38c' },
+  { at: [460, -642], style: 3, wall: '#d2d4d1' },
+  { at: [353, -663], style: 2, wall: '#d9ceb3', roof: '#a1553f' },
+];
 const ENTRANCES = 5; // a post-war block has a stairwell every so many bays, see the shader
 const BALCONY = ['#d8d4c8', '#c9b98e', '#8fa3a0', '#b7a48c', '#7f8f9c', '#a8553f'];
-const TILE_ROOF = ['#84452f', '#773c2a', '#6b3828', '#5a352c', '#403c3a'];
-const METAL_ROOF = ['#4a4d50', '#3f4346', '#5b5f61', '#7a4438', '#84a794'];
+const TILE_ROOF = ['#97523c', '#84452f', '#7c4534', '#6b3828', '#5a352c', '#403c3a'];
+const METAL_ROOF = ['#4a4d50', '#45443f', '#8b9294', '#7a463c', '#8b9e86', '#824e44', '#a0a7a8'];
 
 // How far the roof reaches out over the walls, in metres.
 const EAVES = { [LANDSHOVDING]: 0.5, [STONE]: 0.35, [LAMELLA]: 0.45, [WOOD]: 0.4, [CHURCH]: 0.35 };
@@ -202,6 +216,13 @@ function settleHeights(ctx, buildings) {
   Object.assign(ctx.stats, { outbuildings, cottages, haga, huts });
 }
 
+/** Does the outline (house on the left) turn left by more than some 12 degrees at point i? */
+function outsideCorner(r, i) {
+  const n = r.length, h = (i + n - 2) % n, k = (i + 2) % n;
+  const ax = r[i] - r[h], ay = r[i + 1] - r[h + 1], bx = r[k] - r[i], by = r[k + 1] - r[i + 1];
+  return ax * by - ay * bx > 0.2 * Math.hypot(ax, ay) * Math.hypot(bx, by);
+}
+
 function inside(ring, x, y) {
   let odd = false;
   for (let i = 0, k = ring.length - 2; i < ring.length; k = i, i += 2) {
@@ -313,11 +334,15 @@ export const extruder = {
       let area = 0, perim = 0;
       for (const r of rings) { area += signedArea(r); perim += perimeter(r); }
       const x0 = outer[0], y0n = outer[1];
-      const style = classify(b, h, area, Math.hypot(x0, y0n));
+      const seen = SEEN.find(({ at: [x, y] }) => Math.abs(x - x0) < 120 && Math.abs(y - y0n) < 120 && inside(outer, x, y));
+      const avenyn = !seen && h > 9 && toSegment(x0, y0n, ...AVENYN) < AVENYN_WIDTH;
+      let style = seen ? seen.style : classify(b, h, area, Math.hypot(x0, y0n));
+      if (avenyn && style === STONE && !b.fc && (j * 131) % 1 < 0.3) style = LAMELLA; // a third of the avenue was rebuilt after the war
       const low = isLow(b, style), garage = low && (b.c === 'garage' || b.c === 'garages');
 
       let brick = false;
       if (steeple?.wall) { col.set(steeple.wall); brick = !!steeple.brick; }
+      else if (seen) col.set(seen.wall);
       else if (b.fc) {
         // OSM colours are often pure primaries; pull them towards something a painter would mix.
         col.set(b.fc).getHSL(hsl, SRGB);
@@ -326,22 +351,25 @@ export const extruder = {
         if (hsl.h > 0.5 && hsl.h < 0.78 && hsl.s > 0.25) { hsl.h = 0.57; hsl.s = 0.2; hsl.l = Math.min(0.75, Math.max(0.52, hsl.l)); }
         col.setHSL(lemon ? 0.115 : hsl.h, Math.min(hsl.s, 0.42), Math.min(0.82, Math.max(0.3, hsl.l * (hsl.s > 0.8 && hsl.l < 0.55 ? 0.75 : 1) + (lemon ? 0.2 : 0))), SRGB);
       } else {
-        const p = style === STONE ? 0.3 : style === LAMELLA ? 0.55 : style === INDUSTRY ? 0.3 : 0;
+        const p = avenyn ? 0.14 : style === STONE ? 0.3 : style === LAMELLA ? 0.55 : style === INDUSTRY ? 0.3 : 0;
         brick = j2 < p;
-        const pal = brick ? BRICK : b.hut ? HUT_WALLS : low && !garage ? SHED_WALLS : PALETTE[style];
+        const pal = brick ? BRICK : b.hut ? HUT_WALLS : low && !garage ? SHED_WALLS : avenyn && (style === STONE || style === LAMELLA) ? AVENYN_WALLS
+          : (style === WOOD || style === LANDSHOVDING) && (inside(HAGA, x0, y0n) || toSegment(x0, y0n, ...HAGA_NYGATA) < 70) ? HAGA_WALLS : PALETTE[style];
         col.set(pal[Math.floor(j * pal.length)]);
       }
 
       const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7));
       if (roof.kind !== 'flat') pitched++;
       const roofStyle = roof.kind === 'flat' && !steeple ? ROOF_FLAT
-        : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut ? ROOF_METAL : ROOF_TILE;
-      if (steeple) roofCol.set(steeple.roof);
+        : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || seen || (style === STONE && !b.rc && (j * 313) % 1 < 0.55) ? ROOF_METAL : ROOF_TILE;
+      if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
       else if (b.rc) {
         // Tagged colours are often read off sunlit aerial photos; our own sun brightens them once more.
         roofCol.set(b.rc).getHSL(hsl, SRGB);
-        const copper = hsl.h > 0.25 && hsl.h < 0.55; // verdigris is pale and chalky, never emerald
-        roofCol.setHSL(hsl.h, Math.min(hsl.s, copper ? 0.18 : 0.42), copper ? Math.min(0.56, Math.max(0.42, hsl.l)) : Math.min(hsl.l, roofStyle === ROOF_FLAT ? 0.5 : 0.36), SRGB);
+        const copper = hsl.h > 0.25 && hsl.h < 0.52; // verdigris is pale and chalky, never emerald
+        const flat = roofStyle === ROOF_FLAT, blue = !copper && hsl.h > 0.5 && hsl.h < 0.75, grey = hsl.s < 0.13 || blue; // sheet, not clay
+        roofCol.setHSL(copper ? hsl.h * 0.45 + 0.13 + j3 * 0.04 : hsl.h, Math.min(hsl.s, copper ? 0.1 : blue ? 0.08 : 0.42),
+          copper ? Math.min(0.68, Math.max(0.5, hsl.l * 0.88)) : flat ? Math.min(hsl.l, 0.5) : grey ? Math.min(0.58, hsl.l * 0.75) : Math.min(0.43, hsl.l * 0.64), SRGB);
       }
       else if (roofStyle === ROOF_FLAT) roofCol.set(FELT[Math.floor(j3 * FELT.length)]).offsetHSL(0, 0, (j - 0.5) * 0.06);
       else { const pal = roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF; roofCol.set(pal[Math.floor(j2 * pal.length)]); }
@@ -446,6 +474,7 @@ export const extruder = {
           }
           const deep = (s) => t.setDepth(mh ? 0 : d0 + (d1 - d0) * s);
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
+          t.setCorners(outsideCorner(r, i), outsideCorner(r, k));
           for (let q = 0; q < cuts.length - 1; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
@@ -465,6 +494,7 @@ export const extruder = {
             if (left) t.tri(at, m, l);
             t.tri(l, m, at + 2); t.tri(l, at + 2, at + 3);
           }
+          t.setCorners(false, false);
           if (gates.length && !mh && (style >= LANDSHOVDING && style <= WOOD || style === CHURCH)) {
             cap.setRGB(0.82, 0.8, 0.74).lerp(col, 0.4); // the shader's colour for window surrounds
             t.setColor(cap); t.setFac(ROOF_FLAT, seed, 1, 0);
@@ -1254,7 +1284,7 @@ function lid(t, cx, cy, n, turn, r, y) {
 /** Typed scratch arrays reused for every tile; arrays() copies out exactly what the tile used. */
 class TileBuffer {
   constructor(cap = 65536) {
-    this.cap = cap; this.icap = this.cap * 2; this.nv = this.ni = 0;
+    this.cap = cap; this.icap = this.cap * 2; this.nv = this.ni = 0; this.first = this.last = 1;
     this.pos = new Float32Array(this.cap * 3); this.wall = new Int16Array(this.cap * 4);
     this.nrm = new Uint32Array(this.cap); this.col = new Uint32Array(this.cap); this.fac = new Uint32Array(this.cap);
     this.idx = new Uint32Array(this.icap);
@@ -1265,13 +1295,15 @@ class TileBuffer {
   setColor(c) { this.c = (Math.round(c.r * 255) | (Math.round(c.g * 255) << 8) | (Math.round(c.b * 255) << 16) | (127 << 24)) >>> 0; }
   /** How far below the street door the ground lies here (negative: above it), for walls on a slope. Colour's fourth byte, 127 = level. */
   setDepth(m) { this.c = ((this.c & 0xffffff) | (127 - Math.max(-127, Math.min(127, Math.round(m * 20)))) << 24) >>> 0; }
+  /** Whether the wall starts and ends in an outside corner, which the shader rounds off. Until the next call. */
+  setCorners(first, last) { this.first = first ? -1 : 1; this.last = last ? -1 : 1; }
   setFac(style, seed, floors, flags) { this.f = (style | (seed << 8) | (Math.min(floors, 255) << 16) | (flags << 24)) >>> 0; }
   vert(x, y, z, u, v, L, H) {
     if (this.nv === this.cap) this.grow();
     const i = this.nv++, p = i * 3, w = i * 4;
     this.pos[p] = x; this.pos[p + 1] = y; this.pos[p + 2] = z;
     // Metres in 2 cm steps, see aWall in the vertex shader.
-    this.wall[w] = Math.round(u * 50); this.wall[w + 1] = Math.round(v * 50); this.wall[w + 2] = Math.round(L * 50); this.wall[w + 3] = Math.round(H * 50);
+    this.wall[w] = Math.round(u * 50); this.wall[w + 1] = Math.round(v * 50); this.wall[w + 2] = Math.round(L * 50) * this.first; this.wall[w + 3] = Math.round(H * 50) * this.last;
     this.nrm[i] = this.n; this.col[i] = this.c; this.fac[i] = this.f;
   }
   grow() {
@@ -1333,12 +1365,13 @@ function facadeMaterial(THREE, night, sky, cinematic, photo) {
       .replace('#include <common>', `#include <common>
 attribute vec4 aWall; attribute vec4 aFac;
 varying vec4 vWall; flat varying vec4 vFac;`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = aWall * 0.02; vFac = aFac;');
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = vec4(aWall.xy, abs(aWall.zw)) * 0.02; vFac = aFac; vFac.w += 256.0 * step(aWall.z, -0.5) + 512.0 * step(aWall.w, -0.5);');
     s.fragmentShader = s.fragmentShader
       .replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${photo.glsl}${FACADE_PARS}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = facade(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-if (fTilt != vec2(0.0)) { vec3 right = normalize(cross(viewMatrix[1].xyz, normal)); normal = photoBend(normal, right, cross(normal, right), fTilt); }`)
+if (fTilt != vec2(0.0)) { vec3 right = normalize(cross(viewMatrix[1].xyz, normal)); normal = photoBend(normal, right, cross(normal, right), fTilt); }
+normal = normalize(normal + fRound);`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= fNook;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += fGlow;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -1359,6 +1392,7 @@ uniform samplerCube uSky;
 vec2 fToSun = vec2(0.0); // along the wall towards the sun, per metre out; 0 in the distance or when the wall turns away
 vec2 fInto = vec2(0.0);  // along the wall per metre inwards on the line of sight; 0 in the distance
 float fRelief = 1.0;     // sunlight on the relief of the wall itself: joints in shade, ribs lit from one side
+vec3 fRound = vec3(0.0); // turns the normal where an outside corner is rounded
 float fGlint = 0.0;      // the sun mirrored in a pane
 vec3 fGlow = vec3(0.0); // lamplight from inside, set by facade()
 vec2 fTilt = vec2(0.0);  // the relief of a photographed wall: how it leans along the wall and up
@@ -1437,7 +1471,9 @@ void fMould(inout vec3 c, float v, float lo, float hi, float d, vec3 paint, floa
   c = mix(c, paint * 0.5, under);
   c = mix(c, paint * 1.2, top);
   fSun = mix(mix(mix(fSun, 1.0, front), 0.0, under), clamp(fToSun.y, 0.6, 1.8), top);
-  fRelief = mix(fRelief, 1.0, max(front, max(under, top)));
+  float dressed = max(front, max(under, top));
+  fRelief = mix(fRelief, 1.0, dressed);
+  fTilt *= 1.0 - 0.9 * dressed; fNook = mix(fNook, 1.0, dressed);   // however rough the wall behind it
 }
 
 // A furnished room behind the pane: walls, floor and ceiling of a box, lit by a pendant lamp or, in offices, by strips.
@@ -1681,7 +1717,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   int flags = int(vFac.w + 0.5);
-  float doorBay = float(flags >> 2) - 1.0;
+  float doorBay = float((flags >> 2) & 63) - 1.0;
   bool brick = (flags & 1) != 0, raised = (flags & 2) != 0;
   float floors = max(vFac.z, 1.0);
   vec2 p = vec2(u, v);
@@ -1714,13 +1750,16 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
 
   // Photographed, once the photos are there: until then, and for joints between panels and blocks, it is drawn.
   bool rustic = style == 2 && floors > 2.5 && v < g0;
-  int kind = brick && !rustic ? (base.g > 0.58 * base.r ? 1 : 0) : style == 1 && v <= g0 ? (seed < 0.6 ? 0 : 5) : style == 2 ? 2 : style == 3 || style == 7 ? 3
+  // Under a town house: hewn granite, or render with joints drawn in it to look like stone.
+  bool hewn = rustic && fract(seed * 53.0) < 0.5;
+  int kind = hewn ? 5 : rustic ? 3 : brick ? (base.g > 0.58 * base.r ? 1 : 0) : style == 1 && v <= g0 ? (seed < 0.6 ? 0 : 5) : style == 2 ? 2 : style == 3 || style == 7 ? 3
     : style == 4 || style == 1 || style == 0 ? 4 : style == 5 ? 6 : -1;
   bool whole = kind == 0 || kind == 1 || kind == 4 || kind == 5; // the photo has the bricks or boards in it
   vec3 paint = c;
+  if (rustic) paint = hewn ? vec3(0.37, 0.35, 0.32) * (0.85 + 0.3 * fract(seed * 17.0)) : mix(c, vec3(0.45, 0.42, 0.37), brick ? 0.8 : 0.45);
   if (style == 1 && v <= g0) paint = seed < 0.6 ? vec3(0.36, 0.15, 0.09) * (0.85 + seed * 0.5) : vec3(0.42, 0.4, 0.36);
   if (!whole || photoOn < 1.0) {
-    if (brick) c = fBricks(c, p, vec2(0.27, 0.085), 0.014, px);
+    if (brick && !rustic) c = fBricks(c, p, vec2(0.27, 0.085), 0.014, px);
     else if (style == 1 && v > g0) c *= 1.0 - 0.3 * fLine(u, 0.2, 0.035, px.x);          // vertical wood panel
     else if (style == 4 || style == 0) c *= 1.0 - 0.32 * fLine(u, 0.22, 0.035, px.x);
     else if (style == 6) c *= 1.0 - 0.22 * fLine(u, 0.3, 0.1, px.x);                      // corrugated sheet
@@ -1730,8 +1769,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       // Landshovdingehus: the "stone" storey under two wooden ones, in brick or granite-grey blocks.
       c = seed < 0.6 ? fBricks(vec3(0.36, 0.15, 0.09) * (0.85 + seed * 0.5), p, vec2(0.27, 0.085), 0.014, px)
                      : fBricks(vec3(0.42, 0.4, 0.36), p, vec2(0.95, 0.45), 0.03, px);
-    } else if (style == 2 && floors > 2.5 && v < g0) {
-      c = fBricks(mix(c, vec3(0.45, 0.42, 0.37), 0.45), p, vec2(1.3, 0.5), 0.05, px);     // rusticated base
+    } else if (rustic) {
+      c = fBricks(paint, p, vec2(1.3, 0.5), 0.05, px);     // rusticated base
     }
   }
   float shown = photoOn;                       // the photo itself is laid on further down, together with the plinth's
@@ -1759,12 +1798,12 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (near > 0.0 && style != 5 && style != 0) {
     float streak = fNoise(vec2(u * 3.1 + seed * 40.0, v * 0.2)), blotch = fNoise(p * 1.3 + seed * 33.0);
     float wear = (streak - 0.5) * 0.17 + (blotch - 0.5) * 0.12;
-    if (!brick && (style == 2 || style == 3)) {
+    if ((!brick || rustic) && (style == 2 || style == 3)) {
       wear += 0.07 * smoothstep(0.7, 0.72, fNoise(p * vec2(0.42, 0.33) + seed * 70.0) + 0.04 * blotch);
       if (px1 < 0.03 && photoOn < 1.0) wear += (fNoise(p * 38.0) - 0.5) * 0.09 * (1.0 - smoothstep(0.008, 0.03, px1));
     }
     wear -= 0.2 * (1.0 - smoothstep(0.3, 0.75 + 0.7 * streak, v));
-    if (brick || (style == 1 && v <= g0 && seed < 0.6)) {
+    if ((brick && !rustic) || (style == 1 && v <= g0 && seed < 0.6)) {
       // Batches from different kilns, a few bricks across, and a day's work at a time. Seen when single bricks no longer are.
       wear += (fNoise(p * vec2(1.9, 5.5) + seed * 61.0) - 0.5) * 0.2 + (fHash(vec2(floor(v / 1.36 + 0.3 * streak), seed * 77.0)) - 0.5) * 0.07;
     }
@@ -1838,8 +1877,10 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
 
   if (kind >= 0 && shown > 0.0 && px1 < 0.4) {
     Photo photo = photoPick(kind, p + vec2(seed * 37.0, 0.0), dx, dy); // no two houses start at the same brick
-    c *= mix(vec3(1.0), photo.tint, shown);
-    fTilt = photo.tilt * shown;
+    // The yellow bricks in the picture came from one batch; those of the 1890s did not.
+    vec3 tint = kind == 1 ? photo.tint * mix(vec3(1.0), photo.tint, 0.8) : photo.tint;
+    c *= mix(vec3(1.0), tint, shown);
+    fTilt = photo.tilt * shown * (hewn && kind == 5 ? 0.55 : 1.0);
     fNook = mix(1.0, photo.occlusion, shown);
   }
 
@@ -2017,7 +2058,16 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       if (style == 1 || style == 2 || style == 4) bars = max(fCov(abs(q.x) - 0.035, px.x), fCov(abs(q.y - half_.y * 0.35) - 0.03, px.y));
       else if (style == 3) bars = fCov(abs(q.x - half_.x * 0.3) - 0.035, px.x);
       else if (style == 7) bars = max(fLine(q.x, 0.45, 0.04, px.x), fLine(q.y, 0.6, 0.04, px.y));
-      if (style != 5) bars = max(bars, near * (1.0 - fCov(fBox(q, half_ - 0.055), px1)));   // the casement itself
+      if (style != 5) {
+        vec2 rail = abs(q) - half_ + 0.055;
+        // Bars are flat in front and puttied in at a slant: one side turns to the light, the other away.
+        if (bars > 0.0 && near > 0.0 && px1 < 0.02 && style != 7) {
+          bool lying = style != 3 && abs(q.y - half_.y * 0.35) < 0.03;
+          float off = lying ? (q.y - half_.y * 0.35) / 0.03 : (style == 3 ? q.x - half_.x * 0.3 : q.x) / 0.035;
+          fRound += (lying ? up : right) * sign(off) * smoothstep(0.45, 0.6, abs(off)) * 0.4 * bars * open * (1.0 - side) * (1.0 - smoothstep(0.008, 0.02, px1));
+        }
+        bars = max(bars, near * (1.0 - fCov(max(rail.x, rail.y), px1)));   // the casement itself
+      }
       inside = mix(inside, frameC * 0.9, bars * (1.0 - far));
       // Glass mirrors and lets light through; unlike paint it hardly brightens where the sun falls on it.
       fSun *= 1.0 - 0.6 * glass * (1.0 - bars) * (1.0 - side) * open * near;
@@ -2061,6 +2111,22 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     c *= 1.0 - 0.35 * sill * (door ? 0.0 : 1.0);
     // Under a door lies a stone threshold instead of the frame.
     if (door && !portal && face.y < -half_.y) frameC = vec3(0.3, 0.29, 0.27);
+    if (near > 0.0 && frame > 0.0 && open < 1.0 && px1 < 0.03 && style >= 1 && style <= 4 && !portal) {
+      // Boards or dressed stone, not a drawn outline: rounded edges, joints under the head, grain, and dirt where rain leaves it.
+      float fine = 1.0 - smoothstep(0.012, 0.03, px1);
+      vec2 over = abs(face) - half_;
+      bool lying = over.y > 0.0 && (over.y > over.x || !(style == 2));
+      vec2 along = lying ? face.yx : face.xy;
+      float grain = fNoise(vec2(along.x * 70.0, along.y * 3.0) + id * 37.0) - 0.5, spots = fNoise(vec2(face.x * 17.0, face.y * 2.3) + id * 53.0);
+      float low = 1.0 - smoothstep(0.0, 0.5, face.y + half_.y + frameW);
+      frameC *= 1.0 + fine * (0.13 * grain + 0.16 * (id - 0.6) - 0.16 * low * spots - 0.07 * smoothstep(0.4, 0.9, spots));
+      frameC = mix(frameC, frameC * vec3(0.86, 0.82, 0.74), fine * smoothstep(0.3, 0.9, spots) * (0.25 + 0.4 * low));
+      if (style != 2) frameC *= 1.0 - 0.45 * fine * fCov(abs(over.y) - 0.002, px1) * step(0.0, over.x);
+      float bend = smoothstep(frameW - 0.016, frameW, d) - (1.0 - smoothstep(0.0, 0.014, d));
+      if (style == 2) bend += 0.8 * (smoothstep(0.045, 0.06, d) - smoothstep(0.06, 0.075, d));   // a moulding cut into the stone
+      vec2 way = arched && face.y > 0.0 ? normalize(face) : over.x > over.y ? vec2(sign(face.x), 0.0) : vec2(0.0, sign(face.y));
+      fRound += (right * way.x + up * way.y) * bend * 0.75 * fine * frame * (1.0 - open);
+    }
     c = mix(c, frameC, frame);
     c = mix(c, inside, open);
     opening = max(open, frame);
@@ -2124,6 +2190,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec3 dressed = mix(trim, base, block * 0.35) * (0.93 + 0.12 * fNoise(p * 2.3 + seed * 20.0) + 0.1 * top);
     c = mix(c, dressed, on);
     fSun = mix(fSun, 1.0, on); fRelief = mix(fRelief, 1.0, on);
+    fTilt *= 1.0 - 0.9 * on; fNook = mix(fNook, 1.0, on); fRound *= 1.0 - on;
   }
   // ---- a globe lamp beside the street door, and its light on the wall
   if (style >= 1 && style <= 4 && doorBay >= 0.0 && bays > 0.5 && blank == 0 && px1 < 0.6 && v < 4.5) {
@@ -2151,6 +2218,17 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float bend = clamp(a, -1.0, 1.0);
     c = mix(c, tin * (0.72 + 0.4 * sqrt(max(0.0, 1.0 - bend * bend))), body);
     if (sunny) fSun = mix(fSun, clamp(bend * toSun.x + sqrt(max(0.0, 1.0 - bend * bend)), 0.0, 2.0), body);
+  }
+  // ---- no corner is razor-sharp: render is rounded by a few centimetres, boards and bricks by one, and knocks take off more
+  if (near > 0.0 && flags > 255) {
+    float toFirst = (flags & 256) != 0 ? u : 1e3, toLast = (flags & 512) != 0 ? L - u : 1e3, edge = min(toFirst, toLast);
+    if (edge < 0.3) {
+      float knock = fNoise(vec2(v * 5.0, seed * 80.0 + step(toLast, toFirst) * 7.0));
+      float radius = (brick || style == 1 || style == 4 || style == 5 ? 0.014 : 0.032) * (0.6 + 0.8 * knock) + 0.03 * smoothstep(0.78, 0.95, knock);
+      float wide = max(radius, px.x), bend = clamp(1.0 - edge / wide, 0.0, 1.0) * near * (radius / wide);
+      fRound += right * (toFirst < toLast ? -bend : bend);
+      c *= 1.0 + 0.1 * bend - 0.1 * near * knock * (1.0 - smoothstep(0.0, 0.3, edge)) * (1.0 - bend);
+    }
   }
   fSun *= mix(fRelief, 1.0, opening);
   fTilt *= 1.0 - opening; fNook = mix(fNook, 1.0, opening);

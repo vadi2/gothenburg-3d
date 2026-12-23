@@ -3,6 +3,7 @@
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { highwayLanes, isHighway, isRamp, linesOf, roadWidth } from '../core/road-width.js';
+import { settStreet } from '../core/street-stone.js';
 
 /** Older way to share out time, for branches that still import it. Use ctx.spare() instead: core/spare-time.js. */
 export const slice = () => 4; // ms
@@ -35,15 +36,16 @@ function* indexStreets(segments, bridges) {
     // A deck has its own markings and railings; where a "bridge" lies on the ground, it is a street or track like any other.
     const deck = bridges?.owns(s);
     if (s.tu || (!deck && (s.br || (s.lv && s.t === 'rail')))) continue;
+    const setts = s.t === 'road' ? settStreet(s) : null;
     let kind;
     if (s.t === 'rail') kind = RAIL;
     else if (s.t !== 'road') continue;
     else if (s.c === 'service') kind = SERVICE;
     else if (s.c === 'cycleway') kind = CYCLE;
-    else if (NOT_MAJOR.has(s.c)) continue;
+    else if (NOT_MAJOR.has(s.c)) { if (!setts) continue; }
     else kind = MAJOR;
     const hw = kind === RAIL ? 1.4 : roadWidth(s) / 2;
-    const hasKerb = kind === MAJOR && KERBED.has(s.c);
+    const hasKerb = kind === MAJOR && (KERBED.has(s.c) || setts);
     const lines = linesOf(s), ramp = isRamp(s), lanes = isHighway(s) ? highwayLanes(s) : null;
     for (const xz of deck ? bridges.onGround(s) : [flatToXZArray(s.p)]) {
       let from = 0; // distance along the whole street, so that dashes run on across bends
@@ -51,8 +53,9 @@ function* indexStreets(segments, bridges) {
         const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
         const len = Math.hypot(bx - ax, bz - az);
         if (len < 0.01) continue;
-        const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw, kind, xz, i, cls: s.c, from, id: count, ramp, lines, lanes };
+        const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw, kind, xz, i, cls: s.c, from, id: count, ramp, lines, lanes, setts };
         from += len;
+        if (kind === undefined) { kerbed.push(p); continue; } // a pedestrian street: only its paving is of interest
         grid.insert(p, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
         if (hasKerb) kerbed.push(p);
         if (kind === MAJOR) worn.push(p);
