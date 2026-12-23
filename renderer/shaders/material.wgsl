@@ -6,6 +6,7 @@ struct Surf {
   coat: f32,                // a smooth film on top (water, clear lacquer), 0..1
   coatN: vec3f,
 };
+var<private> stones: f32 = 0.5;      // height in the surface's texture: snow keeps to the joints
 var<private> coneWidth: f32 = 0.0;   // m, how wide the ray is by now: chooses the mip level
 
 struct Tex { albedo: vec3f, height: f32, n: vec2f, rough: f32, ao: f32 };
@@ -164,7 +165,7 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
     let ink = s.albedo; let pale = smoothstep(0.30, 0.65, min(ink.r, min(ink.g, ink.b)));
     s.albedo = mix(mix(vec3f(luma(ink)), ink, 0.72) * 0.62, ink, pale); s.emit = ink * m.extra * mix(0.05, 1.0, pale);
   }
-  let seed = (*inst).seed ^ hash(s.mat);
+  let seed = (*inst).seed ^ hash(s.mat); stones = 0.5;
   // Where the ray comes from decides how much of the texture it covers.
   let grazing = max(abs(dot(s.ng, d)), 0.12);
   let baseCone = coneWidth;
@@ -194,7 +195,7 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
     s.rough = clamp(s.rough * x.rough * 2.0, 0.03, 1.0);
     let k = m.bump;
     s.n = normalize(s.n + (T * x.n.x - B * x.n.y) * k);
-    s.open = x.height;
+    s.open = x.height; stones = x.height;
     s.albedo *= mix(1.0, x.ao, 0.5);
   }
   if (s.kind == M_OPAQUE) {

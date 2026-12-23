@@ -1,7 +1,8 @@
 """Real rooms behind the shop windows: photographed panoramas from Poly Haven (CC0), packed into one picture per level.
 
 Writes public/shops/rooms.webp (Standard) and public/cinematic/shops/rooms.webp. Each cell is the half of a panorama that
-lies behind the glass: 180 degrees wide, from 72 degrees down to 45 degrees up. src/features/shops/rooms.js has the same order.
+lies behind the glass: 180 degrees wide, from 72 degrees down to 45 degrees up, evenly spaced in the sine of the angle: the
+middle, where people look, gets the most pixels. src/features/shops/rooms.js has the same order.
 Usage: python3 pipeline/shop_rooms.py   (needs pillow and numpy; downloads go to data-raw/rooms/)
 """
 import pathlib
@@ -25,12 +26,18 @@ ROOMS = [
 
 
 # How much of the colour cast to take out: tungsten light is far more orange in a photo than to the eye.
-CAST = {'dining': 0.3, 'taps': 0.3, 'lobby': 0.25}
-# Then how much colour and brightness to keep, for the ones that glow like a stage.
-TONE = {'dining': (0.62, 0.86), 'taps': (0.6, 0.72), 'lobby': (0.68, 0.9)}
+CAST = {'dining': 0.45, 'taps': 0.5, 'lobby': 0.55, 'kitchen': 0.35}
+# Then how much colour and brightness to keep, and a curve that darkens the shadows, for the ones with a cast that differs from lamp to lamp; they get one warm light instead.
+TONE = {'dining': (0.42, 0.92, 1), 'taps': (0.22, 0.85, 1.6), 'lobby': (0.5, 0.95, 1)}
+WARM = (1.07, 1.0, 0.84)
 # Signs and badges to make unreadable: left, top, right, bottom as parts of the cell.
-BLUR = {'booths': [(0, 0.17, 0.05, 0.27), (0.83, 0.26, 0.92, 0.44)], 'home': [(0.50, 0.40, 0.61, 0.48)],
-        'gym': [(0, 0.47, 0.13, 0.53)]}
+BLUR = {
+    'booths': [(0.000, 0.164, 0.014, 0.289), (0.021, 0.334, 0.053, 0.459), (0.072, 0.328, 0.146, 0.463), (0.193, 0.328, 0.256, 0.463), (0.156, 0.134, 0.305, 0.194), (0.933, 0.303, 0.980, 0.464)],
+    'bottles': [(0.365, 0.323, 0.465, 0.369), (0.454, 0.305, 0.531, 0.444), (0.689, 0.212, 0.739, 0.269)],
+    'home': [(0.525, 0.450, 0.648, 0.541)],
+    'gym': [(0.000, 0.534, 0.039, 0.588)],
+    'taps': [(0.199, 0.541, 0.422, 0.609), (0.768, 0.519, 0.895, 0.581), (0.592, 0.344, 0.662, 0.412), (0.698, 0.336, 0.782, 0.431), (0.160, 0.336, 0.224, 0.411)],
+}
 
 
 def panorama(name):
@@ -43,22 +50,37 @@ def panorama(name):
     return Image.open(path).convert('RGB')
 
 
+def bilinear(a, x, y):
+    """The picture at columns `x` and rows `y`, in pixels."""
+    x, y = np.clip(x - 0.5, 0, a.shape[1] - 1.001), np.clip(y - 0.5, 0, a.shape[0] - 1.001)
+    i, j, u, v = x.astype(int), y.astype(int), (x % 1)[None, :, None], (y % 1)[:, None, None]
+    top = a[j][:, i] * (1 - u) + a[j][:, i + 1] * u
+    return np.round(top * (1 - v) + (a[j + 1][:, i] * (1 - u) + a[j + 1][:, i + 1] * u) * v).astype(np.uint8)
+
+
 def cell(room, name, middle, w, h):
     pano = panorama(name)
-    pano = pano.resize((w * 2, w), Image.LANCZOS, reducing_gap=3)
+    W, H = min(pano.width, w * 6), min(pano.height, w * 3)
+    pano = pano.resize((W, H), Image.LANCZOS, reducing_gap=3)
     a = np.asarray(pano).astype(np.float32)
     mean = a.reshape(-1, 3).mean(axis=0)
     a = np.clip(a * (mean.mean() / mean) ** CAST.get(room, 0), 0, 255).astype(np.uint8)
-    a = np.roll(a, w - round(middle * w * 2), axis=1)  # the middle of the view to the middle of the picture
-    top, bottom = round((90 - UP) / 180 * w), round((90 + DOWN) / 180 * w)
-    out = Image.fromarray(a[top:bottom, w // 2:w // 2 + w]).resize((w, h), Image.LANCZOS)
+    a = np.roll(a, W // 2 - round(middle * W), axis=1)  # the middle of the view to the middle of the picture
+    # Each pixel of the cell looks up its direction; sampled twice as fine and then halved, so nothing shimmers.
+    x = np.arcsin(np.clip((np.arange(2 * w) + 0.5) / w - 1, -1, 1)) / np.pi * W / 2 + W / 2
+    low, high = -np.sin(np.radians(DOWN)), np.sin(np.radians(UP))
+    y = H / 2 - np.arcsin(high + (low - high) * (np.arange(2 * h) + 0.5) / (2 * h)) / np.pi * H
+    out = Image.fromarray(bilinear(a, x, y)).resize((w, h), Image.LANCZOS)
     for x0, y0, x1, y1 in BLUR.get(room, []):
         box = tuple(round(v) for v in (x0 * w, y0 * h, x1 * w, y1 * h))
         mask = Image.new('L', (w, h))
         mask.paste(255, box)
-        out = Image.composite(out.filter(ImageFilter.GaussianBlur(w / 130)), out, mask.filter(ImageFilter.GaussianBlur(w / 100)))
-    colour, light = TONE.get(room, (1, 1))
-    return ImageEnhance.Brightness(ImageEnhance.Color(out).enhance(colour)).enhance(light)
+        out = Image.composite(out.filter(ImageFilter.GaussianBlur(w / 70)), out, mask.filter(ImageFilter.GaussianBlur(w / 200)))
+    if room not in TONE:
+        return out
+    colour, light, curve = TONE[room]
+    out = (np.asarray(ImageEnhance.Color(out).enhance(colour)) / 255) ** curve * 255 * light * np.array(WARM)
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
 def pack(w, h, path, quality):
@@ -72,5 +94,5 @@ def pack(w, h, path, quality):
 
 
 if __name__ == '__main__':
-    pack(512, 320, ROOT / 'public/shops/rooms.webp', 78)
+    pack(640, 400, ROOT / 'public/shops/rooms.webp', 78)
     pack(1024, 640, ROOT / 'public/cinematic/shops/rooms.webp', 84)

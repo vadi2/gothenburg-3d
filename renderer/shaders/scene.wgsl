@@ -18,6 +18,8 @@ struct Globals {
   tile: vec4u,                      // first pixel, size
   time: f32, clampAt: f32, lights: u32, lightScale: f32,
   jitter: vec2f, live: u32, first: u32, // live: every pixel of a frame is shifted alike; first: number of this frame's first sample
+  snow: vec4f,                      // how much lies, flakes per cubic metre, half width (m) of the trodden path, -
+  trod: vec4f,                      // the path: a point on it (x, z), its direction (x, z)
 };
 struct Tri { v0: array<f32, 3>, e1: array<f32, 3>, e2: array<f32, 3> };  // 36 bytes: the largest buffer, so nothing else is in it
 fn v3(a: array<f32, 3>) -> vec3f { return vec3f(a[0], a[1], a[2]); }

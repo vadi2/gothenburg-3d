@@ -22,11 +22,12 @@ const LIMITS = {
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
-  'low bridge over a street': 1, 'street without a surface': 0,
+  'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'street under the ground': 0,
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 132, // narrow streets without a pavement
+  'house in a lane': 62, 'wall or water in a lane': 9, // more than 1.2 m in from the edge of the street, where you ride into it
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
 for (const kind of Object.keys(LIMITS)) finds[kind] = [];
@@ -242,6 +243,34 @@ try {
     }
     kinds.landmarks = roofs.length;
     ctx.placing = false;
+    // Ride along every lane, at the height of the street itself: nothing solid may stand more than 1.2 m in from the edge.
+    const CARS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street']);
+    const rider = ctx.player.position, before = [ctx.mode, rider.clone()], MOVES = ['tram', 'car', 'vehicle'];
+    let lanes = 0; // km
+    ctx.mode = 'ride';
+    for (const s of segments) {
+      if (s.t !== 'road' || s.tu || !CARS.has(s.c)) continue;
+      const p = s.p, i0 = Math.min(2 * Math.floor(p.length / 4), p.length - 4), same = (o) => o.xz.length === p.length && Math.abs(o.xz[0] - p[0] / 10) < 0.01 && Math.abs(o.xz[1] + p[1] / 10) < 0.01;
+      const width = ctx.nearestRoad((p[i0] + p[i0 + 2]) / 20, -(p[i0 + 1] + p[i0 + 3]) / 20, 1, same)?.seg.width;
+      if (!width) continue;
+      const reach = Math.max(0, width / 2 - 1.2), across = Math.max(1, Math.ceil(2 * reach)), hits = [];
+      for (let i = 0; i + 3 < p.length; i += 2) {
+        const ax = p[i] / 10, az = -p[i + 1] / 10, dx = p[i + 2] / 10 - ax, dz = -p[i + 3] / 10 - az, l = Math.hypot(dx, dz);
+        lanes += l / 1000;
+        for (let d = 0.5; d < l; d++) for (let k = 0; k <= across; k++) {
+          const o = -reach + 2 * reach * k / across, x = ax + (dx * d - dz * o) / l, z = az + (dz * d + dx * o) / l;
+          const up = ctx.bridges.heightOn(s, x, z) ?? ctx.groundAt(x, z);
+          rider.set(x, ctx.heightAt(x, z, up), z);
+          const c = ctx.blockedAt(x, z);
+          if (!c || MOVES.includes(c.kind)) continue;
+          const near = hits.find((h) => h.kind === c.kind && Math.hypot(h.x - x, h.z - z) < 12); // one for each stretch
+          if (near) { near.n++; near.x = x; near.z = z; } else hits.push({ kind: c.kind, x, z, x0: x, z0: z, n: 1 });
+        }
+      }
+      for (const h of hits) list.push([h.kind === 'building' ? 'house in a lane' : 'wall or water in a lane', h.x0, h.z0, `${s.n || s.c}, ${h.kind}, ${h.n} m2`]);
+    }
+    ctx.mode = before[0]; rider.copy(before[1]);
+    if (lanes < 500) errors.push(`rode only ${Math.round(lanes)} km of lanes, too few to check`);
     // Every street and track is drawn: look straight down on the ground, streets, decks and rails every 5 m along each line.
     const CELL = 4, cells = new Map(), lookAt = [], id = (a, b) => a * 100003 + b;
     for (const s of segments) {
