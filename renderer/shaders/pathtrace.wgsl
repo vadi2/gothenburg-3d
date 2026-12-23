@@ -178,8 +178,30 @@ fn direct(s: Surf, l: Lobes, v: vec3f) -> vec3f {
   return c;
 }
 
+/// What Swedish windows show in December: an electric candle arch on the sill, or a paper star. `p`: metres from the pane's middle,
+/// just behind it; `px`: how wide a pixel is there. Returns light and how much of the room it hides.
+fn advent(p: vec2f, half_: vec2f, seed: u32, px: f32) -> vec4f {
+  let kind = h01(seed + 21u); if (half_.x < 0.3 || half_.x > 1.7 || half_.y < 0.4 || kind > 0.62) { return vec4f(0.0); }
+  if (kind < 0.42) { // seven lamps on a stepped wooden arch
+    let q = vec2f(p.x - (h01(seed + 22u) - 0.5) * half_.x * 0.5, p.y + half_.y - 0.09); if (abs(q.x) > 0.3 || q.y > 0.5 || q.y < -0.02) { return vec4f(0.0); }
+    let k = clamp(round(q.x / 0.062), -3.0, 3.0); let top = 0.27 - 0.047 * abs(k); let x = q.x - k * 0.062;
+    let r = max(vec2f(0.0075, 0.017), vec2f(px * 0.7)); let e = vec2f(x, q.y - top - 0.075) / r;
+    let flame = exp(-dot(e, e)) * (0.0075 * 0.017) / (r.x * r.y); let halo = 0.02 * exp(-length(vec2f(x, q.y - top - 0.075)) * 28.0);
+    let candle = abs(x) < 0.006 && q.y > top && q.y < top + 0.06; let arm = abs(q.y - (0.27 - 0.76 * abs(q.x))) < 0.013 && abs(q.x) < 0.205; let foot = q.y < 0.022 && abs(q.x) < 0.2; let post = abs(q.x) < 0.012 && q.y < 0.27;
+    var c = vec3f(1.0, 0.56, 0.22) * (flame * 42.0 + halo * 5.0); if (candle) { c += vec3f(0.9, 0.7, 0.45) * 0.55; } else if (arm || foot || post) { c += vec3f(0.5, 0.2, 0.09) * 0.35; }
+    return vec4f(c, select(0.0, 1.0, candle || arm || foot || post));
+  }
+  let q = p - vec2f(0.0, min(half_.y * 0.25, half_.y - 0.4)); let l = length(q); // a star of folded paper with a lamp inside
+  if (abs(q.x) < max(0.003, px * 0.5) && q.y > 0.0 && l > 0.1) { return vec4f(0.0, 0.0, 0.0, 0.7); } if (l > 0.27) { return vec4f(0.0); }
+  let points = select(7.0, 9.0, h01(seed + 23u) < 0.5); let wedge = 2.0 * PI / points; var t = atan2(q.x, q.y) / wedge; t = t - floor(t + 0.5); let edge = mix(0.26, 0.095, pow(abs(t) * 2.0, 0.62));
+  if (l > edge) { return vec4f(0.0); }
+  let paper = select(vec3f(1.0, 0.5, 0.17), vec3f(1.0, 0.13, 0.045), h01(seed + 24u) < 0.35);
+  let holes = smoothstep(0.35, 0.8, sin(l * 190.0) * sin(t * 26.0));
+  return vec4f((paper * (0.5 + 0.5 * exp(-l * 9.0)) * select(0.5, 1.0, t > 0.0) + vec3f(1.0, 0.7, 0.36) * holes * 0.9 * exp(-l * 5.0)) * 2.6, 1.0);
+}
+
 /// Window glass: mirrors the street, and shows a room behind it. Returns the room's light; `d` becomes the mirrored ray.
-fn window(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> vec3f {
+fn window(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>, seen: bool) -> vec3f {
   let a = &attrs[h.tri]; let w = 1.0 - h.u - h.v;
   var uv = unpack2x16float((*a).uv[0]) * w + unpack2x16float((*a).uv[1]) * h.u + unpack2x16float((*a).uv[2]) * h.v; // m from the pane's middle
   let id = (*a).color;                                                 // half size (dm) and seed, packed by the scene compiler
@@ -200,6 +222,7 @@ fn window(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> ve
   let fold = 0.75 + 0.25 * sin(uv.x * 60.0 + 3.0 * noise(uv * 3.0, seed));
   if (blind < 0.45 && abs(uv.x) > half_.x * (0.62 + 0.25 * h01(seed + 14u))) { c2 = vec3f(0.5, 0.48, 0.44) * fold * (day * 0.10 + vec3f(1.0, 0.62, 0.32) * lit * G.lightScale * 0.10); }
   else if (blind > 0.85 && uv.y > half_.y * (h01(seed + 15u) * 1.6 - 0.8)) { c2 = vec3f(0.55, 0.53, 0.48) * (day * 0.12 + vec3f(1.0, 0.62, 0.32) * lit * G.lightScale * 0.12); }
+  if (seen && G.night > 0.3) { let v = advent(uv + into.xy / max(into.z, 0.08) * 0.11, half_, seed, h.t * 0.0006); c2 = c2 * (1.0 - v.w) + v.xyz * G.lightScale * G.night; }
   return c2 * 0.85;
 }
 
@@ -315,7 +338,7 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
     if (s.kind == M_WINDOW || s.kind == M_SHOP) {
       var F = 0.0; var inside: vec3f;
       if (s.kind == M_SHOP) { inside = shop(&s, h, d, &F); if (!mirror) { inside *= 0.0; } } // its light on the street is in the list of lamps
-      else { inside = window(&s, h, d, &F); }
+      else { inside = window(&s, h, d, &F, mirror); }
       if (step == first) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; }
       out.L += T * (1.0 - F) * inside;
       T *= F * vec3f(0.97, 1.0, 0.98); d = reflect(d, s.n); if (dot(d, s.ng) < 0.0) { d = reflect(d, s.ng); }
