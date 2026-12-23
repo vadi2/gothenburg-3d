@@ -18,10 +18,11 @@ import waterfrontPark from './landmarks/waterfront-park.js';
 import hillHarbour from './landmarks/hill-harbour.js';
 import canalLundby from './landmarks/canal-lundby.js';
 import torget from './landmarks/torget.js';
-import hagaHarbour from './landmarks/haga-harbour.js';
+import stampenLinne from './landmarks/stampen-linne.js';
 import museumSchool from './landmarks/museum-school.js';
+import hagaHarbour from './landmarks/haga-harbour.js';
 
-const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...hagaHarbour];
+const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour];
 
 export default {
   name: 'landmarks-buildings',
