@@ -417,10 +417,10 @@ function createMeshes(ctx, tiles, total) {
   };
   /** Leaves let sunlight through, so the shaded side of a crown is green instead of black. glow: and shine against the sun. */
   const sunThrough = (amount, leaf, glow) => `#include <lights_fragment_end>
-    #if NUM_SUN_LIGHTS > 0 // sun-shadow.js swaps the sun for a SunLight, so it is not among the directional lights
-      ${glow ? `float against = max(0.0, -dot(normalize(vViewPosition), sunLights[0].direction)), shaded = 1.0 - max(0.0, dot(normal, sunLights[0].direction));
+    #ifdef SUN_COLOR
+      ${glow ? `float against = max(0.0, -dot(normalize(vViewPosition), SUN_DIRECTION)), shaded = 1.0 - max(0.0, dot(normal, SUN_DIRECTION));
       vec3 through = ${amount} + shaded * (0.16 + 0.7 * against * against) * vec3(1.05, 1.0, 0.5);` : `float through = ${amount};`}
-      reflectedLight.indirectDiffuse += ${leaf} * through * sunLights[0].color * BRDF_Lambert(diffuseColor.rgb);
+      reflectedLight.indirectDiffuse += ${leaf} * through * SUN_COLOR * BRDF_Lambert(diffuseColor.rgb);
     #endif`;
   const glsl = (hex) => { const c = new THREE.Color(hex); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; };
   /** A material and its shadow counterpart. The callbacks share their source text, so each needs its own cache key. */
