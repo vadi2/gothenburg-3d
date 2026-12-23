@@ -35,7 +35,7 @@ same photo are more reliable than any single value.
 | Haga Nygata | -812,920 to -361,992 | Every house the same white-grey, shops in every house, square sett grid | houses, walls, streets, shops |
 | Haga's park edge | -461,853 to -378,1005 | Nine houses in eight colours drawn as one white-grey row; no towers | houses |
 | Magasinsgatan | -316,210 to -178,674 | Setts without fans; bare roofs; courtyards empty seen from above | streets, roofs, people |
-| Järntorget | about -830,870 | Brick house with three onion domes and the fountain missing, poles too dark | walls, furniture, trams |
+| Järntorget | about -830,870 | Brick house with three onion domes missing, poles too dark | walls, furniture, trams |
 | Gustaf Adolfs torg | about 10,20 | Stone map of 1644 and pale bollards missing; statue base | streets, walls, furniture |
 | Avenyn | 191,385 to 751,1093 | Tracks in setts; no glass verandas, dome lamps or parasols | walls, roofs, shops |
 | Götaplatsen | about 760,1100 | Konserthuset's front and upper hall; bell-shaped bollards and chain | walls |

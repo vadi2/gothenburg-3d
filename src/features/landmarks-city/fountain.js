@@ -55,7 +55,7 @@ export function buildFountain(THREE, p, drop) {
     p.add(new THREE.SphereGeometry(0.2, 12, 8), PANEL, M().makeScale(1, 1.1, 1).setPosition(x, 1.28, z)); p.limb([x, 1.27, z], corner(i, IN + 0.34).toSpliced(1, 0, 1.22), 0.12, 0.075, PANEL, 10);
     arc(at(i, IN + 0.34, 1.22), at(i, IN + 1.2, 0.37), 0.02, 0.035, FALLING);
     for (let k = 0; k < 7; k++) arc(at(i + (k - 3) * 0.012, IN + 0.34, 1.24 - 0.02 * (k % 3)), at(i + (k - 3) * 0.035, IN + 0.95 + 0.09 * (k * 3 % 5), 0.37), 0.02, 0.012, FALLING, 8); // it frays on its way down
-    for (let k = 0; k < 34; k++) { const side = hash(i, k) * 2 - 1, far = hash(k, i + 9); arc(at(i, IN + 0.06, 1.42), at(i + side * 0.62, IN + (far - 0.45) * 1.7, far > 0.42 ? 0.37 : 1.36), 1.5 - 0.7 * Math.abs(side) - 0.5 * hash(k, i + 4), 0.0055, RISING, 12, 3); }
+    for (let k = 0; k < 34; k++) { const side = hash(i, k) * 2 - 1, far = hash(k, i + 9); arc(at(i, IN + 0.06, 1.42), at(i + side * 0.62, IN + (far - 0.45) * 1.7, far > 0.42 ? 0.37 : 1.36), 1.5 - 0.7 * Math.abs(side) - 0.5 * hash(k, i + 4), 0.0055, RISING, 8, 3); }
   }
   // The bowl: cast in one piece, ribbed and scalloped towards the edge.
   const bowl = new THREE.LatheGeometry([[0.98, 1.2], [0.98, 1.42], [0.86, 1.5], [0.7, 1.55], [0.62, 1.72], [0.78, 1.8], [0.8, 1.86], [0.7, 1.93], [0.78, 2.15], [0.86, 2.2], [0.86, 2.26], [0.82, 2.3], [0.96, 2.68], [1.04, 2.72], [1.04, 2.8], [1, 2.84],
