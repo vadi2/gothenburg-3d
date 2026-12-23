@@ -52,7 +52,7 @@ inline void wall(Geo& g, Mats& M, const WallTris& w) {
     uint16_t m = w.style == ROOF_TILE ? M.tile() : w.style == ROOF_METAL ? M.slate() : w.style == ROOF_GLASS ? M("window grid", {.rough = .02f, .kind = M_GLASS}) : M.felt();
     for (size_t i = 0; i + 2 < w.p.size(); i += 3) { V3 k[3] = {c, c, c}; g.tri(&w.p[i], &w.n[i], k, m); } return;
   }
-  uint16_t base = brick ? M.brick() : w.style == WOOD || w.style == LANDSHOVDING ? M.boards() : w.style == INDUSTRY ? M.corrugated() : w.style == MODERN && seed < .75f ? M.panels() : w.style == STONE ? M.stone() : M.plaster();
+  uint16_t base = brick ? M.brick() : w.style == WOOD || w.style == LANDSHOVDING ? (w.seed % 3 ? M.uprights() : M.boards()) : w.style == INDUSTRY ? M.corrugated() : w.style == MODERN && seed < .75f ? M.panels() : w.style == STONE ? M.stone() : M.plaster();
   auto flat = [&] { for (size_t i = 0; i + 2 < w.p.size(); i += 3) { V3 k[3] = {c, c, c}; g.tri(&w.p[i], &w.n[i], k, base); } };
   // How u and v lie in space.
   Frame f{}; bool found = false;
@@ -134,6 +134,19 @@ inline void wall(Geo& g, Mats& M, const WallTris& w) {
     auto once = [](std::vector<float>& q) { std::sort(q.begin(), q.end()); q.erase(std::unique(q.begin(), q.end(), [](float a, float b) { return b - a < .2f; }), q.end()); }; once(xs); once(tops); once(feet);
     for (size_t k = 1; k < xs.size(); k += 2) { float x = xs[k] - .06f; if (inside(x, 1) && inside(x, w.H - .3f)) box(g, f, x - .011f, x + .011f, .1f, w.H - .12f, -.005f, .004f, c * .22f, gap); }
     for (auto* rows2 : {&tops, &feet}) for (float y : *rows2) if (y > .6f && inside(.05f, y) && inside(w.L - .05f, y)) { const float e = rows2 == &tops ? y + .01f : y - .06f; box(g, f, 0, w.L, e, e + .05f, 0, .05f, V3{.3f, .3f, .29f}, tin); }
+  }
+  if (full && !brick && (st == LANDSHOVDING || st == WOOD) && w.L > 1.5f) { // wooden boards stand out from the wall: lapped ones, or upright ones with a batten over each joint
+    const float from = std::max(yb, .42f) + .06f, end = w.H - .23f, L = w.L; const bool lapped = w.seed % 3 == 0; uint32_t dice = uint32_t(w.seed) * 7919u + uint32_t(L * 100); auto tone = [&] { dice = dice * 1664525u + 1013904223u; return c * (.93f + .14f * float(dice >> 16) / 65536); };
+    // The free pieces of a line between a and b, beside the windows and their surrounds, and only where there is a wall.
+    auto free = [&](bool upright, float at, float half, float a, float b, auto&& put) { std::vector<std::array<float, 2>> cut; for (auto& o : open) { const float m = .1f; const float p0 = upright ? o.x0 - m : o.y0 - .04f, p1 = upright ? o.x1 + m : o.y1 + m * 1.2f; if (at + half > p0 && at - half < p1) cut.push_back(upright ? std::array<float, 2>{o.y0 - .04f, o.y1 + m * 1.2f} : std::array<float, 2>{o.x0 - m, o.x1 + m}); }
+      std::sort(cut.begin(), cut.end()); cut.push_back({b, b}); for (auto& q : cut) { const float e = std::min(q[0], b); if (e - a > .03f) { auto in = [&](float t) { return upright ? inside(at, t) : inside(t, at); }; if (in(a + .01f) && in(e - .01f)) put(a, e); } a = std::max(a, q[1]); } };
+    if (lapped) { const int n = std::max(1, int((end - from) / .165f)); const float h = (end - from) / float(n);
+      for (int k = 0; k < n; k++) { const float y = from + h * float(k); const V3 col = tone(); free(false, y + h / 2, h / 2, .0f, L, [&](float a, float b) { quad(f.at(a, y, .026f), f.at(b, y, .026f), f.at(b, y + h, .006f), f.at(a, y + h, .006f), col, base); quad(f.at(a, y, .002f), f.at(b, y, .002f), f.at(b, y, .026f), f.at(a, y, .026f), col * .8f, base); }); } }
+    else { const int n = std::max(1, int(L / .19f)); const float step = L / float(n);
+      for (int k = 0; k <= n; k++) { const float x = std::clamp(step * float(k), .025f, L - .025f); const V3 col = tone(); free(true, x, .024f, from, end, [&](float a, float b) { box(g, f, x - .023f, x + .023f, a, b, 0, .022f, col, base, FRONT | LEFT | RIGHT); }); } }
+    const uint16_t tm = M("trim boards", {.rough = .6f}); if (yb > 0 && inside(.05f, yb) && inside(L - .05f, yb)) { box(g, f, 0, L, yb - .1f, yb + .05f, 0, .05f, trim, tm); box(g, f, 0, L, yb + .05f, yb + .065f, 0, .1f, {.3f, .3f, .29f}, tin); } // a ledge between stone and wood
+    if (yb > 0) for (int k = 2; k < w.floors; k++) { const float y = yb + float(k - 1) * (w.H - yb) / float(w.floors - 1); if (inside(.05f, y) && inside(L - .05f, y)) box(g, f, 0, L, y - .06f, y + .06f, 0, .034f, mix(c, trim, .6f), tm); }
+    for (float x : {.0f, L - .13f}) if (inside(x + .06f, from + .2f) && inside(x + .06f, end - .1f)) box(g, f, x, x + .13f, from, end, 0, .032f, mix(c, trim, .6f), tm, FRONT | LEFT | RIGHT); // boards at the corners
   }
   if (st == STONE && w.floors > 3 && !open.empty()) { // balconies one above the other in a few bays, and a small pediment over every second window of the main floor
     std::map<int, std::vector<const Opening*>> bays; for (auto& o : open) if (o.kind == 0 && o.y0 > 3) bays[int((o.x0 + o.x1) * 2)].push_back(&o);
