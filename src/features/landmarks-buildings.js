@@ -16,8 +16,9 @@ import centre from './landmarks/centre.js';
 import roundTown from './landmarks/round-town.js';
 import waterfrontPark from './landmarks/waterfront-park.js';
 import hillHarbour from './landmarks/hill-harbour.js';
+import torget from './landmarks/torget.js';
 
-const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour];
+const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget];
 
 export default {
   name: 'landmarks-buildings',

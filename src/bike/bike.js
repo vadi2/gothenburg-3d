@@ -48,23 +48,33 @@ export function createBike(ctx) {
       lean = 0;
       chase.reset();
     },
-    /** Snap to the nearest rideable road near x,z, on the right-hand side. facing: the way to go along it, if it matters. */
-    spawnOnRoad(x, z, facing = null) {
+    /** Snap to the nearest rideable road near x,z, on the right-hand side. facing: the way to go along it, if it
+     *  matters. outside: not under a roof, nor right beside one (for landings from the air). */
+    spawnOnRoad(x, z, facing = null, outside = false) {
       const rideable = (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
+      const fits = (px, pz) => clear(px, pz) && !(outside && [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6]].some(([i, j]) => ctx.roofAt(px + i, pz + j)));
       // Some streets run through a building or water (passages, piers): the bike would be stuck there for good.
       // Look for the nearest clear street point in growing circles; keep the first answer if there is none.
-      for (let d = 6; r && !clear(r.x, r.z) && d < 250; d *= 1.5) {
+      for (let d = 6; r && !fits(r.x, r.z) && d < 250; d *= 1.5) {
         let best = null, bd = Infinity;
         for (let a = 0; a < 12; a++) {
           const q = ctx.nearestRoad(x + Math.sin(a * Math.PI / 6) * d, z + Math.cos(a * Math.PI / 6) * d, 60, rideable);
           const qd = q ? Math.hypot(q.x - x, q.z - z) : Infinity;
-          if (qd < bd && clear(q.x, q.z)) { best = q; bd = qd; }
+          if (qd < bd && fits(q.x, q.z)) { best = q; bd = qd; }
         }
         if (best) r = best;
       }
       if (r) {
-        const at = keepRight(ctx, r, facing, (px, pz, h) => clear(px, pz) && !ctx.postAt?.(px, pz, POST_RADIUS, Math.sin(h), Math.cos(h), ctx.heightAt(px, pz)));
+        const free = (px, pz, h) => clear(px, pz) && !ctx.postAt?.(px, pz, POST_RADIUS, Math.sin(h), Math.cos(h), ctx.heightAt(px, pz));
+        let at = keepRight(ctx, r, facing, free);
+        // The camera comes down behind the bike. With a wall there, start a little further along the street.
+        const walled = (q) => [2, 4, 6].some((d) => ctx.blockedAt(q.x - Math.sin(q.heading) * d, q.z - Math.cos(q.heading) * d));
+        for (let d = 3, first = at; outside && d <= 15 && walled(at); d += 3) {
+          const q = ctx.nearestRoad(first.x + Math.sin(first.heading) * d, first.z + Math.cos(first.heading) * d, 6, rideable);
+          const next = q && fits(q.x, q.z) ? keepRight(ctx, q, first.heading, free) : null;
+          if (next && !walled(next) && Math.cos(next.heading - first.heading) > 0.9) at = next; // not round a corner
+        }
         player.spawn(at.x, at.z, at.heading);
       } else player.spawn(x, z, 0);
       return !!r;
