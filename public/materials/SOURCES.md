@@ -27,3 +27,5 @@ The last columns are the md5 sums of the 2k JPG files used: colour, normal (GL),
 | soil | [Brown Mud Dry](https://polyhaven.com/a/brown_mud_dry) | Rob Tuytel | CC0 1.0 | 7c062619553df423ce2085c48b2ef3c8 | 28547e43fce21a7ac1e71231bb84f433 | a5fd21eec7310b5d4a5223ce6d7ed4bd |
 | lawn | [Grass Ground](https://polyhaven.com/a/grass_ground) | Charlotte Baglioni | CC0 1.0 | fd97f2402677e6686b2d9159fc3a4256 | c8b2dd95f09868c4aacb91f62c673344 | 75b34cc0f86f6b7ccd7f41898963ad15 |
 | bark | [Bark Willow 02](https://polyhaven.com/a/bark_willow_02) | Charlotte Baglioni | CC0 1.0 | c6bc363160c1e91d7af4b579dd0345f4 | 1a1a98d8cf2654326a3f8f45e7508f53 | 2c23c6b3b10690690346da6b5b50176d |
+| denim | [Denim Fabric 02](https://polyhaven.com/a/denmin_fabric_02) | Rob Tuytel | CC0 1.0 | 31c2f1bba041ea5609524c25ff30820e | f8ceaea5a21900e1d77657b49fae11f7 | 57fcb1f19ee9c1b1d54f2a532c84c118 |
+| leather | [Brown Leather](https://polyhaven.com/a/brown_leather) | Rob Tuytel | CC0 1.0 | 1bd381c43817743a2affdd1ce2d193c7 | 6e86bbaf5e995c4154b76a1e4b0f4f1c | bf428c77f7e4ef4a1707e1f4896c20a7 |
