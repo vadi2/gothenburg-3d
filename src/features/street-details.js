@@ -48,7 +48,7 @@ export default {
     const state = (ctx.streetDetails = { done: false }); // tram-platforms.js waits for this
     function* setup() {
       const streets = yield* streetIndex(ctx, segments);
-      const crossings = findCrossings(points.crossing, streets, points.traffic_signals);
+      const crossings = yield* findCrossings(points.crossing, streets, points.traffic_signals);
       ctx.stats.zebraCrossings = crossings.list.length;
       yield;
       tiles = yield* createTiles(ctx, group, streets, crossings, photo);
@@ -95,10 +95,11 @@ export default {
   },
 };
 
-function findCrossings(flat = [], streets, signals = []) {
+function* findCrossings(flat = [], streets, signals = []) {
   const list = [], grid = new Grid(20), lights = new Grid(20);
   for (let i = 0; i < signals.length; i += 2) { const o = { x: signals[i] / 10, z: -signals[i + 1] / 10 }; lights.insert(o, o.x, o.z, o.x, o.z); }
   for (let i = 0; i < flat.length; i += 2) {
+    if (i % 200 === 198) yield;
     const px = flat[i] / 10, pz = -flat[i + 1] / 10;
     const p = streets.nearest(px, pz, 2, CARS); // skips crossings over tram tracks and cycleways only
     if (!p) continue;

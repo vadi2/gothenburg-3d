@@ -13,7 +13,11 @@ python3 tools/place.py -561,976 .9965,.083 < shots/haga-street.txt > shots/haga-
 street="--season winter --focus -687,951,-561,976,-430,987 --people assets/people --extras shots/haga-extras.txt --crowd 0 --living 14"
 "$compile" scenes/haga scenes/haga.gscn $street --detail 80 --mid 200 --reach 600
 "$compile" scenes/haga scenes/haga-web.gscn $street --detail 50 --mid 130 --reach 450
-for place in harbour avenyn haga; do for list in shots flight; do
+python3 tools/place.py 640,953 .61,.79 < shots/valand-street.txt > shots/valand-extras.txt
+street="--season winter --focus 598,902,622,925 --people assets/people --extras shots/valand-extras.txt --crowd 90 --living 14"
+"$compile" scenes/avenyn scenes/valand.gscn $street --detail 60 --mid 150 --reach 700
+"$compile" scenes/avenyn scenes/valand-web.gscn $street --detail 45 --mid 120 --reach 500
+for place in harbour avenyn haga valand; do dump=$place; [ $place = valand ] && dump=avenyn; for list in shots flight; do
   case $list in shots) from=shots/$place.txt ;; *) from=shots/flight-$place.txt ;; esac
-  python3 tools/along.py scenes/$place < $from > scenes/$place-$list.txt
+  python3 tools/along.py scenes/$dump < $from > scenes/$place-$list.txt
 done; done

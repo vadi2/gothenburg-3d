@@ -54,7 +54,7 @@ export default {
     ctx.groundAt = ground;
     ctx.heightAt = (x, z, y) => {
       const on = deckAt(x, z, y);
-      if (on) return on.piece.d.land ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope: the hill beside it can be higher
+      if (on) return on.piece.d.land || on.cap ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope, or past the end of a bridge: the hill can be higher
       return platforms.at(x, z) ?? ground(x, z);
     };
     const elsewhere = (y) => ctx.mode === 'ride' && ctx.player && Math.abs(ctx.player.position.y - y) > HEADROOM;
@@ -619,7 +619,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;
       const o = side * w, h = Math.min(a.h, b.h);
-      if (d.land && q.shared && joined(a, b, o, d, deckAt)) continue;
+      if (q.shared && joined(a, b, o, d, deckAt)) continue;
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !hangs(a, b);
       if (d.group?.lift && !solid) edgeBand(d.group, structure, a, b, o, side);

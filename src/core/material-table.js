@@ -25,6 +25,7 @@ export const MATERIALS = {
   'asphalt-new': { own: 'Gothenburg', size: [1.6, 1.6], break: 'turn', flat: 0.9 },
   'asphalt-worn': { source: 'asphalt_04', size: [4, 4], break: 'turn', flat: 0.6 },
   'wood-panel': { source: 'white_planks_clean', size: [2.4, 2.4], break: 'along', shift: 9 / 21, flat: 0.8 },
+  'paint-peeling': { source: 'wood_peeling_paint_weathered', size: [1.1, 1.1], break: 'along', flat: 0 }, // dark paint on orange wood, grain across. Red against blue tells which
   'roof-tiles': { source: 'roof_09', size: [2.7, 2.2], break: 'along', flat: 0.8 },
   'sheet-metal': { source: 'blue_metal_plate', size: [2.5, 2.5], break: 'turn', flat: 0.7, metal: 0.6 },
   'painted-metal': { source: 'green_metal_rust', size: [1.2, 1.2], break: 'turn', flat: 0.8, standard: false },
