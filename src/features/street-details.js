@@ -1,5 +1,5 @@
 // Street-level details: kerbs + pavements, zebra crossings, lane markings, traffic signals, crossing signs,
-// bollards, bins, post boxes, bike racks and bus-stop shelters.
+// bollards, bins, post boxes, bike racks (street-bikes.js) and bus-stop shelters.
 //
 // Nothing here is visible from high up, so nothing is built at load time:
 //  - kerbs, pavements and painted markings are merged per TILE and built lazily around the camera;
@@ -12,7 +12,8 @@ import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
 import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
-import { offPath, racksOffPaths } from './furniture.js';
+import { offPath } from './furniture.js';
+import { parkBikes, placeHoops } from './street-bikes.js';
 import { inInnerCity } from '../core/street-stone.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
 import { likeMesh } from '../core/warm-programs.js';
@@ -47,10 +48,12 @@ export default {
       tiles = createTiles(ctx, group, streets, crossings, photo);
       yield;
       props = yield* createProps(ctx, group, streets, crossings, points);
-      ctx.stats.streetProps = props.counts;
     }
+    function* parkBikes() { yield* props.parkBikes(); ctx.stats.streetProps = props.counts; }
+    // Bikes come after the trees, if there are any: they stand between the trunks.
+    const treeless = !(new URLSearchParams(location.search).get('only') ?? 'trees').split(',').includes('trees');
     // Setup runs in slices during the first frames, so it does not delay `ready`.
-    let work = setup();
+    let work = setup(), parking = null;
 
     ctx.onUpdate((dt) => {
       if (work) {
@@ -59,6 +62,15 @@ export default {
         } catch (err) {
           console.error('[feature street-details]', err);
           work = null; // the city works without the details
+        }
+      }
+      if (props && !ctx.stats.streetProps && parking !== false && (ctx.trees || treeless)) {
+        try {
+          parking ??= parkBikes();
+          ctx.spare(() => parking.next().done);
+        } catch (err) {
+          console.error('[feature street-details]', err);
+          parking = false;
         }
       }
       const cam = ctx.camera.position;
@@ -133,7 +145,7 @@ function createTiles(ctx, group, streets, crossings, photo) {
     let n = 0;
     for (const p of src.streets) { if (++n % 8 === 0) yield; wear.street(p, flat); }
     const rails = [];
-    for (const p of src.tracks) { if (++n % 8 === 0) yield; rails.push(wear.track(p, flat)); }
+    for (const p of src.tracks) { if (++n % 8 === 0) yield; rails.push(wear.track(p, flat, crossings)); }
     for (const rail of rails) rail();
     for (const p of src.kerbs) {
       if (++n % 8 === 0) yield;
@@ -258,6 +270,8 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
   const near = p.hw + KERB_W / 2, mid = p.hw + PAVE_W / 2, far = p.hw + KERB_W + PAVE_W;
   if (streets.covering(qx(near), qz(near), M_CUT, 0.15)) return NONE;
+  // Two carriageways that meet between a pair of tram tracks: one street, no kerb between the tracks.
+  if ([near - 1.6, near + 1.6].every((d) => streets.covering(qx(d), qz(d), M_RAIL)) && streets.covering(qx(near + 1.6), qz(near + 1.6), CARS)) return NONE;
   let state = crossings.near(x, z, 2) ? DROPPED : FULL;
   for (const d of [near, mid, far]) {
     if (streets.covering(qx(d), qz(d), M_CUT)) { state = KERB_ONLY; break; }
@@ -482,22 +496,9 @@ function* createProps(ctx, group, streets, crossings, points) {
     if (free(x, z) && free(x + (dx / d) * 0.85, z + (dz / d) * 0.85)) { r.x = x; r.z = z; }
   }
   yield;
-  const racks = yield* racksOffPaths(ctx, streets, parking); // last: a free footpath matters more
   kind(binGeo(THREE), lambert, bins, { near: fine.binFine });
   kind(postBoxGeo(THREE), lambert, boxes, { near: fine.postBoxFine });
   kind(bollardGeo(THREE), lambert, bollards, { near: fine.bollardFine });
-  kind(rackGeo(THREE), lambert, racks, { near: fine.rackFine });
-
-  // A few parked bikes per rack.
-  const PAINTS = ['#26282b', '#8d2f2a', '#2c4d73', '#d8d4c8', '#3f6b4c', '#6e7378'].map((c) => new THREE.Color(c));
-  const parked = [];
-  for (const r of racks) for (let j = 0; j < 5; j++) {
-    if (hash01(`${r.id}:${j}`) > 0.55) continue;
-    const o = (j - 2) * 0.7 + 0.16, x = r.x + Math.cos(r.rot) * o, z = r.z - Math.sin(r.rot) * o;
-    if (ctx.blockedAt(x, z)) continue; // the rack ends at a wall
-    parked.push({ x, z, rot: r.rot + (hash01(`${j}:${r.id}`) > 0.5 ? Math.PI : 0), color: PAINTS[Math.floor(hash01(`c${r.id}${j}`) * PAINTS.length)] });
-  }
-  kind(bikeGeo(THREE), lambert, parked, { near: fine.bikeFine });
 
   // Kerbside poles: walk back from the point, against the traffic, until clear of side streets.
   // Preferably not in the middle of a footpath: closer to the crossing or further back, or behind the path.
@@ -582,10 +583,23 @@ function* createProps(ctx, group, streets, crossings, points) {
   if (light) ctx.sky?.onChange((sky) => { lightMat.color.setScalar(sky.night); light.mesh.visible = sky.night > 0.02; });
 
   // Solid for the bike: footprints of the models below.
-  const post = (r) => [[0, 0, 0, 0, r]], HOOPS = [-1.4, -0.7, 0, 0.7, 1.4].map((x) => [x, -0.35, x, 0.35, 0.03]);
+  const post = (r) => [[0, 0, 0, 0, r]];
   const GLASS = [[-1.9, -0.7, 1.9, -0.7, 0.05], [-1.9, -0.7, -1.9, 0.7, 0.05], [1.9, -0.7, 1.9, 0.7, 0.05]];
-  for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards, post(0.1)], ['rack', racks, HOOPS],
-    ['bike', parked, [[0, -0.75, 0, 0.75, 0.08]]], ['sign', signs, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS]]) ctx.posts.push({ kind, items, parts });
+  for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards, post(0.1)],
+    ['sign', signs, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS]]) ctx.posts.push({ kind, items, parts });
+
+  const counts = { bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, crossingSigns: signs.length, signals: signals.length, stops: stops.length, shelters: shelters.length };
+  function* bikes() {
+    const hoops = yield* placeHoops(ctx, streets, parking), all = yield* parkBikes(ctx, hoops);
+    counts.bikeHoops = hoops.length; counts.parkedBikes = all.length;
+    kind(rackGeo(THREE), lambert, hoops, { near: fine.rackFine });
+    yield;
+    kind(bikeGeo(THREE), lambert, all.filter((b) => !b.low), { near: fine.bikeFine });
+    kind(bikeGeo(THREE), lambert, all.filter((b) => b.low), { near: fine.lowBikeFine });
+    ctx.posts.push({ kind: 'rack', items: hoops, parts: [[0, -0.35, 0, 0.35, 0.03]] },
+      { kind: 'bike', items: all, parts: ({ lean }) => (Math.abs(lean) > 1 ? [[-0.4 * Math.sign(lean), -0.5, -0.4 * Math.sign(lean), 0.5, 0.35]] : [[0, -0.75, 0, 0.75, 0.08]]) });
+    lx = Infinity; // draw them now
+  }
 
   group.add(all);
   ctx.prepare(all, true);
@@ -604,7 +618,8 @@ function* createProps(ctx, group, streets, crossings, points) {
         k.near.push(it);
         if (d < k.from || d >= k.to) continue;
         o3.position.set(it.x, ctx.heightAt(it.x, it.z) + (ctx.platformAt?.(it.x, it.z) || 0), it.z);
-        o3.rotation.set(0, it.rot, 0);
+        o3.rotation.set(0, it.rot, it.lean || 0);
+        o3.scale.setScalar(it.size || 1);
         o3.updateMatrix();
         k.mesh.setMatrixAt(n, o3.matrix);
         if (it.color) k.mesh.setColorAt(n, it.color);
@@ -618,6 +633,7 @@ function* createProps(ctx, group, streets, crossings, points) {
 
   function updateLights() {
     if (!lit) return;
+    o3.scale.setScalar(1);
     let n = 0;
     for (const s of signalKind.near) {
       const t = (clock + s.phase) % 24;
@@ -635,7 +651,8 @@ function* createProps(ctx, group, streets, crossings, points) {
   }
 
   return {
-    counts: { bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, bikeRacks: racks.length, crossingSigns: signs.length, signals: signals.length, stops: stops.length, shelters: shelters.length },
+    counts,
+    parkBikes: bikes,
     update(x, z, dt) {
       clock += dt;
       // 12 m, so that models change at least 33 m away.
@@ -663,14 +680,9 @@ const bollardGeo = (T) => model(T, [
   [cyl(T, 0.08, 0.1, 0.95, 8, 0, 0.475, 0), '#2d3033'],
   [cyl(T, 0.085, 0.085, 0.1, 8, 0, 0.78, 0), '#d9d9d2'],
 ]);
-const rackGeo = (T) => {
-  const parts = [];
-  for (let i = -2; i <= 2; i++) {
-    const x = i * 0.7;
-    parts.push([box(T, 0.05, 0.8, 0.05, x, 0.4, -0.35), '#8b9196'], [box(T, 0.05, 0.8, 0.05, x, 0.4, 0.35), '#8b9196'], [box(T, 0.05, 0.05, 0.75, x, 0.8, 0), '#8b9196']);
-  }
-  return model(T, parts);
-};
+const rackGeo = (T) => model(T, [
+  [box(T, 0.05, 0.8, 0.05, 0, 0.4, -0.35), '#8b9196'], [box(T, 0.05, 0.8, 0.05, 0, 0.4, 0.35), '#8b9196'], [box(T, 0.05, 0.05, 0.75, 0, 0.8, 0), '#8b9196'],
+]);
 const bikeGeo = (T) => {
   // White frame parts take the instance colour; dark ones stay dark.
   const wheel = (z) => new T.TorusGeometry(0.33, 0.022, 3, 12).rotateY(Math.PI / 2).translate(0, 0.35, z);

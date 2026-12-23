@@ -161,7 +161,11 @@ function createPlacer(ctx, points, segments) {
         const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], len = Math.hypot(dx, dz);
         if (len < 0.5) continue;
         const ux = dx / len, uz = dz / len, steps = Math.ceil(len / 1.5);
-        for (let s = 0; s <= steps; s++) {
+        // Only the part of the street from where a spot can be within reach.
+        const mid = (ox - p[i]) * ux + (oz - p[i + 1]) * uz, far = reach + off + 0.01, half = far * far - ((ox - p[i]) * uz - (oz - p[i + 1]) * ux) ** 2;
+        if (half < 0) continue;
+        const w = Math.sqrt(half), last = Math.min(steps, Math.ceil(((mid + w) / len) * steps));
+        for (let s = Math.max(0, Math.floor(((mid - w) / len) * steps)); s <= last; s++) {
           const rx = p[i] + (dx * s) / steps, rz = p[i + 1] + (dz * s) / steps;
           for (const side of [1, -1]) {
             const vx = -uz * side, vz = ux * side; // towards the street

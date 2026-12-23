@@ -32,3 +32,16 @@ Seen [canal-night, night-ljus, night-guide]:
 - Around the canal: walls lit warm `#bb8441` from below, a light line along some eaves, the granite quay wall lit only near lamps.
 
 By day the canal in Cinematic is now dark grey-green, close to the photo; Standard is still light blue (seen from above at -5,-20).
+
+## The canal in full sun, and the Mölndalsån in Gårda
+Seen [vastlanken]: Stora Hamnkanalen from the middle, looking both ways on a clear day. Away from the sun the water is **dark blue** `#304251`; under sunlit
+houses it turns **brown** `#7a675b`, a blurred stripe as wide as the house, drawn out towards the viewer. Fine even ripples, no white. Walls `#968377` in sun.
+
+Seen [garda], Åvägen: a slow narrow river, near black with small ripples, whole trees mirrored in it. West bank: lawn and big trees down to the water. East bank, by the street:
+- a **solid granite parapet** `#a29d9b` about 0.6 m high (estimated), top flat and wide enough to sit on;
+- on it a square granite block with slanted sides every 3 m or so (estimated), joined by a **heavy black chain**;
+- then a footway in the Göteborg pattern: two lines of smooth slabs `#b5b4af` with three or four rows of small setts `#938d85` between, moss along the parapet;
+- black cast-iron lantern posts, then a sett strip and parked cars.
+
+Game at 1507,850 facing north: light blue water `#6e8387`, a low plain kerb where the parapet should be, footway on the house side only, and a barge with
+containers on a river that real boats of that size cannot be expected on (assumed).

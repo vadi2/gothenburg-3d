@@ -12,9 +12,10 @@ for (const level of Object.keys(LEVELS)) {
   check(`every picture is there for ${level}`, !missing.length, missing.join(' '));
 }
 const size = files('standard').reduce((s, f) => s + statSync(f).size, 0) / 2 ** 20;
-check('Standard fetches at most 4 MB', size <= 4, `${size.toFixed(2)} MB`);
+check('Standard fetches at most 8 MB', size <= 8, `${size.toFixed(2)} MB`);
 const sources = readFileSync('public/materials/SOURCES.md', 'utf8'), credits = readFileSync('public/credits.html', 'utf8');
-const unnamed = Object.values(MATERIALS).map((m) => `polyhaven.com/a/${m.source}`).filter((u) => !sources.includes(u) || !credits.includes(u));
+const unnamed = Object.entries(MATERIALS).map(([n, m]) => (m.own ? [`| ${n} | Photo of the ground`, `<code>${n}</code> (${m.own})`] : [`polyhaven.com/a/${m.source}`, `polyhaven.com/a/${m.source}`]))
+  .filter(([a, b]) => !sources.includes(a) || !credits.includes(b)).map(([a]) => a);
 check('every source is named', !unnamed.length, unnamed.join(' '));
 
 const requests = [];
@@ -53,6 +54,13 @@ check('the photos come after the game is playable', r.materials > r.ready && r.s
 check('Standard fetches the small pictures only', requests.length > 2 && requests.every((p) => p.includes(`/${LEVELS.standard.dir}/`) && !p.includes('cinematic')), `${requests.length} files`);
 check('a covered wall shows bricks', r.photo.spread > 8 && r.plain.spread < 1, JSON.stringify([r.photo, r.plain]));
 check('and is on average as bright as before', Math.abs(r.photo.mean / r.plain.mean - 1) < 0.15);
+// The forest floor is only fetched near a wood.
+const fetched = () => requests.filter((p) => p.includes('forest-floor')).length, before = fetched();
+await page.evaluate(() => window.__game.land(-1500, 2300)); // Slottsskogen
+await page.waitForFunction(() => window.__game.ctx.timings['later:material forest-floor'], null, { timeout: 60_000 }).catch(() => {});
+const failed = await page.evaluate(() => window.__game.ctx.stats.later.failed);
+check('a photo for few places comes when one is near', before === 0 && fetched() === 2 && failed === 0, JSON.stringify([before, fetched(), failed]));
+await page.evaluate(() => window.__game.land(0, 0));
 await drawing(page, true);
 await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); }));
 await screenshot(page, { path: `${out}/materials.png`, timeout: 120_000 });

@@ -1,14 +1,15 @@
 #include "image.h"
 #include <cstdio>
 #include <filesystem>
-#include <cstdio>
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include <stb/stb_image.h>
 #include <stb/stb_image_write.h>
-bool loadEnv(const std::string& path, Env& o) {
+bool loadEnv(const std::string& path, Env& o, const std::string& tint) {
   int c; float* d = stbi_loadf(path.c_str(), &o.w, &o.h, &c, 3); if (!d) return false;
-  o.rgb.assign(d, d + size_t(o.w) * o.h * 3); stbi_image_free(d); return true;
+  o.rgb.assign(d, d + size_t(o.w) * o.h * 3); stbi_image_free(d);
+  if (float t[3]; sscanf(tint.c_str(), "%f,%f,%f", t, t + 1, t + 2) == 3) for (size_t i = 0; i < o.rgb.size(); i++) o.rgb[i] *= t[i % 3];
+  return true;
 }
 static bool rgba(const std::string& path, int& size, std::vector<uint8_t>& px) {
   int w, h, c; uint8_t* d = stbi_load(path.c_str(), &w, &h, &c, 4); if (!d) return false;
