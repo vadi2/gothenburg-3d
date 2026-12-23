@@ -658,7 +658,8 @@ function streetSide(ctx, s, e) {
   const depth = (r.x - s.x) * s.nx + (r.z - s.z) * s.nz;
   if (depth < 0) return { ok: false };
   const back = BACK_STREETS.has(r.seg.cls) && !r.seg.name;
-  return { ok: true, penalty: r.dist * 0.4 + (back ? 9 : 0), room: r.dist + 2 - (r.seg.width || 4) / 2 };
+  const lane = r.seg.cls === 'pedestrian' ? 0.9 : (r.seg.width || 4) / 2; // without cars things may stand further out, as long as the middle stays free
+  return { ok: true, penalty: r.dist * 0.4 + (back ? 9 : 0), room: r.dist + 2 - lane };
 }
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */
@@ -934,7 +935,7 @@ function hangingSign(t, s, atlas, T, late, h, y0) {
 /** Where a café has its tables: [{ u, d, third }], third: a chair on the street side as well as the two along the wall. */
 function tablesOf(s, atlas) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
-  if (s.drop > 0.25 || T.buckets || s.room <= 2.6 || s.w <= 4.8 || h('c') >= T.tables) return [];
+  if (s.drop > SLOPE || T.buckets || s.room <= 2.6 || s.w <= 4.8 || h('c') >= T.tables) return [];
   const door = s.house && (s.house.door - (s.house.n - 1) / 2) * s.house.bw, board = atlas.boards[s.type] && h('p') < 0.55; // the A-board stands in the middle
   const n = Math.max(2, Math.floor((s.w - 2.2) / 2.15) + 1), out = [];
   for (const d of s.room > 5.8 ? [1.55, 3.55] : [1.55]) for (let i = 0; i < n; i++) {
@@ -944,6 +945,7 @@ function tablesOf(s, atlas) {
   }
   return out;
 }
+const SLOPE = 0.45; // m the ground may fall along a front that has things outside; each table looks for a level spot of its own
 const CHAIR = 0.66; // m from the middle of the table to that of a chair
 
 /** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts, and on a terrace seats and roofed }], closing(item) 0..1, away(item) }, for the guests. */
@@ -984,7 +986,7 @@ const shutsOf = (s) => (hoursOf(s.type) > 3 ? 0 : 0.15 + 0.6 * hash01('z' + s.se
 
 /** Things on the pavement, only where they stay clear of the roadway and the ground is level. */
 function pavement(t, s, atlas, T, shuts, h) {
-  if (s.drop > 0.25) return;
+  if (s.drop > SLOPE) return;
   const hw = s.w / 2, pick = picker(h);
   t.t = -shuts;
   const { tables } = s, seating = tables.length > 0;
