@@ -105,11 +105,11 @@ function leg(k, s) {
   const c = rgb(JEANS), light = rgb('#4a5f82');
   // Denim: worn paler on the thigh and knee.
   const denim = (px, y, z) => { const w = 0.5 * smooth(0.02, 0.07, z) * (bell(y, -0.2, 0.14) + bell(y, -0.44, 0.07)) + 0.07 * Math.sin(px * 160 + y * 60) * Math.sin(z * 140 - y * 45); return mix(c, light, w); };
-  k.add('cloth', stack(table, 22, 46, folds, x), denim, skin);
-  k.add('cloth', stack([[-0.842, 0.044, 0.049], [-0.84, 0.0505, 0.0555], [-0.812, 0.0515, 0.0565], [-0.808, 0.046, 0.051]], 28, 0, null, x), () => mix(c, light, 0.75), skin); // turned-up hem
+  k.add('denim', stack(table, 22, 46, folds, x), denim, skin);
+  k.add('denim', stack([[-0.842, 0.044, 0.049], [-0.84, 0.0505, 0.0555], [-0.812, 0.0515, 0.0565], [-0.808, 0.046, 0.051]], 28, 0, null, x), () => mix(c, light, 0.75), skin); // turned-up hem
   const seam = [];
   for (let i = 0; i <= 20; i++) { const y = 0.02 - i * 0.041, [, rx, , z] = rowAt(table, y, 4); seam.push([x + s * (rx + 0.0015 + folds(s > 0 ? Math.PI / 2 : -Math.PI / 2, (0.085 - y) / 0.92)), y, z]); }
-  k.add('cloth', pipe(seam, 0.0028, 5, 50), JEANS, skin);
+  k.add('denim', pipe(seam, 0.0028, 5, 50), JEANS, skin);
 }
 
 function shoe(k, s) {

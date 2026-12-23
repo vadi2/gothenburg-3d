@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { R, mudguard } from './city-bike.js';
 import { Kit, ball, hull, loft, pillow, pipe, slab } from './shapes.js';
 
-const WHITE = '#e4e6e1', GREEN = '#2f7d5b', DEEP = '#1f5c43', BLACK = '#1c1d20', PLASTIC = '#3f4347', STEEL = '#969ba1', LAMP = '#f6efd8', RED = '#c4261d';
+const WHITE = '#e4e6e1', GREEN = '#2f7d5b', DEEP = '#1f5c43', BLACK = '#1c1d20', PLASTIC = '#3f4347', STEEL = '#d3d6d9', LAMP = '#f6efd8', RED = '#c4261d';
 const REAR = [0, R, -0.52], FRONT = [0, R, 0.52], CRANK = [0, 0.29, -0.07];
 const TAU = Math.PI * 2;
 
