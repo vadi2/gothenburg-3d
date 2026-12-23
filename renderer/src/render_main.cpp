@@ -112,7 +112,7 @@ static bool still(Gpu& g, Renderer& r, const Scene& s, Options& o, std::string& 
   if (!o.count("raw")) { t = now(); denoise(col, alb, nrm, w, h); printf("denoise %.1f s\n", now() - t); }
   addSparks(r, s.sparks, col, 1);
   for (size_t i = 0; i < n; i++) for (size_t c = 0; c < 3; c++) light[i * 4 + c] = col[i * 3 + c];
-  if (o.count("keep")) { FILE* q = fopen(o["keep"].c_str(), "wb"); uint32_t d[2] = {w, h}; fwrite(d, 4, 2, q); fwrite(light.data(), 16, n, q); fclose(q); }
+  if (o.count("keep")) { FILE* q = fopen(o["keep"].c_str(), "wb"); if (!q) { fprintf(stderr, "cannot write %s\n", o["keep"].c_str()); return false; } uint32_t d[2] = {w, h}; fwrite(d, 4, 2, q); fwrite(light.data(), 16, n, q); fclose(q); }
   develop(g, light, w, h, o); return true;
 }
 
