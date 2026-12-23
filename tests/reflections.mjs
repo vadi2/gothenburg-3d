@@ -54,6 +54,8 @@ const result = await page.evaluate(() => {
     sky.setTime(time); sky.setRain(!!rain);
     ctx._update(0.3);
     scene.fog = null;
+    const drops = scene.getObjectByName('rain'); // they fall at random, now and then across the one pixel that is read
+    if (drops) drops.visible = false;
     let sees = 0, bright = 0;
     for (const [round, up] of [[0, 0.6], [2.1, 0.96], [4.2, 0.7]]) {
       const to = new T.Vector3(Math.sin(round) * Math.cos(up), Math.sin(up), Math.cos(round) * Math.cos(up));

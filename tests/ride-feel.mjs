@@ -73,6 +73,11 @@ try {
       }
       return res;
     });
+    // No more pictures from here on. While its group is hidden, street-details does not rebuild kerbs and paving around the
+    // rider, which took most of the time: every ride starts somewhere else. What the bike bumps into stays.
+    await street.evaluate(() => {
+      Object.defineProperty(window.__game.ctx.scene.getObjectByName('street-details'), 'visible', { get: () => false, set() {} });
+    });
     const result = await street.evaluate((kinds) => {
       const { ctx, player: p } = window.__game, res = {};
       ctx.renderer.setAnimationLoop(null);
