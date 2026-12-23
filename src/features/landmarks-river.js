@@ -19,6 +19,7 @@ import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
 import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { YARD_CRANES, tipLamps, yardCrane } from '../landmarks/shipyard-cranes.js';
 import { amerikaskjulet, rodaSten, sjomagasinet, sjomanstornet } from '../landmarks/klippan.js';
+import { KLIPPAN_QUAY } from '../landmarks/klippan-quay.js';
 import { heatPlantModel } from '../landmarks/heat-plant.js';
 import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
 
@@ -62,6 +63,7 @@ export default {
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       ...YARD_HOUSES,
       heatPlantModel(tips),
+      ...KLIPPAN_QUAY,
       { name: 'Stenpiren', e: -560, n: -112, build: terminal },
       { name: 'Eira', ...EIRA, build: eira, afloat: true },
       { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#714036') },
