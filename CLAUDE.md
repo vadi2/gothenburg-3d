@@ -66,6 +66,7 @@ because nearly every surface and object is drawn by code. So bring in the real t
 - **Real skies.** Poly Haven's HDRIs, for the light and reflections as well as the picture (T18).
 - **Reference photos.** Before a round, look at real photos of the place or thing (web search, Wikimedia Commons) and copy its
   real proportions, colours, dirt and wear. A photo used only as reference never goes into the repository.
+  Start with `docs/reference/README.md`: facts already read off real photos, and `worst-first.md`, the largest differences per area.
 - **Licences.** What ships must be CC0, MIT, CC BY or similar, checked on the asset's own page, with a line in
   `public/credits.html`. No non-commercial, "editorial" or unclear licences, nothing taken from Google Maps, Street View or
   other people's games, and no recognisable real person or brand.
