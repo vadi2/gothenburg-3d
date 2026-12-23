@@ -68,7 +68,7 @@ const RELIEF = {
 const SOAK = { cloth: 0.32, denim: 0.42, wicker: 0.3, hair: 0.3, rubber: 0.15, leather: 0.12 };
 
 /** Adds wind (skinned meshes only), rain and, if asked, relief to a material. */
-function outdoors(material, soak, relief = null) {
+export function outdoors(material, soak, relief = null) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, weather, { soak: { value: soak } }); // not a constant: materials then share programs
     shader.vertexShader = shader.vertexShader.replace('#include <common>', /* glsl */`#include <common>
@@ -148,4 +148,5 @@ function outdoors(material, soak, relief = null) {
       }`);
   };
   material.customProgramCacheKey = () => `outdoors|${relief}`;
+  return material;
 }
