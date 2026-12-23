@@ -4,13 +4,13 @@
 import { paint } from '../../core/landmark-kit.js';
 import { LIT, edges, lid, wall } from './facade.js';
 
-const RAW = paint('#7d776d', 'step'), RAW_EDGE = paint('#6b665e', 'step'), FELT = paint('#55585a', 'roofing'), IRON = paint('#2b2e30', 0), DARK = paint('#17191b', 0), AWNING = paint('#8c2f33', 0);
-const COPPER = paint('#8fa693', 'copper'), YELLOW = paint('#a08c66', 'brick'), CHIMNEY = paint('#86583f', 'brick'), WHITE = paint('#dcdcd6', 0);
+const RAW = paint('#8f8c84', 'step'), RAW_EDGE = paint('#7c7870', 'step'), FELT = paint('#55585a', 'roofing'), IRON = paint('#2b2e30', 0), DARK = paint('#17191b', 0), AWNING = paint('#8c2f33', 0);
+const COPPER = paint('#8fa693', 'copper'), YELLOW = paint('#99896c', 'brick'), CHIMNEY = paint('#8b7162', 'brick'), WHITE = paint('#dcdcd6', 0);
 
 const CHURCH = [-2165, 3987], PLANT = [-1843, 3800];
 const from = ([ox, oz], list) => list.map(([x, z]) => [x - ox, z - oz]);
 const box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-const TOWER = [22.5, -21], STACK = [15.5, -20.5];
+const TOWER = [38, -10], STACK = [-6, -23];
 
 export default [
   { name: 'Högsbo church', at: CHURCH, also: [[-2165, 4007], [-2163, 4029]], origin: CHURCH, heading: 0, door: [18.5, 6], build: church,

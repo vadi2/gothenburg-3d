@@ -9,7 +9,7 @@ export const LOOKS = {
   marklands: { style: LAMELLA, walls: ['#a38f69'], brick: 1, roof: 'flat', cap: COPPER, felt: '#5f7468', board: 0.7, balcony: { cols: [COPPER], every: 2, long: 1 } },
   // Partly clad anew since: the same brick, plainer fronts.
   marklandsNew: { style: LAMELLA, walls: ['#ab9875', '#a08d6c'], brick: 1, roof: 'flat', cap: '#6f7f7a', felt: '#4a4e52', board: 0.5, balcony: { cols: ['#c9ccc6'], every: 2, long: 1 } },
-  pennygangen: { style: LAMELLA, walls: ['#b3b1a9'], roof: 'flat', cap: '#35383b', felt: '#3b3e42', board: 0.22, bands: { col: '#b5813f', from: 0.2, to: 0.76 }, plain: 1 },
+  pennygangen: { style: LAMELLA, walls: ['#b3b1a9'], roof: 'flat', cap: '#35383b', felt: '#3b3e42', board: 0.22, bands: { col: '#9d825f', from: 0.2, to: 0.76 }, plain: 1 },
   school: { style: LAMELLA, walls: ['#a8946c'], brick: 1, roof: 'flat', cap: COPPER, board: 0.4, plain: 1 },
 };
 
