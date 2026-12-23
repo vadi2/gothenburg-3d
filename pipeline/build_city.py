@@ -159,6 +159,8 @@ def span(rule):
     return a or 0, 1 if b is None else b
 
 
+HISINGSBRON = Point(53, 871)  # the middle of it
+
 def no_stubs(g):
     """A cut just beside a corner of the road leaves a few centimetres in the old direction, and the end would be drawn square to that."""
     c = list(g.coords)
@@ -174,6 +176,9 @@ def stretches(r, g0, houses):
     under = tunnels(r, g0, houses)
     access = street_access.spans(r, g0.length) if r["subtype"] == "road" else [[0, 1, None]]
     bridges = [span(f) for f in r.get("road_flags") or [] if "is_bridge" in (f.get("values") or [])]
+    # Its ramps are not marked, but they are high above the ground as well: there the whole road is the bridge.
+    if any(substring(g0, a, b, normalized=True).distance(HISINGSBRON) < 60 for a, b in bridges):
+        bridges = []
     # A millimetre of road between two cuts would only be a gap: those are left out.
     cuts, near = [0], 0.5 / g0.length
     for v in sorted(v for v in (*(v for t in under for v in t), *(a[0] for a in access), *(v for b in bridges for v in b))):
