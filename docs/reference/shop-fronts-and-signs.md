@@ -14,3 +14,6 @@ Seen [haga-street, haga-above, gatuliv, tredje-lang, magasin-air]:
 - **Avenyn:** most restaurants have a glass or canvas veranda reaching up to about 6 m out from the wall (2024 study), and black square
   parasols in rows [avenyn-air]. The game shows one open canopy in the first 100 m, no veranda and no parasols.
 - Behind glass it is darker than outside by day, with reflections of the sky and the house opposite. The game shows a brightly lit room.
+
+Majorna [majorna-shops]: shops put half their stock on the footway (chairs, baskets, tables); names in thin white letters on one long black
+band under the wooden wall; lettering painted straight on the glass; pub tables with benches in one bright colour.
