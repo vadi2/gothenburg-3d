@@ -121,6 +121,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     m.name = name;
     m.position.set(x, ground, z); m.rotation.y = rot;
     m.castShadow = m.receiveShadow = true;
+    m.userData.depthFirst = !m.geometry.attributes.aKind.array.some((k) => k % 32 === 13); // water jets have holes
     group.add(m);
     return m;
   };

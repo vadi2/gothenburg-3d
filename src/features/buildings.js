@@ -35,6 +35,7 @@ export default {
     const add = (arrays) => {
       const m = new THREE.Mesh(toGeometry(THREE, arrays), mat);
       m.castShadow = true; m.receiveShadow = true;
+      m.userData.depthFirst = true;
       group.add(m);
     };
     add(new TileBuffer(1).arrays()); // empty, but it lets the shader compile while the worker builds
