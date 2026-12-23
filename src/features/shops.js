@@ -467,7 +467,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       if (dmin > far) { far = dmin; pickIdx = idx; }
       if (dmin > 400) break;
     }
-    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, room: best.street.room, dry: !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
+    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, room: best.street.room, calm: best.street.calm, dry: !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
       type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed) };
     mine.push(shop); shops.push(shop);
     opened.insert(shop, best.x, best.z, best.x, best.z);
@@ -662,7 +662,8 @@ function streetSide(ctx, s, e) {
   const depth = (r.x - s.x) * s.nx + (r.z - s.z) * s.nz;
   if (depth < 0) return { ok: false };
   const back = BACK_STREETS.has(r.seg.cls) && !r.seg.name;
-  return { ok: true, penalty: r.dist * 0.4 + (back ? 9 : 0), room: r.dist + 2 - (r.seg.width || 4) / 2 };
+  const calm = r.seg.cls === 'pedestrian', lane = calm ? 0.5 : (r.seg.width || 4) / 2; // without cars things may stand further out, as long as the middle stays free
+  return { ok: true, calm, penalty: r.dist * 0.4 + (back ? 9 : 0), room: r.dist + 2 - lane };
 }
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */
@@ -938,7 +939,7 @@ function hangingSign(t, s, atlas, T, late, h, y0) {
 /** Where a café has its tables: [{ u, d, third }], third: a chair on the street side as well as the two along the wall. */
 function tablesOf(s, atlas) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
-  if (s.drop > 0.25 || T.buckets || s.room <= 2.6 || s.w <= 4.8 || h('c') >= T.tables) return [];
+  if (s.drop > SLOPE || T.buckets || s.room <= 2.6 || s.w <= (s.calm ? 4.5 : 4.8) || h('c') >= T.tables * (s.calm ? 1.5 : 1)) return [];
   const door = s.house && (s.house.door - (s.house.n - 1) / 2) * s.house.bw, board = atlas.boards[s.type] && h('p') < 0.55; // the A-board stands in the middle
   const n = Math.max(2, Math.floor((s.w - 2.2) / 2.15) + 1), out = [];
   for (const d of s.room > 5.8 ? [1.55, 3.55] : [1.55]) for (let i = 0; i < n; i++) {
@@ -948,6 +949,7 @@ function tablesOf(s, atlas) {
   }
   return out;
 }
+const SLOPE = 0.45; // m the ground may fall along a front that has things outside; each table looks for a level spot of its own
 const CHAIR = 0.66; // m from the middle of the table to that of a chair
 
 /** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts, and on a terrace seats and roofed }], closing(item) 0..1, away(item) }, for the guests. */
@@ -973,6 +975,7 @@ function* publishTables(ctx, shops, atlas) {
     room?.add(t, parts);
     return items.push(t);
   });
+  for (const s of shops) placeBoard(s, atlas, room);
   const closing = (t) => (t.group > 3 ? 0 : shutAt(HOURS[t.group], ctx.sky?.time ?? 12)), away = (t) => t.shuts > 0 && closing(t) > t.shuts;
   // On the terraces, for the guests only: the terrace as a whole is solid. seats: [across, towards the wall] from the table.
   const inside = shops.flatMap((s) => (s.terrace ? terraceTables(s, doorOf(s)).map(({ u, d, seats }) => ({ x: s.x + s.nz * u + s.nx * d, y: s.y + s.terrace.floor, z: s.z - s.nx * u + s.nz * d,
@@ -983,17 +986,30 @@ function* publishTables(ctx, shops, atlas) {
   ctx.posts.push({ kind: 'table', items, parts,
     away: (x, z) => { let best = 9, at = null; for (const t of near.at(x, z)) { const d = (t.x - x) ** 2 + (t.z - z) ** 2; if (d < best) { best = d; at = t; } } return !!at && away(at); } });
 }
+/** Where the A-board stands, facing riders in both directions: `s.board`, if there is a spot clear of lamps, bins and tables. */
+function placeBoard(s, atlas, room) {
+  const h = (k) => hash01(k + s.seed);
+  if (s.terrace || s.drop > SLOPE || s.room <= 1.9 || !atlas.boards[s.type] || h('p') >= 0.55) return;
+  const u0 = s.tables.length ? -0.1 : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45, foot = [[-0.17, 0, 0.17, 0, 0.28]];
+  for (const u of [u0, u0 + 0.8, u0 - 0.8]) {
+    const it = { x: s.x + s.nz * u + s.nx * d, z: s.z - s.nx * u + s.nz * d, rot: Math.atan2(s.nx, s.nz) };
+    if (Math.abs(u) > s.w / 2 || room?.fits(it, foot) === false) continue;
+    room?.add(it, foot);
+    s.board = { u, d, y: s.level(u, d) };
+    return;
+  }
+}
 /** How far into the closing hour this shop clears up; 0: never. */
 const shutsOf = (s) => (hoursOf(s.type) > 3 ? 0 : 0.15 + 0.6 * hash01('z' + s.seed));
 
 /** Things on the pavement, only where they stay clear of the roadway and the ground is level. */
 function pavement(t, s, atlas, T, shuts, h) {
-  if (s.drop > 0.25) return;
+  if (s.drop > SLOPE) return;
   const hw = s.w / 2, pick = picker(h);
   t.t = -shuts;
   const { tables } = s, seating = tables.length > 0;
-  if (s.room > 1.9 && atlas.boards[s.type] && h('p') < 0.55) {
-    const list = atlas.boards[s.type], uv = list[Math.floor(h('pt') * list.length)], u = seating ? -0.1 : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45, y = s.level(u, d);
+  if (s.board) {
+    const list = atlas.boards[s.type], uv = list[Math.floor(h('pt') * list.length)], { u, d, y } = s.board;
     // A-board standing square to the wall, facing riders in both directions.
     t.quad([[u + 0.3, y, d + 0.3], [u + 0.3, y, d - 0.3], [u + 0.04, y + 0.95, d - 0.3], [u + 0.04, y + 0.95, d + 0.3]], '#ffffff', uv, 0.3);
     t.quad([[u - 0.3, y, d - 0.3], [u - 0.3, y, d + 0.3], [u - 0.04, y + 0.95, d + 0.3], [u - 0.04, y + 0.95, d - 0.3]], '#ffffff', uv, 0.3);
