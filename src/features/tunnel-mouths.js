@@ -1,4 +1,4 @@
-// Highways that go underground: the road sinks into a cutting between concrete walls and enters the tunnel through a
+// Highways and railways that go underground: the road or track sinks into a cutting between concrete walls and enters the tunnel through a
 // portal. The first stretch of the tunnel is there too, lit by lamps, and gets dark towards its end.
 // Runs after bridges.js and before roads.js, and joins in where decks do: a sunk road is a deck below the ground. Cars,
 // bike and camera ask ctx.heightAt(x, z, y) and ctx.bridges as before. terrain-trenches.js opens the ground above.
@@ -9,12 +9,13 @@ import { Soup, stoneMaterial } from './bridges.js';
 import { ROAD_Y } from './roads.js';
 
 const WALL = 0.35, PARAPET = 0.95;   // m: thickness of the walls, and how high they stand above the ground
-const CEILING = 4.75;                // m above the road
+const CEILING = 4.75, OVER_TRACK = 5.9; // m above the road; above a track, with room for its wire
 const STOP = 8;                      // m before the drawn end of a tunnel, where the bike has to turn round
 const LAMP = 8;                      // m between the lamps
 const PANELS = 3.1;                  // m, height of the pale panels on the walls of a tunnel
-const IN = { road: '#4a4a4c', line: '#d9d9d2', panel: '#cdc9bc', concrete: '#7d7a72', ceiling: '#55534e' };
+const IN = { road: '#4a4a4c', line: '#d9d9d2', panel: '#cdc9bc', concrete: '#7d7a72', ceiling: '#55534e', bed: '#4f4a43', rail: '#8d8a86' };
 /** How well a tunnel is lit d m from its mouth (negative). The drawn part ends in the dark. */
+const high = (run) => (run.rail ? OVER_TRACK : CEILING);
 const light = (d) => Math.min(1, Math.max(0, (d + 57) / 30)) * 0.85;
 
 export default {
@@ -27,7 +28,7 @@ export default {
     if (!T.runs.length) return;
 
     // ---------- The rest of the city.
-    const { heightAt } = ctx, { owns, onGround, deckAt, heightOn } = bridges;
+    const { heightAt } = ctx, { owns, onGround, deckAt, heightOn, trackAt } = bridges;
     // Inside the tunnel only for those already down there: above it is a street, a park or a house. What stands still asks
     // without a height and gets the ground: nothing that belongs beside the cutting may slide into it.
     const sunkAt = (x, z, y, but, wider) => T.at(x, z, y !== undefined && y < ground(x, z) - 2, but, wider);
@@ -41,6 +42,10 @@ export default {
       owns: (s) => !!s.sunk || owns(s),
       onGround: (s) => (s.sunk ? [] : onGround(s)),
       heightOn: (s, x, z) => (s.sunk ? T.on(s, x, z) + ROAD_Y : heightOn(s, x, z)),
+      trackAt: (cls, x, z, reach) => {
+        const q = cls === 'standard_gauge' && reach === undefined ? T.at(x, z) : null;
+        return q?.run.rail ? q.y : trackAt(cls, x, z, reach);
+      },
       deckAt: (x, z, y, skip) => {
         const deck = deckAt(x, z, y, skip), q = y === undefined ? null : sunkAt(x, z, y);
         return !q || (deck && !(y < q.base + 2.5)) ? deck : { y: q.y + ROAD_Y, piece: { a: { h: q.y - q.base }, d: { sunk: true, hw: q.hw } } };
@@ -51,7 +56,7 @@ export default {
       const p = rider();
       if (!p || p.y > ground(x, z) - 1) return null;
       const q = T.at(x, z, true);
-      return q && q.d < 0 ? { under: q.y + CEILING, top: q.base } : null;
+      return q && q.d < 0 ? { under: q.y + high(q.run), top: q.base } : null;
     });
 
     const { points } = await ctx.load('furniture');
@@ -62,26 +67,36 @@ export default {
     const roads = [], lines = [];
     const asphalt = new THREE.Color('#4b4e53'), paint = new THREE.Color('#d9d9d2');
     for (const run of T.runs) {
-      const { pts, s } = run;
+      const { pts, s } = run, top = high(run);
       let m = 0;
+      if (run.rail) track(run);
       for (let i = 0; i + 1 < pts.length; i++) {
         const a = pts[i], b = pts[i + 1], inside = (a.d + b.d) / 2 < 0;
         for (const side of [-1, 1]) wall(run, a, b, side, inside);
         if (!inside) continue;
         const l = Math.hypot(b.x - a.x, b.z - a.z), n = a.hw, o = b.hw;
-        inner.strip(a, b, n, o, -n, -o, CEILING, IN.ceiling);
-        inner.strip(a, b, n, o, -n, -o, ROAD_Y, IN.road);
+        inner.strip(a, b, n, o, -n, -o, top, IN.ceiling);
+        inner.strip(a, b, n, o, -n, -o, ROAD_Y, run.rail ? IN.bed : IN.road);
+        if (run.rail) for (const r of [-0.72, 0.72]) inner.strip(a, b, r + 0.06, r + 0.06, r - 0.06, r - 0.06, ROAD_Y + 0.13, IN.rail);
         for (const { off, w, dash, gap } of linesOf(s)) if (!gap || Math.floor((m + l / 2) / (dash + gap)) !== Math.floor((m - l / 2) / (dash + gap))) inner.strip(a, b, off + w / 2, off + w / 2, off - w / 2, off - w / 2, ROAD_Y + 0.02, IN.line);
-        if (Math.floor(a.d / LAMP) !== Math.floor(b.d / LAMP) && light(a.d) > 0.02) for (const side of [-0.45, 0.45]) lamps.push([a, b, side * n, light(a.d)]);
+        if (Math.floor(a.d / LAMP) !== Math.floor(b.d / LAMP) && light(a.d) > 0.02) for (const side of [-0.45, 0.45]) lamps.push([a, b, side * n, light(a.d), top]);
         m += l;
       }
       roads.push(run);
-      for (const p of pts) if (p.end) inner.quad(at(p, p.hw, p.y), at(p, -p.hw, p.y), at(p, -p.hw, p.y + CEILING), at(p, p.hw, p.y + CEILING), 0, 0, IN.road);
+      for (const p of pts) if (p.end) inner.quad(at(p, p.hw, p.y), at(p, -p.hw, p.y), at(p, -p.hw, p.y + top), at(p, p.hw, p.y + top), 0, 0, IN.road);
       for (let i = 0; i + 1 < pts.length; i++) { // the portal, wherever a piece passes from outside to inside
         const a = pts[i], b = pts[i + 1];
         if ((a.d < 0) === (b.d < 0) && !(a.d === 0 && !run.tube && i === 0) && !(b.d === 0 && !run.tube && i + 2 === pts.length)) continue;
         portal(run, a.d === 0 ? a : b.d === 0 ? b : Math.abs(a.d) < Math.abs(b.d) ? a : b);
       }
+    }
+    /** Rails in the open cutting. track-beds.js lays the ballast, as it does on bridges, which count sideways from the other side. */
+    function track({ pts, tube }) {
+      if (tube) return;
+      let s = 0;
+      const bed = pts.map((p, i) => ({ x: p.x, z: p.z, nx: -p.nx, nz: -p.nz, y: p.y + ROAD_Y, s: i ? (s += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z)) : 0, piece: { l: p.hw, r: p.hw, gapL: 1, gapR: 1 } }));
+      for (let i = 0; i + 1 < bed.length; i++) for (const o of [-0.72, 0.72]) soup.strip(bed[i], bed[i + 1], o + 0.06, o - 0.06, 0.13, 'steel');
+      bridges.railways?.push(bed);
     }
     function at(p, o, y) { return [p.x + p.nx * o, y, p.z + p.nz * o]; }
 
@@ -89,10 +104,11 @@ export default {
       const p = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, nx: (a.nx + b.nx) / 2, nz: (a.nz + b.nz) / 2, hw: (a.hw + b.hw) / 2 };
       const x = p.x + p.nx * (p.hw + 0.05) * side, z = p.z + p.nz * (p.hw + 0.05) * side, y = (a.y + b.y) / 2, next = T.at(x, z, inside, run);
       if (inside) {
+        const top = high(run);
         if (next && Math.abs(next.y - y) < 1) return;
         const l = light(a.d), m = light(b.d), o = a.hw * side, q = b.hw * side; // pale panels to above a car's roof, bare concrete higher up
-        inner.quad(at(a, o, a.y), at(b, q, b.y), at(b, q, b.y + PANELS), at(a, o, a.y + PANELS), l, m, IN.panel);
-        inner.quad(at(a, o, a.y + PANELS), at(b, q, b.y + PANELS), at(b, q, b.y + CEILING), at(a, o, a.y + CEILING), l, m, IN.concrete);
+        inner.quad(at(a, o, a.y), at(b, q, b.y), at(b, q, b.y + PANELS), at(a, o, a.y + PANELS), l, m, run.rail ? IN.concrete : IN.panel);
+        inner.quad(at(a, o, a.y + PANELS), at(b, q, b.y + PANELS), at(b, q, b.y + top), at(a, o, a.y + top), l, m, IN.concrete);
         walls.push([a, b, side, false]);
         return;
       }
@@ -111,7 +127,7 @@ export default {
     function portal(run, p) {
       const w = p.hw + WALL, back = 0.5, out = run.pts[0] === p || run.pts[0].d < run.pts[run.pts.length - 1].d ? 1 : -1;
       const fx = p.nz * -out, fz = p.nx * out; // towards the tunnel, or away from it: the beam is as thick both ways
-      const y0 = p.y + CEILING - 0.02, y1 = p.base + PARAPET + 0.12, c = (o, f, y) => [p.x + p.nx * o + fx * f, y, p.z + p.nz * o + fz * f];
+      const y0 = p.y + high(run) - 0.02, y1 = p.base + PARAPET + 0.12, c = (o, f, y) => [p.x + p.nx * o + fx * f, y, p.z + p.nz * o + fz * f];
       const box = (o0, o1, lo, hi, f0, f1) => {
         for (const f of [f0, f1]) soup.quad(...c(o0, f, lo), ...c(o1, f, lo), ...c(o1, f, hi), ...c(o0, f, hi), 'concrete');
         for (const o of [o0, o1]) soup.quad(...c(o, f0, lo), ...c(o, f1, lo), ...c(o, f1, hi), ...c(o, f0, hi), 'concrete');
@@ -179,8 +195,8 @@ export default {
     ctx.onUpdate(() => { if (waiting) { waiting = false; const m = ctx.scene.getObjectByName('roads'); if (m) road.material = m.material; } });
 
     const glow = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.08, 1.5), new THREE.MeshBasicMaterial({ color: '#ffe9c4' }), lamps.length), m4 = new THREE.Matrix4(), c = new THREE.Color();
-    lamps.forEach(([a, b, o, bright], i) => {
-      m4.makeRotationY(Math.atan2(b.x - a.x, b.z - a.z)).setPosition(a.x + a.nx * o, a.y + CEILING - 0.06, a.z + a.nz * o);
+    lamps.forEach(([a, b, o, bright, top], i) => {
+      m4.makeRotationY(Math.atan2(b.x - a.x, b.z - a.z)).setPosition(a.x + a.nx * o, a.y + top - 0.06, a.z + a.nz * o);
       glow.setMatrixAt(i, m4); glow.setColorAt(i, c.setScalar(bright));
     });
     glow.name = 'tunnel-lamps'; glow.userData.maxDist = 400; group.add(glow);
@@ -225,6 +241,7 @@ export default {
     over.name = 'sunk-roads'; over.layers.set(2); over.renderOrder = 2.7; over.frustumCulled = false; over.userData.noTile = true;
     ctx.scene.add(over);
     ctx.stats.tunnelMouths = T.mouths - T.skipped;
+    ctx.stats.railTunnelMouths = T.rails.mouths - T.rails.skipped;
     ctx.stats.tunnelMouthsMs = Math.round(performance.now() - t0);
   },
 };
