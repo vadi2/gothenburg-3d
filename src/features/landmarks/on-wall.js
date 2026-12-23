@@ -4,7 +4,7 @@ import { hash01, pointInRing } from '../../core/geo.js';
 import { LIT, ROOM, UNLIT, edges } from './facade.js';
 
 const flat = (hex) => paint(hex, 0);
-export const FELT = paint('#6b6d6c', 'roofing'), BLIND = paint('#a7adab', 'pane'), SHOP = paint('#3a4549', 'paneLit'), STEEL = flat('#4a4f51'), PLANT = flat('#8b908f'), LOUVRE = flat('#5b6061');
+export const FELT = paint('#6b6d6c', 'roofing'), BLIND = paint('#a7adab', 'enamel'), SHOP = paint('#3a4549', 'paneLit'), STEEL = flat('#4a4f51'), PLANT = flat('#8b908f'), LOUVRE = flat('#5b6061');
 export const SEAM = flat('#25272a');
 const DARK = flat('#26292b'), UP = [0, 1, 0], DOWN = [0, -1, 0];
 

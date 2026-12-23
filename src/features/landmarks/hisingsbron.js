@@ -18,7 +18,7 @@ function wallOf(a, b, from) {
 /** Local frame: +z along the long sides to the south, +x to the east, the middle of the block at 0, 0. */
 function platinan(p, f) {
   const X = 32.45, N = -51.4, S = 51.2, IN = 36.2, H = 4.1, y = (k) => (k ? 7 + (k - 1) * H : 0);
-  const FRIT = pane('#8fa5b0'), EDGE = flat('#c3cdd1'), FIN = flat('#8d9ea8'), SOFFIT = flat('#c9cecd'), LINE = flat('#7d8382'), CONCRETE = paint('#a59f90', 'step'), TOP = flat('#c3cacb');
+  const FRIT = paint('#8fa5b0', 'enamel'), EDGE = flat('#c3cdd1'), FIN = flat('#8d9ea8'), SOFFIT = flat('#c9cecd'), LINE = flat('#7d8382'), CONCRETE = paint('#a59f90', 'step'), TOP = flat('#c3cacb');
   let seed = 11;
   /** A glass front over floors k0 to k1: clear glass behind fins, a fritted strip over each floor, and a glass parapet. */
   const skin = (a, b, from, k0, k1, { parapet = true, dark = false } = {}) => {
