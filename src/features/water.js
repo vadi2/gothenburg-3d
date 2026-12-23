@@ -227,11 +227,13 @@ ${mirror ? `
         // Between houses, the dull brown of their walls instead of the low sky.
         float narrow = 4.0 * still * (1.0 - still);
         if (narrow > 0.1) skyCol = mix(skyCol, uHorizon * vec3(0.4, 0.37, 0.31), 0.9 * (1.0 - uBanksOn) * (1.0 - smoothstep(0.13, 0.27, rd.y + 0.05 * gust.x)));
-        if (uBanksOn > 0.0 && vColor.g < 0.5) {
+        // Sheltered water only: on the open river waves break up what stands on the banks, and following the ray costs a lot there.
+        float calm = smoothstep(0.1, 0.4, still) * uBanksOn;
+        if (calm > 0.0 && vColor.g < 0.5) {
           vec3 low = reflect(-eye, wn);
-          low.y = abs(low.y) + 0.004 + 0.06 * wind * (1.0 - smoothstep(0.0, 0.5, still));
+          low.y = abs(low.y) + 0.004;
           vec4 bank = banks(vWater, low);
-          skyCol = mix(skyCol, bank.rgb, bank.a * uBanksOn * (1.0 - 0.45 * wind * (1.0 - still)));
+          skyCol = mix(skyCol, bank.rgb, bank.a * calm * (1.0 - 0.45 * wind * (1.0 - still)));
         }`}
         float graze = 1.0 - max(dot(eye, wn), 0.0);
         float fres = 0.06 + mix(0.69 * graze * graze * graze * graze, 0.84 * graze * graze * graze, smoothstep(0.1, 0.5, still) * (1.0 - vColor.g)); // calm water mirrors more
