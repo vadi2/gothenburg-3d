@@ -3,7 +3,7 @@
 #pragma once
 #include "geo.h"
 
-inline void tree(Geo& g, Mats& M, int species, uint32_t seed, float amount) {
+inline void tree(Geo& g, Mats& M, int species, uint32_t seed, float amount, bool winter = false, bool lights = false) {
   Rng r(seed * 31 + uint32_t(species) * 1009 + 7);
   if (species == 2) { // spruce: whorls of drooping branches with flat sprays of needles
     uint16_t bark = M("bark", {.rough = .95f, .layer = M.layer("bark"), .scale = .9f}), leaf = M("needles", {.rough = .6f, .kind = M_LEAF}); const float top = 12.2f;
@@ -36,6 +36,16 @@ inline void tree(Geo& g, Mats& M, int species, uint32_t seed, float amount) {
   std::vector<int> kids(t.size(), 0); for (auto& n : t) if (n.up >= 0) kids[size_t(n.up)]++;
   for (size_t k = 1; k < t.size(); k++) { const Node& a = t[size_t(t[k].up)]; float ra = std::min(rad(a), rad(t[k]) * 1.35f), rb = rad(t[k]); if (amount < .5f && rb < .02f) continue; if (k == 1) ra *= 1.7f; if (k == 2) ra *= 1.25f; V3 c = birch ? (rb > .03f ? V3{.55f, .53f, .49f} : V3{.09f, .06f, .05f}) : V3{.115f, .095f, .075f}; if (birch && a.p.y < .9f) c = c * .4f; tube(g, a.p, t[k].p, ra, rb > .05f ? 10 : rb > .015f ? 5 : 3, bark, c, rb); }
   // Leaves: on every thin twig, facing the light, hanging a little. Heart-shaped enough at 4 triangles.
+  if (winter) { // bare: fine twigs in place of leaves, and for a festive street strings of small lamps wound along the branches
+    uint16_t bulb = M("fairy light", {.emit = {150, 88, 36}, .kind = M_EMIT, .extra = -1}); float walked = 0;
+    for (size_t k = 1; k < t.size(); k++) { const V3 a = t[size_t(t[k].up)].p, b = t[k].p, dir = norm(b - a), out = norm(b - V3{0, cy, 0}); float rk = rad(t[k]);
+      if (rk < .02f && b.y > first - .2f) for (int i = 0; i < (amount > .5f ? 3 + (kids[k] ? 0 : 3) : 1); i++) { V3 p = a + (b - a) * r(), d = norm(dir * .7f + out * .35f + V3{r.in(-1, 1), r.in(-.5f, 1), r.in(-1, 1)} * .8f); float l = r.in(.16f, .42f); V3 m = p + d * (l * .5f), e = m + norm(d + V3{r.in(-.4f, .4f), .3f, r.in(-.4f, .4f)}) * (l * .5f); tube(g, p, m, .0035f, 3, bark, {.08f, .062f, .05f}, .0026f); tube(g, m, e, .0026f, 3, bark, {.08f, .062f, .05f}, .0012f); }
+      if (!lights || b.y < 1.9f || rk < .007f) continue;
+      V3 s = norm(cross(dir, {.3f, .2f, .9f})), u = cross(dir, s); float every = rk > .06f ? .05f : .24f;
+      for (walked += D; walked > every; walked -= every) { float turn = r() * 6.283f, q = .008f; V3 c = a + (b - a) * r() + (s * cosf(turn) + u * sinf(turn)) * (rk + q); V3 e[6] = {c + V3{q, 0, 0}, c + V3{0, 0, q}, c - V3{q, 0, 0}, c - V3{0, 0, q}, c + V3{0, q, 0}, c - V3{0, q, 0}}, w[3] = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}};
+        for (int i = 0; i < 4; i++) for (int j = 4; j < 6; j++) { V3 p[3] = {e[i], e[(i + 1) % 4], e[j]}, m = norm(p[0] + p[1] + p[2] - c * 3.f), n[3] = {m, m, m}; g.tri(p, n, w, bulb); } } }
+    return;
+  }
   float size = (birch ? .062f : .105f) / std::sqrt(amount); int per = std::max(1, int((birch ? 17 : 13) * amount + .5f));
   for (size_t k = 1; k < t.size(); k++) { if (rad(t[k]) > .02f || t[k].p.y < first - .2f) continue; V3 c0{0, cy, 0}, out = norm(t[k].p - c0), dir = norm(t[k].p - t[size_t(t[k].up)].p); int n = per + (kids[k] ? 0 : per);
     float hue = r();

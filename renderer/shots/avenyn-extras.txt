@@ -1,1 +1,32 @@
-# person x z heading(degrees; 0 looks south, 180 north) pose(0-2 walks, 3 stands) [height above the ground grid]
+# made by tools/place.py; see tools/compile.cpp for the columns
+person 2 647.63 963.53 38 0
+person 7 657.27 966.20 218 1
+person 0 656.86 967.14 218 2
+person 8 652.86 977.18 38 0
+person 5 652.39 978.05 38 1
+person 11 646.27 969.63 218 2
+person 13 665.37 976.37 38 0
+person 3 665.96 978.44 218 1
+person 12 661.95 989.12 218 0
+person 1 661.60 990.14 218 2
+person 9 674.91 989.21 38 1
+person 4 667.82 997.21 38 2
+person 6 664.17 964.66 128 0
+person 10 667.65 970.81 218 1
+person 7 673.12 975.44 38 2
+person 5 681.42 996.82 218 1
+person 13 676.30 1008.36 218 0
+person 2 690.19 1009.00 38 1
+person 11 639.52 976.11 38 1
+person 0 645.85 985.12 218 2
+person 1 648.93 987.80 218 1
+copy traffic-estate-near 669.24 987.27 218 .035 .04 .045
+copy traffic-estate-glass 669.24 987.27 218 1 1 1
+copy traffic-hatch-near 687.13 1010.10 218 .32 .03 .03
+copy traffic-hatch-glass 687.13 1010.10 218 1 1 1
+copy traffic-estate-near 705.30 1033.97 218 .3 .31 .32
+copy traffic-estate-glass 705.30 1033.97 218 1 1 1
+copy traffic-hatch-near 655.19 986.75 38 .55 .56 .57
+copy traffic-hatch-glass 655.19 986.75 38 1 1 1
+copy traffic-estate-near 671.09 1007.33 38 .02 .03 .06
+copy traffic-estate-glass 671.09 1007.33 38 1 1 1

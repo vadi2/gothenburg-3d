@@ -1,0 +1,32 @@
+# Places along Avenyn from 640,953 looking towards Götaplatsen: ahead, right
+person 2 13 0.4 away 0
+person 7 21 -5.6 near 1
+person 0 21.5 -4.7 near 2
+person 8 27 4.6 away 0
+person 5 27.4 5.5 away 1
+person 11 17 5.2 near 2
+person 13 34 -5.8 away 0
+person 3 36 -5 near 1
+person 12 42 4.7 near 0
+person 1 42.6 5.6 near 2
+person 9 50 -5.5 away 1
+person 4 52 5 away 2
+person 6 24 -12 left 0
+person 10 31 -11 near 1
+person 7 38 -12.5 away 2
+person 5 60 -6 near 1
+person 13 66 5.1 near 0
+person 2 75 -5.5 away 1
+person 11 18 14.5 away 1
+person 0 29 15 near 2
+person 1 33 14.2 near 1
+copy traffic-estate-near 45 -2.2 near .035 .04 .045
+copy traffic-estate-glass 45 -2.2 near 1 1 1
+copy traffic-hatch-near 74 -2.4 near .32 .03 .03
+copy traffic-hatch-glass 74 -2.4 near 1 1 1
+copy traffic-estate-near 104 -2.2 near .3 .31 .32
+copy traffic-estate-glass 104 -2.2 near 1 1 1
+copy traffic-hatch-near 36 8.6 away .55 .56 .57
+copy traffic-hatch-glass 36 8.6 away 1 1 1
+copy traffic-estate-near 62 8.6 away .02 .03 .06
+copy traffic-estate-glass 62 8.6 away 1 1 1
