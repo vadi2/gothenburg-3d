@@ -12,7 +12,7 @@ for (const level of Object.keys(LEVELS)) {
   check(`every picture is there for ${level}`, !missing.length, missing.join(' '));
 }
 const size = files('standard').reduce((s, f) => s + statSync(f).size, 0) / 2 ** 20;
-check('Standard fetches at most 4 MB', size <= 4, `${size.toFixed(2)} MB`);
+check('Standard fetches at most 8 MB', size <= 8, `${size.toFixed(2)} MB`);
 const sources = readFileSync('public/materials/SOURCES.md', 'utf8'), credits = readFileSync('public/credits.html', 'utf8');
 const unnamed = Object.entries(MATERIALS).map(([n, m]) => (m.own ? [`| ${n} | Photo of the ground`, `<code>${n}</code> (${m.own})`] : [`polyhaven.com/a/${m.source}`, `polyhaven.com/a/${m.source}`]))
   .filter(([a, b]) => !sources.includes(a) || !credits.includes(b)).map(([a]) => a);

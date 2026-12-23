@@ -43,6 +43,15 @@ Seen [bf J1, J3, night-ljus]; nothing in the code builds it. The middle of the s
 - A dark, richly moulded cast bowl on a foot in the middle, water running over its edge; seated bronze women, green-streaked `#404a3d`, on stone posts
   round the rim with carved panels between; yellow-brown stains on the inside.
 
+## Järntorget from above
+Seen [jarntorget-air]: about eight **tall dark masts with four lamps** round the square, *and* pale grey tram poles `#7c8992` by the tracks, so both colours are right, each in its
+place. Shelters have **rust-red roofs** `#bf7452`. Benches in pairs, 20–30 bikes in rows along the office, cafés with a beige awning at the brick house, a round advertising
+pillar, low rails round the platforms. In July 2024 a white event tent covered the fountain.
+
 ## Avenyn's furniture
 Seen [bf A1]: each tree in a round iron grate inside a **raised stone ring** about 2 m across; round-topped bicycle posts; black bollards with a yellow
 top; grey steel bins with a red perforated pattern. Trees 8–10 m apart (estimated).
+
+## Gårda
+Seen [garda]: on Fabriksgatan **lamps hang on wires** across the street, flat grey hoods, no posts at all; temporary orange and blue parking signs on steel tubes lean at corners.
+Åvägen has black lantern posts instead. Flagpoles in pairs in front of the offices.

@@ -32,11 +32,14 @@ export default {
         sh.uniforms.noise = noise;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vStreet;')
           .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStreet = (modelMatrix * vec4(position, 1.0)).xz;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${photo.glsl}${SLAB_JOINTS}${COMMON}`)
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${photo.glsl}${SLAB_JOINTS}${COMMON(shiny)}`)
           .replace('#include <color_fragment>', `#include <color_fragment>\npx_ = dFdx(vStreet); py_ = dFdy(vStreet);\n{ ${glsl} }`)
           .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
             normal = normalize(normal - (viewMatrix * vec4(slope.x, 0.0, slope.y, 0.0)).xyz);`)
-          .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= nook;')
+          .replace('#include <aomap_fragment>', `#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= nook;
+            ${shiny ? `#ifdef SUN_DIRECTION
+              { float lit = reached(SUN_DIRECTION); reflectedLight.directDiffuse *= lit; reflectedLight.directSpecular *= lit; }
+            #endif` : ''}`)
           .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;');
       };
       mat.customProgramCacheKey = () => `street-surface-${name}-${old.customProgramCacheKey()}`;
@@ -75,7 +78,41 @@ export const SLAB_JOINTS = /* glsl */`
     return joint * (0.88 + 0.24 * pick - 0.2 * step(0.95, pick));
   }`;
 
-const COMMON = /* glsl */`
+// Cinematic: the joints of the setts in arcs lie deeper than the stones, so they hide behind them as you ride past, and the
+// stones throw shadows into them. The shade in the photo's relief tells how deep a joint is.
+const DEPTH = /* glsl */`
+  #define JOINTS 0.014 // metres
+  struct Sunken { vec2 at, wide; float deep, down, lod; mat2 way; } sunk = Sunken(vec2(0.0), vec2(1.0), 0.0, 0.0, 0.0, mat2(1.0));
+  float below(vec2 at) { return 1.0 - smoothstep(0.42, 0.7, textureLod(photoRelief, vec3(at, photoList[5].z), sunk.lod).z); } // 0 on a stone, 1 at the bottom
+  // Follows the line of sight down to the stone or joint it really meets. at: metres of the photo, m: from the world to those.
+  vec2 sink(vec2 at, mat2 m) {
+    vec3 to = transpose(mat3(viewMatrix)) * vViewPosition; // to the camera
+    float away = length(to);
+    sunk.deep = JOINTS * photoOn * (1.0 - smoothstep(10.0, 18.0, away));
+    if (sunk.deep <= 0.0) return at;
+    sunk.wide = photoList[5].xy; sunk.way = m;
+    vec2 px = max(abs(px_), abs(py_)) * sunk.wide, on = at * sunk.wide, over = m * to.xz / max(to.y, 0.2 * away) * sunk.deep * sunk.wide;
+    sunk.lod = max(0.0, log2(max(px.x, px.y) * float(textureSize(photoRelief, 0).x)));
+    float gap = 0.0;
+    for (float k = 0.0; k <= 12.0; k++) {
+      float next = below(on - over * k / 12.0) - k / 12.0;
+      if (next <= 0.0) { sunk.down = k == 0.0 ? 0.0 : (k - 1.0 + gap / max(gap - next, 1e-4)) / 12.0; break; }
+      gap = next; sunk.down = k / 12.0;
+    }
+    sunk.at = on - over * sunk.down;
+    return sunk.at / sunk.wide;
+  }
+  // How much of the light from there (view space) gets past the stones around.
+  float reached(vec3 light) {
+    if (sunk.deep <= 0.0 || sunk.down < 0.05) return 1.0;
+    vec3 to = transpose(mat3(viewMatrix)) * light;
+    vec2 over = sunk.way * to.xz / max(to.y, 0.15) * sunk.deep * sunk.wide * sunk.down;
+    float shade = 0.0;
+    for (float k = 1.0; k <= 5.0; k++) shade = max(shade, sunk.down * (1.0 - k / 5.5) - below(sunk.at + over * k / 5.5));
+    return 1.0 - smoothstep(0.03, 0.25, shade);
+  }`;
+
+const COMMON = (deep) => /* glsl */`
   // How bright the drawn stones are on average: the photos take over at the same.
   #define ASPHALT 1.0
   #define SETTS 0.94
@@ -85,12 +122,14 @@ const COMMON = /* glsl */`
   float rough = 0.95; // used in Cinematic only
   float nook = 1.0;   // how much of the sky reaches into the joints
   vec2 px_, py_;      // how vStreet changes per pixel
+  ${deep ? DEPTH : ''}
   // Photo number i of PHOTOS, laid along dir (unit vector): the slope and so on are set, the tint comes back.
   vec3 lay(int i, vec2 at, vec2 dir) {
     mat2 m = mat2(-dir.y, dir.x, dir.x, dir.y); // its own opposite
+    ${deep ? 'if (i == 5 && photoOn > 0.0) at = sink(at, m);' : ''}
     Photo p = photoPick(i, at, m * px_, m * py_);
     slope = mix(slope, -(m * p.tilt), photoOn); rough = mix(rough, p.roughness, photoOn); nook = mix(1.0, p.occlusion, photoOn);
-    return p.tint;
+    return p.tint${deep ? ' * (1.0 - 0.6 * sunk.down)' : ''}; // dirt down in the joints
   }
   vec3 stones = vec3(0.0); // pale stones that show in worn asphalt, to be added by those who want them
   vec3 asphalt(float cracked, int made) {
