@@ -3,3 +3,4 @@ sunset    env assets/skies/clouds.hdr eye -104,24,-712 at -205,2,-510 focal 32 s
 bridge    env assets/skies/clouds.hdr eye 27,24,-849 at -133,12,-559 focal 35 stop 5.6 sun 216 sunscale 6
 viking    env assets/skies/clouds.hdr eye -40,2.2,-662 at -160,10,-500 focal 28 stop 4 focus 60 sun 235 sunscale 4
 quay      env assets/skies/clouds.hdr eye -420,8,-480 at 0,20,-560 focal 50 stop 4 sun 60 sunscale 5
+mist      env assets/skies/clouds.hdr eye -10,3,-780 at -84,17.5,-600 focal 40 stop 4 focus 110 sun 208 sunscale 7 fog 0.005 fogheight 0.035 contrast 1.35 ev -.35

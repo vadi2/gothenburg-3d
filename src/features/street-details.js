@@ -173,6 +173,8 @@ function* createTiles(ctx, group, streets, crossings, photo) {
       if (++n % 8 === 0) yield;
       kerbSide(ctx, streets, crossings, p, 1, out, wear, flat);
       kerbSide(ctx, streets, crossings, p, -1, out, wear, flat);
+      if (p.i === 0) bend(ctx, streets, crossings, p, p.ax, p.az, out);
+      if (p.i + 4 === p.xz.length) bend(ctx, streets, crossings, p, p.bx, p.bz, out);
     }
     for (const p of src.lines) {
       if (++n % 8 === 0) yield;
@@ -460,6 +462,49 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
     for (const [F, dir] of [[A, -1], [B, 1]])
       for (const [d0, d1] of [[0, from + fall], [from + fall, width]]) if (d1 - d0 > 0.01)
         quad(out, pt(F, d0 ? back + d0 : hw, top(d0)), pt(F, back + d1, top(d1)), pt(F, back + d1, 0), pt(F, d0 ? back + d0 : hw, 0), [p.ux * dir, 0, p.uz * dir], GRANITE, MID_UV);
+  }
+}
+
+/**
+ * The map cuts streets into parts, which are drawn with square ends. Where p ends at x,z and the next one goes on at an
+ * angle, kerb and pavement on the outside of the bend are closed here, from p to its neighbour in the direction of the clock.
+ */
+function bend(ctx, streets, crossings, p, x, z, out) {
+  if (p.setts) return;
+  const arms = streets.armsAt(x, z), me = arms.find((a) => a.p === p);
+  if (!me) return;
+  // Streets that leave in nearly the same direction lie on top of each other there: the outer one counts.
+  const beside = 0.4, turns = arms.filter((a) => a !== me).map((a) => ({ a, turn: (Math.atan2(a.uz, a.ux) - Math.atan2(me.uz, me.ux) + 4 * Math.PI) % (2 * Math.PI) })).sort((a, b) => a.turn - b.turn);
+  const found = turns.find((t) => t.turn > beside);
+  if (!found) return;
+  const next = found.a, gap = found.turn - Math.PI, q = next.p;
+  if (gap < 0.03 || gap > 1.75 || q.xz === p.xz || q.setts || !q.kerb) return;
+  const side = ({ p: s, ux, uz }, ex, ez) => {
+    const st = sideState(ctx, streets, crossings, s, x + ux * 0.1, z + uz * 0.1, ex, ez), kind = st & 3, low = kind === DROPPED;
+    return { kind, open: !!(st & OPEN), hw: s.hw, ky: low ? DROP_Y + 0.01 : KERB_Y, py: low ? DROP_Y : PAVE_Y, width: kind === KERB_ONLY ? 0 : PAVE_W + (st >> 3) * STEP_W };
+  };
+  const a = side(me, -me.uz, me.ux), b = side(next, next.uz, -next.ux);
+  if (a.kind === NONE || b.kind === NONE) return;
+  const from = Math.atan2(me.ux, -me.uz), steps = Math.ceil(gap / 0.3), mix = (u, v, k) => u + (v - u) * k;
+  const inner = inInnerCity(x, z), [u0, u1] = inner ? PAVE.setts : PAVE.slabs, [k0, k1] = PAVE.kerb, size = PAVE.size;
+  const cut = (k) => {
+    const w = from + gap * k, hw = mix(a.hw, b.hw, k), width = mix(a.width, b.width, k), py = mix(a.py, b.py, k), low = mix(a.open ? Math.min(a.py, OPEN_Y) : a.py, b.open ? Math.min(b.py, OPEN_Y) : b.py, k);
+    return { ex: Math.cos(w), ez: Math.sin(w), hw, width, ky: mix(a.ky, b.ky, k), top: (d) => mix(py, low, Math.min(1, Math.max(0, (d - 0.4) / Math.max(0.1, width - 0.4)))) };
+  };
+  const pt = (c, d, y) => { const px = x + c.ex * d, pz = z + c.ez * d; return [px, ctx.heightAt(px, pz) + y, pz]; };
+  for (let i = 0; i < steps; i++) {
+    const A = cut(i / steps), B = cut((i + 1) / steps), backA = A.hw + KERB_W, backB = B.hw + KERB_W, wide = Math.max(A.width, B.width);
+    const long = (gap / steps) * (A.hw + wide / 2), va = 0, vb = long / size, outwards = [A.ex + B.ex, 0, A.ez + B.ez], inwards = [-outwards[0], 0, -outwards[2]], up = [0, 1, 0];
+    const kerb = [k0 / size, va, k0 / size, vb, k1 / size, vb, k1 / size, va];
+    quad(out, pt(A, A.hw, 0), pt(B, B.hw, 0), pt(B, B.hw, B.ky), pt(A, A.hw, A.ky), inwards, GRANITE, kerb);
+    quad(out, pt(A, A.hw, A.ky), pt(B, B.hw, B.ky), pt(B, backB, B.ky), pt(A, backA, A.ky), up, GRANITE, kerb);
+    for (let d = 0, k = 0; d < wide - 0.01; d += u1 - u0, k++) {
+      const e = d + u1 - u0, [a0, a1, b0, b1] = [Math.min(d, A.width), Math.min(e, A.width), Math.min(d, B.width), Math.min(e, B.width)], u = k + u0 / size;
+      quad(out, pt(A, backA + a0, A.top(a0)), pt(B, backB + b0, B.top(b0)), pt(B, backB + b1, B.top(b1)), pt(A, backA + a1, A.top(a1)), up, PAVING,
+        [u, va, u, vb, u + (b1 - b0) / size, vb, u + (a1 - a0) / size, va]);
+    }
+    const yA = A.width ? A.top(A.width) : A.ky, yB = B.width ? B.top(B.width) : B.ky;
+    quad(out, pt(A, backA + A.width, yA), pt(B, backB + B.width, yB), pt(B, backB + B.width, 0), pt(A, backA + A.width, 0), outwards, PAVING, MID_UV);
   }
 }
 
