@@ -16,6 +16,14 @@ export function readQuality() {
   return wanted.find((q) => LEVELS.includes(q)) ?? 'standard';
 }
 
+/**
+ * Pixels drawn per CSS pixel in Cinematic. Drawing more than the screen shows gives clean thin lines (wires, window
+ * bars, paving joints). At most as many as a 4K screen has, but never fewer than Standard starts with.
+ */
+export function cinematicPixelRatio(width, height, screen) {
+  return Math.max(Math.min(screen, 2), Math.min(2, Math.sqrt((3840 * 2160) / (width * height))));
+}
+
 /** Save the level and load the city again. */
 export function switchQuality(ctx, level) {
   const p = ctx.player, { position: { x, z }, heading } = p, { fly, sky } = ctx;

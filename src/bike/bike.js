@@ -172,7 +172,9 @@ export function createBike(ctx) {
     player.heading += rate * dt;
     lean = Math.atan((v * rate) / G) * 0.65;
     move(dt);
-    player.position.y = ctx.heightAt(player.position.x, player.position.z, player.position.y);
+    // Kerbs and bridge ends lift the bike quickly, but not in one frame.
+    const gap = ctx.heightAt(player.position.x, player.position.z, player.position.y) - player.position.y, rise = (2.5 + Math.abs(v) / 2) * dt;
+    player.position.y += THREE.MathUtils.clamp(gap, -rise, rise);
   }
 
   ctx.onUpdate((dt) => {
