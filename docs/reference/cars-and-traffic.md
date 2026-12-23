@@ -11,3 +11,6 @@ Little material yet: no photo so far was taken for its cars.
 - Painted bodies mirror sky and façades; windows are darker than the paint. A flat colour gives them away at once.
 
 To do: count colours and body types at Linnégatan, Allén and Lundbyleden.
+
+Stigberget [stigberget]: about ten parked cars in view, **eight of them black**, one white, one grey; estates and hatchbacks, parked with
+two wheels near the kerb. On Lundbyleden cars are mostly pale or dark grey, one red, one blue lorry [lundbyleden].

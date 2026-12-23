@@ -32,3 +32,15 @@ export function keepRight(ctx, r, facing, free) {
   }
   return { x: r.x, z: r.z, heading };
 }
+
+/** Metres you can ride along the street from `at` ({ x, z, heading }) before something is in the way; `most` if nothing is. */
+export function roomAhead(ctx, { x, z, heading: h }, most) {
+  for (let d = 0; d < most; d++) {
+    const r = ctx.nearestRoad(x + Math.sin(h) * 2, z + Math.cos(h) * 2, 3, (s) => s.level === 0);
+    const off = r ? Math.atan2(r.x - x, r.z - z) - h : 0, turn = Math.atan2(Math.sin(off), Math.cos(off));
+    if (Math.abs(turn) < 1.2) h += Math.max(-0.3, Math.min(0.3, turn)); // follow its bends
+    x += Math.sin(h); z += Math.cos(h);
+    if (ctx.blockedAt(x, z)) return d;
+  }
+  return most;
+}
