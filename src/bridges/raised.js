@@ -8,13 +8,13 @@ import { distSqToSegment } from '../core/geo.js';
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service']);
 const STAIRS = 3;                       // steps climb this much faster
-const CELL = 100;
+const CELL = 50;
 /**
  * clear: m from what passes below to the deck (the contact wire hangs at 5.5 m). gentle, steepest: slope of the ramps; a
  * bridge that would need more stays flat. reach: m, the longest ramp looked at. step: m between samples.
  */
 const KINDS = [
-  { on: DRIVE, clear: { drive: 5.2, walk: 3.3, rail: 6.4 }, gentle: 0.05, steepest: 0.1, reach: 220, step: 6 },
+  { on: DRIVE, clear: { drive: 5.2, walk: 3.3, rail: 6.4 }, gentle: 0.05, steepest: 0.1, reach: 150, step: 6 },
   { on: WALK, clear: { drive: 4.9, walk: 0, rail: 6.3 }, gentle: 0.07, steepest: 0.2, reach: 95, step: 3 },
 ];
 const under = (s) => (s.t === 'rail' ? 'rail' : WALK.has(s.c) ? 'walk' : 'drive');
@@ -86,9 +86,9 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
       for (let z = Math.floor((b[1] - reach) / CELL); z <= Math.floor((b[3] + reach) / CELL); z++) cells.add(x * 10007 + z);
   }
   const near = (i) => {
-    const b = box(i);
-    for (let x = Math.floor(b[0] / CELL); x <= Math.floor(b[2] / CELL); x++)
-      for (let z = Math.floor(b[1] / CELL); z <= Math.floor(b[3] / CELL); z++) if (cells.has(x * 10007 + z)) return true;
+    const known = 4 * i < boxes.length, b = known ? boxes : box(i), o = known ? 4 * i : 0;
+    const x1 = Math.floor(b[o + 2] / CELL), z0 = Math.floor(b[o + 1] / CELL), z1 = Math.floor(b[o + 3] / CELL);
+    for (let x = Math.floor(b[o] / CELL); x <= x1; x++) for (let z = z0; z <= z1; z++) if (cells.has(x * 10007 + z)) return true;
     return false;
   };
 
@@ -128,7 +128,12 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
   }
   const streets = (x, z) => pieces.get(Math.floor(x / CELL) * 10007 + Math.floor(z / CELL)) ?? [];
   // A street with tram tracks in it stays down with its tracks.
-  if (!walks) for (const n of nodes.values()) if (!n.street) n.street = streets(n.x, n.z).some((e) => e.s.t === 'rail' && !e.s.br && !(e.s.lv < 0) && distSqToSegment(n.x, n.z, e.ax, e.az, e.bx, e.bz) < 9);
+  const tracks = new Map();
+  if (!walks) for (const [c, l] of pieces) { const t = l.filter((e) => e.s.t === 'rail' && !e.s.br && !(e.s.lv < 0)); if (t.length) tracks.set(c, t); }
+  if (tracks.size) for (const n of nodes.values()) if (!n.street) {
+    const near = tracks.get(Math.floor(n.x / CELL) * 10007 + Math.floor(n.z / CELL));
+    if (near) n.street = near.some((e) => distSqToSegment(n.x, n.z, e.ax, e.az, e.bx, e.bz) < 9);
+  }
 
   /** Distances (m of ramp) from a spot between vertices to all vertices around it, over this network only, up to the first beyond reach. */
   function spread(from) {
@@ -201,7 +206,7 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
           const t = ((x - e.ax) * ex + (z - e.az) * ez) / (el * el);
           return t > -0.1 && t < 1.1 && Math.abs((x - e.ax) * ez - (z - e.az) * ex) / el < (walks ? 16 : 9);
         })) beside++;
-        for (const part of [list, streets(a.x, a.z), streets(b.x, b.z)]) for (const e of part) {
+        for (const part of new Set([list, streets(a.x + (dx * k) / n, a.z + (dz * k) / n), streets(a.x + (dx * (k + 1)) / n, a.z + (dz * (k + 1)) / n)])) for (const e of part) {
           if (e.seen === seen) continue;
           e.seen = seen;
           if (Math.max(e.ax, e.bx) < x0 || Math.min(e.ax, e.bx) > x1 || Math.max(e.az, e.bz) < z0 || Math.min(e.az, e.bz) > z1 || (level(e.s) >= level(s) && !e.s.ramp)) continue;

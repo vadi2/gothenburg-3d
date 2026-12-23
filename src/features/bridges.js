@@ -155,7 +155,9 @@ export default {
       const { a, b } = q, mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, my = (a.y + b.y) / 2;
       for (const side of [1, -1]) {
         let gap = null;
-        for (let g = 0.5; g <= 4.5; g += 0.5) {
+        const alone = [0.5, 4.5].every((g) => grid.at(mx + a.nx * (d.hw + g) * side, mz + a.nz * (d.hw + g) * side).every((o) => o.d === d));
+        if (!alone) q.shared = true;
+        if (!alone) for (let g = 0.5; g <= 4.5; g += 0.5) {
           const o = (d.hw + g) * side, n = deckAt(mx + a.nx * o, mz + a.nz * o, my, d);
           if (n && Math.abs(n.y - my) < 1) { gap = g; break; }
         }
@@ -167,7 +169,7 @@ export default {
       q.l = d.hw + (q.gapL ?? 0.4); q.r = d.hw + (q.gapR ?? 0.4);
     }
 
-    ctx.stats.bridgeLampsMoved = lampsOutOfWater(points.street_lamp, decks, shore, deckAt);
+    ctx.stats.bridgeLampsMoved = lampsOutOfWater(points.street_lamp, decks.filter((d) => !d.land), shore, deckAt);
     ctx.stats.bridgeLampsAside = lampsOffDecks(points.street_lamp, deckAt);
 
     // ---------- Hook into the world.
@@ -742,7 +744,7 @@ function drawLines(d, lines, deckAt) {
     const a = pts[i], b = pts[i + 1], l = b.s - a.s;
     if (!a.piece || l < 0.1) continue;
     const at = (t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, y: a.y + (b.y - a.y) * t, nx: a.nx + (b.nx - a.nx) * t, nz: a.nz + (b.nz - a.nz) * t });
-    const m = at(0.5), other = deckAt(m.x + m.nx * off, m.z + m.nz * off, m.y, d);
+    const m = at(0.5), other = a.piece.shared && deckAt(m.x + m.nx * off, m.z + m.nz * off, m.y, d);
     if (other && Math.abs(other.y - m.y) < 0.6) continue; // lanes run together
     if (!dash) { lines.strip(a, b, off + w / 2, off - w / 2, UP, 'line'); continue; }
     for (let k = Math.floor(a.s / (dash + gap)); k * (dash + gap) < b.s; k++) {
@@ -770,7 +772,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;
       const o = side * w, h = Math.min(a.h, b.h);
-      if (d.land && joined(a, b, o, d, deckAt)) continue;
+      if (d.land && q.shared && joined(a, b, o, d, deckAt)) continue;
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !a.wet && !b.wet && h < 2.5;
       structure.wall(a, b, o, solid ? -Math.max(a.h, b.h) - 0.6 : -thick, 0.12, body);
