@@ -9,9 +9,9 @@ import { HAIR, TOP, LEGS_IN, F_PACK, F_HAT } from './people-body.js';
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng } from '../core/geo.js';
 
-const WHITE = '#e6dfcd', BLUE = '#3a90b8', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
+const WHITE = '#e6dfcd', BLUE = '#4aa0de', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
 const INSIDE = '#d8cfb4', WINDSCREEN = '#1b242d', LAMP = '#fffbe6', TAIL = '#d42a20', YELLOW = '#e3b32c', AMBER = '#c8691a';
-const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#38577d', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', FOLD = '#6a6d6c', FOLD2 = '#4a4d4d', BUTTON = '#a3211b', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#8b9196', WEB = '#3a3230', SPRING = '#4c5054';
+const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#38577d', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', FOLD = '#6a6d6c', FOLD2 = '#4a4d4d', BUTTON = '#a3211b', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#4a4643', WEB = '#332c29', SPRING = '#4c5054';
 const FLOOR_Y = 0.75, CEILING_Y = 2.72, SILL_Y = 1.5, HEAD_Y = 2.455;
 const CAB_DOORS = [-2.6, 1.4], MID_DOORS = [-2.4, 2.4];
 const CAB_Z = 3.5; // the driver's cab begins here
@@ -160,6 +160,8 @@ export function tramModel(THREE) {
       slab([[3.24, 1.3], [4.7, 1.3], [4.68, 1.46], [4.13, 2.74], [3.24, 2.74]], 0.02, DARK).translate(s * 1.135, 0, 0), // lining, seen through the windscreen
       slab([[3.5, SILL_Y], [4.58, SILL_Y], [4.22, HEAD_Y], [3.5, HEAD_Y]], 0.15, PANEL).translate(s * 1.232, 0, 0), // side window of the cab
     ]),
+    // Indicators on the sides, small lamps in a dark rim.
+    ...fine([-1, 1].flatMap((s) => [box(0.02, 0.075, 0.15, s * 1.319, 1.12, 3.7, RUBBER), box(0.03, 0.045, 0.115, s * 1.322, 1.12, 3.7, AMBER)])),
     screen(WINDSCREEN),
     slab([[4.3, 2.5], [4.364, 2.5], [4.198, 2.9], [4.13, 2.9]], 2.28, PANEL, ROUND), // dark band behind the line number
     ...fine([disc(0.1, 0.05, 0, 2.86, 4.13, STEEL), lens(0.08, 0, 2.86, 4.155, lamp)]), // the round lamp under the roof
