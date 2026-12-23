@@ -45,6 +45,7 @@ async function run({ test, part, parts }) {
   const timer = setTimeout(() => { log += `\nStopped after ${LIMIT / 60_000} minutes.\n`; process.kill(-child.pid, 'SIGKILL'); }, LIMIT);
   const code = await new Promise((r) => child.on('close', r));
   clearTimeout(timer);
+  try { process.kill(-child.pid, 'SIGKILL'); } catch { /* nothing left: a test that crashed leaves its server behind */ }
   rmSync(dir, { recursive: true, force: true });
   const result = { test, name, ok: code === 0, seconds: Math.round((Date.now() - t0) / 1000) };
   console.log(`\n===== ${name}: ${result.ok ? 'passed' : 'FAILED'} in ${result.seconds} s\n${log.trimEnd()}`);
