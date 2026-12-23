@@ -81,8 +81,8 @@ function sugarWorks(s, ring, ground) {
   s.box(3.4, 18, 0.05, 10.75, 19.4, 26, SHEET, MAROON);
   for (let u = 3.8; u < 18; u += 0.5) s.quad([u + 0.09, 10.79, 19.7], [u - 0.09, 10.79, 19.7], [u - 0.09, 10.79, 25.8], [u + 0.09, 10.79, 25.8], SHEET_RIB);
   for (let v = 0.6; v < 10.6; v += 0.5) s.quad([3.36, v + 0.09, 19.7], [3.36, v - 0.09, 19.7], [3.36, v - 0.09, 25.8], [3.36, v + 0.09, 25.8], SHEET_RIB);
-  for (const y of [20.4, 23.4]) { for (const v of [1.9, 5.35, 8.8]) { s.quad([3.32, v + 0.85, y], [3.32, v - 0.85, y], [3.32, v - 0.85, y + 1.6], [3.32, v + 0.85, y + 1.6], GREEN); for (const x of [-0.39, 0.39]) s.quad([3.29, v + x + 0.33, y + 0.1], [3.29, v + x - 0.33, y + 0.1], [3.29, v + x - 0.33, y + 1.5], [3.29, v + x + 0.33, y + 1.5], PANE); }
-    for (const u of [6, 9.6, 13.2, 16.2]) { s.quad([u + 0.85, 10.83, y], [u - 0.85, 10.83, y], [u - 0.85, 10.83, y + 1.6], [u + 0.85, 10.83, y + 1.6], GREEN); for (const x of [-0.39, 0.39]) s.quad([u + x + 0.33, 10.86, y + 0.1], [u + x - 0.33, 10.86, y + 0.1], [u + x - 0.33, 10.86, y + 1.5], [u + x + 0.33, 10.86, y + 1.5], PANE); } }
+  for (const y of [20.4, 23.4]) { for (const v of [1.9, 5.35, 8.8]) { s.quad([3.32, v + 0.85, y], [3.32, v - 0.85, y], [3.32, v - 0.85, y + 1.6], [3.32, v + 0.85, y + 1.6], GREEN); for (const [x, r, k] of [[3.29, 0.72, PANE], [3.27, 0.05, GREEN]]) s.quad([x, v + r, y + 0.1], [x, v - r, y + 0.1], [x, v - r, y + 1.5], [x, v + r, y + 1.5], k); }
+    for (const u of [6, 9.6, 13.2, 16.2]) { s.quad([u + 0.85, 10.83, y], [u - 0.85, 10.83, y], [u - 0.85, 10.83, y + 1.6], [u + 0.85, 10.83, y + 1.6], GREEN); for (const [v, r, k] of [[10.86, 0.72, PANE], [10.88, 0.05, GREEN]]) s.quad([u + r, v, y + 0.1], [u - r, v, y + 0.1], [u - r, v, y + 1.5], [u + r, v, y + 1.5], k); } }
   // Lean-to roof between the low front and the sheet-clad floors
   s.quad([-0.25, 10.9, 19.6], [-0.25, -0.1, 19.6], [3.4, -0.1, 21], [3.4, 10.9, 21], MAROON, true);
   // Arcade under the eaves of the spine: white fields over round brick arches

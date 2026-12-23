@@ -25,8 +25,10 @@ export function win(w, t, y, W, H, { k = PANE, frame = DARK, arch = 0, lights = 
   const a = t - W / 2, b = t + W / 2, m = 0.07;
   if (arch) w.poly([[a - 0.24, y + H - 0.1], [b + 0.24, y + H - 0.1], [b + 0.24, y + H + 0.18], [t + W * 0.25, y + H + arch + 0.24], [t - W * 0.25, y + H + arch + 0.24], [a - 0.24, y + H + 0.18]], ARCH, 0.03);
   if (arch) w.poly([[a, y], [b, y], [b, y + H], [t + W * 0.25, y + H + arch], [t - W * 0.25, y + H + arch], [a, y + H]], frame, 0.05); else w.face(a, b, y, y + H, frame, 0.05);
+  // One pane with bars over it, so that a window is lit as a whole
   const d = (W - m) / lights;
-  for (let i = 0; i < lights; i++) w.face(a + m + i * d, a + (i + 1) * d, y + m, y + H - (arch ? 0 : m), k, 0.08);
+  w.face(a + m, b - m, y + m, y + H - (arch ? 0 : m), k, 0.08);
+  for (let i = 1; i < lights; i++) w.face(a + i * d, a + i * d + m, y + m, y + H - (arch ? 0 : m), frame, 0.1);
   if (H > 1.25 && W < 2.2) w.face(a + m, b - m, y + H * 0.64, y + H * 0.64 + 0.06, frame, 0.1); // transom
   if (sill) w.face(a - 0.12, b + 0.12, y - 0.14, y, sill, 0.1);
 }
