@@ -76,6 +76,7 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occ
       for (let t = 0; t < 8; t++) {
         const a = 6.283 * hash(v.x + t, v.z, k), d = v.half + r + 1 + 4 * hash(v.x, v.z + t, k), cx = Math.cos(a), cz = Math.sin(a), x = v.x + cx * d, z = v.z + cz * d;
         if (away && cx * sx + cz * sz > 0.2) continue;
+        if (away && doors.near(x, z, r + 3.5).some(([a, b]) => Math.hypot(a - x, b - z) < r + 3.5)) continue; // nobody blocks a door
         if ([0, 1, 2, 3, 4, 5, 6].every((q) => { const e = q ? r : 0, px = x + e * Math.cos(q * 1.047), pz = z + e * Math.sin(q * 1.047); return lawn(px, pz) && free(px, pz) && !crowded(px, pz, 1); })) { occupy(x, z); return { x, z, rot: a, luck: hash(x, z, 45) }; }
       }
       return null;
