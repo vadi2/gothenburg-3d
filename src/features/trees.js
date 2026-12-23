@@ -13,7 +13,7 @@ import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
 import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
-import { bakeCards, cardGeometry, CARD_VERTEX, CARD_FRAGMENT, ROWS } from './trees/cards.js';
+import { cardGeometry, CARD_VERTEX, CARD_FRAGMENT, CARD_SUN, OUTLINE, PICTURES, ROWS } from './trees/cards.js';
 
 const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
 const FORKED = 0.25; // iKind.x of a linden drawn as the second shape near the rider; rounds to LINDEN for all else
@@ -383,12 +383,12 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   const time = { value: 0 };
 
   const eye = { value: new THREE.Vector3() }, leafMap = { value: null }, ready = { value: 0 }; // 0..1, the close-up model takes over once its leaves are here
-  const cardMap = { value: null }, facingMap = { value: null }, outline = { value: new Array(SPECIES.length * ROWS.length).fill(0) }, flat = { value: 0 }; // flat 0..1: near the ground the cards take over from the near model
+  const cardMap = { value: null }, cardSun = { value: null }, outline = { value: OUTLINE }, flat = { value: 0 }; // flat 0..1: near the ground the cards take over from the near model
 
   // Pick the species, vary the leaf colour, and sway a little in the wind. model: 'close' | 'near' | 'far' | 'card'.
   const patch = (model, shadow = false) => (shader) => {
     const close = model === 'close', near = model === 'near', far = model === 'far', card = model === 'card';
-    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uLeaves: leafMap, uReady: ready, uFlat: flat, uCards: cardMap, uFacing: facingMap, uOutline: outline });
+    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uLeaves: leafMap, uReady: ready, uFlat: flat, uCards: cardMap, uCardSun: cardSun, uOutline: outline });
     const pick = (a, b, c) => `(iKind.x < 0.5 ? ${a} : iKind.x < 1.5 ? ${b} : ${c})`;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
@@ -506,17 +506,16 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         }`);
     if (card) shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${LEAVES}
-        uniform sampler2D uCards, uFacing;
+        uniform sampler2D uCards, uCardSun;
         uniform float uFlat;
         varying vec2 vCard;
         varying vec3 vViews, vTurn;
         varying float vKind;`)
       .replace('#include <color_fragment>', `
         if (uFlat < 1.0 || vClose > 0.0) { float part = piece(vLeaf.xyz); if (part >= uFlat * 2.0 || part < vClose) discard; }
-        vec3 cardNormal; float cardLeaf;
         ${CARD_FRAGMENT}`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = cardNormal;\nvec3 nonPerturbedNormal = normal;')
-      .replace('#include <lights_fragment_end>', sunThrough('0.2', 'cardLeaf * (vKind > 1.5 ? 0.6 : 1.0)', true));
+      .replace('#include <lights_fragment_end>', CARD_SUN);
     if ((near || close) && !shadow) {
       Object.assign(shader.uniforms, photo.uniforms);
       shader.fragmentShader = shader.fragmentShader
@@ -648,19 +647,18 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     ctx.stats.treesFar = far.mesh.count;
     ctx.stats.treesClose = close.reduce((n, c) => n + c.mesh.count, 0);
   }
+  // Small, and first: until they are here, simple models with drawn leaves stand in.
+  ctx.later('tree-pictures', async ({ texture }) => {
+    const maps = await Promise.all(PICTURES.map((file) => texture(file, { anisotropy: 1 })));
+    for (const t of maps) { t.minFilter = THREE.LinearMipmapNearestFilter; ctx.renderer.initTexture(t); }
+    [cardMap.value, cardSun.value] = maps;
+    lastPos.x = Infinity; // select again
+  }, { standard: true, first: true });
   if (CLOSE) ctx.later('tree-leaves', async ({ texture, pause }) => {
     const t = await texture(leafFile, { srgb: true, anisotropy });
     t.minFilter = THREE.LinearMipmapNearestFilter; // half the reads; leaves hide the steps between levels
     ctx.renderer.initTexture(t);
     leafMap.value = t;
-    const bake = async () => {
-      const baked = await bakeCards(ctx, close.map((c) => c.mesh.geometry), t, { pause, leaf: LEAF, bark: BARK, covered: COVERED(leafWidth, anisotropy) });
-      cardMap.value = baked.colour; facingMap.value = baked.facing; outline.value = baked.outline;
-      lastPos.x = Infinity; // select again
-    };
-    await bake();
-    // Pictures drawn on the graphics card are gone when it is reset.
-    ctx.renderer.domElement.addEventListener('webglcontextrestored', () => { cardMap.value = null; flat.value = 0; lastPos.x = Infinity; bake(); });
   }, { standard: true });
   ctx.onUpdate((dt) => {
     time.value += dt;
