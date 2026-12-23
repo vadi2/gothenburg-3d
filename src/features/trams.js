@@ -112,8 +112,9 @@ export default {
     riders.count = 0; riders.receiveShadow = true;
     const nearTrams = []; // the trams that show their inside now
     const signs = signMesh(THREE, trams);
+    const numbers = numberMesh(THREE, trams);
     const beams = beamMesh(THREE, trams, lit);
-    ctx.scene.add(signs, beams);
+    ctx.scene.add(signs, numbers, beams);
     ctx.sky?.onChange((sky) => { lit.value = Math.max(sky.night, sky.rain * 0.5); saloon.value = Math.max(lit.value, 0.5); beams.visible = lit.value > 0.02; });
 
     const mtx = new THREE.Matrix4(), seat = new THREE.Matrix4(), hidden = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -486,7 +487,7 @@ export default {
         const sign = i === 0 ? 2 * j : i === CARS - 1 ? 2 * j + 1 : -1;
         if (slot < 0 || !c.visible || c.depth >= TUNNEL_DEPTH) {
           if (slot >= 0) meshes[i].setMatrixAt(slot, hidden);
-          if (sign >= 0) { signs.setMatrixAt(sign, hidden); beams.setMatrixAt(sign, hidden); }
+          if (sign >= 0) { signs.setMatrixAt(sign, hidden); numbers.setMatrixAt(sign, hidden); beams.setMatrixAt(sign, hidden); }
           continue;
         }
         az.set(c.dx, c.slope, c.dz).normalize();
@@ -496,11 +497,11 @@ export default {
         meshes[i].setMatrixAt(slot, mtx);
         if (sign < 0) continue;
         if (i) mtx.makeBasis(ax.negate(), ay, az.negate()).setPosition(c.x, c.y, c.z); // the rear cab faces backwards
-        signs.setMatrixAt(sign, mtx); beams.setMatrixAt(sign, mtx);
+        signs.setMatrixAt(sign, mtx); numbers.setMatrixAt(sign, mtx); beams.setMatrixAt(sign, mtx);
       }
       showInside();
       for (const f of fleets) if (f.slots) for (const m of f.meshes) m.instanceMatrix.needsUpdate = true;
-      signs.instanceMatrix.needsUpdate = true;
+      signs.instanceMatrix.needsUpdate = numbers.instanceMatrix.needsUpdate = true;
       if (beams.visible) beams.instanceMatrix.needsUpdate = true;
     }
   },
@@ -921,30 +922,49 @@ function bothTypes(THREE, trams, forNew, forOld) {
 }
 const ONLY_OWN = 'step(abs(type - own), 0.5)';
 
-/** Line number at both ends of every tram, behind the windscreen and on the sides: one draw call. */
+/** Colour of each line's number box, colour of its digits, and where the line goes: every other tram the one way and the other. */
+const LINE_SIGNS = [
+  ['#e9e9e4', '#15181b', 'Tynnered', 'Östra Sjukhuset'], ['#f2cf3a', '#15181b', 'Högsbotorp', 'Mölndal'],
+  ['#1d62b5', '#fff', 'Marklandsgatan', 'Kålltorp'], ['#1c8a4b', '#fff', 'Mölndal', 'Angered'],
+  ['#c8262c', '#fff', 'Torp', 'Länsmansgården'], ['#e8792b', '#15181b', 'Kortedala', 'Länsmansgården'],
+  ['#74432a', '#fff', 'Tynnered', 'Bergsjön'], ['#86307f', '#fff', 'Frölunda', 'Angered'],
+  ['#6fc0e4', '#15181b', 'Kungssten', 'Angered'], ['#a9cf57', '#15181b', 'Guldheden', 'Biskopsgården'],
+  ['#2a2d31', '#fff', 'Saltholmen', 'Bergsjön'], ['#4f9d9a', '#fff', 'Lindholmen', 'Centralen'],
+];
+
+/** Line number and destination in front, behind the windscreen, and on the sides; behind only the number: one draw call. */
 function signMesh(THREE, trams) {
-  const W = 160, H = 64, canvas = document.createElement('canvas');
-  canvas.width = W * 4; canvas.height = H * (LINES / 4);
+  const W = 340, H = 64, BOX = 86, canvas = document.createElement('canvas'); // columns: the one way, the other way, only the number
+  canvas.width = W * 3; canvas.height = H * LINES;
   const g = canvas.getContext('2d');
   g.fillStyle = '#0b0d0f'; g.fillRect(0, 0, canvas.width, canvas.height);
-  g.fillStyle = '#ffb02e'; g.font = 'bold 58px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (let i = 0; i < LINES; i++) g.fillText(i + 1, W * (i % 4 + 0.5), H * (Math.floor(i / 4) + 0.54));
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  LINE_SIGNS.forEach(([box, ink, ...names], i) => {
+    const y = H * (i + 0.54);
+    for (let k = 0; k < 3; k++) {
+      const x = W * k + (k === 2 ? (W - BOX) / 2 : 4);
+      g.fillStyle = box; g.fillRect(x, H * i + 4, BOX, H - 8);
+      g.fillStyle = ink; g.font = 'bold 54px system-ui, sans-serif'; g.fillText(i + 1, x + BOX / 2, y);
+      g.fillStyle = '#ffb02e'; g.font = '600 42px system-ui, sans-serif';
+      if (k < 2) g.fillText(names[k], W * k + BOX + (W - BOX) / 2, y, W - BOX - 24);
+    }
+  });
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
 
   // The front sign lies flat against the curved windscreen (tram-model.js).
-  const plate = (w, x, y, z) => new THREE.PlaneGeometry(w, w * 0.4).rotateY(Math.sign(x) * Math.PI / 2).translate(x, y, z);
-  const front = new THREE.PlaneGeometry(0.85, 0.34, 6, 1).rotateX(-0.393).translate(0, 2.69, 4.306), p = front.attributes.position;
+  const plate = (w, x, y, z) => new THREE.PlaneGeometry(w, w * H / W).rotateY(Math.sign(x) * Math.PI / 2).translate(x, y, z);
+  const front = new THREE.PlaneGeometry(1.6, 0.3, 12, 1).rotateX(-0.393).translate(0, 2.69, 4.306), p = front.attributes.position;
   for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - 0.083 * p.getX(i) ** 2);
   // The older trams have it in a box on the roof, and on the side in the first window.
-  const geo = bothTypes(THREE, trams, mergeGeometries([front, plate(0.75, 1.33, 2.85, 2.9), plate(0.75, -1.33, 2.85, 2.9)]),
-    mergeGeometries([new THREE.PlaneGeometry(0.62, 0.248).rotateX(OLD_SIGN.lean).translate(0, OLD_SIGN.y, OLD_SIGN.z), plate(0.5, 1.34, 2.6, 2.85), plate(0.5, -1.34, 2.6, 2.85)]));
+  const geo = bothTypes(THREE, trams, mergeGeometries([front, plate(1, 1.33, 2.86, 3.12), plate(1, -1.33, 2.86, 3.12)]),
+    mergeGeometries([new THREE.PlaneGeometry(1.4, 0.263).rotateX(OLD_SIGN.lean).translate(0, OLD_SIGN.y, OLD_SIGN.z), plate(0.8, 1.34, 2.6, 3.26), plate(0.8, -1.34, 2.6, 3.26)]));
   const uv = geo.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 4, 1 - (1 - uv.getY(i)) * 4 / LINES);
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3, 1 - (1 - uv.getY(i)) / LINES);
   const cell = new Float32Array(4 * trams.length);
   for (let i = 0; i < 2 * trams.length; i++) {
     const line = (i >> 1) % LINES;
-    cell[2 * i] = (line % 4) / 4; cell[2 * i + 1] = -Math.floor(line / 4) * 4 / LINES;
+    cell[2 * i] = (i % 2 ? 2 : Math.floor((i >> 1) / LINES) % 2) / 3; cell[2 * i + 1] = -line / LINES;
   }
   geo.setAttribute('cell', new THREE.InstancedBufferAttribute(cell, 2));
   const mat = new THREE.MeshBasicMaterial({ map });
@@ -955,6 +975,46 @@ function signMesh(THREE, trams) {
   };
   const mesh = new THREE.InstancedMesh(geo, mat, 2 * trams.length);
   mesh.frustumCulled = false; mesh.name = 'tram-signs';
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  return mesh;
+}
+
+/** The tram's own number, painted in white on the blue of both ends: one draw call. */
+function numberMesh(THREE, trams) {
+  const W = 40, H = 64, canvas = document.createElement('canvas');
+  canvas.width = W * 10; canvas.height = H;
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, canvas.width, H);
+  g.fillStyle = '#fff'; g.font = '600 64px Arial, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  for (let i = 0; i < 10; i++) g.fillText(i, W * (i + 0.5), H - 9);
+  const alphaMap = new THREE.CanvasTexture(canvas);
+  alphaMap.anisotropy = 4;
+
+  // Three digits, `wide` apart, laid on the nose: z(x, y) is its surface (tram-model.js).
+  const digits = (tall, wide, y, z) => mergeGeometries([-1, 0, 1].map((k) => {
+    const d = new THREE.PlaneGeometry(tall * W / H, tall, 2, 2).translate(k * wide, y, 0), p = d.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, z(p.getX(i), p.getY(i)) + 0.006);
+    d.computeVertexNormals();
+    d.setAttribute('place', new THREE.BufferAttribute(new Float32Array(3 * p.count).map((_, i) => +(i % 3 === k + 1)), 3));
+    return d;
+  }));
+  const geo = bothTypes(THREE, trams, digits(0.17, 0.092, 0.79, (x, y) => 4.915 + 0.285 * (y - 0.8) - 0.27 * x * x),
+    digits(0.18, 0.098, 0.88, (x, y) => 4.836 + 0.03 * (y - 0.88) - 0.05 * x * x));
+  const uv = geo.attributes.uv, number = new Float32Array(6 * trams.length);
+  for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) / 10);
+  trams.forEach((t, i) => {
+    const n = (t.old ? 341 : 501) + i, d = [Math.floor(n / 100) % 10, Math.floor(n / 10) % 10, n % 10].map((v) => v / 10);
+    number.set([...d, ...d], 6 * i);
+  });
+  geo.setAttribute('number', new THREE.InstancedBufferAttribute(number, 3));
+  const mat = new THREE.MeshLambertMaterial({ name: 'tram-numbers', color: 0xe6e8e6, alphaMap, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = 'attribute vec3 place, number;\nattribute float type, own;\n' + sh.vertexShader
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvAlphaMapUv.x += dot(place, number);')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed *= ${ONLY_OWN};`);
+  };
+  const mesh = new THREE.InstancedMesh(geo, mat, 2 * trams.length);
+  mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = 'tram-numbers';
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   return mesh;
 }
