@@ -287,10 +287,10 @@ const add = (q, x, y) => { if (q[q.length - 2] !== x || q[q.length - 1] !== y) q
 
 /**
  * Cuts holes into a ground mesh. quads: convex, as [x, z, x, z, x, z, x, z]. attrs: [{ array, size }], the first of them the positions.
- * lists: lists of corner numbers, three per triangle. Returns { attrs, lists } with the new corners at the end of the arrays, or null where nothing is hit.
+ * lists: lists of corner numbers, three per triangle. bounds: { lo, hi }, x y z per list, where they are known. Returns { attrs, lists } with the new corners at the end of the arrays, or null where nothing is hit.
  */
-export function cutHoles(quads, attrs, lists) {
-  const cell = 40, grid = new Grid(cell), pos = attrs[0].array, count = pos.length / 3;
+export function cutHoles(quads, attrs, lists, bounds = null) {
+  const cell = 40, grid = new Grid(cell), pos = attrs[0].array, count = pos.length / 3, boxes = [];
   let X0 = Infinity, Z0 = Infinity, X1 = -Infinity, Z1 = -Infinity;
   for (const q of quads) {
     let area = 0;
@@ -298,23 +298,37 @@ export function cutHoles(quads, attrs, lists) {
     const c = area < 0 ? [q[6], q[7], q[4], q[5], q[2], q[3], q[0], q[1]] : q;
     const xs = [c[0], c[2], c[4], c[6]], zs = [c[1], c[3], c[5], c[7]], box = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
     grid.insert({ c, box }, ...box);
+    boxes.push(box);
     X0 = Math.min(X0, box[0]); Z0 = Math.min(Z0, box[1]); X1 = Math.max(X1, box[2]); Z1 = Math.max(Z1, box[3]);
   }
+  // Which squares of the map a hole can touch: nearly every triangle is far from all of them.
+  const FINE = 16, wide = Math.floor((X1 - X0) / FINE) + 1, deep = Math.floor((Z1 - Z0) / FINE) + 1, holed = new Uint8Array(quads.length ? wide * deep : 0);
+  for (const b of boxes) {
+    const i1 = Math.floor((b[2] - X0) / FINE), k1 = Math.floor((b[3] - Z0) / FINE);
+    for (let k = Math.floor((b[1] - Z0) / FINE); k <= k1; k++) for (let i = Math.floor((b[0] - X0) / FINE); i <= i1; i++) holed[k * wide + i] = 1;
+  }
+  const maybe = (x0, z0, x1, z1) => {
+    if (!(x1 > X0 && x0 < X1 && z1 > Z0 && z0 < Z1)) return false;
+    const i0 = x0 > X0 ? Math.floor((x0 - X0) / FINE) : 0, i1 = x1 < X1 ? Math.floor((x1 - X0) / FINE) : wide - 1, k1 = z1 < Z1 ? Math.floor((z1 - Z0) / FINE) : deep - 1;
+    for (let k = z0 > Z0 ? Math.floor((z0 - Z0) / FINE) : 0; k <= k1; k++) for (let i = i0; i <= i1; i++) if (holed[k * wide + i]) return true;
+    return false;
+  };
   const width = attrs.reduce((n, a) => n + a.size, 0), extra = [];
   const corner = (i) => { const v = []; for (const { array, size } of attrs) for (let k = 0; k < size; k++) v.push(array[i * size + k]); return v; };
   let hit = false;
-  const out = lists.map((list) => {
-    let kept = null;
+  const out = lists.map((list, n) => {
+    if (bounds && !maybe(bounds.lo[3 * n], bounds.lo[3 * n + 2], bounds.hi[3 * n], bounds.hi[3 * n + 2])) return list;
+    const cuts = []; // the triangles that are cut, and for each the corners of what replaces it
+    let more = 0;
     for (let t = 0; t < list.length; t += 3) {
       const a = 3 * list[t], b = 3 * list[t + 1], c = 3 * list[t + 2];
-      const x0 = Math.min(pos[a], pos[b], pos[c]), x1 = Math.max(pos[a], pos[b], pos[c]), z0 = Math.min(pos[a + 2], pos[b + 2], pos[c + 2]), z1 = Math.max(pos[a + 2], pos[b + 2], pos[c + 2]);
-      let near = null;
-      if (x1 > X0 && x0 < X1 && z1 > Z0 && z0 < Z1) {
-        const r = Math.max(x1 - x0, z1 - z0) / 2;
-        near = r > 1000 ? null : [...new Set(grid.near((x0 + x1) / 2, (z0 + z1) / 2, r))].filter(({ box }) => box[0] < x1 && box[2] > x0 && box[1] < z1 && box[3] > z0);
-      }
+      const ax = pos[a], az = pos[a + 2], bx = pos[b], bz = pos[b + 2], cx = pos[c], cz = pos[c + 2];
+      const x0 = Math.min(ax, bx, cx), x1 = Math.max(ax, bx, cx), z0 = Math.min(az, bz, cz), z1 = Math.max(az, bz, cz);
+      if (!maybe(x0, z0, x1, z1)) continue;
+      const r = Math.max(x1 - x0, z1 - z0) / 2;
+      const near = r > 1000 ? [] : [...new Set(grid.near((x0 + x1) / 2, (z0 + z1) / 2, r))].filter(({ c: q, box }) => box[0] < x1 && box[2] > x0 && box[1] < z1 && box[3] > z0 && !apart(q, ax, az, bx, bz, cx, cz));
       let polys = null;
-      if (near?.length) {
+      if (near.length) {
         polys = [[corner(list[t]), corner(list[t + 1]), corner(list[t + 2])]];
         let changed = false;
         for (const { c: q } of near) {
@@ -333,16 +347,27 @@ export function cutHoles(quads, attrs, lists) {
         }
         if (!changed) polys = null;
       }
-      if (!polys) { kept?.push(list[t], list[t + 1], list[t + 2]); continue; }
-      if (!kept) kept = Array.from(list.subarray(0, t));
+      if (!polys) continue;
       hit = true;
+      const made = [];
       for (const poly of polys) {
         const first = count + extra.length / width;
         for (const v of poly) for (const x of v) extra.push(x);
-        for (let i = 2; i < poly.length; i++) kept.push(first, first + i - 1, first + i);
+        for (let i = 2; i < poly.length; i++) made.push(first, first + i - 1, first + i);
       }
+      cuts.push([t, made]);
+      more += made.length - 3;
     }
-    return kept ? Uint32Array.from(kept) : list;
+    if (!cuts.length) return list;
+    const kept = new Uint32Array(list.length + more);
+    let from = 0, o = 0;
+    for (const [t, made] of cuts) {
+      kept.set(list.subarray(from, t), o);
+      kept.set(made, o += t - from);
+      o += made.length; from = t + 3;
+    }
+    kept.set(list.subarray(from), o);
+    return kept;
   });
   if (!hit) return null;
   const n = extra.length / width;
@@ -357,17 +382,37 @@ export function cutHoles(quads, attrs, lists) {
   return { attrs: grown, lists: out };
 }
 
+/** Does the whole triangle a, b, c lie clearly outside one side of the hole q? Then nothing is cut. */
+function apart(q, ax, az, bx, bz, cx, cz) {
+  for (let i = 0; i < 8; i += 2) {
+    const x = q[i], z = q[i + 1], dx = q[(i + 2) % 8] - x, dz = q[(i + 3) % 8] - z;
+    if (dx * (az - z) - dz * (ax - x) < -1e-3 && dx * (bz - z) - dz * (bx - x) < -1e-3 && dx * (cz - z) - dz * (cx - x) < -1e-3) return true;
+  }
+  return false;
+}
+
 /** Parts of a convex polygon to the right (outside) and to the left (inside) of the line a-b, seen with x to the right and z up. */
 function split(poly, ax, az, bx, bz) {
-  const side = poly.map((v) => (bx - ax) * (v[2] - az) - (bz - az) * (v[0] - ax));
-  if (side.every((d) => d >= -1e-6)) return [[], poly];
-  if (side.every((d) => d <= 1e-6)) return [poly, []];
+  const n = poly.length, dx = bx - ax, dz = bz - az, side = [];
+  let left = true, right = true;
+  for (let i = 0; i < n; i++) {
+    const d = dx * (poly[i][2] - az) - dz * (poly[i][0] - ax);
+    if (d < -1e-6) left = false;
+    if (d > 1e-6) right = false;
+    side.push(d);
+  }
+  if (left) return [[], poly];
+  if (right) return [poly, []];
   const outside = [], inside = [];
-  poly.forEach((v, i) => {
-    const j = (i + 1) % poly.length, w = poly[j], d = side[i], e = side[j];
+  for (let i = 0; i < n; i++) {
+    const v = poly[i], w = poly[(i + 1) % n], d = side[i], e = side[(i + 1) % n];
     if (d <= 0) outside.push(v);
     if (d >= 0) inside.push(v);
-    if ((d < 0 && e > 0) || (d > 0 && e < 0)) { const t = d / (d - e), m = v.map((x, k) => x + (w[k] - x) * t); outside.push(m); inside.push(m); }
-  });
+    if ((d < 0 && e > 0) || (d > 0 && e < 0)) {
+      const t = d / (d - e), m = [];
+      for (let k = 0; k < v.length; k++) m.push(v[k] + (w[k] - v[k]) * t);
+      outside.push(m); inside.push(m);
+    }
+  }
   return [outside, inside];
 }
