@@ -201,11 +201,11 @@ function pack(k, z = 0, straps = null, bag = true) {
   add('cloth', new THREE.CylinderGeometry(0.018, 0.021, 0.03, 14).translate(-0.16, 0.348, -0.185), DARK);
 }
 
-/** For the photographed rider, all apart and rigid: the straps of the backpack, the left or right shoe (origin at the ankle), the helmet with its straps. */
+/** For the photographed rider, all apart and rigid: the straps of the backpack, the left or right shoe (origin at the ankle), the straps of the helmet. */
 const rigid = (k) => { for (const list of k.parts.values()) for (const part of list) part.bones = null; return k; };
 export function packStraps(z, straps) { const k = new Kit(); pack(k, z, straps, false); return rigid(k); }
 export function trainer(s) { const k = new Kit(); shoe(k, s, 0.05); for (const list of k.parts.values()) for (const { geometry } of list) geometry.translate(-s * HIP, THIGH + SHIN, 0); return rigid(k); }
-export function justHelmet() { const k = new Kit(); chinStraps(k); helmet(k); return k; }
+export function helmetStraps() { const k = new Kit(); chinStraps(k); return k; }
 
 // --- Head: origin at the base of the neck --------------------------------------------------------------------
 const SKULL = [[0.041, 0.013, 0.015, 0.068], [0.048, 0.027, 0.032, 0.058], [0.063, 0.041, 0.054, 0.042], [0.085, 0.053, 0.071, 0.026], [0.115, 0.062, 0.083, 0.015], [0.15, 0.069, 0.092, 0.008], [0.19, 0.073, 0.0965, 0.003], [0.225, 0.069, 0.09, 0.001], [0.252, 0.05, 0.066, 0], [0.268, 0.012, 0.015, 0]];

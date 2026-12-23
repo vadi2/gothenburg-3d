@@ -682,7 +682,7 @@ export default {
           const p = plazaPoint(g.it, false);
           if (p) {
             let ok = true;
-            const n = Math.ceil(Math.hypot(p[0] - g.x, p[1] - g.z) / 3);
+            const n = Math.ceil(Math.hypot(p[0] - g.x, p[1] - g.z) / 0.4); // small steps, or the way cuts through the corner of a house
             for (let k = 1; k < n && ok; k++) {
               const x = g.x + ((p[0] - g.x) * k) / n, z = g.z + ((p[1] - g.z) * k) / n;
               ok = inPlaza(g.it, x, z) && !solidAt(x, z);
