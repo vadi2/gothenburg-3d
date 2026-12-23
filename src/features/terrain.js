@@ -52,7 +52,7 @@ export default {
 function buildMesh(ctx, T, head, buf) {
   const { THREE } = ctx;
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
-  groundSurface(THREE, mat, true, ctx.quality);
+  groundSurface(ctx, mat, true);
   const [low, high] = LAWN.map((c) => new THREE.Color(c).toArray());
   const group = new THREE.Group();
   group.name = 'terrain';
@@ -160,6 +160,19 @@ export function groundNoise(THREE) {
   return t;
 }
 
+// The photographed materials (src/core/materials.js) that lie over the drawn ground once they have arrived. What is drawn
+// decides which one a pixel gets, and keeps the colours, the wear and all that is larger than a picture.
+const PHOTOS = ['lawn', 'forest-floor', 'rock', 'gravel', 'asphalt-worn', 'concrete-slabs', 'soil'];
+const LAID = /* glsl */`
+const int G_LAWN = 0, G_WOOD = 1, G_ROCK = 2, G_GRAVEL = 3, G_ASPHALT = 4, G_SLABS = 5, G_SOIL = 6; // as in PHOTOS
+int groundPhoto = G_LAWN;       // which photo
+float groundPhotoOn = 1.0;    // how strongly; 0 on paint and setts
+vec2 groundPhotoAt;           // where in it, m, turned along the streets like the yards
+vec2 alongStreets(vec2 p) { return vec2(p.x * 0.88 - p.y * 0.475, p.x * 0.475 + p.y * 0.88); }
+/** The fine grain that stands in for the photo until it is there. */
+float drawnGrain(vec2 p, vec2 px, vec2 py) { return photoOn < 1.0 ? (textureGrad(groundNoise, p * 0.9, px * 0.9, py * 0.9).r - 0.5) * (1.0 - photoOn) : 0.0; }
+`;
+
 // Yards are a patchwork, as they are dug up and mended piece by piece: worn asphalt with darker repairs and
 // tar along their seams, and fields of concrete slabs between rows of small setts, with moss in the joints. px, py: how far p moves per pixel.
 const PAVING = /* glsl */`
@@ -169,6 +182,7 @@ float pLine(float d, float w, float pixel) { float r = max(w, pixel * 0.7); retu
 // Land without houses: worn gravel with wheel ruts, hollows and weeds, and here and there an old car park.
 vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float pixel, float paved) {
   vec2 lot = q / vec2(60.0, 48.0); lot.y += 0.5 * floor(lot.x);
+  groundPhoto = G_SOIL;
   float kind = pHash(floor(lot) + 2.9), fine = 1.0 - smoothstep(0.05, 0.4, pixel);
   // Weeds grow where no one drives.
   float lane = abs(sin(q.x * 0.05 + 1.7 * sin(q.y * 0.031)) + 0.25 * sin(q.y * 0.11)) * 18.0; // about m from the middle of a track
@@ -187,26 +201,29 @@ vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float
     float crack = clamp(max(near.b, 0.0) * smoothstep(0.0, 0.2, mid.g) + max(mid.b, 0.0) * 0.8, 0.0, 1.0);
     tar = mix(tar, vec3(0.09, 0.105, 0.05), crack * 0.8); // weeds in the cracks
     tar = mix(tar, vec3(0.5, 0.49, 0.46), line);
+    if (inside > 0.5) { groundPhoto = G_ASPHALT; groundPhotoOn = 1.0 - 0.5 * line; }
     if (inside >= 1.0) return tar;
     green -= inside;
     grit *= 1.0 + inside;
   }
   vec3 c = mix(vec3(0.215, 0.185, 0.145), vec3(0.36, 0.325, 0.27), clamp(0.5 + mid.r * 1.2 + near.g * 0.5, 0.0, 1.0));
   c *= 1.0 + grit * 0.8 * fine + near.r * 0.3 + wide * 0.35;
-  if (pixel < 0.03) { // stones lying on top
+  if (pixel < 0.03 && photoOn < 1.0) { // stones lying on top
     vec2 at = p * 11.0, id = floor(at); float luck = pHash(id + 1.3);
     float stone = 1.0 - smoothstep(0.2, 0.3, length(fract(at) - 0.3 - 0.4 * vec2(luck, pHash(id + 6.1))) / (0.5 + luck));
-    c = mix(c, vec3(0.34, 0.33, 0.315) * (0.55 + 0.9 * pHash(id + 8.2)), stone * step(0.45, luck) * (1.0 - smoothstep(0.012, 0.03, pixel)));
+    c = mix(c, vec3(0.34, 0.33, 0.315) * (0.55 + 0.9 * pHash(id + 8.2)), (1.0 - photoOn) * stone * step(0.45, luck) * (1.0 - smoothstep(0.012, 0.03, pixel)));
   }
   c *= 1.0 - 0.32 * smoothstep(0.12, 0.35, -mid.g - near.g * 0.3); // damp hollows
   c *= 1.0 - 0.3 * rut;
   vec3 weed = mix(vec3(0.24, 0.215, 0.12), vec3(0.165, 0.205, 0.082), smoothstep(0.08, 0.24, green)) * (1.0 + near.r * 0.8 + grit * 0.4);
-  return mix(c, weed, smoothstep(0.02, 0.16, green) * 0.9);
+  float weeds = smoothstep(0.02, 0.16, green);
+  if (weeds > 0.5 && groundPhoto == G_SOIL) groundPhoto = G_LAWN;
+  return mix(c, weed, weeds * 0.9);
 }
 vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float open, float paved) {
   float pixel = max(length(px), length(py));
-  float grit = (textureGrad(groundNoise, p * 0.9, px * 0.9, py * 0.9).r - 0.5) * 1.3;
-  vec2 q = vec2(p.x * 0.88 - p.y * 0.475, p.x * 0.475 + p.y * 0.88); // roughly along the streets in the centre
+  float grit = drawnGrain(p, px, py) * 1.3;
+  vec2 q = groundPhotoAt; // roughly along the streets in the centre
   if (open + mid.g * 0.5 + near.g * 0.15 > 0.5) return openLand(p, q, near, mid, wide, grit, pixel, paved);
   // Fields of 26 x 19 m, every other row shifted.
   vec2 f = q / vec2(26.0, 19.0); f.x += floor(f.y) * 0.37;
@@ -217,17 +234,19 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
   vec2 rim = (0.5 - abs(fract(f) - 0.5)) * vec2(26.0, 19.0);
   float kerb = pLine(min(rim.x, rim.y), 0.15, pixel);
   if (field < 0.45) {
-    // Concrete slabs in rows, each shifted by half a slab, and a double row of small granite setts after every few.
-    float side = field < 0.2 ? 0.5 : 0.7, period = side * (field < 0.1 ? 4.0 : 6.0) + 0.22;
+    // The common concrete slabs of 35 x 35 cm, and a double row of small granite setts after every few.
+    float side = 0.35, period = side * (field < 0.15 ? 6.0 : field < 0.3 ? 9.0 : 12.0) + 0.22;
     float along = mod(q.y, period), sett = step(period - 0.22, along);
-    vec2 size = sett > 0.5 ? vec2(0.11) : vec2(side * (field < 0.3 ? 1.0 : 1.5), side);
+    vec2 size = sett > 0.5 ? vec2(0.11) : vec2(side);
     vec2 s = vec2(q.x, sett > 0.5 ? along - period + 0.22 : along) / size;
     float row = floor(s.y) + floor(q.y / period) * 13.0 + sett * 7.0;
-    s.x += fract(row * 0.5) + sett * pHash(vec2(row, 1.0));
+    s.x += sett * pHash(vec2(row, 1.0));
+    groundPhoto = G_SLABS; groundPhotoAt.y = along; groundPhotoOn = (1.0 - sett) * (1.0 - kerb);
     vec2 c = vec2(floor(s.x), row), e = (0.5 - abs(fract(s) - 0.5)) * size;
     float far = smoothstep(0.12, 0.5, pixel / size.y); // slabs smaller than a few pixels melt together
     float tone = pHash(c), other = pHash(c + 5.3);
-    float joint = max(pLine(e.x, 0.007 + sett * 0.005, pixel), pLine(e.y, 0.007 + sett * 0.005, pixel)) * (1.0 - far);
+    float own = 1.0 - photoOn * groundPhotoOn; // the photo brings its own joints
+    float joint = own * max(pLine(e.x, 0.007 + sett * 0.005, pixel), pLine(e.y, 0.007 + sett * 0.005, pixel)) * (1.0 - far);
     float inner = min(e.x, e.y);
     vec3 slab = mix(vec3(0.232, 0.226, 0.214), vec3(0.25, 0.226, 0.2), other * 0.8) * (0.84 + 0.28 * mix(tone, 0.5, far));
     slab *= 1.0 + (step(0.93, tone) * 0.22 - step(tone, 0.07) * 0.18) * (1.0 - far) * (1.0 - sett); // new ones, and old ones put back
@@ -236,7 +255,7 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
     float split = abs(dot(fract(s) - 0.5, vec2(other - 0.5, 0.6)) + near.g * 0.12) * size.y;
     slab *= 1.0 - 0.6 * pLine(split, 0.004, pixel) * step(0.94, pHash(c + 2.1)) * (1.0 - sett) * (1.0 - far);
     slab *= 1.0 + grit * 0.26 + mid.g * 0.2 + wide * 0.25 - stain * 0.24;
-    slab *= 1.0 - 0.16 * (1.0 - smoothstep(0.0, 0.07, inner)) * (1.0 - far) * (1.0 - walked * 0.6); // dirt gathers along the joints
+    slab *= 1.0 - 0.16 * (1.0 - smoothstep(0.0, 0.07, inner)) * (1.0 - far) * (0.4 + 0.6 * own) * (1.0 - walked * 0.6); // dirt gathers along the joints
     slab *= 1.0 + walked * 0.13;
     float moss = (1.0 - smoothstep(0.01, 0.05, inner + near.g * 0.08)) * smoothstep(0.05, 0.25, mid.g) * (1.0 - far) * (1.0 - walked);
     slab = mix(mix(slab, vec3(0.085, 0.08, 0.07), joint * 0.8), vec3(0.085, 0.108, 0.05), moss * 0.5);
@@ -247,6 +266,7 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
     }
     return mix(slab, vec3(0.31, 0.293, 0.277) * (1.0 + grit * 0.5) * (1.0 - 0.4 * pLine(abs(min(rim.x, rim.y) - 0.15), 0.01, pixel)), kerb);
   }
+  groundPhoto = G_ASPHALT;
   vec3 asphalt = mix(vec3(0.17, 0.168, 0.166), vec3(0.225, 0.213, 0.195), clamp(0.5 + wide * 1.2 + mid.r * 0.9, 0.0, 1.0));
   asphalt *= 1.0 + (field - 0.7) * 0.5 + grit * 0.5 + mid.g * 0.25 - stain * 0.3 + walked * 0.12;
   float crack = max(near.b, 0.0) * smoothstep(0.0, 0.25, mid.g + 0.05) + max(mid.b, 0.0) * 0.6;
@@ -288,7 +308,7 @@ float rockAt(vec2 p, vec2 px, vec2 py) {
 vec3 rock(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, out vec2 tilt) {
   float pixel = max(length(px), length(py));
   vec2 here = rockShape(p, near, mid);
-  float grit = textureGrad(groundNoise, p * 0.9, px * 0.9, py * 0.9).r - 0.5;
+  float grit = drawnGrain(p, px, py);
 #ifdef FINE_ROCK
   // The true slope, from the height a little to the east and to the south.
   float e = clamp(pixel, 0.03, 0.6);
@@ -300,7 +320,7 @@ vec3 rock(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, out vec2 tilt) {
   tilt *= min(1.0, 1.1 / max(length(tilt), 0.001)) * (1.0 - 0.7 * smoothstep(0.2, 1.5, pixel));
   vec3 c = mix(vec3(0.25, 0.238, 0.225), vec3(0.2, 0.172, 0.158), smoothstep(-0.1, 0.35, mid.r + near.g * 0.3)); // grey to reddish gneiss
   c *= 1.0 + grit * 0.5 + near.r * 0.35 + mid.g * 0.3;
-  c = mix(c, vec3(0.33, 0.34, 0.29), smoothstep(0.16, 0.3, near.g + grit * 0.25) * 0.55);              // pale lichen
+  c = mix(c, vec3(0.33, 0.34, 0.29), smoothstep(0.16, 0.3, near.g + grit * 0.25) * (0.55 - 0.3 * photoOn));             // pale lichen
   c = mix(c, vec3(0.09, 0.115, 0.05), smoothstep(0.1, 0.4, here.y * 0.7 - near.g * 0.8 - mid.g * 0.5)); // moss where it stays damp
   return c * (1.0 - 0.72 * here.y * (1.0 - 0.7 * smoothstep(0.02, 0.35, pixel)));
 }
@@ -326,8 +346,8 @@ vec3 forestFloor(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
   if (shrub >= 1.0) return shade;
   float moss = smoothstep(-0.02, 0.16, near.g * 0.8 - mid.g * 0.5 + wide * 0.3), pixel = max(length(px), length(py));
   vec3 c = mix(vec3(0.105, 0.084, 0.05), vec3(0.17, 0.137, 0.08), clamp(0.5 + mid.r * 1.2 + near.g * 0.8 + wide, 0.0, 1.0)) * (1.0 + near.r * 0.9);
-  if (pixel < 0.035 && moss < 1.0) {
-    float tone, there = (1.0 - smoothstep(0.012, 0.035, pixel)) * 0.85, on;
+  if (pixel < 0.035 && moss < 1.0 && photoOn < 1.0) {
+    float tone, there = (1.0 - smoothstep(0.012, 0.035, pixel)) * 0.85 * (1.0 - photoOn), on;
 #ifdef FINE_ROCK
     on = leaf(vec2(p.x * 6.0 - p.y * 8.0, p.x * 8.0 + p.y * 6.0) + 3.3, tone);
     c = mix(c, mix(vec3(0.075, 0.052, 0.03), vec3(0.21, 0.155, 0.085), fract(tone * 7.3)), on * there);
@@ -335,7 +355,7 @@ vec3 forestFloor(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
     on = leaf(p * 13.0, tone);
     c = mix(c, mix(vec3(0.075, 0.052, 0.03), vec3(0.21, 0.155, 0.085), fract(tone * 7.3)), on * there);
   }
-  c *= 1.0 - 0.5 * clamp(near.b * 1.6, 0.0, 1.0); // twigs and roots
+  c *= 1.0 - (0.5 - 0.5 * photoOn) * clamp(near.b * 1.6, 0.0, 1.0); // twigs and roots
   c = mix(c, vec3(0.1, 0.124, 0.04) * (1.0 + near.r * 1.3), moss * 0.85);
   return mix(c, shade, shrub * 0.92);
 }
@@ -352,21 +372,25 @@ const LAWN = ['#6a7744', '#717946'];
  * Bare rock has a relief that catches the light: exact in Cinematic, a cheap likeness in Standard.
  * A wild mesh needs a `paved` attribute, vec2: x 0 = grass, 1 = paved; y 0 = yard among houses, 1 = open land.
  */
-export function groundSurface(THREE, material, wild, quality) {
-  if (quality === 'cinematic') material.defines = { ...material.defines, FINE_ROCK: '' };
+export function groundSurface(ctx, material, wild) {
+  const { THREE } = ctx, photo = ctx.materials.use(PHOTOS, { pick: 'ground' });
+  if (ctx.quality === 'cinematic') material.defines = { ...material.defines, FINE_ROCK: '' };
   const lawn = LAWN.map((c) => `vec3(${new THREE.Color(c).toArray().map((v) => v.toFixed(4))})`);
   material.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, photo.uniforms);
     s.uniforms.groundNoise = { value: groundNoise(THREE) };
     Object.assign(s.uniforms, woodsUniforms(THREE));
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec4 vGround;${wild ? '\nattribute vec2 paved; varying float vOpen;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved.x' : `clamp(position.y / ${HILL.toFixed(1)}, 0.0, 1.0)`});${wild ? '\nvOpen = paved.y;' : ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;${ROCK}${FOREST}${wild ? `varying float vOpen;${PAVING}` : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;\n${photo.glsl}${LAID}${ROCK}${FOREST}${wild ? `varying float vOpen;${PAVING}` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 rockTilt = vec2(0.0); float soaks = 0.0;
+      Photo skin = PHOTO_NONE;
       {
         vec2 p = vGround.xz, px = dFdx(p), py = dFdy(p);
+        groundPhotoAt = alongStreets(p);
         // Tiles of 5 and 37 m, turned against each other, and slow waves so that no repeat shows from the air.
         vec3 near = texture2D(groundNoise, p * 0.19).rgb - 0.5;
         vec3 mid = texture2D(groundNoise, vec2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8) * 0.027).rgb - 0.5;
@@ -375,8 +399,9 @@ export function groundSurface(THREE, material, wild, quality) {
         ${wild ? `// Paving starts and ends at a ragged edge, with grass left in the corners.
         float yard = smoothstep(0.45, 0.55, vGround.w + mid.g * 0.45 + near.g * 0.28 + near.r * 0.2);
         if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide, vOpen, vGround.w), yard);
-        float natural = 1.0 - yard;` : `float natural = smoothstep(0.0, 0.04, base.g - max(base.r, base.b));
-        base = mix(base, mix(${lawn[0]}, ${lawn[1]}, vGround.w), natural * 0.88);`}
+        if (yard < 0.5) { groundPhoto = G_LAWN; groundPhotoOn = 1.0; groundPhotoAt = alongStreets(p); }
+        float natural = 1.0 - yard;` : `float natural = smoothstep(0.0, 0.04, base.g - max(base.r, base.b)); // from 0.04 it looks exactly like the terrain: drape.js counts on that
+        base = mix(base, mix(${lawn[0]}, ${lawn[1]}, vGround.w), natural);`}
         float grain = near.r * 0.5 + mid.r * 0.3;
         float patches = mid.g * (0.35 + wide) + wide * 0.6;
         vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.1, 1.02, 0.82), clamp(patches * 2.0, -1.0, 1.0));
@@ -389,6 +414,7 @@ export function groundSurface(THREE, material, wild, quality) {
         if (wood > 0.0) {
           wood = smoothstep(0.4, 0.6, wood + (mid.g * 0.5 + near.g * 0.3) * step(wood, 0.99));
           grass = mix(grass, forestFloor(p, px, py, near, mid, wide), wood);
+          if (wood > 0.5 && natural > 0.5) groundPhoto = G_WOOD;
         }
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
         // The noise only counts on a slope (from about 5 degrees), or flat lawns would get grey smudges.
@@ -398,12 +424,25 @@ export function groundSurface(THREE, material, wild, quality) {
         if (stone * natural > 0.0) {
           grass = mix(grass, rock(p, px, py, near, mid, rockTilt), stone);
           rockTilt *= stone * natural;
+          if (stone * natural > 0.5) groundPhoto = G_ROCK;
         }
         soaks = natural * (1.0 - stone);
         diffuseColor.rgb = mix(base * (1.0 + grain * 0.35), grass, natural);
+        if (photoOn > 0.0 && groundPhotoOn > 0.0 && max(dot(px, px), dot(py, py)) < 0.12) { // from 0.35 m per pixel nothing is left of it
+          ${wild ? '' : 'if (natural < 0.5) { groundPhoto = G_GRAVEL; if (vColor.b > 0.25 && vColor.r < 0.6) groundPhotoOn = 0.0; } // street-surfaces.js paves the squares'}
+          skin = groundPick(groundPhoto, groundPhotoAt, alongStreets(px), alongStreets(py));
+          groundPhotoOn *= photoOn;
+          // The rocks here are greyer than the one in the picture, and so are the fallen leaves.
+          if (groundPhoto == G_ROCK || groundPhoto == G_WOOD) skin.tint = mix(vec3(dot(skin.tint, vec3(0.3, 0.6, 0.1))), skin.tint, groundPhoto == G_ROCK ? 0.4 : 0.75);
+          if (groundPhoto == G_ROCK) groundPhotoOn *= 0.8;
+          diffuseColor.rgb *= mix(vec3(1.0), skin.tint, groundPhotoOn);
+          skin.tilt *= groundPhotoOn; skin.occlusion = mix(1.0, skin.occlusion, groundPhotoOn);
+        }
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      normal = normalize(normal - (viewMatrix * vec4(rockTilt.x, 0.0, rockTilt.y, 0.0)).xyz);`)
+      normal = normalize(normal - (viewMatrix * vec4(rockTilt.x, 0.0, rockTilt.y, 0.0)).xyz);
+      normal = photoBend(normal, mat3(viewMatrix) * vec3(0.88, 0.0, -0.475), mat3(viewMatrix) * vec3(0.475, 0.0, 0.88), skin.tilt);`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= skin.occlusion;')
       // The light is done. In rain, sky-wet.js lets what is clearly green soak it up: so do dry grass, leaves and moss.
       .replace('#include <opaque_fragment>', 'diffuseColor.g += 0.1 * soaks;\n#include <opaque_fragment>');
   };
