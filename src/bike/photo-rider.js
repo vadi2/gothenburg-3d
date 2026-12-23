@@ -72,8 +72,9 @@ export async function photoRider({ model, add }, quality, { lean, fork, rake, bo
   helmet.position.set(...HELMET.at); helmet.scale.setScalar(HELMET.scale); pack.position.y = -WAIST;
   bag.position.set(BAG[0], BAG[1] - WAIST, BAG[2] + size.back);
   bag.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; outdoors(o.material, SOAK.backpack); } });
-  await add(bag, bones.chest);
+  await add(bag, new THREE.Group()); // not on the drawn rider, who is still there
   await add(group, lean);
+  bones.chest.add(bag);
   for (const mesh of [helmet, pack, ...shoes]) mesh.visible = true;
   return { size, blink: (shut) => { for (const m of found) m.morphTargetInfluences[0] = shut; } };
 }
