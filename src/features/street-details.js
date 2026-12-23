@@ -34,6 +34,8 @@ export default {
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
+    // Asked for here and not in setup(), which may run after the photos have been loaded. Covers street-wear.js too.
+    const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs']);
 
     let tiles = null, props = null;
     function* setup() {
@@ -41,7 +43,7 @@ export default {
       const crossings = findCrossings(points.crossing, streets, points.traffic_signals);
       ctx.stats.zebraCrossings = crossings.list.length;
       yield;
-      tiles = createTiles(ctx, group, streets, crossings);
+      tiles = createTiles(ctx, group, streets, crossings, photo);
       yield;
       props = yield* createProps(ctx, group, streets, crossings, points);
       ctx.stats.streetProps = props.counts;
@@ -95,7 +97,7 @@ function findCrossings(flat = [], streets, signals = []) {
 }
 
 // ---------- Kerbs, pavements and zebra stripes, merged per tile.
-function createTiles(ctx, group, streets, crossings) {
+function createTiles(ctx, group, streets, crossings, photo) {
   const { THREE } = ctx;
   const key = (x, z) => `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
   const content = new Map();
@@ -117,7 +119,7 @@ function createTiles(ctx, group, streets, crossings) {
   const mat = dissolve(new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
     ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   }), shown);
-  photographed(mat, ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs']));
+  photographed(mat, photo);
   ctx.prepare(likeMesh(mat));
   const built = new Map(); // key -> Mesh | null (empty)
   let job = null;          // the tile being built: { k, steps }
