@@ -24,6 +24,8 @@
 // * `brickRedLoose(...)`, the same with Loose behind it, hides the repeat on big surfaces. Up to twice the cost.
 // * `photoPick(i, ...)` is Loose for the i-th name you asked for. If the material differs from pixel to pixel, work out i
 //   and call this once: far cheaper than an `if` for each material. `photoFixed(i, ...)` is the same without Loose.
+// * Two features may both add photos to one material: the shared parts are only read once. The second one gives its picker
+//   a name of its own: use(names, { pick: 'groundPick' }).
 // * Ask for the derivatives (dFdx, dFdy) of your metres before any `if`, and pass them on: that keeps the edges clean where two materials meet.
 // * It works with vertex colours, merged and instanced geometry alike, as it needs nothing but metres.
 // * Far away the photo averages out to your own colour, so nothing changes in the distance.
@@ -49,6 +51,8 @@ const CHEAP = (size) => ({
 });
 
 const common = ({ level, far, read }) => /* glsl */`
+#ifndef PHOTO_COMMON
+#define PHOTO_COMMON
   precision highp sampler2DArray;
   uniform sampler2DArray photoColour, photoRelief;
   uniform float photoOn; // 0 until the photos are there, then up to 1
@@ -86,6 +90,7 @@ const common = ({ level, far, read }) => /* glsl */`
     float most = max(dot(right, right), dot(up, up));
     return most == 0.0 ? normal : normalize(normal + (right * tilt.x + up * tilt.y) * inversesqrt(most) * (gl_FrontFacing ? 1.0 : -1.0));
   }
+#endif
 `;
 
 export function createMaterials(ctx) {
@@ -160,17 +165,21 @@ export function createMaterials(ctx) {
   }
 
   /** Names -> { uniforms, glsl }: see the top of this file. */
-  function use(names) {
+  function use(names, { pick: picker = 'photoPick' } = {}) {
     const functions = names.map((name) => {
       const layer = float(layerOf(name)), { size: [w, h], break: how, shift = 0.43 } = MATERIALS[name], id = camel(name), scale = `vec2(${float(1 / w)}, ${float(1 / h)})`;
-      return `Photo ${id}(vec2 p, vec2 px, vec2 py) { const vec2 s = ${scale}; return photoRead(${layer}, p * s, px * s, py * s); }
-  Photo ${id}Loose(vec2 p, vec2 px, vec2 py) { const vec2 s = ${scale}; return photoLoose(${layer}, p * s, px * s, py * s, ${float(how === 'turn' ? 0 : shift)}); }`;
+      return `#ifndef PHOTO_${id}
+#define PHOTO_${id}
+  Photo ${id}(vec2 p, vec2 px, vec2 py) { const vec2 s = ${scale}; return photoRead(${layer}, p * s, px * s, py * s); }
+  Photo ${id}Loose(vec2 p, vec2 px, vec2 py) { const vec2 s = ${scale}; return photoLoose(${layer}, p * s, px * s, py * s, ${float(how === 'turn' ? 0 : shift)}); }
+#endif`;
     });
     const table = names.map((name) => { const { size: [w, h], break: how, shift = 0.43 } = MATERIALS[name]; return `vec4(${float(1 / w)}, ${float(1 / h)}, ${float(layerOf(name))}, ${float(how === 'turn' ? 0 : shift)})`; });
-    const pick = `const vec4 PHOTOS[${names.length}] = vec4[](${table.join(', ')});
-  Photo photoPick(int i, vec2 p, vec2 px, vec2 py) { vec4 m = PHOTOS[i]; return photoLoose(m.z, p * m.xy, px * m.xy, py * m.xy, m.w); }
-  Photo photoFixed(int i, vec2 p, vec2 px, vec2 py) { vec4 m = PHOTOS[i]; return photoRead(m.z, p * m.xy, px * m.xy, py * m.xy); }`;
-    return { uniforms, glsl: `${common(cinematic ? SHARP : CHEAP(level.px))}  ${functions.join('\n  ')}\n  ${pick}\n` };
+    const list = picker === 'photoPick' ? 'PHOTOS' : `${picker}List`;
+    const pick = `const vec4 ${list}[${names.length}] = vec4[](${table.join(', ')});
+  Photo ${picker}(int i, vec2 p, vec2 px, vec2 py) { vec4 m = ${list}[i]; return photoLoose(m.z, p * m.xy, px * m.xy, py * m.xy, m.w); }
+  ${picker === 'photoPick' ? `Photo photoFixed(int i, vec2 p, vec2 px, vec2 py) { vec4 m = PHOTOS[i]; return photoRead(m.z, p * m.xy, px * m.xy, py * m.xy); }` : ''}`;
+    return { uniforms, glsl: `${common(cinematic ? SHARP : CHEAP(level.px))}\n${functions.join('\n')}\n  ${pick}\n` };
   }
 
   /** Covers a whole Lambert, Phong or Standard material with one photo, laid on in world space. Returns the material. */

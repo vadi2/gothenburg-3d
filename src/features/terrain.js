@@ -52,7 +52,7 @@ export default {
 function buildMesh(ctx, T, head, buf) {
   const { THREE } = ctx;
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
-  groundSurface(THREE, mat, true, ctx.quality);
+  groundSurface(THREE, mat, true, ctx.quality, ctx.materials);
   const [low, high] = LAWN.map((c) => new THREE.Color(c).toArray());
   const group = new THREE.Group();
   group.name = 'terrain';
@@ -187,6 +187,7 @@ vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float
     float crack = clamp(max(near.b, 0.0) * smoothstep(0.0, 0.2, mid.g) + max(mid.b, 0.0) * 0.8, 0.0, 1.0);
     tar = mix(tar, vec3(0.09, 0.105, 0.05), crack * 0.8); // weeds in the cracks
     tar = mix(tar, vec3(0.5, 0.49, 0.46), line);
+    if (inside > 0.5) groundPhoto = ON_ASPHALT;
     if (inside >= 1.0) return tar;
     green -= inside;
     grit *= 1.0 + inside;
@@ -205,12 +206,14 @@ vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float
 }
 vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float open, float paved) {
   float pixel = max(length(px), length(py));
-  float grit = (textureGrad(groundNoise, p * 0.9, px * 0.9, py * 0.9).r - 0.5) * 1.3;
   vec2 q = vec2(p.x * 0.88 - p.y * 0.475, p.x * 0.475 + p.y * 0.88); // roughly along the streets in the centre
-  if (open + mid.g * 0.5 + near.g * 0.15 > 0.5) return openLand(p, q, near, mid, wide, grit, pixel, paved);
   // Fields of 26 x 19 m, every other row shifted.
   vec2 f = q / vec2(26.0, 19.0); f.x += floor(f.y) * 0.37;
   float field = pHash(floor(f));
+  bool openly = open + mid.g * 0.5 + near.g * 0.15 > 0.5;
+  // The photos of gravel and asphalt bring a grain of their own; slabs keep the drawn one.
+  float grit = photoOn < 1.0 || (!openly && field < 0.45) ? (textureGrad(groundNoise, p * 0.9, px * 0.9, py * 0.9).r - 0.5) * 1.3 : 0.0;
+  if (openly) { groundPhoto = ON_GRAVEL; return openLand(p, q, near, mid, wide, grit * (1.0 - photoOn), pixel, paved); }
   float stain = smoothstep(0.08, 0.4, mid.g + near.g * 0.35);
   // Where people walk, some 3 m wide and winding: rubbed pale and clean, with chewing gum trodden in.
   float walked = 1.0 - smoothstep(0.1, 0.45, abs(sin(q.x * 0.09 + 1.6 * sin(q.y * 0.061)) + mid.r * 0.5));
@@ -247,6 +250,8 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
     }
     return mix(slab, vec3(0.31, 0.293, 0.277) * (1.0 + grit * 0.5) * (1.0 - 0.4 * pLine(abs(min(rim.x, rim.y) - 0.15), 0.01, pixel)), kerb);
   }
+  groundPhoto = ON_ASPHALT;
+  grit *= 1.0 - photoOn;
   vec3 asphalt = mix(vec3(0.17, 0.168, 0.166), vec3(0.225, 0.213, 0.195), clamp(0.5 + wide * 1.2 + mid.r * 0.9, 0.0, 1.0));
   asphalt *= 1.0 + (field - 0.7) * 0.5 + grit * 0.5 + mid.g * 0.25 - stain * 0.3 + walked * 0.12;
   float crack = max(near.b, 0.0) * smoothstep(0.0, 0.25, mid.g + 0.05) + max(mid.b, 0.0) * 0.6;
@@ -345,6 +350,10 @@ vec3 forestFloor(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
 // Turf reflects little light (some 14% of the red, 18% of the green and 6% of the blue here, still on the light side) and is more olive than one remembers.
 const LAWN = ['#6a7744', '#717946'];
 
+// The photographs laid over it near the viewer (core/materials.js). groundPhoto is the place in this list, -1 = none.
+const PHOTOS = ['lawn', 'soil', 'gravel', 'asphalt-worn'];
+const PHOTO = '#define ON_LAWN 0\n#define ON_SOIL 1\n#define ON_GRAVEL 2\n#define ON_ASPHALT 3\nint groundPhoto = -1;\n';
+
 /**
  * Gives a ground material (mesh in world coordinates) grain, uneven grass and, on slopes, bare granite.
  * Costs two lookups in one small texture and one in the map of the woods, without costly filtering (one more on rock, five in Cinematic). wild: everything is natural ground; otherwise only what is
@@ -352,19 +361,21 @@ const LAWN = ['#6a7744', '#717946'];
  * Bare rock has a relief that catches the light: exact in Cinematic, a cheap likeness in Standard.
  * A wild mesh needs a `paved` attribute, vec2: x 0 = grass, 1 = paved; y 0 = yard among houses, 1 = open land.
  */
-export function groundSurface(THREE, material, wild, quality) {
+export function groundSurface(THREE, material, wild, quality, materials) {
+  const photo = materials.use(PHOTOS, { pick: 'groundPick' });
   if (quality === 'cinematic') material.defines = { ...material.defines, FINE_ROCK: '' };
   const lawn = LAWN.map((c) => `vec3(${new THREE.Color(c).toArray().map((v) => v.toFixed(4))})`);
   material.onBeforeCompile = (s) => {
     s.uniforms.groundNoise = { value: groundNoise(THREE) };
-    Object.assign(s.uniforms, woodsUniforms(THREE));
+    Object.assign(s.uniforms, woodsUniforms(THREE), photo.uniforms);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec4 vGround;${wild ? '\nattribute vec2 paved; varying float vOpen;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved.x' : `clamp(position.y / ${HILL.toFixed(1)}, 0.0, 1.0)`});${wild ? '\nvOpen = paved.y;' : ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;${ROCK}${FOREST}${wild ? `varying float vOpen;${PAVING}` : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;\n${photo.glsl}${PHOTO}${ROCK}${FOREST}${wild ? `varying float vOpen;${PAVING}` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 rockTilt = vec2(0.0); float soaks = 0.0;
+      Photo ground = PHOTO_NONE;
       {
         vec2 p = vGround.xz, px = dFdx(p), py = dFdy(p);
         // Tiles of 5 and 37 m, turned against each other, and slow waves so that no repeat shows from the air.
@@ -401,9 +412,17 @@ export function groundSurface(THREE, material, wild, quality) {
         }
         soaks = natural * (1.0 - stone);
         diffuseColor.rgb = mix(base * (1.0 + grain * 0.35), grass, natural);
+        // One photo per pixel; where a stone would be smaller than a pixel it is even, and left out.
+        if (natural > 0.5) groundPhoto = stone > 0.5 ? -1 : max(worn, wood) > 0.5 ? ON_SOIL : ON_LAWN;
+        float seen = photoOn * (1.0 - smoothstep(0.05, 0.1, max(length(px), length(py))));
+        if (groundPhoto >= 0 && seen > 0.0) {
+          ground = groundPick(groundPhoto, p, px, py);
+          diffuseColor.rgb *= mix(vec3(1.0), ground.tint, seen); ground.tilt *= seen; ground.occlusion = mix(1.0, ground.occlusion, seen);
+        }
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      normal = normalize(normal - (viewMatrix * vec4(rockTilt.x, 0.0, rockTilt.y, 0.0)).xyz);`)
+      normal = normalize(normal - (viewMatrix * vec4(rockTilt.x - ground.tilt.x, 0.0, rockTilt.y - ground.tilt.y, 0.0)).xyz);`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= ground.occlusion;')
       // The light is done. In rain, sky-wet.js lets what is clearly green soak it up: so do dry grass, leaves and moss.
       .replace('#include <opaque_fragment>', 'diffuseColor.g += 0.1 * soaks;\n#include <opaque_fragment>');
   };
