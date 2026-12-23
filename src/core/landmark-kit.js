@@ -51,6 +51,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   ctx.scene.add(group);
 
   const { buildings } = await ctx.load('buildings');
+  const taken = new Map(); // what replace() returned -> the data building
   /** Remove the data building under (x, z); its true outline stays as our collider unless it is not `solid`. `reach` = distance to its first corner.
    * With `keep` (its height, dm) it stays in the list, for passages, shops and collisions, and only is not extruded. */
   const replace = (x, z, { solid = true, reach = 80, keep = 0 } = {}) => {
@@ -67,6 +68,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     if (last !== b) buildings[i] = last;
     const ring = flatToXZArray(b.r[0]);
     if (solid) ctx.addCollider(ring, 'building', b);
+    taken.set(ring, b);
     return ring;
   };
 
@@ -105,6 +107,8 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
       }
       ctx.addCollider(Float64Array.from([[0, -1], [d, -1], [d, 1], [0, 1]].flatMap(([q, o]) => world(sx + nx * q + nz * o * w / 2, sz + nz * q - nx * o * w / 2))), 'landmark');
     };
+    /** No grass on this paved ground: four local corners. */
+    parts.bare = (...corners) => footings.push(corners.map(([a, b]) => world(a, b)));
     /** Where a path runs close by: a landing in front of the door with flights along the wall on the given sides (-1, 1). */
     parts.terrace = (sx, sz, nx, nz, half, depth, top, sides) => {
       const pt = (o, q) => [sx + nx * q + nz * o, sz + nz * q - nx * o];
@@ -148,7 +152,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   };
   const solid = (x, z, r, n) => { const c = circle(x, z, r, n); ctx.addCollider(c, 'landmark'); return c; };
 
-  return { kit, mat, group, replace, site, circle, solid, noGrass };
+  return { kit, mat, group, replace, taken, site, circle, solid, noGrass };
 }
 
 // Photographed surfaces (core/materials.js), laid over the drawn ones once they have arrived. photoOf() below gives the place in this list.
@@ -227,8 +231,12 @@ int photoOf(vec3 c) {
 }
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(sHash(i), sHash(i + vec2(1, 0)), f.x), mix(sHash(i + vec2(0, 1)), sHash(i + vec2(1, 1)), f.x), f.y);
+  vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
+  // sHash() of the four corners in one go, as in buildings/facade-shader.js.
+  vec4 q = fract(vec4(i, i + 1.0) * vec4(0.1031, 0.1030, 0.1031, 0.1030)), x = q.xzxz, y = q.yyww, s = x + y, d = 2.0 * x * y + 33.33 * s;
+  vec4 c = fract((s + 2.0 * d) * (x + d));
+  vec2 row = mix(c.xz, c.yw, f.x);
+  return mix(row.x, row.y, f.y);
 }
 // Line of width w every \`pitch\` metres; px = metres per pixel.
 float sLine(float x, float pitch, float w, float px) {
@@ -425,6 +433,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
   if (k == 15) return vec3(1.0, 0.56, 0.22) * room(v, n);
+  if (k == 10 && vPane > 0.5) return vec3(1.0, 0.72, 0.4) * 1.7; // kind 42: small bulbs, white by day
   if (k == 10) {
     float a = atan(vSpot.y, vSpot.x) / 6.2832, q = a * 3.0 - length(vSpot.xy) * 0.02 - uClock * 0.08;
     vec3 h = 0.5 + 0.5 * cos(6.2832 * (q + vec3(0.0, 0.33, 0.67)));
