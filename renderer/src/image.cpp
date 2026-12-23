@@ -1,5 +1,7 @@
 #include "image.h"
 #include <cstdio>
+#include <filesystem>
+#include <cstdio>
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include <stb/stb_image.h>
@@ -29,4 +31,8 @@ bool decodeAtlas(const std::vector<uint8_t>& png, Drawing& o) {
   for (size_t i = 0; i < o.px.size(); i += 4) if (o.px[i + 3] < 255) for (size_t k = 0; k < 3; k++) o.px[i + k] = uint8_t(o.px[i + k] * o.px[i + 3] / 255); // premultiplied: no halo round what stands in a window
   return true;
 }
-bool writePng(const std::string& path, int w, int h, const uint8_t* rgb) { return stbi_write_png(path.c_str(), w, h, 3, rgb, w * 3); }
+bool writePng(const std::string& path, int w, int h, const uint8_t* rgb) {
+  std::error_code e; if (auto dir = std::filesystem::path(path).parent_path(); !dir.empty()) std::filesystem::create_directories(dir, e);
+  if (stbi_write_png(path.c_str(), w, h, 3, rgb, w * 3)) return true;
+  fprintf(stderr, "could not write %s\n", path.c_str()); return false;
+}

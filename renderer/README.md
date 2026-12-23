@@ -7,6 +7,7 @@ stock simulated behind it. No game engine and no three.js. The browser game in `
 
 | | Place | Size | Mode | Render time here |
 |---|---|---|---|---|
+| ![](gallery/avenyn.webp) | Avenyn towards Götaplatsen, a wet evening in December | 1920 x 804 | still, 36 rays per pixel, denoised | 17 min |
 | ![](gallery/bridge.webp) | From Hisingsbron: Läppstiftet, Barken Viking, the opera, the river to the west | 1920 x 804 | still, 48 rays per pixel, denoised | 3 min |
 | ![](gallery/viking.webp) | The bow of Barken Viking at the quay | 1920 x 804 | still, 48 rays per pixel, denoised | 3 min |
 | ![](gallery/quay.webp) | Lilla Bommen from the river | 1920 x 804 | still, 48 rays per pixel, denoised | 3 min |
@@ -17,8 +18,7 @@ a real card. What a real card manages is not known yet: nobody has measured it.
 ## Try it
 
 **In the browser:** <https://vadi2.github.io/gothenburg-3d/film/>. It needs WebGPU: Chrome or Edge. Chrome on Linux may need the
-switch `chrome://flags/#enable-unsafe-webgpu`. It downloads about 50 MB. (The page appears with the first deploy of the site after
-the *Renderer* workflow has run on `main`.)
+switch `chrome://flags/#enable-unsafe-webgpu`. It downloads about 50 MB.
 
 **On Linux**, with a Vulkan driver, nothing to install:
 
@@ -66,5 +66,27 @@ build/gbg-render --scene scenes/harbour.gscn --shots shots/harbour.txt --only br
 `gbg-render` options: camera `--eye x,y,z --at x,y,z --focal mm --stop T --focus m`, light `--env sky.hdr --sun bearing
 --wet 0..1 --night 0..1 --fog per-metre`, picture `--ev stops --streak --ghosts --bloom --halation --grain --contrast
 --saturation`. `--keep file.light` saves the light, and `--redo file.light` runs lens and film again in a second.
+
+### Avenyn in December, with people
+
+```sh
+renderer/tools/fetch-people.sh /tmp/rocketbox                               # characters and clips (MIT), about 1.3 GB
+node renderer/tools/export.mjs --x 640 --z 950 --radius 800 --out renderer/scenes/avenyn
+cd renderer
+python3 tools/place.py 640,953 .61,.79 < shots/avenyn-street.txt > shots/avenyn-extras.txt     # who and what stands where
+build/gbg-compile scenes/avenyn scenes/avenyn.gscn --season winter --detail 45 --mid 150 --reach 900 \
+  --focus 745,1090,690,1022,630,945 --people assets/people --extras shots/avenyn-extras.txt
+build/gbg-render --scene scenes/avenyn.gscn --shots shots/avenyn.txt --only avenyn --size 1920x804 --spp 36 --out .
+```
+
+### A film
+
+Compile with `--moving <seconds>`: the people walk and the cars drive. Then every frame gets its own file, and a stopped run is
+continued with `--from`:
+
+```sh
+build/gbg-render --scene scenes/avenyn-film.gscn --flight shots/film-1.txt --fps 24 --size 1280x536 --spp 4 --out frames
+ffmpeg -framerate 24 -i frames/%05d.png -c:v libx264 -crf 17 -pix_fmt yuv420p film.mp4
+```
 
 How it works and what is next: [NOTES.md](NOTES.md).

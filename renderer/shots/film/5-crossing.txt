@@ -1,0 +1,5 @@
+# Between the trees, the street full of lights. Scene: avenyn
+# along 640,953 .61,.79
+all env assets/skies/bluehour.hdr wet .7 night 1 fog 0.0012 envscale .12 ev -1.4 stop 2.8
+t 0 eye 20,-6.7,1.5 at 60,10,3 focal 45 focus 22
+t 7 eye 26,-6.4,1.6 at 66,9,3.4 focal 45 focus 26

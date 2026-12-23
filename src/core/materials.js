@@ -42,23 +42,32 @@ const float = (v) => v.toFixed(5);
 
 // Cinematic lets the graphics card follow the slant of a surface. Standard works out one mip level itself, between what the
 // long and the short side of the pixel ask for: a fraction of the cost, a little softer on surfaces seen at a sharp angle.
-const SHARP = { level: '', far: '', read: (map) => `textureGrad(${map}, vec3(at, layer), px, py)` };
+// Where a pixel spans a sixteenth of the picture, only its mean is left: Standard then reads nothing at all.
+const SHARP = { level: '', far: '', none: '', tint: 'c', read: (map) => `textureGrad(${map}, vec3(at, layer), px, py)` };
 const CHEAP = (size) => ({
-  level: `float a = log2(max(dot(px, px), 1e-12)), b = log2(max(dot(py, py), 1e-12)), lod = ${float(Math.log2(size))} + max(0.25 * (a + b), 0.5 * max(a, b) - 1.5);`,
+  lod: `float photoLod(vec2 px, vec2 py) {
+    float a = log2(max(dot(px, px), 1e-12)), b = log2(max(dot(py, py), 1e-12));
+    return ${float(Math.log2(size))} + max(0.25 * (a + b), 0.5 * max(a, b) - 1.5);
+  }`,
+  level: 'float lod = photoLod(px, py);\n    if (lod > 5.5) return PHOTO_NONE;',
+  none: 'if (dot(px, px) + dot(py, py) > 0.0001 && photoLod(px, py) > 5.5) return PHOTO_NONE;',
+  tint: 'mix(c, vec3(1.0), smoothstep(4.5, 5.5, lod))',
   far: `lod > 3.5 ? vec4(0.5, 0.5, ${float(OPEN)}, 0.85) : `, // nothing left of the relief there
   read: (map) => `textureLod(${map}, vec3(at, layer), lod)`,
 });
 
-const common = ({ level, far, read }) => /* glsl */`
+const common = ({ lod = '', level, far, none, tint, read }) => /* glsl */`
   precision highp sampler2DArray;
   uniform sampler2DArray photoColour, photoRelief;
   uniform float photoOn; // 0 until the photos are there, then up to 1
   struct Photo { vec3 tint; vec2 tilt; float occlusion; float roughness; };
   #define PHOTO_NONE Photo(vec3(1.0), vec2(0.0), 1.0, 0.85)
+  ${lod}
   Photo photoRead(float layer, vec2 at, vec2 px, vec2 py) {
     ${level}
     vec4 r = ${far}${read('photoRelief')};
-    return Photo(${read('photoColour')}.rgb * ${float(1 / MEAN)}, r.xy * 2.0 - 1.0, r.z * ${float(1 / OPEN)}, r.w);
+    vec3 c = ${read('photoColour')}.rgb * ${float(1 / MEAN)};
+    return Photo(${tint}, r.xy * 2.0 - 1.0, r.z * ${float(1 / OPEN)}, r.w);
   }
   Photo photoMix(Photo a, Photo b, float t) {
     return Photo(mix(a.tint, b.tint, t), mix(a.tilt, b.tilt, t), mix(a.occlusion, b.occlusion, t), mix(a.roughness, b.roughness, t));
@@ -67,6 +76,7 @@ const common = ({ level, far, read }) => /* glsl */`
   // Two copies of a picture take turns in blotches; only on their borders are both read. The second one is moved along by
   // \`shift\` of the picture's width, or turned if that is 0.
   Photo photoLoose(float layer, vec2 at, vec2 px, vec2 py, float shift) {
+    ${none}
     float t = smoothstep(0.46, 0.54, photoBlotch(at * 0.83 + 7.3));
     Photo a = PHOTO_NONE;
     if (t < 1.0) a = photoRead(layer, at, px, py);

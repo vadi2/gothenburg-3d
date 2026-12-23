@@ -84,10 +84,8 @@ export default {
       if (!terrain.woodAt || !ctx.trees) return;
       if (!placed) {
         job ??= place(ctx, free, garden);
-        const end = performance.now() + Math.max(2, dt * 250); // slow machines do not wait forever
         let step;
-        do step = job.next(); while (!step.done && performance.now() < end);
-        if (!step.done) return;
+        if (!ctx.spare(() => (step = job.next()).done)) return;
         placed = {};
         terrain.boulders = step.value.boulder;
         for (const [kind, items] of Object.entries(step.value)) {
