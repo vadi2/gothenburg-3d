@@ -42,8 +42,9 @@ So the grid is nearer to the truth by a third or so. But:
 
 1. **The even light is too bright on purpose.** Eyes and cameras open up in a narrow street, and the game's brightness was set from photos. With the
    true amount, the paving of Vallgatan (-277,445) went from `#817d7a` to `#353331`, where photos of asphalt in shade have `#6b6465` to `#727678`.
-2. **With the brightness put back, little is left to see.** Vallgatan then has `#6d6967`, Andra Långgatan (-1126,902) `#7b7774`. In most of ten pairs
-   in Standard fewer than a third of the pixels change by more than 8 of 255. Squares, quays and wide streets do not change at all.
+2. **With the brightness put back, little is left to see.** Vallgatan then has `#6d6967`, Andra Långgatan (-1126,902) `#7b7774`. In 8 of 14 pairs
+   in Standard fewer than a third of the pixels change by more than 8 of 255. The rest are mostly the narrowest streets at 19:15, and what changes
+   there is mostly that they get darker. Squares, quays and wide streets look the same.
 3. **It costs something.** Without a graphics card a frame took about 13% longer in Standard and 6% in Cinematic, with a wide scatter; not measured on a
    real one. All materials need two more textures. Gateways got too dark, because their colours are already painted dark for the even light.
 
