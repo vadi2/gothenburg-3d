@@ -35,16 +35,10 @@ jobs:
           node-version: 22
           cache: npm
       - uses: actions/cache@v5
+        id: assets
         with:
-          path: |
-            renderer/assets/skies
-            renderer/assets/textures
-          key: renderer-assets-film-${{ hashFiles('renderer/tools/fetch-assets.py') }}
-      - uses: actions/cache@v5
-        id: people
-        with:
-          path: renderer/assets/people
-          key: renderer-people-${{ hashFiles('renderer/tools/people.mjs', 'renderer/tools/people-textures.py', 'renderer/tools/fetch-people.sh') }}
+          path: renderer/assets
+          key: renderer-assets-${{ hashFiles('renderer/tools/fetch-assets.py', 'renderer/tools/people.mjs', 'renderer/tools/people-textures.py', 'renderer/tools/fetch-people.sh') }}
       - name: Install tools
         run: |
           sudo apt-get update
@@ -56,12 +50,12 @@ jobs:
         run: |
           cmake -S renderer -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DWGPU_DIR="$PWD/wgpu" -DCMAKE_PREFIX_PATH="$PWD/oidn"
           ninja -C build gbg-render gbg-compile
-      - name: Fetch materials and skies
-        run: python3 renderer/tools/fetch-assets.py
       - run: npm ci
-      - name: Fetch people
-        if: steps.people.outputs.cache-hit != 'true'
-        run: bash renderer/tools/fetch-people.sh "$RUNNER_TEMP/rocketbox"
+      - name: Fetch materials, skies and people
+        if: steps.assets.outputs.cache-hit != 'true'
+        run: |
+          python3 renderer/tools/fetch-assets.py
+          bash renderer/tools/fetch-people.sh "$RUNNER_TEMP/rocketbox"
       - name: Take the city out of the game
         run: |
           npm run build
