@@ -1,5 +1,5 @@
 // What stands where, so that the next thing is not put inside it: benches in lamps, bike racks in a row of hire bikes.
-// Used in a fixed order (hire bikes, lamps, benches, then the rest of the street furniture), never by whoever comes first,
+// Used in a fixed order (hire bikes, lamps, benches, café tables, then the rest of the street furniture), never by whoever comes first,
 // so the city is the same every time. Footprints are the `parts` of ctx.posts, see posts.js.
 import { Grid } from '../core/spatial.js';
 import { distSqToSegment } from '../core/geo.js';
