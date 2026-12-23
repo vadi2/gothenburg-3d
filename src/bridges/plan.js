@@ -127,7 +127,7 @@ function indexDecks(decks) {
       const { a, b } = q, dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
       const along = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, along));
       // Round caps only fill the wedge at bends; a piece that really spans the point wins, then the nearest cap.
-      // Where ramps or flights of stairs overlap or part, you are on the one whose middle is nearest, of those at your height.
+      // Where ramps, stairs or streets on land overlap or part, you are on the one whose middle is nearest, of those at your height.
       const cap = along !== t;
       const ox = x - a.x - t * dx, oz = z - a.z - t * dz;
       const w = (ox * -dz + oz * dx > 0 ? q.l : q.r) + (skip ? 0 : EDGE);
