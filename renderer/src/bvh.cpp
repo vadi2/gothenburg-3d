@@ -150,10 +150,10 @@ void Bvh::build(const Scene& s, int threads) {
       const Vertex *a = &s.verts[s.index[at]], *q = &s.verts[s.index[at + 1]], *r = &s.verts[s.index[at + 2]];
       TriPos& p = out.tris[i]; TriAttr& x = out.attrs[i];
       for (int k = 0; k < 3; k++) { p.v0[k] = a->p[k]; p.e1[k] = q->p[k] - a->p[k]; p.e2[k] = r->p[k] - a->p[k]; }
-      p.mat = s.triMat[at / 3]; p.prim = t; p.pad = 0;
+      p.mat = s.triMat[at / 3]; 
       x.n[0] = a->n; x.n[1] = q->n; x.n[2] = r->n; x.uv[0] = a->uv; x.uv[1] = q->uv; x.uv[2] = r->uv;
       uint32_t c = 0; for (int k = 0; k < 32; k += 8) c |= ((a->color >> k & 255) + (q->color >> k & 255) + (r->color >> k & 255) + 1) / 3 << k;
-      x.color[0] = c; x.color[1] = 0;
+      x.color = c;
     }
   };
 #ifndef __EMSCRIPTEN__

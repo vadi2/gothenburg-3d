@@ -38,6 +38,19 @@ await page.evaluate(async (steps) => {
   for (let i = 0; i < steps; i++) { ctx._update(0.05); await new Promise((r) => setTimeout(r, i % 10 ? 0 : 30)); }
   player.model.visible = false; // the rider stays at home
 }, +(arg.steps ?? 300));
+// Trees are only handed to the graphics card where the camera looks: look down from high up to get all of them.
+await page.evaluate(({ x, z }) => {
+  const { ctx } = window.__game, cam = ctx.camera, own = cam.updateMatrixWorld, was = [cam.position.clone(), cam.quaternion.clone(), cam.fov];
+  cam.updateMatrixWorld = function (f) { this.position.set(x, 300, z); this.fov = 150; this.rotation.set(-Math.PI / 2, 0, 0); this.updateProjectionMatrix(); own.call(this, f); };
+  const list = []; const seen = new Set();
+  for (let i = 0; i < 3; i++) ctx._update(0.001);
+  ctx.scene.traverse((o) => { if (o.isInstancedMesh && /^trees-(near|far)$/.test(o.name)) for (let i = 0; i < o.count; i++) {
+    const m = o.instanceMatrix.array.slice(i * 16, i * 16 + 16), key = `${m[12].toFixed(1)},${m[14].toFixed(1)}`; if (seen.has(key)) continue; seen.add(key);
+    list.push([m, o.geometry.attributes.iKind.getX(i), o.geometry.attributes.iKind.getY(i)]);
+  } });
+  window.__trees = list;
+  cam.updateMatrixWorld = own; cam.position.copy(was[0]); cam.quaternion.copy(was[1]); cam.fov = was[2]; cam.updateProjectionMatrix(); ctx._update(0.001);
+}, { x, z });
 console.log(`city ready after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 
 const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
@@ -116,10 +129,13 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
   // Heights of the ground, for placing cameras: one value every 4 m.
   const n = Math.ceil(radius / 4) * 2 + 1, ground = new Float32Array(n * n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) ground[j * n + i] = ctx.heightAt(x + (i - (n - 1) / 2) * 4, z + (j - (n - 1) / 2) * 4);
+  const near = window.__trees.filter(([m]) => Math.hypot(m[12] - x, m[14] - z) < radius), tm = new Float32Array(near.length * 16), tk = new Float32Array(near.length * 2);
+  near.forEach(([m, a, b], i) => { tm.set(m, i * 16); tk[i * 2] = a; tk[i * 2 + 1] = b; });
+  const trees = { count: near.length, matrices: await send(tm), kinds: await send(tk) };
   const lamps = (await ctx.load('furniture')).street_lamp ?? null;
   const groundAt = await send(ground);
   await flush();
-  return { x, z, radius, bytes: at, geometries: [...geometries.values()], meshes, skipped, ground: { n, step: 4, at: groundAt }, lamps: !!lamps };
+  return { x, z, radius, bytes: at, geometries: [...geometries.values()], meshes, skipped, trees, ground: { n, step: 4, at: groundAt }, lamps: !!lamps };
 }, { x, z, radius, sinkPort });
 await browser.close(); sink.close(); site.kill();
 await new Promise((ok) => bin.end(ok));

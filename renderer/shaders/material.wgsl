@@ -83,12 +83,12 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
   s.p = o + d * h.t;
   let m3 = mat3x3f((*inst).inv[0].xyz, (*inst).inv[1].xyz, (*inst).inv[2].xyz);
   // Normals go with the transposed inverse; inv holds rows as columns, so this is m3 * n.
-  s.ng = normalize(m3 * cross((*t).e1, (*t).e2));
+  s.ng = normalize(m3 * cross(v3((*t).e1), v3((*t).e2)));
   s.n = normalize(m3 * (octDecode((*a).n[0]) * w + octDecode((*a).n[1]) * h.u + octDecode((*a).n[2]) * h.v));
   if (dot(s.ng, d) > 0.0) { s.ng = -s.ng; }
   if (dot(s.n, s.ng) < 0.0) { s.n = -s.n; }
   let uv = unpack2x16float((*a).uv[0]) * w + unpack2x16float((*a).uv[1]) * h.u + unpack2x16float((*a).uv[2]) * h.v;
-  let vc = unpack4x8unorm((*a).color[0]);
+  let vc = unpack4x8unorm((*a).color);
   s.mat = (*t).mat & 0xffffu; s.inst = h.inst;
   let m = materials[s.mat];
   let tint = toLinear(unpack4x8unorm((*inst).tint).rgb);
@@ -106,6 +106,7 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
     var T = vec3f(1.0, 0.0, 0.0); var B = vec3f(0.0, 0.0, 1.0); var st = uv; var metres = m.scale;
     if ((m.flags & F_UV) == 0u) {
       if (!flat_) { T = normalize(cross(up, s.ng)); B = cross(s.ng, T); }
+      if ((m.flags & F_TURN) != 0u) { let q = T; T = B; B = -q; }
       st = vec2f(dot(s.p, T), dot(s.p, B)) / m.scale;
     } else {
       if (!flat_) { T = normalize(cross(up, s.ng)); B = cross(s.ng, T); }

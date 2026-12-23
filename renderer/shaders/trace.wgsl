@@ -68,9 +68,9 @@ fn trace(o0: vec3f, d0: vec3f, tmax: f32, any_: bool) -> Hit {
         break;
       }
       let t = &tris[at];
-      let e1 = (*t).e1; let e2 = (*t).e2;
+      let e1 = v3((*t).e1); let e2 = v3((*t).e2);
       let p = cross(d, e2); let det = dot(e1, p);
-      let s = o - (*t).v0; let id = 1.0 / det;
+      let s = o - v3((*t).v0); let id = 1.0 / det;
       let u = dot(s, p) * id;
       let q = cross(s, e1);
       let v = dot(d, q) * id; let tt = dot(e2, q) * id;

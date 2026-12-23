@@ -170,7 +170,7 @@ fn direct(s: Surf, l: Lobes, v: vec3f) -> vec3f {
 fn window(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> vec3f {
   let a = &attrs[h.tri]; let w = 1.0 - h.u - h.v;
   let uv = unpack2x16float((*a).uv[0]) * w + unpack2x16float((*a).uv[1]) * h.u + unpack2x16float((*a).uv[2]) * h.v; // m from the pane's middle
-  let id = (*a).color[0];                                                 // half size (dm) and seed, packed by the scene compiler
+  let id = (*a).color;                                                 // half size (dm) and seed, packed by the scene compiler
   let half_ = vec2f(f32(id & 0xffu), f32((id >> 8u) & 0xffu)) * 0.05; let seed = hash((id >> 16u) * 7919u + 13u);
   // Old panes are neither flat nor quite in line with each other.
   let T = normalize(cross(vec3f(0.0, 1.0, 0.0), (*s).ng)); let B = cross((*s).ng, T);

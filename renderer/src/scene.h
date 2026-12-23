@@ -11,7 +11,7 @@ struct Instance { float m[12]; uint32_t mesh = 0, tint = 0xffffffff, seed = 0, p
 
 // Keep in step with shaders/scene.wgsl.
 enum MaterialKind : uint32_t { M_OPAQUE = 0, M_WINDOW = 1, M_WATER = 2, M_LEAF = 3, M_GLASS = 4, M_EMIT = 5, M_PAINT = 6 };
-enum MaterialFlags : uint32_t { F_WET = 1, F_UV = 2, F_CUTOUT = 4, F_GROUND = 8, F_MIRRORLIKE = 16 };
+enum MaterialFlags : uint32_t { F_WET = 1, F_UV = 2, F_CUTOUT = 4, F_GROUND = 8, F_MIRRORLIKE = 16, F_TURN = 32 };
 struct Material {
   float color[3] = {1, 1, 1}, rough = 0.8f;
   float emit[3] = {0, 0, 0}, metal = 0;
