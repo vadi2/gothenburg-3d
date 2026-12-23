@@ -1,4 +1,4 @@
-// The final image in Cinematic: contact shading (ambient occlusion), haze, light shafts, depth of field, bloom and a colour grade, in one chain.
+// The final image in Cinematic: contact shading (ambient occlusion), haze, light shafts, wet streets that mirror the houses, depth of field, bloom and a colour grade, in one chain.
 // Standard draws straight to the screen, exactly as without this file.
 //
 // The city is drawn into a texture with its finished screen colours, not with linear light: the sky, the fog and
@@ -21,6 +21,7 @@ export function createPost(ctx) {
   const shade = [target(), target()]; // r: how open to the sky, gba: distance, so that the blur stops at edges
   const bloom = Array.from({ length: BLOOM_LEVELS }, () => target({ type: THREE.HalfFloatType }));
   const shafts = target();
+  const mirror = target(); // what wet ground reflects; alpha: whether anything was found
   const soft = target({ type: THREE.HalfFloatType }); // what lies behind the rider, out of focus
 
   const size = new THREE.Vector2(), current = new THREE.Vector2();
@@ -36,12 +37,14 @@ export function createPost(ctx) {
   Object.assign(up.material, { blending: THREE.AdditiveBlending, transparent: true });
   const sunAt = { value: new THREE.Vector3() }; // x, y: where on the screen; z: how strong the shafts are
   const rays = pass(RAYS, { depth: shared.depth, sunAt, aspect: { value: 1 } });
+  const wet = { value: 0 }; // 1 while it rains
+  const reflect = pass(MIRROR, { ...shared, map: { value: city.texture }, world: { value: camera.matrixWorld } });
   const lens = { value: new THREE.Vector2() }; // where the blur starts (m), and how wide it gets (part of the screen height)
   const defocus = pass(DEFOCUS, { ...shared, lens, map: { value: city.texture }, aspect: { value: 1 } });
   const final = pass(FINAL, {
     soft: { value: soft.texture }, lens, shafts: { value: shafts.texture }, sunAt, world: { value: camera.matrixWorld }, ground: { value: 0 }, haze: { value: 0 },
     horizon: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector3() }, sunDir: { value: new THREE.Vector3() },
-    ...shared, reachFar, map: { value: city.texture }, shade: { value: shade[0].texture }, bloom: { value: bloom[0].texture },
+    wet, mirror: { value: mirror.texture }, ...shared, reachFar, map: { value: city.texture }, shade: { value: shade[0].texture }, bloom: { value: bloom[0].texture },
     fog: { value: new THREE.Vector2() }, mood: { value: new THREE.Vector2() }, time: { value: 0 }, aspect: { value: 1 },
   });
 
@@ -56,6 +59,7 @@ export function createPost(ctx) {
     occlusion.material.uniforms.halfSize.value.set(shade[0].width, shade[0].height);
     shafts.setSize(half(size.x, 2), half(size.y, 2));
     soft.setSize(half(size.x, 1), half(size.y, 1));
+    mirror.setSize(half(size.x, 1), half(size.y, 1));
     rays.material.uniforms.aspect.value = defocus.material.uniforms.aspect.value = final.material.uniforms.aspect.value = size.x / size.y;
   };
   const draw = (quad, to, from) => {
@@ -108,6 +112,8 @@ export function createPost(ctx) {
 
     if (sunAt.value.z) draw(rays, shafts);
     if (lens.value.y) draw(defocus, soft);
+    wet.value = sky?.rain ? 1 : 0;
+    if (wet.value) draw(reflect, mirror);
     draw(bright, bloom[0], city);
     for (let i = 1; i < BLOOM_LEVELS; i++) draw(down, bloom[i], bloom[i - 1]);
     for (let i = BLOOM_LEVELS - 1; i > 0; i--) draw(up, bloom[i - 1], bloom[i]);
@@ -262,7 +268,44 @@ const DEFOCUS = /* glsl */`
     gl_FragColor = vec4(sqrt(sum.rgb / sum.a), 1.0);
   }`;
 
+// What wet ground mirrors: follows the reflected ray through the picture until it meets something. The ground is taken as
+// level, a little uneven at random so that the picture in it is drawn out up and down, as on wet asphalt.
+const MIRROR = /* glsl */`
+  uniform sampler2D map; uniform mat4 project, world;
+  ${VIEW_POSITION}
+  const int STEPS = 28;
+  vec2 onScreen(vec3 p) { vec4 c = project * vec4(p, 1.0); return c.xy / c.w * 0.5 + 0.5; }
+  void main() {
+    gl_FragColor = vec4(0.0);
+    if (texture2D(map, vUv).a > 0.985) return;
+    vec3 P = viewAt(vUv), up = transpose(mat3(world))[1], V = normalize(P);
+    float r1 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), r2 = fract(r1 * 57.31 + gl_FragCoord.y * 0.37);
+    vec3 R = reflect(V, up);
+    R = normalize(R + up * (r2 * r2 * 0.10));
+    float t = 0.15, last = 0.0;
+    for (int i = 0; i < STEPS; i++) {
+      last = t;
+      t += (0.12 + t * 0.24) * (0.7 + 0.6 * r1);
+      vec3 q = P + R * t;
+      if (q.z > -0.1) return;
+      vec2 uv = onScreen(q);
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y > 1.0 || uv.y < 0.0) return;
+      float behind = viewAt(uv).z - q.z; // how far the ray is behind what is seen there
+      if (behind > 0.0 && behind < 0.4 + (t - last) * 1.6) {
+        for (int k = 0; k < 4; k++) { // closer
+          float m = (last + t) * 0.5;
+          q = P + R * m; uv = onScreen(q);
+          if (viewAt(uv).z > q.z) t = m; else last = m;
+        }
+        vec2 edge = smoothstep(vec2(0.0), vec2(0.08), uv) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - uv);
+        gl_FragColor = vec4(texture2D(map, uv).rgb, edge.x * edge.y);
+        return;
+      }
+    }
+  }`;
+
 const FINAL = /* glsl */`
+  uniform sampler2D mirror; uniform float wet;
   uniform sampler2D map, shade, bloom, shafts, soft; uniform vec3 sunAt, horizon, glow, sunDir; uniform mat4 world; uniform float ground, haze; uniform vec2 fog, mood; uniform float time, aspect;
   ${VIEW_POSITION} ${PACK} ${LENS}
   void main() {
@@ -275,6 +318,17 @@ const FINAL = /* glsl */`
       float open = texture2D(shade, vUv).r, luma = dot(col, vec3(0.299, 0.587, 0.114));
       float amount = (1.0 - 0.55 * smoothstep(0.35, 0.95, luma)) * (1.0 - smoothstep(fog.x, fog.y, dist)) * smoothstep(reachFar, reachFar * 0.6, dist);
       col *= mix(vec3(1.0), mix(vec3(0.24, 0.25, 0.30), vec3(1.0), open), amount);
+    }
+    float shine = wet * (1.0 - texture2D(map, vUv).a);
+    if (shine > 0.015) {
+      vec4 sum = vec4(0.0);
+      vec2 step_ = 1.6 / vec2(textureSize(mirror, 0));
+      for (int i = -4; i <= 4; i++) { // longer upwards and downwards than sideways
+        vec4 m = texture2D(mirror, vUv + step_ * vec2(float(i & 1) - 0.5, float(i)));
+        sum += vec4(m.rgb * m.a, m.a) * exp(-float(i * i) * 0.1);
+      }
+      float found = clamp(sum.a / 4.95, 0.0, 1.0);
+      col = mix(col, sum.rgb / max(sum.a, 1e-3), min(1.0, shine * 1.25) * found * (1.0 - smoothstep(fog.x, fog.y, dist)));
     }
     // Haze that lies low over the ground, on top of the scene's own fog. The sky has its haze already.
     if (texture2D(depth, vUv).r < 1.0) {
