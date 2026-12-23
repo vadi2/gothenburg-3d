@@ -5,6 +5,7 @@
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
 import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
 import { inflate } from '../core/unpack.js';
+import { addRiders } from './landmarks-city/riders.js';
 
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
 const CAB = paint('#4a5a66', 'paneLit'); // cabin and booth windows
@@ -526,7 +527,7 @@ export default {
       ctx.addCollider(Float64Array.from([[-11.6, 1.7], [-9, 1.7], [-9, 4.1], [-11.6, 4.1]].flatMap(([a, b]) => world(a, b))), 'landmark'); // ticket booth
       const base = site('Pariserhjul', x, z, rot, deck, (p, drop) => {
         p.block(-9, 9, -drop, 0.9, -4, 4, C.graniteDark); // boarding deck
-        p.block(-9, 9, 0.9, 1, -4, 4, C.wood);
+        p.block(-9, 9, 0.9, 1, -4, 4, paint('#857a6c', 'wood')); // grey from the weather
         for (const s of [-1, 1]) p.steps(-6.5, s * 4, 0, s, 3, 1, 0.4);
         for (const s of [-1, 1]) {
           for (const lx of [-11, 11]) {
@@ -609,6 +610,7 @@ export default {
       };
       turn(0);
       ctx.onUpdate(turn);
+      addRiders(ctx, base, WHEEL, () => angle);
     }
   },
 };
