@@ -1,0 +1,93 @@
+// Doors, gateways and the window bays they take.
+import { STONE, MODERN } from './styles.js';
+
+const SURROUND = 0.26; // width of the stone around a gateway
+
+/**
+ * Bay (0-based) for the street door of a wall whose pavement runs from g0 to g1 metres relative to the ground
+ * floor, or -1 if it is nowhere near the threshold. `r` (0..1) picks among equally good bays.
+ */
+export function doorBay(bays, g0, g1, r) {
+  const at = (b) => Math.abs(g0 + ((g1 - g0) * (b + 0.5)) / bays);
+  let b = Math.floor(r * bays);
+  if (at(b) > 0.3) {
+    const slope = g1 - g0;
+    b = Math.abs(slope) < 1e-3 ? b : Math.min(bays - 1, Math.max(0, Math.round((-g0 / slope) * bays - 0.5)));
+  }
+  return b > 62 || at(b) > 0.7 ? -1 : b;
+}
+
+/** Where openings touch window bays: [s0, s1, floors to leave without windows], disjoint and in order. */
+export function blankBays(gates, bays, L, base, eaves, floors, style) {
+  // Floor heights as in the shader.
+  const g0 = style === STONE && floors > 2 ? Math.min(4, (eaves / floors) * 1.25) : eaves / floors, fh = floors > 1 ? (eaves - g0) / (floors - 1) : eaves;
+  const out = [], room = SURROUND / L, edge = style === MODERN ? 0.02 : 0.11; // part of a bay beside its window that is plain wall
+  for (const [s0, s1, , top] of gates) {
+    const from = Math.max(0, Math.floor((s0 - room) * bays + edge)) / bays, to = Math.min(bays, Math.ceil((s1 + room) * bays - edge)) / bays;
+    let n = 1;
+    while (n < floors && n < 15 && g0 + (n - 1) * fh + 0.45 < top - base + SURROUND) n++; // 0.45: the lowest sills
+    const last = out[out.length - 1];
+    if (last && from < last[1] + 1e-9) { last[1] = Math.max(last[1], to); last[2] = Math.max(last[2], n); } else out.push([from, to, n]);
+  }
+  return out;
+}
+
+/** The bay nearest to `want` that is clear of all openings, `reach` bays to each side included, and level with the street; or -1. */
+export function freeBay(want, blanks, bays, reach, g0, g1) {
+  const free = (b) => b >= reach && b < bays - reach && b < 62 && !blanks.some((o) => (b + reach + 1) / bays > o[0] + 1e-9 && (b - reach) / bays < o[1] - 1e-9)
+    && Math.abs(g0 + ((g1 - g0) * (b + 0.5)) / bays) <= 0.7;
+  for (let d = 0; d < bays; d++) { if (free(want - d)) return want - d; if (free(want + d)) return want + d; }
+  return -1;
+}
+
+/** Dressed stone around a gateway: two posts and a lintel, a little proud of the wall. (dx, dy) runs along the wall. */
+export function gateSurround(t, ctx, ax, ay, dx, dy, L, [s0, s1, , top]) {
+  const a = s0 * L, b = s1 * L, w = SURROUND, d = 0.07;
+  const point = (u, out, y) => t.vert(ax + dx * u + dy * out, y, -ay - dy * u + dx * out, u, y - top, L, 1);
+  const box = (u0, u1, y0, y1) => {
+    t.setNormal(dy, 0, dx); point(u0, d, y0); point(u1, d, y0); point(u1, d, y1); point(u0, d, y1); t.quad();
+    t.setNormal(-dx, 0, dy); point(u0, 0, y0); point(u0, d, y0); point(u0, d, y1); point(u0, 0, y1); t.quad();
+    t.setNormal(dx, 0, -dy); point(u1, d, y0); point(u1, 0, y0); point(u1, 0, y1); point(u1, d, y1); t.quad();
+    t.setNormal(0, 1, 0); point(u0, d, y1); point(u1, d, y1); point(u1, 0, y1); point(u0, 0, y1); t.quad();
+    t.setNormal(0, -1, 0); point(u0, 0, y0); point(u1, 0, y0); point(u1, d, y0); point(u0, d, y0); t.quad();
+  };
+  const foot = (u) => ctx.heightAt(ax + dx * u, -ay - dy * u) - 0.3, l = a >= w, r = L - b >= w; // no post round a corner
+  if (l) box(a - w, a, foot(a), top);
+  if (r) box(b, b + w, foot(b), top);
+  box(l ? a - w : a, r ? b + w : b, top, top + w);
+}
+
+/** A small house has a front door on its longest wall that can take one, and a garden door on the far side. */
+export function houseDoors(r, g, base, bay, rnd) {
+  const n = r.length, out = [];
+  let fx = 0, fy = 0;
+  for (let round = 0; round < 2; round++) {
+    let best = 0, at = -1;
+    for (let i = 0; i < n; i += 2) {
+      const k = (i + 2) % n, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
+      if (L <= best || (round && (dx * fx + dy * fy) / L > -0.7)) continue;
+      const bays = Math.floor(L / bay + 0.25);
+      if (bays && doorBay(bays, g[i / 2] - base, g[k / 2] - base, (rnd * 131 + L * 0.37) % 1) >= 0) { best = L; at = i; }
+    }
+    if (at < 0) break;
+    out.push(at);
+    const k = (at + 2) % n;
+    fx = (r[k] - r[at]) / best; fy = (r[k + 1] - r[at + 1]) / best;
+  }
+  return out;
+}
+
+/** Walls with doors in an outbuilding: the end of a garage, one or both long sides of a row, the long side of a shed. */
+export function shedDoors(r, garage, area, rnd) {
+  const n = r.length, len = [];
+  for (let i = 0; i < n; i += 2) len.push(Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]));
+  const longest = Math.max(...len), row = garage && longest > 9, out = [];
+  if (!garage || row) {
+    len.forEach((l, i) => { if (l > longest * 0.8) out.push(2 * i); });
+    if (row && area / longest > 9) return out; // back to back
+    return [out[Math.floor(rnd * 997) % out.length]];
+  }
+  len.forEach((l, i) => { if (l > 2.4) out.push(2 * i); });
+  const short = Math.min(...out.map((i) => len[i / 2])), ends = out.filter((i) => len[i / 2] < short * 1.15);
+  return ends.length ? [ends[Math.floor(rnd * 997) % ends.length]] : [];
+}
