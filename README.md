@@ -30,6 +30,7 @@ To build for a sub-path yourself: `BASE_PATH=/gothenburg-3d/ npm run build`.
 pip install pyarrow shapely numpy scipy rasterio
 python3 -I pipeline/extract_overture.py data-raw
 python3 -I pipeline/build_city.py data-raw public/data
+python3 -I pipeline/build_rocks.py data-raw public/data
 python3 -I pipeline/extend_water.py data-raw public/data     # the river beyond the edge of the map
 python3 -I pipeline/build_terrain.py data-raw public/data
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
