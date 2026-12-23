@@ -1,0 +1,129 @@
+// Takes one place out of the running game: every mesh, instance and vertex attribute near it, plus lamps.
+//   node renderer/tools/export.mjs --x -260 --z -330 --radius 900 --out renderer/scenes/harbour
+// Needs `npm run build` first. Writes <out>/scene.json and <out>/scene.bin; tools/compile.cpp turns them into a .gscn.
+import { spawn, execSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { createServer } from 'node:http';
+import { createWriteStream, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const arg = {}; process.argv.slice(2).forEach((a, i, all) => { if (a.startsWith('--')) arg[a.slice(2)] = all[i + 1]; });
+const x = +(arg.x ?? 0), z = +(arg.z ?? 0), radius = +(arg.radius ?? 900), out = resolve(arg.out ?? 'renderer/scenes/place');
+mkdirSync(out, { recursive: true });
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+
+const port = 7100 + Math.floor(Math.random() * 800);
+const site = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', port, '--strictPort', '--bypass-lock'], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'] });
+await new Promise((ok) => site.stdout.on('data', (d) => String(d).includes(port) && ok()));
+// The page posts its arrays here, one after the other.
+const bin = createWriteStream(`${out}/scene.bin`);
+const sink = createServer((req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Headers', '*');
+  if (req.method !== 'POST') { res.end(); return; }
+  req.on('data', (d) => bin.write(d)); req.on('end', () => res.end('ok'));
+}).listen(0);
+const sinkPort = sink.address().port;
+
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
+page.on('pageerror', (e) => console.error('page:', String(e)));
+const t0 = Date.now();
+await page.goto(`http://localhost:${port}/?ride&quality=cinematic&perf=off&x=${x}&z=${z}`);
+await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 });
+// Trees, people, shop interiors and close-up models arrive in the seconds of play after that. Play them without drawing.
+await page.evaluate(async (steps) => {
+  const { ctx, player } = window.__game; ctx.renderer.setAnimationLoop(null);
+  for (let i = 0; i < steps; i++) { ctx._update(0.05); await new Promise((r) => setTimeout(r, i % 10 ? 0 : 30)); }
+  player.model.visible = false; // the rider stays at home
+}, +(arg.steps ?? 300));
+console.log(`city ready after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+
+const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
+  const { ctx } = window.__game, { THREE, scene } = ctx;
+  let at = 0, waiting = [], size = 0;
+  const flush = async () => {
+    const body = new Uint8Array(size); let o = 0; for (const w of waiting) { body.set(w, o); o += w.byteLength; }
+    waiting = []; size = 0;
+    await fetch(`http://localhost:${sinkPort}/`, { method: 'POST', body });
+  };
+  const send = async (view) => {
+    const offset = at, copy = new Uint8Array((view.byteLength + 3) & ~3); copy.set(new Uint8Array(view.buffer, view.byteOffset, view.byteLength));
+    waiting.push(copy); size += copy.byteLength; at += copy.byteLength;
+    if (size > 32e6) await flush();
+    return offset;
+  };
+  const types = { Float32Array: 'f32', Uint32Array: 'u32', Int32Array: 'i32', Uint16Array: 'u16', Int16Array: 'i16', Uint8Array: 'u8', Uint8ClampedArray: 'u8', Int8Array: 'i8' };
+  const attribute = async (a) => {
+    let array = a.array;
+    if (a.isInterleavedBufferAttribute) {
+      array = new a.data.array.constructor(a.count * a.itemSize);
+      for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) array[i * a.itemSize + k] = a.data.array[i * a.data.stride + a.offset + k];
+    }
+    return { type: types[array.constructor.name], size: a.itemSize, count: a.count, normalized: !!a.normalized, each: a.meshPerAttribute ?? 0, at: await send(array.subarray(0, a.count * a.itemSize)) };
+  };
+  const geometries = new Map(), meshes = [], skipped = {};
+  const geometry = async (g) => {
+    if (geometries.has(g)) return geometries.get(g).id;
+    const e = { id: geometries.size, attributes: {}, groups: g.groups, index: null }; geometries.set(g, e);
+    for (const [k, a] of Object.entries(g.attributes)) if (!a.isInstancedBufferAttribute) e.attributes[k] = await attribute(a);
+    if (g.index) e.index = await attribute(g.index);
+    if (g.boundingBox == null) g.computeBoundingBox();
+    return e.id;
+  };
+  const material = (m) => ({
+    name: m.name, type: m.type, color: m.color?.toArray() ?? [1, 1, 1], emissive: m.emissive?.toArray(), emissiveIntensity: m.emissiveIntensity, roughness: m.roughness, metalness: m.metalness,
+    vertexColors: !!m.vertexColors, transparent: !!m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, side: m.side, map: !!m.map, key: m.customProgramCacheKey?.().slice(0, 60),
+  });
+  scene.updateMatrixWorld(true);
+  const sphere = new THREE.Sphere(), todo = [];
+  scene.traverse((o) => { if ((o.isMesh || o.isLine) && o.geometry?.attributes?.position) todo.push(o); });
+  const me = new THREE.Matrix4(), p = new THREE.Vector3();
+  for (const o of todo) {
+    let shown = true; const path = [];
+    for (let q = o; q; q = q.parent) { shown &&= q.visible; if (q.name) path.unshift(q.name); }
+    const why = (s) => { skipped[s] = (skipped[s] ?? 0) + 1; };
+    if (!shown) { why('hidden'); continue; }
+    const g = o.geometry;
+    const entry = { path: path.join('/'), type: o.type, lines: !!o.isLine, segments: !!o.isLineSegments, material: [o.material].flat().map(material), castShadow: o.castShadow };
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    if (o.isInstancedMesh) {
+      if (!o.count) { why('empty'); continue; }
+      const keep = [];
+      for (let i = 0; i < o.count; i++) {
+        o.getMatrixAt(i, me); me.premultiply(o.matrixWorld); p.setFromMatrixPosition(me);
+        const s = me.getMaxScaleOnAxis(); if (s < 1e-5) continue;
+        if (Math.hypot(p.x - x, p.z - z) < radius + (g.boundingSphere?.radius || 0) * s) keep.push(i);
+      }
+      if (!keep.length) { why('far'); continue; }
+      const m = new Float32Array(keep.length * 16); keep.forEach((i, k) => { o.getMatrixAt(i, me); me.premultiply(o.matrixWorld); me.toArray(m, k * 16); });
+      entry.count = keep.length; entry.matrices = await send(m);
+      if (o.instanceColor) { const c = new Float32Array(keep.length * 3); keep.forEach((i, k) => { for (let q = 0; q < 3; q++) c[k * 3 + q] = o.instanceColor.array[i * 3 + q]; }); entry.colors = await send(c); }
+      entry.instanced = {};
+      for (const [k, a] of Object.entries(g.attributes)) if (a.isInstancedBufferAttribute) {
+        const v = new Float32Array(keep.length * a.itemSize); keep.forEach((i, n) => { for (let q = 0; q < a.itemSize; q++) v[n * a.itemSize + q] = a.getComponent(i, q); });
+        entry.instanced[k] = { size: a.itemSize, at: await send(v) };
+      }
+    } else {
+      sphere.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
+      if (Math.hypot(sphere.center.x - x, sphere.center.z - z) - sphere.radius > radius) { why('far'); continue; }
+      entry.count = 1; entry.matrices = await send(new Float32Array(o.matrixWorld.elements));
+    }
+    entry.geometry = await geometry(g);
+    meshes.push(entry);
+  }
+  // Heights of the ground, for placing cameras: one value every 4 m.
+  const n = Math.ceil(radius / 4) * 2 + 1, ground = new Float32Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) ground[j * n + i] = ctx.heightAt(x + (i - (n - 1) / 2) * 4, z + (j - (n - 1) / 2) * 4);
+  const lamps = (await ctx.load('furniture')).street_lamp ?? null;
+  const groundAt = await send(ground);
+  await flush();
+  return { x, z, radius, bytes: at, geometries: [...geometries.values()], meshes, skipped, ground: { n, step: 4, at: groundAt }, lamps: !!lamps };
+}, { x, z, radius, sinkPort });
+await browser.close(); sink.close(); site.kill();
+await new Promise((ok) => bin.end(ok));
+writeFileSync(`${out}/scene.json`, JSON.stringify(info));
+const tris = info.meshes.reduce((s, m) => { const g = info.geometries[m.geometry]; return s + (g.index?.count ?? g.attributes.position.count) / 3 * m.count; }, 0);
+console.log(`${info.meshes.length} meshes, ${info.geometries.length} geometries, ${(tris / 1e6).toFixed(2)} M triangles with instances, ${(info.bytes / 1e6).toFixed(0)} MB, ${((Date.now() - t0) / 1000).toFixed(0)} s`, JSON.stringify(info.skipped));
+process.exit(0);
