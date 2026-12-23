@@ -7,6 +7,7 @@
 //           on roofs: (metres along the eaves, metres up the slope, 0, 0)
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors, flags)
 import { flatToXZArray, hash01 } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
 import { heightField } from '../core/height-field.js';
 import { loadPassages, wallOpenings, passageHeight } from './passages.js';
 
@@ -78,6 +79,9 @@ const COTTAGES = new Set(['detached', 'house', 'allotment_house', 'cabin', undef
 // where the data guesses six for lack of a height.
 const HAGA = [-830, -935, -785, -850, -357, -785, -357, -985, -430, -1110, -620, -1110, -720, -1060, -820, -1010];
 const SHED_WALLS = ['#7f3f34', '#8a4437', '#8d8375', '#6f7468', '#d9d5c8'];
+// Small unclassified buildings with no house nearby (b.hut): substations, bin sheds, bike sheds, technical huts and kiosks.
+const HUT_WALLS = ['#565b56', '#6d716c', '#8b8a83', '#5c574f', '#6b5747', '#a7a59c', '#55625b', '#7a6a58']; // sheet metal, concrete, stained boards
+const HUT_AREA = 60, GARDEN = 40; // m2; m from a house, where it is a garden shed or a cottage
 const GARAGE_DOORS = 2, SHED_DOOR = 3; // sent to the shader as the "floors" of a plain wall
 const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre', 'sports_hall', 'stadium', 'grandstand']);
 const ARENAS = new Set(['sports_centre', 'sports_hall', 'stadium', 'grandstand']); // one tall room, whatever the height
@@ -88,7 +92,7 @@ const FLATS = new Set([undefined, null, 'apartments', 'residential', 'dormitory'
 function classify(b, h, area, dist) {
   const c = b.c;
   if (CHURCHES.has(c)) return CHURCH;
-  if (SHEDS.has(c) || area < 28) return PLAIN;
+  if (SHEDS.has(c) || b.hut || area < 28) return PLAIN;
   if (HOUSES.has(c)) return WOOD;
   if (INDUSTRIAL.has(c)) return INDUSTRY;
   if (h > 27 || (OFFICES.has(c) && (area > 4000 || dist > 1500))) return MODERN;
@@ -176,7 +180,10 @@ function chance({ r: [at] }) { return hash01(Math.abs(at[0] * 31 + at[1] * 17 + 
 
 /** Low outbuildings and cottages whose height is a guess. Written back at once: bridges, wires and shops ask how high a wall is. */
 function settleHeights(ctx, buildings) {
-  let outbuildings = 0, cottages = 0, haga = 0;
+  let outbuildings = 0, cottages = 0, haga = 0, huts = 0;
+  const homes = new Grid(GARDEN * 10);
+  for (const b of buildings) if (HOUSES.has(b.c)) homes.insert(b, b.r[0][0], b.r[0][1], b.r[0][0], b.r[0][1]);
+  const garden = ([x, y]) => homes.near(x, y, GARDEN * 10).some((o) => Math.abs(o.r[0][0] - x) < GARDEN * 10 && Math.abs(o.r[0][1] - y) < GARDEN * 10);
   for (const b of buildings) {
     if (!b.g || b.mh) continue;
     if (b.h > 80 && FLATS.has(b.c) && inside(HAGA, b.r[0][0] / 10, b.r[0][1] / 10)) {
@@ -188,10 +195,11 @@ function settleHeights(ctx, buildings) {
     if (!(LOW.has(b.c) || COTTAGES.has(b.c))) continue;
     const rings = b.r.map((r, i) => orient(r, i === 0)), area = rings.reduce((a, r) => a + signedArea(r), 0);
     const style = classify(b, b.h / 10, area, Math.hypot(rings[0][0], rings[0][1])), j = chance(b);
-    if (isLow(b, style)) { b.h = Math.round(b.c === 'garage' || b.c === 'garages' ? 26 + 3 * j : 24 + 4 * j); outbuildings++; }
+    if (!b.c && !b.n && area < HUT_AREA && !garden(b.r[0])) { b.hut = 1; b.h = Math.round(24 + 7 * j); huts++; }
+    else if (isLow(b, style) || (!b.c && area < 28)) { b.h = Math.round(b.c === 'garage' || b.c === 'garages' ? 26 + 3 * j : 24 + 4 * j); outbuildings++; }
     else if (style === WOOD && area < 60 && COTTAGES.has(b.c)) { b.h = Math.round(28 + 6 * j); cottages++; }
   }
-  Object.assign(ctx.stats, { outbuildings, cottages, haga });
+  Object.assign(ctx.stats, { outbuildings, cottages, haga, huts });
 }
 
 function inside(ring, x, y) {
@@ -249,7 +257,7 @@ export function isOldHouse(b) {
   return (style >= LANDSHOVDING && style <= WOOD) || style === CHURCH;
 }
 
-function isLow(b, style) { return style === PLAIN && !!b.g && !b.mh && b.h < 60 && LOW.has(b.c); }
+function isLow(b, style) { return !!b.hut || style === PLAIN && !!b.g && !b.mh && b.h < 60 && LOW.has(b.c); }
 
 export const extruder = {
   /** The geometry of all buildings as plain arrays. `ctx` is { THREE, heightAt }: this also runs in a worker. */
@@ -320,14 +328,14 @@ export const extruder = {
       } else {
         const p = style === STONE ? 0.3 : style === LAMELLA ? 0.55 : style === INDUSTRY ? 0.3 : 0;
         brick = j2 < p;
-        const pal = brick ? BRICK : low && !garage ? SHED_WALLS : PALETTE[style];
+        const pal = brick ? BRICK : b.hut ? HUT_WALLS : low && !garage ? SHED_WALLS : PALETTE[style];
         col.set(pal[Math.floor(j * pal.length)]);
       }
 
-      const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < 0.7);
+      const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7));
       if (roof.kind !== 'flat') pitched++;
       const roofStyle = roof.kind === 'flat' && !steeple ? ROOF_FLAT
-        : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY ? ROOF_METAL : ROOF_TILE;
+        : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut ? ROOF_METAL : ROOF_TILE;
       if (steeple) roofCol.set(steeple.roof);
       else if (b.rc) {
         // Tagged colours are often read off sunlit aerial photos; our own sun brightens them once more.
@@ -1495,6 +1503,32 @@ vec3 fMirror(vec3 back, vec3 nrm, vec2 at, float seed, float far, float px1, flo
   #endif
 }
 
+// What stands on the window sill of a home: pot plants or a small lamp. s is measured from the middle of the sill.
+// Returns the colour and how much of the pixel it covers; bulb is the lampshade alone.
+vec4 fSill(vec2 s, float wide, float id, float px, out float bulb) {
+  float kind = fract(id * 53.0), other = fract(id * 97.0);
+  bulb = 0.0;
+  if (kind > 0.72) return vec4(0.0);
+  s.x -= (other - 0.5) * wide * 0.7;
+  if (kind > 0.5) {
+    float shade = max(abs(s.x) - 0.12 + (s.y - 0.3) * 0.22, abs(s.y - 0.37) - 0.075);
+    bulb = fCov(shade, px);
+    float foot = min(fBox(s - vec2(0.0, 0.15), vec2(0.012, 0.15)), fBox(s - vec2(0.0, 0.015), vec2(0.06, 0.015)));
+    return vec4(mix(vec3(0.5, 0.38, 0.2), other < 0.5 ? vec3(0.62, 0.57, 0.46) : vec3(0.36, 0.13, 0.1), bulb), max(bulb, fCov(foot, px)));
+  }
+  float pair = step(0.22, kind) * step(0.45, wide);           // one plant, or two side by side
+  float nth = s.x < 0.0 ? 0.0 : pair;
+  s.x = pair > 0.5 ? abs(s.x) - 0.19 : s.x;
+  float tall = 0.1 + 0.13 * fract(other * 7.0 + nth * 0.37), n = fNoise(s * vec2(34.0, 26.0) + id * 40.0 + nth * 9.0);
+  float leaves = (length((s - vec2(0.0, 0.13 + tall)) / vec2(0.16, tall)) - 0.85 + (n - 0.5) * 1.1) * 0.12;
+  float pot = max(abs(s.x) - 0.062 - s.y * 0.13, abs(s.y - 0.07) - 0.07);
+  vec3 c = mix(vec3(0.045, 0.1, 0.03), vec3(0.13, 0.24, 0.07), n);
+  float bloom = step(0.68, fNoise(s * 48.0 + id * 11.0)) * step(0.13 + tall, s.y) * step(other, 0.55) * (1.0 - smoothstep(0.004, 0.02, px));
+  c = mix(c, other < 0.3 ? vec3(0.55, 0.05, 0.06) : vec3(0.6, 0.3, 0.38), bloom);
+  c = mix(c, fract(other * 13.0) < 0.5 ? vec3(0.42, 0.18, 0.1) : vec3(0.58, 0.57, 0.53), fCov(pot, px));
+  return vec4(c, max(fCov(leaves, px), fCov(pot, px)));
+}
+
 // How far p is outside an opening with a flat or a round head.
 float fHole(vec2 p, vec2 half_, bool arched) {
   p.y -= half_.y - half_.x;
@@ -1786,7 +1820,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (landing) {
       float k = floor((v - g0 - 0.3) / fh + 0.5);
       ground = false; fl = 40.0 + k; cellH = fh; mid = 1.4; y = v - g0 - 0.3 - k * fh + mid;
-      half_ = vec2(0.5); id = 0.2 + 0.2 * id;
+      half_ = vec2(0.5); id = (7.7 + floor(id * 11.0)) / 43.0;   // no curtains, no bookcase
       if (k > floors - 1.5) { half_ = vec2(0.01); mid = -50.0; }
     }
 
@@ -1908,10 +1942,17 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       vec3 indoors = vec3(0.35);
       float bulbs = 0.0;
       // By day a room is almost lost behind the reflection: Standard furnishes it only once lamps are lit.
-      if (near > 0.0 && uNight > ROOMS_FROM && style != 6 && style != 7) indoors = fRoom(q, into, vec4(style == 5 ? 6.0 : half_.x + 0.8, -mid, cellH - mid - 0.2, style == 5 ? 6.0 : 3.4), id, style == 5, px1, bulbs);
+      if (near > 0.0 && uNight > ROOMS_FROM && style != 6 && style != 7) indoors = fRoom(q, into, vec4(style == 5 ? 6.0 : half_.x + 0.8, landing ? -mid - 1.2 : -mid, cellH - mid - 0.2, style == 5 ? 6.0 : 3.4), id, style == 5, px1, bulbs);
       vec3 room = mix(mix(vec3(0.025, 0.032, 0.04), vec3(0.07, 0.06, 0.045), id), indoors * 0.11, near);
       // Daylight reaches the curtains, not much more.
       inside = mix(room, cloth, curtain);
+      vec4 sillThing = vec4(0.0);
+      float bulb = 0.0;
+      if (near > 0.0 && style >= 1 && style <= 4 && !landing && px1 < 0.05) {
+        sillThing = fSill(q + into * 0.08 + vec2(0.0, half_.y - 0.055), half_.x, id, px1, bulb);
+        sillThing.a *= 1.0 - smoothstep(0.02, 0.05, px1); bulb *= sillThing.a;
+        inside = mix(inside, sillThing.rgb * 0.75, sillThing.a);
+      }
       // What the pane mirrors. Old panes never hang quite true, so each casement has its own bit of sky or of the
       // houses across the street, which hide more of the sky from a low window than from a high one.
       float tilt = near > 0.0 ? fHash(vec2(id * 91.0, floor(q.x / max(half_.x, 0.1) + 1.0))) - 0.5 : id - 0.5;
@@ -1950,6 +1991,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         if (style >= 5) shape = mix(0.3 + 0.35 * grad * grad + 0.5 * fCov(abs(q.y - half_.y * 0.78) - 0.05, px.y), 0.5, far); // ceiling lights
         vec3 lit = vec3(shape);
         if (near > 0.0 && style != 6) lit = mix(lit, mix(indoors * 1.5 + bulbs, cloth * 1.1, curtain) * (1.0 - bars), near);
+        lit *= mix(vec3(1.0), sillThing.rgb * 1.3, sillThing.a);     // against the lit room
+        lit = mix(lit, vec3(1.5), bulb * (1.0 - bars));
         fGlow += lamp * lit * on * (0.45 + 0.5 * fract(warm * 7.0)) * open * (1.0 - side) * (1.0 - mirror);
       }
     }

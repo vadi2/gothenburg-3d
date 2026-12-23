@@ -4,10 +4,11 @@
 // Footprints are measured from Overture (see public/credits.html). Each site is modelled in a local frame
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
 import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
+import { inflate } from '../core/unpack.js';
 
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
 const CAB = paint('#4a5a66', 'paneLit'); // cabin and booth windows
-const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352';
+const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352', RIM = paint('#a29c8f', 'step');
 const PAVING = paint('#9b9588', 'paving');
 const oblong = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
@@ -323,14 +324,19 @@ export default {
 
     // ---------------------------------------------------------------- Poseidon at Götaplatsen
     function buildPoseidon(p, drop) {
-      p.lathe([[5, -drop], [5, 0.75], [4.85, 0.85], [4.45, 0.85], [4.4, 0.3]], 24, C.granite, 0, 0, 0);
-      p.cyl(4.42, 4.42, 0.05, 24, C.water, 0, 0.6, 0);
+      p.lathe([[5, -drop], [5, 0.75], [4.85, 0.85], [4.45, 0.85], [4.4, 0.3]], 60, RIM, 0, 0, 0);
+      for (let i = 0; i < 20; i++) { // joints between the curved stones of the rim
+        const m = new THREE.Matrix4().makeRotationY((i / 20) * Math.PI * 2);
+        p.add(new THREE.BoxGeometry(0.02, 0.75 + drop, 0.02), C.graniteDark, m.clone().multiply(new THREE.Matrix4().makeTranslation(0, (0.75 - drop) / 2, 4.995)));
+        p.add(new THREE.BoxGeometry(0.02, 0.02, 0.42), C.graniteDark, m.multiply(new THREE.Matrix4().makeTranslation(0, 0.842, 4.65)));
+      }
+      p.cyl(4.42, 4.42, 0.05, 60, C.water, 0, 0.6, 0);
       for (let i = 0; i < 14; i++) { // thin jets from the foot of the plinth into the basin
         const a = ((i + 0.5) / 14) * Math.PI * 2, at = (t) => { const q = 1.75 + 1.95 * t; return new THREE.Vector3(Math.cos(a) * q, 0.62 + 4.4 * t * (1 - t) + 0.28 * (1 - t), Math.sin(a) * q); };
-        p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(at(0), at(0.5).multiplyScalar(2).sub(at(0).add(at(1)).multiplyScalar(0.5)), at(1)), 12, 0.032, 6), C.spray);
+        p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(at(0), at(0.5).multiplyScalar(2).sub(at(0).add(at(1)).multiplyScalar(0.5)), at(1)), 12, 0.026, 5), C.spray);
       }
-      p.cyl(1.35, 1.7, 1.5 + drop, 12, C.graniteDark, 0, (1.5 - drop) / 2, 0);
-      p.cyl(1.5, 1.4, 0.3, 12, C.granite, 0, 1.6, 0);
+      p.cyl(1.35, 1.7, 1.5 + drop, 32, C.graniteDark, 0, (1.5 - drop) / 2, 0);
+      p.cyl(1.5, 1.4, 0.3, 32, C.granite, 0, 1.6, 0);
       const f = p.figure(3.85, 0, 1.75, 0, C.bronze); // the shell; the ~7 m figure itself comes from statues.bin
       f.bowl([[0.02, 0], [0.12, 0.025], [0.2, 0.11], [0.185, 0.115], [0.1, 0.05], [0, 0.035]], 0.47, 1.21, 0.28);
     }
@@ -434,7 +440,7 @@ export default {
       for (let i = 0; i < n; i++) {
         const z = z0 + (w * (i + 0.5)) / n;
         p.window(x, z, s, 0, 0, 2.3, 2.9, false, i % 2 ? C.wood : PANE, 0.08, C.graniteDark, i % 2 ? 0 : 1);
-        if (i % 2) { face(p, x, z, s, 0).doors(2.3, 2.9, 0, 0.1); hang(p, name, x + s * depth * 0.45, 2.95, z, 3.55, s, 0); }
+        if (i % 2) { face(p, x, z, s, 0).doors(2.3, 2.9, 0, 0.17); /* clear of the hall's stone base */ hang(p, name, x + s * depth * 0.45, 2.95, z, 3.55, s, 0); }
       }
     }
     function buildConcertHall(p, drop, ring) {
@@ -513,7 +519,7 @@ export default {
         }
 // Ticket booth: beside the wheel's path, serving the deck.
         p.block(-11.6, -9, -drop, 1, 1.7, 4.1, C.graniteDark);
-        p.block(-11.5, -9.1, 1, 3.3, 1.8, 4, C.red);
+        p.block(-11.5, -9.1, 1, 3.3, 1.8, 4, paint('#9c3d33', 'wood')); // boarded walls
         for (const [cx, cz] of [[-11.5, 1.8], [-9.1, 1.8], [-11.5, 4], [-9.1, 4]]) p.box(0.16, 2.3, 0.16, C.white, cx, 2.15, cz);
         p.block(-11.8, -8.8, 3.3, 3.5, 1.55, 4.3, C.white);
         p.window(-9.1, 2.9, 1, 0, 1.95, 1.3, 1, false, CAB, 0.06, C.white);
@@ -537,17 +543,30 @@ export default {
       base.add(rotor);
 
       const cab = kit.parts();
+      // An open cabin with cut corners: two benches, a door on each side, a lamp in the ceiling.
       // White takes the cabin's own colour; greys are darker shades of it.
-      cab.box(1.7, 0.85, 1.7, '#ffffff', 0, -1.95, 0); cab.box(1.5, 0.16, 1.5, '#8a8a8a', 0, -2.44, 0);
-      cab.box(1.78, 0.09, 1.78, '#d8d8d8', 0, -1.5, 0); // sill
-      cab.box(1.5, 0.9, 1.5, CAB, 0, -1.05, 0);
-      for (const e of [-0.79, 0.79]) for (const o of [-0.79, 0.79]) cab.box(0.12, 0.9, 0.12, '#ffffff', e, -1.02, o);
-      for (const e of [-0.77, 0.77]) { cab.box(0.07, 0.9, 0.05, '#ffffff', 0, -1.02, e); cab.box(0.05, 0.9, 0.07, '#ffffff', e, -1.02, 0); } // window bars
-      for (const e of [-0.86, 0.86]) { cab.box(0.8, 0.72, 0.03, '#b4b4b4', 0, -1.95, e); cab.box(0.16, 0.05, 0.05, '#4a4a4a', 0.25, -1.75, e * 1.02); } // doors
-      cab.box(1.86, 0.1, 1.86, '#d8d8d8', 0, -0.55, 0);
-      cab.cyl(0.3, 1.22, 0.32, 8, '#ffffff', 0, -0.34, 0); cab.limb([0, -0.3, 0], [0, 0, 0], 0.07, 0.07, '#8a8a8a');
+      const own = paint('#fdfdfd', 'enamel'), shade = paint('#a6a6a6', 'enamel'), pale = paint('#c9c9c9', 'enamel');
+      const cut = (h, k) => [[-h + k, -h], [h - k, -h], [h, -h + k], [h, h - k], [h - k, h], [-h + k, h], [-h, h - k], [-h, -h + k]];
+      cab.prism(cut(0.78, 0.24), -2.5, -2.34, shade, C.wood); // floor
+      for (let i = 0; i < 4; i++) {
+        const side = new THREE.Matrix4().makeRotationY((i * Math.PI) / 2), corner = new THREE.Matrix4().makeRotationY(((i + 0.5) * Math.PI) / 2);
+        const put = (turn, w, h, d, hex, x, y, z) => cab.add(new THREE.BoxGeometry(w, h, d), hex, turn.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, z)));
+        put(side, 1.24, 0.94, 0.05, own, 0, -1.95, 0.84); put(corner, 0.36, 0.94, 0.05, own, 0, -1.95, 1.03);
+        put(side, 1.26, 0.07, 0.12, pale, 0, -1.47, 0.84); put(corner, 0.38, 0.07, 0.12, pale, 0, -1.47, 1.03); // rail to lean on
+        for (const o of [-1, 1]) put(corner, 0.07, 0.92, 0.07, own, o * 0.14, -1, 1.02); // posts
+        put(side, 1.24, 0.12, 0.05, own, 0, -0.62, 0.84); // valance
+        put(side, 1.3, 0.05, 0.02, pale, 0, -2.22, 0.87); // moulding
+        if (i % 2) continue;
+        for (const o of [-0.36, 0.36]) put(side, 0.025, 0.8, 0.02, '#4a4a4a', o, -1.94, 0.862); // door
+        put(side, 0.05, 0.05, 0.16, C.steel, 0.27, -1.68, 0.91); put(side, 0.16, 0.05, 0.03, C.steel, 0.21, -1.68, 0.97);
+        for (const y of [-2.15, -1.75]) put(side, 0.05, 0.12, 0.04, '#4a4a4a', -0.36, y, 0.875); // hinges
+      }
+      for (const e of [-1, 1]) { cab.box(0.42, 0.06, 1.3, C.wood, e * 0.56, -1.9, 0); cab.box(0.05, 0.34, 1.2, C.wood, e * 0.79, -1.62, 0); cab.box(0.3, 0.38, 0.05, '#4a4a4a', e * 0.56, -2.12, 0); }
+      cab.prism(cut(1, 0.3), -0.56, -0.47, pale, pale); cab.box(0.9, 0.04, 0.9, C.cabGlass, 0, -0.575, 0);
+      cab.cyl(0.62, 1.02, 0.17, 8, own, 0, -0.385, 0); cab.cyl(0.14, 0.62, 0.13, 8, own, 0, -0.235, 0);
+      cab.limb([0, -0.3, 0], [0, 0, 0], 0.07, 0.07, '#8a8a8a');
       const im = new THREE.InstancedMesh(cab.merge(), mat, cabins);
-      const colors = ['#c8473c', '#e9e4d6', '#3f7f6d', '#e0ad3a'].map((c) => new THREE.Color(c));
+      const colors = ['#a8392f', '#ddd6c6', '#33685a', '#c4933a'].map((c) => new THREE.Color(c));
       for (let i = 0; i < cabins; i++) im.setColorAt(i, colors[i % colors.length]);
       im.castShadow = true; im.frustumCulled = false;
       im.position.set(0, hub, 0);
@@ -570,7 +589,7 @@ export default {
 async function loadStatues(THREE) {
   const res = await fetch(`${import.meta.env.BASE_URL}data/statues.bin`);
   if (!res.ok) throw new Error(`statues.bin: ${res.status}`);
-  const buf = await res.arrayBuffer(), size = new DataView(buf).getUint32(0, true), out = {};
+  const buf = await inflate(await res.arrayBuffer()), size = new DataView(buf).getUint32(0, true), out = {};
   let at = 4 + size;
   const take = (Type, n) => { const a = new Type(buf, at, n); at += Math.ceil(a.byteLength / 4) * 4; return a; };
   for (const { name, scale, lods } of JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, size)))) {
@@ -647,7 +666,7 @@ function faceOf(THREE, p, x, z, nx, nz) {
         }
         f.box(s * 0.12, y + h * 0.4, out + 0.1, 0.04, 0.34, 0.08, C.gold);
       }
-      f.box(0, y + h / 2, out + 0.05, 0.1, h, 0.08, C.wood); f.box(0, y + 0.14, out + 0.05, w, 0.28, 0.06, C.dark);
+      f.box(0, y + h / 2, out + 0.05, 0.1, h, 0.08, C.wood); f.box(0, y + 0.09, out + 0.05, w, 0.18, 0.06, C.dark);
     },
     gutter(width, y, out) { f.add(new THREE.CylinderGeometry(0.1, 0.1, width, 6, 1), LEAD, M().makeRotationZ(Math.PI / 2).setPosition(0, y, out)); },
     pipe(u, y1, y0, out) { f.box(u, (y0 + y1) / 2, out - 0.24, 0.13, y1 - y0, 0.13, LEAD); },

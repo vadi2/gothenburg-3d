@@ -15,7 +15,7 @@ export const C = {
 // lit windows, the wheel's running lights, lit water, gilding. 11 and 13 also move: ripples and falling water.
 export const KIND = {
   yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
-  roofing: 18, paving: 19, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
+  roofing: 18, paving: 19, enamel: 20, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour. */
@@ -60,6 +60,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     const ground = level(sum / (ring.length / 2), max);
     const parts = kit.parts(), cos = Math.cos(rot), sin = Math.sin(rot);
     const world = (lx, lz) => [x + lx * cos + lz * sin, z - lx * sin + lz * cos];
+    parts.ground = (lx, lz) => ctx.heightAt(...world(lx, lz)) - ground; // height of the terrain at a local point
     /** Solid stone steps from a threshold at local (sx, sz), height `top`, down along (nx, nz) to the real ground. */
     parts.steps = (sx, sz, nx, nz, w, top, landing = 1.4) => {
       const RISE = 0.17, TREAD = 0.31, turn = Math.atan2(nx, nz);
@@ -153,6 +154,7 @@ export function surfaceMaterial(THREE, sky, fog, physical = false) {
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        ${physical ? 'if (abs(vKind - 1.5) < 0.6) normal = masonry(normal);' : ''}
         if (vKind > 13.5 && vKind < 15.5) { // no pane is quite upright or quite flat, so each mirrors its own piece of the street
           float bend = sNoise(vSurf * 0.8 + vPane * 5.0) - 0.5;
           normal = normalize(normal + mat3(viewMatrix) * vec3(sin(vPane * 2.4) + bend, sin(vPane * 4.1 + 1.0) + bend, cos(vPane * 2.4) - bend) * 0.016);
@@ -208,18 +210,35 @@ vec3 sBlocks(vec3 c, vec2 p, vec2 size, float joint, float vary, vec3 mortar, ve
 vec4 across(vec3 r, vec3 n) {
   vec3 Y = viewMatrix[1].xyz;
   vec2 hit = vSurf + vec2(dot(r, cross(Y, n)), dot(r, Y)) * 17.0 / max(dot(r, n), 0.06);
+  hit += (vec2(sNoise(vSurf * 2.1 + vPane * 7.0), sNoise(vSurf * 1.7 + vPane * 3.0 + 30.0)) - 0.5) * 0.4; // old glass is never flat
   float px = max(fwidth(vSurf.x), fwidth(vSurf.y)) * 2.0 + 0.1, house = floor(hit.x / 19.0);
   float eaves = 7.0 + 7.0 * sHash(vec2(house, 53.0)), own = sHash(vec2(house, 71.0));
   vec2 q = abs(fract(hit / vec2(2.71, 3.3)) - 0.5) * vec2(2.71, 3.3) - vec2(0.55, 0.85);
-  float hole = clamp(0.5 - max(q.x, q.y) / px, 0.0, 1.0) * clamp(2.0 - px, 0.0, 1.0);
-  vec3 wall = (own < 0.3 ? vec3(0.5, 0.44, 0.33) : own < 0.55 ? vec3(0.42, 0.22, 0.15) : vec3(0.52, 0.47, 0.39)) * (1.0 - 0.65 * hole);
-  return vec4(hit.y < 0.0 ? vec3(0.24) : wall, 1.0 - smoothstep(-0.3, 0.3, hit.y - eaves));
+  float far = clamp(2.0 - px, 0.0, 1.0), hole = clamp(0.5 - max(q.x, q.y) / px, 0.0, 1.0) * far;
+  float frame = clamp(0.5 - (max(q.x, q.y) - 0.16) / px, 0.0, 1.0) * far, bar = clamp(0.5 - (min(abs(q.x + 0.55), abs(q.y + 0.35)) - 0.03) / px, 0.0, 1.0);
+  float band = clamp(0.5 - (min(abs(hit.y - 3.6), abs(hit.y - eaves + 0.3)) - 0.16) / px, 0.0, 1.0); // cornices over the shops and under the eaves
+  vec3 wall = (own < 0.3 ? vec3(0.5, 0.44, 0.33) : own < 0.55 ? vec3(0.42, 0.22, 0.15) : vec3(0.52, 0.47, 0.39));
+  wall = mix(wall * (1.0 + 0.2 * max(frame, band)), wall * 0.3 + 0.05, hole * (1.0 - 0.8 * bar)) * (0.8 + 0.2 * smoothstep(0.0, 5.0, hit.y));
+  return vec4(mix(wall, mix(vec3(0.33, 0.32, 0.3), vec3(0.17), smoothstep(-0.7, -1.0, hit.y)), clamp(0.5 - hit.y / px, 0.0, 1.0)), 1.0 - smoothstep(-0.3, 0.3, hit.y - eaves));
+}
+// Bricks and blocks up close: worn edges round off into the joints, and no two faces are quite in line.
+vec3 masonry(vec3 n) {
+  vec2 size = vKind < 1.5 ? vec2(0.3, 0.1) : vec2(1.05, 0.48);
+  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = 1.0 - smoothstep(0.05, 0.16, px / size.y);
+  vec3 Y = viewMatrix[1].xyz;
+  if (near <= 0.0 || abs(dot(n, Y)) > 0.9) return n;
+  float row = floor(vSurf.y / size.y), x = vSurf.x + mod(row, 2.0) * size.x * 0.5, edge = 0.16 * size.y;
+  vec2 cell = vec2(floor(x / size.x), row), q = (fract(vec2(x, vSurf.y) / size) - 0.5) * size, one = vec2(sHash(cell + 17.0), sHash(cell + 83.0)) - 0.5;
+  vec2 tilt = sign(q) * smoothstep(size * 0.5 - edge, size * 0.5, abs(q)) * 0.55 + one * 0.1 + 0.22 * (vec2(sNoise(vSurf * 38.0), sNoise(vSurf * 38.0 + 50.0)) - 0.5);
+  vec3 T = normalize(cross(Y, n));
+  return normalize(n + near * (tilt.x * T + tilt.y * cross(n, T)));
 }
 float paneMirror(vec3 v, vec3 n) { return 0.26 + 0.05 * sin(vPane * 7.0) + 0.7 * pow(1.0 - abs(dot(v, n)), 4.0); }
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
-  if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 13.0 - uClock * 22.0)) > mix(1.0, 0.58, smoothstep(2.3, 3.6, length(vSpot.xz)))) discard; // broken-up jets
+  if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 13.0 - uClock * 22.0)) > mix(0.95, 0.4, smoothstep(1.9, 3.6, length(vSpot.xz)))) discard; // broken-up jets
   if (k == 0 || (k > 8 && k < 16)) return c;
+  if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // the wheel's cabins: gloss paint, grubby at the bottom
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
   if (k != 3 && k != 4 && vWall > 0.45 && vWall < 0.65) { // upright walls: rain streaks, and splashed dirt near the ground
@@ -286,6 +305,7 @@ vec2 surfaceFinish(inout vec3 c) {
   if (k == 12) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0), 0.75);
   if (k == 5) return vec2((0.5 + 0.25 * sNoise(vSurf * vec2(2.0, 0.4))) * wet, 0.25);
   if (k == 11) return vec2(0.12, 0.0);
+  if (k == 20) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0 + 40.0), 0.0);
   if (k == 7 || k == 10) return vec2(0.55 * wet, 0.0);
   if (k == 3 || k == 4) return vec2(0.8 * wet, 0.0);
   if (k == 2 || k == 8 || k == 19) return vec2(0.88 * wet, 0.0);
@@ -296,9 +316,13 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
   int k = int(vKind + 0.5);
   float facing = clamp(dot(n, v), 0.0, 1.0), glance = pow(1.0 - facing, 4.0);
   if (k == 11) {
-    float d = length(vSpot.xz), t = uClock;
-    float w = sin((d - 3.7) * 16.0 - t * 5.0) * exp(-abs(d - 3.7) * 1.6) + 1.3 * (sNoise(vSpot.xz * 2.6 + t * 0.7) + sNoise(vSpot.zx * 4.1 - t * 0.9) - 1.0);
-    return mix(c * (1.0 + 0.25 * w), pow(uHorizon, vec3(2.2)), clamp(0.1 + 0.6 * glance + 0.16 * w, 0.0, 0.8) * (1.0 - 0.8 * uNight));
+    // Rings spread from where each of the 14 jets lands, 3.7 m out, and foam gathers there.
+    float d = length(vSpot.xz), t = uClock, arc = (fract(atan(vSpot.z, vSpot.x) * 2.2282) - 0.5) * 1.66;
+    float r = length(vec2(arc * d / 3.7, d - 3.7)), chop = sNoise(vSpot.xz * 5.0 + t * 0.9) + sNoise(vSpot.zx * 9.0 - t * 1.3) - 1.0;
+    float w = 0.7 * sin(r * 26.0 - t * 9.0) * exp(-r * 2.6) + 0.9 * chop + 0.5 * (sNoise(vSpot.xz * 1.3 - t * 0.3) - 0.5);
+    float foam = smoothstep(0.42, 0.08, r + 0.35 * (sNoise(vSpot.xz * 14.0 + t * 3.0) - 0.5));
+    vec3 sky = pow(uHorizon, vec3(2.2)) * (1.0 - 0.8 * uNight);
+    return mix(mix(c * (0.75 + 0.2 * w), sky, clamp(0.04 + 0.6 * glance + 0.13 * w, 0.0, 0.8)), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.55 * foam);
   }
   if (k == 13) return mix(pow(uHorizon, vec3(2.2)) * 0.45, c, 0.2 + 0.8 * (1.0 - facing)); // clear water, bright at the rim of the jet
   if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16)) return c;
@@ -328,6 +352,7 @@ float room(vec3 v, vec3 n) {
 vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   int k = int(vKind + 0.5);
   if (k == 0) return vec3(0.0);
+  if (k == 20) return c * vec3(0.5, 0.32, 0.17) * vWall;
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
   if (k == 15) return vec3(1.0, 0.56, 0.22) * room(v, n);
