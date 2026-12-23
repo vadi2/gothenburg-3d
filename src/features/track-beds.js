@@ -10,8 +10,8 @@ const TOP = 0.19;       // m above the ground; the rails (roads.js, terrain-drap
 const SHOULDER = 0.35;  // m of sloping edge
 const BEND = 0.03;      // m the ground may bend away before a bed needs another cross-section
 const TILE = 200, REACH = 700;
-const NONE = -1, BALLAST = 0, GRASS = 1, SETTS = 2;
-const ON_DECK = 0.07, KERB = 0.3; // m of ballast on a railway bridge, below the top of its rails; m of its edge that stays bare
+const NONE = -1, BALLAST = 0, GRASS = 1, SETTS = 2, ASPHALT = 3, STEEL = 5; // up to 4: asphalt that turns red-brown at stops
+const ON_DECK = 0.07, KERB = 0.3, IN_ASPHALT = 0.085, HEAD = 0.14; // m of ballast on a railway bridge, below the top of its rails; m of its edge that stays bare; tram decks: their asphalt and the shining top of the rails (bridges.js lays them at 0.13)
 const LAWN = new Set(['grass', 'park', 'garden', 'recreation_ground', 'village_green', 'meadow', 'green', 'flowerbed']);
 const SQUARE = new Set(['pedestrian', 'plaza']);
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
@@ -22,7 +22,7 @@ export default {
   order: 45,
   init(ctx) {
     let work = null, done = false;
-    const photo = ctx.materials.use(['gravel', 'setts']);
+    const photo = ctx.materials.use(['gravel', 'setts', 'asphalt-worn']);
     ctx.onUpdate(() => {
       if (done) return;
       try {
@@ -81,7 +81,7 @@ function* build(ctx, photo) {
     return kind;
   };
 
-  const tiles = new Map(), metres = [0, 0, 0], laid = new Strips();
+  const tiles = new Map(), metres = [0, 0, 0, 0], laid = new Strips();
   let track = 0;
   for (const s of segments) {
     if (s.t !== 'rail' || s.tu) continue;
@@ -90,7 +90,7 @@ function* build(ctx, photo) {
     const lift = TOP - (track++ % 4) * 0.006; // neighbours overlap at switches
     for (const line of deck ? ctx.bridges.onGround(s) : [flatToXZArray(s.p)]) yield* lay(s, line, lift);
   }
-  // Railway bridges carry their ballast with them, from edge to edge. Trams run on the bare deck.
+  // Railway bridges carry their ballast with them, from edge to edge.
   for (const pts of ctx.bridges?.railways ?? []) {
     const lift = ON_DECK - (track++ % 4) * 0.006;
     for (let i = 0; i < pts.length - 1; i++) {
@@ -98,6 +98,20 @@ function* build(ctx, photo) {
       if (!q) continue; // on the ground
       deckQuad(tiles, pts[i], pts[i + 1], q.l - (q.gapL === null ? KERB : 0), -q.r + (q.gapR === null ? KERB : 0), lift);
       metres[BALLAST] += pts[i + 1].s - pts[i].s;
+    }
+    yield;
+  }
+  // On a tram viaduct the rails are cut into worn asphalt, red-brown at the stops (docs/reference/trams-and-tracks.md, Marklandsgatan).
+  for (const { cls, land, pts } of ctx.bridges?.list ?? []) {
+    if (cls !== 'tram' || !land) continue;
+    const lift = IN_ASPHALT - (track++ % 4) * 0.006;
+    const red = pts.map((q) => ASPHALT + (places.at(q.x, q.z).some((s) => s.kind === SETTS && (s.x - q.x) ** 2 + (s.z - q.z) ** 2 < s.r ** 2) ? 1 : 0));
+    for (let i = 0; i < pts.length - 1; i++) {
+      const q = pts[i].piece;
+      if (!q) continue;
+      deckQuad(tiles, pts[i], pts[i + 1], q.l - (q.gapL === null ? KERB : 0), -q.r + (q.gapR === null ? KERB : 0), lift, red[i], red[i + 1]);
+      for (const o of [-0.72, 0.72]) deckQuad(tiles, pts[i], pts[i + 1], o + 0.028, o - 0.028, HEAD, STEEL, STEEL);
+      metres[ASPHALT] += pts[i + 1].s - pts[i].s;
     }
     yield;
   }
@@ -141,7 +155,7 @@ function* build(ctx, photo) {
   }
   ctx.prepare(group, true);
   ctx.scene.add(group);
-  ctx.stats.trackBeds = { ballastM: Math.round(metres[BALLAST]), grassM: Math.round(metres[GRASS]), settsM: Math.round(metres[SETTS]), triangles: tris };
+  ctx.stats.trackBeds = { ballastM: Math.round(metres[BALLAST]), grassM: Math.round(metres[GRASS]), settsM: Math.round(metres[SETTS]), deckM: Math.round(metres[ASPHALT]), triangles: tris };
   /** For wheels and feet: how far the bed at x,z lies above the ground, or 0. */
   ctx.trackBedAt = (x, z) => Math.max(0, laid.at(x, z) - H(x, z));
   ctx.mark('trackBedsBuilt');
@@ -187,13 +201,13 @@ function tileOf(tiles, { x, z }) {
   return t;
 }
 
-/** Flat ballast on the deck of a bridge, from `l` to `r` metres beside its middle. */
-function deckQuad(tiles, a, b, l, r, lift) {
+/** A flat strip on the deck of a bridge, from `l` to `r` metres beside its middle. */
+function deckQuad(tiles, a, b, l, r, lift, kindA = BALLAST, kindB = kindA) {
   const t = tileOf(tiles, a), v = t.pos.length / 3;
   for (const q of [a, b]) for (const u of [r, l]) {
     t.pos.push(q.x + q.nx * u, q.y + lift, q.z + q.nz * u);
     t.nor.push(0, 1, 0);
-    t.bed.push(u, q.s, BALLAST);
+    t.bed.push(u, q.s, q === a ? kindA : kindB);
   }
   t.idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
 }
@@ -212,7 +226,7 @@ function quad(tiles, a, b, half, lift, kind, H) {
   for (let k = 0; k < 3; k++) t.idx.push(v + k, v + k + 1, v + k + 4, v + k + 1, v + k + 5, v + k + 4);
 }
 
-/** One material for all three surfaces; the pattern fades to its average colour where it gets finer than a pixel. */
+/** One material for all these surfaces; the pattern fades to its average colour where it gets finer than a pixel. */
 function bedMaterial(THREE, photo) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
@@ -242,7 +256,8 @@ if (fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < smoothst
   beddingX = dFdx(vBed.xy) * scale; beddingY = dFdy(vBed.xy) * scale;
   if (laid > 0.0) { // a bed is too narrow for the repeat of the ballast to show, so one read is enough
     if (vBed.z < 0.5) bedding = photoFixed(0, vBed.xy * scale, beddingX, beddingY);
-    else bedding = photoPick(1, vBed.xy, beddingX, beddingY);
+    else if (vBed.z < 2.5) bedding = photoPick(1, vBed.xy, beddingX, beddingY);
+    else if (vBed.z < 4.5) bedding = photoPick(2, vBed.xy, beddingX, beddingY);
   }
   fine *= 1.0 - laid;
   if (vBed.z < 0.5) {
@@ -257,6 +272,22 @@ if (fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < smoothst
     float blade = mix(0.5, bedNoise(at * 14.0), fine);
     c = mix(vec3(0.135, 0.215, 0.07), vec3(0.27, 0.35, 0.13), blade * 0.55 + broad * 0.45);
     c = mix(c, vec3(0.19, 0.16, 0.10), rail * 0.6);
+  } else if (vBed.z > 4.5) {
+    c = vec3(0.4, 0.395, 0.385) * (0.85 + 0.3 * broad);
+  } else if (vBed.z > 2.5) {
+    // Old asphalt: pale and dark by turns, mended in rectangles with a tarred edge, cracked beside the rails, moss where nothing rolls.
+    float thin = clamp(1.3 - px / 0.12, 0.0, 1.0), n = floor(vBed.y / 11.0), k = bedHash(vec2(n, 3.0)), way = bedHash(vec2(n, 7.0));
+    c = mix(vec3(0.15, 0.147, 0.14), vec3(0.235, 0.228, 0.215), 0.65 * broad + 0.35 * bedNoise(at * 1.7));
+    c = mix(c, vec3(0.19, 0.115, 0.088) * (0.75 + 0.5 * broad), 0.85 * smoothstep(0.3, 0.7, vBed.z - 3.0));
+    vec2 q = abs(vec2(vBed.x - (way < 0.5 ? 0.0 : way < 0.75 ? 1.25 : -1.25), vBed.y - (n + 0.3 + 0.4 * way) * 11.0)) - vec2(way < 0.5 ? 0.6 : 0.42, 0.6 + 2.2 * k);
+    float inside = max(q.x, q.y), mended = step(0.45, bedHash(vec2(n, 13.0)));
+    c *= 1.0 + mended * (k < 0.6 ? -0.28 : 0.16) * (1.0 - smoothstep(-px, px, inside));
+    c *= 1.0 - 0.3 * thin * mended * (1.0 - smoothstep(0.012, 0.03 + px, abs(inside)));
+    float crack = abs(u - 0.93 - 0.05 * sin(vBed.y * 1.9 + 2.0 * sin(vBed.y * 0.7)) - 0.02 * sin(vBed.y * 9.0));
+    c *= 1.0 - 0.4 * thin * step(0.4, bedHash(vec2(floor(vBed.y / 4.0), step(0.0, vBed.x)))) * (1.0 - smoothstep(0.006, 0.018 + px, crack));
+    c = mix(c, vec3(0.13, 0.09, 0.065), rail * (0.3 + 0.25 * broad));
+    c = mix(c, vec3(0.095, 0.105, 0.055), 0.5 * smoothstep(1.2, 2.1, u + 0.9 * (bedNoise(at * 2.3) - 0.5)) * smoothstep(0.45, 0.7, bedNoise(at * 0.6)));
+    c *= mix(vec3(1.0), bedding.tint, laid);
   } else {
     vec2 q = vec2(vBed.x / 0.14, vBed.y / 0.2); q.y += 0.5 * mod(floor(q.x), 2.0);
     vec2 e = abs(fract(q) - 0.5);
