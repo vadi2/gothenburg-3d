@@ -6,6 +6,7 @@ import { distSqToSegment, flatToXZArray, hash01, ringBounds } from '../core/geo.
 import { Grid } from '../core/spatial.js';
 import { mergeGeos } from './furniture.js';
 import { closeUps } from '../bike/share-close-ups.js';
+import { surface } from '../bike/ground.js';
 import { outdoors } from '../bike/materials.js';
 import { slabGeometry, slabMaterial } from './bike-share-slab.js';
 
@@ -21,6 +22,7 @@ const PATHS = new Set(['footway', 'path', 'steps', 'bridleway', 'track']);
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
 const PAVEMENT = 2.1; // width, with its kerb
 const SLAB_KERBED = 0.27, SLAB_FLAT = 0.16, SLAB_DEPTH = 2; // deep: the drawn terrain can lie >1 m below heightAt
+const CLEAR = 0.07;                           // how far a slab stands above the highest ground under it, once that is known
 const NO_BIKE = new Set(['motorway', 'trunk', 'steps']);
 const ZEBRA = 1.9;                            // half a crossing's width, plus a little
 const TREE_FREE = 7;                          // trees.js plants nothing within 9 m of a data point
@@ -53,7 +55,8 @@ export default {
     sign.material = outdoors(docks.material, 0.12); // street dirt and rain; one material, so one shader to compile
     docks.name = 'bike-share-docks'; sign.name = 'bike-share-signs'; bikes.name = 'bike-share-bikes'; slabs.name = 'bike-share-slabs'; symbols.name = 'bike-share-symbols';
 
-    bikes.instanceMatrix.setUsage(THREE.DynamicDrawUsage); // those near the camera are swapped for a detailed model
+    // Bikes near the camera are swapped for a detailed model, and stations settle on the ground (below).
+    for (const m of [bikes, docks, symbols]) m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
     // Soft shade on the slab, for sky-contact.js: w, l = half sizes.
     const shadeAt = (w, l, dark) => ({ x: d.position.x, z: d.position.z, top: d.position.y - 0.03, w, l, turn: d.rotation.y, dark });
@@ -95,17 +98,53 @@ export default {
       d.updateMatrix();
       slabs.setMatrixAt(i, d.matrix);
       d.rotation.order = 'XYZ';
-      stations.push({ id: i, x: s.x, z: s.z, heading: s.heading, facing: s.facing, docks: DOCKS, halfLen: HALF_LEN, halfDepth: HALF_DEPTH, street: s.street, moved: Math.hypot(s.x - ox, s.z - oz), shade });
+      stations.push({ id: i, x: s.x, z: s.z, heading: s.heading, facing: s.facing, docks: DOCKS, halfLen: HALF_LEN, halfDepth: HALF_DEPTH, street: s.street, moved: Math.hypot(s.x - ox, s.z - oz), shade, base, slope, tilt });
     }
     slabs.receiveShadow = true;
     bikes.count = parked;
     ctx.scene.add(slabs, docks, sign, symbols, bikes);
     ctx.bikeShare = { stations, halfLen: HALF_LEN, halfDepth: HALF_DEPTH, meshes: { slabs, docks, sign, symbols, bikes } };
-    closeUps(ctx, { stations, bikesOf, docksPer: DOCKS, bikes, docks, sign });
+    const moved = closeUps(ctx, { stations, bikesOf, docksPer: DOCKS, bikes, docks, sign });
+    settle(ctx, stations, (i, up) => {
+      for (const [m, from, end] of [[slabs, i, i + 1], [docks, i * DOCKS, (i + 1) * DOCKS], [sign, i, i + 1], [symbols, 2 * i, 2 * i + 2], [bikes, ...bikesOf[i]]]) {
+        for (let k = from; k < end; k++) m.instanceMatrix.array[16 * k + 13] += up;
+        m.instanceMatrix.needsUpdate = true;
+      }
+      for (const s of stations[i].shade) s.top += up;
+      moved(i, up);
+    });
     ctx.stats.bikeShareStations = n;
     ctx.stats.bikeShareUnplaced = unplaced;
   },
 };
+
+/**
+ * While loading, nobody knows yet where street-details.js will lay a pavement: a station expects one beside every street that
+ * could have it. Around the camera the pavements exist, and the station goes down (or up) to just above what is drawn.
+ */
+function settle(ctx, stations, move) {
+  const near = 60, every = 0.2; // m: as far as ctx.floor surely knows the slabs; s
+  let wait = 0, turn = 0;
+  ctx.onUpdate((dt) => {
+    if (!ctx.floor || !ctx.lawnAt || (wait -= dt) > 0) return;
+    wait = every;
+    const { x, z } = ctx.camera.position;
+    for (let n = 0; n < stations.length; n++) { // the next one close by
+      const i = turn = (turn + 1) % stations.length, s = stations[i];
+      if (Math.hypot(s.x - x, s.z - z) > near) continue;
+      if (ctx.floor.slab(s.x, s.z) === null) return; // not laid yet
+      const ux = Math.sin(s.heading), uz = Math.cos(s.heading), vx = Math.sin(s.facing), vz = Math.cos(s.facing);
+      let base = -Infinity;
+      for (let a = -5; a <= 5; a++) for (const o of [-1, 0, 0.6, 1]) {
+        const along = (a / 5) * HALF_LEN, out = o * HALF_DEPTH, px = s.x + ux * along + vx * out, pz = s.z + uz * along + vz * out, h = ctx.heightAt(px, pz);
+        base = Math.max(base, h + surface(ctx, px, h, pz) - s.slope * along - s.tilt * out);
+      }
+      base += CLEAR;
+      if (Math.abs(base - s.base) > 0.01) { move(i, base - s.base); s.base = base; }
+      return;
+    }
+  });
+}
 
 /** Returns place(x, z) => {ok, x, z, heading (along kerb), facing (to street), street: {x, z}}. */
 function createPlacer(ctx, points, segments) {
