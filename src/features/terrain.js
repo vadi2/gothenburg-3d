@@ -117,7 +117,7 @@ function mapWoods(ctx) {
       const canvas = document.createElement('canvas');
       canvas.width = Math.ceil((x1 - x0) / WOODS_CELL);
       canvas.height = Math.ceil((z1 - z0) / WOODS_CELL);
-      const g = canvas.getContext('2d');
+      const g = canvas.getContext('2d', { willReadFrequently: true });
       g.fillRect(0, 0, canvas.width, canvas.height);
       g.setTransform(canvas.width / (x1 - x0), 0, 0, canvas.height / (z1 - z0), -x0 * canvas.width / (x1 - x0), -z0 * canvas.height / (z1 - z0));
       const fill = (rings) => {
@@ -133,6 +133,12 @@ function mapWoods(ctx) {
       t.minFilter = THREE.LinearFilter;
       uniforms.woodsArea.value.set(x0, z0, 1 / (x1 - x0), 1 / (z1 - z0));
       uniforms.woodsMap.value = t;
+      const { width: w, height: h } = canvas, { data } = g.getImageData(0, 0, w, h);
+      /** 0 = open ground, 1 = inside a wood. Missing until the map of trees has arrived. */
+      ctx.terrain.woodAt = (x, z) => {
+        const c = Math.floor((x - x0) / (x1 - x0) * w), r = Math.floor((z - z0) / (z1 - z0) * h);
+        return c < 0 || r < 0 || c >= w || r >= h ? 0 : data[(r * w + c) * 4] / 255;
+      };
     });
   });
 }
@@ -307,7 +313,8 @@ float leaf(vec2 at, out float tone) {
   vec2 d = fract(at) - 0.28 - 0.44 * way.yx;
   way = normalize(way - 0.5);
   float across = dot(d, vec2(-way.y, way.x));
-  return 1.0 - smoothstep(0.75, 1.0, abs(dot(d, way)) / 0.5 + across * across / 0.07);
+  // Of all sizes, and in places none.
+  return (1.0 - smoothstep(0.75, 1.0, (abs(dot(d, way)) / 0.5 + across * across / 0.07) / (0.35 + 0.9 * tone))) * step(0.22, tone);
 }
 vec3 forestFloor(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
   vec3 shade = vec3(0.083, 0.125, 0.041) * (1.0 + near.r * 1.7);
@@ -319,10 +326,10 @@ vec3 forestFloor(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
     float tone, there = (1.0 - smoothstep(0.012, 0.035, pixel)) * 0.85, on;
 #ifdef FINE_ROCK
     on = leaf(vec2(p.x * 6.0 - p.y * 8.0, p.x * 8.0 + p.y * 6.0) + 3.3, tone);
-    c = mix(c, mix(vec3(0.12, 0.085, 0.045), vec3(0.24, 0.18, 0.095), tone), on * there);
+    c = mix(c, mix(vec3(0.075, 0.052, 0.03), vec3(0.21, 0.155, 0.085), fract(tone * 7.3)), on * there);
 #endif
     on = leaf(p * 13.0, tone);
-    c = mix(c, mix(vec3(0.12, 0.085, 0.045), vec3(0.24, 0.18, 0.095), tone), on * there);
+    c = mix(c, mix(vec3(0.075, 0.052, 0.03), vec3(0.21, 0.155, 0.085), fract(tone * 7.3)), on * there);
   }
   c *= 1.0 - 0.5 * clamp(near.b * 1.6, 0.0, 1.0); // twigs and roots
   c = mix(c, vec3(0.1, 0.124, 0.04) * (1.0 + near.r * 1.3), moss * 0.85);
