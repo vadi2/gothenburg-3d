@@ -6,6 +6,8 @@ import { classify } from '../buildings/classify.js';
 import { LAMELLA, MODERN } from '../buildings/styles.js';
 import { orient, signedArea } from '../buildings/shapes.js';
 import { indexGreen } from '../features/terrain-tree-beds.js';
+import { placePlots } from './plots.js';
+import { placeGardens } from './gardens.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
 const HOMES = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
@@ -23,7 +25,7 @@ const LONGEST = 12;       // m, of one row: the ground bends
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 /**
- * Generator: pauses often. Returns rows { x, z, rot, len, kind: 'hedge' | 'shrubs', luck, h } with their middle in x, z and
+ * Generator: pauses often. Returns rows { x, z, rot, len, kind: 'hedge' | 'shrubs' | 'fence' | 'wall', luck, h } with their middle in x, z and
  * their length along (sin rot, cos rot), and how many there are of each sort.
  */
 export function* placeRows(ctx) {
@@ -31,7 +33,7 @@ export function* placeRows(ctx) {
   for (const layer of ['landuse', 'roads']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
-  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bed: 0 };
+  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bed: 0, plot: 0, border: 0, villa: 0 };
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) {
     if (Math.hypot(e[i], e[i + 1]) > TOWN - 100) doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
@@ -49,8 +51,8 @@ export function* placeRows(ctx) {
   const wide = (s) => s.width > 6 || KERBED.has(s.cls);
   const post = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0.01) || ctx.postAt?.(x, z, r, -1, -0.01);
   /** Lawn or garden, away from everything that is walked, ridden or stood on. room: m from the edge of a path. */
-  const free = (x, z, room = ROOM, byWall = 0) => {
-    if (ctx.blockedAt(x, z) || !(onGreen(x, z) || terrain.pavedAt(x, z) < 0.45) || terrain.rockAt?.(x, z) || terrain.woodAt?.(x, z) > 0.4) return false;
+  const free = (x, z, room = ROOM, byWall = 0, stone = false) => {
+    if (ctx.blockedAt(x, z) || !(stone || onGreen(x, z) || terrain.pavedAt(x, z) < 0.45) || terrain.rockAt?.(x, z) || terrain.woodAt?.(x, z) > 0.4) return false;
     const road = ctx.nearestRoad(x, z, 3 + room), big = ctx.nearestRoad(x, z, 18, wide);
     if (road && road.dist < (road.seg.width || 2) / 2 + room - 0.05) return false;
     if (big && big.dist < big.seg.width / 2 + Math.max(room, 0.6) + (KERBED.has(big.seg.cls) ? PAVED + byWall : 0.4)) return false;
@@ -81,13 +83,20 @@ export function* placeRows(ctx) {
     }
   };
 
+  const others = (x, z) => OTHERS.some(([a, c, d, f]) => x > a && x < d && z > c && z < f);
+  const plots = yield* placePlots(ctx, data.roads.segments, { crowded, add, skip: others, far: TOWN, paved: (x, z) => !onGreen(x, z) && terrain.pavedAt(x, z) > 0.6, free: (x, z) => free(x, z, 0.6, 0, true) });
+  const gardens = yield* placeGardens(ctx, plots, {
+    along, add, crowded, free, lawn: (x, z) => onGreen(x, z) || terrain.pavedAt(x, z) < 0.45,
+    occupy: (x, z) => taken.insert([x, z], x, z, x, z),
+  });
+
   // Along the walls.
   n = 0;
   for (const b of ctx.buildings.data) {
     if (!(++n % 400)) yield;
     if (b.open || b.mh || !(b.look || HOMES.has(b.c))) continue;
     const x0 = b.r[0][0] / 10, z0 = -b.r[0][1] / 10, far = Math.hypot(x0, z0);
-    if (far < TOWN || OTHERS.some(([a, c, d, f]) => x0 > a && x0 < d && z0 > c && z0 < f)) continue;
+    if (far < TOWN || others(x0, z0)) continue;
     const ring = orient(b.r[0], true), area = signedArea(ring), style = classify(b, b.h / 10, area, far);
     if (area < 120 || (style !== LAMELLA && style !== MODERN)) continue;
     const box = [Infinity, Infinity, -Infinity, -Infinity], house = { box, ring };
@@ -152,5 +161,5 @@ export function* placeRows(ctx) {
       yield;
     }
   }
-  return { rows, count };
+  return { rows, count, gardens };
 }

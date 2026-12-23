@@ -74,5 +74,4 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
   streets without a pavement: check which ones are really wrong.
 
 **T24 (highways and railways)**
-- (-2472,-323), (2262,2485): bridges with only 2 to 3 m of room over a street (`low bridge over a street`).
-- (121,-616): Gullbergs Strandgata ends in nothing.
+- (-2472,-323): a bridge with only 2.6 m of room over a street (`low bridge over a street`).

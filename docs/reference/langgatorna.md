@@ -36,4 +36,4 @@ Newer than the photos: Första Långgatan has been rebuilt since 2025, Draken st
 
 **Order by effect:** Första Långgatan's offices (seen from every tram); the police house and the fire station; red roofs in this quarter; bare fire walls; the corner turrets on Linnégatan; the board fence.
 
-Compared in Standard from -858,857; -1085,894; -905,937; -1008,955; -1185,988; -1000,1027; -1240,843; -1085,808; -1150,1050; -1065,806; -1024,975 and from -1040,1230 at 170 m up. Cinematic is not compared yet.
+Compared in Standard from -858,857; -1085,894; -905,937; -1008,955; -1185,988; -1000,1027; -1240,843; -1085,808; -1150,1050; -1065,806; -1024,975 and from -1040,1230 at 170 m up. In Cinematic only from -858,857 (Andra Långgatan from Järntorget): the same cream corner houses over red brick, with better light and asphalt.
