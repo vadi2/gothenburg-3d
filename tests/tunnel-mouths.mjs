@@ -39,6 +39,17 @@ let lip = 0;
 for (const { s, pts, tube } of T.runs) if (!tube) for (const [i, q] of [[0, pts[0]], [s.p.length - 2, pts.at(-1)]]) if (ends.get(`${s.p[i]},${s.p[i + 1]}`).length === 1) lip = Math.max(lip, q.depth);
 check('every ramp comes up to the ground', lip < 0.1, `${lip.toFixed(2)} m`);
 
+// Where the lanes of two sunk roads run together, or run on to a street on the ground, no wall may stand between them.
+const walls = [];
+for (const { s, pts, hw, tube, rail } of T.runs) if (!tube && !rail) for (const p of pts) {
+  if (p.d < 1) continue;
+  const q = T.at(p.x, p.z, false, T.runs.find((r) => r.pts === pts), hw - 1.8);
+  const past = q && [q.run.pts[0], q.run.pts.at(-1)].some((e) => Math.hypot(e.x - q.x, e.z - q.z) < 0.01); // that one has ended before here
+  if (q && !past && !q.run.rail && q.d > 1 && Math.abs(q.y - q.base + p.depth) > 0.3) walls.push(`${Math.round(p.x)},${Math.round(p.z)}`);
+  if (p.depth > 0.3 && T.level(p.x, p.z, hw - 1.8)) walls.push(`${Math.round(p.x)},${Math.round(p.z)} ${s.n ?? ''}`);
+}
+check('roads that run together are equally deep', walls.length === 0, `${walls.length} places ${walls.slice(0, 5).join(' ')}`);
+
 // No track that stays on the ground runs across the open cutting of another one.
 let hanging = 0;
 for (const s of railways()) if (!s.sunk && !s.tu && !s.br) for (let i = 0; i + 3 < s.p.length; i += 2) {

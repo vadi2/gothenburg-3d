@@ -388,6 +388,12 @@ void pplPose(inout vec3 p, inout vec3 n) {
     if (aAnim.z > 0.5 && aAnim.z < 1.5 && right) { up = 0.35; elbow = 1.75; }
     if (umbrella && !right) { up = 0.1; elbow = 2.1; }
     if (aAnim.z < -0.5 && !right) { up = -4.0 * (aAnim.z + 1.0); elbow = 3.1 - up; } // pose -1 - up / 4: holding a rail overhead (trams.js)
+    if (aAnim.z > 2.6 && aAnim.z < 2.8) { // pushing a pram: the hand goes to the handle, wherever it is (people/pram.js)
+      vec2 to = vec2(0.29, 0.345 - 4.0 * (aAnim.z - 2.7));
+      float l = min(length(to), 0.545);
+      elbow = acos(clamp((l * l - 0.1517) / 0.1508, -1.0, 1.0)); // upper arm 0.26, forearm to the palm 0.29
+      up = atan(to.x, to.y) - asin(clamp(0.29 * sin(elbow) / l, -1.0, 1.0));
+    }
     if (sit > 0.0) { // hands in the lap, leaning back on them, or arms around the knees; now and then a gesture
       float w = right ? smoothstep(0.55, 0.9, sin(idle * 0.5)) * (0.7 + 0.3 * sin(idle * 2.3)) : 0.0;
       up = mix(up, mix(bench ? 0.3 : lounge ? -0.62 : 0.75, 0.5, w), sit); elbow = mix(elbow, mix(bench ? 0.95 : lounge ? 0.05 : 0.45, 1.3, w), sit);
@@ -412,6 +418,11 @@ void pplPose(inout vec3 p, inout vec3 n) {
         float beat = sin(idle * 3.1 + bone * 0.6) * sin(idle * 0.9), sweep = sin(idle * 1.3 + bone * 1.9);
         up = mix(up, 0.02 + 0.09 * sweep + 0.05 * beat, says); elbow = mix(elbow, 1.15 + 0.7 * fract(aAnim.w * 2.9 + bone * 0.31) + 0.3 * sweep + 0.18 * beat, says); fold = mix(fold, 0.72 - 0.4 * sweep, says);
       }
+    }
+    if (aAnim.z > 2.6 && aAnim.z < 2.8) { // palms down, a little closer together
+      float cx = sign(p.x) * 0.2;
+      p.x -= cx; pplYaw(p, n, -sign(cx) * 1.25 * (1.0 - smoothstep(0.88, 1.12, p.y))); p.x += cx;
+      fold = 0.12;
     }
     pplTurn(p, n, 1.15, elbow * lower);
     if (fold > 0.0) { // forearm turned in, about the upper arm
