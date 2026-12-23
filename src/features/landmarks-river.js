@@ -366,7 +366,7 @@ function surfaceMaterial(ctx) {
               diffuseColor.rgb *= mix(vec3(1.0), mix(burnt, vec3(0.86, 0.90, 0.98), joint * 0.8), (1.0 - smoothstep(0.02, 0.06, coarse)) * (1.0 - photoOn));
             }
             if (photoOn > 0.0 && coarse < 0.5) {
-              skin = sort == 5 ? photoFixed(sort, at, ax, ay) : photoPick(sort, at, ax, ay); // among boards nobody sees the repeat
+              if (sort == 5) skin = photoFixed(sort, at, ax, ay); else skin = photoPick(sort, at, ax, ay); // among boards nobody sees the repeat
               diffuseColor.rgb *= mix(vec3(1.0), skin.tint, photoOn);
               rough = clamp(rough * mix(1.0, skin.roughness * 1.18, photoOn), 0.08, 1.0);
             }
