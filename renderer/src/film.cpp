@@ -41,5 +41,5 @@ float meter(const float* p, size_t n) {
   // The mean of the logarithms without the darkest tenth and the brightest twentieth, put a little under middle grey.
   std::vector<float> l; for (size_t i = 0; i < n; i += 7) { float y = 0.2126f * p[i * 4] + 0.7152f * p[i * 4 + 1] + 0.0722f * p[i * 4 + 2]; l.push_back(std::log(std::max(y, 1e-5f))); }
   std::sort(l.begin(), l.end()); double s = 0; size_t a = l.size() / 10, b = l.size() * 19 / 20; for (size_t i = a; i < b; i++) s += l[i];
-  return 0.15f / float(std::exp(s / double(std::max<size_t>(1, b - a))));
+  return 0.32f / float(std::exp(s / double(std::max<size_t>(1, b - a))));
 }

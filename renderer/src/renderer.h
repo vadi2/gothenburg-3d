@@ -7,7 +7,7 @@
 struct Globals {                       // as in shaders/scene.wgsl
   float eye[3]; uint32_t frame; float right[3], tanX, up[3], tanY, fwd[3], focus, sun[3], sunCos, sunRad[3], wet;
   uint32_t res[2], spp, bounces; float lens[4], fog[4], envRot[2], envScale, night; uint32_t tile[4];
-  float time, clampAt; uint32_t lights; float lightScale;
+  float time, clampAt; uint32_t lights; float lightScale; float jitter[2]; uint32_t live, first;
 };
 struct Camera {
   float eye[3] = {0, 2, 0}, at[3] = {0, 2, -1}, roll = 0;
@@ -29,7 +29,7 @@ struct Renderer {
   Gpu& g; Bvh bvh;
   uint32_t w = 0, h = 0, frame = 0;
   Look look; Camera cam; float time = 0, distortion = 0.035f; uint32_t bounces = 5; float clampAt = 40;
-  WGPUBuffer film = nullptr;
+  WGPUBuffer film = nullptr; bool live = false; uint32_t count = 0;   // film: 64 bytes per pixel, see Pixel in shaders/pathtrace.wgsl
   explicit Renderer(Gpu& gpu) : g(gpu) {}
   void setScene(const Scene& s, int threads);
   void setTextures(const std::vector<TextureSet>& sets);
@@ -38,11 +38,13 @@ struct Renderer {
   void reset() { frame = 0; }
   // Adds samples to a rectangle of the film. The caller moves `frame` on when the whole picture is done.
   void trace(uint32_t x, uint32_t y, uint32_t tw, uint32_t th, uint32_t spp);
+  struct Ray { float o[3], tmax, d[3], any; };             // see shaders/probe.wgsl
+  WGPUBuffer probe(const std::vector<Ray>& rays);           // shoots single rays; the answers replace them in the buffer
   Globals globals() const;
 private:
   WGPUBuffer uGlobals = nullptr, bNodes = nullptr, bTris = nullptr, bAttrs = nullptr, bInst = nullptr, bMat = nullptr, bLights = nullptr, bAlias = nullptr;
   WGPUTexture tEnv = nullptr, tColor = nullptr, tDetail = nullptr; WGPUSampler samp = nullptr;
-  WGPUComputePipeline pt = nullptr; WGPUBindGroup g0 = nullptr, g1 = nullptr;
+  WGPUComputePipeline pt = nullptr, pr = nullptr; WGPUBindGroup g0 = nullptr, g1 = nullptr;
   uint32_t nLights = 0;
   void bind();
 };

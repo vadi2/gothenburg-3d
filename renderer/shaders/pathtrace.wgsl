@@ -3,7 +3,7 @@
 #include trace.wgsl
 #include material.wgsl
 
-struct Pixel { sum: vec4f, albedo: vec4f, normal: vec4f };    // sums over samples; w: count, metres to the first surface, rays
+struct Pixel { sum: vec4f, albedo: vec4f, normal: vec4f, direct: vec4f };    // sums over samples; w: count, metres to the first surface, rays
 @group(1) @binding(0) var<storage, read_write> film: array<Pixel>;
 
 // ---- random numbers: Sobol points, shuffled and scrambled per pixel and dimension (after Burley, 2020)
@@ -190,9 +190,9 @@ fn window(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> ve
   return c2 * 0.85;
 }
 
-struct Path { L: vec3f, albedo: vec3f, normal: vec3f, dist: f32 };
+struct Path { L: vec3f, albedo: vec3f, normal: vec3f, dist: f32, direct: vec3f }; // direct: haze, sky and lamps seen without any bounce
 fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
-  var out = Path(vec3f(0.0), vec3f(1.0), vec3f(0.0), 0.0);
+  var out = Path(vec3f(0.0), vec3f(1.0), vec3f(0.0), 0.0, vec3f(0.0));
   var o = o0; var d = d0; var T = vec3f(1.0); var lastPdf = -1.0;  // -1: seen directly or in a mirror
   var cone = 0.0; var gap = spread; var mirror = true;             // mirror: nothing rough on the way yet
   var bounce = 0u;
@@ -217,6 +217,7 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
       }
       T *= tr;
     }
+    if (step == 0u) { out.direct = out.L; }
     if (miss) {
       var e = sky(d, select(1.5, 0.0, mirror));
       if (lastPdf > 0.0) { let p = envPdf(d); e *= lastPdf * lastPdf / (lastPdf * lastPdf + p * p); }
@@ -225,17 +226,18 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
         e += G.sunRad * ww;
       }
       out.L += min(T * e, vec3f(select(G.clampAt, 1e9, mirror)));
-      if (step == 0u) { out.albedo = vec3f(1.0); out.normal = vec3f(0.0); out.dist = 9000.0; }
+      if (step == 0u) { out.albedo = vec3f(1.0); out.normal = vec3f(0.0); out.dist = 9000.0; out.direct = out.L; }
       break;
     }
     cone += gap * h.t; coneWidth = cone;
     var s = surface(h, o, d);
-    if (step == 0u) { out.albedo = s.albedo; out.normal = s.n; out.dist = h.t; }
+    if (step == 0u) { // mirrors are marked by a short normal: the live filter treats them with more care
+      out.albedo = s.albedo; out.normal = s.n; out.dist = h.t; if (s.kind == M_WATER) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; } else if (s.coat > 0.4 || s.rough < 0.12) { out.normal = s.n * 0.5; } }
     let v = -d;
-    if (s.kind == M_EMIT) { out.L += min(T * s.emit * G.lightScale, vec3f(select(G.clampAt, 1e9, mirror))); break; }
+    if (s.kind == M_EMIT) { out.L += min(T * s.emit * G.lightScale, vec3f(select(G.clampAt, 1e9, mirror))); if (step == 0u) { out.direct = out.L; } break; }
     if (s.kind == M_WINDOW) {
       var F = 0.0; let inside = window(&s, h, d, &F);
-      if (step == 0u) { out.albedo = vec3f(0.3); out.normal = s.n; }
+      if (step == 0u) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; }
       out.L += T * (1.0 - F) * inside;
       T *= F * vec3f(0.97, 1.0, 0.98); d = reflect(d, s.n); if (dot(d, s.ng) < 0.0) { d = reflect(d, s.ng); }
       o = offset(s, d); if (lastPdf > 0.0) { lastPdf = -2.0; }
@@ -271,11 +273,12 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   let at = px.y * G.res.x + px.x;
   pixelSeed = hash2(px.x, px.y);
   var sum = film[at];
-  if (G.frame == 0u) { sum = Pixel(vec4f(0.0), vec4f(0.0), vec4f(0.0)); }
+  if (G.frame == 0u) { sum = Pixel(vec4f(0.0), vec4f(0.0), vec4f(0.0), vec4f(0.0)); }
   for (var k = 0u; k < G.spp; k++) {
-    sampleIndex = G.frame * G.spp + k; dim = 0u;
+    sampleIndex = G.first * G.spp + k; dim = 0u;
     // A slightly soft pixel, like film rather than like a grid.
-    let j = rand2(); let g = 0.47 * sqrt(-2.0 * log(1.0 - j.x * 0.98)) * vec2f(cos(2.0 * PI * j.y), sin(2.0 * PI * j.y));
+    let j = rand2(); var g = 0.47 * sqrt(-2.0 * log(1.0 - j.x * 0.98)) * vec2f(cos(2.0 * PI * j.y), sin(2.0 * PI * j.y));
+    if (G.live != 0u) { g = G.jitter; }
     var q = (vec2f(px) + 0.5 + g) / vec2f(G.res) * 2.0 - 1.0; q.y = -q.y;
     // Barrel distortion of an anamorphic lens: mostly along the width.
     let r2 = q.x * q.x + 0.18 * q.y * q.y; let bent = q * vec2f(1.0 + G.lens.z * r2, 1.0 + G.lens.z * 0.45 * r2);
@@ -291,7 +294,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
     let target_ = G.eye + dir * G.focus; let from_ = G.eye + G.right * lens.x + G.up * lens.y;
     let p = path(from_, normalize(target_ - from_), 2.0 * G.tanY / f32(G.res.y));
     if (all(p.L >= vec3f(0.0)) && all(p.L < vec3f(1e9))) {
-      sum.sum += vec4f(p.L, 1.0); sum.albedo += vec4f(p.albedo, 0.0); sum.normal += vec4f(p.normal, 0.0); sum.albedo.w = p.dist;
+      sum.sum += vec4f(p.L, 1.0); sum.albedo += vec4f(p.albedo, 0.0); sum.normal += vec4f(p.normal, 0.0); sum.albedo.w = p.dist; sum.direct += vec4f(p.direct, 0.0);
     }
   }
   sum.normal.w += f32(raysCast);

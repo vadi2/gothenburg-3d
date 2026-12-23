@@ -13,7 +13,7 @@ add_custom_command(OUTPUT ${EMBED} COMMAND ${CMAKE_COMMAND} -DOUT=${EMBED} -DDIR
 
 find_package(ZLIB REQUIRED)
 find_package(Threads REQUIRED)
-add_library(core STATIC src/gpu.cpp src/scene.cpp src/bvh.cpp src/renderer.cpp src/film.cpp src/image.cpp ${EMBED})
+add_library(core STATIC src/gpu.cpp src/scene.cpp src/bvh.cpp src/renderer.cpp src/film.cpp src/live.cpp src/options.cpp src/image.cpp ${EMBED})
 target_include_directories(core PUBLIC src ${WGPU_DIR}/include)
 target_compile_options(core PUBLIC -Wall -Wextra -Wno-missing-field-initializers -Wno-parentheses -march=x86-64-v3)
 target_link_libraries(core PUBLIC ${WGPU_DIR}/lib/libwgpu_native.a ZLIB::ZLIB Threads::Threads dl m)
@@ -26,6 +26,9 @@ if(OpenImageDenoise_FOUND)
 else()
   message(STATUS "Open Image Denoise not found: stills keep their noise")
 endif()
+
+add_executable(gbg-test tests/test.cpp)
+target_link_libraries(gbg-test core)
 
 # Tools that prepare scenes; they need no graphics.
 find_package(nlohmann_json 3 QUIET)

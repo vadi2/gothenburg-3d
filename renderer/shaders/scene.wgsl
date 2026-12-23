@@ -17,6 +17,7 @@ struct Globals {
   envRot: vec2f, envScale: f32, night: f32,
   tile: vec4u,                      // first pixel, size
   time: f32, clampAt: f32, lights: u32, lightScale: f32,
+  jitter: vec2f, live: u32, first: u32, // live: every pixel of a frame is shifted alike; first: number of this frame's first sample
 };
 struct Tri { v0: array<f32, 3>, e1: array<f32, 3>, e2: array<f32, 3>, mat: u32 };  // 40 bytes: vec3f would make it 48
 fn v3(a: array<f32, 3>) -> vec3f { return vec3f(a[0], a[1], a[2]); }

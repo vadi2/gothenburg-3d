@@ -94,7 +94,7 @@ void Renderer::setEnv(const Env& e) {
 
 void Renderer::resize(uint32_t nw, uint32_t nh) {
   w = nw; h = nh; if (film) wgpuBufferRelease(film);
-  film = g.buffer("film", uint64_t(w) * h * 48, STORE | WGPUBufferUsage_CopySrc); g1 = nullptr; frame = 0;
+  film = g.buffer("film", uint64_t(w) * h * 64, STORE | WGPUBufferUsage_CopySrc); g1 = nullptr; frame = 0;
 }
 
 static void norm(float* v) { float l = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); for (int k = 0; k < 3; k++) v[k] /= l; }
@@ -115,6 +115,8 @@ Globals Renderer::globals() const {
   u.fog[0] = look.fog; u.fog[1] = look.fogHeight; u.fog[2] = look.fogG; u.fog[3] = look.fogBase;
   u.envRot[0] = cosf(look.envTurn); u.envRot[1] = sinf(look.envTurn); u.envScale = look.envScale; u.night = look.night;
   u.time = time; u.clampAt = clampAt; u.lights = nLights; u.lightScale = look.lightScale;
+  u.live = live; u.first = live ? count : frame;
+  auto halton = [](uint32_t i, uint32_t b) { float f = 1, r = 0; for (i++; i; i /= b) { f /= float(b); r += f * float(i % b); } return r; }; u.jitter[0] = halton(count % 64, 2) - .5f; u.jitter[1] = halton(count % 64, 3) - .5f;
   return u;
 }
 
@@ -138,4 +140,15 @@ void Renderer::trace(uint32_t x, uint32_t y, uint32_t tw, uint32_t th, uint32_t 
   wgpuComputePassEncoderEnd(p);
   WGPUCommandBuffer c = wgpuCommandEncoderFinish(e, nullptr); wgpuQueueSubmit(g.queue, 1, &c);
   wgpuCommandBufferRelease(c); wgpuComputePassEncoderRelease(p); wgpuCommandEncoderRelease(e);
+}
+
+WGPUBuffer Renderer::probe(const std::vector<Ray>& rays) {
+  bind(); if (!pr) pr = g.compute("probe", g.shader("probe", shaderSource("probe.wgsl")), "main");
+  WGPUBuffer b = g.buffer("rays", rays.size() * sizeof(Ray), STORE | WGPUBufferUsage_CopySrc, rays.data());
+  WGPUBindGroup a = bindGroup(g, wgpuComputePipelineGetBindGroupLayout(pr, 0), {{1, bNodes}, {2, bTris}, {3, bAttrs}, {4, bInst}, {5, bMat}, {9, wgpuTextureCreateView(tColor, nullptr)}, {11, samp}}), c = bindGroup(g, wgpuComputePipelineGetBindGroupLayout(pr, 1), {{0, b}});
+  WGPUCommandEncoder e = wgpuDeviceCreateCommandEncoder(g.device, nullptr); WGPUComputePassEncoder p = wgpuCommandEncoderBeginComputePass(e, nullptr);
+  wgpuComputePassEncoderSetPipeline(p, pr); wgpuComputePassEncoderSetBindGroup(p, 0, a, 0, nullptr); wgpuComputePassEncoderSetBindGroup(p, 1, c, 0, nullptr);
+  wgpuComputePassEncoderDispatchWorkgroups(p, uint32_t(rays.size() + 63) / 64, 1, 1); wgpuComputePassEncoderEnd(p);
+  WGPUCommandBuffer q = wgpuCommandEncoderFinish(e, nullptr); wgpuQueueSubmit(g.queue, 1, &q);
+  wgpuCommandBufferRelease(q); wgpuComputePassEncoderRelease(p); wgpuCommandEncoderRelease(e); wgpuBindGroupRelease(a); wgpuBindGroupRelease(c); return b;
 }

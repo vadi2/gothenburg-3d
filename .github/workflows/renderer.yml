@@ -1,0 +1,40 @@
+name: Renderer
+
+# The C++ renderer in renderer/. On its own, so that it never delays or blocks the game's checks.
+on:
+  pull_request:
+    paths: ['renderer/**', '.github/workflows/renderer.yml']
+  push:
+    branches: [main]
+    paths: ['renderer/**', '.github/workflows/renderer.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: renderer-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  WGPU_VERSION: v29.0.1.1
+
+jobs:
+  linux:
+    name: Renderer for Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install compiler and a software graphics driver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang ninja-build nlohmann-json3-dev libstb-dev zlib1g-dev mesa-vulkan-drivers
+          curl -fsSL -o wgpu.zip "https://github.com/gfx-rs/wgpu-native/releases/download/$WGPU_VERSION/wgpu-linux-x86_64-release.zip"
+          unzip -q wgpu.zip -d wgpu
+      - name: Build
+        run: |
+          cmake -S renderer -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DWGPU_DIR="$PWD/wgpu"
+          ninja -C build
+      - name: Test
+        run: build/gbg-test

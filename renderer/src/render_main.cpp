@@ -1,15 +1,19 @@
 // gbg-render: renders stills and films without a window.
-#include "film.h"
 #include "image.h"
+#include "live.h"
+#include "options.h"
 #ifdef HAVE_OIDN
 #include <OpenImageDenoise/oidn.hpp>
 #endif
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <map>
+#include <sstream>
 #include <thread>
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
@@ -29,53 +33,27 @@ static Scene testScene() {
   return s;
 }
 
-using Options = std::map<std::string, std::string>;
 static void develop(Gpu& g, const std::vector<float>& light, uint32_t w, uint32_t h, Options& o) {
-  auto num = [&](const char* k, float d) { return o.count(k) ? strtof(o[k].c_str(), nullptr) : d; };
-  Film film(g); FilmLook& l = film.look; l.exposure = o.count("exposure") ? num("exposure", 1) : meter(light.data(), size_t(w) * h) * powf(2, num("ev", 0));
-  l.bloom = num("bloom", l.bloom); l.streak = num("streak", l.streak); l.ghosts = num("ghosts", l.ghosts); l.halation = num("halation", l.halation); l.fringe = num("fringe", l.fringe); l.soft = num("soft", l.soft); l.grain = num("grain", l.grain); l.vignette = num("vignette", l.vignette); l.contrast = num("contrast", l.contrast); l.saturation = num("saturation", l.saturation); l.warmth = num("warmth", l.warmth); l.seed = num("seed", 1);
+  Film film(g); FilmLook& l = film.look; applyFilm(o, l); l.exposure = o.count("exposure") ? o.num("exposure", 1) : meter(light.data(), size_t(w) * h) * powf(2, o.num("ev", 0));
   WGPUBuffer b = g.buffer("light", light.size() * 4, WGPUBufferUsage_Storage, light.data()); film.develop(b, w, h);
   auto px = g.read(film.picture, uint64_t(w) * h * 4); std::vector<uint8_t> rgb(size_t(w) * h * 3); for (size_t i = 0; i < size_t(w) * h; i++) for (size_t c = 0; c < 3; c++) rgb[i * 3 + c] = px[i * 4 + c];
   writePng(o.count("out") ? o["out"] : "out.png", int(w), int(h), rgb.data()); printf("exposure %.3f -> %s\n", l.exposure, o["out"].c_str());
 }
 
-int main(int argc, char** argv) {
-  Options o; for (int i = 1; i < argc; i++) if (!strncmp(argv[i], "--", 2)) { bool v = i + 1 < argc && strncmp(argv[i + 1], "--", 2); o[argv[i] + 2] = v ? argv[i + 1] : "1"; if (v) i++; }
-  auto num = [&](const char* k, float d) { return o.count(k) ? strtof(o[k].c_str(), nullptr) : d; };
-  Gpu g; bool ok = false; g.init(nullptr, [&](bool r) { ok = r; }); if (!ok) return 1;
-  printf("graphics: %s\n", g.name.c_str());
-  if (o.count("redo")) { // the lens and film again, on light kept with --keep
-    FILE* q = fopen(o["redo"].c_str(), "rb"); uint32_t d[2]; if (!q || fread(d, 4, 2, q) != 2) { fprintf(stderr, "cannot read %s\n", o["redo"].c_str()); return 1; }
-    std::vector<float> light(size_t(d[0]) * d[1] * 4); if (fread(light.data(), 4, light.size(), q) != light.size()) return 1; fclose(q); develop(g, light, d[0], d[1], o); return 0; }
-  Scene s; double t = now();
-  if (o.count("scene")) { if (!s.load(o["scene"])) { fprintf(stderr, "cannot read %s\n", o["scene"].c_str()); return 1; } } else s = testScene();
-  double tLoad = now() - t; t = now();
-  Renderer r(g); int cores = std::max(1u, std::thread::hardware_concurrency());
-  r.setScene(s, cores);
-  printf("load %.2f s, build %.2f s: %zu triangles, %zu nodes, %zu instances\n", tLoad, now() - t, r.bvh.tris.size(), r.bvh.nodes.size(), r.bvh.instances.size());
-  std::vector<TextureSet> sets; if (!s.layers.empty() && !loadTextureSets(o.count("textures") ? o["textures"] : "assets/textures", s.layers, sets)) return 1;
-  r.setTextures(sets);
-  Env e; if (o.count("env")) { if (!loadEnv(o["env"], e)) return 1; e.takeSun(r.look.sunCos); }
-  else { e.w = 1024; e.h = 512; e.rgb.assign(size_t(e.w) * e.h * 3, 1); e.sunRad[0] = 60000; e.sunRad[1] = 45000; e.sunRad[2] = 30000; }
-  r.setEnv(e);
-  memcpy(r.look.sunDir, e.sunDir, 12); if (!o.count("env")) { r.look.sunDir[0] = 0.8f; r.look.sunDir[1] = 0.36f; r.look.sunDir[2] = -0.48f; }
-  r.cam.at[2] = -20; r.cam.at[1] = 1;
-  if (o.count("eye")) sscanf(o["eye"].c_str(), "%f,%f,%f", r.cam.eye, r.cam.eye + 1, r.cam.eye + 2);
-  if (o.count("at")) sscanf(o["at"].c_str(), "%f,%f,%f", r.cam.at, r.cam.at + 1, r.cam.at + 2);
-  r.cam.focal = num("focal", 40); r.cam.stop = num("stop", 2.8f); r.cam.focus = num("focus", 0); r.time = num("time", 3);
-  Look& k = r.look; k.wet = num("wet", 0); k.night = num("night", 0); k.lightScale = num("lights", 1); k.fog = num("fog", 0.00025f); k.fogHeight = num("fogheight", 0.012f); k.envScale = num("envscale", 1);
-  { // Turn the sky: the sun comes from compass bearing --sun (degrees, 0 = north), as high as in the photo.
-    float az = atan2f(k.sunDir[0], -k.sunDir[2]); k.envTurn = o.count("sun") ? az - num("sun", 0) * float(M_PI) / 180 : 0;
-    float c = cosf(k.envTurn), q = sinf(k.envTurn), x = k.sunDir[0], z = k.sunDir[2]; k.sunDir[0] = x * c + z * q; k.sunDir[2] = -x * q + z * c; for (float& v : k.sunRad) v *= k.envScale;
-    printf("sun: %.1f deg high, bearing %.0f, irradiance %.2f\n", asinf(k.sunDir[1]) * 180 / M_PI, atan2f(k.sunDir[0], -k.sunDir[2]) * 180 / M_PI, k.sunRad[1] * 2 * M_PI * (1 - k.sunCos)); }
+/// One still: light, denoiser, lens and film.
+static bool still(Gpu& g, Renderer& r, Options& o, std::string& sky, Env& e) {
+  if (sky != o.str("env") || sky.empty()) { sky = o.str("env"); e = Env{}; if (!sky.empty()) { if (!loadEnv(sky, e)) return false; e.takeSun(r.look.sunCos); } else { e.w = 1024; e.h = 512; e.rgb.assign(size_t(e.w) * e.h * 3, 1); e.sunRad[0] = 60000; e.sunRad[1] = 45000; e.sunRad[2] = 30000; e.sunDir[0] = .8f; e.sunDir[1] = .36f; e.sunDir[2] = -.48f; } r.setEnv(e); }
+  applyCamera(o, r.cam); applyLook(o, e, r.look); r.time = o.num("time", 3); r.bounces = uint32_t(o.num("bounces", 5)); r.clampAt = o.num("clamp", 40);
+  { const Look& k = r.look; printf("%s: sun %.1f deg high, bearing %.0f, irradiance %.2f\n", o.str("name", "still").c_str(), asinf(k.sunDir[1]) * 180 / M_PI, atan2f(k.sunDir[0], -k.sunDir[2]) * 180 / M_PI, k.sunRad[1] * 2 * M_PI * (1 - k.sunCos)); }
   uint32_t w = 640, h = 268; if (o.count("size")) sscanf(o["size"].c_str(), "%ux%u", &w, &h);
-  r.resize(w, h); uint32_t spp = uint32_t(num("spp", 4));
-  t = now(); r.trace(0, 0, 8, 8, 1); g.wait(); printf("shader %.1f s\n", now() - t); t = now();
-  const uint32_t tile = 128;
-  for (uint32_t k = 0; k < spp; k++) { r.frame = k; for (uint32_t y = 0; y < h; y += tile) for (uint32_t x = 0; x < w; x += tile) { r.trace(x, y, std::min(tile, w - x), std::min(tile, h - y), 1); g.wait(); } }
-  auto raw = g.read(r.film, uint64_t(w) * h * 48); const float* f = (const float*)raw.data(); double el = now() - t, rays = 0;
+  r.resize(w, h); uint32_t spp = uint32_t(o.num("spp", 4)); double t = now(); const uint32_t tile = 128;
+  if (!o.count("live")) for (uint32_t i = 0; i < spp; i++) { r.frame = i; for (uint32_t y = 0; y < h; y += tile) for (uint32_t x = 0; x < w; x += tile) { r.trace(x, y, std::min(tile, w - x), std::min(tile, h - y), 1); g.wait(); } }
+  if (o.count("live")) { // what the live mode makes of --live frames of one ray per pixel while the camera moves 0.3 m sideways per frame
+    Live live(r); int n = int(o.num("live", 8)); float step = o.num("step", 0.3f); Globals u = r.globals(); for (int i = 0; i < n; i++) { for (int c = 0; c < 3; c++) { r.cam.eye[c] += u.right[c] * step * (i ? 1.f : 0.f); r.cam.at[c] += u.right[c] * step * (i ? 1.f : 0.f); } r.time += 0.04f; live.frame(true); g.wait(); }
+    auto raw = g.read(live.light, uint64_t(w) * h * 16); std::vector<float> light(size_t(w) * h * 4); memcpy(light.data(), raw.data(), raw.size()); printf("%d live frames in %.1f s\n", n, now() - t); develop(g, light, w, h, o); return true; }
+  auto raw = g.read(r.film, uint64_t(w) * h * 64); const float* f = (const float*)raw.data(); double el = now() - t, rays = 0;
   size_t n = size_t(w) * h; std::vector<float> col(n * 3), alb(n * 3), nrm(n * 3), light(n * 4, 1.f);
-  for (size_t i = 0; i < n; i++) { rays += f[i * 12 + 11]; float q = 1 / std::max(1.f, f[i * 12 + 3]); for (int c = 0; c < 3; c++) { col[i * 3 + size_t(c)] = f[i * 12 + size_t(c)] * q; alb[i * 3 + size_t(c)] = f[i * 12 + 4 + size_t(c)] * q; nrm[i * 3 + size_t(c)] = f[i * 12 + 8 + size_t(c)] * q; } }
+  for (size_t i = 0; i < n; i++) { rays += f[i * 16 + 11]; float q = 1 / std::max(1.f, f[i * 16 + 3]); for (int c = 0; c < 3; c++) { col[i * 3 + size_t(c)] = f[i * 16 + size_t(c)] * q; alb[i * 3 + size_t(c)] = f[i * 16 + 4 + size_t(c)] * q; nrm[i * 3 + size_t(c)] = f[i * 16 + 8 + size_t(c)] * q; } }
   printf("%.1f s, %.2f M rays, %.2f M rays/s\n", el, rays / 1e6, rays / 1e6 / el);
 #ifdef HAVE_OIDN
   if (!o.count("raw")) { // Intel Open Image Denoise takes out the last noise, guided by colour and direction of the surfaces
@@ -90,5 +68,25 @@ int main(int argc, char** argv) {
 #endif
   for (size_t i = 0; i < n; i++) for (size_t c = 0; c < 3; c++) light[i * 4 + c] = col[i * 3 + c];
   if (o.count("keep")) { FILE* q = fopen(o["keep"].c_str(), "wb"); uint32_t d[2] = {w, h}; fwrite(d, 4, 2, q); fwrite(light.data(), 16, n, q); fclose(q); }
-  develop(g, light, w, h, o); return 0;
+  develop(g, light, w, h, o); return true;
+}
+
+int main(int argc, char** argv) {
+  Options o = commandLine(argc, argv);
+  setvbuf(stdout, nullptr, _IOLBF, 0);
+  Gpu g; bool ok = false; g.init(nullptr, [&](bool r) { ok = r; }); if (!ok) return 1;
+  printf("graphics: %s\n", g.name.c_str());
+  if (o.count("redo")) { // the lens and film again, on light kept with --keep
+    FILE* q = fopen(o["redo"].c_str(), "rb"); uint32_t d[2]; if (!q || fread(d, 4, 2, q) != 2) { fprintf(stderr, "cannot read %s\n", o["redo"].c_str()); return 1; }
+    std::vector<float> light(size_t(d[0]) * d[1] * 4); if (fread(light.data(), 4, light.size(), q) != light.size()) return 1; fclose(q); develop(g, light, d[0], d[1], o); return 0; }
+  Scene s; double t = now();
+  if (o.count("scene")) { if (!s.load(o["scene"])) { fprintf(stderr, "cannot read %s\n", o["scene"].c_str()); return 1; } } else s = testScene();
+  double tLoad = now() - t; t = now();
+  Renderer r(g); int cores = std::max(1u, std::thread::hardware_concurrency());
+  r.setScene(s, cores);
+  printf("load %.2f s, build %.2f s: %zu triangles, %zu nodes, %zu instances\n", tLoad, now() - t, r.bvh.tris.size(), r.bvh.nodes.size(), r.bvh.instances.size());
+  std::vector<TextureSet> sets; if (!s.layers.empty() && !loadTextureSets(o.count("textures") ? o["textures"] : "assets/textures", s.layers, sets)) return 1;
+  r.setTextures(sets);
+  std::string sky; Env e;
+  for (Options& shot : readShots(o)) if (!still(g, r, shot, sky, e)) return 1;
 }
