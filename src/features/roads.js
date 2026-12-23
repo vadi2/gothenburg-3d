@@ -1,5 +1,5 @@
 // Streets, footways, cycleways and tram/rail tracks as flat ribbons.
-import { flatToXZArray, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue } from '../core/geo.js';
+import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
 export const ROAD_WIDTH = {
@@ -117,7 +117,7 @@ function splitRuns(xz, test) {
 }
 
 function offset(xz, d) {
-  const n = xz.length / 2, out = new Float64Array(xz.length);
+  const n = xz.length / 2, out = pooled(xz.length);
   for (let i = 0; i < n; i++) {
     const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1);
     const dx = xz[2 * b] - xz[2 * a], dz = xz[2 * b + 1] - xz[2 * a + 1];

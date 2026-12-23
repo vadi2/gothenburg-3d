@@ -40,6 +40,7 @@ export function findFootbridges({ segments, boxes, ground, owned, widths }) {
   const nodes = new Map(), pieces = new Map(), paths = [];
   const id = (p, i) => p[i] * 1e6 + p[i + 1];
   const node = (p, i) => { const k = id(p, i); let n = nodes.get(k); if (!n) nodes.set(k, (n = { x: p[i] / 10, z: -p[i + 1] / 10, links: [], street: false, tops: null })); return n; };
+  const others = [];
   for (let i = 0; i < segments.length; i++) {
     const s = segments[i], p = s.p;
     if (s.tu || (s.t !== 'road' && s.t !== 'rail') || s.c === 'unknown' || !near(i)) continue;
@@ -52,9 +53,11 @@ export function findFootbridges({ segments, boxes, ground, owned, widths }) {
         at[k].links.push([at[k - 1], l / cost]); at[k - 1].links.push([at[k], l / cost]);
       }
       paths.push({ s, at, cost });
-      continue;
-    }
-    for (let k = 0; k < p.length; k += 2) node(p, k).street = true;
+    } else others.push(s);
+  }
+  for (const s of others) {
+    const p = s.p;
+    for (let k = 0; k < p.length; k += 2) { const n = nodes.get(id(p, k)); if (n) n.street = true; } // only where a path meets it
     if (walk(s)) continue; // over water
     for (let k = 2; k < p.length; k += 2) {
       const e = { ax: p[k - 2] / 10, az: -p[k - 1] / 10, bx: p[k] / 10, bz: -p[k + 1] / 10, s, seen: null };
