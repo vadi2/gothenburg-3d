@@ -278,6 +278,10 @@ void pplPose(inout vec3 p, inout vec3 n) {
     if (bone < 6.5 && p.z > 0.0) p.z += f * 0.024 * pplBell(p.y - 1.29, 0.06) * pplBell(abs(p.x) - 0.07, 0.055) + aBody.y * 0.075 * pplBell(p.y - 1.03, 0.14) * (1.0 - 9.0 * p.x * p.x);
     p.x *= 1.0 + 0.1 * aBody.y * pplBell(p.y - 1.0, 0.18);
   }
+  float still = aAnim.z > 2.9 ? 0.0 : max(0.0, 1.0 - amp), shape = fract(aAnim.w * 9.1);
+  // No two pairs of shoulders alike: from square to sloping.
+  float slope = 0.006 + 0.026 * shape + 0.008 * f;
+  if (arm > 0.5) p.y -= slope; else if (bone < 0.5 || abs(bone - 7.0) < 0.5) p.y -= slope * smoothstep(0.07, 0.17, abs(p.x)) * smoothstep(1.24, 1.4, p.y);
   if (arm > 0.5) {
     float s = sign(p.x), cx = s * 0.196;
     p.x = cx + (p.x - cx) * (1.0 - 0.14 * f) - s * mix(-0.004, 0.017, f);
@@ -298,6 +302,7 @@ void pplPose(inout vec3 p, inout vec3 n) {
   if (aBody.z > 1.5 && aBody.z < 3.5 && aPart.y > 1.5 && aPart.y < 2.5 && p.z < 0.02 && p.y > 1.6) p.x = clamp(p.x, -0.07, 0.07); // ears under long hair
 
   float sit = aAnim.z > 2.9 ? 1.0 - smoothstep(0.0, 0.98, fract(aAnim.z)) : 0.0, run = clamp(amp * 5.0 - 5.0, 0.0, 1.0);
+  float rest = (fract(aAnim.w * 5.7) < 0.5 ? -1.0 : 1.0) * smoothstep(0.1, 0.5, abs(sin(idle * 0.11))); // standing: which leg carries the weight, + the right one (x < 0)
   bool lounge = aAnim.z > 3.995 && aAnim.z < 4.995, bench = aAnim.z > 4.995;
   float swing = ${SWING.toFixed(3)} * amp, walk = min(1.0, amp);
   if (bone > 0.5 && bone < 2.5) {
@@ -306,8 +311,9 @@ void pplPose(inout vec3 p, inout vec3 n) {
     float bend = bench ? 1.343 : lounge ? 0.12 + 0.5 * step(0.5, fract(aAnim.w + bone * 0.37)) : 1.28; // sitting: thigh and shin meet the ground
     float hip = mix(pplHip(a, amp), bench ? 1.343 : lounge ? 1.5 + bend * 0.47 : 2.12, sit);
     knee = mix(knee, bend, sit);
+    if (still > 0.0 && (bone > 1.5) != (rest > 0.0)) { knee += 0.34 * still; hip += 0.2 * still; p.x += sign(p.x) * 0.02 * still * smoothstep(0.9, 0.0, p.y); } // the leg that rests
     // The foot stays flat while it carries the weight, rolls off the toes, and lands on the heel.
-    float ankle = mix((knee - hip) * smoothstep(0.35, -0.35, cos(a) + 0.5 * sin(a)) + 0.12 * walk * max(0.0, cos(a)), lounge ? 0.0 : knee - hip, sit);
+    float ankle = mix((knee - hip) * max(still, smoothstep(0.35, -0.35, cos(a) + 0.5 * sin(a))) + 0.12 * walk * max(0.0, cos(a)), lounge ? 0.0 : knee - hip, sit);
     pplTurn(p, n, 0.085, ankle * (1.0 - smoothstep(0.07, 0.115, p.y)));
     pplTurn(p, n, 0.48, -knee * (1.0 - smoothstep(0.42, 0.54, p.y)));
     pplTurn(p, n, 0.90, hip);
@@ -322,7 +328,20 @@ void pplPose(inout vec3 p, inout vec3 n) {
       float w = right ? smoothstep(0.55, 0.9, sin(idle * 0.5)) * (0.7 + 0.3 * sin(idle * 2.3)) : 0.0;
       up = mix(up, mix(bench ? 0.3 : lounge ? -0.62 : 0.75, 0.5, w), sit); elbow = mix(elbow, mix(bench ? 0.95 : lounge ? 0.05 : 0.45, 1.3, w), sit);
     }
-    pplTurn(p, n, 1.15, elbow * (1.0 - smoothstep(1.09, 1.21, p.y)));
+    bool quiet = aAnim.z > 5.995; // pose 6: like 5, both hands resting on the lap (trams.js)
+    if (quiet) { up = 0.2; elbow = 0.92; }
+    float fold = quiet ? 0.32 : 0.0, lower = 1.0 - smoothstep(1.09, 1.21, p.y), habit = fract(aAnim.w * 13.7);
+    if (abs(aAnim.z) < 0.5 && run <= 0.0 && !(umbrella && !right)) {
+      float pocket = (habit < 0.3 ? 1.0 : 0.0) * mix(still, 1.0, step(habit, 0.12)); // some walk like that too
+      up = mix(up, -0.2, pocket); elbow = mix(elbow, 0.62, pocket); fold = 0.42 * pocket;
+      float crossed = habit > 0.8 && !umbrella ? smoothstep(0.7, 1.0, still) : 0.0;
+      up = mix(up, right ? 0.16 : 0.24, crossed); elbow = mix(elbow, right ? 1.42 : 1.26, crossed); fold = mix(fold, right ? 1.42 : 1.36, crossed);
+    }
+    pplTurn(p, n, 1.15, elbow * lower);
+    if (fold > 0.0) { // forearm turned in, about the upper arm
+      float cx = sign(p.x) * 0.2;
+      p.x -= cx; pplYaw(p, n, -sign(cx) * fold * lower); p.x += cx;
+    }
     pplTurn(p, n, 1.41, up);
   } else if (bone > 4.5 && bone < 5.5) {
     float skull = smoothstep(1.5, 1.56, p.y); // the neck stays with the shoulders
@@ -332,7 +351,7 @@ void pplPose(inout vec3 p, inout vec3 n) {
     if (aAnim.z > 0.5 && aAnim.z < 1.5) pplTurn(p, n, 1.52, -0.4 * skull); // looking at the phone
   }
   if ((bone < 0.5 || (bone > 5.5 && bone < 6.5)) && p.y < 0.92 && sit <= 0.0) { // cloth is pushed ahead by one thigh and drawn back by the other
-    float h = mix(pplHip(ph + 3.14159, amp), pplHip(ph, amp), smoothstep(-0.1, 0.1, p.x)), ahead = smoothstep(-0.03, 0.03, p.z);
+    float h = mix(pplHip(ph + 3.14159, amp), pplHip(ph, amp), smoothstep(-0.1, 0.1, p.x)) + 0.24 * still * abs(rest) * smoothstep(-0.06, 0.06, p.x * sign(rest)), ahead = smoothstep(-0.03, 0.03, p.z);
     h = mix(min(h, 0.0), max(h, 0.0), ahead);
     float drop = 0.92 - p.y;
     p.z += drop * sin(h) * (bone > 5.5 ? 1.0 : 1.15) + drop * 0.12 * walk * (ahead * 2.0 - 1.0);
@@ -340,6 +359,16 @@ void pplPose(inout vec3 p, inout vec3 n) {
   }
   if (sit > 0.0 && (bone < 0.5 || bone > 2.5)) pplTurn(p, n, 0.90, sit * (bench ? 0.06 : lounge ? 0.27 : -0.12));
   if (bone < 0.5 || bone > 2.5) pplTurn(p, n, 0.90, -0.12 * run - 0.025 * walk);
+  float slouch = 0.17 * fract(aAnim.w * 3.3) * (1.0 - run);
+  if ((bone < 0.5 && p.y > 1.05) || (bone > 2.5 && bone < 8.5 && abs(bone - 6.0) > 0.5)) { // some backs are straighter than others; the head stays up
+    if (bone > 4.5 && bone < 5.5) pplTurn(p, n, 1.52, 0.8 * slouch * smoothstep(1.5, 1.56, p.y));
+    pplTurn(p, n, 1.16, -slouch * (bone < 0.5 ? smoothstep(1.05, 1.36, p.y) : 1.0));
+  }
+  if (still > 0.0) { // weight on one leg: hips out to that side and up, shoulders the other way
+    float lean = rest * still, at = p.x;
+    p.x -= lean * 0.04 * smoothstep(0.05, 0.9, p.y) * (1.0 - 0.65 * smoothstep(1.0, 1.5, p.y));
+    p.y += lean * at * (0.09 * smoothstep(1.15, 1.4, p.y) * (1.0 - smoothstep(1.48, 1.56, p.y)) - 0.07 * pplBell(p.y - 0.92, 0.14));
+  }
   // Hips turn with the leading leg, shoulders the other way.
   pplYaw(p, n, walk * sin(ph) * mix(-0.09, 0.075, smoothstep(0.92, 1.35, p.y)) * (1.0 - smoothstep(1.48, 1.55, p.y)));
   p.y += 0.05 * run * abs(cos(ph)) - (bench ? 0.325 : 0.8) * sit;

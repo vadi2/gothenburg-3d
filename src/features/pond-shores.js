@@ -1,0 +1,193 @@
+// The edge between still water and land: wet earth, sedge and reeds round ponds and lakes, a stone rim round pools.
+// Where the reeds stand is made up; the outlines of the water are from the map.
+import { distSqToSegment, flatToXZArray } from '../core/geo.js';
+
+const NATURAL = new Set(['pond', 'lake', 'reservoir']), BUILT = new Set(['reflecting_pool', 'swimming_pool']);
+const STEP = 2.2;       // m between points along the shore
+const RIM = 0.35, RIM_UP = 0.1; // m, width and height of a stone rim
+// Across the wet edge, from the water to the land: [m outwards, how much it hides, brightness].
+const ACROSS = [[-0.8, 0, 0.55], [-0.08, 0.6, 0.6], [0.16, 0.7, 0.95], [0.7, 0, 1.25]];
+const PLANTS = [
+  { name: 'reeds', blades: 9, tall: 1.7, wide: 0.02, lean: 0.22, spread: 0.32, colour: '#8d9a4c', heads: 1 },
+  { name: 'sedge', blades: 14, tall: 0.62, wide: 0.012, lean: 0.75, spread: 0.16, colour: '#76903c', heads: 0 },
+];
+
+export default {
+  name: 'pond-shores',
+  order: 45, // roads and paths are known by now
+  async init(ctx) {
+    const { THREE } = ctx, { water } = await ctx.load('water');
+    const wet = { pos: [], col: [], idx: [] }, stone = [], stands = PLANTS.map(() => []);
+    const rnd = random(11);
+    for (const w of water) {
+      // Stora dammen is plain "water" on the map; the small ones of that kind are fountains.
+      if (!w.r || !(NATURAL.has(w.c) || BUILT.has(w.c) || w.c === 'water' && size(w.r[0]) > 1000)) continue;
+      w.r.forEach((ring, hole) => {
+        const shore = walk(flatToXZArray(ring), hole > 0);
+        if (BUILT.has(w.c)) rim(ctx, shore, stone);
+        else {
+          for (const p of shore) p.path = pathNear(ctx, p.x, p.z);
+          wetEdge(ctx, shore, wet, rnd);
+          plant(ctx, shore, stands, rnd);
+        }
+      });
+    }
+
+    const edge = new THREE.BufferGeometry();
+    edge.setAttribute('position', new THREE.Float32BufferAttribute(wet.pos, 3));
+    edge.setAttribute('normal', new THREE.Float32BufferAttribute(wet.pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
+    edge.setAttribute('color', new THREE.Float32BufferAttribute(wet.col, 4));
+    edge.setIndex(wet.idx);
+    const mud = new THREE.MeshLambertMaterial({ name: 'wet earth', color: '#72603f', vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
+    add(ctx, new THREE.Mesh(edge, mud), 'pond-edge');
+
+    const kerb = new THREE.BufferGeometry();
+    kerb.setAttribute('position', new THREE.Float32BufferAttribute(stone, 3));
+    kerb.computeVertexNormals();
+    add(ctx, new THREE.Mesh(kerb, new THREE.MeshLambertMaterial({ name: 'stone rim', color: '#a39d92' })), 'pool-rim');
+
+    const at = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), scale = new THREE.Vector3(), place = new THREE.Vector3(), tint = new THREE.Color();
+    PLANTS.forEach((p, k) => {
+      const mesh = new THREE.InstancedMesh(clump(THREE, p), new THREE.MeshLambertMaterial({ name: p.name, vertexColors: true, side: THREE.DoubleSide }), stands[k].length);
+      stands[k].forEach(([x, y, z, s], i) => {
+        mesh.setMatrixAt(i, at.compose(place.set(x, y - 0.06, z), turn.setFromAxisAngle(up, rnd() * 6.283), scale.set(s, s * (0.85 + 0.3 * rnd()), s)));
+        mesh.setColorAt(i, tint.setRGB(0.9 + 0.3 * rnd(), 0.95 + 0.12 * rnd(), 0.8 + 0.3 * rnd()));
+      });
+      add(ctx, mesh, p.name);
+      mesh.receiveShadow = ctx.quality === 'cinematic'; // thin blades in front of each other: many costly look-ups for little
+    });
+    ctx.stats.pondPlants = stands[0].length + stands[1].length;
+  },
+};
+
+/** m² inside a ring in decimetres. */
+function size(r) {
+  let sum = 0;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) sum += r[j] * r[i + 1] - r[i] * r[j + 1];
+  return Math.abs(sum) / 200;
+}
+
+function add(ctx, mesh, name) {
+  mesh.name = name;
+  mesh.receiveShadow = true;
+  ctx.scene.add(mesh);
+}
+
+function random(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+
+/** Points along a closed ring, no more than STEP apart, as {x, z, nx, nz, corner}: n points away from the water. */
+function walk(xz, island) {
+  const n = xz.length, ends = [], out = [];
+  let turned = 0;
+  for (let i = 0, j = n - 2; i < n; j = i, i += 2) {
+    turned += xz[j] * xz[i + 1] - xz[i] * xz[j + 1];
+    if (Math.hypot(xz[i] - xz[j], xz[i + 1] - xz[j + 1]) > 0.05) ends.push([xz[i], xz[i + 1]]);
+  }
+  const side = (turned > 0) === island ? -1 : 1, m = ends.length;
+  const normal = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [side * (b[1] - a[1]) / l, -side * (b[0] - a[0]) / l]; };
+  for (let i = 0; i < m; i++) {
+    const a = ends[i], b = ends[(i + 1) % m], here = normal(a, b), before = normal(ends[(i + m - 1) % m], a);
+    // A mitre keeps the width at a corner, up to a limit.
+    const nx = here[0] + before[0], nz = here[1] + before[1];
+    const k = 2 / Math.max(nx * nx + nz * nz, 1);
+    out.push({ x: a[0], z: a[1], nx: nx * k, nz: nz * k, corner: true });
+    const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / STEP);
+    for (let s = 1; s < steps; s++) out.push({ x: a[0] + (b[0] - a[0]) * s / steps, z: a[1] + (b[1] - a[1]) * s / steps, nx: here[0], nz: here[1], corner: false });
+  }
+  return out;
+}
+
+/** m from the edge of the nearest path or street: they cross ponds on footbridges, where neither mud nor reeds belong. */
+function pathNear(ctx, x, z) {
+  let near = Infinity;
+  ctx.nearestRoad(x, z, 6, (s) => { // looks at every street around, and none of them is the one
+    const p = s.xz;
+    for (let i = 0; i < p.length - 2; i += 2) near = Math.min(near, Math.sqrt(distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3])) - (s.width || 3) / 2);
+    return false;
+  });
+  return near;
+}
+
+function wetEdge(ctx, shore, { pos, col, idx }, rnd) {
+  const first = pos.length / 3, w = ACROSS.length, n = shore.length;
+  const from = idx.length;
+  shore.forEach((p, i) => {
+    const wide = 0.7 + 0.6 * rnd(), clear = p.path < 0.4 ? 0 : 0.8 + 0.2 * rnd();
+    for (const [out, hides, light] of ACROSS) {
+      const x = p.x + p.nx * out * wide, z = p.z + p.nz * out * wide;
+      pos.push(x, ctx.heightAt(x, z) + 0.02, z);
+      col.push(light, light, light, hides * clear);
+    }
+    for (let k = 0; k < w - 1; k++) {
+      const a = first + i * w + k, b = first + ((i + 1) % n) * w + k;
+      idx.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  });
+  // Seen from above whichever way the ring runs.
+  const [a, b, c] = idx.slice(-6, -3).map((v) => 3 * v);
+  if ((pos[b + 2] - pos[a + 2]) * (pos[c] - pos[a]) - (pos[b] - pos[a]) * (pos[c + 2] - pos[a + 2]) < 0) {
+    for (let i = from; i < idx.length; i += 3) [idx[i], idx[i + 1]] = [idx[i + 1], idx[i]];
+  }
+}
+
+function rim(ctx, shore, out) {
+  const p = shore.filter((q) => q.corner), n = p.length;
+  if (n < 3) return;
+  let top = -Infinity;
+  for (const q of p) top = Math.max(top, ctx.heightAt(q.x, q.z)); // a rim is level
+  top += RIM_UP;
+  const quad = (a, b, c, d) => out.push(...a, ...b, ...c, ...a, ...c, ...d);
+  const face = (a, b, wide, y0, y1, away) => {
+    const at = (q, y) => [q.x + q.nx * wide, y, q.z + q.nz * wide];
+    const [k, l] = away === turns ? [b, a] : [a, b];
+    quad(at(k, y0), at(l, y0), at(l, y1), at(k, y1));
+  };
+  const u = p[0], v = p[1], turns = (v.x - u.x) * u.nz - (v.z - u.z) * u.nx < 0;
+  for (let i = 0; i < n; i++) {
+    const a = p[i], b = p[(i + 1) % n], y = Math.min(ctx.heightAt(a.x, a.z), ctx.heightAt(b.x, b.z)) - 0.3;
+    face(a, b, 0, y, top, false);
+    face(a, b, RIM, y, top, true);
+    const i0 = [a.x, top, a.z], i1 = [b.x, top, b.z], o0 = [a.x + a.nx * RIM, top, a.z + a.nz * RIM], o1 = [b.x + b.nx * RIM, top, b.z + b.nz * RIM];
+    if (turns) quad(i0, i1, o1, o0); else quad(i0, o0, o1, i1);
+  }
+}
+
+/** Reeds stand in the water in long beds, sedge fringes the bank between them, and some of the shore is left open. */
+function plant(ctx, shore, stands, rnd) {
+  const phase = rnd() * 6.283, around = shore.length * STEP;
+  if (around < 25) return; // a garden pond
+  shore.forEach((p, i) => {
+    const m = i * STEP, bed = Math.sin(m * 0.11 + phase) + 0.7 * Math.sin(m * 0.043 + 2 * phase) + 0.3 * Math.sin(m * 0.7);
+    const kind = bed > 0.75 ? 0 : bed > -0.45 ? 1 : -1;
+    if (kind < 0 || p.path < 1.3) return;
+    for (let k = kind ? 2 : 7; k > 0; k--) {
+      if (kind && rnd() < 0.35) continue;
+      const out = kind ? 0.35 * (rnd() - 0.5) : 0.1 - 1.7 * rnd(), along = (rnd() - 0.5) * STEP;
+      const x = p.x + p.nx * out - p.nz * along, z = p.z + p.nz * out + p.nx * along;
+      stands[kind].push([x, ctx.heightAt(x, z), z, 0.7 + 0.5 * rnd()]);
+    }
+  });
+}
+
+/** One clump: bent blades of two triangles, dark at the foot. Reed mace carries brown heads. */
+function clump(THREE, { blades, tall, wide, lean, spread, colour, heads }) {
+  const pos = [], nor = [], col = [], c = new THREE.Color(colour), head = new THREE.Color('#4b2f1b'), rnd = random(5);
+  const tri = (pts, shades, base) => pts.forEach((p, i) => { pos.push(...p); nor.push(0, 1, 0); col.push(base.r * shades[i], base.g * shades[i], base.b * shades[i]); });
+  for (let b = 0; b < blades; b++) {
+    const a = rnd() * 6.283, r = spread * Math.sqrt(rnd()), t = rnd() * 6.283, h = tall * (0.6 + 0.4 * rnd()), l = lean * h * (0.4 + 0.6 * rnd()), w = wide * (0.8 + 0.5 * rnd());
+    const fx = Math.cos(a) * r, fz = Math.sin(a) * r, sx = Math.cos(t) * w, sz = Math.sin(t) * w, dx = -Math.sin(t) * l, dz = Math.cos(t) * l;
+    const mid = [fx + dx * 0.3, h * 0.6, fz + dz * 0.3], m0 = [mid[0] - sx * 0.8, mid[1], mid[2] - sz * 0.8], m1 = [mid[0] + sx * 0.8, mid[1], mid[2] + sz * 0.8];
+    const f0 = [fx - sx, 0, fz - sz], f1 = [fx + sx, 0, fz + sz], tip = [fx + dx, h * (1 - 0.2 * lean), fz + dz];
+    tri([f0, f1, m1], [0.45, 0.45, 0.9], c); tri([f0, m1, m0], [0.45, 0.9, 0.9], c); tri([m0, m1, tip], [0.9, 0.9, 1.35], c);
+    if (b < heads) for (const q of [0, 1.05, 2.1]) { // three crossed strips look round
+      const hx = Math.cos(q) * 0.013, hz = Math.sin(q) * 0.013, y0 = tip[1] - 0.05, y1 = tip[1] + 0.15;
+      tri([[tip[0] - hx, y0, tip[2] - hz], [tip[0] + hx, y0, tip[2] + hz], [tip[0] + hx, y1, tip[2] + hz]], [1, 1, 1], head);
+      tri([[tip[0] - hx, y0, tip[2] - hz], [tip[0] + hx, y1, tip[2] + hz], [tip[0] - hx, y1, tip[2] - hz]], [1, 1, 1], head);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return g;
+}

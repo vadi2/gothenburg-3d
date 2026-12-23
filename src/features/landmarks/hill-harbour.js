@@ -23,14 +23,14 @@ const pipe = (p, e, t, y0, y1) => { const [x, z] = at(e, t); p.cyl(0.07, 0.07, y
 /** Lagerhuset: a long harbour warehouse with ribs, small windows, and stacks of loading hatches under hoists in the roof. */
 function warehouse(p, f, drop) {
   const R = rect(-34, 34, -10.6, 10.6), LOW = 4, H = 3, EAVE = 13.6, N = 17, HOIST = [2, 8, 14], hoist = (i) => HOIST.includes(i);
-  const w = { frame: IRON, fw: 0.07, bars: [2, 2], sill: 0.14, lit: 0.4 }, hatch = { glass: HATCH, bar: HATCH_BAR, frame: STORE_LOW, fw: 0.16, bars: [1, 2] };
+  const w = { frame: IRON, fw: 0.07, bars: [2, 2], sill: 0.14, lit: 0.4 }, hatch = { planks: true, glass: HATCH, bar: HATCH_BAR, frame: STORE_LOW, fw: 0.16, bars: [1, 2] };
   f.band(R, -drop, 0.5, 0.2, C.granite); f.walls(R, 0.5, LOW - 0.25, STORE_LOW); f.band(R, LOW - 0.25, LOW, 0.2, STORE_RIB); f.walls(R, LOW, EAVE, STORE); f.band(R, EAVE - 0.35, EAVE, 0.4, STORE_RIB);
   f.hip(-34, 34, -10.6, 10.6, EAVE, 20, STORE_ROOF, { over: 0.5, end: 0, wall: STORE });
   const [back, right, front, left] = edges(R);
   for (const e of [back, front]) {
     const step = e.len / N;
     f.row(e, N, 1.3, 1.9, 1.8, { ...w, bars: [3, 1], skip: (i) => hoist(i) || i === 5 || i === 11 });
-    f.row(e, N, 0.15, 1.9, 2.9, { ...hatch, frame: STORE_RIB, fw: 0.22, proud: 0.21, skip: (i) => i !== 5 && i !== 11, glass: OAK, bar: OAK_BAR, hood: 0.8 });
+    f.row(e, N, 0.15, 1.9, 2.9, { ...hatch, planks: false, frame: STORE_RIB, fw: 0.22, proud: 0.21, skip: (i) => i !== 5 && i !== 11, glass: OAK, bar: OAK_BAR, hood: 0.8 });
     f.row(e, N, 0.9, 2.3, 2.6, { ...hatch, bars: [3, 1], skip: (i) => !hoist(i) });
     for (let s = 0; s < 3; s++) { f.row(e, N, LOW + 0.85 + s * H, 1.7, 1.6, { ...w, skip: hoist }); f.row(e, N, LOW + 0.3 + s * H, 1.9, 2.3, { ...hatch, skip: (i) => !hoist(i) }); }
     for (let i = 0; i <= N; i++) { const t = Math.min(Math.max(i * step, 0.4), e.len - 0.4); f.block(...at(e, t), e.n[0], e.n[1], 0.75, 0.5, EAVE - 0.35, 0.22, STORE_RIB); }
@@ -45,7 +45,7 @@ function warehouse(p, f, drop) {
     for (const t of [0.95, e.len / 3, (e.len * 2) / 3, e.len - 0.95]) pipe(p, e, t, 0.2, EAVE - 0.35);
   }
   for (const e of [right, left]) {
-    f.row(e, 5, 1.3, 1.9, 1.8, { ...w, bars: [3, 1], skip: (i) => i === 2 }); f.row(e, 5, 0.15, 2, 3, { ...hatch, glass: OAK, bar: OAK_BAR, proud: 0.21, fw: 0.24, frame: STORE_RIB, skip: (i) => i !== 2 });
+    f.row(e, 5, 1.3, 1.9, 1.8, { ...w, bars: [3, 1], skip: (i) => i === 2 }); f.row(e, 5, 0.15, 2, 3, { ...hatch, planks: false, glass: OAK, bar: OAK_BAR, proud: 0.21, fw: 0.24, frame: STORE_RIB, skip: (i) => i !== 2 });
     for (let s = 0; s < 3; s++) f.row(e, 5, LOW + 0.85 + s * H, 1.7, 1.6, w);
     for (let i = 0; i <= 5; i++) f.block(...at(e, Math.min(Math.max((i * e.len) / 5, 0.4), e.len - 0.4)), e.n[0], e.n[1], 0.75, 0.5, EAVE - 0.35, 0.22, STORE_RIB);
     f.row(span(e, 5, e.len - 5), 3, EAVE + 0.7, 1.4, 1.5, w); f.row(span(e, 8.6, e.len - 8.6), 1, EAVE + 3.4, 1.3, 1.3, { ...w, arch: true, sill: 0 });

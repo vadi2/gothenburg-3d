@@ -7,6 +7,7 @@
 import { hash01 } from '../core/geo.js';
 import { ROAD_Y } from './roads.js';
 import { MAJOR, CARS } from './street-index.js';
+import { likeMesh } from '../core/warm-programs.js';
 
 export const LIFT = 0.055;          // clears the 5 cm by which terrain-drape.js lets streets miss the ground
 const RAIL_Y = 0.195;        // with LIFT just above the rails, which terrain-drape.js lifts to 0.24
@@ -54,6 +55,7 @@ export function createWear(ctx, streets) {
   };
   ctx.sky?.reflect(mat);
   const tint = tintMaterial(THREE, map), layer = () => ({ pos: [], col: [], uv: [] });
+  for (const m of [mat, tint]) ctx.prepare(likeMesh(m, 4));
   const newOut = () => ({ solid: layer(), tint: layer() });
 
   /** One flat quad a-b-c-d (each [x, y, z]), uv in px, alpha at a+d and b+c. Turned to face up. */
@@ -158,7 +160,7 @@ export function createWear(ctx, streets) {
     every(p, 29, 'm', (t, h) => {
       const d = (h[1] > 0.5 ? 1 : -1) * (p.hw * (0.25 + 0.4 * h[3]));
       if (h[0] > 0.75 || !clear(p, t - 0.5, d) || !clear(p, t + 0.5, d)) return;
-      item(out, ...at(p, t, d), p.ux, p.uz, 0.92, 0.92, 'manhole');
+      item(out, ...at(p, t, d), p.ux, p.uz, 0.74, 0.74, 'manhole');
       if (h[4] < 0.5 && clear(p, t + 1.6, d * 0.8)) item(out, ...at(p, t + 1.6, d * 0.8), p.ux, p.uz, 0.26, 0.26, 'valve');
     });
   }
