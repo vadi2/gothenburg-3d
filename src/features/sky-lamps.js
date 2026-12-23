@@ -140,7 +140,9 @@ function addNearbyLights(THREE, ctx, group) {
     const limit = Math.min(REACH, near[REAL_LIGHTS]?.d ?? REACH);
     lights.forEach((l, k) => {
       const c = near[k];
-      l.intensity = c ? CANDELA * ctx.sky.night * Math.min(1, Math.max(0, limit - c.d) / 6) : 0;
+      // A lantern hung lower than 4 m is a small one: a street lamp's light that close would burn out the wall behind it.
+      const low = c ? Math.min(1, Math.max(0, heads[c.i + 1] - ctx.heightAt(heads[c.i], heads[c.i + 2])) / 4) ** 4 : 0;
+      l.intensity = c ? CANDELA * low * ctx.sky.night * Math.min(1, Math.max(0, limit - c.d) / 6) : 0;
       if (c) { // a metre further out than the head, away from the pole, or its top would burn out to white
         const a = ctx.lampDirs[c.i / 3];
         l.position.set(heads[c.i] + Math.sin(a), heads[c.i + 1] - 0.55, heads[c.i + 2] + Math.cos(a));
