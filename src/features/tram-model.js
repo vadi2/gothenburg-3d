@@ -1,5 +1,6 @@
 // Tram models for trams.js (not a feature of its own). Plain geometry with vertex colours, one mesh per module:
 //   body      shell with real window and door openings; from afar, opaque mirrored panes fill them
+//   detail    small parts of the body, only for trams within DETAIL metres
 //   glass     see-through panes, only for the trams near the camera
 //   interior  floor, lining, ceiling lights, seats, poles, the driver's desk and the round wheels, near trams only
 // The passengers are the bodies of people-body.js; boardPassengers() decides who is where.
@@ -17,9 +18,11 @@ const CAB_Z = 3.5; // the driver's cab begins here
 const NOSE_CURVE = 0.3, ROUND = 8; // how far the corners of the nose lie back (m), and the strips that make the curve
 const SEAT_UP = 0.44, SEAT_X = [0.99, 0.52], ROW = 0.82;
 
-/** All geometry, as { body, glass, interior: [front, middle, rear], spots: [[{x, z, yaw, stand}]], floor }. */
+/** All geometry, as { body, detail, glass, interior: [front, middle, rear], spots: [[{x, z, yaw, stand}]], floor }. */
 export function tramModel(THREE) {
   const { paint, box, slab } = tools(THREE);
+  /** Marks parts too small to see from afar: they go into the `detail` meshes. */
+  const fine = (parts) => { for (const g of parts) g.userData.fine = true; return parts; };
   /** Moves the vertices across the tram: x becomes f(x, y, z). */
   const shape = (g, f) => {
     const p = g.attributes.position;
@@ -82,7 +85,7 @@ export function tramModel(THREE) {
     const out = [
       ...walls(z0, z1, FLOOR_Y - 0.02, 1.32, doors, doorSide, BLUE, 1.293), ...walls(z0, z1, 1.3, SILL_Y, doors, doorSide, WHITE, 1.27),
       ...walls(z0, z1, HEAD_Y, CEILING_Y + 0.02, doors, doorSide, WHITE, 1.273), ...posts(z0, z1, doors, doorSide),
-      ...[SILL_Y + 0.015, HEAD_Y - 0.02].flatMap((y) => walls(z0, z1, y - 0.03, y + 0.03, doors, doorSide, RUBBER, 1.294)), // window seals
+      ...fine([SILL_Y + 0.015, HEAD_Y - 0.02].flatMap((y) => walls(z0, z1, y - 0.03, y + 0.03, doors, doorSide, RUBBER, 1.294))), // window seals
     ];
     for (const z of doors) {
       out.push(box(0.05, CEILING_Y - FLOOR_Y, 1.5, doorSide * 1.2, (CEILING_Y + FLOOR_Y) / 2, z, INSIDE)); // the way in, seen from afar
@@ -91,7 +94,7 @@ export function tramModel(THREE) {
         const c = z + o * 0.375, s = o * 0.66, x = doorSide * 1.345;
         out.push(box(0.035, 2.35, 0.1, x, 1.6, c - 0.325, WHITE, s), box(0.035, 2.35, 0.1, x, 1.6, c + 0.325, WHITE, s));
         out.push(box(0.035, 0.24, 0.55, x, 0.545, c, WHITE, s), box(0.035, 0.2, 0.55, x, 2.68, c, WHITE, s));
-        out.push(box(0.05, 2.35, 0.028, x, 1.6, z + o * 0.014, RUBBER, s)); // rubber edge where the leaves meet
+        out.push(...fine([box(0.05, 2.35, 0.028, x, 1.6, z + o * 0.014, RUBBER, s)])); // rubber edge where the leaves meet
       }
     }
     return out;
@@ -132,9 +135,9 @@ export function tramModel(THREE) {
     ];
     for (let i = 0; i < n; i++) {
       const c = z - len / 2 + (i + 0.5) * step;
-      if (i) out.push(box(1.715, h - 0.02, 0.018, 0, 3.22 + h / 2, c - step / 2, DARK));
-      for (const y of [0.09, 0.15, 0.21]) out.push(box(1.72, 0.03, step - 0.5, 0, 3.22 + y, c, DARK));
-      out.push(paint(new THREE.CylinderGeometry(0.36, 0.38, 0.05, 14).translate(0, top + 0.02, c), GREY), paint(new THREE.CylinderGeometry(0.31, 0.31, 0.02, 14).translate(0, top + 0.04, c), DARK));
+      if (i) out.push(...fine([box(1.715, h - 0.02, 0.018, 0, 3.22 + h / 2, c - step / 2, DARK)]));
+      out.push(...fine([0.09, 0.15, 0.21].map((y) => box(1.72, 0.03, step - 0.5, 0, 3.22 + y, c, DARK))));
+      out.push(...fine([paint(new THREE.CylinderGeometry(0.36, 0.38, 0.05, 14).translate(0, top + 0.02, c), GREY), paint(new THREE.CylinderGeometry(0.31, 0.31, 0.02, 14).translate(0, top + 0.04, c), DARK)]));
     }
     return out;
   };
@@ -156,16 +159,18 @@ export function tramModel(THREE) {
     screen(WINDSCREEN),
     // Front: a round lamp and an indicator on each side in a dark housing, coupler cover, bumper, wiper and mirrors.
     ...[-1, 1].flatMap((s) => [
-      disc(0.155, 0.1, s * 0.98, 0.96, 4.93, RUBBER), disc(0.105, 0.1, s * 0.7, 0.96, 4.94, RUBBER), box(0.28, 0.21, 0.1, s * 0.84, 0.96, 4.925, RUBBER),
-      disc(0.128, 0.03, s * 0.98, 0.96, 4.985, STEEL), lens(0.108, s * 0.98, 0.96, 5.0, lamp),
-      disc(0.08, 0.03, s * 0.7, 0.96, 4.995, STEEL), lens(0.068, s * 0.7, 0.96, 5.01, AMBER),
+      box(0.28, 0.21, 0.1, s * 0.84, 0.96, 4.925, RUBBER), lens(0.108, s * 0.98, 0.96, 5.0, lamp),
+      ...fine([
+        disc(0.155, 0.1, s * 0.98, 0.96, 4.93, RUBBER), disc(0.105, 0.1, s * 0.7, 0.96, 4.94, RUBBER), disc(0.128, 0.03, s * 0.98, 0.96, 4.985, STEEL),
+        disc(0.08, 0.03, s * 0.7, 0.96, 4.995, STEEL), lens(0.068, s * 0.7, 0.96, 5.01, AMBER),
+      ]),
     ]),
     slab([[4.6, 0.34], [4.9, 0.34], [4.96, 0.38], [4.97, 0.5], [4.91, 0.54], [4.6, 0.54]], 2.68, RUBBER, ROUND),
     slab([[4.8, 0.56], [4.9, 0.56], [4.935, 0.8], [4.8, 0.8]], 0.74, RUBBER, 4),
-    ...(lamp === LAMP ? [
+    ...(lamp === LAMP ? fine([
       paint(new THREE.BoxGeometry(0.02, 0.85, 0.02).rotateZ(0.5).rotateX(-0.39).translate(0.1, 1.86, 4.68), RUBBER), box(0.06, 0.06, 0.06, 0.32, 1.48, 4.82, RUBBER),
       ...[-1, 1].flatMap((s) => [box(0.24, 0.03, 0.03, s * 1.38, 2.5, 4.36, RUBBER), box(0.14, 0.34, 0.07, s * 1.5, 2.32, 4.36, RUBBER)]),
-    ] : []),
+    ]) : []),
   ].map(taper);
   const bellows = (z) => Array.from({ length: 11 }, (_, i) => box(i % 2 ? 2.34 : 2.46, i % 2 ? 2.68 : i % 10 ? 2.8 : 2.58, 0.05, 0, 1.76, z - 0.25 + i * 0.05, i % 2 ? RUBBER : DARK));
   /** Closes the body side between the last window and the joint at z. */
@@ -235,9 +240,11 @@ export function tramModel(THREE) {
     for (let i = 0; i < slide.length; i++) slide[i] = -slide[i];
     return g;
   };
+  const front = cab(-1, LAMP), rear = cab(1, TAIL), small = (g) => g.userData.fine === true, coarse = (g) => !small(g);
   const back = (spots) => spots.map((s) => ({ ...s, x: -s.x, z: -s.z, yaw: s.yaw + Math.PI }));
   return {
-    body: [mergeGeometries(cab(-1, LAMP)), mergeGeometries(middle), turn(cab(1, TAIL))],
+    body: [mergeGeometries(front.filter(coarse)), mergeGeometries(middle.filter(coarse)), turn(rear.filter(coarse))],
+    detail: [mergeGeometries(front.filter(small)), mergeGeometries(middle.filter(small)), turn(rear.filter(small))],
     glass: [
       mergeGeometries([...panes(-4.7, 3.5, CAB_DOORS, -1), taper(screen(WINDSCREEN))]), mergeGeometries(panes(-4.7, 4.7, MID_DOORS, -1)),
       turn([...panes(-4.7, 3.5, CAB_DOORS, 1), taper(screen(WINDSCREEN))]),
