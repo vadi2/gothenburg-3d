@@ -18,9 +18,9 @@ export default {
         const g = mesh.geometry, names = Object.keys(g.attributes), pos = g.attributes.position;
         if (!pos?.count) return;
         const { tiles } = g.userData;
-        const lists = tiles ? tiles.lists : [g.index ? g.index.array : Uint32Array.from({ length: pos.count }, (_, i) => i)];
+        const lists = tiles ? tiles.lists : [g.index ? g.index.array : new Uint32Array(pos.count).map((_, i) => i)];
         names.sort((a, b) => (b === 'position') - (a === 'position'));
-        const made = cutHoles(holes, names.map((n) => ({ array: g.attributes[n].array, size: g.attributes[n].itemSize })), lists);
+        const made = cutHoles(holes, names.map((n) => ({ array: g.attributes[n].array, size: g.attributes[n].itemSize })), lists, tiles);
         if (!made) return;
         const cut = new THREE.BufferGeometry();
         names.forEach((n, i) => cut.setAttribute(n, new THREE.BufferAttribute(made.attrs[i], g.attributes[n].itemSize, g.attributes[n].normalized)));

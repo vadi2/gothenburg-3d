@@ -63,6 +63,14 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
 
+**T16 (street details)**
+- (-1269,-2243), (-2845,-1206): at junctions the kerbs run on into the carriageway, or cross each other.
+- (21,-455): a kerb goes right across the pavement like a step.
+
+**T22 (tests)**
+- (1468,-690), Redbergsvägen into Friggagatan: at this hairpin between two one-way streets a car now and then swings so wide, 5 m from
+  the corner, that `closed-streets` calls it the wrong way (once in some 200 landings there, on `main`).
+
 **T24 (highways and railways)**
 - (-2472,-323), (2382,-1794), (2262,2485): bridges with only 2 to 3 m of room over a street, 8 in all (`low bridge over a street`).
 - (121,-616): Gullbergs Strandgata ends in nothing.
