@@ -43,7 +43,6 @@ export function settle(buildings, chance) {
     if (b.mh || b.look) continue;
     const x = b.r[0][0] / 10, y = b.r[0][1] / 10, campus = within(CAMPUS, x, y), north = !campus && within(NORTH, x, y);
     if (Math.hypot(x - 477, y + 1998) < 25 && b.c == null) { b.look = 'darkGable'; b.h = 82; b.rc = '#4a4d55'; found++; continue; }
-    if (b.g && b.c == null && Math.hypot(x - 398, y + 1981) < 9) { b.h = 28; continue; } // a hut before the assembly hall, not two floors
     const named = NAMED[b.n];
     if (!(named && within([400, -2400, 870, -1760], x, y)) && !((campus || north) && b.c === 'university' && b.g)) continue;
     const [look, h] = named ?? (north ? ['copperRoofs', M(3, 3.6)] : [chance(b) < 0.5 ? 'campusRows' : 'campusSquares', M(3 + Math.floor(chance(b) * 1.99))]);
