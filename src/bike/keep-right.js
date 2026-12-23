@@ -1,0 +1,34 @@
+// Where on a street the bike starts: on the right, like everybody else in Sweden, and with the traffic.
+const KERB = 1;         // m between the bike and the edge of the carriageway
+const CARS = new Set(['primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street']);
+
+/** Metres right of the centre line. Squares, footpaths and narrow lanes: the middle. */
+const outBy = ({ cls, width }) => (cls === 'cycleway' ? width / 4 : CARS.has(cls) ? width / 2 - KERB : 0);
+
+/** The other half of a divided street. The data has no one-way tags, but both halves are drawn in driving
+ *  direction (traffic.js relies on it too): the other one runs the opposite way, on the left, within 30 m. */
+function otherHalf(ctx, r) {
+  if (!r.seg.name || !CARS.has(r.seg.cls)) return null;
+  const x = r.x + Math.cos(r.dir) * 17, z = r.z - Math.sin(r.dir) * 17;
+  const o = ctx.nearestRoad(x, z, 13, (s) => s !== r.seg && s.name === r.seg.name && s.level === r.seg.level && CARS.has(s.cls));
+  return o && Math.cos(o.dir - r.dir) < -0.9 ? o : null;
+}
+
+/**
+ * r: a point on a street, from ctx.nearestRoad. facing: the way you would like to go, or null.
+ * free(x, z, heading): is there room? Returns { x, z, heading }.
+ */
+export function keepRight(ctx, r, facing, free) {
+  let heading = r.dir;
+  if (facing !== null && Math.cos(facing - r.dir) < 0) {
+    const o = otherHalf(ctx, r);
+    // Not against the traffic: over to the half that goes your way.
+    if (o && free(o.x, o.z, o.dir)) { r = o; heading = o.dir; } else heading += Math.PI;
+  }
+  for (let out = outBy(r.seg); out > 0.3; out -= 0.5) {
+    const x = r.x - Math.cos(heading) * out, z = r.z + Math.sin(heading) * out;
+    // Room to set off, too: not right behind a post or a corner.
+    if ([0, 2, 4].every((d) => free(x + Math.sin(heading) * d, z + Math.cos(heading) * d, heading))) return { x, z, heading };
+  }
+  return { x: r.x, z: r.z, heading };
+}

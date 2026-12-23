@@ -94,7 +94,7 @@ export default {
     root.addEventListener('contextmenu', (e) => e.preventDefault());
     canvas.addEventListener('contextmenu', (e) => { if (enabled) e.preventDefault(); });
     sprintBtn.addEventListener('pointerdown', (e) => { sprintId = e.pointerId; sprintBtn.classList.add('on'); });
-    el('street').addEventListener('click', () => { if (ctx.mode === 'ride') player.spawnOnRoad(player.position.x, player.position.z); });
+    el('street').addEventListener('click', () => { if (ctx.mode === 'ride') player.spawnOnRoad(player.position.x, player.position.z, player.heading); });
     el('fly').addEventListener('click', () => { for (const type of ['keydown', 'keyup']) dispatchEvent(new KeyboardEvent(type, { code: 'KeyF' })); });
 
     // ---------- Per frame
