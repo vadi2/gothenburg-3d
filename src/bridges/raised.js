@@ -17,6 +17,7 @@ const STEEP = 0.62;                     // and up to this steep to reach the gro
 const JOINT = 0.6;                      // m above the ground from which a path that joins a bridge gets a ramp
 const UNDER = 3;                        // m under a road bridge from which a path that carries straight on passes below it
 const RIM = 0.9, GAP = 4.5;             // m a deck reaches beyond its street, and to a neighbour that it closes up with
+const ROUTE = 250;                      // m from which a "bridge" that meets streets on the way is a walking route, not a bridge
 const CELL = 50;
 /**
  * clear: m from what passes below to the deck (the contact wire hangs at 5.5 m). gentle, steepest: slope of the ramps; a
@@ -177,8 +178,19 @@ function routeAlong(p, above, fixed) {
     let up = 0;
     for (let i = 0; i < n; i++) if (above.at(x + (dx * (i + 0.5)) / n, z + (dz * (i + 0.5)) / n, undefined, dx / l, dz / l) !== null) up++;
     pieces.push({ l, along: up * 2 > n });
-    all += l; if (up * 2 > n) over += l;
+    all += l;
   }
+  // Where a bridge over water joins further down than the road is, the path needs room for a ramp first.
+  for (let k = 0; k <= pieces.length; k++) {
+    const y = fixed.get(key(p, k * 2));
+    if (y === undefined) continue;
+    for (const way of [-1, 1]) for (let i = way < 0 ? k - 1 : k, v = k, d = 0; pieces[i]; i += way, v += way) {
+      if ((above.at(p[v * 2] / 10, -p[v * 2 + 1] / 10) ?? y) - y <= Math.max(JOINT, d * 0.15)) break;
+      pieces[i].along = false;
+      d += pieces[i].l;
+    }
+  }
+  for (const q of pieces) if (q.along) over += q.l;
   if (all < 100 || !over || over > all * 0.3) return null;
   const runs = [];
   pieces.forEach((q, i) => { const r = runs[runs.length - 1]; if (r?.along === q.along) { r.to = i + 1; r.l += q.l; } else runs.push({ from: i, to: i + 1, l: q.l, along: q.along }); });
@@ -186,9 +198,7 @@ function routeAlong(p, above, fixed) {
   runs.forEach((r, i) => { if (!r.along && i && i < runs.length - 1 && r.l < 12) r.along = true; });
   const whole = [];
   for (const r of runs) { const q = whole[whole.length - 1]; if (q?.along === r.along) { q.to = r.to; q.l += r.l; } else whole.push({ ...r }); }
-  // Nor does a run that a bridge over water joins further down than the road is.
-  const low = (r) => { for (let k = r.from * 2; k <= r.to * 2; k += 2) { const y = fixed.get(key(p, k)); if (y !== undefined && above.at(p[k] / 10, -p[k + 1] / 10) - y > JOINT) return true; } return false; };
-  for (const r of whole) if (r.l < 10 || (r.along && low(r))) r.along = false;
+  for (const r of whole) if (r.l < 10) r.along = false;
   const parts = [];
   for (const r of whole) { const q = parts[parts.length - 1]; if (q?.along === r.along) q.to = r.to; else parts.push({ ...r }); }
   return parts.length < 2 ? null : parts.map(({ from, to, along }) => ({ p: p.slice(from * 2, to * 2 + 2), up: AS_IS, along }));
@@ -396,9 +406,10 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
   let any = false;
   const plans = start.map((s) => {
     const path = paths.get(s), { at } = path, found = [];
-    let beside = 0, along = 0, count = 0, blocked = false;
+    let beside = 0, along = 0, count = 0, blocked = false, meets = false, long = 0;
     for (let i = 1; i < at.length && !blocked; i++) {
       const a = at[i - 1], b = at[i], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, seen = {};
+      long += l;
       const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), z0 = Math.min(a.z, b.z), z1 = Math.max(a.z, b.z);
       for (let k = 0, n = Math.max(1, Math.ceil(l / 10)); k < n; k++) {
         const x = a.x + (dx * (k + 0.5)) / n, z = a.z + (dz * (k + 0.5)) / n, list = streets(x, z);
@@ -421,6 +432,8 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
           const t = ((e.ax - a.x) * ez - (e.az - a.z) * ex) / det, u = ((e.ax - a.x) * dz - (e.az - a.z) * dx) / det;
           if (t < 0 || t > 1 || u < 0 || u > 1) continue;
           if (e.path && [e.path.at[e.k - 1], e.path.at[e.k]].some((n) => n === a || n === b)) continue; // they meet here
+          // A foot path that shares a point with a street meets it there; a bridge over it never does.
+          if (walks && [a, b].some((n) => (n.x === e.ax && n.z === e.az) || (n.x === e.bx && n.z === e.bz))) { meets = true; continue; }
           if (owned.has(e.s) || (!rails && e.s.br && e.s.t === 'rail' && level(e.s) > 0 && above.at(a.x + dx * t, a.z + dz * t, 1.5) === null)) { blocked = true; continue; } // its own height is not known here
           const sin = Math.abs(det) / (l * Math.hypot(ex, ez)), w = widthOf(e.s);
           found.push({ s, i, t, e, u, x: a.x + dx * t, z: a.z + dz * t, half: Math.min(20, (w / 2 + 1.5) / Math.max(0.3, sin)) });
@@ -429,7 +442,7 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
         }
       }
     }
-    return { s, path, found, beside: beside > count * 0.3, along: along > count * 0.3, blocked };
+    return { s, path, found, beside: beside > count * 0.3, along: along > count * 0.3, blocked: blocked || (meets && long > ROUTE) };
   });
   for (const { s, path, found, beside, along, blocked } of plans) {
     const { at, cost } = path;
