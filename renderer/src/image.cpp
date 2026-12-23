@@ -1,7 +1,6 @@
 #include "image.h"
 #include <cstdio>
 #include <filesystem>
-#include <cstdio>
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include <stb/stb_image.h>

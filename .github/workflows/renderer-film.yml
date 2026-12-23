@@ -48,8 +48,7 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang ninja-build nlohmann-json3-dev libstb-dev zlib1g-dev
-          pip install --quiet pillow numpy
+          sudo apt-get install -y --no-install-recommends clang ninja-build nlohmann-json3-dev libstb-dev zlib1g-dev python3-numpy python3-pil
           npm install -g "playwright@$PLAYWRIGHT_VERSION" && playwright install --only-shell chromium
           curl -fsSL -o wgpu.zip "https://github.com/gfx-rs/wgpu-native/releases/download/$WGPU_VERSION/wgpu-linux-x86_64-release.zip" && unzip -q wgpu.zip -d wgpu
           mkdir oidn && curl -fsSL "https://github.com/RenderKit/oidn/releases/download/v$OIDN_VERSION/oidn-$OIDN_VERSION.x86_64.linux.tar.gz" | tar xz --strip-components 1 -C oidn
