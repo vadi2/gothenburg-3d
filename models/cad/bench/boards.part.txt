@@ -1,0 +1,30 @@
+partdown 2
+part "Boards" {
+  material "Pine" (density: 0.00052 g/mm3)
+  color "#8b8878"
+  made by saw then "plane" then coat
+  // The line through the middle of all boards, seen from the end: a straight seat, a bend, a straight back.
+  param length: length = 1800 in 1200..2400 "Length"
+  param board_w: length = 78 in 50..95 "Width of a board"
+  param board_t: length = 28 in 20..40 "Thickness of a board"
+  param pitch: length = 90 in 60..110 "From board to board"
+  param seat: length = 335 in 250..420 "Straight part of the seat"
+  param bend_r: length = 130 in 80..220 "Radius of the bend"
+  param dip: angle = 5 in 0..12 "Seat falls to the back"
+  param lean: angle = 74 in 60..85 "Slope of the back"
+  let y0 = -262
+  let z0 = 434
+  let bend = bend_r * (lean + dip) / 1 deg * pi / 180
+  // Heading, and place, s mm along that line.
+  let head = formula(s, is: min(max((s - seat) / bend, 0), 1) * (lean + dip) - dip)
+  let at_y = formula(s, is: y0 + min(s, seat) * cos(dip) + bend_r * (sin(head(s)) + sin(dip)) + max(s - seat - bend, 0) * cos(lean))
+  let at_z = formula(s, is: z0 - min(s, seat) * sin(dip) + bend_r * (cos(dip) - cos(head(s))) + max(s - seat - bend, 0) * sin(lean))
+  let board = formula(i, is: move(turn(rect(board_w, board_t, corner: 5), head(i * pitch)), by: [at_y(i * pitch), at_z(i * pitch)]))
+  // Ten boards side by side.
+  sketch ends on yz {
+    outline = board(0) + board(1) + board(2) + board(3) + board(4) + board(5) + board(6) + board(7) + board(8) + board(9)
+  }
+  boards = extrude(ends, length, both: true)
+  // Broken end corners, so that no sleeve catches.
+  soft_ends = fillet(edges(boards.start + boards.end, boards.sides), 4)
+}

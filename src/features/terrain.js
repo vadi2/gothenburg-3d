@@ -174,6 +174,14 @@ function mapWoods(ctx) {
         const c = Math.floor((x - x0) / (x1 - x0) * w), r = Math.floor((z - z0) / (z1 - z0) * h);
         return c < 0 || r < 0 || c >= w || r >= h ? 0 : data[(r * w + c) * 4] / 255;
       };
+      const n = [0, 1, 0];
+      /** Is the ground bare rock here: mapped as such, or so steep that the shader below draws rock? Its hollows and ragged edge are left out. */
+      ctx.terrain.rockAt = (x, z) => {
+        const c = Math.floor((x - x0) / (x1 - x0) * w), r = Math.floor((z - z0) / (z1 - z0) * h);
+        if (c >= 0 && r >= 0 && c < w && r < h && data[(r * w + c) * 4 + 1] > 127) return true;
+        ctx.terrain.normalAt(x, z, n, 0);
+        return (1 - n[1]) * 11 > 0.76;
+      };
     });
   });
 }
