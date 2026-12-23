@@ -39,10 +39,10 @@ const HOUSES = [
   [-329, -2800, 'hospital', 17],          // Sahlgrenska: low wings around an eighteen-floor slab
 ];
 
-/** Sets `look` and height of the houses above. Returns how many were found. */
-export function settlePostwar(buildings) {
+/** Sets `look` and height of the houses in the list. Returns how many were found. */
+export function settlePostwar(buildings, houses = HOUSES) {
   let found = 0;
-  for (const [x, y, look, h] of HOUSES) {
+  for (const [x, y, look, h] of houses) {
     const b = buildings.find(({ r: [o] }) => Math.abs(o[0] / 10 - x) < 200 && Math.abs(o[1] / 10 - y) < 200 && inside(o, x * 10, y * 10));
     if (!b) continue;
     b.look = look; found++;
