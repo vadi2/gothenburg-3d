@@ -123,7 +123,7 @@ export function* buildLorry(THREE, spec, detail) {
     m.grid(1, 1, (i, j) => [s * (i === (s > 0 ? 1 : 0) ? 1.05 : 1.21), 0.78 + j * 0.12, -5.075], BLINK(0, 0, s));
   }
   m.box(0, 0.55, -4.98, 2.4, 0.13, 0.08, RAIL);
-  if (detail) for (const [z, y, s] of [[F + 0.016, 0.62, 1], [-5.075, 0.86, -1]]) { m.box(0, y, z, 0.52, 0.11, 0.014, C.PLATE); if (near) for (const x of [-0.18, -0.12, -0.06, 0.05, 0.11, 0.17]) m.box(x, y, z + s * 0.006, 0.035, 0.066, 0.006, C.INK); }
+  if (detail) for (const [z, y, s] of [[F + 0.016, 0.62, 1], [-5.075, 0.86, -1]]) { m.centre = [1, y, s]; m.box(0, y, z, 0.52, 0.11, 0.014, C.PLATE); m.centre = [0, 0, 0]; }
   yield;
   for (const s of [1, -1]) AXLES.forEach((z, i) => steelWheel(m, s, z, detail, i === 0));
 

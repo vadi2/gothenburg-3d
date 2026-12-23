@@ -15,7 +15,7 @@ export const PART = {
 };
 const P = PART;
 const PANE = 0x12181d, RUBBER = 0x17171a, PLASTIC = 0x1b1d1f, GAP = 0x0a0b0c, ALLOY = 0x8f9499, DISC = 0x55585c, LENS = 0xf4f3ea, HOUSING = 0x2a2e33;
-const RED = 0xa80f0c, AMBER = 0xff8a10, PLATE = 0xeeeeea, INK = 0x20242a, SEAT = 0x2b2d31, DASH = 0x1d1f22, LINER = 0x8b8a85;
+const RED = 0xa80f0c, AMBER = 0xff8a10, PLATE = 0xeeeeea, SEAT = 0x2b2d31, DASH = 0x1d1f22, LINER = 0x8b8a85;
 
 /**
  * L, W, H: size. nose/cowl/tail: height of the body at the front, below the windscreen and at the back. square: how boxy
@@ -215,8 +215,9 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
   strip(lerp(r0, r1, 0.45), lerp(r0, r1, 0.8), rl - rh * 0.62, rl - rh * 0.38, blink, { n: 3, out: 0.017 });
   // Number plates.
   const plate = (sz, y) => {
+    m.centre = [1, y, sz]; // the shader writes on it, see cars/plates.js
     m.box(0, y, sz * (f + 0.008), 0.52, 0.115, 0.02, [PLATE, P.FIXED]);
-    if (near) for (const x of [-0.19, -0.125, -0.06, 0.06, 0.125, 0.19]) m.box(x, y, sz * (f + 0.0185), 0.04, 0.066, 0.004, [INK, P.FIXED]);
+    m.centre = [0, 0, 0];
   };
   if (!plain) plate(1, low + 0.2); if (!plain) plate(-1, spec.bus ? 0.62 : spec.rearPane ? 0.7 : 0.62);
 
