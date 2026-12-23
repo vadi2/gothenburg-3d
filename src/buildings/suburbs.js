@@ -42,7 +42,7 @@ const within = ([x0, y0, x1, y1], x, y) => x >= x0 && x <= x1 && y >= y0 && y <=
 export function landshovdingTown(x, y) { return LANDSHOVDING_TOWNS.some((a) => within(a, x, y)); }
 
 const ROW = new Set(['terrace', 'semidetached_house', 'house']);
-const NEXT = 250; // dm: houses closer than this were built together
+const NEXT = 130; // dm between the same corners: closer than this, houses stand in a row
 const CENTRE = 17000; // dm
 
 /** Gives buildings their `look`: known places first, then row houses, one look for each group standing together. */
