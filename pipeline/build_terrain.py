@@ -53,7 +53,13 @@ PAVED_LAND = {"industrial", "commercial", "retail", "railway", "construction", "
 # Level quay land where the radar still saw things that are gone: [outline in metres east/north, highest ground above
 # the quays]. Lilla Bommen: the old Göta älv bridge landed here until it was taken down in 2021-22, among buildings
 # tall enough to fill the pixels between them, which left a 10 m hill on the riverbank.
-LEVEL = [([(-60, 610), (-20, 500), (110, 540), (330, 690), (480, 800), (420, 900), (150, 800), (40, 730)], 1.0)]
+# Nordstaden south and east of Kvarnberget: blocks so dense that the radar sees roofs only, which made an 11 m hill of it.
+# Nearly all entrances of Nordstan lie less than 2.8 m above the sea (the city's plan for Nordstan and Hotel Eggers), and in
+# the few pixels that show Östra Hamngatan between the roofs it is 1.0 to 1.5 m up. Kvarnberget itself is a real hill.
+LEVEL = [
+    ([(-60, 610), (-20, 500), (110, 540), (330, 690), (480, 800), (420, 900), (150, 800), (40, 730)], 1.0),
+    ([(-330, -125), (80, -14), (290, 50), (300, 250), (200, 345), (-60, 330), (-105, 262), (-146, 250), (-146, 115), (-203, 85), (-330, 45)], 1.0),
+]
 
 
 def pack_heights(q):

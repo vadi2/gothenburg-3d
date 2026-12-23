@@ -1,0 +1,24 @@
+// For districts listed house by house: [x east, z south, look, height in decimetres where the map only guesses it, 1 to use that height even so],
+// x and z the middle of the box around the house, in metres.
+
+/** Sets look and height of the listed `houses`. `looks`: the district's table. Returns how many were found. */
+export function settleHouses(buildings, houses, looks) {
+  const xs = houses.map((h) => h[0]), zs = houses.map((h) => h[1]), near = 300; // no house is longer than that
+  const west = Math.min(...xs) - near, east = Math.max(...xs) + near, north = Math.min(...zs) - near, south = Math.max(...zs) + near;
+  let found = 0;
+  for (const b of buildings) {
+    if (b.mh || b.look) continue;
+    const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;
+    if (x < west || x > east || z < north || z > south) continue;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
+    const house = houses.find(([hx, hz]) => Math.abs((x0 + x1) / 20 - hx) < 2 && Math.abs((y0 + y1) / 20 + hz) < 2);
+    if (!house) continue;
+    const look = looks[house[2]];
+    b.look = house[2]; found++;
+    if (house[3] && (b.g || house[4])) b.h = house[3];
+    if (look.felt) b.rc = look.felt; // the map's colour is read off a sunlit roof
+    if (look.roof === 'flat') b.rs = 'flat';
+  }
+  return found;
+}
