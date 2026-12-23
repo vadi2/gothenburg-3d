@@ -111,8 +111,9 @@ export const extruder = {
         roofCol.set(b.rc).getHSL(hsl, SRGB);
         const copper = hsl.h > 0.25 && hsl.h < 0.52; // verdigris is pale and chalky, never emerald
         const flat = roofStyle === ROOF_FLAT, blue = !copper && hsl.h > 0.5 && hsl.h < 0.75, grey = hsl.s < 0.13 || blue; // sheet, not clay
-        roofCol.setHSL(copper ? hsl.h * 0.45 + 0.13 + j3 * 0.04 : hsl.h, Math.min(hsl.s, copper ? 0.1 : blue ? 0.08 : 0.42),
-          copper ? Math.min(0.68, Math.max(0.5, hsl.l * 0.88)) : flat ? Math.min(hsl.l, 0.5) : grey ? Math.min(0.58, hsl.l * 0.75) : Math.min(0.43, hsl.l * 0.64), SRGB);
+        const ochre = hsl.h > 0.09 && hsl.h < 0.2; // nobody paints a roof yellow: weathered felt or sheet
+        roofCol.setHSL(copper ? hsl.h * 0.45 + 0.13 + j3 * 0.04 : hsl.h, Math.min(hsl.s, copper ? 0.1 : blue ? 0.08 : ochre ? 0.16 : flat ? 0.3 : 0.42),
+          copper ? Math.min(0.68, Math.max(0.5, hsl.l * 0.88)) : flat ? Math.min(hsl.l, grey ? 0.5 : 0.4) : grey ? Math.min(0.58, hsl.l * 0.75) : Math.min(0.43, hsl.l * 0.64), SRGB);
       }
       else if (roofStyle === ROOF_FLAT) roofCol.set(FELT[Math.floor(j3 * FELT.length)]).offsetHSL(0, 0, (j - 0.5) * 0.06);
       else { const pal = roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF; roofCol.set(pal[Math.floor(j2 * pal.length)]); }
@@ -343,7 +344,8 @@ export const extruder = {
             }
           }
           if (style === STONE && !mh && h > 8 && (j * 389) % 1 < 0.65) addDormers(outer, yE, roof.rise / roof.inset, seed);
-          if (homes || style === LAMELLA) addStacks(top, yT, area);
+          const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
+          if (area > PLANT_AREA) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
         }
         if (roof.kind === 'flat' && !steeple && area > 300 && h > 5) {
@@ -400,6 +402,7 @@ export const extruder = {
             stackTop(t, px, py, ax, ay, hu, 0.36, y + up);
           }
         }
+        return put;
       }
 
       /** Dormers above the windows of the top floor, every bay or every other one. */
@@ -470,9 +473,9 @@ export const extruder = {
 
     /**
      * Fan rooms and air handlers on a big flat roof, lined up with its longest wall, around the glass roofs of
-     * arcades and, on halls, rows of skylights. Returns how many units fitted.
+     * arcades, the chimneys `stacked` and, on halls, rows of skylights. Returns how many units fitted.
      */
-    function addPlant(rs, y, area, seed, rnd, arcades, hall) {
+    function addPlant(rs, y, area, seed, rnd, arcades, hall, stacked = []) {
       const r = rs[0], n = r.length;
       let best = 0, ax = 1, ay = 0, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (let i = 0; i < n; i += 2) {
@@ -505,6 +508,7 @@ export const extruder = {
         const big = put.length === 0 && area > 900; // the lift and fan room
         const hu = big ? 3 + 2.5 * c : 1 + 1.4 * c, hv = big ? 2.2 : 0.8 + 0.5 * a, reach = Math.hypot(hu, hv) + 1.2;
         if (put.some((o) => Math.hypot(o[0] - px, o[1] - py) < o[2] + reach) || !clearOf(rs, px, py, reach)) continue;
+        if (stacked.some((o) => Math.hypot(o[0] - px, o[1] - py) < reach + 0.5)) continue;
         if (glass.some((g) => toSegment(px, py, g[0], g[1], g[2], g[3]) < g[4] + reach)) continue;
         put.push([px, py, reach]);
         col.set(PLANT[Math.floor(c * PLANT.length)]);
