@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.22)
+project(gothenburg_renderer CXX C)
+set(CMAKE_CXX_STANDARD 20)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+set(WGPU_DIR "/opt/wgpu" CACHE PATH "wgpu-native, unpacked")
+
+# Shaders travel inside the program.
+file(GLOB SHADERS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/shaders/*.wgsl)
+set(EMBED ${CMAKE_BINARY_DIR}/shaders_embedded.cpp)
+add_custom_command(OUTPUT ${EMBED} COMMAND ${CMAKE_COMMAND} -DOUT=${EMBED} -DDIR=${CMAKE_SOURCE_DIR}/shaders -P ${CMAKE_SOURCE_DIR}/tools/embed.cmake DEPENDS ${SHADERS} tools/embed.cmake)
+
+find_package(ZLIB REQUIRED)
+find_package(Threads REQUIRED)
+add_library(core STATIC src/gpu.cpp src/scene.cpp src/bvh.cpp src/renderer.cpp src/image.cpp ${EMBED})
+target_include_directories(core PUBLIC src ${WGPU_DIR}/include)
+target_compile_options(core PUBLIC -Wall -Wextra -Wno-missing-field-initializers -Wno-parentheses -march=x86-64-v3)
+target_link_libraries(core PUBLIC ${WGPU_DIR}/lib/libwgpu_native.a ZLIB::ZLIB Threads::Threads dl m)
+add_executable(gbg-render src/render_main.cpp)
+target_link_libraries(gbg-render core)
