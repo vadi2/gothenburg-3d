@@ -48,15 +48,16 @@ export const extruder = {
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
     let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0;
     const stacks = [], doorsteps = [], canopies = []; // see addNearby
+    const entrances = []; // x, z of the middle of every door at ground level
 
     const meshes = [];
     for (const list of tiles.values()) {
       t.reset();
-      for (const bi of list) if (!buildings[bi].open && !within.get(bi)) addBuilding(bi); // open roofs: canopies.js
+      for (const bi of list) if (!buildings[bi].open && !buildings[bi].modelled && !within.get(bi)) addBuilding(bi); // open roofs: canopies.js, modelled: landmark-kit.js
       meshes.push(t.arrays());
     }
     return {
-      tiles: meshes, stacks: new Float32Array(stacks), doorsteps: new Float32Array(doorsteps), canopies: new Float32Array(canopies),
+      tiles: meshes, stacks: new Float32Array(stacks), doorsteps: new Float32Array(doorsteps), canopies: new Float32Array(canopies), entrances: new Float32Array(entrances),
       stats: {
         buildingsGuessedHeight: guessed, buildingsPitchedRoof: pitched, balconies, doorsteps: doorsteps.length / STACK,
         entrances: canopies.length / STACK, parapets, flatRoofsWithoutParapet: bare, roofPlant: plant, nested: within.size,
@@ -222,6 +223,9 @@ export const extruder = {
               const m = (b + 0.5) / bays, rise = d0 + (d1 - d0) * m;
               if (b > 0 && b !== door - 1 && rise > 0.12 && rise < 0.66) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
             }
+          }
+          if (door && !mh) {
+            for (let b = style === LAMELLA ? (door - 1) % ENTRANCES : door - 1; b < bays; b += style === LAMELLA ? ENTRANCES : bays) entrances.push(ax + (dx * (b + 0.5)) / bays, -ay - (dy * (b + 0.5)) / bays);
           }
           // Stretches in another colour: a strip of windows up a closed end wall, or pale parts at the bends of a long front.
           const parts = !ri && (blind ? look.strip : look?.panels && dy < 0 && L > 20 && Math.hypot(r[(k + 2) % n] - r[k], r[(k + 3) % n] - r[k + 1]) > 15 ? { ...look.panels, from: 1 - look.panels.width / L, to: 1 } : null);

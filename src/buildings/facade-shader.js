@@ -502,15 +502,21 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     // Years without a painter: none on a third of the houses, plain to see on a few. Not on houses set back or raised above others.
     float age = raised ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
     if (age > 0.0) {
-      // Where the gutter leaks, brown water has run down the wall.
-      float leak = smoothstep(0.66, 0.8, fNoise(vec2(u * 0.8 + seed * 51.0, 3.0)) + 0.16 * (streak - 0.5)), reach = 1.5 + 5.0 * fNoise(vec2(u * 0.37, seed * 23.0));
-      c *= mix(vec3(1.0), vec3(0.66, 0.6, 0.52), near * age * leak * (1.0 - smoothstep(0.0, reach, H - v)));
-      if ((style == 4 || (style == 1 && v > g0)) && age > 0.5) {
-        // Paint comes off boards in long flakes, whole patches at a time, and leaves grey wood.
+      // Where the gutter leaks, brown water has run down the wall: a few places on each house, each a bunch of narrow runs that
+      // start under the eaves, sway a little and end where they dried.
+      float fall = H - 0.3 - v, spot = smoothstep(0.68 - 0.18 * age, 0.84 - 0.18 * age, fNoise(vec2(u * 0.55 + seed * 51.0, 3.0)));
+      if (spot > 0.0 && fall < 9.0) {
+        float at = u + 0.05 * fNoise(vec2(u * 3.0, v * 0.9)) + seed * 23.0, run = smoothstep(0.3, 0.75, fNoise(vec2(at * 5.5, v * 0.12)));
+        float reach = 0.8 + 6.2 * spot * (0.25 + 0.75 * run) * (0.35 + fNoise(vec2(at * 2.3, 7.0)));
+        float wet = (0.25 + 0.75 * run) * (1.0 + 0.5 * (fNoise(vec2(at * 31.0, v * 0.5)) - 0.5) * (1.0 - smoothstep(0.01, 0.05, px1)));
+        c *= mix(vec3(1.0), vec3(0.42, 0.34, 0.26), near * spot * wet * (0.45 + 0.4 * age) * (1.0 - smoothstep(0.1, 1.0, fall / reach)));
+      }
+      if ((style == 4 || (style == 1 && v > g0)) && age > 0.5 && photoOn < 1.0) {
+        // Paint comes off boards in long flakes, whole patches at a time, and leaves grey wood. Until the photo of it is there.
         float patchy = blotch * 0.6 + 0.4 * fNoise(p * 0.55 + seed * 19.0), flake = fNoise(vec2(u * 27.0, v * 3.1) + seed * 47.0);
         float board = fHash(vec2(floor(u / (style == 1 ? 0.2 : 0.22)), seed * 31.0)); // each board holds its paint in its own way
         float bare = smoothstep(0.0, 0.02 + 3.0 * px1, patchy * 0.6 + flake * 0.34 + 0.1 * board + 0.2 * age - 0.08 * smoothstep(0.5, 4.0, v) - (style == 4 ? 0.79 : 0.77));
-        c = mix(c, vec3(0.3, 0.28, 0.255) * (0.75 + 0.5 * flake), near * bare);
+        c = mix(c, vec3(0.3, 0.28, 0.255) * (0.75 + 0.5 * flake), near * bare * (1.0 - photoOn));
       }
     }
   }
