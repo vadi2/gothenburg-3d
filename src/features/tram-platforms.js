@@ -19,11 +19,10 @@ export default {
   order: 46,
   init(ctx) {
     let work = null, done = false;
-    ctx.onUpdate((dt) => {
+    ctx.onUpdate(() => {
       if (done) return;
       work ||= build(ctx);
-      const until = performance.now() + Math.min(60, Math.max(4, dt * 200));
-      while (!done && performance.now() < until) done = work.next().done;
+      done = ctx.spare(() => work.next().done);
     });
   },
 };

@@ -37,16 +37,7 @@ export default {
 
 async function build(ctx) {
   const { THREE } = ctx;
-  // Slice length follows the frame time: 5 ms at 60 fps, more on slow machines so it still finishes soon.
-  let sliceStart = performance.now(), lastFrame = sliceStart, budget = 5, done = false;
-  ctx.onUpdate(() => {
-    if (done) return;
-    const now = performance.now();
-    budget = Math.min(150, Math.max(5, (now - lastFrame) * 0.3));
-    lastFrame = now;
-  });
-  const due = () => performance.now() - sliceStart > budget;
-  const pause = () => new Promise((res) => setTimeout(() => { sliceStart = performance.now(); res(); }, 0));
+  const rest = ctx.rests();
   const [{ segments }, { points }] = await Promise.all([ctx.load('roads'), ctx.load('furniture')]);
   const H = ctx.heightAt;
   // Where a railway is raised on a bridge, its wires follow the track, and masts within reach stand on the edge of its deck.
@@ -163,7 +154,7 @@ async function build(ctx) {
   }
 
   // ---------- Mapped masts
-  await pause();
+  await rest();
   let moved = 0, dropped = 0;
   /** Masts are often mapped on or beside the rails: slide them sideways until trams can pass. */
   const afloat = (x, z) => !!ctx.bridges?.inWater(x, z) && !ctx.bridges.deckAt(x, z);
@@ -188,7 +179,7 @@ async function build(ctx) {
     mastGrid.insert(m, m.x, m.z, m.x, m.z);
   }
   for (const m of mapped) {
-    if (due()) await pause();
+    await rest();
     if (m.used) continue;
     const t = nearestTrack(m.x, m.z, 16);
     if (!t) continue;
@@ -304,7 +295,7 @@ async function build(ctx) {
         const s = sup[i - 1] + (gap * k) / n;
         // A span for the neighbouring track may already have covered this spot.
         if (s < 0 || s > tr.len || tr.inTunnel(s) || tr.sup.some((q) => Math.abs(q - s) < 14)) continue;
-        if (due()) await pause();
+        await rest();
         // Nothing to hold on to right here? Look a little up and down the track, then wider.
         const step = Math.min(6, gap / n / 5);
         tries: for (const wide of [false, true]) for (const k of [0, 1, -1, 2, -2]) {
@@ -331,7 +322,7 @@ async function build(ctx) {
     }
   }
   for (const tr of tracks) {
-    if (due()) await pause();
+    await rest();
     const p = tr.xz;
     for (let i = 0; i + 3 < p.length; i += 2) {
       contact(tr, tr.cum[i / 2], p[i], p[i + 1], railH(tr.cls, p[i], p[i + 1]), tr.cum[i / 2 + 1], p[i + 2], p[i + 3], railH(tr.cls, p[i + 2], p[i + 3]));
@@ -354,7 +345,7 @@ async function build(ctx) {
   }
 
   // ---------- Meshes
-  await pause();
+  await rest();
   const group = new THREE.Group();
   group.name = 'catenary';
   /** Adds a tile's mesh; core/perf.js hides it while all of it is more than `reach` metres away. */
@@ -407,6 +398,7 @@ async function build(ctx) {
   instances(geo.arm, arms, TILE / 2, 500, false, (a) => { along(a); o.scale.set(1, 1, a.len); });
   o.scale.set(1, 1, 1);
   instances(geo.insulator, insulators, TILE / 4, 60, false, along);
+  ctx.prepare(group, true);
   ctx.scene.add(group);
   ctx.onUpdate(wire.update);
 
@@ -423,7 +415,6 @@ async function build(ctx) {
     wireKm: Math.round(wireLen / 100) / 10, mappedMasts: mapped.length, movedMasts: moved, droppedMasts: dropped, addedMasts: masts.length - mapped.length,
     arms: arms.length, spans, wirePieces: pieces,
   };
-  done = true;
   ctx.mark('catenaryBuilt');
 }
 

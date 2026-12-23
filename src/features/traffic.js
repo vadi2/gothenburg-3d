@@ -26,7 +26,6 @@ const RIDE_RADIUS = 420;
 const ACCEL = 2.2, BRAKE = 3, MIN_GAP = 2;
 const LANE_CAPACITY_GAP = 14;            // metres kept free around a newly placed vehicle
 const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-details.js
-const BUILD_BUDGET_MS = 6;               // per frame, while the lane network is being built
 const NEAR = { standard: 42, cinematic: 110 }, MAX_NEAR = 48; // metres within which vehicles get their detailed model, and how many of a type
 const EYES = 420, ALERT = 100;           // metres from the focus within which drivers look out for vehicles from other lanes; further than ALERT every third frame
 const ZEBRA_STOP = 2.6;                  // metres from the middle of a zebra crossing to where drivers stop for it
@@ -613,19 +612,13 @@ export default {
       // street-details.js starts its lamp clock in the frame in which it sets this, and updates before us.
       if (ctx.stats.streetProps) lampTime += dt;
       if (!net) {
-        const until = performance.now() + BUILD_BUDGET_MS;
-        while (!net && performance.now() < until) {
-          const step = building.next();
-          if (step.done) net = ctx.traffic.network = step.value;
-        }
-        if (!net) return;
+        let step;
+        if (!ctx.spare(() => (step = building.next()).done)) return;
+        net = ctx.traffic.network = step.value;
         ctx.stats.trafficLanes = net.lanes.length;
         ctx.mark('traffic');
       }
-      if (details) {
-        const until = performance.now() + BUILD_BUDGET_MS / 2;
-        while (details && performance.now() < until) if (details.next().done) details = null;
-      }
+      if (details && ctx.spare(() => details.next().done)) details = null;
       time += dt; frame++;
       const jumped = updateFocus();
       if ((refreshIn -= dt) <= 0 || jumped) { refreshNearby(); refreshIn = 1; }

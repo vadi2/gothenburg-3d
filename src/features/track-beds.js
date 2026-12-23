@@ -34,16 +34,7 @@ export default {
 
 async function build(ctx) {
   const { THREE } = ctx;
-  // Slice length follows the frame time: 5 ms at 60 fps, more on slow machines so it still finishes soon.
-  let start = performance.now(), lastFrame = start, budget = 5, done = false;
-  ctx.onUpdate(() => {
-    if (done) return;
-    const now = performance.now();
-    budget = Math.min(100, Math.max(5, (now - lastFrame) * 0.2));
-    lastFrame = now;
-  });
-  const pause = () => new Promise((r) => setTimeout(() => { start = performance.now(); r(); }, 0));
-  const rest = async () => { if (performance.now() - start > budget) await pause(); };
+  const rest = ctx.rests();
 
   const [{ segments }, { landuse }] = await Promise.all([ctx.load('roads'), ctx.load('landuse')]);
   const H = ctx.groundAt ?? ctx.heightAt;
@@ -130,12 +121,12 @@ async function build(ctx) {
     tris += t.idx.length / 3;
     await rest();
   }
+  ctx.prepare(group, true);
   ctx.scene.add(group);
   ctx.stats.trackBeds = { ballastM: Math.round(metres[BALLAST]), grassM: Math.round(metres[GRASS]), settsM: Math.round(metres[SETTS]), triangles: tris };
   /** For wheels and feet: how far the bed at x,z lies above the ground, or 0. */
   ctx.trackBedAt = (x, z) => Math.max(0, laid.at(x, z) - H(x, z));
   ctx.mark('trackBedsBuilt');
-  done = true;
 }
 
 /** Points every STEP metres or less along a track, with the sideways direction (mitred, so beds join). */

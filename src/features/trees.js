@@ -71,13 +71,12 @@ export default {
       ctx.mark('treesPlanted');
     })();
     let done = false;
-    ctx.onUpdate((dt) => {
+    ctx.onUpdate(() => {
       if (!asked) { asked = true; load(); } // the map of trees must not compete with the downloads that the start waits for
       if (done || !data) return;
-      // Slow frames get longer slices, so slow machines don't wait forever.
-      const end = performance.now() + Math.max(8, dt * 500);
-      while (!done && performance.now() < end) done = job.next().done;
-      ctx.stats.treesMs = Math.round((ctx.stats.treesMs || 0) + performance.now() - end + Math.max(8, dt * 500));
+      const t = performance.now();
+      done = ctx.spare(() => job.next().done, 4); // a city without trees looks bare: these first
+      ctx.stats.treesMs = Math.round((ctx.stats.treesMs || 0) + performance.now() - t);
     });
   },
 };

@@ -4,7 +4,6 @@
 // Placed in slices after `ready`, once furniture.js knows where the mapped lamps are.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { slice } from './street-index.js';
 import { model, cyl } from './street-models.js';
 import { wireMaterial } from './catenary.js';
 
@@ -21,11 +20,10 @@ export default {
   async init(ctx) {
     const { segments } = await ctx.load('roads');
     let work = null, done = false;
-    ctx.onUpdate((dt) => {
+    ctx.onUpdate(() => {
       if (done || !(work ||= ctx.lampHeads && hang(ctx, segments))) return;
-      const t0 = performance.now();
       try {
-        while (!done && performance.now() - t0 < slice(dt)) done = work.next().done;
+        done = ctx.spare(() => work.next().done);
       } catch (err) {
         console.error('[feature hung-lamps]', err);
         done = true;

@@ -7,6 +7,7 @@ import { createRoadIndex } from './road-index.js';
 import { fetchLayer } from './layers.js';
 import { readQuality } from './quality.js';
 import { createLater } from './later.js';
+import { createSpareTime } from './spare-time.js';
 import { createMaterials } from './materials.js';
 
 // Downloads that start immediately; keep in step with the preloads in index.html.
@@ -19,7 +20,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
   // Start every download immediately; features await the ones they need.
   for (const name of LAYERS) fetches[name] = fetchLayer(name);
 
-  const updaters = [];
+  const updaters = [], time = createSpareTime();
   const colliders = new Grid(40);
   const roads = createRoadIndex();
   const passFns = [];
@@ -56,7 +57,16 @@ export function createContext({ renderer, scene, camera, onProgress }) {
 
     /** Register a per-frame callback fn(dt, ctx). */
     onUpdate(fn) { updaters.push(fn); },
-    _update(dt) { for (const fn of updaters) fn(dt, ctx); },
+    _update(dt) { time.frame(); for (const fn of updaters) fn(dt, ctx); },
+
+    /**
+     * For work that goes on while the player rides; call it once per frame from onUpdate. Runs step() until it returns
+     * true (finished) or this feature's part of the frame is used up, and returns whether it finished. See spare-time.js.
+     * weight: more than 1 for what the player misses most.
+     */
+    spare(step, weight = 1) { return time.spare(step, weight); },
+    /** The same for async work: `const rest = ctx.rests()`, then `await rest()` between two steps. */
+    rests() { return time.rests(ctx.onUpdate); },
 
     /**
      * Static obstacles the bike cannot enter. ring: Float64Array [x,z,...] in world metres.
@@ -98,8 +108,9 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     /**
      * Compile the shaders of a mesh that will only be made when the player comes near, before that: see
      * warm-programs.js. `what`: a mesh like it (`likeMesh`), or a function that compiles one program.
+     * `hold`: `what` is a mesh or group about to be drawn; keep it hidden until its shaders are ready.
      */
-    prepare(what) { ctx._prepare.push(what); },
+    prepare(what, hold = false) { ctx._prepare.push([what, hold]); },
     _prepare: [],
 
     /** Work that goes on (in a worker) while later features build. Boot waits for it before the first frame. */
