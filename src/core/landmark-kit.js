@@ -67,7 +67,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     const b = buildings[i], last = buildings.pop(); // houses take their colour from their place in the list, so keep the rest in order
     if (last !== b) buildings[i] = last;
     const ring = flatToXZArray(b.r[0]);
-    if (solid) ctx.addCollider(ring, 'building', b);
+    if (solid) { ctx.addCollider(ring, 'building', b); (ctx.modelled ??= []).push(b); } // modelled: walls that are no longer in the list, for the trees
     taken.set(ring, b);
     return ring;
   };
@@ -183,6 +183,7 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
         vec2 alongX = dFdx(vSurf), alongY = dFdy(vSurf);
         int photoKind = photoOn > 0.0 ? photoOf(diffuseColor.rgb) : -1;
         if (photoKind >= 0) { sPhoto = photoPick(photoKind, vSurf, alongX, alongY); sPhoto.tilt *= photoOn; }
+        if (abs(vKind - 13.0) < 0.5) sFacing = dot(normalize(vNormal), normalize(vViewPosition));
         diffuseColor.rgb = surface(diffuseColor.rgb);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
@@ -225,6 +226,7 @@ const SURFACE_PARS = /* glsl */ `
 uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
 varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom;
 Photo sPhoto = PHOTO_NONE;
+float sFacing = 1.0; // of a water jet: 1 in its middle, 0 at its rim
 int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
   return k == 1 ? (c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
@@ -281,8 +283,13 @@ float paneMirror(vec3 v, vec3 n) { return 0.26 + 0.05 * sin(vPane * 7.0) + 0.7 *
 vec3 drawn(vec3 c) {
   int k = int(vKind + 0.5);
   if (k == 13) { // jets break up into drops on their way: outward (0), inward (1) or straight down (2)
-    float r = length(vSpot.xz), run = vPane < 1.5 ? (vPane < 0.5 ? r : -r) * 13.0 - uClock * 22.0 : vSpot.y * 8.0 + uClock * 40.0;
-    if (sNoise(vec2(vPane < 1.5 ? atan(vSpot.z, vSpot.x) * 40.0 : vSpot.x * 23.0 + 90.0, run)) > (vPane < 0.5 ? mix(0.72, 0.38, smoothstep(1.6, 4.4, r)) : vPane < 1.5 ? mix(0.38, 0.72, smoothstep(2.5, 4.0, r)) : 0.42)) discard;
+    // Water in the air moves level at an even speed, so the drops are counted along the ground; \`steep\` keeps them from stretching where it falls.
+    float r = length(vSpot.xz), gone = vPane < 0.5 ? (r - 1.05) / 3.85 : clamp((4.2 - r) / 1.9, 0.0, 1.0), rate = vPane < 1.5 ? 7.5 : 4.5;
+    float steep = vPane < 1.5 ? length(vec2(1.0, vPane < 0.5 ? 1.35 - 2.78 * gone : 0.8 - 2.2 * gone)) : 1.0;
+    float run = vPane < 1.5 ? (vPane < 0.5 ? r : -r) * rate - uClock * 13.0 + 3.0 * floor(atan(vSpot.z, vSpot.x) * 1.9099 + 0.5 * vPane) : vSpot.y * rate + uClock * 22.0 + 2.5 * sin(vSpot.x * 7.0);
+    float drop = floor(run), size = 0.55 + 0.45 * sHash(vec2(drop + 300.0, 7.0)), torn = vPane < 1.5 ? smoothstep(0.05, 0.6, gone) : 1.0;
+    float along = (fract(run) - 0.5 - 0.3 * torn * (sHash(vec2(drop + 300.0, 31.0)) - 0.5)) / rate * steep, reach = mix(0.62 / rate * steep, 0.075 * size, torn);
+    if (along * along / (reach * reach) + (1.0 - sFacing * sFacing) / mix(1.0, size, torn) > 1.0) discard;
   }
   if (k == 0 || (k > 8 && k < 16)) return c;
   if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // the wheel's cabins: gloss paint, grubby at the bottom

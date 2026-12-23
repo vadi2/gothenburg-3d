@@ -14,7 +14,7 @@ const CLEAR = 1.1;         // m beside every street, path and track that stay fr
 const WIDTHS = [[0, 4], [4, 7], [7, 11], [11, 24]].map(([a, b]) => [b, (s) => !s.bridge && (s.width || 3.4) > a && (s.width || 3.4) <= b]);
 const BLOCK = 12, STEP = 0.7, MOVE = 4, MAX_ABOVE = 25; // m
 /** The rough shore west of the art hall at Röda Sten: along this line, and as far inland. */
-export const RODA_STEN = { line: [[-3908.3, 1976.6], [-3907.2, 1978.8], [-3965.6, 2010.2], [-3972.7, 2010.3]], deep: 34 };
+export const RODA_STEN = { line: [[-3908.3, 1976.6], [-3907.2, 1978.8], [-3965.6, 2010.2], [-3972.7, 2010.3]], deep: 34, pier: [-3936, 1994.3] }; // pier: where it leaves the shore, build_city.py
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 

@@ -1,6 +1,7 @@
 // What stands on the playgrounds of the housing estates, as plain geometry with vertex colours: front towards +z, origin on the ground.
 // Every leg goes DEEP into the ground, because playgrounds slope.
 import { model, box, cyl } from '../features/street-models.js';
+import { grain, BARE, PAINTED } from '../core/board-look.js';
 
 const DEEP = 0.55;
 const STEEL = '#8d9498', CHAIN = '#6f777c', RUBBER = '#1d1f20', SAND = '#b9a57c', ROPE = '#33393f', SHEET = '#b4babd';
@@ -173,15 +174,17 @@ export const SORTS = {
 
 /** Low timbers along lines [[x, y, z], [x, y, z]], half sunk into the ground. */
 export function timbers(T, lines) {
-  return model(T, lines.map(([a, b], i) => [board(T, [a[0], a[1] - 0.14, a[2]], [b[0], b[1] - 0.14, b[2]], 0.13, 0.36), TIMBER[i % 3]]));
+  const parts = lines.map(([a, b], i) => [board(T, [a[0], a[1] - 0.14, a[2]], [b[0], b[1] - 0.14, b[2]], 0.13, 0.36), TIMBER[i % 3]]);
+  return grain(T, model(T, parts), parts, () => BARE);
 }
 
 /** One thing: its geometry, darker towards the ground, where rain splashes sand and dirt on it. */
 export function build(T, sort, paint, luck) {
-  const geo = model(T, SORTS[sort].make(T, PAINTS[paint], luck)), p = geo.attributes.position.array, n = geo.attributes.normal.array, c = geo.attributes.color.array;
+  const parts = SORTS[sort].make(T, PAINTS[paint], luck), geo = model(T, parts), p = geo.attributes.position.array, n = geo.attributes.normal.array, c = geo.attributes.color.array;
   for (let i = 0; i < p.length; i += 3) {
     const k = (0.7 + 0.3 * Math.min(1, Math.max(0, p[i + 1]) / 0.4)) * (n[i + 1] < -0.5 ? 0.75 : 1);
     c[i] *= k; c[i + 1] *= k; c[i + 2] *= k;
   }
-  return geo;
+  // Glazed panels of the tower, but not the steel of swings and slides, which has the same paint.
+  return grain(T, geo, parts, (colour, i) => (TIMBER.includes(colour) ? BARE : sort === 'tower' && parts[i][0].type === 'BoxGeometry' && Object.values(PAINTS[paint]).includes(colour) ? PAINTED : 0));
 }

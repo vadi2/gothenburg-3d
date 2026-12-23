@@ -1,6 +1,7 @@
 // What stands outside the doors of the post-war blocks, as plain geometry with vertex colours: front towards +z, origin on the ground.
 import { model, box, cyl } from '../features/street-models.js';
 import { PLACES, APART } from './doors.js';
+import { grain, BARE, PAINTED } from '../core/board-look.js';
 
 const DEEP = 0.45; // m into the ground, because yards slope
 const ZINC = '#8b9296', PALE = '#a3a9ab', CONCRETE = '#8d8a82', ROOF = '#2f3233';
@@ -30,7 +31,7 @@ export function bench(T, fine) {
   for (let i = 0; i < 4; i++) parts.push([box(T, 1.6, 0.035, 0.095, 0, 0.45, -0.02 + i * 0.11), WOOD[i % 3]]);
   for (let i = 0; i < 2; i++) parts.push([new T.BoxGeometry(1.6, 0.095, 0.03).rotateX(-0.2).translate(0, 0.64 + i * 0.14, -0.12 - i * 0.03), WOOD[(i + 1) % 3]]);
   for (const x of [-0.6, 0.6]) for (const [a, b] of [[[x, -DEEP, 0.3], [x, 0.43, 0.3]], [[x, 0.42, 0.33], [x, 0.42, -0.08]], [[x, -DEEP, -0.05], [x, 0.43, -0.08]], [[x, 0.42, -0.08], [x, 0.84, -0.18]]]) parts.push([limb(T, a, b, 0.02, n), '#4a4f50']);
-  return shade(model(T, parts));
+  return grain(T, shade(model(T, parts)), parts, (colour) => (WOOD.includes(colour) ? BARE : 0));
 }
 
 /** A small bin of sheet on a post. */
@@ -53,12 +54,13 @@ export function carpets(T, fine) {
 
 /** A shed for bins and paper: upright boards with a gap for air under a low roof, a pair of doors and a lamp. 4.1 x 2.9 m. */
 export function shed(T, fine, [wall, trim]) {
-  const parts = [], w = 3.9, d = 2.7, front = 2.45, back = 2.15, low = 0.12, tone = new T.Color();
+  const parts = [], w = 3.9, d = 2.7, front = 2.45, back = 2.15, low = 0.12, tone = new T.Color(), painted = new Set([wall, trim]);
   const boards = (len, at, h) => { // upright boards, each a little lighter or darker than the next
     const many = fine ? Math.round(len / 0.145) : Math.round(len / 0.58), b = len / many;
     for (let i = 0; i < many; i++) {
       const u = (i + 0.5) * b - len / 2, v = Math.sin(i * 12.9 + len * 7) * 43758.5, k = 0.86 + 0.26 * (v - Math.floor(v));
-      parts.push([at(u, b - (fine ? 0.012 : 0), h(u)), `#${tone.set(wall).multiplyScalar(k).getHexString()}`]);
+      const colour = `#${tone.set(wall).multiplyScalar(k).getHexString()}`;
+      painted.add(colour); parts.push([at(u, b - (fine ? 0.012 : 0), h(u)), colour]);
     }
   };
   parts.push([box(T, w - 0.06, front - 0.3, d - 0.06, 0, (front - 0.3) / 2 + low, 0), '#1c1b19']); // the dark behind the gaps
@@ -76,6 +78,7 @@ export function shed(T, fine, [wall, trim]) {
   const tilt = -Math.atan((front - back) / d), mid = (front + back) / 2 + 0.06;
   parts.push([new T.BoxGeometry(w + 0.5, 0.06, d + 0.6).rotateX(tilt).translate(0, mid, 0), ROOF], [new T.BoxGeometry(w + 0.54, 0.14, 0.03).translate(0, mid + ((d + 0.6) / 2) * ((front - back) / d) - 0.02, (d + 0.6) / 2), trim]);
   // Two doors in frames, hinges, a handle.
+  painted.add(`#${tone.set(wall).multiplyScalar(0.8).getHexString()}`);
   for (const s of [-1, 1]) {
     parts.push([box(T, 0.8, 1.92, 0.035, s * 0.42 - 0.6, low + 0.98, d / 2 + 0.03), `#${tone.set(wall).multiplyScalar(0.8).getHexString()}`]);
     if (fine) for (const y of [0.4, 1.7]) parts.push([box(T, 0.7, 0.05, 0.02, s * 0.42 - 0.6, low + y, d / 2 + 0.055), ZINC]);
@@ -84,7 +87,7 @@ export function shed(T, fine, [wall, trim]) {
   parts.push([box(T, 1.79, 0.07, 0.05, -0.6, low + 2.02 - 0.03, d / 2 + 0.03), trim], [box(T, 0.03, 0.18, 0.05, -0.52, low + 1.02, d / 2 + 0.07), PALE]);
   parts.push([box(T, 0.62, 0.42, 0.012, 1.15, 1.62, d / 2 + 0.025), '#c8c9c4'], [box(T, 0.62, 0.09, 0.004, 1.15, 1.76, d / 2 + 0.034), '#3f6b4c']); // what goes into which bin
   if (fine) for (let i = 0; i < 4; i++) parts.push([box(T, 0.07, 0.07, 0.004, 0.94 + i * 0.14, 1.6, d / 2 + 0.034), ['#3b5f86', '#8a7a3c', '#86543a', '#5c6266'][i]]);
-  return shade(model(T, parts));
+  return grain(T, shade(model(T, parts)), parts, (colour) => (painted.has(colour) ? PAINTED : 0));
 }
 
 /** Nine concrete slabs with open joints, 1.05 m square, lying in the slope. */

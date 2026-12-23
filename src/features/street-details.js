@@ -15,6 +15,7 @@ import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
 import { offPath } from './furniture.js';
 import { elbowRoom } from './elbow-room.js';
+import { TRUNK as STEM } from './posts.js';
 import { cadParts } from './cad-parts.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
 import { bollardStone, placeGates, placeSeats, potGeo, crownGeo, seatGeo, walkSign, walkSignFine } from './street-walks.js';
@@ -151,10 +152,10 @@ function* createTiles(ctx, group, streets, crossings, photo) {
   yield;
 
   const fine = ctx.quality === 'cinematic', map = yield* pavementTexture(ctx);
-  const shown = { value: 1 };
-  const mat = dissolve(new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
+  const mat = new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
     ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
-  }), shown);
+  });
+  const show = dissolve(ctx, mat);
   photographed(mat, photo);
   ctx.prepare(likeMesh(mat));
   const built = new Map(); // key -> Mesh | null (empty)
@@ -207,7 +208,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
 
   return {
     /** 0: nothing to see, 1: everything. */
-    fade(amount) { shown.value = amount; wear.fade(amount); },
+    fade(amount) { show(amount); wear.fade(amount); },
     update(x, z) {
       const R = Math.ceil(VIEW / TILE), cx = Math.floor(x / TILE), cz = Math.floor(z / TILE);
       const missing = [];
@@ -641,6 +642,7 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
   const post = (r) => [[0, 0, 0, 0, r]];
   const GLASS = [[-1.9, -0.7, 1.9, -0.7, 0.05], [-1.9, -0.7, -1.9, 0.7, 0.05], [1.9, -0.7, 1.9, 0.7, 0.05]];
   const room = ctx.furniture?.room ?? elbowRoom(ctx); // with the lamps and benches in it
+  for (const [i, t] of (ctx.trees?.list ?? []).entries()) { if (i % 1000 === 999) yield; room.add({ x: t.x, z: t.z }, post(STEM[t.sp] * t.s)); }
   const aside = (it) => room.settle(it, post(0.25), (x, z) => free(x, z) && !ctx.nearestRoad(x, z, 0.4, WALKED));
   const bins = allBins.filter(aside), boxes = allBoxes.filter(aside), bollards = allBollards.filter((it) => room.settle(it, post(0.1), () => false, 0));
   kind(binGeo(THREE), lambert, bins, { near: fine.binFine });
