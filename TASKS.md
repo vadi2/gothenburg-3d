@@ -51,29 +51,19 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls.
 
-**T01 (ground)**
-- (-600,-800): the piers of Frihamnen are one big lawn down to the edge of the quay. They are asphalt and concrete.
-- (-3950,-717), (-3890,-2300), (3500,-1800): the city stops in a straight line and bare green hills follow. Seen from the air this
-  is the biggest flaw of all: woods, fields and a hint of houses should go on into the haze (trees with T02).
-
 **T07 (facades and roofs)**
 - (227,200), (-287,284): roofs of whole blocks in bright turquoise, mint and pale blue next to wine red. Copper green belongs on a few
   churches and public buildings; most roofs here are red tile, black sheet metal or grey.
-- (-1367,1030), (-2968,509): buildings drawn inside each other, 7 places in all (`buildings overlap`).
-
-**T14 (traffic)**
-- (584,-876), (-617,-1786), (2207,2743): large yards and car parks without a single parked car.
 
 **T15 (shops)**
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
 
-**T17 (bridges and quays)**
-- (-2845,689), (-2828,728), (-3044,839): houses of three to five floors rise straight out of the river at Eriksberg. They need a
-  pier or a quay deck to stand on, joined to the wooden jetties beside them.
-
 **T24 (highways and railways)**
-- (1760,863), (1829,653), (1793,749): Västkustbanan is in a tunnel here, but its tracks are drawn on the ground, through eight houses
-  (`home on a railway`). In the data it is one long segment marked level 1.
+- (903,-2034), (907,-2232), (-3624,2340): bridges with only 2 to 3 m of room over a motorway, 16 in all (`low bridge over a street`).
+  At the first the motorway runs into the solid wall of the ramp above it.
+- (3349,442): a footbridge ends in mid-air above Birkagatan.
+- (-3768,2159), (-1630,3954): the end of the bridge lies up to 2 m below the ground, so the bike sinks into the hillside: the southern
+  end of Älvsborgsbron, and the path beside Högsboleden (`street under the ground`).
 - (-355,-64), Packhusplatsen: tracks marked level -1 in the data lie on the ground, across the square. They should not be drawn.
 - (121,-616): Gullbergs Strandgata ends in nothing.

@@ -14,6 +14,9 @@
 |---|---|
 | `tools/export.mjs` | takes a place out of the running game: raw meshes, instances, trees |
 | `tools/compile.cpp`, `facade.h`, `tree.h` | dump to `.gscn`: real windows, sills, cornices, grown trees, named materials |
+| `tools/people.mjs`, `people.h`, `fetch-people.sh` | Rocketbox people: 4 poses and 16 steps of a walk each |
+| `tools/place.py`, `shots/*-street.txt` | who and what stands where, written along a street, turned into `--extras` for `gbg-compile` |
+| `src/sparks.*` | fairy lights: points drawn exactly after tracing, since rays would hit them only now and then and flicker |
 | `tools/fetch-assets.py` | materials and skies from Poly Haven (CC0) |
 | `shaders/pathtrace.wgsl`, `material.wgsl`, `trace.wgsl` | light |
 | `shaders/film.wgsl` | lens and film: glow, streaks, ghosts, halation, colour fringes, AgX curve, grain |
@@ -31,7 +34,11 @@
 - The browser's shader compiler wants brackets where `*` or `<<` meets `^` or `|`, and reserves more words (`from`). `tests/shaders.mjs` checks.
 - Chromium without a graphics card shows WebGPU canvases only with `--use-angle=swiftshader --disable-vulkan-surface --use-vulkan=swiftshader`,
   and even then screenshots miss them: read the canvas with `toDataURL`.
+- Terrain comes up through streets in the dump: `compile.cpp` cuts it away under them.
+- A sun below the horizon still cost a ray per bounce. `options.cpp` switches it off.
+- The site's address ends at its own domain over plain http, where browsers have no WebGPU: `web/film.js` changes to https.
 - Release files on GitHub cannot be fetched by a web page (no CORS).
 
 ## Next
-Avenyn, night and fog, people and better cars, then the film.
+The film: Avenyn behind an umbrella, low over the wet street, Götaplatsen, the harbour at golden hour. Then Avenyn in the two
+downloads, fog, a third place. Weak: near asphalt too smooth, plain dark house fronts, empty quay in the harbour.

@@ -21,6 +21,265 @@ How to read the notes
 6. **Ground floors differ from the floors above**: another material, darker plinth of 0.4-1 m, bigger openings, awnings.
 7. **Windows are dark with thin red-brown, green or grey frames**, set back 10-15 cm, and nearly every one reflects sky or a wall.
 
+## Close-ups: materials and objects
+
+D1-D17 are CC BY or CC BY-SA, checked on their own pages on 23 December 2026. O1-O14 are the project owner's own photos.
+
+**Quick table** (median colours, light in brackets)
+
+| Thing | Colour | From |
+| --- | --- | --- |
+| Granite setts, dry | `#aeaead` grey stone, `#b2a9a5` pink stone, `#a29c98` over an area (overcast) | D1 |
+| Granite setts, wet | `#6f6c6d` (overcast), `#624d39` (warm, late) | D2, D3 |
+| Asphalt, dry | `#8c8886` (sun), `#b0b5c5` (open sky, pale), `#4c4741` (dark exposure) | D14, D9, D5 |
+| Concrete paving stones | `#a39c9d` (overcast) | D13 |
+| Old tram, blue and white | `#79b9e6`, `#f7f7f5` (overcast, sunlit side) and `#616b7f` for the same blue in shade, dirty | D13 |
+| Newer tram, blue and cream | `#ece6d1` cream (sun); the blue is a much deeper one than on the old trams | D15 |
+| Lime tree bark | `#403124` (shade) | D10 |
+| Fallen lime leaves | `#d6b38e` (overcast), `#a2784e` (shade) | D9, D10 |
+| Red sheet roof | `#9d3427` (low sun) | D6 |
+
+### D1. Setts in fans, dry, seen from standing height
+- https://www.flickr.com/photos/mikecogh/8084674059/ - Michael Coghlan, CC BY-SA 2.0, 26 September 2012, overcast. Exact place in the city not given
+- **Saw, pattern:** segments of arcs that meet in valleys, so the rows bend one way and then the other. Within an arc the stones are nearly square; where two arcs meet there are cut, narrow and wedge-shaped ones.
+- **Saw, stones:** about half are light grey, a third pinkish brown, the rest dark or yellowish. Tops are slightly domed, with rounded, chipped corners and small dark pits.
+- **Saw, joints:** a finger wide, 1-1.5 cm (guess), dark grit with reddish grains, moss in patches, not everywhere: mostly in the valleys and next to things nobody walks on.
+- **Saw, iron anchor on top:** thick black paint `#72808e` in sky light, worn to rust on the edges, hammered surface.
+- **Guess:** stones 9-11 cm, arcs 1.2-1.5 m wide.
+
+### D2. The same kind of street wet: Haga
+- https://www.flickr.com/photos/mikecogh/8079548281/ - Michael Coghlan, CC BY-SA 2.0, 25 September 2012, after rain, overcast
+- **Saw, ground:** carriageway in small setts laid in arcs, then a straight band of larger stones that works as a gutter, then straight rows up to the wall. Each wet stone has its own small highlight towards the sky, and dark joints; there is no mirror surface except in dips. Leaves collect
+  in one low spot. Wet area `#6f6c6d`, gutter towards the sky `#8d8c92`.
+- **Saw, shop fronts:** ground floor with thin wooden pilasters between large panes, painted in the wall colour; stone plinth below the panes; beige cloth awning `#c3c3c3` on folding arms, sagging a little; warm wall lamps under it, lit in daylight; hanging baskets; a shaped sign on a black iron bracket.
+- **Saw, walls:** cream upright boards with cover strips `#aaa099`, dark red window frames `#5b4a48`; opposite, bright red brick `#8f5343` with patterned bands.
+- **Saw, street:** light folding tables and chairs in white metal; a lamp hanging on a wire; strings of small flags across the street.
+
+### D3. Corner house in Haga: every part of the type in one picture
+- https://www.flickr.com/photos/mikecogh/8079567991/ - Michael Coghlan, CC BY-SA 2.0, 25 September 2012, rain, warm white balance, wide lens
+- **Saw, form:** the corner is cut off, one window wide, with the shop door in it, two steps up. Three floors; the ground floor is painted brick `#9e8f79`, above it a tall moulding with a band of upright boards, then two floors of lengthways boards `#b6a68c`.
+- **Saw, roof edge:** large overhang carried by a row of small brackets, one between each pair of windows and more; dark underside.
+- **Saw, windows:** dark grey cross-bar windows (two leaves, two small panes on top), flat frame, small roof moulding only on the first upper floor. Regular spacing, 10 and 6 windows on the two sides.
+- **Saw, shop level:** dark green rounded awnings `#3c4442`, one per window, not one long; black boards beside the door; hanging signs at right angles to the wall; a wire with small bulbs along the whole house at the moulding.
+- **Saw, ground:** pavement in setts with a low rounded kerb that dies out at the corner; three round covers in the carriageway; everything wet and brown `#624d39`.
+- **Guess:** eaves at 11 m, ground floor 3.3 m, windows 2.2-2.4 m apart, overhang 0.6 m.
+
+### D4. Cast-iron cover at ground level
+- https://www.flickr.com/photos/vsolanoy/54670122010/ - Victor Solanoy, CC BY 4.0, 21 July 2025, Haga, overcast, blurred background
+- **Saw, cover:** old rectangular cover with two round fields: raised letters round the edge, a crown, a star and zigzag flashes. Relief about a finger thick. Raised parts are polished by feet `#63646a`, almost metallic; the hollows are full of dry grit, small stones and a leaf `#433f3b`.
+- **Use:** roughness should follow height: smooth tops, rough, lighter-brown bottoms. That one rule makes covers, setts and rails look real.
+- **Saw, street:** from this height the setts look like a wavy surface with a clear crown in the middle; the kerb on the right is one low stone line.
+
+### D5. Bike path markings and edges
+- https://www.flickr.com/photos/blondinrikard/15335981115/ - Blondinrikard Fröberg, CC BY 2.0, 20 September 2014, sun, dark exposure
+- **Saw, layout:** two-way bike half on the left, walking half on the right (figure of an adult and a child), one continuous white line between them. Bicycle symbol upside down to the oncoming rider, one arrow each way.
+- **Saw, paint:** `#887f71` on asphalt `#4c4741`: worn, warm grey, never pure white. Small holes where the grit shows through, ragged ends on the arrows.
+- **Saw, asphalt:** visible 5-10 mm stones, light and dark; bits of litter.
+- **Saw, edges:** a single row of small rough stones `#605346`, uneven, then a coarser, darker asphalt verge `#322d29`, then a steel guard rail on dark posts. On the other side a tube railing with shrubs through it.
+- **Guess:** symbol 1 x 1.6 m, arrows 1.6 m long, line 10 cm, path 4-4.5 m in all.
+
+### D6. Linnégatan: lamp, wires and gables in low sun
+- https://www.flickr.com/photos/blondinrikard/46356251264/ - Blondinrikard Fröberg, CC BY 2.0, 13 February 2019, late sun
+- **Saw, lamp:** black round post in two thicknesses with a collar; a thin half-circle arm; a long cone-shaped shade in grey metal, open at the bottom, with a small pointed leaf at the top. A different model from the white domes. In shade the post is `#171d30`: it takes on the blue of the sky.
+- **Saw, hanging lamps:** flat dark boxes on the span wires, one per 25-30 m (guess).
+- **Saw, houses:** five floors and an attic; yellow brick with cream plaster ornaments; curved Dutch-type gables; round-arched windows with dark red frames; small iron balconies stacked in columns, some with blue cloth. Red sheet roofs `#9d3427`. The ground floor is grey stone with shops.
+- **Saw, light:** the sun only reaches the top two or three floors: a sharp, slightly slanted line between orange light and blue-grey shade.
+- **Saw, trees:** bare, slim, trunk up to the first floor, crown narrow and open.
+
+### D7. Tram at blue hour, Stenpiren
+- https://www.flickr.com/photos/mammela/50896944511/ - Pasi Mämmelä, CC BY-SA 2.0, 30 January 2021, dusk, tram slightly blurred by movement
+- **Saw, tram:** cream upper part `#534a40` and blue skirt `#061721` (both dusk values), black front window, two pairs of flat headlights almost white, dark roof boxes. The inside is the brightest part: warm yellow-white, so you see seats and poles through the windows.
+- **Saw, ground:** the headlights make an orange stripe on the damp asphalt `#b37a58`; next to it `#342014`. Rails show as thin lines only near lights.
+- **Saw, railings:** thick black posts with a domed steel top, two thin tubes between them; the pavement edge in rows of setts.
+- **Saw, building:** thin dark roof with a wide overhang and small ceiling lamps, full-height glass with narrow uprights.
+- **Saw, sky:** `#0c2c52` high up, orange only in a narrow strip.
+
+### D8. Tram tracks in gravel, near Marklandsgatan
+- https://www.flickr.com/photos/blondinrikard/31010331496/ - Blondinrikard Fröberg, CC BY 2.0, date not shown (late autumn by the leaves), yellow tone added
+- **Saw, tracks:** crossing rails with a groove; brown sides, a narrow polished top. The ground is filled up to the rail head with dark gravel, dirt and old asphalt, not clean ballast, with brown stains along each rail.
+- **Saw, wires:** contact wire held by a star of thin span wires in several heights, with small insulators; concrete and steel masts of different ages, one with a yellow warning sign and scribbles at the foot.
+- **Saw, edges:** steel mesh fence with a rounded top corner, dented; brown grass; yellow brick slab blocks behind.
+
+### D9. Avenue in autumn, Vasagatan
+- https://www.flickr.com/photos/139907006@N06/26116603572/ - Joakim Karlsson, CC BY-SA 2.0, 17 October 2015, overcast
+- **Saw, crowns:** branches nearly level and dark, leaves in separate thin layers with sky between them. You see hundreds of small gaps: far from a solid ball. Yellow-green `#978f4b` over an area, single leaves from yellow to green.
+- **Saw, trunks:** black-brown to green-black `#1e251d`, thick at the foot, with many knobs and burrs, not straight cylinders; each leans a little differently.
+- **Saw, ground:** middle path in pale asphalt `#b0b5c5` with a row of small setts dividing it into two halves; a gravel strip under each tree row; leaves `#d6b38e` heaped by the trunks and along the edges, few in the middle.
+- **Saw, lamps:** white domes `#e9eef5` on long thin rods from a span wire, well below the crown.
+- **Guess:** path 5 m, tree spacing 5-6 m, trunk 0.5-0.6 m thick.
+
+### D10. Lime trunk close up, same avenue
+- https://www.flickr.com/photos/marcus_hansson/87498950/ - Marcus Hansson, CC BY 2.0, 30 September 2000 according to the page (the camera's clock may be off), low sun
+- **Saw, bark:** long, upright, slightly winding ridges with dark furrows, `#403124`; smoother and greener where the trunk splits, 2.5 m up; round burrs; small shoots with green leaves at the foot.
+- **Saw, ground:** leaves cover the soil completely `#a2784e`, thinner on the path, and lie in a line along the kerb. Path asphalt `#867468`, edge of small stones flush with the ground.
+- **Saw, street beside it:** pale blue-grey asphalt `#8d96a4` with one tram rail pair flush in it, stone kerb, cars parked by the facades.
+- **Saw, light:** the sun comes through the far crowns, which glow yellow while the near trunks stay dark.
+
+### D11. Facade detail: brick, glazed tiles and sheet-metal sills
+- https://www.flickr.com/photos/blondinrikard/8688598697/ - Blondinrikard Fröberg, CC BY 2.0, 28 April 2013, Vasagatan. Colours strengthened by the photographer: use the structure, not the colours
+- **Saw, brick:** smooth yellow brick; neighbouring stones range from pale yellow to orange-brown and violet-brown, some with dark burnt spots; dark narrow joints; a few chipped corners. One row in dark blue-violet glazed brick.
+- **Saw, relief:** three depths within one metre of wall: wall, a rounded moulding of shaped bricks, a sunk panel. Every ledge has a grey sheet-metal cover with a folded front edge, which gives a bright line with a dark shadow under it.
+- **Saw, tiles:** deep glossy green, blue-green and yellow flowers on a near-black ground: the only shiny surface on the wall.
+- **Use:** bright sheet-metal edge plus shadow below is cheap and removes the razor-sharp look of ledges.
+
+### D12. Car paint
+- https://www.flickr.com/photos/blondinrikard/22277903589/ - Blondinrikard Fröberg, CC BY 2.0, 25 October 2015, sun
+- **Saw:** the bonnet of a dark car is almost a mirror: at a flat angle it shows pale blue sky `#98c8e1` and, sharply, branches and orange leaves. The car's own colour only shows where it reflects something dark. The reflection bends with the panel and breaks at the panel gap.
+- **Saw, others:** a silver and a white car reflect the same trees much more weakly. Lamps are clear glass with a chrome inside. Fine dust and a few drops, visible only in the sky reflection.
+- **Use:** clear coat with low roughness on dark cars, and the sky must be in the reflection, otherwise they look like grey plastic.
+- **Saw, ground:** stone kerb with red-brown leaves on both sides; tree trunks tied to frames of wooden posts.
+
+### D13. Old tram up close, with pavement and kerb
+- https://www.flickr.com/photos/mpk/3556846898/ - Mike Knell, CC BY-SA 2.0, 22 May 2009, overcast. Place probably Vasagatan
+- **Saw, front:** white `#f7f7f5` above, light blue `#79b9e6` below, border just under the windscreen. Two windscreens with rounded corners in black rubber, divided by a white post; one wiper each. A middle headlight in a chrome ring, two round lower ones in blue cups. Three raised ribs run round the front at bumper height. Yellow coupler cover. Rows of
+  rivets along the sheet edges.
+- **Saw, roof:** the number box is a rounded hump that grows out of the roof; below it a black display with yellow-green text; an orange lamp on top. The roof is grey, streaked.
+- **Saw, side:** in shade and dirty, `#616b7f`; folding doors with tall narrow panes; windows in black rubber with a sliding upper part; adverts in frames; black mirror on an arm.
+- **Saw, wear:** dark runs under the roof edge, brown dust on the lower side, dents, slightly different blues on repaired panels.
+- **Saw, ground:** concrete paving stones `#a39c9d` in stretcher bond with thin dark joints, some set crooked; round covers; flat pale kerb `#a2a19e`, one hand wide, at the same height as the paving and about 10-15 cm above the track; dark asphalt `#68686b` with grooved rails.
+- **Guess:** paving stones 21 x 35 cm; the tram is 2.65 m wide, blue border 1.35 m above the rail.
+
+### D14. Old tram in full sun at a stop, Kungsportsplatsen
+- https://www.flickr.com/photos/pom-angers/48084790032/ - Pom', CC BY-SA 2.0, 8 May 2019, sun, strong contrast added
+- **Saw, tram:** two coupled cars; diamond pantographs, black, on both; the open door shows a grey inside with yellow edges on the steps.
+- **Saw, stop:** island platform with a curved end; black mesh fence on steel posts; tall white sign with a letter; glass shelter; lamp posts with a glass cylinder on a dark post.
+- **Saw, ground:** warm grey asphalt `#8c8886` with a crack pattern and patches, a round cover set in a ring of small setts; kerb of rounded, rough granite `#9a8e83` with dark joints, curved with short straight pieces; carriageway in worn dark paving with a painted bicycle.
+- **Saw, houses:** grey render `#969291` with small dark awnings that stick out on every window, black tile roof with a steep lower part and dormers.
+- **Saw, people:** nobody stands in the same pose or faces the same way: one on the phone, one carrying a bag over the shoulder, three walking with bags at different steps. Dark blue, black, olive clothes.
+
+### D15. Newer tram and a decorated steel mast
+- https://www.flickr.com/photos/pom-angers/48077383562/ - Pom', CC BY-SA 2.0, 8 May 2019, sun, strong contrast added
+- **Saw, tram:** boxy, slanted corners, flat sheets with visible joints; cream `#ece6d1` with a deep blue lower half (`#032d8f` here, too saturated by the processing); black rubber round the windows; blue plastic front skirt, scratched and paler than the side; dull patches where adverts have been.
+- **Saw, mast:** grey-green steel tube `#67655e` in three thicknesses, collars between them, cast foot with ornaments; it carries traffic lights with black backboards, span wires, and two white dome lamps on curved arms at different heights.
+- **Saw, ground:** the track area is paved with brown-grey stones `#837b77` between the rails, the pavement with brown setts `#85756b`, the crossing street with dark asphalt `#58565a`. A thin pale kerb.
+- **Saw, wires:** at least eight visible at once, crossing at different heights, with small black clamps. Thin, but they draw the picture together.
+- **Saw, houses:** grey render `#a7a69f` with wide white window frames; a white five-floor house with a round corner tower and green copper roof.
+
+### D16. Grass track and platforms, Seminariegatan
+- https://www.flickr.com/photos/16782093@N03/9232487651/ - Metro Centric, CC BY 2.0, 24 June 2012, after rain, overcast
+- **Saw, track:** two tracks in grass `#657b3e` with white clover; the grass is worn away on both sides of each rail, leaving brown-grey mud `#8a8483`; steel ties visible across in places. Low black fence between the tracks.
+- **Saw, platforms:** reddish concrete stones, wet, with a pale strip of large slabs at the edge; low, about 20-25 cm (guess).
+- **Saw, stop:** shelter with a thin curved roof, black frame, lit poster; tubular railing; bench with wooden slats; mast `#657072` painted over by graffiti up to head height.
+- **Saw, houses:** tall slab blocks, late 20th century by the look: strips of red-brown `#5e453d` or grey `#8e97a5` ribbed sheet, yellow brick in between, white box balconies `#babcc1` with railings, plants on some.
+- **Saw, lamps:** square flat heads on thin grey posts, one per 12-15 m (guess).
+
+### D17. Brick fronts in Vasastan in summer sun, with traffic
+- https://www.flickr.com/photos/blondinrikard/14365153277/ - Blondinrikard Fröberg, CC BY 2.0, 27 June 2014, sun, bright exposure
+- **Saw, fronts:** every house has another brick: yellow `#f8d69b`, orange-red `#bc8356`, grey-yellow. White stone bands, bay windows, brown window frames; rough pale stone at street level; all with the same height of eaves, about five floors.
+- **Saw, balconies:** iron, bowed at the front, mint green, stacked in columns; some with cloth or flowers. They throw long slanted shadows on the wall.
+- **Saw, roofs:** copper green with small dormers, next to bright red sheet.
+- **Saw, traffic:** a parked row in black, grey and white, mostly estates and SUVs, one small van; moving red and silver cars; a cyclist. The backs of signs are dark grey-green.
+- **Saw, tree:** in sun the big tree is nearly black in its own shade, with a lit rim only at the top.
+
+## The owner's own photos
+
+Taken by the owner of this project with a phone, looked at with their permission. They are private: no links, and quiet streets are given without a name.
+
+### O1. Zebra crossing and speed cushion in early summer sun
+- Owner's photo, May 2025, residential area, sun
+- **Saw, asphalt:** road `#868483`, path `#92867d`: light grey-brown, with stones of 5-10 mm visible in both. The road has darker, smoother tyre lanes and a black curved scuff at the turn.
+- **Saw, paint:** `#eae5d9`, slightly cream. The stripes are thick enough to have an edge, that edge is ragged along the stones, and there are small pits and a hairline crack in them.
+- **Saw, speed bump:** three rows of square concrete slabs `#bfbbb6` with a dark hole in each, then a chequered band in white, two rows.
+- **Saw, kerb:** rough granite `#afa597`, very low, in long pieces with an open joint, moss and grit along it. Next to it a row of old concrete slabs sunk at different angles, grass growing over.
+- **Saw, traffic island:** worn brown-grey setts in rows with weeds, low rounded kerb.
+- **Guess:** stripes 0.5 m wide, slabs 35 cm, kerb 5-8 cm high, 12 cm wide.
+
+### O2. Steep street with parked cars, morning shade
+- Owner's photo, August 2026, inner city
+- **Saw, light:** the whole street is in blue shade, pavement `#232936`, while the sky above is bright blue and white. No sharp shadows at all.
+- **Saw, pavement:** plain asphalt with cross joints, thin pale kerb; cars stand tight along it on both sides in grey, black, red and white.
+- **Saw, houses:** five floors; left, grey-yellow brick with black iron balconies in columns and red sheet roofs; right, white render with bands and corners in red brick, rough stone plinth, carved stone over the door.
+- **Saw, signs:** small hanging shop signs on black iron brackets, low on the wall. One lamp on a wire across the street.
+
+### O3. Residential street at night, half wet
+- Owner's photo, September 2025, landshövdingehus area, after a short shower
+- **Saw, ground:** the best picture so far of dry and wet side by side. Damp part `#211715`, nearly black but hardly shiny; dry part under the lamp `#605449`. The border between them is soft and
+  irregular, and follows where trees and cars kept the rain off.
+- **Saw, asphalt repairs:** black, wavy tar seams, a hand wide, run across the street and round a rectangular patch. Rusty square drain grate right by the kerb, one rusty round cover, one painted blue.
+- **Saw, kerb:** a single row of narrow granite `#685037`, no higher than a finger, with tufts of grass in the joints.
+- **Saw, house:** ground floor in yellow-white render `#c3b992`, above it ribbed sheet in dark red `#581410` with a thin white line between floors, white wooden frames, white downpipe. Two windows of
+  fifteen are lit.
+- **Saw, light:** a white lamp nearby and small orange ones further off: mixed colours in one street.
+
+### O4. Pedestrian shopping street at dawn
+- Owner's photo, August 2026, inside the moat
+- **Saw, ground:** setts `#747277` in the middle, damp; at the sides slabs with bands of setts. Low kerb, almost none.
+- **Saw, houses:** three to four floors in cream and yellow, green copper roofs with dormers; lamps on long iron wall brackets, white or grey bell-shaped shades. Shop windows lit warm, and facades lit
+  yellow from below, against a violet sky `#babfd7`.
+- **Saw, street:** large lampshades in six colours hung in rows on wires with small bulbs; concrete benches with a wooden seat; small trees in black pots every few metres.
+
+### O5. Corner by a small park, late autumn dusk
+- Owner's photo, residential area, overcast, red strip of sunset
+- **Saw, ground:** bike path in dark damp asphalt `#272a31`; where it meets the pavement, a field of red six-sided concrete stones `#463c44`; four rows of rough setts `#3f4243` as an edge; at the
+  corner a field of setts in rows with a lamp post and a tree in it. A puddle along the kerb.
+- **Saw, markings:** give-way line of slanted white squares, a white arrow and a bicycle on the path.
+- **Saw, lamps:** grey posts with a square bent arm and a hat-shaped lamp (flat round disc, short cone below), about one every 20 m.
+- **Saw, trees:** cherry-type trees with half their brown-orange leaves left `#452e17`, single leaves readable against the sky; two large willow-like trees still green. Leaves on the ground are few and stuck flat.
+
+### O6. Wide tram street in winter sun
+- Owner's photo, winter, inner city
+- **Saw, ground:** everything on the ground is blue: asphalt `#4a6177`, snow remains `#526a84`. Grey-white salt film on the road, snow only in the gutter and against the kerb, trodden and grey, broken into lumps.
+- **Saw, layout:** parked cars, a lane shared with two tracks, white and yellow lines, a divider of three rows of setts, one more lane, then parking and a pavement of setts.
+- **Saw, houses:** five to six floors; yellow brick on the left, red-brown brick `#5d4c50` (shade) on the right with stepped gables, bay windows and white frames. Low sun hits only the upper corner of a few houses far away.
+- **Saw, wires:** span wires every 20-25 m (guess), each with a dark dome lamp in the middle.
+
+### O7. Low December sun along a street
+- Owner's photo, December 2026, afternoon
+- **Saw, light:** the sun is just above the roofs at the end of the street. The wall on the right takes it at a flat angle: ribbed sheet glows `#f5b264`, every window sill is a bright line, and one pane throws back a white-gold flash.
+  Everything facing the camera is nearly black: path `#222026`, setts `#2c2d39`. Sky `#afcbd8` high up, yellow-white at the sun.
+- **Use:** about 1:35 in linear light between ground and lit wall in the same picture, after the camera has already evened it out. Long, soft-edged shadows run towards the camera.
+- **Saw, layout from left:** road, parked cars, a strip of setts with lamp posts and signs, a bike path with a dashed line, two rows of rough uneven setts, asphalt pavement, house wall with render plinth.
+
+### O8. New and old asphalt with a sett strip
+- Owner's photo, November 2026, daylight in shade
+- **Saw, asphalt:** fresh `#65717d` against old road `#828a93`: fresh asphalt is darker, bluer and very even; old is lighter with patches and streaks. The seam is a straight, slightly raised, sealed line.
+- **Saw, setts:** strip of four stones `#a2a6a5`, hand-cut and uneven; the strip wanders a little and has wide open joints without grass. Towards the camera, spilled mortar covers the stones.
+- **Saw, old concrete:** `#868b8f`, long ribs, dark stains.
+- **Saw, road works:** red-and-yellow striped boards on both sides, orange signs, wire fence: common in the whole city.
+
+### O9. Asphalt pavement with leaves
+- Owner's photo, November 2026, overcast
+- **Saw, pavement:** old asphalt `#8b857f`, brownish, with a long lengthways joint and a darker, greener part next to the house. New road asphalt `#6d6b6d`.
+- **Saw, kerb:** pale granite `#b6b1ac`, about 5 cm high, in long pieces out of line with each other; behind it an open black crack, a finger wide, full of leaves and weeds.
+- **Saw, leaves:** two kinds mixed: yellow `#ebcd65` and dry pink-brown, about one third brown. They lie flat but with raised edges and small shadows, thick at the kerb and the wall, 3-6 per square metre between.
+- **Saw, wall:** matt red render `#a85c55`, then grey rough render over a darker plinth; dirt and leaves in the corner between wall and pavement.
+- **Saw, marks:** bright green spray marks from road workers.
+
+### O10. Asphalt and crack at close range
+- Owner's photo, same day as O9
+- **Saw:** asphalt `#9a9b9d`: worn so that the stones stand out, mostly grey, some blue-grey, some pink. Along the edge a smooth dark strip of old sealant with fine cracks. The gap `#343334` is 2-4 cm wide (guess), with a crumbled edge
+  on one side and one side 1-2 cm higher.
+- **Use:** three layers for asphalt: large soft patches, stones of 5-10 mm in three hues, and a few long cracks. The mean value is a mid grey, not dark.
+
+### O11. Kungstorget: street of setts with outdoor seating
+- Owner's photo, June 2026, overcast
+- **Saw, setts:** arcs like overlapping scales `#978b80`, stones of one hand's width in grey, pink, brown and beige side by side; pale joints. Clean, dry, almost no moss.
+- **Saw, pavement:** large granite slabs `#b6b3ac` in three widths with small-sett bands across; the slabs are smooth and even.
+- **Saw, houses:** cream `#c9c6bf` with a green copper roof `#88ab9e` and round dormers; red `#b0442e`; yellow `#d2b580` with a black tile mansard roof. The colours are strong even in dull light.
+- **Saw, seating:** glass screens in black steel frames, waist to chest high, one of them shattered but standing; dark brown awnings on arms; flower baskets in purple; wooden doors.
+- **Saw, car paint:** the grey bonnet shows a soft red reflection of the red house.
+
+### O12. Market hall: patterned brick and the arc pattern
+- Owner's photo, June 2026, overcast, Kungstorget
+- **Saw, setts:** `#a49a8e`; the clearest view of the arcs: 9-11 stones per arc side, each row shifted, and straight rows of larger stones as an edge towards the kerb.
+- **Saw, kerb:** worn granite `#776d5b`, long pieces, rounded top, about 8-10 cm; the pavement behind it in straight-laid setts with weeds near the wall.
+- **Saw, hall:** grey-painted iron columns and beams; above, tall panes with crossed bars; below, yellow and red-brown brick laid in zigzags and diamonds (mean `#c18452`); plinth of pale granite blocks `#b2a78e`.
+
+### O13. Young lime avenue in May
+- Owner's photo, May 2026, overcast, probably Lindholmsallén
+- **Saw, trees:** crowns `#516f14`, fresh yellow-green, thin: the sky and branches show through everywhere. Leaves also grow straight from the trunk and in a bush at its foot. Trunk `#232323`. Trunks are wrapped in upright brown boards to
+  2 m, held with wire.
+- **Saw, ground:** path of crushed red-brown stone `#937975`, paler and compacted in the middle; beds with bare soil `#776a61`, green groundcover and small weeds; round wooden posts with black rope along both sides.
+- **Saw, furniture:** benches in pale new wood `#dcc1a5` on grey steel legs, on slabs `#a0a5b0` with a border of red brick; low walls in yellow brick with a pale cap.
+- **Saw, beside it:** grass track with slim grey masts and a cross arm for two tracks.
+
+### O14. Old tram and dirty snow, Drottningtorget
+- Owner's photo, January 2024, overcast
+- **Saw, snow:** three states next to each other: thin white rests `#a2aeb6` with blue-grey dirt, brown-grey slush in the wheel tracks `#696967`, and wet bare asphalt. The rails lie in dark, clean grooves. Lumps are thrown up along the edges.
+- **Saw, tram:** blue `#0181a9`, stronger and greener than in summer pictures (camera), cream above, dark roof, black pantograph; hatches along the lower side with fine dark joints; adverts in frames; two red vertical lamps and two pairs of
+  round lamps at the back.
+- **Saw, around it:** span wires in several directions, grey masts with a curved arm and a dome lamp; granite bollards.
+
 ## Avenyn (Kungsportsavenyn)
 
 ### A1. Pavement, trees and an old tram, looking north-west
