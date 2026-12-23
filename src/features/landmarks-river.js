@@ -1,7 +1,8 @@
 // River landmarks: Göteborgsoperan, Göteborgs-Utkiken ("Läppstiftet"), Barken Viking, Feskekôrka,
 // the Eriksberg gantry crane, the Stenpiren terminal with its shelters, the ship moored next to it, two harbour sheds,
 // the cranes, sheds and halls of the old Götaverken yard, Karlatornet and Kuggen at Lindholmen, four buildings between Stigberget and Klippan,
-// the Dome of Visions, the sauna in Frihamnen and the old post office.
+// the Dome of Visions, the sauna in Frihamnen, the old post office,
+// the brewery and the quay at Klippan (../landmarks/klippan-quay.js).
 // The museum ships and houseboats are in ../landmarks/ships.js.
 // Hand-built low-poly models at their real positions. Runs before `buildings` so it can flatten the
 // auto-extruded footprints it replaces (they stay in the data as thin slabs, so colliders still work).
@@ -20,6 +21,7 @@ import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { YARD_CRANES, tipLamps, yardCrane } from '../landmarks/shipyard-cranes.js';
 import { amerikaskjulet, rodaSten, sjomagasinet, sjomanstornet } from '../landmarks/klippan.js';
 import { KLIPPAN_QUAY } from '../landmarks/klippan-quay.js';
+import { stenpiren } from '../landmarks/stenpiren.js';
 import { heatPlantModel } from '../landmarks/heat-plant.js';
 import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
 
@@ -62,9 +64,9 @@ export default {
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       ...YARD_HOUSES,
+      { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
       heatPlantModel(tips),
       ...KLIPPAN_QUAY,
-      { name: 'Stenpiren', e: -560, n: -112, build: terminal },
       { name: 'Eira', ...EIRA, build: eira, afloat: true },
       { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#714036') },
       { name: 'Hamnskjul 207', e: -41.5, n: 537.3, build: (s, ring) => shed(s, ring, 8.1, '#5f6a5e') },
@@ -1290,42 +1292,6 @@ function feskekorka(s, ring, ground) {
     s.poly([P(-W - 0.02, 0.3, 0), P(W + 0.02, 0.3, 0), P(W + 0.02, EAVE - 0.1, 0), P(0, RIDGE - 0.1, 0), P(-W - 0.02, EAVE - 0.1, 0)], BRICK);
   }
   return [[[-L - 0.1, -W - 0.15], [L + 0.1, -W - 0.15], [L + 0.1, W + 0.15], [-L - 0.1, W + 0.15]].map(world)];
-}
-
-/**
- * Stenpiren travel centre (Sweco, 2016): large glazed walls below a roof that reaches out over the waiting areas, with
- * black diabase as accent. Outline and height are from the map data; details are interpreted.
- */
-function terminal(s, ring) {
-  if (!ring) return;
-  const STONE = '#2b2e30', FRAME = '#4a5256', ROOF = '#8d9695', EDGE = '#e6e7e2', SOFFIT = '#c9a878', H = 6.3;
-  s.finish([STONE], 0.3); s.finish([FRAME, EDGE, ROOF], 0.45); // polished diabase
-  // The four main corners; the outline's small tabs along the south side are left out.
-  const p = ccw([[-536.2, -113.3], [-576, -101.6], [-578.7, -111.6], [-555.2, -133.6]]), walls = offset(p, -1.4);
-  s.prism(walls, -1.2, H, FRAME, ROOF);
-  s.windows(walls, -1.2, 0.45, STONE, { step: 1e3, gap: 0, out: 0.24 });
-  s.curtain(walls, 0.45, H, { step: 1.8, rows: [2.9], glass: FOYER, frame: FRAME });
-  const eave = offset(p, 1.2);
-  s.prism(eave, H, H + 0.75, EDGE, ROOF, SOFFIT);
-  s.windows(eave, H + 0.75, H + 0.95, FRAME, { step: 1e3, gap: 0, out: 0.04 });
-  // Lights in the soffit, roof lights and a plant room.
-  const c = [-561, -114];
-  for (let i = 0; i < 4; i++) {
-    const a = eave[i], b = eave[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    s.along(a, b);
-    for (let u = -l / 2 + 3; u <= l / 2 - 3; u += 3.6) s.quad([u - 0.7, 1.1, H - 0.02], [u - 0.7, 1.35, H - 0.02], [u + 0.7, 1.35, H - 0.02], [u + 0.7, 1.1, H - 0.02], LAMP);
-    // Sliding doors in the middle of the three long sides.
-    if (l < 14) continue;
-    const w0 = walls[i], w1 = walls[(i + 1) % 4];
-    s.along(w0, w1);
-    s.box(-2.1, 2.1, -0.45, 0, 0, 2.95, STONE);
-    for (const u of [-0.95, 0.95]) s.quad([u - 0.9, -0.47, 0.08], [u + 0.9, -0.47, 0.08], [u + 0.9, -0.47, 2.7], [u - 0.9, -0.47, 2.7], FOYER);
-  }
-  s.at(...c, -0.29);
-  s.box(-3, 5, -2.5, 2.5, H + 0.7, H + 2.4, FRAME, ROOF);
-  for (let y = H + 1; y < H + 2.3; y += 0.3) s.windows([[-3, -2.5], [5, -2.5], [5, 2.5], [-3, 2.5]], y, y + 0.1, ROOF, { step: 1e3, gap: 0.3 });
-  for (const u of [-8, 10]) { s.box(u - 1.4, u + 1.4, -1, 1, H + 0.7, H + 1.05, EDGE); s.quad([u - 1.2, -0.8, H + 1.07], [u + 1.2, -0.8, H + 1.07], [u + 1.2, 0.8, H + 1.07], [u - 1.2, 0.8, H + 1.07], FOYER); }
-  return [offset(walls, 0.25)];
 }
 
 /** Harbour shed: boarded walls, sliding doors along both sides, a window strip below the eaves. Only outline and height are real. */
