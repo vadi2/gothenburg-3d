@@ -34,23 +34,5 @@ export function createSpareTime() {
       left -= used;
       return finished;
     },
-    /** For async work: `await rest()` between two steps goes on at once, or in a later frame when the time is up. */
-    rests(onUpdate) {
-      let resume = null, until = performance.now() + LEAST;
-      onUpdate(() => {
-        if (!resume) return;
-        const ms = part();
-        if (ms <= 0) return;
-        left -= ms;
-        const go = resume;
-        resume = null;
-        go(ms);
-      });
-      return async () => {
-        if (performance.now() < until) return;
-        const ms = await new Promise((r) => { resume = r; });
-        until = performance.now() + ms;
-      };
-    },
   };
 }

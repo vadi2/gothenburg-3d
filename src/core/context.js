@@ -65,8 +65,6 @@ export function createContext({ renderer, scene, camera, onProgress }) {
      * weight: more than 1 for what the player misses most.
      */
     spare(step, weight = 1) { return time.spare(step, weight); },
-    /** The same for async work: `const rest = ctx.rests()`, then `await rest()` between two steps. */
-    rests() { return time.rests(ctx.onUpdate); },
 
     /**
      * Static obstacles the bike cannot enter. ring: Float64Array [x,z,...] in world metres.

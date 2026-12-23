@@ -20,23 +20,28 @@ export default {
   name: 'track-beds',
   order: 45,
   init(ctx) {
-    let started = false;
+    let work = null, done = false;
     ctx.onUpdate(() => {
-      if (started) return;
-      started = true;
-      build(ctx).catch((err) => {
+      if (done) return;
+      try {
+        let step;
+        ctx.spare(() => { step = (work ??= build(ctx)).next(); return step.done || step.value; }); // true: it waits for data
+        done = step?.done ?? false;
+      } catch (err) {
+        done = true;
         console.error('[feature track-beds]', err);
         window.__game?.errors.push(`track-beds: ${err.message}`);
-      });
+      }
     });
   },
 };
 
-async function build(ctx) {
+function* build(ctx) {
   const { THREE } = ctx;
-  const rest = ctx.rests();
-
-  const [{ segments }, { landuse }] = await Promise.all([ctx.load('roads'), ctx.load('landuse')]);
+  let data = null, lost = null;
+  Promise.all([ctx.load('roads'), ctx.load('landuse')]).then((d) => { data = d; }, (err) => { lost = err; });
+  while (!data) { if (lost) throw lost; yield true; }
+  const [{ segments }, { landuse }] = data;
   const H = ctx.groundAt ?? ctx.heightAt;
   const areas = new Grid(60);
   for (const a of landuse) {
@@ -44,7 +49,7 @@ async function build(ctx) {
     if (kind === NONE) continue;
     const ring = flatToXZArray(a.r[0]), b = ringBounds(ring);
     areas.insert({ kind, ring, holes: a.r.slice(1).map(flatToXZArray) }, b.minx, b.minz, b.maxx, b.maxz);
-    await rest();
+    yield;
   }
   const roads = new Grid(20), places = tramPlaces(ctx);
   for (const s of segments) {
@@ -53,7 +58,7 @@ async function build(ctx) {
     for (let i = 0; i < p.length - 2; i += 2) {
       roads.insert({ walk, r, p, i }, Math.min(p[i], p[i + 2]) - r, Math.min(p[i + 1], p[i + 3]) - r, Math.max(p[i], p[i + 2]) + r, Math.max(p[i + 1], p[i + 3]) + r);
     }
-    await rest();
+    yield;
   }
 
   const kindAt = ({ x, z, nx, nz }, tram) => {
@@ -81,10 +86,10 @@ async function build(ctx) {
     const deck = ctx.bridges?.owns(s);
     if (s.br && !deck) continue;
     const lift = TOP - (track++ % 4) * 0.006; // neighbours overlap at switches
-    for (const line of deck ? ctx.bridges.onGround(s) : [flatToXZArray(s.p)]) await lay(s, line, lift);
+    for (const line of deck ? ctx.bridges.onGround(s) : [flatToXZArray(s.p)]) yield* lay(s, line, lift);
   }
 
-  async function lay(s, line, lift) {
+  function* lay(s, line, lift) {
     const half = HALF[s.c] ?? 1.9, pts = sections(line);
     const kinds = pts.map((q) => kindAt(q, s.c === 'tram'));
     // A single odd one out is noise in the map, not another surface.
@@ -101,7 +106,7 @@ async function build(ctx) {
       laid.add(side(a), side(b), -(b.z - a.z) / l, (b.x - a.x) / l, 2 * half, SHOULDER, lift);
       i = j;
     }
-    await rest();
+    yield;
   }
 
   const material = bedMaterial(THREE), group = new THREE.Group();
@@ -119,7 +124,7 @@ async function build(ctx) {
     m.userData.maxDist = REACH;
     group.add(m);
     tris += t.idx.length / 3;
-    await rest();
+    yield;
   }
   ctx.prepare(group, true);
   ctx.scene.add(group);

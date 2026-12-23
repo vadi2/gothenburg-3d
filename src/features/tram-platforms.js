@@ -22,7 +22,9 @@ export default {
     ctx.onUpdate(() => {
       if (done) return;
       work ||= build(ctx);
-      done = ctx.spare(() => work.next().done);
+      let step;
+      ctx.spare(() => { step = work.next(); return step.done || step.value; }); // true: it waits for data
+      done = step?.done ?? false;
     });
   },
 };
@@ -33,7 +35,7 @@ function* build(ctx) {
   const { THREE } = ctx, H = ctx.groundAt ?? ctx.heightAt;
   let segments = null;
   ctx.load('roads').then((d) => { segments = d.segments; });
-  while (!segments) yield;
+  while (!segments) yield true;
 
   // Only streets and rails near a stop matter.
   const stops = [], near = new Set(), cell = (v) => Math.floor(v / 60);
