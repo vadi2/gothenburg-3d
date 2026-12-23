@@ -20,6 +20,7 @@ export default {
     const ui = buildUi();
     const map = createMapEngine(ctx);
     let started = false;
+    // The engine also draws the maps on the bike-share signs (src/bike/sign-map.js).
     const districts = DISTRICTS.map(([name, flat]) => ({ name, ring: flat, ...ringBounds(flat) }));
     let northUp = false, zoom = 1, sinceDraw = Infinity, sinceDistrict = Infinity, wasFlying = true;
 
@@ -41,7 +42,7 @@ export default {
     ui.canvas.addEventListener('click', () => full.toggle());
 
     /** What the map shows; also read by tests. */
-    const state = (ctx.minimap = { x: 0, z: 0, heading: 0, radius: RADII[zoom], district: '' });
+    const state = (ctx.minimap = { x: 0, z: 0, heading: 0, radius: RADII[zoom], district: '', engine: map });
     const full = createFullMap(ctx, map, () => state, toggle);
     state.full = full;
     const dir = new ctx.THREE.Vector3();
