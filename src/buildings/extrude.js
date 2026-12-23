@@ -17,6 +17,7 @@ import { nested, chance, classify, isLow, HAGA, ARENAS, ROWS } from './classify.
 import { TileBuffer } from './tile-buffer.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, PLANT_AREA, ARCADES, chimney, drum, lid, skylight,
+  rowOfLights, dormer, stackTop,
   roofPlanes,
 } from './roofs.js';
 import { lowerStand, LOWER_TIER, balconySides, stands } from './attached.js';
@@ -296,6 +297,9 @@ export const extruder = {
       }
 
       // ---- roof
+      // Roof windows on the share `lights` of the slopes, dormers along the steep ones of the stone town.
+      const chance2 = (i) => (j * 53 + i * 0.618034) % 1, homes = style === STONE || style === LANDSHOVDING;
+      const lights = steeple || mh || low || area < 70 ? 0 : homes ? 0.55 : style === LAMELLA ? 0.2 : style === WOOD ? 0.3 : 0;
       t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
       if (roof.planes) {
         for (let i = 0; i < roof.planes.length; i++) {
@@ -306,11 +310,15 @@ export const extruder = {
           t.setNormal(-a / nl, 1 / nl, c / nl);
           const ux = g > 1e-6 ? c / g : 1, uy = g > 1e-6 ? -a / g : 0; // u runs the same way as on the walls: the shader relies on it
           const up = g > 1e-6 ? nl / g : 0;
-          const start = t.nv;
+          const start = t.nv, uv = [];
           for (let v = 0; v < poly.length; v += 2) {
-            const x = poly[v], y = poly[v + 1], e = a * x + c * y + d;
-            const rx = x - x0, ry = y - y0n;
-            t.vert(x, yE + e, -y, rx * ux + ry * uy, up ? e * up : rx * uy - ry * ux, 0, 0);
+            const x = poly[v], y = poly[v + 1], rx = x - x0, ry = y - y0n;
+            uv.push(rx * ux + ry * uy, up ? (a * x + c * y + d) * up : rx * uy - ry * ux);
+          }
+          const row = lights && up && g < 1.3 && chance2(i) < lights ? rowOfLights(uv, style === WOOD ? 0.45 : 0.9) : null, u0 = row ? row[0] : 0;
+          for (let v = 0; v < poly.length; v += 2) {
+            const x = poly[v], y = poly[v + 1];
+            t.vert(x, yE + a * x + c * y + d, -y, uv[v] - u0, uv[v + 1], row ? row[1] : 0, row ? row[2] : 0);
           }
           t.faces(start, triangulate([poly]));
         }
@@ -334,6 +342,9 @@ export const extruder = {
               t.quad();
             }
           }
+          if (style === STONE && !mh && h > 8 && (j * 389) % 1 < 0.65) addDormers(outer, yE, roof.rise / roof.inset, seed);
+          if (homes || style === LAMELLA) addStacks(top, yT, area);
+          t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
         }
         if (roof.kind === 'flat' && !steeple && area > 300 && h > 5) {
           // Footprints with very short edges only take a thin coping; the odd one takes none.
@@ -354,15 +365,56 @@ export const extruder = {
 
       if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
 
-      // ---- chimney on the ridge
-      if (roof.box && !mh && area > 60 && (style === WOOD || style === LANDSHOVDING || style === STONE || style === LAMELLA)) {
+      // ---- chimneys along the ridge
+      if (roof.box && !mh && area > 60 && (homes || style === WOOD || style === LAMELLA)) {
         const { cx, cy, ax, ay, hl } = roof.box;
-        const s = (j2 - 0.5) * hl;
-        const px = cx + ax * s, py = cy + ay * s;
-        const y1 = yE + roofAt(roof.planes, px, py);
-        col.set(BRICK[Math.floor(j3 * 3)]);
-        t.setColor(col); t.setFac(PLAIN, seed, 1, F_BRICK | F_RAISED);
-        chimney(t, px, py, ax, ay, 0.55, 0.4, y1 - 0.8, y1 + 0.9);
+        const count = homes ? Math.min(5, Math.max(1, Math.round(hl / 5.5))) : style === LAMELLA ? Math.min(4, Math.max(1, Math.round(hl / 9))) : 1;
+        stackLook();
+        for (let q = 0; q < count; q++) {
+          const s = count === 1 ? (j2 - 0.5) * hl : ((q + 0.5) / count * 2 - 1 + (chance2(q) - 0.5) * 0.5 / count) * hl * 0.94, px = cx + ax * s, py = cy + ay * s;
+          const y = yE + roofAt(roof.planes, px, py), hu = count === 1 ? 0.55 : 0.45 + 0.4 * chance2(q + 9);
+          chimney(t, px, py, ax, ay, hu, 0.4, y - 0.8, y + 0.9);
+          if (homes) stackTop(t, px, py, ax, ay, hu, 0.4, y + 0.9);
+        }
+      }
+
+      /** Bricks, or sheet in the colour of the roof. */
+      function stackLook() {
+        const clad = homes && j2 > 0.6;
+        if (clad) col.copy(roofCol); else col.set(BRICK[Math.floor(j3 * 3)]);
+        t.setColor(col); t.setFac(PLAIN, seed, 1, (clad ? 0 : F_BRICK) | F_RAISED);
+      }
+
+      /** Chimneys on the flat middle of a roof, a little way in from its edge. */
+      function addStacks(rs, y, area) {
+        const r = rs[0], n = r.length, most = Math.min(8, Math.ceil(area / 160)), put = [];
+        stackLook();
+        for (let i = 0; i < n && put.length < most; i += 2) {
+          const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), ax = (r[k] - r[i]) / L, ay = (r[k + 1] - r[i + 1]) / L;
+          for (let u = 3 + 4 * chance2(i); u < L - 2 && put.length < most; u += 9 + 4 * chance2(i + u)) {
+            const hu = 0.4 + 0.5 * chance2(i + u * 3), px = r[i] + ax * u - ay * 1.1, py = r[i + 1] + ay * u + ax * 1.1;
+            if (!clearOf(rs, px, py, 0.7) || put.some(([x, z]) => Math.hypot(x - px, z - py) < 6)) continue;
+            put.push([px, py]);
+            const up = 1.1 + 0.6 * chance2(u);
+            chimney(t, px, py, ax, ay, hu, 0.36, y - 0.1, y + up);
+            stackTop(t, px, py, ax, ay, hu, 0.36, y + up);
+          }
+        }
+      }
+
+      /** Dormers above the windows of the top floor, every bay or every other one. */
+      function addDormers(r, y, slope, seed) {
+        const n = r.length, sill = 0.45, every = (j * 71) % 1 < 0.4 ? 1 : 2;
+        cap.copy(roofCol).multiplyScalar(0.8); col.copy(roofCol);
+        for (let i = 0; i < n; i += 2) {
+          const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L;
+          const bays = Math.floor(L / BAY[STONE] + 0.25);
+          if (bays < 3) continue;
+          for (let b = 1; b < bays - 1; b += every) {
+            const u = (b + 0.5) * L / bays;
+            dormer(t, r[i] + dx * u - dy * sill / slope, r[i + 1] + dy * u + dx * sill / slope, y + sill, dx, dy, slope, col, cap, seed);
+          }
+        }
       }
     }
 
