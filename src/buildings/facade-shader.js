@@ -3,8 +3,8 @@
 //   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height); a negative length
 //           marks an outside corner where the wall starts, a negative height one where it ends
 //           on roofs: (metres along the eaves, metres up the slope, length and height of a row of roof windows or 0, 0)
-//   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors, flags)
-import { ENTRANCES, DORMER, STEPS, FRESH } from './styles.js';
+//   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors + 128 for windows close together, flags)
+import { ENTRANCES, DORMER, STEPS, FRESH, TIGHT, TIGHT_BAY } from './styles.js';
 
 const BOARD = (2.4 / 21).toFixed(5); // m, a board in the photo 'wood-panel'
 export const FACADE_PARS = /* glsl */ `
@@ -400,7 +400,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   int flags = int(vFac.w + 0.5);
   float doorBay = float((flags >> 2) & 63) - 1.0;
   bool brick = (flags & 1) != 0, raised = (flags & 2) != 0;
-  float floors = max(vFac.z, 1.0);
+  bool tight = vFac.z > ${TIGHT - 0.5};
+  float floors = max(vFac.z - (tight ? ${TIGHT}.0 : 0.0), 1.0);
   vec2 p = vec2(u, v);
 
   // The wall's own axes: right, up, out. \`into\` is how far the line of sight moves along the wall for each metre it goes
@@ -536,7 +537,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   // ---- plinth, and the storey a slope lays bare below the street door
-  float bay = style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
+  float bay = tight ? ${TIGHT_BAY} : style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
   float bays = floor(L / bay + 0.25);
   float bw = L / max(bays, 1.0), below = 6.35 - vColor.a * 12.75; // metres from the door's floor down to the ground
   if (abs(below) < 0.02) below = 0.0;
@@ -551,7 +552,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     under = v < 0.0 && style >= 1 && style <= 5 && blank == 0 && shallow > storey * 3.1 + 2.5;
   }
   // Long post-war blocks have a row of entrances: from here on doorBay is the nearest one with at most a few steps up to it.
-  bool stairs = style == 3 && doorBay >= 0.0 && L > 14.0 && floors > 2.5;
+  bool stairs = style == 3 && !tight && doorBay >= 0.0 && L > 14.0 && floors > 2.5;
   if (stairs) {
     float next = doorBay + floor((floor(u / bw) - doorBay) / ${ENTRANCES}.0 + 0.5) * ${ENTRANCES}.0;
     float tilt = abs(dFdx(u)) > abs(dFdy(u)) ? dFdx(below) / dFdx(u) : dFdy(below) / dFdy(u);
@@ -658,7 +659,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     else if (fresh) {
       // Whole columns of windows down to the floor between columns of wide ones.
       if (fHash(vec2(bi, seed * 91.0)) < 0.4) { half_ = vec2(0.62, 1.08); mid = 1.24; } else { half_ = vec2(1.05, 0.78); mid = 1.62; }
-    } else if (style == 3) half_ = vec2(0.8, 0.65);
+    } else if (style == 3) half_ = tight ? vec2(0.52, 0.78) : vec2(0.8, 0.65);
     else if (style == 4) half_ = vec2(0.5, 0.62);
     else if (style == 5) half_ = seed < 0.45 ? vec2(bw * 0.46, cellH * 0.31) : seed < 0.75 ? vec2(bw * 0.3, cellH * 0.3) : vec2(bw * 0.46, cellH * 0.42);
     else if (style == 6) { half_ = vec2(1.7, 0.45); mid = cellH * 0.72; }
