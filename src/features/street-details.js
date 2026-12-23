@@ -7,13 +7,14 @@
 import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { streetIndex, along, slice, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
-import { ROAD_Y, CYCLE_Y } from './roads.js';
+import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
 import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
 import { offPath, racksOffPaths } from './furniture.js';
 import { elbowRoom } from './elbow-room.js';
+import { inInnerCity } from '../core/street-stone.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -212,7 +213,8 @@ function createTiles(ctx, group, streets, crossings) {
 
 /** Photographed stone in place of the drawn pavement of street-wear.js, in the same colours. */
 function photographed(mat, photo) {
-  const before = mat.onBeforeCompile, key = mat.customProgramCacheKey.call(mat), { size, setts, slabs } = PAVE, edge = [(PAVE.kerb[1] + setts[0]) / 2, (setts[1] + slabs[0]) / 2];
+  const before = mat.onBeforeCompile, key = mat.customProgramCacheKey.call(mat), { size, setts, slabs, granite } = PAVE, f = (v) => v.toFixed(3);
+  const starts = [0, setts[0], slabs[0], granite[0]], wide = [0, setts[1] - setts[0], slabs[1] - slabs[0], granite[1] - granite[0]];
   mat.onBeforeCompile = function (s, r) {
     before.call(this, s, r);
     Object.assign(s.uniforms, photo.uniforms);
@@ -227,12 +229,18 @@ function photographed(mat, photo) {
         vec2 paveX = dFdx(vMapUv) * ${size}.0, paveY = dFdy(vMapUv) * ${size}.0;
         if (photoOn > 0.0) {
           // The strips begin again every ${size} m, so each picture is stretched a little to fit a whole number of times.
-          vec2 m = vMapUv * ${size}.0; int kind = m.x < ${edge[0].toFixed(3)} ? 0 : m.x < ${edge[1].toFixed(3)} ? 1 : 2;
-          vec2 fit = vec2(1.0, kind == 0 ? 0.9 : 1.05);
-          vec3 stone = kind == 0 ? vec3(0.74, 0.72, 0.7) : kind == 1 ? vec3(0.29, 0.28, 0.265) : vec3(0.5, 0.48, 0.45);
-          m = (m - vec2(kind == 0 ? 0.0 : ${slabs[0].toFixed(3)}, 0.0)) * fit;
-          paving = photoFixed(kind, m, paveX * fit, paveY * fit);
+          float strip = floor(vMapUv.x), across = fract(vMapUv.x) * ${size}.0;
+          int kind = across < ${f((PAVE.kerb[1] + setts[0]) / 2)} ? 0 : across < ${f((setts[1] + slabs[0]) / 2)} ? 1 : across < ${f((slabs[1] + granite[0]) / 2)} ? 2 : 3;
+          vec4 on = vec4(kind == 0, kind == 1, kind == 2, kind == 3);
+          vec2 m = vec2(across - dot(on, vec4(${starts.map(f)})) + strip * dot(on, vec4(${wide.map(f)})), vMapUv.y * ${size}.0);
+          // Granite: one 60 cm slab of the picture becomes one of 0.9 x 1.33 m, each line from another column of it.
+          vec2 fit = kind == 3 ? vec2(0.6667, 0.45) : vec2(1.0, kind == 0 ? 0.9 : 1.05);
+          if (kind == 3) m.x += strip * 0.9;
+          vec3 stone = mat4x3(vec3(0.5, 0.49, 0.47), vec3(0.31, 0.295, 0.28), vec3(0.47, 0.455, 0.43), vec3(0.4, 0.395, 0.385)) * on;
+          m *= fit;
+          paving = photoFixed(kind == 3 ? 0 : kind, m, paveX * fit, paveY * fit);
           if (kind == 2) stone *= slabJoints(m, paveX * fit, paveY * fit);
+          if (kind == 3) stone *= 0.86 + 0.28 * fract(sin(floor(vMapUv.y * 3.0) * 12.99 + strip * 78.23) * 437.58);
           stone *= paving.tint * (0.8 + 0.4 * photoBlotch(vPaveAt * 0.35));
           diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb * stone, photoOn);
         }`)
@@ -249,6 +257,7 @@ const NONE = 0, FULL = 1, DROPPED = 2, KERB_ONLY = 3;
 // state >> 2 = extra pavement steps needed to reach the wall behind it.
 const STEP_W = 1.8, MAX_STEPS = 3;
 const GRANITE = [0.7, 0.69, 0.66], PAVING = [0.74, 0.73, 0.7]; // tints of the pavement texture
+const SIDES = { haga: [0.78, 0.7, 0.6], dark: [0.62, 0.6, 0.58] }, GUTTER = [0.42, 0.4, 0.37]; // in streets of setts: up to the wall, and the long stones between
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
@@ -300,7 +309,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   run(start, 1, state);
 
   function run(t0, t1, st) {
-    if (st !== NONE) wear.gutter(p, side, t0 * p.len, t1 * p.len, flat);
+    if (st !== NONE && !p.setts) wear.gutter(p, side, t0 * p.len, t1 * p.len, flat);
     follow(t0, t1, st);
   }
 
@@ -318,22 +327,33 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   }
 
   function emitRun(t0, t1, st) {
-    const A = frame(t0), B = frame(t1), base = Math.floor((p.from + t0 * p.len) / PAVE.size) * PAVE.size;
-    const va = (p.from + t0 * p.len - base) / PAVE.size, vb = (p.from + t1 * p.len - base) / PAVE.size;
-    const low = (st & 3) === DROPPED;
-    const ky = low ? DROP_Y + 0.01 : KERB_Y, py = low ? DROP_Y : PAVE_Y;
+    const A = frame(t0), B = frame(t1), va = (p.from + t0 * p.len) / PAVE.size, vb = (p.from + t1 * p.len) / PAVE.size;
+    const low = (st & 3) === DROPPED || p.setts, flush = p.kind === undefined ? PATH_Y + 0.02 : DROP_Y; // no kerb in a street of setts
+    const ky = low ? flush + (p.setts ? 0 : 0.01) : KERB_Y, py = low ? flush : PAVE_Y;
     const hw = p.hw, back = hw + KERB_W, width = PAVE_W + (st >> 2) * STEP_W, edge = back + width;
     const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, ctx.heightAt(x, z) + y, z]; };
     const nx = -p.uz * side, nz = p.ux * side; // away from the road
     const strip = (d0, y0, d1, y1, nrm, c, u0, u1) =>
       quad(out, pt(A, d0, y0), pt(B, d0, y0), pt(B, d1, y1), pt(A, d1, y1), nrm, c, [u0, va, u0, vb, u1, vb, u1, va].map((q, i) => (i % 2 ? q : q / PAVE.size)));
-    const UP = [0, 1, 0], [k0, k1] = PAVE.kerb, [s0, s1] = PAVE.setts, [l0, l1] = PAVE.slabs;
-    strip(hw, 0, hw, ky, [-nx, 0, -nz], GRANITE, k0, k1);            // face towards the road
-    strip(hw, ky, back, ky, UP, GRANITE, k0, k1);                    // kerbstones, 1 m each
+    const UP = [0, 1, 0], stone = p.setts ? GUTTER : GRANITE, [k0, k1] = PAVE.kerb, [l0] = PAVE.setts;
+    strip(hw, 0, hw, ky, [-nx, 0, -nz], stone, k0, k1);            // face towards the road
+    strip(hw, ky, back, ky, UP, stone, k0, k1);                    // kerbstones, 1 m each
     if (st === KERB_ONLY) { strip(back, ky, back, 0, [nx, 0, nz], GRANITE, k0, k1); return; }
-    const band = back + s1 - s0;
-    strip(back, py, band, py, UP, PAVING, s0, s1);                   // setts along the kerb, then slabs to the wall
-    for (let d = band; d < edge - 0.01; d += l1 - l0) strip(d, py, Math.min(edge, d + l1 - l0), py, UP, PAVING, l0, l0 + Math.min(l1 - l0, edge - d));
+    // Strips of stone side by side, d metres from the kerb.
+    const lay = (kind, from, to) => {
+      const [u0, u1] = PAVE[kind], w = u1 - u0;
+      for (let d = from, k = kind === 'granite' ? Math.round(from) : 0; d < to - 0.01; d += w, k++) {
+        const e = Math.min(to, d + w);
+        strip(back + d, py, back + e, py, UP, p.setts ? SIDES[p.setts] : PAVING, k * PAVE.size + u0, k * PAVE.size + u0 + e - d);
+      }
+    };
+    if (p.setts) lay('setts', 0, width);
+    else if (p.granite ??= inInnerCity(p.ax, p.az) ? 1 : -1, p.granite > 0) {
+      // The Gothenburg footway: lines of long granite slabs with small setts between them and on both sides.
+      let done = 0;
+      for (const line of [0.4, 1.8, 4.2, 5.6]) if (line + 0.9 <= width) { lay('setts', done, line); lay('granite', line, line + 0.9); done = line + 0.9; }
+      lay('setts', done, width);
+    } else { lay('setts', 0, 0.5); lay('slabs', 0.5, width); }
     strip(edge, py, edge, 0, [nx, 0, nz], PAVING, l0, l0 + 0.2);
     // Close both ends, so steps to a dropped kerb or a junction are not see-through.
     for (const [F, dir] of [[A, -1], [B, 1]])
