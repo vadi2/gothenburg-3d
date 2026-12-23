@@ -151,6 +151,51 @@ export default {
  *   < -1            bare metal, -1 - roughness
  * Everything but glass gets wear: soft blotches, streaks down the walls and grime at the foot, duller where it is worn.
  */
+const ROOM = /* glsl */`
+  // What stands behind an upright pane, traced from the eye: a room 7.8 m wide, 6.5 m deep and one storey high, with lamps in
+  // the ceiling and furniture some way in. No geometry. p = place on the wall (m), v = view direction per metre inwards.
+  // rgb = colour of the thing, a = how much lamplight reaches it.
+  vec4 lrRoom(vec2 p, vec2 v, float lamps) {
+    const float WIDE = 7.8, HIGH = 3.85, DEEP = 6.5;
+    vec2 cell = floor(vec2(p.x / WIDE, (p.y - 0.3) / HIGH)), low = vec2(cell.x * WIDE, cell.y * HIGH + 0.3), q = p - low;
+    float own = lrHash(cell + 17.0), side = v.x > 0.0 ? (WIDE - q.x) / max(v.x, 1e-4) : q.x / max(-v.x, 1e-4);
+    float level = v.y > 0.0 ? (HIGH - 0.35 - q.y) / max(v.y, 1e-4) : q.y / max(-v.y, 1e-4);
+    float d = max(min(DEEP, min(side, level)), 0.0);
+    vec2 at = q + v * d;
+    vec3 wall = own < 0.4 ? vec3(0.52, 0.47, 0.38) : own < 0.7 ? vec3(0.40, 0.42, 0.40) : vec3(0.46, 0.30, 0.20), c;
+    float light = 0.75;
+    if (level <= min(side, DEEP)) {
+      if (v.y > 0.0) {
+        c = vec3(0.6);
+        vec2 lamp = fract(vec2(at.x / 2.6, d / 2.2)) - 0.5;
+        light = 0.55 + lamps * (1.0 - smoothstep(0.07, 0.10, length(lamp * vec2(1.0, 0.85))));
+      } else c = vec3(0.26, 0.20, 0.145) * (0.85 + 0.3 * lrHash(vec2(floor(at.x / 0.18), cell.y)));
+    } else {
+      c = wall * (0.72 + 0.28 * smoothstep(0.0, HIGH, at.y));
+      if (DEEP < side) { // the back wall has pictures and doorways
+        float n = floor(at.x / 1.95), h = lrHash(vec2(n, own * 90.0)), x = abs(fract(at.x / 1.95) - 0.5) * 1.95;
+        if (h < 0.3 && x < 0.5 && at.y < 2.2) c *= 0.25;
+        else if (h > 0.6 && x < 0.55 && abs(at.y - 1.75) < 0.42) c = vec3(0.35, 0.22, 0.16) * (0.5 + h) + 0.1 * lrHash(vec2(n, 3.0));
+      }
+    }
+    float corner = level <= min(side, DEEP) ? min(min(at.x, WIDE - at.x), DEEP - d) : min(at.y, HIGH - 0.35 - at.y);
+    light *= 0.68 + 0.32 * smoothstep(0.0, 0.7, corner);
+    // Tables, plants and people-high things on two planes nearer than that.
+    for (int i = 0; i < 2; i++) {
+      float z = i == 0 ? 1.7 : 3.9;
+      if (z > d) break;
+      vec2 f = q + v * z;
+      float n = floor(f.x / 1.3), h = lrHash(vec2(n + 31.0 * float(i), own * 57.0)), x = abs(fract(f.x / 1.3) - 0.5) * 1.3;
+      float top = h < 0.45 ? 0.0 : h < 0.8 ? 0.76 : 1.25;
+      if (f.y < top && f.x > 0.1 && f.x < WIDE - 0.1 && (f.y > top - 0.07 && x < 0.6 || (top > 1.0 ? x < 0.24 : abs(x - 0.5) < 0.03))) {
+        c = top > 1.0 ? mix(vec3(0.10, 0.12, 0.17), vec3(0.24, 0.08, 0.06), step(0.9, h)) : vec3(0.24, 0.15, 0.08);
+        d = z; light = 0.9;
+        break;
+      }
+    }
+    return vec4(c, light * (0.6 + 0.4 * own));
+  }`;
+
 function surfaceMaterial(ctx) {
   const { THREE } = ctx;
   const real = ctx.quality === 'cinematic';
@@ -187,7 +232,8 @@ function surfaceMaterial(ctx) {
         float lrNoise(vec2 p) {
           vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(lrHash(i), lrHash(i + vec2(1, 0)), f.x), mix(lrHash(i + vec2(0, 1)), lrHash(i + vec2(1, 1)), f.x), f.y);
-        }`)
+        }
+        ${real ? ROOM : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         bool pane = vGlass.x > 0.01;
         float rough = 0.95, metal = 0.0, bend;
@@ -218,6 +264,24 @@ function surfaceMaterial(ctx) {
           float inside = 0.5 + 0.75 * lrNoise(room * vec2(0.9, 0.7)) + 0.25 * lrNoise(room * 3.1);
           totalEmissiveRadiance += vec3(1.0, 0.66, 0.34) * vGlass.y * uNight * inside * (0.89 - 0.35 * pow(1.0 - abs(dot(V, normalize(vWorldN))), 3.0));
         }`;
+    const rooms = `{
+          vec3 V = normalize(vWorldP - cameraPosition), N = normalize(vWorldN);
+          vec2 grain = fwidth(vWorldP.xz);
+          float into = -dot(V, N), near = 1.0 - smoothstep(0.03, 0.12, max(length(grain), fwidth(vWorldP.y)));
+          near *= step(abs(N.y), 0.3) * step(0.1, vGlass.x) * step(0.02, into);
+          vec3 glow = vec3(0.0);
+          ${glow.replace('totalEmissiveRadiance', 'glow')}
+          if (near > 0.0) {
+            vec3 T = normalize(vec3(-N.z, 0.0, N.x));
+            into = max(into, 0.12);
+            vec4 room = lrRoom(vec2(dot(vWorldP, T), vUp), vec2(dot(V, T), V.y) / into, 1.0 + 4.0 * uNight);
+            float clear = 1.0 - 0.8 * pow(1.0 - into, 3.0);
+            diffuseColor.rgb *= 1.0 - 0.8 * near;
+            vec3 lit = room.rgb * room.a * clear * ((1.0 - uNight) * vec3(0.17, 0.16, 0.145) + vec3(1.8, 1.32, 0.86) * vGlass.y * uNight);
+            glow = mix(glow, lit, near);
+          }
+          totalEmissiveRadiance += glow;
+        }`;
     sh.fragmentShader = real ? sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
@@ -228,7 +292,7 @@ function surfaceMaterial(ctx) {
       // Coated panes, two layers of them, mirror more than the 4 % of a single clear surface.
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         if (pane) material.specularColor = material.specularColorBlended = vec3(0.04 + 0.14 * vGlass.x);`)
-      .replace('#include <emissivemap_fragment>', glow)
+      .replace('#include <emissivemap_fragment>', rooms)
       : sh.fragmentShader
         .replace('#include <emissivemap_fragment>', glow)
         .replace('#include <opaque_fragment>', `if (pane || vGlass.x < 0.0) {

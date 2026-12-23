@@ -39,13 +39,14 @@ export default {
     bronzes.catch(() => {}); // reported below, once the plinths stand
     const { kit, mat, group, replace, site, circle, solid } = await createSites(ctx, 'landmarks-city');
 
+    const lights = []; // lanterns of our own: [site, local x, y, z, and which way they shine]
     const gCos = Math.cos(GOTA.rot), gSin = Math.sin(GOTA.rot);
     const gotaWorld = (lx, lz) => [GOTA.x + lx * gCos + lz * gSin, GOTA.z - lx * gSin + lz * gCos];
     const gotaLocal = (wx, wz) => [(wx - GOTA.x) * gCos - (wz - GOTA.z) * gSin, (wx - GOTA.x) * gSin + (wz - GOTA.z) * gCos];
     const gotaRing = (flat) => Array.from({ length: flat.length / 2 }, (_, i) => gotaLocal(flat[2 * i], flat[2 * i + 1]));
 
     const skansen = SKANSEN.flat();
-    site('Skansen Kronan', -681, 1246, 0, replace(-681, 1246) ?? skansen, buildSkansen);
+    const fort = site('Skansen Kronan', -681, 1246, 0, replace(-681, 1246) ?? skansen, buildSkansen);
     site('Masthuggskyrkan', -1736, 1130, -0.0745, replace(-1736, 1130) ?? circle(-1736, 1130, 15), buildMasthugg, (mean) => mean - 0.5);
     site('Göteborgs domkyrka', -111.7, 299.1, 0.1155, replace(-90, 297) ?? circle(-90, 297, 15), buildDomkyrka, (mean) => mean - 1);
     const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, 5.1, 16), buildPoseidon); // looks down Avenyn
@@ -59,7 +60,19 @@ export default {
       const outline = replace(x, z);
       if (outline) site(name, GOTA.x, GOTA.z, GOTA.rot, outline, (p, drop) => build(p, drop, gotaRing(outline)), () => Math.max(...[53, 63, 73].map((v) => ctx.heightAt(...gotaWorld((x < 760 ? 1 : -1) * 29, v)))) + 0.45);
     }
-    buildWheel(1458, 1353, 0.6435);
+    const wheel = buildWheel(1458, 1353, 0.6435);
+    // They join the street lamps (halo, and real light near the rider) once sky-hung-lamps.js has made its list.
+    ctx.onUpdate(() => {
+      if (!lights.length || ctx.stats.hungLamps === undefined) return;
+      const n = ctx.lampHeads.length, heads = new Float32Array(n + 3 * lights.length), dirs = new Float32Array(heads.length / 3);
+      heads.set(ctx.lampHeads); dirs.set(ctx.lampDirs);
+      ctx.lampsNoPool = new Set([...(ctx.lampsNoPool ?? []), ...lights.map((_, i) => n / 3 + i)]);
+      lights.splice(0).forEach(([name, x, y, z, dx, dz], i) => {
+        const base = name === 'Pariserhjul' ? wheel : fort, a = base.localToWorld(new THREE.Vector3(x, y, z)), b = base.localToWorld(new THREE.Vector3(x + dx, y, z + dz));
+        heads.set([a.x, a.y, a.z], n + 3 * i); dirs[n / 3 + i] = Math.atan2(b.x - a.x, b.z - a.z);
+      });
+      ctx.lampDirs = dirs; ctx.lampHeads = heads;
+    });
     try {
       const figures = await bronzes;
       poseidon.add(statue(THREE, mat, figures.poseidon, 3.85, 1.75, C.bronze));
@@ -87,10 +100,9 @@ export default {
           p.window(x * 0.965, z * 0.965, nx * s, nz * s, 7.7, 1.1, 1.3, true, (i + k) % 3 ? PORT : PANE, 0.35, C.graniteDark, 2);
           if (gate) { p.window(x, z, nx * s, nz * s, 0.95, 3, 3.6, true, C.wood, 0.2, C.graniteDark); p.terrace(x, z, nx * s, nz * s, 2.2, 2.7, 0.95, [1]);
             const f = face(p, x, z, nx * s, nz * s);
-            for (const u of [-2.25, 2.25]) { // iron lanterns on brackets, lit after dark
-              f.box(u, 4.55, 0.1, 0.07, 0.07, 1, C.dark); f.box(u, 4.42, 0.5, 0.05, 0.22, 0.05, C.dark);
-              f.box(u, 4.02, 0.5, 0.26, 0.42, 0.26, C.glass); f.box(u, 4.27, 0.5, 0.38, 0.08, 0.38, C.dark); f.box(u, 3.79, 0.5, 0.32, 0.06, 0.32, C.dark);
-              for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) f.box(u + a * 0.13, 4.02, 0.5 + b * 0.13, 0.035, 0.46, 0.035, C.dark);
+            for (const u of [-2.25, 2.25]) { // iron lanterns on brackets
+              f.box(u, 4.55, 0.1, 0.07, 0.07, 1, C.dark); f.box(u, 4.42, 0.5, 0.05, 0.22, 0.05, C.dark); lantern(f, u, 4.02, 0.5);
+              lights.push(['Skansen Kronan', x + nx * s * 0.5 + nz * s * u, 4.02, z + nz * s * 0.5 - nx * s * u, nx * s, nz * s]);
             }
           }
           else p.window(x * 0.985, z * 0.985, nx * s, nz * s, 3, 1.3, 1.5, true, PORT, 0.35, C.graniteDark, 2);
@@ -111,6 +123,11 @@ export default {
 
     // ---------------------------------------------------------------- Masthuggskyrkan (tower 60 m)
     function face(...a) { return faceOf(THREE, ...a); }
+    /** Glazed iron lantern centred at (u, y), `out` metres from the face; lit after dark. */
+    function lantern(f, u, y, out) {
+      f.box(u, y, out, 0.26, 0.42, 0.26, C.glass); f.box(u, y + 0.25, out, 0.38, 0.08, 0.38, C.dark); f.box(u, y - 0.23, out, 0.32, 0.06, 0.32, C.dark);
+      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) f.box(u + a * 0.13, y, out + b * 0.13, 0.035, 0.46, 0.035, C.dark);
+    }
     function buildMasthugg(p, drop) {
       const b = -drop;
       // Brick gable: strips running up to a toothed band under the verge, so the wall reads as tall shallow niches.
@@ -124,14 +141,16 @@ export default {
           for (let u = 0.35; u < half - 0.2; u += 0.62) f.box(s * u, under(u) - 0.98, 0.12, 0.3, 0.44, 0.24, C.brickDark);
         }
       };
-      const nave = (x0, x1, z0, z1, eave, ridge, along) => {
-        p.block(x0, x1, b, 0.8, z0 - 0.15, z1 + 0.15, C.graniteDark);
-        p.gable(x0, x1, z0, z1, 0.8, eave, ridge, along, C.brick, ROOF);
+      const nave = (x0, x1, z0, z1, eave, ridge, along, foot = 0.8) => { // `foot`: the hill rises to the north-east, and the stone base with it
+        p.block(x0 - (foot > 1 ? 0.15 : 0), x1 + (foot > 1 ? 0.15 : 0), b, foot, z0 - 0.15, z1 + 0.15, C.graniteDark);
+        p.gable(x0, x1, z0, z1, foot, eave, ridge, along, C.brick, ROOF);
       };
       nave(-32.9, 11.6, -8.2, 10.9, 9.5, 20, 'x');            // nave
-      nave(-7, 6.6, 10.9, 19.2, 8.5, 15.5, 'z');              // south transept
-      nave(-8.1, 13.6, -35.4, -23, 6, 11.5, 'x');             // low parish wing to the north
+      nave(-7, 6.6, 10.9, 19.2, 8.5, 15.5, 'z', 1.8);             // south transept
+      nave(-8.1, 13.6, -35.4, -23, 6, 11.5, 'x', 1.9);            // low parish wing to the north
       p.apse(11.6, 1.2, 7.6, 4.6, b, 9, 14, C.brick, ROOF, C.brickDark, PANE); // choir
+      p.walls(Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i / 7 - 0.5); return i > 7 ? [11, 1.2] : [11.6 + Math.cos(a) * 4.8, 1.2 + Math.sin(a) * 7.8]; }), b, 2.3, C.graniteDark);
+      p.block(11, 11.75, b, 2.3, -8.35, 11.05, C.graniteDark);
       for (let x = -28; x <= -10; x += 4.5) for (const s of [-1, 1]) {
         p.window(x, s < 0 ? -8.2 : 10.9, 0, s, 3, 1.3, 4.8, true, PANE, 0.06, C.brickDark, 3);
         // Buttress in two stages with sloping granite weatherings.
@@ -147,7 +166,17 @@ export default {
         f.gutter(w + 0.8, 9.2, 0.5); f.pipe((w / 2 - 0.35) * s, 9.1, b, 0.44);
       }
       gableFront(-32.9, 1.35, -1, 0, 9.55, 0.8, 9.5, 20, [2.45, 5.6, 8.6]);
-      gableFront(-0.2, 19.2, 0, 1, 6.8, 0.8, 8.5, 15.5, [0, 5.4]);
+      gableFront(-0.2, 19.2, 0, 1, 6.8, 1.8, 8.5, 15.5, [0, 5.4]);
+      gableFront(11.6, 1.35, 1, 0, 9.55, 2.3, 9.5, 20, []);
+      for (const s of [-1, 1]) { // parish wing: gables with a pair of windows, and its eaves
+        const x = s < 0 ? -8.1 : 13.6, f = face(p, x, -29.2, s, 0);
+        gableFront(x, -29.2, s, 0, 6.2, 1.9, 6, 11.5, [0]);
+        for (const u of [-2.5, 2.5]) { p.window(x, -29.2 + u, s, 0, 2.9, 1.2, 2.5, true, PANE, 0.06, C.brickDark, 3); f.box(u, 2.7, 0.16, 1.8, 0.16, 0.5, C.granite); }
+      }
+      const eaves = face(p, 2.75, -35.4, 0, -1);
+      eaves.teeth(21.7, 5.25, 0.3, 0.3, 0.24, C.brickDark); eaves.box(0, 5.57, 0.09, 21.7, 0.34, 0.3, C.brick); eaves.gutter(22.5, 5.72, 0.5);
+      for (const u of [-10.4, 10.4]) eaves.pipe(u, 5.65, b, 0.44);
+      for (let x = -4; x <= 10; x += 3.5) eaves.box(2.75 - x, 2.05, 0.16, 1.9, 0.16, 0.5, C.granite);
       // West portal: stepped brick orders round a double door with a granite tympanum.
       const door = face(p, -32.9, 1.35, -1, 0);
       for (let i = 0; i < 4; i++) door.arch(2.6 + i * 0.5, 4 + i * 0.25, 0.8, 0.25, 0.14 + i * 0.17, i % 2 ? C.brick : C.brickDark);
@@ -161,7 +190,7 @@ export default {
       for (let x = -4; x <= 10; x += 3.5) p.window(x, -35.4, 0, -1, 2.2, 1.4, 2, false, PANE, 0.06, C.brickDark, 3);
       // The heavy square tower: battered brick, belfry openings, stepped copper cap.
       const cx = 0, cz = -16.6, sq = (h) => [[cx - h, cz - h], [cx + h, cz - h], [cx + h, cz + h], [cx - h, cz + h]];
-      p.walls(sq(6.5), b, 1.2, C.graniteDark);
+      p.walls(sq(6.55), b, 3, C.graniteDark); p.walls(sq(6.55), 3, 3.25, C.graniteDark, sq(6.3)); // sloping top sheds the rain
       p.walls(sq(6.3), 1.2, 41, C.brick, sq(5.6));
       p.walls(sq(5.85), 30.5, 31.1, C.brickDark);
       for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -209,6 +238,7 @@ export default {
         arm.rake(-1, 7.15, 12.85, 17.35, 0.4, 0.34, C.trim); arm.rake(1, 7.15, 12.85, 17.35, 0.4, 0.34, C.trim);
         for (const x of [-4.15, 4.15]) arm.box(x, 3.72, 0.14, 2.5, 0.2, 0.5, C.trim);
         for (const x of [10.5, 34.5, 39]) face(p, x, s < 0 ? -11.9 : 12.5, 0, s).box(0, 3.72, 0.14, 2.7, 0.2, 0.5, C.trim);
+        for (const x of [7.9, 31.25]) face(p, x, s < 0 ? -11.9 : 12.5, 0, s).pipe(0, 12.7, 0.9, 0.4);
         arm.doors(2.6, 2.9, 0.9, 0.1); arm.box(0, 3.88, 0.12, 2.6, 0.16, 0.2, C.trim);
       }
       for (const z of [-8.7, 8.7]) for (const y of [3.12, 12.12]) west.box(z, y, 0.14, 2.6, 0.2, 0.5, C.trim);
@@ -451,6 +481,10 @@ export default {
           }
         }
         p.limb([0, hub, -3.1], [0, hub, 3.1], 0.8, 0.8, C.red);
+        for (const lx of [-3.6, 6.4]) for (const s of [-1, 1]) { // lamp posts along the railing
+          p.cyl(0.05, 0.07, 2.8, 8, C.dark, lx, 2.4, s * 3.9); p.box(0.3, 0.12, 0.3, C.dark, lx, 1.06, s * 3.9);
+          lantern(face(p, lx, s * 3.9, 0, -s), 0, 4.02, 0); lights.push(['Pariserhjul', lx, 4.02, s * 3.9, 0, -s]);
+        }
 // Ticket booth: beside the wheel's path, serving the deck.
         p.block(-11.6, -9, -drop, 1, 1.7, 4.1, C.graniteDark);
         p.block(-11.5, -9.1, 1, 3.3, 1.8, 4, C.red);
@@ -502,6 +536,7 @@ export default {
       };
       turn(0);
       ctx.onUpdate(turn);
+      return base;
     }
   },
 };
