@@ -3,6 +3,7 @@
 // The game draws brick, windows, paving and glass in shader code. Here they become geometry and named materials instead.
 #include <unistd.h>
 #include "facade.h"
+#include "garland.h"
 #include "people.h"
 #include <sstream>
 #include "tree.h"
@@ -81,9 +82,11 @@ int main(int argc, char** argv) {
   auto cellAt = [&](float px, float pz) { int x = int((px - bx0) / CELL), z = int((pz - bz0) / CELL); return x > 0 && z > 0 && x + 1 < cw && z + 1 < ch ? long(z) * cw + x : -1L; };
   // Extras, one per line: "person <who> x z heading <pose 0-2 walk, 3 stands>" or "copy <mesh of the game> x z heading r g b [m/s]", heading in degrees from south to east;
   // "clear x z radius" takes away the game's own cars, trams and people there;
+  // "garland x z  x z up": spruce with lamps and a lit heart across the street, fastened that high;
   // "flood x z up  x z up  r g b half-angle": a floodlight, metres above the ground, aimed at a point; r g b is its power.
   struct Extra { std::string what; int who, pose; float x, z, turn; V3 tint; float speed; }; std::vector<Extra> extras; std::vector<std::array<float, 3>> clear; auto cleared = [&](float x, float z) { for (auto& c : clear) if (std::hypot(x - c[0], z - c[1]) < c[2]) return true; return false; };
-  if (opt.count("extras")) { std::ifstream f(opt["extras"]); std::string l; while (std::getline(f, l)) { std::istringstream in(l); std::string w; if (!(in >> w) || w[0] == '#') continue; Extra e{}; if (w == "clear") { std::array<float, 3> c{}; in >> c[0] >> c[1] >> c[2]; clear.push_back(c); continue; } if (w == "flood") { float q[10]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } V3 a{q[0], height(q[0], q[1]) + q[2], q[1]}, b{q[3], height(q[3], q[4]) + q[5], q[4]}, n = norm(b - a); const float r = .15f, k = 1 / (3.1416f * r * r); s.lights.push_back({{a.x, a.y, a.z}, r, {q[6] * k, q[7] * k, q[8] * k}, cosf(q[9] * 3.14159f / 180), {n.x, n.y, n.z}}); continue; } if (w == "person") in >> e.who >> e.x >> e.z >> e.turn >> e.pose; else in >> e.what >> e.x >> e.z >> e.turn >> e.tint.x >> e.tint.y >> e.tint.z; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } if (!(in >> e.speed)) e.speed = 0; e.turn *= 3.14159265f / 180; extras.push_back(e); } }
+  std::vector<std::array<V3, 2>> strings;
+  if (opt.count("extras")) { std::ifstream f(opt["extras"]); std::string l; while (std::getline(f, l)) { std::istringstream in(l); std::string w; if (!(in >> w) || w[0] == '#') continue; Extra e{}; if (w == "clear") { std::array<float, 3> c{}; in >> c[0] >> c[1] >> c[2]; clear.push_back(c); continue; } if (w == "flood") { float q[10]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } V3 a{q[0], height(q[0], q[1]) + q[2], q[1]}, b{q[3], height(q[3], q[4]) + q[5], q[4]}, n = norm(b - a); const float r = .15f, k = 1 / (3.1416f * r * r); s.lights.push_back({{a.x, a.y, a.z}, r, {q[6] * k, q[7] * k, q[8] * k}, cosf(q[9] * 3.14159f / 180), {n.x, n.y, n.z}}); continue; } if (w == "garland") { float q[5]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } const float y = height((q[0] + q[2]) / 2, (q[1] + q[3]) / 2) + q[4]; strings.push_back({V3{q[0], y, q[1]}, V3{q[2], y, q[3]}}); continue; } if (w == "person") in >> e.who >> e.x >> e.z >> e.turn >> e.pose; else in >> e.what >> e.x >> e.z >> e.turn >> e.tint.x >> e.tint.y >> e.tint.z; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } if (!(in >> e.speed)) e.speed = 0; e.turn *= 3.14159265f / 180; extras.push_back(e); } }
 
   // For films, --moving <seconds>: cars with a speed drive and everybody walking near the camera walks on, that long.
   const float MOVING = opt.count("moving") ? strtof(opt["moving"].c_str(), nullptr) : 0;
@@ -321,6 +324,7 @@ int main(int argc, char** argv) {
   }
 
   tally("");
+  for (size_t i = 0; i < strings.size(); i++) garland(world, mats, s, strings[i][0], strings[i][1], uint32_t(i) + 7);
   // People, where the game has them, and those a file of extras puts before the camera: "person x z heading pose" (pose 0-2 walk, 3 stands).
   People folk; if (opt.count("people") && folk.open(opt["people"])) {
     std::map<int, std::vector<Instance>> in; std::vector<V3> taken; const float CROWD = opt.count("crowd") ? strtof(opt["crowd"].c_str(), nullptr) : 170;

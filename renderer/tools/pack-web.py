@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 here = Path(__file__).resolve().parent.parent
 build, out = map(Path, sys.argv[1:3])
-SKIES = ['clouds', 'evening', 'bluehour']; PLACES = {'harbour': 'clouds', 'avenyn': 'bluehour'}  # and the sky each starts with
+SKIES = ['clouds', 'evening', 'bluehour']; PLACES = {'harbour': 'clouds', 'avenyn': 'bluehour', 'haga': 'bluehour'}  # and the sky each starts with
 
 
 def read_hdr(path):
@@ -49,7 +49,7 @@ out.mkdir(parents=True, exist_ok=True)
 for f in ['index.html', 'film.js']: shutil.copy(here / 'web' / f, out / f)
 for f in ['gbg-web.js', 'gbg-web.wasm']: shutil.copy(build / f, out / f)
 used = {}; (out / 'places').mkdir(exist_ok=True)
-for p, picture in {'harbour': 'bridge', 'avenyn': 'avenyn'}.items():
+for p, picture in {'harbour': 'bridge', 'avenyn': 'avenyn', 'haga': 'haga'}.items():
     if (here / f'gallery/{picture}.webp').exists(): im = Image.open(here / f'gallery/{picture}.webp'); im.thumbnail((1280, 1280)); im.save(out / f'{p}.webp', quality=78)
     shutil.copy(here / f'scenes/{p}-web.gscn', out / f'places/{p}.gscn'); used[p] = (here / f'scenes/{p}-web.layers').read_text().split()
     for f in ['shots', 'flight']: shutil.copy(here / f'scenes/{p}-{f}.txt', out / f'places/{p}-{f}.txt')
