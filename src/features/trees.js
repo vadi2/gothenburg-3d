@@ -378,7 +378,7 @@ function createMeshes(ctx, tiles, total) {
         ${CLOSE ? 'if (vClose > 0.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) < vClose) discard; // the trunk changes in one go' : ''}
         float leafFade = vLeaf.w * smoothstep(${leaves}, length(vViewPosition)); // gone before the far model takes over
         if (leafFade > 0.0) {
-          float leaves = 0.3 * clump(vLeaf.xyz * 3.1) + 0.24 * clump(vLeaf.zxy * mat3(0.8, 0.6, 0.0, -0.48, 0.64, 0.6, 0.36, -0.48, 0.8) * 5.3);
+          float leaves = 0.3 * clump(vLeaf.xyz * 4.3) + 0.24 * clump(vLeaf.zxy * mat3(0.8, 0.6, 0.0, -0.48, 0.64, 0.6, 0.36, -0.48, 0.8) * 8.1);
           // Where the crown curves out of sight, drop the gaps between clumps: a leafy outline instead of straight edges.
           if (dot(normalize(vNormal), normalize(vViewPosition)) < leafFade * max(0.15, 0.3 - 1.1 * leaves)) discard;
           diffuseColor.rgb *= 1.0 + leafFade * leaves;
@@ -561,52 +561,74 @@ function nearGeometry(THREE) {
   const pos = [], nor = [], col = [], species = [], leafy = [];
   const c = new THREE.Color(), v = new THREE.Vector3(), out = new THREE.Vector3();
 
-  /** crown: [y0, y1, yCentre] for foliage shading, null for bark. */
-  function part(sp, geo, hex, crown) {
+  /** crown: [y0, y1, yCentre] for foliage shading (yCentre null: shaded outward from the stem), null for bark. lobe: [x, y, z, r, R], a leaf mass of radius r in a crown of radius R. */
+  function part(sp, geo, hex, crown, lobe) {
     const g = geo.index ? geo.toNonIndexed() : geo;
     g.computeVertexNormals();
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
       v.fromBufferAttribute(g.attributes.normal, i);
+      if (!crown) v.set(x, 0, z).normalize(); // a round stem
       // Foliage: blend facet normals with outward ones, for soft shading that keeps some facets.
-      if (crown) v.multiplyScalar(0.6).add(out.set(x, y - crown[2], z).normalize()).normalize();
-      c.set(hex).multiplyScalar(crown ? crownShade(y, crown[0], crown[1]) : 0.9);
+      if (crown) v.multiplyScalar(0.6).add(out.set(x, crown[2] === null ? 0 : y - crown[2], z).normalize()).normalize();
+      // A leaf mass is round by itself, so that each catches the light; the creases between them are dark.
+      let shade = crown ? crownShade(y, crown[0], crown[1]) : 0.9;
+      if (lobe) {
+        out.set(x, y - crown[2], z).normalize().multiplyScalar(0.5);
+        v.set(x - lobe[0], y - lobe[1], z - lobe[2]).normalize().add(out).normalize();
+        shade *= 0.5 + 0.6 * Math.min(1, Math.hypot(x, (y - crown[2]) * lobe[3], z) / lobe[4]) ** 2;
+      }
+      c.set(hex).multiplyScalar(shade);
       pos.push(x, y, z); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); species.push(sp); leafy.push(crown ? 1 : sp === BIRCH ? -1 : 0);
     }
   }
   const trunk = (sp, r, h) => {
-    part(sp, new THREE.CylinderGeometry(r * 0.7, r, h - 0.4, 6, 1, true).translate(0, h / 2 + 0.2, 0), BARK[sp], null);
-    part(sp, new THREE.CylinderGeometry(r, r * 1.4, 0.4, 6, 1, true).translate(0, 0.2, 0), BARK[sp], null); // flared foot
+    part(sp, new THREE.CylinderGeometry(r * 0.7, r, h - 0.4, 8, 1, true).translate(0, h / 2 + 0.2, 0), BARK[sp], null);
+    part(sp, new THREE.CylinderGeometry(r, r * 1.4, 0.4, 8, 1, true).translate(0, 0.2, 0), BARK[sp], null); // flared foot
   };
-  function blob(sp, x, y, z, rx, ry, hex, crown, detail) {
-    const g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i);
-      // Lumpy, but identical for coincident vertices so the surface stays closed.
-      const k = 1 + 0.26 * Math.sin(v.x * 7.1 + x * 3) * Math.sin(v.y * 6.3 + 1) * Math.sin(v.z * 8.7 + 2);
-      p.setXYZ(i, x + v.x * rx * k, y + v.y * ry * k, z + v.z * rx * k);
+  /** A crown of radius r and half height h around height y: a core with leaf masses spiralling around it, uneven in size and reach. */
+  function crown(sp, y, r, h, count, size, hexes, shade) {
+    const rand = rng(31 + sp), centre = [shade[0], shade[1], y];
+    const lobe = (x, dy, z, a, b, hex) => {
+      const g = new THREE.IcosahedronGeometry(1, 0).rotateY(rand() * 6).rotateX(rand() * 6), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i);
+        const k = 1 + 0.16 * Math.sin(v.x * 5.1 + x * 3) * Math.sin(v.y * 4.3 + dy) + 0.1 * Math.sin(v.z * 6.7 + z); // the same where corners meet
+        p.setXYZ(i, x + v.x * a * k, y + dy + v.y * b * k, z + v.z * a * k);
+      }
+      part(sp, g, hex, centre, [x, y + dy, z, r / h, r]);
+    };
+    lobe(0, 0, 0, r * 0.78, h * 0.82, hexes[0]);
+    for (let i = 0; i < count; i++) {
+      const up = 1 - (2 * (i + 0.5)) / count, turn = i * 2.4 + rand() * 0.5, w = Math.sqrt(1 - up * up), k = 0.5 + 0.16 * rand(), a = size * (0.85 + 0.35 * rand());
+      lobe(Math.cos(turn) * w * r * k, up * h * k, Math.sin(turn) * w * r * k, a, a * 0.85 * Math.sqrt(h / r), hexes[i % hexes.length]);
     }
-    part(sp, g, hex, crown);
   }
 
   // Linden: broad rounded crown, clear stem so cyclists pass underneath. ~10 m.
-  const lc = [3, 10, 5.5], bc = [3, 11, 6.5];
-  trunk(LINDEN, 0.24, 4.2);
-  blob(LINDEN, 0, 6.4, 0, 2.9, 3.4, LEAF[LINDEN], lc, 1);
-  blob(LINDEN, 1.5, 5.2, 0.6, 1.8, 1.7, '#668f3e', lc, 0);
-  blob(LINDEN, -1.2, 5.5, -1.1, 1.9, 1.9, '#58823a', lc, 0);
+  trunk(LINDEN, 0.24, 4.7);
+  crown(LINDEN, 6.35, 3, 3.6, 8, 1.7, [LEAF[LINDEN], '#668f3e', '#58823a'], [3, 10]);
   // Birch: white stem, slender light crown. ~11 m.
   trunk(BIRCH, 0.16, 6);
-  blob(BIRCH, 0, 7, 0, 1.75, 4, LEAF[BIRCH], bc, 1);
-  blob(BIRCH, 0.7, 5.2, -0.5, 1.3, 2, '#7d9f4b', bc, 0);
-  // Spruce: stacked cones. ~12 m.
+  crown(BIRCH, 7, 1.85, 4.2, 7, 1.2, [LEAF[BIRCH], '#7d9f4b'], [3, 11]);
+  // Spruce: tiers of drooping branches, every second rim point drawn in and up. ~12 m.
   trunk(SPRUCE, 0.2, 2);
-  for (const [r, h, y] of [[2.3, 5, 3.7], [1.8, 4.6, 6.4], [1.2, 4, 9.6]])
-    part(SPRUCE, new THREE.ConeGeometry(r, h, 8, 1, true).translate(0, y, 0), LEAF[SPRUCE], [1.5, 12, 5]);
+  [[2.35, 3.2], [2, 3.1], [1.6, 3], [1.2, 2.8], [0.75, 2.4]].forEach(([r, h], tier) => {
+    const g = new THREE.ConeGeometry(r, h, 10, 1, true).rotateY(tier * 1.9).translate(0, h / 2, 0), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) < 0.01 && (i % 11) % 2) p.setXYZ(i, p.getX(i) * 0.68, 0.45, p.getZ(i) * 0.68);
+    part(SPRUCE, g.translate(0, 1.4 + tier * 1.95, 0), LEAF[SPRUCE], [1.5, 12, null]);
+  });
 
-  const g = new THREE.BufferGeometry();
-  const set = (name, a, n) => g.setAttribute(name, new THREE.Float32BufferAttribute(a, n));
+  // Corners that are equal in everything are stored once: smooth leaf masses then need a fifth of the vertices.
+  const seen = new Map(), index = [], keep = [];
+  for (let i = 0; i < species.length; i++) {
+    const key = [...pos.slice(i * 3, i * 3 + 3), ...nor.slice(i * 3, i * 3 + 3), species[i], leafy[i]].map((n) => Math.round(n * 1e3)).join();
+    if (!seen.has(key)) seen.set(key, keep.push(i) - 1);
+    index.push(seen.get(key));
+  }
+  const g = new THREE.BufferGeometry().setIndex(index);
+  const set = (name, a, n) => g.setAttribute(name, new THREE.Float32BufferAttribute(keep.flatMap((i) => a.slice(i * n, i * n + n)), n));
   set('position', pos, 3); set('normal', nor, 3); set('color', col, 3); set('aSpecies', species, 1); set('aCrown', leafy, 1);
   return g;
 }

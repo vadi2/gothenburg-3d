@@ -417,7 +417,7 @@ export const extruder = {
           let cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
           if (gates.length) cuts = [...new Set([...cuts, ...gates.flatMap((o) => [o[0], o[1]]), ...blanks.flatMap((o) => [o[0], o[1]])])].sort((p, q) => p - q);
           let d0 = base - g[i / 2], d1 = base - g[k / 2];
-          if (d0 > 2.4 || d1 > 2.4) {
+          if (d0 > 2.4 || d1 > 2.4 || d0 < -0.3 || d1 < -0.3) {
             // Where the ground bulges above the straight line between the corners, windows would drown in it.
             let up = 0;
             for (const m of [0.25, 0.5, 0.75]) up = Math.max(up, d0 + (d1 - d0) * m - base + ctx.heightAt(ax + dx * m, -ay - dy * m));
@@ -1226,9 +1226,9 @@ class TileBuffer {
   reset() { this.nv = this.ni = 0; }
   // Normal, colour and facade data are packed four bytes to a word (little-endian, as on every WebGL device).
   setNormal(x, y, z) { this.n = (Math.round(x * 127) & 255) | ((Math.round(y * 127) & 255) << 8) | ((Math.round(z * 127) & 255) << 16); }
-  setColor(c) { this.c = (Math.round(c.r * 255) | (Math.round(c.g * 255) << 8) | (Math.round(c.b * 255) << 16) | (255 << 24)) >>> 0; }
-  /** How far below the street door the ground lies here, for the storey a slope lays bare. Colour's fourth byte, 255 = level. */
-  setDepth(m) { this.c = ((this.c & 0xffffff) | (255 - Math.max(0, Math.min(255, Math.round(m * 20)))) << 24) >>> 0; }
+  setColor(c) { this.c = (Math.round(c.r * 255) | (Math.round(c.g * 255) << 8) | (Math.round(c.b * 255) << 16) | (127 << 24)) >>> 0; }
+  /** How far below the street door the ground lies here (negative: above it), for walls on a slope. Colour's fourth byte, 127 = level. */
+  setDepth(m) { this.c = ((this.c & 0xffffff) | (127 - Math.max(-127, Math.min(127, Math.round(m * 20)))) << 24) >>> 0; }
   setFac(style, seed, floors, flags) { this.f = (style | (seed << 8) | (Math.min(floors, 255) << 16) | (flags << 24)) >>> 0; }
   vert(x, y, z, u, v, L, H) {
     if (this.nv === this.cap) this.grow();
@@ -1684,22 +1684,26 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   // ---- plinth, and the storey a slope lays bare below the street door
   float bay = style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
   float bays = floor(L / bay + 0.25);
-  float bw = L / max(bays, 1.0), below = (1.0 - vColor.a) * 12.75; // metres from the door's floor down to the ground
+  float bw = L / max(bays, 1.0), below = 6.35 - vColor.a * 12.75; // metres from the door's floor down to the ground
+  if (abs(below) < 0.02) below = 0.0;
   float shallow = 0.0, storey = 0.0;           // the ground at the uphill edge of this bay
+  float lift = 0.0;                            // how far it stands above the door's floor there
   bool under = false;
-  if (v < 0.0 && below > 0.0) {
+  if (v < 0.0 ? below > 0.0 : below < bw * 0.5 && below != 0.0 && v < 9.0 && style >= 1 && style <= 5) {
     float slope = abs(dFdx(u)) > abs(dFdy(u)) ? dFdx(below) / dFdx(u) : dFdy(below) / dFdy(u);
     shallow = below + slope * ((floor(u / bw) + 0.5) * bw - u) - abs(slope) * bw * 0.5;
     storey = floor(-v / 3.1);
-    under = style >= 1 && style <= 5 && blank == 0 && shallow > storey * 3.1 + 2.5;
+    if (v >= 0.0 && floor(u / bw) != doorBay && bays > 0.5) lift = max(0.0, -shallow - 0.1);
+    under = v < 0.0 && style >= 1 && style <= 5 && blank == 0 && shallow > storey * 3.1 + 2.5;
   }
   if (!raised && (style != 5 || v < 0.0)) {
+    float v0 = v; v -= lift;                   // uphill the plinth climbs in steps, one for each bay
     // Dressed granite that sticks out a little: from a bike its top edge shows as a pale line.
     float ledge = 0.42 + clamp(fInto.y, -3.0, 0.0) * 0.07, wall = fRelief;
     vec3 granite = vec3(0.27, 0.26, 0.24) * (0.9 + 0.2 * fract(seed * 29.0));
     fRelief = 1.0;
     vec3 stone = v < 0.42 ? fBricks(granite, vec2(u, v - 0.42), vec2(1.15, v < 0.0 ? 0.42 : 0.84), 0.02, px) : granite;
-    if (near > 0.0) stone *= 1.0 + near * (0.3 * (fNoise(vec2(u * 2.3, v * 0.7) + seed * 60.0) - 0.5) - 0.22 * (1.0 - smoothstep(0.0, 0.28, abs(v + below))));
+    if (near > 0.0) stone *= 1.0 + near * (0.3 * (fNoise(vec2(u * 2.3, v * 0.7) + seed * 60.0) - 0.5) - 0.22 * (1.0 - smoothstep(0.0, 0.28, abs(v0 + below))));
     float top = near * fCov(max(ledge - v, v - 0.42), px.y);
     stone = mix(stone, granite * 1.55, top);
     float block = mix(fRelief, clamp(fToSun.y, 0.6, 1.6), top);
@@ -1709,6 +1713,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float base_ = fCov(v - 0.42, px.y) * (1.0 - sillCut);
     c = mix(c, stone, base_);
     fRelief = mix(fRelief, block, base_); fSun = mix(fSun, 1.0, base_ * near);
+    v = v0;
     if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0 && v > -1.2 && blank == 0 && !under && shallow > 1.2) {
       // Too low for a storey: cellar windows.
       vec2 q = vec2((fract(u / bw) - 0.5) * bw, v + 0.75);
@@ -1759,8 +1764,15 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       half_.y = (head - sillY) * 0.5; mid = sillY + half_.y;
     }
 
+    if (lift > 0.0 && !door) {
+      // The street climbs past this window: its sill moves up, or it is walled up.
+      float head = mid + half_.y, sillY = max(mid - half_.y, lift + 0.4 - (v - y));
+      half_.y = (head - sillY) * 0.5; mid = head - half_.y;
+      if (half_.y < 0.28) { half_ = vec2(0.01); mid = -50.0; } // out of sight
+    }
+
     vec2 q = vec2(x, y - mid);
-    bool arched = style == 7 || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5);
+    bool arched = half_.y > half_.x && (style == 7 || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5));
     float d = fHole(q, half_, arched);
     float frameW = style == 5 ? 0.04 : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : 0.07;
     float far = smoothstep(0.35, 1.3, px1);
@@ -1953,7 +1965,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         if (gable) field = fCov(max(abs(x) * 0.42 + y - 0.46, 0.1 - y), px1);
       }
     }
-    if (seed > 0.5 && v < g0 && floor(u / bw) != doorBay) {
+    if (seed > 0.5 && v < g0 && floor(u / bw) != doorBay && lift < 0.85) {
       vec2 q = vec2(x, v - min(1.9, g0 * 0.56) - min(1.1, g0 * 0.42) - 0.08);
       d = max(abs(q.x) - 0.12 - q.y * 0.18, abs(q.y) - 0.2); q += sunAt * 0.5;
       dSun = max(abs(q.x) - 0.12 - q.y * 0.18, abs(q.y) - 0.2);
