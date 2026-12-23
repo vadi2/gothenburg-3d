@@ -22,3 +22,20 @@ export function clearLens(material, gone = 3.2, whole = 4.2) {
   material.customProgramCacheKey = () => `${key}|lens ${gone} ${whole}`;
   return material;
 }
+
+/**
+ * Dissolves an opaque material as a whole: `amount.value` 1 shows all of it, 0 nothing. For things that are switched
+ * on and off with the height of the camera, so that they do not appear all over the city in a single frame.
+ */
+export function dissolve(material, amount) {
+  const before = material.onBeforeCompile, key = material.customProgramCacheKey.call(material);
+  material.onBeforeCompile = function (shader, renderer) {
+    before.call(this, shader, renderer);
+    shader.uniforms.uShown = amount;
+    shader.fragmentShader = 'uniform float uShown;\n' + shader.fragmentShader.replace('#include <color_fragment>', `
+      if (uShown < 1.0 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) >= uShown) discard;
+      #include <color_fragment>`);
+  };
+  material.customProgramCacheKey = () => `${key}|dissolve`;
+  return material;
+}
