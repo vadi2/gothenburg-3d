@@ -39,9 +39,9 @@ export default {
       mesh.material = mat;
     };
 
-    surface('roads', 'diffuseColor.rgb *= vec3(1.85, 1.68, 1.42) * asphalt();');
+    surface('roads', 'diffuseColor.rgb *= vec3(1.9, 1.68, 1.38) * asphalt();');
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
-    surface('paths', 'diffuseColor.rgb *= vColor.r > 0.44 ? laid(diffuseColor.rgb) : 0.35 + 0.65 * asphalt();');
+    surface('paths', 'if (vColor.r > 0.44) diffuseColor.rgb *= laid(diffuseColor.rgb); else diffuseColor.rgb = footpath(diffuseColor.rgb);');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
     surface('landuse', 'if (vColor.b > 0.25 && vColor.r < 0.6) diffuseColor.rgb *= laid(diffuseColor.rgb);');
     // Rail heads are polished by the wheels.
@@ -100,6 +100,44 @@ const COMMON = /* glsl */`
       rough = mix(rough, 0.7, slab);
     }
     return tone * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
+  }
+  // Footpaths: the colour holds direction, centre line, width and kind (see footpathColor in geo.js).
+  vec3 footpath(vec3 code) {
+    float t = floor((code.g - 0.33) / 0.03 * 4096.0 + 0.5) / 4096.0 * 3.14159265;
+    float kind = floor((code.b - 0.2) / 0.03 + 0.01), hw = (code.b - 0.2 - 0.03 * kind) * 100.0;
+    vec2 dir = vec2(cos(t), sin(t)), px = fwidth(vStreet);
+    float x = mod(dot(vStreet, vec2(-dir.y, dir.x)) - (code.r - 0.36) * 1600.0 + 32.0, 64.0) - 32.0, y = dot(vStreet, dir);
+    float edge = hw - abs(x), soft = 0.5 * (px.x + px.y) + 0.003;
+    vec4 blotch = textureLod(noise, vStreet * 0.021, 0.0), fine = texture2D(noise, vStreet * 0.13), tufts = texture2D(noise, vStreet * 0.55);
+    if (kind < 0.5) { // gravel, trodden pale in the middle; soil and grass creep in from the sides
+      float grain = asphalt(), rim = edge - 0.36 * blotch.y - 0.2 * fine.x - 0.22 * tufts.y + 0.14;
+      if (rim < 0.0) discard;
+      vec3 c = mix(vec3(0.27, 0.225, 0.165), vec3(0.4, 0.345, 0.265), smoothstep(0.0, 0.9, edge - 0.5 * blotch.x)) * (0.3 + 0.75 * grain);
+      return mix(vec3(0.15, 0.17, 0.065) * (0.5 + 0.6 * grain), c, smoothstep(0.0, 0.3, rim + 0.1 * tufts.x - 0.03));
+    }
+    float grit = texture2D(pattern, vStreet * 0.71).r, wear = 0.72 + 0.3 * blotch.x + 0.26 * blotch.z;
+    if (kind > 1.5) { // steps: treads of 32 cm, worn pale at the front, dark where one meets the next
+      float s = fract(y / 0.32), w = soft / 0.32;
+      float tread = mix(1.0, 0.62 + 0.38 * smoothstep(0.0, 0.3 + w, s), 1.0 / (1.0 + 3.0 * w)) + 0.2 * smoothstep(0.86 - w, 0.92, s) / (1.0 + 6.0 * w);
+      if (edge < 0.16) tread = 1.12 * mix(1.0, smoothstep(0.0, 0.02, 0.16 - edge), 0.5 / (1.0 + 20.0 * soft)); // side stones
+      return vec3(0.33, 0.315, 0.29) * tread * wear * (0.75 + 0.45 * grit);
+    }
+    if (edge < 0.22) { // two rows of setts along each side
+      vec2 at = vec2(edge, y) * 0.4167;
+      float stone = texture2D(pattern, at).b;
+      slope = (texture2D(bumps, at).ba - 0.5) * 0.5;
+      rough = 0.95 - 0.5 * stone;
+      return vec3(0.29, 0.28, 0.265) * (0.4 + 0.85 * stone) * wear;
+    }
+    // Concrete slabs, 35 cm, every other row shifted by half.
+    vec2 q = vec2(x, y) / 0.35; q.y += 0.5 * mod(floor(q.x), 2.0);
+    vec2 cell = floor(q), f = 0.35 * min(fract(q), 1.0 - fract(q));
+    float pick = fract(sin(dot(mod(cell, 289.0), vec2(12.99, 78.23))) * 437.58), gap = min(min(f.x, f.y), edge - 0.22);
+    float face = (0.84 + 0.2 * pick - 0.22 * step(0.94, pick)) * (0.72 + 0.5 * grit) * (0.92 + 0.16 * fine.y);
+    float joint = mix(min(0.88, 0.35 + 8.0 * soft), 1.0, smoothstep(0.002, 0.008 + soft, gap));
+    slope = (texture2D(bumps, vStreet * 0.71).rg - 0.5) * 0.25;
+    rough = 0.85;
+    return vec3(0.36, 0.345, 0.315) * face * joint * wear;
   }`;
 
 /**
