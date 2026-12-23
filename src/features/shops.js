@@ -176,8 +176,11 @@ export default {
     let matching = (function* () {
       const shops = yield* placeShops(ctx, places, buildings, segments, (b) => gateways.get(b)?.runs);
       atlas = yield* buildAtlas(THREE, ctx.renderer, ctx.quality === 'cinematic');
-      while (ctx.furniture && !ctx.furniture.done) yield true; // tables go between the lamps and benches: see elbow-room.js
-      publishTables(ctx, shops, atlas);
+      // Tables go between the lamps, benches and trees: see elbow-room.js. All three are there by now, as a rule.
+      while (ctx.furniture && !ctx.furniture.done) yield true;
+      const patience = performance.now() + 20000; // in case the trees failed to load
+      while (!ctx.trees && 'feature:trees' in ctx.timings && performance.now() < patience) yield true;
+      yield* publishTables(ctx, shops, atlas);
       return shops;
     })();
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.
@@ -831,13 +834,20 @@ function tablesOf(s, atlas) {
 const CHAIR = 0.66; // m from the middle of the table to that of a chair
 
 /** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts }], closing(item) 0..1, away(item) }, for the guests. */
-function publishTables(ctx, shops, atlas) {
+function* publishTables(ctx, shops, atlas) {
   const parts = ({ third }) => [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])];
-  const items = [], room = ctx.furniture?.room;
+  const items = [], room = ctx.furniture?.room, trunks = new Grid(8), wanted = new Set(), list = ctx.trees?.list || [];
+  for (const s of shops) for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) wanted.add(trunks.key(Math.floor((s.x + i) / 8), Math.floor((s.z + j) / 8)));
+  for (let i = 0; i < list.length; i++) {
+    if (i % 4000 === 0) yield;
+    const { x, z } = list[i];
+    if (wanted.has(trunks.key(Math.floor(x / 8), Math.floor(z / 8)))) trunks.insert(list[i], x, z, x, z);
+  }
+  const inTree = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8);
   for (const s of shops) s.tables = tablesOf(s, atlas).filter(({ u, d, third }) => {
     const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
     const t = { x, y: s.y - s.drop / 2, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) };
-    if ([[-CHAIR, 0], [CHAIR, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j))) || room?.fits(t, parts) === false) return false;
+    if ([[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j))) || room?.fits(t, parts) === false) return false;
     room?.add(t, parts);
     return items.push(t);
   });
