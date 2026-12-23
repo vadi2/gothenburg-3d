@@ -65,10 +65,6 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
   is the biggest flaw of all: woods, fields and a hint of houses should go on into the haze (trees with T02).
 - (-1548,2505): fallen leaves on the bare rock in Slottsskogen lie in hard-edged squares, some full and some thin (Standard, 13:00).
 
-**T07 (facades and roofs)**
-- (227,200), (-287,284): roofs of whole blocks in bright turquoise, mint and pale blue next to wine red. Copper green belongs on a few
-  churches and public buildings; most roofs here are red tile, black sheet metal or grey.
-
 **T15 (shops)**
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
