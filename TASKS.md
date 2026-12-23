@@ -68,10 +68,6 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
 
-**T17 (bridges and quays)**
-- (-2845,689), (-2828,728), (-3044,839): houses of three to five floors rise straight out of the river at Eriksberg. They need a
-  pier or a quay deck to stand on, joined to the wooden jetties beside them.
-
 **T24 (highways and railways)**
 - (1760,863), (1829,653), (1793,749): Västkustbanan is in a tunnel here, but its tracks are drawn on the ground, through eight houses
   (`home on a railway`). In the data it is one long segment marked level 1.
