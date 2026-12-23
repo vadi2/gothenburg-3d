@@ -92,6 +92,8 @@ export function* placeDoorThings(ctx) {
         if (taste < 0.72 && luck(5) < 0.85) for (const s of [side, -side]) {
           const [x, z] = at(s * (DOOR + 0.35 + wide / 2), 0.35);
           if (!fits(x, z, rot, wide, 0.1, 2, 0.3)) continue;
+          // Across a narrow gap or in an inner corner two stands would push their bicycles into each other.
+          if (out.stand.some((o) => Math.hypot(o.x - x, o.z - z) < 4.5 && Math.cos(o.rot - rot) < 0.95)) continue;
           const free = add('stand', x, z, rot, 1.2, { free: [] }).free;
           pave(x, z, rot, 2, 2, -0.1);
           const full = 0.25 + 0.65 * taste / 0.72;
