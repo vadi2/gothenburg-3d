@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 const PLACES = [['Haga Nygata', -811, 920], ['Drottningtorget', 423, -100]];
 const OFF = 0.07;          // m between feet and ground that counts as wrong; slabs are 0.12 m high
 const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are halfway up a kerb
-const ENOUGH = 15, SLABS = 5; // people measured per place, and on slabs over all places, for the result to mean something
+const ENOUGH = 20, SLABS = 10; // people measured per place, and on slabs over all places, for the result to mean something
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -50,23 +50,26 @@ try {
       }
       const ground = [], ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), cam = ctx.camera.position;
       ctx.scene.updateMatrixWorld(true);
-      // Solid things only: not the light from shop windows, which lies over the street and is hidden by day.
-      ctx.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && o.material.depthWrite !== false && !/people|water|building|sky/.test(o.name)) ground.push(o); });
+      // Not the light from shop windows, which lies over the street and is hidden by day.
+      ctx.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && !o.material.transparent && !/people|water|building|sky/.test(o.name)) ground.push(o); });
       ray.far = 1.5;
       let people = 0, slabs = 0;
       const wrong = [];
-      for (const layer of layers) {
-        const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array, pose = m.geometry.attributes.aAnim.array;
-        for (let i = 0; i < m.count; i++) {
-          const [px, py, pz] = a.slice(i * 16 + 12, i * 16 + 15);
-          if (pose[i * 4 + 2] > 2.9 || Math.hypot(px - cam.x, py - cam.y, pz - cam.z) > 35) continue; // sitting, or too far to see
-          ray.set(new THREE.Vector3(px, py + 0.6, pz), down);
-          const hit = ray.intersectObjects(ground, false)[0];
-          if (!hit) continue;
-          people++;
-          if (hit.point.y - ctx.heightAt(px, pz) > 0.15) slabs++;
-          const off = hit.point.y - py;
-          if (Math.abs(off) > OFF) wrong.push([Math.round(px), Math.round(pz), +off.toFixed(2)]);
+      for (let moment = 0; moment < 4; moment++) { // 5 s apart: the result should not hang on who happens to walk by
+      if (moment) for (let i = 0; i < 150; i++) ctx._update(1 / 30);
+        for (const layer of layers) {
+          const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array, pose = m.geometry.attributes.aAnim.array;
+          for (let i = 0; i < m.count; i++) {
+            const [px, py, pz] = a.slice(i * 16 + 12, i * 16 + 15);
+            if (pose[i * 4 + 2] > 2.9 || Math.hypot(px - cam.x, py - cam.y, pz - cam.z) > 35) continue; // sitting, or too far to see
+            ray.set(new THREE.Vector3(px, py + 0.6, pz), down);
+            const hit = ray.intersectObjects(ground, false)[0];
+            if (!hit) continue;
+            people++;
+            if (hit.point.y - ctx.heightAt(px, pz) > 0.15) slabs++;
+            const off = hit.point.y - py;
+            if (Math.abs(off) > OFF) wrong.push([Math.round(px), Math.round(pz), +off.toFixed(2)]);
+          }
         }
       }
       return { people, slabs, wrong };
