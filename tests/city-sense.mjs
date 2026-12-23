@@ -8,17 +8,21 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { isShip } from '../src/landmarks/ships.js';
 import { distSqToSegment } from '../src/core/geo.js';
+import { Grid } from '../src/core/spatial.js';
+import { between } from '../src/features/elbow-room.js';
 import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense.mjs';
 
 const LIMITS = {
+  'thing inside another': 28, 'post in a guard rail': 71,
   'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 1, 'landmark without its building': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
-  'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 29, // masts: most stand between the tracks
-  'low bridge over a street': 16, 'street without a surface': 2, // decks a little wider than drawn
-  'track without rails': 0, 'street under the ground': 5, // two bridge ends
+  'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 28, // masts: most stand between the tracks
+  'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
+  'low bridge over a street': 12, 'street without a surface': 2, // decks a little wider than drawn
+  'track without rails': 0, 'street under the ground': 1, // a bridge end
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
-  'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 133, // narrow streets without a pavement
+  'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 132, // narrow streets without a pavement
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
 for (const kind of Object.keys(LIMITS)) finds[kind] = [];
@@ -106,7 +110,7 @@ try {
     for (let quiet = 0, seen = 0; quiet < 300 && steps < 6000; steps++) {
       ctx._update(0.05);
       const n = ctx.posts.length + !!ctx.shops + !!ctx.trees;
-      if (n !== seen || !ctx.shops || !ctx.trees || !ctx.lampHeads) { seen = n; quiet = 0; } else quiet++;
+      if (n !== seen || !ctx.shops || !ctx.trees || !ctx.lampHeads || !ctx.stats.parked) { seen = n; quiet = 0; } else quiet++;
       if (steps % 5 === 0) await new Promise((q) => { setTimeout(q, 0); });
     }
     const isStreet = (s) => streets.has(s.cls) && !s.bridge;
@@ -118,15 +122,30 @@ try {
       return hit;
     };
     ctx.placing = true; // walls and water only: a tram that happens to pass a shop is not a wall
-    const kinds = {};
-    for (const { kind, items, onDeck } of ctx.posts) {
+    const kinds = {}, solids = [];
+    for (const { kind, items, parts, onDeck } of ctx.posts) {
       kinds[kind] = (kinds[kind] ?? 0) + items.length;
       if (onDeck) continue; // on a viaduct, above the streets this looks at
-      for (const { x, z } of items) {
-        const hit = inside(x, z, 0.3);
+      items.forEach((it, i) => { // the footprint of each, as posts.js reads it
+        const s = Math.sin(it.rot || 0), c = Math.cos(it.rot || 0);
+        for (const [ax, az, bx, bz, r] of (typeof parts === 'function' ? parts(it) : parts) ?? []) solids.push([it.x + ax * c + az * s, it.z - ax * s + az * c, it.x + bx * c + bz * s, it.z - bx * s + bz * c, r, kind, i]);
+        if (kind !== 'vehicle') return;
+        const w = it.type.width / 2 - 0.1, l = it.type.length / 2 - 0.1;
+        const corners = [[w, l], [-w, l], [-w, -l], [w, -l]].map(([a, b]) => [it.x + a * c + b * s, it.z - a * s + b * c]);
+        const wall = corners.map(([x, z]) => ctx.blockedAt(x, z)?.kind).find((k) => k);
+        if (wall) list.push([`car with a corner in the ${wall}`, it.x, it.z]);
+        if (!it.kerb && corners.some(([x, z]) => onStreet(x, z, 0.1))) list.push(['car with a corner on a street', it.x, it.z]);
+      });
+      for (const item of items) {
+        const { x, z } = item, hit = inside(x, z, 0.3);
         if (hit === 'building') list.push([`${kind} inside a building`, x, z]);
         else if (hit === 'water') list.push([`${kind} in the water`, x, z]);
-        if (onStreet(x, z, 0.4)) list.push([`${kind} on a street`, x, z]);
+        if (item.kerb) { // parked along a street: both ends right at its kerb, so that there is room to pass and it blocks no other street
+          for (const e of [-2, 2]) {
+            const q = ctx.nearestRoad(x + Math.sin(item.rot) * e, z + Math.cos(item.rot) * e, 8, isStreet), inset = q ? q.seg.width / 2 - q.dist : 0;
+            if (inset < 0.7 || inset > 1.35) { list.push(['parked car away from the kerb', x, z, `${inset.toFixed(1)} m`]); break; }
+          }
+        } else if (onStreet(x, z, 0.4)) list.push([`${kind} on a street`, x, z]);
       }
     }
     for (const s of ctx.shops) {
@@ -219,11 +238,26 @@ try {
         }
       });
     }
-    return { list, kinds, shops: ctx.shops.length, steps, errors, people, places: visited.size, looked: lookAt.length };
+    return { list, kinds, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, looked: lookAt.length };
   }, [...STREETS]);
   for (const f of r.list) found(...f);
+  // Benches in lamps, bike racks in hire bikes. Rails and fences are chains whose links do touch.
+  const standing = new Grid(4), CHAINS = ['rail', 'barrier', 'railing'], met = new Set();
+  for (const b of r.solids) {
+    const [x1, z1, x2, z2, m, kind, i] = b, x = (x1 + x2) / 2, z = (z1 + z2) / 2, box = [Math.min(x1, x2) - m, Math.min(z1, z2) - m, Math.max(x1, x2) + m, Math.max(z1, z2) + m];
+    for (const o of standing.near(x, z, Math.max(box[2] - x, box[3] - z))) {
+      if (o[5] === kind && (o[6] === i || CHAINS.includes(kind))) continue;
+      if (between(b, o) > -0.08) continue;
+      const pair = [`${kind} ${i}`, `${o[5]} ${o[6]}`].sort().join();
+      if (met.has(pair)) continue;
+      met.add(pair);
+      const names = [kind, o[5]].sort();
+      found(names.includes('rail') && !names.includes('tree') ? 'post in a guard rail' : 'thing inside another', x, z, names.join(' and '));
+    }
+    standing.insert(b, ...box);
+  }
   console.log(`Looked at ${city.all.length} buildings, ${r.shops} shops and`, JSON.stringify(r.kinds));
-  for (const k of ['lamp', 'bench', 'tree', 'bin', 'mast', 'sign', 'bike']) if (!r.kinds[k]) errors.push(`no ${k} was placed, so none was checked`);
+  for (const k of ['lamp', 'bench', 'tree', 'bin', 'mast', 'sign', 'bike', 'vehicle']) if (!r.kinds[k]) errors.push(`no ${k} was placed, so none was checked`);
   if (!r.shops) errors.push('no shops were checked');
   console.log(`and at ${r.people} people in ${r.places} places, and straight down on streets and tracks in ${r.looked} places`);
   if (r.people < 100) errors.push(`only ${r.people} people were out, too few to check`);
