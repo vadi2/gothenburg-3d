@@ -112,8 +112,27 @@ try {
       ctx.mode = 'ride';
       return { n, through, away, whip: Math.round(whip) };
     });
+    // An upright phone shows a narrow strip of the city: the rider must stay in it, in corners and beside walls too.
+    const upright = await street.evaluate(() => {
+      const { ctx, player: p } = window.__game, { camera: c } = ctx, wide = c.aspect, at = c.position.clone();
+      let seed = 9, far = 0, rides = 0;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      c.aspect = 0.49; c.updateProjectionMatrix();
+      for (let i = 0; i < 40; i++) {
+        const q = ctx.nearestRoad((rnd() - 0.5) * 2400, (rnd() - 0.5) * 2400, 80, (s) => s.level === 0 && !['motorway', 'trunk', 'steps'].includes(s.cls));
+        if (!q) continue;
+        p.spawn(q.x, q.z, q.dir); rides++;
+        for (let n = 0; n < 300; n++) {
+          p.autopilot = { throttle: 1, steer: [1, 0, -1, 0.5, -0.5][Math.floor(n / 60)] };
+          ctx._update(1 / 60); c.updateMatrixWorld();
+          at.copy(p.position); at.y += 1; far = Math.max(far, Math.abs(at.project(c).x));
+        }
+      }
+      c.aspect = wide; c.updateProjectionMatrix();
+      return { rides, far: +far.toFixed(2) };
+    });
     await street.close();
-    return { posts: result, below, shots, lampsInWay };
+    return { posts: result, below, shots, upright, lampsInWay };
   })();
   streetRides.catch(() => {}); // reported where it is awaited
   const m = await page.evaluate(() => {
@@ -230,7 +249,7 @@ try {
     return out;
   });
   m.handover = handover;
-  const { posts, below, shots, lampsInWay } = await streetRides;
+  const { posts, below, shots, upright, lampsInWay } = await streetRides;
   console.log(JSON.stringify(m));
   const near = (v, want, tol) => Math.abs(v - want) <= tol;
   check('cruise and sprint pace', near(m.flat, 8.5, 0.1) && near(m.sprint, 12.5, 0.1), `${m.flat} and ${m.sprint} m/s`);
@@ -259,6 +278,7 @@ try {
   check('off-centre trunks are glanced off', m.trees.glancedPct > 85, `${m.trees.glancedPct}% ride on`);
   check('no trunks on the streets', m.trees.onRoad === 0, `${m.trees.onRoad} found`);
   check('lamps stand beside the paths', lampsInWay < 0.02, `${(lampsInWay * 100).toFixed(1)}% stand on one`);
+  check('the rider stays in view on an upright phone', upright.rides > 30 && upright.far < 0.7, `at most ${upright.far} of the way to the edge`);
   check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
   check('landings turn calmly', shots.whip < 200, `at most ${shots.whip}° per second`);
   check('the rider is there while landing', shots.away === 0, `missing in ${shots.away} of ${shots.n}`);
