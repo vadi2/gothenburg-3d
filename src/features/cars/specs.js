@@ -1,7 +1,7 @@
 // Cars built in Gothenburg, for body.js. Which were built here, when, and the sources: docs/gothenburg-cars.md.
 // Length, width, height, wheelbase and wheel size are the published ones; the rest was read off photographs.
 // By the project's rules there are no badges, no names and no slanted bar across the grille.
-import { BLINK, COLOR as C } from './body.js';
+import { BLINK, COLOR as C, pressed } from './body.js';
 import { cab } from './cab.js';
 import { classics, PAINT } from './classics.js';
 import { designed } from './designed.js';
@@ -16,19 +16,25 @@ function modern({ grille = 0.42, lampY, lampH = 0.15, lampIn = 0.5, lampBack = 0
     // Black below, all the way round between the wheels.
     const low = sill + 0.07 + clad, dark = clad ? C.BLACK : C.GAP;
     strip(0, o.z(axles[0] + arch + clad), sill, low + 0.02, C.BLACK, { n: 24, k: 3, out: 0.012 });
-    strip(o.z(axles[0] - arch), o.z(axles[1] + arch), sill, low - (clad ? 0 : 0.03), dark, { n: 8, k: 2 });
+    strip(o.z(axles[0] - arch), o.z(axles[1] + arch), sill, low - (clad ? 0 : 0.03), dark, { n: 28, k: 4, out: 0.009 });
     strip(o.z(axles[1] - arch - clad), 1, sill, low + 0.08, C.BLACK, { n: 24, k: 3, out: 0.012 });
     if (clad) k.arches(C.BLACK, clad * 0.75, 0.012);
     // Air intake in the bumper, with a darker opening at each side.
     strip(0, o.front(0.5), low + 0.035, low + 0.16, C.GLOSS, { n: 6, out: 0.014 });
-    strip(o.front(0.6), o.front(spec.plan.front.w - 0.03), low + 0.04, low + 0.17, C.GLOSS, { n: 4, out: 0.014 });
-    // Grille: upright bars in a frame.
-    const g1 = lampY - 0.005, g0 = lampY - lampH - grilleLow + 0.1, tg = o.front(grille);
-    strip(0, tg, g0, g1, C.GAP, { n: 6, k: 2, out: 0.01 });
-    if (near) for (let x = 0.03; x < grille - 0.02; x += 0.052) strip(o.front(x), o.front(x + 0.012), g0 + 0.015, g1 - 0.015, C.HOUSING, { n: 1, out: 0.02 });
+    strip(o.front(0.62), o.front(spec.plan.front.w - 0.02), (s) => low + 0.04 + 0.03 * s, (s) => low + 0.09 + 0.11 * s, C.GLOSS, { n: 5, out: 0.014 });
+    // Grille: upright bars in a thin frame, its lower corners cut round.
+    const g1 = lampY - 0.005, g0 = lampY - lampH - grilleLow + 0.1, tg = o.front(grille), round = 0.075, bends = near ? 6 : 1;
+    const foot = (s) => { const u = Math.max(0, s * grille - grille + round) / round; return g0 + round * (1 - Math.sqrt(Math.max(0, 1 - u * u))); }; // its lower edge, s = 0..1 from the middle
+    const inner = [0, ...Array.from({ length: bends + 1 }, (_, i) => grille - round * (1 - i / bends))]; // finer in the corner
+    for (let i = 0; i < inner.length - 1; i++) {
+      const [x0, x1] = [inner[i], inner[i + 1]], low1 = (s) => foot((x0 + (x1 - x0) * s) / grille), t0 = o.front(x0), t1 = o.front(x1), n = i ? 1 : 6;
+      strip(t0, t1, low1, g1, C.GAP, { n, k: 2, out: 0.01 });
+      if (!plain && chrome) strip(t0, t1, (s) => low1(s) - 0.005, (s) => low1(s) + 0.007, C.CHROME, { n, out: 0.022 });
+    }
+    if (near) for (let x = 0.03; x < grille - 0.02; x += 0.044) strip(o.front(x), o.front(x + 0.009), foot((x + 0.009) / grille) + 0.012, g1 - 0.012, C.GLOSS, { n: 1, k: 2, out: 0.02 });
     if (!plain && chrome) {
-      strip(0, tg, g1 - 0.012, g1 + 0.006, C.CHROME, { n: 6, out: 0.024 }); strip(0, tg, g0 - 0.006, g0 + 0.01, C.CHROME, { n: 6, out: 0.024 });
-      strip(o.front(grille - 0.016), tg, g0, g1, C.CHROME, { n: 1, k: 2, out: 0.024 });
+      strip(0, tg, g1 - 0.008, g1 + 0.004, C.CHROME, { n: 6, out: 0.022 });
+      strip(o.front(grille - 0.01), tg, g0 + round, g1, C.CHROME, { n: 1, k: 2, out: 0.022 });
     }
     // Headlamps, wrapping round the corner; in them two lenses and a bar of light.
     const l0 = o.front(lampIn), l1 = o.z(f - lampBack), at = (s) => l0 + (l1 - l0) * s, rise = 0.045;
@@ -217,6 +223,9 @@ const TODAY = [['#e9eaea', 5], ['#17191b', 5], ['#5d6268', 4], ['#a4a8ab', 3], [
 const EIGHTIES = [['#d9d4c4', 3], ['#8f1f1d', 3], ['#23395c', 3], ['#e4e4e0', 3], ['#8d9296', 2], ['#234236', 2], ['#17191b', 1], ['#c08a2e', 1], ['#9a8a6a', 1]];
 
 export const CARS = { v60, v90, v70, xc60, xc90, s240, e240, e740, ...classics(s240), ...designed({ xc60, v60, modern }), lorry };
+// What is pressed into their sides. The estate of 2007 has the broadest shoulders, the electric ones are smooth.
+for (const [name, how] of Object.entries({ v60: {}, v90: {}, xc60: {}, xc90: {}, xc40: { shoulder: 0.028, door: 0.036, rise: 0.09 }, v70: { shoulder: 0.045, line: 0.13, under: 0.016, door: 0.016 },
+  v40: { rise: 0.12 }, ex30: { door: 0.022 }, liftback: { shoulder: 0.03, door: 0.034 }, suv: { shoulder: 0.026 }, coupe: { shoulder: 0.026 } })) CARS[name].press = pressed(CARS[name], how);
 /** The electric ones, mostly in the quiet greys their maker sells them in. */
 const ELECTRIC = [['#e6e7e5', 5], ['#15171a', 5], ['#8c9093', 4], ['#4b5054', 3], ['#2b3a4c', 2], ['#b9b3a6', 1]];
 export const PAINTS = { v60: TODAY, xc40: TODAY, v40: TODAY, liftback: ELECTRIC, suv: ELECTRIC, coupe: ELECTRIC,
