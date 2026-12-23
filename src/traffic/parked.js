@@ -128,7 +128,7 @@ function* plan(ctx, segments, landuse, pick) {
 
 /**
  * `models(type)`: { near: [body, glass], far: [mesh], plain: [mesh] } of the moving cars, whose shapes and materials are shared.
- * `pick(random)`: a type and its paint. Returns { step(until): does a bit of the planning, draw(): once per frame }.
+ * `pick(random)`: a type and its paint. Returns { planning, step(): one bit of the planning, for ctx.spare(), draw(): once per frame }.
  */
 export function createParked(ctx, segments, landuse, models, pick) {
   const { THREE } = ctx, grid = new Grid(60), sets = new Map();
@@ -177,7 +177,7 @@ export function createParked(ctx, segments, landuse, models, pick) {
       for (const i of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) tiles.get(key).push(q[2 * i], 0, q[2 * i + 1]);
     }
     for (const flat of tiles.values()) {
-      const made = drape({ position: flat, color: null, follows: false, lift: LIFT, tol: 0.04 }, ctx.terrain), geo = new THREE.BufferGeometry();
+      const made = drape({ position: flat, color: null, lift: LIFT, tol: 0.04 }, ctx.terrain), geo = new THREE.BufferGeometry();
       const color = new Float32Array(made.position.length);
       for (let i = 0; i < color.length; i += 3) { color[i] = r; color[i + 1] = g; color[i + 2] = b; }
       for (const [name, a] of [['position', made.position], ['normal', made.normal], ['color', color]]) geo.setAttribute(name, new THREE.BufferAttribute(a, 3));
@@ -233,13 +233,11 @@ export function createParked(ctx, segments, landuse, models, pick) {
 
   return {
     /** Plans on until `until` (performance.now()). True when done. */
-    step(until) {
-      while (work && performance.now() < until) {
-        const { done, value } = work.next();
-        if (done) work = null;
-        if (value === 'wait') break;
-      }
-      return !work;
+    get planning() { return !!work; },
+    step() {
+      const { done, value } = work.next();
+      if (done) work = null;
+      return done || value === 'wait';
     },
     draw() {
       if (work) return;
