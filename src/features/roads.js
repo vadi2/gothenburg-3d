@@ -1,6 +1,7 @@
 // Streets, footways, cycleways and tram/rail tracks as flat ribbons.
 import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
 import { ROAD_WIDTH, roadWidth } from '../core/road-width.js';
+import { settStreet, squareRed, STONE_RED } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
 
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
@@ -30,7 +31,7 @@ export default {
       const deck = ctx.bridges?.owns(s), lines = deck ? ctx.bridges.onGround(s) : [xz];
       const y = s.br && !deck ? 0.25 : 0; // bridges: slight lift
       if (s.t === 'road') {
-        const w = roadWidth(s);
+        const w = roadWidth(s), setts = settStreet(s);
         const isPath = PATHS.has(s.c);
         const top = isPath ? PATH_Y : (s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y; // a path on a deck must not cover the streets there
         const color = s.c === 'cycleway' ? cycle : s.c === 'pedestrian' ? plaza : asphalt;
@@ -41,7 +42,8 @@ export default {
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else later.push(() => paths.push(footpath(ctx, run.xz, w, top)));
             }
-          } else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
+          } else if (setts) paths.push({ xz: line, width: w, y: isPath ? top : top - 0.004, colors: laid(line, squares, plaza, STONE_RED[setts]) }); // where it meets asphalt, that lies on top
+          else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
           else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null)));
           else if (DRIVEWAYS.has(s.c) && !s.br) roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
           else roads.push({ xz: line, width: w, y: top, color, tips: s.e });
@@ -87,12 +89,12 @@ export default {
 };
 
 /** A colour for every piece of a pedestrian street: its setts follow the street, or the square it crosses. */
-function laid(xz, squares, color) {
+function laid(xz, squares, color, red = color.r) {
   return Array.from({ length: xz.length / 2 - 1 }, (_, k) => {
     const [ax, az, bx, bz] = xz.subarray(2 * k, 2 * k + 4), on = squares((ax + bx) / 2, (az + bz) / 2);
     if (on) return on;
     const c = color.clone();
-    c.b = streetBlue(bx - ax, bz - az);
+    c.b = streetBlue(bx - ax, bz - az); c.r = red;
     return c;
   });
 }
@@ -149,7 +151,7 @@ function indexSquares(landuse, color) {
     if (l.c !== 'plaza' && l.c !== 'pedestrian') continue;
     const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
     const c = color.clone();
-    c.b = squareBlue(rings[0]);
+    c.b = squareBlue(rings[0]); c.r = squareRed(rings[0], c.r);
     grid.insert({ rings, color: c }, b.minx, b.minz, b.maxx, b.maxz);
   }
   return (x, z) => grid.at(x, z).find(({ rings }) => pointInRing(x, z, rings[0]) && !rings.slice(1).some((hole) => pointInRing(x, z, hole)))?.color ?? null;
