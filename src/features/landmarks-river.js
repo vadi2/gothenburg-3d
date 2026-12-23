@@ -421,115 +421,228 @@ function surfaceMaterial(ctx) {
 // ---------------------------------------------------------------- models
 
 /**
- * Opera house, 1994 (Jan Izikowitz): ship-like, about 32 m high, glazed towards the harbour in the east, with roofs
- * said to recall gull wings. The outline is the real one; the storey layout, roof curves and entrance are interpreted.
+ * Göteborgsoperan. Outline, parts and their heights from the map (OpenStreetMap); walls and windows from photographs of the
+ * harbour side and the entrance. World metres, east and north.
  */
 function opera(s, ring) {
   if (!ring) return;
-  const METAL = '#c6d1cd', SEAM = '#9aa6a3', PALE = '#e4e8e4', STONE = '#a89a8a', PLINTH = '#6f665e', ROOF = '#93a09e', DARK = '#3d4648';
-  s.finish([METAL, SEAM], 0.42); s.finish([PALE, DARK], 0.5); s.finish([ROOF], 0.6);
-  const A = 0.553, u = [Math.cos(A), Math.sin(A)];
-  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  // Three kinds of wall: the entrance corner towards the plaza, the harbour foyer, and the working town side.
-  const entrance = (a, b) => { const m = mid(a, b); return Math.hypot(m[0] + 153, m[1] - 406) < 10; };
-  const foyer = (a, b) => { const m = mid(a, b); return entrance(a, b) || Math.hypot(m[0] + 146, m[1] - 422) < 9 || ((m[0] + 210) * -u[1] + (m[1] - 385) * u[0] > 8 && m[0] > -248); };
-  const town = (a, b) => !foyer(a, b);
+  const CLAY = '#bd8470', SHEET = '#7c4038', PLASTER = '#cbc6bf', TILE = '#454b57', ROOF = '#8b9292', STEEL = '#b9bfc0', DARK = '#3d4648', BASE = '#989591', LOUVRE = '#a48f7c', RIM = '#5a3530';
+  const LOBBY = glass(FOYER.hex, 1, 1); // lit in every pane
+  const SHUT = glass('#2d3f49', 0.8, 0.12);
+  s.finish([SHEET, STEEL, DARK, TILE], 0.5); s.finish([ROOF], 0.6);
+  s.at(0, 0, 0);
+  const DRUM = [-212.3, 415.6], round = (r, n, [e, m] = DRUM) => Array.from({ length: n }, (_, i) => { const a = ((i + 0.5) * 2 * Math.PI) / n; return [e + r * Math.cos(a), m + r * Math.sin(a)]; });
+  const between = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+  const falling = (e) => 14.6 - 5 * between(e, -237, -143), cafeEave = (n) => 9.9 + 3.1 * between(n, 392, 431);
 
-  s.prism(ring, -1.5, 11.4, METAL, ROOF);
-  // Foyer: storey-high panes between white fins, with the gallery floors showing as white bands.
-  s.curtain(ring, 0.35, 11.2, { step: 1.9, rows: [4.1, 4.5, 7.6, 8], glass: FOYER, frame: PALE, bands: [1, 3], filter: foyer });
-  s.windows(ring, -1.5, 0.35, PLINTH, { step: 1e3, gap: 0, out: 0.22, filter: foyer });
-  // Town side: granite-coloured ground floor, then metal cladding with long ribbon windows.
-  const band = (y0, y1, k, out, filter = town) => s.windows(ring, y0, y1, k, { step: 1e3, gap: 0, out, filter });
-  band(-1.5, 0.8, PLINTH, 0.1); band(0.8, 4.2, STONE, 0.04); band(4.2, 4.5, PALE, 0.12);
-  for (const y of [1.95, 3.1]) band(y, y + 0.04, PLINTH, 0.06);
-  for (let y = 5.2; y < 11; y += 1.15) band(y, y + 0.05, SEAM, 0.03);
-  const long = (min) => (a, b) => town(a, b) && Math.hypot(b[0] - a[0], b[1] - a[1]) > min;
-  for (const [y0, y1, min] of [[5.45, 7.15, 5], [8.75, 10, 8]]) {
-    s.windows(ring, y0 - 0.1, y1 + 0.1, DARK, { step: 1e3, gap: 1.2, out: 0.06, filter: long(min) });
-    s.windows(ring, y0, y1, GLASS, { step: 1.5, gap: 0.14, out: 0.09, inset: 0.7, filter: long(min) });
-    s.windows(ring, y0 - 0.22, y0 - 0.1, PALE, { step: 1e3, gap: 1, out: 0.16, filter: long(min) });
-  }
-  // Loading doors on the west end, plain windows along the rest of the ground floor.
-  const west = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return l > 6.5 && ((b[1] - a[1]) * -u[0] + (b[0] - a[0]) * u[1]) / l > 0.8; };
-  s.windows(ring, 1.3, 3.2, DARK, { step: 5, gap: 2.5, out: 0.07, filter: (a, b) => long(6)(a, b) && !west(a, b) });
-  s.windows(ring, 1.4, 3.1, GLASS, { step: 5, gap: 2.7, out: 0.1, filter: (a, b) => long(6)(a, b) && !west(a, b) });
-  s.windows(ring, 0.05, 4, SEAM, { step: 20, gap: 2.4, out: 0.13, filter: west });
-  for (let y = 0.5; y < 4; y += 0.5) s.windows(ring, y, y + 0.05, DARK, { step: 20, gap: 2.4, out: 0.15, filter: west });
-
-  // Decks stacked like a ship's: a wide white eave, a railed terrace, a clerestory, a second eave.
-  const c = [-208, 392], grow = (k) => ring.map(([e, n]) => [c[0] + (e - c[0]) * k, c[1] + (n - c[1]) * k]);
-  s.prism(offset(ring, 1.15), 11.4, 11.95, PALE, ROOF, '#cfd4cf');
-  s.railing(offset(ring, 0.6), 11.95, 1.05, PALE, 2.4, false, foyer);
-  const upper = grow(0.8);
-  s.prism(upper, 11.9, 14.4, METAL, ROOF);
-  s.curtain(upper, 12.2, 14.2, { step: 1.9, glass: FOYER, frame: PALE, filter: foyer });
-  s.prism(offset(upper, 0.8), 14.4, 14.8, PALE, ROOF, '#cfd4cf');
-  s.loft([[grow(0.78), 14.8], [grow(0.6), 16.6], [grow(0.42), 17.4]], ROOF, ROOF);
-
-  // Vents and skylights along the town side of the lower roof.
-  grow(0.905).forEach((a, i, r) => {
-    const b = r[(i + 1) % r.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (l < 9 || foyer(ring[i], ring[(i + 1) % r.length])) return;
-    s.along(a, b);
-    for (let u = -l / 2 + 2.5, j = i; u < l / 2 - 1; u += 5.5, j++) {
-      if (j % 3) { s.box(u - 1.1, u + 1.1, -0.7, 0.7, 11.9, 12.3, PALE); s.quad([u - 0.95, -0.55, 12.32], [u + 0.95, -0.55, 12.32], [u + 0.95, 0.55, 12.32], [u - 0.95, 0.55, 12.32], GLASS); }
-      else { s.box(u - 0.9, u + 0.9, -0.8, 0.8, 11.9, 13.1, METAL, SEAM); for (const y of [12.2, 12.5, 12.8]) s.box(u - 0.93, u + 0.93, -0.83, 0.83, y, y + 0.08, DARK); }
+  // Each wall of the outline belongs to one part of the house, which gives its height and its looks.
+  const NORTH = 0, CAFE = 1, FOYER_SIDE = 2, ENTRANCE = 3, SOUTH = 4, YARD = 5;
+  const kind = (a, b) => {
+    const e = (a[0] + b[0]) / 2, n = (a[1] + b[1]) / 2;
+    if (e > -161 && n > 395 && n < 417) return ENTRANCE;
+    if (e < -236 && n > 392.3 && n < 431.2) return CAFE;
+    if (n > 415) return FOYER_SIDE;
+    if (e < -245 && n > 350) return NORTH;
+    return e > -213 ? SOUTH : YARD;
+  };
+  const eave = [() => 21, (p) => cafeEave(p[1]), (p) => falling(p[0]), (p) => falling(p[0]), () => 13, () => 19.5];
+  ring.forEach((a, i) => {
+    const b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = kind(a, b);
+    if (l < 0.05) return;
+    const du = (b[0] - a[0]) / l, dv = (b[1] - a[1]) / l, y0 = eave[k](a), y1 = eave[k](b), top = (t) => y0 + ((y1 - y0) * t) / l;
+    // A panel from t0 to t1 along the wall; without `h` it reaches up to the eave.
+    const P = (t, o, y) => [a[0] + du * t + dv * o, a[1] + dv * t - du * o, y];
+    const panel = (t0, t1, y, h, o, c, drop = 0) => s.quad(P(t0, o, y), P(t1, o, y), P(t1, o, h ?? top(t1) - drop), P(t0, o, h ?? top(t0) - drop), c);
+    const squares = (rows, step, size, inset = 1.2) => {
+      const n = Math.floor((l - 2 * inset) / step);
+      for (let j = 0; j < n; j++) for (const y of rows) {
+        const t = l / 2 + (j - (n - 1) / 2) * step;
+        panel(t - 0.03, t + 0.03, y, y + size, 0.07, DARK);
+        panel(t - size / 2, t + size / 2, y, y + size, 0.05, SHUT);
+        panel(t - size / 2 - 0.12, t + size / 2 + 0.12, y - 0.12, y + size + 0.12, 0.03, STEEL);
+      }
+    };
+    if (k === FOYER_SIDE || k === CAFE || k === ENTRANCE) {
+      // Tall glass between steel posts; the floors show as pale bands.
+      const n = Math.max(1, Math.round(l / 2.6)), w = l / n, floors = [4.5, 8.5];
+      for (const y of floors) if (y < Math.min(y0, y1) - 0.6) panel(0, l, y, y + 0.35, 0.14, STEEL);
+      for (let y = 1.7; y < Math.min(y0, y1); y += 1) if (!floors.some((f) => Math.abs(f - y) < 0.4)) panel(0, l, y, y + 0.06, 0.08, DARK);
+      for (let j = 0; j <= n; j++) panel(Math.max(0, j * w - 0.05), Math.min(l, j * w + 0.05), 0.5, undefined, 0.1, DARK);
+      panel(0, l, -1.5, 0.7, 0.12, BASE);
+      for (let j = 0; j < n; j++) { panel(j * w, (j + 1) * w, 0.6, 4.6, 0, LOBBY); panel(j * w, (j + 1) * w, 4.6, 8.6, 0, LOBBY); panel(j * w, (j + 1) * w, 8.6, undefined, 0, LOBBY); }
+      if (k !== ENTRANCE && l > 1.6) {
+        // A post at the joint, with a strut that carries the roof's edge.
+        const at = P(0, 0.35, 0), out = P(0, 2, 0);
+        s.beam([at[0], at[1], 0], [at[0], at[1], y0], 0.13, 0.13, STEEL, 6);
+        s.beam([at[0], at[1], y0 - 2.6], [out[0], out[1], y0 - 0.1], 0.08, 0.08, STEEL, 4);
+      }
+    } else if (k === NORTH) {
+      // Offices and workshops: small square windows, two ribbons with pale plaster between them under the eave.
+      if (l > 3) {
+        const n = Math.max(1, Math.round((l - 1) / 1.9)), w = (l - 1) / n;
+        for (const y of [13.9, 17.6]) for (let j = 0; j < n; j++) panel(0.5 + j * w + 0.07, 0.5 + (j + 1) * w - 0.07, y, y + 1.25, 0.1, j % 4 === 3 ? DARK : GLASS);
+        panel(0.3, l - 0.3, 13.6, 19.2, 0.06, PLASTER);
+        squares([2.7, 6.6, 10.3], 3.3, 1.1);
+      }
+      panel(0, l, -1.5, 1.6, 0.08, BASE);
+      panel(0, l, 1.6, undefined, 0, CLAY);
+    } else if (k === SOUTH) {
+      // Dark blue tiles by the entrance; the rest of the town side is plastered.
+      const c = a[0] > -186 ? TILE : CLAY;
+      if (l > 5) { squares([7.6], 3.6, 1.2); squares([1], 4.2, 2.3); }
+      panel(0, l, 12.4, undefined, 0.1, STEEL);
+      panel(0, l, -1.5, 0.7, 0.08, BASE);
+      panel(0, l, 0.7, undefined, 0, c);
+    } else {
+      if (l > 5) squares([6.6, 10.3, 14], 3.3, 1.1);
+      if (l > 6.5 && l < 13) { // loading doors
+        for (let y = 0.5; y < 4; y += 0.5) panel(1.2, l - 1.2, y, y + 0.05, 0.12, DARK);
+        panel(1.2, l - 1.2, 0.05, 4, 0.1, STEEL);
+      } else if (l >= 13) squares([1.6], 5, 1.7);
+      panel(0, l, 18.9, undefined, 0.1, STEEL);
+      panel(0, l, -1.5, 1.2, 0.08, BASE);
+      panel(0, l, 1.2, undefined, 0, CLAY);
     }
   });
 
-  // Entrance corner: doors in both glass walls under a triangular canopy.
-  s.at(0, 0, 0);
-  const tri = [[-142.7, 416.4], [-160.5, 404.3], [-153.9, 394.6], [-138.4, 405.8]];
-  s.prism(ccw(tri), 4.55, 4.9, PALE, ROOF, '#f3ead6');
-  const posts = [[-140.4, 407.3], [-146.6, 402.4]];
-  for (const [e, n] of [[-154.5, 403.4], [-150.6, 405.8], [-146.6, 408.4], [-152.6, 399.6], [-148.4, 402.6], [-144.2, 405.6], [-142.6, 411]]) s.box(e - 0.2, e + 0.2, n - 0.2, n + 0.2, 4.51, 4.56, LAMP);
-  for (const [e, n] of posts) s.beam([e, n, -0.5], [e, n, 4.6], 0.17, 0.17, PALE, 10, true);
-  for (const [a, b, n] of [[[-142.7, 416.4], [-160.5, 404.3], 4], [[-160.5, 404.3], [-153.9, 394.6], 2]]) {
-    s.along(b, a); // u along the wall, v into the building
-    for (let i = 0; i < n; i++) {
-      const x = (i - (n - 1) / 2) * 2.9;
-      s.box(x - 1.15, x + 1.15, -0.42, 0, 0, 2.65, DARK);
-      for (const d of [-0.55, 0.55]) {
-        s.quad([x + d - 0.48, -0.44, 0.12], [x + d + 0.48, -0.44, 0.12], [x + d + 0.48, -0.44, 2.5], [x + d - 0.48, -0.44, 2.5], FOYER);
-        s.box(x + d * 0.35 - 0.02, x + d * 0.35 + 0.02, -0.52, -0.46, 0.9, 1.5, PALE);
-      }
-    }
-  }
+  // Roofs. `slab`: a thin roof that sticks out over the walls below; `block`: walls and roof of a part that rises behind them.
+  const slab = (p, y, out, thick = 0.3) => {
+    const q = offset(ccw(p), out), up = (i) => y(q[i]);
+    s.skin(q, (i) => up(i) - thick, q, up, STEEL);
+    s.cap(q, y, ROOF);
+    s.cap(q, (v) => y(v) - thick, LOUVRE, true);
+  };
+  const block = (p, y0, y1, k, fall = 0, bearing = 0) => {
+    const q = ccw(p), x = Math.sin((bearing * Math.PI) / 180), z = Math.cos((bearing * Math.PI) / 180), d = q.map((v) => v[0] * x + v[1] * z), lo = Math.min(...d), hi = Math.max(...d);
+    const y = (v) => y1 - (fall * (v[0] * x + v[1] * z - lo)) / (hi - lo);
+    if (k) s.skin(q, () => y0, q, (i) => y(q[i]), k);
+    return { q, y };
+  };
+  const roofed = (b) => { s.cap(b.q, b.y, ROOF); return b; };
+  const rim = (b, out = 0.9, k = STEEL) => { const q = offset(b.q, out); s.skin(q, (i) => b.y(q[i]) - 0.1, q, (i) => b.y(q[i]) + 0.25, k); s.cap(q, (v) => b.y(v) + 0.25, ROOF); s.cap(q, (v) => b.y(v) - 0.1, LOUVRE, true); };
+  const long = (min) => (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]) > min;
 
-  s.at(-210, 385, A);
-  // Fly tower: ribbed metal with a louvred band below a bowed roof.
-  const fly = chamfer(-27, 3, -14, 14, 1.6);
-  s.prism(fly, 10, 27.6, METAL, ROOF);
-  s.windows(fly, 15, 24.4, '#b3bfbc', { step: 1.5, gap: 0.75, out: 0.12 });
-  s.windows(fly, 25, 26.9, DARK, { step: 1e3, gap: 0.5, out: 0.06 });
-  for (let y = 25.3; y < 26.9; y += 0.38) s.windows(fly, y, y + 0.14, SEAM, { step: 1e3, gap: 0.5, out: 0.14 });
-  s.vault(-28.2, 4.2, -15.2, 15.2, 27.6, 3.2, PALE, 16);
-  // Two gull-wing roofs over the auditorium, sweeping down from the tower towards the harbour basin.
-  for (const d of [-1, 1]) {
-    const wing = (p, t) => [3.5 + 42 * p, 1 + d * t * (18.5 - 7 * p), 25.6 - 6.9 * p ** 1.25 + 2.8 * Math.sin(Math.PI * Math.min(1, t * 1.12)) * (1 - 0.45 * p) - 1.4 * t];
-    s.sheet(wing, 14, 10, 0.45, PALE, d < 0);
-    // Metal cheeks along the sides, glass under the leading edge.
-    const wall = (a, b, k) => {
-      const [p, q] = [wing(...a), wing(...b)];
-      const f = [[p[0], p[1], 14], [q[0], q[1], 14], [q[0], q[1], q[2] - 0.4], [p[0], p[1], p[2] - 0.4]];
-      s.quad(...(d > 0 ? f.reverse() : f), k);
-    };
-    for (let i = 0; i < 12; i++) wall([(i / 12) * 0.95, 0.93], [((i + 1) / 12) * 0.95, 0.93], i % 2 ? METAL : '#bcc8c4');
-    for (let i = 0; i < 7; i++) wall([0.95, 0.93 * (1 - i / 7)], [0.95, 0.93 * (1 - (i + 0.9) / 7)], FOYER);
+  block([[-278, 350.5], [-284.4, 360.1], [-274.6, 372.6], [-245.6, 392.3], [-231.5, 401.4], [-228, 408], [-223.7, 402.2], [-270.3, 355.7]].map(([e, n]) => [e + 0.1, n - 0.15]), 8, 21, CLAY);
+  slab([[-278, 350.5], [-284.4, 360.1], [-281.8, 365.9], [-274.6, 372.6], [-245.6, 392.3], [-231.5, 401.4], [-223.7, 402.2], [-270.3, 355.7]], () => 21.3, 1.7);
+  slab([[-142.7, 416.4], [-156.2, 423.6], [-165.9, 430.5], [-178.3, 437.5], [-189, 442.1], [-200.5, 445.2], [-212.1, 445.8], [-218.7, 444.7], [-225.1, 442.5], [-232.8, 437], [-237.5, 431.1], [-222, 420], [-195, 415], [-181, 395], [-160.5, 404.3]], ([e, n]) => falling(e) + 0.3 + 0.06 * Math.max(0, 30 - Math.hypot(e - DRUM[0], n - DRUM[1])), 1.9);
+  slab([[-237.5, 431.1], [-239.1, 425.2], [-241.9, 414.1], [-242.8, 408.1], [-245.6, 392.3], [-231.5, 401.4], [-228, 429.4]], ([, n]) => cafeEave(n) + 0.3, 1.6);
+  roofed(block([[-211.5, 353], [-191.8, 364.7], [-172.4, 377.6], [-154.9, 390], [-153.7, 393], [-153.9, 394.6], [-160.5, 404.3], [-190, 385], [-212, 368]], 12, 13, null));
+  roofed(block([[-263.4, 324], [-239.6, 337], [-219, 350.7], [-212, 355.5], [-216.7, 367.8], [-262, 340], [-278, 350.5], [-266.9, 328.9]], 12, 19.5, null));
+  s.quad([-212, 355.5, 9], [-216.7, 367.8, 9], [-216.7, 367.8, 19.5], [-212, 355.5, 19.5], CLAY); // its end, above the lower roof
+  // Behind the south wall: a pale storey with a ribbon of windows, then the workshops stepping up to a glazed ridge.
+  const behind = roofed(block([[-203.1, 377.1], [-216.7, 367.8], [-211.7, 355.6], [-153.9, 394.6], [-160.5, 404.3], [-179.9, 392.7], [-191.1, 384.6]], 9, 18, PLASTER, 2.5, 146));
+  s.windows(behind.q, 13.4, 14.8, GLASS, { step: 1.9, gap: 0.14, out: 0.06, inset: 1, filter: long(40) });
+  rim(roofed(block([[-266.9, 328.9], [-224, 358.2], [-214.5, 364.6], [-218.7, 370.9], [-248.1, 350.9], [-249.1, 352.3], [-272.2, 336.6]], 0, 22, CLAY, 2, 146)), 0.7);
+  roofed(block([[-272, 345.1], [-268.1, 339.3], [-249.1, 352.3], [-253, 358]], 0, 24, CLAY, 1.5, 146));
+  roofed(block([[-216.7, 367.8], [-203.1, 377.1], [-209.9, 387.2], [-253, 358], [-248.1, 350.9], [-218.7, 370.9]], 17, 25, PLASTER));
+  const vents = roofed(block([[-214.3, 393.7], [-217.3, 398.1], [-223.7, 402.2], [-275.7, 366.9], [-270.3, 355.7]], 20, 25.2, PLASTER));
+  for (let y = 21.9; y < 24.6; y += 0.42) s.windows(vents.q, y, y + 0.26, LOUVRE, { step: 4.6, gap: 0.35, out: 0.08, filter: long(40) });
+  rim(vents, 1);
+  const ridge = roofed(block([[-272, 345.1], [-209.9, 387.2], [-214.3, 393.7], [-277.1, 351.1], [-272.8, 344.7]], 0, 28.8, STEEL));
+  s.windows(ridge.q, 26, 28.3, GLASS, { step: 1.8, gap: 0.12, out: 0.06, inset: 0.4, filter: long(40) });
+  rim(ridge, 0.6);
+  // Fly tower behind the drum.
+  const fly = roofed(block([[-203.1, 377.1], [-201.7, 375], [-191.1, 384.6], [-178.5, 390.7], [-186.9, 402.9], [-194.3, 413.7], [-205, 404.7], [-217.3, 398.1], [-209.9, 387.2]], 17, 31.6, STEEL));
+  s.windows(fly.q, 19, 31, '#a9b0b1', { step: 1.4, gap: 0.7, out: 0.08 });
+  rim(fly, 0.4, RIM);
+
+  // The drum: a clay-coloured ring with tall windows between pilasters, and a round top of red sheet metal.
+  const outer = round(21, 20), inner = round(18, 40), north = (a, b) => b[1] + a[1] > 2 * 409 || a[0] + b[0] < -2 * 225;
+  for (const d of [-0.55, -0.27, 0, 0.27, 0.55]) outer.forEach((a, i) => { const b = outer[(i + 1) % 20]; if (!north(a, b)) return; s.along(a, b); s.quad([d * 4.2 - 0.04, -0.1, 15], [d * 4.2 + 0.04, -0.1, 15], [d * 4.2 + 0.04, -0.1, 19.6], [d * 4.2 - 0.04, -0.1, 19.6], DARK); });
+  s.at(0, 0, 0);
+  outer.forEach((a, i) => {
+    const b = outer[(i + 1) % 20];
+    s.along(a, b);
+    if (north(a, b)) { s.quad([-2.3, -0.06, 14.9], [2.3, -0.06, 14.9], [2.3, -0.06, 19.7], [-2.3, -0.06, 19.7], GLASS); s.box(2.75, 3.8, -0.75, 0.5, 9, 21.5, CLAY, RIM); }
+    s.at(0, 0, 0);
+  });
+  s.skin(outer, () => 9, outer, () => 21, CLAY);
+  s.skin(offset(outer, 0.15), () => 20.8, offset(outer, 0.15), () => 21.15, RIM);
+  s.cap(outer, 21, ROOF);
+  for (let i = 0; i < 40; i += 5) { const [e, n] = inner[i]; s.beam([e, n, 21], [e, n, 27.4], 0.09, 0.09, STEEL, 4); }
+  s.skin(inner, () => 21, inner, () => 27.4, SHEET);
+  s.skin(round(18.7, 40), () => 27.4, round(18.7, 40), () => 27.75, STEEL);
+  s.skin(inner, () => 27.4, round(18.7, 40), () => 27.4, LOUVRE);
+  s.loft([[round(18.7, 40), 27.75], [round(9, 40), 28.4]], ROOF, ROOF);
+  for (const d of [-1, 1]) { // two white stacks with a steel cross
+    const [e, n] = [DRUM[0] + d * 12.5, DRUM[1] - 11.5];
+    s.box(e - 0.6, e + 0.6, n - 0.6, n + 0.6, 24, 31, WHITE);
+    s.beam([e, n, 31], [e, n, 33.2], 0.07, 0.07, STEEL, 4); s.beam([e - 0.9, n, 32.2], [e + 0.9, n, 32.2], 0.06, 0.06, STEEL, 4);
   }
-  // Workshops at the back under saw-tooth roof lights.
-  s.box(-62, -30, -15, 10, 10, 17, METAL, ROOF);
-  const shop = [[-62, -15], [-30, -15], [-30, 10], [-62, 10]];
-  for (let y = 12.6; y < 17; y += 1.15) s.windows(shop, y, y + 0.05, SEAM, { step: 1e3, gap: 0, out: 0.03 });
-  s.windows(shop, 14.9, 16.3, GLASS, { step: 2, gap: 0.3 });
+  // The pier that parts the two glass fronts: two clay walls with a glazed slot, running back to the drum.
+  s.at(-237.8, 431.2, Math.atan2(DRUM[1] - 431.2, DRUM[0] + 237.8));
+  for (const v of [-1.9, 0.9]) {
+    const w = [[-2.6, v], [9, v], [9, v + 1], [-2.6, v + 1]], y = (p) => 16 + 0.12 * p[0];
+    s.skin(w, () => -1.5, w, (i) => y(w[i]), CLAY); s.cap(w, (p) => y(p), RIM);
+  }
+  for (let y = 1; y < 15; y += 1.2) s.quad([-1.6, 0.9, y], [-1.6, -0.9, y], [-1.6, -0.9, y + 0.1], [-1.6, 0.9, y + 0.1], DARK);
+  s.quad([-1.55, 0.9, 0], [-1.55, -0.9, 0], [-1.55, -0.9, 15.2], [-1.55, 0.9, 15.2], GLASS);
+
+  // Over the entrance hangs a pale box in broad courses, under a roof that rises towards the town.
+  s.at(0, 0, 0);
+  const box = [[-177.5, 388.9], [-147.2, 408.4], [-153.5, 418.5], [-190, 424], [-190, 407]], up = (v) => 22.6 - 0.16 * ((v[1] - 398) * 0.845 - (v[0] + 162) * 0.538 + 4), LOW = 14;
+  const floor = (v) => LOW + 1.6 * between(v[0], -154, -147.2);
+  s.skin(box, (i) => floor(box[i]), box, (i) => up(box[i]), PLASTER);
+  s.cap(box, floor, PLASTER, true);
+  for (let c = 1; c < 4; c++) { const o = offset(box, 0.03); s.skin(o, (i) => floor(o[i]) + (c * (up(box[i]) - floor(box[i]))) / 4, o, (i) => floor(o[i]) + (c * (up(box[i]) - floor(box[i]))) / 4 + 0.07, BASE); }
+  const lid = offset(box, 2.2), lift = (v) => up(v) + 1.2;
+  s.skin(lid, (i) => lift(lid[i]) - 0.35, lid, (i) => lift(lid[i]), RIM);
+  s.cap(lid, lift, ROOF); s.cap(lid, (v) => lift(v) - 0.35, LOUVRE, true);
+  s.skin(offset(box, -0.4), (i) => up(box[i]) - 0.2, offset(box, -0.4), (i) => lift(box[i]) - 0.3, DARK);
+  for (let t = 0.04; t < 1; t += 0.12) { // steel brackets under the roof's edge
+    const p = [box[0][0] + (box[1][0] - box[0][0]) * t, box[0][1] + (box[1][1] - box[0][1]) * t], q = [p[0] + 0.538 * 2, p[1] - 0.845 * 2];
+    s.beam([...p, up(p) - 0.3], [...q, lift(q) - 0.4], 0.07, 0.07, STEEL, 4);
+  }
+  // Below it a round glass front with a balcony, and a glazed canopy on rods.
+  const FRONT = [-157, 406.8], bay = round(3.9, 16, FRONT);
+  for (const y of [4.7, 6.6, 8.6, 10.5, 12.4]) s.skin(offset(bay, 0.07), () => y, offset(bay, 0.07), () => y + 0.12, DARK);
+  bay.forEach(([e, n]) => s.beam([e, n, 0], [e, n, LOW], 0.07, 0.07, DARK, 4));
+  s.windows(bay, 0.2, 7, LOBBY, { step: 9, gap: 0, out: 0 }); s.windows(bay, 7, LOW, LOBBY, { step: 9, gap: 0, out: 0 });
+  const balcony = round(5, 20, FRONT);
+  s.prism(balcony, 6.55, 6.85, STEEL, BASE, PLASTER); s.railing(balcony, 6.85, 1.05, STEEL, 1.6);
+  const canopy = ccw([[-160.5, 402.5], [-154.3, 395.9], [-147, 400.6], [-144.5, 413.2]]);
+  s.prism(canopy, 4.35, 4.5, STEEL, SHUT, SHUT);
+  for (const p of canopy.slice(0, 4)) s.beam([...p, 4.5], [-156, 405.5, 9], 0.04, 0.04, STEEL, 4);
+  for (const [e, n] of [[-155.6, 400], [-151.6, 400.4], [-149.6, 404], [-147.8, 408]]) s.box(e - 0.2, e + 0.2, n - 0.2, n + 0.2, 4.28, 4.36, LAMP);
+  s.along([-153.9, 394.6], [-160.5, 404.3]);
+  for (const x of [-1.5, 1.5]) doors(s, x, DARK);
+  for (const a of [-0.25, -1, -1.75]) { s.at(FRONT[0], FRONT[1], a + Math.PI / 2); s.at(FRONT[0] + 3.85 * Math.cos(a), FRONT[1] + 3.85 * Math.sin(a), a + Math.PI / 2); doors(s, 0, DARK); }
+
+  // A clay-coloured portal strides out over the square from the tip of the foyer, higher with every step.
+  const tip = [-142.7, 416.4], turn = Math.atan2(-7.2, 13.5), feet = [];
+  s.at(...tip, turn);
+  const crown = (u) => 10.6 + 0.2 * u, W = 0.55;
+  for (const u of [0.8, 9.4, 18]) {
+    s.box(u - 0.75, u + 0.75, -W, W, -1.5, crown(u) - 1, CLAY);
+    s.box(u - 0.78, u + 0.78, -W - 0.03, W + 0.03, -1.5, 0.5, BASE);
+    const c = Math.cos(turn), d = Math.sin(turn);
+    if (u > 1) feet.push([[u - 0.8, -W], [u + 0.8, -W], [u + 0.8, W], [u - 0.8, W]].map(([x, v]) => [tip[0] + x * c - v * d, tip[1] + x * d + v * c]));
+  }
+  const beam = [[0, -W], [18.75, -W], [18.75, W], [0, W]];
+  s.skin(beam, (i) => crown(beam[i][0]) - 1.7, beam, (i) => crown(beam[i][0]), CLAY);
+  s.cap(beam, (p) => crown(p[0]) - 1.7, CLAY, true);
+  const cope = offset(beam, 0.12); s.skin(cope, (i) => crown(cope[i][0]), cope, (i) => crown(cope[i][0]) + 0.18, RIM); s.cap(cope, (p) => crown(p[0]) + 0.18, RIM);
+  for (const u of [3.8, 6.6, 12.4, 15.2]) s.box(u - 0.12, u + 0.12, -0.12, 0.12, crown(u) - 2.1, crown(u) - 1.7, DARK);
+  // Flagpoles on the square, with plain crimson flags hanging slack. How they stand is a guess.
+  s.at(0, 0, 0);
   for (let i = 0; i < 5; i++) {
-    const a = -60.5 + i * 6, b = a + 4.6, P = (x, v, y) => [x, v, y];
-    s.quad(P(b, -13, 17), P(b, 8, 17), P(b, 8, 19.3), P(b, -13, 19.3), GLASS);
-    s.quad(P(a, 8, 17), P(a, -13, 17), P(b, -13, 19.3), P(b, 8, 19.3), PALE);
-    s.tri(P(a, -13, 17), P(b, -13, 17), P(b, -13, 19.3), METAL); s.tri(P(b, 8, 17), P(a, 8, 17), P(b, 8, 19.3), METAL);
+    const e = -121 + 4.4 * i, n = 410 + 5.6 * i;
+    s.beam([e, n, 0], [e, n, 13.5], 0.1, 0.06, WHITE, 8, true);
+    s.pyramid(e, n, 0.13, 13.5, 13.8, '#b59a55');
+    const fold = [[0, 13.2, 12.6], [0.28, 12.9, 10.9], [0.5, 12.3, 9.9], [0.72, 11.5, 10.3]].map(([d, hi, lo], j) => [e + 0.08 + d * 0.8, n - d * 0.5 + (j % 2) * 0.16, hi, lo]);
+    for (let j = 1; j < fold.length; j++) { const [a, b, h, l] = fold[j - 1], [c, d, h1, l1] = fold[j]; s.quad([a, b, l], [c, d, l1], [c, d, h1], [a, b, h], '#7d2741', true); }
+    feet.push(octagon(e, n, 0.14));
   }
-  return [offset(ring, 0.3), ...posts.map(([e, n]) => octagon(e, n, 0.3))];
+  return [offset(ring, 0.3), round(4.1, 12, FRONT), ...feet];
+}
+
+/** A pair of glazed doors at u = x in the wall of the current frame. */
+function doors(s, x, frame) {
+  for (const d of [-0.55, 0.55]) {
+    s.box(x + d * 0.35 - 0.02, x + d * 0.35 + 0.02, -0.52, -0.46, 0.9, 1.5, WHITE);
+    s.quad([x + d - 0.48, -0.44, 0.12], [x + d + 0.48, -0.44, 0.12], [x + d + 0.48, -0.44, 2.5], [x + d - 0.48, -0.44, 2.5], FOYER);
+  }
+  s.box(x - 1.15, x + 1.15, -0.42, 0, 0, 2.65, frame);
 }
 
 /**
@@ -1458,17 +1571,6 @@ function sculptor(THREE) {
         }
       }
     },
-    /** Curved roof shell: fn(p, q) for p, q in 0..1 gives its upper surface. */
-    sheet(fn, np, nq, t, k, flip) {
-      const rows = (d) => Array.from({ length: nq + 1 }, (_, j) => Array.from({ length: np + 1 }, (_, i) => { const p = fn(i / np, j / nq); return [p[0], p[1], p[2] - d]; }));
-      const top = rows(0), low = rows(t);
-      s.grid(top, () => k, flip); s.grid(low, () => k, !flip);
-      const rim = [...top[0], ...top.slice(1).map((r) => r[np]), ...top[nq].slice(0, -1).reverse(), ...top.slice(1, -1).reverse().map((r) => r[0])];
-      for (let i = 0; i < rim.length; i++) {
-        const a = rim[i], b = rim[(i + 1) % rim.length], q = [[a[0], a[1], a[2] - t], [b[0], b[1], b[2] - t], b, a];
-        s.quad(...(flip ? q.reverse() : q), k);
-      }
-    },
     /** Tapered n-sided bar between two points; `round` shades it as a cylinder. */
     beam(a, b, ra, rb, k, n = 6, round = false) {
       let dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = 1 / (Math.sqrt(dx * dx + dy * dy + dz * dz) || 1);
@@ -1493,17 +1595,6 @@ function sculptor(THREE) {
       s.poly(q, k); s.poly(p.reverse(), k);
     },
     rope(a, b) { put(ropes, a); put(ropes, b); },
-    /** Barrel roof bowed along v. */
-    vault(u0, u1, v0, v1, y, rise, k, n = 8) {
-      const Y = (t) => y + 1 + rise * Math.sin(Math.PI * t), V = (t) => v0 + (v1 - v0) * t;
-      s.box(u0, u1, v0, v1, y, y + 1, k);
-      s.grid(Array.from({ length: n + 1 }, (_, i) => [[u0, V(i / n), Y(i / n)], [u1, V(i / n), Y(i / n)]]), () => k);
-      for (let i = 0; i < n; i++) {
-        const a = i / n, b = (i + 1) / n;
-        s.quad([u1, V(a), y + 1], [u1, V(b), y + 1], [u1, V(b), Y(b)], [u1, V(a), Y(a)], k);
-        s.quad([u0, V(b), y + 1], [u0, V(a), y + 1], [u0, V(a), Y(a)], [u0, V(b), Y(b)], k);
-      }
-    },
     /** Pointed Gothic window on a wall facing ±u at u = e (d = ±1), centred on v. */
     lancetU(e, d, v, y0, y1, w, k, frame, bars) { lancet((x, y, o) => [e + d * o, v + d * x, y], y0, y1, w, k, frame, bars); },
     /** The same on a wall facing ±v. */
