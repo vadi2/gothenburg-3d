@@ -12,9 +12,22 @@ export function flatToXZ(flat) {
   return out;
 }
 
-/** Flat [x_dm, y_dm, ...] -> Float64Array [x0, z0, x1, z1, ...] in world metres. */
+let block = new ArrayBuffer(0), used = 0;
+/**
+ * A Float64Array for n numbers that stay in memory. Loading makes ~100,000 of them for short outlines: views on shared
+ * blocks are over twice as fast to make as an allocation each, and leave the garbage collector less to track.
+ */
+export function pooled(n) {
+  if (n > 512) return new Float64Array(n);
+  if (used + n * 8 > block.byteLength) { block = new ArrayBuffer(1 << 17); used = 0; }
+  const out = new Float64Array(block, used, n);
+  used += n * 8;
+  return out;
+}
+
+/** Flat [x_dm, y_dm, ...] -> Float64Array [x0, z0, x1, z1, ...] in world metres (don't use its `.buffer`: that is shared). */
 export function flatToXZArray(flat) {
-  const out = new Float64Array(flat.length);
+  const out = pooled(flat.length);
   for (let i = 0; i < flat.length; i += 2) { out[i] = flat[i] * DM; out[i + 1] = -flat[i + 1] * DM; }
   return out;
 }
