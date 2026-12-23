@@ -1232,7 +1232,10 @@ vec3 fBricks(vec3 c, vec2 p, vec2 size, float joint, vec2 px) {
   }
   bool stone = size.y > 0.3;
   // Every fifth brick or so is burnt darker; lime mortar is paler than red brick.
-  vec3 face = c * (1.0 + (tone * (stone ? 0.22 : 0.3) - (stone ? 0.0 : 0.22 * smoothstep(0.28, 0.34, tone))) * fade), bed = stone ? c * 0.72 + 0.05 : c * 0.55 + 0.11;
+  vec3 face = c * (1.0 + tone * 0.22 * fade), bed = c * 0.72 + 0.05;
+  float sharp = stone ? 0.0 : 1.0 - smoothstep(0.08, 0.25, px.y / size.y);   // only where a brick covers several pixels
+  face *= 1.0 + sharp * (tone * 0.1 - 0.22 * smoothstep(0.28, 0.34, tone));
+  bed = mix(bed, c * 0.55 + 0.11, sharp);
   if (fInto != vec2(0.0) && px.y < 0.03) {
     float close = 1.0 - smoothstep(0.01, 0.03, px.y);
     // Looking into a joint, its bed is hidden behind the edge of the brick on the near side.
@@ -1244,12 +1247,13 @@ vec3 fBricks(vec3 c, vec2 p, vec2 size, float joint, vec2 px) {
       vec2 d = (fract(vec2(x, p.y) / size) - 0.5) * size, rim = smoothstep(0.5 * size - joint * 0.5 - 0.045, 0.5 * size - joint * 0.5, abs(d)) * sign(d);
       vec2 way = fToSun == vec2(0.0) ? vec2(0.0, 1.0) : normalize(fToSun);
       float hewn = fNoise(p * 13.0 + tone * 90.0) - fNoise(p * 13.0 + tone * 90.0 + way * 0.45);
-      hewn += 0.6 * (fNoise(p * 37.0) - fNoise(p * 37.0 + way * 0.5));
+      hewn *= 1.0 - smoothstep(0.012, 0.026, px.y);
+      if (px.y < 0.01) hewn += 0.6 * (1.0 - smoothstep(0.003, 0.01, px.y)) * (fNoise(p * 37.0) - fNoise(p * 37.0 + way * 0.5));
       face *= 1.0 + close * (0.2 * rim.y + 0.22 * hewn);
       if (fToSun != vec2(0.0)) fRelief *= mix(1.0, clamp(1.0 + 0.55 * dot(rim, clamp(fToSun, -1.5, 1.5)) + 0.6 * hewn, 0.2, 1.7), close);
     } else face *= 1.0 + close * 0.16 * (fNoise(p * vec2(30.0, 60.0)) - 0.5);
   }
-  return mix(face, bed, m * (stone ? 0.85 : 0.7));
+  return mix(face, bed, m * (stone ? 0.8 : 0.6 + 0.1 * sharp));
 }
 
 // Something that sticks out \`d\` metres from the wall between the heights lo and hi: seen from below it shows its
@@ -1556,7 +1560,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       // Outside the opening: the frame and the sill stand proud of the wall and throw a thin shadow on it.
       vec2 s = face + toSun * 0.05;
       float proud = style == 5 || style == 6 ? 0.0 : fCov(fBox(s, half_ + frameW), px1 + 0.01) * (1.0 - fCov(d - frameW, px1));
-      vec2 k = face + toSun * 0.1 + vec2(0.0, half_.y + frameW + 0.03);
+      // The sill's shadow starts at the sill itself, however low or steep the sun.
+      vec2 k = face + vec2(0.0, half_.y + frameW + 0.03);
+      k += toSun * clamp(-k.y / max(toSun.y, 0.01), 0.0, 0.1);
       if (style >= 1 && style <= 4 && !door) proud = max(proud, fCov(fBox(k, vec2(half_.x + frameW + 0.04, 0.03)), px1 + 0.01));
       fSun = 1.0 - 0.85 * proud * near;
     }
