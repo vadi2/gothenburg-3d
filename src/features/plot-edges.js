@@ -3,6 +3,7 @@
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { picketFence, stoneWall, PAINT } from '../yards/plot-models.js';
+import { plotLook } from '../yards/plot-look.js';
 
 const REACH = { standard: 120, cinematic: 260 }, ROOM = { standard: 900, cinematic: 3000 }; // m; pieces of each kind at once
 const STEP = 6, MAX_ABOVE = 60; // m
@@ -13,8 +14,8 @@ export default {
   order: 98.5,
   async init(ctx) {
     const { THREE, scene, camera } = ctx, reach = REACH[ctx.quality] ?? REACH.standard, room = ROOM[ctx.quality] ?? ROOM.standard;
-    const wood = new THREE.MeshLambertMaterial({ vertexColors: true }), stone = ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true }), 'plaster-rough', { relief: 1.4 }), meshes = {};
-    for (const [kind, shape, material] of [['fence', picketFence, wood], ['wall', stoneWall, stone]]) {
+    const material = plotLook(ctx, new THREE.MeshLambertMaterial({ vertexColors: true })), meshes = {};
+    for (const [kind, shape] of [['fence', picketFence], ['wall', stoneWall]]) {
       const mesh = meshes[kind] = new THREE.InstancedMesh(shape(THREE), material, room);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room), 3);
       for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
@@ -22,8 +23,8 @@ export default {
       mesh.userData.noTile = true;
       scene.add(mesh);
     }
-    for (const material of [wood, stone]) ctx.prepare(likeMesh(material));
-    ctx.sky?.onChange?.((sky) => { for (const material of [wood, stone]) material.color.setScalar(sky.rain ? 0.72 : 1); });
+    ctx.prepare(likeMesh(material));
+    ctx.sky?.onChange?.((sky) => material.color.setScalar(sky.rain ? 0.72 : 1));
 
     const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
     function piecesOf(r) {
@@ -32,7 +33,7 @@ export default {
         const a = (i + 0.5) * l - r.len / 2, x = r.x + dx * a, z = r.z + dz * a, y0 = ctx.heightAt(x - (dx * l) / 2, z - (dz * l) / 2), y1 = ctx.heightAt(x + (dx * l) / 2, z + (dz * l) / 2);
         const turn = r.kind === 'wall' && hash(x, z) < 0.5 ? -1 : 1, k = 0.9 + 0.2 * hash(z, x); // half the pieces of a wall stand the other way round
         m.makeBasis(X.set(dz * turn, 0, -dx * turn), Y.set(0, 1, 0), Z.set(dx * l * turn, (y1 - y0) * turn, dz * l * turn)).setPosition(x, (y0 + y1) / 2, z);
-        list.push({ x, z, d: 0, place: Float32Array.from(m.elements), tint: r.kind === 'wall' ? [0.62 * k, 0.6 * k, 0.57 * k] : PAINT[Math.floor(r.luck * 0.999 * PAINT.length)] });
+        list.push({ x, z, d: 0, place: Float32Array.from(m.elements), tint: r.kind === 'wall' ? [0.7 * k, 0.695 * k, 0.685 * k] : PAINT[Math.floor(r.luck * 0.999 * PAINT.length)] });
       }
       return list;
     }
@@ -49,7 +50,8 @@ export default {
       for (const r of grid.near(x, z, reach + 5)) for (const p of r.pieces ??= piecesOf(r)) if ((p.d = Math.hypot(p.x - x, p.z - z)) < reach) near[r.kind].push(p);
       for (const k in near) {
         const list = near[k], mesh = meshes[k];
-        if (list.length > room) list.sort((a, b) => a.d - b.d).length = room;
+        list.sort((a, b) => a.d - b.d); // near ones first: they hide the others
+        if (list.length > room) list.length = room;
         list.forEach((p, i) => { mesh.instanceMatrix.array.set(p.place, 16 * i); mesh.instanceColor.array.set(p.tint, 3 * i); });
         mesh.count = list.length;
         mesh.visible = list.length > 0;

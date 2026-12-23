@@ -4,6 +4,7 @@
 |---|---|
 | Light baked for the streets | No, see below |
 | Pictures of trees with real leaves, 15 m and further away | **Yes, in the game**: [Trees](#trees-in-the-middle-distance) |
+| Edges, dirt and worn paint on the parts of houses | No, but the parts themselves are: [Parts of houses](#parts-of-houses) |
 
 **Light baked in Blender is not worth it for the streets of the game: once the brightness is right, the picture with it is hard to tell
 from the one without, and the inner city would cost an estimated 180 MB of download.** Blender is worth it as a yardstick: it shows
@@ -66,8 +67,6 @@ still easy to tell apart. What is left, in this order, by eye:
 2. **Materials.** The same few bricks and planks repeat, too clean and too even: no patches, stains or repairs.
 3. **Light.** The smallest part.
 
-Detail from dense models was not tried yet.
-
 ## Trees in the middle distance
 
 From 16 to 22 m on, a tree in Standard is one upright card with a picture of it (`src/features/trees/cards.js`). The game used to draw these
@@ -80,12 +79,12 @@ leaves grow on the same twigs. Two files hold four trees from eight sides:
 
 | | Drawn in the game | From Blender |
 |---|---|---|
-| Real crowns appear, after the game is playable (Standard, no graphics card, one run) | 165 s | 27 s |
+| Real crowns appear, after the game is playable (Standard, no graphics card, two runs) | 35 and 38 s | 32 and 33 s |
 | Download | 0 beyond the leaves for close trees | 0.77 MB |
 | Draw calls, frame time | | the same, within the scatter |
 | Making them | in the game, every time | 16 min, once |
 
-They come first because they are small and wait for nothing, so the simple models with painted leaves are hardly seen any more.
+So the gain is in how the trees look, not in how soon they are there.
 
 What to know before making more:
 - The colour is raised a little for leaves (`GAIN` in `pack_pictures.py`), to match crowns in photos: `#556e3b` lit, `#30451d` in shade.
@@ -97,6 +96,31 @@ npm run build && mkdir trees && node pipeline/blender/export-trees.mjs trees
 for t in linden birch spruce; do ~/bvenv/bin/python pipeline/blender/tree_pictures.py $t trees/$t.bin trees/$t; done
 ~/bvenv/bin/python pipeline/blender/tree_pictures.py linden trees/linden-forked.bin trees/linden-forked
 ~/bvenv/bin/python pipeline/blender/pack_pictures.py public/materials/trees trees/linden trees/birch trees/spruce trees/linden-forked  # prints OUTLINE
+```
+
+## Parts of houses
+
+The game has eight light parts that stand out from a front: window boards, sills, gables, mouldings, a door frame, a cornice, a pipe
+(`src/features/house-kit.js`, T34). Blender gave them rounded edges, wood grain, dirt in the corners and chipped paint, as two pictures for all
+eight. Compared on the wooden houses with stone or brick ground floors on Haga Nygata, at 3 m (-451,985) and 15 m (-462,986):
+
+| | What one sees | Costs |
+|---|---|---|
+| The parts alone, against the painted trim of today | A clear gain at 3 m and 15 m: gables, sills with brackets and cornices that throw shadows | 30 to 40 draw calls and about 0.5 to 0.7 million triangles in that street |
+| The parts with the bake, against the parts alone | Hardly anything: at 3 m the mouldings are drawn a little sharper, at 15 m nothing | 140 kB of pictures, heavier geometry with texture coordinates, 4.5 min of baking |
+
+Why so little: a rounded edge of 5 mm is one pixel wide at 3 m. The photographed paint that is already on the parts shows more surface than the bake.
+Looked at in Standard at 13:00 and 19:15, and in Cinematic at 3 m at 13:00. Not tried: 22:30, frame time, and baking the boards of the upper storeys
+and door leaves; the boards start 4 m up, so what holds for the parts at 3 m holds there even more.
+
+**Worth doing instead (T07):** put the parts on Haga Nygata with `ctx.houseKit.dress(...)`. First see to three things: the moulding between the storeys
+stops at gateways, the painted sill shows below the new one, and the frame time needs measuring on a real graphics card.
+
+The trial ran in the game at commit `a8ff8c6ef9` (`?kit=kit` and `?kit=worn`). To bake again:
+
+```sh
+npm run build && mkdir kit && node pipeline/blender/export-kit.mjs kit/kit.json
+~/bvenv/bin/python pipeline/blender/bake_kit.py kit/kit.json kit
 ```
 
 ## How to run it again

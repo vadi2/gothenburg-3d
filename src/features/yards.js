@@ -40,6 +40,7 @@ export default {
       return mesh;
     };
     const shapes = { hedge: [hedge(THREE, true), hedge(THREE, false)], shrubs: [shrub(THREE, true), shrub(THREE, false)] };
+    ctx.hedgeLook = { geometry: shapes.hedge[1], material: body }; // for the low hedges between the graves, cemeteries.js
     const meshes = {};
     for (const kind in shapes) meshes[kind] = { fine: make(`yard-${kind}`, shapes[kind][0], body, 600, true), far: make(`yard-${kind}-far`, shapes[kind][1], body, level.room, true), loose: null };
     const ground = new THREE.Group(); // after the parks (terrain-drape.js), before the grass
