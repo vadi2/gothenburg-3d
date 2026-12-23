@@ -206,15 +206,15 @@ function lampsOutOfWater(lamps, decks, shore, deckAt) {
 
 const C = {
   asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', plaza: '#b9b0a0', steel: '#3a3530', gap: '#0d0d0d', wood: '#8a7358',
-  concrete: '#b4b3ac', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', line: '#d9d9d2',
+  concrete: '#b4b3ac', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', line: '#d9d9d2', earth: '#566a35',
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9;
 const MADE_OF = { asphalt: ROAD, cycle: ROAD, gap: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, wood: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, steel: STEEL, earth: EARTH };
 
-// Photographed walls, coping stones, concrete, and what the streets are paved with (core/materials.js); "sort" in the shader is the place in this list.
-const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts'];
+// Photographed walls, coping stones, concrete, what the streets are paved with, and the banks (core/materials.js); "sort" in the shader is the place in this list.
+const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil'];
 
 // Share of a pixel (w wide, at x) covered by stripes of width b, one every p. Exact, so nothing flickers far away.
 const STRIPES = `float stripes(float x, float p, float b, float w) {
@@ -321,11 +321,13 @@ function stoneMaterial(ctx) {
           diffuseColor.rgb *= (0.86 + 0.28 * tone) * (1.0 - 0.3 * seam) * mix(vec3(1.0), vec3(0.8, 0.74, 0.66), run);
           rough = 0.3 + 0.35 * tone + 0.2 * run;
         } else if (kind == ${EARTH}) {
-          // A natural bank: grass at the top, bare soil and stones where the water comes.
-          vec4 tuft = texture2D(blotches, vAt.xz * 0.31), clod = texture2D(blotches, vAt.xz * 0.13);
-          float bare = smoothstep(0.35, 0.65, vWay.x + 0.5 * (clod.x - 0.5) + 0.35 * (tuft.y - 0.5));
-          vec3 soil = mix(vec3(0.1, 0.082, 0.055), vec3(0.2, 0.185, 0.16), smoothstep(0.55, 0.7, tuft.z));
-          diffuseColor.rgb = mix(diffuseColor.rgb * (0.6 + 0.8 * tuft.x), soil, bare) * (0.6 + 0.8 * detail.r) * (1.0 - 0.45 * smoothstep(0.65, 0.85, vWay.x));
+          // A natural bank: grass at the top, bare wet soil where the water comes, with a ragged edge between them.
+          float soft = texture2D(blotches, vAt.xz * 0.043).x + 0.5 * texture2D(blotches, vAt.xz * 0.17).y, grit = texture2D(pattern, vAt.xz * 0.9).r;
+          float bare = smoothstep(0.42, 0.58, vWay.x + 0.45 * (soft - 0.75) + 0.5 * (grit - 0.5));
+          diffuseColor.rgb = mix(diffuseColor.rgb * (0.8 + 0.4 * soft), vec3(0.115, 0.092, 0.064), bare) * mix(0.6 + 0.8 * grit, 1.0, 0.6 * photoOn);
+          diffuseColor.rgb *= 1.0 - 0.5 * smoothstep(0.62, 0.8, vWay.x);
+          sort = bare > 0.5 ? 7 : 6;
+          rough = mix(0.95, 0.75, smoothstep(0.6, 0.8, vWay.x));
         } else if (kind == ${STEEL}) {
           rough = 0.62; metal = 0.6; // worn by the wheels, with dirt in the groove
         } else if (kind >= ${CONCRETE}) {
@@ -777,17 +779,18 @@ function drawQuays(shore, structure, bollards, ground, deckAt) {
   const H = 0.35, IN = 0.12, OUT = 0.5, BANK = 1.9; // BANK: m a natural bank reaches out into the water
   // Where two walls meet they share a mitre, or a slit would gape at the corner: per metre off the wall, x and z.
   const key = (x, z) => `${Math.round(x * 20)},${Math.round(z * 20)}`, starts = new Map(), ends = new Map();
-  for (const e of shore.edges) if (e.p.low) { starts.set(key(e.ax, e.az), e); ends.set(key(e.bx, e.bz), e); }
+  const all = [...shore.edges, ...shore.beyond], near = shore.edges.length;
+  for (const e of all) if (e.p.low) { starts.set(key(e.ax, e.az), e); ends.set(key(e.bx, e.bz), e); }
   const mitre = (e, o) => {
     const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0;
     return k > 0.35 ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
   let run = 0;
-  for (const e of shore.edges) {
+  for (const [i, e] of all.entries()) {
     if (!e.p.low) continue;
     const first = mitre(e, ends.get(key(e.ax, e.az))), last = mitre(e, starts.get(key(e.bx, e.bz)));
     const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = Math.max(1, Math.round(l / 8));
-    const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, y = e.g + H, foot = lowWater(e.g) - 0.45, stone = e.p.quay && e.g <= 4;
+    const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, y = e.g + H, foot = lowWater(e.g) - 0.45, stone = e.p.quay && e.g <= 4 && i < near;
     for (let k = 0; k < n; k++) {
       const ax = e.ax + dx * k, az = e.az + dz * k, bx = ax + dx, bz = az + dz;
       const under = deckAt(ax, az) || deckAt(bx, bz) || deckAt((ax + bx) / 2, (az + bz) / 2);
@@ -795,8 +798,8 @@ function drawQuays(shore, structure, bollards, ground, deckAt) {
       // i = towards the water, o = towards land, at both ends.
       const aix = ax - pa * IN, aiz = az - qa * IN, bix = bx - pb * IN, biz = bz - qb * IN;
       const aox = ax + pa * OUT, aoz = az + qa * OUT, box = bx + pb * OUT, boz = bz + qb * OUT;
-      if (!stone) { // grass and earth down to the water, from just inside the lawn
-        const top = 0.35, ya = ground(ax, az), yb = ground(bx, bz);
+      if (!stone) { // grass and earth down to the water, from the edge of the lawn
+        const top = 0.02, ya = ground(ax, az), yb = ground(bx, bz);
         structure.quad(ax - pa * BANK, foot + 0.2, az - qa * BANK, bx - pb * BANK, foot + 0.2, bz - qb * BANK, bx + pb * top, yb + 0.02, bz + qb * top, ax + pa * top, ya + 0.02, az + qa * top, 'earth');
         structure.slope(1, 0);
         continue;

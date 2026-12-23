@@ -70,10 +70,11 @@ export function terrainTiles(T, low, high, water = []) {
   const pz = (r) => (r < 0 ? z0 - APRON : r >= rows ? z0 + (rows - 1) * cell + APRON : z0 + r * cell);
   const tiles = [];
   // Cells at a shore: what is left of them, as pieces of four corners. Null: nothing. Not in the map: whole.
-  const cut = new Cutter(water), shores = new Map();
+  // They reach 2 cm over their neighbours, or the sky would twinkle through the seam.
+  const cut = new Cutter(water), shores = new Map(), O = 0.02;
   for (let r = -1; r < rows; r++) for (let c = -1; c < cols; c++) {
     const [ax, bx, az, bz] = [px(c), px(c + 1), pz(r), pz(r + 1)], pieces = [];
-    if (cut.cut([ax, az, bx, az, bx, bz, ax, bz], (...p) => pieces.push(p))) shores.set(r * (cols + 2) + c, pieces);
+    if (cut.cut([ax - O, az - O, bx + O, az - O, bx + O, bz + O, ax - O, bz + O], (...p) => pieces.push(p))) shores.set(r * (cols + 2) + c, pieces);
   }
 
   const clamp = (v, n) => Math.min(Math.max(v, 0), n - 1);
@@ -112,7 +113,10 @@ export function terrainTiles(T, low, high, water = []) {
       if (pieces) {
         for (const p of pieces) {
           const first = k / 3;
-          for (const i of [0, 2, 6, 4]) vertex(p[i], p[i + 1], T.heightAt(p[i], p[i + 1]), 0.1);
+          for (const i of [0, 2, 6, 4]) { // sunk as much as the whole cells next to it
+            const u = (p[i] - px(c)) / (px(c + 1) - px(c)), v = (p[i + 1] - pz(r)) / (pz(r + 1) - pz(r)), at = (a, b) => sink[clamp(b, rows) * cols + clamp(a, cols)];
+            vertex(p[i], p[i + 1], T.heightAt(p[i], p[i + 1]), (at(c, r) * (1 - u) + at(c + 1, r) * u) * (1 - v) + (at(c, r + 1) * (1 - u) + at(c + 1, r + 1) * u) * v);
+          }
           quad(first, 2);
         }
         continue;

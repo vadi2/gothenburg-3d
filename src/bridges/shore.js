@@ -39,9 +39,9 @@ export function buildShore(water, extent, ground) {
     return any;
   }
 
-  // Real shoreline only: not the seams between adjoining water polygons, nor the edge of the map.
+  // Real shoreline only: not the seams between adjoining water polygons. What lies beyond the edge of the map is kept apart.
   const [minx, miny, maxx, maxy] = extent;
-  const edges = [], grid = new Grid(30);
+  const edges = [], beyond = [], grid = new Grid(30);
   for (const p of polys) for (const r of p.rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
     const dx = r[i] - r[j], dz = r[i + 1] - r[j + 1], l = Math.hypot(dx, dz);
     if (l < 0.05) continue;
@@ -49,12 +49,13 @@ export function buildShore(water, extent, ground) {
     for (let k = 0; k < n; k++) {
       const ax = r[j] + (dx * k) / n, az = r[j + 1] + (dz * k) / n, bx = r[j] + (dx * (k + 1)) / n, bz = r[j + 1] + (dz * (k + 1)) / n;
       const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-      if (mx < minx + 1.5 || mx > maxx - 1.5 || -mz < miny + 1.5 || -mz > maxy - 1.5) continue;
+      const outside = mx < minx + 1.5 || mx > maxx - 1.5 || -mz < miny + 1.5 || -mz > maxy - 1.5;
       let nx = -dz / l, nz = dx / l; // towards land
       const wa = inWater(mx + nx * 0.4, mz + nz * 0.4), wb = inWater(mx - nx * 0.4, mz - nz * 0.4);
       if (wa === wb) continue;
       if (wa) { nx = -nx; nz = -nz; }
       const e = { ax, az, bx, bz, mx, mz, nx, nz, p, g: Math.max(0, ground(mx + nx, mz + nz)) };
+      if (outside) { beyond.push(e); continue; }
       edges.push(e);
       grid.insert(e, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
     }
@@ -96,5 +97,5 @@ export function buildShore(water, extent, ground) {
     }
     return { dist: Math.min(Math.sqrt(best), reach), bank: w ? gw / w : 0 };
   }
-  return { rings: polys.reduce((n, p) => n + p.rings.length, 0), inWater, maybeWater, allDry, near, edges, edgesNear: (x, z, r) => grid.near(x, z, r) };
+  return { rings: polys.reduce((n, p) => n + p.rings.length, 0), inWater, maybeWater, allDry, near, edges, beyond, edgesNear: (x, z, r) => grid.near(x, z, r) };
 }

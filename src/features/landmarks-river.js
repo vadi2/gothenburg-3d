@@ -11,6 +11,7 @@
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { allmannaBastun, domeOfVisions, posthuset } from '../landmarks/dome-bath-post.js';
 import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
+import { DROP } from '../core/low-water.js';
 import { buildShip } from '../landmarks/ships.js';
 import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
 import { amerikaskjulet, rodaSten, sjomagasinet, sjomanstornet } from '../landmarks/klippan.js';
@@ -41,11 +42,11 @@ export default {
     const models = [
       { name: 'Göteborgsoperan', e: -210, n: 385, build: opera },
       { name: 'Göteborgs-Utkiken', e: 36, n: 675, build: utkiken, extra: [[10, 612]] },
-      { name: 'Barken Viking', ...VIKING, build: viking },
+      { name: 'Barken Viking', ...VIKING, build: viking, afloat: true },
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: crane },
       { name: 'Stenpiren', e: -560, n: -112, build: terminal },
-      { name: 'Eira', ...EIRA, build: eira },
+      { name: 'Eira', ...EIRA, build: eira, afloat: true },
       { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#714036') },
       { name: 'Hamnskjul 207', e: -41.5, n: 537.3, build: (s, ring) => shed(s, ring, 8.1, '#5f6a5e') },
       { name: 'Karlatornet', e: -1635, n: 294, build: karlatornet },
@@ -108,6 +109,7 @@ export default {
       let base = Infinity;
       for (const [e, n] of ring || [[m.e, m.n]]) base = Math.min(base, ctx.heightAt(e, -n));
       if (!Number.isFinite(base)) base = 0;
+      if (m.afloat) base -= DROP; // the quay beside a ship is DROP above its waterline
 
       const s = sculptor(THREE), clear = sculptor(THREE); // `clear`: see-through parts
       // The builder returns the outlines that stop the bike; by default that is the data footprint.
@@ -138,7 +140,7 @@ export default {
       if (!fleet.has(key)) fleet.set(key, sculptor(THREE));
       buildShip(fleet.get(key), b, ring, { cabin: GLASS });
     }
-    for (const [key, f] of fleet) place(`Ships ${key}`, f, 0);
+    for (const [key, f] of fleet) place(`Ships ${key}`, f, -DROP);
     ctx.scene.add(group);
   },
 };
@@ -994,18 +996,18 @@ function viking(s) {
   s.box(-53.4, -48.8, -0.06, 0.06, 11, 11.65, '#f3c62f');
   // Quay side: bollards with sagging mooring lines, fenders, and a railed gangway to a door in the hull.
   for (const [u, to] of [[-43, -34], [-38, -44], [40, 26], [34, 21], [-14, -22], [14, 8]]) {
-    s.beam([to, QUAY + 0.8, -0.3], [to, QUAY + 0.8, 0.55], 0.2, 0.2, '#23282c', 8, true);
-    s.beam([to, QUAY + 0.8, 0.5], [to, QUAY + 0.8, 0.68], 0.3, 0.27, '#23282c', 8, true);
-    const a = [u, hull(u / (u > 0 ? BOW : -STERN), 5)[1], deckAt(u) + 0.3], b = [to, QUAY + 0.8, 0.45];
+    s.beam([to, QUAY + 0.8, DROP - 0.3], [to, QUAY + 0.8, DROP + 0.55], 0.2, 0.2, '#23282c', 8, true);
+    s.beam([to, QUAY + 0.8, DROP + 0.5], [to, QUAY + 0.8, DROP + 0.68], 0.3, 0.27, '#23282c', 8, true);
+    const a = [u, hull(u / (u > 0 ? BOW : -STERN), 5)[1], deckAt(u) + 0.3], b = [to, QUAY + 0.8, DROP + 0.45];
     let prev = a;
     for (let i = 1; i <= 8; i++) { const f = i / 8, q = a.map((c, k) => c + (b[k] - c) * f); q[2] -= 1.1 * 4 * f * (1 - f) * (1 - f / 2); s.rope(prev, q); prev = q; }
   }
   for (const u of [-24, -12, 10, 22]) s.beam([u, 7.3, -0.1], [u, 7.3, 1.35], 0.38, 0.38, '#23282c', 8, true);
-  const G = 3.2, HI = 2.35, LO = 0.2, V0 = 6.75, V1 = QUAY + 1;
+  const G = 3.2, HI = 2.35, LO = DROP + 0.2, V0 = 6.75, V1 = QUAY + 1;
   s.box(G - 0.75, G + 0.75, 6.4, 6.98, HI - 0.05, HI + 2.05, '#6d4a2f');
   // Lamps: over the gangway door, at the foot of the gangway and on every mast above the deck.
   s.box(G - 0.14, G + 0.14, 6.95, 7.2, HI + 2.2, HI + 2.4, LAMP); s.lamp(G, 7.25, HI + 2.25, 0, 1, true);
-  s.beam([G + 1.15, V1 - 0.3, 0], [G + 1.15, V1 - 0.3, 2.3], 0.05, 0.05, '#23282c', 6); s.box(G + 1.02, G + 1.28, V1 - 0.43, V1 - 0.17, 2.3, 2.6, LAMP, '#23282c'); s.lamp(G + 1.15, V1 - 0.3, 2.5, 0, 1);
+  s.beam([G + 1.15, V1 - 0.3, DROP], [G + 1.15, V1 - 0.3, DROP + 2.3], 0.05, 0.05, '#23282c', 6); s.box(G + 1.02, G + 1.28, V1 - 0.43, V1 - 0.17, DROP + 2.3, DROP + 2.6, LAMP, '#23282c'); s.lamp(G + 1.15, V1 - 0.3, DROP + 2.5, 0, 1);
   for (const [u] of masts) for (const d of [-1, 1]) { const y = deckAt(u) + 3.6; s.box(u - 0.12, u + 0.12, Math.min(d * 0.42, d * 0.62), Math.max(d * 0.42, d * 0.62), y, y + 0.22, LAMP); s.lamp(u, d * 0.66, y + 0.1, 0, d, true); }
   s.quad([G + 0.8, V0, HI], [G + 0.8, V1, LO], [G - 0.8, V1, LO], [G - 0.8, V0, HI], '#a58a64');
   s.quad([G - 0.8, V0, HI - 0.2], [G - 0.8, V1, LO - 0.2], [G + 0.8, V1, LO - 0.2], [G + 0.8, V0, HI - 0.2], GREY);
@@ -1374,10 +1376,11 @@ function eira(s) {
   s.rope([10.5, 0, 10.6], [L - 0.3, 0, 3]); s.rope([10.5, 0, 10.6], [6, 0, 6.6]);
   for (const d of [-1, 1]) for (let u = -10; u <= 6; u += 4) s.rope([u, d * 3.2, 1.8], [u, d * 2.8, 4.1]);
   // Gangway, fenders and mooring lines to bollards on the quay.
-  s.quad([-2, -6.2, 0.12], [-0.7, -6.2, 0.12], [-0.7, -3, 1.85], [-2, -3, 1.85], WOOD, true);
-  for (const u of [-2, -0.7]) { s.beam([u, -6.2, 1.1], [u, -3, 2.85], 0.03, 0.03, WHITE_, 4); for (const t of [0, 0.5, 1]) s.beam([u, -6.2 + 3.2 * t, 0.12 + 1.73 * t], [u, -6.2 + 3.2 * t, 1.1 + 1.75 * t], 0.03, 0.03, WHITE_, 4); }
+  const Q = DROP + 0.12, rise = 1.85 - Q;
+  s.quad([-2, -6.2, Q], [-0.7, -6.2, Q], [-0.7, -3, 1.85], [-2, -3, 1.85], WOOD, true);
+  for (const u of [-2, -0.7]) { s.beam([u, -6.2, Q + 1], [u, -3, 2.85], 0.03, 0.03, WHITE_, 4); for (const t of [0, 0.5, 1]) s.beam([u, -6.2 + 3.2 * t, Q + rise * t], [u, -6.2 + 3.2 * t, Q + 1 + rise * t], 0.03, 0.03, WHITE_, 4); }
   for (const u of [-9, -4, 3, 8]) s.beam([u, -3.45, 0.2], [u, -3.45, 1.3], 0.2, 0.2, '#1d1f20', 8, true);
-  for (const [u, q] of [[13, 16], [-14, -17]]) { s.beam([q, -5, -0.3], [q, -5, 0.55], 0.2, 0.24, '#2b2e30', 8, true); s.rope([u, -2, sheer(u / L)], [q, -5, 0.45]); }
+  for (const [u, q] of [[13, 16], [-14, -17]]) { s.beam([q, -5, DROP - 0.3], [q, -5, DROP + 0.55], 0.2, 0.24, '#2b2e30', 8, true); s.rope([u, -2, sheer(u / L)], [q, -5, DROP + 0.45]); }
 }
 
 // ---------------------------------------------------------------- geometry kit

@@ -209,6 +209,7 @@ function grassMaterial(THREE, uniforms, flowers) {
         #ifndef FLOWERS
         // Paths lie higher than the lawn: towards one, tufts rise until they stand on it.
         vec3 under = texture2D(gGround, vec2(at.x - gCentre.x, gCentre.y - at.y) / gView + 0.5).rgb;
+        bool afloat = under.b > under.g * 1.3; // water.js paints itself blue for this picture
         float over = clamp(1.4 - 1.6 * (1.0 - max(under.r, under.b) / max(under.g, 0.01)) / max(green, 0.1), 0.0, 1.0);
         #endif
         float clump = sin(at.x * 0.9 + 2.0 * sin(at.y * 0.37)) * sin(at.y * 0.8 + 2.0 * sin(at.x * 0.31));
@@ -218,7 +219,7 @@ function grassMaterial(THREE, uniforms, flowers) {
         #ifdef FLOWERS
         tall *= 1.0 - wood;
         #else
-        tall *= 1.0 + wood * (0.5 + 0.9 * size * size);
+        tall *= afloat ? 0.0 : 1.0 + wood * (0.5 + 0.9 * size * size);
         #endif
         if (max(abs(uv2.x - 0.5), abs(uv2.y - 0.5)) > 0.5) tall = 0.0;
         float tip = step(0.1, position.y);
