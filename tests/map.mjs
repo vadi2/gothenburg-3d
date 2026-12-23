@@ -19,7 +19,7 @@ async function open(query, options = {}) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(`http://localhost:${PORT}/?only=roads,minimap,bike-share,touch-controls&${query}`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 });
-  await page.evaluate(() => { const r = window.__game.ctx.renderer; r.shadowMap.enabled = false; r.setPixelRatio(0.25); });
+  await page.evaluate(() => { const r = window.__game.ctx.renderer; r.shadowMap.enabled = false; r.setPixelRatio(0.25); window.frames = 0; window.__game.ctx.onUpdate(() => { window.frames++; }); });
   return {
     page, errors,
     state: () => page.evaluate(() => {
@@ -28,7 +28,12 @@ async function open(query, options = {}) {
     }),
     /** Screen position of a world point on the open map. */
     spot: (x, z) => page.evaluate(([x, z]) => { const v = window.__game.ctx.minimap.full.view; return [innerWidth / 2 + (x - v.x) * v.px, innerHeight / 2 + (z - v.z) * v.px]; }, [x, z]),
-    wait: (ms = 400) => page.waitForTimeout(ms),
+    /** Let time pass and frames be drawn: a busy machine draws only one or two a second. */
+    async wait(ms = 400, frames = 4) {
+      const from = await page.evaluate(() => window.frames);
+      await page.waitForTimeout(ms);
+      await page.waitForFunction((n) => window.frames >= n, from + frames, { timeout: 60_000 });
+    },
   };
 }
 const AVENYN = [560, 830]; // on Kungsportsavenyen
@@ -74,7 +79,7 @@ async function riding() {
     for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
     return Math.round(sum / (d.length / 4) / 3);
   }));
-  const at = async (hour) => { await page.evaluate((h) => window.__game.ctx.sky.setTime(h), hour); await wait(1500); await page.keyboard.press('k'); await wait(1500); const l = await light(); await page.keyboard.press('k'); return l; };
+  const at = async (hour) => { await page.evaluate((h) => window.__game.ctx.sky.setTime(h), hour); await wait(1500, 10); await page.keyboard.press('k'); await wait(1500, 10); const l = await light(); await page.keyboard.press('k'); return l; };
   const day = await at(12), night = await at(23), again = await at(12);
   check('both maps are dark at night', night.every((l) => l < 90), String(night));
   check('and light by day, also after a night', [...day, ...again].every((l) => l > 160), `${day} ${again}`);
@@ -88,7 +93,7 @@ async function flying() {
   await wait(300);
   check('a click on the river goes nowhere', (await state()).open, (await state()).tip);
   await page.mouse.click(...await spot(...AVENYN));
-  await page.waitForFunction(() => window.__game.ctx.mode === 'ride', null, { timeout: 30_000 });
+  await page.waitForFunction(() => window.__game.ctx.mode === 'ride', null, { timeout: 90_000 }); // about 40 frames, however slow they are
   const a = await state();
   check('from the air it swoops down to the street', Math.hypot(a.x - AVENYN[0], a.z - AVENYN[1]) < 30);
   check('no errors (fly)', !errors.length, errors.join('; '));
@@ -113,7 +118,11 @@ async function touching() {
   check('no errors (touch)', !errors.length, errors.join('; '));
 }
 
-try { await Promise.all([riding(), flying(), touching()]); } catch (e) { console.error(e); failed++; }
+// One after the other: three cities at once starve each other of processor time.
+for (const visit of [riding, flying, touching]) {
+  try { await visit(); } catch (e) { console.error(e); failed++; }
+  for (const c of browser.contexts()) await c.close();
+}
 await browser.close();
 server.kill();
 process.exit(failed ? 1 : 0);
