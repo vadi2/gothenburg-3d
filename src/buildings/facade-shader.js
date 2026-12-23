@@ -470,7 +470,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (style == 4 || style == 0 || (style == 1 && v > g0)) {
       float gap = style == 1 ? 0.2 : 0.22;
       fRelief = 1.0 - 0.6 * crisp * fLine(u + toSun.x * 0.022, gap, 0.035, px.x) * (1.0 - fLine(u, gap, 0.035, px.x));
-    } else if (style == 6) fRelief = 1.0 + 0.4 * crisp * sin(u * 20.944) * clamp(toSun.x, -1.2, 1.2);
+    } else if (style == 6 && !brick) fRelief = 1.0 + 0.4 * crisp * sin(u * 20.944) * clamp(toSun.x, -1.2, 1.2);
   }
   if (near > 0.0 && style == 5) {
     // Facade panels: open joints, no two quite the same shade, rain streaks from the edges down.
