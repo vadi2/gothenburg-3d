@@ -39,6 +39,7 @@ export default {
     group.renderOrder = 2.5;
     group.add(mesh);
     scene.add(group);
+    ctx.sky?.onChange?.((sky) => mesh.material.color.setScalar(sky.rain ? 0.6 : 1)); // wet soil is darker
 
     let trees = null, onGreen = null;
     const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), n = [0, 1, 0];
@@ -77,7 +78,11 @@ export default {
 };
 
 /** Returns fn(x, z): is this point in a park, on a lawn or the like? */
-function indexGreen(landuse) {
+let green = null;
+export function indexGreen(landuse) {
+  return green ??= buildGreen(landuse);
+}
+function buildGreen(landuse) {
   const grid = new Grid(40);
   for (const l of landuse) {
     if (!GREEN.has(l.c)) continue;
@@ -136,7 +141,7 @@ function bedMaterial(THREE, reach) {
           }
           diffuseColor.rgb *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.05, 0.62 - side)) * step(side, 0.62); // it lies a little lower
         }
-        diffuseColor.rgb *= 0.55 + 0.45 * smoothstep(0.15, 0.75, from); // the light the trunk takes
+        diffuseColor.rgb *= diffuse * (0.55 + 0.45 * smoothstep(0.15, 0.75, from)); // the light the trunk takes
       `);
   };
   return m;
