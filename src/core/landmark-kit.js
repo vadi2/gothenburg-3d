@@ -60,6 +60,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     const ground = level(sum / (ring.length / 2), max);
     const parts = kit.parts(), cos = Math.cos(rot), sin = Math.sin(rot);
     const world = (lx, lz) => [x + lx * cos + lz * sin, z - lx * sin + lz * cos];
+    parts.ground = (lx, lz) => ctx.heightAt(...world(lx, lz)) - ground; // height of the terrain at a local point
     /** Solid stone steps from a threshold at local (sx, sz), height `top`, down along (nx, nz) to the real ground. */
     parts.steps = (sx, sz, nx, nz, w, top, landing = 1.4) => {
       const RISE = 0.17, TREAD = 0.31, turn = Math.atan2(nx, nz);
