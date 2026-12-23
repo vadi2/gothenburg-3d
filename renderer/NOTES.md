@@ -16,6 +16,7 @@
 | `tools/compile.cpp`, `facade.h`, `tree.h` | dump to `.gscn`: real windows, sills, cornices, grown trees, named materials |
 | `tools/people.mjs`, `winter.mjs`, `people.h`, `fetch-people.sh` | Rocketbox people: 4 poses and 16 steps of a walk each; `winter.mjs` sews coats, collars, scarves and hats around them for every pose |
 | `tools/garland.h` | garlands with lit hearts across a street, from a line `garland` in `shots/*-street.txt` |
+| `tools/wear.h` | manholes, drains, patches, cracks, tar seams and leaves, where the game draws them |
 | `tools/stroll.h`, `src/crowd.cpp`, `shaders/crowd.wgsl` | people who walk about: free ways found when the scene is made, bodies bent and their trees refitted on the graphics card each frame |
 | `tools/film-scenes.sh`, `film-join.py`, `film-sound.py` | the film: its scenes, one file out of all shots, a soundtrack made in code |
 | `tools/place.py`, `shots/*-street.txt` | who and what stands where, written along a street, turned into `--extras` for `gbg-compile` |

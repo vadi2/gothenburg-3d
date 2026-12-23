@@ -179,6 +179,12 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
     // Grime: large soft stains, so that nothing is one even colour.
     let g = fbm(vec2f(dot(s.p.xz, vec2f(0.8, 0.6)), s.p.y * 0.6 + dot(s.p.xz, vec2f(-0.6, 0.8))) * 0.7, 5u);
     s.albedo *= 0.78 + 0.44 * g;
+    // Old chewing gum, trodden flat: every pavement of a city has it.
+    if (flat_ && (m.flags & F_GROUND) != 0u && baseCone < 0.03) {
+      let q = s.p.xz * 3.1; let c = floor(q); let k = hash2(u32(i32(c.x) + 40000), u32(i32(c.y) + 40000));
+      if (h01(k) < 0.42) { let r = 0.03 + 0.035 * h01(k + 1u); let e = q - c - vec2f(0.2) - 0.6 * vec2f(h01(k + 2u), h01(k + 3u)); let w = smoothstep(r * 1.25, r * 0.8, length(e * vec2f(1.0, 0.8 + 0.5 * h01(k + 4u))) + 0.03 * (noise(q * 9.0, 7u) - 0.5)) * smoothstep(0.03, 0.01, baseCone);
+        s.albedo = mix(s.albedo, vec3f(mix(0.045, 0.22, h01(k + 5u) * h01(k + 6u))), 0.7 * w); s.rough = mix(s.rough, 0.6, w); }
+    }
   }
   if (s.kind == M_WATER) {
     let wv = waves(s.p.xz, G.time, m.extra);
@@ -193,7 +199,7 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
     let big = fbm(s.p.xz * 0.27, 41u) * 0.62 + 0.26 * fbm(s.p.xz * 1.1, 43u) + 0.12 * fbm(s.p.xz * 4.3, 47u);
     let low = big + (0.5 - s.open) * 0.10;
     let pool = select(0.0, smoothstep(0.525, 0.595, low), flat_ && (m.flags & F_GROUND) != 0u) * smoothstep(0.35, 0.8, G.wet);
-    let damp = level * (0.75 + 0.25 * smoothstep(0.35, 0.6, low));
+    let damp = level * (0.5 + 0.5 * smoothstep(0.40, 0.54, low));  // the higher places dry first
     s.albedo = mix(s.albedo, pow(s.albedo, vec3f(1.25)) * 0.5, damp);
     s.rough = mix(s.rough, s.rough * 0.5, damp * 0.8);
     s.coat = max(damp * 0.55, pool);

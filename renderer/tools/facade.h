@@ -127,7 +127,7 @@ inline void wall(Geo& g, Mats& M, const WallTris& w) {
       for (int s = 0; s < 2; s++) box(g, f, s ? o.x1 : o.x0 - b, s ? o.x1 + b : o.x0, o.y0, o.y1, 0, z, trim, tm, FRONT | LEFT | RIGHT); box(g, f, o.x0 - b, o.x1 + b, o.y1, o.y1 + b * 1.2f, 0, z, trim, tm);
       if (st == STONE) { box(g, f, o.x0 - b - .06f, o.x1 + b + .06f, o.y1 + b * 1.2f, o.y1 + b * 1.2f + .09f, 0, .16f, trim, tm); box(g, f, o.x0 - b, o.x1 + b, o.y0 - .13f, o.y0 - .035f, 0, .05f, trim, tm); } }
     else if (!brick && (st == PLAIN || st == LAMELLA)) { const V3 pale = c * 1.14f; const uint16_t pm = M.plaster(); for (int s = 0; s < 2; s++) box(g, f, s ? o.x1 : o.x0 - .09f, s ? o.x1 + .09f : o.x0, o.y0, o.y1 + .09f, 0, .016f, pale, pm, FRONT | (s ? RIGHT : LEFT)); box(g, f, o.x0, o.x1, o.y1, o.y1 + .09f, 0, .016f, pale, pm, FRONT | UNDER); }
-    else if (brick) { V3 h = c * .8f; box(g, f, o.x0, o.x1, o.y1, o.y1 + .24f, 0, .012f, h, M("soldier course", {.rough = .85f, .layer = M.layer("brick_b"), .scale = 1.25f, .flags = F_TURN})); }
+    else if (brick) { V3 h = c * .8f; box(g, f, o.x0, o.x1, o.y1, o.y1 + .24f, 0, .012f, h, M("soldier course", {.rough = .85f, .layer = M.layer("brick_b"), .scale = 1.1f, .flags = F_TURN})); }
   }
   if (st == MODERN && seed < .75f && open.size() > 3) { // panels: a joint between every two, a thin metal edge over and under each row of windows
     const uint16_t gap = M("panel joint", {.rough = .8f}); std::vector<float> xs, tops, feet; for (auto& o : open) { xs.push_back(o.x0); tops.push_back(o.y1); feet.push_back(o.y0); }

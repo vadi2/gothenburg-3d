@@ -73,7 +73,7 @@ struct Mats {
     auto [it, fresh] = byName.try_emplace(name, uint16_t(s.materials.size())); if (fresh) { s.materials.push_back(m); s.materialNames.push_back(name); } return it->second;
   }
   int layer(const char* set) { for (size_t i = 0; i < s.layers.size(); i++) if (s.layers[i] == set) return int(i); s.layers.push_back(set); return int(s.layers.size()) - 1; }
-  uint16_t brick() { return (*this)("brick", {.rough = .85f, .layer = layer("brick_b"), .scale = 1.25f}); }
+  uint16_t brick() { return (*this)("brick", {.rough = .85f, .layer = layer("brick_b"), .scale = 1.1f}); }
   uint16_t plaster() { return (*this)("plaster", {.rough = .88f, .layer = layer("plaster_old"), .scale = 2.6f, .bump = .7f}); }
   uint16_t stone() { return (*this)("ashlar", {.rough = .8f, .layer = layer("plaster"), .scale = 2.2f, .bump = .8f}); }
   uint16_t boards() { return (*this)("wood boards", {.rough = .72f, .layer = layer("planks"), .scale = 1.5f, .flags = F_TURN}); }

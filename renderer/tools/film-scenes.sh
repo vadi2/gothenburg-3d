@@ -3,7 +3,7 @@
 set -e
 build="$(cd "$1" && pwd)"; cd "$(dirname "$0")/.."
 python3 tools/place.py 640,953 .61,.79 < shots/avenyn-street.txt > shots/avenyn-extras.txt
-"$build/gbg-compile" scenes/avenyn scenes/avenyn-film.gscn --season winter --detail 90 --mid 220 --reach 900 --focus 745,1090,690,1022,630,945 \
+"$build/gbg-compile" scenes/avenyn scenes/avenyn-film.gscn --season winter --detail 66 --mid 160 --reach 900 --focus 745,1090,690,1022,630,945 \
   --people assets/people --extras shots/avenyn-extras.txt --moving 10 --crowd 75
 "$build/gbg-compile" scenes/harbour scenes/harbour.gscn --detail 90 --mid 400 --focus -70,-650,-220,-480
 python3 tools/place.py -561,976 .9965,.083 < shots/haga-street.txt > shots/haga-extras.txt

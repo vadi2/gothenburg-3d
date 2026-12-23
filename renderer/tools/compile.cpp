@@ -3,6 +3,7 @@
 // The game draws brick, windows, paving and glass in shader code. Here they become geometry and named materials instead.
 #include <unistd.h>
 #include "facade.h"
+#include "wear.h"
 #include "garland.h"
 #include "people.h"
 #include "stroll.h"
@@ -66,6 +67,10 @@ int main(int argc, char** argv) {
   for (auto& r : d.j["meshes"]) { std::string rp = r["path"]; const bool wet = rp == "water" || (rp.empty() && d.j["geometries"][r["geometry"].get<int>()]["attributes"].contains("color")); if (!wet && rp != "roads" && rp != "paths" && rp != "landuse" && rp != "track-beds") continue; const json& rg = d.j["geometries"][r["geometry"].get<int>()]; auto RP = d.floats(rg["attributes"]["position"]); std::vector<uint32_t> RI; if (rg["index"].is_object()) { auto f = d.floats(rg["index"]); RI.assign(f.begin(), f.end()); } else { RI.resize(RP.size() / 3); for (size_t i = 0; i < RI.size(); i++) RI[i] = uint32_t(i); }
     Mat4 q; memcpy(q.m, d.raw(r["matrices"]), 64); auto at3 = [&](size_t i) { size_t v = RI[i] * 3; return q.point({RP[v], RP[v + 1], RP[v + 2]}); }; for (size_t i = 0; i + 2 < RI.size(); i += 3) cells(at3(i), at3(i + 1), at3(i + 2), [&](size_t c, float y) { if (wet) river[c] = 1; else sheet[c] = std::max(sheet[c], y); }); }
   auto sheetAt = [&](float px, float pz) { int x = int((px - bx0) / CELL), z = int((pz - bz0) / CELL); return x >= 0 && z >= 0 && x < cw && z < ch ? sheet[size_t(z) * size_t(cw) + size_t(x)] : NONE; };
+  // The game holds its wear and paint 5.5 cm above the street, clear of every unevenness; this lays a point of them down on it.
+  auto lay = [&](V3 p) { const float fx = (p.x - bx0) / CELL - .5f, fz = (p.z - bz0) / CELL - .5f; const int x = int(std::floor(fx)), z = int(std::floor(fz)); if (x < 0 || z < 0 || x + 1 >= cw || z + 1 >= ch) return p - V3{0, .055f, 0};
+    const size_t i = size_t(z) * size_t(cw) + size_t(x), w = size_t(cw); const float a = sheet[i], b = sheet[i + 1], c = sheet[i + w], e = sheet[i + w + 1], u = fx - float(x), v = fz - float(z), y = (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + e * u) * v;
+    return std::min({a, b, c, e}) > NONE && std::fabs(y - p.y) < .2f ? V3{p.x, y, p.z} : p - V3{0, .055f, 0}; };
   const json& gr = d.j["ground"]; const float* GY = d.raw(gr["at"]); const int gn = gr["n"]; const float gs = gr["step"], gx = d.j["x"], gz = d.j["z"];
   auto height = [&](float px, float pz) { float y = sheetAt(px, pz); if (y > NONE) return y;
     float fx = std::clamp((px - gx) / gs + float(gn - 1) / 2, 0.f, float(gn) - 1.01f), fz = std::clamp((pz - gz) / gs + float(gn - 1) / 2, 0.f, float(gn) - 1.01f); int i = int(fx), k = int(fz); float u = fx - float(i), v = fz - float(k); auto at = [&](int a, int b) { return GY[b * gn + a]; };
@@ -106,7 +111,7 @@ int main(int argc, char** argv) {
   for (auto& m : d.j["meshes"]) {
     const std::string path = m["path"], name = m["material"][0]["name"]; const json& mat = m["material"][0];
     auto has = [&](const char* w) { return path.find(w) != std::string::npos; };
-    static const char* skip[] = {"sky", "contact", "shadow-shape", "traffic-glow", "beams", "landmark-steps", "people", "passage-floors", "trees", "grass", "street dirt", "wall-foot", "tram-signs", "tree-beds"};
+    static const char* skip[] = {"sky", "contact", "shadow-shape", "traffic-glow", "beams", "landmark-steps", "people", "passage-floors", "trees", "grass", "wall-foot", "tram-signs", "tree-beds"};
     bool drop = false; for (auto w : skip) drop |= path.compare(0, strlen(w), w) == 0 || name == w || has((std::string("/") + w).c_str()); if (drop) continue;
     tally(path.substr(0, path.find('/')));
     const json& g = d.j["geometries"][m["geometry"].get<int>()]; const json& at = g["attributes"];
@@ -163,6 +168,14 @@ int main(int argc, char** argv) {
       }
       continue;
     }
+    if ((name == "street wear" || name == "street dirt") && at.contains("uv")) { // manholes, drains, patches, cracks, leaves: quads of two triangles
+      auto U = d.floats(at["uv"]); Mat4 q; memcpy(q.m, M, 64);
+      for (size_t t = 0; t + 1 < tris; t += 2) {
+        const V3 first = q.point(pos(I[t * 3])); const float far = away(first); if (far > MID) continue; float u0 = 9, u1 = -9, v0 = 9, v1 = -9; for (size_t k = 0; k < 6; k++) { const uint32_t v = I[t * 3 + k]; u0 = std::min(u0, U[v * 2]); u1 = std::max(u1, U[v * 2]); v0 = std::min(v0, U[v * 2 + 1]); v1 = std::max(v1, U[v * 2 + 1]); }
+        Lying l{}; for (size_t k = 0; k < 6; k++) { const uint32_t v = I[t * 3 + k]; l.p[(U[v * 2] > (u0 + u1) / 2 ? 1 : 0) + (U[v * 2 + 1] > (v0 + v1) / 2 ? 2 : 0)] = lay(q.point(pos(v))); }
+        wear(world, mats, l, (u0 + u1) * 512, (2 - v0 - v1) * 512, C.empty() ? V3{1, 1, 1} : col(I[t * 3]), far); }
+      if (name == "street dirt") continue;
+    }
     if (path == "street-details" && at.contains("uv") && (name == "street wear" || (cSize == 3 && !C.empty() && C[0] > .69f && C[0] < .75f && C[0] > C[2]))) {
       // Pavements and kerbs, whose texture coordinates run along the street (PAVE and STRIP in src/features/street-wear.js); of what lies on the road just the paint.
       auto U = d.floats(at["uv"]); Mat4 q; memcpy(q.m, M, 64); const bool wear = name == "street wear";
@@ -172,15 +185,15 @@ int main(int argc, char** argv) {
       auto topAt = [&](V3 p) { long c = cellAt(p.x, p.z); return c < 0 ? NONE : top[size_t(c)]; };
       for (size_t t = 0; t < tris; t++) { V3 p[3], n[3], w[3]; float uv[3][2], u = 0; for (int k = 0; k < 3; k++) { uint32_t v = I[t * 3 + size_t(k)]; p[k] = q.point(pos(v)); n[k] = norm(q.dir(nor(v))); w[k] = {1, 1, 1}; uv[k][0] = U[v * 2] * 4; uv[k][1] = U[v * 2 + 1] * 4; u += U[v * 2] / 3; }
         if (away(p[0]) > REACH) continue; if (wear && (u < .672f || u > .711f)) continue;
-        float base = std::floor(uv[0][1] / 14) * 14; for (auto& x : uv) x[1] -= base; if (wear) for (int k = 0; k < 3; k++) { uv[k][0] = std::fmod(std::fabs(p[k].x - p[0].x) + 1, 100.f); uv[k][1] = p[k].z - p[0].z; p[k].y += .004f; }
+        float base = std::floor(uv[0][1] / 14) * 14; for (auto& x : uv) x[1] -= base; if (wear) for (int k = 0; k < 3; k++) { uv[k][0] = std::fmod(std::fabs(p[k].x - p[0].x) + 1, 100.f); uv[k][1] = p[k].z - p[0].z; p[k] = lay(p[k]); p[k].y += .004f; }
         u *= 4; world.tri(p, n, w, wear ? paint : u < .4f ? kerb : u < 1 ? setts : slabs, uv);
         // One stretch of pavement a few centimetres above the next, with a stone across: a short slope leads down.
         if (!wear && std::fabs(n[0].y) < .3f) for (int k = 0; k < 3; k++) { V3 a = p[k], b = p[(k + 1) % 3], c = p[(k + 2) % 3], out = norm({n[0].x, 0, n[0].z}); if (c.y > std::min(a.y, b.y) - .02f || std::fabs(a.y - b.y) > .05f || std::hypot(a.x - b.x, a.z - b.z) < .3f) continue;
           // Over a narrow strip of bare ground it leads straight to the pavement on the other side.
-          const V3 half = (a + b) * .5f; float run = .9f, low = topAt(half + out * .5f), over = NONE; if (topAt(half + out * .12f) <= NONE) for (float s = .2f; s < 1.2f && over <= NONE; s += .1f) { over = topAt(half + out * s); if (over > NONE) run = s + .1f; }
+          const V3 half = (a + b) * .5f; float run = .9f, low = topAt(half + out * .5f), over = NONE; if (topAt(half + out * .12f) <= NONE) for (float s = .2f; s < 1.2f && over <= NONE; s += .1f) { over = topAt(half + out * s); if (over > NONE) run = s + .3f; }
           const bool bridge = over > NONE && std::fabs(over - half.y) < .08f; if (!bridge) run = .9f;
           const long under = cellAt(half.x + out.x * .5f, half.z + out.z * .5f); if (low <= NONE && under >= 0 && sheet[size_t(under)] <= NONE) low = bed[size_t(under)]; const float drop = half.y - low; if (bridge) low = over; else if (low <= NONE || drop < .015f || drop > .16f) continue;
-          V3 a1 = a + out * run, b1 = b + out * run; auto down = [&](V3& x) { const float y = topAt(x), most = bridge ? half.y + .08f : half.y; x.y = (y > NONE && std::fabs(y - low) < .15f && y < most ? y : low) - .003f; }; down(a1); down(b1);
+          V3 a1 = a + out * run, b1 = b + out * run; auto down = [&](V3& x) { const float y = topAt(x), most = bridge ? half.y + .08f : half.y; x.y = (y > NONE && std::fabs(y - low) < .15f && y < most ? y : low) - .022f; }; down(a1); down(b1);
           V3 m = norm(cross(b - a, out)); if (m.y < 0) m = m * -1.f; const float L = std::hypot(a.x - b.x, a.z - b.z); V3 m3[3] = {m, m, m}, q1[3] = {a, b, b1}, q2[3] = {a, b1, a1}; float u1[3][2] = {{0, 0}, {L, 0}, {L, run}}, u2[3][2] = {{0, 0}, {L, run}, {0, run}}; world.tri(q1, m3, w, slabs, u1); world.tri(q2, m3, w, slabs, u2); }
         // The kerbstone stands a little higher than the pavement: its back, which the game leaves out.
         if (!wear && u < .4f && n[0].y > .9f) for (int k = 0; k < 3; k++) { int j = (k + 1) % 3, i = (k + 2) % 3; if (uv[k][0] < .3f || uv[j][0] < .3f || uv[i][0] > .3f) continue; const V3 down{0, .09f, 0}, out = norm({(p[k].x + p[j].x) * .5f - p[i].x, 0, (p[k].z + p[j].z) * .5f - p[i].z});
@@ -316,7 +329,7 @@ int main(int argc, char** argv) {
           plain(o, q, tint, t, m2, use); };
         if (!part.empty() && name != "vehicle-window") for (size_t k = 0; k < count; k++) { // dipped headlights
           Mat4 q; memcpy(q.m, M + k * 16, 64); const size_t firstLight = s.lights.size(); for (float side : {-1.f, 1.f}) { V3 c{0, 0, 0}; float n = 0; for (uint32_t v = 0; v < part.size(); v++) if (int(part[v] + .5f) == 6 && P[v * 3] * side > 0) { c = c + pos(v); n += 1; } if (!n) continue;
-            V3 a = q.point(c * (1 / n) + V3{0, 0, .12f}), f = norm(q.dir({side * .02f, -.045f, 1})); if (away(a) > MID) continue; s.lights.push_back({{a.x, a.y, a.z}, .07f, {9000, 8200, 7000}, .80f, {f.x, f.y, f.z}}); } if (driven.count(k)) { Actor& a = s.actors[driven[k] - 1]; a.firstLight = uint32_t(firstLight); a.lightCount = uint32_t(s.lights.size() - firstLight); } }
+            V3 a = q.point(c * (1 / n) + V3{0, 0, .12f}), f = norm(q.dir({side * .02f, -.045f, 1})); if (away(a) > MID) continue; s.lights.push_back({{a.x, a.y, a.z}, .07f, {5600, 5100, 4350}, .80f, {f.x, f.y, f.z}}); } if (driven.count(k)) { Actor& a = s.actors[driven[k] - 1]; a.firstLight = uint32_t(firstLight); a.lightCount = uint32_t(s.lights.size() - firstLight); } }
       }
       // Few or small: into the one big mesh. Many: instances.
       if ((count > 1 && tris * count > 3000) || !driven.empty()) {
