@@ -103,6 +103,8 @@ def main(raw, out):
                 numbers, places = ways[o[0]["id"]][1]
                 panels.append([(i > at) - (i < at), numbers[:4], places[:3]])
         p, u, far = back(xy, AHEAD)
+        if len(panels) > 1 and all(q[1:] == panels[0][1:] for q in panels):
+            continue  # the same both ways helps nobody
         if far < LEAST or not (BBOX[0] < p[0] / scale[0] + origin[0] < BBOX[2] and BBOX[1] < p[1] / scale[1] + origin[1] < BBOX[3]):
             continue
         signs.append([round(p[0] * 10), round(p[1] * 10), round(u[0] * 100), round(u[1] * 100), int(r["subclass"] == "link"), panels])

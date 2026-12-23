@@ -6,7 +6,9 @@ import { flatToXZArray } from '../core/geo.js';
 const SEE = 700, FORGET = 1000;           // m: built within, thrown away beyond
 const CLEAR = 5.1, POLE = 0.17;           // m under the panels; half the thickness of a pole
 const FOOT = 1.35;                        // m from the asphalt to a pole
-const SHIFTS = [0, -15, -30, 15, 30, -45]; // m along the road, where a bridge or a side road is in the way
+const SHIFTS = [0, -15, -30, 15, 30, -45, 45, -60, -75, 60]; // m along the road, where a bridge or a side road is in the way
+// First a place seen from far off, then also one just beyond a bridge: [shift, m without a bridge before it].
+const TRIES = [56, 14].flatMap((back) => SHIFTS.map((shift) => [shift, back]));
 const LETTER = 0.36, ROW = 0.54, NUMBER = 0.66, PAD = 0.26; // m
 const FONT = '"Helvetica Neue", Arial, "Liberation Sans", sans-serif';
 const GREEN = '#0b6b45', BLUE = '#1f4f9c', WHITE = '#f1f3ee';
@@ -17,7 +19,7 @@ export default {
   async init(ctx) {
     const [{ signs }, { segments }] = await Promise.all([ctx.load('highway-signs'), ctx.load('roads')]);
     const { camera } = ctx, make = maker(ctx);
-    let places = null, turn = 0;
+    let places = null;
     ctx.onUpdate(() => {
       if (!places) {
         places = plan(ctx, signs, segments);
@@ -26,10 +28,13 @@ export default {
         ctx.stats.gantries = places.length;
         return;
       }
-      if (!places.length) return;
-      const p = places[turn = (turn + 1) % places.length], far = Math.hypot(p.x - camera.position.x, p.z - camera.position.z);
-      if (!p.group && far < SEE) ctx.scene.add(p.group = make(p));
-      else if (p.group && far > FORGET) { p.group.removeFromParent(); p.group.userData.dispose(); p.group = null; }
+      // Everything in reach is looked at, and at most one is built in a frame.
+      let built = false;
+      for (const p of places) {
+        const far = Math.hypot(p.x - camera.position.x, p.z - camera.position.z);
+        if (!p.group && far < SEE && !built) { ctx.scene.add(p.group = make(p)); built = true; }
+        else if (p.group && far > FORGET) { p.group.removeFromParent(); p.group.userData.dispose(); p.group = null; }
+      }
     });
   },
 };
@@ -50,13 +55,13 @@ function plan(ctx, signs, segments) {
     return best;
   };
   const places = [];
-  for (const [px, py, dx, dy, link, panels] of signs) for (const shift of SHIFTS) {
+  for (const [px, py, dx, dy, link, panels] of signs) for (const [shift, back] of TRIES) {
     const at = nearest((px + dx / 10 * shift) / 10, -(py + dy / 10 * shift) / 10, (s, ux, uz) => isRamp(s) === !!link && ux * dx - uz * dy > 80);
     if (!at || at.off > 6 || at.r.s.tu) continue;
     const { x, z, ux, uz, r: { s, hw } } = at, rx = -uz, rz = ux;
     const y = (bridges?.owns(s) ? bridges.heightOn(s, x, z) : undefined) ?? ground(x, z);
     if (ground(x, z) - y > 1.5) continue; // down in the cutting of a tunnel
-    if ([-14, -7, 0, 7, 14].some((d) => { const over = bridges?.deckAt(x + ux * d, z + uz * d, Infinity); return over && over.y > y + 2.5; })) continue;
+    if (Array.from({ length: back / 7 + 3 }, (_, i) => 14 - 7 * i).some((d) => { const over = bridges?.deckAt(x + ux * d, z + uz * d, Infinity); return over && over.y > y + 2.5; })) continue;
     const free = (o) => {
       const fx = x + rx * o, fz = z + rz * o;
       if (!bridges?.deckAt(fx, fz, y + 1) && ctx.blockedAt(fx, fz) && y - ground(x, z) < 1) return false;
@@ -148,7 +153,7 @@ function maker(ctx) {
     plates.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); plates.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); plates.setIndex(index); plates.computeVertexNormals();
     map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
     // Signs throw light back at whoever shines on them: never quite dark.
-    const face = new Material({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.07, name: 'gantry-panels', ...(fine && { roughness: 0.45 }) });
+    const face = new Material({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.11, name: 'gantry-panels', ...(fine && { roughness: 0.85 }) });
 
     // ---------- Poles and a truss of four tubes with slanting bars between them.
     const a = feet.length === 2 ? feet[0] : Math.min(feet[0], start), b = feet.length === 2 ? feet[1] : Math.max(feet[0], stop);
