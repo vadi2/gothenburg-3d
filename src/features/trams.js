@@ -13,7 +13,7 @@
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DM, buildRibbons, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { tramModel, boardPassengers } from './tram-model.js';
+import { tramModel, boardPassengers, OLD_SIGN, OLD_LAMPS } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
 
 const COUNT = 36;
@@ -24,6 +24,7 @@ const LOOKAHEAD = 80;                              // must exceed VMAX^2 / (2 BR
 const RAIL_Y = 0.24;                               // rail top above heightAt (roads.js 0.18 + terrain-drape.js 0.06)
 const MAX_TURN = 1.1;                              // rad; sharper joints are switches taken backwards
 const DOOR_TIME = 1.3, LINES = 12;                 // s to open or close; line numbers 1..12
+const isOld = (id) => id % 5 === 1 || id % 5 === 3;    // two in five trams are of the older type (tram-model.js)
 const NEAR = 38, NEAR_TRAMS = 4;                    // m from the camera and how many trams show their inside
 const BEHIND = 150;                                  // m: trams further off are skipped when behind the camera or in full fog
 const DETAIL = 90;                                 // m within which a tram shows its small parts
@@ -49,7 +50,7 @@ export default {
 
     for (let i = 0; i < COUNT; i++) {
       const t = {
-        id: i, path: [], s: 0, total: 0, speed: 0, state: 'run', dwell: 0, lastStop: null,
+        id: i, old: isOld(i), path: [], s: 0, total: 0, speed: 0, state: 'run', dwell: 0, lastStop: null,
         stuck: 0, bellAt: 0, carSince: null, pushOn: 0, door: 0, x: 0, y: 0, z: 0, exit: null,
         body: new Float64Array(2 * (LENGTH / 5 + 1)), // points every 5 m, front to back
         cars: Array.from({ length: CARS }, () => ({ x: 0, z: 0, dx: 0, dz: 1, visible: false })),
@@ -57,7 +58,7 @@ export default {
       if (placeRandomly(t)) trams.push(t);
     }
 
-    const model = tramModel(THREE);
+    const model = tramModel(THREE), oldModel = tramModel(THREE, true);
     const instanced = (g, material, count, name) => {
       const m = new THREE.InstancedMesh(g, material, count);
       m.frustumCulled = false; m.name = name;
@@ -74,20 +75,23 @@ export default {
     // Doors: leaf vertices carry `slide` (which way they go), each tram has `door` (0 shut .. 1 open).
     // Trams near the camera (`near` = 1) fold away their opaque panes: the glass and interior meshes take over.
     const bodyMat = material('body'), insideMat = material('interior'), glassMat = material('glass');
-    const doors = perInstance(trams.length), near = perInstance(trams.length);
-    const meshes = model.body.map((g, i) => {
-      g.setAttribute('door', doors); g.setAttribute('near', near);
-      const m = instanced(g, bodyMat, trams.length, `trams-${i}`);
-      m.castShadow = true; m.receiveShadow = true;
-      return m;
-    });
-    // Small parts, for the first slots only: flush() hands those to the closest trams. They share everything else with the bodies.
-    const details = model.detail.map((g, i) => {
-      g.setAttribute('door', doors); g.setAttribute('near', near);
-      const m = instanced(g, bodyMat, trams.length, `tram-detail-${i}`);
-      m.instanceMatrix = meshes[i].instanceMatrix; m.receiveShadow = true;
-      return m;
-    });
+    // Each type of tram has its own meshes and its own slots in them.
+    const fleet = (model, old, name) => {
+      const count = trams.filter((t) => t.old === old).length, doors = perInstance(count), near = perInstance(count);
+      const mesh = (g, i, part) => {
+        g.setAttribute('door', doors); g.setAttribute('near', near);
+        const m = instanced(g, bodyMat, count, `${name}${part}-${i}`);
+        m.receiveShadow = true;
+        return m;
+      };
+      const meshes = model.body.map((g, i) => mesh(g, i, 's'));
+      for (const m of meshes) m.castShadow = true;
+      // Small parts, for the first slots only: flush() hands those to the closest trams. They share everything else with the bodies.
+      const details = model.detail.map((g, i) => mesh(g, i, '-detail'));
+      details.forEach((m, i) => { m.instanceMatrix = meshes[i].instanceMatrix; });
+      return { old, doors, near, meshes, details, panes: null, slots: 0 };
+    };
+    const fleets = [fleet(model, false, 'tram'), fleet(oldModel, true, 'old-tram')], fleetOf = (t) => fleets[+t.old];
     const nearDoors = perInstance(NEAR_TRAMS), nearOff = perInstance(NEAR_TRAMS);
     const nearMesh = (g, material, name) => {
       g.setAttribute('door', nearDoors); g.setAttribute('near', nearOff);
@@ -96,7 +100,10 @@ export default {
       return m;
     };
     const interiors = model.interior.map((g, i) => { const m = nearMesh(g, insideMat, `tram-interior-${i}`); m.receiveShadow = true; return m; });
-    const panes = model.glass.map((g, i) => { const m = nearMesh(g, glassMat, `tram-glass-${i}`); m.renderOrder = 2; return m; });
+    [model, oldModel].forEach((from, k) => {
+      fleets[k].panes = from.glass.map((g, i) => { const m = nearMesh(g, glassMat, `${k ? 'old-' : ''}tram-glass-${i}`); m.renderOrder = 2; return m; });
+    });
+    const nearMeshes = [...interiors, ...fleets.flatMap((f) => f.panes)];
     // Passengers have the same bodies as the people in the street.
     const riderTime = { value: 0 }, riderBody = bodyGeometry(THREE, pbr ? 2 : 1), RIDER = { anim: 'aAnim', look: 'aLook', col: 'aCol', body: 'aBody' };
     const maxRiders = NEAR_TRAMS * model.spots.reduce((a, l) => a + l.length, 0);
@@ -104,8 +111,8 @@ export default {
     const riders = instanced(riderBody, passengerMaterial(THREE, saloon, riderTime), maxRiders, 'tram-passengers');
     riders.count = 0; riders.receiveShadow = true;
     const nearTrams = []; // the trams that show their inside now
-    const signs = signMesh(THREE, trams.length);
-    const beams = beamMesh(THREE, trams.length, lit);
+    const signs = signMesh(THREE, trams);
+    const beams = beamMesh(THREE, trams, lit);
     ctx.scene.add(signs, beams);
     ctx.sky?.onChange((sky) => { lit.value = Math.max(sky.night, sky.rain * 0.5); saloon.value = Math.max(lit.value, 0.5); beams.visible = lit.value > 0.02; });
 
@@ -295,10 +302,11 @@ export default {
         }
         for (const k in RIDER) riderBody.attributes[RIDER[k]].needsUpdate = true;
         riders.count = n;
-        for (const m of [...interiors, ...panes]) m.count = nearTrams.length;
+        for (const m of interiors) m.count = nearTrams.length;
+        for (const f of fleets) for (const m of f.panes) { m.count = nearTrams.length; m.visible = nearTrams.some((t) => t.old === f.old); }
       }
       for (const t of trams) if (t.slot >= 0) {
-        const v = nearTrams.includes(t) ? 1 : 0;
+        const v = nearTrams.includes(t) ? 1 : 0, { near } = fleetOf(t);
         if (near.array[t.slot] !== v) { near.array[t.slot] = v; near.needsUpdate = true; }
       }
       if (!nearTrams.length) return;
@@ -306,7 +314,11 @@ export default {
       let n = 0;
       nearTrams.forEach((t, k) => {
         nearDoors.array[k] = t.door;
-        for (let i = 0; i < CARS; i++) { meshes[i].getMatrixAt(t.slot, mtx); interiors[i].setMatrixAt(k, mtx); panes[i].setMatrixAt(k, mtx); }
+        const { meshes } = fleetOf(t);
+        for (let i = 0; i < CARS; i++) {
+          meshes[i].getMatrixAt(t.slot, mtx); interiors[i].setMatrixAt(k, mtx);
+          for (const f of fleets) f.panes[i].setMatrixAt(k, f.old === t.old ? mtx : hidden);
+        }
         for (const p of t.riders) {
           meshes[p.module].getMatrixAt(t.slot, mtx);
           seat.makeRotationY(p.yaw).scale(ax.setScalar(p.size)).setPosition(p.x, model.floor + 0.02, p.z);
@@ -314,7 +326,7 @@ export default {
         }
       });
       nearDoors.needsUpdate = true;
-      for (const m of [...interiors, ...panes, riders]) m.instanceMatrix.needsUpdate = true;
+      for (const m of [...nearMeshes, riders]) m.instanceMatrix.needsUpdate = true;
     }
 
     /** Never leave the bike inside a tram (tail swing, landing on one): slide it out sideways. */
@@ -451,7 +463,6 @@ export default {
     function flush() {
       // Trams that can be seen (or cast a shadow into view) get a slot in the body meshes; the others are not drawn.
       const cam = ctx.camera.position, look = ctx.camera.getWorldDirection(gaze), far = ctx.scene.fog?.far ?? Infinity;
-      let slots = 0;
       for (const t of trams) {
         t.close = false;
         t.slot = t.cars.some((c) => {
@@ -461,15 +472,17 @@ export default {
         }) ? 0 : -1;
         if (t.slot === 0) t.close = t.cars.some((c) => c.visible && Math.hypot(c.x - cam.x, c.y - cam.y, c.z - cam.z) < DETAIL);
       }
-      for (const t of trams) if (t.close) t.slot = slots++;
-      for (const m of details) { m.count = slots; m.visible = slots > 0; }
+      for (const f of fleets) f.slots = 0;
+      for (const t of trams) if (t.close) t.slot = fleetOf(t).slots++;
+      for (const f of fleets) for (const m of f.details) { m.count = f.slots; m.visible = f.slots > 0; }
       for (const t of trams) {
-        if (t.slot >= 0 && !t.close) t.slot = slots++;
+        const f = fleetOf(t), { doors } = f;
+        if (t.slot >= 0 && !t.close) t.slot = f.slots++;
         if (t.slot >= 0 && doors.array[t.slot] !== t.door) { doors.array[t.slot] = t.door; doors.needsUpdate = true; }
       }
-      for (const m of meshes) m.count = slots;
+      for (const f of fleets) for (const m of f.meshes) { m.count = f.slots; m.visible = f.slots > 0; }
       for (let j = 0; j < trams.length; j++) for (let i = 0; i < CARS; i++) {
-        const c = trams[j].cars[i], slot = trams[j].slot;
+        const c = trams[j].cars[i], slot = trams[j].slot, { meshes } = fleetOf(trams[j]);
         const sign = i === 0 ? 2 * j : i === CARS - 1 ? 2 * j + 1 : -1;
         if (slot < 0 || !c.visible || c.depth >= TUNNEL_DEPTH) {
           if (slot >= 0) meshes[i].setMatrixAt(slot, hidden);
@@ -486,7 +499,7 @@ export default {
         signs.setMatrixAt(sign, mtx); beams.setMatrixAt(sign, mtx);
       }
       showInside();
-      for (const m of meshes) m.instanceMatrix.needsUpdate = true;
+      for (const f of fleets) if (f.slots) for (const m of f.meshes) m.instanceMatrix.needsUpdate = true;
       signs.instanceMatrix.needsUpdate = true;
       if (beams.visible) beams.instanceMatrix.needsUpdate = true;
     }
@@ -766,7 +779,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         float joint = abs(fract((vAt.z + 4.7) / 1.6 + 0.5) - 0.5) * 1.6;
         diffuseColor.rgb *= 1.0 - 0.45 * side * step(abs(vAt.y - 1.98), 1.2) * (1.0 - smoothstep(0.004, 0.004 + w, joint)) * min(1.0, 0.012 / w);
         // Hinged flaps along the bottom, here and there a hatch with its lock; both gone where they would be finer than a pixel.
-        float up = max(fwidth(vAt.y), 1e-3), low = side * step(0.3, vAt.y) * step(vAt.y, 1.45);
+        float up = max(fwidth(vAt.y), 1e-3), low = side * step(0.3, vAt.y) * step(vAt.y, 1.45) * step(abs(vAt.x), 1.33); // not on doors and adverts
         float flap = abs(fract((vAt.z + 4.7) / 0.8 + 0.5) - 0.5) * 0.8;
         float line = (1.0 - smoothstep(0.004, 0.004 + up, abs(vAt.y - 0.7))) * min(1.0, 0.012 / up);
         line = max(line, step(vAt.y, 0.7) * (1.0 - smoothstep(0.004, 0.004 + w, flap)) * min(1.0, 0.012 / w));
@@ -784,7 +797,11 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         float streak = 0.6 + 0.25 * sin(vAt.z * 5.0 + 2.0 * sin(vAt.z * 1.7)) + 0.12 * sin(vAt.z * 17.0);
         float dirt = (1.0 - smoothstep(0.3, 1.25, vAt.y + 0.25 * streak)) * step(vGlow, 0.001);
         float gloss = step(0.012, max(diffuseColor.r, diffuseColor.b));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.034), 0.5 * dirt);`)
+        // Soot and iron dust on the roof, washed into streaks towards the edges.
+        float across = sin(vAt.z * 9.0 + 1.6 * sin(vAt.z * 2.3)) * 0.5 + 0.3 * sin(vAt.z * 31.0) * clamp(1.5 - w * 12.0, 0.0, 1.0);
+        float soot = smoothstep(3.0, 3.12, vAt.y) * step(vGlow, 0.001) * (0.5 + 0.28 * across * smoothstep(0.2, 1.1, abs(vAt.x)) + 0.2 * sin(vAt.x * 3.1 + sin(vAt.z * 1.3) * 2.0));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.034), 0.5 * max(dirt, soot));
+        dirt = max(dirt, min(1.0, 1.6 * soot));`)
       // Smooth glass, varnished paint that is duller where it is dirty, dull rubber. Glass is never perfectly flat.
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${body ? 'vGlow > 0.005 && vGlow < 0.9 ? 0.05 : mix(0.75, 0.26 + 0.5 * dirt, gloss)' : '0.05'};`)
       .replace('#include <normal_fragment_maps>', !pbr ? '#include <normal_fragment_maps>' : `if (vGlow > 0.005 && vGlow < 0.9)
@@ -829,6 +846,19 @@ function passengerMaterial(THREE, lit, time) {
   return mat;
 }
 
+/**
+ * Signs and lamps sit elsewhere on the older trams. Both sets are in one geometry, still one draw call: vertices with `type`
+ * 1 belong to the new trams, 2 to the old ones, and ONLY_OWN folds away those of the other type.
+ */
+function bothTypes(THREE, trams, forNew, forOld) {
+  const geo = mergeGeometries([forNew, forOld]), type = new Float32Array(geo.attributes.position.count).fill(2);
+  type.fill(1, 0, forNew.attributes.position.count);
+  geo.setAttribute('type', new THREE.BufferAttribute(type, 1));
+  geo.setAttribute('own', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 2 * trams.length }, (_, i) => (trams[i >> 1].old ? 2 : 1)), 1));
+  return geo;
+}
+const ONLY_OWN = 'step(abs(type - own), 0.5)';
+
 /** Line number at both ends of every tram, behind the windscreen and on the sides: one draw call. */
 function signMesh(THREE, trams) {
   const W = 160, H = 64, canvas = document.createElement('canvas');
@@ -841,26 +871,27 @@ function signMesh(THREE, trams) {
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
 
   // The front sign lies flat against the curved windscreen (tram-model.js).
+  const plate = (w, x, y, z) => new THREE.PlaneGeometry(w, w * 0.4).rotateY(Math.sign(x) * Math.PI / 2).translate(x, y, z);
   const front = new THREE.PlaneGeometry(0.85, 0.34, 6, 1).rotateX(-0.393).translate(0, 2.69, 4.306), p = front.attributes.position;
   for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - 0.083 * p.getX(i) ** 2);
-  const geo = mergeGeometries([
-    front,
-    new THREE.PlaneGeometry(0.75, 0.3).rotateY(Math.PI / 2).translate(1.33, 2.85, 2.9),
-    new THREE.PlaneGeometry(0.75, 0.3).rotateY(-Math.PI / 2).translate(-1.33, 2.85, 2.9),
-  ]);
+  // The older trams have it in a box on the roof, and on the side in the first window.
+  const geo = bothTypes(THREE, trams, mergeGeometries([front, plate(0.75, 1.33, 2.85, 2.9), plate(0.75, -1.33, 2.85, 2.9)]),
+    mergeGeometries([new THREE.PlaneGeometry(0.62, 0.248).rotateX(OLD_SIGN.lean).translate(0, OLD_SIGN.y, OLD_SIGN.z), plate(0.5, 1.34, 2.6, 2.85), plate(0.5, -1.34, 2.6, 2.85)]));
   const uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 4, 1 - (1 - uv.getY(i)) * 4 / LINES);
-  const cell = new Float32Array(4 * trams);
-  for (let i = 0; i < 2 * trams; i++) {
+  const cell = new Float32Array(4 * trams.length);
+  for (let i = 0; i < 2 * trams.length; i++) {
     const line = (i >> 1) % LINES;
     cell[2 * i] = (line % 4) / 4; cell[2 * i + 1] = -Math.floor(line / 4) * 4 / LINES;
   }
   geo.setAttribute('cell', new THREE.InstancedBufferAttribute(cell, 2));
   const mat = new THREE.MeshBasicMaterial({ map });
   mat.onBeforeCompile = (sh) => {
-    sh.vertexShader = 'attribute vec2 cell;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv += cell;');
+    sh.vertexShader = 'attribute vec2 cell;\nattribute float type, own;\n' + sh.vertexShader
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv += cell;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed *= ${ONLY_OWN};`);
   };
-  const mesh = new THREE.InstancedMesh(geo, mat, 2 * trams);
+  const mesh = new THREE.InstancedMesh(geo, mat, 2 * trams.length);
   mesh.frustumCulled = false; mesh.name = 'tram-signs';
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   return mesh;
@@ -873,21 +904,21 @@ function beamMesh(THREE, trams, lit) {
     g.setAttribute('power', new THREE.BufferAttribute(new Float32Array(4).fill(power), 1));
     return g;
   };
-  const geo = mergeGeometries([
-    ...[-1, 1].map((s) => quad(1.5, 1.5, 0.9).rotateY(0.38 * s).translate(0.86 * s, 1.16, 4.93)), // along the curve of the nose
-    quad(6, 13, 0.5).rotateX(-Math.PI / 2).translate(0, 0.03, 10.5),
-  ]);
-  const tint = new Float32Array(6 * trams);
-  for (let i = 0; i < trams; i++) tint.set([1, 0.92, 0.72, 0.5, 0.04, 0.02], 6 * i);
+  const ground = () => quad(6, 13, 0.5).rotateX(-Math.PI / 2).translate(0, 0.03, 10.5);
+  const geo = bothTypes(THREE, trams,
+    mergeGeometries([...[-1, 1].map((s) => quad(1.5, 1.5, 0.9).rotateY(0.38 * s).translate(0.86 * s, 1.16, 4.93)), ground()]), // along the curve of the nose
+    mergeGeometries([...[-1, 1].map((s) => quad(1.3, 1.3, 0.9).rotateY(0.3 * s).translate(OLD_LAMPS.x * s, OLD_LAMPS.y, OLD_LAMPS.z)), ground()]));
+  const tint = new Float32Array(6 * trams.length);
+  for (let i = 0; i < trams.length; i++) tint.set([1, 0.92, 0.72, 0.5, 0.04, 0.02], 6 * i);
   geo.setAttribute('tint', new THREE.InstancedBufferAttribute(tint, 3));
   const mesh = new THREE.InstancedMesh(geo, new THREE.ShaderMaterial({
     uniforms: { lit }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
     vertexShader: /* glsl */`
-      attribute float power; attribute vec3 tint; varying vec2 vP; varying vec3 vC;
+      attribute float power, type, own; attribute vec3 tint; varying vec2 vP; varying vec3 vC;
       void main() {
         vP = uv * 2.0 - 1.0;
-        vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+        vec4 mv = modelViewMatrix * instanceMatrix * vec4(position * ${ONLY_OWN}, 1.0);
         vC = tint * power * (position.y < 0.1 ? tint.r : 1.0) * (1.0 - smoothstep(500.0, 1200.0, -mv.z));
         gl_Position = projectionMatrix * mv;
       }`,
@@ -897,7 +928,7 @@ function beamMesh(THREE, trams, lit) {
         float f = max(0.0, 1.0 - length(vP));
         gl_FragColor = vec4(vC, f * f * lit);
       }`,
-  }), 2 * trams);
+  }), 2 * trams.length);
   mesh.frustumCulled = false; mesh.name = 'tram-beams'; mesh.visible = false;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   return mesh;

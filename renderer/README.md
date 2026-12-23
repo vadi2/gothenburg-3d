@@ -18,14 +18,15 @@ a real card. What a real card manages is not known yet: nobody has measured it.
 ## Try it
 
 **In the browser:** <https://vadi2.github.io/gothenburg-3d/film/>. It needs WebGPU: Chrome or Edge. Chrome on Linux may need the
-switch `chrome://flags/#enable-unsafe-webgpu`. It downloads about 50 MB.
+switch `chrome://flags/#enable-unsafe-webgpu`. There are two places to
+choose from: Avenyn on a wet evening in December (about 70 MB) and the harbour in low sun (about 50 MB).
 
 **On Linux**, with a Vulkan driver, nothing to install:
 
 ```sh
 curl -LO https://github.com/vadi2/gothenburg-3d/releases/download/renderer-latest/gothenburg-film-linux.tar.gz
 tar xzf gothenburg-film-linux.tar.gz
-gothenburg-film/start.sh            # --full: whole screen, --fly: start with the flight
+gothenburg-film/start.sh            # Avenyn; `start.sh harbour` for the harbour. --full: whole screen, --fly: start with the flight
 gothenburg-film/start.sh --bench    # how fast is this computer? 240 frames of 1920 x 804, then one line of figures
 ```
 
@@ -33,7 +34,7 @@ gothenburg-film/start.sh --bench    # how fast is this computer? 240 frames of 1
 |---|---|
 | drag, wheel | look around, focal length |
 | W A S D, Q E, Shift | move, down and up, faster |
-| 1 2 3 | places |
+| 1 2 3 … | viewpoints |
 | F | the flight |
 | Space | holds everything still and lets the picture develop: after some seconds it is as good as a still |
 | click, X | focus on this, focus by itself again |
@@ -59,7 +60,7 @@ node renderer/tools/export.mjs --x -260 --z -330 --out renderer/scenes/harbour
 
 cmake -S renderer -B renderer/build -G Ninja -DCMAKE_CXX_COMPILER=clang++ && ninja -C renderer/build
 cd renderer
-build/gbg-compile scenes/harbour scenes/harbour.gscn --detail 110 --mid 400
+build/gbg-compile scenes/harbour scenes/harbour.gscn --detail 90 --mid 400 --focus -70,-650,-220,-480
 build/gbg-render --scene scenes/harbour.gscn --shots shots/harbour.txt --only bridge --size 1920x804 --spp 40 --out .
 ```
 
@@ -73,10 +74,8 @@ build/gbg-render --scene scenes/harbour.gscn --shots shots/harbour.txt --only br
 renderer/tools/fetch-people.sh /tmp/rocketbox                               # characters and clips (MIT), about 1.3 GB
 node renderer/tools/export.mjs --x 640 --z 950 --radius 800 --out renderer/scenes/avenyn
 cd renderer
-python3 tools/place.py 640,953 .61,.79 < shots/avenyn-street.txt > shots/avenyn-extras.txt     # who and what stands where
-build/gbg-compile scenes/avenyn scenes/avenyn.gscn --season winter --detail 45 --mid 150 --reach 900 \
-  --focus 745,1090,690,1022,630,945 --people assets/people --extras shots/avenyn-extras.txt
-build/gbg-render --scene scenes/avenyn.gscn --shots shots/avenyn.txt --only avenyn --size 1920x804 --spp 36 --out .
+sh tools/places.sh build                                                    # both places, for Linux and for the browser
+build/gbg-render --scene scenes/avenyn.gscn --shots scenes/avenyn-shots.txt --only avenyn --size 1920x804 --spp 36 --out .
 ```
 
 ### A film

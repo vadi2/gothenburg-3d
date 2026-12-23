@@ -4,10 +4,11 @@
 //
 //   ctx.onUpdate(() => { if (!done) done = ctx.spare(() => steps.next().done); });
 const LEAST = 8, MOST = 100; // ms per frame
-const SHARE = 0.35;          // of a frame, on machines whose frames are slow anyway: they must not wait forever
+const SHARE = 0.5;           // of what the rest of a frame takes, on machines whose frames are slow anyway: they must not wait forever
 
 export function createSpareTime() {
-  let left = 0, asked = 0, expected = 1, start = -Infinity, gap = 0;
+  let left = 0, asked = 0, expected = 1, start = Infinity, spent = 0;
+  const rest = [0, 0, 0]; // ms the last frames took without the work done here, or that work would earn itself more time
 
   /** What the feature that asks now may use: its part of what is left, so what others leave over is passed on. */
   function part(weight = 1) {
@@ -17,11 +18,13 @@ export function createSpareTime() {
   return {
     /** Once per frame, before anyone asks. */
     frame() {
-      const now = performance.now(), before = gap;
-      gap = now - start;
+      const now = performance.now();
+      rest.shift();
+      rest.push(Math.max(0, now - start - spent));
       start = now;
-      // The shorter of two frames: one hiccup is no reason for a second.
-      left = Math.min(MOST, Math.max(LEAST, Math.min(gap, before) * SHARE));
+      spent = 0;
+      // The shortest of three: a hiccup, or the slow frames in which the city starts, are no reason for another.
+      left = Math.min(MOST, Math.max(LEAST, Math.min(...rest) * SHARE));
       expected = asked;
       asked = 0;
     },
@@ -32,6 +35,7 @@ export function createSpareTime() {
       let finished = false, used = 0;
       while (!finished && used < until) { finished = step(); used = performance.now() - t; }
       left -= used;
+      spent += used;
       return finished;
     },
   };
