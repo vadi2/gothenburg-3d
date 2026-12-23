@@ -79,14 +79,15 @@ function plan({ segments, shore, ground }) {
   for (const d of decks) finishDeck(d);
   const fixed = new Map(); // heights at the vertices of bridges over water
   for (const { pts, lift } of decks) for (const p of pts) if (p.keep) fixed.set(Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10), p.y - lift - p.kerb);
-  const land = findRaised({ segments, boxes, ground, owned, bridges: decks, fixed, viaducts });
+  const comeDown = (pts) => { for (const end of [pts[0], pts[pts.length - 1]]) if (end.y - end.base > 0.3) carryOn(decks, end); };
+  const land = findRaised({ segments, boxes, ground, owned, bridges: decks, fixed, viaducts, carryOn: comeDown });
   for (const { s, pts } of land.decks) {
     const d = deckOf(s, 0, CANAL, false, true);
     d.pts = pts.map((p) => ({ x: p.x, z: p.z, wet: false, h: p.y - p.base, low: 0, base: p.base, keep: true }));
     finishDeck(d);
     decks.push(d); owned.add(s);
   }
-  for (const d of decks) if (d.land && d.rail) for (const end of [d.pts[0], d.pts[d.pts.length - 1]]) if (end.y - end.base > 0.3) carryOn(decks, end);
+  for (const d of decks) if (d.land && d.rail) comeDown(d.pts);
 
   const { grid, deckAt } = indexDecks(decks);
   // Tracks in a raised street lie on top of whichever deck is the highest there.
