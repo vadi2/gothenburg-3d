@@ -9,14 +9,14 @@ import { HAIR, TOP, LEGS_IN, F_PACK, F_HAT } from './people-body.js';
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng } from '../core/geo.js';
 
-const WHITE = '#e4e5e0', BLUE = '#275a92', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
+const WHITE = '#e6dfcd', BLUE = '#3a90b8', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
 const INSIDE = '#d8cfb4', WINDSCREEN = '#1b242d', LAMP = '#fffbe6', TAIL = '#d42a20', YELLOW = '#e3b32c', AMBER = '#c8691a';
-const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#38577d', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', BUTTON = '#a3211b', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#8b9196', WEB = '#3a3230', SPRING = '#4c5054';
+const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#38577d', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', FOLD = '#6a6d6c', FOLD2 = '#4a4d4d', BUTTON = '#a3211b', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#8b9196', WEB = '#3a3230', SPRING = '#4c5054';
 const FLOOR_Y = 0.75, CEILING_Y = 2.72, SILL_Y = 1.5, HEAD_Y = 2.455;
 const CAB_DOORS = [-2.6, 1.4], MID_DOORS = [-2.4, 2.4];
 const CAB_Z = 3.5; // the driver's cab begins here
 const NOSE_CURVE = 0.3, ROUND = 8; // how far the corners of the nose lie back (m), and the strips that make the curve
-const NOSE_LEAN = 0.22; // how far the lamps tip down with the front they sit in
+const NOSE_LEAN = -0.2, LAMP_Y = 1.16, LAMP_Z = 4.984; // the lamps tip up with the front they sit in
 const SEAT_UP = 0.44, SEAT_X = [0.99, 0.52], ROW = 0.82;
 
 /** All geometry, as { body, detail, glass, interior: [front, middle, rear], spots: [[{x, z, yaw, stand}]], floor }. */
@@ -73,7 +73,7 @@ export function tramModel(THREE) {
       }
     }
     for (const z of [z0, z1]) for (const side of [-1, 1]) out.push(box(0.07, HEAD_Y - SILL_Y, 0.12, side * 1.292, 1.98, z, RUBBER));
-    for (const d of doors) for (const o of [-0.78, 0.78]) out.push(box(0.12, 2.36, 0.095, doorSide * 1.266, 1.6, d + Math.sign(o) * 0.7675, WHITE)); // door frames, floor to roof
+    for (const d of doors) for (const o of [-0.78, 0.78]) out.push(box(0.12, 2.36, 0.095, doorSide * 1.266, 1.6, d + Math.sign(o) * 0.7675, PANEL)); // door frames, floor to roof
     return out;
   };
   /** Side windows and door panes; `far` makes the opaque ones that belong to the body. */
@@ -84,7 +84,7 @@ export function tramModel(THREE) {
   };
   const shell = (z0, z1, doors, doorSide) => {
     const out = [
-      ...walls(z0, z1, FLOOR_Y - 0.02, 1.32, doors, doorSide, BLUE, 1.293), ...walls(z0, z1, 1.3, SILL_Y, doors, doorSide, WHITE, 1.27),
+      ...walls(z0, z1, FLOOR_Y - 0.02, SILL_Y, doors, doorSide, BLUE, 1.293),
       ...walls(z0, z1, HEAD_Y, CEILING_Y + 0.02, doors, doorSide, WHITE, 1.273), ...posts(z0, z1, doors, doorSide),
       ...fine([SILL_Y + 0.015, HEAD_Y - 0.02].flatMap((y) => walls(z0, z1, y - 0.03, y + 0.03, doors, doorSide, RUBBER, 1.294))), // window seals
     ];
@@ -93,15 +93,15 @@ export function tramModel(THREE) {
       out.push(box(0.05, 0.3, 1.5, doorSide * 1.31, 0.6, z, GREY), box(0.07, 0.03, 1.5, doorSide * 1.31, FLOOR_Y, z, YELLOW)); // step
       for (const o of [-1, 1]) { // door leaves: frames around the panes
         const c = z + o * 0.375, s = o * 0.66, x = doorSide * 1.345;
-        out.push(box(0.035, 2.35, 0.1, x, 1.6, c - 0.325, WHITE, s), box(0.035, 2.35, 0.1, x, 1.6, c + 0.325, WHITE, s));
-        out.push(box(0.035, 0.24, 0.55, x, 0.545, c, WHITE, s), box(0.035, 0.2, 0.55, x, 2.68, c, WHITE, s));
+        out.push(box(0.035, 2.35, 0.1, x, 1.6, c - 0.325, PANEL, s), box(0.035, 2.35, 0.1, x, 1.6, c + 0.325, PANEL, s));
+        out.push(box(0.035, 0.24, 0.55, x, 0.545, c, PANEL, s), box(0.035, 0.2, 0.55, x, 2.68, c, PANEL, s));
         out.push(...fine([box(0.05, 2.35, 0.028, x, 1.6, z + o * 0.014, RUBBER, s)])); // rubber edge where the leaves meet
       }
     }
     return out;
   };
-  /** Lower edge of a body side from z0 to z1, cut out above the bogie at z. */
-  const sill = (z0, z1, y, z) => [[z0, y], [z - 1.12, y], [z - 0.98, 0.7], [z + 0.98, 0.7], [z + 1.12, y], [z1, y]];
+  /** Lower edge of a body side from z0 to z1: skirts hide all but the feet of the wheels of the bogie at z. */
+  const sill = (z0, z1, y, z) => [[z0, y], [z - 1.12, y], [z - 1.04, y + 0.13], [z + 1.04, y + 0.13], [z + 1.12, y], [z1, y]];
   const bogie = (z) => [
     box(1.2, 0.3, 1.9, 0, 0.45, z, DARK), box(0.08, 0.16, 1.7, 0.95, 0.42, z, DARK), box(0.08, 0.16, 1.7, -0.95, 0.42, z, DARK),
     ...[-0.58, 0.58].flatMap((o) => [-0.76, 0.76].map((x) => // plain discs from afar, inside the round wheels of the near trams
@@ -151,35 +151,38 @@ export function tramModel(THREE) {
   const nose = (lamp) => [
     slab([[CAB_Z, 0.3], [4.8, 0.3], [4.9, FLOOR_Y], [CAB_Z, FLOOR_Y]], 2.64, BLUE, ROUND), ...roof(CAB_Z, 4.1, 1),
     slab([[4.3, FLOOR_Y], [4.9, FLOOR_Y], [4.955, 0.93], [4.98, 1.07], [4.968, 1.18], [4.93, 1.26], [4.87, 1.32], [4.3, 1.32]], 2.64, BLUE, ROUND),
-    slab([[4.3, 1.32], [4.87, 1.32], [4.75, 1.45], [4.3, 1.45]], 2.6, WHITE, ROUND),
+    slab([[4.3, 1.32], [4.87, 1.32], [4.81, 1.45], [4.3, 1.45]], 2.34, PANEL, ROUND),
     // Cab sides, from the first door pillar to the windscreen.
     ...[-1, 1].flatMap((s) => [
       slab([[3.5, 1.32], [4.87, 1.32], [4.75, 1.45], [4.2, 2.76], [3.5, 2.76]], 0.15, WHITE).translate(s * 1.225, 0, 0),
       slab([[3.5, FLOOR_Y], [4.4, FLOOR_Y], [4.4, 1.32], [3.5, 1.32]], 0.15, BLUE).translate(s * 1.245, 0, 0),
+      slab([[3.5, 1.32], [4.872, 1.32], [4.753, 1.45], [4.733, SILL_Y], [3.5, SILL_Y]], 0.15, BLUE).translate(s * 1.2455, 0, 0),
+      slab([[3.24, 1.3], [4.7, 1.3], [4.68, 1.46], [4.13, 2.74], [3.24, 2.74]], 0.02, DARK).translate(s * 1.135, 0, 0), // lining, seen through the windscreen
+      slab([[3.5, SILL_Y], [4.58, SILL_Y], [4.22, HEAD_Y], [3.5, HEAD_Y]], 0.15, PANEL).translate(s * 1.232, 0, 0), // side window of the cab
     ]),
     screen(WINDSCREEN),
-    // Front: on each side a dark glossy panel that follows the nose, with a light strip along its top, a projector lamp and an
-    // indicator; coupler cover, bumper, wiper and mirrors.
+    slab([[4.3, 2.5], [4.364, 2.5], [4.198, 2.9], [4.13, 2.9]], 2.28, PANEL, ROUND), // dark band behind the line number
+    ...fine([disc(0.1, 0.05, 0, 2.86, 4.13, STEEL), lens(0.08, 0, 2.86, 4.155, lamp)]), // the round lamp under the roof
+    // Front: a black mask below the windscreen, with a light strip along its lower edge, and a projector lamp and an indicator
+    // on each side; wiper.
+    slab([[4.85, 1.0], [4.985, 1.0], [4.996, 1.07], [4.984, 1.185], [4.946, 1.268], [4.88, 1.335], [4.822, 1.455], [4.76, 1.455], [4.8, 1.3]], 2.4, PANEL, ROUND),
     ...[-1, 1].flatMap((s) => [
-      slab([[4.85, 0.82], [4.936, 0.82], [4.97, 0.93], [4.994, 1.065], [4.85, 1.085]], 0.72, PANEL, 5).translate(s * 0.9, 0, 0),
-      slab([[4.9, 1.032], [4.996, 1.032], [5.0, 1.054], [4.9, 1.054]], 0.66, lamp, 5).translate(s * 0.9, 0, 0),
-      lens(0.062, 0, 0, 0.012, lamp).rotateX(NOSE_LEAN).translate(s * 0.98, 0.925, 4.976),
+      slab([[4.9, 1.018], [4.996, 1.018], [5.0, 1.038], [4.9, 1.038]], 0.62, lamp, 5).translate(s * 0.88, 0, 0),
+      lens(0.062, 0, 0, 0.012, lamp).rotateX(NOSE_LEAN).translate(s * 0.98, LAMP_Y, LAMP_Z),
       ...fine([
         disc(0.084, 0.02, 0, 0, 0, STEEL), disc(0.074, 0.022, 0, 0, 0, RUBBER),
-      ].map((g) => g.rotateX(NOSE_LEAN).translate(s * 0.98, 0.925, 4.976))),
-      ...fine([disc(0.058, 0.02, 0, 0, 0, STEEL), lens(0.05, 0, 0, 0.01, AMBER)].map((g) => g.rotateX(NOSE_LEAN).translate(s * 0.74, 0.925, 4.976))),
+      ].map((g) => g.rotateX(NOSE_LEAN).translate(s * 0.98, LAMP_Y, LAMP_Z))),
+      ...fine([disc(0.058, 0.02, 0, 0, 0, STEEL), lens(0.05, 0, 0, 0.01, AMBER)].map((g) => g.rotateX(NOSE_LEAN).translate(s * 0.74, LAMP_Y, LAMP_Z))),
     ]),
-    slab([[4.6, 0.34], [4.9, 0.34], [4.96, 0.38], [4.97, 0.5], [4.91, 0.54], [4.6, 0.54]], 2.68, RUBBER, ROUND),
-    slab([[4.8, 0.56], [4.9, 0.56], [4.935, 0.8], [4.8, 0.8]], 0.74, RUBBER, 4),
+    ...fine([slab([[4.8, 0.6], [4.876, 0.6], [4.879, 0.612], [4.8, 0.612]], 2.5, DARK, ROUND)]), // joint of the flap over the coupler
     ...(lamp === LAMP ? fine([
       paint(new THREE.BoxGeometry(0.02, 0.85, 0.02).rotateZ(0.5).rotateX(-0.39).translate(0.1, 1.86, 4.68), RUBBER), box(0.06, 0.06, 0.06, 0.32, 1.48, 4.82, RUBBER),
-      ...[-1, 1].flatMap((s) => [box(0.24, 0.03, 0.03, s * 1.38, 2.5, 4.36, RUBBER), box(0.14, 0.34, 0.07, s * 1.5, 2.32, 4.36, RUBBER)]),
     ]) : []),
   ].map(taper);
-  const bellows = (z) => Array.from({ length: 11 }, (_, i) => box(i % 2 ? 2.34 : 2.46, i % 2 ? 2.68 : i % 10 ? 2.8 : 2.58, 0.05, 0, 1.76, z - 0.25 + i * 0.05, i % 2 ? RUBBER : DARK));
+  const bellows = (z) => Array.from({ length: 11 }, (_, i) => box(i % 2 ? 2.34 : 2.46, i % 2 ? 2.68 : i % 10 ? 2.8 : 2.58, 0.05, 0, 1.76, z - 0.25 + i * 0.05, i % 2 ? FOLD2 : FOLD));
   /** Closes the body side between the last window and the joint at z. */
   const corner = (z) => [-1, 1].flatMap((s) => [
-    box(0.09, 0.59, 0.11, s * 1.278, 1.025, z, BLUE), box(0.09, 1.44, 0.11, s * 1.255, 2.04, z, WHITE),
+    box(0.09, SILL_Y - 0.73, 0.11, s * 1.278, (SILL_Y + 0.73) / 2, z, BLUE), box(0.09, HEAD_Y - SILL_Y, 0.11, s * 1.255, (HEAD_Y + SILL_Y) / 2, z, PANEL), box(0.09, 2.76 - HEAD_Y, 0.11, s * 1.255, (2.76 + HEAD_Y) / 2, z, WHITE),
   ]);
   const middle = [
     slab([...sill(-4.8, 4.8, 0.3, 0), [4.8, FLOOR_Y], [-4.8, FLOOR_Y]], 2.64, BLUE),
