@@ -83,7 +83,20 @@ export function buildAtlas(THREE, renderer) {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.premultiplyAlpha = true; // only the window displays have see-through parts
   texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-  return { texture, fronts, signs, icons, boards, stripes, white: [wm[0], wm[1], wm[0], wm[1]] };
+  /** The window layer of every room again, half as big and without people, for closed shops. Made on the first evening. */
+  const vacant = () => {
+    const e = document.createElement('canvas'); e.width = W / 2; e.height = FRONT_H / 4 * 6;
+    const eg = e.getContext('2d');
+    FRONTS.forEach((name, i) => {
+      for (const l of layers) l.clearRect(0, 0, FRONT_W, FRONT_H);
+      drawRoom(...layers, name, rng(100 + i), false);
+      eg.drawImage(layers[1].canvas, 0, 24, FRONT_W, 192, (i % 4) * FRONT_W / 2, Math.floor(i / 4) * FRONT_H / 4, FRONT_W / 2, FRONT_H / 4);
+    });
+    const v = new THREE.CanvasTexture(e);
+    v.colorSpace = THREE.SRGBColorSpace; v.premultiplyAlpha = true; v.anisotropy = texture.anisotropy;
+    return v;
+  };
+  return { texture, vacant, fronts, signs, icons, boards, stripes, white: [wm[0], wm[1], wm[0], wm[1]] };
 }
 
 const TAU = Math.PI * 2;
@@ -125,7 +138,7 @@ const ICONS = {
  * One shop interior, 512x256 px for the full width of the shop from pavement to fascia; rows 24-216 are used. The shader in
  * shops.js hangs `wall` at the back of the room and stands `mid` just behind the glass, so they shift as you ride past.
  */
-function drawRoom(wall, mid, kind, rand) {
+function drawRoom(wall, mid, kind, rand, people = true) {
   const W = 512, H = 256, R = (a, b) => a + rand() * (b - a), pick = (a) => a[Math.floor(rand() * a.length)];
   const SILL = 208; // where the window display stands
   const cool = ['screens', 'pharmacy', 'office', 'gallery', 'gym', 'waiting'].includes(kind);
@@ -144,6 +157,7 @@ function drawRoom(wall, mid, kind, rand) {
   // A guest or shopkeeper from the hips up: shoulders, arms, neck, face and hair.
   const person = (x, y, s, col) => {
     const skin = pick(['#e8b995', '#d9a07a', '#f0c8a8', '#8d5a3c', '#c98d66']), hair = pick(['#2a1c14', '#5a3a22', '#b98a4a', '#8a8580', '#1a1716']), long = rand() < 0.4, turn = R(-2.5, 2.5) * s;
+    if (!people) return; // after the dice are rolled, so the rest of the room stays the same
     if (long) { c.fillStyle = hair; c.beginPath(); c.ellipse(x, y - 50 * s, 10.5 * s, 15 * s, 0, 0, TAU); c.fill(); }
     c.fillStyle = skin; c.fillRect(x - 3.5 * s, y - 48 * s, 7 * s, 10 * s);
     c.fillStyle = col; c.beginPath(); c.moveTo(x - 5 * s, y - 41 * s); c.quadraticCurveTo(x - 17 * s, y - 39 * s, x - 18 * s, y - 28 * s); c.lineTo(x - 19 * s, y - 4 * s); c.lineTo(x - 13 * s, y + 8 * s);

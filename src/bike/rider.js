@@ -6,6 +6,7 @@ import { createLights } from './lights.js';
 import { ARM, CRANK, FRONT, GRIP, HEADLAMP, REAR, TAILLAMP, crankset, frame, pedal, steering, wheel } from './city-bike.js';
 import { BONES, CHEST, FORE, HIP, NECK, PELVIS, SHIN, SHOULDER, THIGH, UPPER, WAIST, WRIST, body, hand, head, lids, limbBone, tail } from './rider-body.js';
 import { bikeMaterials, weather } from './materials.js';
+import { simplifyShadows } from '../core/shadow-shape.js';
 
 const RAKE = Math.atan2(0.19, 0.58);                  // backwards tilt of the steering axis
 const METRES_PER_TURN = 6;                            // of the cranks: 85 rpm at full speed
@@ -190,6 +191,7 @@ export function buildRider(ctx) {
     }
   }
 
+  simplifyShadows(g, 0.015); // a shadow map pixel around the rider is 3 to 5 cm wide
   g.userData.wheels = [rear, front];
   g.userData.pose = pose;
   pose(1, { speed: 0, steer: 0 }, 0);
