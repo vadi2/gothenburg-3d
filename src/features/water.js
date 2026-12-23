@@ -168,7 +168,7 @@ function waterMaterial(ctx, color, lamps) {
       // Distant waves are averaged away by the mipmaps: a wider highlight stands in for them.
       .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
         material.specularShininess = mix(260.0, 60.0, smoothstep(20.0, 400.0, far));
-        material.specularStrength = 0.55 * (1.0 - 0.8 * uRain) * (1.0 - 0.88 * uNight); // the moon glints softly`)
+        material.specularStrength = 0.55 * (1.0 - uRain) * (1.0 - 0.88 * uNight); // no sun under rain clouds; the moon glints softly`)
       // The sky's colours are display-referred, like the fog, so they are mixed in after tone mapping.
       .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
         vec3 eye = toEye / far;
@@ -199,7 +199,9 @@ ${mirror ? `
             sum += uLamps[i].w * exp(-sharp * (1.0 - dot(h, wn))) / (1.0 + d2 / 2500.0);
           }
           gl_FragColor.rgb += vec3(1.0, 0.66, 0.34) * (sum * uNight * (0.4 + fres));
-        }`);
+        }
+        // Grass grows where the ground looks green from straight above (terrain-grass.js), and the river's clay is greenish.
+        if (isOrthographic) gl_FragColor.rgb = vec3(0.05, 0.05, 0.1);`);
   };
   mat.customProgramCacheKey = () => mirror ? 'water-mirror' : 'water';
   return mat;
