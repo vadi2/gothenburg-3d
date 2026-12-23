@@ -107,7 +107,7 @@ export default {
         held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
         roll: random() * 6, blink: 0, steer: 0, looks: random(), grow: anywhere ? 1 : 0,
         bikeWait: 0, squeeze: 0, dodge: 0,               // dodge: metres to the right of the normal path
-        push: 0, courtesy: 0, since: 0, onFoot: Infinity, creep: 0, waits: null, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
+        push: 0, courtesy: 0, since: 0, room: Infinity, onFoot: Infinity, creep: 0, waits: null, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
       };
       insertVehicle(lane, v);
       vehicles.push(v);
@@ -233,7 +233,7 @@ export default {
       }
 
       // How far we get before we have to stop.
-      let room = lead.speed > 3 && lead.who.braking < 0.5 ? Infinity : lead.gap + lead.speed ** 2 / (2 * BRAKE);
+      let room = lead.speed > 3 && lead.who.braking < 0.5 ? lead.gap + lead.who.room : lead.gap + lead.speed ** 2 / (2 * BRAKE);
       // Junction: stop at the line unless it is ours.
       const line = toEnd - (lane.stopBack ??= stopLine(lane, net.laneGrid)) - v.type.length / 2;
       if (next && line < (v.speed * v.speed) / (2 * 2.2) + 8) {
@@ -245,7 +245,11 @@ export default {
         if (!mayEnter(v, line) && line > -v.type.length / 2 - 2) { a = Math.min(a, follow(v, line + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, line)); }
       }
 
-      if (line > 0 && lane.to.crossing?.signal && !lane.internal && !isGreen(lane, lampTime)) room = Math.min(room, line);
+      const red = (l) => l.to.crossing?.signal && !l.internal && !isGreen(l, lampTime);
+      if (line > 0 && red(lane)) room = Math.min(room, line);
+      // A junction just beyond the end of this lane: a zebra may lie in between, so be sure to get through.
+      else if (next && next.length < 25 && !next.internal && !lane.to.crossing && next.to.crossing && (red(next)
+        || (next.to.crossing.signal && !isGreen(next, lampTime + 2.5)) || [...next.to.crossing.holders.values()].some((h) => h.from !== next))) room = Math.min(room, toEnd + next.length - (next.stopBack ??= stopLine(next, net.laneGrid)) - v.type.length / 2);
 
       // People: never drive into anyone.
       if (crowd.length && v.amongPeople) {
@@ -300,6 +304,7 @@ export default {
         const free = trackAhead(v, Math.min(45, (v.speed * v.speed) / (2 * 2.2) + 18));
         if (free < Infinity) { a = Math.min(a, follow(v, free, 0, desired)); room = Math.min(room, Math.max(0, free - MIN_GAP)); }
       }
+      v.room = room;                               // for whoever follows us; keepClear may shorten it
       a = Math.min(a, keepClear(v, desired, room, dt));
 
       if (v.push > 0) v.push -= dt;                // waiting for each other: one of them goes
@@ -545,6 +550,7 @@ export default {
         }
         if (hold) stop = start;
       }
+      v.room = Math.min(room, stop);
       if (stop > reach) return Infinity;
       if (waiting) {
         if (v.speed < 0.5) v.courtesy += dt * (waiting === 1 ? 1 : 0.3);
