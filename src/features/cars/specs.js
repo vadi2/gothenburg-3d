@@ -6,6 +6,7 @@ import { cab } from './cab.js';
 import { classics, PAINT } from './classics.js';
 import { designed } from './designed.js';
 import { lorry } from './lorry.js';
+import { tourer } from './tourer.js';
 
 const PLATE_Y = 0.46;
 
@@ -223,7 +224,7 @@ const e740 = {
 const TODAY = [['#e9eaea', 5], ['#17191b', 5], ['#5d6268', 4], ['#a4a8ab', 3], ['#27405e', 2], ['#3f4a47', 1], ['#c9c1b2', 1], ['#6b1d22', 1]];
 const EIGHTIES = [['#d9d4c4', 3], ['#8f1f1d', 3], ['#23395c', 3], ['#e4e4e0', 3], ['#8d9296', 2], ['#234236', 2], ['#17191b', 1], ['#c08a2e', 1], ['#9a8a6a', 1]];
 
-export const CARS = { v60, v90, v70, xc60, xc90, s240, e240, e740, ...classics(s240), ...designed({ xc60, v60, modern }), lorry };
+export const CARS = { v60, v90, v70, xc60, xc90, s240, e240, e740, ...classics(s240), ...designed({ xc60, v60, modern }), lorry, tourer };
 // What is pressed into their sides. The estate of 2007 has the broadest shoulders, the electric ones are smooth.
 for (const [name, how] of Object.entries({ v60: {}, v90: {}, xc60: {}, xc90: {}, xc40: { shoulder: 0.028, door: 0.036, rise: 0.09 }, v70: { shoulder: 0.045, line: 0.13, under: 0.016, door: 0.016 },
   v40: { rise: 0.12 }, ex30: { door: 0.022 }, liftback: { shoulder: 0.03, door: 0.034 }, suv: { shoulder: 0.026 }, coupe: { shoulder: 0.026 } })) CARS[name].press = pressed(CARS[name], how);
@@ -232,4 +233,4 @@ const ELECTRIC = [['#e6e7e5', 5], ['#15171a', 5], ['#8c9093', 4], ['#4b5054', 3]
 export const PAINTS = { v60: TODAY, xc40: TODAY, v40: TODAY, liftback: ELECTRIC, suv: ELECTRIC, coupe: ELECTRIC,
   ex30: [['#e9eaea', 4], ['#17191b', 3], ['#a9b7bd', 3], ['#5d6268', 2], ['#c9c1b2', 2], ['#c9b23a', 1]],
   v90: TODAY, v70: TODAY, xc60: TODAY, xc90: TODAY, s240: EIGHTIES, e240: EIGHTIES, e740: EIGHTIES, ...PAINT,
-  lorry: [['#e4e6e6', 5], ['#8e1b1f', 2], ['#1f3f6e', 2], ['#2c3034', 2], ['#2d5a45', 1], ['#c9a227', 1]] };
+  lorry: [['#e4e6e6', 5], ['#8e1b1f', 2], ['#1f3f6e', 2], ['#2c3034', 2], ['#2d5a45', 1], ['#c9a227', 1]], tourer: [['#16213f', 1]] };
