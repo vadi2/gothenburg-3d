@@ -257,11 +257,12 @@ async function setup() {
   const round = (x) => Math.round(x * 10) / 10;
   window.__dockTest = {
     check(id) {
-      const { pos, c } = rack(id), fails = [];
+      const { c } = rack(id), fails = [];
       const movedM = Math.hypot(c.x - raw[2 * id] / 10, c.z + raw[2 * id + 1] / 10);
       if (!(movedM <= 50)) fails.push(`placed: ${round(movedM)} m from its data point`);
       const vps = viewpoints(c);
       aim(c, vps[0] ?? [c.x, c.z]); settle();
+      const { pos } = rack(id); // the station has come down to the ground that is drawn, its docks with it
       const [gap, surface, step, hollow] = footGap(pos);
       if (hollow) fails.push('ground: the slab hangs in the air');
       if (Math.abs(gap) > 0.05) fails.push(`ground: dock ${gap > 0 ? 'floats' : 'buried'} ${Math.round(Math.abs(gap) * 100)} cm (${surface})`);
