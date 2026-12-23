@@ -19,8 +19,10 @@ Seen [jarntorget-trams, storan]. A paint colour around `#2f86b5` should land in 
 
 **Tracks.** Järntorget: rails lie in worn concrete slabs, asphalt and old reddish paving with patches, **not one even bed of setts**.
 Avenyn: asphalt. Stigberget: **asphalt from kerb
-to kerb with the rails cut into it**, a double white line between the tracks and cars driving on them [stigberget]. In the game all these
+to kerb with the rails cut into it**, a double white line between the tracks and cars driving on them [stigberget]. Before #438 in the game all these
 streets have a bed of setts (also Karl Johansgatan, -2895,1558). Three photographed streets, no sett bed in any. Rail heads shine, grooves are black, and the surface beside them is darker with rust-brown dust.
+
+Where Vasagatan crosses Avenyn [avenyn-vasagatan] the tracks do lie in **pinkish-grey stone** `#b7aca8` in straight rows, for the length of the crossing only; asphalt starts again after it.
 
 **Platforms.** Cream edge stones, white ribbed strip, glass shelter, railing on the street side, blue stop signs, many waiting people.
 **Wires.** Dense at Järntorget: a web of crossing spans with small ring-shaped junctions, against the sky from every direction.
