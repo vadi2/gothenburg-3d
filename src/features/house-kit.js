@@ -24,14 +24,23 @@ export default {
   async init(ctx) {
     const { THREE, camera } = ctx, tests = [EXAMPLE], dist = NEAR[ctx.quality] ?? NEAR.standard;
     ctx.houseKit = { dress: (test) => tests.push(test) };
+    const trial = new URLSearchParams(location.search).get('kit'), inHaga = (x, z) => x > -740 && x < -330 && z > 940 && z < 1040;
+    if (trial) tests.push((w) => inHaga(w.x0, w.z0) && inHaga(w.x1, w.z1));
     const material = ctx.materials.cover(new THREE.MeshLambertMaterial(), 'plaster-smooth', { relief: 0.6 }); // brushed and weathered paint
     const group = new THREE.Group();
     group.name = 'house-kit';
 
-    ctx.later('house-kit', async ({ model, add, pause }) => {
+    ctx.later('house-kit', async ({ model, texture, add, pause }) => {
       const [gltf] = await Promise.all([model('models/house-kit.glb'), ctx.buildings?.ready]);
       if (!ctx.buildings) return;
       gltf.scene.updateMatrixWorld(true);
+      let worn = null;
+      if (trial === 'worn') {
+        worn = (await model('trial/kit.glb')).scene; worn.updateMatrixWorld(true);
+        const [map, normalMap] = await Promise.all([texture('trial/kit-colour.webp', {}), texture('trial/kit-normal.webp', {})]);
+        for (const t of [map, normalMap]) { t.flipY = false; }
+        ctx.__worn = new THREE.MeshLambertMaterial({ map, normalMap });
+      }
       const walls = [];
       let until = performance.now() + 5; // ms of work at a stretch. Most tiles take next to none, and a pause may last half a second
       for (const tile of ctx.buildings.group.children) {
@@ -42,8 +51,9 @@ export default {
       const sets = [0, 1].map((level) => Object.fromEntries(PARTS.map((name) => {
         let from = null;
         gltf.scene.getObjectByName(`lod${level}`).traverse((o) => { if (o.isMesh && o.material.name === name) from = o; });
+        if (worn && !level) from = worn.getObjectByName(name);
         const geometry = plain(THREE, from), most = spots.reduce((n, s) => n + s.filter((p) => p.name === name).length, 0);
-        const mesh = new THREE.InstancedMesh(geometry, material, Math.max(1, most));
+        const mesh = new THREE.InstancedMesh(geometry, worn && !level ? ctx.__worn : material, Math.max(1, most));
         mesh.name = `${name}-${level}`; mesh.count = 0; mesh.frustumCulled = false;
         mesh.castShadow = mesh.receiveShadow = true;
         mesh.setColorAt(0, new THREE.Color());
@@ -155,6 +165,8 @@ function plain(THREE, mesh) {
     v.fromBufferAttribute(normal, i).applyMatrix3(turn).normalize().toArray(nor, i * 3);
   }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  const uv = mesh.geometry.attributes.uv; // the pictures are turned over when loaded, and glTF counts from the top
+  if (uv) { const a = new Float32Array(uv.count * 2); for (let i = 0; i < uv.count; i++) { a[i * 2] = uv.getX(i); a[i * 2 + 1] = 1 - uv.getY(i); } g.setAttribute('uv', new THREE.BufferAttribute(a, 2)); }
   g.setIndex(mesh.geometry.index);
   return g;
 }
