@@ -32,6 +32,12 @@ function body(f, [x, y, z], tall, at, rows, hex) {
   for (let i = 0; i + 1 < rows.length; i++) { const a = ring(rows[i]), b = ring(rows[i + 1]); for (let k = 0; k < 6; k++) { const j = (k + 1) % 6, m = (k + 0.5) * 1.0472; f.fine.quad(hex, a[k], a[j], b[j], b[k], [Math.cos(m), 0.6, Math.sin(m)]); } }
 }
 
+/** One round garden shrub, `w` its radius, `kind` 0 to 3 its colour. */
+export function shrub(f, o, tall, w, kind, seed) {
+  const at = (h) => w * Math.sqrt(Math.max(0, 1 - (h * 1.25 - 0.25) ** 2));
+  body(f, o, tall, at, [0, 0.35, 0.7, 0.97], SHRUBS[kind][0]); leaves(f, Math.round(260 * w * (w + tall)), o, tall, at, 0.12, SHRUBS[kind], seed);
+}
+
 /** Planter over `ring` [a, b, c, d] = left and right at the back, right and left in front; h0 and h1 = its height at the left and right end.
  *  grow: 'grass', or 'shrubs' in gravel with a narrow conifer at the ends listed in `trees` (0 to 1 along the planter). */
 export function planter(p, f, ring, h0, h1, { grow = 'grass', trees = [], seed = 1 } = {}) {
