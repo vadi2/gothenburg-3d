@@ -7,7 +7,7 @@ import { Grid } from './spatial.js';
 const DEPTH = 5.6;        // m below the ground at the mouth: lorries need 4.7, the roof and the soil the rest
 const RAIL_DEPTH = 6.7;   // m: trains need room for the wire above them
 const RAIL_HALF = 2.5;    // m from the middle of a track to the wall; two tracks side by side share one cutting
-const BESIDE = 4.1;       // m from its middle, where the bed of a track on the ground would hang over the edge
+const BED = 1.6;          // m from the middle of a track on the ground, where its bed would hang over the edge
 const SIDING = 100;       // m
 const RAMP = 120, STEEP = 62; // m a cutting is long, if nothing crosses it; with less room than STEEP it would be too steep
 const COVER = 45;         // m a mouth may move out to pass below streets that cross right in front of it
@@ -59,24 +59,26 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
   const ramps = new Map(), tubes = new Map(); // s -> [{ first, from: m from the mouth at that end, room }]
   let skipped = 0, rails = 0; // rails: of those, railways
   for (const { mouth, out, seen } of leads) {
-    const hits = [];
+    const hits = [], edges = []; // edges: where only the walls would meet a track
     for (const { s, first, from, len } of out) {
       if (stop(s)) hits.push(from);
       walk(s, first, (x, z, nx, nz, d) => { if (wet(x + nx * roadWidth(s) / 2, z + nz * roadWidth(s) / 2) || wet(x - nx * roadWidth(s) / 2, z - nz * roadWidth(s) / 2)) hits.push(from + d); });
       for (const d of crossing(s, seen)) hits.push(from + (first ? d : len - d));
-      if (isTrain(s)) walk(s, first, (x, z, nx, nz, d) => { if (beside(x, z, seen)) hits.push(from + d); });
-    }
-    hits.sort((a, b) => a - b);
-    // The first place far enough from the next thing that crosses. Only a single road can be covered for a stretch.
-    let at = 0, room = 0;
-    for (let i = -1; i < hits.length; i++) {
-      at = i < 0 ? 0 : hits[i] + 7;
-      room = Math.min(RAMP, (hits[i + 1] ?? Infinity) - at - 5);
-      if (room >= STEEP) break;
+      walk(s, first, (x, z, nx, nz, d) => { if (beside(x, z, seen, half(s) + BED)) (isTrain(s) ? hits : edges).push(from + d); });
     }
     const reach = Math.max(...out.map((e) => e.from + e.len));
-    if (room < STEEP || at > COVER || reach - at < STEEP || (at > 0 && out.some((e) => e.from > 0 && e.from < at + 1))) { skipped++; if (isTrain(mouth[0].s)) rails++; continue; }
-    room = Math.min(room, reach - at);
+    // The first place far enough from the next thing that crosses. Only a single road can be covered for a stretch.
+    const place = (list) => {
+      list.sort((a, b) => a - b);
+      for (let i = -1; i < list.length; i++) {
+        const at = i < 0 ? 0 : list[i] + 7, room = Math.min(Math.max(STEEP, RAMP - at), (list[i + 1] ?? Infinity) - at - 5); // up at the same place, wherever the mouth is
+        if (room >= STEEP) return at > COVER || reach - at < STEEP || (at > 0 && out.some((e) => e.from > 0 && e.from < at + 1)) ? null : { at, room };
+      }
+      return null;
+    };
+    const found = place([...hits, ...edges]) ?? place(hits); // a wall that ends beside a track is better than no tunnel mouth
+    if (!found) { skipped++; if (isTrain(mouth[0].s)) rails++; continue; }
+    const { at } = found, room = Math.min(found.room, reach - at);
     for (const { s, first, from } of out) if (from < at + room) {
       if (!ramps.has(s)) ramps.set(s, []);
       ramps.get(s).push({ first, from: from - at, room });
@@ -205,7 +207,7 @@ function crossings(segments, asked) {
     for (let x = cell(Math.min(p[i], p[i + 2]) - room); x <= x1; x++) for (let y = y0; y <= y1; y++) if (mark) wanted[x * N + y] = 1; else if (wanted[x * N + y]) return true;
     return false;
   };
-  for (const { p } of asked) for (let i = 0; i + 3 < p.length; i += 2) touches(p, i, 10 * BESIDE + 10, true);
+  for (const s of asked) for (let i = 0; i + 3 < s.p.length; i += 2) touches(s.p, i, 10 * (half(s) + BED) + 10, true);
   for (const s of segments) {
     if (s.tu || (s.t !== 'road' && s.t !== 'rail') || (s.t === 'rail' && s.lv < 0) || (s.br && !(s.lv < 1))) continue;
     let p = null;
@@ -217,8 +219,8 @@ function crossings(segments, asked) {
     }
   }
   /** Does a track that stays on the ground run so close beside a sunk one that its bed would hang over the edge? */
-  const beside = (x, z, own) => {
-    for (const [o, ax, az, bx, bz] of grid.near(x, z, BESIDE)) if (o.t === 'rail' && !own.has(o) && distSqToSegment(x, z, ax, az, bx, bz) < BESIDE ** 2) return true;
+  const beside = (x, z, own, r) => {
+    for (const [o, ax, az, bx, bz] of grid.near(x, z, r)) if (o.t === 'rail' && !own.has(o) && distSqToSegment(x, z, ax, az, bx, bz) < r * r) return true;
     return false;
   };
   const crossing = (s, own) => {
