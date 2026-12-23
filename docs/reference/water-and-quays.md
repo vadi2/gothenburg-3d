@@ -45,3 +45,12 @@ Seen [garda], Åvägen: a slow narrow river, near black with small ripples, whol
 
 Game at 1507,850 facing north: light blue water `#6e8387`, a low plain kerb where the parapet should be, footway on the house side only, and a barge with
 containers on a river that real boats of that size cannot be expected on (assumed).
+
+## The old bridges in town
+Read on Swedish Wikipedia, one article per bridge; no pictures. Colours are not described there.
+- **Kungsportsbron**, 1901: two flat arches (segments of a circle), Bohuslän granite, balustrades with balusters, cast-iron candelabra; 45 by 23 m. In the game since T17's
+  round 23. Number and form of the lamps' arms are assumed; one stands where the map has each of the six.
+- **Vasabron**, 1907: girders in two spans on one pier, 18 m wide, wrought-iron railings; rebuilt 2019 with the old look.
+- **Tyska bron**, 1863: iron girders in three spans, 40 by 9 m, eight lamp posts and railings of cast iron. The game's is a 3 m footbridge.
+- **Kämpebron**, 1925: an arch bridge, heads of warriors and lions in relief on railings and abutments.
+- **Rosenlundsbron**, 1999: the riveted lattice girders of the swing bridge from 1921 are its railings; a pier of natural stone in the middle.
