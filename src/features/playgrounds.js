@@ -45,10 +45,10 @@ export default {
       return mesh;
     }
 
-    let places = null, job = null, making = null, next = [], last = { x: Infinity, z: 0 };
+    let places = null, job = null, listed = 0, making = null, next = [], last = { x: Infinity, z: 0 };
     ctx.onUpdate(() => {
       if (!places) { // after what the map puts there itself: trees, lamps, benches, bins, bike racks
-        if (!job && (!ctx.trees || !ctx.lampHeads || !ctx.postsIndexed)) return;
+        if (!job && (!ctx.trees || !ctx.lampHeads || !ctx.postsIndexed || listed < 2)) { listed = ctx.trees && ctx.lampHeads ? listed + 1 : 0; return; } // posts.js sees the trees one frame later
         job ??= placePlay(ctx, landuse);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
