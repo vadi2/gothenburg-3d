@@ -1,0 +1,69 @@
+// What lies and stands in the gardens of villas: a path from the street to the door, a letterbox at the street, shrubs along the
+// walls, a table with chairs, now and then a trampoline or a flagpole. The map knows none of it; it is invented, always the same.
+import { STREETS, BEHIND } from './plots.js';
+
+const LONGEST = 24, SLAB = 0.8; // m, of a path; of one piece of it
+const BESIDE = 0.98;            // m from the middle of a path to the letterbox
+
+const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+
+/**
+ * Generator: pauses often. villas, doors: from placePlots. tools as there, and occupy(x, z): keeps later rows away.
+ * Returns { path, letterbox, table, trampoline, flagpole }: lists of { x, z, rot, luck }.
+ */
+export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occupy, along, add }) {
+  const things = { path: [], letterbox: [], table: [], trampoline: [], flagpole: [] }, houses = new Set();
+  for (const list of villas.map.values()) for (const v of list) houses.add(v);
+  let n = 0;
+  for (const v of houses) {
+    if (!(++n % 4)) yield;
+    const { box, luck } = v, mine = doors.near(v.x, v.z, v.half + 3).filter(([x, z]) => Math.hypot(Math.max(box[0] - x, 0, x - box[2]), Math.max(box[1] - z, 0, z - box[3])) < 1);
+    let sx = 0, sz = 0; // towards the street
+    for (const [x, z] of mine.slice(0, 2)) {
+      const r = ctx.nearestRoad(x, z, LONGEST, (s) => STREETS.has(s.cls));
+      if (!r) continue;
+      const ux = (r.x - x) / r.dist, uz = (r.z - z) / r.dist, end = r.dist - r.seg.width / 2 - BEHIND + 0.45;
+      sx = ux; sz = uz;
+      let open = end > 2, stone = 0, many = 0;
+      for (let m = 1.1; open && m < end; m += 0.5) {
+        const px = x + ux * m, pz = z + uz * m;
+        for (const o of [-0.6, 0, 0.6]) if (ctx.blockedAt(px - uz * o, pz + ux * o) || ctx.postAt?.(px, pz, 0.6, 1, 0.01) || crowded(px, pz, 0.6)) open = false;
+        many++; if (!lawn(px, pz)) stone++;
+      }
+      if (!open) continue;
+      const rot = Math.atan2(ux, uz), count = Math.round((end - 0.9) / SLAB), step = (end - 0.9) / count, side = luck < 0.5 ? 1 : -1;
+      for (let i = 0; i < count; i++) {
+        const m = 0.9 + (i + 0.5) * step, px = x + ux * m, pz = z + uz * m;
+        occupy(px, pz);
+        if (stone < many * 0.6 && lawn(px, pz)) things.path.push({ x: px, z: pz, rot, len: step / SLAB, luck });
+      }
+      const bx = x + ux * (end - 0.75) - uz * BESIDE * side, bz = z + uz * (end - 0.75) + ux * BESIDE * side;
+      if (free(bx, bz) && !ctx.blockedAt(bx, bz)) { things.letterbox.push({ x: bx, z: bz, rot, luck: hash(v.x, v.z, 41) }); occupy(bx, bz); }
+    }
+
+    // Shrubs along two or three of its walls.
+    const p = v.ring;
+    for (let i = 0; i < p.length; i += 2) {
+      const k = (i + 2) % p.length, L = Math.hypot(p[k] - p[i], p[k + 1] - p[i + 1]);
+      if (L < 4 || hash(p[i], p[i + 1], 42) < 0.45) continue;
+      const dx = (p[k] - p[i]) / L, dz = (p[k + 1] - p[i + 1]) / L, out = ctx.blockedAt((p[i] + p[k]) / 2 - dz * 0.3, (p[i + 1] + p[k + 1]) / 2 + dx * 0.3) ? -1 : 1, nx = -dz * out, nz = dx * out;
+      along(p[i] + nx * 0.95, p[i + 1] + nz * 0.95, dx, dz, 0.6, L - 0.6, (x, z) => lawn(x, z) && free(x, z) && !crowded(x, z, 1), (x, z, len) => add(x, z, dx, dz, len, 'shrubs', 'villa', hash(x, z, 43), 0.6 + 0.35 * hash(v.x, v.z, 44)));
+    }
+
+    // One thing each on the lawn, mostly behind the house.
+    const spot = (r, away, k) => {
+      for (let t = 0; t < 8; t++) {
+        const a = 6.283 * hash(v.x + t, v.z, k), d = v.half + r + 1 + 4 * hash(v.x, v.z + t, k), cx = Math.cos(a), cz = Math.sin(a), x = v.x + cx * d, z = v.z + cz * d;
+        if (away && cx * sx + cz * sz > 0.2) continue;
+        if ([0, 1, 2, 3, 4, 5, 6].every((q) => { const e = q ? r : 0, px = x + e * Math.cos(q * 1.047), pz = z + e * Math.sin(q * 1.047); return lawn(px, pz) && free(px, pz) && !crowded(px, pz, 1); })) { occupy(x, z); return { x, z, rot: a, luck: hash(x, z, 45) }; }
+      }
+      return null;
+    };
+    for (const [sort, share, r, away] of [['trampoline', 0.13, 2.3, true], ['table', 0.36, 1.7, true], ['flagpole', 0.09, 0.9, false]]) {
+      if (hash(v.x, v.z, sort.length + 50) > share) continue;
+      const it = spot(r, away, sort.length + 60);
+      if (it) things[sort].push(it);
+    }
+  }
+  return things;
+}
