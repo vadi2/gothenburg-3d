@@ -9,6 +9,7 @@
 //      ctx.heightAt(x, z, y)  the surface for something currently at height y (stays under a high deck)
 //      Footbridges over streets only count when y is given (Infinity for the top): everything else there is on the street.
 //      ctx.groundAt(x, z)     terrain only
+//      ctx.bridges.trackAt(cls, x, z)  a raised tram track or railway on land
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { ROAD_WIDTH } from './roads.js';
@@ -36,7 +37,7 @@ export default {
     const { inWater } = shore;
     // The file is for the whole city on its hills: not for ?only=... without them. The build must see the same streets and water.
     const use = ctx.stats.bridgesBaked = !!(ctx.terrain && baked && fits(baked, segments, shore));
-    const { decks, owned, deckAt, heightOn } = openPlan(use ? baked : packPlan({ segments, shore, ground }), segments);
+    const { decks, owned, deckAt, heightOn, trackAt } = openPlan(use ? baked : packPlan({ segments, shore, ground }), segments);
     const majors = decks.filter((d) => d.major);
 
     ctx.stats.bridgeLampsMoved = lampsOutOfWater(points.street_lamp, decks.filter((d) => !d.land), shore, deckAt);
@@ -71,7 +72,8 @@ export default {
     ctx.blockedAt = (x, z) => {
       const hit = solidAt(x, z), p = !hit && ctx.mode === 'ride' && ctx.player?.position;
       if (!p || Math.abs(p.x - x) > 3 || Math.abs(p.z - z) > 3 || p.y - ground(p.x, p.z) < 1) return hit;
-      return deckAt(p.x, p.z, p.y)?.piece.d.land && p.y - (deckAt(x, z, p.y)?.y ?? ground(x, z)) > 1 ? DROP : null;
+      const on = deckAt(p.x, p.z, p.y)?.piece.d;
+      return (on?.land || on?.raised) && p.y - (deckAt(x, z, p.y)?.y ?? ground(x, z)) > 1 ? DROP : null;
     };
 
     // ---------- Meshes.
@@ -109,7 +111,7 @@ export default {
     instances(ctx, group, 'quay-bollards', new THREE.CylinderGeometry(0.2, 0.15, 0.5, 8).translate(0, 0.25, 0), '#2b2d30', bollards);
 
     ctx.bridges = {
-      owns: (s) => owned.has(s), deckAt, heightOn, inWater,
+      owns: (s) => owned.has(s), deckAt, heightOn, trackAt, inWater,
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts })),
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
@@ -428,7 +430,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
     const body = pier ? 'wood' : major || d.land ? 'concrete' : 'granite';
     // Just below every surface, so neighbouring decks never z-fight with the filler between them.
     const top = -0.03 - d.lift * 0.5 - Math.max(a.kerb, b.kerb);
-    structure.strip(a, b, q.l, -q.r, top, rail ? 'asphalt' : major || pier ? body : colour);
+    structure.strip(a, b, q.l, -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
     if (a.h > 1 || b.h > 1) structure.strip(a, b, q.l, -q.r, -thick, body);
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;
