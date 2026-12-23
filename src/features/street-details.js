@@ -9,12 +9,14 @@ import { Grid } from '../core/spatial.js';
 import { streetIndex, along, slice, MAJOR, CYCLE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { ROAD_Y, CYCLE_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
+import * as fine from './street-models-fine.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
 import { clearLens } from '../core/lens-fade.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;            // m
 const VIEW = 320;            // m, how far details are shown
+const FINE = 45;             // m, how far furniture has its detailed model
 const MAX_ALTITUDE = 260;    // m above ground; hide everything in the high fly-over
 
 const KERB_W = 0.2, KERB_Y = 0.24;
@@ -357,14 +359,21 @@ function* createProps(ctx, group, streets, crossings, points) {
   const glass = clearLens(new THREE.MeshLambertMaterial({ color: '#bcd6dc', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }));
   const glow = clearLens(new THREE.MeshBasicMaterial());
   const kinds = [];
-  const kind = (geo, mat, items, shadow = true) => {
+  // Painted steel: in Cinematic it shines, and shows the sky.
+  const paint = ctx.quality !== 'cinematic' ? lambert : clearLens(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.3 }));
+  if (paint !== lambert) ctx.sky?.reflect?.(paint);
+  /** near: the detailed model, for what stands within FINE; geo is for the rest. */
+  const kind = (geo, mat, items, { shadow = true, near = null } = {}) => {
+    if (near && items.length) { kind(near(THREE), paint, items).from = 0; kinds.at(-1).to = FINE; }
     if (!items.length) return null;
     const mesh = new THREE.InstancedMesh(geo, mat, items.length);
     mesh.castShadow = shadow;
     mesh.frustumCulled = false; // instances always surround the camera
     mesh.count = 0;
     group.add(mesh);
-    const k = { mesh, items, near: [] };
+    if (items[0].color) mesh.setColorAt(0, items[0].color);
+    ctx.prepare(mesh);
+    const k = { mesh, items, near: [], from: near ? FINE : 0, to: Infinity };
     kinds.push(k);
     return k;
   };
@@ -398,10 +407,19 @@ function* createProps(ctx, group, streets, crossings, points) {
   }
 
   const bins = yield* placed('waste_basket'), boxes = yield* placed('post_box'), bollards = yield* placed('bollard'), racks = yield* placed('bicycle_parking');
-  kind(binGeo(THREE), lambert, bins);
-  kind(postBoxGeo(THREE), lambert, boxes);
-  kind(bollardGeo(THREE), lambert, bollards);
-  kind(rackGeo(THREE), lambert, racks);
+  // A parked bike is longer than its hoop: keep its front wheel off the street where there is room behind.
+  for (const r of racks) {
+    const p = streets.nearest(r.x, r.z, 12, CARS);
+    if (!p) continue;
+    const t = along(p, r.x, r.z), dx = r.x - p.ax - p.ux * t, dz = r.z - p.az - p.uz * t, d = Math.sqrt(dx * dx + dz * dz), k = p.hw + 1.15 - d;
+    if (k <= 0 || d < 0.1) continue;
+    const x = r.x + (dx / d) * k, z = r.z + (dz / d) * k;
+    if (free(x, z) && free(x + (dx / d) * 0.85, z + (dz / d) * 0.85)) { r.x = x; r.z = z; }
+  }
+  kind(binGeo(THREE), lambert, bins, { near: fine.binFine });
+  kind(postBoxGeo(THREE), lambert, boxes, { near: fine.postBoxFine });
+  kind(bollardGeo(THREE), lambert, bollards, { near: fine.bollardFine });
+  kind(rackGeo(THREE), lambert, racks, { near: fine.rackFine });
 
   // A few parked bikes per rack.
   const PAINTS = ['#26282b', '#8d2f2a', '#2c4d73', '#d8d4c8', '#3f6b4c', '#6e7378'].map((c) => new THREE.Color(c));
@@ -411,7 +429,7 @@ function* createProps(ctx, group, streets, crossings, points) {
     const o = (j - 2) * 0.7 + 0.16;
     parked.push({ x: r.x + Math.cos(r.rot) * o, z: r.z - Math.sin(r.rot) * o, rot: r.rot + (hash01(`${j}:${r.id}`) > 0.5 ? Math.PI : 0), color: PAINTS[Math.floor(hash01(`c${r.id}${j}`) * PAINTS.length)] });
   }
-  kind(bikeGeo(THREE), lambert, parked);
+  kind(bikeGeo(THREE), lambert, parked, { near: fine.bikeFine });
 
   // Kerbside poles: walk back from the point, against the traffic, until clear of side streets.
   function kerbside(x, z, p, dir, from) {
@@ -430,7 +448,7 @@ function* createProps(ctx, group, streets, crossings, points) {
     if (c.p.kind !== MAJOR) continue;
     for (const dir of [1, -1]) { const q = kerbside(c.x, c.z, c.p, dir, 2); if (q) signs.push(q); }
   }
-  kind(crossingSignGeo(THREE), lambert, signs);
+  kind(crossingSignGeo(THREE), lambert, signs, { near: fine.crossingSignFine });
 
   const signals = [];
   const taken = new Grid(10);
@@ -450,7 +468,7 @@ function* createProps(ctx, group, streets, crossings, points) {
       signals.push(q); taken.insert(q, q.x, q.z, q.x, q.z);
     }
   }
-  const signalKind = kind(signalGeo(THREE), lambert, signals);
+  const signalKind = kind(signalGeo(THREE), lambert, signals, { near: fine.signalFine });
   const lit = signals.length ? new THREE.InstancedMesh(new THREE.CircleGeometry(0.1, 12), glow, signals.length) : null;
   if (lit) { lit.frustumCulled = false; lit.count = 0; group.add(lit); }
 
@@ -481,9 +499,12 @@ function* createProps(ctx, group, streets, crossings, points) {
     }
     if (spot) shelters.push(spot);
   }
-  kind(stopPoleGeo(THREE), lambert, stops);
-  kind(shelterGeo(THREE), lambert, shelters);
-  kind(shelterGlassGeo(THREE), glass, shelters, false);
+  kind(stopPoleGeo(THREE), lambert, stops, { near: fine.stopPoleFine });
+  kind(shelterGeo(THREE), lambert, shelters, { near: fine.shelterFine });
+  kind(shelterGlassGeo(THREE), glass, shelters, { shadow: false });
+  const lightMat = clearLens(new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
+  const light = kind(fine.shelterLight(THREE), lightMat, shelters, { shadow: false });
+  if (light) ctx.sky?.onChange((sky) => { lightMat.color.setScalar(sky.night); light.mesh.visible = sky.night > 0.02; });
 
   // Solid for the bike: footprints of the models below.
   const post = (r) => [[0, 0, 0, 0, r]], HOOPS = [-1.4, -0.7, 0, 0.7, 1.4].map((x) => [x, -0.35, x, 0.35, 0.03]);
@@ -500,13 +521,15 @@ function* createProps(ctx, group, streets, crossings, points) {
       let n = 0;
       k.near.length = 0;
       for (const it of k.items) {
-        if (Math.abs(it.x - x) > VIEW || Math.abs(it.z - z) > VIEW) continue;
+        const dx = Math.abs(it.x - x), dz = Math.abs(it.z - z), d = Math.max(dx, dz);
+        if (d > VIEW) continue;
+        k.near.push(it);
+        if (d < k.from || d >= k.to) continue;
         o3.position.set(it.x, ctx.heightAt(it.x, it.z), it.z);
         o3.rotation.set(0, it.rot, 0);
         o3.updateMatrix();
         k.mesh.setMatrixAt(n, o3.matrix);
         if (it.color) k.mesh.setColorAt(n, it.color);
-        k.near.push(it);
         n++;
       }
       k.mesh.count = n;
