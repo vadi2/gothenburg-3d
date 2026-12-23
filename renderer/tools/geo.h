@@ -23,11 +23,11 @@ inline uint32_t paneId(float hw, float hh, uint32_t seed) { auto q = [](float f)
 struct Geo {
   std::vector<Vertex> verts; std::vector<uint32_t> index; std::vector<uint16_t> mat;
   size_t tris() const { return index.size() / 3; }
-  void tri(const V3* p, const V3* n, const V3* c, uint16_t m, const float (*uv)[2] = nullptr) {
-    uint32_t b = uint32_t(verts.size()); for (int k = 0; k < 3; k++) { verts.push_back({{p[k].x, p[k].y, p[k].z}, packNormal(n[k].x, n[k].y, n[k].z), uv ? packUV(uv[k][0], uv[k][1]) : 0, pack8(c[k])}); index.push_back(b + uint32_t(k)); } mat.push_back(m);
+  void tri(const V3* p, const V3* n, const V3* c, uint16_t m, const float (*uv)[2] = nullptr, bool unit = false) { // unit: uv within 0..1, kept finely
+    uint32_t b = uint32_t(verts.size()); for (int k = 0; k < 3; k++) { verts.push_back({{p[k].x, p[k].y, p[k].z}, packNormal(n[k].x, n[k].y, n[k].z), uv ? (unit ? packUnitUV : packUV)(uv[k][0], uv[k][1]) : 0, pack8(c[k])}); index.push_back(b + uint32_t(k)); } mat.push_back(m);
   }
-  void triRaw(const V3* p, V3 n, const float (*uv)[2], uint32_t color, uint16_t m) {
-    uint32_t b = uint32_t(verts.size()); for (int k = 0; k < 3; k++) { verts.push_back({{p[k].x, p[k].y, p[k].z}, packNormal(n.x, n.y, n.z), packUV(uv[k][0], uv[k][1]), color}); index.push_back(b + uint32_t(k)); } mat.push_back(m);
+  void triRaw(const V3* p, V3 n, const float (*uv)[2], uint32_t color, uint16_t m, bool unit = false) {
+    uint32_t b = uint32_t(verts.size()); for (int k = 0; k < 3; k++) { verts.push_back({{p[k].x, p[k].y, p[k].z}, packNormal(n.x, n.y, n.z), (unit ? packUnitUV : packUV)(uv[k][0], uv[k][1]), color}); index.push_back(b + uint32_t(k)); } mat.push_back(m);
   }
   /// a, b, c, d around the edge, seen from the side `n` points to.
   void quad(V3 a, V3 b, V3 c, V3 d, V3 col, uint16_t m) {
@@ -47,6 +47,13 @@ inline void tube(Geo& g, V3 a, V3 b, float ra, int sides, uint16_t m, V3 c, floa
   if (rb < 0) rb = ra; V3 d = norm(b - a), x = norm(cross(std::fabs(d.y) < .9f ? V3{0, 1, 0} : V3{1, 0, 0}, d)), y = cross(d, x); uint32_t v = uint32_t(g.verts.size()), cc = pack8(c);
   for (int i = 0; i < sides; i++) { float t = float(i) / sides * 6.2831853f; V3 n = x * cosf(t) + y * sinf(t); for (int e = 0; e < 2; e++) { V3 p = e ? b + n * rb : a + n * ra; g.verts.push_back({{p.x, p.y, p.z}, packNormal(n.x, n.y, n.z), 0, cc}); } }
   for (int i = 0; i < sides; i++) { uint32_t p = v + uint32_t(i) * 2, q = v + uint32_t((i + 1) % sides) * 2; for (uint32_t k : {p, q, p + 1, q, q + 1, p + 1}) g.index.push_back(k); g.mat.push_back(m); g.mat.push_back(m); }
+}
+
+/// The glass of a lamp: a shallow bowl hanging down from `c`.
+inline void bowl(Geo& g, V3 c, float r, float deep, uint16_t m) {
+  const int N = 10; uint32_t v = uint32_t(g.verts.size()); g.verts.push_back({{c.x, c.y - deep, c.z}, packNormal(0, -1, 0), 0, 0xffffffff});
+  for (int k = 1; k <= 2; k++) for (int i = 0; i < N; i++) { float a = float(i) / N * 6.2831853f, q = r * (k == 1 ? .6f : 1.f); g.verts.push_back({{c.x + q * cosf(a), c.y - deep * (k == 1 ? .75f : 0.f), c.z + q * sinf(a)}, packNormal(cosf(a), -1, sinf(a)), 0, 0xffffffff}); }
+  for (uint32_t i = 0; i < uint32_t(N); i++) { uint32_t j = (i + 1) % uint32_t(N), a = v + 1 + i, b = v + 1 + j; for (uint32_t q : {v, a, b, a, a + uint32_t(N), b, b, a + uint32_t(N), b + uint32_t(N)}) g.index.push_back(q); for (int k = 0; k < 3; k++) g.mat.push_back(m); }
 }
 
 struct Mats {

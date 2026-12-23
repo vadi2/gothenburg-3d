@@ -1,7 +1,7 @@
 // Data shared by every pass. Keep in step with src/scene.h, src/bvh.h and src/renderer.h.
 const PI = 3.14159265359;
-const M_OPAQUE = 0u; const M_WINDOW = 1u; const M_WATER = 2u; const M_LEAF = 3u; const M_GLASS = 4u; const M_EMIT = 5u; const M_PAINT = 6u;
-const F_WET = 1u; const F_UV = 2u; const F_CUTOUT = 4u; const F_GROUND = 8u; const F_MIRRORLIKE = 16u; const F_TURN = 32u;
+const M_OPAQUE = 0u; const M_WINDOW = 1u; const M_WATER = 2u; const M_LEAF = 3u; const M_GLASS = 4u; const M_EMIT = 5u; const M_PAINT = 6u; const M_SHOP = 7u;
+const F_WET = 1u; const F_UV = 2u; const F_CUTOUT = 4u; const F_GROUND = 8u; const F_MIRRORLIKE = 16u; const F_TURN = 32u; const F_ATLAS = 64u;
 const T_CUTOUT = 0x10000u; const T_CLEAR = 0x20000u; // in TriPos.mat, above the material number
 
 struct Globals {
@@ -36,12 +36,14 @@ struct Light { p: vec3f, r: f32, color: vec3f, cosCut: f32, dir: vec3f, pad: f32
 @group(0) @binding(3) var<storage, read> attrs: array<TriAttr>;
 @group(0) @binding(4) var<storage, read> instances: array<Instance>;
 @group(0) @binding(5) var<storage, read> materials: array<Material>;
-@group(0) @binding(6) var<storage, read> lights: array<Light>;
+@group(0) @binding(6) var<storage, read> lights: array<Light>;            // header, lamps, cells: see lightList() in src/renderer.cpp
 @group(0) @binding(7) var<storage, read> envAlias: array<vec4f>; // probability, alias, pdf, spare
 @group(0) @binding(8) var envMap: texture_2d<f32>;
 @group(0) @binding(9) var texColor: texture_2d_array<f32>;        // albedo, height or opacity
 @group(0) @binding(10) var texDetail: texture_2d_array<f32>;      // normal xy, roughness, occlusion
 @group(0) @binding(11) var smooth_: sampler;
+@group(0) @binding(12) var signs: texture_2d<f32>;                 // shop signs, awning stripes, chalk boards
+@group(0) @binding(13) var rooms: texture_2d<f32>;                 // 4 x 7 shop interiors: upper half what stands in the window, lower half the back wall
 
 fn octDecode(n: u32) -> vec3f {
   let e = unpack2x16snorm(n);

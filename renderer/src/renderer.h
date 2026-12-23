@@ -25,6 +25,8 @@ struct Env {                                  // sky photo without its sun
 };
 struct TextureSet { std::string name; int size = 0; std::vector<uint8_t> color, detail; }; // size x size x 4
 
+struct Drawing { int w = 0, h = 0; std::vector<uint8_t> px; };
+
 struct Renderer {
   Gpu& g; Bvh bvh;
   uint32_t w = 0, h = 0, frame = 0;
@@ -33,6 +35,7 @@ struct Renderer {
   explicit Renderer(Gpu& gpu) : g(gpu) {}
   void setScene(const Scene& s, int threads);
   void setTextures(const std::vector<TextureSet>& sets);
+  void setAtlas(const Drawing& signs, const Drawing& rooms); // may be empty
   void setEnv(const Env& e);
   void resize(uint32_t w, uint32_t h);
   void reset() { frame = 0; }
@@ -43,7 +46,7 @@ struct Renderer {
   Globals globals() const;
 private:
   WGPUBuffer uGlobals = nullptr, bNodes = nullptr, bTris = nullptr, bAttrs = nullptr, bInst = nullptr, bMat = nullptr, bLights = nullptr, bAlias = nullptr;
-  WGPUTexture tEnv = nullptr, tColor = nullptr, tDetail = nullptr; WGPUSampler samp = nullptr;
+  WGPUTexture tEnv = nullptr, tColor = nullptr, tDetail = nullptr, tAtlas[2] = {}; WGPUSampler samp = nullptr;
   WGPUComputePipeline pt = nullptr, pr = nullptr; WGPUBindGroup g0 = nullptr, g1 = nullptr;
   uint32_t nLights = 0;
   void bind();

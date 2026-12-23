@@ -79,6 +79,42 @@ fn room(p: vec2f, into: vec3f, half_: vec2f, seed: u32, lit: f32, day: vec3f) ->
   return e;
 }
 
+// ---- shops: the drawings of the game, hung up in a room 3.2 m deep
+fn shopLayer(cell: vec2f, at: vec2f, w: f32, layer: f32, lod: f32) -> vec4f { // drawn from 0.4375 to 2.5375 m up
+  let q = vec2f(clamp(at.x / w, 0.004, 0.996), clamp((at.y - 0.4375) / 2.1, 0.012, 0.988) * 0.5 + layer);
+  let uv = (cell + q) / vec2f(4.0, 7.0); return textureSampleLevel(rooms, smooth_, vec2f(uv.x, 1.0 - uv.y), lod);
+}
+fn shopRoom(uv: vec2f, ray: vec3f, w: f32, cone: f32, light: vec3f, day: vec3f) -> vec3f {
+  let deep = 3.2; let floor_ = 0.44; let top = 2.8; let show = 0.55;
+  let grid = uv * vec2f(4.0, 7.0); let cell = floor(grid); let o = vec3f((grid - cell) * vec2f(w, 2.8), 0.0);
+  let d = vec3f(select(ray.xy, vec2f(1e-4), abs(ray.xy) < vec2f(1e-4)), max(ray.z, 0.02));
+  let px = f32(textureDimensions(rooms).x) / 4.0 / w;                                       // texels per metre
+  let tz = deep / d.z; let tx = (select(0.0, w, d.x > 0.0) - o.x) / d.x; var ty = (select(floor_, top, d.y > 0.0) - o.y) / d.y;
+  if (ty < 0.0) { ty = 1e4; }
+  let t = min(tz, min(tx, ty)); let h = o + d * t; let lod = max(0.0, log2(max(cone, 1e-5) * px));
+  var c: vec3f;
+  if (t == tz) { c = shopLayer(cell, h.xy, w, 0.5, lod).rgb; }
+  else if (t == tx) { c = shopLayer(cell, vec2f(0.05 * w + h.z * 0.6, h.y), w, 0.5, lod).rgb * 0.8; }
+  else {
+    c = shopLayer(cell, vec2f(w * 0.97, 2.3), w, 0.5, 3.0).rgb;
+    if (d.y < 0.0) {
+      let room = u32(cell.x + 0.5) + 4u * (6u - u32(cell.y + 0.5)); var f = vec3f(0.27, 0.28, 0.28);
+      if (((0x022200ebu >> room) & 1u) != 0u) { f = mix(vec3f(0.40, 0.36, 0.29), vec3f(0.17, 0.15, 0.13), abs(floor(h.x * 3.0) + floor(h.z * 3.0)) % 2.0); }
+      else if (((0x04c07a00u >> room) & 1u) == 0u) { let n = floor(h.x * 7.0); f = vec3f(0.33, 0.185, 0.09) * (0.72 + 0.5 * cell01(vec2f(n, floor(h.z * 0.7 + fract(n * 0.37))), 9u)); }
+      c = f * (0.4 + 1.1 * dot(c, vec3f(0.333)));
+    } else { // ceiling with rows of lamps
+      let l = (fract(h.xz / vec2f(1.3, 1.6)) - 0.5) * vec2f(1.3, 1.6); c = mix(c * 0.7 + 0.12, vec3f(14.0), 1.0 - smoothstep(0.09, 0.11, length(l)));
+    }
+  }
+  // Corners are darker, and pools of light lie on the wall under each lamp.
+  let corner = min(min(h.x, w - h.x), min(h.y - floor_, top - h.y));
+  c *= 0.5 + 0.5 * smoothstep(0.0, 0.6, select(min(deep - h.z, 1.0), min(corner, 1.0), t == tz));
+  c *= (1.05 - 0.13 * h.z) * (0.85 + 0.3 * cos(h.x * 4.83 + PI) * smoothstep(1.0, 2.6, h.y));
+  let s = o + d * (show / d.z);
+  if (s.x > 0.0 && s.x < w && s.y > 0.4375 && s.y < 2.53) { let m = shopLayer(cell, s.xy, w, 0.0, lod); c = c * (1.0 - m.a) + m.rgb * 0.9; } // premultiplied
+  return c * (light + day * 0.12 / (0.6 + h.z));
+}
+
 fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
   var s: Surf;
   let t = &tris[h.tri]; let a = &attrs[h.tri]; let inst = &instances[h.inst];
@@ -90,13 +126,20 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
   s.n = normalize(m3 * (octDecode((*a).n[0]) * w + octDecode((*a).n[1]) * h.u + octDecode((*a).n[2]) * h.v));
   if (dot(s.ng, d) > 0.0) { s.ng = -s.ng; }
   if (dot(s.n, s.ng) < 0.0) { s.n = -s.n; }
-  let uv = unpack2x16float((*a).uv[0]) * w + unpack2x16float((*a).uv[1]) * h.u + unpack2x16float((*a).uv[2]) * h.v;
-  let vc = unpack4x8unorm((*a).color);
   s.mat = (*t).mat & 0xffffu; s.inst = h.inst;
   let m = materials[s.mat];
+  var uv = unpack2x16float((*a).uv[0]) * w + unpack2x16float((*a).uv[1]) * h.u + unpack2x16float((*a).uv[2]) * h.v;
+  let vc = unpack4x8unorm((*a).color);
   let tint = toLinear(unpack4x8unorm((*inst).tint).rgb);
   s.albedo = toLinear(vc.rgb) * m.color * tint;
   s.rough = m.rough; s.metal = m.metal; s.f0 = 0.08 * m.spec; s.kind = m.kind; s.emit = m.emit; s.coatN = s.n;
+  if ((m.flags & F_ATLAS) != 0u) { // a drawing: sign, chalk board, striped cloth
+    uv = unpack2x16unorm((*a).uv[0]) * w + unpack2x16unorm((*a).uv[1]) * h.u + unpack2x16unorm((*a).uv[2]) * h.v;
+    let e1 = unpack2x16unorm((*a).uv[1]) - unpack2x16unorm((*a).uv[0]); let e2 = unpack2x16unorm((*a).uv[2]) - unpack2x16unorm((*a).uv[0]);
+    let dim = vec2f(textureDimensions(signs)); let area = abs(e1.x * e2.y - e1.y * e2.x) * dim.x * dim.y / max(length(cross(v3((*t).e1), v3((*t).e2))), 1e-8);
+    s.albedo *= textureSampleLevel(signs, smooth_, vec2f(uv.x, 1.0 - uv.y), max(0.0, 0.5 * log2(max(area * coneWidth * coneWidth, 1e-8)))).rgb;
+    s.emit = s.albedo * m.extra;
+  }
   let seed = (*inst).seed ^ hash(s.mat);
   // Where the ray comes from decides how much of the texture it covers.
   let grazing = max(abs(dot(s.ng, d)), 0.12);

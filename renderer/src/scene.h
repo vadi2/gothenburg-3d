@@ -10,14 +10,14 @@ struct Mesh { uint32_t firstIndex = 0, triCount = 0; };
 struct Instance { float m[12]; uint32_t mesh = 0, tint = 0xffffffff, seed = 0, pad = 0; }; // rows of a 3x4 object-to-world matrix
 
 // Keep in step with shaders/scene.wgsl.
-enum MaterialKind : uint32_t { M_OPAQUE = 0, M_WINDOW = 1, M_WATER = 2, M_LEAF = 3, M_GLASS = 4, M_EMIT = 5, M_PAINT = 6 };
-enum MaterialFlags : uint32_t { F_WET = 1, F_UV = 2, F_CUTOUT = 4, F_GROUND = 8, F_MIRRORLIKE = 16, F_TURN = 32 };
+enum MaterialKind : uint32_t { M_OPAQUE = 0, M_WINDOW = 1, M_WATER = 2, M_LEAF = 3, M_GLASS = 4, M_EMIT = 5, M_PAINT = 6, M_SHOP = 7 };
+enum MaterialFlags : uint32_t { F_WET = 1, F_UV = 2, F_CUTOUT = 4, F_GROUND = 8, F_MIRRORLIKE = 16, F_TURN = 32, F_ATLAS = 64 };
 struct Material {
   float color[3] = {1, 1, 1}, rough = 0.8f;
   float emit[3] = {0, 0, 0}, metal = 0;
   int32_t layer = -1; float scale = 1;       // texture layer, metres per repeat
   float bump = 1, texMix = 0;                // 0: the photo varies the model's own colour, 1: it replaces it
-  uint32_t kind = 0, flags = 0; float spec = 0.5f, extra = 0;
+  uint32_t kind = 0, flags = 0; float spec = 0.5f, extra = 0; // extra, M_EMIT: radius of the light in `lights` it belongs to; -1: seen, but its light comes from the list alone
 };
 struct Light { float p[3], r; float color[3]; float cosCut; float dir[3]; float pad = 0; }; // sphere light, radiance; cosCut -1 = all round
 struct Shot { std::string name; float eye[3], at[3]; float focal = 40, focus = 0, stop = 2.8f, roll = 0; };
@@ -32,6 +32,7 @@ struct Scene {
   std::vector<std::string> materialNames;
   std::vector<Light> lights;
   std::vector<Shot> shots;
+  std::vector<uint8_t> atlas[2];             // PNG files: shop signs, and the rooms behind shop windows
   std::vector<std::string> layers;           // texture sets, by name, in layer order
   bool save(const std::string& path) const;
   bool load(const std::string& path);
@@ -41,4 +42,5 @@ struct Scene {
 uint32_t packNormal(float x, float y, float z);
 void unpackNormal(uint32_t n, float* out);
 uint32_t packUV(float u, float v);
+uint32_t packUnitUV(float u, float v);      // 0..1 in 16 bits each, for F_ATLAS and M_SHOP
 uint16_t toHalf(float f);

@@ -9,11 +9,33 @@ template <class T> static WGPUBuffer store(Gpu& g, const char* name, const std::
   T none{}; return g.buffer(name, std::max<size_t>(1, v.size()) * sizeof(T), STORE, v.empty() ? &none : v.data());
 }
 
+/// The lamps, and which of them matter where: a header (origin, cell size, cells each way), the lamps, then per cell of the city the 24
+/// strongest, as two numbers (from 1, 0 = none) per float. Everything has the size of a Light, so one binding serves all.
+static std::vector<Light> lightList(const std::vector<Light>& in) {
+  std::vector<Light> o(1); if (in.empty()) return o;
+  const float cell = 8; float lo[2] = {1e9f, 1e9f}, hi[2] = {-1e9f, -1e9f};
+  for (auto& l : in) for (int k = 0; k < 2; k++) { lo[k] = std::min(lo[k], l.p[k * 2] - 60); hi[k] = std::max(hi[k], l.p[k * 2] + 60); }
+  int nx = int((hi[0] - lo[0]) / cell) + 1, nz = int((hi[1] - lo[1]) / cell) + 1; size_t n = std::min<size_t>(in.size(), 4095);
+  o[0].p[0] = lo[0]; o[0].p[1] = lo[1]; o[0].p[2] = cell; o[0].color[0] = float(nx); o[0].color[1] = float(nz); o[0].color[2] = float(n);
+  o.insert(o.end(), in.begin(), in.begin() + long(n));
+  std::vector<std::pair<float, int>> best;
+  for (int z = 0; z < nz; z++) for (int x = 0; x < nx; x++) {
+    float cx = lo[0] + (float(x) + .5f) * cell, cz = lo[1] + (float(z) + .5f) * cell; best.clear();
+    for (size_t i = 0; i < n; i++) { const Light& l = in[i]; float dx = l.p[0] - cx, dz = l.p[2] - cz, d2 = dx * dx + dz * dz;
+      if (l.cosCut > -.99f && d2 > 144) { float q = sqrtf(d2); if ((-dx * l.dir[0] - dz * l.dir[2]) / q < l.cosCut * .8f - .2f) continue; } // turned away
+      best.push_back({-(l.color[0] + l.color[1] + l.color[2]) * l.r * l.r / std::max(d2, 25.f), int(i)}); }
+    size_t k = std::min<size_t>(24, best.size()); std::partial_sort(best.begin(), best.begin() + long(k), best.end());
+    float f[12] = {}; for (size_t i = 0; i < k; i++) f[i / 2] += float(best[i].second + 1) * (i % 2 ? 4096.f : 1.f);
+    Light c; static_assert(sizeof c == sizeof f); memcpy(&c, f, sizeof f); o.push_back(c);
+  }
+  return o;
+}
+
 void Renderer::setScene(const Scene& s, int threads) {
   bvh.build(s, threads);
   for (auto& t : bvh.tris) { const Material& m = s.materials[t.mat]; if (m.flags & F_CUTOUT) t.mat |= 0x10000; if (m.kind == M_GLASS) t.mat |= 0x20000; }
   bNodes = store(g, "nodes", bvh.nodes); bTris = store(g, "triangles", bvh.tris); bAttrs = store(g, "attributes", bvh.attrs);
-  bInst = store(g, "instances", bvh.instances); bMat = store(g, "materials", s.materials); bLights = store(g, "lights", s.lights);
+  bInst = store(g, "instances", bvh.instances); bMat = store(g, "materials", s.materials); bLights = store(g, "lights", lightList(s.lights));
   nLights = uint32_t(s.lights.size()); g0 = nullptr;
 }
 
@@ -37,6 +59,24 @@ void Renderer::setTextures(const std::vector<TextureSet>& sets) {
         half[(size_t(y) * (s / 2) + x) * 4 + c] = !which && c < 3 ? srgb8((linear8(v[0]) + linear8(v[1]) + linear8(v[2]) + linear8(v[3])) / 4) : uint8_t((v[0] + v[1] + v[2] + v[3] + 2) / 4);
       }
       px = std::move(half);
+    }
+  }
+  g0 = nullptr;
+}
+
+void Renderer::setAtlas(const Drawing& a, const Drawing& b) {
+  for (int k = 0; k < 2; k++) {
+    Drawing p = k ? b : a; if (p.px.empty()) { p.w = p.h = 1; p.px.assign(4, 255); }
+    int mips = 1; while (mips < 7 && (p.w >> mips) && (p.h >> mips)) mips++;
+    tAtlas[k] = g.texture("atlas", p.w, p.h, WGPUTextureFormat_RGBA8UnormSrgb, WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst, 1, mips);
+    for (int m = 0;; m++) {
+      g.upload(tAtlas[k], 0, m, p.w, p.h, 4, p.px.data()); if (m + 1 == mips) break;
+      Drawing h; h.w = p.w / 2; h.h = p.h / 2; h.px.resize(size_t(h.w) * h.h * 4);
+      for (int y = 0; y < h.h; y++) for (int x = 0; x < h.w; x++) for (int c = 0; c < 4; c++) {
+        const uint8_t* q = &p.px[(size_t(2 * y) * p.w + 2 * x) * 4 + c]; int v[4] = {q[0], q[4], q[size_t(p.w) * 4], q[size_t(p.w) * 4 + 4]};
+        h.px[(size_t(y) * h.w + x) * 4 + c] = c < 3 ? srgb8((linear8(v[0]) + linear8(v[1]) + linear8(v[2]) + linear8(v[3])) / 4) : uint8_t((v[0] + v[1] + v[2] + v[3] + 2) / 4);
+      }
+      p = std::move(h);
     }
   }
   g0 = nullptr;
@@ -124,8 +164,9 @@ void Renderer::bind() {
   if (!samp) { WGPUSamplerDescriptor d = WGPU_SAMPLER_DESCRIPTOR_INIT; d.addressModeU = d.addressModeV = d.addressModeW = WGPUAddressMode_Repeat; d.minFilter = d.magFilter = WGPUFilterMode_Linear; d.mipmapFilter = WGPUMipmapFilterMode_Linear; samp = wgpuDeviceCreateSampler(g.device, &d); }
   if (!uGlobals) uGlobals = g.buffer("globals", sizeof(Globals), WGPUBufferUsage_Uniform);
   if (!pt) pt = g.compute("path tracer", g.shader("pathtrace", shaderSource("pathtrace.wgsl")), "main");
+  if (!tAtlas[0]) setAtlas({}, {});
   if (!g0) g0 = bindGroup(g, wgpuComputePipelineGetBindGroupLayout(pt, 0), {{0, uGlobals}, {1, bNodes}, {2, bTris}, {3, bAttrs}, {4, bInst}, {5, bMat}, {6, bLights}, {7, bAlias},
-    {8, wgpuTextureCreateView(tEnv, nullptr)}, {9, wgpuTextureCreateView(tColor, nullptr)}, {10, wgpuTextureCreateView(tDetail, nullptr)}, {11, samp}});
+    {8, wgpuTextureCreateView(tEnv, nullptr)}, {9, wgpuTextureCreateView(tColor, nullptr)}, {10, wgpuTextureCreateView(tDetail, nullptr)}, {11, samp}, {12, wgpuTextureCreateView(tAtlas[0], nullptr)}, {13, wgpuTextureCreateView(tAtlas[1], nullptr)}});
   if (!g1) g1 = bindGroup(g, wgpuComputePipelineGetBindGroupLayout(pt, 1), {{0, film}});
 }
 

@@ -115,7 +115,7 @@ struct Viewer {
         r.setScene(scene, int(std::max(1u, std::thread::hardware_concurrency())));
 #endif
         scene.verts = {}; scene.index = {}; scene.triMat = {}; char t[120]; snprintf(t, sizeof t, "Unpacking the materials (%zu triangles)", r.bvh.tris.size()); r.bvh = {}; return next(t); }
-      case 3: { std::vector<TextureSet> sets; if (!scene.layers.empty() && !loadTextureSets(o.str("textures", "assets/textures"), scene.layers, sets)) { say("error", "The materials cannot be read."); failed = true; return false; } r.setTextures(sets); return next("Hanging up the sky"); }
+      case 3: { std::vector<TextureSet> sets; if (!scene.layers.empty() && !loadTextureSets(o.str("textures", "assets/textures"), scene.layers, sets)) { say("error", "The materials cannot be read."); failed = true; return false; } r.setTextures(sets); { Drawing a, b; decodeAtlas(scene.atlas[0], a); decodeAtlas(scene.atlas[1], b); r.setAtlas(a, b); } return next("Hanging up the sky"); }
       case 4: if (!changeSky()) return false; return next("Preparing the graphics card");
       case 5: configure(); size(); stage++; say("ready", "Ready"); last = now(); benchStart = now(); return true;
     }

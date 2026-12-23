@@ -22,6 +22,9 @@ const bin = createWriteStream(`${out}/scene.bin`);
 const sink = createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Headers', '*');
   if (req.method !== 'POST') { res.end(); return; }
+  if (req.url !== '/') { // a picture of its own
+    const parts = []; req.on('data', (d) => parts.push(d)); req.on('end', () => { writeFileSync(`${out}/${req.url.replace(/[^a-z.-]/g, '')}`, Buffer.concat(parts)); res.end('ok'); }); return;
+  }
   req.on('data', (d) => bin.write(d)); req.on('end', () => res.end('ok'));
 }).listen(0);
 const sinkPort = sink.address().port;
@@ -132,10 +135,20 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
   const near = window.__trees.filter(([m]) => Math.hypot(m[12] - x, m[14] - z) < radius), tm = new Float32Array(near.length * 16), tk = new Float32Array(near.length * 2);
   near.forEach(([m, a, b], i) => { tm.set(m, i * 16); tk[i * 2] = a; tk[i * 2 + 1] = b; });
   const trees = { count: near.length, matrices: await send(tm), kinds: await send(tk) };
-  const lamps = (await ctx.load('furniture')).street_lamp ?? null;
+  // Every street lamp: its light (x, y, z) and the way its arm points.
+  const heads = ctx.lampHeads ?? new Float32Array(), dirs = ctx.lampDirs ?? new Float32Array(), lit = [];
+  for (let i = 0; i < dirs.length; i++) if (Math.hypot(heads[i * 3] - x, heads[i * 3 + 2] - z) < radius) lit.push(heads[i * 3], heads[i * 3 + 1], heads[i * 3 + 2], dirs[i]);
+  const lamps = { count: lit.length / 4, at: await send(new Float32Array(lit)) };
+  // Drawings that a mesh shows through its texture coordinates.
+  const atlases = [];
+  for (const [name, want] of [['shop-fronts', (e) => e.isMesh && e.material.name === 'shopfronts'], ['shop-rooms', (e) => e.isMesh && e.geometry.attributes.room]]) {
+    const o = todo.find((e) => want(e) && e.material.map?.image?.toBlob); if (!o) continue;
+    const blob = await new Promise((ok) => o.material.map.image.toBlob(ok, 'image/png'));
+    await fetch(`http://localhost:${sinkPort}/${name}.png`, { method: 'POST', body: blob }); atlases.push(name);
+  }
   const groundAt = await send(ground);
   await flush();
-  return { x, z, radius, bytes: at, geometries: [...geometries.values()], meshes, skipped, trees, ground: { n, step: 4, at: groundAt }, lamps: !!lamps };
+  return { x, z, radius, bytes: at, geometries: [...geometries.values()], meshes, skipped, trees, ground: { n, step: 4, at: groundAt }, lamps, atlases };
 }, { x, z, radius, sinkPort });
 await browser.close(); sink.close(); site.kill();
 await new Promise((ok) => bin.end(ok));

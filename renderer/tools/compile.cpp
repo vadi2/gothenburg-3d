@@ -53,7 +53,7 @@ int main(int argc, char** argv) {
   for (auto& m : d.j["meshes"]) {
     const std::string path = m["path"], name = m["material"][0]["name"]; const json& mat = m["material"][0];
     auto has = [&](const char* w) { return path.find(w) != std::string::npos; };
-    static const char* skip[] = {"sky", "contact", "shadow-shape", "traffic-glow", "beams", "landmark-steps", "people", "passage-floors", "trees", "grass", "street dirt", "street wear", "wall-foot", "tram-signs", "tree-beds", "shops"};
+    static const char* skip[] = {"sky", "contact", "shadow-shape", "traffic-glow", "beams", "landmark-steps", "people", "passage-floors", "trees", "grass", "street dirt", "street wear", "wall-foot", "tram-signs", "tree-beds"};
     bool drop = false; for (auto w : skip) drop |= path.compare(0, strlen(w), w) == 0 || name == w || has((std::string("/") + w).c_str()); if (drop) continue;
     tally(path.substr(0, path.find('/')));
     const json& g = d.j["geometries"][m["geometry"].get<int>()]; const json& at = g["attributes"];
@@ -79,6 +79,26 @@ int main(int argc, char** argv) {
     if (at.contains("wireA")) { // hung wires: thin tubes, thicker with the distance or they would only be noise
       auto A = d.floats(at["wireA"]), B = d.floats(at["wireB"]), R = d.floats(at["wireR"]); uint16_t mt = mats("wire", {.color = {.03f, .03f, .03f}, .rough = .5f});
       for (size_t i = 0; i < R.size(); i++) { V3 a{A[i * 3], A[i * 3 + 1], A[i * 3 + 2]}, b{B[i * 3], B[i * 3 + 1], B[i * 3 + 2]}; float r = away(a); if (r < REACH) tube(world, a, b, std::max(R[i], .006f), r < NEAR ? 5 : 3, mt, {1, 1, 1}); }
+      continue;
+    }
+    if (path == "shops" && at.contains("uv")) { // signs and woodwork; behind the glass a drawn room each
+      auto U = d.floats(at["uv"]), L = d.floats(at["glow"]); std::vector<float> R = at.contains("room") ? d.floats(at["room"]) : std::vector<float>(), Q = at.contains("kind") ? d.floats(at["kind"]) : std::vector<float>();
+      Mat4 q; memcpy(q.m, M, 64); auto shines = [](float g) { return g < -1.5f ? .5f : g < -1.001f ? -g - .5f : std::fabs(g); };
+      for (size_t t = 0; t < tris; t++) {
+        V3 p[3], n[3], c[3]; float uv[3][2]; for (int k = 0; k < 3; k++) { uint32_t v = I[t * 3 + size_t(k)]; p[k] = q.point(pos(v)); n[k] = nor(v); c[k] = col(v); uv[k][0] = U[v * 2]; uv[k][1] = U[v * 2 + 1]; }
+        if (away(p[0]) > REACH) continue; uint32_t v0 = I[t * 3]; float g = shines(L[v0]);
+        if (R.empty()) {
+          int k = int(Q[v0] + .5f); static const char* names[] = {"shop sign", "awning cloth", "shop wood", "shop board", "shop metal", "shop stone"}; k = std::clamp(k, 0, 5); int b = int(g * 5 + .5f);
+          Material mt{.rough = k == 1 ? .85f : k == 5 ? .75f : k == 4 ? .35f : .42f, .metal = k == 4 ? .85f : 0.f, .flags = F_ATLAS | F_WET, .extra = float(b) / 5 * 1.6f}; mt.kind = k == 2 || k == 3 ? M_PAINT : M_OPAQUE;
+          world.tri(p, n, c, mats(std::string(names[k]) + (b ? " lit " + std::to_string(b) : ""), mt), uv, true); continue; }
+        float room = R[v0], w = std::fmod(std::fabs(room), 100.f), l = g * (.55f + .55f * .9f);
+        uint32_t id = uint32_t(std::clamp(w * 20 + .5f, 1.f, 255.f)) | (room < 0 ? 256u : 0u) | uint32_t(std::clamp(l * .72f * 255, 0.f, 255.f)) << 16;
+        world.triRaw(p, n[0], uv, id, mats("shop window", {.rough = .02f, .kind = M_SHOP}), true);
+        if (t % 2 == 0) { // one lamp of the list for each pane: what falls out onto the pavement
+          V3 far = p[0]; float top = 0; for (int k = 1; k < 3; k++) { V3 e = p[k] - p[0]; if (dot(e, e) > top) { top = dot(e, e); far = p[k]; } }
+          V3 e = far - p[0]; float area = std::hypot(e.x, e.z) * std::fabs(e.y); if (area < .3f) continue; float r = std::min(.4f, std::sqrt(area) * .3f), I0 = 2.2f * l * area; V3 at0 = (p[0] + far) * .5f + n[0] * .12f;
+          Light a{{at0.x, at0.y, at0.z}, r, {I0, I0 * .76f, I0 * .5f}, 0, {n[0].x, n[0].y, n[0].z}}; for (float& x : a.color) x /= 3.1416f * r * r; s.lights.push_back(a); }
+      }
       continue;
     }
     if (at.contains("aWall")) {
@@ -167,7 +187,8 @@ int main(int argc, char** argv) {
       uint16_t mt = 0; V3 fixed; V3* use = nullptr;
       if (path == "terrain") {
         std::vector<float> paved = d.floats(at["paved"]);
-        put = [&, paved](Geo& o, const Mat4& q, V3 tint, size_t t) { V3 g{1, 1, 1}; bool pv = paved[I[t * 3]] + paved[I[t * 3 + 1]] + paved[I[t * 3 + 2]] > 1.5f;
+        put = [&, paved](Geo& o, const Mat4& q0, V3 tint, size_t t) { V3 g{1, 1, 1}; Mat4 q = q0; q.m[13] += .08f; // it lies a little deep, out of the way of everything on it
+          bool pv = paved[I[t * 3]] + paved[I[t * 3 + 1]] + paved[I[t * 3 + 2]] > 1.5f;
           plain(o, q, tint, t, pv ? mats("paved ground", {.color = {.17f, .165f, .155f}, .rough = .85f, .layer = mats.layer("asphalt"), .scale = 2.6f, .flags = F_WET | F_GROUND}) : mats("lawn", {.color = {.8f, .8f, .8f}, .rough = .95f, .layer = mats.layer("lawn"), .scale = 2.4f, .texMix = 1, .flags = F_WET}), &g); };
       } else {
         if (path == "water" || (path.empty() && own.x < .1f && at.contains("color"))) { mt = mats("water", {.color = {.012f, .022f, .02f}, .rough = .02f, .kind = M_WATER, .extra = 1}); fixed = {1, 1, 1}; use = &fixed; }
@@ -180,10 +201,24 @@ int main(int argc, char** argv) {
         else if (has("bridge-bars") || has("posts") || has("bollards")) mt = mats("painted metal", {.rough = .42f, .flags = F_WET});
         else if (has("bridges")) mt = mats("bridge concrete", {.rough = .82f, .layer = mats.layer("concrete"), .scale = 3.f});
         else if (name == "vehicle-window" || has("glass") || mat["transparent"].get<bool>()) mt = mats("clear glass", {.color = {.5f, .6f, .6f}, .rough = .02f, .kind = M_GLASS});
-        else if (path.compare(0, 7, "traffic") == 0 || path.compare(0, 5, "trams") == 0) mt = mats("car paint", {.rough = .45f, .kind = M_PAINT});
+        else if (path.compare(0, 7, "traffic") == 0 || path.compare(0, 4, "tram") == 0) mt = mats("car paint", {.rough = .45f, .kind = M_PAINT});
         else if (name == "stone rim") mt = mats("granite kerb", {.rough = .7f, .layer = mats.layer("concrete"), .scale = 1.5f, .flags = F_WET});
         else mt = mats("painted metal", {.rough = .42f, .flags = F_WET});
-        put = [&, mt, use](Geo& o, const Mat4& q, V3 tint, size_t t) { plain(o, q, tint, t, mt, use); };
+        std::vector<float> part = at.contains("part") ? d.floats(at["part"]) : std::vector<float>(), glow = at.contains("glow") && path.compare(0, 4, "tram") == 0 ? d.floats(at["glow"]) : std::vector<float>();
+        put = [&, mt, use, part, glow](Geo& o, const Mat4& q, V3 tint, size_t t) {
+          uint32_t v = I[t * 3]; uint16_t m2 = mt; V3 white{1, 1, 1};
+          if (!part.empty()) { // PART in src/traffic/models.js
+            int k = int(part[v] + .5f); if (k != 1) tint = white;
+            if (k == 6) { plain(o, q, tint, t, mats("headlight", {.emit = {330, 300, 255}, .kind = M_EMIT, .extra = -1}), &white); return; }
+            if (k == 2) { plain(o, q, tint, t, mats("tail light", {.emit = {9, .32f, .12f}, .kind = M_EMIT}), &white); return; }
+            if (k == 0 || k == 3 || k == 8 || k >= 10) m2 = mats("car fittings", {.rough = .6f}); }
+          if (!glow.empty() && glow[v] > .005f) {
+            if (glow[v] > 1.5f) { V3 c = col(v) * 40.f; plain(o, q, tint, t, mats("tram lamp " + std::to_string(pack8(col(v)) & 0xffffff), {.emit = {c.x, c.y, c.z}, .kind = M_EMIT}), &white); return; }
+            m2 = mats("tram window", {.color = {.03f, .035f, .035f}, .rough = .04f, .emit = {1.5f, 1.25f, .9f}, .kind = M_PAINT}); plain(o, q, tint, t, m2, &white); return; }
+          plain(o, q, tint, t, m2, use); };
+        if (!part.empty() && name != "vehicle-window") for (size_t k = 0; k < count; k++) { // dipped headlights
+          Mat4 q; memcpy(q.m, M + k * 16, 64); for (float side : {-1.f, 1.f}) { V3 c{0, 0, 0}; float n = 0; for (uint32_t v = 0; v < part.size(); v++) if (int(part[v] + .5f) == 6 && P[v * 3] * side > 0) { c = c + pos(v); n += 1; } if (!n) continue;
+            V3 a = q.point(c * (1 / n) + V3{0, 0, .12f}), f = norm(q.dir({side * .02f, -.045f, 1})); if (away(a) > MID) continue; s.lights.push_back({{a.x, a.y, a.z}, .07f, {9000, 8200, 7000}, .80f, {f.x, f.y, f.z}}); } }
       }
       // Few or small: into the one big mesh. Many: instances.
       if (count > 1 && tris * count > 3000) {
@@ -195,6 +230,14 @@ int main(int argc, char** argv) {
       continue;
     }
     for (size_t k = 0; k < count; k++) { Mat4 q; memcpy(q.m, M + k * 16, 64); for (size_t t = 0; t < tris; t++) put(world, q, {1, 1, 1}, t); }
+    if (path == "roads" || path == "paths" || path == "landuse") { // these are sheets: give their open edges a kerb, so that nobody looks under them
+      Mat4 q; memcpy(q.m, M, 64); uint16_t mt = mats("kerb", {.color = {.26f, .25f, .24f}, .rough = .75f, .layer = mats.layer("granite"), .scale = 1.6f, .flags = F_WET});
+      auto id = [&](V3 p) { return (uint64_t(uint32_t(int(std::lround(p.x * 50)) + (1 << 20))) << 42) ^ (uint64_t(uint32_t(int(std::lround(p.z * 50)) + (1 << 20))) << 21) ^ uint32_t(int(std::lround(p.y * 20)) + 1000); };
+      std::map<std::pair<uint64_t, uint64_t>, std::pair<int, size_t>> edge;
+      for (size_t t = 0; t < tris; t++) { if (away(q.point(pos(I[t * 3]))) > MID * 1.3f) continue; for (size_t e = 0; e < 3; e++) { uint64_t a = id(q.point(pos(I[t * 3 + e]))), b = id(q.point(pos(I[t * 3 + (e + 1) % 3]))); if (a == b) continue; auto& x = edge[{std::min(a, b), std::max(a, b)}]; x.first++; x.second = t * 3 + e; } }
+      for (auto& [k, x] : edge) if (x.first == 1) { size_t t = x.second / 3 * 3, e = x.second % 3; V3 a = q.point(pos(I[t + e])), b = q.point(pos(I[t + (e + 1) % 3])), c = q.point(pos(I[t + (e + 2) % 3])); V3 n = cross(b - a, V3{0, 1, 0}); if (dot(n, c - a) > 0) std::swap(a, b);
+        V3 dn{0, -.32f, 0}; world.quad(a + dn, b + dn, b, a, {1, 1, 1}, mt); }
+    }
   }
 
   tally("");
@@ -210,11 +253,22 @@ int main(int argc, char** argv) {
     for (int k = 0; k < 3 * VAR; k++) for (int far = 0; far < 2; far++) { auto& list = far ? low[size_t(k)] : in[size_t(k)]; if (list.empty()) continue; Geo o; tree(o, mats, k / VAR, uint32_t(k % VAR) * 77 + 5, far ? .22f : 1.f); report["trees"] += o.tris() * list.size(); many.push_back({std::move(o), std::move(list)}); }
   }
 
+  if (d.j["lamps"].is_object()) { // Street lamps: warm white, along the streets thrown down, in the parks all round.
+    const json& l = d.j["lamps"]; const float* L = d.raw(l["at"]); size_t n = l["count"]; const json& gr = d.j["ground"]; const float* G = d.raw(gr["at"]); int gn = gr["n"]; float gs = gr["step"], gx = d.j["x"], gz = d.j["z"];
+    uint16_t lens = mats("street lamp", {.emit = {300, 205, 118}, .kind = M_EMIT, .extra = .15f});
+    for (size_t i = 0; i < n; i++) { V3 p{L[i * 4], L[i * 4 + 1] - .06f, L[i * 4 + 2]}; if (away(p) > REACH) continue;
+      int ix = std::clamp(int((p.x - gx) / gs + float(gn - 1) / 2 + .5f), 0, gn - 1), iz = std::clamp(int((p.z - gz) / gs + float(gn - 1) / 2 + .5f), 0, gn - 1); float up = p.y - G[iz * gn + ix]; bool low = up < 5;
+      Light a{{p.x, p.y - .02f, p.z}, .15f, {300, 205, 118}, low ? -.2f : .15f, {0, -1, 0}}; float k = low ? .22f : up < 7 ? .6f : 1.f; for (float& c : a.color) c *= k;
+      s.lights.push_back(a); if (away(p) < MID) bowl(world, p, .15f, .06f, k < 1 ? mats(low ? "path lamp" : "side street lamp", {.emit = {300 * k, 205 * k, 118 * k}, .kind = M_EMIT, .extra = .15f}) : lens); }
+  }
+  for (int k = 0; k < 2; k++) { std::ifstream f(std::string(argv[1]) + (k ? "/shop-rooms.png" : "/shop-fronts.png"), std::ios::binary); if (f) s.atlas[k].assign(std::istreambuf_iterator<char>(f), {}); }
+
   auto add = [&](Geo& o) { Mesh me{uint32_t(s.index.size()), uint32_t(o.index.size() / 3)}; uint32_t b = uint32_t(s.verts.size()); s.verts.insert(s.verts.end(), o.verts.begin(), o.verts.end()); for (uint32_t i : o.index) s.index.push_back(b + i); s.triMat.insert(s.triMat.end(), o.mat.begin(), o.mat.end()); s.meshes.push_back(me); return uint32_t(s.meshes.size() - 1); };
   Instance one{}; one.m[0] = one.m[5] = one.m[10] = 1; one.mesh = add(world); s.instances.push_back(one);
   for (auto& [o, in] : many) { uint32_t id = add(o); for (auto& i : in) { i.mesh = id; s.instances.push_back(i); } }
   if (!s.save(argv[2])) return 1;
   { std::string f = argv[2]; f = f.substr(0, f.rfind('.')) + ".layers"; std::ofstream o(f); for (auto& l : s.layers) o << l << "\n"; } // the texture sets it needs, for tools/pack-web.py
   for (auto& [k, n] : report) printf("  %-22s %zu\n", k.c_str(), n);
+  printf("%zu lamps\n", s.lights.size());
   printf("%zu triangles once, %zu in all; %zu instances, %zu materials, %.1f s\n", world.tris(), s.index.size() / 3, s.instances.size(), s.materials.size(), std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
 }

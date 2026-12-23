@@ -23,4 +23,10 @@ bool loadTextureSets(const std::string& dir, const std::vector<std::string>& nam
   }
   return true;
 }
+bool decodeAtlas(const std::vector<uint8_t>& png, Drawing& o) {
+  if (png.empty()) return false; int c; uint8_t* d = stbi_load_from_memory(png.data(), int(png.size()), &o.w, &o.h, &c, 4); if (!d) return false;
+  o.px.assign(d, d + size_t(o.w) * o.h * 4); stbi_image_free(d);
+  for (size_t i = 0; i < o.px.size(); i += 4) if (o.px[i + 3] < 255) for (size_t k = 0; k < 3; k++) o.px[i + k] = uint8_t(o.px[i + k] * o.px[i + 3] / 255); // premultiplied: no halo round what stands in a window
+  return true;
+}
 bool writePng(const std::string& path, int w, int h, const uint8_t* rgb) { return stbi_write_png(path.c_str(), w, h, 3, rgb, w * 3); }

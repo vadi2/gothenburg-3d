@@ -143,14 +143,20 @@ fn direct(s: Surf, l: Lobes, v: vec3f) -> vec3f {
     c += e.f * sky(q.d, 1.0) * (q.pdf / (q.pdf * q.pdf + e.pdf * e.pdf));
   }
   if (G.lights > 0u && G.lightScale > 0.0) {
-    // Pick one of a few random lamps by what it would give here.
-    var pick = 0u; var sum = 0.0; var best = 0.0;
-    for (var k = 0u; k < 12u; k++) {
-      let r = rand2(); let j = min(u32(r.x * f32(G.lights)), G.lights - 1u); let L = lights[j];
-      let to = L.p - s.p; let d2 = max(dot(to, to), L.r * L.r); let dir = to / sqrt(d2);
-      let spot = smoothstep(L.cosCut, mix(L.cosCut, 1.0, 0.5), dot(-dir, L.dir));
-      let w = luma(L.color) * L.r * L.r / d2 * (max(dot(s.n, dir), 0.0) + 0.05 + s.trans) * select(1.0, spot, L.cosCut > -0.99);
-      sum += w; if (r.y * sum < w) { pick = j; best = w; }
+    // One of the strongest lamps around here, picked by what each would give this surface.
+    var pick = 0u; var sum = 0.0; var best = 0.0; var u = rand2().x;
+    let H = &lights[0]; let c0 = floor((s.p.xz - (*H).p.xy) / (*H).p.z); let size = (*H).color.xy;
+    if (all(c0 >= vec2f(0.0)) && all(c0 < size)) {
+      let C = lights[1u + u32((*H).color.z) + u32(c0.y * size.x + c0.x)];
+      let q = array<f32, 12>(C.p.x, C.p.y, C.p.z, C.r, C.color.x, C.color.y, C.color.z, C.cosCut, C.dir.x, C.dir.y, C.dir.z, C.pad);
+      for (var k = 0u; k < 24u; k++) {
+        let two = q[k / 2u]; let hi = floor(two / 4096.0); let j = u32(select(two - hi * 4096.0, hi, (k & 1u) == 1u)); if (j == 0u) { break; }
+        let L = lights[j]; let to = L.p - s.p; let d2 = max(dot(to, to), L.r * L.r); let dir = to / sqrt(d2);
+        let spot = smoothstep(L.cosCut, mix(L.cosCut, 1.0, 0.5), dot(-dir, L.dir));
+        let w = luma(L.color) * L.r * L.r / d2 * (max(dot(s.n, dir), 0.0) + 0.05 + s.trans) * select(1.0, spot, L.cosCut > -0.99);
+        if (w <= 0.0) { continue; }
+        sum += w; let p = w / sum; if (u < p) { pick = j; best = w; u /= p; } else { u = (u - p) / (1.0 - p); }
+      }
     }
     if (best > 0.0) {
       let L = lights[pick]; let to = L.p - s.p; let dist = length(to); let dir = to / dist;
@@ -159,7 +165,9 @@ fn direct(s: Surf, l: Lobes, v: vec3f) -> vec3f {
       let i = basis(dir) * vec3f(cos(a) * sz, sin(a) * sz, cz); let e2 = evalBsdf(s, l, v, i);
       let spot = select(1.0, smoothstep(L.cosCut, mix(L.cosCut, 1.0, 0.5), dot(-dir, L.dir)), L.cosCut > -0.99);
       if (luma(e2.f) * spot > 1e-7 && visible(offset(s, i), i, max(dist - L.r - 0.15, 0.01))) {
-        c += e2.f * L.color * G.lightScale * spot * 2.0 * PI * (1.0 - cosMax) * (sum / 12.0 / best) * f32(G.lights);
+        // Smooth surfaces see the lamp itself (see M_EMIT in path()): the two share the light by how well each finds it.
+        let p = 1.0 / (2.0 * PI * (1.0 - cosMax));
+        c += e2.f * L.color * G.lightScale * spot * (p / (p * p + e2.pdf * e2.pdf)) * (sum / best);
       }
     }
   }
@@ -188,6 +196,20 @@ fn window(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> ve
   if (blind < 0.45 && abs(uv.x) > half_.x * (0.62 + 0.25 * h01(seed + 14u))) { c2 = vec3f(0.5, 0.48, 0.44) * fold * (day * 0.10 + vec3f(1.0, 0.62, 0.32) * lit * G.lightScale * 0.10); }
   else if (blind > 0.85 && uv.y > half_.y * (h01(seed + 15u) * 1.6 - 0.8)) { c2 = vec3f(0.55, 0.53, 0.48) * (day * 0.12 + vec3f(1.0, 0.62, 0.32) * lit * G.lightScale * 0.12); }
   return c2 * 0.85;
+}
+
+/// The room behind a shop window. `size`: width of the room, which way the drawing runs, brightness; packed by the scene compiler.
+fn shop(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> vec3f {
+  let a = &attrs[h.tri]; let w = 1.0 - h.u - h.v; let id = (*a).color;
+  let uv = unpack2x16unorm((*a).uv[0]) * w + unpack2x16unorm((*a).uv[1]) * h.u + unpack2x16unorm((*a).uv[2]) * h.v;
+  let n = (*s).ng; let T = normalize(vec3f(n.z, 0.0, -n.x)); let B = cross(n, T);
+  let at = vec2f(dot((*s).p, T), (*s).p.y); let bend = (vec2f(noise(at * 0.9, 51u), noise(at * 0.9, 52u)) - 0.5) * 0.008;
+  (*s).n = normalize(n + T * bend.x + B * bend.y);
+  let c = clamp(-dot((*s).n, d), 0.0, 1.0); let f1 = schlick(vec3f(0.043), c).x; *F = 2.0 * f1 / (1.0 + f1);
+  let turn = select(1.0, -1.0, ((id >> 8u) & 1u) == 1u);
+  let light = vec3f(1.0, 0.76, 0.50) * f32((id >> 16u) & 0xffu) / 255.0 * 6.0 * G.lightScale;
+  let day = sky(vec3f(n.x, 0.35, n.z), 6.0) * PI;
+  return shopRoom(uv, vec3f(dot(d, T) * turn, d.y, -dot(d, n)), f32(id & 0xffu) * 0.05, coneWidth, light, day) * 0.88;
 }
 
 struct Path { L: vec3f, albedo: vec3f, normal: vec3f, dist: f32, direct: vec3f }; // direct: haze, sky and lamps seen without any bounce
@@ -234,9 +256,15 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
     if (step == 0u) { // mirrors are marked by a short normal: the live filter treats them with more care
       out.albedo = s.albedo; out.normal = s.n; out.dist = h.t; if (s.kind == M_WATER) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; } else if (s.coat > 0.4 || s.rough < 0.12) { out.normal = s.n * 0.5; } }
     let v = -d;
-    if (s.kind == M_EMIT) { out.L += min(T * s.emit * G.lightScale, vec3f(select(G.clampAt, 1e9, mirror))); if (step == 0u) { out.direct = out.L; } break; }
-    if (s.kind == M_WINDOW) {
-      var F = 0.0; let inside = window(&s, h, d, &F);
+    if (s.kind == M_EMIT) {
+      let R = materials[s.mat].extra;                                    // also in the list of lamps: share with direct()
+      if (R > 0.0 && lastPdf > 0.0) { let p = 1.0 / (2.0 * PI * (1.0 - sqrt(1.0 - min(R * R / (h.t * h.t), 0.98)))); T *= lastPdf * lastPdf / (lastPdf * lastPdf + p * p); }
+      else if (R < 0.0 && !mirror) { break; }
+      out.L += min(T * s.emit * G.lightScale, vec3f(select(G.clampAt, 1e9, mirror))); if (step == 0u) { out.direct = out.L; } break; }
+    if (s.kind == M_WINDOW || s.kind == M_SHOP) {
+      var F = 0.0; var inside: vec3f;
+      if (s.kind == M_SHOP) { inside = shop(&s, h, d, &F); if (!mirror) { inside *= 0.0; } } // its light on the street is in the list of lamps
+      else { inside = window(&s, h, d, &F); }
       if (step == 0u) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; }
       out.L += T * (1.0 - F) * inside;
       T *= F * vec3f(0.97, 1.0, 0.98); d = reflect(d, s.n); if (dot(d, s.ng) < 0.0) { d = reflect(d, s.ng); }

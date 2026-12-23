@@ -22,6 +22,7 @@ uint16_t toHalf(float f) {
   if (e <= 0) return s; if (e >= 31) return s | 0x7bff;
   return uint16_t(s | (uint32_t(e) << 10) + (m + 0x1000 >> 13));
 }
+uint32_t packUnitUV(float u, float v) { auto q = [](float f) { return uint32_t(fminf(fmaxf(f, 0), 1) * 65535 + .5f); }; return q(u) | q(v) << 16; }
 uint32_t packUV(float u, float v) { return toHalf(u) | uint32_t(toHalf(v)) << 16; }
 
 // ---- file: "GSC1", then chunks [id, raw bytes, packed bytes, data...]
@@ -57,6 +58,7 @@ bool Scene::save(const std::string& path) const {
   s.clear(); char b[512];
   for (auto& t : shots) { snprintf(b, sizeof b, "%s %g %g %g %g %g %g %g %g %g %g\n", t.name.c_str(), t.eye[0], t.eye[1], t.eye[2], t.at[0], t.at[1], t.at[2], t.focal, t.focus, t.stop, t.roll); s += b; }
   put(f, 10, s.data(), s.size());
+  for (uint32_t k = 0; k < 2; k++) if (!atlas[k].empty()) putv(f, 11 + k, atlas[k]);
   fclose(f); return true;
 }
 
@@ -77,6 +79,7 @@ bool Scene::parse(const uint8_t* d, size_t size) {
       case 5: raw = planes(raw.data(), raw.size(), sizeof(Instance), true); take(instances); break;
       case 6: take(materials); break; case 7: take(lights); break;
       case 8: materialNames = split(s); break; case 9: layers = split(s); break;
+      case 11: take(atlas[0]); break; case 12: take(atlas[1]); break;
       case 10: for (auto& l : split(s)) { Shot t; char nm[64]; if (sscanf(l.c_str(), "%63s %f %f %f %f %f %f %f %f %f %f", nm, t.eye, t.eye + 1, t.eye + 2, t.at, t.at + 1, t.at + 2, &t.focal, &t.focus, &t.stop, &t.roll) >= 7) { t.name = nm; shots.push_back(t); } }
     }
   }
