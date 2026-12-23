@@ -24,6 +24,9 @@ and every pitched non-green roof to at most 0.36. In the photo the greens reach 
 - **Avenyn** [avenyn-air]: bright red sheet leads, then green, light grey, dark flat roofs. The game has red and black; add grey and green.
 - **Haga** [haga-roofs, haga-above]: nearly all red: sheet `#754d4f`, tiles `#815843`. One pale mint roof in view.
 
+- **Haga and Linné from Järntorget** [jarntorget-air]: a nearly unbroken field of **pink-red sheet and tiles**, `#c67d6d` to `#ed9e93` in full sun, far lighter than expected, with single
+  copper-green roofs `#b1c7c1` (about one in fifteen, counted by eye). Rows of small skylights and brick chimneys on each.
+
 ## What stands on them
 Seen in [magasin-air] and [avenyn-air], on almost every house; the game's roofs are nearly empty from above:
 - brick or sheet-clad chimneys, 2–6 per house, often painted like the roof;

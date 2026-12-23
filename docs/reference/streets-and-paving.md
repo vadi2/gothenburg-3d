@@ -59,7 +59,13 @@ Closer [bf A1, A2]: each footway is 4–5 parallel strips from the wall to the k
 setts, then a wide field of setts to the kerb. In sun: asphalt `#a3a097`, between the rails browner `#999089`, slab `#b6b4ae`, setts `#aaa095` with joints
 `#4f483c`. A double white line runs between the two tracks, and a pale kerb strip separates them from the lane. Game: one field of slabs plus one strip of setts.
 
+At the corner of Vasagatan [avenyn-vasagatan]: footway of **square slabs about 0.7–0.8 m** (estimated from a shoe), rough like coarse sandpaper, `#a8a198` in sun, `#827e77` in
+shade, joints dark and 1 cm wide, not quite level with each other, long pale scratches. A line of small dark setts separates them from the crossing.
+
 ## Järntorget
+From above [jarntorget-air]: the square is divided by **long lines of pale slabs** running from the houses to the tram stop, 6–8 m apart (estimated), with setts between.
+In sun it reads warm grey-beige, in shade blue-grey `#525d6d`.
+
 Seen [bf J1, J2, J4]: the whole square is **one field of oblong setts**, warm grey-brown `#817972`, 10–14 cm (estimated), in slightly curved rows, in parts divided by
 straight bands of pale slabs 0.35–0.4 m wide into large rectangles. Game (-830,860): setts and
 bands are there, but sand-coloured, far too pale, like Gustaf Adolfs torg.

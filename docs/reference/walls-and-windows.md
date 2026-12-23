@@ -26,9 +26,17 @@ Seen [avenyn-air]. Building centres from the game's own data; these are single h
 White and cream dominate (`#eaedec` modern, `#dadacf` cream, `#adb4bc` grey-white; cloudy day). Red brick is the exception here.
 About a third of the houses in this view are from the 20th century, with horizontal windows and balconies (assumed share).
 
+Close up [avenyn-16], Kungsportsavenyen 16–22: cream plaster `#ebdfce` in sun, ground floor cut into **deep rounded horizontal blocks** (about 0.35 m high, joints 5–8 cm deep, estimated),
+smooth pale stone plinth `#c5bfaf` of 0.6 m with stains, carved brackets under the balcony. The shop is one black steel-and-glass opening *between* such piers, name in loose thin
+letters straight on the plaster. Enamel street sign, dark blue with white letters; grey utility box against the wall.
+
 ## Järntorget
-Seen [jarntorget-trams]: the landmark is a **pale pink plaster house of six to seven floors** with a cut corner, bay windows, red tile
-roof and dormers. In the game that end of the square is low and red. The tower house (Folkets hus) and a green roof stand beside it.
+Seen [jarntorget-air, jarntorget-trams]: the landmark at (-830,865) is an **orange-pink brick house** (`#a17968`, light `#bb9a8c`; an earlier version of this note
+said pink plaster, that was wrong): five floors and a mansard of blue-grey sheet `#7a7377` with a row of pointed gable dormers, **three round corner bays with
+onion-shaped blue-grey domes** `#687d9b`, stripes and arches in darker brick, iron balconies in columns, small shops in the ground floor. Behind it the roof is pink-red sheet.
+Beside it across Landsvägsgatan (-786,872) a cream house `#d1c5c1` of four floors with a red roof; on the square's east side (-760,836) an office of seven floors with
+**white bands above and three black floors below**, its roof copper-green. In front stand **two low kiosks** (-838,822 and -805,816) in grey plaster with small arched windows and hipped pale metal roofs.
+In the game that end of the square was low and red when first compared. The tower house (Folkets hus) and a green roof stand beside it.
 
 ## Around Långgatorna and Magasinsgatan
 - Seen [tredje-lang]: red brick with **dark header bands** and pale stone keystones; next door yellow-beige rusticated plaster.
