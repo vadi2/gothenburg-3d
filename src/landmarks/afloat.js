@@ -6,17 +6,27 @@ import { isShip } from './ships.js';
 /** Moored ships that landmarks-river.js models by itself: middle in metres, east and north. */
 export const VIKING = { e: -86.5, n: 616 }, EIRA = { e: -612.2, n: -202.6 };
 
+/** Middles (decimetres, east and north) of all that floats: islands of the map there are no land. */
+export function moorings(buildings) {
+  const at = [VIKING, EIRA].map(({ e, n }) => [e * 10, n * 10]);
+  for (const b of buildings) if (isShip(b)) at.push(middle(b));
+  return at;
+}
+
+function middle({ r: [p] }) {
+  let x = 0, y = 0;
+  for (let k = 0; k < p.length; k += 2) { x += p[k]; y += p[k + 1]; }
+  return [(2 * x) / p.length, (2 * y) / p.length];
+}
+
 /** Takes ships and houseboats, the islands they lie on and the ways on board out of the layers. Returns the vessels, last one first. */
 export function clearShips({ buildings, water, segments }) {
-  const ships = [], at = [VIKING, EIRA].map(({ e, n }) => [e * 10, n * 10]);
+  const ships = [], at = moorings(buildings);
   for (let i = buildings.length - 1; i >= 0; i--) {
-    const b = buildings[i], p = b.r[0];
+    const b = buildings[i];
     if (!isShip(b)) continue;
     buildings.splice(i, 1);
     ships.push(b);
-    let x = 0, y = 0;
-    for (let k = 0; k < p.length; k += 2) { x += p[k]; y += p[k + 1]; }
-    at.push([(2 * x) / p.length, (2 * y) / p.length]);
   }
   for (const w of water) if (w.r?.length > 1) w.r = w.r.filter((r, k) => !k || !at.some(([x, y]) => pointInRing(x, y, r)));
   // Footways and the destroyer's mine rails would become bridges through the hulls.

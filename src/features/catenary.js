@@ -264,7 +264,13 @@ function* build(ctx) {
     }
     return false;
   }
-  function addMast(x, z) { masts.push({ x, z }); }
+  const standing = new Grid(10);
+  for (const m of mapped) standing.insert(m, m.x, m.z, m.x, m.z);
+  function addMast(x, z) {
+    if (standing.near(x, z, 0.5).some((o) => Math.hypot(o.x - x, o.z - z) < 0.5)) return; // the wires on both sides of a joint share one
+    const m = { x, z };
+    masts.push(m); standing.insert(m, x, z, x, z);
+  }
 
   const pt = { x: 0, z: 0, dx: 0, dz: 0 };
   function pointAt(tr, s) {
