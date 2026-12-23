@@ -1,6 +1,6 @@
 # The towers of the skyline
 
-Of the city's six tallest houses, **three are missing from the game**: Kineum, Draken and Gårda Vesta stand there as ordinary blocks of 13 to 23 m. They are what people know the new skyline by.
+**Kineum, Draken and Gårda Vesta are in the game since #598** (23 December, looked at in Standard on c6afe4f), with their real height and their own walls. The column "In the game" and the notes on them below describe the time before. Still missing: Gamlestads torg.
 Heights from the builders' and architects' pages and news articles, read on 23 December 2026; sources differ by a few metres. **Seen** = in a photo, (a) = assumed. Photo names: [photos.md](photos.md). Compared in Standard on 53d4f8c.
 
 | House | Real height, floors, year | Place x,z | In the game |
@@ -16,7 +16,7 @@ Heights from the builders' and architects' pages and news articles, read on 23 D
 | SKF's office | 45 m, 12 and a top box, 1960s | 2783,-2324 | 56.8 m, too tall |
 | Kronjuvelen | 83 m, 26, 2022 | -3129,512 | 84.7 m |
 
-Three hand-made models (T09 or T23) fix it; setting only the height gives a glass office with the wrong outline. Look from -700,560, 70 m up, yaw 218 (Draken) and 1330,330, 60 m up, yaw 55 (Gårda).
+Look from -700,560, 70 m up, yaw 218 (Draken) and 1330,330, 60 m up, yaw 55 (Gårda).
 
 ## Kineum (seen, [kineum])
 - **Outline**: a lens with straight sides, wide and thin: two long fronts and narrow ends broken at an angle, so about six upright faces. About 1,100 m² on the ground (written).
