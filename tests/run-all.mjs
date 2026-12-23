@@ -10,8 +10,8 @@ import { join, resolve } from 'node:path';
 // Tools, not tests: they take arguments or run for minutes.
 const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
 const LIMIT = 6 * 60_000; // per test
-// Long tests that take --part=1/2: the parts run as tests of their own, and the test passes if every part does.
-const PARTS = { 'bike-share-docks': 2, 'ride-feel': 2 };
+// Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
+const PARTS = { 'bike-share-docks': 3, 'ride-feel': 2 };
 
 const args = process.argv.slice(2);
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
@@ -45,6 +45,7 @@ async function run({ test, part, parts }) {
   const timer = setTimeout(() => { log += `\nStopped after ${LIMIT / 60_000} minutes.\n`; process.kill(-child.pid, 'SIGKILL'); }, LIMIT);
   const code = await new Promise((r) => child.on('close', r));
   clearTimeout(timer);
+  try { process.kill(-child.pid, 'SIGKILL'); } catch { /* nothing left: a test that crashed leaves its server behind */ }
   rmSync(dir, { recursive: true, force: true });
   const result = { test, name, ok: code === 0, seconds: Math.round((Date.now() - t0) / 1000) };
   console.log(`\n===== ${name}: ${result.ok ? 'passed' : 'FAILED'} in ${result.seconds} s\n${log.trimEnd()}`);
