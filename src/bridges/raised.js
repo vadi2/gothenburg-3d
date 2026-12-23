@@ -9,6 +9,7 @@ import { roadWidth } from '../core/road-width.js';
 
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service']);
+const MINOR = new Set(['unclassified', 'residential', 'living_street', 'service']);
 const RAILS = new Set(['tram', 'standard_gauge']);
 const RAIL_W = 3.2;              // deck width of one track
 const STAIRS = 3;                       // steps climb this much faster,
@@ -306,12 +307,17 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
     }
     if (c.tall) c.dist = way(c.tall);
   };
-  /** Whether a bridge along vertices `at` that clears only the crossings `over` is down again at the others: it meets those on the level. */
-  const comesDown = (at, over, found) => {
+  /**
+   * The crossings that a bridge along vertices `at` clears if it can't clear all it crosses: railways and main roads, not
+   * the driveways of a yard, except where it is still up from those. None if it isn't down again at one that it can't clear.
+   */
+  const part = (at, found) => {
     const far = [0];
     for (let i = 1; i < at.length; i++) far.push(far[i - 1] + Math.hypot(at[i].x - at[i - 1].x, at[i].z - at[i - 1].z));
     const pos = (c) => far[c.i - 1] + (far[c.i] - far[c.i - 1]) * c.t;
-    return found.every((f) => over.includes(f) || over.every((c) => c.y - c.slope * Math.max(0, Math.abs(pos(c) - pos(f)) - c.half) - ground(f.x, f.z) < 1));
+    const can = found.filter(fits), main = can.filter(({ e }) => e.s.t === 'rail' || !(WALK.has(e.s.c) || MINOR.has(e.s.c)));
+    const up = (f) => main.some((c) => c.y - c.slope * Math.max(0, Math.abs(pos(c) - pos(f)) - c.half) - ground(f.x, f.z) >= 1);
+    return found.some((f) => !can.includes(f) && up(f)) ? [] : can.filter((f) => main.includes(f) || up(f));
   };
   const accept = (c) => { for (const n of c.dist.keys()) (n.tops ??= []).push(c); };
   /** Height at share f of piece i (between vertices i and i + 1) of a path. */
@@ -412,8 +418,8 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
     // A lane right at the end of a railway bridge is not worth keeping the whole bridge down.
     const small = ({ e, x, z }) => (e.s.c === 'service' || WALK.has(e.s.c)) && [at[0], at[at.length - 1]].some((n) => Math.hypot(n.x - x, n.z - z) < 10);
     if (!over.every(fits)) {
-      over = rails ? found.filter((c) => !small(c)) : found.filter(fits);
-      if (!over.length || !(rails ? over.every(fits) : comesDown(at, over, found))) continue;
+      over = rails ? found.filter((c) => !small(c)) : s.c === 'service' ? [] : part(at, found);
+      if (!over.length || !over.every(fits)) continue;
     }
     for (const c of over) { if (walks) land(c, c.way); accept(c); }
     any = true;
