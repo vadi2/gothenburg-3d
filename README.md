@@ -30,7 +30,6 @@ To build for a sub-path yourself: `BASE_PATH=/gothenburg-3d/ npm run build`.
 pip install pyarrow shapely numpy
 python3 -I pipeline/extract_overture.py data-raw
 python3 -I pipeline/build_city.py data-raw public/data
-python3 -I pipeline/build_rocks.py data-raw public/data
 ```
 
 Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F fly.
