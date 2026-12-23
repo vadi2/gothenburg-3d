@@ -27,8 +27,8 @@ ROOMS = [
 
 # How much of the colour cast to take out: tungsten light is far more orange in a photo than to the eye.
 CAST = {'dining': 0.45, 'taps': 0.5, 'lobby': 0.55, 'kitchen': 0.35}
-# Then how much colour and brightness to keep, for the ones with a cast that differs from lamp to lamp; they get one warm light instead.
-TONE = {'dining': (0.42, 0.92), 'taps': (0.3, 0.8), 'lobby': (0.5, 0.95)}
+# Then how much colour and brightness to keep, and a curve that darkens the shadows, for the ones with a cast that differs from lamp to lamp; they get one warm light instead.
+TONE = {'dining': (0.42, 0.92, 1), 'taps': (0.22, 0.85, 1.6), 'lobby': (0.5, 0.95, 1)}
 WARM = (1.07, 1.0, 0.84)
 # Signs and badges to make unreadable: left, top, right, bottom as parts of the cell.
 BLUR = {
@@ -78,8 +78,8 @@ def cell(room, name, middle, w, h):
         out = Image.composite(out.filter(ImageFilter.GaussianBlur(w / 70)), out, mask.filter(ImageFilter.GaussianBlur(w / 200)))
     if room not in TONE:
         return out
-    colour, light = TONE[room]
-    out = np.asarray(ImageEnhance.Color(out).enhance(colour)).astype(np.float32) * light * np.array(WARM)
+    colour, light, curve = TONE[room]
+    out = (np.asarray(ImageEnhance.Color(out).enhance(colour)) / 255) ** curve * 255 * light * np.array(WARM)
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
