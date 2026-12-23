@@ -3,6 +3,7 @@
 // invented, but always in the same places. Each yard is laid out along its longest side, with lanes left to drive in.
 // Everything is placed once, a little per frame. Each kind is one instanced mesh that holds what is near the camera.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { boardLook, grain, BARE } from '../core/board-look.js';
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment } from '../core/geo.js';
 import { groundNoise } from './terrain.js';
@@ -61,7 +62,7 @@ export default {
     const { THREE, scene, camera, terrain } = ctx;
     if (!terrain) return;
     const reach = LEVELS[ctx.quality] ?? LEVELS.standard;
-    const materials = { large: goods(THREE, reach.large), small: goods(THREE, reach.small) };
+    const materials = { large: goods(THREE, reach.large), small: boardLook(ctx, goods(THREE, reach.small)) };
     const meshes = {}, model = models(THREE);
     for (const kind in KINDS) {
       const mesh = meshes[kind] = new THREE.InstancedMesh(model[kind], materials[KINDS[kind].large ? 'large' : 'small'], ROOM);
@@ -220,6 +221,7 @@ function models(THREE) {
   };
   const dye = (g, k) => {
     g = g.index ? g.toNonIndexed() : g;
+    g.userData.uv = g.attributes.uv; // for the wood grain
     g.deleteAttribute('uv');
     const c = typeof k === 'number' ? [k, k, k] : k, a = new Float32Array(g.attributes.position.count * 3);
     for (let i = 0; i < a.length; i++) a[i] = c[i % 3];
@@ -353,14 +355,15 @@ function models(THREE) {
     return faces(list);
   }
 
-  const stones = [...pallet(0, WOOD)];
+  const wooden = (parts, isWood) => grain(THREE, mergeGeometries(parts), parts.map((g) => [g]), (_, i) => (isWood(i) ? BARE : 0));
+  const stones = [...pallet(0, WOOD)], onPallet = stones.length;
   for (let y = 0; y < 5; y++) for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) {
     const k = 0.8 + 0.3 * hash(i + 2 * j, y, 31), o = 0.012 * (hash(j, y + 9 * i, 32) - 0.5);
     stones.push(box(-0.4 + i * 0.4 + o, 0.15 + y * 0.165, -0.57 + j * 0.38 + o, -0.006 + i * 0.4 + o, 0.308 + y * 0.165, -0.196 + j * 0.38 + o, CONCRETE.map((v) => v * k)));
   }
   return {
-    container: container(), hut: hut(), skip: skip(), heap: heap(), drum: drum(), pipes: pipes(), barrier: barrier(), stones: mergeGeometries(stones),
-    pallets: mergeGeometries([0, 1, 2, 3, 4, 5].flatMap((i) => pallet(i * 0.147, i % 3 === 1 ? WOOD : GREY_WOOD, 0.03 * (hash(i, 0, 33) - 0.5)))),
+    container: container(), hut: hut(), skip: skip(), heap: heap(), drum: drum(), pipes: pipes(), barrier: barrier(), stones: wooden(stones, (i) => i < onPallet),
+    pallets: wooden([0, 1, 2, 3, 4, 5].flatMap((i) => pallet(i * 0.147, i % 3 === 1 ? WOOD : GREY_WOOD, 0.03 * (hash(i, 0, 33) - 0.5))), () => true),
   };
 }
 
