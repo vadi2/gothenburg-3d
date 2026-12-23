@@ -58,6 +58,17 @@ export default {
       { name: 'Posthuset', e: 500, n: 98.8, build: posthuset },
     ];
     const clearMat = new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
+    const lamps = [];
+    ctx.onUpdate(() => {
+      clearMat.opacity = 0.35 - 0.23 * (ctx.sky?.night ?? 0); // no daylight on the panes that veils what is lit behind them
+      // Our lamps join the street lamps once sky-hung-lamps.js has made its list.
+      if (!lamps.length || ctx.stats.hungLamps === undefined) return;
+      const n = ctx.lampHeads.length / 3, heads = new Float32Array(3 * (n + lamps.length)), dirs = new Float32Array(n + lamps.length);
+      heads.set(ctx.lampHeads); dirs.set(ctx.lampDirs);
+      const high = new Set(ctx.lampsNoPool);
+      lamps.splice(0).forEach((l, i) => { heads.set(l.at, 3 * (n + i)); dirs[n + i] = l.turn; if (l.high) high.add(n + i); });
+      ctx.lampsNoPool = high; ctx.lampDirs = dirs; ctx.lampHeads = heads;
+    });
     const place = (name, s, base, m = mat) => {
       const mesh = new THREE.Mesh(s.geometry(), m);
       mesh.name = name;
@@ -102,6 +113,7 @@ export default {
       const solids = m.build(s, ring, (e, n) => ctx.heightAt(e, -n) - base, extra, clear) || (ring ? [ring] : []);
       for (const r of solids) solid(r, b);
       place(m.name, s, base);
+      for (const l of s.lamps) { l.at[1] += base; lamps.push(l); }
       if (!clear.empty) place(`${m.name} glass`, clear, base, clearMat);
     }
 
@@ -728,6 +740,10 @@ function viking(s) {
   for (const u of [-24, -12, 10, 22]) s.beam([u, 7.3, -0.1], [u, 7.3, 1.35], 0.38, 0.38, '#23282c', 8, true);
   const G = 3.2, HI = 2.35, LO = 0.2, V0 = 6.75, V1 = QUAY + 1;
   s.box(G - 0.75, G + 0.75, 6.4, 6.98, HI - 0.05, HI + 2.05, '#6d4a2f');
+  // Lamps: over the gangway door, at the foot of the gangway and on every mast above the deck.
+  s.box(G - 0.14, G + 0.14, 6.95, 7.2, HI + 2.2, HI + 2.4, LAMP); s.lamp(G, 7.25, HI + 2.25, 0, 1, true);
+  s.beam([G + 1.15, V1 - 0.3, 0], [G + 1.15, V1 - 0.3, 2.3], 0.05, 0.05, '#23282c', 6); s.box(G + 1.02, G + 1.28, V1 - 0.43, V1 - 0.17, 2.3, 2.6, LAMP, '#23282c'); s.lamp(G + 1.15, V1 - 0.3, 2.5, 0, 1);
+  for (const [u] of masts) for (const d of [-1, 1]) { const y = deckAt(u) + 3.6; s.box(u - 0.12, u + 0.12, Math.min(d * 0.42, d * 0.62), Math.max(d * 0.42, d * 0.62), y, y + 0.22, LAMP); s.lamp(u, d * 0.66, y + 0.1, 0, d, true); }
   s.quad([G + 0.8, V0, HI], [G + 0.8, V1, LO], [G - 0.8, V1, LO], [G - 0.8, V0, HI], '#a58a64');
   s.quad([G - 0.8, V0, HI - 0.2], [G - 0.8, V1, LO - 0.2], [G + 0.8, V1, LO - 0.2], [G + 0.8, V0, HI - 0.2], GREY);
   for (const d of [-1, 1]) {
@@ -815,7 +831,8 @@ function feskekorka(s, ring, ground) {
     s.quad([L, q * 2.4, 3.55], [P + 0.25, q * 2.4, 3.55], [P + 0.25, 0, 6.2], [L, 0, 6.2], '#4d5358', true);
     s.beam([P + 0.1, q * 2.4, 3.5], [P + 0.1, 0, 6.2], 0.16, 0.16, TRIM, 4);
     s.beam([P + 0.05, q * 1.72, 2.5], [P + 0.3, q * 1.72, 2.55], 0.03, 0.03, IRON, 4);
-    s.box(P + 0.18, P + 0.42, q * 1.72 - 0.12, q * 1.72 + 0.12, 2.1, 2.5, '#f3dfa6');
+    s.box(P + 0.18, P + 0.42, q * 1.72 - 0.12, q * 1.72 + 0.12, 2.1, 2.5, LAMP);
+    s.lamp(P + 0.45, q * 1.72, 2.3, 1, 0);
   }
   const doors = (put, h) => { // Arched double door: leaves, glazed upper panels, centre joint.
     put(0, h, 1.25, DOOR, TRIM, 0);
@@ -1020,7 +1037,7 @@ function shed(s, ring, height, wall) {
       face(u - 1.7, u + 1.7, 0, 3.3, 0.08, TRIM); face(u - 1.55, u - 0.03, 0.05, 3.15, 0.11, DOOR); face(u + 0.03, u + 1.55, 0.05, 3.15, 0.11, DOOR);
       for (const x of [-0.8, 0.8]) face(u + x - 0.5, u + x + 0.5, 1.7, 2.7, 0.14, HALL);
       face(u - 2.2, u + 3.6, 3.38, 3.5, 0.16, '#33393b');
-      face(u - 0.25, u + 0.25, 3.7, 3.85, 0.2, LAMP);
+      face(u - 0.25, u + 0.25, 3.7, 3.85, 0.2, LAMP); s.lamp(d * -u, d * (W + 0.35), 3.75, 0, d);
       for (const x of [-3.4, 3.4]) { face(u + x - 0.75, u + x + 0.75, 1.1, 2.5, 0.07, TRIM); face(u + x - 0.63, u + x + 0.63, 1.22, 2.38, 0.1, GLASS); }
     }
   }
@@ -1153,8 +1170,11 @@ function sculptor(THREE) {
   const face = (a, b, c) => cross(minus(b, a), minus(c, a));
   let panes = 0;
 
-  const s = {
+  const lamps = [], s = {
     ropes,
+    lamps,
+    /** A lamp that shines after dark like the street lamps: a halo, light near the rider and, unless `high`, a pool on the ground. Faces (du, dv). */
+    lamp(u, v, y, du, dv, high = false) { lamps.push({ at: [oe + u * cos - v * sin, y, -(on + u * sin + v * cos)], turn: Math.atan2(du * cos - dv * sin, -(du * sin + dv * cos)), high }); },
     offset,
     /** These colours are paint (or enamel, varnish) of the given roughness, or bare metal, instead of matte. */
     finish(colors, roughness, bare = false) { for (const c of colors) finishes.set(c, -roughness - (bare ? 1 : 0)); },
