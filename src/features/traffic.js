@@ -162,9 +162,9 @@ export default {
     }
 
     function refuse(x, v) { if (!x.queued) x.queued = v; return false; }
-    /** May v drive into the crossing at the end of its lane, line metres ahead? Reserves the whole crossing if so. */
-    function mayEnter(v, line) {
-      const lane = v.lane, x = lane.to.crossing;
+    /** May v drive into the crossing at the end of its lane (or the next one), line metres ahead? Reserves the whole crossing if so. */
+    function mayEnter(v, line, lane = v.lane) {
+      const x = lane.to.crossing;
       if (!x || lane.internal) return true;
       const red = x.signal && !isGreen(lane, lampTime);
       if (x.holders.has(v)) {
@@ -179,10 +179,11 @@ export default {
       if (red) return false;
       if (v.wait > 0) return false;
       if (x.queued && x.queued.stuck > 3) { v.waits = x.queued; return false; }
-      const q = lane.vehicles, ahead = q[q.indexOf(v) - 1];
+      const q = lane.vehicles, ahead = lane === v.lane ? q[q.indexOf(v) - 1] : q[q.length - 1];
       if (ahead && !x.holders.has(ahead)) return false; // first come, first served
       let exit = null;
-      for (const l of v.route) { exit = l; if (!l.internal) break; }
+      for (const l of v.route) if (l !== lane) { exit = l; if (!l.internal) break; }
+      if (!exit) return true;
       let room = v.type.length + MIN_GAP;
       for (const at of exit.zebras) if (at - ZEBRA_STOP < room) room = at + ZEBRA_STOP + v.type.length; // nor stand on a zebra behind it
       for (const [o, h] of x.holders) {
@@ -245,11 +246,12 @@ export default {
         if (!mayEnter(v, line) && line > -v.type.length / 2 - 2) { a = Math.min(a, follow(v, line + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, line)); }
       }
 
-      const red = (l) => l.to.crossing?.signal && !l.internal && !isGreen(l, lampTime);
-      if (line > 0 && red(lane)) room = Math.min(room, line);
-      // A junction just beyond the end of this lane: a zebra may lie in between, so be sure to get through.
-      else if (next && next.length < 25 && !next.internal && !lane.to.crossing && next.to.crossing && (red(next)
-        || (next.to.crossing.signal && !isGreen(next, lampTime + 2.5)) || [...next.to.crossing.holders.values()].some((h) => h.from !== next))) room = Math.min(room, toEnd + next.length - (next.stopBack ??= stopLine(next, net.laneGrid)) - v.type.length / 2);
+      if (line > 0 && lane.to.crossing?.signal && !lane.internal && !isGreen(lane, lampTime)) room = Math.min(room, line);
+      // A junction just beyond the end of this lane: a zebra may lie in between, so be sure to get through before driving on.
+      else if (next && next.length < 25 && !next.internal && !lane.to.crossing && next.to.crossing) {
+        const beyond = toEnd + next.length - (next.stopBack ??= stopLine(next, net.laneGrid)) - v.type.length / 2;
+        if (beyond < (v.speed * v.speed) / (2 * 2.2) + 16 && !mayEnter(v, beyond, next)) room = Math.min(room, beyond);
+      }
 
       // People: never drive into anyone.
       if (crowd.length && v.amongPeople) {
@@ -523,7 +525,7 @@ export default {
     const zones = [];                              // start and end in metres from our front bumper, how far past the start is too late, lane, place on it
     function keepClear(v, desired, room, dt) {
       const reach = (v.speed * v.speed) / (2 * 2.2) + 8, length = v.type.length;
-      if (v.speed < 0.5) v.since = 0; else if ((v.since += v.speed * dt) > 18) v.courtesy = 0;
+      if ((v.since += v.speed * dt) > 12) v.courtesy = 0; // since: metres driven after waiting for people
       zones.length = 0;
       let base = -v.s - length / 2, on = false;    // on: we are on a zebra already
       for (let i = -1; i < Math.min(3, v.route.length) && base < reach + length + 6; i++) {
@@ -553,7 +555,7 @@ export default {
       v.room = Math.min(room, stop);
       if (stop > reach) return Infinity;
       if (waiting) {
-        if (v.speed < 0.5) v.courtesy += dt * (waiting === 1 ? 1 : 0.3);
+        if (v.speed < 0.5) { v.courtesy += dt * (waiting === 1 ? 1 : 0.3); v.since = 0; }
         v.stuck = Math.min(v.stuck, 2);
       }
       return follow(v, stop + MIN_GAP, 0, desired);
