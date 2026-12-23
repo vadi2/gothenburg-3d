@@ -5,14 +5,48 @@ Usage: python3 -I pipeline/road_ends.py public/data/roads.json           mark th
 
 Adds "e" to a street for cars that meets no other one: 1 at its first point, 2 at its last, 3 at both. Not where it leaves
 the map, enters a tunnel or ends at a bridge. build_city.py calls fix(); after running this by hand, run pack.py too.
+A main street that runs on a little past its last junction and then stops, a leftover of a road that has moved, is cut back to
+that junction.
 """
-import collections, json, pathlib, sys
+import collections, json, math, pathlib, sys
 
 CARS = {"motorway", "trunk", "primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "service", "unknown", "track"}
 
 
+MAIN = {"motorway", "trunk", "primary", "secondary", "tertiary"}
+STUB = 200  # dm
+
+
+def cut_stubs(segs):
+    """Shortens main streets that end less than STUB beyond their last junction with another street. Returns their number."""
+    roads = [s for s in segs if s["t"] == "road"]
+    met = collections.Counter(q for s in roads for q in set(zip(s["p"][::2], s["p"][1::2])))
+    xs, ys = [q[0] for q in met], [q[1] for q in met]
+    west, east, south, north = min(xs) + 50, max(xs) - 50, min(ys) + 50, max(ys) - 50
+    cars = collections.Counter(q for s in roads if s["c"] in CARS for q in set(zip(s["p"][::2], s["p"][1::2])))
+    changes = 0
+    for s in roads:
+        if s["c"] not in MAIN or s.get("tu") or s.get("br"):
+            continue
+        for back in (False, True):
+            p = list(zip(s["p"][::2], s["p"][1::2]))[::-1 if back else 1]
+            if met[p[-1]] > 1 or not (west < p[-1][0] < east and south < p[-1][1] < north):
+                continue
+            k, far = len(p) - 1, 0
+            while k > 1 and cars[p[k]] < 2:
+                far += math.dist(p[k], p[k - 1])
+                k -= 1
+            if cars[p[k]] < 2 or far > STUB:
+                continue
+            p = p[:k + 1][::-1 if back else 1]
+            s["p"] = [v for q in p for v in q]
+            changes += 1
+    return changes
+
+
 def fix(segs):
-    """Sets "e" on every segment with a loose end. Returns the number of changes."""
+    """Cuts back stubs and sets "e" on every segment with a loose end. Returns the number of changes."""
+    stubs = cut_stubs(segs)
     roads = [s for s in segs if s["t"] == "road" and s["c"] in CARS]
     met = collections.Counter(q for s in roads for q in zip(s["p"][::2], s["p"][1::2]))
     xs, ys = [q[0] for q in met], [q[1] for q in met]
@@ -32,7 +66,7 @@ def fix(segs):
             s.pop("e", None)
             if e:
                 s["e"] = e
-    return changes
+    return changes + stubs
 
 
 if __name__ == "__main__":

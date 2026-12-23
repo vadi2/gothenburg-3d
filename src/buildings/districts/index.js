@@ -2,9 +2,13 @@
 import * as chalmers from './chalmers.js';
 import * as guldheden from './guldheden.js';
 import * as hogsbo from './hogsbo.js';
+import * as lindholmen from './lindholmen.js';
 import * as newTown from './new-town.js';
+import * as parks from './parks.js';
+import * as sannegard from './sannegard.js';
+import * as works from './works.js';
 
-const DISTRICTS = [chalmers, guldheden, hogsbo, newTown];
+const DISTRICTS = [chalmers, guldheden, hogsbo, newTown, lindholmen, sannegard, parks, works];
 
 export const DISTRICT_LOOKS = Object.assign({}, ...DISTRICTS.map((d) => d.LOOKS));
 export const settleDistricts = (buildings, chance) => DISTRICTS.reduce((n, d) => n + d.settle(buildings, chance), 0);

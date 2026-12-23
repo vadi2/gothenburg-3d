@@ -8,9 +8,10 @@ import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor } from './shops/cata
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
-import { awning, CANVAS as PLAIN, claddingOf, houseOf, houseFront } from './shops/house.js';
+import { awning, CANVAS as PLAIN, claddingOf, crownOf, houseOf, houseFront } from './shops/house.js';
 import { onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
+import { furnishYards } from './shops/yard-cafes.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;          // metres; one mesh per tile
@@ -209,6 +210,7 @@ export default {
       const patience = performance.now() + 20000; // in case the trees failed to load
       while (!ctx.trees && 'feature:trees' in ctx.timings && performance.now() < patience) yield true;
       yield* publishTables(ctx, shops, atlas);
+      furnishYards(ctx);
       return shops;
     })();
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.
@@ -541,7 +543,7 @@ function facadeSlots(ctx, { b }, runs) {
   const f = b.r[0], n = f.length / 2, out = [];
   const ring = new Float64Array(f.length);
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
-  const balconies = balconiesOf(b), house = houseOf(ctx, b), clad = claddingOf(b);
+  const balconies = balconiesOf(b), house = houseOf(ctx, b), clad = claddingOf(ctx, b);
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;
     const ax = ring[2 * i], az = ring[2 * i + 1], dx = ring[2 * k] - ax, dz = ring[2 * k + 1] - az;
@@ -791,8 +793,10 @@ function buildShop(t, panes, s, atlas, clear, inside) {
     else pavement(t, s, atlas, T, shuts, h);
     return;
   }
-  const clad = s.clad, style = clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
-  const frame = slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = slim ? 0.13 : clad ? 0.22 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
+  const scheme = s.clad, clad = scheme?.color, metal = scheme?.kind === 'metal', SKIN = metal ? METAL : scheme?.kind === 'timber' ? BOARD : STONE;
+  const style = metal ? SLIM : clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
+  const crown = clad ? Math.max(3.46, crownOf(s)) : 3.46, tall = crown > 4.5, lift = tall ? 0 : Math.min(0.5, (crown - 3.46) / 2);
+  const frame = metal ? (clad === '#2c2f32' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
 
   // Window and door, mirrored half of the time. On a slope the door is at the upper end, where you can walk in.
   const f = atlas.fronts[s.look], plain = isPlain(s);
@@ -801,7 +805,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   // Joinery in front of the glass. `at` places it as fractions of the width from the window end; the door is at the other.
   const at = (a, b) => { const p = (a - 0.5) * s.w, q = (b - 0.5) * s.w; return plain ? [p, q] : [-q, -p]; };
   const m = (slim ? 0.028 : 0.045) / s.w, door = 0.765, dark = '#' + t.c.set(frame).multiplyScalar(0.7).getHexString();
-  t.k = slim ? 0 : style === PIERS ? STONE : BOARD;
+  t.k = slim ? 0 : style === PIERS ? SKIN : BOARD;
   t.bar(...at(0, door), 0, 0.46, 0.07, 0.15, style === PIERS ? pier : slim || h('st') < 0.5 ? frame : '#8a857c');       // under the window
   t.k = slim ? 0 : BOARD;
   t.bar(...at(0, door), 0.46, slim ? 0.49 : 0.53, 0.07, slim ? 0.17 : 0.24, dark);                               // sill
@@ -813,8 +817,8 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   else t.bar(...at(0, 1), 2.28, 2.34, 0.07, 0.14, frame);                                 // transom over window and door
   t.bar(...at(door + m, 1 - 2 * m), 0, 0.44, 0.07, 0.12, dark);                      // foot of the door
   for (const x of [door + 2.2 * m, 1 - 3.2 * m]) t.bar(...at(x - m, x + m), 0.44, 2.28, 0.07, 0.12, dark);
-  if (clad) { // the wall comes down between window and door
-    t.k = STONE; t.box(...at(door - 0.17 / s.w, door + 0.05 / s.w), 0, 2.82, 0.07, 0.22, clad);
+  if (clad && !metal) { // the wall comes down between window and door
+    t.k = SKIN; t.box(...at(door - 0.17 / s.w, door + 0.05 / s.w), 0, 2.82, 0.07, 0.22, clad);
   }
   t.k = METAL;
   t.bar(...at(door + 4.5 * m, door + 4.5 * m + 0.028 / s.w), 0.92, 1.52, 0.125, 0.165, style === CARVED ? '#a8873f' : '#b4b8ba');       // handle
@@ -824,7 +828,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   card(1.55, 0.1, atlas.cards[0], 0.3);
   if (late < 0) card(1.55, 0.11, atlas.cards[1], -2);
   // Pilasters, and a plinth that reaches down to the pavement on a slope.
-  t.k = style === PIERS ? STONE : paint;
+  t.k = clad ? SKIN : style === PIERS ? STONE : paint;
   if (style === CARVED) {
     t.box(-hw - 0.12, -hw + 0.12, -s.drop - 0.3, 2.85, 0, 0.2, frame);
     t.box(hw - 0.12, hw + 0.12, -s.drop - 0.3, 2.85, 0, 0.2, frame);
@@ -833,8 +837,8 @@ function buildShop(t, panes, s, atlas, clear, inside) {
       t.box(u - 0.16, u + 0.16, 2.62, 2.8, 0, 0.25, frame);
     }
   } else for (const side of [-1, 1]) {
-    const [a, b] = slim ? [hw - 0.03, hw + 0.05] : [hw - 0.2, hw + 0.14];
-    t.box(Math.min(side * a, side * b), Math.max(side * a, side * b), -s.drop - 0.3, 2.82, 0, slim ? 0.16 : 0.22, slim ? frame : pier);
+    const [a, b] = metal ? [hw - 0.12, hw + 0.15] : slim ? [hw - 0.03, hw + 0.05] : [hw - 0.2, hw + 0.14];
+    t.box(Math.min(side * a, side * b), Math.max(side * a, side * b), -s.drop - 0.3, 2.82, 0, metal ? 0.18 : slim ? 0.16 : 0.22, clad || (slim ? frame : pier));
   }
   t.k = STONE;
   t.box(-hw, hw, -s.drop - 0.3, 0.04, 0, 0.14, '#7d7870');
@@ -845,9 +849,21 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   const signW = clad ? Math.min(1.25 + 0.4 * h('sw'), s.w / 2 - 0.3) : Math.min(4.8, s.w - 0.2) / 2, signH = signW / SIGN_ASPECT;
   t.k = slim ? 0 : BOARD;
   if (clad) { // the same stone over all the shops of the house, and a small plate with the name
-    t.k = STONE; t.box(-hw - 0.15, hw + 0.15, 2.8, 3.46, 0, 0.2, clad);
-    t.box(-hw - 0.15, hw + 0.15, 3.46, 3.56, 0, 0.28, clad);
-    t.k = BOARD; t.box(-signW - 0.03, signW + 0.03, 3.11 - signH, 3.15 + signH, 0.2, face + 0.015, T.bg, false, late);
+    t.k = SKIN; t.box(-hw - 0.15, hw + 0.15, 2.8, tall ? 3.55 : crown, 0, 0.2, clad);
+    if (tall) { // a high ground floor: a second row of panes over the name
+      const y0 = 3.55, y1 = crown - 0.35, v = f[3] - (f[3] - f[1]) * 0.16, e = hw - 0.2;
+      t.box(-hw - 0.15, hw + 0.15, y1, crown, 0, 0.2, clad);
+      t.box(-hw - 0.15, -e, y0, y1, 0, 0.2, clad); t.box(e, hw + 0.15, y0, y1, 0, 0.2, clad);
+      panes.quad([[-e, y0, 0.07], [e, y0, 0.07], [e, y1, 0.07], [-e, y1, 0.07]], light, plain ? [f[0], v, f[2], f[3]] : [f[2], v, f[0], f[3]], night || 0.8 * late, (plain ? 1 : -1) * (s.w + 100 * group));
+      t.k = paint;
+      const n = Math.round(2 * e / 1.1);
+      for (let i = 0; i <= n; i++) { const u = -e + 2 * e * i / n; t.bar(u - 0.03, u + 0.03, y0, y1, 0.07, 0.14, frame); }
+      for (const y of y1 - y0 > 1.5 ? [y0, (y0 + y1) / 2, y1 - 0.06] : [y0, y1 - 0.06]) t.bar(-e, e, y, y + 0.06, 0.07, 0.15, frame);
+      t.k = SKIN;
+    }
+    if (scheme.canopy && !s.dry) { t.k = METAL; t.box(-hw - 0.15, hw + 0.15, crown, crown + 0.16, 0, 1.35, '#8f9290'); }
+    else t.box(-hw - 0.15, hw + 0.15, crown, crown + 0.1, 0, metal ? 0.22 : 0.28, clad);
+    t.k = BOARD; t.box(-signW - 0.03, signW + 0.03, 3.11 + lift - signH, 3.15 + lift + signH, 0.2, face + 0.015, T.bg, false, late);
   } else if (slim) t.box(-hw - 0.05, hw + 0.05, 2.8, 3.44, 0, face, T.bg, false, late);
   else {
     t.box(-hw - 0.15, hw + 0.15, 2.8, 3.46, 0, face, T.bg, false, late);
@@ -856,12 +872,12 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   }
   t.k = slim ? 0 : BOARD;
   t.coarse = true;
-  t.quad([[-signW, 3.13 - signH, face + 0.02], [signW, 3.13 - signH, face + 0.02], [signW, 3.13 + signH, face + 0.02], [-signW, 3.13 + signH, face + 0.02]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
+  t.quad([[-signW, 3.13 + lift - signH, face + 0.02], [signW, 3.13 + lift - signH, face + 0.02], [signW, 3.13 + lift + signH, face + 0.02], [-signW, 3.13 + lift + signH, face + 0.02]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
   t.coarse = false; t.k = 0;
 
   // Awning below the fascia: sloped cloth (seen from both sides) and a valance.
   if (clad) { // plain cloth, one over the window and sometimes one over the door
-    if (h('a') < 0.6 * T.awning && !s.terrace && !s.dry) {
+    if (h('a') < (metal ? 0.25 : 0.6) * T.awning && !scheme.canopy && !s.terrace && !s.dry) {
       const look = Math.floor(h('s') * (PLAIN.length + 1)), rolled = h('ro') < 0.35, over = (a, b) => { const [p, q] = at(a, b); awning(t, atlas, (p + q) / 2, (q - p) / 2, 2.7, look, rolled, shuts); };
       over(0.02, door - 0.18 / s.w);
       if (h('ad') < 0.4) over(door + 0.06 / s.w, 0.98);
@@ -898,7 +914,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
     t.t = 0;
   }
 
-  if (h('b') < (clad ? 0.4 : 0.8)) hangingSign(t, s, atlas, T, late, h, 3.55);
+  if (h('b') < (scheme?.canopy ? 0 : clad ? 0.4 : 0.8)) hangingSign(t, s, atlas, T, late, h, 3.55);
   if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
   else pavement(t, s, atlas, T, shuts, h);
 }

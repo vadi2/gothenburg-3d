@@ -476,7 +476,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (style == 4 || style == 0 || (style == 1 && v > g0)) {
       float gap = style == 1 ? 0.2 : 0.22;
       fRelief = 1.0 - 0.6 * crisp * fLine(u + toSun.x * 0.022, gap, 0.035, px.x) * (1.0 - fLine(u, gap, 0.035, px.x));
-    } else if (style == 6) fRelief = 1.0 + 0.4 * crisp * sin(u * 20.944) * clamp(toSun.x, -1.2, 1.2);
+    } else if (style == 6 && !brick) fRelief = 1.0 + 0.4 * crisp * sin(u * 20.944) * clamp(toSun.x, -1.2, 1.2);
   }
   if (near > 0.0 && style == 5) {
     // Facade panels: open joints, no two quite the same shade, rain streaks from the edges down.
@@ -569,21 +569,21 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float ledge = 0.42 + clamp(fInto.y, -3.0, 0.0) * 0.07, wall = fRelief;
     vec3 granite = vec3(0.27, 0.26, 0.24) * (0.9 + 0.2 * fract(seed * 29.0));
     fRelief = 1.0;
-    vec3 stone = v < 0.42 && photoOn < 1.0 ? fBricks(granite, vec2(u, v - 0.42), vec2(1.15, v < 0.0 ? 0.42 : 0.84), 0.02, px) : granite;
+    vec3 stone = v < 0.42 && photoOn < 1.0 && !fresh ? fBricks(granite, vec2(u, v - 0.42), vec2(1.15, v < 0.0 ? 0.42 : 0.84), 0.02, px) : granite;
     if (photoOn > 0.0) { stone = mix(stone, granite, photoOn); fRelief = mix(fRelief, 1.0, photoOn); }
     if (near > 0.0) stone *= 1.0 + near * (0.3 * (fNoise(vec2(u * 2.3, v * 0.7) + seed * 60.0) - 0.5) - 0.22 * (1.0 - smoothstep(0.0, 0.28, abs(v0 + below))));
-    float top = near * fCov(max(ledge - v, v - 0.42), px.y);
+    float top = fresh ? 0.0 : near * fCov(max(ledge - v, v - 0.42), px.y);
     stone = mix(stone, granite * 1.55, top);
     float block = mix(fRelief, clamp(fToSun.y, 0.6, 1.6), top);
     fRelief = wall;
     // The threshold cuts through the plinth.
     float sillCut = doorBay < 0.0 || bays < 0.5 ? 0.0 : fCov(abs(u - (doorBay + 0.5) * bw) - min(fDoorSize(style).x, bw * 0.46), px.x) * step(0.0, v);
-    float base_ = fCov(v - 0.42, px.y) * (1.0 - sillCut);
+    float base_ = fCov(fresh ? v0 + below - 0.5 : v - 0.42, px.y) * (1.0 - sillCut); // new flats: half a metre above the street, and the wall goes down to it
     c = mix(c, stone, base_);
     if (base_ > 0.5) { kind = 7; shown = photoOn; p.y = v - 0.42; }
     fRelief = mix(fRelief, block, base_); fSun = mix(fSun, 1.0, base_ * near);
     v = v0;
-    if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0 && v > -1.2 && blank == 0 && !under && shallow > 1.2) {
+    if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0 && v > -1.2 && blank == 0 && !under && !fresh && shallow > 1.2) {
       // Too low for a storey: cellar windows.
       vec2 q = vec2((fract(u / bw) - 0.5) * bw, v + 0.75);
       float cd = fBox(q, vec2(0.42, 0.24)), near = 1.0 - smoothstep(0.35, 1.0, px1);
