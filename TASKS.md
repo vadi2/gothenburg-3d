@@ -44,6 +44,14 @@ The one exception is the list "Found by inspection" at the end: delete the lines
 | T32 | **Hisingen & Lindholmen pass**, **Majorna & Masthugget pass**, **Haga & Linné pass**, **Inom Vallgraven pass**: one agent per district comparing street-level views with its knowledge of the area and fixing what's off. |
 | T33 | **Landshövdingehus classifier**: better height/style guesses from footprint shape, age and district. |
 
+## Ideas for the downloadable version
+
+Not for the browser version. Nobody works on these yet.
+
+- **Tessellated ground.** Setts, kerbs and bark as real shapes, with outlines you can see from the side. WebGL has no tessellation
+  shaders, so this needs another engine or WebGPU with its own subdivision. The browser version imitates the depth in the photo
+  (`DEPTH` in `src/features/street-surfaces.js`), and the outlines stay flat. Heights: the shade in `setts-arcs-relief.webp`.
+
 ## Found by inspection
 
 Flaws T25 saw when looking over the whole map, sorted by session, worst first, five at most for each. Look here at the start of
@@ -65,7 +73,7 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
   streets without a pavement: check which ones are really wrong.
 
 **T24 (highways and railways)**
-- (903,-2034), (907,-2232), (-3624,2340): bridges with only 2 to 3 m of room over a motorway, 16 in all (`low bridge over a street`).
+- (903,-2034), (907,-2232), (-3624,2340): bridges with only 2 to 3 m of room over a motorway, 13 in all (`low bridge over a street`).
   At the first the motorway runs into the solid wall of the ramp above it.
 - (3349,442): a footbridge ends in mid-air above Birkagatan.
 - (-1630,3954), (-3747,2186): the end of the bridge lies below the ground, so the bike sinks into the hillside: the

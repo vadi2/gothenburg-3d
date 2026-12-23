@@ -9,6 +9,7 @@ import { model, box, cyl } from './street-models.js';
 import { lampFine, lanternFine, benchFine, shining } from './furniture-fine.js';
 import { clearLens } from '../core/lens-fade.js';
 import { elbowRoom } from './elbow-room.js';
+import { OUT as RAIL_OUT } from './highway-rails.js';
 
 const TILE = 250;                          // m
 const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
@@ -81,6 +82,13 @@ function* placeLamps(ctx, flat, streets, room) {
       kind = p.kind === MAJOR && p.hw >= 4 ? TALL : SHORT;
       rot = Math.atan2(-nx, -nz); // models point to +z
     }
+    if (p && (p.lanes || p.ramp)) { // behind the guard rail of a highway, not in it
+      const { cx, cz, nx, nz } = beside(p, x, z), off = Math.hypot(x - cx, z - cz), behind = p.hw + RAIL_OUT + 0.4;
+      if (Math.abs(off - p.hw - RAIL_OUT) < 0.4) {
+        const bx = cx + nx * behind, bz = cz + nz * behind;
+        if (!ctx.blockedAt(bx, bz) && !streets.covering(bx, bz, M_ALL)) { x = bx; z = bz; }
+      }
+    }
     const verge = offPath(ctx, streets, x, z);
     if (verge) ({ x, z } = verge);
     if (misplaced(ctx, x, z)) { // houses and streets are not always drawn exactly where the lamp was surveyed
@@ -138,6 +146,17 @@ export function offPath(ctx, streets, x, z) {
     if (!other || other.dist > other.seg.width / 2 + 0.15) return { x: ex, z: ez };
   }
   return null;
+}
+
+/** Is a bike at x, z clear of footpaths, walls and streets? */
+export function hoopFits(ctx, streets, x, z, rot) {
+  for (const v of [-0.9, 0, 0.9]) {
+    const px = x + Math.sin(rot) * v, pz = z + Math.cos(rot) * v;
+    if (ctx.blockedAt(px, pz) || streets.covering(px, pz, M_ALL)) return false;
+    const r = ctx.nearestRoad(px, pz, 3, onFoot);
+    if (r && r.dist < r.seg.width / 2) return false;
+  }
+  return true;
 }
 
 /**
