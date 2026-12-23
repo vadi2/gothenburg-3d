@@ -5,6 +5,7 @@ import { heightField } from './height-field.js';
 const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
 const MAX_MISS = 0.12;  // m the mesh may miss the true ground by before a cell is split
 const APRON = 1600;     // m of extra ground beyond the grid, hidden in the fog
+export const HILL = 35;  // m, height from which the grass has its hill colour
 export const NOISE_SIZE = 256; // pixels, both ways
 
 /** How many tiles terrainTiles() makes. */
@@ -69,7 +70,7 @@ export function terrainTiles(T, low, high) {
       pos[k] = x; pos[k + 1] = y - down; pos[k + 2] = z;
       T.normalAt(x, z, nor, k);
       // Lawn between the houses, drier grass on the hills. Paving and bare rock come from groundSurface.
-      const hill = Math.min(y / 35, 1);
+      const hill = Math.min(Math.max(y / HILL, 0), 1);
       for (let j = 0; j < 3; j++) col[k + j] = low[j] + (high[j] - low[j]) * hill;
       pav[k / 3] = T.pavedAt(x, z);
       k += 3;
