@@ -1,0 +1,49 @@
+// Grown trees: a crown shape is filled with buds, branches grow towards them (space colonisation, Runions et al. 2007),
+// and every thin twig carries leaves with a fold along the middle.
+#pragma once
+#include "geo.h"
+
+inline void tree(Geo& g, Mats& M, int species, uint32_t seed, float amount) {
+  Rng r(seed * 31 + uint32_t(species) * 1009 + 7);
+  if (species == 2) { // spruce: whorls of drooping branches with flat sprays of needles
+    uint16_t bark = M("bark", {.rough = .95f, .layer = M.layer("bark"), .scale = .9f}), leaf = M("needles", {.rough = .6f, .kind = M_LEAF}); const float top = 12.2f;
+    tube(g, {0, -.3f, 0}, {0, top, 0}, .2f, 9, bark, {.12f, .085f, .06f}, .015f);
+    for (float y = 1.1f; y < top - .3f; y += .27f + .1f * r()) { float k = 1 - y / top, len = 2.7f * std::pow(k, .8f) + .12f; int n = 5 + int(r() * 3); float turn = r() * 6.28f;
+      for (int i = 0; i < n; i++) { float a = turn + float(i) * 6.2832f / float(n) + r.in(-.25f, .25f), l = len * r.in(.75f, 1.1f); V3 out{cosf(a), 0, sinf(a)}, side{-out.z, 0, out.x}; auto at = [&](float t) { return V3{out.x * l * t, y + l * (.12f * t - .42f * t * t + .16f * t * t * t), out.z * l * t}; };
+        for (int q = 0; q < 4; q++) tube(g, at(float(q) / 4), at(float(q + 1) / 4), .028f * (1 - float(q) / 4) * (k + .3f), 4, bark, {.1f, .07f, .05f}, .028f * (1 - float(q + 1) / 4) * (k + .3f) + .003f);
+        float step = .05f / std::sqrt(amount); for (float t = .12f; t < 1; t += step / l) for (int s = -1; s <= 1; s += 2) { V3 p = at(t); float tl = l * .34f * (1.05f - t) + .1f; V3 d = norm(out * .75f + side * float(s) * r.in(.6f, 1.f) + V3{0, r.in(-.45f, .02f), 0}), e = p + d * tl, w = norm(cross(d, {0, 1, 0})) * (.028f / std::sqrt(amount)); V3 up = norm(cross(w, d)); float shade = .55f + .45f * t; V3 c = V3{.030f, .062f, .026f} * (shade * r.in(.8f, 1.25f)), cc[3] = {c, c, c}; for (int b = 0; b < 2; b++) { V3 ww = b ? up * (.5f * .05f / std::sqrt(amount)) : w, nn = b ? norm(w) : up, tri[3] = {p + ww, p - ww, e}, n[3] = {nn, nn, nn}; g.tri(tri, n, cc, leaf); } }
+      } }
+    return;
+  }
+  const bool birch = species == 1; const float cy = birch ? 6.9f : 6.4f, rx = birch ? 1.9f : 3.1f, ry = birch ? 4.4f : 3.7f, first = birch ? 2.2f : 2.5f;
+  struct Node { V3 p; int up; float w = 0; int kids = 0; V3 pull{0, 0, 0}; int n = 0; }; std::vector<Node> t; std::vector<V3> buds; const float D = .24f, KILL = .42f, SEE = 1.9f;
+  // Lumpy outline: a real crown is a handful of masses, not an egg.
+  std::vector<std::array<float, 4>> lump; for (int i = 0; i < 9; i++) { V3 d = norm({r.in(-1, 1), r.in(-.8f, 1), r.in(-1, 1)}); lump.push_back({d.x, d.y, d.z, r.in(.05f, .3f)}); }
+  while (buds.size() < (birch ? 1500u : 2300u)) { V3 d{r.in(-1, 1), r.in(-1, 1), r.in(-1, 1)}; float q = std::sqrt(dot(d, d)); if (q > 1 || q < .1f) continue; V3 n = d * (1 / q); float edge = .78f; for (auto& l : lump) { float c = n.x * l[0] + n.y * l[1] + n.z * l[2]; edge += l[3] * std::max(0.f, c * 6 - 5); } if (q > edge || r() > .25f + .75f * q) continue; float sq = d.y < 0 ? 1.f + .12f * d.y : 1.f; buds.push_back({d.x * rx * sq * 1.12f, cy + d.y * ry * 1.05f, d.z * rx * sq * 1.12f}); }
+  V3 lean{r.in(-.05f, .05f), 1, r.in(-.05f, .05f)}; t.push_back({{0, -.3f, 0}, -1}); while (t.back().p.y < first) { V3 p = t.back().p + norm(lean + V3{r.in(-.06f, .06f), 0, r.in(-.06f, .06f)}) * D; t.push_back({p, int(t.size()) - 1}); }
+  for (float y = first; y < cy + ry * (birch ? .75f : .35f); y += D) { V3 p = t.back().p + norm(lean + V3{r.in(-.2f, .2f), 0, r.in(-.2f, .2f)}) * D; t.push_back({p, int(t.size()) - 1}); }
+  std::vector<int> best(buds.size(), 0); std::vector<float> bd(buds.size(), 1e9f); size_t seen = 0;
+  for (int it = 0; it < 90 && !buds.empty(); it++) {
+    for (size_t b = 0; b < buds.size(); b++) for (size_t k = std::max<size_t>(seen, size_t(first / D)); k < t.size(); k++) { V3 e = buds[b] - t[k].p; float q = dot(e, e); if (q < bd[b]) { bd[b] = q; best[b] = int(k); } }
+    for (size_t b = 0; b < buds.size();) if (bd[b] < KILL * KILL) { buds[b] = buds.back(); best[b] = best.back(); bd[b] = bd.back(); buds.pop_back(); best.pop_back(); bd.pop_back(); } else b++;
+    for (auto& n : t) { n.pull = {0, 0, 0}; n.n = 0; } for (size_t b = 0; b < buds.size(); b++) if (bd[b] < SEE * SEE * (it < 25 ? 4 : 1)) { Node& n = t[size_t(best[b])]; n.pull = n.pull + norm(buds[b] - n.p); n.n++; }
+    seen = t.size(); for (size_t k = 0; k < seen; k++) if (t[k].n && t[k].kids < 4) { V3 d = norm(t[k].pull + V3{r.in(-.25f, .25f), birch ? -.1f : .12f, r.in(-.25f, .25f)} * float(std::min(t[k].n, 4))); t[k].kids++; t.push_back({t[k].p + d * D, int(k)}); }
+    if (t.size() == seen) break;
+  }
+  for (size_t k = t.size(); k-- > 0;) { if (t[k].w == 0) t[k].w = 1; if (t[k].up >= 0) t[size_t(t[k].up)].w += t[k].w; }
+  float thick = birch ? .15f : .21f, total = t[0].w; auto rad = [&](const Node& n) { return std::max(.004f, thick * std::pow(n.w / total, .47f)); };
+  uint16_t bark = birch ? M("birch bark", {.rough = .7f, .layer = M.layer("plaster_old"), .scale = .6f}) : M("bark", {.rough = .95f, .layer = M.layer("bark"), .scale = .9f}), leaf = M(birch ? "birch leaves" : "leaves", {.rough = .5f, .kind = M_LEAF});
+  std::vector<int> kids(t.size(), 0); for (auto& n : t) if (n.up >= 0) kids[size_t(n.up)]++;
+  for (size_t k = 1; k < t.size(); k++) { const Node& a = t[size_t(t[k].up)]; float ra = std::min(rad(a), rad(t[k]) * 1.35f), rb = rad(t[k]); if (amount < .5f && rb < .02f) continue; if (k == 1) ra *= 1.7f; if (k == 2) ra *= 1.25f; V3 c = birch ? (rb > .03f ? V3{.55f, .53f, .49f} : V3{.09f, .06f, .05f}) : V3{.115f, .095f, .075f}; if (birch && a.p.y < .9f) c = c * .4f; tube(g, a.p, t[k].p, ra, rb > .05f ? 10 : rb > .015f ? 5 : 3, bark, c, rb); }
+  // Leaves: on every thin twig, facing the light, hanging a little. Heart-shaped enough at 4 triangles.
+  float size = (birch ? .062f : .105f) / std::sqrt(amount); int per = std::max(1, int((birch ? 17 : 13) * amount + .5f));
+  for (size_t k = 1; k < t.size(); k++) { if (rad(t[k]) > .02f || t[k].p.y < first - .2f) continue; V3 c0{0, cy, 0}, out = norm(t[k].p - c0), dir = norm(t[k].p - t[size_t(t[k].up)].p); int n = per + (kids[k] ? 0 : per);
+    float hue = r();
+    for (int i = 0; i < n; i++) {
+      V3 p = t[k].p - dir * (D * r()) + V3{r.in(-1, 1), r.in(-1, .6f), r.in(-1, 1)} * (birch ? .15f : .17f); V3 d = norm(out * .5f + V3{r.in(-1, 1), birch ? -1.1f : -.55f, r.in(-1, 1)}), nn = norm(V3{r.in(-.7f, .7f), 1, r.in(-.7f, .7f)} + out * .5f), s = norm(cross(d, nn)); nn = norm(cross(s, d));
+      float l = size * r.in(.7f, 1.2f), w = l * .42f; V3 a = p, b = p + d * (l * .38f) + s * w + nn * (l * .1f), e = p + d * l - nn * (l * .08f), f = p + d * (l * .38f) - s * w + nn * (l * .1f), mid = p + d * (l * .42f);
+      V3 c = birch ? mix3({.085f, .125f, .028f}, {.13f, .14f, .03f}, hue * r()) : mix3({.042f, .083f, .022f}, {.085f, .115f, .026f}, hue * r()); c = c * r.in(.75f, 1.2f); V3 cc[3] = {c, c, c};
+      auto put = [&](V3 x, V3 y, V3 z) { V3 q[3] = {x, y, z}, m = norm(cross(y - x, z - x)); if (dot(m, nn) < 0) m = m * -1.f; V3 nnn[3] = {m, m, m}; g.tri(q, nnn, cc, leaf); };
+      if (amount > .5f) { put(a, b, mid); put(b, e, mid); put(a, mid, f); put(mid, e, f); } else { put(a, b, e); put(a, e, f); }
+    } }
+}

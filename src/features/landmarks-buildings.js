@@ -1,7 +1,7 @@
 // Landmark buildings: hand-built models of the houses every Gothenburger knows, standing on their real outlines.
 // The models live in src/features/landmarks/*.js, each file exporting a list of
 //   { name, at: [x, z] inside the footprint, origin: [x, z], heading, door: [lx, lz], build(p, f, drop),
-//     solids: rings of parts that stand outside the outline and stop the bike }
+//     solids: rings of parts that stand outside the outline and stop the bike, open: true = only the solids stop it }
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
 import { createSites } from '../core/landmark-kit.js';
 import { facade, LIT, ROOM } from './landmarks/facade.js';
@@ -22,8 +22,9 @@ import villaHisingen from './landmarks/villa-hisingen.js';
 import stampenLinne from './landmarks/stampen-linne.js';
 import museumSchool from './landmarks/museum-school.js';
 import hagaHarbour from './landmarks/haga-harbour.js';
+import modernHalls from './landmarks/modern-halls.js';
 
-const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen];
+const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen, ...modernHalls];
 
 export default {
   name: 'landmarks-buildings',
@@ -32,7 +33,7 @@ export default {
     const { replace, site, group, noGrass } = await createSites(ctx, 'landmarks-buildings', { closed: true, flood: 0.3 });
     let triangles = 0;
     BUILDINGS.forEach((b, i) => {
-      const ring = replace(...b.at, { reach: 150 });
+      const ring = replace(...b.at, { reach: 150, solid: !b.open });
       if (!ring) return; // the data changed: keep whatever stands there now
       for (const [x, z] of b.also ?? []) replace(x, z, { reach: 150 });
       const [x, z] = b.origin, rot = (b.heading * Math.PI) / 180, [lx, lz] = b.door ?? [0, 0];
