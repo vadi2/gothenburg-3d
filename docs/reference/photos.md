@@ -21,6 +21,14 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | kungsportsplatsen | [Panoramax](https://panoramax.mapcomplete.org/) picture `051957a0-9ae6-45a7-8d7f-8e957881d551` | Bogomil Shopov, CC BY-SA 4.0 | 26 Apr 2026 | Slabs and setts, bronze, people in the sun | 117,348 / 175 |
 | packhuskajen | Panoramax `bf8ed9ba-2811-408a-b5df-98fa8fb65a07`, `d1ac03e3-2bab-4088-ac38-b48e6cbc7135` | Bogomil Shopov, CC BY-SA 4.0 | 26 Apr 2026 | Old setts, bench, bin, granite slabs by the river | -547,95 / 278; -583,72 / 164 |
 | fishermen | Panoramax `9d37d742-cebf-4a18-ac9c-20bc82fba1e3` | Terence Eden, CC BY-SA 4.0 | 30 May 2026 | Setts in fans, granite steps, quay | -505,704 / 260 |
+| lundbyleden | [Trafikverket, road plan E6.21 Brantingsmotet–Ringömotet (PDF)](https://bransch.trafikverket.se/contentassets/6e09cdddd92c4b7c84bbe584ff72b18d/1_plan_och_milljobeskrivning.pdf), cover and p. 44 | not stated, © | not dated | Bridges, gantries and tunnels on Lundbyleden | -160,-2005 / 62 (a) |
+| stigberget | [Göteborgs stadsmuseum, Moderna Göteborg, vol. 3 part 5 (PDF)](https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_3_del_5.pdf), p. 293 ("Vy från Klingners plats mot norr") | Anna Reuter Metelius, © | not dated | Tram street with parked cars | not placed; game compared at -2895,1558 / 38 |
+| masthugget | same, pp. 293–294 | Anna Reuter Metelius, © | not dated | Nya Masthugget, yards and façades | near -1500,1196 |
+| chapmans-torg | same, p. 276 | Anna Reuter Metelius, © | not dated | Slab block with shops, Majorna | not placed |
+| majorna-air | same, p. 272 | Göteborgs Stad, © | not dated | South shore and Majorna from the west | not matched |
+| majorna-shops | [goteborg.com, Majorna](https://www.goteborg.com/en/guides/majorna) (`Majorna-fran-forr`, `Hasselssons-Majorna_Peter-Kvarnstrom_2409-5`, `saluhallenmajorna`) | Peter Kvarnström for the second, others not stated, © | Sep 2024 (a) for the second | Shops in landshövdingehus | Mariagatan, about -2876,2441 (a) |
+| gotaplatsen | goteborg.com guides (`Gotaplatsensommar2018_Peter-Kvarnstrom`) | Peter Kvarnström, © | summer 2018 (a, file name) | Konserthuset and Poseidon | 800,1130 / 265 (a) |
+| opera-dusk | goteborg.com guides (`Gota-Alv-Operan_Peter-Kvarnstrom_2403_01`) | Peter Kvarnström, © | Mar 2024 (a) | The opera over the river | -200,-640 / 180 (a) |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)

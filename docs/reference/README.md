@@ -25,7 +25,7 @@ same photo are more reliable than any single value.
 | [shop-fronts-and-signs.md](shop-fronts-and-signs.md) | Shops sit inside the house's own openings; many ground floors have none |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon, lamps lit before dark |
-| [bridges-and-highways.md](bridges-and-highways.md) | Not looked at yet |
+| [bridges-and-highways.md](bridges-and-highways.md) | Cuttings, guard rails and green gantries; the river bridges are still to do |
 
 ## By place
 | Place | Position (x, z) | What is most wrong | Read |
@@ -35,7 +35,11 @@ same photo are more reliable than any single value.
 | Järntorget | about -830,870 | Tall pink corner house missing, poles too dark, no platform railings | walls, furniture, trams |
 | Gustaf Adolfs torg | about 10,20 | Pale beige paving; Rådhuset without its portico; statue base | streets, walls, furniture |
 | Avenyn | 191,385 to 751,1093 | White and cream houses drawn as red brick; no glass verandas | walls, roofs, shops |
+| Götaplatsen | about 760,1100 | Konserthuset's front and upper hall; bell-shaped bollards and chain | walls |
+| Majorna, Stigberget | -2895,1558; -1500,1196 | Tracks in setts; houses too even in height; no balconies on 1960s blocks | walls, trams |
+| Lundbyleden | -160,-2005 | Flat and bare: no rails, banks or gantries | highways |
+| River and opera | -200,-640 | Opera white instead of red; water too rough | water, walls |
 
 ## Not covered yet
-Lindholmen, Majorna, Götaplatsen, the harbour, Lundbyleden, the suburbs; winter; night. Photos so far are few: five places, mostly
+Lindholmen, the big river bridges, Gårda and the eastern districts; winter; night. Photos so far are few, mostly
 publicity pictures (tidy, good weather, edited colours), so wear and litter are probably *under*-reported.
