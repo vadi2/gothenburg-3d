@@ -182,7 +182,7 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, cover = [], buil
     yield;
   }
   const dot = (flat, r) => { for (let i = 0; i < (flat?.length || 0); i += 2) stroke([flat[i], flat[i + 1], flat[i], flat[i + 1]], r, FIRM); };
-  dot(points.street_lamp, 1.5); dot(points.catenary_mast, 1.5); dot(points.bench, 1.8);
+  dot(points.street_lamp, 1.5); dot(points.catenary_mast, 1.5); dot(points.bench, 1.8); dot(points.waste_basket, 1.5);
   dot(points.bus_stop, 3); dot(points.bicycle_rental, 9);
 
   return {
@@ -205,14 +205,13 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, cover = [], buil
 function* plant(mask, mapped, ctx, segments) {
   const rand = rng(1621); // the year Gothenburg was founded
   const trees = [];
-  // One tree per 4 m bucket is enough to keep trunks apart (neighbouring buckets are distance-checked).
+  // Trunks keep apart: all trees by 4 m bucket (neighbouring buckets are distance-checked).
   const B = 4, bw = Math.ceil((mask.maxx - mask.minx) / B) + 2, taken = new Map();
   const bucket = (x, z) => (Math.floor((z - mask.minz) / B) + 1) * bw + Math.floor((x - mask.minx) / B) + 1;
   function crowded(x, z, d) {
     const k = bucket(x, z);
     for (let j = -bw; j <= bw; j += bw) for (let i = -1; i <= 1; i++) {
-      const t = taken.get(k + i + j);
-      if (t && (t.x - x) ** 2 + (t.z - z) ** 2 < d * d) return true;
+      for (const t of taken.get(k + i + j) ?? []) if ((t.x - x) ** 2 + (t.z - z) ** 2 < d * d) return true;
     }
     return false;
   }
@@ -235,7 +234,9 @@ function* plant(mask, mapped, ctx, segments) {
     const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: sp === SPRUCE ? 1 : wood ? CROWDED : mask.covered(x, z) ? TOUCHING : 1 }; // spruces stay slim: their branches reach down to the rider
     if (inRack(x, z)) return; // after the draws, so a moved rack doesn't reshuffle every later tree
     trees.push(t);
-    if (sunk === undefined) taken.set(bucket(x, z), t);
+    if (sunk !== undefined) return;
+    const k = bucket(x, z), others = taken.get(k);
+    if (others) others.push(t); else taken.set(k, [t]);
   }
 
   /** May a mapped tree stand here? Close to walls and kerbs the raster is too coarse, so measure. */
