@@ -5,6 +5,7 @@
 // Bones: 0 torso, 1/2 legs, 3/4 arms, 5 head, 6 coat skirt or skirt, 7 backpack, 8 umbrella, 9 rug.
 // Slots: 0 top, 1 legs, 2 face and neck, 3 hair, 4 shoe, 5 bag, 6 hat, 7 hand, 8 umbrella, 9/10 rug, 11 sole.
 // Worn when: 0 always, > 0 a bit in the flags, -1.. hair style, -10.. type of top, -20.. type of legs.
+import { LENS_FADE } from '../core/lens-fade.js';
 
 export const F_PACK = 4, F_HAT = 8, F_UMBRELLA = 16, F_RUG = 32; // bits in aLook.x
 export const HAIR = { SHORT: 0, SWEPT: 1, BOB: 2, LONG: 3, BUN: 4, TAIL: 5, CROPPED: 6 };
@@ -518,7 +519,8 @@ export function dress(material, uniforms, detail) {
       .replace('#include <begin_vertex>', 'vec3 transformed = pplPos;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\n${PAINT_GLSL}`)
-      .replace('#include <color_fragment>', `if (vGlow.w > 0.005 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < vGlow.w) discard;
+      .replace('#include <color_fragment>', `${LENS_FADE}
+        if (vGlow.w > 0.005 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < vGlow.w) discard;
         diffuseColor.rgb = vCloth;
         #ifdef PEOPLE_DETAIL
           diffuseColor.rgb = pplPaint(vCloth, vOther, vRest.xyz, vRest.w) * pplShade(vRest.xyz, vRest.w);
