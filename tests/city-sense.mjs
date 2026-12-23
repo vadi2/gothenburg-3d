@@ -150,7 +150,7 @@ try {
         const dx = (p[i + 2] - p[i]) / 10, dz = -(p[i + 3] - p[i + 1]) / 10, l = Math.hypot(dx, dz);
         for (; left < l; left += 5) {
           const x = p[i] / 10 + (dx * left - dz * side) / l, z = -p[i + 1] / 10 + (dz * left + dx * side) / l, k = id(Math.floor(x / CELL), Math.floor(z / CELL));
-          const at = { s, x, z, top: ctx.heightAt(x, z, Infinity), ground: -Infinity, drawn: false };
+          const at = { s, x, z, top: s.sunk ? ctx.bridges.heightOn(s, x, z) : ctx.heightAt(x, z, Infinity), ground: -Infinity, drawn: false };
           lookAt.push(at);
           if (cells.has(k)) cells.get(k).push(at); else cells.set(k, [at]);
         }
@@ -175,10 +175,10 @@ try {
         }
       }
     };
-    const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure', 'Götaplatsen'], RAILS = ['rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
+    const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure', 'sunk-roads', 'Götaplatsen'], RAILS = ['rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
     ctx.scene.updateMatrixWorld(true);
     ctx.scene.traverse((m) => {
-      if (!m.isMesh || m.isInstancedMesh || m.children.some((c) => c.isMesh)) return; // cut into tiles: look at those
+      if (!m.isMesh || m.layers.mask === 4 || m.isInstancedMesh || m.children.some((c) => c.isMesh)) return; // cut into tiles: look at those
       const named = (names) => names.includes(m.name) || names.includes(m.parent.name);
       if (named(['terrain'])) under(m, 0, (p, y) => { p.ground = Math.max(p.ground, y); });
       if (named(SURFACES)) under(m, 0.75, (p, y) => { if (p.s.t === 'road' && Math.abs(y - p.top) < 1) p.drawn = true; });
@@ -187,7 +187,8 @@ try {
     const low = []; // one for each bridge
     for (const p of lookAt) {
       const what = `${p.s.n ?? p.s.c}${p.s.br ? ' (bridge)' : ''}`;
-      if (p.s.t === 'road' && p.ground - p.top > 0.3) list.push(['street under the ground', p.x, p.z, what]);
+      const roofed = p.s.sunk && ctx.trenches.at(p.x, p.z, true)?.d < 0; // the covered part of a cutting
+      if (p.s.t === 'road' && !roofed && p.ground - p.top > 0.3) list.push(['street under the ground', p.x, p.z, what]);
       // Less than 1.6 m is the edge of a ramp beside the street, not a bridge across it.
       const room = p.top - ctx.groundAt(p.x, p.z);
       if (streets.has(p.s.c) && !p.s.br && room > 1.6 && room < 3.4 && !low.some(([, x, z]) => Math.hypot(x - p.x, z - p.z) < 30)) low.push(['low bridge over a street', p.x, p.z, `${what}, ${room.toFixed(1)} m`]);
