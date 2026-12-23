@@ -221,6 +221,7 @@ export default {
       const lane = v.lane, next = v.route[0], toEnd = lane.length - v.s;
       const desired = lane.speed * v.cruise;
       leaderOf(v, lead);
+      v.free = lead.gap;
       v.waits = lead.gap < 4 ? lead.who : null;
       let a = follow(v, lead.gap, lead.speed, desired);
 
@@ -1105,30 +1106,144 @@ function reversed(xz) {
 
 // ====================================================================== drawing: per type one mesh for vehicles close by, one for the rest
 
-/** The patch of road in front of each vehicle that its headlights light up. One draw call, only when dark. */
-function createBeams(ctx) {
-  const { THREE } = ctx, LENGTH = 11, N = 6;
-  const pos = [], col = [], index = [];
-  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) {
-    const along = i / N, across = (j / N) * 2 - 1;
-    pos.push(across * (0.9 + 1.7 * along), 0, along * LENGTH);
-    const g = Math.min(1, along * 5) * (1 - along) ** 1.3 * (1 - across * across);
-    col.push(g, g * 0.88, g * 0.66);
-    if (i < N && j < N) { const a = i * (N + 1) + j; index.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.setIndex(index);
-  const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({
-    vertexColors: true, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-  }), MAX_VEHICLES);
-  m.name = 'traffic-beams';
-  m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  m.count = 0; m.visible = false; m.frustumCulled = false;
-  ctx.scene.add(m);
-  return m;
+/**
+ * What the lamps do to their surroundings at dusk, at night and in rain, in two draws for all vehicles together.
+ * On the road: dipped headlights, further along the kerb than towards oncoming traffic, and red behind the car. This
+ * multiplies what is there, so markings and setts show up in the beam. In the air: a halo round each lamp, seen from
+ * where it shines, and its long reflection on a wet street.
+ */
+function createLights(ctx, lampsOf) {
+  const { THREE } = ctx, night = ctx.sky?.uniforms?.night ?? { value: 0 }, rain = ctx.sky?.uniforms?.rain ?? { value: 0 };
+  // One quad per effect. kind: x = what it is, y = which side of the vehicle, z = front (1) or rear (-1).
+  // A fourth number cuts it into rows, so that it can follow the road.
+  const quads = (list) => {
+    const pos = [], kind = [], index = [];
+    for (const k of list) {
+      const a = pos.length / 3, rows = k[3] || 1;
+      for (let j = 0; j <= rows; j++) for (const x of [-1, 1]) { pos.push(x, (2 * j) / rows - 1, 0); kind.push(k[0], k[1], k[2]); }
+      for (let j = 0; j < rows; j++) { const b = a + 2 * j; index.push(b, b + 1, b + 3, b, b + 3, b + 2); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('kind', new THREE.Float32BufferAttribute(kind, 3));
+    g.setIndex(index);
+    return g;
+  };
+  const lamps = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
+  // Dipped headlights on the road at p (x to the left, y forward), from lamps at x = +-side.
+  const BEAM = `
+    float beam(vec2 p, float side) {
+      float reach = mix(12.0, 19.0, smoothstep(1.0, -1.5, p.x / (1.0 + 0.12 * p.y)));
+      vec2 u = (p.x + vec2(side, -side)) / (0.45 + 0.2 * p.y), lobe = exp(-u * u);
+      return (lobe.x + lobe.y) * smoothstep(0.0, 4.0, p.y) * pow(max(0.0, 1.0 - p.y / reach), 1.6) * smoothstep(7.0, 5.0, abs(p.x)) * smoothstep(vFree + 0.6, vFree - 1.0, p.y); // the car in front catches it
+    }`;
+  const head = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4), rear = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4);
+  const matrices = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 16), 16);
+  const bend = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4); // how far the road rises above the vehicle's own plane, 6.7, 13.3 and 20 m ahead; and metres to whoever is in front
+  const buffers = [head, rear, matrices, bend];
+  for (const a of buffers) a.setUsage(THREE.DynamicDrawUsage);
+  const make = (name, geometry, vertex, fragment, blending) => {
+    geometry.setAttribute('head', head); geometry.setAttribute('rear', rear); geometry.setAttribute('bend', bend);
+    const m = new THREE.InstancedMesh(geometry, new THREE.ShaderMaterial({
+      name, uniforms: { uNight: night, uRain: rain }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, ...blending,
+      vertexShader: `
+        attribute vec3 kind; attribute vec4 bend; attribute vec4 head, rear; // lamp: side, height, along; and how hard it shines
+        varying vec2 vP; varying vec4 vLight; varying float vFree;
+        uniform float uNight, uRain;
+        float rise() { return position.y < -0.9 ? 0.0 : position.y < 0.0 ? bend.x : position.y < 0.9 ? bend.y : bend.z; }
+        void main() {
+          vec4 lamp = kind.z > 0.0 ? head : rear;
+          vec3 at = vec3(lamp.x * kind.y, lamp.yz);
+          vP = position.xy; vFree = bend.w;
+          ${vertex}
+        }`,
+      fragmentShader: `varying vec2 vP; varying vec4 vLight; varying float vFree; uniform float uNight, uRain;\n${BEAM}\nvoid main() { ${fragment} }`,
+    }), MAX_VEHICLES);
+    m.instanceMatrix = matrices;
+    m.name = name; m.count = 0; m.visible = false; m.frustumCulled = false;
+    ctx.scene.add(m);
+    return m;
+  };
+  const road = make('traffic-beams', quads([[0, 0, 1, 3], [1, 0, -1]]), `
+      // The road in front (20 m) or behind (4.5 m), in the vehicle's own axes: x to its left, z forward.
+      vec2 p = kind.x < 0.5 ? vec2(position.x * 7.0, (position.y * 0.5 + 0.5) * 20.0) : vec2(position.x * 2.6, (position.y * 0.5 + 0.5) * 4.5);
+      vP = p;
+      vLight = vec4(lamp.x, lamp.w, kind.x, 0.0);
+      vec4 mv = viewMatrix * instanceMatrix * vec4(p.x, 0.07 + (kind.x < 0.5 ? rise() : 0.0), lamp.z + (kind.x < 0.5 ? p.y : -p.y), 1.0);
+      vLight.y *= 1.0 - smoothstep(180.0, 320.0, -mv.z);
+      gl_Position = projectionMatrix * mv;`, `
+      float z = vP.y;
+      if (vLight.z < 0.5) {
+        gl_FragColor = vec4(vec3(1.0, 0.93, 0.78) * (1.0 - exp(-2.2 * beam(vP, vLight.x))) * vLight.y * uNight, 1.0);
+      } else {
+        float f = exp(-0.55 * dot(vP, vP)) * smoothstep(4.5, 2.5, z) * smoothstep(2.6, 1.6, abs(vP.x)) * smoothstep(0.0, 0.5, z);
+        gl_FragColor = vec4(vec3(1.0, 0.05, 0.02) * f * vLight.y * uNight, 1.0);
+      }`,
+  { blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  const air = make('traffic-glow', quads([...lamps.map(([x, z]) => [0, x, z]), ...lamps.map(([x, z]) => [1, x, z]), [2, 0, 1, 3]]), `
+      mat3 turn = mat3(instanceMatrix);
+      vec3 eye = (cameraPosition - instanceMatrix[3].xyz) * turn / dot(turn[2], turn[2]); // the camera in the vehicle's axes
+      vec3 to = eye - at;
+      float far = length(to), facing = dot(to / far, vec3(0.0, 0.0, kind.z));
+      vec3 tint = kind.z > 0.0 ? vec3(1.0, 0.93, 0.78) : vec3(1.0, 0.07, 0.03);
+      float power = lamp.w * max(uNight, 0.45 * uRain) * (1.0 - smoothstep(250.0, 500.0, far)) * smoothstep(1.5, 5.0, far);
+      power *= kind.z > 0.0 ? 0.3 * smoothstep(-0.05, 0.3, facing) + 0.7 * pow(max(facing, 0.0), 5.0) : smoothstep(-0.05, 0.6, facing);
+      vec4 mv;
+      if (kind.x < 0.5) {
+        mv = viewMatrix * instanceMatrix * vec4(at + vec3(0.0, 0.0, 0.05 * kind.z), 1.0);
+        float r = (kind.z > 0.0 ? 0.8 : 0.55) + 0.008 * far;
+        mv.xyz += normalize(-mv.xyz) * 0.4;       // in front of the bodywork round the lamp
+        mv.xy += position.xy * r;
+        vLight = vec4(tint * power * (kind.z > 0.0 ? 0.75 : 0.5), 0.0);
+      } else if (kind.x > 1.5) {                   // a little light on the road itself: black asphalt has nothing to multiply
+        vP = vec2(position.x * 7.0, (position.y * 0.5 + 0.5) * 20.0);
+        mv = viewMatrix * instanceMatrix * vec4(vP.x, 0.07 + rise(), at.z + vP.y, 1.0);
+        far = -mv.z;
+        power = lamp.w * uNight * (1.0 - smoothstep(180.0, 320.0, far));
+        mv.xyz *= 0.997;
+        vLight = vec4(tint * power * 0.2, 2.0 + lamp.x);
+      } else {                                     // where the wet road mirrors the lamp, drawn out towards the camera
+        vec3 spot = mix(at, eye, at.y / max(at.y + eye.y, 0.1));
+        vec2 way = normalize(to.xz);
+        float len = clamp(0.9 * length(spot.xz - at.xz), 0.6, 6.0);
+        vec2 p = spot.xz + way * position.y * len + vec2(-way.y, way.x) * position.x * (0.13 + 0.005 * far);
+        mv = viewMatrix * instanceMatrix * vec4(p.x, 0.05, p.y, 1.0);
+        mv.xyz *= 0.995;
+        vLight = vec4(tint * power * uRain * step(0.1, eye.y) * (kind.z > 0.0 ? 0.5 : 0.4), 1.0);
+      }
+      gl_Position = power < 0.004 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * mv;`, `
+      float d = min(1.0, length(vP)), f = 1.0 - d;
+      gl_FragColor = vec4(vLight.rgb * (vLight.a > 1.5 ? beam(vP, vLight.a - 2.0) : vLight.a > 0.5 ? max(0.0, 1.0 - vP.x * vP.x) * max(0.0, 1.0 - vP.x * vP.x) * pow(max(0.0, 1.0 - abs(vP.y)), 1.3) * 0.8 : f * f * f + 0.9 * pow(f, 12.0)), 1.0);`,
+  { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation });
+  let frame = 0;
+  return {
+    begin() {
+      frame++;
+      road.count = air.count = 0;
+      road.visible = night.value > 0.03;
+      air.visible = Math.max(night.value, rain.value) > 0.03;
+    },
+    add(v, M) {
+      if (!air.visible) return;
+      const i = air.count++, { front, back } = lampsOf(v.type);
+      road.count = air.count;
+      M.toArray(matrices.array, i * 16);
+      head.setXYZW(i, ...front, v.grow);
+      rear.setXYZW(i, ...back, v.grow * (0.3 + 0.7 * v.braking));
+      const rise = v.rise ||= [0, 0, 0], m = M.elements, eye = ctx.camera.position;
+      if (road.visible && (frame + i) % 4 === 0) {
+        const flat = v.lane.bridge || Math.hypot(v.x - eye.x, v.z - eye.z) > 90;
+        for (let k = 0; k < 3; k++) {
+          const d = front[2] + (k + 1) * (20 / 3), x = v.x + m[8] * d, z = v.z + m[10] * d;
+          rise[k] = flat ? 0 : Math.max(-1.5, Math.min(1.5, (ctx.groundAt ?? ctx.heightAt)(x, z) + ROAD_Y - v.y - m[9] * d));
+        }
+      }
+      bend.setXYZW(i, ...rise, Math.min(v.free ?? 99, 99));
+    },
+    end() {
+      if (air.count) for (const a of buffers) { a.clearUpdateRanges(); a.addUpdateRange(0, air.count * a.itemSize); a.needsUpdate = true; }
+    },
+  };
 }
 
 
@@ -1273,9 +1388,18 @@ function createFleet(ctx) {
   for (const type of TYPES) models.set(type, { 
     far: [mesh(`traffic-${type.name}`, finish(buildVehicle(THREE, type.spec, false)).body, paint, MAX_VEHICLES)],
     plain: [mesh(`traffic-${type.name}-plain`, finish(buildVehicle(THREE, type.spec, false, true)).body, paint, MAX_VEHICLES)], near: null });
-  const beams = createBeams(ctx);
+  const lampPlaces = new Map(); // per type, where its lamps are: to the side, up, forward
+  for (const type of TYPES) {
+    const { position, part } = models.get(type).plain[0].geometry.attributes, middle = (look) => {
+      let n = 0, x = 0, y = 0, z = 0;
+      for (let i = 0; i < part.count; i++) if (part.getX(i) === look && position.getX(i) > 0) { n++; x += position.getX(i); y += position.getY(i); z += position.getZ(i); }
+      return [x / n, y / n, z / n];
+    };
+    lampPlaces.set(type, { front: middle(PART.HEADLIGHT), back: middle(PART.BRAKE_LIGHT) });
+  }
+  const lights = createLights(ctx, (type) => lampPlaces.get(type));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ');
-  const pos = new THREE.Vector3(), size = new THREE.Vector3(), shift = new THREE.Matrix4();
+  const pos = new THREE.Vector3(), size = new THREE.Vector3();
   return {
     /** The detailed models. Made in slices once the game runs; until then the simple ones are used everywhere. */
     * details() {
@@ -1290,9 +1414,8 @@ function createFleet(ctx) {
     },
     draw(vehicles) {
       for (const m of all) m.count = 0;
-      const dark = beams.visible = night.value > 0.05, eye = ctx.camera.position;
-      beams.material.opacity = 0.5 * night.value;
-      beams.count = 0;
+      const eye = ctx.camera.position;
+      lights.begin();
       for (const v of vehicles) {
         const { near, far, plain } = models.get(v.type), away = Math.hypot(v.x - eye.x, v.y - eye.y, v.z - eye.z) - v.type.length / 2;
         const close = near && away < reach && near[0].count < MAX_NEAR;
@@ -1305,7 +1428,7 @@ function createFleet(ctx) {
           m.geometry.attributes.motion.setXYZW(i, v.braking, v.roll, v.blink, v.steer);
           m.geometry.attributes.looks.setX(i, v.looks);
         }
-        if (dark) beams.setMatrixAt(beams.count++, M.multiply(shift.makeTranslation(0, 0.07, v.type.length / 2)));
+        lights.add(v, M);
       }
       for (const m of all) {
         if (!m.count) continue;
@@ -1314,10 +1437,7 @@ function createFleet(ctx) {
           a.clearUpdateRanges(); a.addUpdateRange(0, m.count * a.itemSize); a.needsUpdate = true;
         }
       }
-      if (beams.count) {
-        const a = beams.instanceMatrix;
-        a.clearUpdateRanges(); a.addUpdateRange(0, beams.count * 16); a.needsUpdate = true;
-      }
+      lights.end();
     },
   };
 }
