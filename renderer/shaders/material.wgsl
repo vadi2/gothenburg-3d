@@ -218,7 +218,25 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
     s.f0 = 0.02;
   }
   if (s.kind == M_LEAF) { s.trans = 0.42; s.f0 = 0.03; }
-  if (s.kind == M_PAINT) { s.coat = 1.0; s.coatN = s.n; }
+  if (s.kind == M_PAINT) {
+    s.coat = 1.0;
+    if ((m.flags & F_WET) != 0u && abs(s.ng.y) < 0.75) { // a ship's side: plates that are not quite flat, and rust that runs down from every fitting
+      let turn = round(atan2(s.ng.x, -s.ng.z) * 1.2732395) * 0.7853982; // one of eight directions, or the stains would jump from plate to plate
+      let along = dot(s.p.xz, vec2f(cos(turn), sin(turn))); let q = vec2f(along, s.p.y); let e = 0.12;
+      let h0 = noise(q * vec2f(0.75, 1.3), 91u); let dent = vec2f(noise((q + vec2f(e, 0.0)) * vec2f(0.75, 1.3), 91u) - h0, noise((q + vec2f(0.0, e)) * vec2f(0.75, 1.3), 91u) - h0) / e;
+      s.n = normalize(s.n - (normalize(vec3f(-s.ng.z, 0.0, s.ng.x) + vec3f(1e-5)) * dent.x + vec3f(0.0, 1.0, 0.0) * dent.y) * 0.022);
+      var rust = 0.0;
+      for (var k = 0u; k < 2u; k++) {
+        let wide = 0.55 + 0.75 * f32(k); let c = floor(along / wide); let id = hash2(bitcast<u32>(i32(c)) * 0x9e3779b1u, 92u + k); if (h01(id) > 0.55) { continue; }
+        let top = 1.0 + 7.0 * h01(id + 1u); let len = 0.5 + 2.2 * h01(id + 2u) * h01(id + 3u); let down = (top - s.p.y) / len; if (down < 0.0 || down > 1.0) { continue; }
+        let x = along - (c + 0.25 + 0.5 * h01(id + 4u)) * wide + 0.02 * (noise(vec2f(s.p.y * 2.1, 3.0), id) - 0.5); let w = (0.018 + 0.05 * h01(id + 5u)) * (1.0 + 0.6 * down);
+        rust = max(rust, smoothstep(w, w * 0.2, abs(x)) * (1.0 - down) * (0.35 + 0.65 * noise(q * vec2f(31.0, 4.0), 95u)));
+      }
+      let grime = fbm(q * vec2f(0.9, 0.35), 96u); s.albedo *= mix(vec3f(1.0), vec3f(0.66, 0.65, 0.60), smoothstep(0.42, 0.8, grime) * 0.7);
+      s.albedo = mix(s.albedo, vec3f(0.17, 0.065, 0.022), 0.75 * rust); s.rough = mix(s.rough + 0.12 * grime, 0.8, rust); s.coat = 1.0 - rust;
+    }
+    s.coatN = s.n;
+  }
   // Rain: what faces the sky is dark and smooth, and stands in puddles where the ground is low.
   if (G.wet > 0.0 && (m.flags & F_WET) != 0u && s.ng.y > 0.2) {
     let level = smoothstep(0.2, 0.9, s.ng.y) * G.wet;
