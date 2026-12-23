@@ -45,8 +45,8 @@ export function createBike(ctx) {
     autopilot: null,
     look: createLook(),  // which way you look, relative to the way ahead
     /** Place the bike at world x,z facing heading (radians). */
-    spawn(x, z, heading = 0) {
-      player.position.set(x, ctx.heightAt(x, z), z);
+    spawn(x, z, heading = 0, y = ctx.heightAt(x, z)) {
+      player.position.set(x, y, z);
       player.heading = heading; player.speed = 0; player.bumps = 0; player.distance = 0;
       model.visible = true;
       model.position.copy(player.position); model.rotation.set(0, heading, 0); // there already while the camera lands
@@ -60,6 +60,14 @@ export function createBike(ctx) {
       const rideable = (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
       const fits = (px, pz) => clear(px, pz) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
+      // Starting over while riding: a street at your own height, not the bridge above you or the road below.
+      if (r && facing !== null && !outside) {
+        const other = new Set();
+        for (let q = r; q && other.size < 8; q = ctx.nearestRoad(x, z, 15, (s) => rideable(s) && !other.has(s))) {
+          if (Math.abs(surfaceOf(q.seg, q.x, q.z) - player.position.y) < 2) { r = q; break; }
+          other.add(q.seg);
+        }
+      }
       // Some streets run through a building or water (passages, piers): the bike would be stuck there for good.
       // Look for the nearest clear street point in growing circles; keep the first answer if there is none.
       for (let d = 6; r && !fits(r.x, r.z) && d < 250; d *= 1.5) {
@@ -72,7 +80,7 @@ export function createBike(ctx) {
         if (best) r = best;
       }
       if (r) {
-        const free = (px, pz, h) => clear(px, pz) && !ctx.postAt?.(px, pz, POST_RADIUS, Math.sin(h), Math.cos(h), ctx.heightAt(px, pz));
+        const free = (px, pz, h) => clear(px, pz) && !ctx.postAt?.(px, pz, POST_RADIUS, Math.sin(h), Math.cos(h), surfaceOf(r.seg, px, pz));
         let at = keepRight(ctx, r, facing, free);
         // Coming down to a dead end, a yard or the foot of a gangway: rather face the open street than the wall.
         if ((outside || facing === null) && roomAhead(ctx, at, DEAD_END) < DEAD_END) {
@@ -86,7 +94,7 @@ export function createBike(ctx) {
           const next = q && fits(q.x, q.z) ? keepRight(ctx, q, first.heading, free) : null;
           if (next && !walled(next) && Math.cos(next.heading - first.heading) > 0.9) at = next; // not round a corner
         }
-        player.spawn(at.x, at.z, at.heading);
+        player.spawn(at.x, at.z, at.heading, surfaceOf(at.seg, at.x, at.z));
       } else player.spawn(x, z, 0);
       return !!r;
     },
@@ -97,6 +105,11 @@ export function createBike(ctx) {
 
   const chase = createChaseCamera(ctx, player);
   let lean = 0;        // radians into the corner
+
+  /** Height to stand at on street `seg` itself: up on its ramp or bridge, or under the one that crosses it. */
+  function surfaceOf(seg, x, z) {
+    return ctx.heightAt(x, z, ctx.bridges ? ctx.bridges.heightOn(seg.way, x, z) ?? ctx.groundAt(x, z) : undefined);
+  }
 
   /** Room for the bike at x,z whichever way it points. */
   function clear(x, z) {

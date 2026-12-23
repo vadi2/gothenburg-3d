@@ -1,0 +1,56 @@
+// What some post-war fronts carry on top of their wall: awnings and white panels at the windows, a thin row of windows under the
+// edge of the roof, upright slats before a set-back ground floor. A look asks for them with `dress`. All of it is a few flat
+// pieces in the mesh of the walls, so it costs no draw calls. Windows follow the shader's grid for offices of brick.
+import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
+import { hash01 } from '../../core/geo.js';
+
+const HIGH_ROW = 0.95, CLOSED = LAMELLA | (15 << 4); // m, height of the thin row; a wall without windows
+
+/**
+ * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `door` counts from 1, 0 for none; `col` is the wall's colour,
+ * `cap` a colour to work with.
+ */
+export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap }) {
+  if (L < (d.min ?? 6) || bays < 3) return;
+  const bw = L / bays, cell = eaves / floors, mid = Math.min(1.75, cell * 0.56), nx = uy, nz = ux;
+  const at = (u, y, out, tu = 1, tv = 1, tl = 2, te = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, tu, tv, tl, te);
+  const flat = (u0, u1, y0, y1, out) => { t.setNormal(nx, 0, nz); at(u0, y0, out); at(u1, y0, out); at(u1, y1, out); at(u0, y1, out); t.quad(); };
+  const paint = (hex) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, seed, 1, F_RAISED); };
+  const portal = (b) => door && Math.abs(b - door + 1) <= 1;
+  t.setDepth(0);
+
+  if (d.panel) {
+    const w = bw * 0.36, h = cell * 0.29, lit = nx * -0.6 + nz * 0.8 > 0.1; // awnings only where the sun gets at the windows
+    for (let f = 0; f < floors; f++) for (let b = 0; b < bays; b++) {
+      if (!f && portal(b)) continue;
+      const u = (b + 0.5) * bw, top = f * cell + mid + h;
+      paint(d.panel); flat(u - w, u + w, top - 0.42, top, 0.015);
+      if (!lit || !d.awning || hash01(b * 7.3 + f * 31.7 + seed + L) > 0.5) continue;
+      const y1 = top - 0.36, y0 = y1 - 0.62, out = 0.62, a = u - w - 0.03, c = u + w + 0.03;
+      paint(d.awning);
+      t.setNormal(nx * 0.7, 0.7, nz * 0.7); at(a, y0, out); at(c, y0, out); at(c, y1, 0.03); at(a, y1, 0.03); t.quad();
+      t.setNormal(nx * 0.7, -0.7, nz * 0.7); at(c, y0, out - 0.01); at(a, y0, out - 0.01); at(a, y1, 0.02); at(c, y1, 0.02); t.quad(); // from below
+      flat(a, c, y0 - 0.14, y0, out); // the cloth hangs over its front bar
+    }
+  }
+  if (d.high) {
+    // The top floor is closed brick with only a thin row of windows right under the edge of the roof.
+    const y1 = eaves - d.high, y0 = y1 - HIGH_ROW, foot = eaves - cell + 0.1, H = HIGH_ROW * 2;
+    t.setNormal(nx, 0, nz); t.setColor(col); t.setFac(CLOSED, seed, floors, F_BRICK);
+    at(-0.03, foot, 0.03, 0, foot, L, eaves); at(L + 0.03, foot, 0.03, L, foot, L, eaves); at(L + 0.03, eaves, 0.03, L, eaves, L, eaves); at(-0.03, eaves, 0.03, 0, eaves, L, eaves); t.quad();
+    // Drawn as the upper one of two very low floors.
+    t.setFac(MODERN, 200, 2, F_BRICK);
+    at(0.3, y0, 0.045, 0, HIGH_ROW, L, H); at(L - 0.3, y0, 0.045, L, HIGH_ROW, L, H); at(L - 0.3, y1, 0.045, L, H, L, H); at(0.3, y1, 0.045, 0, H, L, H); t.quad();
+  }
+  if (d.slats && L > 18) {
+    const free = [door ? (door - 2) * bw : L, door ? (door + 1) * bw : L], top = cell - 0.3;
+    for (const [a, c] of [[0.4, free[0]], [free[1], L - 0.4]]) {
+      if (c - a < 1) continue;
+      paint('#2c3330'); flat(a, c, 0.05, top, 0.02);
+      paint(d.slats);
+      for (let u = a + 0.1, n = Math.floor((c - a) / 0.42), i = 0; i < n; i++) flat(u + i * 0.42, u + i * 0.42 + 0.15, 0.05, top, 0.1);
+      flat(a, c, top - 0.02, top + 0.14, 0.12);
+    }
+  }
+  t.setNormal(nx, 0, nz); t.setColor(col);
+}
