@@ -13,7 +13,7 @@
 //      ctx.bridges.onGround(s)  the parts of an owned segment that lie on the ground, as lines: roads.js draws those
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
-import { ROAD_WIDTH } from './roads.js';
+import { linesOf, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
 import { buildShore } from '../bridges/shore.js';
 import { HEADROOM, HIGH, PATHS, PIER, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
@@ -411,22 +411,17 @@ function joined(a, b, o, d, deckAt) {
   return false;
 }
 
-/** Painted lines per class, as on the streets (street-details.js): offset from the middle, width, dash and gap in metres. */
-const EDGE_LINE = (off) => [{ off: -off, w: 0.2, dash: 0 }, { off, w: 0.2, dash: 0 }], MIDDLE = { off: 0, w: 0.12, dash: 3, gap: 9 };
-const LINES = {
-  motorway: [{ ...MIDDLE, off: -1.8 }, { ...MIDDLE, off: 1.8 }, ...EDGE_LINE(5.4)], trunk: [MIDDLE, ...EDGE_LINE(4.4)],
-  primary: [MIDDLE], secondary: [MIDDLE], tertiary: [MIDDLE],
-};
+/** Painted lines, as on the streets (street-details.js). */
 function drawLines(d, lines, deckAt) {
   const UP = 0.025, { pts } = d;
   if (d.rail) return;
-  for (const { off, w, dash, gap } of LINES[d.s.c] ?? []) for (let i = 0; i < pts.length - 1; i++) {
+  for (const { off, w, dash, gap } of linesOf(d.s)) for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], l = b.s - a.s;
     if (!a.piece || l < 0.1) continue;
     const at = (t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, y: a.y + (b.y - a.y) * t, nx: a.nx + (b.nx - a.nx) * t, nz: a.nz + (b.nz - a.nz) * t });
     const m = at(0.5), other = a.piece.shared && deckAt(m.x + m.nx * off, m.z + m.nz * off, m.y, d);
     if (other && Math.abs(other.y - m.y) < 0.6) continue; // lanes run together
-    if (!dash) { lines.strip(a, b, off + w / 2, off - w / 2, UP, 'line'); continue; }
+    if (!gap) { lines.strip(a, b, off + w / 2, off - w / 2, UP, 'line'); continue; }
     for (let k = Math.floor(a.s / (dash + gap)); k * (dash + gap) < b.s; k++) {
       const from = Math.max(a.s, k * (dash + gap)), to = Math.min(b.s, k * (dash + gap) + dash);
       if (to - from > 0.05) lines.strip(at((from - a.s) / l), at((to - a.s) / l), off + w / 2, off - w / 2, UP, 'line');
@@ -530,7 +525,7 @@ function supports(g, structure, columns, ground, segments, owned) {
     let ax = Infinity, bx = -Infinity, az = Infinity, bz = -Infinity;
     for (let i = 0; i < p.length; i += 2) { ax = Math.min(ax, p[i] / 10); bx = Math.max(bx, p[i] / 10); az = Math.min(az, -p[i + 1] / 10); bz = Math.max(bz, -p[i + 1] / 10); }
     if (ax > x1 || az > z1 || bx < x0 || bz < z0) continue;
-    const r = (ROAD_WIDTH[s.c] ?? 4) / 2 + 0.8;
+    const r = roadWidth(s) / 2 + 0.8;
     for (let i = 0; i < p.length - 2; i += 2) for (const c of land)
       if (!c.off && distSqToSegment(c.x, c.z, p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10) < r * r) c.off = true;
   }
