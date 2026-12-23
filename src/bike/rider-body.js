@@ -165,17 +165,19 @@ function shoe(k, s, sock = 0.09) {
   add('leather', hull([[-0.071, 0.012, -0.03, 0.006], [-0.064, 0.022, -0.035, 0.012], [-0.055, 0.025, -0.032, 0.008]], 14, 5), '#2f5f63');
 }
 
-/** z: where its back is, 0 against the built coat. straps(s): points and directions across for other clothes than that coat. */
-function pack(k, z = 0, straps = null) {
+/** z: where its back is, 0 against the built coat. straps(s): points and directions across for other clothes than that coat. bag: false for the straps alone. */
+function pack(k, z = 0, straps = null, bag = true) {
   const add = (m, g, c, dz = z) => k.add(m, dz ? g.translate(0, 0, dz) : g, c, chest), c = cloth(PACK, 0.1);
-  add('cloth', pillow(0.135, 0.19, 0.068, [0, 0.29, -0.185], 3.6, 32, (x, y, z) => 0.016 * Math.sin(y * 9 + x * 3) * Math.max(0, -z) - 0.05 * Math.max(0, y) ** 3), c);
-  add('cloth', pillow(0.108, 0.082, 0.03, [0, 0.205, -0.25], 3.6, 24, (x, y) => 0.02 * Math.sin(x * 6 + y * 5)), c);
-  add('cloth', pipe([[-0.128, 0.468, -0.175], [-0.06, 0.482, -0.18], [0.06, 0.482, -0.18], [0.128, 0.468, -0.175]], (t) => 0.024 + 0.006 * Math.sin(t * Math.PI), 14, 18), c); // rolled top
-  add('cloth', strap([[0, 0.505, -0.168], [0, 0.49, -0.215], [0, 0.42, -0.256], [0, 0.29, -0.268]], 0.013, 0.003), STRAP);
-  add('metal', pillow(0.02, 0.013, 0.006, [0, 0.35, -0.266], 4, 10), DARK);
-  add('reflex', pillow(0.075, 0.0085, 0.003, [0, 0.245, -0.2795], 5, 12), REFLEX);
-  add('cloth', pipe([[-0.095, 0.27, -0.27], [0, 0.274, -0.28], [0.095, 0.27, -0.27]], 0.0028, 5, 12), DARK);
-  add('cloth', strap([[-0.035, 0.47, -0.135], [-0.03, 0.525, -0.15], [0.03, 0.525, -0.15], [0.035, 0.47, -0.135]], 0.009, 0.003, [0, 0, 1]), STRAP);
+  if (bag) {
+    add('cloth', pillow(0.135, 0.19, 0.068, [0, 0.29, -0.185], 3.6, 32, (x, y, z) => 0.016 * Math.sin(y * 9 + x * 3) * Math.max(0, -z) - 0.05 * Math.max(0, y) ** 3), c);
+    add('cloth', pillow(0.108, 0.082, 0.03, [0, 0.205, -0.25], 3.6, 24, (x, y) => 0.02 * Math.sin(x * 6 + y * 5)), c);
+    add('cloth', pipe([[-0.128, 0.468, -0.175], [-0.06, 0.482, -0.18], [0.06, 0.482, -0.18], [0.128, 0.468, -0.175]], (t) => 0.024 + 0.006 * Math.sin(t * Math.PI), 14, 18), c); // rolled top
+    add('cloth', strap([[0, 0.505, -0.168], [0, 0.49, -0.215], [0, 0.42, -0.256], [0, 0.29, -0.268]], 0.013, 0.003), STRAP);
+    add('metal', pillow(0.02, 0.013, 0.006, [0, 0.35, -0.266], 4, 10), DARK);
+    add('reflex', pillow(0.075, 0.0085, 0.003, [0, 0.245, -0.2795], 5, 12), REFLEX);
+    add('cloth', pipe([[-0.095, 0.27, -0.27], [0, 0.274, -0.28], [0.095, 0.27, -0.27]], 0.0028, 5, 12), DARK);
+    add('cloth', strap([[-0.035, 0.47, -0.135], [-0.03, 0.525, -0.15], [0.03, 0.525, -0.15], [0.035, 0.47, -0.135]], 0.009, 0.003, [0, 0, 1]), STRAP);
+  }
   for (const s of [1, -1]) {
     // Over the shoulder and down the chest, flat on the coat all the way: many points, each lifted along the slope of the cloth.
     let over = [[s * 0.07, 0.455, -0.14]], wide = [[s, 0, 0]];
@@ -191,16 +193,17 @@ function pack(k, z = 0, straps = null) {
     }
     over.push([s * 0.11, 0.13, -0.16]); wide.push([0, 1, 0]);
     if (straps) [over, wide] = straps(s);
-    add('cloth', strap(over, 0.02, 0.0055, wide, 60), STRAP, 0);
-    add('cloth', pillow(0.012, 0.06, 0.045, [s * 0.135, 0.2, -0.185], 3, 14), c); // side pocket
+    add('cloth', strap(over, 0.02, 0.0055, wide, 60), bag ? STRAP : '#232627', 0);
+    if (bag) add('cloth', pillow(0.012, 0.06, 0.045, [s * 0.135, 0.2, -0.185], 3, 14), c); // side pocket
   }
+  if (!bag) return;
   add('metal', new THREE.CylinderGeometry(0.03, 0.03, 0.17, 18).translate(-0.16, 0.25, -0.185), '#a9b7b4');
   add('cloth', new THREE.CylinderGeometry(0.018, 0.021, 0.03, 14).translate(-0.16, 0.348, -0.185), DARK);
 }
 
-/** For the photographed rider, all apart and rigid: the backpack, the left or right shoe (origin at the ankle), the helmet with its straps. */
+/** For the photographed rider, all apart and rigid: the straps of the backpack, the left or right shoe (origin at the ankle), the helmet with its straps. */
 const rigid = (k) => { for (const list of k.parts.values()) for (const part of list) part.bones = null; return k; };
-export function backpack(z, straps) { const k = new Kit(); pack(k, z, straps); return rigid(k); }
+export function packStraps(z, straps) { const k = new Kit(); pack(k, z, straps, false); return rigid(k); }
 export function trainer(s) { const k = new Kit(); shoe(k, s, 0.05); for (const list of k.parts.values()) for (const { geometry } of list) geometry.translate(-s * HIP, THIGH + SHIN, 0); return rigid(k); }
 export function justHelmet() { const k = new Kit(); chinStraps(k); helmet(k); return k; }
 

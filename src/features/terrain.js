@@ -20,7 +20,9 @@ export default {
     const [head, buf, { water }, { buildings }] = await Promise.all([ctx.load('terrain'), bin, ctx.load('water'), ctx.load('buildings')]);
     const t0 = performance.now();
     const T = terrainField(head, buf);
-    ctx.setHeightFn(T.heightAt);
+    // T.beyond: the heights outside this grid, once outskirts.js has brought them
+    const x1 = T.x0 + (T.cols - 1) * T.cell, z1 = T.z0 + (T.rows - 1) * T.cell;
+    ctx.setHeightFn((x, z) => (T.beyond && (x < T.x0 || z < T.z0 || x > x1 || z > z1) ? T.beyond : T.heightAt)(x, z));
     ctx.terrain = T;
     T.water = lowRings(water, buildings); // where the ground is cut open
 
@@ -118,6 +120,18 @@ export function woodsUniforms(THREE) {
     woods = { woodsMap: { value: none }, woodsArea: { value: new THREE.Vector4(0, 0, 1, 1) } };
   }
   return woods;
+}
+
+let beyond = null;
+
+/** Uniforms with the ground outside the play area as seen from above (outskirts.js): alpha says how much of the grass it hides. */
+export function beyondUniforms(THREE) {
+  if (!beyond) {
+    const none = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+    none.needsUpdate = true;
+    beyond = { beyondMap: { value: none }, beyondArea: { value: new THREE.Vector4(0, 0, 1, 1) } };
+  }
+  return beyond;
 }
 
 /** Draws that map once the trees have been asked for, which nothing at the start waits for. */
@@ -405,11 +419,12 @@ export function groundSurface(ctx, material, wild) {
     Object.assign(s.uniforms, photo.uniforms);
     s.uniforms.groundNoise = { value: groundNoise(THREE) };
     Object.assign(s.uniforms, woodsUniforms(THREE));
+    if (wild) Object.assign(s.uniforms, beyondUniforms(THREE));
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec4 vGround;${wild ? '\nattribute vec2 paved; varying float vOpen;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved.x' : `clamp(position.y / ${HILL.toFixed(1)}, 0.0, 1.0)`});${wild ? '\nvOpen = paved.y;' : ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;\n${photo.glsl}${LAID}${ROCK}${FOREST}${wild ? `varying float vOpen;${PAVING}` : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;\n${photo.glsl}${LAID}${ROCK}${FOREST}${wild ? `varying float vOpen;\nuniform sampler2D beyondMap; uniform vec4 beyondArea;${PAVING}` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 rockTilt = vec2(0.0); float soaks = 0.0;
       Photo skin = PHOTO_NONE;
@@ -469,6 +484,8 @@ export function groundSurface(ctx, material, wild) {
           diffuseColor.rgb *= mix(vec3(1.0), skin.tint, groundPhotoOn);
           skin.tilt *= groundPhotoOn; skin.occlusion = mix(1.0, skin.occlusion, groundPhotoOn);
         }
+        ${wild ? `vec4 other = texture2D(beyondMap, (p - beyondArea.xy) * beyondArea.zw); // streets, woods and lakes outside the play area
+        diffuseColor.rgb = mix(diffuseColor.rgb, other.rgb * (1.0 + near.r * 0.5 + mid.g * 0.4), other.a);` : ''}
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       normal = normalize(normal - (viewMatrix * vec4(rockTilt.x, 0.0, rockTilt.y, 0.0)).xyz);
