@@ -4,6 +4,7 @@
 // Only the area around the player / fly-over target is simulated: vehicles appear at the edge of
 // that circle and vanish when they leave it, so the cost doesn't depend on the size of the city.
 // The bike is stopped by vehicles through a wrapped ctx.blockedAt, and vehicles brake for the bike.
+import { surroundings } from './cars/surroundings.js';
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
@@ -1415,6 +1416,7 @@ export function vehicleShader(material, night, glass) {
   const define = Object.entries(PART).map(([k, v]) => `#define P_${k} ${v}`).join('\n');
   material.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = night; lensUniforms(sh);
+    if (!real) sh.uniforms.uSurroundings = { value: surroundings() };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         ${define}
@@ -1489,7 +1491,7 @@ export function vehicleShader(material, night, glass) {
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}varying float vGloss;\nvarying vec3 vLamp;`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}uniform sampler2D uSurroundings;\nvarying float vGloss;\nvarying vec3 vLamp;`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>`)
       .replace('#include <opaque_fragment>', `
@@ -1498,8 +1500,10 @@ export function vehicleShader(material, night, glass) {
           vec3 eye = normalize(vViewPosition), away = reflect(-eye, normal);
           float up = dot(away, hemisphereLights[0].direction);
           vec3 sky = hemisphereLights[0].skyColor, ground = hemisphereLights[0].groundColor;
-          vec3 mirrored = mix(ground * 0.35, mix(ground, sky, 0.35) * 0.45, smoothstep(-0.12, 0.02, up));
-          mirrored = mix(mirrored, sky * (1.0 - 0.3 * up), smoothstep(0.22, 0.42, up));
+          // A row of houses all round and clouds, see surroundings(): edges that slide over the body as it passes.
+          vec3 to = inverseTransformDirection(away, viewMatrix), seen = texture2D(uSurroundings, 0.5 + 0.4 * to.xz / (1.0 + max(to.y, -0.1))).rgb;
+          vec3 mirrored = mix(ground * 0.35, mix(ground, sky, 0.35) * seen.g, smoothstep(-0.12, 0.02, up));
+          mirrored = mix(mirrored, sky * (1.0 - 0.3 * up) * (0.95 + 0.6 * seen.b), seen.r);
           float fresnel = 0.09 + 0.75 * pow(1.0 - saturate(dot(normal, eye)), 5.0);
           vec3 shine = vGloss * fresnel * RECIPROCAL_PI * mirrored;
           #ifdef SUN_DIRECTION
