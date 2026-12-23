@@ -7,7 +7,7 @@
 struct Globals {                       // as in shaders/scene.wgsl
   float eye[3]; uint32_t frame; float right[3], tanX, up[3], tanY, fwd[3], focus, sun[3], sunCos, sunRad[3], wet;
   uint32_t res[2], spp, bounces; float lens[4], fog[4], envRot[2], envScale, night; uint32_t tile[4];
-  float time, clampAt; uint32_t lights; float lightScale; float jitter[2]; uint32_t live, first;
+  float time, clampAt; uint32_t lights; float lightScale; float jitter[2]; uint32_t live, first; float snow[4], trod[4];
 };
 struct Camera {
   float eye[3] = {0, 2, 0}, at[3] = {0, 2, -1}, roll = 0;
@@ -17,6 +17,7 @@ struct Camera {
 struct Look {                                 // one kind of weather and light
   float sunDir[3] = {0.5f, 0.3f, 0}, sunRad[3] = {0, 0, 0}, sunCos = 0.99996f;
   float envTurn = 0, envScale = 1, wet = 0, night = 0, lightScale = 1, fog = 0.00025f, fogHeight = 0.012f, fogG = 0.76f, fogBase = 0;
+  float snow = 0, flakes = 0, trod[5] = {0, 0, 1, 0, 1.5f}; // lying, falling (per cubic metre), trodden path: point, direction, half width
 };
 struct Env {                                  // sky photo without its sun
   int w = 0, h = 0; std::vector<float> rgb;
