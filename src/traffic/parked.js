@@ -142,7 +142,7 @@ function* plan(ctx, segments, landuse, pick) {
 }
 
 /**
- * Generator: cars along one kerb of the residential streets, facing the way the traffic goes. `lanes`: of the traffic's network.
+ * Generator: cars along one kerb of the residential streets, the right one where the street is one-way, facing the way the traffic goes. `lanes`: of the traffic's network.
  * Returns { cars, moved: [[lane, offset, rows]] }: how far from the middle of the street the lanes run beside those rows, to leave room.
  */
 function* kerbs(ctx, segments, lanes, pick) {
@@ -152,12 +152,12 @@ function* kerbs(ctx, segments, lanes, pick) {
   let n = 0;
   for (const lane of lanes) {
     const { xz, cum, length, half, seg } = lane;
-    if (seg.c !== 'residential' || seg.no || half < 3.2 || !lane.reverse || lane.bridge || seg.lv || length < 32 || lane.stops.length || lane.reverse.stops.length) continue;
+    if (seg.c !== 'residential' || seg.no || half < 3.2 || lane.bridge || seg.lv || length < 32 || lane.stops.length || lane.reverse?.stops.length) continue;
     // The same side along a whole street: by its name and the way it runs, whichever way it was drawn.
     const ex = xz[xz.length - 2] - xz[0], ez = xz[xz.length - 1] - xz[1], east = ex + 0.3 * ez > 0;
     let h = 7;
     for (const c of seg.n || `${Math.round(Math.abs(ex))}`) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
-    if (((h >> 3) & 1) !== (east ? 1 : 0)) continue; // its other lane has the cars
+    if (lane.reverse && ((h >> 3) & 1) !== (east ? 1 : 0)) continue; // its other lane has the cars
     const random = rng(4001 + n++ * 31), mood = 0.75 + 0.35 * random(), from = 12, to = length - 13; // the lanes need the ends to move over, see offsetAt in traffic.js
     const way = (i) => Math.atan2(xz[2 * i + 2] - xz[2 * i], xz[2 * i + 3] - xz[2 * i + 1]);
     const rows = [];                               // from, to: where they stand along this lane
@@ -194,7 +194,8 @@ function* kerbs(ctx, segments, lanes, pick) {
       const last = rows[rows.length - 1];
       if (last && s - 4.5 - last[1] < 10) last[1] = s + 4.5; else rows.push([s - 4.5, s + 4.5]);
     }
-    if (rows.length) moved.push([lane, LANE - STRIP / 2, rows], [lane.reverse, LANE + STRIP / 2, rows.map(([a, b]) => [length - b, length - a])]);
+    if (rows.length && !lane.reverse) moved.push([lane, -STRIP / 2, rows]); // one-way: the middle of what is left
+    else if (rows.length) moved.push([lane, LANE - STRIP / 2, rows], [lane.reverse, LANE + STRIP / 2, rows.map(([a, b]) => [length - b, length - a])]);
     if (n % 4 === 0) yield;
   }
   return { cars, moved };
