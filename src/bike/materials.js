@@ -7,8 +7,9 @@ import * as THREE from 'three';
 /** Shared by all bike materials; rider.js keeps them up to date. wet and wind: 0 to 1. sky: linear light. */
 export const weather = { wet: { value: 0 }, wetSky: { value: new THREE.Color() }, wind: { value: 0 }, windTime: { value: 0 } };
 
-export function bikeMaterials(quality = 'standard') {
-  return quality === 'cinematic' ? cinematic() : standard();
+/** photos: ctx.materials, for photographed cloth and leather in Cinematic. The first call must come before the first frame. */
+export function bikeMaterials(quality = 'standard', photos = null) {
+  return quality === 'cinematic' ? cinematic(photos?.use(['denim', 'leather'])) : standard();
 }
 
 function standard() {
@@ -25,11 +26,11 @@ function standard() {
   };
 }
 
-function cinematic() {
+function cinematic(photo) {
   const pbr = (name, roughness, more = {}, relief = null) => {
     const Type = 'clearcoat' in more || 'sheen' in more ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
     const m = new Type({ vertexColors: true, name, roughness, ...more });
-    if (name !== 'eye') outdoors(m, SOAK[name] ?? 0, relief);
+    if (name !== 'eye') outdoors(m, SOAK[name] ?? 0, relief, PHOTO[relief] && photo);
     return m;
   };
   const sheen = (color, sheenRoughness = 0.6) => ({ sheen: 0.2, sheenColor: new THREE.Color(color), sheenRoughness });
@@ -64,11 +65,17 @@ const RELIEF = {
   pores: 'bumps(p * 1300.0) * 0.00006',
   fibre: 'bumps(p * vec3(700.0, 90.0, 700.0)) * 0.0005',
 };
+/** Photo that takes over from the drawn relief once it is there: how much larger than life (creases), how deep, how much of its colour. */
+const PHOTO = {
+  weave: { read: 'denimLoose', scale: 1.4, depth: 0.55, tint: 0.3 },
+  twill: { read: 'denimLoose', scale: 1.3, depth: 1, tint: 0.85 },
+  grain: { read: 'leather', scale: 1, depth: 0.8, tint: 0.5 },
+};
 /** How much darker each gets when soaked. */
 const SOAK = { cloth: 0.32, denim: 0.42, wicker: 0.3, hair: 0.3, rubber: 0.15, leather: 0.12 };
 
 /** Adds wind (skinned meshes only), rain and, if asked, relief to a material. */
-export function outdoors(material, soak, relief = null) {
+export function outdoors(material, soak, relief = null, photo = null) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, weather, { soak: { value: soak } }); // not a constant: materials then share programs
     shader.vertexShader = shader.vertexShader.replace('#include <common>', /* glsl */`#include <common>
@@ -144,15 +151,42 @@ export function outdoors(material, soak, relief = null) {
         }
       }
       #include <opaque_fragment>`);
+    if (photo) photographed(shader, photo, PHOTO[relief]);
     if (relief) shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', /* glsl */`#include <normal_fragment_maps>
       {
         vec3 p = vRest;
-        float h = ${RELIEF[relief]};
+        float h = ${photo ? `photoOn >= 1.0 ? 0.0 : (1.0 - photoOn) * (${RELIEF[relief]})` : RELIEF[relief]};
         vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), rx = cross(sy, normal), ry = cross(normal, sx);
         float det = dot(sx, rx) * faceDirection;
-        normal = normalize(abs(det) * normal - sign(det) * (dFdx(h) * rx + dFdy(h) * ry));
+        normal = normalize(abs(det) * normal - sign(det) * ((dFdx(h)${photo ? ' - dot(photoTilt, dFdx(p))' : ''}) * rx + (dFdy(h)${photo ? ' - dot(photoTilt, dFdy(p))' : ''}) * ry));
       }`);
   };
-  material.customProgramCacheKey = () => `outdoors|${relief}`;
+  material.customProgramCacheKey = () => `outdoors|${relief}|${!!photo}`;
   return material;
+}
+
+/** Lays a photo on the model at rest, from three sides that blend into each other, so that it bends and moves with the cloth. */
+function photographed(shader, photo, { read, scale, depth, tint }) {
+  const f = (v) => v.toFixed(4);
+  Object.assign(shader.uniforms, photo.uniforms);
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRestNormal;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRestNormal = normal;');
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vRestNormal;\n${photo.glsl}`)
+    .replace('#include <color_fragment>', /* glsl */`#include <color_fragment>
+      vec3 photoTilt = vec3(0.0); // in the space of the model at rest
+      float photoOpen = 1.0;
+      {
+        vec3 at = vRest / ${f(scale)}, px = dFdx(at), py = dFdy(at), side = pow(abs(normalize(vRestNormal)), vec3(5.0));
+        side /= side.x + side.y + side.z;
+        if (photoOn > 0.0) {
+          vec3 colour = vec3(0.0); float open = 0.0, all = 0.0;
+          if (side.x > 0.03) { Photo a = ${read}(at.zy, px.zy, py.zy); all += side.x; colour += a.tint * side.x; open += a.occlusion * side.x; photoTilt.zy += a.tilt * side.x; }
+          if (side.y > 0.03) { Photo a = ${read}(at.xz + 0.31, px.xz, py.xz); all += side.y; colour += a.tint * side.y; open += a.occlusion * side.y; photoTilt.xz += a.tilt * side.y; }
+          if (side.z > 0.03) { Photo a = ${read}(at.xy + 0.67, px.xy, py.xy); all += side.z; colour += a.tint * side.z; open += a.occlusion * side.z; photoTilt.xy += a.tilt * side.z; }
+          photoTilt *= ${f(depth)} * photoOn / all;
+          photoOpen = mix(1.0, open / all, photoOn);
+          diffuseColor.rgb *= mix(vec3(1.0), colour / all, ${f(tint)} * photoOn);
+        }
+      }`)
+    .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= photoOpen;');
 }
