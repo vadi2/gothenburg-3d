@@ -1,0 +1,131 @@
+// The arithmetic of the ground: heights, the tiles of its mesh and the noise in its material.
+// No three.js or ctx here: worker-terrain.js runs this too.
+import { heightField } from './height-field.js';
+
+const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
+const MAX_MISS = 0.12;  // m the mesh may miss the true ground by before a cell is split
+const APRON = 1600;     // m of extra ground beyond the grid, hidden in the fog
+export const NOISE_SIZE = 256; // pixels, both ways
+
+/** How many tiles terrainTiles() makes. */
+export const tileCount = ({ cols, rows }) => Math.ceil((rows + 1) / TILE) * Math.ceil((cols + 1) / TILE);
+
+/** Height grid with bilinear sampling. Heights outside the grid repeat its edge. */
+export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
+  const bytes = cols * rows * 2 + paved.cols * paved.rows;
+  if (buf.byteLength !== bytes) throw new Error(`terrain.bin: ${buf.byteLength} bytes, expected ${bytes}`);
+  const raw = new Int16Array(buf, 0, cols * rows), pave = new Uint8Array(buf, cols * rows * 2);
+  const h = new Float32Array(raw.length);
+  for (let i = 0; i < h.length; i++) h[i] = raw[i] * scale;
+
+  const field = heightField({ cols, rows, cell, x0, z0, h });
+  /** How paved the open ground is at x, z: 0 = grass, 1 = paved. */
+  const pavedAt = (x, z) => {
+    const u = Math.min(Math.max((x - x0) / cell / paved.step, 0), paved.cols - 1), v = Math.min(Math.max((z - z0) / cell / paved.step, 0), paved.rows - 1);
+    const c = Math.min(u | 0, paved.cols - 2), r = Math.min(v | 0, paved.rows - 2), fu = u - c, fv = v - r, i = r * paved.cols + c;
+    const a = pave[i] + (pave[i + 1] - pave[i]) * fu, b = pave[i + paved.cols] + (pave[i + paved.cols + 1] - pave[i + paved.cols]) * fu;
+    return (a + (b - a) * fv) / 255;
+  };
+  return { ...field, pavedAt };
+}
+
+/** Vertex arrays and index of every tile. low, high: colours [r, g, b] of the lowlands and the hills. */
+export function terrainTiles(T, low, high) {
+  const { cols, rows, cell, x0, z0, h } = T;
+  // Two flat triangles miss a twisted bilinear cell by up to a quarter of its twist, so such cells
+  // are split n x n. Then every point sinks by what error is left next to it (plus 10 cm), so the
+  // ground never pokes through the parks and streets.
+  const split = new Uint8Array(h.length).fill(1);
+  const sink = new Float32Array(h.length).fill(0.1);
+  for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
+    const i = r * cols + c;
+    const miss = Math.abs(h[i] + h[i + cols + 1] - h[i + 1] - h[i + cols]) / 4;
+    const n = Math.min(Math.max(Math.ceil(Math.sqrt(miss / MAX_MISS)), 1), 6);
+    split[i] = n;
+    const e = 0.1 + miss / (n * n);
+    if (e > sink[i]) sink[i] = e;
+    if (e > sink[i + 1]) sink[i + 1] = e;
+    if (e > sink[i + cols]) sink[i + cols] = e;
+    if (e > sink[i + cols + 1]) sink[i + cols + 1] = e;
+  }
+  const tiles = [];
+
+  // Vertex rows/cols -1 and cols/rows are the apron around the grid.
+  const px = (c) => (c < 0 ? x0 - APRON : c >= cols ? x0 + (cols - 1) * cell + APRON : x0 + c * cell);
+  const pz = (r) => (r < 0 ? z0 - APRON : r >= rows ? z0 + (rows - 1) * cell + APRON : z0 + r * cell);
+  const clamp = (v, n) => Math.min(Math.max(v, 0), n - 1);
+  for (let r0 = -1; r0 < rows; r0 += TILE) for (let c0 = -1; c0 < cols; c0 += TILE) {
+    const r1 = Math.min(r0 + TILE, rows), c1 = Math.min(c0 + TILE, cols);
+    const w = c1 - c0 + 1;
+    let verts = w * (r1 - r0 + 1), quads = (w - 1) * (r1 - r0);
+    for (let r = Math.max(r0, 0); r < Math.min(r1, rows - 1); r++) for (let c = Math.max(c0, 0); c < Math.min(c1, cols - 1); c++) {
+      const n = split[r * cols + c];
+      if (n > 1) { verts += (n + 1) ** 2; quads += n * n - 1; }
+    }
+    const pos = new Float32Array(verts * 3), nor = new Float32Array(verts * 3), col = new Float32Array(verts * 3), pav = new Float32Array(verts);
+    const idx = new (verts > 65535 ? Uint32Array : Uint16Array)(quads * 6);
+    let k = 0, q = 0;
+    const vertex = (x, z, y, down) => {
+      pos[k] = x; pos[k + 1] = y - down; pos[k + 2] = z;
+      T.normalAt(x, z, nor, k);
+      // Lawn between the houses, drier grass on the hills. Paving and bare rock come from groundSurface.
+      const hill = Math.min(y / 35, 1);
+      for (let j = 0; j < 3; j++) col[k + j] = low[j] + (high[j] - low[j]) * hill;
+      pav[k / 3] = T.pavedAt(x, z);
+      k += 3;
+    };
+    const quad = (a, width) => {
+      idx[q++] = a; idx[q++] = a + width; idx[q++] = a + 1;
+      idx[q++] = a + 1; idx[q++] = a + width; idx[q++] = a + width + 1;
+    };
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      const i = clamp(r, rows) * cols + clamp(c, cols);
+      vertex(px(c), pz(r), h[i], sink[i]);
+    }
+    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
+      const inside = r >= 0 && c >= 0 && r < rows - 1 && c < cols - 1, i = r * cols + c, n = inside ? split[i] : 1;
+      if (n === 1) { quad((r - r0) * w + c - c0, w); continue; }
+      const first = k / 3;
+      for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
+        const x = px(c) + (a / n) * cell, z = pz(r) + (b / n) * cell, u = a / n, v = b / n;
+        const down = (sink[i] * (1 - u) + sink[i + 1] * u) * (1 - v) + (sink[i + cols] * (1 - u) + sink[i + cols + 1] * u) * v;
+        vertex(x, z, T.heightAt(x, z), down);
+        if (a < n && b < n) quad(first + b * (n + 1) + a, n + 1);
+      }
+    }
+    tiles.push({ position: pos, normal: nor, color: col, paved: pav, index: idx });
+  }
+  return tiles;
+}
+
+/** Pixels of tiling noise: red = fine grain, green = soft blotches, blue = thin cracks. */
+export function noisePixels() {
+  const N = NOISE_SIZE, data = new Uint8Array(N * N * 4);
+  let seed = 20261;
+  const rnd = () => ((seed = Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) + 0x9e3779b9 | 0) >>> 0) / 4294967296;
+  /** Sum of smooth value noises with `from`, 2 x from, ... knots across the tile, about -1..1. */
+  const layers = (from, count) => {
+    const out = new Float32Array(N * N);
+    for (let l = 0, n = from, amp = 0.6; l < count; l++, n *= 2, amp *= 0.55) {
+      const knots = Float32Array.from({ length: n * n }, () => rnd() * 2 - 1);
+      for (let y = 0, i = 0; y < N; y++) {
+        const v = (y / N) * n, r = v | 0, r2 = ((r + 1) % n) * n, fv = v - r, sv = fv * fv * (3 - 2 * fv);
+        for (let x = 0; x < N; x++, i++) {
+          const u = (x / N) * n, c = u | 0, c2 = (c + 1) % n, fu = u - c, su = fu * fu * (3 - 2 * fu);
+          const a = knots[r * n + c], b = knots[r2 + c];
+          const top = a + (knots[r * n + c2] - a) * su, bottom = b + (knots[r2 + c2] - b) * su;
+          out[i] += (top + (bottom - top) * sv) * amp;
+        }
+      }
+    }
+    return out;
+  };
+  const grain = layers(64, 2), blotch = layers(4, 4), crack = layers(5, 5);
+  for (let i = 0; i < N * N; i++) {
+    data[i * 4] = Math.min(Math.max(127 + grain[i] * 150, 0), 255);
+    data[i * 4 + 1] = Math.min(Math.max(127 + blotch[i] * 150, 0), 255);
+    data[i * 4 + 2] = 255 * Math.max(0, 1 - Math.abs(crack[i]) * 22);
+    data[i * 4 + 3] = 255;
+  }
+  return data;
+}
