@@ -37,12 +37,14 @@ def labels(d):
 
 
 def main(raw, out):
-    from build_city import M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN as origin, BBOX
+    from build_city import M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN as origin, BBOX, proj_geom
+    import future_roads
     rows = [r for r in pq.read_table(raw).to_pylist() if r["class"] and r["geometry"]]
     scale = np.array([M_PER_DEG_LON, M_PER_DEG_LAT])
+    future = future_roads.ids([(r, proj_geom(shapely.from_wkb(r["geometry"]))) for r in rows])
     line = {}
     for r in rows:
-        if r["class"] in ("motorway", "trunk") or r["subclass"] == "link":
+        if r["id"] not in future and (r["class"] in ("motorway", "trunk") or r["subclass"] == "link"):
             line[r["id"]] = (r, (shapely.get_coordinates(shapely.from_wkb(r["geometry"])) - np.array(origin)) * scale)
     into = {}
     for r, xy in line.values():

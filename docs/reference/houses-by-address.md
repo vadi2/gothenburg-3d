@@ -8,7 +8,8 @@ How sure the match is: plot number and street corner come from the source's capt
 `buildings.json`. **(o)** = matched only by the order of the blocks along the street, check before building something expensive on it.
 
 ## What the game shows instead
-Compared on `main` 7e17cee at 14:00.
+Compared on `main` 7e17cee at 14:00. **Since then fixed:** #465 modelled Hertziahuset, the court of appeal and Residenset, #473 gave Haga its colours, Haga
+Nygata 24 its golden brick and striped arches (it still lacks a floor, the corner bay and the gable). Checked on 86168a0; those lines stay for the record.
 - **Haga's park edge** (-325,822 facing southwest; -333,1010; -335,968): all houses white-grey boards with white frames, some on a red brick or grey stone ground
   floor. No dark house, no corner tower or dome, no plaster or brick house. Four to six shop fronts in view where the photos show hardly any.
 - **Haga Nygata 24** (-427,992 facing northeast, looking up): a cream house of three floors with smooth walls, white frames, a flat top and a shop front on each side of

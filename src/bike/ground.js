@@ -1,0 +1,34 @@
+// How high the ground is drawn: for whatever has to stand on it, the bike and the bike-share stations.
+import { distSqToSegment } from '../core/geo.js';
+
+// How far above ctx.heightAt the ground is drawn: street-details.js for pavements, terrain-drape.js for lawns and plazas,
+// terrain.js for the rest. Streets and paths say it themselves (roads.js), and the deck of a bridge is ctx.heightAt.
+export const STREET = 0.14;
+const PAVEMENT = 0.22, PAVEMENT_REACH = 2.1, LAWN = -0.02, OPEN = -0.1;
+const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
+const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
+
+/** How far the surface drawn at x,z lies above ctx.heightAt there. y: the height of who asks, for bridges. */
+export function surface(ctx, x, y, z) {
+  const platform = ctx.platformAt?.(x, z); // tram-platforms.js
+  if (platform) return platform;
+  let street = -1, path = -1, pavement = false;
+  // The filter hook visits every road around; the topmost one that covers this spot counts.
+  ctx.nearestRoad(x, z, 12, (s) => {
+    let d = Infinity;
+    for (const p of s.drawn) for (let i = 0; i < p.length - 2; i += 2) d = Math.min(d, distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]));
+    const over = Math.sqrt(d) - s.width / 2;
+    if (PATHS.has(s.cls)) { if (over < 0) path = Math.max(path, s.top); }
+    else if (over < 0) street = Math.max(street, s.top);
+    else if (over < PAVEMENT_REACH && KERBED.has(s.cls)) pavement = true;
+    return false;
+  });
+  path = Math.max(path, ctx.trackBedAt?.(x, z) || -1, ctx.baysAt?.(x, z) || -1); // track-beds.js, traffic/parked.js
+  // At its ends a bridge dips below the street on the bank; higher up there is only its deck.
+  if (ctx.bridges?.deckAt(x, z, y)) return Math.max(0, Math.max(street, path) + ctx.groundAt(x, z) - ctx.heightAt(x, z, y));
+  if (street > 0) return Math.max(street, path);
+  const slab = ctx.floor?.slab(x, z) ?? null; // people-floor.js reads the slabs as drawn: some reach the wall, some streets have none
+  const paved = slab === null ? (pavement ? PAVEMENT : -1) : slab - ctx.heightAt(x, z);
+  if (paved > 0 && paved < 0.6) return Math.max(paved, path);
+  return path > 0 ? path : ctx.lawnAt?.(x, z) ? LAWN : OPEN;
+}
