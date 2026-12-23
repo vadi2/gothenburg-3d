@@ -9,6 +9,6 @@ import { heightField } from './height-field.js';
 
 self.onmessage = ({ data: { buildings, grid, runs } }) => {
   const made = extruder.build({ THREE: { Color, SRGBColorSpace, ShapeUtils, Vector2 }, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs);
-  const { tiles, stacks, doorsteps, canopies, entrances } = made;
-  self.postMessage(made, [...tiles.flatMap(Object.values), stacks, doorsteps, canopies, entrances].map((a) => a.buffer));
+  const { tiles, stacks, glazed, doorsteps, canopies, entrances } = made;
+  self.postMessage(made, [...tiles.flatMap(Object.values), stacks, glazed, doorsteps, canopies, entrances].map((a) => a.buffer));
 };
