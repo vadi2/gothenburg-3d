@@ -4,8 +4,10 @@ import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { OPEN_CLASSES } from '../core/passage-search.js';
 import { clearLens } from '../core/lens-fade.js';
+import { LOOK, canopyLook } from '../core/canopy-look.js';
 
 const THICK = 0.28, POST = 0.09, SPAN = 7;
+const THIN = 0.2, SLIM = 0.06; // the same for small roofs
 const SMALL = 12;       // m; roofs no longer than this make way for the camera, larger ones are a ceiling over it
 const EVER = -1e5;      // half size of a roof that never does
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps']);
@@ -21,18 +23,20 @@ export default {
     for (const b of list) ctx.addCollider(flatToXZArray(b.r[0]), 'canopy', b);
     ctx.addPassRule((x, z, c) => c.kind === 'canopy' && ctx.mode !== 'loading');
     ctx.stats.canopies = list.length;
+    const material = canopyLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true })); // photos are asked for before the first frame
     // Posts keep off the streets, which are registered later: build when the first frame starts.
     let built = false;
-    ctx.onUpdate(() => { if (!built) { built = true; build(ctx, list); } });
+    ctx.onUpdate(() => { if (!built) { built = true; build(ctx, list, material); } });
   },
 };
 
-function build(ctx, list) {
+function build(ctx, list, material) {
   const { THREE } = ctx;
   const solid = new Tris(), glass = new Tris(), roofsAt = new Grid(20);
   ctx.addRoof((x, z) => roofsAt.at(x, z).find((q) => pointInRing(x, z, q.o)) ?? null); // the camera and landings keep out of them
   const c = (hex) => new THREE.Color(hex);
   const roofs = [c('#5d6469'), c('#6b7072'), c('#4f5a55'), c('#7a746a')], under = c('#c9c6bd'), steel = c('#4a4f53'), pane = c('#ffffff');
+  const stains = [c('#766e62'), c('#6f4a30'), c('#4b4540')], ceiling = c('#a98f6c'), felt = c('#4c4d4e'); // timber: gone grey, oiled, tarred
   const onStreet = (x, z, which = null) => {
     const r = ctx.nearestRoad(x, z, 8, which);
     return !!r && r.dist < r.seg.width / 2 + 0.3;
@@ -49,7 +53,7 @@ function build(ctx, list) {
     const wind = Math.sign(area) || 1; area = Math.abs(area);
     // Guessed heights are for houses; people-sized roofs are lower.
     const tall = b.g && b.c !== 'roof' ? 2.7 : Math.max(2.6, Math.min(b.h / 10, 7));
-    const y1 = Math.max(hi + 2.4, (lo + hi) / 2 + tall), y0 = y1 - THICK;
+    const y1 = Math.max(hi + 2.4, (lo + hi) / 2 + tall), y0 = y1 - (area < 80 ? THIN : THICK);
     const [xs, zs] = [0, 1].map((k) => Array.from(o).filter((_, i) => i % 2 === k));
     roofsAt.insert({ o, under: y0, top: y1 }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
 
@@ -63,13 +67,17 @@ function build(ctx, list) {
       const k = (i + 2) % n, dx = o[k] - o[i], dz = o[k + 1] - o[i + 1], l = Math.hypot(dx, dz);
       if (l > long) { long = l; ax = dx / l; az = dz / l; }
     }
+    // Carports and small roofs in the yards are carpentry, the rest is steel.
+    const luck = Math.abs(Math.sin(bi * 12.9898 + 4.1) * 437.585) % 0.98, wood = b.c === 'carport' || (b.c === 'roof' && area < 80);
+    const stain = stains[bi % stains.length], bar = wood ? stain : steel, barLook = (wood ? LOOK.timber : LOOK.steel) + luck;
+    const flat = (kind) => (p) => [(p[0] - mx) * ax + (p[2] - mz) * az, (p[2] - mz) * ax - (p[0] - mx) * az, kind + luck];
     // Slab.
     const v2 = rings.map((r) => { const p = []; for (let i = 0; i < r.length; i += 2) p.push(new THREE.Vector2(r[i], r[i + 1])); return p; });
-    const all = v2.flat(), col = roofs[bi % roofs.length];
+    const all = v2.flat(), col = wood ? stain : roofs[bi % roofs.length];
     for (const [p, q, r] of THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1))) {
       const t = [all[p], all[q], all[r]];
-      solid.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], col);
-      solid.tri(...t.map((v) => [v.x, y0, v.y]), [0, -1, 0], under, (p) => (p[0] - mx) * ax + (p[2] - mz) * az);
+      solid.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], area > 1500 ? col : felt, flat(LOOK.felt));
+      solid.tri(...t.map((v) => [v.x, y0, v.y]), [0, -1, 0], wood ? ceiling : under, flat(wood ? LOOK.boards : LOOK.sheet));
     }
     rings.forEach((r, ri) => {
       let a = 0;
@@ -77,21 +85,40 @@ function build(ctx, list) {
       const s = (Math.sign(a) || 1) * (ri ? -1 : 1);
       for (let i = 0; i < r.length; i += 2) {
         const k = (i + 2) % r.length, dx = r[k] - r[i], dz = r[k + 1] - r[i + 1], l = Math.hypot(dx, dz);
-        if (l > 0.01) solid.quad([r[i], y0, r[i + 1]], [r[k], y0, r[k + 1]], [r[k], y1, r[k + 1]], [r[i], y1, r[i + 1]], [(dz / l) * s, 0, (-dx / l) * s], col);
+        if (l > 0.01) solid.quad([r[i], y0, r[i + 1]], [r[k], y0, r[k + 1]], [r[k], y1, r[k + 1]], [r[i], y1, r[i + 1]], [(dz / l) * s, 0, (-dx / l) * s], col,
+          wood ? [[(y0 - y1) / 2, 0], [(y0 - y1) / 2, l], [(y1 - y0) / 2, l], [(y1 - y0) / 2, 0]] : [[0, y1 - y0], [l, y1 - y0], [l, 0], [0, 0]], (wood ? LOOK.timber : LOOK.fascia) + ((luck * (i + 3)) % 0.98));
       }
     });
 
-    // Posts a little inside the edge.
+    // A square bar with its edges taken off, standing; and one lying from p to q, h high and 2 w wide.
+    const column = (x, z, w, low, high) => {
+      const e = w * 0.72, ring = [[w, -e], [w, e], [e, w], [-e, w], [-w, e], [-w, -e], [-e, -w], [e, -w]];
+      ring.forEach(([u0, v0], i) => {
+        const [u1, v1] = ring[(i + 1) % 8], l = Math.hypot(u1 - u0, v1 - v0), n = [(v1 - v0) / l, 0, (u0 - u1) / l];
+        solid.quad([x + u0, low, z + v0], [x + u1, low, z + v1], [x + u1, high, z + v1], [x + u0, high, z + v0], n, bar, [[-l / 2, 0], [l / 2, 0], [l / 2, high - low], [-l / 2, high - low]], barLook);
+      });
+    };
+    const plate = (x, z, w, top) => {
+      solid.quad([x - w, top, z - w], [x + w, top, z - w], [x + w, top, z + w], [x - w, top, z + w], [0, 1, 0], bar, [[-w, 0], [w, 0], [w, 0.3], [-w, 0.3]], barLook);
+      for (const [ex, ez] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+        const cx = x + ex * w, cz = z + ez * w, tx = -ez * w, tz = ex * w;
+        solid.quad([cx - tx, top - 0.12, cz - tz], [cx + tx, top - 0.12, cz + tz], [cx + tx, top, cz + tz], [cx - tx, top, cz - tz], [ex, 0, ez], bar, [[-w, 0], [w, 0], [w, 0.1], [-w, 0.1]], barLook);
+      }
+    };
+    const beam = ([px, py, pz], [qx, qy, qz], h, w) => {
+      const l = Math.hypot(qx - px, qz - pz), nx = (qz - pz) / l, nz = (px - qx) / l, uv = (d) => [[-d, 1], [-d, 1 + l], [d, 1 + l], [d, 1]]; // 1: clear of the dirt at a foot
+      for (const s of [-w, w]) solid.quad([px + nx * s, py, pz + nz * s], [qx + nx * s, qy, qz + nz * s], [qx + nx * s, qy + h, qz + nz * s], [px + nx * s, py + h, pz + nz * s], [Math.sign(s) * nx, 0, Math.sign(s) * nz], bar, uv(h / 2), barLook);
+      for (const [y, up] of [[0, -1], [h, 1]]) solid.quad([px - nx * w, py + y, pz - nz * w], [qx - nx * w, qy + y, qz - nz * w], [qx + nx * w, qy + y, qz + nz * w], [px + nx * w, py + y, pz + nz * w], [0, up, 0], bar, uv(w), barLook);
+    };
+    // Posts a little inside the edge, and beams from one to the next.
     const posts = [];
     const post = (x, z) => {
       if (!pointInRing(x, z, o) || rings.slice(1).some((h) => pointInRing(x, z, h)) || onStreet(x, z, b.c === 'shelter' ? driven : null)) return; // a shelter may stand on the pavement
       if (posts.some(([u, w]) => Math.hypot(u - x, w - z) < 1.4)) return;
       posts.push([x, z]);
-      const g = ctx.heightAt(x, z) - 0.2, w = area > 150 ? POST * 1.8 : POST;
-      for (const [ex, ez] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
-        const cx = x + ex * w, cz = z + ez * w, tx = -ez * w, tz = ex * w;
-        solid.quad([cx - tx, g, cz - tz], [cx + tx, g, cz + tz], [cx + tx, y0, cz + tz], [cx - tx, y0, cz - tz], [ex, 0, ez], steel);
-      }
+      const w = area > 150 ? POST * 1.8 : area > 80 ? POST : wood ? 0.07 : SLIM, g = ctx.heightAt(x, z);
+      column(x, z, w, g - 0.2, y0);
+      if (area > 80) plate(x, z, w + 0.035, g + 0.015);
     };
     const inset = Math.min(0.35, Math.sqrt(area) * 0.1);
     let back = null;
@@ -100,6 +127,10 @@ function build(ctx, list) {
       if (l < 0.8) continue;
       const ux = dx / l, uz = dz / l, ix = -uz * wind, iz = ux * wind; // (ix, iz) points inwards
       const at = (s) => [o[i] + ux * s + ix * inset, o[i + 1] + uz * s + iz * inset];
+      if (l > 2 * inset + 0.5) {
+        const [p, q] = [at(inset), at(l - inset)], deep = area > 150 ? 0.24 : 0.12;
+        beam([p[0], y0 - deep, p[1]], [q[0], y0 - deep, q[1]], deep, area > 150 ? 0.08 : 0.04);
+      }
       const m = Math.max(1, Math.round((l - 2 * inset) / SPAN));
       for (let q = 0; q <= m; q++) post(...at(inset + ((l - 2 * inset) * q) / m));
       if (b.c === 'shelter' && l > 1.8 && area < 60) {
@@ -121,52 +152,40 @@ function build(ctx, list) {
       if (clear) {
         const ga = ctx.heightAt(ax, az), gb = ctx.heightAt(bx, bz);
         glass.quad([ax, ga + 0.25, az], [bx, gb + 0.25, bz], [bx, y0 - 0.15, bz], [ax, y0 - 0.15, az], [nx, 0, nz], pane);
+        // Its frame: a rail below and above, and an upright every 1.3 m or so.
+        for (const [ya, yb] of [[ga + 0.21, gb + 0.21], [y0 - 0.19, y0 - 0.19]]) beam([ax, ya, az], [bx, yb, bz], 0.05, 0.022);
+        const many = Math.max(2, Math.round(Math.hypot(bx - ax, bz - az) / 1.3));
+        for (let i = 1; i < many; i++) { const f = i / many, g = ga + (gb - ga) * f; column(ax + (bx - ax) * f, az + (bz - az) * f, 0.022, g + 0.2, y0 - 0.15); }
         ctx.addCollider(Float64Array.of(ax, az, bx, bz, bx + nx * 0.12, bz + nz * 0.12, ax + nx * 0.12, az + nz * 0.12), 'screen');
       }
     }
   });
-  const mesh = new THREE.Mesh(solid.geometry(THREE), clearLens(ribbed(new THREE.MeshLambertMaterial({ vertexColors: true })), { gone: 1, merged: true }));
+  const mesh = new THREE.Mesh(solid.geometry(THREE), clearLens(material, { gone: 1, merged: true }));
   mesh.name = 'canopies'; mesh.castShadow = mesh.receiveShadow = true;
-  const panes = new THREE.Mesh(glass.geometry(THREE), clearLens(new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }), { gone: 1, merged: true }));
+  const panes = new THREE.Mesh(glass.geometry(THREE), clearLens(new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }), { gone: 1, merged: true }));
   panes.name = 'canopy glass';
   ctx.scene.add(mesh, panes);
   ctx.stats.canopyTriangles = solid.pos.length / 9 + glass.pos.length / 9;
 }
 
-/** Corrugated sheet on joists, seen from below. Far away only the average is left. */
-function ribbed(material) {
-  material.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec2 aRib;\nvarying vec2 vRib; // metres along the roof, 1 underneath')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRib = aRib;');
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vRib;')
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        if (vRib.y > 0.5) {
-          float w = fwidth(vRib.x), joist = abs(fract(vRib.x / 2.4 + 0.5) - 0.5) * 2.4;
-          float wave = cos(vRib.x * 6.2832 / 0.18) * (1.0 - smoothstep(0.03, 0.09, w));
-          float beam = 1.0 - smoothstep(0.06, 0.06 + max(w, 0.004), joist), shade = 1.0 - smoothstep(0.06, 0.3, joist);
-          diffuseColor.rgb *= mix((0.8 + 0.16 * wave) * (1.0 - 0.3 * shade), 0.42, beam);
-        }`);
-  };
-  material.customProgramCacheKey = () => 'canopy ribs';
-  return material;
-}
-
 class Tris {
-  constructor() { this.pos = []; this.nrm = []; this.col = []; this.feet = []; this.ribs = []; }
+  constructor() { this.pos = []; this.nrm = []; this.col = []; this.feet = []; this.looks = []; }
   /** Wound so that it is seen from the side n points to. */
-  tri(a, b, c, n, k, rib) {
+  tri(a, b, c, n, k, look) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     const f = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2];
-    for (const p of f >= 0 ? [a, b, c] : [a, c, b]) { this.pos.push(...p); this.nrm.push(...n); this.col.push(k.r, k.g, k.b); this.feet.push(...this.foot); this.ribs.push(rib ? rib(p) : 0, rib ? 1 : 0); }
+    for (const p of f >= 0 ? [a, b, c] : [a, c, b]) { this.pos.push(...p); this.nrm.push(...n); this.col.push(k.r, k.g, k.b); this.feet.push(...this.foot); this.looks.push(...(look ? look(p) : [0, 0, 0])); }
   }
-  quad(a, b, c, d, n, k) { this.tri(a, b, c, n, k); this.tri(a, c, d, n, k); }
+  /** uv: two lengths for each corner; what: see canopy-look.js. */
+  quad(a, b, c, d, n, k, uv, what) {
+    const look = uv && ((p) => [...uv[p === a ? 0 : p === b ? 1 : p === c ? 2 : 3], what]);
+    this.tri(a, b, c, n, k, look); this.tri(a, c, d, n, k, look);
+  }
   geometry(THREE) {
     const g = new THREE.BufferGeometry();
     for (const [name, v] of [['position', this.pos], ['normal', this.nrm], ['color', this.col]]) g.setAttribute(name, new THREE.Float32BufferAttribute(v, 3));
     g.setAttribute('aFoot', new THREE.Float32BufferAttribute(this.feet, 4)); // which roof: see lens-fade.js
-    g.setAttribute('aRib', new THREE.Float32BufferAttribute(this.ribs, 2));
+    g.setAttribute('look', new THREE.Float32BufferAttribute(this.looks, 3));
     return g;
   }
 }
