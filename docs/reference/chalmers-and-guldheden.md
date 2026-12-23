@@ -99,7 +99,8 @@ Next to them the point houses of Syster Estrids gata (217,2875 and the row) have
 - *Game*: a mirror-glass office front bent in an arc, from the ground up, for the reason given at the top.
 
 **Studio houses for the art school** on Syster Estrids gata: three floors, built into the foot of the rock under the water tower. Dark grey plaster `#6e7172` over brown-pink `#64534a`, dark red sheet `#5b3c3b` under a band of windows,
-a glazed skylight raised in the lopsided roof, grey-green garage doors.
+a glazed skylight raised in the lopsided roof, grey-green garage doors. Measured in the photo: the closed floor is about 3.2 m high, the red band 3.5 m with windows of 1.95 m, the roof jumps up 3 m some 5.6 m in from the street.
+Towards the rock (written, not seen): terraced homes on two floors with simple timber fronts and gardens. The model is `src/features/landmarks/estrid-studios.js`; the step in the long southern row is a guess.
 
 **Block by block** (written, city museum's conservation programme, volume 2 part 1, PDF pages 175 to 183, https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_2_del_1.pdf; built 1949 to 1953).
 The table in `src/buildings/districts/guldheden.js` follows it:
