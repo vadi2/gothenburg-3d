@@ -232,7 +232,7 @@ function* plant(mask, mapped, ctx, segments) {
     const hit = ctx.blockedAt(x, z);
     if (hit && hit.kind !== 'water') return;
     const wood = mask.at(x, z) === WOOD; // darker there
-    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: wood ? CROWDED : mask.covered(x, z) ? TOUCHING : 1 };
+    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: sp === SPRUCE ? 1 : wood ? CROWDED : mask.covered(x, z) ? TOUCHING : 1 }; // spruces stay slim: their branches reach down to the rider
     if (inRack(x, z)) return; // after the draws, so a moved rack doesn't reshuffle every later tree
     trees.push(t);
     if (sunk === undefined) taken.set(bucket(x, z), t);
