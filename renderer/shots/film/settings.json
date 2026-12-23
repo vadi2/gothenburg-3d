@@ -169,6 +169,24 @@
    "scene": "avenyn-film",
    "piece": "--from 108",
    "part": "-b"
+  },
+  {
+   "name": "995-snow-haga",
+   "scene": "haga-snow-film",
+   "piece": "--to 79",
+   "part": "-a"
+  },
+  {
+   "name": "995-snow-haga",
+   "scene": "haga-snow-film",
+   "piece": "--from 80 --to 159",
+   "part": "-b"
+  },
+  {
+   "name": "995-snow-haga",
+   "scene": "haga-snow-film",
+   "piece": "--from 160",
+   "part": "-c"
   }
  ]
 }

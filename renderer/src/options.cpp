@@ -37,6 +37,7 @@ void applyCamera(const Options& o, Camera& c) {
 void applyLook(const Options& o, const Env& e, Look& k) {
   memcpy(k.sunDir, e.sunDir, 12); memcpy(k.sunRad, e.sunRad, 12);
   k.wet = o.num("wet", 0); k.night = o.num("night", 0); k.lightScale = o.num("lights", 1); k.fog = o.num("fog", 0.00025f); k.fogHeight = o.num("fogheight", 0.012f); k.envScale = o.num("envscale", 1);
+  k.snow = o.num("snow", 0); k.flakes = o.num("flakes", 0); if (o.count("trod")) sscanf(o.at("trod").c_str(), "%f,%f,%f,%f,%f", k.trod, k.trod + 1, k.trod + 2, k.trod + 3, k.trod + 4);
   // Turn the sky so that the sun comes from the bearing `sun` (degrees, 0 = north), as high as in the photo.
   float az = atan2f(k.sunDir[0], -k.sunDir[2]); k.envTurn = o.count("sun") ? az - o.num("sun", 0) * float(M_PI) / 180 : 0;
   float c = cosf(k.envTurn), q = sinf(k.envTurn), x = k.sunDir[0], z = k.sunDir[2]; k.sunDir[0] = x * c + z * q; k.sunDir[2] = -x * q + z * c;

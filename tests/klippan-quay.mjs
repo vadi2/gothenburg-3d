@@ -1,6 +1,7 @@
-// The quay at Klippan: every house finds its outline on the map, has its height, and nothing stands on a street or in the water.
+// Klippan, the quay and the sugar works: every house finds its outline on the map, has its height, and nothing stands on a street or in the water.
 // No browser or build needed: node tests/klippan-quay.mjs
 import { KLIPPAN_QUAY } from '../src/landmarks/klippan-quay.js';
+import { HOUSES, SUGAR_WORKS } from '../src/landmarks/sugar-works.js';
 import { STREETS, openCity, readLayer } from './lib/sense.mjs';
 
 let failed = 0;
@@ -12,8 +13,9 @@ const signed = (r) => r.reduce((a, [x, y], i) => { const [p, q] = r[(i + 1) % r.
 const points = (r) => { const p = Array.from({ length: r.length / 2 }, (_, i) => [r[2 * i] / 10, r[2 * i + 1] / 10]); return signed(p) < 0 ? p.reverse() : p; };
 const take = ([e, n]) => { const b = buildings.find((x) => inside(e, n, points(x.r[0]))); return b && points(b.r[0]); };
 
-const HIGH = { 'Klippan, brewery': [27, 30], 'Klippan, tower': [36, 38.5], 'Klippan, copper roof': [17, 22], 'Klippan, glass gable': [16, 17.5], 'Klippan, pale house': [10, 12] };
-for (const m of KLIPPAN_QUAY) {
+const HIGH = { 'Klippan, brewery': [27, 30], 'Klippan, tower': [36, 38.5], 'Klippan, copper roof': [17, 22], 'Klippan, glass gable': [16, 17.5], 'Klippan, pale house': [10, 12],
+  'Klippan, sugar works': [34, 36], 'Klippan, brick shed': [11.5, 12.5], 'Klippan, office and kiln': [16, 18.5] };
+for (const m of [...KLIPPAN_QUAY, ...SUGAR_WORKS]) {
   const ring = take([m.e, m.n]), extra = (m.extra ?? []).map(take);
   check(`${m.name} is on the map`, !!ring && extra.every(Boolean), `${1 + extra.length} outlines`);
   if (!ring) continue;
@@ -27,4 +29,9 @@ for (const m of KLIPPAN_QUAY) {
   const on = more.filter(([x, z]) => city.wetAt(x, z) || city.linesAt(x, z).some(({ s }) => STREETS.has(s.c)));
   if (more.length) check(`${m.name}: what the map lacks stands on no street and not in the water`, !on.length, `${on.length} of ${more.length} places`);
 }
+// The sugar works is one outline on the map and seventeen houses in the game: together they fill it, and none of them stands outside it.
+const works = take([SUGAR_WORKS[0].e, SUGAR_WORKS[0].n]);
+let all = 0, bare = 0, outside = 0;
+for (let e = -3700; e < -3520; e += 0.5) for (let n = -2090; n < -1890; n += 0.5) { const map = inside(e, n, works), built = HOUSES.some((h) => inside(e, n, h.ring)); all += map; bare += map && !built; outside += built && !map; }
+check('The houses of the sugar works fill its outline', bare < all * 0.03 && outside < all * 0.03, `${Math.round(all / 4)} m², ${Math.round(bare / 4)} bare, ${Math.round(outside / 4)} outside`);
 process.exit(failed ? 1 : 0);

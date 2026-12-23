@@ -2,6 +2,8 @@
 // Dithered, so it needs no transparency and no sorting. Grain catches the eye, so it must be over at once: the stretch in
 // which things are half there is as long as the camera moves in FADE seconds. With the camera at rest there is none, and
 // everything is either there or not.
+import * as THREE from 'three';
+
 const FADE = 0.1, LEAST = 0.03; // s; m, for a camera at rest
 const band = { value: LEAST };
 const GRAIN = 'fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))))';
@@ -67,18 +69,38 @@ export function clearLens(material, { gone = 3.2, half = [0, 0], merged = false 
 }
 
 /**
- * Dissolves an opaque material as a whole: `amount.value` 1 shows all of it, 0 nothing. For things that are switched
- * on and off with the height of the camera, so that they do not appear all over the city in a single frame.
+ * For opaque things that fade in or out. The fade shows a part of the samples with which the edges are smoothed, not of
+ * the pixels: on a pale kerb, or on ballast over concrete, whole pixels in a pattern looked like a dotted line.
+ * Put `begin` where the shader may stop early, `end` before `#include <opaque_fragment>`; `part` is GLSL, 0 to 1.
  */
-export function dissolve(material, amount) {
-  const before = material.onBeforeCompile, key = material.customProgramCacheKey.call(material);
+export function partly(ctx, material, part) {
+  const samples = ctx.quality === 'cinematic' ? 4 : Math.min(ctx.renderer.capabilities.samples, 8); // post.js smooths by itself
+  const steps = Math.max(1, samples).toFixed(1); // without edge smoothing: whole pixels
+  material.alphaToCoverage = samples > 1;
+  // The alpha only picks samples. In the picture it would let the page behind the city through.
+  Object.assign(material, { blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+  return {
+    /** Call before drawing: whether anything of it is partly there. Blending costs time, so only then. */
+    fading(on) { material.blending = on ? THREE.CustomBlending : THREE.NormalBlending; },
+    begin: `float partly = floor(clamp(${part}, 0.0, 1.0) * ${steps} + ${GRAIN}) / ${steps};\nif (partly <= 0.0) discard;`,
+    end: `diffuseColor.a = min(1.0, partly + ${(0.25 / Math.max(1, samples)).toFixed(4)});`, // between two steps: graphics cards round differently
+  };
+}
+
+/**
+ * Dissolves an opaque material as a whole: 1 shows all of it, 0 nothing. For things that are switched on and off with
+ * the height of the camera, so that they do not appear all over the city in a single frame. Returns the function that sets it.
+ */
+export function dissolve(ctx, material) {
+  const before = material.onBeforeCompile, key = material.customProgramCacheKey.call(material), amount = { value: 1 };
+  const { begin, end, fading } = partly(ctx, material, 'uShown');
   material.onBeforeCompile = function (shader, renderer) {
     before.call(this, shader, renderer);
     shader.uniforms.uShown = amount;
-    shader.fragmentShader = 'uniform float uShown;\n' + shader.fragmentShader.replace('#include <color_fragment>', `
-      if (uShown < 1.0 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) >= uShown) discard;
-      #include <color_fragment>`);
+    shader.fragmentShader = 'uniform float uShown;\n' + shader.fragmentShader
+      .replace('#include <color_fragment>', `${begin}\n#include <color_fragment>`)
+      .replace('#include <opaque_fragment>', `${end}\n#include <opaque_fragment>`);
   };
   material.customProgramCacheKey = () => `${key}|dissolve`;
-  return material;
+  return (part) => { amount.value = part; fading(part < 1); };
 }

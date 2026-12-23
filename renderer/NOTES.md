@@ -76,6 +76,13 @@
 - `pack-web.py` takes the start page's backgrounds from `gallery/`: when a picture there is replaced, change the list.
 - Hair and skull above a hat's rim are left out when compiling (`people.h`): they poked through the wool.
 - Room photos can show real names. `shopPhoto` darkens the one that was found; look at a photo at full size before adding it.
+- Snow: `snow 0..1` lies (`settle` in `pathtrace.wgsl`: whatever is level and has open sky above it), `flakes 80` falls, `trod x,z,dx,dz,half width` is where
+  people have walked. Those work with every scene. `gbg-compile --snow <m>` also builds ridges on sills, ledges and garlands (`drift` in `geo.h`).
+- Falling snow is a grid of flakes that sinks through the city. Stills trace them (`flake`); the live picture draws the same flakes after its smoothing over time (`flakes` in
+  `sparks.wgsl`), which would swallow them. Change both together.
+- `pow` of a number a hair below 0, such as sin(pi), is not a number: ridges lost their fronts. `max(..., 0)` first.
+- Exposure is measured once per shot. A piece of a film shot that starts later renders frame 0 first and measures there, else brightness jumps at the seam;
+  `film-join.py` also levels out seams of older pieces.
 
 ## Next
 Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: ship hulls are too clean, faces close up, leaves of the plant boxes are too shiny and angular.
