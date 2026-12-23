@@ -29,6 +29,7 @@ const NEAR = 38, NEAR_TRAMS = 4;                    // m from the camera and how
 const BEHIND = 150;                                  // m: trams further off are skipped when behind the camera or in full fog
 const TUNNEL_DEPTH = 8, TUNNEL_RAMP = 45;
 const PLAYER_CLEAR = 2.1;
+const CAR_CLEAR = 1.05, PATIENCE = 60;             // m beside the track's middle that a car may not touch; s to wait for it
 const TRACK_GAP = 2.95, SHIFT_STEP = 5;           // room two passing trams need; spacing of shift samples
 
 export default {
@@ -48,7 +49,7 @@ export default {
     for (let i = 0; i < COUNT; i++) {
       const t = {
         id: i, path: [], s: 0, total: 0, speed: 0, state: 'run', dwell: 0, lastStop: null,
-        stuck: 0, bellAt: 0, door: 0, x: 0, y: 0, z: 0, exit: null,
+        stuck: 0, bellAt: 0, carSince: null, pushOn: 0, door: 0, x: 0, y: 0, z: 0, exit: null,
         body: new Float64Array(2 * (LENGTH / 5 + 1)), // points every 5 m, front to back
         cars: Array.from({ length: CARS }, () => ({ x: 0, z: 0, dx: 0, dz: 1, visible: false })),
       };
@@ -178,7 +179,7 @@ export default {
       pose(t);
     }
 
-    /** Free track (m) in front of the tram: other trams, junctions to give way at, the bike. */
+    /** Free track (m) in front of the tram: other trams, junctions to give way at, cars, the bike. */
     function clearAhead(t) {
       let free = LOOKAHEAD;
       const near = [];
@@ -189,7 +190,11 @@ export default {
       }
       const p = ctx.mode === 'ride' ? ctx.player.position : null;
       const bike = p && Math.hypot(p.x - t.x, p.z - t.z) < LOOKAHEAD + LENGTH;
-      if (!near.length && !bike) return free;
+      // Cars give way to trams (traffic.js), but one in a queue may stand across the track, or drive ahead on it.
+      const cars = [];
+      if (clock > t.pushOn) for (const v of ctx.traffic?.vehicles || []) if (!v.gone && Math.abs(v.x - t.x) < LOOKAHEAD + 5 && Math.abs(v.z - t.z) < LOOKAHEAD + 5) cars.push(v);
+      let car = false;
+      if (!near.length && !bike && !cars.length) return free;
       for (let d = 0; d < free; d += 1.5) {
         if (t.s + d > t.total) break;
         sample(t, t.s + d, tmp);
@@ -201,11 +206,24 @@ export default {
           if (hx * tmp.dx + hz * tmp.dz < 0) continue;
           free = Math.min(free, Math.max(0, d - 5));
         }
+        if (tmp.depth < 3) for (const v of cars) {
+          const sin = Math.sin(v.heading), cos = Math.cos(v.heading), dx = tmp.x - v.x, dz = tmp.z - v.z;
+          if (Math.abs(dx * sin + dz * cos) > v.type.length / 2 + CAR_CLEAR || Math.abs(dz * sin - dx * cos) > v.type.width / 2 + CAR_CLEAR) continue;
+          const along = v.speed * (sin * tmp.dx + cos * tmp.dz);
+          if (v.speed > 2 && along < v.speed * 0.3) continue; // crossing or oncoming: gone before we are there
+          const gap = Math.max(0, d - 2.5 + (along > 0 ? Math.min(d / 2, along * along / 12) : 0)); // it can brake much harder than a tram
+          if (gap >= free) continue;
+          free = gap; car = v.speed < 2;
+          if (car && d < 35 && clock > t.bellAt) { t.bellAt = clock + 6; bell(t, 'warning'); }
+        }
         if (bike && Math.hypot(p.x - tmp.x, p.z - tmp.z) < PLAYER_CLEAR) {
           free = Math.min(free, Math.max(0, d - 3));
           if (d < 35 && clock > t.bellAt) { t.bellAt = clock + 4; bell(t, 'warning'); }
         }
       }
+      // Should car and tram ever wait for each other, the tram goes on.
+      if (car && t.speed < 0.05) { if (t.carSince === null) t.carSince = clock; else if (clock - t.carSince > PATIENCE) t.pushOn = clock + 8; }
+      else t.carSince = null;
       return free;
     }
 
