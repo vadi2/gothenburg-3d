@@ -1,0 +1,116 @@
+// ctx.later (src/core/later.js): heavy Cinematic extras load after the game is playable, and cost Standard nothing.
+// Build first (npm run build).
+// Usage: node tests/later.mjs [outDir]
+import { spawn, execSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { drawing, paceFrames, screenshot } from './lib/frames.mjs';
+
+let pw;
+try { pw = await import('playwright'); } catch {
+  pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+}
+const out = process.argv[2] || 'test-results';
+mkdirSync(out, { recursive: true });
+const PORT = 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
+await new Promise((r, j) => {
+  server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
+  server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
+});
+const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
+
+/** Four jobs, handed over before any feature builds. */
+function jobs() {
+  const log = (window.__log = []);
+  let game;
+  Object.defineProperty(window, '__game', {
+    get: () => game,
+    set(g) {
+      game = g;
+      const { ctx } = g, { THREE } = ctx;
+      const job = (name, fn) => ctx.later(name, async (tools) => { log.push({ name, ready: g.ready, at: performance.now() }); await fn(tools); log.push({ name, end: true }); });
+      job('texture', async ({ texture, add }) => {
+        const map = await texture('cinematic/halves.webp', { srgb: true });
+        window.__sign = await add(new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshStandardMaterial({ map, name: 'sign' })));
+      });
+      job('missing', ({ texture }) => texture('cinematic/no-such-file.webp'));
+      job('broken', () => { throw new Error('on purpose'); });
+      job('model', async ({ model, add }) => {
+        const { scene } = await model('cinematic/ball.glb');
+        window.__ball = scene;
+        const p = ctx.player.position, h = ctx.player.heading;
+        for (const [o, side] of [[scene, -3], [window.__sign, 3]]) {
+          o.position.set(p.x + Math.sin(h) * 9 + Math.cos(h) * side, p.y + 3, p.z + Math.cos(h) * 9 - Math.sin(h) * side);
+          o.rotation.y = h + Math.PI;
+        }
+        await add(scene);
+      });
+    },
+  });
+}
+
+async function open(query) {
+  const page = await (await browser.newContext({ viewport: { width: 480, height: 270 } })).newPage();
+  const errors = [], requests = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('request', (r) => requests.push(new URL(r.url()).pathname));
+  for (const f of ['halves.webp', 'ball.glb']) await page.route(`**/cinematic/${f}`, (r) => r.fulfill({ path: `tests/fixtures/later/${f}` }));
+  await page.addInitScript(jobs);
+  await paceFrames(page);
+  await page.goto(`http://localhost:${PORT}/${query}`);
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+  return { page, errors, requests };
+}
+const EXTRA = /cinematic\/|GLTFLoader|meshopt/;
+
+const std = await open('?ride&x=0&z=0&quality=standard&only=environment,roads');
+await std.page.waitForTimeout(2000); // long enough for a job to have started
+check('Standard runs no job and downloads nothing extra', (await std.page.evaluate(() => window.__log.length)) === 0 && !std.requests.some((r) => EXTRA.test(r)), std.requests.filter((r) => EXTRA.test(r)).join());
+await std.page.close();
+
+// A few features are enough here, and quality.mjs boots the whole city in Cinematic: drawing it in software while
+// waiting for quiet moments takes minutes on a slow machine.
+const { page, errors, requests } = await open('?ride&x=0&z=0&t=13&quality=cinematic&only=environment,terrain,roads');
+await drawing(page, false); // the jobs wait for frames, not for pictures
+await page.waitForFunction(() => window.__game.ctx.stats.later?.waiting === 0, null, { timeout: 120_000 });
+await drawing(page, true);
+const r = await page.evaluate(async () => {
+  const { ctx, errors } = window.__game, { THREE, renderer } = ctx;
+  /** Colour of the top and the bottom of an object, seen from the front without light. */
+  const halves = (o) => {
+    let map; o.traverse((m) => { map ??= m.material?.map; });
+    const copy = o.clone();
+    copy.position.set(0, 0, 0); copy.rotation.set(0, 0, 0);
+    copy.traverse((m) => { if (m.isMesh) m.material = new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide }); });
+    const s = new THREE.Scene().add(copy), c = new THREE.OrthographicCamera(-2, 2, 2, -2, 0.1, 20), t = new THREE.WebGLRenderTarget(64, 64);
+    c.position.z = 10;
+    const old = renderer.getRenderTarget(), px = [new Uint8Array(4), new Uint8Array(4)];
+    renderer.setRenderTarget(t); renderer.render(s, c); renderer.setRenderTarget(old);
+    renderer.readRenderTargetPixels(t, 32, 48, 1, 1, px[0]); renderer.readRenderTargetPixels(t, 32, 16, 1, 1, px[1]);
+    return px.map((p) => (p[0] > p[2] + 50 ? 'red' : p[2] > p[0] + 50 ? 'blue' : [...p].join()));
+  };
+  const names = [];
+  window.__ball.traverse((m) => { if (m.isMesh) names.push(m.material.name); });
+  return {
+    log: window.__log, ready: ctx.timings.ready, stats: ctx.stats.later, errors, names,
+    sign: halves(window.__sign), ball: halves(window.__ball),
+    drawn: [window.__sign, window.__ball].every((o) => o.parent === ctx.scene),
+  };
+});
+await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); })); // drawn with the extras
+await screenshot(page, { path: `${out}/later.png`, timeout: 120_000 });
+const starts = r.log.filter((l) => !l.end);
+check('jobs start after the game is ready', starts.length === 4 && starts.every((l) => l.ready && l.at > r.ready), JSON.stringify([r.ready, r.log]));
+check('one at a time, in order', starts.map((l) => l.name).join() === 'texture,missing,broken,model' && r.log.every((l, i) => !l.end || r.log[i - 1].name === l.name));
+check('a failing job stops neither the others nor the game', r.stats.done === 2 && r.stats.failed === 2 && !errors.length && !r.errors.length, JSON.stringify([r.stats, errors, r.errors]));
+check('extras are in the scene', r.drawn);
+check('a texture is the right way up', r.sign.join() === 'red,blue', r.sign.join());
+check('a compressed model has its texture the right way up and its material name', r.ball.join() === 'red,blue' && r.names.join() === 'ball', `${r.ball} ${r.names}`);
+check('the model loader is only fetched when needed', requests.some((q) => EXTRA.test(q)));
+
+await browser.close();
+server.kill();
+process.exit(failed ? 1 : 0);
