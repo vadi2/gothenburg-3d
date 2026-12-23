@@ -42,7 +42,7 @@ function lionRedoubt(p, f, drop) {
   p.limb(L(-1.05, 1.25), L(-1.65, 1.7), 0.07, 0.07, G, 6); p.limb(L(-1.65, 1.7), L(-1.5, 2.4), 0.07, 0.06, G, 6); p.ball(0.15, G, ...L(-1.5, 2.45));
   // Gate in one of the hollow sides.
   const e = edges(foot)[1], q = [(e.a[0] * 0.18 + e.b[0] * 0.82), (e.a[1] * 0.18 + e.b[1] * 0.82)];
-  f.window(...q, ...e.n, 0, 1.8, 2.7, { arch: true, frame: LION_DARK, fw: 0.45, out: 0.3, glass: DOOR, bars: [1, 0] });
+  f.window(...q, ...e.n, 0, 1.8, 2.7, { arch: true, planks: true, frame: LION_DARK, fw: 0.45, out: 0.3, glass: DOOR, bars: [1, 0] });
 }
 
 /** Stadsbiblioteket, 1967 and 2014: long bands of windows in Götaplatsen's yellow brick, and a tall glazed hall towards Avenyn. */

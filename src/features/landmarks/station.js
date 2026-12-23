@@ -25,7 +25,7 @@ function station(p, f, drop) {
   f.row({ ...hw[2], a: [-31.3, -16.3], b: [-43.3, -16.3], len: 12 }, 3, 1.6, 1.8, 4.4, arch);
   body(wing, 6.4); f.hip(31.4, 66.6, -16.4, -6.95, 6.4, 9.2, ROOF, { over: 0.4 });
   const ww = edges(wing);
-  f.row(ww[2], 10, 1.4, 1.7, 3.6, { ...arch, margin: 0.6, at: (i) => (i % 3 === 1 ? { glass: DOOR } : {}) });
+  f.row(ww[2], 10, 1.4, 1.7, 3.6, { ...arch, margin: 0.6, at: (i) => (i % 3 === 1 ? { glass: DOOR, panes: true } : {}) });
   f.row(ww[1], 2, 1.4, 1.7, 3.6, { ...arch, margin: 0.8 });
   body(link, 6.4); f.hip(-31.3, -21, -17, -7.65, 6.4, 8.4, ROOF, { over: 0.4 });
   f.row(edges(link)[3], 2, 1.4, 1.6, 3.4, { ...arch, margin: 0.6 });
@@ -36,7 +36,8 @@ function station(p, f, drop) {
   f.band(front, 5.3, 5.6, 0.14, C.trim);
   for (const s of [-1, 1]) { // four bays on either side of the middle
     const x0 = s < 0 ? -21.1 : 11.2, x1 = s < 0 ? -7.7 : 25.05, e = { a: [x0, -0.4], b: [x1, -0.4], len: x1 - x0, n: [0, 1] };
-    f.row(e, 4, 0.75, 1.9, 3.8, { ...arch, at: (i) => (i === 1 || i === 2 ? { glass: DOOR, bars: [1, 1] } : {}) });
+    f.row(e, 4, 0.75, 1.9, 3.8, { ...arch, at: (i) => (i === 1 || i === 2 ? { glass: DOOR, panes: true, bars: [1, 1] } : {}) });
+    f.drain(e, s < 0 ? 0.25 : e.len - 0.25, -drop, EAVE - 0.45, { out: 0.15 });
     f.row(e, 4, 6.1, 1.35, 2.4, { ...arch, sill: 0.2, bars: [1, 1], lit: 0.4 });
   }
   // Middle: a gabled block with three great arches and the clock.
@@ -47,7 +48,7 @@ function station(p, f, drop) {
   f.pediment(cx, 0, 0, 1, 18.9, top, 4.2, 18.6, WALL, C.trim, ROOF, 0.5);
   f.row(e, 3, 0.6, 3.6, 7.6, { arch: true, frame: C.trim, fw: 0.3, bars: [3, 3], lit: 1, margin: 0.9 });
   for (const t of [0.45, 6.75, 12.15, 18.45]) f.pilaster(e, t, 0.7, top - 0.45, 0.8, 0.25, C.trim);
-  f.row(e, 3, 0.55, 2.7, 2.6, { glass: DOOR, frame: C.trim, fw: 0.12, bars: [3, 0], margin: 0.9, proud: 0.08 });
+  f.row(e, 3, 0.55, 2.7, 2.6, { glass: DOOR, panes: true, frame: C.trim, fw: 0.12, bars: [3, 0], margin: 0.9, proud: 0.08 });
   f.block(cx, 0, 0, 1, 17.4, 3.75, 3.95, 2.4, ROOF); // canopy over the doors
   for (const x of [-6.6, 10.1]) p.limb([x, 3.9, 2.2], [x, 6.6, 0.1], 0.04, 0.04, C.dark, 5);
   f.clock(cx, 0.06, 0, 1, top + 1.75, 1.25);
