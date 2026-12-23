@@ -14,18 +14,19 @@ struct Live { now: View, old: View, res: vec2u, moving: u32, fresh: u32, step: i
 @group(0) @binding(8) var<storage, read_write> dst: array<vec4f>;
 @group(0) @binding(9) var<storage, read> frames: array<vec4f>;
 @group(0) @binding(10) var<storage, read> oldPicture: array<vec4f>;
+@group(0) @binding(11) var<storage, read> moves: array<vec4f>;              // how far each actor went since the last picture; film.direct.w says which one a pixel shows
 
 fn luma(c: vec3f) -> f32 { return dot(c, vec3f(0.2126, 0.7152, 0.0722)); }
 fn at(p: vec2i) -> u32 { let q = clamp(p, vec2i(0), vec2i(U.res) - 1); return u32(q.y) * U.res.x + u32(q.x); }
 fn bent(q: vec2f, k: f32) -> vec2f { let r2 = q.x * q.x + 0.18 * q.y * q.y; return q * vec2f(1.0 + k * r2, 1.0 + k * 0.45 * r2); }
 fn surfaceColour(i: u32) -> vec3f { let p = film[i]; return max(p.albedo.rgb / max(p.sum.w, 1.0), vec3f(0.03)); }
-fn incoming(i: u32) -> vec3f { let p = film[i]; let c = max(p.sum.rgb - p.direct.rgb, vec3f(0.0)) / max(p.sum.w, 1.0) / surfaceColour(i); let l = luma(c); return c / (1.0 + max(l - 60.0, 0.0) / 60.0); }
+fn incoming(i: u32) -> vec3f { let p = film[i]; let c = max(p.sum.rgb - p.direct.rgb, vec3f(0.0)) / max(p.sum.w, 1.0) / surfaceColour(i); let l = luma(c); let most = max(60.0, 25.0 / luma(surfaceColour(i))); return c / (1.0 + max(l - most, 0.0) / most); } // the darker the surface, the more of its light is a mirror image
 
 /// Where a point seen at `px` was in the last picture (pixels), and how far away; z < 0: nowhere.
-fn before(px: vec2u, dist: f32) -> vec3f {
+fn before(px: vec2u, dist: f32, moved: vec3f) -> vec3f {
   var q = (vec2f(px) + 0.5) / vec2f(U.res) * 2.0 - 1.0; q.y = -q.y; let b = bent(q, U.now.lens);
   let d = normalize(U.now.fwd + U.now.right * b.x * U.now.tanX + U.now.up * b.y * U.now.tanY);
-  let v = U.now.eye + d * dist - U.old.eye; let z = dot(v, U.old.fwd); if (z <= 0.01) { return vec3f(0.0, 0.0, -1.0); }
+  let v = U.now.eye + d * dist - moved - U.old.eye; let z = dot(v, U.old.fwd); if (z <= 0.01) { return vec3f(0.0, 0.0, -1.0); }
   let t = vec2f(dot(v, U.old.right) / (z * U.old.tanX), dot(v, U.old.up) / (z * U.old.tanY));
   var s = t; for (var k = 0; k < 3; k++) { s = t / (bent(s, U.old.lens) / select(s, vec2f(1e-4), abs(s) < vec2f(1e-4))); }  // undo the lens
   return vec3f((vec2f(s.x, -s.y) * 0.5 + 0.5) * vec2f(U.res) - 0.5, length(v));
@@ -38,7 +39,7 @@ fn before(px: vec2u, dist: f32) -> vec3f {
   outGuide[i] = vec4f(normal, dist);
   var h = vec4f(0.0); var w = 0.0;
   if (U.fresh == 0u) {
-    let f = before(id.xy, dist); let away = f.z;
+    let f = before(id.xy, dist, moves[u32(p.direct.w)].xyz); let away = f.z;
     if (f.z > 0.0) {
       let base = floor(f.xy); let r = f.xy - base;
       for (var k = 0; k < 4; k++) {
@@ -50,9 +51,10 @@ fn before(px: vec2u, dist: f32) -> vec3f {
   }
   if (w > 0.05) {
     h /= w;
-    // Old light that no longer fits the neighbourhood is pulled back: it was a shadow or mirror image that has moved.
+    // Old light that no longer fits the neighbourhood is pulled back: it was a shadow or mirror image that has moved. Brighter light only
+    // a little: reflections in a wet street come in rare bright rays, and pulling hard would throw away half of them.
     var m1 = vec3f(0.0); var m2 = vec3f(0.0); for (var y = -2; y <= 2; y++) { for (var x = -2; x <= 2; x++) { let e = incoming(at(vec2i(id.xy) + vec2i(x, y))); m1 += e; m2 += e * e; } }
-    m1 /= 25.0; let sd = sqrt(max(m2 / 25.0 - m1 * m1, vec3f(0.0))); let kept = clamp(h.rgb, m1 - sd * 1.6 - 0.01, m1 + sd * 1.6 + 0.01);
+    m1 /= 25.0; let sd = sqrt(max(m2 / 25.0 - m1 * m1, vec3f(0.0))); let fits = clamp(h.rgb, m1 - sd * 1.6 - 0.01, m1 + sd * 1.6 + 0.01); let kept = mix(fits, h.rgb, select(0.0, 0.85, luma(h.rgb) > luma(fits)));
     let most = select(24.0, 1.0e4, U.moving == 0u); let len = min(h.w, most);
     outLight[i] = vec4f((kept * len + c * n) / (len + n), len + n);
   } else { outLight[i] = vec4f(c, n); }
@@ -88,16 +90,17 @@ fn before(px: vec2u, dist: f32) -> vec3f {
 }
 
 /// Edges: every frame looks through a slightly different corner of the pixel, and this adds them up (temporal anti-aliasing).
-fn squeeze(c: vec3f) -> vec3f { return c / (1.0 + luma(c)); }
-fn unsqueeze(c: vec3f) -> vec3f { return c / max(1.0 - luma(c), 1e-3); }
+const KNEE: f32 = 6.0;
+fn squeeze(c: vec3f) -> vec3f { return c / (KNEE + luma(c)); }
+fn unsqueeze(c: vec3f) -> vec3f { return c * KNEE / max(1.0 - luma(c), 1e-3); }
 @compute @workgroup_size(8, 8) fn resolve(@builtin(global_invocation_id) id: vec3u) {
   if (any(id.xy >= U.res)) { return; }
   let i = id.y * U.res.x + id.x; let c = squeeze(src[i].rgb); var o = c; let n = max(film[i].sum.w, 1.0);
   if (U.fresh == 0u) {
-    var near = guide[i].w; var m1 = vec3f(0.0); var m2 = vec3f(0.0);
-    for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let k = at(vec2i(id.xy) + vec2i(x, y)); near = min(near, guide[k].w); let e = squeeze(src[k].rgb); m1 += e; m2 += e * e; } }
+    var near = guide[i].w; var who = i; var m1 = vec3f(0.0); var m2 = vec3f(0.0);
+    for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let k = at(vec2i(id.xy) + vec2i(x, y)); if (guide[k].w < near) { near = guide[k].w; who = k; } let e = squeeze(src[k].rgb); m1 += e; m2 += e * e; } }
     m1 /= 9.0; let sd = sqrt(max(m2 / 9.0 - m1 * m1, vec3f(0.0)));
-    let f = before(id.xy, near);
+    let f = before(id.xy, near, moves[u32(film[who].direct.w)].xyz);
     if (f.z > 0.0 && all(f.xy > vec2f(-0.5)) && all(f.xy < vec2f(U.res) - 0.5)) {
       let b = floor(f.xy); let r = f.xy - b; let e = vec2i(b);
       let h = mix(mix(squeeze(oldPicture[at(e)].rgb), squeeze(oldPicture[at(e + vec2i(1, 0))].rgb), r.x), mix(squeeze(oldPicture[at(e + vec2i(0, 1))].rgb), squeeze(oldPicture[at(e + vec2i(1, 1))].rgb), r.x), r.y);
