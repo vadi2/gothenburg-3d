@@ -25,7 +25,7 @@ export default {
     const reach = REACH[ctx.quality] ?? REACH.standard;
 
     const square = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
-    // x: 0 = on grass, 1 = in paving; y: chance; z: 1 = under a spruce; w: size of the tree
+    // x: 0 = on grass, 0.25 = on bare rock, 1 = in paving; y: chance; z: 1 = under a spruce; w: size of the tree
     const kinds = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage);
     square.setAttribute('bed', kinds);
     const mesh = new THREE.InstancedMesh(square, bedMaterial(THREE, reach), ROOM);
@@ -70,12 +70,13 @@ export default {
       if (near.length > ROOM) near.sort((a, b) => a[0] - b[0]).length = ROOM;
       near.forEach(([, t], i) => {
         t.paved ??= !onGreen(t.x, t.z) && terrain.pavedAt(t.x, t.z) > 0.5 ? 1 : 0;
+        if (t.onRock === undefined && terrain.rockAt) t.onRock = !t.paved && terrain.rockAt(t.x, t.z);
         terrain.normalAt(t.x, t.z, n, 0);
         const s = t.paved ? 1 : HALF * t.s + (t.foot || 0);
         feet.setX(i, t.foot || 0);
         m.compose(pos.set(t.x, ctx.heightAt(t.x, t.z) + LIFT, t.z), turn.setFromUnitVectors(Y, up.set(n[0], n[1], n[2])), size.set(s, 1, s));
         mesh.setMatrixAt(i, m);
-        kinds.setXYZW(i, t.paved, t.tint, t.sp === SPRUCE ? 1 : 0, t.s);
+        kinds.setXYZW(i, t.onRock ? 0.25 : t.paved, t.tint, t.sp === SPRUCE ? 1 : 0, t.s);
       });
       mesh.count = near.length;
       mesh.instanceMatrix.needsUpdate = true;
@@ -121,7 +122,7 @@ function bedMaterial(THREE, reach) {
         // Leaves, a few cm each, brown to yellow; needles lie closer together and are redder.
         vec2 cell = vSpot.xy * mix(17.0, 30.0, vBed.z), id = floor(cell);
         float luck = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453), other = fract(luck * 57.31), way = luck * 40.0;
-        vec2 leaf = fract(cell) - 0.35 - 0.3 * vec2(other, fract(luck * 91.7));
+        vec2 leaf = (fract(cell) - 0.35 - 0.3 * vec2(other, fract(luck * 91.7))) / (0.55 + 0.5 * fract(luck * 37.9)); // of all sizes
         leaf = vec2(leaf.x * cos(way) + leaf.y * sin(way), (leaf.y * cos(way) - leaf.x * sin(way)) * 1.8);
         float lies = 1.0 - smoothstep(0.24, 0.32, length(leaf));
         vec3 dry = mix(mix(vec3(0.2, 0.115, 0.05), vec3(0.3, 0.215, 0.08), other), vec3(0.17, 0.085, 0.045), vBed.z);
@@ -129,9 +130,12 @@ function bedMaterial(THREE, reach) {
         if (vBed.x < 0.5) {
           // On grass: bare round the trunk, ragged outside, with single leaves beyond.
           float rim = (0.75 + 0.35 * vBed.y + 0.35 * vBed.z) * vBed.w + soft.g * 1.1 + fine.g * 0.35;
-          rim *= 0.72 + 0.6 * fract(luck * 13.7) + fine.r * 0.8; // crumbs of soil between the grass, not an edge
-          bool leafy = lies * sharp > 0.5 && other > 0.3 + 0.3 * from / vBed.w;
-          if (from > rim && !(leafy && from < 1.9 * vBed.w)) discard;
+          rim = min(rim * (vBed.x > 0.1 ? 0.6 : 1.0), 1.25 * vBed.w); // rock holds little soil; and the square must not cut it off
+          rim *= 1.0 + fine.g * 0.9 + fine.r * 0.6; // crumbs of soil between the grass, not an edge
+          // The wind gathers leaves in drifts; they thin out to nothing well inside the square.
+          float many = 0.7 * (1.0 - smoothstep(0.5, 1.8, from / vBed.w)) * smoothstep(-0.18, 0.14, soft.r + soft.g * 0.5 + 0.15 * (1.0 - from / vBed.w));
+          bool leafy = lies * sharp > 0.5 && fract(luck * 23.17) < many;
+          if (from > rim && !leafy) discard;
           diffuseColor.rgb = leafy ? dry * (0.8 + 0.5 * fine.r) : soil;
         } else {
           // In paving: a square of soil, laid like the slabs of the yards, in a granite edge.
