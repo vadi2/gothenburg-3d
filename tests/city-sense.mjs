@@ -15,6 +15,7 @@ const LIMITS = {
   'street ends in nothing': 1, 'landmark without its building': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on a street': 0, 'tree on a street': 4, 'stop on a street': 0, 'mast on a street': 110, // masts: most stand between the tracks
+  'street without a surface': 0, 'track without rails': 0, 'street under the ground': 0,
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 134, // narrow streets without a pavement
 };
@@ -131,8 +132,58 @@ try {
       if (up > 1 || up < -0.6) list.push(['shop floating or buried', s.x, s.z, `${up.toFixed(1)} m`]);
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
     }
+    // Every street and track is drawn: look straight down on the ground, streets, decks and rails every 5 m along each line.
+    const { segments } = await ctx.load('roads'), CELL = 4, cells = new Map(), lookAt = [], id = (a, b) => a * 100003 + b;
+    for (const s of segments) {
+      if (s.tu || (s.t !== 'road' && s.t !== 'rail')) continue;
+      const side = s.t === 'rail' ? 0.72 : 0; // a rail, not the middle of the track
+      let left = 2;
+      for (let i = 0, p = s.p; i + 3 < p.length; i += 2) {
+        const dx = (p[i + 2] - p[i]) / 10, dz = -(p[i + 3] - p[i + 1]) / 10, l = Math.hypot(dx, dz);
+        for (; left < l; left += 5) {
+          const x = p[i] / 10 + (dx * left - dz * side) / l, z = -p[i + 1] / 10 + (dz * left + dx * side) / l, k = id(Math.floor(x / CELL), Math.floor(z / CELL));
+          const at = { s, x, z, top: ctx.heightAt(x, z, Infinity), ground: -Infinity, drawn: false };
+          lookAt.push(at);
+          if (cells.has(k)) cells.get(k).push(at); else cells.set(k, [at]);
+        }
+        left -= l;
+      }
+    }
+    /** Calls fn(place, y) for every place under a triangle of the mesh, or at most `near` metres beside one. */
+    const under = (mesh, near, fn) => {
+      const a = mesh.geometry.attributes.position.array, index = mesh.geometry.index?.array, e = mesh.matrixWorld.elements, n = index?.length ?? a.length / 3;
+      const at = (i, k) => { const j = 3 * (index ? index[i] : i); return e[k] * a[j] + e[4 + k] * a[j + 1] + e[8 + k] * a[j + 2] + e[12 + k]; };
+      for (let i = 0; i < n; i += 3) {
+        const ax = at(i, 0), ay = at(i, 1), az = at(i, 2), bx = at(i + 1, 0) - ax, by = at(i + 1, 1), bz = at(i + 1, 2) - az, cx = at(i + 2, 0) - ax, cy = at(i + 2, 1), cz = at(i + 2, 2) - az;
+        const d = bx * cz - cx * bz;
+        if (Math.abs(d) < 1e-4) continue; // upright
+        const slack = 1e-6 + near * Math.max(Math.hypot(bx, bz), Math.hypot(cx, cz)) / Math.abs(d), low = Math.min(ay, by, cy), high = Math.max(ay, by, cy);
+        const x1 = Math.floor((ax + Math.max(0, bx, cx) + near) / CELL), z1 = Math.floor((az + Math.max(0, bz, cz) + near) / CELL);
+        for (let X = Math.floor((ax + Math.min(0, bx, cx) - near) / CELL); X <= x1; X++) for (let Z = Math.floor((az + Math.min(0, bz, cz) - near) / CELL); Z <= z1; Z++) {
+          for (const p of cells.get(id(X, Z)) ?? []) {
+            const u = ((p.x - ax) * cz - cx * (p.z - az)) / d, w = (bx * (p.z - az) - (p.x - ax) * bz) / d;
+            if (u >= -slack && w >= -slack && u + w <= 1 + slack) fn(p, Math.min(high, Math.max(low, ay + u * (by - ay) + w * (cy - ay))));
+          }
+        }
+      }
+    };
+    const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure'], RAILS = ['rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
+    ctx.scene.updateMatrixWorld(true);
+    ctx.scene.traverse((m) => {
+      if (!m.isMesh || m.isInstancedMesh || m.children.some((c) => c.isMesh)) return; // cut into tiles: look at those
+      const named = (names) => names.includes(m.name) || names.includes(m.parent.name);
+      if (named(['terrain'])) under(m, 0, (p, y) => { p.ground = Math.max(p.ground, y); });
+      if (named(SURFACES)) under(m, 0.75, (p, y) => { if (p.s.t === 'road' && Math.abs(y - p.top) < 1) p.drawn = true; });
+      if (named(RAILS)) under(m, 0.75, (p) => { if (p.s.t === 'rail') p.drawn = true; });
+    });
+    for (const p of lookAt) {
+      const what = `${p.s.n ?? p.s.c}${p.s.br ? ' (bridge)' : ''}`;
+      if (!p.drawn) list.push([p.s.t === 'rail' ? 'track without rails' : 'street without a surface', p.x, p.z, what]);
+      if (p.s.t === 'road' && p.ground - p.top > 0.3) list.push(['street under the ground', p.x, p.z, what]);
+    }
+    if (!lookAt.some((p) => p.ground > -Infinity)) errors.push('found no ground to compare the streets with');
     // People only live around the bike: land in places spread over the map and look at who is there.
-    const { segments } = await ctx.load('roads'), visited = new Set();
+    const visited = new Set();
     let people = 0;
     for (const s of segments) {
       if (s.t !== 'road' || s.tu || s.br || !['footway', 'pedestrian', 'living_street', 'residential', 'tertiary'].includes(s.c)) continue;
@@ -157,13 +208,13 @@ try {
         }
       });
     }
-    return { list, kinds, shops: ctx.shops.length, steps, errors, people, places: visited.size };
+    return { list, kinds, shops: ctx.shops.length, steps, errors, people, places: visited.size, looked: lookAt.length };
   }, [...STREETS]);
   for (const f of r.list) found(...f);
   console.log(`Looked at ${city.all.length} buildings, ${r.shops} shops and`, JSON.stringify(r.kinds));
   for (const k of ['lamp', 'bench', 'tree', 'bin', 'mast', 'sign', 'bike']) if (!r.kinds[k]) errors.push(`no ${k} was placed, so none was checked`);
   if (!r.shops) errors.push('no shops were checked');
-  console.log(`and at ${r.people} people in ${r.places} places`);
+  console.log(`and at ${r.people} people in ${r.places} places, and straight down on streets and tracks in ${r.looked} places`);
   if (r.people < 100) errors.push(`only ${r.people} people were out, too few to check`);
 
   for (const [kind, places] of Object.entries(finds).sort((a, b) => b[1].length - a[1].length)) {
