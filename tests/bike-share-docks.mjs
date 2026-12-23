@@ -15,6 +15,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { hurry } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -45,7 +46,9 @@ try {
     page.on('pageerror', (e) => pageErrors.push(String(e)));
     await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0`);
     await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+    await hurry(page, true);
     const expected = await page.evaluate(setup);
+    await hurry(page, false);
     const results = [], shots = [];
     const every = Math.floor(expected / 9);
     for (let i = part - 1 + w * parts; i < expected; i += workers * parts) {
@@ -135,8 +138,8 @@ async function setup() {
   const inWater = (x, z) => water.some((w) => w.r && w.r.reduce((c, r) => c !== inRing(r, x, z), false));
 
   // Trees, kerbs and pavements are built in slices after `ready`; wait, so we test the finished city.
-  for (const t = performance.now(); !(ctx.trees && ctx.stats.streetProps);) {
-    if (performance.now() - t > 60_000) throw new Error('trees / street details never finished');
+  for (const t = Date.now(); !(ctx.trees && ctx.stats.streetProps);) {
+    if (Date.now() - t > 60_000) throw new Error('trees / street details never finished');
     ctx._update(0.1);
     await new Promise((done) => setTimeout(done, 0));
   }
