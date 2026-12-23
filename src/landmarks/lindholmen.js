@@ -13,7 +13,7 @@ const TAU = Math.PI * 2, clamp = (t) => Math.min(1, Math.max(0, t));
 export function karlatornet(s, ring) {
   if (!ring) return;
   const WALL = '#c8c0b1', FRAME = '#33373a', ROOF = '#7d7a74', SLAB = '#a89f92', DEEP = glass('#2f3a41', 0.9, 0.35), PANE = glass('#4d6373', 1, 0.33), LOBBY = glass('#6b8590', 1, 1.05), CROWN = glass('#7f98a4', 1, 0), RAIL = glass('#8fa3ab', 0.8, 0);
-  s.photo([WALL], 'concrete', 0.75); s.finish([FRAME], 0.45);
+  s.finish([WALL], 0.8); s.finish([FRAME], 0.45);
   const TOP = 246, FLOORS = 74, LOW = 9, H = (TOP - LOW) / (FLOORS - 2), HALF = 15.8, SLOT = 2.5, R = (HALF - SLOT) / 2, C = HALF - R, BACK = HALF - 4.8;
   const BAYS = 5, BAY = (2 * R) / BAYS, RIB = 1.5, DEPTH = 0.38, mid = [0, 1].map((k) => ring.reduce((t, p) => t + p[k], 0) / ring.length);
   const A = Math.atan2(ring[1][1] - ring[0][1], ring[1][0] - ring[0][0]), yOf = (f) => LOW + (f - 2) * H, roof = yOf(FLOORS - 2);
@@ -42,16 +42,18 @@ export function karlatornet(s, ring) {
     p.forEach((v, i) => {
       const w = p[(i + 1) % p.length], l = Math.hypot(w.p[0] - v.p[0], w.p[1] - v.p[1]);
       if (l < 0.05) return;
+      if (Math.max(v.p[0], w.p[0]) < BACK && Math.max(v.p[1], w.p[1]) < BACK) return; // inside the tower
       const du = [(w.p[0] - v.p[0]) / l, (w.p[1] - v.p[1]) / l], P = (t, d, y) => [v.p[0] + du[0] * (t - v.t0) - du[1] * d, v.p[1] + du[1] * (t - v.t0) + du[0] * d, y];
       const cut = v.side < 0 || (v.p[0] < SLOT + 0.01 && w.p[0] < SLOT + 0.01) || (v.p[1] < SLOT + 0.01 && w.p[1] < SLOT + 0.01);
-      if (cut) { const n = v.side < 0 ? 0 : v.t0; s.quad(P(n, 0, y0), P(n + l, 0, y0), P(n + l, 0, y1), P(n, 0, y1), WALL); return; }
+      if (cut) { if (Math.max(v.p[0], v.p[1], w.p[0], w.p[1]) < BACK) return; const n = v.side < 0 ? 0 : v.t0; s.quad(P(n, 0, y0), P(n + l, 0, y0), P(n + l, 0, y1), P(n, 0, y1), WALL); return; }
       for (let b = 0; b <= BAYS; b++) {
         const r0 = Math.max(v.t0, b * BAY - RIB / 2), r1 = Math.min(v.t1, b * BAY + RIB / 2), g0 = Math.max(v.t0, r1), g1 = Math.min(v.t1, (b + 1) * BAY - RIB / 2), Y = y1 - gap;
         if (r1 - r0 > 0.02) {
           s.quad(P(r0, 0, y0), P(r1, 0, y0), P(r1, 0, Y), P(r0, 0, Y), WALL);
           if (r0 > v.t0 + 0.01) s.quad(P(r0, DEPTH, y0), P(r0, 0, y0), P(r0, 0, Y), P(r0, DEPTH, Y), WALL);
           if (r1 < v.t1 - 0.01) s.quad(P(r1, 0, y0), P(r1, DEPTH, y0), P(r1, DEPTH, Y), P(r1, 0, Y), WALL);
-          s.quad(P(r0, DEPTH, y0), P(r1, DEPTH, y0), P(r1, 0, y0), P(r0, 0, y0), SLAB); s.quad(P(r0, 0, Y), P(r1, 0, Y), P(r1, DEPTH, Y), P(r0, DEPTH, Y), SLAB);
+          if (gap || y0 === LOW) s.quad(P(r0, DEPTH, y0), P(r1, DEPTH, y0), P(r1, 0, y0), P(r0, 0, y0), SLAB);
+          if (gap || y1 === TOP) s.quad(P(r0, 0, Y), P(r1, 0, Y), P(r1, DEPTH, Y), P(r0, DEPTH, Y), SLAB);
         }
         if (g1 - g0 < 0.02) continue;
         // One dark strip per bay; the panes stand just in front of it, so that floors and frames show between them.
