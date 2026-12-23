@@ -64,11 +64,13 @@ async function open(query) {
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
   return { page, errors, requests };
 }
-const EXTRA = /cinematic\/|GLTFLoader|meshopt/;
+const EXTRA = /cinematic\/|\.glb|GLTFLoader|meshopt/;
+const RIDER = /\/models\/rider\.glb|GLTFLoader|meshopt/; // the one model that Standard loads too, and what reads it
 
 const std = await open('?ride&x=0&z=0&quality=standard&only=environment,roads');
 await std.page.waitForTimeout(2000); // long enough for a job to have started
-check('Standard runs no job and downloads nothing extra', (await std.page.evaluate(() => window.__log.length)) === 0 && !std.requests.some((r) => EXTRA.test(r)), std.requests.filter((r) => EXTRA.test(r)).join());
+const extra = std.requests.filter((r) => EXTRA.test(r) && !RIDER.test(r));
+check('Standard runs no job and downloads nothing extra but the rider', (await std.page.evaluate(() => window.__log.length)) === 0 && !extra.length, extra.join());
 await std.page.close();
 
 // A few features are enough here, and quality.mjs boots the whole city in Cinematic: drawing it in software while

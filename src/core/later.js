@@ -10,12 +10,13 @@
 //     simple.visible = false;  // the Standard version makes way only once its successor is there
 //   });
 //
-// A small extra that Standard needs too (core/materials.js) says so: ctx.later(name, job, { standard: true }).
+// A small extra that Standard needs too (core/materials.js, bike/rider.js) says so: ctx.later(name, job, { standard: true }).
 // Something the player is waiting for, such as the sky for another time of day, need not queue: { first: true }. For small files only.
 //
 // Always draw the Standard version first: a job starts seconds after the city appears, and may fail.
 // Files go in public/cinematic/. Textures: WebP or AVIF. Models: .glb, compressed with
 //   npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp
+// What Standard loads too goes elsewhere (public/models/, public/materials/).
 // List where they come from in public/credits.html.
 const url = (path) => import.meta.env.BASE_URL + path;
 
