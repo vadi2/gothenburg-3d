@@ -1,0 +1,14 @@
+partdown 2
+part "Ceiling" {
+  material "6061-T6"
+  color "#cfd2cf"
+  made by laser then coat
+  use roof = part("roof.part")
+  // Four pale sheets with open joints.
+  let w = (2 * roof.hx - 130) / 4
+  sketch sheet_plan on xy(roof.z0 - 10) {
+    sheets = repeat(rect(w - 8, 2 * roof.hy - 130, corner: 6), at: row(from: [-1.5 * w, 0], to: [1.5 * w, 0], count: 4))
+  }
+  sheets = extrude(sheet_plan, 12)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
