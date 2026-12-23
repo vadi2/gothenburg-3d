@@ -101,8 +101,9 @@ export default {
         }
         for (const t of shoreStones()) placed.boulder.insert(t, t.x, t.z, t.x, t.z);
         // For the bike the heap is one low wall, not two hundred stones.
-        const [[x, z], ...on] = RODA_STEN.line.slice(1), ends = [[0, 0.8], ...on.map(([a, b]) => [a - x, b - z + 0.8])];
-        ctx.posts.push({ kind: 'shore-stones', items: [{ x, z, rot: 0 }], parts: on.map((_, i) => [...ends[i], ...ends[i + 1], 0.7]), shade: [] });
+        const [[x, z], [bx, bz], [cx, cz]] = RODA_STEN.line.slice(1), [px, pz] = RODA_STEN.pier, l = Math.hypot(bx - x, bz - z);
+        const gx = (bx - x) / l * 2.6, gz = (bz - z) / l * 2.6, bars = [[x, z, px - gx, pz - gz], [px + gx, pz + gz, bx, bz], [bx, bz, cx, cz]]; // open where the pier begins
+        ctx.posts.push({ kind: 'shore-stones', items: [{ x, z, rot: 0 }], parts: bars.map(([a, b, c, d]) => [a - x, b - z + 0.8, c - x, d - z + 0.8, 0.7]), shade: [] });
       }
       const { x, y, z } = camera.position, low = y - ctx.heightAt(x, z) < MAX_ABOVE;
       if (!low) { for (const k in meshes) meshes[k].visible = false; ferns.visible = false; at.x = Infinity; return; }
@@ -164,6 +165,7 @@ function shoreStones() {
     for (const [k, [off, y, size]] of [[-1.7, -1.75, 1.25], [-0.75, -0.95, 1.15], [0.2, -0.12, 0.95], [1.2, -0.05, 0.6]].entries()) for (let d = 0; d < l; d += size * 1.15) {
       const j = Math.round(d * 10) + 1000 * i, u = d + (hash(j, k, 21) - 0.5) * 0.5, v = off + (hash(j, k, 22) - 0.5) * 0.7;
       if (k === 3 && hash(j, k, 23) < 0.4) continue;
+      if (k && Math.hypot(ax + dx * u - RODA_STEN.pier[0], az + dz * u - RODA_STEN.pier[1]) < 1.2 + size * 0.8) continue; // the pier begins here
       out.push({ x: ax + dx * u + dz * v, z: az + dz * u - dx * v, y: y + 0.25 * (hash(j, k, 24) - 0.5), s: size * (0.75 + 0.5 * hash(j, k, 25)), rot: 6.283 * hash(j, k, 26) });
     }
   }

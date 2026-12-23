@@ -185,7 +185,7 @@ function maxScale(mesh) {
   const m = new THREE.Matrix4();
   let s = 0;
   for (let i = 0; i < mesh.count; i++) s = Math.max(s, m.fromArray(mesh.instanceMatrix.array, 16 * i).getMaxScaleOnAxis());
-  return s * mesh.matrixWorld.getMaxScaleOnAxis();
+  return (s || 1) * mesh.matrixWorld.getMaxScaleOnAxis(); // all of size 0: hidden for now, while detailed models stand in (furniture.js)
 }
 const usesFog = (mesh) => materials(mesh).every((m) => m?.fog);
 
