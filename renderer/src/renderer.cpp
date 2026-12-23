@@ -187,6 +187,7 @@ Globals Renderer::globals() const {
   memcpy(u.sun, look.sunDir, 12); u.sunCos = look.sunCos; memcpy(u.sunRad, look.sunRad, 12); u.wet = look.wet;
   u.res[0] = w; u.res[1] = h; u.spp = 1; u.bounces = bounces;
   u.fog[0] = look.fog; u.fog[1] = look.fogHeight; u.fog[2] = look.fogG; u.fog[3] = look.fogBase;
+  u.snow[0] = look.snow; u.snow[1] = look.flakes; u.snow[2] = look.trod[4]; memcpy(u.trod, look.trod, 16);
   u.envRot[0] = cosf(look.envTurn); u.envRot[1] = sinf(look.envTurn); u.envScale = look.envScale; u.night = look.night;
   u.time = time; u.clampAt = clampAt; u.lights = nLights; u.lightScale = look.lightScale;
   u.live = live; u.first = live ? count : salt + frame;

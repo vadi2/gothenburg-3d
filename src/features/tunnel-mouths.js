@@ -113,6 +113,7 @@ export default {
         return;
       }
       if (next && next.y - y < 0.3) return; // open towards the road beside it, or held up by its own wall
+      if (!run.rail && Math.max(a.depth, b.depth) < 0.3 && T.level(x, z, -0.3)) return; // or towards a street on the ground
       // Out of the ground it grows with the depth, from a kerb to a parapet.
       const rise = (q) => PARAPET * Math.min(1, Math.max(0, (q.base - q.y - 0.25) / 0.5)), top = (q) => (next ? Math.max(q.y, next.y + 0.6) : q.base + 0.06 + rise(q));
       const face = (o, y0, y1) => soup.quad(...at(a, o(a), y0(a)), ...at(b, o(b), y0(b)), ...at(b, o(b), y1(b)), ...at(a, o(a), y1(a)), 'concrete');
@@ -186,7 +187,7 @@ export default {
       let from = -1;
       for (let i = 0; i + 1 < run.pts.length; i++) {
         const a = run.pts[i], b = run.pts[i + 1], q = T.at((a.x + b.x) / 2 + a.nx * off, (a.z + b.z) / 2 + a.nz * off, run.tube, run, -1.3);
-        if (q) { if (from >= 0) out.push([from, i]); from = -1; } else if (from < 0) from = i;
+        if (q || (a.depth < 0.3 && T.level((a.x + b.x) / 2 + a.nx * off, (a.z + b.z) / 2 + a.nz * off, -0.7))) { if (from >= 0) out.push([from, i]); from = -1; } else if (from < 0) from = i;
       }
       if (from >= 0) out.push([from, run.pts.length - 1]);
       return out;

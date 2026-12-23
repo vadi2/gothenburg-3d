@@ -36,6 +36,7 @@ const level = (s) => s.lv ?? 0;
 export const widthOf = (s) => (s.t === 'rail' ? RAIL_W : roadWidth(s));
 // What becomes of a part of a cut line: it lies on the ground, is raised, is a bridge of the map, or stays as it was.
 export const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3;
+const SLIP = [0.065, 0.085];             // slope of a slip road on its way up to the ramp that it joins: if there is room, at most
 const DIP = { long: 80, deep: 2.5 }; // m: a dip between two ramps up to this long and deep is filled in
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
 
@@ -216,6 +217,49 @@ function fillDip(pts) {
   const long = far[far.length - 1], line = far.map((d) => a.y + ((b.y - a.y) * d) / long);
   if (long > DIP.long || pts.some((p, i) => line[i] - p.y > DIP.deep)) return;
   pts.forEach((p, i) => { p.y = Math.max(p.y, line[i]); });
+}
+
+/**
+ * A slip road that runs together with another street at a narrow angle is as high as that one before they touch, not only where they
+ * meet: without this it runs into the wall of the ramp beside it. drawn: [{ s, at, pts }], at being its vertices. Raises pts, but is
+ * down again where pathAt(x, z, r) finds a footpath within r: that would have to rise as well.
+ */
+function levelMerges(drawn, pathAt) {
+  const met = new Map();
+  for (const d of drawn) for (const back of [false, true]) {
+    const n = back ? d.at[d.at.length - 1] : d.at[0], way = back ? d.pts.slice().reverse() : d.pts;
+    if (way.length > 1) { const l = met.get(n); if (l) l.push({ d, way }); else met.set(n, [{ d, way }]); }
+  }
+  const ahead = ([p, q]) => { const l = Math.hypot(q.x - p.x, q.z - p.z) || 1; return [(q.x - p.x) / l, (q.z - p.z) / l]; };
+  for (const list of met.values()) for (const a of list) for (const b of list) {
+    if (a.d.s.sc !== 'link' || a.d === b.d || a.way[0].y - a.way[0].base < 0.3) continue;
+    const [ux, uz] = ahead(a.way), [vx, vz] = ahead(b.way);
+    if (ux * vx + uz * vz < 0.8) continue;
+    const room = (roadWidth(a.d.s) + roadWidth(b.d.s)) / 2 + RIM, up = [], run = [];
+    let far = 0, last = 0, top = a.way[0].y;
+    for (let i = 0; i < a.way.length; i++) {
+      const p = a.way[i];
+      if (i) far += Math.hypot(p.x - a.way[i - 1].x, p.z - a.way[i - 1].z);
+      let off = Infinity, y = 0;
+      if (last === i - 1 || !i) for (let k = 1; k < b.way.length; k++) {
+        const q = b.way[k - 1], w = b.way[k], dx = w.x - q.x, dz = w.z - q.z, t = Math.max(0, Math.min(1, ((p.x - q.x) * dx + (p.z - q.z) * dz) / (dx * dx + dz * dz || 1)));
+        const o = Math.hypot(p.x - q.x - dx * t, p.z - q.z - dz * t);
+        if (o < off) { off = o; y = q.y + (w.y - q.y) * t; }
+      }
+      if (off < room) { last = i; top = y; far = 0; }
+      up.push(Math.max(p.y, y)); // beyond the last one: see below
+      run.push(far);
+    }
+    const end = a.way.length - 1, foot = (p) => pathAt(p.x, p.z, roadWidth(a.d.s) / 2 + 3);
+    if (last >= end || a.way.some((p, i) => i <= last && up[i] - p.y > 0.3 && foot(p))) continue;
+    let down = last + 1; // it has to be down here
+    while (down < end && !foot(a.way[down])) down++;
+    const slope = Math.max(SLIP[0], (top - a.way[down].y) / run[down]);
+    if (slope > SLIP[1]) continue;
+    for (let i = last + 1; i <= end; i++) up[i] = Math.max(a.way[i].y, i < down ? top - slope * run[i] : 0);
+    if (!a.way.some((p, i) => up[i] - p.y >= 1)) continue; // hardly a step
+    a.way.forEach((p, i) => { p.y = up[i]; });
+  }
 }
 
 /**
@@ -611,11 +655,10 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   if (!any) return { decks: [], cuts, free };
 
   // ---------- Heights along every street within reach, and the cuts.
-  const out = [];
-  for (const path of paths.values()) {
-    const { s, at } = path;
-    if (!path.along && !at.some((n) => n.tops)) continue;
-    const pts = sample(path);
+  const out = [], drawn = [];
+  for (const path of paths.values()) if (path.along || path.at.some((n) => n.tops)) drawn.push({ s: path.s, at: path.at, pts: sample(path) });
+  if (on === DRIVE) levelMerges(drawn, (x, z, r) => streets(x, z).some((e) => WALK.has(e.s.c) && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < r * r));
+  for (const { s, at, pts } of drawn) {
     if (on === DRIVE && !s.br && at.slice(1, -1).every((n) => !n.street && n.links.length === 2)) fillDip(pts);
     // Runs of raised samples, with one flat sample at either end.
     const runs = [];
