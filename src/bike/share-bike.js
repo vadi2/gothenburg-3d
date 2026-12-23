@@ -101,19 +101,13 @@ export function dockDetail() {
   return k;
 }
 
-/** Information sign: frame, map and screen on both faces. The post is 0.1 x 2.4 x 0.6 m, faces towards ±x. */
+/** Information sign: frame and screen on both faces; sign-map.js draws what is on the screens. The post is 0.1 x 2.4 x 0.6 m, faces towards ±x. */
 export function signDetail() {
   const k = new Kit();
   for (const s of [1, -1]) {
     k.add('metal', slab(0.112, 2.42, 0.022, [0, 1.21, s * 0.297]), STEEL);
     const on = (h, d, y, z, c, out = 0) => k.add(out ? 'screen' : 'black', slab(0.004, h, d, [s * (0.051 + out), y, z]), c);
     on(0.74, 0.5, 1.02, 0, '#10211a'); on(0.7, 0.46, 1.02, 0, '#e8e4d6', 0.002);
-    // An invented city map: river, parks, streets.
-    on(0.09, 0.46, 1.22, 0, '#9cc3d8', 0.004); on(0.13, 0.12, 0.9, 0.12, '#b5cf9f', 0.004); on(0.1, 0.09, 1.08, -0.14, '#b5cf9f', 0.004);
-    for (const z of [-0.17, -0.07, 0.02, 0.15]) on(0.46, 0.007, 0.92, z, '#ffffff', 0.005);
-    for (const y of [0.76, 0.87, 0.99, 1.13]) on(0.007, 0.44, y, 0, '#ffffff', 0.005);
-    on(0.02, 0.02, 0.96, 0.05, RED, 0.007);
-    for (const [y, d] of [[2.12, 0.36], [2.05, 0.24]]) on(0.03, d, y, -(0.38 - d) / 2 * s, WHITE);
   }
   k.add('metal', slab(0.13, 0.03, 0.63, [0, 2.41, 0]), STEEL).add('metal', slab(0.2, 0.05, 0.7, [0, 0.025, 0]), '#6d7276');
   return k;

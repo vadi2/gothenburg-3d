@@ -40,6 +40,7 @@ function dockRows({ stations, halfLen }) {
   const row = halfLen - 1.05;
   return {
     kind: 'dock',
+    shade: stations.flatMap((s) => s.shade), // the block is too coarse for sky-contact.js
     items: stations.map((s) => ({ x: s.x, z: s.z, rot: s.facing, k: Math.sin(s.heading - s.facing) })), // k: ±1, which end has the sign
     parts: ({ k }) => [[(0.3 - row) * k, -0.4, (0.3 + row) * k, -0.4, 0.5], [(0.3 - row) * k, 0.4, (0.3 + row) * k, 0.4, 0.5], [(0.3 - halfLen) * k, -0.65, (0.3 - halfLen) * k, -0.35, 0.1]],
   };
