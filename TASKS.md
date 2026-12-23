@@ -67,5 +67,5 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
   foot of a gravestone, a flower bed, looks washed out where the sheet covers it. On a lawn or a path without kerbs it could lie lower.
 
 **T15 (shops)**
-- (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 90 places in all. Most are narrow
+- (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 70 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
