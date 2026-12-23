@@ -51,7 +51,7 @@ export default {
     ctx.groundAt = ground;
     ctx.heightAt = (x, z, y) => {
       const on = deckAt(x, z, y);
-      if (on) return on.piece.d.land ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope: the hill beside it can be higher
+      if (on) return on.piece.d.land || on.cap ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope, or past the end of a bridge: the hill can be higher
       return platforms.at(x, z) ?? ground(x, z);
     };
     const elsewhere = (y) => ctx.mode === 'ride' && ctx.player && Math.abs(ctx.player.position.y - y) > HEADROOM;

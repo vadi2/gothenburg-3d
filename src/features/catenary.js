@@ -183,12 +183,15 @@ function* build(ctx) {
     const r = inLane(m.x, m.z, 0.3);
     if (!r) return;
     const nx = Math.cos(r.dir), nz = -Math.sin(r.dir);
-    for (let d = 0.2; d <= 12; d += 0.2) for (const k of [d, -d]) {
-      const x = m.x + nx * k, z = m.z + nz * k;
-      if (inLane(x, z, -0.4) || nearestTrack(x, z, MAST_CLEAR) || ctx.blockedAt(x, z) || afloat(x, z)) continue;
+    const move = (dx, dz) => {
+      const x = m.x + dx, z = m.z + dz;
+      if (inLane(x, z, -0.4) || nearestTrack(x, z, MAST_CLEAR) || ctx.blockedAt(x, z) || afloat(x, z)) return false;
       m.x = x; m.z = z; offLane++;
-      return;
-    }
+      return true;
+    };
+    for (let d = 0.2; d <= 12; d += 0.2) if (move(nx * d, nz * d) || move(-nx * d, -nz * d)) return;
+    // At a crossing the kerb is not straight across the street: the nearest corner, whichever way it lies.
+    for (let d = 1; d <= 12; d += 0.5) for (let a = 0; a < 24; a++) if (move(Math.cos(a * Math.PI / 12) * d, Math.sin(a * Math.PI / 12) * d)) return;
   }
   const mastGrid = new Grid(30), mapped = [];
   const flat = points.catenary_mast || [];
@@ -258,6 +261,7 @@ function* build(ctx) {
       if (!c || d < 1.75) continue; // no room for a mast between two trams
       const px = x + k * nx * d, pz = z + k * nz * d;
       if (ctx.blockedAt(px, pz) || nearestTrack(px, pz, 1.7)) continue;
+      if (d > 2.6 && inLane(px, pz, 0.3)) continue; // tracks this far apart have a lane between them
       addMast(px, pz);
       for (const e of [1, -1]) arm(px, pz, e * nx, e * nz, crossings(px, pz, e * nx, e * nz, d + 0.5));
       return true;
