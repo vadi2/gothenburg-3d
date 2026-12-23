@@ -86,9 +86,15 @@ async function build(ctx) {
   const tiles = new Map(), metres = [0, 0, 0], laid = new Strips();
   let track = 0;
   for (const s of segments) {
-    if (s.t !== 'rail' || s.tu || s.br || ctx.bridges?.owns(s)) continue;
-    const half = HALF[s.c] ?? 1.9, lift = TOP - (track++ % 4) * 0.006; // neighbours overlap at switches
-    const pts = sections(flatToXZArray(s.p));
+    if (s.t !== 'rail' || s.tu) continue;
+    const deck = ctx.bridges?.owns(s);
+    if (s.br && !deck) continue;
+    const lift = TOP - (track++ % 4) * 0.006; // neighbours overlap at switches
+    for (const line of deck ? ctx.bridges.onGround(s) : [flatToXZArray(s.p)]) await lay(s, line, lift);
+  }
+
+  async function lay(s, line, lift) {
+    const half = HALF[s.c] ?? 1.9, pts = sections(line);
     const kinds = pts.map((q) => kindAt(q, s.c === 'tram'));
     // A single odd one out is noise in the map, not another surface.
     for (let i = 1; i < kinds.length - 1; i++) if (kinds[i - 1] === kinds[i + 1] && kinds[i] !== SETTS) kinds[i] = kinds[i - 1];
