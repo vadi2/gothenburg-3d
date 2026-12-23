@@ -14,11 +14,21 @@ export default [
   { name: 'Järntorget 6', at: [-832, 858], origin: [-828, 865], heading: 0, door: [-10, -13], build: onions },
 ];
 
-const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
+export const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
 /** Regular polygon round (x, z) with one side towards `n`. */
-const round = (x, z, n, r, sides) => { const a0 = Math.atan2(n[1], n[0]); return Array.from({ length: sides }, (_, i) => { const a = a0 + ((i + 0.5) * Math.PI * 2) / sides; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; }); };
+export const round = (x, z, n, r, sides) => { const a0 = Math.atan2(n[1], n[0]); return Array.from({ length: sides }, (_, i) => { const a = a0 + ((i + 0.5) * Math.PI * 2) / sides; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; }); };
 /** Thin bar seen from both sides. */
 const bar = (f, hex, A, B, w, n) => { const d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], l = Math.hypot(...d), u = [(d[1] * n[2] - d[2] * n[1]) / l, (d[2] * n[0] - d[0] * n[2]) / l, (d[0] * n[1] - d[1] * n[0]) / l].map((v) => (v * w) / 2), q = [A.map((v, i) => v - u[i]), B.map((v, i) => v - u[i]), B.map((v, i) => v + u[i]), A.map((v, i) => v + u[i])]; f.quad(hex, ...q, n); f.quad(hex, ...q, n.map((v) => -v)); };
+
+/** Balcony: a stone slab 2h wide and q deep with its top at y0, on two brackets, with an iron railing. */
+export function balcony(f, x, z, n, y0, h, q, stoneHex, iron, under = stoneHex) {
+  const W = [n[0], 0, n[1]], S = [n[1], 0, -n[0]], Q = (u, v, d) => [x + n[1] * u + n[0] * d, y0 + v, z - n[0] * u + n[1] * d];
+  f.block(x, z, ...n, 2 * h, y0 - 0.2, y0, q, stoneHex); f.block(x, z, ...n, 2 * h - 0.2, y0 - 0.3, y0 - 0.2, q - 0.12, under);
+  for (const s of [0.35 - h, h - 0.35]) { f.block(x + n[1] * s, z - n[0] * s, ...n, 0.26, y0 - 0.62, y0 - 0.3, q * 0.7, stoneHex); f.block(x + n[1] * s, z - n[0] * s, ...n, 0.24, y0 - 1, y0 - 0.62, q * 0.35, stoneHex); }
+  const e = h - 0.05, d1 = q - 0.06, nu = Math.round((2 * e) / 0.145);
+  for (const v of [0.12, 0.98]) { bar(f, iron, Q(-e, v, d1), Q(e, v, d1), 0.05, W); for (const s of [-e, e]) bar(f, iron, Q(s, v, 0), Q(s, v, d1), 0.05, S); }
+  for (let i = 0; i <= nu; i++) { const u = -e + (2 * e * i) / nu; bar(f, iron, Q(u, 0, d1), Q(u, 0.98, d1), 0.028, W); } for (let d = 0.12; d < q - 0.1; d += 0.15) for (const s of [-e, e]) bar(f, iron, Q(s, 0, d), Q(s, 0.98, d), 0.028, S);
+}
 
 /** Navigation school: a long front with a curved gable a little left of the middle and the clock tower behind it. */
 function school(p, f, drop) {
@@ -110,7 +120,7 @@ function onions(p, f, drop) {
   for (const [i, e] of all.entries()) { const yard = i > 4 && i < 9, w = (y0, y1, hex) => f.quad(hex, [e.a[0], y0, e.a[1]], [e.b[0], y0, e.b[1]], [e.b[0], y1, e.b[1]], [e.a[0], y1, e.a[1]], [e.n[0], 0, e.n[1]]); w(-drop, SHOP, i < 4 ? PIER : YARD); w(SHOP, EAVE, yard || i > 3 ? YARD : BRICK); }
   // Mansard with a low red roof on top, its ridge half way between street and yard.
   const lip = p.grow(ring, 0.3), inner = p.grow(ring, -1.2), P = ([x, z], y) => [x, y, z];
-  all.forEach(({ n }, i) => { const k = (i + 1) % ring.length; f.quad(ROOF, P(lip[i], EAVE), P(lip[k], EAVE), P(inner[k], TOP), P(inner[i], TOP), [n[0], 0.6, n[1]]); f.quad(ROOF, P(lip[i], EAVE), P(lip[k], EAVE), P(ring[k], EAVE), P(ring[i], EAVE), [0, -1, 0]); });
+  f.slope(lip, inner, EAVE, TOP, ROOF); all.forEach((e, i) => { const k = (i + 1) % ring.length; f.quad(ROOF, P(lip[i], EAVE), P(lip[k], EAVE), P(ring[k], EAVE), P(ring[i], EAVE), [0, -1, 0]); });
   const ridge = [0, 1, 2, 3, 4].map((i) => [(inner[i][0] + inner[9 - i][0]) / 2, (inner[i][1] + inner[9 - i][1]) / 2]);
   for (let i = 0; i < 4; i++) { f.quad(RED, P(inner[i], TOP), P(inner[i + 1], TOP), P(ridge[i + 1], TOP + 1.3), P(ridge[i], TOP + 1.3), UP); f.quad(RED, P(inner[9 - i], TOP), P(inner[8 - i], TOP), P(ridge[i + 1], TOP + 1.3), P(ridge[i], TOP + 1.3), UP); }
   f.tri(RED, P(inner[0], TOP), P(inner[9], TOP), P(ridge[0], TOP + 1.3), [-0.3, 0, 1]); f.tri(RED, P(inner[4], TOP), P(inner[5], TOP), P(ridge[4], TOP + 1.3), [0, 0, 1]);
@@ -118,14 +128,14 @@ function onions(p, f, drop) {
   const o = { frame: SASH, fw: 0.07, out: 0.03, bar: SASH, bars: [1, 1], thick: 0.05, arch: 0.22, lit: 0.45, depth: 0.18 };
 
   /** One street front: windows centred at the distances `ts`, free of the corner bays between `t0` and `t1`. */
-  const street = (e, t0, t1, ts, balcony, doors, pipes, blinds = []) => {
+  const street = (e, t0, t1, ts, iron, doors, pipes, blinds = []) => {
     const X = (t) => at(e, t), n = e.n, W = [n[0], 0, n[1]], piers = [t0, ...ts, t1], w = 1.08, H = 1.95;
     const run = (y0, y1, d, hex) => { const m = X((t0 + t1) / 2); f.block(...m, ...n, t1 - t0 + 0.6, y0, y1, d, hex); };
     run(SHOP - 0.45, SHOP - 0.1, 0.12, GREY); run(SHOP - 0.1, SHOP + 0.08, 0.28, GREY); run(14, 14.12, 0.1, GREY); run(14.12, 14.3, 0.2, DARK); run(EAVE - 0.55, EAVE - 0.4, 0.12, DARK); run(EAVE - 0.18, EAVE + 0.06, 0.42, GREY);
     for (let t = t0 + 0.2; t < t1; t += 0.45) f.block(...X(t), ...n, 0.2, EAVE - 0.4, EAVE - 0.18, 0.28, DARK);
     for (const [k, y] of SILL.entries()) {
       for (const [i, t] of ts.entries()) {
-        const [x, z] = X(t), door = i === balcony && k < 3; f.window(x, z, ...n, door ? y - 0.55 : y, w, door ? H + 0.55 : H, { ...o, bars: [1, door ? 2 : 1] });
+        const [x, z] = X(t), door = i === iron && k < 3; f.window(x, z, ...n, door ? y - 0.55 : y, w, door ? H + 0.55 : H, { ...o, bars: [1, door ? 2 : 1] });
         if (!door) { f.block(x, z, ...n, w + 0.22, y - 0.22, y - 0.05, 0.1, SLAB); f.block(x, z, ...n, w, y - 0.38, y - 0.22, 0.04, SLAB); }
         f.block(x, z, ...n, 0.3, y + H + 0.06, y + H + 0.36, 0.1, SLAB); for (const s of [-1, 1]) f.block(x + n[1] * s * 0.42, z - n[0] * s * 0.42, ...n, 0.4, y + H - 0.02, y + H + 0.1, 0.045, SLAB); // keystone and hood over the arch
       }
@@ -142,13 +152,7 @@ function onions(p, f, drop) {
       }
     }
     // Iron balconies one above the other.
-    if (balcony >= 0) for (const y of SILL.slice(0, 3)) {
-      const [x, z] = X(ts[balcony]), q = 1.05, h = 1.5, y0 = y - 0.6, Q = (u, v, d) => [x + n[1] * u + n[0] * d, y0 + v, z - n[0] * u + n[1] * d], S = [n[1], 0, -n[0]];
-      f.block(x, z, ...n, 2 * h, y0 - 0.2, y0, q, GREY); f.block(x, z, ...n, 2 * h - 0.2, y0 - 0.3, y0 - 0.2, q - 0.12, SLAB);
-      for (const s of [-1.15, 1.15]) { f.block(x + n[1] * s, z - n[0] * s, ...n, 0.26, y0 - 0.62, y0 - 0.3, 0.75, GREY); f.block(x + n[1] * s, z - n[0] * s, ...n, 0.24, y0 - 1, y0 - 0.62, 0.36, GREY); }
-      for (const v of [0.12, 0.98]) { bar(f, IRON, Q(-h + 0.05, v, q - 0.06), Q(h - 0.05, v, q - 0.06), 0.05, W); for (const s of [-h + 0.05, h - 0.05]) bar(f, IRON, Q(s, v, 0), Q(s, v, q - 0.06), 0.05, S); }
-      for (let u = -h + 0.05; u < h; u += 0.145) bar(f, IRON, Q(u, 0, q - 0.06), Q(u, 0.98, q - 0.06), 0.028, W); for (let d = 0.12; d < q - 0.1; d += 0.15) for (const s of [-h + 0.05, h - 0.05]) bar(f, IRON, Q(s, 0, d), Q(s, 0.98, d), 0.028, S);
-    }
+    if (iron >= 0) for (const y of SILL.slice(0, 3)) balcony(f, ...X(ts[iron]), n, y - 0.6, 1.5, 1.05, GREY, IRON, SLAB);
     // Shops: wide panes in timber between red granite piers.
     for (const [i, t] of ts.entries()) { const [x, z] = X(t); if (doors.includes(i)) f.window(x, z, ...n, 0.05, 1.45, 3, { ...o, arch: false, glass: OAK, bar: OAK, frame: SLAB, fw: 0.12, bars: [1, 0], panes: true }); else f.window(x, z, ...n, 0.6, Math.min(1.8, (t1 - t0) / ts.length - 0.55), 2.45, { ...o, arch: false, frame: OAK, bar: OAK, bars: [0, 0], fw: 0.09, out: 0.05, lit: 0.95, depth: 0.2 }); }
     f.block(...X((t0 + t1) / 2), ...n, t1 - t0 + 0.4, -drop, 0.32, 0.07, GREY);

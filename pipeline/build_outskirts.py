@@ -11,7 +11,7 @@ Output: gzip of a JSON line (the header, see main()) and these arrays, one after
   ground    uint8, (rows, cols), step `pixel` m: bits 0-2 what it is (KINDS), 3-4 how much of it is road without a line of its own,
             5 a tree stands here
   houses    a column per field: x, z (uint16, `unit` m from the corner; low bytes first, differences in z), width, depth
-            (uint8, `unit` m), angle (uint8, 180/256 degrees), height (uint8, 0.25 m), kind (uint8: 0 villa, 1 flats, 2 large)
+            (uint8, `unit` m), angle (uint8, 180/256 degrees), height (uint8, 0.25 m), kind (uint8: 0 villa, 1 flats, 2 large, 3 a storage tank)
   streets   a column per field: kind (uint8: bits 0-3 a place in STREETS, 4 a bridge), number of points (uint8); then for all points
             in a row x and z (uint16, `unit` m, low bytes first), as zigzag differences from the point before, also between lines
 """
@@ -215,7 +215,7 @@ def main(raw, data):
     raised = ndi.maximum_filter(z - QUAY - h, 3)  # what the radar saw above the ground: roofs
     for g, cls, tall, floors in zip(houses["geometry"], houses["class"], houses["height"], houses["num_floors"]):
         g = max(shapely.get_parts(g), key=lambda p: p.area) if g.geom_type != "Polygon" else g
-        if g.geom_type != "Polygon" or cls in ("roof", "storage_tank", "shelter", "carport"):
+        if g.geom_type != "Polygon" or cls in ("roof", "shelter", "carport"):
             continue
         x, y = g.centroid.coords[0]
         if not (x0 + 30 < x < x1 - 30 and bottom + 30 < y < top - 30) or play.contains(g.centroid):
@@ -225,6 +225,11 @@ def main(raw, data):
             continue
         ground_here = ground[int((top - y) / PIXEL), int((x - x0) / PIXEL)]
         if ground_here & 7 == KINDS.index("water"):
+            continue
+        if cls == "storage_tank":
+            # As high as wide when small; the widest are some 18 m high.
+            wide = 2 * np.sqrt(g.area / np.pi)
+            out.append((x, y, wide, wide, 0, tall or np.clip(wide * 0.9, 5, 9 + wide * 0.17), 3))
             continue
         if not tall:
             n = floors or CLASS_FLOORS.get(cls)
