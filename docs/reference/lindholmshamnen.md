@@ -24,7 +24,7 @@ Positions are the game's own. Which house is which I read from the city's two ai
 | -1377,-245 | 50.6 | **The green tower**, 16 floors, `#a8ba9b` in sun, `#202b21` in shade, a very low gable on top. In the game white with a flat roof |
 | -1542,-81 | 25.8 | Hotel: dark blue **glass** in seven bands with pale metal edges, a glazed roof terrace, the end over the dock on pillars |
 | -1417,-68 | 19.6 | Office, two wings: level **white bands** and dark glass bands, a sloping glass wedge between the wings, solar panels on the roof. In the game a white palace |
-| -1278,-201 `M1` | 7.3, guessed | The **shipyard's great hall**: see below |
+| -1278,-201 `M1` | 7.3, guessed | The **shipyard's great hall**, dark red brick, 24 m: [Götaverken's halls](gotaverken-halls.md) |
 
 ## The metal houses (green, orange, grey; -1408 to -1377)
 - Aluminium **diamonds** about half a metre across, folded at the edges (size read off a window; the maker writes 100,000 pieces on 6,000 m², which would be much smaller ones). The joints draw a net of dark lines, clear up to about 50 m and a fine grain beyond.
@@ -37,11 +37,6 @@ Positions are the game's own. Which house is which I read from the city's two ai
 - Windows of three sizes, scattered instead of in columns; thin dark or white frames.
 - **Boxes of glass** (bays), one or two floors high, stick out 1 to 1.5 m between balconies with clear glass rails; undersides grey-brown concrete.
 - The yard: pale cast concrete in **large slanted fields**, with dark paving between them; raised beds with edges of **rusty steel**, 40 to 60 cm high, some lit from below; plain posts with a flat disc lamp, warm light; rows of bike hoops.
-
-## The great hall, M1 (seen)
-- **Dark red-brown brick**, `#392d36` to `#433740` in shade (seen no sunlit side); the game has a pale office wall with cornices and 7.3 m. The brick head house in its western corner has four high floors and a flat roof, and is clearly taller than the three-floor orange house (10.3 m): 20 m or more (a).
-- Towards the park: one bay after another of **windows from the ground almost to the eaves**, narrow steel bars, then a wide low **gable with a half-round window**.
-- Roof: pale grey felt, a long white glazed ridge, grey plant boxes. Along the north-west side a high part with a row of small upright windows.
 
 ## Park and dock
 - **Park** round -1345,-150 (the lawn is there): an **oval lawn** inside a light concrete ring about 2 m wide, a smaller round bed or sand pit in its southern half, slim **red posts** in the ring, young trees and tall plants outside it, a climbing net on masts to the east.
