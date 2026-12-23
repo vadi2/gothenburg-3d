@@ -1,6 +1,6 @@
 // The big houses of 1950 to 1980, one by one: how high they are and what they are clad in. The map gives most of them no height, and
 // the guess stops at six floors. Floors and colours from docs/reference/post-war-buildings.md; 3 m a floor in homes, 3.6 m in offices.
-import { LAMELLA, MODERN, INDUSTRY } from './styles.js';
+import { LAMELLA, MODERN } from './styles.js';
 import { inside } from './shapes.js';
 
 const COPPER = '#8ea896';
@@ -17,8 +17,6 @@ export const POSTWAR = {
   travertine: { style: MODERN, walls: ['#978e7f'], seed: 130, roof: 'flat', cap: COPPER },
   whiteStone: { style: LAMELLA, plain: 1, tight: 1, foot: [3.2, '#2a2a26'], walls: ['#c2c3c0'], roof: 'flat', cap: COPPER },
   yellowFlat: { style: LAMELLA, walls: ['#a99b84'], brick: 1, roof: 'flat', cap: '#6f6a60' },
-  library: { style: LAMELLA, plain: 1, walls: ['#96895a'], brick: 1, roof: 'flat', cap: '#d6d3cb' },
-  copperHall: { style: INDUSTRY, walls: ['#5b7468'], roof: 'flat', hall: 2.6 },
   school: {
     style: LAMELLA, plain: 1, walls: ['#6b4f47'], brick: 1, roof: 'flat', cap: '#8f918e',
     tower: { ground: 1, ring: [-245.6, -1077.4, -260.6, -1076.6, -264.3, -1118.2, -249.3, -1119.6], h: 30, style: MODERN, seed: 130, wall: '#8b9a92', gable: '#c0b8af', cap: '#b9b4ac' },
@@ -47,11 +45,6 @@ const HOUSES = [
   [-335, -1175, 'school', 8],             // school of business: wings of two floors, a tower of eight at the corner (its place is a guess)
   [-317, -2588, 'yellowFlat', 17],        // medical library
   [-329, -2800, 'hospital', 17],          // Sahlgrenska: low wings around an eighteen-floor slab
-  // Chalmers, docs/reference/chalmers-and-guldheden.md; its other houses are the look `campus` in suburbs.js
-  [812, -2195, 'copperHall', 11.5],       // Kopparbunken
-  [703, -1867, 'library'],
-  [446, -1978, 'campus', 13],             // student union: three floors
-  [441, -1946, 'campus', 11],             // administration: three
 ];
 
 /** Sets `look` and height of the houses above. Returns how many were found. */

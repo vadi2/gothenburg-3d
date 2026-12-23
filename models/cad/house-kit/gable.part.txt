@@ -1,0 +1,19 @@
+partdown 2
+part "Window hood, gabled" {
+  material "Pine" (density: 0.0005 g/mm3)
+  color "#cfc4b4"
+  made by saw then glue
+  param w: length = 1040 in 700..1400 "Width of the opening"
+  param h: length = 1500 in 900..2200 "Height of the opening"
+  param board: length = 130 in 90..180 "Width of the boards around the window"
+  let half = w / 2 + board + 70
+  let low = h + board
+  sketch hood_side on yz { profile = move(path([0, 0], line([-34, 0]), line([-34, 46]), line([-48, 46]), arc([-92, 90], through: [-61, 77]), line([-104, 90]), line([-104, 108]), line([0, 120])), by: [0, low]) }
+  hood = extrude(hood_side, 2 * half, both: true)
+  sketch field_plan on xz { field = polygon([[-half + 30, low + 100], [half - 30, low + 100], [0, low + 100 + half * 0.46]]) }
+  field = extrude(field_plan, 30)
+  sketch rake_plan on xz { rake = polygon([[-half - 30, low + 106], [-half + 90, low + 106], [0, low + 100 + half * 0.40], [half - 90, low + 106], [half + 30, low + 106], [0, low + 100 + half * 0.40 + 118]]) }
+  rake = extrude(rake_plan, 124)
+  soft = fillet(edges(rake.end, rake.sides), 10)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
