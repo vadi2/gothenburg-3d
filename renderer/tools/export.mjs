@@ -92,7 +92,9 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
     name: m.name, type: m.type, color: m.color?.toArray() ?? [1, 1, 1], emissive: m.emissive?.toArray(), emissiveIntensity: m.emissiveIntensity, roughness: m.roughness, metalness: m.metalness,
     vertexColors: !!m.vertexColors, transparent: !!m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, side: m.side, map: !!m.map, key: m.customProgramCacheKey?.().slice(0, 60),
   });
-  scene.updateMatrixWorld(true);
+  // Near the middle always the finest version; the camera hangs high above everything.
+  const mid = new THREE.Vector3(); scene.updateMatrixWorld(true);
+  scene.traverse((o) => { if (o.isLOD && o.levels.length && mid.setFromMatrixPosition(o.matrixWorld).distanceTo({ x, y: mid.y, z }) < 330) { o.autoUpdate = false; o.levels.forEach((l, i) => { l.object.visible = i === 0; }); } });
   const sphere = new THREE.Sphere(), todo = [];
   scene.traverse((o) => { if ((o.isMesh || o.isLine) && o.geometry?.attributes?.position) todo.push(o); });
   const me = new THREE.Matrix4(), p = new THREE.Vector3();
