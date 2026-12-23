@@ -17,7 +17,6 @@ import { linesOf, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
 import { buildShore } from '../bridges/shore.js';
 import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
-import { SLAB_JOINTS } from './street-surfaces.js';
 import { HEADROOM, HIGH, PATHS, PIER, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
@@ -212,8 +211,8 @@ const C = {
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8;
 const MADE_OF = { asphalt: ROAD, cycle: ROAD, gap: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, wood: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, steel: STEEL };
 
-// Photographed walls, coping stones, concrete and what the streets are paved with (core/materials.js); "sort" in the shader is the place in this list.
-const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'concrete-slabs', 'setts'];
+// Photographed walls, coping stones, concrete, and what the streets are paved with (core/materials.js); "sort" in the shader is the place in this list.
+const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts'];
 
 // Share of a pixel (w wide, at x) covered by stripes of width b, one every p. Exact, so nothing flickers far away.
 const STRIPES = `float stripes(float x, float p, float b, float w) {
@@ -257,13 +256,14 @@ function stoneMaterial(ctx) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       uniform sampler2D pattern, blotches;
       uniform vec3 horizon;
-      ${photo.glsl}${SLAB_JOINTS}
+      ${photo.glsl}
       float dice(vec2 p) { p = fract(p * vec2(0.1234, 0.3457)); p += dot(p, p + 34.345); return fract(p.x * p.y); }`)
       .replace('void main() {', `${WORN}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float rough = 0.9, metal = 0.0;
       Photo hewn = PHOTO_NONE;
       vec3 hewnRight = vec3(0.0), hewnUp = vec3(0.0);
+      vec2 laidX = vec2(0.0), laidY = vec2(0.0);
       {
         int kind = int(vColor.a * 10.2 + 0.5);
         diffuseColor.a = 1.0;
@@ -274,7 +274,9 @@ function stoneMaterial(ctx) {
         float u = kind == ${COLUMN} ? 0.0 : dot(vAt.xz, along), v = level ? dot(vAt.xz, vec2(-along.y, along.x)) : vAt.y;
         float wu = fwidth(u), wv = fwidth(v);
         vec2 spot = level ? vAt.xz : vec2(kind == ${COLUMN} ? vAt.x + vAt.z : u, v);
-        vec3 detail = texture2D(pattern, spot * 0.4167).rgb;
+        bool deck = kind == ${ROAD} || kind == ${PATH};
+        vec3 detail = vec3(0.5, 0.0, 0.65); // the mean of the drawn grain, which makes way for the photo on a deck
+        if (!deck || photoOn < 1.0) detail = mix(texture2D(pattern, spot * 0.4167).rgb, detail, deck ? photoOn : 0.0);
         // The photographed stone: metres on this face, and how they change per pixel.
         vec3 ax = dFdx(vAt), ay = dFdy(vAt);
         vec2 right = kind == ${COLUMN} ? vec2(1.0) : along, up = vec2(-along.y, along.x);
@@ -286,25 +288,10 @@ function stoneMaterial(ctx) {
           vec4 close = textureLod(blotches, spot * 0.0081, 0.0);
           vec2 one = spot * 0.4167, two = mat2(0.8, 0.6, -0.6, 0.8) * spot * 0.25 + 0.2 * close.zw;
           float mottle = mix(1.0, 0.9 + 0.2 * texture2D(blotches, two * 0.7).y, 1.0 - smoothstep(0.03, 0.12, fwidth(one.x) + fwidth(one.y)));
-          diffuseColor.rgb *= vec3(2.35, 2.05, 1.68) * mix((0.45 + 1.1 * detail.r) * mottle, 1.0, photoOn) * (0.6 + 0.42 * far + 0.38 * close.x) * (abs(vWay.z) > 1.5 ? worn(tone) : 1.0);
-          diffuseColor.rgb += vec3(0.2, 0.185, 0.165) * smoothstep(0.66, 0.78, detail.r) * (0.3 + 0.7 * far) * (1.0 - photoOn); // pale stones
-          sort = 3; face = vAt.xz; fx = ax.xz; fy = ay.xz; // the same photo in the same place as beside the bridge
-          hewnRight.x = 1.0; hewnUp.z = 1.0;
+          diffuseColor.rgb *= vec3(2.35, 2.05, 1.68) * (0.45 + 1.1 * detail.r) * (0.6 + 0.42 * far + 0.38 * close.x) * mottle * (abs(vWay.z) > 1.5 ? worn(tone) : 1.0);
+          diffuseColor.rgb += vec3(0.2, 0.185, 0.165) * smoothstep(0.66, 0.78, detail.r) * (0.3 + 0.7 * far); // pale stones
         }
-        else if (kind == ${PATH}) { // rows across the deck, as footpath() and laid() in street-surfaces.js
-          bool setts = vColor.r > 0.44;
-          float drawn = setts ? 0.45 + 0.75 * detail.b : 0.7 + 0.6 * detail.r;
-          if (vWay.z != 0.0) {
-            face = vWay.yx; fx = dFdx(face); fy = dFdy(face);
-            float det = fx.x * fy.y - fy.x * fx.y;
-            if (abs(det) > 1e-9) {
-              sort = setts ? 5 : 4;
-              hewnRight.xz = (ax.xz * fy.y - ay.xz * fx.y) / det; hewnUp.xz = (ay.xz * fx.x - ax.xz * fy.x) / det;
-              drawn = mix(drawn, setts ? 0.94 : 0.87 * slabJoints(face, fx, fy), photoOn);
-            }
-          }
-          diffuseColor.rgb *= drawn * (0.8 + 0.4 * tone);
-        }
+        else if (kind == ${PATH}) diffuseColor.rgb *= (vColor.r > 0.44 ? 0.45 + 0.75 * detail.b : 0.7 + 0.6 * detail.r) * (0.8 + 0.4 * tone);
         else if (kind == ${GRANITE}) {
           // Courses of blocks, each row shifted; on top, one row of long slabs.
           float row = level ? 0.0 : floor(v / 0.42), size = level ? 1.7 : 1.25;
@@ -344,6 +331,17 @@ function stoneMaterial(ctx) {
           diffuseColor.rgb *= (0.74 + 0.5 * tone) * mix((0.88 + 0.24 * detail.r) * (1.0 - 0.5 * joint), 1.0, photoOn);
           diffuseColor.rgb *= mix(vec3(1.0), vec3(0.58, 0.55, 0.5), max(run * 0.75, seep * 0.7));
         }
+        if (deck) {
+          // Laid out as in the streets, so that the surface runs on over the bridge; setts follow the way.
+          bool setts = kind == ${PATH} && vColor.r > 0.44;
+          vec2 laid = setts && vWay.z != 0.0 ? vWay.yx : spot;
+          laidX = dFdx(laid); laidY = dFdy(laid);
+          if (photoOn > 0.0) {
+            if (kind == ${ROAD}) hewn = photoPick(3, laid, laidX, laidY);
+            else hewn = photoFixed(setts ? 5 : 4, laid, laidX, laidY); // narrow: the repeat hardly shows, and it costs half
+            diffuseColor.rgb *= mix(vec3(1.0), hewn.tint, photoOn);
+          }
+        }
         if (sort >= 0 && photoOn > 0.0 && max(wu, wv) < 0.5) {
           hewn = photoPick(sort, face, fx, fy);
           if (hewnRight == vec3(0.0)) { hewnRight.xz = right; if (level) hewnUp.xz = up; else hewnUp.y = 1.0; }
@@ -359,7 +357,8 @@ function stoneMaterial(ctx) {
       }`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        if (hewnRight != vec3(0.0)) normal = photoBend(normal, mat3(viewMatrix) * hewnRight, mat3(viewMatrix) * hewnUp, hewn.tilt * photoOn);`)
+        if (hewnRight != vec3(0.0)) normal = photoBend(normal, mat3(viewMatrix) * hewnRight, mat3(viewMatrix) * hewnUp, hewn.tilt * photoOn);
+        else if (dot(hewn.tilt, hewn.tilt) > 1e-4) normal = photoBend(normal, -vViewPosition, laidX, laidY, hewn.tilt * photoOn);`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, hewn.occlusion, photoOn);');
     sh.fragmentShader = real ? sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(rough, 0.1, 1.0);')
@@ -550,7 +549,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms) {
     if (rail) for (const o of [-0.72, 0.72]) surface.strip(a, b, o + 0.06, o - 0.06, 0.13, 'steel');
     else {
       surface.strip(a, b, hw, -hw, 0, colour);
-      if (cars || colour === 'paving' || colour === 'plaza') surface.way(a, b, hw, -hw, !q.shared ? hw : -hw);
+      if (cars || colour === 'plaza') surface.way(a, b, hw, -hw, !q.shared ? hw : -hw);
     }
     // A steel joint across the street where the ramp ends and the bridge begins, or comes down to the bank.
     if (cars && i && (major || d.land) && hangs(a, pts[i + 1]) !== hangs(pts[i - 1], a)) {
@@ -561,7 +560,6 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms) {
     // Just below every surface, so neighbouring decks never z-fight with the filler between them.
     const top = -0.03 - d.lift * 0.5 - Math.max(a.kerb, b.kerb);
     structure.strip(a, b, q.l, -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
-    if (!rail && !major && (colour === 'paving' || colour === 'plaza')) structure.way(a, b, q.l, -q.r, -hw);
     if (a.h > 1 || b.h > 1) structure.strip(a, b, q.l, -q.r, -thick, body);
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;

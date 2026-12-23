@@ -5,6 +5,7 @@ import { flatNormals, flatToXZArray, pointInRing } from './geo.js';
 
 export const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
+  rubble: '#a39d8f', rubbleDark: '#7d786d', // granite as rough blocks, for ramparts and footings; the two above are cut smooth
   yellow: '#b8a37c', yellowDark: '#94805d', roofing: '#6f726e',
   brick: '#75574c', brickDark: '#5f483f', tile: '#a8604a', copper: '#7fb8a2', ochre: '#d3c199', trim: '#f1e8d0',
   bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#3f6f7c', spray: '#dfeaee', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
@@ -14,7 +15,7 @@ export const C = {
 // clay tiles, slate, seamed copper, plaster, planks, patinated bronze, roofing felt, slabs. From 9 up they only matter at night:
 // lit windows, the wheel's running lights, lit water, gilding. 11 and 13 also move: ripples and falling water.
 export const KIND = {
-  yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
+  rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
   roofing: 18, paving: 19, enamel: 20, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
@@ -27,7 +28,7 @@ export const kindOf = (hex) => KIND_OF.get(hex) ?? 0;
 export async function createSites(ctx, featureName, { closed = false, flood = 1 } = {}) {
   const { THREE } = ctx;
   const kit = createKit(THREE);
-  const mat = surfaceMaterial(THREE, ctx.sky?.uniforms, ctx.scene.fog, ctx.quality === 'cinematic');
+  const mat = surfaceMaterial(THREE, ctx.sky?.uniforms, ctx.scene.fog, ctx.quality === 'cinematic', ctx.materials.use(PHOTOS));
   // Models with open undersides need both sides to cast solid shadows, but that puts fine stripes on sunlit walls:
   // `closed` models cast from their far side, like the ordinary houses.
   if (closed) mat.shadowSide = THREE.BackSide;
@@ -131,34 +132,45 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   return { kit, mat, group, replace, site, circle, solid, noGrass };
 }
 
+// Photographed surfaces (core/materials.js), laid over the drawn ones once they have arrived. photoOf() below gives the place in this list.
+const PHOTOS = ['brick-yellow', 'brick-red', 'granite-blocks', 'plaster-smooth', 'concrete', 'roof-tiles', 'wood-panel'];
+
 /** Procedural masonry and roofing. Patterns fade out before they get smaller than a pixel.
  * `physical` = metal, glass and polished stone with real reflections (Cinematic: about 15% more frame time); otherwise matte with a hint of sky in the panes. */
-export function surfaceMaterial(THREE, sky, fog, physical = false) {
+export function surfaceMaterial(THREE, sky, fog, physical, photo) {
   const haze = { value: fog?.color ?? new THREE.Color('#b7cbdc') }; // the live fog colour, so panes follow the time of day
   const zero = { value: 0 }, night = sky?.night ?? zero, time = sky?.time ?? zero, rain = sky?.rain ?? zero, horizon = sky?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
   const look = { vertexColors: true, shadowSide: THREE.DoubleSide };
   const mat = physical ? new THREE.MeshStandardMaterial({ ...look, roughness: 1, metalness: 0 }) : new THREE.MeshLambertMaterial(look);
   const flood = mat.userData.flood = { value: 1 };
   mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, photo.uniforms);
     s.uniforms.uFlood = flood; s.uniforms.uNight = night; s.uniforms.uClock = time; s.uniforms.uRain = rain; s.uniforms.uHorizon = horizon; s.uniforms.uHaze = haze;
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aKind;\nvarying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind, vPane, vRoom;')
+      .replace('#include <common>', '#include <common>\nattribute float aKind;\nvarying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         // u runs level along the face, v up its slope, both in metres
         vec3 sT = abs(normal.y) > 0.999 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(normal.z, 0.0, -normal.x));
         vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vPane = floor(aKind / 32.0); vKind = aKind - 32.0 * vPane; vRoom = step(abs(vKind - 17.0), 0.5); vKind -= 2.0 * vRoom;
+        vAlong = normalMatrix * sT;
         vSpot = position; vWall = min(0.55 - 0.5 * normal.y, 0.7); // lit from below`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\n${SURFACE_PARS}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = surface(diffuseColor.rgb);')
+      .replace('#include <common>', `#include <common>\n${photo.glsl}${SURFACE_PARS}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 alongX = dFdx(vSurf), alongY = dFdy(vSurf);
+        int photoKind = photoOn > 0.0 ? photoOf(diffuseColor.rgb) : -1;
+        if (photoKind >= 0) { sPhoto = photoPick(photoKind, vSurf, alongX, alongY); sPhoto.tilt *= photoOn; }
+        diffuseColor.rgb = surface(diffuseColor.rgb);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        ${physical ? 'if (abs(vKind - 1.5) < 0.6) normal = masonry(normal);' : ''}
+        ${physical ? 'if (abs(vKind - 1.5) < 0.6) { float gone = vKind > 1.5 && vPane < 0.5 ? 0.0 : photoOn; if (gone < 1.0) normal = normalize(mix(masonry(normal), normal, gone)); }' : ''}
+        if (sPhoto.tilt != vec2(0.0)) { vec3 east = normalize(vAlong); normal = photoBend(normal, east, cross(normal, east), sPhoto.tilt); }
         if (vKind > 13.5 && vKind < 15.5) { // no pane is quite upright or quite flat, so each mirrors its own piece of the street
           float bend = sNoise(vSurf * 0.8 + vPane * 5.0) - 0.5;
           normal = normalize(normal + mat3(viewMatrix) * vec3(sin(vPane * 2.4) + bend, sin(vPane * 4.1 + 1.0) + bend, cos(vPane * 2.4) - bend) * 0.016);
         }`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, sPhoto.occlusion, photoOn);')
       .replace('#include <opaque_fragment>', `outgoingLight = wetLook(outgoingLight, normal, normalize(vViewPosition), (normal * mat3(viewMatrix)).y);
 ${physical ? COATED_PANES : PANES}
         #include <opaque_fragment>`)
@@ -188,7 +200,12 @@ const COATED_PANES = /* glsl */ `
 
 const SURFACE_PARS = /* glsl */ `
 uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
-varying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind, vPane, vRoom;
+varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom;
+Photo sPhoto = PHOTO_NONE;
+int photoOf(vec3 c) {
+  int k = int(vKind + 0.5);
+  return k == 1 ? (c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (vPane > 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
+}
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -234,7 +251,7 @@ vec3 masonry(vec3 n) {
   return normalize(n + near * (tilt.x * T + tilt.y * cross(n, T)));
 }
 float paneMirror(vec3 v, vec3 n) { return 0.26 + 0.05 * sin(vPane * 7.0) + 0.7 * pow(1.0 - abs(dot(v, n)), 4.0); }
-vec3 surface(vec3 c) {
+vec3 drawn(vec3 c) {
   int k = int(vKind + 0.5);
   if (k == 13) { // jets break up into drops on their way: outward (0), inward (1) or straight down (2)
     float r = length(vSpot.xz), run = vPane < 1.5 ? (vPane < 0.5 ? r : -r) * 13.0 - uClock * 22.0 : vSpot.y * 8.0 + uClock * 40.0;
@@ -243,12 +260,6 @@ vec3 surface(vec3 c) {
   if (k == 0 || (k > 8 && k < 16)) return c;
   if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // the wheel's cabins: gloss paint, grubby at the bottom
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
-  c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
-  if (k != 3 && k != 4 && vWall > 0.45 && vWall < 0.65) { // upright walls: rain streaks, and splashed dirt near the ground
-    float streak = sNoise(vec2(p.x * 2.6, p.y * 0.11)) * sNoise(vec2(p.x * 0.5 + 9.0, p.y * 0.2 + 3.0));
-    float foot = exp(-max(vSpot.y - 0.6, 0.0) * 0.9) * (0.5 + sNoise(p * 1.7));
-    c *= 1.0 - (k == 1 ? 1.0 : 0.6) * vec3(0.26, 0.28, 0.32) * smoothstep(0.2, 0.8, streak) * smoothstep(1.0, 4.0, vSpot.y) - vec3(0.16, 0.18, 0.21) * foot;
-  }
   if (k == 1) { // hard-burnt bricks: some courses hold many, others hardly any; from afar only the average is left
     float row = floor(p.y / 0.1), burnt = sHash(vec2(floor(p.x / 0.3 + mod(row, 2.0) * 0.5) + 13.0, row + 37.0)), share = 0.62 * sNoise(p * vec2(0.4, 0.6) + 20.0) * (0.3 + sNoise(p * vec2(1.5, 3.2) + 5.0));
     float dark = mix(smoothstep(-0.12, 0.2, share - burnt), share * 1.25, smoothstep(0.12, 0.5, max(px.y / 0.1, px.x / 0.3)));
@@ -294,6 +305,23 @@ vec3 surface(vec3 c) {
     return c * (1.0 - 0.42 * max(sLine(p.x, 1.0, 0.09, px.x), sLine(y, 8.0, 0.09, px.y)));
   }
   return c;
+}
+vec3 surface(vec3 c) {
+  int k = int(vKind + 0.5);
+  if (k == 0 || (k > 8 && k < 16) || k == 20) return drawn(c);
+  vec2 p = vSurf;
+  c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
+  if (k != 3 && k != 4 && vWall > 0.45 && vWall < 0.65) { // upright walls: rain streaks, and splashed dirt near the ground
+    float streak = sNoise(vec2(p.x * 2.6, p.y * 0.11)) * sNoise(vec2(p.x * 0.5 + 9.0, p.y * 0.2 + 3.0));
+    float foot = exp(-max(vSpot.y - 0.6, 0.0) * 0.9) * (0.5 + sNoise(p * 1.7));
+    c *= 1.0 - (k == 1 ? 1.0 : 0.6) * vec3(0.26, 0.28, 0.32) * smoothstep(0.2, 0.8, streak) * smoothstep(1.0, 4.0, vSpot.y) - vec3(0.16, 0.18, 0.21) * foot;
+  }
+  if (photoOf(vec3(1.0)) < 0 || photoOn <= 0.0) return drawn(c);
+  if (k == 6 || k == 8 || k == 19 || (k == 2 && vPane < 0.5)) return drawn(c) * mix(vec3(1.0), sPhoto.tint, photoOn); // the photo has the grain, not the joints
+  vec3 real = c * sPhoto.tint;
+  if (k == 1) real *= mix(vec3(1.05, 1.02, 0.99), vec3(0.8, 0.78, 0.81), 0.8 * sNoise(p * vec2(0.4, 0.6) + 20.0) * (0.3 + sNoise(p * vec2(1.5, 3.2) + 5.0))); // batches from different kilns
+  if (k == 3) real = mix(real, vec3(0.09, 0.095, 0.055), 0.4 * smoothstep(0.55, 0.85, sNoise(p * vec2(1.1, 0.5) + 51.0))); // moss
+  return photoOn < 1.0 ? mix(drawn(c), real, photoOn) : real;
 }
 // Roughness and metalness. Glass counts as a dim mirror: what shows in a pane by day is the sky, hardly the room.
 vec2 surfaceFinish(inout vec3 c) {
@@ -356,6 +384,7 @@ float room(vec3 v, vec3 n) {
 vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   int k = int(vKind + 0.5);
   if (k == 0) return vec3(0.0);
+  if (k == 1 && vPane > 0.5) return vPane > 1.5 ? c * vec3(0.9, 0.6, 0.34) * 0.12 * uFlood : c * vec3(3.4, 1.75, 0.22) * (0.75 + 0.35 * sNoise(vSurf * 0.6 + 30.0)); // lit niches in a dark wall
   if (k == 20) return c * vec3(0.5, 0.32, 0.17) * vWall;
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
@@ -456,23 +485,23 @@ export function createKit(THREE) {
         p.tris(w, hex); p.tris(t, topHex);
       },
       /** Big flat-roofed brick hall: stone plinth down to y0, shallow brick strips, string course and coping. No strips where `bare(x, z)`; `taken` = [x0, x1, z0, z1] boxes that stand on the roof. */
-      hall(ring, y0, top, bare = () => false, taken = []) {
-        p.prism(p.grow(ring, 0.15), y0, 0.7, C.graniteDark, C.graniteDark);
-        p.prism(ring, 0.7, top, C.yellow, C.roofing);
+      hall(ring, y0, top, bare = () => false, taken = [], wall = C.yellow) {
+        p.prism(p.grow(ring, 0.15), y0, 0.7, C.rubbleDark, C.graniteDark);
+        p.prism(ring, 0.7, top, wall, C.roofing);
         ring.forEach((a, i) => {
           const b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(l / 4.6);
           if (n < 2) return;
           const ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, turn = new THREE.Matrix4().makeRotationY(Math.atan2(-uz, ux));
           const put = (t, y, w, h, d, hex) => { const x = a[0] + ux * t, z = a[1] + uz * t; if (!bare(x, z)) p.add(new THREE.BoxGeometry(w, h, d), hex, turn.clone().setPosition(x, y, z)); };
           const bay = l / n, foot = 4, high = top - 3.4, w = bay - 2.1;
-          for (let k = 1; k < n; k++) put(bay * k, (top - 0.9) / 2, 0.9, top - 2.3, 0.7, C.yellow);
+          for (let k = 1; k < n; k++) put(bay * k, (top - 0.9) / 2, 0.9, top - 2.3, 0.7, wall);
           for (let k = 0; k < n; k++) { // blind window in every bay: darker brick in a raised frame, on a stone sill
             const t = bay * (k + 0.5);
             put(t, (foot + high) / 2, w, high - foot, 0.06, NICHE); put(t, foot - 0.1, w + 0.7, 0.2, 0.6, C.granite);
-            for (const s of [-1, 1]) { put(t + s * (w / 2 + 0.11), (foot + high) / 2, 0.22, high - foot, 0.36, C.yellow); }
-            put(t, high + 0.15, w + 0.44, 0.3, 0.4, C.yellow);
+            for (const s of [-1, 1]) { put(t + s * (w / 2 + 0.11), (foot + high) / 2, 0.22, high - foot, 0.36, wall); }
+            put(t, high + 0.15, w + 0.44, 0.3, 0.4, wall);
           }
-          for (let k = 0, m = Math.floor(l / 0.8); k < m; k++) put((l * (k + 0.5)) / m, top - 0.32, 0.36, 0.42, 0.62, C.yellow); // toothed course under the coping
+          for (let k = 0, m = Math.floor(l / 0.8); k < m; k++) put((l * (k + 0.5)) / m, top - 0.32, 0.36, 0.42, 0.62, wall); // toothed course under the coping
         });
         p.prism(p.grow(ring, 0.25), top - 1.6, top - 1.25, C.yellowDark, C.yellowDark);
         p.flatRoof(p.grow(ring, 0.3), top - 0.1, top + 0.45);
