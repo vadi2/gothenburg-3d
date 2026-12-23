@@ -640,7 +640,7 @@ function supports(g, structure, columns, ground, segments, owned) {
   x0 -= M; x1 += M; z0 -= M; z1 += M;
   if (land.length) for (const s of segments) {
     const p = s.p;
-    if (s.t !== 'road' || s.tu || owned.has(s) || Math.hypot(p[0] / 10 - g.cx, -p[1] / 10 - g.cz) > 900) continue;
+    if ((p[0] / 10 - g.cx) ** 2 + (p[1] / 10 + g.cz) ** 2 > 900 * 900 || s.t !== 'road' || s.tu || owned.has(s)) continue;
     let ax = Infinity, bx = -Infinity, az = Infinity, bz = -Infinity;
     for (let i = 0; i < p.length; i += 2) { ax = Math.min(ax, p[i] / 10); bx = Math.max(bx, p[i] / 10); az = Math.min(az, -p[i + 1] / 10); bz = Math.max(bz, -p[i + 1] / 10); }
     if (ax > x1 || az > z1 || bx < x0 || bz < z0) continue;
