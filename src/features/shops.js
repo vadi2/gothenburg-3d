@@ -574,7 +574,9 @@ function facadeSlots(ctx, { b }, runs) {
     let from = 0;
     for (const [b0, b1] of [...taken.sort((p, q) => p[0] - q[0]), [len, len]]) {
       const l = b0 - from - 0.6, cnt = Math.max(1, Math.round(l / SLOT)), pitch = l / cnt, w = Math.min(7, pitch - 0.3);
+      const plain = clad && clad.kind !== 'metal' && cnt > 2 ? Math.floor(hash01('p' + (ax + from)) * 4) : 9; // every fourth stretch stays the house's own wall
       if (w >= 3.7) for (let j = 0; j < cnt; j++) {
+        if (j % 4 === plain || (cnt === 3 && plain === 3 && j === 1)) continue;
         const s = from + 0.3 + pitch * (j + 0.5), x = ax + tx * s, z = az + tz * s;
         out.push({ x, z, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, clad });
       }
@@ -878,8 +880,8 @@ function buildShop(t, panes, s, atlas, clear, inside) {
 
   // Awning below the fascia: sloped cloth (seen from both sides) and a valance.
   if (clad) { // plain cloth, one over the window and sometimes one over the door
-    if (h('a') < (metal ? 0.25 : 0.6) * T.awning && !scheme.canopy && !s.terrace && !s.dry) {
-      const look = Math.floor(h('s') * (PLAIN.length + 1)), rolled = h('ro') < 0.35, over = (a, b) => { const [p, q] = at(a, b); awning(t, atlas, (p + q) / 2, (q - p) / 2, 2.7, look, rolled, shuts); };
+    if (scheme.cloth >= 0 && T.awning && h('a') < 0.55 + 0.45 * T.awning && !scheme.canopy && !s.terrace && !s.dry) { // the same cloth along the house
+      const look = scheme.cloth, rolled = h('ro') < 0.35, over = (a, b) => { const [p, q] = at(a, b); awning(t, atlas, (p + q) / 2, (q - p) / 2, 2.7, look, rolled, shuts); };
       over(0.02, door - 0.18 / s.w);
       if (h('ad') < 0.4) over(door + 0.06 / s.w, 0.98);
     }
