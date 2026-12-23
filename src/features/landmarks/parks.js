@@ -11,8 +11,8 @@ const PANE = paint('#9db9b4', 'pane'), PANE_GREEN = paint('#5d7d61', 'pane'), PA
 
 export default [
   { name: 'Stora Teatern', at: [228.9, 519.1], origin: [228.9, 519.1], heading: 39.8, door: [31.5, 0], build: theatre },
-  { name: 'Stora Saluhallen', at: [64.6, 408.5], origin: [64.6, 408.5], heading: 29.2, door: [0, 20.5], build: marketHall },
-  { name: 'Palmhuset', at: [533.8, 181.6], origin: [533.8, 181.6], heading: 35.5, door: [0, 17], build: palmHouse },
+  { name: 'Stora Saluhallen', at: [64.6, 408.5], origin: [64.6, 408.5], heading: 29.2, door: [0, 20.5], hall: true, build: marketHall },
+  { name: 'Palmhuset', at: [533.8, 181.6], origin: [533.8, 181.6], heading: 35.5, door: [0, 17], hall: true, build: palmHouse },
   { name: 'Göteborgs universitet', at: [277, 968], origin: [277, 968], heading: 220, door: [2.9, 23], build: university },
 ];
 

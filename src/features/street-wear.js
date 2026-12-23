@@ -35,12 +35,25 @@ export function miter(p, i) {
 
 export function createWear(ctx, streets) {
   const { THREE } = ctx;
-  const mat = new THREE.MeshLambertMaterial({
-    map: wearTexture(ctx), vertexColors: true, transparent: true, depthWrite: false,
+  const map = wearTexture(ctx), fine = ctx.quality === 'cinematic';
+  const mat = new THREE.MeshStandardMaterial({
+    map, bumpMap: fine ? map : null, bumpScale: 3, metalness: 0, roughness: 0.9, vertexColors: true, transparent: true, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
   mat.name = 'street wear';
-  const tint = tintMaterial(THREE, mat.map), layer = () => ({ pos: [], col: [], uv: [] });
+  // Rails are bare steel, manhole covers and drains worn iron; of the rest, what is light is also worn smooth.
+  mat.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `
+      float lum = dot(sampledDiffuseColor.rgb, vec3(0.333)), px = vMapUv.x * ${SIZE}.0, py = (1.0 - vMapUv.y) * ${SIZE}.0;
+      float steel = step(${STRIP.rail[0]}.0, px) * step(px, ${STRIP.rail[1]}.0) * smoothstep(0.12, 0.3, lum);
+      float iron = step(${ITEM.manhole[0]}.0, px) * step(py, ${ITEM.manhole[3]}.0) * smoothstep(0.03, 0.12, lum);
+      float roughnessFactor = mix(mix(0.92 - 1.4 * min(lum, 0.3), 0.5, iron), 0.42, steel);`)
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = max(0.8 * steel, 0.7 * iron);')
+      // Only metal shows the sky; looking it up for stone as well made Cinematic frames about 15% slower.
+      .replace('#include <lights_fragment_maps>', 'if (metalnessFactor > 0.01) {\n#include <lights_fragment_maps>\n}');
+  };
+  ctx.sky?.reflect(mat);
+  const tint = tintMaterial(THREE, map), layer = () => ({ pos: [], col: [], uv: [] });
   const newOut = () => ({ solid: layer(), tint: layer() });
 
   /** One flat quad a-b-c-d (each [x, y, z]), uv in px, alpha at a+d and b+c. Turned to face up. */
