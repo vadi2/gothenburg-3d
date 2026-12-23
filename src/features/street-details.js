@@ -49,11 +49,11 @@ export default {
       yield;
       props = yield* createProps(ctx, group, streets, crossings, points);
     }
+    function* parkBikes() { yield* props.parkBikes(); ctx.stats.streetProps = props.counts; }
     // Bikes come after the trees, if there are any: they stand between the trunks.
     const treeless = !(new URLSearchParams(location.search).get('only') ?? 'trees').split(',').includes('trees');
-    let parking = null;
     // Setup runs in slices during the first frames, so it does not delay `ready`.
-    let work = setup();
+    let work = setup(), parking = null;
 
     ctx.onUpdate((dt) => {
       if (work) {
@@ -64,9 +64,14 @@ export default {
           work = null; // the city works without the details
         }
       }
-      if (props && !work && !ctx.stats.streetProps && (ctx.trees || treeless)) {
-        parking ??= props.parkBikes();
-        for (const t0 = performance.now(); performance.now() - t0 < slice(dt);) if (parking.next().done) { ctx.stats.streetProps = props.counts; break; }
+      if (props && !ctx.stats.streetProps && parking !== false && (ctx.trees || treeless)) {
+        try {
+          parking ??= parkBikes();
+          ctx.spare(() => parking.next().done);
+        } catch (err) {
+          console.error('[feature street-details]', err);
+          parking = false;
+        }
       }
       const cam = ctx.camera.position;
       const height = cam.y - ctx.heightAt(cam.x, cam.z);
