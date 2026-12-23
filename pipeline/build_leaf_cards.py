@@ -170,7 +170,7 @@ def main():
         sheet.paste(finish(cell), (i * N, 0))
     for out, k in OUT.items():
         out.parent.mkdir(parents=True, exist_ok=True)
-        sheet.resize((3 * N // k, N // k), Image.BOX).save(out, quality=82 if k == 1 else 70, alpha_quality=100 if k == 1 else 80, method=6, exact=True)
+        sheet.resize((3 * N // k, N // k), Image.BOX).save(out, quality=82 if k == 1 else 50, alpha_quality=100 if k == 1 else 50, method=6, exact=True)
         print(out, out.stat().st_size // 1024, "KB")
 
 
