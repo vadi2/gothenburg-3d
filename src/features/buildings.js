@@ -1438,6 +1438,68 @@ vec3 fAcross(vec2 hit, float seed, float px) {
   return hit.y < 0.0 ? vec3(0.4, 0.39, 0.37) : paint * (1.0 - 0.65 * pane) * (0.6 + 0.03 * min(hit.y, 12.0));
 }
 
+// What a pane mirrors along \`back\`: the sky, or the houses across the street.
+vec3 fMirror(vec3 back, vec3 nrm, vec2 at, float seed, float far, float px1) {
+  #ifdef SKY_IN_GLASS
+    vec3 to = transformDirectionByInverseViewMatrix(back, viewMatrix);
+    to.y = max(to.y, 0.12);
+    vec3 mirrored = textureLod(uSky, to, 0.7 + 2.0 * far).rgb;
+    float grey = dot(mirrored, vec3(0.3, 0.59, 0.11));
+    mirrored = mix(mirrored, vec3(grey), 0.3);      // window glass greys a deep blue sky
+    vec3 wUp = viewMatrix[1].xyz;
+    vec2 hit = at + vec2(dot(back, cross(wUp, nrm)), dot(back, wUp)) * 17.0 / max(dot(back, nrm), 0.06);
+    return mix(fAcross(hit, seed, px1 * 2.0 + 0.1) * grey * 1.7, mirrored, smoothstep(-0.3, 0.3, hit.y - fEaves(hit.x, seed)));
+  #else
+    return vec3(0.1, 0.13, 0.16);
+  #endif
+}
+
+// Half the width and height of a street door.
+vec2 fDoorSize(int style) {
+  return style == 6 ? vec2(1.6, 1.5) : style == 2 ? vec2(0.78, 1.45) : style == 3 ? vec2(0.72, 1.12) : style == 7 ? vec2(0.9, 1.5) : vec2(0.52, 1.15);
+}
+
+// A door seen from the street, q from its middle: panelled wood, or mostly glass on post-war houses.
+vec3 fDoor(vec2 q, vec2 half_, int style, float seed, float px, out float pane) {
+  float kind = fract(seed * 13.7), tint = fract(seed * 5.3), foot = q.y + half_.y;
+  bool pair = style == 2 || style == 7, glazed = style == 3;
+  float above = style == 2 ? 0.55 : style == 1 ? 0.36 : 0.0, top = half_.y * 2.0 - above, w = pair ? half_.x * 0.5 : half_.x;
+  float split = glazed ? 0.22 : 0.0;           // a narrow pane stands beside a glazed door
+  vec2 l = pair ? vec2(abs(q.x) - w, foot) : vec2(q.x, foot);
+  if (glazed) { w -= split; l.x += split; }
+  vec3 wood = tint < 0.3 ? vec3(0.2, 0.095, 0.04) : tint < 0.5 ? vec3(0.05, 0.12, 0.085) : tint < 0.65 ? vec3(0.17, 0.045, 0.03)
+    : tint < 0.8 ? vec3(0.1, 0.15, 0.19) : glazed ? vec3(0.27, 0.15, 0.065) : style == 4 ? vec3(0.5, 0.49, 0.44) : vec3(0.1, 0.05, 0.028);
+  vec3 c = wood;
+  if (px < 0.02) c *= 1.0 + 0.3 * (1.0 - smoothstep(0.006, 0.02, px)) * (fNoise(vec2(q.x * 60.0 + seed * 50.0, q.y * 2.5)) - 0.5);
+  // Up to three fields in each leaf: the topmost is a pane, or all of it on a glazed door.
+  float d;
+  if (glazed) d = min(fBox(l - vec2(0.0, top * 0.5 + 0.06), vec2(w - 0.09, top * 0.5 - 0.17)), fBox(vec2(q.x - half_.x + split, foot - top * 0.5 - 0.06), vec2(split - 0.05, top * 0.5 - 0.17)));
+  else {
+    float low = fBox(l - vec2(0.0, top * 0.17), vec2(w - 0.1, top * 0.1));
+    float midF = fBox(l - vec2(0.0, top * 0.42), vec2(w - 0.1, top * 0.1));
+    float high = fBox(l - vec2(0.0, top * 0.76), vec2(w - 0.1, top * (style == 4 && kind < 0.5 ? 0.1 : 0.19)));
+    bool solid = style == 7 || (style == 4 && kind > 0.8);
+    float field = solid ? min(min(low, midF), high) : min(low, midF);
+    // Sunk fields: shade under the upper edge, light on the lower one.
+    float rim = fCov(abs(field + 0.018) - 0.018, px), up = l.y - top * (l.y < top * 0.295 ? 0.17 : l.y < top * 0.57 ? 0.42 : 0.76);
+    c *= 1.0 + rim * (up > 0.0 ? -0.5 : 0.45);
+    d = solid ? 1.0 : high;
+  }
+  if (above > 0.0) d = min(d, fBox(vec2(q.x, foot - top - above * 0.5), vec2(half_.x - 0.07, above * 0.5 - 0.07)));
+  c *= 1.0 - 0.6 * fCov(abs(d - 0.012) - 0.012, px);
+  pane = fCov(d, px);
+  if (style == 2 || style == 1) pane *= 1.0 - fCov(abs(foot > top ? q.x : 1.0) - 0.018, px);
+  // Joints between the leaves and under the fanlight, a scuffed foot, and the handle.
+  float gap = pair ? abs(q.x) : glazed ? abs(l.x - w) : 1.0;
+  c *= 1.0 - 0.7 * fCov(max(gap - 0.006, foot - top), px) - 0.35 * fCov(abs(foot - top) - 0.01, px) * step(0.01, above);
+  c = mix(c, glazed ? vec3(0.33, 0.32, 0.3) : c * 0.7, fCov(abs(foot - 0.1) - 0.08, px) * 0.8);
+  vec2 grip = vec2(pair ? q.x - 0.075 : l.x + w - 0.1, foot - 1.02);
+  float held = fCov(fBox(grip, vec2(0.02, glazed ? 0.26 : 0.09)), px);
+  c = mix(c, tint < 0.5 ? vec3(0.62, 0.42, 0.14) : vec3(0.5), held);
+  pane *= 1.0 - held;
+  return c;
+}
+
 vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   int look = int(vFac.x + 0.5), style = look & 15, blank = look >> 4; // blank: floors a gateway keeps clear of windows
   float seed = vFac.y / 255.0;
@@ -1614,7 +1676,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float block = mix(fRelief, clamp(fToSun.y, 0.6, 1.6), top);
     fRelief = wall;
     // The threshold cuts through the plinth.
-    float sillCut = doorBay < 0.0 || bays < 0.5 ? 0.0 : fCov(abs(u - (doorBay + 0.5) * bw) - (style == 6 ? 1.6 : 0.6), px.x) * step(0.0, v);
+    float sillCut = doorBay < 0.0 || bays < 0.5 ? 0.0 : fCov(abs(u - (doorBay + 0.5) * bw) - min(fDoorSize(style).x, bw * 0.46), px.x) * step(0.0, v);
     float base_ = fCov(v - 0.42, px.y) * (1.0 - sillCut);
     c = mix(c, stone, base_);
     fRelief = mix(fRelief, block, base_); fSun = mix(fSun, 1.0, base_ * near);
@@ -1651,7 +1713,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float id = fHash(vec2(bi + seed * 71.0, fl * 7.0 + seed * 13.0 + floor(L * 3.0)));
 
     bool door = ground && bi == doorBay;
-    if (door) { half_ = vec2(style == 6 ? 1.6 : 0.6, style == 6 ? 1.5 : 1.15); half_.x = min(half_.x, bw * 0.46); mid = half_.y + 0.1; }
+    if (door) { half_ = min(fDoorSize(style), vec2(bw * 0.46, cellH * 0.45)); mid = half_.y + 0.1; }
 
     // An office has a glazed entrance with a lit foyer behind it, one wide bay or three narrow ones across.
     float reach = seed >= 0.45 && seed < 0.75 ? 0.0 : 1.0;
@@ -1739,12 +1801,18 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       fSun *= 1.0 - 0.6 * (1.0 - bars) * (1.0 - side) * open * near;
       fGlow = foyer * vec3(1.0, 0.86, 0.66) * (0.1 + 0.8 * uNight) * (1.0 - bars) * (1.0 - 0.5 * fres) * open * (1.0 - side);
     } else if (door) {
-      vec3 wood = seed < 0.33 ? vec3(0.13, 0.06, 0.03) : seed < 0.66 ? vec3(0.04, 0.09, 0.07) : vec3(0.2, 0.09, 0.04);
-      if (style == 6) wood = vec3(0.2, 0.22, 0.23);
-      float panel = max(fLine(q.x, half_.x, 0.03, px.x), fLine(q.y, 0.75, 0.04, px.y));
-      inside = wood * (1.0 - 0.45 * panel);
-      float lightD = fBox(q - vec2(0.0, half_.y - 0.25), vec2(half_.x - 0.1, 0.17));
-      inside = mix(inside, vec3(0.08, 0.1, 0.12), fCov(lightD, px1) * (style == 6 ? 0.0 : 1.0));
+      if (style == 6) inside = vec3(0.2, 0.22, 0.23) * (1.0 - 0.45 * max(fLine(q.x, half_.x, 0.03, px.x), fLine(q.y, 0.75, 0.04, px.y)));
+      else {
+        float pane = 0.0;
+        inside = fDoor(q, half_, style, seed, px1, pane);
+        float clear = pane * open * (1.0 - side), mirror = 0.13 + 0.87 * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 5.0), bulbs = 0.0;
+        // Behind the panes a stairwell, lit all evening: pale walls and a lamp in the ceiling.
+        vec3 stair = vec3(0.4);
+        if (near > 0.0 && pane > 0.0) stair = mix(stair, fRoom(q, into, vec4(half_.x + 0.5, -mid, 2.7 - mid, 4.0), (floor(seed * 19.0) + 0.7) / 43.0, false, px1, bulbs), near);
+        inside = mix(inside, stair * 0.16, pane) * (1.0 - mirror * clear);
+        fSun *= 1.0 - 0.6 * clear * near;
+        fGlow = (fMirror(reflect(-viewDir, nrm), nrm, vec2(u, v), seed, far, px1) * mirror + vec3(1.0, 0.72, 0.42) * (stair * 1.1 + bulbs) * uNight * 0.6 * (1.0 - mirror)) * clear;
+      }
     } else {
       // Glass: dark room, curtains in some, sky reflection that grows at grazing angles.
       float fres = pow(1.0 - clamp(abs(dot(viewDir, nrm)), 0.0, 1.0), 3.0);
@@ -1772,18 +1840,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       vec3 lean = normalize(nrm + viewMatrix[1].xyz * tilt * 0.035);
       vec3 back = reflect(-viewDir, lean);
       float mirror = (style == 5 ? 0.3 : 0.13) + (style == 5 ? 0.7 : 0.87) * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 5.0);
-      #ifdef SKY_IN_GLASS
-        vec3 to = transformDirectionByInverseViewMatrix(back, viewMatrix);
-        to.y = max(to.y, 0.12);
-        vec3 mirrored = textureLod(uSky, to, 0.7 + 2.0 * far).rgb;
-        float grey = dot(mirrored, vec3(0.3, 0.59, 0.11));
-        mirrored = mix(mirrored, vec3(grey), 0.3);      // window glass greys a deep blue sky
-        vec3 wUp = viewMatrix[1].xyz;
-        vec2 hit = vec2(u, v) + vec2(dot(back, cross(wUp, nrm)), dot(back, wUp)) * 17.0 / max(dot(back, nrm), 0.06);
-        mirrored = mix(fAcross(hit, seed, px1 * 2.0 + 0.1) * grey * 1.7, mirrored, smoothstep(-0.3, 0.3, hit.y - fEaves(hit.x, seed)));
-      #else
-        vec3 mirrored = vec3(0.1, 0.13, 0.16);
-      #endif
+      vec3 mirrored = fMirror(back, nrm, vec2(u, v), seed, far, px1);
       glass = 1.0 - curtain;
       // Glazing bars, then the shadow of the lintel in the reveal.
       float bars = 0.0;
@@ -1830,6 +1887,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       c *= 1.0 - 0.38 * near * run * step(0.0, below) * (1.0 - smoothstep(0.1, 0.6 + 0.9 * id, below));
     }
     c *= 1.0 - 0.35 * sill * (door ? 0.0 : 1.0);
+    // Under a door lies a stone threshold instead of the frame.
+    if (door && !portal && face.y < -half_.y) frameC = vec3(0.3, 0.29, 0.27);
     c = mix(c, frameC, frame);
     c = mix(c, inside, open);
     opening = max(open, frame);
@@ -1856,6 +1915,19 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (style == 4) {
     // White corner boards.
     c = mix(c, vec3(0.8, 0.78, 0.72), fCov(min(u, L - u) - 0.14, px.x) * step(0.42, v) * (1.0 - smoothstep(0.2, 0.8, px.x)));
+  }
+  // ---- a globe lamp beside the street door, and its light on the wall
+  if (style >= 1 && style <= 4 && doorBay >= 0.0 && bays > 0.5 && blank == 0 && px1 < 0.6 && v < 4.5) {
+    vec2 size = min(fDoorSize(style), vec2(bw * 0.46, g0 * 0.45));
+    float out_ = size.x + (style == 2 ? 0.36 : style == 3 ? 0.27 : 0.33);
+    vec2 at = vec2(u - (doorBay + 0.5) * bw - out_, v - min(2.1, size.y * 2.0 - 0.15));
+    if (out_ + 0.1 < bw * 0.5 || style == 4) {
+      float r = length(at), fade = 1.0 - smoothstep(0.2, 0.6, px1), globe = fCov(r - 0.085, px1) * fade;
+      c = mix(c, vec3(0.05), fCov(fBox(at - vec2(0.0, 0.11), vec2(0.045, 0.035)), px1) * fade);
+      c = mix(c, vec3(0.62, 0.6, 0.55) * (0.75 + 0.25 * smoothstep(-0.08, 0.08, at.y)), globe);
+      float pool = max(0.0, 1.0 - r / 2.4);
+      fGlow = mix(fGlow + c * vec3(1.0, 0.62, 0.3) * uNight * pool * pool * pool * 1.7 * fade, vec3(1.0, 0.72, 0.4) * 1.2, globe * uNight);
+    }
   }
   // ---- rainwater pipe down one corner, in sheet metal, with a bracket every other metre
   if (style >= 1 && style <= 4 && u < 0.8 && L > 9.0 && near > 0.0 && v > 0.15 - below && v < H - 0.1) {
