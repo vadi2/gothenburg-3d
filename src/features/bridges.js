@@ -10,6 +10,7 @@
 //      Footbridges over streets only count when y is given (Infinity for the top): everything else there is on the street.
 //      ctx.groundAt(x, z)     terrain only
 //      ctx.bridges.trackAt(cls, x, z)  a raised tram track or railway on land
+//      ctx.bridges.onGround(s)  the parts of an owned segment that lie on the ground, as lines: roads.js draws those
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { ROAD_WIDTH } from './roads.js';
@@ -110,8 +111,9 @@ export default {
     instances(ctx, group, 'bridge-columns', new THREE.CylinderGeometry(0.5, 0.5, 1, 10).translate(0, 0.5, 0), C.concrete, columns, stone);
     instances(ctx, group, 'quay-bollards', new THREE.CylinderGeometry(0.2, 0.15, 0.5, 8).translate(0, 0.25, 0), '#2b2d30', bollards);
 
+    const deckOf = new Map(decks.map((d) => [d.s, d]));
     ctx.bridges = {
-      owns: (s) => owned.has(s), deckAt, heightOn, trackAt, inWater,
+      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), deckAt, heightOn, trackAt, inWater,
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts })),
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
@@ -119,6 +121,21 @@ export default {
     ctx.stats.bridgeTriangles = (surface.n + structure.n + bars.n) * 2;
   },
 };
+
+/**
+ * The stretches of a deck's line without a deck, as lines (x, z, x, z, ...). One canal makes a whole railway a "bridge",
+ * kilometres of it on land, with no more points there than the map has: too few to follow the hills without draping.
+ */
+function groundRuns({ pts }) {
+  const runs = [];
+  let run = null;
+  for (let i = 0; i < pts.length - 1; i++) {
+    if (pts[i].piece) { run = null; continue; }
+    if (!run) runs.push((run = [pts[i].x, pts[i].z]));
+    run.push(pts[i + 1].x, pts[i + 1].z);
+  }
+  return runs.map((r) => Float64Array.from(r));
+}
 
 /** Lamps stand on the ground, so none may poke up through a viaduct: those move out to the side of it, or go if that is under another one. */
 function lampsOffDecks(lamps, deckAt) {
@@ -483,12 +500,12 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
   const hangs = (a, b) => a.wet || b.wet || Math.min(a.h, b.h) >= 2.5;
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], q = a.piece;
+    if (!q) continue; // on the ground: roads.js
     if (rail) for (const o of [-0.72, 0.72]) surface.strip(a, b, o + 0.06, o - 0.06, 0.13, 'steel');
     else {
       surface.strip(a, b, hw, -hw, 0, colour);
-      if (cars) surface.way(a, b, hw, -hw, q && !q.shared ? hw : -hw);
+      if (cars) surface.way(a, b, hw, -hw, !q.shared ? hw : -hw);
     }
-    if (!q) continue;
     // A steel joint across the street where the ramp ends and the bridge begins, or comes down to the bank.
     if (cars && i && (major || d.land) && hangs(a, pts[i + 1]) !== hangs(pts[i - 1], a)) {
       const l = b.s - a.s || 1, at = (m) => ({ x: a.x + (b.x - a.x) * m / l, z: a.z + (b.z - a.z) * m / l, y: a.y + (b.y - a.y) * m / l, nx: a.nx, nz: a.nz });

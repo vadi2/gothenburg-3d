@@ -15,7 +15,7 @@ import { buildShip } from '../landmarks/ships.js';
 import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
 import { amerikaskjulet, rodaSten, sjomagasinet, sjomanstornet } from '../landmarks/klippan.js';
 
-const WHITE = '#ece8df', RED = '#b32a25';
+const WHITE = '#ece8df', RED = '#a2372f';
 /** Glass colours mirror the sky (g = how strongly), and `lit` is the share of panes with a light on at night. */
 const glass = (hex, g = 1, lit = 0.35) => ({ hex, g, lit });
 const GLASS = glass('#3f5a68'), FOYER = glass('#6b8590', 1, 0.95), HALL = glass('#3f5a68', 1, 0.8), LAMP = glass('#f3efe2', 0.05, 1.2);
@@ -45,7 +45,7 @@ export default {
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: crane },
       { name: 'Stenpiren', e: -560, n: -112, build: terminal },
       { name: 'Eira', ...EIRA, build: eira },
-      { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#7d3a2c') },
+      { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#714036') },
       { name: 'Hamnskjul 207', e: -41.5, n: 537.3, build: (s, ring) => shed(s, ring, 8.1, '#5f6a5e') },
       { name: 'Karlatornet', e: -1635, n: 294, build: karlatornet },
       { name: 'Kuggen', e: -1663, n: -57, build: kuggen },
@@ -567,8 +567,8 @@ function utkiken(s, ring) {
   const low = chamfer(-16, 22, -10.5, 10.5, 4.5), shaft = chamfer(-12, 17, -9.2, 9.2, 4), neck = chamfer(-8, 12.5, -7.6, 7.6, 3);
   let y = lip(low, floors(low, 7, 12, WHITE, RED, 1.9, 0.22));
   // The "lipstick": red shaft stepping in towards the lookout.
-  y = lip(shaft, floors(shaft, y, 5, RED, '#a02520', 2.4, 1.1));
-  y = lip(neck, floors(neck, y, 2, RED, '#a02520', 2.4, 1.2));
+  y = lip(shaft, floors(shaft, y, 5, RED, '#8f322b', 2.4, 1.1));
+  y = lip(neck, floors(neck, y, 2, RED, '#8f322b', 2.4, 1.2));
   // Glazed lookout under a roof slanting up towards the river.
   const look = chamfer(-6.5, 10.5, -6.6, 6.6, 3), slope = (p) => 82.3 + (p[0] + 7.6) * 0.17;
   const tops = (p, d) => (i) => slope(p[i]) + d;
@@ -589,7 +589,7 @@ function utkiken(s, ring) {
   s.box(-17.4, -11, -3.5, 3.5, 7, 71.5, RED, GREY);
   for (let h = 8.5; h < 70; h += F) {
     s.quad([-17.46, 0.6, h], [-17.46, -0.6, h], [-17.46, -0.6, h + 2], [-17.46, 0.6, h + 2], HALL);
-    s.quad([-17.44, 3.5, h - 1.2], [-17.44, -3.5, h - 1.2], [-17.44, -3.5, h - 1.1], [-17.44, 3.5, h - 1.1], '#8d201c');
+    s.quad([-17.44, 3.5, h - 1.2], [-17.44, -3.5, h - 1.2], [-17.44, -3.5, h - 1.1], [-17.44, 3.5, h - 1.1], '#80302a');
   }
 
   s.at(0, 0, 0);
@@ -608,7 +608,7 @@ function utkiken(s, ring) {
 function viking(s) {
   const E = -86.5, N = 616, A = 221.9 * Math.PI / 180; // u points to the bow, +v to the quay
   s.at(E, N, A);
-  const HULL = '#f1eee6', DECK = '#9b7a52', SPAR = '#c79a52', NAVY = '#2d3b4a', RAIL = '#7a5434', GREY = '#8a8f92';
+  const HULL = '#f1eee6', DECK = '#9b7a52', SPAR = '#b5925c', NAVY = '#2d3b4a', RAIL = '#7a5434', GREY = '#8a8f92';
   s.finish([HULL, NAVY, WHITE, GREY], 0.38); s.finish([SPAR, RAIL], 0.45); // paint and varnish
   const BEAM = 6.95, BOW = 49, STERN = -47.5, QUAY = 12.9;
   // Hull form: t runs from -1 (stern) to 1 (bow), y is height above the water. Fine waterline, fuller deck.
@@ -621,7 +621,7 @@ function viking(s) {
   };
   const T = Array.from({ length: 41 }, (_, i) => Math.sin(((i / 20 - 1) * Math.PI) / 2) * 0.6 + (i / 20 - 1) * 0.4);
   const LEVELS = [() => -2, () => 0.6, () => 2, () => 3.4, (t) => sheer(t) - 1.55, (t) => sheer(t) - 1.2, sheer];
-  const PAINT = ['#8c2f28', HULL, HULL, HULL, NAVY, HULL];
+  const PAINT = ['#7d3932', HULL, HULL, HULL, NAVY, HULL];
   for (const d of [-1, 1]) {
     const at = (t, y, out = 0) => { const [u, w] = hull(t, y); return [u, d * (w + out), y]; };
     s.grid(LEVELS.map((f) => T.map((t) => at(t, f(t)))), (r) => PAINT[r], d < 0);
@@ -671,7 +671,7 @@ function viking(s) {
     const y = roofs[u < 0 ? 1 : 3] + 0.35, B = (x, w, h) => [u + x, d * 2.6 + w, y + h];
     const st = [[-3.4, 0.05, 1.05], [-2.2, 0.75, 0.85], [0, 1, 0.75], [2.2, 0.75, 0.85], [3.4, 0.05, 1.05]];
     for (const q of [-1, 1]) s.grid([st.map(([x]) => B(x * 0.8, 0, 0)), st.map(([x, w, h]) => B(x * 0.95, q * w * 0.8, h * 0.45)), st.map(([x, w, h]) => B(x, q * w, h))], () => WHITE, q < 0);
-    for (let i = 0; i < 4; i++) s.quad(B(st[i][0], -st[i][1], st[i][2]), B(st[i + 1][0], -st[i + 1][1], st[i + 1][2]), B(st[i + 1][0], st[i + 1][1], st[i + 1][2]), B(st[i][0], st[i][1], st[i][2]), '#d9772f');
+    for (let i = 0; i < 4; i++) s.quad(B(st[i][0], -st[i][1], st[i][2]), B(st[i + 1][0], -st[i + 1][1], st[i + 1][2]), B(st[i + 1][0], st[i + 1][1], st[i + 1][2]), B(st[i][0], st[i][1], st[i][2]), '#c97a45');
     for (const x of [-2, 2]) s.box(u + x - 0.1, u + x + 0.1, d * 2.6 - 0.6, d * 2.6 + 0.6, y - 0.35, y + 0.15, GREY);
   }
   s.box(-44.4, -43.9, -0.55, 0.55, deckAt(-44), deckAt(-44) + 1.3, RAIL); // wheel box
@@ -765,7 +765,7 @@ function viking(s) {
 function feskekorka(s, ring, ground) {
   const { E, N, A, L, W, EAVE, RIDGE, BAYS } = FISH;
   s.at(E, N, A);
-  const BRICK = '#dcc48f', BAND = '#c4a566', TRIM = '#f0e4c4', DOOR = '#6b4630', IRON = '#2f3437', STONE = '#8f8a80', COPPER = '#5d6a68';
+  const BRICK = '#cdbb95', BAND = '#b19b70', TRIM = '#f0e4c4', DOOR = '#6b4630', IRON = '#2f3437', STONE = '#8f8a80', COPPER = '#5d6a68';
   s.finish([IRON, DOOR], 0.5); s.finish([COPPER], 0.55);
   const world = ([u, v]) => [E + u * Math.cos(A) - v * Math.sin(A), N + u * Math.sin(A) + v * Math.cos(A)];
   // Stone setts between the walls and the streets around, draped over the ground.
@@ -892,7 +892,7 @@ function feskekorka(s, ring, ground) {
  */
 function crane(s, ring, ground) {
   if (!ring) return;
-  const RED = '#e0602c', DEEP = '#b8481f', STEEL = '#5a5f61', PALE = '#cfd2cf';
+  const RED = '#c8623a', DEEP = '#a34f30', STEEL = '#5a5f61', PALE = '#cfd2cf';
   s.finish([RED, DEEP, PALE], 0.68); s.finish([STEEL], 0.45, true);
   const A = 0.1045, E = -3440.45, N = -1091.8, UNDER = 73, TOP = 79.4, END = 54.4;
   s.at(E, N, A);
@@ -1086,7 +1086,7 @@ function eira(s) {
   };
   const T = Array.from({ length: 25 }, (_, i) => Math.sin(((i / 12 - 1) * Math.PI) / 2));
   const LEVELS = [() => -1.4, () => 0.25, (t) => sheer(t) * 0.6, (t) => sheer(t) - 0.35, sheer, (t) => sheer(t) + 0.12];
-  const PAINT = ['#7c2f28', HULL, HULL, WHITE_, WOOD];
+  const PAINT = ['#703832', HULL, HULL, WHITE_, WOOD];
   for (const d of [-1, 1]) s.grid(LEVELS.map((f) => T.map((t) => { const [u, w] = hull(t, f(t)); return [u, d * w, f(t)]; })), (r) => PAINT[r], d < 0);
   for (let i = 0; i < T.length - 1; i++) {
     const [a, wa] = hull(T[i], 9), [b, wb] = hull(T[i + 1], 9), ya = sheer(T[i]) - 0.05, yb = sheer(T[i + 1]) - 0.05;

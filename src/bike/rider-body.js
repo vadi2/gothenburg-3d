@@ -130,11 +130,25 @@ function leg(k, s) {
 
 function shoe(k, s) {
   const b = limbBone(s, 4), x = s * HIP, y = -THIGH - SHIN, on = () => [[b, 1]], add = (m, g, c) => k.add(m, g.translate(x, y, 0), c, on);
-  add('cloth', stack([[0.075, 0.034, 0.038], [-0.02, 0.035, 0.041]], 18, 5, (a) => 0.0012 * Math.sin(a * 16)), '#b9402f'); // ribbed sock
-  add('leather', hull([[-0.068, 0.014, -0.062, -0.012], [-0.06, 0.03, -0.074, 0.018], [-0.03, 0.0365, -0.076, 0.026], [0.01, 0.038, -0.076, 0.014], [0.05, 0.041, -0.076, -0.008], [0.1, 0.046, -0.076, -0.03], [0.145, 0.043, -0.076, -0.041], [0.175, 0.03, -0.074, -0.05], [0.187, 0.01, -0.07, -0.058]], 26, 30), cloth(SHOE, 0.03));
+  // The ribbed sock goes up into the trouser leg and bends at the ankle, so it stays inside both.
+  k.add('cloth', stack([[0.09, 0.029, 0.031, -0.003], [0.055, 0.0285, 0.032, -0.006], [0.025, 0.0275, 0.0345, -0.013], [0, 0.026, 0.034, -0.015]], 24, 8, (a) => 0.0008 * Math.sin(a * 12)).translate(x, y, 0), cloth('#a33c2f', 0.1),
+    (_, py) => { const w = smooth(0.02, 0.06, py - y); return [[b, 1 - w], [b - 1, w]]; });
+  const upper = [[-0.068, 0.014, -0.062, -0.012], [-0.06, 0.03, -0.074, 0.008], [-0.03, 0.0365, -0.076, 0.012], [0.01, 0.038, -0.076, 0.012], [0.05, 0.041, -0.076, -0.008], [0.1, 0.046, -0.076, -0.03], [0.145, 0.043, -0.076, -0.041], [0.175, 0.03, -0.074, -0.05], [0.187, 0.01, -0.07, -0.058]];
+  const worn = (px, py, pz) => { const c = cloth(SHOE, 0.03)(px, py, pz), low = smooth(-0.045, -0.07, py - y); return mix(c, rgb('#a59c8a'), 0.35 * low + 0.25 * bell(pz, 0.118, 0.012)); }; // scuffed low down, creased over the toes
+  add('leather', hull(upper, 28, 34, (a, t) => { const z = -0.068 + t * 0.255; return -0.0012 * (bell(z, 0.112, 0.003) + bell(z, 0.122, 0.003)) * smooth(0.2, 0.6, Math.sin(a)); }), worn);
+  // Ankle: a wall round the heel with a padded edge, open at the top, and a tongue in front.
+  const rim = (a) => 0.026 + 0.006 * smooth(0.3, 1, -Math.cos(a)) - 0.004 * smooth(0.5, 1, Math.cos(a));
+  add('leather', stack([[-0.04, 0.034, 0.045, -0.021], [-0.01, 0.0335, 0.0445, -0.02], [0.012, 0.0315, 0.042, -0.018], [0.026, 0.0305, 0.0405, -0.017]], 28, 6), worn);
+  add('leather', pipe(Array.from({ length: 20 }, (_, i) => { const a = (i / 20) * Math.PI * 2; return [Math.sin(a) * 0.0305, rim(a), -0.017 + Math.cos(a) * 0.0405]; }), 0.0046, 7, 40, true), '#cfc9bb');
+  add('leather', loft([[0.082, -0.018, 0.012], [0.055, -0.006, 0.0165], [0.035, 0.012, 0.018], [0.025, 0.034, 0.0185], [0.0215, 0.047, 0.015]].map(([z, h, w]) => ({ c: new THREE.Vector3(0, h, z), u: new THREE.Vector3(1, 0, 0), v: new THREE.Vector3(0, 0.55, 0.83), ru: w, rv: 0.0036, n: 3 })), 12), worn);
   add('rubber', hull([[-0.074, 0.016, -0.085, -0.066], [-0.062, 0.035, -0.085, -0.06], [0, 0.0405, -0.085, -0.062], [0.1, 0.05, -0.085, -0.062], [0.15, 0.047, -0.084, -0.059], [0.18, 0.032, -0.08, -0.055], [0.195, 0.01, -0.074, -0.058]], 22, 26), SOLE);
-  for (let i = 0; i < 5; i++) { const z = 0.022 + i * 0.017, h = 0.012 - i * 0.0085 - (i > 3 ? 0.001 : 0); for (const d of [1, -1]) add('cloth', pipe([[-0.021, h - 0.007, z], [0, h + 0.001, z + d * 0.004], [0.021, h - 0.007, z + d * 0.008]], 0.0021, 5, 6), '#f4f2ec'); }
-  add('leather', hull([[-0.071, 0.012, -0.03, 0.01], [-0.064, 0.022, -0.035, 0.016], [-0.055, 0.025, -0.032, 0.012]], 14, 5), '#2f5f63');
+  // Seams of the toe cap and of the two flaps that hold the laces.
+  const at = (z, side) => { const [, rx, lo, hi] = rowAt(upper, z, 4), a = side * Math.PI / 2, c = Math.abs(Math.cos(a)) ** (2 / 2.3); return [Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** (2 / 2.3) * (rx + 0.0005), (lo + hi) / 2 + c * ((hi - lo) / 2 + 0.0005), z]; };
+  const seam = (list) => add('leather', pipe(list, 0.0011, 5, 22), '#b3aa98');
+  seam([-0.95, -0.7, -0.4, 0, 0.4, 0.7, 0.95].map((v) => at(0.142 - 0.016 * v * v, v)));
+  for (const d of [1, -1]) seam([[0.004, 0.85], [0.03, 0.52], [0.06, 0.44], [0.09, 0.36], [0.1, 0]].map(([z, v]) => at(z, d * v)));
+  for (let i = 0; i < 5; i++) { const z = 0.022 + i * 0.017, h = 0.014 - i * 0.0085 - (i > 3 ? 0.001 : 0); for (const d of [1, -1]) add('cloth', pipe([[-0.021, h - 0.007, z], [0, h + 0.0015, z + d * 0.004], [0.021, h - 0.007, z + d * 0.008]], 0.0019, 5, 6), '#ece8dc'); }
+  add('leather', hull([[-0.071, 0.012, -0.03, 0.006], [-0.064, 0.022, -0.035, 0.012], [-0.055, 0.025, -0.032, 0.008]], 14, 5), '#2f5f63');
 }
 
 function pack(k) {
@@ -269,15 +283,19 @@ export function tail() {
 
 /** Left hand (s = 1) closed around a grip at `at` that runs front to back. */
 export function hand(k, s, [gx, gy, gz]) {
-  const base = rgb(SKIN), warm = rgb('#c27a5e'), tone = (x, y) => mix(base, warm, 0.35 * smooth(gy + 0.01, gy - 0.03, y));
+  const base = rgb(SKIN), warm = rgb('#c27a5e'), FINGER = [0, 1, 2, 3].map((i) => gz + 0.047 - i * 0.0185);
+  // Redder underneath and on the knuckles, a little darker between the fingers.
+  const tone = (x, y, z) => { const near = Math.min(...FINGER.map((f) => Math.abs(z - f))), out = s * x - gx; return mix(base, warm, Math.min(0.8, 0.35 * smooth(gy + 0.01, gy - 0.03, y) + 0.45 * bell(Math.hypot(out - 0.026, y - gy - 0.02), 0, 0.011) * bell(near, 0, 0.007) + 0.4 * smooth(0.006, 0.0095, near) * smooth(0.012, 0.024, out))); };
+  const tip = (t, from) => (t < from ? 1 : Math.sqrt(Math.max(0.03, 1 - ((t - from) / (1 - from)) ** 2))); // rounded end
   const round = (z, from, to, r, R0, R1) => { // finger curled around the grip, seen along z; angle 0 = outwards
     const p = [];
     for (let i = 0; i <= 7; i++) { const a = from + ((to - from) * i) / 7; p.push([gx * s + s * Math.cos(a) * r, gy + Math.sin(a) * r, z + 0.004 * Math.sin(i)]); }
-    return pipe(p, (t) => (R0 + (R1 - R0) * t) * (t > 0.93 ? 0.75 : 1) * (1 + 0.07 * Math.cos(t * Math.PI * 6)), 9, 20);
+    return pipe(p, (t) => (R0 + (R1 - R0) * t) * tip(t, 0.91) * (1 + 0.07 * Math.cos(t * Math.PI * 6)), 10, 26);
   };
   for (let i = 0; i < 4; i++) k.add('skin', round(gz + 0.047 - i * 0.0185, 1.25, -2.5 + (i === 3 ? 0.35 : 0), 0.0262 - (i === 3 ? 0.001 : 0), 0.0096 - (i === 3 ? 0.0012 : 0), 0.0078), tone);
-  k.add('skin', pillow(0.0205, 0.0145, 0.043, [0, 0, 0], 2.6, 20).rotateZ(-s * 0.5).translate(s * (gx + 0.012), gy + 0.0285, gz + 0.014), tone);
-  k.add('skin', pipe([[s * (gx + 0.006), gy + 0.033, gz - 0.012], [s * (gx - 0.018), gy + 0.024, gz + 0.012], [s * (gx - 0.028), gy + 0.004, gz + 0.034], [s * (gx - 0.024), gy - 0.012, gz + 0.045]], (t) => 0.0125 - 0.0045 * t, 9, 16), tone);
+  k.add('skin', pillow(0.0205, 0.0145, 0.043, [0, 0, 0], 2.6, 28, (x, y, z) => 0.075 * Math.cos((z - 0.77) * 14.6) * Math.max(0, y) * smooth(-0.6, 0.6, s * x)).rotateZ(-s * 0.5).translate(s * (gx + 0.012), gy + 0.0285, gz + 0.014), tone);
+  k.add('skin', pipe([[s * (gx + 0.006), gy + 0.033, gz - 0.012], [s * (gx - 0.018), gy + 0.024, gz + 0.012], [s * (gx - 0.028), gy + 0.004, gz + 0.034], [s * (gx - 0.024), gy - 0.012, gz + 0.045]], (t) => (0.0125 - 0.0045 * t) * (1 + 0.08 * bell(t, 0.5, 0.1)) * tip(t, 0.88), 11, 26), tone);
+  k.add('skin', pillow(0.0024, 0.0072, 0.0052, [0, 0, 0], 3, 12).rotateX(0.75).translate(s * (gx - 0.0325), gy - 0.0075, gz + 0.0425), '#e3b7a0'); // thumb nail
   k.add('skin', pipe([[s * (gx + 0.012), gy + 0.03, gz + 0.004], WRIST(s, [gx, gy, gz]), WRIST(s, [gx + 0.007, gy + 0.008, gz - 0.045])], (t) => 0.02 + 0.005 * t, 14, 12), tone); // in line with the forearm, so that it stays inside the cuff
 }
 /** Where the forearm ends, relative to the grip. */
