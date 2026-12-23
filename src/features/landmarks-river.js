@@ -719,15 +719,21 @@ function utkiken(s, ring, _, [office]) {
 
 /** The office at the foot of the tower: bands of beige concrete and ribbon windows, a glazed hall and a red top on its west end. */
 function lowOffice(s, sides, ring, height, { STONE, FRAME, GREY }) {
-  const FLOORS = 6, F = height / FLOORS;
+  const FLOORS = 6, F = height / FLOORS, HALLWAY = glass(FOYER.hex, 1, 1); // lit in every pane
   // The hall: the long recessed wall on the town side.
   const hall = (i) => { const a = ring[i], b = ring[(i + 1) % ring.length]; return a[1] < 592 && b[0] - a[0] > 20 && a[0] < -25; };
   sides(ring, (strip, l, i) => {
     const n = Math.max(1, Math.round(l / 1.6)), w = l / n;
     if (hall(i)) {
+      // Two pairs of doors in the middle, in a heavy frame with steel handles.
+      for (const x of [-2, 0, 2]) strip(l / 2 + x - 0.12, l / 2 + x + 0.12, 0, 2.5, 0.2, FRAME);
+      for (const x of [-1, 1]) for (const h of [-0.12, 0.12]) strip(l / 2 + x + h - 0.02, l / 2 + x + h + 0.02, 0.8, 1.5, 0.22, GREY);
+      for (const x of [-1, 1]) strip(l / 2 + x - 0.04, l / 2 + x + 0.04, 0, 2.5, 0.19, FRAME);
+      strip(l / 2 - 2.12, l / 2 + 2.12, 2.4, 2.75, 0.2, RED);
+      strip(l / 2 - 2, l / 2 + 2, 0, 0.12, 0.19, FRAME);
       for (let j = 0; j <= n; j++) strip(j * w - 0.05, j * w + 0.05, 0.3, height, 0.12, FRAME);
       for (let y = 0.3; y < height; y += F / 2) strip(0, l, y, y + 0.1, 0.12, FRAME);
-      for (let f = 0; f < FLOORS; f++) for (let j = 0; j < n; j++) strip(j * w, (j + 1) * w, f * F, (f + 1) * F, 0, FOYER);
+      for (let f = 0; f < FLOORS; f++) for (let j = 0; j < n; j++) strip(j * w, (j + 1) * w, f * F, (f + 1) * F, 0, HALLWAY);
     } else for (let f = 0; f < FLOORS; f++) {
       const sill = f * F + (f ? 1.45 : 0.55), head = (f + 1) * F - 0.25;
       if (l > 1) for (let j = 0; j <= n; j++) strip(Math.max(0, j * w - 0.05), Math.min(l, j * w + 0.05), sill, head, 0.05, FRAME);
