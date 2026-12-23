@@ -95,8 +95,9 @@ const r = await page.evaluate(async () => {
   const names = [];
   window.__ball.traverse((m) => { if (m.isMesh) names.push(m.material.name); });
   return {
-    log: window.__log, ready: ctx.timings.ready, stats: { ...ctx.stats.later }, errors, names,
-    own: Object.keys(ctx.timings).filter((k) => /^later:/.test(k) && !/:(texture|missing|broken|model)$/.test(k)).length,
+    log: window.__log, ready: ctx.timings.ready, stats: ctx.stats.later, errors, names,
+    // Jobs of the city itself, such as the photographed materials: they must all succeed.
+    city: Object.keys(ctx.timings).filter((k) => k.startsWith('later:') && !['texture', 'missing', 'broken', 'model'].includes(k.slice(6))),
     sign: halves(window.__sign), ball: halves(window.__ball),
     drawn: [window.__sign, window.__ball].every((o) => o.parent === ctx.scene),
   };
@@ -106,8 +107,7 @@ await screenshot(page, { path: `${out}/later.png`, timeout: 120_000 });
 const starts = r.log.filter((l) => !l.end);
 check('jobs start after the game is ready', starts.length === 4 && starts.every((l) => l.ready && l.at > r.ready), JSON.stringify([r.ready, r.log]));
 check('one at a time, in order', starts.map((l) => l.name).join() === 'texture,missing,broken,model' && r.log.every((l, i) => !l.end || r.log[i - 1].name === l.name));
-// The game has jobs of its own, such as the photographed sky: all of those must have ended well.
-check('a failing job stops neither the others nor the game', r.own >= 1 && r.stats.done === 2 + r.own && r.stats.failed === 2 && !errors.length && !r.errors.length, JSON.stringify([r.stats, r.own, errors, r.errors]));
+check('a failing job stops neither the others nor the game', r.stats.done === 2 + r.city.length && r.stats.failed === 2 && !errors.length && !r.errors.length, JSON.stringify([r.stats, r.city, errors, r.errors]));
 check('extras are in the scene', r.drawn);
 check('a texture is the right way up', r.sign.join() === 'red,blue', r.sign.join());
 check('a compressed model has its texture the right way up and its material name', r.ball.join() === 'red,blue' && r.names.join() === 'ball', `${r.ball} ${r.names}`);

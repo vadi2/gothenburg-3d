@@ -1,0 +1,41 @@
+name: Main builds
+
+# Two PRs can each be green and still not build together. CI on main notices too, but its runs wait for each other. This
+# one only builds, so a broken main shows within a minute or two. Not a required check.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: main-builds # the newest merge wins: it contains the ones before it
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Main builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: List the merges since main last built
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          good=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/main-builds.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
+          [ -n "$good" ] || exit 0
+          {
+            echo "## main does not build since one of these"
+            gh api "repos/$GITHUB_REPOSITORY/compare/$good...$GITHUB_SHA" --jq '.commits | reverse | .[] | "- \(.sha[0:7]) \(.commit.message | split("\n")[0])"'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
