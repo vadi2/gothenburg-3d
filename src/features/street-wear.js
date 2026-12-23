@@ -4,9 +4,10 @@
 // Two see-through meshes per tile, drawn after the ground in the order things were added and without writing depth, so
 // layers that overlap never flicker through each other. `solid` has things with a colour of their own. `tint` only makes
 // what is below it darker or lighter: it needs no light or shadow of its own, which makes it cheap although it is big.
-import { hash01 } from '../core/geo.js';
+import { hash01, pointInRing } from '../core/geo.js';
 import { ROAD_Y } from './roads.js';
-import { MAJOR, CARS } from './street-index.js';
+import { MAJOR, CARS, M_RAIL } from './street-index.js';
+import { DISTRICTS } from '../ui/map/districts.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 export const LIFT = 0.055;          // clears the 5 cm by which terrain-drape.js lets streets miss the ground
@@ -14,14 +15,15 @@ const RAIL_Y = 0.195;        // with LIFT just above the rails, which terrain-dr
 const SIZE = 1024, M = 4;    // the texture is SIZE px square and its strips repeat every M metres along the street
 
 // Where things are in the texture, px: [left, right] for strips, [left, top, right, bottom] for single items.
-const STRIP = { setts: [8, 312], lane: [326, 454], gutter: [470, 550], seam: [566, 598], rail: [612, 676], paint: [692, 724] };
+const STRIP = { setts: [8, 232], dust: [246, 312], lane: [326, 454], gutter: [470, 550], seam: [566, 598], rail: [612, 676], paint: [692, 724] };
 const ITEM = {
   manhole: [744, 8, 872, 136], drain: [888, 8, 1016, 104], patch: [744, 152, 1016, 424], leaves: [744, 440, 1016, 712],
   stain: [744, 728, 872, 856], crack: [888, 728, 1016, 1016], valve: [744, 872, 808, 936],
 };
 // Told apart by their left edge.
-const TINT = new Set([STRIP.lane, STRIP.gutter, STRIP.seam, ITEM.stain, ITEM.crack].map((r) => r[0]));
+const TINT = new Set([STRIP.dust, STRIP.lane, STRIP.gutter, STRIP.seam, ITEM.stain, ITEM.crack].map((r) => r[0]));
 const WHITE = [1, 1, 1], GRANITE = [1.35, 1.33, 1.3];
+const OLD_TOWN = DISTRICTS.find(([name]) => name === 'Inom Vallgraven')[1];
 
 /** Offsets of a street's edge from its centreline at point i, as buildRibbons mitres them (for a half width of 1). */
 export function miter(p, i) {
@@ -129,22 +131,32 @@ export function createWear(ctx, streets) {
   const at = (p, t, d) => [p.ax + p.ux * t - p.uz * d, p.az + p.uz * t + p.ux * d];
   const clear = (p, t, d) => t > 0 && t < p.len && !streets.unpainted(p, ...at(p, t, d));
 
-  /** Tram tracks in a street lie in setts, and every rail has a groove beside it. */
-  function track(p, out) {
-    const step = 4, n = Math.max(1, Math.round(p.len / step));
-    let start = -1;
-    const flush = (end) => { if (start >= 0) runs.push([start, end]); start = -1; };
-    const runs = [];
+  /**
+   * Tram tracks in a street lie in its asphalt, browner than the rest, as on Avenyn and Stigberget (docs/reference/trams-and-tracks.md).
+   * Inside the moat, and where the street itself is laid with setts, they lie in setts. Every rail has a groove beside it.
+   */
+  function track(p, out, crossings) {
+    const n = Math.max(1, Math.round(p.len / 4)), runs = [], beds = [];
     for (let k = 0; k < n; k++) {
       const s = (k / n) * p.len, e = ((k + 1) / n) * p.len;
-      const paved = [s + 0.05, e - 0.05].every((t) => [-1.1, 1.1].every((d) => streets.covering(...at(p, t, d), CARS)));
-      if (paved && start < 0) start = s;
-      if (!paved) flush(s);
+      const under = [s + 0.05, e - 0.05].map((t) => [-1.1, 1.1].map((d) => streets.covering(...at(p, t, d), CARS))).flat();
+      if (!under.every(Boolean)) continue;
+      const setts = !!under[0].setts || pointInRing(...at(p, (s + e) / 2, 0), OLD_TOWN);
+      if (runs.at(-1)?.[1] === s) runs.at(-1)[1] = e; else runs.push([s, e]);
+      if (beds.at(-1)?.[1] === s && beds.at(-1)[2] === setts) beds.at(-1)[1] = e; else beds.push([s, e, setts]);
+      if (!setts) between(p, s, e, out, crossings);
     }
-    flush(p.len);
-    for (const [s, e] of runs) {
-      strip(out, p, s, e, -1.19, 0, 'setts', { col: GRANITE });
-      strip(out, p, s, e, 0, 1.19, 'setts', { col: GRANITE, from: p.from + 1.75 });
+    for (const [s, e, setts] of beds) {
+      if (setts) {
+        strip(out, p, s, e, -1.19, 0, 'setts', { col: GRANITE });
+        strip(out, p, s, e, 0, 1.19, 'setts', { col: GRANITE, from: p.from + 1.75 });
+        continue;
+      }
+      strip(out, p, s, e, -1.25, 1.25, 'dust');
+      // The asphalt cracks along the rails.
+      for (const side of [-1, 1]) for (let t = s, k = 0; e - t > 1; t += 5, k++) {
+        if (hash01(`t${p.id}:${p.i}:${side}:${s | 0}:${k}`) < 0.4) strip(out, p, t, Math.min(e, t + 5), side * 0.98 - 0.11, side * 0.98 + 0.11, 'seam');
+      }
     }
     // The rails are steel everywhere. On a bed of their own (track-beds.js) they lie clear of the plain ribbon that roads.js
     // draws, which bends with the ground a little differently.
@@ -154,6 +166,32 @@ export function createWear(ctx, streets) {
       for (const [s, e] of runs) { rails(from, s, RAIL_Y + 0.05); rails(s, e, RAIL_Y); from = e; }
       rails(from, p.len, RAIL_Y + 0.05);
     };
+  }
+
+  /** The double white line between two tracks that run side by side in a street, from s to e metres along p. */
+  function between(p, s, e, out, crossings) {
+    const ends = [s, e].map((t) => {
+      for (const o of streets.around(...at(p, t, 0))) {
+        if (!(M_RAIL & (1 << o.kind)) || o.id <= p.id || Math.abs(o.ux * p.ux + o.uz * p.uz) < 0.99) continue; // of a pair, one draws the line
+        const [x, z] = at(p, t, 0), f = (o.ax - x) * p.ux + (o.az - z) * p.uz, g = (o.bx - x) * p.ux + (o.bz - z) * p.uz;
+        if (Math.min(f, g) > 0.01 || Math.max(f, g) < -0.01) continue; // not beside this spot
+        const d = (z - o.az) * o.ux - (x - o.ax) * o.uz, off = -d * Math.sign(o.ux * p.ux + o.uz * p.uz);
+        if (Math.abs(off) > 2.7 && Math.abs(off) < 4.6) return off / 2;
+      }
+      return null;
+    });
+    if (ends[0] === null || ends[1] === null || Math.abs(ends[0] - ends[1]) > 0.3) return;
+    for (const [t, d] of [[s, ends[0]], [(s + e) / 2, (ends[0] + ends[1]) / 2], [e, ends[1]]]) {
+      const [x, z] = at(p, t, d);
+      if (crossings.near(x, z, 6) || ctx.platformAt?.(x, z) || !streets.covering(x, z, CARS)) return;
+      for (const o of streets.around(x, z)) { // not at junctions, nor where a track branches off
+        if (Math.abs(o.ux * p.ux + o.uz * p.uz) > 0.97) continue;
+        const l = Math.max(0, Math.min(o.len, (x - o.ax) * o.ux + (z - o.az) * o.uz));
+        if (Math.hypot(o.ax + o.ux * l - x, o.az + o.uz * l - z) < o.hw + 0.5) return;
+      }
+    }
+    const pt = (t, d) => { const [x, z] = at(p, t, d); return [x, ctx.heightAt(x, z) + ROAD_Y + LIFT, z]; };
+    for (const o of [-0.12, 0.12]) paint(out, pt(s, ends[0] + o - 0.05), pt(e, ends[1] + o - 0.05), pt(e, ends[1] + o + 0.05), pt(s, ends[0] + o + 0.05), e - s, hash01(p.id + s));
   }
 
   /** Wheel tracks, seams, patches, manholes on one piece of street. */
@@ -310,6 +348,12 @@ function wearTexture({ THREE, quality }) {
       }
       dots(x0, 0, w, SIZE, 2600, 2.5, () => (R() < 0.5 ? 'rgba(20,18,16,.35)' : 'rgba(190,184,172,.22)'));
     });
+  }
+  // Dust between and beside the rails (72 cm from the middle), brown from rust. 2.5 m wide in all.
+  {
+    const [x0, x1] = STRIP.dust, w = x1 - x0, band = g.createLinearGradient(x0, 0, x1, 0);
+    for (const [t, c, a] of [[0, '130,125,121', 0], [0.12, '124,117,111', 0.75], [0.21, '110,99,90', 1], [0.32, '126,119,114', 0.9], [0.5, '132,126,122', 0.9], [0.68, '126,119,114', 0.9], [0.79, '110,99,90', 1], [0.88, '124,117,111', 0.75], [1, '130,125,121', 0]]) band.addColorStop(t, `rgba(${c},${a})`);
+    g.fillStyle = band; g.fillRect(x0, 0, w, SIZE);
   }
   // Lane: two wheel tracks and the dark, oily middle between them.
   {
