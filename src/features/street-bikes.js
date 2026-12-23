@@ -33,6 +33,7 @@ export function* placeHoops(ctx, streets, mapped) {
   /** Hoop i of the row through r; the five in the middle are on the map. */
   const add = (r, i) => {
     const sin = Math.sin(r.rot), cos = Math.cos(r.rot), x = r.x + cos * i * STEP, z = r.z - sin * i * STEP;
+    if ([-0.5, 0, 0.5].some((v) => ctx.blockedAt(x + sin * v, z + cos * v))) return; // the rack ends at a wall
     if (!clear(x, z, sin, cos) || (Math.abs(i) > 2 && !hoopFits(ctx, streets, x, z, r.rot))) return;
     const h = { x, z, rot: r.rot, id: `${r.id}:${i}`, fill: r.fill };
     hoops.push(h); own.insert(h, x, z, x, z);
