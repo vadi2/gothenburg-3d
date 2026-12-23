@@ -259,6 +259,18 @@ How to read the notes
 - **Saw, mast:** black flag mast in a tall green bronze foot `#4f817b` with gilded sea creatures.
 - **Guess:** doors 3 m high, columns 4.5-5 m, setts 9-11 cm.
 
+### G6. City hall and statue at blue hour
+- https://commons.wikimedia.org/wiki/File:Gustaf_Adolfs_Torg_in_Gothenburg.jpg - Crannofonix, CC BY-SA 4.0, 17 November 2022, clear sky after sunset, phone camera with strong colours
+- **Saw, sky:** `#05336a` at the top, `#075592` halfway, `#16aeea` just above the roofs: the bright part is low down. Roofs and the brown-black tower `#22140d` are cut out against it.
+- **Saw, ground:** red-brown setts, everything warm: `#6a4629` where a lamp shines across them, `#452f18` near the camera. Each stone shows a lit side towards the lamp and a dark joint; there are no
+  mirror images. Shadows of bollards and bins run away from the nearest lamp, long and soft.
+- **Saw, lamps:** low lantern posts with yellow-white light and a glow about as wide as a door around each. They light the ground and the lower half of the walls, one bright spot per lamp.
+- **Saw, city hall:** wall `#907435`, extension `#916a30`: yellow-brown, evenly lit from the square, darker towards the granite plinth `#5d3b16`. The entrance behind the columns is lit greenish yellow. About one
+  window in five is lit, the others are dark brown.
+- **Saw, other light:** cold white from a food van, small lamps close to the ground in a row near the statue, a brown brick block `#43331d` with its ground-floor windows lit.
+- **Saw, ground details:** round iron cover among the setts, rows of larger stones as lines across the square, granite bollards, a dark cube-shaped bin.
+- **Use:** blue sky against orange ground is what makes this hour. Lamps should reach only 10-15 m (guess), so the middle of the square stays darker than its edges.
+
 # Batch 2: outside the centre
 
 Six of these photos (R3, R4, F1-F4) are public Facebook posts with all rights reserved: look, but take nothing from them except facts.
