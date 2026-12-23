@@ -50,7 +50,8 @@ const FRAGMENT = /* glsl */`
     float u = vAt.x, v = vAt.y, relief = 0.0, drawn = 1.0 - photoOn;
     vec2 px = max(fwidth(vAt), 1e-4);
     vec2 cell = vec2(u, v) + (side ? vec2(has(64.0) ? 370.0 : 0.0, 0.0) : vec2(0.0, 40.0)); // every side its own stains
-    float blur = noise(cell * 0.9 + seed * 50.0), grain = drawn > 0.0 ? noise(cell * 7.0) : 0.5, spots = noise(cell * vec2(2.3, 0.7) + 9.0);
+    float blur = noise(cell * 0.9 + seed * 50.0), grain = drawn > 0.0 ? noise(cell * 7.0) : 0.5;
+    float spots = side && v < 0.85 ? noise(cell * vec2(2.3, 0.7) + 9.0) : 0.0; // only the splashes near the ground need it
     float count = max(1.0, floor(run.x / 7.0 + 0.5)), gap = run.x / count;
     vec3 c;
     if (modern) {
@@ -84,9 +85,11 @@ const FRAGMENT = /* glsl */`
       photoOf = 0;
       // Rubbed plaster with a few repairs in a fresher tone, and damp that has run down from the ceiling.
       c *= 0.86 + 0.2 * blur + 0.08 * mix(0.5, grain, drawn);
-      float mended = noise(cell * vec2(0.55, 0.75) + seed * 90.0) + 0.05 * grain;
-      c *= 1.0 + 0.09 * smoothstep(0.70, 0.72 + px.x, mended);
-      if (side) {
+      if (!side || v > 1.2) {
+        float mended = noise(cell * vec2(0.55, 0.75) + seed * 90.0) + 0.05 * grain;
+        c *= 1.0 + 0.09 * smoothstep(0.70, 0.72 + px.x, mended);
+      }
+      if (side && v > 0.35 * run.y) { // no damp lower down
         float run1 = noise(vec2(cell.x * 3.1, seed * 40.0)) * noise(vec2(cell.x * 0.7, seed * 70.0));
         c *= 1.0 - 0.42 * smoothstep(0.30, 0.65, run1) * smoothstep(0.35 + 0.9 * run1, 1.0, v / run.y);
       }
@@ -158,7 +161,7 @@ export function interiorMaterial(THREE, night, fine, photo) {
           vec4 look = surface(run, side, has(32.0), seed);
           diffuseColor.rgb = look.rgb; relief = look.a;
           day = daylight(run);
-          if (photoOn > 0.0 && photoOf >= 0) {
+          if (photoOn > 0.0 && photoOf >= 0${fine ? '' : ' && side'}) { // the ceiling is too dark to be worth it in Standard
             photo = ${fine ? 'photoPick' : 'photoFixed'}(photoOf, vAt + (side && has(64.0) ? vec2(37.3, 0.0) : vec2(0.0)), photoX, photoY);
             diffuseColor.rgb *= mix(vec3(1.0), photo.tint, photoOn);
             photo.tilt *= photoOn;
