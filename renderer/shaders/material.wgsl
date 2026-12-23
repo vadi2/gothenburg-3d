@@ -80,9 +80,27 @@ fn room(p: vec2f, into: vec3f, half_: vec2f, seed: u32, lit: f32, day: vec3f) ->
 }
 
 // ---- shops: the drawings of the game, hung up in a room 3.2 m deep
+// Below the 7 rows of drawings may lie 4 rows of photographs: half panoramas, 180 degrees wide, from 72 degrees down to 45 up (src/features/shops/rooms.js).
+fn drawnShare() -> f32 { let n = vec2f(textureDimensions(rooms)); return select(1.0, 0.875 * n.x / n.y, n.y > n.x); }
+const PHOTO_OF = array<i32, 28>(-1, 0, 2, 6, -1, -1, -1, -1, -1, -1, 7, -1, -1, 8, 9, 11, 3, 4, 1, -1, 5, -1, 12, 10, -1, -1, -1, -1);
+const SPACE_OF = array<vec4f, 13>(vec4f(3.2, 2.7, 1.5, 1.6), vec4f(3.4, 3.6, 1.5, 1.6), vec4f(5.0, 5.0, 1.5, 2.6), vec4f(4.5, 4.5, 1.5, 1.9), vec4f(4.5, 3.4, 1.5, 2.4), vec4f(4.5, 2.6, 1.5, 2.4),
+  vec4f(4.5, 4.2, 1.5, 1.9), vec4f(4.0, 3.6, 1.5, 1.7), vec4f(5.0, 5.0, 1.5, 1.9), vec4f(3.2, 3.0, 1.5, 1.4), vec4f(2.6, 2.3, 1.5, 1.3), vec4f(4.0, 4.5, 1.5, 1.5), vec4f(5.0, 5.0, 1.5, 1.9)); // half the width, depth, height of the lens, from there to the ceiling
+fn shopPhoto(k: i32, o: vec3f, d: vec3f, w: f32, cone: f32, night: f32) -> vec3f {
+  let s = SPACE_OF[k]; let p = vec3f((o.x - 0.5 * w) * 0.45, max((o.y - 0.44 - s.z) * 0.45, 0.02 - s.z), 0.0); // the walls are a plain box: from far beside the lens the furniture would smear, so go only part of the way
+  let t = (vec3f(select(-s.x, s.x, d.x > 0.0), select(-s.z, s.w, d.y > 0.0), s.y) - p) / d; let h = p + d * min(t.x, min(t.y, t.z));
+  let at = clamp(vec2f(0.5 + atan2(h.x, max(h.z, 1e-3)) / PI, 1.0 - (atan2(h.y, length(h.xz)) + 1.25664) / 2.04204), vec2f(0.008, 0.012), vec2f(0.992, 0.988));
+  let size = vec2f(textureDimensions(rooms)); let share = drawnShare(); let cell = size.x / 4.0;
+  let lod = clamp(log2(max(cone / max(length(h), 0.5) * cell / PI, 1e-4)), 0.0, 4.0);
+  let c = textureSampleLevel(rooms, smooth_, vec2f((f32(k % 4) + at.x) / 4.0, share + (1.0 - share) * (f32(k / 4) + at.y) / 4.0), lod).rgb;
+  if (k == 9) { // the office has windows of its own, photographed by day; its screens stay on
+    let lo = vec4f(0.275, 0.222, 0.672, 0.212); let hi = vec4f(0.536, 0.53, 1.1, 0.462); let e = vec4f(0.006);
+    let q = smoothstep(lo - e, lo + e, at.xyxy) * (1.0 - smoothstep(hi - e, hi + e, at.xyxy)); let screen = select(1.0, 0.0, at.x < 0.713 && at.x > 0.625 && at.y > 0.355);
+    return mix(c, c * vec3f(0.02, 0.03, 0.05), night * screen * max(q.x * q.y, q.z * q.w)) * (0.8 + 0.6 * luma(c)); }
+  return c * (0.8 + 2.5 * pow(luma(c), 3.0)); // a photo cannot show how bright its lamps are
+}
 fn shopLayer(cell: vec2f, at: vec2f, w: f32, layer: f32, lod: f32) -> vec4f { // drawn from 0.4375 to 2.5375 m up
   let q = vec2f(clamp(at.x / w, 0.004, 0.996), clamp((at.y - 0.4375) / 2.1, 0.012, 0.988) * 0.5 + layer);
-  let uv = (cell + q) / vec2f(4.0, 7.0); return textureSampleLevel(rooms, smooth_, vec2f(uv.x, 1.0 - uv.y), lod);
+  let uv = (cell + q) / vec2f(4.0, 7.0); return textureSampleLevel(rooms, smooth_, vec2f(uv.x, (1.0 - uv.y) * drawnShare()), lod);
 }
 fn shopRoom(uv: vec2f, ray: vec3f, w: f32, cone: f32, light: vec3f, day: vec3f) -> vec3f {
   let deep = 3.2; let floor_ = 0.44; let top = 2.8; let show = 0.55;
@@ -92,6 +110,8 @@ fn shopRoom(uv: vec2f, ray: vec3f, w: f32, cone: f32, light: vec3f, day: vec3f) 
   let tz = deep / d.z; let tx = (select(0.0, w, d.x > 0.0) - o.x) / d.x; var ty = (select(floor_, top, d.y > 0.0) - o.y) / d.y;
   if (ty < 0.0) { ty = 1e4; }
   let t = min(tz, min(tx, ty)); let h = o + d * t; let lod = max(0.0, log2(max(cone, 1e-5) * px));
+  let photo = PHOTO_OF[i32(cell.x + 0.5) + 4 * (6 - i32(cell.y + 0.5))];
+  if (photo >= 0 && drawnShare() < 1.0) { return shopPhoto(photo, o, d, w, cone, 1.0 - smoothstep(1.0, 5.0, luma(day) / max(luma(light), 1e-4))) * (mix(light, vec3f(luma(light)), 0.75) + day * 0.05); }
   var c: vec3f;
   if (t == tz) { c = shopLayer(cell, h.xy, w, 0.5, lod).rgb; }
   else if (t == tx) { c = shopLayer(cell, vec2f(0.05 * w + h.z * 0.6, h.y), w, 0.5, lod).rgb * 0.8; }
@@ -178,7 +198,10 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
   if (s.kind == M_OPAQUE) {
     // Grime: large soft stains, so that nothing is one even colour.
     let g = fbm(vec2f(dot(s.p.xz, vec2f(0.8, 0.6)), s.p.y * 0.6 + dot(s.p.xz, vec2f(-0.6, 0.8))) * 0.7, 5u);
-    s.albedo *= 0.78 + 0.44 * g;
+    if (abs(s.ng.y) < 0.3 && (m.flags & F_UV) == 0u) { // a wall: the rain has washed dust down it in faint runs
+      let along = dot(s.p.xz, normalize(vec2f(-s.ng.z, s.ng.x) + vec2f(1e-5))); let run = 0.6 * noise(vec2f(along * 2.3, s.p.y * 0.16), 11u) + 0.4 * noise(vec2f(along * 7.1, s.p.y * 0.4), 12u);
+      s.albedo *= (0.9 + 0.2 * g) * mix(1.0, 0.72, smoothstep(0.52, 0.85, run)) * vec3f(1.0, 0.995, 0.98);
+    } else { s.albedo *= 0.78 + 0.44 * g; }
     // Old chewing gum, trodden flat: every pavement of a city has it.
     if (flat_ && (m.flags & F_GROUND) != 0u && baseCone < 0.03) {
       let q = s.p.xz * 3.1; let c = floor(q); let k = hash2(u32(i32(c.x) + 40000), u32(i32(c.y) + 40000));
@@ -197,12 +220,18 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
   if (G.wet > 0.0 && (m.flags & F_WET) != 0u && s.ng.y > 0.2) {
     let level = smoothstep(0.2, 0.9, s.ng.y) * G.wet;
     let big = fbm(s.p.xz * 0.27, 41u) * 0.62 + 0.26 * fbm(s.p.xz * 1.1, 43u) + 0.12 * fbm(s.p.xz * 4.3, 47u);
-    let low = big + (0.5 - s.open) * 0.10;
+    var grain = 0.0; // stones that stand up out of the film of water; each size only as long as a pixel is smaller
+    if (flat_ && baseCone < 0.08) {
+      grain = (noise(mat2x2f(21.0, 13.0, -13.0, 21.0) * s.p.xz, 51u) - 0.5) * 0.36 * smoothstep(0.08, 0.03, baseCone);
+      if (baseCone < 0.035) { grain += (noise(mat2x2f(29.0, -51.0, 51.0, 29.0) * s.p.xz, 52u) - 0.5) * 0.34 * smoothstep(0.035, 0.014, baseCone); }
+      if (baseCone < 0.016) { grain += (noise(mat2x2f(118.0, 47.0, -47.0, 118.0) * s.p.xz, 53u) - 0.5) * 0.3 * smoothstep(0.016, 0.006, baseCone); }
+    }
+    let low = big + (0.5 - s.open) * 0.10 + grain * 0.045;
     let pool = select(0.0, smoothstep(0.525, 0.595, low), flat_ && (m.flags & F_GROUND) != 0u) * smoothstep(0.35, 0.8, G.wet);
-    let damp = level * (0.5 + 0.5 * smoothstep(0.40, 0.54, low));  // the higher places dry first
+    let damp = level * clamp(0.72 + 0.28 * smoothstep(0.38, 0.56, low) - grain * 0.9, 0.0, 1.0);  // the higher places dry first
     s.albedo = mix(s.albedo, pow(s.albedo, vec3f(1.25)) * 0.5, damp);
     s.rough = mix(s.rough, s.rough * 0.5, damp * 0.8);
-    s.coat = max(damp * 0.55, pool);
+    s.coat = max(damp * clamp(0.6 - grain * 1.25, 0.05, 1.0), pool);
     let ripple = vec3f(noise(s.p.xz * 9.0, 3u) - 0.5, 0.0, noise(s.p.xz * 9.0, 4u) - 0.5) * 0.004;
     s.coatN = normalize(mix(normalize(mix(s.n, s.ng, 0.2)), s.ng + ripple, pool));
     s.rough = max(s.rough, 0.05);

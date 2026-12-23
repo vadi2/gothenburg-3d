@@ -22,7 +22,7 @@ import { buildShore } from '../bridges/shore.js';
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
 import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } from '../bridges/great.js';
 import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
-import { HEADROOM, HIGH, PATHS, PIER, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
+import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
 const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(`bridges: ${err.message}; working them out here`)) : null;
@@ -79,12 +79,12 @@ export default {
 
     // Nobody rides off a raised footbridge, whichever way decks and stairs meet: a step down of more than a metre is shut.
     // Water by kind, because it stops the bike but not the camera's view.
-    const DROP = { kind: 'water' }, solidAt = ctx.blockedAt;
+    const SHUT = { kind: 'water' }, solidAt = ctx.blockedAt;
     ctx.blockedAt = (x, z) => {
       const hit = solidAt(x, z), p = !hit && ctx.mode === 'ride' && ctx.player?.position;
       if (!p || Math.abs(p.x - x) > 3 || Math.abs(p.z - z) > 3 || p.y - ground(p.x, p.z) < 1) return hit;
       const on = deckAt(p.x, p.z, p.y)?.piece.d;
-      return (on?.land || on?.raised) && p.y - (deckAt(x, z, p.y)?.y ?? ground(x, z)) > 1 ? DROP : null;
+      return (on?.land || on?.raised) && p.y - (deckAt(x, z, p.y)?.y ?? ground(x, z)) > STEP_DOWN ? SHUT : null;
     };
 
     // ---------- Meshes.
@@ -567,11 +567,14 @@ function closeEnds(d, structure, bars, deckAt) {
   }
 }
 
-/** True where the edge of a footbridge runs onto another one, so that no wall or railing belongs there. */
+/** Is there really roadway? The rim of a ramp, and its round end, also touch the edges of the ramp that goes on from it. */
+const covers = (n) => Math.sqrt(n.off) < n.piece.d.hw + (n.cap ? -0.2 : 0.1);
+
+/** True where the edge of a deck runs onto another one, so that no wall or railing belongs there. */
 function joined(a, b, o, d, deckAt) {
   for (const t of [0.15, 0.5, 0.85]) {
     const y = a.y + (b.y - a.y) * t, n = deckAt(a.x + (b.x - a.x) * t + a.nx * o, a.z + (b.z - a.z) * t + a.nz * o, y + 1, d);
-    if (n && Math.abs(n.y - y) < 0.6) return true;
+    if (n && covers(n) && Math.abs(n.y - y) < 0.6) return true;
   }
   return false;
 }
@@ -585,7 +588,8 @@ function drawLines(d, lines, deckAt) {
     if (!a.piece || l < 0.1) continue;
     const at = (t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, y: a.y + (b.y - a.y) * t, nx: a.nx + (b.nx - a.nx) * t, nz: a.nz + (b.nz - a.nz) * t });
     const m = at(0.5), other = a.piece.shared && deckAt(m.x + m.nx * off, m.z + m.nz * off, m.y, d);
-    if (other && Math.abs(other.y - m.y) < 0.6) continue; // lanes run together
+    // Lanes run together. Where two ramps become one, their edge lines do too, and stay.
+    if (other && Math.abs(other.y - m.y) < 0.6 && (gap ? covers(other) : Math.sqrt(other.off) < other.piece.d.hw - 0.75)) continue;
     if (!gap) { lines.strip(a, b, off + w / 2, off - w / 2, UP, 'line'); continue; }
     for (let k = Math.floor(a.s / (dash + gap)); k * (dash + gap) < b.s; k++) {
       const from = Math.max(a.s, k * (dash + gap)), to = Math.min(b.s, k * (dash + gap) + dash);
