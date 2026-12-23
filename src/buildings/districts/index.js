@@ -1,5 +1,6 @@
 // Districts with a table of their own: each file exports LOOKS (see ../suburbs.js) and settle(buildings, chance), which sets `b.look` and heights.
 import * as chalmers from './chalmers.js';
+import * as garda from './garda.js';
 import * as guldheden from './guldheden.js';
 import * as hogsbo from './hogsbo.js';
 import * as langgatorna from './langgatorna.js';
@@ -8,9 +9,24 @@ import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
 import * as parks from './parks.js';
 import * as sannegard from './sannegard.js';
+import * as skeppsbron from './skeppsbron.js';
 import * as works from './works.js';
 
-const DISTRICTS = [chalmers, guldheden, hogsbo, newTown, lindholmen, sannegard, langgatorna, olofshojd, parks, works];
+// One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
+const DISTRICTS = [
+  chalmers,
+  garda,
+  guldheden,
+  hogsbo,
+  newTown,
+  lindholmen,
+  sannegard,
+  langgatorna,
+  olofshojd,
+  skeppsbron,
+  parks,
+  works,
+];
 
 export const DISTRICT_LOOKS = Object.assign({}, ...DISTRICTS.map((d) => d.LOOKS));
 export const settleDistricts = (buildings, chance) => DISTRICTS.reduce((n, d) => n + d.settle(buildings, chance), 0);

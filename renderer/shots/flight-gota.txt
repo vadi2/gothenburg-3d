@@ -1,0 +1,8 @@
+# Round Poseidon and up the stairs of the art museum. Scene: gota
+# along 760.8,1115.5 .61,.79
+all env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .4 night 1 fog 0.002 fogheight .02 envscale .21 lights 1.25 ev -.3 contrast 1.5 snow 1 flakes 14 stop 4
+t 0 eye -17,-20,1.6 at 10,4.5,8 focal 32 focus 24
+t 12 eye -21,-6,1.7 at 14,0,8 focal 32 focus 24
+t 22 eye -14,18,2.4 at 16,-6,7 focal 32 focus 24
+t 34 eye 26,17,5 at 0,-4,5 focal 32 focus 30
+t 46 eye 57,-2.6,8.5 at -30,.2,3 focal 45 focus 60

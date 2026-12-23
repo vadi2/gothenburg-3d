@@ -448,14 +448,15 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
   if (k == 15) return vec3(1.0, 0.56, 0.22) * room(v, n);
+  if (k == 10 && vPane > 1.5) return vPane > 2.5 ? vec3(-0.25, 0.8, 0.25) : vec3(-0.15, 0.34, 0.07); // kinds 106 and 74: thin green tubes and broad green panels; the red below zero keeps the night grade from turning them olive
   if (k == 10 && vPane > 0.5) return vec3(1.0, 0.72, 0.4) * 1.7; // kind 42: small bulbs, white by day
   if (k == 10) {
     float a = atan(vSpot.y, vSpot.x) / 6.2832, q = a * 3.0 - length(vSpot.xy) * 0.02 - uClock * 0.08;
-    vec3 h = 0.5 + 0.5 * cos(6.2832 * (q + vec3(0.0, 0.33, 0.67)));
+    float h = 0.5 + 0.5 * cos(6.2832 * q); // blue and white, brighter where the light runs
     float d = length(vSpot.xy), side = min(abs(d - 27.0), abs(d - 23.2)); // the wheel's two rims
     vec2 at = side < 0.35 ? vec2(a * 6.2832 * d, side) : vec2(d, 0.0); // along and across a rim, or out along a spoke
     float wide = fwidth(vSpot.x) + fwidth(vSpot.y), bulb = mix(smoothstep(0.13, 0.07, length(vec2((fract(at.x / 0.6) - 0.5) * 0.6, at.y))) * 2.2, 0.7, smoothstep(0.1, 0.35, wide));
-    return (0.22 + bulb) * mix(vec3(1.0, 0.7, 0.35), h * h, 0.8);
+    return (0.22 + bulb) * mix(vec3(0.03, 0.3, 1.0), vec3(0.45, 0.8, 1.0), h * h);
   }
   if (k == 11) return vPane > 0.5 ? vec3(0.01, 0.1, 0.075) : vec3(0.03, 0.22, 0.27);
   if (k == 13) return vec3(0.35, 0.5, 0.52);
