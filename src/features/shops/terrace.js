@@ -65,11 +65,28 @@ function plan(ctx, s, trees) {
   s.terrace = { depth, floor: Math.max(0.1, high + 0.06), low, kind: s.type === 'bar' ? (k < 0.55 ? PARASOLS : SCREENS) : k < 0.55 ? GLASS : k < 0.78 ? SCREENS : PARASOLS };
 }
 
+const opening = (hw, door) => { const gate = Math.max(0.75 - hw, Math.min(hw - 0.75, door)); return [gate - 0.6, gate + 0.6]; };
+/** Tables for two in rows on both sides of the way to the door: [{ u, d, id, seats: [[u, d] of the chair on either side] }]. */
+export function terraceTables(s, door) {
+  const { depth: D, kind } = s.terrace, hw = s.w / 2 - 0.05, [g0, g1] = opening(hw, door), nd = Math.max(1, Math.floor((D - 0.7) / 1.05)), rows = [], tables = [];
+  for (const [a, b] of [[-hw + 0.1, g0 + 0.1], [g1 - 0.1, hw - 0.1]]) {
+    const n = Math.floor((b - a) / 1.55);
+    for (let i = 0; i < n; i++) rows.push(a + (b - a) * (i + 0.5) / n);
+  }
+  rows.forEach((u, i) => {
+    for (let j = 0; j < nd; j++) {
+      const id = `${i},${j}${s.seed}`, r = (k) => hash01(k + id) - 0.5, d = 0.8 + (D - (kind === GLASS ? 0.95 : 1.3)) * (j + 0.5) / nd;
+      tables.push({ u, d, id, seats: [-1, 1].map((e) => [u + e * (0.55 + 0.12 * r('x' + e)), d + 0.14 * r('d' + e)]) });
+    }
+  });
+  return tables;
+}
+
 /** Draws the terrace into `t`, its panes into `glass`, and what only shows close by (planks, rails, chairs, tables, leaves) into `inside`. `door`: where along the front the shop's door is. */
 export function buildTerrace(t, glass, inside, s, { T, late, door }) {
   const { depth: D, floor: y, low, kind } = s.terrace, h = (k) => hash01('terrace' + k + s.seed), pick = (l, k) => l[Math.floor(h(k) * l.length) % l.length];
   const hw = s.w / 2 - 0.05, metal = pick(METALS, 'metal'), lit = 0.99 * late;
-  const gate = Math.max(0.75 - hw, Math.min(hw - 0.75, door)), g0 = gate - 0.6, g1 = gate + 0.6;
+  const [g0, g1] = opening(hw, door);
   t.lit = inside.lit = 0.16 * late; // lamps hang over it
 
   // Deck: planks along the wall on a dark skirt, and a step at the opening.
@@ -170,20 +187,15 @@ export function buildTerrace(t, glass, inside, s, { T, late, door }) {
     t.k = 0;
   }
 
-  // Tables for two in rows on both sides of the way to the door.
-  const seat = pick(SEATS, 'seat'), top = pick(['#cbb893', '#4a3527', '#e4e1d8'], 'top'), nd = Math.max(1, Math.floor((D - 0.7) / 1.05)), places = [];
-  for (const [a, b] of [[-hw + 0.1, g0 + 0.1], [g1 - 0.1, hw - 0.1]]) {
-    const n = Math.floor((b - a) / 1.55);
-    for (let i = 0; i < n; i++) places.push(a + (b - a) * (i + 0.5) / n);
-  }
-  places.forEach((u, i) => { for (let j = 0; j < nd; j++) table(u, 0.8 + (D - (kind === GLASS ? 0.95 : 1.3)) * (j + 0.5) / nd, (k) => hash01(k + i + ',' + j + s.seed) - 0.5); });
-  function table(u, d, r) {
+  const seat = pick(SEATS, 'seat'), top = pick(['#cbb893', '#4a3527', '#e4e1d8'], 'top');
+  for (const { u, d, id, seats } of terraceTables(s, door)) {
+    const r = (k) => hash01(k + id) - 0.5;
     inside.k = WOOD; inside.box(u - 0.33, u + 0.33, y + 0.71, y + 0.74, d - 0.33, d + 0.33, top, true);
     inside.k = METAL; inside.box(u - 0.025, u + 0.025, y, y + 0.71, d - 0.025, d + 0.025, '#2a2c2e', true); inside.box(u - 0.2, u + 0.2, y, y + 0.025, d - 0.2, d + 0.2, '#2a2c2e');
     inside.k = 0;
     if (r('l') > 0) inside.box(u - 0.03, u + 0.03, y + 0.74, y + 0.82, d - 0.03, d + 0.03, '#ffcf86', true, lit); // candle glass
     if (r('g') > -0.2) inside.box(u + 0.14, u + 0.2, y + 0.74, y + 0.87, d - 0.13, d - 0.07, '#c9cfcc', true);
-    for (const e of [-1, 1]) chair(u + e * (0.55 + 0.12 * r('x' + e)), d + 0.14 * r('d' + e), e);
+    seats.forEach(([a, b], i) => chair(a, b, i ? 1 : -1));
   }
   function chair(u, d, e) {
     for (const a of [-1, 1]) for (const b of [-1, 1]) { // legs with three sides

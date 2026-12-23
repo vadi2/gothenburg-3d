@@ -15,7 +15,7 @@ export const PART = {
 };
 const P = PART;
 const PANE = 0x12181d, RUBBER = 0x17171a, PLASTIC = 0x1b1d1f, GAP = 0x0a0b0c, ALLOY = 0x8f9499, DISC = 0x55585c, LENS = 0xf4f3ea, HOUSING = 0x2a2e33;
-const RED = 0xa80f0c, AMBER = 0xff8a10, PLATE = 0xeeeeea, INK = 0x20242a, SEAT = 0x2b2d31, DASH = 0x1d1f22, LINER = 0x8b8a85;
+const RED = 0xa80f0c, AMBER = 0xff8a10, PLATE = 0xeeeeea, SEAT = 0x2b2d31, DASH = 0x1d1f22, LINER = 0x8b8a85;
 
 /**
  * L, W, H: size. nose/cowl/tail: height of the body at the front, below the windscreen and at the back. square: how boxy
@@ -124,7 +124,7 @@ export class Mesher {
 function outline(a, zf, zr, n) {
   const mid = (zf + zr) / 2, b = (zf - zr) / 2;
   const at = (t) => { // t: 0 front centre … 1 rear centre
-    const s = Math.sin(t * Math.PI), c = Math.cos(t * Math.PI);
+    const s = t > 1 - 1e-9 ? 0 : Math.sin(t * Math.PI), c = Math.cos(t * Math.PI);
     return [a * s ** (2 / n), mid + b * Math.sign(c) * Math.abs(c) ** (2 / n)];
   };
   return {
@@ -147,34 +147,37 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
   const { L, W, H, sill, tyre } = spec, f = L / 2, a = W / 2, arch = tyre + 0.07, [cabinF, cabinR] = spec.cabin;
   const o = outline(a, f, -f, spec.square);
 
-  const n2 = spec.square * 0.85, base = outline(a - 0.075, cabinF, cabinR, n2); // where the cabin meets the body
+  const n2 = spec.square * 0.85, ab = a - (spec.bus ? 0.02 : 0.075), base = outline(ab, cabinF, cabinR, n2); // where the cabin meets the body
   const tuck = spec.bus ? 0.02 : 0.13; // how far the lid goes in under the cabin
 
   // ---- lower body
   const top = (z) => (z > cabinF ? lerp(spec.nose, spec.cowl, Math.sin(clamp((f - z) / (f - cabinF)) * Math.PI / 2)) : lerp(spec.cowl, spec.tail, (cabinF - z) / (cabinF + f)));
-  const inset = (y) => 0.07 * clamp(1 - (y - sill) / 0.22) ** 2 + 0.05 * clamp((y - 0.62) / 0.5) ** 1.5;
+  const inset = (y) => (spec.bus ? 0.025 : 0.07) * clamp(1 - (y - sill) / 0.22) ** 2 + (spec.bus ? 0 : 0.05 * clamp((y - 0.62) / 0.5) ** 1.5); // the glass of a bus is flush with its side
   const bottom = (z) => {
     for (const w of spec.axles) if (Math.abs(z - w) < arch) return Math.max(sill, tyre + Math.sqrt(arch * arch - (z - w) ** 2));
     return sill;
   };
   const wall = (t, y, out = 0) => { const [x, z] = o.at(t), d = inset(y) - out; return [x * (1 - d / a), y, z * (1 - d / f)]; };
-  const R = spec.bus ? 0.03 : 0.07, crown = spec.bus ? 0 : 0.045, nw = near ? 6 : 1, ns = near ? 3 : plain ? 0 : 1, nt = near ? 3 : 1;
+  const R = spec.bus ? 0.015 : 0.07, crown = spec.bus ? 0 : 0.045, nw = near ? 6 : spec.bus && !plain ? 2 : 1, ns = near ? 3 : plain ? 0 : 1, nt = near ? 3 : 1;
   const ts = [...range(near ? 6 : 1, 0, o.front(a * 0.7)), ...range(near ? 8 : plain ? 1 : 2, o.front(a * 0.7), o.z(f * 0.8)), ...range(near ? 6 : plain ? 1 : 2, o.z(-f * 0.8), o.rear(a * 0.7)), ...range(near ? 5 : 1, o.rear(a * 0.7), 1),
     ...range(near ? 10 : 1, o.z(f * 0.8), o.z(-f * 0.8)), o.z(cabinF), o.z(Math.max(cabinR, -f * 0.98))];
   for (const w of spec.axles) for (const k of range(near ? 14 : plain ? 2 : 4, 0, Math.PI)) ts.push(o.z(w + Math.cos(k) * arch * 0.9999));
-  if (near) for (const k of [...range(8, 0, base.front((a - 0.075) * 0.97)), ...range(6, base.front((a - 0.075) * 0.97), base.z(cabinF - 0.6))]) ts.push(o.z(base.at(k)[1] - tuck)); // follow the rounded foot of the windscreen
+  if (spec.bus && !plain) for (const w of spec.axles) ts.push(o.z(w + arch * 1.03), o.z(w - arch * 1.03)); // the lower edge drops straight down beside the wheel
+  if (near) for (const k of [...range(8, 0, base.front(ab * 0.97)), ...range(6, base.front(ab * 0.97), base.z(cabinF - 0.6))]) ts.push(o.z(base.at(k)[1] - tuck)); // follow the rounded foot of the windscreen
   const us = stations(ts), nj = nw + ns + nt;
   // The lid goes in to the centre line, or beside the cabin to just under its edge; in front a bit further, as the screen leans back.
   const lidEnd = (x, z) => (plain || z >= cabinF - tuck - 1e-4 || z <= cabinR ? 1 : 1 - Math.min(1, Math.max(0, base.at(base.z(z + tuck))[0] - 0.02) / x));
+  const skirt = spec.bus && !plain ? sill + 0.13 : 0; // the unpainted lower edge of the bus is the first row of the wall itself
   const edge = plain ? 0 : R; // plain: a sharp shoulder, so the wall itself has to reach the lid
   m.grid(us.length - 1, nj, (i, j) => {
     const t = us[i], z = o.at(t)[1], yt = top(z);
+    if (j && j <= nw && skirt) return wall(t, lerp(Math.max(bottom(z), skirt), yt - edge, (j - 1) / (nw - 1)));
     if (j <= nw) return wall(t, lerp(bottom(z), yt - edge, j / nw));
     const k = (ns ? Math.min(1, (j - nw) / ns) : 1) * Math.PI / 2, p = wall(t, yt - edge), r = edge * (1 - Math.cos(k));
     p[0] *= 1 - r / a; p[2] *= 1 - r / f; p[1] = yt - edge + edge * Math.sin(k);
     if (j > nw + ns) { const w = (j - nw - ns) / nt * lidEnd(p[0] || 1, z); p[0] *= 1 - w; p[1] += crown * smooth((f - Math.abs(p[2])) / 0.5) * (1 - (1 - w) ** 2); }
     return p;
-  }, [0xffffff, P.PAINTED], { mirror: true, seam: true });
+  }, (i, j) => (skirt && (!j || j >= nw) ? [j ? GAP : PLASTIC, P.FIXED] : [0xffffff, P.PAINTED]), { mirror: true, seam: true }); // on the bus the ledge below the glass is its rubber seal
   yield;
   // Wheel housings and floor.
   if (!plain) for (const w of spec.axles) m.grid(near ? 10 : 4, 1, (i, j) => {
@@ -198,31 +201,37 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
   };
   const F = spec.axles[0] + arch + 0.015, B = spec.axles[1] - arch - 0.015, low = sill + 0.13, lamp = spec.nose - R;
   // Unpainted lower edge all the way round, between the wheel arches.
-  strip(0, o.z(F), sill, low, [PLASTIC, P.FIXED], { n: 14, k: 2 });
-  strip(o.z(spec.axles[0] - arch - 0.015), o.z(spec.axles[1] + arch + 0.015), sill, low, [PLASTIC, P.FIXED], { n: 5, k: 2 });
-  strip(o.z(B), 1, sill, low + 0.05, [PLASTIC, P.FIXED], { n: 14, k: 2 });
+  if (!spec.bus) {
+    strip(0, o.z(F), sill, low, [PLASTIC, P.FIXED], { n: 14, k: 2 });
+    strip(o.z(spec.axles[0] - arch - 0.015), o.z(spec.axles[1] + arch + 0.015), sill, low, [PLASTIC, P.FIXED], { n: 5, k: 2 });
+    strip(o.z(B), 1, sill, low + 0.05, [PLASTIC, P.FIXED], { n: 14, k: 2 });
+  }
+  if (spec.bus) busLamps(m, spec, { o, wall, strip, near, plain });
   // Front: air intake, slim grille, lamps wrapping round the corner.
   strip(0, o.front(a * 0.56), low + 0.02, low + 0.13, [GAP, P.FIXED], { n: 5, out: 0.009 });
   if (!spec.bus) strip(0, o.front(a * 0.44), lamp - 0.13, lamp - 0.02, [GAP, P.GLOSSY], { n: 4, out: 0.009 });
-  const h = spec.bus || !spec.rearPane ? 0.2 : 0.14, l0 = o.front(a * 0.5), l1 = o.z(f - (spec.bus ? 0.12 : 0.42)), rise = spec.bus ? 0 : 0.05;
-  strip(l0, l1, (s) => lamp - h + rise * s * 0.6, (s) => lamp - 0.01 + rise * s, [HOUSING, P.GLOSSY], { n: 10, k: 2, out: 0.008 });
-  strip(lerp(l0, l1, 0.07), lerp(l0, l1, 0.62), lamp - h * 0.78, lamp - h * 0.26, [LENS, P.HEADLIGHT], { n: 6, out: 0.013 });
-  const side = (left, right) => (i, j, s) => [AMBER, s > 0 ? left : right], blink = side(P.BLINK_LEFT, P.BLINK_RIGHT);
-  strip(lerp(l0, l1, 0.7), lerp(l0, l1, 0.92), lamp - h * 0.5, lamp - h * 0.24, blink, { n: 3, out: 0.013 });
-  // Rear lamps.
-  const rl = spec.tail - (spec.bus ? 0.35 : 0.13), rh = spec.bus ? 0.3 : spec.rearPane ? 0.2 : 0.34, r0 = o.z(-f + (spec.bus ? 0.08 : 0.3)), r1 = o.rear(a * (spec.rearPane && !spec.bus ? 0.5 : 0.76));
-  strip(r0, r1, rl - rh, (s) => rl - 0.03 * s, [RED, P.BRAKE_LIGHT], { n: 9, k: 2, out: 0.012 });
-  strip(lerp(r0, r1, 0.45), lerp(r0, r1, 0.8), rl - rh * 0.62, rl - rh * 0.38, blink, { n: 3, out: 0.017 });
+  if (!spec.bus) {
+    const h = spec.bus || !spec.rearPane ? 0.2 : 0.14, l0 = o.front(a * 0.5), l1 = o.z(f - (spec.bus ? 0.12 : 0.42)), rise = spec.bus ? 0 : 0.05;
+    strip(l0, l1, (s) => lamp - h + rise * s * 0.6, (s) => lamp - 0.01 + rise * s, [HOUSING, P.GLOSSY], { n: 10, k: 2, out: 0.008 });
+    strip(lerp(l0, l1, 0.07), lerp(l0, l1, 0.62), lamp - h * 0.78, lamp - h * 0.26, [LENS, P.HEADLIGHT], { n: 6, out: 0.013 });
+    const side = (left, right) => (i, j, s) => [AMBER, s > 0 ? left : right], blink = side(P.BLINK_LEFT, P.BLINK_RIGHT);
+    strip(lerp(l0, l1, 0.7), lerp(l0, l1, 0.92), lamp - h * 0.5, lamp - h * 0.24, blink, { n: 3, out: 0.013 });
+    // Rear lamps.
+    const rl = spec.tail - (spec.bus ? 0.35 : 0.13), rh = spec.bus ? 0.3 : spec.rearPane ? 0.2 : 0.34, r0 = o.z(-f + (spec.bus ? 0.08 : 0.3)), r1 = o.rear(a * (spec.rearPane && !spec.bus ? 0.5 : 0.76));
+    strip(r0, r1, rl - rh, (s) => rl - 0.03 * s, [RED, P.BRAKE_LIGHT], { n: 9, k: 2, out: 0.012 });
+    strip(lerp(r0, r1, 0.45), lerp(r0, r1, 0.8), rl - rh * 0.62, rl - rh * 0.38, blink, { n: 3, out: 0.017 });
+  }
   // Number plates.
   const plate = (sz, y) => {
+    m.centre = [1, y, sz]; // the shader writes on it, see cars/plates.js
     m.box(0, y, sz * (f + 0.008), 0.52, 0.115, 0.02, [PLATE, P.FIXED]);
-    if (near) for (const x of [-0.19, -0.125, -0.06, 0.06, 0.125, 0.19]) m.box(x, y, sz * (f + 0.0185), 0.04, 0.066, 0.004, [INK, P.FIXED]);
+    m.centre = [0, 0, 0];
   };
-  if (!plain) plate(1, low + 0.2); if (!plain) plate(-1, spec.bus ? 0.62 : spec.rearPane ? 0.7 : 0.62);
+  if (!plain) plate(1, low + 0.2); if (!plain) plate(-1, spec.bus ? 0.56 : spec.rearPane ? 0.7 : 0.62);
 
   yield;
   // ---- cabin
-  const roof = outline(a - 0.075 - spec.lean, spec.roof[0], spec.roof[1], n2);
+  const roof = outline(ab - spec.lean, spec.roof[0], spec.roof[1], n2);
   const pane = 0.87, yr = H - 0.075;
   const shell = (t, s, out = 0) => {
     const [x0, z0] = base.at(t), x1 = roof.at(t)[0], y0 = Math.min(top(z0), top(0)) - 0.02, bulge = (spec.bus ? 0.01 : 0.03) * Math.sin(Math.PI * s) + out;
@@ -230,8 +239,8 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
     const x = lerp(x0, x1, s), z = lerp(z0, z1, s), mid = (cabinF + cabinR) / 2;
     return [x * (1 + bulge / a), lerp(y0, yr, s), mid + (z - mid) * (1 + bulge / f)];
   };
-  const windows = [[0, base.front((a - 0.075) * 0.86)], ...spec.panes.map(([p, q]) => [base.z(p), base.z(q)])];
-  if (spec.rearPane) windows.push([base.rear((a - 0.075) * (spec.bus ? 0.8 : 0.82)), 1]);
+  const windows = [[0, base.front(ab * 0.86)], ...spec.panes.map(([p, q]) => [base.z(p), base.z(q)])];
+  if (spec.rearPane) windows.push([base.rear(ab * (spec.bus ? 0.8 : 0.82)), 1]);
   const vs = stations([0, 1, ...windows.flat(), ...windows.flatMap(([p, q]) => range(near ? 5 : 1, p, q)), ...range(near ? 6 : plain ? 1 : 2, windows[0][1], windows[1][0]), ...(near ? range(8, windows.at(spec.rearPane ? -2 : -1)[1], spec.rearPane ? windows.at(-1)[0] : 1) : (plain ? [base.z(cabinR + 0.25), base.rear(a * 0.7), 1] : range(2, windows.at(spec.rearPane ? -2 : -1)[1], 1)))]);
   const isPane = (i) => { const t = (vs[i] + vs[i + 1]) / 2; return windows.findIndex(([p, q]) => t > p && t < q); };
   const heights = [0, 0.07, ...(near ? [0.27, 0.47, 0.67] : []), pane, 1], nh = heights.length - 1, curve = near ? 3 : plain ? 0 : 1, roofN = near ? 4 : 1;
@@ -247,7 +256,7 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
   if (!near && !spec.bus) m.centre = [spec.seat, spec.eyes, (spec.bulkhead ? -1 : 1) * (spec.cowl - 0.03)]; // what is behind the panes, see THROUGH_WINDOW in cars/surroundings.js
   m.grid(vs.length - 1, nc, cabin, (i, j) => {
     if (open(i, j)) return near ? null : [PANE, spec.bus ? P.LIT : P.GLOSSY];
-    return j > 0 && j < nh - 1 && pillar(i) ? [GAP, P.GLOSSY] : [0xffffff, P.PAINTED];
+    return (j > 0 && j < nh - 1 && pillar(i)) || (spec.bus && !j && isPane(i) === 0) ? [GAP, P.GLOSSY] : [0xffffff, P.PAINTED];
   }, { mirror: true, seam: true });
   m.centre = [0, 0, 0];
 
@@ -255,7 +264,7 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
   for (const s of [-1, 1]) for (const w of spec.axles) wheel(m, s, a - 0.02, w, tyre, near, plain, spec.axles.indexOf(w) === 0);
   yield;
   if (!plain) mirrors(m, spec, shell, windows, near);
-  if (spec.bus) busDetails(m, spec, near);
+  if (spec.bus) busDetails(m, spec, near, plain, { o, wall, shell, base });
   if (!near) return { body: m.geometry(THREE), glass: null };
 
   // ---- up close only
@@ -297,7 +306,7 @@ const DARK_ALLOY = 0x2b2e31, SPOKES = [
 ];
 /** The callers only say how large a wheel is and how far out, so that picks the design: one model always gets the same. The two factors were
  * searched for, so that the hatchback and the van get the wheel trim, the four commonest cars differ, and all five are in use. */
-const design = (r, outer) => (r > 0.4 ? SPOKES[0] : SPOKES[Math.round(r * 310 + outer * 600) % SPOKES.length]);
+const design = (r, outer) => SPOKES[Math.round(r * 310 + outer * 600) % SPOKES.length];
 
 /** Turned profile: tyre, rim and, up close, spokes with the brake disc behind them. */
 export function wheel(m, s, outer, z, r, near, plain, steered) {
@@ -313,6 +322,8 @@ export function wheel(m, s, outer, z, r, near, plain, steered) {
   } else if (!near) {
     turn([[r, 0.14], [r, 0.02], [rim, 0]], [RUBBER, part]);
     turn([[rim, 0], [0.001, 0.02]], (i) => [i % 3 ? ALLOY : HOUSING, part]);
+  } else if (r > 0.4) {
+    busWheel(turn, m, s, outer, z, r, steered, part);
   } else {
     const d = design(r, outer), deep = d.cover ? 0.045 : 0.1;
     turn([[r * 0.97, w], [r, w - 0.03], [r, 0.035], [r * 0.975, 0.012], [r * 0.88, 0], [rim * 1.02, 0.008], [rim, 0.016]], [RUBBER, part]);
@@ -338,6 +349,25 @@ export function wheel(m, s, outer, z, r, near, plain, steered) {
     }
   }
   m.centre = [0, 0, 0];
+}
+
+/** A steel wheel of 22.5 inches: in front the disc bulges out, behind, where two wheels stand side by side, it lies deep inside. */
+function busWheel(turn, m, s, outer, z, r, steered, part) {
+  const rim = r * 0.61, STEEL = 0x9a9d9f, SHADE = 0x6b6e71, deep = steered ? 0.035 : 0.15, hub = steered ? -0.02 : 0.03;
+  turn([[r * 0.97, 0.28], [r, 0.25], [r, 0.035], [r * 0.975, 0.012], [r * 0.86, 0], [rim * 1.04, 0.012], [rim, 0.02]], [RUBBER, part]);
+  turn([[rim, 0.02], [rim * 0.95, 0.016], [rim * 0.91, 0.04], [rim * 0.88, deep + 0.035]], (i, j) => [j < 2 ? STEEL : SHADE, part]);
+  turn([[rim * 0.88, deep + 0.035], [rim * 0.74, deep + 0.012], [rim * 0.6, deep], [rim * 0.36, deep]], [STEEL, part]);
+  turn([[rim * 0.36, deep], [rim * 0.33, hub + 0.02], [rim * 0.27, hub], [0.001, hub - 0.004]], (i, j) => [j ? STEEL : SHADE, part], 20);
+  const spot = (k, n, q, e, x, look) => { // a small round thing on the disc
+    const t = (k / n) * 2 * Math.PI, y0 = r + Math.sin(t) * q, z0 = z + Math.cos(t) * q;
+    m.grid(8, 1, (i, j) => { const c = (i / 8) * 2 * Math.PI * -s; return [s * (outer - x), y0 + (j ? 0 : Math.sin(c) * e), z0 + (j ? 0 : Math.cos(c) * e)]; }, look);
+  };
+  for (let k = 0; k < 8; k++) spot(k + 0.5, 8, rim * 0.75, rim * 0.085, deep + 0.004, [GAP, part]); // hand holes
+  for (let k = 0; k < 10; k++) { // nuts
+    const t = (k / 10) * 2 * Math.PI, y0 = r + Math.sin(t) * rim * 0.48, z0 = z + Math.cos(t) * rim * 0.48;
+    m.bar([s * (outer - deep - 0.004), y0, z0], [s * (outer - deep + 0.026), y0, z0], 0.015, [SHADE, part], 6);
+    spot(k, 10, rim * 0.48, 0.015, deep - 0.026, [STEEL, part]);
+  }
 }
 
 function mirrors(m, spec, shell, windows, near) {
@@ -419,16 +449,56 @@ export function interior(m, spec, floor, look) {
   }, [GAP, look]);
 }
 
-function busDetails(m, spec, near) {
+/** Lamps of the bus: round ones in dark housings, two on each side in front, a column of four behind. */
+function busLamps(m, spec, { o, wall, strip, near, plain }) {
+  const f = spec.L / 2, blink = (i, j, s) => [AMBER, s > 0 ? P.BLINK_LEFT : P.BLINK_RIGHT], n = near ? 16 : 6;
+  const round = (at, x, y, r, look, out) => {
+    if (plain) return void m.grid(1, 1, (i, j) => wall(at(x + (i ? r : -r) * (at === o.rear ? -1 : 1)), y + (j ? r : -r), out), look, { mirror: true });
+    m.grid(n, 1, (i, j) => { const k = (i / n) * 2 * Math.PI * (at === o.rear ? -1 : 1), q = j ? 0 : r; return wall(at(x + Math.cos(k) * q), y + Math.sin(k) * q, out); }, look, { mirror: true });
+  };
+  // Front: the black round the windscreen goes on below it; lamps under that, wrapping round the corner.
+  strip(0, o.z(f - 0.1), 0.93, spec.nose - 0.002, [GAP, P.GLOSSY], { n: 14, out: 0.007 });
+  strip(o.front(0.66), o.z(f - 0.2), (s) => 0.62 + 0.05 * s, (s) => 0.84 + 0.05 * s, [HOUSING, P.GLOSSY], { n: 12, k: 2, out: 0.008 });
+  round(o.front, 0.79, 0.735, 0.078, [near ? 0x8d9194 : LENS, P.HEADLIGHT], 0.016);
+  round(o.front, 0.98, 0.75, 0.078, [near ? 0x8d9194 : LENS, P.HEADLIGHT], 0.016);
+  strip(o.z(f - 0.06), o.z(f - 0.17), 0.7, 0.82, blink, { n: 3, out: 0.014 });
+  // Behind: one above the other near the edge.
+  round(o.rear, 1.08, 1.0, 0.062, [RED, P.BRAKE_LIGHT], 0.016);
+  round(o.rear, 1.08, 0.85, 0.062, blink, 0.016);
+  round(o.rear, 1.08, 0.7, 0.062, [RED, P.BRAKE_LIGHT], 0.016);
+  if (near) {
+    for (const x of [0.79, 0.98]) round(o.front, x, x < 0.9 ? 0.735 : 0.75, 0.05, [0xffffff, P.HEADLIGHT], 0.02);
+    for (const y of [1.0, 0.85, 0.7]) round(o.rear, 1.08, y, 0.074, [GAP, P.GLOSSY], 0.009);
+    round(o.rear, 1.08, 0.55, 0.05, [LENS, P.FIXED], 0.012); // reversing lamp
+  }
+}
+
+function busDetails(m, spec, near, plain, { o, wall, shell, base }) {
   const a = spec.W / 2, f = spec.L / 2;
   m.box(0, spec.H + 0.1, -1.5, 1.7, 0.2, 4.5, [0xb9bcbc, P.FIXED], { top: 0.95 });
   // Destination sign behind the top of the windscreen; no text, so no invented line numbers to read.
   m.box(0, 2.76, f - 0.2, 1.7, 0.2, 0.06, [0xffa21f, P.LIT]);
-  // Doors on the kerb side (right, -x).
-  for (const z of [4.98, 0.0, -3.98]) {
-    if (Math.abs(z - spec.axles[1]) < 0.8) continue;
-    if (!near) m.box(-a + 0.02, 1.45, z, 0.05, 2.05, 1.24, [PANE, P.GLOSSY]);
-    else m.box(-a + 0.02, 0.76, z, 0.05, 0.67, 1.24, [PANE, P.GLOSSY]);
-    if (near) for (const d of [-0.62, 0, 0.62]) m.box(-a - 0.008, 1.45, z + d, 0.03, 2.08, 0.05, [HOUSING, P.FIXED]);
+  // Doors on the kerb side (right, -x): glass nearly to the step, in black frames.
+  for (const z of [4.98, 0.0]) {
+    if (!near) { m.box(-a + 0.02, 1.45, z, 0.05, 2.05, 1.24, [PANE, P.GLOSSY]); continue; }
+    m.box(-a + 0.02, 0.8, z, 0.05, 0.86, 1.24, [GAP, P.FIXED]);
+    for (const d of [-0.31, 0.31]) m.grid(1, 1, (i, j) => [-a - 0.007, j ? 1.2 : 0.5, z + d + (i ? 0.25 : -0.25)], [0x27323a, P.GLOSSY]);
+    for (const d of [-0.61, -0.02, 0.02, 0.61]) m.box(-a - 0.004, 1.58, z + d, 0.03, 2.34, 0.035, [GAP, P.FIXED]);
+    m.box(-a + 0.02, 2.72, z, 0.07, 0.07, 1.24, [GAP, P.FIXED]);
+  }
+  if (!near) return;
+  // Joints between the panels of the side, a hatch for the filler, and the engine lid with its louvres.
+  const line = (t0, t1, y0, y1, mirror = true) => m.grid(1, 6, (i, j) => wall(i ? t1 : t0, lerp(y0, y1, j / 6), 0.003), [GAP, P.FIXED], { mirror });
+  for (const z of [4.2, 1.6, 0.8, -0.8, -2.2, -4.0, -5.0]) line(o.z(z + 0.004), o.z(z - 0.004), 0.44, 1.05);
+  const across = (at, x0, x1, y, h, look, out = 0.004) => m.grid(4, 1, (i, j) => wall(at(lerp(x0, x1, i / 4)), y + (j ? h : 0), out), look, { mirror: true });
+  line(o.rear(0.944), o.rear(0.936), 0.48, 1.1);
+  across(o.rear, 0.94, 0, 0.475, 0.008, [GAP, P.FIXED]);
+  for (let k = 0; k < 7; k++) across(o.rear, 0.8, 0, 0.74 + k * 0.045, 0.024, [GAP, P.FIXED], 0.005);
+  m.box(0, 2.9, -f + 0.055, 0.5, 0.035, 0.03, [RED, P.BRAKE_LIGHT]);
+  // Wipers, parked on the black below the windscreen and reaching up into it.
+  const on = (x, s) => { const q = shell(base.front(Math.abs(x)), s, 0.03); return [Math.sign(x) * q[0], q[1], q[2]]; };
+  for (const s of [-1, 1]) {
+    m.bar(on(s * 0.62, 0.0), on(s * 0.4, 0.2), 0.014, [GAP, P.FIXED], 5);
+    m.bar(on(s * 0.86, 0.13), on(s * 0.05, 0.2), 0.011, [GAP, P.FIXED], 4);
   }
 }

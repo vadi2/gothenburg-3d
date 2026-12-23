@@ -271,13 +271,16 @@ export function tramModel(THREE, old = false) {
       ]),
       strip(1.5, 2.48, 0.11, WHITE, 0.014), // post between the windscreens
       screen(WINDSCREEN),
+      // The driver's mirror on the door side, hung from an arm above the window.
+      ...(front ? [box(0.21, 0.42, 0.1, -1.56, 2.2, 4.62, RUBBER), box(0.17, 0.36, 0.012, -1.56, 2.2, 4.566, STEEL),
+        ...fine([tube([-1.2, 2.62, 4.5], [-1.56, 2.66, 4.62], 0.022), tube([-1.56, 2.67, 4.62], [-1.56, 2.4, 4.62], 0.022)])] : []),
       ...(front ? [disc(0.13, 0.05, 0, 1.17, at(1.17), STEEL), lens(0.105, 0, 1.17, at(1.17) + 0.025, LAMP)] : []),
       ...fine([[0.52, 0.55], [0.6, 0.63], [0.68, 0.71]].map(([a, b]) => band(a, b, 2.65, BLUE, 0.02))), // three ribs at the height of a bumper
       ...fine([band(EDGE_Y - 0.008, EDGE_Y + 0.008, 2.645, RUBBER, 0.004)]),
       box(0.36, 0.2, 0.2, 0, 0.42, 4.76, DARK), box(0.3, 0.16, 0.06, 0, 0.42, 4.88, YELLOW), // cover of the coupler
       // The number box grows out of the roof, with a lamp on top.
-      slab([[3.6, 3.1], [4.46, 2.96], [4.49, 3.06], [4.455, 3.36], [4.4, 3.42], [4.2, 3.44], [3.6, 3.24]], 1.0, WHITE, 4),
-      slab([[4.3, 3.08], [4.5, 3.08], [4.468, 3.35], [4.3, 3.35]], 0.74, PANEL),
+      slab([[3.6, 3.1], [4.46, 2.96], [4.49, 3.06], [4.455, 3.36], [4.4, 3.42], [4.2, 3.44], [3.6, 3.24]], 1.8, WHITE, 6),
+      slab([[4.3, 3.08], [4.5, 3.08], [4.468, 3.35], [4.3, 3.35]], 1.56, PANEL, 6),
       ...fine([paint(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 10).translate(0, 3.46, 4.24), AMBER)]),
     ].map(taper);
   };

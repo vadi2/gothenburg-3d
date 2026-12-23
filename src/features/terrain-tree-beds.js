@@ -43,19 +43,20 @@ export default {
 
     const feet = new THREE.InstancedBufferAttribute(new Float32Array(ROOM), 1).setUsage(THREE.DynamicDrawUsage); // m, radius of a boulder
     square.setAttribute('foot', feet);
-    let trees = null, onGreen = null, boulders = false;
+    let onGreen = null, boulders = false;
+    const trees = new Grid(32), indexing = (function* () {
+      let n = 0;
+      for (const t of ctx.trees.list) { trees.insert(t, t.x, t.z, t.x, t.z); if (++n % 1000 === 0) yield; }
+      onGreen = indexGreen(landuse);
+    })();
     const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), n = [0, 1, 0];
     const turn = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), size = new THREE.Vector3();
     ctx.onUpdate(() => {
       if (!ctx.trees) return; // planted during the first seconds
+      if (!onGreen) { ctx.spare(() => indexing.next().done); return; }
       const { x, y, z } = camera.position;
       mesh.visible = y - ctx.heightAt(x, z) < MAX_ABOVE;
       if (!mesh.visible || Math.hypot(x - at.x, z - at.y) < STEP) return;
-      if (!trees) {
-        trees = new Grid(32);
-        for (const t of ctx.trees.list) trees.insert(t, t.x, t.z, t.x, t.z);
-        onGreen = indexGreen(landuse);
-      }
       if (!boulders && terrain.boulders) { // of terrain-undergrowth.js: they lie in a hollow of bare soil, too
         boulders = true;
         for (const b of terrain.boulders) trees.insert({ x: b.x, z: b.z, s: 0.55 + 0.5 * b.s, sp: 0, tint: b.rot / 6.283, foot: 0.68 * b.s, paved: 0 }, b.x, b.z, b.x, b.z);

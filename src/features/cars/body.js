@@ -14,7 +14,7 @@ import { Mesher, PART as P, interior, wheel } from '../../traffic/models.js';
 export const COLOR = {
   PAINT: [0xffffff, P.PAINTED], CHROME: [0xb9bdc1, P.GLOSSY], GAP: [0x0a0b0c, P.FIXED], BLACK: [0x1b1d1f, P.FIXED], GLOSS: [0x101214, P.GLOSSY],
   PANE: [0x12181d, P.GLOSSY], HOUSING: [0x2a2e33, P.GLOSSY], LENS: [0xf4f3ea, P.HEADLIGHT], RED: [0xa80f0c, P.BRAKE_LIGHT], REFLECTOR: [0x7c1210, P.GLOSSY], WHITE: [0xd8d9d6, P.GLOSSY],
-  PLATE: [0xeeeeea, P.FIXED], INK: [0x20242a, P.FIXED], DASH: [0x1d1f22, P.CABIN], LINER: [0x8b8a85, P.CABIN], UNDER: [0x0a0b0c, P.CABIN],
+  PLATE: [0xeeeeea, P.FIXED], DASH: [0x1d1f22, P.CABIN], LINER: [0x8b8a85, P.CABIN], UNDER: [0x0a0b0c, P.CABIN],
 };
 const C = COLOR, AMBER = 0xff8a10;
 /** Indicators: the shader has to know the side. */
@@ -270,11 +270,9 @@ export function* buildCar(THREE, spec, detail) {
     plate(s, y, z = null, out = 0.008) {
       if (plain) return;
       const at = z ?? (s > 0 ? wall(0, y)[2] : wall(1, y)[2]);
+      m.centre = [spec.oldPlate ? 0 : 1, y, s]; // the shader writes on it, see plates.js
       m.box(0, y, at + s * out, 0.52, 0.115, 0.02, C.PLATE);
-      for (const x of [-0.19, -0.125, -0.06, 0.06, 0.125, 0.19]) {
-        if (near) m.box(x, y, at + s * (out + 0.0115), 0.04, 0.066, 0.004, C.INK);
-        else if (z === null) m.grid(1, 1, (i, j) => [x + s * (i - 0.5) * 0.044, y + (j - 0.5) * 0.07, at + s * (out + 0.016)], C.INK);
-      }
+      m.centre = [0, 0, 0];
     },
   };
   spec.details(kit);
