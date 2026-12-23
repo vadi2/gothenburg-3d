@@ -37,8 +37,8 @@ export default {
           .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
             normal = normalize(normal - (viewMatrix * vec4(slope.x, 0.0, slope.y, 0.0)).xyz);`)
           .replace('#include <aomap_fragment>', `#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= nook;
-            ${shiny ? `#if NUM_DIR_LIGHTS > 0
-              { float lit = reached(directionalLights[0].direction); reflectedLight.directDiffuse *= lit; reflectedLight.directSpecular *= lit; }
+            ${shiny ? `#ifdef SUN_DIRECTION
+              { float lit = reached(SUN_DIRECTION); reflectedLight.directDiffuse *= lit; reflectedLight.directSpecular *= lit; }
             #endif` : ''}`)
           .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;');
       };
