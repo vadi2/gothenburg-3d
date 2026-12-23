@@ -5,7 +5,6 @@
 // Placed in slices after `ready`, once furniture.js knows where the mapped lamps are and catenary.js where its poles are.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { slice } from './street-index.js';
 import { roadWidth } from '../core/road-width.js';
 import { model, cyl, box } from './street-models.js';
 import { wireMaterial } from './catenary.js';
@@ -31,11 +30,10 @@ export default {
       { ready: () => ctx.trees, run: () => atKerbs(ctx, segments, taken) },
     ];
     let work = null;
-    ctx.onUpdate((dt) => {
+    ctx.onUpdate(() => {
       if (!queue.length || !(work ||= queue[0].ready() && queue[0].run())) return;
-      const t0 = performance.now();
       try {
-        while (work && performance.now() - t0 < slice(dt)) if (work.next().done) { work = null; queue.shift(); }
+        if (ctx.spare(() => work.next().done)) { work = null; queue.shift(); }
       } catch (err) {
         console.error('[feature hung-lamps]', err);
         queue.length = 0;
@@ -88,6 +86,7 @@ function* mount(ctx, lamps, name, geo) {
     mesh.matrixAutoUpdate = false; mesh.userData.maxDist = LAMP_VIEW;
     group.add(mesh);
   }
+  ctx.prepare(group, true);
   ctx.scene.add(group);
   announce(ctx, lamps);
 }
@@ -250,6 +249,7 @@ function* draw(ctx, lamps) {
     g.boundingSphere.radius += 1;
     add(new THREE.Mesh(g, wire.material), WIRE_VIEW);
   }
+  ctx.prepare(group, true);
   ctx.scene.add(group);
   ctx.onUpdate(wire.update);
 }
