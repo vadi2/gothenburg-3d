@@ -197,7 +197,7 @@ void kitLook(vec2 uv, vec2 px, vec2 py, out vec3 colour, out float rough, out ve
   if (made < 1.5 || (made > 2.5 && made < 3.5)) {
     if (made > 2.5) colour = vKit.x > 3.5 ? vBag * 0.8 : mix(vBag * 0.35, ${dark}, 0.6);
     Photo p = denimLoose(uv, px, py);
-    colour *= mix(1.0, dot(p.tint, vec3(0.333)), 0.7 * photoOn); tilt = p.tilt * photoOn * 0.8;
+    colour *= mix(1.0, dot(p.tint, vec3(0.333)), 0.6 * photoOn); tilt = p.tilt * photoOn * (vKit.x > 3.5 ? 0.3 : 0.8);
   } else if (made < 2.5) {
     rough = 0.52;
     Photo p = leather(uv, px, py);
@@ -213,7 +213,7 @@ void kitLook(vec2 uv, vec2 px, vec2 py, out vec3 colour, out float rough, out ve
     colour = i < 3.0 ? vec3(0.02, 0.02, 0.024) : i < 4.0 ? vec3(0.03, 0.045, 0.1) : i < 5.0 ? vec3(0.16, 0.02, 0.03) : i < 6.0 ? vec3(0.13, 0.15, 0.16) : vec3(0.06, 0.12, 0.09);
     // Eight panels: a seam over each rib, the cloth sagging between them; below, the thin steel ribs.
     vec2 at = uv - 1.0; float far = length(at), a = atan(at.y, at.x) * 1.27324, side = a - floor(a + 0.5), seam = abs(side) * far * 0.3927, w = max(length(px) + length(py), 0.002);
-    float line = 1.0 - smoothstep(0.004, 0.004 + w, seam);
+    float line = 1.0 - smoothstep(0.0015, 0.0015 + w, seam);
     colour *= mix(0.72 + 0.56 * abs(side) * 2.0, 1.0, 0.35);
     if (gl_FrontFacing) colour *= 1.0 - 0.45 * line;
     else { colour = mix(colour * 0.7, vec3(0.3), line * 0.8); }
