@@ -208,7 +208,9 @@ export function* buildCar(THREE, spec, detail) {
   const isOpen = (i, j) => j > 0 && j < nh - 1 && !!paneAt(i);
   const pillar = (i) => { const t = (vs[i] + vs[i + 1]) / 2; return (cabin.dark ?? []).some(([p, q]) => t > p && t < q) ? C.GLOSS : C.PAINT; };
   const roofGlass = nh + nb + (near ? 1 : 0); // a glass roof lies between painted rails
+  if (!near) m.centre = [spec.seat, spec.eyes, belt(spec.seat)]; // what the shader shows behind the panes, see THROUGH_WINDOW
   m.grid(vs.length - 1, nh + nb + nr, cover, (i, j) => (isOpen(i, j) ? (near ? null : C.PANE) : j > 0 && j < nh - 1 ? pillar(i) : spec.roofGlass && j >= roofGlass ? C.GLOSS : C.PAINT), both);
+  m.centre = [0, 0, 0];
   yield;
 
   // ---- wheels
