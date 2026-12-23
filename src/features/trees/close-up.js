@@ -111,6 +111,34 @@ export function closeGeometry(THREE, shape) {
   return build(THREE, { pos, nor, col, uv, facing });
 }
 
+/**
+ * Puts sculpted wood (models/cad/lime-tree, see docs/3d-builds.md) in the place of the tubes. It was grown along the very same stem and
+ * limbs, so the leaves still sit on its twigs. Change SHAPE or the order of the dice above, and it no longer fits.
+ */
+export function growWood(THREE, geometry, shape, gltf) {
+  const { crown: [cy, rx, ry] } = SHAPE[shape], old = geometry.attributes, leaves = old.aUv.array.findIndex((u, i) => i % 2 === 0 && u < 0) / 2;
+  const wood = { position: [], normal: [], color: [], aUv: [], aOut: [] }, v = new THREE.Vector3(), turn = new THREE.Matrix3();
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.getObjectByName('lod0').traverse((o) => {
+    if (!o.isMesh) return;
+    const { index, attributes: { position, normal } } = o.geometry;
+    turn.getNormalMatrix(o.matrixWorld);
+    for (let k = 0; k < index.count; k++) {
+      const i = index.getX(k), { x, y, z } = v.fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld);
+      const shade = 0.95 - 0.35 * Math.max(0, 1 - Math.hypot(x / rx, (y - cy) / ry, z / rx));
+      wood.position.push(x, y, z); wood.color.push(shade, shade, shade); wood.aUv.push(-1, 0); wood.aOut.push(0, 0, 0);
+      v.fromBufferAttribute(normal, i).applyMatrix3(turn).normalize();
+      wood.normal.push(v.x, v.y, v.z);
+    }
+  });
+  geometry.dispose(); // frees the old buffers; three.js sends the new ones with the next frame
+  for (const [name, add] of Object.entries(wood)) {
+    const { array, itemSize } = old[name], from = leaves * itemSize, all = new Float32Array(from + add.length);
+    all.set(array.subarray(0, from)); all.set(add, from);
+    geometry.setAttribute(name, new THREE.BufferAttribute(all, itemSize));
+  }
+}
+
 /** Spruce: a straight stem with whorls of boughs, each a drooping, slightly folded card. ~12 m. */
 function spruceGeometry(THREE) {
   const rand = rng(47), pos = [], nor = [], col = [], uv = [], facing = [];
