@@ -1,0 +1,15 @@
+partdown 2
+part "Seat" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#8a6f4e"
+  made by saw then "plane" then coat
+  param length: length = 2300 in 1200..3000 "Length"
+  param mid_x: length = -560 in -1500..1500 "Middle, along the platform"
+  // Four boards; the front one is rounded over.
+  sketch ends on yz(mid_x) {
+    boards = repeat(rect(88, 34, corner: 6), at: [[262, 478], [360, 474], [458, 474], [556, 478]])
+  }
+  boards = extrude(ends, length, both: true)
+  soft = fillet(edges(boards.start + boards.end, boards.sides), 4)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
