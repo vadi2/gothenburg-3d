@@ -36,7 +36,7 @@ const level = (s) => s.lv ?? 0;
 export const widthOf = (s) => (s.t === 'rail' ? RAIL_W : roadWidth(s));
 // What becomes of a part of a cut line: it lies on the ground, is raised, is a bridge of the map, or stays as it was.
 export const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3;
-const SLIP = 0.065;                      // slope of a slip road on its way up to the ramp that it joins
+const SLIP = [0.065, 0.085];             // slope of a slip road on its way up to the ramp that it joins: if there is room, at most
 const DIP = { long: 80, deep: 2.5 }; // m: a dip between two ramps up to this long and deep is filled in
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
 
@@ -221,8 +221,8 @@ function fillDip(pts) {
 
 /**
  * A slip road that runs together with another street at a narrow angle is as high as that one before they touch, not only where they
- * meet: without this it runs into the wall of the ramp beside it. drawn: [{ s, at, pts }], at being its vertices. Raises pts, but not
- * where pathAt(x, z, r) finds a footpath within r: that would have to rise as well.
+ * meet: without this it runs into the wall of the ramp beside it. drawn: [{ s, at, pts }], at being its vertices. Raises pts, but is
+ * down again where pathAt(x, z, r) finds a footpath within r: that would have to rise as well.
  */
 function levelMerges(drawn, pathAt) {
   const met = new Map();
@@ -235,8 +235,8 @@ function levelMerges(drawn, pathAt) {
     if (a.d.s.sc !== 'link' || a.d === b.d || a.way[0].y - a.way[0].base < 0.3) continue;
     const [ux, uz] = ahead(a.way), [vx, vz] = ahead(b.way);
     if (ux * vx + uz * vz < 0.8) continue;
-    const room = (roadWidth(a.d.s) + roadWidth(b.d.s)) / 2 + RIM, up = [];
-    let far = 0, last = 0, top = a.way[0].y, most = 0;
+    const room = (roadWidth(a.d.s) + roadWidth(b.d.s)) / 2 + RIM, up = [], run = [];
+    let far = 0, last = 0, top = a.way[0].y;
     for (let i = 0; i < a.way.length; i++) {
       const p = a.way[i];
       if (i) far += Math.hypot(p.x - a.way[i - 1].x, p.z - a.way[i - 1].z);
@@ -246,13 +246,18 @@ function levelMerges(drawn, pathAt) {
         const o = Math.hypot(p.x - q.x - dx * t, p.z - q.z - dz * t);
         if (o < off) { off = o; y = q.y + (w.y - q.y) * t; }
       }
-      if (off < room) { last = i; top = y; far = 0; } else y = top - SLIP * far;
-      up.push(Math.max(p.y, y));
-      most = Math.max(most, up[i] - p.y);
+      if (off < room) { last = i; top = y; far = 0; }
+      up.push(Math.max(p.y, y)); // beyond the last one: see below
+      run.push(far);
     }
-    const end = a.way.length - 1;
-    if (most < 1 || last >= end || up[end] - a.way[end].y > 0.05) continue; // hardly a step, or no room to come down again
-    if (a.way.some((p, i) => up[i] - p.y > 0.3 && pathAt(p.x, p.z, roadWidth(a.d.s) / 2 + 3))) continue;
+    const end = a.way.length - 1, foot = (p) => pathAt(p.x, p.z, roadWidth(a.d.s) / 2 + 3);
+    if (last >= end || a.way.some((p, i) => i <= last && up[i] - p.y > 0.3 && foot(p))) continue;
+    let down = last + 1; // it has to be down here
+    while (down < end && !foot(a.way[down])) down++;
+    const slope = Math.max(SLIP[0], (top - a.way[down].y) / run[down]);
+    if (slope > SLIP[1]) continue;
+    for (let i = last + 1; i <= end; i++) up[i] = Math.max(a.way[i].y, i < down ? top - slope * run[i] : 0);
+    if (!a.way.some((p, i) => up[i] - p.y >= 1)) continue; // hardly a step
     a.way.forEach((p, i) => { p.y = up[i]; });
   }
 }
