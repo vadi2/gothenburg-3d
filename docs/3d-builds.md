@@ -25,7 +25,23 @@ Same place (Gustaf Adolfs torg), same cameras, 13:00.
 There is no CC0 shelter at Poly Haven. A ready-made scan has the better surface, a CAD model the right shape: **look for a scan first, and
 build only what must look like Gothenburg's and is not there**.
 
-LOADTIME
+**Speed.** Load time +3% (3 pairs; under 5% is noise). Frame time next to the bench -3%, by the shelter +4%, across the street +3%, with software rendering, so also
+noise; draw calls are the same. No graphics card was at hand to measure real frame rates. Both files are fetched after the game is playable. In Cinematic they wait behind larger
+downloads, and the old models show until then.
+
+Before (left) and after:
+
+**Before | After** Bench, Gustaf Adolfs torg, Standard, 13:00
+
+![Before and after: Bench, Gustaf Adolfs torg, Standard, 13:00](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t34-3d-builds/20261223124215-6044.jpg)
+
+**Before | After** Stop shelter, Norra Hamngatan, Standard, 13:00
+
+![Before and after: Stop shelter, Norra Hamngatan, Standard, 13:00](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t34-3d-builds/20261223124218-6108.jpg)
+
+**Before | After** Bench, Cinematic, 13:00 (only streets, houses and furniture loaded)
+
+![Before and after: Bench, Cinematic, 13:00 (only streets, houses and furniture loaded)](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t34-3d-builds/20261223124221-6175.jpg)
 
 ## What it cost
 - **Time.** Bench: 4 builds, under a minute from the first line to the finished shape. Shelter: 2 builds, about a minute. Each build takes 2 to 4 s. Finding
