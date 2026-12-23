@@ -1,5 +1,5 @@
-// Guard rails along the motorways and trunk roads: down the median and along the outer edge, and on ramps where something
-// hard or low is near. Steel W-beams on posts, one ribbon per tile. Planned and built in slices once the city runs, so that they
+// Guard rails along the motorways and trunk roads: down the median and along the outer edge, and on ramps while they run
+// beside the highway, on the outside of tight bends and where something hard or low is near. Steel W-beams on posts, one ribbon per tile. Planned and built in slices once the city runs, so that they
 // don't delay `ready`. Solid for the bike through ctx.posts. Railings of decks belong to bridges.js; only the barrier
 // between the two halves of a viaduct is made here.
 import { hash01 } from '../core/geo.js';
@@ -14,6 +14,8 @@ const NARROW = 3.2;      // m: one beam for both directions
 const NEAR = 7;          // m: something hard this close to the asphalt needs a rail
 const DROP = 1.6;        // m: so does ground this much lower 5 m out
 const SHORTEST = 24;     // m
+const BESIDE = 9;        // m between the asphalt of a ramp and of the highway it joins or leaves: its edge is the outer edge of both
+const TIGHT = 130;       // m, the radius of a ramp below which the outside of the bend has a rail
 const TILE = 250, REACH = 500, POST_REACH = 160; // m
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']);
 // The beam in section: how far it stands out towards the road, and its height.
@@ -24,11 +26,11 @@ export default {
   name: 'highway-rails',
   order: 51,
   async init(ctx) {
-    const { segments } = await ctx.load('roads');
-    const work = build(ctx, segments);
-    let done = false;
+    const [{ segments }, { points }] = await Promise.all([ctx.load('roads'), ctx.load('furniture')]);
+    let work = null, done = false;
     ctx.onUpdate(() => {
       if (done) return;
+      work ??= build(ctx, segments, points); // from here on, so that the map of trees doesn't compete with the start
       try {
         let step;
         ctx.spare(() => { step = work.next(); return step.done || step.value; }, 2); // true: it waits for others
@@ -41,8 +43,19 @@ export default {
   },
 };
 
-function* build(ctx, segments) {
+function* build(ctx, segments, points) {
   const streets = yield* streetIndex(ctx, segments);
+  let trees = null;
+  ctx.load('trees').then((d) => { trees = Object.values(d.trees); }, () => { trees = []; });
+  while (!trees) yield true;
+  // Where a rail would be in the way, and how far around it, m.
+  const things = new Grid(10);
+  for (const [list, r] of [[points.bus_stop, 14], [points.traffic_signals, 6], ...trees.map((l) => [l, 2])]) for (let i = 0; i < (list?.length ?? 0); i += 2) {
+    const x = list[i] / 10, z = -list[i + 1] / 10;
+    things.insert({ x, z, r }, x, z, x, z);
+    if (i % 4000 === 0) yield;
+  }
+  streets.busy = (x, z) => { for (const o of things.near(x, z, 14)) if ((o.x - x) ** 2 + (o.z - z) ** 2 < o.r * o.r) return true; return false; };
   const runs = [];
   let n = 0;
   for (const line of linesOf(streets.marked)) {
@@ -83,7 +96,7 @@ function plan(ctx, streets, line, side) {
       let ux = p.ux + (prev.ux - p.ux) * wa + (next.ux - p.ux) * wb, uz = p.uz + (prev.uz - p.uz) * wa + (next.uz - p.uz) * wb;
       const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l;
       const at = { x: p.ax + p.ux * t, z: p.az + p.uz * t, nx: -uz * side, nz: ux * side };
-      const need = wanted(ctx, streets, p, at, ground, side);
+      const need = wanted(ctx, streets, p, at, ground, side) ?? alongRamp(streets, line, i, t, at, side);
       if (!need) { end(false); before = null; continue; }
       const x = at.x + at.nx * need.off, z = at.z + at.nz * need.off, stop = taken(ctx, streets, p, x, z, ground);
       if (stop) { end(stop === 'deck'); before = stop; continue; }
@@ -126,6 +139,36 @@ function wanted(ctx, streets, p, { x, z, nx, nz }, ground, side) {
     }
   }
   return y - ground(x + nx * (p.hw + 5), z + nz * (p.hw + 5)) > DROP ? own : null;
+}
+
+/** The rail of a ramp where nothing hard or low is near. It gives way to bus stops, traffic lights and trees. */
+function alongRamp(streets, line, i, t, at, side) {
+  const p = line[i], off = p.hw + OUT;
+  if (!p.ramp || !((side > 0 && besideHighway(streets, p, at)) || bendsAway(line, i, t, side))) return null;
+  return streets.busy(at.x + at.nx * off, at.z + at.nz * off) ? null : { off, both: false, room: OUT - 0.3 };
+}
+/** Does the highway run along the other side of this ramp, the same way? n points away from it. */
+function besideHighway(streets, p, { x, z, nx, nz }) {
+  for (let g = 0.5; g <= BESIDE; g += 2) {
+    const qx = x - nx * (p.hw + g), qz = z - nz * (p.hw + g);
+    for (const o of streets.around(qx, qz)) {
+      if (!o.lanes || o.ux * p.ux + o.uz * p.uz < 0.9) continue;
+      const t = along(o, qx, qz);
+      if (Math.hypot(o.ax + o.ux * t - qx, o.az + o.uz * t - qz) < o.hw + 0.5) return true;
+    }
+  }
+  return false;
+}
+/** Is this side the outside of a tight bend? The bend is measured from 20 m before to 20 m after. */
+function bendsAway(line, i, t, side) {
+  const from = heading(line, i, t - 20), to = heading(line, i, t + 20);
+  const turn = Math.atan2(from.ux * to.uz - from.uz * to.ux, from.ux * to.ux + from.uz * to.uz); // positive: to the right
+  return -turn * side > 40 / TIGHT;
+}
+function heading(line, i, t) {
+  while (t < 0 && i > 0) t += line[--i].len;
+  while (t > line[i].len && i < line.length - 1) t -= line[i++].len;
+  return line[i];
 }
 
 /** What keeps a rail away from (x, z), if anything. */

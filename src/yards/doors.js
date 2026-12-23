@@ -1,0 +1,150 @@
+// What stands outside the doors of the post-war blocks: bicycle stands, benches and bins at the entrances, and one bin shed and one
+// frame for beating carpets per yard. The map knows none of them; they are invented, always in the same places.
+import { Grid } from '../core/spatial.js';
+import { flatToXZArray, distSqToSegment } from '../core/geo.js';
+import { indexGreen } from '../features/terrain-tree-beds.js';
+import { orient } from '../buildings/shapes.js';
+import { estates } from './estates.js';
+
+const OTHERS = [[-500, 1400, 1000, 3000], [-4000, 2700, -1200, 4200]]; // Chalmers and Guldheden, Högsbo: laid out elsewhere. [x0, z0, x1, z1]
+const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']); // may have a pavement beside them,
+const PAVED = 2.3;        // m wide
+const DOOR = 1.3;         // m to each side of an entrance that stay free
+const SLAB = 1.05;        // m; the paving under stands and sheds comes in pieces of this size
+const SHEDS = 75, CARPETS = 62; // m apart at least
+const TRIES = 26;
+export const PLACES = 5, APART = 0.42; // bicycles in a stand, m between them
+const PAINTS = ['#1f2123', '#1f2123', '#33373b', '#33373b', '#7f2b27', '#2b4766', '#cfcbbf', '#3c5c47', '#767c80', '#6d8fa3', '#b9a27a', '#58293d'];
+
+const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+
+/** Generator: pauses often. Returns lists of { x, z, rot, luck }, front towards (sin rot, cos rot); bikes also have lean, size, low and paint, stands the places left free. */
+export function* placeDoorThings(ctx) {
+  const data = {};
+  for (const layer of ['landuse', 'roads']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
+  const among = yield* estates(ctx), onGreen = indexGreen(data.landuse.landuse), { terrain } = ctx;
+  yield;
+  const out = { stand: [], bench: [], bin: [], carpets: [], shed: [], slab: [], bike: [] };
+  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), taken = new Grid(8), e = ctx.buildings.entrances;
+  let n = 0;
+  for (let i = 0; i < e.length; i += 2) { doors.insert({ x: e[i], z: e[i + 1] }, e[i], e[i + 1], e[i], e[i + 1]); if (!(++n % 2000)) yield; }
+  for (const t of ctx.trees.list) { trees.insert(t, t.x, t.z, t.x, t.z); if (!(++n % 1000)) yield; }
+  for (const s of data.roads.segments) {
+    if (s.t !== 'rail') continue;
+    const p = flatToXZArray(s.p);
+    for (let i = 0; i + 3 < p.length; i += 2) rails.insert([p[i], p[i + 1], p[i + 2], p[i + 3]], Math.min(p[i], p[i + 2]) - 3, Math.min(p[i + 1], p[i + 3]) - 3, Math.max(p[i], p[i + 2]) + 3, Math.max(p[i + 1], p[i + 3]) + 3);
+    if (!(++n % 400)) yield;
+  }
+
+  const kerbed = (s) => KERBED.has(s.cls);
+  /** Is (x, z) free ground? */
+  const open = (x, z) => {
+    if (ctx.blockedAt(x, z) || terrain.rockAt?.(x, z) || terrain.woodAt?.(x, z) > 0.4) return false;
+    const path = ctx.nearestRoad(x, z, 6), big = ctx.nearestRoad(x, z, 18, kerbed);
+    if (path && path.dist < (path.seg.width || 2) / 2 + 0.2) return false;
+    if (big && big.dist < big.seg.width / 2 + PAVED) return false;
+    if (rails.at(x, z).some(([ax, az, bx, bz]) => distSqToSegment(x, z, ax, az, bx, bz) < 9)) return false;
+    return !ctx.postAt?.(x, z, 0.4, 1, 0.01) && !ctx.postAt?.(x, z, 0.4, -1, -0.01);
+  };
+  /** Room for something w wide and from z0 to z1 deep in its own metres, on ground that differs by at most `uneven` m. trunk: m to the next tree. */
+  const fits = (x, z, rot, w, z0, z1, uneven, trunk = 0.5) => {
+    const s = Math.sin(rot), c = Math.cos(rot), a = Math.max(1, Math.ceil(w / 0.6)), b = Math.max(1, Math.ceil((z1 - z0) / 0.6)), r = Math.hypot(w / 2, Math.max(-z0, z1));
+    if (doors.near(x, z, r + DOOR).some((d) => { const dx = d.x - x, dz = d.z - z; return Math.abs(dx * c - dz * s) < w / 2 + DOOR && dx * s + dz * c > z0 - DOOR && dx * s + dz * c < z1 + DOOR; })) return false;
+    if (taken.near(x, z, r + 4).some((o) => Math.hypot(o.x - x, o.z - z) < 0.85 * r + o.r)) return false;
+    if (trees.near(x, z, r + trunk).some((t) => { const dx = t.x - x, dz = t.z - z, u = Math.abs(dx * c - dz * s) - w / 2, v = dx * s + dz * c; return u < trunk && v > z0 - trunk && v < z1 + trunk; })) return false;
+    let low = Infinity, high = -Infinity;
+    for (let i = 0; i <= a; i++) for (let j = 0; j <= b; j++) {
+      const u = (i / a - 0.5) * w, v = z0 + ((z1 - z0) * j) / b, px = x + c * u + s * v, pz = z - s * u + c * v, y = ctx.heightAt(px, pz);
+      low = Math.min(low, y); high = Math.max(high, y);
+      if (high - low > uneven || !open(px, pz)) return false;
+    }
+    return true;
+  };
+  const add = (sort, x, z, rot, r, more) => { const it = { x, z, rot, luck: hash(x, z, 1), ...more }; out[sort].push(it); if (r) taken.insert({ x, z, r }, x, z, x, z); return it; };
+  /** Paving under it, i pieces wide and j deep from its back edge z0, where there is lawn. */
+  const pave = (x, z, rot, many, deep, z0) => {
+    const s = Math.sin(rot), c = Math.cos(rot);
+    for (let i = 0; i < many; i++) for (let j = 0; j < deep; j++) {
+      const u = (i + 0.5 - many / 2) * SLAB, v = z0 + (j + 0.5) * SLAB, px = x + c * u + s * v, pz = z - s * u + c * v;
+      if (onGreen(px, pz) || terrain.pavedAt(px, pz) < 0.55) out.slab.push({ x: px, z: pz, rot, luck: hash(px, pz, 2) });
+    }
+  };
+
+  // At the doors. One landlord per house: stands beside every door or none.
+  const houses = [];
+  for (const b of ctx.buildings.data) {
+    if (!(++n % 300)) yield;
+    if (b.open || b.mh) continue;
+    const x0 = b.r[0][0] / 10, z0 = -b.r[0][1] / 10;
+    if (!among(x0, z0) || OTHERS.some(([a, c, d, f]) => x0 > a && x0 < d && z0 > c && z0 < f)) continue;
+    const ring = orient(b.r[0], true), taste = hash(x0, z0, 3);
+    let any = false;
+    for (let i = 0; i < ring.length; i += 2) {
+      const k = (i + 2) % ring.length, ax = ring[i], az = -ring[i + 1], L = Math.hypot(ring[k] - ax, -ring[k + 1] - az);
+      if (L < 3) continue;
+      const dx = (ring[k] - ax) / L, dz = (-ring[k + 1] - az) / L, nx = -dz, nz = dx, rot = Math.atan2(nx, nz);
+      for (const d of doors.near(ax + (dx * L) / 2, az + (dz * L) / 2, L / 2 + 1)) {
+        const m = (d.x - ax) * dx + (d.z - az) * dz;
+        if (m < 0 || m > L || Math.abs((d.x - ax) * nx + (d.z - az) * nz) > 0.3) continue;
+        any = true;
+        yield;
+        const luck = (q) => hash(d.x, d.z, q), side = luck(4) < 0.5 ? 1 : -1, at = (u, v) => [d.x + dx * u + nx * v, d.z + dz * u + nz * v];
+        const wide = PLACES * APART;
+        if (taste < 0.72 && luck(5) < 0.85) for (const s of [side, -side]) {
+          const [x, z] = at(s * (DOOR + 0.35 + wide / 2), 0.35);
+          if (!fits(x, z, rot, wide, 0.1, 2, 0.3)) continue;
+          const free = add('stand', x, z, rot, 1.2, { free: [] }).free;
+          pave(x, z, rot, 2, 2, -0.1);
+          const full = 0.25 + 0.65 * taste / 0.72;
+          for (let i = 0; i < PLACES; i++) {
+            const h = (q) => hash(x + i * 3.1, z - i * 1.7, q);
+            const u = (i + 0.5 - PLACES / 2) * APART;
+            if (h(6) > full) { free.push(u); continue; }
+            const v = 1.0 + 0.08 * h(7);
+            out.bike.push({ x: x + Math.cos(rot) * u + nx * v, z: z - Math.sin(rot) * u + nz * v, rot: rot + (h(8) < 0.88 ? Math.PI : 0) + 0.1 * (h(9) - 0.5), lean: 0.09 * (h(10) - 0.5) + 0.03, size: 0.95 + 0.08 * h(11), low: h(12) < 0.5, paint: PAINTS[Math.floor(h(13) * 0.999 * PAINTS.length)] });
+          }
+          break;
+        }
+        if (luck(14) < 0.34) for (const s of [-side, side]) {
+          const [x, z] = at(s * (DOOR + 1.1), 0.45);
+          if (!fits(x, z, rot, 1.7, -0.15, 0.8, 0.12)) continue;
+          add('bench', x, z, rot, 0.95);
+          break;
+        }
+        if (luck(15) < 0.4) for (const s of [side, -side]) {
+          const [x, z] = at(s * (DOOR + 0.25), 2.6);
+          if (!fits(x, z, rot, 0.4, -0.2, 0.3, 0.2)) continue;
+          add('bin', x, z, rot, 0.4);
+          break;
+        }
+      }
+    }
+    if (any) houses.push({ ring, x0, z0 });
+  }
+
+  // In the yards: turned to the nearest path or street, for whoever empties the bins or carries the carpets.
+  const spread = { shed: new Grid(40), carpets: new Grid(40) };
+  for (const { ring, x0, z0 } of houses) for (const [sort, apart, w, zb, zf, uneven, off] of [['shed', SHEDS, 4.8, -1.7, 2.6, 0.45, 5], ['carpets', CARPETS, 3, -0.8, 0.8, 0.3, 4]]) {
+    yield;
+    if (hash(x0, z0, 20) < 0.12) continue;
+    for (let t = 0; t < TRIES; t++) {
+      if (t % 4 === 3) yield;
+      const h = (q) => hash(x0 + t, z0 - t, q + (sort === 'shed' ? 30 : 40)), i = 2 * Math.floor(h(1) * 0.999 * (ring.length / 2)), k = (i + 2) % ring.length;
+      const ax = ring[i], az = -ring[i + 1], L = Math.hypot(ring[k] - ax, -ring[k + 1] - az), far = 6.5 + 14 * h(2), m = h(3);
+      if (L < 4) continue;
+      let x = ax + (ring[k] - ax) * m + ((ring[k + 1] - -az) / L) * far, z = az + (-ring[k + 1] - az) * m + ((ring[k] - ax) / L) * far;
+      if (spread[sort].near(x, z, apart).some((o) => Math.hypot(o.x - x, o.z - z) < apart)) continue;
+      const way = ctx.nearestRoad(x, z, 14, (s) => s.level === 0 && s.cls !== 'steps');
+      if (!way || way.dist < 0.5) continue;
+      // Its front to the way, and as close to it as the paving in front allows.
+      const rot = Math.atan2(way.x - x, way.z - z), gap = (way.seg.width || 2) / 2 + (kerbed(way.seg) ? PAVED : 0.25) + zf + (sort === 'shed' ? 0.05 : 1.2), move = way.dist - gap;
+      if (sort === 'shed' || move < 0) { x += Math.sin(rot) * move; z += Math.cos(rot) * move; }
+      if ([0, 1, 2, 3, 4, 5, 6, 7].some((q) => ctx.blockedAt(x + off * Math.cos(q * 0.785), z + off * Math.sin(q * 0.785))) || !fits(x, z, rot, w, zb, zf, uneven, sort === 'shed' ? 1 : 0.6)) continue;
+      const it = add(sort, x, z, rot, sort === 'shed' ? 2.6 : 1.5);
+      spread[sort].insert(it, x, z, x, z);
+      if (sort === 'shed') pave(x, z, rot, 4, 4, -1.6);
+      break;
+    }
+  }
+  return out;
+}
