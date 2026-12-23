@@ -7,7 +7,7 @@ import { Grid } from '../core/spatial.js';
 import { mergeGeos } from './furniture.js';
 import { closeUps } from '../bike/share-close-ups.js';
 import { outdoors } from '../bike/materials.js';
-import { slabGeometry, slabMaterial } from './bike-share-slab.js';
+import { PHOTOS, slabGeometry, slabMaterial } from './bike-share-slab.js';
 
 const DOCKS = 8, SPACING = 0.7;
 const HALF_LEN = (DOCKS * SPACING) / 2 + 0.6; // docks + sign at one end
@@ -49,7 +49,7 @@ export default {
     const symbols = mesh(bikeSymbol(THREE), '#d9dcd6', n * 2); // both sides of the sign
     symbols.castShadow = false;
     const slabs = mesh(slabGeometry(HALF_DEPTH, SLAB_DEPTH, HALF_LEN), '#8f8d88', n);
-    slabs.material = slabMaterial({ halfDepth: HALF_DEPTH, halfLen: HALF_LEN, docks: DOCKS, spacing: SPACING, middle: 0.3 });
+    slabs.material = slabMaterial({ halfDepth: HALF_DEPTH, halfLen: HALF_LEN, docks: DOCKS, spacing: SPACING, middle: 0.3, photo: ctx.materials.use(PHOTOS) });
     sign.material = outdoors(docks.material, 0.12); // street dirt and rain; one material, so one shader to compile
     docks.name = 'bike-share-docks'; sign.name = 'bike-share-signs'; bikes.name = 'bike-share-bikes'; slabs.name = 'bike-share-slabs'; symbols.name = 'bike-share-symbols';
 
