@@ -105,7 +105,7 @@ export default {
         held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
         roll: random() * 6, blink: 0, steer: 0, looks: random(), grow: anywhere ? 1 : 0,
         bikeWait: 0, squeeze: 0, dodge: 0,               // dodge: metres to the right of the normal path
-        push: 0, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
+        push: 0, waits: null, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
       };
       insertVehicle(lane, v);
       vehicles.push(v);
@@ -139,11 +139,11 @@ export default {
 
     /** Free distance to the vehicle in front, and its speed. */
     function leaderOf(v, out) {
-      out.gap = Infinity; out.speed = 0;
+      out.gap = Infinity; out.speed = 0; out.who = null;
       const q = v.lane.vehicles;
       for (let i = q.indexOf(v) - 1; i >= 0; i--) {
         if (v.lane.wide && q[i].side !== v.side) continue;
-        out.gap = q[i].s - v.s - (q[i].type.length + v.type.length) / 2; out.speed = q[i].speed;
+        out.gap = q[i].s - v.s - (q[i].type.length + v.type.length) / 2; out.speed = q[i].speed; out.who = q[i];
         return;
       }
       let dist = v.lane.length - v.s;
@@ -152,7 +152,7 @@ export default {
         for (let i = l.vehicles.length - 1; i >= 0; i--) {
           const o = l.vehicles[i];
           if (o === v || (l.wide && o.side !== v.side)) continue;
-          out.gap = dist + o.s - (o.type.length + v.type.length) / 2; out.speed = o.speed;
+          out.gap = dist + o.s - (o.type.length + v.type.length) / 2; out.speed = o.speed; out.who = o;
           return;
         }
         dist += l.length;
@@ -176,7 +176,7 @@ export default {
       if (first && (first.gone || first.lane.to.crossing !== x || first === v)) x.queued = null;
       if (red) return false;
       if (v.wait > 0) return false;
-      if (x.queued && x.queued.stuck > 3) return false;
+      if (x.queued && x.queued.stuck > 3) { v.waits = x.queued; return false; }
       const q = lane.vehicles, ahead = q[q.indexOf(v) - 1];
       if (ahead && !x.holders.has(ahead)) return false; // first come, first served
       let exit = null;
@@ -185,14 +185,14 @@ export default {
       for (const [o, h] of x.holders) {
         if (h.to === exit && o.lane !== exit) room += o.type.length + MIN_GAP;
         if (h.from === lane) continue;            // following each other
-        if (h.to === exit) return refuse(x, v);   // merging: one at a time
+        if (h.to === exit) { v.waits = o; return refuse(x, v); }   // merging: one at a time
         // Parallel streams that both go straight on don't cross.
         const straight = Math.cos(h.to.startDir - h.from.endDir) > 0.85 && Math.cos(exit.startDir - lane.endDir) > 0.85;
-        if (!straight || Math.abs(Math.cos(h.from.endDir - lane.endDir)) < 0.9) return refuse(x, v);
+        if (!straight || Math.abs(Math.cos(h.from.endDir - lane.endDir)) < 0.9) { v.waits = o; return refuse(x, v); }
       }
       // Don't block the box: there must be room to leave it again.
       const last = exit.vehicles[exit.vehicles.length - 1];
-      if (last && last.s - last.type.length / 2 + last.speed ** 2 / (2 * BRAKE) < room) return false;
+      if (last && last.s - last.type.length / 2 + last.speed ** 2 / (2 * BRAKE) < room) { v.waits = last; return false; }
       x.holders.set(v, { from: lane, to: exit });
       v.held.push({ crossing: x, entered: false, cleared: 0 });
       return true;
@@ -208,7 +208,7 @@ export default {
       return Math.abs(turn) < 0.6 ? 0 : -Math.sign(turn);
     }
 
-    const lead = { gap: 0, speed: 0 };
+    const lead = { gap: 0, speed: 0, who: null };
     function follow(v, gap, speed, desired) {
       const want = MIN_GAP + Math.max(0, v.speed * 1.1 + (v.speed * (v.speed - speed)) / (2 * Math.sqrt(ACCEL * BRAKE)));
       return ACCEL * (1 - (v.speed / desired) ** 4 - (want / Math.max(gap, 0.1)) ** 2);
@@ -219,6 +219,7 @@ export default {
       const lane = v.lane, next = v.route[0], toEnd = lane.length - v.s;
       const desired = lane.speed * v.cruise;
       leaderOf(v, lead);
+      v.waits = lead.gap < 4 ? lead.who : null;
       let a = follow(v, lead.gap, lead.speed, desired);
 
       // Slow down for the turn ahead / a slower road.
@@ -295,11 +296,10 @@ export default {
       if (v.push > 0) v.push -= dt;                // waiting for each other: one of them goes
       else if (v.seen) {
         if (v.alert || frame % 3 === v.turn) { v.blocker = null; v.aside = 0; v.eyes = lookOut(v, desired, forBike); }
-        if (Math.abs(v.aside) > Math.abs(v.squeeze)) v.squeeze = v.aside;
+        if (v.aside * v.squeeze >= 0 && Math.abs(v.aside) > Math.abs(v.squeeze)) v.squeeze = v.aside; // room for a tram comes first
         if (v.eyes < a) {
           a = v.eyes;
-          // Not when the other just waits for a light.
-          if (v.stuck > 28 || (v.stuck > 3 && v.blocker?.blocker === v && !(v.blocker.push > 0))) v.push = 3;
+          if (v.stuck > 28 || (v.stuck > 3 && inRing(v))) v.push = 3;
         } else v.blocker = null;
       }
 
@@ -399,6 +399,17 @@ export default {
         const k = cellOf(v.x, v.z), c = cells.get(k);
         if (c) c.push(v); else cells.set(k, [v]);
       }
+    }
+
+    /** Does the one v waits for wait, by way of others, for v? Then nobody moves until one of them goes. */
+    function inRing(v) {
+      let o = v.blocker;
+      for (let n = 0; o && n < 12; n++) {
+        if (o === v) return true;
+        if (o.push > 0) return false;              // already being sorted out
+        o = o.blocker || o.waits;
+      }
+      return false;
     }
 
     /** Acceleration that keeps v clear of the bodies in its way; sets v.aside where moving over is enough, and who is in the way. */
