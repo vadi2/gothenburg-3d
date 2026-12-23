@@ -1,9 +1,10 @@
 # Roofs
 
-**Wrong in the game:** colours too dark, surfaces empty.
+**Wrong in the game:** surfaces empty. The colours are close since #418.
 
 ## Colour
-Sampled from [magasin-air] (evening sun and shade) against the game at the same position, 18:00, Standard:
+Sampled from [magasin-air] (evening sun and shade) against the game at the same position, 18:00, Standard, before #418.
+Checked again after it: copper `#8c977d` (good), brown-red sheet `#624640` and `#5d332d` (still darker than the photo), black `#42484b`:
 | Material | Photo | Game |
 |---|---|---|
 | Copper, weathered | `#99a782`, dome `#bfdcbd` | `#7b907a` |
@@ -13,9 +14,6 @@ Sampled from [magasin-air] (evening sun and shade) against the game at the same 
 | New orange pantiles | `#a85b46` to `#b86047` | not seen inside the moat |
 | Light grey sheet | `#b1b9bb` | present, bluer |
 | Black sheet or felt | `#4a4841` | present |
-
-A likely cause, read in `src/features/buildings.js` (`addBuilding`, tagged roof colours): copper lightness is limited to 0.42–0.56
-and every pitched non-green roof to at most 0.36. In the photo the greens reach 0.80 and new tiles 0.50.
 
 ## How common is each colour
 - **Inside the moat green is common**, roughly a third of the roofs in [magasin-air] (counted by eye), on ordinary houses too. It is

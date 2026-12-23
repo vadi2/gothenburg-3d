@@ -1,11 +1,12 @@
 # Walls and windows
 
-**Wrong in the game:** too much saturated yellow, mustard and red; one material per house from top to bottom; every house in a row alike.
+**Wrong in the game:** one material and one even tone per house from top to bottom; whole rows alike. Since #418 the colours are paler: Haga went from mustard to
+white-grey, but now nearly every wooden house there has the *same* white-grey.
 
 ## Haga
 Seen [haga-street, haga-above]:
 - Boards are **white to pale grey**, some grey-green. No mustard in view. Horizontal and vertical boards on neighbouring houses.
-  The game shows mustard and light green boards at the east end.
+  The game's mustard and light green boards at the east end are gone since #418.
 - The other side of the street is **brick**: dirty yellow (`#896444`) as frame, corners and base, with red panels (`#825a3c`)
   between, dusk values. Tall gabled fronts, windows with brown frames, sloping brick or sheet sills.
 - The tall corner house is ochre brick with **darker red-brown bands as arches over every window**, one band per storey.
@@ -15,7 +16,7 @@ Seen [haga-street, haga-above]:
 
 ## Avenyn, from Parkgatan
 Seen [avenyn-air]. Building centres from the game's own data; these are single houses worth setting by hand:
-| House | Centre x,z | Real | Game |
+| House | Centre x,z | Real | Game before #418, which set these five by hand |
 |---|---|---|---|
 | East corner | 405,563 | Light grey-white rendered palace, 4 floors, heavy cornice, bays, light grey sheet roof | Red-brown brick, black roof |
 | West corner | 333,621 | White and cream, corner pavilions, wine-red mansard with small skylights | Yellow, black roof |
@@ -47,12 +48,12 @@ In the game that end of the square was low and red when first compared. The towe
 ## Gustaf Adolfs torg: Rådhuset (west side)
 Seen [radhuset]:
 - **Grey-white rusticated ground floor** (`#d3d4cf`), pale yellow (`#e4d7bd`) only as panels between light grey pilasters above.
-  Game: one even, stronger yellow all over.
 - Middle: projecting **stone portico**, paired columns, three arches, wide steps, balcony with balustrade, columns up to a pediment
-  with a carved relief and a flagpole. Game: flat front with a small door.
-- Dark clock turret with a short green top. Game: tall thin green needle.
+  with a carved relief and a flagpole.
+- Dark clock turret with a short green top.
 - The 1930s wing to the right is pale cream-pink (`#f0e9df`), smooth, windows **grouped to one side of each bay**, on a grey stone
-  base. Game: same yellow and window rhythm as the old part.
+  base.
+- The game has all of this since #417, seen from 35,10 in both levels: grey base and pilasters, yellow panels, three arches, pediment, low turret, pale pink wing.
 
 ### Börsen (north side)
 Seen [bf G5]: white render, `#c7c8ca` in half shade; **varnished orange-brown doors** `#a35536` in all five arches, the only strong colour on the house; dark green
