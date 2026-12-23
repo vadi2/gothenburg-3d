@@ -11,11 +11,11 @@ export const C = {
 };
 
 // Surface pattern per palette colour, drawn in the fragment shader (0 = plain): brick courses, stone blocks,
-// clay tiles, slate, seamed copper, plaster, planks, patinated bronze. From 9 up they only matter at night:
+// clay tiles, slate, seamed copper, plaster, planks, patinated bronze, roofing felt. From 9 up they only matter at night:
 // lit windows, the wheel's running lights, lit water, gilding. 11 and 13 also move: ripples and falling water.
 export const KIND = {
   yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
-  pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
+  roofing: 18, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour. */
@@ -130,7 +130,7 @@ export function surfaceMaterial(THREE, sky, fog, physical = false) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         // u runs level along the face, v up its slope, both in metres
         vec3 sT = abs(normal.y) > 0.999 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(normal.z, 0.0, -normal.x));
-        vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vPane = floor(aKind / 32.0); vKind = aKind - 32.0 * vPane; vRoom = step(16.5, vKind); vKind -= 2.0 * vRoom;
+        vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vPane = floor(aKind / 32.0); vKind = aKind - 32.0 * vPane; vRoom = step(abs(vKind - 17.0), 0.5); vKind -= 2.0 * vRoom;
         vSpot = position; vWall = min(0.55 - 0.5 * normal.y, 0.7); // lit from below`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${SURFACE_PARS}`)
@@ -234,6 +234,12 @@ vec3 surface(vec3 c) {
   }
   if (k == 7) return c * (1.0 - 0.4 * sLine(p.x, 0.22, 0.03, px.x));
   if (k == 8 || k == 16) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
+  if (k == 18) { // roofing felt: rolls a metre wide with tarred laps, patched here and there, pale where puddles have dried
+    float roll = floor(p.x), y = p.y + 8.0 * sHash(vec2(roll + 200.0, 5.0));
+    float sheet = sHash(vec2(roll + 200.0, floor(y / 8.0) + 90.0)), pool = sNoise(p * 0.16 + 70.0) * 0.7 + 0.3 * sNoise(p * 0.9 + 30.0);
+    c *= 1.0 + 0.2 * (sheet - 0.5) - 0.16 * step(0.94, sheet) + 0.34 * (smoothstep(0.5, 0.62, pool) - 0.6 * smoothstep(0.6, 0.72, pool));
+    return c * (1.0 - 0.42 * max(sLine(p.x, 1.0, 0.09, px.x), sLine(y, 8.0, 0.09, px.y)));
+  }
   return c;
 }
 // Roughness and metalness. Glass counts as a dim mirror: what shows in a pane by day is the sky, hardly the room.
@@ -310,6 +316,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
 
 const TREAD_PALE = paint('#a09a8d', 'step');
 const NICHE = paint('#a5906a', 'brick');
+const PLANT = '#a9adab'; // sheet metal on the roofs
 /** Tiny modelling kit: collects coloured primitives and merges them into one BufferGeometry. */
 export function createKit(THREE) {
   const UP = new THREE.Vector3(0, 1, 0), color = new THREE.Color();
@@ -386,8 +393,8 @@ export function createKit(THREE) {
         }
         p.tris(w, hex); p.tris(t, topHex);
       },
-      /** Big flat-roofed brick hall: stone plinth down to y0, shallow brick strips, string course and coping. No strips where `bare(x, z)`. */
-      hall(ring, y0, top, bare = () => false) {
+      /** Big flat-roofed brick hall: stone plinth down to y0, shallow brick strips, string course and coping. No strips where `bare(x, z)`; `taken` = [x0, x1, z0, z1] boxes that stand on the roof. */
+      hall(ring, y0, top, bare = () => false, taken = []) {
         p.prism(p.grow(ring, 0.15), y0, 0.7, C.graniteDark, C.graniteDark);
         p.prism(ring, 0.7, top, C.yellow, C.roofing);
         ring.forEach((a, i) => {
@@ -406,7 +413,28 @@ export function createKit(THREE) {
           for (let k = 0, m = Math.floor(l / 0.8); k < m; k++) put((l * (k + 0.5)) / m, top - 0.32, 0.36, 0.42, 0.62, C.yellow); // toothed course under the coping
         });
         p.prism(p.grow(ring, 0.25), top - 1.6, top - 1.25, C.yellowDark, C.yellowDark);
-        p.prism(p.grow(ring, 0.3), top - 0.1, top + 0.45, C.granite, C.roofing);
+        p.flatRoof(p.grow(ring, 0.3), top - 0.1, top + 0.45);
+        // What stands on every big flat roof: domed roof lights, vent pipes and a few boxes of machinery, clear of the edge and of `taken`.
+        const flat = ring.flat(), y = top + 0.1, free = (x, z, r) => !taken.some(([a, b, c, d]) => x > a - r && x < b + r && z > c - r && z < d + r)
+          && [[-r, -r], [r, -r], [r, r], [-r, r], [0, r], [0, -r], [r, 0], [-r, 0]].every(([u, v]) => pointInRing(x + u, z + v, flat));
+        const xs = ring.map((v) => v[0]), zs = ring.map((v) => v[1]);
+        for (let x = Math.min(...xs) + 4, i = 0; x < Math.max(...xs); x += 6.5, i++) for (let z = Math.min(...zs) + 4, k = 0; z < Math.max(...zs); z += 6.5, k++) {
+          const what = (i * 7 + k * 5) % 11;
+          if (what % 3 === 0 && free(x, z, 2)) { p.box(1.5, 0.4, 1.5, PLANT, x, y + 0.2, z); p.cyl(0.5, 0.92, 0.24, 4, C.white, x, y + 0.52, z); }
+          else if (what === 4 && free(x, z, 2.6)) { p.box(3, 1.5, 2, PLANT, x, y + 0.9, z); p.cyl(0.6, 0.6, 0.2, 12, C.dark, x - 0.6, y + 1.72, z); p.box(0.7, 0.6, 2.4, C.graniteDark, x + 0.9, y + 0.4, z + 1); }
+          else if (what % 3 === 2 && free(x, z, 1)) { p.cyl(0.14, 0.14, 0.9, 8, C.dark, x, y + 0.45, z); p.cyl(0.05, 0.28, 0.16, 8, C.dark, x, y + 1, z); }
+        }
+      },
+      /** Felt roof sunk behind a stone parapet that rises from y0 to y1. */
+      flatRoof(ring, y0, y1) {
+        const inner = p.grow(ring, -0.45), out = [], s = winding(ring), floor = y1 - 0.35;
+        p.prism(ring, y0, floor, C.granite, C.roofing);
+        const quad = (A, B, T, D) => (s < 0 ? out.push(...A, ...B, ...T, ...A, ...T, ...D) : out.push(...B, ...A, ...D, ...B, ...D, ...T));
+        ring.forEach((a, i) => {
+          const k = (i + 1) % ring.length, b = ring[k], c = inner[k], d = inner[i], at = (v, y) => [v[0], y, v[1]];
+          quad(at(a, floor), at(b, floor), at(b, y1), at(a, y1)); quad(at(a, y1), at(b, y1), at(c, y1), at(d, y1)); quad(at(d, y1), at(c, y1), at(c, floor), at(d, floor));
+        });
+        p.tris(out, C.granite);
       },
       /** The ring moved outward by d metres, for plinths and cornices. */
       grow(ring, d) {
@@ -514,7 +542,7 @@ export function createKit(THREE) {
           ball, rod,
           loft: (list, ref) => p.loft(list.map(([a, b, c, ru, rv]) => [...v([a, b, c]), ru * k, rv * k]), hex, ref),
           fin(a, b, c, d) { const [A, B, D, E] = [a, b, c, d].map(v); p.tris([...A, ...B, ...D, ...A, ...D, ...E, ...A, ...D, ...B, ...A, ...E, ...D], hex); },
-          bowl(profile, a, b, c) { p.lathe(profile.map(([q, h]) => [q * k, h * k]), 14, hex, ...v([a, b, c])); },
+          bowl(profile, a, b, c) { p.add(new THREE.LatheGeometry(profile.map(([q, h]) => new THREE.Vector2(q * k, h * k)), 28), hex, at(...v([a, b, c]))); },
           limb(a, b, ra, rb) { rod(a, b, ra, rb); ball(ra * 0.98, ...a); ball(rb * 0.98, ...b); },
         };
       },
