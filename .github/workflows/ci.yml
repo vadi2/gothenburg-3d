@@ -62,7 +62,11 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           git worktree add base HEAD^1
-          (cd base && npm ci && npm run build)
+          # A base that does not build must not block the pull request that repairs it.
+          if ! (cd base && npm ci && npm run build); then
+            echo '::warning::The base branch does not build, so there is nothing to compare load time with.'
+            exit 0
+          fi
           node tests/load-compare.mjs base/dist dist
 
       - name: List the merges since main was last green
