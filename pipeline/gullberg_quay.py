@@ -13,6 +13,10 @@ OPEN = 26                             # m of river needed beside the quay
 GONE = {"Astoria"}                    # as LEFT in src/landmarks/afloat.js
 
 
+# Old wooden boats, as in the photos of the quay: a fishing boat and a two-master. Kinds from 4 on are written as 8, 9...
+BOATS = [*MOORED, (12.0, 3.9), (15.5, 4.3)]
+
+
 def load(name, key):
     return json.load(open(f"public/data/{name}.json"))[key]
 
@@ -42,8 +46,8 @@ def main():
     rows = [r for r in rows if not strip.contains(Point(r[1] / 10, r[2] / 10))]
     rnd, placed, s = random.Random(5), [], 2.0
     while s < line.length - 20:
-        k = rnd.choice([1, 2, 2, 3, 3])
-        length, beam = MOORED[k]
+        k = rnd.choice([1, 2, 2, 3, 4, 4, 4, 5, 5])
+        length, beam = BOATS[k]
         a, b = line.interpolate(s), line.interpolate(s + length)
         h = math.atan2(b.x - a.x, b.y - a.y)
         turned = rnd.random() < .4
@@ -55,7 +59,7 @@ def main():
             if a.distance(b) > length * .97 and free.contains(g) and water.contains(far) and all(g.distance(q) > 1.5 for q in placed):
                 placed.append(g)
                 star = (side < 0) != turned  # the quay is to starboard
-                rows.append([k + (4 if star else 0), round(x * 10), round(y * 10), round(((h + (math.pi if turned else 0)) % (2 * math.pi)) * 100)])
+                rows.append([(k & 3) + (4 if star else 0) + (8 if k > 3 else 0), round(x * 10), round(y * 10), round(((h + (math.pi if turned else 0)) % (2 * math.pi)) * 100)])
                 s += length + rnd.choice([2.5, 3, 4, 5, 14])
                 break
         else:
