@@ -1451,7 +1451,7 @@ vec3 fAcross(vec2 hit, float seed, float px) {
 }
 
 // What a pane mirrors along \`back\`: the sky, or the houses across the street.
-vec3 fMirror(vec3 back, vec3 nrm, vec2 at, float seed, float far, float px1) {
+vec3 fMirror(vec3 back, vec3 nrm, vec2 at, float seed, float far, float px1, float bend) {
   #ifdef SKY_IN_GLASS
     vec3 to = transformDirectionByInverseViewMatrix(back, viewMatrix);
     to.y = max(to.y, 0.12);
@@ -1460,8 +1460,8 @@ vec3 fMirror(vec3 back, vec3 nrm, vec2 at, float seed, float far, float px1) {
     mirrored = mix(mirrored, vec3(grey), 0.3);      // window glass greys a deep blue sky
     vec3 wUp = viewMatrix[1].xyz;
     vec2 hit = at + vec2(dot(back, cross(wUp, nrm)), dot(back, wUp)) * 17.0 / max(dot(back, nrm), 0.06);
-    // Old panes are not flat: what they mirror bends from place to place.
-    hit += (vec2(fNoise(at * 2.6 + seed * 17.0), fNoise(at.yx * 2.2 + seed * 31.0)) - 0.5) * 0.9 * (1.0 - far);
+    // Old panes are not flat (bend, in metres): what they mirror is a little out of true.
+    hit += (vec2(fNoise(at * 2.6 + seed * 17.0), fNoise(at.yx * 2.2 + seed * 31.0)) - 0.5) * bend * (1.0 - far);
     return mix(fAcross(hit, seed, px1 * 2.0 + 0.1) * grey * 1.7, mirrored, smoothstep(-0.3, 0.3, hit.y - fEaves(hit.x, seed)));
   #else
     return vec3(0.1, 0.13, 0.16);
@@ -1833,7 +1833,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         if (near > 0.0 && pane > 0.0) stair = mix(stair, fRoom(q, into, vec4(half_.x + 0.5, -mid, 2.7 - mid, 4.0), (floor(seed * 19.0) + 0.7) / 43.0, false, px1, bulbs), near);
         inside = mix(inside, stair * 0.16, pane) * (1.0 - mirror * clear);
         fSun *= 1.0 - 0.6 * clear * near;
-        fGlow = (fMirror(reflect(-viewDir, nrm), nrm, vec2(u, v), seed, far, px1) * mirror + vec3(1.0, 0.72, 0.42) * (stair * 1.1 + bulbs) * uNight * 0.6 * (1.0 - mirror)) * clear;
+        fGlow = (fMirror(reflect(-viewDir, nrm), nrm, vec2(u, v), seed, far, px1, style <= 2 || style == 4 ? 0.3 : 0.0) * mirror + vec3(1.0, 0.72, 0.42) * (stair * 1.1 + bulbs) * uNight * 0.6 * (1.0 - mirror)) * clear;
       }
     } else {
       // Glass: dark room, curtains in some, sky reflection that grows at grazing angles.
@@ -1862,7 +1862,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       vec3 lean = normalize(nrm + viewMatrix[1].xyz * tilt * 0.035);
       vec3 back = reflect(-viewDir, lean);
       float mirror = (style == 5 ? 0.3 : 0.13) + (style == 5 ? 0.7 : 0.87) * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 5.0);
-      vec3 mirrored = fMirror(back, nrm, vec2(u, v), seed, far, px1);
+      vec3 mirrored = fMirror(back, nrm, vec2(u, v), seed, far, px1, style <= 2 || style == 4 ? 0.3 : 0.0);
       glass = 1.0 - curtain;
       // Glazing bars, then the shadow of the lintel in the reveal.
       float bars = 0.0;
