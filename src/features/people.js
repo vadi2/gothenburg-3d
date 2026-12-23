@@ -338,6 +338,7 @@ export default {
       groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, hold: 9, over: 0, passing: 0, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
       if (scanned) embody(groups[groups.length - 1]);
+      return groups[groups.length - 1];
     }
     function company() {
       const r = rand();
@@ -379,6 +380,20 @@ export default {
     }
     const pace = (members) => (members.length > 1 ? between(0.95, 1.25) : between(1.1, 1.65));
 
+    /** A free place to wait on a platform, taken from now on: mostly where the front half of the tram stops, a good step back from the kerb. */
+    function platformSpot(it, pair) {
+      const { kerb, w } = it.on;
+      for (let t = 0; t < 8; t++) {
+        const k = kerb[Math.min(kerb.length - 3, 2 + Math.floor((1 - rand() ** 1.5) * (kerb.length - 4)))], o = pair ? w / 2 + 0.15 : between(0.75, w - 0.3);
+        const x = k.x + k.rx * o, z = k.z + k.rz * o;
+        if (badSpot(x, z) || byPost(x, z, pair ? 0.5 : 0.4) || it.taken.some((q) => Math.hypot(q.x - x, q.z - z) < 1.3)) continue;
+        const place = { x, z, h: Math.atan2(-k.rx, -k.rz) + between(-0.7, 0.7) };
+        it.taken.push(place);
+        return place;
+      }
+      return null;
+    }
+
     function spawnOn(it) {
       if (it.kind === 'path') {
         if (!isOpen(it)) return;
@@ -391,17 +406,10 @@ export default {
         if (standing) addGroup({ mode: 'stand', x: p[0], z: p[1], y: 0.05, members: rand() < 0.3 ? [person(0, 0, 0, POSE_PHONE)] : circle(rand() < 0.6 ? 2 : rand() < 0.7 ? 3 : 4) });
         else addGroup({ mode: 'roam', it, x: p[0], z: p[1], tx: p[0], tz: p[1], y: 0.05, members, reach: span(members), speed: pace(members) });
       } else if (it.kind === 'platform') {
-        const { kerb, w } = it.on, pair = w > 1.7 && rand() < 0.25;
-        for (let t = 0; t < 8; t++) {
-          // Mostly where the front half of the tram stops, a good step back from the kerb.
-          const k = kerb[Math.min(kerb.length - 3, 2 + Math.floor((1 - rand() ** 1.5) * (kerb.length - 4)))], o = pair ? w / 2 + 0.15 : between(0.75, w - 0.3);
-          const x = k.x + k.rx * o, z = k.z + k.rz * o;
-          if (badSpot(x, z) || byPost(x, z, pair ? 0.5 : 0.4) || it.taken.some((q) => Math.hypot(q[0] - x, q[1] - z) < 1.3)) continue;
-          it.taken.push([x, z]);
-          const members = pair ? circle(2) : [person(0, 0, 0, rand() < 0.45 ? POSE_PHONE : POSE_NONE)];
-          addGroup({ mode: 'stand', waiting: true, x, z, y: 0.3, h: Math.atan2(-k.rx, -k.rz) + between(-0.7, 0.7), members });
-          return;
-        }
+        const pair = it.on.w > 1.7 && rand() < 0.25, place = platformSpot(it, pair);
+        if (!place) return;
+        const members = pair ? circle(2) : [person(0, 0, 0, rand() < 0.45 ? POSE_PHONE : POSE_NONE)];
+        addGroup({ mode: 'stand', waiting: true, x: place.x, z: place.z, y: 0.3, h: place.h, it, place, members });
       } else if (it.kind === 'bench') {
         if (solidAt(it.x, it.z) || solidAt(it.x + Math.sin(it.h) * 0.5, it.z + Math.cos(it.h) * 0.5)) return;
         const two = rand() < 0.4, side = between(0.3, 0.5) * (rand() < 0.5 ? 1 : -1);
@@ -456,6 +464,7 @@ export default {
 
     // ---------- Keep the surroundings populated.
     let onPlatforms = false;
+    const quays = []; // the platforms, as items
     /** The tram platforms are laid some seconds after the start. */
     function addPlatforms() {
       onPlatforms = true;
@@ -463,7 +472,7 @@ export default {
         if (on.w < 1.3 || on.kerb.length < 8) continue; // no room to stand back
         const { x, z } = on.kerb[on.kerb.length >> 1], c = cellAt(x, z), pop = Math.min(8, 2 + density(x, z) * 25);
         const it = { kind: 'platform', x, z, on, pop, taken: [] };
-        c.items.push(it); c.pop += pop;
+        c.items.push(it); c.pop += pop; quays.push(it);
         if (c.active) for (let k = Math.floor(pop + rand()); k > 0; k--) spawnOn(it);
       }
     }
@@ -539,7 +548,7 @@ export default {
         if (l) l.push(g); else crowdHash.set(k, [g]);
       }
       for (const g of groups) {
-        if (g.fresh || g.mode === 'sit' || !isOut(g)) continue;
+        if (g.fresh || g.mode === 'sit' || g.mode === 'led' || !isOut(g)) continue;
         const ix = Math.floor(g.x / HASH), iz = Math.floor(g.z / HASH);
         let sx = 0, sz = 0;
         g.hold = 9;
@@ -652,7 +661,7 @@ export default {
     const bike = { on: false, x: 0, z: 0, fx: 0, fz: 0, reach: 0 };
     function step(g, dt) {
       let go = g.pause > 0 ? 0 : Math.min(g.hold, wet && !g.run ? g.speed * 1.15 : g.speed), zone = null;
-      if (zoneCount && !g.fresh) {
+      if (zoneCount && !g.fresh && g.mode !== 'led') {
         const ux = Math.sin(g.h), uz = Math.cos(g.h);
         zone = zoneAt(g.x, g.z);
         if (zone) {
@@ -707,11 +716,13 @@ export default {
           tx = g.x - g.px + (dx / d) * g.v * dt; tz = g.z - g.pz + (dz / d) * g.v * dt;
         }
         if (d < 0.6) { tx = g.x - g.px; tz = g.z - g.pz; }
+      } else if (g.mode === 'led') {
+        [tx, tz] = g.lead(g, dt, turnTo);
       } else { tx = g.x - g.px; tz = g.z - g.pz; }
 
       // Step aside for the bike.
       let flee = false, wx = g.ax, wz = g.az, quick = 2.5;
-      if (bike.on && !g.table) { // a table is solid: the bike cannot get at them
+      if (bike.on && !g.table && !g.rise) { // a table is solid: the bike cannot get at them
         const rx = g.x - bike.x, rz = g.z - bike.z, ahead = rx * bike.fx + rz * bike.fz;
         if (ahead > -0.8 && ahead < bike.reach) {
           const right = -rx * bike.fz + rz * bike.fx, room = g.members.length > 1 ? 1.7 : 1.3;
@@ -756,6 +767,38 @@ export default {
       g.phase += ((g.v * dt) / (g.run ? 2 : STRIDE)) * Math.PI * 2;
       g.fresh = false;
     }
+
+    // ---------- For features that lead somebody (trams/boarding.js): mode 'led', where lead(g, dt, turnTo) returns the next [x, z].
+    /** Can one walk straight from a to b, on foot all the way: no walls, posts, tracks or car roads? */
+    function wayFree(ax, az, bx, bz) {
+      const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.45);
+      for (let k = 1; k <= n; k++) {
+        const x = ax + ((bx - ax) * k) / n, z = az + ((bz - az) * k) / n;
+        if (badSpot(x, z) || byPost(x, z, 0.3)) return false;
+      }
+      return true;
+    }
+    /** The nearest place within r on each footpath around, nearest first. */
+    function pathsNear(x, z, r) {
+      const found = [], seen = new Set(), cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const e of cells.get(bkey(cx + i, cz + j))?.items || []) {
+        if (e.kind !== 'path' || e.cross || seen.has(e)) continue;
+        seen.add(e);
+        let best = null, bd = r;
+        for (let k = 0; k < e.xz.length - 2; k += 2) {
+          const ax = e.xz[k], az = e.xz[k + 1], dx = e.xz[k + 2] - ax, dz = e.xz[k + 3] - az, l2 = dx * dx + dz * dz || 1;
+          const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)), px = ax + dx * t, pz = az + dz * t, d = Math.hypot(px - x, pz - z);
+          if (d < bd) { bd = d; best = { e, d, x: px, z: pz, i: k / 2, s: e.cum[k / 2] + t * Math.sqrt(l2) }; }
+        }
+        if (best && isOpen(e)) found.push(best);
+      }
+      return found.sort((a, b) => a.d - b.d);
+    }
+    ctx.crowd = {
+      get groups() { return groups; }, stops: quays, add: addGroup, platformSpot, wayFree, pathsNear, badSpot, isOut,
+      remove(g) { const i = groups.indexOf(g); if (i >= 0) { groups.splice(i, 1); count -= g.members.length; } },
+      leavePlace(g) { const l = g.it?.taken, i = l ? l.indexOf(g.place) : -1; if (i >= 0) l.splice(i, 1); g.place = null; },
+    };
 
     // ---------- Drawing.
     const painted = clearLens(dress(new THREE.MeshLambertMaterial({ name: 'people' }), uniforms, true, ctx.quality === 'cinematic'));
@@ -924,8 +967,10 @@ export default {
             p.lift += (p.step - p.lift) * Math.min(1, dt * 12); // up and down the kerb
           }
           if (g.table && Math.hypot(x - cp.x, z - cp.z) > 3.2) tableware.add(g, p, x, z, d); // goes with its owner, whom lens-fade.js hides from there on
-          if (p.scan && d < scanReach && scanned.draw(g, p, x, ground + (p.lift ?? g.y), z, g.h + p.yaw, d)) continue;
-          draw(c, g, p, x, ground + (p.lift ?? g.y), z, g.h + p.yaw, g.phase / p.size + p.seed, g.run ? Math.max(0, g.v / 2.1) : Math.min(1, g.v / 1.2),
+          let y = ground + (p.lift ?? g.y);
+          if (g.rise) y += (g.deckY - y) * g.rise; // on the step of a tram
+          if (p.scan && d < scanReach && scanned.draw(g, p, x, y, z, g.h + p.yaw, d)) continue;
+          draw(c, g, p, x, y, z, g.h + p.yaw, g.phase / p.size + p.seed, g.run ? Math.max(0, g.v / 2.1) : Math.min(1, g.v / 1.2),
             p.pose > POSE_TALK ? p.pose + 0.99 * g.up : p.pose || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
         }
       }
