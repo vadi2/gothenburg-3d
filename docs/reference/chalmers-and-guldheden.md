@@ -1,7 +1,7 @@
 # Chalmers, Näckrosen, Landala and Guldheden
 
 The hills south of the centre, read off the city museum's book [chalmers] (see [photos.md](photos.md)). **Seen** = in a photo; **written** = in the book's text;
-**assumed** is marked. Hex values are photo pixels. Compared in Standard on b147e21 at 14:00; Chalmersplatsen, Kopparbunken and Doktor Forselius backe also in Cinematic, with the same faults.
+**assumed** is marked. Hex values are photo pixels. Compared in Standard on b147e21 at 14:00; Chalmersplatsen, Kopparbunken and Doktor Forselius backe also in Cinematic, with the same faults. **Since #557** the campus is brick with green edges and Kopparbunken a closed green hall (looked at on 09b77e8).
 
 ## Every tall house of flats has an office's glass wall
 `classify()` in `src/buildings/classify.js` says `if (h > 27 ...) return MODERN` before it looks at the kind of house. So **all 132 homes over 27 m** (counted in `buildings.json`: classes
