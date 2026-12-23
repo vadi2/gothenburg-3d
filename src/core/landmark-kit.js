@@ -51,6 +51,8 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     return ring;
   };
 
+  const footings = []; // world corners [x,z] x 4 of each flight of steps, see noGrass()
+
   /** Place one site. `ring` = flat world [x,z,...] outline used to find the ground level: its mean, or `level(mean, max)`. */
   const site = (name, x, z, rot, ring, build, level = (mean) => mean) => {
     let min = Infinity, max = -Infinity, sum = 0;
@@ -74,6 +76,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
         const turned = new THREE.Matrix4().makeBasis(new THREE.Vector3(nx, 0, nz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-nz, 0, nx));
         parts.add(new THREE.ExtrudeGeometry(new THREE.Shape([...above, ...below]), { depth: w, bevelEnabled: false }), C.granite, turned.setPosition(sx + nz * w / 2, 0, sz - nx * w / 2));
       }
+      if (above.length) footings.push([[-0.2, -1], [d + 0.5, -1], [d + 0.5, 1], [-0.2, 1]].map(([q, o]) => { const u = o * (w / 2 + 0.35); return world(sx + nx * q + nz * u, sz + nz * q - nx * u); }));
       if (top - y < 0.3) return;
       for (const o of [-w / 2 + 0.12, w / 2 - 0.12]) { // handrails
         const at = (q, h) => [sx + nx * q + nz * o, h, sz + nz * q - nx * o], a = at(landing, top + 0.95), b = at(d, y + RISE + 0.95);
@@ -104,6 +107,18 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     group.add(m);
     return m;
   };
+  /** Call after the last site: a sheet over all steps that only terrain-grass.js sees (layer 2), so no blades grow through them. */
+  const noGrass = () => {
+    const pos = footings.flatMap((c) => [0, 2, 1, 0, 3, 2].flatMap((i) => [c[i][0], ctx.heightAt(...c[i]) + 0.4, c[i][1]]));
+    const sheet = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)), new THREE.MeshBasicMaterial({ color: '#77736c', side: THREE.DoubleSide }));
+    sheet.name = 'landmark-steps';
+    sheet.layers.set(2);
+    sheet.userData.noTile = true;
+    const last = new THREE.Group(); // over the parks
+    last.renderOrder = 2.6;
+    last.add(sheet);
+    ctx.scene.add(last);
+  };
   /** Convex collider around a world point. */
   const circle = (x, z, r, n = 12) => {
     const out = new Float64Array(n * 2);
@@ -112,7 +127,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   };
   const solid = (x, z, r, n) => { const c = circle(x, z, r, n); ctx.addCollider(c, 'landmark'); return c; };
 
-  return { kit, mat, group, replace, site, circle, solid };
+  return { kit, mat, group, replace, site, circle, solid, noGrass };
 }
 
 /** Procedural masonry and roofing. Patterns fade out before they get smaller than a pixel.
