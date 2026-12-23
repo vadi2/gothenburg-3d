@@ -33,7 +33,13 @@ export function buildBrickHouse(THREE, p, fine) {
   const win = { frame: DARK, fw: 0.12, out: 0.05, bar: FRAME, bars: [1, 1], thick: 0.04, lit: 0.45 };
   const flat = { depth: 0.03 }; // the first floor: right behind it stands the wall of the ground floor's own house
   const y = (k) => FIRST + k * FLOOR;
-  const stripe = (e, y0, y1, d, hex) => f.block(...along(e, e.len / 2), ...e.n, e.len, y0, y1, d, hex);
+  /** Flat strip `d` metres in front of a wall point, with an underside if it stands out enough to show one. No ends, no top. */
+  const strip = ([x, z], [nx, nz], w, y0, y1, d, hex) => {
+    const h = w / 2, P = (u, v, q) => [x + nz * u + nx * q, v, z - nx * u + nz * q];
+    f.quad(hex, P(-h, y0, d), P(h, y0, d), P(h, y1, d), P(-h, y1, d), [nx, 0, nz]);
+    if (d > 0.03) f.quad(hex, P(-h, y0, 0), P(h, y0, 0), P(h, y0, d), P(-h, y0, d), [0, -1, 0]);
+  };
+  const stripe = (e, y0, y1, d, hex) => (d > 0.1 ? f.block(...along(e, e.len / 2), ...e.n, e.len, y0, y1, d, hex) : strip(along(e, e.len / 2), e.n, e.len, y0, y1, d, hex));
   for (const e of sides.slice(4)) wall(f, e, YARD, EAVE, BRICK);
   f.band(yard, EAVE - 1.0, EAVE - 0.86, 0.1, MOULD); f.band(yard, EAVE - 0.42, EAVE - 0.2, 0.34, MOULD); f.band(yard, EAVE - 0.2, EAVE, 0.55, MOULD);
 
@@ -62,11 +68,11 @@ export function buildBrickHouse(THREE, p, fine) {
       }
       if (i) { // sunk panels between the top windows
         const [a, b] = along(e, from + step * i);
-        f.block(a, b, ...e.n, 0.62, y(3) + 0.1, y(3) + 1.85, 0.03, PANEL); f.block(a, b, ...e.n, 0.34, y(3) + 0.35, y(3) + 1.6, 0.055, BRICK);
+        strip([a, b], e.n, 0.62, y(3) + 0.1, y(3) + 1.85, 0.015, PANEL); strip([a, b], e.n, 0.34, y(3) + 0.35, y(3) + 1.6, 0.03, BRICK);
       }
     }
     for (let t = 0.3; t < e.len; t += 0.45) f.block(...along(e, t), ...e.n, 0.2, EAVE - 0.72, EAVE - 0.42, 0.26, MOULD); // brackets of the cornice
-    if (fine) for (let k = 2; k < 4; k++) for (let t = 0.2; t < e.len; t += 0.3) f.block(...along(e, t), ...e.n, 0.13, y(k) - 0.42, y(k) - 0.24, 0.05, DARK); // a row of teeth under each floor
+    if (fine) for (let k = 2; k < 4; k++) for (let t = 0.2; t < e.len; t += 0.3) strip(along(e, t), e.n, 0.13, y(k) - 0.42, y(k) - 0.24, 0.03, DARK); // a row of teeth under each floor
     for (const c of cols) for (let k = 0; k < 3; k++) if (y(k) - 1.2 > Math.max(foot(c), foot(c + 1)) || foot(c) + foot(c + 1) === 2 * BASE) balcony(f, p, along(e, from + step * (c + 1)), e.n, step * 2 + 0.2, y(k) - 0.42);
     for (let i = 1; i < n; i += 3) gable(f, along(e, from + step * (i + 0.5)), e.n);
     f.drain(e, s < 2 ? e.len - 2.15 : 2.15, BASE + 0.5, EAVE - 0.4, { out: 0.12 });
@@ -95,7 +101,7 @@ function balcony(f, p, [x, z], [nx, nz], w, y) {
   for (const u of [-h + 0.45, 0, h - 0.45]) { f.block(...[0, 2].map((i) => P(u, 0, 0)[i]), nx, nz, 0.26, y - 0.75, y - 0.28, 0.34, MOULD); f.block(...[0, 2].map((i) => P(u, 0, 0)[i]), nx, nz, 0.26, y - 0.5, y - 0.28, 0.72, MOULD); }
   const corners = [[-h + 0.06, 0], [-h + 0.06, D - 0.06], [h - 0.06, D - 0.06], [h - 0.06, 0]];
   for (let i = 0; i < 3; i++) {
-    const [u0, d0] = corners[i], [u1, d1] = corners[i + 1], n = Math.round(Math.hypot(u1 - u0, d1 - d0) / 0.15);
+    const [u0, d0] = corners[i], [u1, d1] = corners[i + 1], n = Math.round(Math.hypot(u1 - u0, d1 - d0) / 0.17);
     for (const v of [0.1, 0.72, 0.98]) p.limb(P(u0, v, d0), P(u1, v, d1), v > 0.9 ? 0.03 : 0.018, v > 0.9 ? 0.03 : 0.018, IRON, 4);
     for (let k = 0; k <= n; k++) {
       const u = u0 + ((u1 - u0) * k) / n, d = d0 + ((d1 - d0) * k) / n, a = u1 === u0 ? 0 : 0.012, b = u1 === u0 ? 0.012 : 0, N = u1 === u0 ? [nz, 0, -nx] : [nx, 0, nz];
