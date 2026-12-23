@@ -8,7 +8,7 @@ Status: ● in the game, ○ fits, not drawn yet. Of the PV only the PV544 is dr
 
 | | Model | Built | Here | Size L × W × H, wheelbase (mm) |
 |---|---|---|---|---|
-| ○ | ÖV4, open tourer | 1927–1929 | Lundby; the first left the works on 14 April 1927. Dark blue, black wings | wheelbase 2850 |
+| ● | ÖV4, open tourer | 1927–1929 | Lundby; the first left the works on 14 April 1927. Dark blue, black wings | wheelbase 2850 |
 | ● | PV444 / PV544 | 1944–1958 / 1958–1965 | Lundby (Torslanda: final adjustments only) | 4450 × 1590 × 1560, 2600 (PV544) |
 | ○ | Duett (estate) | 1953–1969 | Lundby, Torslanda | 4400 × 1600 × 1700, 2600 |
 | ● | Amazon, 2 and 4 doors, estate | 1956–1970 | Lundby; first car built at Torslanda, 1964 | 4450 × 1620 × 1505, 2600; estate 4490 long |
