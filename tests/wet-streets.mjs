@@ -1,9 +1,10 @@
 // Cinematic: streets mirror the houses while it rains, and cost nothing extra when it does not.
 // Build first (npm run build). Usage: node tests/wet-streets.mjs [outDir]
-import { screenshot } from './lib/frames.mjs';
+import { drawing, hurry, screenshot, startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, out, page } from './lib/quality-page.mjs';
 
 await page.setViewportSize({ width: 480, height: 270 });
+await startUndrawn(page); // only the few frames that are looked at are drawn: without a graphics card each takes seconds
 await open('?ride&rain&x=458&z=955&t=13&quality=cinematic&only=environment,terrain,buildings,roads,street-details');
 await page.evaluate(() => { window.__game.player.heading = -2.4; });
 
@@ -27,13 +28,16 @@ const mirrored = () => page.evaluate(() => new Promise((done) => {
   };
 }));
 
+await hurry(page, true);
 // Pavements are built while you ride, long after the rain has begun: they must get wet all the same.
 const dry = await page.waitForFunction(() => {
   const tiles = window.__game.ctx.scene.getObjectByName('street-details')?.children.filter((o) => o.isGroup) ?? [];
   const stone = tiles.flatMap((t) => t.children.filter((o) => !o.isInstancedMesh).map((o) => o.material)).filter((m) => m.isMeshStandardMaterial);
   return tiles.length > 2 && new Set(stone).size > 1 && stone.every((m) => m.customProgramCacheKey().startsWith('wet|'));
-}, null, { timeout: 120_000, polling: 1000 }).then(() => false, () => true);
+}, null, { timeout: 120_000, polling: 500 }).then(() => false, () => true);
+await hurry(page, false);
 check('pavements that are built during the rain are wet too', !dry);
+await drawing(page, true);
 const wet = await mirrored();
 await screenshot(page, { path: `${out}/wet-street.png`, timeout: 120_000 });
 check('a wet street mirrors the houses', wet > 0.02, `in ${(100 * (wet ?? 0)).toFixed(1)}% of the picture`);
