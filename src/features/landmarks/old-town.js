@@ -12,8 +12,8 @@ const DOOR = paint('#4a3324', 'wood'), GREEN_DOOR = paint('#31493c', 'wood');
 
 export default [
   { name: 'Börsen', at: [5, -50], origin: [17.8, -31.45], heading: 16.3, door: [0, 1.5], solids: [rect(-9.5, 9.5, 0, 3)], build: borsen },
-  { name: 'Rådhuset', at: [-45, 40], origin: [-43.55, 35.75], heading: 106, door: [0, 1.5], solids: [rect(-2, 2, 0, 1.4)], build: radhuset },
-  { name: 'Tyska kyrkan', at: [-120, 58], origin: [-121, 55.7], heading: 16.3, door: [-14, 12], hall: true, build: tyska },
+  { name: 'Rådhuset', at: [-45, 40], origin: [-43.55, 35.75], heading: 106, door: [0, 1.5], solids: [rect(-6.4, 6.4, 0, 2.8)], build: radhuset },
+  { name: 'Tyska kyrkan', at: [-120, 58], origin: [-121, 55.7], heading: 16.3, door: [-14, 12], hall: true, solids: [rect(3.1, 7.6, 11, 13.2)], build: tyska },
   { name: 'Ostindiska huset', at: [-200, 97], origin: [-200.2, 98.9], heading: 16.2, door: [0, 1.5], build: ostindiska },
   { name: 'Kronhuset', at: [-187, -73], origin: [-187.6, -73.1], heading: 16.6, door: [0, 9], build: kronhuset },
 ];
@@ -77,106 +77,249 @@ function borsen(p, f, drop) {
   for (const x of [x0, x0 + step * 2, x1 - step * 2, x1]) statue(p, x, 18.9, 0.1, STONE);
 }
 
-/** Rådhuset: the 1670s town hall under its pediment, and Gunnar Asplund's 1937 extension with its open frame. */
-function radhuset(p, f, drop) {
-  const EAVE = 12.6;
-  const old = rect(-16.5, 16.5, -43.2, 0), yard = rect(-7, 8.9, -30.1, -12.6), [back, right, front, left] = edges(old);
-  f.band(old, -drop, 0.8, 0.12, GREY);
-  f.walls(old, 0.8, EAVE, YELLOW); f.walls(yard, -drop, EAVE, YELLOW, true);
-  f.band(old, 4.75, 5, 0.12, C.trim);
-  f.band(old, EAVE - 0.55, EAVE, 0.4, C.trim);
-  f.courtRoof(old, yard, EAVE, 17, BLACK_TIN, 0.55);
-  const w = { frame: C.trim, fw: 0.17, bars: [1, 2], lit: 0.35 };
-  const wall = (e, n, skip) => {
-    f.row(e, n, 1.7, 1.25, 2.1, { ...w, skip }); f.row(e, n, 5.9, 1.25, 2.3, { ...w, hood: 0.22 }); f.row(e, n, 9.5, 1.25, 1.75, w);
-  };
-  wall(front, 11, (i) => i === 5); wall(left, 14); wall(back, 11);
-  f.drains(front, 5.45, -drop, EAVE - 0.55, { out: 0.13 }); f.drains(left, (43.2 / 14) * 2, -drop, EAVE - 0.55, { out: 0.13 }); f.drains(back, 6, -drop, EAVE - 0.55, { out: 0.13 });
-  for (const { a, b, n, len } of edges(yard)) f.row({ a, b, n: [-n[0], -n[1]], len }, 5, 5.9, 1.2, 2.1, w);
-  // Giant pilasters: at the corners and round the three middle bays, which carry the pediment.
-  const step = 33 / 11, mid = [4, 5, 6, 7].map((i) => i * step);
-  for (const t of [0.6, step * 2, step * 9, 32.4, ...mid]) f.pilaster(front, t, 5, EAVE - 0.55, 0.75, 0.2, C.trim);
-  for (const e of [left, back]) for (const t of [0.6, e.len - 0.6]) f.pilaster(e, t, 0.8, EAVE - 0.55, 0.75, 0.16, C.trim);
-  f.pediment(0, 0.25, 0, 1, step * 3 + 1, EAVE, 2.7, 9, YELLOW, C.trim, BLACK_TIN);
-  p.disc(0.75, C.trim, 0, EAVE + 1.05, 0.3, 0, 1, 0.05); p.disc(0.55, C.gold, 0, EAVE + 1.05, 0.3, 0, 1, 0.08);
-  // Portal with a balcony.
-  f.window(0, 0, 0, 1, 0.75, 1.8, 3, { glass: DOOR, bars: [1, 0], arch: true, fw: 0.25, frame: STONE });
-  for (const s of [-1, 1]) { p.cyl(0.2, 0.24, 3.6, 10, STONE, s * 1.55, 2.6, 0.95); f.block(s * 1.55, 0, 0, 1, 0.7, -drop, 0.8, 1.3, STONE); }
-  f.block(0, 0, 0, 1, 4, 4.4, 4.85, 1.45, STONE);
-  f.balustrade([-1.85, 1.25], [1.85, 1.25], 4.85, STONE, 0.9);
-  p.steps(0, 0.1, 0, 1, 2.2, 0.72, 0.9);
-  for (const [x, z] of [[-11, -6], [11, -6], [-11, -36], [11, -37]]) f.chimney(x, z, 14, 18.2, 1, 1.6, RED_DARK);
+/** Joints of a rusticated wall, left out round the openings: holes = [[t, half width, y0, y1], ...]. Drawn strips: blocks only
+ * 4 cm proud let light through at their edges on the shaded side. */
+function rustic(f, e, y0, y1, n, hex, holes) {
+  const h = (y1 - y0) / n, P = (t, y) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * 0.015, y, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * 0.015], N = [e.n[0], 0, e.n[1]];
+  for (let i = 0; i <= n; i++) {
+    const y = Math.min(y0 + i * h, y1 - 0.03), cut = holes.filter((o) => o[2] < y && o[3] > y).sort((a, b) => a[0] - b[0]);
+    let t = 0;
+    for (const o of [...cut, [e.len + 1, 1]]) { const t1 = Math.min(e.len, o[0] - o[1]); if (t1 - t > 0.05) f.quad(hex, P(t, y - 0.025), P(t1, y - 0.025), P(t1, y + 0.025), P(t, y + 0.025), N); t = o[0] + o[1]; }
+  }
+}
+/** Flat strip `d` metres proud of a wall point with wide bevels, for shallow frames. */
+function strip(f, x, z, nx, nz, w, y0, y1, d, hex) {
+  const P = (u, y, q) => [x + nz * u + nx * q, y, z - nx * u + nz * q], h = w / 2, b = d * 1.6, N = [nx, 0, nz];
+  const A = [P(-h, y0, 0), P(h, y0, 0), P(h, y1, 0), P(-h, y1, 0)], B = [P(-h + b, y0 + b, d), P(h - b, y0 + b, d), P(h - b, y1 - b, d), P(-h + b, y1 - b, d)];
+  f.quad(hex, ...B, N);
+  for (let i = 0; i < 4; i++) { const k = (i + 1) % 4; f.quad(hex, A[i], A[k], B[k], B[i], N); }
+}
 
-  // The extension: a visible frame of slim posts and beams, windows pushed towards the old house, reliefs above.
+/** Rådhuset: the old town hall with its stone portico, and Gunnar Asplund's 1930s extension with its raised frame.
+ * Heights are read off a photo of the front, scaled by the 33 m the map gives it. The courtyards and the back are guesses. */
+function radhuset(p, f, drop) {
+  const BASE = 2.4, FIRST = 6.6, ARCH = 13.8, EAVE = 15.9;
+  const LIGHT = plaster('#cccdc7'), JOINT = plaster('#8f908b'), PANEL = plaster('#e5cf9b'), SAND = stone('#c0b8a6'), DARK = paint('#6d6a66', 'granite'), SASH = paint('#2f4238', 'wood'), IRON = paint('#22262a', 'copper');
+  const old = rect(-16.5, 16.5, -43.2, 0), yard = rect(-7, 8.9, -30.1, -12.6), [back, , front, left] = edges(old);
+  f.walls(old, -drop, BASE, DARK); f.walls(old, BASE, FIRST, LIGHT); f.walls(old, FIRST, EAVE, PANEL); f.walls(yard, -drop, EAVE, PANEL, true);
+  f.band(old, BASE - 0.12, BASE + 0.08, 0.13, STONE);
+  f.band(old, 6.2, 6.45, 0.2, LIGHT); f.band(old, 6.45, 7, 0.09, LIGHT); f.band(old, 7, 7.12, 0.16, LIGHT);
+  f.band(old, ARCH, 14.25, 0.2, LIGHT); f.band(old, 14.25, 15.1, 0.14, LIGHT); f.band(old, 15.1, 15.35, 0.32, LIGHT); f.band(old, 15.5, EAVE, 0.85, LIGHT);
+  f.courtRoof(old, yard, EAVE, 18.3, BLACK_TIN, 0.85);
+  const sash = { bar: SASH, bars: [1, 2], lit: 0.35 }, upper = { ...sash, frame: LIGHT, fw: 0.2 };
+  /** One side: `n` bays, of which `mid` in the middle carry the small pediments; `low(i)` = no ground-floor window here. */
+  const side = (e, n, mid, piers, low, extra = []) => {
+    const s = e.len / n, X = (t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len], holes = [...extra];
+    const middle = (i) => Math.abs(i - (n - 1) / 2) < mid / 2;
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) * s;
+      if (low(i)) continue;
+      f.window(...X(t), ...e.n, 2.95, 1.25, 2.1, { ...sash, frame: SASH, fw: 0.08, out: 0.02 }); holes.push([t, 0.7, 2.95, 5.1]);
+      f.block(...X(t), ...e.n, 0.42, 5.1, 5.75, 0.13, LIGHT);
+      f.window(...X(t), ...e.n, 0.95, 0.75, 0.8, { frame: STONE, fw: 0.08, out: 0.03, bars: [1, 1], bar: IRON, lit: 0.1 });
+    }
+    rustic(f, e, BASE + 0.08, 6.2, 8, JOINT, holes);
+    f.row(e, n, 7.35, 1.25, 2.2, { ...upper, sill: 0.2, hood: 0.34, at: (i) => (middle(i) ? { pediment: 0.5 } : {}) });
+    f.row(e, n, 11.3, 1.25, 1.95, { ...upper, sill: 0.16 });
+    for (const i of piers) f.pilaster(e, Math.min(Math.max(i * s, 0.5), e.len - 0.5), 7.12, ARCH, 0.8, 0.17, LIGHT);
+    for (let k = Math.round(e.len / 0.92), i = 0; i < k; i++) for (const q of [-0.11, 0.11]) f.quad(JOINT, ...[[-0.05, 14.4], [0.05, 14.4], [0.05, 14.98], [-0.05, 14.98]].map(([u, y]) => { const [x, z] = X(((i + 0.5) * e.len) / k + q + u); return [x + e.n[0] * 0.155, y, z + e.n[1] * 0.155]; }), [e.n[0], 0, e.n[1]]);
+  };
+  const step = 33 / 9, mid = [3, 4, 5, 6].map((i) => (i - 4.5) * step), gate = [-1, 0, 1].map((i) => i * step);
+  side(front, 9, 3, [0, 1, 2, 3, 6, 7, 8, 9], (i) => i > 2 && i < 6, gate.map((x) => [x + 16.5, 1.15, 0, 5.1]));
+  side(left, 11, 3, [0, 4, 7, 11], (i) => i === 5, [[21.6, 1.9, 0, 5.6]]);
+  side(back, 9, 0, [0, 9], () => false);
+  for (const { a, b, n, len } of edges(yard)) for (const y of [3, 7.35, 11.3]) f.row({ a, b, n: [-n[0], -n[1]], len }, 5, y, 1.2, 2, upper);
+  for (const e of [front, left]) f.drains(e, 0.5, -drop, ARCH, { out: 0.3, hex: LIGHT });
+
+  // Middle of the front: half columns under a pediment with a carved relief round the clock.
+  for (const x of mid) { p.cyl(0.4, 0.46, 5.8, 14, SAND, x, 10.4, 0.2); p.box(1.15, 0.38, 0.75, SAND, x, 7.3, 0.25); p.cyl(0.6, 0.42, 0.35, 14, SAND, x, 13.42, 0.2); p.box(1.2, 0.2, 0.75, SAND, x, 13.7, 0.25); }
+  f.pediment(0, 0.25, 0, 1, 12.1, EAVE, 2.2, 7, PANEL, LIGHT, BLACK_TIN, 0.7);
+  p.disc(0.72, C.gold, 0, EAVE + 1.02, 0.32, 0, 1, 0.06); f.clock(0, 0.36, 0, 1, EAVE + 1.02, 0.52);
+  for (const s of [-1, 1]) { // reclining figures and foliage, only as raised shapes
+    p.limb([s * 1.0, EAVE + 0.95, 0.34], [s * 1.9, EAVE + 0.4, 0.4], 0.24, 0.2, WHITE, 7); p.limb([s * 1.9, EAVE + 0.4, 0.4], [s * 3.1, EAVE + 0.3, 0.34], 0.19, 0.1, WHITE, 7);
+    p.ball(0.17, WHITE, s * 1.02, EAVE + 1.28, 0.4); p.limb([s * 1.2, EAVE + 0.8, 0.42], [s * 1.95, EAVE + 0.95, 0.4], 0.09, 0.07, WHITE, 6);
+    for (let i = 0; i < 4; i++) p.ball(0.2 - i * 0.03, WHITE, s * (3.3 + i * 0.38), EAVE + 0.24 - i * 0.02, 0.3);
+  }
+  p.cyl(0.05, 0.09, 6.8, 8, C.white, 0, EAVE + 5.4, -0.6); p.ball(0.13, C.gold, 0, EAVE + 8.85, -0.6);
+  // The portico: four pairs of Tuscan columns on pedestals, three gates behind, a balcony on top and steps in full width.
+  const W = 12.6, Z = 2.7, FLOOR = 0.9;
+  f.block(0, 0, 0, 1, W, -drop, FLOOR, Z, C.granite); p.steps(0, Z, 0, 1, W, FLOOR, 0.34);
+  for (const x of gate) {
+    f.window(x, 0, 0, 1, FLOOR, 1.95, 3.95, { arch: true, fw: 0.2, out: 0.1, frame: SAND, bar: IRON, bars: [7, 4], lit: 0.8, depth: 0.45 });
+    f.block(x, 0, 0, 1, 0.4, 4.75, 5.4, 0.2, SAND);
+  }
+  for (const x of [-5.75, -1.95, 1.95, 5.75]) {
+    const z = Z - 0.55, c = x;
+    p.box(1.75, 0.8, 0.95, SAND, c, FLOOR + 0.4, z); p.box(1.85, 0.12, 1.05, SAND, c, FLOOR + 0.78, z);
+    for (const s of [-0.44, 0.44]) { p.cyl(0.25, 0.31, 3.3, 14, SAND, c + s, 3.5, z); p.cyl(0.38, 0.38, 0.16, 14, SAND, c + s, 1.84, z); p.cyl(0.36, 0.27, 0.16, 14, SAND, c + s, 5.2, z); p.box(0.76, 0.16, 0.76, SAND, c + s, 5.36, z); }
+    f.pilaster(front, c + 16.5, FLOOR, 5.44, 1.5, 0.22, SAND, false);
+  }
+  f.block(0, 0, 0, 1, W + 0.1, 5.44, 5.95, Z - 0.05, SAND); f.block(0, 0, 0, 1, W + 0.6, 5.95, 6.25, Z + 0.25, SAND);
+  for (const x of [-5.75, -1.95, 1.95, 5.75]) p.box(1.5, 0.95, 0.42, SAND, x, 6.72, Z - 0.25);
+  for (const x of [-3.85, 0, 3.85]) f.balustrade([x - 1.15, Z - 0.25], [x + 1.15, Z - 0.25], 6.25, SAND, 0.92, 0.32);
+  for (const x of [-6.35, 6.35]) f.balustrade([x, 0.15], [x, Z - 0.3], 6.25, SAND, 0.92, 0.32);
+
+  // Portal towards the canal: a green double door between two columns, an inscription slab above it.
+  f.window(-16.5, -21.6, -1, 0, 0.3, 2.1, 3.9, { glass: SASH, arch: true, bars: [1, 0], frame: SAND, fw: 0.25, out: 0.12 });
+  for (const s of [-1, 1]) { p.cyl(0.21, 0.25, 3.7, 12, SAND, -17.0, 2.75, -21.6 + s * 1.65); p.box(0.7, 0.9 + drop, 0.7, SAND, -16.9, (0.9 - drop) / 2, -21.6 + s * 1.65); }
+  f.block(-16.5, -21.6, -1, 0, 4.2, 4.6, 5.1, 0.85, SAND); f.block(-16.5, -21.6, -1, 0, 4.5, 5.1, 5.3, 1, SAND);
+  f.block(-16.5, -21.6, -1, 0, 2.6, 5.42, 6.1, 0.14, paint('#7c5148', 'step'));
+  p.steps(-16.5, -21.6, -1, 0, 2.4, 0.3, 0.34);
+  for (const [x, z] of [[-11, -8], [11.5, -8], [-11, -34], [11.5, -35], [0, -7]]) f.chimney(x, z, 16.6, 20, 1, 1.8, DUTCH);
+
+  // The extension: smooth pale walls, a frame that stands out a hand's breadth, brown windows pushed towards the old house.
   const ext = [[16.5, -42.5], [39.6, -44.4], [40, -2.1], [16.5, -1.2]], court = rect(23.9, 31, -36.8, -7.8);
-  const FRAME = plaster('#d6c092'), PANEL = PALE, TOP = 12.9;
-  f.walls(ext, -drop, TOP, PANEL); f.walls(court, -drop, TOP, FRAME, true);
-  f.courtRoof(ext, court, TOP, 14.1, BLACK_TIN, 0.25);
-  const e = edges(ext), sq = e[2], north = e[1], floors = [0.2, 3.9, 6.9, 9.9, TOP];
-  for (const [side, n] of [[sq, 7], [north, 12], [e[0], 7]]) {
-    f.band([side.a, side.b, [side.b[0] - side.n[0], side.b[1] - side.n[1]], [side.a[0] - side.n[0], side.a[1] - side.n[1]]], -drop, 0.5, 0.1, GREY);
-    const s = side.len / n, flip = side === sq ? 1 : -1; // towards the old house
-    const X = (t) => side.a[0] + ((side.b[0] - side.a[0]) * t) / side.len, Z = (t) => side.a[1] + ((side.b[1] - side.a[1]) * t) / side.len;
-    for (let i = 0; i <= n; i++) { const t = Math.min(Math.max(i * s, 0.18), side.len - 0.18); f.block(X(t), Z(t), ...side.n, 0.36, 0.2, TOP, 0.22, FRAME); }
-    for (const y of floors.slice(1)) f.block(X(side.len / 2), Z(side.len / 2), ...side.n, side.len, y - 0.34, y, 0.2, FRAME);
-    for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) {
-      const t = (i + 0.5) * s + flip * (s * 0.5 - 0.18 - 0.92), y = floors[k];
-      f.window(X(t), Z(t), ...side.n, y + (k ? 0.75 : 0.5), 1.5, k ? 1.75 : 2.5, { frame: C.trim, fw: 0.1, bars: [1, 0], out: 0.07, lit: 0.4 });
-      if (side === sq && k === 3 && i > 0 && i < 5) p.disc(0.33, STONE, X(t - flip * 1.35), y + 1.6, Z(t - flip * 1.35), ...side.n, 0.08);
+  const PALE_PINK = plaster('#f0e4d4'), FRAME = plaster('#ecdfce'), BROWN = paint('#6a4a33', 'wood'), TOP = 15.4;
+  f.walls(ext, -drop, TOP, PALE_PINK); f.walls(court, -drop, TOP, PALE_PINK, true);
+  f.band(ext, TOP - 0.18, TOP, 0.34, FRAME); f.courtRoof(ext, court, TOP, 16.7, BLACK_TIN, 0.34);
+  const e = edges(ext), sq = e[2], timber = { frame: BROWN, fw: 0.09, out: 0.04, lit: 0.4, depth: 0.12 };
+  for (const [wall, n] of [[sq, 6], [e[1], 11], [e[0], 6]]) {
+    const s = wall.len / n, flip = wall === sq ? 1 : -1, N = wall.n; // towards the old house
+    const P = (t) => [wall.a[0] + ((wall.b[0] - wall.a[0]) * t) / wall.len, wall.a[1] + ((wall.b[1] - wall.a[1]) * t) / wall.len];
+    f.block(...P(wall.len / 2), ...N, wall.len, -drop, 1.95, 0.1, DARK);
+    for (let i = 0; i <= n; i++) strip(f, ...P(Math.min(Math.max(i * s, 0.25), wall.len - 0.25)), ...N, 0.5, 1.95, TOP - 0.18, 0.07, FRAME);
+    for (const y of [5.6, 9.9, 13.75]) strip(f, ...P(wall.len / 2), ...N, wall.len, y, y + 0.46, 0.06, FRAME);
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) * s + flip * (s * 0.5 - 0.2 - 1.05), u = t - flip * 1.35, bay = wall === sq ? (flip > 0 ? n - 1 - i : i) : 9;
+      f.window(...P(t), ...N, 2.55, 1.7, 2.35, { ...timber, bars: [1, 0] });
+      f.window(...P(t), ...N, 6.45, 1.7, 2.5, { ...timber, bars: [1, 0] });
+      if (bay < 4) f.window(...P(u), ...N, 6.45, 0.62, 2.5, { ...timber, bars: [0, 0], depth: 0.12 });
+      f.window(...P(t), ...N, 10.75, 1.7, 2.3, { ...timber, bars: [1, 0] });
+      f.window(...P(t), ...N, 14.4, 1.7, 0.5, { ...timber, bars: [1, 0] });
+      if (bay < 4) { // the four stone reliefs: a low panel with two standing shapes
+        const [x, z] = P(t - flip * 0.35), T = [N[1], -N[0]], at = (q, y) => [x + T[0] * q + N[0] * 0.05, y, z + T[1] * q + N[1] * 0.05];
+        strip(f, x, z, ...N, 1.5, 9.02, 9.88, 0.05, STONE);
+        for (const q of [-0.32, 0.3]) { p.limb(at(q, 9.1), at(q * 0.8, 9.55), 0.13, 0.1, STONE, 6); p.ball(0.085, STONE, ...at(q * 0.75, 9.7)); p.limb(at(q * 0.8, 9.5), at(q * 2, 9.4), 0.05, 0.04, STONE, 5); }
+      }
     }
   }
 }
 
-/** Tyska kyrkan (Christinae), 1748: a yellow-brick hall with a polygonal east end and a copper-capped west tower. */
+/** Tyska kyrkan (Christinae): a yellow plastered hall between pale buttresses under a two-stage roof, a brick west tower with
+ * a dark clock stage, grey hood and small green lantern, and the domed burial chapel at the east end. After a photo from the
+ * canal; heights are scaled from the tower's width on the map, so the top (about 43 m) is an estimate. */
 function tyska(p, f, drop) {
-  const nave = rect(-17.9, 20.4, -8.6, 11.1), EAVE = 11, m = 1.25;
-  const [, , south, west] = edges(nave), north = edges(nave)[0];
-  f.band(nave, -drop, 0.9, 0.15, GREY);
-  f.walls(nave, 0.9, EAVE, DUTCH); f.band(nave, EAVE - 0.5, EAVE, 0.35, C.trim);
-  f.hip(-17.9, 20.4, -8.6, 11.1, EAVE, 20.5, BLACK_TIN, { over: 0.45, end: 5 });
-  // Choir and burial chapel, on the data outline.
-  const choir = [[20.4, -7.2], [25.2, -7.2], [27.4, -4.4], [27.4, 7], [26.3, 9.1], [20.4, 9.9]], chapel = [[27.4, -4.3], [31.3, -4.2], [34, -1.1], [33.9, 3.9], [31.7, 6.9], [27.4, 7]];
-  f.band(choir, -drop, 0.9, 0.12, GREY); f.walls(choir, 0.9, EAVE, DUTCH); f.band(choir, EAVE - 0.5, EAVE, 0.3, C.trim);
-  p.roof(p.grow(choir, 0.4), EAVE, 17, BLACK_TIN, 0.12);
-  f.band(chapel, -drop, 0.9, 0.12, GREY); f.walls(chapel, 0.9, 7.6, DUTCH); f.band(chapel, 7.2, 7.6, 0.25, C.trim);
-  p.roof(p.grow(chapel, 0.3), 7.6, 11, VERDIGRIS, 0.15);
-  for (const e of edges(chapel)) if (e.len > 3.5 && e.len < 8) f.row(e, 1, 2.6, 1.1, 3, { arch: true, frame: DUTCH_DARK, bars: [1, 3] });
+  const EAVE = 8.2, m = 1.25, nave = rect(-17.9, 20.4, -8.6, 11.1), [north, , south, west] = edges(nave);
+  const OCHRE = plaster('#e3c181'), LIME = stone('#c9c1b0'), BRICK = brick('#bdae92'), LEAD = metal('#6f7075'), GREEN = metal('#8fb5a2'), TAR = metal('#3d3432'), IRON = paint('#2a2725', 'copper');
+  const glass = { point: true, frame: IRON, bar: IRON, fw: 0.07, out: 0.02, bars: [3, 6], lit: 1, depth: 0.35 };
+  const choir = [[20.4, -7.2], [25.2, -7.2], [27.4, -4.4], [27.4, 7], [26.3, 9.1], [20.4, 9.9]];
+  for (const r of [nave, choir]) { f.band(r, -drop, 0.8, 0.14, GREY); f.walls(r, 0.8, EAVE, OCHRE); f.band(r, EAVE - 0.55, EAVE - 0.3, 0.12, LIME); f.band(r, EAVE - 0.3, EAVE, 0.32, LIME); }
+  // Buttresses with copper caps and iron wall ties between the windows; the south porch fills the fourth bay.
+  const piers = [-17.2, -9, -3.2, 2.5, 8.2, 13.9, 19.6];
+  const tie = (x, y, z, n) => { f.block(x, z, 0, n, 0.07, y - 0.32, y + 0.32, 0.04, IRON); f.block(x, z, 0, n, 0.4, y - 0.035, y + 0.035, 0.04, IRON); };
+  for (const [z, n] of [[11.1, 1], [-8.6, -1]]) {
+    piers.forEach((x, i) => {
+      if (n < 0 && i === 6) return; // the vestry stands here
+      f.block(x, z, 0, n, 1.05, -drop, 6.9, 0.75, LIME); f.block(x, z, 0, n, 1.15, -drop, 0.8, 0.9, GREY);
+      const P = (u, y, d) => [x + u, y, z + n * d];
+      f.quad(GREEN, P(-0.6, 6.85, 0.85), P(0.6, 6.85, 0.85), P(0.6, 7.4, 0), P(-0.6, 7.4, 0), [0, 1, n * 0.5]);
+      for (const s of [-1, 1]) f.tri(GREEN, P(s * 0.6, 6.85, 0.85), P(s * 0.6, 7.4, 0), P(s * 0.6, 6.85, 0), [s, 0, 0]);
+      f.quad(GREEN, P(-0.6, 6.85, 0.85), P(0.6, 6.85, 0.85), P(0.6, 6.85, 0), P(-0.6, 6.85, 0), [0, -1, 0]);
+      for (const y of [2.7, 5.6]) tie(x, y, z + n * 0.75, n);
+    });
+    for (let i = 0; i < 6; i++) {
+      if ((n > 0 && i === 3) || (n < 0 && i === 5)) continue;
+      const x = (piers[i] + piers[i + 1]) / 2;
+      f.window(x, z, 0, n, 2.4, 1.75, 4.1, glass); f.block(x, z, 0, n, 2.3, 2.12, 2.32, 0.2, LIME);
+    }
+  }
+  for (const e of edges(choir)) if (e.len > 4.5 && e.n[0] < 0.9 && e.n[0] > -0.5) f.row(e, 1, 2.4, 1.6, 4.1, { ...glass, sill: 0 });
+  for (const s of [-1, 1]) f.row({ ...west, a: [-17.9, m + s * 7.2 - 1], b: [-17.9, m + s * 7.2 + 1], len: 2 }, 1, 2.6, 1.4, 3.9, glass);
+  f.drains(south, 8.05, -drop, EAVE - 0.55, { out: 0.02 }); f.drains(north, 8.05, -drop, EAVE - 0.55, { out: 0.02 });
   const vestry = rect(19.7, 24.4, -12.4, -7); // small annexe on the north side
-  f.walls(vestry, -drop, 4.4, DUTCH); f.hip(19.7, 24.4, -12.4, -7, 4.4, 6.6, BLACK_TIN, { over: 0.3 });
-  const tall = { arch: true, frame: DUTCH_DARK, fw: 0.24, bars: [2, 6], bar: C.trim, lit: 1 };
-  for (const e of [south, north]) {
-    f.row(e, 7, 3, 1.9, 6.3, { ...tall, margin: 1, skip: (i) => (e === south ? i === 6 : i === 0) || (e === north && i === 6) });
-    for (let i = 0; i <= 7; i++) f.pilaster(e, 1 + ((e.len - 2) * i) / 7 + (i ? i === 7 ? -0.3 : 0 : 0.3), 0.9, EAVE - 0.5, 0.8, 0.22, DUTCH_DARK, false);
-  }
-  f.window(15.2, 11.1, 0, 1, 0.9, 1.7, 3.2, { glass: DOOR, arch: true, bars: [1, 0], frame: STONE, fw: 0.28 });
-  p.steps(15.2, 11.2, 0, 1, 2.6, 0.9, 0.9);
-  for (const e of [south, north]) f.drains(e, 1 + ((e.len - 2) * 2) / 7 + 0.6, -drop, EAVE - 0.5, { out: 0.16 });
-  f.window(15.2, 11.1, 0, 1, 5.6, 1.9, 3.4, { ...tall, bars: [2, 3] });
-  for (const e of edges(choir)) if (e.len > 4.5 && e.n[0] < 0.9 && e.n[0] > -0.5) f.row(e, 1, 3, 1.7, 5.6, tall);
+  f.walls(vestry, -drop, 4.4, OCHRE); f.hip(19.7, 24.4, -12.4, -7, 4.4, 6.6, BLACK_TIN, { over: 0.3 });
+  // Porch: crenel-like cornice, a pointed arch, a cross on top.
+  const X = 5.35, porch = rect(X - 2.2, X + 2.2, 11.1, 13.1);
+  f.walls(porch, -drop, 5.1, OCHRE); f.band(porch, -drop, 0.6, 0.08, GREY); f.band(porch, 4.75, 5.1, 0.12, LIME); f.band(porch, 5.1, 5.45, 0.28, LIME); f.quad(LIME, ...porch.map(([x, z]) => [x, 5.45, z]), [0, 1, 0]);
+  for (let i = 0; i < 9; i++) f.block(X - 2 + i * 0.5, 13.1, 0, 1, 0.2, 4.55, 4.76, 0.13, LIME);
+  f.block(X, 13.1, 0, 1, 2.2, 5.45, 5.85, 0.1, LIME); f.back(X, 12.9, 0, 1, 2.2, 5.45, 5.85, LIME); f.quad(LIME, [X - 1.1, 5.85, 13.2], [X + 1.1, 5.85, 13.2], [X + 1.1, 5.85, 12.9], [X - 1.1, 5.85, 12.9], [0, 1, 0]);
+  p.box(0.11, 0.95, 0.11, IRON, X, 6.3, 13); p.box(0.6, 0.11, 0.11, IRON, X, 6.42, 13);
+  f.window(X, 13.1, 0, 1, 0.45, 1.8, 3.5, { glass: DOOR, point: true, bars: [1, 0], frame: LIME, fw: 0.28 });
+  p.steps(X, 13.15, 0, 1, 2.6, 0.45, 0.34);
 
-  // Tower, rising through the west end.
-  const T = 4.1, cx = -14.2, tw = rect(cx - T, cx + T, m - T, m + T), k = (h) => rect(cx - h, cx + h, m - h, m + h);
-  f.walls(tw, -drop, 26.5, DUTCH); f.band(tw, 0, 0.9, 0.15, GREY);
-  for (const y of [EAVE, 19.4]) f.band(tw, y, y + 0.4, 0.18, C.trim);
-  f.band(tw, 26, 26.5, 0.3, C.trim); f.band(tw, 26.5, 26.8, 0.55, C.trim);
-  for (const e of edges(tw)) {
-    for (const t of [0.45, e.len - 0.45]) f.pilaster(e, t, 0.9, 26, 0.9, 0.18, DUTCH_DARK, false);
-    const x = (e.a[0] + e.b[0]) / 2, z = (e.a[1] + e.b[1]) / 2;
-    f.window(x, z, ...e.n, 20.4, 1.8, 4, { arch: true, glass: paint('#2b2d2c', 'wood'), frame: DUTCH_DARK, fw: 0.24, bars: [0, 6] });
+  // Two-stage roof: a low slope from the eaves, a dark upright strip, a steeper top. Green copper by the tower and above.
+  const z0 = m - 5.2, z1 = m + 5.2, y1 = 12.3, y2 = 13, top = 17.3, o = 0.45, up = [0, 1, 0], E = 18.6;
+  const eave = [[-17.9, -8.6 - o], [20.4, -8.6 - o], [25.5, -7.2 - o], [27.4 + o, -4.6], [27.4 + o, 7.2], [26.6, 9.1 + o], [20.6, 11.1 + o], [-17.9, 11.1 + o]];
+  const ridge = [[-17.9, z0], [E, z0], [E, z0], [E, z0], [E, z1], [E, z1], [E, z1], [-17.9, z1]], at = (q, y) => [q[0], y, q[1]];
+  for (let i = 0; i < 7; i++) {
+    const [a, b, c, d] = [eave[i], eave[i + 1], ridge[i + 1], ridge[i]], mix = (u, v, t) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t];
+    if (i === 0 || i === 6) { // the bay beside the tower in green, the rest grey
+      const [w0, w1, r0, r1] = i ? [b, a, c, d] : [a, b, d, c], e = mix(w0, w1, 8.4 / 38.4), r = mix(r0, r1, 8.4 / 36.5);
+      f.quad(GREEN, at(w0, EAVE), at(e, EAVE), at(r, y1), at(r0, y1), up); f.quad(LEAD, at(e, EAVE), at(w1, EAVE), at(r1, y1), at(r, y1), up);
+    } else f.quad(LEAD, at(a, EAVE), at(b, EAVE), at(c, y1), at(d, y1), up);
+    f.quad(LIME, at(a, EAVE), at(b, EAVE), at(mix(b, [5, m], 0.09), EAVE), at(mix(a, [5, m], 0.09), EAVE), [0, -1, 0]);
   }
-  f.window(cx - T, m, -1, 0, 0.9, 2, 3.8, { glass: DOOR, arch: true, bars: [1, 0], frame: STONE, fw: 0.3 });
-  p.steps(cx - T - 0.05, m, -1, 0, 3, 0.9, 0.9);
-  f.window(cx - T, m, -1, 0, 6.2, 1.7, 3.8, { ...tall, bars: [2, 3] }); f.window(cx - T, m, -1, 0, 13, 1.4, 3, { ...tall, bars: [1, 3] });
-  for (const s of [-1, 1]) f.row({ ...west, a: [-17.9, m + s * 7.2 - 1], b: [-17.9, m + s * 7.2 + 1], len: 2 }, 1, 3, 1.5, 5.4, tall);
-  // Copper cap: a curved hood, an open lantern, a slender spire.
-  const OCT = 8, lathe = (pr, y) => p.lathe(pr, OCT, VERDIGRIS, cx, y, m);
-  p.walls(k(4.5), 26.8, 28.4, VERDIGRIS, k(3.9));
-  p.roof(k(3.9), 28.4, 32.6, VERDIGRIS, 0.5);
-  for (const e of edges(k(3.9))) f.clock((e.a[0] + e.b[0]) / 2 + e.n[0] * -0.55, (e.a[1] + e.b[1]) / 2 + e.n[1] * -0.55, ...e.n, 30, 1.05);
-  for (let i = 0; i < OCT; i++) { const a = ((i + 0.5) / OCT) * Math.PI * 2; p.box(0.32, 3.6, 0.32, VERDIGRIS, cx + Math.cos(a) * 1.7, 34.3, m + Math.sin(a) * 1.7); }
-  p.cyl(1.1, 1.1, 3.6, 8, C.dark, cx, 34.3, m);
-  lathe([[2.3, 0], [2.2, 0.5], [1.5, 1.6], [0.95, 2.6], [0.7, 4.5], [0.12, 12]], 36);
-  p.ball(0.36, C.gold, cx, 48.2, m); p.box(0.12, 2, 0.12, C.gold, cx, 49.4, m); p.box(1, 0.45, 0.06, C.gold, cx + 0.4, 50.2, m);
+  for (const [z, q] of [[11.1 + o, z1], [-8.6 - o, z0]]) { f.tri(OCHRE, [-17.9, EAVE, z], [-17.9, EAVE, q], [-17.9, y1, q], [-1, 0, 0]); }
+  f.quad(OCHRE, [-17.9, EAVE, z0], [-17.9, EAVE, z1], [-17.9, y1, z1], [-17.9, y1, z0], [-1, 0, 0]);
+  f.walls(rect(-17.9, E, z0, z1), y1, y2, TAR);
+  f.hip(-13, E, z0, z1, y2, top, GREEN, { over: 0.3, end: 4.6 });
+  p.lathe([[0.32, 0], [0.12, 0.3], [0.12, 0.7], [0.42, 1.05], [0.3, 1.5], [0.06, 1.75], [0.03, 2.5]], 10, GREEN, E - 4.6, top - 0.1, m);
+
+  // Burial chapel: pale corner pilasters, a copper dome with round dormers, an open lantern.
+  const chapel = [[27.4, -4.3], [31.3, -4.2], [34, -1.1], [33.9, 3.9], [31.7, 6.9], [27.4, 7]], cc = [29.7, 1.35], H = 7.2;
+  f.band(chapel, -drop, 0.8, 0.12, GREY); f.walls(chapel, 0.8, H, OCHRE); f.band(chapel, H - 0.7, H - 0.35, 0.14, LIME); f.band(chapel, H - 0.35, H, 0.38, LIME);
+  for (const e of edges(chapel)) if (e.len < 8) {
+    for (const t of [0.35, e.len - 0.35]) f.pilaster(e, t, 0.8, H - 0.7, 0.6, 0.12, LIME);
+    f.row(e, 1, 2.5, 1.05, 2.9, { frame: LIME, bar: IRON, bars: [1, 4], lit: 0.8 });
+  }
+  const lid8 = p.grow(chapel, 0.38); f.quad(LEAD, ...lid8.slice(0, 4).map((q) => at(q, H)), up); f.quad(LEAD, ...[lid8[0], lid8[3], lid8[4], lid8[5]].map((q) => at(q, H)), up);
+  p.lathe([[4.7, 0], [4.65, 0.5], [4.4, 1.5], [3.9, 2.5], [3.1, 3.4], [2.1, 4.05], [1.45, 4.3], [1.45, 4.5], [0, 4.5]], 24, GREEN, cc[0], H, cc[1]);
+  for (let i = 0; i < 24; i++) { const a = (i * Math.PI) / 12, q = (r, y) => [cc[0] + Math.cos(a) * r, H + y, cc[1] + Math.sin(a) * r]; p.limb(q(4.64, 0.5), q(3.9, 2.5), 0.035, 0.035, GREEN, 4); p.limb(q(3.9, 2.5), q(2.1, 4.05), 0.035, 0.035, GREEN, 4); }
+  for (const a of [0, 1.05, -1.05]) { const n = [Math.cos(a), Math.sin(a)]; p.disc(0.62, GREEN, cc[0] + n[0] * 4.55, H + 1.35, cc[1] + n[1] * 4.55, ...n, 0.12); p.disc(0.42, C.dark, cc[0] + n[0] * 4.55, H + 1.35, cc[1] + n[1] * 4.55, ...n, 0.16); }
+  const lantern = (x, z, y, r, h, n, hex, dome) => {
+    p.cyl(r + 0.18, r + 0.25, 0.25, n, hex, x, y + 0.12, z); p.cyl(r * 0.62, r * 0.62, h, n, C.dark, x, y + h / 2, z);
+    for (let i = 0; i < n; i++) { const a = ((i + 0.5) * Math.PI * 2) / n; p.box(0.24, h, 0.24, hex, x + Math.cos(a) * r, y + h / 2, z + Math.sin(a) * r); }
+    p.cyl(r + 0.12, r + 0.12, 0.4, n, hex, x, y + h - 0.1, z); p.cyl(r + 0.4, r + 0.3, 0.2, n, hex, x, y + h + 0.2, z);
+    p.lathe(dome, 16, hex, x, y + h + 0.3, z);
+  };
+  lantern(...cc, H + 4.5, 1.2, 2.2, 8, GREEN, [[1.55, 0], [1.5, 0.5], [1.2, 1.1], [0.7, 1.55], [0.2, 1.8], [0.12, 2.3], [0.4, 2.65], [0.36, 3], [0.05, 3.3], [0.04, 4.6]]);
+  p.box(0.6, 0.08, 0.08, GREEN, cc[0], H + 11.1, cc[1]);
+
+  // Tower: grey-yellow brick with broad corner strips, two louvred openings on each side.
+  const T = 4.1, cx = -14.2, k = (h) => rect(cx - h, cx + h, m - h, m + h), tw = k(T), B = 25;
+  f.walls(tw, -drop, B, BRICK); f.band(tw, -drop, 0.9, 0.15, GREY);
+  for (const e of edges(tw)) {
+    const at2 = (t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
+    for (const t of [0.85, e.len - 0.85]) f.pilaster(e, t, 0.9, B, 1.7, 0.14, BRICK, false);
+    for (const t of [3, e.len - 3]) { f.window(...at2(t), ...e.n, 19.2, 0.95, 2.1, { arch: 0.25, glass: paint('#2b2d2c', 'wood'), frame: BRICK, fw: 0.12, out: 0.03, bars: [0, 7] }); f.block(...at2(t), ...e.n, 1.3, 19.0, 19.12, 0.15, LIME); }
+    for (const t of [2.4, 4.1, 5.8]) for (const y of [14.2, 17.6]) f.block(...at2(t), ...e.n, 0.06, y, y + 0.8, 0.04, IRON);
+  }
+  f.window(cx - T, m, -1, 0, 0.9, 2, 3.8, { glass: DOOR, arch: true, bars: [1, 0], frame: LIME, fw: 0.3 });
+  p.steps(cx - T - 0.05, m, -1, 0, 3, 0.9, 0.34);
+  f.window(cx - T, m, -1, 0, 7.4, 1.6, 3.6, glass);
+  // Tarred and leaded upper part: a skirt with round vents under curved pediments, then the clock stage and its hood.
+  f.band(tw, B - 0.35, B, 0.35, TAR); f.band(tw, B, B + 0.3, 0.75, TAR);
+  p.walls(p.grow(tw, 0.75), B + 0.3, B + 1, LEAD, k(3.75)); f.walls(k(3.7), B + 0.9, B + 3.1, TAR); f.band(k(3.7), B + 2.8, B + 3.1, 0.35, TAR);
+  f.quad(LEAD, ...k(4.05).map((q) => at(q, B + 3.1)), up);
+  for (const e of edges(k(3.7))) {
+    const x = (e.a[0] + e.b[0]) / 2, z = (e.a[1] + e.b[1]) / 2, [nx, nz] = e.n;
+    p.disc(0.62, LIME, x, B + 2, z, nx, nz, 0.08); p.disc(0.48, C.dark, x, B + 2, z, nx, nz, 0.11);
+    for (const q of [-0.16, 0.16]) { f.block(x + nz * q, z - nx * q, nx, nz, 0.06, B + 1.53, B + 2.47, 0.14, LIME); f.block(x, z, nx, nz, 0.94, B + 2 + q - 0.03, B + 2 + q + 0.03, 0.14, LIME); }
+    for (let i = 0; i < 8; i++) { // curved pediment over the vent
+      const a = (i / 8 - 0.5) * 1.8, b = ((i + 1) / 8 - 0.5) * 1.8, P = (g, r, d) => [x + nz * Math.sin(g) * r + nx * d, B + 1.3 + Math.cos(g) * r, z - nx * Math.sin(g) * r + nz * d];
+      f.quad(TAR, P(a, 2.5, 0.42), P(b, 2.5, 0.42), P(b, 2.8, 0.42), P(a, 2.8, 0.42), [nx, 0, nz]); f.quad(LEAD, P(a, 2.8, 0.42), P(b, 2.8, 0.42), P(b, 2.8, -0.9), P(a, 2.8, -0.9), up);
+      f.tri(TAR, P(a, 2.5, 0.3), P(b, 2.5, 0.3), [x + nx * 0.3, B + 2.85, z + nz * 0.3], [nx, 0, nz]);
+    }
+  }
+  for (const [x, z] of k(3.75)) p.lathe([[0.3, 0], [0.12, 0.3], [0.34, 0.75], [0.3, 1.05], [0.08, 1.25], [0.05, 1.6]], 8, GREEN, x, B + 3.1, z);
+  const C0 = B + 3.1, C1 = B + 9;
+  f.walls(k(2.95), C0, C1, TAR); f.band(k(2.95), C1 - 0.75, C1 - 0.35, 0.25, TAR); f.band(k(2.95), C1 - 0.35, C1, 0.7, TAR);
+  for (const e of edges(k(2.95))) {
+    const x = (e.a[0] + e.b[0]) / 2, z = (e.a[1] + e.b[1]) / 2, [nx, nz] = e.n;
+    for (const t of [0.35, 1.15, e.len - 1.15, e.len - 0.35]) f.pilaster(e, t, C0, C1 - 0.75, 0.5, 0.14, TAR);
+    p.disc(1.22, TAR, x, B + 6.6, z, nx, nz, 0.16); p.disc(1.02, '#26282b', x, B + 6.6, z, nx, nz, 0.2); // dark dial, gilt numerals and hands
+    const mark = (a, r0, r1, w) => { const P = (r, u) => [x + nz * (Math.sin(a) * r + Math.cos(a) * u) + nx * 0.23, B + 6.6 + Math.cos(a) * r - Math.sin(a) * u, z - nx * (Math.sin(a) * r + Math.cos(a) * u) + nz * 0.23]; f.quad(C.gold, P(r0, -w), P(r0, w), P(r1, w), P(r1, -w), [nx, 0, nz]); };
+    for (let i = 0; i < 12; i++) mark((i * Math.PI) / 6, 0.74, 0.96, 0.045);
+    mark(5.25, -0.12, 0.5, 0.05); mark(1.05, -0.15, 0.8, 0.035);
+  }
+  // Hood: square at the eaves, drawn in with a bell curve; small round dormers.
+  let last = k(3.65), y = C1;
+  for (const [h, dy] of [[3.35, 0.35], [3.1, 1.1], [2.7, 1.85], [2.1, 2.5], [1.5, 2.85]]) { const next = k(h); p.walls(last, y, C1 + dy, LEAD, next); last = next; y = C1 + dy; }
+  f.quad(LEAD, ...last.map((q) => at(q, y)), up);
+  for (const e of edges(k(3.05))) { const x = (e.a[0] + e.b[0]) / 2, z = (e.a[1] + e.b[1]) / 2; p.disc(0.52, GREEN, x, C1 + 1.15, z, ...e.n, 0.18); p.disc(0.34, C.dark, x, C1 + 1.15, z, ...e.n, 0.22); }
+  for (const [x, z] of k(3.45)) p.lathe([[0.12, 0], [0.1, 0.25], [0.24, 0.45], [0.2, 0.7], [0.03, 0.95]], 8, GREEN, x, C1 + 0.1, z);
+  lantern(cx, m, C1 + 2.85, 1.15, 2.1, 8, GREEN, [[1.5, 0], [1.35, 0.4], [0.85, 0.85], [0.5, 1.3], [0.36, 1.8], [0.08, 2.2], [0.05, 3.9]]);
+  p.ball(0.18, C.gold, cx, 41.9, m); p.box(0.9, 0.4, 0.05, GREEN, cx + 0.35, 42.9, m); p.box(0.06, 1, 0.06, GREEN, cx, 42.8, m);
 }
 
 /** Ostindiska huset, 1762: yellow Dutch brick round two courtyards, copper mansard roof, pediment towards the canal. */
