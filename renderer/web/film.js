@@ -3,6 +3,8 @@ const $ = (id) => document.getElementById(id);
 const list = await (await fetch('files.json')).json();           // { "path": bytes }
 const later = (f) => f.startsWith('assets/skies/') && f !== list.first;
 const size = Object.entries(list.files).reduce((s, [f, n]) => s + (later(f) ? 0 : n), 0);
+// Browsers offer WebGPU on safe connections only.
+if (location.protocol === 'http:' && !window.isSecureContext) location.protocol = 'https:';
 $('note').textContent = navigator.gpu ? `Downloads ${Math.round(size / 1e6)} MB.`
   : 'This browser has no WebGPU, so it cannot run here. Chrome or Edge 113 and newer have it; on Linux, Chrome may need chrome://flags/#enable-unsafe-webgpu. There is also a Linux download.';
 $('go').hidden = !navigator.gpu;
