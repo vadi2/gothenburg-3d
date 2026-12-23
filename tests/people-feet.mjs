@@ -1,0 +1,93 @@
+// Pedestrians stand on what is drawn under them: pavement slabs, paths, streets, squares. The people feature finds the
+// slabs in the meshes of street-details, so a change there can leave everybody ankle-deep in the pavement without any
+// error. Steps the game itself in two places, then measures from each pair of feet to the ground that is drawn.
+// Build first (npm run build). Usage: node tests/people-feet.mjs [outDir]. Writes people-feet-report.json.
+import { spawn, execSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+const PLACES = [['Haga Nygata', -811, 920], ['Drottningtorget', 423, -100]];
+const OFF = 0.07;          // m between feet and ground that counts as wrong; slabs are 0.12 m high
+const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are halfway up a kerb
+const ENOUGH = 15, SLABS = 5; // people measured per place, and on slabs over all places, for the result to mean something
+
+let pw;
+try { pw = await import('playwright'); } catch {
+  pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+}
+const out = process.argv[2] || 'test-results';
+mkdirSync(out, { recursive: true });
+const PORT = 8100 + Math.floor(Math.random() * 900);
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
+let browser, exit = 0;
+try {
+  await new Promise((r, j) => {
+    server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
+    server.stderr.on('data', (d) => process.stderr.write(d));
+    server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
+  });
+  browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
+  const errors = [], places = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; }); // no frames are drawn
+  const [, x0, z0] = PLACES[0];
+  await page.goto(`http://localhost:${PORT}/?ride&x=${x0}&z=${z0}`);
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000, polling: 200 });
+  for (const [name, x, z] of PLACES) {
+    places.push({ name, ...await page.evaluate(async ({ x, z, OFF }) => {
+      const { ctx, land } = window.__game, { THREE } = ctx, layers = ['people-close', 'people-near', 'people-far'];
+      land(x, z);
+      // The slabs are built and looked up a slice per frame. Carry on until people are there and the slabs have settled.
+      const triangles = () => { let n = 0; ctx.scene.getObjectByName('street-details')?.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) n += o.geometry.attributes.position.count; }); return n; };
+      let known = -1, calm = 0;
+      for (let i = 0; i < 6000 && calm < 300; i++) {
+        ctx._update(1 / 30);
+        if (i % 20 === 0) await new Promise((r) => setTimeout(r)); // shaders compile in the background
+        const n = triangles();
+        calm = n && n === known && ctx.stats.peopleDrawn ? calm + 1 : 0;
+        known = n;
+      }
+      const ground = [], ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), cam = ctx.camera.position;
+      ctx.scene.updateMatrixWorld(true);
+      // Solid things only: not the light from shop windows, which lies over the street and is hidden by day.
+      ctx.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && o.material.depthWrite !== false && !/people|water|building|sky/.test(o.name)) ground.push(o); });
+      ray.far = 1.5;
+      let people = 0, slabs = 0;
+      const wrong = [];
+      for (const layer of layers) {
+        const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array, pose = m.geometry.attributes.aAnim.array;
+        for (let i = 0; i < m.count; i++) {
+          const [px, py, pz] = a.slice(i * 16 + 12, i * 16 + 15);
+          if (pose[i * 4 + 2] > 2.9 || Math.hypot(px - cam.x, py - cam.y, pz - cam.z) > 35) continue; // sitting, or too far to see
+          ray.set(new THREE.Vector3(px, py + 0.6, pz), down);
+          const hit = ray.intersectObjects(ground, false)[0];
+          if (!hit) continue;
+          people++;
+          if (hit.point.y - ctx.heightAt(px, pz) > 0.15) slabs++;
+          const off = hit.point.y - py;
+          if (Math.abs(off) > OFF) wrong.push([Math.round(px), Math.round(pz), +off.toFixed(2)]);
+        }
+      }
+      return { people, slabs, wrong };
+    }, { x, z, OFF }) });
+  }
+  const failures = errors.map((e) => `error: ${e}`);
+  for (const p of places) {
+    if (p.people < ENOUGH) failures.push(`${p.name}: only ${p.people} people to measure`);
+    if (p.wrong.length > p.people * MAX_SHARE) failures.push(`${p.name}: ${p.wrong.length} of ${p.people} people do not stand on the ground: [x, z, ground above feet (m)] ${JSON.stringify(p.wrong.slice(0, 8))}`);
+  }
+  if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
+  writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, failures }, null, 1));
+  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground`).join('\n'));
+  for (const f of failures) console.error(f);
+  if (failures.length) exit = 1;
+} catch (e) {
+  console.error(e);
+  exit = 1;
+} finally {
+  await browser?.close();
+  server.removeAllListeners('exit');
+  server.kill();
+}
+process.exit(exit);
