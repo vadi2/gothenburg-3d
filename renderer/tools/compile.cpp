@@ -177,6 +177,7 @@ int main(int argc, char** argv) {
         if (away(p[0]) > REACH) continue; uint32_t v0 = I[t * 3]; float g = shines(L[v0]);
         if (name == "terrace-glass") { world.tri(p, n, c, mats("clear glass", {.color = {.5f, .6f, .6f}, .rough = .02f, .kind = M_GLASS})); continue; } // wind screens round the outdoor tables
         if (R.empty()) {
+          if (L[v0] < -1.5f) continue; // the cards that say "Stängt": it is early evening
           int k = int(Q[v0] + .5f); static const char* names[] = {"shop sign", "awning cloth", "shop wood", "shop board", "shop metal", "shop stone"}; k = std::clamp(k, 0, 5); int b = int(g * 5 + .5f);
           Material mt{.rough = k == 1 ? .85f : k == 5 ? .75f : k == 4 ? .35f : .42f, .metal = k == 4 ? .85f : 0.f, .flags = F_ATLAS | F_WET, .extra = float(b) / 5 * 1.6f}; mt.kind = k == 2 || k == 3 ? M_PAINT : M_OPAQUE;
           world.tri(p, n, c, mats(std::string(names[k]) + (b ? " lit " + std::to_string(b) : ""), mt), uv, true); continue; }
