@@ -35,7 +35,7 @@ void Renderer::setScene(const Scene& s, int threads) {
   bvh.build(s, threads);
   bNodes = store(g, "nodes", bvh.nodes); bTris = store(g, "triangles", bvh.tris); bAttrs = store(g, "attributes", bvh.attrs);
   bInst = store(g, "instances", bvh.instances); bMat = store(g, "materials", s.materials); bLights = store(g, "lights", lightList(s.lights));
-  nLights = uint32_t(s.lights.size()); g0 = nullptr;
+  nLights = uint32_t(s.lights.size()); g0 = nullptr; setCrowd(s);
 }
 
 void Renderer::refresh(const Scene& s, int threads) {

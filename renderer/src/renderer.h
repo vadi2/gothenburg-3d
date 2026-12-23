@@ -36,6 +36,10 @@ struct Renderer {
   void setScene(const Scene& s, int threads);
   void refresh(const Scene& s, int threads);   // after Scene::move
   void relight(const Scene& s);                 // the same for its lamps; slower
+  // For the viewer: people walk on the graphics card. setCrowd after setScene, then walk for every picture; `moves`: how far each actor went since the last one.
+  void setCrowd(const Scene& s);
+  void walk(Scene& s, float t);
+  WGPUBuffer moves = nullptr;
   void setTextures(const std::vector<TextureSet>& sets);
   void setAtlas(const Drawing& signs, const Drawing& rooms); // may be empty
   void setEnv(const Env& e);
@@ -47,6 +51,8 @@ struct Renderer {
   WGPUBuffer probe(const std::vector<Ray>& rays);           // shoots single rays; the answers replace them in the buffer
   Globals globals() const;
 private:
+  struct Crowd { struct Walker { uint32_t a, b; float u; uint32_t corner, tri, node, box, pad; }; std::vector<Walker> walkers; std::vector<uint32_t> actor; // see shaders/crowd.wgsl
+    struct Part { WGPUBuffer size; uint32_t x, y; WGPUBindGroup group = nullptr; }; std::vector<Part> parts; WGPUBuffer where = nullptr; WGPUComputePipeline bend = nullptr, refit = nullptr; } crowd;
   WGPUBuffer uGlobals = nullptr, bNodes = nullptr, bTris = nullptr, bAttrs = nullptr, bInst = nullptr, bMat = nullptr, bLights = nullptr, bAlias = nullptr;
   WGPUTexture tEnv = nullptr, tColor = nullptr, tDetail = nullptr, tAtlas[2] = {}; WGPUSampler samp = nullptr;
   WGPUComputePipeline pt = nullptr, pr = nullptr; WGPUBindGroup g0 = nullptr, g1 = nullptr;

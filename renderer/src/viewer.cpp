@@ -114,7 +114,7 @@ struct Viewer {
 #else
         r.setScene(scene, int(std::max(1u, std::thread::hardware_concurrency())));
 #endif
-        live.setSparks(scene.sparks); scene.verts = {}; scene.index = {}; scene.triMat = {}; char t[120]; snprintf(t, sizeof t, "Unpacking the materials (%zu triangles)", r.bvh.tris.size()); r.bvh = {}; return next(t); }
+        live.setSparks(scene.sparks); scene.verts = {}; scene.index = {}; scene.triMat = {}; scene.morph = {}; char t[120]; snprintf(t, sizeof t, "Unpacking the materials (%zu triangles)", r.bvh.tris.size()); r.bvh.forget(); return next(t); }
       case 3: { std::vector<TextureSet> sets; if (!scene.layers.empty() && !loadTextureSets(o.str("textures", "assets/textures"), scene.layers, sets)) { say("error", "The materials cannot be read."); failed = true; return false; } r.setTextures(sets); { Drawing a, b; decodeAtlas(scene.atlas[0], a); decodeAtlas(scene.atlas[1], b); r.setAtlas(a, b); } return next("Hanging up the sky"); }
       case 4: if (!changeSky()) return false; return next("Preparing the graphics card");
       case 5: configure(); size(); stage++; say("ready", "Ready"); last = now(); benchStart = now(); return true;
@@ -153,7 +153,7 @@ struct Viewer {
     if (frozen) r.cam.focus = focus;
     if (meter.fresh) { std::vector<float> p = meter.v; float e = ::meter(p.data(), p.size() / 4) * powf(2, ev); exposure = exposure <= 0 ? e : expf(logf(exposure) + (logf(e) - logf(exposure)) * (1 - expf(-dt * 1.5f))); meter.fresh = false; }
     film.look.exposure = exposure > 0 ? exposure : .2f; film.look.seed = float(frames % 997);
-    adjust(t); size(); live.frame(moved, 1); film.develop(live.light, r.w, r.h); if (frames % 8 == 0 || exposure <= 0) meter.look(live.light, live.distances(), r.w, r.h); present();
+    if (!frozen) r.walk(scene, r.time); adjust(t); size(); live.frame(moved, 1); film.develop(live.light, r.w, r.h); if (frames % 8 == 0 || exposure <= 0) meter.look(live.light, live.distances(), r.w, r.h); present();
     struct Mark { Viewer* v; double t; }; auto* m = new Mark{this, t}; inFlight++; WGPUQueueWorkDoneCallbackInfo cb = WGPU_QUEUE_WORK_DONE_CALLBACK_INFO_INIT; cb.mode = WGPUCallbackMode_AllowSpontaneous; cb.userdata1 = m;
     cb.callback = [](WGPUQueueWorkDoneStatus, auto... rest) { void* u = std::get<sizeof...(rest) - 2>(std::make_tuple(rest...)); auto* k = (Mark*)u; k->v->done(k->t); delete k; };
     wgpuQueueOnSubmittedWorkDone(g.queue, cb); frames++; if (exposure <= 0) live.reset();

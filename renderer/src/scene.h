@@ -1,6 +1,7 @@
 // What the renderer draws: triangle meshes, instances of them, materials, lights and suggested cameras.
 // A .gscn file is this, packed and compressed.
 #pragma once
+#include <cmath>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -27,6 +28,9 @@ struct Actor {
   uint32_t firstLight, lightCount;           // lamps that move along
   float speed, start, metres;                // m/s; where in the cycle it starts (0..1) and how far a cycle carries
   float x, z, turn, size, step, y[64];       // y: height of the ground every `step` metres along its way
+  float back, ahead, bend;                   // bend not 0: walks for ever, `ahead` metres, a half circle of this radius (to the right if positive), back until `back` metres behind the start, and round again
+  float round() const { return 2 * (back + ahead) + 6.2831853f * std::fabs(bend); }
+  void at(float d, float* xzTurn) const;     // where it is after d metres
 };
 /// A lamp too small for rays to find reliably: seen directly it is drawn as a point (sparks.cpp), in mirrors it is a small ball of material extra -2.
 struct Spark { float p[3], r; float color[3], pad = 0; };
@@ -49,7 +53,7 @@ struct Scene {
   bool save(const std::string& path) const;
   bool load(const std::string& path);
   /// Puts all actors where they are at a time (s): instances, corners of walking people, headlights. Needs the scene as it was loaded in `was`.
-  void move(float t, const Scene& was);
+  void move(float t, const Scene& was, bool corners = true); // without `corners`, walking people are left to src/crowd.cpp
   bool parse(const uint8_t* data, size_t size);
 };
 

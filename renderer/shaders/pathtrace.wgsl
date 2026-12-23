@@ -239,9 +239,9 @@ fn lampHaze(o: vec3f, d: vec3f, far: f32) -> vec3f {
   return L.color * (PI * L.r * L.r * (b - a) / D * (sum / best) / chance * spot * thick * phase(dot(d, dir)) * exp(-thick * (t + dist)) * G.lightScale);
 }
 
-struct Path { L: vec3f, albedo: vec3f, normal: vec3f, dist: f32, direct: vec3f }; // direct: haze, sky and lamps seen without any bounce
+struct Path { L: vec3f, albedo: vec3f, normal: vec3f, dist: f32, direct: vec3f, actor: f32 }; // direct: haze, sky and lamps seen without any bounce
 fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
-  var out = Path(vec3f(0.0), vec3f(1.0), vec3f(0.0), 0.0, vec3f(0.0));
+  var out = Path(vec3f(0.0), vec3f(1.0), vec3f(0.0), 0.0, vec3f(0.0), 0.0);
   var o = o0; var d = d0; var T = vec3f(1.0); var lastPdf = -1.0;  // -1: seen directly or in a mirror
   var cone = 0.0; var gap = spread; var mirror = true;             // mirror: nothing rough on the way yet
   var glow = vec3f(0.0);                                           // from the lamps in the haze: noisy, so not part of `direct`
@@ -283,7 +283,7 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
     cone += gap * h.t; coneWidth = cone;
     var s = surface(h, o, d);
     if (step == first) { // mirrors are marked by a short normal: the live filter treats them with more care
-      out.albedo = s.albedo; out.normal = s.n; out.dist = before + h.t; if (s.kind == M_WATER) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; } else if (s.coat > 0.4 || s.rough < 0.12) { out.normal = s.n * 0.5; } }
+      out.albedo = s.albedo; out.normal = s.n; out.dist = before + h.t; out.actor = f32(instances[h.inst].actor); if (s.kind == M_WATER) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; } else if (s.coat > 0.4 || s.rough < 0.12) { out.normal = s.n * 0.5; } }
     let v = -d;
     if (s.kind == M_EMIT) {
       if (step == first && materials[s.mat].extra < -1.5) { o = offset(s, d); before += h.t; first = step + 1u; continue; } // a spark: drawn afterwards, exactly (src/sparks.cpp, sparks.wgsl)
@@ -352,7 +352,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
     let target_ = G.eye + dir * G.focus; let from_ = G.eye + G.right * lens.x + G.up * lens.y;
     let p = path(from_, normalize(target_ - from_), 2.0 * G.tanY / f32(G.res.y));
     if (all(p.L >= vec3f(0.0)) && all(p.L < vec3f(1e9))) {
-      sum.sum += vec4f(p.L, 1.0); sum.albedo += vec4f(p.albedo, 0.0); sum.normal += vec4f(p.normal, 0.0); sum.albedo.w = p.dist; sum.direct += vec4f(p.direct, 0.0);
+      sum.sum += vec4f(p.L, 1.0); sum.albedo += vec4f(p.albedo, 0.0); sum.normal += vec4f(p.normal, 0.0); sum.albedo.w = p.dist; sum.direct += vec4f(p.direct, 0.0); sum.direct.w = p.actor;
     }
   }
   sum.normal.w += f32(raysCast);

@@ -22,7 +22,7 @@ struct Globals {
 struct Tri { v0: array<f32, 3>, e1: array<f32, 3>, e2: array<f32, 3>, mat: u32 };  // 40 bytes: vec3f would make it 48
 fn v3(a: array<f32, 3>) -> vec3f { return vec3f(a[0], a[1], a[2]); }
 struct TriAttr { n: array<u32, 3>, uv: array<u32, 3>, color: u32 };
-struct Instance { inv: mat3x4f, fwd: mat3x4f, root: u32, tint: u32, seed: u32, pad: u32 };
+struct Instance { inv: mat3x4f, fwd: mat3x4f, root: u32, tint: u32, seed: u32, actor: u32 };
 struct Material {
   color: vec3f, rough: f32, emit: vec3f, metal: f32,
   layer: i32, scale: f32, bump: f32, texMix: f32,

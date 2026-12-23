@@ -25,10 +25,10 @@ void Live::frame(bool moved, uint32_t spp) {
     g.write(u[k], &p, sizeof p); (void)uses; in.push_back({0, u[k++]}); auto lay = wgpuComputePipelineGetBindGroupLayout(pipe, 0); groups.push_back(bindGroup(g, lay, in)); wgpuBindGroupLayoutRelease(lay);
     auto q = wgpuCommandEncoderBeginComputePass(e, nullptr); wgpuComputePassEncoderSetPipeline(q, pipe); wgpuComputePassEncoderSetBindGroup(q, 0, groups.back(), 0, nullptr); wgpuComputePassEncoderDispatchWorkgroups(q, (w + 7) / 8, (h + 7) / 8, 1); wgpuComputePassEncoderEnd(q); wgpuComputePassEncoderRelease(q); };
   uint32_t a = flip, b = flip ^ 1; // b holds the frame before the last movement
-  pass(pT, {{1, r.film}, {2, hist[b]}, {3, guide[b]}, {4, hist[a]}, {5, guide[a]}});
+  pass(pT, {{1, r.film}, {2, hist[b]}, {3, guide[b]}, {4, hist[a]}, {5, guide[a]}, {11, r.moves}});
   pass(pV, {{6, guide[a]}, {8, tmp[0]}, {9, hist[a]}});
   const int N = 5; for (int i = 0; i < N; i++) { p.step = 1 << i; p.last = i == N - 1; pass(pS, {{1, r.film}, {6, guide[a]}, {7, tmp[i & 1]}, {8, tmp[(i & 1) ^ 1]}, {9, hist[a]}}); }
-  pass(pR, {{1, r.film}, {6, guide[a]}, {7, tmp[N & 1]}, {8, pic[a]}, {10, pic[b]}}); light = pic[a];
+  pass(pR, {{1, r.film}, {6, guide[a]}, {7, tmp[N & 1]}, {8, pic[a]}, {10, pic[b]}, {11, r.moves}}); light = pic[a];
   if (count && lit) {
     if (!pP) { auto m = g.shader("sparks", shaderSource("sparks.wgsl")); pP = g.compute("splat", m, "splat"); pJ = g.compute("join", m, "join"); uP = g.buffer("sparks", 96, WGPUBufferUsage_Uniform); }
     struct { View v; uint32_t res[2], count; float scale, pupil[2], fog, pad; } q{v, {w, h}, count, c.lightScale, {c.lens[0], c.lens[1]}, c.fog[0], 0}; static_assert(sizeof q == 96); q.v.pad = c.focus; g.write(uP, &q, sizeof q);

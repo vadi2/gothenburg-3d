@@ -5,6 +5,7 @@
 #include "facade.h"
 #include "garland.h"
 #include "people.h"
+#include "stroll.h"
 #include <sstream>
 #include "tree.h"
 #include <chrono>
@@ -96,6 +97,8 @@ int main(int argc, char** argv) {
 
   // For films, --moving <seconds>: cars with a speed drive and everybody walking near the camera walks on, that long.
   const float MOVING = opt.count("moving") ? strtof(opt["moving"].c_str(), nullptr) : 0;
+  // For the viewer, --living <people>: that many of those near the camera walk to and fro for ever, wherever the way is free.
+  const size_t LIVING = opt.count("living") ? size_t(atoi(opt["living"].c_str())) : 0; const uint32_t STEPS = opt.count("steps") ? uint32_t(atoi(opt["steps"].c_str())) : 16; struct Walk { int who, pose; Instance x; bool stands = false; Actor a{}; }; std::vector<Walk> walks;
   auto actor = [&](float x, float z, float turn, float size, float speed) { Actor a{}; a.x = x; a.z = z; a.turn = turn; a.size = size; a.speed = speed; a.step = std::max(.5f, speed * MOVING / 58); float last = 0; for (int i = 0; i < 64; i++) { float d = float(i - 2) * a.step, y = height(x + sinf(turn) * d, z + cosf(turn) * d); if (i && std::fabs(y - last) > std::max(.3f, a.step * .25f)) y = last; a.y[i] = last = y; }
     s.actors.push_back(a); return uint32_t(s.actors.size()); }; // an instance says in `pad` which actor (from 1) moves it
 
@@ -345,6 +348,8 @@ int main(int argc, char** argv) {
       const uint32_t first = uint32_t(s.morph.size()); for (auto& g : step) for (auto& v : g.verts) s.morph.push_back({{v.p[0], v.p[1], v.p[2]}, v.n});
       for (Instance x : list) { const float size = x.m[5], turn = std::atan2(x.m[2], x.m[0]), metres = folk.j[size_t(who)]["cycle"]["metres"].get<float>() * size, seconds = folk.j[size_t(who)]["cycle"]["seconds"]; uint32_t id = actor(x.m[3], x.m[11], turn, size, metres / seconds); Actor& a = s.actors[id - 1]; a.phases = 16; a.vertCount = uint32_t(step[0].verts.size()); a.firstMorph = first; a.metres = metres; a.start = float(x.seed * 0x9E3779B1u >> 8 & 0xffff) / 65536; x.pad = id; report["people"] += step[0].tris(); many.push_back({step[0], {x}}); }
       list.clear(); }
+    if (LIVING) { for (auto& [key, list] : in) if (key % 8 < 3) { for (auto& x : list) walks.push_back({key / 8, key % 8, x}); list.clear(); }
+      std::sort(walks.begin(), walks.end(), [&](const Walk& a, const Walk& b) { return away({a.x.m[3], 0, a.x.m[11]}) < away({b.x.m[3], 0, b.x.m[11]}); }); }
     for (auto& [key, list] : in) if (!list.empty()) { Geo o = folk.pose(key / 8, key % 8, mats); report["people"] += o.tris(); many.push_back({std::move(o), std::move(list)}); }
     printf("%zu people\n", taken.size());
   }
@@ -363,6 +368,28 @@ int main(int argc, char** argv) {
     for (int k = 0; k < 3 * VAR; k++) for (int far = 0; far < 2; far++) { auto& list = far ? low[size_t(k)] : in[size_t(k)]; if (list.empty()) continue; Geo o; tree(o, mats, k / VAR, uint32_t(k % VAR) * 77 + 5, far ? .22f : 1.f, winter); report["trees"] += o.tris() * list.size(); many.push_back({std::move(o), std::move(list)}); }
     for (int k = 0; k < VAR; k++) if (!lit[size_t(k)].empty()) { Geo o; std::vector<V3> at; tree(o, mats, 0, uint32_t(k) * 77 + 5, 1, true, true, &at); for (auto& i : lit[size_t(k)]) for (V3 p : at) { const uint32_t dice = uint32_t(s.sparks.size()) * 2654435761u; const float b = .45f + float(dice >> 24) / 255 * .75f, w = float(dice >> 16 & 255) / 255 * .16f; s.sparks.push_back({{i.m[0] * p.x + i.m[1] * p.y + i.m[2] * p.z + i.m[3], i.m[4] * p.x + i.m[5] * p.y + i.m[6] * p.z + i.m[7], i.m[8] * p.x + i.m[9] * p.y + i.m[10] * p.z + i.m[11]}, .008f, {37 * b, 20.5f * b * (1 + w), 7.4f * b * (1 + 2 * w)}}); } report["trees lit"] += o.tris(); many.push_back({std::move(o), std::move(lit[size_t(k)])}); }
     if (strung) printf("%d trees with lights\n", strung);
+  }
+
+  if (!walks.empty()) { // everything else is in place: see where they can go
+    auto t1 = std::chrono::steady_clock::now(); size_t n = 0; while (n < walks.size() && n < LIVING * 2) n++; float b[4] = {1e9f, 1e9f, -1e9f, -1e9f}; for (size_t i = 0; i < n; i++) { const float* m = walks[i].x.m; b[0] = std::min(b[0], m[3] - 26); b[1] = std::min(b[1], m[11] - 26); b[2] = std::max(b[2], m[3] + 26); b[3] = std::max(b[3], m[11] + 26); }
+    Stroll map(b[0], b[1], b[2], b[3]); auto put = [&](const Geo& o, const float* m) { for (size_t i = 0; i + 2 < o.index.size(); i += 3) { V3 q[3]; for (size_t k = 0; k < 3; k++) { const float* p = o.verts[o.index[i + k]].p; q[k] = m ? V3{m[0] * p[0] + m[1] * p[1] + m[2] * p[2] + m[3], m[4] * p[0] + m[5] * p[1] + m[6] * p[2] + m[7], m[8] * p[0] + m[9] * p[1] + m[10] * p[2] + m[11]} : V3{p[0], p[1], p[2]}; } map.tri(q, height); } };
+    put(world, nullptr); for (auto& [o, in] : many) for (auto& i : in) if (i.m[3] > b[0] - 15 && i.m[3] < b[2] + 15 && i.m[11] > b[1] - 15 && i.m[11] < b[3] + 15) put(o, i.m);
+    // Whoever has no room stands, which takes room from others: again until nothing changes.
+    // Shorter ways leave room for more people: the length that gets most of them going wins.
+    const std::vector<uint8_t> still = map.full; size_t going = 0, most = 0; std::vector<Walk> best;
+    for (float far : {20.f, 14.f, 10.f, 7.f}) { for (size_t i = 0; i < walks.size(); i++) walks[i].stands = i >= n;
+    for (bool again = true; again;) { again = false; going = 0; map.full = still; for (size_t i = 0; i < n; i++) if (walks[i].stands) map.disc(walks[i].x.m[3], walks[i].x.m[11], .3f);
+      for (size_t i = 0; i < n; i++) { Walk& w = walks[i]; if (w.stands) continue; Actor a{}; a.x = w.x.m[3]; a.z = w.x.m[11]; a.turn = std::atan2(w.x.m[2], w.x.m[0]); a.size = w.x.m[5]; if (going >= LIVING || !map.way(a, far)) { w.stands = again = true; break; }
+        w.a = a; going++; for (float q = 0; q < a.round(); q += .1f) { float o[3]; a.at(q, o); map.disc(o[0], o[1], .25f); } } }
+    if (best.empty() || going > most + most / 5) { most = going; best = walks; } } walks = best; going = most;
+    std::map<int, std::vector<Instance>> rest; std::map<int, std::pair<uint32_t, Geo>> made;
+    for (size_t i = 0; i < walks.size(); i++) { Walk& w = walks[i]; if (w.stands) { rest[w.who * 8 + (i < n ? 3 : w.pose)].push_back(w.x); continue; }
+      if (!made.count(w.who)) { // corners on a grid of 1/8 mm: they pack much better
+        uint32_t first = uint32_t(s.morph.size()); Geo g; for (uint32_t k = 0; k < STEPS; k++) { g = folk.pose(w.who, 4 + int(k * 16 / STEPS), mats); for (auto& v : g.verts) { Moment q{{}, v.n}; for (int c = 0; c < 3; c++) q.p[c] = std::round(v.p[c] * 8192) / 8192; s.morph.push_back(q); } } for (auto& v : g.verts) { v.p[0] = v.p[1] = v.p[2] = 0; v.n = 0; } made[w.who] = {first, std::move(g)}; }
+      auto& [first, g] = made[w.who]; Actor& a = w.a; const json& c = folk.j[size_t(w.who)]["cycle"]; a.phases = STEPS; a.vertCount = uint32_t(g.verts.size()); a.firstMorph = first; a.metres = c["metres"].get<float>() * a.size; a.speed = a.metres / c["seconds"].get<float>(); a.start = float(w.x.seed * 0x9E3779B1u >> 8 & 0xffff) / 65536;
+      for (int k = 0; k < 64; k++) { float o[3]; a.at(a.round() * float(k) / 63 - a.back, o); a.y[k] = height(o[0], o[1]); } s.actors.push_back(a); w.x.pad = uint32_t(s.actors.size()); report["people"] += g.tris(); many.push_back({g, {w.x}}); }
+    for (auto& [key, list] : rest) { Geo o = folk.pose(key / 8, key % 8, mats); report["people"] += o.tris(); many.push_back({std::move(o), std::move(list)}); }
+    float all = 0; for (auto& a : s.actors) all += a.back + a.ahead; printf("%zu of %zu people walk, %.1f m each on average, found in %.1f s\n", going, walks.size(), all / float(std::max<size_t>(1, going)), std::chrono::duration<double>(std::chrono::steady_clock::now() - t1).count());
   }
 
   if (d.j["lamps"].is_object()) { // Street lamps: warm white, along the streets thrown down, in the parks all round.
