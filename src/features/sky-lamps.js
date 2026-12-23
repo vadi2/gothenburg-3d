@@ -3,6 +3,7 @@
 // The two lamps nearest to the rider are also real lights, so walls, trees and the bike catch their glow.
 const REAL_LIGHTS = 2, REACH = 34; // m from the rider within which a lamp can be a real light
 const CANDELA = 60;
+const REACH_PER_M = 2.1;           // radius of the pool of light on the ground per metre of lamp height
 
 export function addLampGlow(ctx) {
   let group = null;
@@ -47,11 +48,12 @@ function build(THREE, ctx) {
 /** Halos and pools of light for these lamps (x, y, z each). */
 function glow(THREE, ctx, lights, uniforms) {
   const n = lights.length / 3;
-  const heads = new Float32Array(n * 3), pools = new Float32Array(n * 3), slopes = new Float32Array(n * 2);
+  const heads = new Float32Array(n * 3), pools = new Float32Array(n * 3), slopes = new Float32Array(n * 2), reach = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const x = lights[3 * i], z = lights[3 * i + 2], y = ctx.heightAt(x, z);
     heads.set([x, lights[3 * i + 1] - 0.05, z], 3 * i);
     pools.set([x, y + 0.22, z], 3 * i);
+    reach[i] = Math.min(17, REACH_PER_M * Math.max(3.8, lights[3 * i + 1] - y)); // a tall lamp lights a wider circle
     slopes[2 * i] = (ctx.heightAt(x + 4, z) - ctx.heightAt(x - 4, z)) / 8;
     slopes[2 * i + 1] = (ctx.heightAt(x, z + 4) - ctx.heightAt(x, z - 4)) / 8;
   }
@@ -88,16 +90,17 @@ function glow(THREE, ctx, lights, uniforms) {
   poolGeo.setAttribute('position', quad.attributes.position);
   poolGeo.setAttribute('at', new THREE.InstancedBufferAttribute(pools, 3));
   poolGeo.setAttribute('slope', new THREE.InstancedBufferAttribute(slopes, 2));
+  poolGeo.setAttribute('reach', new THREE.InstancedBufferAttribute(reach, 1));
   poolGeo.instanceCount = n;
   const pool = new THREE.Mesh(poolGeo, new THREE.ShaderMaterial({
     ...common, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
     vertexShader: /* glsl */`
-      attribute vec3 at; attribute vec2 slope; uniform float fade; varying vec2 vP; varying float vA;
+      attribute vec3 at; attribute vec2 slope; attribute float reach; uniform float fade; varying vec2 vP; varying float vA;
       void main() {
         vP = position.xz;
         float dist = distance(cameraPosition, at);
         vA = 1.0 - smoothstep(fade * 0.5, fade, dist);
-        vec2 o = position.xz * 8.5;
+        vec2 o = position.xz * reach;
         // Lamps too far away to matter collapse to nothing and cost no pixels.
         gl_Position = vA <= 0.0 ? vec4(2.0, 2.0, 2.0, 1.0)
           : projectionMatrix * viewMatrix * vec4(at + vec3(o.x, dot(o, slope), o.y), 1.0);
@@ -105,8 +108,9 @@ function glow(THREE, ctx, lights, uniforms) {
     fragmentShader: /* glsl */`
       uniform float night; varying vec2 vP; varying float vA;
       void main() {
-        float f = max(0.0, 1.0 - dot(vP, vP));
-        gl_FragColor = vec4(1.0, 0.70, 0.38, f * f * 0.34 * vA * night);
+        float d2 = dot(vP, vP); // the light thins out with distance as under a real lamp, and ends softly at the rim
+        float f = max(0.0, 1.0 - d2) * pow(1.0 + d2 * ${(REACH_PER_M ** 2).toFixed(2)}, -1.5);
+        gl_FragColor = vec4(1.0, 0.70, 0.38, f * 0.38 * vA * night);
       }`,
   }));
 
