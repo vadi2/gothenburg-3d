@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { keys } from '../core/keys.js';
 import { buildRider } from './rider.js';
 import { createChaseCamera } from './camera.js';
+import { keepRight } from './keep-right.js';
 
 const MAX_SPEED = 8.5;       // m/s (~30 km/h)
 const BOOST_SPEED = 12.5;
@@ -47,8 +48,8 @@ export function createBike(ctx) {
       lean = 0;
       chase.reset();
     },
-    /** Snap to the nearest rideable road near x,z. */
-    spawnOnRoad(x, z) {
+    /** Snap to the nearest rideable road near x,z, on the right-hand side. facing: the way to go along it, if it matters. */
+    spawnOnRoad(x, z, facing = null) {
       const rideable = (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
       // Some streets run through a building or water (passages, piers): the bike would be stuck there for good.
@@ -62,7 +63,10 @@ export function createBike(ctx) {
         }
         if (best) r = best;
       }
-      if (r) player.spawn(r.x, r.z, r.dir); else player.spawn(x, z, 0);
+      if (r) {
+        const at = keepRight(ctx, r, facing, (px, pz, h) => clear(px, pz) && !ctx.postAt?.(px, pz, POST_RADIUS, Math.sin(h), Math.cos(h), ctx.heightAt(px, pz)));
+        player.spawn(at.x, at.z, at.heading);
+      } else player.spawn(x, z, 0);
       return !!r;
     },
     /** Write where the chase camera sits and what it looks at (the landing ends here). */
@@ -150,7 +154,7 @@ export function createBike(ctx) {
       throttle = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
       steerIn = (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) - (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0);
       boost = keys.has('ShiftLeft') || keys.has('ShiftRight');
-      if (keys.has('KeyR')) { player.spawnOnRoad(player.position.x, player.position.z); keys.delete('KeyR'); }
+      if (keys.has('KeyR')) { player.spawnOnRoad(player.position.x, player.position.z, player.heading); keys.delete('KeyR'); }
     }
     player.throttle = throttle;
     for (let n = Math.ceil(dt / STEP), h = dt / n; n > 0; n--) ride(h, throttle, steerIn, boost);
