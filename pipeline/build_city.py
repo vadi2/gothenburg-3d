@@ -17,7 +17,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import pack, clear_doorsteps, road_ends, road_widths, separate_tracks
+import pack, clear_doorsteps, road_ends, road_widths, separate_tracks, street_access
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -160,20 +160,23 @@ def span(rule):
 
 
 def stretches(r, g0, houses):
-    """Cuts a road or railway where its tunnels begin and end: (geometry, in a tunnel?, flags, level) of each stretch."""
+    """Cuts a road or railway where its tunnels begin and end, and where cars may no longer drive:
+    (geometry, in a tunnel?, flags, level, "no" of street_access.py) of each stretch."""
     under = tunnels(r, g0, houses)
-    cuts = sorted({0, 1, *(v for t in under for v in t)})
+    access = street_access.spans(r, g0.length) if r["subtype"] == "road" else [[0, 1, None]]
+    cuts = sorted({0, 1, *(v for t in under for v in t), *(a[0] for a in access)})
+    cut = under or len(access) > 1
     for a, b in zip(cuts, cuts[1:]):
         tunnel = any(t[0] <= a and b <= t[1] for t in under)
         here = lambda rule: min(b, span(rule)[1]) - max(a, span(rule)[0]) > 0.5 / g0.length
         flags, level = set(), 0
-        for f in filter(here, r.get("road_flags") or []) if under else r.get("road_flags") or []:
+        for f in filter(here, r.get("road_flags") or []) if cut else r.get("road_flags") or []:
             flags.update(f.get("values") or [])
-        for lr in filter(here, r.get("level_rules") or []) if under else r.get("level_rules") or []:
+        for lr in filter(here, r.get("level_rules") or []) if cut else r.get("level_rules") or []:
             level = lr.get("value") or level
         if under and r["subtype"] == "rail":
             level = min(level, -1) if tunnel else max(level, 0)
-        yield substring(g0, a, b, normalized=True) if under else g0, tunnel, flags, level
+        yield substring(g0, a, b, normalized=True) if cut else g0, tunnel, flags, level, next(n for _, end, n in access if b <= end)
 
 
 def roads(raw, blds):
@@ -183,7 +186,7 @@ def roads(raw, blds):
         g0 = proj_geom(wkb.loads(r["geometry"]))
         parts = [(ln, *rest) for g, *rest in stretches(r, g0, houses) for ln in lines(g.intersection(CLIP))]
         spans = iter(bridge_spans(r, [p[0] for p in parts], g0)) if r["subtype"] == "rail" else None
-        for ln, tunnel, flags, level in parts:
+        for ln, tunnel, flags, level, no in parts:
             on_bridge = next(spans) if spans else None
             if ln.length < 0.5:
                 continue
@@ -194,6 +197,7 @@ def roads(raw, blds):
             if level: s["lv"] = level
             name = (r.get("names") or {}).get("primary")
             if name: s["n"] = name
+            if no: s["no"] = no
             if on_bridge: s["bs"] = (on_bridge, ln.length)
             segs.append(s)
     clear_doorsteps.fix(segs)  # no cars on the steps of the exchange and the town hall
