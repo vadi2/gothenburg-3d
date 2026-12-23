@@ -7,10 +7,10 @@ Writes trees.json and its packed twin trees.bin:
   trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "any" (not mapped)
   woods: [{r: rings}]               forest and wood, which are only partly mapped tree by tree. After the mapped ones come
                                     those that only satellites have seen (ESA WorldCover 2021, 10 m), see seen_from_space()
-  cover: [{r: rings}]               where satellites see mostly trees, woods or not: yards, parks and cemeteries are leafy there
+  cover: [{r: rings}]               where satellites see mostly trees, and round bare rock, woods or not: yards, parks and cemeteries are leafy there
 Mapped tree rows become single trees where nobody has drawn those one by one.
 """
-import json, pathlib, sys
+import gzip, json, pathlib, sys
 import numpy as np
 import pyarrow.parquet as pq
 import shapely
@@ -23,6 +23,10 @@ APART = 1.5       # m; closer than this it is the same tree mapped twice
 ROW_STEP = 8.0    # m between the trees of a mapped row
 HOUSE = 14.0      # m; nearer to a house than this it is a garden, not a wood
 WILD = {"residential", "industrial", "nature_reserve", "strict_nature_reserve", "species_management_area"}  # land uses that can have woods in them
+KNOLL = 22        # m; nobody mows or builds right beside bare rock, so a belt of trees this wide stands round it (seen at Dr Linds gata)
+# Leafy places that satellites miss, read off air photos (docs/reference): at Näckrosen the crowns touch round the court, the library
+# and the pond, and only the lawn between them is open. Centre and radius, m, north up
+LEAFY = [(1025, -1236, 50), (1102, -1312, 55), (961, -1352, 50)]
 STREET = {"motorway": 13, "trunk": 11, "primary": 9, "secondary": 8, "tertiary": 7, "path": 0, "footway": 0, "steps": 0, "track": 0, "bridleway": 0, "cycleway": 0}  # m kept free from the middle; others 6
 TILE = 640        # dm; trees are stored tile by tile, so that the steps between them stay small
 
@@ -36,9 +40,19 @@ def kind(tags):
     return "broad" if tags.get("leaf_type") == "broadleaved" or name.strip() else "any"
 
 
-def seen_from_space(raw, mapped):
-    """Two lists of shapes from the tree cover seen from space: woods, where the map says neither wood nor anything else
-    that would keep the ground open; and all of the cover, less what is certainly bare, for the trees in yards and parks."""
+def paving(out):
+    """Where the game draws yards and squares as paving (build_terrain.py): ferns and forest floor would look silly there."""
+    head = json.loads((pathlib.Path(out) / "terrain.json").read_text())
+    p, side = head["paved"], head["cell"] * head["paved"]["step"]
+    share = np.frombuffer(gzip.decompress((pathlib.Path(out) / "terrain.bin").read_bytes())[-p["cols"] * p["rows"]:], np.uint8).reshape(p["rows"], p["cols"]) >> 4
+    row, col = np.nonzero(share > 5)  # of 15
+    x, y = head["x0"] + col * side, -head["z0"] - row * side
+    return shapely.union_all(shapely.box(x - side / 2, y - side / 2, x + side / 2, y + side / 2))
+
+
+def seen_from_space(raw, out, mapped):
+    """Two lists of shapes, from the tree cover seen from space, the ground round bare rock, and air photos: woods, where the map says
+    neither wood nor anything else that would keep the ground open; and all of it, less what is certainly bare, for yards and parks."""
     def read(name, *columns):
         for r in pq.read_table(pathlib.Path(raw) / f"{name}.parquet", columns=["geometry", *columns]).to_pylist():
             g = proj_geom(shapely.from_wkb(r["geometry"])).intersection(CLIP)
@@ -48,19 +62,25 @@ def seen_from_space(raw, mapped):
     cover = [g for g, kind, map_ in read("land_cover", "subtype", "cartography") if kind == "forest" and map_["max_zoom"] >= 15]
     bare = [g for g, c in read("land", "class") if area(g) and c in ("bare_rock", "beach", "sand")]
     bare += [g for g, c in read("infrastructure", "class") if area(g) and c in ("parking", "bridge", "platform", "pier", "quay")]
-    taken = mapped + bare
-    taken += [g for g, c in read("land_use", "class") if area(g) and c not in WILD]
+    taken = mapped + bare + [paving(out)]
+    wild = [shapely.union_all([g for g, c in read("land", "class") if area(g) and c == "bare_rock"]).buffer(KNOLL, 4)]
+    leafy = [shapely.Point(x, y).buffer(r) for x, y, r in LEAFY]
+    # Lawns between houses are drawn as grass on the map; where a photo shows crowns touching, they don't count.
+    lawns = [g for g, c in read("land_use", "class") if area(g) and c == "grass"]
+    taken += [g for g, c in read("land_use", "class") if area(g) and c not in WILD and c != "grass"]
     taken += [g for g, c in read("land", "class") if area(g) and c in ("grass", "wetland")]
-    taken += [g.buffer(HOUSE, 4) for g, in read("buildings")]
+    houses = [g for g, in read("buildings")]
     taken += [g.buffer(3, 4) for g, in read("water")]
     for g, kind, c in read("segments", "subtype", "class"):
         room = 7 if kind == "rail" else STREET.get(c, 6) if kind == "road" else 0
         if room:
             taken.append(g.buffer(room, 4))
-    cover = shapely.union_all(cover)
-    less = lambda shapes: cover.difference(shapely.union_all([shapely.make_valid(g) for g in shapes]))
+    union = lambda shapes: shapely.union_all([shapely.make_valid(g) for g in shapes])
     opened = lambda g, r, least: [p for p in polys(g.buffer(-r, 4).buffer(r, 4)) if p.area > least]
-    return opened(less(taken), 6, 1200), opened(less(bare), 4, 400)  # no strips narrower than 12 or 8 m
+    taken, cover, wild, leafy, lawns, houses = (union(g) for g in (taken, cover, wild, leafy, lawns, houses))
+    # No strips narrower than 12 m, or 8 m. Beside rock the wood comes right up to the walls.
+    woods = cover.difference(houses.buffer(HOUSE, 4)).union(wild.difference(houses.buffer(4, 4))).difference(lawns).union(leafy.difference(houses.buffer(4, 4))).difference(taken)
+    return opened(woods, 6, 700), opened(cover.union(wild).union(leafy).difference(union(bare)), 4, 400)
 
 
 def main(raw, out):
@@ -84,9 +104,9 @@ def main(raw, out):
                     woods.append({"r": rg})
 
     known = len(woods)
-    unmapped, cover = seen_from_space(raw, shapes)
+    unmapped, cover = seen_from_space(raw, out, shapes)
     woods += [{"r": rg} for p in unmapped if (rg := rings(p.simplify(2)))]
-    print(f"{known} mapped woods, {len(woods) - known} more seen from space, {sum(p.area for p in unmapped) / 1e4:.0f} ha")
+    print(f"{known} mapped woods, {len(woods) - known} more seen from space or round rocks, {sum(p.area for p in unmapped) / 1e4:.0f} ha")
     cover = [{"r": rg} for p in cover if (rg := rings(p.simplify(3)))]
 
     mapped = shapely.STRtree(shapely.points(pts))
@@ -111,7 +131,10 @@ def main(raw, out):
         tx = p[0] // TILE
         return (ty, tx if ty % 2 else -tx, p)
     trees = {k: [v for p in sorted(set(ps), key=order) for v in p] for k, ps in sorted(out_trees.items())}
-    write(pathlib.Path(out) / "trees.json", {"trees": trees, "woods": woods, "cover": cover})
+    file = pathlib.Path(out) / "trees.json"
+    if file.exists() and (young := json.loads(file.read_text())["trees"].get("young")):
+        trees["young"] = young  # planted by court_lawns.py, last in the list
+    write(file, {"trees": trees, "woods": woods, "cover": cover})
     print({k: len(v) // 2 for k, v in trees.items()}, f"{in_rows} from rows, {len(twice)} mapped twice, {len(woods)} woods")
 
 

@@ -3,6 +3,7 @@ import * as chalmers from './chalmers.js';
 import * as garda from './garda.js';
 import * as guldheden from './guldheden.js';
 import * as hogsbo from './hogsbo.js';
+import * as langgatorna from './langgatorna.js';
 import * as lindholmen from './lindholmen.js';
 import * as newTown from './new-town.js';
 import * as parks from './parks.js';
@@ -19,6 +20,7 @@ const DISTRICTS = [
   newTown,
   lindholmen,
   sannegard,
+  langgatorna,
   skeppsbron,
   parks,
   works,
