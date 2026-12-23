@@ -113,6 +113,20 @@ check('a texture is the right way up', r.sign.join() === 'red,blue', r.sign.join
 check('a compressed model has its texture the right way up and its material name', r.ball.join() === 'red,blue' && r.names.join() === 'ball', `${r.ball} ${r.names}`);
 check('the model loader is only fetched when needed', requests.some((q) => EXTRA.test(q)));
 
+const order = await page.evaluate(async () => {
+  const { ctx } = window.__game, seen = [];
+  await new Promise((done) => {
+    ctx.later('long', async () => {
+      seen.push('long');
+      await new Promise((r) => ctx.later('urgent', async () => { seen.push('urgent'); r(); }, { first: true })); // would hang here if it had to queue
+      seen.push('long ends');
+    });
+    ctx.later('next', async () => { seen.push('next'); done(); });
+  });
+  return seen.join();
+});
+check('an urgent small job runs beside a long one, the others wait', order === 'long,urgent,long ends,next', order);
+
 await browser.close();
 server.kill();
 process.exit(failed ? 1 : 0);

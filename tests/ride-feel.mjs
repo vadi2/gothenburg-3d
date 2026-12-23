@@ -4,6 +4,7 @@
 // --part=1/2 is the bike and the camera on the open road, --part=2/2 street furniture, gateways and landings; run-all.mjs runs both.
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { drawing, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -45,9 +46,16 @@ try {
   const streetRides = part !== 1 && (async () => {
     const street = await browser.newPage({ viewport: { width: 320, height: 180 } });
     street.on('pageerror', (e) => errors.push(String(e)));
+    await startUndrawn(street); // the lists of posts arrive one per frame, and nobody looks at those frames
     await street.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,bridges,passages,canopies,posts,furniture,street-details,catenary,bike-share`);
     const KINDS = ['lamp', 'bench', 'bin', 'postbox', 'bollard', 'rack', 'bike', 'sign', 'signal', 'stop', 'shelter', 'mast', 'dock'];
-    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 });
+    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 }).catch(async (e) => {
+      const state = street.evaluate(() => JSON.stringify({ ready: window.__game?.ready, errors: window.__game?.errors, loading: document.getElementById('loading-msg')?.textContent, posts: window.__game?.ctx.stats.postsMs, timings: window.__game?.ctx.timings }));
+      console.log('The city when time was up:', await Promise.race([state, new Promise((r) => setTimeout(r, 20_000, 'no answer in 20 s'))]).catch(String));
+      throw e;
+    });
+    await street.evaluate(() => { window.__game.ctx.renderer.setAnimationLoop(null); }); // or one more frame of the whole city slips in
+    await drawing(street, true);
     // Things right in front of the lens are there or gone, not half there as grain: walk up to a road sign, stopping at every 2 cm.
     const lens = await street.evaluate(() => {
       const { ctx, player: p } = window.__game, { renderer, scene, camera: cam } = ctx, N = 16;
@@ -82,6 +90,8 @@ try {
       const foot = roofs.geometry.attributes.aFoot, seen = new Set();
       res.roofs = { small: 0, blocks: 0, unseen: 0, large: 0, open: 0 };
       const up = new ctx.THREE.Raycaster(); up.ray.direction.set(0, 1, 0);
+      const bridges = []; scene.traverse((o) => { if (o.name.startsWith('bridge-') && o.visible) bridges.push(o); });
+      for (const o of bridges) o.visible = false; // a ramp that runs under a roof hides it
       const drawn = () => {
         cam.updateMatrixWorld(); roofs.visible = true;
         const a = middle(); roofs.visible = false;
@@ -96,6 +106,11 @@ try {
         up.ray.origin.set(x, ctx.heightAt(x, z) + 0.5, z); roofs.raycast(up, hits);
         const under = Math.min(...hits.map((h) => h.point.y));
         if (!hits.length) continue;
+        const between = []; // a ramp or bridge that hides the roof: look at the next roof instead
+        up.ray.origin.y = under - 1.2; up.far = 1.1;
+        for (const name of ['bridge-structure', 'bridge-surface']) scene.getObjectByName(name).raycast(up, between);
+        up.far = Infinity;
+        if (between.length) { res.roofs.hidden = (res.roofs.hidden ?? 0) + 1; continue; }
         p.spawn(x, z, 0); for (let n = 0; n < 60; n++) ctx._update(1 / 60); // what is far away is not drawn
         p.model.visible = false; // stands right in front of the lens
         cam.position.set(x, under - 1.2, z); cam.lookAt(x + 0.1, under, z);
@@ -105,8 +120,14 @@ try {
         cam.position.set(x, under + 6, z + foot.getW(i) + 4); cam.lookAt(x, under, z); // from outside, above the trees' trunks and walls
         if (!drawn()) res.roofs.unseen++;
       }
+      for (const o of bridges) o.visible = true;
       p.model.visible = true; cam.clearViewOffset();
       return res;
+    });
+    // No more pictures from here on. While its group is hidden, street-details does not rebuild kerbs and paving around the
+    // rider, which took most of the time: every ride starts somewhere else. What the bike bumps into stays.
+    await street.evaluate(() => {
+      Object.defineProperty(window.__game.ctx.scene.getObjectByName('street-details'), 'visible', { get: () => false, set() {} });
     });
     const result = await street.evaluate((kinds) => {
       const { ctx, player: p } = window.__game, res = {};
@@ -151,10 +172,12 @@ try {
       return res;
     });
     // Up and down the ways to Hisingsbron, as the map draws them: a cycle path and stairs from the quay, and on the north
-    // side stairs that leave the bridge's footpath halfway along it.
+    // side stairs that leave the bridge's footpath halfway along it. And the stairs of a footbridge at Gustaf Dalénsgatan,
+    // which have to reach the ground at their foot, where the pavement of the street begins.
     below.ramps = await street.evaluate(() => {
       const { ctx, player: p } = window.__game;
-      const ways = [[[-88, -920], [-64, -936], [-50, -952], [-36, -962], [-29, -967], [-14, -976]], [[-27, -971], [-34, -966], [-38, -962], [-39, -955], [-30, -961], [-26, -964]], [[-376.5, -1448.8], [-373.2, -1447.7], [-358.4, -1442.8]]];
+      const ways = [[[-88, -920], [-64, -936], [-50, -952], [-36, -962], [-29, -967], [-14, -976]], [[-27, -971], [-34, -966], [-38, -962], [-39, -955], [-30, -961], [-26, -964]], [[-376.5, -1448.8], [-373.2, -1447.7], [-358.4, -1442.8]],
+        [[-1303, -1446.2], [-1311.7, -1446], [-1315.9, -1446.7], [-1322.6, -1450], [-1321.1, -1453.8], [-1317.9, -1460.2]]];
       return ways.flatMap((way) => [way, [...way].reverse()]).map((way) => {
         const [a, b] = way, top = !ways.includes(way), end = way[way.length - 1];
         const deck = ctx.bridges.list.reduce((y, d) => d.pts.reduce((m, q) => (Math.hypot(q.x - a[0], q.z - a[1]) < 1.5 ? Math.max(m, q.y) : m), y), ctx.groundAt(...a));
@@ -196,6 +219,18 @@ try {
       }
       ctx.mode = 'ride';
       return { n, through, away, whip: Math.round(whip) };
+    });
+    // Landing at a dead end, in a yard or on a gangway: face the open street, not the wall.
+    const facing = await street.evaluate(() => {
+      const { ctx, player: p } = window.__game, res = { n: 0, wall: 0 };
+      const free = (from, to, dir) => { for (let d = from; d <= to; d++) if (ctx.blockedAt(p.position.x + Math.sin(dir) * d, p.position.z + Math.cos(dir) * d)) return false; return true; };
+      let seed = 3;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 1000; i++) {
+        p.spawnOnRoad((rnd() - 0.5) * 5000, (rnd() - 0.5) * 5000, rnd() * 6.28, true);
+        res.n++; if (!free(1, 5, p.heading) && free(1, 15, p.heading + Math.PI)) res.wall++;
+      }
+      return res;
     });
     // An upright phone shows a narrow strip of the city: the rider must stay in it, in corners and beside walls too.
     const upright = await street.evaluate(() => {
@@ -275,7 +310,7 @@ try {
       return res;
     });
     await street.close();
-    return { lens, posts: result, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed };
+    return { facing, lens, posts: result, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed };
   })();
   if (streetRides) streetRides.catch(() => {}); // reported where it is awaited
   const m = page && await page.evaluate(() => {
@@ -425,10 +460,10 @@ try {
     check('landing hands over without a jump', m.handover.metres < 0.5 && m.handover.degrees < 2, `${m.handover.metres} m, ${m.handover.degrees}°`);
   }
   if (streetRides) {
-    const { lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed } = await streetRides;
+    const { facing, lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed } = await streetRides;
     const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
     check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20°`);
-    check('ramps and stairs lead up to Hisingsbron and down again', below.ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
+    check('ramps and stairs lead up to Hisingsbron and a footbridge, and down again', below.ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
     check('street furniture is solid', Object.values(posts).every((r) => r.rides > 5 && r.met > r.rides * 0.8) && sum('through') === 0, `${sum('through')} of ${sum('rides')} rides went through; ${Object.entries(posts).map(([k, r]) => `${k} ${r.met}/${r.rides}`).join(', ')}`);
     check('street furniture rarely stops the bike', sum('stopped') < sum('rides') * 0.15, `${sum('stopped')} of ${sum('rides')} rides: ${Object.entries(posts).filter(([, r]) => r.stopped).map(([k, r]) => `${k} ${r.stopped}`).join(', ')}`);
     check('lamps stand beside the paths', lampsInWay < 0.02, `${(lampsInWay * 100).toFixed(1)}% stand on one`);
@@ -442,6 +477,7 @@ try {
     check('the camera stays below the ceiling in gateways', gateways.rides > 40 && gateways.above === 0, `${gateways.above} of ${gateways.rides} rides went above it`);
     check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
     check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
+    check('landings face the open street', facing.wall <= facing.n * 0.01, `${facing.wall} of ${facing.n} face a wall with the way behind free`);
     check('landings turn calmly', shots.whip < 200, `at most ${shots.whip}° per second`);
     check('the rider is there while landing', shots.away === 0, `missing in ${shots.away} of ${shots.n}`);
   }
