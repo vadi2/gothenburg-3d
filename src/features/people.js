@@ -439,6 +439,10 @@ export default {
         if (rand() * sum < o.w) choice = o;
       }
       if (!choice) { g.dir = -g.dir; g.s = Math.max(0, Math.min(e.len, g.s)); return; }
+      if (choice.cross && !e.cross && !g.fresh && !g.run && oncoming(choice)) { // wait at the kerb
+        g.s = Math.max(0, Math.min(e.len, g.s)); g.pause = between(0.4, 0.8);
+        return;
+      }
       const over = g.dir > 0 ? g.s - e.len : -g.s;
       g.e = choice; g.dir = choice.a === node ? 1 : -1;
       g.s = g.dir > 0 ? Math.min(over, choice.len) : Math.max(0, choice.len - over);
@@ -548,6 +552,17 @@ export default {
         }
       }
       return found;
+    }
+
+    /** Will something drive over this crossing in a moment? */
+    function oncoming(e) {
+      if (!zoneCount) return false;
+      const p = e.xz;
+      for (let i = 0; i < p.length - 2; i += 2) {
+        const n = Math.ceil((e.cum[i / 2 + 1] - e.cum[i / 2]) / 1.5);
+        for (let k = 0; k <= n; k++) if (zoneAt(p[i] + ((p[i + 2] - p[i]) * k) / n, p[i + 1] + ((p[i + 3] - p[i + 1]) * k) / n)?.ahead) return true;
+      }
+      return false;
     }
 
     let frame = 0;
