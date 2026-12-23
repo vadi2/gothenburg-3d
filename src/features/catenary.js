@@ -57,11 +57,18 @@ function* build(ctx) {
   // ---------- Tracks, indexed per straight piece
   // Most tram tracks tagged below level 0 are only cuttings; trams.js knows which ones are real tunnels.
   const tunnels = (ctx.trams?.network.edges || []).filter((e) => e.tunnel);
+  // A railway may already be covered some way before its tunnel begins.
+  const covered = new Map();
+  for (const { s, pts, rail, tube } of ctx.trenches?.runs ?? []) if (rail && !tube) {
+    let m = 0, from = Infinity, to = 0;
+    pts.forEach((p, i) => { if (i) m += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z); if (p.d <= 0) { from = Math.min(from, m); to = m; } });
+    if (to - from > 1) covered.set(s, [from < 1 ? -1 : from, to + 1]);
+  }
   const tracks = [], trackGrid = new Grid(30);
   for (const s of segments) {
     if (s.t !== 'rail' || !GAP[s.c] || s.tu || (s.lv < 0 && !(s.c === 'tram' && ctx.trams))) continue;
     const xz = flatToXZArray(s.p), cum = [0];
-    const hole = s.lv < 0 && tunnels.find((e) => Math.hypot(e.pts[0] - xz[0], e.pts[1] - xz[1]) < 1 && Math.hypot(e.pts.at(-2) - xz.at(-2), e.pts.at(-1) - xz.at(-1)) < 1)?.tunnel;
+    const hole = s.lv < 0 && tunnels.find((e) => Math.hypot(e.pts[0] - xz[0], e.pts[1] - xz[1]) < 1 && Math.hypot(e.pts.at(-2) - xz.at(-2), e.pts.at(-1) - xz.at(-1)) < 1)?.tunnel || covered.get(s);
     const tr = { xz, cum, cls: s.c, len: 0, sup: [], inTunnel: (d) => !!hole && d > hole[0] && d < hole[1] };
     for (let i = 0; i + 3 < xz.length; i += 2) {
       const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
@@ -406,7 +413,7 @@ function* build(ctx) {
     const sup = tr.sup.sort((a, b) => a - b);
     for (let i = 1; i < sup.length; i++) {
       const gap = sup[i] - sup[i - 1];
-      if (gap < 10 || gap > 90) continue;
+      if (gap < 10 || gap > 90 || tr.inTunnel((sup[i] + sup[i - 1]) / 2)) continue;
       const n = Math.max(4, Math.round(gap / 9));
       let prev = null;
       for (let k = 0; k <= n; k++) {
