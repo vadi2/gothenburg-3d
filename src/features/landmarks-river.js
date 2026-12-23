@@ -346,7 +346,7 @@ function surfaceMaterial(ctx) {
             float seen = 1.0 - smoothstep(0.02, 0.06, max(px.x * 0.4, px.y)), each_ = lrHash(vec2(floor(course), row));
             float joint = max(smoothstep(0.125 - px.x, 0.125 + px.x, in1.x), smoothstep(0.0325 - px.y, 0.0325 + px.y, in1.y));
             vec3 burnt = mix(vec3(0.88, 0.86, 0.83), vec3(1.09, 1.09, 1.08), each_) * (each_ > 0.95 ? 0.8 : 1.0);
-            diffuseColor.rgb *= mix(vec3(1.0), mix(burnt, vec3(0.86, 0.90, 0.98), joint * 0.8), seen * wall) * (1.0 + 0.22 * (lrNoise(flatP * 2.3) - 0.5));
+            diffuseColor.rgb *= mix(vec3(1.0), mix(burnt, vec3(0.86, 0.90, 0.98), joint * 0.8), seen * wall);
           } else if (vGlass.x < 0.0) {
             metal = step(vGlass.x, -1.0);
             rough = clamp(-vGlass.x - metal - wear * 0.9, 0.08, 1.0);
@@ -793,7 +793,6 @@ function feskekorka(s, ring, ground) {
     s.quad([a, c, y(a, c)], [b, c, y(b, c)], [b, d, y(b, d)], [a, d, y(a, d)], '#988978');
   }
   s.box(-L - 0.08, L + 0.08, -W - 0.08, W + 0.08, -1.5, 0.3, STONE);
-  s.box(-L, L, -W, W, 0.3, EAVE - 0.1, BRICK);
 
   const k = (RIDGE - EAVE) / W, roof = (v) => RIDGE - k * v; // height of the big roof at |v|
   /** Half the width of a pointed window at height h, as lancet() draws it: w at the spring, 0 at the top. */
@@ -806,22 +805,23 @@ function feskekorka(s, ring, ground) {
   };
   /** A pointed window with small panes, on the wall P(x, height, out). `doors`: height up to which it is a doorway. */
   const pointed = (P, put, w, low, top, lights, doors) => {
-    put(-0.05, low, top, w + 0.3, HOOD, HOOD, 0);
-    put(0, low, top, w, ONE_HALL, FRAME, lights);
     const bar = (x0, x1, a, b, c = FRAME, o = 0.13) => s.quad(P(x0, a, o), P(x1, a, o), P(x1, b, o), P(x0, b, o), c);
     const from = doors ? doors + 0.45 : low, n = lights * 3;
     for (let i = 1; i < n; i++) { const x = -w + (2 * w * i) / n, m = i % 3 ? 0.018 : 0.055; let h = top; while (widthAt(h, top, w) < Math.abs(x) + 0.05) h -= 0.05; bar(x - m, x + m, from, h); }
     for (let h = from + 0.52; h < top - 0.4; h += 0.52) { const x = widthAt(h, top, w); bar(-x, x, h - 0.018, h + 0.018); }
-    if (!doors) return;
     // A beam over the doors; two pairs of glazed doors with a panel between them.
-    bar(-w - 0.1, w + 0.1, doors, doors + 0.45, PANEL, 0.2);
-    bar(-w, w, low, low + 0.62, PANEL, 0.16);
-    bar(-0.42 * w, 0.42 * w, low, doors, PANEL, 0.17);
-    for (const q of [-1, 1]) for (const x of [0.42, 0.71, 1]) bar(q * x * w - 0.07, q * x * w + 0.07, low, doors, FRAME, 0.19);
+    if (doors) {
+      bar(-w - 0.1, w + 0.1, doors, doors + 0.45, PANEL, 0.2);
+      for (const q of [-1, 1]) for (const x of [0.42, 0.71, 1]) bar(q * x * w - 0.07, q * x * w + 0.07, low, doors, FRAME, 0.19);
+      bar(-0.42 * w, 0.42 * w, low, doors, PANEL, 0.17);
+      bar(-w, w, low, low + 0.62, PANEL, 0.16);
+    }
+    put(0, low, top, w, ONE_HALL, FRAME, 0);
+    put(-0.05, low, top, w + 0.3, HOOD, HOOD, 0);
   };
   const round = (P, h, r) => {
     const disc = (R, o, c) => s.poly(Array.from({ length: 14 }, (_, i) => P(R * Math.cos((i / 7) * Math.PI), h + R * Math.sin((i / 7) * Math.PI), o)), c);
-    disc(r + 0.16, 0.03, HOOD); disc(r + 0.07, 0.06, FRAME); disc(r, 0.09, ONE_HALL);
+    disc(r, 0.09, ONE_HALL); disc(r + 0.07, 0.06, FRAME); disc(r + 0.16, 0.03, HOOD);
   };
   const finial = (u, v, h, tall) => {
     s.beam([u, v, h], [u, v, h + tall], 0.07, 0.02, METAL, 6);
@@ -843,7 +843,6 @@ function feskekorka(s, ring, ground) {
     }
     for (let i = 0; i < BAYS; i++) {
       const u = -L + (i + 0.5) * bay, P = (x, h, o) => [u - d * x, d * (W + 0.02 + o), h];
-      s.poly([P(-half, 0.3, 0), P(half, 0.3, 0), P(half, foot - 0.1, 0), P(0, GABLE - 0.12, 0), P(-half, foot - 0.1, 0)], BRICK);
       const put = (o, a, b, w, c, f, n) => s.lancetV(u, d * (W + 0.02 + o), d, a, b, w, c, f, n);
       if (d < 0 && i > 1 && i < 5) pointed(P, put, 1.4, 0.3, 5.7, 3, 2.35); else pointed(P, put, 1.4, 1.35, 5.7, 3);
       round(P, 6.65, 0.24);
@@ -859,6 +858,7 @@ function feskekorka(s, ring, ground) {
         }
       }
       finial(u, d * (OUT - 0.05), GABLE, 0.95);
+      s.poly([P(-half, 0.3, 0), P(half, 0.3, 0), P(half, foot - 0.1, 0), P(0, GABLE - 0.12, 0), P(-half, foot - 0.1, 0)], BRICK);
     }
     for (let i = 0; i <= BAYS; i++) { // rainwater from the valleys
       const u = Math.max(-L + 0.15, Math.min(L - 0.15, -L + i * bay));
@@ -868,8 +868,6 @@ function feskekorka(s, ring, ground) {
 
     // End wall: brick, then sheet metal in diamonds with a zigzag edge under the ridge.
     const e = d * L, P = (x, h, o) => [e + d * o, d * x, h], SHEET = 9.9, wide = (h) => (RIDGE - h) / k;
-    s.tri(P(-W, EAVE - 0.1, 0), P(W, EAVE - 0.1, 0), P(0, RIDGE - 0.1, 0), BRICK);
-    s.tri(P(-wide(SHEET), SHEET, 0.12), P(wide(SHEET), SHEET, 0.12), P(0, RIDGE, 0.12), METAL);
     const teeth = 9, t = (2 * wide(SHEET)) / teeth;
     for (let i = 0; i < teeth; i++) { const x = -wide(SHEET) + (i + 0.5) * t; s.tri(P(x - t / 2, SHEET, 0.12), P(x, SHEET - 0.36, 0.12), P(x + t / 2, SHEET, 0.12), METAL); }
     const inner = wide(SHEET) - 0.75, peak = SHEET + inner * k;
@@ -898,7 +896,9 @@ function feskekorka(s, ring, ground) {
     finial(e + d * 0.2, 0, RIDGE, 1.35);
     pointed(P, (o, a, b, w, c, f, n) => s.lancetU(e + d * o, d, 0, a, b, w, c, f, n), 2.25, 0.08, 7.35, 3, 2.15);
     round(P, 8.75, 0.45);
+    s.tri(P(-wide(SHEET), SHEET, 0.12), P(wide(SHEET), SHEET, 0.12), P(0, RIDGE, 0.12), METAL);
     if (d < 0) s.box(e - 0.05, e + 0.05, 5.55, 6.65, 0.1, 2.3, PANEL);
+    s.poly([P(-W - 0.02, 0.3, 0), P(W + 0.02, 0.3, 0), P(W + 0.02, EAVE - 0.1, 0), P(0, RIDGE - 0.1, 0), P(-W - 0.02, EAVE - 0.1, 0)], BRICK);
   }
   return [[[-L - 0.1, -W - 0.15], [L + 0.1, -W - 0.15], [L + 0.1, W + 0.15], [-L - 0.1, W + 0.15]].map(world)];
 }
@@ -1392,11 +1392,14 @@ function sculptor(THREE) {
       const p = side.map(([x, f]) => [a * x, s0 + (t - s0) * f]);
       return [[-a, y0 - g], [a, y0 - g], ...p, [0, t], ...p.map(([x, y]) => [-x, y]).reverse()].map(([x, y]) => P(x, y, o));
     };
-    s.poly(shape(0.2, 0.07), frame);
+    // Front to back: the graphics card then skips what is hidden.
+    if (bars) lights(P, y0, y1, w, frame, bars, spring(), arch(0));
     if (k.g) panes++;
     s.poly(shape(0, 0.1), k);
-    if (!bars) return;
-    const bar = (x0, x1, a, b, o = 0.15) => s.quad(P(x0, a, o), P(x1, a, o), P(x1, b, o), P(x0, b, o), frame), m = 0.055, s0 = spring(), t = arch(0);
+    s.poly(shape(0.2, 0.07), frame);
+  }
+  function lights(P, y0, y1, w, frame, bars, s0, t) {
+    const bar = (x0, x1, a, b, o = 0.15) => s.quad(P(x0, a, o), P(x1, a, o), P(x1, b, o), P(x0, b, o), frame), m = 0.055;
     for (let i = 1; i < bars; i++) { const x = -w + (2 * w * i) / bars; bar(x - m, x + m, y0, s0 + (t - s0) * (1 - Math.abs(x / w)) * 0.92); }
     bar(-w, w, s0 - m, s0 + m);
     if (s0 - y0 > 2.4) bar(-w, w, (y0 + s0) / 2 - m, (y0 + s0) / 2 + m);
