@@ -28,6 +28,7 @@ const LANE_CAPACITY_GAP = 14;            // metres kept free around a newly plac
 const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-details.js
 const BUILD_BUDGET_MS = 6;               // per frame, while the lane network is being built
 const NEAR = { standard: 42, cinematic: 110 }, MAX_NEAR = 48; // metres within which vehicles get their detailed model, and how many of a type
+const EYES = 420, ALERT = 100;           // metres from the focus within which drivers look out for vehicles from other lanes; further than ALERT every third frame
 const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to where the plainest shape is enough
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
@@ -52,7 +53,7 @@ export default {
     const fleet = createFleet(ctx);
     let details = fleet.details();
     const vehicles = [];
-    let time = 0, lampTime = 0;
+    let time = 0, lampTime = 0, frame = 0;
 
     // ---------- population
     const focus = { x: 0, z: 0, r: RIDE_RADIUS };
@@ -104,6 +105,7 @@ export default {
         held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
         roll: random() * 6, blink: 0, steer: 0, looks: random(), grow: anywhere ? 1 : 0,
         bikeWait: 0, squeeze: 0, dodge: 0,               // dodge: metres to the right of the normal path
+        push: 0, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
       };
       insertVehicle(lane, v);
       vehicles.push(v);
@@ -290,6 +292,17 @@ export default {
         if (free < Infinity) a = Math.min(a, follow(v, free, 0, desired));
       }
 
+      if (v.push > 0) v.push -= dt;                // waiting for each other: one of them goes
+      else if (v.seen) {
+        if (v.alert || frame % 3 === v.turn) { v.blocker = null; v.aside = 0; v.eyes = lookOut(v, desired, forBike); }
+        if (Math.abs(v.aside) > Math.abs(v.squeeze)) v.squeeze = v.aside;
+        if (v.eyes < a) {
+          a = v.eyes;
+          // Not when the other just waits for a light.
+          if (v.stuck > 28 || (v.stuck > 3 && v.blocker?.blocker === v && !(v.blocker.push > 0))) v.push = 3;
+        } else v.blocker = null;
+      }
+
       if (!forBike) { v.bikeWait = 0; const d = v.squeeze - v.dodge; v.dodge += Math.sign(d) * Math.min(Math.abs(d), v.speed * (d > 0 ? 0.2 : 0.15) * dt); }
 
       a = Math.max(-8, Math.min(ACCEL, a));
@@ -372,6 +385,66 @@ export default {
       return best;
     }
 
+    // ---------- looking out
+    // Lanes know who is in front, crossings who may enter. This is for what is left: streets that touch at a slant or run
+    // side by side, and the bike anywhere on the way.
+    const CELL = 16, cellOf = (x, z) => Math.floor(x / CELL) * 65537 + Math.floor(z / CELL);
+    const cells = new Map(), around = [], bikeBody = { type: { length: 1.8, width: 0.6 }, x: 0, z: 0, y: 0, heading: 0, speed: 0, lane: null, side: 0 };
+    function sortIntoCells() {
+      for (const c of cells.values()) c.length = 0;
+      for (const v of vehicles) {
+        v.seen = !v.gone && v.heading !== null && Math.hypot(v.x - focus.x, v.z - focus.z) < EYES;
+        v.alert = v.seen && Math.hypot(v.x - focus.x, v.z - focus.z) < ALERT;
+        if (!v.seen) continue;
+        const k = cellOf(v.x, v.z), c = cells.get(k);
+        if (c) c.push(v); else cells.set(k, [v]);
+      }
+    }
+
+    /** Acceleration that keeps v clear of the bodies in its way; sets v.aside where moving over is enough, and who is in the way. */
+    function lookOut(v, desired, forBike) {
+      const front = v.type.length / 2, wide = v.type.width / 2 + 0.2, range = Math.min(32, (v.speed * v.speed) / (2 * 2.2) + 6);
+      const sh = Math.sin(v.heading), ch = Math.cos(v.heading), reach = front + range;
+      around.length = 0;
+      const cx = v.x + (sh * reach) / 2, cz = v.z + (ch * reach) / 2, half = reach / 2 + 8;
+      const consider = (o) => {
+        if (o === v || Math.abs(o.y - v.y) > 2 || (o.lane === v.lane && (!v.lane.wide || o.side === v.side))) return;
+        const dx = o.x - v.x, dz = o.z - v.z, f = dx * sh + dz * ch;
+        if (f > 0.5 && Math.hypot(dx, dz) < reach + o.type.length / 2 + 3) around.push(o);
+      };
+      for (let i = Math.floor((cx - half) / CELL); i <= Math.floor((cx + half) / CELL); i++)
+        for (let j = Math.floor((cz - half) / CELL); j <= Math.floor((cz + half) / CELL); j++) for (const o of cells.get(i * 65537 + j) || []) consider(o);
+      if (ctx.mode === 'ride' && !forBike && !v.dodge) {
+        const b = ctx.player;
+        bikeBody.x = b.position.x; bikeBody.z = b.position.z; bikeBody.y = b.position.y; bikeBody.heading = b.heading; bikeBody.speed = b.speed;
+        consider(bikeBody);
+      }
+      if (!around.length) return Infinity;
+      let a = Infinity, px = v.x, pz = v.z;
+      for (let d = 0; d <= range && around.length; d += 1.5) {
+        pointAhead(v, front + d, ahead);
+        const l = Math.hypot(ahead.x - px, ahead.z - pz) || 1, hx = d ? (ahead.x - px) / l : sh, hz = d ? (ahead.z - pz) / l : ch;
+        px = ahead.x; pz = ahead.z;
+        const x = px - hz * v.dodge, z = pz + hx * v.dodge, t = Math.min(1.5, d / Math.max(1, v.speed));
+        for (let k = around.length - 1; k >= 0; k--) {
+          const o = around[k], os = Math.sin(o.heading), oc = Math.cos(o.heading);
+          const dx = x - o.x - os * o.speed * t, dz = z - o.z - oc * o.speed * t, along = dx * os + dz * oc, across = dx * oc - dz * os;
+          const same = os * hx + oc * hz, need = o.type.width / 2 + wide - Math.abs(across);
+          if (need <= 0 || Math.abs(along) > o.type.length / 2 + (Math.abs(same) > 0.8 ? 0.3 : wide)) continue;
+          around.splice(k, 1);
+          if (Math.abs(same) > 0.85 && need < 1.1 && o !== bikeBody) { // side by side: move over
+            const right = dx * -hz + dz * hx; // > 0: we are to the right of it
+            const s = v.dodge + (same < -0.85 ? 1 : Math.sign(right || 1)) * need;
+            if (Math.abs(s) > Math.abs(v.aside)) v.aside = Math.max(-1.2, Math.min(1.5, s));
+            if (d > 3 || same < 0) continue;
+          }
+          const b = follow(v, d - 0.3, Math.max(0, o.speed * same), desired);
+          if (b < a) { a = b; v.blocker = o; }
+        }
+      }
+      return a;
+    }
+
     // ---------- pose
     const A = { x: 0, z: 0 }, B = { x: 0, z: 0 };
     function place(v, dt) {
@@ -436,7 +509,7 @@ export default {
         const until = performance.now() + BUILD_BUDGET_MS / 2;
         while (details && performance.now() < until) if (details.next().done) details = null;
       }
-      time += dt;
+      time += dt; frame++;
       const jumped = updateFocus();
       if ((refreshIn -= dt) <= 0 || jumped) { refreshNearby(); refreshIn = 1; }
       if (!seeded || jumped) {
@@ -445,6 +518,7 @@ export default {
       } else for (let i = 0; i < 4 && vehicles.length < target; i++) trySpawn(false);
 
       watchTrams();
+      sortIntoCells();
       for (const v of vehicles) if (!v.gone) drive(v, dt);
 
       close = [];
