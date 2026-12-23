@@ -1,3 +1,8 @@
-# Avenyn after rain, blue hour. See renderer/README.md.
-avenyn    env assets/skies/bluehour.hdr eye 632,12,942 at 760.8,22,1112 focal 40 stop 2.8 focus 40 wet 1 night 1 fog 0.0008 envscale 1
-poseidon  env assets/skies/bluehour.hdr eye 742,16.2,1086 at 760.8,20,1115 focal 35 stop 2.8 focus 32 wet 1 night 1 fog 0.0008 envscale 1
+# Avenyn in December after rain, blue hour. Scene: scenes/avenyn, compiled with --season winter --people --extras (see README.md)
+# along 640,953 .61,.79
+crossing  env assets/skies/bluehour.hdr wet .7 night 1 fog 0.0012 envscale .12 ev -1.4 eye 22,-6.4,1.5 at 60,10,3 focal 45 stop 2.8 focus 24
+shops     env assets/skies/bluehour.hdr wet .7 night 1 fog 0.0012 envscale .12 ev -1.4 eye 12,-1.2,1.6 at 30,-13,2 focal 50 stop 2.4 focus 12.5
+poseidon  env assets/skies/bluehour.hdr wet .7 night 1 fog 0.0012 envscale .12 ev -1.4 eye 178,-9,2.2 at 203,0,5.8 focal 45 stop 2.8 focus 27
+headlights env assets/skies/bluehour.hdr wet .7 night 1 fog 0.0012 envscale .12 ev -1.4 eye 28,-3.55,.45 at 80,-1.6,2.2 focal 60 stop 2.8 focus 30
+city      env assets/skies/bluehour.hdr wet .7 night 1 fog 0.0012 envscale .12 ev -1.4 eye 232,-13,15 at 122,5,3 focal 40 stop 4 focus 60
+avenyn    env assets/skies/bluehour.hdr wet .7 night 1 fog 0.0012 envscale .12 ev -1.4 eye 0,0,1.9 at 98,1,6 focal 40 stop 2.8 focus 14
