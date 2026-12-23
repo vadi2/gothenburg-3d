@@ -1,0 +1,5 @@
+# Low on the pavement: legs, headlights, wet asphalt. Scene: avenyn
+# along 640,953 .61,.79
+all env assets/skies/bluehour.hdr wet .7 night 1 fog 0.0012 envscale .12 ev -1.4 stop 2.8
+t 0 eye 27.5,-3.55,.45 at 80,-1.6,2.2 focal 60 focus 30
+t 5.4 eye 29.5,-3.55,.42 at 80,-1.6,2.1 focal 60 focus 14

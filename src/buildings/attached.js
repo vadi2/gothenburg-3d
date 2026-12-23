@@ -1,0 +1,119 @@
+// What is fixed to the walls: balconies, doorsteps, canopies, and the stands of a stadium.
+import { PLAIN, F_RAISED, SEATS } from './styles.js';
+
+export const LOWER_TIER = 8; // m, top of the lower stands at Ullevi
+
+/** The long walls of a post-war block that get balconies, those that want sun. `backs`: another long side is left for the doors. */
+export function balconySides(r) {
+  const out = { sides: [], backs: false, doors: {} }, n = r?.length ?? 0;
+  const len = (i) => Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]);
+  let best = 0;
+  for (let i = 0; i < n; i += 2) best = Math.max(best, len(i));
+  if (best <= 14) return out;
+  for (let i = 0; i < n; i += 2) {
+    if (len(i) < best * 0.8) continue;
+    if ((r[(i + 3) % n] - r[i + 1]) * 0.6 - (r[(i + 2) % n] - r[i]) * 0.8 > 0) out.backs = true; // faces north-east
+    else out.sides.push(i);
+  }
+  return out;
+}
+
+/** Stone landing in front of a raised door and a step below it. Both reach down into the ground, whatever its height. */
+export function stepModel(t) {
+  const quad = (nx, ny, nz, pts) => { t.setNormal(nx, ny, nz); for (const [x, y, z] of pts) t.vert(x, y, z, 0, 4, 0, 5); t.quad(); };
+  for (const [z0, z1, y] of [[0, 0.7, 0], [0.7, 1.05, -0.18]]) {
+    const low = -1.1;
+    quad(0, 0, 1, [[-1, low, z1], [1, low, z1], [1, y, z1], [-1, y, z1]]);
+    quad(-1, 0, 0, [[-1, low, z0], [-1, low, z1], [-1, y, z1], [-1, y, z0]]);
+    quad(1, 0, 0, [[1, low, z1], [1, low, z0], [1, y, z0], [1, y, z1]]);
+    quad(0, 1, 0, [[-1, y, z1], [1, y, z1], [1, y, z0], [-1, y, z0]]);
+  }
+}
+
+/** Flat steel canopy over an office entrance. */
+export function canopy(t) {
+  const d = 1.4, h = 0.16;
+  const quad = (nx, ny, nz, pts) => { t.setNormal(nx, ny, nz); for (const [x, y, z] of pts) t.vert(x, y, z, 0.1, 4, 0, 5); t.quad(); };
+  quad(0, 0, 1, [[-1, 0, d], [1, 0, d], [1, h, d], [-1, h, d]]);
+  quad(-1, 0, 0, [[-1, 0, 0], [-1, 0, d], [-1, h, d], [-1, h, 0]]);
+  quad(1, 0, 0, [[1, 0, d], [1, 0, 0], [1, h, 0], [1, h, d]]);
+  quad(0, -1, 0, [[-1, 0, 0], [1, 0, 0], [1, 0, d], [-1, 0, d]]);
+  quad(0, 1, 0, [[-1, h, d], [1, h, d], [1, h, 0], [-1, h, 0]]);
+}
+
+/** Floor slab with a sheet-metal front, from x = -1 to 1 along the wall and z = 0 to `d` out of it. */
+export function balcony(t, d) {
+  const y0 = -0.15, y1 = 1, W = 2.9;
+  const quad = (nx, ny, nz, L, pts) => {
+    t.setNormal(nx, ny, nz);
+    pts.forEach(([x, y, z], i) => t.vert(x, y, z, i === 1 || i === 2 ? L : 0, i < 2 ? 4 : 5.15, L, 9));
+    t.quad();
+  };
+  quad(0, 0, 1, W, [[-1, y0, d], [1, y0, d], [1, y1, d], [-1, y1, d]]);
+  quad(-1, 0, 0, d, [[-1, y0, 0], [-1, y0, d], [-1, y1, d], [-1, y1, 0]]);
+  quad(1, 0, 0, d, [[1, y0, d], [1, y0, 0], [1, y1, 0], [1, y1, d]]);
+  quad(0, -1, 0, W, [[-1, y0, 0], [1, y0, 0], [1, y0, d], [-1, y0, d]]);
+  quad(0, 1, 0, W, [[-1, 0, d], [1, 0, d], [1, 0, 0], [-1, 0, 0]]);
+}
+
+/**
+ * Stadium stands seen from the pitch: a low front wall, raked seats from the roof's inner edge `r` up to `back`,
+ * the wall behind them and the fascia of the roof above.
+ */
+export function stands(t, r, back, y0, yGround, y1, yRoof, wall, fascia, seat, seed) {
+  const seats = wall.clone().set(seat);
+  for (let i = 0, n = r.length; i < n; i += 2) {
+    const k = (i + 2) % n, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
+    if (L < 0.01) continue;
+    const ox = back[i] - r[i], oy = back[i + 1] - r[i + 1], depth = Math.abs((ox * dy - oy * dx) / L), sl = Math.hypot(depth, y1 - y0);
+    const upright = (ring, lo, hi) => {
+      t.vert(ring[i], lo, -ring[i + 1], 0, 4, L, 5); t.vert(ring[k], lo, -ring[k + 1], L, 4, L, 5);
+      t.vert(ring[k], hi, -ring[k + 1], L, 5, L, 5); t.vert(ring[i], hi, -ring[i + 1], 0, 5, L, 5);
+      t.quad();
+    };
+    t.setFac(PLAIN, seed, 1, F_RAISED);
+    t.setNormal(dy / L, 0, dx / L);
+    t.setColor(wall); upright(r, yGround - 1, y0); upright(back, y1, yRoof);
+    t.setColor(fascia); upright(r, yRoof - 1, yRoof);
+    t.setColor(seats); t.setFac(SEATS, seed, 1, 0);
+    t.setNormal((dy / L) * (y1 - y0) / sl, depth / sl, (dx / L) * (y1 - y0) / sl);
+    const along = (x, y) => ((x - r[i]) * dx + (y - r[i + 1]) * dy) / L;
+    t.vert(r[i], y0, -r[i + 1], 0, 0, 0, 0); t.vert(r[k], y0, -r[k + 1], L, 0, 0, 0);
+    t.vert(back[k], y1, -back[k + 1], along(back[k], back[k + 1]), sl, 0, 0); t.vert(back[i], y1, -back[i + 1], along(back[i], back[i + 1]), sl, 0, 0);
+    t.quad();
+  }
+}
+
+/** A lower stand mapped as its own outline: raked from the pitch up to the stadium's inner edge `hole`. */
+export function lowerStand(t, r, hole, yB, y0, y1, wall, seat, seed, tris) {
+  const n = r.length, d = [], s = [];
+  let far = 0, round = 0;
+  for (let i = 0; i < hole.length; i += 2) round += Math.hypot(hole[(i + 2) % hole.length] - hole[i], hole[(i + 3) % hole.length] - hole[i + 1]);
+  for (let v = 0; v < n; v += 2) {
+    // Distance to the inner edge, and how far round it that is: the seat rows follow the curve.
+    let best = Infinity, arc = 0, run = 0;
+    for (let i = 0; i < hole.length; i += 2) {
+      const ax = hole[i], ay = hole[i + 1], dx = hole[(i + 2) % hole.length] - ax, dy = hole[(i + 3) % hole.length] - ay, L = Math.hypot(dx, dy) || 1;
+      const q = Math.min(1, Math.max(0, ((r[v] - ax) * dx + (r[v + 1] - ay) * dy) / (L * L)));
+      const e = Math.hypot(ax + dx * q - r[v], ay + dy * q - r[v + 1]);
+      if (e < best) { best = e; arc = run + q * L; }
+      run += L;
+    }
+    if (v) arc -= Math.round((arc - s[0]) / round) * round;
+    d.push(best); s.push(arc); far = Math.max(far, best);
+  }
+  const y = d.map((e) => y1 + (y0 - y1) * (e / far));
+  t.setColor(wall); t.setFac(PLAIN, seed, 1, F_RAISED);
+  for (let i = 0; i < n; i += 2) {
+    const k = (i + 2) % n, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
+    if (L < 0.01) continue;
+    t.setNormal(dy / L, 0, dx / L);
+    t.vert(r[i], yB, -r[i + 1], 0, 4, L, 5); t.vert(r[k], yB, -r[k + 1], L, 4, L, 5);
+    t.vert(r[k], y[k / 2], -r[k + 1], L, 5, L, 5); t.vert(r[i], y[i / 2], -r[i + 1], 0, 5, L, 5);
+    t.quad();
+  }
+  t.setColor(wall.clone().set(seat)); t.setFac(SEATS, seed, 0, 0); t.setNormal(0, 1, 0);
+  const start = t.nv;
+  for (let v = 0; v < n; v += 2) t.vert(r[v], y[v / 2], -r[v + 1], s[v / 2], far - d[v / 2], 0, 0);
+  t.faces(start, tris);
+}

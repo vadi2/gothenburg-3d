@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <limits>
 #ifndef __EMSCRIPTEN__
@@ -134,58 +135,80 @@ void invert(const float* m, float* o) {
 }
 } // namespace
 
-void Bvh::build(const Scene& s, int threads) {
-  size_t nm = s.meshes.size();
-  struct Part { std::vector<Node8> nodes; std::vector<TriPos> tris; std::vector<TriAttr> attrs; Box box; };
-  std::vector<Part> parts(nm);
-  auto one = [&](size_t mi) {
-    const Mesh& m = s.meshes[mi]; Part& out = parts[mi];
-    std::vector<Box> boxes(m.triCount);
-    for (uint32_t t = 0; t < m.triCount; t++) { for (int c = 0; c < 3; c++) boxes[t].add(s.verts[s.index[m.firstIndex + t * 3 + c]].p); out.box.add(boxes[t]); }
-    if (!m.triCount) return;
-    Builder b(boxes); Wide w(b);
-    out.nodes = std::move(w.nodes); out.tris.resize(w.prims.size()); out.attrs.resize(w.prims.size());
-    for (size_t i = 0; i < w.prims.size(); i++) {
-      uint32_t t = w.prims[i], at = m.firstIndex + t * 3;
-      const Vertex *a = &s.verts[s.index[at]], *q = &s.verts[s.index[at + 1]], *r = &s.verts[s.index[at + 2]];
-      TriPos& p = out.tris[i]; TriAttr& x = out.attrs[i];
-      for (int k = 0; k < 3; k++) { p.v0[k] = a->p[k]; p.e1[k] = q->p[k] - a->p[k]; p.e2[k] = r->p[k] - a->p[k]; }
-      p.mat = s.triMat[at / 3]; 
-      x.n[0] = a->n; x.n[1] = q->n; x.n[2] = r->n; x.uv[0] = a->uv; x.uv[1] = q->uv; x.uv[2] = r->uv;
-      uint32_t c = 0; for (int k = 0; k < 32; k += 8) c |= ((a->color >> k & 255) + (q->color >> k & 255) + (r->color >> k & 255) + 1) / 3 << k;
-      x.color = c;
-    }
-  };
+struct Part { std::vector<Node8> nodes; std::vector<TriPos> tris; std::vector<TriAttr> attrs; Box box; };
+static Part buildMesh(const Scene& s, const Mesh& m) {
+  Part out; std::vector<Box> boxes(m.triCount);
+  for (uint32_t t = 0; t < m.triCount; t++) { for (int c = 0; c < 3; c++) boxes[t].add(s.verts[s.index[m.firstIndex + t * 3 + c]].p); out.box.add(boxes[t]); }
+  if (!m.triCount) return out;
+  Builder b(boxes); Wide w(b);
+  out.nodes = std::move(w.nodes); out.tris.resize(w.prims.size()); out.attrs.resize(w.prims.size());
+  for (size_t i = 0; i < w.prims.size(); i++) {
+    uint32_t t = w.prims[i], at = m.firstIndex + t * 3;
+    const Vertex *a = &s.verts[s.index[at]], *q = &s.verts[s.index[at + 1]], *r = &s.verts[s.index[at + 2]];
+    TriPos& p = out.tris[i]; TriAttr& x = out.attrs[i];
+    for (int k = 0; k < 3; k++) { p.v0[k] = a->p[k]; p.e1[k] = q->p[k] - a->p[k]; p.e2[k] = r->p[k] - a->p[k]; }
+    p.mat = s.triMat[at / 3]; const uint32_t f = s.materials[p.mat].flags, kind = s.materials[p.mat].kind; if (f & F_CUTOUT) p.mat |= 0x10000; if (kind == M_GLASS) p.mat |= 0x20000; // what the traversal has to know
+    x.n[0] = a->n; x.n[1] = q->n; x.n[2] = r->n; x.uv[0] = a->uv; x.uv[1] = q->uv; x.uv[2] = r->uv;
+    uint32_t c = 0; for (int k = 0; k < 32; k += 8) c |= ((a->color >> k & 255) + (q->color >> k & 255) + (r->color >> k & 255) + 1) / 3 << k;
+    x.color = c;
+  }
+  return out;
+}
+
+/// f(0) .. f(n - 1), spread over the processor's cores; alone in the browser, which has no threads here.
+template <class F> static void spread(size_t n, int threads, F&& f) {
 #ifndef __EMSCRIPTEN__
+  std::atomic<size_t> next{0}; std::vector<std::thread> pool; auto work = [&] { for (size_t i; (i = next++) < n;) f(i); };
+  for (int t = 1; t < threads && size_t(t) < n; t++) pool.emplace_back(work);
+  work(); for (auto& t : pool) t.join();
+#else
+  for (size_t i = 0; i < n; i++) f(i);
+#endif
+}
+
+void Bvh::build(const Scene& s, int threads) {
+  size_t nm = s.meshes.size(); std::vector<Part> parts(nm); places.assign(nm, {});
   std::vector<size_t> bySize(nm); for (size_t i = 0; i < nm; i++) bySize[i] = i;
   std::sort(bySize.begin(), bySize.end(), [&](size_t a, size_t b) { return s.meshes[a].triCount > s.meshes[b].triCount; });
-  std::atomic<size_t> next{0}; std::vector<std::thread> pool;
-  auto work = [&] { for (size_t i; (i = next++) < nm;) one(bySize[i]); };
-  for (int t = 1; t < threads; t++) pool.emplace_back(work);
-  work();   // alone in the browser, which has no threads here
-  for (auto& t : pool) t.join();
-#else
-  for (size_t i = 0; i < nm; i++) one(i);
-#endif
-  // Top level over the instances.
-  std::vector<Box> boxes; std::vector<uint32_t> which;
-  for (size_t i = 0; i < s.instances.size(); i++) {
-    const Instance& in = s.instances[i]; const Box& b = parts[in.mesh].box; if (b.lo[0] > b.hi[0]) continue;
-    Box w; for (int c = 0; c < 8; c++) { float p[3] = {c & 1 ? b.hi[0] : b.lo[0], c & 2 ? b.hi[1] : b.lo[1], c & 4 ? b.hi[2] : b.lo[2]}, q[3]; for (int k = 0; k < 3; k++) q[k] = in.m[k * 4] * p[0] + in.m[k * 4 + 1] * p[1] + in.m[k * 4 + 2] * p[2] + in.m[k * 4 + 3]; w.add(q); }
-    boxes.push_back(w); which.push_back(uint32_t(i));
-  }
-  Builder b(boxes); Wide top(b);
-  memcpy(lo, b.nodes[0].b.lo, 12); memcpy(hi, b.nodes[0].b.hi, 12);
-  nodes = std::move(top.nodes);
-  std::vector<uint32_t> root(nm);
+  spread(nm, threads, [&](size_t i) { parts[bySize[i]] = buildMesh(s, s.meshes[bySize[i]]); });
+  std::vector<bool> moves(nm); for (auto& a : s.actors) if (a.phases) moves[s.instances[a.instance].mesh] = true;
+  for (size_t i = 0; i < nm; i++) { memcpy(places[i].lo, parts[i].box.lo, 12); memcpy(places[i].hi, parts[i].box.hi, 12); }
+  topRoom = 0; top(s); topRoom = uint32_t(nodes.size()); if (!s.actors.empty()) { topRoom += topRoom / 2 + 64; nodes.resize(topRoom); }
   for (size_t i = 0; i < nm; i++) {
-    uint32_t n0 = uint32_t(nodes.size()), t0 = uint32_t(tris.size()); root[i] = n0;
-    for (auto& n : parts[i].nodes) { n.w[4] += n0; n.w[5] += t0; nodes.push_back(n); }
+    Place& p = places[i]; p.node = uint32_t(nodes.size()); p.tri = uint32_t(tris.size()); p.tris = uint32_t(parts[i].tris.size()); p.nodeRoom = uint32_t(parts[i].nodes.size()); if (moves[i]) p.nodeRoom += p.nodeRoom / 3 + 16;
+    for (auto& n : parts[i].nodes) { n.w[4] += p.node; n.w[5] += p.tri; nodes.push_back(n); } nodes.resize(p.node + p.nodeRoom);
     tris.insert(tris.end(), parts[i].tris.begin(), parts[i].tris.end()); attrs.insert(attrs.end(), parts[i].attrs.begin(), parts[i].attrs.end());
     parts[i] = {};
   }
-  for (uint32_t p : top.prims) {
-    const Instance& in = s.instances[which[p]]; GpuInstance g{};
-    memcpy(g.fwd, in.m, 48); invert(in.m, g.inv); g.root = root[in.mesh]; g.tint = in.tint; g.seed = in.seed; instances.push_back(g);
+  top(s);
+}
+
+/// Top level over the instances. The first time, before the meshes have their places, only its size matters.
+void Bvh::top(const Scene& s) {
+  std::vector<Box> boxes; std::vector<uint32_t> which;
+  for (size_t i = 0; i < s.instances.size(); i++) {
+    const Instance& in = s.instances[i]; const Place& b = places[in.mesh]; if (b.lo[0] > b.hi[0]) continue;
+    Box w; for (int c = 0; c < 8; c++) { float p[3] = {c & 1 ? b.hi[0] : b.lo[0], c & 2 ? b.hi[1] : b.lo[1], c & 4 ? b.hi[2] : b.lo[2]}, q[3]; for (int k = 0; k < 3; k++) q[k] = in.m[k * 4] * p[0] + in.m[k * 4 + 1] * p[1] + in.m[k * 4 + 2] * p[2] + in.m[k * 4 + 3]; w.add(q); }
+    boxes.push_back(w); which.push_back(uint32_t(i));
   }
+  Builder b(boxes); Wide t(b);
+  memcpy(lo, b.nodes[0].b.lo, 12); memcpy(hi, b.nodes[0].b.hi, 12);
+  if (!topRoom) { nodes = std::move(t.nodes); return; }
+  if (t.nodes.size() > topRoom) { fprintf(stderr, "no room for the top of the tree\n"); return; }
+  std::copy(t.nodes.begin(), t.nodes.end(), nodes.begin()); instances.clear();
+  for (uint32_t p : t.prims) {
+    const Instance& in = s.instances[which[p]]; GpuInstance g{};
+    memcpy(g.fwd, in.m, 48); invert(in.m, g.inv); g.root = places[in.mesh].node; g.tint = in.tint; g.seed = in.seed; instances.push_back(g);
+  }
+}
+
+Bvh::Changes Bvh::refresh(const Scene& s, int threads) {
+  Changes c; std::vector<uint32_t> which; for (auto& a : s.actors) if (a.phases) which.push_back(s.instances[a.instance].mesh);
+  std::vector<Part> parts(which.size()); spread(which.size(), threads, [&](size_t i) { parts[i] = buildMesh(s, s.meshes[which[i]]); });
+  for (size_t i = 0; i < which.size(); i++) {
+    Place& p = places[which[i]]; Part& q = parts[i]; if (q.nodes.size() > p.nodeRoom || q.tris.size() != p.tris) { fprintf(stderr, "no room for somebody walking\n"); continue; }
+    memcpy(p.lo, q.box.lo, 12); memcpy(p.hi, q.box.hi, 12); for (size_t k = 0; k < q.nodes.size(); k++) { q.nodes[k].w[4] += p.node; q.nodes[k].w[5] += p.tri; nodes[p.node + k] = q.nodes[k]; }
+    std::copy(q.tris.begin(), q.tris.end(), tris.begin() + p.tri); std::copy(q.attrs.begin(), q.attrs.end(), attrs.begin() + p.tri); c.nodes.push_back({p.node, q.nodes.size()}); c.tris.push_back({p.tri, p.tris});
+  }
+  top(s); c.nodes.push_back({0, topRoom}); return c;
 }

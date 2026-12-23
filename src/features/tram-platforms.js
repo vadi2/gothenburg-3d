@@ -15,6 +15,7 @@ const STEP = 1, SHORTEST = 8, RAMP = 1.6; // m
 const REACH = 350;                      // m
 const RAIL_ROOM = 1.5, RAIL_FAR = 4.2;  // m from the kerb: a railing stands between the waiting people and a carriageway in this range
 const RAIL_TOP = 1.02, POST_STEP = 2, RAIL_REACH = 160; // m
+const AROUND = ['tree', 'shelter', 'mast', 'lamp', 'bench'], PATIENCE = 900; // frames
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 
 export default {
@@ -23,11 +24,12 @@ export default {
   init(ctx) {
     let work = null, done = false;
     const photo = ctx.materials.use(['concrete-slabs', 'granite-slabs']);
-    ctx.onUpdate((dt) => {
+    ctx.onUpdate(() => {
       if (done) return;
       work ||= build(ctx, photo);
-      const until = performance.now() + Math.min(60, Math.max(4, dt * 200));
-      while (!done && performance.now() < until) done = work.next().done;
+      let step;
+      ctx.spare(() => { step = work.next(); return step.done || step.value; }); // true: it waits for data
+      done = step?.done ?? false;
     });
   },
 };
@@ -38,7 +40,7 @@ function* build(ctx, photo) {
   const { THREE } = ctx, H = ctx.groundAt ?? ctx.heightAt;
   let segments = null;
   ctx.load('roads').then((d) => { segments = d.segments; });
-  while (!segments) yield;
+  while (!segments) yield true;
 
   // Only streets and rails near a stop matter.
   const stops = [], near = new Set(), cell = (v) => Math.floor(v / 60);
@@ -125,6 +127,8 @@ function* build(ctx, photo) {
   let count = 0, tris = 0, railed = 0;
   const tube = new THREE.MeshLambertMaterial({ color: '#2c4a3d' }), mesh_ = wire(THREE), fences = [];
   tube.name = 'platform-railing';
+  // Railings leave gaps for these, so they come first (posts.js has them once it has timed them). Not for ever: ?only=... may leave them out.
+  for (let n = 0; n < PATIENCE && AROUND.some((kind) => ctx.stats.postsMs?.[kind] === undefined); n++) yield true;
   for (const { e, s } of stops) {
     const shift = (e.shift ||= keepRight(e, net.grid)), rows = [];
     for (let d = Math.max(0, s - LENGTH + 0.5); d <= Math.min(e.len, s + 0.5); d += STEP) {
