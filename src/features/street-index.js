@@ -28,7 +28,7 @@ export function* streetIndex(ctx, segments) {
 /** One entry per straight piece of street/cycleway/track at ground level. */
 function* indexStreets(segments) {
   const grid = new Grid(20);
-  const kerbed = [], marked = [];
+  const kerbed = [], marked = [], worn = [], tracks = [];
   let count = 0;
   for (const s of segments) {
     if (++count % 2000 === 0) yield;
@@ -52,11 +52,13 @@ function* indexStreets(segments) {
       from += len;
       grid.insert(p, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
       if (hasKerb) kerbed.push(p);
+      if (kind === MAJOR) worn.push(p);
+      if (kind === RAIL) tracks.push(p);
       if (MARKED.has(s.c)) marked.push(p);
     }
   }
   return {
-    kerbed, marked,
+    kerbed, marked, worn, tracks,
     /** First piece of one of the kinds (bit mask) whose surface, shrunk by `inset`, covers x,z. */
     covering(x, z, mask, inset = 0) {
       for (const p of grid.at(x, z)) {

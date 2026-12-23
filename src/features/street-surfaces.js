@@ -2,78 +2,140 @@
 //
 // The meshes of roads.js and landuse.js have no texture coordinates, so the pattern is laid out in world
 // metres by a small addition to their material. Overlapping pieces of street therefore match exactly.
+// What follows the street (wheel tracks, gutters, patches) is in street-wear.js.
 import { rng } from '../core/geo.js';
+
+const N = 512; // px per side of the pattern
 
 export default {
   name: 'street-surfaces',
   order: 36, // after terrain-drape.js, which replaces the geometry
   init(ctx) {
     const { THREE, scene } = ctx;
-    const pattern = { value: patternTexture(THREE) };
+    const [look, slopes] = patternTextures(THREE, ctx.quality === 'cinematic' ? 16 : 2), pattern = { value: look }, bumps = { value: slopes }, noise = { value: noiseTexture(THREE) };
 
     const surface = (name, glsl, tweak) => {
       const mesh = scene.getObjectByName(name);
       if (!mesh?.isMesh) return;
       const old = mesh.material, mat = old.clone();
-      mat.userData.maps = [pattern.value];
+      mat.userData.maps = [look, slopes];
       mat.onBeforeCompile = (sh, renderer) => {
         old.onBeforeCompile(sh, renderer); // the parks already have grass and rock from terrain.js
         sh.uniforms.pattern = pattern;
+        sh.uniforms.bumps = bumps;
+        sh.uniforms.noise = noise;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vStreet;')
           .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStreet = (modelMatrix * vec4(position, 1.0)).xz;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-          varying vec2 vStreet; uniform sampler2D pattern;`)
-          .replace('#include <color_fragment>', `#include <color_fragment>\n{ ${glsl} }`);
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}`)
+          .replace('#include <color_fragment>', `#include <color_fragment>\n{ ${glsl} }`)
+          .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+            normal = normalize(normal - (viewMatrix * vec4(slope.x, 0.0, slope.y, 0.0)).xyz);`);
       };
       mat.customProgramCacheKey = () => `street-surface-${name}-${old.customProgramCacheKey()}`;
       tweak?.(mat);
       mesh.material = mat;
     };
 
-    // Two lookups per pixel: the detail, and blotches some metres wide where the surface is older or
-    // newer. The blotches are smooth, so they need no mipmaps, which makes the second lookup cheap.
-    const LOOK = `vec3 detail = texture2D(pattern, vStreet * 0.4167).rgb;
-      float tone = textureLod(pattern, vStreet * 0.025, 0.0).g;`;
-    surface('roads', `${LOOK}
-      diffuseColor.rgb *= vec3(1.85, 1.68, 1.42) * (0.62 + 0.76 * detail.r) * (0.72 + 0.56 * tone);`);
+    surface('roads', 'diffuseColor.rgb *= vec3(1.85, 1.68, 1.42) * asphalt();');
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
-    surface('paths', `${LOOK}
-      float look = vColor.r > 0.44 ? 0.45 + 0.75 * detail.b : 0.7 + 0.6 * detail.r;
-      diffuseColor.rgb *= look * (0.8 + 0.4 * tone);`);
+    surface('paths', 'diffuseColor.rgb *= vColor.r > 0.44 ? setts() : 0.35 + 0.65 * asphalt();');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
-    surface('landuse', `if (vColor.b > 0.25 && vColor.r < 0.6) { ${LOOK}
-      diffuseColor.rgb *= (0.45 + 0.75 * detail.b) * (0.8 + 0.4 * tone); }`);
+    surface('landuse', 'if (vColor.b > 0.25 && vColor.r < 0.6) diffuseColor.rgb *= setts();');
     // Rail heads are polished by the wheels.
     surface('rails', 'diffuseColor.rgb = vec3(0.2, 0.19, 0.18);');
   },
 };
 
-/** Red: stones in the asphalt. Green: soft blotches. Blue: 10 cm granite setts, 24 x 24 per 2.4 m. */
-function patternTexture(THREE) {
-  const n = 512, cells = 8, rows = 24, rand = rng(7);
-  const c = document.createElement('canvas');
-  c.width = c.height = n;
-  const g = c.getContext('2d'), img = g.createImageData(n, n), d = img.data;
-  const soft = Array.from({ length: cells * cells }, rand), at = (x, y) => soft[(y % cells) * cells + (x % cells)];
-  const ease = (t) => t * t * (3 - 2 * t);
-  const tone = Array.from({ length: rows * rows }, () => 0.62 + 0.38 * rand()), shift = Array.from({ length: rows }, rand);
+// The pattern repeats every 2.4 m, which would show. So asphalt mixes two copies at different scales and angles,
+// and soft blotches, looked up at two sizes that never line up, decide which one wins and how light it is.
+// `noise` holds four independent blotch patterns, so one lookup gives all that is needed at one size.
+const COMMON = /* glsl */`
+  varying vec2 vStreet; uniform sampler2D pattern, bumps, noise;
+  vec2 slope = vec2(0.0);
+  float asphalt() {
+    vec4 far = textureLod(noise, vStreet * 0.0016, 0.0), close = textureLod(noise, vStreet * 0.0081, 0.0);
+    vec2 one = vStreet * 0.4167, two = mat2(0.8, 0.6, -0.6, 0.8) * vStreet * 0.25 + 0.2 * close.zw;
+    vec4 a = texture2D(pattern, one), b = texture2D(pattern, two);
+    slope = texture2D(bumps, one).rg * 0.5 - 0.25;
+    // Fine cracks where the asphalt is oldest, which is also where it has gone pale.
+    float cracks = b.a * smoothstep(0.5, 0.75, far.x * 0.6 + close.x * 0.4) * smoothstep(0.35, 0.65, close.y);
+    return (0.45 + 1.1 * mix(a.r, b.r, smoothstep(0.3, 0.7, close.x))) * (0.6 + 0.42 * far.x + 0.38 * close.x) * (1.0 - 0.5 * cracks);
+  }
+  float setts() {
+    // Turned like the streets of the old town, 16 degrees off the compass.
+    vec2 at = mat2(0.9613, 0.2756, -0.2756, 0.9613) * vStreet * 0.4167;
+    vec4 blotch = textureLod(noise, at * 0.025, 0.0);
+    slope = (texture2D(bumps, at).ba - 0.5) * 0.8;
+    return (0.4 + 0.85 * texture2D(pattern, at).b) * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
+  }`;
+
+/**
+ * Two textures of N x N px for 2.4 m. The first: red = stones in the asphalt, green = unused, blue = 10 cm
+ * granite setts, alpha = cracks. The second: how the ground slopes, red/green for asphalt, blue/alpha for setts.
+ */
+function patternTextures(THREE, anisotropy) {
+  const n = N, rows = 24, rand = rng(7);
+  const d = new Uint8Array(n * n * 4), e = new Uint8Array(n * n * 4), high = new Float32Array(n * n), stone = new Float32Array(n * n);
+  const tone = Array.from({ length: rows * rows }, () => 0.55 + 0.45 * rand()), shift = Array.from({ length: rows }, rand);
+  // Stones: grit of two sizes, on a finer and a coarser grid.
+  const speck = Float32Array.from({ length: n * n }, rand), half = n / 2;
+  // Cracks: along the borders of cells around random points, as dried mud has them.
+  const cr = 5, px = Array.from({ length: cr * cr }, rand), py = Array.from({ length: cr * cr }, rand);
   for (let y = 0, i = 0; y < n; y++) {
-    const v = (y / n) * cells, y0 = Math.floor(v), fy = ease(v - y0);
     const w = (y / n) * rows, row = Math.floor(w), ry = w - row;
-    for (let x = 0; x < n; x++, i += 4) {
-      d[i] = 255 * (0.25 + 0.5 * rand());
-      const u = (x / n) * cells, x0 = Math.floor(u), fx = ease(u - x0);
-      const top = at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx, low = at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx;
-      d[i + 1] = 255 * (top * (1 - fy) + low * fy);
+    const cv = (y / n) * cr, cy = Math.floor(cv);
+    for (let x = 0; x < n; x++, i++) {
+      const k = 4 * i, grit = 0.55 * speck[i] + 0.45 * speck[(y >> 1) * half + (x >> 1)];
+      d[k] = 255 * (0.18 + 0.64 * grit);
+      high[i] = grit;
       const q = (x / n) * rows + shift[row], col = Math.floor(q), rx = q - col;
       const edge = Math.min(rx, 1 - rx, ry, 1 - ry); // 0 in the joint
-      d[i + 2] = 255 * (edge < 0.07 ? 0.3 : tone[row * rows + (col % rows)] * (edge < 0.16 ? 0.88 : 1));
-      d[i + 3] = 255;
+      const dome = Math.min(1, Math.max(0, (edge - 0.05) / 0.2));
+      stone[i] = Math.sqrt(dome) + 0.12 * speck[i];
+      d[k + 2] = 255 * (edge < 0.07 ? 0.26 + 0.1 * speck[i] : tone[row * rows + (col % rows)] * (0.78 + 0.16 * dome + 0.12 * speck[i]));
+      // Distance to the two nearest points; equal means on a border.
+      const cu = (x / n) * cr, cx = Math.floor(cu);
+      let near = 9, next = 9;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+        const c = ((cy + b + cr) % cr) * cr + ((cx + a + cr) % cr), dx = cx + a + px[c] - cu, dy = cy + b + py[c] - cv, dd = dx * dx + dy * dy;
+        if (dd < near) { next = near; near = dd; } else if (dd < next) next = dd;
+      }
+      const gap = Math.sqrt(next) - Math.sqrt(near);
+      d[k + 3] = 255 * Math.max(0, 1 - gap / (0.012 + 0.03 * speck[(y >> 3) * half + (x >> 3)]));
     }
   }
-  g.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c);
+  for (let y = 0, i = 0; y < n; y++) {
+    const down = ((y + 1) % n) * n;
+    for (let x = 0; x < n; x++, i++) {
+      const right = y * n + ((x + 1) % n), k = 4 * i, s = (v) => 127.5 + 127.5 * Math.max(-1, Math.min(1, v));
+      e[k] = s((high[right] - high[i]) * 0.9); e[k + 1] = s((high[down + x] - high[i]) * 0.9);
+      e[k + 2] = s((stone[right] - stone[i]) * 0.9); e[k + 3] = s((stone[down + x] - stone[i]) * 0.9);
+    }
+  }
+  return [d, e].map((data) => repeating(THREE, data, n, anisotropy));
+}
+
+/** Four soft random patterns of 32 x 32 blotches, 4 px each so that they have round edges. */
+function noiseTexture(THREE) {
+  const rand = rng(3), cells = 32, k = 4, n = cells * k, data = new Uint8Array(n * n * 4);
+  const soft = Float32Array.from({ length: cells * cells * 4 }, rand), ease = [0, 0.156, 0.5, 0.844];
+  for (let y = 0, o = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const x0 = x >> 2, y0 = y >> 2, x1 = (x0 + 1) % cells, y1 = (y0 + 1) % cells, fx = ease[x & 3], fy = ease[y & 3];
+    for (let c = 0; c < 4; c++) {
+      const v = (cx, cy) => soft[4 * (cy * cells + cx) + c];
+      data[o++] = 255 * ((v(x0, y0) * (1 - fx) + v(x1, y0) * fx) * (1 - fy) + (v(x0, y1) * (1 - fx) + v(x1, y1) * fx) * fy);
+    }
+  }
+  return repeating(THREE, data, n);
+}
+
+function repeating(THREE, data, n, anisotropy) {
+  const t = new THREE.DataTexture(data, n, n);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = 2;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = anisotropy ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
+  t.generateMipmaps = !!anisotropy;
+  t.anisotropy = anisotropy || 1;
+  t.needsUpdate = true;
   return t;
 }

@@ -19,10 +19,11 @@ export function addWetGround(ctx) {
   });
   const soakAll = () => {
     for (const name of GROUND) ctx.scene.getObjectByName(name)?.traverse((o) => add(o));
-    // Pavements are built around the rider as they go; one tile is enough to find their shared material.
-    const pavement = ctx.scene.getObjectByName('street-details')?.children.find((o) => o.material?.map && o.material.vertexColors);
-    if (pavement) add(pavement);
-    return !!pavement;
+    // Pavements and road wear are built around the rider as they go; one tile that has both is enough
+    // to find their shared materials.
+    const tile = ctx.scene.getObjectByName('street-details')?.children.find((o) => o.isGroup && o.children.length > 2);
+    tile?.children.forEach(add);
+    return !!tile;
   };
   const add = ({ material: m }) => {
     if (!(m?.isMeshLambertMaterial || m?.isMeshStandardMaterial) || wet.has(m)) return;

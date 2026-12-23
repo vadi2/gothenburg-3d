@@ -61,7 +61,7 @@ export function buildRider(ctx) {
   const [skinGeo, skinMat] = body().build(materials), skin = place(new THREE.SkinnedMesh(skinGeo, skinMat), lean);
   const bones = BONES.map(() => { const b = new THREE.Bone(); lean.add(b); return b; });
   skin.bind(new THREE.Skeleton(bones, BONES.map((p) => new THREE.Matrix4().makeTranslation(-p[0], -p[1], -p[2]))), new THREE.Matrix4());
-  skin.frustumCulled = false; // its bounds are those of the rest pose
+  skin.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1.6); // room for every pose; computed bounds would be those of the rest pose
   const pelvis = bones[PELVIS], chest = bones[CHEST], skull = add(head()), hair = add(tail(), skull);
   hair.position.set(0, 0.098, -0.099);
   const blink = add(lids(), skull);
