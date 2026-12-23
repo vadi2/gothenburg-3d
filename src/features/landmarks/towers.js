@@ -28,7 +28,7 @@ function net(f, e, n, y0, top, row, seed, { bar, glass, floors = 2 }) {
   }
   for (let i = 1; i < n * 2; i++) sheet((i * w) / 2 - 0.03, (i * w) / 2 + 0.03, y0, H, 0.02, JOINT);
   // The bars stand out from the glass and narrow towards the front.
-  const L = Math.hypot(w, row), du = w / L, dy = row / L, B = 0.5, F = 0.26, D = 0.6;
+  const L = Math.hypot(w, row), du = w / L, dy = row / L, B = 0.6, F = 0.34, D = 0.6;
   for (let k = 0; y0 + k * row < H; k++) for (let i = 0; i < n; i++) for (const s of [1, -1]) {
     const u0 = s > 0 ? i * w : (i + 1) * w, v0 = y0 + k * row; if (v0 >= T(u0)) continue;
     let q = 1; const over = v0 + row - T(u0 + s * w); if (over > 0) { const a = T(u0) - v0; q = a / (a + over); }
@@ -67,7 +67,7 @@ function steel(f, e, levels, hex, bay, seed) {
 
 /** Gårda Vesta. +z looks south-east. Six storeys fill the outline, 8 more stand on the north-west half and 19 on the south-east one. */
 function vesta(p, f, drop) {
-  const RUST = paint('#6b4c43', 'copper'), BASE = 22.7, H = (97 - 4.6 - BASE - 5) / 18;
+  const RUST = paint('#58433b', 'copper'), BASE = 22.7, H = (97 - 4.6 - BASE - 5) / 18;
   const box = (ring, levels, top, seed, skip) => {
     edges(ring).forEach((e, i) => { if (skip?.includes(i)) return; steel(f, e, levels, RUST, 2.95, seed + i); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.3, levels.at(-1)[1] - 0.35, top, 0.16, RUST); });
     p.prism(p.grow(ring, 0.15), top - 0.02, top + 0.06, DARK, FELT);
