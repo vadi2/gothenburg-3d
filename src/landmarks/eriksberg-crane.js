@@ -12,13 +12,17 @@ const mix = (a, b, t) => a + (b - a) * t;
 // Block letters for the district's name, as bars [x0, y0, x1, y1, x2, y2, x3, y3] in a cell 1 high and 0.62 wide.
 const W = 0.62, T = 0.2, bar = (a, b, c, d) => [a, b, c, b, c, d, a, d];
 const STEM = bar(0, 0, T, 1), LOW = bar(T, 0, W, T), MID = bar(T, 0.4, W * 0.9, 0.6), HIGH = bar(T, 0.8, W, 1);
-const LETTERS = {
+export const LETTERS = {
   E: [STEM, LOW, MID, HIGH], I: [STEM],
   R: [STEM, HIGH, MID, bar(W - T, 0.6, W, 0.8), [W - T, 0, W + 0.02, 0, W - 0.1, 0.4, W - T - 0.1, 0.4]],
   K: [STEM, [T, 0.36, T + 0.13, 0.62, W, 1, W - 0.24, 1], [W - 0.23, 0, W + 0.02, 0, T + 0.15, 0.66, T, 0.44]],
   S: [bar(0, 0, W, T), bar(W - T, T, W, 0.4), bar(0, 0.4, W, 0.6), bar(0, 0.6, T, 0.8), bar(0, 0.8, W, 1)],
   B: [STEM, LOW, MID, HIGH, bar(W - T, T, W, 0.4), bar(W - T, 0.6, W, 0.8)],
   G: [STEM, LOW, HIGH, bar(W - T, T, W, 0.52), bar(W * 0.5, 0.4, W - T, 0.52), bar(W - T, 0.7, W, 0.8)],
+  // The rest spells the name on the terminal at Stenpiren.
+  C: [STEM, LOW, HIGH], P: [STEM, HIGH, MID, bar(W - T, 0.6, W, 0.8)], U: [STEM, LOW, bar(W - T, T, W, 1)],
+  T: [HIGH, bar(0, 0.8, T, 1), bar(W / 2 - T / 2, 0, W / 2 + T / 2, 0.8)], N: [STEM, bar(W - T, 0, W, 1), [T, 0.62, W - T, 0, W - T, 0.38, T, 1]],
+  M: [bar(0, 0, 0.17, 1), bar(W - 0.17, 0, W, 1), [0.17, 0.66, W / 2, 0.3, W / 2, 0.62, 0.17, 1], [W / 2, 0.3, W - 0.17, 0.66, W - 0.17, 1, W / 2, 0.62]],
 };
 
 export function eriksbergCrane(s, ring, ground) {
