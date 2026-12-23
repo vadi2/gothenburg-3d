@@ -17,7 +17,8 @@ void addSparks(Renderer& r, const std::vector<Spark>& sparks, std::vector<float>
   if (rays.empty()) return; WGPUBuffer buf = r.probe(rays); auto raw = r.g.read(buf, rays.size() * sizeof(Renderer::Ray)); wgpuBufferRelease(buf); std::vector<Renderer::Ray> hit(rays.size()); memcpy((void*)hit.data(), raw.data(), rays.size() * sizeof(Renderer::Ray));
   const float px = 2 * u.tanX / W, py = 2 * u.tanY / H;
   for (size_t k = 0; k < seen.size(); k++) {
-    if (hit[k].any > .5f) continue; const Seen& s = seen[k]; const Spark& l = sparks[s.i];
+    if (hit[k].tmax > .5f) continue; // the answer: tmax says whether something was hit (see probe.wgsl)
+    const Seen& s = seen[k]; const Spark& l = sparks[s.i];
     const float flux = float(M_PI) * l.r * l.r / (s.d * s.d) / (px * py) * u.lightScale * weight * expf(-u.fog[0] * s.d), blur = std::fabs(1 / s.z - 1 / u.focus), rx = u.lens[0] * blur / px, ry = u.lens[1] * blur / py, soft = .55f, ax = std::max(rx, .01f), ay = std::max(ry, .01f);
     const int x0 = std::max(0, int(floorf(s.x - rx - 2.2f))), x1 = std::min(int(r.w) - 1, int(ceilf(s.x + rx + 2.2f))), y0 = std::max(0, int(floorf(s.y - ry - 2.2f))), y1 = std::min(int(r.h) - 1, int(ceilf(s.y + ry + 2.2f)));
     // A disc blurred by the grain of the picture: how far outside the oval a pixel lies decides.

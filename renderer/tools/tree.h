@@ -34,14 +34,22 @@ inline void tree(Geo& g, Mats& M, int species, uint32_t seed, float amount, bool
   float thick = birch ? .15f : .21f, total = t[0].w; auto rad = [&](const Node& n) { return std::max(.004f, thick * std::pow(n.w / total, .47f)); };
   uint16_t bark = birch ? M("birch bark", {.rough = .7f, .layer = M.layer("plaster_old"), .scale = .6f}) : M("bark", {.rough = .95f, .layer = M.layer("bark"), .scale = .9f}), leaf = M(birch ? "birch leaves" : "leaves", {.rough = .5f, .kind = M_LEAF});
   std::vector<int> kids(t.size(), 0); for (auto& n : t) if (n.up >= 0) kids[size_t(n.up)]++;
-  for (size_t k = 1; k < t.size(); k++) { const Node& a = t[size_t(t[k].up)]; float ra = std::min(rad(a), rad(t[k]) * 1.35f), rb = rad(t[k]); if (amount < .5f && rb < .02f) continue; if (k == 1) ra *= 1.7f; if (k == 2) ra *= 1.25f; V3 c = birch ? (rb > .03f ? V3{.55f, .53f, .49f} : V3{.09f, .06f, .05f}) : V3{.115f, .095f, .075f}; if (birch && a.p.y < .9f) c = c * .4f; tube(g, a.p, t[k].p, ra, rb > .05f ? 10 : rb > .015f ? 5 : 3, bark, c, rb); }
+  // Limbs: from every fork the thickest branch goes on, the others start a limb of their own inside it.
+  std::vector<int> next(t.size(), -1); for (size_t k = 1; k < t.size(); k++) { int& n = next[size_t(t[k].up)]; if (n < 0 || t[k].w > t[size_t(n)].w) n = int(k); }
+  for (size_t k = 1; k < t.size(); k++) { const bool on = next[size_t(t[k].up)] == int(k); if (on && k != 1) continue; // it belongs to a limb that is drawn already
+    std::vector<V3> p, c; std::vector<float> q; auto add = [&](size_t j, float r0) { V3 w = birch ? (r0 > .03f ? V3{.55f, .53f, .49f} : V3{.09f, .06f, .05f}) : V3{.115f, .095f, .075f}; if (birch && t[j].p.y < .9f) w = w * .4f; p.push_back(t[j].p); q.push_back(r0); c.push_back(w); };
+    add(size_t(t[k].up), k == 1 ? rad(t[0]) * 1.75f : rad(t[k]) * 1.25f);
+    for (int j = int(k); j >= 0; j = next[size_t(j)]) { float r0 = rad(t[size_t(j)]); if (amount < .5f && r0 < .02f) break; if (t[0].up < 0 && j == 1) r0 *= 1.3f; if (j == 2) r0 *= 1.1f; add(size_t(j), r0); }
+    // Thin ends get by with fewer sides: the limb is cut where it changes.
+    for (size_t a = 0; a + 1 < p.size();) { auto sides = [&](float r0) { return r0 > .09f ? 14 : r0 > .045f ? 9 : r0 > .015f ? 5 : 3; }; const int n = sides(q[a]); size_t b = a + 1; while (b + 1 < p.size() && sides(q[b]) == n) b++;
+      limb(g, {p.begin() + long(a), p.begin() + long(b) + 1}, {q.begin() + long(a), q.begin() + long(b) + 1}, n, bark, {c.begin() + long(a), c.begin() + long(b) + 1}); a = b; } }
   // Leaves: on every thin twig, facing the light, hanging a little. Heart-shaped enough at 4 triangles.
   if (winter) { // bare: fine twigs in place of leaves, and for a festive street strings of small lamps wound along the branches
     uint16_t bulb = M("fairy light", {.emit = {8.6f, 5, 1.9f}, .kind = M_EMIT, .extra = -2}); float walked = 0;
     for (size_t k = 1; k < t.size(); k++) { const V3 a = t[size_t(t[k].up)].p, b = t[k].p, dir = norm(b - a), out = norm(b - V3{0, cy, 0}); float rk = rad(t[k]);
       if (rk < .02f && b.y > first - .2f) for (int i = 0; i < (amount > .5f ? 3 + (kids[k] ? 0 : 3) : 1); i++) { V3 p = a + (b - a) * r(), d = norm(dir * .7f + out * .35f + V3{r.in(-1, 1), r.in(-.5f, 1), r.in(-1, 1)} * .8f); float l = r.in(.16f, .42f); V3 m = p + d * (l * .5f), e = m + norm(d + V3{r.in(-.4f, .4f), .3f, r.in(-.4f, .4f)}) * (l * .5f); tube(g, p, m, .0035f, 3, bark, {.08f, .062f, .05f}, .0026f); tube(g, m, e, .0026f, 3, bark, {.08f, .062f, .05f}, .0012f); }
-      if (!lights || b.y < 1.9f || rk < .007f) continue;
-      V3 s = norm(cross(dir, {.3f, .2f, .9f})), u = cross(dir, s); float every = rk > .06f ? .05f : .24f;
+      if (!lights || b.y < .5f || rk < .007f) continue;
+      V3 s = norm(cross(dir, {.3f, .2f, .9f})), u = cross(dir, s); float every = rk > .06f ? .075f : .32f;
       for (walked += D; walked > every; walked -= every) { float turn = r() * 6.283f, q = .02f; V3 c = a + (b - a) * r() + (s * cosf(turn) + u * sinf(turn)) * (rk + .009f); if (sparks) sparks->push_back(c); V3 e[6] = {c + V3{q, 0, 0}, c + V3{0, 0, q}, c - V3{q, 0, 0}, c - V3{0, 0, q}, c + V3{0, q, 0}, c - V3{0, q, 0}}, w[3] = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}};
         for (int i = 0; i < 4; i++) for (int j = 4; j < 6; j++) { V3 p[3] = {e[i], e[(i + 1) % 4], e[j]}, m = norm(p[0] + p[1] + p[2] - c * 3.f), n[3] = {m, m, m}; g.tri(p, n, w, bulb); } } }
     return;

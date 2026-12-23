@@ -71,7 +71,7 @@ build/gbg-render --scene scenes/harbour.gscn --shots shots/harbour.txt --only br
 
 ```sh
 renderer/tools/fetch-people.sh /tmp/rocketbox                               # characters and clips (MIT), about 1.3 GB
-node renderer/tools/export.mjs --x 640 --z 950 --out renderer/scenes/avenyn
+node renderer/tools/export.mjs --x 640 --z 950 --radius 800 --out renderer/scenes/avenyn
 cd renderer
 python3 tools/place.py 640,953 .61,.79 < shots/avenyn-street.txt > shots/avenyn-extras.txt     # who and what stands where
 build/gbg-compile scenes/avenyn scenes/avenyn.gscn --season winter --detail 45 --mid 150 --reach 900 \

@@ -65,6 +65,18 @@ int main(int argc, char** argv) {
   auto height = [&](float px, float pz) { float y = sheetAt(px, pz); if (y > NONE) return y;
     float fx = std::clamp((px - gx) / gs + float(gn - 1) / 2, 0.f, float(gn) - 1.01f), fz = std::clamp((pz - gz) / gs + float(gn - 1) / 2, 0.f, float(gn) - 1.01f); int i = int(fx), k = int(fz); float u = fx - float(i), v = fz - float(k); auto at = [&](int a, int b) { return GY[b * gn + a]; };
     return (at(i, k) * (1 - u) + at(i + 1, k) * u) * (1 - v) + (at(i, k + 1) * (1 - u) + at(i + 1, k + 1) * u) * v + LIFT; };
+  // The ground beside the streets: level with the nearest sheet, and from there over a few metres back to the hills. `far` is how many metres away that sheet is.
+  std::vector<float> bed(sheet), far(sheet.size(), 1e9f); {
+    std::vector<uint32_t> from(sheet.size()); for (size_t i = 0; i < sheet.size(); i++) { from[i] = uint32_t(i); if (sheet[i] > NONE) far[i] = 0; }
+    auto take = [&](int x, int z, int dx, int dz) { int a = x + dx, b = z + dz; if (a < 0 || b < 0 || a >= cw || b >= ch) return; size_t i = size_t(z) * size_t(cw) + size_t(x), j = size_t(b) * size_t(cw) + size_t(a); if (far[j] > 1e8f) return;
+      int sx = int(from[j] % uint32_t(cw)), sz = int(from[j] / uint32_t(cw)); float q = std::hypot(float(sx - x), float(sz - z)) * CELL; if (q < far[i]) { far[i] = q; from[i] = from[j]; } };
+    for (int z = 0; z < ch; z++) { for (int x = 0; x < cw; x++) { take(x, z, -1, 0); take(x, z, 0, -1); take(x, z, -1, -1); take(x, z, 1, -1); } for (int x = cw; x--;) take(x, z, 1, 0); }
+    for (int z = ch; z--;) { for (int x = cw; x--;) { take(x, z, 1, 0); take(x, z, 0, 1); take(x, z, 1, 1); take(x, z, -1, 1); } for (int x = 0; x < cw; x++) take(x, z, -1, 0); }
+    for (size_t i = 0; i < bed.size(); i++) if (bed[i] <= NONE && far[i] < 8) bed[i] = sheet[from[i]];
+    // Between two sheets of different height a slope, not a step.
+    for (int turn = 0; turn < 6; turn++) { std::vector<float> old(bed); for (int z = 1; z + 1 < ch; z++) for (int x = 1; x + 1 < cw; x++) { size_t i = size_t(z) * size_t(cw) + size_t(x); if (sheet[i] > NONE || old[i] <= NONE) continue; float sum = 0; int n = 0; for (int b = -1; b < 2; b++) for (int a = -1; a < 2; a++) { float v = old[i + size_t(b * cw + a)]; if (v > NONE) { sum += v; n++; } } bed[i] = sum / float(n); } }
+  }
+  auto cellAt = [&](float px, float pz) { int x = int((px - bx0) / CELL), z = int((pz - bz0) / CELL); return x > 0 && z > 0 && x + 1 < cw && z + 1 < ch ? long(z) * cw + x : -1L; };
   // Extras, one per line: "person <who> x z heading <pose 0-2 walk, 3 stands>" or "copy <mesh of the game> x z heading r g b [m/s]", heading in degrees from south to east;
   // "clear x z radius" takes away the game's own cars, trams and people there;
   // "flood x z up  x z up  r g b half-angle": a floodlight, metres above the ground, aimed at a point; r g b is its power.
@@ -145,7 +157,10 @@ int main(int argc, char** argv) {
       for (size_t t = 0; t < tris; t++) { V3 p[3], n[3], w[3]; float uv[3][2], u = 0; for (int k = 0; k < 3; k++) { uint32_t v = I[t * 3 + size_t(k)]; p[k] = q.point(pos(v)); n[k] = norm(q.dir(nor(v))); w[k] = {1, 1, 1}; uv[k][0] = U[v * 2] * 4; uv[k][1] = U[v * 2 + 1] * 4; u += U[v * 2] / 3; }
         if (away(p[0]) > REACH) continue; if (wear && (u < .672f || u > .711f)) continue;
         float base = std::floor(uv[0][1] / 14) * 14; for (auto& x : uv) x[1] -= base; if (wear) for (int k = 0; k < 3; k++) { uv[k][0] = std::fmod(std::fabs(p[k].x - p[0].x) + 1, 100.f); uv[k][1] = p[k].z - p[0].z; p[k].y += .004f; }
-        u *= 4; world.tri(p, n, w, wear ? paint : u < .4f ? kerb : u < 1 ? setts : slabs, uv); }
+        u *= 4; world.tri(p, n, w, wear ? paint : u < .4f ? kerb : u < 1 ? setts : slabs, uv);
+        // The kerbstone stands a little higher than the pavement: its back, which the game leaves out.
+        if (!wear && u < .4f && n[0].y > .9f) for (int k = 0; k < 3; k++) { int j = (k + 1) % 3, i = (k + 2) % 3; if (uv[k][0] < .3f || uv[j][0] < .3f || uv[i][0] > .3f) continue; const V3 down{0, .09f, 0}, out = norm({(p[k].x + p[j].x) * .5f - p[i].x, 0, (p[k].z + p[j].z) * .5f - p[i].z});
+          V3 a[3] = {p[k], p[j], p[j] - down}, b[3] = {p[k], p[j] - down, p[k] - down}, m[3] = {out, out, out}; float ua[3][2] = {{uv[k][0], uv[k][1]}, {uv[j][0], uv[j][1]}, {uv[j][0] + .09f, uv[j][1]}}, ub[3][2] = {{uv[k][0], uv[k][1]}, {uv[j][0] + .09f, uv[j][1]}, {uv[k][0] + .09f, uv[k][1]}}; world.tri(a, m, w, kerb, ua); world.tri(b, m, w, kerb, ub); } }
       continue;
     }
     if (at.contains("aWall")) {
@@ -237,11 +252,18 @@ int main(int argc, char** argv) {
         std::vector<float> paved = d.floats(at["paved"]);
         put = [&, paved](Geo& o, const Mat4& q0, V3 tint, size_t t) { V3 g{1, 1, 1}; Mat4 q = q0; q.m[13] += away(q.point(pos(I[t * 3]))) < MID ? LIFT : .08f; // it lies a little deep, out of the way of everything on it
           bool pv = paved[I[t * 3]] + paved[I[t * 3 + 1]] + paved[I[t * 3 + 2]] > 1.5f;
-          uint16_t gm = pv ? mats("paved ground", {.color = {.17f, .165f, .155f}, .rough = .85f, .layer = mats.layer("asphalt"), .scale = 2.6f, .flags = F_WET | F_GROUND}) : mats("lawn", {.color = {.8f, .8f, .8f}, .rough = .95f, .layer = mats.layer("lawn"), .scale = 2.4f, .texMix = 1, .flags = F_WET});
+          uint16_t street = mats("paved ground", {.color = {.17f, .165f, .155f}, .rough = .85f, .layer = mats.layer("asphalt"), .scale = 2.6f, .flags = F_WET | F_GROUND});
+          uint16_t gm = pv ? street : mats("lawn", {.color = {.8f, .8f, .8f}, .rough = .95f, .layer = mats.layer("lawn"), .scale = 2.4f, .texMix = 1, .flags = F_WET});
           V3 a = q.point(pos(I[t * 3])), b = q.point(pos(I[t * 3 + 1])), c = q.point(pos(I[t * 3 + 2])), n = norm(q.dir(nor(I[t * 3]))); if (std::min({away(a), away(b), away(c)}) > MID) { plain(o, q, tint, t, gm, &g); return; }
-          auto covered = [&](V3 p) { return sheetAt(p.x, p.z) > NONE; };
-          std::function<void(V3, V3, V3)> split = [&](V3 a, V3 b, V3 c) { size_t on = 0, all = 0; cells(a, b, c, [&](size_t k, float) { all++; on += sheet[k] > NONE; }); if (all && on == all) return; float l[3] = {dot(b - a, b - a), dot(c - b, c - b), dot(a - c, a - c)}, top = std::max({l[0], l[1], l[2]});
-            if (!on || top < .8f) { V3 p[3] = {a, b, c}, nn[3] = {n, n, n}, w[3] = {g, g, g}; if (on) for (auto& x : p) if (covered(x)) x.y -= .3f; o.tri(p, nn, w, gm); return; }
+          { Mat4 low = q; low.m[13] -= .45f; plain(o, low, tint, t, gm, &g); } // and once more deeper down, so that no crack shows the sky
+          auto near = [&](V3 p) { long k = cellAt(p.x, p.z); return k < 0 ? 1e9f : far[size_t(k)]; };
+          auto settle = [&](V3 p) { long k = cellAt(p.x, p.z); if (k < 0) return p; size_t i = size_t(k); if (sheet[i] > NONE) { float y = sheet[i]; for (int v : {-cw, -1, 1, cw}) { float w = sheet[size_t(k + v)]; if (w > NONE) y = std::min(y, w); } p.y = y - .05f; return p; }
+            float w = std::clamp((far[i] - 2) / 5, 0.f, 1.f); if (w < 1 && bed[i] > NONE) p.y = p.y * w + (bed[i] - .012f) * (1 - w); return p; };
+          std::function<void(V3, V3, V3)> split = [&](V3 a, V3 b, V3 c) { size_t on = 0, all = 0; cells(a, b, c, [&](size_t k, float) { all++; on += sheet[k] > NONE; }); float l[3] = {dot(b - a, b - a), dot(c - b, c - b), dot(a - c, a - c)}, top = std::max({l[0], l[1], l[2]}), side = std::sqrt(top); V3 mid = (a + b + c) * (1 / 3.f);
+            if (all && on == all && near(a) + near(b) + near(c) == 0) { bool edge = false; for (V3 p : {a, b, c}) for (int d = 0; d < 4; d++) edge |= near(p + V3{d == 0 ? .5f : d == 1 ? -.5f : 0, 0, d == 2 ? .5f : d == 3 ? -.5f : 0}) > 0; if (!edge && away(mid) > 60) return; }
+            const float want = away(mid) < 30 ? .6f : away(mid) < 60 ? 1.2f : 3.f, by = near(mid) - side; if (by > 7 || side < (all && on == all ? want * 2 : want) || (!on && by > .5f && side < 3)) {
+              V3 p[3] = {settle(a), settle(b), settle(c)}, m = norm(cross(p[1] - p[0], p[2] - p[0])), nn[3], w[3] = {g, g, g}; if (m.y < 0) m = m * -1.f; if (m.y < .8f) m = n; for (auto& x : nn) x = m;
+              o.tri(p, nn, w, near(mid) < 6 ? street : gm); return; }
             if (l[0] == top) { V3 m = (a + b) * .5f; split(a, m, c); split(m, b, c); } else if (l[1] == top) { V3 m = (b + c) * .5f; split(b, m, a); split(m, c, a); } else { V3 m = (c + a) * .5f; split(c, m, b); split(m, a, b); } };
           split(a, b, c); };
       } else {
@@ -324,7 +346,7 @@ int main(int argc, char** argv) {
       (away({q[12], 0, q[14]}) < MID ? in : low)[size_t(sp * VAR + v)].push_back(x);
     }
     for (int k = 0; k < 3 * VAR; k++) for (int far = 0; far < 2; far++) { auto& list = far ? low[size_t(k)] : in[size_t(k)]; if (list.empty()) continue; Geo o; tree(o, mats, k / VAR, uint32_t(k % VAR) * 77 + 5, far ? .22f : 1.f, winter); report["trees"] += o.tris() * list.size(); many.push_back({std::move(o), std::move(list)}); }
-    for (int k = 0; k < VAR; k++) if (!lit[size_t(k)].empty()) { Geo o; std::vector<V3> at; tree(o, mats, 0, uint32_t(k) * 77 + 5, 1, true, true, &at); for (auto& i : lit[size_t(k)]) for (V3 p : at) s.sparks.push_back({{i.m[0] * p.x + i.m[1] * p.y + i.m[2] * p.z + i.m[3], i.m[4] * p.x + i.m[5] * p.y + i.m[6] * p.z + i.m[7], i.m[8] * p.x + i.m[9] * p.y + i.m[10] * p.z + i.m[11]}, .008f, {54, 31, 12}}); report["trees lit"] += o.tris(); many.push_back({std::move(o), std::move(lit[size_t(k)])}); }
+    for (int k = 0; k < VAR; k++) if (!lit[size_t(k)].empty()) { Geo o; std::vector<V3> at; tree(o, mats, 0, uint32_t(k) * 77 + 5, 1, true, true, &at); for (auto& i : lit[size_t(k)]) for (V3 p : at) s.sparks.push_back({{i.m[0] * p.x + i.m[1] * p.y + i.m[2] * p.z + i.m[3], i.m[4] * p.x + i.m[5] * p.y + i.m[6] * p.z + i.m[7], i.m[8] * p.x + i.m[9] * p.y + i.m[10] * p.z + i.m[11]}, .008f, {50, 28, 10.5f}}); report["trees lit"] += o.tris(); many.push_back({std::move(o), std::move(lit[size_t(k)])}); }
     if (strung) printf("%d trees with lights\n", strung);
   }
 

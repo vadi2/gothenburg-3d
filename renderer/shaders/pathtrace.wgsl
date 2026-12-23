@@ -71,7 +71,7 @@ fn lobes(s: Surf, v: vec3f) -> Lobes {
   var l: Lobes;
   let f0 = mix(vec3f(s.f0), s.albedo, s.metal);
   l.F = schlick(f0, dot(s.n, v)); l.a = max(s.rough * s.rough, 0.0012);
-  l.aCoat = select(0.02, 0.0025, s.open > 0.5 || s.kind == M_PAINT);
+  l.aCoat = select(mix(0.11, 0.0025, smoothstep(0.15, 0.85, s.open)), 0.0025, s.kind == M_PAINT); // a film of water over grain, or a puddle
   let c = s.coat * schlick(vec3f(0.03), dot(s.coatN, v)).x;
   let sp = luma(l.F); let di = luma(s.albedo) * (1.0 - s.metal);
   let rest = 1.0 - c; let sum = c + rest * (sp + (1.0 - sp) * di) + 1e-5;

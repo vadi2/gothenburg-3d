@@ -198,7 +198,7 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
     s.rough = mix(s.rough, s.rough * 0.5, damp * 0.8);
     s.coat = max(damp * 0.55, pool);
     let ripple = vec3f(noise(s.p.xz * 9.0, 3u) - 0.5, 0.0, noise(s.p.xz * 9.0, 4u) - 0.5) * 0.004;
-    s.coatN = normalize(mix(normalize(mix(s.n, s.ng, 0.35)), s.ng + ripple, pool));
+    s.coatN = normalize(mix(normalize(mix(s.n, s.ng, 0.2)), s.ng + ripple, pool));
     s.rough = max(s.rough, 0.05);
     s.open = pool;
   } else { s.open = 0.0; }
