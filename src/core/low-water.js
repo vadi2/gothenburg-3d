@@ -22,7 +22,14 @@ export function lowRings(water, buildings) {
 /** Cuts the areas out of other shapes. */
 export class Cutter {
   constructor(areas) {
-    this.rows = new Map(); this.cells = new Map(); this.memo = new Map();
+    this.rows = new Map();
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const r of areas.flat()) for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); }
+    // Beyond these cells all is dry.
+    this.a0 = Math.floor(x0 / CELL) - 1; this.a1 = Math.floor(x1 / CELL) + 1; this.b0 = Math.floor(z0 / CELL) - 1; this.b1 = Math.floor(z1 / CELL) + 1;
+    this.w = this.a1 - this.a0 + 1;
+    this.cells = areas.length ? new Array(this.w * (this.b1 - this.b0 + 1)) : []; // the shore lines in a cell, or true (water) or false
+    this.z = NaN; this.spans = []; // see wet()
     areas.forEach((rings, id) => rings.forEach((r) => {
       for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
         const e = [r[j], r[j + 1], r[i], r[i + 1], id];
@@ -31,23 +38,36 @@ export class Cutter {
         for (let b = r0; b <= r1; b++) {
           push(this.rows, b, e);
           // Only the cells the edge runs through, a little widened.
-          for (let a = c0; a <= c1; a++) if (passes(e, a * CELL - 0.01, b * CELL - 0.01, (a + 1) * CELL + 0.01, (b + 1) * CELL + 0.01)) push(this.cells, a * 65536 + b, e);
+          for (let a = c0; a <= c1; a++) if (passes(e, a * CELL - 0.01, b * CELL - 0.01, (a + 1) * CELL + 0.01, (b + 1) * CELL + 0.01)) { const i = (b - this.b0) * this.w + a - this.a0; if (this.cells[i]) this.cells[i].push(e); else this.cells[i] = [e]; }
         }
       }
     }));
   }
   /** Is this spot in low water? */
   wet(x, z) {
-    const odd = new Map();
-    for (const e of this.rows.get(Math.floor(z / CELL)) ?? []) if (e[1] > z !== e[3] > z && x < (e[2] - e[0]) * (z - e[1]) / (e[3] - e[1]) + e[0]) odd.set(e[4], !odd.get(e[4]));
-    for (const v of odd.values()) if (v) return true;
+    if (z !== this.z) { // from where to where the line at this z runs through each water; the ground asks for it row by row
+      this.z = z;
+      const at = new Map();
+      for (const e of this.rows.get(Math.floor(z / CELL)) ?? []) if (e[1] > z !== e[3] > z) push(at, e[4], (e[2] - e[0]) * (z - e[1]) / (e[3] - e[1]) + e[0]);
+      this.spans = [...at.values()].flatMap((v) => v.sort((a, b) => a - b));
+    }
+    const s = this.spans;
+    for (let i = 1; i < s.length; i += 2) if (x >= s[i - 1] && x < s[i]) return true;
     return false;
   }
   /** 0: no water in the box, 2: nothing but water, else the shore lines that run through its cells. */
   look(x0, z0, x1, z1) {
-    const found = new Set(), a1 = Math.floor(x1 / CELL), b1 = Math.floor(z1 / CELL);
-    for (let a = Math.floor(x0 / CELL); a <= a1; a++) for (let b = Math.floor(z0 / CELL); b <= b1; b++) for (const e of this.cells.get(a * 65536 + b) ?? []) if (passes(e, x0, z0, x1, z1)) found.add(e);
-    return found.size ? found : this.wet((x0 + x1) / 2, (z0 + z1) / 2) ? 2 : 0;
+    const a0 = Math.max(Math.floor(x0 / CELL), this.a0), a1 = Math.min(Math.floor(x1 / CELL), this.a1), b1 = Math.min(Math.floor(z1 / CELL), this.b1);
+    let found = null, shore = false, cell = false;
+    for (let b = Math.max(Math.floor(z0 / CELL), this.b0); b <= b1; b++) for (let a = a0; a <= a1; a++) {
+      const i = (b - this.b0) * this.w + a - this.a0;
+      cell = this.cells[i] ??= this.wet((a + 0.5) * CELL, (b + 0.5) * CELL);
+      if (typeof cell === 'boolean') continue;
+      shore = true;
+      for (const e of cell) if (passes(e, x0, z0, x1, z1)) (found ??= new Set()).add(e);
+    }
+    if (found) return found;
+    return (shore ? this.wet((x0 + x1) / 2, (z0 + z1) / 2) : cell) ? 2 : 0; // without a shore, all cells are alike
   }
   /**
    * What is left of a convex shape [x, z, ...] without the water, handed to out(ax, az, bx, bz, cx, cz, dx, dz) in pieces
@@ -88,9 +108,12 @@ export class Cutter {
   }
   /** Triangles (x y z each) without what lies in the water; colours go along. Heights stay what they are in the triangle. */
   trim(position, color) {
-    const pos = [], col = [];
-    let changed = false, kept = 0;
-    const flush = (to) => { for (let k = kept; k < to; k++) { pos.push(position[k]); if (color) col.push(color[k]); } };
+    const parts = [], shades = []; // what is kept, in order
+    let pos = [], col = [], changed = false, kept = 0;
+    const flush = (to) => {
+      if (pos.length) { parts.push(pos); shades.push(col); pos = []; col = []; }
+      if (to > kept) { parts.push(position.subarray(kept, to)); if (color) shades.push(color.subarray(kept, to)); }
+    };
     for (let i = 0; i < position.length; i += 9) {
       const [ax, ay, az, bx, by, bz, cx, cy, cz] = position.subarray(i, i + 9), det = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
       const add = (...p) => {
@@ -108,21 +131,26 @@ export class Cutter {
     }
     if (!changed) return { position, color };
     flush(position.length);
-    return { position: Float32Array.from(pos), color: color && Float32Array.from(col) };
+    return { position: joined(parts), color: color && joined(shades) };
   }
+}
+
+function joined(parts) {
+  const out = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
+  let n = 0;
+  for (const p of parts) { out.set(p, n); n += p.length; }
+  return out;
 }
 
 function push(map, key, v) { const a = map.get(key); if (a) a.push(v); else map.set(key, [v]); }
 
 /** Does the line e touch the box? */
 function passes(e, x0, z0, x1, z1) {
-  let a = 0, b = 1;
-  for (const [p, d, lo, hi] of [[e[0], e[2] - e[0], x0, x1], [e[1], e[3] - e[1], z0, z1]]) {
-    if (d === 0) { if (p < lo || p > hi) return false; continue; }
-    const s = (lo - p) / d, t = (hi - p) / d;
-    a = Math.max(a, Math.min(s, t)); b = Math.min(b, Math.max(s, t));
-  }
-  return a <= b;
+  if (Math.max(e[0], e[2]) < x0 || Math.min(e[0], e[2]) > x1 || Math.max(e[1], e[3]) < z0 || Math.min(e[1], e[3]) > z1) return false;
+  // The corners of the box must not all lie on the same side of the line.
+  const dx = e[2] - e[0], dz = e[3] - e[1], side = (x, z) => dx * (z - e[1]) - dz * (x - e[0]);
+  const a = side(x0, z0), b = side(x1, z0), c = side(x1, z1), d = side(x0, z1);
+  return !(a > 0 && b > 0 && c > 0 && d > 0 || a < 0 && b < 0 && c < 0 && d < 0);
 }
 
 /** z where two lines cross, or NaN. */

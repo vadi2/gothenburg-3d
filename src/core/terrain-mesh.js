@@ -69,12 +69,15 @@ export function terrainTiles(T, low, high, water = []) {
   const px = (c) => (c < 0 ? x0 - APRON : c >= cols ? x0 + (cols - 1) * cell + APRON : x0 + c * cell);
   const pz = (r) => (r < 0 ? z0 - APRON : r >= rows ? z0 + (rows - 1) * cell + APRON : z0 + r * cell);
   const tiles = [];
-  // Cells at a shore: what is left of them, as pieces of four corners. Null: nothing. Not in the map: whole.
+  // Cells at a shore: what is left of them, as pieces of four corners. None: all water. No list: whole.
   // They reach 2 cm over their neighbours, or the sky would twinkle through the seam.
-  const cut = new Cutter(water), shores = new Map(), O = 0.02;
+  const cut = new Cutter(water), shores = [], O = 0.02, spot = (r, c) => (r + 1) * (cols + 1) + c + 1;
   for (let r = -1; r < rows; r++) for (let c = -1; c < cols; c++) {
-    const [ax, bx, az, bz] = [px(c), px(c + 1), pz(r), pz(r + 1)], pieces = [];
-    if (cut.cut([ax - O, az - O, bx + O, az - O, bx + O, bz + O, ax - O, bz + O], (...p) => pieces.push(p))) shores.set(r * (cols + 2) + c, pieces);
+    const ax = px(c) - O, bx = px(c + 1) + O, az = pz(r) - O, bz = pz(r + 1) + O;
+    if (!cut.look(ax, az, bx, bz)) continue;
+    const pieces = [];
+    cut.cut([ax, az, bx, az, bx, bz, ax, bz], (...p) => pieces.push(p));
+    shores[spot(r, c)] = pieces;
   }
 
   const clamp = (v, n) => Math.min(Math.max(v, 0), n - 1);
@@ -82,7 +85,7 @@ export function terrainTiles(T, low, high, water = []) {
     const r1 = Math.min(r0 + TILE, rows), c1 = Math.min(c0 + TILE, cols);
     const w = c1 - c0 + 1;
     let verts = w * (r1 - r0 + 1), quads = (w - 1) * (r1 - r0);
-    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) { const n = shores.get(r * (cols + 2) + c)?.length ?? 0; verts += 4 * n; quads += n; }
+    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) { const n = shores[spot(r, c)]?.length ?? 0; verts += 4 * n; quads += n; }
     for (let r = Math.max(r0, 0); r < Math.min(r1, rows - 1); r++) for (let c = Math.max(c0, 0); c < Math.min(c1, cols - 1); c++) {
       const n = split[r * cols + c];
       if (n > 1) { verts += (n + 1) ** 2; quads += n * n - 1; }
@@ -109,7 +112,7 @@ export function terrainTiles(T, low, high, water = []) {
       vertex(px(c), pz(r), h[i], sink[i]);
     }
     for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
-      const pieces = shores.get(r * (cols + 2) + c);
+      const pieces = shores[spot(r, c)];
       if (pieces) {
         for (const p of pieces) {
           const first = k / 3;

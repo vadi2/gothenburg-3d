@@ -2,6 +2,7 @@
 // gangway to the nearest jetty or quay if no jetty touches it. Boats look after themselves (landmarks/ships.js).
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { lowWater } from '../core/low-water.js';
+import { Grid } from '../core/spatial.js';
 
 const OUT = 2.6, ABOVE = 0.24, REACH = 40, WIDE = 1.3; // ABOVE the water, just below the jetties (plan.js: PIER), WIDE: half a gangway
 const AFLOAT = new Set(['houseboat', 'shelter', 'service']);
@@ -46,13 +47,17 @@ export function planPlatforms(buildings, shore, deckAt, ground) {
     const y = level + ABOVE, foot = lowWater(level) - 0.4;
     list.push({ edge, y, foot, gangway: gangway(edge, y, shore, deckAt), box: null });
   }
+  const grid = new Grid(40); // every ctx.heightAt asks here
   for (const p of list) {
     const all = [...p.edge, ...(p.gangway ?? [])], xs = all.filter((_, i) => !(i % 2)), zs = all.filter((_, i) => i % 2);
     p.box = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+    grid.insert(p, ...p.box);
   }
   const on = (p, x, z) => x >= p.box[0] && z >= p.box[1] && x <= p.box[2] && z <= p.box[3] && (pointInRing(x, z, p.edge) || (!!p.gangway && pointInRing(x, z, p.gangway)));
-  return { list, at: (x, z, skip) => { for (const p of list) if (p !== skip && on(p, x, z)) return p.y; return null; } };
+  return { list, at: (x, z, skip) => { for (const p of grid.at(x, z)) if (p !== skip && on(p, x, z)) return p.y; return null; } };
 }
+
+const WAYS = Array.from({ length: 24 }, (_, k) => [Math.cos((k * Math.PI) / 12), Math.sin((k * Math.PI) / 12)]);
 
 /** Four corners of a gangway from the platform to the nearest deck or bank; null if a deck touches it or nothing is near. */
 function gangway(edge, y, shore, deckAt) {
@@ -63,9 +68,9 @@ function gangway(edge, y, shore, deckAt) {
   }
   const low = (x, z) => { const d = deckAt(x, z); return d && Math.abs(d.y - y) < 1; };
   if (from.some(([x, z]) => low(x, z))) return null;
-  for (let r = 0.5; r <= REACH; r += 0.5) for (const [x, z] of from) for (let k = 0; k < 24; k++) {
-    const ux = Math.cos((k * Math.PI) / 12), uz = Math.sin((k * Math.PI) / 12), tx = x + ux * r, tz = z + uz * r;
-    if (!low(tx, tz) && (deckAt(tx, tz) || shore.inWater(tx, tz))) continue;
+  for (let r = 0.5; r <= REACH; r += 0.5) for (const [x, z] of from) for (const [ux, uz] of WAYS) {
+    const tx = x + ux * r, tz = z + uz * r, d = deckAt(tx, tz);
+    if (d ? Math.abs(d.y - y) >= 1 : shore.inWater(tx, tz)) continue;
     if (pointInRing(x + ux * 0.3, z + uz * 0.3, edge)) continue;
     const a = 0.6, e = r + 0.6, w = WIDE; // a little into both
     return [x - ux * a - uz * w, z - uz * a + ux * w, x + ux * e - uz * w, z + uz * e + ux * w, x + ux * e + uz * w, z + uz * e - ux * w, x - ux * a + uz * w, z - uz * a - ux * w];

@@ -23,7 +23,7 @@ const LEVELS = {
 };
 const STEP = 6;         // m the ground texture may move before it is drawn again
 const MAX_ABOVE = 14;   // m above the ground at which blades are too small to matter
-const GROUND = ['terrain', 'landuse', 'water', 'roads', 'paths', 'rails', 'tree-beds', 'landmark-steps'];
+const GROUND = ['terrain', 'landuse', 'water', 'roads', 'paths', 'rails', 'tree-beds', 'landmark-steps', 'sunk-roads'];
 
 export default {
   name: 'terrain-grass',
