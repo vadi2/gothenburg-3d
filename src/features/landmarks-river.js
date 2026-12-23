@@ -19,6 +19,7 @@ import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
 import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { YARD_CRANES, tipLamps, yardCrane } from '../landmarks/shipyard-cranes.js';
 import { amerikaskjulet, rodaSten, sjomagasinet, sjomanstornet } from '../landmarks/klippan.js';
+import { heatPlantModel } from '../landmarks/heat-plant.js';
 import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
 
 const WHITE = '#ece8df', RED = '#a2372f';
@@ -51,7 +52,7 @@ export default {
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= clamp(vRope, 0.12, 1.0);');
     };
 
-    const tips = []; // red lamps on the yard's cranes
+    const tips = []; // red lamps on the yard's cranes and the heat plant's chimney
     const models = [
       { name: 'Göteborgsoperan', e: -210, n: 385, build: opera },
       { name: 'Göteborgs-Utkiken', e: 36, n: 675, build: utkiken, extra: [[10, 612]] },
@@ -60,6 +61,7 @@ export default {
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       ...YARD_HOUSES,
+      heatPlantModel(tips),
       { name: 'Stenpiren', e: -560, n: -112, build: terminal },
       { name: 'Eira', ...EIRA, build: eira, afloat: true },
       { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#714036') },
