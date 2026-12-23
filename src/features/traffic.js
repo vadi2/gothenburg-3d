@@ -11,6 +11,7 @@ import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
 import { highwayLanes, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 import { createParked } from '../traffic/parked.js';
+import { THROUGH_WINDOW } from './cars/surroundings.js';
 import { buildCar } from './cars/body.js';
 import { CARS, PAINTS } from './cars/specs.js';
 import { EVERYDAY, EVERYDAY_PAINT } from '../traffic/everyday.js';
@@ -1390,6 +1391,7 @@ export function vehicleShader(material, night, glass) {
         varying float vGloss;
         varying vec3 vLamp;
         varying vec3 vSurface; // roughness, metalness, clear coat
+        varying vec3 vInside, vInto, vCabin; // see THROUGH_WINDOW
         uniform float uNight;
         int P;
         vec3 spin(vec3 v) {
@@ -1428,7 +1430,15 @@ export function vehicleShader(material, night, glass) {
         if (P == P_SKIN) vColor.rgb = mix(vec3(0.72, 0.44, 0.31), vec3(0.16, 0.08, 0.045), pow(fract(who * 91.0), 2.5));
         if (P == P_HAIR) { float k = fract(who * 53.0); vColor.rgb = k < 0.35 ? vec3(0.03, 0.02, 0.015) : k < 0.65 ? vec3(0.12, 0.06, 0.03) : k < 0.85 ? vec3(0.42, 0.28, 0.12) : vec3(0.42); }`)
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = spin(objectNormal);')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = hub + spin(transformed - hub);');
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        transformed = hub + spin(transformed - hub);
+        vCabin = P == P_GLOSSY && hub.y > 0.0 && color.b > 0.01 ? hub : vec3(0.0); // a dark pane; pillars are darker still
+        vInside = position;
+        #ifdef USE_INSTANCING
+          mat3 turned = mat3(instanceMatrix); vInto = position - (cameraPosition - instanceMatrix[3].xyz) * turned / dot(turned[0], turned[0]);
+        #else
+          vInto = position;
+        #endif`);
     // Lacquer and glass mirror their surroundings: sky above, a band of houses at the horizon, asphalt below. The hemisphere
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     if (real) {
@@ -1454,7 +1464,7 @@ export function vehicleShader(material, night, glass) {
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}uniform sampler2D uSurroundings;\nvarying float vGloss;\nvarying vec3 vLamp;`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}uniform sampler2D uSurroundings;\nvarying float vGloss;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW}`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>`)
       .replace('#include <opaque_fragment>', `
@@ -1475,6 +1485,8 @@ export function vehicleShader(material, night, glass) {
             float sunlit = saturate(dot(reflectedLight.directDiffuse, vec3(1.0)) / max(full, 1e-4));
             shine += vGloss * sunlit * SUN_COLOR * 0.5 * pow(saturate(dot(away, SUN_DIRECTION)), 350.0);
           #endif
+          ${glass ? '' : `float soft = length(fwidth(vInside));
+          if (vCabin.y > 0.5) outgoingLight += (1.0 - fresnel) * 0.5 * RECIPROCAL_PI * mix(ground, sky, 0.35) * 0.45 * throughWindow(vInside, normalize(vInto), vCabin, soft);`}
           outgoingLight += shine;
           ${glass ? 'diffuseColor.a = saturate(diffuseColor.a + 3.0 * max(shine.g, vLamp.g * 0.02));' : ''}
         #endif

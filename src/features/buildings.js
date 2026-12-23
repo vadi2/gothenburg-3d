@@ -29,12 +29,13 @@ export default {
     // The sky as physically based materials mirror it, borrowed for the window glass (one texture, kept up to date by sky-env.js).
     const mirror = new THREE.MeshStandardMaterial();
     ctx.sky?.reflect?.(mirror);
-    const mat = facadeMaterial(THREE, ctx.sky?.uniforms?.night ?? { value: 0 }, mirror.envMap, ctx.quality === 'cinematic', ctx.materials.use(WALL_PHOTOS));
+    const mat = facadeMaterial(THREE, ctx.sky?.uniforms?.lamps ?? { value: 0 }, mirror.envMap, ctx.quality === 'cinematic', ctx.materials.use(WALL_PHOTOS));
     const group = new THREE.Group();
     group.name = 'buildings';
     const add = (arrays) => {
       const m = new THREE.Mesh(toGeometry(THREE, arrays), mat);
       m.castShadow = true; m.receiveShadow = true;
+      m.userData.depthFirst = true;
       group.add(m);
     };
     add(new TileBuffer(1).arrays()); // empty, but it lets the shader compile while the worker builds

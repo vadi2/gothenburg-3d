@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { edges } from './facade.js';
 import { strip } from './old-town.js';
-import { at, balcony, round } from './school-jarntorget.js';
+import { at, balcony, round } from './navigation-school.js';
 
 const metal = (hex) => paint(hex, 'copper'), plaster = (hex) => paint(hex, 'ochre'), stone = (hex) => paint(hex, 'step'), wood = (hex) => paint(hex, 'wood'), brick = (hex) => paint(hex, 'brick');
 const IRON = paint('#2c2b2d', 0);
