@@ -19,8 +19,8 @@ const LIMITS = {
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
-  'low bridge over a street': 9, 'street without a surface': 1, 'kerb on a carriageway': 0, // decks a little wider than drawn
-  'track without rails': 0, 'street under the ground': 1, // a bridge end
+  'low bridge over a street': 8, 'street without a surface': 1, 'kerb on a carriageway': 0, // decks a little wider than drawn
+  'track without rails': 0, 'street under the ground': 0,
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 132, // narrow streets without a pavement

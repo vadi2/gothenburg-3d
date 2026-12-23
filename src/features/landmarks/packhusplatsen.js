@@ -37,7 +37,7 @@ function hertzia(p, f, drop) {
   f.band(ring, 19.1, 19.35, 0.3, BAND); f.band(ring, 19.35, EAVE, 0.42, BRICK);
   // Roof: a slope of copper with long skylights, flat on top.
   const inner = p.grow(ring, -1.9);
-  p.walls(p.grow(ring, 0.4), EAVE, TOP, COPPER, inner);
+  f.slope(p.grow(ring, 0.4), inner, EAVE, TOP, COPPER);
   for (const r of [[1, 2, 4, 5, 6, 7], [7, 1, 0, 8], [2, 3, 4]]) lid(f, r.map((i) => inner[i]), TOP, C.roofing);
 
   const o = { frame: BAND, fw: 0.17, out: 0.07, bar: SASH, bars: [2, 1], lit: 0.45, thick: 0.045 };

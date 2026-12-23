@@ -29,6 +29,7 @@ export function classify(b, h, area, dist) {
   if (SHEDS.has(c) || b.hut || area < 28) return PLAIN;
   if (HOUSES.has(c)) return WOOD;
   if (INDUSTRIAL.has(c)) return INDUSTRY;
+  if (h > 27 && h < 60 && c && FLATS.has(c)) return LAMELLA; // homes have walls and windows, however high they are
   if (h > 27 || (OFFICES.has(c) && (area > 4000 || dist > 1500))) return MODERN;
   if (FLATS.has(c)) {
     if (h < 8.5) return area < 260 ? WOOD : LAMELLA;

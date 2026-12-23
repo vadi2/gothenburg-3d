@@ -1,0 +1,15 @@
+# A tram at Valand, where the rails turn off Avenyn: see avenyn-street.txt. The still.
+clear -60 0 90
+tram -58 6.35 -0.6 0 .6
+person 2 -44 3.6 left 0
+person 7 -46 2.2 left 2
+person 0 -47.6 -1 right 1
+person 12 -50 11.5 away 0
+person 4 -51 12.3 away 1
+person 8 -63 11.5 near 1
+person 5 -70 12 near 0
+person 13 -56 -1.5 away 1
+person 9 -66 -3 near 2
+person 3 -48 -7 near 0
+person 6 -48.5 -7.9 near 2
+person 1 -74 -8 away 0
