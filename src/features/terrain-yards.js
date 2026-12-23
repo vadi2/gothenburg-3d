@@ -74,18 +74,20 @@ export default {
     ctx.sky?.onChange?.((sky) => { for (const k in materials) materials[k].color.setScalar(sky.rain ? 0.75 : 1); });
 
     let job = null, placed = null, due = [];
-    const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), colour = new THREE.Color();
+    const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
     const lean = new THREE.Quaternion(), spin = new THREE.Quaternion(), pos = new THREE.Vector3(), size = new THREE.Vector3(), n = [0, 1, 0];
+    function placeOf(t, h) { // worked out once, when first seen
+      terrain.normalAt(t.x, t.z, n, 0);
+      lean.setFromUnitVectors(Y, up.set(...n)).multiply(spin.setFromAxisAngle(Y, t.rot));
+      pos.set(t.x, ctx.heightAt(t.x, t.z) - 0.02, t.z).addScaledVector(up, t.level * h);
+      return new Float32Array(m.compose(pos, lean, size.set(1, t.tall, 1)).elements);
+    }
     function show(kind, x, z) {
       const mesh = meshes[kind], near = [], far = (KINDS[kind].large ? reach.large : reach.small) + STEP;
       for (const t of placed[kind].near(x, z, far)) { const d = Math.hypot(t.x - x, t.z - z); if (d < far) near.push([d, t]); }
       if (near.length > ROOM) near.sort((a, b) => a[0] - b[0]).length = ROOM;
-      near.forEach(([, t], i) => {
-        terrain.normalAt(t.x, t.z, n, 0);
-        lean.setFromUnitVectors(Y, up.set(...n)).multiply(spin.setFromAxisAngle(Y, t.rot));
-        mesh.setMatrixAt(i, m.compose(pos.set(t.x, ctx.heightAt(t.x, t.z) - 0.02, t.z).addScaledVector(up, t.level * KINDS[kind].h), lean, size.set(1, t.tall, 1)));
-        mesh.setColorAt(i, colour.setRGB(...t.tint));
-      });
+      const places = mesh.instanceMatrix.array, tints = mesh.instanceColor.array;
+      near.forEach(([, t], i) => { places.set(t.place ??= placeOf(t, KINDS[kind].h), 16 * i); tints.set(t.tint, 3 * i); });
       mesh.count = near.length;
       mesh.visible = near.length > 0;
       mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
@@ -113,7 +115,7 @@ export default {
       }
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const k in meshes) meshes[k].visible = false; at.x = Infinity; due = []; return; }
-      if (due.length) { for (const kind of due.splice(0, 3)) show(kind, x, z); return; } // a few kinds per frame
+      if (due.length) { for (const kind of due.splice(0, 2)) show(kind, x, z); return; } // a few kinds per frame
       if (Math.hypot(x - at.x, z - at.y) < STEP) return;
       at.set(x, z);
       due = Object.keys(KINDS);
