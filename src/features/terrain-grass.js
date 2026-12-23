@@ -5,11 +5,18 @@
 // keep off streets, paths, paving, rock and water without anyone telling them where those are.
 const TILE = 4;         // m, side of a tile
 // Two layers: sparse out to the distance, dense close by. reach: m; spacing: m between tufts.
-const LAYERS = [{ reach: 28, spacing: 0.38, blades: 3, width: 1.5 }, { reach: 8, spacing: 0.2, blades: 3, width: 1 }];
-const AHEAD = 14;       // m the middle of the ground texture lies in front of the camera
-const STEP = 6;         // m it may move before the ground is drawn again
-const VIEW = 60;        // m of ground in the texture
-const PIXELS = 256;
+// The ground texture is `view` m wide and its middle lies `ahead` m in front of the camera.
+const LEVELS = {
+  standard: {
+    layers: [{ reach: 28, spacing: 0.38, blades: 3, width: 1.5 }, { reach: 8, spacing: 0.2, blades: 3, width: 1 }],
+    ahead: 14, view: 60, pixels: 256, tips: [1, 1, 1],
+  },
+  cinematic: {
+    layers: [{ reach: 65, spacing: 0.32, blades: 4, width: 1.5 }, { reach: 16, spacing: 0.13, blades: 4, width: 0.9 }],
+    ahead: 32, view: 112, pixels: 512, tips: [0.84, 0.93, 0.8], // tips hide all of the ground here: keep its colour
+  },
+};
+const STEP = 6;         // m the ground texture may move before it is drawn again
 const MAX_ABOVE = 14;   // m above the ground at which blades are too small to matter
 const GROUND = ['terrain', 'landuse', 'water', 'roads', 'paths', 'rails'];
 
@@ -19,6 +26,7 @@ export default {
   async init(ctx) {
     const { THREE, scene, camera, renderer } = ctx, T = ctx.terrain;
     if (!T) return;
+    const { layers: LAYERS, ahead: AHEAD, view: VIEW, pixels: PIXELS, tips } = LEVELS[ctx.quality] ?? LEVELS.standard;
 
     // --- The ground from above, unlit. The meshes stay in the real scene; this one only lists them too.
     const above = new THREE.Scene();
@@ -54,7 +62,7 @@ export default {
     const uniforms = {
       gHeights: { value: heights }, gGrid: { value: new THREE.Vector3(T.x0, T.z0, T.cell) },
       gGround: { value: target.texture }, gCentre: { value: centre },
-      gTime: { value: 0 },
+      gTime: { value: 0 }, gView: { value: VIEW }, gTips: { value: new THREE.Vector3(...tips) },
     };
     const last = new THREE.Group(); // drawn after the parks (terrain-drape.js), which would paint over the blades
     last.renderOrder = 3;
@@ -126,7 +134,7 @@ function tile(THREE, spacing, blades, width) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('root', new THREE.Float32BufferAttribute(root, 2));
   g.setAttribute('spot', new THREE.Float32BufferAttribute(spot, 3));
-  const cells = new THREE.InstancedBufferAttribute(new Float32Array(200 * 2), 2);
+  const cells = new THREE.InstancedBufferAttribute(new Float32Array(1000 * 2), 2);
   cells.setUsage(THREE.DynamicDrawUsage);
   g.setAttribute('cell', cells);
   g.instanceCount = 0;
@@ -141,7 +149,7 @@ function grassMaterial(THREE, uniforms) {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec2 root, cell; attribute vec3 spot;
-        uniform sampler2D gHeights, gGround; uniform vec3 gGrid; uniform vec2 gCentre; uniform float gTime, gReach;
+        uniform sampler2D gHeights, gGround; uniform vec3 gGrid; uniform vec2 gCentre; uniform float gTime, gReach, gView; uniform vec3 gTips;
         varying vec3 vGrass;
         float gHeight(vec2 p) { // as heightAt() in terrain.js
           vec2 size = vec2(textureSize(gHeights, 0)), u = clamp((p - gGrid.xy) / gGrid.z, vec2(0.0), size - 1.0);
@@ -155,7 +163,7 @@ function grassMaterial(THREE, uniforms) {
         // Each tile is turned a quarter, a half or not at all, so that they do not look alike.
         float luck = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453), quarter = floor(luck * 4.0) * 1.5707963;
         mat2 turn = mat2(cos(quarter), sin(quarter), -sin(quarter), cos(quarter));
-        vec2 at = cell + turn * spot.xy, uv2 = vec2(at.x - gCentre.x, gCentre.y - at.y) / ${VIEW.toFixed(1)} + 0.5;
+        vec2 at = cell + turn * spot.xy, uv2 = vec2(at.x - gCentre.x, gCentre.y - at.y) / gView + 0.5;
         vec3 ground = texture2D(gGround, uv2).rgb;
         float green = ground.g - max(ground.r, ground.b), away = distance(at, cameraPosition.xz), size = fract(spot.z + luck);
         float clump = sin(at.x * 0.9 + 2.0 * sin(at.y * 0.37)) * sin(at.y * 0.8 + 2.0 * sin(at.x * 0.31));
@@ -170,7 +178,7 @@ function grassMaterial(THREE, uniforms) {
         }
         // Dark at the root, light and a little yellow at some of the tips.
         // Far away they average out to the colour of the ground, so the patch has no visible edge.
-        vec3 shade = mix(vec3(0.7, 0.74, 0.7), mix(vec3(1.06, 1.22, 0.9), vec3(1.42, 1.38, 0.9), size * size * size), tip);
+        vec3 shade = mix(vec3(0.7, 0.74, 0.7), mix(vec3(1.06, 1.22, 0.9), vec3(1.42, 1.38, 0.9), size * size * size) * gTips, tip);
         vGrass = ground * mix(shade, vec3(1.0), smoothstep(8.0, 26.0, away));`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vGrass;')

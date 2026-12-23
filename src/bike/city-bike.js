@@ -31,13 +31,13 @@ export function wheel() {
 }
 
 /** Curved sheet over a wheel: arc from a to b (0 = forward, a quarter turn = up). */
-function mudguard(at, a, b) {
-  const rings = [], n = 26, r = R + 0.022;
+export function mudguard(at, a, b, n = 26, sides = 12) {
+  const rings = [], r = R + 0.022;
   for (let i = 0; i <= n; i++) {
     const t = a + ((b - a) * i) / n, u = new THREE.Vector3(0, Math.sin(t), Math.cos(t));
     rings.push({ c: new THREE.Vector3(...at).addScaledVector(u, r - 0.004), u, v: new THREE.Vector3(1, 0, 0), ru: 0.011, rv: 0.027, n: 2.4 });
   }
-  return loft(rings, 12);
+  return loft(rings, sides);
 }
 const around = (at, r, t) => [0, at[1] + Math.sin(t) * r, at[2] + Math.cos(t) * r];
 
