@@ -1,8 +1,9 @@
 # Photographed materials
 
 Made by `node scripts/fetch-materials.mjs` from textures of [Poly Haven](https://polyhaven.com), all
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) ([licence page](https://polyhaven.com/license)). Do not edit by hand.
-The last columns are the md5 sums of the 2k JPG files used: colour, normal (GL), and occlusion/roughness/metalness.
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) ([licence page](https://polyhaven.com/license)), and from photos taken
+in Gothenburg by the owner of this game. Do not edit by hand.
+The last columns are the md5 sums of the files used (2k JPG from Poly Haven): colour, normal (GL), and occlusion/roughness/metalness.
 
 | material | texture | author | licence | colour | normal | arm |
 |---|---|---|---|---|---|---|
@@ -14,9 +15,10 @@ The last columns are the md5 sums of the 2k JPG files used: colour, normal (GL),
 | granite-blocks | [Medieval Blocks 03](https://polyhaven.com/a/medieval_blocks_03) | Rob Tuytel | CC0 1.0 | 1154ad6a83952dc50e14d27e236caa86 | 582bb92fd15482dd965051f2c9f45a6b | 18cdd4ef4109857687d57893032b77a9 |
 | granite-slabs | [Granite Tile 03](https://polyhaven.com/a/granite_tile_03) | Charlotte Baglioni | CC0 1.0 | 2152bc995a6567c2a223490de2964c61 | 87b9e70a34011dc112031aeba850c94b | 7e9c418263ba4bce94dcf18df4fd80a9 |
 | setts | [Cobblestone Square](https://polyhaven.com/a/cobblestone_square) | Rob Tuytel | CC0 1.0 | 1aaa1ed345fa084aea5f64a5b0d7b41f | 99ad6e0ad2103e2ff0e3b0538d0425fb | 2aa2659da793b0bb203308cbb0527ed2 |
+| setts-arcs | Photo of the ground in Gothenburg, Kungstorget | the owner of this game | for this game | 0d915b3259d81893b151cf531ef02ba2 | ec71c53f67f40a1e3fa49d12c5941ea1 | 872b0588b4c98ab61b97cb18047331c2 |
 | cobbles | [Cobblestone Floor 08](https://polyhaven.com/a/cobblestone_floor_08) | Rob Tuytel | CC0 1.0 | 56404e8a3cdf04c8697dbbc7f9ddd65c | 3d1c34ed083de54949e8375d69033b0b | 6cbb7aa63416eb4ef1620477ac7b605b |
 | concrete-slabs | [Concrete Pavement 02](https://polyhaven.com/a/concrete_pavement_02) | Charlotte Baglioni | CC0 1.0 | d0aa888aa34ab72209591e0190d23b67 | 6d631458c9c41566ece8ffd479cdf41f | 57d3d0757ba5e46fe1cf198337c2ffd3 |
-| asphalt-new | [Asphalt Pit Lane](https://polyhaven.com/a/asphalt_pit_lane) | Dimitrios Savva | CC0 1.0 | 45339b41f99b4b5424882f8b4ae5d908 | 26c9cde27e15ce966abf0189e1b836b8 | f40ff64f2a2542d805e560b9279fa0df |
+| asphalt-new | Photo of the ground in Gothenburg | the owner of this game | for this game | ae680e848a9aa8483c8f16db1a0440f8 | 696ba00372ada2217881c8332500edc6 | 8f39eada63b34c1ac55ab280590326b4 |
 | asphalt-worn | [Asphalt 04](https://polyhaven.com/a/asphalt_04) | Jenelle van Heerden, Sergej Majboroda | CC0 1.0 | a9c6f84cfd568368607898351fce9b51 | 7c908104ea09ed7749d287a85bdae485 | 86aa0c868aa1a4c3a0bc0e96732b506a |
 | wood-panel | [White Planks Clean](https://polyhaven.com/a/white_planks_clean) | Rob Tuytel | CC0 1.0 | f14e54f746dc08d4119544f8e52284a3 | af55360aebd7a7c96ef1a71ca308ecab | 2db451b09b12651c8d1f41d69979dc7b |
 | roof-tiles | [Roof 09](https://polyhaven.com/a/roof_09) | Rob Tuytel | CC0 1.0 | 2a6c442ba9675851adf0bab8fad7c55c | 53809b74f6ad5a6633c9c44af3482f15 | a2f1328d0ad5e066ff2ce264b5bae090 |
