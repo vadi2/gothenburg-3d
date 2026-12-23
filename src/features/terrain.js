@@ -24,6 +24,11 @@ export default {
 
     scene.add(buildMesh(ctx, T, head, buf));
     mapWoods(ctx);
+    ctx.materials.near('forest-floor', (x, z) => around(x, z, (a, b) => ctx.terrain.woodAt?.(a, b) > 0.4));
+    ctx.materials.near('rock', (x, z) => around(x, z, (a, b) => { // steep enough for bare rock
+      const h = T.heightAt(a, b);
+      return Math.hypot(T.heightAt(a + 6, b) - h, T.heightAt(a, b + 6) - h) > 6 * 0.25;
+    }));
     ctx.stats.terrainBuildMs = Math.round(performance.now() - t0); // without waiting for the download
     const flat = scene.getObjectByName('ground');
     if (flat) flat.visible = false;
@@ -92,6 +97,12 @@ function makeInWorker(job) {
     worker.onerror = (err) => { worker.terminate(); reject(err); };
     worker.postMessage(job);
   });
+}
+
+/** Is fn(x, z) true for a point of a grid of 25 m, up to 100 m away? */
+function around(x, z, fn) {
+  for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) if (fn(x + i * 25, z + j * 25)) return true;
+  return false;
 }
 
 const WOODS_CELL = 6; // m, a pixel of the map of the woods
@@ -320,7 +331,7 @@ vec3 rock(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, out vec2 tilt) {
   tilt *= min(1.0, 1.1 / max(length(tilt), 0.001)) * (1.0 - 0.7 * smoothstep(0.2, 1.5, pixel));
   vec3 c = mix(vec3(0.25, 0.238, 0.225), vec3(0.2, 0.172, 0.158), smoothstep(-0.1, 0.35, mid.r + near.g * 0.3)); // grey to reddish gneiss
   c *= 1.0 + grit * 0.5 + near.r * 0.35 + mid.g * 0.3;
-  c = mix(c, vec3(0.33, 0.34, 0.29), smoothstep(0.16, 0.3, near.g + grit * 0.25) * (0.55 - 0.3 * photoOn));             // pale lichen
+  c = mix(c, vec3(0.33, 0.34, 0.29), smoothstep(0.16, 0.3, near.g + grit * 0.25) * (0.55 - 0.3 * photoOn * groundReady(G_ROCK))); // pale lichen
   c = mix(c, vec3(0.09, 0.115, 0.05), smoothstep(0.1, 0.4, here.y * 0.7 - near.g * 0.8 - mid.g * 0.5)); // moss where it stays damp
   return c * (1.0 - 0.72 * here.y * (1.0 - 0.7 * smoothstep(0.02, 0.35, pixel)));
 }
@@ -344,10 +355,10 @@ vec3 forestFloor(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
   vec3 shade = vec3(0.083, 0.125, 0.041) * (1.0 + near.r * 1.7);
   float shrub = smoothstep(-0.06, 0.1, mid.g + near.g * 0.5 + wide * 0.35);
   if (shrub >= 1.0) return shade;
-  float moss = smoothstep(-0.02, 0.16, near.g * 0.8 - mid.g * 0.5 + wide * 0.3), pixel = max(length(px), length(py));
+  float moss = smoothstep(-0.02, 0.16, near.g * 0.8 - mid.g * 0.5 + wide * 0.3), pixel = max(length(px), length(py)), laid = photoOn * groundReady(G_WOOD);
   vec3 c = mix(vec3(0.105, 0.084, 0.05), vec3(0.17, 0.137, 0.08), clamp(0.5 + mid.r * 1.2 + near.g * 0.8 + wide, 0.0, 1.0)) * (1.0 + near.r * 0.9);
-  if (pixel < 0.035 && moss < 1.0 && photoOn < 1.0) {
-    float tone, there = (1.0 - smoothstep(0.012, 0.035, pixel)) * 0.85 * (1.0 - photoOn), on;
+  if (pixel < 0.035 && moss < 1.0 && laid < 1.0) {
+    float tone, there = (1.0 - smoothstep(0.012, 0.035, pixel)) * 0.85 * (1.0 - laid), on;
 #ifdef FINE_ROCK
     on = leaf(vec2(p.x * 6.0 - p.y * 8.0, p.x * 8.0 + p.y * 6.0) + 3.3, tone);
     c = mix(c, mix(vec3(0.075, 0.052, 0.03), vec3(0.21, 0.155, 0.085), fract(tone * 7.3)), on * there);
@@ -355,7 +366,7 @@ vec3 forestFloor(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
     on = leaf(p * 13.0, tone);
     c = mix(c, mix(vec3(0.075, 0.052, 0.03), vec3(0.21, 0.155, 0.085), fract(tone * 7.3)), on * there);
   }
-  c *= 1.0 - (0.5 - 0.5 * photoOn) * clamp(near.b * 1.6, 0.0, 1.0); // twigs and roots
+  c *= 1.0 - (0.5 - 0.5 * laid) * clamp(near.b * 1.6, 0.0, 1.0); // twigs and roots
   c = mix(c, vec3(0.1, 0.124, 0.04) * (1.0 + near.r * 1.3), moss * 0.85);
   return mix(c, shade, shrub * 0.92);
 }
@@ -431,7 +442,7 @@ export function groundSurface(ctx, material, wild) {
         if (photoOn > 0.0 && groundPhotoOn > 0.0 && max(dot(px, px), dot(py, py)) < 0.12) { // from 0.35 m per pixel nothing is left of it
           ${wild ? '' : 'if (natural < 0.5) { groundPhoto = G_GRAVEL; if (vColor.b > 0.25 && vColor.r < 0.6) groundPhotoOn = 0.0; } // street-surfaces.js paves the squares'}
           skin = groundPick(groundPhoto, groundPhotoAt, alongStreets(px), alongStreets(py));
-          groundPhotoOn *= photoOn;
+          groundPhotoOn *= photoOn * groundReady(groundPhoto);
           // The rocks here are greyer than the one in the picture, and so are the fallen leaves.
           if (groundPhoto == G_ROCK || groundPhoto == G_WOOD) skin.tint = mix(vec3(dot(skin.tint, vec3(0.3, 0.6, 0.1))), skin.tint, groundPhoto == G_ROCK ? 0.4 : 0.75);
           if (groundPhoto == G_ROCK) groundPhotoOn *= 0.8;
