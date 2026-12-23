@@ -13,7 +13,7 @@ const APART = 1.5;    // m between bollards, with the middle of the street free
 const REACH = 6;      // m; a street that is open to one side has no more bollards than this
 const RADIUS = { bench: 1, seat: 1, dock: 3.4, shelter: 2.2 };
 
-/** { stones, signs } where pedestrian streets meet streets with cars. mapped: bollards that stand there already. */
+/** { stones, signs }, each with gate: true, where pedestrian streets meet streets with cars. mapped: bollards that stand there already. */
 export function* placeGates(ctx, streets, mapped) {
   const stones = [], signs = [], old = new Grid(8);
   for (const b of mapped) old.insert(b, b.x, b.z, b.x, b.z);
@@ -40,11 +40,11 @@ export function* placeGates(ctx, streets, mapped) {
         const [px, pz] = pt(side * d);
         if (!open(px, pz) || !open(...pt(side * (d + 0.4)))) break;
         if (side > 0) right = d;
-        if (![...old.near(px, pz, 1)].some((b) => Math.hypot(b.x - px, b.z - pz) < 1)) stones.push({ x: px, z: pz, rot: 6 * hash01(px), size: 0.96 + 0.08 * hash01(pz) });
+        if (![...old.near(px, pz, 1)].some((b) => Math.hypot(b.x - px, b.z - pz) < 1)) stones.push({ gate: true, x: px, z: pz, rot: 6 * hash01(px), size: 0.96 + 0.08 * hash01(pz) });
       }
       // On the right for those who come in, outside the last bollard.
       const [sx, sz] = pt(right + 0.38, 0.1);
-      if (right > 1 && open(sx, sz)) signs.push({ x: sx, z: sz, rot });
+      if (right > 1 && open(sx, sz)) signs.push({ gate: true, x: sx, z: sz, rot });
     }
   }
   return { stones, signs };

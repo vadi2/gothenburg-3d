@@ -548,7 +548,7 @@ function* createProps(ctx, group, streets, crossings, points) {
       if (first && b > from + 3) break;
       const qx = x - uz * off - ux * b, qz = z + ux * off - uz * b; // right-hand side
       const q = { x: qx, z: qz, rot: facing(-ux, -uz), ux, uz };
-      if (!free(qx, qz) || !room.fits(q, post(0.08))) continue;
+      if (!free(qx, qz) || streets.walkAt(qx, qz) || !room.fits(q, post(0.08))) continue;
       if (!ctx.nearestRoad(qx, qz, 0.6, walked)) return q;
       first ??= q;
     }
