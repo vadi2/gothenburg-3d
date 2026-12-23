@@ -1,0 +1,214 @@
+// The plants of the yards: a clipped hedge in pieces of a metre, a shrub, the loose sprays that stick out of both, and the
+// soil below them. The foliage is a picture baked once from the photographed sprays that the trees use, too.
+import { groundNoise } from '../features/terrain.js';
+import { rng } from '../core/geo.js';
+
+export const TILE = 1.25; // m that the picture of foliage covers
+const SPRAY = 0.5;        // m, one spray: leaves of 2 to 3 cm
+
+/** Points on a rounded box, open below; z from -0.5 to 0.5, x from -0.5 to 0.5, y from 0 to 1. */
+export function hedge(THREE, fine) {
+  const around = fine ? 18 : 10, rings = fine ? 5 : 1, pos = [], nor = [], out = [], index = [];
+  // Slightly narrower at the top, as hedges are cut, with round shoulders.
+  const shape = (t) => {
+    const a = Math.PI * (1.04 - 1.08 * t), c = Math.cos(a), s = Math.sin(a), k = 0.34;
+    const x = Math.sign(c) * Math.abs(c) ** k * 0.5, y = Math.max(s, 0) ** k;
+    return [x * (1 - 0.14 * y), y, Math.sign(c) * Math.abs(c) ** (2 - k), Math.max(s, 0) ** (2 - k)];
+  };
+  for (let j = 0; j <= rings; j++) for (let i = 0; i <= around; i++) {
+    const [x, y, nx, ny] = shape(i / around), l = Math.hypot(nx, ny) || 1;
+    pos.push(x, y, j / rings - 0.5); nor.push(nx / l, ny / l, 0); out.push(nx / l, ny / l, 0);
+    if (i < around && j < rings) { const a = j * (around + 1) + i, b = a + around + 1; index.push(a, b, a + 1, b, b + 1, a + 1); }
+  }
+  const boundary = pos.length / 3;
+  for (const end of [-1, 1]) { // the ends, seen where a row stops
+    const first = pos.length / 3;
+    pos.push(0, 0, end * 0.5); nor.push(0, 0, end); out.push(0, 0, 0);
+    for (let i = 0; i <= around; i++) {
+      const [x, y, nx, ny] = shape(i / around), l = Math.hypot(nx, ny) || 1;
+      pos.push(x, y, end * 0.5); nor.push(0.4 * nx / l, 0.4 * ny / l, end * 0.92); out.push(nx / l, ny / l, 0);
+      if (i < around) index.push(first, ...(end > 0 ? [first + 2 + i, first + 1 + i] : [first + 1 + i, first + 2 + i]));
+    }
+  }
+  return Object.assign(geometry(THREE, pos, nor, index, out), { boundary }); // the first corner of the ends
+}
+
+/** A shrub about 1 m wide and 1 m high, with the lumps of its branches; no underside. */
+export function shrub(THREE, fine) {
+  const around = fine ? 18 : 10, up = fine ? 9 : 5, pos = [], nor = [], index = [];
+  const lumps = Array.from({ length: 9 }, (_, i) => { const y = 0.1 + 0.85 * ((i * 0.618) % 1), a = i * 2.4; return [Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y)]; });
+  for (let j = 0; j <= up; j++) for (let i = 0; i <= around; i++) {
+    const a = (i / around) * 2 * Math.PI, h = -0.25 + (0.5 * Math.PI + 0.25) * (j / up), x = Math.cos(a) * Math.cos(h), y = Math.sin(h), z = Math.sin(a) * Math.cos(h);
+    let r = 0.8;
+    for (const [p, q, s] of lumps) r = Math.max(r, 0.8 + 0.26 * Math.max(0, (x * p + y * q + z * s - 0.8) / 0.2) ** 0.7);
+    pos.push(x * r * 0.52, Math.max(0, 0.3 + y * r * 0.72), z * r * 0.52); nor.push(x, y, z);
+    if (i < around && j < up) { const b = j * (around + 1) + i, c = b + around + 1; index.push(b, c, b + 1, c, c + 1, b + 1); }
+  }
+  const g = geometry(THREE, pos, nor, index), round = g.attributes.normal.array.slice();
+  g.computeVertexNormals();
+  const n = g.attributes.normal;
+  for (let i = 0; i < n.count; i++) { // the seam behind, and softer light
+    const v = [0, 1, 2].map((k) => n.array[3 * i + k] * 0.6 + round[3 * i + k] * 0.4), l = Math.hypot(...v) || 1;
+    n.setXYZ(i, v[0] / l, v[1] / l, v[2] / l);
+  }
+  return g;
+}
+
+/** out: which way the bumps push each corner. */
+function geometry(THREE, pos, nor, index, out = nor) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('aOut', new THREE.Float32BufferAttribute(out, 3));
+  g.setIndex(index);
+  return g;
+}
+
+/** Sprays that stick out of a plant, `many` of them. `size`: of a spray, m; the plant is 1 x 1 x 1 and scaled by about `scale`. */
+export function sprays(THREE, body, many, size, scale) {
+  const rand = rng(11), { position: p, normal: n } = body.attributes, index = body.index.array, V = () => new THREE.Vector3();
+  const pos = [], nor = [], uv = [], a = V(), b = V(), c = V(), at = V(), out = V(), way = V(), side = V();
+  // Triangles by their area, so that the sprays are spread evenly.
+  const share = [];
+  let sum = 0;
+  for (let i = 0; i < index.length; i += 3) {
+    a.fromBufferAttribute(p, index[i]); b.fromBufferAttribute(p, index[i + 1]); c.fromBufferAttribute(p, index[i + 2]);
+    if (body.boundary !== undefined && index[i] >= body.boundary) { share.push(sum); continue; } // not on the ends of a piece of hedge
+    share.push(sum += b.sub(a).cross(c.sub(a)).length());
+  }
+  for (let k = 0; k < many; k++) {
+    const pick = rand() * sum, t = 3 * share.findIndex((s) => s >= pick);
+    let u = rand(), v = rand();
+    if (u + v > 1) { u = 1 - u; v = 1 - v; }
+    at.set(0, 0, 0); out.set(0, 0, 0);
+    [1 - u - v, u, v].forEach((w, q) => { at.addScaledVector(a.fromBufferAttribute(p, index[t + q]), w); out.addScaledVector(a.fromBufferAttribute(n, index[t + q]), w); });
+    if (at.y < 0.16) { k--; continue; } // nothing grows down there
+    out.normalize();
+    // Almost along the surface, the tip a little further out and up.
+    way.set(rand() - 0.5, rand() - 0.2, rand() - 0.5).addScaledVector(out, -way.dot(out)).normalize().addScaledVector(out, 0.35 + 0.35 * rand()).normalize();
+    side.crossVectors(way, out).normalize().addScaledVector(out, 0.5 * (rand() - 0.5)).normalize();
+    const s = (size * (0.7 + 0.6 * rand())) / scale;
+    at.addScaledVector(way, -0.55 * s).addScaledVector(out, 0.02 / scale);
+    for (const [i, j] of [[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 0], [0.5, 1], [-0.5, 1]]) {
+      pos.push(at.x + side.x * i * s + way.x * j * s, at.y + side.y * i * s + way.y * j * s, at.z + side.z * i * s + way.z * j * s);
+      nor.push(out.x, out.y, out.z);
+      uv.push((1.5 + i * 0.98) / 3, 0.01 + 0.98 * j); // the birch: the smallest leaves
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  for (const [name, list, size3] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size3));
+  return g;
+}
+
+/** A square of foliage without gaps that repeats, painted from the sprays: dark twigs below, the outermost leaves on top. */
+export function* paintFoliage(image, px) {
+  const canvas = Object.assign(document.createElement('canvas'), { width: px, height: px }), g = canvas.getContext('2d');
+  const w = image.width / 3, size = (SPRAY / TILE) * px, rand = rng(7), layers = 5, each = 58;
+  g.fillStyle = '#17170f';
+  g.fillRect(0, 0, px, px);
+  for (let l = 0; l < layers; l++) {
+    // What was painted so far lies deeper.
+    g.fillStyle = `rgba(14, 16, 8, ${l ? 0.36 : 0})`;
+    g.fillRect(0, 0, px, px);
+    for (let i = 0; i < each; i++) {
+      const x = rand() * px, y = rand() * px, a = rand() * 6.283, s = size * (0.75 + 0.5 * rand());
+      g.globalAlpha = 1;
+      for (const dx of [-px, 0, px]) for (const dy of [-px, 0, px]) {
+        if (x + dx < -s || x + dx > px + s || y + dy < -s || y + dy > px + s) continue;
+        g.setTransform(Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), x + dx, y + dy);
+        g.drawImage(image, w, 0, w, image.height, -s / 2, -s / 2, s, s);
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      if (i % 10 === 9) yield;
+    }
+  }
+  return canvas;
+}
+
+const PLACE = `
+  vec4 plantAt = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);`;
+const sink = (reach) => `transformed.y *= 1.0 - smoothstep(${(reach * 0.86).toFixed(1)}, ${reach.toFixed(1)}, distance(plantAt.xz, cameraPosition.xz));`;
+/** Shears bend a hedge a little in and out; a shrub is never quite like the next. World metres in, metres outwards. */
+const BUMPS = `float bumps(vec3 p) { return 0.028 * sin(p.x * 2.1 + 1.7 * sin(p.z * 1.3)) + 0.026 * sin(p.z * 2.6 + 1.3 * sin(p.x * 1.7 + p.y)) + 0.014 * sin(p.y * 6.0 + p.x * 4.0 - p.z * 5.0); }`;
+
+/** The body. `foliage`: uniform with the painted square, white until it is there; `there`: 0..1. */
+export function bodyMaterial(ctx, reach, foliage, there) {
+  const { THREE } = ctx, m = new THREE.MeshLambertMaterial();
+  m.name = 'yard-plant';
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { foliage, foliageThere: there, groundNoise: { value: groundNoise(THREE) } });
+    const varyings = 'varying vec3 vSpot; varying float vUp;';
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', `#include <common>\nattribute vec3 aOut;\n${varyings}\n${BUMPS}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+        ${PLACE}
+        vec3 spot = (instanceMatrix * vec4(position, 1.0)).xyz;
+        vUp = position.y;
+        // Along the world, so that the pieces of a hedge meet; turned with it, or slanted sides would stretch the leaves.
+        vec2 ahead = normalize(instanceMatrix[2].xz);
+        vSpot = vec3(dot(spot.xz, vec2(ahead.y, -ahead.x)), spot.y, dot(spot.xz, ahead));
+        transformed += aOut * bumps(spot) * min(1.0, position.y * 4.0) / length(instanceMatrix[1].xyz);
+        ${sink(reach)}
+        #endif`);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\n${varyings}\nuniform sampler2D foliage, groundNoise; uniform float foliageThere;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 dx = dFdx(vSpot) / ${TILE.toFixed(3)}, dy = dFdy(vSpot) / ${TILE.toFixed(3)}, spot = vSpot / ${TILE.toFixed(3)}, side = abs(cross(dx, dy));
+        // From the side that the face looks at; the leaves hide where one view ends and the next begins.
+        vec3 leaves = side.y > max(side.x, side.z) ? textureGrad(foliage, spot.xz, dx.xz, dy.xz).rgb
+          : side.x > side.z ? textureGrad(foliage, spot.zy + 0.37, dx.zy, dy.zy).rgb : textureGrad(foliage, spot.xy + 0.71, dx.xy, dy.xy).rgb;
+        leaves = mix(vec3(0.17), leaves, foliageThere);
+        vec3 wide = texture2D(groundNoise, (vSpot.zy + vSpot.xx) * 0.31).rgb - 0.5;
+        diffuseColor.rgb *= leaves * (1.0 + 0.9 * wide.g) * mix(vec3(1.0), vec3(1.16, 1.05, 0.7), clamp(wide.r * 1.6 + 0.25, 0.0, 1.0));
+        diffuseColor.rgb *= mix(0.42, 1.0, smoothstep(0.0, 0.5, vUp)); // little light gets down between the plants`);
+  };
+  return m;
+}
+
+/** The loose sprays, lit like the body they stick out of. */
+export function sprayMaterial(THREE, reach, map) {
+  const m = new THREE.MeshLambertMaterial({ map, alphaTest: 0.42, side: THREE.DoubleSide });
+  m.name = 'yard-spray';
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', `#include <common>\nvarying float vUp;\n${BUMPS}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+        ${PLACE}
+        vUp = position.y;
+        vec3 spot = (instanceMatrix * vec4(position, 1.0)).xyz;
+        // Far away they lie down on the body, one after the other.
+        float gone = smoothstep(${(reach * 0.6).toFixed(1)}, ${reach.toFixed(1)}, distance(plantAt.xz, cameraPosition.xz) + 6.0 * fract(float(gl_VertexID / 6) * 0.618));
+        transformed += normal * (bumps(spot) - 0.16 * gone) / length(instanceMatrix[1].xyz);
+        #endif`);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vUp;')
+      .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(0.42, 1.0, smoothstep(0.0, 0.5, vUp));');
+  };
+  return m;
+}
+
+/** Bare soil with a ragged edge below the plants: a square of 2 x 2 per plant. */
+export function soilMaterial(THREE, reach) {
+  const m = new THREE.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  m.name = 'yard-soil';
+  m.onBeforeCompile = (s) => {
+    s.uniforms.groundNoise = { value: groundNoise(THREE) };
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vSpot; varying vec3 vOwn;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        ${PLACE}
+        vSpot = (instanceMatrix * vec4(position, 1.0)).xz;
+        // Metres from the middle, and how far the soil reaches: further along a row, so that it does not break.
+        vOwn = vec3(position.xz * vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[2].xyz)), length(instanceMatrix[0].xyz) * (1.0 - smoothstep(${(reach * 0.7).toFixed(1)}, ${reach.toFixed(1)}, distance(plantAt.xz, cameraPosition.xz))));`);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vSpot; varying vec3 vOwn; uniform sampler2D groundNoise;')
+      .replace('#include <color_fragment>', `
+        vec3 fine = texture2D(groundNoise, vSpot * 0.9).rgb - 0.5, soft = texture2D(groundNoise, vSpot * 0.23).rgb - 0.5;
+        if (length(vOwn.xy * vec2(1.0, 0.8)) > vOwn.z * (0.74 + soft.g * 0.5 + fine.g * 0.35)) discard;
+        diffuseColor.rgb *= mix(vec3(0.085, 0.064, 0.044), vec3(0.15, 0.118, 0.08), clamp(0.5 + soft.g + fine.g, 0.0, 1.0)) * (1.0 + fine.r * 1.2);`);
+  };
+  return m;
+}
