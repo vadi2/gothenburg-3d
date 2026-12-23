@@ -1,16 +1,22 @@
 // The Standard / Cinematic switch brings the player back to the same place, time and weather. cinematic.mjs tests the
 // whole city in Cinematic; apart, each has its own time limit. Build first (npm run build).
 // Usage: node tests/quality.mjs [outDir]
+import { readFileSync, readdirSync } from 'node:fs';
 import { drawing } from './lib/frames.mjs';
 import { check, finish, open, page, ready, state } from './lib/quality-page.mjs';
 
 const SWITCH = '#sky-ui label:has-text("Cinematic") input';
 const flip = async () => {
-  await drawing(page, false); // until the page reloads: slow frames would delay the answer to the key and the click
+  await drawing(page, false); // unfinished frames of the old page would hold up the new one
   await page.keyboard.press('t');
   await Promise.all([page.waitForNavigation(), page.click(SWITCH)]);
   await ready();
 };
+
+// The scene's directional light is swapped for one with cascaded shadows, so shader code that asks for it is skipped silently.
+const lost = readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.js') && !f.endsWith('sun-shadow.js')
+  && /directionalLights|NUM_DIR_LIGHTS/.test(readFileSync(`src/${f}`, 'utf8')));
+check('shaders read the sun from SUN_DIRECTION and SUN_COLOR (src/core/sun-shadow.js)', !lost.length, lost.join(', '));
 
 // Only what the switch needs: this part is about being put back, not about the picture.
 await open('?ride&x=0&z=0&only=environment,roads,quality-control');
