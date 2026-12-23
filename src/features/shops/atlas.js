@@ -153,6 +153,17 @@ function drawRoom(wall, mid, kind, rand) {
     c.beginPath(); c.ellipse(x + turn, y - 54 * s, 7.6 * s, 9.6 * s, 0, 0, TAU); c.fill();
     c.fillStyle = hair; c.beginPath(); c.ellipse(x - turn * 0.4, y - 58 * s, 8.8 * s, 7.4 * s, 0, Math.PI * 0.94, Math.PI * 2.06); c.fill();
   };
+  // Shop dummy on a stand, in a dress or in a coat and trousers.
+  const mannequin = (x, k, dress) => {
+    c.fillStyle = '#8d8a84'; c.fillRect(x - 1.5, 186, 3, 20); c.beginPath(); c.ellipse(x, 206, 13, 3, 0, 0, TAU); c.fill();
+    c.fillStyle = '#e2d6c4'; c.beginPath(); c.ellipse(x, 70, 7, 9.5, 0, 0, TAU); c.fill(); c.fillRect(x - 3, 77, 6, 11);
+    c.strokeStyle = dress ? '#e2d6c4' : k; c.lineWidth = 7; c.lineCap = 'round'; line(c, x - 15, 93, x - 21, 116, x - 17, 138); line(c, x + 15, 93, x + 20, 116, x + 23, 137);
+    if (!dress) { c.fillStyle = '#2b3242'; poly(c, x - 13, 136, x + 13, 136, x + 11, 196, x + 2, 196, x, 150, x - 2, 196, x - 11, 196); }
+    c.fillStyle = k; c.beginPath(); c.moveTo(x - 7, 86); c.quadraticCurveTo(x - 18, 87, x - 18, 96); c.quadraticCurveTo(x - 10, 112, x - 11, 122);
+    if (dress) { c.quadraticCurveTo(x - 17, 150, x - 24, 182); c.quadraticCurveTo(x, 190, x + 24, 182); c.quadraticCurveTo(x + 17, 150, x + 11, 122); } else { c.lineTo(x - 15, 148); c.lineTo(x + 15, 148); c.lineTo(x + 11, 122); }
+    c.quadraticCurveTo(x + 10, 112, x + 18, 96); c.quadraticCurveTo(x + 18, 87, x + 7, 86); c.quadraticCurveTo(x, 94, x - 7, 86); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = 1.5; if (dress) { line(c, x - 11, 122, x + 11, 122); line(c, x - 5, 126, x - 9, 184); line(c, x + 6, 126, x + 10, 184); } else { line(c, x, 92, x, 148); for (const y of [104, 118, 132]) { c.fillStyle = '#f4ead2'; circle(c, x + 4, y, 1.6); } }
+  };
   const BRIGHT = ['#c8402f', '#e0a52b', '#3d7c4a', '#2f5f95', '#e8e0cf', '#8a3f6a', '#e27a3a'];
   const draw = {
     bread() { const loaf = (x, y) => { const w = R(20, 34); c.fillStyle = pick(['#c98a3f', '#a9682c', '#dba95e', '#8a5226']); c.beginPath(); c.ellipse(x + w / 2, y - 8, w / 2, R(8, 13), 0, 0, TAU); c.fill(); return w + 3; }; shelves([88, 128, 168], loaf); c = mid; shelves([174, SILL], loaf); },
@@ -203,10 +214,10 @@ function drawRoom(wall, mid, kind, rand) {
     shoes() { // shelves of shoes and bags beside one mannequin
       for (const y of [92, 134, 176]) { for (let x = 24; x < 190; x += 33) { c.fillStyle = pick(BRIGHT.concat('#2b2b2b', '#6b4a2e')); if (rand() < 0.3) { c.fillRect(x, y - 20, 22, 20); c.strokeStyle = c.fillStyle; c.lineWidth = 3; c.beginPath(); c.arc(x + 11, y - 20, 7, Math.PI, 0); c.stroke(); } else { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 14); c.lineTo(x + 9, y - 12); c.quadraticCurveTo(x + 14, y - 5, x + 25, y - 5); c.lineTo(x + 25, y); c.fill(); } } c.fillStyle = '#8b6138'; c.fillRect(14, y, 180, 4); }
       c = mid;
-      const x = 336, k = pick(BRIGHT); c.fillStyle = '#d9cbb8'; circle(c, x, 72, 11); c.fillStyle = k; poly(c, x - 22, 88, x + 22, 88, x + 17, 142, x - 17, 142); c.fillStyle = '#2a3346'; c.fillRect(x - 17, 142, 15, 60); c.fillRect(x + 2, 142, 15, 60);
+      mannequin(336, pick(BRIGHT), false);
       c.fillStyle = '#33343a'; c.fillRect(210, 88, 94, 4); for (let i = 0; i < 9; i++) { c.fillStyle = pick(BRIGHT); c.fillRect(214 + i * 10, 92, 8, R(56, 84)); } },
     bottles() { shelves([92, 142], (x, y) => { const h = R(24, 38); c.fillStyle = pick(['#3f7a4e', '#a5662a', '#d9c98a', '#7a2e2a', '#5f8fa3']); c.fillRect(x, y - h, 9, h); c.fillRect(x + 3, y - h - 8, 3, 8); return 14; }); c = mid; for (const x of [70, 160, 290]) person(x, SILL + 8, 1.1, '#17120f'); c.fillStyle = '#2b1a10'; c.fillRect(10, 188, 370, 20); },
-    clothes() { for (const r of [30, 230]) { c.fillStyle = '#4a3a2c'; c.fillRect(r, 92, 130, 4); for (let i = 0; i < 15; i++) { c.fillStyle = pick(BRIGHT); c.fillRect(r + 3 + i * 8, 96, 7, R(56, 78)); } } c = mid; for (const x of [55, 135, 250, 330]) { const k = pick(BRIGHT); c.fillStyle = '#d9cbb8'; circle(c, x, 72, 11); c.fillStyle = k; poly(c, x - 24, 90, x + 24, 90, x + 17, 140, x + 28, 186, x - 28, 186, x - 17, 140); c.fillStyle = '#2b2b2b'; c.fillRect(x - 2, 186, 4, 22); } c.fillStyle = '#4a3a2c'; c.fillRect(176, 96, 42, 3); for (let i = 0; i < 6; i++) { c.fillStyle = pick(BRIGHT); c.fillRect(177 + i * 7, 99, 6, 46); } },
+    clothes() { for (const r of [30, 230]) { c.fillStyle = '#4a3a2c'; c.fillRect(r, 92, 130, 4); for (let i = 0; i < 15; i++) { c.fillStyle = pick(BRIGHT); c.fillRect(r + 3 + i * 8, 96, 7, R(56, 78)); } } c = mid; for (const x of [55, 135, 250, 330]) mannequin(x, pick(BRIGHT), rand() < 0.5); },
     salon() { for (const x of [65, 185, 305]) { c = wall; c.fillStyle = '#f7f3ea'; c.beginPath(); c.ellipse(x, 92, 30, 40, 0, 0, TAU); c.fill(); c.fillStyle = '#b9cdd2'; c.beginPath(); c.ellipse(x, 92, 25, 35, 0, 0, TAU); c.fill(); c = mid; c.fillStyle = '#7b2b33'; c.fillRect(x - 22, 138, 44, 46); c.fillStyle = '#ccc'; c.fillRect(x - 3, 184, 6, 24); } person(185, 178, 0.8, '#33333b'); },
     grocery() { const item = (x, y) => { const w = R(10, 22); c.fillStyle = pick(BRIGHT); if (y > 160) { circle(c, x + 8, y - 8, 9); return 17; } c.fillRect(x, y - R(18, 30), w, 30); return w + 2; }; shelves([84, 122, 160], item); c = mid; shelves([176, SILL], item); },
     flowers() { for (const l of [wall, mid]) { c = l; for (let i = 0; i < 60; i++) { const x = R(18, 372), y = R(90, 185); c.strokeStyle = '#3c6b34'; c.lineWidth = 3; line(c, x, y, x + R(-6, 6), SILL); } for (let i = 0; i < 110; i++) { c.fillStyle = pick(['#d8436a', '#f0b429', '#fff2f2', '#a24fa8', '#e8703a', '#5a8f45', '#5a8f45']); circle(c, R(18, 372), R(l === mid ? 118 : 84, 180), R(5, 11)); } } },
