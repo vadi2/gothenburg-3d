@@ -4,24 +4,28 @@
 //   glass     see-through panes, only for the trams near the camera
 //   interior  floor, lining, ceiling lights, seats, poles, the driver's desk and the round wheels, near trams only
 // The passengers are the bodies of people-body.js; boardPassengers() decides who is where.
-// Local +z is forward, y = 0 is the rail. Generic, no operator marks.
+// Two types on the same plan: a modern one, and an older one with an upright rounded front, a number box on the roof, small
+// windows with round corners, a grey roof and paler paint. Local +z is forward, y = 0 is the rail. Generic, no operator marks.
 import { HAIR, TOP, LEGS_IN, F_PACK, F_HAT } from './people-body.js';
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng } from '../core/geo.js';
 
-const WHITE = '#e6dfcd', BLUE = '#4aa0de', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
+const NEW_PAINT = { WHITE: '#e6dfcd', BLUE: '#4aa0de', ROOF: '#e6dfcd' }, OLD_PAINT = { WHITE: '#ddd8c6', BLUE: '#66abd8', ROOF: '#858b8b' };
+const GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
 const INSIDE = '#d8cfb4', WINDSCREEN = '#1b242d', LAMP = '#fffbe6', TAIL = '#d42a20', YELLOW = '#e3b32c', AMBER = '#c8691a';
-const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#38577d', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', FOLD = '#6a6d6c', FOLD2 = '#4a4d4d', BUTTON = '#a3211b', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#4a4643', WEB = '#332c29', SPRING = '#4c5054';
+const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#38577d', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', FOLD = '#6a6d6c', FOLD2 = '#4a4d4d', BUTTON = '#a3211b', CAB_GLASS = '#1c252e', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#4a4643', WEB = '#332c29', SPRING = '#4c5054';
 const FLOOR_Y = 0.75, CEILING_Y = 2.72, SILL_Y = 1.5, HEAD_Y = 2.455;
 const CAB_DOORS = [-2.6, 1.4], MID_DOORS = [-2.4, 2.4];
 const CAB_Z = 3.5; // the driver's cab begins here
 const NOSE_CURVE = 0.3, ROUND = 8; // how far the corners of the nose lie back (m), and the strips that make the curve
 const NOSE_LEAN = -0.2, LAMP_Y = 1.16, LAMP_Z = 4.984; // the lamps tip up with the front they sit in
+const EDGE_Y = 1.42; // where the blue ends on the older type
+export const OLD_SIGN = { y: 3.215, z: 4.52, lean: -0.12 }, OLD_LAMPS = { x: 0.84, y: 0.93, z: 4.8 }; // for the signs and halos in trams.js
 const SEAT_UP = 0.44, SEAT_X = [0.99, 0.52], ROW = 0.82;
 
-/** All geometry, as { body, detail, glass, interior: [front, middle, rear], spots: [[{x, z, yaw, stand}]], floor }. */
-export function tramModel(THREE) {
-  const { paint, box, slab } = tools(THREE);
+/** All geometry of one type (the inside comes with the modern one and fits both), as { body, detail, glass, interior: [front, middle, rear], spots: [[{x, z, yaw, stand}]], floor }. */
+export function tramModel(THREE, old = false) {
+  const { paint, box, slab } = tools(THREE), { WHITE, BLUE, ROOF } = old ? OLD_PAINT : NEW_PAINT;
   /** Marks parts too small to see from afar: they go into the `detail` meshes. */
   const fine = (parts) => { for (const g of parts) g.userData.fine = true; return parts; };
   /** Moves the vertices across the tram: x becomes f(x, y, z). */
@@ -39,7 +43,7 @@ export function tramModel(THREE) {
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i);
       p.setX(i, x * (1 - 0.13 * Math.max(0, z - CAB_Z) / 1.4));
-      p.setZ(i, z - NOSE_CURVE * (x / 1.3) ** 2 * Math.max(0, Math.min(1, (z - 3.9) / 0.9)));
+      p.setZ(i, z - (old ? 0.36 * Math.abs(x / 1.3) ** 3 : NOSE_CURVE * (x / 1.3) ** 2) * Math.max(0, Math.min(1, (z - 3.9) / 0.9)));
     }
     if (p.count > 36) return toCreasedNormals(g, 0.45); // round parts; boxes stay flat
     g.computeVertexNormals();
@@ -82,7 +86,57 @@ export function tramModel(THREE) {
     for (const z of doors) for (const o of [-1, 1]) out.push(box(0.02, 1.95, 0.56, doorSide * 1.36, 1.62, z + o * 0.375, GLASS, o * 0.66));
     return out;
   };
+  /** Older type: a sheet round each window, with a hole that has round corners, and the rubber the pane sits in. */
+  const holed = (l, h, cut, r, color, t, x, z) => {
+    const w = l / 2 - cut, v = h / 2 - 0.075, path = (P, a, b, c) => {
+      const s = new P();
+      s.moveTo(-a + c, -b); s.lineTo(a - c, -b); s.quadraticCurveTo(a, -b, a, -b + c); s.lineTo(a, b - c); s.quadraticCurveTo(a, b, a - c, b);
+      s.lineTo(-a + c, b); s.quadraticCurveTo(-a, b, -a, b - c); s.lineTo(-a, -b + c); s.quadraticCurveTo(-a, -b, -a + c, -b);
+      return s;
+    };
+    const s = color === RUBBER ? path(THREE.Shape, w + 0.012, v + 0.012, r) : new THREE.Shape([[-l / 2, -h / 2], [l / 2, -h / 2], [l / 2, h / 2], [-l / 2, h / 2]].map((q) => new THREE.Vector2(...q)));
+    s.holes.push(color === RUBBER ? path(THREE.Path, w - 0.022, v - 0.022, r - 0.02) : path(THREE.Path, w, v, r));
+    return paint(new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 3 }).translate(0, 0, -t / 2).rotateY(-Math.PI / 2).translate(x, (SILL_Y + HEAD_Y) / 2, z), color);
+  };
+  const windows = (z0, z1, doors, doorSide) => {
+    const out = [], row = (side, from, to, n, step) => {
+      for (let i = 0; i < n; i++) {
+        const a = from + i * step, b = i === n - 1 ? to : a + step, c = (a + b) / 2;
+        out.push(holed(b - a, HEAD_Y - SILL_Y, 0.075, 0.12, WHITE, 0.06, side * 1.293, c));
+        out.push(...fine([holed(b - a, HEAD_Y - SILL_Y, 0.075, 0.12, RUBBER, 0.07, side * 1.296, c), box(0.03, 0.028, b - a - 0.17, side * 1.296, 2.19, c, RUBBER)])); // the upper part slides open
+      }
+    };
+    row(-doorSide, z0, z1, Math.floor((z1 - z0) / 1.6), 1.6);
+    let from = z0;
+    for (const d of [...doors, Infinity]) {
+      const to = Math.min(z1, d - 0.79), n = Math.max(1, Math.round((to - from) / 1.4));
+      if (to - from > 0.3) row(doorSide, from, to, n, (to - from) / n);
+      from = d + 0.79;
+    }
+    for (const d of doors) for (const o of [-1, 1]) out.push(box(0.1, HEAD_Y - SILL_Y, 0.07, doorSide * 1.27, (SILL_Y + HEAD_Y) / 2, d + o * 0.775, WHITE));
+    return out;
+  };
+  /** Older type: folding doors in the colours of the side, tall narrow panes in rubber. */
+  const oldLeaf = (x, c, s) => [
+    ...[-0.315, 0.315].flatMap((o) => [box(0.035, EDGE_Y - 0.425, 0.12, x, (EDGE_Y + 0.425) / 2, c + o, BLUE, s), box(0.035, 2.775 - EDGE_Y, 0.12, x, (2.775 + EDGE_Y) / 2, c + o, WHITE, s)]),
+    box(0.04, 0.42, 0.55, x, 0.635, c, BLUE, s), box(0.035, 0.2, 0.55, x, 2.68, c, WHITE, s), box(0.045, 1.8, 0.035, x, 1.7, c, RUBBER, s),
+  ];
+  /** Older type: what years in service leave on the lower side. An advert (invented, only fields of colour) in a frame, and a sheet that was painted again. */
+  const service = (z, side, colors) => fine([
+    box(0.012, 0.5, 1.36, side * 1.326, 1.09, z, STEEL), box(0.012, 0.46, 1.32, side * 1.33, 1.09, z, colors[0]),
+    box(0.012, 0.46, 0.4, side * 1.332, 1.09, z - 0.46, colors[1]), box(0.012, 0.07, 0.62, side * 1.332, 1.17, z + 0.22, colors[2]), box(0.012, 0.04, 0.44, side * 1.332, 1.04, z + 0.13, colors[2]),
+    box(0.012, 0.66, 1.58, side * 1.3235, 1.075, z + 1.6 * side, '#72b2da'),
+  ]);
   const shell = (z0, z1, doors, doorSide) => {
+    if (old) return [
+      ...walls(z0, z1, FLOOR_Y - 0.02, EDGE_Y, doors, doorSide, BLUE, 1.293), ...walls(z0, z1, EDGE_Y, SILL_Y, doors, doorSide, WHITE, 1.293),
+      ...walls(z0, z1, HEAD_Y, CEILING_Y + 0.02, doors, doorSide, WHITE, 1.287), ...windows(z0, z1, doors, doorSide),
+      ...doors.flatMap((z) => [
+        box(0.05, CEILING_Y - FLOOR_Y, 1.5, doorSide * 1.2, (CEILING_Y + FLOOR_Y) / 2, z, INSIDE),
+        box(0.05, 0.3, 1.5, doorSide * 1.31, 0.6, z, GREY), box(0.07, 0.03, 1.5, doorSide * 1.31, FLOOR_Y, z, YELLOW),
+        ...[-1, 1].flatMap((o) => oldLeaf(doorSide * 1.362, z + o * 0.375, o * 0.66)),
+      ]),
+    ];
     const out = [
       ...walls(z0, z1, FLOOR_Y - 0.02, SILL_Y, doors, doorSide, BLUE, 1.293),
       ...walls(z0, z1, HEAD_Y, CEILING_Y + 0.02, doors, doorSide, WHITE, 1.273), ...posts(z0, z1, doors, doorSide),
@@ -121,13 +175,13 @@ export function tramModel(THREE) {
   /** Round parts of the lamps, facing forwards: a flat disc, and a lens that bulges. */
   const disc = (radius, depth, x, y, z, color) => paint(new THREE.CylinderGeometry(radius, radius, depth, 14).rotateX(Math.PI / 2).translate(x, y, z), color);
   const lens = (radius, x, y, z, color) => paint(new THREE.SphereGeometry(radius, 14, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.3, 1).rotateX(Math.PI / 2).translate(x, y, z), color);
-  const screen = (color) => slab([[4.72, 1.45], [4.81, 1.45], [4.2, 2.92], [4.08, 2.92]], 2.3, color, ROUND);
+  const screen = (color) => old ? slab([[4.79, 1.52], [4.82, 1.52], [4.632, 2.46], [4.602, 2.46]], 2.2, color, 12) : slab([[4.72, 1.45], [4.81, 1.45], [4.2, 2.92], [4.08, 2.92]], 2.3, color, ROUND);
 
   /** Roof with sloping shoulders over the side profile's z range; `front` leans back as well. */
   const roof = (z0, z1, front = 0) => [
     slab([[z0, CEILING_Y], [z1 + front * 0.12, CEILING_Y], [z1, 3.0], [z0, 3.0]], 2.6, WHITE, front * ROUND),
-    shape(slab([[z0, 3.0], [z1, 3.0], [z1 - front * 0.18, 3.14], [z0, 3.14]], 2.6, WHITE, front * ROUND), (x, y) => (y > 3.05 ? x * 0.945 : x)),
-    shape(slab([[z0, 3.14], [z1 - front * 0.18, 3.14], [z1 - front * 0.5, 3.25], [z0, 3.25]], 2.457, WHITE, front * ROUND), (x, y) => (y > 3.2 ? x * 0.82 : x)),
+    shape(slab([[z0, 3.0], [z1, 3.0], [z1 - front * 0.18, 3.14], [z0, 3.14]], 2.6, ROOF, front * ROUND), (x, y) => (y > 3.05 ? x * 0.945 : x)),
+    shape(slab([[z0, 3.14], [z1 - front * 0.18, 3.14], [z1 - front * 0.5, 3.25], [z0, 3.25]], 2.457, ROOF, front * ROUND), (x, y) => (y > 3.2 ? x * 0.82 : x)),
   ];
   /** Cooling equipment on the roof: a bevelled cover with joints, louvres along its sides and fans on top. */
   const equipment = (len, z, h) => {
@@ -142,11 +196,16 @@ export function tramModel(THREE) {
     }
     return out;
   };
+  /** Older type: low boxes with the resistors, open along the sides. */
+  const resistors = (len, z) => [
+    box(1.3, 0.05, len, 0, 3.5, z, GREY), box(1.2, 0.24, len - 0.1, 0, 3.36, z, DARK),
+    ...fine(Array.from({ length: Math.round(len / 0.4) + 1 }, (_, i) => box(1.27, 0.26, 0.04, 0, 3.36, z - len / 2 + 0.02 + i * (len - 0.04) / Math.round(len / 0.4), GREY))),
+  ];
   const cab = (doorSide, lamp) => [
     slab([...sill(-4.8, CAB_Z, 0.3, -0.6), [CAB_Z, FLOOR_Y], [-4.8, FLOOR_Y]], 2.64, BLUE), ...roof(-4.8, CAB_Z),
     ...shell(-4.7, 3.5, CAB_DOORS, doorSide), ...panes(-4.7, 3.5, CAB_DOORS, doorSide), ...bogie(-0.6),
-    ...equipment(4, -1.2, 0.36),
-    ...bellows(-5), ...corner(-4.745), ...nose(lamp),
+    ...(old ? [...resistors(1.9, -2.6), ...service(-0.6, -doorSide, lamp === LAMP ? ADVERTS[0] : ADVERTS[1])] : equipment(4, -1.2, 0.36)),
+    ...bellows(-5), ...corner(-4.745), ...(old ? oldNose : nose)(lamp),
   ];
   const nose = (lamp) => [
     slab([[CAB_Z, 0.3], [4.8, 0.3], [4.9, FLOOR_Y], [CAB_Z, FLOOR_Y]], 2.64, BLUE, ROUND), ...roof(CAB_Z, 4.1, 1),
@@ -181,23 +240,72 @@ export function tramModel(THREE) {
       paint(new THREE.BoxGeometry(0.02, 0.85, 0.02).rotateZ(0.5).rotateX(-0.39).translate(0.1, 1.86, 4.68), RUBBER), box(0.06, 0.06, 0.06, 0.32, 1.48, 4.82, RUBBER),
     ]) : []),
   ].map(taper);
+  /** Older type: an upright front with well rounded corners, two windscreens side by side and round lamps set low. */
+  const oldNose = (lamp) => {
+    const FRONT = [[4.74, 0.3], [4.8, 0.45], [4.83, 0.7], [4.84, 1.0], [4.835, EDGE_Y], [4.82, 1.52]], at = (y) => { // z of the front at height y
+      const i = Math.max(1, FRONT.findIndex((q) => q[1] >= y)), [a, b] = [FRONT[i - 1], FRONT[i]];
+      return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]);
+    };
+    const N = 12, band = (y0, y1, w, color, out) => slab([[4.5, y0], [at(y0) + out, y0], [at(y1) + out, y1], [4.5, y1]], w, color, N);
+    const pane = (y) => 4.82 - 0.2 * (y - 1.52), strip = (y0, y1, w, color, out, back = 0.05) => slab([[pane(y0) - back, y0], [pane(y0) + out, y0], [pane(y1) + out, y1], [pane(y1) - back, y1]], w, color, w > 0.5 ? N / 2 : 1);
+    const front = lamp === LAMP;
+    return [
+      slab([[CAB_Z, 0.3], ...FRONT.slice(0, 3), [4.832, FLOOR_Y], [CAB_Z, FLOOR_Y]], 2.64, BLUE, N), slab([[4.4, FLOOR_Y], [4.832, FLOOR_Y], ...FRONT.slice(3, 5), [4.4, EDGE_Y]], 2.64, BLUE, N),
+      slab([[4.4, EDGE_Y], ...FRONT.slice(4), [4.4, 1.52]], 2.64, WHITE, N), ...roof(CAB_Z, 4.5, 1),
+      strip(2.46, 2.74, 2.632, WHITE, 0.006, 0.3), // above the windscreens
+      ...[-1, 1].flatMap((s) => [
+        slab([[3.5, FLOOR_Y], [4.5, FLOOR_Y], [4.5, EDGE_Y], [3.5, EDGE_Y]], 0.15, BLUE).translate(s * 1.245, 0, 0),
+        slab([[3.5, EDGE_Y], [4.82, EDGE_Y], [4.82, 1.52], [4.57, 2.76], [3.5, 2.76]], 0.15, WHITE).translate(s * 1.24, 0, 0),
+        slab([[3.24, 1.3], [4.7, 1.3], [4.68, 1.52], [4.5, 2.74], [3.24, 2.74]], 0.02, DARK).translate(s * 1.135, 0, 0),
+        slab([[3.72, 1.58], [4.4, 1.58], [4.46, 1.64], [4.34, 2.32], [4.27, 2.38], [3.72, 2.38], [3.66, 2.32], [3.66, 1.64]], 0.15, CAB_GLASS).translate(s * 1.247, 0, 0), // side window of the cab
+        strip(1.5, 2.48, 0.256, WHITE, 0.006).translate(s * 1.188, 0, 0), // corner posts
+        // Rubber round each windscreen, a wiper on each, and a lamp in a blue cup.
+        ...[0.075, 1.04].map((x) => strip(1.52, 2.46, 0.04, RUBBER, 0.012).translate(s * x, 0, 0)),
+        ...[1.52, 2.42].map((y) => strip(y, y + 0.04, 0.98, RUBBER, 0.012).translate(s * 0.558, 0, 0)),
+        disc(0.15, 0.1, s * OLD_LAMPS.x, OLD_LAMPS.y, at(OLD_LAMPS.y), BLUE), ...fine([disc(0.118, 0.106, s * OLD_LAMPS.x, OLD_LAMPS.y, at(OLD_LAMPS.y), STEEL)]),
+        lens(0.1, s * OLD_LAMPS.x, OLD_LAMPS.y, at(OLD_LAMPS.y) + 0.05, lamp),
+        ...(front ? fine([paint(new THREE.BoxGeometry(0.018, 0.6, 0.02).rotateZ(-0.5 * s).rotateX(-0.2).translate(s * 0.42, 1.8, 4.8), RUBBER)]) : [box(0.09, 0.26, 0.04, s * 1.06, 1.24, at(1.24), TAIL)]),
+        ...fine([disc(0.05, 0.05, s * 0.6, OLD_LAMPS.y, at(OLD_LAMPS.y), STEEL), lens(0.042, s * 0.6, OLD_LAMPS.y, at(OLD_LAMPS.y) + 0.025, AMBER), box(0.03, 0.05, 0.12, s * 1.322, 1.16, 3.72, AMBER)]),
+      ]),
+      strip(1.5, 2.48, 0.11, WHITE, 0.014), // post between the windscreens
+      screen(WINDSCREEN),
+      ...(front ? [disc(0.13, 0.05, 0, 1.17, at(1.17), STEEL), lens(0.105, 0, 1.17, at(1.17) + 0.025, LAMP)] : []),
+      ...fine([[0.52, 0.55], [0.6, 0.63], [0.68, 0.71]].map(([a, b]) => band(a, b, 2.65, BLUE, 0.02))), // three ribs at the height of a bumper
+      ...fine([band(EDGE_Y - 0.008, EDGE_Y + 0.008, 2.645, RUBBER, 0.004)]),
+      box(0.36, 0.2, 0.2, 0, 0.42, 4.76, DARK), box(0.3, 0.16, 0.06, 0, 0.42, 4.88, YELLOW), // cover of the coupler
+      // The number box grows out of the roof, with a lamp on top.
+      slab([[3.6, 3.1], [4.46, 2.96], [4.49, 3.06], [4.455, 3.36], [4.4, 3.42], [4.2, 3.44], [3.6, 3.24]], 1.0, WHITE, 4),
+      slab([[4.3, 3.08], [4.5, 3.08], [4.468, 3.35], [4.3, 3.35]], 0.74, PANEL),
+      ...fine([paint(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 10).translate(0, 3.46, 4.24), AMBER)]),
+    ].map(taper);
+  };
   const bellows = (z) => Array.from({ length: 11 }, (_, i) => box(i % 2 ? 2.34 : 2.46, i % 2 ? 2.68 : i % 10 ? 2.8 : 2.58, 0.05, 0, 1.76, z - 0.25 + i * 0.05, i % 2 ? FOLD2 : FOLD));
   /** Closes the body side between the last window and the joint at z. */
   const corner = (z) => [-1, 1].flatMap((s) => [
-    box(0.09, SILL_Y - 0.73, 0.11, s * 1.278, (SILL_Y + 0.73) / 2, z, BLUE), box(0.09, HEAD_Y - SILL_Y, 0.11, s * 1.255, (HEAD_Y + SILL_Y) / 2, z, PANEL), box(0.09, 2.76 - HEAD_Y, 0.11, s * 1.255, (2.76 + HEAD_Y) / 2, z, WHITE),
+    box(0.09, SILL_Y - 0.73, 0.11, s * 1.278, (SILL_Y + 0.73) / 2, z, BLUE), box(0.09, HEAD_Y - SILL_Y, 0.11, s * 1.255, (HEAD_Y + SILL_Y) / 2, z, old ? WHITE : PANEL), box(0.09, 2.76 - HEAD_Y, 0.11, s * 1.255, (2.76 + HEAD_Y) / 2, z, WHITE),
   ]);
+  /** Folding arm of thin tubes with two contact strips, their ends bent down. It touches the contact wire at 5.5 m (catenary.js). */
+  const pantographBase = () => [box(1.1, 0.08, 1.4, 0, 3.31, 1.4, DARK), ...[-0.4, 0.4].flatMap((x) => [0.9, 1.9].map((z) => box(0.1, 0.14, 0.1, x, 3.4, z, INSULATOR)))];
+  const strips = () => [1.3, 1.6].flatMap((z) => [box(1.1, 0.05, 0.05, 0, 5.225, z, DARK), ...[-1, 1].map((d) => tube([d * 0.54, 5.225, z], [d * 0.8, 5.06, z], 0.018))]);
+  const pantograph = () => [
+    ...pantographBase(),
+    tube([0, 3.4, 1.95], [0, 4.3, 0.55], 0.045), tube([0.12, 3.5, 1.7], [0.05, 4.2, 0.6], 0.018),
+    tube([-0.05, 4.3, 0.55], [-0.3, 5.12, 1.45], 0.025), tube([0.05, 4.3, 0.55], [0.3, 5.12, 1.45], 0.025), tube([-0.14, 4.3, 0.55], [0.14, 4.3, 0.55], 0.05),
+    ...strips(), ...[-0.3, 0.3].map((x) => tube([x, 5.14, 1.28], [x, 5.14, 1.62], 0.022)),
+  ];
+  /** Older type: a diamond of four arms. */
+  const diamond = () => [
+    ...pantographBase(), ...strips(), tube([-0.35, 5.16, 1.45], [0.35, 5.16, 1.45], 0.022),
+    ...[-1, 1].flatMap((d) => [
+      ...[-1, 1].flatMap((x) => [tube([x * 0.42, 3.42, 1.4 + d * 0.3], [x * 0.5, 4.3, 1.42 + d * 1.05], 0.026), tube([x * 0.5, 4.3, 1.42 + d * 1.05], [x * 0.3, 5.16, 1.45], 0.02)]),
+      tube([-0.52, 4.3, 1.42 + d * 1.05], [0.52, 4.3, 1.42 + d * 1.05], 0.022), tube([-0.42, 3.45, 1.4 + d * 0.32], [0.5, 4.28, 1.42 + d * 1.03], 0.012),
+    ]),
+  ];
   const middle = [
     slab([...sill(-4.8, 4.8, 0.3, 0), [4.8, FLOOR_Y], [-4.8, FLOOR_Y]], 2.64, BLUE),
     ...roof(-4.8, 4.8),
     ...shell(-4.7, 4.7, MID_DOORS, -1), ...panes(-4.7, 4.7, MID_DOORS, -1), ...bogie(0), ...corner(-4.745), ...corner(4.745),
-    ...equipment(2.6, -2.6, 0.3),
-    // Pantograph: a folding arm of thin tubes with two contact strips, their ends bent down.
-    box(1.1, 0.08, 1.4, 0, 3.31, 1.4, DARK), ...[-0.4, 0.4].flatMap((x) => [0.9, 1.9].map((z) => box(0.1, 0.14, 0.1, x, 3.4, z, INSULATOR))),
-    tube([0, 3.4, 1.95], [0, 4.3, 0.55], 0.045), tube([0.12, 3.5, 1.7], [0.05, 4.2, 0.6], 0.018),
-    tube([-0.05, 4.3, 0.55], [-0.3, 5.12, 1.45], 0.025), tube([0.05, 4.3, 0.55], [0.3, 5.12, 1.45], 0.025), tube([-0.14, 4.3, 0.55], [0.14, 4.3, 0.55], 0.05),
-    ...[1.3, 1.6].flatMap((z) => [box(1.1, 0.05, 0.05, 0, 5.225, z, DARK), // touches the contact wire at 5.5 m (catenary.js)
-      ...[-1, 1].map((d) => tube([d * 0.54, 5.225, z], [d * 0.8, 5.06, z], 0.018))]),
-    ...[-0.3, 0.3].map((x) => tube([x, 5.14, 1.28], [x, 5.14, 1.62], 0.022)),
+    ...(old ? [...resistors(2.6, -2.9), ...service(-0.8, 1, ADVERTS[2]), ...diamond()] : [...equipment(2.6, -2.6, 0.3), ...pantograph()]),
   ];
 
   // ---- Inside
@@ -258,18 +366,24 @@ export function tramModel(THREE) {
   };
   const front = cab(-1, LAMP), rear = cab(1, TAIL), small = (g) => g.userData.fine === true, coarse = (g) => !small(g);
   const back = (spots) => spots.map((s) => ({ ...s, x: -s.x, z: -s.z, yaw: s.yaw + Math.PI }));
-  return {
+  const parts = {
     body: [mergeGeometries(front.filter(coarse)), mergeGeometries(middle.filter(coarse)), turn(rear.filter(coarse))],
     detail: [mergeGeometries(front.filter(small)), mergeGeometries(middle.filter(small)), turn(rear.filter(small))],
     glass: [
       mergeGeometries([...panes(-4.7, 3.5, CAB_DOORS, -1), taper(screen(WINDSCREEN))]), mergeGeometries(panes(-4.7, 4.7, MID_DOORS, -1)),
       turn([...panes(-4.7, 3.5, CAB_DOORS, 1), taper(screen(WINDSCREEN))]),
     ],
+  };
+  return old ? parts : {
+    ...parts,
     interior: [mergeGeometries([...cabInside(-1, true), ...wheels(-0.6)]), mergeGeometries([...inside(-4.7, 4.7, MID_DOORS, -1, midSpots), ...wheels(0)]), turn([...cabInside(1, false), ...wheels(-0.6)])],
     spots: [[driver, ...cabSpots(-1)], midSpots, back(cabSpots(1))],
     floor: FLOOR_Y,
   };
 }
+
+// Paper, picture and lettering of the adverts on the older trams: no real firm, no words.
+const ADVERTS = [['#d9572e', '#f1e3c4', '#fbf4e6'], ['#e9e2cf', '#3b6b4c', '#2c2f33'], ['#e2b63c', '#7c2f3c', '#2b2a2c']];
 
 /**
  * Vertex attributes besides colour: `slide` = which way a door leaf moves, `far` = 1 for parts that only distant trams show,
@@ -283,7 +397,7 @@ function tools(THREE) {
     const fill = (name, v) => g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(n).fill(v), 1));
     g.setAttribute('color', new THREE.BufferAttribute(a, 3));
     fill('slide', slide);
-    fill('glow', color === GLASS ? 0.6 : color === INSIDE ? 1 : color === WINDSCREEN ? 0.01 : color === LAMP || color === TAIL || color === LIGHT ? 2 : 0);
+    fill('glow', color === GLASS ? 0.6 : color === INSIDE ? 1 : color === WINDSCREEN || color === CAB_GLASS ? 0.01 : color === LAMP || color === TAIL || color === LIGHT ? 2 : 0);
     fill('far', color === GLASS || color === WINDSCREEN || color === INSIDE ? 1 : 0);
     g.deleteAttribute('uv');
     return g;
