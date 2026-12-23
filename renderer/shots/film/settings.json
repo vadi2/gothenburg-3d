@@ -3,6 +3,18 @@
  "spp": "4",
  "shots": [
   {
+   "name": "0-mist",
+   "scene": "harbour",
+   "piece": "--to 107",
+   "part": "-a"
+  },
+  {
+   "name": "0-mist",
+   "scene": "harbour",
+   "piece": "--from 108",
+   "part": "-b"
+  },
+  {
    "name": "0-sunset",
    "scene": "harbour",
    "piece": "--to 107",
@@ -60,6 +72,18 @@
    "name": "3-headlights",
    "scene": "avenyn-film",
    "piece": "--from 64",
+   "part": "-b"
+  },
+  {
+   "name": "35-cafe",
+   "scene": "valand-film",
+   "piece": "--to 71",
+   "part": "-a"
+  },
+  {
+   "name": "35-cafe",
+   "scene": "valand-film",
+   "piece": "--from 72",
    "part": "-b"
   },
   {

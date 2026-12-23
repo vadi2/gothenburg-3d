@@ -26,6 +26,7 @@ export default {
   init(ctx) {
     // Built after the game is running, a few ms at a time, so the wires never delay `ready`.
     let work = null, done = false;
+    const state = (ctx.catenary = { masts: null }); // highway-rails.js goes round them
     ctx.onUpdate(() => {
       if (done) return;
       try {
@@ -33,7 +34,7 @@ export default {
         ctx.spare(() => { step = (work ??= build(ctx)).next(); return step.done || step.value; }, 5); // true: it waits for data
         done = step?.done ?? false;
       } catch (err) {
-        done = true;
+        done = true; state.masts ??= { items: [], parts: MAST };
         console.error('[feature catenary]', err);
         window.__game?.errors.push(`catenary: ${err.message}`);
       }
@@ -477,6 +478,7 @@ function* build(ctx) {
   yield* instances(geo.trim, masts, TILE / 4, 90, false, standThick, tint);
   o.scale.set(1, 1, 1);
   ctx.posts.push({ kind: 'mast', items: masts, parts: MAST }); // solid for the bike
+  ctx.catenary.masts = { items: masts, parts: MAST };
   yield* instances(geo.arm, arms, TILE / 2, 500, false, (a) => { along(a); o.scale.set(1, 1, a.len); });
   o.scale.set(1, 1, 1);
   yield* instances(geo.insulator, insulators, TILE / 4, 60, false, along);
