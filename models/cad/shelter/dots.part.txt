@@ -1,0 +1,19 @@
+partdown 2
+part "Dots" {
+  material "PETG"
+  color "#e6ecec"
+  made by cut as "Film"
+  use steel = part("steel.part")
+  // Two dotted lines on the glass, so that nobody walks into it.
+  sketch back_plan on xz(-steel.depth / 2 + 6) {
+    low = repeat(rect(55, 30), at: row(from: [-1770, 1000], to: [750, 1000], count: 22))
+    high = repeat(rect(55, 30), at: row(from: [-1770, 1550], to: [750, 1550], count: 22))
+  }
+  back = extrude(back_plan, 1)
+  sketch side_plan on yz(-steel.span / 2 + 6) {
+    side_low = repeat(rect(55, 30), at: row(from: [-540, 1000], to: [540, 1000], count: 10))
+    side_high = repeat(rect(55, 30), at: row(from: [-540, 1550], to: [540, 1550], count: 10))
+  }
+  side = extrude(side_plan, 1)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
