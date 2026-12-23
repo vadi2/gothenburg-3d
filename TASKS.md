@@ -63,6 +63,7 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 - (-600,-800): the piers of Frihamnen are one big lawn down to the edge of the quay. They are asphalt and concrete.
 - (-3950,-717), (-3890,-2300), (3500,-1800): the city stops in a straight line and bare green hills follow. Seen from the air this
   is the biggest flaw of all: woods, fields and a hint of houses should go on into the haze (trees with T02).
+- (-1548,2505): fallen leaves on the bare rock in Slottsskogen lie in hard-edged squares, some full and some thin (Standard, 13:00).
 
 **T07 (facades and roofs)**
 - (227,200), (-287,284): roofs of whole blocks in bright turquoise, mint and pale blue next to wine red. Copper green belongs on a few

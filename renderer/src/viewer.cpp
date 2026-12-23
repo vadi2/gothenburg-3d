@@ -82,7 +82,7 @@ struct Viewer {
     wantSky = x.str("env"); ev = x.num("ev", 0); applyFilm(x, film.look); if (wantSky == sky) applyLook(x, env, r.look);
   }
   bool changeSky() { // true: the sky that is wanted is in place
-    if (wantSky == sky) return true; if (!there(wantSky)) return sky != ""; Env e; if (!loadEnv(wantSky, e)) { fprintf(stderr, "cannot read %s\n", wantSky.c_str()); wantSky = sky; return sky != ""; }
+    if (wantSky == sky) return true; if (!there(wantSky)) return sky != ""; Env e; if (!loadEnv(wantSky, e, shot.str("tint"))) { fprintf(stderr, "cannot read %s\n", wantSky.c_str()); wantSky = sky; return sky != ""; }
     e.takeSun(r.look.sunCos); r.setEnv(e); env = std::move(e); env.rgb.clear(); sky = wantSky; applyLook(shot, env, r.look); live.reset(); exposure = 0; return true;
   }
 

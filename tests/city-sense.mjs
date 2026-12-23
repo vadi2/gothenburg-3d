@@ -17,6 +17,7 @@ const LIMITS = {
   'street ends in nothing': 1, 'landmark without its building': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 29, 'thing inside another': 30, 'post in a guard rail': 73, // masts: most stand between the tracks
+  'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 13, 'street without a surface': 2, // decks a little wider than drawn
   'track without rails': 0, 'street under the ground': 3, // two bridge ends
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
@@ -132,13 +133,18 @@ try {
         const corners = [[w, l], [-w, l], [-w, -l], [w, -l]].map(([a, b]) => [it.x + a * c + b * s, it.z - a * s + b * c]);
         const wall = corners.map(([x, z]) => ctx.blockedAt(x, z)?.kind).find((k) => k);
         if (wall) list.push([`car with a corner in the ${wall}`, it.x, it.z]);
-        if (corners.some(([x, z]) => onStreet(x, z, 0.1))) list.push(['car with a corner on a street', it.x, it.z]);
+        if (!it.kerb && corners.some(([x, z]) => onStreet(x, z, 0.1))) list.push(['car with a corner on a street', it.x, it.z]);
       });
-      for (const { x, z } of items) {
-        const hit = inside(x, z, 0.3);
+      for (const item of items) {
+        const { x, z } = item, hit = inside(x, z, 0.3);
         if (hit === 'building') list.push([`${kind} inside a building`, x, z]);
         else if (hit === 'water') list.push([`${kind} in the water`, x, z]);
-        if (onStreet(x, z, 0.4)) list.push([`${kind} on a street`, x, z]);
+        if (item.kerb) { // parked along a street: both ends right at its kerb, so that there is room to pass and it blocks no other street
+          for (const e of [-2, 2]) {
+            const q = ctx.nearestRoad(x + Math.sin(item.rot) * e, z + Math.cos(item.rot) * e, 8, isStreet), inset = q ? q.seg.width / 2 - q.dist : 0;
+            if (inset < 0.7 || inset > 1.35) { list.push(['parked car away from the kerb', x, z, `${inset.toFixed(1)} m`]); break; }
+          }
+        } else if (onStreet(x, z, 0.4)) list.push([`${kind} on a street`, x, z]);
       }
     }
     for (const s of ctx.shops) {
