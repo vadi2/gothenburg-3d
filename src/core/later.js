@@ -11,6 +11,7 @@
 //   });
 //
 // A small extra that Standard needs too (core/materials.js) says so: ctx.later(name, job, { standard: true }).
+// Something the player is waiting for, such as the sky for another time of day, need not queue: { first: true }. For small files only.
 //
 // Always draw the Standard version first: a job starts seconds after the city appears, and may fail.
 // Files go in public/cinematic/. Textures: WebP or AVIF. Models: .glb, compressed with
@@ -71,33 +72,35 @@ export function createLater(ctx) {
     return object;
   }
 
+  async function one({ name, job }) {
+    await pause();
+    const t = performance.now();
+    try {
+      await job({ texture, model, add, pause });
+      stats.done++;
+    } catch (err) {
+      // The Standard version is still there, so a lost extra is not an error of the game.
+      console.warn(`[later ${name}]`, err);
+      stats.failed++;
+    }
+    stats.waiting--;
+    ctx.timings[`later:${name}`] = Math.round(performance.now() - t);
+  }
+
   async function run() {
     if (busy || !started) return;
     busy = true;
-    while (queue.length) {
-      const { name, job } = queue.shift();
-      await pause();
-      const t = performance.now();
-      try {
-        await job({ texture, model, add, pause });
-        stats.done++;
-      } catch (err) {
-        // The Standard version is still there, so a lost extra is not an error of the game.
-        console.warn(`[later ${name}]`, err);
-        stats.failed++;
-      }
-      stats.waiting--;
-      ctx.timings[`later:${name}`] = Math.round(performance.now() - t);
-    }
+    while (queue.length) await one(queue.shift());
     busy = false;
   }
 
   return {
-    later(name, job, { standard = false } = {}) {
+    later(name, job, { standard = false, first = false } = {}) {
       if (ctx.quality !== 'cinematic' && !standard) return;
       ctx.stats.later = stats;
       stats.waiting++;
-      queue.push({ name, job });
+      if (first && busy) { one({ name, job }); return; } // beside the job that is running
+      queue[first ? 'unshift' : 'push']({ name, job });
       run();
     },
     /** Called once by boot. The first frames are the slowest: let them pass. */
