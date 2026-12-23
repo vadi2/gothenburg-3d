@@ -9,16 +9,16 @@
 //      ctx.heightAt(x, z, y)  the surface for something currently at height y (stays under a high deck)
 //      Footbridges over streets only count when y is given (Infinity for the top): everything else there is on the street.
 //      ctx.groundAt(x, z)     terrain only
+//      ctx.bridges.trackAt(cls, x, z)  a raised tram track or railway on land
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { ROAD_WIDTH } from './roads.js';
-import { findRaised } from '../bridges/raised.js';
+import { findRaised, cutRailBridges, widthOf, RAIL_W } from '../bridges/raised.js';
 
 const STEP = 3;          // m between deck samples
 const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
 const EDGE = 0.5;        // forgiveness beyond the railing, so tight corners on narrow footbridges don't trap a bike
-const RAIL_W = 3.2;      // deck width of one track
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 // slope at the start, height it levels out at, and how far inland the climb starts
 const CANAL = { slope: 0.12, top: 1.8, inland: 0, reach: 40 };
@@ -37,6 +37,7 @@ export default {
     const ground = ctx.heightAt, t0 = performance.now();
     const shore = buildShore(water, meta.extent_m, ground);
     const { inWater } = shore;
+    cutRailBridges(segments, inWater);
 
     // ---------- Which segments cross water?
     const decks = [], owned = new Set();
@@ -92,7 +93,7 @@ export default {
     const land = findRaised({ segments, boxes, ground, owned, fixed, widths: ROAD_WIDTH });
     for (const { s, pts } of land.decks) {
       let len = 0;
-      const d = { s, wet: 0, land: true, hw: (ROAD_WIDTH[s.c] ?? 4) / 2, xz: flatToXZArray(s.p), lift: 0.1, kerb: 0, profile: CANAL };
+      const d = { s, wet: 0, land: true, rail: s.t === 'rail', hw: widthOf(s, ROAD_WIDTH) / 2, xz: flatToXZArray(s.p), lift: 0.1, kerb: 0, profile: CANAL };
       d.pts = pts.map((p, i) => {
         if (i) len += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z);
         return { x: p.x, z: p.z, s: len, wet: false, h: p.y - p.base, low: 0, base: p.base, keep: true };
@@ -102,6 +103,8 @@ export default {
       d.box = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
       decks.push(d); owned.add(s);
     }
+
+    for (const d of land.decks) if (d.s.t === 'rail') for (const end of [d.pts[0], d.pts[d.pts.length - 1]]) if (end.y - end.base > 0.3) carryOn(decks, end);
 
     // ---------- Footprint index: which deck is at (x, z)?
     const grid = new Grid(20);
@@ -142,6 +145,18 @@ export default {
       let best = Infinity, y;
       for (const { a, b, d } of grid.at(x, z)) {
         if (d.s !== s) continue;
+        const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+        const off = Math.hypot(x - a.x - t * dx, z - a.z - t * dz);
+        if (off < best) { best = off; y = a.y + t * (b.y - a.y); }
+      }
+      return y;
+    };
+
+    /** Height of the raised track of this class ('tram', 'standard_gauge') within r of (x, z), or null where it lies on the ground. */
+    const trackAt = (cls, x, z, r = 0.6) => {
+      let best = r, y = null;
+      for (const { a, b, d } of grid.at(x, z)) {
+        if (!d.land || !d.rail || d.s.c !== cls) continue;
         const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
         const off = Math.hypot(x - a.x - t * dx, z - a.z - t * dz);
         if (off < best) { best = off; y = a.y + t * (b.y - a.y); }
@@ -201,7 +216,8 @@ export default {
     ctx.blockedAt = (x, z) => {
       const hit = solidAt(x, z), p = !hit && ctx.mode === 'ride' && ctx.player?.position;
       if (!p || Math.abs(p.x - x) > 3 || Math.abs(p.z - z) > 3 || p.y - ground(p.x, p.z) < 1) return hit;
-      return deckAt(p.x, p.z, p.y)?.piece.d.land && p.y - (deckAt(x, z, p.y)?.y ?? ground(x, z)) > 1 ? DROP : null;
+      const on = deckAt(p.x, p.z, p.y)?.piece.d;
+      return (on?.land || on?.raised) && p.y - (deckAt(x, z, p.y)?.y ?? ground(x, z)) > 1 ? DROP : null;
     };
 
     // ---------- Meshes.
@@ -239,7 +255,7 @@ export default {
     instances(ctx, group, 'quay-bollards', new THREE.CylinderGeometry(0.2, 0.15, 0.5, 8).translate(0, 0.25, 0), '#2b2d30', bollards);
 
     ctx.bridges = {
-      owns: (s) => owned.has(s), deckAt, heightOn, inWater,
+      owns: (s) => owned.has(s), deckAt, heightOn, trackAt, inWater,
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts })),
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
@@ -433,6 +449,27 @@ function finishDeck(d) {
     p.kerb = d.kerb * Math.min(1, p.h / 0.3); // level with the street at the ends
     p.y = p.base + p.h + d.lift + p.kerb;
   });
+}
+
+/** Where a raised railway on land runs into the track of a bridge over water, that track comes down from there gently. */
+function carryOn(decks, end) {
+  for (const d of decks) {
+    const { land, rail, pts, lift } = d;
+    if (land || !rail) continue;
+    const at = pts.findIndex((p) => Math.hypot(p.x - end.x, p.z - end.z) < 0.3);
+    if (at < 0) continue;
+    d.raised = true;
+    for (const step of [-1, 1]) {
+      let y = end.y + lift;
+      for (let i = at; pts[i]; i += step) {
+        const p = pts[i], q = pts[i + step];
+        if (p.y >= y && i !== at) break;
+        p.h += Math.max(0, y - p.y); p.y = Math.max(p.y, y); p.up = p.h > 0.05 || p.wet;
+        if (q) y -= 0.05 * Math.hypot(q.x - p.x, q.z - p.z);
+        if (y <= p.base + lift && !p.wet) break;
+      }
+    }
+  }
 }
 
 /** Ends of a river deck that join no other one, each with its direction towards the bridge. */
@@ -767,7 +804,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
     const body = pier ? 'wood' : major || d.land ? 'concrete' : 'granite';
     // Just below every surface, so neighbouring decks never z-fight with the filler between them.
     const top = -0.03 - d.lift * 0.5 - Math.max(a.kerb, b.kerb);
-    structure.strip(a, b, q.l, -q.r, top, rail ? 'asphalt' : major || pier ? body : colour);
+    structure.strip(a, b, q.l, -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
     if (a.h > 1 || b.h > 1) structure.strip(a, b, q.l, -q.r, -thick, body);
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;
