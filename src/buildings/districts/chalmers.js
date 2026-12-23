@@ -9,6 +9,10 @@ const COPPER = '#8ea896', BRICKS = ['#7b5243', '#73493c', '#805847'];
 export const LOOKS = {
   campusRows: { style: MODERN, walls: BRICKS, brick: 1, seed: 60, roof: 'flat', cap: COPPER, board: 0.9 },
   campusSquares: { style: MODERN, walls: BRICKS, brick: 1, seed: 140, roof: 'flat', cap: COPPER, board: 0.9 },
+  // The administration: a white panel over every window and small grey awnings, half of them down.
+  campusOffice: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: COPPER, board: 0.9, dress: { panel: '#d5d3cb', awning: '#74777a' } },
+  // The school of architecture: three rows of square windows, a thin row under the copper, green slats before the ground floor.
+  campusSchool: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, board: 0.9, dress: { high: 0.95, slats: '#75897a', min: 9 } },
   campusLibrary: { style: MODERN, walls: ['#9d9072'], brick: 1, seed: 141, roof: 'flat', cap: '#d8d8d2', board: 0.5 },
   // Beside the court: orange-red brick under dark tiles, as the first union house of 1952 (which of the houses that is, is assumed).
   darkGable: { style: LAMELLA, walls: ['#96604a'], brick: 1, roof: 'gabled' },
@@ -21,9 +25,9 @@ const M = (floors, floor = 3.5) => Math.round((floors * floor + 0.8) * 10);
 
 // By name on the map: look, height in decimetres (written: administration, school of architecture, library; the others read off an air photo).
 const NAMED = {
-  'CA-Huset': ['campusRows', M(3, 3.3)],
-  'SSPA': ['campusSquares', M(5, 3.2)],
-  'Arkitektur-, Bygg- och Miljöteknik': ['campusSquares', M(5, 3.2)],
+  'CA-Huset': ['campusOffice', M(3, 3.3)],
+  'SSPA': ['campusSchool', M(5, 3.2)],
+  'Arkitektur-, Bygg- och Miljöteknik': ['campusSchool', M(5, 3.2)],
   'Chalmers Bibliotek Huvudbibliotek': ['campusLibrary', M(3, 3.2)],
   'Kemi och Bioteknik': ['campusSquares', M(4)],
   'Matematiska vetenskaper': ['campusSquares', M(4)],
