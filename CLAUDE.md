@@ -29,6 +29,10 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    Don't regress `ctx.timings.ready` (load time) by more than ~10% without saying why in the PR.
 3. Before opening a PR: `npm ci && npm run build && npm run smoke` must pass. Look at the screenshots
    in `test-results/` yourself and include a description of what you saw in the PR body.
+   For anything visible, add one to three before/after pairs of your main change: take the "before" with the same camera before you start, then run
+   `node scripts/pr-photos.mjs before.png after.png "Avenyn, Cinematic, 19:15"` and paste what it prints into the PR body. It stores
+   them on the branch `pr-photos`, never in the game's own history. Use pictures you have already taken and looked at; don't open the
+   pair again. Only pictures of the game, no reference photos. If it can't store them, open the PR without.
 4. Branch from latest `main`. Open a PR into `main`, then merge it yourself (squash) once build + smoke pass
    and CI (if present) is green. If `main` moved and conflicts, merge `origin/main` into your branch, re-test, retry.
    Never force-push `main`, never rewrite others' history.
