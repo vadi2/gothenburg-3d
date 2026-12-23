@@ -10,7 +10,7 @@ import { settleHeights } from '../buildings/classify.js';
 import { facadeMaterial, WALL_PHOTOS } from '../buildings/wall-material.js';
 import { toGeometry, TileBuffer } from '../buildings/tile-buffer.js';
 import { extruder } from '../buildings/extrude.js';
-import { balcony, stepModel, canopy } from '../buildings/attached.js';
+import { balcony, glassBalcony, stepModel, canopy } from '../buildings/attached.js';
 import { PLAIN, F_RAISED } from '../buildings/styles.js';
 import { STACK } from '../buildings/roofs.js';
 
@@ -51,10 +51,15 @@ export default {
     const ready = extrudeInWorker({ buildings, grid, runs }).catch((err) => {
       console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
       return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs);
-    }).then(({ tiles, stacks, doorsteps, canopies, stats }) => {
+    }).then(({ tiles, stacks, glazed, doorsteps, canopies, stats }) => {
       group.clear();
       tiles.forEach(add);
       if (stacks.length) group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
+      if (glazed.length) {
+        const colour = (hex) => new THREE.Color(hex), part = (m, name, panes) => addNearby(ctx, m, name, glazed, BALCONY_DIST, (b) => glassBalcony(b, 1.6, panes, colour('#ffffff'), colour('#8a8f92')));
+        const glass = new THREE.MeshLambertMaterial({ vertexColors: true, color: '#a9bfc6', transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
+        group.add(part(new THREE.MeshLambertMaterial({ vertexColors: true }), 'glazed balconies', false), part(glass, 'balcony panes', true));
+      }
       if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
       if (canopies.length) {
         const roofs = addNearby(ctx, mat, 'canopies', canopies, CANOPY_DIST, canopy);
@@ -113,7 +118,7 @@ function addNearby(ctx, mat, name, data, dist, build) {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
     mesh.frustumCulled = false;
     mesh.userData.noTile = true;
-    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.castShadow = !mat.transparent; mesh.receiveShadow = true;
     holder.add(mesh);
   }
   holder.userData.drop = (test) => {
