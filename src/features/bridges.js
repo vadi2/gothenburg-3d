@@ -247,8 +247,14 @@ function stoneMaterial(ctx) {
         vec2 spot = level ? vAt.xz : vec2(kind == ${COLUMN} ? vAt.x + vAt.z : u, v);
         vec3 detail = texture2D(pattern, spot * 0.4167).rgb;
         float tone = textureLod(blotches, spot * 0.0031, 0.0).x, damp = textureLod(blotches, vec2(spot.x * 0.016, 0.3), 0.0).y;
-        if (kind == ${ROAD}) diffuseColor.rgb *= vec3(1.9, 1.68, 1.38) * (0.45 + 1.1 * detail.r) // as asphalt() in street-surfaces.js
-          * (0.6 + 0.42 * textureLod(blotches, spot * 0.0016, 0.0).x + 0.38 * textureLod(blotches, spot * 0.0081, 0.0).x) * (abs(vWay.z) > 1.5 ? worn(tone) : 1.0);
+        if (kind == ${ROAD}) { // as asphalt() in street-surfaces.js
+          float far = textureLod(blotches, spot * 0.0016, 0.0).x;
+          vec4 close = textureLod(blotches, spot * 0.0081, 0.0);
+          vec2 one = spot * 0.4167, two = mat2(0.8, 0.6, -0.6, 0.8) * spot * 0.25 + 0.2 * close.zw;
+          float mottle = mix(1.0, 0.9 + 0.2 * texture2D(blotches, two * 0.7).y, 1.0 - smoothstep(0.03, 0.12, fwidth(one.x) + fwidth(one.y)));
+          diffuseColor.rgb *= vec3(2.35, 2.05, 1.68) * (0.45 + 1.1 * detail.r) * (0.6 + 0.42 * far + 0.38 * close.x) * mottle * (abs(vWay.z) > 1.5 ? worn(tone) : 1.0);
+          diffuseColor.rgb += vec3(0.2, 0.185, 0.165) * smoothstep(0.66, 0.78, detail.r) * (0.3 + 0.7 * far); // pale stones
+        }
         else if (kind == ${PATH}) diffuseColor.rgb *= (vColor.r > 0.44 ? 0.45 + 0.75 * detail.b : 0.7 + 0.6 * detail.r) * (0.8 + 0.4 * tone);
         else if (kind == ${GRANITE}) {
           // Courses of blocks, each row shifted; on top, one row of long slabs.
@@ -307,7 +313,7 @@ const WORN = /* glsl */`float worn(float tone) {
   float s = vWay.x, x = vWay.y, hw = abs(vWay.z), px = fwidth(x) + fwidth(s), f = 1.0;
   bool two = hw > 2.9;
   float lane = two ? abs(x) - hw * 0.5 : x, off = abs(lane) / min(2.5, hw * 0.86);
-  f += 0.13 * (1.0 - smoothstep(0.03, 0.12, abs(off - 0.3))) - 0.24 * (1.0 - smoothstep(0.0, 0.13, off)) * (0.6 + 0.8 * tone); // wheel tracks, oil between them
+  f += 0.13 * (1.0 - smoothstep(0.03, 0.12, abs(off - 0.3))) - 0.15 * (1.0 - smoothstep(0.0, 0.13, off)) * (0.6 + 0.8 * tone); // wheel tracks, oil between them
   if (px < 0.6) {
     // Repairs: about one in two stretches of 17 m has one, darker or paler than the rest, with a tarred edge.
     float n = floor(s / 17.0), side = dice(vec2(n, hw + 3.0));
