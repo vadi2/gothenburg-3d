@@ -3,6 +3,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { drawing, paceFrames, screenshot } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -27,6 +28,7 @@ async function open(query) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
+  await paceFrames(page);
   await page.goto(`http://localhost:${PORT}/${query}`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
   // Game time, not wall time or frames: rendering speed must not decide the outcome.
@@ -41,17 +43,17 @@ async function open(query) {
       const { ctx, player: p } = window.__game, c = ctx.camera.position;
       return { mode: ctx.mode, speed: p.speed, heading: p.heading, auto: !!p.autopilot, cam: [c.x, c.y, c.z] };
     }),
-    shot: (name) => page.screenshot({ path: `${out}/touch-${name}.png` }),
+    shot: (name) => screenshot(page, { path: `${out}/touch-${name}.png` }),
     box: async (sel) => { const b = await page.locator(sel).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; },
   };
 }
-// Input logic needs neither 24k buildings nor pretty pixels; software GL is what makes this test slow.
+// Input logic needs neither 24k buildings nor pixels, and drawing in software is what makes this test slow.
+// Everything else in the game loop runs as usual. fullCity() below does draw.
 const LIGHT = 'only=roads,touch-controls,map-gestures';
-const lowRes = (page) => page.evaluate(() => { const r = window.__game.ctx.renderer; r.shadowMap.enabled = false; r.setPixelRatio(0.25); });
 
 async function flyChecks() {
   const { page, errors, W, H, cdp, touch, play, state } = await open(`?${LIGHT}`);
-  await lowRes(page);
+  await drawing(page, false);
   const c = [W / 2, H / 2];
   let a = await state();
   await touch('touchStart', c); await touch('touchMove', [c[0], c[1] - 60]); await play(0.5);
@@ -118,7 +120,7 @@ async function flyChecks() {
 
 async function rideChecks() {
   const { page, errors, W, H, stick: s, touch, play, state, box } = await open(`?ride&x=0&z=0&${LIGHT}`);
-  await lowRes(page);
+  await drawing(page, false);
   await play(0.2);
   const sprint = await box('#touch .sprint');
   await touch('touchStart', s); await touch('touchMove', [s[0], s[1] - 28]); await play(3);
