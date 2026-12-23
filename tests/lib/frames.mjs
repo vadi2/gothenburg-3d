@@ -32,16 +32,24 @@ export async function screenshot(page, options) {
   await page.evaluate(() => window.__holdFrames(false));
 }
 
-/** Once the game is ready: switch drawing off, for checks that need no picture, or on again. The rest of the game
- *  loop (physics, input, features) keeps running, and so do the small pictures that features draw for themselves:
- *  without its look at the ground, grass grows on the paving. */
-export const drawing = (page, on) => page.evaluate((draw) => {
+const draw = (on) => {
   const { renderer, camera } = window.__game.ctx;
   const render = window.__render ??= renderer.render;
-  renderer.render = draw ? render : function (scene, cam) {
+  renderer.render = on ? render : function (scene, cam) {
     if (cam !== camera && this.getRenderTarget()) render.call(this, scene, cam);
   };
-}, on);
+};
+
+/** Once the game is there: switch drawing off, for checks that need no picture, or on again. The rest of the game
+ *  loop (physics, input, features) keeps running, and so do the small pictures that features draw for themselves:
+ *  without its look at the ground, grass grows on the paving. */
+export const drawing = (page, on) => page.evaluate(draw, on);
+
+/** Call before page.goto: no drawing until drawing(page, true), not even the first frame, which takes longest. */
+export const startUndrawn = (page) => page.addInitScript(`{
+  let game;
+  Object.defineProperty(window, '__game', { configurable: true, get: () => game, set(g) { game = g; (${draw})(false); } });
+}`);
 
 /** With drawing off: draws one frame, which then stays on the screen, for a screenshot. Every frame more can take half a
  *  minute on a busy machine. */
