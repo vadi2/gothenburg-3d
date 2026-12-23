@@ -3,7 +3,7 @@
 // steeper or from one side where not. The first one that is clear and turns calmly is flown.
 import * as THREE from 'three';
 
-const SECONDS = 2.5;
+const SECONDS = 2.5;    // longer if the view has to turn a lot
 const WAYS = [[45, 14], [34, 20], [24, 26], [14, 32], [6, 38], [10, 50], [3, 60]]; // metres behind and above the rider's camera
 const SIDES = [0, 0.2, -0.2, 0.45, -0.45, 0.8, -0.8, 1.3, -1.3]; // rad: which side of straight behind
 const STEPS = 150;      // of a rehearsal
@@ -35,8 +35,10 @@ export function createLanding(ctx) {
 
   const p = new THREE.Vector3(), q = new THREE.Quaternion(), before = new THREE.Quaternion();
   /** 0 for a clear and calm way down; otherwise higher the more of it is inside buildings or turns fast. */
+  let fastest = 0;        // degrees per second on the way down last rehearsed
   function faults(curve, glance, limit) {
-    let sum = 0, fastest = 0;
+    let sum = 0;
+    fastest = 0;
     before.copy(first);
     for (let i = 1; i <= STEPS && sum < limit; i++) {
       pose(curve, glance, i / STEPS, p, q);
@@ -53,16 +55,16 @@ export function createLanding(ctx) {
     }
     return sum + Math.max(0, fastest - CALM) / 10;
   }
-  let curve = null, glance = 1, fewest = Infinity;
+  let curve = null, glance = 1, fewest = Infinity, seconds = SECONDS;
   for (const g of [1, 0]) for (const side of SIDES) for (const way of WAYS) {
     if (fewest < 0.5) break; // at most a near miss or a slightly quick turn
     const c = curveBy(way, side), n = faults(c, g, fewest);
-    if (n < fewest) { curve = c; glance = g; fewest = n; }
+    if (n < fewest) { curve = c; glance = g; fewest = n; seconds = SECONDS * Math.max(1, fastest / CALM); }
   }
 
   let t = 0;
   return (dt) => {
-    t = Math.min(1, t + dt / SECONDS);
+    t = Math.min(1, t + dt / seconds);
     player.chaseView(end, look);
     curve.v3.copy(end);
     pose(curve, glance, t, camera.position, camera.quaternion);
