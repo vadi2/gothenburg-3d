@@ -36,6 +36,7 @@ const level = (s) => s.lv ?? 0;
 export const widthOf = (s) => (s.t === 'rail' ? RAIL_W : roadWidth(s));
 // What becomes of a part of a cut line: it lies on the ground, is raised, is a bridge of the map, or stays as it was.
 export const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3;
+const DIP = { long: 80, deep: 2.5 }; // m: a dip between two ramps up to this long and deep is filled in
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
 
 const VIADUCT = { length: 1000, high: 8, slope: 0.065 }; // m of motorway bridges in a row that make one, m it stays above the ground, slope at its ends
@@ -205,6 +206,16 @@ function heights() {
       return y;
     },
   };
+}
+
+/** A short street between two raised ends runs straight from one to the other instead of coming down to the ground between them. */
+function fillDip(pts) {
+  const a = pts[0], b = pts[pts.length - 1], far = [0];
+  if (a.y - a.base < 0.3 || b.y - b.base < 0.3 || pts.every((p) => p.y - p.base > 0.05)) return;
+  for (let i = 1; i < pts.length; i++) far.push(far[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
+  const long = far[far.length - 1], line = far.map((d) => a.y + ((b.y - a.y) * d) / long);
+  if (long > DIP.long || pts.some((p, i) => line[i] - p.y > DIP.deep)) return;
+  pts.forEach((p, i) => { p.y = Math.max(p.y, line[i]); });
 }
 
 /**
@@ -605,6 +616,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     const { s, at } = path;
     if (!path.along && !at.some((n) => n.tops)) continue;
     const pts = sample(path);
+    if (on === DRIVE && !s.br && at.slice(1, -1).every((n) => !n.street && n.links.length === 2)) fillDip(pts);
     // Runs of raised samples, with one flat sample at either end.
     const runs = [];
     for (let i = 0; i < pts.length; i++) if (pts[i].y - pts[i].base > 0.05) {

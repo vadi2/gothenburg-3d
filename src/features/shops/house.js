@@ -2,15 +2,28 @@
 // a frame, glass and perhaps an awning of its own, right in front of the one that src/buildings/ draws there.
 import { classify, chance } from '../../buildings/classify.js';
 import { doorBay } from '../../buildings/openings.js';
-import { orient, signedArea } from '../../buildings/shapes.js';
-import { BAY, LANDSHOVDING, STONE, WOOD } from '../../buildings/styles.js';
+import { inside, orient, signedArea, toSegment } from '../../buildings/shapes.js';
+import { AVENYN, AVENYN_WIDTH, SEEN } from '../../buildings/colours.js';
+import { BAY, LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../../buildings/styles.js';
 import { SIGN_ASPECT, STRIPES } from './atlas.js';
 
 const LOW = 14, KEPT = 0.55;                     // metres; of the taller stone houses this share keeps its wall too, for the rest see claddingOf
 const CLAD = 0.7, CLADDING = ['#d3ccbe', '#a6a7a6', '#b79a89', '#c4b8a3', '#858482', '#b9b7b2']; // pale limestone, grey and red granite
+const INNER = 1500; // metres from the middle: further out every shop in a post-war block has its own front
+const TIMBER = ['#26332c', '#2b2d30', '#43231f', '#d2cab8'], PANELS = ['#2c2f32', '#6f7270', '#b3b0a7', '#55504a']; // painted panels in old houses, metal and pale stone sheets in new ones
 const TRIM = ['#d8d2c3', '#cfc6b2', '#4a3b2f', '#2f4438', '#5a2a27', '#33383a', '#6d5a43', '#dedbd2'];
 export const CANVAS = ['#24382d', '#4f1f22', '#1f2022', '#5a5347', '#2b3440']; // plain awnings, faded dark cloth
 const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, STEP = 6; // surfaces, as in shops.js
+
+/** The kind of house that stands there, as extrude.js decides it: after a photo, or from its size and place. */
+function styleOf(b, rings) {
+  const [x, y] = rings[0], h = b.h / 10;
+  const seen = SEEN.find(({ at }) => Math.abs(at[0] - x) < 120 && Math.abs(at[1] - y) < 120 && inside(rings[0], ...at));
+  if (seen) return seen.style;
+  const style = classify(b, h, rings.reduce((a, r) => a + signedArea(r), 0), Math.hypot(x, y));
+  const rebuilt = style === STONE && h > 9 && !b.fc && (chance(b) * 131) % 1 < 0.3 && toSegment(x, y, ...AVENYN) < AVENYN_WIDTH;
+  return rebuilt ? LAMELLA : style;
+}
 
 /**
  * The window grid of an old house, or null for any other building.
@@ -19,8 +32,7 @@ const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, STEP = 6; // surfaces, as in s
 export function houseOf(ctx, b) {
   const h = b.h / 10;
   if (b.mh) return null;
-  const rings = b.r.map((r, i) => orient(r, i === 0)), f = rings[0], area = rings.reduce((a, r) => a + signedArea(r), 0);
-  const style = classify(b, h, area, Math.hypot(f[0], f[1]));
+  const rings = b.r.map((r, i) => orient(r, i === 0)), f = rings[0], style = styleOf(b, rings);
   if (style !== LANDSHOVDING && style !== STONE && style !== WOOD) return null;
   if (h > LOW && (style !== STONE || (chance(b) * 7.31) % 1 > KEPT)) return null; // one roll for the whole house: its shops look alike
   let base = -Infinity, lo = Infinity;
@@ -39,11 +51,28 @@ export function houseOf(ctx, b) {
   };
 }
 
-/** The stone round the shops of a town house that has no bays to fit them in, the same for the whole ground floor; null: each shop has a front of its own. */
-export function claddingOf(b) {
-  const h = b.h / 10, rings = b.r.map((r, i) => orient(r, i === 0)), f = rings[0], roll = (chance(b) * 13.7) % 1;
-  if (b.mh || roll > CLAD || classify(b, h, rings.reduce((a, r) => a + signedArea(r), 0), Math.hypot(f[0], f[1])) !== STONE) return null;
-  return CLADDING[Math.floor(roll / CLAD * CLADDING.length)];
+/**
+ * The ground floor of a town house or office block that has no bays to fit its shops in: { color, kind, top, canopy }, the same
+ * for every shop in the house. `top` is a level height, just above the windows drawn on the wall. Null: each shop has a front of its own.
+ */
+export function claddingOf(ctx, b) {
+  if (b.mh) return null;
+  const rings = b.r.map((r, i) => orient(r, i === 0)), f = rings[0], style = styleOf(b, rings);
+  if (style !== STONE && style !== MODERN && (style !== LAMELLA || Math.hypot(f[0], f[1]) > INNER)) return null;
+  let hi = -Infinity, lo = Infinity;
+  for (let i = 0; i < f.length; i += 2) { const y = ctx.heightAt(f[i], -f[i + 1]); hi = Math.max(hi, y); lo = Math.min(lo, y); }
+  const drop = hi - lo, base = lo + (drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)); // as in extrude.js
+  const roll = (chance(b) * 13.7) % 1, one = (list, r) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
+  if (style !== STONE) return { color: one(PANELS, roll), kind: 'metal', top: base + 3.45, canopy: (roll * 17.3) % 1 < 0.45 };
+  return roll < CLAD ? { color: one(CLADDING, roll / CLAD), kind: 'stone', top: base + 3.75, canopy: false }
+    : { color: one(TIMBER, (roll - CLAD) / (1 - CLAD)), kind: 'timber', top: base + 3.75, canopy: false };
+}
+
+/** How high above its floor such a front ends: at the house's own level, or below the windows of the floor above the shop where the street is far down. */
+export function crownOf(s) {
+  const LEAST = 3.46, up = s.clad.top - s.y; // room for the window and the name
+  if (up < LEAST) return Math.min(up + Math.ceil(LEAST - up), Math.max(LEAST, s.head - 0.15)); // a steep street: one step of a metre now and then
+  return Math.min(up - 3.2 >= LEAST ? up - 3.2 : up, s.head - 0.15);
 }
 
 /** Awning over one window: cloth that sags a little, and a valance. `striped` or one dark colour. */
