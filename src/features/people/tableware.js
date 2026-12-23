@@ -69,7 +69,7 @@ export function createTableware(ctx) {
   mat.customProgramCacheKey = () => 'tableware';
   const mesh = new THREE.InstancedMesh(geo, mat, MOST);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  mesh.name = 'people-tableware'; mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true;
+  mesh.name = 'tableware'; mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true;
 
   let n = 0;
   const m = mesh.instanceMatrix.array;
