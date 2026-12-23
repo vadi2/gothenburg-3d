@@ -337,6 +337,9 @@ export default {
       scanned = s; ctx.scene.add(s.feet);
       for (const g of groups) embody(g);
     });
+    // Every field any mode uses, so that all groups have one shape: many shapes made the step below clearly slower.
+    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, deck: u, pram: u,
+      place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u };
     /** Some of those who walk push a pram. Not a matter of rand(), whose order decides where everybody is. */
     function maybePram(g) {
       const [p] = g.members, x = g.e ? g.e.xz[0] : g.x, z = g.e ? g.e.xz[1] : g.z;
@@ -354,7 +357,7 @@ export default {
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
       maybePram(g);
-      groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, hold: 9, over: 0, passing: 0, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
+      groups.push(Object.assign({ ...BLANK, id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, hold: 9, over: 0, passing: 0, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
       if (scanned) embody(groups[groups.length - 1]);
       return groups[groups.length - 1];

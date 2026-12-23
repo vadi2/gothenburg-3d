@@ -17,6 +17,16 @@ export const POSTWAR = {
   travertine: { style: MODERN, walls: ['#978e7f'], seed: 130, roof: 'flat', cap: COPPER },
   whiteStone: { style: LAMELLA, plain: 1, tight: 1, foot: [3.2, '#2a2a26'], walls: ['#c2c3c0'], roof: 'flat', cap: COPPER },
   yellowFlat: { style: LAMELLA, walls: ['#a99b84'], brick: 1, roof: 'flat', cap: '#6f6a60' },
+  pointBlock: { style: LAMELLA, walls: ['#a39678'], brick: 1, roof: 'flat', cap: '#5f6365', board: 0.7, rail: '#c3c8c4' },
+  creamSlab: { style: LAMELLA, walls: ['#d5cebc'], rail: '#c98f7d', roof: 'flat', cap: '#8ea896', board: 0.7 },
+  // Masthuggsterrassen: ribbed aluminium sheet, each house in its own colour.
+  brownSheet: { style: LAMELLA, plain: 1, walls: ['#857560'], roof: 'flat', cap: '#6d6152' },
+  yellowSheet: { style: LAMELLA, plain: 1, walls: ['#cdb272'], roof: 'flat', cap: '#a8a59b' },
+  whiteSheet: { style: LAMELLA, plain: 1, walls: ['#d6d6d0'], roof: 'flat', cap: '#b3b5b2' },
+  rawConcrete: { style: MODERN, walls: ['#4c5d53'], seed: 60, gable: '#84817e', ends: 0.8, roof: 'flat', cap: '#7b7975' },
+  greenShades: { style: MODERN, walls: ['#4c5d53'], seed: 60, roof: 'flat', cap: '#7b7975' },
+  lowPanels: { style: MODERN, walls: ['#7c5a4c'], seed: 140, roof: 'flat', cap: '#c9c8c2' },
+  warmBrick: { style: MODERN, walls: ['#a5937f'], brick: 1, seed: 140, roof: 'flat', cap: '#8b8478' },
   school: {
     style: LAMELLA, plain: 1, walls: ['#6b4f47'], brick: 1, roof: 'flat', cap: '#8f918e',
     tower: { ground: 1, ring: [-245.6, -1077.4, -260.6, -1076.6, -264.3, -1118.2, -249.3, -1119.6], h: 30, style: MODERN, seed: 130, wall: '#8b9a92', gable: '#c0b8af', cap: '#b9b4ac' },
@@ -45,6 +55,13 @@ const HOUSES = [
   [-335, -1175, 'school', 8],             // school of business: wings of two floors, a tower of eight at the corner (its place is a guess)
   [-317, -2588, 'yellowFlat', 17],        // medical library
   [-329, -2800, 'hospital', 17],          // Sahlgrenska: low wings around an eighteen-floor slab
+  [-1497, 1459, 'pointBlock'], [-1470, 1417, 'pointBlock'], [-1444, 1447, 'pointBlock'],  // Vågmästareplatsen
+  [-1871, 1619, 'creamSlab'], [-1970, 1621, 'creamSlab'], // Wieselgrensplatsen
+  [-1590, -1125, 'brownSheet'],           // Masthuggsterrassen at Klingners plats; which of the others is yellow and which white is a guess
+  [-1457, -1093, 'whiteSheet', 20], [-1460, -1190, 'yellowSheet'], [-1430, -1140, 'whiteSheet'],
+  [-2872, -1967, 'rawConcrete'],          // Dalheimers hus: the tall part, then the low ones in front of it
+  [-2886, -1949, 'greenShades'], [-2898, -1958, 'lowPanels'],
+  [-120, 20, 'warmBrick'],                // Köpmansgatan 16 to 26: the map has the whole block as one house
 ];
 
 /** Sets `look` and height of the houses in the list; the map's own height goes first unless a fifth value is set. Returns how many were found. */

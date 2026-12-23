@@ -242,6 +242,7 @@ ${common(cinematic ? SHARP : CHEAP(level.px))}
   /** Covers a whole Lambert, Phong or Standard material with one photo, laid on in world space. Returns the material. */
   function cover(material, name, { loose = true, relief = 1 } = {}) {
     const photo = use([name]), before = material.onBeforeCompile, key = material.customProgramCacheKey.call(material), read = camel(name) + (loose ? 'Loose' : '');
+    const on = late.includes(name) ? '(photoOn * photoReady(0))' : 'photoOn'; // a `near: true` photo may not be there yet
     material.onBeforeCompile = function (s, r) {
       before.call(this, s, r);
       Object.assign(s.uniforms, uniforms);
@@ -260,18 +261,18 @@ ${common(cinematic ? SHARP : CHEAP(level.px))}
           vec3 coverRight = vec3(0.0), coverUp = vec3(0.0);
           {
             vec3 px = dFdx(vPhotoAt), py = dFdy(vPhotoAt);
-            if (photoOn > 0.0) {
+            if (${on} > 0.0) {
               vec3 way = cross(px, py), size = abs(way);
               if (size.y > max(size.x, size.z)) { covering = ${read}(vPhotoAt.xz, px.xz, py.xz); coverRight = vec3(1, 0, 0); coverUp = vec3(0, 0, 1); }
               else if (size.x > size.z) { covering = ${read}(vPhotoAt.zy, px.zy, py.zy); coverRight = vec3(0, 0, 1); coverUp = vec3(0, 1, 0); }
               else { covering = ${read}(vPhotoAt.xy, px.xy, py.xy); coverRight = vec3(1, 0, 0); coverUp = vec3(0, 1, 0); }
-              diffuseColor.rgb *= mix(vec3(1.0), covering.tint, photoOn);
+              diffuseColor.rgb *= mix(vec3(1.0), covering.tint, ${on});
             }
           }`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-          normal = photoBend(normal, mat3(viewMatrix) * coverRight, mat3(viewMatrix) * coverUp, covering.tilt * photoOn * ${float(relief)});`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, covering.roughness, photoOn);')
-        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, covering.occlusion, photoOn);');
+          normal = photoBend(normal, mat3(viewMatrix) * coverRight, mat3(viewMatrix) * coverUp, covering.tilt * ${on} * ${float(relief)});`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, covering.roughness, ' + on + ');')
+        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, covering.occlusion, ' + on + ');');
     };
     material.customProgramCacheKey = () => `${key}|photo-${name}-${loose}-${relief}`;
     return material;

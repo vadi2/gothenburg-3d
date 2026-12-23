@@ -299,15 +299,28 @@ fn settle(s: ptr<function, Surf>) {
     cover *= 1.0 - smoothstep(0.62 - 0.5 * worn, 0.78 - 0.5 * worn, fine) * worn; deep = 1.0 - 0.75 * worn;
     white = mix(white, vec3f(0.40, 0.385, 0.37), 0.8 * worn * smoothstep(0.3, 0.7, fbm(p.xz * 3.1, 76u)));
   }
-  var n = (*s).ng;
+  var n = (*s).ng; let walked = (flags & F_GROUND) != 0u && deep > 0.5 && coneWidth < 0.05; if (walked) { white *= 1.0 - 0.3 * tracks(p.xz); }
   if (coneWidth < 0.06) { // steps, clumps and wind have left it uneven
     let e = max(0.01, coneWidth); let at = vec4f(p.xz, p.xz); let up = vec3f(0.0, 1.0, 0.0);
-    let h = vec3f(lump(p.xz), lump(p.xz + vec2f(e, 0.0)), lump(p.xz + vec2f(0.0, e))); n = normalize(n - vec3f(h.y - h.x, 0.0, h.z - h.x) / e * deep);
+    var h = vec3f(lump(p.xz), lump(p.xz + vec2f(e, 0.0)), lump(p.xz + vec2f(0.0, e))); if (walked) { h -= 0.035 * vec3f(tracks(p.xz), tracks(p.xz + vec2f(e, 0.0)), tracks(p.xz + vec2f(0.0, e))); }
+    n = normalize(n - vec3f(h.y - h.x, 0.0, h.z - h.x) / e * deep);
   }
   (*s).albedo = mix((*s).albedo, white, cover); (*s).n = normalize(mix((*s).n, n, cover)); (*s).rough = mix((*s).rough, 0.9, cover); (*s).metal *= 1.0 - cover; (*s).f0 = mix((*s).f0, 0.02, cover);
   (*s).coat *= 1.0 - smoothstep(0.1, 0.6, cover); (*s).open *= 1.0 - cover; if (cover > 0.5) { (*s).kind = M_OPAQUE; (*s).trans = 0.0; (*s).emit = vec3f(0.0); }
 }
-fn lump(p: vec2f) -> f32 { return 0.035 * noise(p * 3.7, 77u) + 0.012 * noise(p * 11.0, 78u) + 0.0035 * noise(p * 41.0, 79u); }
+/// Where people have crossed a square in the snow: winding lines of footprints in five directions, left and right by turns. 1 = the bottom of a print.
+fn tracks(p: vec2f) -> f32 {
+  var deep = 0.0;
+  for (var k = 0u; k < 5u; k++) {
+    let a = 0.37 + f32(k) * 0.71; let dir = vec2f(cos(a), sin(a)); let u = dot(p, dir) + f32(k) * 31.7; let v = dot(p, vec2f(-dir.y, dir.x)) + 0.9 * sin(u * 0.11 + f32(k) * 2.0) + 0.35 * sin(u * 0.31);
+    let lane = floor(v / 4.5); let id = hash2(bitcast<u32>(i32(lane)) * 0x8da6b343u, 90u + k); if (h01(id) > 0.7) { continue; }
+    let step = floor(u / 0.68); let foot = hash2(id, bitcast<u32>(i32(step))); let side = select(-0.1, 0.1, (i32(step) & 1) == 0);
+    let at = vec2f(u - (step + 0.5) * 0.68 + (h01(foot) - 0.5) * 0.12, v - (lane + 0.2 + 0.6 * h01(id + 1u)) * 4.5 + side + (h01(foot + 1u) - 0.5) * 0.06);
+    deep = max(deep, 1.0 - smoothstep(0.5, 1.25, length(at / vec2f(0.155, 0.06 - 0.12 * at.x * 0.25))));
+  }
+  return deep;
+}
+fn lump(p: vec2f) -> f32 { return 0.05 * noise(p * 1.3, 80u) + 0.013 * noise(p * 3.7, 77u) + 0.006 * noise(p * 11.0, 78u) + 0.0035 * noise(p * 41.0, 79u); }
 
 /// Falling snow: one flake in every cell of a grid that sinks through the city. Every ray sees it at its own moment, which draws the flakes out
 /// as a shutter does, and each flake is a real thing in the scene: lamps light it, the lens blurs it. It is loose: half the light goes through. Returns the distance, or -1.
