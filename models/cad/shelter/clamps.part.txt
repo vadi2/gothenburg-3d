@@ -1,0 +1,16 @@
+partdown 2
+part "Clamps" {
+  material "304 stainless"
+  color "#b4babd"
+  bought
+  use steel = part("steel.part")
+  // Round clamps hold the glass to the uprights and the posts.
+  let xs = [-1800, -690, -575, 575, 690, 1800]
+  let back_points = [[xs[0], 330], [xs[1], 330], [xs[2], 330], [xs[3], 330], [xs[4], 330], [xs[5], 330], [xs[0], 2070], [xs[1], 2070], [xs[2], 2070], [xs[3], 2070], [xs[4], 2070], [xs[5], 2070]]
+  sketch back_plan on xz(-steel.depth / 2 + 14) { discs = repeat(circle(d: 52), at: back_points) }
+  back_discs = extrude(back_plan, 28, down: true)
+  sketch side_plan on yz(-steel.span / 2 - 14) { side_discs = repeat(circle(d: 52), at: [[-590, 330], [590, 330], [-590, 2070], [590, 2070]]) }
+  side_discs = extrude(side_plan, 28)
+  soft = fillet(edges(back_discs.start + back_discs.end, back_discs.sides) + edges(side_discs.start + side_discs.end, side_discs.sides), 4)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
