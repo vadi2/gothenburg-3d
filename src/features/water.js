@@ -1,6 +1,7 @@
 // Göta älv, canals (Vallgraven), ponds. Water blocks the bike except on bridges.
 // The surface is one flat mesh; waves, sky reflection and sun glitter are all in the shader.
 import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
+import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
 
 const LAMPS = 16, LAMP_REACH = 420; // street lamps mirrored at once, and how far away (m)
 
@@ -119,8 +120,9 @@ function waterMaterial(ctx, color, lamps) {
   const { THREE } = ctx;
   const mat = new THREE.MeshPhongMaterial({ color, shininess: 200, specular: '#ffffff' });
   const u = ctx.sky.uniforms, waves = { value: waveTexture(THREE) };
+  const mirror = ctx.quality === 'cinematic' ? mirrorScene(ctx, mat) : null;
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uWaves: waves, uTime: u.time, uZenith: u.zenith, uHorizon: u.horizon, uGlow: u.glow, uGlowI: u.glowI, uSunDir: u.sunDir, uRain: u.rain, uNight: u.night, uLamps: lamps });
+    Object.assign(sh.uniforms, { uWaves: waves, uTime: u.time, uZenith: u.zenith, uHorizon: u.horizon, uGlow: u.glow, uGlowI: u.glowI, uSunDir: u.sunDir, uRain: u.rain, uNight: u.night, uLamps: lamps }, mirror);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWater;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWater = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -131,7 +133,8 @@ function waterMaterial(ctx, color, lamps) {
         uniform vec3 uZenith, uHorizon, uGlow, uSunDir;
         uniform float uTime, uGlowI, uRain, uNight;
         uniform vec4 uLamps[${LAMPS}];
-        vec2 slope(vec2 uv) { return texture2D(uWaves, uv).xy * 2.0 - 1.0; }`)
+        vec2 slope(vec2 uv) { return texture2D(uWaves, uv).xy * 2.0 - 1.0; }
+        ${mirror ? MIRROR_GLSL : ''}`)
       .replace('#include <normal_fragment_maps>', `
         vec2 wp = vWater.xz;
         vec3 toEye = cameraPosition - vWater;
@@ -142,7 +145,7 @@ function waterMaterial(ctx, color, lamps) {
         float wind = clamp(0.5 + 0.6 * gust.x, 0.0, 1.0); // 0: a calm slick, 1: ruffled
         float near = 1.0 - smoothstep(12.0, 70.0, far);
         vec2 sl = slope(mat2(0.91, -0.41, 0.41, 0.91) * wp / 13.7 + uTime * vec2(0.030, 0.019)) * (1.0 - smoothstep(150.0, 520.0, far));
-        if (far < 260.0) sl += slope(mat2(0.78, 0.62, -0.62, 0.78) * wp / 4.9 + uTime * vec2(-0.043, 0.056)) * (1.0 - smoothstep(60.0, 260.0, far));
+        if (far < 260.0) sl += slope(mat2(0.78, 0.62, -0.62, 0.78) * wp / 4.9 + sl * 0.06 + uTime * vec2(-0.043, 0.056)) * (1.0 - smoothstep(60.0, 260.0, far));
         // The larger waves bend the small ripples, which hides the straight rows of the tile.
         if (near > 0.0) sl += near * (0.3 + 0.7 * wind) * slope(mat2(0.34, 0.94, -0.94, 0.34) * wp / 2.3 + sl * 0.05 + uTime * vec2(0.075, -0.05));
         sl *= 0.14 * (0.4 + 1.2 * wind) * (1.0 + 0.6 * uRain);
@@ -165,6 +168,12 @@ function waterMaterial(ctx, color, lamps) {
         float toSun = max(0.0, dot(normalize(rd.xz + 1e-5), normalize(uSunDir.xz)));
         float band = uGlowI * 0.85 * toSun * toSun * toSun;
         vec3 skyCol = mix(mix(uHorizon, uGlow, band), uZenith, 1.0 - exp(-rd.y * mix(3.6, 2.4, band)));
+${mirror ? `
+        float level = uMirrorOn * (1.0 - smoothstep(0.3, 0.6, abs(vWater.y - 0.1)));
+        if (level > 0.0) {
+          vec4 bank = mirrored(vWater, eye, wn, 0.05 + 0.1 * wind + 0.05 * uRain);
+          skyCol = mix(skyCol, bank.rgb, bank.a * level);
+        }` : ''}
         float fres = 0.06 + 0.69 * pow(1.0 - max(dot(eye, wn), 0.0), 4.0);
         gl_FragColor.rgb = mix(gl_FragColor.rgb, skyCol, fres) + max(gl_FragColor.rgb - 0.6, 0.0) * fres;
         if (uNight > 0.02) {
@@ -180,6 +189,6 @@ function waterMaterial(ctx, color, lamps) {
           gl_FragColor.rgb += vec3(1.0, 0.66, 0.34) * (sum * uNight * (0.4 + fres));
         }`);
   };
-  mat.customProgramCacheKey = () => 'water';
+  mat.customProgramCacheKey = () => mirror ? 'water-mirror' : 'water';
   return mat;
 }
