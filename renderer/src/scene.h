@@ -28,9 +28,10 @@ struct Actor {
   uint32_t firstLight, lightCount;           // lamps that move along
   float speed, start, metres;                // m/s; where in the cycle it starts (0..1) and how far a cycle carries
   float x, z, turn, size, step, y[64];       // y: height of the ground every `step` metres along its way
-  float back, ahead, bend;                   // bend not 0: walks for ever, `ahead` metres, a half circle of this radius (to the right if positive), back until `back` metres behind the start, and round again
+  float back, ahead, bend;                   // bend not 0: walks for ever, `ahead` metres, a half circle of this radius (to the left if positive), back until `back` metres behind the start, and round again
   float round() const { return 2 * (back + ahead) + 6.2831853f * std::fabs(bend); }
   void at(float d, float* xzTurn) const;     // where it is after d metres
+  float gone(float t) const;                 // how many metres after t seconds: cars take their time round the ends of a loop
 };
 /// A lamp too small for rays to find reliably: seen directly it is drawn as a point (sparks.cpp), in mirrors it is a small ball of material extra -2.
 struct Spark { float p[3], r; float color[3], pad = 0; };

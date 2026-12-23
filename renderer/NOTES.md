@@ -49,7 +49,10 @@
 - Four fifths of the windows of a city are far away. As single panes they took 460 000 triangles; a row is now one strip, and
   `cutoutOpen` (`trace.wgsl`) lets rays through between the windows. That paid for fine house fronts up to 90 m.
 - Light from lamps in the haze (`lampHaze`) picks the point on the ray in even angles as seen from the lamp: nearly free of noise.
+- In the viewer, cars with a speed drive round a loop for ever (`loop` in `shots/avenyn-street.txt`, `rounds` in `tools/compile.cpp`); all have the same
+  timetable (`Actor::gone`), so they never meet. Their headlights are sorted into the cells of the lamp grid for every picture (`Renderer::drive`).
+  The compiler prints what stands in their way. The film (`--moving`) sends them straight on instead.
 
 ## Next
 Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: bare hands in December, flat rooms behind shop
-windows, large bricks in Haga, cars stand still in the interactive version.
+windows, large bricks in Haga.

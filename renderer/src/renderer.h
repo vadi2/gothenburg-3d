@@ -57,5 +57,7 @@ private:
   WGPUTexture tEnv = nullptr, tColor = nullptr, tDetail = nullptr, tAtlas[2] = {}; WGPUSampler samp = nullptr;
   WGPUComputePipeline pt = nullptr, pr = nullptr; WGPUBindGroup g0 = nullptr, g1 = nullptr;
   uint32_t nLights = 0;
+  Scene home; std::vector<Light> lamps; std::vector<std::pair<float, int>> stillLamps; std::vector<uint32_t> driving; std::vector<size_t> lit; // home: where the lamps were at first
+  void drive(const Scene& s);
   void bind();
 };

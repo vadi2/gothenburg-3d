@@ -30,7 +30,7 @@ void Renderer::setCrowd(const Scene& s) {
 void Renderer::walk(Scene& s, float t) {
   if (s.actors.empty() || s.actors[0].bend == 0) return; std::vector<float> d((s.actors.size() + 1) * 4); auto at = [&](size_t k, int c) { return s.instances[s.actors[k].instance].m[c * 4 + 3]; };
   for (size_t k = 0; k < s.actors.size(); k++) for (int c = 0; c < 3; c++) d[(k + 1) * 4 + size_t(c)] = -at(k, c);
-  s.move(t, s, false); for (size_t k = 0; k < s.actors.size(); k++) for (int c = 0; c < 3; c++) d[(k + 1) * 4 + size_t(c)] += at(k, c);
+  s.move(t, home, false); drive(s); for (size_t k = 0; k < s.actors.size(); k++) for (int c = 0; c < 3; c++) d[(k + 1) * 4 + size_t(c)] += at(k, c);
   g.write(moves, d.data(), d.size() * 4); bvh.shift(s); g.write(bNodes, bvh.nodes.data(), bvh.topNodes * sizeof(Node8)); for (uint32_t p : bvh.slots) g.write(bInst, &bvh.instances[p], sizeof(GpuInstance), p * sizeof(GpuInstance));
   if (crowd.walkers.empty()) return;
   for (size_t i = 0; i < crowd.walkers.size(); i++) { const Actor& a = s.actors[crowd.actor[i]]; auto& w = crowd.walkers[i]; float c = a.start + a.speed * t / a.metres; c = (c - floorf(c)) * float(a.phases); uint32_t p = std::min(uint32_t(c), a.phases - 1); w.a = a.firstMorph + p * a.vertCount; w.b = a.firstMorph + (p + 1) % a.phases * a.vertCount; w.u = c - float(p); }

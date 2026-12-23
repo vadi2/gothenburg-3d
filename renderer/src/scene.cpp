@@ -117,9 +117,18 @@ void Actor::at(float d, float* o) const {
   if (bend < 0) { side = -side; a = -a; } const float dx = sinf(turn), dz = cosf(turn); o[0] = x + dx * s + dz * side; o[1] = z + dz * s - dx * side; o[2] = turn + a;
 }
 
+float Actor::gone(float t) const {
+  const float d = speed * t; if (phases || bend == 0) return d;
+  const float half = round() / 2, L = back + ahead, turns = L + (half - L) / 2, W = std::min(half / 2, 60.f); // the middle of the first turn, and how far from it they brake
+  float u = d + back - turns, n = floorf(u / half + .5f); u = (u - n * half) / W; if (std::fabs(u) >= 1) return d;
+  const float v = u * u; return n * half + turns - back + W * u * (.4f + v * (1.2f - .6f * v)); // slope .4 in the turn, 1 where it joins the straight
+}
+
 static void place(const Actor& a, float d, float* m) { // rows of a 3x4 matrix; rigid things lean with the ground
   if (a.bend != 0) { float o[3]; a.at(d, o); float q = (d + a.back) / a.round(); q = (q - floorf(q)) * 63; int i = std::min(62, int(q)); // here the heights go once round
-    const float c = cosf(o[2]) * a.size, s = sinf(o[2]) * a.size, r[12] = {c, 0, s, o[0], 0, a.size, 0, a.y[i] + (a.y[i + 1] - a.y[i]) * (q - float(i)), -s, 0, c, o[1]}; memcpy(m, r, sizeof r); return; }
+    const float c = cosf(o[2]) * a.size, s = sinf(o[2]) * a.size, h = a.y[i] + (a.y[i + 1] - a.y[i]) * (q - float(i));
+    if (!a.phases) { const float sl = (a.y[i + 1] - a.y[i]) * 63 / a.round(), k = 1 / sqrtf(1 + sl * sl), r[12] = {c, -s * sl * k, s * k, o[0], 0, a.size * k, a.size * sl * k, h, -s, -c * sl * k, c * k, o[1]}; memcpy(m, r, sizeof r); return; }
+    const float r[12] = {c, 0, s, o[0], 0, a.size, 0, h, -s, 0, c, o[1]}; memcpy(m, r, sizeof r); return; }
   float dx = sinf(a.turn), dz = cosf(a.turn); auto y = [&](float s) { float q = std::clamp(s / a.step + 2, 0.f, 62.99f); int i = int(q); return a.y[i] + (a.y[i + 1] - a.y[i]) * (q - float(i)); };
   float slope = a.phases ? 0 : (y(d + 1.4f) - y(d - 1.4f)) / 2.8f, h = a.phases ? y(d) : (y(d + 1.4f) + y(d - 1.4f)) / 2, k = 1 / sqrtf(1 + slope * slope), g = a.size;
   float r[12] = {dz * g, -dx * slope * k * g, dx * k * g, a.x + dx * d, 0, k * g, slope * k * g, h, -dx * g, -dz * slope * k * g, dz * k * g, a.z + dz * d}; memcpy(m, r, sizeof r);
@@ -127,7 +136,7 @@ static void place(const Actor& a, float d, float* m) { // rows of a 3x4 matrix; 
 
 void Scene::move(float t, const Scene& was, bool corners) {
   for (const Actor& a : actors) {
-    float m0[12], *m = instances[a.instance].m; place(a, 0, m0); place(a, a.speed * t, m);
+    float m0[12], *m = instances[a.instance].m; place(a, 0, m0); place(a, a.gone(t), m);
     for (uint32_t i = a.firstLight; i < a.firstLight + a.lightCount; i++) { // rotation by m * m0^-1, both without scale
       const Light& w = was.lights[i]; Light& l = lights[i]; float p[3], q[3], e[3], f[3]; for (int k = 0; k < 3; k++) { p[k] = w.p[k] - m0[k * 4 + 3]; }
       for (int k = 0; k < 3; k++) { q[k] = m0[k] * p[0] + m0[4 + k] * p[1] + m0[8 + k] * p[2]; e[k] = m0[k] * w.dir[0] + m0[4 + k] * w.dir[1] + m0[8 + k] * w.dir[2]; }
