@@ -1165,10 +1165,6 @@ reflectedLight.directDiffuse *= fSun;`);
 const FACADE_PARS = /* glsl */ `
 varying vec4 vWall; flat varying vec4 vFac;
 uniform float uNight;
-// sun-shadow.js swaps the sun for a SunLight, so it is not among the directional lights.
-#if !defined(SUN_DIRECTION) && NUM_SUN_LIGHTS > 0
-#define SUN_DIRECTION sunLights[0].direction
-#endif
 #ifdef SKY_IN_GLASS
 uniform samplerCube uSky;
 #endif
