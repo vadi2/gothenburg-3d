@@ -3,11 +3,11 @@
 import { model, box, cyl } from './street-models.js';
 import { pole, plate, tube, weathered } from './street-models-fine.js';
 
-const STEEL = '#868d92', HEAD = '#565d62', IRON = '#2c3431', LENS = '#f3ead2', BOLT = '#9aa1a6', DARK = '#1f2523';
+const STEEL = '#868d92', HEAD = '#565d62', IRON = '#2c3431', LENS = '#f3ead2', GLASS = '#efeee8', BOLT = '#9aa1a6', DARK = '#1f2523';
 
 /** Marks what shines at night by a colour four times too bright; `shining` turns that back. */
-function lit(T, geo) {
-  const c = geo.attributes.color.array, l = new T.Color(LENS);
+function lit(T, geo, glass = LENS) {
+  const c = geo.attributes.color.array, l = new T.Color(glass);
   for (let i = 0; i < c.length; i += 3) if (Math.abs(c[i] - l.r) + Math.abs(c[i + 1] - l.g) + Math.abs(c[i + 2] - l.b) < 1e-4) { c[i] *= 4; c[i + 1] *= 4; c[i + 2] *= 4; }
   return geo;
 }
@@ -64,6 +64,21 @@ export function lanternFine(T) {
   for (const [r, y] of [[0.125, 3.88], [0.205, 4.262]]) parts.push([new T.TorusGeometry(r, 0.014, 4, 6).rotateX(Math.PI / 2).rotateY(Math.PI / 6 + Math.PI / 2).translate(0, y, 0), IRON]);
   parts.push([tube(T, [[-0.24, 3.62, 0], [0, 3.62, 0], [0.24, 3.62, 0]], 0.012, 1, 6), IRON]); // the bar for the lamplighter's ladder
   return weathered(lit(T, model(T, parts)), 4.6);
+}
+
+/** Among the post-war blocks: a white glass globe on a plain galvanised post with a service door, the lower part thicker. */
+export function globeFine(T) {
+  const parts = [
+    ...pole(T, 0.055, 0.055, 1.25, STEEL).filter((_, i) => i !== 1),
+    [cyl(T, 0.038, 0.055, 0.05, 12, 0, 1.275, 0), STEEL], // where it narrows
+    [cyl(T, 0.038, 0.038, 2.2, 12, 0, 2.4, 0), STEEL],
+    [cyl(T, 0.085, 0.05, 0.07, 16, 0, 3.5, 0), DARK], [cyl(T, 0.1, 0.1, 0.03, 16, 0, 3.545, 0), '#4a5054'], // the holder of the glass
+    [new T.SphereGeometry(0.225, 20, 14).translate(0, 3.74, 0), GLASS],
+    [plate(T, 0.062, 0.3, 0.014, 0.012, 0, 0.8, 0.048), '#7a8186'], // service door
+    [new T.CylinderGeometry(0.008, 0.008, 0.01, 6).rotateX(Math.PI / 2).translate(0, 0.9, 0.066), DARK],
+    [box(T, 0.045, 0.06, 0.004, 0, 1.6, 0.039), '#e3c13a'], [box(T, 0.028, 0.008, 0.002, 0, 1.6, 0.042), DARK], // its number
+  ];
+  return weathered(lit(T, model(T, parts), GLASS), 3.96);
 }
 
 /** A plain lamp of the 1950s and 60s: a steel post in two widths, opal glass, and a flat dome that is white underneath. */

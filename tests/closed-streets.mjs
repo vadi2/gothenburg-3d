@@ -80,7 +80,14 @@ try {
     /** Does v drive against the direction of its one-way street? Measured at the piece of the street that it is on, a car's length from its corners. */
     const wrongWay = (v) => {
       const { p, ow } = v.lane.seg;
-      if (!ow || v.heading === null || Math.min(v.s, v.lane.length - v.s) < v.type.length) return false; // still turning at a corner
+      const edge = Math.min(v.s, v.lane.length - v.s);
+      if (!ow || v.heading === null || edge < v.type.length) return false; // still turning at a corner
+      // traffic.js rounds corners over up to 7 m, and takes the heading from points 0.3 of a length before and behind: at a hairpin
+      // a car as far as that from the corner already faces the way of the next street, or still that of the last one.
+      if (edge < 7 + v.type.length * 0.3) {
+        const leaving = v.s > v.lane.length / 2, l = leaving ? v.route[0] : v.prev, k = leaving ? 0 : (l?.xz.length ?? 0) - 4;
+        if (l && Math.sin(v.heading) * (l.xz[k + 2] - l.xz[k]) + Math.cos(v.heading) * (l.xz[k + 3] - l.xz[k + 1]) > 0) return false;
+      }
       let best = Infinity, along = 0;
       for (let i = 0; i + 3 < p.length; i += 2) {
         const ax = p[i] / 10, az = -p[i + 1] / 10, dx = p[i + 2] / 10 - ax, dz = -p[i + 3] / 10 - az, l = Math.hypot(dx, dz) || 1;
