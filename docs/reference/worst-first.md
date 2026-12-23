@@ -1,10 +1,10 @@
 # Worst first
 
 The twenty largest differences between game and photos in the places looked at so far, largest first, by how much of the picture they spoil. Checked again
-23 December 2026 on `main` c88141e, b147e21 (rows 3, 11, 15) and e3dbc7c (rows 6, 7, 10), or 1a51b93 for rows marked (1a51), except rows marked "not rechecked". Area = the task that owns it. Photo names: [photos.md](photos.md).
+23 December 2026 on `main` c88141e, b147e21 (rows 3, 11, 15) and e3dbc7c (rows 6, 7, 10, 13, 19), or 1a51b93 for rows marked (1a51), except rows marked "not rechecked". Area = the task that owns it. Photo names: [photos.md](photos.md).
 Fixed one? Say so in your PR; I check and strike it here.
 
-Compared from the same positions in Standard. Cinematic was compared on earlier builds, with the same differences, and row 12 on c88141e; for rows 2, 3, 5, 7, 11, 15 and 16 it is still to be done.
+Compared from the same positions in Standard. Cinematic was compared on earlier builds, with the same differences; rows 2, 5, 12 and 16 on c88141e, also the same. For rows 3, 7, 11, 13, 15 and 19 it is still to be done.
 
 | # | Difference | Area | Where to see it | Photo, details |
 |---|---|---|---|---|
@@ -20,20 +20,20 @@ Compared from the same positions in Standard. Cinematic was compared on earlier 
 | 10 | Night: closed shops dark; Älvsborgsbron unlit; the water still rippled where the photo has it almost smooth. Black water and long streaks of light are right since #513, the sky since #485 | T15, T17 | `t=22.5` at -190,108; -4350,2000 | canal-night, night-ljus; [water](water-and-quays.md) |
 | 11 | **Chalmers looks like a housing estate**: yellow and white flats with balconies and six floors instead of three to five in red-brown brick with green copper edges. Its landmark Kopparbunken is orange sheet with windows instead of a closed green copper hexagon with ribs. On Guldheden four red slabs stand in red, yellow and white | T07, T09 | 350,1968 facing east; 852,2228 facing northwest; 30,3010 from 70 m up facing north | chalmers; [Chalmers and Guldheden](chalmers-and-guldheden.md) |
 | 12 | Högsbo's slabs grey concrete instead of yellow brick with green copper; its raw concrete church of 1966 with a free-standing tower is a gabled church of 1900; Pennygången dark red brick instead of grey and ochre bands | T07, T23 | -1796,3812; -2098,3992; -2972,3772 | majorna pp. 58 to 64; [suburbs](suburbs.md) |
-| 13 | Scandinavium's walls are red-brown and lean outwards; real: grey upright sheet between white posts, with a low white entrance wing and a curved glass roof (1a51) | T09 | 1132,850 facing east | centrum; [post-war](post-war-buildings.md) |
+| 13 | **Korsvägen, Liseberg and Scandinavium.** A road bridge on pillars crosses Korsvägen, where the streets meet on level ground; the brown brick corner house of 1912 and the block above it are yellow plaster; Liseberg has no pink entrance towers and is a mix of red boards and grey sheds. Scandinavium is red-brown and leans outwards instead of grey upright sheet with a glass entrance (1a51). Tested lines for the brick are ready | T01, T07, T09 | 1210,1195 facing yaw 316; 1455,1098 from 7 m up facing yaw 208; 1132,850 | korsvagen, centrum; [Korsvägen](korsvagen-liseberg-orgryte.md), [post-war](post-war-buildings.md) |
 | 14 | Nordstan is one glass block, 34.5 m high all round, nine floors along Östra Hamngatan where the real front has five, in rough grey-brown cast aluminium with projecting window boxes. The glass office block by Hisingsbron is a dark speckled cube without floors or depth (both 1a51) | T07 | 34,-28; 25,-120; -130,-790 facing east | centrum, hising-build; [post-war](post-war-buildings.md), [walls](walls-and-windows.md) |
 | 15 | **Kvillebäcken, blocks of about 2010 to 2015, drawn as flats of the 1940s**: red pitched tile roofs instead of flat grey and planted ones, plaster instead of white and grey fronts with set-back tops; 25 of 42 heights guessed | T07 | -1480,-1660 from 150 m up facing yaw 82; -1262,-1520 | kvillebacken; [suburbs](suburbs.md) |
 | 16 | Stenpiren: a stone wall instead of a concrete deck on pillars, cracked asphalt instead of light slabs with dark bands, the terminal's roof without its point | T17, T16, T09 | -604,112; -508,112 facing west | hamn-1, stenpiren; [harbour](harbour.md) |
 | 17 | Everything is freshly painted. Real wooden walls peel to grey wood in large flakes, plaster falls off at the foot, brown streaks run from gutters | T07 | Gårda 1638,893 | garda, bf M5; [walls](walls-and-windows.md) |
 | 18 | Yards, verges and shores too tidy: open lawn or pale paving with old-town lanterns where the photos have beds, hedges and globe lamps (suburbs), bushes and birches (Lundbyleden), stones, tall grass and red gravel (Röda Sten) | T02, T16, T01 | 2423,190; -200,-1916; -3930,2035 | ostra, lundbyleden, lundby; [suburbs](suburbs.md), [highways](bridges-and-highways.md) |
-| 19 | Footways: a field of slabs with one strip of setts, instead of two slab lines between small setts (not rechecked) | T16 | 1638,893; -1100,898 | gatuliv p. 31; [paving](streets-and-paving.md) |
+| 19 | **Cottages three floors tall.** Small houses without a class get a guessed height of 10 to 14 m: Hallandsstugan is 13.9 m instead of about 5.5, Gräfsnäsgården a red block, the low white restaurant by the pond three floors of panels | T07 | -1085,2275 facing yaw 65; -1270,2665 facing yaw 88 | slottsskogen-hus; [table](korsvagen-liseberg-orgryte.md) |
 | 20 | No dome lamps on wires over Avenyn; the medical library stands on the ground with a red roof instead of hanging out over its rock | T10, T07 | 330,560; -326,2638 | bf A2, majorna; [furniture](street-furniture-and-lamps.md), [post-war](post-war-buildings.md) |
 
 Struck off this time, looked at in Standard on e3dbc7c: streets in shade too dark and blue (#499: Andra Långgatan's asphalt went from `#43464b` to `#726f6d`, the photos have `#6b6465` to `#727678`); blue canals and missing
 chains on the quays (#513). Ny Tid moved into row 4.
 
 Struck off the round before, all looked at in Standard: Järntorget's fountain (#464) and domed brick house (#502); Lundbyleden flat and bare (#451, the rest is in row 18); the navy night sky (#485).
-Dropped without being fixed, because larger ones came in: orange benches, boxy cars of the 1980s, Karlatornet's lines, and large roofs of one colour seen from above ([roofs](roofs.md)). Guests at café tables came with #496; not compared yet.
+Dropped without being fixed, because larger ones came in: footways as a field of slabs with one strip of setts ([paving](streets-and-paving.md), not rechecked), orange benches, boxy cars of the 1980s, Karlatornet's lines, and large roofs of one colour seen from above ([roofs](roofs.md)). Guests at café tables came with #496; not compared yet.
 
 Struck off earlier the same day: Haga in one white-grey (#473) and its wall-to-wall shop fronts (#450); tree crowns as balls (#490); empty roofs on old houses (#446); the eastern
 suburbs in old-town parts (#483); Hertziahuset, Residenset and the court of appeal (#465); both big bridges' towers and truss (#491); even red brick (#463).

@@ -8,6 +8,7 @@ const HAGA = new Set(['Haga Nygata', 'Haga Östergata', 'Kaponjärgatan', 'Frig�
 const SQUARES = new Set(['Kungstorget']); // seen in the photo that the setts in arcs are made from
 const DARK = new Set(['Magasinsgatan', 'Vallgatan']);
 const SLABS = new Set(['Kungsgatan', 'Postgatan', 'Köpmansgatan']); // large slabs in rows, where they are for walking only
+export const WIDE = new Set(['Kungsportsavenyen']); // footways of some 15 m, paved in strips from the kerb to the houses
 // Red of the vertex colour: tells street-surfaces.js which setts these are. Other paving has up to 0.49, bunkers over 0.6.
 export const STONE_RED = { dark: 0.52, haga: 0.55, torg: 0.58, slabs: 0.61 };
 

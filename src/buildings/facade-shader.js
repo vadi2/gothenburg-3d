@@ -28,6 +28,8 @@ float fNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(fHash(i), fHash(i + vec2(1, 0)), f.x), mix(fHash(i + vec2(0, 1)), fHash(i + vec2(1, 1)), f.x), f.y);
 }
+// The ragged edge of render that has come off, -0.18 to 0.18.
+float fRagged(vec2 q) { return 0.2 * fNoise(q * vec2(2.3, 3.1)) + 0.1 * fNoise(q * 8.7) + 0.06 * fNoise(q * 27.0) - 0.18; }
 // Signed distance to a box and its anti-aliased coverage, where px is the size of a pixel in metres.
 float fBox(vec2 p, vec2 h) { vec2 d = abs(p) - h; return max(d.x, d.y); }
 float fCov(float d, float px) { return clamp(0.5 - d / px, 0.0, 1.0); }
@@ -508,11 +510,6 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         float board = fHash(vec2(floor(u / (style == 1 ? 0.2 : 0.22)), seed * 31.0)); // each board holds its paint in its own way
         float bare = smoothstep(0.0, 0.02 + 3.0 * px1, patchy * 0.6 + flake * 0.34 + 0.1 * board + 0.2 * age - 0.08 * smoothstep(0.5, 4.0, v) - (style == 4 ? 0.79 : 0.77));
         c = mix(c, vec3(0.3, 0.28, 0.255) * (0.75 + 0.5 * flake), near * bare);
-      } else if (!brick && !hewn && style == 2 && age > 0.45 && v < 3.0) {
-        // Render lets go at the foot, where the damp sits, and shows rough brick.
-        float loose = fNoise(p * 0.9 + seed * 83.0) * 0.7 + 0.3 * fNoise(p * 5.0) + 0.14 * age - 0.24 * smoothstep(0.4, 2.6, v) - 0.625;
-        float gone = smoothstep(0.0, 0.012 + px1, loose), rim = gone * (1.0 - smoothstep(0.012, 0.05 + px1, loose));
-        c = mix(c, fBricks(vec3(0.21, 0.15, 0.12), p, vec2(0.27, 0.085), 0.016, px), near * gone) * (1.0 - 0.35 * near * rim);
       }
     }
   }
@@ -594,6 +591,27 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     c *= mix(vec3(1.0), tint, shown);
     fTilt = photo.tilt * shown * (hewn && kind == 5 ? 0.55 : 1.0);
     fNook = mix(1.0, photo.occlusion, shown);
+    // Render lets go just above the plinth, where the damp sits: first the coat of paint and lime down to a grey undercoat,
+    // then that too, down to the bricks. On a few houses, in ragged patches wider than they are high.
+    float neglect = raised || brick || hewn || style != 2 ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
+    if (neglect > 0.6 && kind != 7 && v < 2.4 && px1 < 0.12) {
+      vec2 q = p + seed * 83.0;
+      float loose = 0.62 * fNoise(q * vec2(0.5, 0.8)) + 0.45 * neglect - 0.2 * (v - 0.42) - 0.665;
+      if (loose > -0.18) {
+        float edge = fRagged(q);
+        loose += edge;
+        float soft = 0.006 + 0.4 * px1, coat = smoothstep(-soft, soft, loose), gone = smoothstep(-soft, soft, loose - 0.07);
+        if (coat > 0.0) {
+          Photo bare = photoFixed(10, q, dx, dy);
+          vec3 under = vec3(0.31, 0.28, 0.24) * photo.tint * (0.7 + 0.4 * fNoise(q * 3.7) + 0.2 * fNoise(q * 61.0));
+          // Each coat is a finger thick and shades what lies just below its edge: is there less off a little higher up?
+          float below = clamp((edge - fRagged(q + vec2(0.0, 0.018))) * 45.0, 0.0, 1.0) * (1.0 - smoothstep(0.02, 0.05, px1));
+          float lip = 1.0 - 0.6 * below * (1.0 - smoothstep(0.015, 0.035, loose)), deep = 1.0 - (0.15 + 0.5 * below) * (1.0 - smoothstep(0.08, 0.11, loose));
+          c = mix(c, mix(under * lip, vec3(0.25, 0.15, 0.105) * bare.tint * deep, gone), coat * shown);
+          fTilt = mix(fTilt, bare.tilt * shown, gone); fNook = mix(fNook, mix(1.0, bare.occlusion, shown), gone);
+        }
+      }
+    }
     // Old paint comes off the boards in flakes, down to grey wood: on most houses hardly, on a few in whole patches, board by
     // board and most near the ground. The photo says in which order: the more orange its wood, the sooner it is bare.
     float age = smoothstep(0.45, 1.0, fract(seed * 47.3));
@@ -633,6 +651,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     else if (style == 5) half_ = seed < 0.45 ? vec2(bw * 0.46, cellH * 0.31) : seed < 0.75 ? vec2(bw * 0.3, cellH * 0.3) : vec2(bw * 0.46, cellH * 0.42);
     else if (style == 6) { half_ = vec2(1.7, 0.45); mid = cellH * 0.72; }
     else if (style == 7) { half_ = vec2(0.75, min(cellH * 0.34, 3.6)); mid = cellH * 0.54; }
+    if (style == 5 && brick && seed < 0.45) half_ = vec2(bw * 0.36, cellH * 0.29); // piers of brick between upright windows
     half_ = min(half_, vec2(bw * 0.46, cellH * 0.42));
     float id = fHash(vec2(bi + seed * 71.0, fl * 7.0 + seed * 13.0 + floor(L * 3.0)));
 
@@ -673,7 +692,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec2 q = vec2(x, y - mid);
     bool arched = half_.y > half_.x && (style == 7 || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5));
     float d = fHole(q, half_, arched);
-    float frameW = banded && !ground ? 0.015 : style == 5 ? 0.04 : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : 0.07;
+    float frameW = banded && !ground ? 0.015 : style == 5 ? (brick ? 0.07 : 0.04) : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : 0.07;
     float far = smoothstep(0.35, 1.3, px1), bandNear = 1.0 - smoothstep(0.15, 0.5, px1);
     float area = 4.0 * half_.x * half_.y / (bw * cellH);
     float open = mix(fCov(d, px1), portal ? 0.8 : door ? 0.0 : area, far);
@@ -708,7 +727,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       fSun = 1.0 - 0.85 * proud * near;
     }
 
-    vec3 frameC = style == 1 || style == 4 ? vec3(0.8, 0.78, 0.72) : style == 5 || style == 6 ? vec3(0.12) : trim;
+    vec3 frameC = style == 1 || style == 4 ? vec3(0.8, 0.78, 0.72) : (style == 5 && !brick) || style == 6 ? vec3(0.12) : trim;
     vec3 white = frameC;
     // On most wooden houses the boards around a window have the colour of the wall. Red houses have white ones.
     if ((style == 1 || style == 4) && fract(seed * 19.9) < 0.65 && base.r < base.g * 2.0) frameC = min(paint * 1.1 + 0.012, vec3(0.85));

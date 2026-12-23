@@ -102,6 +102,7 @@ int main(int argc, char** argv) {
   // A tram of the game with all its parts: three carriages of 10 m, `x, z` the middle of the first; so many of its seats (0..1) are taken.
   std::vector<Extra> signs;
   struct Rider { V3 at; int who; bool sits; float turn, way, speed; }; std::vector<Rider> riders;
+  struct Pane { V3 at, n; float wide, floor; int kind; }; std::vector<Pane> panes; const float BELOW = 33.2f; // the shop windows close by, and how far below them their guests are: see shop() in shaders/pathtrace.wgsl
   auto wholeTram = [&](float x, float z, float turn, float speed, float taken) {
     for (int k = 0; k < 3; k++) { const float cx = x - sinf(turn) * 10 * float(k), cz = z - cosf(turn) * 10 * float(k), ground = height(cx, cz);
       for (const char* part : {"trams-", "tram-detail-", "tram-glass-", "tram-interior-"}) extras.push_back({part + std::to_string(k), 0, 0, cx, cz, turn, {1, 1, 1}, speed});
@@ -174,12 +175,16 @@ int main(int argc, char** argv) {
       for (size_t t = 0; t < tris; t++) {
         V3 p[3], n[3], c[3]; float uv[3][2]; for (int k = 0; k < 3; k++) { uint32_t v = I[t * 3 + size_t(k)]; p[k] = q.point(pos(v)); n[k] = nor(v); c[k] = col(v); uv[k][0] = U[v * 2]; uv[k][1] = U[v * 2 + 1]; }
         if (away(p[0]) > REACH) continue; uint32_t v0 = I[t * 3]; float g = shines(L[v0]);
+        if (name == "terrace-glass") { world.tri(p, n, c, mats("clear glass", {.color = {.5f, .6f, .6f}, .rough = .02f, .kind = M_GLASS})); continue; } // wind screens round the outdoor tables
         if (R.empty()) {
+          if (L[v0] < -1.5f) continue; // the cards that say "Stängt": it is early evening
           int k = int(Q[v0] + .5f); static const char* names[] = {"shop sign", "awning cloth", "shop wood", "shop board", "shop metal", "shop stone"}; k = std::clamp(k, 0, 5); int b = int(g * 5 + .5f);
           Material mt{.rough = k == 1 ? .85f : k == 5 ? .75f : k == 4 ? .35f : .42f, .metal = k == 4 ? .85f : 0.f, .flags = F_ATLAS | F_WET, .extra = float(b) / 5 * 1.6f}; mt.kind = k == 2 || k == 3 ? M_PAINT : M_OPAQUE;
           world.tri(p, n, c, mats(std::string(names[k]) + (b ? " lit " + std::to_string(b) : ""), mt), uv, true); continue; }
         float room = R[v0], w = std::fmod(std::fabs(room), 100.f), l = g * (.55f + .55f * .9f);
         uint32_t id = uint32_t(std::clamp(w * 20 + .5f, 1.f, 255.f)) | (room < 0 ? 256u : 0u) | uint32_t(std::clamp(l * .72f * 255, 0.f, 255.f)) << 16;
+        if (away(p[0]) < 45) { id |= 1u << 9; if (t % 2 == 0) { V3 a = p[0], b = p[0]; for (int k = 1; k < 3; k++) { a = {std::min(a.x, p[k].x), std::min(a.y, p[k].y), std::min(a.z, p[k].z)}; b = {std::max(b.x, p[k].x), std::max(b.y, p[k].y), std::max(b.z, p[k].z)}; }
+          const float cu = (uv[0][0] + uv[1][0] + uv[2][0]) / 3 * 4, cv = (uv[0][1] + uv[1][1] + uv[2][1]) / 3 * 7; panes.push_back({(a + b) * .5f, norm({n[0].x, 0, n[0].z}), std::hypot(b.x - a.x, b.z - a.z), p[0].y - (uv[0][1] * 7 - std::floor(cv)) * 2.8f + .44f, int(cu) + 4 * (6 - int(cv))}); } }
         world.triRaw(p, n[0], uv, id, mats("shop window", {.rough = .02f, .kind = M_SHOP}), true);
         if (t % 2 == 0) { // one lamp of the list for each pane: what falls out onto the pavement
           V3 far = p[0]; float top = 0; for (int k = 1; k < 3; k++) { V3 e = p[k] - p[0]; if (dot(e, e) > top) { top = dot(e, e); far = p[k]; } }
@@ -218,6 +223,29 @@ int main(int argc, char** argv) {
         // The kerbstone stands a little higher than the pavement: its back, which the game leaves out.
         if (!wear && u < .4f && n[0].y > .9f) for (int k = 0; k < 3; k++) { int j = (k + 1) % 3, i = (k + 2) % 3; if (uv[k][0] < .3f || uv[j][0] < .3f || uv[i][0] > .3f) continue; const V3 down{0, .09f, 0}, out = norm({(p[k].x + p[j].x) * .5f - p[i].x, 0, (p[k].z + p[j].z) * .5f - p[i].z});
           V3 a[3] = {p[k], p[j], p[j] - down}, b[3] = {p[k], p[j] - down, p[k] - down}, m[3] = {out, out, out}; float ua[3][2] = {{uv[k][0], uv[k][1]}, {uv[j][0], uv[j][1]}, {uv[j][0] + .09f, uv[j][1]}}, ub[3][2] = {{uv[k][0], uv[k][1]}, {uv[j][0] + .09f, uv[j][1]}, {uv[k][0] + .09f, uv[k][1]}}; world.tri(a, m, w, kerb, ua); world.tri(b, m, w, kerb, ub); } }
+      continue;
+    }
+    if (path == "buildings/balconies") { // a slab, a frame of steel with sheet metal in it, a rail; and what people keep there
+      const uint16_t slab = mats("balcony slab", {.color = {.42f, .41f, .39f}, .rough = .85f, .layer = mats.layer("concrete"), .scale = 2.f, .flags = F_WET}), steel = mats("balcony steel", {.rough = .4f}), sheet = mats("balcony sheet", {.rough = .5f}), dark = mats("balcony things", {.rough = .7f}), twig = mats("balcony spruce", {.color = {.028f, .05f, .022f}, .rough = .8f});
+      const bool winter = opt.count("season") && opt["season"] == "winter";
+      for (size_t k = 0; k < count; k++) { Mat4 q; memcpy(q.m, M + k * 16, 64); const V3 o = q.point({0, 0, 0}), X = q.dir({1, 0, 0}), Z = q.dir({0, 0, 1}); const float r = away(o); if (r > REACH) continue;
+        const float w = std::sqrt(dot(X, X)), d = 1.25f * std::sqrt(dot(Z, Z)); Frame f{o, norm(X), {0, 1, 0}, norm(Z)}; V3 c = IC ? V3{IC[k * 3], IC[k * 3 + 1], IC[k * 3 + 2]} : V3{.6f, .6f, .6f};
+        uint32_t dice = uint32_t(int(o.x * 7)) * 73856093u ^ uint32_t(int(o.y * 5)) * 19349663u ^ uint32_t(int(o.z * 7)) * 83492791u; auto roll = [&] { dice = dice * 1664525u + 1013904223u; return float(dice >> 16) / 65536; }; roll(); roll();
+        box(world, f, -w, w, -.16f, 0, 0, d, {1, 1, 1}, slab); const V3 grey{.5f, .5f, .5f};
+        if (r > MID) { box(world, f, -w, w, .06f, 1, d - .06f, d - .03f, c, sheet); box(world, f, -w, -w + .03f, .06f, 1, 0, d - .03f, c, sheet); box(world, f, w - .03f, w, .06f, 1, 0, d - .03f, c, sheet); continue; }
+        const float a = w - .04f, e = d - .05f; const V3 corner[4] = {{-a, 0, .02f}, {-a, 0, e}, {a, 0, e}, {a, 0, .02f}}; auto at3 = [&](V3 p) { return f.at(p.x, p.y, p.z); };
+        for (int s3 = 0; s3 < 3; s3++) { V3 p0 = corner[s3], p1 = corner[s3 + 1], dir = norm(p1 - p0); const float L = std::sqrt(dot(p1 - p0, p1 - p0)); const V3 out = cross(dir, {0, 1, 0}) * -1.f; const int posts = L > 2 ? 3 : 1;
+          for (int j = 0; j <= posts; j++) { V3 b = p0 + dir * (L * float(j) / float(posts)); tube(world, at3(b), at3(b + V3{0, 1.03f, 0}), .018f, 6, steel, grey); }
+          for (float y : {.085f, .95f}) tube(world, at3(p0 + V3{0, y, 0}), at3(p1 + V3{0, y, 0}), .013f, 5, steel, grey); tube(world, at3(p0 + V3{0, 1.04f, 0}), at3(p1 + V3{0, 1.04f, 0}), .024f, 8, steel, grey);
+          const bool ribs = r < NEAR; const int n = ribs ? std::max(4, int(L / .038f)) : 1; const V3 off = out * -.03f; // trapezoid ribs, 76 mm apart
+          for (int j = 0; j < n; j++) { V3 u0 = p0 + dir * (L * float(j) / float(n)) + off, u1 = p0 + dir * (L * float(j + 1) / float(n)) + off; if (ribs) { u0 = u0 + out * (j % 2 ? .016f : 0.f); u1 = u1 + out * (j % 2 ? 0.f : .016f); }
+            const V3 lo{0, .1f, 0}, hi{0, .93f, 0}; world.quad(at3(u0 + lo), at3(u1 + lo), at3(u1 + hi), at3(u0 + hi), c, sheet); world.quad(at3(u1 + lo), at3(u0 + lo), at3(u0 + hi), at3(u1 + hi), c * .9f, sheet); } }
+        if (roll() < .45f) { // a table and a chair, their upper edges just over the rail's shadow
+          const float u = (roll() - .5f) * w; const V3 col = roll() < .5f ? V3{.05f, .05f, .05f} : V3{.4f, .27f, .15f}; tube(world, f.at(u, .7f, .6f), f.at(u, .72f, .6f), .3f, 12, dark, col); tube(world, f.at(u, 0, .6f), f.at(u, .7f, .6f), .025f, 6, dark, col); box(world, f, u + .5f, u + .92f, .42f, .46f, .4f, .82f, col, dark); box(world, f, u + .9f, u + .93f, .46f, 1.02f, .4f, .82f, col, dark); }
+        if (roll() < .4f) { // a box of spruce on the rail
+          const float u = (roll() - .5f) * w, L = .35f + roll() * .3f; box(world, f, u - L, u + L, .86f, 1.06f, d, d + .17f, roll() < .5f ? V3{.05f, .05f, .05f} : V3{.35f, .12f, .07f}, dark);
+          for (int j = 0; j < 90; j++) { const float x = u + (roll() * 2 - 1) * L * .95f; V3 b = f.at(x, 1.05f, d + .085f), g = norm(f.T * (roll() * 2 - 1) + f.B * (.5f + roll()) + f.N * ((roll() * 2 - 1) * .9f)); const V3 side = norm(cross(g, {roll(), roll(), roll()})) * .022f; const float h = .12f + roll() * .16f; world.quad(b - side, b + side, b + g * h + side * .2f, b + g * h - side * .2f, {1, 1, 1}, twig); world.quad(b + side, b - side, b + g * h - side * .2f, b + g * h + side * .2f, {1, 1, 1}, twig); } }
+        if (winter && roll() < .35f) { for (float u = -a; u < a; u += .11f) { const float x = u, sag = .03f * sinf(u * 14); V3 p = f.at(x, 1.0f + sag, e + .035f); const float b = .5f + roll() * .5f; s.sparks.push_back({{p.x, p.y, p.z}, .007f, {37 * b, 20.5f * b, 7.4f * b}}); } } }
       continue;
     }
     if (at.contains("aWall")) {
@@ -402,6 +430,19 @@ int main(int argc, char** argv) {
       o.quad(at - x * r - y * r, at + x * r - y * r, at + x * r + y * r, at - x * r + y * r, {1, 1, 1}, lamp); } }
     Instance i{}; const float h = cosf(e.turn), q = sinf(e.turn), a = height(e.x + q * 1.5f, e.z + h * 1.5f), b = height(e.x - q * 1.5f, e.z - h * 1.5f), sl = (a - b) / 3, k = 1 / std::sqrt(1 + sl * sl); // stands like the carriage, see `extras` above
     const float m[12] = {h, -q * sl * k, q * k, e.x, 0, k, sl * k, (a + b) / 2, -q, -h * sl * k, h * k, e.z}; memcpy(i.m, m, sizeof m); i.tint = 0xffffffff; if (MOVING > 0 && e.speed > 0) i.pad = actor(e.x, e.z, e.turn, 1, e.speed); report["tram signs"] += o.tris(); many.push_back({std::move(o), {i}}); }
+  if (opt.count("people")) { // guests in cafés and shops, at real tables: S sits, T has a counter, D stands about
+    static const char* what = ".SSSDDDDDDD.DDDDSSDDD.D.D..."; std::vector<V3> had; uint32_t dice = 77; int last = 0; auto roll = [&] { dice = dice * 1664525u + 1013904223u; return float(dice >> 16) / 65536; };
+    const uint16_t wood = mats("guest table", {.color = {.2f, .1f, .05f}, .rough = .35f}), iron = mats("guest chair", {.color = {.045f, .04f, .038f}, .rough = .45f}), china = mats("guest china", {.color = {.75f, .74f, .7f}, .rough = .2f}), flame = mats("guest candle", {.emit = {60, 32, 11}, .kind = M_EMIT, .extra = .15f});
+    auto guest = [&](V3 p, V3 to, bool sits) { int who = int(roll() * 14); if (who == last) who = (who + 5) % 14; last = who; riders.push_back({p, who, sits, std::atan2(to.x, to.z), 0, 0}); };
+    for (auto& q : panes) { const V3 T{q.n.z, 0, -q.n.x}, in = q.n * -1.f; const char k = what[std::clamp(q.kind, 0, 27)]; if (k == '.' || q.wide < .9f || roll() > (k == 'S' ? .9f : .65f)) continue;
+      V3 c = V3{q.at.x, q.floor - BELOW, q.at.z} + in * (k == 'S' ? .62f + roll() * .35f : .9f + roll() * 1.3f) + T * ((roll() - .5f) * .3f); bool near = false; for (auto& h : had) near |= std::hypot(h.x - c.x, h.z - c.z) < (k == 'S' ? 1.95f : 1.1f); if (near) continue; had.push_back(c);
+      if (k == 'D') { const float a = roll() * 6.2832f; guest(c, {sinf(a), 0, cosf(a)}, false); if (roll() < .35f) guest(c + V3{sinf(a), 0, cosf(a)} * .85f, {-sinf(a), 0, -cosf(a)}, false); continue; }
+      const V3 up{0, 1, 0}; Frame f{c, T, up, in}; box(world, f, -.35f, .35f, .72f, .75f, -.35f, .35f, {1, 1, 1}, wood); world.quad(f.at(-.35f, .75f, -.35f), f.at(-.35f, .75f, .35f), f.at(.35f, .75f, .35f), f.at(.35f, .75f, -.35f), {1, 1, 1}, wood); tube(world, c, c + up * .72f, .03f, 8, iron, {1, 1, 1}); tube(world, c, c + up * .02f, .22f, 12, iron, {1, 1, 1});
+      tube(world, f.at(.05f, .75f, .04f), f.at(.05f, .82f, .04f), .032f, 10, china, {1, 1, 1}); tube(world, f.at(.05f, .82f, .04f), f.at(.05f, .85f, .04f), .009f, 6, flame, {1, 1, 1});
+      for (float side : {-1.f, 1.f}) { const V3 to = T * -side, at = c + T * (side * .7f); Frame s{at, cross(up, to), up, to}; box(world, s, -.21f, .21f, .41f, .45f, -.21f, .21f, {1, 1, 1}, iron); for (float u : {-.19f, .19f}) for (float w : {-.19f, .19f}) tube(world, s.at(u, 0, w), s.at(u, w < 0 ? .88f : .42f, w), .014f, 5, iron, {1, 1, 1}); box(world, s, -.2f, .2f, .68f, .88f, -.215f, -.195f, {1, 1, 1}, iron);
+        if (roll() < .8f) { guest(at, to, true); const V3 cup = c + T * (side * .22f) + in * -.12f; tube(world, cup + up * .752f, cup + up * .757f, .07f, 12, china, {1, 1, 1}); tube(world, cup + up * .757f, cup + up * .82f, .026f, 10, china, {1, 1, 1}, .04f); } } }
+    printf("%zu shop windows close by, with %zu tables or groups behind them\n", panes.size(), had.size());
+  }
   // People, where the game has them, and those a file of extras puts before the camera: "person x z heading pose" (pose 0-2 walk, 3 stands).
   People folk; if (opt.count("people") && folk.open(opt["people"])) {
     std::map<int, std::vector<Instance>> in; std::vector<V3> taken; const float CROWD = opt.count("crowd") ? strtof(opt["crowd"].c_str(), nullptr) : 170;
@@ -475,7 +516,7 @@ int main(int argc, char** argv) {
       a.shows = .7f; // half a ball of glass
       s.lights.push_back(a); if (away(p) < MID) bowl(world, p, .15f, .06f, k < 1 ? mats(low ? "path lamp" : "side street lamp", {.emit = {300 * k, 205 * k, 118 * k}, .kind = M_EMIT, .extra = .15f}) : lens); }
   }
-  for (int k = 0; k < 2; k++) { std::ifstream f(std::string(argv[1]) + (k ? "/shop-rooms.png" : "/shop-fronts.png"), std::ios::binary); if (f) s.atlas[k].assign(std::istreambuf_iterator<char>(f), {}); }
+  for (int k = 0; k < 3; k++) { std::ifstream f(std::string(argv[1]) + (k == 2 ? "/shop-photos.jpg" : k ? "/shop-rooms.png" : "/shop-fronts.png"), std::ios::binary); if (f) s.atlas[k].assign(std::istreambuf_iterator<char>(f), {}); }
 
   auto add = [&](Geo& o) { Mesh me{uint32_t(s.index.size()), uint32_t(o.index.size() / 3)}; uint32_t b = uint32_t(s.verts.size()); s.verts.insert(s.verts.end(), o.verts.begin(), o.verts.end()); for (uint32_t i : o.index) s.index.push_back(b + i); s.triMat.insert(s.triMat.end(), o.mat.begin(), o.mat.end()); s.meshes.push_back(me); return uint32_t(s.meshes.size() - 1); };
   Instance one{}; one.m[0] = one.m[5] = one.m[10] = 1; one.mesh = add(world); s.instances.push_back(one);
