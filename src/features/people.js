@@ -27,10 +27,10 @@ const WALK = { footway: [1, 0.8], pedestrian: [2.2, 2.2], living_street: [1.2, 2
 const QUIET = new Set(['parking', 'taxi_or_ride_share_service', 'storage_facility', 'home_service', 'automotive_service', 'building_or_construction_service', '']);
 const LIVELY = /restaurant|eatery|cafe|coffee|bar$|store|shopping|station|theat|museum/;
 
-const TOPS = ['#1f2226', '#26324a', '#26324a', '#4a4f57', '#7d8288', '#b9a888', '#8a7a5c', '#3d5240', '#8c4a2f', '#c79a3a', '#6b2733', '#7fa0b8', '#dcd8cf', '#dcd8cf', '#e0b62c', '#a33b34', '#4f7a78', '#c4908a', '#93a88f', '#5a4a70', '#2f6782'];
-const COATS = ['#1f2226', '#26324a', '#a08560', '#b8a27c', '#8d8f8c', '#6b6256', '#3b3f45', '#4c5a48', '#7a3b2e'];
-const JEANS = ['#2b3a55', '#2b3a55', '#3f5678', '#1f2a3d', '#5f7793', '#23252b'];
-const LEGS = ['#1c1d21', '#1c1d21', '#2a2f3b', '#54575c', '#8d7f66', '#3a332d', '#5b5f4a'];
+const TOPS = ['#2b2e33', '#26324a', '#26324a', '#4a4f57', '#7d8288', '#b9a888', '#8a7a5c', '#3d5240', '#8c4a2f', '#9c6f38', '#6b2733', '#7fa0b8', '#dcd8cf', '#dcd8cf', '#a33b34', '#4f7a78', '#c4908a', '#93a88f', '#5a4a70', '#2f6782'];
+const COATS = ['#2b2e33', '#26324a', '#a08560', '#b8a27c', '#8d8f8c', '#6b6256', '#3b3f45', '#4c5a48', '#7a3b2e'];
+const JEANS = ['#2b3a55', '#2b3a55', '#3f5678', '#1f2a3d', '#5f7793', '#2b2d33'];
+const LEGS = ['#292a2f', '#292a2f', '#2a2f3b', '#54575c', '#8d7f66', '#3a332d', '#5b5f4a'];
 const SKINS = ['#f0c9ae', '#f0c9ae', '#e6b795', '#e6b795', '#d3a07a', '#a8744f', '#7a4f35', '#573726'];
 const DARK_HAIRS = ['#4a3323', '#33241b', '#1f1815', '#191615'];
 const HAIRS = ['#d9b777', '#c79f5c', '#a57c48', '#6d4a2f', '#4a3323', '#2a1f1a', '#191615', '#a9a6a0', '#9c4f2a'];
@@ -39,7 +39,7 @@ const OUT = [[0, 0.22], [3, 0.05], [5, 0.05], [7, 0.45], [9, 0.75], [11, 1], [20
 const POSE_NONE = 0, POSE_PHONE = 1, POSE_TALK = 2, POSE_KNEES = 3, POSE_LOUNGE = 4, POSE_BENCH = 5; // from 3 on: sitting
 const PARKS = new Set(['park', 'garden', 'village_green']);
 const LAWN = 0.9;                    // groups sitting on the grass per 40 m cell of park, at noon
-const SPORTY = ['#d9482b', '#e0b62c', '#2f8fc4', '#3fa36b', '#1f2226', '#e8e6e0', '#c23b78'];
+const SPORTY = ['#d9482b', '#e07a3a', '#2f8fc4', '#3fa36b', '#2b2e33', '#e8e6e0', '#c23b78'];
 
 export default {
   name: 'people',

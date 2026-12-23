@@ -50,7 +50,7 @@ export default {
         if (y < y0) y0 = y; if (y > y1) y1 = y;
       }
       boxes[si * 4] = x0 /= 10; boxes[si * 4 + 1] = -(y1 /= 10); boxes[si * 4 + 2] = x1 /= 10; boxes[si * 4 + 3] = -(y0 /= 10);
-      if (s.tu || (s.lv < 0 && !s.br) || (s.t !== 'road' && s.t !== 'rail') || s.c === 'unknown') continue;
+      if (s.tu || (s.lv < 0 && !s.br) || (s.t !== 'road' && s.t !== 'rail') || (s.t === 'rail' && s.c === 'unknown')) continue;
       if (shore.allDry(x0, -y1, x1, -y0)) continue;
       let wet = 0;
       for (let i = 0; i < p.length - 2; i += 2) {
@@ -60,10 +60,11 @@ export default {
       }
       if (wet < 1) continue;
       const rail = s.t === 'rail';
+      const bridge = rail || s.br || s.c === 'unknown'; // unclassified streets over a canal carry no bridge flag
       decks.push({
         s, rail, wet, box: [x0, -y1, x1, -y0], xz: flatToXZArray(p), hw: (rail ? RAIL_W : ROAD_WIDTH[s.c] ?? 4) / 2,
-        major: wet > MAJOR_SPAN && (!!s.br || rail),
-        profile: wet > MAJOR_SPAN && (s.br || rail) ? (wet > 300 ? HIGH : RIVER) : s.br || rail ? CANAL : PIER,
+        major: wet > MAJOR_SPAN && !!bridge,
+        profile: wet > MAJOR_SPAN && bridge ? (wet > 300 ? HIGH : RIVER) : bridge ? CANAL : PIER,
         lift: rail ? 0.1 : PATHS.has(s.c) ? 0.1 : 0.14,
         // Overlapping decks differ by a few cm between samples, so pavements and tracks stand clear of the asphalt.
         kerb: rail ? 0 : PATHS.has(s.c) ? 0.11 : s.c === 'cycleway' ? 0.05 : 0,

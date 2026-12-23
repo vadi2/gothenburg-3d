@@ -4,6 +4,7 @@
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { clearLens } from '../core/lens-fade.js';
 
 export const CONTACT_H = 5.5;     // contact wire above the ground (m); a pantograph should reach this
 const SPAN_CLEAR = 0.4;           // lowest point of a span wire above the contact wire
@@ -375,7 +376,7 @@ async function build(ctx) {
     addTile(new THREE.Mesh(g, wire.material), WIRE_REACH);
   }
 
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const mat = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const o = new THREE.Object3D(), geo = supportGeometries(THREE);
   // Instances per tile so they can be culled.
   function instances(g, items, size, reach, shadow, place) {

@@ -174,9 +174,20 @@ function grassMaterial(THREE, uniforms, flowers) {
         // Each tile is turned a quarter, a half or not at all, so that they do not look alike.
         float luck = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453), quarter = floor(luck * 4.0) * 1.5707963;
         mat2 turn = mat2(cos(quarter), sin(quarter), -sin(quarter), cos(quarter));
-        vec2 at = cell + turn * spot.xy, uv2 = vec2(at.x - gCentre.x, gCentre.y - at.y) / gView + 0.5;
+        vec2 at = cell + turn * spot.xy, from = at;
+        #ifndef FLOWERS
+        // A tuft grows if there is grass a hand away on one side: lawns fray at their edges, over paths and kerbs.
+        float way = fract(spot.z * 13.7 + luck) * 6.2831853;
+        from += vec2(cos(way), sin(way)) * 0.2;
+        #endif
+        vec2 uv2 = vec2(from.x - gCentre.x, gCentre.y - from.y) / gView + 0.5;
         vec3 ground = texture2D(gGround, uv2).rgb;
         float green = ground.g - max(ground.r, ground.b), away = distance(at, cameraPosition.xz), size = fract(spot.z + luck);
+        #ifndef FLOWERS
+        // Paths lie higher than the lawn: towards one, tufts rise until they stand on it.
+        vec3 under = texture2D(gGround, vec2(at.x - gCentre.x, gCentre.y - at.y) / gView + 0.5).rgb;
+        float over = clamp(1.4 - 1.6 * (under.g - max(under.r, under.b)) / max(green, 0.02), 0.0, 1.0);
+        #endif
         float clump = sin(at.x * 0.9 + 2.0 * sin(at.y * 0.37)) * sin(at.y * 0.8 + 2.0 * sin(at.x * 0.31));
         float tall = (0.09 + 0.06 * size + 0.04 * clump) * smoothstep(0.014, 0.03, green) * (1.0 - smoothstep(0.65, 1.0, away / gReach));
         if (max(abs(uv2.x - 0.5), abs(uv2.y - 0.5)) > 0.5) tall = 0.0;
@@ -199,7 +210,7 @@ function grassMaterial(THREE, uniforms, flowers) {
         if (tall > 0.02) {
           vec2 foot = at + turn * root, side = turn * position.xz * mix(1.0 + away * 0.12, tall, tip);
           float sway = (sin(gTime * 1.7 + at.x * 0.35 + at.y * 0.22) * 0.6 + sin(gTime * 4.1 + spot.z * 6.3) * 0.25) * tip * tall;
-          transformed = vec3(foot.x + side.x + sway * 0.25, gHeight(foot) - 0.07 + tip * (position.y * tall + 0.05), foot.y + side.y + sway * 0.12);
+          transformed = vec3(foot.x + side.x + sway * 0.25, gHeight(foot) - 0.07 + over * 0.18 + tip * (position.y * tall * (1.0 - 0.35 * over) + 0.05), foot.y + side.y + sway * 0.12);
         }
         // Dark at the root, light and a little yellow at some of the tips.
         // Far away they average out to the colour of the ground, so the patch has no visible edge.
