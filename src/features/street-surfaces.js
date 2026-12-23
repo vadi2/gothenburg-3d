@@ -73,7 +73,7 @@ const COMMON = /* glsl */`
     slope = texture2D(bumps, one).rg * 0.5 - 0.25;
     rough = 0.92 - 0.3 * a.r;
     // Blotches of a hand's width, which keep the ground alive between the grit at your feet and the large ones further off.
-    float mottle = mix(1.0, 0.8 + 0.4 * texture2D(noise, two * 0.7).y, 1.0 - smoothstep(0.03, 0.12, fwidth(one.x) + fwidth(one.y)));
+    float mottle = mix(1.0, 0.9 + 0.2 * texture2D(noise, two * 0.7).y, 1.0 - smoothstep(0.03, 0.12, fwidth(one.x) + fwidth(one.y)));
     stones = vec3(0.2, 0.185, 0.165) * smoothstep(0.66, 0.78, a.r) * (0.3 + 0.7 * far.x);
     // Fine cracks where the asphalt is oldest, which is also where it has gone pale.
     float cracks = cracked * b.a * smoothstep(0.5, 0.75, far.x * 0.6 + close.x * 0.4) * smoothstep(0.35, 0.65, close.y);
