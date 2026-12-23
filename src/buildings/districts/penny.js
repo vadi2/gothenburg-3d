@@ -1,7 +1,7 @@
 // The fronts of Pennygången, after the photo in the city museum's book: groups of one to six narrow panes in orange frames that fill
 // the ochre band, white ones below, black downpipes, entrances as deep openings with a trellis beside them, and vents along the
 // edge of the roof. One stairwell is a stretch of five bays that repeats; it begins at the downpipe beside the entrance.
-import { LAMELLA, MODERN, PLAIN, F_RAISED, ENTRANCES } from '../styles.js';
+import { LAMELLA, MODERN, PLAIN, F_RAISED, ENTRANCES, DOOR_SHIFT, HOME } from '../styles.js';
 
 const LENGTH = 16.5; // m of the stretch the numbers below are given in
 // Middle and number of panes. A single pane has a closed hatch beside it.
@@ -27,7 +27,9 @@ export function dressPenny(t, d, { ax, ay, ux, uy, L, base, bottom, eaves, floor
   const flat = (u0, u1, y0, y1, out) => { t.setNormal(nx, 0, nz); P(u0, y0, out); P(u1, y0, out); P(u1, y1, out); P(u0, y1, out); t.quad(); };
   const side = (u, y0, y1, o0, o1, s) => { t.setNormal(ux * s, 0, -uy * s); const [a, b] = s > 0 ? [o1, o0] : [o0, o1]; P(u, y0, a); P(u, y0, b); P(u, y1, b); P(u, y1, a); t.quad(); };
   const level = (u0, u1, y, o0, o1, s) => { t.setNormal(0, s, 0); const [a, b] = s > 0 ? [o1, o0] : [o0, o1]; P(u0, y, a); P(u1, y, a); P(u1, y, b); P(u0, y, b); t.quad(); };
-  const paint = (hex) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, seed, 1, F_RAISED); };
+  const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
+  const paint = (hex, flags = F_RAISED, own = seed) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, own, 1, flags); };
+  const luck = (c, f) => { const v = Math.sin((ax + ux * c) * 127.1 + (ay + uy * c) * 311.7 + f * 74.7) * 43758.5453; return Math.floor((v - Math.floor(v)) * 255); };
   const bar = (u0, u1, y0, y1, o0, o1) => { flat(u0, u1, y0, y1, o1); side(u0, y0, y1, o0, o1, -1); side(u1, y0, y1, o0, o1, 1); };
   t.setDepth(0);
 
@@ -37,7 +39,7 @@ export function dressPenny(t, d, { ax, ay, ux, uy, L, base, bottom, eaves, floor
     if (c - w < 0.25 || c + w > L - 0.25) return false;
     paint(hex); flat(c - w - 0.06, c + w + 0.06, y0 - 0.02, y1 + 0.03, 0.022);
     for (let i = 1; i < n; i++) flat(c - w + i * PANE - 0.035, c - w + i * PANE + 0.035, y0, y1, 0.04);
-    t.setColor(cap.set(hex)); t.setFac(MODERN, 200, 2, F_RAISED); t.setNormal(nx, 0, nz);
+    t.setColor(cap.set(hex)); t.setFac(MODERN, luck(c, f), 2, LAMPLIT); t.setNormal(nx, 0, nz);
     P(c - w, y0, 0.03, 0, H, l, 2 * H); P(c + w, y0, 0.03, to, H, l, 2 * H); P(c + w, y1, 0.03, to, 2 * H, l, 2 * H); P(c - w, y1, 0.03, 0, 2 * H, l, 2 * H); t.quad();
     return true;
   };
@@ -78,11 +80,12 @@ export function dressPenny(t, d, { ax, ay, ux, uy, L, base, bottom, eaves, floor
     const y = Math.min(0.45, Math.max(0.01, ground(s0) + 0.04, ground(s1) + 0.04)); // the floor, above the lawn
     t.setColor(col); t.setFac(LAMELLA | (15 << 4), seed, floors, 0); // the plinth under the opening
     t.setNormal(nx, 0, nz); P(a, foot, 0, a, 0.5, L, eaves); P(b, foot, 0, b, 0.5, L, eaves); P(b, 0, 0, b, 1, L, eaves); P(a, 0, 0, a, 1, L, eaves); t.quad();
-    paint(d.sheet); side(a, 0, HEAD, -DEEP, 0, 1); side(b, 0, HEAD, -DEEP, 0, -1);
-    paint('#55585a'); level(a, b, HEAD, -DEEP, 0, -1); level(a, b, y, -DEEP, 0, 1);
-    paint('#8b8c88'); flat(a, b, 0, HEAD, -DEEP);
+    paint(d.sheet, LAMPLIT); side(a, 0, HEAD, -DEEP, 0, 1); side(b, 0, HEAD, -DEEP, 0, -1);
+    paint('#55585a', LAMPLIT); level(a, b, HEAD, -DEEP, 0, -1); level(a, b, y, -DEEP, 0, 1);
+    paint('#8b8c88', LAMPLIT); flat(a, b, 0, HEAD, -DEEP);
+    paint('#cfcabb', LAMPLIT, 255); level((a + b) / 2 - 0.16, (a + b) / 2 + 0.16, HEAD - 0.05, -DEEP * 0.65, -DEEP * 0.4, -1); // the lamp in its ceiling
     paint('#23282a'); flat(a + 0.35, a + 1.45, y, 2.2, -DEEP + 0.03); // the door, with a pane beside it
-    paint('#4a5a60'); flat(a + 0.5, a + 1.15, y + 0.45, 2.05, -DEEP + 0.05); flat(a + 1.55, a + 2.05, y + 0.3, 2.2, -DEEP + 0.03);
+    paint('#4a5a60', LAMPLIT); flat(a + 0.5, a + 1.15, y + 0.45, 2.05, -DEEP + 0.05); flat(a + 1.55, a + 2.05, y + 0.3, 2.2, -DEEP + 0.03);
     // Trellis with a climber, bare wood and dark leaves.
     const c = b + 0.75 * k;
     if (c + 0.45 > L) continue;
