@@ -1,6 +1,6 @@
-# Klippan: the porter brewery, the houses on the quay and the sugar works
+# Klippan: the porter brewery, the houses on the quay, the sugar works and Sjömagasinet
 
-Built in `src/landmarks/klippan-quay.js` and `src/landmarks/sugar-works.js`. Looked at on 23 December 2026, as references only; none of the pictures is in the repository.
+Built in `src/landmarks/klippan-quay.js`, `src/landmarks/sugar-works.js` and `src/landmarks/sjomagasinet.js`. Looked at on 23 December 2026, as references only; none of the pictures is in the repository.
 
 | Source | What it gave |
 |---|---|
@@ -37,3 +37,21 @@ What they are: the list on the plan in the 2016 report (17, the brewery's admini
 
 **Interpreted.** Every wall that the two photos do not show, above all in the yard and towards the rock; where the doors are and what the three gateways look like (the streets through the houses are on the map); the windows of the shed
 and the long wing by the kiln. The company's initials on the gable's tablet are left out.
+
+## Sjömagasinet, on the river wall
+
+Built 1775 for the East India Company, now a restaurant. Sources: the 2016 report above, pp. 78 to 83 (history, three photos from the land side, a measured
+plan of the ground floor), a press photo of the restaurant from the water, and the aerial photo on the 2025 report.
+
+**Measured on the plan** (the house is 58.3 m on the map, 60 m according to the report): the pavilion is 6.5 × 8.7 m and ends 15 m out from the wall; the
+link to it 4.9 × 6.3 m; the open terrace runs to 18.6 m from the north-east corner, its outer corner cut off; the veranda from there to 45.7 m, 8.2 m deep; the lean-tos and the stair porch.
+
+**Read off the photos.** Red upright boards with battens, black barge boards and doors, white windows, a plain gabled roof of orange tiles; on the street
+side three narrow dormers and a wide one, a porch under a continued roof, a fence round the bins; on the river side a raised upper floor with one long row of
+windows (the pilots' lookout), a veranda with black frames and white awnings over a wall of grey planks, a deck on dark piles, a sail that is white, yellow
+underneath and wine red at the top; the pavilion in white boards with a lantern, railing and vane on a low black roof.
+
+**Estimated.** Eaves 4.2 m, ridge 10 m, from the proportions of the street photo (the map data says 16.4 m, which the photos rule out). Heights on the terrace.
+
+**Interpreted.** How far the raised upper floor reaches behind the sail, the two dormers beyond it, the north-east stair, the tables. The name signs are left
+out, and so is the long steamboat pier that starts at the south-west end.
