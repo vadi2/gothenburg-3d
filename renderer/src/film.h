@@ -5,7 +5,7 @@
 #include <string>
 
 struct FilmLook { // as `Film` in the shader, after res
-  float exposure = 1, seed = 0, bloom = .035f, streak = .02f, ghosts = .004f, halation = .05f, fringe = 1, soft = 1, grain = .6f, vignette = .8f, contrast = 1.12f, saturation = 1.12f, warmth = 1, fade = 1, balance[4] = {1.05f, .97f, 1.03f, 0};
+  float exposure = 1, seed = 0, bloom = .035f, streak = .02f, ghosts = .004f, halation = .05f, fringe = 1, soft = 1, grain = .6f, vignette = .8f, contrast = 1.28f, saturation = 1.18f, warmth = 1, fade = 1, balance[4] = {1.05f, .97f, 1.03f, 0};
 };
 struct Film {
   Gpu& g; FilmLook look; WGPUBuffer picture = nullptr; uint32_t w = 0, h = 0;

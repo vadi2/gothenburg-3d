@@ -54,6 +54,13 @@ check('the photos come after the game is playable', r.materials > r.ready && r.s
 check('Standard fetches the small pictures only', requests.length > 2 && requests.every((p) => p.includes(`/${LEVELS.standard.dir}/`) && !p.includes('cinematic')), `${requests.length} files`);
 check('a covered wall shows bricks', r.photo.spread > 8 && r.plain.spread < 1, JSON.stringify([r.photo, r.plain]));
 check('and is on average as bright as before', Math.abs(r.photo.mean / r.plain.mean - 1) < 0.15);
+// The forest floor is only fetched near a wood.
+const fetched = () => requests.filter((p) => p.includes('forest-floor')).length, before = fetched();
+await page.evaluate(() => window.__game.land(-1500, 2300)); // Slottsskogen
+await page.waitForFunction(() => window.__game.ctx.timings['later:material forest-floor'], null, { timeout: 60_000 }).catch(() => {});
+const failed = await page.evaluate(() => window.__game.ctx.stats.later.failed);
+check('a photo for few places comes when one is near', before === 0 && fetched() === 2 && failed === 0, JSON.stringify([before, fetched(), failed]));
+await page.evaluate(() => window.__game.land(0, 0));
 await drawing(page, true);
 await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); }));
 await screenshot(page, { path: `${out}/materials.png`, timeout: 120_000 });
