@@ -111,7 +111,7 @@ function ringToV2(flat) {
 
 /**
  * Build flat ribbons (roads, rails, paths) along polylines.
- * items: [{ xz: Float64Array, width, color: THREE.Color, y }]
+ * items: [{ xz: Float64Array, width, color: THREE.Color, y, colors: a colour per piece, instead of color }]
  * Returns a non-indexed BufferGeometry with position + color + normal.
  */
 export function buildRibbons(items, heightAt = () => 0) {
@@ -127,7 +127,7 @@ export function buildRibbons(items, heightAt = () => 0) {
   for (const it of items) {
     const p = it.xz, n = p.length / 2;
     if (n < 2) continue;
-    const hw = it.width / 2, c = it.color, yo = it.y ?? 0.05;
+    const hw = it.width / 2, yo = it.y ?? 0.05;
     for (let i = 0; i < n; i++) {
       const x = p[2 * i], z = p[2 * i + 1];
       let nx = 0, nz = 0, px = 0, pz = 0;
@@ -142,7 +142,7 @@ export function buildRibbons(items, heightAt = () => 0) {
       R[3 * i] = rx; R[3 * i + 1] = heightAt(rx, rz) + yo; R[3 * i + 2] = rz;
     }
     for (let i = 0; i < n - 1; i++) {
-      const a = 3 * i, b = a + 3;
+      const a = 3 * i, b = a + 3, c = it.colors?.[i] ?? it.color;
       for (let k = o; k < o + 18; k += 3) { col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b; }
       // Two triangles, CCW from above.
       put(L, a); put(L, b); put(R, a); put(R, a); put(L, b); put(R, b);
@@ -154,6 +154,23 @@ export function buildRibbons(items, heightAt = () => 0) {
   g.setAttribute('normal', new THREE.BufferAttribute(flatNormals(pos), 3));
   return g;
 }
+
+/**
+ * Paving that knows which way it is laid: `blue` replaces the blue of its colour, and street-surfaces.js reads the
+ * direction back from it. A triangle keeps one colour all the way from here to the screen, so this costs nothing.
+ * Squares (0.3 to 0.4): along their edges. Streets (0.41 to 0.51): rows of setts across the street.
+ */
+export const squareBlue = (ring) => {
+  // The mean direction of all edges, long ones counting most; edges at right angles count as the same.
+  let c = 0, s = 0;
+  for (let i = 0, n = ring.length; i < n; i += 2) {
+    const j = (i + 2) % n, dx = ring[j] - ring[i], dz = ring[j + 1] - ring[i + 1], a = 4 * Math.atan2(dz, dx), l = dx * dx + dz * dz;
+    c += l * Math.cos(a); s += l * Math.sin(a);
+  }
+  return 0.3 + 0.1 * turn(Math.atan2(s, c) / (2 * Math.PI));
+};
+export const streetBlue = (dx, dz) => 0.41 + 0.1 * turn(Math.atan2(dz, dx) / Math.PI);
+const turn = (t) => (Math.round((t - Math.floor(t)) * 360) % 360) / 360;
 
 /** Per-face normals for non-indexed triangles: computeVertexNormals() without its per-vertex overhead. */
 export function flatNormals(pos) {

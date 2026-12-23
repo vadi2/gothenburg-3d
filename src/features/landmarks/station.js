@@ -6,7 +6,7 @@ import { edges, rect } from './facade.js';
 const WALL = paint('#dfcfa9', 'ochre'), BASE = paint('#9d9484', 'step'), ROOF = paint('#565b5d', 'copper'), DOOR = paint('#4d3828', 'wood');
 
 export default [
-  { name: 'Centralstationen', at: [390, -160], origin: [387, -142], heading: 18.2, door: [1.7, 2], build: station },
+  { name: 'Centralstationen', at: [390, -160], origin: [387, -142], heading: 18.2, door: [1.7, 2], hall: true, build: station },
 ];
 
 function station(p, f, drop) {
