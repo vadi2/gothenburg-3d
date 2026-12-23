@@ -160,7 +160,9 @@ void Bvh::build(const Scene& s, int threads) {
   std::vector<size_t> bySize(nm); for (size_t i = 0; i < nm; i++) bySize[i] = i;
   std::sort(bySize.begin(), bySize.end(), [&](size_t a, size_t b) { return s.meshes[a].triCount > s.meshes[b].triCount; });
   std::atomic<size_t> next{0}; std::vector<std::thread> pool;
-  for (int t = 0; t < std::max(1, threads); t++) pool.emplace_back([&] { for (size_t i; (i = next++) < nm;) one(bySize[i]); });
+  auto work = [&] { for (size_t i; (i = next++) < nm;) one(bySize[i]); };
+  for (int t = 1; t < threads; t++) pool.emplace_back(work);
+  work();   // alone in the browser, which has no threads here
   for (auto& t : pool) t.join();
 #else
   for (size_t i = 0; i < nm; i++) one(i);

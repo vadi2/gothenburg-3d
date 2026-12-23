@@ -27,15 +27,18 @@ fn sampleLoose(layer: i32, uv: vec2f, metres: f32, seed: u32) -> Tex {
 
 /// Waves on the river: slopes of a sum of travelling sines, the ones too small for the pixel turned into roughness.
 fn waves(p: vec2f, t: f32, calm: f32) -> vec3f {
-  var s = vec2f(0.0); var lost = 0.0; var len = 7.3; var amp = 0.030; var a = 0.6;
-  for (var i = 0u; i < 14u; i++) {
-    let dir = vec2f(cos(a), sin(a)); let k = 6.2831853 / len;
-    let warp = noise(p * k * 0.05 + f32(i) * 7.0, i) * 6.0;
-    let slope = amp * calm * (0.4 + 1.2 * noise(p * 0.02 + f32(i), 91u + i));
-    let keep = 1.0 - smoothstep(0.25, 0.9, coneWidth / len);
-    s += dir * slope * cos(dot(p, dir) * k + t * sqrt(9.81 * k) + warp) * keep;
-    lost += slope * slope * 0.5 * (1.0 - keep);
-    a += 2.399 * 0.45 + f32(i) * 0.31; len *= 0.71; amp *= 0.97;
+  // Wind from the south-west drives most of them; the shorter a wave, the further it strays from the wind.
+  var s = vec2f(0.0); var lost = 0.0; var len = 11.0;
+  let q = p + vec2f(noise(p * 0.045, 201u), noise(p * 0.045, 202u)) * 9.0;               // no crest runs straight for long
+  let gust = smoothstep(0.25, 0.8, fbm(p * vec2f(0.011, 0.02) + t * 0.01, 203u));      // cat's paws: rough patches and calm ones
+  for (var i = 0u; i < 20u; i++) {
+    let spread = 0.45 + 0.09 * f32(i); let a = 0.65 + (h01(i * 37u + 5u) * 2.0 - 1.0) * spread;
+    let dir = vec2f(cos(a), sin(a)); let k = 6.2831853 / len; let keep = 1.0 - smoothstep(0.25, 0.9, coneWidth / len);
+    let short_ = smoothstep(2.5, 0.8, len); let own = noise(q / (len * 4.5) + f32(i) * 7.3, 91u + i);    // each comes in groups
+    let slope = calm * mix(0.017, 0.030, short_) * (0.15 + 1.7 * own) * mix(1.0, 0.25 + 1.5 * gust, short_);
+    let at = dot(q, dir) * k + t * sqrt(9.81 * k + 0.0000728 * k * k * k) + (noise(q / (len * 2.3), 131u + i) + f32(i)) * 5.0;
+    // Crests are sharper than troughs.
+    s += dir * slope * (cos(at) + 0.35 * cos(at * 2.0)) * keep; lost += slope * slope * 0.56 * (1.0 - keep * keep); len *= 0.76;
   }
   return vec3f(s, lost);
 }

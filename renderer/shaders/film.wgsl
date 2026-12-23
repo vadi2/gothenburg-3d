@@ -5,6 +5,7 @@ struct Film {
   bloom: f32, streak: f32, ghosts: f32, halation: f32,
   fringe: f32, soft: f32, grain: f32, vignette: f32,
   contrast: f32, saturation: f32, warmth: f32, fade: f32,
+  balance: vec4f,   // white balance of the film stock, linear
 };
 @group(0) @binding(0) var<uniform> F: Film;
 @group(0) @binding(1) var<storage, read> light: array<vec4f>;
@@ -22,7 +23,7 @@ fn uvOf(id: vec2u) -> vec2f { return (vec2f(id) + 0.5) / vec2f(textureDimensions
 
 @compute @workgroup_size(8, 8) fn load(@builtin(global_invocation_id) id: vec3u) {
   let r = vec2u(F.res); if (any(id.xy >= r)) { return; }
-  let c = max(light[id.y * r.x + id.x].rgb, vec3f(0.0)) * F.exposure;
+  let c = max(light[id.y * r.x + id.x].rgb, vec3f(0.0)) * F.exposure * F.balance.rgb;
   textureStore(dst, id.xy, vec4f(min(c, vec3f(2.0e4)), 1.0));
 }
 /// Halves the picture with a wide, soft kernel (Jimenez, 2014).
@@ -72,7 +73,7 @@ fn uvOf(id: vec2u) -> vec2f { return (vec2f(id) + 0.5) / vec2f(textureDimensions
 }
 
 fn scene(uv: vec2f) -> vec3f { return textureSampleLevel(a, lin, uv, 0.0).rgb; }
-fn rnd(p: vec2u, s: u32) -> f32 { var x = p.x * 0x8da6b343u ^ p.y * 0xd8163841u ^ s * 0xcb1ab31fu; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return f32(x >> 8u) / 16777216.0; }
+fn rnd(p: vec2u, s: u32) -> f32 { var x = (p.x * 0x8da6b343u) ^ (p.y * 0xd8163841u) ^ (s * 0xcb1ab31fu); x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return f32(x >> 8u) / 16777216.0; }
 fn grainAt(p: vec2u, s: u32) -> f32 { return rnd(p, s) + rnd(p, s + 1u) + rnd(p, s + 2u) - 1.5; }
 
 /// AgX (Troy Sobotka), in the polynomial form by Benjamin Wrensch: bright colours pale instead of clipping, as on print film.
@@ -85,7 +86,7 @@ fn agx(c0: vec3f) -> vec3f {
   // Grade: contrast and saturation around middle grey, cool shadows and warm lights, both only a touch.
   let l = luma(s); s = pow(max(s, vec3f(0.0)), vec3f(F.contrast)); let l2 = luma(s);
   s = l2 + (s - l2) * F.saturation;
-  s += mix(vec3f(-0.012, 0.0, 0.014), vec3f(0.014, 0.004, -0.018), smoothstep(0.1, 0.75, l)) * F.warmth;
+  s += mix(vec3f(-0.012, 0.0, 0.014), vec3f(0.020, -0.004, -0.012), smoothstep(0.1, 0.75, l)) * F.warmth;
   return clamp(back * s, vec3f(0.0), vec3f(1.0));
 }
 
@@ -108,12 +109,12 @@ fn agx(c0: vec3f) -> vec3f {
   // Ghosts: mirrored through the middle of the picture, so they move against their light.
   var g = vec3f(0.0);
   var scale = array(-0.42, -0.75, -1.35, 0.38, -2.2, 0.62); 
-  var tint = array(vec3f(0.35, 0.7, 1.0), vec3f(0.9, 0.55, 0.25), vec3f(0.25, 0.5, 0.95), vec3f(0.35, 0.9, 0.65), vec3f(0.6, 0.45, 0.9), vec3f(1.0, 0.7, 0.4));
+  var tint = array(vec3f(0.45, 0.7, 1.0), vec3f(0.9, 0.65, 0.45), vec3f(0.35, 0.55, 0.95), vec3f(0.8, 0.65, 0.55), vec3f(0.6, 0.5, 0.9), vec3f(0.9, 0.7, 0.5));
   var power = array(0.8, 0.45, 0.35, 0.3, 0.25, 0.22);
   for (var i = 0; i < 6; i++) {
     let k = vec2f(scale[i], scale[i] * 0.92); let at = q * k; if (any(abs(at) > vec2f(1.0))) { continue; }
     let fade = (1.0 - smoothstep(0.75, 1.0, abs(at.x))) * (1.0 - smoothstep(0.75, 1.0, abs(at.y)));
-    let u = at * 0.5 + 0.5; let s = vec2f(0.004, 0.0) * k; g += vec3f(textureSampleLevel(ghostT, lin, u + s, 0.0).r, textureSampleLevel(ghostT, lin, u, 0.0).g, textureSampleLevel(ghostT, lin, u - s, 0.0).b) * tint[i] * power[i] * fade;
+    let u = at * 0.5 + 0.5; let s = vec2f(0.004, 0.0) * k; let lamp = vec3f(textureSampleLevel(ghostT, lin, u + s, 0.0).r, textureSampleLevel(ghostT, lin, u, 0.0).g, textureSampleLevel(ghostT, lin, u - s, 0.0).b); g += mix(vec3f(luma(lamp)), lamp, 0.35) * tint[i] * power[i] * fade; // the coatings give the colour, more than the lamp
   }
   c += g * F.ghosts;
   let fall = 1.0 / pow(1.0 + dot(q * vec2f(0.42, 0.2), q * vec2f(0.42, 0.2)), 2.0); c *= mix(1.0, fall, F.vignette);
@@ -124,5 +125,5 @@ fn agx(c0: vec3f) -> vec3f {
   let gb = (grainAt(n + vec2u(1u, 0u), sd + 97u) + grainAt(n + vec2u(0u, 1u), sd + 97u)) * 0.5; gr = gr * 0.7 + gb * 0.45;
   s += gr * F.grain * (0.25 + 2.6 * l * (1.0 - l)) * 0.035;
   s = clamp(s * F.fade, vec3f(0.0), vec3f(1.0)) * 255.0 + 0.5 + (rnd(n, sd + 5u) - 0.5) * 0.6;
-  let o = vec3u(clamp(s, vec3f(0.0), vec3f(255.0))); picture[id.y * r.x + id.x] = o.x | o.y << 8u | o.z << 16u | 0xff000000u;
+  let o = vec3u(clamp(s, vec3f(0.0), vec3f(255.0))); picture[id.y * r.x + id.x] = o.x | (o.y << 8u) | (o.z << 16u) | 0xff000000u;
 }

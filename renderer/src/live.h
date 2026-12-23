@@ -7,6 +7,7 @@ struct Live {
   explicit Live(Renderer& renderer) : r(renderer) {}
   /// Renders the next frame. `moved`: the camera or the light changed since the last one.
   void frame(bool moved, uint32_t spp = 1);
+  WGPUBuffer distances() const { return guide[flip]; }   // direction and (w) metres to what every pixel shows
   void reset() { fresh = true; }                 // cut to another place
 private:
   struct View { float eye[3], tanX, right[3], tanY, up[3], lens, fwd[3], pad; };

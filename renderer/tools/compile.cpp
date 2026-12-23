@@ -76,7 +76,11 @@ int main(int argc, char** argv) {
       continue;
     }
     if (path.empty() && !at.contains("color")) continue; // mirror planes for the water
-    if (at.contains("wireA")) continue; // hung wires: their shape is in the shader
+    if (at.contains("wireA")) { // hung wires: thin tubes, thicker with the distance or they would only be noise
+      auto A = d.floats(at["wireA"]), B = d.floats(at["wireB"]), R = d.floats(at["wireR"]); uint16_t mt = mats("wire", {.color = {.03f, .03f, .03f}, .rough = .5f});
+      for (size_t i = 0; i < R.size(); i++) { V3 a{A[i * 3], A[i * 3 + 1], A[i * 3 + 2]}, b{B[i * 3], B[i * 3 + 1], B[i * 3 + 2]}; float r = away(a); if (r < REACH) tube(world, a, b, std::max(R[i], .006f), r < NEAR ? 5 : 3, mt, {1, 1, 1}); }
+      continue;
+    }
     if (at.contains("aWall")) {
       std::vector<float> W = d.floats(at["aWall"]); F = d.floats(at["aFac"]);
       for (size_t k = 0; k < count; k++) { Mat4 q; memcpy(q.m, M + k * 16, 64);
@@ -138,7 +142,7 @@ int main(int argc, char** argv) {
       if (k < -1) plain(o, q, tint, t, mats("bare metal " + std::to_string(int(-1 - k * 10)), {.rough = std::max(.15f, -1 - k), .metal = 1}));
       else if (k < 0) { V3 c = col(I[t * 3]); bool wood = c.x > c.z * 1.6f && c.x > .12f;
         if (wood && n.y > .7f) plain(o, q, tint, t, mats("deck", {.rough = .6f, .layer = mats.layer("deck"), .scale = 1.4f, .flags = F_WET}));
-        else plain(o, q, tint, t, mats("ship paint", {.rough = std::max(.2f, -k * .7f), .layer = mats.layer("plaster"), .scale = 4.f, .bump = .25f, .flags = F_WET})); }
+        else plain(o, q, tint, t, mats("ship paint", {.rough = std::max(.2f, -k * .7f), .kind = M_PAINT, .flags = F_WET})); }
       else if (n.y > .7f) plain(o, q, tint, t, mats("stone top", {.rough = .75f, .layer = mats.layer("concrete"), .scale = 2.5f, .flags = F_WET}));
       else plain(o, q, tint, t, mats("matt", {.rough = .8f, .layer = mats.layer("concrete"), .scale = 3.f, .bump = .5f})); };
     else if (path == "roads") put = [&](Geo& o, const Mat4& q, V3 tint, size_t t) {
@@ -210,6 +214,7 @@ int main(int argc, char** argv) {
   Instance one{}; one.m[0] = one.m[5] = one.m[10] = 1; one.mesh = add(world); s.instances.push_back(one);
   for (auto& [o, in] : many) { uint32_t id = add(o); for (auto& i : in) { i.mesh = id; s.instances.push_back(i); } }
   if (!s.save(argv[2])) return 1;
+  { std::string f = argv[2]; f = f.substr(0, f.rfind('.')) + ".layers"; std::ofstream o(f); for (auto& l : s.layers) o << l << "\n"; } // the texture sets it needs, for tools/pack-web.py
   for (auto& [k, n] : report) printf("  %-22s %zu\n", k.c_str(), n);
   printf("%zu triangles once, %zu in all; %zu instances, %zu materials, %.1f s\n", world.tris(), s.index.size() / 3, s.instances.size(), s.materials.size(), std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
 }

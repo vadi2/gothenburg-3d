@@ -55,7 +55,7 @@ fn luma(c: vec3f) -> f32 { return dot(c, vec3f(0.2126, 0.7152, 0.0722)); }
 fn hash(x0: u32) -> u32 { var x = x0; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
 fn hash2(a: u32, b: u32) -> u32 { return hash(a ^ (hash(b) + 0x9e3779b9u + (a << 6u) + (a >> 2u))); }
 fn h01(x: u32) -> f32 { return f32(hash(x) >> 8u) / 16777216.0; }
-fn cell01(p: vec2f, seed: u32) -> f32 { let i = vec2i(floor(p)); return h01(bitcast<u32>(i.x) * 0x8da6b343u ^ bitcast<u32>(i.y) * 0xd8163841u ^ seed); }
+fn cell01(p: vec2f, seed: u32) -> f32 { let i = vec2i(floor(p)); return h01((bitcast<u32>(i.x) * 0x8da6b343u) ^ (bitcast<u32>(i.y) * 0xd8163841u) ^ seed); }
 fn noise(p: vec2f, seed: u32) -> f32 {
   let i = floor(p); var f = p - i; f = f * f * (3.0 - 2.0 * f);
   return mix(mix(cell01(i, seed), cell01(i + vec2f(1, 0), seed), f.x), mix(cell01(i + vec2f(0, 1), seed), cell01(i + vec2f(1, 1), seed), f.x), f.y);

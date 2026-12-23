@@ -14,7 +14,7 @@ struct Gpu {
   WGPUQueue queue = nullptr;
   WGPULimits limits{};
   std::string name;          // graphics card, as the driver calls it
-  bool timestamps = false;
+  bool timestamps = false, lost = false;
   std::string lastError;
 
   // Calls ready(ok) when the device is there: before returning on Linux, later in the browser.

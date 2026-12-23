@@ -35,6 +35,10 @@ static void requestDevice(Gpu* g) {
     auto* gg = (Gpu*)u; gg->lastError = str(m); fprintf(stderr, "[gpu] %s\n", gg->lastError.c_str());
   };
   d.uncapturedErrorCallbackInfo.userdata1 = g;
+  d.deviceLostCallbackInfo.mode = WGPUCallbackMode_AllowSpontaneous; d.deviceLostCallbackInfo.userdata1 = g;
+  d.deviceLostCallbackInfo.callback = [](WGPUDevice const*, WGPUDeviceLostReason why, WGPUStringView m, void* u, void*) {
+    if (why == WGPUDeviceLostReason_Destroyed) return; auto* gg = (Gpu*)u; gg->lost = true; gg->lastError = str(m); fprintf(stderr, "[gpu] the graphics card gave up: %s\n", gg->lastError.c_str());
+  };
   WGPURequestDeviceCallbackInfo cb = WGPU_REQUEST_DEVICE_CALLBACK_INFO_INIT;
   cb.mode = WGPUCallbackMode_AllowSpontaneous;
   cb.userdata1 = g;

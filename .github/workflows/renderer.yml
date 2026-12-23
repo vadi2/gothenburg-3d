@@ -13,11 +13,15 @@ permissions:
   contents: read
 
 concurrency:
+  # On main a run finishes: stopping one half way through its upload would leave a release without a file.
   group: renderer-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   WGPU_VERSION: v29.0.1.1
+  GLFW_VERSION: '3.4'
+  EMSDK_VERSION: 7.0.5
+  PLAYWRIGHT_VERSION: '1.63.0'
 
 jobs:
   linux:
@@ -29,12 +33,83 @@ jobs:
       - name: Install compiler and a software graphics driver
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang ninja-build nlohmann-json3-dev libstb-dev zlib1g-dev mesa-vulkan-drivers
+          sudo apt-get install -y --no-install-recommends clang ninja-build nlohmann-json3-dev libstb-dev zlib1g-dev mesa-vulkan-drivers \
+            xorg-dev libwayland-dev libxkbcommon-dev wayland-protocols
           curl -fsSL -o wgpu.zip "https://github.com/gfx-rs/wgpu-native/releases/download/$WGPU_VERSION/wgpu-linux-x86_64-release.zip"
-          unzip -q wgpu.zip -d wgpu
+          curl -fsSL -o glfw.zip "https://github.com/glfw/glfw/releases/download/$GLFW_VERSION/glfw-$GLFW_VERSION.zip"
+          unzip -q wgpu.zip -d wgpu && unzip -q glfw.zip
       - name: Build
         run: |
-          cmake -S renderer -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DWGPU_DIR="$PWD/wgpu"
+          cmake -S renderer -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DWGPU_DIR="$PWD/wgpu" -DGLFW_SOURCE="$PWD/glfw-$GLFW_VERSION"
           ninja -C build
       - name: Test
         run: build/gbg-test
+      - name: Do the shaders compile in a browser?
+        run: |
+          npm install -g "playwright@$PLAYWRIGHT_VERSION" && playwright install --only-shell chromium
+          node renderer/tests/shaders.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: gothenburg-linux-programs
+          path: |
+            build/gbg-view
+            build/gbg-render
+            build/gbg-compile
+
+  # On main: takes the city out of the game as it is now and puts both downloads into the release "renderer-latest".
+  # The game's deploy picks the web page up from there the next time it runs.
+  publish:
+    name: Publish the renderer
+    needs: linux
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/download-artifact@v6
+        with:
+          name: gothenburg-linux-programs
+          path: build
+      - uses: actions/cache@v5
+        with:
+          path: renderer/assets
+          key: renderer-assets-${{ hashFiles('renderer/tools/fetch-assets.py') }}
+      - name: Install tools
+        run: |
+          pip install --quiet pillow numpy
+          sudo apt-get install -y --no-install-recommends libstb-dev ninja-build
+          npm install -g "playwright@$PLAYWRIGHT_VERSION" && playwright install --only-shell chromium
+          git clone --quiet --depth 1 https://github.com/emscripten-core/emsdk.git ../emsdk
+          ../emsdk/emsdk install "$EMSDK_VERSION" && ../emsdk/emsdk activate "$EMSDK_VERSION"
+          chmod +x build/gbg-*
+      - name: Fetch materials and skies
+        run: python3 renderer/tools/fetch-assets.py
+      - name: Take the city out of the game
+        run: |
+          npm ci && npm run build
+          node renderer/tools/export.mjs --x -260 --z -330 --out renderer/scenes/harbour
+          build/gbg-compile renderer/scenes/harbour renderer/scenes/harbour.gscn --detail 110 --mid 400
+          build/gbg-compile renderer/scenes/harbour renderer/scenes/harbour-web.gscn --detail 45 --mid 170 --reach 900 --focus -100,-600
+      - name: Build the web page
+        run: |
+          source ../emsdk/emsdk_env.sh
+          emcmake cmake -S renderer -B build-web -G Ninja && ninja -C build-web
+          python3 renderer/tools/pack-web.py build-web renderer/scenes/harbour-web.gscn out/film
+          tar -C out -czf gothenburg-film-web.tar.gz film
+      - name: Pack the Linux download
+        run: |
+          sh renderer/tools/pack-linux.sh build out/gothenburg-film
+          tar -C out -czf gothenburg-film-linux.tar.gz gothenburg-film
+      - name: Put both into the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view renderer-latest >/dev/null 2>&1 || gh release create renderer-latest --prerelease --title "Film renderer, latest build" \
+            --notes "Built from main. How to start it: renderer/README.md"
+          gh release upload renderer-latest gothenburg-film-linux.tar.gz gothenburg-film-web.tar.gz --clobber
