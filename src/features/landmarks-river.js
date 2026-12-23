@@ -9,7 +9,8 @@
 // Models are written in local metres: (u, v) on the ground plus height y. A frame places them:
 // `at(east, north, angle)` puts u along `angle` (radians, counter-clockwise from east), v to its left.
 import { flatToXZArray, pointInRing } from '../core/geo.js';
-import { allmannaBastun, domeOfVisions, posthuset } from '../landmarks/dome-bath-post.js';
+import { allmannaBastun, domeOfVisions } from '../landmarks/dome-bath.js';
+import { posthuset } from '../landmarks/post-office.js';
 import { artMesh } from '../landmarks/graffiti.js';
 import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
 import { DROP } from '../core/low-water.js';
