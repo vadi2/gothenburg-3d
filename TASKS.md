@@ -59,16 +59,24 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls.
 
+**T02 (trees)**, with T06
+- Avenyn (420,700), Standard, on the live game: the painted balls stand in for the photographed leaves for more than a minute on a machine
+  without a graphics card, because `tree-leaves` waits in `ctx.later` behind the rider, slabs, bark, lawn and gravel, one at a time. Trees
+  fill more of the picture than any of those: let the leaves go first, and make the stand-in darker and less like scales. Measure how long it
+  takes with the processor slowed four times, not only here.
+
 **T15 (shops)**
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
+
+**T17 (bridges and quays)**
+- (-604,112), the timber jetty at Stenpiren: where its pieces meet, handrails end in the air, two posts stand side by side, planks lie at
+  two angles through each other, and edge beams stick up through the deck. A lamp post stands outside the railing, over the water.
 
 **T22 (tests)**
 - `audio-ride`, "standing still is quieter than riding", fails by chance: the square is a steady -38.4 dB, but a gull or a bell during
   the 1.1 s that is recorded lifts it to -35 (4 of 60 samples above -37.5). CI measured -34.2, exactly the limit. Leave out samples
   in which `played` counts a gull or a bell.
-- (1468,-690), Redbergsvägen into Friggagatan: at this hairpin between two one-way streets a car now and then swings so wide, 5 m from
-  the corner, that `closed-streets` calls it the wrong way (once in some 200 landings there, on `main`).
 
 **T24 (highways and railways)**
 - (-2472,-323), (2262,2485): bridges with only 2 to 3 m of room over a street (`low bridge over a street`).
