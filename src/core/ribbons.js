@@ -1,5 +1,15 @@
 // Flat ribbons (roads, rails, paths) along polylines. No three.js or ctx here: worker-drape.js runs this too.
-const TIP = 5; // triangles in a rounded end
+const TIP = 6; // triangles in a rounded end
+
+/**
+ * One piece of a footpath, a to b: its direction, centre line and width go into its colour, which stays close to that of
+ * paving stone. street-surfaces.js reads them back, so that a path has two edges. kind: 0 gravel, 1 slabs, 2 steps.
+ */
+export function footpathColor(ax, az, bx, bz, width, kind) {
+  const a = Math.atan2(bz - az, bx - ax) / Math.PI, t = (Math.round((a - Math.floor(a)) * 4096) % 4096) / 4096;
+  const off = ((bz + az) * Math.cos(t * Math.PI) - (bx + ax) * Math.sin(t * Math.PI)) / 128; // of the middle, in units of 64 m
+  return { r: 0.36 + 0.04 * (off - Math.floor(off)), g: 0.33 + 0.03 * t, b: 0.2 + 0.03 * kind + 0.005 * Math.min(width, 5) };
+}
 
 /**
  * items: [{ xz: Float64Array, width, color: { r, g, b }, y, colors: a colour per piece, instead of color, tips: 1 to round off
@@ -50,15 +60,20 @@ export function ribbonMesh({ xz: p, ends, shape, round, colors, triangles }, hei
       ax = lx; ay = ly; az = lz; bx = rx; by = ry; bz = rz;
     }
     for (let end = 1; end <= 2; end++) if (round[k] & end) {
-      // A fan from one corner around the end, a little flatter than half a circle.
+      // A fan from the middle around the end, a little flatter than half a circle.
       const i = end === 1 ? first : last, j = end === 1 ? first + 1 : last - 1, x = p[2 * i], z = p[2 * i + 1], l = Math.hypot(x - p[2 * j], z - p[2 * j + 1]) || 1;
       const ux = (x - p[2 * j]) / l * hw, uz = (z - p[2 * j + 1]) / l * hw, q = end === 1 ? c0 : c - 3;
       r = colors[q]; g = colors[q + 1]; b = colors[q + 2];
-      const at = (n) => { const a = (Math.PI * n) / (TIP + 1), s = Math.sin(a) * 0.8, t = Math.cos(a), px = x + ux * s - uz * t, pz = z + uz * s + ux * t; return [px, heightAt(px, pz) + yo, pz]; };
-      const start = at(0);
-      for (let n = 1, u = at(1); n <= TIP; n++) {
-        const v = at(n + 1);
-        put(...start); put(...u); put(...v);
+      const at = (n) => { const a = (Math.PI * n) / TIP, s = Math.sin(a) * 0.8, t = Math.cos(a), px = x + ux * s - uz * t, pz = z + uz * s + ux * t; return [px, heightAt(px, pz) + yo, pz]; };
+      const middle = [x, heightAt(x, z) + yo, z], half = Math.min(hw, 2.5), worn = r > 0.3 && r < 0.42, kind = Math.floor((b - 0.2) / 0.03 + 0.01);
+      for (let n = 1, u = at(0); n <= TIP; n++) {
+        const v = at(n);
+        if (worn) { // as if a path ran along this part of the outline: the end wears off like the sides do
+          const dx = v[0] - u[0], dz = v[2] - u[2], d = half / (Math.hypot(dx, dz) || 1), ix = dz * d, iz = -dx * d;
+          const s = ix * ux + iz * uz > 0 ? -1 : 1, q = footpathColor(u[0] + s * ix, u[2] + s * iz, v[0] + s * ix, v[2] + s * iz, 2 * half, kind);
+          r = q.r; g = q.g; b = q.b;
+        }
+        put(...middle); put(...u); put(...v);
         u = v;
       }
     }

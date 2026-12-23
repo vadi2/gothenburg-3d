@@ -2,6 +2,9 @@
 
 Usage: python3 -I pipeline/pack.py public/data           write <layer>.bin next to each <layer>.json
        python3 -I pipeline/pack.py public/data --check   exit 1 if a .bin does not match its .json
+       python3 -I pipeline/pack.py public/data --squeeze compress every .bin there again, terrain and statues too
+
+With `pip install zopfli` the files come out about 5% smaller, in the same format. Without it everything works as well.
 
 build_city.py calls this for every layer it writes. If you change a layer's JSON any other way, re-run it.
 The JSON stays the readable reference; src/core/unpack.js turns the .bin back into exactly the same objects.
@@ -22,12 +25,18 @@ the difference first, where that helps:
 """
 import collections, gzip, json, pathlib, struct, sys
 
+try:
+    import zopfli.gzip as zopfli
+except ImportError:
+    zopfli = None
+
 # layer -> [(key, kind, [(field, type[, points])])]. kind: "objects" | "rows" (arrays) | "dict" ({k: p}).
 SPEC = {
     "buildings": [("buildings", "objects", [("r", "rings", "box"), ("h", "int"), ("c", "str"), ("mh", "int"), ("g", "int"),
                                             ("n", "str"), ("rs", "str"), ("fc", "str"), ("rc", "str")])],
     "roads": [("segments", "objects", [("t", "str"), ("c", "str"), ("p", "flat", "line"), ("sc", "str"), ("br", "int"),
-                                       ("tu", "int"), ("lv", "int"), ("n", "str"), ("bs", "flat"), ("w", "int"), ("e", "int")])],
+                                       ("tu", "int"), ("lv", "int"), ("n", "str"), ("bs", "flat"), ("w", "int"), ("e", "int"),
+                                       ("no", "int")])],
     "water": [("water", "objects", [("r", "rings"), ("l", "flat"), ("c", "str"), ("n", "str")])],
     "landuse": [("landuse", "objects", [("r", "rings"), ("c", "str")])],
     "furniture": [("points", "dict", [("k", "str"), ("p", "flat")]),
@@ -117,12 +126,28 @@ def pack(layer, obj):
     header = json.dumps({"tables": head, "strings": strings, "streams": [len(s) for s in streams]},
                         separators=(",", ":"), ensure_ascii=False).encode()
     raw = b"G3D2" + struct.pack("<I", len(header)) + header + b"".join(streams)
-    return gzip.compress(raw, 9, mtime=0)
+    return raw
+
+
+def compress(raw):
+    small = gzip.compress(raw, 9, mtime=0)
+    return min(small, zopfli.compress(raw, numiterations=15, blocksplittingmax=0), key=len) if zopfli else small
+
+
+def squeeze(folder):
+    if not zopfli:
+        sys.exit("needs zopfli: pip install zopfli")
+    for path in sorted(pathlib.Path(folder).glob("*.bin")):
+        old = path.read_bytes()
+        new = compress(gzip.decompress(old))
+        if len(new) < len(old):
+            path.write_bytes(new)
+            print(f"{path.name}: {len(old)} -> {len(new)}")
 
 
 def write_bin(json_path, obj):
     path = pathlib.Path(json_path).with_suffix(".bin")
-    path.write_bytes(pack(path.stem, obj))
+    path.write_bytes(compress(pack(path.stem, obj)))
     print(f"{path.name}: {path.stat().st_size/1e6:.2f} MB")
 
 
@@ -136,11 +161,14 @@ def main(folder, check):
             continue
         # Compare unzipped: other zlib versions may compress the same content differently.
         dst = src.with_suffix(".bin")
-        if not dst.exists() or gzip.decompress(dst.read_bytes()) != gzip.decompress(pack(layer, obj)):
+        if not dst.exists() or gzip.decompress(dst.read_bytes()) != pack(layer, obj):
             stale.append(dst.name)
     if stale:
         sys.exit(f"out of date: {', '.join(stale)} - run python3 -I pipeline/pack.py {folder}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], "--check" in sys.argv[2:])
+    if "--squeeze" in sys.argv[2:]:
+        squeeze(sys.argv[1])
+    else:
+        main(sys.argv[1], "--check" in sys.argv[2:])
