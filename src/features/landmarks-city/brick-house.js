@@ -11,14 +11,22 @@ const SHEET = paint('#6d7076', 'copper'), DOME = paint('#687d9b', 'slate'), CAP 
 export const HOUSES = [[-830, 862], [-852, 885], [-815, 882]];
 export const LOW = 46; // dm: what stays of them
 export const CORNER = [-828.5, 852.1]; // the bend in the front, where the middle bay stands
-const BAYS = [[-849.3, 856.6], CORNER, [-804.8, 858.4]];
-/** The outline of a ground floor (flat, decimetres, y north) with a plain corner where the map has a round bay. */
+const BAYS = [[-849.3, 856.6], CORNER, [-804.8, 858.4]], STREETS = [[-859.8, 890.6], ...BAYS, [-813.2, 891.1]];
+/** The outline of a ground floor (flat, decimetres, y north) with a plain corner where the map has a round bay, and
+ * its street walls exactly in line with the brick above: a wall that is out by a hand's breadth would show through it. */
 export function squareCorners(flat) {
   const out = [];
+  const inLine = (x, z) => {
+    for (let i = 0; i + 1 < STREETS.length; i++) {
+      const [ax, az] = STREETS[i], ux = STREETS[i + 1][0] - ax, uz = STREETS[i + 1][1] - az, t = ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz), px = ax + ux * t, pz = az + uz * t;
+      if (t > -0.02 && t < 1.02 && Math.hypot(x - px, z - pz) < 0.9) return [px, pz];
+    }
+    return [x, z];
+  };
   let last = null;
   for (let i = 0; i < flat.length; i += 2) {
     const c = BAYS.find(([x, z]) => Math.hypot(flat[i] / 10 - x, -flat[i + 1] / 10 - z) < 3.3);
-    if (!c) out.push(flat[i], flat[i + 1]); else if (c !== last && !(out[0] === Math.round(c[0] * 10) && out[1] === Math.round(-c[1] * 10))) out.push(Math.round(c[0] * 10), Math.round(-c[1] * 10));
+    if (!c) { const [x, z] = inLine(flat[i] / 10, -flat[i + 1] / 10); out.push(x * 10, -z * 10); } else if (c !== last && !(out[0] === Math.round(c[0] * 10) && out[1] === Math.round(-c[1] * 10))) out.push(Math.round(c[0] * 10), Math.round(-c[1] * 10));
     last = c;
   }
   return out;
@@ -29,7 +37,7 @@ const BASE = 4.45, FLOOR = 3.4, FIRST = 5.5, EAVE = 18.2, TOP = 21.4, YARD = 6.3
 const along = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
 
 export function buildBrickHouse(THREE, p, fine) {
-  const f = facade(p, 41), yard = p.grow(OUTLINE, 0.05), sides = edges(yard);
+  const f = facade(p, 41), yard = p.grow(OUTLINE, 0.06), sides = edges(yard);
   const win = { frame: DARK, fw: 0.12, out: 0.05, bar: FRAME, bars: [1, 1], thick: 0.04, lit: 0.45 };
   const flat = { depth: 0.03 }; // the first floor: right behind it stands the wall of the ground floor's own house
   const y = (k) => FIRST + k * FLOOR;
