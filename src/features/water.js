@@ -3,6 +3,8 @@
 import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
 import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
 
+// Sheltered water, and painted pools. The rest is river, canal or stream.
+const STILL = new Set(['pond', 'lake', 'reservoir', 'water', 'reflecting_pool', 'swimming_pool']);
 const LAMPS = 16, LAMP_REACH = 420; // street lamps mirrored at once, and how far away (m)
 
 export default {
@@ -11,18 +13,22 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const { water } = await ctx.load('water');
-    const pos = [], lines = [];
+    const pos = [], kinds = [], lines = [];
     const deep = new THREE.Color('#465954'); // the river carries clay: grey-green, not blue
+    // The vertex colour is not a colour: r = still water, g = a pool with painted walls. Draping to the hills keeps it.
+    const flowing = new THREE.Color(0, 0, 0);
     for (const w of water) {
       if (w.r) {
         triangulateRings(w.r, 0.05, pos);
+        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : 0, w.c === 'swimming_pool' ? 1 : 0, 0);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
       } else if (w.l) {
-        lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: deep });
+        lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: flowing });
       }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(kinds, 3));
     g.computeVertexNormals();
     const lamps = mirroredLamps(ctx, water);
     const mat = waterMaterial(ctx, deep, lamps);
@@ -118,7 +124,7 @@ function waveTexture(THREE, size = 128) {
 
 function waterMaterial(ctx, color, lamps) {
   const { THREE } = ctx;
-  const mat = new THREE.MeshPhongMaterial({ color, shininess: 200, specular: '#ffffff' });
+  const mat = new THREE.MeshPhongMaterial({ color, shininess: 200, specular: '#ffffff', vertexColors: true });
   const u = ctx.sky.uniforms, waves = { value: waveTexture(THREE) };
   const mirror = ctx.quality === 'cinematic' ? mirrorScene(ctx, mat) : null;
   mat.onBeforeCompile = (sh) => {
@@ -135,6 +141,10 @@ function waterMaterial(ctx, color, lamps) {
         uniform vec4 uLamps[${LAMPS}];
         vec2 slope(vec2 uv) { return texture2D(uWaves, uv).xy * 2.0 - 1.0; }
         ${mirror ? MIRROR_GLSL : ''}`)
+      // Ponds are brown and dark, a pool shows its painted floor.
+      .replace('#include <color_fragment>', `
+        float still = vColor.r;
+        diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.062, 0.072, 0.048), still), vec3(0.07, 0.36, 0.42), vColor.g);`)
       .replace('#include <normal_fragment_maps>', `
         vec2 wp = vWater.xz;
         vec3 toEye = cameraPosition - vWater;
@@ -148,12 +158,12 @@ function waterMaterial(ctx, color, lamps) {
         if (far < 260.0) sl += slope(mat2(0.78, 0.62, -0.62, 0.78) * wp / 4.9 + sl * 0.06 + uTime * vec2(-0.043, 0.056)) * (1.0 - smoothstep(60.0, 260.0, far));
         // The larger waves bend the small ripples, which hides the straight rows of the tile.
         if (near > 0.0) sl += near * (0.3 + 0.7 * wind) * slope(mat2(0.34, 0.94, -0.94, 0.34) * wp / 2.3 + sl * 0.05 + uTime * vec2(0.075, -0.05));
-        sl *= 0.14 * (0.4 + 1.2 * wind) * (1.0 + 0.6 * uRain);
+        sl *= 0.14 * (0.4 + 1.2 * wind) * (1.0 + 0.6 * uRain) * (1.0 - 0.72 * still); // trees and houses shelter a pond
         vec3 wn = normalize(vec3(-sl.x, 1.0, -sl.y));
         normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);`)
       // The body of the river: clay in slow clouds, darker where the wind roughens it.
       .replace('#include <emissivemap_fragment>', `
-        diffuseColor.rgb *= 1.1 - 0.22 * wind;
+        diffuseColor.rgb *= 1.1 - 0.22 * wind * (1.0 - still);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 1.05, 0.94), smoothstep(-0.4, 0.9, gust.y));`)
       // Distant waves are averaged away by the mipmaps: a wider highlight stands in for them.
       .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
@@ -163,17 +173,19 @@ function waterMaterial(ctx, color, lamps) {
       .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
         vec3 eye = toEye / far;
         vec3 rd = reflect(-eye, wn);
-        rd.y = abs(rd.y) + 0.03 + 0.07 * wind; // rough water mirrors the sky a little above the horizon
+        rd.y = abs(rd.y) + 0.03 + 0.07 * wind * (1.0 - still); // rough water mirrors the sky a little above the horizon
         rd = normalize(rd);
         float toSun = max(0.0, dot(normalize(rd.xz + 1e-5), normalize(uSunDir.xz)));
         float band = uGlowI * 0.85 * toSun * toSun * toSun;
         vec3 skyCol = mix(mix(uHorizon, uGlow, band), uZenith, 1.0 - exp(-rd.y * mix(3.6, 2.4, band)));
 ${mirror ? `
-        float level = uMirrorOn * (1.0 - smoothstep(0.3, 0.6, abs(vWater.y - 0.1)));
+        float level = uMirrorOn * (1.0 - smoothstep(0.3, 0.6, abs(vWater.y - uMirrorLevel)));
         if (level > 0.0) {
-          vec4 bank = mirrored(vWater, eye, wn, 0.05 + 0.1 * wind + 0.05 * uRain);
+          vec4 bank = mirrored(vWater, eye, wn, (0.05 + 0.1 * wind) * (1.0 - 0.75 * still) + 0.05 * uRain);
           skyCol = mix(skyCol, bank.rgb, bank.a * level);
-        }` : ''}
+        }` : `
+        // No mirror image in Standard: a hint of the dark trees that stand round a pond.
+        skyCol *= mix(vec3(1.0), vec3(0.62, 0.7, 0.55), still * (1.0 - vColor.g) * (1.0 - uNight) * (1.0 - smoothstep(0.05, 0.13, rd.y)));`}
         float fres = 0.06 + 0.69 * pow(1.0 - max(dot(eye, wn), 0.0), 4.0);
         gl_FragColor.rgb = mix(gl_FragColor.rgb, skyCol, fres) + max(gl_FragColor.rgb - 0.6, 0.0) * fres;
         if (uNight > 0.02) {

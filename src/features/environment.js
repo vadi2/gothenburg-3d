@@ -17,6 +17,7 @@ import { addWetGround } from './sky-wet.js';
 import { addWarmUp } from './sky-warm.js';
 import { addControls } from './sky-controls.js';
 import { addReflections } from './sky-env.js';
+import { nightExposure } from './sky-night.js';
 
 const DEFAULT_TIME = 19.25; // golden hour in mid-August
 const FOG_NEAR = 250, FOG_FAR = 1600;
@@ -63,6 +64,7 @@ export default {
       sky.sunDir.set(s.x, s.y, s.z);
       sunFlat.set(s.x, s.z).normalize();
       sky.night = uniforms.night.value = 1 - THREE.MathUtils.smoothstep(s.elevation, -7, 1);
+      ctx.renderer.toneMappingExposure = nightExposure(sky.night);
       uniforms.rain.value = sky.rain;
       paletteAt(THREE, s.elevation, pal);
       if (sky.rain) {
