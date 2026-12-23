@@ -1,0 +1,16 @@
+# Kerbs and markings
+
+- Kerbs are **always granite** (policy), pale grey, `#757d80` in shade [gatuliv]. Wide footways get a broad one (ramsten).
+- Height: about 10–12 cm (assumed; no photo gave a reliable measure).
+- Real kerbs are uneven: chipped edges, stones of different length, rubber marks, moss in the joints and litter in the gutter.
+  The game's kerb is one bright, straight, clean line, brighter than the slabs beside it.
+- **Haga Nygata has no kerb at all.** Traffic is kept out by low granite bollards and, in one photo, two small red-white barriers.
+- Kerb stones around tram platforms are cream-white concrete with a white ribbed tactile strip behind [jarntorget-trams].
+- Markings are thin on the ground. On Avenyn only a worn centre line, an arrow and stop lines at Parkgatan show [avenyn-air]; on
+  Tredje Långgatan parking bays are marked with small white corner ticks, mostly worn off [tredje-lang].
+- Paint is broken up by cracks and patches, never full white: fade most of it.
+
+To do: measure zebra stripes and lane lines from closer photos.
+
+Stigberget [stigberget]: parking bays marked by short white ticks at right angles to the kerb, a **double solid line** between the tracks, the
+kerb of granite worn round, low (about 8 cm, estimated). Edge lines on Lundbyleden: see [bridges-and-highways.md](bridges-and-highways.md).
