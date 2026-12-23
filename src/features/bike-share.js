@@ -6,6 +6,8 @@ import { distSqToSegment, flatToXZArray, hash01, ringBounds } from '../core/geo.
 import { Grid } from '../core/spatial.js';
 import { mergeGeos } from './furniture.js';
 import { closeUps } from '../bike/share-close-ups.js';
+import { outdoors } from '../bike/materials.js';
+import { slabMaterial } from './bike-share-slab.js';
 
 const DOCKS = 8, SPACING = 0.7;
 const HALF_LEN = (DOCKS * SPACING) / 2 + 0.6; // docks + sign at one end
@@ -39,11 +41,15 @@ export default {
       return m;
     };
     const docks = mesh(dockPost(THREE), null, n * DOCKS);
-    const sign = mesh(new THREE.BoxGeometry(0.1, 2.4, 0.6).translate(0, 1.2, 0), '#1f5c43', n);
+    const post = new THREE.BoxGeometry(0.1, 2.4, 0.6).translate(0, 1.2, 0), green = new THREE.Color('#1f5c43');
+    post.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: post.attributes.position.count }, () => green.toArray()).flat(), 3));
+    const sign = mesh(post, null, n);
     const bikes = mesh(parkedBike(THREE), null, n * DOCKS);
     const symbols = mesh(bikeSymbol(THREE), '#d9dcd6', n * 2); // both sides of the sign
     symbols.castShadow = false;
     const slabs = mesh(new THREE.BoxGeometry(2 * HALF_DEPTH, SLAB_DEPTH, 2 * HALF_LEN).translate(0, -SLAB_DEPTH / 2, 0), '#8f8d88', n);
+    slabs.material = slabMaterial({ halfDepth: HALF_DEPTH, halfLen: HALF_LEN, docks: DOCKS, spacing: SPACING, middle: 0.3 });
+    sign.material = outdoors(docks.material, 0.12); // street dirt and rain; one material, so one shader to compile
     docks.name = 'bike-share-docks'; sign.name = 'bike-share-signs'; bikes.name = 'bike-share-bikes'; slabs.name = 'bike-share-slabs'; symbols.name = 'bike-share-symbols';
 
     bikes.instanceMatrix.setUsage(THREE.DynamicDrawUsage); // those near the camera are swapped for a detailed model
@@ -199,11 +205,17 @@ function createPlacer(ctx, points, segments) {
     return { slope, tilt, base, rise: base - low };
   }
 
-  /** Soft cost: standing across a footway. */
+  /** Soft cost: standing on a footway. Much more if nobody could ride past, because the rack is solid. */
   function onPath(s, paths) {
-    const at = [-1, 0, 1].map((a) => [s.x + s.ux * a * HALF_LEN, s.z + s.uz * a * HALF_LEN]);
-    for (const p of paths) if (at.some(([x, z]) => within(x, z, p.xz, p.width / 2 + HALF_DEPTH + 0.2))) return p.bridge ? 60 : 6; // bridge decks are raised
-    return 0;
+    const at = [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1].map((a) => [s.x + s.ux * a * HALF_LEN, s.z + s.uz * a * HALF_LEN]);
+    const touches = (p, r) => at.some(([x, z]) => within(x, z, p.xz, r));
+    let cost = 0;
+    for (const p of paths) {
+      const r = p.width / 2 + HALF_DEPTH + 0.2;
+      if (!within(s.x, s.z, p.xz, r + HALF_LEN) || !touches(p, r)) continue; // most are nowhere near
+      cost = Math.max(cost, p.bridge ? 60 : touches(p, HALF_DEPTH + 0.4) ? 40 : 6); // bridge decks are raised
+    }
+    return cost;
   }
 
   /** The whole rack is off every carriageway and track, and outside buildings, water and other racks. */
