@@ -156,9 +156,9 @@ export default {
     });
 
     // ---------- Meshes.
-    const surface = new Soup(THREE), structure = new Soup(THREE);
+    const surface = new Soup(THREE), structure = new Soup(THREE), bars = new Soup(THREE);
     const posts = [], whitePosts = [], columns = [];
-    for (const d of decks) drawDeck(d, surface, structure, d.major ? whitePosts : posts, ctx, deckAt);
+    for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt);
     const list = groupMajors(majors);
     for (const g of list) {
       supports(g, columns, ground, segments, boxes, owned);
@@ -172,16 +172,17 @@ export default {
     group.name = 'bridges'; group.visible = false;
     ctx.onUpdate(() => { group.visible = true; });
     ctx.scene.add(group);
-    const flat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    for (const [name, soup] of [['bridge-surface', surface], ['bridge-structure', structure]]) {
-      const m = new THREE.Mesh(soup.geometry(), flat);
+    const stone = stoneMaterial(ctx);
+    for (const [name, soup] of [['bridge-surface', surface], ['bridge-structure', structure], ['bridge-bars', bars]]) {
+      const m = new THREE.Mesh(soup.geometry(), soup === bars ? barsMaterial(ctx) : stone);
       m.name = name; m.receiveShadow = true; m.castShadow = soup === structure;
+      if (soup === bars) m.userData.maxDist = 350; // m; a faint veil beyond that
       group.add(m);
     }
     const post = new THREE.BoxGeometry(0.07, 1.05, 0.07).translate(0, 0.52, 0);
     instances(ctx, group, 'bridge-posts', post, C.iron, posts);
     instances(ctx, group, 'bridge-posts-white', post, C.white, whitePosts);
-    instances(ctx, group, 'bridge-columns', new THREE.CylinderGeometry(0.5, 0.5, 1, 10).translate(0, 0.5, 0), '#b4b3ac', columns);
+    instances(ctx, group, 'bridge-columns', new THREE.CylinderGeometry(0.5, 0.5, 1, 10).translate(0, 0.5, 0), C.concrete, columns, stone);
     instances(ctx, group, 'quay-bollards', new THREE.CylinderGeometry(0.2, 0.15, 0.5, 8).translate(0, 0.25, 0), '#2b2d30', bollards);
 
     ctx.bridges = {
@@ -190,7 +191,7 @@ export default {
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
     ctx.stats.bridgeDecks = decks.length;
-    ctx.stats.bridgeTriangles = (surface.n + structure.n) * 2;
+    ctx.stats.bridgeTriangles = (surface.n + structure.n + bars.n) * 2;
   },
 };
 
@@ -449,15 +450,115 @@ function lampsOutOfWater(lamps, decks, shore, deckAt) {
 
 const C = {
   asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', plaza: '#b9b0a0', steel: '#3a3530', wood: '#8a7358',
-  concrete: '#b4b3ac', granite: '#928c84', granite2: '#a19a90', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a',
+  concrete: '#b4b3ac', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a',
 };
+
+// Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
+const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6;
+const MADE_OF = { asphalt: ROAD, cycle: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, wood: WOOD };
+
+// Share of a pixel (w wide, at x) covered by stripes of width b, one every p. Exact, so nothing flickers far away.
+const STRIPES = `float stripes(float x, float p, float b, float w) {
+  w = max(w, 0.001);
+  vec2 e = vec2(x - 0.5 * w, x + 0.5 * w), f = floor(e / p) * b + min(mod(e, p), vec2(b));
+  return clamp((f.y - f.x) / w, 0.0, 1.0);
+}`;
+const IN_WORLD = (sh) => {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt, vUp;')
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+      vec4 at = vec4(position, 1.0);
+      #ifdef USE_INSTANCING
+        at = instanceMatrix * at;
+      #endif
+      vAt = (modelMatrix * at).xyz; vUp = normal;`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt, vUp;\n${STRIPES}`);
+};
+
+/** Granite blocks, cast concrete, planks, and the same asphalt and paving as the streets (street-surfaces.js). */
+function stoneMaterial(ctx) {
+  const { THREE } = ctx;
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, name: 'bridge-stone' });
+  // The streets' texture is made after the bridges, and shaders are compiled feature by feature: hand it over later.
+  const pattern = { value: new THREE.DataTexture(new Uint8Array([128, 128, 200, 255]), 1, 1) };
+  pattern.value.needsUpdate = true;
+  let waiting = true;
+  ctx.onUpdate(() => {
+    if (!waiting) return;
+    waiting = false;
+    pattern.value = ctx.scene.getObjectByName('roads')?.material.userData.maps?.[0] ?? pattern.value;
+  });
+  mat.onBeforeCompile = (sh) => {
+    IN_WORLD(sh);
+    sh.uniforms.pattern = pattern;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      uniform sampler2D pattern;
+      float dice(vec2 p) { p = fract(p * vec2(0.1234, 0.3457)); p += dot(p, p + 34.345); return fract(p.x * p.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        int kind = int(vColor.a * 10.2 + 0.5);
+        diffuseColor.a = 1.0;
+        vec3 n = normalize(vUp);
+        bool level = abs(n.y) > 0.9;
+        vec2 along = level ? n.xz : vec2(-n.z, n.x);
+        along = dot(along, along) > 0.001 ? normalize(along) : vec2(1.0, 0.0);
+        float u = kind == ${COLUMN} ? 0.0 : dot(vAt.xz, along), v = level ? dot(vAt.xz, vec2(-along.y, along.x)) : vAt.y;
+        float wu = fwidth(u), wv = fwidth(v);
+        vec2 spot = level ? vAt.xz : vec2(kind == ${COLUMN} ? vAt.x + vAt.z : u, v);
+        vec3 detail = texture2D(pattern, spot * 0.4167).rgb;
+        float tone = textureLod(pattern, spot * 0.025, 0.0).g, damp = textureLod(pattern, vec2(spot.x * 0.13, 0.3), 0.0).g;
+        if (kind == ${ROAD}) diffuseColor.rgb *= vec3(1.85, 1.68, 1.42) * (0.62 + 0.76 * detail.r) * (0.72 + 0.56 * tone);
+        else if (kind == ${PATH}) diffuseColor.rgb *= (vColor.r > 0.44 ? 0.45 + 0.75 * detail.b : 0.7 + 0.6 * detail.r) * (0.8 + 0.4 * tone);
+        else if (kind == ${GRANITE}) {
+          // Courses of blocks, each row shifted; on top, one row of long slabs.
+          float row = level ? 0.0 : floor(v / 0.42), size = level ? 1.7 : 1.25;
+          float x = u + row * 0.47 + 0.3 * dice(vec2(row, 7.0));
+          float joint = max(stripes(x, size, 0.018, wu), level ? 0.0 : stripes(v, 0.42, 0.016, wv));
+          diffuseColor.rgb *= (0.8 + 0.42 * dice(vec2(floor(x / size), row))) * (0.72 + 0.56 * detail.r) * (0.85 + 0.3 * tone);
+          diffuseColor.rgb *= 1.0 - 0.6 * joint;
+        } else if (kind == ${WOOD}) {
+          float x = level ? u : v;
+          diffuseColor.rgb *= (0.75 + 0.45 * dice(vec2(floor(x / 0.16), 3.0))) * (0.85 + 0.3 * detail.r) * (1.0 - 0.7 * stripes(x, 0.16, 0.012, level ? wu : wv));
+        } else if (kind >= ${CONCRETE}) {
+          // Joints of the formwork, and dark runs below the edges where rain comes down.
+          float joint = kind == ${COLUMN} ? stripes(v, 1.5, 0.015, wv) : stripes(u, 4.0, 0.02, wu);
+          float run = level ? 0.0 : smoothstep(0.45, 0.8, textureLod(pattern, vec2(spot.x * 0.19, v * 0.012), 0.0).g);
+          diffuseColor.rgb *= (0.8 + 0.4 * tone) * (0.9 + 0.2 * detail.r) * (1.0 - 0.28 * run) * (1.0 - 0.4 * joint);
+        }
+        // Weed and wet stone at the waterline.
+        if (kind >= ${GRANITE} && !level) {
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.62, 0.58), 1.0 - smoothstep(0.35, 0.6 + 0.4 * damp, vAt.y));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.028, 0.036, 0.018), 0.85 * (1.0 - smoothstep(0.08, 0.2 + 0.25 * damp, vAt.y)));
+        }
+      }`);
+  };
+  mat.customProgramCacheKey = () => 'bridge-stone';
+  return mat;
+}
+
+/** Upright bars between the rails, drawn on one quad per section. */
+function barsMaterial(ctx) {
+  const { THREE } = ctx;
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false, name: 'bridge-bars' });
+  mat.onBeforeCompile = (sh) => {
+    IN_WORLD(sh);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{
+        float u = dot(vAt.xz, normalize(vec2(-vUp.z, vUp.x)));
+        // Round bars look equally thick from every side, so at a slant they close up.
+        float slant = max(abs(dot(normalize(vViewPosition), normalize(vNormal))), 0.05);
+        diffuseColor.a = stripes(u, 0.12, min(0.12, 0.018 / slant), fwidth(u));
+      }
+      #include <opaque_fragment>`);
+  };
+  mat.customProgramCacheKey = () => 'bridge-bars';
+  return mat;
+}
 
 /** Flat-shaded quads in compact, growing buffers: float positions, byte normals and colours, shared corners. */
 class Soup {
   constructor(THREE) {
-    this.THREE = THREE; this.n = 0; this.rgb = {};
+    this.THREE = THREE; this.n = 0; this.rgb = {}; this.kind = {};
     this.pos = new Float32Array(12 * 4096); this.nor = new Int8Array(16 * 4096); this.col = new Uint8Array(16 * 4096);
-    for (const k in C) { const c = new THREE.Color(C[k]); this.rgb[k] = [c.r, c.g, c.b].map((v) => Math.round(v * 255)); }
+    for (const k in C) { const c = new THREE.Color(C[k]); this.rgb[k] = [c.r, c.g, c.b].map((v) => Math.round(v * 255)); this.kind[k] = (MADE_OF[k] ?? 0) * 25; }
   }
   quad(ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, colour) {
     let i = this.n * 12, j = this.n * 16;
@@ -467,11 +568,16 @@ class Soup {
     p[i++] = cx; p[i++] = cy; p[i++] = cz; p[i++] = dx; p[i++] = dy; p[i] = dz;
     // Normal from the diagonals.
     const ux = cx - ax, uy = cy - ay, uz = cz - az, vx = dx - bx, vy = dy - by, vz = dz - bz;
-    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, s = 127 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
-    const [r, g, b] = this.rgb[colour];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const s = 127 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1), [r, g, b] = this.rgb[colour], kind = this.kind[colour];
+    nx *= s; ny *= s; nz *= s;
+    if (kind >= GRANITE * 25 && Math.abs(ny) > 115) { // level faces lean 5 degrees along a-b, which tells the shader where joints go
+      const ex = bx - ax, ez = bz - az, k = 12 / (Math.hypot(ex, ez) || 1);
+      nx = ex * k; nz = ez * k;
+    }
     for (let k = 0; k < 4; k++, j += 4) {
-      this.nor[j] = nx * s; this.nor[j + 1] = ny * s; this.nor[j + 2] = nz * s;
-      this.col[j] = r; this.col[j + 1] = g; this.col[j + 2] = b; this.col[j + 3] = 255;
+      this.nor[j] = nx; this.nor[j + 1] = ny; this.nor[j + 2] = nz;
+      this.col[j] = r; this.col[j + 1] = g; this.col[j + 2] = b; this.col[j + 3] = kind;
     }
     this.n++;
   }
@@ -509,7 +615,7 @@ class Soup {
   }
 }
 
-function drawDeck(d, surface, structure, posts, ctx, deckAt) {
+function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
   const { pts, hw, s, major, rail } = d;
   const pier = d.profile === PIER;
   const colour = pier ? 'wood' : s.c === 'cycleway' ? 'cycle' : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
@@ -533,7 +639,8 @@ function drawDeck(d, surface, structure, posts, ctx, deckAt) {
       structure.strip(a, b, o, o - side * 0.3, 0.12, body);
       if (!(a.wet || b.wet || h > 0.6)) continue;
       const r = o - side * 0.15, iron = major ? 'white' : pier ? 'wood' : 'iron';
-      for (const y of pier ? [1] : [0.45, 0.75, 1.05]) structure.wall(a, b, r, y - 0.05, y, iron);
+      for (const y of pier ? [1] : [0.24, 1.05]) structure.wall(a, b, r, y - 0.05, y, iron);
+      if (!pier) bars.wall(a, b, r, 0.24, 1, iron);
       structure.strip(a, b, r + 0.05, r - 0.05, pier ? 1 : 1.05, iron);
       posts.push(a.x + a.nx * r, a.y, a.z + a.nz * r, 1);
       if (!pts[i + 1].piece) posts.push(b.x + b.nx * r, b.y, b.z + b.nz * r, 1);
@@ -659,13 +766,14 @@ function hideTowerBlocks(ctx, g) {
     at.push(u);
     boxes.push([Math.min(...xs) - 0.2, Math.max(...xs) + 0.2, Math.min(...zs) - 0.2, Math.max(...zs) + 0.2]);
   }
-  if (boxes.length) ctx.buildings.group?.traverse((m) => {
+  // The buildings are still being made in a worker.
+  if (boxes.length) ctx.background('bridge-towers', ctx.buildings.ready.then(() => ctx.buildings.group.traverse((m) => {
     const p = m.geometry?.attributes.position;
     if (!p || p.isInterleavedBufferAttribute || p.itemSize !== 3 || m.isInstancedMesh) return;
     const a = p.array;
     for (const [x0, x1, z0, z1] of boxes) for (let i = 0; i < a.length; i += 3)
       if (a[i] > x0 && a[i] < x1 && a[i + 2] > z0 && a[i + 2] < z1) { a[i + 1] = -5; p.needsUpdate = true; }
-  });
+  })));
   return at;
 }
 
@@ -680,9 +788,9 @@ function drawQuays(shore, structure, bollards, ground, deckAt) {
     for (let k = 0; k < n; k++) {
       const ax = e.ax + dx * k, az = e.az + dz * k, bx = ax + dx, bz = az + dz;
       if (deckAt(ax, az) || deckAt(bx, bz) || deckAt((ax + bx) / 2, (az + bz) / 2)) continue;
-      const { nx, nz } = e, c = k % 2 ? 'granite' : 'granite2';
+      const { nx, nz } = e;
       const wx = -nx * IN, wz = -nz * IN, ox = nx * OUT, oz = nz * OUT;
-      structure.quad(ax + wx, y, az + wz, bx + wx, y, bz + wz, bx + ox, y, bz + oz, ax + ox, y, az + oz, c);
+      structure.quad(ax + wx, y, az + wz, bx + wx, y, bz + wz, bx + ox, y, bz + oz, ax + ox, y, az + oz, 'granite');
       structure.quad(ax + wx, -0.5, az + wz, bx + wx, -0.5, bz + wz, bx + wx, y, bz + wz, ax + wx, y, az + wz, 'granite');
       const ga = Math.min(e.g, ground(ax + ox, az + oz)) - 0.1, gb = Math.min(e.g, ground(bx + ox, bz + oz)) - 0.1;
       structure.quad(ax + ox, ga, az + oz, bx + ox, gb, bz + oz, bx + ox, y, bz + oz, ax + ox, y, az + oz, 'granite');
@@ -693,10 +801,15 @@ function drawQuays(shore, structure, bollards, ground, deckAt) {
 }
 
 /** data: flat [x, y, z, heightScale, ...] */
-function instances(ctx, group, name, geo, colour, data) {
+function instances(ctx, group, name, geo, colour, data, stone = null) {
   const { THREE } = ctx, n = data.length / 4;
   if (!n) return;
-  const im = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: colour }), n);
+  if (stone) {
+    const { r, g, b } = new THREE.Color(colour), col = new Float32Array(geo.attributes.position.count * 4);
+    for (let i = 0; i < col.length; i += 4) col.set([r, g, b, (COLUMN * 25) / 255], i);
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
+  }
+  const im = new THREE.InstancedMesh(geo, stone ?? new THREE.MeshLambertMaterial({ color: colour }), n);
   const m = new THREE.Matrix4();
   for (let i = 0; i < n; i++) {
     m.makeScale(1, data[4 * i + 3], 1).setPosition(data[4 * i], data[4 * i + 1], data[4 * i + 2]);

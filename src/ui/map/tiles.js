@@ -1,18 +1,24 @@
 // Draws square map tiles from packed city data. No DOM and no three.js: runs in the map worker,
 // or on the page in browsers without OffscreenCanvas.
-import { KINDS, FIRST_LINE } from './kinds.js';
+import { KINDS, FIRST_LINE, LAND } from './kinds.js';
 
 export const TILE_PX = 512;
 /** Tile pixels per metre, sharpest first. */
 export const SCALES = [2, 1, 0.5, 0.25, 0.125];
 
 const CELL = 256; // metres; the sharpest tile covers exactly one cell
-export const LAND = '#e9e3d6';
-const COLOR = {
-  green: '#c1d5a4', plaza: '#f1e8d4', water: '#86b6d1', building: '#d2c8b8', stream: '#86b6d1',
-  path: '#f8f4eb', cycleway: '#7fb79a', road: '#ffffff', main: '#f7d27c', rail: '#8a6f78',
+const PALETTES = {
+  day: {
+    land: LAND.day, green: '#c1d5a4', plaza: '#f1e8d4', water: '#86b6d1', building: '#d2c8b8', stream: '#86b6d1',
+    path: '#f8f4eb', cycleway: '#7fb79a', road: '#ffffff', main: '#f7d27c', rail: '#8a6f78',
+    casing: { road: '#cfc5b3', main: '#c9a24a' },
+  },
+  night: {
+    land: LAND.night, green: '#2b4639', plaza: '#33414e', water: '#123a57', building: '#3a4855', stream: '#123a57',
+    path: '#475665', cycleway: '#3f7a62', road: '#66788a', main: '#a5843f', rail: '#7b6877',
+    casing: { road: '#1b2631', main: '#3d3218' },
+  },
 };
-const CASING = { road: '#cfc5b3', main: '#c9a24a' };
 // Thinnest line, in tile pixels, and the coarsest scale each kind is still drawn at.
 const MIN_PX = { stream: 1, path: 0.7, cycleway: 1, road: 0.8, main: 1.8, rail: 0.9 };
 const FROM_SCALE = { building: 0.25, path: 0.5, cycleway: 0.5, rail: 0.25 };
@@ -39,10 +45,11 @@ export function createTileRenderer(city) {
   const stamp = new Uint32Array(kind.length);
   let tick = 0;
 
-  return function render(canvas, scale, i, j) {
+  return function render(canvas, scale, i, j, theme = 'day') {
+    const COLOR = PALETTES[theme], CASING = COLOR.casing;
     canvas.width = canvas.height = TILE_PX;
     const g = canvas.getContext('2d', { alpha: false });
-    g.fillStyle = LAND;
+    g.fillStyle = COLOR.land;
     g.fillRect(0, 0, TILE_PX, TILE_PX);
 
     const lists = KINDS.map(() => []);
