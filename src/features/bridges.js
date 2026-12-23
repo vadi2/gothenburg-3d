@@ -25,6 +25,7 @@ import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } f
 import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
 import { freeParts, joinJetties, mix } from '../bridges/jetties.js';
 import { addLamps, balusterGeometry, clearLamps, drawStone, isStone } from '../bridges/stone.js';
+import { drawIron, isIron, railGeometries } from '../bridges/iron.js';
 import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
@@ -97,13 +98,19 @@ export default {
     let lit = null;
     for (const g of list) { g.lift = /Hisingsbron/.test(g.name); for (const d of g.decks) d.group = g; }
     const inStreet = streetsBeside(segments, owned, decks);
-    const sides = []; // the outer edges of the stone bridge
-    for (const d of decks) if (isStone(d)) d.sides = sides;
+    const sides = [], ironSides = []; // the outer edges of Kungsportsbron and Tyska bron
+    for (const d of decks) if (isStone(d)) d.sides = sides; else if (isIron(d)) d.sides = ironSides;
     for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet);
     for (const d of decks) if (d.wet === 0 || d.major) drawLines(d, lines, deckAt);
     for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
     const old = drawStone(sides, structure);
     clearLamps(points.street_lamp, old.lamps);
+    const iron = drawIron(ironSides, structure);
+    for (let i = 0; i < iron.lamps.length; i += 2) iron.lamps[i + 1] *= -1; // furniture.js draws them: like the map's, in dm and north
+    if (iron.lamps.length && points.street_lamp) {
+      clearLamps(points.street_lamp, ironSides.flatMap((e) => e.pts));
+      points.street_lamp.push(...iron.lamps.map((v) => Math.round(v * 10)));
+    }
     drawPlatforms(platforms, structure, posts, (x, z) => inWater(x, z) && !deckAt(x, z));
     for (const g of list) {
       if (g.high) {
@@ -141,6 +148,10 @@ export default {
     instances(ctx, group, 'mooring-piles', new THREE.CylinderGeometry(0.28, 0.28, 1, 12).translate(0, 0.5, 0), C.mooring, moorings, stone);
     instances(ctx, group, 'bridge-balusters', balusterGeometry(THREE), '#9d958b', old.balusters);
     addLamps(ctx, group, old.lamps);
+    const cast = railGeometries(THREE, iron.turn);
+    instances(ctx, group, 'iron-posts', cast.post, C.iron, iron.posts);
+    instances(ctx, group, 'iron-bars', cast.bar, C.iron, iron.bars);
+    instances(ctx, group, 'iron-rings', cast.ring, C.iron, iron.rings);
     if (lit) group.add(nightLines(ctx, lit));
     instances(ctx, group, 'quay-posts', new THREE.LatheGeometry([[0.17, 0], [0.155, 0.5], [0.15, 0.58], [0.11, 0.64], [0, 0.665]].map(([x, y]) => new THREE.Vector2(x, y)), 10), C.post, granitePosts, stone);
     instances(ctx, group, 'quay-tubes', new THREE.CylinderGeometry(0.03, 0.03, 0.76, 6).translate(0, 0.38, 0), C.iron, tubePosts);
@@ -696,7 +707,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;
       const o = side * w, h = Math.min(a.h, b.h);
-      if (d.sides) { // stone.js draws this side in one go
+      if (d.sides) { // stone.js or iron.js draws this side in one go
         let e = d.sides.find((k) => k.d === d && k.side === side);
         if (!e) d.sides.push((e = { d, side, pts: [edgeOf(a, o)] }));
         e.pts.push(edgeOf(b, o));
