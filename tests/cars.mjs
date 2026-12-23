@@ -1,8 +1,9 @@
-// The cars of src/features/cars: as large as the real ones, standing on the road, lamps on both sides, not too many triangles.
+// The cars of src/features/cars and src/traffic/everyday.js: as large as the real ones, standing on the road, lamps on both sides, not too many triangles.
 // Needs no browser and no build. Usage: node tests/cars.mjs   (to look at them: tests/car-studio.html)
 import * as THREE from 'three';
 import { buildCar } from '../src/features/cars/body.js';
 import { CARS, PAINTS } from '../src/features/cars/specs.js';
+import { EVERYDAY, EVERYDAY_PAINT } from '../src/traffic/everyday.js';
 import { PART } from '../src/traffic/models.js';
 
 let failed = 0;
@@ -10,8 +11,9 @@ const check = (name, ok, detail = '') => { if (!ok) { failed++; console.log(`FAI
 const BUDGET = [800, 1800, 24000]; // triangles: far away, usual, close by
 const finish = (steps) => { for (;;) { const s = steps.next(); if (s.done) return s.value; } };
 
-for (const [name, spec] of Object.entries(CARS)) {
-  check(`${name} has paint`, PAINTS[name]?.length > 0);
+const ALL = { ...CARS, ...EVERYDAY }, COLOURS = { ...PAINTS, ...EVERYDAY_PAINT };
+for (const [name, spec] of Object.entries(ALL)) {
+  check(`${name} has paint`, COLOURS[name]?.length > 0);
   for (const detail of [0, 1, 2]) {
     const { body, glass } = finish(buildCar(THREE, spec, detail)), id = `${name} ${detail}`, { position: p, part, normal } = body.attributes;
     check(`${id} is made of numbers`, [p, normal].every((a) => a.array.every(Number.isFinite)));
@@ -35,5 +37,5 @@ for (const [name, spec] of Object.entries(CARS)) {
     check(`${id} triangles`, triangles <= BUDGET[detail], `${triangles}, at most ${BUDGET[detail]}`);
   }
 }
-console.log(failed ? `${failed} failed` : `ok, ${Object.keys(CARS).length} cars at 3 levels`);
+console.log(failed ? `${failed} failed` : `ok, ${Object.keys(ALL).length} cars at 3 levels`);
 process.exit(failed ? 1 : 0);
