@@ -2,6 +2,7 @@
 // material, and helpers that swap an extruded data footprint for a model standing on the terrain.
 // Used by the landmarks-*.js features: `const { kit, mat, group, replace, site, circle, solid } = await createSites(ctx, name)`.
 import { flatNormals, flatToXZArray, pointInRing } from './geo.js';
+import { Grid } from './spatial.js';
 
 export const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
@@ -25,6 +26,17 @@ export const kindOf = (hex) => KIND_OF.get(hex) ?? 0;
 
 /** Everything a landmark feature needs; `closed` = the models have no open undersides,
  * `flood` = strength of the floodlights at night. Call it before `buildings` runs, so the footprints it replaces are not extruded. */
+const indexes = new WeakMap();
+/** The buildings by their first corner. Shared by all landmark features, which only ever take buildings away. */
+function byCorner(buildings) {
+  let grid = indexes.get(buildings);
+  if (!grid) {
+    indexes.set(buildings, (grid = new Grid(100)));
+    for (const b of buildings) { const [x, y] = b.r[0]; grid.insert(b, x / 10, -y / 10, x / 10, -y / 10); }
+  }
+  return grid;
+}
+
 export async function createSites(ctx, featureName, { closed = false, flood = 1 } = {}) {
   const { THREE } = ctx;
   const kit = createKit(THREE);
@@ -40,11 +52,14 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   const { buildings } = await ctx.load('buildings');
   /** Remove the data building under (x, z); its true outline stays as our collider unless it is not `solid`. `reach` = distance to its first corner. */
   const replace = (x, z, { solid = true, reach = 80 } = {}) => {
-    const i = buildings.findIndex((b) => {
+    let i = Infinity; // the first in the list, should several overlap
+    for (const b of byCorner(buildings).near(x, z, reach)) {
       const p = b.r[0];
-      return Math.abs(p[0] / 10 - x) < reach && Math.abs(-p[1] / 10 - z) < reach && pointInRing(x, z, flatToXZArray(p));
-    });
-    if (i < 0) { console.warn(`[${featureName}] no building at ${x},${z}`); return null; }
+      if (!(Math.abs(p[0] / 10 - x) < reach && Math.abs(-p[1] / 10 - z) < reach && pointInRing(x, z, flatToXZArray(p)))) continue;
+      const at = buildings.indexOf(b);
+      if (at >= 0) i = Math.min(i, at); // -1: replaced before
+    }
+    if (i === Infinity) { console.warn(`[${featureName}] no building at ${x},${z}`); return null; }
     const b = buildings[i], last = buildings.pop(); // houses take their colour from their place in the list, so keep the rest in order
     if (last !== b) buildings[i] = last;
     const ring = flatToXZArray(b.r[0]);
