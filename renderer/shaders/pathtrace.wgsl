@@ -257,7 +257,7 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
       out.albedo = s.albedo; out.normal = s.n; out.dist = h.t; if (s.kind == M_WATER) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; } else if (s.coat > 0.4 || s.rough < 0.12) { out.normal = s.n * 0.5; } }
     let v = -d;
     if (s.kind == M_EMIT) {
-      if (step == first && G.live == 0u && materials[s.mat].extra < -1.5) { o = offset(s, d); first = step + 1u; continue; } // a spark: drawn afterwards, exactly (src/sparks.cpp)
+      if (step == first && materials[s.mat].extra < -1.5) { o = offset(s, d); first = step + 1u; continue; } // a spark: drawn afterwards, exactly (src/sparks.cpp, sparks.wgsl)
       let R = materials[s.mat].extra;                                    // also in the list of lamps: share with direct()
       if (R > 0.0 && lastPdf > 0.0) { let p = 1.0 / (2.0 * PI * (1.0 - sqrt(1.0 - min(R * R / (h.t * h.t), 0.98)))); T *= lastPdf * lastPdf / (lastPdf * lastPdf + p * p); }
       else if (R < 0.0 && !mirror) { break; }
