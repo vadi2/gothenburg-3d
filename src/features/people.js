@@ -11,7 +11,6 @@
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
 import { createFloor } from './people-floor.js';
 import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
-import { createScanned, REACH } from './people-scanned.js';
 import { clearLens } from '../core/lens-fade.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
@@ -311,7 +310,7 @@ export default {
     }
     let groups = [], count = 0, nextId = 0;
     // Cinematic: photographed people near the camera, once they are downloaded. Whoever sits on the grass stays a built figure.
-    let scanned = null;
+    let scanned = null, scanReach = 0;
     function embody(g) {
       for (const p of g.members) {
         if (p.scan || p.pose === POSE_KNEES || p.pose === POSE_LOUNGE) continue;
@@ -321,6 +320,8 @@ export default {
     }
     const photo = ctx.quality === 'cinematic' && ctx.materials.use(['denim', 'leather']); // for bags; must be asked for early
     ctx.later('people', async (tools) => {
+      const { createScanned, REACH } = await import('./people/scanned.js'); // Cinematic only, so not in the main download
+      scanReach = REACH;
       const s = await createScanned(ctx, tools, { night: uniforms.uNight, seconds: uniforms.uTime, wet: uniforms.uWet, photo, clearLens });
       scanned = s; ctx.scene.add(s.feet);
       for (const g of groups) embody(g);
@@ -891,7 +892,7 @@ export default {
             if ((frame + g.id) % 6 === 0) p.step = floor.above(x, z, ground);
             p.lift += (p.step - p.lift) * Math.min(1, dt * 12); // up and down the kerb
           }
-          if (p.scan && d < REACH && scanned.draw(g, p, x, ground + (p.lift ?? g.y), z, g.h + p.yaw, d)) continue;
+          if (p.scan && d < scanReach && scanned.draw(g, p, x, ground + (p.lift ?? g.y), z, g.h + p.yaw, d)) continue;
           draw(c, g, p, x, ground + (p.lift ?? g.y), z, g.h + p.yaw, g.phase / p.size + p.seed, g.run ? Math.max(0, g.v / 2.1) : Math.min(1, g.v / 1.2),
             p.pose > POSE_TALK ? p.pose + 0.99 * g.up : p.pose || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
         }
