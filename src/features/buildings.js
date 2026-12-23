@@ -105,7 +105,10 @@ export default {
     // Colliders (outer ring only; courtyards are reachable only through gates, which we don't model yet).
     for (const b of buildings) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
 
-    const mat = facadeMaterial(THREE, ctx.sky?.uniforms?.night ?? { value: 0 });
+    // The sky as physically based materials mirror it, borrowed for the window glass (one texture, kept up to date by sky-env.js).
+    const mirror = new THREE.MeshStandardMaterial();
+    ctx.sky?.reflect?.(mirror);
+    const mat = facadeMaterial(THREE, ctx.sky?.uniforms?.night ?? { value: 0 }, mirror.envMap, ctx.quality === 'cinematic');
     const group = new THREE.Group();
     group.name = 'buildings';
     const add = (arrays) => {
@@ -1133,9 +1136,12 @@ function toGeometry(THREE, { position, normal, color, aWall, aFac, index }) {
 
 // ---------------------------------------------------------------- facade shader
 
-function facadeMaterial(THREE, night) {
+function facadeMaterial(THREE, night, sky, cinematic) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  mat.defines = { ROOMS_FROM: cinematic ? '-1.0' : '0.0' };
+  if (sky) mat.defines.SKY_IN_GLASS = '';
   mat.onBeforeCompile = (s) => {
+    if (sky) s.uniforms.uSky = { value: sky };
     s.uniforms.uNight = night; // 0 by day, 1 when dark: windows light up one by one in between
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
@@ -1146,7 +1152,10 @@ varying vec4 vWall; flat varying vec4 vFac;`)
       .replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${FACADE_PARS}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = facade(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += fGlow;')
-      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= fSun;');
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+// The sun itself in a pane. The light on the wall, divided by its colour, says whether the pane is in the shade.
+if (fGlint > 0.0) totalEmissiveRadiance += fGlint * reflectedLight.directDiffuse / max(diffuseColor.rgb, 0.004);
+reflectedLight.directDiffuse *= fSun;`);
   };
   mat.customProgramCacheKey = () => 'gothenburg-facade';
   return mat;
@@ -1155,6 +1164,14 @@ varying vec4 vWall; flat varying vec4 vFac;`)
 const FACADE_PARS = /* glsl */ `
 varying vec4 vWall; flat varying vec4 vFac;
 uniform float uNight;
+// sun-shadow.js swaps the sun for a SunLight, so it is not among the directional lights.
+#if !defined(SUN_DIRECTION) && NUM_SUN_LIGHTS > 0
+#define SUN_DIRECTION sunLights[0].direction
+#endif
+#ifdef SKY_IN_GLASS
+uniform samplerCube uSky;
+#endif
+float fGlint = 0.0;      // the sun mirrored in a pane
 vec3 fGlow = vec3(0.0); // lamplight from inside, set by facade()
 float fSun = 1.0;       // how much of the wall's sunlight gets here: 0 in the shade of a lintel, over 1 on a jamb that faces the sun
 
@@ -1180,6 +1197,51 @@ vec3 fBricks(vec3 c, vec2 p, vec2 size, float joint, vec2 px) {
   float m = max(fLine(x, size.x, joint, px.x), fLine(p.y, size.y, joint, px.y));
   float tone = fHash(vec2(floor(x / size.x), row)) - 0.5;
   return mix(c * (1.0 + tone * 0.22 * fade), c * 0.72 + 0.05, m * 0.6);
+}
+
+// A furnished room behind the pane: walls, floor and ceiling of a box, lit by a pendant lamp or, in offices, by strips.
+// \`p\` on the pane, \`into\` the line of sight per metre inwards, \`box\` half width, floor, ceiling, depth. Adds lamps to \`lamp\`.
+vec3 fRoom(vec2 p, vec2 into, vec4 box, float id, bool office, float px, out float lamp) {
+  vec2 far = vec2(into.x < 0.0 ? -box.x : box.x, into.y < 0.0 ? box.y : box.z);
+  vec2 t = (far - p) / (into + (step(0.0, into) * 2.0 - 1.0) * 1e-4);
+  float z = min(min(t.x, t.y), box.w), up = 0.0;
+  vec3 h = vec3(p + into * z, z), c;
+  float tone = fract(id * 17.0), kind = fract(id * 43.0);
+  vec3 paint = office ? vec3(0.62, 0.62, 0.6) : tone < 0.3 ? vec3(0.66, 0.6, 0.48) : tone < 0.5 ? vec3(0.42, 0.52, 0.46) : tone < 0.7 ? vec3(0.4, 0.48, 0.56) : tone < 0.85 ? vec3(0.6, 0.36, 0.28) : vec3(0.7, 0.68, 0.62);
+  px *= 1.0 + z;
+  if (z == t.y) c = into.y < 0.0 ? (office ? vec3(0.2, 0.21, 0.23) : vec3(0.3, 0.19, 0.11)) : vec3(0.72, 0.71, 0.68);
+  else {
+    c = paint * (z < box.w ? 0.8 : 1.0);
+    // Against the walls: a bookcase or a picture and a sofa; in offices cupboards.
+    float along = z < box.w ? z - box.w * 0.5 : h.x, y = h.y - box.y;
+    if (office) c = mix(c, vec3(0.3, 0.29, 0.27), fCov(y - 1.2, px));
+    else if (kind < 0.45) {
+      float book = fHash(vec2(floor(along * 16.0), floor(y / 0.34)));
+      vec3 spines = mix(vec3(0.42, 0.14, 0.09), vec3(0.12, 0.2, 0.26), book) * (0.5 + book);
+      c = mix(c, mix(spines, vec3(0.2, 0.12, 0.07), fLine(y, 0.34, 0.05, px)), fCov(fBox(vec2(along - 0.3, y - 1.0), vec2(0.75, 1.0)), px));
+    } else {
+      float frame = fBox(vec2(along + 0.2, y - 1.65), vec2(0.42, 0.3));
+      c = mix(c, vec3(0.12), fCov(frame, px));
+      c = mix(c, mix(vec3(0.75, 0.7, 0.55), vec3(0.2, 0.35, 0.5), tone), fCov(frame + 0.05, px));
+      c = mix(c, vec3(0.2, 0.16, 0.15) + 0.25 * paint, fCov(fBox(vec2(along, y - 0.4), vec2(1.0, 0.42)), px));
+    }
+  }
+  lamp = 0.0;
+  if (office) {
+    if (z == t.y && into.y > 0.0) lamp = fCov(abs(fract(z / 1.8) - 0.5) * 1.8 - 0.14, px) * 1.6;
+    // Desks with screens, two metres in.
+    vec2 d = p + into * 1.9; d.y -= box.y;
+    float cell = fract(d.x / 1.7 + id) * 1.7 - 0.85;
+    if (z > 1.9) { c = mix(c, vec3(0.1), max(fCov(abs(d.y - 0.74) - 0.03, px), fCov(fBox(vec2(cell, d.y - 1.0), vec2(0.27, 0.17)), px))); }
+    return c * (0.95 - 0.06 * z);
+  }
+  // Pendant: how close does the line of sight pass, and how far is the wall it lights?
+  vec3 bulb = vec3((kind - 0.5) * 0.9, box.z - 0.55, box.w * 0.5);
+  vec3 dir = normalize(vec3(into, 1.0)), o = bulb - vec3(p, 0.0);
+  float miss = length(o - dir * dot(o, dir));
+  if (dot(o, dir) < length(vec3(into, 1.0)) * z) lamp = fCov(miss - 0.17, px) * 1.8 + 0.12 / (1.0 + 60.0 * miss * miss);
+  vec3 away = h - bulb;
+  return c * 1.5 / (1.0 + 0.45 * dot(away, away));
 }
 
 vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
@@ -1236,8 +1298,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (near > 0.0) {
     up = viewMatrix[1].xyz; right = cross(up, nrm);
     into = -vec2(dot(viewDir, right), dot(viewDir, up)) / max(dot(viewDir, nrm), 0.08);
-    #if NUM_DIR_LIGHTS > 0
-      vec3 sun = directionalLights[0].direction;
+    #ifdef SUN_DIRECTION
+      vec3 sun = SUN_DIRECTION;
       float out_ = dot(sun, nrm);
       sunny = out_ > 0.02;
       if (sunny) toSun = clamp(vec2(dot(sun, right), dot(sun, up)) / out_, -6.0, 6.0);
@@ -1401,23 +1463,32 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     } else {
       // Glass: dark room, curtains in some, sky reflection that grows at grazing angles.
       float fres = pow(1.0 - clamp(abs(dot(viewDir, nrm)), 0.0, 1.0), 3.0);
-      vec3 room = mix(vec3(0.025, 0.032, 0.04), vec3(0.07, 0.06, 0.045), id);
       float curtain = id > 0.45 ? smoothstep(0.55, 0.62, abs(q.x) / half_.x) * 0.55 : id < 0.12 ? step(0.1, q.y) * 0.5 : 0.0;
       if (style == 5 || style == 6 || style == 7) curtain = 0.0;
-      room = mix(room, vec3(0.5, 0.47, 0.41), curtain);
       float grad = clamp(0.5 + q.y / half_.y * 0.5, 0.0, 1.0);
-      vec3 mirrored = vec3(0.32, 0.42, 0.52) * (0.6 + 0.5 * grad);
-      if (near > 0.0) {
-        // Old panes never hang quite true, so each casement mirrors its own bit of sky or of the houses across the street.
-        vec3 back = reflect(-viewDir, nrm);
-        float pane = fHash(vec2(id * 91.0, floor(q.x / max(half_.x, 0.1) + 1.0)));
-        float rise = dot(back, up) + (pane - 0.5) * 0.14, along = dot(back, right) * 5.0 + u * 0.12;
-        float houses = fNoise(vec2(along, seed * 20.0));
-        vec3 street = mix(vec3(0.18, 0.2, 0.22), vec3(0.31, 0.31, 0.29), fract(houses * 3.0));
-        vec3 seen = mix(street, vec3(0.36, 0.46, 0.56) * (0.8 + 0.5 * clamp(rise, 0.0, 1.0)), smoothstep(-0.03, 0.05, rise - 0.04 - 0.22 * houses));
-        mirrored = mix(mirrored, seen, near);
-      }
-      inside = mix(room, mirrored, clamp((style == 5 ? 0.34 : 0.18) + 0.12 * id + 0.6 * fres, 0.0, 0.85));
+      vec3 cloth = vec3(0.5, 0.47, 0.41) * (near > 0.0 && curtain > 0.0 ? 0.85 + 0.3 * fNoise(vec2(q.x * 22.0, id * 9.0)) : 1.0);
+      vec3 indoors = vec3(0.35);
+      float bulbs = 0.0;
+      // By day a room is almost lost behind the reflection: Standard furnishes it only once lamps are lit.
+      if (near > 0.0 && uNight > ROOMS_FROM && style != 6 && style != 7) indoors = fRoom(q, into, vec4(style == 5 ? 6.0 : half_.x + 0.8, -mid, cellH - mid - 0.2, style == 5 ? 6.0 : 3.4), id, style == 5, px1, bulbs);
+      vec3 room = mix(mix(vec3(0.025, 0.032, 0.04), vec3(0.07, 0.06, 0.045), id), indoors * 0.11, near);
+      // Daylight reaches the curtains, not much more.
+      inside = mix(room, cloth, curtain);
+      // What the pane mirrors. Old panes never hang quite true, so each casement has its own bit of sky or of the
+      // houses across the street, which hide more of the sky from a low window than from a high one.
+      float tilt = near > 0.0 ? fHash(vec2(id * 91.0, floor(q.x / max(half_.x, 0.1) + 1.0))) - 0.5 : id - 0.5;
+      vec3 lean = normalize(nrm + viewMatrix[1].xyz * tilt * 0.035);
+      vec3 back = reflect(-viewDir, lean);
+      float mirror = (style == 5 ? 0.3 : 0.13) + (style == 5 ? 0.7 : 0.87) * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 5.0);
+      #ifdef SKY_IN_GLASS
+        vec3 to = transformDirectionByInverseViewMatrix(back, viewMatrix);
+        to.y -= 0.12 * (1.0 - smoothstep(3.0, 16.0, v));
+        vec3 mirrored = textureLod(uSky, to, 0.7 + 2.0 * far).rgb;
+        mirrored = mix(mirrored, vec3(dot(mirrored, vec3(0.3, 0.59, 0.11))), 0.3);      // window glass greys a deep blue sky
+        mirrored *= mix(vec3(0.55, 0.64, 0.74), vec3(1.0), smoothstep(0.02, 0.24, to.y)); // the houses opposite, in their own shade
+      #else
+        vec3 mirrored = vec3(0.1, 0.13, 0.16);
+      #endif
       glass = 1.0 - curtain;
       // Glazing bars, then the shadow of the lintel in the reveal.
       float bars = 0.0;
@@ -1429,6 +1500,14 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       // Glass mirrors and lets light through; unlike paint it hardly brightens where the sun falls on it.
       fSun *= 1.0 - 0.6 * glass * (1.0 - bars) * (1.0 - side) * open * near;
       inside *= 1.0 - 0.45 * smoothstep(half_.y - 0.22, half_.y - 0.05, q.y) * (1.0 - far) * (1.0 - 0.6 * near);
+      // Reflections are light of their own: shade on the wall does not dim them.
+      float clear = (1.0 - bars * (1.0 - far)) * (1.0 - side) * open;
+      inside *= 1.0 - mirror * clear;
+      fGlow = mirrored * mirror * clear;
+      #ifdef SUN_DIRECTION
+        float facing = max(dot(back, SUN_DIRECTION), 0.0);
+        if (facing > 0.985) fGlint = clear * mirror * mix(60.0 * smoothstep(0.9988, 0.9997, facing) + 4.0 * pow(facing, 400.0), 8.0 * pow(facing, 400.0), far);
+      #endif
       if (uNight > 0.0 && style != 7) {
         // Homes glow warm behind their curtains, a few offices stay on in cooler light. Each window has its own
         // hour; from far away, where windows are smaller than a pixel, use the average so nothing flickers.
@@ -1439,7 +1518,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         vec3 lamp = style >= 5 ? vec3(0.6, 0.56, 0.44) : mix(vec3(1.0, 0.5, 0.17), vec3(1.0, 0.72, 0.4), warm);
         float shape = mix((1.0 - 0.8 * bars) * (0.65 + 0.45 * grad) * (1.0 - 0.45 * curtain), 0.8, far);
         if (style >= 5) shape = mix(0.3 + 0.35 * grad * grad + 0.5 * fCov(abs(q.y - half_.y * 0.78) - 0.05, px.y), 0.5, far); // ceiling lights
-        fGlow = lamp * on * shape * (0.45 + 0.5 * fract(warm * 7.0)) * open * (1.0 - side);
+        vec3 lit = vec3(shape);
+        if (near > 0.0 && style != 6) lit = mix(lit, mix(indoors * 1.5 + bulbs, cloth * 1.1, curtain) * (1.0 - bars), near);
+        fGlow += lamp * lit * on * (0.45 + 0.5 * fract(warm * 7.0)) * open * (1.0 - side) * (1.0 - mirror);
       }
     }
     // The reveal: plaster or painted board, darker the deeper it goes; the sill at the bottom catches the light.
