@@ -203,6 +203,7 @@ export default {
       ctx.stats.shopTiles = tiles.size;
       ctx.stats.shopTypes = count;
       ctx.shops = shops; // [{x, y, z, nx, nz, w, type, name}] for tests and other features
+      publishTables(ctx, shops, atlas);
       ctx.buildings?.ready?.then(() => clearSteps(ctx.buildings.group, shops));
       loadPhotos(ctx, { photos, on: photosOn });
       ctx.mark('shopsOpen');
@@ -705,7 +706,7 @@ function buildShop(t, panes, s, atlas) {
   const group = hoursOf(s.type), late = group > 3 ? 1 : -1, night = late < 0 && h('n') < 0.4; // negative glow: goes out at closing time
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer or cooler
   const light = `rgb(${lamp | 0},${lamp * (0.93 + 0.07 * cool) | 0},${lamp * (0.84 + 0.16 * cool) | 0})`;
-  const shuts = late < 0 ? 0.15 + 0.6 * h('z') : 0; // when in the closing hour this one clears up
+  const shuts = shutsOf(s); // when in the closing hour this one clears up
   if (s.house) {
     const top = houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h });
     if (h('b') < 0.5) hangingSign(t, s, atlas, T, late, h, Math.max(2.9, top - 0.3));
@@ -811,13 +812,44 @@ function hangingSign(t, s, atlas, T, late, h, y0) {
   t.quad([[u - 0.03, y0, d0], [u - 0.03, y0, d1], [u - 0.03, y1, d1], [u - 0.03, y1, d0]], '#ffffff', ic, 0.8 * late);
 }
 
+/** Where a café has its tables: [{ u, d, third }], third: a chair on the street side as well as the two along the wall. */
+function tablesOf(s, atlas) {
+  const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
+  if (s.drop > 0.25 || T.buckets || s.room <= 2.6 || s.w <= 4.8 || h('c') >= T.tables) return [];
+  const door = s.house && (s.house.door - (s.house.n - 1) / 2) * s.house.bw, board = atlas.boards[s.type] && h('p') < 0.55; // the A-board stands in the middle
+  const n = Math.max(2, Math.floor((s.w - 2.2) / 2.15) + 1), out = [];
+  for (const d of s.room > 5.8 ? [1.55, 3.55] : [1.55]) for (let i = 0; i < n; i++) {
+    const u = -hw + 1 + ((s.w - 2.2) * i) / (n - 1);
+    if (d < 2 && ((s.house?.rise > 0.1 && Math.abs(u - door) <= 1.85) || (board && Math.abs(u + 0.1) < 1.25))) continue;
+    out.push({ u, d, third: s.room > d + 2.4 && h('t' + i + d) < 0.5 });
+  }
+  return out;
+}
+const CHAIR = 0.66; // m from the middle of the table to that of a chair
+
+/** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts }], closing(item) 0..1, away(item) }, for the guests. */
+function publishTables(ctx, shops, atlas) {
+  const taken = (x, z) => ctx.blockedAt(x, z) || ctx.postAt?.(x, z, 0.3, 1, 0) || ctx.postAt?.(x, z, 0.3, -1, 0);
+  for (const s of shops) s.tables = tablesOf(s, atlas).filter(({ u, d, third }) => ![[-CHAIR, 0], [CHAIR, 0], [0, third ? CHAIR : 0]].some(([i, j]) => taken(s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j))));
+  const items = shops.flatMap((s) => s.tables.map(({ u, d, third }) => ({ x: s.x + s.nz * u + s.nx * d, y: s.y - s.drop / 2, z: s.z - s.nx * u + s.nz * d,
+    rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) })));
+  const closing = (t) => (t.group > 3 ? 0 : shutAt(HOURS[t.group], ctx.sky?.time ?? 12)), away = (t) => t.shuts > 0 && closing(t) > t.shuts;
+  ctx.cafeTables = { items, closing, away, chair: CHAIR };
+  const near = new Grid(8);
+  for (const t of items) near.insert(t, t.x - 1.5, t.z - 1.5, t.x + 1.5, t.z + 1.5);
+  ctx.posts.push({ kind: 'table', items, parts: ({ third }) => [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])],
+    away: (x, z) => { let best = 9, at = null; for (const t of near.at(x, z)) { const d = (t.x - x) ** 2 + (t.z - z) ** 2; if (d < best) { best = d; at = t; } } return !!at && away(at); } });
+}
+/** How far into the closing hour this shop clears up; 0: never. */
+const shutsOf = (s) => (hoursOf(s.type) > 3 ? 0 : 0.15 + 0.6 * hash01('z' + s.seed));
+
 /** Things on the pavement, only where they stay clear of the roadway and the ground is level. */
 function pavement(t, s, atlas, T, shuts, h) {
   if (s.drop > 0.25) return;
   const hw = s.w / 2, pick = picker(h);
   const y = -s.drop / 2;
   t.t = -shuts;
-  const seating = !T.buckets && s.room > 2.6 && s.w > 4.8 && h('c') < T.tables;
+  const { tables } = s, seating = tables.length > 0;
   if (s.room > 1.9 && atlas.boards[s.type] && h('p') < 0.55) {
     const list = atlas.boards[s.type], uv = list[Math.floor(h('pt') * list.length)], u = seating ? -0.1 : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45;
     // A-board standing square to the wall, facing riders in both directions.
@@ -833,11 +865,10 @@ function pavement(t, s, atlas, T, shuts, h) {
     }
   } else if (seating) {
     const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch');
-    for (const u of [-hw + 1, hw - 1.2]) {
-      const d = 1.55;
-      if (s.house?.rise > 0.1 && !clear(u, 0.8)) continue;
+    for (const { u, d, third } of tables) {
       cafeTable(t, u, y, d, wood);
-      for (const side of [-1, 1]) cafeChair(t, u + side * 0.62, y, d, side, seat);
+      for (const side of [-1, 1]) cafeChair(t, u + side * CHAIR, y, d, side, seat);
+      if (third) cafeChair(t, u, y, d + CHAIR, 1, seat, true);
     }
   }
   t.t = 0;
@@ -881,14 +912,15 @@ function cafeTable(t, u, y, d, color) {
   }
 }
 
-/** Light café chair whose back is on the `side` away from the table. */
-function cafeChair(t, u, y, d, side, color) {
+/** Light café chair whose back is on the `side` away from the table; out: the table is towards the wall instead of beside it. */
+function cafeChair(t, cu, y, cd, side, color, out = false) {
+  const put = (u0, u1, y0, y1, d0, d1) => (out ? t.box(cu + d0, cu + d1, y0, y1, cd + u0, cd + u1, color, true) : t.box(cu + u0, cu + u1, y0, y1, cd + d0, cd + d1, color, true));
   const w = 0.19, leg = 0.013;
   for (const a of [-1, 1]) for (const b of [-1, 1]) {
     const back = a === side;
-    t.box(u + a * w - leg, u + a * w + leg, y, y + (back ? 0.86 : 0.44), d + b * w - leg, d + b * w + leg, color, true);
+    put(a * w - leg, a * w + leg, y, y + (back ? 0.86 : 0.44), b * w - leg, b * w + leg);
   }
-  t.box(u - w - 0.02, u + w + 0.02, y + 0.43, y + 0.46, d - w - 0.02, d + w + 0.02, color, true);
-  t.box(u - w, u + w, y + 0.2, y + 0.215, d - w - 0.01, d - w + 0.01, color, true); t.box(u - w, u + w, y + 0.2, y + 0.215, d + w - 0.01, d + w + 0.01, color, true);
-  for (const [y0, y1] of [[0.56, 0.64], [0.74, 0.86]]) t.box(u + side * w - 0.01, u + side * w + 0.01, y + y0, y + y1, d - w, d + w, color, true);
+  put(-w - 0.02, w + 0.02, y + 0.43, y + 0.46, -w - 0.02, w + 0.02);
+  put(-w, w, y + 0.2, y + 0.215, -w - 0.01, -w + 0.01); put(-w, w, y + 0.2, y + 0.215, w - 0.01, w + 0.01);
+  for (const [y0, y1] of [[0.56, 0.64], [0.74, 0.86]]) put(side * w - 0.01, side * w + 0.01, y + y0, y + y1, -w, w);
 }
