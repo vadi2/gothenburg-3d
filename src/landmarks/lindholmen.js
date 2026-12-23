@@ -61,6 +61,7 @@ export function kuggen(s, ring, ground) {
   if (!ring) return;
   const REDS = ['#8e2a22', '#a23a2b', '#78211f', '#b0503a', '#611b1c'], DARKS = ['#4d5b34', '#6d7a3e', '#2a2422'];
   const PANE = glass('#34505e', 0.7, 0.5), FRAME = '#3a3d3e', SOFFIT = '#d8d0c4', ROOF = '#85898a', SCREEN = '#b9bfc0', PAVING = '#7b7770', DOOR = glass('#6b8590', 1, 0.95);
+  s.finish([FRAME, SCREEN], 0.4);
   let c = [0, 1].map((k) => { const v = ring.map((p) => p[k]); return (Math.min(...v) + Math.max(...v)) / 2; });
   const R = ring.reduce((t, p) => t + Math.hypot(p[0] - c[0], p[1] - c[1]), 0) / ring.length;
   const FLOORS = 5, TOP = 16.5, H = TOP / FLOORS, BAYS = 32, W = TAU * R / BAYS;

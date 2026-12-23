@@ -28,6 +28,7 @@ const rect = (l, w) => [[-l, -w], [l, -w], [l, w], [-l, w]];
 export function sjomanstornet(s, ring) {
   if (!ring) return;
   const STONE = '#b9b0a0', JOINT = '#a39a8b', PALE = '#cbc3b4', DARK = '#33383a', BRONZE = '#4f6153', SKIN = '#5b6d5c';
+  s.finish([BRONZE, SKIN, DARK], 0.45);
   const mid = [0, 1].map((k) => { const v = ring.map((p) => p[k]); return (Math.min(...v) + Math.max(...v)) / 2; });
   s.at(...mid, Math.PI / 2); // u points north, to the river
   const N = 28, circle = (r, n = N) => Array.from({ length: n }, (_, i) => [r * Math.cos((i / n) * TAU), r * Math.sin((i / n) * TAU)]);
@@ -85,6 +86,7 @@ export function sjomanstornet(s, ring) {
 export function amerikaskjulet(s, ring) {
   if (!ring) return;
   const f = frame(ring), WALL = '#e3dccd', PIER = '#d2c9b7', TILE = '#d8a739', EDGE = '#b9831f', GRANITE = '#7f7a75', FRAME = '#40515a', ROOF = '#74777a', TOP = '#c9ccc8';
+  s.finish([TILE, EDGE], 0.25); s.finish([FRAME], 0.45); // glazed tiles
   s.at(f.e, f.n, f.A);
   const p = rect(f.l, f.w), BAY = 6.65, G = 5.4, H = 3.45, EAVES = G + 3 * H;
   s.prism(p, -3, EAVES, WALL, ROOF);
@@ -141,6 +143,7 @@ const offsetRect = (f, d) => rect(f.l + d, f.w + d);
 export function sjomagasinet(s, ring) {
   if (!ring) return;
   const f = frame(ring), RED = '#75402f', BOARD = '#643628', STONE = '#8c857b', TRIM = '#e8e2d4', TILE = '#94573f', RIDGE = '#7b4735', DARK = '#2f2b28', EAVES = 8.6, TOP = 16.2;
+  s.finish([TRIM, DARK], 0.5);
   s.at(f.e, f.n, f.A);
   const { l, w } = f, p = rect(l, w), flat = 0.62;
   s.prism(offsetRect(f, 0.18), -3, 0.9, STONE, STONE);
@@ -206,6 +209,7 @@ export function sjomagasinet(s, ring) {
 export function rodaSten(s, ring, ground, extra = []) {
   if (!ring) return;
   const BRICK = '#85443a', COURSE = '#743a31', BLACK = '#2b2a2b', COPING = '#3a3738', FRAME = '#2f3436', H = 13.4;
+  s.finish([BLACK, FRAME], 0.5);
   s.at(0, 0, 0);
   const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
   s.prism(ring, -3, H, BRICK, BLACK);
