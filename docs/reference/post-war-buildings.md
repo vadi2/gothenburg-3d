@@ -34,6 +34,9 @@ A cheap way in (assumed): a `floors` value in the list `SEEN` in `src/buildings/
 north, so -z), or the same kind of list in the pipeline. Where one outline holds several houses, the tall part needs an outline of its own.
 
 ## The same places, photo against game
+**Better since #600 (23 December), looked at in Standard on c6afe4f:** police, Broströms, Rosenlund, Majviken, Vegahemmet, Chapmans torg, Ny Tid and Sahlgrenska's slab now have about the right material and number of floors. The right-hand column below describes the time before.
+Left: Rosenlund's arcade and dark set-back attic; the orange plaster house at Vegahemmet's foot; the wall of granite slabs along Majviken; Chapmans torg's window strips, stacks of white balconies and shops under a canopy.
+
 Compared at 14:00 from the positions given: Standard on `main` 86168a0, the first eight and Opalen in Cinematic too (on 1519fc4), with the same faults. Majviken,
 Vegahemmet, the police and the school of business checked again on 1a51b93, after #483 gave the eastern suburbs their own look: unchanged.
 
