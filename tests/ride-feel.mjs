@@ -5,6 +5,10 @@
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { drawing, startUndrawn } from './lib/frames.mjs';
+import { readFileSync } from 'node:fs';
+import { findPassages } from '../src/core/passage-search.js';
+import { flatToXZArray } from '../src/core/geo.js';
+import { gatesOf } from '../src/landmarks/gateways.js';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -41,6 +45,39 @@ try {
     // From here on every ride is stepped by hand, so stop drawing: it would only slow down the page below.
     await page.evaluate(() => window.__game.ctx.renderer.setAnimationLoop(null));
   }
+  // Streets straight through a house, hand-built ones included: the bike gets through and no wall is drawn across.
+  const straight = part !== 1 && (async () => {
+    const data = (name) => JSON.parse(readFileSync(`dist/data/${name}.json`, 'utf8')), { buildings } = data('buildings');
+    const runs = [...findPassages(buildings, data('roads').segments).byBuilding].flatMap(([b, e]) => gatesOf(e, b.r.map(flatToXZArray))?.runs.map((r) => ({ name: b.n ?? b.c, p: r.p })) ?? []);
+    const town = await browser.newPage({ viewport: { width: 320, height: 180 } });
+    town.on('pageerror', (e) => errors.push(String(e)));
+    await startUndrawn(town);
+    await town.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,passages,landmarks-buildings,landmarks-city,landmarks-river`);
+    await town.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+    const res = await town.evaluate((runs) => {
+      const { ctx } = window.__game, { THREE } = ctx, models = ctx.scene.getObjectByName('landmarks-buildings');
+      models.updateMatrixWorld(true);
+      const ray = new THREE.Raycaster(), out = { runs: runs.length, carved: 0, shut: [], walled: [] };
+      const carved = new Set([...ctx.passages.byBuilding].filter(([b]) => b.carved).flatMap(([, e]) => e.runs.map((r) => r.p[0].toFixed(1) + r.p[1].toFixed(1))));
+      for (const { name, p } of runs) {
+        const mine = carved.has(p[0].toFixed(1) + p[1].toFixed(1)), at = `${name} ${p[0].toFixed()},${p[1].toFixed()}`;
+        if (mine) out.carved++;
+        let shut = false, walled = false;
+        for (let i = 2; i < p.length; i += 2) {
+          const [ax, az, bx, bz] = p.slice(i - 2, i + 2), l = Math.hypot(bx - ax, bz - az);
+          for (let t = 0.05; t < 1; t += 0.1) shut ||= ctx.blockedAt(ax + (bx - ax) * t, az + (bz - az) * t)?.kind === 'building';
+          if (!mine || l < 0.3) continue;
+          const a = new THREE.Vector3(ax, ctx.heightAt(ax, az) + 1.3, az), b = new THREE.Vector3(bx, ctx.heightAt(bx, bz) + 1.3, bz), d = b.sub(a).normalize();
+          ray.set(a.addScaledVector(d, -0.8), d); ray.far = l + 1.6; // from outside to outside
+          walled ||= ray.intersectObject(models, true).length > 0;
+        }
+        if (shut) out.shut.push(at); if (walled) out.walled.push(at);
+      }
+      return out;
+    }, runs);
+    await town.close();
+    return res;
+  })();
   // Street furniture, on a page of its own: ride at every kind of post, bench and rack, head on and a little off centre.
   // It shares nothing with the rides further down, so both run at the same time.
   const streetRides = part !== 1 && (async () => {
@@ -564,6 +601,9 @@ try {
     check('a sign close to a still camera is there or gone, not grainy', lens.there > 20 && lens.gone > 20 && lens.half <= 3, `there at ${lens.there} distances, gone at ${lens.gone}, half there at ${lens.half}`);
     check('small roofs make way for the camera, large ones stay', lens.roofs.small === 8 && lens.roofs.large === 8 && !lens.roofs.blocks && !lens.roofs.open && lens.roofs.unseen <= 1, JSON.stringify(lens.roofs));
     check('the camera stays below the ceiling in gateways', gateways.rides > 40 && gateways.above === 0, `${gateways.above} of ${gateways.rides} rides went above it`);
+    const through = await straight, solid = through.shut.filter((s) => !/^(Masthuggskyrkan|Nordkaparen|Dan Broström|Ada I) /.test(s)); // under a church tower and through ships
+    check('streets go through houses, hand-built ones too', through.runs > 500 && through.carved >= 10 && !solid.length && !through.walled.length,
+      `${through.runs} streets, ${through.carved} through hand-built houses; shut: ${solid.join('; ') || 'none'}; a wall across: ${through.walled.join('; ') || 'none'}`);
     check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
     check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
     check('landings face the open street', facing.wall <= facing.n * 0.01, `${facing.wall} of ${facing.n} face a wall with the way behind free`);
