@@ -191,6 +191,9 @@ function* kerbs(ctx, segments, lanes, pick) {
       if (random() > mood * (both && wall <= 8 ? 1 : wall <= 5 ? 0.9 : wall ? 0.4 : 0.12)) continue; // full where the houses stand at the pavement, few among villas
       let clear = !ctx.roofAt?.(x, z) && !ctx.nearestRoad(x, z, 2.6, isPath);
       const wide = type.width / 2, long = type.length / 2; // its sides and corners: some houses stand right at the kerb
+      // Those who drive past move over to the other side: no parking where a house stands in their way there, see walls.js.
+      const past = (lane.reverse ? LANE : 0) + STRIP / 2 + 1.25;
+      if (!both) for (let e = -14; clear && e <= 14; e += 2) for (const d of [past, past - 0.8]) clear &&= ctx.blockedAt(mx + ux * e - nx * d, mz + uz * e - nz * d)?.kind !== 'building';
       for (const w of [wide, -wide]) for (const e of [-long, 0, long]) clear &&= !ctx.blockedAt(x + ux * e + nx * w, z + uz * e + nz * w);
       for (const e of [-2.4, 0, 2.4]) {
         const px = x + ux * e, pz = z + uz * e;

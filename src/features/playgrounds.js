@@ -2,6 +2,7 @@
 // Which and where: src/yards/play.js. What they look like: src/yards/play-models.js. Each playground is one mesh, made when the
 // camera comes near and thrown away again far off.
 import { clearLens } from '../core/lens-fade.js';
+import { boardLook } from '../core/board-look.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { placePlay } from '../yards/play.js';
 import { SORTS, build, timbers } from '../yards/play-models.js';
@@ -16,7 +17,7 @@ export default {
   async init(ctx) {
     const { THREE, camera, scene } = ctx, reach = REACH[ctx.quality] ?? REACH.standard, fine = ctx.quality === 'cinematic';
     const { landuse } = await ctx.load('landuse');
-    const material = clearLens(fine ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.1 }) : new THREE.MeshLambertMaterial({ vertexColors: true }));
+    const material = boardLook(ctx, clearLens(fine ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.1 }) : new THREE.MeshLambertMaterial({ vertexColors: true })));
     if (fine) ctx.sky?.reflect?.(material);
     ctx.prepare(likeMesh(material));
 
@@ -31,7 +32,7 @@ export default {
       if (place.edge.length) parts.push(timbers(THREE, place.edge.map(([x0, z0, x1, z1]) => [[x0 - place.x, ctx.heightAt(x0, z0) - y, z0 - place.z], [x1 - place.x, ctx.heightAt(x1, z1) - y, z1 - place.z]])));
       yield;
       const geometry = new THREE.BufferGeometry();
-      for (const name of ['position', 'normal', 'color']) {
+      for (const name of ['position', 'normal', 'color', 'grain']) {
         const all = new Float32Array(parts.reduce((n, g) => n + g.attributes[name].array.length, 0));
         let at = 0;
         for (const g of parts) { all.set(g.attributes[name].array, at); at += g.attributes[name].array.length; }
