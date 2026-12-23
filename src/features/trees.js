@@ -608,10 +608,10 @@ function nearGeometry(THREE) {
 
   // Linden: broad rounded crown, clear stem so cyclists pass underneath. ~10 m.
   trunk(LINDEN, 0.24, 4.7);
-  crown(LINDEN, 6.35, 3, 3.6, 9, 1.65, [LEAF[LINDEN], '#668f3e', '#58823a'], [3, 10]);
+  crown(LINDEN, 6.35, 3, 3.6, 8, 1.7, [LEAF[LINDEN], '#668f3e', '#58823a'], [3, 10]);
   // Birch: white stem, slender light crown. ~11 m.
   trunk(BIRCH, 0.16, 6);
-  crown(BIRCH, 7, 1.85, 4.2, 8, 1.15, [LEAF[BIRCH], '#7d9f4b'], [3, 11]);
+  crown(BIRCH, 7, 1.85, 4.2, 7, 1.2, [LEAF[BIRCH], '#7d9f4b'], [3, 11]);
   // Spruce: tiers of drooping branches, every second rim point drawn in and up. ~12 m.
   trunk(SPRUCE, 0.2, 2);
   [[2.35, 3.2], [2, 3.1], [1.6, 3], [1.2, 2.8], [0.75, 2.4]].forEach(([r, h], tier) => {
@@ -620,8 +620,15 @@ function nearGeometry(THREE) {
     part(SPRUCE, g.translate(0, 1.4 + tier * 1.95, 0), LEAF[SPRUCE], [1.5, 12, null]);
   });
 
-  const g = new THREE.BufferGeometry();
-  const set = (name, a, n) => g.setAttribute(name, new THREE.Float32BufferAttribute(a, n));
+  // Corners that are equal in everything are stored once: smooth leaf masses then need a fifth of the vertices.
+  const seen = new Map(), index = [], keep = [];
+  for (let i = 0; i < species.length; i++) {
+    const key = [...pos.slice(i * 3, i * 3 + 3), ...nor.slice(i * 3, i * 3 + 3), species[i], leafy[i]].map((n) => Math.round(n * 1e3)).join();
+    if (!seen.has(key)) seen.set(key, keep.push(i) - 1);
+    index.push(seen.get(key));
+  }
+  const g = new THREE.BufferGeometry().setIndex(index);
+  const set = (name, a, n) => g.setAttribute(name, new THREE.Float32BufferAttribute(keep.flatMap((i) => a.slice(i * n, i * n + n)), n));
   set('position', pos, 3); set('normal', nor, 3); set('color', col, 3); set('aSpecies', species, 1); set('aCrown', leafy, 1);
   return g;
 }
