@@ -106,6 +106,7 @@ export default {
 
 const LAMP_EVERY = 7; // m between the ceiling lamps, as in passage-look.js
 const FLOOR_Y = 0.2; // clears the streets, see ROAD_Y in roads.js
+const UP = [0, 1, 0], DOWN = [0, -1, 0];
 const CEILING = 1, SIDE = 2, GLASS = 3, IRON = 4; // what a vertex belongs to, see `bits` in the shaders
 
 /**
@@ -161,7 +162,7 @@ function buildInteriors(ctx, byBuilding) {
           side(x0, z0, p.y, u0, x1, z1, q.y, u1, [-p.nx * s, 0, -p.nz * s], SIDE + (s > 0 ? 64 : 0));
         }
         const c = [[edge(i, 1), p.y, r], [edge(i + 1, 1), q.y, r], [edge(i + 1, -1), q.y, -r], [edge(i, -1), p.y, -r]];
-        const top = inside.quad([0, -1, 0], cm, bits + CEILING), ground = floor.quad([0, 1, 0], cm, bits);
+        const top = inside.quad(DOWN, cm, bits + CEILING), ground = floor.quad(UP, cm, bits);
         for (const [[x, z, u], y, v] of c) { top(x, y + h, z, u, v); ground(x, ctx.heightAt(x, z) + FLOOR_Y, z, u, v); }
       }
       // Streets that stop inside the building end at a wall.
@@ -218,16 +219,20 @@ class Quads {
     this.pos = grow(Float32Array, 3, this.pos); this.nrm = grow(Int8Array, 4, this.nrm);
     this.at = grow(Float32Array, 2, this.at); this.run = grow(Uint16Array, 4, this.run);
   }
-  /** Returns a function that takes the four corners (x, y, z, along, across) one by one, in either direction around. */
+  /** Returns the function that takes its four corners (x, y, z, along, across) one by one, in either direction around, before the next quad. */
   quad(normal, cm, bits) {
     if (this.n + 4 > this.max) this.size(this.max * 2);
-    return (x, y, z, u, v) => {
-      const i = this.n++;
-      this.pos.set([x, y, z], i * 3); this.at.set([u, v], i * 2);
-      for (let k = 0; k < 3; k++) { this.nrm[i * 4 + k] = Math.round(normal[k] * 127); this.run[i * 4 + k] = cm[k]; }
-      this.run[i * 4 + 3] = bits;
-    };
+    this.normal = normal; this.cm = cm; this.bits = bits;
+    return this.corner;
   }
+  // One function for all quads, writing number by number: a quarter of a million corners pass through here.
+  corner = (x, y, z, u, v) => {
+    const { pos, nrm, at, run, normal, cm } = this, i = this.n++, i3 = i * 3, i4 = i * 4;
+    pos[i3] = x; pos[i3 + 1] = y; pos[i3 + 2] = z;
+    at[i * 2] = u; at[i * 2 + 1] = v;
+    for (let k = 0; k < 3; k++) { nrm[i4 + k] = Math.round(normal[k] * 127); run[i4 + k] = cm[k]; }
+    run[i4 + 3] = this.bits;
+  };
   geometry(THREE) {
     const { n, pos: p, nrm } = this, index = new Uint32Array(n * 1.5);
     for (let q = 0, o = 0; q < n; q += 4, o += 6) {
@@ -235,7 +240,9 @@ class Quads {
       const a = q * 3, ux = p[a + 6] - p[a], uy = p[a + 7] - p[a + 1], uz = p[a + 8] - p[a + 2];
       const vx = p[a + 9] - p[a + 3], vy = p[a + 10] - p[a + 4], vz = p[a + 11] - p[a + 5];
       const f = (uy * vz - uz * vy) * nrm[q * 4] + (uz * vx - ux * vz) * nrm[q * 4 + 1] + (ux * vy - uy * vx) * nrm[q * 4 + 2];
-      index.set(f > 0 ? [q, q + 1, q + 2, q, q + 2, q + 3] : [q, q + 2, q + 1, q, q + 3, q + 2], o);
+      const s = f > 0 ? 0 : 1;
+      index[o] = index[o + 3] = q;
+      index[o + 1 + s] = q + 1; index[o + 2 - s] = q + 2; index[o + 4 + s] = q + 2; index[o + 5 - s] = q + 3;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(p.slice(0, n * 3), 3));
