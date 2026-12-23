@@ -663,7 +663,7 @@ function streetSide(ctx, s, e) {
   if (depth < 0) return { ok: false };
   const back = BACK_STREETS.has(r.seg.cls) && !r.seg.name;
   const calm = r.seg.cls === 'pedestrian', lane = calm ? 0.5 : (r.seg.width || 4) / 2; // without cars things may stand further out, as long as the middle stays free
-  return { ok: true, calm, penalty: r.dist * 0.4 + (back ? 9 : 0), room: r.dist + 2 - lane };
+  return { ok: true, calm, penalty: r.dist * 0.4 + (back ? 9 : 0) + (!calm && r.dist + 2 - lane < 0.4 ? 5 : 0), room: r.dist + 2 - lane };
 }
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */

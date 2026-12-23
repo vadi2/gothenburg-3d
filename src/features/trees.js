@@ -347,7 +347,7 @@ function* plant(mask, mapped, ctx, segments) {
   for (const m of masts() ?? []) {
     if (++n % 500 === 0) yield;
     for (let k = bucket(m.x, m.z), j = -bw; j <= bw; j += bw) for (let i = -1; i <= 1; i++) for (let t = taken.get(k + i + j); t; t = t.next) {
-      if (Math.hypot(t.x - m.x, t.z - m.z) < 0.6) gone.add(t);
+      if (Math.hypot(t.x - m.x, t.z - m.z) < Math.max(0.6, STEM[t.sp] * t.s + 0.35)) gone.add(t);
     }
   }
   for (const t of trees) delete t.next;
