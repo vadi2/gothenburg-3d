@@ -113,7 +113,9 @@ export function tramModel(THREE, old = false) {
       if (to - from > 0.3) row(doorSide, from, to, n, (to - from) / n);
       from = d + 0.79;
     }
-    for (const d of doors) for (const o of [-1, 1]) out.push(box(0.1, HEAD_Y - SILL_Y, 0.07, doorSide * 1.27, (SILL_Y + HEAD_Y) / 2, d + o * 0.775, WHITE));
+    for (const d of doors) for (const o of [-0.7675, 0.7675]) { // door frames, floor to roof
+      out.push(box(0.12, EDGE_Y - 0.42, 0.095, doorSide * 1.266, (EDGE_Y + 0.42) / 2, d + o, BLUE), box(0.12, 2.78 - EDGE_Y, 0.095, doorSide * 1.266, (2.78 + EDGE_Y) / 2, d + o, WHITE));
+    }
     return out;
   };
   /** Older type: folding doors in the colours of the side, tall narrow panes in rubber. */
