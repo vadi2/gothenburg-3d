@@ -1,18 +1,19 @@
 // What lies and stands in the gardens of villas: a path from the street to the door, a letterbox at the street, shrubs along the
-// walls, a table with chairs, now and then a trampoline or a flagpole. The map knows none of it; it is invented, always the same.
+// walls, a table with chairs, now and then a trampoline, a flagpole, a tool shed, a greenhouse, beds of vegetables or a clothes dryer. The map knows none of it; it is invented, always the same.
 import { STREETS, BEHIND } from './plots.js';
 
 const LONGEST = 24, SLAB = 0.8; // m, of a path; of one piece of it
+const SQUARE = [['shed', 0.26, 1.9, 0.22, true], ['greenhouse', 0.12, 1.9, 0.16, true], ['collars', 0.2, 1.9, 0.2, true], ['dryer', 0.17, 1.6, 0.6, true]];
 const BESIDE = 0.98;            // m from the middle of a path to the letterbox
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 /**
  * Generator: pauses often. villas, doors: from placePlots. tools as there, and occupy(x, z): keeps later rows away.
- * Returns { path, drive, gate, letterbox, table, trampoline, flagpole }: lists of { x, z, rot, luck }.
+ * Returns { path, drive, gate, letterbox, table, trampoline, flagpole, shed, greenhouse, collars, dryer }: lists of { x, z, rot, luck }.
  */
 export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occupy, along, add }) {
-  const things = { path: [], drive: [], gate: [], letterbox: [], table: [], trampoline: [], flagpole: [] }, houses = new Set();
+  const things = { path: [], drive: [], gate: [], letterbox: [], table: [], trampoline: [], flagpole: [], shed: [], greenhouse: [], collars: [], dryer: [] }, houses = new Set();
   for (const list of villas.map.values()) for (const v of list) houses.add(v);
   let n = 0;
   for (const v of houses) {
@@ -83,6 +84,20 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occ
       if (hash(v.x, v.z, sort.length + 50) > share) continue;
       const it = spot(r, away, sort.length + 60);
       if (it) things[sort].push(it);
+    }
+    // These stand square to the house, front towards it, on nearly level ground. [sort, share, m round it, m the ground may differ, behind the house]
+    let long = 0, turn = 0;
+    for (let i = 0; i < p.length; i += 2) { const k = (i + 2) % p.length, dx = p[k] - p[i], dz = p[k + 1] - p[i + 1], L = Math.hypot(dx, dz); if (L > long) { long = L; turn = Math.atan2(dx, dz); } }
+    for (const [i, [sort, share, r, uneven, away]] of SQUARE.entries()) {
+      if (hash(v.x, v.z, 70 + i) > share) continue;
+      const it = spot(r, away, 80 + i);
+      if (!it) continue;
+      let low = Infinity, high = -Infinity;
+      for (let q = 0; q < 6; q++) { const y = ctx.heightAt(it.x + r * 0.7 * Math.cos(q * 1.047), it.z + r * 0.7 * Math.sin(q * 1.047)); low = Math.min(low, y); high = Math.max(high, y); }
+      if (high - low > uneven) continue;
+      for (let q = 0; q < 4; q++) occupy(it.x + r * 0.55 * Math.cos(q * 1.571), it.z + r * 0.55 * Math.sin(q * 1.571));
+      const towards = Math.atan2(v.x - it.x, v.z - it.z);
+      things[sort].push({ ...it, rot: sort === 'dryer' ? 6.283 * it.luck : turn + Math.round((towards - turn) / (Math.PI / 2)) * (Math.PI / 2), up: (high - low) / 2 });
     }
   }
   return things;
