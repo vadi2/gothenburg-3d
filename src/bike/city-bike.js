@@ -9,7 +9,7 @@ export const ARM = 0.17;                               // crank length
 export const GRIP = [0.275, 1.1, 0.135];               // middle of the left grip
 export const HEADLAMP = [0, 0.735, 0.66], TAILLAMP = [0, 0.71, -0.768];
 
-const RED = '#a81f1a', CREAM = '#e9dfc6', BLACK = '#17181a', STEEL = '#969ba1', TAN = '#7a4424', WICKER = '#a87f4c';
+const RED = '#a81f1a', CREAM = '#e9dfc6', BLACK = '#17181a', STEEL = '#d3d6d9', TAN = '#7a4424', WICKER = '#a87f4c';
 const TAU = Math.PI * 2;
 
 export function wheel() {

@@ -5,6 +5,7 @@
 // Bones: 0 torso, 1/2 legs, 3/4 arms, 5 head, 6 coat skirt or skirt, 7 backpack, 8 umbrella, 9 rug.
 // Slots: 0 top, 1 legs, 2 face and neck, 3 hair, 4 shoe, 5 bag, 6 hat, 7 hand, 8 umbrella, 9/10 rug, 11 sole.
 // Worn when: 0 always, > 0 a bit in the flags, -1.. hair style, -10.. type of top, -20.. type of legs.
+import { LENS_FADE } from '../core/lens-fade.js';
 
 export const F_PACK = 4, F_HAT = 8, F_UMBRELLA = 16, F_RUG = 32; // bits in aLook.x
 export const HAIR = { SHORT: 0, SWEPT: 1, BOB: 2, LONG: 3, BUN: 4, TAIL: 5, CROPPED: 6 };
@@ -110,7 +111,7 @@ export function bodyGeometry(THREE, level) {
       const th = (side + (top - side) * k * k) * Math.min(1, 0.25 + t * 5) + (deg < 60 ? fringe * bell(y - 1.752, 0.02) : 0);
       const below = Math.max(0, 1.62 - y), wave = close ? 0.0025 * Math.sin(deg * 0.35 + y * 60) * Math.min(1, below * 12 + 0.3) : 0;
       const m = 1 + (th + wave) / 0.085, lean = deg > 80 ? back * below : 0;
-      return [Math.cos(a) * rx * (r === R - 1 ? 0.02 : m), y + th * k * 0.9, cz + s * (s > 0 ? front : rear) * (r === R - 1 ? 0.02 : m) - lean];
+      return [Math.cos(a) * rx * (r === R - 1 ? 0.02 : r === 0 && !hang ? 0.95 : m), y + th * k * 0.9, cz + s * (s > 0 ? front : rear) * (r === R - 1 ? 0.02 : r === 0 && !hang ? 0.95 : m) - lean];
     }, 5, 3, -1 - style);
   }
   if (close) {
@@ -392,7 +393,7 @@ float pplFolds(vec3 p, float slot, float seed) {
   float big = pplNoise(q * vec3(13.0, 17.0, 13.0));
   if (slot > 0.2 && slot < 0.5) { // sleeve: rings of creases at the elbow, loose above the cuff
     float e = pplB(p.y - 1.14, 0.075) + 0.5 * pplB(p.y - 0.94, 0.04);
-    return 0.011 * big + 0.006 * e * sin(p.y * 170.0 + 7.0 * big + p.z * 30.0);
+    return (vWho.y < 0.5 ? smoothstep(1.205, 1.25, p.y) : 1.0) * (0.011 * big + 0.006 * e * sin(p.y * 170.0 + 7.0 * big + p.z * 30.0));
   }
   if (slot < 0.5) { // drawn in at the waist, hanging from the shoulders
     float waist = pplB(p.y - 1.05, 0.1);
@@ -412,7 +413,8 @@ vec3 pplFace(vec3 skin, vec3 hair, vec3 p, float f, float cropped, float seed) {
   c *= 1.0 - front * (0.3 * pplB(ax - 0.03, 0.017) * pplB(y - 1.668, 0.012) + 0.25 * pplB(p.x, 0.016) * pplB(y - 1.584, 0.005) + 0.3 * pplB(ax - 0.008, 0.0045) * pplB(y - 1.613, 0.0035) + 0.12 * pplB(ax - 0.021, 0.006) * pplB(y - 1.612, 0.014));
   // Beard or stubble.
   float beard = f < 0.5 ? step(0.5, fract(seed * 11.3)) * (fract(seed * 11.3) > 0.78 ? 0.8 : 0.28) : 0.0;
-  float jaw = (1.0 - smoothstep(1.603, 1.625, y - 0.55 * max(0.0, ax - 0.035))) * smoothstep(1.535, 1.553, y) * smoothstep(-0.005, 0.02, p.z);
+  float cheek = y - 0.9 * max(0.0, ax - 0.03) + 0.004 * pplNoise(p * 160.0);
+  float jaw = (1.0 - smoothstep(1.588, 1.622, cheek)) * smoothstep(1.54, 1.562, y) * smoothstep(-0.012, 0.035, p.z) * (0.8 + 0.2 * pplNoise(p * 420.0));
   jaw *= 1.0 - 0.9 * pplB(p.x, 0.017) * pplB(y - 1.5985, 0.006);
   c = mix(c, hair * 0.75, beard * max(jaw, 0.8 * front * pplB(p.x, 0.022) * pplB(y - 1.611, 0.0035)));
   c = mix(c, hair * 0.8, cropped * 0.75 * smoothstep(0.0, 0.012, y - mix(1.61, 1.737, smoothstep(-0.05, 0.05, p.z)) - 0.25 * max(0.0, 0.05 - abs(p.z - 0.01)) * step(0.06, ax)) * step(1.55, y));
@@ -478,7 +480,7 @@ vec3 pplPaint(vec3 c, vec3 other, vec3 p, float slot) {
   if (slot < 2.5) return pplFace(c, other, p, mod(f, 2.0), step(1.5, f), seed);
   if (slot < 3.5) {
     float s = pplNoise(vec3(atan(p.x, p.z + 0.02) * 34.0, p.y * 9.0, seed)), t = pplNoise(vec3(atan(p.x, p.z + 0.02) * 90.0, p.y * 14.0, seed + 5.0));
-    return c * (0.55 + 0.6 * s + 0.35 * t) * mix(0.72, 1.0, smoothstep(1.55, 1.74, p.y));
+    return (c + 0.012) * (0.55 + 0.6 * s + 0.35 * t) * mix(0.72, 1.0, smoothstep(1.55, 1.74, p.y));
   }
   if (slot < 4.5) return mix(c, c * 0.45 + 0.05, pplIn(abs(fract(p.y * 62.0) - 0.5) - 0.2) * step(0.052, p.y) * step(p.y, 0.092) * step(0.02, p.z) * pplIn(abs(ax - 0.086) - 0.014)); // laces
   if (slot > 4.6 && slot < 5.5 && p.z < -0.1) return c * (1.0 - 0.4 * pplIn(abs(p.y - 1.17) - 0.002) - 0.3 * pplIn(abs(p.y - 1.34 + p.x * p.x * 3.0) - 0.002)); // zips of the bag
@@ -517,7 +519,8 @@ export function dress(material, uniforms, detail) {
       .replace('#include <begin_vertex>', 'vec3 transformed = pplPos;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\n${PAINT_GLSL}`)
-      .replace('#include <color_fragment>', `if (vGlow.w > 0.005 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < vGlow.w) discard;
+      .replace('#include <color_fragment>', `${LENS_FADE}
+        if (vGlow.w > 0.005 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < vGlow.w) discard;
         diffuseColor.rgb = vCloth;
         #ifdef PEOPLE_DETAIL
           diffuseColor.rgb = pplPaint(vCloth, vOther, vRest.xyz, vRest.w) * pplShade(vRest.xyz, vRest.w);

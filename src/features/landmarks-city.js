@@ -3,7 +3,10 @@
 // the Gustaf II Adolf statue and a generic Ferris wheel.
 // Footprints are measured from Overture (see public/credits.html). Each site is modelled in a local frame
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
-import { C, KIND, createSites } from '../core/landmark-kit.js';
+import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
+
+const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
+const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352';
 
 // Overture outlines, world metres [x, z].
 const SKANSEN = [[-695.5, 1251.3], [-681.9, 1261.3], [-674.8, 1259.7], [-666.5, 1246.3], [-667, 1240.1], [-680.8, 1230.6], [-687.5, 1232.2], [-696.3, 1246.6]];
@@ -68,9 +71,9 @@ export default {
           const t = (k + 1) / (n + 1), x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
           const nx = (b[1] - a[1]) / len, nz = -(b[0] - a[0]) / len, s = nx * x + nz * z > 0 ? 1 : -1;
           const gate = i === 4 && k === 1; // the gate faces the path on the north-east side
-          p.window(x * 0.965, z * 0.965, nx * s, nz * s, 7.7, 1.1, 1.3, true, C.dark, 0.35, C.graniteDark);
+          p.window(x * 0.965, z * 0.965, nx * s, nz * s, 7.7, 1.1, 1.3, true, PORT, 0.35, C.graniteDark, 2);
           if (gate) { p.window(x, z, nx * s, nz * s, 0.95, 3, 3.6, true, C.wood, 0.2, C.graniteDark); p.terrace(x, z, nx * s, nz * s, 2.2, 2.7, 0.95, [1]); }
-          else p.window(x * 0.985, z * 0.985, nx * s, nz * s, 3, 1.3, 1.5, true, C.dark, 0.35, C.graniteDark);
+          else p.window(x * 0.985, z * 0.985, nx * s, nz * s, 3, 1.3, 1.5, true, PORT, 0.35, C.graniteDark, 2);
         }
       });
       // Lantern and the gilded crown that names the fort.
@@ -87,30 +90,65 @@ export default {
     }
 
     // ---------------------------------------------------------------- Masthuggskyrkan (tower 60 m)
+    function face(...a) { return faceOf(THREE, ...a); }
     function buildMasthugg(p, drop) {
       const b = -drop;
+      // Brick gable: strips running up to a toothed band under the verge, so the wall reads as tall shallow niches.
+      const gableFront = (x, z, nx, nz, half, y0, eave, ridge, strips) => {
+        const f = face(p, x, z, nx, nz), under = (u) => ridge - ((ridge - eave) * Math.abs(u)) / half;
+        for (const u of strips) for (const s of u ? [-1, 1] : [1]) f.box(s * u, (y0 + under(u + 0.3) - 0.7) / 2, 0.1, 0.62, under(u + 0.3) - 0.7 - y0, 0.24, C.brick);
+        for (const s of [-1, 1]) {
+          f.box(s * (half - 0.45), (y0 + eave - 0.6) / 2, 0.1, 0.9, eave - 0.6 - y0, 0.24, C.brick);
+          f.rake(s, half, eave - 0.32, ridge - 0.32, 0.62, 0.32, C.brick);
+          f.rake(s, half, eave + 0.05, ridge + 0.05, 0.16, 0.46, C.granite);
+          for (let u = 0.35; u < half - 0.2; u += 0.62) f.box(s * u, under(u) - 0.98, 0.12, 0.3, 0.44, 0.24, C.brickDark);
+        }
+      };
       const nave = (x0, x1, z0, z1, eave, ridge, along) => {
         p.block(x0, x1, b, 0.8, z0 - 0.15, z1 + 0.15, C.graniteDark);
-        p.gable(x0, x1, z0, z1, 0.8, eave, ridge, along, C.brick, C.tile);
+        p.gable(x0, x1, z0, z1, 0.8, eave, ridge, along, C.brick, ROOF);
       };
       nave(-32.9, 11.6, -8.2, 10.9, 9.5, 20, 'x');            // nave
       nave(-7, 6.6, 10.9, 19.2, 8.5, 15.5, 'z');              // south transept
       nave(-8.1, 13.6, -35.4, -23, 6, 11.5, 'x');             // low parish wing to the north
-      p.apse(11.6, 1.2, 7.6, 4.6, b, 9, 14, C.brick, C.tile, C.brickDark); // choir
+      p.apse(11.6, 1.2, 7.6, 4.6, b, 9, 14, C.brick, ROOF, C.brickDark, PANE); // choir
       for (let x = -28; x <= -10; x += 4.5) for (const s of [-1, 1]) {
-        p.window(x, s < 0 ? -8.2 : 10.9, 0, s, 3, 1.3, 4.8, true, C.glass, 0.06, C.brickDark, 3);
-        p.block(x + 1.9, x + 2.6, b, 7.5, s < 0 ? -9.1 : 10.9, s < 0 ? -8.2 : 11.8, C.brickDark); // buttress
+        p.window(x, s < 0 ? -8.2 : 10.9, 0, s, 3, 1.3, 4.8, true, PANE, 0.06, C.brickDark, 3);
+        // Buttress in two stages with sloping granite weatherings.
+        const f = face(p, x + 2.25, s < 0 ? -8.2 : 10.9, 0, s);
+        f.box(0, (b + 4.2) / 2, 0.55, 0.9, 4.2 - b, 1.1, C.brick); f.slope(0, 4.2, 1, 1.16, 0.6, 0.5, C.granite);
+        f.box(0, 5.8, 0.3, 0.8, 3.2, 0.6, C.brick); f.slope(0, 7.4, 0.9, 0.68, 0, 0.75, C.granite);
+        face(p, x, s < 0 ? -8.2 : 10.9, 0, s).box(0, 2.74, 0.16, 1.9, 0.16, 0.5, C.granite); // sill
       }
-      p.window(-32.9, 1.35, -1, 0, 0.8, 2.6, 4, true, C.wood, 0.06, C.brickDark);
+      // Eaves: corbel course, brick band, gutter and downpipes.
+      for (const s of [-1, 1]) for (const [x0, x1] of s < 0 ? [[-32.9, -8.2]] : [[-32.9, -7], [6.6, 11.6]]) {
+        const w = x1 - x0, f = face(p, (x0 + x1) / 2, s < 0 ? -8.2 : 10.9, 0, s);
+        f.teeth(w, 8.72, 0.3, 0.3, 0.24, C.brickDark); f.box(0, 9.05, 0.09, w, 0.36, 0.3, C.brick);
+        f.gutter(w + 0.8, 9.2, 0.5); f.pipe((w / 2 - 0.35) * s, 9.1, b, 0.44);
+      }
+      gableFront(-32.9, 1.35, -1, 0, 9.55, 0.8, 9.5, 20, [2.45, 5.6, 8.6]);
+      gableFront(-0.2, 19.2, 0, 1, 6.8, 0.8, 8.5, 15.5, [0, 5.4]);
+      // West portal: stepped brick orders round a double door with a granite tympanum.
+      const door = face(p, -32.9, 1.35, -1, 0);
+      for (let i = 0; i < 4; i++) door.arch(2.6 + i * 0.5, 4 + i * 0.25, 0.8, 0.25, 0.14 + i * 0.17, i % 2 ? C.brick : C.brickDark);
+      door.panel(2.6, 4, 0.8, 0.03, C.granite); door.doors(2.6, 2.7, 0.8, 0.05);
+      door.box(0, 3.6, 0.1, 2.6, 0.2, 0.2, C.graniteDark);
+      door.box(0, 4.15, 0.06, 0.12, 0.7, 0.06, C.graniteDark); door.box(0, 4.27, 0.06, 0.42, 0.12, 0.06, C.graniteDark);
       p.terrace(-32.9, 1.35, -1, 0, 2.1, 2.6, 0.8, [-1]); // a footway passes on the south side
-      p.window(-32.9, 1.35, -1, 0, 8, 2.2, 5.5, true, C.glass, 0.06, C.brickDark, 3);
-      for (const x of [-3.2, 2.8]) p.window(x, 19.2, 0, 1, 2.5, 1.3, 5, true, C.glass, 0.06, C.brickDark, 3);
-      for (let x = -4; x <= 10; x += 3.5) p.window(x, -35.4, 0, -1, 2.2, 1.4, 2, false, C.glass, 0.06, C.brickDark, 3);
+      p.window(-32.9, 1.35, -1, 0, 8, 2.2, 5.5, true, PANE, 0.06, C.brickDark, 3);
+      door.arch(2.68, 5.74, 8, 0.3, 0.4, C.brick); door.box(0, 7.7, 0.24, 3.4, 0.2, 0.5, C.granite);
+      for (const x of [-3.2, 2.8]) p.window(x, 19.2, 0, 1, 2.5, 1.3, 5, true, PANE, 0.06, C.brickDark, 3);
+      for (let x = -4; x <= 10; x += 3.5) p.window(x, -35.4, 0, -1, 2.2, 1.4, 2, false, PANE, 0.06, C.brickDark, 3);
       // The heavy square tower: battered brick, belfry openings, stepped copper cap.
       const cx = 0, cz = -16.6, sq = (h) => [[cx - h, cz - h], [cx + h, cz - h], [cx + h, cz + h], [cx - h, cz + h]];
       p.walls(sq(6.5), b, 1.2, C.graniteDark);
       p.walls(sq(6.3), 1.2, 41, C.brick, sq(5.6));
       p.walls(sq(5.85), 30.5, 31.1, C.brickDark);
+      for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        face(p, cx + nx * 5.7, cz + nz * 5.7, nx, nz).teeth(11.4, 30.1, 0.4, 0.5, 0.17, C.brickDark);
+        const f = face(p, cx + nx * 5.62, cz + nz * 5.62, nx, nz);
+        f.teeth(11.3, 40.6, 0.45, 0.45, 0.3, C.brickDark); f.box(0, 32.2, 0.14, 8, 0.24, 0.5, C.granite);
+      }
       p.walls(sq(5.95), 41, 42, C.brickDark);
       p.roof(sq(5.95), 42, 46.5, C.copper, 0.62);
       p.walls(sq(3.5), 45.5, 50, C.brick);
@@ -118,7 +156,7 @@ export default {
       for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         for (const o of [-2.9, 0, 2.9]) p.window(cx + nx * 5.75 + nz * o, cz + nz * 5.75 + nx * o, nx, nz, 32.4, 1.5, 6, true, C.dark, 0.12, C.brickDark);
         for (const y of [15, 23]) p.window(cx + nx * 6.05 + nz * 0, cz + nz * 6.05, nx, nz, y, 0.9, 2.6, true, C.dark, 0.12, C.brickDark);
-        for (const o of [-1.4, 1.4]) p.window(cx + nx * 3.5 + nz * o, cz + nz * 3.5 + nx * o, nx, nz, 46.8, 1, 2.2, true, C.glass, 0.06, C.brickDark, 3);
+        for (const o of [-1.4, 1.4]) p.window(cx + nx * 3.5 + nz * o, cz + nz * 3.5 + nx * o, nx, nz, 46.8, 1, 2.2, true, PANE, 0.06, C.brickDark, 3);
       }
       p.box(0.16, 3, 0.16, C.gold, cx, 58.3, cz); p.box(1.2, 0.16, 0.16, C.gold, cx, 58.6, cz);
       p.ball(0.35, C.gold, cx, 57, cz); p.box(0.8, 0.5, 0.1, C.gold, cx, 59.8, cz); // cross and weathercock
@@ -131,12 +169,29 @@ export default {
       p.gable(6.9, 43, -11.9, 12.5, 0.9, 13.5, 18, 'x', C.ochre, C.slate);
       p.block(16.1, 30.6, b, 0.9, -20.7, 20.7, C.granite);
       p.gable(16.2, 30.5, -20.5, 20.5, 0.9, 13, 17.5, 'z', C.ochre, C.slate);
-      p.apse(43, 0.3, 12.2, 9.6, b, 13.5, 17.6, C.ochre, C.slate, C.trim);
+      p.apse(43, 0.3, 12.2, 9.6, b, 13.5, 17.6, C.ochre, C.slate, C.trim, PANE);
       // Cornices under the eaves, pilasters on the corners and between the windows.
       p.block(6.9, 43, 12.7, 13.35, -12.15, 12.75, C.trim);
       p.block(15.95, 30.75, 12.2, 12.85, -20.75, 20.75, C.trim);
       p.walls(Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i / 7 - 0.5); return i > 7 ? [42.9, 0.3] : [43 + Math.cos(a) * 9.8, 0.3 + Math.sin(a) * 12.45]; }), 12.7, 13.35, C.trim);
-      const pilaster = (x, z, top) => p.box(1.1, top - 0.9, 1.1, C.trim, x, (top + 0.9) / 2, z);
+      const pilaster = (x, z, top) => {
+        p.box(1.1, top - 0.9, 1.1, C.trim, x, (top + 0.9) / 2, z);
+        p.box(1.34, 0.5, 1.34, C.trim, x, 1.15, z); p.box(1.22, 0.16, 1.22, C.trim, x, 1.48, z);
+        p.box(1.24, 0.14, 1.24, C.trim, x, top - 0.75, z); p.box(1.26, 0.14, 1.26, C.trim, x, top - 0.31, z); p.box(1.4, 0.24, 1.4, C.trim, x, top - 0.12, z);
+      };
+      // Dentils under the cornices, sills, and a rounded lip on the plinth.
+      const west = face(p, -5.9, 0.3, -1, 0);
+      west.teeth(23.2, 17.42, 0.28, 0.26, 0.24, C.trim); west.box(0, 17.1, 0.04, 23.4, 0.22, 0.24, C.trim); west.box(0, 18.42, 0.3, 25.6, 0.22, 0.6, C.trim);
+      for (const s of [-1, 1]) {
+        const side = face(p, 25, s < 0 ? -11.9 : 12.5, 0, s), arm = face(p, 23.35, s * 20.5, 0, s), body = face(p, 0.5, s < 0 ? -11.9 : 12.5, 0, s);
+        side.teeth(35.8, 12.46, 0.24, 0.24, 0.2, C.trim); arm.teeth(13.8, 11.96, 0.24, 0.24, 0.2, C.trim);
+        body.teeth(12.4, 17.42, 0.28, 0.26, 0.24, C.trim);
+        arm.rake(-1, 7.15, 12.85, 17.35, 0.4, 0.34, C.trim); arm.rake(1, 7.15, 12.85, 17.35, 0.4, 0.34, C.trim);
+        for (const x of [-4.15, 4.15]) arm.box(x, 3.72, 0.14, 2.5, 0.2, 0.5, C.trim);
+        for (const x of [10.5, 34.5, 39]) face(p, x, s < 0 ? -11.9 : 12.5, 0, s).box(0, 3.72, 0.14, 2.7, 0.2, 0.5, C.trim);
+        arm.doors(2.6, 2.9, 0.9, 0.1); arm.box(0, 3.88, 0.12, 2.6, 0.16, 0.2, C.trim);
+      }
+      for (const z of [-8.7, 8.7]) for (const y of [3.12, 12.12]) west.box(z, y, 0.14, 2.6, 0.2, 0.5, C.trim);
       for (const s of [-1, 1]) {
         for (const x of [16.6, 30.1]) pilaster(x, s * 20.1, 12.2);
         for (const x of [32.4, 36.75, 41.3]) pilaster(x, s < 0 ? -11.5 : 12.1, 12.7);
@@ -144,21 +199,36 @@ export default {
       }
       p.block(-5.9, 6.9, 0.9, 17.7, -11.9, 12.5, C.ochre);
       p.block(-6.2, 7.2, 17.7, 18.5, -12.2, 12.8, C.trim);
-      for (const x of [10.5, 34.5, 39]) for (const s of [-1, 1]) p.window(x, s < 0 ? -11.9 : 12.5, 0, s, 4, 1.9, 6.8, true, C.glass, 0.06, C.trim, 4);
+      for (const x of [10.5, 34.5, 39]) for (const s of [-1, 1]) p.window(x, s < 0 ? -11.9 : 12.5, 0, s, 4, 1.9, 6.8, true, PANE, 0.06, C.trim, 4);
       for (const s of [-1, 1]) {
-        for (const x of [19.2, 27.5]) p.window(x, s * 20.5, 0, s, 4, 1.7, 6, true, C.glass, 0.06, C.trim, 4);
-        p.window(23.35, s * 20.5, 0, s, 0.9, 2.6, 4.2, true, C.wood, 0.06, C.trim);
+        for (const x of [19.2, 27.5]) p.window(x, s * 20.5, 0, s, 4, 1.7, 6, true, PANE, 0.06, C.trim, 4);
+        p.window(23.35, s * 20.5, 0, s, 0.9, 2.6, 4.2, true, PANE, 0.06, C.trim, 4);
         p.steps(23.35, s * 20.6, 0, s, 4.4, 0.9);
-        p.window(23.35, s * 20.5, 0, s, 7, 2, 4.5, true, C.glass, 0.06, C.trim, 4);
+        p.window(23.35, s * 20.5, 0, s, 7, 2, 4.5, true, PANE, 0.06, C.trim, 4);
       }
       // West portal: four sandstone columns under a pediment.
-      for (const z of [-3.6, -1.7, 2.3, 4.2]) { p.cyl(0.42, 0.52, 8, 10, C.trim, -7.4, 4.9, z); p.box(1.2, 0.5, 1.2, C.trim, -7.4, 9.1, z); }
+      for (const z of [-3.6, -1.7, 2.3, 4.2]) {
+        p.box(1.24, 0.24, 1.24, C.trim, -7.4, 1.02, z);
+        p.lathe([[0, 0], [0.6, 0], [0.64, 0.09], [0.58, 0.19], [0.51, 0.24], [0.56, 0.32], [0.5, 0.4]], 20, C.trim, -7.4, 1.14, z);
+        p.cyl(0.485, 0.5, 2.5, 20, C.trim, -7.4, 2.75, z); p.cyl(0.41, 0.485, 4.7, 20, C.trim, -7.4, 6.35, z); // swelling below, slimmer above
+        p.lathe([[0.41, 0], [0.47, 0.04], [0.47, 0.1], [0.42, 0.13], [0.42, 0.3], [0.5, 0.36], [0.58, 0.5], [0, 0.5]], 20, C.trim, -7.4, 8.55, z);
+        p.box(1.24, 0.26, 1.24, C.trim, -7.4, 9.17, z);
+      }
       p.block(-8.4, -5.9, b, 0.9, -5, 5.6, C.granite);
       p.steps(-8.4, 0.3, -1, 0, 10.6, 0.9, 0.5);
-      p.block(-8.2, -5.9, 9.3, 10.4, -4.7, 5.3, C.trim);
-      p.gable(-8.2, -5.9, -4.7, 5.3, 10.3, 10.4, 12.6, 'x', C.trim, C.slate);
-      p.window(-5.9, 0.3, -1, 0, 0.9, 2.8, 5.4, true, C.wood, 0.06, C.trim);
-      for (const z of [-8.4, 9]) { p.window(-5.9, z, -1, 0, 3.4, 1.8, 6, true, C.glass, 0.06, C.trim, 4); p.window(-5.9, z, -1, 0, 12.4, 1.8, 2.6, false, C.glass, 0.06, C.trim, 4); }
+      // Entablature in three steps, toothed cornice, and a pediment whose field lies back behind its mouldings.
+      p.block(-8.0, -5.9, 9.3, 9.62, -4.5, 5.1, C.trim); p.block(-8.06, -5.9, 9.62, 10.05, -4.56, 5.16, C.trim);
+      p.gable(-7.9, -5.9, -4.7, 5.3, 10.05, 10.4, 12.6, 'x', C.trim, C.slate);
+      const front = face(p, -8.06, 0.3, -1, 0);
+      front.teeth(9.6, 10.14, 0.18, 0.2, 0.14, C.trim); p.block(-8.4, -5.9, 10.23, 10.45, -4.9, 5.5, C.trim);
+      for (const s of [-1, 1]) {
+        front.rake(s, 5.15, 10.62, 12.72, 0.24, 0.4, C.trim); front.rake(s, 4.85, 10.42, 12.42, 0.14, 0.2, C.trim);
+        face(p, -7, s < 0 ? -4.56 : 5.16, 0, s).teeth(1.9, 10.14, 0.18, 0.2, 0.14, C.trim);
+      }
+      p.window(-5.9, 0.3, -1, 0, 0.9, 2.8, 5.4, true, PANE, 0.06, C.trim, 4);
+      west.doors(2.8, 3.5, 0.9, 0.1); west.box(0, 4.5, 0.14, 2.8, 0.2, 0.2, C.trim);
+      west.arch(3.3, 5.65, 0.9, 0.22, 0.36, C.trim); west.box(0, 6.6, 0.3, 0.44, 0.7, 0.36, C.trim); // outer moulding and keystone
+      for (const z of [-8.4, 9]) { p.window(-5.9, z, -1, 0, 3.4, 1.8, 6, true, PANE, 0.06, C.trim, 4); p.window(-5.9, z, -1, 0, 12.4, 1.8, 2.6, false, PANE, 0.06, C.trim, 4); }
       // Tower: square yellow-brick shaft, clocks, copper dome, lantern, gilded cross.
       const cx = 0.5, cz = 0.3;
       p.block(-5.6, 6.6, 18.5, 29.2, -5.5, 6.1, C.ochre);
@@ -168,7 +238,7 @@ export default {
       p.lathe(dome, 8, C.copper, cx, 30.2, cz);
       for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const hx = nx ? 6.1 : 0, hz = nz ? 5.8 : 0, x = cx + nx * hx, z = cz + nz * hz;
-        p.window(x, z, nx, nz, 19.4, 2.2, 5, true, C.glass, 0.06, C.trim, 4);
+        p.window(x, z, nx, nz, 19.4, 2.2, 5, true, PANE, 0.06, C.trim, 4);
         p.disc(1.35, C.trim, x, 27.2, z, nx, nz, 0.12); p.disc(1.12, C.dark, x, 27.2, z, nx, nz, 0.17);
         const along = (o, y, w, h) => p.box(nx ? 0.05 : w, h, nx ? w : 0.05, C.gold, x + nx * 0.2 + nz * o, y, z + nz * 0.2 + nx * o);
         along(0, 27.6, 0.12, 0.95); along(0.3, 27.2, 0.7, 0.12);
@@ -444,4 +514,53 @@ function statue(THREE, mat, lods, k, y, hex) {
     lod.addLevel(m, i * 60);
   });
   return lod;
+}
+
+/** Relief on a wall at (x, z) facing (nx, nz): u runs along the wall, y is height, `out` metres stand proud of it. */
+function faceOf(THREE, p, x, z, nx, nz) {
+  const put = new THREE.Matrix4().makeRotationY(Math.atan2(nx, nz)).setPosition(x, 0, z), M = () => new THREE.Matrix4();
+  const outline = (w, h) => { // round-headed opening, from the right foot over the top to the left foot
+    const r = w / 2, l = [[r, 0]];
+    for (let i = 0; i <= 10; i++) l.push([Math.cos((i / 10) * Math.PI) * r, h - r + Math.sin((i / 10) * Math.PI) * r]);
+    return [...l, [-r, 0]].map((v) => new THREE.Vector2(...v));
+  };
+  const f = {
+    add(geo, hex, matrix) { p.add(geo, hex, put.clone().multiply(matrix)); },
+    box(u, y, out, w, h, d, hex) { f.add(new THREE.BoxGeometry(w, h, d), hex, M().makeTranslation(u, y, out)); },
+    /** Row of small blocks, as wide as the gaps between them. */
+    teeth(width, y, w, h, d, hex) {
+      const n = Math.floor(width / (w * 2)), step = width / n;
+      for (let i = 0; i < n; i++) f.box(-width / 2 + (i + 0.5) * step, y, d / 2, w, h, d, hex);
+    },
+    /** Band up one side (s = -1 or 1) of a gable, from the eave at `half` to the ridge at 0. */
+    rake(s, half, y0, y1, h, d, hex) {
+      const a = Math.atan2(y1 - y0, half), len = Math.hypot(half, y1 - y0) + h * Math.sin(a) * 0.5;
+      f.add(new THREE.BoxGeometry(len, h, d), hex, M().makeRotationZ(-s * a).setPosition((s * half) / 2, (y0 + y1) / 2, d / 2 - 0.02));
+    },
+    /** Sloping weathering of width w: from the wall side (`back`, y + rise) down to `front`, y. */
+    slope(u, y, w, front, back, rise, hex) {
+      const a = [u - w / 2, y, front], b = [u + w / 2, y, front], c = [u + w / 2, y + rise, back], d = [u - w / 2, y + rise, back], e = [u + w / 2, y, back], g = [u - w / 2, y, back];
+      p.tris([a, b, c, a, c, d, b, e, c, g, a, d, g, e, b, g, b, a].flat(), hex, put.clone());
+    },
+    /** Raised round arch of thickness t round an opening w by h that starts at y. */
+    arch(w, h, y, t, d, hex) {
+      f.add(new THREE.ExtrudeGeometry(new THREE.Shape([...outline(w + t * 2, h + t), ...outline(w, h).reverse()]), { depth: d, bevelEnabled: false }), hex, M().makeTranslation(0, y, 0));
+    },
+    panel(w, h, y, out, hex) { f.add(new THREE.ShapeGeometry(new THREE.Shape(outline(w, h))), hex, M().makeTranslation(0, y, out)); },
+    /** Pair of panelled door leaves with iron handles. */
+    doors(w, h, y, out) {
+      f.box(0, y + h / 2, out, w, h, 0.06, C.wood);
+      for (const s of [-1, 1]) {
+        for (const [at, tall] of [[0.2, 0.26], [0.63, 0.5]]) {
+          const pw = w / 2 - 0.36, ph = h * tall, u = (s * w) / 4, v = y + h * at;
+          f.box(u, v, out + 0.05, pw, ph, 0.06, C.wood); f.box(u, v, out + 0.08, pw - 0.26, ph - 0.26, 0.06, C.wood);
+        }
+        f.box(s * 0.12, y + h * 0.4, out + 0.1, 0.04, 0.34, 0.08, C.gold);
+      }
+      f.box(0, y + h / 2, out + 0.05, 0.1, h, 0.08, C.wood); f.box(0, y + 0.14, out + 0.05, w, 0.28, 0.06, C.dark);
+    },
+    gutter(width, y, out) { f.add(new THREE.CylinderGeometry(0.1, 0.1, width, 6, 1), LEAD, M().makeRotationZ(Math.PI / 2).setPosition(0, y, out)); },
+    pipe(u, y1, y0, out) { f.box(u, (y0 + y1) / 2, out - 0.24, 0.13, y1 - y0, 0.13, LEAD); },
+  };
+  return f;
 }

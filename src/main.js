@@ -4,12 +4,16 @@ import * as THREE from 'three';
 import './core/fast-bounds.js';
 import { createContext } from './core/context.js';
 import { createBike } from './bike/bike.js';
+import { createLanding } from './bike/landing.js';
 import { keys, isGameKey } from './core/keys.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
+import { createPost } from './core/post.js';
+import { readQuality } from './core/quality.js';
 import { createHud } from './ui/hud.js';
 
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+// Cinematic smooths edges in its own texture (post.js); the canvas would only waste memory on it.
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic', powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -40,10 +44,11 @@ const features = Object.entries(modules)
 
 const player = createBike(ctx);
 const updateHud = createHud(ctx);
+const drawFrame = createPost(ctx);
 const clock = new THREE.Clock();
 
 // ---------- Fly-over intro: hover above the city, click a street to land on a bike.
-const fly = { target: new THREE.Vector3(0, 0, 0), dist: 650, yaw: 0.6, pitch: 0.95, keys, anim: null, still: false, place: placeFly };
+const fly = { target: new THREE.Vector3(0, 0, 0), dist: 650, yaw: 0.6, pitch: 0.95, keys, landing: null, still: false, place: placeFly };
 ctx.fly = fly; // for features that move the fly-over (map-gestures.js)
 addEventListener('wheel', (e) => { if (ctx.mode === 'fly') fly.dist = THREE.MathUtils.clamp(fly.dist * (1 + e.deltaY * 0.001), 80, 2500); }, { passive: true });
 canvas.addEventListener('click', (e) => {
@@ -65,9 +70,12 @@ addEventListener('keydown', (e) => {
 
 function land(x, z, instant = false) {
   player.spawnOnRoad(x, z);
-  if (instant) { ctx.mode = 'ride'; return; }
+  if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { ctx.mode = 'ride'; return; }
+  // Ride off the way you were looking, so that the view need not swing round.
+  const { position: p, heading: h } = player;
+  if (Math.sin(h) * (p.x - camera.position.x) + Math.cos(h) * (p.z - camera.position.z) < 0) player.spawn(p.x, p.z, h + Math.PI);
   ctx.mode = 'landing';
-  fly.anim = { t: 0, from: camera.position.clone(), fromLook: fly.target.clone() };
+  fly.landing = createLanding(ctx);
 }
 
 function placeFly() {
@@ -91,15 +99,7 @@ function updateFly(dt) {
     if (!fly.keys.size && !fly.still) fly.yaw += dt * 0.03; // gentle drift
     fly.target.y += (ctx.heightAt(fly.target.x, fly.target.z) - fly.target.y) * Math.min(1, dt * 3);
     placeFly();
-  } else if (ctx.mode === 'landing') {
-    const a = fly.anim; a.t += dt / 2.2;
-    const k = THREE.MathUtils.smootherstep(Math.min(a.t, 1), 0, 1);
-    const end = new THREE.Vector3(), look = new THREE.Vector3();
-    player.chaseView(end, look);
-    camera.position.lerpVectors(a.from, end, k);
-    camera.lookAt(look.lerpVectors(a.fromLook, look, k));
-    if (a.t >= 1) ctx.mode = 'ride';
-  }
+  } else if (ctx.mode === 'landing' && fly.landing(dt)) ctx.mode = 'ride';
 }
 
 // ---------- Boot
@@ -164,7 +164,7 @@ renderer.setAnimationLoop(() => {
     updateFly(dt);
     ctx._update(dt);
     updateHud(dt);
-    renderer.render(scene, camera); // not while loading: the city is hidden and still changing
+    drawFrame(); // not while loading: the city is hidden and still changing
   }
 });
 

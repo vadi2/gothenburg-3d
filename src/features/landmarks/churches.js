@@ -18,12 +18,15 @@ export default [
 const sq = (cx, cz, h) => rect(cx - h, cx + h, cz - h, cz + h);
 const part = (e, t0, t1) => { const P = (t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len]; return { a: P(t0), b: P(t1), n: e.n, len: t1 - t0 }; };
 
+const bisect = (a, b) => { const x = a[0] + b[0], z = a[1] + b[1], l = Math.hypot(x, z); return [x / l, z / l]; };
+
 /** Stepped buttress with a sloping head. */
 function buttress(f, x, z, nx, nz, w, d, y0, y1, hex, cap) {
   f.block(x, z, nx, nz, w, y0, y1 * 0.55, d, hex);
   f.block(x, z, nx, nz, w, y1 * 0.55, y1, d * 0.6, hex);
   const P = (u, y, q) => [x + nz * u + nx * q, y, z - nx * u + nz * q], h = w / 2 + 0.05;
   f.quad(cap, P(-h, y1, d * 0.65), P(h, y1, d * 0.65), P(h, y1 + d * 0.9, 0), P(-h, y1 + d * 0.9, 0), [nx, 1, nz]);
+  for (const u of [-h, h]) for (const [y, rise, q0, q1] of [[y1, d * 0.9, 0, d * 0.65], [y1 * 0.55, d * 0.5, d * 0.6, d * 1.05]]) f.tri(hex, P(u, y, q0), P(u, y, q1), P(u, y + rise, q0), [nz * u, 0, -nx * u]);
   f.quad(cap, P(-h, y1 * 0.55, d * 1.05), P(h, y1 * 0.55, d * 1.05), P(h, y1 * 0.55 + d * 0.5, d * 0.6), P(-h, y1 * 0.55 + d * 0.5, d * 0.6), [nx, 1, nz]);
 }
 
@@ -137,7 +140,7 @@ function oscar(p, f, drop) {
   // Polygonal choir with a ring of lower chapels.
   const low = f.apse(20.6, -0.4, 1, 0, 9.6, -drop, 7.2, 9.6, RED, SLATE, 7), high = f.apse(20.6, mid, 1, 0, 7.2, 6, EAVE, RIDGE - 1.5, RED, SLATE, 7);
   f.band(low, -drop, 0.9, 0.2, C.granite);
-  edges(low).slice(0, 7).forEach((e) => { f.row(e, 1, 2.6, 1.5, 3.4, { ...w, point: true, bars: [1, 2], lit: 1 }); buttress(f, ...e.a, ...e.n, 0.8, 1.1, -drop, 5.8, RED, SLATE); });
+  edges(low).slice(0, 7).forEach((e, i, all) => { f.row(e, 1, 2.6, 1.5, 3.4, { ...w, point: true, bars: [1, 2], lit: 1 }); if (i) buttress(f, ...e.a, ...bisect(all[i - 1].n, e.n), 0.8, 1.1, -drop, 5.8, RED, SLATE); });
   edges(high).slice(0, 7).forEach((e) => f.row(e, 1, 9, 1.4, 3.6, { ...w, point: true, bars: [1, 2], lit: 1 }));
   // West front: tower between two stair turrets.
   const cx = -23.6, h = 4.6, TOP = 40, T = sq(cx, mid, h);
