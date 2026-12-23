@@ -1,0 +1,70 @@
+// Swaps in the detailed bike-share models at the stations next to the camera. The models are built in steps once the
+// city is ready, so they cost nothing while loading, and only a few stations have them at any time.
+import * as THREE from 'three';
+import { bikeMaterials } from './materials.js';
+import { dockDetail, shareBike, signDetail } from './share-bike.js';
+
+const LEVELS = { standard: { count: 2, reach: 40 }, cinematic: { count: 5, reach: 110 } };
+const KEEP = 6;                                       // m; a station keeps its models a little longer, against flicker
+const LOOK_EVERY = 0.25;                              // s
+
+/** bikesOf[i] = [first, end) in the bikes mesh; docks are docksPer per station, signs one. */
+export function closeUps(ctx, { stations, bikesOf, docksPer, bikes, docks, sign }) {
+  const { count, reach } = LEVELS[ctx.quality] ?? LEVELS.standard;
+  const kinds = [ // build, capacity, the simple mesh, its instances for a station
+    { build: shareBike, per: docksPer, from: bikes, range: (i) => bikesOf[i], replace: true },
+    { build: dockDetail, per: docksPer, from: docks, range: (i) => [i * docksPer, (i + 1) * docksPer] },
+    { build: signDetail, per: 1, from: sign, range: (i) => [i, i + 1] },
+  ];
+  const at = new Float32Array(bikes.instanceMatrix.array); // all bikes in place
+  let materials = null, built = 0, warm = false, wait = 0, shown = [];
+
+  function make(kind) {
+    materials ??= bikeMaterials();
+    const [geometry, list] = kind.build().build(materials);
+    const m = new THREE.InstancedMesh(geometry, list, count * kind.per);
+    m.name = `${kind.from.name}-close`;
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); // refilled when the camera moves on; perf.js then culls per instance
+    m.count = 0; m.frustumCulled = false;
+    m.castShadow = !!kind.replace; m.receiveShadow = false;
+    kind.close = m;
+  }
+
+  function show(list) {
+    for (const { from, close, range, replace } of kinds) {
+      const src = replace ? at : from.instanceMatrix.array;
+      if (replace) from.instanceMatrix.array.set(at);
+      let n = 0;
+      for (const i of list) for (let [k, end] = range(i); k < end; k++) {
+        close.instanceMatrix.array.set(src.subarray(16 * k, 16 * k + 16), 16 * n++);
+        if (replace) from.instanceMatrix.array.fill(0, 16 * k, 16 * k + 12); // no size: not drawn, but still in its place
+      }
+      close.count = n;
+      close.instanceMatrix.needsUpdate = true;
+      if (replace) from.instanceMatrix.needsUpdate = true;
+    }
+    shown = list;
+  }
+
+  ctx.onUpdate((dt) => {
+    if (!ctx.timings.ready || (wait -= dt) > 0) return;
+    if (built < kinds.length) { // one per frame, then their shaders in the background
+      make(kinds[built++]);
+      if (built < kinds.length) return;
+      const all = new THREE.Group().add(...kinds.map((k) => k.close));
+      const done = () => { for (const k of kinds) k.from.add(k.close); warm = true; }; // children: hidden together with the simple ones
+      ctx.renderer.compileAsync(all, ctx.camera, ctx.scene).then(done, done);
+    }
+    if (!warm) return;
+    wait = LOOK_EVERY;
+    const { x, y, z } = ctx.camera.position;
+    const near = [];
+    stations.forEach((s, i) => {
+      const d = Math.hypot(s.x - x, s.z - z) - (shown.includes(i) ? KEEP : 0);
+      if (d < reach) near.push([d, i]);
+    });
+    if (near.length && y - ctx.heightAt(x, z) > reach) near.length = 0; // flying high above
+    const list = near.sort((a, b) => a[0] - b[0]).slice(0, count).map(([, i]) => i);
+    if (list.length !== shown.length || list.some((i) => !shown.includes(i))) show(list);
+  });
+}
