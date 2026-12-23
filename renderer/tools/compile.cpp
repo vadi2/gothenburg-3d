@@ -55,7 +55,7 @@ int main(int argc, char** argv) {
   auto away = [&](V3 p) { float b = 1e9; for (size_t i = 0; i + 1 < focus.size(); i += 2) b = std::min(b, std::hypot(p.x - focus[i], p.z - focus[i + 1])); return b; };
 
   Scene s; Mats mats(s); Geo world;   // everything that stands once
-  std::vector<std::pair<Geo, std::vector<Instance>>> many;
+  std::vector<std::pair<Geo, std::vector<Instance>>> many; std::vector<V3> stacks; std::vector<std::array<float, 4>> smokes; // chimneys of houses, and smoke from a file of extras
   std::map<std::string, size_t> report;
   const float REACH = opt.count("reach") ? strtof(opt["reach"].c_str(), nullptr) : 1300;
 
@@ -122,7 +122,7 @@ int main(int argc, char** argv) {
       for (float side : {-1.f, 1.f}) for (float rz = k == 1 ? -4.1f : -4.2f; rz <= (k == 1 ? 4.2f : 2.6f); rz += .82f) { if (side == doors && (std::fabs(d0 - rz) < 1.1f || std::fabs(d1 - rz) < 1.1f)) continue; for (float sx : {.99f, .52f}) if (roll() < taken * (sx > .9f ? 1.25f : .7f)) rider(side * sx, rz - .04f, 0, true); }
       for (float dz : {d0, d1}) for (int n = 0; n < 2; n++) if (roll() < taken * 1.3f) rider(doors * (.1f + .65f * float(n)), dz + (n ? .3f : -.35f), doors * (n ? 1.f : 1.9f) + roll() * .6f, false);
       if (!k) { rider(0, 3.68f, 0, true); signs.push_back({"", 0, 0, cx, cz, turn, {}, speed}); } } };
-  if (opt.count("extras")) { std::ifstream f(opt["extras"]); std::string l; while (std::getline(f, l)) { std::istringstream in(l); std::string w; if (!(in >> w) || w[0] == '#') continue; Extra e{}; if (w == "clear") { std::array<float, 3> c{}; in >> c[0] >> c[1] >> c[2]; clear.push_back(c); continue; } if (w == "flood") { float q[10]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } V3 a{q[0], height(q[0], q[1]) + q[2], q[1]}, b{q[3], height(q[3], q[4]) + q[5], q[4]}, n = norm(b - a); const float r = .15f, k = 1 / (3.1416f * r * r); s.lights.push_back({{a.x, a.y, a.z}, r, {q[6] * k, q[7] * k, q[8] * k}, cosf(q[9] * 3.14159f / 180), {n.x, n.y, n.z}}); continue; } if (w == "loop") { for (float& x : loop) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } continue; } if (w == "garland") { float q[5]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } const float y = height((q[0] + q[2]) / 2, (q[1] + q[3]) / 2) + q[4]; strings.push_back({V3{q[0], y, q[1]}, V3{q[2], y, q[3]}}); continue; } if (w == "tram") { float q[5]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } wholeTram(q[0], q[1], q[2] * 3.14159265f / 180, q[3], q[4]); continue; } if (w == "person") in >> e.who >> e.x >> e.z >> e.turn >> e.pose; else in >> e.what >> e.x >> e.z >> e.turn >> e.tint.x >> e.tint.y >> e.tint.z; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } if (!(in >> e.speed)) e.speed = 0; e.turn *= 3.14159265f / 180; extras.push_back(e); } }
+  if (opt.count("extras")) { std::ifstream f(opt["extras"]); std::string l; while (std::getline(f, l)) { std::istringstream in(l); std::string w; if (!(in >> w) || w[0] == '#') continue; Extra e{}; if (w == "clear") { std::array<float, 3> c{}; in >> c[0] >> c[1] >> c[2]; clear.push_back(c); continue; } if (w == "smoke") { std::array<float, 4> c{}; in >> c[0] >> c[1] >> c[2] >> c[3]; smokes.push_back(c); continue; } if (w == "flood") { float q[10]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } V3 a{q[0], height(q[0], q[1]) + q[2], q[1]}, b{q[3], height(q[3], q[4]) + q[5], q[4]}, n = norm(b - a); const float r = .15f, k = 1 / (3.1416f * r * r); s.lights.push_back({{a.x, a.y, a.z}, r, {q[6] * k, q[7] * k, q[8] * k}, cosf(q[9] * 3.14159f / 180), {n.x, n.y, n.z}}); continue; } if (w == "loop") { for (float& x : loop) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } continue; } if (w == "garland") { float q[5]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } const float y = height((q[0] + q[2]) / 2, (q[1] + q[3]) / 2) + q[4]; strings.push_back({V3{q[0], y, q[1]}, V3{q[2], y, q[3]}}); continue; } if (w == "tram") { float q[5]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } wholeTram(q[0], q[1], q[2] * 3.14159265f / 180, q[3], q[4]); continue; } if (w == "person") in >> e.who >> e.x >> e.z >> e.turn >> e.pose; else in >> e.what >> e.x >> e.z >> e.turn >> e.tint.x >> e.tint.y >> e.tint.z; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } if (!(in >> e.speed)) e.speed = 0; e.turn *= 3.14159265f / 180; extras.push_back(e); } }
 
   // For films, --moving <seconds>: cars with a speed drive and everybody walking near the camera walks on, that long.
   if (opt.count("snow")) SNOW = strtof(opt["snow"].c_str(), nullptr);
@@ -276,6 +276,8 @@ int main(int argc, char** argv) {
           for (; e < tris; e++) { uint32_t b = I[e * 3]; V3 n = norm(nor(b)); if (e > i && (int(F[b * 4]) != int(F[a * 4]) || F[b * 4 + 1] != F[a * 4 + 1] || F[b * 4 + 3] != F[a * 4 + 3] || W[b * 4 + 2] != W[a * 4 + 2] || W[b * 4 + 3] != W[a * 4 + 3] || dot(n, n0) < 0.999f)) break;
             for (int c = 0; c < 3; c++) { uint32_t v = I[e * 3 + c]; w.p.push_back(q.point(pos(v))); w.u.push_back(W[v * 4] / 50); w.v.push_back(W[v * 4 + 1] / 50); w.n.push_back(norm(q.dir(nor(v)))); } }
           static const bool tell = getenv("WALLS"); if (tell && away(w.p[0]) < 40 && w.L > 3) printf("wall %.1f,%.1f style %d flags %d seed %d floors %d blank %d L %.1f H %.1f color %.2f %.2f %.2f\n", w.p[0].x, w.p[0].z, w.style, w.flags, w.seed, w.floors, w.blank, w.L, w.H, w.color.x, w.color.y, w.color.z);
+          if (n0.y > .95f && w.p.size() >= 6) { V3 lo = w.p[0], hi = lo; for (auto& p : w.p) { lo = {std::min(lo.x, p.x), std::min(lo.y, p.y), std::min(lo.z, p.z)}; hi = {std::max(hi.x, p.x), std::max(hi.y, p.y), std::max(hi.z, p.z)}; }
+            const float a_ = hi.x - lo.x, b_ = hi.z - lo.z; if (std::min(a_, b_) > .75f && std::max(a_, b_) < 2.1f && away(lo) < REACH) stacks.push_back({(lo.x + hi.x) / 2, hi.y, (lo.z + hi.z) / 2}); } // the top of a chimney
           float r = away(w.p[0]); w.lod = r < NEAR ? 2 : r < MID ? 1 : 0; size_t had_ = world.tris(); wall(world, mats, w); if (w.lod && w.L > 6 && w.floors > 2 && w.style < 8) { walls++; bare += world.tris() - had_ < 40; } i = e;
         } }
       continue;
@@ -342,8 +344,8 @@ int main(int argc, char** argv) {
       else plain(o, q, tint, t, mats("matt", {.rough = .8f, .layer = mats.layer("concrete"), .scale = 3.f, .bump = .5f})); };
     else if (path == "roads") put = [&](Geo& o, const Mat4& q, V3 tint, size_t t) {
       V3 c = col(I[t * 3]), grey{1, 1, 1};
-      if (c.x > .3f) plain(o, q, tint, t, mats("setts street", {.color = {.2f, .19f, .175f}, .rough = .7f, .layer = mats.layer("setts"), .scale = 2.2f, .flags = F_WET | F_GROUND}), &grey);
-      else plain(o, q, tint, t, mats("asphalt", {.color = {.085f, .083f, .08f}, .rough = .85f, .layer = mats.layer("asphalt"), .scale = 3.2f, .flags = F_WET | F_GROUND}), &grey); };
+      if (c.x > .3f) plain(o, q, tint, t, mats("setts street", {.color = {.2f, .19f, .175f}, .rough = .7f, .layer = mats.layer("setts"), .scale = 2.2f, .flags = F_WET | F_GROUND | F_ROAD}), &grey);
+      else plain(o, q, tint, t, mats("asphalt", {.color = {.085f, .083f, .08f}, .rough = .85f, .layer = mats.layer("asphalt"), .scale = 3.2f, .flags = F_WET | F_GROUND | F_ROAD}), &grey); };
     else if (path == "paths" || path == "landuse") put = [&](Geo& o, const Mat4& q, V3 tint, size_t t) {
       V3 c = col(I[t * 3]), grey{1, 1, 1}; bool green = path == "landuse" && !(c.z > .25f && c.x < .6f);
       if (green) { bool sand = c.x > c.y; plain(o, q, tint, t, sand ? mats("sand", {.color = {.3f, .25f, .17f}, .rough = .95f, .layer = mats.layer("gravel"), .scale = 2.f, .flags = F_WET | F_GROUND}) : mats("lawn", {.color = {.8f, .8f, .8f}, .rough = .95f, .layer = mats.layer("lawn"), .scale = 2.4f, .texMix = 1, .flags = F_WET}), &grey); return; }
@@ -379,9 +381,9 @@ int main(int argc, char** argv) {
         if (path == "water" || (path.empty() && own.x < .1f && at.contains("color"))) { mt = mats("water", {.color = {.012f, .022f, .02f}, .rough = .02f, .kind = M_WATER, .extra = 1}); fixed = {1, 1, 1}; use = &fixed; }
         else if (path == "rails") { mt = mats("rail", {.color = {.42f, .4f, .38f}, .rough = .3f, .metal = 1}); fixed = {1, 1, 1}; use = &fixed; }
         else if (path == "passages") { mt = mats.plaster(); fixed = {.5f, .47f, .42f}; use = &fixed; }
-        else if (path == "track-beds") { mt = mats("setts street", {.color = {.2f, .19f, .175f}, .rough = .7f, .layer = mats.layer("setts"), .scale = 2.2f, .flags = F_WET | F_GROUND}); fixed = {1, 1, 1}; use = &fixed; }
+        else if (path == "track-beds") { mt = mats("setts street", {.color = {.2f, .19f, .175f}, .rough = .7f, .layer = mats.layer("setts"), .scale = 2.2f, .flags = F_WET | F_GROUND | F_ROAD}); fixed = {1, 1, 1}; use = &fixed; }
         else if (path == "tram-platforms" || path == "bike-share-slabs") { mt = mats.paving("slabs", 1.4f); fixed = {.3f, .29f, .27f}; use = &fixed; }
-        else if (path == "bridges/bridge-surface") mt = mats("bridge deck", {.rough = .85f, .layer = mats.layer("asphalt"), .scale = 3.2f, .flags = F_WET | F_GROUND});
+        else if (path == "bridges/bridge-surface") mt = mats("bridge deck", {.rough = .85f, .layer = mats.layer("asphalt"), .scale = 3.2f, .flags = F_WET | F_GROUND | F_ROAD});
         else if (has("bridge-lines")) mt = mats("road paint", {.color = {.8f, .8f, .8f}, .rough = .6f, .flags = F_WET});
         else if (has("bridge-bars") || has("posts") || has("bollards")) mt = mats("painted metal", {.rough = .42f, .flags = F_WET});
         else if (has("bridges") || path == "bridges/bridge-structure") mt = mats("bridge concrete", {.rough = .82f, .layer = mats.layer("concrete"), .scale = 3.f});
@@ -433,7 +435,7 @@ int main(int argc, char** argv) {
     }
     for (size_t k = 0; k < count; k++) { Mat4 q; memcpy(q.m, M + k * 16, 64); for (size_t t = 0; t < tris; t++) put(world, q, {1, 1, 1}, t); }
     if (path == "roads" || path == "paths" || path == "landuse") { // these are sheets: give their open edges a kerb, so that nobody looks under them
-      Mat4 q; memcpy(q.m, M, 64); uint16_t mt = mats("kerb", {.color = {.26f, .25f, .24f}, .rough = .75f, .layer = mats.layer("granite"), .scale = 1.6f, .flags = F_WET});
+      Mat4 q; memcpy(q.m, M, 64); uint16_t mt = SNOW > 0 ? mats("kerb in snow", {.color = {.78f, .8f, .84f}, .rough = .9f}) : mats("kerb", {.color = {.26f, .25f, .24f}, .rough = .75f, .layer = mats.layer("granite"), .scale = 1.6f, .flags = F_WET});
       auto id = [&](V3 p) { return (uint64_t(uint32_t(int(std::lround(p.x * 50)) + (1 << 20))) << 42) ^ (uint64_t(uint32_t(int(std::lround(p.z * 50)) + (1 << 20))) << 21) ^ uint32_t(int(std::lround(p.y * 20)) + 1000); };
       std::map<std::pair<uint64_t, uint64_t>, std::pair<int, size_t>> edge;
       for (size_t t = 0; t < tris; t++) { if (away(q.point(pos(I[t * 3]))) > MID * 1.3f) continue; for (size_t e = 0; e < 3; e++) { uint64_t a = id(q.point(pos(I[t * 3 + e]))), b = id(q.point(pos(I[t * 3 + (e + 1) % 3]))); if (a == b) continue; auto& x = edge[{std::min(a, b), std::max(a, b)}]; x.first++; x.second = t * 3 + e; } }
@@ -525,7 +527,7 @@ int main(int argc, char** argv) {
       Instance x; for (int r = 0; r < 3; r++) for (int c = 0; c < 4; c++) x.m[r * 4 + c] = q[c * 4 + r]; x.seed = h; float g = float(h >> 8 & 255) / 255; x.tint = pack8({.8f + .2f * g, .86f + .14f * float(h >> 16 & 255) / 255, .8f}); 
       if (winter && sp == 0 && along(q[12], q[14]) < 27) { // the trees along the street wear lights; for what they give to the ground, each is one large faint lamp
         lit[size_t(v)].push_back(x); strung++; s.lights.push_back({{q[12], q[13] + 5.4f, q[14]}, 2.6f, {1.1f, .63f, .25f}, -1, {0, -1, 0}}); continue; }
-      (away({q[12], 0, q[14]}) < MID ? in : low)[size_t(sp * VAR + v)].push_back(x);
+      (winter || away({q[12], 0, q[14]}) < MID ? in : low)[size_t(sp * VAR + v)].push_back(x);
     }
     for (int k = 0; k < 3 * VAR; k++) for (int far = 0; far < 2; far++) { auto& list = far ? low[size_t(k)] : in[size_t(k)]; if (list.empty()) continue; Geo o; tree(o, mats, k / VAR, uint32_t(k % VAR) * 77 + 5, far ? .22f : 1.f, winter); report["trees"] += o.tris() * list.size(); many.push_back({std::move(o), std::move(list)}); }
     for (int k = 0; k < VAR; k++) if (!lit[size_t(k)].empty()) { Geo o; std::vector<V3> at; tree(o, mats, 0, uint32_t(k) * 77 + 5, 1, true, true, &at); for (auto& i : lit[size_t(k)]) for (V3 p : at) { const uint32_t dice = uint32_t(s.sparks.size()) * 2654435761u; const float b = .45f + float(dice >> 24) / 255 * .75f, w = float(dice >> 16 & 255) / 255 * .16f; s.sparks.push_back({{i.m[0] * p.x + i.m[1] * p.y + i.m[2] * p.z + i.m[3], i.m[4] * p.x + i.m[5] * p.y + i.m[6] * p.z + i.m[7], i.m[8] * p.x + i.m[9] * p.y + i.m[10] * p.z + i.m[11]}, .008f, {37 * b, 20.5f * b * (1 + w), 7.4f * b * (1 + 2 * w)}}); } report["trees lit"] += o.tris(); many.push_back({std::move(o), std::move(lit[size_t(k)])}); }
@@ -560,14 +562,25 @@ int main(int argc, char** argv) {
     float all = 0; for (auto& a : s.actors) all += a.back + a.ahead; printf("%zu of %zu people walk, %.1f m each on average, found in %.1f s\n", going, walks.size(), all / float(std::max<size_t>(1, going)), std::chrono::duration<double>(std::chrono::steady_clock::now() - t1).count());
   }
 
+  if (opt.count("season") && opt["season"] == "winter") { // Smoke from some of the chimneys, and what a file of extras asks for ("smoke x z  y length"): one box each, the rest is in `smoke` (pathtrace.wgsl)
+    Geo cube; const uint16_t m = mats("smoke", {.kind = M_SMOKE}); const V3 one{1, 1, 1}; auto c = [](int k) { return V3{float(k & 1), float(k >> 1 & 1), float(k >> 2) - .5f}; };
+    for (auto& f : {std::array<int, 4>{0, 1, 3, 2}, {4, 6, 7, 5}, {0, 4, 5, 1}, {2, 3, 7, 6}, {0, 2, 6, 4}, {1, 5, 7, 3}}) cube.quad(c(f[0]), c(f[1]), c(f[2]), c(f[3]), one, m);
+    std::vector<Instance> all; auto put = [&](V3 p, float L, uint32_t seed) { Instance i{}; const float H = L * .62f, W = L * .6f, wx = .94f, wz = .34f; const float q[12] = {wx * L, 0, -wz * W, p.x, 0, H, 0, p.y - H * .035f, wz * L, 0, wx * W, p.z}; memcpy(i.m, q, 48); i.seed = seed; all.push_back(i); };
+    std::sort(stacks.begin(), stacks.end(), [](V3 a, V3 b) { return a.x < b.x || (a.x == b.x && a.z < b.z); }); V3 last{1e9f, 0, 0};
+    for (auto& p : stacks) { if (std::hypot(p.x - last.x, p.z - last.z) < 1.5f) continue; last = p; const uint32_t h = (uint32_t(int(p.x * 10)) * 0x8da6b343u ^ uint32_t(int(p.z * 10)) * 0xd8163841u) * 2654435761u; if ((h >> 8 & 0xff) > 15) continue; put(p, 7 + float(h >> 16 & 0xff) / 255 * 9, h); }
+    for (auto& f : smokes) put({f[0], f[2], f[1]}, f[3], 77);
+    printf("%zu chimneys, %zu smoke\n", stacks.size(), all.size()); if (!all.empty()) many.push_back({std::move(cube), std::move(all)});
+  }
   if (d.j["lamps"].is_object()) { // Street lamps: warm white, along the streets thrown down, in the parks all round.
     const json& l = d.j["lamps"]; const float* L = d.raw(l["at"]); size_t n = l["count"]; const json& gr = d.j["ground"]; const float* G = d.raw(gr["at"]); int gn = gr["n"]; float gs = gr["step"], gx = d.j["x"], gz = d.j["z"];
     uint16_t lens = mats("street lamp", {.emit = {300, 205, 118}, .kind = M_EMIT, .extra = .15f});
-    for (size_t i = 0; i < n; i++) { V3 p{L[i * 4], L[i * 4 + 1] - .06f, L[i * 4 + 2]}; if (away(p) > REACH) continue;
+    std::vector<Instance> heads[3]; for (size_t i = 0; i < n; i++) { V3 p{L[i * 4], L[i * 4 + 1] - .06f, L[i * 4 + 2]}; if (away(p) > REACH) continue;
       int ix = std::clamp(int((p.x - gx) / gs + float(gn - 1) / 2 + .5f), 0, gn - 1), iz = std::clamp(int((p.z - gz) / gs + float(gn - 1) / 2 + .5f), 0, gn - 1); float up = p.y - G[iz * gn + ix]; bool low = up < 5;
       Light a{{p.x, p.y - .02f, p.z}, .15f, {300, 205, 118}, low ? -.2f : .15f, {0, -1, 0}}; float k = low ? .22f : up < 7 ? .6f : 1.f; for (float& c : a.color) c *= k;
       a.shows = .7f; // half a ball of glass
-      s.lights.push_back(a); if (away(p) < MID) bowl(world, p, .15f, .06f, k < 1 ? mats(low ? "path lamp" : "side street lamp", {.emit = {300 * k, 205 * k, 118 * k}, .kind = M_EMIT, .extra = .15f}) : lens); }
+      s.lights.push_back(a); if (away(p) < MID) { bowl(world, p, .15f, .06f, k < 1 ? mats(low ? "path lamp" : "side street lamp", {.emit = {300 * k, 205 * k, 118 * k}, .kind = M_EMIT, .extra = .15f}) : lens); continue; }
+      Instance x{}; x.m[0] = x.m[5] = x.m[10] = 1; x.m[3] = p.x; x.m[7] = p.y; x.m[11] = p.z; heads[k < .3f ? 0 : k < 1 ? 1 : 2].push_back(x); }
+    for (int c = 0; c < 3; c++) if (!heads[c].empty()) { const float k = c == 0 ? .22f : c == 1 ? .6f : 1.f; Geo o; bowl(o, {0, 0, 0}, .15f, .06f, c < 2 ? mats(c ? "side street lamp" : "path lamp", {.emit = {300 * k, 205 * k, 118 * k}, .kind = M_EMIT, .extra = .15f}) : lens); many.push_back({std::move(o), std::move(heads[c])}); } // far ones: one model for all
   }
   for (int k = 0; k < 3; k++) { std::ifstream f(std::string(argv[1]) + (k == 2 ? "/shop-photos.jpg" : k ? "/shop-rooms.png" : "/shop-fronts.png"), std::ios::binary); if (f) s.atlas[k].assign(std::istreambuf_iterator<char>(f), {}); }
 

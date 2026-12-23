@@ -87,6 +87,9 @@
   (shop level 10 in `path()`). `shots/canal-street.txt` has the flood lamps on the gable: wide and weak, a narrow one draws a hard circle.
 - Bridges and quays come from the game as one mesh; the alpha of its colour says what each triangle is (`bridges/bridge-structure` in `compile.cpp`). Water has its
   kind in the red channel: canals are calm and mirror the houses, the river has waves.
+- Snow and streets: what cars drive on (`F_ROAD`) is mostly bare, unless the shot has a `trod` path. Trees are full models at every distance in winter: they are instanced, so they cost nothing.
+- Smoke: `gbg-compile` finds the chimneys as small level tops of the houses' walls and puts a box on one in sixteen; `smoke()` in `pathtrace.wgsl` steps through it.
+  `smoke x z  height length` in a file of extras adds one, for the heat plant. Rays stop at it only when `smoky` is set: seen directly or in a mirror.
 
 ## Next
 Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: ship hulls are too clean, faces close up, leaves of the plant boxes are too shiny and angular.

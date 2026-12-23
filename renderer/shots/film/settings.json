@@ -199,6 +199,24 @@
    "scene": "haga-snow-film",
    "piece": "--from 160",
    "part": "-c"
+  },
+  {
+   "name": "996-roofs",
+   "scene": "roofs-film",
+   "piece": "--to 87",
+   "part": "-a"
+  },
+  {
+   "name": "996-roofs",
+   "scene": "roofs-film",
+   "piece": "--from 88 --to 175",
+   "part": "-b"
+  },
+  {
+   "name": "996-roofs",
+   "scene": "roofs-film",
+   "piece": "--from 176",
+   "part": "-c"
   }
  ]
 }
