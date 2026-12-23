@@ -1,17 +1,14 @@
-// Two marks of the skyline by the river: Otterhall (1927-29), the copper-clad tower with turned-up roof corners, and the heat plant at
-// Rosenlund with its two chimneys. Outlines come from the map. Otterhall's floors, windows and roof are read off two photographs, its
-// back and north-east side repeat them and are guesses. Of the plant, the parts and where they stand follow the city's plan drawing;
-// heights, window rows and most materials are guesses. Signs are left out.
+// Otterhall (1927-29), a mark of the skyline by the river: the copper-clad tower with turned-up roof corners. The outline comes from the
+// map. Floors, windows and roof are read off two photographs; its back and north-east side repeat them and are guesses.
 import { paint } from '../../core/landmark-kit.js';
-import { edges, posts, rect, wall } from './facade.js';
+import { edges, rect, wall } from './facade.js';
 import { strip } from './old-town.js';
 import { at, balcony } from './school-jarntorget.js';
 
-const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), IRON = paint('#22272a', 0);
+const metal = (hex) => paint(hex, 'copper'), IRON = paint('#22272a', 0);
 
 export default [
   { name: 'Otterhall', at: [-567, 362], origin: [-579.6, 353.25], heading: 228.3, door: [0, 22], build: otterhall },
-  { name: 'Rosenlund heat plant', at: [-730, 480], also: [[-697, 471.5]], origin: [-764.5, 481.5], heading: 56.7, door: [-3, 0], build: plant },
 ];
 
 /** Railing along a line of points: two rails and a post every `step` metres. */
@@ -95,48 +92,3 @@ function otterhall(p, f, drop) {
   for (const z of [-17.5, -23]) { p.box(1.9, 1.5, 1.4, DARK, 2.6, TOP + 1, z); p.box(0.9, 1.1, 0.9, DARK, 2.6, TOP + 2.2, z); p.box(1.1, 0.12, 1.1, IRON, 2.6, TOP + 2.8, z); }
   p.limb([-W + 0.4, TOP + 0.35, -0.5], [W - 0.4, TOP + 0.35, -0.5], 0.03, 0.03, IRON, 4);
 }
-
-/** Round chimney of steel from y0 to y1 with a dark ring every ten metres, a winding fin and a ladder. */
-function stack(p, f, x, z, y0, y1, r0, r1, hex, dark, fin) {
-  const H = y1 - y0, R = (y) => (y < y0 + H * 0.3 ? r0 + ((r1 - r0) * (y - y0)) / (H * 0.3) : r1);
-  p.lathe([[r0, y0], [r1, y0 + H * 0.3], [r1, y1 - 0.8], [r1 + 0.18, y1 - 0.7], [r1 + 0.18, y1], [r1 - 0.35, y1], [r1 - 0.45, y1 - 1.5], [0, y1 - 1.5]], 28, hex, x, 0, z);
-  p.lathe([[r1 - 0.3, y1 - 0.02], [r1 - 0.4, y1 - 1.4], [0, y1 - 1.4]], 20, IRON, x, 0, z);
-  for (let y = y0 + 10; y < y1 - 4; y += 10) p.lathe([[R(y), y - 0.16], [R(y) + 0.09, y - 0.13], [R(y) + 0.09, y + 0.13], [R(y), y + 0.16]], 28, dark, x, 0, z);
-  const from = y0 + H * 0.45, turns = fin, n = Math.round(turns * 20), Q = (i, d, v = 0) => { const a = (i / 20) * Math.PI * 2, y = from + ((y1 - 1.5 - from) * i) / n; return [x + Math.cos(a) * (R(y) + d), y + v, z + Math.sin(a) * (R(y) + d)]; };
-  for (let i = 0; i < n; i++) for (const s of [-1, 1]) f.quad(hex, Q(i, -0.05, s * 0.05), Q(i + 1, -0.05, s * 0.05), Q(i + 1, r1 * 0.14, s * 0.05), Q(i, r1 * 0.14, s * 0.05), [0, s, 0]);
-  for (let i = 0; i < n; i++) f.quad(hex, Q(i, r1 * 0.14, -0.05), Q(i + 1, r1 * 0.14, -0.05), Q(i + 1, r1 * 0.14, 0.05), Q(i, r1 * 0.14, 0.05), [Math.cos(((i + 0.5) / 20) * Math.PI * 2), 0, Math.sin(((i + 0.5) / 20) * Math.PI * 2)]);
-  for (const u of [-0.22, 0.22]) { p.limb([x + r0 + 0.25, y0, z + u], [x + r1 + 0.25, y0 + H * 0.3, z + u], 0.035, 0.035, dark, 4); p.limb([x + r1 + 0.25, y0 + H * 0.3, z + u], [x + r1 + 0.25, y1 - 1, z + u], 0.035, 0.035, dark, 4); }
-}
-
-/** The heat plant. +x runs north-east along the quay side, +z towards the old town; the canal is on the left. */
-function plant(p, f, drop) {
-  const PALE = metal('#9fb3ba'), BLUE = metal('#9dbbc9'), RIB = metal('#86a6b4'), GREY = metal('#a9adac'), YELLOW = brick('#cdbd9e'), TRIM = paint('#b8a47c', 'step'), DARK = paint('#5c676b', 0), FELT = paint('#55585a', 'roofing'), STEEL = paint('#6e7a80', 0), BASE = paint('#8d8a84', 'granite');
-  const block = (ring, y0, y1, hex, trim = DARK) => { f.walls(ring, y0, y1, hex); p.prism(p.grow(ring, 0.12), y1, y1 + 0.35, trim, FELT); return edges(ring); };
-  const o = { frame: DARK, bar: DARK, fw: 0.08, out: 0.03, depth: 0.1, bars: [3, 3], lit: 0.25 };
-
-  // The boiler house: a windowless box of pale blue sheet with louvres near the top.
-  const tall = block([[0, 0], [22.5, 0], [22.5, 38.4], [-1.5, 38.4], [-1.5, 16.5], [-8.4, 16.5], [-8.3, 7.1], [0, 7.2]], -drop, 42, PALE);
-  for (const e of tall) if (e.len > 8) { posts(f, e, 1.2, 42, 5.6, 0.22, 0.09, BLUE); for (const y of [12, 22, 32]) strip(f, ...at(e, e.len / 2), ...e.n, e.len, y, y + 0.14, 0.03, RIB); f.window(...at(e, e.len * 0.5), ...e.n, 37.4, Math.min(6, e.len * 0.4), 2, { ...o, bars: [5, 1], lit: 0.15 }); }
-  p.box(5, 2.4, 7, GREY, 15.5, 43.5, 10); p.box(3, 1.8, 3, GREY, 16, 43.2, 27); p.box(2, 1.4, 6, GREY, 6, 43, 29);
-  // The hall of yellow brick towards the canal, with tall windows between piers.
-  const hall = block([[-9.6, 16.5], [-1.5, 16.5], [-1.5, 38.4], [30.2, 38.9], [31.3, 52.9], [-19, 53.8], [-21.8, 53.8]], -drop, 21, YELLOW, TRIM);
-  for (const e of hall) {
-    if (e.len < 12) continue; const inner = e.n[1] < -0.5 || (e.n[0] < -0.5 && e.a[0] > -2 && e.b[0] > -2), n = Math.round(e.len / 4.4); if (inner) continue;
-    f.block(...at(e, e.len / 2), ...e.n, e.len, -drop, 1.1, 0.12, BASE); posts(f, e, 1.1, 19.6, e.len / n, 0.75, 0.22, YELLOW); f.block(...at(e, e.len / 2), ...e.n, e.len, 19.6, 20.1, 0.3, TRIM);
-    for (let i = 0; i < n; i++) { const m = at(e, (e.len * (i + 0.5)) / n); if (e.n[1] < 0.5) f.window(...m, ...e.n, 2.4, 1.9, 1.5, { ...o, bars: [2, 1] }); f.window(...m, ...e.n, 8.6, 2.2, 9, { ...o, bars: [3, 8] }); }
-  }
-  // Workshops along the quay road, and the low round-ended garage towards the street.
-  const low = block([[22.5, 0], [64, 0], [64, 32.2], [63.3, 40.1], [44, 38.9], [30.2, 38.9], [22.5, 38.8]], -drop, 14, GREY);
-  for (const e of low) if (e.len > 12 && Math.abs(e.a[0] - 22.5) + Math.abs(e.b[0] - 22.5) > 1) { posts(f, e, 0.4, 14, 4.6, 0.2, 0.09, STEEL); f.row(e, Math.round(e.len / 4.6), 9.8, 3.2, 1.5, { ...o, bars: [3, 0] }); }
-  for (const i of [1, 3, 5]) { const x = 22.5 + (41.5 / 9) * (i + 0.5); f.quad(STEEL, [x - 1.9, 0, -0.04], [x + 1.9, 0, -0.04], [x + 1.9, 4.4, -0.04], [x - 1.9, 4.4, -0.04], [0, 0, -1]); for (let y = 0.55; y < 4.3; y += 0.55) F2(f, x - 1.9, x + 1.9, y, -0.055, DARK); }
-  const garage = block([[-19, 53.8], [31.3, 52.9], [32.4, 53], [32.3, 58.2], [31.4, 63.8], [30.2, 65.3], [29, 66], [5.3, 71.9], [-7.7, 74.7], [-10.8, 74.2], [-14.2, 72.9], [-16.7, 71.1], [-19.1, 68], [-20.6, 63.9], [-20.8, 60.8]], -drop, 6.4, GREY, TRIM);
-  for (const e of garage) if (e.n[1] > 0 && e.len > 10) f.row(e, Math.round(e.len / 4.4), 2.2, 3.2, 2.6, { ...o, bars: [2, 1] });
-
-  // The round foot of the large chimney, ribbed, and the chimneys.
-  const X = 45.45, Z = 51, R = 8.05; p.cyl(R, R, 19 + drop, 36, BLUE, X, (19 - drop) / 2, Z);
-  for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2; f.block(X + Math.cos(a) * (R - 0.03), Z + Math.sin(a) * (R - 0.03), Math.cos(a), Math.sin(a), 0.28, 0, 19, 0.16, RIB); }
-  p.lathe([[R, 18.6], [R + 0.35, 18.7], [R + 0.35, 19.4], [R - 0.5, 19.4], [R - 0.7, 19], [0, 19]], 36, PALE, X, 0, Z);
-  stack(p, f, X, Z, 18.9, 110, 3.7, 2.75, BLUE, STEEL, 6); stack(p, f, 8.9, 15, 41.9, 80, 1.9, 1.35, PALE, STEEL, 0);
-}
-/** Thin joint across a door on the quay side. */
-const F2 = (f, x0, x1, y, z, hex) => f.quad(hex, [x0, y, z], [x1, y, z], [x1, y + 0.04, z], [x0, y + 0.04, z], [0, 0, -1]);
