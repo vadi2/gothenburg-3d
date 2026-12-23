@@ -133,6 +133,17 @@ export function offPath(ctx, streets, x, z) {
   return null;
 }
 
+/** Is a bike at x, z clear of footpaths, walls and streets? */
+export function hoopFits(ctx, streets, x, z, rot) {
+  for (const v of [-0.9, 0, 0.9]) {
+    const px = x + Math.sin(rot) * v, pz = z + Math.cos(rot) * v;
+    if (ctx.blockedAt(px, pz) || streets.covering(px, pz, M_ALL)) return false;
+    const r = ctx.nearestRoad(px, pz, 3, onFoot);
+    if (r && r.dist < r.seg.width / 2) return false;
+  }
+  return true;
+}
+
 /**
  * Bike racks (rows of 3 m) that stand across a footpath or cycleway move beside it, front towards the path.
  * A rack for which there is no room there is left out: the path matters more.
