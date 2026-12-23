@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { defineConfig } from 'vite';
 
 // GitHub Pages serves the game from /<repo>/, so the deploy job sets BASE_PATH.
@@ -39,13 +40,20 @@ export default defineConfig({
       writeFileSync(file, html.replace('<!-- version -->', versionLine()));
     },
   }, {
-    // Finding the streets that run through buildings is slow, so the build does it from the data it ships.
-    name: 'passages',
+    // Finding the streets that run through buildings and the course of every bridge is slow, so the build does it from the data it ships.
+    name: 'passages-and-bridges',
     apply: 'build',
     async closeBundle() {
-      const { packPassages } = await import(pathToFileURL(resolve(root, 'src/core/passage-search.js')).href); // `vite preview` may run without src/
+      const load = (file) => import(pathToFileURL(resolve(root, 'src', file)).href); // `vite preview` may run without src/
       const read = (name) => JSON.parse(readFileSync(resolve(outDir, `data/${name}.json`), 'utf8'));
-      writeFileSync(resolve(outDir, 'data/passages.bin'), packPassages(read('buildings').buildings, read('roads').segments));
+      const write = (name, bytes) => writeFileSync(resolve(outDir, `data/${name}.bin`), gzipSync(bytes, { level: 9 }));
+      const { segments } = read('roads');
+      const { buildings } = read('buildings'), { water } = read('water');
+      write('passages', (await load('core/passage-search.js')).packPassages(buildings, segments));
+      (await load('landmarks/afloat.js')).clearShips({ buildings, water, segments }); // as landmarks-river.js does before
+      const { heightAt } = (await load('core/terrain-mesh.js')).terrainField(read('terrain'), Uint8Array.from(readFileSync(resolve(outDir, 'data/terrain.bin'))).buffer);
+      const shore = (await load('bridges/shore.js')).buildShore(water, read('meta').extent_m, heightAt);
+      write('bridges', new Uint8Array((await load('bridges/plan.js')).packPlan({ segments, shore, ground: heightAt }).buffer));
     },
   }],
 });
