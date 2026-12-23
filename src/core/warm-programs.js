@@ -15,10 +15,12 @@ export function likeMesh(material, colour = 3) {
 
 const list = (m) => (Array.isArray(m) ? m : [m]);
 
-export function warmPrograms(ctx, shadow) {
+export function warmPrograms(ctx) {
   const { renderer, scene, camera } = ctx;
-  const queue = [], known = new Set();
+  const queue = [], known = new Map(); // what a program is for -> the program, once it is being built
+  const held = []; // { object, keys }: hidden until the programs of these keys are ready
   const depths = new Map(); // three.js keeps its own depth materials to itself; programs are shared between equal ones
+  let target = null; // stands in for the shadow map, which comes with the first frame
 
   /** What WebGLShadowMap copies from the visible material before it draws a shadow. */
   const shadowLook = (m) => ({ side: m.shadowSide ?? SHADOW_SIDE[m.side], alphaTest: m.alphaToCoverage ? 0.5 : m.alphaTest, map: m.map, alphaMap: m.alphaMap });
@@ -29,19 +31,21 @@ export function warmPrograms(ctx, shadow) {
   }
   /** What a program depends on besides the material. */
   const shape = (o) => [!!o.isInstancedMesh, !!o.instanceColor, !!o.isSkinnedMesh, o.geometry.attributes.color?.itemSize, !!o.geometry.attributes.normal].join();
-  function add(o, material, look = null) {
+  function want(o, material, look = null) {
     const key = `${material.uuid},${look ? [look.side, !!look.map] : ''},${shape(o)}`;
-    if (known.has(key)) return;
-    known.add(key);
-    queue.push(() => compile(o, material, look));
+    if (!known.has(key)) {
+      known.set(key, null);
+      queue.push(() => known.set(key, compile(o, material, look)));
+    }
+    return key;
   }
 
   /** `look`: for a shadow. */
   function compile(o, material, look) {
     const { fog, environment } = scene, was = renderer.getRenderTarget();
-    if (look) { // as WebGLShadowMap draws: into the map, and without the scene's air
+    if (look) { // as WebGLShadowMap draws: into a texture, and without the scene's air
       scene.fog = scene.environment = null;
-      renderer.setRenderTarget(shadow.map);
+      renderer.setRenderTarget(target ??= new THREE.WebGLRenderTarget(1, 1));
       Object.assign(material, look);
     }
     const like = Object.create(o, { material: { value: material } });
@@ -51,29 +55,42 @@ export function warmPrograms(ctx, shadow) {
       Object.assign(scene, { fog, environment });
       renderer.setRenderTarget(was);
     }
+    return renderer.properties.get(material).currentProgram;
   }
+  const ready = (key) => known.get(key)?.isReady();
 
   return {
     /**
      * `what` is a mesh that will be drawn some time (it need not be in the scene), or a function that compiles one
-     * program by itself. `compiled`: only the shadow of the mesh is new.
+     * program by itself. `compiled`: only the shadow of the mesh is new. Returns the keys of its programs.
      */
     add(what, compiled = false) {
       if (typeof what === 'function') queue.push(what);
-      if (!what.geometry || !what.material) return;
+      const keys = [];
+      if (!what.geometry || !what.material) return keys;
       for (const m of list(what.material)) {
-        if (!compiled) add(what, m);
-        if (!what.castShadow || !shadow) continue;
+        if (!compiled) keys.push(want(what, m));
+        if (!what.castShadow || !ctx.sun?.castShadow) continue;
         const look = shadowLook(m);
-        add(what, what.customDepthMaterial ?? depthMaterial(look), look);
+        keys.push(want(what, what.customDepthMaterial ?? depthMaterial(look), look));
       }
+      return keys;
+    },
+    /** While loading: hand everything to the driver at once, so that it links while the next feature is built. */
+    flush() {
+      while (queue.length) queue.shift()();
     },
     /** Once per frame. */
     step() {
-      for (const what of ctx._prepare.splice(0)) this.add(what);
-      if (shadow && !shadow.map) return; // it comes with the first frame
+      for (const [what, hold] of ctx._prepare.splice(0)) {
+        const keys = [];
+        if (what.traverse) what.traverse((o) => keys.push(...this.add(o)));
+        else this.add(what);
+        if (hold && what.visible && !keys.every(ready)) { what.visible = false; held.push({ object: what, keys }); }
+      }
       const { programs } = renderer.info, before = programs.length, end = performance.now() + 2;
       while (queue.length && programs.length === before && performance.now() < end) queue.shift()(); // most turn out to exist
+      for (let i = held.length; i-- > 0;) if (held[i].keys.every(ready)) { held[i].object.visible = true; held.splice(i, 1); }
     },
   };
 }

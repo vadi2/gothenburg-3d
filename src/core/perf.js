@@ -16,7 +16,6 @@
 import * as THREE from 'three';
 import { installSunShadow, swapSun } from './sun-shadow.js';
 import { SHADOW_LAYER, apparentSize, canCompact, compactInstances } from './perf-instances.js';
-import { warmPrograms } from './warm-programs.js';
 import { skipHidden } from './skip-hidden.js';
 import { splitTiles } from './tile-split.js';
 
@@ -34,7 +33,7 @@ export function prepareScene(ctx) {
   if (!off()) swapSun(ctx);
 }
 
-export function optimiseScene(ctx) {
+export function optimiseScene(ctx, warm) {
   const stats = { tiledMeshes: 0, tiles: 0, untiled: 0, compacted: 0 };
   ctx.stats.perf = stats;
   if (off()) return;
@@ -42,7 +41,6 @@ export function optimiseScene(ctx) {
   const minPixels = MIN_PIXELS[ctx.quality];
   scene.updateMatrixWorld(true);
   const shadow = installSunShadow(ctx);
-  const warm = warmPrograms(ctx, shadow);
 
   const tiled = [];  // {mesh, tiles, mask, same()}
   const culled = []; // {object, sphere, maxDist, mask}

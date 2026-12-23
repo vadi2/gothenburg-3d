@@ -281,7 +281,7 @@ export default {
         for (const c of m.cars ?? []) { const d = (c.x - cam.x) ** 2 + (c.z - cam.z) ** 2; if (d < best && c.visible !== false) { best = d; at = c; } }
         const where = place(at.x, at.z, falloff);
         let v = live.get(m);
-        if (!v) live.set(m, (v = { voice: synth.voice(m.type?.name === 'bus' ? 'bus' : kind), dist: where.dist, at: now }));
+        if (!v) live.set(m, (v = { voice: synth.voice(m.type?.name === 'bus' ? 'bus' : m.type?.spec?.electric ? 'electric' : kind), dist: where.dist, at: now }));
         const closing = now > v.at ? Math.max(-40, Math.min(40, (v.dist - where.dist) / (now - v.at))) : 0;
         v.dist = where.dist; v.at = now;
         const edge = clamp01((range - where.dist) / (range * 0.3));
