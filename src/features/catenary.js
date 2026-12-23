@@ -245,7 +245,9 @@ function* build(ctx) {
   // ---------- Fill stretches with no mapped mast
   const { furniture } = ctx;
   while (furniture && furniture.placed === undefined) yield true; // the new masts look for a spot clear of lamps and benches
-  const vacant = (x, z) => furniture?.room?.fits({ x, z }, MAST, furniture.placed) ?? true;
+  const bins = new Grid(10), bin = points.waste_basket || []; // they come later, up to 2 m from where the map has them
+  for (let i = 0; i < bin.length; i += 2) { const o = { x: bin[i] / 10, z: -bin[i + 1] / 10 }; bins.insert(o, o.x, o.z, o.x, o.z); }
+  const vacant = (x, z) => (furniture?.room?.fits({ x, z }, MAST, furniture.placed) ?? true) && !bins.near(x, z, 2.5).some((o) => Math.hypot(o.x - x, o.z - z) < 2.5);
   const drivable = (s) => !FOOT.has(s.cls);
   /** Distance along n to a free spot for a generated mast (off the carriageway, clear of every track), or null. */
   function mastSpot(x, z, nx, nz, max) {

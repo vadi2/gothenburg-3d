@@ -159,6 +159,15 @@ def span(rule):
     return a or 0, 1 if b is None else b
 
 
+def no_stubs(g):
+    """A cut just beside a corner of the road leaves a few centimetres in the old direction, and the end would be drawn square to that."""
+    c = list(g.coords)
+    near = lambda p, q: math.hypot(p[0] - q[0], p[1] - q[1]) < 0.5
+    while len(c) > 2 and near(c[0], c[1]): del c[1]
+    while len(c) > 2 and near(c[-1], c[-2]): del c[-2]
+    return LineString(c)
+
+
 def stretches(r, g0, houses):
     """Cuts a road or railway where its tunnels begin and end, a road also where its bridges do and where cars may no longer drive:
     (geometry, in a tunnel?, flags, level, "no" of street_access.py) of each stretch."""
@@ -183,7 +192,7 @@ def stretches(r, g0, houses):
             level = lr.get("value") or level
         if under and r["subtype"] == "rail":
             level = min(level, -1) if tunnel else max(level, 0)
-        yield substring(g0, a, b, normalized=True) if cut else g0, tunnel, flags, level, next(n for _, end, n in access if mid <= end)
+        yield no_stubs(substring(g0, a, b, normalized=True)) if cut else g0, tunnel, flags, level, next(n for _, end, n in access if mid <= end)
 
 
 def roads(raw, blds):

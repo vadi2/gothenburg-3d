@@ -599,7 +599,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;
       const o = side * w, h = Math.min(a.h, b.h);
-      if (d.land && q.shared && joined(a, b, o, d, deckAt)) continue;
+      if (q.shared && joined(a, b, o, d, deckAt)) continue;
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !hangs(a, b);
       if (d.group?.lift && !solid) edgeBand(d.group, structure, a, b, o, side);
