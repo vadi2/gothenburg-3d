@@ -37,6 +37,8 @@ SETS = {
     'bark':        ('bark_brown_02', 0),
     'felt':        ('tarred_gravel', 0),
     'fabric':      ('denim_fabric', 0),
+    'wool':        ('poly_wool_herringbone', 0),
+    'knit':        ('knitted_fleece', 0),
     'marble':      ('marble_01', 0),
 }
 SKIES = {'sunset': 'qwantani_sunset_puresky', 'clouds': 'wasteland_clouds_puresky', 'red': 'belfast_sunset_puresky', 'bluehour': 'kloppenheim_06_puresky', 'night': 'kloppenheim_02_puresky', 'evening': 'evening_road_01_puresky'}

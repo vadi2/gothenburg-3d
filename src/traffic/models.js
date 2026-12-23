@@ -1,4 +1,5 @@
-// The shapes of the cars, vans and buses in features/traffic.js. No real makes: the proportions are typical, the rest is invented.
+// The shape of the bus in features/traffic.js, and what all vehicles share: triangles, wheels, seats and people. The cars are in
+// everyday.js and features/cars. No real make: the proportions are typical, the rest is invented.
 //
 // A body is a hull: a rounded outline seen from above (half of it, front centre → side → rear centre, then mirrored),
 // a wall going up from the sill or wheel arch, a rounded shoulder and a lid. The cabin is a second hull on top, leaning
@@ -22,18 +23,6 @@ const RED = 0xa80f0c, AMBER = 0xff8a10, PLATE = 0xeeeeea, INK = 0x20242a, SEAT =
  * windows lean in. upright: where a pillar stands straight up; those before and behind it follow the slope of the screens. panes: side windows as [front, rear] z. axles, tyre: wheel positions and radius.
  */
 export const SPECS = {
-  hatch: {
-    L: 4.1, W: 1.78, H: 1.47, sill: 0.2, nose: 0.76, cowl: 0.96, tail: 1.0, square: 5, cabin: [0.98, -2.0], roof: [0.18, -1.62], lean: 0.17, upright: -0.37,
-    panes: [[0.62, -0.32], [-0.42, -1.2]], doors: [0.72, -0.37, -1.28], rearPane: true, axles: [1.3, -1.24], tyre: 0.32, seat: -0.28, eyes: 1.2,
-  },
-  estate: {
-    L: 4.8, W: 1.86, H: 1.5, sill: 0.2, nose: 0.76, cowl: 0.95, tail: 1.02, square: 5.5, cabin: [1.06, -2.33], roof: [0.2, -2.02], lean: 0.18, upright: -0.37,
-    panes: [[0.68, -0.32], [-0.42, -1.26], [-1.36, -2.0]], doors: [0.78, -0.37, -1.31], rearPane: true, rails: true, axles: [1.5, -1.38], tyre: 0.33, seat: -0.24, eyes: 1.22,
-  },
-  van: {
-    L: 5.4, W: 2.0, H: 2.18, sill: 0.24, nose: 1.0, cowl: 1.2, tail: 1.2, square: 8, cabin: [1.95, -2.67], roof: [1.02, -2.6], lean: 0.12, upright: 0.45,
-    panes: [[1.62, 0.5]], doors: [1.72, 0.42, -0.95], rearPane: false, axles: [1.75, -1.55], tyre: 0.35, seat: 0.75, eyes: 1.68, bulkhead: 0.3,
-  },
   bus: {
     L: 12, W: 2.55, H: 3.05, sill: 0.3, nose: 1.05, cowl: 1.08, tail: 1.12, square: 14, cabin: [5.96, -5.96], roof: [5.72, -5.9], lean: 0.07, upright: 0,
     panes: [[5.35, 4.62], [4.52, 3.06], [2.96, 1.5], [1.4, -0.06], [-0.16, -1.62], [-1.72, -3.18], [-3.28, -5.3]], doors: [], rearPane: true,
@@ -294,7 +283,7 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
 
 /** Turned profile: tyre, rim and, up close, spokes with the brake disc behind them. */
 export function wheel(m, s, outer, z, r, near, plain, steered) {
-  const part = steered ? P.STEERED_WHEEL : P.WHEEL, n = near ? 24 : plain ? 6 : 9, rim = r * 0.68, w = r > 0.4 ? 0.28 : 0.21;
+  const part = steered ? P.STEERED_WHEEL : P.WHEEL, n = near ? 24 : plain ? 6 : 15, rim = r * 0.68, w = r > 0.4 ? 0.28 : 0.21;
   m.centre = [s * (outer - w / 2), r, z];
   const turn = (profile, look) => m.grid(n, profile.length - 1, (i, j) => {
     const k = (i / n) * 2 * Math.PI * -s, [q, x] = profile[j];
@@ -305,7 +294,7 @@ export function wheel(m, s, outer, z, r, near, plain, steered) {
     turn([[r, 0], [rim, 0], [0.001, 0]], (i, j) => [j ? ALLOY : RUBBER, part]);
   } else if (!near) {
     turn([[r, 0.14], [r, 0.02], [rim, 0]], [RUBBER, part]);
-    turn([[rim, 0], [0.001, 0.02]], (i) => [i % 2 ? ALLOY : DISC, part]);
+    turn([[rim, 0], [0.001, 0.02]], (i) => [i % 3 ? HOUSING : ALLOY, part]);
   } else {
     turn([[r * 0.97, w], [r, w - 0.03], [r, 0.035], [r * 0.975, 0.012], [r * 0.88, 0], [rim * 1.04, 0.008], [rim, 0.018]], [RUBBER, part]);
     turn([[rim, 0.018], [rim * 0.95, 0.014], [rim * 0.9, 0.03], [rim * 0.88, 0.1]], [ALLOY, part]);
