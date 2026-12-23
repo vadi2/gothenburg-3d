@@ -18,7 +18,7 @@ function modern({ grille = 0.42, lampY, lampH = 0.15, lampIn = 0.5, lampBack = 0
     // Black below, all the way round between the wheels.
     const low = sill + 0.07 + clad, dark = clad ? C.BLACK : C.GAP;
     strip(0, o.z(axles[0] + arch + clad), sill, low + 0.02, C.BLACK, { n: 24, k: 3, out: 0.012 });
-    strip(o.z(axles[0] - arch), o.z(axles[1] + arch), sill, low - (clad ? 0 : 0.03), dark, { n: 28, k: 4, out: 0.009 });
+    strip(o.z(axles[0] - arch), o.z(axles[1] + arch), sill, low - (clad ? 0 : 0.03), dark, { n: 28, k: 4, out: near ? 0.009 : 0.02 });
     strip(o.z(axles[1] - arch - clad), 1, sill, low + 0.08, C.BLACK, { n: 24, k: 3, out: 0.012 });
     if (clad) k.arches(C.BLACK, clad * 0.75, 0.012);
     // Air intake in the bumper, with a darker opening at each side.
