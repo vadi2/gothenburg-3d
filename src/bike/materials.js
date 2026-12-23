@@ -98,6 +98,9 @@ export function outdoors(material, soak, relief = null, photo = null) {
         float sleeve = smoothstep(0.19, 0.22, abs(position.x)) * smoothstep(-0.03, 0.05, position.y);
         float calf = (1.0 - smoothstep(-0.7, -0.5, position.y)) * smoothstep(-0.86, -0.8, position.y);
         float flap = sin(position.y * 34.0 + position.x * 21.0 + windTime) + 0.6 * sin(position.x * 47.0 - position.z * 39.0 + windTime * 2.0);
+        #ifdef TIGHT
+          skirt = 0.0;
+        #endif
         transformed += objectNormal * wind * flap * (0.005 * skirt * (1.0 - smoothstep(-0.08, 0.0, position.z)) + 0.0022 * sleeve + 0.002 * calf);
         // Behind the rider the skirt lifts and streams back.
         float behind = skirt * (1.0 - smoothstep(-0.14, -0.04, position.z)) * wind;

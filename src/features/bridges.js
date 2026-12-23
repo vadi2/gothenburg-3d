@@ -13,6 +13,7 @@
 //      ctx.bridges.onGround(s)  the parts of an owned segment that lie on the ground, as lines: roads.js draws those
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
+import { fromPlanes } from '../core/planes.js';
 import { linesOf, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
 import { buildShore } from '../bridges/shore.js';
@@ -23,7 +24,7 @@ const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(
 async function readPlan() {
   const r = await fetch(`${import.meta.env.BASE_URL}data/bridges.bin`);
   if (!r.ok) throw new Error(`data/bridges.bin: ${r.status}`);
-  return new Int32Array(await inflate(await r.arrayBuffer()));
+  return fromPlanes(await inflate(await r.arrayBuffer()));
 }
 
 export default {
@@ -208,8 +209,8 @@ const C = {
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8;
 const MADE_OF = { asphalt: ROAD, cycle: ROAD, gap: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, wood: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, steel: STEEL };
 
-// Photographed walls, coping stones and concrete (core/materials.js); "sort" in the shader is the place in this list.
-const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete'];
+// Photographed walls, coping stones, concrete, and what the streets are paved with (core/materials.js); "sort" in the shader is the place in this list.
+const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts'];
 
 // Share of a pixel (w wide, at x) covered by stripes of width b, one every p. Exact, so nothing flickers far away.
 const STRIPES = `float stripes(float x, float p, float b, float w) {
@@ -260,6 +261,7 @@ function stoneMaterial(ctx) {
       float rough = 0.9, metal = 0.0;
       Photo hewn = PHOTO_NONE;
       vec3 hewnRight = vec3(0.0), hewnUp = vec3(0.0);
+      vec2 laidX = vec2(0.0), laidY = vec2(0.0);
       {
         int kind = int(vColor.a * 10.2 + 0.5);
         diffuseColor.a = 1.0;
@@ -270,7 +272,9 @@ function stoneMaterial(ctx) {
         float u = kind == ${COLUMN} ? 0.0 : dot(vAt.xz, along), v = level ? dot(vAt.xz, vec2(-along.y, along.x)) : vAt.y;
         float wu = fwidth(u), wv = fwidth(v);
         vec2 spot = level ? vAt.xz : vec2(kind == ${COLUMN} ? vAt.x + vAt.z : u, v);
-        vec3 detail = texture2D(pattern, spot * 0.4167).rgb;
+        bool deck = kind == ${ROAD} || kind == ${PATH};
+        vec3 detail = vec3(0.5, 0.0, 0.65); // the mean of the drawn grain, which makes way for the photo on a deck
+        if (!deck || photoOn < 1.0) detail = mix(texture2D(pattern, spot * 0.4167).rgb, detail, deck ? photoOn : 0.0);
         // The photographed stone: metres on this face, and how they change per pixel.
         vec3 ax = dFdx(vAt), ay = dFdy(vAt);
         vec2 right = kind == ${COLUMN} ? vec2(1.0) : along, up = vec2(-along.y, along.x);
@@ -325,6 +329,17 @@ function stoneMaterial(ctx) {
           diffuseColor.rgb *= (0.74 + 0.5 * tone) * mix((0.88 + 0.24 * detail.r) * (1.0 - 0.5 * joint), 1.0, photoOn);
           diffuseColor.rgb *= mix(vec3(1.0), vec3(0.58, 0.55, 0.5), max(run * 0.75, seep * 0.7));
         }
+        if (deck) {
+          // Laid out as in the streets, so that the surface runs on over the bridge; setts follow the way.
+          bool setts = kind == ${PATH} && vColor.r > 0.44;
+          vec2 laid = setts && vWay.z != 0.0 ? vWay.yx : spot;
+          laidX = dFdx(laid); laidY = dFdy(laid);
+          if (photoOn > 0.0) {
+            if (kind == ${ROAD}) hewn = photoPick(3, laid, laidX, laidY);
+            else hewn = photoFixed(setts ? 5 : 4, laid, laidX, laidY); // narrow: the repeat hardly shows, and it costs half
+            diffuseColor.rgb *= mix(vec3(1.0), hewn.tint, photoOn);
+          }
+        }
         if (sort >= 0 && photoOn > 0.0 && max(wu, wv) < 0.5) {
           hewn = photoPick(sort, face, fx, fy);
           if (hewnRight == vec3(0.0)) { hewnRight.xz = right; if (level) hewnUp.xz = up; else hewnUp.y = 1.0; }
@@ -340,7 +355,8 @@ function stoneMaterial(ctx) {
       }`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        if (hewnRight != vec3(0.0)) normal = photoBend(normal, mat3(viewMatrix) * hewnRight, mat3(viewMatrix) * hewnUp, hewn.tilt * photoOn);`)
+        if (hewnRight != vec3(0.0)) normal = photoBend(normal, mat3(viewMatrix) * hewnRight, mat3(viewMatrix) * hewnUp, hewn.tilt * photoOn);
+        else if (dot(hewn.tilt, hewn.tilt) > 1e-4) normal = photoBend(normal, -vViewPosition, laidX, laidY, hewn.tilt * photoOn);`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, hewn.occlusion, photoOn);');
     sh.fragmentShader = real ? sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(rough, 0.1, 1.0);')
