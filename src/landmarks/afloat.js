@@ -1,0 +1,31 @@
+// The map has ships as buildings, on islands cut out of the river, with footways on board. This clears all that away.
+// The build does the same before it works out the bridges (vite.config.js), so no three.js or ctx here.
+import { pointInRing, ringBounds } from '../core/geo.js';
+import { isShip } from './ships.js';
+
+/** Moored ships that landmarks-river.js models by itself: middle in metres, east and north. */
+export const VIKING = { e: -86.5, n: 616 }, EIRA = { e: -612.2, n: -202.6 };
+
+/** Takes ships and houseboats, the islands they lie on and the ways on board out of the layers. Returns the vessels, last one first. */
+export function clearShips({ buildings, water, segments }) {
+  const ships = [], at = [VIKING, EIRA].map(({ e, n }) => [e * 10, n * 10]);
+  for (let i = buildings.length - 1; i >= 0; i--) {
+    const b = buildings[i], p = b.r[0];
+    if (!isShip(b)) continue;
+    buildings.splice(i, 1);
+    ships.push(b);
+    let x = 0, y = 0;
+    for (let k = 0; k < p.length; k += 2) { x += p[k]; y += p[k + 1]; }
+    at.push([(2 * x) / p.length, (2 * y) / p.length]);
+  }
+  for (const w of water) if (w.r?.length > 1) w.r = w.r.filter((r, k) => !k || !at.some(([x, y]) => pointInRing(x, y, r)));
+  // Footways and the destroyer's mine rails would become bridges through the hulls.
+  const decks = ships.map((s) => ({ r: s.r[0], b: ringBounds(s.r[0]) }));
+  const aboard = ({ p }) => decks.some(({ r, b }) => {
+    if (p[0] < b.minx - 5 || p[0] > b.maxx + 5 || p[1] < b.minz - 5 || p[1] > b.maxz + 5) return false;
+    for (let i = 2; i < p.length; i += 2) if (!pointInRing((p[i - 2] + p[i]) / 2, (p[i - 1] + p[i + 1]) / 2, r)) return false;
+    return true;
+  });
+  for (let i = segments.length - 1; i >= 0; i--) if (aboard(segments[i])) segments.splice(i, 1);
+  return ships;
+}

@@ -8,9 +8,10 @@
 //
 // Models are written in local metres: (u, v) on the ground plus height y. A frame places them:
 // `at(east, north, angle)` puts u along `angle` (radians, counter-clockwise from east), v to its left.
-import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
+import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { allmannaBastun, domeOfVisions, posthuset } from '../landmarks/dome-bath-post.js';
-import { buildShip, isShip } from '../landmarks/ships.js';
+import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
+import { buildShip } from '../landmarks/ships.js';
 import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
 import { amerikaskjulet, rodaSten, sjomagasinet, sjomanstornet } from '../landmarks/klippan.js';
 
@@ -36,11 +37,11 @@ export default {
     const models = [
       { name: 'Göteborgsoperan', e: -210, n: 385, build: opera },
       { name: 'Göteborgs-Utkiken', e: 36, n: 675, build: utkiken },
-      { name: 'Barken Viking', e: -86.5, n: 616, build: viking, afloat: true },
+      { name: 'Barken Viking', ...VIKING, build: viking },
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: crane },
       { name: 'Stenpiren', e: -560, n: -112, build: terminal },
-      { name: 'Eira', e: -612.2, n: -202.6, build: eira, afloat: true },
+      { name: 'Eira', ...EIRA, build: eira },
       { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#7d3a2c') },
       { name: 'Hamnskjul 207', e: -41.5, n: 537.3, build: (s, ring) => shed(s, ring, 8.1, '#5f6a5e') },
       { name: 'Karlatornet', e: -1635, n: 294, build: karlatornet },
@@ -88,9 +89,6 @@ export default {
       const b = take(m.e, m.n);
       const extra = (m.extra || []).map((p) => take(...p)).filter(Boolean).map((q) => ({ ring: ccw(toPoints(q.r[0])), h: q.h / 10 }));
       const ring = b ? ccw(toPoints(b.r[0])) : null;
-      // A moored ship is cut out of the river as a hole, which would show as dry ground around the hull.
-      if (m.afloat) for (const w of water) if (w.r) w.r = w.r.filter((r, k) => !k || !pointInRing(m.e * 10, m.n * 10, r));
-
       // Stand on the lowest ground under the footprint, like ordinary buildings do.
       let base = Infinity;
       for (const [e, n] of ring || [[m.e, m.n]]) base = Math.min(base, ctx.heightAt(e, -n));
@@ -116,27 +114,15 @@ export default {
     place('Riverfront shelter glass', screens, 0, clearMat);
 
     // Ships and houseboats that the data has as buildings: one mesh per 600 m, so far-off ones are culled.
-    const fleet = new Map(), decks = [];
-    for (let i = buildings.length - 1; i >= 0; i--) {
-      const b = buildings[i], ring = isShip(b) && ccw(toPoints(b.r[0]));
-      if (!ring) continue;
-      buildings.splice(i, 1);
+    const fleet = new Map();
+    for (const b of clearShips({ buildings, water, segments })) {
+      const ring = ccw(toPoints(b.r[0]));
       solid(ring, b);
-      decks.push({ r: b.r[0], b: ringBounds(b.r[0]) });
-      const mid = [0, 1].map((k) => (ring.reduce((sum, p) => sum + p[k], 0) / ring.length) * 10);
-      for (const w of water) if (w.r) w.r = w.r.filter((r, k) => !k || !pointInRing(...mid, r)); // no dry ground around it
       const key = ring[0].map((c) => Math.round(c / 600)).join();
       if (!fleet.has(key)) fleet.set(key, sculptor(THREE));
       buildShip(fleet.get(key), b, ring, { cabin: GLASS });
     }
     for (const [key, f] of fleet) place(`Ships ${key}`, f, 0);
-    // Footways and the destroyer's mine rails are mapped on board; they would become bridges through the hulls.
-    const aboard = ({ p }) => decks.some(({ r, b }) => {
-      if (p[0] < b.minx - 5 || p[0] > b.maxx + 5 || p[1] < b.minz - 5 || p[1] > b.maxz + 5) return false;
-      for (let i = 2; i < p.length; i += 2) if (!pointInRing((p[i - 2] + p[i]) / 2, (p[i - 1] + p[i + 1]) / 2, r)) return false;
-      return true;
-    });
-    for (let i = segments.length - 1; i >= 0; i--) if (aboard(segments[i])) segments.splice(i, 1);
     ctx.scene.add(group);
   },
 };
