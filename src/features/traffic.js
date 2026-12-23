@@ -29,6 +29,8 @@ const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-de
 const BUILD_BUDGET_MS = 6;               // per frame, while the lane network is being built
 const NEAR = { standard: 42, cinematic: 110 }, MAX_NEAR = 48; // metres within which vehicles get their detailed model, and how many of a type
 const EYES = 420, ALERT = 100;           // metres from the focus within which drivers look out for vehicles from other lanes; further than ALERT every third frame
+const ZEBRA_STOP = 2.6;                  // metres from the middle of a zebra crossing to where drivers stop for it
+const PEOPLE = 190, PATIENCE = 3;         // metres from the focus within which there are people (people.js); seconds a driver waits for someone who doesn't cross
 const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to where the plainest shape is enough
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
@@ -105,7 +107,7 @@ export default {
         held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
         roll: random() * 6, blink: 0, steer: 0, looks: random(), grow: anywhere ? 1 : 0,
         bikeWait: 0, squeeze: 0, dodge: 0,               // dodge: metres to the right of the normal path
-        push: 0, waits: null, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
+        push: 0, zebra: null, courtesy: 0, onFoot: Infinity, creep: 0, waits: null, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
       };
       insertVehicle(lane, v);
       vehicles.push(v);
@@ -238,6 +240,19 @@ export default {
         }
         if (v.wait > 0 && v.speed < 1.2) v.wait -= dt;
         if (!mayEnter(v, line) && line > -v.type.length / 2 - 2) { a = Math.min(a, follow(v, line + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, line)); }
+      }
+
+      // People: give way at zebra crossings, and never drive into anyone.
+      if (crowd.length && v.amongPeople) {
+        a = Math.min(a, giveWay(v, desired, room, dt));
+        if (frame % 3 === v.turn || v.onFoot < 6) v.onFoot = someoneAhead(v);
+        if (v.creep > 0) {                         // people step aside for a car that moves
+          v.creep -= dt;
+          a = Math.min(a, v.onFoot < 0.4 ? -8 : (0.7 - v.speed) * 4);
+        } else if (v.onFoot < Infinity) {
+          a = Math.min(a, v.onFoot < 0.5 ? -8 : follow(v, v.onFoot + 0.8, 0, desired));
+          if (v.stuck > 5) v.creep = 3;
+        }
       }
 
       // Buses serve the stops along the way.
@@ -394,6 +409,7 @@ export default {
       for (const c of cells.values()) c.length = 0;
       for (const v of vehicles) {
         v.seen = !v.gone && v.heading !== null && Math.hypot(v.x - focus.x, v.z - focus.z) < EYES;
+        v.amongPeople = v.seen && Math.hypot(v.x - focus.x, v.z - focus.z) < PEOPLE;
         v.alert = v.seen && Math.hypot(v.x - focus.x, v.z - focus.z) < ALERT;
         if (!v.seen) continue;
         const k = cellOf(v.x, v.z), c = cells.get(k);
@@ -454,6 +470,92 @@ export default {
         }
       }
       return a;
+    }
+
+    // ---------- people on foot
+    // Drivers see the people that are drawn: people.js keeps where they stand in its instanced meshes.
+    const FOOT = 6, footCells = new Map(), crowd = [];
+    let crowds = null;
+    function watchPeople() {
+      if (frame % 3) return;
+      crowds ||= ctx.scene.getObjectByName('people-near') && ['people-close', 'people-near', 'people-far'].map((n) => ctx.scene.getObjectByName(n)).filter(Boolean);
+      for (const c of footCells.values()) c.length = 0;
+      let n = 0;
+      for (const mesh of crowds || []) {
+        const m = mesh.instanceMatrix.array, size = mesh.instanceMatrix.count;
+        if (!mesh.visible || !m) continue;
+        for (let i = 0, o = 0; i < Math.min(mesh.count, size); i++, o += 16) {
+          const p = crowd[n] || (crowd[n] = { x: 0, y: 0, z: 0, hx: 0, hz: 0 }), l = Math.hypot(m[o + 8], m[o + 10]) || 1;
+          n++;
+          p.x = m[o + 12]; p.y = m[o + 13]; p.z = m[o + 14]; p.hx = m[o + 8] / l; p.hz = m[o + 10] / l;
+          const k = Math.floor(p.x / FOOT) * 65537 + Math.floor(p.z / FOOT), c = footCells.get(k);
+          if (c) c.push(p); else footCells.set(k, [p]);
+        }
+      }
+      crowd.length = n;
+    }
+    function* onFootNear(x, z, r) {
+      for (let i = Math.floor((x - r) / FOOT); i <= Math.floor((x + r) / FOOT); i++)
+        for (let j = Math.floor((z - r) / FOOT); j <= Math.floor((z + r) / FOOT); j++) { const c = footCells.get(i * 65537 + j); if (c) yield* c; }
+    }
+
+    /** Who is at the zebra crossing at `at` on this lane? 2 = someone in our way or about to be, 1 = someone waiting at the kerb. */
+    const middle = {};
+    function atZebra(lane, at, y) {
+      const { offset } = lane, half = lane.half, mine = 1.5 + lane.laneGap;
+      pointOnLane(lane, at, 0, middle);
+      const { dx, dz } = middle, cx = middle.x + dz * offset, cz = middle.z - dx * offset; // the middle of the street
+      let found = 0;
+      for (const p of onFootNear(cx, cz, half + 2.5)) {
+        const rx = p.x - cx, rz = p.z - cz, along = rx * dx + rz * dz, right = rz * dx - rx * dz;
+        if (Math.abs(along) > 2.4 || Math.abs(right) > half + 2.2 || Math.abs(p.y - y) > 2.5) continue;
+        if (Math.abs(right) > half) { found = Math.max(found, 1); continue; }
+        const to = offset - right, walks = p.hz * dx - p.hx * dz;      // towards our lane?
+        if (Math.abs(to) < mine || to * walks > 0) return 2;
+      }
+      return found;
+    }
+
+    /** Acceleration for the next zebra crossings on the way. */
+    function giveWay(v, desired, room, dt) {
+      const reach = (v.speed * v.speed) / (2 * 2.2) + 8;
+      let base = -v.s - v.type.length / 2;
+      for (let i = -1; i < Math.min(2, v.route.length) && base < reach; i++) {
+        const l = i < 0 ? v.lane : v.route[i];
+        for (const at of l.zebras) {
+          const d = base + at - ZEBRA_STOP;        // from our front bumper to where we would stop
+          if (d < -1 || d > reach) continue;
+          if (v.zebra !== l || v.zebraAt !== at) { v.zebra = l; v.zebraAt = at; v.courtesy = 0; }
+          // Queue behind it, not on it.
+          if (room < d + 2 * ZEBRA_STOP + v.type.length && d > 0) return follow(v, d + MIN_GAP, 0, desired);
+          if ((v.speed * v.speed) / (2 * Math.max(d, 0.1)) > 5) continue;                  // too late to stop
+          const who = atZebra(l, at, v.y);
+          if (!who || (who === 1 && (v.courtesy > PATIENCE || (l.to.crossing?.signal && l.length - at < 30)))) continue;
+          if (v.speed < 0.5) v.courtesy += dt * (who === 1 ? 1 : 0.3);
+          if (v.courtesy > PATIENCE) continue;
+          v.stuck = Math.min(v.stuck, 2);
+          return follow(v, d + MIN_GAP, 0, desired);
+        }
+        base += l.length;
+      }
+      return Infinity;
+    }
+
+    /** Free metres until our path meets someone on foot. Infinity = clear. */
+    function someoneAhead(v) {
+      const front = v.type.length / 2, wide = v.type.width / 2 + 0.3, range = Math.min(22, (v.speed * v.speed) / (2 * 3) + 3);
+      let px = v.x, pz = v.z, sx = Math.sin(v.heading), sz = Math.cos(v.heading);
+      for (let d = 0; d <= range; d += 1.5) {
+        pointAhead(v, front + d, ahead);
+        if (d) { const l = Math.hypot(ahead.x - px, ahead.z - pz) || 1; sx = (ahead.x - px) / l; sz = (ahead.z - pz) / l; }
+        px = ahead.x; pz = ahead.z;
+        const x = px - sz * v.dodge, z = pz + sx * v.dodge;
+        for (const p of onFootNear(x, z, wide)) {
+          const rx = p.x - x, rz = p.z - z, f = rx * sx + rz * sz;
+          if (f > -0.2 && f < 1.5 && Math.abs(rx * sz - rz * sx) < wide && Math.abs(p.y - v.y) < 2.5) return Math.max(0, d + f - 0.3);
+        }
+      }
+      return Infinity;
     }
 
     // ---------- pose
@@ -530,6 +632,7 @@ export default {
 
       watchTrams();
       sortIntoCells();
+      watchPeople();
       for (const v of vehicles) if (!v.gone) drive(v, dt);
 
       close = [];
@@ -646,6 +749,19 @@ function* buildNetwork(segments, points) {
     if (best) best.l.stops.push(Math.min(Math.max(best.s, 8), best.l.length - 14));
   }
   for (const l of lanes) l.stops.sort((p, q) => p - q);
+
+  yield;
+  // Zebra crossings on each lane: metres from its start.
+  const zebras = points.crossing || [];
+  for (let i = 0; i < zebras.length; i += 2) {
+    if (i % 100 === 0) yield;
+    const x = zebras[i] / 10, z = -zebras[i + 1] / 10;
+    for (const l of new Set(laneGrid.near(x, z, 3))) {
+      const h = projectOnLane(l, x, z);
+      if (h.dist < 2 && !l.zebras.some((o) => Math.abs(o - h.s) < 4)) l.zebras.push(h.s);
+    }
+  }
+  for (const l of lanes) l.zebras.sort((p, q) => p - q);
   return { nodes, lanes, laneGrid };
 }
 
@@ -659,11 +775,11 @@ function makeLane(g, xz, from, to) {
   return {
     xz, cum, from, to, cls, length, bridge: g.bridge, name: g.name, wide,
     offset: g.oneway ? 0 : Math.max(1.4, width / 4),
-    laneGap: wide ? width / 4 : 0,
+    laneGap: wide ? width / 4 : 0, half: width / 2,
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
     stopBack: null,                          // see stopLine
     startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),
-    weight: length * cls.density, reverse: null, deadEnd: false, internal: false, stops: [], vehicles: [],
+    weight: length * cls.density, reverse: null, deadEnd: false, internal: false, stops: [], zebras: [], vehicles: [],
   };
 }
 
@@ -793,8 +909,14 @@ function stopLine(lane, laneGrid) {
     }
     return true;
   };
-  for (let d = usual; d <= Math.min(25, lane.length * 0.6); d += 1.5) if (free(d)) return d;
-  return usual;
+  let at = usual;
+  for (let d = usual; d <= Math.min(25, lane.length * 0.6); d += 1.5) if (free(d)) { at = d; break; }
+  // Behind the zebra crossing, not on it.
+  for (let i = lane.zebras.length - 1; i >= 0; i--) {
+    const d = lane.length - lane.zebras[i];
+    if (at > d - 6 && at < d + ZEBRA_STOP && d + ZEBRA_STOP < lane.length - 3) at = d + ZEBRA_STOP;
+  }
+  return at;
 }
 
 /** Finds where car lanes cross tram tracks. Lanes are looked up once, the first time someone drives there. */
