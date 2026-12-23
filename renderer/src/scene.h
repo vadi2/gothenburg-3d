@@ -49,7 +49,7 @@ struct Scene {
   std::vector<Light> lights;
   std::vector<Shot> shots;
   std::vector<Actor> actors; std::vector<Moment> morph; std::vector<Spark> sparks;
-  std::vector<uint8_t> atlas[2];             // PNG files: shop signs, and the rooms behind shop windows
+  std::vector<uint8_t> atlas[3];             // PNG and JPEG files: shop signs, the rooms behind shop windows, and photographs of such rooms
   std::vector<std::string> layers;           // texture sets, by name, in layer order
   bool save(const std::string& path) const;
   bool load(const std::string& path);

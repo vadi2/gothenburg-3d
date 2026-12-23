@@ -3,19 +3,17 @@ import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { LAMELLA, MODERN } from './styles.js';
 import { POSTWAR, settlePostwar } from './postwar.js';
-import { NEW_HOUSES, NEW_TOWN } from './districts/new-town.js';
+import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
 
 /**
  * Looks a building can be given as `b.look`. `walls`: colours to pick from; `brick`: laid in brick; `seed`: the details the
  * shader makes up; `roof`: its shape where the map has none; `cap`: colour of the roof edge, on small houses too; `board`: its height in metres; `gable`: end walls without
  * windows, in this colour; `h`: height in decimetres and how much it varies; `stack`: one brick chimney on the flat roof;
- * `plain`: no balconies; `hall`: Kopparbunken, see copper-hall.js, and how much its roof rises;
- * `tower`: a slab standing on the roof, { ring, h, wall, brick, cap }.
+ * `plain`: no balconies; `tower`: a slab standing on the roof, { ring, h, wall, brick, cap }; `sheet`: a pitched roof of metal in this colour.
  */
 export const LOOKS = {
-  ...POSTWAR,
-  ...NEW_TOWN,
-  // Chalmers: red-brown brick, a green copper edge, no balconies.
+  ...POSTWAR, ...DISTRICT_LOOKS,
+  // Chalmers: red-brown brick, a green copper edge, no balconies. Its larger houses are in districts/chalmers.js.
   campus: { style: LAMELLA, walls: ['#6f5144', '#684a3e', '#79594a', '#64473b'], brick: 1, roof: 'flat', cap: '#75897f', board: 0.8, plain: 1, h: [122, 46] },
   // Prästgårdsängen, 1965: strips of copper between rows of windows, gables of brown pebble-faced panels.
   copperSlab: { style: MODERN, walls: ['#6c7672'], seed: 80, roof: 'flat', cap: '#849690', gable: '#6d635f', h: [262, 0] },
@@ -57,7 +55,7 @@ const CENTRE = 17000; // dm
 /** Gives buildings their `look`: known places first, then row houses, one look for each group standing together. */
 export function settleSuburbs(buildings, chance) {
   const rows = [], grid = new Grid(NEXT);
-  let named = settlePostwar(buildings) + settlePostwar(buildings, NEW_HOUSES);
+  let named = settlePostwar(buildings) + settleDistricts(buildings, chance);
   for (const b of buildings) {
     if (b.mh || b.look) continue;
     const [x, y] = b.r[0], place = PLACES.find((p) => within(p.area, x / 10, y / 10) && p.kinds.includes(b.c ?? null) && (!p.most || big(b.r[0]) < p.most) && !(b.h > p.under) && (b.c || big(b.r[0]) > 40));

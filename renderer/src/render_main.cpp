@@ -137,7 +137,7 @@ int main(int argc, char** argv) {
   r.setScene(s, cores);
   printf("load %.2f s, build %.2f s: %zu triangles, %zu nodes, %zu instances\n", tLoad, now() - t, r.bvh.tris.size(), r.bvh.nodes.size(), r.bvh.instances.size());
   std::vector<TextureSet> sets; if (!s.layers.empty() && !loadTextureSets(o.count("textures") ? o["textures"] : "assets/textures", s.layers, sets)) return 1;
-  r.setTextures(sets); { Drawing a, b; decodeAtlas(s.atlas[0], a); decodeAtlas(s.atlas[1], b); r.setAtlas(a, b); }
+  r.setTextures(sets); { Drawing a, b; decodeAtlas(s.atlas[0], a); decodeAtlas(s.atlas[1], b); addRooms(s.atlas[2], b); r.setAtlas(a, b); }
   if (o.count("flight")) return shoot(g, r, s, o, cores) ? 0 : 1;
   std::string sky; Env e;
   for (Options& shot : readShots(o)) if (!still(g, r, s, shot, sky, e)) return 1;

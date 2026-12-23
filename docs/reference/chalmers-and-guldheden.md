@@ -45,7 +45,7 @@ row of windows right under a flat copper edge**, ground floor recessed behind up
 
 **Kopparbunken**, from 852,2228 facing northwest. The best small landmark up here, and the outline is right in the data:
 - A **closed hexagon wrapped in green copper**: strips about 0.5 m wide running upright, `#566c61` to `#5b7468`, single strips darker or browner than the next.
-- **A thick rib at each corner** stands about 1 m out from the wall, slants inwards as it rises, and carries on over the roof to meet the others in the middle.
+- **A thick rib up the middle of each side** (not at the corners: checked on the enlarged photo) stands about 1 m out from the wall and carries on over the roof to meet the others in the middle. The walls lean inwards.
 - The roof is a low dome, paler `#c3d1d2` (sky in it), above a row of small dark vents. One brown-black door porch, no windows.
 - *Game*: orange-red corrugated sheet with window bands, upright walls and a flat top.
 

@@ -29,10 +29,11 @@ import harlandaTerminal from './landmarks/harlanda-terminal.js';
 import packhusplatsen from './landmarks/packhusplatsen.js';
 import schoolJarntorget from './landmarks/school-jarntorget.js';
 import hagaCorners from './landmarks/haga-corners.js';
+import chalmers from './landmarks/chalmers.js';
 import nordstan from './landmarks/nordstan.js';
 import hisingsbron from './landmarks/hisingsbron.js';
 
-const BUILDINGS = [...oldTown, ...packhusplatsen, ...hagaEdge, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen, ...modernHalls, ...harlandaTerminal, ...schoolJarntorget, ...hagaCorners, ...nordstan, ...hisingsbron];
+const BUILDINGS = [...oldTown, ...packhusplatsen, ...hagaEdge, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen, ...modernHalls, ...harlandaTerminal, ...schoolJarntorget, ...hagaCorners, ...chalmers, ...nordstan, ...hisingsbron];
 
 export default {
   name: 'landmarks-buildings',
@@ -60,7 +61,7 @@ export default {
         else b.build(p, f, drop);
         f.done();
       }, () => level);
-      if (details) { details.castShadow = details.userData.depthFirst = false; triangles += details.geometry.attributes.position.count / 3; }
+      if (details) { m.add(details); details.position.set(0, 0, 0); details.rotation.set(0, 0, 0); details.castShadow = details.userData.depthFirst = false; triangles += details.geometry.attributes.position.count / 3; }
       triangles += m.geometry.attributes.position.count / 3;
     });
     noGrass();
