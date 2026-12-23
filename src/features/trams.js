@@ -751,7 +751,8 @@ const SHUT = `float shut = smoothstep(${(NEAR * 0.55).toFixed(1)}, ${NEAR.toFixe
  * a = 1 where it is open sky. It hangs on world coordinates, so it slides along the side as the tram passes. `blur` in metres.
  */
 const STREET_MIRROR = `float hash1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
-vec4 streetMirror(vec3 P, vec2 axis, float height, vec3 N, vec3 R, float blur, vec3 haze) {
+vec4 streetMirror(vec3 P, vec3 along, float height, vec3 N, vec3 R, float blur, vec3 haze) {
+  vec2 axis = along.xy;
   float ahead = dot(R, N), open = smoothstep(0.35, 0.6, abs(N.y));
   float t = 13.0 / max(ahead, 0.08), y = height + R.y * t, u = dot(P.xz + R.xz * t, abs(dot(N.xz, axis)) > 0.66 ? vec2(-axis.y, axis.x) : axis);
   float wu = max(fwidth(u), blur) + 0.02, wy = max(fwidth(y), blur) + 0.02;
@@ -765,7 +766,9 @@ vec4 streetMirror(vec3 P, vec2 axis, float height, vec3 N, vec3 R, float blur, v
   vec2 crown = vec2((u / 9.0 - cell - 0.5) * 9.0, y - 5.6 - k) / vec2(2.6 + k, 3.0);
   float edge = 0.12 * sin(u * 3.1 + 2.0 * sin(y * 2.3)) + 0.08 * sin(y * 5.7 + u * 2.0);
   float tree = step(0.45, k) * (1.0 - smoothstep(0.85, 1.0 + blur * 0.4, length(crown) + edge));
-  float sky = smoothstep(top - wy, top + wy, y), road = 1.0 - smoothstep(-wy, wy, y);
+  tree *= 1.0 - along.z;
+  wall = mix(wall, haze * vec3(0.44, 0.37, 0.3), along.z);
+  float sky = smoothstep(mix(top, 15.0, along.z) - wy, mix(top, 15.0, along.z) + wy, y), road = 1.0 - smoothstep(-wy, wy, y);
   vec3 air = mix(haze, haze * vec3(0.42, 0.6, 0.85), smoothstep(0.05, 0.8, R.y));
   vec3 c = mix(wall, air, sky);
   c = mix(c, haze * vec3(0.15, 0.2, 0.08) * (1.0 + 2.0 * edge), tree); sky *= 1.0 - tree;
@@ -808,16 +811,17 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
   mat.name = `tram-${kind}`;
   mat.customProgramCacheKey = () => mat.name;
   mat.onBeforeCompile = (sh) => {
-    sh.vertexShader = 'attribute float slide, door, glow, far, near;\nvarying float vGlow;\nvarying vec3 vAt, vPlace;\nvarying vec2 vAxis;\n' + sh.vertexShader
+    sh.vertexShader = 'attribute float slide, door, glow, far, near;\nvarying float vGlow;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.vertexShader
       .replace('#include <project_vertex>', `#include <project_vertex>
         vPlace = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
         // The nearest of eight compass directions: measured from the middle of the city, any finer turn would whip the mirrored street along.
-        float turn = floor(atan(instanceMatrix[2].z, instanceMatrix[2].x) / 0.785398 + 0.5) * 0.785398;
-        vAxis = vec2(cos(turn), sin(turn));`)
+        // z = 1 at the change from one to the next, in a curve: there the houses fade to one tone, so nothing jumps.
+        float turn = atan(instanceMatrix[2].z, instanceMatrix[2].x) / 0.785398 + 0.5, way = floor(turn) * 0.785398;
+        vAxis = vec3(cos(way), sin(way), 1.0 - smoothstep(0.01, 0.09, 0.5 - abs(fract(turn) - 0.5)));`)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;\ntransformed.z += slide * door;\ntransformed *= 1.0 - far * near;\nvGlow = glow;');
     // Lights: `glow` up to 1 is warm light from inside, 2 is a lamp shining in its own colour.
     sh.uniforms.lit = lit; sh.uniforms.haze = haze;
-    sh.fragmentShader = CEILING_LAMPS + LIT_PANE + (kind === 'interior' ? '' : STREET_MIRROR) + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow;\nvarying vec3 vAt, vPlace;\nvarying vec2 vAxis;\n' + sh.fragmentShader
+    sh.fragmentShader = CEILING_LAMPS + LIT_PANE + (kind === 'interior' ? '' : STREET_MIRROR) + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.fragmentShader
       // Paint: joints between the side panels, and road dirt that thickens towards the rail.
       .replace('#include <color_fragment>', kind === 'interior' ? WOVEN : !body ? '#include <color_fragment>\nfloat gloss = 1.0, dirt = 0.0;' : `#include <color_fragment>
         float side = step(1.25, abs(vAt.x)) * step(vAt.y, 3.2), w = max(fwidth(vAt.z), 1e-3);
