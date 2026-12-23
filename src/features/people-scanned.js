@@ -118,7 +118,7 @@ function materials(ctx, person, texture, bones, night) {
 export async function createScanned(ctx, tools, { night, seconds, clearLens }) {
   const { THREE } = ctx;
   const info = await (await fetch(`${import.meta.env.BASE_URL}${DIR}people.json`)).json();
-  const { scene: rig, animations } = await tools.model(`${DIR}moves.glb`);
+  const [{ scene: rig, animations }, ...models] = await Promise.all(['moves', ...info.people.map((p) => p.name)].map((n) => tools.model(`${DIR}${n}.glb`)));
 
   // ---------- Joints, parents first, and the recorded movements as plain arrays.
   const joints = [];
@@ -126,8 +126,10 @@ export async function createScanned(ctx, tools, { night, seconds, clearLens }) {
   const J = joints.length, order = new Map(joints.map((n, i) => [n, i]));
   const parent = joints.map((n) => order.get(rig.getObjectByName(n).parent.name) ?? -1);
   const FPS = 15, clips = {};
+  let since = performance.now();
+  const breathe = async () => { if (performance.now() - since > 6) { await tools.pause(); since = performance.now(); } };
   for (const a of animations) {
-    await tools.pause();
+    await breathe();
     const m = info.moves[a.name], frames = Math.max(2, Math.round(m.seconds * (m.loop ? 24 : FPS))), turn = new Float32Array((frames + 1) * J * 4), hip = new Float32Array((frames + 1) * 3);
     for (const t of a.tracks) {
       const [node, what] = t.name.split('.'), j = order.get(node), at = t.createInterpolant();
@@ -147,8 +149,8 @@ export async function createScanned(ctx, tools, { night, seconds, clearLens }) {
   // ---------- People.
   const group = new THREE.Group(); group.name = 'people-scans';
   const everybody = [];
-  for (const person of info.people) {
-    const { scene } = await tools.model(`${DIR}${person.name}.glb`);
+  for (const [i, person] of info.people.entries()) {
+    const { scene } = models[i];
     const parts = [0, 1, 2].map((l) => scene.getObjectByName(`level${l}`)), { skeleton, material } = parts[0];
     material.map.anisotropy = 4;
     const { mat, depth } = materials(ctx, person, material, bones, night);
@@ -175,9 +177,12 @@ export async function createScanned(ctx, tools, { night, seconds, clearLens }) {
       return { mesh, who, dye, n: 0 };
     });
     everybody.push({ ...person, top: 0, legs: 0, photo: person, ...CAST[person.name], offset, inverse, levels });
-    await tools.pause();
+    // To the graphics card, a few per frame.
+    ctx.renderer.initTexture(material.map); ctx.renderer.initTexture(material.normalMap);
+    if (i % 3 === 2) await new Promise((done) => requestAnimationFrame(() => done()));
   }
-  await tools.add(group);
+  await ctx.renderer.compileAsync(group, ctx.camera, ctx.scene);
+  ctx.scene.add(group);
 
   // ---------- Who plays whom: everybody has a turn before anyone comes back, so twins rarely meet.
   const casts = { f: [], m: [], fc: [], mc: [], fs: [], ms: [] }, next = {};

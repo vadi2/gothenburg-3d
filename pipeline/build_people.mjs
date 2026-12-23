@@ -23,7 +23,7 @@ const [LIB, ...only] = process.argv.slice(2), OUT = 'public/cinematic/people';
 fs.mkdirSync(OUT, { recursive: true });
 await MeshoptSimplifier.ready; await MeshoptEncoder.ready;
 
-// Everyday clothes for a cool summer evening, nothing with a logo.
+// Everyday clothes for a cool summer evening, nothing with a logo (see COVER).
 const adults = (sex, ids) => ids.map((i) => `Adults/${sex}_Adult_${String(i).padStart(2, '0')}`);
 const WHO = [...adults('Female', [1, 4, 5, 6, 7, 9, 11, 13, 14, 15, 17]), 'Professions/Business_Female_02',
   ...adults('Male', [2, 3, 4, 6, 7, 8, 11, 12, 13, 14, 20]), 'Professions/Business_Male_04', 'Children/Female_Child_01', 'Children/Male_Child_01'];
@@ -60,12 +60,30 @@ const legOf = (bones) => { const at = (n) => new THREE.Vector3().setFromMatrixPo
 
 // ---------- Atlas: body on the left, face and hair on the right.
 const ATLAS = [1536, 1024], SPOT = { body: [0, 0, 1024], head: [1024, 0, 512], opacity: [1024, 512, 512] };
+// Labels and prints with a name on them, painted out: [x, y, width, height, and how far away the cloth to cover them with is], in texels.
+const COVER = { Female_Adult_17: [[1080, 1138, 80, 46, 0, 60], [1190, 1562, 82, 40, 0, -60]], Female_Child_01: [[1168, 1450, 80, 60, 0, -70], [1764, 1318, 32, 32, 0, 36]],
+  Male_Adult_06: [[1222, 1650, 46, 50, -60, 0]], Male_Child_01: [[890, 1094, 270, 322, 0, -700]] };
+function cover(px, width, [x0, y0, w, h, dx, dy]) {
+  const src = Buffer.from(px), at = (x, y, k) => src[(y * width + x) * 4 + k];
+  // How much lighter the cloth is at the edge of the hole than at the edge of the patch, evened out along the edge.
+  const gap = (x, y, k, along) => { let s = 0; for (let i = -6; i <= 6; i++) { const X = x + (along ? i : 0), Y = y + (along ? 0 : i); s += at(X, Y, k) - at(X + dx, Y + dy, k); } return s / 13; };
+  for (let k = 0; k < 3; k++) {
+    const L = [], R = [], T = [], B = [];
+    for (let j = 0; j < h; j++) { L.push(gap(x0 - 1, y0 + j, k, false)); R.push(gap(x0 + w, y0 + j, k, false)); }
+    for (let i = 0; i < w; i++) { T.push(gap(x0 + i, y0 - 1, k, true)); B.push(gap(x0 + i, y0 + h, k, true)); }
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const a = 1 / (i + 1), b = 1 / (w - i), c = 1 / (j + 1), d = 1 / (h - j);
+      px[((y0 + j) * width + x0 + i) * 4 + k] = Math.max(0, Math.min(255, at(x0 + i + dx, y0 + j + dy, k) + (L[j] * a + R[j] * b + T[i] * c + B[i] * d) / (a + b + c + d)));
+    }
+  }
+}
 async function atlas(dir, prefix, kind, scale) {
   const layers = [];
   for (const [part, [x, y, size]] of Object.entries(SPOT)) {
     const f = `${dir}/Textures/${prefix}_${part}_${kind}.tga`;
     if (!fs.existsSync(path.join(LIB, 'Assets', f))) continue;
     const { data, width, height } = new TGALoader().parse(read(f)), px = Buffer.from(data.buffer, data.byteOffset, data.length);
+    if (part === 'body' && kind === 'color') for (const spot of COVER[path.basename(dir)] ?? []) cover(px, width, spot);
     if (part === 'opacity') { // the colour goes on under what is clear, or hair gets a dark rim in the distance
       const sum = Buffer.from(px);
       for (let i = 0; i < px.length; i += 4) for (let k = 0; k < 3; k++) sum[i + k] = (px[i + k] * px[i + 3]) / 255;
