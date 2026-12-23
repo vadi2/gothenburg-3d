@@ -6,7 +6,7 @@
 //  3. Sun shadows are drawn in two cascades that move in whole texels (sun-shadow.js).
 //  4. Moving InstancedMeshes are drawn through copies that hold only the visible instances (perf-instances.js).
 //  5. three.js does not even look at what is hidden by 2 (skip-hidden.js).
-//  6. On high-DPI screens the pixel ratio drops (never below 1) while the frame rate is poor.
+//  6. Large and high-DPI screens get fewer pixels while the frame rate is poor (sharpness.js).
 // Feature code keeps its own mesh: tiles are children of it that read its material and shadow flags live.
 // If a feature later rewrites instance matrices/colours/count or swaps the geometry, the mesh is un-tiled.
 //
@@ -18,6 +18,7 @@ import { installSunShadow, swapSun } from './sun-shadow.js';
 import { SHADOW_LAYER, apparentSize, canCompact, compactInstances } from './perf-instances.js';
 import { skipHidden } from './skip-hidden.js';
 import { splitTiles } from './tile-split.js';
+import { createSharpness } from './sharpness.js';
 
 const TILE = 250;            // m, instances (merged geometry: tile-split.js)
 const MIN_VERTS = 15000, MIN_INSTANCES = 400;
@@ -128,7 +129,7 @@ export function optimiseScene(ctx, warm) {
     stats.untiled++;
   };
 
-  const adapt = ctx.quality === 'cinematic' ? null : adaptivePixelRatio(renderer); // Cinematic asks the player instead: quality-control.js
+  const adapt = ctx.quality === 'cinematic' ? null : adaptivePixelRatio(ctx); // Cinematic asks the player instead: quality-control.js
   let turn = 0; // the scene is looked through a little per frame, all of it about once a second
   ctx.onUpdate(() => {
     hidden.end(); // only if drawing the last frame failed
@@ -279,17 +280,14 @@ function tileInstances(mesh, minPixels) {
   };
 }
 
-/** Lower the pixel ratio in steps while below ~40 FPS. Only high-DPI screens are affected. */
-function adaptivePixelRatio(renderer) {
-  let t0 = performance.now(), frames = 0;
+/** Fewer pixels while the graphics card cannot keep up: sharpness.js decides, from the frame rate and the time our own code takes. */
+function adaptivePixelRatio(ctx) {
+  const { renderer, _update: update } = ctx, sharpness = createSharpness(renderer.getPixelRatio());
+  let work = 0;
+  ctx._update = (dt) => { const t = performance.now(); update(dt); work = performance.now() - t; };
   return () => {
-    frames++;
-    const now = performance.now(), dt = now - t0;
-    if (dt < 2000) return;
-    const fps = (frames * 1000) / dt;
-    const slow = dt < 4000 && fps < 40; // a much longer gap means the tab was in the background
-    t0 = now; frames = 0;
-    const pr = renderer.getPixelRatio();
-    if (slow && pr > 1 && !document.hidden) renderer.setPixelRatio(Math.max(1, pr - 0.25));
+    if (ctx.covered) return; // nothing is drawn behind the full map
+    const ratio = sharpness(performance.now(), work, innerWidth, innerHeight);
+    if (ratio !== null) { renderer.setPixelRatio(ratio); ctx.stats.perf.pixelRatio = ratio; }
   };
 }

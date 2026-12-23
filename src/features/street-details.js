@@ -13,6 +13,7 @@ import * as fine from './street-models-fine.js';
 import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
 import { offPath } from './furniture.js';
+import { elbowRoom } from './elbow-room.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
 import { bollardStone, placeGates, placeSeats, potGeo, crownGeo, seatGeo, walkSign, walkSignFine } from './street-walks.js';
 import { inInnerCity } from '../core/street-stone.js';
@@ -41,6 +42,7 @@ export default {
     const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs']);
 
     let tiles = null, props = null;
+    const state = (ctx.streetDetails = { done: false }); // tram-platforms.js waits for this
     function* setup() {
       const streets = yield* streetIndex(ctx, segments);
       const crossings = findCrossings(points.crossing, streets, points.traffic_signals);
@@ -48,7 +50,9 @@ export default {
       yield;
       tiles = yield* createTiles(ctx, group, streets, crossings, photo);
       yield;
+      while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       props = yield* createProps(ctx, group, streets, crossings, points);
+      state.done = true;
     }
     function* parkBikes() { yield* props.parkBikes(); ctx.stats.streetProps = props.counts; }
     // Bikes come after the trees, if there are any: they stand between the trunks.
@@ -59,10 +63,12 @@ export default {
     ctx.onUpdate((dt) => {
       if (work) {
         try {
-          if (ctx.spare(() => work.next().done)) work = null;
+          let step;
+          ctx.spare(() => { step = work.next(); return step.done || step.value; }, 2); // true: it waits for the lamps
+          if (step?.done) work = null;
         } catch (err) {
           console.error('[feature street-details]', err);
-          work = null; // the city works without the details
+          work = null; state.done = true; // the city works without the details
         }
       }
       if (props && !ctx.stats.streetProps && parking !== false && (ctx.trees || treeless)) {
@@ -468,6 +474,7 @@ function* createProps(ctx, group, streets, crossings, points) {
     kinds.push(k);
     return k;
   };
+  const WALKED = (s) => s.cls !== 'steps' && !s.bridge && !(s.level > 0);
   const free = (x, z, mask = M_ALL) => !ctx.blockedAt(x, z) && !streets.covering(x, z, mask);
   const facing = (x, z) => Math.atan2(x, z); // geometry fronts point to +z
 
@@ -497,8 +504,8 @@ function* createProps(ctx, group, streets, crossings, points) {
     return res;
   }
 
-  const bins = yield* placed('waste_basket'), boxes = yield* placed('post_box'), bollards = yield* placed('bollard'), parking = yield* placed('bicycle_parking');
-  for (const it of [...bins, ...boxes]) Object.assign(it, offPath(ctx, streets, it.x, it.z));
+  const allBins = yield* placed('waste_basket'), allBoxes = yield* placed('post_box'), allBollards = yield* placed('bollard'), parking = yield* placed('bicycle_parking');
+  for (const it of [...allBins, ...allBoxes]) Object.assign(it, offPath(ctx, streets, it.x, it.z));
   yield;
   // A parked bike is longer than its hoop: keep its front wheel off the street where there is room behind.
   for (const r of parking) {
@@ -510,6 +517,12 @@ function* createProps(ctx, group, streets, crossings, points) {
     if (free(x, z) && free(x + (dx / d) * 0.85, z + (dz / d) * 0.85)) { r.x = x; r.z = z; }
   }
   yield;
+  // Solid for the bike, and in each other's way: footprints of the models below. Bike racks come last, see street-bikes.js.
+  const post = (r) => [[0, 0, 0, 0, r]];
+  const GLASS = [[-1.9, -0.7, 1.9, -0.7, 0.05], [-1.9, -0.7, -1.9, 0.7, 0.05], [1.9, -0.7, 1.9, 0.7, 0.05]];
+  const room = ctx.furniture?.room ?? elbowRoom(ctx); // with the lamps and benches in it
+  const aside = (it) => room.settle(it, post(0.25), (x, z) => free(x, z) && !ctx.nearestRoad(x, z, 0.4, WALKED));
+  const bins = allBins.filter(aside), boxes = allBoxes.filter(aside), bollards = allBollards.filter((it) => room.settle(it, post(0.1), () => false, 0));
   kind(binGeo(THREE), lambert, bins, { near: fine.binFine });
   yield;
   kind(postBoxGeo(THREE), lambert, boxes, { near: fine.postBoxFine });
@@ -518,6 +531,8 @@ function* createProps(ctx, group, streets, crossings, points) {
 
   // Where streets for walking begin: granite bollards and the sign.
   const gates = yield* placeGates(ctx, streets, bollards);
+  gates.stones = gates.stones.filter((it) => room.settle(it, post(0.14), () => false, 0));
+  gates.signs = gates.signs.filter((it) => room.settle(it, post(0.05), () => false, 0));
   kind(bollardStone(THREE), lambert, gates.stones);
   yield;
   kind(walkSign(THREE), lambert, gates.signs, { near: walkSignFine });
@@ -532,8 +547,8 @@ function* createProps(ctx, group, streets, crossings, points) {
     for (const off of [p.hw + 0.55, p.hw + 1.5]) for (let b = from; b <= from + 12; b += 1.5) {
       if (first && b > from + 3) break;
       const qx = x - uz * off - ux * b, qz = z + ux * off - uz * b; // right-hand side
-      if (!free(qx, qz)) continue;
       const q = { x: qx, z: qz, rot: facing(-ux, -uz), ux, uz };
+      if (!free(qx, qz) || !room.fits(q, post(0.08))) continue;
       if (!ctx.nearestRoad(qx, qz, 0.6, walked)) return q;
       first ??= q;
     }
@@ -545,7 +560,7 @@ function* createProps(ctx, group, streets, crossings, points) {
   for (const c of crossings.list) {
     if (++count % 50 === 0) yield;
     if (c.p.kind !== MAJOR) continue;
-    for (const dir of [1, -1]) { const q = kerbside(c.x, c.z, c.p, dir, 2); if (q) signs.push(q); }
+    for (const dir of [1, -1]) { const q = kerbside(c.x, c.z, c.p, dir, 2); if (q) { signs.push(q); room.add(q, post(0.05)); } }
   }
   kind(crossingSignGeo(THREE), lambert, signs, { near: fine.crossingSignFine });
 
@@ -564,14 +579,13 @@ function* createProps(ctx, group, streets, crossings, points) {
       for (const o of taken.near(q.x, q.z, 3)) if (Math.hypot(o.x - q.x, o.z - q.z) < 3 && o.ux * q.ux + o.uz * q.uz > 0.5) clash = true;
       if (clash) continue;
       q.phase = Math.abs(q.ux) > Math.abs(q.uz) ? 0 : 12; // cross streets take turns
-      signals.push(q); taken.insert(q, q.x, q.z, q.x, q.z);
+      signals.push(q); room.add(q, post(0.08)); taken.insert(q, q.x, q.z, q.x, q.z);
     }
   }
   const signalKind = kind(signalGeo(THREE), lambert, signals, { near: fine.signalFine });
   const lit = signals.length ? new THREE.InstancedMesh(new THREE.CircleGeometry(0.1, 12), glow, signals.length) : null;
   if (lit) { lit.frustumCulled = false; lit.count = 0; all.add(lit); }
 
-  const WALKED = (s) => s.cls !== 'steps' && !s.bridge && !(s.level > 0);
   // Stops: a pole everywhere, and a shelter where its footprint fits beside the street or track.
   const stops = [], shelters = [];
   const bus = points.bus_stop || [];
@@ -584,19 +598,19 @@ function* createProps(ctx, group, streets, crossings, points) {
     const lateral = (x - cx) * -p.uz + (z - cz) * p.ux, side = lateral >= 0 ? 1 : -1;
     const nx = -p.uz * side, nz = p.ux * side, rot = facing(-nx, -nz);
     const at = (a, o) => [cx + p.ux * a + nx * o, cz + p.uz * a + nz * o];
-    const pole = [0.6, 1.2, Math.abs(lateral) - p.hw].map((o) => at(0, p.hw + o)).find((q) => free(...q));
-    if (pole) stops.push({ x: pole[0], z: pole[1], rot: rot + Math.PI / 2 });
+    const pole = [0.6, 1.2, Math.abs(lateral) - p.hw].flatMap((o) => [at(0, p.hw + o), at(0.6, p.hw + o)]).find((q) => free(...q) && room.fits({ x: q[0], z: q[1] }, post(0.05)));
+    if (pole) { stops.push({ x: pole[0], z: pole[1], rot: rot + Math.PI / 2 }); room.add(stops.at(-1), post(0.05)); }
     const o = Math.max(p.hw + 1.9, Math.abs(lateral));
     // Pavement paths often run right here, and the shelter is solid: rather stand behind the path than on it.
     let spot = null, open = false;
     for (const back of [0, 1.2, 2.4]) for (const a of [3, -3, 6, -6, 9, -9]) {
       if (open) break;
       const [sx, sz] = at(a, o + back), corners = [-2, -1, 0, 1, 2].flatMap((da) => [-0.8, 0.8].map((dd) => at(a + da, o + back + dd)));
-      if (!corners.every((q) => free(...q)) || shelters.some((s) => Math.hypot(s.x - sx, s.z - sz) < 6)) continue;
+      if (!corners.every((q) => free(...q)) || !room.fits({ x: sx, z: sz, rot }, GLASS) || shelters.some((s) => Math.hypot(s.x - sx, s.z - sz) < 6)) continue;
       open = [...corners, [sx, sz]].every((q) => !ctx.nearestRoad(...q, 0.75, WALKED));
       if (open || !spot) spot = { x: sx, z: sz, rot };
     }
-    if (spot) shelters.push(spot);
+    if (spot) { shelters.push(spot); room.add(spot, GLASS); }
   }
   kind(stopPoleGeo(THREE), lambert, stops, { near: fine.stopPoleFine });
   yield;
@@ -608,11 +622,9 @@ function* createProps(ctx, group, streets, crossings, points) {
   if (light) ctx.sky?.onChange((sky) => { lightMat.color.setScalar(sky.night); light.mesh.visible = sky.night > 0.02; });
 
   yield;
-  // Solid for the bike: footprints of the models below.
-  const post = (r) => [[0, 0, 0, 0, r]];
-  const GLASS = [[-1.9, -0.7, 1.9, -0.7, 0.05], [-1.9, -0.7, -1.9, 0.7, 0.05], [1.9, -0.7, 1.9, 0.7, 0.05]];
-  for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards, post(0.1)], ['bollard', gates.stones, post(0.14)], ['sign', gates.signs, post(0.05)],
-    ['sign', signs, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS]]) ctx.posts.push({ kind, items, parts });
+  for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards, post(0.1)],
+    ['sign', signs, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS],
+    ['bollard', gates.stones, post(0.14)], ['sign', gates.signs, post(0.05)]]) ctx.posts.push({ kind, items, parts });
 
   const counts = { gateBollards: gates.stones.length, walkSigns: gates.signs.length, bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, crossingSigns: signs.length, signals: signals.length, stops: stops.length, shelters: shelters.length };
   function* bikes() {
