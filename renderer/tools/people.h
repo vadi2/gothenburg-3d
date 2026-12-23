@@ -35,7 +35,7 @@ struct People {
       o.verts.push_back({{P[v * 3], P[v * 3 + 1], P[v * 3 + 2]}, packNormal(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]), packUV(u, w), 0xffffffff}); }
     o.index.assign(I, I + nt * 3); for (size_t t = 0; t < nt; t++) o.mat.push_back(mt[K[t]]);
     if (s["hold"].is_array()) { V3 h{s["hold"][0], s["hold"][1], s["hold"][2]}; static const V3 dye[] = {{.012f, .012f, .014f}, {.02f, .03f, .06f}, {.16f, .018f, .02f}, {.012f, .012f, .014f}}; int c = who % 4;
-      uint16_t cloth = c == 1 ? M("clear umbrella", {.color = {.9f, .93f, .95f}, .rough = .05f, .kind = M_GLASS}) : M("umbrella cloth " + std::to_string(c), {.color = {dye[c].x, dye[c].y, dye[c].z}, .rough = .45f, .flags = F_WET}); umbrella(o, M, h, {which % 2 ? .05f : -.04f, 1, .1f}, cloth); }
+      uint16_t cloth = c == 1 ? M("clear umbrella", {.color = {.9f, .93f, .95f}, .rough = .05f, .kind = M_GLASS}) : M("umbrella cloth " + std::to_string(c), {.color = {dye[c].x, dye[c].y, dye[c].z}, .rough = .45f, .flags = F_WET}); umbrella(o, M, h, {which >= 4 ? .03f : which % 2 ? .05f : -.04f, 1, .1f}, cloth); }
     return o;
   }
 };

@@ -33,11 +33,18 @@ static std::vector<Light> lightList(const std::vector<Light>& in) {
 
 void Renderer::setScene(const Scene& s, int threads) {
   bvh.build(s, threads);
-  for (auto& t : bvh.tris) { const Material& m = s.materials[t.mat]; if (m.flags & F_CUTOUT) t.mat |= 0x10000; if (m.kind == M_GLASS) t.mat |= 0x20000; }
   bNodes = store(g, "nodes", bvh.nodes); bTris = store(g, "triangles", bvh.tris); bAttrs = store(g, "attributes", bvh.attrs);
   bInst = store(g, "instances", bvh.instances); bMat = store(g, "materials", s.materials); bLights = store(g, "lights", lightList(s.lights));
   nLights = uint32_t(s.lights.size()); g0 = nullptr;
 }
+
+void Renderer::refresh(const Scene& s, int threads) {
+  auto c = bvh.refresh(s, threads);
+  for (auto& r : c.nodes) g.write(bNodes, &bvh.nodes[r.first], r.count * sizeof(Node8), r.first * sizeof(Node8));
+  for (auto& r : c.tris) { g.write(bTris, &bvh.tris[r.first], r.count * sizeof(TriPos), r.first * sizeof(TriPos)); g.write(bAttrs, &bvh.attrs[r.first], r.count * sizeof(TriAttr), r.first * sizeof(TriAttr)); }
+  g.write(bInst, bvh.instances.data(), bvh.instances.size() * sizeof(GpuInstance));
+}
+void Renderer::relight(const Scene& s) { auto l = lightList(s.lights); const uint64_t size = l.size() * sizeof(Light); if (size > wgpuBufferGetSize(bLights)) { bLights = store(g, "lights", l); g0 = nullptr; } else g.write(bLights, l.data(), size); }
 
 static uint8_t srgb8(float c) { c = std::clamp(c, 0.f, 1.f); c = c <= 0.0031308f ? c * 12.92f : 1.055f * powf(c, 1 / 2.4f) - 0.055f; return uint8_t(c * 255 + 0.5f); }
 static float linear8(uint8_t b) { static float t[256]; if (!t[255]) for (int i = 0; i < 256; i++) { float c = i / 255.f; t[i] = c <= 0.04045f ? c / 12.92f : powf((c + 0.055f) / 1.055f, 2.4f); } return t[b]; }
@@ -155,7 +162,7 @@ Globals Renderer::globals() const {
   u.fog[0] = look.fog; u.fog[1] = look.fogHeight; u.fog[2] = look.fogG; u.fog[3] = look.fogBase;
   u.envRot[0] = cosf(look.envTurn); u.envRot[1] = sinf(look.envTurn); u.envScale = look.envScale; u.night = look.night;
   u.time = time; u.clampAt = clampAt; u.lights = nLights; u.lightScale = look.lightScale;
-  u.live = live; u.first = live ? count : frame;
+  u.live = live; u.first = live ? count : salt + frame;
   auto halton = [](uint32_t i, uint32_t b) { float f = 1, r = 0; for (i++; i; i /= b) { f /= float(b); r += f * float(i % b); } return r; }; u.jitter[0] = halton(count % 64, 2) - .5f; u.jitter[1] = halton(count % 64, 3) - .5f;
   return u;
 }

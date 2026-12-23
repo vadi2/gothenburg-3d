@@ -17,9 +17,20 @@ struct Material {
   float emit[3] = {0, 0, 0}, metal = 0;
   int32_t layer = -1; float scale = 1;       // texture layer, metres per repeat
   float bump = 1, texMix = 0;                // 0: the photo varies the model's own colour, 1: it replaces it
-  uint32_t kind = 0, flags = 0; float spec = 0.5f, extra = 0; // extra, M_EMIT: radius of the light in `lights` it belongs to; -1: seen, but its light comes from the list alone
+  uint32_t kind = 0, flags = 0; float spec = 0.5f, extra = 0; // extra, M_EMIT: radius of the light in `lights` it belongs to; -1: seen, but its light comes from the list alone; -2: and it is one of `sparks`
 };
 struct Light { float p[3], r; float color[3]; float cosCut; float dir[3]; float pad = 0; }; // sphere light, radiance; cosCut -1 = all round
+/// Something that moves in a film: a car, or somebody walking. It goes straight ahead from where its instance stands at time 0, over the heights in y.
+struct Actor {
+  uint32_t instance, phases;                 // phases 0: rigid; else the mesh is one of `morph`, blended from this many moments of a step cycle
+  uint32_t firstVert, vertCount, firstMorph; // its own corners in `verts`, and phases * vertCount of `morph`
+  uint32_t firstLight, lightCount;           // lamps that move along
+  float speed, start, metres;                // m/s; where in the cycle it starts (0..1) and how far a cycle carries
+  float x, z, turn, size, step, y[64];       // y: height of the ground every `step` metres along its way
+};
+/// A lamp too small for rays to find reliably: seen directly it is drawn as a point (sparks.cpp), in mirrors it is a small ball of material extra -2.
+struct Spark { float p[3], r; float color[3], pad = 0; };
+struct Moment { float p[3]; uint32_t n; };
 struct Shot { std::string name; float eye[3], at[3]; float focal = 40, focus = 0, stop = 2.8f, roll = 0; };
 
 struct Scene {
@@ -32,10 +43,13 @@ struct Scene {
   std::vector<std::string> materialNames;
   std::vector<Light> lights;
   std::vector<Shot> shots;
+  std::vector<Actor> actors; std::vector<Moment> morph; std::vector<Spark> sparks;
   std::vector<uint8_t> atlas[2];             // PNG files: shop signs, and the rooms behind shop windows
   std::vector<std::string> layers;           // texture sets, by name, in layer order
   bool save(const std::string& path) const;
   bool load(const std::string& path);
+  /// Puts all actors where they are at a time (s): instances, corners of walking people, headlights. Needs the scene as it was loaded in `was`.
+  void move(float t, const Scene& was);
   bool parse(const uint8_t* data, size_t size);
 };
 

@@ -187,7 +187,7 @@ fn window(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> ve
   (*s).n = normalize((*s).ng + T * bend.x + B * bend.y);
   let c = clamp(-dot((*s).n, d), 0.0, 1.0); let f1 = schlick(vec3f(0.043), c).x; *F = 2.0 * f1 / (1.0 + f1);
   let into = vec3f(dot(d, T), dot(d, B), -dot(d, (*s).ng));
-  let lit = select(0.0, 1.0, h01(seed + 11u) < 0.12 + 0.5 * G.night) * (0.35 + h01(seed + 12u)) * mix(0.8, 1.6, G.night);
+  let lit = select(0.0, 1.0, h01(seed + 11u) < 0.12 + 0.5 * G.night) * (0.35 + h01(seed + 12u)) * mix(0.8, 4.0, G.night);
   let day = sky(vec3f((*s).ng.x, 0.35, (*s).ng.z), 6.0) * PI;
   let blind = h01(seed + 13u);
   var c2 = room(uv, into, half_, seed, lit * G.lightScale, day);
@@ -217,7 +217,7 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
   var out = Path(vec3f(0.0), vec3f(1.0), vec3f(0.0), 0.0, vec3f(0.0));
   var o = o0; var d = d0; var T = vec3f(1.0); var lastPdf = -1.0;  // -1: seen directly or in a mirror
   var cone = 0.0; var gap = spread; var mirror = true;             // mirror: nothing rough on the way yet
-  var bounce = 0u;
+  var bounce = 0u; var first = 0u;
   for (var step = 0u; step < G.bounces + 6u; step++) {
     let h = trace(o, d, 1e5, false);
     let miss = h.tri == 0xffffffffu;
@@ -239,7 +239,7 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
       }
       T *= tr;
     }
-    if (step == 0u) { out.direct = out.L; }
+    if (step == first) { out.direct = out.L; }
     if (miss) {
       var e = sky(d, select(1.5, 0.0, mirror));
       if (lastPdf > 0.0) { let p = envPdf(d); e *= lastPdf * lastPdf / (lastPdf * lastPdf + p * p); }
@@ -248,24 +248,25 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
         e += G.sunRad * ww;
       }
       out.L += min(T * e, vec3f(select(G.clampAt, 1e9, mirror)));
-      if (step == 0u) { out.albedo = vec3f(1.0); out.normal = vec3f(0.0); out.dist = 9000.0; out.direct = out.L; }
+      if (step == first) { out.albedo = vec3f(1.0); out.normal = vec3f(0.0); out.dist = 9000.0; out.direct = out.L; }
       break;
     }
     cone += gap * h.t; coneWidth = cone;
     var s = surface(h, o, d);
-    if (step == 0u) { // mirrors are marked by a short normal: the live filter treats them with more care
+    if (step == first) { // mirrors are marked by a short normal: the live filter treats them with more care
       out.albedo = s.albedo; out.normal = s.n; out.dist = h.t; if (s.kind == M_WATER) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; } else if (s.coat > 0.4 || s.rough < 0.12) { out.normal = s.n * 0.5; } }
     let v = -d;
     if (s.kind == M_EMIT) {
+      if (step == first && G.live == 0u && materials[s.mat].extra < -1.5) { o = offset(s, d); first = step + 1u; continue; } // a spark: drawn afterwards, exactly (src/sparks.cpp)
       let R = materials[s.mat].extra;                                    // also in the list of lamps: share with direct()
       if (R > 0.0 && lastPdf > 0.0) { let p = 1.0 / (2.0 * PI * (1.0 - sqrt(1.0 - min(R * R / (h.t * h.t), 0.98)))); T *= lastPdf * lastPdf / (lastPdf * lastPdf + p * p); }
       else if (R < 0.0 && !mirror) { break; }
-      out.L += min(T * s.emit * G.lightScale, vec3f(select(G.clampAt, 1e9, mirror))); if (step == 0u) { out.direct = out.L; } break; }
+      out.L += min(T * s.emit * G.lightScale, vec3f(select(G.clampAt, 1e9, mirror))); if (step == first) { out.direct = out.L; } break; }
     if (s.kind == M_WINDOW || s.kind == M_SHOP) {
       var F = 0.0; var inside: vec3f;
       if (s.kind == M_SHOP) { inside = shop(&s, h, d, &F); if (!mirror) { inside *= 0.0; } } // its light on the street is in the list of lamps
       else { inside = window(&s, h, d, &F); }
-      if (step == 0u) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; }
+      if (step == first) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; }
       out.L += T * (1.0 - F) * inside;
       T *= F * vec3f(0.97, 1.0, 0.98); d = reflect(d, s.n); if (dot(d, s.ng) < 0.0) { d = reflect(d, s.ng); }
       o = offset(s, d); if (lastPdf > 0.0) { lastPdf = -2.0; }

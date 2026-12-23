@@ -26,7 +26,7 @@ const clips = new Map(), clip = (name) => {
   return clips.get(name);
 };
 
-const bin = [], list = []; let at = 0;
+const PHASES = 16, bin = [], list = []; let at = 0;
 const put = (a) => { const o = at; bin.push(Buffer.from(a.buffer, a.byteOffset, a.byteLength)); at += a.byteLength; return o; };
 /** Turns a bone so that the line from it to `tip` points to `goal` (world space). */
 function aim(bone, tip, goal) {
@@ -47,9 +47,13 @@ PEOPLE.forEach(([path, kind, umbrella], n) => {
   const person = { name, code: names[0].split('_')[0], umbrella, vertices: first.length, triangles: parts.length, uv: put(uv), index: put(index), parts: put(Uint8Array.from({ length: (parts.length + 3) & ~3 }, (_, i) => parts[i] ?? 0)), poses: [] };
   const mixer = new T.AnimationMixer(root), walk = CLIPS[kind].walk[n % 5], stand = CLIPS[kind].stand;
   const poses = [['walk', walk, 0.1], ['walk', walk, 0.4], ['walk', CLIPS[kind].walk[(n + 2) % 5], 0.75], umbrella ? ['stand', stand[n % 2], 0.4] : ['stand', stand[(n * 3 + 1) % 5], 0.45]];
+  // A whole step cycle as well, for films: PHASES moments of the walk, on the spot but for the small ways the body runs ahead of its average.
+  const cycle = clip(walk), hipsAt = (t) => { mixer.stopAllAction(); mixer.clipAction(cycle).reset().play(); mixer.setTime(Math.min(t, cycle.duration - 1e-4)); return root.getObjectByName('Bip01').position.clone(); };
+  { const a = hipsAt(0); hipsAt.x0 = a.x; hipsAt.z0 = a.z; const b = hipsAt(cycle.duration); person.cycle = { seconds: cycle.duration, metres: a.distanceTo(b) / 100 }; }
+  for (let k = 0; k < PHASES; k++) poses.push(['cycle', walk, k / PHASES]);
   for (const [what, name2, when] of poses) {
     mixer.stopAllAction(); const c = clip(name2); mixer.clipAction(c).reset().play(); mixer.setTime(c.duration * when);
-    const hips = root.getObjectByName('Bip01'); hips.position.x = hips.position.z = 0; root.updateMatrixWorld(true);
+    const hips = root.getObjectByName('Bip01'), ran = what === 'cycle' ? Math.hypot(hips.position.x - hipsAt.x0, hips.position.z - hipsAt.z0) / 100 - person.cycle.metres * when : 0; hips.position.x = hips.position.z = 0; root.updateMatrixWorld(true);
     let hold = null;
     if (umbrella) { // the right hand before the shoulder, the elbow close to the body
       const s = bone('R_UpperArm').getWorldPosition(new T.Vector3()), out = Math.sign(s.x), upper = s.distanceTo(bone('R_Forearm').getWorldPosition(new T.Vector3()));
@@ -65,7 +69,7 @@ PEOPLE.forEach(([path, kind, umbrella], n) => {
       mesh.applyBoneTransform(i, a).applyMatrix4(mesh.matrixWorld); mesh.applyBoneTransform(i, b).applyMatrix4(mesh.matrixWorld); b.sub(a).normalize();
       p.set([a.x / 100, a.y / 100, a.z / 100], v * 3); q.set(b.toArray(), v * 3); low = Math.min(low, a.y / 100);
     });
-    for (let v = 1; v < p.length; v += 3) p[v] -= low; if (hold) hold[1] -= low;
+    for (let v = 1; v < p.length; v += 3) { p[v] -= low; p[v + 1] += ran; } if (hold) { hold[1] -= low; hold[2] += ran; }
     person.poses.push({ what, clip: name2, hold, position: put(p), normal: put(q) });
   }
   list.push(person); console.log(`${name}: ${first.length} vertices, ${parts.length} triangles, ${person.poses.length} poses`);
