@@ -17,7 +17,6 @@ const WALL = 80;                  // dm; lower houses cannot hold a wire
 const HOOK = 7.7, LIGHT = 6.7;    // m above the street: end of the wire, and the light (tram wires hang at 5.5)
 const ARM = 1.7, HEAD = 6.95;    // m from a tram pole to its lamp, and above the ground
 const BESIDE = 13;                // m from a tram pole to the middle of the street it lights
-const AVOID = new Set(['bench', 'rack', 'bike', 'bin', 'postbox', 'sign']); // things that stand at the kerb too
 const TILE = 300, WIRE_VIEW = 260, LAMP_VIEW = 420; // m
 
 export default {
@@ -28,7 +27,7 @@ export default {
     const taken = new Grid(APART), queue = [
       { ready: () => ctx.lampHeads, run: () => hang(ctx, segments, taken) },
       { ready: () => ctx.posts.some((p) => p.kind === 'mast'), run: () => onPoles(ctx, taken) }, // never, if the wires are switched off
-      { ready: () => ctx.trees && ctx.posts.some((p) => p.kind === 'rack'), run: () => atKerbs(ctx, segments, taken) },
+      { ready: () => ctx.trees, run: () => atKerbs(ctx, segments, taken) },
     ];
     // Bike racks wait for the lamps at the kerb, to keep clear of them: street-details.js. Without wires these never come.
     const only = new URLSearchParams(location.search).get('only')?.split(',');
@@ -108,13 +107,12 @@ function* atKerbs(ctx, segments, taken) {
     }
     if (++tries % 40 === 0) yield;
   }
-  const trunks = new Grid(8), things = new Grid(8);
-  for (const { kind, items } of ctx.posts) if (AVOID.has(kind)) for (const t of items) { take(things, t.x, t.z); if (++tries % 2000 === 0) yield; }
+  const trunks = new Grid(8);
   for (const t of ctx.trees.list) { take(trunks, t.x, t.z); if (++tries % 2000 === 0) yield; }
   const close = (grid, x, z, r) => { for (const p of grid.near(x, z, r)) if ((p[0] - x) ** 2 + (p[1] - z) ** 2 < r * r) return true; return false; };
   const ridden = (road) => road.cls !== 'footway' && road.cls !== 'path' && road.cls !== 'pedestrian';
   const free = (x, z) => {
-    if (ctx.blockedAt(x, z) || close(rails, x, z, 2.5) || close(trunks, x, z, 1.2) || close(things, x, z, 1.1)) return false;
+    if (ctx.blockedAt(x, z) || close(rails, x, z, 2.5) || close(trunks, x, z, 1.2)) return false;
     let clear = true;
     ctx.nearestRoad(x, z, 12, (road) => { if (ridden(road)) clear &&= within(road, x, z) > road.width / 2 + 0.5; return false; }); // only looks
     return clear;
