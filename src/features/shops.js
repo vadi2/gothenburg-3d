@@ -38,6 +38,7 @@ const shutAt = ([closes, opens], hour) => {
 const WITHOUT_BALCONIES = new Set(['cabin', 'bungalow', 'farm', 'shelter', 'kiosk', 'service', 'toilets', 'boathouse',
   'industrial', 'warehouse', 'transportation', 'hangar', 'manufacture', 'sports_centre']);
 const BACK_STREETS = new Set(['service', 'footway', 'path', 'cycleway', 'track']);
+const DRIVEN = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']);
 
 // A window fragment follows the eye ray into a room 3.2 m deep. Units are metres, x runs along the drawing, z inwards.
 const ROOM = `uniform float shopGlow; uniform vec3 shopSky; uniform sampler2D shopVacant;
@@ -512,7 +513,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
           const key = Math.round(s.x * 10) + ',' + Math.round(s.z * 10);
           if (hash01(key) > share) continue;
           s.street ??= streetSide(ctx, s, e);
-          if (!s.street.ok || corner(s)) continue;
+          if (!s.street.ok || s.street.tight || corner(s)) continue;
           let m = Math.floor(hash01('m' + key) * mix.length);
           for (let t = 0; t < mix.length && sameNextDoor(s, mix[m]); t++) m = (m + 1) % mix.length;
           open(s, mix[m], seed++);
@@ -661,7 +662,9 @@ function streetSide(ctx, s, e) {
   if (depth < 0) return { ok: false };
   const back = BACK_STREETS.has(r.seg.cls) && !r.seg.name;
   const calm = r.seg.cls === 'pedestrian', lane = calm ? 0.5 : (r.seg.width || 4) / 2; // without cars things may stand further out, as long as the middle stays free
-  return { ok: true, calm, penalty: r.dist * 0.4 + (back ? 9 : 0), room: r.dist + 2 - lane };
+  const cars = ctx.nearestRoad(s.x + s.nx * 0.3, s.z + s.nz * 0.3, 8, (g) => DRIVEN.has(g.cls) && !g.bridge);
+  const tight = !!cars && cars.dist < cars.seg.width / 2 - 0.3; // no pavement: whoever leaves the shop stands in the traffic
+  return { ok: true, calm, tight, penalty: r.dist * 0.4 + (back ? 9 : 0) + (tight ? 12 : 0), room: r.dist + 2 - lane };
 }
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */
