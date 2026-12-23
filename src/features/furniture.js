@@ -4,7 +4,7 @@
 // paths and in parks. Positions are worked out in slices after `ready`; meshes are built per tile
 // when the camera first comes near, because neither lamps nor benches are visible from far away.
 import { hash01 } from '../core/geo.js';
-import { streetIndex, along, slice, CARS, M_ALL, MAJOR } from './street-index.js';
+import { streetIndex, along, CARS, M_ALL, MAJOR } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
 import { lampFine, lanternFine, benchFine, shining } from './furniture-fine.js';
 import { clearLens } from '../core/lens-fade.js';
@@ -38,11 +38,10 @@ export default {
       ctx.posts.push({ kind: 'lamp', items: lamps.items, parts: [[0, 0, 0, 0, 0.1]] }, { kind: 'bench', items: benches, parts: [[-0.75, -0.05, 0.75, -0.05, 0.25]] });
     })();
 
-    ctx.onUpdate((dt) => {
+    ctx.onUpdate(() => {
       if (work) {
-        const t0 = performance.now();
         try {
-          while (work && performance.now() - t0 < slice(dt)) if (work.next().done) work = null;
+          if (ctx.spare(() => work.next().done)) work = null;
         } catch (err) {
           console.error('[feature furniture]', err);
           work = null;
@@ -131,6 +130,17 @@ export function offPath(ctx, streets, x, z) {
     if (!other || other.dist > other.seg.width / 2 + 0.15) return { x: ex, z: ez };
   }
   return null;
+}
+
+/** Is a bike at x, z clear of footpaths, walls and streets? */
+export function hoopFits(ctx, streets, x, z, rot) {
+  for (const v of [-0.9, 0, 0.9]) {
+    const px = x + Math.sin(rot) * v, pz = z + Math.cos(rot) * v;
+    if (ctx.blockedAt(px, pz) || streets.covering(px, pz, M_ALL)) return false;
+    const r = ctx.nearestRoad(px, pz, 3, onFoot);
+    if (r && r.dist < r.seg.width / 2) return false;
+  }
+  return true;
 }
 
 /**

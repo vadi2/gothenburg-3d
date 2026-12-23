@@ -75,13 +75,12 @@ export default {
       ctx.mark('treesPlanted');
     })();
     let done = false;
-    ctx.onUpdate((dt) => {
+    ctx.onUpdate(() => {
       if (!asked) { asked = true; load(); } // the map of trees must not compete with the downloads that the start waits for
       if (done || !data) return;
-      // Slow frames get longer slices, so slow machines don't wait forever.
-      const end = performance.now() + Math.max(8, dt * 500);
-      while (!done && performance.now() < end) done = job.next().done;
-      ctx.stats.treesMs = Math.round((ctx.stats.treesMs || 0) + performance.now() - end + Math.max(8, dt * 500));
+      const t = performance.now();
+      done = ctx.spare(() => job.next().done, 4); // a city without trees looks bare: these first
+      ctx.stats.treesMs = Math.round((ctx.stats.treesMs || 0) + performance.now() - t);
     });
   },
 };
@@ -544,6 +543,8 @@ function createMeshes(ctx, tiles, total, photo) {
 
   const cards = lod('trees-cards', cardGeometry(THREE), cardMaterial, Math.min(total, room * 2));
 
+  for (const { mesh } of [near, far, cards, ...close]) ctx.prepare(mesh, true);
+
   const reach = CLOSE ? CLOSE[1] + 9 : 0; // the selection below stays valid while the camera moves 8 m
   const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), wide = camera.clone();
   const lastPos = new THREE.Vector3(Infinity, 0, 0), lastDir = new THREE.Vector3(), dir = new THREE.Vector3();
@@ -591,14 +592,19 @@ function createMeshes(ctx, tiles, total, photo) {
     ctx.stats.treesFar = far.mesh.count;
     ctx.stats.treesClose = close.reduce((n, c) => n + c.mesh.count, 0);
   }
-  if (CLOSE) ctx.later('tree-leaves', async ({ texture }) => {
+  if (CLOSE) ctx.later('tree-leaves', async ({ texture, pause }) => {
     const t = await texture(leafFile, { srgb: true, anisotropy });
     t.minFilter = THREE.LinearMipmapNearestFilter; // half the reads; leaves hide the steps between levels
     ctx.renderer.initTexture(t);
     leafMap.value = t;
-    const baked = bakeCards(ctx, t, { leaf: LEAF, bark: BARK, covered: COVERED(leafWidth, anisotropy) });
-    cardMap.value = baked.colour; facingMap.value = baked.facing; outline.value = baked.outline;
-    lastPos.x = Infinity; // select again
+    const bake = async () => {
+      const baked = await bakeCards(ctx, close.map((c) => c.mesh.geometry), t, { pause, leaf: LEAF, bark: BARK, covered: COVERED(leafWidth, anisotropy) });
+      cardMap.value = baked.colour; facingMap.value = baked.facing; outline.value = baked.outline;
+      lastPos.x = Infinity; // select again
+    };
+    await bake();
+    // Pictures drawn on the graphics card are gone when it is reset.
+    ctx.renderer.domElement.addEventListener('webglcontextrestored', () => { cardMap.value = null; flat.value = 0; lastPos.x = Infinity; bake(); });
   }, { standard: true });
   ctx.onUpdate((dt) => {
     time.value += dt;

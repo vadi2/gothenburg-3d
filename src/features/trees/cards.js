@@ -1,14 +1,13 @@
 // Trees in the middle distance: each is one upright card that faces the camera and shows a picture of the close-up model.
 // The pictures are taken here, once, in the game: every species from VIEWS sides, in colour and with the direction of
 // the surface, so that the sun lights a card like the model itself. trees.js places, lights and fades them.
-import { closeGeometry } from './close-up.js';
 
 export const VIEWS = 8, WIDE = 8.4, HIGH = 12.6, FOOT = -0.15; // metres that a picture covers
 export const ROWS = [0, 0.12, 0.24, 0.36, 0.55, 0.75, 0.9, 1]; // heights at which the card has its own width
 export const CELL_W = 256, CELL_H = 384;
 
 /** Two textures, a row per species, a column per side. Colour is stored as its square root; alpha is coverage, and in the second one 1 on leaves only. */
-export function bakeCards(ctx, leafMap, { leaf, bark, covered }) {
+export async function bakeCards(ctx, geometries, leafMap, { leaf, bark, covered, pause }) {
   const { THREE, renderer } = ctx, scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-WIDE / 2, WIDE / 2, FOOT + HIGH, FOOT, 1, 40);
   const material = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
@@ -27,14 +26,15 @@ export function bakeCards(ctx, leafMap, { leaf, bark, covered }) {
   });
   const target = () => new THREE.WebGLRenderTarget(VIEWS * CELL_W, 3 * CELL_H, { generateMipmaps: true, minFilter: THREE.LinearMipmapNearestFilter, depthBuffer: true });
   const out = [target(), target()];
-  const before = { target: renderer.getRenderTarget(), autoClear: renderer.autoClear, colour: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), shadows: renderer.shadowMap.autoUpdate, update: renderer.shadowMap.needsUpdate };
-  renderer.setClearColor(0x000000, 0); // empty parts are 0 throughout, so that the shader can divide by the coverage
-  renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false;
-  const meshes = [0, 1, 2].map((sp) => { const m = new THREE.Mesh(closeGeometry(THREE, sp), material); m.frustumCulled = false; return m; });
-  out.forEach((rt, normals) => {
-    material.uniforms.uNormals.value = !!normals;
+  const meshes = geometries.map((g) => Object.assign(new THREE.Mesh(g, material), { frustumCulled: false }));
+  for (const [normals, rt] of out.entries()) {
     for (let sp = 0; sp < 3; sp++) {
-      Object.assign(material.uniforms.uLeaf, { value: new THREE.Color(leaf[sp]) });
+      await pause(); // one species per frame; the game goes on in between, so each leaves the renderer as it was
+      const before = { target: renderer.getRenderTarget(), autoClear: renderer.autoClear, colour: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), shadows: renderer.shadowMap.autoUpdate, update: renderer.shadowMap.needsUpdate };
+      renderer.setClearColor(0x000000, 0); // empty parts are 0 throughout, so that the shader can divide by the coverage
+      renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false;
+      material.uniforms.uNormals.value = !!normals;
+      material.uniforms.uLeaf.value = new THREE.Color(leaf[sp]);
       material.uniforms.uBark.value = new THREE.Color(bark[sp]);
       material.uniforms.uTwig.value = sp === 1 ? new THREE.Color(0.13, 0.11, 0.1) : new THREE.Color(bark[sp]);
       scene.add(meshes[sp]);
@@ -47,13 +47,12 @@ export function bakeCards(ctx, leafMap, { leaf, bark, covered }) {
         renderer.clear(); renderer.render(scene, camera);
       }
       scene.remove(meshes[sp]);
+      renderer.setRenderTarget(before.target); renderer.autoClear = before.autoClear; renderer.setClearColor(before.colour, before.alpha);
+      renderer.shadowMap.autoUpdate = before.shadows; renderer.shadowMap.needsUpdate = before.update;
     }
-  });
+  }
   const outline = meshes.flatMap((m) => widths(m.geometry.attributes.position.array));
-  for (const m of meshes) m.geometry.dispose();
   material.dispose();
-  renderer.setRenderTarget(before.target); renderer.autoClear = before.autoClear; renderer.setClearColor(before.colour, before.alpha);
-  renderer.shadowMap.autoUpdate = before.shadows; renderer.shadowMap.needsUpdate = before.update;
   return { colour: out[0].texture, facing: out[1].texture, outline };
 }
 

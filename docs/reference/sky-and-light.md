@@ -3,7 +3,8 @@
 ## Summer and early autumn evening
 Seen [haga-street, haga-above, tredje-lang, magasin-air]:
 - The sky near the horizon is **almost white**, warm, much brighter than any wall. Blue only high up. Clouds are broken, grey-brown
-  underneath and lit at the edges. Game: clean blue with thin even streaks.
+  underneath and lit at the edges. The game has photographed skies since #391: at -395,989,
+  19:15, broken clouds and a near-white horizon, a good match.
 - With the sun behind the houses the street lies in soft shade **without hard shadows**; colour comes from the bright sky. Contrast
   within the street is low, and nothing is black.
 - Setts shine along the view towards the light: the polished tops mirror the sky.
@@ -20,7 +21,8 @@ Seen [avenyn-air]: no shadows, wet-looking dark asphalt, and painted roofs look 
 ## Night
 Seen [night-ljus, canal-night, bf A4, H4, M3, J5]. Game compared at 22:30 in Standard (six places) and Cinematic (four), and at 20:48 on Kyrkogatan (Standard).
 - **The sky is lit by the city.** Clouds are brown to violet-brown (`#482a19`), a clear or rainy sky brown-black (`#1a1108`, `#1c1915`). None of the
-  night photos shows a sky full of stars. Game, both levels: navy blue with dozens of large bright stars. This is the first thing that gives a night picture away.
+  night photos shows a sky full of stars. Game, both levels: navy blue; since #391 the stars are fewer and
+  smaller (22:30, -395,989 and -190,108), but the sky has the wrong colour. This is the first thing that gives a night picture away.
 - Dusk is a different matter: deep saturated blue (`#01234c` to `#2246c6`) for the half hour in which most publicity photos are taken.
 - **Light comes from low down and in pools**: shop windows light the nearest 2–3 m of paving [bf M3], small lamps by the doors light the wall around
   them, and walls get darker upwards. Upstairs about one window in five is lit [bf H4].
@@ -29,10 +31,10 @@ Seen [night-ljus, canal-night, bf A4, H4, M3, J5]. Game compared at 22:30 in Sta
 - Wet setts are thousands of single glints, not a mirror; coloured signs stretch 5–10 m towards the viewer and break at each joint [bf H4].
 - Trees near a lamp are lit from below or inside, trunks nearly black [bf J5].
 
-**Lit on purpose** (each seen in a photo, none lit like this in the game where compared):
+**Lit on purpose** (each seen in a photo; in the game only the first is lit where compared):
 | What | How |
 |---|---|
-| Konstmuseet, Götaplatsen | Seven high arches glow orange from inside (`#a54a0f` to `#cc7213`), a lit line under the cornice, the wall between dark; low granite walls in front washed with light. Compared at 800,1130 |
+| Konstmuseet, Götaplatsen | Seven high arches glow orange from inside (`#a54a0f` to `#cc7213`), a lit line under the cornice, the wall between dark; low granite walls in front washed with light. In the game since #395: arches lit yellow, wall too |
 | Poseidon | Green light on the bronze |
 | Älvsborgsbron | Main cables as bright white lines, towers and road lit. Compared at -4350,2000: dark |
 | Järntorget's fountain | White light in the bowl; the brick corner house behind it washed pink |
