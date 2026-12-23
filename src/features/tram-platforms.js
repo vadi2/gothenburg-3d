@@ -92,7 +92,8 @@ function* build(ctx) {
       q.face = FACE + shift[i] + (shift[i + 1] - shift[i]) * (u - i);
       q.d = d;
       q.width = 0;
-      for (let w = 0; w <= WIDTHS[0] + 0.01; w += 0.2) {
+      const up = ctx.bridges?.trackAt?.('tram', q.x, q.z) ?? -Infinity; // on a viaduct (bridges.js) the doors open far above the ground
+      for (let w = 0; w <= WIDTHS[0] + 0.01 && !(up > H(q.x, q.z) + 0.1); w += 0.2) {
         const o = q.face + w;
         if (!free(q.x + q.rx * o, q.z + q.rz * o, w < 0.3)) break;
         q.width = w;
