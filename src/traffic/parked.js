@@ -17,6 +17,7 @@ const NEAR = { standard: 10, cinematic: 45 }, PLAIN = { standard: 45, cinematic:
 const TINY = { standard: 110, cinematic: 230 }, ROOM_TINY = 900; // from here on all are drawn with one shape of some 60 triangles, without a shadow
 const PEOPLE = new Set([PART.SKIN, PART.HAIR, PART.SHIRT]);
 const PITCH = 5.9, STRIP = 2.05;        // m along the kerb per car, and of the street's width that they take
+const SLIM = 1.905;                      // m: the widest car where both kerbs are full, so that others get through between them
 const ROAD_Y = 0.14, LANE = 1.05;       // m: top of the asphalt, see roads.js; from the middle of what is left of the street to the middle of a lane
 const LAWNS = new Set(['grass', 'playground', 'pitch', 'garden', 'flowerbed', 'pedestrian', 'dog_park', 'track']); // of the landuse layer: no cars
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']), PATH_HALF = 1.3;
@@ -143,7 +144,8 @@ function* plan(ctx, segments, landuse, pick) {
 }
 
 /**
- * Generator: cars along one kerb of the residential streets, the right one where the street is one-way, facing the way the traffic goes. `lanes`: of the traffic's network.
+ * Generator: cars along the residential streets, facing the way the traffic goes: at one kerb, the right one where the street is one-way,
+ * or at both where it is one-way between rows of houses, as beside Avenyn (docs/reference/cars-and-traffic.md). `lanes`: of the traffic's network.
  * Returns { cars, moved: [[lane, offset, rows]] }: how far from the middle of the street the lanes run beside those rows, to leave room.
  */
 function* kerbs(ctx, segments, lanes, pick) {
@@ -162,19 +164,30 @@ function* kerbs(ctx, segments, lanes, pick) {
     const random = rng(4001 + n++ * 31), mood = 0.75 + 0.35 * random(), from = 12, to = length - 13; // the lanes need the ends to move over, see offsetAt in traffic.js
     const way = (i) => Math.atan2(xz[2 * i + 2] - xz[2 * i], xz[2 * i + 3] - xz[2 * i + 1]);
     const rows = [];                               // from, to: where they stand along this lane
-    let i = 0;
-    for (let s = from + PITCH / 2 + random() * 2; s < to - PITCH / 2; s += PITCH) {
+    const houses = (mx, mz, nx, nz) => [3.5, 5, 8, 11].find((d) => ctx.blockedAt(mx + nx * (half + d), mz + nz * (half + d)));
+    let i = 0, seen = 0, lined = 0;
+    if (!lane.reverse) for (let s = from; s < to; s += 8) {
+      while (i < cum.length - 2 && cum[i + 1] < s) i++;
+      const a = way(i), mx = xz[2 * i] + Math.sin(a) * (s - cum[i]), mz = xz[2 * i + 1] + Math.cos(a) * (s - cum[i]);
+      seen++;
+      if (houses(mx, mz, -Math.cos(a), Math.sin(a)) <= 8 && houses(mx, mz, Math.cos(a), -Math.sin(a)) <= 8) lined++;
+    }
+    const both = lined > seen * 0.5;
+    for (const side of both ? [1, -1] : [1]) for (let s = (i = 0, from)  + PITCH / 2 + random() * 2; s < to - PITCH / 2; s += PITCH) {
       if (lane.zebras.some((z) => s > z - 13 && s < z + 7)) continue; // ten metres before a zebra must be free
       while (i < cum.length - 2 && cum[i + 1] < s) i++;
       let j = i, k = i; // in a bend only if it is slight: those who drive past swing out
       while (j > 0 && cum[j] > s - 10) j--;
       while (k < cum.length - 2 && cum[k + 1] < s + 10) k++;
       if (Math.cos(way(j) - way(k)) < 0.985) continue;
-      const l = cum[i + 1] - cum[i], ux = (xz[2 * i + 2] - xz[2 * i]) / l, uz = (xz[2 * i + 3] - xz[2 * i + 1]) / l, nx = -uz, nz = ux; // n: to the right
-      const { type, paint } = pick(random), out = half - 0.09 - type.width / 2 - random() * 0.09;
+      const l = cum[i + 1] - cum[i], ux = (xz[2 * i + 2] - xz[2 * i]) / l, uz = (xz[2 * i + 3] - xz[2 * i + 1]) / l, nx = -uz * side, nz = ux * side; // n: to the kerb, on the right for side 1
+      let car = pick(random);
+      for (let t = 0; both && car.type.width > SLIM && t < 20; t++) car = pick(random);
+      if (both && car.type.width > SLIM) continue;
+      const { type, paint } = car, out = half - (both ? 0.03 : 0.09) - type.width / 2 - random() * (both ? 0.02 : 0.09);
       const mx = xz[2 * i] + ux * (s - cum[i]), mz = xz[2 * i + 1] + uz * (s - cum[i]), x = mx + nx * out, z = mz + nz * out;
-      const wall = [3.5, 5, 8, 11].find((d) => ctx.blockedAt(mx + nx * (half + d), mz + nz * (half + d)));
-      if (random() > mood * (wall <= 5 ? 0.9 : wall ? 0.4 : 0.12)) continue; // full where the houses stand at the pavement, few among villas
+      const wall = houses(mx, mz, nx, nz);
+      if (random() > mood * (both && wall <= 8 ? 1 : wall <= 5 ? 0.9 : wall ? 0.4 : 0.12)) continue; // full where the houses stand at the pavement, few among villas
       let clear = !ctx.roofAt?.(x, z) && !ctx.nearestRoad(x, z, 2.6, isPath);
       const wide = type.width / 2, long = type.length / 2; // its sides and corners: some houses stand right at the kerb
       for (const w of [wide, -wide]) for (const e of [-long, 0, long]) clear &&= !ctx.blockedAt(x + ux * e + nx * w, z + uz * e + nz * w);
@@ -190,12 +203,12 @@ function* kerbs(ctx, segments, lanes, pick) {
       }
       if (!clear) continue;
       const rot = Math.atan2(ux, uz) + (random() - 0.5) * 0.03, f = type.wheelbase / 2, front = ground(x + ux * f, z + uz * f), back = ground(x - ux * f, z - uz * f);
-      const left = ground(x - nx * 0.8, z - nz * 0.8), right = ground(x + nx * 0.8, z + nz * 0.8);
+      const left = ground(x + uz * 0.8, z - ux * 0.8), right = ground(x - uz * 0.8, z + ux * 0.8);
       cars.push({ x, z, y: (front + back) / 2 + ROAD_Y - LIFT, rot, pitch: -Math.atan2(front - back, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), fade: 0.45 + 0.2 * random(), kerb: true });
       const last = rows[rows.length - 1];
       if (last && s - 4.5 - last[1] < 10) last[1] = s + 4.5; else rows.push([s - 4.5, s + 4.5]);
     }
-    if (rows.length && !lane.reverse) moved.push([lane, -STRIP / 2, rows]); // one-way: the middle of what is left
+    if (rows.length && !lane.reverse) moved.push([lane, both ? 0 : -STRIP / 2, rows]); // one-way: the middle of what is left
     else if (rows.length) moved.push([lane, LANE - STRIP / 2, rows], [lane.reverse, LANE + STRIP / 2, rows.map(([a, b]) => [length - b, length - a])]);
     if (n % 4 === 0) yield;
   }
