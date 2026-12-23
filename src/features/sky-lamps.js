@@ -51,7 +51,7 @@ function glow(THREE, ctx, lights, uniforms) {
   for (let i = 0; i < n; i++) {
     const x = lights[3 * i], z = lights[3 * i + 2], y = ctx.heightAt(x, z);
     heads.set([x, lights[3 * i + 1] - 0.05, z], 3 * i);
-    pools.set([x, y + 0.22, z], 3 * i);
+    pools.set([x, y + 0.32, z], 3 * i); // above pavements (0.22) and tram platforms (0.3)
     slopes[2 * i] = (ctx.heightAt(x + 4, z) - ctx.heightAt(x - 4, z)) / 8;
     slopes[2 * i + 1] = (ctx.heightAt(x, z + 4) - ctx.heightAt(x, z - 4)) / 8;
   }
