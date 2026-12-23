@@ -52,11 +52,14 @@ export const startUndrawn = (page) => page.addInitScript(`{
 }`);
 
 /** With drawing off: draws one frame, which then stays on the screen, for a screenshot. Every frame more can take half a
- *  minute on a busy machine. */
+ *  minute on a busy machine. Returns what was drawn: { drawCalls, triangles }. */
 export const drawOnce = (page) => page.evaluate(() => new Promise((done) => {
   const { renderer } = window.__game.ctx, off = renderer.render;
   renderer.render = window.__render;
-  requestAnimationFrame(() => { renderer.render = off; done(); }); // asked after the game loop, so it runs after it
+  requestAnimationFrame(() => { // asked after the game loop, so it runs after it
+    renderer.render = off;
+    done({ drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles });
+  });
 }));
 
 /** For tests that step the game themselves and need the finished city: trees, kerbs and the like are built in a few

@@ -9,11 +9,14 @@ import { NEW_HOUSES, NEW_TOWN } from './districts/new-town.js';
  * Looks a building can be given as `b.look`. `walls`: colours to pick from; `brick`: laid in brick; `seed`: the details the
  * shader makes up; `roof`: its shape where the map has none; `cap`: colour of the roof edge, on small houses too; `board`: its height in metres; `gable`: end walls without
  * windows, in this colour; `h`: height in decimetres and how much it varies; `stack`: one brick chimney on the flat roof;
+ * `plain`: no balconies; `hall`: Kopparbunken, see copper-hall.js, and how much its roof rises;
  * `tower`: a slab standing on the roof, { ring, h, wall, brick, cap }.
  */
 export const LOOKS = {
   ...POSTWAR,
   ...NEW_TOWN,
+  // Chalmers: red-brown brick, a green copper edge, no balconies.
+  campus: { style: LAMELLA, walls: ['#6f5144', '#684a3e', '#79594a', '#64473b'], brick: 1, roof: 'flat', cap: '#75897f', board: 0.8, plain: 1, h: [122, 46] },
   // Prästgårdsängen, 1965: strips of copper between rows of windows, gables of brown pebble-faced panels.
   copperSlab: { style: MODERN, walls: ['#6c7672'], seed: 80, roof: 'flat', cap: '#849690', gable: '#6d635f', h: [262, 0] },
   // Prästgårdsgatan, 1960s: one floor of red brick around a courtyard, with a black edge to the roof.
@@ -28,6 +31,7 @@ export const LOOKS = {
 
 // Whole neighbourhoods seen in photos (docs/reference/suburbs.md): [west, south, east, north] in metres, the kinds of building, the look.
 const PLACES = [
+  { area: [400, -2360, 880, -1610], kinds: ['university'], look: 'campus', under: 200 },
   { area: [2385, -225, 2475, 40], kinds: ['apartments'], look: 'copperSlab' },
   { area: [2385, -358, 2665, -276], kinds: ['house'], look: 'atrium' },
   { area: [1945, 205, 2062, 335], kinds: ['semidetached_house', 'terrace', null], look: 'brownBrick', most: 200 },
@@ -56,7 +60,7 @@ export function settleSuburbs(buildings, chance) {
   let named = settlePostwar(buildings) + settlePostwar(buildings, NEW_HOUSES);
   for (const b of buildings) {
     if (b.mh || b.look) continue;
-    const [x, y] = b.r[0], place = PLACES.find((p) => within(p.area, x / 10, y / 10) && p.kinds.includes(b.c ?? null) && (!p.most || big(b.r[0]) < p.most) && (b.c || big(b.r[0]) > 40));
+    const [x, y] = b.r[0], place = PLACES.find((p) => within(p.area, x / 10, y / 10) && p.kinds.includes(b.c ?? null) && (!p.most || big(b.r[0]) < p.most) && !(b.h > p.under) && (b.c || big(b.r[0]) > 40));
     if (place) {
       b.look = place.look; named++;
       const { h } = LOOKS[b.look];

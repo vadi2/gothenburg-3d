@@ -409,7 +409,7 @@ function streets(p, f, at) {
 }
 
 export default [{
-  name: 'Nordstan', at: [80, -10], origin: ORIGIN, heading: HEADING, door: L([46, -98]), keep: 210,
+  name: 'Nordstan', at: [80, -10], origin: ORIGIN, heading: HEADING, door: L([46, -98]), keep: 210, fine: true,
   build(p, f) {
     const at = (v) => p.ground(...L(v)); // height of the pavement
     castHouse(p, f, at([32, -153])); marbleHouse(p, f, at([56, -71])); thule(p, f, at([80, 5]));
