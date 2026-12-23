@@ -796,14 +796,15 @@ function* buildNetwork(segments, points) {
   for (const s of segments) {
     if (++count % 1000 === 0) yield;
     if (s.t !== 'road' || (s.tu && !s.tube) || !CLASS[s.c]) continue; // tube: the first stretch of a tunnel (tunnel-mouths.js)
-    const xz = flatToXZArray(s.p), n = xz.length;
+    let xz = flatToXZArray(s.p);
+    const n = xz.length, against = s.ow === 2; // one-way, but drawn from its end to its start
     if (n < 4) continue;
-    const a = nodeAt(s.p, 0), b = nodeAt(s.p, n - 2);
+    const a = nodeAt(s.p, against ? n - 2 : 0), b = nodeAt(s.p, against ? 0 : n - 2);
+    if (against) xz = reversed(xz);
     if (s.no && s.no !== ONLY_BUSES) { a.closed = b.closed = true; continue; }
     a.degree++; b.degree++;
-    segs.push({ xz, a, b, c: s.c, name: s.n || null, seg: s, bridge: !!(s.br || s.tube), oneway: s.c === 'motorway' || s.c === 'trunk' || isRamp(s), length: polyLength(xz), turn: totalTurn(xz) });
+    segs.push({ xz, a, b, c: s.c, name: s.n || null, seg: s, bridge: !!(s.br || s.tube), oneway: !!s.ow || s.c === 'motorway' || s.c === 'trunk' || isRamp(s), length: polyLength(xz), turn: totalTurn(xz) });
   }
-  yield* markDualCarriageways(segs);
   yield* markRoundabouts(segs);
 
   for (const g of segs) {
@@ -827,7 +828,13 @@ function* buildNetwork(segments, points) {
     laneGrid.insert(l, minx, minz, maxx, maxz);
   }
   yield;
-  // Nobody turns into a street that is closed to them, nor into a one-way street that only leads to one.
+  // Where only a driveway goes on, there is no traffic to go on with.
+  for (const s of segments) {
+    if (++count % 1000 === 0) yield;
+    if (s.t !== 'road' || s.c !== 'service' || s.tu) continue;
+    for (let i = 0; i < s.p.length; i += 2) { const node = nodes.get(s.p[i] * 1e6 + s.p[i + 1]); if (node && !node.out.length) node.closed = true; }
+  }
+  // Nobody turns into a street that is closed to them, nor into a one-way street that only leads there.
   for (const l of lanes) l.closed = l.seg.no === ONLY_BUSES;
   closeTraps(lanes, 'closed');
   closeTraps(lanes, 'busClosed');
@@ -927,51 +934,7 @@ function makeLane(g, xz, from, to) {
   };
 }
 
-/**
- * The data has no one-way tags, but both halves of a divided street are drawn in driving direction:
- * a parallel, opposite segment on our left within 30 m means both are one-way.
- */
-function* markDualCarriageways(segs) {
-  const samples = (g) => {
-    const out = [], n = Math.max(1, Math.round(g.length / 20));
-    let i = 0, acc = 0;
-    for (let k = 0; k < n; k++) {
-      const want = ((k + 0.5) / n) * g.length;
-      for (; i < g.xz.length - 4; i += 2) {
-        const l = Math.hypot(g.xz[i + 2] - g.xz[i], g.xz[i + 3] - g.xz[i + 1]);
-        if (acc + l >= want) break;
-        acc += l;
-      }
-      const dx = g.xz[i + 2] - g.xz[i], dz = g.xz[i + 3] - g.xz[i + 1], l = Math.hypot(dx, dz) || 1, t = (want - acc) / l;
-      out.push({ g, x: g.xz[i] + dx * t, z: g.xz[i + 1] + dz * t, dx: dx / l, dz: dz / l });
-    }
-    return out;
-  };
-  const streets = new Map();
-  let count = 0;
-  for (const g of segs) {
-    if (++count % 500 === 0) yield;
-    if (!g.name || g.oneway) continue;
-    if (!streets.has(g.name)) streets.set(g.name, []);
-    streets.get(g.name).push(...samples(g));
-  }
-  for (const street of streets.values()) {
-    if (++count % 20 === 0) yield;
-    const hits = new Map(), total = new Map();
-    for (const p of street) {
-      total.set(p.g, (total.get(p.g) || 0) + 1);
-      for (const q of street) {
-        const ex = q.x - p.x, ez = q.z - p.z;
-        if (ex > 34 || ex < -34 || ez > 34 || ez < -34 || q.g === p.g || p.dx * q.dx + p.dz * q.dz > -0.9) continue;
-        const left = ex * p.dz - ez * p.dx, along = Math.abs(ex * p.dx + ez * p.dz);
-        if (left > 4 && left < 30 && along < 14) { hits.set(p.g, (hits.get(p.g) || 0) + 1); break; }
-      }
-    }
-    for (const [g, n] of hits) if (n >= total.get(g) * 0.5) g.oneway = true;
-  }
-}
-
-/** Small, round, counter-clockwise loops of segments are roundabouts: one-way. */
+/** Small, round, counter-clockwise loops of segments are roundabouts: one-way, which the data leaves unsaid. */
 function* markRoundabouts(segs) {
   const out = new Map();
   for (const g of segs) { if (!out.has(g.a)) out.set(g.a, []); out.get(g.a).push(g); }

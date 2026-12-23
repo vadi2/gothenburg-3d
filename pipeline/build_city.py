@@ -161,9 +161,9 @@ def span(rule):
 
 def stretches(r, g0, houses):
     """Cuts a road or railway where its tunnels begin and end, and where cars may no longer drive:
-    (geometry, in a tunnel?, flags, level, "no" of street_access.py) of each stretch."""
+    (geometry, in a tunnel?, flags, level, ["no", "ow"] of street_access.py) of each stretch."""
     under = tunnels(r, g0, houses)
-    access = street_access.spans(r, g0.length) if r["subtype"] == "road" else [[0, 1, None]]
+    access = street_access.spans(r, g0.length) if r["subtype"] == "road" else [[0, 1, None, None]]
     cuts = sorted({0, 1, *(v for t in under for v in t), *(a[0] for a in access)})
     cut = under or len(access) > 1
     for a, b in zip(cuts, cuts[1:]):
@@ -176,7 +176,7 @@ def stretches(r, g0, houses):
             level = lr.get("value") or level
         if under and r["subtype"] == "rail":
             level = min(level, -1) if tunnel else max(level, 0)
-        yield substring(g0, a, b, normalized=True) if cut else g0, tunnel, flags, level, next(n for _, end, n in access if b <= end)
+        yield substring(g0, a, b, normalized=True) if cut else g0, tunnel, flags, level, next(a[2:] for a in access if b <= a[1])
 
 
 def roads(raw, blds):
@@ -186,7 +186,7 @@ def roads(raw, blds):
         g0 = proj_geom(wkb.loads(r["geometry"]))
         parts = [(ln, *rest) for g, *rest in stretches(r, g0, houses) for ln in lines(g.intersection(CLIP))]
         spans = iter(bridge_spans(r, [p[0] for p in parts], g0)) if r["subtype"] == "rail" else None
-        for ln, tunnel, flags, level, no in parts:
+        for ln, tunnel, flags, level, (no, ow) in parts:
             on_bridge = next(spans) if spans else None
             if ln.length < 0.5:
                 continue
@@ -198,6 +198,7 @@ def roads(raw, blds):
             name = (r.get("names") or {}).get("primary")
             if name: s["n"] = name
             if no: s["no"] = no
+            if ow: s["ow"] = ow
             if on_bridge: s["bs"] = (on_bridge, ln.length)
             segs.append(s)
     clear_doorsteps.fix(segs)  # no cars on the steps of the exchange and the town hall
