@@ -309,7 +309,11 @@ def main(data):
                         moored += [k + (4 if side < 0 else 0), round(x * 10), round(y * 10), round((h % (2 * math.pi)) * 100)]
                         break
                 s += size[0] + rnd.uniform(*gap)
-    print("at piers:", len(placed) - quays)
+    # Sannegårdshamnen has pontoons with boats of its own (src/bridges/pontoons.js)
+    dock = Polygon([(-2475, -240), (-2466, -100), (-2436, 60), (-2388, 170), (-2296, 170), (-2296, -60), (-2340, -240)])
+    keep = [i for i, g in enumerate(placed) if not dock.intersects(g)]
+    placed, moored = [placed[i] for i in keep], [v for i in keep for v in moored[4 * i:4 * i + 4]]
+    print("at piers, about:", len(placed) - quays)
     print("moored:", len(placed), [sum(t % 4 == k for t in moored[::4]) for k in range(len(MOORED))])
 
     flat = lambda pts: [round(v * 10) for p in pts for v in p]
