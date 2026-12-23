@@ -70,7 +70,7 @@ export function flagpole(T) {
 }
 
 /** Leaves that stand out all round from (x, y, z), r long; rise: 0 flat, 1 upright. Lit from above on both sides, as leaves let light through. */
-function tuft(T, parts, x, y, z, r, many, rise, luck, colours) {
+export function tuft(T, parts, x, y, z, r, many, rise, luck, colours) {
   for (let i = 0; i < many; i++) {
     const h = Math.abs(Math.sin((i + 1) * 12.9 + luck * 78.2) * 437.5) % 1, a = 6.283 * (i / many) + h, up = Math.min(1.5, (rise + 0.45 * (h - 0.4)) * 1.5), l = r * (0.7 + 0.5 * h), w = 0.27 * l;
     const c = Math.cos(a), s = Math.sin(a), flat = Math.cos(up), tall = Math.sin(up), at = (m, side) => [x + c * m * flat - s * side, y + m * tall - 0.25 * m * m / r, z + s * m * flat + c * side];
