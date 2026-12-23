@@ -601,7 +601,7 @@ export default {
     const staticBlockedAt = ctx.blockedAt;
     ctx.blockedAt = (x, z) => {
       const c = staticBlockedAt(x, z);
-      if (c || !close.length) return c;
+      if (c || !close.length || ctx.placing) return c;
       const v = vehicleAt(x, z);
       return v && !v.overBike ? { kind: 'vehicle', data: v } : null;
     };

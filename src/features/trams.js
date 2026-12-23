@@ -124,7 +124,7 @@ export default {
 
     // The bike asks ctx.blockedAt every frame, so trams simply join the answer as moving colliders.
     const staticBlockedAt = ctx.blockedAt;
-    ctx.blockedAt = (x, z) => staticBlockedAt(x, z) || (ctx.mode === 'ride' && carAt(x, z)) || null;
+    ctx.blockedAt = (x, z) => staticBlockedAt(x, z) || (ctx.mode === 'ride' && !ctx.placing && carAt(x, z)) || null;
 
     ctx.trams = { list: trams, at: carAt, onBell(fn) { bellFns.push(fn); }, network: net };
     ctx.stats.trams = trams.length;

@@ -64,7 +64,12 @@ export function createContext({ renderer, scene, camera, onProgress }) {
      * true (finished) or this feature's part of the frame is used up, and returns whether it finished. See spare-time.js.
      * weight: more than 1 for what the player misses most.
      */
-    spare(step, weight = 1) { return time.spare(step, weight); },
+    spare(step, weight = 1) {
+      ctx.placing = true;
+      try { return time.spare(step, weight); } finally { ctx.placing = false; }
+    },
+    /** True inside spare(): blockedAt leaves out trams and cars then, or a lamp would step aside for a tram that passes. */
+    placing: false,
 
     /**
      * Static obstacles the bike cannot enter. ring: Float64Array [x,z,...] in world metres.
