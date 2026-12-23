@@ -41,7 +41,7 @@ same photo are more reliable than any single value.
 | Lundbyleden | -160,-2005 | Flat and bare: no banks, sign gantries or outer guard rails | highways |
 | Lindholmen | -1893,-86; -1905,20 | Hill without its rock and woods, old lanterns, Karlatornet's lines | trees, walls, roofs, furniture |
 | Hisingsbron, Älvsborgsbron | -130,-790; -4350,2000 | Shape and colour of the towers, no truss | bridges |
-| River and opera | -200,-640 | Opera white instead of red; water too rough | water, walls |
+| River and opera | -200,-640 | Water too rough and hardly mirrors anything; the opera was fixed in #406 | water, walls |
 
 ## Not covered yet
 Gårda and the eastern districts; cars and markings close up. Photos so far are few, mostly
