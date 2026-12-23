@@ -296,6 +296,7 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
     const a = at[i], b = at[i + 1], l = b ? Math.hypot(b.x - a.x, b.z - a.z) : 0;
     const reachFrom = (c) => {
       if (c.n && f > 0 && (a === c.n ? b !== c.m : b === c.n && a !== c.m)) return; // the ramp of another way off the bridge
+      if (c.n && b && (c.dist.has(a) ? a !== c.n && a.street && !c.dist.has(b) : b !== c.n && b.street)) return; // beyond the street it leads to
       const d = Math.min((c.dist.get(a) ?? Infinity) + (l * f) / cost, b ? (c.dist.get(b) ?? Infinity) + (l * (1 - f)) / cost : Infinity);
       y = Math.max(y, c.y - c.slope * Math.max(0, (c.s === s && c.i === i + 1 ? Math.min(d, (l * Math.abs(f - c.t)) / cost) : d) - c.half));
     };
@@ -408,13 +409,24 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
     walk(n, [m], 0, 0);
     return out;
   }
-  for (const id of joints) {
-    const n = nodes.get(id), y = heightOf(id);
-    if (!n) continue;
+  // A path that is up there on one side of the road crosses it on the level.
+  const pavements = new Map(), arrives = (m, y) => pavements.get(m) > y - 1 || m.tops?.some((c) => c.y - c.slope * Math.max(0, c.dist.get(m) - c.half) > y - 1);
+  const tops = [];
+  // Stairs and paths that leave the pavement of a raised road somewhere along the way.
+  for (const path of paths.values()) if (path.along) path.at.forEach((n, k) => {
+    if (n.links.length < 3) return;
+    const low = ground(n.x, n.z), y = height(path, k, 0, n.x, n.z, low);
+    pavements.set(n, y);
+    if (k > 0 && k < path.at.length - 1 && y - low >= JOINT) tops.push({ n, y, walk: true, own: [path.at[k - 1], path.at[k + 1]] });
+  });
+  for (const id of joints) if (nodes.has(id)) tops.push({ n: nodes.get(id), y: heightOf(id), walk: (water.joints.get(id) ?? above.joints.get(id)).walk });
+  for (const { n, y, walk, own } of tops) {
     const ways = n.links.map(([m]) => { const l = Math.hypot(m.x - n.x, m.z - n.z) || 1; return [(m.x - n.x) / l, (m.z - n.z) / l]; });
-    if (y - ground(n.x, n.z) > UNDER && !(water.joints.get(id) ?? above.joints.get(id)).walk && !n.links.some((q) => q[3]) && ways.some((a) => ways.some((b) => a[0] * b[0] + a[1] * b[1] < -0.7))) continue;
+    if (y - ground(n.x, n.z) > UNDER && !walk && !n.links.some((q) => q[3] || arrives(q[0], y)) && ways.some((a) => ways.some((b) => a[0] * b[0] + a[1] * b[1] < -0.7))) continue;
     for (const link of n.links) {
-      const [m, l] = link, dist = spread([[m, l]]).set(n, 0);
+      const [m, l] = link;
+      if (own && (own.includes(m) || (m.street && Math.abs(base(m) - y) < 1))) continue; // nothing to climb: along the pavement, or onto its road
+      const dist = spread([[m, l]]).set(n, 0);
       const c = { s: null, i: -1, t: 0, y, half: offBridge(n, link, y) + 0.5, dist, n, m };
       if (!fits(c)) continue;
       // Stairs lead all the way down: the ground is reached at their foot.
