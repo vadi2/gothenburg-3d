@@ -138,8 +138,9 @@ async function setup() {
   const inWater = (x, z) => water.some((w) => w.r && w.r.reduce((c, r) => c !== inRing(r, x, z), false));
 
   // Trees, kerbs and pavements are built in slices after `ready`; wait, so we test the finished city.
+  // The limit catches a build that hangs. It is as long as the one for loading: with a quarter of a core the work itself takes over 60 s.
   for (const t = Date.now(); !(ctx.trees && ctx.stats.streetProps);) {
-    if (Date.now() - t > 60_000) throw new Error('trees / street details never finished');
+    if (Date.now() - t > 180_000) throw new Error('trees / street details never finished');
     ctx._update(0.1);
     await new Promise((done) => setTimeout(done, 0));
   }
