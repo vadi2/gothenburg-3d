@@ -34,12 +34,12 @@ export function dressRow(t, d, { ax, ay, ux, uy, L, base, bottom, eaves, floors,
   const luck = (u, f) => Math.floor(hash01((ax + ux * u) * 1.7 + (ay + uy * u) * 3.1 + f * 7.9) * 254);
   const low = (u) => ground(Math.min(1, Math.max(0, u / L)));
   const doors = []; // to the stairs of the homes, where the house has its steps
-  if (door) for (let b = (door - 1) % ENTRANCES; b < bays; b += ENTRANCES) { const u = ((b + 0.5) * L) / bays; if (u > 1 && u < L - 1 && !gates.some((o) => u > o[0] * L - 1.2 && u < o[1] * L + 1.2)) doors.push(u); }
+  if (door) for (let b = (door - 1) % ENTRANCES; b < bays; b += ENTRANCES) { const u = ((b + 0.5) * L) / bays; if (u > 1 && u < L - 1 && !gates.some((o) => u > o[0] * L - 1.2 && u < o[1] * L + 1.2)) doors.push([u, b === door - 1]); }
   t.setDepth(0);
 
   /** `n` panes beside each other in one white frame, w wide in all: one window of a home. */
   const window_ = (c, w, y0, y1, n, f, o = 0.02, frame = d.white) => {
-    if (!f && doors.some((u) => Math.abs(u - c) < w / 2 + 1.1)) return;
+    if (!f && doors.some(([u]) => Math.abs(u - c) < w / 2 + 1.1)) return;
     if (low(c) > y0 - 0.15 || open.some(([a, b, h]) => h > y0 - 0.2 && c + w / 2 > a - 0.2 && c - w / 2 < b + 0.2)) return;
     const H = y1 - y0, to = n * 1.35, l = Math.max(2, n) * 1.35;
     paint(frame); flat(c - w / 2 - 0.09, c + w / 2 + 0.09, y0 - 0.09, y1 + 0.09, o);
@@ -48,11 +48,16 @@ export function dressRow(t, d, { ax, ay, ux, uy, L, base, bottom, eaves, floors,
     paint(frame); for (let i = 1; i < n; i++) { const u = c - w / 2 + (i * w) / n; flat(u - 0.035, u + 0.035, y0, y1, o + 0.016); }
   };
 
-  for (const u of doors) {
-    const g = low(u), o = g > 0.4 ? g : 0, y = Math.max(0.02, g + 0.04);
+  for (const [u, main] of doors) {
+    // Where the ground climbs the wall the door climbs with it, and where it falls too far for steps the door goes down to it.
+    const g = low(u), down = !main && g < -0.65, o = down || g > 0.4 ? g : 0, y = down ? g + 0.04 : Math.max(0.02, g + 0.04);
     paint(d.white); flat(u - 0.95, u + 0.95, Math.min(y, o + 0.4), o + 2.5, 0.02);
     paint(d.door); flat(u - 0.85, u + 0.85, Math.min(y, o + 0.4), o + 2.4, 0.03);
-    paint('#4a5a60', LAMPLIT, 255); flat(u - 0.72, u + 0.1, y + 0.3, o + 2.25, 0.04); flat(u + 0.22, u + 0.72, y + 0.3, o + 2.25, 0.04);
+    // The lamp hangs in the ceiling: the glass is brightest at the top.
+    [['#333f44', 0.3, 0.95], ['#414f55', 1.03, 1.65], ['#4a5a60', 1.65, 2.25]].forEach(([hex, y0, y1]) => {
+      const a = Math.max(y0 + o, y + 0.3); if (a > y1 + o - 0.05) return;
+      paint(hex, LAMPLIT, 255); flat(u - 0.72, u + 0.1, a, y1 + o, 0.04); flat(u + 0.22, u + 0.72, a, y1 + o, 0.04);
+    });
   }
 
   if (!pairedWall(L)) { // an end wall: a narrow and a wide window on each floor
