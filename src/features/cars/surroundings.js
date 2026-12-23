@@ -20,3 +20,39 @@ export function surroundings() {
   around.magFilter = THREE.LinearFilter; around.minFilter = THREE.LinearMipmapNearestFilter; around.generateMipmaps = true; around.needsUpdate = true;
   return around;
 }
+
+/**
+ * Windows from ten metres off are one dark sheet without an interior behind it. This follows the look through such a pane to
+ * where it leaves the cabin again: 1 = out through another window, 0 = a door, a seat or the roof lining is in the way.
+ * p: where it goes in and d: its direction, both as the car sees them. car: seat (forward), eyes (height), foot of the windows
+ * (height; negative = a wall behind the seats). The seats are those of interior() in traffic/models.js.
+ */
+export const THROUGH_WINDOW = `
+varying vec3 vInside, vInto, vCabin;
+float rounded(vec2 p, vec2 size, float r) { p = abs(p) - size + r; return length(max(p, 0.0)) + min(max(p.x, p.y), 0.0) - r; }
+float throughWindow(vec3 p, vec3 d, vec3 car, float soft) {
+  float e = max(soft, 0.012), eyes = car.y, seat = car.x - 0.3;
+  d = mix(d, vec3(1e-4), vec3(lessThan(abs(d), vec3(1e-4))));
+  float side = ((d.x > 0.0 ? 0.72 : -0.72) - p.x) / d.x, end = ((d.z > 0.0 ? car.x + 1.0 : car.z < 0.0 ? seat : car.x - 1.75) - p.z) / d.z;
+  float far = max(min(side, end), 0.0);
+  vec3 q = p + d * far;
+  float open = smoothstep(-e, e, q.y - abs(car.z) - 0.03) * smoothstep(-e, e, eyes + 0.2 - q.y);
+  if (side < end) open *= smoothstep(-e, e, abs(q.z - seat) - 0.05); // the pillar between the doors
+  else if (car.z < 0.0 && d.z < 0.0) return 0.0;
+  for (int row = 0; row < 2; row++) {
+    float z = seat - 0.86 * float(row), back = eyes - 0.1, head = row == 0 ? eyes + 0.085 : back;
+    // The backrest and headrest as seen from ahead or behind ...
+    float t = (z - p.z) / d.z;
+    vec3 h = p + d * t;
+    h.x = abs(h.x) - 0.37;
+    float seen = rounded(h.xy - vec2(0.0, back - 0.4), vec2(row == 0 ? 0.24 : 0.4, 0.4), 0.09);
+    if (row == 0) seen = min(seen, rounded(h.xy - vec2(0.0, eyes), vec2(0.13, 0.085), 0.06));
+    if (t > 0.0 && t < far) open *= smoothstep(-e, e, seen);
+    // ... and from the side.
+    for (float s = -1.0; s < 2.0; s += 2.0) {
+      t = (0.37 * s - p.x) / d.x; h = p + d * t;
+      if (t > 0.0 && t < far) open *= 1.0 - smoothstep(-e, e, head - h.y) * smoothstep(-e, e, 0.075 - abs(h.z - z));
+    }
+  }
+  return open;
+}`;
