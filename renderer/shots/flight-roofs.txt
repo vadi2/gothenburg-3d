@@ -1,0 +1,6 @@
+# Over the roofs towards Skansen Kronan, and round it. Scene: roofs
+all env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .6 night 1 fog 0.0014 fogheight .012 envscale .16 lights 3 ev -.4 contrast 1.5 snow 1 flakes 8 stop 5.6
+t 0 eye -450,28,880 at -640,24,1090 focal 45 focus 180
+t 14 eye -500,38,905 at -700,28,1130 focal 45 focus 200
+t 28 eye -560,46,960 at -690,38,1150 focal 45 focus 200
+t 40 eye -590,60,1010 at -760,20,1190 focal 40 focus 260
