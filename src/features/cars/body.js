@@ -138,7 +138,7 @@ export function* buildCar(THREE, spec, detail) {
   const footAt = (z) => { let i = A, j = B; for (let k = 0; k < 24; k++) { const c = (i + j) / 2; if (foot(c)[1] > z) i = c; else j = c; } return foot(i)[0]; };
 
   const nF = pick(11, 3, 2), fronts = range(nF, 0, o.corner), rears = range(nF, o.tail, 1), lampStops = near ? range(7, o.corner, o.z(f - 0.35)) : [];
-  const ts = sorted([...(near ? (spec.stops ?? []).map(o.z) : []), ...fronts, ...rears, ...lampStops, ...archStops(pick(14, spec.press ? 6 : 4, 2)), ...(spec.press && detail === 1 ? [o.z(axles[0] - arch - 0.01), o.z(axles[1] + arch + 0.01)] : []), tA, tB, ...range(pick(12, 2, 1), o.corner, tA), ...range(pick(10, 1, 1), tA, tB), ...range(pick(8, 1, 1), tB, o.tail)]);
+  const ts = sorted([...(near ? (spec.stops ?? []).map(o.z) : []), ...fronts, ...rears, ...lampStops, ...archStops(pick(14, spec.press ? 7 : 5, 2)), ...(spec.press && detail === 1 ? [o.z(axles[0] - arch - 0.01), o.z(axles[1] + arch + 0.01)] : []), tA, tB, ...range(pick(12, 2, 1), o.corner, tA), ...range(pick(10, 1, 1), tA, tB), ...range(pick(8, 1, 1), tB, o.tail)]);
   const stop = (t) => { let k = 0; ts.forEach((s, i) => { if (Math.abs(s - t) < Math.abs(ts[k] - t)) k = i; }); return k; };
   const nw = pick(press ? 16 : 9, press ? 3 : 2, spec.relief ? 2 : 1), ns = pick(4, 1, 1);
   const lip = (t, k = 1) => { // the rounded upper edge; k = 1: where the deck starts
@@ -259,7 +259,7 @@ export function* buildCar(THREE, spec, detail) {
     /** A band round the wheel arches: cladding, or a rolled edge. */
     arches(look, w, out) {
       if (plain || (!near && look === C.PAINT)) return;
-      const n = pick(14, spec.press ? 6 : 5, 3);
+      const n = pick(14, spec.press ? 7 : 5, 3);
       for (const z0 of axles) {
         const lo = Math.asin(clamp((sill - tyre) / arch, -1, 1));
         m.grid(n, 1, (i, j) => { const k = lerp(lo, Math.PI - lo, i / n), q = arch + (j ? w : -0.03), y = Math.max(sill, tyre + Math.sin(k) * q); return wall(o.z(z0 + Math.cos(k) * q), y, out); }, look, { mirror: true });
@@ -307,7 +307,12 @@ function mirrors({ m, near, shell, spec }, cabin) {
   const { at = cabin.panes[1].from, look = C.PAINT, size = [0.115, 0.075] } = spec.mirror ?? {}, [x, y, z] = shell(at, (typeof cabin.low === 'function' ? cabin.low(at) : cabin.low ?? 0.08) + 0.06);
   for (const s of [-1, 1]) {
     const X = s * (x + 0.13), Y = y + size[1] * 0.7;
-    if (!near) { m.box(X, Y, z - 0.02, size[0] * 1.8, size[1] * 1.8, 0.09, look); continue; }
+    if (!near) { // four sides that lean in and a lid; nobody sees it from below
+      const at = (i, up) => { const k = up ? 0.65 : 0.9; return [X + [-1, 1, 1, -1][i % 4] * k * size[0], Y + (up ? 0.9 : -0.9) * size[1], z - 0.02 + [1, 1, -1, -1][i % 4] * k * 0.06]; };
+      m.grid(4, 1, at, look);
+      m.grid(1, 1, (i, j) => at(j ? 3 - i : i, 1), look);
+      continue;
+    }
     m.blob(X, Y, z - 0.02, size[0], size[1], 0.07, look, 14, 0, 1, 0.55);
     m.grid(1, 1, (i, j) => [X + (i ? -1 : 1) * size[0] * 0.78, Y + (j ? 1 : -1) * size[1] * 0.68, z - 0.085], C.HOUSING);
     m.bar([s * (x - 0.03), y - 0.01, z + 0.01], [X, Y - size[1] * 0.5, z], 0.02, C.BLACK);

@@ -1,0 +1,13 @@
+partdown 2
+part "Poster" {
+  material "Paper" (density: 0.0008 g/mm3)
+  color "#24405c"
+  made by print as "Print"
+  use case = part("case.part")
+  use steel = part("steel.part")
+  let x = steel.span / 2
+  let mid = (case.high + case.low) / 2
+  sketch plan on yz(x) { sheet = rect(case.w - 140, case.high - case.low - 160, center: [0, mid], corner: 6) }
+  sheet = extrude(plan, case.t - 24, both: true)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
