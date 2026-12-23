@@ -71,4 +71,5 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 **T24 (highways and railways)**
 - (1760,863), (1829,653), (1793,749): Västkustbanan is in a tunnel here, but its tracks are drawn on the ground, through eight houses
   (`home on a railway`). In the data it is one long segment marked level 1.
+- (-355,-64), Packhusplatsen: tracks marked level -1 in the data lie on the ground, across the square. They should not be drawn.
 - (121,-616): Gullbergs Strandgata ends in nothing.
