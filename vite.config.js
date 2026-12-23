@@ -73,7 +73,8 @@ export default defineConfig({
     name: 'credits-version',
     apply: 'build',
     configResolved: (config) => { root = config.root; outDir = resolve(config.root, config.build.outDir); },
-    closeBundle() {
+    closeBundle(error) {
+      if (error) return; // also called after a failed build: do not hide what went wrong
       const file = resolve(outDir, 'credits.html'), html = readFileSync(file, 'utf8');
       if (!html.includes('<!-- version -->')) throw new Error('public/credits.html lost its <!-- version --> marker');
       writeFileSync(file, html.replace('<!-- version -->', versionLine()));
@@ -82,7 +83,8 @@ export default defineConfig({
     // Finding the streets that run through buildings and the course of every bridge is slow, so the build does it from the data it ships.
     name: 'passages-and-bridges',
     apply: 'build',
-    async closeBundle() {
+    async closeBundle(error) {
+      if (error) return;
       const load = (file) => import(pathToFileURL(resolve(root, 'src', file)).href); // `vite preview` may run without src/
       const read = (name) => JSON.parse(readFileSync(resolve(outDir, `data/${name}.json`), 'utf8'));
       const write = (name, bytes) => writeFileSync(resolve(outDir, `data/${name}.bin`), gzipSync(bytes, { level: 9, memLevel: 6 })); // smaller blocks suit these better

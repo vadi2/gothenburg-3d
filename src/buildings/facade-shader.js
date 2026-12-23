@@ -3,8 +3,8 @@
 //   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height); a negative length
 //           marks an outside corner where the wall starts, a negative height one where it ends
 //           on roofs: (metres along the eaves, metres up the slope, length and height of a row of roof windows or 0, 0)
-//   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors, flags)
-import { ENTRANCES, DORMER, STEPS } from './styles.js';
+//   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors + 128 for windows close together, flags)
+import { ENTRANCES, DORMER, STEPS, FRESH, TIGHT, TIGHT_BAY } from './styles.js';
 
 const BOARD = (2.4 / 21).toFixed(5); // m, a board in the photo 'wood-panel'
 export const FACADE_PARS = /* glsl */ `
@@ -297,6 +297,8 @@ vec3 fDoor(vec2 q, vec2 half_, int style, float seed, float px, out float pane) 
 
 vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   int look = int(vFac.x + 0.5), style = look & 15, blank = look >> 4; // blank: floors a gateway keeps clear of windows
+  bool fresh = style == ${FRESH};                // flats of after 2000: post-war ones with other windows
+  if (fresh) style = 3;
   float seed = vFac.y / 255.0;
   float u = vWall.x, v = vWall.y;
   // Constant over a wall, but interpolation leaves rounding noise that would flicker in the hashes below.
@@ -398,7 +400,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   int flags = int(vFac.w + 0.5);
   float doorBay = float((flags >> 2) & 63) - 1.0;
   bool brick = (flags & 1) != 0, raised = (flags & 2) != 0;
-  float floors = max(vFac.z, 1.0);
+  bool tight = vFac.z > ${TIGHT - 0.5};
+  float floors = max(vFac.z - (tight ? ${TIGHT}.0 : 0.0), 1.0);
   vec2 p = vec2(u, v);
 
   // The wall's own axes: right, up, out. \`into\` is how far the line of sight moves along the wall for each metre it goes
@@ -496,20 +499,27 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       c *= 1.0 + near * batch * vec3(0.0, 0.16, 0.22); // some towards orange, some towards plum
       wear += batch * 0.26 + (fHash(vec2(floor(v / 1.36 + 0.3 * streak), seed * 77.0)) - 0.5) * 0.07;
     }
+    if (fresh) wear *= 0.35;                   // ten years old, not seventy
     c *= 1.0 + near * wear;
 
     // Years without a painter: none on a third of the houses, plain to see on a few. Not on houses set back or raised above others.
-    float age = raised ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
+    float age = raised || fresh ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
     if (age > 0.0) {
-      // Where the gutter leaks, brown water has run down the wall.
-      float leak = smoothstep(0.66, 0.8, fNoise(vec2(u * 0.8 + seed * 51.0, 3.0)) + 0.16 * (streak - 0.5)), reach = 1.5 + 5.0 * fNoise(vec2(u * 0.37, seed * 23.0));
-      c *= mix(vec3(1.0), vec3(0.66, 0.6, 0.52), near * age * leak * (1.0 - smoothstep(0.0, reach, H - v)));
-      if ((style == 4 || (style == 1 && v > g0)) && age > 0.5) {
-        // Paint comes off boards in long flakes, whole patches at a time, and leaves grey wood.
+      // Where the gutter leaks, brown water has run down the wall: a few places on each house, each a bunch of narrow runs that
+      // start under the eaves, sway a little and end where they dried.
+      float fall = H - 0.3 - v, spot = smoothstep(0.68 - 0.18 * age, 0.84 - 0.18 * age, fNoise(vec2(u * 0.55 + seed * 51.0, 3.0)));
+      if (spot > 0.0 && fall < 9.0) {
+        float at = u + 0.05 * fNoise(vec2(u * 3.0, v * 0.9)) + seed * 23.0, run = smoothstep(0.3, 0.75, fNoise(vec2(at * 5.5, v * 0.12)));
+        float reach = 0.8 + 6.2 * spot * (0.25 + 0.75 * run) * (0.35 + fNoise(vec2(at * 2.3, 7.0)));
+        float wet = (0.25 + 0.75 * run) * (1.0 + 0.5 * (fNoise(vec2(at * 31.0, v * 0.5)) - 0.5) * (1.0 - smoothstep(0.01, 0.05, px1)));
+        c *= mix(vec3(1.0), vec3(0.42, 0.34, 0.26), near * spot * wet * (0.45 + 0.4 * age) * (1.0 - smoothstep(0.1, 1.0, fall / reach)));
+      }
+      if ((style == 4 || (style == 1 && v > g0)) && age > 0.5 && photoOn < 1.0) {
+        // Paint comes off boards in long flakes, whole patches at a time, and leaves grey wood. Until the photo of it is there.
         float patchy = blotch * 0.6 + 0.4 * fNoise(p * 0.55 + seed * 19.0), flake = fNoise(vec2(u * 27.0, v * 3.1) + seed * 47.0);
         float board = fHash(vec2(floor(u / (style == 1 ? 0.2 : 0.22)), seed * 31.0)); // each board holds its paint in its own way
         float bare = smoothstep(0.0, 0.02 + 3.0 * px1, patchy * 0.6 + flake * 0.34 + 0.1 * board + 0.2 * age - 0.08 * smoothstep(0.5, 4.0, v) - (style == 4 ? 0.79 : 0.77));
-        c = mix(c, vec3(0.3, 0.28, 0.255) * (0.75 + 0.5 * flake), near * bare);
+        c = mix(c, vec3(0.3, 0.28, 0.255) * (0.75 + 0.5 * flake), near * bare * (1.0 - photoOn));
       }
     }
   }
@@ -527,7 +537,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   // ---- plinth, and the storey a slope lays bare below the street door
-  float bay = style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
+  float bay = tight ? ${TIGHT_BAY} : style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
   float bays = floor(L / bay + 0.25);
   float bw = L / max(bays, 1.0), below = 6.35 - vColor.a * 12.75; // metres from the door's floor down to the ground
   if (abs(below) < 0.02) below = 0.0;
@@ -542,7 +552,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     under = v < 0.0 && style >= 1 && style <= 5 && blank == 0 && shallow > storey * 3.1 + 2.5;
   }
   // Long post-war blocks have a row of entrances: from here on doorBay is the nearest one with at most a few steps up to it.
-  bool stairs = style == 3 && doorBay >= 0.0 && L > 14.0 && floors > 2.5;
+  bool stairs = style == 3 && !tight && doorBay >= 0.0 && L > 14.0 && floors > 2.5;
   if (stairs) {
     float next = doorBay + floor((floor(u / bw) - doorBay) / ${ENTRANCES}.0 + 0.5) * ${ENTRANCES}.0;
     float tilt = abs(dFdx(u)) > abs(dFdy(u)) ? dFdx(below) / dFdx(u) : dFdy(below) / dFdy(u);
@@ -646,7 +656,10 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float mid = min(1.75, cellH * 0.56);
     if (style == 1) { half_ = vec2(0.52, 0.75); }
     else if (style == 2) { half_ = vec2(0.56, 0.95); if (ground && floors > 2.5) { half_ = vec2(0.85, 1.1); mid = 1.9; } }
-    else if (style == 3) half_ = vec2(0.8, 0.65);
+    else if (fresh) {
+      // Whole columns of windows down to the floor between columns of wide ones.
+      if (fHash(vec2(bi, seed * 91.0)) < 0.4) { half_ = vec2(0.62, 1.08); mid = 1.24; } else { half_ = vec2(1.05, 0.78); mid = 1.62; }
+    } else if (style == 3) half_ = tight ? vec2(0.52, 0.78) : vec2(0.8, 0.65);
     else if (style == 4) half_ = vec2(0.5, 0.62);
     else if (style == 5) half_ = seed < 0.45 ? vec2(bw * 0.46, cellH * 0.31) : seed < 0.75 ? vec2(bw * 0.3, cellH * 0.3) : vec2(bw * 0.46, cellH * 0.42);
     else if (style == 6) { half_ = vec2(1.7, 0.45); mid = cellH * 0.72; }
@@ -692,7 +705,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec2 q = vec2(x, y - mid);
     bool arched = half_.y > half_.x && (style == 7 || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5));
     float d = fHole(q, half_, arched);
-    float frameW = banded && !ground ? 0.015 : style == 5 ? (brick ? 0.07 : 0.04) : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : 0.07;
+    float frameW = banded && !ground ? 0.015 : style == 5 ? (brick ? 0.07 : 0.04) : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : fresh ? 0.03 : 0.07;
     float far = smoothstep(0.35, 1.3, px1), bandNear = 1.0 - smoothstep(0.15, 0.5, px1);
     float area = 4.0 * half_.x * half_.y / (bw * cellH);
     float open = mix(fCov(d, px1), portal ? 0.8 : door ? 0.0 : area, far);
@@ -728,6 +741,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
 
     vec3 frameC = style == 1 || style == 4 ? vec3(0.8, 0.78, 0.72) : (style == 5 && !brick) || style == 6 ? vec3(0.12) : trim;
+    if (fresh) frameC = seed < 0.2 ? vec3(0.62, 0.63, 0.62) : vec3(0.05, 0.053, 0.058);
     vec3 white = frameC;
     // On most wooden houses the boards around a window have the colour of the wall. Red houses have white ones.
     if ((style == 1 || style == 4) && fract(seed * 19.9) < 0.65 && base.r < base.g * 2.0) frameC = min(paint * 1.1 + 0.012, vec3(0.85));
@@ -827,7 +841,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         }
         bars = max(bars, near * (1.0 - fCov(max(rail.x, rail.y), px1)));   // the casement itself
       }
-      if (bars > 0.0 && far < 1.0) inside = mix(inside, (style >= 1 && style <= 4 ? fSash(style, base, seed, white) : white) * 0.9, bars * (1.0 - far));
+      if (bars > 0.0 && far < 1.0) inside = mix(inside, (style >= 1 && style <= 4 && !fresh ? fSash(style, base, seed, white) : white) * 0.9, bars * (1.0 - far));
       // Glass mirrors and lets light through; unlike paint it hardly brightens where the sun falls on it.
       fSun *= 1.0 - 0.6 * glass * (1.0 - bars) * (1.0 - side) * open * near;
       inside *= 1.0 - 0.45 * smoothstep(half_.y - 0.22, half_.y - 0.05, q.y) * (1.0 - far) * (1.0 - 0.6 * near);
@@ -857,7 +871,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       }
     }
     // The reveal: plaster or painted board, darker the deeper it goes; the sill at the bottom catches the light.
-    vec3 reveal = (style == 1 || style == 4 || style == 5 || style == 6 ? frameC : brick ? c : mix(base, trim, 0.4)) * (1.0 - 0.4 * deep / max(depth, 0.01));
+    vec3 reveal = (style == 1 || style == 4 || style == 5 || style == 6 ? frameC : brick || fresh ? c : mix(base, trim, 0.4)) * (1.0 - 0.4 * deep / max(depth, 0.01));
     reveal *= onSide.y > 0.5 ? 0.95 : onSide.y < -0.5 ? 0.5 : 0.72;
     inside = mix(inside, reveal, side);
     // A sheet-metal sill, and the shadow and rain streaks under it.

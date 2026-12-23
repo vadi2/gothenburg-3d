@@ -198,7 +198,10 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
   if (s.kind == M_OPAQUE) {
     // Grime: large soft stains, so that nothing is one even colour.
     let g = fbm(vec2f(dot(s.p.xz, vec2f(0.8, 0.6)), s.p.y * 0.6 + dot(s.p.xz, vec2f(-0.6, 0.8))) * 0.7, 5u);
-    s.albedo *= 0.78 + 0.44 * g;
+    if (abs(s.ng.y) < 0.3 && (m.flags & F_UV) == 0u) { // a wall: the rain has washed dust down it in faint runs
+      let along = dot(s.p.xz, normalize(vec2f(-s.ng.z, s.ng.x) + vec2f(1e-5))); let run = 0.6 * noise(vec2f(along * 2.3, s.p.y * 0.16), 11u) + 0.4 * noise(vec2f(along * 7.1, s.p.y * 0.4), 12u);
+      s.albedo *= (0.9 + 0.2 * g) * mix(1.0, 0.72, smoothstep(0.52, 0.85, run)) * vec3f(1.0, 0.995, 0.98);
+    } else { s.albedo *= 0.78 + 0.44 * g; }
     // Old chewing gum, trodden flat: every pavement of a city has it.
     if (flat_ && (m.flags & F_GROUND) != 0u && baseCone < 0.03) {
       let q = s.p.xz * 3.1; let c = floor(q); let k = hash2(u32(i32(c.x) + 40000), u32(i32(c.y) + 40000));
@@ -217,12 +220,18 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
   if (G.wet > 0.0 && (m.flags & F_WET) != 0u && s.ng.y > 0.2) {
     let level = smoothstep(0.2, 0.9, s.ng.y) * G.wet;
     let big = fbm(s.p.xz * 0.27, 41u) * 0.62 + 0.26 * fbm(s.p.xz * 1.1, 43u) + 0.12 * fbm(s.p.xz * 4.3, 47u);
-    let low = big + (0.5 - s.open) * 0.10;
+    var grain = 0.0; // stones that stand up out of the film of water; each size only as long as a pixel is smaller
+    if (flat_ && baseCone < 0.08) {
+      grain = (noise(mat2x2f(21.0, 13.0, -13.0, 21.0) * s.p.xz, 51u) - 0.5) * 0.12 * smoothstep(0.08, 0.03, baseCone);
+      if (baseCone < 0.035) { grain += (noise(mat2x2f(29.0, -51.0, 51.0, 29.0) * s.p.xz, 52u) - 0.5) * 0.34 * smoothstep(0.035, 0.014, baseCone); }
+      if (baseCone < 0.016) { grain += (noise(mat2x2f(118.0, 47.0, -47.0, 118.0) * s.p.xz, 53u) - 0.5) * 0.44 * smoothstep(0.016, 0.006, baseCone); }
+    }
+    let low = big + (0.5 - s.open) * 0.10 + grain * 0.045;
     let pool = select(0.0, smoothstep(0.525, 0.595, low), flat_ && (m.flags & F_GROUND) != 0u) * smoothstep(0.35, 0.8, G.wet);
-    let damp = level * (0.5 + 0.5 * smoothstep(0.40, 0.54, low));  // the higher places dry first
+    let damp = level * clamp(0.72 + 0.28 * smoothstep(0.38, 0.56, low) - grain * 0.9, 0.0, 1.0);  // the higher places dry first
     s.albedo = mix(s.albedo, pow(s.albedo, vec3f(1.25)) * 0.5, damp);
     s.rough = mix(s.rough, s.rough * 0.5, damp * 0.8);
-    s.coat = max(damp * 0.55, pool);
+    s.coat = max(damp * clamp(0.6 - grain * 1.25, 0.05, 1.0), pool);
     let ripple = vec3f(noise(s.p.xz * 9.0, 3u) - 0.5, 0.0, noise(s.p.xz * 9.0, 4u) - 0.5) * 0.004;
     s.coatN = normalize(mix(normalize(mix(s.n, s.ng, 0.2)), s.ng + ripple, pool));
     s.rough = max(s.rough, 0.05);

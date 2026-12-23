@@ -1,5 +1,5 @@
 // Pedestrian streets stay free of cars: nothing drives or is parked on a street that is closed to motor traffic, and only
-// buses use the bus streets. On one-way streets everybody drives the right way, and nobody vanishes where a street ends. First the data (the main shopping streets by name), then the traffic: it lands beside every
+// buses use the bus streets. On one-way streets everybody drives the right way, nobody vanishes where a street ends, and nobody drives into a car at the kerb. First the data (the main shopping streets by name), then the traffic: it lands beside every
 // closed street in the city, watches for a minute of game time and measures where the vehicles are. Draws nothing.
 // Build first (npm run build). Usage: node tests/closed-streets.mjs [outDir] [--part=1/2]
 // --part=1/2 lands in every second place, 2/2 in the others; run-all.mjs runs both.
@@ -64,6 +64,7 @@ try {
   await page.evaluate(async () => {
     const { ctx } = window.__game;
     for (let i = 0; i < 6000 && !(ctx.traffic?.network && ctx.stats.parked !== undefined); i++) { ctx._update(0.05); await new Promise((q) => { setTimeout(q, 0); }); }
+    for (let i = 0; i < 100; i++) ctx._update(0.05); // the lanes move over for the parked cars, half a metre per second
   });
   await hurry(page, false);
   const r = await page.evaluate(async ({ places, shut, open }) => {
@@ -80,7 +81,14 @@ try {
     /** Does v drive against the direction of its one-way street? Measured at the piece of the street that it is on, a car's length from its corners. */
     const wrongWay = (v) => {
       const { p, ow } = v.lane.seg;
-      if (!ow || v.heading === null || Math.min(v.s, v.lane.length - v.s) < v.type.length) return false; // still turning at a corner
+      const edge = Math.min(v.s, v.lane.length - v.s);
+      if (!ow || v.heading === null || edge < v.type.length) return false; // still turning at a corner
+      // traffic.js rounds corners over up to 7 m, and takes the heading from points 0.3 of a length before and behind: at a hairpin
+      // a car as far as that from the corner already faces the way of the next street, or still that of the last one.
+      if (edge < 7 + v.type.length * 0.3) {
+        const leaving = v.s > v.lane.length / 2, l = leaving ? v.route[0] : v.prev, k = leaving ? 0 : (l?.xz.length ?? 0) - 4;
+        if (l && Math.sin(v.heading) * (l.xz[k + 2] - l.xz[k]) + Math.cos(v.heading) * (l.xz[k + 3] - l.xz[k + 1]) > 0) return false;
+      }
       let best = Infinity, along = 0;
       for (let i = 0; i + 3 < p.length; i += 2) {
         const ax = p[i] / 10, az = -p[i + 1] / 10, dx = p[i + 2] / 10 - ax, dz = -p[i + 3] / 10 - az, l = Math.hypot(dx, dz) || 1;
@@ -100,10 +108,24 @@ try {
       }
       return on;
     };
+    const NEAR = 10, kerbs = new Map(); // the cars at the kerbs
+    /** Do the outlines of two vehicles overlap by more than 5 cm? */
+    const box = (o, turn) => ({ x: o.x, z: o.z, s: Math.sin(turn), c: Math.cos(turn), w: o.type.width / 2 - 0.025, l: o.type.length / 2 - 0.025 });
+    const reach = (o, x, z) => o.l * Math.abs(o.s * x + o.c * z) + o.w * Math.abs(o.c * x - o.s * z);
+    const overlap = (a, b) => [[a.s, a.c], [a.c, -a.s], [b.s, b.c], [b.c, -b.s]].every(([x, z]) => Math.abs((a.x - b.x) * x + (a.z - b.z) * z) < reach(a, x, z) + reach(b, x, z));
+    const hits = new Map();
+    const hitsKerb = (v) => {
+      if (v.heading === null) return;
+      const me = box(v, v.heading), i = Math.floor(v.x / NEAR), j = Math.floor(v.z / NEAR);
+      for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const c of kerbs.get(id(a, b)) ?? []) {
+        if (overlap(me, box(c, c.rot))) hits.set(`${Math.round(c.x)} ${Math.round(c.z)}`, `${v.type.name} in ${v.lane.seg.n ?? v.lane.seg.c}`);
+      }
+    };
     const driving = new Map(), wrong = new Map(), against = new Map(), vanished = [], parked = [], stuck = new Map();
     let seen = 0, oneway = 0, buses = 0, cars = 0;
     for (const { kind, items, onDeck } of ctx.posts) if (kind === 'vehicle' && !onDeck) for (const c of items) {
       cars++;
+      if (c.kerb) { const k = id(Math.floor(c.x / NEAR), Math.floor(c.z / NEAR)); if (!kerbs.has(k)) kerbs.set(k, []); kerbs.get(k).push(c); }
       const on = closedAt(c.x, c.z);
       if (on) parked.push(`${on} ${Math.round(c.x)} ${Math.round(c.z)}`);
     }
@@ -115,6 +137,7 @@ try {
         if (i % 20 === 0) await breathe();
         if (i % 5 === 0) for (const v of ctx.traffic.vehicles) {
           met.add(v);
+          hitsKerb(v);
           const { no, n, br, tu, lv } = v.lane.seg, at = `${Math.round(v.x)} ${Math.round(v.z)}`;
           if (no === 2 && v.type.name === 'bus') buses++;
           else if (no) wrong.set(`${n} (${v.type.name})`, at);
@@ -133,7 +156,7 @@ try {
       const still = ctx.traffic.vehicles.filter((v) => v.stuck > 25).length;
       if (still) stuck.set(`${Math.round(x)} ${Math.round(z)}`, `${still} of ${ctx.traffic.vehicles.length}`);
     }
-    return { driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], seen, buses, cars, errors: window.__game.errors };
+    return { driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, errors: window.__game.errors };
   }, { places, shut, open });
   console.log(`Watched ${r.seen} vehicles for a minute each in ${places.length} of ${all.length} places, and ${r.cars} parked cars`);
   check('vehicles were about', r.seen > places.length * 10 && r.cars > 500);
@@ -141,6 +164,7 @@ try {
   check('nobody takes a closed street, and only buses a bus street', !r.wrong.length, r.wrong.map((d) => d.join(' ')).join('; '));
   check('no car is parked on a closed street', !r.parked.length, r.parked.slice(0, 30).join('; '));
   check('nobody drives the wrong way in a one-way street', !r.against.length && r.oneway > 10_000, `${r.oneway} sightings ${r.against.map((d) => d.join(' ')).join('; ')}`);
+  check('nobody drives into a car at the kerb', !r.hits.length && r.atKerb > 1000, `${r.atKerb} cars at kerbs ${r.hits.map((d) => d.join(' ')).join('; ')}`);
   const lost = new Set(r.vanished.filter(([, x, z]) => !mayLeave(x, z)).map((d) => d.join(' ')));
   check('nobody vanishes where a street ends', !lost.size, [...lost].join('; '));
   console.log(`Buses on bus streets: ${r.buses} sightings. Standing still for 25 s at the end: ${r.stuck.map((s) => s.join(': ')).join('; ') || 'nobody'}`);

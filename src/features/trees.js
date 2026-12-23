@@ -12,6 +12,7 @@
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
 import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
+import { plantVerges } from './trees/verges.js';
 import { bakeCards, cardGeometry, CARD_VERTEX, CARD_FRAGMENT, ROWS } from './trees/cards.js';
 
 const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
@@ -76,7 +77,7 @@ export default {
     const job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped] = data;
       const mask = yield* paintMask(meta.extent_m, { landuse, woods: mapped.woods, cover: mapped.cover, buildings, water, segments, points });
-      const trees = yield* plant(mask, mapped.trees, ctx);
+      const trees = yield* plant(mask, mapped.trees, ctx, segments);
       const tiles = yield* buildTiles(ctx, trees);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
       createMeshes(ctx, tiles, trees.length, photo, shapes);
@@ -200,7 +201,7 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, cover = [], buil
 
 // ---------- Placement ----------
 
-function* plant(mask, mapped, ctx) {
+function* plant(mask, mapped, ctx, segments) {
   const rand = rng(1621); // the year Gothenburg was founded
   const trees = [];
   // One tree per 4 m bucket is enough to keep trunks apart (neighbouring buckets are distance-checked).
@@ -224,15 +225,16 @@ function* plant(mask, mapped, ctx) {
     const ux = Math.sin(r.heading), uz = Math.cos(r.heading);
     return Math.abs(dx * ux + dz * uz) < r.halfLen + 1.5 && Math.abs(dx * uz - dz * ux) < r.halfDepth + 1.5;
   });
-  function add(x, z, sp, s) {
+  function add(x, z, sp, s, sunk) { // sunk: a plant on a verge, m. Those keep apart by themselves, closer than the buckets can tell
     // Obstacles other features added (landmarks, ...) are not in the raster. Water is, holes included,
     // whereas its colliders would also rule out islands.
     const hit = ctx.blockedAt(x, z);
     if (hit && hit.kind !== 'water') return;
     const wood = mask.at(x, z) === WOOD; // darker there
-    const t = { x, z, sp, s, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: wood ? CROWDED : 1 };
+    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: wood ? CROWDED : 1 };
     if (inRack(x, z)) return; // after the draws, so a moved rack doesn't reshuffle every later tree
-    trees.push(t); taken.set(bucket(x, z), t);
+    trees.push(t);
+    if (sunk === undefined) taken.set(bucket(x, z), t);
   }
 
   /** May a mapped tree stand here? Close to walls and kerbs the raster is too coarse, so measure. */
@@ -269,7 +271,8 @@ function* plant(mask, mapped, ctx) {
   const survey = count(SURVEY), dense = count(32);
 
   let n = 0;
-  for (const [kind, p] of Object.entries(mapped)) for (let i = 0; i < p.length; i += 2) {
+  const { young = [], ...grown } = mapped;
+  for (const [kind, p] of Object.entries(grown)) for (let i = 0; i < p.length; i += 2) {
     if (++n % 200 === 0) yield;
     const mx = p[i] / 10, mz = -p[i + 1] / 10;
     survey.add(mx, mz); dense.add(mx, mz);
@@ -305,6 +308,19 @@ function* plant(mask, mapped, ctx) {
       add(px, pz, k < zone.mix[0] ? LINDEN : k < zone.mix[0] + zone.mix[1] ? BIRCH : SPRUCE, zone.size * (0.7 + rand() * 0.55));
     }
   }
+  const before = trees.length;
+  yield* plantVerges({
+    segments, ctx, noise, free: (x, z) => mask.at(x, z) < WOOD && !crowded(x, z, 1.5),
+    add: (x, z, birch, size, sunk) => add(x, z, birch ? BIRCH : LINDEN, size, sunk),
+  });
+  ctx.stats.vergePlants = trees.length - before;
+
+  // Planted lately (pipeline/court_lawns.py). They come last and draw their own lots, so that every other tree stays as it is.
+  const lot = rng(2012);
+  for (let i = 0; i < young.length; i += 2) {
+    const x = young[i] / 10, z = -young[i + 1] / 10, s = 0.42 + lot() * 0.3, a = lot() * Math.PI * 2, tint = lot();
+    if (free(x, z, []) && !crowded(x, z, 3.2)) trees.push({ x, z, sp: noise(x / 40, z / 40) > 0.5 ? BIRCH : LINDEN, s, sunk: 0, a, tint, wide: 1 });
+  }
   return trees;
 }
 
@@ -339,7 +355,7 @@ function* buildTiles({ THREE, heightAt }, trees) {
     const mat = new Float32Array(list.length * 16), kind = new Float32Array(list.length * 2);
     const box = new THREE.Box3();
     list.forEach((t, i) => {
-      p.set(t.x, heightAt(t.x, t.z) - 0.1, t.z);
+      p.set(t.x, heightAt(t.x, t.z) - 0.1 - t.sunk, t.z);
       // Neighbours differ in height and width, and half of the lindens fork low.
       const vary = (k) => (t.tint * k) % 1, wide = t.s * t.wide * (0.86 + vary(37) * 0.28), tall = t.s * (0.9 + vary(91) * 0.2);
       m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, tall, wide)).toArray(mat, i * 16);

@@ -99,7 +99,7 @@ export default {
       let pick = random() * nearbyWeight, lane = null;
       for (const l of nearby) if ((pick -= l.weight) <= 0) { lane = l; break; }
       if (!lane || lane.internal || lane.length < 12) return;
-      const type = lane.closed || (lane.cls.bus && random() < 0.12) ? BUS : random() < lane.cls.lorries ? LORRY : pickType(random);
+      const type = lane.closed || (lane.cls.bus && !lane.narrow && random() < 0.12) ? BUS : !lane.narrow && random() < lane.cls.lorries ? LORRY : pickType(random);
       const s = type.length / 2 + random() * Math.max(0, lane.length - type.length);
       const p = pointOnLane(lane, s, 0);
       const d = Math.hypot(p.x - focus.x, p.z - focus.z);
@@ -364,7 +364,7 @@ export default {
           if (f > -0.8 && Math.abs(side) < clear) {
             forBike = true;
             v.bikeWait = v.speed < 0.7 && Math.abs(ctx.player.speed) < 0.5 ? v.bikeWait + dt : 0;
-            if (v.bikeWait > 3 && f > 0.9 && lead.gap > 6 && (v.dodge || !oncoming(v))) { // parked in our way: creep around it
+            if (v.bikeWait > 3 && !squeezed(v.lane) && f > 0.9 && lead.gap > 6 && (v.dodge || !oncoming(v))) { // parked in our way: creep around it
               v.dodge = Math.max(-2.6, Math.min(2.6, v.dodge - Math.sign(side || 1) * 0.9 * dt));
               a = Math.min(a, (0.6 - v.speed) * 4);
             } else {
@@ -397,11 +397,10 @@ export default {
         } else v.blocker = null;
       }
 
-      if (!forBike) { v.bikeWait = 0; const d = v.squeeze - v.dodge; v.dodge += Math.sign(d) * Math.min(Math.abs(d), v.speed * (d > 0 ? 0.2 : 0.15) * dt); }
-      if (v.lane.tight) {                          // the kerb right beside us, or parked cars
-        const most = v.lane.shift < 0 ? 0.03 : 0.2;
-        if (v.dodge > most) v.dodge = Math.max(most, v.dodge - 0.5 * dt);
-      }
+      // How far to the right, or to the left between two rows of parked cars, there is room.
+      const most = !v.lane.tight ? Infinity : v.lane.shift < 0 || !v.lane.reverse ? 0.03 : 0.2, least = squeezed(v.lane) ? -0.03 : -Infinity;
+      if (!forBike) { v.bikeWait = 0; const d = Math.max(least, Math.min(most, v.squeeze)) - v.dodge; v.dodge += Math.sign(d) * Math.min(Math.abs(d), v.speed * (d > 0 ? 0.2 : 0.15) * dt); }
+      if (v.dodge > most) v.dodge = Math.max(most, v.dodge - 0.5 * dt); // the kerb right beside us, or parked cars
 
       a = Math.max(-8, Math.min(ACCEL, a));
       v.speed = Math.max(0, v.speed + a * dt);
@@ -780,6 +779,11 @@ export default {
         lane.tight = true; lane.beside = beside;
         if (Math.abs(d) < 0.01) { lane.shift = want; parking.moved.splice(i, 1); } else lane.shift += Math.sign(d) * Math.min(Math.abs(d), 0.5 * dt);
       }
+      if (parking && !parking.planning && !parking.told) { // after the lanes above have heard of their rows
+        parking.told = true;
+        for (const l of net.lanes) l.narrow = l.busClosed || !!l.beside;
+        closeTraps(net.lanes, 'narrow');
+      }
       ctx.stats.vehicles = kept;
     });
   },
@@ -934,6 +938,7 @@ function makeLane(g, xz, from, to) {
     stopBack: null,                          // see stopLine
     startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),
     weight: length * cls.density, reverse: null, deadEnd: false, closed: false, busClosed: false, // closed: to cars; only buses if not busClosed
+    narrow: false,                           // parked cars leave no room for buses and lorries, here or on every way on
     internal: false, stops: [], zebras: [], vehicles: [],
   };
 }
@@ -977,6 +982,7 @@ function chooseNext(lane, only, random) {
       k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : 0.05);
       if (o.deadEnd) k *= 0.03;
       if (only && !o.cls[only]) k *= 0.001;
+      if (only && o.narrow) k *= 1e-6; // only one that is in there already
     }
     w.push(k); total += k;
   }
@@ -1119,6 +1125,9 @@ function pickType(random) {
 }
 
 // ====================================================================== geometry on lanes
+
+/** Is it a one-way street with parked cars on both sides? */
+const squeezed = (lane) => !!lane.beside && !lane.reverse && !lane.shift;
 
 /** Metres right of the middle of the street, s along the lane: `shift` more beside the rows of parked cars (`beside`: from, to in metres). */
 function offsetAt(lane, s) {

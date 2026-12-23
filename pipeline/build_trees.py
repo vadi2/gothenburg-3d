@@ -131,7 +131,10 @@ def main(raw, out):
         tx = p[0] // TILE
         return (ty, tx if ty % 2 else -tx, p)
     trees = {k: [v for p in sorted(set(ps), key=order) for v in p] for k, ps in sorted(out_trees.items())}
-    write(pathlib.Path(out) / "trees.json", {"trees": trees, "woods": woods, "cover": cover})
+    file = pathlib.Path(out) / "trees.json"
+    if file.exists() and (young := json.loads(file.read_text())["trees"].get("young")):
+        trees["young"] = young  # planted by court_lawns.py, last in the list
+    write(file, {"trees": trees, "woods": woods, "cover": cover})
     print({k: len(v) // 2 for k, v in trees.items()}, f"{in_rows} from rows, {len(twice)} mapped twice, {len(woods)} woods")
 
 
