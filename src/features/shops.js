@@ -204,7 +204,11 @@ export default {
     // Per-vertex glow keeps signs readable in shade and lit after dark, without a second texture.
     // Negative glow: closes in the evening. Closed shops also look darker (vLit).
     const LIT = 'attribute float glow;\nvarying float vGlow;\nvarying float vLit;';
-    const LIT_MAIN = 'float shopClosed = 1.0 - 0.84 * shopShut;\nvLit = glow < 0.0 && glow > -1.5 ? sqrt(shopClosed) : 1.0;\nvGlow = glow < 0.0 ? -glow * shopClosed : glow;';
+    // Between -1 and -1.5: a lamp stays on in the window all night; the glow itself is then half a unit less.
+    const LIT_MAIN = `bool shopNight = glow < -1.001 && glow > -1.5;
+float shopClosed = 1.0 - (shopNight ? 0.5 : 0.84) * shopShut;
+vLit = glow < 0.0 && glow > -1.5 ? sqrt(shopClosed) : 1.0;
+vGlow = glow < 0.0 ? (shopNight ? -glow - 0.5 : -glow) * shopClosed : glow;`;
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.shopShuts = shuts; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky; sh.uniforms.shopFine = { value: ctx.quality === 'cinematic' ? 1 : 0 };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;\nattribute vec3 at;\nvarying float vKind;\nvarying vec3 vAt;\nvarying vec3 vEye;\n' + AWAY_PARS + '\n' + LIT)
@@ -672,7 +676,7 @@ const FLOWERS = ['#d8436a', '#f0b429', '#fbeff0', '#a24fa8', '#e8703a'];
 function buildShop(t, panes, s, atlas) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
   t.frame(s); panes.frame(s);
-  const group = hoursOf(s.type), late = group > 3 ? 1 : -1; // negative glow: goes out at closing time
+  const group = hoursOf(s.type), late = group > 3 ? 1 : -1, night = late < 0 && h('n') < 0.4; // negative glow: goes out at closing time
   const style = frontFor(s.type, h('y')), slim = style === SLIM, pick = (list, k) => list[Math.floor(h(k) * list.length) % list.length];
   const frame = slim ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = slim ? 0.13 : 0.27; // face: how far the sign board stands out
 
@@ -680,7 +684,7 @@ function buildShop(t, panes, s, atlas) {
   const f = atlas.fronts[s.look], plain = s.drop > 0.12 ? s.lean > 0 : h('m') < 0.5;
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer or cooler
   const light = `rgb(${lamp | 0},${lamp * (0.93 + 0.07 * cool) | 0},${lamp * (0.84 + 0.16 * cool) | 0})`;
-  panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], 0.8 * late, (plain ? 1 : -1) * (s.w + 100 * group));
+  panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], night ? -1.3 : 0.8 * late, (plain ? 1 : -1) * (s.w + 100 * group));
   t.k = paint;
   // Joinery in front of the glass. `at` places it as fractions of the width from the window end; the door is at the other.
   const at = (a, b) => { const p = (a - 0.5) * s.w, q = (b - 0.5) * s.w; return plain ? [p, q] : [-q, -p]; };
@@ -732,7 +736,7 @@ function buildShop(t, panes, s, atlas) {
   }
   t.k = slim ? 0 : BOARD;
   t.coarse = true;
-  t.quad([[-signW, 3.13 - signH, face + 0.02], [signW, 3.13 - signH, face + 0.02], [signW, 3.13 + signH, face + 0.02], [-signW, 3.13 + signH, face + 0.02]], '#ffffff', atlas.signs[s.type][s.nameIdx], late);
+  t.quad([[-signW, 3.13 - signH, face + 0.02], [signW, 3.13 - signH, face + 0.02], [signW, 3.13 + signH, face + 0.02], [-signW, 3.13 + signH, face + 0.02]], '#ffffff', atlas.signs[s.type][s.nameIdx], night ? -1.45 : late);
   t.coarse = false; t.k = 0;
 
   const shuts = late < 0 ? 0.15 + 0.6 * h('z') : 0; // when in the closing hour this one clears up

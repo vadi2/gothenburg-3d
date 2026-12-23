@@ -9,7 +9,7 @@
 //    26-triangle shape that morphs into each species. Trees are stored per tile, and only tiles in view
 //    are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
-import { ROAD_WIDTH } from './roads.js';
+import { roadWidth } from '../core/road-width.js';
 import { closeGeometry } from './trees/close-up.js';
 
 const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
@@ -158,7 +158,7 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, buildings, water
   for (const [zi, zone] of ZONES.entries()) for (const c of zone.of) for (const l of byClass.get(c) || []) { fill(l.r, zi + 1); yield; }
   for (const l of landuse) if (NO_TREES.has(l.c)) { fill(l.r, 0); yield; }
   for (const b of buildings) { fill([b.r[0]], BLOCKED, 3.4); stroke(b.r[0].slice(0, 2), 3.4, BLOCKED, true); yield; }
-  for (const s of segments) if (s.t === 'road' && !s.tu) { stroke(s.p, (ROAD_WIDTH[s.c] ?? 4) / 2 + 1.8, BLOCKED); yield; }
+  for (const s of segments) if (s.t === 'road' && !s.tu) { stroke(s.p, roadWidth(s) / 2 + 1.8, BLOCKED); yield; }
   for (const s of segments) if (s.t === 'rail' && !s.tu) { stroke(s.p, 3, FIRM); yield; }
   for (const o of water) {
     if (o.r) { fill(o.r, FIRM); for (const r of o.r) stroke(r, 2.4, FIRM, true); } else if (o.l) stroke(o.l, 3.4, FIRM);

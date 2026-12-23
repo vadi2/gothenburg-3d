@@ -1,0 +1,400 @@
+// What stands about on industrial land and building sites: rows of containers, stacks of pallets and paving stones, cable
+// drums, concrete pipes, skips, barriers and heaps of sand. Where such land is comes from the map; what stands there is
+// invented, but always in the same places. Each yard is laid out along its longest side, with lanes left to drive in.
+// Everything is placed once, a little per frame. Each kind is one instanced mesh that holds what is near the camera.
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Grid } from '../core/spatial.js';
+import { flatToXZArray, pointInRing, ringBounds, distSqToSegment } from '../core/geo.js';
+import { groundNoise } from './terrain.js';
+import { indexGreen } from './terrain-tree-beds.js';
+
+const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
+const ROOM = 220;       // at most this many of each kind
+const STEP = 6;         // m the camera may move before the nearest are chosen again
+const MAX_ABOVE = 90;   // m above the ground at which they are too small to matter
+const CELL = 19;        // m; one group in each square of this size, less than 15 m wide
+const HOUSE_CLEAR = 4;  // m from a wall: people have to get in and out
+const CLEAR = 7;        // m from the middle of a street or path that stays free, more for wide streets
+const RAIL_CLEAR = 4.5; // m from the middle of a track
+
+// hx, hz: half width and half length; h: height. wall: solid for the camera, too.
+const KINDS = {
+  container: { hx: 1.22, hz: 3.03, h: 2.59, large: true, wall: true },
+  hut: { hx: 1.25, hz: 3.4, h: 2.75, large: true, wall: true },
+  skip: { hx: 0.95, hz: 1.9, h: 1.35, large: true, wall: true },
+  heap: { hx: 2.7, hz: 2.7, h: 1.8, large: true },
+  pallets: { hx: 0.4, hz: 0.6, h: 0.9 },
+  stones: { hx: 0.45, hz: 0.6, h: 1 },
+  drum: { hx: 0.45, hz: 0.8, h: 1.6 },
+  pipes: { hx: 1.05, hz: 1.25, h: 1.3 },
+  barrier: { hx: 0.3, hz: 1, h: 0.8 },
+};
+// Groups: share of the squares on industrial land and on building sites, how many side by side, rows, distances between them
+const GROUPS = [
+  { kind: 'container', share: [0.24, 0.05], n: [1, 5], rows: 1, dx: 2.62, dz: 0 },
+  { kind: 'hut', share: [0.02, 0.09], n: [1, 4], rows: 1, dx: 2.56, dz: 0 },
+  { kind: 'pallets', share: [0.12, 0.08], n: [2, 6], rows: 2, dx: 1.05, dz: 1.5 },
+  { kind: 'stones', share: [0.04, 0.12], n: [2, 5], rows: 2, dx: 1.25, dz: 1.6 },
+  { kind: 'drum', share: [0.05, 0.05], n: [1, 4], rows: 1, dx: 1.3, dz: 0 },
+  { kind: 'pipes', share: [0.03, 0.08], n: [1, 2], rows: 1, dx: 2.7, dz: 0 },
+  { kind: 'skip', share: [0.06, 0.08], n: [1, 2], rows: 1, dx: 2.5, dz: 0 },
+  { kind: 'heap', share: [0.03, 0.12], n: [1, 2], rows: 1, dx: 5, dz: 0 },
+  { kind: 'barrier', share: [0.05, 0.08], n: [1, 1], rows: 4, dx: 0, dz: 2.06 },
+];
+// Linear colours. Old paint: faded and dull.
+const PAINT = [[0.135, 0.05, 0.036], [0.15, 0.062, 0.045], [0.05, 0.085, 0.135], [0.065, 0.1, 0.13], [0.065, 0.105, 0.085], [0.25, 0.25, 0.24], [0.2, 0.125, 0.06], [0.095, 0.036, 0.034]];
+const TINTS = {
+  container: PAINT,
+  hut: [[0.5, 0.5, 0.47], [0.42, 0.42, 0.4], [0.4, 0.36, 0.27], [0.28, 0.32, 0.33]],
+  skip: [[0.22, 0.13, 0.045], [0.055, 0.09, 0.125], [0.14, 0.05, 0.038], [0.07, 0.1, 0.075]],
+  heap: [[0.36, 0.27, 0.17], [0.22, 0.21, 0.2], [0.11, 0.08, 0.055]], // sand, gravel, soil
+};
+
+const OWN = 2; // as red: this corner is not painted, and its colour is (green, green, blue)
+
+const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+
+export default {
+  name: 'terrain-yards',
+  order: 97,
+  async init(ctx) {
+    const { THREE, scene, camera, terrain } = ctx;
+    if (!terrain) return;
+    const reach = LEVELS[ctx.quality] ?? LEVELS.standard;
+    const materials = { large: goods(THREE, reach.large), small: goods(THREE, reach.small) };
+    const meshes = {}, model = models(THREE);
+    for (const kind in KINDS) {
+      const mesh = meshes[kind] = new THREE.InstancedMesh(model[kind], materials[KINDS[kind].large ? 'large' : 'small'], ROOM);
+      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * ROOM), 3);
+      for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
+      Object.assign(mesh, { name: `yard-${kind}`, count: 0, visible: false, frustumCulled: false, castShadow: true, receiveShadow: true });
+      mesh.userData.noTile = true;
+      scene.add(mesh);
+    }
+    ctx.sky?.onChange?.((sky) => { for (const k in materials) materials[k].color.setScalar(sky.rain ? 0.75 : 1); });
+
+    let job = null, placed = null, due = [];
+    const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+    const lean = new THREE.Quaternion(), spin = new THREE.Quaternion(), pos = new THREE.Vector3(), size = new THREE.Vector3(), n = [0, 1, 0];
+    function placeOf(t, h) { // worked out once, when first seen
+      terrain.normalAt(t.x, t.z, n, 0);
+      lean.setFromUnitVectors(Y, up.set(...n)).multiply(spin.setFromAxisAngle(Y, t.rot));
+      pos.set(t.x, ctx.heightAt(t.x, t.z) - 0.02, t.z).addScaledVector(up, t.level * h);
+      return new Float32Array(m.compose(pos, lean, size.set(1, t.tall, 1)).elements);
+    }
+    function show(kind, x, z) {
+      const mesh = meshes[kind], near = [], far = (KINDS[kind].large ? reach.large : reach.small) + STEP;
+      for (const t of placed[kind].near(x, z, far)) { const d = Math.hypot(t.x - x, t.z - z); if (d < far) near.push([d, t]); }
+      if (near.length > ROOM) near.sort((a, b) => a[0] - b[0]).length = ROOM;
+      const places = mesh.instanceMatrix.array, tints = mesh.instanceColor.array;
+      near.forEach(([, t], i) => { places.set(t.place ??= placeOf(t, KINDS[kind].h), 16 * i); tints.set(t.tint, 3 * i); });
+      mesh.count = near.length;
+      mesh.visible = near.length > 0;
+      mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
+    }
+
+    ctx.onUpdate((dt) => {
+      if (!ctx.trees) return; // planted during the first seconds
+      if (!placed) {
+        job ??= place(ctx);
+        const end = performance.now() + Math.max(1.5, dt * 150); // slow machines do not wait forever
+        let step;
+        do step = job.next(); while (!step.done && performance.now() < end);
+        if (!step.done) return;
+        placed = {};
+        terrain.yards = step.value; // what stands where
+        for (const kind in KINDS) { placed[kind] = new Grid(32); ctx.stats[`yard_${kind}`] = step.value[kind].length; }
+        for (const kind in KINDS) {
+          const items = step.value[kind], { hx, hz, wall } = KINDS[kind];
+          for (const t of items) placed[kind].insert(t, t.x, t.z, t.x, t.z);
+          const ground = items.filter((t) => !t.level);
+          if (wall) for (const t of ground) ctx.addCollider(Float64Array.from([[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]].flatMap(([a, b]) => spot(t, a, b))), kind);
+          const long = Math.max(0, hz - hx), shade = kind === 'heap' ? [] : ground.map((t) => ({ x: t.x, z: t.z, w: hx - (wall ? 0.05 : 0.25), l: hz - (wall ? 0.05 : 0.3), turn: t.rot, dark: 0.7 }));
+          ctx.posts.push({ kind, items: wall ? [] : ground, parts: [[0, -long, 0, long, Math.min(hx, hz) * (kind === 'heap' ? 0.85 : 1)]], shade });
+        }
+      }
+      const { x, y, z } = camera.position;
+      if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const k in meshes) meshes[k].visible = false; at.x = Infinity; due = []; return; }
+      if (due.length) { for (const kind of due.splice(0, 2)) show(kind, x, z); return; } // a few kinds per frame
+      if (Math.hypot(x - at.x, z - at.y) < STEP) return;
+      at.set(x, z);
+      due = Object.keys(KINDS);
+    });
+  },
+};
+
+/** A place in the item's own metres, as [x, z] in the world. */
+const spot = ({ x, z, rot }, a, b) => [x + a * Math.cos(rot) + b * Math.sin(rot), z - a * Math.sin(rot) + b * Math.cos(rot)];
+
+/** Lays out every yard; pauses often. */
+function* place(ctx) {
+  const { terrain } = ctx, out = Object.fromEntries(Object.keys(KINDS).map((k) => [k, []]));
+  const data = {};
+  for (const layer of ['landuse', 'roads']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
+  const yards = data.landuse.landuse.filter((e) => e.c === 'industrial' || e.c === 'construction' || e.c === 'brownfield');
+  const onGreen = indexGreen(data.landuse.landuse);
+  yield;
+  const rails = new Grid(16), trees = new Grid(8), groups = new Grid(32);
+  for (const s of data.roads.segments) {
+    if (s.t !== 'rail') continue;
+    const p = flatToXZArray(s.p);
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const [ax, az, bx, bz] = [p[i], p[i + 1], p[i + 2], p[i + 3]], r = RAIL_CLEAR;
+      rails.insert([ax, az, bx, bz], Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
+    }
+  }
+  yield;
+  let count = 0;
+  for (const t of ctx.trees.list) { trees.insert(t, t.x - 1.5, t.z - 1.5, t.x + 1.5, t.z + 1.5); if (!(++count % 1000)) yield; }
+
+  const free = (x, z, rings) => {
+    if (!pointInRing(x, z, rings[0]) || rings.slice(1).some((r) => pointInRing(x, z, r))) return false;
+    if (ctx.blockedAt(x, z) || terrain.pavedAt(x, z) < 0.6 || onGreen(x, z)) return false;
+    const road = ctx.nearestRoad(x, z, 16);
+    if (road && road.dist < Math.max(CLEAR, (road.seg.width || 0) / 2 + 3)) return false;
+    for (const [ax, az, bx, bz] of rails.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < RAIL_CLEAR ** 2) return false;
+    for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < 1.5) return false;
+    return !ctx.postAt?.(x, z, 0.5, 1, 0.01) && !ctx.postAt?.(x, z, 0.5, -1, -0.01);
+  };
+  const n = [0, 1, 0];
+  /** Level ground, room for all of it, and room to stand beside it. */
+  const fits = (t, { hx, hz }, rings) => {
+    terrain.normalAt(t.x, t.z, n, 0);
+    if (n[1] < 0.997) return false;
+    for (let i = 0; i < 12; i++) if (ctx.blockedAt(...spot(t, (hx + HOUSE_CLEAR) * Math.cos(i * 0.5236), (hz + HOUSE_CLEAR) * Math.sin(i * 0.5236)))) return false;
+    for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) if (!free(...spot(t, a * (hx + 0.5), b * (hz + 0.5)), rings)) return false;
+    return true;
+  };
+
+  for (const yard of yards) {
+    const rings = yard.r.map((r) => flatToXZArray(r)), ring = rings[0], b = ringBounds(ring), site = yard.c === 'construction' ? 1 : 0;
+    let long = 0, rot = 0;
+    for (let i = 0; i < ring.length; i += 2) {
+      const dx = ring[(i + 2) % ring.length] - ring[i], dz = ring[(i + 3) % ring.length] - ring[i + 1], l = Math.hypot(dx, dz);
+      if (l > long) { long = l; rot = Math.atan2(dx, dz); }
+    }
+    const mid = { x: (b.minx + b.maxx) / 2, z: (b.minz + b.maxz) / 2, rot }, half = Math.ceil(Math.hypot(b.maxx - b.minx, b.maxz - b.minz) / 2 / CELL);
+    for (let j = -half; j <= half; j++) for (let i = -half; i <= half; i++) {
+      const [cx, cz] = spot(mid, i * CELL, j * CELL), ix = Math.round(cx), iz = Math.round(cz);
+      if (!pointInRing(cx, cz, ring) || [...groups.near(cx, cz, CELL * 0.8)].some((g) => Math.hypot(g[0] - cx, g[1] - cz) < CELL * 0.8)) continue; // two areas may overlap
+      groups.insert([cx, cz], cx, cz, cx, cz);
+      let luck = hash(ix, iz, 1);
+      const group = GROUPS.find((g) => (luck -= g.share[site]) < 0);
+      if (!group) continue;
+      yield;
+      const { kind, dx, dz } = group, k = KINDS[kind], wide = group.n[0] + Math.floor(hash(ix, iz, 2) * (group.n[1] - group.n[0] + 1));
+      const turned = kind !== 'barrier' && hash(ix, iz, 3) < 0.35 ? Math.PI / 2 : 0, base = { x: cx, z: cz, rot: rot + turned };
+      const stacks = kind === 'container' || kind === 'hut', same = Math.floor(hash(ix, iz, 4) * 8);
+      let before = false;
+      for (let r = 0; r < group.rows; r++) for (let c = 0; c < wide; c++) {
+        const h = (q) => hash(ix * 7 + c, iz * 13 + r, q), loose = k.wall ? 0.12 : 0.3;
+        if (!stacks && kind !== 'barrier' && h(5) < 0.2) continue; // a gap
+        const [x, z] = spot(base, (c - (wide - 1) / 2) * dx + (dx > 2 ? 0 : (h(6) - 0.5) * 0.15), (r - (group.rows - 1) / 2) * dz + (h(7) - 0.5) * loose);
+        const t = { x, z, rot: base.rot + (h(8) - 0.5) * (k.wall ? 0.02 : kind === 'barrier' ? 0.05 : 0.22) + (kind !== 'hut' && h(9) < 0.5 ? Math.PI : 0), level: 0, tall: k.wall || kind === 'barrier' || kind === 'drum' || kind === 'pipes' ? 1 : 0.75 + 0.45 * h(10) };
+        if (!fits(t, k, rings)) { before = false; continue; }
+        const set = TINTS[kind], pick = (q) => set ? set[kind === 'hut' ? same % set.length : Math.floor(h(q) * set.length)] : [1, 1, 1]; // huts come from one hirer
+        const worn = (tint, q) => tint.map((v) => v * (0.8 + 0.4 * h(q)));
+        t.tint = worn(pick(11), 12);
+        out[kind].push(t);
+        if (stacks && h(13) < (before ? 0.5 : 0.3)) out[kind].push({ ...t, level: 1, tint: worn(pick(14), 15) });
+        before = true;
+      }
+    }
+  }
+  return out;
+}
+
+// ---------- Models: plain geometry with a colour per corner; the paint comes from the instance ----------
+
+function models(THREE) {
+  /** Triangles or quads [a, b, c, (d)], each flat, anticlockwise seen from outside. */
+  const faces = (list) => {
+    const pos = [], nor = [], col = [], u = new THREE.Vector3(), v = new THREE.Vector3();
+    for (const [k, ...p] of list) {
+      u.set(p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]);
+      v.set(p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]);
+      u.cross(v).normalize();
+      for (const i of p.length > 3 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]) { pos.push(...p[i]); nor.push(u.x, u.y, u.z); col.push(...(k.length ? k : [k, k, k])); }
+    }
+    const g = new THREE.BufferGeometry();
+    for (const [name, a] of Object.entries({ position: pos, normal: nor, color: col })) g.setAttribute(name, new THREE.Float32BufferAttribute(a, 3));
+    return g;
+  };
+  const dye = (g, k) => {
+    g = g.index ? g.toNonIndexed() : g;
+    g.deleteAttribute('uv');
+    const c = typeof k === 'number' ? [k, k, k] : k, a = new Float32Array(g.attributes.position.count * 3);
+    for (let i = 0; i < a.length; i++) a[i] = c[i % 3];
+    return g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  };
+  /** From corner to corner. */
+  const box = (x0, y0, z0, x1, y1, z1, k = 1) => dye(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), k);
+  const both = (fn) => [-1, 1].flatMap(fn);
+
+  function container() {
+    const X = 1.22, Z = 3.03, H = 2.59, list = [], parts = [], deep = 0.045, w = 0.28;
+    // A corrugated wall from a to b (along its foot), pressed inwards along (nx, nz) by turns.
+    const wall = (ax, az, bx, bz, nx, nz) => {
+      const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, count = Math.round(l / w), s = l / count;
+      let last = [0, 0];
+      const to = (t, d) => {
+        const P = ([q, e], y) => [ax + ux * q - nx * e, y, az + uz * q - nz * e], next = [t, d];
+        const slope = d !== last[1];
+        if (t > last[0]) list.push([slope ? 0.86 : d ? 0.88 : 1, P(last, 0.16), P(next, 0.16), P(next, H - 0.1), P(last, H - 0.1)]);
+        last = next;
+      };
+      for (let i = 0; i < count; i++) { to((i + 0.33) * s, 0); to((i + 0.5) * s, deep); to((i + 0.83) * s, deep); to((i + 1) * s, 0); }
+    };
+    const x = X - 0.03, z = Z - 0.03;
+    wall(x, z, x, -z, 1, 0); wall(-x, -z, -x, z, -1, 0); wall(x, -z, -x, -z, 0, -1);
+    list.push([0.9, [-x, H - 0.03, z], [x, H - 0.03, z], [x, H - 0.03, -z], [-x, H - 0.03, -z]]);
+    parts.push(faces(list), box(-0.05, 0.18, Z - 0.13, 0.05, H - 0.12, Z - 0.09, 0.15)); // dark behind the slit between the doors
+    for (const a of [-1, 1]) {
+      const A = (v) => a * v, span = (p, q) => [Math.min(A(p), A(q)), Math.max(A(p), A(q))], [x0, x1] = span(X - 0.12, X), [z0, z1] = span(Z - 0.12, Z);
+      for (const b of [-1, 1]) { const [q0, q1] = [Math.min(b * Z, b * (Z - 0.15)), Math.max(b * Z, b * (Z - 0.15))]; parts.push(box(x0, 0, q0, x1, H, q1, 0.92)); }
+      parts.push(box(x0, 0.03, -Z + 0.1, x1, 0.18, Z - 0.1, 0.85), box(x0, H - 0.12, -Z + 0.1, x1, H - 0.01, Z - 0.1, 0.92));
+      parts.push(box(-X + 0.1, 0.03, z0, X - 0.1, 0.18, z1, 0.85), box(-X + 0.1, H - 0.12, z0, X - 0.1, H - 0.01, z1, 0.92));
+      // One leaf of the doors, with two bars and their handles
+      const [d0, d1] = span(0.015, X - 0.12);
+      parts.push(box(d0, 0.18, Z - 0.1, d1, H - 0.12, Z - 0.05, 0.95));
+      for (const h of [0.3, 1.0, 1.7]) parts.push(box(d0 + 0.08, 0.18 + h, Z - 0.05, d1 - 0.08, 0.26 + h, Z - 0.03, 0.85));
+      for (const p of [0.25, 0.8]) parts.push(box(A(p) - 0.018, 0.1, Z - 0.03, A(p) + 0.018, H - 0.06, Z + 0.005, 1.25), box(A(p) - 0.03, 0.95, Z - 0.01, A(p) + 0.22, 0.99, Z + 0.02, 1.25));
+    }
+    return mergeGeometries(parts);
+  }
+
+  function hut() { // for the builders: flat panels, windows, a door at the front with a step
+    const X = 1.25, Z = 3.4, H = 2.75, parts = [box(-X + 0.04, 0.15, -Z + 0.04, X - 0.04, H - 0.05, Z - 0.04, 1)], glass = [OWN, 0.07, 0.075], frame = 1.5;
+    for (const a of [-1, 1]) {
+      for (const b of [-1, 1]) parts.push(box(a * X - (a > 0 ? 0.1 : 0), 0, b * Z - (b > 0 ? 0.1 : 0), a * X + (a > 0 ? 0 : 0.1), H, b * Z + (b > 0 ? 0 : 0.1), 0.6));
+      for (const [y0, y1] of [[0.05, 0.2], [H - 0.16, H]]) parts.push(box(a * X - 0.03, y0, -Z + 0.1, a * X + 0.005, y1, Z - 0.1, 0.6), box(-X + 0.1, y0, a * Z - 0.03, X - 0.1, y1, a * Z + 0.005, 0.6));
+      for (let z = -2.7; z < 3; z += 0.6) parts.push(box(a * (X - 0.035) - 0.008, 0.2, z - 0.01, a * (X - 0.035) + 0.008, H - 0.16, z + 0.01, 0.7)); // joints
+      for (const z of [-1.7, 1.5]) parts.push(box(a * (X - 0.03) - 0.02, 1.05, z - 0.6, a * (X - 0.03) + 0.02, 2.1, z + 0.6, frame), box(a * (X - 0.02) - 0.02, 1.1, z - 0.55, a * (X - 0.02) + 0.02, 2.05, z - 0.03, glass), box(a * (X - 0.02) - 0.02, 1.1, z + 0.03, a * (X - 0.02) + 0.02, 2.05, z + 0.55, glass));
+    }
+    const end = (x0, y0, x1, y1, z, k, t = 0.02) => parts.push(box(x0, y0, z - t, x1, y1, z + t, k));
+    end(-0.75, 1.05, 0.75, 2.1, -Z + 0.03, frame); end(-0.7, 1.1, -0.03, 2.05, -Z + 0.02, glass); end(0.03, 1.1, 0.7, 2.05, -Z + 0.02, glass);
+    end(-0.95, 0.18, 0, 2.2, Z - 0.03, 0.55); end(-0.9, 0.2, -0.05, 2.15, Z - 0.02, 0.8); end(-0.72, 1.35, -0.23, 1.95, Z - 0.015, glass); end(-0.16, 1.05, -0.08, 1.1, Z + 0.01, 0.2, 0.03);
+    end(0.25, 1.05, 0.95, 2.1, Z - 0.03, frame); end(0.3, 1.1, 0.9, 2.05, Z - 0.02, glass);
+    return mergeGeometries(parts);
+  }
+
+  function skip() { // open at the top, both ends slope
+    const L = 1.9, l = 1.25, W = 0.95, w = 0.8, H = 1.35, t = 0.05, list = [];
+    const shell = (d, out, k) => {
+      const [a, b, c, e, y0] = [l - d, L - d, w - d, W - d, 0.1 + d];
+      const f = [[-c, y0, -a], [c, y0, -a], [c, y0, a], [-c, y0, a]], g = [[-e, H, -b], [e, H, -b], [e, H, b], [-e, H, b]];
+      for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; list.push(out ? [k, f[j], f[i], g[i], g[j]] : [k, f[i], f[j], g[j], g[i]]); }
+      list.push(out ? [k, f[0], f[1], f[2], f[3]] : [k * 0.8, f[3], f[2], f[1], f[0]]);
+    };
+    shell(0, true, 1); shell(t, false, 0.5);
+    const parts = [faces(list)];
+    for (const a of [-1, 1]) {
+      parts.push(box(a * W - 0.05, H - 0.08, -L, a * W + 0.05, H, L, 1.05), box(-W, H - 0.08, a * L - 0.05, W, H, a * L + 0.05, 1.05), box(-w, 0, a * 0.9 - 0.08, w, 0.12, a * 0.9 + 0.08, 0.6));
+      for (const z of [-1.1, 0, 1.1]) parts.push(box(a * 0.87 - 0.06, 0.25, z - 0.05, a * 0.95 + 0.05, H - 0.05, z + 0.05, 0.92)); // ribs
+    }
+    // Rubble inside
+    const fill = new THREE.PlaneGeometry(1.6, 3, 5, 9).rotateX(-Math.PI / 2), p = fill.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setY(i, 0.92 + 0.3 * hash(i, 1, 21) - 0.12 * Math.abs(p.getZ(i)));
+    const rubble = fill.toNonIndexed();
+    rubble.computeVertexNormals();
+    parts.push(dye(rubble, [OWN, 0.16, 0.12]));
+    return mergeGeometries(parts);
+  }
+
+  function heap() {
+    const R = 3.1, rings = [0, 0.12, 0.28, 0.46, 0.64, 0.82, 1], around = 26, P = (i, j) => {
+      const a = (j % around) / around * 2 * Math.PI, r = rings[i], edge = 1 + 0.13 * Math.sin(2 * a + 1) + 0.07 * Math.sin(5 * a) + 0.04 * Math.sin(9 * a + 2);
+      const y = 1.85 * (1 - r) ** 0.92 * (1 + (r && 0.1 * Math.sin(3 * a + 5 * r) + 0.06 * Math.sin(8 * a - 7 * r))) - (r === 1 ? 0.12 : 0) - 0.12 * Math.exp(-r * r * 60);
+      return [Math.cos(a) * r * R * edge, y, Math.sin(a) * r * R * edge];
+    };
+    const pos = [], index = [];
+    for (let i = 0; i < rings.length; i++) for (let j = 0; j < around; j++) pos.push(...P(i, j));
+    for (let i = 0; i + 1 < rings.length; i++) for (let j = 0; j < around; j++) {
+      const a = i * around + j, b = i * around + (j + 1) % around, c = a + around, d = b + around;
+      index.push(a, d, c); if (i) index.push(a, b, d);
+    }
+    const smooth = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setIndex(index);
+    smooth.computeVertexNormals();
+    return dye(smooth, 1);
+  }
+
+  const WOOD = [0.215, 0.17, 0.12], GREY_WOOD = [0.165, 0.15, 0.13], CONCRETE = [0.3, 0.295, 0.28];
+  /** 80 x 120 cm: three runners with a deck of five boards. */
+  const pallet = (y, k, dx = 0) => [-0.35, 0, 0.35].map((x) => box(x - 0.05 + dx, y, -0.6, x + 0.05 + dx, y + 0.1, 0.6, k.map((v) => v * 0.7)))
+    .concat([-0.53, -0.265, 0, 0.265, 0.53].map((z, i) => box(-0.4 + dx, y + 0.1, z - 0.07, 0.4 + dx, y + 0.125 + 0.02, z + 0.07, k.map((v) => v * (0.88 + 0.06 * ((i * 3) % 5))))));
+
+  function drum() { // on its rim, axle along x
+    const parts = both((a) => [
+      dye(new THREE.CylinderGeometry(0.8, 0.8, 0.07, 24).rotateZ(Math.PI / 2).translate(a * 0.4, 0.8, 0), WOOD),
+      dye(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 10).rotateZ(Math.PI / 2).translate(a * 0.41, 0.8, 0), [0.03, 0.03, 0.03]),
+      ...[0, 1, 2].map((i) => dye(new THREE.BoxGeometry(0.02, 1.5, 0.05).rotateX(i * Math.PI / 3).translate(a * 0.443, 0.8, 0), GREY_WOOD)),
+    ]);
+    for (let i = 0; i < 7; i++) parts.push(dye(new THREE.CylinderGeometry(0.6 + 0.025 * (i % 2), 0.6 + 0.025 * (i % 2), 0.107, 20, 1, true).rotateZ(Math.PI / 2).translate(-0.32 + i * 0.107, 0.8, 0), [0.02, 0.02, 0.022]));
+    return mergeGeometries(parts);
+  }
+
+  function pipes() { // three below, two above
+    const parts = [], R = 0.34, r = 0.27;
+    for (const [x, y] of [[-0.7, R], [0, R], [0.7, R], [-0.35, R + 0.6], [0.35, R + 0.6]]) {
+      parts.push(dye(new THREE.CylinderGeometry(R, R, 2.5, 18, 1, true).rotateX(Math.PI / 2).translate(x, y, 0), CONCRETE));
+      const inside = new THREE.CylinderGeometry(r, r, 2.5, 14, 1, true).rotateX(Math.PI / 2).scale(-1, 1, 1).toNonIndexed(), n = inside.attributes.normal;
+      for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i));
+      parts.push(dye(inside.translate(x, y, 0), CONCRETE.map((v) => v * 0.35)));
+      for (const a of [0, Math.PI]) parts.push(dye(new THREE.RingGeometry(r, R, 18).translate(0, 0, 1.25).rotateY(a).translate(x, y, 0), CONCRETE.map((v) => v * 1.1)));
+    }
+    return mergeGeometries(parts);
+  }
+
+  function barrier() { // the usual profile: a wide foot and a narrow top
+    const side = [[0.3, 0], [0.3, 0.1], [0.14, 0.32], [0.09, 0.8]], ring = [...side, ...side.map(([x, y]) => [-x, y]).reverse()], list = [], Z = 1;
+    for (let i = 0; i + 1 < ring.length; i++) { const [a, b] = [ring[i], ring[i + 1]]; list.push([CONCRETE, [a[0], a[1], Z], [a[0], a[1], -Z], [b[0], b[1], -Z], [b[0], b[1], Z]]); }
+    for (let i = 0; i < 3; i++) for (const e of [1, -1]) {
+      const [a, b] = [side[i], side[i + 1]], q = [[-a[0] * e, a[1], e * Z], [a[0] * e, a[1], e * Z], [b[0] * e, b[1], e * Z], [-b[0] * e, b[1], e * Z]];
+      list.push([CONCRETE.map((v) => v * 0.9), ...q]);
+    }
+    return faces(list);
+  }
+
+  const stones = [...pallet(0, WOOD)];
+  for (let y = 0; y < 5; y++) for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) {
+    const k = 0.8 + 0.3 * hash(i + 2 * j, y, 31), o = 0.012 * (hash(j, y + 9 * i, 32) - 0.5);
+    stones.push(box(-0.4 + i * 0.4 + o, 0.15 + y * 0.165, -0.57 + j * 0.38 + o, -0.006 + i * 0.4 + o, 0.308 + y * 0.165, -0.196 + j * 0.38 + o, CONCRETE.map((v) => v * k)));
+  }
+  return {
+    container: container(), hut: hut(), skip: skip(), heap: heap(), drum: drum(), pipes: pipes(), barrier: barrier(), stones: mergeGeometries(stones),
+    pallets: mergeGeometries([0, 1, 2, 3, 4, 5].flatMap((i) => pallet(i * 0.147, i % 3 === 1 ? WOOD : GREY_WOOD, 0.03 * (hash(i, 0, 33) - 0.5)))),
+  };
+}
+
+/** Faded paint, wood and concrete with stains and rust that run down, and dirt thrown up from the ground. Sinks into the ground at the end of its reach. */
+function goods(THREE, reach) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  m.name = 'yard-goods';
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { groundNoise: { value: groundNoise(THREE) }, yardReach: { value: reach } });
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSpot; varying vec4 vYard; uniform float yardReach;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+        vec4 yardAt = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+        transformed *= 1.0 - smoothstep(yardReach * 0.85, yardReach, distance(yardAt.xz, cameraPosition.xz));
+        vSpot = position + vec3(fract(yardAt.x * 0.37) * 9.0, 0.0, fract(yardAt.z * 0.53) * 9.0);
+        vYard = vec4(normal, position.y);
+        if (color.r > 1.9) vColor.rgb = color.ggb;
+        #endif`);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSpot; varying vec4 vYard; uniform sampler2D groundNoise;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 flat2 = abs(vYard.y) > 0.6 ? vSpot.xz : vec2(vSpot.x + vSpot.z, vSpot.y);
+        vec3 fine = texture2D(groundNoise, flat2 * 0.6).rgb - 0.5;
+        vec3 streak = texture2D(groundNoise, vec2(flat2.x * 0.55, flat2.y * 0.035 + 0.3)).rgb - 0.5;
+        float side = 1.0 - smoothstep(0.5, 0.8, abs(vYard.y));
+        diffuseColor.rgb *= 1.0 + fine.r * 0.35 + streak.g * 0.9 * side;
+        float dirt = clamp((0.55 - vYard.w) * 1.1 + fine.g * 0.5, 0.0, 0.7);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vec3(0.12, 0.1, 0.08), dirt * 0.6);
+        float paint = smoothstep(0.03, 0.09, max(vColor.r, max(vColor.g, vColor.b)) - min(vColor.r, min(vColor.g, vColor.b))); // concrete and white panels do not rust
+        float rust = smoothstep(0.1, 0.24, streak.r * side + fine.b * 0.3) * paint;
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vec3(0.13, 0.055, 0.025) * (1.0 + fine.g), rust * 0.6);`);
+  };
+  return m;
+}

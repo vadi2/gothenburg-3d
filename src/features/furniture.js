@@ -5,7 +5,6 @@
 // when the camera first comes near, because neither lamps nor benches are visible from far away.
 import { hash01 } from '../core/geo.js';
 import { streetIndex, along, slice, CARS, M_ALL, MAJOR } from './street-index.js';
-import { ROAD_WIDTH } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import { lampFine, lanternFine, benchFine, shining } from './furniture-fine.js';
 import { clearLens } from '../core/lens-fade.js';
@@ -95,7 +94,7 @@ function* placeLamps(ctx, flat, streets) {
   return { heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
 }
 
-const isCarriageway = (s) => ROAD_WIDTH[s.cls] >= 5 && s.cls !== 'pedestrian' && !s.bridge;
+const isCarriageway = (s) => s.width >= 4.5 && s.cls !== 'pedestrian' && !s.bridge;
 /** Inside a wall, or on the asphalt of a street? */
 function misplaced(ctx, x, z) {
   if (ctx.blockedAt(x, z)?.kind === 'building') return true;
@@ -200,7 +199,7 @@ function* placeBenches(ctx, flat, streets) {
         if (free(ex, ez)) { x = ex; z = ez; }
       }
     }
-    if (misplaced(ctx, x, z)) {
+    if (misplaced(ctx, x, z) || ctx.blockedAt(x, z)?.kind === 'water') {
       const spot = freeSpot(ctx, streets, x, z, 0.8);
       if (!spot) continue;
       ({ x, z } = spot);
