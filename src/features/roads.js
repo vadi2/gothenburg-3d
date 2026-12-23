@@ -27,9 +27,9 @@ export default {
 
     for (const s of segments) {
       if (s.tu) continue; // tunnels are underground (Götatunneln etc.)
-      const drive = s.t === 'road' && s.e && !s.br && DRIVEWAYS.has(s.c), xz = drive ? toTheDoor(ctx, flatToXZArray(s.p), s.e) : flatToXZArray(s.p);
+      const drive = s.t === 'road' && s.e && !s.br && DRIVEWAYS.has(s.c), xz = flatToXZArray(s.p);
       // What crosses water is drawn by bridges.js, but only as far as its deck reaches.
-      const deck = ctx.bridges?.owns(s), lines = deck ? ctx.bridges.onGround(s) : [xz];
+      const deck = ctx.bridges?.owns(s), lines = deck ? ctx.bridges.onGround(s) : [drive ? toTheDoor(ctx, xz.slice(), s.e) : xz]; // riders stop before the wall, the drive is drawn up to it
       const y = s.br && !deck && (s.t !== 'rail' || s.c === 'tram') ? 0.25 : 0; // bridges: slight lift
       if (s.t === 'road') {
         const w = roadWidth(s), setts = settStreet(s);
