@@ -60,6 +60,10 @@ These replace messages to each session. Merging `main` at the start of a round b
   yards, globe lamps, sheds, playgrounds. Not in Chalmers, Guldheden and Högsbo (T35); single trees stay with T02, streets with T16.
 - **What to do next:** the highest row in `docs/reference/worst-first.md` that is your area and that nobody has an open PR on. While your
   PR is in its checks, start that row instead of waiting for the timer.
+- **Claim a row before you build it** (the heat plant and Stenpiren's paving were each built twice on 23 December, half an hour apart). Take only
+  rows with your number in the Area column; if there are several, the first does the whole row unless the row says who does what. Then look:
+  `git ls-remote origin | grep -i <place>`. Nothing there: push your new branch at once, before any code, with the place in its name
+  (`git push origin HEAD:refs/heads/claude/t16-stenpiren`). A branch there without a PR, and with no commit for three hours, is free again.
 - **Who builds which house** (one house was built twice on 23 December). T23: old houses and named buildings. T09: monuments, squares,
   fountains, theatres, museums. T08: the river, cranes and the harbour's landmarks. T35: Chalmers, Guldheden and Högsbo. T36: Nordstan,
   the blocks by Hisingsbron and Kvillebäcken. T07: every other house, and all shared wall and roof code. Before you build one, search `src/` and the

@@ -1,0 +1,143 @@
+// What the water in town mirrors in Standard, where drawing the city a second time (water-mirror.js) costs too much:
+// a small map of how high quays, trees and houses stand, and in what colour. The shader follows the mirrored ray over it.
+// Drawn after the game is playable; until then the water makes do with a dull band along its banks.
+import { flatToXZArray } from './geo.js';
+
+const CELL = 3, COLS = 1024, ROWS = 512, X0 = -1200, Z0 = -460; // m; the canals, the moat, the harbour front and Mölndalsån in Gårda
+const LOW = -2, TALL = 62;                         // m; heights from LOW to LOW + TALL fit into the fourth byte
+const QUAY = [104, 97, 87], LEAVES = [58, 72, 40]; // as on the screen
+const TREE = 9, STEPS = 14, GROWTH = 1.33;         // m above the ground; the ray's steps, each longer than the last
+
+/** Uniforms for BANKS_GLSL. uBanksOn rises from 0 to 1 when the map is there. */
+export function mirrorBanks(ctx, water) {
+  const { THREE } = ctx;
+  const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+  blank.needsUpdate = true;
+  const uniforms = { uBanks: { value: blank }, uBanksOn: { value: 0 } };
+  ctx.later('water-banks', async ({ pause }) => {
+    await ctx.buildings?.ready;
+    const data = await draw(ctx, water, pause);
+    const t = new THREE.DataTexture(data, COLS, ROWS);
+    t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+    t.generateMipmaps = true; t.needsUpdate = true;
+    ctx.renderer.initTexture(t);
+    uniforms.uBanks.value = t;
+    ctx.onUpdate((dt) => { if (uniforms.uBanksOn.value < 1) uniforms.uBanksOn.value = Math.min(1, uniforms.uBanksOn.value + dt); });
+  }, { standard: true });
+  return uniforms;
+}
+
+async function draw(ctx, water, pause) {
+  const px = new Uint8Array(COLS * ROWS * 4), ground = ctx.groundAt ?? ctx.heightAt, COARSE = 8;
+  const code = (y) => Math.max(0, Math.min(255, Math.round(((y - LOW) / TALL) * 255)));
+  const col = (x) => Math.floor((x - X0) / CELL), row = (z) => Math.floor((z - Z0) / CELL);
+  const inside = (x, z) => x > X0 && z > Z0 && x < X0 + COLS * CELL && z < Z0 + ROWS * CELL;
+  // Every piece of land ends in a quay. The outermost cells stay empty: nothing is mirrored from beyond the map.
+  const w = COLS / COARSE, land = new Uint8Array(w * (ROWS / COARSE));
+  for (let i = 0; i < land.length; i++) land[i] = code(ground(X0 + ((i % w) + 0.5) * COARSE * CELL, Z0 + (Math.floor(i / w) + 0.5) * COARSE * CELL) + 0.35);
+  const at = (c, r) => land[Math.floor(r / COARSE) * w + Math.floor(c / COARSE)];
+  for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) { const i = (r * COLS + c) * 4; px.set(QUAY, i); px[i + 3] = at(c, r); }
+  await pause();
+  for (const area of water) if (area.r) fill(area.r.map(flatToXZArray), (i) => { px[i + 3] = 0; });
+  await pause();
+
+  const { trees } = await ctx.load('trees').catch(() => ({ trees: {} }));
+  const high = code(TREE + LOW);
+  for (const flat of Object.values(trees)) for (let k = 0; k < flat.length; k += 2) {
+    const x = flat[k] / 10, z = -flat[k + 1] / 10;
+    if (!inside(x, z)) continue;
+    const c = col(x), r = row(z);
+    for (let b = Math.max(1, r - 1); b <= Math.min(ROWS - 2, r + 1); b++) for (let a = Math.max(1, c - 1); a <= Math.min(COLS - 2, c + 1); a++) {
+      const i = (b * COLS + a) * 4;
+      px.set(LEAVES, i); px[i + 3] = Math.min(255, at(a, b) + high);
+    }
+  }
+  await pause();
+
+  for (const b of ctx.buildings?.data ?? []) {
+    if (b.open || !inside(b.r[0][0] / 10, -b.r[0][1] / 10)) continue;
+    const y = code(ground(b.r[0][0] / 10, -b.r[0][1] / 10) + b.h / 10);
+    fill(b.r.map(flatToXZArray), (i) => { px[i] = 150; px[i + 1] = 142; px[i + 2] = 130; px[i + 3] = y; });
+  }
+  await pause();
+  // The walls as they were built, each in its own colour.
+  let since = performance.now();
+  for (const { geometry: g } of ctx.buildings?.group.children ?? []) {
+    const s = g?.boundingSphere, p = g?.attributes.position?.array, n = g?.attributes.normal?.array, tint = g?.attributes.color?.array, ix = g?.index?.array;
+    if (!s || !ix || !tint || !g.attributes.aWall) continue;
+    if (s.center.x + s.radius < X0 || s.center.z + s.radius < Z0 || s.center.x - s.radius > X0 + COLS * CELL || s.center.z - s.radius > Z0 + ROWS * CELL) continue;
+    for (let k = 0; k < ix.length; k += 3) {
+      const a = ix[k];
+      if (Math.abs(n[a * 4 + 1]) > 20) continue; // a roof
+      let u = a, v = ix[k + 1], long = 0;
+      for (const [q, o] of [[a, ix[k + 1]], [ix[k + 1], ix[k + 2]], [ix[k + 2], a]]) {
+        const l = Math.hypot(p[o * 3] - p[q * 3], p[o * 3 + 2] - p[q * 3 + 2]);
+        if (l > long) { long = l; u = q; v = o; }
+      }
+      const y0 = Math.min(p[a * 3 + 1], p[ix[k + 1] * 3 + 1], p[ix[k + 2] * 3 + 1]), y1 = Math.max(p[a * 3 + 1], p[ix[k + 1] * 3 + 1], p[ix[k + 2] * 3 + 1]);
+      if (long < 1.5 || y1 - y0 < 2) continue; // sills, steps, the sides of dormers
+      const steps = Math.ceil(long / (CELL * 0.7)), y = code(y1);
+      for (let j = 0; j <= steps; j++) {
+        const x = p[u * 3] + ((p[v * 3] - p[u * 3]) * j) / steps, z = p[u * 3 + 2] + ((p[v * 3 + 2] - p[u * 3 + 2]) * j) / steps;
+        const c = col(x), r = row(z);
+        if (c < 1 || r < 1 || c > COLS - 2 || r > ROWS - 2) continue;
+        const i = (r * COLS + c) * 4;
+        for (let m = 0; m < 3; m++) px[i + m] = Math.sqrt(tint[a * 4 + m] / 255) * 255;
+        px[i + 3] = Math.max(px[i + 3], y);
+      }
+    }
+    if (performance.now() - since > 8) { await pause(); since = performance.now(); }
+  }
+  return px;
+
+  /** Calls set(index) for every cell whose middle lies in the area; what an inner ring encloses is left out. */
+  function fill(rings, set) {
+    let z0 = Infinity, z1 = -Infinity;
+    for (let i = 1; i < rings[0].length; i += 2) { z0 = Math.min(z0, rings[0][i]); z1 = Math.max(z1, rings[0][i]); }
+    for (let r = Math.max(1, row(z0)); r <= Math.min(ROWS - 2, row(z1)); r++) {
+      const z = Z0 + (r + 0.5) * CELL, cuts = [];
+      for (const q of rings) for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) {
+        if (q[i + 1] > z !== q[j + 1] > z) cuts.push(((q[j] - q[i]) * (z - q[i + 1])) / (q[j + 1] - q[i + 1]) + q[i]);
+      }
+      cuts.sort((a, b) => a - b);
+      for (let k = 1; k < cuts.length; k += 2) {
+        for (let c = Math.max(1, Math.round((cuts[k - 1] - X0) / CELL)); c < Math.min(COLS - 1, Math.round((cuts[k] - X0) / CELL)); c++) set((r * COLS + c) * 4);
+      }
+    }
+  }
+}
+
+/** GLSL: vec4 banks(vec3 p, vec3 dir). rgb: quay, tree or house that water at p mirrors in direction dir, a: how much of it is not sky. */
+export const BANKS_GLSL = /* glsl */`
+  uniform sampler2D uBanks; uniform float uBanksOn;
+  vec4 banks(vec3 p, vec3 dir) {
+    float l = max(length(dir.xz), 1e-3), up = dir.y / l, t = 2.5;
+    vec2 way = dir.xz / l;
+    // Walls that face the sun are brighter; which way a wall faces is not in the map: towards the water, mostly.
+    float sun = smoothstep(-0.3, 0.6, -dot(way, normalize(uSunDir.xz)));
+    float day = min(1.0, 1.5 * dot(uHorizon, vec3(0.3, 0.55, 0.15))) * mix(0.6, 0.95, sun);
+    vec4 sum = vec4(0.0);
+    for (int i = 0; i < ${STEPS}; i++) {
+      vec2 at = p.xz + way * t;
+      vec4 s = textureLod(uBanks, (at - vec2(${X0}.0, ${Z0}.0)) / vec2(${COLS * CELL}.0, ${ROWS * CELL}.0), log2(max(1.0, t * 0.04)));
+      float y = p.y + t * up, k = smoothstep(y, y + 0.5 + 0.05 * t, s.a * ${TALL}.0 + ${LOW}.0) * (1.0 - sum.a);
+      if (k > 0.0) {
+        vec3 c = s.rgb * day;
+        if (uNight > 0.02) {
+          // Lit windows in uneven stacks, and what the street lamps throw on the lowest floors. The steps are long: look where the wall is.
+          float a = t / ${GROWTH}, b = t;
+          for (int j = 0; j < 4; j++) {
+            float m = 0.5 * (a + b);
+            if (textureLod(uBanks, (p.xz + way * m - vec2(${X0}.0, ${Z0}.0)) / vec2(${COLS * CELL}.0, ${ROWS * CELL}.0), 0.0).a * ${TALL}.0 + ${LOW}.0 > p.y + m * up) b = m; else a = m;
+          }
+          vec2 w = p.xz + way * b;
+          float lit = smoothstep(0.5, 1.6, sin(w.x * 0.83) + sin(w.y * 0.71 + 1.0) + 0.6 * sin((w.x + w.y) * 0.31)) * smoothstep(3.0, 6.0, s.a * ${TALL}.0 + ${LOW}.0) * step(s.g, s.r);
+          c += uNight * (vec3(0.62, 0.4, 0.17) * lit + s.rgb * vec3(0.6, 0.38, 0.18) * exp(-max(y, 0.0) * 0.2));
+        }
+        sum += vec4(c * k, k);
+      }
+      if (sum.a > 0.96 || y > ${TALL + LOW}.0) break; // above every roof
+      t *= ${GROWTH};
+    }
+    return vec4(sum.rgb / max(sum.a, 0.01), sum.a);
+  }`;
