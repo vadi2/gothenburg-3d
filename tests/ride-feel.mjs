@@ -4,6 +4,7 @@
 // --part=1/2 is the bike and the camera on the open road, --part=2/2 street furniture, gateways and landings; run-all.mjs runs both.
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { drawing, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -45,9 +46,16 @@ try {
   const streetRides = part !== 1 && (async () => {
     const street = await browser.newPage({ viewport: { width: 320, height: 180 } });
     street.on('pageerror', (e) => errors.push(String(e)));
+    await startUndrawn(street); // the lists of posts arrive one per frame, and nobody looks at those frames
     await street.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,bridges,passages,canopies,posts,furniture,street-details,catenary,bike-share`);
     const KINDS = ['lamp', 'bench', 'bin', 'postbox', 'bollard', 'rack', 'bike', 'sign', 'signal', 'stop', 'shelter', 'mast', 'dock'];
-    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 });
+    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 }).catch(async (e) => {
+      const state = street.evaluate(() => JSON.stringify({ ready: window.__game?.ready, errors: window.__game?.errors, loading: document.getElementById('loading-msg')?.textContent, posts: window.__game?.ctx.stats.postsMs, timings: window.__game?.ctx.timings }));
+      console.log('The city when time was up:', await Promise.race([state, new Promise((r) => setTimeout(r, 20_000, 'no answer in 20 s'))]).catch(String));
+      throw e;
+    });
+    await street.evaluate(() => { window.__game.ctx.renderer.setAnimationLoop(null); }); // or one more frame of the whole city slips in
+    await drawing(street, true);
     // Things right in front of the lens are there or gone, not half there as grain: walk up to a road sign, stopping at every 2 cm.
     const lens = await street.evaluate(() => {
       const { ctx, player: p } = window.__game, { renderer, scene, camera: cam } = ctx, N = 16;
