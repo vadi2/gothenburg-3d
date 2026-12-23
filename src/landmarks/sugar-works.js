@@ -46,7 +46,7 @@ function turret(s, u, v, r, from, brick, top, k = VERDIGRIS) {
 }
 const square = (u, v, a, b = a) => [[u - a, v - b], [u + a, v - b], [u + a, v + b], [u - a, v + b]];
 
-function sugarWorks(s, ring, ground) {
+function sugarWorks(s, ring, ground, extra, clear, gate = () => false) {
   if (!ring) return;
   paint(s);
   // The low houses first: they stand in front of the high ones, which then need no painting behind them
@@ -57,12 +57,15 @@ function sugarWorks(s, ring, ground) {
     const walls = hall(s, shape, 1, h.strips ?? [[-60, h.h, 60, h.h]], { wall: h.wall, roof: h.roof });
     const [sills, pitch, W, H] = h.win;
     for (const w of walls) {
-      const n = Math.round((w.l - 0.8) / pitch), free = (t, y, reach) => { const q = out(h.at, w.at(t, 0, reach)); return ground(...q) < y - 0.35 && !HOUSES.some((o) => o !== h && o.high > y && inside(...q, o.ring)); };
+      const n = Math.round((w.l - 0.8) / pitch);
+      // Nothing on the wall where a street goes in under the house
+      const cut = (t, y) => [-1.1, 0, 1.1].some((d) => [0, 1].some((up) => gate(...out(h.at, w.at(t + d, 0, 0.05)), y + up * H)));
+      const free = (t, y, reach) => { const q = out(h.at, w.at(t, 0, reach)); return ground(...q) < y - 0.35 && !cut(t, y) && !HOUSES.some((o) => o !== h && o.high > y && inside(...q, o.ring)); };
       const middle = w.l > 9 ? n >> 1 : -1;
       for (let i = 0; i < n; i++) {
         const t = 0.4 + ((i + 0.5) * (w.l - 0.8)) / n, foot = ground(...out(h.at, w.at(t, 0, 0.6))), rows = sills.filter((y) => y + H < w.top(t) - 0.3 && free(t, y, 0.6));
         // The way in: a door in place of the window in the middle of the ground floor
-        const door = i === middle && rows[0] - foot < 1.9 ? rows.shift() : null;
+        const door = i === middle && !cut(t, foot + 0.5) && rows[0] - foot < 1.9 ? rows.shift() : null;
         if (door !== null) windowIn(w, t, foot, 1.5, Math.max(door + H - foot, 2.3), { k: PANE, frame: DOOR, arch: 0.24, sill: null });
         for (const y of rows) windowIn(w, t, y, W, H, { k: PANE, frame: GREEN, arch: 0.24, sill: null });
       }
@@ -160,7 +163,7 @@ function officeAndKiln(s, ring) {
 }
 
 export const SUGAR_WORKS = [
-  { name: 'Klippan, sugar works', e: -3600, n: -1995, build: sugarWorks },
+  { name: 'Klippan, sugar works', e: -3600, n: -1995, build: sugarWorks, gates: true },
   { name: 'Klippan, brick shed', e: -3515, n: -1972, build: shed },
   { name: 'Klippan, office and kiln', e: -3443, n: -1880, build: officeAndKiln },
 ];

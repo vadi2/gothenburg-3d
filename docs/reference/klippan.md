@@ -35,5 +35,5 @@ What they are: the list on the plan in the 2016 report (17, the brewery's admini
 
 **Estimated.** All heights: counted in storeys on the photos, above the lowest ground, which is about 10 m below the street at the upper end.
 
-**Interpreted.** Every wall that the two photos do not show, above all in the yard and towards the rock; where the doors are; the windows of the shed
+**Interpreted.** Every wall that the two photos do not show, above all in the yard and towards the rock; where the doors are and what the three gateways look like (the streets through the houses are on the map); the windows of the shed
 and the long wing by the kiln. The company's initials on the gable's tablet are left out.
