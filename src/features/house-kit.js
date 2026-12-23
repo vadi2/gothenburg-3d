@@ -14,8 +14,9 @@ const NEAR = { standard: [22, 70], cinematic: [45, 160] }; // m: full parts, sim
 const PARTS = ['casing', 'sill', 'gable', 'hood', 'cornice', 'band', 'portal', 'pipe'];
 const OPENING = [1.04, 1.5], BAY_MADE = 2.56;              // m, the window and the bay that the parts are made for
 const TRIMS = [[0.72, 0.7, 0.64], [0.72, 0.69, 0.6], [0.66, 0.62, 0.53], [0.6, 0.62, 0.56], [0.7, 0.68, 0.65]]; // white, cream, grey and grey-green, not fresh
-// The example: Sprängkullsgatan in Haga, whose real fronts of the 1880s have boards, gables and a cornice like these.
-const EXAMPLE = ({ style, x0, z0 }) => style === LANDSHOVDING && x0 > -385 && x0 < -335 && z0 > 880 && z0 < 1010;
+// The example: the fronts along Västra Skansgatan in Haga, a street of the 1880s where all houses have boards above a stone floor.
+const alongStreet = (x, z) => Math.abs(x + 713.2 - (1066.4 - z) * 0.2475) < 9 && z > 886 && z < 1066;
+const EXAMPLE = ({ style, x0, z0, x1, z1 }) => style === LANDSHOVDING && alongStreet(x0, z0) && alongStreet(x1, z1);
 
 export default {
   name: 'house-kit',
@@ -106,13 +107,16 @@ function layout(ctx, w) {
     matrix: [ux * sx, 0, uz * sx, 0, 0, sy, 0, 0, w.nx * sz, 0, w.nz * sz, 0, w.x0 + ux * u, w.base + v, w.z0 + uz * u, 1] });
   /** Storeys without windows at u: all of them where there is no wall. */
   const clear = (u) => { let most = -1; for (const [a, b, blank] of w.parts) if (u > a - 0.05 && u < b + 0.05) most = Math.max(most, blank); return most < 0 ? 99 : most; };
-  // A shop takes over the ground floor.
-  const shop = (ctx.shops ?? []).some((s) => { const x = s.x - w.x0, z = s.z - w.z0, u = x * ux + z * uz; return u > -1 && u < L + 1 && Math.abs(x * w.nx + z * w.nz) < 3; });
+  // Where shops stand, along the wall: they have fronts of their own.
+  const shops = (ctx.shops ?? []).map((s) => { const x = s.x - w.x0, z = s.z - w.z0; return [x * ux + z * uz, s.w / 2, Math.abs(x * w.nx + z * w.nz)]; })
+    .filter(([u, half, off]) => off < 3 && u > -half && u < L + half);
   for (let f = 0; f < floors; f++) for (let b = 0; b < bays; b++) {
     const ground = f === 0, u = (b + 0.5) * bw, cell = ground ? g0 : fh, foot = ground ? 0 : g0 + (f - 1) * fh;
     if (f < clear(u)) continue;
-    if (ground && (shop || b === door)) {
-      if (!shop) { const half = Math.min(1.15, cell * 0.45); put('portal', u, 0.1, 1, (half * 2) / 2.4, 1, pick(37) < 0.6 ? stone : paint); }
+    if (ground && shops.some(([at, half]) => Math.abs(at - u) < half + 0.8)) continue;
+    if (ground && b === door) {
+      const half = Math.min(1.15, cell * 0.45);
+      put('portal', u, 0.1, 1, (half * 2) / 2.4, 1, pick(37) < 0.6 ? stone : paint);
       continue;
     }
     if (ground && ctx.heightAt(w.x0 + ux * u + w.nx * 0.3, w.z0 + uz * u + w.nz * 0.3) > w.base + 0.12) continue; // the street climbs past it

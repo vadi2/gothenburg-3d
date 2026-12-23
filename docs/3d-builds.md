@@ -5,7 +5,7 @@ such as the trim around windows and the wood of a tree. It does not beat a photo
 It makes shapes and nothing else, so the photographed surface still has to come from our own library.**
 
 Tried on 23 December 2026 (T34). In the game now: the park bench (3,415 of them), the stop shelter (406), the wood of the lime trees near the
-rider, and a kit of house trim on Sprängkullsgatan in Haga. Tried and left out: a whole house front, a person, kerbs with paving and tram track.
+rider, and a kit of house trim on Västra Skansgatan in Haga. Tried and left out: a whole house front, a person, kerbs with paving and tram track.
 
 3D Builds is Claude's CAD tool: you write a design as text in millimetres, it builds exact solids and exports STL, STEP or 3MF.
 
@@ -51,31 +51,56 @@ the tool and an hour allow. **That was wrong for houses and trees, and right for
 | | What was built | Triangles, near / simpler | Download | Against what the game has | **My pick** |
 |---|---|---|---|---|---|
 | House, whole front | Sprängkullsgatan 7–13, 1886–89: scored plaster below, boards with battens above, all windows, door, cornice | 14,400 / 11,500 | 274 kB | Real depth, but one house only, and dead glass: the game draws rooms, lamps and curtains behind its windows | today's |
-| House, **kit** | Window boards, sill on brackets, gable, flat hood, portal, moulding, cornice, rainwater pipe | 8,800 / 6,000 for a front of 5 bays | @@KB@@ kB for all houses | Real edges and shadows around the windows that the game draws anyway | **the kit** |
+| House, **kit** | Window boards, sill on brackets, gable, flat hood, portal, moulding, cornice, rainwater pipe | 8,800 / 6,000 for a front of 5 bays | 58 kB for all houses | Real edges and shadows around the windows that the game draws anyway | **the kit** |
 | Lime tree, with our leaves | Trunk with roots and knots, 15 limbs, 45 twigs, along the skeleton the game already had | 9,400 (was 618) | 98 kB | Limbs that bend and swell into the trunk instead of straight sticks. The same from 13 m on | **the new wood** |
 | Lime tree, bare | The same with 345 fine twigs | 71,300 / 30,300 | 697 kB | The best-looking of all, but the game is in summer | keep for a winter |
 | Person | Adult in a wool coat with hands in the pockets, scarf, knitted cap | 20,300 / 6,400 | 203 kB | A good shop-window dummy: from 10 m it passes, at 3.5 m the skin and cloth are even paint, and it cannot walk | the photographed people |
-| Kerb, dropped kerb, gutter, grating, steps | Granite in the real sizes, 100 mm setts | 9,500 for 6 m | 136 kB | Barely another picture: the kerb is 6 cm high in the game, and its stones are photographed | today's |
+| Kerb, dropped kerb, gutter, grating, steps | Granite in the real sizes, 100 mm setts | 9,500 for 6 m | 136 kB | Barely another picture: today's kerb stones are photographed granite too. Judged side by side; mine never lay exactly on the kerb line. The steps looked right, for whoever needs some | today's |
 | Tram rail with its groove, in setts | Profile 113 mm wide, 36 mm groove | 85,400 for 6 m of track | 991 kB | Better at 3 m, invisible at 10 m, and 14,000 triangles for each metre | today's |
 
-@@PHOTOS@@
+Before (left) and after:
+
+**Before | After** House kit up close, Västra Skansgatan, Standard, 10:00
+![Before and after: House kit up close, Västra Skansgatan, Standard, 10:00](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t34-3d-builds-2/20261223151953-9455.jpg)
+
+**Before | After** House kit, Västra Skansgatan, Standard, 10:00
+![Before and after: House kit, Västra Skansgatan, Standard, 10:00](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t34-3d-builds-2/20261223151956-9519.jpg)
+
+**Before | After** House kit, Västra Skansgatan, Cinematic, 10:00
+![Before and after: House kit, Västra Skansgatan, Cinematic, 10:00](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t34-3d-builds-2/20261223151959-9583.jpg)
+
+**Before | After** Lime tree near Haga, 3 m away, looking up, Standard, 10:00
+![Before and after: Lime tree near Haga, 3 m away, looking up, Standard, 10:00](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t34-3d-builds-2/20261223152002-9647.jpg)
+
+**Before | After** Lost: a whole modelled front (pink), Sprängkullsgatan, Standard, 10:00
+![Before and after: Lost: a whole modelled front (pink), Sprängkullsgatan, Standard, 10:00](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t34-3d-builds-2/20261223152011-9759.jpg)
+
+**Before | After** Lost: today's photographed people (left, 19:15) and the modelled person (right, 10:00), Cinematic
+![Before and after: Lost: today's photographed people (left, 19:15) and the modelled person (right, 10:00), Cinematic](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t34-3d-builds-2/20261223152015-9826.jpg)
+
+**Before | After** Lost: tram track with setts, Standard, 10:00
+![Before and after: Lost: tram track with setts, Standard, 10:00](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t34-3d-builds-2/20261223152018-9890.jpg)
 
 - **What decides is repetition.** Eight parts of trim, 1,400 triangles together, dress every house; one modelled front dresses one.
 - **Let the model do the edges and the photo or shader the face.** The kit wins because the windows stay the game's own. The front lost by replacing them.
 - **Sculpting works.** The tool has a second way of building, `sculpt`, for shapes that melt into one another. Trunk and coat came out right the first time.
+- **A front modelled by hand comes first.** The kit began on Sprängkullsgatan, until T23 modelled that very block (#484). It moved to Västra Skansgatan by
+  changing two lines, which is its strength: it needs no work for each house.
 - **For T07:** `ctx.houseKit.dress(test)` in `src/features/house-kit.js` puts the kit on every wall for which `test(wall)` says yes: old wooden, stone and
   landshövdinge houses. It reads the walls back from the finished geometry and repeats the shader's measures, so a change of window sizes in
   `facade-shader.js` must be made there too. Next would be a colour for the trim from the house's own paint, then street by street.
 - **For T02:** `growWood` in `src/features/trees/close-up.js`. Birch could follow the same way. The bare tree's fine twigs are in `models/cad/lime-tree/fine.part.txt`.
 - **For T16:** if tram tracks are ever done again, a rail with a real groove costs only 56 triangles a metre. The setts are what is too dear.
 
-@@SPEED@@
+**Speed.** Load time +2% (3 pairs; under 5% is noise), and 156 kB more to fetch, after the game is playable. On the dressed street about 210,000 to 260,000 triangles more
+(+3 to 4%) and 30 draw calls, shadows included; elsewhere nothing. Frame time there, with software rendering: 107 ms without and 117 ms with the kit on average over three
+views, single views +4 to 18%. No graphics card was at hand, so measure that before dressing whole districts. The new wood of a lime adds at most 37,000 triangles where limes stand close.
 
 ## What it cost
 - **Time.** Bench: 4 builds, under a minute from the first line to the finished shape. Shelter: 2 builds, about a minute. Each build takes 2 to 4 s. Finding
   the real dimensions, the converter and the wiring took far longer, about a quarter of an hour, and are mostly done once.
-- **The second round.** About an hour and a half for four things, of which building took under two minutes: 5 s for the house, 17 s for the person, 40 s for the tree.
-  Three rounds each at most. The weekly meter went from 29% to 30%.
+- **The second round.** About two hours for four things and their pictures, of which building took under two minutes: 5 s for the house, 17 s for the person, 40 s for the tree.
+  Three rounds each at most. The weekly meter, shared by all sessions, went from 29% to 31%.
 - **Usage.** The designs are small: 6 kB of text for the bench, 11 kB for the shelter. The tool's instructions are the main cost, about 105 kB to read
   once per session (an estimate: 25,000 to 30,000 tokens). So build several objects in one session. The weekly meter read 27% before and after.
 
@@ -101,17 +126,18 @@ get both objects by itself; I read its code but did not run it. It has the same 
 ## Worth redoing, best first
 | | Object | Why | Task |
 |---|---|---|---|
-| 1 | The house kit on more streets: Haga and Majorna first, then the stone town with its own hoods | Thousands of fronts are still flat; the parts are made | T07 |
-| 2 | Car wheels: rims, tyres, brake discs | In every street picture, near the camera, round | T14, T28 |
-| 3 | Tram bogies, doors, couplings and pantograph | The city's signature, seen from the platform | T10 |
-| 4 | The bike: hubs, cranks, brakes, basket | Always in the picture; only what T04's photographed rider does not cover | T04 |
-| 5 | Street lamp heads and the Haga lantern | 29,494 lamps; the lantern's post is too thick today | T18, T16 |
-| 6 | Traffic signals and tram signals | Close at every stop, all hoods and brackets | T16 |
-| 7 | Green tube railings with ball-topped posts | At every tram stop; few in the game | T16 |
-| 8 | Litter bins and granite bollards | 1,578 in all; the pale granite ones are missing at Gustaf Adolfs torg | T16 |
-| 9 | Bike racks and bike-share docks | Repeated in rows, near the rider | T16, T04 |
-| 10 | Bridge railings, and the heavy chains along Mölndalsån | Long, near, repeated | T17 |
-| 11 | Ferry fittings: bollards, davits, windows | Only from the quay | T12 |
+| 1 | The house kit on more streets: the rest of Haga, Husargatan and Majorna first, then the stone town with its own hoods | Thousands of fronts are still flat; the parts are made | T07 |
+| 2 | Tram bogies, doors, couplings and pantograph | The city's signature, seen from the platform | T10 |
+| 3 | The bike: hubs, cranks, brakes, basket | Always in the picture; only what T04's photographed rider does not cover | T04 |
+| 4 | Street lamp heads and the Haga lantern | 29,494 lamps; the lantern's post is too thick today | T18, T16 |
+| 5 | Traffic signals and tram signals | Close at every stop, all hoods and brackets | T16 |
+| 6 | Green tube railings with ball-topped posts | At every tram stop; few in the game | T16 |
+| 7 | Litter bins and granite bollards | 1,578 in all; the pale granite ones are missing at Gustaf Adolfs torg | T16 |
+| 8 | Bike racks and bike-share docks | Repeated in rows, near the rider | T16, T04 |
+| 9 | Bridge railings, and the heavy chains along Mölndalsån | Long, near, repeated | T17 |
+| 10 | Ferry fittings: bollards, davits, windows | Only from the quay | T12 |
+
+Car wheels stood second here. T14 has made five designs in code (#525): they turn and steer as part of the car's own mesh, which a separate model cannot.
 
 ## How to
 1. **Find the real thing**: `docs/reference/`, then tekniskhandbok.goteborg.se. Write down dimensions and colours. Never commit the photo or drawing.
