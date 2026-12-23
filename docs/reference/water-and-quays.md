@@ -47,6 +47,7 @@ Game at 1507,850 facing north: light blue water `#6e8387`, a low plain kerb wher
 containers on a river that real boats of that size cannot be expected on (assumed).
 
 ## Piers and marina pontoons
-Not from photos: the map (OpenStreetMap by way of Overture) has 163 piers as outlines or lines, and `src/bridges/piers.js` draws the 155 that stand in water.
+Not from photos: the map (OpenStreetMap by way of Overture) has 163 piers as outlines or lines, and 155 of them stand in water:
+`src/bridges/piers.js` draws 125 as piers on piles, `src/bridges/pontoons.js` the 30 floating ones of Sannegårdshamnen.
 Known from the map: where they are and their shape. **Assumed**: timber up to 6.5 m wide and concrete above that, 0.2 m over the quay, 2.4 m wide where the
 map has only a line, a pile every 4 m. Some are floating pontoons in reality, or have a railing. The boats beside them are made up (`pipeline/build_boats.py`).

@@ -80,7 +80,13 @@ export function drawPiers(list, structure, piles, inWater, other) {
       const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, nx = uz, nz = -ux; // outwards: the ring turns that way
       const n = Math.max(1, Math.round(l / APART)), open = (t) => { const x = ax + ux * t + nx * 0.4, z = az + uz * t + nz * 0.4; return inWater(x, z) && other(x, z, p) === null; };
       for (let k = 0; k < n; k++) {
-        const s = (k * l) / n, t = ((k + 1) * l) / n, X = (q, o) => ax + ux * q + nx * o, Z = (q, o) => az + uz * q + nz * o;
+        let s = (k * l) / n, t = ((k + 1) * l) / n;
+        // Only over the water: at the root of a pier the kerb would lie across the quay's coping.
+        const over = (q) => inWater(ax + ux * q - nx * 0.1, az + uz * q - nz * 0.1);
+        while (s < t && !over(s)) s += 0.2;
+        while (t > s && !over(t)) t -= 0.2;
+        if (t - s < 0.1) continue;
+        const X = (q, o) => ax + ux * q + nx * o, Z = (q, o) => az + uz * q + nz * o;
         if (!open((s + t) / 2)) continue;
         structure.quad(X(t, 0), y - deep, Z(t, 0), X(s, 0), y - deep, Z(s, 0), X(s, 0), y + 0.12, Z(s, 0), X(t, 0), y + 0.12, Z(t, 0), colour);
         structure.quad(X(s, 0), y + 0.12, Z(s, 0), X(s, -0.2), y + 0.12, Z(s, -0.2), X(t, -0.2), y + 0.12, Z(t, -0.2), X(t, 0), y + 0.12, Z(t, 0), colour);

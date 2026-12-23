@@ -57,7 +57,7 @@ export default {
         dummy.updateMatrix();
         return { matrix: dummy.matrix.clone(), x: b.x, z: b.z, tint: new THREE.Color(COVERS[Math.floor(b.tone * COVERS.length)]) };
       });
-      moored.push({ mesh: instances(build(THREE), boatMaterial(THREE, time, night, 0.8), boats.length), boats, see: 700 });
+      moored.push({ mesh: instances(build(THREE), boatMaterial(THREE, time, night, 0.8, { lit: 0.08 }), boats.length), boats, see: 700 });
     });
     moored.push({ mesh: instances(mooringLines(THREE), boatMaterial(THREE, time, night, 0), ropes.length), boats: ropes, see: 120 });
     /** Submit only the moored boats in view. */
