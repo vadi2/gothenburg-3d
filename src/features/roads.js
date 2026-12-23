@@ -23,7 +23,7 @@ export default {
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
       cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), steel = new THREE.Color('#3a3530');
-    const bridges = [], later = []; // footpaths, once all streets are known
+    const bridges = [], ends = [], later = []; // footpaths, once all streets are known
 
     const onWalk = walkingArea(segments);
 
@@ -43,20 +43,22 @@ export default {
             // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
             for (const run of splitRuns(line, squares)) {
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
-              else later.push(() => paths.push(footpath(ctx, run.xz, w, top)));
+              else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s); paths.push(p); seg.made = p.kind; });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, width: w, y: top, color, tips: s.e });
           } else if (setts) paths.push({ xz: line, width: w, y: isPath ? top : top - 0.004, colors: laid(line, squares, plaza, STONE_RED[setts]) }); // where it meets asphalt, that lies on top
           else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
-          else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null)));
+          else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null, s)));
           else if (DRIVEWAYS.has(s.c) && !s.br) {
             if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
             roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
           }
           else roads.push({ xz: line, width: w, y: top, color, tips: s.e });
         }
+        if (top === ROAD_Y && color === asphalt && !isPath && !setts && !DRIVEWAYS.has(s.c)) ends.push([xz, w]);
         // no: closed to cars, see pipeline/street_access.py. way: the street as loaded, by which bridges.js knows it. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
+        // made: once known, what a footpath is made of (kind in core/ribbons.js).
         const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, no: s.no, way: s, top, drawn: lines };
         ctx.addRoad(seg);
         if (s.br) bridges.push(seg);
@@ -68,6 +70,7 @@ export default {
     }
 
     for (const add of later) add();
+    for (const b of bends(ends)) roads.push({ ...b, y: ROAD_Y - 0.004, color: asphalt }); // just under the streets that meet there
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     for (const [name, items] of [['roads', roads], ['paths', paths], ['rails', rails]]) {
@@ -100,6 +103,30 @@ export default {
   },
 };
 
+/**
+ * The map cuts streets into parts, and each is drawn with square ends. Where the next part goes on at an angle that leaves
+ * a wedge without asphalt on the outside of the bend: short ribbons [{ xz, width }] around such corners.
+ */
+function bends(streets) {
+  const nodes = new Map(), out = [];
+  for (const [p, width] of streets) for (const [a, b] of [[0, 2], [p.length - 2, p.length - 4]]) {
+    const l = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1]);
+    if (!l) continue;
+    const key = Math.round(p[a] * 10) * 1e6 + Math.round(p[a + 1] * 10), arm = { x: p[a], z: p[a + 1], ux: (p[b] - p[a]) / l, uz: (p[b + 1] - p[a + 1]) / l, width };
+    if (nodes.has(key)) nodes.get(key).push(arm); else nodes.set(key, [arm]);
+  }
+  for (const arms of nodes.values()) for (let i = 1; i < arms.length; i++) for (let j = 0; j < i; j++) {
+    const a = arms[i], b = arms[j], turn = Math.PI - Math.acos(Math.max(-1, Math.min(1, a.ux * b.ux + a.uz * b.uz)));
+    if (turn < 0.1 || turn > 1.8) continue;
+    const ox = -(a.ux + b.ux), oz = -(a.uz + b.uz); // outwards; another street that leaves that way covers the wedge
+    if (arms.some((c) => c !== a && c !== b && c.ux * ox + c.uz * oz > 0.3 * Math.hypot(ox, oz))) continue;
+    const width = Math.min(a.width, b.width), l = width / 2 * Math.tan(turn / 2) + 0.3, s = 0.05 / Math.hypot(b.ux - a.ux, b.uz - a.uz);
+    const mx = (b.ux - a.ux) * s, mz = (b.uz - a.uz) * s; // two half turns instead of one sharp corner
+    out.push({ xz: Float64Array.of(a.x + a.ux * l, a.z + a.uz * l, a.x - mx, a.z - mz, a.x + mx, a.z + mz, a.x + b.ux * l, a.z + b.uz * l), width });
+  }
+  return out;
+}
+
 /** A colour for every piece of a pedestrian street: its setts follow the street, or the square it crosses. */
 function laid(xz, squares, color, red = color.r) {
   return Array.from({ length: xz.length / 2 - 1 }, (_, k) => {
@@ -111,12 +138,16 @@ function laid(xz, squares, color, red = color.r) {
   });
 }
 
-/** A footpath: slabs between houses, gravel over grass, treads on steps. Or a driveway, over a yard or over grass. */
-function footpath(ctx, line, width, y, kind = null) {
+/**
+ * A footpath: of what the map says (s.s, see pipeline/path_surfaces.py). Where it says nothing: slabs between houses, treads on steps,
+ * and over grass asphalt if people have laid it, gravel if they have only walked it. Or a driveway, over a yard or over grass.
+ */
+function footpath(ctx, line, width, y, kind = null, s = null) {
   const xz = kind === 2 ? line : rounded(line), n = xz.length / 2 - 1, m = 2 * (n >> 1), colors = [];
-  kind ??= ctx.terrain?.pavedAt((xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : 0;
+  if (s?.s > 1) kind ??= s.s === 2 ? 1 : 0;
+  kind ??= ctx.terrain?.pavedAt((xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : s && (s.s === 1 || s.c === 'footway') ? 3 : 0;
   for (let i = 0; i < 2 * n; i += 2) colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, kind));
-  return { xz, width, y, colors };
+  return { xz, width, y, colors, kind };
 }
 
 /** A drive that stops just short of a house goes on to its wall. ends: the loose ones, 1 the first, 2 the last, 3 both. */
