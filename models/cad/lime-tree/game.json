@@ -1,0 +1,8 @@
+{
+  "out": "public/models/lime-wood.glb",
+  "materials": { "bark": { "color": "#ffffff", "roughness": 0.9 } },
+  "parts": [
+    { "body": "wood", "material": "bark", "smooth": true, "error": [9, 14, 30] },
+    { "body": "twigs", "material": "bark", "smooth": true, "error": [8, 14, null] }
+  ]
+}

@@ -1,12 +1,16 @@
 // Pedestrian streets stay free of cars: nothing drives or is parked on a street that is closed to motor traffic, and only
 // buses use the bus streets. On one-way streets everybody drives the right way, and nobody vanishes where a street ends. First the data (the main shopping streets by name), then the traffic: it lands beside every
 // closed street in the city, watches for a minute of game time and measures where the vehicles are. Draws nothing.
-// Build first (npm run build). Usage: node tests/closed-streets.mjs [outDir]
+// Build first (npm run build). Usage: node tests/closed-streets.mjs [outDir] [--part=1/2]
+// --part=1/2 lands in every second place, 2/2 in the others; run-all.mjs runs both.
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { roadWidth } from '../src/core/road-width.js';
+import { hurry } from './lib/frames.mjs';
 import { readLayer, STREETS } from './lib/sense.mjs';
 
+const [part, parts] = process.argv.find((a) => a.startsWith('--part='))?.split('=')[1].split('/').map(Number) ?? [1, 1];
+if (!(part >= 1 && part <= parts)) throw new Error('--part: expected 1/2 or 2/2');
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 
@@ -21,12 +25,13 @@ for (const [name, metres, kind = closed] of [['Kungsgatan', 550], ['Fredsgatan',
 }
 
 // Where to land: near every closed street that cars could be on, none of them more than 250 m away from the next.
-const places = [];
+const all = [];
 for (const s of roads) if (STREETS.has(s.c) ? s.no : s.c === 'pedestrian' && Math.hypot(s.p[0], s.p[1]) < 9000) {
   if (s.tu) continue;
   const i = s.p.length >> 2 << 1, x = s.p[i] / 10, z = -s.p[i + 1] / 10;
-  if (!places.some(([a, b]) => Math.hypot(a - x, b - z) < 250)) places.push([x, z]);
+  if (!all.some(([a, b]) => Math.hypot(a - x, b - z) < 250)) all.push([x, z]);
 }
+const places = all.filter((_, i) => i % parts === part - 1);
 const lines = (list) => list.map((s) => ({ p: s.p.map((v, i) => (i & 1 ? -v : v) / 10), half: roadWidth(s) / 2, name: s.n ?? s.c }));
 // Highways are left to the check by lane: where a closed ramp leaves one, the two lie on top of each other for a while.
 const flat = roads.filter((s) => !s.tu && !s.br && !s.lv && (!s.no || (s.c !== 'motorway' && s.c !== 'trunk')));
@@ -55,9 +60,14 @@ try {
   await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
   await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000, polling: 200 });
+  await hurry(page, true); // the traffic waits for parked cars, shops and more, which are built in small slices per frame
+  await page.evaluate(async () => {
+    const { ctx } = window.__game;
+    for (let i = 0; i < 6000 && !(ctx.traffic?.network && ctx.stats.parked !== undefined); i++) { ctx._update(0.05); await new Promise((q) => { setTimeout(q, 0); }); }
+  });
+  await hurry(page, false);
   const r = await page.evaluate(async ({ places, shut, open }) => {
     const { ctx, land } = window.__game, breathe = () => new Promise((q) => { setTimeout(q, 0); });
-    for (let i = 0; i < 6000 && !(ctx.traffic?.network && ctx.stats.parked !== undefined); i++) { ctx._update(0.05); if (i % 5 === 0) await breathe(); }
     const CELL = 20, grid = new Map(), id = (i, j) => i * 100003 + j;
     for (const [kind, list] of [['shut', shut], ['open', open]]) for (const { p, half, name } of list) for (let k = 0; k + 3 < p.length; k += 2) {
       const e = { kind, half, name, ax: p[k], az: p[k + 1], bx: p[k + 2], bz: p[k + 3] };
@@ -125,7 +135,7 @@ try {
     }
     return { driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], seen, buses, cars, errors: window.__game.errors };
   }, { places, shut, open });
-  console.log(`Watched ${r.seen} vehicles for a minute each in ${places.length} places, and ${r.cars} parked cars`);
+  console.log(`Watched ${r.seen} vehicles for a minute each in ${places.length} of ${all.length} places, and ${r.cars} parked cars`);
   check('vehicles were about', r.seen > places.length * 10 && r.cars > 500);
   check('nobody drives on a closed street', !r.driving.length, r.driving.map((d) => d.join(' ')).join('; '));
   check('nobody takes a closed street, and only buses a bus street', !r.wrong.length, r.wrong.map((d) => d.join(' ')).join('; '));

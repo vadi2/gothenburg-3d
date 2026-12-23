@@ -4,9 +4,9 @@ One report for the city planning office and two books of the city museum: [korsv
 photo, **written** = in the text, (a) = assumed. Hex values are photo pixels. Compared in Standard on e3dbc7c at 14:00.
 
 ## Korsvägen
-The photos are from about 2013. Since then the square has been dug up for the railway station under it, so the kiosk and paving may be gone; the houses round it stand.
+The photos are from about 2013. Since then the square has been dug up for the railway station under it, so the kiosk and paving may be gone; the houses round it stand (a).
 - **A concrete road bridge on pillars crosses the square in the game** (1210,1195 facing yaw 316). In the photos all streets and tracks meet on level ground. The map data marks parts
-  of Korsvägen and Örgrytevägen and three paths as `br: 1, lv: 1`, probably decks over the building pit (a). Suggested (a): lay every road inside x 1130 to 1260, z 1080 to 1260 on the ground.
+  of Korsvägen and Örgrytevägen and three paths as `br: 1, lv: 1`, probably decks over the building pit (a). The station was still not open in December 2026 ([building sites](building-sites-2026.md)), so something temporary may really stand there; I have no photo of it. Suggested (a), for the square as it is meant to be: lay every road inside x 1130 to 1260, z 1080 to 1260 on the ground.
 - **Corner house of 1912** (1141,1124), the "castle" that closes the view from the south. Six floors: two of pale rough plaster `#c4c8c4`, then brown brick in patterns, `#a2846f` in sun; a rounded
   gable in the middle, bays, black iron balconies, a corner turret with a **pale green copper dome `#95b8ab`**, a steep broken roof of dark red tiles. *Game*: pale yellow plaster, flat top.
 - **The block above it and those on Eklandagatan**, 1915 to 1935 (1098,1168; 1083,1186): written: all red-brown brick, six to seven floors, red tile roofs, stone portals. Seen: `#765750` in half shade.

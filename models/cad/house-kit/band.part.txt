@@ -1,0 +1,10 @@
+partdown 2
+part "Moulding between brick and boards, one bay" {
+  material "Pine" (density: 0.0005 g/mm3)
+  color "#cfc4b4"
+  made by saw then glue
+  param bay: length = 2560 in 1500..4000 "One bay, end to end"
+  sketch side_view on yz { band = path([0, 150], line([-60, 150]), line([-128, 128]), line([-128, 92]), arc([-86, 48], through: [-98, 62]), line([-74, 48]), line([-74, 10]), arc([-40, -40], through: [-50, -10]), line([-40, -70]), line([0, -70])) }
+  band = extrude(side_view, bay, both: true)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
