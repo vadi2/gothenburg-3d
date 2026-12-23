@@ -23,20 +23,33 @@ const F_BRICK = 1, F_RAISED = 2, DOOR_SHIFT = 2; // the six bits above the flags
 const BAY = { [LANDSHOVDING]: 2.5, [STONE]: 2.6, [LAMELLA]: 3.3, [WOOD]: 2.9, [INDUSTRY]: 5 };
 
 const PALETTE = {
-  [LANDSHOVDING]: ['#e3cf98', '#d9bd7a', '#e9e0c8', '#c3c9a8', '#cdb79a', '#b9bfb8', '#d8c4a4', '#a9583f'],
-  [STONE]: ['#d8b574', '#e3d3ae', '#cfc2a4', '#d6a679', '#e9dfc9', '#c4b9a3', '#c99b78', '#b9bfa6'],
-  [LAMELLA]: ['#e0d2ae', '#d9c08c', '#cfc8b8', '#c9b79c', '#dcd6c6'],
-  [WOOD]: ['#8a4437', '#7f3f34', '#e8e3d6', '#dcbf78', '#e9d9ae', '#a9b4b5', '#b7c0a4', '#ece8de'],
+  [LANDSHOVDING]: ['#e6e2d6', '#d6d5cc', '#e4d8b8', '#dac591', '#c8ccbe', '#bcc2c0', '#dfd3bf', '#e9e6de', '#cdb99c', '#9c5b4c'],
+  [STONE]: ['#e6e2d7', '#dbd8ce', '#cdcfcb', '#e6dcc4', '#d6cab0', '#c6bca7', '#dbc391', '#d0ab92', '#c1c5b6', '#e2dccd'],
+  [LAMELLA]: ['#e2d8bd', '#d9c79c', '#d0cbbf', '#c9bba4', '#dedad0', '#e6e4dd', '#c8cbc7'],
+  [WOOD]: ['#8a4437', '#7f3f34', '#e8e4da', '#dcc68f', '#e8dcbd', '#b2babb', '#bfc5b3', '#ece9e1', '#d8d8d2'],
   [MODERN]: ['#b8bdbf', '#d3d0c8', '#9aa1a5', '#bfae98', '#8e6b5c', '#dcd9d2'],
   [INDUSTRY]: ['#a3a7a6', '#b9b3a4', '#8c989c', '#9c6a55', '#c4c0b4'],
   [CHURCH]: ['#d9cdb2', '#9a5642', '#cbbfa6'],
   [PLAIN]: ['#8f3a2d', '#8d8375', '#a49a88', '#6f7468', '#b5ab97'],
 };
-const BRICK = ['#9c6a57', '#8c5b4b', '#ab7a60', '#c4a673', '#cbb184', '#84574b']; // red and Gothenburg-yellow brick
+const BRICK = ['#9c6a57', '#8c5b4b', '#ab7a60', '#b59c74', '#bea986', '#a98f6c']; // red and Gothenburg-yellow brick
+// What the photos in docs/reference show: Haga's wooden houses are white to pale grey, Avenyn is white and cream.
+const HAGA_WALLS = ['#e9e7df', '#dcdad2', '#cfd0cb', '#c3c8bd', '#e5dfce', '#e6e4dc', '#d6ccb6'];
+const HAGA_NYGATA = [-812, -920, -340, -995];
+const AVENYN = [191, -385, 751, -1093], AVENYN_WIDTH = 110; // its middle line, metres east/north
+const AVENYN_WALLS = ['#dad8d0', '#d1cdbf', '#c3c7c8', '#d9d1bb', '#cdc2a9', '#cfcfc9', '#cdb78e'];
+// Houses set by hand after a photo: a point inside, then what stands there.
+const SEEN = [
+  { at: [405, -563], style: 2, wall: '#c9cccc', roof: '#8d9496' },   // Parkgatan's east corner: grey-white palace, pale sheet roof
+  { at: [333, -621], style: 2, wall: '#dbd4c2', roof: '#6a3a38' },   // its west corner: cream, wine-red mansard
+  { at: [450, -600], style: 3, wall: '#d6d7d3', roof: '#8fa38c' },
+  { at: [460, -642], style: 3, wall: '#d2d4d1' },
+  { at: [353, -663], style: 2, wall: '#d9ceb3', roof: '#a1553f' },
+];
 const ENTRANCES = 5; // a post-war block has a stairwell every so many bays, see the shader
 const BALCONY = ['#d8d4c8', '#c9b98e', '#8fa3a0', '#b7a48c', '#7f8f9c', '#a8553f'];
-const TILE_ROOF = ['#84452f', '#773c2a', '#6b3828', '#5a352c', '#403c3a'];
-const METAL_ROOF = ['#4a4d50', '#3f4346', '#5b5f61', '#7a4438', '#84a794'];
+const TILE_ROOF = ['#97523c', '#84452f', '#7c4534', '#6b3828', '#5a352c', '#403c3a'];
+const METAL_ROOF = ['#4a4d50', '#45443f', '#8b9294', '#7a463c', '#8b9e86', '#824e44', '#a0a7a8'];
 
 // How far the roof reaches out over the walls, in metres.
 const EAVES = { [LANDSHOVDING]: 0.5, [STONE]: 0.35, [LAMELLA]: 0.45, [WOOD]: 0.4, [CHURCH]: 0.35 };
@@ -321,11 +334,15 @@ export const extruder = {
       let area = 0, perim = 0;
       for (const r of rings) { area += signedArea(r); perim += perimeter(r); }
       const x0 = outer[0], y0n = outer[1];
-      const style = classify(b, h, area, Math.hypot(x0, y0n));
+      const seen = SEEN.find(({ at: [x, y] }) => Math.abs(x - x0) < 120 && Math.abs(y - y0n) < 120 && inside(outer, x, y));
+      const avenyn = !seen && h > 9 && toSegment(x0, y0n, ...AVENYN) < AVENYN_WIDTH;
+      let style = seen ? seen.style : classify(b, h, area, Math.hypot(x0, y0n));
+      if (avenyn && style === STONE && !b.fc && (j * 131) % 1 < 0.3) style = LAMELLA; // a third of the avenue was rebuilt after the war
       const low = isLow(b, style), garage = low && (b.c === 'garage' || b.c === 'garages');
 
       let brick = false;
       if (steeple?.wall) { col.set(steeple.wall); brick = !!steeple.brick; }
+      else if (seen) col.set(seen.wall);
       else if (b.fc) {
         // OSM colours are often pure primaries; pull them towards something a painter would mix.
         col.set(b.fc).getHSL(hsl, SRGB);
@@ -334,22 +351,25 @@ export const extruder = {
         if (hsl.h > 0.5 && hsl.h < 0.78 && hsl.s > 0.25) { hsl.h = 0.57; hsl.s = 0.2; hsl.l = Math.min(0.75, Math.max(0.52, hsl.l)); }
         col.setHSL(lemon ? 0.115 : hsl.h, Math.min(hsl.s, 0.42), Math.min(0.82, Math.max(0.3, hsl.l * (hsl.s > 0.8 && hsl.l < 0.55 ? 0.75 : 1) + (lemon ? 0.2 : 0))), SRGB);
       } else {
-        const p = style === STONE ? 0.3 : style === LAMELLA ? 0.55 : style === INDUSTRY ? 0.3 : 0;
+        const p = avenyn ? 0.14 : style === STONE ? 0.3 : style === LAMELLA ? 0.55 : style === INDUSTRY ? 0.3 : 0;
         brick = j2 < p;
-        const pal = brick ? BRICK : b.hut ? HUT_WALLS : low && !garage ? SHED_WALLS : PALETTE[style];
+        const pal = brick ? BRICK : b.hut ? HUT_WALLS : low && !garage ? SHED_WALLS : avenyn && (style === STONE || style === LAMELLA) ? AVENYN_WALLS
+          : (style === WOOD || style === LANDSHOVDING) && (inside(HAGA, x0, y0n) || toSegment(x0, y0n, ...HAGA_NYGATA) < 70) ? HAGA_WALLS : PALETTE[style];
         col.set(pal[Math.floor(j * pal.length)]);
       }
 
       const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7));
       if (roof.kind !== 'flat') pitched++;
       const roofStyle = roof.kind === 'flat' && !steeple ? ROOF_FLAT
-        : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut ? ROOF_METAL : ROOF_TILE;
-      if (steeple) roofCol.set(steeple.roof);
+        : roof.kind === 'inset' || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || seen || (style === STONE && !b.rc && (j * 313) % 1 < 0.55) ? ROOF_METAL : ROOF_TILE;
+      if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
       else if (b.rc) {
         // Tagged colours are often read off sunlit aerial photos; our own sun brightens them once more.
         roofCol.set(b.rc).getHSL(hsl, SRGB);
-        const copper = hsl.h > 0.25 && hsl.h < 0.55; // verdigris is pale and chalky, never emerald
-        roofCol.setHSL(hsl.h, Math.min(hsl.s, copper ? 0.18 : 0.42), copper ? Math.min(0.56, Math.max(0.42, hsl.l)) : Math.min(hsl.l, roofStyle === ROOF_FLAT ? 0.5 : 0.36), SRGB);
+        const copper = hsl.h > 0.25 && hsl.h < 0.52; // verdigris is pale and chalky, never emerald
+        const flat = roofStyle === ROOF_FLAT, blue = !copper && hsl.h > 0.5 && hsl.h < 0.75, grey = hsl.s < 0.13 || blue; // sheet, not clay
+        roofCol.setHSL(copper ? hsl.h * 0.45 + 0.13 + j3 * 0.04 : hsl.h, Math.min(hsl.s, copper ? 0.1 : blue ? 0.08 : 0.42),
+          copper ? Math.min(0.68, Math.max(0.5, hsl.l * 0.88)) : flat ? Math.min(hsl.l, 0.5) : grey ? Math.min(0.58, hsl.l * 0.75) : Math.min(0.43, hsl.l * 0.64), SRGB);
       }
       else if (roofStyle === ROOF_FLAT) roofCol.set(FELT[Math.floor(j3 * FELT.length)]).offsetHSL(0, 0, (j - 0.5) * 0.06);
       else { const pal = roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF; roofCol.set(pal[Math.floor(j2 * pal.length)]); }

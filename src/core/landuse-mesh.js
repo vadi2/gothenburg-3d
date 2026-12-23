@@ -2,8 +2,9 @@
 // main thread if that is not possible.
 import { Color } from 'three';
 import { flatToXZArray, triangulateRings, flatNormals, squareBlue } from './geo.js';
+import { squareRed } from './street-stone.js';
 
-const COLORS = {
+export const COLORS = {
   grass: '#7f9a5c', park: '#76935a', garden: '#7c9860', recreation_ground: '#7c9860', village_green: '#7f9a5c',
   meadow: '#8aa264', cemetery: '#71895a', allotments: '#86995f', playground: '#a39a72', pitch: '#6e8f55',
   golf_course: '#7fa35e', fairway: '#86ab63', green: '#8db968', tee: '#8db968', flowerbed: '#8e7f5a',
@@ -19,7 +20,7 @@ export function landuseMesh(landuse) {
     if (!hex) continue;
     c.set(hex);
     const before = pos.length, square = l.c === 'plaza' || l.c === 'pedestrian';
-    if (square) c.b = squareBlue(flatToXZArray(l.r[0]));
+    if (square) { const ring = flatToXZArray(l.r[0]); c.b = squareBlue(ring); c.r = squareRed(ring, c.r); }
     triangulateRings(l.r, square ? 0.035 : 0.025, pos);
     for (let i = before; i < pos.length; i += 3) col.push(c.r, c.g, c.b);
   }

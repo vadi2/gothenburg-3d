@@ -17,3 +17,16 @@ Seen [haga-street, haga-above, gatuliv, tredje-lang, magasin-air]:
 
 Majorna [majorna-shops]: shops put half their stock on the footway (chairs, baskets, tables); names in thin white letters on one long black
 band under the wooden wall; lettering painted straight on the glass; pub tables with benches in one bright colour.
+
+## At night
+Seen [night-ljus, bf M3, H4]:
+- **Shop windows stay lit after closing**, in the centre nearly all of them: they are the main light of the street. You see deep into the room: ceiling
+  spots, tables, dummies. Brightness and colour differ from window to window. In the game (Haga Nygata, 22:30, both levels) most closed shops are black holes.
+- Rows of small bulbs or lanterns under awnings; one round neon sign can colour the brick beside it.
+
+## More on the old streets
+- Haga: awnings dark green `#205852` with a white edge, some half open; goods on tables outside; two stone steps up to a corner door [bf H2].
+- Magasinsgatan: black awnings with bulbs below, box signs on iron brackets and cloth flags at first-floor height, planters 0.6–0.8 m high (estimated)
+  [bf M1, M2]. One modern front entirely in glass between old houses: the exception, not the rule.
+- Avenyn: terraces are continuous, glass-sided, on a wooden deck one step up, with a pale fabric roof sloping to the street [bf A2, A3].
+- Winter [haga-winter]: oval hanging signs, dark green downpipes, spruces in pots.
