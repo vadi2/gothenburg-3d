@@ -5,7 +5,9 @@
 //
 // aKit: x = which thing (0: the body itself), y = what it is made of.
 export const PHONE = 1, PACK = 2, BAG = 3, TOTE = 4, UMBRELLA = 5;
-const CLOTH = 1, LEATHER = 2, WEBBING = 3, METAL = 4, GLASS = 5, SCREEN = 6, CANOPY = 7;
+const CLOTH = 1, LEATHER = 2, WEBBING = 3, METAL = 4, GLASS = 5, SCREEN = 6, CANOPY = 7, STRAP = 8;
+/** With a backpack, shoulder bag or tote bag: it stands on the ground beside the feet of someone who sits. */
+export const DOWN = 32;
 
 /** Corners of the tightest outline around points [a, b], anticlockwise. */
 function outline(points) {
@@ -126,10 +128,11 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
       const a = 0.95 - (i / 8) * 2.05, dx = side * Math.cos(a), dz = Math.sin(a), r = reach(belt, [0, 0], dx, dz) + 0.007;
       pts.push([V(dx * r, low - 0.02 - 0.05 * (i / 8), dz * r), V(dx, 0, dz)]);
     }
-    band(soften(pts), 0.048 * k, 0.009, PACK, WEBBING, skin);
+    band(soften(pts), 0.048 * k, 0.009, PACK, STRAP, skin);
   }
 
   // ---------- Shoulder bag: the strap runs from the right shoulder to the left hip, where the bag hangs, a little to the back.
+  let hung = null;
   const top = V(-0.07 * k, neck - 0.02, 0), hip = V(0.16 * k, waist - 0.07, 0), down = V().subVectors(hip, top).normalize(), off = (i) => (x(i) - top.x) * down.y - (y(i) - top.y) * down.x;
   const loop = slice((i) => Math.abs(off(i)) < 0.035, (i) => (x(i) - top.x) * down.x + (y(i) - top.y) * down.y, z);
   if (loop.length > 2) {
@@ -138,9 +141,10 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
       const a = (i / turn) * 2 * Math.PI, dt = Math.cos(a), dz = Math.sin(a), r = reach(loop, c, dt, dz) + 0.006;
       pts.push([top.clone().addScaledVector(down, c[0] + dt * r).add(V(0, 0, dz * r)), down.clone().multiplyScalar(dt).add(V(0, 0, dz))]);
     }
-    band(pts, 0.026 * k, 0.004, BAG, LEATHER, skin);
+    band(pts, 0.026 * k, 0.004, BAG, STRAP, skin);
     const a = -0.35, r = reach(loop, c, Math.cos(a), Math.sin(a)), spot = top.clone().addScaledVector(down, c[0] + Math.cos(a) * r).add(V(0, -0.085 * k, Math.sin(a) * r)), face = V(Math.cos(a), 0, Math.sin(a) * 1.3).normalize();
     spot.addScaledVector(face, 0.045 * k);
+    hung = spot;
     box(spot, face, V(0, 1, 0), [0.25 * k, 0.19 * k, 0.075 * k], BAG, LEATHER, rigid('Bip01_Spine'), 0.3);
     if (detail) box(spot.clone().addScaledVector(face, 0.012).add(V(0, 0.042 * k, 0)), face, V(0, 1, 0), [0.257 * k, 0.12 * k, 0.07 * k], BAG, LEATHER, rigid('Bip01_Spine'), 0.24);
     if (detail === 2) box(spot.clone().addScaledVector(face, 0.05 * k).add(V(0, -0.012 * k, 0)), face, V(0, 1, 0), [0.028, 0.02, 0.008], BAG, METAL, rigid('Bip01_Spine'), 0.3);
@@ -162,6 +166,10 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
   rod(axis.clone().multiplyScalar(-0.1), axis.clone().multiplyScalar(0.03), 0.013, GLASS);
   if (detail) rod(axis.clone().multiplyScalar(0.02), tip.clone().addScaledVector(axis, 0.05), 0.005, METAL);
 
+  // ---------- Where the bags are to be moved from, for whoever puts them down: the middle of each, at its foot.
+  const foot = { [PACK]: V(0, mid.y - tall / 2, mid.z), [BAG]: V(0, 0, 0), [TOTE]: V(0, -0.56, 0) };
+  if (hung) foot[BAG].copy(hung).add(V(0, -0.095 * k, 0));
+
   // ---------- Body and things in one geometry.
   const geo = new THREE.BufferGeometry(), join = (attribute, more, Type, size, normalized) => {
     const a = new Type(first * size + more.length), most = normalized ? { Int8Array: 127, Uint8Array: 255, Uint16Array: 65535 }[Type.name] : 1;
@@ -176,16 +184,25 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
   geo.setAttribute('aWeight', join(body.weight, out.weight, Uint8Array, 4, true));
   geo.setAttribute('aKit', join(new THREE.BufferAttribute(new Uint8Array(first * 2), 2), out.kit, Uint8Array, 2, false));
   geo.setIndex([...body.index.array, ...out.index]);
+  geo.userData.foot = foot;
   return geo;
 }
 
 /** For the vertex shader. Needs scanBone, aDye.z (bits: what this person carries) and position. */
 export const KIT_VERTEX = /* glsl */`
 attribute vec2 aKit;
-uniform vec3 uGripL, uGripR;
+uniform vec3 uGripL, uGripR, uFoot[3];
 bool kitAway() { return aKit.x > 0.5 && ((int(aDye.z + 0.5) >> int(aKit.x - 0.5)) & 1) == 0; }
-vec3 kitPlace(mat4 pose) { return aKit.x < 3.5 ? (pose * vec4(position, 1.0)).xyz : (pose * vec4(aKit.x < 4.5 ? uGripL : uGripR, 1.0)).xyz + position; }
-vec3 kitNormal(mat4 pose) { return aKit.x < 3.5 ? mat3(pose) * normal : normal; }
+bool kitDown() { return aKit.x > 1.5 && aKit.x < 4.5 && ((int(aDye.z + 0.5) >> 5) & 1) == 1; }
+// Beside the left shin, narrow side forward. Straps shrink into the bag, but for a loop that sticks out of the top of a shoulder bag.
+vec3 kitStand() {
+  vec3 p = position - uFoot[int(aKit.x - 1.5)];
+  if (aKit.y > 7.5) p = aKit.x < 2.5 ? vec3(0.0, 0.2, 0.0) : vec3(p.x * 0.15, 0.1 + 0.16 * p.y, p.z * 0.4);
+  if (aKit.x < 2.5) p = vec3(-p.z, p.y, p.x);
+  return p + vec3(0.29, 0.0, 0.27);
+}
+vec3 kitPlace(mat4 pose) { return kitDown() ? kitStand() : aKit.x < 3.5 ? (pose * vec4(position, 1.0)).xyz : (pose * vec4(aKit.x < 4.5 ? uGripL : uGripR, 1.0)).xyz + position; }
+vec3 kitNormal(mat4 pose) { return kitDown() ? (aKit.x < 2.5 ? vec3(-normal.z, normal.y, normal.x) : normal) : aKit.x < 3.5 ? mat3(pose) * normal : normal; }
 `;
 const dark = 'vec3(0.022, 0.022, 0.025)';
 /** For the fragment shader: colour and roughness of the things. vKit: aKit, then the colour of the bag; vCarry: the seed. photo: denim and leather. */
@@ -193,7 +210,7 @@ export const KIT_FRAGMENT = /* glsl */`
 varying vec2 vKit; varying vec3 vBag; varying float vUmbrella;
 void kitLook(vec2 uv, vec2 px, vec2 py, out vec3 colour, out float rough, out vec2 tilt, out float glow) {
   colour = vBag; rough = 0.9; tilt = vec2(0.0); glow = 0.0;
-  float made = vKit.y;
+  float made = vKit.y > 7.5 ? (vKit.x < 2.5 ? 3.0 : 2.0) : vKit.y; // a strap: webbing or leather
   if (made < 1.5 || (made > 2.5 && made < 3.5)) {
     if (made > 2.5) colour = vKit.x > 3.5 ? vBag * 0.8 : mix(vBag * 0.35, ${dark}, 0.6);
     Photo p = denimLoose(uv, px, py);
