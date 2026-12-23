@@ -8,8 +8,8 @@ import { createSites } from '../core/landmark-kit.js';
 import { facade, LIT, ROOM } from './landmarks/facade.js';
 
 // Every file in landmarks/ whose default export is a list takes part; the others there are shared parts. Nothing to register here.
-const FILES = import.meta.glob('./landmarks/*.js', { eager: true, import: 'default' });
-const BUILDINGS = Object.keys(FILES).sort().flatMap((k) => (Array.isArray(FILES[k]) ? FILES[k] : []));
+const FILES = import.meta.glob('./landmarks/*.js', { eager: true });
+const BUILDINGS = Object.keys(FILES).sort().flatMap((k) => (Array.isArray(FILES[k].default) ? FILES[k].default : []));
 
 export default {
   name: 'landmarks-buildings',
