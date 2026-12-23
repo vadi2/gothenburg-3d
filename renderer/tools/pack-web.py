@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Puts the web page together: pack-web.py <folder with gbg-web.js> <city.gscn> <out>"""
+"""Puts the web page together: pack-web.py <folder with gbg-web.js> <out>, after places.sh"""
 import json, shutil, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
 here = Path(__file__).resolve().parent.parent
-build, city, out = map(Path, sys.argv[1:4])
-SKIES = ['clouds', 'evening', 'bluehour']; FIRST = 'clouds'
+build, out = map(Path, sys.argv[1:3])
+SKIES = ['clouds', 'evening', 'bluehour']; PLACES = {'harbour': 'clouds', 'avenyn': 'bluehour'}  # and the sky each starts with
 
 
 def read_hdr(path):
@@ -48,17 +48,19 @@ def write_hdr(path, rgb):
 out.mkdir(parents=True, exist_ok=True)
 for f in ['index.html', 'film.js']: shutil.copy(here / 'web' / f, out / f)
 for f in ['gbg-web.js', 'gbg-web.wasm']: shutil.copy(build / f, out / f)
-if (here / 'gallery/bridge.webp').exists(): shutil.copy(here / 'gallery/bridge.webp', out / 'cover.webp')
-shutil.copy(city, out / 'city.gscn'); shutil.copy(here / 'shots/harbour.txt', out / 'shots.txt'); shutil.copy(here / 'shots/flight-harbour.txt', out / 'flight.txt')
-used = city.with_suffix('.layers').read_text().split() if city.with_suffix('.layers').exists() else None
+used = {}; (out / 'places').mkdir(exist_ok=True)
+for p, picture in {'harbour': 'bridge', 'avenyn': 'avenyn'}.items():
+    if (here / f'gallery/{picture}.webp').exists(): im = Image.open(here / f'gallery/{picture}.webp'); im.thumbnail((1280, 1280)); im.save(out / f'{p}.webp', quality=78)
+    shutil.copy(here / f'scenes/{p}-web.gscn', out / f'places/{p}.gscn'); used[p] = (here / f'scenes/{p}-web.layers').read_text().split()
+    for f in ['shots', 'flight']: shutil.copy(here / f'scenes/{p}-{f}.txt', out / f'places/{p}-{f}.txt')
 (out / 'assets/textures').mkdir(parents=True, exist_ok=True); (out / 'assets/skies').mkdir(parents=True, exist_ok=True)
 for f in sorted((here / 'assets/textures').glob('*.jpg')):
-    if used is None or f.stem[:-2] in used: Image.open(f).save(out / 'assets/textures' / f.name, quality=80, subsampling=0 if f.stem.endswith(('_n', '_h')) else 2)
+    if any(f.stem[:-2] in u for u in used.values()): Image.open(f).save(out / 'assets/textures' / f.name, quality=80, subsampling=0 if f.stem.endswith(('_n', '_h')) else 2)
 for s in SKIES:
     a = read_hdr(here / f'assets/skies/{s}.hdr')
     while a.shape[1] > 2048: a = (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
     write_hdr(out / f'assets/skies/{s}.hdr', a)
-page = {'index.html', 'film.js', 'gbg-web.js', 'gbg-web.wasm', 'cover.webp', 'files.json'}
-files = {str(f.relative_to(out)): f.stat().st_size for f in sorted(out.rglob('*')) if f.is_file() and str(f.relative_to(out)) not in page}
-(out / 'files.json').write_text(json.dumps({'first': f'assets/skies/{FIRST}.hdr', 'files': files}))
-print(f"{sum(files.values()) / 1e6:.0f} MB, " + ', '.join(f'{k} {v / 1e6:.1f}' for k, v in files.items() if v > 3e6))
+files = {str(f.relative_to(out)): f.stat().st_size for d in ['places', 'assets'] for f in sorted((out / d).rglob('*')) if f.is_file()}
+def needs(p): return [f for f in files if (f.startswith(f'places/{p}') or f == f'assets/skies/{PLACES[p]}.hdr' or (f.startswith('assets/textures/') and Path(f).stem[:-2] in used[p]))]
+(out / 'files.json').write_text(json.dumps({p: {f: files[f] for f in needs(p)} for p in PLACES}))
+for p in PLACES: print(f"{p}: {sum(files[f] for f in needs(p)) / 1e6:.0f} MB, " + ', '.join(f'{f} {files[f] / 1e6:.1f}' for f in needs(p) if files[f] > 2e6))

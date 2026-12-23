@@ -1,6 +1,7 @@
 // Facades as geometry. Layout (bays, floors, window sizes) follows src/features/buildings.js, so that a house keeps its look.
 #pragma once
 #include "geo.h"
+#include <map>
 
 struct WallTris { std::vector<V3> p, n; std::vector<float> u, v; float L = 0, H = 0; int style = 0, blank = 0, seed = 0, floors = 1, flags = 0, lod = 0; V3 color{1, 1, 1}; };
 enum Style { PLAIN, LANDSHOVDING, STONE, LAMELLA, WOOD, MODERN, INDUSTRY, CHURCH, ROOF_TILE = 10, ROOF_METAL, ROOF_FLAT, ROOF_GLASS, SEATS };
@@ -118,6 +119,25 @@ inline void wall(Geo& g, Mats& M, const WallTris& w) {
       box(g, f, o.x0 - b, o.x0, o.y0, o.y1, 0, z, trim, tm); box(g, f, o.x1, o.x1 + b, o.y0, o.y1, 0, z, trim, tm); box(g, f, o.x0 - b, o.x1 + b, o.y1, o.y1 + b * 1.2f, 0, z, trim, tm);
       if (st == STONE) { box(g, f, o.x0 - b - .06f, o.x1 + b + .06f, o.y1 + b * 1.2f, o.y1 + b * 1.2f + .09f, 0, .16f, trim, tm); box(g, f, o.x0 - b, o.x1 + b, o.y0 - .13f, o.y0 - .035f, 0, .05f, trim, tm); } }
     else if (brick) { V3 h = c * .8f; box(g, f, o.x0, o.x1, o.y1, o.y1 + .24f, 0, .012f, h, M("soldier course", {.rough = .85f, .layer = M.layer("brick_b"), .scale = 1.25f, .flags = F_TURN})); }
+  }
+  if (st == MODERN && seed < .75f && open.size() > 3) { // panels: a joint between every two, a thin metal edge over and under each row of windows
+    const uint16_t gap = M("panel joint", {.rough = .8f}); std::vector<float> xs, tops, feet; for (auto& o : open) { xs.push_back(o.x0); tops.push_back(o.y1); feet.push_back(o.y0); }
+    auto once = [](std::vector<float>& q) { std::sort(q.begin(), q.end()); q.erase(std::unique(q.begin(), q.end(), [](float a, float b) { return b - a < .2f; }), q.end()); }; once(xs); once(tops); once(feet);
+    for (size_t k = 1; k < xs.size(); k += 2) { float x = xs[k] - .06f; if (inside(x, 1) && inside(x, w.H - .3f)) box(g, f, x - .011f, x + .011f, .1f, w.H - .12f, -.005f, .004f, c * .22f, gap); }
+    for (auto* rows2 : {&tops, &feet}) for (float y : *rows2) if (y > .6f && inside(.05f, y) && inside(w.L - .05f, y)) { const float e = rows2 == &tops ? y + .01f : y - .06f; box(g, f, 0, w.L, e, e + .05f, 0, .05f, V3{.3f, .3f, .29f}, tin); }
+  }
+  if (st == STONE && w.floors > 3 && !open.empty()) { // balconies one above the other in a few bays, and a small pediment over every second window of the main floor
+    std::map<int, std::vector<const Opening*>> bays; for (auto& o : open) if (o.kind == 0 && o.y0 > 3) bays[int((o.x0 + o.x1) * 2)].push_back(&o);
+    const uint16_t iron = M("railing", {.rough = .5f, .metal = .3f}), slab = M.stone(); const V3 black{.03f, .032f, .035f}; int n = 0, every = 3 + w.seed % 3, from = 1 + w.seed / 5 % 2;
+    for (auto& [key, col] : bays) { const int k = n++; float lowest = 1e9f, highest = 0; for (auto* o : col) { lowest = std::min(lowest, o->y0); highest = std::max(highest, o->y0); }
+      for (auto* o : col) { const float m = (o->x0 + o->x1) / 2, hw = (o->x1 - o->x0) / 2 + .42f, y = o->y0 - .2f;
+        if (k % every == from && o->y0 > lowest + .5f && o->y0 < highest - .5f && m - hw > .1f && m + hw < w.L - .1f) { const float D = .95f, R = 1.02f;
+          box(g, f, m - hw, m + hw, y - .16f, y, 0, D, trim, slab); for (float s : {-1.f, 1.f}) box(g, f, m + s * hw * .7f - .07f, m + s * hw * .7f + .07f, y - .5f, y - .16f, 0, .5f, trim, slab);
+          auto bar = [&](float u, float d) { if (full) box(g, f, u - .009f, u + .009f, y, y + R, d - .018f, d, black, iron); };
+          for (float u = m - hw + .03f; u < m + hw; u += .115f) bar(u, D - .03f); for (float d = .1f; d < D - .05f; d += .115f) { bar(m - hw + .03f, d); bar(m + hw - .03f, d); }
+          for (float h : {.1f, R}) { box(g, f, m - hw, m + hw, y + h - .02f, y + h + .02f, D - .06f, D - .01f, black, iron); for (float s : {-1.f, 1.f}) box(g, f, m + s * (hw - .03f) - .02f, m + s * (hw - .03f) + .02f, y + h - .02f, y + h + .02f, 0, D - .02f, black, iron); }
+        } else if (full && o->y0 < lowest + .1f && k % 2 == 0) { const float b = o->y1 + .27f, W = hw - .12f; V3 A = f.at(m - W, b, .16f), B = f.at(m + W, b, .16f), C = f.at(m, b + .42f, .16f), a0 = f.at(m - W, b, 0), b0 = f.at(m + W, b, 0), c0 = f.at(m, b + .42f, 0);
+          V3 t[3] = {A, B, C}, q[3] = {f.N, f.N, f.N}, cc[3] = {trim, trim, trim}; g.tri(t, q, cc, slab); quad(A, C, c0, a0, trim, slab); quad(C, B, b0, c0, trim, slab); } } }
   }
   // Along the whole wall: plinth, string course, cornice, gutter and downpipes. Only where the wall really reaches that high.
   float L = w.L; bool foot = inside(.05f, .3f) && inside(L - .05f, .3f), head = inside(.05f, w.H - .05f) && inside(L - .05f, w.H - .05f) && w.H > 2.3f;
