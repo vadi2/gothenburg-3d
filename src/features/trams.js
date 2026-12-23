@@ -53,7 +53,7 @@ export default {
     for (let i = 0; i < COUNT; i++) {
       const t = {
         id: i, old: isOld(i), path: [], s: 0, total: 0, speed: 0, state: 'run', dwell: 0, lastStop: null,
-        stuck: 0, bellAt: 0, carSince: null, pushOn: 0, door: 0, x: 0, y: 0, z: 0, exit: null,
+        stuck: 0, bellAt: 0, carSince: null, pushOn: 0, door: 0, brake: 0, brakeUntil: 0, x: 0, y: 0, z: 0, exit: null,
         body: new Float64Array(2 * (LENGTH / 5 + 1)), // points every 5 m, front to back
         cars: Array.from({ length: CARS }, () => ({ x: 0, z: 0, dx: 0, dz: 1, visible: false })),
       };
@@ -79,9 +79,9 @@ export default {
     const bodyMat = material('body'), insideMat = material('interior'), glassMat = material('glass');
     // Each type of tram has its own meshes and its own slots in them.
     const fleet = (model, old, name) => {
-      const count = trams.filter((t) => t.old === old).length, doors = perInstance(count), near = perInstance(count);
+      const count = trams.filter((t) => t.old === old).length, doors = perInstance(count), near = perInstance(count), brake = perInstance(count);
       const mesh = (g, i, part) => {
-        g.setAttribute('door', doors); g.setAttribute('near', near);
+        g.setAttribute('door', doors); g.setAttribute('near', near); g.setAttribute('brake', brake);
         const m = instanced(g, bodyMat, count, `${name}${part}-${i}`);
         m.receiveShadow = true;
         return m;
@@ -91,7 +91,7 @@ export default {
       // Small parts, for the first slots only: flush() hands those to the closest trams. They share everything else with the bodies.
       const details = model.detail.map((g, i) => mesh(g, i, '-detail'));
       details.forEach((m, i) => { m.instanceMatrix = meshes[i].instanceMatrix; });
-      return { old, doors, near, meshes, details, panes: null, slots: 0 };
+      return { old, doors, near, brake, meshes, details, panes: null, slots: 0 };
     };
     const fleets = [fleet(model, false, 'tram'), fleet(oldModel, true, 'old-tram')], fleetOf = (t) => fleets[+t.old];
     const nearDoors = perInstance(NEAR_TRAMS), nearOff = perInstance(NEAR_TRAMS);
@@ -129,7 +129,14 @@ export default {
 
     ctx.onUpdate((dt) => {
       clock += dt;
-      for (const t of trams) drive(t, dt);
+      for (const t of trams) {
+        const before = t.speed;
+        drive(t, dt);
+        // Brake lights: on while it slows down or stands, and a moment longer. Lamps with a filament need a little time.
+        if (t.speed < 0.05 || before - t.speed > 0.25 * dt) t.brakeUntil = clock + 0.5;
+        t.brake += ((clock < t.brakeUntil ? 1 : 0) - t.brake) * Math.min(1, dt * 14);
+        if (t.brake < 0.004) t.brake = 0; else if (t.brake > 0.996) t.brake = 1;
+      }
       boarding.update(dt);
       flush();
       if (ctx.mode === 'ride') pushBikeOut();
@@ -482,9 +489,10 @@ export default {
       for (const t of trams) if (t.close) t.slot = fleetOf(t).slots++;
       for (const f of fleets) for (const m of f.details) { m.count = f.slots; m.visible = f.slots > 0; }
       for (const t of trams) {
-        const f = fleetOf(t), { doors } = f;
+        const f = fleetOf(t), { doors, brake } = f;
         if (t.slot >= 0 && !t.close) t.slot = f.slots++;
         if (t.slot >= 0 && doors.array[t.slot] !== t.door) { doors.array[t.slot] = t.door; doors.needsUpdate = true; }
+        if (t.slot >= 0 && brake.array[t.slot] !== Math.fround(t.brake)) { brake.array[t.slot] = t.brake; brake.needsUpdate = true; }
       }
       for (const f of fleets) for (const m of f.meshes) { m.count = f.slots; m.visible = f.slots > 0; }
       for (let j = 0; j < trams.length; j++) for (let i = 0; i < CARS; i++) {
@@ -507,7 +515,16 @@ export default {
       showInside();
       for (const f of fleets) if (f.slots) for (const m of f.meshes) m.instanceMatrix.needsUpdate = true;
       signs.instanceMatrix.needsUpdate = numbers.instanceMatrix.needsUpdate = true;
-      if (beams.visible) beams.instanceMatrix.needsUpdate = true;
+      if (beams.visible) {
+        beams.instanceMatrix.needsUpdate = true;
+        const { tint } = beams.geometry.attributes;
+        trams.forEach((t, j) => {
+          const k = Math.fround(TAIL_TINT[0] * (1 + 0.5 * t.brake)), at = 6 * j + 3;
+          if (t.slot < 0 || tint.array[at] === k) return;
+          for (let i = 0; i < 3; i++) tint.array[at + i] = TAIL_TINT[i] * (1 + 0.5 * t.brake);
+          tint.needsUpdate = true;
+        });
+      }
     }
   },
 };
@@ -821,7 +838,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
   mat.name = `tram-${kind}`;
   mat.customProgramCacheKey = () => mat.name;
   mat.onBeforeCompile = (sh) => {
-    sh.vertexShader = 'attribute float door, glow, far, near;\nattribute vec3 slide;\nvarying float vGlow;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.vertexShader
+    sh.vertexShader = 'attribute float door, glow, far, near, brake;\nattribute vec3 slide;\nvarying float vGlow, vBrake;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.vertexShader
       .replace('#include <project_vertex>', `#include <project_vertex>
         vPlace = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
         // The nearest of eight compass directions: measured from the middle of the city, any finer turn would whip the mirrored street along.
@@ -837,14 +854,15 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
           transformed.z += slide.x * (1.0 - fold.x) + slide.z * fold.y * t;
         }
         transformed *= 1.0 - far * near;
-        vGlow = glow;`)
+        vGlow = glow; vBrake = brake;`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         // The older trams' folding doors: cosine and sine of the turn.
         vec2 fold = vec2(cos(door * ${LEAF_TURN}), sin(door * ${LEAF_TURN}));
         if (slide.z != 0.0) objectNormal.xz = vec2(fold.x * objectNormal.x - slide.z * fold.y * objectNormal.z, fold.x * objectNormal.z + slide.z * fold.y * objectNormal.x);`);
-    // Lights: `glow` up to 1 is warm light from inside, 2 is a lamp shining in its own colour.
+    // Lights: `glow` up to 1 is warm light from inside, 2 is a lamp shining in its own colour. The red ones are no brighter than
+    // this even when it brakes: any more and the tone mapping turns them orange.
     sh.uniforms.lit = lit; sh.uniforms.haze = haze;
-    sh.fragmentShader = CEILING_LAMPS + LIT_PANE + (kind === 'interior' ? '' : STREET_MIRROR) + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.fragmentShader
+    sh.fragmentShader = CEILING_LAMPS + LIT_PANE + (kind === 'interior' ? '' : STREET_MIRROR) + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow, vBrake;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.fragmentShader
       // Paint: joints between the side panels, and road dirt that thickens towards the rail.
       .replace('#include <color_fragment>', kind === 'interior' ? WOVEN : !body ? '#include <color_fragment>\nfloat gloss = 1.0, dirt = 0.0;' : `#include <color_fragment>
         float side = step(1.25, abs(vAt.x)) * step(vAt.y, 3.2), w = max(fwidth(vAt.z), 1e-3);
@@ -891,7 +909,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
           reflectedLight.indirectSpecular = mix(street.rgb * f * (pane ? 2.6 : 0.8 * (1.0 - dirt)), reflectedLight.indirectSpecular, street.a);
         }`)
       .replace('#include <emissivemap_fragment>', glass ? '' : `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vGlow > 1.5 ? ${kind === 'interior' ? 'lit' : 'max(lit, 0.6)'} * 2.0 * diffuseColor.rgb : ${kind === 'interior' ? 'step(0.7, vAt.y) * diffuseColor.rgb * (ceilingLamps(normal, lit) + step(2.45, vAt.y) * lit * vec3(0.4, 0.42, 0.46))' : 'lit * lit * lit * litPane(vAt, vGlow)'};`)
+        totalEmissiveRadiance += vGlow > 1.5 ? ${kind === 'interior' ? 'lit' : '(diffuseColor.r > 3.0 * diffuseColor.g ? 0.22 + 0.13 * lit + 0.6 * vBrake : max(lit, 0.6))'} * 2.0 * diffuseColor.rgb : ${kind === 'interior' ? 'step(0.7, vAt.y) * diffuseColor.rgb * (ceilingLamps(normal, lit) + step(2.45, vAt.y) * lit * vec3(0.4, 0.42, 0.46))' : 'lit * lit * lit * litPane(vAt, vGlow)'};`)
       .replace('#include <opaque_fragment>', kind === 'interior' ? '#include <opaque_fragment>' : pbr ? `${glass ? `
         ${SHUT}
         diffuseColor.a = mix(0.55 - 0.43 * lit + 0.35 * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0), 1.0, shut);
@@ -1044,6 +1062,8 @@ function numberMesh(THREE, trams) {
 
 const SPILL_Y = 0.3;
 
+const TAIL_TINT = [0.5, 0.04, 0.02];
+
 /** Lamp halos and light on the ground, white ahead and red behind: one draw call, night only. */
 function beamMesh(THREE, trams, lit) {
   const quad = (w, l, power) => {
@@ -1059,8 +1079,8 @@ function beamMesh(THREE, trams, lit) {
     mergeGeometries([...[-1, 1].map((s) => quad(1.5, 1.5, 0.9).rotateY(0.38 * s).translate(0.86 * s, 1.16, 4.93)), ground()]), // along the curve of the nose
     ...[OLD_LAMPS, OLD_TAILS].map((l) => mergeGeometries([...[-1, 1].map((s) => quad(1.2, 1.2, 0.8).translate(l.x * s, l.y, l.z)), ground()])));
   const tint = new Float32Array(6 * trams.length);
-  for (let i = 0; i < trams.length; i++) tint.set([1, 0.92, 0.72, 0.5, 0.04, 0.02], 6 * i);
-  geo.setAttribute('tint', new THREE.InstancedBufferAttribute(tint, 3));
+  for (let i = 0; i < trams.length; i++) tint.set([1, 0.92, 0.72, ...TAIL_TINT], 6 * i);
+  geo.setAttribute('tint', new THREE.InstancedBufferAttribute(tint, 3).setUsage(THREE.DynamicDrawUsage)); // the rear ones follow the brake lights
   const mesh = new THREE.InstancedMesh(geo, new THREE.ShaderMaterial({
     uniforms: { lit }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
@@ -1070,7 +1090,7 @@ function beamMesh(THREE, trams, lit) {
         vSpill = step(power, 0.0);
         vP = uv * 2.0 - 1.0;
         vec4 mv = modelViewMatrix * instanceMatrix * vec4(position * ${ONLY_OWN}, 1.0);
-        vC = (power < 0.0 ? -power * vec3(1.0, 0.74, 0.42) : tint * power * (position.y < 0.1 ? tint.r : 1.0)) * (1.0 - smoothstep(500.0, 1200.0, -mv.z));
+        vC = (power < 0.0 ? -power * vec3(1.0, 0.74, 0.42) : tint * power * (position.y < 0.1 && tint.r < 0.9 ? 0.3 : 1.0)) * (1.0 - smoothstep(500.0, 1200.0, -mv.z));
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
