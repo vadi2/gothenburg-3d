@@ -2,8 +2,10 @@
 // All draw with the sculptor of landmarks-river.js, in world metres (east, north) with heights above the ground.
 // No photographs or drawings were at hand: each comment says what is published, everything else is interpreted.
 
+import { uv } from './graffiti.js';
+
 const glass = (hex, g = 1, lit = 0.35) => ({ hex, g, lit });
-const TAU = Math.PI * 2, PANE = glass('#3f5260', 1, 0.35), HALL = glass('#5f7884', 1, 0.8);
+const TAU = Math.PI * 2, PANE = glass('#3f5260', 1, 0.35), HALL = glass('#5f7884', 1, 0.8), LIGHT = glass('#f3efe2', 0.05, 1.2);
 const chance = (k) => Math.abs(Math.sin(k * 127.1) * 43758.5453) % 1;
 
 /** Frame of a roughly rectangular outline: u along its longest wall, +v to the side facing `north` most. */
@@ -204,88 +206,117 @@ export function sjomagasinet(s, ring) {
 }
 
 /**
- * Röda Sten Konsthall: a boiler house from 1940 that gave heat to the industries of Klippan, now an art hall on four
- * floors, its walls covered in graffiti. The red wall and black roof are tagged in the map data. Tall windows and all
- * paintings are made up. `extra` holds the outlines of the stair tower and the black annexe.
+ * Röda Sten Konsthall: the brick boiler house by the bridge. Outline, 13.4 m height, the annex and the hut on the roof
+ * are in the map data. The river front and the west end follow photos on the hall's own site: brick over a black-painted
+ * lowest third, tall narrow windows, a black box over the entrance. The other two sides are assumed to look alike.
  */
 export function rodaSten(s, ring, ground, extra = []) {
   if (!ring) return;
-  const BRICK = '#784a41', COURSE = '#694038', BLACK = '#2b2a2b', COPING = '#3a3738', FRAME = '#2f3436', H = 13.4;
-  s.photo([BRICK, COURSE], 'brick-red');
-  s.finish([BLACK, FRAME], 0.5);
+  const BRICK = '#8a5b48', BLACK = '#29282a', TAR = '#262527', ROOF = '#4b4a49', EDGE = '#8c8780', FRAME = '#34383a', PALE = '#c4c2ba', BLIND = '#d8d6cf', H = 13.4, B = 3.9;
+  s.photo([BRICK], 'brick-red'); s.photo([BLACK], 'brick-yellow', 0.7); // black paint on the bricks
+  s.finish([TAR, FRAME, PALE, EDGE], 0.5);
   s.at(0, 0, 0);
-  const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-  s.prism(ring, -3, H, BRICK, BLACK);
-  for (let y = 0.9; y < H; y += 0.9) s.windows(ring, y, y + 0.05, COURSE, { step: 1e3, gap: 0, out: 0.02 });
-  s.windows(ring, H - 0.45, H + 0.15, COPING, { step: 1e3, gap: 0, out: 0.12 });
-  s.windows(ring, H - 0.45, H + 0.15, COPING, { step: 1e3, gap: 0, out: -0.25 });
-  // Factory windows two storeys high over a row of ordinary ones.
-  const wide = (a, b) => len(a, b) > 6;
-  for (const [y0, y1, rows] of [[4.3, 9.2, 5], [10.3, 12.2, 2]]) {
-    s.windows(ring, y0 - 0.1, y1 + 0.1, FRAME, { step: 4.3, gap: 1.5, out: 0.05, filter: wide });
-    s.windows(ring, y0, y1, PANE, { step: 4.3, gap: 1.66, out: 0.08, filter: wide });
-    for (let i = 1; i < rows; i++) { const y = y0 + ((y1 - y0) * i) / rows; s.windows(ring, y - 0.035, y + 0.035, FRAME, { step: 4.3, gap: 1.66, out: 0.1, filter: wide }); }
-    for (const t of [-0.45, 0.45]) for (const [a, b] of ring.map((q, i) => [q, ring[(i + 1) % ring.length]]).filter((q) => wide(...q))) {
-      const l = len(a, b), n = Math.round(l / 4.3), du = (b[0] - a[0]) / l, dv = (b[1] - a[1]) / l, P = (x, y) => [a[0] + du * x + dv * 0.1, a[1] + dv * x - du * 0.1, y];
-      for (let j = 0; j < n; j++) { const x = ((j + 0.5) * l) / n + t; s.quad(P(x - 0.03, y0), P(x + 0.03, y0), P(x + 0.03, y1), P(x - 0.03, y1), FRAME); }
-    }
-  }
-  ring.forEach((a, i) => graffiti(s, a, ring[(i + 1) % ring.length], i * 31 + 5, wide(a, ring[(i + 1) % ring.length]) ? 3.9 : 3));
-  // Doors to the hall in the long wall towards the water.
-  const [a, b] = ring.map((q, i) => [q, ring[(i + 1) % ring.length]]).filter(([p, q]) => len(p, q) > 30).sort((p, q) => (q[0][1] + q[1][1]) - (p[0][1] + p[1][1]))[0] || [ring[0], ring[1]];
-  s.along(a, b);
-  s.box(-2, 2, -0.35, 0, 0, 3, FRAME);
-  for (const x of [-0.95, 0.95]) s.quad([x - 0.85, -0.38, 0.12], [x + 0.85, -0.38, 0.12], [x + 0.85, -0.38, 2.8], [x - 0.85, -0.38, 2.8], HALL);
-  s.box(-2.8, 2.8, -1.7, 0, 3.15, 3.4, FRAME);
-  s.at(0, 0, 0);
-  extra.forEach((r, i) => {
-    const stair = r.h > 14;
-    s.prism(r.ring, -3, r.h, stair ? BRICK : BLACK, BLACK);
-    s.windows(r.ring, r.h - 0.4, r.h + 0.1, COPING, { step: 1e3, gap: 0, out: 0.1 });
-    if (!stair) for (let y = 1; y < r.h - 0.5; y += 1.1) s.windows(r.ring, y, y + 0.05, '#444', { step: 1e3, gap: 0, out: 0.03 });
-    r.ring.forEach((p, j) => graffiti(s, p, r.ring[(j + 1) % r.ring.length], i * 91 + j * 17 + 200, 3.4));
-  });
-  // The painted boulder on the shore west of the hall that the place is named after. Its spot on the shore is a guess.
-  const E = -3936, N = -1996.5, h = ground(E, N), rows = Array.from({ length: 8 }, (_, j) => Array.from({ length: 13 }, (_, i) => {
-    const p = -0.5 + (j / 7) * (Math.PI / 2 + 0.5), t = (-(i % 12) / 12) * TAU, k = j === 7 ? 1 : 0.85 + 0.3 * chance((i % 12) + j * 13 + 3);
-    return [E + 2.3 * k * Math.cos(p) * Math.cos(t), N + 1.6 * k * Math.cos(p) * Math.sin(t), h + 1.9 * (j === 7 ? 1 : k) * Math.sin(p)];
-  }));
-  s.grid(rows, (r, c) => (chance(r * 7 + c) > 0.5 ? '#a3241d' : '#932019'));
-  return [ring, ...extra.map((r) => r.ring), Array.from({ length: 10 }, (_, i) => [E + 2.3 * Math.cos((i / 10) * TAU), N + 1.6 * Math.sin((i / 10) * TAU)])];
-}
-
-/** Made-up paintings along the foot of a wall: colour fields with fat outlined shapes like letters, none of them readable. */
-function graffiti(s, a, b, seed, top) {
-  const COLORS = ['#e2b53a', '#3f8fb5', '#d8693a', '#5fa06a', '#d9d4c8', '#b9558c', '#6a5ba8', '#4fb0a5'], INK = '#1f1d22';
-  s.photo([...COLORS, INK], 'brick-yellow', 0.7); // paint on the bricks: their joints still show
-  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), du = (b[0] - a[0]) / l, dv = (b[1] - a[1]) / l;
-  if (l < 2) return;
-  let k = seed * 7.3;
-  const next = () => chance((k += 1.37)), pick = () => COLORS[Math.floor(next() * COLORS.length)];
-  const P = (x, y, o) => [a[0] + du * x + dv * o, a[1] + dv * x - du * o, y];
-  for (let x = 0.25; x < l - 1.2;) {
-    const w = Math.min(3 + next() * 3.5, l - x - 0.25), y1 = top * (0.7 + 0.3 * next());
-    s.quad(P(x, 0.1, 0.05), P(x + w, 0.1, 0.05), P(x + w, y1, 0.05), P(x, y1 * (0.9 + 0.1 * next()), 0.05), pick());
-    const n = Math.max(1, Math.round(w / 1.05)), c = pick(), step = w / n;
-    const c2 = pick(), slant = (next() - 0.5) * 0.7;
+  s.skin(ring, () => -3, ring, () => B, BLACK);
+  s.skin(ring, () => B, ring, () => H, BRICK);
+  // A thin roof that sticks out a little.
+  const eave = s.offset(ring, 0.4);
+  s.skin(eave, () => H, eave, () => H + 0.28, EDGE); s.cap(eave, H, FRAME, true); s.cap(eave, H + 0.28, ROOF);
+  const wall = (u0, u1, y0, y1, out, k) => s.quad([u0, -out, y0], [u1, -out, y0], [u1, -out, y1], [u0, -out, y1], k);
+  /** Steel window: `rows` high, two panes wide. */
+  const pane = (u, w, y0, y1, rows, frame = FRAME) => {
+    wall(u - w / 2 - 0.09, u + w / 2 + 0.09, y0 - 0.09, y1 + 0.09, 0.03, frame);
+    for (let i = 0; i < rows; i++) for (const d of [-1, 1]) wall(u + (d < 0 ? -w / 2 : 0.03), u + (d < 0 ? -0.03 : w / 2), y0 + ((y1 - y0) * i) / rows + 0.03, y0 + ((y1 - y0) * (i + 1)) / rows - 0.03, 0.05, PANE);
+    s.box(u - w / 2 - 0.15, u + w / 2 + 0.15, -0.14, 0, y0 - 0.2, y0 - 0.1, frame); // sill
+  };
+  const side = ring.map((p, i) => [p, ring[(i + 1) % ring.length]]), len = ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const north = side.filter((e) => len(e) > 30).sort((p, q) => q[0][1] + q[1][1] - p[0][1] - p[1][1])[0];
+  const west = side.filter((e) => len(e) > 15 && len(e) < 30).sort((p, q) => p[0][0] + p[1][0] - q[0][0] - q[1][0])[0];
+  for (const e of side) {
+    if (e === west || len(e) < 7) continue;
+    const l = len(e), n = Math.round(l / 3.9);
+    s.along(...e);
     for (let i = 0; i < n; i++) {
-      // Two crooked strokes and a bar, filled in two colours, with a glint: a letter that says nothing.
-      const u = x + (i + 0.5) * step, r = step * 0.44, y0 = 0.4 + next() * 0.3, h = y1 - 0.65 - next() * 0.4 - y0;
-      const at = (p, q) => [Math.min(x + w - 0.02, Math.max(x + 0.02, u + p * r + slant * (q - 0.5))), y0 + q * h];
-      const j = () => (next() - 0.5) * 0.5, strokes = [
-        [[-1, 0], [-0.25 + j(), 0], [-0.1 + j(), 1], [-1 + j() * 0.6, 0.92]],
-        [[0.2 + j(), 0.05], [1, 0], [0.95, 1], [0.3 + j(), 0.9]],
-        [[[-0.6, 0.35], [0.7, 0.4], [0.7, 0.66], [-0.6, 0.62]], [[-0.7, 0.7], [0.7, 0.74], [0.8, 1], [-0.6, 1]], [[-0.7, 0], [0.8, 0], [0.7, 0.28], [-0.6, 0.24]], [[-0.5, 0.75], [-0.1, 1], [0.7, 0.2], [0.3, 0]]][Math.floor(next() * 4)],
-      ];
-      const draw = (g, o, k) => { for (const q of strokes) {
-        const m = [0, 1].map((d) => q.reduce((t, p) => t + at(...p)[d], 0) / 4);
-        s.quad(...q.map((p) => { const [e, y] = at(...p); return P(Math.min(x + w, Math.max(x, e + Math.sign(e - m[0]) * g)), y + Math.sign(y - m[1]) * g, o); }), k);
-      } };
-      draw(0.09, 0.065, INK); draw(0, 0.08, c);
-      const lo = strokes.slice(0, 2).map((q) => [q[0], q[1], q[1].map((v, d) => v + (q[2][d] - v) * 0.42), q[0].map((v, d) => v + (q[3][d] - v) * 0.36)]);
-      for (const q of lo) s.quad(...q.map((p) => P(...at(...p), 0.09)), c2);
-      s.quad(P(...at(-0.75, 0.72), 0.095), P(...at(-0.6, 0.72), 0.095), P(...at(-0.6, 0.86), 0.095), P(...at(-0.75, 0.86), 0.095), '#f4f1e8');
+      const u = ((i + 0.5) / n - 0.5) * (l - 2.4), short = e === north && i > 3 && i < 7;
+      pane(u, 1.55, short ? 8.1 : 4.8, 10.4, short ? 3 : 6);
+      if (e === north && (i === 2 || i === 5)) wall(u - 0.78, u + 0.78, 9.5, 10.4, 0.07, BLIND);
+      if (e !== north ? i % 2 : i < 4 && i !== 2) pane(u, 1.4, 1.3, 2.6, 2);
     }
-    x += w + (next() > 0.6 ? 1.2 * next() : 0.05);
   }
+  // River front: the black box over the glass doors, a gate, a banner that says nothing.
+  s.along(...north);
+  s.box(-1.2, 10.3, -1.7, 0, 2.95, 7, TAR);
+  for (const y of [3.02, 6.93]) s.box(-1.25, 10.35, -1.75, 0, y - 0.05, y + 0.05, FRAME);
+  s.box(3, 6.2, -0.1, 0, 0, 2.9, FRAME); for (const u of [3.85, 5.35]) wall(u - 0.68, u + 0.68, 0.1, 2.75, 0.13, HALL);
+  for (const u of [0.6, 4.6, 8.6]) { s.box(u - 0.15, u + 0.15, -1.25, -0.95, 2.86, 2.95, LIGHT); s.lamp(u, -1.1, 2.8, 0, -1); }
+  s.box(11, 13.4, -0.08, 0, 0, 3.2, FRAME); for (let y = 0.4; y < 3.2; y += 0.4) wall(11.05, 13.35, y - 0.02, y + 0.02, 0.1, EDGE);
+  s.box(-17.6, -16, -0.35, -0.25, 4.1, 11.8, TAR); for (const y of [4.6, 8, 11.4]) s.beam([-16.8, 0, y], [-16.8, -0.3, y], 0.04, 0.04, FRAME, 4);
+  // West end: one tall pale-framed window on each side of the annex, paint where people can reach and where they climbed.
+  const art = (u0, u1, y0, y1, out, part, x0 = 0, x1 = 1) => s.art([[u0, -out, y0], [u1, -out, y0], [u1, -out, y1], [u0, -out, y1]], [[x0, 0], [x1, 0], [x1, 1], [x0, 1]].map((p) => uv(part, ...p)));
+  if (west) {
+    s.along(...west);
+    for (const u of [-5.2, 5.6]) pane(u, 1.5, 2.6, 9.8, 7, PALE);
+    art(-2.4, 2.4, 11, 13, 0.06, 'piece', 0, 0.5); art(5, 9.4, 10.6, 12.6, 0.06, 'second', 0, 0.5); art(-9.2, -2.2, 0.3, 1.9, 0.06, 'outline'); art(2.4, 8.9, 0.4, 2, 0.06, 'second', 0.35, 1);
+  }
+  for (const r of extra) {
+    s.at(0, 0, 0);
+    const hut = r.h > 14, top = hut ? 15.9 : 10.9;
+    s.prism(r.ring, hut ? 5 : -3, top, hut ? BRICK : BLACK, ROOF);
+    s.windows(r.ring, top - 0.15, top + 0.1, FRAME, { step: 1e3, gap: 0, out: 0.08 });
+    r.ring.forEach((p, i) => {
+      const q = r.ring[(i + 1) % r.ring.length], l = len([p, q]);
+      if (!hut && west && i >= 0) { const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], [a, b] = west; if (Math.abs((b[0] - a[0]) * (m[1] - a[1]) - (b[1] - a[1]) * (m[0] - a[0])) / len(west) < 0.6) return; }
+      s.along(p, q);
+      if (hut) art(-l / 2, l / 2, H + 0.35, top - 0.2, 0.05, 'piece', 0.5, 1); else art(-l / 2 + 0.1, l / 2 - 0.1, 0.2, 2.1, 0.05, 'outline', i % 2 ? 0 : 0.43, i % 2 ? 0.4 : 0.97);
+    });
+  }
+  // The walls where anyone may paint, one with a round hole. That they stand here, on the grass behind the hall, is a guess.
+  const solids = [ring, ...extra.map((r) => r.ring)], BOARD = '#b9c2b4';
+  for (const [e, n, turn, l, hole, front, back] of [[-3876, -2042, 0.42, 6.4, true, 'tags', 'more'], [-3886.5, -2050.5, 0.42, 7.2, false, 'mural', 'tags'], [-3866, -2050, 1.9, 6.4, false, 'more', 'mural']]) {
+    const h = 3.1, d = 0.2, R = 1.12, c = [0.35, 1.5], y = ground(e, n) - 0.05, u1 = l / 2;
+    s.at(e, n, turn);
+    for (const [q, part] of [[-1, front], [1, back]]) {
+      const P = ([u, z]) => [u, q * (d + 0.004), y + z], T = ([u, z]) => uv(part, 0.5 - (q * u) / l, z / h);
+      const lay = (pts) => { const p = q < 0 ? pts : pts.slice().reverse(); s.poly(p.map(([u, z]) => [u, q * d, y + z]), BOARD); s.art(p.map(P), p.map(T)); };
+      if (!hole) { lay([[-u1, 0], [u1, 0], [u1, h], [-u1, h]]); continue; }
+      // From the rim of the hole straight out to the edge of the board, corners included.
+      const turns = [...Array.from({ length: 28 }, (_, i) => (i / 28) * TAU), ...[[-u1, 0], [u1, 0], [u1, h], [-u1, h]].map((p) => (Math.atan2(p[1] - c[1], p[0] - c[0]) + TAU) % TAU)].sort((a, b) => a - b);
+      const rim = (t) => [c[0] + Math.cos(t) * R, c[1] + Math.sin(t) * R];
+      const edge = (t) => { const x = Math.cos(t), z = Math.sin(t), k = Math.min(x > 1e-6 ? (u1 - c[0]) / x : x < -1e-6 ? (-u1 - c[0]) / x : 1e9, z > 1e-6 ? (h - c[1]) / z : z < -1e-6 ? -c[1] / z : 1e9); return [c[0] + x * k, c[1] + z * k]; };
+      turns.forEach((t, i) => {
+        const w = turns[(i + 1) % turns.length];
+        lay([rim(t), edge(t), edge(w), rim(w)]);
+        if (q < 0) { const [a, b] = [rim(t), rim(w)]; s.quad([a[0], -d, y + a[1]], [b[0], -d, y + b[1]], [b[0], d, y + b[1]], [a[0], d, y + a[1]], BLIND); }
+      });
+    }
+    s.quad([-u1, -d, y + h], [u1, -d, y + h], [u1, d, y + h], [-u1, d, y + h], BLIND);
+    s.quad([u1, -d, y], [u1, d, y], [u1, d, y + h], [u1, -d, y + h], BOARD); s.quad([-u1, d, y], [-u1, -d, y], [-u1, -d, y + h], [-u1, d, y + h], BOARD);
+    solids.push([[-u1, -d], [u1, -d], [u1, d], [-u1, d]].map(([u, v]) => [e + u * Math.cos(turn) - v * Math.sin(turn), n + u * Math.sin(turn) + v * Math.cos(turn)]));
+  }
+  // The red stone the place is named after, on bare rock at the shore, with broken stone along the water. The spot is
+  // worked out from a photo that has the hall in the background: about 120 m west of it.
+  s.at(0, 0, 0);
+  const E = -4005, N = -2052.4, y0 = ground(E, N), RED = ['#d3142c', '#c51027', '#dc2338'], STONES = ['#8f7f6c', '#7d766c', '#9b8063', '#6f6b66', '#a08c74'], SLAB = ['#80756a', '#776d64', '#887a6b'];
+  s.finish(RED, 0.24);
+  /** A block with uneven, mostly flat sides. */
+  const rock = (e, n, y, a, b, c, k, paint, rings = 5, round = 9) => {
+    const turn = chance(k) * TAU, p = Array.from({ length: rings }, (_, j) => Array.from({ length: round }, (_, i) => {
+      const f = -0.45 + (j / (rings - 1)) * (Math.PI / 2 + 0.45), t = -(i / round) * TAU, w = j === rings - 1 ? 1 : 0.78 + 0.4 * chance(k + i * 3.1 + j * 0.31), x = a * w * Math.cos(f) ** 0.6 * Math.cos(t), z = b * w * Math.cos(f) ** 0.6 * Math.sin(t);
+      return [e + x * Math.cos(turn) - z * Math.sin(turn), n + x * Math.sin(turn) + z * Math.cos(turn), y + c * (j === rings - 1 ? 1 : 0.85 + 0.3 * chance(k + i * 1.7 + j * 5.3)) * Math.sin(f)];
+    }));
+    for (let j = 0; j < rings - 1; j++) for (let i = 0; i < round; i++) { const q = (i + 1) % round; s.quad(p[j][q], p[j][i], p[j + 1][i], p[j + 1][q], paint[Math.floor(chance(k + i + j * 9) * paint.length)]); }
+  };
+  // Bare rock, worn round by the ice: it dives into the grass on all sides and into the water in front.
+  const hump = (a, b, c, y, e, n, bump, k, rings, round, paint, foot = -0.5) => s.grid(Array.from({ length: rings }, (_, j) => Array.from({ length: round + 1 }, (_, i) => {
+    const t = -((i % round) / round) * TAU, q = foot + (j / (rings - 1)) * (Math.PI / 2 - foot), x = Math.cos(q) * Math.cos(t), z = Math.cos(q) * Math.sin(t), h = Math.sin(q);
+    // Broad dents and shoulders: a few waves that meet at the top without a crease.
+    const w = 1 + bump * (Math.sin(x * 2.7 + k) + Math.sin(z * 3.1 + h * 2 + k * 2) + 0.6 * Math.sin(x * 5.3 - z * 4.1 + h * 3 + k * 3) + 0.35 * Math.sin(z * 9 + x * 7 + h * 6 + k));
+    return [e + a * w * x, n + b * w * z, y + c * w * h];
+  })), paint);
+  hump(8.6, 4.4, 1.5, y0 - 1.15, E + 1, N + 1.9, 0.09, 1, 9, 26, (j, i) => SLAB[Math.floor(chance(j * 5 + (i % 26)) * 3)], -0.7);
+  hump(1.75, 1.45, 1.75, y0 + 0.75, E, N + 0.7, 0.085, 4, 13, 26, () => RED[0], -0.95);
+  for (let i = 0; i < 46; i++) {
+    const f = chance(i + 0.5), r = 0.45 + 0.75 * chance(i * 2.3), e = -4019 + 23 * f;
+    rock(e, -2048.6 + 2.6 * chance(i * 5.7), y0 - 1.75 + 0.9 * chance(i * 9.1), r * 1.3, r, r * 0.9, i * 1.9, STONES, 4, 6);
+  }
+  return [...solids, Array.from({ length: 12 }, (_, i) => [E + 1 + 7 * Math.cos((i / 12) * TAU), N + 1.6 + 3.4 * Math.sin((i / 12) * TAU)])];
 }

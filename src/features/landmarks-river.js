@@ -10,6 +10,7 @@
 // `at(east, north, angle)` puts u along `angle` (radians, counter-clockwise from east), v to its left.
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { allmannaBastun, domeOfVisions, posthuset } from '../landmarks/dome-bath-post.js';
+import { artMesh } from '../landmarks/graffiti.js';
 import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
 import { DROP } from '../core/low-water.js';
 import { buildShip } from '../landmarks/ships.js';
@@ -125,6 +126,7 @@ export default {
       const solids = m.build(s, ring, (e, n) => ctx.heightAt(e, -n) - base, extra, clear) || (ring ? [ring] : []);
       for (const r of solids) solid(r, extra.find((x) => x.ring === r)?.data ?? b); // landing asks how high it is
       place(m.name, s, base);
+      if (s.painted.pos.length) group.add(artMesh(ctx, s.painted, base));
       for (const l of s.lamps) { l.at[1] += base; lamps.push(l); }
       if (!clear.empty) place(`${m.name} glass`, clear, base, clearMat);
     }
@@ -1559,8 +1561,11 @@ function sculptor(THREE) {
   const face = (a, b, c) => cross(minus(b, a), minus(c, a));
   let panes = 0;
 
-  const lamps = [], s = {
+  const lamps = [], painted = { pos: [], uv: [] }, s = {
     ropes,
+    painted,
+    /** Convex polygon that shows a piece of the painted sheet in landmarks/graffiti.js. */
+    art(p, uvs) { for (let i = 1; i < p.length - 1; i++) for (const k of [0, i, i + 1]) { put(painted.pos, p[k]); painted.uv.push(...uvs[k]); } },
     lamps,
     /** A lamp that shines after dark like the street lamps: a halo, light near the rider and, unless `high`, a pool on the ground. Faces (du, dv). */
     lamp(u, v, y, du, dv, high = false) { lamps.push({ at: [oe + u * cos - v * sin, y, -(on + u * sin + v * cos)], turn: Math.atan2(du * cos - dv * sin, -(du * sin + dv * cos)), high }); },
