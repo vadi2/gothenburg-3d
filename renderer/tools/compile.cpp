@@ -57,6 +57,7 @@ int main(int argc, char** argv) {
   Scene s; Mats mats(s); Geo world;   // everything that stands once
   std::vector<std::pair<Geo, std::vector<Instance>>> many; std::vector<V3> stacks; std::vector<std::array<float, 4>> smokes; // chimneys of houses, and smoke from a file of extras
   std::map<std::string, size_t> report;
+  const bool WINTER = opt.count("season") && opt["season"] == "winter";
   const float REACH = opt.count("reach") ? strtof(opt["reach"].c_str(), nullptr) : 1300;
 
   // How high the streets, paths and squares lie near the camera, on a fine grid. The ground stops under them: two sheets a few centimetres
@@ -101,7 +102,7 @@ int main(int argc, char** argv) {
   // "loop x z  x z  width speed": for the viewer: cars with a speed drive round it for ever, a lane there and one back to the left of it;
   // "flood x z up  x z up  r g b half-angle": a floodlight, metres above the ground, aimed at a point; r g b is its power.
   struct Extra { std::string what; int who, pose; float x, z, turn; V3 tint; float speed; }; std::vector<Extra> extras; std::vector<std::array<float, 3>> clear; auto cleared = [&](float x, float z) { for (auto& c : clear) if (std::hypot(x - c[0], z - c[1]) < c[2]) return true; return false; };
-  std::vector<std::array<V3, 2>> strings; float loop[6] = {};
+  std::vector<std::array<V3, 2>> strings; std::vector<std::array<float, 7>> bulbs; float loop[6] = {};
   // A tram of the game with all its parts: three carriages of 10 m, `x, z` the middle of the first; so many of its seats (0..1) are taken.
   std::vector<Extra> signs;
   struct Rider { V3 at; int who; bool sits; float turn, way, speed; bool inside = false; }; std::vector<Rider> riders;
@@ -122,7 +123,8 @@ int main(int argc, char** argv) {
       for (float side : {-1.f, 1.f}) for (float rz = k == 1 ? -4.1f : -4.2f; rz <= (k == 1 ? 4.2f : 2.6f); rz += .82f) { if (side == doors && (std::fabs(d0 - rz) < 1.1f || std::fabs(d1 - rz) < 1.1f)) continue; for (float sx : {.99f, .52f}) if (roll() < taken * (sx > .9f ? 1.25f : .7f)) rider(side * sx, rz - .04f, 0, true); }
       for (float dz : {d0, d1}) for (int n = 0; n < 2; n++) if (roll() < taken * 1.3f) rider(doors * (.1f + .65f * float(n)), dz + (n ? .3f : -.35f), doors * (n ? 1.f : 1.9f) + roll() * .6f, false);
       if (!k) { rider(0, 3.68f, 0, true); signs.push_back({"", 0, 0, cx, cz, turn, {}, speed}); } } };
-  if (opt.count("extras")) { std::ifstream f(opt["extras"]); std::string l; while (std::getline(f, l)) { std::istringstream in(l); std::string w; if (!(in >> w) || w[0] == '#') continue; Extra e{}; if (w == "clear") { std::array<float, 3> c{}; in >> c[0] >> c[1] >> c[2]; clear.push_back(c); continue; } if (w == "smoke") { std::array<float, 4> c{}; in >> c[0] >> c[1] >> c[2] >> c[3]; smokes.push_back(c); continue; } if (w == "flood") { float q[10]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } V3 a{q[0], height(q[0], q[1]) + q[2], q[1]}, b{q[3], height(q[3], q[4]) + q[5], q[4]}, n = norm(b - a); const float r = .15f, k = 1 / (3.1416f * r * r); s.lights.push_back({{a.x, a.y, a.z}, r, {q[6] * k, q[7] * k, q[8] * k}, cosf(q[9] * 3.14159f / 180), {n.x, n.y, n.z}}); continue; } if (w == "loop") { for (float& x : loop) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } continue; } if (w == "garland") { float q[5]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } const float y = height((q[0] + q[2]) / 2, (q[1] + q[3]) / 2) + q[4]; strings.push_back({V3{q[0], y, q[1]}, V3{q[2], y, q[3]}}); continue; } if (w == "tram") { float q[5]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } wholeTram(q[0], q[1], q[2] * 3.14159265f / 180, q[3], q[4]); continue; } if (w == "person") in >> e.who >> e.x >> e.z >> e.turn >> e.pose; else in >> e.what >> e.x >> e.z >> e.turn >> e.tint.x >> e.tint.y >> e.tint.z; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } if (!(in >> e.speed)) e.speed = 0; e.turn *= 3.14159265f / 180; extras.push_back(e); } }
+  if (opt.count("extras")) { std::ifstream f(opt["extras"]); std::string l; while (std::getline(f, l)) { std::istringstream in(l); std::string w; if (!(in >> w) || w[0] == '#') continue; Extra e{}; if (w == "clear") { std::array<float, 3> c{}; in >> c[0] >> c[1] >> c[2]; clear.push_back(c); continue; } if (w == "smoke") { std::array<float, 4> c{}; in >> c[0] >> c[1] >> c[2] >> c[3]; smokes.push_back(c); continue; } if (w == "flood" || w == "floodat") { const bool above = w == "flood"; float q[10]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } V3 a{q[0], (above ? height(q[0], q[1]) : 0) + q[2], q[1]}, b{q[3], (above ? height(q[3], q[4]) : 0) + q[5], q[4]}, n = norm(b - a); const float r = .15f, k = 1 / (3.1416f * r * r); s.lights.push_back({{a.x, a.y, a.z}, r, {q[6] * k, q[7] * k, q[8] * k}, cosf(q[9] * 3.14159f / 180), {n.x, n.y, n.z}}); continue; } if (w == "lights") { float q[7]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } bulbs.push_back({q[0], q[1], q[2], q[3], q[4], q[5], q[6]}); continue; }
+    if (w == "loop") { for (float& x : loop) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } continue; } if (w == "garland") { float q[5]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } const float y = height((q[0] + q[2]) / 2, (q[1] + q[3]) / 2) + q[4]; strings.push_back({V3{q[0], y, q[1]}, V3{q[2], y, q[3]}}); continue; } if (w == "tram") { float q[5]; for (float& x : q) in >> x; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } wholeTram(q[0], q[1], q[2] * 3.14159265f / 180, q[3], q[4]); continue; } if (w == "person") in >> e.who >> e.x >> e.z >> e.turn >> e.pose; else in >> e.what >> e.x >> e.z >> e.turn >> e.tint.x >> e.tint.y >> e.tint.z; if (!in) { fprintf(stderr, "cannot read the line: %s\n", l.c_str()); return 1; } if (!(in >> e.speed)) e.speed = 0; e.turn *= 3.14159265f / 180; extras.push_back(e); } }
 
   // For films, --moving <seconds>: cars with a speed drive and everybody walking near the camera walks on, that long.
   if (opt.count("snow")) SNOW = strtof(opt["snow"].c_str(), nullptr);
@@ -318,16 +320,20 @@ int main(int argc, char** argv) {
         case 11: w = mats("pool", {.color = {.02f, .03f, .03f}, .rough = .03f, .kind = M_WATER, .extra = .15f}); break;
         case 12: w = mats("gold", {.rough = .28f, .metal = 1}); break;
         case 13: return;
-        case 16: w = mats("bronze", {.rough = .55f, .metal = .45f, .layer = mats.layer("rust"), .scale = 1.1f, .bump = .5f}); break;
+        case 16: w = mats("bronze", {.rough = .48f, .metal = .45f, .layer = mats.layer("concrete"), .scale = 1.7f, .bump = .15f}); break;
         case 18: w = mats.felt(); break; case 19: w = mats.paving("slabs", 1.6f); break;
         default: w = flat ? mats("stone top", {.rough = .75f, .layer = mats.layer("concrete"), .scale = 2.5f, .flags = F_WET}) : mats.plaster();
       }
       if (path.find("Poseidon") != std::string::npos && k == 16) { V3 x = col(I[t * 3]); float l = x.x * .3f + x.y * .6f + x.z * .1f; x = {(x.x * .6f + l * .4f) * .55f, (x.y * .6f + l * .4f) * .55f, (x.z * .6f + l * .4f) * .55f}; plain(o, q, tint, t, w, &x); return; } // old bronze is greyer
+      if (const V3 x = col(I[t * 3]); (k == 0 || k > 19) && x.y > x.x * 1.12f && x.y > x.z * 1.2f) { const float l = (x.x + x.y + x.z) / 3; V3 y{(x.x * .5f + l * .5f) * .42f, (x.y * .5f + l * .5f) * .42f, (x.z * .5f + l * .5f) * .42f}; plain(o, q, tint, t, mats("evergreen", {.rough = .75f}), &y); return; } // box and ivy in December
       plain(o, q, tint, t, w); };
     else if (!G2.empty()) put = [&](Geo& o, const Mat4& q, V3 tint, size_t t) {
       float k = G2[I[t * 3] * 2], lit = G2[I[t * 3] * 2 + 1];
       if (k > .5f && lit > 1) { V3 p[3]; for (int c = 0; c < 3; c++) p[c] = q.point(pos(I[t * 3 + c])); if (std::hypot(p[0].x - FishHall::X, p[0].z - FishHall::Z) < 25 && away(p[0]) < MID) { // Feskekôrka: behind its glass is a hall that was built
         V3 n = norm(cross(p[1] - p[0], p[2] - p[0])); if (dot(n, q.dir(nor(I[t * 3]))) < 0) n = n * -1.f; const float uv[3][2] = {}; for (V3& c : p) hallFloor = std::min(hallFloor, c.y); o.triRaw(p, n, uv, 10u << 9, mats("shop window", {.rough = .02f, .kind = M_SHOP}), true); return; } }
+      if (k > .5f && WINTER && path.find("Viking") != std::string::npos) { // the ship is a hotel: most cabins are lit
+        const V3 c = pos(I[t * 3]); const uint32_t h = (uint32_t(int(c.x * 7)) * 0x8da6b343u ^ uint32_t(int(c.z * 7)) * 0xd8163841u) * 2654435761u; const float on = (h >> 9 & 0xff) < 190 ? .55f + float(h >> 17 & 0xff) / 255 * .6f : .03f;
+        plain(o, q, tint, t, mats("cabin window " + std::to_string(int(on * 4)), {.rough = .2f, .emit = {2.6f * on, 1.55f * on, .72f * on}, .kind = M_EMIT})); return; }
       if (k > .5f) { pane(o, q, t, mats("window", {.rough = .02f, .kind = M_WINDOW})); return; }
       if (k > .01f) { plain(o, q, tint, t, mats("lamp glass", {.rough = .2f, .emit = {6 * lit, 4.2f * lit, 2.4f * lit}, .kind = M_EMIT})); return; }
       V3 n = nor(I[t * 3]);
@@ -450,6 +456,7 @@ int main(int argc, char** argv) {
       V3 p[3] = {settle(l.p[0]), settle(l.p[1]), settle(l.p[2])}, m = norm(cross(p[1] - p[0], p[2] - p[0])), nn[3], w[3] = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}}; if (m.y < 0) m = m * -1.f; if (m.y < .8f) m = l.n; for (auto& x : nn) x = m; world.tri(p, nn, w, l.mat); };
     for (auto& l : leaves) lay(l, 0); }
   tally("");
+  for (size_t i = 0; i < bulbs.size(); i++) { const auto& q = bulbs[i]; lampString(world, mats, s, {q[0], q[1], q[2]}, {q[3], q[4], q[5]}, q[6], uint32_t(i) + 77); }
   for (size_t i = 0; i < strings.size(); i++) garland(world, mats, s, strings[i][0], strings[i][1], uint32_t(i) + 7);
   for (auto& e : signs) { // the line and where it goes, in amber lamps: before the driver and above the first window on each side
     static const std::map<char, std::array<const char*, 7>> font = {{'5', {"#####", "#....", "####.", "....#", "....#", "#...#", ".###."}}, {'T', {"#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."}}, {'O', {".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."}}, {'R', {"####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"}}, {'P', {"####.", "#...#", "#...#", "####.", "#....", "#....", "#...."}}};
