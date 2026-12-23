@@ -401,7 +401,7 @@ function createMeshes(ctx, tiles, total) {
         ${shadow ? 'varying vec3 vRay;' : ''}
         /** Coverage, corrected for what smaller mip levels average away. */
         float covered(float g) {
-          vec2 px = fwidth(vCard) * vec2(768.0, 256.0);
+          vec2 px = fwidth(vCard) * vec2(1536.0, 512.0);
           return g * (1.0 + 0.25 * max(0.0, log2(max(px.x, px.y))));
         }`)
       .replace('#include <color_fragment>', `

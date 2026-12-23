@@ -188,6 +188,8 @@ float bedHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 
 float bedNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f);
   return mix(mix(bedHash(i), bedHash(i + vec2(1, 0)), f.x), mix(bedHash(i + vec2(0, 1)), bedHash(i + 1.0), f.x), f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+// Gone by the distance at which core/perf.js hides the tile, so that it does not appear in one go.
+if (fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < smoothstep(${REACH - 200}.0, ${REACH}.0, length(vViewPosition))) discard;
 {
   vec2 at = mod(vAt, 512.0);
   float px = max(length(fwidth(vBed.xy)), 1e-4), broad = bedNoise(at * 0.35);
