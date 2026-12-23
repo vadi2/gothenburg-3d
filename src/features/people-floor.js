@@ -59,6 +59,8 @@ export function createFloor(ctx, isWalk) {
   return {
     /** Height in the world of the kerb or slab drawn at x,z; -Infinity: none; null: not known (yet, or too far from the camera). For the bike's wheels. */
     slab: (x, z) => slabAt(x, z, complete && Math.hypot(complete.x - x, complete.z - z) < REACH ? -Infinity : null),
+    /** Are all kerbs and slabs around x,z in here? Until then `slab` can miss one that a neighbouring tile draws. */
+    knows: (x, z) => !!complete && Math.hypot(complete.x - x, complete.z - z) < REACH,
     /** Keep up with the tiles around x,z; at most about a millisecond. */
     update(x, z) {
       details ||= ctx.scene.getObjectByName('street-details');

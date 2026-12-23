@@ -132,7 +132,7 @@ function settle(ctx, stations, move) {
     for (let n = 0; n < stations.length; n++) { // the next one close by
       const i = turn = (turn + 1) % stations.length, s = stations[i];
       if (Math.hypot(s.x - x, s.z - z) > near) continue;
-      if (ctx.floor.slab(s.x, s.z) === null) return; // not laid yet
+      if (!ctx.floor.knows(s.x, s.z)) return; // not all laid yet
       const ux = Math.sin(s.heading), uz = Math.cos(s.heading), vx = Math.sin(s.facing), vz = Math.cos(s.facing);
       let base = -Infinity;
       for (let a = -5; a <= 5; a++) for (const o of [-1, 0, 0.6, 1]) {
