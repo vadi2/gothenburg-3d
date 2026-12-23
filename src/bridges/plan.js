@@ -3,7 +3,7 @@
 // it out itself, through the same packing. No three.js or ctx here.
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { BRIDGE, cutRailBridges, cutStreet, findRaised, layFlat, widthOf } from './raised.js';
+import { BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
 
 const STEP = 3;          // m between deck samples
 export const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
@@ -31,7 +31,7 @@ function deckOf(s, wet, profile, major, land = false) {
 
 function plan({ segments, shore, ground }) {
   // ---------- Which segments cross water?
-  const { inWater } = shore, decks = [], owned = new Set(), railCuts = cutRailBridges(segments, inWater);
+  const { inWater } = shore, decks = [], owned = new Set(), railCuts = cutRailBridges(segments, inWater), viaducts = findViaducts(segments);
   const boxes = new Float32Array(segments.length * 4); // world bounds of every segment
   for (let si = 0; si < segments.length; si++) {
     const s = segments[si], p = s.p;
@@ -42,7 +42,7 @@ function plan({ segments, shore, ground }) {
       if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
     boxes[si * 4] = x0 /= 10; boxes[si * 4 + 1] = -(y1 /= 10); boxes[si * 4 + 2] = x1 /= 10; boxes[si * 4 + 3] = -(y0 /= 10);
-    if (s.tu || (s.lv < 0 && !s.br) || (s.t !== 'road' && s.t !== 'rail') || (s.t === 'rail' && s.c === 'unknown')) continue;
+    if (s.tu || (s.lv < 0 && !s.br) || (s.t !== 'road' && s.t !== 'rail') || (s.t === 'rail' && s.c === 'unknown') || viaducts.has(s)) continue;
     if (shore.allDry(x0, -y1, x1, -y0)) continue;
     let wet = 0;
     for (let i = 0; i < p.length - 2; i += 2) {
@@ -77,7 +77,7 @@ function plan({ segments, shore, ground }) {
   for (const d of decks) finishDeck(d);
   const fixed = new Map(); // heights at the vertices of bridges over water
   for (const { pts, lift } of decks) for (const p of pts) if (p.keep) fixed.set(Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10), p.y - lift - p.kerb);
-  const land = findRaised({ segments, boxes, ground, owned, bridges: decks, fixed });
+  const land = findRaised({ segments, boxes, ground, owned, bridges: decks, fixed, viaducts });
   for (const { s, pts } of land.decks) {
     const d = deckOf(s, 0, CANAL, false, true);
     d.pts = pts.map((p) => ({ x: p.x, z: p.z, wet: false, h: p.y - p.base, low: 0, base: p.base, keep: true }));

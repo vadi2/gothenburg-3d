@@ -34,9 +34,27 @@ export const widthOf = (s) => (s.t === 'rail' ? RAIL_W : roadWidth(s));
 export const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3;
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
 
+const VIADUCT = { length: 1000, high: 8, slope: 0.065 }; // m of motorway bridges in a row that make one, m it stays above the ground, slope at its ends
+
+/** Motorway bridges on upper levels that join up over a long way, like Partihallsbron: one deck that stays up from end to end, across water too. */
+export function findViaducts(segments) {
+  const groups = new Map(), at = new Map(); // segment -> all it joins up with, vertex -> segment
+  for (const s of segments) {
+    if (s.t !== 'road' || !s.br || s.tu || !(level(s) >= 2) || (s.c !== 'motorway' && s.c !== 'trunk')) continue;
+    groups.set(s, [s]);
+    for (let i = 0; i < s.p.length; i += 2) {
+      const o = at.get(key(s.p, i)), mine = groups.get(s), other = groups.get(o);
+      if (other && other !== mine) for (const q of other) { mine.push(q); groups.set(q, mine); }
+      at.set(key(s.p, i), s);
+    }
+  }
+  const length = ({ p }) => { let l = 0; for (let i = 2; i < p.length; i += 2) l += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 10; return l; };
+  return new Set([...new Set(groups.values())].filter((g) => g.reduce((l, s) => l + length(s), 0) > VIADUCT.length).flat());
+}
+
 /**
  * segments, boxes: all streets and their world bounds [x0, z0, x1, z1]. owned: those drawn as bridges over water, bridges:
- * their decks [{ s, pts, hw }], fixed: the height of their vertices by key(). Cut streets are changed in place and their other parts appended to `segments`.
+ * their decks [{ s, pts, hw }], viaducts: see above, fixed: the height of their vertices by key(). Cut streets are changed in place and their other parts appended to `segments`.
  * Returns { decks: [{ s, pts: [{ x, z, y, base }] }], cuts: [{ s, parts }], free(x, z, r) }, y being the height of the deck and free() whether
  * a column of radius r there stands clear of all streets on the ground.
  */
@@ -165,7 +183,7 @@ function heights() {
   };
 }
 
-function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, ground, owned, fixed }, above, water) {
+function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, ground, owned, fixed, viaducts }, above, water) {
   const walks = on === WALK, rails = on === RAILS, mine = (s) => s.t === (rails ? 'rail' : 'road') && on.has(s.c) && !s.tu;
 
   // Only streets near a candidate matter; the city has 36,000.
@@ -277,6 +295,8 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
   for (const n of mouths) n.street = true;
   if (on === DRIVE) for (const { s, at } of paths.values()) if (!s.br) for (const n of at) if (above.at(n.x, n.z, 9) !== null) n.street = true;
 
+  if (on === DRIVE) for (const s of viaducts) for (const n of paths.get(s)?.at ?? []) n.street = false;
+
   /** Distances (m of ramp) from a spot between vertices to all vertices around it, over this network only, up to the first beyond reach. Steps count `tall` times. */
   function spread(from, tall = 1) {
     const dist = new Map(), queue = [...from];
@@ -356,6 +376,14 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
   // ---------- What passes below, and how steep the way up has to be. Upper levels stand on the lower ones.
   start.sort((a, b) => level(a) - level(b));
   let any = false;
+  // A viaduct is as high all along as the way down from its ends allows.
+  if (on === DRIVE) for (const s of viaducts) for (const n of paths.get(s)?.at ?? []) {
+    const c = { s: null, i: -1, t: 0, half: 0, slope: VIADUCT.slope, dist: spread([[n, 0]]) };
+    c.y = base(n) + VIADUCT.high;
+    for (const [m, d] of c.dist) if (m.street || (d < reach && m.links.length < 2)) c.y = Math.min(c.y, base(m) + VIADUCT.slope * d);
+    accept(c);
+    any = true;
+  }
   const plans = start.map((s) => {
     const path = paths.get(s), { at } = path, found = [];
     let beside = 0, along = 0, count = 0, blocked = false;
@@ -383,7 +411,7 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
           const t = ((e.ax - a.x) * ez - (e.az - a.z) * ex) / det, u = ((e.ax - a.x) * dz - (e.az - a.z) * dx) / det;
           if (t < 0 || t > 1 || u < 0 || u > 1) continue;
           if (e.path && [e.path.at[e.k - 1], e.path.at[e.k]].some((n) => n === a || n === b)) continue; // they meet here
-          if (owned.has(e.s) || (!rails && e.s.br && e.s.t === 'rail' && level(e.s) > 0 && above.at(a.x + dx * t, a.z + dz * t, 1.5) === null)) { blocked = true; continue; } // its own height is not known here
+          if ((owned.has(e.s) && !viaducts.has(s)) || (!rails && e.s.br && e.s.t === 'rail' && level(e.s) > 0 && above.at(a.x + dx * t, a.z + dz * t, 1.5) === null)) { blocked = true; continue; } // its own height is not known here
           const sin = Math.abs(det) / (l * Math.hypot(ex, ez)), w = widthOf(e.s);
           found.push({ s, i, t, e, u, x: a.x + dx * t, z: a.z + dz * t, half: Math.min(20, (w / 2 + 1.5) / Math.max(0.3, sin)) });
           // In an interchange the bridge leads round to the street below: that stays on the ground here.
@@ -410,7 +438,7 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
     if (blocked || !found.length || beside) continue;
     for (const c of found) {
       const { e, x, z, i, t } = c, low = ground(x, z), a = at[i - 1], b = at[i], l = Math.hypot(b.x - a.x, b.z - a.z);
-      c.y = (e.path ? height(e.path, e.k - 1, c.u, x, z, low) : rails ? low : above.at(x, z, 1.5) ?? low) + clear[under(e.s)];
+      c.y = (e.path ? height(e.path, e.k - 1, c.u, x, z, low) : rails ? low : above.at(x, z, 1.5) ?? (viaducts.has(s) ? water.at(x, z, 1.5) : null) ?? low) + clear[under(e.s)];
       c.way = (tall) => spread([[a, (l * t) / cost], [b, (l * (1 - t)) / cost]], tall);
       c.dist = c.way();
     }
