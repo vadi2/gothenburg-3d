@@ -42,11 +42,8 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
   const mouths = [...nodes.values()].filter((l) => l.some((e) => e.s.tu) && l.some((e) => !e.s.tu));
   if (!mouths.length) return { runs: [], at: () => null, on: () => undefined, mouths: 0, skipped: 0, rails: { mouths: 0, skipped: 0 } };
 
-  const { crossing, beside } = crossings(segments);
-  const ramps = new Map(), tubes = new Map(); // s -> [{ first, from: m from the mouth at that end, room }]
-  let skipped = 0, rails = 0; // rails: of those, railways
-  for (const mouth of mouths) {
-    // Every road that leads out of it, with its distance.
+  // Every road that leads out of a mouth, with its distance.
+  const leads = mouths.map((mouth) => {
     const out = [], seen = new Set(), todo = mouth.filter((e) => !e.s.tu).map((e) => [e, 0]);
     while (todo.length) {
       const [e, from] = todo.shift();
@@ -56,6 +53,12 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
       out.push({ ...e, from, len });
       for (const n of nodes.get(other(e))) if (n.s !== e.s && !n.s.tu) todo.push([n, from + len]);
     }
+    return { mouth, out, seen };
+  });
+  const { crossing, beside } = crossings(segments, leads.flatMap((l) => [...l.seen]));
+  const ramps = new Map(), tubes = new Map(); // s -> [{ first, from: m from the mouth at that end, room }]
+  let skipped = 0, rails = 0; // rails: of those, railways
+  for (const { mouth, out, seen } of leads) {
     const hits = [];
     for (const { s, first, from, len } of out) {
       if (stop(s)) hits.push(from);
@@ -192,13 +195,26 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
   }
 }
 
-/** What lies on the ground. crossing(s, own): how far along s streets, paths and tracks cross it, but for those in the set own. */
-function crossings(segments) {
-  const grid = new Grid(50);
+/** What lies on the ground around the roads `asked`. crossing(s, own): how far along s (one of them) streets, paths and tracks cross it, but for those in the set own. */
+function crossings(segments, asked) {
+  const CELL = 50, N = 512, grid = new Grid(CELL), wanted = new Uint8Array(N * N); // cells that a question can be about; what lies further out shares the last ones
+  const cell = (dm) => Math.max(0, Math.min(N - 1, Math.floor(dm / (10 * CELL)) + N / 2));
+  /** Marks the cells that a piece of a road touches, with room beside it, or tells whether one of them is marked. */
+  const touches = (p, i, room, mark) => {
+    const x1 = cell(Math.max(p[i], p[i + 2]) + room), y0 = cell(Math.min(p[i + 1], p[i + 3]) - room), y1 = cell(Math.max(p[i + 1], p[i + 3]) + room);
+    for (let x = cell(Math.min(p[i], p[i + 2]) - room); x <= x1; x++) for (let y = y0; y <= y1; y++) if (mark) wanted[x * N + y] = 1; else if (wanted[x * N + y]) return true;
+    return false;
+  };
+  for (const { p } of asked) for (let i = 0; i + 3 < p.length; i += 2) touches(p, i, 10 * BESIDE + 10, true);
   for (const s of segments) {
     if (s.tu || (s.t !== 'road' && s.t !== 'rail') || (s.t === 'rail' && s.lv < 0) || (s.br && !(s.lv < 1))) continue;
-    const p = flatToXZArray(s.p);
-    for (let i = 0; i + 3 < p.length; i += 2) grid.insert([s, p[i], p[i + 1], p[i + 2], p[i + 3]], Math.min(p[i], p[i + 2]), Math.min(p[i + 1], p[i + 3]), Math.max(p[i], p[i + 2]), Math.max(p[i + 1], p[i + 3]));
+    let p = null;
+    for (let i = 0, a, b = cell(s.p[0]) * N + cell(s.p[1]); i + 3 < s.p.length; i += 2) {
+      a = b; b = cell(s.p[i + 2]) * N + cell(s.p[i + 3]);
+      if (a === b ? !wanted[a] : !touches(s.p, i, 0, false)) continue; // most pieces lie in one cell
+      p ??= flatToXZArray(s.p);
+      grid.insert([s, p[i], p[i + 1], p[i + 2], p[i + 3]], Math.min(p[i], p[i + 2]), Math.min(p[i + 1], p[i + 3]), Math.max(p[i], p[i + 2]), Math.max(p[i + 1], p[i + 3]));
+    }
   }
   /** Does a track that stays on the ground run so close beside a sunk one that its bed would hang over the edge? */
   const beside = (x, z, own) => {

@@ -155,10 +155,12 @@ export const streetBlue = (dx, dz) => 0.41 + 0.1 * turn(Math.atan2(dz, dx) / Mat
  * paving stone. street-surfaces.js reads them back, so that a path has two edges. kind: 0 gravel, 1 slabs, 2 steps.
  */
 export function footpathColor(ax, az, bx, bz, width, kind) {
-  const a = Math.atan2(bz - az, bx - ax) / Math.PI, t = (Math.round((a - Math.floor(a)) * 4096) % 4096) / 4096;
-  const off = ((bz + az) * Math.cos(t * Math.PI) - (bx + ax) * Math.sin(t * Math.PI)) / 128; // of the middle, in units of 64 m
+  const a = Math.atan2(bz - az, bx - ax) / Math.PI, k = Math.round((a - Math.floor(a)) * 4096) % 4096, t = k / 4096;
+  if (!COS) { COS = new Float64Array(4096); SIN = new Float64Array(4096); for (let i = 0; i < 4096; i++) { COS[i] = Math.cos(i / 4096 * Math.PI); SIN[i] = Math.sin(i / 4096 * Math.PI); } }
+  const off = ((bz + az) * COS[k] - (bx + ax) * SIN[k]) / 128; // of the middle, in units of 64 m
   return { r: 0.36 + 0.04 * (off - Math.floor(off)), g: 0.33 + 0.03 * t, b: 0.2 + 0.03 * kind + 0.005 * Math.min(width, 5) };
 }
+let COS, SIN; // of the 4096 directions a footpath can have
 const turn = (t) => (Math.round((t - Math.floor(t)) * 360) % 360) / 360;
 
 /** Per-face normals for non-indexed triangles: computeVertexNormals() without its per-vertex overhead. */
