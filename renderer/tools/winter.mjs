@@ -52,7 +52,7 @@ export function dress(plan, count, at, share, bone) {
     // Below the waist: rings around hips and legs, which only ever grow wider on their way down.
     const hip = bone('Pelvis'), waist = bone('Spine')[1] + 0.05, end = hip[1] * hem, body = []; for (let v = 0; v < count; v++) if (share(v, /Spine|Pelvis|Thigh|Calf/) > 0.6) body.push(at(v));
     const rows = 6 + Math.round((1 - hem) * 22), rings = []; let last = null;
-    for (let i = 0; i <= rows; i++) { const y = waist + (end - waist) * i / rows, slab = [i < 3 ? 0.022 : 0.05, 0.05, 0.1].map((h) => body.filter((q) => Math.abs(q[1] - y) < h)).find((l) => l.length > 5) ?? []; if (!slab.length) throw new Error(`no body at ${y}`);
+    for (let i = 0; i <= rows; i++) { const y = waist + (end - waist) * i / rows, slab = [i < 3 ? 0.022 : i > rows - 2 ? 0.08 : 0.05, 0.05, 0.1].map((h) => body.filter((q) => Math.abs(q[1] - y) < h)).find((l) => l.length > 5) ?? []; if (!slab.length) throw new Error(`no body at ${y}`);
       const c = middle(slab), old = last; let r = soften(belt(slab, c)).map((v) => v + thick - 0.003); if (old) { const mid = [0, 1].map((k) => c[k] * 0.35 + old.c[k] * 0.65); r = soften(belt(slab, mid)).map((v, k) => Math.max(v + thick + Math.min(0.012, i * 0.004 - 0.002), old.r[k] * 0.995 + 0.0015)); last = { c: mid, r }; } else last = { c, r };
       const wave = (a) => 0.006 * (i / rows) * Math.sin(a * 5 + 1.3) + 0.004 * (i / rows) * Math.sin(a * 9 + i * 0.3); rings.push(ring(last.c, y, last.r.map((v, k) => v + wave(k / SIDES * 2 * Math.PI)))); }
     rings.unshift(ring([rings[0].reduce((a, q) => a + q[0] / SIDES, 0), rings[0].reduce((a, q) => a + q[2] / SIDES, 0)], waist + 0.004, belt(rings[0], middle(rings[0])).map((v) => v - 0.03)));
