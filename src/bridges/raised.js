@@ -163,11 +163,28 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
     return y;
   }
 
+  function sample(path) {
+    const { at } = path, pts = [];
+    for (let i = 0; i < at.length; i++) {
+      const a = at[i], b = at[i + 1], n = b ? Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / step)) : 1;
+      for (let k = 0; k < n; k++) {
+        const x = a.x + (b ? ((b.x - a.x) * k) / n : 0), z = a.z + (b ? ((b.z - a.z) * k) / n : 0), low = ground(x, z);
+        pts.push({ x, z, y: height(path, i, k / n, x, z, low), base: low, keep: k === 0 });
+      }
+    }
+    // A pavement that leaves its raised road comes down on a ramp of its own.
+    if (path.along) for (const back of [false, true]) for (let k = 1; k < pts.length; k++) {
+      const p = pts[back ? pts.length - 1 - k : k], q = pts[back ? pts.length - k : k - 1];
+      p.y = Math.max(p.y, q.y - Math.hypot(p.x - q.x, p.z - q.z) * gentle * 1.5);
+    }
+    return pts;
+  }
+
   // ---------- What passes below, and how steep the way up has to be. Upper levels stand on the lower ones.
   start.sort((a, b) => level(a) - level(b));
   let any = false;
-  for (const s of start) {
-    const path = paths.get(s), { at, cost } = path, found = [];
+  const plans = start.map((s) => {
+    const path = paths.get(s), { at } = path, found = [];
     let beside = 0, along = 0, count = 0, blocked = false;
     for (let i = 1; i < at.length && !blocked; i++) {
       const a = at[i - 1], b = at[i], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, seen = {};
@@ -192,26 +209,37 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
           if (!det) continue;
           const t = ((e.ax - a.x) * ez - (e.az - a.z) * ex) / det, u = ((e.ax - a.x) * dz - (e.az - a.z) * dx) / det;
           if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+          if (e.path && [e.path.at[e.k - 1], e.path.at[e.k]].some((n) => n === a || n === b)) continue; // they meet here
           if (owned.has(e.s) || (e.s.br && e.s.t === 'rail' && level(e.s) > 0)) { blocked = true; continue; } // its own height is not known here
-          const x = a.x + dx * t, z = a.z + dz * t, sin = Math.abs(det) / (l * Math.hypot(ex, ez)), low = ground(x, z);
-          const w = e.s.t === 'rail' ? 3 : widths[e.s.c] ?? 4;
-          found.push({ s, i, t, y: (e.path ? height(e.path, e.k - 1, u, x, z, low) : walks ? above.at(x, z, 1) ?? low : low) + clear[under(e.s)],
-            half: Math.min(20, (w / 2 + 1.5) / Math.max(0.3, sin)), slope: 0, dist: spread([[a, (l * t) / cost], [b, (l * (1 - t)) / cost]]) });
+          const sin = Math.abs(det) / (l * Math.hypot(ex, ez)), w = e.s.t === 'rail' ? 3 : widths[e.s.c] ?? 4;
+          found.push({ s, i, t, e, u, x: a.x + dx * t, z: a.z + dz * t, half: Math.min(20, (w / 2 + 1.5) / Math.max(0.3, sin)) });
+          // In an interchange the bridge leads round to the street below: that stays on the ground here.
+          if (e.path && !e.s.br) e.path.at[e.k - 1].street = e.path.at[e.k].street = true;
         }
       }
     }
-    if (along > count * 0.3) {
+    return { s, path, found, beside: beside > count * 0.3, along: along > count * 0.3, blocked };
+  });
+  for (const { s, path, found, beside, along, blocked } of plans) {
+    const { at, cost } = path;
+    if (along) {
       // The pavement of a raised road: level with it all along, ramps beyond both ends.
-      const ends = [at[0], at[at.length - 1]].flatMap((n, k) => {
-        const m = k ? at[at.length - 2] : at[1], l = Math.hypot(m.x - n.x, m.z - n.z) || 1, y = above.at(n.x, n.z, undefined, (m.x - n.x) / l, (m.z - n.z) / l);
-        return y !== null && y - ground(n.x, n.z) > 0.05 ? [{ s: null, i: 0, t: 0, y, half: 0, slope: 0, dist: spread([[n, 0]]) }] : [];
-      });
-      if (!ends.every(fits)) continue;
-      path.along = any = true;
+      path.along = true;
+      const pts = sample(path);
+      const ends = [[at[0], pts[0]], [at[at.length - 1], pts[pts.length - 1]]].filter(([, p]) => p.y - p.base > 0.05)
+        .map(([n, p]) => ({ s: null, i: 0, t: 0, y: p.y, half: 0, slope: 0, dist: spread([[n, 0]]) }));
+      if (!ends.every(fits)) { path.along = false; continue; }
+      any = true;
       ends.forEach(accept);
       continue;
     }
-    if (blocked || !found.length || beside > count * 0.3 || !found.every(fits)) continue;
+    if (blocked || !found.length || beside) continue;
+    for (const c of found) {
+      const { e, x, z, i, t } = c, low = ground(x, z), a = at[i - 1], b = at[i], l = Math.hypot(b.x - a.x, b.z - a.z);
+      c.y = (e.path ? height(e.path, e.k - 1, c.u, x, z, low) : walks ? above.at(x, z, 1) ?? low : low) + clear[under(e.s)];
+      c.dist = spread([[a, (l * t) / cost], [b, (l * (1 - t)) / cost]]);
+    }
+    if (!found.every(fits)) continue;
     found.forEach(accept);
     any = true;
   }
@@ -223,14 +251,7 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
   for (const path of paths.values()) {
     const { s, at } = path;
     if (!path.along && !at.some((n) => n.tops)) continue;
-    const pts = [];
-    for (let i = 0; i < at.length; i++) {
-      const a = at[i], b = at[i + 1], n = b ? Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / step)) : 1;
-      for (let k = 0; k < n; k++) {
-        const x = a.x + (b ? ((b.x - a.x) * k) / n : 0), z = a.z + (b ? ((b.z - a.z) * k) / n : 0), low = ground(x, z);
-        pts.push({ x, z, y: height(path, i, k / n, x, z, low), base: low, keep: k === 0 });
-      }
-    }
+    const pts = sample(path);
     // Runs of raised samples, with one flat sample at either end.
     const runs = [];
     for (let i = 0; i < pts.length; i++) if (pts[i].y - pts[i].base > 0.05) {

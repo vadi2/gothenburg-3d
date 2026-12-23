@@ -251,7 +251,7 @@ export default {
       let forBike = false;
       if (ctx.mode === 'ride' && v.heading !== null) {
         const p = ctx.player.position, dx = p.x - v.x, dz = p.z - v.z;
-        if (dx * dx + dz * dz < 2500) {
+        if (dx * dx + dz * dz < 2500 && Math.abs(p.y - v.y) < 3) { // not above or below it
           const sh = Math.sin(v.heading), ch = Math.cos(v.heading);
           const f = dx * sh + dz * ch - v.type.length / 2, side = dz * sh - dx * ch; // side > 0: on our right
           const clear = v.type.width / 2 + 0.55;
@@ -377,10 +377,12 @@ export default {
     function place(v, dt) {
       const half = v.type.length * 0.3;
       pathPoint(v, v.s + half, A); pathPoint(v, v.s - half, B);
-      const lift = ROAD_Y + (v.lane.bridge ? 0.25 : 0);
-      const ya = ctx.heightAt(A.x, A.z), yb = ctx.heightAt(B.x, B.z);
+      // On a deck its surface, else the ground. A vehicle's own last height tells which of two streets above each other it is on.
+      const flat = ROAD_Y + (v.lane.bridge ? 0.25 : 0), near = v.heading !== null ? v.y : v.lane.bridge ? ctx.bridges?.heightOn(v.lane.seg, A.x, A.z) : undefined;
+      const floor = (x, z) => ctx.bridges?.deckAt(x, z, near)?.y ?? (ctx.groundAt ?? ctx.heightAt)(x, z) + flat;
+      const ya = floor(A.x, A.z), yb = floor(B.x, B.z);
       const dx = A.x - B.x, dz = A.z - B.z, l = Math.hypot(dx, dz);
-      v.x = (A.x + B.x) / 2; v.z = (A.z + B.z) / 2; v.y = (ya + yb) / 2 + lift;
+      v.x = (A.x + B.x) / 2; v.z = (A.z + B.z) / 2; v.y = (ya + yb) / 2;
       if (l > 0.2) {
         const h = Math.atan2(dx, dz);
         if (v.heading === null) v.heading = h;
@@ -398,9 +400,10 @@ export default {
       v.x -= cos * v.dodge; v.z += sin * v.dodge;
       // Lean with streets that slope sideways, so that no wheel sinks into the asphalt or hangs over it.
       const w = v.type.width * 0.42;
-      const yl = ctx.heightAt(v.x + cos * w, v.z - sin * w), yr = ctx.heightAt(v.x - cos * w, v.z + sin * w);
+      const yl = floor(v.x + cos * w, v.z - sin * w), yr = floor(v.x - cos * w, v.z + sin * w);
+      if (Math.abs(yl - yr) > 0.8) { v.tilt = 0; return; } // one side is past the edge of a deck
       v.tilt = Math.atan2(yl - yr, 2 * w);
-      v.y = Math.max(ya + yb, yl + yr) / 2 + lift;
+      v.y = Math.max(ya + yb, yl + yr) / 2;
     }
 
     // ---------- collisions with the bike
@@ -455,7 +458,7 @@ export default {
           place(v, dt);
           const toFocus = Math.hypot(v.x - focus.x, v.z - focus.z), toBike = Math.hypot(v.x - bike.x, v.z - bike.z);
           if (toFocus > focus.r * 1.15 || (v.stuck > 30 && (ctx.mode !== 'ride' || toBike > 80 || (toBike > 25 && !inView(v))))) removeVehicle(v);
-          else if (toBike < 25) {
+          else if (toBike < 25 && Math.abs(v.y - bike.y) < 3) {
             close.push(v);
             v.overBike = insideVehicle(v, bike.x, bike.z, 0.3); // already overlapping: let the bike escape
           }
@@ -488,7 +491,7 @@ function* buildNetwork(segments, points) {
     if (n < 4) continue;
     const a = nodeAt(s.p, 0), b = nodeAt(s.p, n - 2);
     a.degree++; b.degree++;
-    segs.push({ xz, a, b, c: s.c, name: s.n || null, bridge: !!s.br, oneway: s.c === 'motorway' || s.c === 'trunk', length: polyLength(xz), turn: totalTurn(xz) });
+    segs.push({ xz, a, b, c: s.c, name: s.n || null, seg: s, bridge: !!s.br, oneway: s.c === 'motorway' || s.c === 'trunk', length: polyLength(xz), turn: totalTurn(xz) });
   }
   yield* markDualCarriageways(segs);
   yield* markRoundabouts(segs);
@@ -572,7 +575,7 @@ function makeLane(g, xz, from, to) {
   const length = cum[n / 2 - 1], width = ROAD_WIDTH[g.c];
   const wide = g.oneway && width >= 10;
   return {
-    xz, cum, from, to, cls, length, bridge: g.bridge, name: g.name, wide,
+    xz, cum, from, to, cls, length, bridge: g.bridge, seg: g.seg, name: g.name, wide,
     offset: g.oneway ? 0 : Math.max(1.4, width / 4),
     laneGap: wide ? width / 4 : 0,
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
