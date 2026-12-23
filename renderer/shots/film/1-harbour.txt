@@ -1,0 +1,4 @@
+# The harbour at golden hour: past the bow of Barken Viking, the opera behind. Scene: harbour
+all env assets/skies/clouds.hdr sunscale 5 stop 4 sun 235
+t 0 eye -20,3.2,-690 at -160,12,-500 focal 32 focus 70
+t 8 eye -46,2.6,-662 at -168,11.3,-500 focal 32 focus 58

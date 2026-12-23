@@ -8,6 +8,7 @@ import { createLanding } from './bike/landing.js';
 import { keys, isGameKey } from './core/keys.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
 import { createPost } from './core/post.js';
+import { warmPrograms } from './core/warm-programs.js';
 import { readQuality } from './core/quality.js';
 import { createHud } from './ui/hud.js';
 
@@ -104,12 +105,14 @@ function updateFly(dt) {
 }
 
 // ---------- Boot
-const compiled = new WeakSet();
+const compiled = new WeakSet(), warm = warmPrograms(ctx);
 /** Compile shaders for meshes added since the last call, with the lights of the whole scene. */
 function compileNew() {
   const fresh = [];
   scene.traverse((o) => { if (o.material && !compiled.has(o)) { compiled.add(o); fresh.push(o); ctx.sky?.reflect(o.material); } });
   renderer.compile({ traverse: (fn) => fresh.forEach(fn), traverseVisible() {} }, camera, scene);
+  for (const o of fresh) warm.add(o, true); // and what draws their shadows
+  warm.flush();
 }
 
 async function boot() {
@@ -142,7 +145,7 @@ async function boot() {
   }
   ctx.timings.background = Math.round(performance.now() - tb); // only the time spent waiting
   const tp = performance.now();
-  optimiseScene(ctx);
+  optimiseScene(ctx, warm);
   ctx.timings.perf = Math.round(performance.now() - tp);
   ctx.mode = 'fly';
   const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z'));

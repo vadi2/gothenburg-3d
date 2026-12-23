@@ -15,5 +15,11 @@ struct Bvh {
   std::vector<TriAttr> attrs;
   std::vector<GpuInstance> instances;        // in the order of the top level's leaves
   float lo[3], hi[3];
+  struct Place { uint32_t node = 0, nodeRoom = 0, tri = 0, tris = 0; float lo[3], hi[3]; }; std::vector<Place> places; uint32_t topRoom = 0; // where each mesh went
+  /// After Scene::move: builds the meshes of walking people and the top level again, in place. Whatever changed is reported as ranges.
+  struct Range { size_t first, count; }; struct Changes { std::vector<Range> nodes, tris; };
+  Changes refresh(const Scene& s, int threads);
   void build(const Scene& s, int threads);
+private:
+  void top(const Scene& s);
 };
