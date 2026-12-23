@@ -28,6 +28,9 @@ const SHIPS = {
   Göteborgspråm: [barge, { deck: 1, bow: 0.3, stern: 0.3, hull: WOOD, boot: BLACK, floor: PLANK, transom: 0.7, fine: 4.5 }],
 };
 
+/** Everything painted; planks and wood stay matte. */
+const PAINT = [GREY, DARK, BLACK, CREAM, RED, STEEL, ANTIFOUL, BUFF, '#26384a', '#2f4a3c', '#5a3a2c'];
+
 /** Whether this data building is one of ours. */
 export const isShip = (b) => (b.n in SHIPS && Math.abs(b.r[0][0]) < 9000 && Math.abs(b.r[0][1]) < 9000) || b.c === 'houseboat';
 
@@ -35,6 +38,7 @@ export const isShip = (b) => (b.n in SHIPS && Math.abs(b.r[0][0]) < 9000 && Math
 export function buildShip(s, b, ring, glass) {
   const { e, n, angle, half, beam } = axis(ring);
   s.at(e, n, angle);
+  s.finish(PAINT, 0.42);
   const [draw, spec] = SHIPS[b.n] ?? [houseboat];
   const ship = { s, L: half, B: beam, glass: glass.cabin };
   if (spec) Object.assign(ship, hull(s, half, beam, spec));
