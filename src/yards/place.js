@@ -8,10 +8,12 @@ import { orient, signedArea } from '../buildings/shapes.js';
 import { indexGreen } from '../features/terrain-tree-beds.js';
 import { placePlots } from './plots.js';
 import { placeGardens } from './gardens.js';
+import { placePlanters } from './planters.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
 const HOMES = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
-const OTHERS = [[-500, 1400, 1000, 2700], [-4000, 2700, -1200, 4200]]; // Chalmers and Guldheden, Högsbo: laid out elsewhere. [x0, z0, x1, z1]
+const SQUARES = [[235, 2550, 350, 2670], [355, 1925, 450, 2000]]; // Doktor Fries torg and the entrance of Chalmers: paving and shops. [x0, z0, x1, z1]
+const OTHERS = [[-500, 1400, 1000, 2700], [-4000, 2700, -1200, 4200]]; // Chalmers and Guldheden, Högsbo: no villa plots. [x0, z0, x1, z1]
 const FROM_WALL = 1;      // m from the wall to the middle of a row
 const DOOR = 2;           // m to each side of an entrance that stay free
 const ROOM = 0.9;         // m from the middle of a row to a path, a lamp, a trunk
@@ -33,7 +35,7 @@ export function* placeRows(ctx) {
   for (const layer of ['landuse', 'roads']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
-  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bed: 0, plot: 0, border: 0, villa: 0 };
+  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0 };
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) {
     if (Math.hypot(e[i], e[i + 1]) > TOWN - 100) doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
@@ -52,6 +54,7 @@ export function* placeRows(ctx) {
   const post = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0.01) || ctx.postAt?.(x, z, r, -1, -0.01);
   /** Lawn or garden, away from everything that is walked, ridden or stood on. room: m from the edge of a path. */
   const free = (x, z, room = ROOM, byWall = 0, stone = false) => {
+    if (SQUARES.some(([a, c, b, d]) => x > a && x < b && z > c && z < d)) return false;
     if (ctx.blockedAt(x, z) || !(stone || onGreen(x, z) || terrain.pavedAt(x, z) < 0.45) || terrain.rockAt?.(x, z) || terrain.woodAt?.(x, z) > 0.4) return false;
     const road = ctx.nearestRoad(x, z, 3 + room), big = ctx.nearestRoad(x, z, 18, wide);
     if (road && road.dist < (road.seg.width || 2) / 2 + room - 0.05) return false;
@@ -65,8 +68,10 @@ export function* placeRows(ctx) {
   const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
   const add = (x, z, dx, dz, len, kind, sort, luck, h) => {
     for (let a = -len / 2; a <= len / 2; a += 0.8) { const p = [x + dx * a, z + dz * a]; taken.insert(p, p[0], p[1], p[0], p[1]); }
-    rows.push({ x, z, rot: Math.atan2(dx, dz), len, kind, luck, h });
+    const row = { x, z, rot: Math.atan2(dx, dz), len, kind, luck, h };
+    rows.push(row);
     count[sort]++;
+    return row;
   };
   /** Rows wherever ok(m) holds between a and b metres along a line. */
   const along = (ax, az, dx, dz, a, b, ok, make) => {
@@ -96,7 +101,7 @@ export function* placeRows(ctx) {
     if (!(++n % 400)) yield;
     if (b.open || b.mh || !(b.look || HOMES.has(b.c))) continue;
     const x0 = b.r[0][0] / 10, z0 = -b.r[0][1] / 10, far = Math.hypot(x0, z0);
-    if (far < TOWN || others(x0, z0)) continue;
+    if (far < TOWN) continue;
     const ring = orient(b.r[0], true), area = signedArea(ring), style = classify(b, b.h / 10, area, far);
     if (area < 120 || (style !== LAMELLA && style !== MODERN)) continue;
     const box = [Infinity, Infinity, -Infinity, -Infinity], house = { box, ring };
@@ -161,5 +166,8 @@ export function* placeRows(ctx) {
       yield;
     }
   }
-  return { rows, count, gardens };
+
+  // Beds with a rim where a yard is paved.
+  const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => !onGreen(x, z) && terrain.pavedAt(x, z) > 0.6, crowded, add, skip: others });
+  return { rows, count, gardens, planters };
 }

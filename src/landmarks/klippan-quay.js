@@ -7,7 +7,7 @@ import { hall, row } from './gotaverken.js';
 const BRICK = '#937769', DEEP = '#7d6458', ARCH = '#a38070', PALE_BRICK = '#c9b29d', CLAD = '#75604f', CLAD_RIB = '#655343', RED = '#8d5a50', RED_SEAM = '#784a41', STONE = '#8b857c';
 const COPPER = '#5d7c88', COPPER_SEAM = '#4d6974', SLATE = '#4a5459', UMBER = '#6d5c52', STEEL = '#2f3639', DARK = '#33383a', TAR = '#55575a', CREAM = '#e3d6b4', TRIM = '#efeadd', TILE = '#b06a45', AWNING = '#b5532c', WOOD = '#6d5640';
 const PANE = { hex: '#3a4650', g: 0.95, lit: 0.45 }, HALL = { hex: '#46545a', g: 0.9, lit: 1.01 }, BLUE = { hex: '#43555e', g: 1, lit: 0.35 }, OFFICE = { hex: '#4a6066', g: 1, lit: 0.6 };
-const paint = (s) => {
+export const paint = (s) => {
   s.photo([BRICK, DEEP, ARCH], 'brick-red'); s.photo([STONE], 'granite-blocks'); s.photo([TILE], 'roof-tiles'); s.photo([CREAM, WOOD], 'wood-panel');
   s.finish([CLAD, CLAD_RIB, RED, RED_SEAM, SLATE, UMBER, TRIM, AWNING], 0.7); s.finish([COPPER, COPPER_SEAM], 0.6); s.finish([STEEL, DARK], 0.5);
 };
@@ -21,17 +21,19 @@ function local(s, ring, e, n, A) {
 const world = (ring, e, n, A) => ring.map(([u, v]) => [e + u * Math.cos(A) - v * Math.sin(A), n + u * Math.sin(A) + v * Math.cos(A)]);
 
 /** Window of two lights in a dark frame, `W` wide, with a brick arch over it when `arch` is the arch's rise. */
-function win(w, t, y, W, H, { k = PANE, frame = DARK, arch = 0, lights = 2, sill = PALE_BRICK } = {}) {
+export function win(w, t, y, W, H, { k = PANE, frame = DARK, arch = 0, lights = 2, sill = PALE_BRICK } = {}) {
   const a = t - W / 2, b = t + W / 2, m = 0.07;
   if (arch) w.poly([[a - 0.24, y + H - 0.1], [b + 0.24, y + H - 0.1], [b + 0.24, y + H + 0.18], [t + W * 0.25, y + H + arch + 0.24], [t - W * 0.25, y + H + arch + 0.24], [a - 0.24, y + H + 0.18]], ARCH, 0.03);
   if (arch) w.poly([[a, y], [b, y], [b, y + H], [t + W * 0.25, y + H + arch], [t - W * 0.25, y + H + arch], [a, y + H]], frame, 0.05); else w.face(a, b, y, y + H, frame, 0.05);
+  // One pane with bars over it, so that a window is lit as a whole
   const d = (W - m) / lights;
-  for (let i = 0; i < lights; i++) w.face(a + m + i * d, a + (i + 1) * d, y + m, y + H - (arch ? 0 : m), k, 0.08);
+  w.face(a + m, b - m, y + m, y + H - (arch ? 0 : m), k, 0.08);
+  for (let i = 1; i < lights; i++) w.face(a + i * d, a + i * d + m, y + m, y + H - (arch ? 0 : m), frame, 0.1);
   if (H > 1.25 && W < 2.2) w.face(a + m, b - m, y + H * 0.64, y + H * 0.64 + 0.06, frame, 0.1); // transom
   if (sill) w.face(a - 0.12, b + 0.12, y - 0.14, y, sill, 0.1);
 }
 /** Walls of `hall` with polygons drawn on them as well: points are [along, height]. */
-const walls = (s, ...a) => hall(s, ...a).map((w) => ({ ...w, poly: (p, k, out) => s.poly(p.map(([t, y]) => w.at(t, y, out)), k) }));
+export const walls = (s, ...a) => hall(s, ...a).map((w) => ({ ...w, poly: (p, k, out) => s.poly(p.map(([t, y]) => w.at(t, y, out)), k) }));
 /** `n` windows evenly between two places on a wall. */
 const many = (w, from, to, n, y, W, H, o) => { for (let i = 0; i < n; i++) win(w, from + ((i + 0.5) * (to - from)) / n, y, W, H, o); };
 
@@ -39,12 +41,15 @@ const many = (w, from, to, n, y, W, H, o) => { for (let i = 0; i < n; i++) win(w
  * Pitched roof, ridge along u at v = `mid`: eaves at `low`, ridge at `high`, `hip` = how far the ends lean in (0 = gable with a wall of `wall`).
  * With `turn` the ridge runs along v instead and u, v change places.
  */
-function roof(s, [u0, u1, v0, v1], mid, low, high, { hip = [0, 0], wall = BRICK, k = RED, seam = RED_SEAM, step = 2.4, over = 0.45, turn = false } = {}) {
+export function roof(s, [u0, u1, v0, v1], mid, low, high, { hip = [0, 0], wall = BRICK, k = RED, seam = RED_SEAM, step = 2.4, over = 0.45, turn = false } = {}) {
   const P = (u, v, y) => (turn ? [v, u, y] : [u, v, y]), poly = (p, c) => s.poly(turn ? p.slice().reverse() : p, c);
   const fall = (v) => low - ((high - low) * over) / Math.abs(v - mid), A = u0 - over, B = u1 + over, a = hip[0] ? u0 + hip[0] : A, b = hip[1] ? u1 - hip[1] : B;
   const n0 = v0 - over, n1 = v1 + over, y0 = fall(v0), y1 = fall(v1);
   poly([P(A, n0, y0), P(B, n0, y0), P(b, mid, high), P(a, mid, high)], k);
   poly([P(B, n1, y1), P(A, n1, y1), P(a, mid, high), P(b, mid, high)], k);
+  // Underside, seen from the street where the roof reaches past the walls
+  poly([P(a, mid, high - 0.25), P(b, mid, high - 0.25), P(B, n0, y0 - 0.25), P(A, n0, y0 - 0.25)], seam);
+  poly([P(b, mid, high - 0.25), P(a, mid, high - 0.25), P(A, n1, y1 - 0.25), P(B, n1, y1 - 0.25)], seam);
   for (const [end, ridge, at, d, lean] of [[A, a, u0, -1, hip[0]], [B, b, u1, 1, hip[1]]]) {
     if (lean) { const t = [P(end, n1, y1), P(end, n0, y0), P(ridge, mid, high)]; poly(d < 0 ? t : t.reverse(), k); continue; }
     const g = [P(at, v1, low), P(at, v0, low), P(at, mid, high)]; poly(d < 0 ? g : g.reverse(), wall);
@@ -213,7 +218,7 @@ function paleHouse(s, ring) {
   if (!ring) return;
   paint(s);
   const A = Math.atan2(7.5, 20.8), c = [-3620.7, -1884], p = local(s, ring, ...c, A), u = p.map((q) => q[0]), v = p.map((q) => q[1]), [u0, u1, v0, v1] = [Math.min(...u), Math.max(...u), Math.min(...v), Math.max(...v)];
-  const EAVES = 6.2, RIDGE = 10.4, white = { frame: TRIM, sill: TRIM }, w = walls(s, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], 1, [[v0, EAVES, v1, EAVES]], { wall: CREAM, roof: TILE });
+  const EAVES = 6.2, RIDGE = 10.4, white = { frame: TRIM, sill: TRIM }, w = walls(s, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], 1, [[v0, EAVES - 0.3, (v0 + v1) / 2, RIDGE - 0.3], [(v0 + v1) / 2, RIDGE - 0.3, v1, EAVES - 0.3]], { wall: CREAM, roof: TILE });
   roof(s, [u0, u1, v0, v1], (v0 + v1) / 2, EAVES, RIDGE, { k: TILE, seam: DEEP, wall: CREAM, step: 0, over: 0.5 });
   for (const q of w) {
     q.face(0, q.l, -1.2, 0.6, STONE, 0.07); q.face(0, q.l, 3.2, 3.36, TRIM, 0.06); for (const t of [0, q.l - 0.2]) q.face(t, t + 0.2, 0.6, EAVES - 0.3, TRIM, 0.06);
