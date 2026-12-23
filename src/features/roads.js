@@ -110,11 +110,11 @@ function footpath(ctx, line, width, y, kind = null) {
 /** Does most of a line run within 4 m of a street, as a pavement does? Asked at a quarter, half and three quarters. */
 function besideStreet(ctx, p) {
   const n = p.length / 2 - 1;
-  let near = 0;
+  let near = 0, far = 0;
   for (const f of [0.25, 0.5, 0.75]) {
     const i = Math.min(n - 1, Math.floor(f * n)), t = f * n - i, x = p[2 * i] * (1 - t) + p[2 * i + 2] * t, z = p[2 * i + 1] * (1 - t) + p[2 * i + 3] * t;
     const q = ctx.nearestRoad(x, z, 11, isStreet);
-    if (q && q.dist < q.seg.width / 2 + 4) near++;
+    if (q && q.dist < q.seg.width / 2 + 4 ? ++near > 1 : ++far > 1) break;
   }
   return near > 1;
 }
