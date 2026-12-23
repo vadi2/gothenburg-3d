@@ -25,29 +25,34 @@ from rasterio.transform import Affine
 from scipy import ndimage as ndi
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-from build_city import BBOX, CLASS_FLOORS, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, proj_geom
+from build_city import CLASS_FLOORS, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, CLIP, proj_geom
 from build_terrain import QUAY, bare_ground, pack_heights
 from extract_overture import RELEASE, THEMES
 
 REACH = 1584.0   # m beyond the height grid of terrain.bin, which itself reaches 1 km beyond the play area
+AROUND = 2650.0  # m of map data fetched around the play area
 CELL = 48.0      # m between heights
 PIXEL = 8.0      # m, ground map
 UNIT = 0.5       # m, houses
 SCALE = 0.1      # m per height step
 BLEND = 500.0    # m over which the heights join those of terrain.bin
+STRIP = 2 * PIXEL  # m
 KINDS = ["grass", "wood", "meadow", "yard", "water", "rock"]
 SMALL = 40.0     # m2: sheds and garages smaller than this are left out ...
 NEAR = 250.0     # ... beyond this distance (m) from the play area
 COLUMNS = {"buildings": ["geometry", "class", "height", "num_floors"], "segments": ["geometry", "subtype", "class"],
            "water": ["geometry", "class"], "land": ["geometry", "class"], "land_use": ["geometry", "class"], "land_cover": ["geometry", "subtype"]}
 WIDTH = {"motorway": 20, "trunk": 15, "primary": 12, "secondary": 9, "tertiary": 8, "unclassified": 6.5, "residential": 6, "living_street": 5.5,
-         "service": 4, "cycleway": 3, "footway": 2, "path": 1.5, "pedestrian": 5, "track": 3}
+         "service": 4, "pedestrian": 5}  # paths are too narrow to see
 MEADOW = {"meadow", "farmland", "crop", "golf_course", "fairway", "pitch", "scrub", "wetland", "heath"}
 YARD = {"industrial", "commercial", "retail", "railway", "construction", "brownfield", "plaza", "landfill", "quarry"}
 
 
-def fetch(out, bounds):
+def fetch(out):
     """The rows of Overture Maps around the city, only the columns used here."""
+    k = np.array([M_PER_DEG_LON, M_PER_DEG_LAT])
+    lo, hi = (np.array(v) / k + ORIGIN for v in np.array_split(np.array(CLIP.buffer(AROUND).bounds), 2))
+    bounds = (*lo, *hi)
     out.mkdir(parents=True, exist_ok=True)
     s3 = pafs.S3FileSystem(anonymous=True, region="us-west-2")
     f = lambda k: ds.field("bbox", k)
@@ -59,6 +64,13 @@ def fetch(out, bounds):
         rows = ds.dataset(f"overturemaps-us-west-2/release/{RELEASE}/theme={THEMES[name]}", filesystem=s3, format="parquet").to_table(filter=where, columns=columns)
         pq.write_table(rows, out / f"{name}.parquet", compression="zstd")
         print(f"{name}: {rows.num_rows} rows in {time.time() - t0:.0f} s", flush=True)
+
+
+def table(raw, name):
+    """The columns of what fetch() saved, shapes in metres around the origin."""
+    t = pq.read_table(raw / "outer" / f"{name}.parquet").to_pydict()
+    t["geometry"] = proj_geom(np.array([shapely.make_valid(g) for g in shapely.from_wkb(t["geometry"])], dtype=object))
+    return t
 
 
 def boxes(shape, depth=2):
@@ -86,12 +98,7 @@ def main(raw, data):
     x1, bottom = T["x0"] + (T["cols"] - 1) * T["cell"] + REACH, -T["z0"] - (T["rows"] - 1) * T["cell"] - REACH
     k = np.array([M_PER_DEG_LON, M_PER_DEG_LAT])
     lo, hi = np.array([x0, bottom]) / k + ORIGIN, np.array([x1, top]) / k + ORIGIN
-    fetch(raw / "outer", (*lo, *hi))
-
-    def table(name):
-        t = pq.read_table(raw / "outer" / f"{name}.parquet").to_pydict()
-        t["geometry"] = proj_geom(np.array([shapely.make_valid(g) for g in shapely.from_wkb(t["geometry"])], dtype=object))
-        return t
+    fetch(raw / "outer")
 
     def raster(shapes, step, w, h, touched=False):
         shapes = [s for s in shapes if not s.is_empty]
@@ -99,7 +106,7 @@ def main(raw, data):
 
     # ---- ground map
     W, H = int((x1 - x0) / PIXEL), int((top - bottom) / PIXEL)
-    land, use, cover, water, roads = (table(n) for n in ("land", "land_use", "land_cover", "water", "segments"))
+    land, use, cover, water, roads = (table(raw, n) for n in ("land", "land_use", "land_cover", "water", "segments"))
     ground = np.zeros((H, W), np.uint8)
     wet = [g for g, c in zip(water["geometry"], water["class"]) if g.area > 400 and c not in ("swimming_pool", "bay", "strait", "cape")]
     classes = lambda t, wanted, key="class": [g for g, c in zip(t["geometry"], t[key]) if c in wanted and g.area > 0]
@@ -115,9 +122,11 @@ def main(raw, data):
     c, r = ((trees[:, 0] - x0) / PIXEL).astype(int), ((top - trees[:, 1]) / PIXEL).astype(int)
     ok = (c >= 0) & (r >= 0) & (c < W) & (r < H)
     ground[r[ok], c[ok]] |= 32
+    ground[(ground & 7) == KINDS.index("wood")] &= 31  # those are filled up anyway
     col, row = x0 + (np.arange(W) + 0.5) * PIXEL, top - (np.arange(H) + 0.5) * PIXEL
-    inside = np.outer((row > south) & (row < north), (col > west) & (col < east))
-    ground[inside] = 0  # the city itself
+    # The city itself, but for a strip along the edge, where the game's own map of the woods fades out.
+    inside = np.outer((row > south + STRIP) & (row < north - STRIP), (col > west + STRIP) & (col < east - STRIP))
+    ground[inside] = 0
 
     # ---- heights, on the 16 m grid of terrain.bin and then thinned out
     cell, step = T["cell"], int(CELL / T["cell"])
@@ -126,7 +135,7 @@ def main(raw, data):
     dsm, tr = merge([rasterio.open(p) for p in sorted((raw / "dem").glob("*.tif"))], bounds=(*(lo - 0.01), *(hi + 0.01)))
     c, r = ~tr * (ORIGIN[0] + X / k[0], ORIGIN[1] + Y / k[1])
     z = ndi.map_coordinates(dsm[0].astype(float), [r - 0.5, c - 0.5], order=1, mode="nearest")
-    houses = table("buildings")
+    houses = table(raw, "buildings")
     built = rasterize(houses["geometry"], (rows * 4, cols * 4), transform=Affine(cell / 4, 0, x0 - cell / 2, 0, -cell / 4, top + cell / 2), dtype="uint8")
     built = built.reshape(rows, 4, cols, 4).mean(axis=(1, 3))
     h = np.maximum(bare_ground(z, built) - QUAY, 0)

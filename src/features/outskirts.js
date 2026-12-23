@@ -1,22 +1,24 @@
 // What lies beyond the edge of the map: real hills, woods, lakes, streets and houses, for as far as the haze lets one see.
 // The city is cut out along a straight line; this ring (pipeline/build_outskirts.py) is only ever seen from some way off, so a
-// house is a box with a roof and windows drawn by its shader, a tree is one crown, and streets are pixels in a map of the ground.
+// house is a box with a roof and windows drawn by its shader, a tree is a trunk and a crown, and streets are pixels in a map of the ground.
 // It arrives after the game is playable. Everything is cut into cells, and far ones draw fewer trees.
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
 import { rng } from '../core/geo.js';
-import { beyondUniforms } from './terrain.js';
+import { beyondUniforms, groundNoise } from './terrain.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
-const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); the share drawn at a distance
-  standard: { spacing: [[200, 9], [700, 13], [Infinity, 21]], all: 700, least: 0.3, end: 3000 },
-  cinematic: { spacing: [[300, 8], [900, 11], [Infinity, 18]], all: 1300, least: 0.5, end: 4500 },
+const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
+                                       // a simpler model; `all` of them up to so far, then fewer and fewer, `least` the smallest share
+  standard: { spacing: [[200, 9], [700, 13], [Infinity, 21]], simple: 300, all: 700, least: 0.3, end: 3000 },
+  cinematic: { spacing: [[300, 8], [900, 11], [Infinity, 18]], simple: 900, all: 1300, least: 0.5, end: 4500 },
 };
 const HOUSES_END = 4500;               // m
+const LOW = 45;                        // m above the ground: from there most trees hide behind others
 const WOOD = 1;                        // as in KINDS of the pipeline
 // Colour of the ground, and how much of the terrain's own grass it hides
-const GROUND = [['#6a7744', 0], ['#3c4a26', 0.95], ['#868350', 0.75], ['#6d6a64', 0.8], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
+const GROUND = [['#6a7744', 0], ['#4a4a2b', 0.95], ['#868350', 0.75], ['#6d6a64', 0.8], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const WALLS = [
   ['#e6e0d2', '#ddd0a8', '#8a3a2c', '#d8d4cb', '#a9aeac', '#7b3327', '#cbb98a', '#efece4', '#6f7c83'],  // villas
   ['#c9b48a', '#a5694c', '#d5c7a5', '#b8a68a', '#8f5340', '#cfcac0', '#bfae98'],                         // flats
@@ -43,17 +45,17 @@ async function build(ctx, { add, pause }) {
   const inGrid = (x, z) => x >= inner.x0 && z >= inner.z0 && x <= inner.x0 + (inner.cols - 1) * inner.cell && z <= inner.z0 + (inner.rows - 1) * inner.cell;
   const heightAt = (x, z) => (inGrid(x, z) ? inner : ring).heightAt(x, z);
 
-  const cells = new Map(); // key -> { x, z, trees: [], pitched: [], flat: [] }
+  const cells = new Map(); // key -> { x, z, broad: [], spruce: [], pitched: [], flat: [] }
   const cellAt = (x, z) => {
     const c = Math.floor(x / CELL), r = Math.floor(z / CELL), key = c * 1000 + r;
     let cell = cells.get(key);
-    if (!cell) cells.set(key, cell = { x: (c + 0.5) * CELL, z: (r + 0.5) * CELL, trees: [], pitched: [], flat: [] });
+    if (!cell) cells.set(key, cell = { x: (c + 0.5) * CELL, z: (r + 0.5) * CELL, broad: [], spruce: [], pitched: [], flat: [] });
     return cell;
   };
 
   const map = await groundMap(ctx, data, pause);
   await sowTrees(ctx, data, cellAt, out, pause);
-  for (const { trees } of cells.values()) trees.sort((a, b) => a[5] - b[5]);
+  for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   const solid = await placeHouses(data, cellAt, out, pause);
 
   const group = new THREE.Group();
@@ -64,22 +66,22 @@ async function build(ctx, { add, pause }) {
   ground.receiveShadow = false;
   ground.renderOrder = terrain.renderOrder;
   group.add(ground);
-  const materials = { trees: new THREE.MeshLambertMaterial({ vertexColors: true }), houses: houseMaterial(ctx) };
-  const shapes = { trees: crown(THREE), pitched: house(THREE, true), flat: house(THREE, false) };
-  const drawn = [];
+  const materials = { trees: treeMaterial(ctx), houses: houseMaterial(ctx) };
+  const shapes = { broad: tree(THREE, false), spruce: tree(THREE, true), pitched: house(THREE, true), flat: house(THREE, false) };
+  const simple = { broad: tree(THREE, false, true), spruce: tree(THREE, true, true) }, drawn = [];
   let n = 0;
   for (const cell of cells.values()) {
-    for (const kind of ['trees', 'pitched', 'flat']) {
-      const items = cell[kind];
+    for (const kind of ['broad', 'spruce', 'pitched', 'flat']) {
+      const items = cell[kind], leafy = kind === 'broad' || kind === 'spruce';
       if (!items.length) continue;
-      const mesh = new THREE.InstancedMesh(shapes[kind], kind === 'trees' ? materials.trees : materials.houses, items.length);
+      const mesh = new THREE.InstancedMesh(shapes[kind], leafy ? materials.trees : materials.houses, items.length);
       items.forEach((it, i) => place(mesh, i, it, heightAt));
       mesh.computeBoundingSphere();
       mesh.matrixAutoUpdate = false;
       mesh.userData.noTile = true; // it is a tile already
       mesh.name = `outskirts-${kind}`;
       group.add(mesh);
-      drawn.push({ mesh, all: items.length, trees: kind === 'trees', sphere: mesh.boundingSphere });
+      drawn.push({ mesh, all: items.length, near: shapes[kind], far: simple[kind], sphere: mesh.boundingSphere });
     }
     if (!(++n % 6)) await pause();
   }
@@ -89,10 +91,13 @@ async function build(ctx, { add, pause }) {
     const eye = ctx.camera.position, fog = scene.fog?.far ?? Infinity;
     if (eye.distanceToSquared(last) < 400 && Math.abs(fog - lastFog) < 50) return;
     last.copy(eye); lastFog = fog;
-    for (const { mesh, all, trees, sphere } of drawn) {
+    const low = eye.y - ctx.heightAt(eye.x, eye.z) < LOW, full = limits.all * (low ? 0.5 : 1);
+    for (const { mesh, all, near, far, sphere } of drawn) {
       const d = Math.max(0, eye.distanceTo(sphere.center) - sphere.radius - 20);
-      mesh.visible = d < Math.min(fog, trees ? limits.end : HOUSES_END);
-      if (trees) mesh.count = Math.ceil(all * Math.max(limits.least, Math.min(1, limits.all / Math.max(d, 1))));
+      mesh.visible = d < Math.min(fog, far ? limits.end : HOUSES_END);
+      if (!far) continue;
+      mesh.count = Math.ceil(all * Math.max(limits.least * (low ? 0.6 : 1), Math.min(1, full / Math.max(d, 1))));
+      mesh.geometry = d > limits.simple ? far : near;
     }
   };
   choose();
@@ -105,7 +110,7 @@ async function build(ctx, { add, pause }) {
   beyondArea.value.set(data.x0, data.z0, 1 / (data.width * data.pixel), 1 / (data.height * data.pixel));
   ctx.onUpdate(choose);
   for (const r of solid) ctx.addCollider(r, 'outskirts');
-  ctx.stats.outskirts = { houses: data.houses, trees: drawn.reduce((n, d) => n + (d.trees ? d.all : 0), 0), cells: cells.size };
+  ctx.stats.outskirts = { houses: data.houses, trees: drawn.reduce((n, d) => n + (d.far ? d.all : 0), 0), cells: cells.size };
 }
 
 /** outskirts.bin, inflated: see pipeline/build_outskirts.py. */
@@ -158,7 +163,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     // Woods here are oak and birch with spruce and pine between them, in groups.
     const grove = Math.sin(x * 0.011 + 2 * Math.sin(z * 0.007)) * Math.sin(z * 0.013 + 2 * Math.sin(x * 0.009));
     const spruce = wood && random() < 0.38 + grove * 0.5, tall = (spruce ? 11 : 9) * (0.7 + 0.6 * random());
-    cellAt(x, z).trees.push([x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28]);
+    cellAt(x, z)[spruce ? 'spruce' : 'broad'].push([x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28]);
   };
   for (let r = 0; r < height; r++) {
     const z = z0 + (r + 0.5) * pixel;
@@ -210,18 +215,57 @@ function place(mesh, i, [x, z, wide, tall, kind, luck, turn, deep], heightAt) {
   mesh.setColorAt(i, spare);
 }
 
-/** One crown, 1 m wide and 1 m high: darker below. */
-function crown(THREE) {
-  const g = new THREE.IcosahedronGeometry(0.5, 1), p = g.attributes.position, col = [];
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), lump = 1 + 0.16 * Math.sin(x * 13 + z * 7) * Math.cos(y * 11 + x * 5);
-    p.setXYZ(i, x * lump * (1 - y * 0.35), (y + 0.5) * 0.95 + 0.05, z * lump * (1 - y * 0.35));
-    const shade = 0.55 + 0.6 * (y + 0.5);
-    col.push(shade, shade, shade);
+/** One tree, 1 m wide and 1 m high, darker below: a lumpy crown, or a cone in ragged tiers. far: a simple one, for the distance. */
+function tree(THREE, spruce, far = false) {
+  const pos = [], col = [], index = [], ROUND = far ? 5 : spruce ? 7 : 8;
+  // [height, radius, shade] from top to bottom
+  const rings = far ? spruce ? [[1, 0.01, 1.1], [0.5, 0.3, 0.8], [0.1, 0.46, 0.6]] : [[1, 0.12, 1.15], [0.66, 0.5, 0.98], [0.22, 0.32, 0.6]]
+    : spruce ? [[1, 0.01, 1.15], [0.68, 0.24, 0.95], [0.64, 0.16, 0.6], [0.4, 0.38, 0.85], [0.36, 0.26, 0.5], [0.12, 0.5, 0.7], [0.1, 0.05, 0.35]]
+    : [[1, 0.08, 1.2], [0.9, 0.3, 1.12], [0.68, 0.47, 1], [0.44, 0.5, 0.82], [0.25, 0.33, 0.6], [0.2, 0.05, 0.4]];
+  rings.forEach(([y, radius, shade], r) => {
+    for (let i = 0; i < ROUND; i++) {
+      const lump = Math.sin(i * 2.4 + r * 1.9) * Math.cos(i * 1.1 - r * 2.7), a = (i + (r % 2) / 2) / ROUND * Math.PI * 2, R = radius * (1 + lump * 0.24);
+      pos.push(Math.cos(a) * R, y + lump * 0.05 * (radius > 0.1 ? 1 : 0), Math.sin(a) * R);
+      const s = shade * (1 + lump * 0.2);
+      col.push(s, s, s);
+      if (!r) continue;
+      const here = r * ROUND + i, next = r * ROUND + (i + 1) % ROUND;
+      index.push(here - ROUND, next, here, here - ROUND, next - ROUND, next);
+    }
+  });
+  if (!far) for (let i = 0; i < 3; i++) { // the trunk
+    const a = i / 3 * Math.PI * 2, k = pos.length / 3;
+    for (const [y, turn] of [[0.3, 0], [0.3, 2.1], [-0.05, 0], [-0.05, 2.1]]) { pos.push(Math.cos(a + turn) * 0.025, y, Math.sin(a + turn) * 0.025); col.push(1.1, 0.9, 1.2); }
+    index.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
   }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.deleteAttribute('uv');
+  g.setIndex(index);
+  g.computeVertexNormals();
   return g;
+}
+
+/** Leaves: light and dark clumps, and holes at the outline, as long as they are larger than a pixel. */
+function treeMaterial(ctx) {
+  const mat = new ctx.THREE.MeshLambertMaterial({ vertexColors: true });
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.groundNoise = { value: groundNoise(ctx.THREE) };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLeaf;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec3 big = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), 1.0);
+        vLeaf = vec3((position.x + position.z * 0.6) * big.x, position.y * big.y, dot(instanceMatrix[3].xz, vec2(0.37, 0.61)));`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D groundNoise;\nvarying vec3 vLeaf;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 leafAt = vec2(vLeaf.x * 0.13 + vLeaf.z, vLeaf.y * 0.13);
+        vec3 clump = texture2D(groundNoise, leafAt).rgb - 0.5;
+        diffuseColor.rgb *= 1.0 + clump.g * 1.5 + clump.r * 0.9;
+        vec3 toEye = normalize(vViewPosition);
+        float rim = abs(dot(normalize(vNormal), toEye)) + abs(dot(toEye, viewMatrix[1].xyz)); // not from above, where all of a spruce is steep
+        if (rim < 0.3 + clump.r * 0.9 - clump.g && vLeaf.y > 1.6 && length(vViewPosition) < 500.0) discard;`);
+  };
+  mat.customProgramCacheKey = () => 'outskirts-trees';
+  return mat;
 }
 
 /** A box, 1 x 1 x 1 m, standing on the ground. `rise` of a vertex: 1 = the ridge, which the shader lifts in proportion to the depth. */
@@ -263,7 +307,7 @@ function houseMaterial(ctx) {
       .replace('#include <begin_vertex>', `vec3 transformed = position;
         transformed.y += rise * ${RISE} * size.z / size.y;
         bool side = abs(normal.x) > 0.5;
-        vWall = vec3((side ? position.z : position.x) * (side ? size.z : size.x), transformed.y * size.y, normal.y > 0.5 ? 1.0 : 0.0);
+        vWall = vec3((side ? position.z : position.x) * (side ? size.z : size.x), transformed.y * size.y, normal.y > 0.5 ? (sloping ? 1.0 : 2.0) : 0.0);
         vSize = vec3(side ? size.z : size.x, size.y, fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453));`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
@@ -276,6 +320,7 @@ function houseMaterial(ctx) {
         if (vWall.z > 0.5) {
           float luck = vSize.z;
           diffuseColor.rgb = luck < 0.45 ? vec3(0.27, 0.105, 0.065) : luck < 0.75 ? vec3(0.055, 0.056, 0.06) : luck < 0.9 ? vec3(0.14, 0.13, 0.12) : vec3(0.2, 0.09, 0.07);
+          if (vWall.z > 1.5) diffuseColor.rgb = mix(vec3(0.085, 0.085, 0.09), vec3(0.3, 0.3, 0.29), luck * luck); // felt or sheet metal
           diffuseColor.rgb *= 0.85 + 0.4 * fract(luck * 17.0);
         } else if (vWall.y < vSize.y - 0.3) {
           // Rows of windows, that melt into a grey average where they are smaller than a pixel.
