@@ -138,6 +138,7 @@ export function surfaceMaterial(THREE, sky, fog, physical = false) {
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        ${physical ? 'if (abs(vKind - 1.5) < 0.6) normal = masonry(normal);' : ''}
         if (vKind > 13.5 && vKind < 15.5) { // no pane is quite upright or quite flat, so each mirrors its own piece of the street
           float bend = sNoise(vSurf * 0.8 + vPane * 5.0) - 0.5;
           normal = normalize(normal + mat3(viewMatrix) * vec3(sin(vPane * 2.4) + bend, sin(vPane * 4.1 + 1.0) + bend, cos(vPane * 2.4) - bend) * 0.016);
@@ -200,10 +201,22 @@ vec4 across(vec3 r, vec3 n) {
   vec3 wall = (own < 0.3 ? vec3(0.5, 0.44, 0.33) : own < 0.55 ? vec3(0.42, 0.22, 0.15) : vec3(0.52, 0.47, 0.39)) * (1.0 - 0.65 * hole);
   return vec4(hit.y < 0.0 ? vec3(0.24) : wall, 1.0 - smoothstep(-0.3, 0.3, hit.y - eaves));
 }
+// Bricks and blocks up close: worn edges round off into the joints, and no two faces are quite in line.
+vec3 masonry(vec3 n) {
+  vec2 size = vKind < 1.5 ? vec2(0.3, 0.1) : vec2(1.05, 0.48);
+  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = 1.0 - smoothstep(0.05, 0.16, px / size.y);
+  vec3 Y = viewMatrix[1].xyz;
+  if (near <= 0.0 || abs(dot(n, Y)) > 0.9) return n;
+  float row = floor(vSurf.y / size.y), x = vSurf.x + mod(row, 2.0) * size.x * 0.5, edge = 0.16 * size.y;
+  vec2 cell = vec2(floor(x / size.x), row), q = (fract(vec2(x, vSurf.y) / size) - 0.5) * size, one = vec2(sHash(cell + 17.0), sHash(cell + 83.0)) - 0.5;
+  vec2 tilt = sign(q) * smoothstep(size * 0.5 - edge, size * 0.5, abs(q)) * 0.55 + one * 0.1 + 0.22 * (vec2(sNoise(vSurf * 38.0), sNoise(vSurf * 38.0 + 50.0)) - 0.5);
+  vec3 T = normalize(cross(Y, n));
+  return normalize(n + near * (tilt.x * T + tilt.y * cross(n, T)));
+}
 float paneMirror(vec3 v, vec3 n) { return 0.26 + 0.05 * sin(vPane * 7.0) + 0.7 * pow(1.0 - abs(dot(v, n)), 4.0); }
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
-  if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 13.0 - uClock * 22.0)) > mix(1.0, 0.58, smoothstep(2.3, 3.6, length(vSpot.xz)))) discard; // broken-up jets
+  if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 13.0 - uClock * 22.0)) > mix(0.95, 0.4, smoothstep(1.9, 3.6, length(vSpot.xz)))) discard; // broken-up jets
   if (k == 0 || (k > 8 && k < 16)) return c;
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
@@ -281,9 +294,13 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
   int k = int(vKind + 0.5);
   float facing = clamp(dot(n, v), 0.0, 1.0), glance = pow(1.0 - facing, 4.0);
   if (k == 11) {
-    float d = length(vSpot.xz), t = uClock;
-    float w = sin((d - 3.7) * 16.0 - t * 5.0) * exp(-abs(d - 3.7) * 1.6) + 1.3 * (sNoise(vSpot.xz * 2.6 + t * 0.7) + sNoise(vSpot.zx * 4.1 - t * 0.9) - 1.0);
-    return mix(c * (1.0 + 0.25 * w), pow(uHorizon, vec3(2.2)), clamp(0.1 + 0.6 * glance + 0.16 * w, 0.0, 0.8) * (1.0 - 0.8 * uNight));
+    // Rings spread from where each of the 14 jets lands, 3.7 m out, and foam gathers there.
+    float d = length(vSpot.xz), t = uClock, arc = (fract(atan(vSpot.z, vSpot.x) * 2.2282) - 0.5) * 1.66;
+    float r = length(vec2(arc * d / 3.7, d - 3.7)), chop = sNoise(vSpot.xz * 5.0 + t * 0.9) + sNoise(vSpot.zx * 9.0 - t * 1.3) - 1.0;
+    float w = 0.7 * sin(r * 26.0 - t * 9.0) * exp(-r * 2.6) + 0.9 * chop + 0.5 * (sNoise(vSpot.xz * 1.3 - t * 0.3) - 0.5);
+    float foam = smoothstep(0.42, 0.08, r + 0.35 * (sNoise(vSpot.xz * 14.0 + t * 3.0) - 0.5));
+    vec3 sky = pow(uHorizon, vec3(2.2)) * (1.0 - 0.8 * uNight);
+    return mix(mix(c * (0.75 + 0.2 * w), sky, clamp(0.04 + 0.6 * glance + 0.13 * w, 0.0, 0.8)), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.55 * foam);
   }
   if (k == 13) return mix(pow(uHorizon, vec3(2.2)) * 0.45, c, 0.2 + 0.8 * (1.0 - facing)); // clear water, bright at the rim of the jet
   if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16)) return c;
