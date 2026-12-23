@@ -9,6 +9,7 @@ import { Grid } from '../core/spatial.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
 import { highwayLanes, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
+import { createParked } from '../traffic/parked.js';
 import { buildCar } from './cars/body.js';
 import { CARS, PAINTS } from './cars/specs.js';
 
@@ -49,13 +50,13 @@ export default {
   order: 60,
   async init(ctx) {
     const { segments } = await ctx.load('roads');
-    const { points } = await ctx.load('furniture');
+    const [{ points }, { landuse }] = await Promise.all([ctx.load('furniture'), ctx.load('landuse')]);
     const random = rng(1404);
     // Built in slices of a few ms per frame once the game runs, so traffic doesn't delay loading.
     let net = null;
     const building = buildNetwork(segments, points);
     const fleet = createFleet(ctx);
-    let details = fleet.details();
+    let details = fleet.details(), parking = null;
     const vehicles = [];
     let time = 0, lampTime = 0, frame = 0;
 
@@ -677,6 +678,15 @@ export default {
       }
       vehicles.length = kept;
       fleet.draw(vehicles);
+      // The car parks last: trees, lamps and other things have found their places by then.
+      if (!parking && !details && ctx.stats.streetProps && ctx.trees) {
+        parking = createParked(ctx, segments, landuse, (type) => fleet.models.get(type), (rnd) => {
+          let type = pickType(rnd);
+          if (type.name === 'van' && rnd() < 0.6) type = TYPES[0]; // most of them are out working by day
+          return { type, paint: new ctx.THREE.Color(pickPaint(type, rnd)) };
+        });
+      }
+      if (parking?.step(performance.now() + BUILD_BUDGET_MS / 2)) parking.draw();
       ctx.stats.vehicles = kept;
     });
   },
@@ -1286,7 +1296,7 @@ export function vehicleShader(material, night, glass) {
         ${define}
         attribute float part;
         attribute vec3 hub;
-        attribute vec4 motion; // brake lights 0..1, wheel angle, indicator -1/0/1, steering angle
+        attribute vec4 motion; // brake lights 0..1 (-1: parked, all lamps off), wheel angle, indicator -1/0/1, steering angle
         attribute float looks; // random number per vehicle: who drives it
         varying float vGloss;
         varying vec3 vLamp;
@@ -1313,8 +1323,8 @@ export function vehicleShader(material, night, glass) {
           : metal ? vec3(0.42, 0.6, 0.0) : vec3(0.8, 0.0, 0.0);` : ''}
         vLamp = vec3(0.0); // light given off, on top of what the sun and sky do
         if (P != P_PAINTED) vColor.rgb = color.rgb;
-        if (P == P_HEADLIGHT) vLamp = vec3(1.0, 0.95, 0.85) * (0.12 + 1.6 * uNight);
-        if (P == P_BRAKE_LIGHT) { vLamp = vec3(0.9, 0.03, 0.02) * (0.35 * uNight + (0.45 + 0.6 * uNight) * motion.x); vColor.rgb *= 0.6 + 1.8 * motion.x; }
+        if (P == P_HEADLIGHT) vLamp = vec3(1.0, 0.95, 0.85) * (0.12 + 1.6 * uNight) * step(-0.5, motion.x);
+        if (P == P_BRAKE_LIGHT) { float on = max(motion.x, 0.0); vLamp = vec3(0.9, 0.03, 0.02) * (0.35 * uNight * step(-0.5, motion.x) + (0.45 + 0.6 * uNight) * on); vColor.rgb *= 0.6 + 1.8 * on; }
         if (P == P_BLINK_RIGHT || P == P_BLINK_LEFT) {
           bool on = P == P_BLINK_RIGHT ? motion.z > 0.5 : motion.z < -0.5;
           vLamp = vec3(1.0, 0.4, 0.03) * (on ? 0.5 + 0.7 * uNight : 0.0); vColor.rgb *= on ? 2.0 : 0.35;
@@ -1433,6 +1443,7 @@ function createFleet(ctx) {
   return {
     /** Is there a shape for every type? */
     ready: () => models.size === TYPES.length,
+    models,
     /** The detailed models. Made in slices once the game runs; until then the simple ones are used everywhere. */
     * details() {
       for (const type of TYPES) if (type.own) { yield* simple(type); yield; }

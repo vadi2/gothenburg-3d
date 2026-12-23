@@ -61,9 +61,6 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
   churches and public buildings; most roofs here are red tile, black sheet metal or grey.
 - (-1367,1030), (-2968,509): buildings drawn inside each other, 7 places in all (`buildings overlap`).
 
-**T14 (traffic)**
-- (584,-876), (-617,-1786), (2207,2743): large yards and car parks without a single parked car.
-
 **T15 (shops)**
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
