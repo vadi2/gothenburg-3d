@@ -942,9 +942,13 @@ function* publishTables(ctx, shops, atlas) {
   }
   const streets = ctx.streetIndexJob?.result; // there once the furniture stands
   const inTree = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8);
-  for (const s of shops) s.tables = (s.terrace ? [] : tablesOf(s, atlas)).filter(({ u, d, third }) => {
+  for (const s of shops) s.level = (u, d) => ctx.heightAt(s.x + s.nz * u + s.nx * d, s.z - s.nx * u + s.nz * d) - s.y; // the pavement often falls away from the wall
+  for (const s of shops) s.tables = (s.terrace ? [] : tablesOf(s, atlas)).filter((table) => {
+    const { u, d, third } = table, under = [[-0.85, 0], [0.85, 0], [0, -0.3], [0, third ? 0.85 : 0.3]].map(([i, j]) => s.level(u + i, d + j)), low = Math.min(...under), slope = Math.max(...under) - low;
+    if (slope > 0.16) return false; // nobody puts a table there
+    table.y = low + 0.35 * slope;
     const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
-    const t = { x, y: s.y - s.drop / 2, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) };
+    const t = { x, y: s.y + table.y, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) };
     if ([[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
     room?.add(t, parts);
     return items.push(t);
@@ -966,11 +970,10 @@ const shutsOf = (s) => (hoursOf(s.type) > 3 ? 0 : 0.15 + 0.6 * hash01('z' + s.se
 function pavement(t, s, atlas, T, shuts, h) {
   if (s.drop > 0.25) return;
   const hw = s.w / 2, pick = picker(h);
-  const y = -s.drop / 2;
   t.t = -shuts;
   const { tables } = s, seating = tables.length > 0;
   if (s.room > 1.9 && atlas.boards[s.type] && h('p') < 0.55) {
-    const list = atlas.boards[s.type], uv = list[Math.floor(h('pt') * list.length)], u = seating ? -0.1 : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45;
+    const list = atlas.boards[s.type], uv = list[Math.floor(h('pt') * list.length)], u = seating ? -0.1 : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45, y = s.level(u, d);
     // A-board standing square to the wall, facing riders in both directions.
     t.quad([[u + 0.3, y, d + 0.3], [u + 0.3, y, d - 0.3], [u + 0.04, y + 0.95, d - 0.3], [u + 0.04, y + 0.95, d + 0.3]], '#ffffff', uv, 0.3);
     t.quad([[u - 0.3, y, d - 0.3], [u - 0.3, y, d + 0.3], [u - 0.04, y + 0.95, d + 0.3], [u - 0.04, y + 0.95, d - 0.3]], '#ffffff', uv, 0.3);
@@ -980,11 +983,11 @@ function pavement(t, s, atlas, T, shuts, h) {
   if (T.buckets && s.room > 1.2) {
     const from = !s.house ? 0.5 - hw : door < 0 ? hw - 2.2 : -hw + 0.2;
     for (let i = 0; i < 5; i++) {
-      if (clear(from + i * 0.5, 0.15)) bouquet(t, from + i * 0.5, y, 0.45, FLOWERS[(i + s.seed) % FLOWERS.length], s.seed + i);
+      if (clear(from + i * 0.5, 0.15)) bouquet(t, from + i * 0.5, s.level(from + i * 0.5, 0.45), 0.45, FLOWERS[(i + s.seed) % FLOWERS.length], s.seed + i);
     }
   } else if (seating) {
     const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch');
-    for (const { u, d, third } of tables) {
+    for (const { u, y, d, third } of tables) {
       cafeTable(t, u, y, d, wood);
       for (const side of [-1, 1]) cafeChair(t, u + side * CHAIR, y, d, side, seat);
       if (third) cafeChair(t, u, y, d + CHAIR, 1, seat, true);
