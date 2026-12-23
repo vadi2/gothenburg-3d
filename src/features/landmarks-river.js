@@ -36,7 +36,14 @@ export default {
     const group = new THREE.Group();
     group.name = 'landmarks-river';
     const mat = surfaceMaterial(ctx);
-    const ropeMat = new THREE.LineBasicMaterial({ color: '#3a332b' });
+    // Lines are one pixel wide at any distance: far away they fade to the share of the pixel a 5 cm rope would cover.
+    const ropeMat = new THREE.LineBasicMaterial({ color: '#3a332b', transparent: true, depthWrite: false });
+    ropeMat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying float vRope;\nvoid main() {')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvRope = 0.05 * 500.0 * projectionMatrix[1][1] / max(1.0, -mvPosition.z);');
+      shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'varying float vRope;\nvoid main() {')
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= clamp(vRope, 0.12, 1.0);');
+    };
 
     const models = [
       { name: 'Göteborgsoperan', e: -210, n: 385, build: opera },
@@ -79,7 +86,9 @@ export default {
       if (s.ropes.length) {
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(s.ropes, 3));
-        mesh.add(new THREE.LineSegments(g, ropeMat));
+        const lines = new THREE.LineSegments(g, ropeMat);
+        lines.renderOrder = 2; // after the water, which is see-through as well
+        mesh.add(lines);
       }
       ctx.stats.landmarksRiver++;
       ctx.stats.landmarksRiverTriangles += mesh.geometry.attributes.position.count / 3;
@@ -901,8 +910,9 @@ function lowOffice(s, sides, ring, height, { STONE, FRAME, GREY }) {
 function viking(s) {
   const E = -86.5, N = 616, A = 221.9 * Math.PI / 180; // u points to the bow, +v to the quay
   s.at(E, N, A);
-  const HULL = '#f1eee6', DECK = '#9b7a52', SPAR = '#b5925c', NAVY = '#2d3b4a', RAIL = '#7a5434', GREY = '#8a8f92';
-  s.finish([HULL, NAVY, WHITE, GREY], 0.38); s.finish([SPAR, RAIL], 0.45); // paint and varnish
+  // Colours, plating, decks and rig follow a summer photo from the marina. What it hides, such as the after end, is a guess.
+  const HULL = '#eceeec', SEAM = '#c3c7c7', RED = '#964534', PRIMER = '#ad6a5a', DECK = ['#97836b', '#917d65', '#9c8870', '#94826e'], SPAR = '#cfae99', NAVY = '#2d3b4a', RAIL = '#7a5434', GREY = '#8a8f92', IRON = '#23282c';
+  s.finish([HULL, SEAM, RED, PRIMER, NAVY, WHITE, GREY], 0.42); s.finish([SPAR, RAIL], 0.5); // paint and varnish
   const BEAM = 6.95, BOW = 49, STERN = -47.5, QUAY = 12.9;
   // Hull form: t runs from -1 (stern) to 1 (bow), y is height above the water. Fine waterline, fuller deck.
   const sheer = (t) => 5.7 + (t > 0 ? 2.5 : 1.7) * t * t;
@@ -913,20 +923,42 @@ function viking(s) {
     return [u, BEAM * (0.93 + 0.07 * h) * Math.max(0, w) * (y < 0 ? 1 + y * 0.12 : 1)];
   };
   const T = Array.from({ length: 41 }, (_, i) => Math.sin(((i / 20 - 1) * Math.PI) / 2) * 0.6 + (i / 20 - 1) * 0.4);
-  const LEVELS = [() => -2, () => 0.6, () => 2, () => 3.4, (t) => sheer(t) - 1.55, (t) => sheer(t) - 1.2, sheer];
-  const PAINT = ['#7d3932', HULL, HULL, HULL, NAVY, HULL];
+  // Steel plating: every few levels a narrow seam that runs along with the rail.
+  const strake = (f, up = 0) => (t) => 1.25 + (sheer(t) - 1.25) * f + up;
+  const LEVELS = [() => -2, () => 1.25, ...[0.27, 0.5, 0.75].flatMap((f) => [strake(f), strake(f, 0.05)]), sheer];
+  const PAINT = [RED, HULL, SEAM, HULL, SEAM, HULL, SEAM, HULL];
+  // Raised decks above the rail of the well decks: forecastle, middle, poop. [from, to, height]
+  const RAISED = [[20.5, BOW, 1.1], [-23, 5, 1.4], [STERN, -34, 1]];
+  const atU = (u) => u / (u > 0 ? BOW : -STERN);
   for (const d of [-1, 1]) {
     const at = (t, y, out = 0) => { const [u, w] = hull(t, y); return [u, d * (w + out), y]; };
     s.grid(LEVELS.map((f) => T.map((t) => at(t, f(t)))), (r) => PAINT[r], d < 0);
     // Inside of the bulwark and its teak cap rail.
     s.grid([(t) => sheer(t) - 1.05, sheer].map((f) => T.map((t) => at(t, f(t), -0.12))), () => HULL, d > 0);
-    s.grid([-0.25, 0.12].map((o) => T.map((t) => at(t, sheer(t) + 0.03, o))), () => RAIL, d > 0);
+    s.grid([-0.2, 0.08].map((o) => T.map((t) => at(t, sheer(t) + 0.03, o))), () => SEAM, d > 0);
+    for (const [a, b, up] of RAISED) {
+      const n = Math.ceil((b - a) / 2), us = Array.from({ length: n + 1 }, (_, i) => atU(a + ((b - a) * i) / n));
+      const top = (t) => sheer(t) + up;
+      s.grid([sheer, (t) => top(t) - 0.12, top].map((f, k) => us.map((t) => at(t, f(t), k ? 0.02 : 0))), (q) => (q ? SEAM : HULL), d < 0);
+      // Open railing round the raised deck.
+      for (let i = 0; i < n; i++) {
+        const p = (t, h) => at(t, top(t) + h, -0.12);
+        for (const h of [0.35, 0.68, 1.02]) s.beam(p(us[i], h), p(us[i + 1], h), h > 1 ? 0.03 : 0.018, h > 1 ? 0.03 : 0.018, HULL, 3);
+        s.beam(p(us[i], 0), p(us[i], 1.02), 0.028, 0.028, HULL, 3);
+      }
+    }
+    // Patches of primer on the red, where the old paint was scraped off.
+    for (const [u, y, n] of [[20, 0.72, 9], [10.5, 0.6, 5], [-8, 0.75, 6], [-21, 0.55, 5], [-33, 0.7, 3]]) for (let k = 0; k < n; k++) {
+      // Each patch is a handful of overlapping dabs of uneven size.
+      const r = (q) => Math.abs(Math.sin((u + k * 7.3 + q * 3.1) * 12.9898) * 43758.5453) % 1, cu = u + (r(1) - 0.5) * n * 0.42, cy = y + (r(2) - 0.5) * 0.42, w = 0.16 + r(3) * 0.4, h = 0.05 + r(4) * 0.1;
+      s.poly(Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * Math.PI * 2 * -d, z = 0.8 + 0.4 * r(5 + i); return at(atU(cu + Math.cos(a) * w * z), cy + Math.sin(a) * h * z, 0.012 + k * 0.001); }), PRIMER);
+    }
     // Two rows of portholes, following the hull.
-    for (const [y, step, from, to] of [[3.35, 2.6, -34, 33], [1.75, 5.2, -29, 28]]) for (let u = from; u <= to; u += step) {
+    for (const [y, step, from, to] of [[3.75, 2.6, -34, 36], [2.25, 5.2, -29, 28]]) for (let u = from; u <= to; u += step) {
       if (d > 0 && Math.abs(u - 3.2) < 1.4) continue; // the gangway door
       const t = u / (u > 0 ? BOW : -STERN), a = at(t - 0.004, y, 0.03), b = at(t + 0.004, y, 0.03), c = at(t, y + 0.3, 0.03), o = at(t, y, 0.03);
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], lean = (c[1] - o[1]) / 0.3;
-      for (const [r, k, lift] of [[0.36, '#b9b4a8', 0], [0.25, GLASS, 0.03]]) {
+      for (const [r, k, lift] of [[0.22, SEAM, 0], [0.165, GLASS, 0.02]]) {
         const p = Array.from({ length: 8 }, (_, i) => {
           const q = ((i + 0.5) / 8) * Math.PI * 2 * d * -1, cx = Math.cos(q) * r, cy = Math.sin(q) * r;
           return [o[0] + x[0] * cx, o[1] + x[1] * cx + lean * cy + d * lift, y + cy];
@@ -935,13 +967,32 @@ function viking(s) {
       }
     }
   }
-  // Deck, one metre below the rail, with darker plank seams.
-  const deckAt = (u) => sheer(u / (u > 0 ? BOW : -STERN)) - 1;
-  for (let i = 0; i < T.length - 1; i++) {
-    const [a, wa] = hull(T[i], sheer(T[i])), [b, wb] = hull(T[i + 1], sheer(T[i + 1])), ya = sheer(T[i]) - 1, yb = sheer(T[i + 1]) - 1;
-    s.quad([a, -wa, ya], [b, -wb, yb], [b, wb, yb], [a, wa, ya], DECK);
+  // Decks: one metre below the rail in the wells, on top of the plating where the hull is raised.
+  const raised = (u) => RAISED.find(([a, b]) => u >= a && u <= b);
+  const deckAt = (u) => sheer(atU(u)) + (raised(u)?.[2] ?? -1);
+  const deckStrip = (a, b, up) => {
+    const n = Math.ceil((b - a) / 3), row = Array.from({ length: n + 1 }, (_, i) => { const t = atU(a + ((b - a) * i) / n), y = sheer(t), [u, w] = hull(t, y); return [u, w, y + up]; });
+    // Planks from end to end, neighbours a shade apart, cut off at the side of the ship.
+    const L = 0.33, m = Math.ceil(BEAM / L), on = ([u, w, y], v) => [u, Math.max(-w, Math.min(w, v)), y];
+    for (let i = 0; i < n; i++) for (let k = -m; k < m; k++) {
+      const [p, q] = [row[i], row[i + 1]], v = k * L;
+      if (Math.max(p[1], q[1]) > (k < 0 ? -v - L : v)) s.quad(on(p, v), on(q, v), on(q, v + L), on(p, v + L), DECK[((k * k * 7 + k * 3) % 11) % 4]);
+    }
+    return row;
+  };
+  deckStrip(-34, -23, -1); deckStrip(5, 20.5, -1);
+  for (const [a, b, up] of RAISED) {
+    const row = deckStrip(a, b, up);
+    // White bulkheads where the raised deck ends, each with a door, and a railing above.
+    for (const [[u, w, y], open, q] of [[row[0], a > STERN, -1], [row.at(-1), b < BOW, 1]]) if (open) {
+      const low = y - up - 1.05, face = (v0, v1, y0, y1, k, out) => { const c = [[u + q * out, v0, y0], [u + q * out, v1, y0], [u + q * out, v1, y1], [u + q * out, v0, y1]]; s.quad(...(q > 0 ? c : c.reverse()), k); };
+      face(-w, w, low, y, HULL, 0);
+      for (const v of [-3.4, 3.4]) { face(v - 0.45, v + 0.45, low + 0.15, y - 0.2, RAIL, 0.02); face(v - 0.17, v + 0.17, y - 0.85, y - 0.5, GLASS, 0.04); }
+      for (const h of [0.35, 0.68, 1.02]) s.beam([u, -w, y + h], [u, w, y + h], 0.025, 0.025, HULL, 3);
+      for (let v = -w; v <= w; v += w / 3) s.beam([u, v, y], [u, v, y + 1.02], 0.028, 0.028, HULL, 3);
+    }
   }
-  // Raised forecastle and poop decks, deckhouses, hatches.
+  // Deckhouses and hatches.
   const house = (a, b, w, h, roof = GREY) => {
     const y = Math.min(deckAt(a), deckAt(b)) - 0.1, top = Math.max(deckAt(a), deckAt(b)) + h;
     s.box(a, b, -w, w, y, top, HULL);
@@ -952,52 +1003,66 @@ function viking(s) {
     s.windows(p, y, y + 0.35, NAVY, { step: 90, gap: 0, out: 0.03 });
     return top + 0.18;
   };
-  const roofs = [house(-41, -32.5, 3.2, 2.1), house(-25, -14.5, 3.7, 2.4), house(-6.5, 5.5, 3.9, 2.4), house(14, 24, 3.6, 2.4), house(33.5, 39, 2.2, 1.9)];
-  s.railing([[-41, -3.3], [-32.5, -3.3], [-32.5, 3.3], [-41, 3.3]], roofs[0], 0.95, HULL, 1.7);
-  s.railing([[-6.5, -4], [5.5, -4], [5.5, 4], [-6.5, 4]], roofs[2], 0.95, HULL, 2);
+  const roofs = [house(-41, -35.2, 2.6, 1.9), house(-22, -14, 3.4, 2.2), house(-6.5, 3.6, 3.5, 2.2), house(12.3, 19.7, 3.6, 2.4)];
+  s.railing([[-41, -2.7], [-35.2, -2.7], [-35.2, 2.7], [-41, 2.7]], roofs[0], 0.95, HULL, 1.7);
+  s.railing([[-6.5, -3.6], [3.6, -3.6], [3.6, 3.6], [-6.5, 3.6]], roofs[2], 0.95, HULL, 2);
   for (const [a, b] of [[-13.9, -11.4], [6.2, 8.7], [24.9, 27.5]]) {
     s.box(a, b, -1.9, 1.9, deckAt(a) - 0.1, deckAt(a) + 0.75, '#c9c3b4');
     s.box(a + 0.2, b - 0.2, -1.7, 1.7, deckAt(a) + 0.75, deckAt(a) + 0.85, '#6f7a63');
   }
   // Lifeboats in chocks beside the after houses.
-  for (const u of [-19.8, 19]) for (const d of [-1, 1]) {
+  for (const u of [-18, 16]) for (const d of [-1, 1]) {
     const y = roofs[u < 0 ? 1 : 3] + 0.35, B = (x, w, h) => [u + x, d * 2.6 + w, y + h];
     const st = [[-3.4, 0.05, 1.05], [-2.2, 0.75, 0.85], [0, 1, 0.75], [2.2, 0.75, 0.85], [3.4, 0.05, 1.05]];
     for (const q of [-1, 1]) s.grid([st.map(([x]) => B(x * 0.8, 0, 0)), st.map(([x, w, h]) => B(x * 0.95, q * w * 0.8, h * 0.45)), st.map(([x, w, h]) => B(x, q * w, h))], () => WHITE, q < 0);
     for (let i = 0; i < 4; i++) s.quad(B(st[i][0], -st[i][1], st[i][2]), B(st[i + 1][0], -st[i + 1][1], st[i + 1][2]), B(st[i + 1][0], st[i + 1][1], st[i + 1][2]), B(st[i][0], st[i][1], st[i][2]), '#c97a45');
     for (const x of [-2, 2]) s.box(u + x - 0.1, u + x + 0.1, d * 2.6 - 0.6, d * 2.6 + 0.6, y - 0.35, y + 0.15, GREY);
   }
+  // Domed companion hatch and ventilators on the forecastle.
+  s.beam([24, 0, deckAt(24)], [24, 0, deckAt(24) + 1.1], 0.75, 0.75, HULL, 12, true);
+  s.beam([24, 0, deckAt(24) + 1.1], [24, 0, deckAt(24) + 1.55], 0.85, 0.25, '#4f5a52', 12, true);
+  for (const [u, v] of [[34, -1.6], [34, 1.6], [7.2, 3.4], [7.2, -3.4], [-27, 3], [-27, -3]]) {
+    s.beam([u, v, deckAt(u)], [u, v, deckAt(u) + 1.5], 0.2, 0.2, HULL, 8);
+    s.beam([u - 0.1, v, deckAt(u) + 1.45], [u + 0.45, v, deckAt(u) + 1.6], 0.26, 0.38, HULL, 8, true);
+  }
   s.box(-44.4, -43.9, -0.55, 0.55, deckAt(-44), deckAt(-44) + 1.3, RAIL); // wheel box
   // Masts: three square-rigged, the aftmost (jigger) carries fore-and-aft sails.
   const masts = [[29, 60.5], [10, 60], [-10, 59], [-29, 49]];
   masts.forEach(([u, top], i) => {
-    const y0 = deckAt(u), low = top * 0.4, mid = top * 0.7;
-    s.beam([u, 0, y0 - 0.5], [u, 0, low + 2], 0.46, 0.4, SPAR, 10, true);
-    s.beam([u + 0.55, 0, low - 1], [u + 0.55, 0, mid + 1.5], 0.32, 0.24, SPAR, 8, true);
-    s.beam([u + 0.2, 0, mid], [u + 0.2, 0, top], 0.22, 0.09, SPAR, 6, true);
-    s.box(u - 1.2, u + 1.3, -1.7, 1.7, low - 0.15, low + 0.1, HULL);
-    s.box(u - 0.6, u + 0.8, -0.7, 0.7, mid - 0.1, mid + 0.08, HULL);
+    // Steel masts in one piece, tapering; a round top a quarter of the way up and crosstrees above the middle.
+    const y0 = deckAt(u), up = (f) => y0 + (top - y0) * f, low = up(0.262), mid = up(0.571), thick = i < 3 ? 1 : 0.8;
+    const R = (f) => (0.43 - 0.27 * f) * thick;
+    s.beam([u, 0, y0 - 0.5], [u, 0, low], R(0), R(0.26), SPAR, 12);
+    s.beam([u, 0, low], [u, 0, mid], R(0.26), R(0.57), SPAR, 10);
+    s.beam([u, 0, mid], [u, 0, top], R(0.57), R(1), SPAR, 8, true);
+    s.beam([u, 0, low - 0.1], [u, 0, low + 0.04], 1.65, 1.75, SPAR, 14, true);
+    s.beam([u, 0, low + 0.04], [u, 0, low + 0.34], R(0.2) + 0.07, R(0.2) + 0.05, IRON, 10);
+    s.beam([u, 0, mid - 0.3], [u, 0, mid + 0.4], R(0.5) + 0.12, R(0.5) + 0.06, IRON, 8);
+    for (const d of [-1, 1]) s.beam([u, 0, mid], [u - 0.9, d * 2.3, mid + 0.1], 0.09, 0.05, SPAR, 5);
     if (i < 3) {
-      // Course, double topsails, double topgallants, royal.
-      for (const [f, half] of [[0.3, 13.6], [0.42, 12.4], [0.5, 11.8], [0.63, 10], [0.72, 9], [0.86, 7]]) {
-        const y = top * f, x = u + 1.15;
+      // Course, double topsails, double topgallants, royal. No sails are bent on, so the upper yard of each pair rests low.
+      for (const [f, half] of [[0.22, 13.6], [0.373, 12.9], [0.41, 12.3], [0.655, 10], [0.69, 9.3], [0.85, 7]]) {
+        const y = up(f), x = u + R(f) + 0.3, r = 0.13 + half * 0.009;
+        s.beam([u, 0, y], [x, 0, y], 0.16, 0.16, IRON, 5);
         for (const d of [-1, 1]) {
-          s.beam([x, 0, y], [x, d * half, y], 0.26, 0.12, SPAR, 6, true);
-          // Furled sail, thickest at the bunt.
-          s.beam([x, 0, y + 0.36], [x, d * half * 0.88, y + 0.24], 0.32, 0.12, '#e9e2d0', 6, true);
-          s.rope([x, d * half, y], [u + 0.3, 0, Math.min(top, y + top * 0.1)]);
-          s.rope([x - 0.15, d * 0.5, y - 0.75], [x - 0.15, d * half * 0.93, y - 0.75]);
+          s.beam([x, 0, y], [x, d * half * 0.45, y], r, r * 0.95, SPAR, 8);
+          s.beam([x, d * half * 0.45, y], [x, d * half, y], r * 0.95, r * 0.55, SPAR, 8, true);
+          if (f === 0.22 || f === 0.41 || f > 0.68) s.rope([x, d * half, y], [u + 0.3, 0, up(Math.min(0.98, f + 0.13))]);
+          // Foot rope, slack between its stirrups.
+          const foot = Array.from({ length: 7 }, (_, k) => [x - 0.12, d * half * (0.04 + 0.155 * k), y - (k % 6 ? (k % 2 ? 0.95 : 0.72) : 0.1)]);
+          for (let k = 0; k < 6; k++) s.rope(foot[k], foot[k + 1]);
+          // Brace, aft to the next mast.
+          if (f !== 0.41) { const [n, h] = masts[i + 1]; s.rope([x, d * half * 0.97, y], [n + 0.4, d * 0.2, Math.min(h * 0.93, Math.max(low - 2, y - 5))]); }
         }
       }
     } else {
-      s.beam([u - 0.6, 0, 11.2], [u - 16, 0, 12.6], 0.27, 0.17, SPAR, 6, true);
-      s.beam([u - 0.6, 0, 27], [u - 11, 0, 34], 0.2, 0.12, SPAR, 6, true);
-      s.beam([u - 1.2, 0, 11.8], [u - 14.5, 0, 13], 0.36, 0.2, '#e9e2d0', 6, true);
+      s.beam([u - 0.3, 0, 11.2], [u - 16, 0, 12.6], 0.27, 0.17, SPAR, 6, true);
+      s.beam([u - 0.2, 0, 27], [u - 11, 0, 34], 0.2, 0.12, SPAR, 6, true);
       s.rope([u - 11, 0, 34], [u, 0, top * 0.9]); s.rope([u - 11, 0, 34], [u - 16, 0, 12.6]); s.rope([u - 16, 0, 12.6], [u, 0, top * 0.85]);
     }
     // Shrouds with ratlines up to the lower top, then topmast shrouds and backstays.
     for (const d of [-1, 1]) {
-      const foot = (k) => [u - k * 1.1, d * (hull((u - k * 1.1) / BOW, 5.7)[1] - 0.05), deckAt(u) + 0.9], head = [u, d * 0.35, low];
+      const foot = (k) => [u - k * 1.1, d * (hull(atU(u - k * 1.1), 5.7)[1] - 0.05), sheer(atU(u)) + Math.max(0, raised(u - k * 1.1)?.[2] ?? 0)], head = [u, d * 0.35, low];
       for (let k = 0; k < 5; k++) s.rope(foot(k), head);
       const on = (k, f) => foot(k).map((c, q) => c + (head[q] - c) * f);
       for (let f = 0.05; f < 0.93; f += 0.045) s.rope(on(0, f), on(4, f));
@@ -1007,15 +1072,37 @@ function viking(s) {
     const next = masts[i - 1];
     for (const [f, g] of [[0.4, 0.14], [0.7, 0.4], [0.96, 0.7]]) if (next) s.rope([u, 0, top * f], [next[0], 0, next[1] * g]);
   });
+  // Signal flags from the bowsprit over the mast heads to the stern.
+  const line = [[59, 0, 12.6], ...masts.map(([u, top]) => [u, 0, top - 0.4]), [-46.5, 0, 9.5]], FLAGS = ['#c8322c', '#e9b92c', '#2a4f9a', '#ece9e0', '#c8322c', '#23282c', '#ece9e0', '#e9b92c'];
+  let count = 0;
+  for (let i = 0; i < line.length - 1; i++) {
+    const [a, b] = [line[i], line[i + 1]], n = Math.max(6, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 1.5));
+    const p = (f) => [a[0] + (b[0] - a[0]) * f, 0, a[2] + (b[2] - a[2]) * f - 4 * f * (1 - f) * (i && i < 4 ? 3.5 : 2)];
+    for (let k = 0; k < n; k++) {
+      const q = p(k / n), e = p((k + 1) / n), m = p((k + 0.62) / n), sway = 0.12 + 0.3 * ((k * 0.37) % 1), drop = 0.75; s.rope(q, e);
+      if (k % 9 === 8) continue;
+      // Hangs from the line and swings out a little; one quad for each side.
+      const c = [q, m, [m[0] - 0.15, sway, m[2] - drop], [q[0] - 0.15, sway * 0.8, q[2] - drop]], colour = FLAGS[(count++ * 5) % 8];
+      s.quad(...c, colour); s.quad(...c.map(([x, y, z]) => [x, y + 0.01, z]).reverse(), colour);
+    }
+  }
   // Bowsprit, headstays, dolphin striker.
-  s.beam([44, 0, 7.6], [60, 0, 12.6], 0.42, 0.16, SPAR, 8, true);
+  s.beam([44, 0, 8.3], [60, 0, 12.6], 0.42, 0.18, SPAR, 10, true);
   for (const [f, u] of [[0.4, 48], [0.55, 52], [0.7, 56], [0.96, 59.8]]) s.rope([29, 0, 60.5 * f], [u, 0, 7.6 + (u - 44) * 0.3125]);
-  s.rope([59.8, 0, 12.5], [52, 0, 7.4]); s.rope([52, 0, 7.4], [47, 0, 4]); s.beam([52, 0, 10.1], [52, 0, 7.4], 0.08, 0.05, SPAR, 4);
-  // Anchors in their hawse pipes.
+  s.rope([59.8, 0, 12.5], [52, 0, 7.4]); s.rope([52, 0, 7.4], [46.2, 0, 4]); s.beam([52, 0, 10.1], [52, 0, 7.4], 0.08, 0.05, SPAR, 4);
+  // Anchors hung at the forecastle rail, stock upright, their chains slack to the hawse pipes.
   for (const d of [-1, 1]) {
-    const [, w] = hull(0.86, 4.6), v = d * (w + 0.12);
-    s.beam([42.3, v, 4.9], [42.1, v, 3.3], 0.1, 0.1, '#23282c', 5);
-    s.beam([41.2, v, 3.7], [42.1, v, 3.2], 0.12, 0.14, '#23282c', 5); s.beam([43, v, 3.7], [42.1, v, 3.2], 0.12, 0.14, '#23282c', 5);
+    const side = (u, y, out) => { const [x, w] = hull(atU(u), y); return [x, d * (w + out), y]; }, y = sheer(atU(33)) + 0.6;
+    const p = side(33, y, 0.35), hawse = side(43, 5.4, 0.05);
+    s.beam([p[0], p[1], y + 1.5], [p[0] - 0.15, p[1], y - 1.5], 0.06, 0.1, IRON, 6, true);
+    s.beam([p[0] - 0.55, p[1], y - 1.05], [p[0] - 0.12, p[1], y - 1.5], 0.05, 0.09, IRON, 5, true); s.beam([p[0] + 0.3, p[1], y - 1.05], [p[0] - 0.12, p[1], y - 1.5], 0.05, 0.09, IRON, 5, true);
+    s.beam([p[0], p[1] - d * 0.35, y + 0.15], [p[0], p[1], y + 0.1], 0.16, 0.16, IRON, 6, true);
+    let last = [p[0], p[1], y - 0.1];
+    for (let k = 1; k <= 8; k++) {
+      const f = k / 8, u = 33 + 10 * f, z = y - 0.1 + (hawse[2] - y + 0.1) * f - 1.1 * 4 * f * (1 - f), q = side(u, z, 0.12);
+      s.beam(last, q, 0.045, 0.045, IRON, 4); last = q;
+    }
+    s.poly(Array.from({ length: 8 }, (_, k) => { const a = (k / 8) * Math.PI * 2 * -d; return side(43 + Math.cos(a) * 0.24, 5.4 + Math.sin(a) * 0.24, 0.04); }), IRON);
   }
   // Swedish flag at the stern (0.1 m thick so it reads from both sides).
   s.beam([-46.4, 0, 7], [-49, 0, 13], 0.09, 0.06, WHITE, 5);
@@ -1026,7 +1113,8 @@ function viking(s) {
   for (const [u, to] of [[-43, -34], [-38, -44], [40, 26], [34, 21], [-14, -22], [14, 8]]) {
     s.beam([to, QUAY + 0.8, -0.3], [to, QUAY + 0.8, 0.55], 0.2, 0.2, '#23282c', 8, true);
     s.beam([to, QUAY + 0.8, 0.5], [to, QUAY + 0.8, 0.68], 0.3, 0.27, '#23282c', 8, true);
-    const a = [u, hull(u / (u > 0 ? BOW : -STERN), 5)[1], deckAt(u) + 0.3], b = [to, QUAY + 0.8, 0.45];
+    const hole = sheer(atU(u)) - 0.3, a = [u, hull(atU(u), hole)[1] + 0.02, hole], b = [to, QUAY + 0.8, 0.45];
+    s.poly(Array.from({ length: 8 }, (_, k) => { const q = (k / 8) * Math.PI * 2, [x, w] = hull(atU(u + Math.cos(q) * 0.24), hole + Math.sin(q) * 0.15); return [x, w + 0.02, hole + Math.sin(q) * 0.15]; }).reverse(), IRON);
     let prev = a;
     for (let i = 1; i <= 8; i++) { const f = i / 8, q = a.map((c, k) => c + (b[k] - c) * f); q[2] -= 1.1 * 4 * f * (1 - f) * (1 - f / 2); s.rope(prev, q); prev = q; }
   }
