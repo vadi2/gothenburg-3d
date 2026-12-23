@@ -6,6 +6,7 @@ import { distSqToSegment } from '../core/geo.js';
 import { dockRows } from './posts.js';
 
 const GAP = 0.1; // m of air between two things
+export const MAST = [[0, 0, 0, 0, 0.2]]; // footprint of a tram mast
 
 /** The bars of a thing on the map: [ax, az, bx, bz, r]. */
 export function barsOf(it, parts) {
@@ -25,12 +26,14 @@ export function between(a, b) {
 export function elbowRoom(ctx) {
   const grid = new Grid(6);
   const room = {
+    count: 0, // of the bars so far
     add(it, parts) {
-      for (const b of barsOf(it, parts)) grid.insert(b, Math.min(b[0], b[2]) - b[4], Math.min(b[1], b[3]) - b[4], Math.max(b[0], b[2]) + b[4], Math.max(b[1], b[3]) + b[4]);
+      for (const b of barsOf(it, parts)) b.push(room.count++), grid.insert(b, Math.min(b[0], b[2]) - b[4], Math.min(b[1], b[3]) - b[4], Math.max(b[0], b[2]) + b[4], Math.max(b[1], b[3]) + b[4]);
     },
-    fits: (it, parts) => barsOf(it, parts).every((b) => {
+    /** Does it stand free? Of the first `among` bars only, for those who don't wait until everything is in. */
+    fits: (it, parts, among = Infinity) => barsOf(it, parts).every((b) => {
       const x = (b[0] + b[2]) / 2, z = (b[1] + b[3]) / 2, r = Math.hypot(b[2] - b[0], b[3] - b[1]) / 2 + b[4] + GAP;
-      return grid.near(x, z, r).every((o) => between(b, o) > GAP);
+      return grid.near(x, z, r).every((o) => o[5] >= among || between(b, o) > GAP);
     }),
     /**
      * Moves a thing sideways, along the kerb or path it faces, until it stands free; `open(x, z)` says where it may go.

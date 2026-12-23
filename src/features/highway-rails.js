@@ -3,6 +3,7 @@
 // don't delay `ready`. Solid for the bike through ctx.posts. Railings of decks belong to bridges.js; only the barrier
 // between the two halves of a viaduct is made here.
 import { hash01 } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
 import { isHighway } from '../core/road-width.js';
 import { streetIndex, along, MAJOR, RAIL, M_ALL } from './street-index.js';
 
@@ -29,7 +30,9 @@ export default {
     ctx.onUpdate(() => {
       if (done) return;
       try {
-        done = ctx.spare(() => work.next().done);
+        let step;
+        ctx.spare(() => { step = work.next(); return step.done || step.value; }, 2); // true: it waits for others
+        done = step?.done ?? false;
       } catch (err) {
         console.error('[feature highway-rails]', err);
         done = true; // the roads work without rails
@@ -48,6 +51,10 @@ function* build(ctx, segments) {
   }
   for (const run of betweenDecks(ctx)) runs.push(run);
   yield;
+  // Lamps and sign gantries come first: the rail goes round them.
+  const { furniture, highwaySigns } = ctx;
+  while ((furniture && !furniture.lamps) || (highwaySigns && !highwaySigns.poles)) yield true;
+  yield* makeWay(runs, [furniture?.lamps, highwaySigns?.poles]);
   yield* draw(ctx, runs);
 }
 
@@ -83,7 +90,7 @@ function plan(ctx, streets, line, side) {
       if (run && run.both !== need.both) end(true);
       if (!run) { run = []; run.both = need.both; run.joined = [before === 'deck', false]; }
       before = null;
-      run.push({ x, z, y: ground(x, z), nx: -at.nx, nz: -at.nz });
+      run.push({ x, z, y: ground(x, z), nx: -at.nx, nz: -at.nz, room: need.room, front: 0, back: 0 });
     }
     from -= p.len;
   }
@@ -93,7 +100,7 @@ function plan(ctx, streets, line, side) {
 
 /** Is there a reason for a rail here? Then how far from the middle of the road, and whether it serves both directions. */
 function wanted(ctx, streets, p, { x, z, nx, nz }, ground, side) {
-  const own = { off: p.hw + OUT, both: false };
+  const own = { off: p.hw + OUT, both: false, room: OUT - 0.3 };
   if (side < 0 && p.lanes) {
     for (let g = 0.5; g <= MEDIAN; g += 1) {
       const qx = x + nx * (p.hw + g), qz = z + nz * (p.hw + g);
@@ -103,7 +110,7 @@ function wanted(ctx, streets, p, { x, z, nx, nz }, ground, side) {
         if (d > o.hw + 0.5) continue;
         const width = Math.hypot(o.ax + o.ux * t - x, o.az + o.uz * t - z) - p.hw - o.hw;
         if (width > NARROW) return own;
-        return p.id < o.id && width > 0.6 ? { off: p.hw + width / 2, both: true } : null; // the other carriageway makes it
+        return p.id < o.id && width > 0.6 ? { off: p.hw + width / 2, both: true, room: width / 2 - 0.3 } : null; // the other carriageway makes it
       }
     }
   }
@@ -164,6 +171,33 @@ function betweenDecks(ctx) {
   return runs;
 }
 
+/**
+ * Where a lamp or a gantry stands in the line of a rail: a rail for one direction passes in front of it, the two beams of a
+ * rail for both directions pass on either side. Sets how far out they go at the posts before and after, `front` and `back`,
+ * as far as there is room beside the asphalt.
+ */
+function* makeWay(runs, lists) {
+  const things = new Grid(10);
+  let n = 0;
+  for (const { items, parts } of lists.filter(Boolean)) {
+    const r = (typeof parts === 'function' ? parts() : parts)[0][4];
+    for (const { x, z } of items) { things.insert({ x, z, r }, x, z, x, z); if (++n % 2000 === 0) yield; }
+  }
+  const POST = 0.07, FACE = 0.14; // m from the line to the back of a post and to the front of a beam, with a little air
+  for (const run of runs) for (let i = 0; i + 1 < run.length && !run.deck; i++) {
+    if (++n % 500 === 0) yield;
+    const a = run[i], b = run[i + 1], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
+    const turn = -dz * a.nx + dx * a.nz > 0 ? 1 : -1, nx = (-dz / l) * turn, nz = (dx / l) * turn; // towards the road
+    for (const o of things.near((a.x + b.x) / 2, (a.z + b.z) / 2, l / 2 + 1)) {
+      const t = ((o.x - a.x) * dx + (o.z - a.z) * dz) / l, e = (o.x - a.x) * nx + (o.z - a.z) * nz;
+      if (t < -o.r || t > l + o.r || e - o.r > FACE || e + o.r < (run.both ? -FACE : -POST)) continue; // clear of it as it is
+      const front = Math.max(0, e + o.r + POST), back = run.both ? Math.max(0, o.r + POST - e) : 0;
+      if (Math.max(front, back) > Math.min(a.room, b.room)) continue;
+      for (const p of [a, b]) { p.front = Math.max(p.front, front); p.back = Math.max(p.back, back); }
+    }
+  }
+}
+
 function* draw(ctx, runs) {
   const { THREE } = ctx, fine = ctx.quality === 'cinematic';
   const steel = (name, color) => Object.assign(fine
@@ -182,12 +216,19 @@ function* draw(ctx, runs) {
     const low = (i) => (!run.joined[0] && i === 0) || (!run.joined[1] && i === run.length - 1) ? 0.72 : 0;
     for (let i = 0; i < run.length; i++) {
       const a = run[i], b = run[i + 1];
-      if (!low(i)) pole(tile(a.x, a.z).posts, a);
+      if (!low(i)) { // where the beams part, each has posts of its own
+        pole(tile(a.x, a.z).posts, a, a.front ?? 0);
+        if (a.front + a.back > 0.1 && run.both) pole(tile(a.x, a.z).posts, a, -a.back);
+      }
       if (!b) break;
       const { beams } = tile(a.x, a.z), len = Math.hypot(b.x - a.x, b.z - a.z);
       ribbon(beams, a, b, low(i), low(i + 1), 1);
       if (run.both) ribbon(beams, a, b, low(i), low(i + 1), -1);
-      (run.deck ? above : solid).push({ x: a.x, z: a.z, y: a.y, bx: b.x - a.x, bz: b.z - a.z });
+      const parted = run.both && Math.max(a.front + a.back, b.front + b.back) > 0.1;
+      for (const s of parted ? [1, -1] : [1]) {
+        const [oa, ob] = [a, b].map((p) => (s > 0 ? p.front : -p.back) || 0), x = a.x + a.nx * oa, z = a.z + a.nz * oa;
+        (run.deck ? above : solid).push({ x, z, y: a.y, bx: b.x + b.nx * ob - x, bz: b.z + b.nz * ob - z });
+      }
       metres += len;
     }
     if (++n % 8 === 0) yield;
@@ -224,7 +265,7 @@ function ribbon({ pos, nor, col, index }, a, b, lowA, lowB, s) {
   for (let k = 0; k < BEAM.length - 1; k++) { // every fold has its own shade, so that the groove shows
     const v = pos.length / 3, [o0, y0] = BEAM[k], [o1, y1] = BEAM[k + 1], l = Math.hypot(o1 - o0, y1 - y0), side = ((y1 - y0) / l) * s, up = -(o1 - o0) / l;
     for (const [p, low] of [[a, lowA], [b, lowB]]) for (const j of [k, k + 1]) {
-      const out = s * (0.06 + BEAM[j][0]), c = 255 * plate * DIRT[j];
+      const out = s * (((s > 0 ? p.front : p.back) || 0) + 0.06 + BEAM[j][0]), c = 255 * plate * DIRT[j];
       pos.push(p.x + p.nx * out, p.y + BEAM[j][1] - low, p.z + p.nz * out);
       nor.push(p.nx * side, up, p.nz * side);
       col.push(c, c, c * 0.985);
@@ -233,9 +274,9 @@ function ribbon({ pos, nor, col, index }, a, b, lowA, lowB, s) {
   }
 }
 
-/** A post: a box without top or bottom. */
-function pole({ pos, nor, col, index }, { x, y, z, nx, nz }) {
-  const w = 0.05;
+/** A post, `off` metres from the line of the rail towards the road: a box without top or bottom. */
+function pole({ pos, nor, col, index }, { x: px, y, z: pz, nx, nz }, off) {
+  const w = 0.05, x = px + nx * off, z = pz + nz * off;
   for (const [ux, uz] of [[nx, nz], [-nz, nx], [-nx, -nz], [nz, -nx]]) {
     const v = pos.length / 3, tx = -uz, tz = ux;
     for (const [s, h] of [[1, -0.2], [-1, -0.2], [-1, 0.72], [1, 0.72]]) { pos.push(x + (ux + tx * s) * w, y + h, z + (uz + tz * s) * w); nor.push(ux, 0, uz); const c = h > 0 ? 235 : 120; col.push(c, c * 0.97, c * 0.92); }
