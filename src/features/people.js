@@ -12,6 +12,7 @@
 import { createFloor } from './people-floor.js';
 import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
 import { createTableware } from './people/tableware.js';
+import { createPrams, choosePram, POSE_PUSH } from './people/pram.js';
 import { clearLens } from '../core/lens-fade.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
@@ -42,6 +43,7 @@ const POSE_NONE = 0, POSE_PHONE = 1, POSE_TALK = 2, POSE_KNEES = 3, POSE_LOUNGE 
 const PARKS = new Set(['park', 'garden', 'village_green']);
 const LAWN = 0.9;                    // groups sitting on the grass per 40 m cell of park, at noon
 const RUGS = ['#6b2f2c', '#2c3a52', '#3c4f3a', '#7a6a4c', '#4c4a4e'];
+const PRAMS = 0.05, PRAM_PLACES = [[-811, 920, 240, 0.15], [-235, 450, 240, 0.13]]; // share of the walking groups with a pram; more in Haga and around Magasinsgatan
 const CLEAR = 3.7;                   // m in front of the camera that stay free of people (the rider is at 4.9)
 const SPORTY = ['#9c4c3b', '#a87551', '#557891', '#5b7a68', '#2b2e33', '#d6d4ce', '#874c63'];
 
@@ -115,7 +117,7 @@ export default {
           const m = (n >> 1) * 2, mx = n === 2 ? (xz[0] + xz[2]) / 2 : xz[m], mz = n === 2 ? (xz[1] + xz[3]) / 2 : xz[m + 1];
           const d = density(mx, mz) * mult;
           const e = { kind: 'path', xz, cum, len: cum[n - 1], w: d, pop: d * cum[n - 1], hw, y: s.br ? 0.35 : 0.1,
-            cross: s.sc === 'crosswalk', a: nodeAt(vkey(p, from)), b: nodeAt(vkey(p, i)), open: null };
+            cross: s.sc === 'crosswalk', steps: s.c === 'steps', a: nodeAt(vkey(p, from)), b: nodeAt(vkey(p, i)), open: null };
           e.a.push(e); e.b.push(e);
           const c = cellAt(mx, mz);
           c.items.push(e); c.pop += e.pop;
@@ -333,8 +335,17 @@ export default {
       scanned = s; ctx.scene.add(s.feet);
       for (const g of groups) embody(g);
     });
+    /** Some of those who walk push a pram. Not a matter of rand(), whose order decides where everybody is. */
+    function maybePram(g) {
+      const [p] = g.members, x = g.e ? g.e.xz[0] : g.x, z = g.e ? g.e.xz[1] : g.z;
+      if ((g.mode !== 'path' && g.mode !== 'roam') || g.run || g.e?.steps || p.child) return;
+      if ((p.seed * 41.7) % 1 > (PRAM_PLACES.find(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r)?.[3] ?? PRAMS)) return;
+      p.pram = choosePram(p); p.pose = POSE_PUSH; p.flags &= ~(F_TOTE | F_UMBRELLA);
+      g.pram = p; g.speed = Math.min(g.speed, 1.3); g.room = g.members.length < 2 ? 0.7 : 0.85;
+    }
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
+      maybePram(g);
       groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, hold: 9, over: 0, passing: 0, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
       if (scanned) embody(groups[groups.length - 1]);
@@ -502,7 +513,7 @@ export default {
       const e = g.e, node = g.dir > 0 ? e.b : e.a;
       let sum = 0, choice = null;
       for (const o of node) {
-        if (o === e || !isOpen(o)) continue;
+        if (o === e || !isOpen(o) || (g.pram && o.steps)) continue;
         sum += o.w;
         if (rand() * sum < o.w) choice = o;
       }
@@ -782,19 +793,19 @@ export default {
       return c;
     }
     // Made once the index is done, so neither geometry nor shaders add to the loading time.
-    let close, near, far, crowds, tableware, warm = false;
+    let close, near, far, crowds, tableware, prams, warm = false;
     function createCrowds() {
       close = crowd(2, 'people-close');
       near = crowd(1, 'people-near');
       far = crowd(0, 'people-far');
       crowds = [close, near, far];
-      tableware = createTableware(ctx);
+      tableware = createTableware(ctx); prams = createPrams(ctx, uniforms.uNight);
       // Compile in the background, then show: no hitch when the first person appears.
       const show = () => { warm = true; };
       const probe = new THREE.Group();
-      probe.add(...crowds.map((c) => c.mesh), tableware.mesh);
-      ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(...crowds.map((c) => c.mesh), tableware.mesh));
-      for (const c of crowds) ctx.prepare(c.mesh); // their shadows
+      probe.add(...crowds.map((c) => c.mesh), tableware.mesh, prams.mesh);
+      ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(...crowds.map((c) => c.mesh), tableware.mesh, prams.mesh));
+      for (const m of [...crowds.map((c) => c.mesh), prams.mesh]) ctx.prepare(m); // their shadows
     }
 
     function draw(c, g, p, x, y, z, h, phase, amp, pose) {
@@ -879,7 +890,7 @@ export default {
       floor.update(cp.x, cp.z);
       if (frame % 6 === 0) keepApart();
       close.n = near.n = far.n = 0;
-      tableware.begin();
+      tableware.begin(); prams.begin();
       scanned?.begin(dt);
       let out = 0;
       const ride = ctx.mode === 'ride';
@@ -924,9 +935,10 @@ export default {
             p.lift += (p.step - p.lift) * Math.min(1, dt * 12); // up and down the kerb
           }
           if (g.table && Math.hypot(x - cp.x, z - cp.z) > 3.2) tableware.add(g, p, x, z, d); // goes with its owner, whom lens-fade.js hides from there on
+          if (p.pram) prams.add(g, p, x, ground + (p.lift ?? g.y), z, g.h + p.yaw, d, dt, (px, pz) => { const y = c === far && !feet ? gy : ctx.heightAt(px, pz, gy); return y + (feet ? floor.above(px, pz, y) : g.y); });
           if (p.scan && d < scanReach && scanned.draw(g, p, x, ground + (p.lift ?? g.y), z, g.h + p.yaw, d)) continue;
           draw(c, g, p, x, ground + (p.lift ?? g.y), z, g.h + p.yaw, g.phase / p.size + p.seed, g.run ? Math.max(0, g.v / 2.1) : Math.min(1, g.v / 1.2),
-            p.pose > POSE_TALK ? p.pose + 0.99 * g.up : p.pose || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
+            p.pose >= POSE_KNEES ? p.pose + 0.99 * g.up : (p.pram ? POSE_PUSH + p.pram.hands / 4 : p.pose) || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
         }
       }
       for (const c of crowds) {
@@ -935,7 +947,7 @@ export default {
           a.clearUpdateRanges(); a.addUpdateRange(0, c.n * size); a.needsUpdate = c.n > 0;
         }
       }
-      tableware.end();
+      tableware.end(); prams.end();
       ctx.stats.people = out;
       ctx.stats.peopleScanned = scanned?.end() ?? 0;
       ctx.stats.peopleDrawn = close.n + near.n + far.n + ctx.stats.peopleScanned; // rugs included
