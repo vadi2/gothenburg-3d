@@ -11,7 +11,8 @@ import { placeGardens } from './gardens.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
 const HOMES = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
-const OTHERS = [[-500, 1400, 1000, 2700], [-4000, 2700, -1200, 4200]]; // Chalmers and Guldheden, Högsbo: laid out elsewhere. [x0, z0, x1, z1]
+const SQUARES = [[235, 2550, 350, 2670], [355, 1925, 450, 2000]]; // Doktor Fries torg and the entrance of Chalmers: paving and shops. [x0, z0, x1, z1]
+const OTHERS = [[-500, 1400, 1000, 2700], [-4000, 2700, -1200, 4200]]; // Chalmers and Guldheden, Högsbo: no villa plots. [x0, z0, x1, z1]
 const FROM_WALL = 1;      // m from the wall to the middle of a row
 const DOOR = 2;           // m to each side of an entrance that stay free
 const ROOM = 0.9;         // m from the middle of a row to a path, a lamp, a trunk
@@ -52,6 +53,7 @@ export function* placeRows(ctx) {
   const post = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0.01) || ctx.postAt?.(x, z, r, -1, -0.01);
   /** Lawn or garden, away from everything that is walked, ridden or stood on. room: m from the edge of a path. */
   const free = (x, z, room = ROOM, byWall = 0, stone = false) => {
+    if (SQUARES.some(([a, c, b, d]) => x > a && x < b && z > c && z < d)) return false;
     if (ctx.blockedAt(x, z) || !(stone || onGreen(x, z) || terrain.pavedAt(x, z) < 0.45) || terrain.rockAt?.(x, z) || terrain.woodAt?.(x, z) > 0.4) return false;
     const road = ctx.nearestRoad(x, z, 3 + room), big = ctx.nearestRoad(x, z, 18, wide);
     if (road && road.dist < (road.seg.width || 2) / 2 + room - 0.05) return false;
@@ -96,7 +98,7 @@ export function* placeRows(ctx) {
     if (!(++n % 400)) yield;
     if (b.open || b.mh || !(b.look || HOMES.has(b.c))) continue;
     const x0 = b.r[0][0] / 10, z0 = -b.r[0][1] / 10, far = Math.hypot(x0, z0);
-    if (far < TOWN || others(x0, z0)) continue;
+    if (far < TOWN) continue;
     const ring = orient(b.r[0], true), area = signedArea(ring), style = classify(b, b.h / 10, area, far);
     if (area < 120 || (style !== LAMELLA && style !== MODERN)) continue;
     const box = [Infinity, Infinity, -Infinity, -Infinity], house = { box, ring };
