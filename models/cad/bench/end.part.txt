@@ -1,0 +1,44 @@
+partdown 2
+part "Cast end" {
+  material "Cast iron" (density: 0.0072 g/mm3)
+  color "#5a5c60"
+  made by cast then coat
+  use boards = part("boards.part")
+  param rib_t: length = 24 in 16..40 "Height of the rib under the boards"
+  param rib_w: length = 42 in 30..60 "Width of the rib"
+  param arm_t: length = 12 in 8..20 "Thickness of the arm rest"
+  let d = boards.board_t / 2 + rib_t / 2 - 1
+  // The same line as in boards.part, moved to the underside.
+  let head = formula(s, is: min(max((s - boards.seat) / boards.bend, 0), 1) * (boards.lean + boards.dip) - boards.dip)
+  let under_y = formula(s, is: boards.y0 + min(s, boards.seat) * cos(boards.dip) + boards.bend_r * (sin(head(s)) + sin(boards.dip)) + max(s - boards.seat - boards.bend, 0) * cos(boards.lean) + d * sin(head(s)))
+  let under_z = formula(s, is: boards.z0 - min(s, boards.seat) * sin(boards.dip) + boards.bend_r * (cos(boards.dip) - cos(head(s))) + max(s - boards.seat - boards.bend, 0) * sin(boards.lean) - d * cos(head(s)))
+  let a = boards.seat
+  let b = boards.seat + boards.bend
+  let e = 9 * boards.pitch + 22
+  // The rib follows the back of the boards.
+  sketch rib_plan on yz {
+    rib = stroke([under_y(-22), under_z(-22)], line([under_y(a), under_z(a)]), arc([under_y(b), under_z(b)], through: [under_y((a + b) / 2), under_z((a + b) / 2)]), line([under_y(e), under_z(e)]), width: rib_t)
+  }
+  rib = extrude(rib_plan, rib_w, both: true)
+  // Two flat uprights, one behind the other, cast into the ground.
+  sketch leg_plan on yz {
+    front = polygon([[-88, -40], [-34, -40], [-34, 412], [-88, 412]])
+    rear = polygon([[-10, -40], [44, -40], [44, 404], [-10, 404]])
+  }
+  legs = extrude(leg_plan, 30, both: true)
+  soft_legs = fillet(edges(legs, vertical), 6)
+  sketch web_plan on yz { web = rect(150, 60, center: [-22, 372], corner: 10) }
+  web = extrude(web_plan, 14, both: true)
+  // The collar where the leg meets the paving.
+  sketch collar_plan on xy(-10) { collar = rect(62, 172, center: [0, -22], corner: 12) }
+  collar = extrude(collar_plan, 22)
+  // The arm rest: one flat bar, bent, from the front board up and back to the back rest.
+  sketch arm_plan on yz {
+    arm = stroke([-250, 416], line([-258, 520]), arc([-150, 652], radius: 115, way: cw), line([228, 640]), width: arm_t)
+  }
+  arm = extrude(arm_plan, 45, both: true)
+
+  soft_arm = fillet(edges(arm.left + arm.right, arm.sides), 3)
+  soft_rib = fillet(edges(rib.start + rib.end, rib.sides), 5)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

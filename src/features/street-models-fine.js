@@ -1,5 +1,6 @@
 // Street furniture as it looks from a few steps away. street-details.js uses these near the camera and the simple
 // models further off, so both have the same size and place. Fronts face +z, origin on the ground.
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { model, box, cyl } from './street-models.js';
 
 const GALVANISED = '#9aa1a6', GREY = '#5d6368', DARK = '#2b3033', BLACK = '#17191b', PAPER = '#e9e9e2', INK = '#3a3f44';
@@ -224,10 +225,32 @@ export const shelterLight = (T) => {
   sheet([-1.3, 2.373, 0.055], [2.6, 0, 0], [0, 0, 0.09], 1, 1, () => 1); // the tube
   sheet([-1.95, 2.39, -0.8], [3.9, 0, 0], [0, 0, 1.6], 10, 6, (x, y, z) => 0.05 + 0.2 * near(x, z, 0.9) ** 2);
   sheet([0.93, 1.0, -0.625], [0.68, 0, 0], [0, 0.9, 0], 1, 3, (x, y) => 0.1 + 0.07 * (y - 1)); // timetable
-  sheet([-1.7, 0.522, -0.28], [2.4, 0, 0], [0, 0, -0.4], 1, 1, () => 0.05); // bench
+  sheet([-1.7, 0.52, -0.25], [2.28, 0, 0], [0, 0, -0.34], 1, 1, () => 0.05); // bench
   sheet([-3.2, 0.27, 2.1], [6.4, 0, 0], [0, 0, -4.2], 16, 12, (x, y, z) => 0.1 * near(x, z, 2) ** 2); // ground
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(at, 3));
   g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
   return g;
 };
+
+/** Both sides of the poster in the light box at the end of the CAD shelter: a winter night over the archipelago, invented. `out` m in front of the sheet, `glow` times as bright. */
+export const shelterPoster = (T, out = 0, glow = 1) => {
+  const parts = [], W = 1.1, H = 1.7, MID = 1.27;
+  const flat = (geo, z, colour) => { for (const s of [1, -1]) parts.push([geo.clone().translate(0, MID, 0.054 + out + z * 0.0012).rotateY((s * Math.PI) / 2).translate(1.9, 0, 0), colour]); };
+  const block = (w, h, x, y, z, colour) => flat(new T.PlaneGeometry(w, h).translate(x, y, 0), z, colour);
+  const shape = (points, z, colour) => flat(new T.ShapeGeometry(new T.Shape(points.map((p) => new T.Vector2(...p)))), z, colour);
+  block(W, H, 0, 0, 0, '#3f6f96');
+  block(W, 0.36, 0, -0.03, 1, '#6f9bb8'); block(W, 0.16, 0, -0.13, 2, '#b9c7c4');
+  flat(new T.CircleGeometry(0.17, 28).translate(0.2, 0.36, 0), 2, '#f2e7c6');
+  shape([[-W / 2, -0.21], [W / 2, -0.21], [W / 2, 0.03], [0.32, 0.1], [0.08, 0.02], [-0.16, 0.13], [-0.4, 0.05], [-W / 2, 0.1]], 3, '#2c4a5e'); // rocks
+  block(W, 0.3, 0, -0.36, 3, '#35607c'); // water
+  for (const [w, y] of [[0.3, -0.25], [0.22, -0.31], [0.13, -0.37]]) block(w, 0.012, 0.2, y, 4, '#d8cda9'); // the moon in it
+  block(0.2, 0.11, -0.22, -0.13, 4, '#b23c2c'); shape([[-0.35, -0.075], [-0.09, -0.075], [-0.22, 0.015]], 4, '#20262b'); block(0.035, 0.045, -0.25, -0.125, 5, '#ffd98a'); block(0.035, 0.045, -0.18, -0.125, 5, '#ffd98a'); // a boathouse
+  block(W, 0.34, 0, -0.68, 4, '#ece6d6');
+  block(0.72, 0.075, -0.13, -0.6, 5, '#1d3a57'); block(0.5, 0.03, -0.24, -0.69, 5, '#9c3327'); block(0.62, 0.016, -0.18, -0.75, 5, '#6b737a'); block(0.44, 0.016, -0.27, -0.785, 5, '#6b737a');
+  const all = model(T, parts);
+  all.attributes.color.array.forEach((v, k, a) => { a[k] = v * glow; });
+  return all;
+};
+/** What is printed in the CAD shelter: the timetable and the poster. */
+export const shelterPrint = (T) => mergeGeometries([model(T, timetable(T, 0.68, 0.9, 1.27, 1.45, -0.637)), shelterPoster(T)]);

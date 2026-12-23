@@ -1,0 +1,27 @@
+partdown 2
+part "Bolts" {
+  material "304 stainless"
+  color "#9aa1a6"
+  bought
+  use boards = part("boards.part")
+  param head_d: length = 16 in 10..24 "Head"
+  param head_h: length = 3.5 in 2..6 "Height of a head"
+  let head = formula(s, is: min(max((s - boards.seat) / boards.bend, 0), 1) * (boards.lean + boards.dip) - boards.dip)
+  let bolt_y = formula(s, h, is: boards.y0 + min(s, boards.seat) * cos(boards.dip) + boards.bend_r * (sin(head(s)) + sin(boards.dip)) + max(s - boards.seat - boards.bend, 0) * cos(boards.lean) - h * sin(head(s)))
+  let bolt_z = formula(s, h, is: boards.z0 - min(s, boards.seat) * sin(boards.dip) + boards.bend_r * (cos(boards.dip) - cos(head(s))) + max(s - boards.seat - boards.bend, 0) * sin(boards.lean) + h * cos(head(s)))
+  let top = boards.board_t / 2
+  // One coach bolt through the middle of each board.
+  let bolt = formula(i, is: [[0, bolt_y(i * boards.pitch, top - 4), bolt_z(i * boards.pitch, top - 4)], [0, bolt_y(i * boards.pitch, top + head_h), bolt_z(i * boards.pitch, top + head_h)]])
+  bolt_0 = tube(along: bolt(0), d: head_d)
+  bolt_1 = tube(along: bolt(1), d: head_d)
+  bolt_2 = tube(along: bolt(2), d: head_d)
+  bolt_3 = tube(along: bolt(3), d: head_d)
+  bolt_4 = tube(along: bolt(4), d: head_d)
+  bolt_5 = tube(along: bolt(5), d: head_d)
+  bolt_6 = tube(along: bolt(6), d: head_d)
+  bolt_7 = tube(along: bolt(7), d: head_d)
+  bolt_8 = tube(along: bolt(8), d: head_d)
+  bolt_9 = tube(along: bolt(9), d: head_d)
+  domes = fillet(edges(bolt_0.end + bolt_1.end + bolt_2.end + bolt_3.end + bolt_4.end + bolt_5.end + bolt_6.end + bolt_7.end + bolt_8.end + bolt_9.end), 2.5)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

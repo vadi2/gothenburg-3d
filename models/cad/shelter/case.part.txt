@@ -1,0 +1,27 @@
+partdown 2
+part "Poster case" {
+  material "6061-T6"
+  color "#5a6066"
+  made by saw then weld then coat
+  use steel = part("steel.part")
+  param t: length = 130 in 80..200 "Thickness"
+  param w: length = 1260 in 1000..1400 "Width"
+  param low: length = 330 in 100..600 "Lower edge"
+  param high: length = 2210 in 1900..2330 "Upper edge"
+  // A light box between the two posts at the right end, with a window on each side.
+  sketch case_plan on yz(steel.span / 2) { outline = rect(w, high - low, center: [0, (high + low) / 2], corner: 46) }
+  case = extrude(case_plan, t, both: true)
+  sketch window_plan on case.end { window = rect(w - 130, high - low - 150, center: [0, (high + low) / 2], corner: 14) }
+  window = cut(window_plan, depth: 14)
+  sketch window_2_plan on case.start { window_2 = rect(w - 130, high - low - 150, center: [0, (high + low) / 2], corner: 14) }
+  window_2 = cut(window_2_plan, depth: 14)
+  soft = fillet(edges(case.end, case.sides) + edges(case.start, case.sides), 12)
+  // Two feet.
+  sketch foot_plan on xy(-20) { feet = rect(70, 50, center: [steel.span / 2, -480], corner: 8) + rect(70, 50, center: [steel.span / 2, 480], corner: 8) }
+  feet = extrude(foot_plan, low + 40)
+  // The cabinet for the timetable, on the back wall.
+  sketch cabinet_plan on xz(-steel.depth / 2 + 10) { cabinet = rect(780, 1000, center: [1270, 1450], corner: 22) }
+  cabinet = extrude(cabinet_plan, 50)
+  soft_cabinet = fillet(edges(cabinet.end, cabinet.sides), 6)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
