@@ -197,7 +197,9 @@ export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, flo
   drum(t, cx, cy, n, turn, r + 0.22, top - 0.35, r + 0.22, top, top);
   lid(t, cx, cy, n, turn, r + 0.22, top);
   t.setColor(sheet); t.setFac(ROOF_METAL, seed, 0, 0);
-  const c = CAPS[shape], w = r + 0.2; // as wide as the cornice: no gap to look through from below
+  const c = CAPS[shape], w = r + 0.3, start = t.nv;
+  t.setNormal(0, -1, 0); // its underside: the cap is rounder than the cornice and stands out over the flat sides
+  for (let i = 0; i < 16; i++) { const a = turn + ((i - 0.5) * Math.PI) / 8; t.vert(cx + Math.cos(a) * w, top, -cy - Math.sin(a) * w, 0, 0, 0, 0); if (i > 1) t.tri(start, start + i, start + i - 1); }
   for (let i = 0; i + 1 < c.length; i++) drum(t, cx, cy, 16, turn, c[i][0] * w, top + c[i][1] * r, c[i + 1][0] * w, top + c[i + 1][1] * r);
 }
 
