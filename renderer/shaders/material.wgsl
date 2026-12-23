@@ -138,7 +138,9 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
     let e1 = unpack2x16unorm((*a).uv[1]) - unpack2x16unorm((*a).uv[0]); let e2 = unpack2x16unorm((*a).uv[2]) - unpack2x16unorm((*a).uv[0]);
     let dim = vec2f(textureDimensions(signs)); let area = abs(e1.x * e2.y - e1.y * e2.x) * dim.x * dim.y / max(length(cross(v3((*t).e1), v3((*t).e2))), 1e-8);
     s.albedo *= textureSampleLevel(signs, smooth_, vec2f(uv.x, 1.0 - uv.y), max(0.0, 0.5 * log2(max(area * coneWidth * coneWidth, 1e-8)))).rgb;
-    s.emit = s.albedo * m.extra;
+    // The letters shine, the board they stand on is painted wood or sheet: a little duller and dirtier than drawn.
+    let ink = s.albedo; let pale = smoothstep(0.30, 0.65, min(ink.r, min(ink.g, ink.b)));
+    s.albedo = mix(mix(vec3f(luma(ink)), ink, 0.72) * 0.62, ink, pale); s.emit = ink * m.extra * mix(0.05, 1.0, pale);
   }
   let seed = (*inst).seed ^ hash(s.mat);
   // Where the ray comes from decides how much of the texture it covers.
@@ -157,6 +159,10 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
     } else {
       if (!flat_) { T = normalize(cross(up, s.ng)); B = cross(s.ng, T); }
       st = uv * m.scale; metres = 1.0;
+      if ((m.flags & F_TANGENT) != 0u) { // a wrapped model: its texture runs any way, and is measured in repeats
+        let a0 = unpack2x16float((*a).uv[0]); let d1 = unpack2x16float((*a).uv[1]) - a0; let d2 = unpack2x16float((*a).uv[2]) - a0; let q1 = m3 * v3((*t).e1); let q2 = m3 * v3((*t).e2);
+        let det = d1.x * d2.y - d1.y * d2.x; if (abs(det) > 1e-9) { T = normalize((q1 * d2.y - q2 * d1.y) / det); B = -normalize((q2 * d1.x - q1 * d2.x) / det); metres = sqrt(length(cross(q1, q2)) / abs(det)); }
+      }
     }
     var x: Tex;
     if ((m.flags & F_UV) == 0u) { x = sampleLoose(m.layer, st, metres, 0u); } else { x = sampleSet(m.layer, st, metres); }
@@ -184,15 +190,15 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
   // Rain: what faces the sky is dark and smooth, and stands in puddles where the ground is low.
   if (G.wet > 0.0 && (m.flags & F_WET) != 0u && s.ng.y > 0.2) {
     let level = smoothstep(0.2, 0.9, s.ng.y) * G.wet;
-    let big = fbm(s.p.xz * 0.23, 41u) * 0.7 + 0.3 * fbm(s.p.xz * 1.1, 43u);
+    let big = fbm(s.p.xz * 0.27, 41u) * 0.62 + 0.26 * fbm(s.p.xz * 1.1, 43u) + 0.12 * fbm(s.p.xz * 4.3, 47u);
     let low = big + (0.5 - s.open) * 0.10;
-    let pool = select(0.0, smoothstep(0.50, 0.56, low), flat_ && (m.flags & F_GROUND) != 0u) * smoothstep(0.35, 0.8, G.wet);
+    let pool = select(0.0, smoothstep(0.525, 0.595, low), flat_ && (m.flags & F_GROUND) != 0u) * smoothstep(0.35, 0.8, G.wet);
     let damp = level * (0.75 + 0.25 * smoothstep(0.35, 0.6, low));
     s.albedo = mix(s.albedo, pow(s.albedo, vec3f(1.25)) * 0.5, damp);
     s.rough = mix(s.rough, s.rough * 0.5, damp * 0.8);
     s.coat = max(damp * 0.55, pool);
     let ripple = vec3f(noise(s.p.xz * 9.0, 3u) - 0.5, 0.0, noise(s.p.xz * 9.0, 4u) - 0.5) * 0.004;
-    s.coatN = normalize(mix(normalize(mix(s.n, s.ng, 0.55)), s.ng + ripple, pool));
+    s.coatN = normalize(mix(normalize(mix(s.n, s.ng, 0.2)), s.ng + ripple, pool));
     s.rough = max(s.rough, 0.05);
     s.open = pool;
   } else { s.open = 0.0; }

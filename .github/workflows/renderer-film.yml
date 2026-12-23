@@ -1,0 +1,109 @@
+name: Film
+
+# Renders the short film of the C++ renderer (renderer/shots/film). Only when asked: by hand, or by pushing to a branch film/<name>.
+# At most three computers at a time, so that the game's own checks never have to wait for it. The settings are in renderer/shots/film/settings.json.
+on:
+  push:
+    branches: ['film/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: film-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WGPU_VERSION: v29.0.1.1
+  OIDN_VERSION: 2.3.3
+  PLAYWRIGHT_VERSION: '1.63.0'
+
+jobs:
+  scenes:
+    name: Build the scenes
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      settings: ${{ steps.settings.outputs.json }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: settings
+        run: echo "json=$(jq -c . renderer/shots/film/settings.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v5
+        with:
+          path: |
+            renderer/assets/skies
+            renderer/assets/textures
+          key: renderer-assets-film-${{ hashFiles('renderer/tools/fetch-assets.py') }}
+      - uses: actions/cache@v5
+        id: people
+        with:
+          path: renderer/assets/people
+          key: renderer-people-${{ hashFiles('renderer/tools/people.mjs', 'renderer/tools/people-textures.py', 'renderer/tools/fetch-people.sh') }}
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang ninja-build nlohmann-json3-dev libstb-dev zlib1g-dev
+          pip install --quiet pillow numpy
+          npm install -g "playwright@$PLAYWRIGHT_VERSION" && playwright install --only-shell chromium
+          curl -fsSL -o wgpu.zip "https://github.com/gfx-rs/wgpu-native/releases/download/$WGPU_VERSION/wgpu-linux-x86_64-release.zip" && unzip -q wgpu.zip -d wgpu
+          mkdir oidn && curl -fsSL "https://github.com/RenderKit/oidn/releases/download/v$OIDN_VERSION/oidn-$OIDN_VERSION.x86_64.linux.tar.gz" | tar xz --strip-components 1 -C oidn
+      - name: Build
+        run: |
+          cmake -S renderer -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DWGPU_DIR="$PWD/wgpu" -DCMAKE_PREFIX_PATH="$PWD/oidn"
+          ninja -C build gbg-render gbg-compile
+      - name: Fetch materials and skies
+        run: python3 renderer/tools/fetch-assets.py
+      - run: npm ci
+      - name: Fetch people
+        if: steps.people.outputs.cache-hit != 'true'
+        run: bash renderer/tools/fetch-people.sh "$RUNNER_TEMP/rocketbox"
+      - name: Take the city out of the game
+        run: |
+          npm run build
+          node renderer/tools/export.mjs --x -260 --z -330 --out renderer/scenes/harbour
+          node renderer/tools/export.mjs --x 640 --z 950 --radius 800 --out renderer/scenes/avenyn
+      - name: Make the scenes
+        run: sh renderer/tools/film-scenes.sh build
+      - name: Pack
+        run: |
+          mkdir pack && cp -a build/gbg-render wgpu oidn pack/ && mkdir -p pack/renderer/scenes && cp -r renderer/assets pack/renderer/ && rm -rf pack/renderer/assets/people
+          mv renderer/scenes/*.gscn pack/renderer/scenes/ && mv renderer/scenes/film pack/renderer/scenes/
+          tar czf pack.tar.gz pack
+      - uses: actions/upload-artifact@v6
+        with: { name: film-scenes, path: pack.tar.gz, retention-days: 5, compression-level: 0 }
+
+  render:
+    name: ${{ matrix.shot.name }}
+    needs: scenes
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shot: ${{ fromJson(needs.scenes.outputs.settings).shots }}
+    steps:
+      - name: Install a software graphics driver
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers
+      - uses: actions/download-artifact@v6
+        with: { name: film-scenes }
+      - name: Render
+        env:
+          SHOT: ${{ matrix.shot.name }}
+          SCENE: ${{ matrix.shot.scene }}
+          SIZE: ${{ fromJson(needs.scenes.outputs.settings).size }}
+          SPP: ${{ fromJson(needs.scenes.outputs.settings).spp }}
+          PIECE: ${{ matrix.shot.piece }}
+        run: |
+          tar xzf pack.tar.gz && rm pack.tar.gz && mkdir frames && cd pack/renderer
+          export LD_LIBRARY_PATH="$PWD/../oidn/lib:$PWD/../wgpu/lib"
+          ../gbg-render --scene "scenes/$SCENE.gscn" --flight "scenes/film/$SHOT.txt" --size "$SIZE" --spp "$SPP" --out ../../frames $PIECE
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: "frames-${{ matrix.shot.name }}${{ matrix.shot.part }}", path: frames, retention-days: 5, compression-level: 0 }

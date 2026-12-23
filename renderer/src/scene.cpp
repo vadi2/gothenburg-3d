@@ -1,4 +1,5 @@
 #include "scene.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -59,6 +60,8 @@ bool Scene::save(const std::string& path) const {
   for (auto& t : shots) { snprintf(b, sizeof b, "%s %g %g %g %g %g %g %g %g %g %g\n", t.name.c_str(), t.eye[0], t.eye[1], t.eye[2], t.at[0], t.at[1], t.at[2], t.focal, t.focus, t.stop, t.roll); s += b; }
   put(f, 10, s.data(), s.size());
   for (uint32_t k = 0; k < 2; k++) if (!atlas[k].empty()) putv(f, 11 + k, atlas[k]);
+  if (!sparks.empty()) putv(f, 15, sparks);
+  if (!actors.empty()) { putv(f, 13, actors); auto m = planes((const uint8_t*)morph.data(), morph.size() * sizeof(Moment), sizeof(Moment), false); putv(f, 14, m); }
   fclose(f); return true;
 }
 
@@ -79,6 +82,8 @@ bool Scene::parse(const uint8_t* d, size_t size) {
       case 5: raw = planes(raw.data(), raw.size(), sizeof(Instance), true); take(instances); break;
       case 6: take(materials); break; case 7: take(lights); break;
       case 8: materialNames = split(s); break; case 9: layers = split(s); break;
+      case 15: take(sparks); break;
+      case 13: take(actors); break; case 14: raw = planes(raw.data(), raw.size(), sizeof(Moment), true); take(morph); break;
       case 11: take(atlas[0]); break; case 12: take(atlas[1]); break;
       case 10: for (auto& l : split(s)) { Shot t; char nm[64]; if (sscanf(l.c_str(), "%63s %f %f %f %f %f %f %f %f %f %f", nm, t.eye, t.eye + 1, t.eye + 2, t.at, t.at + 1, t.at + 2, &t.focal, &t.focus, &t.stop, &t.roll) >= 7) { t.name = nm; shots.push_back(t); } }
     }
@@ -91,4 +96,25 @@ bool Scene::load(const std::string& path) {
   fseek(f, 0, SEEK_END); std::vector<uint8_t> d(ftell(f)); rewind(f);
   size_t n = fread(d.data(), 1, d.size(), f); fclose(f);
   return n == d.size() && parse(d.data(), n);
+}
+
+static void place(const Actor& a, float d, float* m) { // rows of a 3x4 matrix; rigid things lean with the ground
+  float dx = sinf(a.turn), dz = cosf(a.turn); auto y = [&](float s) { float q = std::clamp(s / a.step + 2, 0.f, 62.99f); int i = int(q); return a.y[i] + (a.y[i + 1] - a.y[i]) * (q - float(i)); };
+  float slope = a.phases ? 0 : (y(d + 1.4f) - y(d - 1.4f)) / 2.8f, h = a.phases ? y(d) : (y(d + 1.4f) + y(d - 1.4f)) / 2, k = 1 / sqrtf(1 + slope * slope), g = a.size;
+  float r[12] = {dz * g, -dx * slope * k * g, dx * k * g, a.x + dx * d, 0, k * g, slope * k * g, h, -dx * g, -dz * slope * k * g, dz * k * g, a.z + dz * d}; memcpy(m, r, sizeof r);
+}
+
+void Scene::move(float t, const Scene& was) {
+  for (const Actor& a : actors) {
+    float m0[12], *m = instances[a.instance].m; place(a, 0, m0); place(a, a.speed * t, m);
+    for (uint32_t i = a.firstLight; i < a.firstLight + a.lightCount; i++) { // rotation by m * m0^-1, both without scale
+      const Light& w = was.lights[i]; Light& l = lights[i]; float p[3], q[3], e[3], f[3]; for (int k = 0; k < 3; k++) { p[k] = w.p[k] - m0[k * 4 + 3]; }
+      for (int k = 0; k < 3; k++) { q[k] = m0[k] * p[0] + m0[4 + k] * p[1] + m0[8 + k] * p[2]; e[k] = m0[k] * w.dir[0] + m0[4 + k] * w.dir[1] + m0[8 + k] * w.dir[2]; }
+      for (int k = 0; k < 3; k++) { l.p[k] = m[k * 4] * q[0] + m[k * 4 + 1] * q[1] + m[k * 4 + 2] * q[2] + m[k * 4 + 3]; f[k] = m[k * 4] * e[0] + m[k * 4 + 1] * e[1] + m[k * 4 + 2] * e[2]; l.dir[k] = f[k]; } }
+    if (!a.phases) continue;
+    float c = a.start + a.speed * t / a.metres; c = (c - floorf(c)) * float(a.phases); uint32_t i = std::min(uint32_t(c), a.phases - 1), j = (i + 1) % a.phases; float u = c - float(i);
+    const Moment *A = &morph[a.firstMorph + size_t(i) * a.vertCount], *B = &morph[a.firstMorph + size_t(j) * a.vertCount];
+    for (uint32_t v = 0; v < a.vertCount; v++) { Vertex& o = verts[a.firstVert + v]; float n[3], p[3]; unpackNormal(A[v].n, n); unpackNormal(B[v].n, p); for (int k = 0; k < 3; k++) { o.p[k] = A[v].p[k] + (B[v].p[k] - A[v].p[k]) * u; n[k] += (p[k] - n[k]) * u; }
+      float q = 1 / std::max(1e-6f, sqrtf(n[0] * n[0] + n[1] * n[1] + n[2] * n[2])); o.n = packNormal(n[0] * q, n[1] * q, n[2] * q); }
+  }
 }
