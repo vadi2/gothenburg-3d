@@ -31,7 +31,7 @@ const TOPS = ['#2b2e33', '#26324a', '#26324a', '#4a4f57', '#7d8288', '#b9a888', 
 const COATS = ['#2b2e33', '#26324a', '#a08560', '#b8a27c', '#8d8f8c', '#6b6256', '#3b3f45', '#4c5a48', '#7a3b2e'];
 const JEANS = ['#2b3a55', '#2b3a55', '#3f5678', '#1f2a3d', '#5f7793', '#2b2d33'];
 const LEGS = ['#292a2f', '#292a2f', '#2a2f3b', '#54575c', '#8d7f66', '#3a332d', '#5b5f4a'];
-const SKINS = ['#f0c9ae', '#f0c9ae', '#e6b795', '#e6b795', '#d3a07a', '#a8744f', '#7a4f35', '#573726'];
+const SKINS = ['#f0c9ae', '#f0c9ae', '#e6b795', '#e6b795', '#d3a07a', '#a8744f', '#80563c', '#694836'];
 const DARK_HAIRS = ['#4a3323', '#33241b', '#1f1815', '#191615'];
 const HAIRS = ['#d9b777', '#c79f5c', '#a57c48', '#6d4a2f', '#4a3323', '#2a1f1a', '#191615', '#a9a6a0', '#9c4f2a'];
 // Share of the full crowd that is out, by hour of the day.
@@ -293,7 +293,7 @@ export default {
       if (top === TOP.COAT || (legs === LEGS_IN.SKIRT && (!woman || sits))) legs = rand() < 0.5 ? LEGS_IN.JEANS : LEGS_IN.TROUSERS;
       const tone = (rand() * SKINS.length) | 0, dark = SKINS.length - tone; // dark skin goes with dark hair
       return { side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
-        hips: child ? 0.45 : woman ? between(0.75, 1) : between(0, 0.25), belly: child ? 0.15 : rand() ** 3, style, top, legs,
+        hips: child ? 0.52 : woman ? between(0.75, 1) : between(0, 0.25), belly: child ? 0.15 : rand() ** 3, style, top, legs,
         shirt: packed(pick(top === TOP.COAT ? COATS : TOPS), 0.2), trousers: packed(pick(legs === LEGS_IN.JEANS ? JEANS : LEGS), 0.2), skin: packed(SKINS[tone], 0.08),
         hair: packed(dark > 4 ? pick(HAIRS) : pick(dark > 3 ? DARK_HAIRS : DARK_HAIRS.slice(2)), 0.2) };
     }
@@ -649,7 +649,7 @@ export default {
     }
 
     // ---------- Drawing.
-    const painted = dress(new THREE.MeshLambertMaterial({ name: 'people' }), uniforms, true);
+    const painted = dress(new THREE.MeshLambertMaterial({ name: 'people' }), uniforms, true, ctx.quality === 'cinematic');
     const plain = dress(new THREE.MeshLambertMaterial({ name: 'people-far' }), uniforms, false);
     const depth = new THREE.MeshDepthMaterial();
     depth.onBeforeCompile = (sh) => {
@@ -767,7 +767,8 @@ export default {
         if (!g.shown) continue;
         if (uniforms.uNight.value > 0.05 && (g.fresh || g.lx === 1e6 || (frame + g.id) % 12 === 0)) findLamp(g);
         step(g, dt);
-        const sin = Math.sin(g.h), cos = Math.cos(g.h), gy = ctx.heightAt(g.x, g.z);
+        // Their own last height tells the deck of a footbridge from the street below it; the first time, bridge paths are up.
+        const sin = Math.sin(g.h), cos = Math.cos(g.h), gy = (g.at = ctx.heightAt(g.x, g.z, g.at ?? (g.e?.y === 0.35 ? Infinity : undefined)));
         const d = Math.hypot(g.x - cp.x, gy - cp.y, g.z - cp.z);
         ball.center.set(g.x, gy + 1, g.z);
         if (d > 30 && !frustum.intersectsSphere(ball)) continue; // close ones may still throw a shadow into view
@@ -779,7 +780,7 @@ export default {
           const row = Math.min(g.shrink, g.file), side = p.side * row, back = p.back + (1 - row) * (p.side > 0 ? 0.35 : p.back > 0.5 ? 0.15 : -0.35);
           const x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
-          const ground = c === far && !feet ? gy : ctx.heightAt(x, z);
+          const ground = c === far && !feet ? gy : ctx.heightAt(x, z, gy);
           if (!feet) p.lift = null;
           else if (p.lift == null) p.lift = p.step = floor.above(x, z, ground);
           else {

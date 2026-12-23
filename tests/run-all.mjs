@@ -3,12 +3,15 @@
 // Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city]
 import { spawn } from 'node:child_process';
 import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 // Tools, not tests: they take arguments or run for minutes.
 const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
 const LIMIT = 6 * 60_000; // per test
+// Long tests that take --part=1/2: the parts run as tests of their own, and the test passes if every part does.
+const PARTS = { 'bike-share-docks': 2 };
 
 const args = process.argv.slice(2);
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
@@ -19,33 +22,43 @@ const tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => 
   .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)));
 if (!tests.length || only?.some((t) => !tests.includes(t))) { console.error('No such test:', only ?? 'none found'); process.exit(1); }
 
-async function run(test) {
+// Every test gets a port of its own. Random ones clash now and then, and the test then fails at once.
+let port = 7000; // up to 8000 there are no ports Chromium refuses
+const free = (p) => new Promise((r) => {
+  const s = createServer().once('error', () => r(false)).listen(p, 'localhost', () => s.close(() => r(true)));
+});
+async function nextPort() {
+  for (;;) { const p = port++; if (await free(p)) return p; }
+}
+
+async function run({ test, part, parts }) {
+  const name = parts > 1 ? `${test}-${part}` : test;
   // Vite allows one preview server per project folder, so each test gets its own.
-  const dir = mkdtempSync(join(tmpdir(), `test-${test}-`));
+  const dir = mkdtempSync(join(tmpdir(), `test-${name}-`));
   for (const f of ['dist', 'src', 'tests', 'public', 'package.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
-  mkdirSync(join(out, test), { recursive: true });
+  mkdirSync(join(out, name), { recursive: true });
   const t0 = Date.now();
   let log = '';
-  const child = spawn(process.execPath, [`tests/${test}.mjs`, join(out, test)], { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  const child = spawn(process.execPath, [`tests/${test}.mjs`, join(out, name), ...(parts > 1 ? [`--part=${part}/${parts}`] : [])], { cwd: dir, env: { ...process.env, TEST_PORT: await nextPort() }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   for (const s of [child.stdout, child.stderr]) s.on('data', (d) => { log += d; });
   const timer = setTimeout(() => { log += `\nStopped after ${LIMIT / 60_000} minutes.\n`; process.kill(-child.pid, 'SIGKILL'); }, LIMIT);
   const code = await new Promise((r) => child.on('close', r));
   clearTimeout(timer);
   rmSync(dir, { recursive: true, force: true });
-  const result = { test, ok: code === 0, seconds: Math.round((Date.now() - t0) / 1000) };
-  console.log(`\n===== ${test}: ${result.ok ? 'passed' : 'FAILED'} in ${result.seconds} s\n${log.trimEnd()}`);
-  if (!result.ok && process.env.GITHUB_ACTIONS) console.log(`::error title=Test ${test} failed::See the end of its section in this log.`);
+  const result = { test, name, ok: code === 0, seconds: Math.round((Date.now() - t0) / 1000) };
+  console.log(`\n===== ${name}: ${result.ok ? 'passed' : 'FAILED'} in ${result.seconds} s\n${log.trimEnd()}`);
+  if (!result.ok && process.env.GITHUB_ACTIONS) console.log(`::error title=Test ${name} failed::See the end of its section in this log.`);
   return result;
 }
 
-const queue = [...tests], results = [];
+const queue = tests.flatMap((test) => Array.from({ length: PARTS[test] ?? 1 }, (_, i) => ({ test, part: i + 1, parts: PARTS[test] ?? 1 }))), results = [];
 await Promise.all(Array.from({ length: jobs }, async () => { while (queue.length) results.push(await run(queue.shift())); }));
 results.sort((a, b) => a.ok - b.ok || b.seconds - a.seconds);
-console.log(`\n${results.map((r) => `${r.ok ? 'ok  ' : 'FAIL'} ${r.test} (${r.seconds} s)`).join('\n')}`);
+console.log(`\n${results.map((r) => `${r.ok ? 'ok  ' : 'FAIL'} ${r.name} (${r.seconds} s)`).join('\n')}`);
 if (process.env.GITHUB_STEP_SUMMARY) {
-  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Tests\n\n| Test | Result | Seconds |\n|---|---|--:|\n${results.map((r) => `| ${r.test} | ${r.ok ? 'passed' : '**failed**'} | ${r.seconds} |`).join('\n')}\n\n`);
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Tests\n\n| Test | Result | Seconds |\n|---|---|--:|\n${results.map((r) => `| ${r.name} | ${r.ok ? 'passed' : '**failed**'} | ${r.seconds} |`).join('\n')}\n\n`);
 }
 // Read by the workflow's report jobs.
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed=${results.filter((r) => r.ok).map((r) => r.test).join(' ')}\n`);
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed=${tests.filter((t) => results.every((r) => r.test !== t || r.ok)).join(' ')}\n`);
 process.exit(results.every((r) => r.ok) ? 0 : 1);
