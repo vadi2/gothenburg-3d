@@ -258,3 +258,268 @@ How to read the notes
 - **Saw, ground:** small setts `#756a5e` in straight rows with every hue from grey to rust, mixed with single lines of large slabs `#7b7065`. Bare-tree shadows fall sharply across it.
 - **Saw, mast:** black flag mast in a tall green bronze foot `#4f817b` with gilded sea creatures.
 - **Guess:** doors 3 m high, columns 4.5-5 m, setts 9-11 cm.
+
+# Batch 2: outside the centre
+
+Six of these photos (R3, R4, F1-F4) are public Facebook posts with all rights reserved: look, but take nothing from them except facts.
+
+## What batch 2 adds
+1. **Landshövdingehus:** ground floor in brick or render, two floors of wood above, one flat street wall per block, no gaps, white or green
+   window trim, red tile or sheet roof. The wood is boarded upright in some streets and lengthways in others.
+2. **Suburban pavements are plain asphalt** with a pale stone kerb. Setts are for steep old lanes, squares and strips.
+3. **Low sun makes strong pairs:** a facade at `#f5f0c7` beside asphalt at `#1d1c1c` in the same picture. The game should let both happen.
+4. **Evening is blue above and orange below.** Water and wet asphalt repeat every lamp as a long vertical streak.
+5. **Overhead wires and hanging lamps are in every tram street**, also out in Majorna.
+
+## Lindholmen
+
+### L1. Junction with bike path and blue bus, low sun
+- https://www.flickr.com/photos/blondinrikard/21854422500/ - Blondinrikard Fröberg, CC BY 2.0, 5 October 2015, sun near the horizon
+- **Saw, ground from left:** road with white dashes, lawn, a two-way bike path in asphalt with a dashed white centre line, a painted bicycle and one arrow each way, a narrow strip of
+  slabs, stone kerb, side road. Where the path meets the crossing the slab strip turns into a white patch. No kerb between lawn and path.
+- **Saw, light:** everything on the ground is in shade (asphalt `#252221`, slabs `#302f2b`) while the upper floors are lit: white render `#e9fcc8`, yellow and orange next to it. Cloud `#829bb3`, broken, with bright edges.
+- **Saw, buildings:** eight-floor white block with brown panels between the windows and a stack of glazed balconies; brown brick office of four floors; more brick further on.
+- **Saw, street furniture:** tall grey lamp posts with a curved arm and a flat head; traffic lights with black backboards; blue round and square signs; a dark sign post with pointed direction signs; low trees with round crowns.
+- **Guess:** bike path 2.5-3 m wide, lamp posts 8-10 m. Place probably Lindholmsallén; direction not known.
+
+### L2. Dock at dusk with cranes and a glass office
+- https://www.flickr.com/photos/mammela/51624544936/ - Pasi Mämmelä, CC BY 2.0, 23 October 2021, after sunset, still water
+- **Saw, sky:** `#455a87` at the top to `#af9290` just above the roofs, no cloud. The water is darker than the sky everywhere: `#1f273d` near the camera.
+- **Saw, office:** a plain box about ten floors high, facade a strict grid of square panels, roughly every second one a window. It mirrors the sunset, so its colour runs from violet `#64556f`
+  above to orange at street level. The other side is almost black with a few lit windows. A lit, set-back top floor.
+- **Saw, cranes:** black lattice jib cranes on four splayed legs with a machine house; red lamps at the tips. Low dark red-brown sheds `#241213` with yellow lamps, a thin chimney, a row of poplars.
+- **Saw, reflections:** every lamp becomes one narrow vertical streak, 5-10 times longer than wide; edges of buildings stay straight, only slightly rippled.
+
+### L3. Old wooden houses on a hill, Lindholmsvägen
+- https://www.flickr.com/photos/mfoetsch/5166985219/ - Michael Fötsch, CC BY-SA 2.0, 7 November 2010, "looking up Lindholmsvägen from Plejadgatan", low sun
+- **Saw, right side:** a long landshövdingehus that follows the slope. Ground floor in rough cream render `#e1cfb1` with a thin moulding on top; two floors of cream boards laid lengthways `#ebe1d6`; the corner is cut off
+  and carries the shop door. Pale green window frames and a pale green board door `#8f9a85`, with a green scalloped awning above it. Dark red sheet roof with dormers.
+- **Saw, left side:** a red-brown wooden house on a high plinth of rough stones, with a diamond-shaped gable window in a pale yellow frame; then yellow, then grey-white houses, roofs stepping up the hill.
+- **Saw, ground:** plain grey asphalt road, narrow asphalt pavements, low stone kerb. In front: gravel, picnic tables of grey weathered wood `#58585a`, low bent-tube fences, a row of field stones with weeds.
+- **Guess:** slope 6-8%, road 6 m wide, pavement 1.5 m, house 11-12 m to the eaves.
+
+### L4. The dock with offices and sculpture, low sun
+- https://www.flickr.com/photos/blondinrikard/21783092448/ - Blondinrikard Fröberg, CC BY 2.0, 5 October 2015, unedited according to the photographer, low sun under cloud
+- **Saw, quay:** concrete wall `#3d3734` in shade, about a person's height above the water, with a darker wet band and vertical ribs or piles below; pale edge line on top; black bollards; paved quay, thin masts, wire fences.
+- **Saw, buildings:** left, dark glass in steps with a fine grid of thin lines; middle, a wedge-shaped glass house standing on thin columns; right, white offices with dark window bands and rounded ends, then a red house with a black base. Bare rocky hill behind, glowing orange.
+- **Saw, water:** `#858683` under a `#b2bbc4` sky, small ripples, reflections broken into short horizontal bits. A pointed see-through sculpture stands in the water.
+- **Guess:** looking about north towards Ramberget.
+
+### L5. Lindholmsplatsen: large field of setts in sun
+- https://www.flickr.com/photos/mfoetsch/5166985197/ - Michael Fötsch, CC BY-SA 2.0, 7 November 2010, clear sun
+- **Saw, ground:** grey setts in straight rows, slightly wavy, `#757170` near and `#898888` far (grazing light), no pink. Edge walk of large grey concrete slabs `#565655` laid with staggered joints. An asphalt path runs through the field without a step.
+- **Saw, objects:** benches with white cast ends and thin grey slats; dark cylindrical litter bin on a bent steel tube; short white bollard with a domed top and a lamp slot `#c6c6c6`; shallow concrete flower bowls; white flagpole on a round
+  concrete foot; a row of curved steel plates that go from pale blue through green to deep blue.
+- **Saw, buildings:** four-floor brick `#9c7560` with white window bands; offices with outer frames of thin metal louvres.
+- **Guess:** setts 10 x 15 cm, bollard 0.9 m, slabs 0.35 x 0.7 m, plates 2.5-3 m high.
+
+## Majorna and Kungsladugård
+
+### MA1. Karl Johansgatan in fog with an old tram
+- https://www.flickr.com/photos/mammela/25388335364/ - Pasi Mämmelä, CC BY-SA 2.0, 22 March 2016, early morning, damp road
+- **Saw, fog (best example so far):** the near houses have full colour; the red brick house one block away is already `#6c6274`; two blocks away only outlines remain; the road end melts into `#d9e7f4`. Lights reach much further than walls: green and red signals glow with a halo.
+- **Saw, street:** two tram tracks in the asphalt with grooved rails, thin white dashes beside them, one car lane each side. Asphalt `#3c4752`, patched, with worn darker and lighter lanes and several round iron covers. Reddish pavement surface `#776d72`, pale kerb.
+- **Saw, lamps:** white half-dome lamps hanging in a long row over the middle of the street, plus twin-arm posts further away.
+- **Saw, houses:** ochre render `#b89265` with a small tiled annex; grey boarded house with a red sheet roof; dark red brick with bands; right, yellow-grey brick `#ae9c89` with shop fronts in a grey stone base.
+- **Saw, tram:** cream above, light blue below, grey roof, two round yellow-white headlights, number box on the roof; the lamps throw an orange patch on the damp road.
+- **Guess:** street 14-15 m between the kerbs, lamps 7-8 m up and 25-30 m apart.
+
+### MA2. Tram junction at sunset
+- https://www.flickr.com/photos/blondinrikard/19420967991/ - Blondinrikard Fröberg, CC BY 2.0, 4 July 2015, sunset under heavy cloud
+- **Saw, houses:** three-floor landshövdingehus on both sides, unbroken rows with many brick chimneys. The right corner: dark green boards laid upright, white windows with cross bars, white moulding, white ground floor with lit shop windows. The left row is brown-pink, then white.
+- **Saw, wires:** steel masts about as tall as the houses carry a dense web of span wires with small black insulators; lamps hang in the same web.
+- **Saw, ground:** curved tracks in asphalt, grass in the middle, low rails, zebra crossing, wide open crossing.
+- **Saw, light:** cloud `#7d8690`, sunset strip `#e79f61`, asphalt `#262121`, only a few lamps lit.
+- **Guess:** Mariaplan, looking about north-west.
+
+### MA3. Pölgatan: steep lane with setts and a blue wooden house
+- https://www.flickr.com/photos/blondinrikard/37002774551/ - Blondinrikard Fröberg, CC BY 2.0, 10 September 2017, soft light
+- **Saw, ground:** warm grey-pink setts `#beb2a6` in straight rows across the lane, joints partly green with grass; border of larger stones set lengthways on both sides; no kerb. A concrete ledge and one stone step along the house.
+- **Saw, house:** one floor, grey-blue boards with cover strips `#7f98a0`, wooden shutters on black hinges, brick-red window frames `#754035` with 2 x 3 panes, black gutter, very shallow eaves. The boards run down almost to the ground.
+- **Saw, plants:** a wall of shrubs on bare rock to the right, sunlit leaves `#818d37`, grass `#a6ad1d`; branches hang over the lane.
+- **Saw, lamp:** black post with a small four-sided lantern. Further down a red plank fence and a yellow boarded house.
+- **Guess:** lane 5 m wide, slope 8-10%, setts about 14 x 20 cm, boards 20 cm between the strips, lamp 3.5 m.
+
+### MA4. Kungsladugårdsgatan: terraced houses, young trees, long shadows
+- https://www.flickr.com/photos/blondinrikard/16008052100/ - Blondinrikard Fröberg, CC BY 2.0, 4 January 2015, very low winter sun
+- **Saw, pavement:** plain dark asphalt with fine pale grit, kerb of long pale stones. Trees stand in a line just inside the kerb, each in a bed of bare earth with a low steel frame on two sides. Trunks bare to about 2.5 m; brown leaves still hang on in January.
+- **Saw, garden side:** black flat-bar fence, thin hedges, green wheelie bins, bikes leaning on the fence, grey-green electricity cabinet, metal steps up to the doors. Messy, and different at every house.
+- **Saw, houses:** two-floor terrace, cream and white `#f5f0c7` with one red section, red window frames, red tile roof, one chimney per house.
+- **Saw, mast:** round steel tram mast in grey-green `#c2bc8a` (sun), stepped in diameter, with old sticker marks, tape and scribbles up to 2.5 m.
+- **Saw, light:** tree shadows cross the whole pavement as soft-edged bands. Shade `#161618`, sun on asphalt only slightly lighter and warmer.
+- **Guess:** pavement 4 m wide, trees 6-7 m apart, mast 0.35 m thick at the foot.
+
+### MA5. Parked cars, clipped trees and a cast lamp foot
+- https://www.flickr.com/photos/blondinrikard/16169635146/ - Blondinrikard Fröberg, CC BY 2.0, 4 January 2015, "street in Majorna", low sun
+- **Saw, order of the street:** lawn with a black flat-bar fence, asphalt pavement `#201f21` (shade), kerb of long pale granite slabs as wide as two feet, a tight row of parked cars.
+- **Saw, cars:** estates and hatchbacks in silver, beige, black and dark red, gaps of about 0.5-1 m, all with a film of winter dirt; glass shows the sky, not the inside.
+- **Saw, lamp posts:** old cast-iron foot, square box with a relief, then a fluted column, then a plain tube; blue-grey paint with chips and stickers. The newer posts behind have a curved arm and a small flat head.
+- **Saw, trees:** a wall of upright, dense twigs `#58422a` without leaves, not a round crown.
+- **Saw, wall:** cream render `#c9b790` with vertical tree shadows, narrow drainpipes, one red-painted part.
+- **Guess:** pavement 2.2 m, kerb slab 0.3 m wide.
+
+### MA6. Tram stop at Kungsladugård at sunset
+- https://www.flickr.com/photos/blondinrikard/28999346641/ - Blondinrikard Fröberg, CC BY 2.0, 18 August 2016, sunset
+- **Saw, rails:** the rails shine orange-gold against near-black asphalt `#101016`, but only where they face the sun; the same track turns invisible a few metres on. Good test for the rail material.
+- **Saw, track:** in asphalt over the junction, in grass after the stop, straight to the horizon between two rows of trees.
+- **Saw, stop:** two offset platforms with a pale edge, glass shelters, a dark ribbed fence, tall stop sign, lit poster cabinet.
+- **Saw, houses:** three-floor yellow-brown brick with a green copper roof `#396a5a` and square copper chimneys; a pale green wooden house behind.
+- **Saw, ground:** a corner of large rounded setts, cut off by a smooth stone edge.
+- **Saw, lamps:** hanging lamps are still unlit while the sky is `#f8c596`.
+
+## Landshövdingehus close up
+
+### H6. Brick, boards and a café, probably Sprängkullsgatan in Haga
+- https://www.flickr.com/photos/johan_j/3152920397/ - johan_jonsson, CC BY-SA 2.0, 22 December 2008, dull daylight. The photographer marks the place as uncertain
+- **Saw, ground floor:** yellow brick `#b6ab8c`, each brick a little different, wide pale joints; low arches of bricks on end over windows and door; every sixth course or so is set back, which makes horizontal grooves. Grime at the foot.
+- **Saw, upper floor:** grey-white boards laid lengthways `#c9cacd`, thin dark gaps, cracks and nail marks; a white moulding between brick and wood; window sills like small shelves on two carved brackets; dark red-brown window frames.
+- **Saw, door:** dark red `#663738` panel door with glass, in a deep arched opening, one step up; blue enamel house number.
+- **Saw, pavement from the wall out:** setts, a row of long grey slabs, a strip of setts `#818c96`, slabs, setts. Slabs about one step long.
+- **Saw, café:** folding tables with brown tops, mixed white wooden chairs, sheepskins, chalk boards in white frames, a lantern, a watering can. Nothing matches.
+- **Guess:** ground floor 3.2 m, brick 25 x 6.5 cm, slab strip 0.5 m wide, setts 9-10 cm.
+
+### H7. Red boards over brick at Ekedal tram stop
+- https://www.flickr.com/photos/blondinrikard/28539972895/ - Blondinrikard Fröberg, CC BY 2.0, 25 July 2016, bright overcast
+- **Saw, house:** a clean model of the type. Plinth of rough grey-brown render `#797771` with small shallow panels; brown-red brick `#7e635e` with darker single bricks; a small moulding; two floors of upright boards with cover strips, faded red `#a6716f`. Upper windows white
+  with a wide flat frame, ground floor windows and door grey-green `#7f9faa`. Black drainpipe. The windows sit in straight columns but the spacing between columns varies.
+- **Saw, stop:** platform edge of yellow-grey concrete `#9e9386`, worn and stained; black fence of horizontal ribs with a pale top rail; stop sign on a dark post with a display; one post in blue and white rings.
+- **Saw, tram:** off-white body `#e4e9ea`, light blue skirt `#398fd3` with a slanted edge, dark door openings, orange tops on the door leaves; roof boxes and pantograph dirty brown-grey.
+- **Saw, street:** asphalt almost white, `#d5d7e2`, under an open sky; weeds along the kerbs.
+- **Guess:** windows 1.0 x 1.35 m, 1.7-2.3 m apart; boards 16-18 cm between strips; platform 0.25-0.3 m high.
+
+### H8. Yellow boards and red tiles from above
+- https://www.flickr.com/photos/pixelthing/4897802996/ - Craig Morey, CC BY-SA 2.0, 9 August 2010, Majorna. Strong contrast and colour added: use the shapes, tone the colours down
+- **Saw, roof:** S-shaped clay tiles in straight rows, `#bf3b22`; black sheet metal along eaves, gable and valleys; tall square chimney boxes covered in black sheet with a thin railing and a ladder rail.
+- **Saw, wall:** yellow boards `#fcdf7c` with cover strips at uneven distances; cracks, flaked paint and small vent grilles; white three-pane windows with a sill moulding; white drainpipe.
+- **Saw, form:** the roof height steps between houses, with a black fire wall edge between them. Rough yellow render on the ground floor.
+- **Guess:** tiles 20 cm wide, roof pitch 30-35 degrees.
+
+## Götaplatsen
+
+### P1. The whole square, looking down Avenyn
+- https://www.flickr.com/photos/blondinrikard/10494077473/ - Blondinrikard Fröberg, CC BY 2.0, 26 October 2013, dull, strongly processed: blue ground colours are not real
+- **Saw, plan:** the statue stands in a large round bronze basin on two or three round stone steps. Around it is a rectangle of dark rough slabs, marked out with low square granite blocks and simple slab benches. Outside that is a wide open surface with faint curved lines. No trees inside the square.
+- **Saw, around:** left the concert hall with tall windows behind columns and wide steps; then yellow-brown brick blocks of five floors; right the library, wrapped in blue scaffold cloth at the time; far right yellow brick with columns.
+- **Saw, posts:** tall thin white flagpoles and lamp masts with several heads; clipped low trees by the side streets.
+- **Guess:** looking north-west; basin 11-12 m across; blocks 0.45 m high and 3-4 m apart; statue 7 m.
+
+### P2. The same view from higher up, after rain
+- https://www.flickr.com/photos/16782093@N03/9185784891/ - Metro Centric, CC BY 2.0, 23 June 2012, sun with a storm sky
+- **Saw, ground:** the inner field is rough, irregular slabs in dark grey `#72706e`, half wet: puddle-dark next to dry; the outer surface is pale and warm `#aaa093`. Avenyn's asphalt `#878484` with dark repair lines.
+- **Saw, basin:** ribbed like a curtain, dark green-black `#2b2d20`; statue `#444437` with pale green streaks on the lit side.
+- **Saw, Avenyn beyond:** one row of trees on each pavement, crowns touching, `#798342` in sun; hanging and post lamps in dense rows; blue tram and buses in the middle; the street falls slightly to the canal and the hills close the view.
+- **Saw, houses:** yellow brick `#cbb180` with rounded cream balconies and a slate roof; red-roofed older houses; pale green copper roofs `#bfe3c8`.
+- **Saw, light:** sunlit houses against a dark blue-grey sky `#70819a`: the houses are brighter than the sky.
+- **Saw, square trees:** by the side streets the trees are clipped into flat boxes on bare trunks.
+
+### P3. Christmas night, wet ground
+- https://www.flickr.com/photos/blondinrikard/11592298874/ - Blondinrikard Fröberg, CC BY 2.0, 27 December 2013, night, slightly blurred
+- **Saw:** the statue is lit from the basin in turquoise `#03aeac`, and its reflection makes a long turquoise strip on the wet stones. The basin itself is black. Cone trees of warm white lamps, wrapped trunks along Avenyn, star and candle lights in most windows.
+- **Saw, tones:** sky `#130c06`, a warm near-black, never blue; the ground is black except for reflections; shop signs are the only cold white light.
+
+## The harbour
+
+### S1. Slottsberget from the water
+- https://www.flickr.com/photos/blondinrikard/28507920326/ - Blondinrikard Fröberg, CC BY 2.0, 25 July 2016, sun
+- **Saw, layers from the water up:** small choppy waves `#5c7eb5`; a slope of loose red-brown and grey stones `#70645c` with weeds; a pale edge beam; quay road with parked cars; low walls and hedges; a high ribbed concrete wall `#7f7a73` with dark runs; trees; large buildings.
+- **Saw, buildings:** four-floor yellow brick office with continuous dark window bands and outside blinds, green copper top floor, round concrete stair tower; grey shed with an orange roof `#f0ad7e`; ochre boarded barrack `#c69051`; white wooden houses with red roofs on the hill.
+- **Saw, lamps:** many white mushroom lamps on posts, denser than expected, as well as taller road lamps. Trees `#233424`, very dark next to the brick.
+- **Saw, water:** red buoy with a cone top `#f03a34`, darker at the waterline.
+- **Guess:** looking north; quay edge 2 m above the water; mushroom lamps 4 m.
+
+### S2. Eriksberg at night across the river
+- https://www.flickr.com/photos/mammela/29850733183/ - Pasi Mämmelä, CC BY 2.0, 22 September 2016, long exposure
+- **Saw, crane:** the gantry crane is floodlit: orange beam with white letters, legs in saturated red `#e00d05`, blue light on the trolley.
+- **Saw, houses:** separate blocks of 7-12 floors. More than half of the windows are lit, mostly `#7e603b` to pale yellow, with a few cold white and one block washed in blue. Trees on the quay lit from below.
+- **Saw, water:** colours stretch into vertical streaks about as long as the buildings are high, smooth from the long exposure; a black gap where there is no light.
+
+### S3. Between the new blocks at Eriksberg
+- https://www.flickr.com/photos/blondinrikard/25046114034/ - Blondinrikard Fröberg, CC BY 2.0, 10 March 2016, soft daylight, from an upper floor
+- **Saw, blocks:** 7-8 floors, brown clay panels in thin horizontal lines `#604f49` against cream panels; a set-back top floor with a glass railing; steel balconies stacked in columns, some glazed. To the right a taller block in pale grey concrete panels `#878683` with visible joints
+  every floor. Rust-red brick house nearer the water.
+- **Saw, crane:** beam faded to pink-red, legs in salmon `#dc9f88`, much paler than people remember; soot under the edges.
+- **Saw, street:** dark asphalt, cars parked along one side, narrow planting beds with thin young trees, stone kerbs, a low garage with a moss and sedum roof, underground waste tubes in grey steel.
+
+### S4. River ferry, cloud and calm water
+- https://www.flickr.com/photos/mammela/28987482117/ - Pasi Mämmelä, CC BY-SA 2.0, 7 August 2018, summer
+- **Saw, ferry:** double-ended look with a wide open deck behind white railings; white upper part with a blue roof edge, slanted dark wheelhouse windows, blue hull with a black bow below. About three decks high including the mast.
+- **Saw, water:** smooth near the shore, so it mirrors cloud and sky; `#2e444e` where it reflects dark cloud, the sky itself `#3d8fbb`. The bow wave makes thin parallel lines that spread to the side.
+- **Saw, skyline:** brown and white blocks of 6-13 floors with clear gaps; the crane is about twice as high as the tallest of them; the suspension bridge to the left.
+- **Guess:** taken from the south bank or a ferry stop looking north; crane about 85 m high.
+
+## Lundbyleden
+
+### R1. The road from Keillers park in 2009
+- https://www.flickr.com/photos/mescon/3404684749/ - mescon, CC BY 2.0, 1 April 2009, low evening sun, merged from 9 exposures: contrast and colours are exaggerated
+- **Saw, road:** two carriageways with a concrete barrier, two lanes each and extra lanes at the exits; loops and a bridge over it; blue sign gantries; a low concrete wall on the outer side. A railway runs beside it.
+- **Saw, land around:** dry straw-coloured grass, birch and brushwood along the track, large car parks, low sheet-metal halls, petrol stations with flat canopies and rows of flags, tall signs.
+- **Saw, distance:** white flats round a dock, the gantry crane, the suspension bridge, thin chimneys and the harbour cranes on the horizon.
+- **Guess:** looking west; lanes 3.5 m. Much here has been rebuilt since 2009, so check newer sources for the layout.
+
+### R2. Hjalmar Brantingsplatsen under the road bridge, wet winter day
+- https://www.flickr.com/photos/blondinrikard/15877538917/ - Blondinrikard Fröberg, CC BY 2.0, 20 December 2014, dusk, wet
+- **Saw, ground:** small dark concrete paving stones in stretcher bond, wet `#2f3032`, with a pale sheen towards the sky and shallow puddles; wide curved stone kerb with a slab strip on top; short grass bank `#2b3720`.
+- **Saw, bridge:** low concrete deck on slanted oval columns, blue-green steel railing `#495d65`; behind it five concrete funnels, narrow at the foot and wide at the top `#616469`.
+- **Saw, lamps:** white half-dome lamps on a bent galvanised post `#909698`, smaller ball lamps along the path, twin-arm road lamps on the bridge.
+- **Saw, stop:** glass shelter with a dark curved roof and a dotted white line on the glass; round steel bin; thick round concrete post. Bare willow-like trees against a `#9ea6af` sky.
+- **Guess:** dome lamp 5 m, funnels 5-6 m high.
+
+### R3. The road and a roundabout at blue hour (public post, reference only)
+- https://www.facebook.com/photo/?fbid=10227747613235728&set=g.131382030396889 - Kurt Olof Olsson, all rights reserved, posted 15 December 2026 in the public group "Foton från Hisingen"; view from Ättestupan, Keillers park.
+  **Facebook labels it "AI content"**, so it has been edited or made with AI tools: trust the layout, not the details
+- **Saw, order from the camera:** roundabout with a grass centre, slip road, carriageway, narrow green strip with a rail, second carriageway, hedge, railway, a full car park, a side road, lawns, offices, the river, the city.
+- **Saw, light:** the road is warm brown `#83634d` from sodium-coloured lamps, grass olive `#515108`, sky `#1754b5`. Moving cars leave short red and white streaks. Lamp posts are tall and stand along the outer edge.
+- **Guess:** looking south-east; lamp posts 10-12 m, about 40 m apart.
+
+### R4. Car parks, roads and river at blue hour (public post, reference only)
+- https://www.facebook.com/photo/?fbid=10227736615480791&set=g.131382030396889 - Kurt Olof Olsson, all rights reserved, posted 14 December 2026 in the same public group; same viewpoint
+- **Saw, foreground:** railway track, wire fence, car park with white bay lines on wet asphalt, a trimmed brown hedge, lawn, bike path, wet road with a blue bus, a second lawn with two rows of bare trees, another car park.
+- **Saw, cars (dozens, shares by eye, not counted):** mostly white, black and dark grey, then silver and blue, a few red. Mostly estates and SUVs.
+- **Saw, light:** car parks are lit by white lamps on thin posts, the roads by warmer ones, so the ground changes colour from one area to the next. Wet asphalt shows lamp streaks as well as the white lines.
+- **Saw, city behind:** five and six-floor stone fronts lit from below in yellow, dark roofs above; only church towers and a few high-rises break the line.
+
+## Evening and wet winter days (public Facebook group)
+
+From the public group "Bilder av Göteborg - Images of Gothenburg", posted 20 December 2026. All rights reserved by the photographers: reference only, take
+nothing from them except facts. The day they were taken is not stated, except where noted.
+
+### F1. Götaplatsen and Avenyn on a December night, looking north-west
+- https://www.facebook.com/photo/?fbid=10216040768369869&set=g.367034005550209 - Magnus Asterhäll, all rights reserved, long exposure, strong processing
+- **Saw, light:** four kinds at once. Tall white light columns with a small red flame shape on top and a ring of small lamps; warm shop windows; spotlit statue in cold
+  green-white; strings of small warm bulbs in the bare trees. The far end of the street melts into hundreds of small points.
+- **Saw, sky:** `#062450`, clear blue, much lighter than the roofs in front of it.
+- **Saw, ground:** wet slabs `#756157` in a ring around the fountain; each slab has a lit edge and a dark joint. Two or three round, very low steps; a row of square stone blocks as
+  a barrier along the edge.
+- **Saw, stops:** shelters with a moss-green planted roof, one on each side, lit from inside.
+- **Saw, windows:** in the brick block on the left roughly one flat in two is lit, each with its own tone: yellow, white, red. Balcony rails with bulbs.
+
+### F2. Former main post office at blue hour, Drottningtorget
+- https://www.facebook.com/photo/?fbid=10216040768489872&set=g.367034005550209 - Magnus Asterhäll, all rights reserved, long exposure, strong processing
+- **Saw, building:** large brown brick block `#754729` (lit), four floors and a dark mansard roof with round dormers and a green copper edge; round-arched ground floor; half-round
+  columns. Uplights at the foot of the wall make bright cones that fade out one floor up.
+- **Saw, sky:** two colours: `#053767` where it is clear, `#463847` where low cloud catches the city light.
+- **Saw, bridge:** green cast-iron railing with a row of pointed arches and rings between square posts; stone pillar with a tall green lamp post and one six-sided lantern, white glass. The deck is
+  dark wet planks `#2e1c17` laid at an angle.
+- **Saw, ground:** wet asphalt with tracks `#51332d`, setts `#493328`: reddish brown, with long smeared highlights, not mirror images.
+
+### F3. Västra Hamngatan at night
+- https://www.facebook.com/photo/?fbid=29528420250100556&set=g.367034005550209 - Kent Nielsen, all rights reserved, overcast, grainy
+- **Saw, light:** white-yellow lamps hang on wires over the middle of the street, in a line that runs away from you, and are the brightest thing in the picture. The clouds are lit from below: sky `#584533`,
+  brown, not black or blue.
+- **Saw, ground:** asphalt `#8d6e41`, setts `#ad864d`: at night the street is lighter than the sky. Rails are the brightest lines on the ground, white where a lamp or headlight hits them.
+- **Saw, layout:** two tracks in asphalt in the middle, a strip of setts, a parking lane in asphalt, a wide field of setts, then the pavement. Two tracks curve off to the left.
+- **Saw, trees:** bare, cut back hard for many years: thick knuckles with bundles of thin shoots, bark lit green-yellow from the side.
+- **Saw, tram:** old type, two white-yellow headlights, lit inside, blue reads as grey-green `#858f8b`.
+- **Saw, furniture:** parked electric scooters in a cluster around a sign post, grey litter bin with a red dotted pattern, round 30 sign with a bicycle-street sign below it.
+- **Saw, houses:** facades lit from below, `#b49260` in the light, falling to near black at the roof.
+
+### F4. Wet winter day, Gibraltargatan
+- https://www.facebook.com/photo/?fbid=30195295350096644&set=g.367034005550209 - Juhani Reinikainen, all rights reserved, 2026, overcast, damp
+- **Saw, ground from left:** road, pale kerb, asphalt pavement with darker patches, a flat band of pale concrete `#929191`, then a bike path. Damp asphalt is lighter than you
+  expect: `#a6b0bf` far away, where it mirrors the white sky, `#8c94a0` near the camera. Wet leaves lie in the gutter and along the wall, almost none in the middle.
+- **Saw, wall on the right:** big rough stone blocks `#3e372b`, green with algae and moss on every ledge, ivy hanging down, and above it a tangle of bare red-brown creeper `#382421`. Behind it a
+  dark, blue-green juniper or cypress `#121611`.
+- **Saw, houses:** five to six floors of red brick `#a5877e` with patterned rows, then a browner house `#867b79`; white-framed windows in pairs; shallow balconies in columns; a low row of shops
+  with thin awnings and bulbs.
+- **Saw, tree:** one old, bare tree with knobbly pruned ends, on a green mound inside the bike path.
+- **Guess:** bike path 3 m, concrete band 0.4 m, wall 2.2-2.5 m.
