@@ -8,6 +8,7 @@ import { clearLens } from '../core/lens-fade.js';
 const THICK = 0.28, POST = 0.09, SPAN = 7;
 const SMALL = 12;       // m; roofs no longer than this make way for the camera, larger ones are a ceiling over it
 const EVER = -1e5;      // half size of a roof that never does
+const WALK = new Set(['footway', 'path', 'pedestrian', 'steps']);
 
 export default {
   name: 'canopies',
@@ -32,10 +33,11 @@ function build(ctx, list) {
   ctx.addRoof((x, z) => roofsAt.at(x, z).find((q) => pointInRing(x, z, q.o)) ?? null); // the camera and landings keep out of them
   const c = (hex) => new THREE.Color(hex);
   const roofs = [c('#5d6469'), c('#6b7072'), c('#4f5a55'), c('#7a746a')], under = c('#c9c6bd'), steel = c('#4a4f53'), pane = c('#ffffff');
-  const onStreet = (x, z) => {
-    const r = ctx.nearestRoad(x, z, 8);
+  const onStreet = (x, z, which = null) => {
+    const r = ctx.nearestRoad(x, z, 8, which);
     return !!r && r.dist < r.seg.width / 2 + 0.3;
   };
+  const driven = (s) => !WALK.has(s.cls);
   list.forEach((b, bi) => {
     const rings = b.r.map(flatToXZArray), o = rings[0], n = o.length;
     let lo = Infinity, hi = -Infinity, area = 0;
@@ -82,7 +84,7 @@ function build(ctx, list) {
     // Posts a little inside the edge.
     const posts = [];
     const post = (x, z) => {
-      if (!pointInRing(x, z, o) || rings.slice(1).some((h) => pointInRing(x, z, h)) || onStreet(x, z)) return;
+      if (!pointInRing(x, z, o) || rings.slice(1).some((h) => pointInRing(x, z, h)) || onStreet(x, z, b.c === 'shelter' ? driven : null)) return; // a shelter may stand on the pavement
       if (posts.some(([u, w]) => Math.hypot(u - x, w - z) < 1.4)) return;
       posts.push([x, z]);
       const g = ctx.heightAt(x, z) - 0.2, w = area > 150 ? POST * 1.8 : POST;

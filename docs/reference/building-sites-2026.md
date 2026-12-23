@@ -5,15 +5,15 @@ The map data mixes finished houses with houses that are only planned or half bui
 
 | Place | x,z | December 2026 | In the game |
 |---|---|---|---|
-| Göteborg Grand Central, the new station hall | 289,-427 | **Open since 13 December 2026** (written, [station-new]); offices above follow in 2027 | White plaster palace, small windows, red pitched roof, 13 m |
-| Park Central | 459,-476 | Station entrance open; shops and offices follow in 2027 and 2028 | Dark speckled glass box, 19.6 m |
+| Göteborg Grand Central, the new station hall | 289,-427 | **Open since 13 December 2026** (written, [station-new]); offices above follow in 2027 | Built since #612: pale brick, stepped arches (67debd1) |
+| Park Central | 459,-476 | Station entrance open; shops and offices follow in 2027 and 2028 | Built since #612, with its fins |
 | Three towers south of them, one of about 40 floors | about 430,-380 | Not begun; earliest start 2028 (written) | One low pale house with a green roof, where the map has an older one |
 | Global Business Gate, two houses | -885,499; -844,470 | Begun 2022, ready 2027 or 2028 (sources differ): 26 floors and about 103 m (Sky Building), and 12 floors (Water House). **How far it has come is not known to me** | Plaster palaces of 16.7 m |
 | The peninsula's two other blocks | -934,453; -986,499 (a) | **Not begun.** The ground was approved in November 2026, first block to start early 2027 (written, [halvon]) | Two finished palaces with courtyards |
 | Ancora, Masthuggskajen (place not found) | Not begun: 23 floors, 93 m, start around new year 2026/27, ready 2029 or 2030 (written, [Realtid](https://www.realtid.se/perfectweekend/goteborg-far-annu-en-skyskrapa-efter-draken-och-karlatornet/)) | |
 | Karlatornet with its hotel, and Capella | -1615,-285 | Finished: 246 m and 74 floors, a hotel of 15 floors; Capella 17 and 8 floors | Tower there |
 | Karlastaden's Cassiopeja, Auriga, Aries, Callisto | round the tower | Only planned (written, on the owner's page for each) | Rightly not there |
-| Korsvägen and Haga stations | 1210,1195; about -420,850 | Not open; the whole tunnel about 2030 (written). Works above ground went on in 2026, so fences and temporary ways are right for now | A road bridge at Korsvägen, see [Korsvägen](korsvagen-liseberg-orgryte.md) |
+| Korsvägen and Haga stations | 1210,1195; about -420,850 | Not open; the whole tunnel about 2030 (written). Works above ground went on in 2026, so fences and temporary ways are right for now | Korsvägen is level now (5c85652), see [Korsvägen](korsvagen-liseberg-orgryte.md) |
 | Järnvågen, tunnel roof | near -700,600 (a) | Ventilation tower **24 m** high, due spring 2026; the park on the roof 2027 to 2028 (written by the city in April 2025, not checked since) | Not looked for |
 | Första Långgatan, Järntorget, Olof Palmes plats | about -830,870 | New paving, cycle lanes and trees, due 2025 to summer 2026 (written, not checked since). Photos older than that show the old square | |
 | Tramway Frihamnen to Lindholmen | -230,-1250 along Lundbyleden to -1930,-50 | **In use since 12 December 2025**, lines 10 and 12, three stops; last ground work spring 2026 ([the city](https://goteborg.se/wps/portal/start/goteborg-vaxer/hitta-projekt/stadsomrade-hisingen/brunnsbo/brunnsbo---linne-via-lindholmen/Frihamnen---lindholmen)) | The tracks are there |
@@ -23,7 +23,7 @@ The map data mixes finished houses with houses that are only planned or half bui
 | Rest of Frihamnen | -450,-900 | First new blocks early in the 2030s: today sheds, open quays and the Jubilee Park, built in stages | Not compared |
 
 ## Göteborg Grand Central (seen, [station-new])
-The first thing a train passenger sees, and wrong in every way in the game. T07 or T23: worth its own model.
+The first thing a train passenger sees. **Built since #612**; the facts stay here for checking details.
 - **Size**: about 20 m to the parapet (a: 0.40 of the short front's width, which is 51 m on the map). Four storeys: an entrance floor with a mezzanine, 8 m high inside (written), and three floors of offices. Roof flat, planted with meadow flowers (written), with a dark grey plant enclosure set back from the edge.
 - **Brick**: 524,000 old Danish bricks, all re-used (written). Seen: **pale grey-brown with a touch of pink**, `#b7aba3` to `#c0b4ac` under cloud, `#857a78` in the joints' shade, single stones from nearly white to dark brown; long thin courses, pale joints.
 - **Front of the short side**: one flat **arch about 29 m wide and 10 m high** (a) over glass doors in thin black frames, its edge in several stepped rings of brick. Beside it brick set with holes, like a grille.
@@ -39,7 +39,7 @@ with wide windows, a pitched roof and no arches. Good only until it has a model.
 - Several long boxes stacked with small shifts, the top one reaching out over the ones below; between them **a whole floor of glass set back**, dark. **Seven storeys** (written, [GP](https://www.gp.se/nyheter/goteborg/det-ar-hoghuset-som-byggs-vid-centralstationen-i-goteborg.c4134950-79de-4984-8122-6a6ba1c7f862)).
 - **Upright fins** from top to bottom of each box, about every 1.3 m (a), pale sand `#d8a264` to `#d7a15f` in sun, one face lighter than the other, with blue-green glass between them. A thin dark line on top of every box.
 - Ground floor: sand-coloured piers with wide dark windows. A tall glass slot between the two halves. Planted roof (written).
-- *Game*: the box has the right length, but dark grey glass in random patches. The fins are what makes it.
+- *Game*: fins and stacked boxes are there since #612 (67debd1).
 
 ## Masthuggskajen's peninsula (written, [halvon])
 A concrete deck on piles, 200 m along the shore and 100 m out, about 2 hectares, with an L-shaped concrete front. Finished as ground in November 2026, without streets yet.
