@@ -7,6 +7,7 @@ import { LAMELLA, MODERN } from '../buildings/styles.js';
 import { orient, signedArea } from '../buildings/shapes.js';
 import { indexGreen } from '../features/terrain-tree-beds.js';
 import { placePlots } from './plots.js';
+import { placeGardens } from './gardens.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
 const HOMES = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
@@ -33,7 +34,7 @@ export function* placeRows(ctx) {
   for (const layer of ['landuse', 'roads']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
-  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bed: 0, plot: 0, border: 0 };
+  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bed: 0, plot: 0, border: 0, villa: 0 };
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) {
     if (Math.hypot(e[i], e[i + 1]) > TOWN - 100) doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
@@ -85,7 +86,11 @@ export function* placeRows(ctx) {
   };
 
   const others = (x, z) => OTHERS.some(([a, c, d, f]) => x > a && x < d && z > c && z < f);
-  yield* placePlots(ctx, data.roads.segments, { crowded, add, skip: others, far: TOWN, paved: (x, z) => !onGreen(x, z) && terrain.pavedAt(x, z) > 0.6, free: (x, z) => free(x, z, 0.6, 0, true) });
+  const plots = yield* placePlots(ctx, data.roads.segments, { crowded, add, skip: others, far: TOWN, paved: (x, z) => !onGreen(x, z) && terrain.pavedAt(x, z) > 0.6, free: (x, z) => free(x, z, 0.6, 0, true) });
+  const gardens = yield* placeGardens(ctx, plots, {
+    along, add, crowded, free, lawn: (x, z) => onGreen(x, z) || terrain.pavedAt(x, z) < 0.45,
+    occupy: (x, z) => taken.insert([x, z], x, z, x, z),
+  });
 
   // Along the walls.
   n = 0;
@@ -158,5 +163,5 @@ export function* placeRows(ctx) {
       yield;
     }
   }
-  return { rows, count };
+  return { rows, count, gardens };
 }

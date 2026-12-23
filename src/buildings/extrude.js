@@ -426,6 +426,15 @@ export const extruder = {
         block(o.ring, o.ground ? bottom : yE - PARAPET, base + o.h, o.style ?? LAMELLA, o.brick ? F_BRICK : 0, col.set(o.wall).clone(), edge, true, o);
         fascia(t, [o.ring], base + o.h - 0.8, base + o.h, edge, seed);
       }
+      // A front of glass balconies across the ends that face one way.
+      if (look?.front) for (let i = 0; i < outer.length; i += 2) {
+        const o = look.front, k = (i + 2) % outer.length, dx = outer[k] - outer[i], dy = outer[k + 1] - outer[i + 1], L = Math.hypot(dx, dy);
+        if (L < 7 || (dy * o.to[0] - dx * o.to[1]) / L < 0.85) continue;
+        const nx = dy / L, ny = -dx / L, at = (u, d) => [outer[i] + dx * u + nx * d, outer[i + 1] + dy * u + ny * d], edge = cap.set(o.cap).clone();
+        const ring = [...at(0, -0.3), ...at(0, o.deep), ...at(1, o.deep), ...at(1, -0.3)];
+        block(ring, bottom, yE, MODERN, 0, col.set(o.wall).clone(), edge, false, o);
+        fascia(t, [ring], yE - 0.5, yE, edge, seed);
+      }
       if (seen?.towers) {
         const sheet = cap.set(seen.cap ?? seen.roof).clone(), trim = cap.set(seen.wall).lerp(soffitCol, 0.5).clone(), wall = col.set(seen.wall).clone();
         for (const o of seen.towers) cornerTower(t, o, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet);
@@ -434,7 +443,7 @@ export const extruder = {
       if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
 
       // ---- chimneys along the ridge
-      if (roof.box && !mh && area > 60 && (homes || style === WOOD || style === LAMELLA)) {
+      if (roof.box && !mh && !look?.fresh && area > 60 && (homes || style === WOOD || style === LAMELLA)) {
         const { cx, cy, ax, ay, hl } = roof.box;
         const count = homes ? Math.min(style === STONE ? 5 : 3, Math.max(1, Math.round(hl / 6))) : style === LAMELLA ? Math.min(4, Math.max(1, Math.round(hl / 9))) : 1;
         stackLook();

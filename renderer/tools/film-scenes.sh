@@ -14,6 +14,6 @@ python3 tools/place.py -561,976 .9965,.083 < shots/haga-street.txt > shots/haga-
   --people assets/people --extras shots/haga-extras.txt --moving 10 --crowd 0
 mkdir -p scenes/film
 for f in shots/film/*.txt; do
-  case "$f" in *harbour*|*sunset*) dump=scenes/harbour ;; *haga*) dump=scenes/haga ;; *) dump=scenes/avenyn ;; esac
+  case "$f" in *harbour*|*sunset*|*mist*) dump=scenes/harbour ;; *haga*) dump=scenes/haga ;; *) dump=scenes/avenyn ;; esac
   python3 tools/along.py $dump < "$f" > "scenes/film/$(basename "$f")"
 done

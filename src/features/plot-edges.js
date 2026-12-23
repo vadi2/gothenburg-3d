@@ -2,11 +2,10 @@
 // yards.js, which hands over its rows in ctx.plotEdges. One instanced mesh per kind holds what is near the camera.
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
-import { picketFence, stoneWall } from '../yards/plot-models.js';
+import { picketFence, stoneWall, PAINT } from '../yards/plot-models.js';
 
 const REACH = { standard: 120, cinematic: 260 }, ROOM = { standard: 900, cinematic: 3000 }; // m; pieces of each kind at once
 const STEP = 6, MAX_ABOVE = 60; // m
-const PAINT = [[0.8, 0.8, 0.77], [0.8, 0.8, 0.77], [0.74, 0.73, 0.68], [0.24, 0.035, 0.025], [0.33, 0.31, 0.28], [0.1, 0.075, 0.055]]; // white, red, bare wood, tarred. Linear.
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 export default {
