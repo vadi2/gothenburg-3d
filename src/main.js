@@ -69,11 +69,10 @@ addEventListener('keydown', (e) => {
 });
 
 function land(x, z, instant = false) {
-  player.spawnOnRoad(x, z);
-  if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { ctx.mode = 'ride'; return; }
-  // Ride off the way you were looking, so that the view need not swing round.
-  const { position: p, heading: h } = player;
-  if (Math.sin(h) * (p.x - camera.position.x) + Math.cos(h) * (p.z - camera.position.z) < 0) player.spawn(p.x, p.z, h + Math.PI);
+  const swoop = !instant && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // From the air: ride off the way you were looking, so that the view need not swing round.
+  player.spawnOnRoad(x, z, swoop ? Math.atan2(x - camera.position.x, z - camera.position.z) : null);
+  if (!swoop) { ctx.mode = 'ride'; return; }
   ctx.mode = 'landing';
   fly.landing = createLanding(ctx);
 }
