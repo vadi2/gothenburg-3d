@@ -52,7 +52,7 @@ inline void wall(Geo& g, Mats& M, const WallTris& w) {
     uint16_t m = w.style == ROOF_TILE ? M.tile() : w.style == ROOF_METAL ? M.slate() : w.style == ROOF_GLASS ? M("window grid", {.rough = .02f, .kind = M_GLASS}) : M.felt();
     for (size_t i = 0; i + 2 < w.p.size(); i += 3) { V3 k[3] = {c, c, c}; g.tri(&w.p[i], &w.n[i], k, m); } return;
   }
-  uint16_t base = brick ? M.brick() : w.style == WOOD || w.style == LANDSHOVDING ? M.boards() : w.style == INDUSTRY ? M.corrugated() : w.style == MODERN && seed < .75f ? M.panels() : w.style == STONE ? M.stone() : M.plaster();
+  uint16_t base = brick ? M.brick() : w.style == WOOD || w.style == LANDSHOVDING ? (w.seed % 3 ? M.uprights() : M.boards()) : w.style == INDUSTRY ? M.corrugated() : w.style == MODERN && seed < .75f ? M.panels() : w.style == STONE ? M.stone() : M.plaster();
   auto flat = [&] { for (size_t i = 0; i + 2 < w.p.size(); i += 3) { V3 k[3] = {c, c, c}; g.tri(&w.p[i], &w.n[i], k, base); } };
   // How u and v lie in space.
   Frame f{}; bool found = false;
