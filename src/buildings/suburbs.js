@@ -14,7 +14,8 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `hall`: so many rows of windows, however high the walls; `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed` and `gable` as above;
  * `sheet`: a pitched roof of metal in this colour, or one of these; `felt`: a flat one;
  * `balcony`: { cols, every, from, min, long, court }, see lookSides(); `strip`: windows up the `gable`, { from, to, col, seed };
- * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west.
+ * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west;
+ * `bands`: a level band in another colour on every floor above the first, { col, from, to }, parts of a floor's height; flat roofs only.
  */
 export const LOOKS = {
   ...POSTWAR, ...DISTRICT_LOOKS,
