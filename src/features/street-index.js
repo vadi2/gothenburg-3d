@@ -45,7 +45,8 @@ function* indexStreets(segments, bridges) {
     const hw = kind === RAIL ? 1.4 : roadWidth(s) / 2;
     const hasKerb = kind === MAJOR && KERBED.has(s.c);
     const lines = linesOf(s), ramp = isRamp(s), lanes = isHighway(s) ? highwayLanes(s) : null;
-    for (const xz of deck ? bridges.onGround(s) : [flatToXZArray(s.p)]) {
+    // A road in a cutting (tunnel-mouths.js) only keeps other things away.
+    for (const xz of deck && !s.sunk ? bridges.onGround(s) : [flatToXZArray(s.p)]) {
       let from = 0; // distance along the whole street, so that dashes run on across bends
       for (let i = 0; i + 3 < xz.length; i += 2) {
         const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
@@ -54,6 +55,7 @@ function* indexStreets(segments, bridges) {
         const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw, kind, xz, i, cls: s.c, from, id: count, ramp, lines, lanes };
         from += len;
         grid.insert(p, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
+        if (s.sunk) continue;
         if (hasKerb) kerbed.push(p);
         if (kind === MAJOR) worn.push(p);
         if (kind === RAIL) tracks.push(p);
