@@ -82,6 +82,8 @@ try {
       const foot = roofs.geometry.attributes.aFoot, seen = new Set();
       res.roofs = { small: 0, blocks: 0, unseen: 0, large: 0, open: 0 };
       const up = new ctx.THREE.Raycaster(); up.ray.direction.set(0, 1, 0);
+      const bridges = []; scene.traverse((o) => { if (o.name.startsWith('bridge-') && o.visible) bridges.push(o); });
+      for (const o of bridges) o.visible = false; // a ramp that runs under a roof hides it
       const drawn = () => {
         cam.updateMatrixWorld(); roofs.visible = true;
         const a = middle(); roofs.visible = false;
@@ -105,6 +107,7 @@ try {
         cam.position.set(x, under + 6, z + foot.getW(i) + 4); cam.lookAt(x, under, z); // from outside, above the trees' trunks and walls
         if (!drawn()) res.roofs.unseen++;
       }
+      for (const o of bridges) o.visible = true;
       p.model.visible = true; cam.clearViewOffset();
       return res;
     });
@@ -150,12 +153,13 @@ try {
       }
       return res;
     });
-    // Up and down the ways between the quay and Hisingsbron, as the map draws them: a cycle path and stairs.
+    // Up and down the ways to Hisingsbron, as the map draws them: a cycle path and stairs from the quay, and on the north
+    // side stairs that leave the bridge's footpath halfway along it.
     below.ramps = await street.evaluate(() => {
       const { ctx, player: p } = window.__game;
-      const ways = [[[-88, -920], [-64, -936], [-50, -952], [-36, -962], [-29, -967], [-14, -976]], [[-27, -971], [-34, -966], [-38, -962], [-39, -955], [-30, -961], [-26, -964]]];
+      const ways = [[[-88, -920], [-64, -936], [-50, -952], [-36, -962], [-29, -967], [-14, -976]], [[-27, -971], [-34, -966], [-38, -962], [-39, -955], [-30, -961], [-26, -964]], [[-376.5, -1448.8], [-373.2, -1447.7], [-358.4, -1442.8]]];
       return ways.flatMap((way) => [way, [...way].reverse()]).map((way) => {
-        const [a, b] = way, top = way !== ways[0] && way !== ways[1], end = way[way.length - 1];
+        const [a, b] = way, top = !ways.includes(way), end = way[way.length - 1];
         const deck = ctx.bridges.list.reduce((y, d) => d.pts.reduce((m, q) => (Math.hypot(q.x - a[0], q.z - a[1]) < 1.5 ? Math.max(m, q.y) : m), y), ctx.groundAt(...a));
         p.spawn(...a, Math.atan2(b[0] - a[0], b[1] - a[1])); p.position.y = top ? deck : ctx.groundAt(...a);
         let k = 1, n = 0;
@@ -195,6 +199,18 @@ try {
       }
       ctx.mode = 'ride';
       return { n, through, away, whip: Math.round(whip) };
+    });
+    // Landing at a dead end, in a yard or on a gangway: face the open street, not the wall.
+    const facing = await street.evaluate(() => {
+      const { ctx, player: p } = window.__game, res = { n: 0, wall: 0 };
+      const free = (from, to, dir) => { for (let d = from; d <= to; d++) if (ctx.blockedAt(p.position.x + Math.sin(dir) * d, p.position.z + Math.cos(dir) * d)) return false; return true; };
+      let seed = 3;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 1000; i++) {
+        p.spawnOnRoad((rnd() - 0.5) * 5000, (rnd() - 0.5) * 5000, rnd() * 6.28, true);
+        res.n++; if (!free(1, 5, p.heading) && free(1, 15, p.heading + Math.PI)) res.wall++;
+      }
+      return res;
     });
     // An upright phone shows a narrow strip of the city: the rider must stay in it, in corners and beside walls too.
     const upright = await street.evaluate(() => {
@@ -274,7 +290,7 @@ try {
       return res;
     });
     await street.close();
-    return { lens, posts: result, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed };
+    return { facing, lens, posts: result, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed };
   })();
   if (streetRides) streetRides.catch(() => {}); // reported where it is awaited
   const m = page && await page.evaluate(() => {
@@ -303,6 +319,11 @@ try {
     out.down10 = pace(-0.10, { throttle: 1 });
     out.roll5 = onSlope(-0.05, () => { p.speed = 3; go(30, { throttle: 0 }); return round(p.speed); });
     out.parked10 = onSlope(-0.10, () => { go(5, { throttle: 0 }); return round(Math.abs(p.speed)); });
+    // How far down the picture the rear tyre is, 1 = the lower edge.
+    out.tyre = [0, 0.05, 0.1, 0.15].map((g) => onSlope(g, () => {
+      go(6, { throttle: 1 }); ctx.camera.updateMatrixWorld(); p.model.updateMatrixWorld();
+      return round(-p.model.localToWorld(new ctx.THREE.Vector3(0, 0, -0.55)).project(ctx.camera).y);
+    }));
     out.to5 = onSlope(0, () => { let t = 0; while (p.speed < 5 && t < 20) { go(1 / 60, { throttle: 1 }); t += 1 / 60; } return round(t); });
     out.stopM = onSlope(0, () => { p.speed = 8.5; let n = 0; while (p.speed > 0 && n++ < 600) go(1 / 60, { throttle: -1 }); return round(p.position.z); });
     out.coastM = onSlope(0, () => { p.speed = 8.5; go(60, { throttle: 0 }); return round(p.position.z); });
@@ -409,6 +430,7 @@ try {
     check('scraping a wall rarely stops the bike', m.stuckPct < 5, `${m.stuckPct}% of ${m.rides} rides`);
     check('camera stays out of walls', m.camInsidePct < 0.5, `${m.camInsidePct}% of frames inside`);
     check('camera stays above ground', m.camUnderPct === 0, `${m.camUnderPct}% of frames`);
+    check('uphill the wheels stay in the picture', Math.max(...m.tyre) < 0.98 && Math.min(...m.tyre) > 0.6, `rear tyre at ${m.tyre.join(', ')} of the way to the lower edge on 0, 5, 10 and 15%`);
     check('camera has no jolts', m.camJump < 13, `largest change ${m.camJump} m/s in one frame`);
     check('the view never whips round', m.whip < 200, `at most ${m.whip}° per second`);
     check('corners within grip, sprinting wider', m.corner.every((c) => c.g < 0.95 && c.lean > 15 && c.lean < 40) && m.corner[1].radius > m.corner[0].radius * 1.5, m.corner.map((c) => `${c.radius} m at ${c.g} g, leaning ${c.lean}°`).join('; '));
@@ -418,7 +440,7 @@ try {
     check('landing hands over without a jump', m.handover.metres < 0.5 && m.handover.degrees < 2, `${m.handover.metres} m, ${m.handover.degrees}°`);
   }
   if (streetRides) {
-    const { lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed } = await streetRides;
+    const { facing, lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed } = await streetRides;
     const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
     check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20°`);
     check('ramps and stairs lead up to Hisingsbron and down again', below.ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
@@ -435,6 +457,7 @@ try {
     check('the camera stays below the ceiling in gateways', gateways.rides > 40 && gateways.above === 0, `${gateways.above} of ${gateways.rides} rides went above it`);
     check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
     check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
+    check('landings face the open street', facing.wall <= facing.n * 0.01, `${facing.wall} of ${facing.n} face a wall with the way behind free`);
     check('landings turn calmly', shots.whip < 200, `at most ${shots.whip}° per second`);
     check('the rider is there while landing', shots.away === 0, `missing in ${shots.away} of ${shots.n}`);
   }
