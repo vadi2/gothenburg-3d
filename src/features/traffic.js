@@ -27,6 +27,7 @@ const LANE_CAPACITY_GAP = 14;            // metres kept free around a newly plac
 const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-details.js
 const BUILD_BUDGET_MS = 6;               // per frame, while the lane network is being built
 const NEAR = { standard: 42, cinematic: 110 }, MAX_NEAR = 48; // metres within which vehicles get their detailed model, and how many of a type
+const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to where the plainest shape is enough
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
 const TYPES = Object.entries({ hatch: 0.42, estate: 0.42, van: 0.16, bus: 0 }).map(([name, share]) => {
@@ -1017,7 +1018,9 @@ function createFleet(ctx) {
   };
   const models = new Map(), reach = NEAR[ctx.quality] ?? NEAR.standard;
   const finish = (steps) => { for (;;) { const s = steps.next(); if (s.done) return s.value; } };
-  for (const type of TYPES) models.set(type, { far: [mesh(`traffic-${type.name}`, finish(buildVehicle(THREE, type.spec, false)).body, paint, MAX_VEHICLES)], near: null });
+  for (const type of TYPES) models.set(type, { 
+    far: [mesh(`traffic-${type.name}`, finish(buildVehicle(THREE, type.spec, false)).body, paint, MAX_VEHICLES)],
+    plain: [mesh(`traffic-${type.name}-plain`, finish(buildVehicle(THREE, type.spec, false, true)).body, paint, MAX_VEHICLES)], near: null });
   const beams = createBeams(ctx);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ');
   const pos = new THREE.Vector3(), size = new THREE.Vector3(), shift = new THREE.Matrix4();
@@ -1039,11 +1042,11 @@ function createFleet(ctx) {
       beams.material.opacity = 0.5 * night.value;
       beams.count = 0;
       for (const v of vehicles) {
-        const { near, far } = models.get(v.type);
-        const close = near && Math.hypot(v.x - eye.x, v.y - eye.y, v.z - eye.z) < reach + v.type.length / 2 && near[0].count < MAX_NEAR;
+        const { near, far, plain } = models.get(v.type), away = Math.hypot(v.x - eye.x, v.y - eye.y, v.z - eye.z) - v.type.length / 2;
+        const close = near && away < reach && near[0].count < MAX_NEAR;
         R.set(v.pitch, v.heading, v.tilt);
         M.compose(pos.set(v.x, v.y, v.z), Q.setFromEuler(R), size.setScalar(Math.max(v.grow, 0.01)));
-        for (const m of close ? near : far) {
+        for (const m of close ? near : away > PLAIN[ctx.quality] ? plain : far) {
           const i = m.count++;
           m.setMatrixAt(i, M);
           m.setColorAt(i, v.paint);

@@ -4,7 +4,8 @@
 // a wall going up from the sill or wheel arch, a rounded shoulder and a lid. The cabin is a second hull on top, leaning
 // in from the belt line to the roof. Lamps, trim and door gaps are strips laid on the wall, so they follow its curves.
 // Models face +z, stand on y = 0, and have x = left, metres. `near` models have an interior, a driver and separate
-// see-through glass; the others are the same shape with fewer triangles and dark panes.
+// see-through glass; the others are the same shape with fewer triangles and dark panes. `plain` ones, for far away, also
+// leave out what is a pixel or two there: wheel housings, trim, plates, mirrors, rims.
 
 /** What a vertex belongs to; the shader in features/traffic.js treats these differently. FIXED keeps its own colour. */
 export const PART = {
@@ -152,7 +153,7 @@ function stations(list) {
 }
 
 /** Returns { body, glass }; glass is null for far models. Yields now and then, so a frame can come in between. */
-export function* buildVehicle(THREE, spec, near) {
+export function* buildVehicle(THREE, spec, near, plain = false) {
   const m = new Mesher(), glass = near ? new Mesher() : null;
   const { L, W, H, sill, tyre } = spec, f = L / 2, a = W / 2, arch = tyre + 0.07, [cabinF, cabinR] = spec.cabin;
   const o = outline(a, f, -f, spec.square);
@@ -165,36 +166,39 @@ export function* buildVehicle(THREE, spec, near) {
     return sill;
   };
   const wall = (t, y, out = 0) => { const [x, z] = o.at(t), d = inset(y) - out; return [x * (1 - d / a), y, z * (1 - d / f)]; };
-  const R = spec.bus ? 0.03 : 0.07, crown = spec.bus ? 0 : 0.045, nw = near ? 6 : 1, ns = near ? 3 : 1, nt = near ? 3 : 1;
-  const ts = [...range(near ? 6 : 1, 0, o.front(a * 0.7)), ...range(near ? 8 : 2, o.front(a * 0.7), o.z(f * 0.8)), ...range(near ? 6 : 2, o.z(-f * 0.8), o.rear(a * 0.7)), ...range(near ? 5 : 1, o.rear(a * 0.7), 1),
+  const R = spec.bus ? 0.03 : 0.07, crown = spec.bus ? 0 : 0.045, nw = near ? 6 : 1, ns = near ? 3 : plain ? 0 : 1, nt = near ? 3 : 1;
+  const ts = [...range(near ? 6 : 1, 0, o.front(a * 0.7)), ...range(near ? 8 : plain ? 1 : 2, o.front(a * 0.7), o.z(f * 0.8)), ...range(near ? 6 : plain ? 1 : 2, o.z(-f * 0.8), o.rear(a * 0.7)), ...range(near ? 5 : 1, o.rear(a * 0.7), 1),
     ...range(near ? 10 : 1, o.z(f * 0.8), o.z(-f * 0.8)), o.z(cabinF), o.z(Math.max(cabinR, -f * 0.98))];
-  for (const w of spec.axles) for (const k of range(near ? 14 : 4, 0, Math.PI)) ts.push(o.z(w + Math.cos(k) * arch * 0.9999));
+  for (const w of spec.axles) for (const k of range(near ? 14 : plain ? 2 : 4, 0, Math.PI)) ts.push(o.z(w + Math.cos(k) * arch * 0.9999));
   const us = stations(ts), nj = nw + ns + nt;
   const inCabin = (t) => { const z = o.at(t)[1]; return z < cabinF - 0.02 && z > cabinR + 0.02; };
+  const edge = plain ? 0 : R; // plain: a sharp shoulder, so the wall itself has to reach the lid
   m.grid(us.length - 1, nj, (i, j) => {
     const t = us[i], z = o.at(t)[1], yt = top(z);
-    if (j <= nw) return wall(t, lerp(bottom(z), yt - R, j / nw));
-    const k = Math.min(1, (j - nw) / ns) * Math.PI / 2, p = wall(t, yt - R), r = R * (1 - Math.cos(k));
-    p[0] *= 1 - r / a; p[2] *= 1 - r / f; p[1] = yt - R + R * Math.sin(k);
+    if (j <= nw) return wall(t, lerp(bottom(z), yt - edge, j / nw));
+    const k = (ns ? Math.min(1, (j - nw) / ns) : 1) * Math.PI / 2, p = wall(t, yt - edge), r = edge * (1 - Math.cos(k));
+    p[0] *= 1 - r / a; p[2] *= 1 - r / f; p[1] = yt - edge + edge * Math.sin(k);
     if (j > nw + ns) { const w = (j - nw - ns) / nt; p[0] *= 1 - w; p[1] += crown * smooth((f - Math.abs(p[2])) / 0.5) * (1 - (1 - w) ** 2); }
     return p;
-  }, (i, j) => (j >= nw + ns && inCabin((us[i] + us[i + 1]) / 2) ? null : [0xffffff, P.PAINTED]), { mirror: true, seam: true });
+  }, (i, j) => (!plain && j >= nw + ns && inCabin((us[i] + us[i + 1]) / 2) ? null : [0xffffff, P.PAINTED]), { mirror: true, seam: true });
   yield;
   // Wheel housings and floor.
-  for (const w of spec.axles) m.grid(near ? 10 : 4, 1, (i, j) => {
+  if (!plain) for (const w of spec.axles) m.grid(near ? 10 : 4, 1, (i, j) => {
     const k = (i / (near ? 10 : 4)) * Math.PI, z = w + Math.cos(k) * arch, y = Math.max(sill, tyre + Math.sin(k) * arch);
     return [j ? wall(o.z(z), y)[0] : a - 0.45, y, z];
   }, [GAP, P.CABIN], { mirror: true });
-  for (const w of spec.axles) m.grid(near ? 10 : 4, 1, (i, j) => { // closes the housing behind the wheel
+  if (!plain) for (const w of spec.axles) m.grid(near ? 10 : 4, 1, (i, j) => { // closes the housing behind the wheel
     const k = (i / (near ? 10 : 4)) * Math.PI;
     return [a - 0.45, j ? Math.max(sill, tyre + Math.sin(k) * arch) : sill, w + Math.cos(k) * arch];
   }, [GAP, P.CABIN], { mirror: true });
   const wheelAt = (z) => spec.axles.some((w) => Math.abs(z - w) < arch * 0.99);
-  m.grid(us.length - 1, 1, (i, j) => { const p = wall(us[i], sill); return [j ? 0 : wheelAt(p[2]) ? a - 0.45 : p[0], sill, p[2]]; }, [GAP, P.CABIN], { mirror: true });
+  if (!plain) m.grid(us.length - 1, 1, (i, j) => { const p = wall(us[i], sill); return [j ? 0 : wheelAt(p[2]) ? a - 0.45 : p[0], sill, p[2]]; }, [GAP, P.CABIN], { mirror: true });
 
   /** A strip on the wall from t0 to t1, between heights lo and hi (numbers or functions of 0..1 along it). */
   const strip = (t0, t1, lo, hi, look, { n = 6, k = 1, out = 0.006 } = {}) => {
-    if (!near) n = Math.max(1, Math.ceil(n / 3));
+    if (plain && ![P.HEADLIGHT, P.BRAKE_LIGHT, P.BLINK_LEFT].includes(typeof look === 'function' ? look(0, 0, 1)[1] : look[1])) return; // lamps only
+    if (!near) n = Math.max(1, Math.ceil(n / (plain ? 6 : 3)));
+    if (plain) k = 1;
     const h = (v, s) => (typeof v === 'function' ? v(s) : v);
     m.grid(n, k, (i, j) => wall(lerp(t0, t1, i / n), lerp(h(lo, i / n), h(hi, i / n), j / k), out), look, { mirror: true, seam: true });
   };
@@ -220,7 +224,7 @@ export function* buildVehicle(THREE, spec, near) {
     m.box(0, y, sz * (f + 0.008), 0.52, 0.115, 0.02, [PLATE, P.FIXED]);
     if (near) for (const x of [-0.19, -0.125, -0.06, 0.06, 0.125, 0.19]) m.box(x, y, sz * (f + 0.0185), 0.04, 0.066, 0.004, [INK, P.FIXED]);
   };
-  plate(1, low + 0.2); plate(-1, spec.bus ? 0.62 : spec.rearPane ? 0.7 : 0.62);
+  if (!plain) plate(1, low + 0.2); if (!plain) plate(-1, spec.bus ? 0.62 : spec.rearPane ? 0.7 : 0.62);
 
   yield;
   // ---- cabin
@@ -234,12 +238,12 @@ export function* buildVehicle(THREE, spec, near) {
   };
   const windows = [[0, base.front((a - 0.075) * 0.86)], ...spec.panes.map(([p, q]) => [base.z(p), base.z(q)])];
   if (spec.rearPane) windows.push([base.rear((a - 0.075) * (spec.bus ? 0.8 : 0.82)), 1]);
-  const vs = stations([0, 1, ...windows.flat(), ...windows.flatMap(([p, q]) => range(near ? 5 : 1, p, q)), ...range(near ? 6 : 2, windows[0][1], windows[1][0]), ...(near ? range(8, windows.at(spec.rearPane ? -2 : -1)[1], spec.rearPane ? windows.at(-1)[0] : 1) : range(2, windows.at(spec.rearPane ? -2 : -1)[1], 1))]);
+  const vs = stations([0, 1, ...windows.flat(), ...windows.flatMap(([p, q]) => range(near ? 5 : 1, p, q)), ...range(near ? 6 : plain ? 1 : 2, windows[0][1], windows[1][0]), ...(near ? range(8, windows.at(spec.rearPane ? -2 : -1)[1], spec.rearPane ? windows.at(-1)[0] : 1) : (plain ? [base.z(cabinR + 0.25), base.rear(a * 0.7), 1] : range(2, windows.at(spec.rearPane ? -2 : -1)[1], 1)))]);
   const isPane = (i) => { const t = (vs[i] + vs[i + 1]) / 2; return windows.findIndex(([p, q]) => t > p && t < q); };
-  const heights = [0, 0.07, ...(near ? [0.27, 0.47, 0.67] : []), pane, 1], nh = heights.length - 1, curve = near ? 3 : 1, roofN = near ? 4 : 1;
+  const heights = [0, 0.07, ...(near ? [0.27, 0.47, 0.67] : []), pane, 1], nh = heights.length - 1, curve = near ? 3 : plain ? 0 : 1, roofN = near ? 4 : 1;
   const cabin = (i, j) => {
     if (j <= nh) return shell(vs[i], heights[j]);
-    const p = shell(vs[i], 1), k = Math.min(1, (j - nh) / curve) * Math.PI / 2, r = 0.07 * (1 - Math.cos(k)), mid = (spec.roof[0] + spec.roof[1]) / 2;
+    const p = shell(vs[i], 1), k = (curve ? Math.min(1, (j - nh) / curve) : 1) * Math.PI / 2, r = 0.07 * (1 - Math.cos(k)), mid = (spec.roof[0] + spec.roof[1]) / 2;
     p[0] *= 1 - r / a; p[2] = mid + (p[2] - mid) * (1 - r / f); p[1] = yr + 0.05 * Math.sin(k);
     if (j > nh + curve) { const w = (j - nh - curve) / roofN; p[0] *= 1 - w; p[1] += 0.025 * (1 - (1 - w) ** 2); }
     return p;
@@ -252,9 +256,9 @@ export function* buildVehicle(THREE, spec, near) {
   }, { mirror: true, seam: true });
 
   yield;
-  for (const s of [-1, 1]) for (const w of spec.axles) wheel(m, s, a - 0.02, w, tyre, near, spec.axles.indexOf(w) === 0);
+  for (const s of [-1, 1]) for (const w of spec.axles) wheel(m, s, a - 0.02, w, tyre, near, plain, spec.axles.indexOf(w) === 0);
   yield;
-  mirrors(m, spec, shell, windows, near);
+  if (!plain) mirrors(m, spec, shell, windows, near);
   if (spec.bus) busDetails(m, spec, near);
   if (!near) return { body: m.geometry(THREE), glass: null };
 
@@ -284,14 +288,17 @@ export function* buildVehicle(THREE, spec, near) {
 }
 
 /** Turned profile: tyre, rim and, up close, spokes with the brake disc behind them. */
-function wheel(m, s, outer, z, r, near, steered) {
-  const part = steered ? P.STEERED_WHEEL : P.WHEEL, n = near ? 24 : 9, rim = r * 0.68, w = r > 0.4 ? 0.28 : 0.21;
+function wheel(m, s, outer, z, r, near, plain, steered) {
+  const part = steered ? P.STEERED_WHEEL : P.WHEEL, n = near ? 24 : plain ? 6 : 9, rim = r * 0.68, w = r > 0.4 ? 0.28 : 0.21;
   m.centre = [s * (outer - w / 2), r, z];
   const turn = (profile, look) => m.grid(n, profile.length - 1, (i, j) => {
     const k = (i / n) * 2 * Math.PI * -s, [q, x] = profile[j];
     return [s * (outer - x), r + Math.sin(k) * q, z + Math.cos(k) * q];
   }, look, { inside: false });
-  if (!near) {
+  if (plain) {
+    turn([[r, 0.14], [r, 0]], [RUBBER, part]);
+    turn([[r, 0], [rim, 0], [0.001, 0]], (i, j) => [j ? ALLOY : RUBBER, part]);
+  } else if (!near) {
     turn([[r, 0.14], [r, 0.02], [rim, 0]], [RUBBER, part]);
     turn([[rim, 0], [0.001, 0.02]], (i) => [i % 2 ? ALLOY : DISC, part]);
   } else {
