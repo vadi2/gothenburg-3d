@@ -71,7 +71,7 @@ addEventListener('keydown', (e) => {
 function land(x, z, instant = false) {
   const swoop = !instant && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   // From the air: ride off the way you were looking, so that the view need not swing round.
-  player.spawnOnRoad(x, z, swoop ? Math.atan2(x - camera.position.x, z - camera.position.z) : null);
+  player.spawnOnRoad(x, z, swoop ? Math.atan2(x - camera.position.x, z - camera.position.z) : null, swoop);
   if (!swoop) { ctx.mode = 'ride'; return; }
   ctx.mode = 'landing';
   fly.landing = createLanding(ctx);

@@ -65,9 +65,9 @@ export default {
       // u = along the kerb, v = towards the street.
       const ux = Math.sin(s.heading), uz = Math.cos(s.heading), vx = Math.sin(s.facing), vz = Math.cos(s.facing);
       const { slope, tilt } = s, base = s.base + (s.raised ? SLAB_KERBED : SLAB_FLAT);
-      const put = (im, idx, along, out, up = 0, scale = null) => {
+      const put = (im, idx, along, out, up = 0, scale = null, turn = 0) => {
         d.position.set(s.x + ux * along + vx * out, base + slope * along + tilt * out + up, s.z + uz * along + vz * out);
-        d.rotation.set(0, s.facing, 0);
+        d.rotation.set(0, s.facing + turn, 0);
         if (scale) d.scale.set(...scale); else d.scale.set(1, 1, 1);
         d.updateMatrix();
         im.setMatrixAt(idx, d.matrix);
@@ -75,7 +75,10 @@ export default {
       for (let j = 0; j < DOCKS; j++) {
         const along = (j - (DOCKS - 1) / 2) * SPACING + 0.3;
         put(docks, k++, along, -0.8);
-        if (hash01(`${i}:${j}`) < 0.65) put(bikes, parked++, along, 0.1);
+        if (hash01(`${i}:${j}`) < 0.65) { // nobody parks quite straight: turned a little around the dock
+          const turn = (hash01(`turn ${i}:${j}`) - 0.5) * 0.11, side = Math.sin(s.facing - s.heading); // side: which way along the kerb is a left turn
+          put(bikes, parked++, along - side * 0.9 * Math.sin(turn), 0.1, 0, null, turn);
+        }
       }
       bikesOf.push([first, parked]);
       put(sign, i, -HALF_LEN + 0.3, -0.5);

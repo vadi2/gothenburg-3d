@@ -241,6 +241,13 @@ function nested(buildings) {
   return out;
 }
 
+/** Whether the facade is that of a landshövdingehus, stone house, lamella block, wooden house or church. */
+export function isOldHouse(b) {
+  const rings = b.r.map((r, i) => orient(r, i === 0)), area = rings.reduce((a, r) => a + signedArea(r), 0);
+  const style = classify(b, b.h / 10, area, Math.hypot(rings[0][0], rings[0][1]));
+  return (style >= LANDSHOVDING && style <= WOOD) || style === CHURCH;
+}
+
 function isLow(b, style) { return style === PLAIN && !!b.g && !b.mh && b.h < 60 && LOW.has(b.c); }
 
 export const extruder = {
