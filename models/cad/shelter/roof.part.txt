@@ -1,0 +1,21 @@
+partdown 2
+part "Roof" {
+  material "6061-T6"
+  color "#5d6469"
+  made by bend then coat
+  use steel = part("steel.part")
+  param over_x: length = 230 in 100..700 "Overhang at the ends"
+  param over_y: length = 240 in 100..500 "Overhang in front and behind"
+  param edge: length = 46 in 30..80 "Height of the edge"
+  param rise: length = 105 in 0..300 "Rise of the curve"
+  let hx = steel.span / 2 + over_x
+  let hy = steel.depth / 2 + over_y
+  let z0 = steel.height + 4
+  // A thin roof, curved from front to back.
+  sketch section on yz {
+    outline = path([-hy, z0], line([hy, z0]), line([hy, z0 + edge]), arc([-hy, z0 + edge], through: [0, z0 + edge + rise]))
+  }
+  roof = extrude(section, 2 * hx, both: true)
+  soft_rim = fillet(edges(roof.start + roof.end, roof.sides) + edges(roof.front + roof.back), 9)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

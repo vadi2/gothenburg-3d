@@ -1,0 +1,10 @@
+partdown 2
+part "Lamp" {
+  material "PETG"
+  color "#f6f2e4"
+  bought
+  use roof = part("roof.part")
+  sketch section on yz { tube = rect(90, 34, center: [-100, roof.z0 - 15], corner: 12) }
+  lamp = extrude(section, 2600, both: true)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

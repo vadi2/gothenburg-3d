@@ -67,6 +67,7 @@ because nearly every surface and object is drawn by code. So bring in the real t
 - **Scanned or modelled objects** where a hand-built shape gives itself away. Poly Haven has plants, rocks, street seating.
   Microsoft Rocketbox (MIT, github.com/microsoft/Microsoft-Rocketbox) has 115 rigged, textured people: T13, try these in place
   of the built ones, in Cinematic first. T14, T02, T10: look for cars, trees and tram parts with a licence that allows it.
+- **Manufactured things without a ready model** (wheels, lamps, signals, railings): design them in 3D Builds, see `docs/3d-builds.md`.
 - **Real skies.** Poly Haven's HDRIs, for the light and reflections as well as the picture (T18).
 - **Reference photos.** Before a round, look at real photos of the place or thing (web search, Wikimedia Commons) and copy its
   real proportions, colours, dirt and wear. A photo used only as reference never goes into the repository.
