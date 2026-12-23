@@ -192,7 +192,7 @@ vec3 nightLight(vec3 c) {
   if (k == 0) return vec3(0.0);
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
-  if (k == 15) return vec3(1.0, 0.56, 0.22) * 0.75;
+  if (k == 15) return vec3(1.0, 0.56, 0.22) * (0.42 + 0.6 * sNoise(vSurf * 0.45 + 11.0)); // brighter near the lamps inside
   if (k == 10) {
     float a = atan(vSpot.y, vSpot.x) / 6.2832, q = a * 3.0 - length(vSpot.xy) * 0.02 - uClock * 0.08;
     vec3 h = 0.5 + 0.5 * cos(6.2832 * (q + vec3(0.0, 0.33, 0.67)));
