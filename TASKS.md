@@ -71,5 +71,5 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
   the corner, that `closed-streets` calls it the wrong way (once in some 200 landings there, on `main`).
 
 **T24 (highways and railways)**
-- (-2472,-323), (2382,-1794), (2262,2485): bridges with only 2 to 3 m of room over a street, 8 in all (`low bridge over a street`).
+- (-2472,-323), (2262,2485): bridges with only 2 to 3 m of room over a street (`low bridge over a street`).
 - (121,-616): Gullbergs Strandgata ends in nothing.

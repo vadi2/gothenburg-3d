@@ -111,7 +111,11 @@ try {
           const on = br || tu || lv ? null : closedAt(v.x, v.z);
           if (on) driving.set(on, at);
           if (v.lane.seg.ow) oneway++;
-          if (wrongWay(v)) against.set(n ?? v.lane.seg.c, at);
+          if (wrongWay(v)) { // where, how far along its lane, and how often in a row (every half second), to tell a wide turn from a wrong way
+            const times = v.lastWrong?.i === i - 5 ? v.lastWrong.times + 1 : 1;
+            v.lastWrong = { i, times };
+            against.set(n ?? v.lane.seg.c, `${at} (${v.type.name}, ${v.s.toFixed(1)} of ${v.lane.length.toFixed(1)} m, ${Math.round(v.heading * 57.3)}°, ${times} x)`);
+          }
         }
       }
       seen += met.size;
