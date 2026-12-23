@@ -62,10 +62,16 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
       const RISE = 0.17, TREAD = 0.31, turn = Math.atan2(nx, nz);
       const low = (d) => Math.min(...[-w / 2, 0, w / 2].map((o) => ctx.heightAt(...world(sx + nx * d + nz * o, sz + nz * d - nx * o)))) - ground;
       let d = 0, y = top, run = landing;
+      const above = [], below = []; // outline of the body under the treads: [distance, height]
       for (let i = 0; i < 45 && y > low(d + run) + 0.04; i++) {
         const foot = low(d + run) - 0.6, mid = d + run / 2;
-        parts.add(new THREE.BoxGeometry(w, y - foot, run), i % 2 ? C.granite : C.step, new THREE.Matrix4().makeRotationY(turn).setPosition(sx + nx * mid, (y + foot) / 2, sz + nz * mid));
+        parts.add(new THREE.BoxGeometry(w + 0.05, RISE, run + 0.03), i % 2 ? TREAD_PALE : C.step, new THREE.Matrix4().makeRotationY(turn).setPosition(sx + nx * mid, y - RISE / 2, sz + nz * mid)); // stone tread with a nosing
+        above.push(new THREE.Vector2(d, y - RISE), new THREE.Vector2(d + run, y - RISE)); below.unshift(new THREE.Vector2(d + run, Math.min(foot, y - RISE - 0.05)), new THREE.Vector2(d, Math.min(foot, y - RISE - 0.05)));
         d += run; run = TREAD; y -= RISE;
+      }
+      if (above.length) { // one solid body, so the courses of its side walls run through
+        const turned = new THREE.Matrix4().makeBasis(new THREE.Vector3(nx, 0, nz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-nz, 0, nx));
+        parts.add(new THREE.ExtrudeGeometry(new THREE.Shape([...above, ...below]), { depth: w, bevelEnabled: false }), C.granite, turned.setPosition(sx + nz * w / 2, 0, sz - nx * w / 2));
       }
       if (top - y < 0.3) return;
       for (const o of [-w / 2 + 0.12, w / 2 - 0.12]) { // handrails
@@ -211,6 +217,11 @@ vec3 surface(vec3 c) {
   if (k == 3) return c * (1.0 - 0.34 * sLine(p.y, 0.36, 0.08, px.y) - 0.2 * sLine(p.x, 0.24, 0.05, px.x));
   if (k == 4) return sBlocks(c, p, vec2(0.36, 0.3), 0.03, 0.3, c * 0.5, px);
   if (k == 5) return c * (1.0 - 0.3 * sLine(p.x, 0.62, 0.06, px.x)) * (0.9 + 0.2 * sNoise(vec2(p.x * 2.2, p.y * 0.3) + 9.0));
+  if (k == 6) { // lime plaster: coats of slightly different age, chalky where the sun has bleached it, and a fine grain
+    float coat = 0.6 * sNoise(p * vec2(0.3, 0.42) + 60.0) + 0.4 * sNoise(p * 1.4 + 5.0);
+    c = mix(c, dot(c, vec3(0.34)) * vec3(1.06, 1.0, 0.9), 0.34 * smoothstep(0.4, 0.75, coat));
+    return c * (1.0 + 0.1 * (sNoise(p * 16.0) - 0.5) * (1.0 - smoothstep(0.02, 0.07, max(px.x, px.y))));
+  }
   if (k == 7) return c * (1.0 - 0.4 * sLine(p.x, 0.22, 0.03, px.x));
   if (k == 8 || k == 16) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
   return c;
@@ -287,6 +298,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
 }
 `;
 
+const TREAD_PALE = paint('#a09a8d', 'step');
 const NICHE = paint('#a5906a', 'brick');
 /** Tiny modelling kit: collects coloured primitives and merges them into one BufferGeometry. */
 export function createKit(THREE) {

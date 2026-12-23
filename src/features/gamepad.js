@@ -60,7 +60,7 @@ export default {
         }
         if (player.bumps > lastBumps) pad.vibrationActuator?.playEffect?.('dual-rumble', { duration: 120, strongMagnitude: 0.6, weakMagnitude: 0.3 })?.catch?.(() => {});
         lastBumps = player.bumps;
-        if (hit(2)) player.spawnOnRoad(player.position.x, player.position.z);
+        if (hit(2)) player.spawnOnRoad(player.position.x, player.position.z, player.heading);
         if (hit(3)) press('KeyF');
       } else if (mode === 'fly') {
         hold('KeyW', y < -0.35 || !!now[12]); hold('KeyS', y > 0.35 || !!now[13]);

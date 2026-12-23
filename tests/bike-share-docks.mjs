@@ -9,8 +9,9 @@
 //   visible - dock pixels are really drawn when seen from the street
 //   ride    - the real bike physics gets 20 m away from the docks
 // It measures the rendered instance matrices and raw data, not what the feature claims about itself.
-// Build first (npm run build). Usage: node tests/bike-share-docks.mjs [outDir] [--workers=1]
-// Writes bike-share-report.json and bike-share-grid.png (9 stations); exits 1 if any station fails.
+// Build first (npm run build). Usage: node tests/bike-share-docks.mjs [outDir] [--workers=1] [--part=1/2]
+// --part=1/2 visits every second station, --part=2/2 the others; run-all.mjs runs both.
+// Writes bike-share-report.json and bike-share-grid.png (9 stations over all parts); exits 1 if any station fails.
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -23,6 +24,8 @@ const args = process.argv.slice(2);
 const out = args.find((a) => !a.startsWith('--')) || 'test-results';
 // One page is fastest without a graphics card: software rendering already uses every core, and each page loads the city.
 const workers = Number(args.find((a) => a.startsWith('--workers='))?.split('=')[1]) || 1;
+const [part, parts] = args.find((a) => a.startsWith('--part='))?.split('=')[1].split('/').map(Number) ?? [1, 1];
+if (!(part >= 1 && part <= parts)) throw new Error('--part: expected 1/2 or 2/2');
 mkdirSync(out, { recursive: true });
 const t0 = Date.now();
 const PORT = 5200 + Math.floor(Math.random() * 700); // stays below 6000, which Chromium blocks
@@ -45,7 +48,7 @@ try {
     const expected = await page.evaluate(setup);
     const results = [], shots = [];
     const every = Math.floor(expected / 9);
-    for (let i = w; i < expected; i += workers) {
+    for (let i = part - 1 + w * parts; i < expected; i += workers * parts) {
       results.push(await page.evaluate((id) => window.__dockTest.check(id), i));
       if (i % every === 0 && i / every < 9) shots.push({ i, url: await page.evaluate((id) => window.__dockTest.shot(id), i) });
     }
@@ -54,7 +57,7 @@ try {
     return { expected, results, shots, errors: [...errors, ...pageErrors] };
   }));
 
-  const expected = runs[0].expected;
+  const expected = Array.from({ length: runs[0].expected }, (_, i) => i).filter((i) => i % parts === part - 1).length;
   const results = runs.flatMap((r) => r.results).sort((a, b) => a.id - b.id);
   const errors = [...new Set(runs.flatMap((r) => r.errors))];
   const failed = results.filter((r) => r.fails.length);
@@ -68,7 +71,7 @@ try {
   writeFileSync(`${out}/bike-share-report.json`, JSON.stringify({ summary, results }, null, 1));
 
   const shots = runs.flatMap((r) => r.shots).sort((a, b) => a.i - b.i);
-  const grid = await browser.newPage({ viewport: { width: 1440, height: 810 } });
+  const grid = await browser.newPage({ viewport: { width: 1440, height: 270 * Math.ceil(shots.length / 3) } });
   await grid.setContent(`<body style="margin:0;display:grid;grid-template-columns:repeat(3,480px);font:14px sans-serif">${shots.map((s) =>
     `<div style="position:relative;height:270px"><img src="${s.url}" width=480 height=270><b style="position:absolute;left:6px;top:4px;color:#fff;background:#0008;padding:2px 6px">#${s.i}</b></div>`).join('')}</body>`);
   await grid.screenshot({ path: `${out}/bike-share-grid.png` });
