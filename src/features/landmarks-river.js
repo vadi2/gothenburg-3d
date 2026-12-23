@@ -30,7 +30,7 @@ export default {
     const [{ buildings }, { water }, { segments }] = await Promise.all([ctx.load('buildings'), ctx.load('water'), ctx.load('roads')]);
     const group = new THREE.Group();
     group.name = 'landmarks-river';
-    const mat = glassMaterial(ctx);
+    const mat = surfaceMaterial(ctx);
     const ropeMat = new THREE.LineBasicMaterial({ color: '#3a332b' });
 
     const models = [
@@ -130,23 +130,21 @@ export default {
   },
 };
 
-/** Vertex-coloured Lambert for all models here. Glass panes (attribute `glass` = mirror, lit) reflect a sketch of the
- * city: sky, clouds, a skyline and the sun, more so at grazing angles, each pane a little out of true. They glow from
- * inside after dark. Everything else gets wear: soft blotches, streaks down the walls and grime at the foot. */
-function glassMaterial(ctx) {
+/**
+ * One physically based material for all models here; the sky is mirrored through the environment map (sky-env.js).
+ * The vertex attribute `glass` = (surface, lit) tells the surfaces apart:
+ *   surface > 0.01  glass, and how strongly it mirrors: dark behind, each pane a little out of true, lit from inside at night
+ *   0               matte: stone, brick, wood
+ *   -1..0           paint and enamel, -roughness
+ *   < -1            bare metal, -1 - roughness
+ * Everything but glass gets wear: soft blotches, streaks down the walls and grime at the foot, duller where it is worn.
+ */
+function surfaceMaterial(ctx) {
   const { THREE } = ctx;
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const sky = { value: new THREE.Color('#b7cbdc') }, night = ctx.sky?.uniforms?.night ?? { value: 0 };
-  const sun = { value: new THREE.Vector3(0, 1, 0) }, shine = { value: new THREE.Color() };
-  // Follow the fog and the sun, so the panes change with the time of day.
-  ctx.onUpdate(() => {
-    if (ctx.scene.fog) sky.value.copy(ctx.scene.fog.color);
-    if (!ctx.sun) return;
-    sun.value.copy(ctx.sun.position).sub(ctx.sun.target.position).normalize();
-    shine.value.copy(ctx.sun.color).multiplyScalar(Math.min(1, ctx.sun.intensity / 2) * (1 - night.value));
-  });
+  const mat = new THREE.MeshStandardMaterial({ name: 'river-landmarks', vertexColors: true });
+  const night = ctx.sky?.uniforms?.night ?? { value: 0 };
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uSky: sky, uNight: night, uSun: sun, uShine: shine });
+    sh.uniforms.uNight = night;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 glass;\nvarying vec2 vGlass;\nvarying vec3 vWorldP, vWorldN;\nvarying float vUp;')
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -156,7 +154,6 @@ function glassMaterial(ctx) {
         vWorldN = mat3(modelMatrix) * objectNormal;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform vec3 uSky, uSun, uShine;
         uniform float uNight;
         varying vec2 vGlass;
         varying vec3 vWorldP, vWorldN;
@@ -167,7 +164,14 @@ function glassMaterial(ctx) {
           return mix(mix(lrHash(i), lrHash(i + vec2(1, 0)), f.x), mix(lrHash(i + vec2(0, 1)), lrHash(i + vec2(1, 1)), f.x), f.y);
         }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        if (vGlass.x < 0.01) {
+        bool pane = vGlass.x > 0.01;
+        float rough = 0.95, metal = 0.0, bend;
+        if (pane) {
+          diffuseColor.rgb *= 1.0 - 0.3 * vGlass.x; // a room behind it, not paint
+          rough = 0.05;
+          // No pane is quite flat or quite upright: vGlass.x differs from pane to pane.
+          bend = lrNoise(vec2(vWorldP.x + vWorldP.z, vWorldP.y) * 0.6) - 0.5;
+        } else {
           float across = abs(vWorldN.x) > abs(vWorldN.z) ? vWorldP.z : vWorldP.x, wall = 1.0 - smoothstep(0.3, 0.7, abs(vWorldN.y));
           vec2 flatP = mix(vWorldP.xz, vec2(across, vWorldP.y), step(0.5, wall));
           float blotch = lrNoise(flatP * 0.7), wear = (blotch - 0.5) * 0.15;
@@ -176,31 +180,28 @@ function glassMaterial(ctx) {
             wear -= wall * 0.18 * (1.0 - smoothstep(0.0, 1.6, vUp + blotch * 0.8));
           }
           diffuseColor.rgb *= 1.0 + wear;
-        }`)
-      .replace('#include <opaque_fragment>', `if (vGlass.x > 0.0) {
-          vec3 V = normalize(vWorldP - cameraPosition), N = normalize(vWorldN);
-          // No pane is quite flat or quite upright: vGlass.x differs from pane to pane.
-          float bend = lrNoise(vec2(vWorldP.x + vWorldP.z, vWorldP.y) * 0.6) - 0.5;
-          N = normalize(N + vec3(bend, bend + sin(vGlass.x * 91.0) * 0.5, -bend) * 0.035);
-          vec3 R = reflect(V, N);
-          vec3 up = mix(uSky, uSky * vec3(0.42, 0.6, 0.85), smoothstep(0.05, 0.8, R.y));
-          if (R.y > 0.05) up = mix(up, uSky * 1.1, 0.5 * smoothstep(0.45, 0.85, lrNoise(R.xz / (R.y + 0.25) * 2.0)));
-          // Roofs of the other side of the street or river, in steps of about three degrees.
-          float turn = atan(R.z, R.x) * 19.0, roof = 0.035 + 0.075 * mix(lrHash(vec2(floor(turn), 3.0)), lrHash(vec2(floor(turn * 0.31), 5.0)), 0.5);
-          vec3 town = uSky * mix(vec3(0.3, 0.29, 0.27), vec3(0.5, 0.46, 0.41), lrHash(vec2(floor(turn), 9.0)));
-          vec3 mirror = mix(town, up, smoothstep(roof - 0.008, roof + 0.008, R.y));
-          mirror = mix(uSky * vec3(0.3, 0.3, 0.28), mirror, smoothstep(-0.06, 0.0, R.y));
-          mirror += uShine * (0.9 * pow(max(dot(R, uSun), 0.0), 900.0) * 3.0 + 0.25 * pow(max(dot(R, uSun), 0.0), 24.0));
-          float f = 0.22 + 0.7 * pow(1.0 - abs(dot(V, N)), 3.0);
-          outgoingLight = mix(outgoingLight, mirror, min(f * vGlass.x, 0.9));
-          if (uNight * vGlass.y > 0.0) {
-            // Lamps and things inside, blurred: patches of light behind the pane that shift a little as you pass.
-            vec2 room = vec2(vWorldP.x + vWorldP.z, vWorldP.y) + V.xy * 1.5;
-            float inside = 0.5 + 0.75 * lrNoise(room * vec2(0.9, 0.7)) + 0.25 * lrNoise(room * 3.1);
-            outgoingLight += vec3(1.0, 0.66, 0.34) * vGlass.y * uNight * inside * (1.0 - 0.5 * f);
+          bend = blotch - 0.5;
+          if (vGlass.x < 0.0) {
+            metal = step(vGlass.x, -1.0);
+            rough = clamp(-vGlass.x - metal - wear * 0.9, 0.08, 1.0);
           }
-        }
-        #include <opaque_fragment>`);
+        }`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
+      .replace('#include <normal_fragment_maps>', `if (pane || vGlass.x < 0.0) {
+          vec3 tilt = vec3(bend, bend + (pane ? sin(vGlass.x * 91.0) * 0.5 : 0.0), -bend) * 0.035;
+          normal = normalize(normal + (viewMatrix * vec4(tilt, 0.0)).xyz);
+        }`)
+      // Coated panes, two layers of them, mirror more than the 4 % of a single clear surface.
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        if (pane) material.specularColor = material.specularColorBlended = vec3(0.04 + 0.14 * vGlass.x);`)
+      .replace('#include <emissivemap_fragment>', `if (uNight * vGlass.y > 0.0) {
+          // Lamps and things inside, blurred: patches of light behind the pane that shift a little as you pass.
+          vec3 V = normalize(vWorldP - cameraPosition);
+          vec2 room = vec2(vWorldP.x + vWorldP.z, vWorldP.y) + V.xy * 1.5;
+          float inside = 0.5 + 0.75 * lrNoise(room * vec2(0.9, 0.7)) + 0.25 * lrNoise(room * 3.1);
+          totalEmissiveRadiance += vec3(1.0, 0.66, 0.34) * vGlass.y * uNight * inside * (0.89 - 0.35 * pow(1.0 - abs(dot(V, normalize(vWorldN))), 3.0));
+        }`);
   };
   return mat;
 }
@@ -214,6 +215,7 @@ function glassMaterial(ctx) {
 function opera(s, ring) {
   if (!ring) return;
   const METAL = '#c6d1cd', SEAM = '#9aa6a3', PALE = '#e4e8e4', STONE = '#a89a8a', PLINTH = '#6f665e', ROOF = '#93a09e', DARK = '#3d4648';
+  s.finish([METAL, SEAM], 0.42); s.finish([PALE, DARK], 0.5); s.finish([ROOF], 0.6);
   const A = 0.553, u = [Math.cos(A), Math.sin(A)];
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   // Three kinds of wall: the entrance corner towards the plaza, the harbour foyer, and the working town side.
@@ -324,6 +326,7 @@ function opera(s, ring) {
  */
 function utkiken(s, ring) {
   const A = 142 * Math.PI / 180, E = 36, N = 679, CUT = 8.5, GREY = '#8d8f90', SOFFIT = '#d9d4c8', FRAME = '#59666c';
+  s.finish([WHITE, RED, FRAME, SOFFIT], 0.45);
   const along = ([e, n]) => (e - E) * Math.cos(A) + (n - N) * Math.sin(A);
   // Solid ground floor stops short of the two quay paths, which pass below the overhang.
   const ground = ring ? clip(ring, (p) => CUT - along(p)) : null;
@@ -410,6 +413,7 @@ function viking(s) {
   const E = -86.5, N = 616, A = 221.9 * Math.PI / 180; // u points to the bow, +v to the quay
   s.at(E, N, A);
   const HULL = '#f1eee6', DECK = '#9b7a52', SPAR = '#c79a52', NAVY = '#2d3b4a', RAIL = '#7a5434', GREY = '#8a8f92';
+  s.finish([HULL, NAVY, WHITE, GREY], 0.38); s.finish([SPAR, RAIL], 0.45); // paint and varnish
   const BEAM = 6.95, BOW = 49, STERN = -47.5, QUAY = 12.9;
   // Hull form: t runs from -1 (stern) to 1 (bow), y is height above the water. Fine waterline, fuller deck.
   const sheer = (t) => 5.7 + (t > 0 ? 2.5 : 1.7) * t * t;
@@ -563,6 +567,7 @@ function feskekorka(s, ring, ground) {
   s.at(E, N, A);
   const L = 19.6, W = 8.35, EAVE = 4.8, RIDGE = 16.5;
   const BRICK = '#dcc48f', BAND = '#c4a566', TRIM = '#f0e4c4', DOOR = '#6b4630', IRON = '#2f3437', STONE = '#8f8a80', COPPER = '#5d6a68';
+  s.finish([IRON, DOOR], 0.5); s.finish([COPPER], 0.55);
   const world = ([u, v]) => [E + u * Math.cos(A) - v * Math.sin(A), N + u * Math.sin(A) + v * Math.cos(A)];
   // Stone setts between the walls and the streets around, draped over the ground.
   const y = (u, v) => ground(...world([u, v])) + 0.07;
@@ -688,6 +693,7 @@ function feskekorka(s, ring, ground) {
 function crane(s, ring, ground) {
   if (!ring) return;
   const RED = '#e0602c', DEEP = '#b8481f', STEEL = '#5a5f61', PALE = '#cfd2cf';
+  s.finish([RED, DEEP, PALE], 0.5); s.finish([STEEL], 0.45, true);
   const A = 0.1045, E = -3440.45, N = -1091.8, UNDER = 73, TOP = 79.4, END = 54.4;
   s.at(E, N, A);
   const world = (u, v) => [E + u * Math.cos(A) - v * Math.sin(A), N + u * Math.sin(A) + v * Math.cos(A)];
@@ -765,6 +771,7 @@ function crane(s, ring, ground) {
 function terminal(s, ring) {
   if (!ring) return;
   const STONE = '#2b2e30', FRAME = '#4a5256', ROOF = '#8d9695', EDGE = '#e6e7e2', SOFFIT = '#c9a878', H = 6.3;
+  s.finish([STONE], 0.3); s.finish([FRAME, EDGE, ROOF], 0.45); // polished diabase
   // The four main corners; the outline's small tabs along the south side are left out.
   const p = ccw([[-536.2, -113.3], [-576, -101.6], [-578.7, -111.6], [-555.2, -133.6]]), walls = offset(p, -1.4);
   s.prism(walls, -1.2, H, FRAME, ROOF);
@@ -839,6 +846,7 @@ function shed(s, ring, height, wall) {
 /** Open shelter: a roof on posts with a glass screen and benches along one side, so the platform stays rideable. Returns the screen's outline. */
 function shelter(s, screens, ring, height, ground) {
   const STEEL = '#3f484c', TOP = '#8d9695';
+  s.finish([STEEL, TOP], 0.45);
   let len = 0, a = null, b = null;
   ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > len) { len = l; a = p; b = q; } });
   const t = Math.atan2(b[1] - a[1], b[0] - a[0]), c = ring.reduce((o, p) => [o[0] + p[0] / ring.length, o[1] + p[1] / ring.length], [0, 0]);
@@ -870,6 +878,7 @@ function shelter(s, screens, ring, height, ground) {
 function eira(s) {
   s.at(-612.2, -202.6, 0.853); // u points north-east to the bow, -v to the quay
   const HULL = '#26384a', WHITE_ = '#efece3', WOOD = '#8a5f3c', DECK = '#a58a63', L = 18.6, B = 3.35;
+  s.finish([HULL, WHITE_], 0.35); s.finish([WOOD], 0.45);
   const sheer = (t) => 1.75 + (t > 0 ? 1.15 : 0.5) * t * t;
   const hull = (t, y) => {
     const h = Math.max(0, Math.min(1, y / sheer(t))), a = Math.abs(t);
@@ -949,7 +958,7 @@ function clip(p, fn) {
 
 /** Collects coloured triangles, flat-shaded unless given normals. Points are [u, v, y]; faces wind counter-clockwise seen from outside. */
 function sculptor(THREE) {
-  const pos = [], col = [], nor = [], gla = [], ropes = [], cache = new Map();
+  const pos = [], col = [], nor = [], gla = [], ropes = [], cache = new Map(), finishes = new Map();
   let oe = 0, on = 0, cos = 1, sin = 0;
   const put = (arr, [u, v, y]) => arr.push(oe + u * cos - v * sin, y, -(on + u * sin + v * cos));
   const color = (c) => { let k = cache.get(c); if (!k) cache.set(c, (k = new THREE.Color(c.hex ?? c))); return k; };
@@ -962,6 +971,8 @@ function sculptor(THREE) {
   const s = {
     ropes,
     offset,
+    /** These colours are paint (or enamel, varnish) of the given roughness, or bare metal, instead of matte. */
+    finish(colors, roughness, bare = false) { for (const c of colors) finishes.set(c, -roughness - (bare ? 1 : 0)); },
     get empty() { return !pos.length; },
     /** Frame on a wall from a to b of a counter-clockwise ring: origin at its middle, u along it, v into the building. */
     along(a, b) { s.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0])); },
@@ -970,7 +981,7 @@ function sculptor(THREE) {
     tri(a, b, c, k, both, n) {
       const q = color(k), flat = n ? null : unit(face(a, b, c));
       // Glass varies a little from pane to pane, as real glazing does.
-      const g = k.g ? k.g * (0.8 + 0.2 * Math.abs(Math.sin(panes * 12.9898))) : 0;
+      const g = k.g ? k.g * (0.8 + 0.2 * Math.abs(Math.sin(panes * 12.9898))) : finishes.get(k) ?? 0;
       const chance = Math.abs(Math.sin(panes * 78.233) * 43758.5453) % 1, lit = k.glow ?? (k.lit > 1 ? k.lit : k.g && chance < k.lit ? 0.45 + 0.55 * (chance / k.lit) : 0); // `glow`: the same steady light on every face
       [a, b, c].forEach((p, i) => {
         put(pos, p);

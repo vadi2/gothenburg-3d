@@ -105,6 +105,7 @@ export function domeOfVisions(s, ring, ground, extra, clear) {
 export function allmannaBastun(s, ring) {
   if (!ring) return;
   const RUST = ['#74503c', '#684737', '#7f5a42', '#5d4032'], DARK = '#3b2a21', DECK = '#8f7355', GAP = '#5f4a36', POST = '#54412f', STEEL = '#6f6a64';
+  s.finish([STEEL], 0.4, true); s.finish(RUST, 0.8);
   const BOTTLES = [['#4f8f4a', 0.12], ['#6fae8c', 0.2], ['#a0692a', 0.3], ['#b9cdc4', 0.4]].map(([hex, glow]) => ({ hex, g: 0.5, glow }));
   const [E, N] = centre(ring), Y = 0.42, R = 6.7;
   s.at(0, 0, 0);
@@ -179,6 +180,7 @@ export function allmannaBastun(s, ring) {
 export function posthuset(s, ring) {
   if (!ring) return;
   const STONE = '#b3a48f', PALE = '#c6b9a5', JOINT = '#93866f', GRANITE = '#5f6165', FRAME = '#e3ddd0', ROOF = '#5e6b71', SEAM = '#515d63', OAK = '#4f3a28', RECESS = '#a29480';
+  s.finish([ROOF, SEAM], 0.5); s.finish([FRAME, OAK], 0.5);
   const Y = 2.3, G = Y + 4.6, C = G + 0.4, E = C + 7.6, TOP = E + 1.8, n = ring.length; // the ground falls 2 m towards the canal
   s.at(0, 0, 0);
   s.prism(ring, -2, TOP, STONE, ROOF);
