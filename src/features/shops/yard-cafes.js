@@ -1,0 +1,162 @@
+// Courtyards where people sit down with their coffee: long tables with benches, small folding tables with chairs, planters
+// and a few parasols. Shops only furnish the strip along their own front; these stand out in the yard itself.
+// The guests come from people.js, by way of ctx.cafeTables.
+import { hash01 } from '../../core/geo.js';
+
+/**
+ * at: a corner of the yard; along: direction of the wall behind it, in radians as `rot` of the things in it. u runs along that wall, v away from it.
+ * size: how far the yard reaches along both; no parking in it. long: [u, v, parasol?], small: [u, v], planters: [u, v].
+ */
+const YARDS = [
+  { // off Magasinsgatan
+    at: [-239.5, 452.5], along: 0.281, size: [36, 26],
+    long: [[8, 2.7, 1], [11.6, 2.7], [15.2, 2.7, 1], [18.6, 6.2, 1], [22, 6.3], [7.4, 19.6], [11, 19.8, 1]],
+    small: [[18.6, 2.3], [20.8, 2.6], [23, 2.2], [25.1, 2.7], [6.2, 6.1], [8.5, 6.4], [10.7, 6], [13, 6.3], [15.3, 6], [25, 6.2], [6.4, 22.6], [8.7, 22.8], [11, 22.7], [13.9, 19.4], [16.2, 19.6]],
+    planters: [[5.6, 8.7], [9, 8.7], [12.4, 8.7], [15.8, 8.7], [19.2, 8.7], [22.6, 8.7], [5, 17.9], [8.6, 17.9], [12.2, 17.9], [15.8, 17.9]],
+  },
+];
+/** Is this in one of the yards? */
+export const inYard = (x, z) => YARDS.some(({ at, along, size }) => {
+  const dx = x - at[0], dz = z - at[1], u = dz * Math.sin(along) - dx * Math.cos(along), v = dx * Math.sin(along) + dz * Math.cos(along);
+  return u > -1 && u < size[0] && v > -1 && v < size[1];
+});
+const TOP = 0.742, SEAT = 0.46, FAR = 220; // m: table tops, seats, and how far away the furniture is still drawn
+const LONG = [[-1, 0, 1, 0, 0.36], [-0.95, -0.62, 0.95, -0.62, 0.17], [-0.95, 0.62, 0.95, 0.62, 0.17]];
+const SMALL = [[-0.66, 0, 0.66, 0, 0.22], [0, 0, 0, 0, 0.32]], BOX = [[-0.6, 0, 0.6, 0, 0.24]];
+// Two who come together face each other. [across, back, which way they look from the table's own direction]
+const SIX = [0, 0.66, -0.66].flatMap((x) => [[x, 0.64, 0], [x, -0.64, Math.PI]]);
+const WOODS = ['#a9855a', '#9c7a52', '#b08f66', '#8f7350'], CHAIRS = ['#b58c5c', '#3c4a44', '#8d9a94', '#c9b48e'], CLOTHS = ['#e2dccb', '#d9cfb8', '#5f6d63'];
+const LEAVES = ['#4d6b36', '#5d7d40', '#3f5a2f', '#71894a'];
+
+/** Puts out what fits, adds the tables to ctx.cafeTables and draws it all as one mesh. Call once ctx.cafeTables is there. */
+export function furnishYards(ctx) {
+  const { THREE } = ctx, room = ctx.furniture?.room, solid = [], shape = builder(THREE);
+  for (const [n, yard] of YARDS.entries()) {
+    const sin = Math.sin(yard.along), cos = Math.cos(yard.along);
+    const list = [...yard.long.map((p) => ['long', ...p]), ...yard.small.map((p) => ['small', ...p]), ...yard.planters.map((p) => ['planter', ...p])];
+    for (const [i, [sort, u, v, parasol]] of list.entries()) {
+      const r = (k) => hash01(`yard${n},${i}${k}`), loose = sort === 'planter' ? 0 : 1;
+      const a = u + loose * 0.3 * (r('u') - 0.5), b = v + loose * 0.3 * (r('v') - 0.5);
+      const it = { x: yard.at[0] - cos * a + sin * b, z: yard.at[1] + sin * a + cos * b, rot: yard.along + loose * (sort === 'long' ? 0.08 : 0.7) * (r('t') - 0.5) };
+      const parts = sort === 'long' ? LONG : sort === 'small' ? SMALL : BOX, s = Math.sin(it.rot), c = Math.cos(it.rot);
+      const world = (x, z) => [it.x + x * c + z * s, it.z - x * s + z * c], ground = (x, z) => ctx.heightAt(...world(x, z));
+      const under = parts.flatMap(([ax, az, bx, bz]) => [ground(ax, az), ground(bx, bz)]), low = Math.min(...under), high = Math.max(...under);
+      if (high - low > 0.25 || parts.some(([ax, az, bx, bz]) => [[ax, az], [bx, bz]].some((p) => ctx.blockedAt(...world(...p)))) || room?.fits(it, parts) === false) continue;
+      room?.add(it, parts);
+      it.y = low + 0.45 * (high - low);
+      it.parts = parts;
+      solid.push(it);
+      shape.at(it, ground);
+      if (sort === 'planter') { planter(shape, r); continue; }
+      if (sort === 'long') longTable(shape, r, parasol); else smallTable(shape, r);
+      ctx.cafeTables.items.push(Object.assign(it, { group: 0, shuts: 0, top: TOP, long: sort === 'long', seats: sort === 'long' ? SIX : [[0.66, 0], [-0.66, 0]] }));
+    }
+  }
+  if (!solid.length) return;
+  ctx.posts.push({ kind: 'yard-seat', items: solid, parts: (it) => it.parts });
+  const mat = ctx.quality === 'cinematic' ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }) : new THREE.MeshLambertMaterial({ vertexColors: true });
+  mat.name = 'yard-furniture'; mat.side = THREE.DoubleSide;
+  const mesh = new THREE.Mesh(shape.done(), mat);
+  mesh.name = 'yard-cafes'; mesh.castShadow = mesh.receiveShadow = true;
+  ctx.scene.add(mesh);
+  const { center, radius } = mesh.geometry.boundingSphere;
+  ctx.onUpdate(() => { mesh.visible = ctx.camera.position.distanceTo(center) < FAR + radius; });
+}
+
+function longTable(t, r, parasol) {
+  const wood = WOODS[Math.floor(r('w') * WOODS.length)], plank = (y0, y1, x, z0, z1, k) => t.box(-x, x, y0, y1, z0, z1, wood, 0.86 + 0.26 * r('p' + k));
+  for (let i = 0; i < 5; i++) plank(TOP - 0.035, TOP, 1.05, -0.36 + i * 0.145, -0.36 + i * 0.145 + 0.137, i);
+  for (const e of [-1, 1]) {
+    for (let i = 0; i < 2; i++) plank(SEAT - 0.035, SEAT, 1, e * 0.62 - 0.15 + i * 0.153, e * 0.62 - 0.15 + i * 0.153 + 0.146, 'b' + e + i);
+    const x0 = e * 0.82 - 0.03, x1 = e * 0.82 + 0.03;
+    t.box(x0, x1, TOP - 0.1, TOP - 0.035, -0.33, 0.33, wood, 0.75);
+    for (const f of [-1, 1]) {
+      t.box(x0, x1, null, TOP - 0.06, f * 0.27 - 0.035, f * 0.27 + 0.035, wood, 0.8);
+      for (const g of [-0.1, 0.1]) t.box(x0, x1, null, SEAT - 0.035, f * 0.62 + g - 0.025, f * 0.62 + g + 0.025, wood, 0.78);
+      t.box(x0, x1, SEAT - 0.09, SEAT - 0.035, f * 0.62 - 0.13, f * 0.62 + 0.13, wood, 0.72);
+    }
+  }
+  if (!parasol) return;
+  const cloth = CLOTHS[Math.floor(r('c') * CLOTHS.length)], R = 1.5, N = 8, rim = (i, y, k = 1) => [R * k * Math.cos((i + 0.5) * 2 * Math.PI / N), y, R * k * Math.sin((i + 0.5) * 2 * Math.PI / N)];
+  t.box(-0.022, 0.022, null, 2.72, -0.022, 0.022, '#c8b28a', 1); t.box(-0.28, 0.28, null, 0.09, -0.28, 0.28, '#5a5c5c', 1);
+  for (let i = 0; i < N; i++) {
+    const k = 0.94 + 0.1 * (i % 2);
+    t.quad([[0, 2.68, 0], [0, 2.68, 0], rim(i + 1, 2.2), rim(i, 2.2)], cloth, k);
+    t.quad([rim(i, 2.18, 0.99), rim(i + 1, 2.18, 0.99), [0, 2.66, 0], [0, 2.66, 0]], cloth, k * 0.95, [0, 1, 0]); // from below the light comes through
+    t.quad([rim(i, 2.2), rim(i + 1, 2.2), rim(i + 1, 2.04, 1.005), rim(i, 2.04, 1.005)], cloth, k * 0.95); // valance
+    const [x, , z] = rim(i, 0, 0.97), d = Math.hypot(x, z), wx = -z / d * 0.01, wz = x / d * 0.01; // ribs
+    t.quad([[wx, 2.63, wz], [-wx, 2.63, -wz], [x - wx, 2.17, z - wz], [x + wx, 2.17, z + wz]], '#a58f68', 0.8);
+  }
+}
+
+function smallTable(t, r) {
+  const wood = CHAIRS[Math.floor(r('w') * CHAIRS.length)], steel = '#2f3233';
+  for (let i = 0; i < 6; i++) t.box(-0.3, 0.3, TOP - 0.02, TOP, -0.3 + i * 0.101, -0.3 + i * 0.101 + 0.094, wood, 0.9 + 0.2 * r('p' + i));
+  for (const z of [-0.26, 0.26]) for (const e of [-1, 1]) t.bar([-0.26 * e, null, z], [0.26 * e, TOP - 0.02, z], 0.011, steel);
+  for (const e of [-1, 1]) { // folding chair: slats on a crossed frame
+    const x = (d) => e * (0.66 + d);
+    for (let i = 0; i < 5; i++) t.box(Math.min(x(-0.19 + i * 0.076), x(-0.122 + i * 0.076)), Math.max(x(-0.19 + i * 0.076), x(-0.122 + i * 0.076)), SEAT - 0.018, SEAT, -0.2, 0.2, wood, 0.88 + 0.2 * r('s' + e + i));
+    for (const z of [-0.2, 0.2]) { t.bar([x(-0.2), null, z], [x(0.25), 0.86, z], 0.011, steel); t.bar([x(0.2), null, z], [x(-0.17), SEAT - 0.02, z], 0.011, steel); }
+    for (const [y, d] of [[0.64, 0.137], [0.77, 0.203]]) t.box(Math.min(x(d - 0.012), x(d + 0.012)), Math.max(x(d - 0.012), x(d + 0.012)), y, y + 0.075, -0.21, 0.21, wood, 1);
+  }
+}
+
+function planter(t, r) {
+  const wood = WOODS[Math.floor(r('w') * WOODS.length)], H = 0.52;
+  for (let i = 0; i < 4; i++) for (const e of [-1, 1]) {
+    const y0 = i ? i * 0.13 : null, y1 = i * 0.13 + 0.122, k = 0.62 + 0.2 * r('p' + i + e);
+    t.box(-0.8, 0.8, y0, y1, e * 0.24 - 0.012, e * 0.24 + 0.012, wood, k); t.box(e * 0.8 - 0.012, e * 0.8 + 0.012, y0, y1, -0.24, 0.24, wood, k);
+  }
+  t.quad([[-0.79, H - 0.06, 0.23], [0.79, H - 0.06, 0.23], [0.79, H - 0.06, -0.23], [-0.79, H - 0.06, -0.23]], '#3a2d22', 1);
+  for (let i = 0; i < 170; i++) { // leaves, in four bushes side by side
+    const bush = i % 4, tall = 0.24 + 0.22 * r('h' + bush), a = i * 2.4, q = Math.sqrt(r('q' + i)), up = r('y' + i), out = q * (0.27 - 0.13 * up);
+    const x = -0.57 + bush * 0.38 + Math.cos(a) * out, z = Math.sin(a) * out, y = H - 0.05 + up * tall, l = 0.05 + 0.035 * r('l' + i), c = Math.cos(a), s = Math.sin(a), lift = 0.02 + 0.05 * up;
+    t.quad([[x, y, z], [x + c * l - s * l * 0.45, y + lift * 0.6, z + s * l + c * l * 0.45], [x + 2 * c * l, y + lift, z + 2 * s * l], [x + c * l + s * l * 0.45, y + lift * 0.6, z + s * l - c * l * 0.45]],
+      LEAVES[(bush + i % 2) % LEAVES.length], 0.6 + 0.5 * up, [c * 0.5, 0.75, s * 0.5]);
+  }
+}
+
+/** Collects boxes, bars and quads in the space of one thing after the other. A height of null: down to the ground there. */
+function builder(THREE) {
+  const pos = [], nor = [], col = [], color = new THREE.Color();
+  let it, sin, cos, ground;
+  const floor = (x, z) => ground(x, z) - it.y - 0.01;
+  function vertex([x, y, z], n) {
+    pos.push(it.x + x * cos + z * sin, it.y + y, it.z - x * sin + z * cos);
+    nor.push(n[0] * cos + n[2] * sin, n[1], -n[0] * sin + n[2] * cos);
+    col.push(color.r, color.g, color.b);
+  }
+  function quad(q, tone, bright = 1, normal = null) {
+    let n = normal;
+    if (!n) {
+      const [a, b, c, d] = q, p = [0, 1, 2].map((i) => c[i] - a[i]), o = [0, 1, 2].map((i) => d[i] - b[i]);
+      n = [p[1] * o[2] - p[2] * o[1], p[2] * o[0] - p[0] * o[2], p[0] * o[1] - p[1] * o[0]];
+    }
+    const l = Math.hypot(...n) || 1;
+    n = n.map((k) => k / l);
+    color.set(tone).multiplyScalar(bright);
+    for (const i of [0, 1, 2, 0, 2, 3]) vertex(q[i], n);
+  }
+  function box(x0, x1, y0, y1, z0, z1, tone, bright) {
+    const b = y0 ?? floor((x0 + x1) / 2, (z0 + z1) / 2);
+    const p = (x, y, z) => [x ? x1 : x0, y ? y1 : b, z ? z1 : z0];
+    for (const f of [[[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]], [[1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1]],
+      [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]], [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]], [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]]) quad(f.map((v) => p(...v)), tone, bright);
+  }
+  /** Flat steel from a to b, both at the same z. */
+  function bar(a, b, w, tone) {
+    const y = a[1] ?? floor(a[0], a[2]), l = Math.hypot(b[0] - a[0], b[1] - y), ox = -(b[1] - y) / l * w, oy = (b[0] - a[0]) / l * w, z0 = a[2] - w * 0.6, z1 = a[2] + w * 0.6;
+    const e = (k, z) => [[a[0] + k * ox, y + k * oy, z], [b[0] + k * ox, b[1] + k * oy, z]];
+    for (const [[k, z], [j, q]] of [[[1, z1], [-1, z1]], [[-1, z0], [1, z0]], [[-1, z1], [-1, z0]], [[1, z0], [1, z1]]]) { const [p0, p1] = e(k, z), [q0, q1] = e(j, q); quad([p0, q0, q1, p1], tone); }
+  }
+  return {
+    quad, box, bar,
+    at(item, heights) { it = item; ground = heights; sin = Math.sin(it.rot); cos = Math.cos(it.rot); },
+    done() {
+      const g = new THREE.BufferGeometry();
+      for (const [name, list] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, 3));
+      g.computeBoundingSphere();
+      return g;
+    },
+  };
+}

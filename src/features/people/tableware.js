@@ -92,16 +92,18 @@ export function createTableware(ctx) {
     /** p sits at (x, z) at the table of group g, d metres from the camera. */
     add(g, p, x, z, d) {
       if (d > REACH) return;
-      const { table } = g, meal = (p.meal ??= order(p, table)), dx = x - g.x, dz = z - g.z, l = Math.hypot(dx, dz) || 1, ox = dx / l, oz = dz / l;
-      const y = g.deck + (table.seats ? 0.741 : 0.731), size = Math.min(1, g.shown * 1.5) * (1 - p.gone), sin = Math.sin(g.h), cos = Math.cos(g.h);
-      const free = (px, pz, r) => !table.seats || Math.hypot(cos * px - sin * pz - 0.17, sin * px + cos * pz + 0.1) > r; // clear of the menu stand (shops/terrace.js)
+      const { table } = g, meal = (p.meal ??= order(p, table)), sx = Math.sin(g.h), sz = Math.cos(g.h), dx = x - g.x, dz = z - g.z;
+      // At a long table everybody has the middle line in front of them, at the others the middle.
+      const across = dx * sx + dz * sz, mx = table.long ? x - sx * across : g.x, mz = table.long ? z - sz * across : g.z, l = Math.hypot(x - mx, z - mz) || 1, ox = (x - mx) / l, oz = (z - mz) / l;
+      const y = g.deck + (table.top ?? (table.seats ? 0.741 : 0.731)), size = Math.min(1, g.shown * 1.5) * (1 - p.gone), sin = Math.sin(g.h), cos = Math.cos(g.h);
+      const free = (px, pz, r) => !table.seats || table.top || Math.hypot(cos * px - sin * pz - 0.17, sin * px + cos * pz + 0.1) > r; // clear of the menu stand (shops/terrace.js)
       let { hand } = meal;
       // (ox, oz) points from the middle to the guest; their right hand is at (oz, -ox) from there.
       const at = (side, near) => [ox * near + oz * side, oz * near - ox * side];
       if (!free(...at(0.1 * hand, meal.near), 0.09)) hand = -hand;
       const [ax, az] = at(0.1 * hand, meal.near), [bx, bz] = at(-0.07 * hand, 0.21);
-      put(meal.drink, g.x + ax, y, g.z + az, meal.turn, size);
-      if (meal.food >= 0 && free(bx, bz, 0.13)) put(meal.food, g.x + bx, y, g.z + bz, meal.turn, size);
+      put(meal.drink, mx + ax, y, mz + az, meal.turn, size);
+      if (meal.food >= 0 && free(bx, bz, 0.13)) put(meal.food, mx + bx, y, mz + bz, meal.turn, size);
     },
     end() {
       mesh.count = n;

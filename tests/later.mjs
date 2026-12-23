@@ -32,6 +32,10 @@ function jobs() {
       game = g;
       const { ctx } = g, { THREE } = ctx;
       const job = (name, fn) => ctx.later(name, async (tools) => { log.push({ name, ready: g.ready, at: performance.now() }); await fn(tools); log.push({ name, end: true }); });
+      // Two urgent ones from before the start. The later one waits for the other, as house-kit waits for the buildings while the sky is due.
+      const late = new Promise((r) => setTimeout(r, 60_000, 'waited in vain'));
+      const small = new Promise((r) => ctx.later('small', async () => r('small'), { first: true }));
+      ctx.later('held', async () => { window.__held = await Promise.race([small, late]); }, { first: true });
       job('texture', async ({ texture, add }) => {
         const map = await texture('cinematic/halves.webp', { srgb: true });
         window.__sign = await add(new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshStandardMaterial({ map, name: 'sign' })));
@@ -114,6 +118,9 @@ check('extras are in the scene', r.drawn);
 check('a texture is the right way up', r.sign.join() === 'red,blue', r.sign.join());
 check('a compressed model has its texture the right way up and its material name', r.ball.join() === 'red,blue' && r.names.join() === 'ball', `${r.ball} ${r.names}`);
 check('the model loader is only fetched when needed', requests.some((q) => EXTRA.test(q)));
+
+const held = await page.evaluate(() => window.__held);
+check('an urgent job from before the start does not wait for another', held === 'small', held);
 
 const order = await page.evaluate(async () => {
   const { ctx } = window.__game, seen = [];
