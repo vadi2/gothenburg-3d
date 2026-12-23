@@ -302,9 +302,9 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       for (let i = 0; i <= rows; i++) { const y = y0 + ((y1 - y0) * i) / rows; f.quad(hex, T(0, y - w / 2), T(e.len, y - w / 2), T(e.len, y + w / 2), T(0, y + w / 2), N); }
     },
     /** Half-round choir: bulges along (nx, nz) from (x, z), with a half-cone roof. Returns its wall ring. */
-    apse(x, z, nx, nz, r, y0, eave, top, wall, roofHex, n = 8) {
+    apse(x, z, nx, nz, r, y0, eave, top, wall, roofHex, n = 8, trim = C.trim) {
       const ring = Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * (i / n - 0.5), c = Math.cos(a) * r, s = Math.sin(a) * r; return [x + nx * c + nz * s, z + nz * c - nx * s]; });
-      f.walls(ring, y0, eave, wall); f.band(ring, eave - 0.35, eave, 0.25, C.trim);
+      f.walls(ring, y0, eave, wall); f.band(ring, eave - 0.35, eave, 0.25, trim);
       const g = p.grow(ring, 0.35);
       for (let i = 0; i < n; i++) { const a = g[i], b = g[i + 1]; f.tri(roofHex, [a[0], eave, a[1]], [b[0], eave, b[1]], [x, top, z], [0, 1, 0]); }
       return ring;
