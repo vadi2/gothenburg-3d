@@ -1727,10 +1727,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     wear -= 0.2 * (1.0 - smoothstep(0.3, 0.75 + 0.7 * streak, v));
     if (brick || (style == 1 && v <= g0 && seed < 0.6)) {
       // Batches from different kilns, a few bricks across, and a day's work at a time. Seen when single bricks no longer are.
-      wear += (fNoise(p * vec2(1.9, 5.5) + seed * 61.0) - 0.5) * 0.2 + (fHash(vec2(floor(v / 1.36 + 0.3 * fNoise(vec2(u * 0.4, seed * 9.0))), seed * 77.0)) - 0.5) * 0.07;
-      // Salt that the rain has drawn out of the wall, in pale clouds.
-      float salt = smoothstep(0.62, 0.85, fNoise(p * vec2(0.5, 0.8) + seed * 21.0) + 0.16 * (blotch - 0.5));
-      c = mix(c, vec3(dot(c, vec3(0.35, 0.5, 0.15))) * 1.12 + 0.01, 0.17 * salt * near);
+      wear += (fNoise(p * vec2(1.9, 5.5) + seed * 61.0) - 0.5) * 0.2 + (fHash(vec2(floor(v / 1.36 + 0.3 * streak), seed * 77.0)) - 0.5) * 0.07;
     }
     c *= 1.0 + near * wear;
   }
