@@ -6,36 +6,10 @@
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
 import { createSites } from '../core/landmark-kit.js';
 import { facade, LIT, ROOM } from './landmarks/facade.js';
-import oldTown from './landmarks/old-town.js';
-import station from './landmarks/station.js';
-import churches from './landmarks/churches.js';
-import parks from './landmarks/parks.js';
-import korsvagen from './landmarks/korsvagen.js';
-import others from './landmarks/others.js';
-import west from './landmarks/west.js';
-import centre from './landmarks/centre.js';
-import roundTown from './landmarks/round-town.js';
-import waterfrontPark from './landmarks/waterfront-park.js';
-import hillHarbour from './landmarks/hill-harbour.js';
-import canalLundby from './landmarks/canal-lundby.js';
-import torget from './landmarks/torget.js';
-import villaHisingen from './landmarks/villa-hisingen.js';
-import stampenLinne from './landmarks/stampen-linne.js';
-import museumSchool from './landmarks/museum-school.js';
-import hagaHarbour from './landmarks/haga-harbour.js';
-import hagaEdge from './landmarks/haga-edge.js';
-import modernHalls from './landmarks/modern-halls.js';
-import harlandaTerminal from './landmarks/harlanda-terminal.js';
-import packhusplatsen from './landmarks/packhusplatsen.js';
-import schoolJarntorget from './landmarks/school-jarntorget.js';
-import hagaCorners from './landmarks/haga-corners.js';
-import chalmers from './landmarks/chalmers.js';
-import guldheden from './landmarks/guldheden.js';
-import hogsbo from './landmarks/hogsbo.js';
-import nordstan from './landmarks/nordstan.js';
-import hisingsbron from './landmarks/hisingsbron.js';
 
-const BUILDINGS = [...oldTown, ...packhusplatsen, ...hagaEdge, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...torget, ...museumSchool, ...canalLundby, ...stampenLinne, ...hagaHarbour, ...villaHisingen, ...modernHalls, ...harlandaTerminal, ...schoolJarntorget, ...hagaCorners, ...chalmers, ...guldheden, ...hogsbo, ...nordstan, ...hisingsbron];
+// Every file in landmarks/ whose default export is a list takes part; the others there are shared parts. Nothing to register here.
+const FILES = import.meta.glob('./landmarks/*.js', { eager: true });
+const BUILDINGS = Object.keys(FILES).sort().flatMap((k) => (Array.isArray(FILES[k].default) ? FILES[k].default : []));
 
 export default {
   name: 'landmarks-buildings',
