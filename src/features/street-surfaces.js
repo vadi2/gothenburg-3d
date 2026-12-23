@@ -14,10 +14,12 @@ export default {
     const { THREE, scene } = ctx;
     const [look, slopes] = patternTextures(THREE, ctx.quality === 'cinematic' ? 16 : 2), pattern = { value: look }, bumps = { value: slopes }, noise = { value: noiseTexture(THREE) };
 
+    // Cinematic: a low sun glints on grit and stone. In Standard only what lies on the street does (street-wear.js).
+    const shiny = ctx.quality === 'cinematic';
     const surface = (name, glsl, tweak) => {
       const mesh = scene.getObjectByName(name);
       if (!mesh?.isMesh) return;
-      const old = mesh.material, mat = old.clone();
+      const old = mesh.material, mat = shiny ? physical(THREE, old) : old.clone();
       mat.userData.maps = [look, slopes];
       mat.onBeforeCompile = (sh, renderer) => {
         old.onBeforeCompile(sh, renderer); // the parks already have grass and rock from terrain.js
@@ -29,7 +31,8 @@ export default {
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}`)
           .replace('#include <color_fragment>', `#include <color_fragment>\n{ ${glsl} }`)
           .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-            normal = normalize(normal - (viewMatrix * vec4(slope.x, 0.0, slope.y, 0.0)).xyz);`);
+            normal = normalize(normal - (viewMatrix * vec4(slope.x, 0.0, slope.y, 0.0)).xyz);`)
+          .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;');
       };
       mat.customProgramCacheKey = () => `street-surface-${name}-${old.customProgramCacheKey()}`;
       tweak?.(mat);
@@ -46,17 +49,28 @@ export default {
   },
 };
 
+/** The same material, but physically based. */
+export function physical(THREE, m) {
+  const { color, map, vertexColors, side, transparent, depthWrite, polygonOffset, polygonOffsetFactor, polygonOffsetUnits } = m;
+  const p = new THREE.MeshStandardMaterial({ color, map, vertexColors, side, transparent, depthWrite, polygonOffset, polygonOffsetFactor, polygonOffsetUnits, metalness: 0, roughness: 0.9 });
+  p.name = m.name;
+  if (Object.hasOwn(m, 'onBeforeCompile')) p.onBeforeCompile = m.onBeforeCompile;
+  return p;
+}
+
 // The pattern repeats every 2.4 m, which would show. So asphalt mixes two copies at different scales and angles,
 // and soft blotches, looked up at two sizes that never line up, decide which one wins and how light it is.
 // `noise` holds four independent blotch patterns, so one lookup gives all that is needed at one size.
 const COMMON = /* glsl */`
   varying vec2 vStreet; uniform sampler2D pattern, bumps, noise;
   vec2 slope = vec2(0.0);
+  float rough = 0.95; // used in Cinematic only
   float asphalt() {
     vec4 far = textureLod(noise, vStreet * 0.0016, 0.0), close = textureLod(noise, vStreet * 0.0081, 0.0);
     vec2 one = vStreet * 0.4167, two = mat2(0.8, 0.6, -0.6, 0.8) * vStreet * 0.25 + 0.2 * close.zw;
     vec4 a = texture2D(pattern, one), b = texture2D(pattern, two);
     slope = texture2D(bumps, one).rg * 0.5 - 0.25;
+    rough = 0.92 - 0.3 * a.r;
     // Fine cracks where the asphalt is oldest, which is also where it has gone pale.
     float cracks = b.a * smoothstep(0.5, 0.75, far.x * 0.6 + close.x * 0.4) * smoothstep(0.35, 0.65, close.y);
     return (0.45 + 1.1 * mix(a.r, b.r, smoothstep(0.3, 0.7, close.x))) * (0.6 + 0.42 * far.x + 0.38 * close.x) * (1.0 - 0.5 * cracks);
@@ -66,7 +80,9 @@ const COMMON = /* glsl */`
     vec2 at = mat2(0.9613, 0.2756, -0.2756, 0.9613) * vStreet * 0.4167;
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
     slope = (texture2D(bumps, at).ba - 0.5) * 0.8;
-    return (0.4 + 0.85 * texture2D(pattern, at).b) * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
+    float stone = texture2D(pattern, at).b;
+    rough = 0.95 - 0.5 * stone; // worn smooth on top, dirt in the joints
+    return (0.4 + 0.85 * stone) * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
   }`;
 
 /**

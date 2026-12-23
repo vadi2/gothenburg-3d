@@ -10,6 +10,7 @@ import { streetIndex, along, slice, MAJOR, CYCLE, CARS, M_MAJOR, M_RAIL, M_CUT, 
 import { ROAD_Y, CYCLE_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
+import { clearLens } from '../core/lens-fade.js';
 
 const TILE = 200;            // m
 const VIEW = 320;            // m, how far details are shown
@@ -104,8 +105,9 @@ function createTiles(ctx, group, streets, crossings) {
   for (const p of streets.marked) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).lines.push(p);
   for (const c of crossings.list) bucket(c.x, c.z).zebras.push(c);
 
-  const mat = new THREE.MeshLambertMaterial({
-    vertexColors: true, map: pavementTexture(ctx), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+  const fine = ctx.quality === 'cinematic', map = pavementTexture(ctx);
+  const mat = new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
+    ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
   const built = new Map(); // key -> Mesh | null (empty)
   let job = null;          // the tile being built: { k, steps }
@@ -349,9 +351,9 @@ function quad(out, a, b, c, d, nrm, col, uv) {
 // ---------- Instanced furniture.
 function* createProps(ctx, group, streets, crossings, points) {
   const { THREE } = ctx;
-  const lambert = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const glass = new THREE.MeshLambertMaterial({ color: '#bcd6dc', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
-  const glow = new THREE.MeshBasicMaterial();
+  const lambert = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const glass = clearLens(new THREE.MeshLambertMaterial({ color: '#bcd6dc', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }));
+  const glow = clearLens(new THREE.MeshBasicMaterial());
   const kinds = [];
   const kind = (geo, mat, items, shadow = true) => {
     if (!items.length) return null;
