@@ -4,6 +4,7 @@
 // Only the area around the player / fly-over target is simulated: vehicles appear at the edge of
 // that circle and vanish when they leave it, so the cost doesn't depend on the size of the city.
 // The bike is stopped by vehicles through a wrapped ctx.blockedAt, and vehicles brake for the bike.
+import { surroundings } from './cars/surroundings.js';
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
@@ -12,6 +13,7 @@ import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 import { createParked } from '../traffic/parked.js';
 import { buildCar } from './cars/body.js';
 import { CARS, PAINTS } from './cars/specs.js';
+import { EVERYDAY, EVERYDAY_PAINT } from '../traffic/everyday.js';
 
 // speed: m/s, density: vehicles per metre of lane, rank: used to prefer the bigger road at junctions.
 const CLASS = {
@@ -35,16 +37,16 @@ const EYES = 420, ALERT = 100;           // metres from the focus within which d
 const ZEBRA_STOP = 2.6;                  // metres from the middle of a zebra crossing to where drivers stop for it
 const PEOPLE = 190, PATIENCE = 3;         // metres from the focus within which there are people (people.js); seconds a driver waits for someone who doesn't cross
 const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to where the plainest shape is enough
+const ONLY_BUSES = 2;                     // the field "no" of a street, see pipeline/street_access.py: 1 and 3 are closed to all traffic
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
-const TYPES = Object.entries({ hatch: 0.199, estate: 0.08, van: 0.13, bus: 0 }).map(([name, share]) => typeOf(name, share, SPECS[name]));
+const TYPES = [...Object.entries({ hatch: 0.149, crossover: 0.13, van: 0.13 }).map(([name, share]) => typeOf(name, share, EVERYDAY[name], EVERYDAY_PAINT[name])), typeOf('bus', 0, SPECS.bus)];
 // Built or designed in Gothenburg, see cars/specs.js: nearly six in ten, nearly all of them from this century. A classic is a treat.
 // The car of 1927 is only at a gathering (car-meets.js).
 for (const [name, share] of Object.entries({ v60: 0.085, v70: 0.085, v90: 0.055, xc60: 0.095, xc90: 0.04, xc40: 0.06, v40: 0.045, ex30: 0.03, liftback: 0.03, suv: 0.01, coupe: 0.01, e740: 0.01, e240: 0.009, s240: 0.006,
   amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, tourer: 0, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
 const BUS = TYPES[3], LORRY = TYPES.at(-1); // these two keep to the roads marked for them in CLASS
-const PAINT = ['#e9eaea', '#e9eaea', '#24272b', '#24272b', '#6d7278', '#6d7278', '#a9adb1', '#a9adb1', '#2a4468', '#7d1f1f', '#3d4a3c', '#b8a98c'];
 const BUS_PAINT = ['#2f8f83', '#e6e2d6', '#c9862b'];
 
 export default {
@@ -94,7 +96,7 @@ export default {
       let pick = random() * nearbyWeight, lane = null;
       for (const l of nearby) if ((pick -= l.weight) <= 0) { lane = l; break; }
       if (!lane || lane.internal || lane.length < 12) return;
-      const type = lane.cls.bus && random() < 0.12 ? BUS : random() < lane.cls.lorries ? LORRY : pickType(random);
+      const type = lane.closed || (lane.cls.bus && random() < 0.12) ? BUS : random() < lane.cls.lorries ? LORRY : pickType(random);
       const s = type.length / 2 + random() * Math.max(0, lane.length - type.length);
       const p = pointOnLane(lane, s, 0);
       const d = Math.hypot(p.x - focus.x, p.z - focus.z);
@@ -798,6 +800,7 @@ function* buildNetwork(segments, points) {
     const xz = flatToXZArray(s.p), n = xz.length;
     if (n < 4) continue;
     const a = nodeAt(s.p, 0), b = nodeAt(s.p, n - 2);
+    if (s.no && s.no !== ONLY_BUSES) { a.closed = b.closed = true; continue; }
     a.degree++; b.degree++;
     segs.push({ xz, a, b, c: s.c, name: s.n || null, seg: s, bridge: !!(s.br || s.tube), oneway: s.c === 'motorway' || s.c === 'trunk' || isRamp(s), length: polyLength(xz), turn: totalTurn(xz) });
   }
@@ -825,8 +828,13 @@ function* buildNetwork(segments, points) {
     laneGrid.insert(l, minx, minz, maxx, maxz);
   }
   yield;
+  // Nobody turns into a street that is closed to them, nor into a one-way street that only leads to one.
+  for (const l of lanes) l.closed = l.seg.no === ONLY_BUSES;
+  closeTraps(lanes, 'closed');
+  closeTraps(lanes, 'busClosed');
+  for (const l of lanes) if (l.closed) l.weight *= l.busClosed ? 0 : 0.12;
   // Lanes that lead nowhere get less traffic.
-  for (const l of lanes) l.deadEnd = !l.to.out.some((o) => o !== l.reverse);
+  for (const l of lanes) l.deadEnd = !l.to.out.some((o) => o !== l.reverse && !o.closed);
 
   // Crossings: junction nodes, merged when only a short link apart (e.g. two divided streets
   // meeting in four nodes). A vehicle reserves a whole crossing, so nobody gets stuck inside one.
@@ -888,8 +896,19 @@ function* buildNetwork(segments, points) {
   return { nodes, lanes, laneGrid };
 }
 
+/** Marks, under `key`, the lanes from which one cannot drive on because every way out of them is closed. */
+function closeTraps(lanes, key) {
+  const queue = lanes.filter((l) => l.to.closed || l[key]);
+  for (let l; (l = queue.pop());) {
+    if (!l[key] && l.to.out.some((o) => !o[key])) continue; // turning around counts as a way out
+    if (!l[key] && !l.to.closed && !l.to.out.length) continue; // the edge of the map
+    l[key] = true;
+    for (const before of l.from.in) if (!before[key]) queue.push(before);
+  }
+}
+
 function makeLane(g, xz, from, to) {
-  const cls = CLASS[g.c], n = xz.length, cum = new Float64Array(n / 2);
+  const cls = g.seg.no === ONLY_BUSES ? { ...CLASS[g.c], bus: true } : CLASS[g.c], n = xz.length, cum = new Float64Array(n / 2);
   for (let i = 2; i < n; i += 2) {
     cum[i / 2] = cum[i / 2 - 1] + Math.hypot(xz[i] - xz[i - 2], xz[i + 1] - xz[i - 1]);
   }
@@ -904,7 +923,8 @@ function makeLane(g, xz, from, to) {
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
     stopBack: null,                          // see stopLine
     startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),
-    weight: length * cls.density, reverse: null, deadEnd: false, internal: false, stops: [], zebras: [], vehicles: [],
+    weight: length * cls.density, reverse: null, deadEnd: false, closed: false, busClosed: false, // closed: to cars; only buses if not busClosed
+    internal: false, stops: [], zebras: [], vehicles: [],
   };
 }
 
@@ -986,7 +1006,7 @@ function chooseNext(lane, only, random) {
   const w = [];
   for (const o of lane.to.out) {
     let k = 0;
-    if (o !== lane.reverse) {
+    if (o !== lane.reverse && !(only === 'bus' ? o.busClosed : o.closed)) {
       const turn = Math.abs(wrap(o.startDir - lane.endDir));
       k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : 0.05);
       if (o.deadEnd) k *= 0.03;
@@ -1121,7 +1141,7 @@ function insertVehicle(lane, v) {
 }
 
 function pickPaint(type, random) {
-  if (!type.own) { const paint = type === BUS ? BUS_PAINT : PAINT; return paint[Math.floor(random() * paint.length)]; }
+  if (!type.own) return BUS_PAINT[Math.floor(random() * BUS_PAINT.length)];
   let r = random() * type.own.reduce((sum, [, n]) => sum + n, 0);
   return (type.own.find(([, n]) => (r -= n) < 0) ?? type.own[0])[0];
 }
@@ -1396,6 +1416,7 @@ export function vehicleShader(material, night, glass) {
   const define = Object.entries(PART).map(([k, v]) => `#define P_${k} ${v}`).join('\n');
   material.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = night; lensUniforms(sh);
+    if (!real) sh.uniforms.uSurroundings = { value: surroundings() };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         ${define}
@@ -1470,7 +1491,7 @@ export function vehicleShader(material, night, glass) {
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}varying float vGloss;\nvarying vec3 vLamp;`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}uniform sampler2D uSurroundings;\nvarying float vGloss;\nvarying vec3 vLamp;`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>`)
       .replace('#include <opaque_fragment>', `
@@ -1479,8 +1500,10 @@ export function vehicleShader(material, night, glass) {
           vec3 eye = normalize(vViewPosition), away = reflect(-eye, normal);
           float up = dot(away, hemisphereLights[0].direction);
           vec3 sky = hemisphereLights[0].skyColor, ground = hemisphereLights[0].groundColor;
-          vec3 mirrored = mix(ground * 0.35, mix(ground, sky, 0.35) * 0.45, smoothstep(-0.12, 0.02, up));
-          mirrored = mix(mirrored, sky * (1.0 - 0.3 * up), smoothstep(0.22, 0.42, up));
+          // A row of houses all round and clouds, see surroundings(): edges that slide over the body as it passes.
+          vec3 to = inverseTransformDirection(away, viewMatrix), seen = texture2D(uSurroundings, 0.5 + 0.4 * to.xz / (1.0 + max(to.y, -0.1))).rgb;
+          vec3 mirrored = mix(ground * 0.35, mix(ground, sky, 0.35) * seen.g, smoothstep(-0.12, 0.02, up));
+          mirrored = mix(mirrored, sky * (1.0 - 0.3 * up) * (0.95 + 0.6 * seen.b), seen.r);
           float fresnel = 0.09 + 0.75 * pow(1.0 - saturate(dot(normal, eye)), 5.0);
           vec3 shine = vGloss * fresnel * RECIPROCAL_PI * mirrored;
           #ifdef SUN_DIRECTION
