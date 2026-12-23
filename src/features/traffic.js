@@ -11,6 +11,7 @@ import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
 import { highwayLanes, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 import { createParked } from '../traffic/parked.js';
+import { PLATE_COLOUR, PLATE_PARS, PLATE_VERTEX, PLATE_VERTEX_PARS, plateSigns } from './cars/plates.js';
 import { THROUGH_WINDOW } from './cars/surroundings.js';
 import { buildCar } from './cars/body.js';
 import { CARS, PAINTS } from './cars/specs.js';
@@ -48,7 +49,7 @@ const TYPES = [...Object.entries({ hatch: 0.149, crossover: 0.13, van: 0.13 }).m
 for (const [name, share] of Object.entries({ v60: 0.075, v70: 0.065, v90: 0.045, xc60: 0.08, xc90: 0.04, oldXc90: 0.035, e850: 0.02, xc40: 0.06, v40: 0.045, ex30: 0.03, liftback: 0.03, suv: 0.01, coupe: 0.01, e740: 0.01, e240: 0.009, s240: 0.006,
   amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, tourer: 0, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
 const BUS = TYPES[3], LORRY = TYPES.at(-1); // these two keep to the roads marked for them in CLASS
-const BUS_PAINT = ['#2f8f83', '#e6e2d6', '#c9862b'];
+const BUS_PAINT = ['#1f5f8b', '#1f5f8b', '#2f7199', '#e6e2d6']; // most buses in the photos are blue, see docs/reference/browser-finds.md
 
 export default {
   name: 'traffic',
@@ -1380,6 +1381,7 @@ export function vehicleShader(material, night, glass) {
   const define = Object.entries(PART).map(([k, v]) => `#define P_${k} ${v}`).join('\n');
   material.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = night; lensUniforms(sh);
+    if (!glass) sh.uniforms.uSigns = { value: plateSigns() };
     if (!real) sh.uniforms.uSurroundings = { value: surroundings() };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
@@ -1390,6 +1392,7 @@ export function vehicleShader(material, night, glass) {
         attribute float looks; // random number per vehicle: who drives it
         varying float vGloss;
         varying vec3 vLamp;
+        ${PLATE_VERTEX_PARS}
         varying vec3 vSurface; // roughness, metalness, clear coat
         varying vec3 vInside, vInto, vCabin; // see THROUGH_WINDOW
         uniform float uNight;
@@ -1434,6 +1437,7 @@ export function vehicleShader(material, night, glass) {
         transformed = hub + spin(transformed - hub);
         vCabin = P == P_GLOSSY && hub.y > 0.0 && color.b > 0.01 ? hub : vec3(0.0); // a dark pane; pillars are darker still
         vInside = position;
+        ${PLATE_VERTEX}
         #ifdef USE_INSTANCING
           mat3 turned = mat3(instanceMatrix); vInto = position - (cameraPosition - instanceMatrix[3].xyz) * turned / dot(turned[0], turned[0]);
         #else
@@ -1443,9 +1447,10 @@ export function vehicleShader(material, night, glass) {
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     if (real) {
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}varying vec3 vSurface;\nvarying vec3 vLamp;`)
+        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}varying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : PLATE_PARS}`)
         .replace('#include <color_fragment>', `${LENS_FADE}
-#include <color_fragment>`)
+#include <color_fragment>
+${glass ? '' : PLATE_COLOUR}`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurface.y;')
         .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z;\n#endif')
@@ -1464,9 +1469,10 @@ export function vehicleShader(material, night, glass) {
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}uniform sampler2D uSurroundings;\nvarying float vGloss;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW}`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}uniform sampler2D uSurroundings;\nvarying float vGloss;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS}`)
       .replace('#include <color_fragment>', `${LENS_FADE}
-#include <color_fragment>`)
+#include <color_fragment>
+${glass ? '' : PLATE_COLOUR}`)
       .replace('#include <opaque_fragment>', `
         outgoingLight += vLamp;
         #if NUM_HEMI_LIGHTS > 0
