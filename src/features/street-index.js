@@ -3,7 +3,7 @@
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { highwayLanes, isHighway, isRamp, linesOf, roadWidth } from '../core/road-width.js';
-import { settStreet, walkingArea, walkingOnly } from '../core/street-stone.js';
+import { settStreet, walkingArea, walkingOnly, WIDE } from '../core/street-stone.js';
 
 /** Older way to share out time, for branches that still import it. Use ctx.spare() instead: core/spare-time.js. */
 export const slice = () => 4; // ms
@@ -56,7 +56,7 @@ function* indexStreets(segments, bridges) {
         const len = Math.hypot(bx - ax, bz - az);
         if (len < 0.01) continue;
         if (kind === CYCLE && onWalk((ax + bx) / 2, (az + bz) / 2)) { from += len; continue; } // there it has no asphalt or paint of its own, see roads.js
-        const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw, kind, xz, i, cls: s.c, from, id: count, ramp, lines, lanes, setts };
+        const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw, kind, xz, i, cls: s.c, from, id: count, ramp, lines, lanes, setts, wide: kind === MAJOR && WIDE.has(s.n) };
         from += len;
         if (kind === undefined) { // a pedestrian street: only its paving is of interest
           kerbed.push(p);

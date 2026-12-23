@@ -276,10 +276,30 @@ function photographed(mat, photo) {
 }
 
 const NONE = 0, FULL = 1, DROPPED = 2, KERB_ONLY = 3;
-// state >> 2 = extra pavement steps needed to reach the wall behind it.
-const STEP_W = 1.8, MAX_STEPS = 3;
+// state >> 3 = extra pavement steps needed to reach the wall behind it; OPEN: there is no wall.
+const OPEN = 4, STEP_W = 1.8, MAX_STEPS = 3, WIDE_STEPS = 8;
+const BACK_Y = 0.12, OPEN_Y = 0.05; // the back of a wide footway, just above the paths; and where the paving ends in the open
+const ROWS = 0.25; // m, two rows of setts
 const GRANITE = [0.7, 0.69, 0.66], PAVING = [0.74, 0.73, 0.7]; // tints of the pavement texture
 const SIDES = { haga: [0.78, 0.7, 0.6], dark: [0.62, 0.6, 0.58], slabs: [0.95, 0.9, 0.82], mixed: [0.66, 0.66, 0.66] }, GUTTER = [0.6, 0.55, 0.48], SMOOTH = [0.7, 0.68, 0.65], SLABS = [0.84, 0.81, 0.76]; // in streets of setts: up to the wall, the gutter, and lines of slabs
+
+// Avenyn from the kerb to the houses, after docs/reference/streets-and-paving.md: [stone, width in m, tint]
+const WIDE_STRIPS = [['setts', 4.2], ['slabs', 2.8, SLABS], ['setts', ROWS], ['granite', 0.9, SLABS], ['setts', 0.6], ['slabs', 99, SLABS]];
+
+/** Metres from the middle of the street to the wall between `from` and `to` in frame F, 0 if there is none. */
+function wallAt(ctx, [x, z, ex, ez], from, to) {
+  const c = ctx.blockedAt(x + ex * to, z + ez * to);
+  if (c?.kind !== 'building') return 0;
+  // By the outline of the house: blockedAt lets you a little way into it where a passage grazes the wall.
+  let best = to;
+  for (let i = 0, j = c.ring.length - 2, r = c.ring; i < r.length; j = i, i += 2) {
+    const bx = r[i] - r[j], bz = r[i + 1] - r[j + 1], det = bx * ez - bz * ex, qx = r[j] - x, qz = r[j + 1] - z;
+    if (Math.abs(det) < 1e-6) continue;
+    const d = (bx * qz - bz * qx) / det, u = (ex * qz - ez * qx) / det;
+    if (u >= 0 && u <= 1 && d > from && d < best) best = d;
+  }
+  return best;
+}
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
@@ -303,6 +323,16 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   // Collision queries are the expensive part, so they come last.
   if (ctx.blockedAt(qx(near), qz(near))) return NONE;
   if (state === KERB_ONLY) return state;
+  // A wide footway runs on to the houses, past trees and terraces, or as far as nothing else is paved.
+  if (p.wide) {
+    let k = 0;
+    for (; k < WIDE_STEPS; k++) {
+      const d = far + k * STEP_W;
+      if (ctx.blockedAt(qx(d), qz(d))?.kind === 'building') return state | (k << 3);
+      if (streets.covering(qx(d + STEP_W), qz(d + STEP_W), M_ALL) || ctx.terrain?.pavedAt(qx(d + STEP_W), qz(d + STEP_W)) < 0.5) break; // a street or a lawn
+    }
+    return state | OPEN | (k << 3);
+  }
   // Slabs that run into a building end at its wall, as the rest is hidden inside it.
   const c = ctx.blockedAt(qx(far), qz(far));
   if (c) return c.kind === 'building' ? state : KERB_ONLY;
@@ -310,9 +340,9 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
     const x1 = qx(far + k * STEP_W), z1 = qz(far + k * STEP_W);
     if (streets.covering(x1, z1, M_ALL)) break;
     const wall = ctx.blockedAt(x1, z1);
-    if (wall) return wall.kind === 'building' ? state | (k << 2) : state;
+    if (wall) return wall.kind === 'building' ? state | (k << 3) : state | OPEN;
   }
-  return state;
+  return state | OPEN;
 }
 
 function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
@@ -357,7 +387,10 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
     const A = frame(t0), B = frame(t1), va = (p.from + t0 * p.len) / PAVE.size, vb = (p.from + t1 * p.len) / PAVE.size;
     const low = (st & 3) === DROPPED || p.setts, flush = p.kind === undefined ? PATH_Y + 0.02 : DROP_Y; // no kerb in a street of setts
     const ky = low ? flush + (p.setts ? 0 : 0.01) : KERB_Y, py = low ? flush : PAVE_Y;
-    const hw = p.hw, back = hw + KERB_W, width = PAVE_W + (st >> 2) * STEP_W, edge = back + width;
+    const hw = p.hw, back = hw + KERB_W, width = PAVE_W + (st >> 3) * STEP_W, edge = back + width;
+    // The paving falls towards the back where no wall ends it, so that it does not stand there like a step.
+    const from = p.wide ? 0 : 0.4, fall = p.wide ? Math.min(width, 4.2) : width - from, end = p.wide ? BACK_Y : st & OPEN && !p.setts ? OPEN_Y : py;
+    const top = (d) => py + (Math.min(py, end) - py) * Math.min(1, Math.max(0, (d - from) / fall));
     const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, ctx.heightAt(x, z) + y, z]; };
     const nx = -p.uz * side, nz = p.ux * side; // away from the road
     const strip = (d0, y0, d1, y1, nrm, c, u0, u1) =>
@@ -372,10 +405,13 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
       const [u0, u1] = PAVE[kind], w = u1 - u0;
       for (let d = from, k = kind === 'granite' ? Math.round(from) : 0; d < to - 0.01; d += w, k++) {
         const e = Math.min(to, d + w);
-        strip(back + d, py, back + e, py, UP, tint, k * PAVE.size + u0, k * PAVE.size + u0 + e - d);
+        strip(back + d, top(d), back + e, top(e), UP, tint, k * PAVE.size + u0, k * PAVE.size + u0 + e - d);
       }
     };
-    if (p.setts === 'dark') { // Magasinsgatan: two lines of smooth slabs
+    if (p.wide) { // Avenyn: a field of setts at the kerb, then slabs, a line of long granite slabs and slabs again
+      let d = 0;
+      for (const [kind, w, tint] of WIDE_STRIPS) { if (d < width) lay(kind, d, Math.min(width, d + w), tint); d += w; }
+    } else if (p.setts === 'dark') { // Magasinsgatan: two lines of smooth slabs
       lay('granite', 0, 0.65, SMOOTH); lay('setts', 0.65, 0.95); lay('granite', 0.95, 1.6, SMOOTH); lay('setts', 1.6, width);
     } else if (p.setts === 'slabs') lay('granite', 0, width);
     else if (p.setts === 'mixed') { // slabs, with a band of two rows of setts between every two
@@ -386,11 +422,26 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
       let done = 0;
       for (const line of [0.4, 1.8, 4.2, 5.6]) if (line + 0.9 <= width) { lay('setts', done, line); lay('granite', line, line + 0.9); done = line + 0.9; }
       lay('setts', done, width);
-    } else { lay('setts', 0, 0.5); lay('slabs', 0.5, width); }
-    strip(edge, py, edge, 0, [nx, 0, nz], PAVING, l0, l0 + 0.2);
+    } else {
+      // Elsewhere concrete slabs, with small setts along the foot of the wall.
+      const a = st & OPEN ? 0 : wallAt(ctx, A, back, edge) - back, b = a > 1 ? wallAt(ctx, B, back, edge) - back : 0;
+      if (b > 1 && Math.abs(a - b) < 1) {
+        const w = PAVE.setts[1] - l0, [u0, u1] = PAVE.slabs, sa = a - w, sb = b - w;
+        const band = (a0, a1, b0, b1, u, tint) => quad(out, pt(A, back + a0, py), pt(B, back + b0, py), pt(B, back + b1, py), pt(A, back + a1, py), UP, tint,
+          [u, va, u, vb, u + b1 - b0, vb, u + a1 - a0, va].map((q, i) => (i % 2 ? q : q / PAVE.size)));
+        for (let d = 0, k = 0; d < Math.max(sa, sb) - 0.01; d += u1 - u0, k++) {
+          const e = d + u1 - u0;
+          band(Math.min(d, sa), Math.min(e, sa), Math.min(d, sb), Math.min(e, sb), k * PAVE.size + u0, PAVING);
+        }
+        band(sa, a, sb, b, l0, PAVING);
+        lay('slabs', Math.max(a, b), width); // inside the wall
+      } else lay('slabs', 0, width);
+    }
+    strip(edge, top(width), edge, 0, [nx, 0, nz], PAVING, l0, l0 + 0.2);
     // Close both ends, so steps to a dropped kerb or a junction are not see-through.
     for (const [F, dir] of [[A, -1], [B, 1]])
-      quad(out, pt(F, hw, py), pt(F, edge, py), pt(F, edge, 0), pt(F, hw, 0), [p.ux * dir, 0, p.uz * dir], GRANITE, MID_UV);
+      for (const [d0, d1] of [[0, from + fall], [from + fall, width]]) if (d1 - d0 > 0.01)
+        quad(out, pt(F, d0 ? back + d0 : hw, top(d0)), pt(F, back + d1, top(d1)), pt(F, back + d1, 0), pt(F, d0 ? back + d0 : hw, 0), [p.ux * dir, 0, p.uz * dir], GRANITE, MID_UV);
   }
 }
 

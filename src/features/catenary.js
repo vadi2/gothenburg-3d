@@ -127,6 +127,7 @@ function* build(ctx) {
   }
   const support = (c) => c.tr.sup.push(c.s);
   let spans = 0;
+  const between = []; // where a span wire passes between a pair of tram tracks
 
   /** Sagging wire from (x, z) along n for len, with a dropper to each track it crosses. */
   function span(x, z, nx, nz, len, cs) {
@@ -141,6 +142,8 @@ function* build(ctx) {
       line(x + nx * a, at(a), z + nz * a, x + nx * b, at(b), z + nz * b);
     }
     for (const c of cs) { line(c.x, at(c.d), c.z, c.x, railH(c.tr.cls, c.x, c.z) + CONTACT_H, c.z); support(c); }
+    const trams = cs.filter((c) => c.tr.cls === 'tram');
+    if (trams.length === 2) { const d = (trams[0].d + trams[1].d) / 2; between.push({ x: x + nx * d, y: at(d), z: z + nz * d, nx, nz }); }
     for (const d of [0.7, len - 0.7]) insulators.push({ x: x + nx * d, y: at(d), z: z + nz * d, nx, nz });
     spans++;
   }
@@ -457,6 +460,7 @@ function* build(ctx) {
     wireKm: Math.round(wireLen / 100) / 10, mappedMasts: mapped.length, movedMasts: moved, mastsOffLanes: offLane, droppedMasts: dropped, addedMasts: masts.length - mapped.length,
     arms: arms.length, spans, wirePieces: pieces,
   };
+  ctx.tramSpans = between; // for street-dome-lamps.js
   ctx.mark('catenaryBuilt');
 }
 
