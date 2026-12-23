@@ -4,7 +4,7 @@
 // paths and in parks. Positions are worked out in slices after `ready`; meshes are built per tile
 // when the camera first comes near, because neither lamps nor benches are visible from far away.
 import { hash01 } from '../core/geo.js';
-import { streetIndex, along, slice, CARS, M_ALL, MAJOR } from './street-index.js';
+import { streetIndex, along, CARS, M_ALL, MAJOR } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
 import { lampFine, lanternFine, benchFine, shining } from './furniture-fine.js';
 import { clearLens } from '../core/lens-fade.js';
@@ -43,11 +43,10 @@ export default {
       state.done = true;
     })();
 
-    ctx.onUpdate((dt) => {
+    ctx.onUpdate(() => {
       if (work) {
-        const t0 = performance.now();
         try {
-          while (work && performance.now() - t0 < slice(dt)) if (work.next().done) work = null;
+          if (ctx.spare(() => work.next().done, 4)) work = null; // the rest of the street furniture waits for this
         } catch (err) {
           console.error('[feature furniture]', err);
           work = null; state.done = true;

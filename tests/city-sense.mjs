@@ -16,9 +16,9 @@ const LIMITS = {
   'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 1, 'landmark without its building': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
-  'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 29, 'thing inside another': 42, 'lamp in a guard rail': 65, // masts: most stand between the tracks
+  'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 29, 'thing inside another': 38, 'post in a guard rail': 70, // masts: most stand between the tracks
   'low bridge over a street': 16, 'street without a surface': 2, // decks a little wider than drawn
-  'track without rails': 0, 'street under the ground': 5, // two bridge ends
+  'track without rails': 0, 'street under the ground': 3, // two bridge ends
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 133, // narrow streets without a pavement
 };
@@ -103,9 +103,9 @@ try {
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000, polling: 200 });
   const r = await page.evaluate(async (names) => {
     const { ctx, errors } = window.__game, streets = new Set(names), list = [];
-    // Furniture and shops are placed after boot, bit by bit: go on until nothing new arrives.
+    // Furniture and shops are placed after boot, bit by bit: go on until nothing new arrives for a while.
     let steps = 0;
-    for (let quiet = 0, seen = 0; quiet < 40 && steps < 6000; steps++) {
+    for (let quiet = 0, seen = 0; quiet < 300 && steps < 6000; steps++) {
       ctx._update(0.05);
       const n = ctx.posts.length + !!ctx.shops + !!ctx.trees;
       if (n !== seen || !ctx.shops || !ctx.trees || !ctx.lampHeads || !ctx.stats.parked) { seen = n; quiet = 0; } else quiet++;
@@ -119,6 +119,7 @@ try {
       for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const c = ctx.blockedAt(x + a, z + b); if (!c) return null; hit ??= c.kind; }
       return hit;
     };
+    ctx.placing = true; // walls and water only: a tram that happens to pass a shop is not a wall
     const kinds = {}, solids = [];
     for (const { kind, items, parts, onDeck } of ctx.posts) {
       kinds[kind] = (kinds[kind] ?? 0) + items.length;
@@ -146,6 +147,7 @@ try {
       if (up > 1 || up < -0.6) list.push(['shop floating or buried', s.x, s.z, `${up.toFixed(1)} m`]);
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
     }
+    ctx.placing = false;
     // Every street and track is drawn: look straight down on the ground, streets, decks and rails every 5 m along each line.
     const { segments } = await ctx.load('roads'), CELL = 4, cells = new Map(), lookAt = [], id = (a, b) => a * 100003 + b;
     for (const s of segments) {
@@ -242,7 +244,7 @@ try {
       if (met.has(pair)) continue;
       met.add(pair);
       const names = [kind, o[5]].sort();
-      found(names.join() === 'lamp,rail' ? 'lamp in a guard rail' : 'thing inside another', x, z, names.join(' and '));
+      found(names.includes('rail') && !names.includes('tree') ? 'post in a guard rail' : 'thing inside another', x, z, names.join(' and '));
     }
     standing.insert(b, ...box);
   }

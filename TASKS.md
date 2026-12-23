@@ -68,7 +68,7 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 - (903,-2034), (907,-2232), (-3624,2340): bridges with only 2 to 3 m of room over a motorway, 16 in all (`low bridge over a street`).
   At the first the motorway runs into the solid wall of the ramp above it.
 - (3349,442): a footbridge ends in mid-air above Birkagatan.
-- (-3768,2159), (-1630,3954): the end of the bridge lies up to 2 m below the ground, so the bike sinks into the hillside: the southern
-  end of Älvsborgsbron, and the path beside Högsboleden (`street under the ground`).
+- (-1630,3954), (-3747,2186): the end of the bridge lies below the ground, so the bike sinks into the hillside: the
+  path beside Högsboleden, and Västerleden at the southern end of Älvsborgsbron (`street under the ground`).
 - (-355,-64), Packhusplatsen: tracks marked level -1 in the data lie on the ground, across the square. They should not be drawn.
 - (121,-616): Gullbergs Strandgata ends in nothing.

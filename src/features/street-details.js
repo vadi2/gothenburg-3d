@@ -6,7 +6,7 @@
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
 import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { streetIndex, along, slice, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetIndex, along, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
@@ -36,6 +36,8 @@ export default {
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
+    // Asked for here and not in setup(), which may run after the photos have been loaded. Covers street-wear.js too.
+    const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs']);
 
     let tiles = null, props = null;
     const state = (ctx.streetDetails = { done: false }); // tram-platforms.js waits for this
@@ -44,9 +46,9 @@ export default {
       const crossings = findCrossings(points.crossing, streets, points.traffic_signals);
       ctx.stats.zebraCrossings = crossings.list.length;
       yield;
-      tiles = createTiles(ctx, group, streets, crossings);
+      tiles = createTiles(ctx, group, streets, crossings, photo);
       yield;
-      while (ctx.furniture && !ctx.furniture.done) yield 'wait'; // lamps and benches first: see elbow-room.js
+      while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       props = yield* createProps(ctx, group, streets, crossings, points);
       ctx.stats.streetProps = props.counts;
       state.done = true;
@@ -56,13 +58,10 @@ export default {
 
     ctx.onUpdate((dt) => {
       if (work) {
-        const t0 = performance.now();
         try {
-          while (work && performance.now() - t0 < slice(dt)) {
-            const { done, value } = work.next();
-            if (done) work = null;
-            if (value === 'wait') break;
-          }
+          let step;
+          ctx.spare(() => { step = work.next(); return step.done || step.value; }, 2); // true: it waits for the lamps
+          if (step?.done) work = null;
         } catch (err) {
           console.error('[feature street-details]', err);
           work = null; state.done = true; // the city works without the details
@@ -73,7 +72,7 @@ export default {
       group.visible = height < MAX_ALTITUDE;
       if (!group.visible) return;
       tiles?.fade(Math.min(1, (MAX_ALTITUDE - height) / (MAX_ALTITUDE - WHOLE_ALTITUDE)));
-      if (!work) tiles?.update(cam.x, cam.z, dt);
+      if (!work) tiles?.update(cam.x, cam.z);
       props?.update(cam.x, cam.z, dt);
     });
   },
@@ -105,7 +104,7 @@ function findCrossings(flat = [], streets, signals = []) {
 }
 
 // ---------- Kerbs, pavements and zebra stripes, merged per tile.
-function createTiles(ctx, group, streets, crossings) {
+function createTiles(ctx, group, streets, crossings, photo) {
   const { THREE } = ctx;
   const key = (x, z) => `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
   const content = new Map();
@@ -127,7 +126,7 @@ function createTiles(ctx, group, streets, crossings) {
   const mat = dissolve(new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
     ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   }), shown);
-  photographed(mat, ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs']));
+  photographed(mat, photo);
   ctx.prepare(likeMesh(mat));
   const built = new Map(); // key -> Mesh | null (empty)
   let job = null;          // the tile being built: { k, steps }
@@ -161,6 +160,7 @@ function createTiles(ctx, group, streets, crossings) {
     if (!out.pos.length && !over.length) return null;
     if (over.length) made.add(...over);
     group.add(made);
+    ctx.prepare(made, true);
     if (!out.pos.length) return made;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3));
@@ -177,7 +177,7 @@ function createTiles(ctx, group, streets, crossings) {
   return {
     /** 0: nothing to see, 1: everything. */
     fade(amount) { shown.value = amount; wear.fade(amount); },
-    update(x, z, dt) {
+    update(x, z) {
       const R = Math.ceil(VIEW / TILE), cx = Math.floor(x / TILE), cz = Math.floor(z / TILE);
       const missing = [];
       for (let ix = cx - R; ix <= cx + R; ix++) for (let iz = cz - R; iz <= cz + R; iz++) {
@@ -190,17 +190,17 @@ function createTiles(ctx, group, streets, crossings) {
       if (!missing.length && !job && ctx.trees) for (const [k, made] of built) if (made?.userData.beforeTrees) { missing.push({ k, d: 0 }); break; }
       if (missing.length || job) {
         missing.sort((a, b) => a.d - b.d);
-        const t0 = performance.now();
         let next = 0;
-        do {
+        ctx.spare(() => {
           job ??= next < missing.length ? { k: missing[next].k, steps: build(missing[next++].k) } : null;
-          if (!job) break;
+          if (!job) return true;
           const { done, value } = job.steps.next();
-          if (!done) continue;
+          if (!done) return false;
           drop(built.get(job.k));
           built.set(job.k, value);
           job = null;
-        } while (performance.now() - t0 < slice(dt));
+          return false;
+        });
       }
       for (const [k, m] of built) {
         const [ix, iz] = k.split(',').map(Number);
@@ -423,7 +423,7 @@ function* createProps(ctx, group, streets, crossings, points) {
   const SHELTER = { gone: 1.6, half: [2, 0.8] }; // a shelter is in the way when the camera is nearly under its roof
   const glass = clearLens(new THREE.MeshLambertMaterial({ color: '#bcd6dc', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }), SHELTER);
   const glow = clearLens(new THREE.MeshBasicMaterial());
-  const kinds = [];
+  const kinds = [], all = new THREE.Object3D(); // shown once the shaders of all kinds are ready
   // Painted steel: in Cinematic it shines, and shows the sky.
   const steel = (size) => {
     if (ctx.quality !== 'cinematic') return clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }), size);
@@ -440,9 +440,8 @@ function* createProps(ctx, group, streets, crossings, points) {
     mesh.castShadow = shadow;
     mesh.frustumCulled = false; // instances always surround the camera
     mesh.count = 0;
-    group.add(mesh);
+    all.add(mesh);
     if (items[0].color) mesh.setColorAt(0, items[0].color);
-    ctx.prepare(mesh);
     const k = { mesh, items, near: [], from: near ? FINE : 0, to: Infinity };
     kinds.push(k);
     return k;
@@ -570,7 +569,7 @@ function* createProps(ctx, group, streets, crossings, points) {
   }
   const signalKind = kind(signalGeo(THREE), lambert, signals, { near: fine.signalFine });
   const lit = signals.length ? new THREE.InstancedMesh(new THREE.CircleGeometry(0.1, 12), glow, signals.length) : null;
-  if (lit) { lit.frustumCulled = false; lit.count = 0; group.add(lit); }
+  if (lit) { lit.frustumCulled = false; lit.count = 0; all.add(lit); }
 
   // Stops: a pole everywhere, and a shelter where its footprint fits beside the street or track.
   const stops = [], shelters = [];
@@ -607,6 +606,9 @@ function* createProps(ctx, group, streets, crossings, points) {
 
   for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards, post(0.1)], ['rack', racks, HOOPS],
     ['bike', parked, [[0, -0.75, 0, 0.75, 0.08]]], ['sign', signs, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS]]) ctx.posts.push({ kind, items, parts });
+
+  group.add(all);
+  ctx.prepare(all, true);
 
   const o3 = new THREE.Object3D();
   const RED = new THREE.Color('#ff3020'), AMBER = new THREE.Color('#ffb020'), GREEN = new THREE.Color('#30f070');
