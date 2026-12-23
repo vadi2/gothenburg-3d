@@ -1,0 +1,85 @@
+// The suburbs of 1930 to 1980, each in the look of its own time instead of the old town's.
+import { hash01 } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
+import { LAMELLA, MODERN } from './styles.js';
+
+/**
+ * Looks a building can be given as `b.look`. `walls`: colours to pick from; `brick`: laid in brick; `seed`: the details the
+ * shader makes up; `roof`: its shape where the map has none; `cap`: colour of the roof edge, on small houses too; `board`: its height in metres; `gable`: end walls without
+ * windows, in this colour; `h`: height in decimetres and how much it varies; `stack`: one brick chimney on the flat roof.
+ */
+export const LOOKS = {
+  // Prästgårdsängen, 1965: strips of copper between rows of windows, gables of brown pebble-faced panels.
+  copperSlab: { style: MODERN, walls: ['#6c7672'], seed: 80, roof: 'flat', cap: '#849690', gable: '#6d635f', h: [262, 0] },
+  // Prästgårdsgatan, 1960s: one floor of red brick around a courtyard, with a black edge to the roof.
+  atrium: { style: LAMELLA, walls: ['#58342c', '#5f3a30'], brick: 1, roof: 'flat', cap: '#2f2d2b', h: [31, 3] },
+  // Terraces of the 1970s, as on Pauli backe: dark brown brick, white boards along a flat roof.
+  brownBrick: { style: LAMELLA, walls: ['#4e3a34', '#553e36'], brick: 1, roof: 'flat', cap: '#d3d2ce', board: 0.62, stack: 1 },
+  redBrick: { style: LAMELLA, walls: ['#8c5b4b', '#7d5144'], brick: 1, roof: 'flat', cap: '#4a4845', stack: 1 },
+  yellowBrick: { style: LAMELLA, walls: ['#b59c74', '#a98f6c'], brick: 1, roof: 'flat', cap: '#d6d3cb', board: 0.55, stack: 1 },
+  // Terraces of the 1940s and 50s: every house another pastel under one long tiled roof.
+  pastel: { style: LAMELLA, walls: ['#dcb9ad', '#b9c6cb', '#e2d8bd', '#d9c79c', '#e6e4dd', '#c3ccb8'], roof: 'gabled' },
+};
+
+// Whole neighbourhoods seen in photos (docs/reference/suburbs.md): [west, south, east, north] in metres, the kinds of building, the look.
+const PLACES = [
+  { area: [2385, -225, 2475, 40], kinds: ['apartments'], look: 'copperSlab' },
+  { area: [2385, -358, 2665, -276], kinds: ['house'], look: 'atrium' },
+  { area: [1945, 205, 2062, 335], kinds: ['semidetached_house', 'terrace', null], look: 'brownBrick', most: 200 },
+];
+
+// Where the three-storey houses really are landshövdingehus outside the centre, roughly. Elsewhere such a house is a plain post-war block.
+const LANDSHOVDING_TOWNS = [
+  [-3750, -2800, -1700, -850],  // Majorna, Kungsladugård, Masthugget
+  [-2200, 750, -750, 1750],     // Lundby, Brämaregården
+  [1700, 250, 3100, 1750],      // Lunden, Olskroken, Redbergslid, Bagaregården
+  [3100, 200, 4100, 1250],      // Kålltorp
+  [2050, 1750, 3200, 2700],     // Gamlestaden
+  [1300, -2700, 1900, -1700],   // Mölndalsvägen in Krokslätt
+];
+const within = ([x0, y0, x1, y1], x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+
+export function landshovdingTown(x, y) { return LANDSHOVDING_TOWNS.some((a) => within(a, x, y)); }
+
+const ROW = new Set(['terrace', 'semidetached_house', 'house']);
+const NEXT = 250; // dm: houses closer than this were built together
+const CENTRE = 17000; // dm
+
+/** Gives buildings their `look`: known places first, then row houses, one look for each group standing together. */
+export function settleSuburbs(buildings, chance) {
+  const rows = [], grid = new Grid(NEXT);
+  let named = 0;
+  for (const b of buildings) {
+    if (b.mh) continue;
+    const [x, y] = b.r[0], place = PLACES.find((p) => within(p.area, x / 10, y / 10) && p.kinds.includes(b.c ?? null) && (!p.most || big(b.r[0]) < p.most) && (b.c || big(b.r[0]) > 40));
+    if (place) {
+      b.look = place.look; named++;
+      const { h } = LOOKS[b.look];
+      if (h && b.g) b.h = Math.round(h[0] + h[1] * chance(b));
+    } else if (ROW.has(b.c) && !b.fc && Math.hypot(x, y) > CENTRE) { rows.push(b); grid.insert(b, x, y, x, y); }
+  }
+  const seen = new Set();
+  let period = 0;
+  for (const first of rows) {
+    if (seen.has(first)) continue;
+    const group = [first];
+    seen.add(first);
+    for (const b of group) for (const o of grid.near(b.r[0][0], b.r[0][1], NEXT)) {
+      if (!seen.has(o) && Math.hypot(o.r[0][0] - b.r[0][0], o.r[0][1] - b.r[0][1]) < NEXT) { seen.add(o); group.push(o); }
+    }
+    if (group.length < 5) continue; // on its own it is a house like any other
+    const pitched = group.filter((b) => b.rs && b.rs !== 'flat').length / group.length;
+    const [x, y] = group[0].r[0], r = hash01(Math.abs(x * 7 + y * 13) % 1000003);
+    // Nothing on the map gives the year: a group with no pitched roof tagged may be of the 1970s, the others are older.
+    const look = pitched < 0.1 ? (r < 0.3 ? null : r < 0.5 ? 'pastel' : r < 0.68 ? 'brownBrick' : r < 0.86 ? 'redBrick' : 'yellowBrick') : r < 0.45 ? 'pastel' : null;
+    if (look) for (const b of group) if (!(b.rs && LOOKS[look].roof === 'flat')) { b.look = look; period++; }
+  }
+  return { named, period };
+}
+
+/** Square metres of the box around a ring. */
+function big(r) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
+  return (x1 - x0) * (y1 - y0) / 100;
+}

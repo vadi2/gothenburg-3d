@@ -22,6 +22,12 @@ export function signedArea(r) {
   return a / 2;
 }
 
+export function longest(r) {
+  let most = 0;
+  for (let i = 0; i < r.length; i += 2) { const k = (i + 2) % r.length; most = Math.max(most, Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1])); }
+  return most;
+}
+
 export function perimeter(r) {
   let p = 0;
   for (let i = 0, n = r.length; i < n; i += 2) { const k = (i + 2) % n; p += Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]); }
