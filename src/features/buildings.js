@@ -1111,11 +1111,9 @@ reflectedLight.directDiffuse *= fSun;`);
 const FACADE_PARS = /* glsl */ `
 varying vec4 vWall; flat varying vec4 vFac;
 uniform float uNight;
-// Core swaps the sun for a SunLight, which three keeps apart from the directional lights.
-#if NUM_SUN_LIGHTS > 0
-#define TO_SUN sunLights[0].direction
-#elif NUM_DIR_LIGHTS > 0
-#define TO_SUN directionalLights[0].direction
+// sun-shadow.js swaps the sun for a SunLight, so it is not among the directional lights.
+#if !defined(SUN_DIRECTION) && NUM_SUN_LIGHTS > 0
+#define SUN_DIRECTION sunLights[0].direction
 #endif
 #ifdef SKY_IN_GLASS
 uniform samplerCube uSky;
@@ -1257,8 +1255,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (near > 0.0) {
     up = viewMatrix[1].xyz; right = cross(up, nrm);
     into = -vec2(dot(viewDir, right), dot(viewDir, up)) / max(dot(viewDir, nrm), 0.08);
-    #ifdef TO_SUN
-      vec3 sun = TO_SUN;
+    #ifdef SUN_DIRECTION
+      vec3 sun = SUN_DIRECTION;
       float out_ = dot(sun, nrm);
       sunny = out_ > 0.02;
       if (sunny) toSun = clamp(vec2(dot(sun, right), dot(sun, up)) / out_, -6.0, 6.0);
@@ -1473,8 +1471,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float clear = (1.0 - bars * (1.0 - far)) * (1.0 - side) * open;
       inside *= 1.0 - mirror * clear;
       fGlow = mirrored * mirror * clear;
-      #ifdef TO_SUN
-        float facing = max(dot(back, TO_SUN), 0.0);
+      #ifdef SUN_DIRECTION
+        float facing = max(dot(back, SUN_DIRECTION), 0.0);
         if (facing > 0.985) fGlint = clear * mirror * mix(60.0 * smoothstep(0.9988, 0.9997, facing) + 4.0 * pow(facing, 400.0), 8.0 * pow(facing, 400.0), far);
       #endif
       if (uNight > 0.0 && style != 7) {
