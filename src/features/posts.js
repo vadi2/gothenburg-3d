@@ -10,6 +10,7 @@
 const CELL = 8;                           // hashed grid of 8 m cells
 const MARGIN = 0.5;                       // m; the largest disc that may be asked about
 const HEADROOM = 2.5;                     // m; a bike this far above or below passes, e.g. on a bridge
+const SQUARES = 2 ** 24;                  // hashed square metres, one bit each (2 MB): does anything stand near?
 const SLICE = 8192;                       // bars per step
 const TRUNK = [0.24, 0.16, 0.2];          // m, per species, as drawn by trees.js
 
@@ -18,6 +19,7 @@ export default {
   order: 1, // only registers an updater; the lists arrive after boot
   init(ctx) {
     const lists = [], ms = (ctx.stats.postsMs = {});
+    const near = new Uint8Array(SQUARES / 8); // of all lists together, so that asking about an empty spot costs next to nothing
     let trees = false, docks = false, taken = 0, work = null, spent = 0;
     ctx.onUpdate(() => {
       if (!trees && ctx.trees) { trees = true; ctx.posts.push({ kind: 'tree', items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }); }
@@ -25,7 +27,7 @@ export default {
       ctx.postsIndexed = !work && taken === ctx.posts.length; // false while postAt does not know all of them yet
       if (ctx.postsIndexed) return;
       const { kind, items, parts, onDeck, away } = ctx.posts[work ? taken - 1 : taken++]; // one list at a time
-      work ??= index(kind, items, parts);
+      work ??= index(kind, items, parts, near);
       let step;
       const t0 = performance.now(), finished = ctx.spare(() => (step = work.next()).done);
       spent += performance.now() - t0;
@@ -36,6 +38,8 @@ export default {
     });
 
     ctx.postAt = (x, z, r, dx, dz, y) => {
+      const q = squareOf(Math.floor(x), Math.floor(z));
+      if (!(near[q >> 3] & (1 << (q & 7)))) return null;
       for (const touching of lists) {
         const hit = touching(x, z, r, dx, dz);
         if (hit && !touching.away?.(hit.x, hit.z) && (y === undefined || Math.abs((touching.onDeck ? touching.onDeck(hit.x, hit.z) : ctx.heightAt(hit.x, hit.z)) - y) < HEADROOM)) return hit;
@@ -44,6 +48,8 @@ export default {
     };
   },
 };
+
+const squareOf = (ix, iz) => (Math.imul(ix, 73856093) ^ Math.imul(iz, 19349663)) & (SQUARES - 1);
 
 /** The height of whichever item stands nearest. For the few things that are not on the ground, and asked on touch only. */
 const nearestHeight = (items) => (x, z) => {
@@ -64,7 +70,7 @@ export function dockRows({ stations, halfLen }) {
 }
 
 /** Counting sort into flat arrays: 117,000 trees in about 40 ms, in slices, and without keeping an object each. */
-function* index(kind, items, parts) {
+function* index(kind, items, parts, near) {
   const bars = []; // ax, az, bx, bz, r
   let turn = 0;
   for (const it of items) {
@@ -83,6 +89,14 @@ function* index(kind, items, parts) {
       for (let iz = Math.floor((Math.min(az, bz) - r) / CELL); iz <= z1; iz++) fn(cellOf(ix, iz));
     }
   };
+  for (let i = 0; i < 5 * n; i += 5) { // every square metre from which a disc could touch bar i
+    if (i % (5 * SLICE) === 0) yield;
+    const ax = bars[i], az = bars[i + 1], bx = bars[i + 2], bz = bars[i + 3], r = bars[i + 4] + MARGIN + 0.01; // the grid below holds rounded numbers
+    const x1 = Math.floor(Math.max(ax, bx) + r), z1 = Math.floor(Math.max(az, bz) + r);
+    for (let ix = Math.floor(Math.min(ax, bx) - r); ix <= x1; ix++) {
+      for (let iz = Math.floor(Math.min(az, bz) - r); iz <= z1; iz++) { const q = squareOf(ix, iz); near[q >> 3] |= 1 << (q & 7); }
+    }
+  }
   const start = new Uint32Array(size + 1);
   for (let i = 0; i < 5 * n; i += 5) { if (i % (5 * SLICE) === 0) yield; eachCell(i, (c) => { start[c + 1]++; }); }
   for (let c = 0; c < size; c++) start[c + 1] += start[c];
