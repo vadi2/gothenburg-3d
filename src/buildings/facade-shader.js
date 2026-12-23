@@ -544,6 +544,21 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     fNook = mix(1.0, photo.occlusion, shown);
   }
 
+  // ---- brick houses of the 1880s and 90s: courses of another brick between the windows, and the same in the arches over them
+  bool banded = brick && style == 2 && floors > 2.5 && !raised && fract(seed * 67.0) < 0.7;
+  vec3 second = vec3(1.0);                     // how the other brick differs from the wall's
+  if (banded) {
+    // Red-brown in a yellow house; nearly black, or yellow, in a red one.
+    second = min((base.g > 0.58 * base.r ? vec3(0.155, 0.07, 0.045) : fract(seed * 19.0) < 0.6 ? vec3(0.1, 0.05, 0.036) : vec3(0.42, 0.31, 0.19)) / max(base, 0.02), 4.0);
+    if (v > g0 && v < H - 0.6) {
+      float y = mod(v - g0, fh), mid = min(1.75, fh * 0.56), half_ = min(0.95, fh * 0.42);
+      float head = v > H - fh ? min(mid + half_, fh - 0.95) : mid + half_;
+      float band = fCov(abs(y - head + 0.1) - 0.085, px.y);
+      if (fract(seed * 43.0) < 0.6) band += fCov(abs(y - mid + half_ * 0.35) - 0.085, px.y);
+      c = mix(c, mix(c, base, 0.45) * second, min(band, 1.0));   // sorted with more care than the wall's own
+    }
+  }
+
   // ---- windows
   float opening = 0.0;
   bool ground = v < g0 && !under;
@@ -604,7 +619,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec2 q = vec2(x, y - mid);
     bool arched = half_.y > half_.x && (style == 7 || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5));
     float d = fHole(q, half_, arched);
-    float frameW = style == 5 ? 0.04 : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : 0.07;
+    float frameW = style == 5 ? 0.04 : style == 4 || style == 1 ? 0.13 : style == 2 && !(banded && !ground) ? 0.16 : 0.07;
     float far = smoothstep(0.35, 1.3, px1);
     float area = 4.0 * half_.x * half_.y / (bw * cellH);
     float open = mix(fCov(d, px1), portal ? 0.8 : door ? 0.0 : area, far);
@@ -639,7 +654,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       fSun = 1.0 - 0.85 * proud * near;
     }
 
-    vec3 frameC = style == 1 || style == 4 ? vec3(0.8, 0.78, 0.72) : style == 5 || style == 6 ? vec3(0.12) : trim;
+    vec3 frameC = style == 1 || style == 4 ? vec3(0.8, 0.78, 0.72) : style == 5 || style == 6 ? vec3(0.12) : banded && fract(seed * 31.0) < 0.5 ? vec3(0.085, 0.022, 0.017) : trim;
     vec3 inside = vec3(0.0);
     float glass = 0.0;
     if (open <= 0.0) {
@@ -787,6 +802,18 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       vec2 way = arched && face.y > 0.0 ? normalize(face) : over.x > over.y ? vec2(sign(face.x), 0.0) : vec2(0.0, sign(face.y));
       fRound += (right * way.x + up * way.y) * bend * 0.75 * fine * frame * (1.0 - open);
     }
+    if (banded && !ground && !under && !door && !landing && face.y > half_.y && px1 < 0.6) {
+      // A flat arch: bricks on end that fan out from a point below, two of each kind in turn.
+      vec2 fan = face - vec2(0.0, half_.y + frameW - 2.0);
+      float r = length(fan), wide = (half_.x + frameW + 0.07) / 2.0, turn = atan(fan.x, fan.y) / wide;   // -1 to 1
+      float arch = fCov(max(r - 2.34, (abs(turn) - 1.0) * wide * r), px1), stone = 5.5 * turn + 5.5, size = wide * r / 5.5;
+      float red = fCov((0.25 - abs(fract(stone * 0.5) - 0.5)) * 2.0 * size, px1);
+      red = max(red, fCov(2.29 - r, px1));     // and a course laid along the top
+      vec3 fanned = mix(c, mix(c, base, 0.45) * second, red);
+      fanned *= 1.0 + (fHash(vec2(floor(stone * 2.0), id * 51.0)) - 0.5) * 0.25 * (1.0 - smoothstep(0.02, 0.06, px1));
+      fanned *= 1.0 - 0.35 * fLine(stone * size * 2.0, size, 0.012, px1) * (1.0 - smoothstep(0.012, 0.03, px1));
+      c = mix(c, fanned, arch); fTilt *= 1.0 - 0.7 * arch;
+    }
     c = mix(c, frameC, frame);
     c = mix(c, inside, open);
     opening = max(open, frame);
@@ -821,7 +848,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec2 sunAt = (sunny ? clamp(toSun, -2.5, 2.5) : vec2(0.0, 1.0)) * 0.13;   // where a shadow here would come from
     float d = 9.0, dSun = 9.0, field = 0.0;
     float up = v - g0 - head;                  // above the frames of the first floor
-    if (kind < 0.8 && L > 4.0) {
+    if (kind < 0.8 && L > 4.0 && !banded) {
       float k = max(0.0, floor((up + 0.6) / fh)), y = up - k * fh;
       bool gable = k < 0.5 && kind < 0.4 && floors > 3.5;
       if (up > -1.0 && k < floors - 2.5 && (k < 0.5 || kind < 0.55)) {
@@ -835,7 +862,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       dSun = max(abs(q.x) - 0.12 - q.y * 0.18, abs(q.y) - 0.2);
     }
     float edge = min(u, L - u), block = 0.0;
-    if (v > g0 + 0.11 && fract(seed * 41.0) < 0.6 && L > 6.0 && edge < 0.6) {
+    if (v > g0 + 0.11 && !banded && fract(seed * 41.0) < 0.6 && L > 6.0 && edge < 0.6) {
       float row = floor(v / 0.46), reach = mod(row, 2.0) < 0.5 ? 0.5 : 0.32;
       vec2 q = vec2(edge, (fract(v / 0.46) - 0.5) * 0.46);
       d = max(q.x - reach, abs(q.y) - 0.215); block = 1.0;
