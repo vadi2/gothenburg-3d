@@ -3,6 +3,8 @@
 // Where and in what colour they grow comes from the ground itself: every few metres the flat layers around the
 // rider are drawn from straight above into a small texture. Only green ground gets grass, so tufts
 // keep off streets, paths, paving, rock and water without anyone telling them where those are.
+import { woodsUniforms } from './terrain.js';
+
 const TILE = 4;         // m, side of a tile
 // Two layers: sparse out to the distance, dense close by. reach: m; spacing: m between tufts.
 // flowers: true = heads of daisies, dandelions and clover instead of blades.
@@ -71,6 +73,7 @@ export default {
     const heights = new THREE.DataTexture(T.h, T.cols, T.rows, THREE.RedFormat, THREE.FloatType);
     heights.needsUpdate = true;
     const uniforms = {
+      ...woodsUniforms(THREE),
       gHeights: { value: heights }, gGrid: { value: new THREE.Vector3(T.x0, T.z0, T.cell) },
       gGround: { value: target.texture }, gCentre: { value: centre },
       gTime: { value: 0 }, gView: { value: VIEW }, gTips: { value: new THREE.Vector3(...tips) },
@@ -172,7 +175,7 @@ function grassMaterial(THREE, uniforms, flowers) {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec2 root, cell; attribute vec3 spot;
-        uniform sampler2D gHeights, gGround; uniform vec3 gGrid; uniform vec2 gCentre; uniform float gTime, gReach, gView; uniform vec3 gTips;
+        uniform sampler2D gHeights, gGround, woodsMap; uniform vec4 woodsArea; uniform vec3 gGrid; uniform vec2 gCentre; uniform float gTime, gReach, gView; uniform vec3 gTips;
         varying vec3 vGrass;
         #ifdef FLOWERS
         varying vec3 vHead; // place in the flower (-1..1), and its kind
@@ -197,14 +200,21 @@ function grassMaterial(THREE, uniforms, flowers) {
         #endif
         vec2 uv2 = vec2(from.x - gCentre.x, gCentre.y - from.y) / gView + 0.5;
         vec3 ground = texture2D(gGround, uv2).rgb;
-        float green = ground.g - max(ground.r, ground.b), away = distance(at, cameraPosition.xz), size = fract(spot.z + luck);
+        float green = 1.0 - max(ground.r, ground.b) / max(ground.g, 0.01), away = distance(at, cameraPosition.xz), size = fract(spot.z + luck);
         #ifndef FLOWERS
         // Paths lie higher than the lawn: towards one, tufts rise until they stand on it.
         vec3 under = texture2D(gGround, vec2(at.x - gCentre.x, gCentre.y - at.y) / gView + 0.5).rgb;
-        float over = clamp(1.4 - 1.6 * (under.g - max(under.r, under.b)) / max(green, 0.02), 0.0, 1.0);
+        float over = clamp(1.4 - 1.6 * (1.0 - max(under.r, under.b) / max(under.g, 0.01)) / max(green, 0.1), 0.0, 1.0);
         #endif
         float clump = sin(at.x * 0.9 + 2.0 * sin(at.y * 0.37)) * sin(at.y * 0.8 + 2.0 * sin(at.x * 0.31));
-        float tall = (0.09 + 0.06 * size + 0.04 * clump) * smoothstep(0.014, 0.03, green) * (1.0 - smoothstep(0.65, 1.0, away / gReach));
+        float tall = (0.09 + 0.06 * size + 0.04 * clump) * smoothstep(0.03, 0.09, green) * (1.0 - smoothstep(0.65, 1.0, away / gReach));
+        // In the woods it is bilberry and tall thin grass, and no flowers.
+        float wood = smoothstep(0.4, 0.6, texture2D(woodsMap, (at - woodsArea.xy) * woodsArea.zw).r);
+        #ifdef FLOWERS
+        tall *= 1.0 - wood;
+        #else
+        tall *= 1.0 + wood * (0.5 + 0.9 * size * size);
+        #endif
         if (max(abs(uv2.x - 0.5), abs(uv2.y - 0.5)) > 0.5) tall = 0.0;
         float tip = step(0.1, position.y);
         vec3 transformed = vec3(at.x, -1000.0, at.y);
@@ -213,7 +223,7 @@ function grassMaterial(THREE, uniforms, flowers) {
         float drift = sin(at.x * 0.21 + 2.0 * sin(at.y * 0.13)) * sin(at.y * 0.17 + 2.0 * sin(at.x * 0.11)) + clump * 0.3;
         float kind = floor(clamp(1.5 + 1.5 * sin(at.x * 0.09 + 1.3 * sin(at.y * 0.07)) + (size - 0.5) * 1.6, 0.0, 2.99));
         vHead = vec3(position.xz, kind);
-        if (tall > 0.05 && fract(spot.z * 7.31 + luck * 3.7) < smoothstep(0.0, 0.8, drift) * 0.7 + 0.025) {
+        if (tall > 0.05 && fract(spot.z * 7.31 + luck * 3.7) < smoothstep(0.1, 0.9, drift) * 0.5 + 0.015) {
           // Turned half to the sky, half to the camera, and never much smaller than a pixel.
           vec3 to = normalize(cameraPosition - vec3(at.x, gHeight(at), at.y)), n = normalize(to + vec3(0.0, 1.0, 0.0));
           vec3 u = normalize(cross(n, vec3(0.31, 0.0, 0.95))), v = cross(n, u);

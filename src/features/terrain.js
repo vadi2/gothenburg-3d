@@ -22,6 +22,7 @@ export default {
     ctx.terrain = T;
 
     scene.add(buildMesh(ctx, T, head, buf));
+    mapWoods(ctx);
     ctx.stats.terrainBuildMs = Math.round(performance.now() - t0); // without waiting for the download
     const flat = scene.getObjectByName('ground');
     if (flat) flat.visible = false;
@@ -89,6 +90,50 @@ function makeInWorker(job) {
     worker.onmessage = ({ data }) => { worker.terminate(); resolve(data); };
     worker.onerror = (err) => { worker.terminate(); reject(err); };
     worker.postMessage(job);
+  });
+}
+
+const WOODS_CELL = 6; // m, a pixel of the map of the woods
+let woods = null;
+
+/** Uniforms that say where the mapped woods are: a map (red: 0 = open, 1 = wood), and its corner x, z and 1 / its size in m. */
+export function woodsUniforms(THREE) {
+  if (!woods) {
+    const none = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+    none.needsUpdate = true;
+    woods = { woodsMap: { value: none }, woodsArea: { value: new THREE.Vector4(0, 0, 1, 1) } };
+  }
+  return woods;
+}
+
+/** Draws that map once the trees have been asked for, which nothing at the start waits for. */
+function mapWoods(ctx) {
+  const { THREE } = ctx, uniforms = woodsUniforms(THREE);
+  let asked = false;
+  ctx.onUpdate(() => {
+    if (asked) return;
+    asked = true;
+    Promise.all(['meta', 'trees'].map((n) => ctx.load(n))).then(([{ extent_m: [x0, z0, x1, z1] }, trees]) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil((x1 - x0) / WOODS_CELL);
+      canvas.height = Math.ceil((z1 - z0) / WOODS_CELL);
+      const g = canvas.getContext('2d');
+      g.fillRect(0, 0, canvas.width, canvas.height);
+      g.setTransform(canvas.width / (x1 - x0), 0, 0, canvas.height / (z1 - z0), -x0 * canvas.width / (x1 - x0), -z0 * canvas.height / (z1 - z0));
+      const fill = (rings) => {
+        g.beginPath();
+        for (const r of rings) { for (let i = 0; i < r.length; i += 2) g.lineTo(r[i] / 10, -r[i + 1] / 10); g.closePath(); }
+        g.fill('evenodd');
+      };
+      g.fillStyle = '#f00';
+      for (const w of trees.woods) fill(w.r);
+      const t = new THREE.CanvasTexture(canvas);
+      t.flipY = false;
+      t.generateMipmaps = false;
+      t.minFilter = THREE.LinearFilter;
+      uniforms.woodsArea.value.set(x0, z0, 1 / (x1 - x0), 1 / (z1 - z0));
+      uniforms.woodsMap.value = t;
+    });
   });
 }
 
@@ -251,12 +296,47 @@ vec3 rock(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, out vec2 tilt) {
 }
 `;
 
+// Under the trees of a wood: fallen leaves and needles, moss, twigs, and patches of bilberry where some light comes in.
+const FOREST = /* glsl */`
+uniform sampler2D woodsMap; uniform vec4 woodsArea;
+float fHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
+/** 1 on a leaf. at: place in leaves; tone: its shade, 0..1. */
+float leaf(vec2 at, out float tone) {
+  vec2 id = floor(at), way = fract(vec2(1.0, 57.3) * fHash(id));
+  tone = fract(way.x * 91.7);
+  vec2 d = fract(at) - 0.28 - 0.44 * way.yx;
+  way = normalize(way - 0.5);
+  float across = dot(d, vec2(-way.y, way.x));
+  return 1.0 - smoothstep(0.75, 1.0, abs(dot(d, way)) / 0.5 + across * across / 0.07);
+}
+vec3 forestFloor(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
+  vec3 shade = vec3(0.083, 0.125, 0.041) * (1.0 + near.r * 1.7);
+  float shrub = smoothstep(-0.06, 0.1, mid.g + near.g * 0.5 + wide * 0.35);
+  if (shrub >= 1.0) return shade;
+  float moss = smoothstep(-0.02, 0.16, near.g * 0.8 - mid.g * 0.5 + wide * 0.3), pixel = max(length(px), length(py));
+  vec3 c = mix(vec3(0.105, 0.084, 0.05), vec3(0.17, 0.137, 0.08), clamp(0.5 + mid.r * 1.2 + near.g * 0.8 + wide, 0.0, 1.0)) * (1.0 + near.r * 0.9);
+  if (pixel < 0.035 && moss < 1.0) {
+    float tone, there = (1.0 - smoothstep(0.012, 0.035, pixel)) * 0.85, on;
+#ifdef FINE_ROCK
+    on = leaf(vec2(p.x * 6.0 - p.y * 8.0, p.x * 8.0 + p.y * 6.0) + 3.3, tone);
+    c = mix(c, mix(vec3(0.12, 0.085, 0.045), vec3(0.24, 0.18, 0.095), tone), on * there);
+#endif
+    on = leaf(p * 13.0, tone);
+    c = mix(c, mix(vec3(0.12, 0.085, 0.045), vec3(0.24, 0.18, 0.095), tone), on * there);
+  }
+  c *= 1.0 - 0.5 * clamp(near.b * 1.6, 0.0, 1.0); // twigs and roots
+  c = mix(c, vec3(0.1, 0.124, 0.04) * (1.0 + near.r * 1.3), moss * 0.85);
+  return mix(c, shade, shrub * 0.92);
+}
+`;
+
 // Colour of the grass in the low districts, and from HILL m up. Parks and yards both lean on it, so that no seam shows between them.
-const LAWN = ['#7a9358', '#7d925b'];
+// Turf reflects little light (some 14% of the red, 18% of the green and 6% of the blue here, still on the light side) and is more olive than one remembers.
+const LAWN = ['#6a7744', '#717946'];
 
 /**
  * Gives a ground material (mesh in world coordinates) grain, uneven grass and, on slopes, bare granite.
- * Costs two lookups in one small texture, without costly filtering (one more on rock, five in Cinematic). wild: everything is natural ground; otherwise only what is
+ * Costs two lookups in one small texture and one in the map of the woods, without costly filtering (one more on rock, five in Cinematic). wild: everything is natural ground; otherwise only what is
  * coloured green is, and the rest (plazas, playgrounds) gets the grain alone.
  * Bare rock has a relief that catches the light: exact in Cinematic, a cheap likeness in Standard.
  * A wild mesh needs a `paved` attribute, vec2: x 0 = grass, 1 = paved; y 0 = yard among houses, 1 = open land.
@@ -266,13 +346,14 @@ export function groundSurface(THREE, material, wild, quality) {
   const lawn = LAWN.map((c) => `vec3(${new THREE.Color(c).toArray().map((v) => v.toFixed(4))})`);
   material.onBeforeCompile = (s) => {
     s.uniforms.groundNoise = { value: groundNoise(THREE) };
+    Object.assign(s.uniforms, woodsUniforms(THREE));
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec4 vGround;${wild ? '\nattribute vec2 paved; varying float vOpen;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved.x' : `clamp(position.y / ${HILL.toFixed(1)}, 0.0, 1.0)`});${wild ? '\nvOpen = paved.y;' : ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;${ROCK}${wild ? `varying float vOpen;${PAVING}` : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;${ROCK}${FOREST}${wild ? `varying float vOpen;${PAVING}` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      vec2 rockTilt = vec2(0.0);
+      vec2 rockTilt = vec2(0.0); float soaks = 0.0;
       {
         vec2 p = vGround.xz, px = dFdx(p), py = dFdy(p);
         // Tiles of 5 and 37 m, turned against each other, and slow waves so that no repeat shows from the air.
@@ -284,15 +365,20 @@ export function groundSurface(THREE, material, wild, quality) {
         float yard = smoothstep(0.45, 0.55, vGround.w + mid.g * 0.45 + near.g * 0.28 + near.r * 0.2);
         if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide, vOpen, vGround.w), yard);
         float natural = 1.0 - yard;` : `float natural = smoothstep(0.0, 0.04, base.g - max(base.r, base.b));
-        base = mix(base, mix(${lawn[0]}, ${lawn[1]}, vGround.w), natural * 0.75);`}
+        base = mix(base, mix(${lawn[0]}, ${lawn[1]}, vGround.w), natural * 0.88);`}
         float grain = near.r * 0.5 + mid.r * 0.3;
         float patches = mid.g * (0.35 + wide) + wide * 0.6;
-        vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.14, 1.03, 0.8), clamp(patches * 2.0, -1.0, 1.0));
+        vec3 grass = base * (1.0 + grain + patches * 0.5) * mix(vec3(1.0), vec3(1.1, 1.02, 0.82), clamp(patches * 2.0, -1.0, 1.0));
         // Clover in some places; others are trodden thin, down to straw and soil. The blades of terrain-grass.js follow.
         float clover = smoothstep(0.1, 0.2, -mid.g * 0.8 - near.g * 0.5 + wide * 0.3);
         grass = mix(grass, base * vec3(0.7, 0.88, 0.85) * (1.0 + near.r * 0.9), clover * 0.5);
         float worn = smoothstep(0.25, 0.42, mid.g * 0.8 + near.g * 0.7 - wide * 0.3);
-        grass = mix(grass, vec3(0.23, 0.2, 0.115) * (1.0 + near.r * 0.8 + mid.r * 0.3), worn * 0.7);
+        grass = mix(grass, vec3(0.185, 0.158, 0.093) * (1.0 + near.r * 0.8 + mid.r * 0.3), worn * 0.7);
+        float wood = texture2D(woodsMap, (p - woodsArea.xy) * woodsArea.zw).r;
+        if (wood > 0.0) {
+          wood = smoothstep(0.4, 0.6, wood + (mid.g * 0.5 + near.g * 0.3) * step(wood, 0.99));
+          grass = mix(grass, forestFloor(p, px, py, near, mid, wide), wood);
+        }
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
         // The noise only counts on a slope (from about 5 degrees), or flat lawns would get grey smudges.
         float slope = 1.0 - vGround.y;
@@ -302,10 +388,13 @@ export function groundSurface(THREE, material, wild, quality) {
           grass = mix(grass, rock(p, px, py, near, mid, rockTilt), stone);
           rockTilt *= stone * natural;
         }
+        soaks = natural * (1.0 - stone);
         diffuseColor.rgb = mix(base * (1.0 + grain * 0.35), grass, natural);
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      normal = normalize(normal - (viewMatrix * vec4(rockTilt.x, 0.0, rockTilt.y, 0.0)).xyz);`);
+      normal = normalize(normal - (viewMatrix * vec4(rockTilt.x, 0.0, rockTilt.y, 0.0)).xyz);`)
+      // The light is done. In rain, sky-wet.js lets what is clearly green soak it up: so do dry grass, leaves and moss.
+      .replace('#include <opaque_fragment>', 'diffuseColor.g += 0.1 * soaks;\n#include <opaque_fragment>');
   };
   material.customProgramCacheKey = () => `ground-${wild}`;
 }

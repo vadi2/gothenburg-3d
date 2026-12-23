@@ -31,6 +31,6 @@ python3 -I pipeline/extract_overture.py data-raw
 python3 -I pipeline/build_city.py data-raw public/data
 ```
 
-Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, R reset to street, F fly.
+Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F fly.
 
 Data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). See `public/credits.html`.

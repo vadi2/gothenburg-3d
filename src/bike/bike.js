@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { keys } from '../core/keys.js';
 import { buildRider } from './rider.js';
 import { createChaseCamera } from './camera.js';
+import { createLook } from './look.js';
 import { keepRight } from './keep-right.js';
 
 const MAX_SPEED = 8.5;       // m/s (~30 km/h)
@@ -39,6 +40,7 @@ export function createBike(ctx) {
     model,
     /** Set to {throttle: -1..1, steer: -1..1, boost: bool} to drive without a keyboard. */
     autopilot: null,
+    look: createLook(),  // which way you look, relative to the way ahead
     /** Place the bike at world x,z facing heading (radians). */
     spawn(x, z, heading = 0) {
       player.position.set(x, ctx.heightAt(x, z), z);
@@ -46,6 +48,7 @@ export function createBike(ctx) {
       model.visible = true;
       model.position.copy(player.position); model.rotation.set(0, heading, 0); // there already while the camera lands
       lean = 0;
+      player.look.reset();
       chase.reset();
     },
     /** Snap to the nearest rideable road near x,z, on the right-hand side. facing: the way to go along it, if it
@@ -176,6 +179,7 @@ export function createBike(ctx) {
     model.children[0].rotation.z = -lean;
     for (const w of model.userData.wheels) w.rotation.x += (player.speed * dt) / 0.34;
 
+    player.look.step(dt, player.speed);
     chase.update(dt, lean, BOOST_SPEED);
     model.userData.pose(dt, player, throttle);
   });
