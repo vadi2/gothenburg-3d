@@ -1,9 +1,11 @@
 // Platforms at the tram stops (T10): a low paved strip with a kerb where the doors open, wherever the track runs
 // on its own ground. In a street the pavement does that job. Built after `ready`, a few ms at a time.
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { Strips } from '../core/strips.js';
 import { roadWidth } from '../core/road-width.js';
+import { SLAB_JOINTS } from './street-surfaces.js';
 import { keepRight, SHIFT_STEP } from './trams.js';
 
 const TOP = 0.3;                        // m above the ground: 6 cm over the rails, low enough to ride across
@@ -12,6 +14,8 @@ const FACE = 1.43;                      // m from the middle of the tram to the 
 const WIDTHS = [2.6, 2.2, 1.8, 1.4, 1];// m, the widest that fits
 const STEP = 1, SHORTEST = 8, RAMP = 1.6; // m
 const REACH = 350;                      // m
+const RAIL_ROOM = 1.5, RAIL_FAR = 4.2;  // m from the kerb: a railing stands between the waiting people and a carriageway in this range
+const RAIL_TOP = 1.02, POST_STEP = 2, RAIL_REACH = 160; // m
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 
 export default {
@@ -19,16 +23,17 @@ export default {
   order: 46,
   init(ctx) {
     let work = null, done = false;
+    const photo = ctx.materials.use(['concrete-slabs', 'granite-slabs']);
     ctx.onUpdate((dt) => {
       if (done) return;
-      work ||= build(ctx);
+      work ||= build(ctx, photo);
       const until = performance.now() + Math.min(60, Math.max(4, dt * 200));
       while (!done && performance.now() < until) done = work.next().done;
     });
   },
 };
 
-function* build(ctx) {
+function* build(ctx, photo) {
   const net = ctx.trams?.network;
   if (!net) return;
   const { THREE } = ctx, H = ctx.groundAt ?? ctx.heightAt;
@@ -44,18 +49,19 @@ function* build(ctx) {
     stops.push({ e, s });
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) near.add(`${cell(q.x) + i},${cell(q.z) + j}`);
   }
-  const lanes = new Grid(20);
+  const lanes = new Grid(20), walks = new Grid(20);
   let n = 0;
   for (const s of segments) {
     if (++n % 200 === 0) yield;
-    if (s.tu || s.br || (s.t === 'road' ? WALK.has(s.c) : s.c === 'tram')) continue;
+    if (s.tu || s.br || s.c === 'tram') continue;
+    const walk = s.t === 'road' && WALK.has(s.c), cars = s.t === 'road' && s.c !== 'cycleway';
     const p = flatToXZArray(s.p), r = s.t === 'road' ? roadWidth(s) / 2 + 0.1 : 1.9;
     for (let i = 0; i < p.length - 2; i += 2) {
       const [ax, az, bx, bz] = p.slice(i, i + 4);
       const k = Math.ceil(Math.hypot(bx - ax, bz - az) / 50);
       let used = false;
       for (let j = 0; j <= k && !used; j++) used = near.has(`${cell(ax + ((bx - ax) * j) / (k || 1))},${cell(az + ((bz - az) * j) / (k || 1))}`);
-      if (used) lanes.insert([ax, az, bx, bz, r], Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
+      if (used) (walk ? walks : lanes).insert([ax, az, bx, bz, r, cars], Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
     }
   }
 
@@ -77,10 +83,49 @@ function* build(ctx) {
   const pieces = new Strips();
   const platformAt = (x, z) => Math.max(0, pieces.at(x, z) - H(x, z));
 
-  const group = new THREE.Group(), material = paving(THREE);
+  // Where a railing belongs: between a stop and the cars behind it, with gaps for paths, shelters, masts and doors.
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const clear = (x, z, rx, rz) => {
+    for (const [ax, az, bx, bz] of walks.near(x, z, 1.3)) { // a path along the platform may pass close by, one that crosses needs a gap
+      const over = Math.abs((bx - ax) * rx + (bz - az) * rz) > 0.5 * Math.hypot(bx - ax, bz - az);
+      if (distSqToSegment(x, z, ax, az, bx, bz) < (over ? 1.3 : 0.3) ** 2) return false;
+    }
+    return !DIRS.some(([i, j]) => ctx.blockedAt(x + i * 0.4, z + j * 0.4) || ctx.postAt?.(x, z, 0.35, i, j)) && !atDocks(x, z);
+  };
+  const cars = (x, z) => {
+    let hit = false;
+    for (const [ax, az, bx, bz, r, road] of lanes.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < r * r) { if (!road) return -1; hit = true; }
+    return hit ? 1 : 0;
+  };
+  function railing(rows) {
+    const runs = [];
+    let run = [];
+    const end = () => { if (run.length > 3) runs.push(run); run = []; };
+    for (const q of rows) {
+      let at = null;
+      if (!(ctx.bridges?.trackAt?.('tram', q.x, q.z) > H(q.x, q.z) + 0.1)) {
+        for (let o = 0; o <= RAIL_FAR + 0.3; o += 0.15) {
+          const c = cars(q.x + q.rx * (q.face + o), q.z + q.rz * (q.face + o));
+          if (c) { if (c > 0 && o > RAIL_ROOM + 0.3) at = o - 0.35; break; }
+        }
+      }
+      // No jumps: where the street edge steps back, a new piece begins.
+      if (at === null || (run.length && Math.abs(at - run[run.length - 1].o) > 0.35)) end();
+      if (at === null) continue;
+      const x = q.x + q.rx * (q.face + at), z = q.z + q.rz * (q.face + at);
+      if (!clear(x, z, q.rx, q.rz)) { end(); continue; }
+      run.push({ x, z, o: at, y: H(x, z) + platformAt(x, z) });
+    }
+    end();
+    return runs;
+  }
+
+  const group = new THREE.Group(), material = paving(THREE, photo);
   group.name = 'tram-platforms';
   const platforms = []; // for those who wait there (people.js): points along the kerb, rx, rz = away from the track
-  let count = 0, tris = 0;
+  let count = 0, tris = 0, railed = 0;
+  const tube = new THREE.MeshLambertMaterial({ color: '#2c4a3d' }), mesh_ = wire(THREE), fences = [];
+  tube.name = 'platform-railing';
   for (const { e, s } of stops) {
     const shift = (e.shift ||= keepRight(e, net.grid)), rows = [];
     for (let d = Math.max(0, s - LENGTH + 0.5); d <= Math.min(e.len, s + 0.5); d += STEP) {
@@ -95,6 +140,20 @@ function* build(ctx) {
         q.width = w;
       }
       rows.push(q);
+    }
+    yield;
+    for (const run of railing(rows)) {
+      const [bars, mesh] = fence(THREE, run);
+      for (const [g, m] of [[bars, tube], [mesh, mesh_]]) {
+        const o = new THREE.Mesh(g, m);
+        o.castShadow = m === tube;
+        o.matrixAutoUpdate = false;
+        o.userData.maxDist = RAIL_REACH;
+        group.add(o);
+      }
+      for (let i = 1; i < run.length; i++) fences.push({ x: run[i].x, z: run[i].z, rot: 0, to: run[i - 1] });
+      railed += run.length - 1;
+      tris += bars.index.count / 3;
     }
     yield;
     // The widest strip that has a decent length.
@@ -120,9 +179,10 @@ function* build(ctx) {
     yield;
   }
   ctx.scene.add(group);
+  if (fences.length) ctx.posts.push({ kind: 'railing', items: fences, shade: [], parts: ({ x, z, to }) => [[0, 0, to.x - x, to.z - z, 0.03]] });
   ctx.platforms = platforms;
   ctx.platformAt = platformAt; // others take its presence as a sign that all platforms are there
-  ctx.stats.tramPlatforms = { count, triangles: tris };
+  ctx.stats.tramPlatforms = { count, triangles: tris, railing: railed };
 }
 
 /** Place on a track, with the direction to the right of travel. */
@@ -169,15 +229,62 @@ function strip(THREE, rows, w, H, pieces) {
   return g;
 }
 
+/** Tube railing along the points of a run, a post with a ball on top every other metre, and wire mesh between the tubes. */
+function fence(THREE, run) {
+  const parts = [], up = new THREE.Vector3(0, 1, 0), a = new THREE.Vector3(), b = new THREE.Vector3(), turn = new THREE.Quaternion();
+  const bar = (p, q, r, sides) => {
+    a.set(...p); b.set(...q);
+    const len = a.distanceTo(b), mid = a.clone().add(b).multiplyScalar(0.5);
+    parts.push(new THREE.CylinderGeometry(r, r, len, sides, 1, true).applyQuaternion(turn.setFromUnitVectors(up, b.sub(a).normalize())).translate(mid.x, mid.y, mid.z));
+  };
+  const last = run.length - 1, stops = [];
+  for (let i = 0; i < last; i += POST_STEP) stops.push(i);
+  if (last - stops[stops.length - 1] < POST_STEP && stops.length > 1) stops.pop(); // no short bay at the end
+  stops.push(last);
+  const pos = [], uv = [], idx = [];
+  stops.forEach((i, k) => {
+    const p = run[i];
+    bar([p.x, p.y - 0.3, p.z], [p.x, p.y + RAIL_TOP + 0.06, p.z], 0.03, 7);
+    parts.push(new THREE.SphereGeometry(0.048, 8, 6).translate(p.x, p.y + RAIL_TOP + 0.09, p.z));
+    if (!k) return;
+    const q = run[stops[k - 1]], len = Math.hypot(p.x - q.x, p.z - q.z), n = pos.length / 3;
+    for (const h of [RAIL_TOP, 0.16]) bar([q.x, q.y + h, q.z], [p.x, p.y + h, p.z], 0.021, 6);
+    for (const [e, u] of [[q, 0], [p, len]]) for (const h of [0.16, RAIL_TOP]) { pos.push(e.x, e.y + h, e.z); uv.push(u, h - 0.16); }
+    idx.push(n, n + 2, n + 1, n + 1, n + 2, n + 3);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  return [mergeGeometries(parts), g];
+}
+
+/** Black welded wire, 5 cm by 5: from afar it becomes an even grey veil instead of flicker. */
+function wire(THREE) {
+  const m = new THREE.MeshBasicMaterial({ color: '#0d0f0f', transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  m.name = 'platform-railing-wire';
+  m.defines = { USE_UV: '' };
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <alphamap_fragment>', `
+      vec2 px = max(fwidth(vUv), vec2(1e-5)), off = (0.5 - abs(fract(vUv / 0.05) - 0.5)) * 0.05; // metres to the nearest wire
+      vec2 line = clamp((0.0025 + px * 0.5 - off) / px, 0.0, 1.0) * min(vec2(1.0), 0.005 / px + step(px, vec2(0.005)));
+      line = mix(line, vec2(0.1), smoothstep(0.015, 0.035, px));
+      diffuseColor.a *= 1.0 - (1.0 - line.x) * (1.0 - line.y);`);
+  };
+  return m;
+}
+
 /** Granite kerb, a pale ribbed strip to feel with a cane, concrete slabs. Patterns fade where finer than a pixel. */
-function paving(THREE) {
+function paving(THREE, photo) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   m.name = 'tram-platform';
   m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, photo.uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 plat; varying vec3 vPlat;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPlat = plat;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vPlat;
+${photo.glsl}${SLAB_JOINTS}
 float platHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float platNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f);
   return mix(mix(platHash(i), platHash(i + vec2(1, 0)), f.x), mix(platHash(i + vec2(0, 1)), platHash(i + 1.0), f.x), f.y); }
@@ -185,13 +292,15 @@ float platJoint(vec2 q, vec2 size, float w, float px) { // 1 in the joints betwe
   vec2 e = (0.5 - abs(fract(q) - 0.5)) * size; float a = max(px, 0.004);
   return max(1.0 - smoothstep(w, w + a, e.x), 1.0 - smoothstep(w, w + a, e.y)) * clamp(1.3 - px / 0.05, 0.0, 1.0);
 }`).replace('#include <color_fragment>', `#include <color_fragment>
+vec2 platX = dFdx(vPlat.yx), platY = dFdy(vPlat.yx); // the photos lie with their courses along the track
+Photo stone = PHOTO_NONE;
 {
   vec2 at = vPlat.xy; float px = max(length(fwidth(at)), 1e-4), u = at.x;
   float fine = clamp(1.4 - px / 0.02, 0.0, 1.0), broad = platNoise(at * vec2(1.1, 0.7)), speck = mix(0.5, platHash(floor(at / 0.012)), fine);
   vec3 c;
   if (u < 0.3 || vPlat.z > 0.5) { // kerb stones, a metre each
     vec2 q = vec2(0.5, at.y);
-    c = mix(vec3(0.43, 0.42, 0.40), vec3(0.58, 0.565, 0.54), platHash(vec2(floor(q.y), 3.0)) * 0.5 + speck * 0.5);
+    c = mix(vec3(0.56, 0.54, 0.49), vec3(0.70, 0.68, 0.62), platHash(vec2(floor(q.y), 3.0)) * 0.5 + speck * 0.5);
     c *= 1.0 - 0.55 * platJoint(q, vec2(1.0), 0.006, px);
     c *= 1.0 - 0.4 * (1.0 - smoothstep(0.004, 0.012 + px, abs(u - 0.3))) * (1.0 - step(0.5, vPlat.z));
   } else if (u < 0.7) { // guide strip
@@ -203,12 +312,24 @@ float platJoint(vec2 q, vec2 size, float w, float px) { // 1 in the joints betwe
     c = mix(vec3(0.40, 0.385, 0.36), vec3(0.53, 0.51, 0.475), platHash(floor(q)) * 0.55 + speck * 0.45);
     c *= 1.0 - 0.45 * platJoint(q, vec2(0.35), 0.004, px);
   }
+  if (photoOn > 0.0) { // photographed stone: its grain on the kerb and the guide strip, whole slabs behind
+    if (u >= 0.7 && vPlat.z < 0.5) {
+      stone = concreteSlabsLoose(at.yx, platX, platY);
+      c = mix(c, vec3(0.45, 0.435, 0.4) * slabJoints(at.yx, platX, platY), photoOn);
+    } else {
+      stone = graniteSlabs(at.yx * 0.45 + 0.2, platX * 0.45, platY * 0.45);
+      stone.tint = mix(vec3(1.0), stone.tint, u < 0.3 ? 0.5 : 0.2); stone.tilt *= 0.3;
+    }
+    c *= mix(vec3(1.0), stone.tint, photoOn);
+  }
   c *= 0.82 + 0.26 * broad;                                                  // damp and dirt
   vec2 g = floor(at / 0.3), o = vec2(platHash(g + 7.0), platHash(g + 19.0)) * 0.24 + 0.03; // chewing gum
   c *= 1.0 - 0.4 * step(0.72, platHash(g + 31.0)) * fine * (1.0 - smoothstep(0.011, 0.016 + px, length(at - g * 0.3 - o)));
   if (vPlat.z > 0.5) c *= 0.8;
   diffuseColor.rgb = c;
-}`);
+}`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+normal = mix(normal, photoBend(normal, -vViewPosition, platX, platY, stone.tilt), photoOn);`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, stone.occlusion, photoOn);');
   };
   return m;
 }
