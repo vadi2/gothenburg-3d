@@ -73,6 +73,9 @@ const SHEDS = new Set(['garage', 'garages', 'shed', 'shelter', 'carport', 'hut',
 const LOW = new Set(['garage', 'garages', 'shed', 'hut', 'allotment_house', undefined, null]);
 // Cottages: under 60 m2 the data's guess of two full storeys makes a tower. Row houses are narrow and really that tall.
 const COTTAGES = new Set(['detached', 'house', 'allotment_house', 'cabin', undefined, null]);
+// Haga between Södra Allégatan, Linnégatan, Skansberget and the church (metres, x east / y north): two and three storeys,
+// where the data guesses six for lack of a height.
+const HAGA = [-830, -935, -785, -850, -357, -785, -357, -985, -430, -1110, -620, -1110, -720, -1060, -820, -1010];
 const SHED_WALLS = ['#7f3f34', '#8a4437', '#8d8375', '#6f7468', '#d9d5c8'];
 const GARAGE_DOORS = 2, SHED_DOOR = 3; // sent to the shader as the "floors" of a plain wall
 const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre', 'sports_hall', 'stadium', 'grandstand']);
@@ -172,15 +175,30 @@ function chance({ r: [at] }) { return hash01(Math.abs(at[0] * 31 + at[1] * 17 + 
 
 /** Low outbuildings and cottages whose height is a guess. Written back at once: bridges, wires and shops ask how high a wall is. */
 function settleHeights(ctx, buildings) {
-  let outbuildings = 0, cottages = 0;
+  let outbuildings = 0, cottages = 0, haga = 0;
   for (const b of buildings) {
-    if (!b.g || b.mh || !(LOW.has(b.c) || COTTAGES.has(b.c))) continue;
+    if (!b.g || b.mh) continue;
+    if (b.h > 80 && FLATS.has(b.c) && inside(HAGA, b.r[0][0] / 10, b.r[0][1] / 10)) {
+      // Small plots have low wooden houses, the others landshövdingehus.
+      b.h = Math.round(Math.abs(signedArea(b.r[0])) / 100 < 200 ? 64 + 9 * chance(b) : 98 + 12 * chance(b));
+      haga++;
+      continue;
+    }
+    if (!(LOW.has(b.c) || COTTAGES.has(b.c))) continue;
     const rings = b.r.map((r, i) => orient(r, i === 0)), area = rings.reduce((a, r) => a + signedArea(r), 0);
     const style = classify(b, b.h / 10, area, Math.hypot(rings[0][0], rings[0][1])), j = chance(b);
     if (isLow(b, style)) { b.h = Math.round(b.c === 'garage' || b.c === 'garages' ? 26 + 3 * j : 24 + 4 * j); outbuildings++; }
     else if (style === WOOD && area < 60 && COTTAGES.has(b.c)) { b.h = Math.round(28 + 6 * j); cottages++; }
   }
-  Object.assign(ctx.stats, { outbuildings, cottages });
+  Object.assign(ctx.stats, { outbuildings, cottages, haga });
+}
+
+function inside(ring, x, y) {
+  let odd = false;
+  for (let i = 0, k = ring.length - 2; i < ring.length; k = i, i += 2) {
+    if (ring[i + 1] > y !== ring[k + 1] > y && x < ring[i] + (ring[k] - ring[i]) * (y - ring[i + 1]) / (ring[k + 1] - ring[i + 1])) odd = !odd;
+  }
+  return odd;
 }
 
 function isLow(b, style) { return style === PLAIN && !!b.g && !b.mh && b.h < 60 && LOW.has(b.c); }
@@ -1237,6 +1255,7 @@ uniform float uNight;
 uniform samplerCube uSky;
 #endif
 vec2 fToSun = vec2(0.0); // along the wall towards the sun, per metre out; 0 in the distance or when the wall turns away
+vec2 fInto = vec2(0.0);  // along the wall per metre inwards on the line of sight; 0 in the distance
 float fRelief = 1.0;     // sunlight on the relief of the wall itself: joints in shade, ribs lit from one side
 float fGlint = 0.0;      // the sun mirrored in a pane
 vec3 fGlow = vec3(0.0); // lamplight from inside, set by facade()
@@ -1269,7 +1288,47 @@ vec3 fBricks(vec3 c, vec2 p, vec2 size, float joint, vec2 px) {
     float open = max(fLine(q.x, size.x, joint, px.x), fLine(q.y, size.y, joint, px.y));
     fRelief = 1.0 - 0.75 * m * (1.0 - open) * (1.0 - smoothstep(0.01, 0.03, px.y));
   }
-  return mix(c * (1.0 + tone * 0.22 * fade), c * 0.72 + 0.05, m * 0.6);
+  bool stone = size.y > 0.3;
+  // Every fifth brick or so is burnt darker; lime mortar is paler than red brick.
+  vec3 face = c * (1.0 + tone * 0.22 * fade), bed = c * 0.72 + 0.05;
+  float sharp = stone ? 0.0 : 1.0 - smoothstep(0.08, 0.25, px.y / size.y);   // only where a brick covers several pixels
+  face *= 1.0 + sharp * (tone * 0.1 - 0.22 * smoothstep(0.28, 0.34, tone));
+  bed = mix(bed, c * 0.55 + 0.11, sharp);
+  if (fInto != vec2(0.0) && px.y < 0.03) {
+    float close = 1.0 - smoothstep(0.01, 0.03, px.y);
+    // Looking into a joint, its bed is hidden behind the edge of the brick on the near side.
+    vec2 q = vec2(x, p.y) + clamp(fInto, -2.0, 2.0) * joint * 0.7;
+    float bedSeen = max(fLine(q.x, size.x, joint, px.x), fLine(q.y, size.y, joint, px.y));
+    bed = mix(bed, c * 0.45, close * (1.0 - bedSeen));
+    if (stone) {
+      // Hewn blocks: chamfered edges and a rough face. The sky lights what turns up, the sun what turns towards it.
+      vec2 d = (fract(vec2(x, p.y) / size) - 0.5) * size, rim = smoothstep(0.5 * size - joint * 0.5 - 0.045, 0.5 * size - joint * 0.5, abs(d)) * sign(d);
+      vec2 way = fToSun == vec2(0.0) ? vec2(0.0, 1.0) : normalize(fToSun);
+      float hewn = fNoise(p * 13.0 + tone * 90.0) - fNoise(p * 13.0 + tone * 90.0 + way * 0.45);
+      hewn *= 1.0 - smoothstep(0.012, 0.026, px.y);
+      if (px.y < 0.01) hewn += 0.6 * (1.0 - smoothstep(0.003, 0.01, px.y)) * (fNoise(p * 37.0) - fNoise(p * 37.0 + way * 0.5));
+      face *= 1.0 + close * (0.2 * rim.y + 0.22 * hewn);
+      if (fToSun != vec2(0.0)) fRelief *= mix(1.0, clamp(1.0 + 0.55 * dot(rim, clamp(fToSun, -1.5, 1.5)) + 0.6 * hewn, 0.2, 1.7), close);
+    } else face *= 1.0 + close * 0.16 * (fNoise(p * vec2(30.0, 60.0)) - 0.5);
+  }
+  return mix(face, bed, m * (stone ? 0.8 : 0.6 + 0.1 * sharp));
+}
+
+// Something that sticks out \`d\` metres from the wall between the heights lo and hi: seen from below it shows its
+// underside, from above its top, and it throws a shadow on the wall beneath it. \`near\` fades that out with distance.
+void fMould(inout vec3 c, float v, float lo, float hi, float d, vec3 paint, float px, float near) {
+  float lift = clamp(fInto.y, -3.0, 3.0) * d * near;
+  float drop = fToSun.y > 0.0 ? clamp(fToSun.y * d, 0.02, 0.7) : 0.14;
+  float shade = fCov(v - lo, px) * fCov(lo - drop - v, px);
+  c *= 1.0 - (fToSun.y > 0.0 ? 0.12 : 0.32) * shade;
+  if (fToSun.y > 0.0) fSun *= 1.0 - 0.85 * shade;
+  float front = fCov(max(lo + lift - v, v - hi - lift), px);
+  float under = lift > 0.0 ? fCov(max(lo - v, v - lo - lift), px) : 0.0, top = lift < 0.0 ? fCov(max(hi + lift - v, v - hi), px) : 0.0;
+  c = mix(c, paint, front);
+  c = mix(c, paint * 0.5, under);
+  c = mix(c, paint * 1.2, top);
+  fSun = mix(mix(mix(fSun, 1.0, front), 0.0, under), clamp(fToSun.y, 0.6, 1.8), top);
+  fRelief = mix(fRelief, 1.0, max(front, max(under, top)));
 }
 
 // A furnished room behind the pane: walls, floor and ceiling of a box, lit by a pendant lamp or, in offices, by strips.
@@ -1407,6 +1466,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (near > 0.0) {
     up = viewMatrix[1].xyz; right = cross(up, nrm);
     into = -vec2(dot(viewDir, right), dot(viewDir, up)) / max(dot(viewDir, nrm), 0.08);
+    fInto = into * near;
     #ifdef SUN_DIRECTION
       vec3 sun = SUN_DIRECTION;
       float out_ = dot(sun, nrm);
@@ -1559,7 +1619,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       // Outside the opening: the frame and the sill stand proud of the wall and throw a thin shadow on it.
       vec2 s = face + toSun * 0.05;
       float proud = style == 5 || style == 6 ? 0.0 : fCov(fBox(s, half_ + frameW), px1 + 0.01) * (1.0 - fCov(d - frameW, px1));
-      vec2 k = face + toSun * 0.1 + vec2(0.0, half_.y + frameW + 0.03);
+      // The sill's shadow starts at the sill itself, however low or steep the sun.
+      vec2 k = face + vec2(0.0, half_.y + frameW + 0.03);
+      k += toSun * clamp(-k.y / max(toSun.y, 0.01), 0.0, 0.1);
       if (style >= 1 && style <= 4 && !door) proud = max(proud, fCov(fBox(k, vec2(half_.x + frameW + 0.04, 0.03)), px1 + 0.01));
       fSun = 1.0 - 0.85 * proud * near;
     }
@@ -1678,7 +1740,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (!door && style != 5 && near > 0.0 && face.y < -half_.y) {
       float below = -face.y - half_.y - frameW, edge = abs(abs(face.x) - half_.x - frameW * 0.5);
       float run = (1.0 - smoothstep(0.04, 0.16, edge)) * 0.7 + 0.5 * fNoise(vec2(face.x * 14.0, id * 60.0)) * step(abs(face.x), half_.x + frameW);
-      c *= 1.0 - 0.26 * near * run * step(0.0, below) * (1.0 - smoothstep(0.1, 0.5 + 0.7 * id, below));
+      c *= 1.0 - 0.38 * near * run * step(0.0, below) * (1.0 - smoothstep(0.1, 0.6 + 0.9 * id, below));
     }
     c *= 1.0 - 0.35 * sill * (door ? 0.0 : 1.0);
     c = mix(c, frameC, frame);
@@ -1692,27 +1754,39 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
 
   // ---- horizontal mouldings and plinth
   float bandFade = 1.0 - smoothstep(0.3, 1.2, px.y);
-  if (style == 1 || (style == 2 && floors > 2.5)) {
-    float b = fCov(abs(v - g0) - 0.11, px.y) * bandFade;
-    c = mix(c, trim, b);
-    c *= 1.0 - 0.35 * fCov(abs(v - g0 + 0.18) - 0.07, px.y) * bandFade;
-  }
-  if (style >= 1 && style <= 4) {
-    float cw = style == 2 ? 0.28 : 0.13;
-    c = mix(c, style == 4 || style == 1 ? vec3(0.78, 0.76, 0.7) : trim, fCov(abs(v - H + cw) - cw, px.y) * bandFade);
-    c *= 1.0 - 0.35 * fCov(abs(v - H + cw * 2.0 + 0.1) - 0.1, px.y) * bandFade;
+  if (bandFade > 0.0 && style >= 1 && style <= 4) {
+    vec3 was = c;
+    float sunWas = fSun, reliefWas = fRelief;
+    if (style == 1 || (style == 2 && floors > 2.5)) fMould(c, v, g0 - 0.11, g0 + 0.11, 0.09, trim, px.y, near);
+    float cw = style == 2 ? 0.56 : 0.26;
+    vec3 paint = style == 4 || style == 1 ? vec3(0.78, 0.76, 0.7) : trim;
+    if (v > H - 1.6) {
+      fMould(c, v, H - cw, H + 0.5, style == 2 ? 0.16 : 0.05, paint, px.y, near);
+      if (style == 2) fMould(c, v, H - cw * 0.45, H + 0.5, 0.07, paint, px.y, near);
+    }
+    c = mix(was, c, bandFade); fSun = mix(sunWas, fSun, bandFade); fRelief = mix(reliefWas, fRelief, bandFade);
   }
   if (style == 4) {
     // White corner boards.
     c = mix(c, vec3(0.8, 0.78, 0.72), fCov(min(u, L - u) - 0.14, px.x) * (1.0 - smoothstep(0.2, 0.8, px.x)));
   }
   if (!raised && (style != 5 || v < 0.0)) {
-    vec3 stone = v < 0.0 ? fBricks(vec3(0.27, 0.26, 0.24), p, vec2(0.9, 0.42), 0.03, px) : vec3(0.2, 0.195, 0.185);
+    // Dressed granite that sticks out a little: from a bike its top edge shows as a pale line.
+    float ledge = 0.42 + clamp(fInto.y, -3.0, 0.0) * 0.07, wall = fRelief;
+    vec3 granite = vec3(0.27, 0.26, 0.24) * (0.9 + 0.2 * fract(seed * 29.0));
+    fRelief = 1.0;
+    vec3 stone = v < 0.42 ? fBricks(granite, vec2(u, v - 0.42), vec2(1.15, v < 0.0 ? 0.42 : 0.84), 0.02, px) : granite;
+    if (near > 0.0) stone *= 1.0 + near * (0.3 * (fNoise(vec2(u * 2.3, v * 0.7) + seed * 60.0) - 0.5) - 0.22 * (1.0 - smoothstep(0.0, 0.28, abs(v))));
+    float top = near * fCov(max(ledge - v, v - 0.42), px.y);
+    stone = mix(stone, granite * 1.55, top);
+    float block = mix(fRelief, clamp(fToSun.y, 0.6, 1.6), top);
+    fRelief = wall;
     // The threshold cuts through the plinth.
     float bw = L / max(bays, 1.0);
     float sillCut = doorBay < 0.0 || bays < 0.5 ? 0.0 : fCov(abs(u - (doorBay + 0.5) * bw) - (style == 6 ? 1.6 : 0.6), px.x) * step(0.0, v);
     c = mix(c, stone, fCov(v - 0.42, px.y) * (1.0 - sillCut));
-    if (v >= 0.0) fRelief = mix(fRelief, 1.0, fCov(v - 0.42, px.y));      // the plinth is smooth
+    float base_ = fCov(v - 0.42, px.y) * (1.0 - sillCut);
+    fRelief = mix(fRelief, block, base_); fSun = mix(fSun, 1.0, base_ * near);
     if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0 && blank == 0) {
       // Cellar windows; the pavement hides the ones below it.
       vec2 q = vec2((fract(u / bw) - 0.5) * bw, v + 0.75);
