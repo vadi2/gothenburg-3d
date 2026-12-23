@@ -3,7 +3,7 @@
 // it out itself, through the same packing. No three.js or ctx here.
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { BRIDGE, cutRailBridges, cutStreet, findRaised, layFlat, widthOf } from './raised.js';
+import { BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
 
 const STEP = 3;          // m between deck samples
 export const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
@@ -32,7 +32,7 @@ function deckOf(s, wet, profile, major, land = false) {
 
 function plan({ segments, shore, ground }) {
   // ---------- Which segments cross water?
-  const { inWater } = shore, decks = [], owned = new Set(), railCuts = cutRailBridges(segments, inWater);
+  const { inWater } = shore, decks = [], owned = new Set(), railCuts = cutRailBridges(segments, inWater), viaducts = findViaducts(segments);
   const boxes = new Float32Array(segments.length * 4); // world bounds of every segment
   for (let si = 0; si < segments.length; si++) {
     const s = segments[si], p = s.p;
@@ -43,7 +43,7 @@ function plan({ segments, shore, ground }) {
       if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
     boxes[si * 4] = x0 /= 10; boxes[si * 4 + 1] = -(y1 /= 10); boxes[si * 4 + 2] = x1 /= 10; boxes[si * 4 + 3] = -(y0 /= 10);
-    if (s.tu || (s.lv < 0 && !s.br) || (s.t !== 'road' && s.t !== 'rail') || (s.t === 'rail' && s.c === 'unknown')) continue;
+    if (s.tu || (s.lv < 0 && !s.br) || (s.t !== 'road' && s.t !== 'rail') || (s.t === 'rail' && s.c === 'unknown') || viaducts.has(s)) continue;
     if (shore.allDry(x0, -y1, x1, -y0)) continue;
     let wet = 0;
     for (let i = 0; i < p.length - 2; i += 2) {
@@ -75,10 +75,11 @@ function plan({ segments, shore, ground }) {
   const majors = decks.filter((d) => d.major);
   for (const d of decks) sampleDeck(d, majors, shore, ground);
   levelMajors(majors.filter((d) => d.profile !== HIGH));
+  for (const d of decks) if (d.rail && d.s.c !== 'tram') stayUp(d);
   for (const d of decks) finishDeck(d);
   const fixed = new Map(); // heights at the vertices of bridges over water
   for (const { pts, lift } of decks) for (const p of pts) if (p.keep) fixed.set(Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10), p.y - lift - p.kerb);
-  const land = findRaised({ segments, boxes, ground, owned, bridges: decks, fixed });
+  const land = findRaised({ segments, boxes, ground, owned, bridges: decks, fixed, viaducts });
   for (const { s, pts } of land.decks) {
     const d = deckOf(s, 0, CANAL, false, true);
     d.pts = pts.map((p) => ({ x: p.x, z: p.z, wet: false, h: p.y - p.base, low: 0, base: p.base, keep: true }));
@@ -88,6 +89,11 @@ function plan({ segments, shore, ground }) {
   for (const d of decks) if (d.land && d.rail) for (const end of [d.pts[0], d.pts[d.pts.length - 1]]) if (end.y - end.base > 0.3) carryOn(decks, end);
 
   const { grid, deckAt } = indexDecks(decks);
+  // Tracks in a raised street lie on top of whichever deck is the highest there.
+  for (const d of decks) if (d.land && d.rail) for (const p of d.pts) {
+    const o = deckAt(p.x, p.z, p.y, d);
+    if (o && !o.piece.d.rail && o.y > p.y && o.y - p.y < 0.5) { p.h += o.y - p.y; p.y = o.y; }
+  }
   // Close gaps between neighbouring decks of the same bridge; edges with nothing beside them get a railing.
   for (const d of decks) for (const { piece: q } of d.pts) {
     if (!q) continue;
@@ -265,6 +271,15 @@ function levelMajors(majors) {
     for (let i = 1; i < pts.length; i++) cut[i] = Math.max(cut[i], cut[i - 1] - (pts[i].s - pts[i - 1].s) * FADE);
     for (let i = pts.length - 2; i >= 0; i--) cut[i] = Math.max(cut[i], cut[i + 1] - (pts[i + 1].s - pts[i].s) * FADE);
     pts.forEach((p, i) => { p.h = Math.max(0, p.h - cut[i]); });
+  }
+}
+
+/** A railway bridge that leads far on over land beside the water stays up all along, like the map says. */
+function stayUp({ s: { bs = [] }, pts }) {
+  const LONG = 300, HIGH = 6.2, SLOPE = 0.035;
+  for (let i = 0; i < bs.length; i += 2) {
+    const a = bs[i] / 10, b = bs[i + 1] / 10;
+    if (b - a > LONG) for (const p of pts) p.h = Math.max(p.h, HIGH - SLOPE * Math.max(0, a - p.s, p.s - b));
   }
 }
 

@@ -8,6 +8,7 @@
 //     "materials": { "<name>": { "color", "roughness", "metalness", "opacity" } },
 //     "parts": [{ "body": "<name of the .stl>", "material", "at": [[x, y, z] mm, ...], "grain": true, "error": [mm, mm, mm] }] }
 // * error: how far the surface may move in each level of detail, in millimetres; null leaves the body out of that level.
+// * smooth: a sculpted body (a tree, a person): no edges, and its shading may change more, so that fine parts can lose triangles.
 // * at: where copies of the body stand, if not at the origin.
 // * grain: a board of wood. Each separate piece gets a tone of its own, and texture coordinates in photo widths of `wood-panel`:
 //   along the board, and across within one of the photo's 21 planks. Other materials have no texture coordinates.
@@ -56,7 +57,7 @@ function pieces({ points, tris }) {
 }
 
 /** Normals that are smooth over curves and split at edges. Large faces weigh most, so flat faces stay flat up to the rounding. */
-function shade({ points, tris }) {
+function shade({ points, tris }, crease = CREASE) {
   const faces = tris.map(([a, b, c]) => {
     const p = points[a], u = points[b].map((v, k) => v - p[k]), w = points[c].map((v, k) => v - p[k]);
     const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n) || 1;
@@ -69,7 +70,7 @@ function shade({ points, tris }) {
     const s = [0, 0, 0], me = faces[f].n;
     for (const g of around[p]) {
       const { n, area } = faces[g];
-      if (n[0] * me[0] + n[1] * me[1] + n[2] * me[2] > CREASE) for (let k = 0; k < 3; k++) s[k] += n[k] * area;
+      if (n[0] * me[0] + n[1] * me[1] + n[2] * me[2] > crease) for (let k = 0; k < 3; k++) s[k] += n[k] * area;
     }
     const l = Math.hypot(...s) || 1, m = s.map((v) => v / l), key = `${p}|${m.map((v) => Math.round(v * 200))}`;
     let i = known.get(key);
@@ -80,8 +81,8 @@ function shade({ points, tris }) {
 }
 
 /** The same surface with fewer triangles: it may move by `error` mm, and keeps its shading. */
-function simplify({ pos, nor, index }, error) {
-  const scale = MeshoptSimplifier.getScale(pos, 3), w = 0.5 * error / scale; // a normal that is off by a radian counts like half of the error
+function simplify({ pos, nor, index }, error, smooth) {
+  const scale = MeshoptSimplifier.getScale(pos, 3), w = (smooth ? 0.12 : 0.5) * error / scale; // a normal that is off by a radian counts like half of the error
   return MeshoptSimplifier.simplifyWithAttributes(index, pos, 3, nor, 3, [w, w, w], null, 0, error / scale, ['Prune'])[0];
 }
 
@@ -114,7 +115,7 @@ const materials = Object.fromEntries(Object.entries(plan.materials).map(([name, 
 const bodies = plan.parts.map((part) => {
   const file = join(stls, `${part.body}.stl`);
   if (!existsSync(file)) throw new Error(`${file} is missing: export the body "${part.body}" as STL`);
-  const mesh = readStl(file), shaded = shade(mesh);
+  const mesh = readStl(file), shaded = shade(mesh, part.smooth ? -1 : CREASE);
   return { ...part, shaded, raw: mesh.tris.length, ...(part.grain ? grain(mesh, shaded) : {}) };
 });
 const table = [];
@@ -122,7 +123,7 @@ for (let lod = 0; lod < 3; lod++) {
   const groups = {}; // material -> what its mesh is made of
   for (const b of bodies) {
     if (b.error[lod] === null) continue;
-    const index = simplify(b.shaded, b.error[lod]), g = (groups[b.material] ??= { pos: [], nor: [], uv: [], tone: [], index: [] }), { pos, nor } = b.shaded;
+    const index = simplify(b.shaded, b.error[lod], b.smooth), g = (groups[b.material] ??= { pos: [], nor: [], uv: [], tone: [], index: [] }), { pos, nor } = b.shaded;
     for (const [x, y, z] of b.at ?? [[0, 0, 0]]) {
       const known = new Map();
       for (const i of index) {

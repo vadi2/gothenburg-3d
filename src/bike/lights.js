@@ -57,7 +57,7 @@ export function createLights(ctx, model, { front, frontAt, rear, rearAt }) {
     const sin = Math.sin(heading), cos = Math.cos(heading);
     for (let i = 0; i < pos.count; i++) {
       const d = ahead[i], w = side[i] * halfWidth(d), x = sin * d + cos * w, z = cos * d - sin * w;
-      pos.setXYZ(i, x, ctx.heightAt(p.x + x, p.z + z, p.y) - p.y + lift + 0.03, z);
+      pos.setXYZ(i, x, ctx.heightAt(p.x + x, p.z + z, p.y) - p.y + lift + 0.12, z); // over kerbs and paving that slopes
     }
     pos.needsUpdate = true;
     beam.matrixWorld.makeTranslation(p.x, p.y, p.z);
