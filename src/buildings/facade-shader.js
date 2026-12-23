@@ -454,6 +454,11 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
   float shown = photoOn;                       // the photo itself is laid on further down, together with the plinth's
   if (whole) { c = mix(c, paint, photoOn); fRelief = mix(fRelief, 1.0, photoOn); }
+  if (style == 2 && brick && !rustic && !banded && floors > 2.5 && fract(seed * 61.0) < 0.55) {
+    // Without arches: three dark courses at the foot and the head of every row of windows.
+    float w = mod(v - g0, fh);
+    c = mix(c, base.g > 0.58 * base.r ? vec3(0.25, 0.09, 0.05) : c * vec3(0.5, 0.47, 0.52), 0.85 * max(fCov(abs(w - fh * 0.2) - 0.1275, px.y), fCov(abs(w - fh * 0.86) - 0.1275, px.y)));
+  }
   if (kind == 0) c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.78); // old red brick is browner than the clay it is made of
 
   // Battens throw a thin shadow, corrugated sheet is bright on one flank and dark on the other.
@@ -485,9 +490,31 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     wear -= 0.2 * (1.0 - smoothstep(0.3, 0.75 + 0.7 * streak, v));
     if ((brick && !rustic) || (style == 1 && v <= g0 && seed < 0.6)) {
       // Batches from different kilns, a few bricks across, and a day's work at a time. Seen when single bricks no longer are.
-      wear += (fNoise(p * vec2(1.9, 5.5) + seed * 61.0) - 0.5) * 0.2 + (fHash(vec2(floor(v / 1.36 + 0.3 * streak), seed * 77.0)) - 0.5) * 0.07;
+      float batch = fNoise(p * vec2(1.9, 5.5) + seed * 61.0) - 0.5;
+      c *= 1.0 + near * batch * vec3(0.0, 0.16, 0.22); // some towards orange, some towards plum
+      wear += batch * 0.26 + (fHash(vec2(floor(v / 1.36 + 0.3 * streak), seed * 77.0)) - 0.5) * 0.07;
     }
     c *= 1.0 + near * wear;
+
+    // Years without a painter: none on a third of the houses, plain to see on a few. Not on houses set back or raised above others.
+    float age = raised ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
+    if (age > 0.0) {
+      // Where the gutter leaks, brown water has run down the wall.
+      float leak = smoothstep(0.66, 0.8, fNoise(vec2(u * 0.8 + seed * 51.0, 3.0)) + 0.16 * (streak - 0.5)), reach = 1.5 + 5.0 * fNoise(vec2(u * 0.37, seed * 23.0));
+      c *= mix(vec3(1.0), vec3(0.66, 0.6, 0.52), near * age * leak * (1.0 - smoothstep(0.0, reach, H - v)));
+      if ((style == 4 || (style == 1 && v > g0)) && age > 0.5) {
+        // Paint comes off boards in long flakes, whole patches at a time, and leaves grey wood.
+        float patchy = blotch * 0.6 + 0.4 * fNoise(p * 0.55 + seed * 19.0), flake = fNoise(vec2(u * 27.0, v * 3.1) + seed * 47.0);
+        float board = fHash(vec2(floor(u / (style == 1 ? 0.2 : 0.22)), seed * 31.0)); // each board holds its paint in its own way
+        float bare = smoothstep(0.0, 0.02 + 3.0 * px1, patchy * 0.6 + flake * 0.34 + 0.1 * board + 0.2 * age - 0.08 * smoothstep(0.5, 4.0, v) - (style == 4 ? 0.79 : 0.77));
+        c = mix(c, vec3(0.3, 0.28, 0.255) * (0.75 + 0.5 * flake), near * bare);
+      } else if (!brick && !hewn && style == 2 && age > 0.45 && v < 3.0) {
+        // Render lets go at the foot, where the damp sits, and shows rough brick.
+        float loose = fNoise(p * 0.9 + seed * 83.0) * 0.7 + 0.3 * fNoise(p * 5.0) + 0.14 * age - 0.24 * smoothstep(0.4, 2.6, v) - 0.625;
+        float gone = smoothstep(0.0, 0.012 + px1, loose), rim = gone * (1.0 - smoothstep(0.012, 0.05 + px1, loose));
+        c = mix(c, fBricks(vec3(0.21, 0.15, 0.12), p, vec2(0.27, 0.085), 0.016, px), near * gone) * (1.0 - 0.35 * near * rim);
+      }
+    }
   }
 
   // ---- garage doors side by side (floors = 2) or the one door of a shed (3)
