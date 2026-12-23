@@ -171,6 +171,12 @@ vec3 surface(vec3 c) {
   if (k == 0 || (k > 8 && k < 16)) return c;
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
+  if (k != 3 && k != 4 && vWall > 0.45 && vWall < 0.65) { // upright walls: rain streaks, and splashed dirt near the ground
+    float streak = sNoise(vec2(p.x * 2.6, p.y * 0.11)) * sNoise(vec2(p.x * 0.5 + 9.0, p.y * 0.2 + 3.0));
+    float foot = exp(-max(vSpot.y - 0.6, 0.0) * 0.9) * (0.5 + sNoise(p * 1.7));
+    c *= 1.0 - (k == 1 ? 1.0 : 0.6) * vec3(0.26, 0.28, 0.32) * smoothstep(0.2, 0.8, streak) * smoothstep(1.0, 4.0, vSpot.y) - vec3(0.16, 0.18, 0.21) * foot;
+  }
+  if (k == 1) c *= mix(vec3(1.06, 1.0, 0.97), vec3(0.86, 0.84, 0.88), smoothstep(0.3, 0.8, sNoise(p * vec2(0.9, 2.3) + 20.0) * 0.6 + 0.4 * sNoise(p * vec2(3.0, 9.0)))); // batches of darker brick
   if (k == 1) return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.3, c * 0.8 + 0.09, px);
   if (k == 2) return sBlocks(c * (0.94 + 0.12 * sNoise(p * 6.0)), p, vec2(1.05, 0.48), 0.035, 0.3, c * 0.5, px);
   if (k == 3) return c * (1.0 - 0.34 * sLine(p.y, 0.36, 0.08, px.y) - 0.2 * sLine(p.x, 0.24, 0.05, px.x));
@@ -340,14 +346,14 @@ export function createKit(THREE) {
         ], roofHex);
       },
       /** Half-elliptical choir bulging towards +x from (x, z), with a half-cone roof. */
-      apse(x, z, rz, rx, y0, eave, top, wall, roofHex, frame) {
+      apse(x, z, rz, rx, y0, eave, top, wall, roofHex, frame, glass = C.glass) {
         const n = 7, w = [], r = [], pt = (i, k) => { const a = -Math.PI / 2 + (i / n) * Math.PI; return [x + Math.cos(a) * rx * k, z + Math.sin(a) * rz * k]; };
         for (let i = 0; i < n; i++) {
           const a = pt(i, 1), b = pt(i + 1, 1), c = pt(i, 1.04), d = pt(i + 1, 1.04);
           w.push(b[0], y0, b[1], a[0], y0, a[1], a[0], eave, a[1], b[0], y0, b[1], a[0], eave, a[1], b[0], eave, b[1]);
           r.push(d[0], eave, d[1], c[0], eave, c[1], x, top, z, c[0], eave, c[1], d[0], eave, d[1], x, eave, z);
           const m = pt(i + 0.5, 0.985), l = Math.hypot(m[0] - x, m[1] - z);
-          if (i % 2) p.window(m[0], m[1], (m[0] - x) / l, (m[1] - z) / l, eave * 0.32, 1.3, eave * 0.42, true, C.glass, 0.15, frame, 3);
+          if (i % 2) p.window(m[0], m[1], (m[0] - x) / l, (m[1] - z) / l, eave * 0.32, 1.3, eave * 0.42, true, glass, 0.15, frame, 3);
         }
         p.tris(w, wall); p.tris(r, roofHex);
       },
