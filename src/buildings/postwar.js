@@ -1,6 +1,6 @@
 // The big houses of 1950 to 1980, one by one: how high they are and what they are clad in. The map gives most of them no height, and
 // the guess stops at six floors. Floors and colours from docs/reference/post-war-buildings.md; 3 m a floor in homes, 3.6 m in offices.
-import { LAMELLA, MODERN, INDUSTRY } from './styles.js';
+import { LAMELLA, MODERN } from './styles.js';
 import { inside } from './shapes.js';
 
 const COPPER = '#8ea896';
@@ -16,8 +16,6 @@ export const POSTWAR = {
   glassBands: { style: MODERN, walls: ['#c9cdd7'], seed: 40, roof: 'flat', cap: '#d4d8de' },
   travertine: { style: MODERN, walls: ['#978e7f'], seed: 130, roof: 'flat', cap: COPPER },
   yellowFlat: { style: LAMELLA, walls: ['#a99b84'], brick: 1, roof: 'flat', cap: '#6f6a60' },
-  library: { style: LAMELLA, plain: 1, walls: ['#96895a'], brick: 1, roof: 'flat', cap: '#d6d3cb' },
-  copperHall: { style: INDUSTRY, walls: ['#5b7468'], roof: 'flat', hall: 2.6 },
   hospital: {
     style: LAMELLA, plain: 1, walls: ['#85595c'], roof: 'flat', cap: '#8ca2aa',
     tower: { ring: [-359.3, -2787.3, -309.8, -2824.6, -300.7, -2812.7, -350.2, -2775.4], h: 65, wall: '#bfa992', brick: 1, cap: '#8ca2aa' },
@@ -39,11 +37,6 @@ const HOUSES = [
   [-760, -836, 'glassBands'],             // Järntorget, south-east side: the map has its height
   [-317, -2588, 'yellowFlat', 17],        // medical library
   [-329, -2800, 'hospital', 17],          // Sahlgrenska: low wings around an eighteen-floor slab
-  // Chalmers, docs/reference/chalmers-and-guldheden.md; its other houses are the look `campus` in suburbs.js
-  [812, -2195, 'copperHall', 11.5],       // Kopparbunken
-  [703, -1867, 'library'],
-  [446, -1978, 'campus', 13],             // student union: three floors
-  [441, -1946, 'campus', 11],             // administration: three
 ];
 
 /** Sets `look` and height of the houses above. Returns how many were found. */
