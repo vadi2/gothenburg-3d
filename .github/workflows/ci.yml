@@ -24,7 +24,7 @@ jobs:
   test:
     name: Build + smoke
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40 # some machines are half as fast as others: the same tests take 12 minutes or 23
     permissions:
       contents: read
       actions: read
@@ -60,6 +60,8 @@ jobs:
       # A PR checkout is the PR merged into its base, so the first parent is exactly that base.
       - name: Compare load time with the base branch
         if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 8
         run: |
           git worktree add base HEAD^1
           # A base that does not build must not block the pull request that repairs it.

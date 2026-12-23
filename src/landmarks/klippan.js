@@ -1,4 +1,4 @@
-// The south bank from Stigberget to Klippan: Sjömanstornet, Amerikaskjulet, Sjömagasinet and Röda Sten Konsthall.
+// The south bank from Stigberget to Klippan: Sjömanstornet, Amerikaskjulet and Röda Sten Konsthall.
 // All draw with the sculptor of landmarks-river.js, in world metres (east, north) with heights above the ground.
 // Röda Sten follows photographs. For the others none were at hand: each comment says what is published, everything else is interpreted.
 
@@ -138,73 +138,6 @@ export function amerikaskjulet(s, ring) {
   s.at(0, 0, 0);
 }
 const offsetRect = (f, d) => rect(f.l + d, f.w + d);
-
-/**
- * Sjömagasinet: a warehouse of the East India Company from 1775, now a restaurant on two levels whose upper floor looks
- * over the harbour. The outline and the height are map data. Red boarding, tiled roof, hoists and windows are interpreted
- * from the type of building, as no source in reach describes the outside.
- */
-export function sjomagasinet(s, ring) {
-  if (!ring) return;
-  const f = frame(ring), RED = '#6b4539', BOARD = '#5b3b31', STONE = '#8c857b', TRIM = '#e8e2d4', TILE = '#84594a', RIDGE = '#6e4b3e', DARK = '#2f2b28', EAVES = 8.6, TOP = 16.2;
-  s.finish([TRIM, DARK], 0.5);
-  s.photo([RED], 'wood-panel'); s.photo([STONE], 'granite-blocks'); s.photo([TILE], 'roof-tiles');
-  s.at(f.e, f.n, f.A);
-  const { l, w } = f, p = rect(l, w), flat = 0.62;
-  s.prism(offsetRect(f, 0.18), -3, 0.9, STONE, STONE);
-  s.skin(p, () => 0.9, p, () => EAVES, RED);
-  s.windows(p, 0.95, EAVES, BOARD, { step: 0.62, gap: 0.56, out: 0.03 });
-  s.windows(p, 4.55, 4.72, TRIM, { step: 1e3, gap: 0, out: 0.07 });
-  // Steep tiled roof with half-hipped ends.
-  const slope = (v) => EAVES + ((TOP - EAVES) * (w - Math.abs(v))) / w, hip = w * (1 - flat), o = 0.55, low = slope(w + o), L = l + 0.45, cut = 3.2;
-  for (const d of [1, -1]) {
-    const P = (u, v) => [d * u, -d * v, slope(v)];
-    s.poly([P(-L, w + o), P(L, w + o), P(L, hip), P(L - cut, 0), P(-L + cut, 0), P(-L, hip)], TILE);
-    s.tri(P(L, hip), [d * L, d * hip, slope(hip)], P(L - cut, 0), TILE);
-    // Courses of tiles and the gable under the half-hip.
-    for (let i = 1; i < 12; i++) { const v = (w + o) * (1 - i / 12), x = L - (v < hip ? cut * (1 - v / hip) : 0), a = v + 0.05; s.quad([-d * x, -d * a, slope(a) + 0.05], [d * x, -d * a, slope(a) + 0.05], [d * x, -d * v, slope(v) + 0.05], [-d * x, -d * v, slope(v) + 0.05], RIDGE); }
-    s.poly([[d * l, -d * w, EAVES], [d * l, d * w, EAVES], [d * l, d * hip, slope(hip)], [d * l, -d * hip, slope(hip)]], RED);
-    s.quad([d * L, -d * hip, slope(hip) - 0.02], [d * l, -d * hip, slope(hip) - 0.02], [d * l, d * hip, slope(hip) - 0.02], [d * L, d * hip, slope(hip) - 0.02], BOARD, true);
-    for (const e of [1, -1]) s.beam([d * (l + 0.4), e * (w + o), low + 0.02], [d * (l + 0.4), e * hip, slope(hip) + 0.02], 0.13, 0.13, TRIM, 4);
-    s.quad([-L, -d * (w + o), low - 0.02], [L, -d * (w + o), low - 0.02], [L, -d * w, low - 0.02], [-L, -d * w, low - 0.02], TRIM, true);
-    s.box(-L, L, d > 0 ? -(w + o) : w + o - 0.08, d > 0 ? -(w + o) + 0.08 : w + o, low - 0.18, low + 0.04, TRIM);
-  }
-  s.beam([-L + cut, 0, TOP + 0.03], [L - cut, 0, TOP + 0.03], 0.16, 0.16, RIDGE, 6);
-
-  /** Small-paned window with white trim on the wall facing d along v, or a gable when `end`. */
-  const window = (put, x, y, ww, h, k = PANE) => {
-    const q = (x0, x1, y0, y1, o, c) => s.quad(put(x0, y0, o), put(x1, y0, o), put(x1, y1, o), put(x0, y1, o), c);
-    q(x - ww - 0.13, x + ww + 0.13, y - 0.13, y + h + 0.13, 0.09, TRIM); q(x - ww, x + ww, y, y + h, 0.12, k);
-    q(x - 0.035, x + 0.035, y, y + h, 0.14, TRIM);
-    for (const t of [1 / 3, 2 / 3]) q(x - ww, x + ww, y + h * t - 0.025, y + h * t + 0.025, 0.14, TRIM);
-  };
-  const door = (put, x, y, ww, h) => {
-    const q = (x0, x1, y0, y1, o, c) => s.quad(put(x0, y0, o), put(x1, y0, o), put(x1, y1, o), put(x0, y1, o), c);
-    q(x - ww - 0.14, x + ww + 0.14, y, y + h + 0.14, 0.09, TRIM); q(x - ww, x + ww, y, y + h, 0.12, DARK); q(x - 0.03, x + 0.03, y, y + h, 0.14, TRIM);
-  };
-  for (const d of [1, -1]) {
-    const side = (x, y, o) => [d * x, -d * (w + o), y], end = (x, y, o) => [d * (l + o), d * x, y];
-    const n = 13, step = (2 * l) / n;
-    for (let j = 0; j < n; j++) {
-      const x = -l + (j + 0.5) * step, hoist = j % 4 === 2;
-      if (!hoist) { window(side, x, 2, 0.62, 1.55, HALL); window(side, x, 5.6, 0.62, 1.5, HALL); continue; }
-      door(side, x, 0.9, 1.05, 2.6); door(side, x, 5.1, 0.95, 2.3);
-      // Hoist dormer over the loading doors.
-      const y0 = EAVES - 0.5, y1 = EAVES + 2.5, back = w - 3.4, B = (u, v, y) => [d * (x + u), -d * v, y];
-      s.quad(B(-1.5, w + 0.1, y0), B(1.5, w + 0.1, y0), B(1.5, w + 0.1, y1), B(-1.5, w + 0.1, y1), RED);
-      s.tri(B(-1.5, w + 0.1, y1), B(1.5, w + 0.1, y1), B(0, w + 0.1, y1 + 1.3), RED);
-      s.quad(B(1.5, w + 0.1, y0), B(1.5, back, y0), B(1.5, back, y1), B(1.5, w + 0.1, y1), RED);
-      s.quad(B(-1.5, back, y0), B(-1.5, w + 0.1, y0), B(-1.5, w + 0.1, y1), B(-1.5, back, y1), RED);
-      for (const e of [1, -1]) { const r = [B(e * 1.8, w + 0.6, y1 - 0.2), B(e * 1.8, back - 1.4, y1 - 0.2), B(0, back - 1.4, y1 + 1.36), B(0, w + 0.6, y1 + 1.36)]; s.quad(...(e > 0 ? r : r.reverse()), TILE); s.beam(B(e * 1.8, w + 0.6, y1 - 0.2), B(0, w + 0.6, y1 + 1.36), 0.09, 0.09, TRIM, 4); }
-      door((u, y, o) => side(x + u, y, o + 0.08), 0, y0 + 0.65, 0.75, 1.9);
-      s.beam(B(0, w - 1, y1 + 0.75), B(0, w + 1.5, y1 + 0.75), 0.12, 0.12, DARK, 4);
-      s.rope(B(0, w + 1.35, y1 + 0.75), B(0, w + 1.35, 5.2));
-    }
-    for (const x of [-3.4, 0, 3.4]) { if (x) window(end, x, 2, 0.6, 1.5, HALL); else door(end, 0, 0.9, 0.9, 2.5); window(end, x, 5.6, 0.6, 1.45, HALL); }
-    for (const x of [-1.5, 1.5]) window(end, x, 9.4, 0.5, 1.2);
-  }
-  s.at(0, 0, 0);
-}
 
 /**
  * Röda Sten Konsthall: the brick boiler house by the bridge. Outline, 13.4 m height, the annex and the hut on the roof

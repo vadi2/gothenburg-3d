@@ -150,10 +150,10 @@ function* createTiles(ctx, group, streets, crossings, photo) {
   yield;
 
   const fine = ctx.quality === 'cinematic', map = yield* pavementTexture(ctx);
-  const shown = { value: 1 };
-  const mat = dissolve(new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
+  const mat = new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
     ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
-  }), shown);
+  });
+  const show = dissolve(ctx, mat);
   photographed(mat, photo);
   ctx.prepare(likeMesh(mat));
   const built = new Map(); // key -> Mesh | null (empty)
@@ -206,7 +206,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
 
   return {
     /** 0: nothing to see, 1: everything. */
-    fade(amount) { shown.value = amount; wear.fade(amount); },
+    fade(amount) { show(amount); wear.fade(amount); },
     update(x, z) {
       const R = Math.ceil(VIEW / TILE), cx = Math.floor(x / TILE), cz = Math.floor(z / TILE);
       const missing = [];

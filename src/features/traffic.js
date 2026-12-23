@@ -784,6 +784,7 @@ export default {
         parking.told = true;
         for (const l of net.lanes) l.narrow = l.busClosed || !!l.beside;
         closeTraps(net.lanes, 'narrow');
+        for (const l of net.lanes) l.narrowEnd = !l.narrow && !l.to.out.some((o) => o !== l.reverse && !o.narrow);
       }
       ctx.stats.vehicles = kept;
     });
@@ -941,6 +942,7 @@ function makeLane(g, xz, from, to) {
     stopBack: null,                          // see stopLine
     startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),
     weight: length * cls.density, reverse: null, deadEnd: false, closed: false, busClosed: false, // closed: to cars; only buses if not busClosed
+    narrowEnd: false,                        // from here buses and lorries can only turn around
     narrow: false,                           // parked cars leave no room for buses and lorries, here or on every way on
     internal: false, stops: [], zebras: [], vehicles: [],
   };
@@ -976,6 +978,7 @@ function* markRoundabouts(segs) {
 }
 
 function chooseNext(lane, only, random) {
+  if (only && lane.narrowEnd && lane.reverse && !lane.reverse.narrow) return lane.reverse; // closeTraps counted on that
   let total = 0;
   const w = [];
   for (const o of lane.to.out) {
@@ -983,7 +986,7 @@ function chooseNext(lane, only, random) {
     if (o !== lane.reverse && !(only === 'bus' ? o.busClosed : o.closed)) {
       const turn = Math.abs(wrap(o.startDir - lane.endDir));
       k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : 0.05);
-      if (o.deadEnd) k *= 0.03;
+      if (o.deadEnd || (only && o.narrowEnd)) k *= 0.03;
       if (only && !o.cls[only]) k *= 0.001;
       if (only && o.narrow) k *= 1e-6; // only one that is in there already
     }
