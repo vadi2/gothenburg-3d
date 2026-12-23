@@ -289,7 +289,10 @@ vec3 masonry(vec3 n) {
 float paneMirror(vec3 v, vec3 n) { return 0.26 + 0.05 * sin(vPane * 7.0) + 0.7 * pow(1.0 - abs(dot(v, n)), 4.0); }
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
-  if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 13.0 - uClock * 22.0)) > mix(0.95, 0.4, smoothstep(1.9, 3.6, length(vSpot.xz)))) discard; // broken-up jets
+  if (k == 13) { // jets break up into drops on their way: outward (0), inward (1) or straight down (2)
+    float r = length(vSpot.xz), run = vPane < 1.5 ? (vPane < 0.5 ? r : -r) * 13.0 - uClock * 22.0 : vSpot.y * 8.0 + uClock * 40.0;
+    if (sNoise(vec2(vPane < 1.5 ? atan(vSpot.z, vSpot.x) * 40.0 : vSpot.x * 23.0 + 90.0, run)) > (vPane < 0.5 ? mix(0.72, 0.38, smoothstep(1.6, 4.4, r)) : vPane < 1.5 ? mix(0.38, 0.72, smoothstep(2.5, 4.0, r)) : 0.42)) discard;
+  }
   if (k == 0 || (k > 8 && k < 16)) return c;
   if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // the wheel's cabins: gloss paint, grubby at the bottom
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
@@ -369,13 +372,14 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
   int k = int(vKind + 0.5);
   float facing = clamp(dot(n, v), 0.0, 1.0), glance = pow(1.0 - facing, 4.0);
   if (k == 11) {
-    // Rings spread from where each of the 14 jets lands, 3.7 m out, and foam gathers there.
-    float d = length(vSpot.xz), t = uClock, arc = (fract(atan(vSpot.z, vSpot.x) * 2.2282) - 0.5) * 1.66;
-    float r = length(vec2(arc * d / 3.7, d - 3.7)), chop = sNoise(vSpot.xz * 5.0 + t * 0.9) + sNoise(vSpot.zx * 9.0 - t * 1.3) - 1.0;
+    // Rings spread from where Poseidon's jets land, six 4.9 m out and six 2.3 m out between them, and foam gathers there.
+    float d = length(vSpot.xz), t = uClock, turn = atan(vSpot.z, vSpot.x) * 0.95493;
+    vec2 away = vec2(length(vec2((fract(turn + 0.5) - 0.5) * 1.0472 * d, d - 4.9)), length(vec2((fract(turn) - 0.5) * 1.0472 * d, d - 2.3)));
+    float r = vPane > 0.5 ? min(away.x, away.y) : 9.0, chop = sNoise(vSpot.xz * 5.0 + t * 0.9) + sNoise(vSpot.zx * 9.0 - t * 1.3) - 1.0;
     float w = 0.7 * sin(r * 26.0 - t * 9.0) * exp(-r * 2.6) + 0.9 * chop + 0.5 * (sNoise(vSpot.xz * 1.3 - t * 0.3) - 0.5);
     float foam = smoothstep(0.42, 0.08, r + 0.35 * (sNoise(vSpot.xz * 14.0 + t * 3.0) - 0.5));
     vec3 sky = pow(uHorizon, vec3(2.2)) * (1.0 - 0.8 * uNight);
-    return mix(mix(c * (0.75 + 0.2 * w), sky, clamp(0.04 + 0.6 * glance + 0.13 * w, 0.0, 0.8)), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.55 * foam);
+    return mix(mix(c * (0.75 + 0.2 * w), sky, clamp(0.04 + 0.6 * glance + 0.08 * w, 0.0, 0.8)), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.55 * foam);
   }
   if (k == 13) return mix(pow(uHorizon, vec3(2.2)) * 0.45, c, 0.2 + 0.8 * (1.0 - facing)); // clear water, bright at the rim of the jet
   if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16)) return c;
@@ -417,8 +421,9 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
     float wide = fwidth(vSpot.x) + fwidth(vSpot.y), bulb = mix(smoothstep(0.13, 0.07, length(vec2((fract(at.x / 0.6) - 0.5) * 0.6, at.y))) * 2.2, 0.7, smoothstep(0.1, 0.35, wide));
     return (0.22 + bulb) * mix(vec3(1.0, 0.7, 0.35), h * h, 0.8);
   }
-  if (k == 11) return vec3(0.03, 0.22, 0.27);
+  if (k == 11) return vPane > 0.5 ? vec3(0.01, 0.1, 0.075) : vec3(0.03, 0.22, 0.27);
   if (k == 13) return vec3(0.35, 0.5, 0.52);
+  if (k == 16 && vPane > 0.5) return vPane > 1.5 ? c * 0.12 : c * vec3(0.03, 1.0, 0.4) * (0.12 + 1.5 * vWall * vWall) * mix(1.15, 0.6, clamp(vSpot.y / 9.0, 0.0, 1.0)) * uFlood; // Poseidon stands in green light
   float reach = 0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0);
   return uFlood * c * (k == 12 ? vec3(0.9, 0.7, 0.45) : (k == 8 || k == 16 || k == 19 ? vec3(0.62, 0.58, 0.48) : vec3(0.9, 0.62, 0.34)) * reach * vWall);
 }

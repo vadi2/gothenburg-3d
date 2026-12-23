@@ -8,7 +8,7 @@ import { inflate } from '../core/unpack.js';
 
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
 const CAB = paint('#4a5a66', 'paneLit'); // cabin and booth windows
-const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352', RIM = paint('#a29c8f', 'step');
+const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352', RIM = paint('#a29c8f', 'step'), STEP = paint('#99938a', 'step');
 const PAVING = paint('#9b9588', 'paving');
 const oblong = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
@@ -30,6 +30,17 @@ const SKANSEN = [[-695.5, 1251.3], [-681.9, 1261.3], [-674.8, 1259.7], [-666.5, 
 const GOTA = { x: 805.49, z: 1173.34, rot: Math.atan2(-0.6114, -0.7913), half: 14.2 };
 const STAIR = [[0, 0], [16.6, 0], [21, -1.86], [27, -1.86], [31.4, -3.72], [36.2, -3.72], [41.4, -5.9]];
 const SIDE = { z0: 14.6, z1: 17.6, slope: 0.155 / 0.32 }; // flight down to the footway on the east side
+// Poseidon's bronze basin on its round stone steps: `r` = outer radius, `top` = height of the terrace it stands on,
+// `edge` = radius of that terrace. As many steps follow as the slope of the square leaves room for.
+const FOUNTAIN = { r: 6.5, top: 0.45, edge: 9.4, rise: 0.15, tread: 0.42, steps: 6, water: 1.6 };
+const JETS = [C.spray, paint('#dfeaef', KIND.spray + 32), paint('#dfeaec', KIND.spray + 64)]; // running outward, inward, straight down
+const POSEIDON = { k: 3.6, y: 1.95 };
+const CREATURES = Array.from({ length: 6 }, (_, i) => { // mermaids and fishes by turns, looking inward past the figure
+  const a = ((i + 0.5) / 6) * Math.PI * 2, x = Math.cos(a) * 4.6, z = Math.sin(a) * 4.6, fish = i % 2;
+  return { k: fish ? 1.6 : 1.75, x, y: FOUNTAIN.water + (fish ? 0.12 : 0.3), z, yaw: Math.atan2(-x, -z) + (fish ? 0.35 : -0.3), mouth: fish ? [0, 0.68, 0.43] : [0.19, 0.62, 0.38] };
+});
+const POOL = paint('#2d4d50', KIND.water + 32); // where those jets land
+const FLOODLIT = KIND.bronze + 32, UNLIT = KIND.bronze + 64; // green light on the figures at night, next to none on the basin
 const WHEEL = { r: 27, hub: 31, cabins: 28, spin: 0.035 };
 
 export default {
@@ -51,7 +62,7 @@ export default {
     site('Skansen Kronan', -681, 1246, 0, replace(-681, 1246) ?? skansen, buildSkansen);
     site('Masthuggskyrkan', -1736, 1130, -0.0745, replace(-1736, 1130) ?? circle(-1736, 1130, 15), buildMasthugg, (mean) => mean - 0.5);
     site('Göteborgs domkyrka', -111.7, 299.1, 0.1155, replace(-90, 297) ?? circle(-90, 297, 15), buildDomkyrka, (mean) => mean - 1);
-    const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, 5.1, 16), buildPoseidon); // looks down Avenyn
+    const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, FOUNTAIN.r + 0.1, 24), buildPoseidon); // looks down Avenyn
     const gustaf = site('Gustaf II Adolf', 0.95, 9.2, 0.314, solid(0.95, 9.2, 2.3, 8), buildGustaf); // centred between its four lamps, facing the canal
     const level = ctx.heightAt(780.2, 1140.6) - STAIR.at(-1)[1] - 0.15; // the stairs start from the street behind Poseidon
     const museum = replace(840, 1180), hall = replace(765, 1190);
@@ -77,8 +88,10 @@ export default {
     });
     try {
       const figures = await bronzes;
-      poseidon.add(statue(THREE, mat, figures.poseidon, 3.85, 1.75, C.bronze));
-      gustaf.add(statue(THREE, mat, figures.gustaf, 1.85, 3.97, C.bronzeDark));
+      poseidon.add(statue(THREE, mat, figures.poseidon, [POSEIDON], '#88ad98', FLOODLIT));
+      poseidon.add(statue(THREE, mat, figures.frieze, [0, 1, 2].map((i) => ({ k: 1, y: FOUNTAIN.top + 0.02, yaw: (i / 3) * Math.PI * 2 })), '#94b8a3', UNLIT));
+      for (const [i, name] of ['mermaid', 'dolphin'].entries()) poseidon.add(statue(THREE, mat, figures[name], CREATURES.filter((_, k) => k % 2 === i), C.bronze, FLOODLIT));
+      gustaf.add(statue(THREE, mat, figures.gustaf, [{ k: 1.85, y: 3.97 }], C.bronzeDark));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
     ctx.stats.landmarksCity = group.children.length;
 
@@ -324,21 +337,26 @@ export default {
 
     // ---------------------------------------------------------------- Poseidon at Götaplatsen
     function buildPoseidon(p, drop) {
-      p.lathe([[5, -drop], [5, 0.75], [4.85, 0.85], [4.45, 0.85], [4.4, 0.3]], 60, RIM, 0, 0, 0);
-      for (let i = 0; i < 20; i++) { // joints between the curved stones of the rim
-        const m = new THREE.Matrix4().makeRotationY((i / 20) * Math.PI * 2);
-        p.add(new THREE.BoxGeometry(0.02, 0.75 + drop, 0.02), C.graniteDark, m.clone().multiply(new THREE.Matrix4().makeTranslation(0, (0.75 - drop) / 2, 4.995)));
-        p.add(new THREE.BoxGeometry(0.02, 0.02, 0.42), C.graniteDark, m.multiply(new THREE.Matrix4().makeTranslation(0, 0.842, 4.65)));
+      const { r, top, edge, rise, tread, steps, water } = FOUNTAIN, polar = (a, q, y) => new THREE.Vector3(Math.cos(a) * q, y, Math.sin(a) * q);
+      for (let i = 0; i < steps; i++) {
+        const y = top - i * rise, q = edge + i * tread;
+        p.lathe([[q, -drop - 0.8], [q, y - 0.03], [q - 0.03, y], [i ? q - tread - 0.1 : r - 0.4, y]], 72, i ? (i % 2 ? RIM : STEP) : PAVING, 0, 0, 0);
       }
-      p.cyl(4.42, 4.42, 0.05, 60, C.water, 0, 0.6, 0);
-      for (let i = 0; i < 14; i++) { // thin jets from the foot of the plinth into the basin
-        const a = ((i + 0.5) / 14) * Math.PI * 2, at = (t) => { const q = 1.75 + 1.95 * t; return new THREE.Vector3(Math.cos(a) * q, 0.62 + 4.4 * t * (1 - t) + 0.28 * (1 - t), Math.sin(a) * q); };
-        p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(at(0), at(0.5).multiplyScalar(2).sub(at(0).add(at(1)).multiplyScalar(0.5)), at(1)), 12, 0.026, 5), C.spray);
+      const bronze = paint('#708f7d', UNLIT);
+      p.lathe([[r - 0.23, top], [r - 0.23, 1.9], [r - 0.04, 1.9], [r - 0.02, 1.96], [r - 0.3, 1.97], [r - 0.34, 1.9], [r - 0.36, 1.2]], 72, bronze, 0, 0, 0); // behind and above the frieze
+      p.cyl(r - 0.35, r - 0.35, 0.05, 72, POOL, 0, water - 0.025, 0);
+
+      const arc = (a, b, lift, wide, hex, n = 14) => p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, a.clone().add(b).multiplyScalar(0.5).setY(Math.max(a.y, b.y) + lift), b), n, wide, 5), hex);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2, c = CREATURES[i];
+        arc(polar(a, 1.05, water + 0.15), polar(a, 4.9, water), 2.6, 0.026, JETS[0]); // from the mound to the edge
+        const s = Math.sin(c.yaw), o = Math.cos(c.yaw), [mx, my, mz] = c.mouth.map((v) => v * c.k); // from each creature towards the middle
+        arc(new THREE.Vector3(c.x + mx * o + mz * s, c.y + my, c.z - mx * s + mz * o), polar(a + Math.PI / 6, 2.3, water), 0.75, 0.024, JETS[1]);
       }
-      p.cyl(1.35, 1.7, 1.5 + drop, 32, C.graniteDark, 0, (1.5 - drop) / 2, 0);
-      p.cyl(1.5, 1.4, 0.3, 32, C.granite, 0, 1.6, 0);
-      const f = p.figure(3.85, 0, 1.75, 0, C.bronze); // the shell; the ~7 m figure itself comes from statues.bin
-      f.bowl([[0.02, 0], [0.12, 0.025], [0.2, 0.11], [0.185, 0.115], [0.1, 0.05], [0, 0.035]], 0.47, 1.21, 0.28);
+      // Water runs over the edge of the bowl, and spouts from the fish on his arm.
+      const { k, y } = POSEIDON;
+      for (let i = 0; i < 9; i++) { const a = i * 2.4, q = 0.16 * k * (1 + 0.1 * Math.sin(i * 5)); arc(new THREE.Vector3(0.6 * k + Math.cos(a) * q, 1.9 * k + y, 0.1 * k + Math.sin(a) * q), new THREE.Vector3(0.6 * k + Math.cos(a) * q * 1.12, water, 0.1 * k + Math.sin(a) * q * 1.12), 0, 0.016 + 0.006 * (i % 3), JETS[2], 1); }
+      arc(new THREE.Vector3(-0.385 * k, 1.9 * k + y, 0.13 * k), new THREE.Vector3(-0.3 * k, water, 0.75 * k), 2.6, 0.03, JETS[2], 20);
     }
 
     // ---------------------------------------------------------------- Götaplatsen: stairs, art museum, Konsthallen
@@ -422,6 +440,8 @@ export default {
         raise.done = true;
         ctx.setHeightFn((wx, wz) => {
           const h = terrain(wx, wz), [lx, lz] = gotaLocal(wx, wz);
+          const round = Math.hypot(wx - poseidon.position.x, wz - poseidon.position.z) - FOUNTAIN.edge;
+          if (round < FOUNTAIN.steps * FOUNTAIN.tread) return Math.max(h, poseidon.position.y + FOUNTAIN.top - Math.max(0, round) * (FOUNTAIN.rise / FOUNTAIN.tread));
           if (lz < -0.2 || lz > 41.4) return h;
           if (Math.abs(lx) <= half) return Math.max(h, level + stair(lz));
           return lx > -half - run && lx < 0 && lz > SIDE.z0 && lz < SIDE.z1 ? Math.max(h, level + sideY(-half - lx)) : h;
@@ -606,21 +626,29 @@ async function loadStatues(THREE) {
   return out;
 }
 
-/** One figure, `k` metres per unit, feet at height y; a light version takes over from across the square. */
-function statue(THREE, mat, lods, k, y, hex) {
-  const lod = new THREE.LOD(), patina = new THREE.Color(hex), metal = new THREE.Color('#33291c'), c = new THREE.Color();
+/** Bronzes of one kind in a single mesh: `k` metres per unit, feet at height y; a light version takes over from across the square. */
+function statue(THREE, mat, lods, places, hex, kind = KIND.bronze) {
+  const lod = new THREE.LOD(), patina = new THREE.Color(hex), metal = new THREE.Color('#33291c'), c = new THREE.Color(), move = new THREE.Matrix4(), one = new THREE.Matrix4();
   lods.forEach((g, i) => {
-    const { shade } = g.userData, n = g.attributes.normal, col = new Uint8Array(shade.length * 3), kind = new Uint8Array(shade.length).fill(KIND.bronze);
-    g.scale(k, k, k).translate(0, y, 0); // baked in: the shader's floodlight and patterns use local metres
-    for (let v = 0; v < shade.length; v++) { // green where rain reaches, dark metal in the folds and underneath
+    const { shade } = g.userData, n = g.attributes.normal, col = new Uint8Array(shade.length * 3), count = shade.length, all = new THREE.BufferGeometry();
+    for (let v = 0; v < count; v++) { // green where rain reaches, dark metal in the folds and underneath
       const open = shade[v] / 255;
       c.lerpColors(metal, patina, Math.min(1, (0.25 + 0.75 * open * open) * (0.86 + 0.2 * n.getY(v))));
       col[3 * v] = c.r * 255; col[3 * v + 1] = c.g * 255; col[3 * v + 2] = c.b * 255;
     }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3, true)); g.setAttribute('aKind', new THREE.BufferAttribute(kind, 1));
-    const m = new THREE.Mesh(g, mat);
+    const pos = new Float32Array(count * 3 * places.length), nor = new Int8Array(pos.length), cols = new Uint8Array(pos.length), ids = new Uint16Array(g.index.count * places.length);
+    places.forEach(({ k, x = 0, y, z = 0, yaw = 0 }, m) => { // baked in: the shader's floodlight and patterns use local metres
+      const copy = new THREE.BufferGeometry(), at = m * count * 3;
+      copy.setAttribute('position', g.attributes.position.clone()); copy.setAttribute('normal', n.clone());
+      copy.applyMatrix4(move.makeRotationY(yaw).setPosition(x, y, z).multiply(one.makeScale(k, k, k)));
+      pos.set(copy.attributes.position.array, at); nor.set(copy.attributes.normal.array, at); cols.set(col, at);
+      for (let q = 0; q < g.index.count; q++) ids[m * g.index.count + q] = g.index.array[q] + m * count;
+    });
+    all.setAttribute('position', new THREE.BufferAttribute(pos, 3)); all.setAttribute('normal', new THREE.BufferAttribute(nor, 3, true)); all.setAttribute('color', new THREE.BufferAttribute(cols, 3, true));
+    all.setAttribute('aKind', new THREE.BufferAttribute(new Uint8Array(count * places.length).fill(kind), 1)); all.setIndex(new THREE.BufferAttribute(ids, 1));
+    const m = new THREE.Mesh(all, mat);
     m.castShadow = m.receiveShadow = true;
-    lod.addLevel(m, i * 60);
+    lod.addLevel(m, i * (places.length > 1 ? 35 : 60));
   });
   return lod;
 }

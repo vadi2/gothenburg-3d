@@ -1,0 +1,204 @@
+// What a surface looks like where a ray meets it.
+struct Surf {
+  p: vec3f, ng: vec3f, n: vec3f,
+  albedo: vec3f, rough: f32, metal: f32, f0: f32, trans: f32,
+  emit: vec3f, kind: u32, mat: u32, inst: u32, open: f32,
+  coat: f32,                // a smooth film on top (water, clear lacquer), 0..1
+  coatN: vec3f,
+};
+var<private> coneWidth: f32 = 0.0;   // m, how wide the ray is by now: chooses the mip level
+
+struct Tex { albedo: vec3f, height: f32, n: vec2f, rough: f32, ao: f32 };
+fn sampleSet(layer: i32, uv: vec2f, metres: f32) -> Tex {
+  let size = f32(textureDimensions(texColor).x);
+  let lod = max(0.0, log2(max(coneWidth, 1e-5) / metres * size) - 0.35);
+  let a = textureSampleLevel(texColor, smooth_, uv, layer, lod);
+  let b = textureSampleLevel(texDetail, smooth_, uv, layer, lod);
+  return Tex(a.rgb, a.a, b.xy * 2.0 - 1.0, b.z, b.w);
+}
+/// The same photo without its repeat: two offset copies blended by a slow noise.
+fn sampleLoose(layer: i32, uv: vec2f, metres: f32, seed: u32) -> Tex {
+  let k = noise(uv * 0.37, 17u) * 8.0; let i = floor(k); let f = k - i;
+  let a = sampleSet(layer, uv + vec2f(h01(u32(i) * 71u + seed), h01(u32(i) * 193u + seed)), metres);
+  let b = sampleSet(layer, uv + vec2f(h01(u32(i + 1.0) * 71u + seed), h01(u32(i + 1.0) * 193u + seed)), metres);
+  let w = smoothstep(0.2, 0.8, f - 0.12 * (luma(a.albedo) - luma(b.albedo)) * 3.0);
+  return Tex(mix(a.albedo, b.albedo, w), mix(a.height, b.height, w), mix(a.n, b.n, w), mix(a.rough, b.rough, w), mix(a.ao, b.ao, w));
+}
+
+/// Waves on the river: slopes of a sum of travelling sines, the ones too small for the pixel turned into roughness.
+fn waves(p: vec2f, t: f32, calm: f32) -> vec3f {
+  // Wind from the south-west drives most of them; the shorter a wave, the further it strays from the wind.
+  var s = vec2f(0.0); var lost = 0.0; var len = 11.0;
+  let q = p + vec2f(noise(p * 0.045, 201u), noise(p * 0.045, 202u)) * 9.0;               // no crest runs straight for long
+  let gust = smoothstep(0.25, 0.8, fbm(p * vec2f(0.011, 0.02) + t * 0.01, 203u));      // cat's paws: rough patches and calm ones
+  for (var i = 0u; i < 20u; i++) {
+    let spread = 0.45 + 0.09 * f32(i); let a = 0.65 + (h01(i * 37u + 5u) * 2.0 - 1.0) * spread;
+    let dir = vec2f(cos(a), sin(a)); let k = 6.2831853 / len; let keep = 1.0 - smoothstep(0.25, 0.9, coneWidth / len);
+    let short_ = smoothstep(2.5, 0.8, len); let own = noise(q / (len * 4.5) + f32(i) * 7.3, 91u + i);    // each comes in groups
+    let slope = calm * mix(0.017, 0.030, short_) * (0.15 + 1.7 * own) * mix(1.0, 0.25 + 1.5 * gust, short_);
+    let at = dot(q, dir) * k + t * sqrt(9.81 * k + 0.0000728 * k * k * k) + (noise(q / (len * 2.3), 131u + i) + f32(i)) * 5.0;
+    // Crests are sharper than troughs.
+    s += dir * slope * (cos(at) + 0.35 * cos(at * 2.0)) * keep; lost += slope * slope * 0.56 * (1.0 - keep * keep); len *= 0.76;
+  }
+  return vec3f(s, lost);
+}
+
+/// A furnished room behind a pane, seen along `into` from `p` on the glass. Radiance towards the viewer.
+fn room(p: vec2f, into: vec3f, half_: vec2f, seed: u32, lit: f32, day: vec3f) -> vec3f {
+  let depth = 3.2 + 2.0 * h01(seed + 5u);
+  let box = vec2f(half_.x + 0.5 + h01(seed + 6u), half_.y + 0.45);
+  let safe = select(into, vec3f(1e-4), abs(into) < vec3f(1e-4));
+  let tx = (sign(safe.x) * box.x - p.x) / safe.x;
+  let ty = (sign(safe.y) * box.y - p.y) / safe.y;
+  let tz = depth / max(safe.z, 1e-4);
+  let t = min(min(tx, ty), tz);
+  let h = vec3f(p, 0.0) + safe * t;
+  let tone = h01(seed + 1u);
+  var paint = mix(vec3f(0.62, 0.55, 0.44), vec3f(0.45, 0.47, 0.45), tone);
+  if (tone > 0.8) { paint = vec3f(0.4, 0.23, 0.17); }
+  var c = paint;
+  if (t == ty) { c = select(vec3f(0.66, 0.65, 0.62), vec3f(0.19, 0.11, 0.06), safe.y < 0.0); }
+  else {
+    // Bookcases and pictures along the walls.
+    let along = select(h.z, h.x, t == tz); let y = h.y + box.y; let kind = h01(seed + 2u);
+    if (kind < 0.4 && abs(along - 0.3) < 0.9 && y < 2.0) {
+      let b = vec2f(floor(along * 17.0), floor(y / 0.33));
+      c = mix(vec3f(0.23, 0.08, 0.05), vec3f(0.07, 0.11, 0.15), cell01(b, seed)) * (0.5 + cell01(b, seed + 9u));
+      if (fract(y / 0.33) > 0.88) { c = vec3f(0.12, 0.07, 0.04); }
+    } else if (abs(along + 0.2) < 0.42 && abs(y - 1.65) < 0.3) { c = mix(vec3f(0.5, 0.45, 0.35), vec3f(0.1, 0.17, 0.25), h01(seed + 3u)); }
+    else if (y < 0.8 && abs(along) < 1.1) { c = paint * 0.3 + 0.04; }
+  }
+  // A pendant lamp in the middle, and daylight that falls off into the room.
+  let lamp = vec3f((h01(seed + 4u) - 0.5) * 1.2, box.y - 0.75, depth * 0.5);
+  let toL = lamp - h;
+  let warm = vec3f(1.0, 0.56, 0.24);
+  let rel = lamp - vec3f(p, 0.0); let dn = normalize(safe);
+  let along2 = dot(rel, dn); let miss = length(rel - dn * along2);
+  var e = c * (day * 0.05 / (0.35 + 0.5 * h.z) + warm * lit * 0.55 / (0.7 + dot(toL, toL)));
+  if (along2 > 0.0 && along2 < t * length(safe)) { e += warm * lit * (7.0 * smoothstep(0.17, 0.15, miss) + 0.02 / (0.02 + miss * miss)); }
+  return e;
+}
+
+// ---- shops: the drawings of the game, hung up in a room 3.2 m deep
+fn shopLayer(cell: vec2f, at: vec2f, w: f32, layer: f32, lod: f32) -> vec4f { // drawn from 0.4375 to 2.5375 m up
+  let q = vec2f(clamp(at.x / w, 0.004, 0.996), clamp((at.y - 0.4375) / 2.1, 0.012, 0.988) * 0.5 + layer);
+  let uv = (cell + q) / vec2f(4.0, 7.0); return textureSampleLevel(rooms, smooth_, vec2f(uv.x, 1.0 - uv.y), lod);
+}
+fn shopRoom(uv: vec2f, ray: vec3f, w: f32, cone: f32, light: vec3f, day: vec3f) -> vec3f {
+  let deep = 3.2; let floor_ = 0.44; let top = 2.8; let show = 0.55;
+  let grid = uv * vec2f(4.0, 7.0); let cell = floor(grid); let o = vec3f((grid - cell) * vec2f(w, 2.8), 0.0);
+  let d = vec3f(select(ray.xy, vec2f(1e-4), abs(ray.xy) < vec2f(1e-4)), max(ray.z, 0.02));
+  let px = f32(textureDimensions(rooms).x) / 4.0 / w;                                       // texels per metre
+  let tz = deep / d.z; let tx = (select(0.0, w, d.x > 0.0) - o.x) / d.x; var ty = (select(floor_, top, d.y > 0.0) - o.y) / d.y;
+  if (ty < 0.0) { ty = 1e4; }
+  let t = min(tz, min(tx, ty)); let h = o + d * t; let lod = max(0.0, log2(max(cone, 1e-5) * px));
+  var c: vec3f;
+  if (t == tz) { c = shopLayer(cell, h.xy, w, 0.5, lod).rgb; }
+  else if (t == tx) { c = shopLayer(cell, vec2f(0.05 * w + h.z * 0.6, h.y), w, 0.5, lod).rgb * 0.8; }
+  else {
+    c = shopLayer(cell, vec2f(w * 0.97, 2.3), w, 0.5, 3.0).rgb;
+    if (d.y < 0.0) {
+      let room = u32(cell.x + 0.5) + 4u * (6u - u32(cell.y + 0.5)); var f = vec3f(0.27, 0.28, 0.28);
+      if (((0x022200ebu >> room) & 1u) != 0u) { f = mix(vec3f(0.40, 0.36, 0.29), vec3f(0.17, 0.15, 0.13), abs(floor(h.x * 3.0) + floor(h.z * 3.0)) % 2.0); }
+      else if (((0x04c07a00u >> room) & 1u) == 0u) { let n = floor(h.x * 7.0); f = vec3f(0.33, 0.185, 0.09) * (0.72 + 0.5 * cell01(vec2f(n, floor(h.z * 0.7 + fract(n * 0.37))), 9u)); }
+      c = f * (0.4 + 1.1 * dot(c, vec3f(0.333)));
+    } else { // ceiling with rows of lamps
+      let l = (fract(h.xz / vec2f(1.3, 1.6)) - 0.5) * vec2f(1.3, 1.6); c = mix(c * 0.7 + 0.12, vec3f(14.0), 1.0 - smoothstep(0.09, 0.11, length(l)));
+    }
+  }
+  // Corners are darker, and pools of light lie on the wall under each lamp.
+  let corner = min(min(h.x, w - h.x), min(h.y - floor_, top - h.y));
+  c *= 0.5 + 0.5 * smoothstep(0.0, 0.6, select(min(deep - h.z, 1.0), min(corner, 1.0), t == tz));
+  c *= (1.05 - 0.13 * h.z) * (0.85 + 0.3 * cos(h.x * 4.83 + PI) * smoothstep(1.0, 2.6, h.y));
+  let s = o + d * (show / d.z);
+  if (s.x > 0.0 && s.x < w && s.y > 0.4375 && s.y < 2.53) { let m = shopLayer(cell, s.xy, w, 0.0, lod); c = c * (1.0 - m.a) + m.rgb * 0.9; } // premultiplied
+  return c * (light + day * 0.12 / (0.6 + h.z));
+}
+
+fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
+  var s: Surf;
+  let t = &tris[h.tri]; let a = &attrs[h.tri]; let inst = &instances[h.inst];
+  let w = 1.0 - h.u - h.v;
+  s.p = o + d * h.t;
+  let m3 = mat3x3f((*inst).inv[0].xyz, (*inst).inv[1].xyz, (*inst).inv[2].xyz);
+  // Normals go with the transposed inverse; inv holds rows as columns, so this is m3 * n.
+  s.ng = normalize(m3 * cross(v3((*t).e1), v3((*t).e2)));
+  s.n = normalize(m3 * (octDecode((*a).n[0]) * w + octDecode((*a).n[1]) * h.u + octDecode((*a).n[2]) * h.v));
+  if (dot(s.ng, d) > 0.0) { s.ng = -s.ng; }
+  if (dot(s.n, s.ng) < 0.0) { s.n = -s.n; }
+  s.mat = (*t).mat & 0xffffu; s.inst = h.inst;
+  let m = materials[s.mat];
+  var uv = unpack2x16float((*a).uv[0]) * w + unpack2x16float((*a).uv[1]) * h.u + unpack2x16float((*a).uv[2]) * h.v;
+  let vc = unpack4x8unorm((*a).color);
+  let tint = toLinear(unpack4x8unorm((*inst).tint).rgb);
+  s.albedo = toLinear(vc.rgb) * m.color * tint;
+  s.rough = m.rough; s.metal = m.metal; s.f0 = 0.08 * m.spec; s.kind = m.kind; s.emit = m.emit; s.coatN = s.n;
+  if ((m.flags & F_ATLAS) != 0u) { // a drawing: sign, chalk board, striped cloth
+    uv = unpack2x16unorm((*a).uv[0]) * w + unpack2x16unorm((*a).uv[1]) * h.u + unpack2x16unorm((*a).uv[2]) * h.v;
+    let e1 = unpack2x16unorm((*a).uv[1]) - unpack2x16unorm((*a).uv[0]); let e2 = unpack2x16unorm((*a).uv[2]) - unpack2x16unorm((*a).uv[0]);
+    let dim = vec2f(textureDimensions(signs)); let area = abs(e1.x * e2.y - e1.y * e2.x) * dim.x * dim.y / max(length(cross(v3((*t).e1), v3((*t).e2))), 1e-8);
+    s.albedo *= textureSampleLevel(signs, smooth_, vec2f(uv.x, 1.0 - uv.y), max(0.0, 0.5 * log2(max(area * coneWidth * coneWidth, 1e-8)))).rgb;
+    s.emit = s.albedo * m.extra;
+  }
+  let seed = (*inst).seed ^ hash(s.mat);
+  // Where the ray comes from decides how much of the texture it covers.
+  let grazing = max(abs(dot(s.ng, d)), 0.12);
+  let baseCone = coneWidth;
+  coneWidth = baseCone / sqrt(grazing);
+  let up = vec3f(0.0, 1.0, 0.0);
+  let flat_ = abs(s.ng.y) > 0.985;
+  if (m.layer >= 0) {
+    // Without texture coordinates: along the wall and up it, or east and south on the ground.
+    var T = vec3f(1.0, 0.0, 0.0); var B = vec3f(0.0, 0.0, 1.0); var st = uv; var metres = m.scale;
+    if ((m.flags & F_UV) == 0u) {
+      if (!flat_) { T = normalize(cross(up, s.ng)); B = cross(s.ng, T); }
+      if ((m.flags & F_TURN) != 0u) { let q = T; T = B; B = -q; }
+      st = vec2f(dot(s.p, T), dot(s.p, B)) / m.scale;
+    } else {
+      if (!flat_) { T = normalize(cross(up, s.ng)); B = cross(s.ng, T); }
+      st = uv * m.scale; metres = 1.0;
+    }
+    var x: Tex;
+    if ((m.flags & F_UV) == 0u) { x = sampleLoose(m.layer, st, metres, 0u); } else { x = sampleSet(m.layer, st, metres); }
+    // Layers are stored with their mean brought to mid grey (0.5 linear), so that they can tint any colour.
+    let detail = x.albedo * 2.0;
+    s.albedo = mix(s.albedo * detail, x.albedo * m.color, m.texMix);
+    s.rough = clamp(s.rough * x.rough * 2.0, 0.03, 1.0);
+    let k = m.bump;
+    s.n = normalize(s.n + (T * x.n.x - B * x.n.y) * k);
+    s.open = x.height;
+    s.albedo *= mix(1.0, x.ao, 0.5);
+  }
+  if (s.kind == M_OPAQUE) {
+    // Grime: large soft stains, so that nothing is one even colour.
+    let g = fbm(vec2f(dot(s.p.xz, vec2f(0.8, 0.6)), s.p.y * 0.6 + dot(s.p.xz, vec2f(-0.6, 0.8))) * 0.7, 5u);
+    s.albedo *= 0.78 + 0.44 * g;
+  }
+  if (s.kind == M_WATER) {
+    let wv = waves(s.p.xz, G.time, m.extra);
+    s.n = normalize(vec3f(-wv.x, 1.0, -wv.y)); s.rough = clamp(sqrt(0.02 * 0.02 + 1.6 * sqrt(wv.z) * sqrt(wv.z)), 0.03, 0.5);
+    s.f0 = 0.02;
+  }
+  if (s.kind == M_LEAF) { s.trans = 0.42; s.f0 = 0.03; }
+  if (s.kind == M_PAINT) { s.coat = 1.0; s.coatN = s.n; }
+  // Rain: what faces the sky is dark and smooth, and stands in puddles where the ground is low.
+  if (G.wet > 0.0 && (m.flags & F_WET) != 0u && s.ng.y > 0.2) {
+    let level = smoothstep(0.2, 0.9, s.ng.y) * G.wet;
+    let big = fbm(s.p.xz * 0.23, 41u) * 0.7 + 0.3 * fbm(s.p.xz * 1.1, 43u);
+    let low = big + (0.5 - s.open) * 0.10;
+    let pool = select(0.0, smoothstep(0.50, 0.56, low), flat_ && (m.flags & F_GROUND) != 0u) * smoothstep(0.35, 0.8, G.wet);
+    let damp = level * (0.75 + 0.25 * smoothstep(0.35, 0.6, low));
+    s.albedo = mix(s.albedo, pow(s.albedo, vec3f(1.25)) * 0.5, damp);
+    s.rough = mix(s.rough, s.rough * 0.5, damp * 0.8);
+    s.coat = max(damp * 0.55, pool);
+    let ripple = vec3f(noise(s.p.xz * 9.0, 3u) - 0.5, 0.0, noise(s.p.xz * 9.0, 4u) - 0.5) * 0.004;
+    s.coatN = normalize(mix(normalize(mix(s.n, s.ng, 0.55)), s.ng + ripple, pool));
+    s.rough = max(s.rough, 0.05);
+    s.open = pool;
+  } else { s.open = 0.0; }
+  if (dot(s.n, d) > -0.02) { s.n = normalize(s.n - d * (dot(s.n, d) + 0.03)); }
+  if (dot(s.coatN, d) > -0.02) { s.coatN = normalize(s.coatN - d * (dot(s.coatN, d) + 0.03)); }
+  s.albedo = clamp(s.albedo, vec3f(0.0), vec3f(0.92));
+  coneWidth = baseCone;
+  return s;
+}

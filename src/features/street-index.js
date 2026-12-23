@@ -63,6 +63,8 @@ function* indexStreets(segments, bridges) {
   }
   return {
     kerbed, marked, worn, tracks,
+    /** Pieces near x,z: those whose bounds reach the same 20 m cell. */
+    around: (x, z) => grid.at(x, z),
     /** First piece of one of the kinds (bit mask) whose surface, shrunk by `inset`, covers x,z. */
     covering(x, z, mask, inset = 0) {
       for (const p of grid.at(x, z)) {
