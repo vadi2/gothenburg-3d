@@ -128,6 +128,10 @@ export function facade(p, seed = 1, litGlass = ROOM) {
     walls(ring, y0, y1, hex, inward = false) {
       for (const { a, b, n } of edges(ring)) f.quad(hex, [a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], inward ? [-n[0], 0, -n[1]] : [n[0], 0, n[1]]);
     },
+    /** Roof slope all round, from the ring `lip` at y0 up to `top` at y1. For yards too: unlike p.walls it adds no lid, which only fits convex outlines. */
+    slope(lip, top, y0, y1, hex) {
+      edges(lip).forEach(({ a, b, n }, i) => { const c = top[(i + 1) % top.length], d = top[i], run = Math.abs((d[0] - a[0]) * n[0] + (d[1] - a[1]) * n[1]) + 0.01; f.quad(hex, [a[0], y0, a[1]], [b[0], y0, b[1]], [c[0], y1, c[1]], [d[0], y1, d[1]], [n[0] * (y1 - y0), run, n[1] * (y1 - y0)]); });
+    },
     /** Plinth, string course or cornice: stands `out` metres proud of the ring, with a top and an underside. */
     band(ring, y0, y1, out, hex) {
       const g = p.grow(ring, out), e = edges(ring);
