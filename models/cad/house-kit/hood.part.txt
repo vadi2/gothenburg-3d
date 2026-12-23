@@ -1,0 +1,12 @@
+partdown 2
+part "Window hood, flat" {
+  material "Pine" (density: 0.0005 g/mm3)
+  color "#cfc4b4"
+  made by saw then glue
+  param w: length = 1040 in 700..1400 "Width of the opening"
+  param h: length = 1500 in 900..2200 "Height of the opening"
+  param board: length = 130 in 90..180 "Width of the boards around the window"
+  sketch hood_side on yz { profile = move(path([0, 0], line([-34, 0]), line([-34, 46]), line([-48, 46]), arc([-92, 90], through: [-61, 77]), line([-104, 90]), line([-104, 122]), arc([-140, 150], through: [-116, 142]), line([-140, 172]), line([0, 190])), by: [0, h + board]) }
+  hood = extrude(hood_side, w + 2 * board + 130, both: true)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
