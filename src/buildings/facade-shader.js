@@ -4,7 +4,7 @@
 //           marks an outside corner where the wall starts, a negative height one where it ends
 //           on roofs: (metres along the eaves, metres up the slope, length and height of a row of roof windows or 0, 0)
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors + 128 for windows close together, flags)
-import { ENTRANCES, DORMER, STEPS, FRESH, TIGHT, TIGHT_BAY } from './styles.js';
+import { ENTRANCES, DORMER, STEPS, FRESH, TIGHT, TIGHT_BAY, HOME } from './styles.js';
 
 const BOARD = (2.4 / 21).toFixed(5); // m, a board in the photo 'wood-panel'
 export const FACADE_PARS = /* glsl */ `
@@ -404,6 +404,11 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   int flags = int(vFac.w + 0.5);
   float doorBay = float((flags >> 2) & 63) - 1.0;
   bool brick = (flags & 1) != 0, raised = (flags & 2) != 0;
+  // One window of several panes in a home: they share a room and its lamp. Its seed is not that of a house.
+  float luck = seed;
+  bool home = style == 5 && doorBay > ${HOME - 1.5};
+  if (home) { seed = 0.784; doorBay = -1.0; }
+  if (style == 0 && doorBay > ${HOME - 1.5}) fGlow += vec3(1.0, 0.72, 0.42) * uNight * (luck > 0.99 ? vec3(1.3) : base * 0.24);
   bool tight = vFac.z > ${TIGHT - 0.5};
   float floors = max(vFac.z - (tight ? ${TIGHT}.0 : 0.0), 1.0);
   vec2 p = vec2(u, v);
@@ -671,6 +676,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (style == 5 && brick && seed < 0.45) half_ = vec2(bw * 0.36, cellH * 0.29); // piers of brick between upright windows
     half_ = min(half_, vec2(bw * 0.46, cellH * 0.42));
     float id = fHash(vec2(bi + seed * 71.0, fl * 7.0 + seed * 13.0 + floor(L * 3.0)));
+    if (home) id = fHash(vec2(luck * 83.0, 5.0));
 
     // Over the entrance of a post-war block the windows sit on the landings, half a storey off the others.
     bool landing = stairs && bi == doorBay && blank == 0 && v > g0 - 0.42;
@@ -800,9 +806,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float curtain = id > 0.45 ? smoothstep(0.55, 0.62, abs(q.x) / half_.x) * 0.55 : id < 0.12 ? step(0.1, q.y) * 0.5 : 0.0;
       if (style == 5 || style == 6 || style == 7) curtain = 0.0;
       // Offices let blinds down, some a little, a few all the way.
-      float pull = fract(id * 31.0 + seed * 7.0), blind = 0.0;
+      float pull = fract(id * 31.0 + (home ? bi * 0.37 : seed * 7.0)), blind = 0.0;
       if (style == 5) {
-        blind = pull < 0.55 ? 0.0 : pull < 0.9 ? (pull - 0.5) * 1.6 : 0.97;
+        blind = pull < (home ? 0.7 : 0.55) ? 0.0 : pull < 0.9 ? (pull - 0.5) * 1.6 : 0.97;
         curtain = 0.8 * mix(fCov((1.0 - blind) * 2.0 * half_.y - half_.y - q.y, px1), blind, far);
       }
       float grad = clamp(0.5 + q.y / half_.y * 0.5, 0.0, 1.0);
@@ -811,7 +817,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       vec3 indoors = vec3(0.35);
       float bulbs = 0.0;
       // By day a room is almost lost behind the reflection: Standard furnishes it only once lamps are lit.
-      if (near > 0.0 && uNight > ROOMS_FROM && style != 6 && style != 7) indoors = fRoom(q, into, vec4(style == 5 ? 6.0 : half_.x + 0.8, landing ? -mid - 1.2 : -mid, cellH - mid - 0.2, style == 5 ? 6.0 : 3.4), id, style == 5, px1, bulbs);
+      if (near > 0.0 && uNight > ROOMS_FROM && style != 6 && style != 7 && !home) indoors = fRoom(q, into, vec4(style == 5 ? 6.0 : half_.x + 0.8, landing ? -mid - 1.2 : -mid, cellH - mid - 0.2, style == 5 ? 6.0 : 3.4), id, style == 5, px1, bulbs);
+      // The panes are drawn narrower than their bays: across, the room is as wide as they are in the wall.
+      if (home && near > 0.0 && uNight > ROOMS_FROM) indoors = fRoom(vec2((u - L * 0.5) * 0.444, q.y), into, vec4(L * 0.222 + 0.8, -half_.y - 0.85, half_.y + 0.35, 3.4), id, false, px1, bulbs);
       vec3 room = mix(mix(vec3(0.025, 0.032, 0.04), vec3(0.07, 0.06, 0.045), id), indoors * 0.11, near);
       // Daylight reaches the curtains, not much more.
       inside = mix(room, cloth, curtain);
@@ -860,13 +868,14 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       if (uNight > 0.0 && style != 7) {
         // Homes glow warm behind their curtains, a few offices stay on in cooler light. Each window has its own
         // hour; from far away, where windows are smaller than a pixel, use the average so nothing flickers.
-        float share = style == 5 ? 0.22 : style == 6 ? 0.1 : ground && style == 2 ? 0.3 : landing ? 0.8 : 0.42;
+        float share = home ? 0.42 : style == 5 ? 0.22 : style == 6 ? 0.1 : ground && style == 2 ? 0.3 : landing ? 0.8 : 0.42;
         float own = fHash(vec2(id * 57.0 + bi, seed * 31.0 + fl * 3.0));
+        if (home) own = fHash(vec2(luck * 57.0, 3.0));
         float on = mix(step(own, share * uNight), share * uNight, far);
         float warm = fract(own * 91.0 + id);
-        vec3 lamp = style >= 5 ? vec3(0.6, 0.56, 0.44) : mix(vec3(1.0, 0.5, 0.17), vec3(1.0, 0.72, 0.4), warm);
+        vec3 lamp = style >= 5 && !home ? vec3(0.6, 0.56, 0.44) : mix(vec3(1.0, 0.5, 0.17), vec3(1.0, 0.72, 0.4), warm);
         float shape = mix((1.0 - 0.8 * bars) * (0.65 + 0.45 * grad) * (1.0 - 0.45 * curtain), 0.8, far);
-        if (style >= 5) shape = mix(0.3 + 0.35 * grad * grad + 0.5 * fCov(abs(q.y - half_.y * 0.78) - 0.05, px.y), 0.5, far); // ceiling lights
+        if (style >= 5 && !home) shape = mix(0.3 + 0.35 * grad * grad + 0.5 * fCov(abs(q.y - half_.y * 0.78) - 0.05, px.y), 0.5, far); // ceiling lights
         vec3 lit = vec3(shape);
         if (near > 0.0 && style != 6) lit = mix(lit, mix(indoors * 1.5 + bulbs, cloth * 1.1, curtain) * (1.0 - bars), near);
         lit *= mix(vec3(1.0), sillThing.rgb * 1.3, sillThing.a);     // against the lit room
