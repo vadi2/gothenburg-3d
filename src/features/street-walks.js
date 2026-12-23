@@ -86,10 +86,10 @@ export function* placeSeats(ctx, streets) {
 }
 
 // ---------- Models. Fronts face +z, origin on the ground.
-/** Pale granite with a rounded top, knee high. */
-export const bollardStone = (T) => {
-  const profile = [[0.15, -0.1], [0.145, 0.1], [0.13, 0.6], [0.118, 0.65], [0.08, 0.685], [0, 0.7]];
-  return weathered(model(T, [[new T.LatheGeometry(profile.map(([r, y]) => new T.Vector2(r, y)), 14), '#787a7d']]), 0.7);
+/** Pale granite with a rounded top, knee high unless h (m) says otherwise. */
+export const bollardStone = (T, h = 0.7, hex = '#787a7d') => {
+  const profile = [[0.15, -0.1], [0.145, 0.1], [0.13, h - 0.1], [0.118, h - 0.05], [0.08, h - 0.015], [0, h]];
+  return weathered(model(T, [[new T.LatheGeometry(profile.map(([r, y]) => new T.Vector2(r, y)), 14), hex]]), h);
 };
 
 const BLUE = '#1f56a8', WHITE = '#f1f2ef';
