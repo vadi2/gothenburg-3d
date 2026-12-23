@@ -107,7 +107,7 @@ export default {
         held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
         roll: random() * 6, blink: 0, steer: 0, looks: random(), grow: anywhere ? 1 : 0,
         bikeWait: 0, squeeze: 0, dodge: 0,               // dodge: metres to the right of the normal path
-        push: 0, zebra: null, courtesy: 0, onFoot: Infinity, creep: 0, waits: null, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
+        push: 0, courtesy: 0, since: 0, onFoot: Infinity, creep: 0, waits: null, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
       };
       insertVehicle(lane, v);
       vehicles.push(v);
@@ -184,6 +184,7 @@ export default {
       let exit = null;
       for (const l of v.route) { exit = l; if (!l.internal) break; }
       let room = v.type.length + MIN_GAP;
+      for (const at of exit.zebras) if (at - ZEBRA_STOP < room) room = at + ZEBRA_STOP + v.type.length; // nor stand on a zebra behind it
       for (const [o, h] of x.holders) {
         if (h.to === exit && o.lane !== exit) room += o.type.length + MIN_GAP;
         if (h.from === lane) continue;            // following each other
@@ -231,7 +232,8 @@ export default {
         if (v.speed > vt && v.speed * v.speed - vt * vt > 2 * 2.2 * Math.max(0, toEnd - 4)) a = Math.min(a, -BRAKE);
       }
 
-      let room = lead.speed > 3 ? Infinity : lead.gap; // how far we get before we have to stop
+      // How far we get before we have to stop.
+      let room = lead.speed > 3 && lead.who.braking < 0.5 ? Infinity : lead.gap + lead.speed ** 2 / (2 * BRAKE);
       // Junction: stop at the line unless it is ours.
       const line = toEnd - (lane.stopBack ??= stopLine(lane, net.laneGrid)) - v.type.length / 2;
       if (next && line < (v.speed * v.speed) / (2 * 2.2) + 8) {
@@ -243,9 +245,10 @@ export default {
         if (!mayEnter(v, line) && line > -v.type.length / 2 - 2) { a = Math.min(a, follow(v, line + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, line)); }
       }
 
-      // People: give way at zebra crossings, and never drive into anyone.
+      if (line > 0 && lane.to.crossing?.signal && !lane.internal && !isGreen(lane, lampTime)) room = Math.min(room, line);
+
+      // People: never drive into anyone.
       if (crowd.length && v.amongPeople) {
-        a = Math.min(a, giveWay(v, desired, room, dt));
         if (frame % 3 === v.turn || v.onFoot < 6) v.onFoot = someoneAhead(v);
         if (v.creep > 0) {                         // people step aside for a car that moves
           v.creep -= dt;
@@ -293,21 +296,11 @@ export default {
 
       // Trams always go first.
       v.squeeze = 0;
-      if (tracks) {                                // never queue on top of the rails
-        let base = -v.s - v.type.length / 2;       // from our front bumper to the start of the lane
-        for (let i = -1; i < Math.min(2, v.route.length) && base < 40; i++) {
-          const l = i < 0 ? lane : v.route[i];
-          for (const [at, half] of l.trackCrossings ??= tracks.crossings(l)) {
-            const d = base + at - half;
-            if (d > 0 && d < (v.speed * v.speed) / (2 * 2.2) + 8 && room < d + 2 * half + v.type.length + 0.5) a = Math.min(a, follow(v, d + 0.5, 0, desired));
-          }
-          base += l.length;
-        }
-      }
       if (rails.length) {
-        const free = trackAhead(v, Math.min(45, (v.speed * v.speed) / (2 * 2.2) + 10));
-        if (free < Infinity) a = Math.min(a, follow(v, free, 0, desired));
+        const free = trackAhead(v, Math.min(45, (v.speed * v.speed) / (2 * 2.2) + 18));
+        if (free < Infinity) { a = Math.min(a, follow(v, free, 0, desired)); room = Math.min(room, Math.max(0, free - MIN_GAP)); }
       }
+      a = Math.min(a, keepClear(v, desired, room, dt));
 
       if (v.push > 0) v.push -= dt;                // waiting for each other: one of them goes
       else if (v.seen) {
@@ -517,29 +510,47 @@ export default {
       return found;
     }
 
-    /** Acceleration for the next zebra crossings on the way. */
-    function giveWay(v, desired, room, dt) {
-      const reach = (v.speed * v.speed) / (2 * 2.2) + 8;
-      let base = -v.s - v.type.length / 2;
-      for (let i = -1; i < Math.min(2, v.route.length) && base < reach; i++) {
+    /**
+     * Acceleration for the zebra crossings and tram tracks on the way: never stop on one, and give way to people at a zebra.
+     * room: metres until something else stops us. From the far end back: whoever can't get right across a stretch stops in
+     * front of it, and that may in turn leave no room behind the stretch before it.
+     */
+    const zones = [];                              // start and end in metres from our front bumper, how far past the start is too late, lane, place on it
+    function keepClear(v, desired, room, dt) {
+      const reach = (v.speed * v.speed) / (2 * 2.2) + 8, length = v.type.length;
+      if (v.speed < 0.5) v.since = 0; else if ((v.since += v.speed * dt) > 18) v.courtesy = 0;
+      zones.length = 0;
+      let base = -v.s - length / 2, on = false;    // on: we are on a zebra already
+      for (let i = -1; i < Math.min(3, v.route.length) && base < reach + length + 6; i++) {
         const l = i < 0 ? v.lane : v.route[i];
         for (const at of l.zebras) {
-          const d = base + at - ZEBRA_STOP;        // from our front bumper to where we would stop
-          if (d < -1 || d > reach) continue;
-          if (v.zebra !== l || v.zebraAt !== at) { v.zebra = l; v.zebraAt = at; v.courtesy = 0; }
-          // Queue behind it, not on it.
-          if (room < d + 2 * ZEBRA_STOP + v.type.length && d > 0) return follow(v, d + MIN_GAP, 0, desired);
-          if ((v.speed * v.speed) / (2 * Math.max(d, 0.1)) > 5) continue;                  // too late to stop
-          const who = atZebra(l, at, v.y);
-          if (!who || (who === 1 && (v.courtesy > PATIENCE || (l.to.crossing?.signal && l.length - at < 30)))) continue;
-          if (v.speed < 0.5) v.courtesy += dt * (who === 1 ? 1 : 0.3);
-          if (v.courtesy > PATIENCE) continue;
-          v.stuck = Math.min(v.stuck, 2);
-          return follow(v, d + MIN_GAP, 0, desired);
+          if (base + at - ZEBRA_STOP > -1) zones.push([base + at - ZEBRA_STOP, base + at + ZEBRA_STOP, l, at]);
+          else if (base + at + ZEBRA_STOP > -length) on = true;
+        }
+        if (tracks) for (const [at, half] of l.trackCrossings ??= tracks.crossings(l)) {
+          if (base + at - half > 0) zones.push([base + at - half - 1.5, base + at + half + 0.5, null, 0]);
         }
         base += l.length;
       }
-      return Infinity;
+      if (!zones.length) return Infinity;
+      zones.sort((p, q) => p[0] - q[0]);
+      let stop = Infinity, waiting = 0;
+      for (let i = zones.length - 1; i >= 0; i--) {
+        const [start, end, l, at] = zones[i];
+        if (l && (v.speed * v.speed) / (2 * Math.max(start, 0.1)) > 5) continue;           // too late to stop
+        let hold = Math.min(room, stop) < end + length;
+        if (l && v.amongPeople && crowd.length && v.courtesy <= PATIENCE && start < reach + length) {
+          const who = atZebra(l, at, v.y);
+          if (who === 2 || (who === 1 && !on && !(l.to.crossing?.signal && l.length - at < 30))) { hold = true; waiting = Math.max(waiting, who); }
+        }
+        if (hold) stop = start;
+      }
+      if (stop > reach) return Infinity;
+      if (waiting) {
+        if (v.speed < 0.5) v.courtesy += dt * (waiting === 1 ? 1 : 0.3);
+        v.stuck = Math.min(v.stuck, 2);
+      }
+      return follow(v, stop + MIN_GAP, 0, desired);
     }
 
     /** Free metres until our path meets someone on foot. Infinity = clear. */
@@ -918,7 +929,7 @@ function stopLine(lane, laneGrid) {
   // Behind the zebra crossing, not on it.
   for (let i = lane.zebras.length - 1; i >= 0; i--) {
     const d = lane.length - lane.zebras[i];
-    if (at > d - 6 && at < d + ZEBRA_STOP && d + ZEBRA_STOP < lane.length - 3) at = d + ZEBRA_STOP;
+    if (at + 4.8 > d - ZEBRA_STOP && at < d + ZEBRA_STOP && d + ZEBRA_STOP < lane.length - 3) at = d + ZEBRA_STOP;
   }
   return at;
 }
