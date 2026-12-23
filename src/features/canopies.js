@@ -1,6 +1,7 @@
 // Open roofs: petrol stations, carports, platform roofs and shelters stand on posts, so the bike rides under them.
 // In the building data they are footprints like any other and would be extruded into closed boxes.
 import { flatToXZArray, pointInRing } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
 import { OPEN_CLASSES } from '../core/passage-search.js';
 import { ROAD_WIDTH } from './roads.js';
 
@@ -25,7 +26,8 @@ export default {
 
 function build(ctx, list) {
   const { THREE } = ctx;
-  const solid = new Tris(), glass = new Tris();
+  const solid = new Tris(), glass = new Tris(), roofsAt = new Grid(20);
+  ctx.addRoof((x, z) => roofsAt.at(x, z).find((q) => pointInRing(x, z, q.o)) ?? null); // the camera and landings keep out of them
   const c = (hex) => new THREE.Color(hex);
   const roofs = [c('#5d6469'), c('#6b7072'), c('#4f5a55'), c('#7a746a')], under = c('#c9c6bd'), steel = c('#4a4f53'), pane = c('#ffffff');
   const onStreet = (x, z) => {
@@ -44,6 +46,8 @@ function build(ctx, list) {
     // Guessed heights are for houses; people-sized roofs are lower.
     const tall = b.g && b.c !== 'roof' ? 2.7 : Math.max(2.6, Math.min(b.h / 10, 7));
     const y1 = Math.max(hi + 2.4, (lo + hi) / 2 + tall), y0 = y1 - THICK;
+    const [xs, zs] = [0, 1].map((k) => Array.from(o).filter((_, i) => i % 2 === k));
+    roofsAt.insert({ o, under: y0, top: y1 }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
 
     // Slab.
     const v2 = rings.map((r) => { const p = []; for (let i = 0; i < r.length; i += 2) p.push(new THREE.Vector2(r[i], r[i + 1])); return p; });
