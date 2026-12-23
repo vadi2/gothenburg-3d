@@ -207,8 +207,12 @@ export default {
       atlas = yield* buildAtlas(THREE, ctx.renderer, ctx.quality === 'cinematic');
       // Tables go between the lamps, benches and trees: see elbow-room.js. All three are there by now, as a rule.
       while (ctx.furniture && !ctx.furniture.done) yield true;
-      const patience = performance.now() + 20000; // in case the trees failed to load
-      while (!ctx.trees && 'feature:trees' in ctx.timings && performance.now() < patience) yield true;
+      // In case the trees failed to load: give up once their planting has stood still for so long. A slow machine may need longer in all.
+      const STILL = 20000;
+      for (let since = performance.now(), ms; !ctx.trees && 'feature:trees' in ctx.timings && performance.now() - since < STILL;) {
+        if (ms !== ctx.stats.treesMs) { ms = ctx.stats.treesMs; since = performance.now(); }
+        yield true;
+      }
       yield* publishTables(ctx, shops, atlas);
       furnishYards(ctx);
       return shops;
