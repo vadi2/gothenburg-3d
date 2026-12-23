@@ -4,7 +4,7 @@ export class Grid {
     this.cell = cell;
     this.map = new Map();
   }
-  key(ix, iz) { return ix * 73856093 ^ iz * 19349663; }
+  key(ix, iz) { return ix * 16384 + iz; } // every cell its own small integer, up to 8192 cells from the middle
   insert(item, minx, minz, maxx, maxz) {
     const c = this.cell;
     for (let ix = Math.floor(minx / c); ix <= Math.floor(maxx / c); ix++)
@@ -19,14 +19,19 @@ export class Grid {
   at(x, z) {
     return this.map.get(this.key(Math.floor(x / this.cell), Math.floor(z / this.cell))) || EMPTY;
   }
-  /** Items in all cells overlapping a square of radius r around (x, z). May contain duplicates. */
-  *near(x, z, r) {
-    const c = this.cell;
-    for (let ix = Math.floor((x - r) / c); ix <= Math.floor((x + r) / c); ix++)
-      for (let iz = Math.floor((z - r) / c); iz <= Math.floor((z + r) / c); iz++) {
+  /** Items in all cells overlapping a square of radius r around (x, z), to read only. May contain duplicates. */
+  near(x, z, r) {
+    const c = this.cell, x1 = Math.floor((x + r) / c), z1 = Math.floor((z + r) / c);
+    let out = EMPTY, own = false; // most squares touch one cell with something in it: hand out its list
+    for (let ix = Math.floor((x - r) / c); ix <= x1; ix++)
+      for (let iz = Math.floor((z - r) / c); iz <= z1; iz++) {
         const arr = this.map.get(this.key(ix, iz));
-        if (arr) yield* arr;
+        if (!arr) continue;
+        if (out === EMPTY) { out = arr; continue; }
+        if (!own) { out = out.slice(); own = true; }
+        for (let i = 0; i < arr.length; i++) out.push(arr[i]);
       }
+    return out;
   }
 }
 const EMPTY = [];
