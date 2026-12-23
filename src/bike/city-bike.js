@@ -26,7 +26,13 @@ export function wheel() {
     const s = i % 2 ? 1 : -1, a = (i / n) * TAU, h = a + ((i >> 1) % 2 ? 1 : -1) * 1.15;
     k.add('chrome', pipe([[s * 0.031, Math.sin(h) * 0.023, Math.cos(h) * 0.023], [0, Math.sin(a) * (R - 0.05), Math.cos(a) * (R - 0.05)]], 0.00125, 3, 1), STEEL);
   }
-  k.add('lens', pillow(0.004, 0.018, 0.036, [0, 0.17, 0], 5, 10), '#ff8a1c');
+  // Spoke reflector: amber prisms in a black frame.
+  k.add('black', pillow(0.0045, 0.019, 0.038, [0, 0.17, 0], 5, 12), BLACK).add('lens', pillow(0.0052, 0.0155, 0.0345, [0, 0.17, 0], 7, 10), '#b9560f');
+  for (const s of [1, -1]) for (let i = 0; i < 24; i++) {
+    const prism = new THREE.ConeGeometry(0.0052, 0.0022, 4, 1, true).toNonIndexed().rotateY(Math.PI / 4).rotateZ(-s * Math.PI / 2).translate(s * 0.0062, 0.17 + (((i % 3) - 1) * 0.0082), (Math.floor(i / 3) - 3.5) * 0.0082);
+    prism.computeVertexNormals();
+    k.add('lens', prism, i % 2 ? '#f08a24' : '#dc7418');
+  }
   return k;
 }
 
