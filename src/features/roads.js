@@ -10,6 +10,8 @@ export const ROAD_WIDTH = {
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
 // surfaces at the same height would flicker through each other.
 export const ROAD_Y = 0.14, CYCLE_Y = 0.08, PATH_Y = 0.1;
+// Driveways end in the middle of streets, so they lie a little lower: their worn edges must not show there.
+const DRIVE_Y = 0.13, DRIVEWAYS = new Set(['service', 'track', 'unknown']);
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 
 export default {
@@ -23,7 +25,7 @@ export default {
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
       cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), steel = new THREE.Color('#3a3530');
-    const bridges = [];
+    const bridges = [], later = []; // footpaths, once all streets are known
 
     for (const s of segments) {
       if (s.tu) continue; // tunnels are underground (Götatunneln etc.)
@@ -33,14 +35,18 @@ export default {
       if (s.t === 'road') {
         const w = ROAD_WIDTH[s.c] ?? 4;
         const isPath = PATHS.has(s.c);
-        const top = (isPath ? PATH_Y : s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y;
+        const top = isPath ? PATH_Y : (s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y; // a path on a deck must not cover the streets there
         const color = s.c === 'cycleway' ? cycle : s.c === 'pedestrian' ? plaza : asphalt;
         if (deck) { /* drawn by bridges.js */ }
-        else if (s.c === 'footway' && !s.br) {
+        else if ((s.c === 'footway' || s.c === 'path') && !s.br) {
           // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
-          for (const run of splitRuns(xz, (x, z) => squares(x, z))) paths.push(run.on ? { xz: run.xz, width: w, y: top, color: run.on } : footpath(ctx, run.xz, w, top));
+          for (const run of splitRuns(xz, squares)) {
+            if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
+            else later.push(() => paths.push(footpath(ctx, run.xz, w, top)));
+          }
         } else if (s.c === 'pedestrian') paths.push({ xz, width: w, y: top, colors: laid(xz, squares, plaza) });
-        else if (isPath) paths.push(footpath(ctx, xz, w, top, s.c === 'steps'));
+        else if (isPath) later.push(() => paths.push(footpath(ctx, xz, w, top, s.c === 'steps' ? 2 : null)));
+        else if (DRIVEWAYS.has(s.c) && !s.br) roads.push(footpath(ctx, xz, w, DRIVE_Y - 0.005 * (roads.length % 3)));
         else roads.push({ xz, width: w, y: top, color });
         const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0 };
         ctx.addRoad(seg);
@@ -51,6 +57,8 @@ export default {
         if (s.br) bridges.push({ xz, width: 4 });
       }
     }
+
+    for (const add of later) add();
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     for (const [name, items] of [['roads', roads], ['paths', paths], ['rails', rails]]) {
@@ -91,13 +99,26 @@ function laid(xz, squares, color) {
   });
 }
 
-/** Slabs between houses, gravel over grass, treads on steps. */
-function footpath(ctx, line, width, y, steps) {
-  const xz = steps ? line : rounded(line), n = xz.length / 2 - 1, m = 2 * (n >> 1), colors = [];
-  const kind = steps ? 2 : ctx.terrain?.pavedAt((xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 ? 1 : 0;
+/** A footpath: slabs between houses, gravel over grass, treads on steps. Or a driveway, over a yard or over grass. */
+function footpath(ctx, line, width, y, kind = null) {
+  const xz = kind === 2 ? line : rounded(line), n = xz.length / 2 - 1, m = 2 * (n >> 1), colors = [];
+  kind ??= ctx.terrain?.pavedAt((xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : 0;
   for (let i = 0; i < 2 * n; i += 2) colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, kind));
   return { xz, width, y, colors };
 }
+
+/** Does most of a line run within 4 m of a street, as a pavement does? Asked at a quarter, half and three quarters. */
+function besideStreet(ctx, p) {
+  const n = p.length / 2 - 1;
+  let near = 0;
+  for (const f of [0.25, 0.5, 0.75]) {
+    const i = Math.min(n - 1, Math.floor(f * n)), t = f * n - i, x = p[2 * i] * (1 - t) + p[2 * i + 2] * t, z = p[2 * i + 1] * (1 - t) + p[2 * i + 3] * t;
+    const q = ctx.nearestRoad(x, z, 11, isStreet);
+    if (q && q.dist < q.seg.width / 2 + 4) near++;
+  }
+  return near > 1;
+}
+const isStreet = (s) => ROAD_WIDTH[s.cls] >= 6;
 
 /** Rounds the sharp corners (more than 35 degrees) of a line. */
 function rounded(p) {
