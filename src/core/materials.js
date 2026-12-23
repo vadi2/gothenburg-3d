@@ -23,7 +23,7 @@
 //   1 on average: multiply your own colour by it), `tilt`, `occlusion` (also 1 on average), `roughness`.
 // * `brickRedLoose(...)`, the same with Loose behind it, hides the repeat on big surfaces. Up to twice the cost.
 // * `photoPick(i, ...)` is Loose for the i-th name you asked for. If the material differs from pixel to pixel, work out i
-//   and call this once: far cheaper than an `if` for each material.
+//   and call this once: far cheaper than an `if` for each material. `photoFixed(i, ...)` is the same without Loose.
 // * Ask for the derivatives (dFdx, dFdy) of your metres before any `if`, and pass them on: that keeps the edges clean where two materials meet.
 // * It works with vertex colours, merged and instanced geometry alike, as it needs nothing but metres.
 // * Far away the photo averages out to your own colour, so nothing changes in the distance.
@@ -44,7 +44,7 @@ const float = (v) => v.toFixed(5);
 const SHARP = { level: '', far: '', read: (map) => `textureGrad(${map}, vec3(at, layer), px, py)` };
 const CHEAP = (size) => ({
   level: `float a = log2(max(dot(px, px), 1e-12)), b = log2(max(dot(py, py), 1e-12)), lod = ${float(Math.log2(size))} + max(0.25 * (a + b), 0.5 * max(a, b) - 1.5);`,
-  far: `lod > 5.0 ? vec4(0.5, 0.5, ${float(OPEN)}, 0.85) : `, // nothing left of the relief there
+  far: `lod > 3.5 ? vec4(0.5, 0.5, ${float(OPEN)}, 0.85) : `, // nothing left of the relief there
   read: (map) => `textureLod(${map}, vec3(at, layer), lod)`,
 });
 
@@ -80,6 +80,12 @@ const common = ({ level, far, read }) => /* glsl */`
   }
   /** right, up: where the two metres of the photo point, in view space. */
   vec3 photoBend(vec3 normal, vec3 right, vec3 up, vec2 tilt) { return normalize(normal + right * tilt.x + up * tilt.y); }
+  /** The same when nobody knows those directions: seen = the point in view space (-vViewPosition), px and py as for the photo. */
+  vec3 photoBend(vec3 normal, vec3 seen, vec2 px, vec2 py, vec2 tilt) {
+    vec3 a = cross(dFdy(seen), normal), b = cross(normal, dFdx(seen)), right = a * px.x + b * py.x, up = a * px.y + b * py.y;
+    float most = max(dot(right, right), dot(up, up));
+    return most == 0.0 ? normal : normalize(normal + (right * tilt.x + up * tilt.y) * inversesqrt(most) * (gl_FrontFacing ? 1.0 : -1.0));
+  }
 `;
 
 export function createMaterials(ctx) {
@@ -162,7 +168,8 @@ export function createMaterials(ctx) {
     });
     const table = names.map((name) => { const { size: [w, h], break: how, shift = 0.43 } = MATERIALS[name]; return `vec4(${float(1 / w)}, ${float(1 / h)}, ${float(layerOf(name))}, ${float(how === 'turn' ? 0 : shift)})`; });
     const pick = `const vec4 PHOTOS[${names.length}] = vec4[](${table.join(', ')});
-  Photo photoPick(int i, vec2 p, vec2 px, vec2 py) { vec4 m = PHOTOS[i]; return photoLoose(m.z, p * m.xy, px * m.xy, py * m.xy, m.w); }`;
+  Photo photoPick(int i, vec2 p, vec2 px, vec2 py) { vec4 m = PHOTOS[i]; return photoLoose(m.z, p * m.xy, px * m.xy, py * m.xy, m.w); }
+  Photo photoFixed(int i, vec2 p, vec2 px, vec2 py) { vec4 m = PHOTOS[i]; return photoRead(m.z, p * m.xy, px * m.xy, py * m.xy); }`;
     return { uniforms, glsl: `${common(cinematic ? SHARP : CHEAP(level.px))}  ${functions.join('\n  ')}\n  ${pick}\n` };
   }
 
