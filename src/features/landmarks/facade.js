@@ -180,8 +180,8 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       }
       const bar = (u0, u1, v0, v1) => f.quad(o.bar ?? frame, at(u0, v0, g + 0.03), at(u1, v0, g + 0.03), at(u1, v1, g + 0.03), at(u0, v1, g + 0.03), N);
       if (door) { leaves({ w, h, rise, g, at, N, wood: o.glass, bar: o.bar ?? o.glass, line: line(0), arch, point: o.point, panes: o.panes, fan: o.fan, planks: o.planks, many: bars[0] > 2 }); return; }
-      for (let i = 1; i <= bars[0]; i++) { const u = -hw + (w * i) / (bars[0] + 1); bar(u - 0.035, u + 0.035, 0, o.point ? spring + Math.sqrt(w * w - (Math.abs(u) + hw) ** 2) : arch ? rise + (h - rise) * Math.sqrt(1 - (u / hw) ** 2) : h); }
-      for (let i = 1; i <= bars[1]; i++) { const v = (rise * i) / (bars[1] + (arch || o.point ? 0 : 1)); bar(-hw, hw, v - 0.03, v + 0.03); }
+      for (let i = 1; i <= bars[0]; i++) { const u = -hw + (w * i) / (bars[0] + 1); bar(u - (o.thick ?? 0.035), u + (o.thick ?? 0.035), 0, o.point ? spring + Math.sqrt(w * w - (Math.abs(u) + hw) ** 2) : arch ? rise + (h - rise) * Math.sqrt(1 - (u / hw) ** 2) : h); }
+      for (let i = 1; i <= bars[1]; i++) { const v = (rise * i) / (bars[1] + (arch || o.point ? 0 : 1)); bar(-hw, hw, v - (o.thick ?? 0.03), v + (o.thick ?? 0.03)); }
       } });
       if (sill) f.block(x, z, nx, nz, w + 2 * fw + 0.2, y - fw - 0.12, y - fw, sill, frame);
       if (hood) f.block(x, z, nx, nz, w + 2 * fw + 0.3, y + h + fw + 0.1, y + h + fw + 0.28, hood, frame);
