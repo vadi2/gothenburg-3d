@@ -45,7 +45,7 @@ export function suspension(g, structure) {
     // The beam at the top, whose underside runs into the legs in a curve; and one that carries the deck.
     for (const [top, deep, curve] of [[TOWER - 1.2, 4.4, 5], [y - TRUSS - 0.4, 3, 2]]) {
       const from = va + inner, to = vb - inner, N = 14, under = (v) => {
-        const t = Math.max(0, 1 - Math.min(v - from, to - v) / 7);
+        const t = Math.min(1, Math.max(0, 1 - Math.min(v - from, to - v) / 7)); // rounding must not take it past 1
         return top - deep - curve * (1 - Math.sqrt(1 - t * t));
       };
       for (let i = 0; i < N; i++) {
