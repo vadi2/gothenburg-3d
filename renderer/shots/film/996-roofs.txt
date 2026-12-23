@@ -1,0 +1,4 @@
+# The end: up over the snowy roofs of Haga, towards Skansen Kronan. Scene: roofs-film
+all env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .6 night 1 fog 0.0014 fogheight .012 envscale .16 lights 3 ev -.4 contrast 1.5 snow 1 flakes 8 stop 5.6
+t 0 eye -508,33,852 at -683,30,1130 focal 75 focus 260
+t 11 eye -519,40,867 at -694,31,1146 focal 72 focus 250
