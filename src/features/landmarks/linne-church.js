@@ -1,6 +1,7 @@
 // Linnéakyrkan on the corner of Linnégatan and Övre Djupedalsgatan, and the house next to it, no. 37, built together in 1902.
 // Heights and windows are scaled from the elevation printed in Göteborgs-Posten on 29 August 1902, plans are the map's, and an old photograph
-// confirms the tower, lantern, spire, gable and the row of tall windows in the side street. The brick is read off a photograph of the entrance.
+// confirms the tower, lantern, spire, gable and the row of tall windows in the side street. The brick is read off a photograph of the entrance, the
+// red tiles and the dark spire with green at its foot are noted in docs/reference/linnegatan.md.
 // Guesses: the colours of no. 37, the yard sides, how far the rounded tower stands out above the ground floor. The inscriptions are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { around, onto } from './corner-turrets.js';
@@ -10,7 +11,7 @@ import { corbels } from './masonry.js';
 import { at } from './school-jarntorget.js';
 
 const brick = (h) => paint(h, 'brick'), stone = (h) => paint(h, 'step'), granite = (h) => paint(h, 'granite'), flat = (h) => paint(h, 0), slate = (h) => paint(h, 'slate');
-const BRICK = brick('#ab9683'), STONE = granite('#8f897f'), TRIM = stone('#a39d91'), SLATE = slate('#5b5c5e'), LEAD = paint('#6d7471', 'copper'), SASH = flat('#4a3830'), OAK = paint('#5a3a2a', 'wood'), IRON = flat('#26282a'), DARK = flat('#1b1c1f'), CHIMNEY = brick('#8d6a5e'), TIMBER = paint('#4d3a2f', 'wood'), PLASTER = paint('#cdbfa2', 'ochre');
+const BRICK = brick('#ab9683'), STONE = granite('#8f897f'), TRIM = stone('#a39d91'), SLATE = slate('#5b5c5e'), SPIRE = slate('#3c3d40'), TILE = paint('#8f5646', 'tile'), GREEN = paint('#7f9a8c', 'copper'), LEAD = paint('#6d7471', 'copper'), SASH = flat('#4a3830'), OAK = paint('#5a3a2a', 'wood'), IRON = flat('#26282a'), DARK = flat('#1b1c1f'), CHIMNEY = brick('#8d6a5e'), TIMBER = paint('#4d3a2f', 'wood'), PLASTER = paint('#cdbfa2', 'ochre');
 const O = [-910, 1385], L = (x, z) => [x - O[0], z - O[1]];
 
 export default [
@@ -36,7 +37,7 @@ function church(p, f, drop) {
   for (const e of [E, N]) { corbels(f, e, Y + 21.3, TRIM, { pitch: 0.62, w: 0.24, h: 1.3, d: 0.2 }); ledge(f, e, Y + 19.75, Y + 19.95, 0.1, TRIM); }
   // Hipped towards both streets' corner, a ridge along the nave.
   const o = 0.45, a = V(off(off(s, E.n, o), N.n, -0.02), EAVE), b = V(off(off(n, E.n, o), N.n, o), EAVE), c = V(off(nb, N.n, o), EAVE), d = V(sb, EAVE), r0 = V(off(at(E, E.len / 2), E.n, -6), RIDGE), r1 = V(at(W, W.len / 2), RIDGE);
-  f.tri(SLATE, a, b, r0, [E.n[0], 0.7, E.n[1]]); f.quad(SLATE, b, c, r1, r0, [N.n[0], 0.7, N.n[1]]); f.quad(SLATE, d, a, r0, r1, [-N.n[0], 0.7, -N.n[1]]); f.tri(BRICK, c, d, r1, [W.n[0], 0, W.n[1]]);
+  f.tri(TILE, a, b, r0, [E.n[0], 0.7, E.n[1]]); f.quad(TILE, b, c, r1, r0, [N.n[0], 0.7, N.n[1]]); f.quad(TILE, d, a, r0, r1, [-N.n[0], 0.7, -N.n[1]]); f.tri(BRICK, c, d, r1, [W.n[0], 0, W.n[1]]);
   // Front: the gate on the left, a pointed window on the right, tall windows over both.
   { const g = p.ground(...at(E, 2.05)) + 0.12; F.window(2.05, g, 2.3, Y + 4.2 - g, { ...pointed, glass: OAK, bar: OAK, door: true, panels: 0, bars: [1, 2], fw: 0.5, out: 0.2 }); if (Y - 0.1 > g) p.steps(...at(E, 2.05), ...E.n, 3, g, 0.8); }
   F.window(11.2, Y + 1.4, 2, 2.75, { ...pointed, bars: [1, 1], fw: 0.42, out: 0.16 });
@@ -53,10 +54,10 @@ function church(p, f, drop) {
   f.walls(B.ring(l), h, Y + 23.3, TRIM);
   B.faces(l, -2, (e) => { const T = front(f, e), t = e.len / 2; T.window(t, h + 0.75, 1.1, 2.55, { ...pointed, glass: DARK, lit: false, bars: [0, 0], fw: 0.14, out: 0.1 }); for (const q of [0.12, e.len - 0.12]) T.block(q, 0.24, h, Y + 23.1, 0.12, TRIM); });
   f.band(B.ring(l), h, h + 0.3, 0.12, TRIM); f.band(B.ring(l), Y + 23, Y + 23.3, 0.3, TRIM);
-  B.stack([[l + 0.5, Y + 23.3], [l, Y + 23.75], [1.75, Y + 26], [0.95, Y + 28.1]], SLATE);
-  B.faces(1.9, -2, (e, k, m) => { if (Math.abs(k) > 0.9 || Math.abs(k) < 0.1) f.dormer(...off(m, e.n, 0.55), ...e.n, Y + 24.3, 0.75, 1.1, 1.2, SLATE, SLATE, { frame: LEAD, bar: DARK, rise: 1.1, bars: [0, 0], lit: false }); });
+  B.stack([[l + 0.5, Y + 23.3], [l, Y + 23.75]], GREEN); B.stack([[l, Y + 23.75], [1.75, Y + 26], [0.95, Y + 28.1]], SPIRE);
+  B.faces(1.9, -2, (e, k, m) => { if (Math.abs(k) > 0.9 || Math.abs(k) < 0.1) f.dormer(...off(m, e.n, 0.55), ...e.n, Y + 24.3, 0.75, 1.1, 1.2, SPIRE, SPIRE, { frame: GREEN, bar: DARK, rise: 1.1, bars: [0, 0], lit: false }); });
   f.walls(B.ring(0.78), Y + 28, Y + 29.9, LEAD); B.faces(0.78, -2, (e, k, m) => { const P = onto(...m, e.n), q = [e.n[0], 0, e.n[1]]; f.quad(DARK, P(-0.17, Y + 28.35, 0.015), P(0.17, Y + 28.35, 0.015), P(0.17, Y + 29.4, 0.015), P(-0.17, Y + 29.4, 0.015), q); f.tri(DARK, P(-0.17, Y + 29.4, 0.015), P(0.17, Y + 29.4, 0.015), P(0, Y + 29.7, 0.015), q); });
-  B.stack([[1.12, Y + 29.8], [0.85, Y + 30.15], [0.42, Y + 32.2], [0.06, Y + 35]], SLATE); p.limb([x, Y + 34.6, z], [x, Y + 36.2, z], 0.06, 0.03, IRON, 5); p.ball(0.17, IRON, x, Y + 35.2, z);
+  B.stack([[1.12, Y + 29.8], [0.85, Y + 30.15], [0.42, Y + 32.2], [0.06, Y + 35]], SPIRE); p.limb([x, Y + 34.6, z], [x, Y + 36.2, z], 0.06, 0.03, IRON, 5); p.ball(0.17, IRON, x, Y + 35.2, z);
   F.drain(0.25, p.ground(...at(E, 0.2)), EAVE - 1, IRON, 0.12); f.chimney(...off(at(N, 5), N.n, -1.2), EAVE - 0.5, EAVE + 3.4, 0.9, 0.9, CHIMNEY);
 }
 
