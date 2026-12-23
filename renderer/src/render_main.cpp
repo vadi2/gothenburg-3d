@@ -67,7 +67,7 @@ static bool shoot(Gpu& g, Renderer& r, Scene& s, Options& o, int cores) {
   // The picture before `from` is made as well, so that films made in pieces join without a jump.
   for (int f = std::max(0, from - 2); f <= to; f++) {
     const float t = float(f) / fps; double t0 = now(); Options q = at(t); const bool warm = f < from;
-    if (sky != q.str("env")) { sky = q.str("env"); e = Env{}; if (!loadEnv(sky, e)) return false; e.takeSun(r.look.sunCos); r.setEnv(e); }
+    if (sky != q.str("env")) { sky = q.str("env"); e = Env{}; if (!loadEnv(sky, e, q.str("tint"))) return false; e.takeSun(r.look.sunCos); r.setEnv(e); }
     r.salt = uint32_t(f) * spp; r.bounces = uint32_t(q.num("bounces", 4)); r.clampAt = q.num("clamp", 20); Globals mid{};
     for (uint32_t i = 0; i < spp; i++) { const float ti = t + (float(i) + .5f) / float(spp) * shutter / fps; Options qi = at(ti); applyCamera(qi, r.cam); applyLook(qi, e, r.look); r.time = 3 + ti; r.frame = i;
       if (!s.actors.empty()) { s.move(ti, was); r.refresh(s, cores); if (i == 0) r.relight(s); }
@@ -96,7 +96,7 @@ static bool shoot(Gpu& g, Renderer& r, Scene& s, Options& o, int cores) {
 
 /// One still: light, denoiser, lens and film.
 static bool still(Gpu& g, Renderer& r, const Scene& s, Options& o, std::string& sky, Env& e) {
-  if (sky != o.str("env") || sky.empty()) { sky = o.str("env"); e = Env{}; if (!sky.empty()) { if (!loadEnv(sky, e)) return false; e.takeSun(r.look.sunCos); } else { e.w = 1024; e.h = 512; e.rgb.assign(size_t(e.w) * e.h * 3, 1); e.sunRad[0] = 60000; e.sunRad[1] = 45000; e.sunRad[2] = 30000; e.sunDir[0] = .8f; e.sunDir[1] = .36f; e.sunDir[2] = -.48f; } r.setEnv(e); }
+  if (sky != o.str("env") || sky.empty()) { sky = o.str("env"); e = Env{}; if (!sky.empty()) { if (!loadEnv(sky, e, o.str("tint"))) return false; e.takeSun(r.look.sunCos); } else { e.w = 1024; e.h = 512; e.rgb.assign(size_t(e.w) * e.h * 3, 1); e.sunRad[0] = 60000; e.sunRad[1] = 45000; e.sunRad[2] = 30000; e.sunDir[0] = .8f; e.sunDir[1] = .36f; e.sunDir[2] = -.48f; } r.setEnv(e); }
   applyCamera(o, r.cam); applyLook(o, e, r.look); r.time = o.num("time", 3); r.bounces = uint32_t(o.num("bounces", 5)); r.clampAt = o.num("clamp", 40);
   { const Look& k = r.look; printf("%s: sun %.1f deg high, bearing %.0f, irradiance %.2f\n", o.str("name", "still").c_str(), asinf(k.sunDir[1]) * 180 / M_PI, atan2f(k.sunDir[0], -k.sunDir[2]) * 180 / M_PI, k.sunRad[1] * 2 * M_PI * (1 - k.sunCos)); }
   uint32_t w = 640, h = 268; if (o.count("size")) sscanf(o["size"].c_str(), "%ux%u", &w, &h);
