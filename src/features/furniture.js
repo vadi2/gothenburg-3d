@@ -331,7 +331,7 @@ function* createNear(ctx, group, items) {
   const { THREE } = ctx, cells = new Map(), key = (x, z) => `${Math.floor(x / FINE)},${Math.floor(z / FINE)}`;
   // In Cinematic the paint shines and shows the sky.
   const cinematic = ctx.quality === 'cinematic';
-  const mat = shining(clearLens(cinematic ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2 }) : new THREE.MeshLambertMaterial({ vertexColors: true })), ctx.sky?.uniforms?.night ?? { value: 0 });
+  const mat = shining(clearLens(cinematic ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2 }) : new THREE.MeshLambertMaterial({ vertexColors: true })), ctx.sky?.uniforms?.lamps ?? { value: 0 });
   if (cinematic) ctx.sky?.reflect?.(mat);
   for (const it of items) { const k = key(it.x, it.z); if (cells.has(k)) cells.get(k).push(it); else cells.set(k, [it]); }
   yield;

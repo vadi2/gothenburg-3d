@@ -29,14 +29,17 @@ export default {
       { ready: () => ctx.posts.some((p) => p.kind === 'mast'), run: () => onPoles(ctx, taken) }, // never, if the wires are switched off
       { ready: () => ctx.trees, run: () => atKerbs(ctx, segments, taken) },
     ];
+    // Bike racks wait for the lamps at the kerb, to keep clear of them: street-details.js. Without wires these never come.
+    const only = new URLSearchParams(location.search).get('only')?.split(',');
+    const kerb = (ctx.kerbLamps = { done: !!only && !(only.includes('catenary') && only.includes('trees')) });
     let work = null;
     ctx.onUpdate(() => {
       if (!queue.length || !(work ||= queue[0].ready() && queue[0].run())) return;
       try {
-        if (ctx.spare(() => work.next().done)) { work = null; queue.shift(); }
+        if (ctx.spare(() => work.next().done)) { work = null; queue.shift(); if (!queue.length) kerb.done = true; }
       } catch (err) {
         console.error('[feature hung-lamps]', err);
-        queue.length = 0;
+        queue.length = 0; kerb.done = true;
       }
     });
   },

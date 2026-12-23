@@ -13,7 +13,7 @@ export function facadeMaterial(THREE, night, sky, cinematic, photo) {
   mat.onBeforeCompile = (s) => {
     if (sky) s.uniforms.uSky = { value: sky };
     Object.assign(s.uniforms, photo.uniforms);
-    s.uniforms.uNight = night; // 0 by day, 1 when dark: windows light up one by one in between
+    s.uniforms.uNight = night; // 0 by day, 1 when the lamps are on: windows light up one by one in between
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec4 aWall; attribute vec4 aFac;
