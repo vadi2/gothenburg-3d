@@ -160,14 +160,21 @@ def span(rule):
 
 
 def stretches(r, g0, houses):
-    """Cuts a road or railway where its tunnels begin and end, and where cars may no longer drive:
+    """Cuts a road or railway where its tunnels begin and end, a road also where its bridges do and where cars may no longer drive:
     (geometry, in a tunnel?, flags, level, "no" of street_access.py) of each stretch."""
     under = tunnels(r, g0, houses)
     access = street_access.spans(r, g0.length) if r["subtype"] == "road" else [[0, 1, None]]
-    cuts = sorted({0, 1, *(v for t in under for v in t), *(a[0] for a in access)})
-    cut = under or len(access) > 1
+    bridges = [span(f) for f in r.get("road_flags") or [] if "is_bridge" in (f.get("values") or [])]
+    # A millimetre of road between two cuts would only be a gap: those are left out.
+    cuts, near = [0], 0.5 / g0.length
+    for v in sorted(v for v in (*(v for t in under for v in t), *(a[0] for a in access), *(v for b in bridges for v in b))):
+        if cuts[-1] + near < v < 1 - near:
+            cuts.append(v)
+    cuts.append(1)
+    cut = len(cuts) > 2 or under
     for a, b in zip(cuts, cuts[1:]):
-        tunnel = any(t[0] <= a and b <= t[1] for t in under)
+        mid = (a + b) / 2
+        tunnel = any(t[0] <= mid <= t[1] for t in under)
         here = lambda rule: min(b, span(rule)[1]) - max(a, span(rule)[0]) > 0.5 / g0.length
         flags, level = set(), 0
         for f in filter(here, r.get("road_flags") or []) if cut else r.get("road_flags") or []:
@@ -176,7 +183,7 @@ def stretches(r, g0, houses):
             level = lr.get("value") or level
         if under and r["subtype"] == "rail":
             level = min(level, -1) if tunnel else max(level, 0)
-        yield substring(g0, a, b, normalized=True) if cut else g0, tunnel, flags, level, next(n for _, end, n in access if b <= end)
+        yield substring(g0, a, b, normalized=True) if cut else g0, tunnel, flags, level, next(n for _, end, n in access if mid <= end)
 
 
 def roads(raw, blds):
