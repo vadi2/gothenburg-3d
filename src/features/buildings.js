@@ -2097,7 +2097,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float body = fCov(abs(u - 0.24) - r0, px.x) * near;
     // Leaking joints and splashes at the foot have left the wall beside it dark.
     float leak = fNoise(vec2(u * 9.0, v * 0.35 + seed * 30.0)) * (1.0 - fract(v / 2.0) * 0.6);
-    c *= 1.0 - near * (0.5 * leak * (1.0 - smoothstep(0.08, 0.42, abs(u - 0.27))) + 0.2 * (1.0 - smoothstep(0.2, 1.1, length(vec2(u - 0.3, v + below)))));
+    c *= 1.0 - near * (0.85 * leak * (1.0 - smoothstep(0.08, 0.42, abs(u - 0.27))) + 0.2 * (1.0 - smoothstep(0.2, 1.1, length(vec2(u - 0.3, v + below)))));
     float shade = fCov(abs(u + toSun.x * 0.1 - 0.24) - r0, px.x + 0.01) * near * (1.0 - body);
     if (sunny) fSun *= 1.0 - 0.85 * shade; else c *= 1.0 - 0.2 * shade;
     vec3 tin = mix(vec3(0.3, 0.31, 0.31), base * 0.85, step(0.5, fract(seed * 17.0))) * (1.0 - 0.35 * fLine(v, 2.0, 0.05, px.y));
