@@ -6,6 +6,8 @@ import { createLights } from './lights.js';
 import { ARM, CRANK, FRONT, GRIP, HEADLAMP, REAR, TAILLAMP, crankset, frame, pedal, steering, wheel } from './city-bike.js';
 import { BONES, CHEST, FORE, HIP, NECK, PELVIS, SHIN, SHOULDER, THIGH, UPPER, WAIST, WRIST, body, hand, head, lids, limbBone, tail } from './rider-body.js';
 import { bikeMaterials, weather } from './materials.js';
+import { photoRider } from './photo-rider.js';
+import { Kit } from './shapes.js';
 import { WEAR, wear } from './wear.js';
 import { simplifyShadows } from '../core/shadow-shape.js';
 
@@ -18,6 +20,8 @@ const LAND_BRIDGE = 0.25;                             // extra for bridges over 
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
 
+/** Measures of the built rider, metres: the shoulder and the base of the head as seen from the waist, the hip from the pelvis. */
+const BUILT = { upper: UPPER, fore: FORE, thigh: THIGH, shin: SHIN, hip: [HIP, 0, 0], shoulder: [SHOULDER[0], SHOULDER[1] - WAIST, SHOULDER[2]], head: [0, NECK - WAIST, 0], ankle: 0.101 };
 const RIM = [[0, 0], [0.2, -0.065], [0.3, -0.18]];    // m ahead of the hub, and how much higher the wheel's rim is there
 
 function surface(ctx, x, y, z) {
@@ -57,9 +61,12 @@ export function buildRider(ctx) {
   lean.add(tilt); tilt.add(fork);
   // Modelled in the bike's upright space; in the fork's own space the steering axis is vertical.
   const toFork = (p) => new THREE.Vector3(...p).sub(new THREE.Vector3(...FRONT)).applyAxisAngle(new THREE.Vector3(1, 0, 0), RAKE);
-  const bars = steering();
-  hand(bars, 1, GRIP); hand(bars, -1, GRIP);
-  add(bars, fork, WEAR.bike).geometry.translate(0, -FRONT[1], -FRONT[2]).rotateX(RAKE);
+  // The hands are part of the bars, which saves a draw call. In Cinematic a photographed rider takes over: apart there.
+  const cinematic = ctx.quality === 'cinematic', bars = steering(), fists = cinematic ? new Kit() : bars;
+  hand(fists, 1, GRIP); hand(fists, -1, GRIP);
+  const onFork = (kit) => { const mesh = add(kit, fork, WEAR.bike); mesh.geometry.translate(0, -FRONT[1], -FRONT[2]).rotateX(RAKE); return mesh; };
+  onFork(bars);
+  const hands = cinematic && onFork(fists);
   const front = place(new THREE.Mesh(rear.geometry, rear.material), fork);
   const cranks = add(crankset(), lean, WEAR.crank);
   cranks.position.set(...CRANK);
@@ -71,9 +78,10 @@ export function buildRider(ctx) {
   const bones = BONES.map(() => { const b = new THREE.Bone(); lean.add(b); return b; });
   skin.bind(new THREE.Skeleton(bones, BONES.map((p) => new THREE.Matrix4().makeTranslation(-p[0], -p[1], -p[2]))), new THREE.Matrix4());
   skin.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1.6); // room for every pose; computed bounds would be those of the rest pose
-  const pelvis = bones[PELVIS], chest = bones[CHEST], skull = add(head()), hair = add(tail(), skull);
+  const pelvis = bones[PELVIS], chest = bones[CHEST], skull = new THREE.Group(), face = add(head(), skull), hair = add(tail(), face);
+  lean.add(skull);
   hair.position.set(0, 0.098, -0.099);
-  const blink = add(lids(), skull);
+  const blink = add(lids(), face);
   blink.castShadow = false;
   const sides = [1, -1].map((s) => {
     const [upper, fore, thigh, shin, shoe] = [0, 1, 2, 3, 4].map((k) => bones[limbBone(s, k)]);
@@ -124,11 +132,23 @@ export function buildRider(ctx) {
     nod += (nodTo - nod) * ease(6);
     if ((blinkIn -= dt) < -0.13) blinkIn = 1.8 + chance() * 4;
     blink.visible = blinkIn < 0;
+    photo?.blink(blinkIn < 0 ? 1 : 0);
     effort += (sprint - effort) * ease(sprint > effort ? 0.4 : 0.12); // out of breath for a while after a sprint
     breath += dt * (1.6 + 2.6 * effort);
     const full = Math.sin(breath) * (0.006 + 0.008 * effort);
     chest.scale.set(1 + full * 0.5, 1 + full * 0.35, 1 + full);
   }
+
+  // How the body is built. The photographed rider has other measures than the built one.
+  let photo = null, size = BUILT;
+  if (cinematic) ctx.later('rider', async (tools) => {
+    const named = { pelvis, chest, head: skull };
+    for (const { s, ...m } of sides) for (const k of ['upper', 'fore', 'thigh', 'shin', 'foot']) named[k + (s > 0 ? 'L' : 'R')] = k === 'foot' ? m.shoe : m[k];
+    const made = await photoRider(tools, { lean, fork, rake: RAKE, bones: named, materials });
+    for (const side of sides) side.wrist = made.size.wrists[side.s];
+    size = made.size; photo = made;
+    skin.visible = face.visible = hands.visible = false;
+  });
 
   let lights = null;
   const headlamp = toFork(HEADLAMP).toArray();
@@ -187,33 +207,33 @@ export function buildRider(ctx) {
     chest.position.set(0, WAIST, 0).applyMatrix4(pelvis.matrix);
     chest.rotation.set(bend * 1.25, steer * 0.3, -Math.sin(turn) * 0.015 * (1 - stand));
     chest.updateMatrix();
-    skull.position.set(0, NECK - WAIST, 0).applyMatrix4(chest.matrix);
+    skull.position.set(...size.head).applyMatrix4(chest.matrix);
     skull.rotation.set(0.05 + sprint * 0.08 + nod, steer * 0.9 + player.steer * 0.25 + yaw, 0);
     // The tail of hair streams back with speed and swings with the pedalling.
     flow += (THREE.MathUtils.clamp(speed / 14, 0, 1) - flow) * ease(3);
     hair.rotation.set(flow * 0.75 + bend * 0.3 + Math.sin(turn * 2 + 1) * 0.05 * flow, 0, Math.sin(turn) * 0.1 * (1 - stand) + player.steer * 0.12);
 
     for (const { s, pedal: tread, wrist: grip, ...m } of sides) {
-      shoulder.set(s * SHOULDER[0], SHOULDER[1] - WAIST, SHOULDER[2]).applyMatrix4(chest.matrix);
+      shoulder.set(s * size.shoulder[0], size.shoulder[1], size.shoulder[2]).applyMatrix4(chest.matrix);
       wrist.copy(grip).applyMatrix4(fork.matrix).applyMatrix4(tilt.matrix);
       pole.set(s * 0.7, -1, -0.3);
-      reach(m.upper, m.fore, shoulder, wrist, UPPER, FORE);
+      reach(m.upper, m.fore, shoulder, wrist, size.upper, size.fore);
 
       // Pedal under the ball of the foot; the heel lifts on the way up.
       const a = turn + (s > 0 ? 0 : Math.PI);
       let pitch = 0.12 - 0.22 * Math.sin(a);
       tread.position.set(s * 0.071, CRANK[1] - Math.sin(a) * ARM, CRANK[2] + Math.cos(a) * ARM);
       tread.rotation.x = s > 0 ? pitch * (1 - stand) : pitch;
-      ankle.set(s * 0.132, CRANK[1] - Math.sin(a) * ARM + 0.101 + pitch * 0.1, CRANK[2] + Math.cos(a) * ARM - 0.1);
+      ankle.set(s * 0.132, CRANK[1] - Math.sin(a) * ARM + size.ankle + pitch * 0.1, CRANK[2] + Math.cos(a) * ARM - 0.1);
       if (s > 0) { // stopped or pushing backwards: left foot on the ground
         const step = speed < -0.05 ? stride * 5 : 0;
         ground.set(0.27, 0.085 + Math.max(0, Math.cos(step)) * (step ? 0.05 : 0), -0.05 + Math.sin(step) * 0.12);
         ankle.lerp(ground, stand);
         pitch *= 1 - stand;
       }
-      hipAt.set(s * HIP, 0, 0).applyMatrix4(pelvis.matrix);
+      hipAt.set(s * size.hip[0], size.hip[1], size.hip[2]).applyMatrix4(pelvis.matrix);
       pole.set(s * 0.12, 0.2, 1);
-      reach(m.thigh, m.shin, hipAt, ankle, THIGH, SHIN);
+      reach(m.thigh, m.shin, hipAt, ankle, size.thigh, size.shin);
       m.shoe.position.copy(ankle);
       m.shoe.rotation.set(pitch, s * 0.08, 0);
     }
