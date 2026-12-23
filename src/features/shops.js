@@ -2,6 +2,8 @@
 // Overture `places` say what kind of business sits where; names are invented (see shops/catalog.js).
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { classify } from '../buildings/classify.js';
+import { LAMELLA } from '../buildings/styles.js';
 import { TYPES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
@@ -30,7 +32,6 @@ const shutAt = ([closes, opens], hour) => {
   return Math.max(0, Math.min(1, h - open, 24 - h));
 };
 // Same lists as in buildings.js, for balconiesOf (kinds that never get shops are left out).
-const FLATS = new Set(['apartments', 'residential', 'dormitory']), OFFICES = new Set(['office', 'commercial', 'hotel', 'retail', 'supermarket']);
 const WITHOUT_BALCONIES = new Set(['cabin', 'bungalow', 'farm', 'shelter', 'kiosk', 'service', 'toilets', 'boathouse',
   'industrial', 'warehouse', 'transportation', 'hangar', 'manufacture', 'sports_centre']);
 const BACK_STREETS = new Set(['service', 'footway', 'path', 'cycleway', 'track']);
@@ -543,7 +544,7 @@ function facadeSlots(ctx, { b }, runs) {
 
 /**
  * Where a post-war block has its balconies: null, or a function giving the [from, to] metres they cover along a wall.
- * Mirrors `classify` and the balcony part of buildings.js, which draws them only near the camera and does not list them.
+ * Mirrors the balcony part of buildings.js, which draws them only near the camera and does not list them.
  */
 function balconiesOf(b) {
   const h = b.h / 10, f = b.r[0], j = hash01(Math.abs(f[0] * 31 + f[1] * 17 + f.length) % 1000003);
@@ -559,9 +560,8 @@ function balconiesOf(b) {
     if (r === f) ccw = a > 0;
     area += r === f ? Math.abs(a) : -Math.abs(a);
   }
-  const dist = Math.hypot(f[0], f[1]) / 10, flats = !b.c || FLATS.has(b.c);
-  if (best <= 14 || h > 27 || (OFFICES.has(b.c) && (area > 4000 || dist > 1500))) return null;
-  if (flats && h < 8.5 ? area < 260 : (flats && h < 12.6 && area < 2500) || dist < 1700) return null;
+  const dist = Math.hypot(f[0], f[1]) / 10;
+  if (best <= 14 || classify(b, h, area, dist) !== LAMELLA) return null;
   return (ax, az, tx, tz, len) => {
     const side = ccw ? 1 : -1; // buildings.js walks every wall counter-clockwise
     if (len < best * 0.8 || (-tz * 0.6 - tx * 0.8) * side > 0) return [];

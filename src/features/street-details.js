@@ -207,6 +207,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
       }
       // Fallen leaves need to know the trees, which are planted during the first seconds.
       if (!missing.length && !job && ctx.trees) for (const [k, made] of built) if (made?.userData.beforeTrees) { missing.push({ k, d: 0 }); break; }
+      group.userData.laid = missing.length || job ? null : { x, z }; // every tile around here is there, for people-floor.js
       if (missing.length || job) {
         missing.sort((a, b) => a.d - b.d);
         let next = 0;
