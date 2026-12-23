@@ -5,7 +5,7 @@ import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 
 // Same glass by day; at night one is lit and the other dark.
-const LIT = paint('#36454f', 'paneLit'), UNLIT = paint('#35444e', 'pane');
+export const LIT = paint('#36454f', 'paneLit'), UNLIT = paint('#35444e', 'pane');
 
 export const rect = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
@@ -54,10 +54,14 @@ export function facade(p, seed = 1) {
       const glass = o.glass ?? (hash01(seed * 7919 + count) < lit ? LIT : UNLIT);
       count++;
       x += nx * proud; z += nz * proud;
-      const N = [nx, 0, nz], hw = w / 2, at = (u, v, d) => [x + nz * u + nx * d, y + v, z - nx * u + nz * d];
+      const N = [nx, 0, nz], hw = w / 2, spring = h - w * 0.866, at = (u, v, d) => [x + nz * u + nx * d, y + v, z - nx * u + nz * d];
       const line = (e) => { // outline from the bottom right corner, counter-clockwise
         const l = [[hw + e, -e]];
-        if (!arch) l.push([hw + e, h + e], [-hw - e, h + e]);
+        if (o.point) { // Gothic: two arcs struck from the opposite springing points
+          const r = w + e, q = Math.acos(hw / r), n = 4;
+          for (let i = 0; i <= n; i++) l.push([-hw + r * Math.cos((q * i) / n), spring + r * Math.sin((q * i) / n)]);
+          for (let i = n - 1; i >= 0; i--) l.push([hw - r * Math.cos((q * i) / n), spring + r * Math.sin((q * i) / n)]);
+        } else if (!arch) l.push([hw + e, h + e], [-hw - e, h + e]);
         else { const r = arch === true ? hw : arch, top = h - r, n = 6; for (let i = 0; i <= n; i++) { const q = (i / n) * Math.PI; l.push([Math.cos(q) * (hw + e), top + Math.sin(q) * (r + e)]); } }
         l.push([-hw - e, -e]);
         return l;
@@ -75,9 +79,9 @@ export function facade(p, seed = 1) {
         }
       }
       const bar = (u0, u1, v0, v1) => f.quad(o.bar ?? frame, at(u0, v0, 0.05), at(u1, v0, 0.05), at(u1, v1, 0.05), at(u0, v1, 0.05), N);
-      const rise = arch ? h - (arch === true ? hw : arch) : h;
-      for (let i = 1; i <= bars[0]; i++) { const u = -hw + (w * i) / (bars[0] + 1); bar(u - 0.035, u + 0.035, 0, arch ? rise + (h - rise) * Math.sqrt(1 - (u / hw) ** 2) : h); }
-      for (let i = 1; i <= bars[1]; i++) { const v = (rise * i) / (bars[1] + (arch ? 0 : 1)); bar(-hw, hw, v - 0.03, v + 0.03); }
+      const rise = o.point ? spring : arch ? h - (arch === true ? hw : arch) : h;
+      for (let i = 1; i <= bars[0]; i++) { const u = -hw + (w * i) / (bars[0] + 1); bar(u - 0.035, u + 0.035, 0, o.point ? spring + Math.sqrt(w * w - (Math.abs(u) + hw) ** 2) : arch ? rise + (h - rise) * Math.sqrt(1 - (u / hw) ** 2) : h); }
+      for (let i = 1; i <= bars[1]; i++) { const v = (rise * i) / (bars[1] + (arch || o.point ? 0 : 1)); bar(-hw, hw, v - 0.03, v + 0.03); }
       if (sill) f.block(x, z, nx, nz, w + 2 * fw + 0.2, y - fw - 0.12, y - fw, sill, frame);
       if (hood) f.block(x, z, nx, nz, w + 2 * fw + 0.3, y + h + fw + 0.1, y + h + fw + 0.28, hood, frame);
       if (o.pediment) {
@@ -175,6 +179,41 @@ export function facade(p, seed = 1) {
       }
     },
     back(x, z, nx, nz, w, y0, y1, hex) { const h = w / 2, P = (u, y) => [x + nz * u, y, z - nx * u]; f.quad(hex, P(-h, y0), P(h, y0), P(h, y1), P(-h, y1), [-nx, 0, -nz]); },
+    /** Barrel vault over a rectangle, axis along 'x' or 'z', with ribs every `pitch` metres and closed ends in `end`. */
+    barrel(x0, x1, z0, z1, y0, rise, hex, along, { ribs = null, pitch = 1.6, end = hex, over = 0, n = 10, purlins = 0 } = {}) {
+      const X = along === 'x', u0 = (X ? x0 : z0) - over, u1 = (X ? x1 : z1) + over, m = X ? (z0 + z1) / 2 : (x0 + x1) / 2, r = (X ? z1 - z0 : x1 - x0) / 2 + over;
+      const P = (u, i, k = 0) => { const a = (Math.PI * i) / n, v = m - Math.cos(a) * (r + k), y = y0 + Math.sin(a) * (rise + k); return X ? [u, y, v] : [v, y, u]; };
+      const out = (i) => { const a = (Math.PI * (i + 0.5)) / n, v = -Math.cos(a) * rise, y = Math.sin(a) * r; return X ? [0, y, v] : [v, y, 0]; };
+      const strip = (a, b, k, h) => { for (let i = 0; i < n; i++) f.quad(h, P(a, i, k), P(b, i, k), P(b, i + 1, k), P(a, i + 1, k), out(i)); };
+      strip(u0, u1, 0, hex);
+      if (ribs) {
+        const c = Math.max(1, Math.round((u1 - u0) / pitch));
+        for (let i = 0; i <= c; i++) { const u = u0 + ((u1 - u0) * i) / c; strip(Math.max(u0, u - 0.05), Math.min(u1, u + 0.05), 0.05, ribs); }
+        for (let j = 1; j <= purlins; j++) { const t = (n * j) / (purlins + 1), d = 0.05 / (r * Math.PI / n); f.quad(ribs, P(u0, t - d, 0.05), P(u1, t - d, 0.05), P(u1, t + d, 0.05), P(u0, t + d, 0.05), out(t - 0.5)); }
+      }
+      if (end) for (const [u, s] of [[u0 + over, -1], [u1 - over, 1]]) for (let i = 0; i < n; i++) f.tri(end, P(u, i), P(u, i + 1), X ? [u, y0, m] : [m, y0, u], X ? [s, 0, 0] : [0, 0, s]);
+    },
+    /** Glazing bars over a wall: posts every `step`, `rows` rails. */
+    grid(e, y0, y1, step, rows, hex, w = 0.08, out = 0.05) {
+      const n = Math.max(1, Math.round(e.len / step)), T = (t, y) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * out, y, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * out], N = [e.n[0], 0, e.n[1]];
+      for (let i = 0; i <= n; i++) { const t = (e.len * i) / n; f.quad(hex, T(t - w / 2, y0), T(t + w / 2, y0), T(t + w / 2, y1), T(t - w / 2, y1), N); }
+      for (let i = 0; i <= rows; i++) { const y = y0 + ((y1 - y0) * i) / rows; f.quad(hex, T(0, y - w / 2), T(e.len, y - w / 2), T(e.len, y + w / 2), T(0, y + w / 2), N); }
+    },
+    /** Half-round choir: bulges along (nx, nz) from (x, z), with a half-cone roof. Returns its wall ring. */
+    apse(x, z, nx, nz, r, y0, eave, top, wall, roofHex, n = 8) {
+      const ring = Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * (i / n - 0.5), c = Math.cos(a) * r, s = Math.sin(a) * r; return [x + nx * c + nz * s, z + nz * c - nx * s]; });
+      f.walls(ring, y0, eave, wall); f.band(ring, eave - 0.35, eave, 0.25, C.trim);
+      const g = p.grow(ring, 0.35);
+      for (let i = 0; i < n; i++) { const a = g[i], b = g[i + 1]; f.tri(roofHex, [a[0], eave, a[1]], [b[0], eave, b[1]], [x, top, z], [0, 1, 0]); }
+      return ring;
+    },
+    /** Square pier with a pointed cap, for buttress tops and tower corners. */
+    pinnacle(x, z, y0, y1, cap, w, hex, capHex) {
+      const h = w / 2, r = rect(x - h, x + h, z - h, z + h);
+      f.walls(r, y0, y1, hex);
+      const q = p.grow(r, 0.08);
+      q.forEach((a, i) => { const b = q[(i + 1) % 4]; f.tri(capHex, [a[0], y1, a[1]], [b[0], y1, b[1]], [x, y1 + cap, z], [0, 1, 0]); });
+    },
     chimney(x, z, y0, y1, w, d, hex) { const r = rect(x - w / 2, x + w / 2, z - d / 2, z + d / 2); f.walls(r, y0, y1, hex); f.band(r, y1 - 0.25, y1, 0.1, hex); const g = r.map(([a, b]) => [a, y1 - 0.02, b]); f.quad(C.dark, ...g, [0, 1, 0]); },
     clock(x, z, nx, nz, y, r) {
       p.disc(r * 1.15, C.trim, x, y, z, nx, nz, 0.1); p.disc(r, '#f4f1e6', x, y, z, nx, nz, 0.13);
