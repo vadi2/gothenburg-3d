@@ -3,6 +3,7 @@
 // Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city]
 import { spawn } from 'node:child_process';
 import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -21,6 +22,15 @@ const tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => 
   .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)));
 if (!tests.length || only?.some((t) => !tests.includes(t))) { console.error('No such test:', only ?? 'none found'); process.exit(1); }
 
+// Every test gets a port of its own. Random ones clash now and then, and the test then fails at once.
+let port = 7000; // up to 8000 there are no ports Chromium refuses
+const free = (p) => new Promise((r) => {
+  const s = createServer().once('error', () => r(false)).listen(p, 'localhost', () => s.close(() => r(true)));
+});
+async function nextPort() {
+  for (;;) { const p = port++; if (await free(p)) return p; }
+}
+
 async function run({ test, part, parts }) {
   const name = parts > 1 ? `${test}-${part}` : test;
   // Vite allows one preview server per project folder, so each test gets its own.
@@ -30,7 +40,7 @@ async function run({ test, part, parts }) {
   mkdirSync(join(out, name), { recursive: true });
   const t0 = Date.now();
   let log = '';
-  const child = spawn(process.execPath, [`tests/${test}.mjs`, join(out, name), ...(parts > 1 ? [`--part=${part}/${parts}`] : [])], { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  const child = spawn(process.execPath, [`tests/${test}.mjs`, join(out, name), ...(parts > 1 ? [`--part=${part}/${parts}`] : [])], { cwd: dir, env: { ...process.env, TEST_PORT: await nextPort() }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   for (const s of [child.stdout, child.stderr]) s.on('data', (d) => { log += d; });
   const timer = setTimeout(() => { log += `\nStopped after ${LIMIT / 60_000} minutes.\n`; process.kill(-child.pid, 'SIGKILL'); }, LIMIT);
   const code = await new Promise((r) => child.on('close', r));

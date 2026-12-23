@@ -56,6 +56,8 @@ function hairline(line, deg) {
   return u + (v - u) * t * t * (3 - 2 * t);
 }
 
+const HAIR_EDGE = 3.4; // slot of the lowest row of hair: 3 .. 3.4 says how near the edge a spot is
+
 /** level 2: a few metres away, 1: across the street, 0: far. */
 export function bodyGeometry(THREE, level) {
   const pos = [], part = [], index = [];
@@ -63,7 +65,7 @@ export function bodyGeometry(THREE, level) {
   /** A skin over columns x rows of points; the columns close into a ring. */
   function skin(rows, cols, at, bone, slot, worn = 0) {
     const base = pos.length / 3;
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { pos.push(...at(r, c)); part.push(bone, slot, worn); }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { pos.push(...at(r, c)); part.push(bone, typeof slot === 'function' ? slot(r) : slot, worn); }
     for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols; c++) {
       const a = base + r * cols + c, b = base + r * cols + ((c + 1) % cols);
       index.push(a, a + cols, b, b, a + cols, b + cols);
@@ -103,7 +105,7 @@ export function bodyGeometry(THREE, level) {
   // ---- Hair: a shell over the skull, down to the hairline, that hangs freely below it.
   function hair(line, style, { top, side, hang = 0, fringe = 0, back = 0 }) {
     const C = close ? 26 : fine ? 12 : 6, R = close ? 10 : fine ? 6 : 3;
-    skin(R, C, (r, c) => {
+    const shell = (r, c) => {
       const a = ((c + 0.5) / C) * Math.PI * 2, s = Math.sin(a), deg = Math.abs(Math.atan2(Math.cos(a), s)) * 180 / Math.PI;
       const lock = close ? Math.sin(c * 2.4 + 1) * Math.sin(c * 0.9 + style) : 0; // hair lies in locks of uneven length
       const edge = hairline(line, deg) + 0.0045 * lock, t = r / (R - 1), crown = 1.788, k = Math.sin(t * Math.PI / 2);
@@ -113,7 +115,11 @@ export function bodyGeometry(THREE, level) {
       const below = Math.max(0, 1.62 - y), wave = close ? 0.0025 * Math.sin(deg * 0.35 + y * 60) * Math.min(1, below * 12 + 0.3) : 0;
       const m = 1 + (th + wave + 0.0032 * lock * Math.min(1, r) * (1 - t * 0.6)) / 0.085, lean = deg > 80 ? back * below : 0;
       return [Math.cos(a) * rx * (r === R - 1 ? 0.02 : r === 0 && !hang ? 0.95 : m), y + th * k * 0.9, cz + s * (s > 0 ? front : rear) * (r === R - 1 ? 0.02 : r === 0 && !hang ? 0.95 : m) - lean];
-    }, 5, 3, -1 - style);
+    };
+    const slot = (r) => (close && r === 0 ? HAIR_EDGE : 3); // strands thin out towards the edge
+    skin(R, C, shell, 5, slot, -1 - style);
+    // The inside of hair that hangs: seen from the front behind the neck.
+    if (hang && fine) skin(close ? 6 : 4, C, (r, c) => { const [x, y, z] = shell(r, C - 1 - c); return [x * 0.97, y, z * 0.97]; }, 5, slot, -1 - style);
   }
   if (close) {
     hair(HAIRLINE.short, HAIR.SHORT, { top: 0.018, side: 0.007 });
@@ -164,7 +170,7 @@ export function bodyGeometry(THREE, level) {
   // ---- What only some wear: coat skirt, skirt, hood, backpack.
   const skirt = close ? 20 : fine ? 12 : 6;
   loft(fine ? [[0.5, 0.19, 0.14, 0.16], [0.504, 0.205, 0.152, 0.172], [0.62, 0.197, 0.143, 0.164], [0.75, 0.188, 0.132, 0.15], [0.87, 0.178, 0.12, 0.137], [1.0, 0.164, 0.113, 0.12]] : [[0.5, 0.22, 0.17, 0.18], [0.95, 0.185, 0.13, 0.14]], skirt, 6, 0, -10 - TOP.COAT);
-  loft(fine ? [[0.5, 0.18, 0.13, 0.14], [0.504, 0.198, 0.147, 0.156], [0.66, 0.188, 0.133, 0.146], [0.8, 0.177, 0.12, 0.134], [0.92, 0.163, 0.106, 0.121]] : [[0.5, 0.21, 0.155, 0.165], [0.9, 0.175, 0.12, 0.13]], skirt, 6, 1, -20 - LEGS_IN.SKIRT);
+  loft(fine ? [[0.5, 0.18, 0.13, 0.14], [0.504, 0.198, 0.147, 0.156], [0.66, 0.188, 0.133, 0.146], [0.765, 0.176, 0.119, 0.131], [0.79, 0.158, 0.1, 0.11], [0.92, 0.148, 0.093, 0.103]] : [[0.5, 0.21, 0.155, 0.165], [0.9, 0.175, 0.12, 0.13]], skirt, 6, 1, -20 - LEGS_IN.SKIRT);
   if (fine) loft([[1.33, E, E, E, 0, -0.112], [1.345, 0.06, 0.02, 0.022, 0, -0.118], [1.4, 0.102, 0.03, 0.042, 0, -0.106], [1.455, 0.106, 0.052, 0.058, 0, -0.082], [1.5, 0.088, 0.05, 0.066, 0, -0.05], [1.528, 0.077, 0.052, 0.06, 0, -0.03], [1.52, 0.066, 0.04, 0.048, 0, -0.03]], close ? 14 : 8, 0, 0, -10 - TOP.HOODIE);
   loft(fine
     ? [[0.98, E, E, E, 0, -0.18], [0.985, 0.115, 0.055, 0.06, 0, -0.18], [1.02, 0.132, 0.065, 0.082, 0, -0.18], [1.2, 0.138, 0.07, 0.092, 0, -0.18], [1.34, 0.128, 0.065, 0.078, 0, -0.175], [1.42, 0.092, 0.05, 0.05, 0, -0.16], [1.44, E, E, E, 0, -0.15]]
@@ -268,7 +274,7 @@ void pplPose(inout vec3 p, inout vec3 n) {
   if (bone < 0.5 && worn == 0.0 && top < 2.5 && p.y > 1.44) p.y -= 0.036 * smoothstep(1.44, 1.5, p.y) * smoothstep(-0.03, 0.055, p.z); // necklines dip at the throat
   if (bone > 4.5 && bone < 5.5 && aPart.y < 2.5) p.x *= 1.0 - 0.15 * f * (1.0 - smoothstep(1.53, 1.58, p.y)); // slimmer necks
   if (bone < 0.5 || (bone > 5.5 && bone < 7.5)) {
-    p.x *= 1.0 + mix(0.03, -0.075, f) * smoothstep(1.15, 1.38, p.y) - f * 0.07 * pplBell(p.y - 1.1, 0.12) + f * 0.035 * pplBell(p.y - 0.9, 0.12);
+    p.x *= 1.0 + mix(0.03, -0.075, f) * smoothstep(1.15, 1.38, p.y) - f * 0.1 * pplBell(p.y - 1.1, 0.12) + f * 0.035 * pplBell(p.y - 0.9, 0.12);
     if (bone < 6.5 && p.z > 0.0) p.z += f * 0.024 * pplBell(p.y - 1.29, 0.06) * pplBell(abs(p.x) - 0.07, 0.055) + aBody.y * 0.075 * pplBell(p.y - 1.03, 0.14) * (1.0 - 9.0 * p.x * p.x);
     p.x *= 1.0 + 0.1 * aBody.y * pplBell(p.y - 1.0, 0.18);
   }
@@ -281,12 +287,15 @@ void pplPose(inout vec3 p, inout vec3 n) {
     p.x += s * (1.42 - p.y) * (0.035 + 0.05 * aBody.y) * (1.0 - smoothstep(1.4, 1.44, p.y));
   }
   if (bone > 0.5 && bone < 2.5) {
-    float w = legs > 1.5 ? (p.y > 0.1 && p.y < 0.52 ? 0.84 : 1.0) : mix(1.05, 0.95, f); // bare calves are thinner than trousers
+    bool bare = legs > 1.5 && aPart.y < 1.5 && p.y < (legs > 2.5 ? 0.7 : 0.52); // a leg, not a trouser leg: ankle, calf, knee
+    float w = bare ? (mix(0.66, 0.95, smoothstep(0.1, 0.3, p.y)) - 0.08 * pplBell(p.y - 0.455, 0.05)) * mix(1.02, 0.94, f) : legs > 1.5 ? 1.0 : mix(1.05, 0.95, f);
     float cx = sign(p.x) * 0.086;
     w *= 1.0 - 0.14 * smoothstep(0.76, 0.84, p.y) * (aAnim.z > 2.9 ? 0.0 : 1.0); // slimmer where the top hangs over it
-    p.x = cx + (p.x - cx) * w; if (p.y > 0.1) p.z *= w;
+    p.x = cx + (p.x - cx) * w; if (p.y > 0.1 || bare) p.z *= w;
+    if (bare) p.z -= 0.013 * pplBell(p.y - 0.33, 0.09) * smoothstep(0.02, -0.03, p.z);
   }
   if (aLook.x >= 8.0 && mod(floor(aLook.x / 8.0), 2.0) > 0.5 && aPart.y > 2.5 && aPart.y < 3.5 && p.y > 1.675) { p.xz *= 0.86; p.y -= 0.03 * smoothstep(1.7, 1.8, p.y); } // hair under the hat
+  if (aBody.z > 1.5 && aBody.z < 3.5 && aPart.y > 1.5 && aPart.y < 2.5 && p.z < 0.02 && p.y > 1.6) p.x = clamp(p.x, -0.07, 0.07); // ears under long hair
 
   float sit = aAnim.z > 2.9 ? 1.0 - smoothstep(0.0, 0.98, fract(aAnim.z)) : 0.0, run = clamp(amp * 5.0 - 5.0, 0.0, 1.0);
   bool lounge = aAnim.z > 3.995 && aAnim.z < 4.995, bench = aAnim.z > 4.995;
@@ -412,6 +421,11 @@ float pplNoise(vec3 p) {
   return mix(mix(mix(pplHash(i), pplHash(i + vec3(1, 0, 0)), f.x), mix(pplHash(i + vec3(0, 1, 0)), pplHash(i + vec3(1, 1, 0)), f.x), f.y),
     mix(mix(pplHash(i + vec3(0, 0, 1)), pplHash(i + vec3(1, 0, 1)), f.x), mix(pplHash(i + vec3(0, 1, 1)), pplHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
+#ifdef PEOPLE_RICH
+  #define HAIR_BUMP 0.0009 // the shine draws the strands
+#else
+  #define HAIR_BUMP 0.0022
+#endif
 float pplB(float d, float w) { d /= w; return exp(-d * d); }
 /** 1 where d < 0, with an edge one pixel wide. */
 float pplIn(float d) { float w = max(fwidth(d), 1e-5); return clamp(0.5 - d / w, 0.0, 1.0); }
@@ -420,14 +434,20 @@ float pplBand(float u, float width) {
   float w = fwidth(u);
   return mix(clamp(0.5 + (width - abs(fract(u) - 0.5) * 2.0) / max(2.0 * w, 1e-4), 0.0, 1.0), width, smoothstep(0.3, 0.7, w));
 }
+/** True between the strands at the edge of the hair; edge: 0 a finger up .. 1 at the end. */
+bool pplFray(vec3 p, float edge, float seed) {
+  float a = atan(p.x, p.z + 0.02);
+  float strand = 0.6 * pplNoise(vec3(a * 55.0, p.y * 5.0, seed)) + 0.4 * pplNoise(vec3(a * 17.0, p.y * 3.0, seed + 3.0));
+  return strand < edge * 1.05 - 0.22;
+}
 /** Height of the folds in the cloth (m), or of the strands of hair. */
 float pplFolds(vec3 p, float slot, float seed) {
   vec3 q = p + seed;
-  if (slot > 2.5 && slot < 3.5) return 0.0022 * pplNoise(vec3(atan(p.x, p.z + 0.02) * 26.0, p.y * 7.0, seed));
+  if (slot > 2.5 && slot < 3.5) return HAIR_BUMP * pplNoise(vec3(atan(p.x, p.z + 0.02) * 26.0, p.y * 7.0, seed));
   if ((slot > 1.5 && slot < 2.5) || (slot > 0.2 && slot < 0.5 && vWho.y < 0.5 && p.y < 1.205) || (slot > 0.9 && slot < 1.5 && vWho.z > 1.5 && p.y < 0.52)) return 0.0; // skin
   float big = pplNoise(q * vec3(13.0, 17.0, 13.0)), kind = slot < 0.5 ? pplKind(vWho.y, vWho.w) : 0.0;
   if (kind > 6.5 && kind < 7.5) return 0.011 * sqrt(abs(sin(p.y * 46.0))) + 0.007 * big; // down, stitched every 7 cm
-  float rib = kind > 4.5 && kind < 5.5 ? 0.0011 * sin((slot > 0.2 ? p.z * 420.0 : atan(p.x, p.z) * 62.0)) : 0.0;
+  float rib = kind > 4.5 && kind < 5.5 ? 0.0011 * sin((slot > 0.2 ? p.z * 420.0 : atan(p.x, p.z) * 62.0)) * (1.0 - smoothstep(0.0018, 0.004, length(fwidth(p)))) : 0.0; // a rib is 15 mm wide
   if (slot > 0.2 && slot < 0.5) { // sleeve: rings of creases at the elbow, loose above the cuff
     float e = (pplB(p.y - 1.14, 0.075) + 0.5 * pplB(p.y - 0.94, 0.04)) * smoothstep(0.3, 0.75, pplNoise(q * vec3(24.0, 11.0, 24.0)));
     return rib + (vWho.y < 0.5 ? smoothstep(1.205, 1.25, p.y) : 1.0) * (0.011 * big + 0.005 * e * sin(p.y * 120.0 + 9.0 * big + p.z * 55.0));
@@ -567,9 +587,55 @@ float pplShade(vec3 p, float slot) {
 #endif
 `;
 
-/** Puts pose and paint into a Lambert material. detail: faces, folds and seams (needs level 1 or 2). */
-export function dress(material, uniforms, detail) {
-  if (detail) material.defines = { ...material.defines, PEOPLE_DETAIL: 1 };
+// ---------- How skin, hair and cloth answer to light: Lambert plus a shine, a soft red edge on skin and fuzz on cloth.
+const LIGHT_GLSL = /* glsl */`
+#ifdef PEOPLE_RICH
+vec4 pplSurf = vec4(0.0); // skin, shine, sharpness of the shine, fuzz
+float pplStrand = -1.0;   // hair: shifts the shine from lock to lock; below 0: not hair
+void pplSurface(vec3 p, float slot) {
+  float kind = slot < 0.5 ? pplKind(vWho.y, vWho.w) : 0.0, seed = vWho.w;
+  bool skin = (slot > 1.5 && slot < 2.5) || (slot > 6.5 && slot < 7.5) || (slot > 0.2 && slot < 0.5 && vWho.y < 0.5 && p.y < 1.19) || (slot > 0.9 && slot < 1.5 && vWho.z > 1.5 && vWho.z < 2.5 && p.y < 0.5);
+  if (skin) { // forehead, nose and lips shine a little more
+    float oil = slot < 2.5 && p.z > 0.05 ? pplB(p.x, 0.02) * smoothstep(1.6, 1.62, p.y) + pplB(p.y - 1.715, 0.022) + pplB(p.x, 0.02) * pplB(p.y - 1.594, 0.005) : 0.0;
+    pplSurf = vec4(1.0, (0.75 + 0.6 * oil) * (0.8 + 0.4 * pplNoise(p * 330.0)), 16.0 + 14.0 * oil, 0.0);
+    if (vWho.x > 1.5 && slot < 2.5) pplSurf.xy *= 1.0 - max(smoothstep(1.72, 1.75, p.y), smoothstep(1.6, 1.63, p.y) * smoothstep(0.0, -0.03, p.z)); // cropped hair
+  } else if (slot > 2.5 && slot < 3.5) { pplSurf = vec4(0.0, 0.0, 1.0, 0.0); pplStrand = pplNoise(vec3(atan(p.x, p.z + 0.02) * 40.0, p.y * 6.0, seed)); }
+  else if (kind > 6.5 && kind < 7.5) pplSurf = vec4(0.0, 1.0, 22.0, 0.05); // down jacket: smooth nylon
+  else if (slot > 3.5 && slot < 4.5) pplSurf = vec4(0.0, fract(seed * 5.3) < 0.5 ? 1.2 : 0.3, 26.0, 0.0);
+  else if (slot > 4.5 && slot < 5.5) pplSurf = vec4(0.0, 0.5, 14.0, 0.05);
+  else if (slot > 7.5 && slot < 8.5) pplSurf = vec4(0.0, 1.0, 40.0, 0.0);
+  else pplSurf = vec4(0.0, 0.15, 8.0, slot > 5.5 || (slot < 0.5 && vWho.y > 0.5) ? 0.4 : 0.22); // wool is fuzzier than cotton and denim
+}
+void RE_Direct_People(const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight) {
+  float n = dot(geometryNormal, directLight.direction), nv = saturate(dot(geometryNormal, geometryViewDir)), nl = saturate(n);
+  vec3 wrap = vec3(0.13, 0.06, 0.04) * pplSurf.x; // light travels under the skin, red the furthest
+  reflectedLight.directDiffuse += saturate((n + wrap) / (1.0 + wrap)) * directLight.color * BRDF_Lambert(material.diffuseColor);
+  vec3 h = normalize(directLight.direction + geometryViewDir);
+  float f = 0.04 + 0.96 * pow(1.0 - saturate(dot(h, geometryViewDir)), 5.0);
+  vec3 shine = vec3(pplSurf.y * f * (pplSurf.z + 8.0) * 0.0398 * pow(saturate(dot(geometryNormal, h)), pplSurf.z));
+  if (pplStrand >= 0.0) { // a band across the strands: white from the surface, tinted from inside
+    vec3 up = viewMatrix[1].xyz, along = normalize(up - geometryNormal * dot(up, geometryNormal) + 1e-4);
+    float a = dot(normalize(along + geometryNormal * (0.25 * pplStrand - 0.2)), h), b = dot(normalize(along + geometryNormal * (0.25 * pplStrand + 0.02)), h);
+    shine = 0.05 * pow(max(0.0, 1.0 - a * a), 45.0) + 0.55 * material.diffuseColor * pow(max(0.0, 1.0 - b * b), 14.0);
+  }
+  shine += pplSurf.w * 0.32 * pow(1.0 - nv, 3.0) * (material.diffuseColor + 0.03);
+  reflectedLight.directSpecular += nl * directLight.color * shine;
+}
+void RE_IndirectDiffuse_People(const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight) {
+  float rim = pow(1.0 - saturate(dot(geometryNormal, geometryViewDir)), 4.0);
+  reflectedLight.indirectDiffuse += irradiance * RECIPROCAL_PI * (material.diffuseColor * (1.0 + pplSurf.w * rim) + min(pplSurf.y, 1.0) * (0.02 + 0.25 * rim) + pplSurf.w * 0.04 * rim);
+}
+#undef RE_Direct
+#undef RE_IndirectDiffuse
+#define RE_Direct RE_Direct_People
+#define RE_IndirectDiffuse RE_IndirectDiffuse_People
+#endif
+`;
+
+/** Puts pose and paint into a Lambert material. detail: faces, folds and seams (needs level 1 or 2).
+ *  rich: shine on skin, hair and cloth as well (Cinematic; needs detail). */
+export function dress(material, uniforms, detail, rich = false) {
+  if (detail) material.defines = { ...material.defines, PEOPLE_DETAIL: 1, ...(rich ? { PEOPLE_RICH: 1 } : {}) };
   material.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader
@@ -590,6 +656,7 @@ export function dress(material, uniforms, detail) {
         if (vGlow.w > 0.005 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < vGlow.w) discard;
         diffuseColor.rgb = vCloth;
         #ifdef PEOPLE_DETAIL
+          if (vRest.w > 3.01 && vRest.w < 3.45 && pplFray(vRest.xyz, (vRest.w - 3.0) / 0.4, vWho.w)) discard;
           diffuseColor.rgb = pplPaint(vCloth, vOther, vRest.xyz, vRest.w) * pplShade(vRest.xyz, vRest.w);
         #endif`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -605,6 +672,12 @@ export function dress(material, uniforms, detail) {
           }
         }
         #endif`)
+      .replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${LIGHT_GLSL}`)
+      .replace('#include <lights_lambert_fragment>', `#include <lights_lambert_fragment>
+        #ifdef PEOPLE_RICH
+          pplSurface(vRest.xyz, vRest.w);
+        #endif`)
+      .replace('vec3 outgoingLight = reflectedLight.directDiffuse', 'vec3 outgoingLight = reflectedLight.directSpecular + reflectedLight.directDiffuse')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vGlow.rgb;');
   };
   return material;

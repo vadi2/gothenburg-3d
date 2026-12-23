@@ -6,9 +6,10 @@ import * as THREE from 'three';
 
 const BACK = 4.9, UP = 1.95;      // m behind and above the rider
 const NEAR = 1.2, ROOM = 0.5;     // m: closest it comes, and what it keeps from walls
-const AHEAD = 8, LOOK_UP = 2.1;   // m: where it looks, ahead of the rider and above the ground
+const AHEAD = 8, LOOK_UP = 2.9;   // m: where it looks, ahead of the rider and above the ground
 const FOV = 56, FOV_FAST = 10;
 const SIDE = 1.2, SEE = 4.5;      // m: furthest drift to the side; how far walls beside the rider matter
+const KEEP_IN = 0.5;               // how far from the middle the rider may slide, as a share of half the view
 const BANK = 0.06;                // share of the rider's lean
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -47,6 +48,16 @@ export function createChaseCamera(ctx, player) {
     return THREE.MathUtils.clamp(ctx.heightAt(x + Math.sin(h) * AHEAD, z + Math.cos(h) * AHEAD, y) - y, -1.6, 1.6);
   }
 
+  /** An upright phone sees only a narrow strip: turn the view back so that the rider stays in it. Hardly ever needed on a wide screen. */
+  function keepIn(eye, target) {
+    const p = player.position, { fov, aspect } = ctx.camera, most = KEEP_IN * Math.atan(Math.tan(fov * Math.PI / 360) * aspect);
+    const x = target.x - eye.x, z = target.z - eye.z, rider = Math.atan2(p.x - eye.x, p.z - eye.z), off = Math.atan2(x, z) - rider;
+    const wrapped = Math.atan2(Math.sin(off), Math.cos(off));
+    if (Math.abs(wrapped) <= most) return;
+    const to = rider + Math.sign(wrapped) * most, far = Math.hypot(x, z);
+    target.x = eye.x + Math.sin(to) * far; target.z = eye.z + Math.cos(to) * far;
+  }
+
   const setFov = (fov) => {
     if (Math.abs(ctx.camera.fov - fov) < 0.01) return;
     ctx.camera.fov = fov; ctx.camera.updateProjectionMatrix();
@@ -61,6 +72,7 @@ export function createChaseCamera(ctx, player) {
       // A little further out than the camera itself: the view turns slightly away from the wall.
       const s = Math.sin(cam.aim), c = Math.cos(cam.aim), out = side * 1.5;
       target.set(p.x + s * AHEAD - c * out, cam.y + LOOK_UP + cam.rise * 0.75 - squeeze * 0.2, p.z + c * AHEAD + s * out);
+      keepIn(eye, target);
     },
     /** Straight behind the rider, at rest. */
     reset() {
