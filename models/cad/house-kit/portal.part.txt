@@ -1,0 +1,25 @@
+partdown 2
+part "Door surround" {
+  material "Lime plaster" (density: 0.0017 g/mm3)
+  color "#b7a386"
+  made by cast then coat
+  param w: length = 1040 in 900..1800 "Width of the opening"
+  param h: length = 2400 in 2000..3000 "Height of the opening"
+  // Two pilasters with base and capital, and a small cornice across them.
+  sketch post_plan on xy { post = rect(210, 90, center: [w / 2 + 105, -45], corner: [0, 0, 6, 6]) }
+  post = extrude(post_plan, h + 40)
+  sketch base_plan on xy { base = rect(262, 124, center: [w / 2 + 112, -62], corner: [0, 0, 8, 8]) }
+  base = extrude(base_plan, 330)
+  base_edge = chamfer(edges(base.end, base.sides), 26)
+  sketch panel_plan on xz(90) { panel = rect(110, h - 720, center: [w / 2 + 105, h / 2 + 170]) }
+  panel = cut(panel_plan, depth: 22)
+  sketch cap_plan on xy(h - 120) { cap = rect(262, 126, center: [w / 2 + 108, -63], corner: [0, 0, 6, 6]) }
+  cap = extrude(cap_plan, 74)
+  cap_edge = chamfer(edges(cap.start, cap.sides), 24)
+  others = mirror(post + base + base_edge + panel + cap + cap_edge, across: yz)
+  sketch beam_side on yz { beam = path([0, h], line([-104, h]), line([-104, h + 90]), line([-116, h + 90]), line([-116, h + 230]), line([-130, h + 230]), arc([-196, h + 296], through: [-150, h + 276]), line([-212, h + 296]), line([-212, h + 336]), line([0, h + 372])) }
+  beam = extrude(beam_side, w + 520, both: true)
+  sketch key_plan on xz(104) { key = polygon([[-62, h - 30], [62, h - 30], [92, h + 232], [-92, h + 232]]) }
+  key = extrude(key_plan, 52)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
