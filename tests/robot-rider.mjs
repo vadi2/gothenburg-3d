@@ -94,18 +94,22 @@ function setupRobot() {
   const isBridge = (s) => s.bridge || s.level > 0;
   const wrap = (v) => Math.atan2(Math.sin(v), Math.cos(v));
 
-  // --- road graph: every vertex is a node, shared vertices join segments
-  const ids = new Map(), nx = [], nz = [], adj = [];
-  const node = (x, z) => {
-    const k = `${Math.round(x * 10)},${Math.round(z * 10)}`;
-    let i = ids.get(k);
-    if (i === undefined) { ids.set(k, (i = nx.length)); nx.push(x); nz.push(z); adj.push([]); }
+  // --- road graph: every vertex is a node, shared vertices join segments, but not a bridge and the street below it
+  const ids = new Map(), nx = [], nz = [], ny = [], adj = [];
+  const spot = (x, z) => `${Math.round(x * 10)},${Math.round(z * 10)}`, groundAt = ctx.groundAt || ctx.heightAt;
+  const deckKey = (cls, a, b) => `${cls} ${spot(...a)} ${spot(...b)}`, decks = new Map();
+  for (const { cls, pts } of ctx.bridges?.list ?? []) decks.set(deckKey(cls, [pts[0].x, pts[0].z], [pts.at(-1).x, pts.at(-1).z]), new Map(pts.map((p) => [spot(p.x, p.z), p.y])));
+  const node = (x, z, deck) => {
+    const k = spot(x, z), y = deck?.get(k) ?? groundAt(x, z), here = ids.get(k) ?? [];
+    let i = here.find((j) => Math.abs(ny[j] - y) < 1);
+    if (i === undefined) { i = nx.length; here.push(i); ids.set(k, here); nx.push(x); nz.push(z); ny.push(y); adj.push([]); }
     return i;
   };
   for (const s of R.roads) {
     if (!rideable(s)) continue;
+    const deck = decks.get(deckKey(s.cls, s.xz.slice(0, 2), s.xz.slice(-2)));
     for (let i = 0; i + 3 < s.xz.length; i += 2) {
-      const u = node(s.xz[i], s.xz[i + 1]), v = node(s.xz[i + 2], s.xz[i + 3]);
+      const u = node(s.xz[i], s.xz[i + 1], deck), v = node(s.xz[i + 2], s.xz[i + 3], deck);
       const d = Math.hypot(nx[u] - nx[v], nz[u] - nz[v]);
       if (u !== v) { adj[u].push(v, d); adj[v].push(u, d); }
     }
@@ -119,13 +123,13 @@ function setupRobot() {
     for (let h = 0; h < st.length; h++) { const e = adj[st[h]]; for (let k = 0; k < e.length; k += 2) if (comp[e[k]] < 0) { comp[e[k]] = i; st.push(e[k]); } }
     if (st.length > main.length) main = st;
   }
-  const nearestNode = (x, z) => {
+  const nearestNode = (x, z, y) => {
     let b = main[0], bd = Infinity;
-    for (const i of main) { const d = (nx[i] - x) ** 2 + (nz[i] - z) ** 2; if (d < bd) { bd = d; b = i; } }
+    for (const i of main) { const d = (nx[i] - x) ** 2 + (nz[i] - z) ** 2 + (4 * (ny[i] - y)) ** 2; if (d < bd) { bd = d; b = i; } }
     return b;
   };
 
-  /** A* over the road graph; returns [{x, z, s}] with s = metres from the start, or null. */
+  /** A* over the road graph; returns [{x, y, z, s}] with s = metres from the start, or null. */
   function plan(from, to) {
     const g = new Map([[from, 0]]), prev = new Map(), done = new Set(), heap = [];
     const h = (i) => Math.hypot(nx[i] - nx[to], nz[i] - nz[to]);
@@ -158,7 +162,7 @@ function setupRobot() {
     }
     if (!done.has(to)) return null;
     const path = [];
-    for (let i = to; i !== undefined; i = prev.get(i)) path.push({ x: nx[i], z: nz[i], s: g.get(i) });
+    for (let i = to; i !== undefined; i = prev.get(i)) path.push({ x: nx[i], y: ny[i], z: nz[i], s: g.get(i) });
     return path.reverse();
   }
   function pointAt(path, s) {
@@ -167,7 +171,7 @@ function setupRobot() {
     if (s >= path[hi].s) return path[hi];
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if (path[m].s <= s) lo = m; else hi = m; }
     const p = path[lo], q = path[hi], t = (s - p.s) / (q.s - p.s || 1);
-    return { x: p.x + (q.x - p.x) * t, z: p.z + (q.z - p.z) * t, s };
+    return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t, z: p.z + (q.z - p.z) * t, s };
   }
   /** Progress along the path: closest point within a window around the previous progress. */
   function project(path, s0, x, z) {
@@ -293,7 +297,7 @@ function setupRobot() {
     const c0 = ctx.blockedAt(p.x, p.z);
     if (c0) { const st = streetAt(p.x, p.z); out.landing.push({ x: r1(p.x), z: r1(p.z), street: st.street, road: st.road, cause: guess(p.x, p.z, c0, st.seg, 1), collider: describe(c0) }); }
 
-    let path = null, s = 0, best = 0, bestT = 0, waiting = 0, t = 0, lastStuck = null, wet = false, detour = null, back = null, carried = 0, here = nearestNode(p.x, p.z);
+    let path = null, s = 0, best = 0, bestT = 0, waiting = 0, t = 0, lastStuck = null, wet = false, detour = null, back = null, carried = 0, here = nearestNode(p.x, p.z, p.y);
     const start = (from) => {
       path = null;
       // Mostly neighbourhood trips (back streets, courtyards), sometimes across the whole city.
@@ -309,6 +313,7 @@ function setupRobot() {
       const u = pointAt(path, ss), v = pointAt(path, ss + 1.5);
       out.bumps += P.bumps;
       P.spawn(u.x, u.z, Math.atan2(v.x - u.x, v.z - u.z));
+      p.y = ctx.heightAt(u.x, u.z, u.y); // on the bridge or below it, wherever the path runs
       s = best = ss; bestT = t; detour = back = null;
     };
     const roomy = (x, z) => ![[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, k]) => ctx.blockedAt(x + i, z + k));
@@ -367,7 +372,7 @@ function setupRobot() {
       const pr = project(path, s, p.x, p.z); s = pr.s;
       if (s > best + 1) { best = s; bestT = t; waiting = 0; }
 
-      if (path.at(-1).s - s < 3) { out.arrived++; here = nearestNode(p.x, p.z); start(here); place(0); continue; }
+      if (path.at(-1).s - s < 3) { out.arrived++; here = nearestNode(p.x, p.z, p.y); start(here); place(0); continue; }
 
       if (t - bestT >= 3) { // no progress for 3 s: write it down
         const again = lastStuck && Math.abs(lastStuck.s - s) < 10;
