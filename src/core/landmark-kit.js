@@ -105,6 +105,8 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
       }
       ctx.addCollider(Float64Array.from([[0, -1], [d, -1], [d, 1], [0, 1]].flatMap(([q, o]) => world(sx + nx * q + nz * o * w / 2, sz + nz * q - nx * o * w / 2))), 'landmark');
     };
+    /** No grass on this paved ground: four local corners. */
+    parts.bare = (...corners) => footings.push(corners.map(([a, b]) => world(a, b)));
     /** Where a path runs close by: a landing in front of the door with flights along the wall on the given sides (-1, 1). */
     parts.terrace = (sx, sz, nx, nz, half, depth, top, sides) => {
       const pt = (o, q) => [sx + nx * q + nz * o, sz + nz * q - nx * o];
