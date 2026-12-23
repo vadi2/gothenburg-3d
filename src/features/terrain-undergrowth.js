@@ -52,7 +52,7 @@ export default {
     const ferns = make('fern', fern(THREE, level), leafy, level.ferns, false);
     ctx.sky?.onChange?.((sky) => wet.forEach((m) => m.color.setScalar(sky.rain ? 0.72 : 1)));
 
-    const free = (x, z, gap) => terrain.woodAt(x, z) > 0.9 && !ctx.nearestRoad(x, z, CLEAR + gap) && !ctx.blockedAt(x, z);
+    const free = (x, z, gap) => terrain.woodAt(x, z) > 0.9 && !terrain.rockAt(x, z) && !ctx.nearestRoad(x, z, CLEAR + gap) && !ctx.blockedAt(x, z);
     const garden = (x, z) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => ctx.blockedAt(x + 9 * Math.cos(k * 0.785), z + 9 * Math.sin(k * 0.785)));
     let job = null, placed = null, due = [];
     const blocks = new Map();
