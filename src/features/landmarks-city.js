@@ -4,6 +4,7 @@
 // Footprints are measured from Overture (see public/credits.html). Each site is modelled in a local frame
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
 import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
+import { inflate } from '../core/unpack.js';
 
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
 const CAB = paint('#4a5a66', 'paneLit'); // cabin and booth windows
@@ -575,7 +576,7 @@ export default {
 async function loadStatues(THREE) {
   const res = await fetch(`${import.meta.env.BASE_URL}data/statues.bin`);
   if (!res.ok) throw new Error(`statues.bin: ${res.status}`);
-  const buf = await res.arrayBuffer(), size = new DataView(buf).getUint32(0, true), out = {};
+  const buf = await inflate(await res.arrayBuffer()), size = new DataView(buf).getUint32(0, true), out = {};
   let at = 4 + size;
   const take = (Type, n) => { const a = new Type(buf, at, n); at += Math.ceil(a.byteLength / 4) * 4; return a; };
   for (const { name, scale, lods } of JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, size)))) {

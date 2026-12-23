@@ -34,8 +34,8 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    Never force-push `main`, never rewrite others' history.
 5. Data: only open data with a compatible licence; add every new source to `public/credits.html`.
    No real brands/logos (no Västtrafik, Styr & Ställ, Liseberg logos). Shop names are invented.
-6. Network: S3/`*.amazonaws.com`, GitHub and package registries are reachable. Most other hosts are not;
-   don't burn time probing — work with what's reachable and note the gap in the PR.
+6. Network: open since 23 December, 06:20 UTC. If a site answers 429 (too many requests), wait as long as it asks and try
+   once more, then use another source: all sessions share the same few addresses. Never work around a refusal.
 7. Work silently: do not message other sessions. Your PR is your report.
 
 ## Standing instructions from the owner
@@ -53,27 +53,35 @@ These replace messages to each session. Merging `main` at the start of a round b
   whatever the usage gate says.
 - Keep your working state in a file in your scratchpad, and re-read it after a compaction.
 
-## The target: cinematic
-The owner wants the finished game to look like a frame from a film. Judge every screenshot against that, not against other
-browser games. Reviewed again in Cinematic at street level on 23 December, 04:30 UTC (Avenyn, Haga, Brunnsparken at 19:15).
-Real trees, contact shade, slab paving and varied people have made a big difference. These are now the biggest gaps:
-- **Colour and light (T18, with every material owner):** the picture reads as an illustration, not a photograph. Leaves,
-  awnings, shop fronts and sky are too saturated and equally bright. Pull base colours towards measured real ones, let low
-  sun and shade differ more in brightness and warmth, and let highlights roll off softly.
-- **Leaves (T02):** smaller now, but one bright lime green. Vary hue between trees and within a crown, darker and less yellow.
-- **Cars (T14):** the bodies are boxes with a flat, matte colour. Curved panels, thin gaps, glass you can see into, sky
-  reflections in the paint, dirt low down.
-- **People (T13) close to the camera:** hair is a smooth helmet and skin one even tone. Keep people from standing so near the
-  camera that they fill a corner of the picture.
-- **Shop interiors (T15):** toys and goods are plain coloured rectangles when you stop at the window.
-- **Facades (T07):** brick is one even tone over a whole house. Vary it brick by brick, with stains under sills and drainpipes.
-- **Things that dissolve in front of the camera (T21):** the grainy, half-visible road sign catches the eye more than the
-  sign did. Fade faster, or move the camera.
+## The target: could pass for a photo
+The owner looked at the game on 23 December and said it does not look realistic. That is the bar now: put a picture from the
+game next to a real photo of the same street, and judge it against that. The game looks like a good illustration, mainly
+because nearly every surface and object is drawn by code. So bring in the real thing:
+- **Photographed materials.** Poly Haven (api.polyhaven.com) and ambientCG (ambientcg.com) are CC0: brick, plaster, granite,
+  setts, slabs, asphalt, roof tiles, planks, bark, ground, each with colour, normal and roughness. T26 builds a shared library;
+  once it is on `main`, use it rather than writing another noise function or a second loader.
+- **Scanned or modelled objects** where a hand-built shape gives itself away. Poly Haven has plants, rocks, street seating.
+  Microsoft Rocketbox (MIT, github.com/microsoft/Microsoft-Rocketbox) has 115 rigged, textured people: T13, try these in place
+  of the built ones, in Cinematic first. T14, T02, T10: look for cars, trees and tram parts with a licence that allows it.
+- **Real skies.** Poly Haven's HDRIs, for the light and reflections as well as the picture (T18).
+- **Reference photos.** Before a round, look at real photos of the place or thing (web search, Wikimedia Commons) and copy its
+  real proportions, colours, dirt and wear. A photo used only as reference never goes into the repository.
+- **Licences.** What ships must be CC0, MIT, CC BY or similar, checked on the asset's own page, with a line in
+  `public/credits.html`. No non-commercial, "editorial" or unclear licences, nothing taken from Google Maps, Street View or
+  other people's games, and no recognisable real person or brand.
+
+What still gives the picture away, from Avenyn and Haga at 19:15 in both levels: walls with one even tone and razor-sharp
+edges (T07), people like plastic figures with identical poses, also behind shop windows (T13, T15), cars with flat paint and
+boxy bodies (T14), flat dark asphalt (T16), tree crowns of one solid mass (T02), a sky and light without glare, haze or
+bounce from sunlit walls (T18).
 
 **Two quality levels.** *Standard* must stay smooth on a normal laptop and keeps the load time and frame budgets below.
 *Cinematic* may need a strong graphics card and larger downloads, and may later ship as a downloadable app. T06 owns the
 switch: `ctx.quality`, set in the game or with `?quality=cinematic`. It is on `main`: use it.
 Expensive work goes behind the switch; it never slows Standard down. Compare both levels from the same camera in the PR.
+**Sizes.** Standard may fetch at most 4 MB of photo textures in all, after the game is playable, and stay within its frame
+budget. Cinematic fetches what is near the rider, through `ctx.later`; keep `public/cinematic/` under 200 MB in all. Textures as
+WebP at 1k (2k only for what fills the screen), models compressed with meshopt.
 **Keep it portable:** build models as plain geometry with named materials, so they can be exported to glTF for another engine.
 
 ## Quality bar: "Done when" is the floor, not the target
