@@ -142,7 +142,7 @@ const offsetRect = (f, d) => rect(f.l + d, f.w + d);
  */
 export function sjomagasinet(s, ring) {
   if (!ring) return;
-  const f = frame(ring), RED = '#75402f', BOARD = '#643628', STONE = '#8c857b', TRIM = '#e8e2d4', TILE = '#94573f', RIDGE = '#7b4735', DARK = '#2f2b28', EAVES = 8.6, TOP = 16.2;
+  const f = frame(ring), RED = '#6b4539', BOARD = '#5b3b31', STONE = '#8c857b', TRIM = '#e8e2d4', TILE = '#84594a', RIDGE = '#6e4b3e', DARK = '#2f2b28', EAVES = 8.6, TOP = 16.2;
   s.finish([TRIM, DARK], 0.5);
   s.at(f.e, f.n, f.A);
   const { l, w } = f, p = rect(l, w), flat = 0.62;
@@ -208,7 +208,7 @@ export function sjomagasinet(s, ring) {
  */
 export function rodaSten(s, ring, ground, extra = []) {
   if (!ring) return;
-  const BRICK = '#85443a', COURSE = '#743a31', BLACK = '#2b2a2b', COPING = '#3a3738', FRAME = '#2f3436', H = 13.4;
+  const BRICK = '#784a41', COURSE = '#694038', BLACK = '#2b2a2b', COPING = '#3a3738', FRAME = '#2f3436', H = 13.4;
   s.finish([BLACK, FRAME], 0.5);
   s.at(0, 0, 0);
   const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
