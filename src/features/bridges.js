@@ -7,11 +7,13 @@
 //
 // API: ctx.heightAt(x, z)     top surface: bridge deck if there is one, else the ground
 //      ctx.heightAt(x, z, y)  the surface for something currently at height y (stays under a high deck)
+//      Footbridges over streets only count when y is given (Infinity for the top): everything else there is on the street.
 //      ctx.groundAt(x, z)     terrain only
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { ROAD_WIDTH } from './roads.js';
+import { findFootbridges } from '../bridges/footbridges.js';
 
 const STEP = 3;          // m between deck samples
 const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
@@ -84,6 +86,19 @@ export default {
     for (const d of decks) sampleDeck(d, majors, shore, ground);
     levelMajors(majors);
     for (const d of decks) finishDeck(d);
+    const land = findFootbridges({ segments, boxes, ground, owned, widths: ROAD_WIDTH });
+    for (const { s, pts } of land.decks) {
+      let len = 0;
+      const d = { s, wet: 0, land: true, hw: (ROAD_WIDTH[s.c] ?? 4) / 2, xz: flatToXZArray(s.p), lift: 0.1, kerb: 0, profile: CANAL };
+      d.pts = pts.map((p, i) => {
+        if (i) len += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z);
+        return { x: p.x, z: p.z, s: len, wet: false, h: p.y - p.base, low: 0, base: p.base, keep: true };
+      });
+      finishDeck(d);
+      const xs = pts.map((p) => p.x), zs = pts.map((p) => p.z);
+      d.box = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+      decks.push(d); owned.add(s);
+    }
 
     // ---------- Footprint index: which deck is at (x, z)?
     const grid = new Grid(20);
@@ -99,10 +114,12 @@ export default {
       }
     }
     /** Highest deck surface at (x, z) that is not a ceiling for something at height y, or null. */
-    function deckAt(x, z, y = Infinity, skip = null) {
+    function deckAt(x, z, y, skip = null) {
+      const top = y === undefined;
+      if (top) y = Infinity;
       let best = null;
       for (const q of grid.at(x, z)) {
-        if (q.d === skip) continue;
+        if (q.d === skip || (top && q.d.land)) continue;
         const { a, b } = q, dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
         const along = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, along));
         // Round caps only fill the wedge at bends; a piece that really spans the point wins, then the nearest cap.
@@ -142,10 +159,15 @@ export default {
     ctx.heightAt = (x, z, y) => deckAt(x, z, y)?.y ?? ground(x, z);
     const elsewhere = (y) => ctx.mode === 'ride' && ctx.player && Math.abs(ctx.player.position.y - y) > HEADROOM;
     ctx.addPassRule((x, z, c) => {
-      if (c.kind === 'railing') return elsewhere(c.data);
+      if (c.kind === 'railing') {
+        if (elsewhere(c.data)) return true;
+        // Where decks meet, the railing of one doesn't stand across the other.
+        const y = ctx.player?.position.y, d = ctx.mode === 'ride' && deckAt(x, z, y);
+        return !!d && y - d.y < HEADROOM;
+      }
       if (c.kind === 'building') { // houses below a high deck, and the bridge's own towers
         const p = ctx.mode === 'ride' && ctx.player?.position, d = p && deckAt(x, z, p.y);
-        return !!d && d.piece.d.major && d.piece.a.h > 3;
+        return !!d && (d.piece.d.major ? d.piece.a.h > 3 : !!d.piece.d.land && d.piece.a.h > 0.6);
       }
       if (c.kind !== 'water') return false;
       if (!inWater(x, z)) return true; // islands: colliders only know the outer ring
@@ -155,16 +177,27 @@ export default {
       return !!deckAt(x, z, y);
     });
 
+    // Nobody rides off a raised footbridge, whichever way decks and stairs meet: a step down of more than a metre is shut.
+    // Water by kind, because it stops the bike but not the camera's view.
+    const DROP = { kind: 'water' }, solidAt = ctx.blockedAt;
+    ctx.blockedAt = (x, z) => {
+      const hit = solidAt(x, z), p = !hit && ctx.mode === 'ride' && ctx.player?.position;
+      if (!p || Math.abs(p.x - x) > 3 || Math.abs(p.z - z) > 3 || p.y - ground(p.x, p.z) < 1) return hit;
+      return deckAt(p.x, p.z, p.y)?.piece.d.land && p.y - (deckAt(x, z, p.y)?.y ?? ground(x, z)) > 1 ? DROP : null;
+    };
+
     // ---------- Meshes.
     const surface = new Soup(THREE), structure = new Soup(THREE), bars = new Soup(THREE);
     const posts = [], whitePosts = [], columns = [];
     for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt);
+    for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
     const list = groupMajors(majors);
     for (const g of list) {
       g.lift = /Hisingsbron/.test(g.name);
       supports(g, structure, columns, ground, segments, boxes, owned);
       if (g.high) { const at = hideTowerBlocks(ctx, g); suspension(g, structure, at); } else if (g.lift) liftTowers(g, structure);
     }
+    footSupports(decks.filter((d) => d.land), structure, columns, land.free);
     const bollards = [];
     drawQuays(shore, structure, bollards, ground, deckAt);
 
@@ -188,7 +221,7 @@ export default {
 
     ctx.bridges = {
       owns: (s) => owned.has(s), deckAt, inWater,
-      list: decks.filter((d) => d.s.br).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: d.major, pts: d.pts })),
+      list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts })),
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
     ctx.stats.bridgeDecks = decks.length;
@@ -640,6 +673,27 @@ class Soup {
   }
 }
 
+/** Railing across the end of a footbridge that stops high up, at a corner or at the head of stairs. */
+function closeEnds(d, structure, bars, deckAt) {
+  for (const [p, q] of [[d.pts[0], d.pts[1]], [d.pts[d.pts.length - 1], d.pts[d.pts.length - 2]]]) {
+    if (p.h < 0.6) continue;
+    const l = Math.hypot(p.x - q.x, p.z - q.z) || 1, ux = (p.x - q.x) / l, uz = (p.z - q.z) / l, w = d.hw + 0.4;
+    const x = p.x + ux * w, z = p.z + uz * w;
+    if (deckAt(x, z, p.y + 1, d) || deckAt(x - ux * w * 0.6, z - uz * w * 0.6, p.y + 1, d)) continue;
+    const c = [p.x + uz * w, p.z - ux * w, p.x - uz * w, p.z + ux * w], at = (y0, y1, o, k) => o.quad(c[0], p.y + y0, c[1], c[2], p.y + y0, c[3], c[2], p.y + y1, c[3], c[0], p.y + y1, c[1], k);
+    at(0.24, 1, bars, 'iron'); at(0.19, 0.24, structure, 'iron'); at(1, 1.05, structure, 'iron'); at(-0.45, 0.12, structure, 'concrete');
+  }
+}
+
+/** True where the edge of a footbridge runs onto another one, so that no wall or railing belongs there. */
+function joined(a, b, o, d, deckAt) {
+  for (const t of [0.15, 0.5, 0.85]) {
+    const y = a.y + (b.y - a.y) * t, n = deckAt(a.x + (b.x - a.x) * t + a.nx * o, a.z + (b.z - a.z) * t + a.nz * o, y + 1, d);
+    if (n && Math.abs(n.y - y) < 0.6) return true;
+  }
+  return false;
+}
+
 function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
   const { pts, hw, s, major, rail } = d;
   const pier = d.profile === PIER;
@@ -650,7 +704,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
     if (rail) for (const o of [-0.72, 0.72]) surface.strip(a, b, o + 0.06, o - 0.06, 0.13, 'steel');
     else surface.strip(a, b, hw, -hw, 0, colour);
     if (!q) continue;
-    const body = pier ? 'wood' : major ? 'concrete' : 'granite';
+    const body = pier ? 'wood' : major || d.land ? 'concrete' : 'granite';
     // Just below every surface, so neighbouring decks never z-fight with the filler between them.
     const top = -0.03 - d.lift * 0.5 - Math.max(a.kerb, b.kerb);
     structure.strip(a, b, q.l, -q.r, top, rail ? 'asphalt' : major || pier ? body : colour);
@@ -658,6 +712,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt) {
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;
       const o = side * w, h = Math.min(a.h, b.h);
+      if (d.land && joined(a, b, o, d, deckAt)) continue;
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !a.wet && !b.wet && h < 2.5;
       structure.wall(a, b, o, solid ? -Math.max(a.h, b.h) - 0.6 : -thick, 0.12, body);
@@ -745,6 +800,18 @@ function supports(g, structure, columns, ground, segments, boxes, owned) {
     // Half of the crosshead that carries the deck, from the middle out over this column.
     const { b, reach } = c;
     if (reach) structure.beam([b.x, b.y - 1.85, b.z], [b.x + b.nx * reach, b.y - 1.75, b.z + b.nz * reach], 0.65, 0.5, 'concrete');
+  }
+}
+
+/** One column with a crosshead every 14 m under a footbridge, moved along where a street is in the way. */
+function footSupports(decks, structure, columns, free) {
+  const last = [];
+  for (const d of decks) for (const { x, z, y, base, h, nx, nz } of d.pts) {
+    if (h < 2.6 || !free(x, z, 1.1) || last.some((c) => Math.hypot(c[0] - x, c[1] - z) < 14)) continue;
+    last.push([x, z]);
+    columns.push(x, base - 0.5, z, y - base - 0.3);
+    const w = d.hw * 0.85;
+    for (const e of [-w, w]) structure.beam([x, y - 0.75, z], [x + nx * e, y - 0.62, z + nz * e], 0.32, 0.18, 'concrete');
   }
 }
 
