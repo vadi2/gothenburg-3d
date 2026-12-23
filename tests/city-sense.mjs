@@ -95,8 +95,9 @@ try {
       return hit;
     };
     const kinds = {};
-    for (const { kind, items } of ctx.posts) {
+    for (const { kind, items, onDeck } of ctx.posts) {
       kinds[kind] = items.length;
+      if (onDeck) continue; // on a viaduct, above the streets this looks at
       for (const { x, z } of items) {
         const hit = inside(x, z, 0.3);
         if (hit === 'building') list.push([`${kind} inside a building`, x, z]);
