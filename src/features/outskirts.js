@@ -9,6 +9,7 @@ import { beyondUniforms, groundNoise } from './terrain.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
 const PATIENCE = 60;                   // s to wait for the streets at most
+const STINT = 8;                       // ms of work at a time
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
                                        // a simpler model; `all` of them up to so far, then fewer and fewer, `least` the smallest share
@@ -40,7 +41,10 @@ export default {
   },
 };
 
-async function build(ctx, { add, pause }) {
+async function build(ctx, { add, pause: rest }) {
+  // Steps are small; only rest once a few of them have taken as long as a frame may lose.
+  let since = performance.now();
+  const pause = async () => { if (performance.now() - since > STINT) { await rest(); since = performance.now(); } };
   const res = await fetch(`${import.meta.env.BASE_URL}data/outskirts.bin`, { priority: 'low' });
   if (!res.ok) throw new Error(`data/outskirts.bin: ${res.status}`);
   const data = read(await inflate(await res.arrayBuffer()));
