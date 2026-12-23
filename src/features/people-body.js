@@ -361,14 +361,21 @@ void pplPose(inout vec3 p, inout vec3 n) {
 
   float sit = aAnim.z > 2.9 ? 1.0 - smoothstep(0.0, 0.98, fract(aAnim.z)) : 0.0, run = clamp(amp * 5.0 - 5.0, 0.0, 1.0);
   float rest = (fract(aAnim.w * 5.7) < 0.5 ? -1.0 : 1.0) * smoothstep(0.1, 0.5, abs(sin(idle * 0.11))); // standing: which leg carries the weight, + the right one (x < 0)
-  bool lounge = aAnim.z > 3.995 && aAnim.z < 4.995, bench = aAnim.z > 4.995;
+  bool lounge = aAnim.z > 3.995 && aAnim.z < 4.995, bench = aAnim.z > 4.995, quiet = aAnim.z > 5.995; // pose 6: like 5, both hands resting on the lap (trams.js)
+  // On a chair or bench nobody sits like the next one: 0 to 0.3 hands forward, to 0.55 in the lap, to 0.8 arms folded in front, then chin on a hand.
+  float manner = bench && !quiet ? fract(aAnim.w * 13.7) : -1.0;
   float swing = ${SWING.toFixed(3)} * amp, walk = min(1.0, amp);
   if (bone > 0.5 && bone < 2.5) {
     float a = ph + (bone > 1.5 ? 3.14159 : 0.0);
     float knee = amp * (0.08 + 0.95 * max(0.0, cos(a)));
     float bend = bench ? 1.343 : lounge ? 0.12 + 0.5 * step(0.5, fract(aAnim.w + bone * 0.37)) : 1.28; // sitting: thigh and shin meet the ground
     float hip = mix(pplHip(a, amp), bench ? 1.343 : lounge ? 1.5 + bend * 0.47 : 2.12, sit);
+    if (manner >= 0.0) { // a foot forward or drawn in under the seat, the thigh a little lower so that it still reaches the ground
+      float to = mix(-0.42, 0.32, fract(aAnim.w * (bone > 1.5 ? 17.3 : 11.9)));
+      hip -= 0.5 * to * to * sit; bend = 1.343 + to;
+    }
     knee = mix(knee, bend, sit);
+    p.x *= 1.0 - 0.13 * sit * smoothstep(0.66, 0.84, p.y); // the top of the thigh goes in under the jumper, not out through its side
     if (still > 0.0 && (bone > 1.5) != (rest > 0.0)) { knee += 0.34 * still; hip += 0.2 * still; p.x += sign(p.x) * 0.02 * still * smoothstep(0.9, 0.0, p.y); } // the leg that rests
     // The foot stays flat while it carries the weight, rolls off the toes, and lands on the heel.
     float ankle = mix((knee - hip) * max(still, smoothstep(0.35, -0.35, cos(a) + 0.5 * sin(a))) + 0.12 * walk * max(0.0, cos(a)), lounge ? 0.0 : knee - hip, sit);
@@ -385,9 +392,14 @@ void pplPose(inout vec3 p, inout vec3 n) {
       float w = right ? smoothstep(0.55, 0.9, sin(idle * 0.5)) * (0.7 + 0.3 * sin(idle * 2.3)) : 0.0;
       up = mix(up, mix(bench ? 0.3 : lounge ? -0.62 : 0.75, 0.5, w), sit); elbow = mix(elbow, mix(bench ? 0.95 : lounge ? 0.05 : 0.45, 1.3, w), sit);
     }
-    bool quiet = aAnim.z > 5.995; // pose 6: like 5, both hands resting on the lap (trams.js)
     if (quiet) { up = 0.2; elbow = 0.92; }
-    float fold = quiet ? 0.32 : 0.0, lower = 1.0 - smoothstep(1.09, 1.21, p.y), habit = fract(aAnim.w * 13.7);
+    float fold = quiet ? 0.32 : 0.0;
+    if (manner > 0.3) {
+      vec3 arms = manner < 0.55 ? vec3(0.12, 0.98, 0.45) : manner < 0.8 ? vec3(right ? 0.5 : 0.56, 0.86, right ? 0.95 : 1.05)
+        : right == (manner > 0.9) ? vec3(0.66, 2.5, 0.5) : vec3(0.5, 0.86, 1.0); // upper arm, elbow, forearm turned in
+      up = mix(up, arms.x, sit); elbow = mix(elbow, arms.y, sit); fold = arms.z * sit;
+    }
+    float lower = 1.0 - smoothstep(1.09, 1.21, p.y), habit = fract(aAnim.w * 13.7);
     bool talks = aAnim.z > 1.5 && aAnim.z < 2.5;
     if (tote && right && run <= 0.0) { up *= 0.5; elbow = 0.1; }
     else if ((abs(aAnim.z) < 0.5 || talks) && run <= 0.0 && !(umbrella && !right)) {
@@ -429,7 +441,7 @@ void pplPose(inout vec3 p, inout vec3 n) {
     p.z += drop * sin(h) * (bone > 5.5 ? 1.0 : 1.15 + 0.4 * run * ahead) + drop * 0.12 * walk * (ahead * 2.0 - 1.0);
     p.y += drop * (1.0 - cos(h)) * 0.8;
   }
-  if (sit > 0.0 && (bone < 0.5 || bone > 2.5)) pplTurn(p, n, 0.90, sit * (bench ? 0.06 : lounge ? 0.27 : -0.12));
+  if (sit > 0.0 && (bone < 0.5 || bone > 2.5)) pplTurn(p, n, 0.90, sit * (manner > 0.55 ? -0.13 : manner > 0.0 ? 0.13 - 0.35 * manner : bench ? 0.06 : lounge ? 0.27 : -0.12));
   if (bone < 0.5 || bone > 2.5) pplTurn(p, n, 0.90, -0.12 * run - 0.025 * walk);
   float slouch = 0.17 * fract(aAnim.w * 3.3) * (1.0 - run);
   if ((bone < 0.5 && p.y > 1.05) || (bone > 2.5 && bone < 8.5 && abs(bone - 6.0) > 0.5)) { // some backs are straighter than others; the head stays up
