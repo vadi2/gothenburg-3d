@@ -1,11 +1,15 @@
 // Facade tools on top of the landmark kit: rows of windows, cornices, hipped roofs, dormers, columns.
 // Coordinates are the site's local metres. Faces are wound by the direction they should look in, so callers need not
 // care about corner order. Triangles are collected per colour and handed to the kit by `done()`.
-import { C, paint } from '../../core/landmark-kit.js';
+import { C, KIND, kindOf, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 
 // Same glass by day; at night a lit hall, a lit room with furniture, or dark.
 export const LIT = paint('#36454f', 'paneLit'), ROOM = paint('#36454e', 'paneRoom'), UNLIT = paint('#35444e', 'pane');
+const BRASS = paint('#8d7747', 0), IRONWORK = paint('#1f2122', 0), SEAM = paint('#15110e', 0), PIPE = paint('#4a4f50', 0);
+
+/** The same timber, planed and varnished: a little lighter and without the pattern of boards. */
+const joinery = (hex) => paint('#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * 1.12 + 6)).toString(16).padStart(2, '0')).join(''), 0);
 
 export const rect = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
@@ -46,7 +50,71 @@ export const posts = (f, e, y0, y1, step, w, d, hex, end = 0) => { const n = Mat
 export function facade(p, seed = 1, litGlass = ROOM) {
   const lists = new Map(), openings = [];
   let count = 0;
+  /** Door leaves in an opening: framed timber with sunk panels, a dark seam between them, handles and a kick plate. Above
+   * the transom a fanlight (`fan`), or more timber. `panes` = the upper panels are glass;
+   * `planks` = boards on iron straps, for medieval-looking and storehouse doors. */
+  const leaves = ({ w, h, rise, g, at, N, wood, bar, line, arch, point, panes = false, planks = Boolean(point), fan = !planks && litGlass === ROOM, many }) => {
+    const hw = w / 2, lintel = rise > 2.75 || (rise === h && h > 2.6 && h - 2.3 > 0.35) ? Math.max(2.3, Math.min(rise, 2.75)) : rise;
+    const top = h - lintel > 0.3 ? lintel : h, face = g + 0.07, n = w < 1.3 ? 1 : many && w > 2.4 ? 4 : 2, lw = w / n;
+    const flat = (hex, u0, u1, v0, v1, d) => f.quad(hex, at(u0, v0, d), at(u1, v0, d), at(u1, v1, d), at(u0, v1, d), N);
+    const slope = (hex, [a0, a1, b0, b1], da, [c0, c1, d0, d1], dc) => { // ring between two rectangles at different depths
+      const A = [[a0, b0], [a1, b0], [a1, b1], [a0, b1]], B = [[c0, d0], [c1, d0], [c1, d1], [c0, d1]];
+      for (let i = 0; i < 4; i++) { const k = (i + 1) % 4; f.quad(hex, at(...A[i], da), at(...A[k], da), at(...B[k], dc), at(...B[i], dc), N); }
+    };
+    const raised = (hex, u0, u1, v0, v1, d, d0 = g) => { flat(hex, u0, u1, v0, v1, d); slope(hex, [u0, u1, v0, v1], d, [u0 - 0.004, u1 + 0.004, v0 - 0.004, v1 + 0.004], d0); };
+    const oak = joinery(wood);
+    flat(SEAM, -hw, hw, 0, top, g);
+    for (let k = 0; k < n; k++) {
+      const u0 = -hw + k * lw + 0.012, u1 = u0 + lw - 0.024, m = Math.min(0.13, lw * 0.16), rails = [0.24, 1.0, top - m]; // tops of: bottom rail, lock rail; underside of the top rail
+      const inner = n === 1 || k % 2 === 0 ? u1 - m / 2 : u0 + m / 2; // the edge where two leaves meet
+      if (planks) {
+        raised(wood, u0, u1, 0, top, g + 0.05);
+        const far = inner > (u0 + u1) / 2 ? u0 : u1, tip = far + (inner - far) * 0.86;
+        for (const v of [0.35, top * 0.52, top - 0.4]) raised(IRONWORK, Math.min(far, tip), Math.max(far, tip), v, v + 0.07, g + 0.07, g + 0.05);
+        raised(IRONWORK, inner - 0.05, inner + 0.05, 1.0, 1.24, g + 0.065, g + 0.05); raised(IRONWORK, inner - 0.02, inner + 0.02, 1.02, 1.16, g + 0.11, g + 0.05);
+        continue;
+      }
+      flat(oak, u0, u0 + m, 0, top, face); flat(oak, u1 - m, u1, 0, top, face);
+      flat(oak, u0 + m, u1 - m, 0, rails[0], face); flat(oak, u0 + m, u1 - m, rails[1] - 0.14, rails[1], face); flat(oak, u0 + m, u1 - m, rails[2], top, face);
+      for (const [v0, v1, pane] of [[rails[0], rails[1] - 0.14, false], [rails[1], rails[2], panes]]) {
+        const a = [u0 + m, u1 - m, v0, v1], b = [a[0] + 0.03, a[1] - 0.03, v0 + 0.03, v1 - 0.03];
+        slope(oak, a, face, b, g + 0.025);
+        if (pane) { flat(LIT, b[0], b[1], b[2], b[3], g + 0.025); continue; }
+        const c = [b[0] + 0.05, b[1] - 0.05, b[2] + 0.05, b[3] - 0.05];
+        flat(oak, ...b, g + 0.025); slope(oak, c, g + 0.055, b, g + 0.027); flat(oak, ...c, g + 0.056);
+      }
+      if (fan) raised(BRASS, u0 + 0.05, u1 - 0.05, 0.05, 0.17, face + 0.008, face);
+      raised(BRASS, inner - 0.022, inner + 0.022, 0.92, 1.2, face + 0.012, face); raised(BRASS, inner - 0.014, inner + 0.014, 0.96, 1.16, face + 0.06, face);
+    }
+    if (top === h) return;
+    // Above the leaves: the rest of the outline, from the transom up.
+    const clip = line.map(([u, v]) => [Math.max(-hw, Math.min(hw, u)), Math.max(top, v)]), d = g + 0.02;
+    for (let i = 1; i + 1 < clip.length; i++) if (clip[i][1] > top || clip[i + 1][1] > top) f.tri(fan ? LIT : wood, at(...clip[0], d), at(...clip[i], d), at(...clip[i + 1], d), N);
+    raised(planks ? wood : oak, -hw, hw, top - 0.05, top + 0.1, g + 0.1);
+    const spoke = (u0, v0, u1, v1, r = 0.028) => { const l = Math.hypot(u1 - u0, v1 - v0), a = (-(v1 - v0) / l) * r, b = ((u1 - u0) / l) * r; f.quad(planks ? IRONWORK : bar === wood ? oak : bar, at(u0 - a, v0 - b, d + 0.03), at(u0 + a, v0 + b, d + 0.03), at(u1 + a, v1 + b, d + 0.03), at(u1 - a, v1 - b, d + 0.03), N); };
+    const edge = (u) => (point ? rise + Math.sqrt(Math.max(0, w * w - (Math.abs(u) + hw) ** 2)) : arch ? rise + (h - rise) * Math.sqrt(1 - (u / hw) ** 2) : h);
+    if (arch === true && h - top < hw * 1.6) { // a fan of bars round a small half circle
+      const q = hw * 0.32, c = Math.max(top + 0.1, rise);
+      if (rise - top > 0.35) spoke(-hw, rise, hw, rise);
+      for (let i = 1; i < 5; i++) { const a = (Math.PI * i) / 5; spoke(Math.cos(a) * q, c + Math.sin(a) * q, Math.cos(a) * hw, Math.min(h, rise + Math.sin(a) * hw)); }
+      for (let i = 0; i < 6; i++) { const a = (Math.PI * i) / 6, b = (Math.PI * (i + 1)) / 6; spoke(Math.cos(a) * q, c + Math.sin(a) * q, Math.cos(b) * q, c + Math.sin(b) * q); }
+    } else {
+      const k = Math.max(2, Math.round(w / 0.6));
+      for (let i = 1; i < k; i++) { const u = -hw + (w * i) / k; spoke(u, top + 0.1, u, edge(u)); }
+      if (rise - top > 1) spoke(-hw, rise, hw, rise);
+    }
+  };
   const f = {
+    /** Rainwater pipe at distance `t` along a wall, from the ground to a hopper under the eaves; `out` clears the cornices. */
+    drain(e, t, y0, y1, { out = 0.1, hex = PIPE } = {}) {
+      const x = e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, z = e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len, [nx, nz] = e.n, r = 0.06;
+      const P = (u, d) => [x + nz * u + nx * (out + r + d), z - nx * u + nz * (out + r + d)], hexa = Array.from({ length: 6 }, (_, i) => P(Math.cos((i * Math.PI) / 3) * r, Math.sin((i * Math.PI) / 3) * r));
+      f.walls(hexa, y0, y1 - 0.3, hex);
+      f.block(x, z, nx, nz, 0.32, y1 - 0.34, y1, out + 0.24, hex);
+      for (let y = y0 + 2.2; y < y1 - 1; y += 2.8) f.block(x, z, nx, nz, 0.17, y, y + 0.05, out + 2 * r + 0.015, hex);
+    },
+    /** The same at `t` from both ends of a wall. */
+    drains(e, t, y0, y1, o) { f.drain(e, t, y0, y1, o); f.drain(e, e.len - t, y0, y1, o); },
     tri(hex, a, b, c, dir) {
       const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
       const d = (uy * vz - uz * vy) * dir[0] + (uz * vx - ux * vz) * dir[1] + (ux * vy - uy * vx) * dir[2];
@@ -77,24 +145,28 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       const { frame = C.trim, fw = 0.16, out = 0.09, bars = [1, 2], arch = false, sill = 0, hood = 0, lit = 0.4, proud = 0 } = o;
       const glass = o.glass ?? (hash01(seed * 7919 + count) < lit ? litGlass : UNLIT);
       count++;
+      // Timber with an upright in it and few rails is a door; many rails are louvres.
+      const door = o.door ?? (typeof o.glass === 'string' && kindOf(o.glass) === KIND.wood && bars[0] > 0 && bars[1] < 4);
+      const smooth = w >= 1.2 && y < 12; // near the street: more corners in the arch
       x += nx * proud; z += nz * proud;
       const N = [nx, 0, nz], hw = w / 2, spring = h - w * 0.866, at = (u, v, d) => [x + nz * u + nx * d, y + v, z - nx * u + nz * d], pt = (q, d) => at(q[0], q[1], d);
       const line = (e) => { // outline from the bottom right corner, counter-clockwise
         const l = [[hw + e, -e]];
         if (o.point) { // Gothic: two arcs struck from the opposite springing points
-          const r = w + e, q = Math.acos(hw / r), n = 4;
+          const r = w + e, q = Math.acos(hw / r), n = smooth ? 6 : 4;
           for (let i = 0; i <= n; i++) l.push([-hw + r * Math.cos((q * i) / n), spring + r * Math.sin((q * i) / n)]);
           for (let i = n - 1; i >= 0; i--) l.push([hw - r * Math.cos((q * i) / n), spring + r * Math.sin((q * i) / n)]);
         } else if (!arch) l.push([hw + e, h + e], [-hw - e, h + e]);
-        else { const r = arch === true ? hw : arch, top = h - r, n = 6; for (let i = 0; i <= n; i++) { const q = (i / n) * Math.PI; l.push([Math.cos(q) * (hw + e), top + Math.sin(q) * (r + e)]); } }
+        else { const r = arch === true ? hw : arch, top = h - r, n = smooth ? 10 : 6; for (let i = 0; i <= n; i++) { const q = (i / n) * Math.PI; l.push([Math.cos(q) * (hw + e), top + Math.sin(q) * (r + e)]); } }
         l.push([-hw - e, -e]);
         return l;
       };
-      const inn = line(0), sash = bars[0] && w > 0.7 ? line(-0.07) : null;
+      const inn = line(0), sash = !door && bars[0] && w > 0.7 ? line(-0.07) : null;
+      const rise = o.point ? spring : arch ? h - (arch === true ? hw : arch) : h;
       const depth = o.depth ?? (typeof o.glass === 'string' && !bars[0] ? 0.32 : 0.2);
       // The hole is a little larger than the opening: its edge hides behind the frame.
       openings.push({ x, y, z, nx, nz, depth, line: line(fw * 0.4), set: (g) => { // g = where the glass stands: 0.02 = flat
-      for (let i = 1; i + 1 < inn.length; i++) f.tri(glass, pt(inn[0], g), pt(inn[i], g), pt(inn[i + 1], g), N);
+      if (!door) for (let i = 1; i + 1 < inn.length; i++) f.tri(glass, pt(inn[0], g), pt(inn[i], g), pt(inn[i + 1], g), N);
       if (g < 0 && sash) sash.forEach((a, i) => { const k = (i + 1) % sash.length; f.quad(o.bar ?? frame, pt(a, g + 0.04), pt(sash[k], g + 0.04), pt(inn[k], g + 0.04), pt(inn[i], g + 0.04), N); });
       if (fw) {
         const ext = line(fw), n = inn.length;
@@ -107,7 +179,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
         }
       }
       const bar = (u0, u1, v0, v1) => f.quad(o.bar ?? frame, at(u0, v0, g + 0.03), at(u1, v0, g + 0.03), at(u1, v1, g + 0.03), at(u0, v1, g + 0.03), N);
-      const rise = o.point ? spring : arch ? h - (arch === true ? hw : arch) : h;
+      if (door) { leaves({ w, h, rise, g, at, N, wood: o.glass, bar: o.bar ?? o.glass, line: line(0), arch, point: o.point, panes: o.panes, fan: o.fan, planks: o.planks, many: bars[0] > 2 }); return; }
       for (let i = 1; i <= bars[0]; i++) { const u = -hw + (w * i) / (bars[0] + 1); bar(u - 0.035, u + 0.035, 0, o.point ? spring + Math.sqrt(w * w - (Math.abs(u) + hw) ** 2) : arch ? rise + (h - rise) * Math.sqrt(1 - (u / hw) ** 2) : h); }
       for (let i = 1; i <= bars[1]; i++) { const v = (rise * i) / (bars[1] + (arch || o.point ? 0 : 1)); bar(-hw, hw, v - 0.03, v + 0.03); }
       } });

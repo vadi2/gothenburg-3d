@@ -26,10 +26,14 @@ const TORSO = [[-0.15, 0.19, 0.16, -0.021, 2.3], [-0.06, 0.188, 0.16, -0.021, 2.
 /** Folds: loose cloth gathers at the waist and falls in soft pleats to the hem; pulls towards the armpits. */
 function creases(a, y) {
   const w = wrap(a), waist = bell(y, 0.05, 0.075), hem = smooth(0.02, -0.15, y);
-  return waist * 0.0055 * Math.sin(y * 105 + Math.sin(w * 2 + 0.6) * 2.4) * (0.6 + 0.4 * Math.cos(w * 3 + 1))
-    + hem * 0.0065 * Math.sin(w * 7 + Math.sin(w * 2) * 1.3)
+  const back = smooth(1.5, 2.3, Math.abs(w));
+  return waist * 0.0075 * Math.sin(y * 105 + Math.sin(w * 2 + 0.6) * 2.4) * (0.6 + 0.4 * Math.cos(w * 3 + 1))
+    + back * bell(y, 0.2, 0.13) * 0.006 * Math.sin(y * 62 + Math.abs(Math.PI - Math.abs(w)) * 5 + Math.sin(w * 5) * 0.8) // the back pulls towards the arms
+    + hem * (0.0075 + 0.0045 * back) * Math.sin(w * 7 + Math.sin(w * 2) * 1.3) + back * smooth(0.1, -0.02, y) * 0.004 * Math.sin(w * 11 + y * 14)
     + bell(y, 0.33, 0.07) * 0.004 * Math.sin(y * 85 - Math.abs(w) * 7) * bell(Math.abs(w), 1.2, 0.5);
 }
+/** Paint for creased cloth: darker down in the folds. crease(x, y, z) gives their height in metres. */
+const creased = (color, crease, amount) => { const c = cloth(color, amount); return (x, y, z) => { const w = Math.min(1.12, Math.max(0.6, 1 + 26 * crease(x, y, z))); return c(x, y, z).map((v) => v * w); }; };
 function onCoat(a, y, out = 0) {
   const [, rx, rz, z, n] = rowAt(TORSO, y, 5), e = 2 / n, c = Math.cos(a), s = Math.sin(a), b = creases(a, y) + out;
   return [Math.sign(s) * Math.abs(s) ** e * rx + s * b, y, z + Math.sign(c) * Math.abs(c) ** e * rz + c * b];
@@ -54,7 +58,7 @@ function strap(points, half, thick, across = [1, 0, 0], steps = points.length * 
 
 export function body() {
   const k = new Kit(), span = TORSO[TORSO.length - 1][0] - TORSO[0][0], yAt = (t) => TORSO[0][0] + t * span;
-  k.add('cloth', stack(TORSO, 40, 36, (a, t) => creases(a, yAt(t))), cloth(COAT), spine);
+  k.add('cloth', stack(TORSO, 40, 36, (a, t) => creases(a, yAt(t))), creased(COAT, (x, y, z) => creases(Math.atan2(x, z), y)), spine);
   const hoop = (y0, y1, out, sides = 40) => stack([y0, y0 + 0.002, (y0 + y1) / 2, y1 - 0.002, y1].map((y, i) => { const [, rx, rz, z, n] = rowAt(TORSO, y, 5), o = i % 4 ? out : -0.004; return [y, rx + o, rz + o, z, n]; }), sides, 0, (a, t) => creases(a, y0 + t * (y1 - y0)));
   k.add('reflex', hoop(0.205, 0.24, 0.0022), REFLEX, spine);
   k.add('cloth', hoop(-0.152, -0.128, 0.0035), cloth(COAT), spine);
@@ -88,8 +92,10 @@ function sleeve(k, s) {
     return [[CHEST, c], [up, (1 - c) * (1 - f)], [fore, (1 - c) * f]];
   };
   const table = [[0.062, 0.02, 0.026], [0.05, 0.04, 0.05], [0.02, 0.056, 0.066], [-0.03, 0.06, 0.069], [-0.12, 0.057, 0.062], [-0.22, 0.052, 0.055], [-0.28, 0.051, 0.055], [-0.36, 0.049, 0.051], [-0.47, 0.041, 0.042], [-0.515, 0.039, 0.039], [-0.53, 0.036, 0.036]];
-  const folds = (a, t) => { const at = 0.062 - t * 0.592, w = wrap(a); return bell(at, -0.27, 0.075) * 0.0055 * Math.sin(at * 150 + Math.cos(w) * 2.2) + bell(at, -0.48, 0.05) * 0.0045 * Math.sin(at * 190 + w) + bell(at, -0.05, 0.06) * 0.003 * Math.sin(w * 5 + at * 60); };
-  k.add('cloth', stack(table.map(([d, ...r]) => [y + d, ...r]), 20, 38, folds, s * x), cloth(COAT), skin);
+  const folds = (a, t) => { const at = 0.062 - t * 0.592, w = wrap(a); return bell(at, -0.27, 0.07) * (0.0065 + 0.0025 * Math.cos(w)) * Math.sin(at * 150 + Math.cos(w) * 2.2) + bell(at, -0.47, 0.055) * 0.006 * Math.sin(at * 190 + w)
+    + bell(at, -0.14, 0.07) * 0.0045 * Math.sin(at * 75 + w * 2) + bell(at, -0.03, 0.05) * 0.004 * Math.sin(w * 5 + at * 60); };
+  const crease = (px, py, pz) => folds(Math.atan2(px - s * x, pz), (0.062 - (py - y)) / 0.592);
+  k.add('cloth', stack(table.map(([d, ...r]) => [y + d, ...r]), 24, 44, folds, s * x), creased(COAT, crease), skin);
   k.add('cloth', stack([[y - 0.532, 0.036, 0.036], [y - 0.53, 0.0415, 0.0415], [y - 0.512, 0.0425, 0.0425], [y - 0.5, 0.039, 0.039]], 24, 0, null, s * x), cloth(LINING), skin);
   k.add('reflex', stack([[y - 0.413, 0.044, 0.046], [y - 0.411, 0.0495, 0.0515], [y - 0.392, 0.0505, 0.053], [y - 0.39, 0.045, 0.047]], 26, 0, null, s * x), REFLEX, skin);
 }
@@ -154,20 +160,21 @@ function face(a, t) {
     + 0.0035 * bell(w, 0.17, 0.07) * bell(y, 0.126, 0.007)
     - 0.0085 * bell(w, 0.36, 0.17) * bell(y, 0.162, 0.013) + 0.0035 * bell(w, 0.35, 0.25) * bell(y, 0.18, 0.009) // eyes, brow
     + 0.004 * bell(w, 0.62, 0.25) * bell(y, 0.13, 0.022) // cheeks
-    + 0.0042 * bell(w, 0, 0.19) * (bell(y, 0.101, 0.0042) + bell(y, 0.0915, 0.0048)) - 0.003 * bell(w, 0, 0.26) * bell(y, 0.0965, 0.0022) // lips
+    + 0.002 * bell(w, 0, 0.33) * bell(y, 0.1012, 0.0042) + 0.0028 * bell(w, 0, 0.27) * bell(y, 0.091, 0.005) - 0.0018 * bell(w, 0, 0.38) * bell(y, 0.0965, 0.0022) // lips
     - 0.003 * bell(w, 0, 0.3) * bell(y, 0.079, 0.007) + 0.005 * bell(w, 0, 0.3) * bell(y, 0.058, 0.012); // chin
 }
 export function head() {
   const k = new Kit(), base = rgb(SKIN), warm = rgb('#cf7f62'), lips = rgb('#b1594c');
   const tone = (x, y, z) => {
     let c = mix(base, warm, 0.55 * bell(Math.abs(x), 0.042, 0.02) * bell(y, 0.128, 0.018) * smooth(0.04, 0.07, z) + 0.45 * bell(x, 0, 0.013) * bell(y, 0.13, 0.01) * smooth(0.08, 0.1, z));
-    if (z > 0.05) c = mix(c, lips, 0.6 * smooth(1.15, 0.7, Math.hypot(x / 0.0235, (y - 0.0962) / 0.0098)));
+    if (z > 0.05) c = mix(c, lips, 0.6 * smooth(1.15, 0.7, Math.hypot(x / 0.0275, (y - 0.0962) / 0.0088)));
     return c;
   };
   k.add('skin', stack(SKULL, 60, 48, face), tone);
   k.add('skin', stack([[-0.05, 0.062, 0.062, -0.012], [0, 0.049, 0.053, -0.01], [0.05, 0.0465, 0.052, -0.004], [0.1, 0.048, 0.056, 0]], 24, 8), tone);
-  k.add('skin', pipe([-1, -0.5, 0, 0.5, 1].map((t) => { const [, rx, rz, z] = rowAt(SKULL, 0.0966, 4), a = t * 0.27; return [Math.sin(a) * rx, 0.0966 + 0.0012 * t * t - 0.0004, z + Math.cos(a) * (rz + face(a, (0.0966 - 0.034) / 0.234))]; }), 0.0009, 5, 14), '#7a3a32');
+  k.add('skin', pipe([-1, -0.5, 0, 0.5, 1].map((t) => { const [, rx, rz, z] = rowAt(SKULL, 0.0966, 4), a = t * 0.36; return [Math.sin(a) * rx, 0.0966 + 0.0018 * t * t - 0.0006, z + Math.cos(a) * (rz + face(a, (0.0966 - 0.034) / 0.234))]; }), 0.0009, 5, 14), '#7a3a32');
   for (const s of [1, -1]) {
+    k.add('skin', ball(0.0026, [s * 0.0062, 0.1185, 0.1035], [1.1, 0.7, 1.5], 8, 6), '#5a2a20'); // nostril
     const e = [s * 0.0315, 0.1615, 0.0795];
     k.add('eye', ball(0.0118, e, [1.15, 0.85, 0.8], 16, 10), '#efeae4');
     k.add('eye', ball(0.0056, [e[0], e[1], e[2] + 0.0072], [1, 1, 0.5], 12, 8), '#3d5a63').add('eye', ball(0.0027, [e[0], e[1], e[2] + 0.0092], [1, 1, 0.5], 8, 6), '#0c0c0e');

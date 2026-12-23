@@ -124,6 +124,7 @@ function museum(p, f, drop) {
   const [ln, , ls, lw] = edges(long), [hn, he, hs, hw] = edges(head), door = (e, x) => (i) => Math.abs(e.a[0] + ((e.b[0] - e.a[0]) * (i + 0.5)) / 17 - x) < 3.2;
   const hill = { low: false };
   front(ln, 17, E1, hill); front(ls, 17, E1, { skip: door(ls, -29.56) }); front(lw, 6, E1, hill); front(he, 9, E2); front(hs, 9, E2);
+  f.drains(ls, (ls.len / 17) * 3 + 0.62, -drop, E1 - 1.1, { out: 0.21 }); f.drains(hs, hs.len / 9 + 0.62, -drop, E2 - 1.1, { out: 0.21 }); f.drains(he, he.len / 9 + 0.62, -drop, E2 - 1.1, { out: 0.21 });
   // A full cellar storey towards the valley.
   f.row(hs, 9, -3.4, 1.7, 2.3, cellar(0.2, { bars: [1, 1], sill: 0.2 })); f.row(he, 9, -3.4, 1.7, 2.3, cellar(0.2, { bars: [1, 1], sill: 0.2, skip: (i) => Math.abs(he.a[1] + ((he.b[1] - he.a[1]) * (i + 0.5)) / 9 - 20) > 4 }));
   front(span(hn, 0, 13.3), 3, E2, hill); front(span(hn, 29.4, 43.5), 3, E2, hill); front(span(hw, hw.len - 45 + 0.1, 19.4), 4, E2);

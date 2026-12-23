@@ -113,6 +113,13 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       return best;
     },
 
+    /**
+     * Compile the shaders of a mesh that will only be made when the player comes near, before that: see
+     * warm-programs.js. `what`: a mesh like it (`likeMesh`), or a function that compiles one program.
+     */
+    prepare(what) { ctx._prepare.push(what); },
+    _prepare: [],
+
     /** Work that goes on (in a worker) while later features build. Boot waits for it before the first frame. */
     background(name, promise) {
       promise.catch(() => {}); // reported by boot

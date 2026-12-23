@@ -28,7 +28,7 @@ function synagogue(p, f, drop) {
   f.hip(-15.2, 14.4, -6.9, 6.9, EAVE, 15.4, SLATE, { over: 0.4, end: 5 });
   for (const e of [north, south]) { // the street climbs along the sides: low windows only where they clear it
     const run = e === north ? span(e, 0, 26) : span(e, e.len - 26, e.len);
-    f.row(run, 7, 5.8, 1.3, 3.3, { ...w, bars: [1, 3] }); f.row(run, 7, 1.9, 1.1, 2.1, { ...w, bars: [1, 2], skip: (i) => bay(run, 7, i)[0] < 2 }); frieze(run, EAVE - 0.4);
+    f.row(run, 7, 5.8, 1.3, 3.3, { ...w, bars: [1, 3] }); f.row(run, 7, 1.9, 1.1, 2.1, { ...w, bars: [1, 2], skip: (i) => bay(run, 7, i)[0] < 2 }); frieze(run, EAVE - 0.4); f.drains(run, 26 / 7 + 0.52, -drop, EAVE - 0.95, { out: 0.21 });
     for (let i = 0; i <= 7; i++) f.pilaster(run, Math.min(Math.max((26 * i) / 7, 0.35), 25.65), 0.8, EAVE - 0.95, 0.6, 0.18, SAND, false);
     f.band(rect(-15.2, 14.4, -6.9, 6.9), 4.95, 5.15, 0.08, SAND_TRIM);
   }
@@ -66,9 +66,10 @@ function eggers(p, f, drop) {
     const n = Math.round(e.len / 3), mid = (n - 1) / 2, dy = [0, 9.6, 12.7];
     f.row(e, n, 0.95, 1.7, 3, { ...w, arch: true, bars: [1, 2], lit: 0.8, skip: (i) => i === Math.floor(mid) });
     f.row(e, n, 5.9, 1.2, 2.3, { ...w, at: (i) => (i % 2 ? { hood: 0.24 } : { pediment: 0.42 }) }); f.row(e, n, dy[1], 1.15, 2, w); f.row(e, n, dy[2], 1.1, 1.6, w);
+    f.drains(e, e.len / n, -drop, EAVE - 0.9, { out: 0.31 });
     // Door in the middle, a balcony over it.
     const [x, z] = bay(e, n, Math.floor(mid)), [nx, nz] = e.n;
-    f.window(x, z, nx, nz, 0.15, 1.9, 3.7, { arch: true, glass: OAK, frame: CREAM, fw: 0.3, out: 0.2, bars: [1, 1], bar: paint('#6a4a30', 'wood') });
+    f.window(x, z, nx, nz, 0.15, 1.9, 3.7, { proud: 0.17, arch: true, glass: OAK, frame: CREAM, fw: 0.3, out: 0.2, bars: [1, 1], bar: paint('#6a4a30', 'wood') });
     if (e.len > 25) {
       f.block(x, z, nx, nz, 5.4, 4.72, 4.98, 1.3, CREAM); for (const s of [-1, 1]) f.block(x + nz * s * 2.2, z - nx * s * 2.2, nx, nz, 0.35, 3.95, 4.72, 0.9, CREAM);
       const P = (u, d) => [x + nz * u + nx * d, z - nx * u + nz * d], rail = (a, b) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.round(len / 0.16); for (const y of [5.05, 5.95]) p.limb([a[0], y, a[1]], [b[0], y, b[1]], 0.03, 0.03, IRON, 4); for (let i = 0; i <= m; i++) p.limb([a[0] + ((b[0] - a[0]) * i) / m, 4.98, a[1] + ((b[1] - a[1]) * i) / m], [a[0] + ((b[0] - a[0]) * i) / m, 5.95, a[1] + ((b[1] - a[1]) * i) / m], 0.014, 0.014, IRON, 3); };
@@ -104,12 +105,13 @@ function residence(p, f, drop) {
     f.row(e, n, 6.2, 1.4, 3, { ...w, bars: [1, 3], at: (i) => (i % 2 ? { hood: 0.26 } : { pediment: 0.5 }), skip: o.skipMain }); f.row(e, n, 11.2, 1.3, 2.3, w); f.row(e, n, 14.35, 1.15, 0.95, { ...w, bars: [1, 0], sill: 0 });
   };
   const wing = (front.len - 16) / 2; storeys(span(front, 0.4, wing - 0.4), 7); storeys(span(front, wing + 16.4, front.len - 0.4), 7);
+  for (const t of [0.45, wing - 0.5]) f.drains(front, t, -drop, EAVE - 0.95, { out: 0.23 });
   storeys(east, 4, { high: true }); storeys(west, 4); storeys(span(rear, 7.4, 19), 3, { high: true }); storeys(span(rear, 19.2, 47.5), 8, { high: true });
   // Middle part: five bays between tall pilasters, a balcony, a pediment.
   f.band(R, -drop, 0.9, 0.2, C.granite); f.walls(R, 0.9, 4.9, ROYAL_LOW); f.band(R, 4.9, 5.25, 0.22, ROYAL_TRIM); f.walls(R, 5.25, EAVE, ROYAL); f.band(R, EAVE - 0.95, EAVE - 0.75, 0.12, ROYAL_TRIM); f.band(R, EAVE - 0.45, EAVE, 0.6, ROYAL_TRIM);
   storeys(mid, 5, { skip: (i) => i === 2 }); for (let i = 0; i <= 5; i++) f.pilaster(mid, Math.min(Math.max(3.2 * i, 0.45), 15.55), 5.25, 14, 0.62, 0.22, ROYAL_TRIM);
   f.pediment(X, -26.7, 0, -1, 16, EAVE, 3.2, 8, ROYAL, ROYAL_TRIM, BLUE_TIN, 0.6);
-  f.window(X, -26.7, 0, -1, 0.35, 2.3, 3.9, { arch: true, glass: OAK, frame: ROYAL_TRIM, fw: 0.3, out: 0.25, bars: [1, 1], bar: paint('#6d4c31', 'wood') });
+  f.window(X, -26.7, 0, -1, 0.35, 2.3, 3.9, { proud: 0.17, arch: true, glass: OAK, frame: ROYAL_TRIM, fw: 0.3, out: 0.25, bars: [1, 1], bar: paint('#6d4c31', 'wood') });
   for (const u of [-2.4, -1.6, 1.6, 2.4]) { f.block(X + u, -26.7, 0, -1, 0.32, 4.2, 4.82, 1, ROYAL_TRIM); f.block(X + u, -26.7, 0, -1, 0.26, 3.75, 4.2, 0.55, ROYAL_TRIM); }
   p.box(5.8, 0.38, 1.5, ROYAL_TRIM, X, 5.01, -27.45);
   for (const [a, b] of [[[2.7, -28.05], [-2.7, -28.05]], [[2.7, -26.9], [2.7, -28.05]], [[-2.7, -28.05], [-2.7, -26.9]]]) f.balustrade([X + a[0], a[1]], [X + b[0], b[1]], 5.2, ROYAL_TRIM);

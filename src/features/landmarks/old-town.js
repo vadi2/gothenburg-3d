@@ -47,6 +47,7 @@ function borsen(p, f, drop) {
     for (let i = 0; i <= n; i++) if (!middle || Math.abs(i - n / 2) > 2) f.pilaster(e, Math.min(Math.max(i * step, 0.5), e.len - 0.5), 6.1, 16.4, 0.7, 0.16, C.trim);
   };
   wall(front, 9, true); wall(right, 14); wall(left, 14); wall(back, 9);
+  for (const e of [right, left]) f.drains(e, 50.4 / 14 + 0.5, -drop, 16.4, { out: 0.36 });
   // The five middle bays: an open loggia on six columns, arched state-room windows behind a balcony.
   const step = 31 / 9, x0 = -2.5 * step, x1 = 2.5 * step, d = 2.6;
   f.block(0, 0, 0, 1, x1 - x0 + 1.6, -drop, 0.45, d + 0.4, C.granite);
@@ -90,6 +91,7 @@ function radhuset(p, f, drop) {
     f.row(e, n, 1.7, 1.25, 2.1, { ...w, skip }); f.row(e, n, 5.9, 1.25, 2.3, { ...w, hood: 0.22 }); f.row(e, n, 9.5, 1.25, 1.75, w);
   };
   wall(front, 11, (i) => i === 5); wall(left, 14); wall(back, 11);
+  f.drains(front, 5.45, -drop, EAVE - 0.55, { out: 0.13 }); f.drains(left, (43.2 / 14) * 2, -drop, EAVE - 0.55, { out: 0.13 }); f.drains(back, 6, -drop, EAVE - 0.55, { out: 0.13 });
   for (const { a, b, n, len } of edges(yard)) f.row({ a, b, n: [-n[0], -n[1]], len }, 5, 5.9, 1.2, 2.1, w);
   // Giant pilasters: at the corners and round the three middle bays, which carry the pediment.
   const step = 33 / 11, mid = [4, 5, 6, 7].map((i) => i * step);
@@ -148,6 +150,7 @@ function tyska(p, f, drop) {
   }
   f.window(15.2, 11.1, 0, 1, 0.9, 1.7, 3.2, { glass: DOOR, arch: true, bars: [1, 0], frame: STONE, fw: 0.28 });
   p.steps(15.2, 11.2, 0, 1, 2.6, 0.9, 0.9);
+  for (const e of [south, north]) f.drains(e, 1 + ((e.len - 2) * 2) / 7 + 0.6, -drop, EAVE - 0.5, { out: 0.16 });
   f.window(15.2, 11.1, 0, 1, 5.6, 1.9, 3.4, { ...tall, bars: [2, 3] });
   for (const e of edges(choir)) if (e.len > 4.5 && e.n[0] < 0.9 && e.n[0] > -0.5) f.row(e, 1, 3, 1.7, 5.6, tall);
 
@@ -200,6 +203,7 @@ function ostindiska(p, f, drop) {
   const dorm = (e, t) => f.dormer(e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len - e.n[0] * 0.5, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len - e.n[1] * 0.5, ...e.n, EAVE + 0.7, 1.7, 1.9, 1.6, C.trim, VERDIGRIS, { lit: 0.2 });
   const N = 19;
   wall(front, N, (i) => i === 9); wall(right, 15); wall(left, 15); wall(back, N);
+  for (const [e, n] of [[front, N], [back, N], [left, 15], [right, 15]]) f.drains(e, 0.8 + ((e.len - 1.6) / n) * 3, -drop, EAVE - 0.5, { out: 0.15 });
   for (const y of yards) for (const { a, b, n, len } of edges(y)) { const e = { a, b, len, n: [-n[0], -n[1]] }, k = Math.round(len / 3.6); f.row(e, k, 1.9, 1.3, 2.3, w); f.row(e, k, 6.4, 1.3, 2.7, w); f.row(e, k, 10.7, 1.3, 2, w); }
   // Five middle bays step forward a little, framed by stone lesenes, with the pediment above.
   const s = (2 * W - 1.6) / N, c = s * 2.5;
@@ -222,10 +226,11 @@ function kronhuset(p, f, drop) {
   f.hip(-23.5, 23.5, -7.6, 7.6, EAVE, 21, VERDIGRIS, { over: 0.45, end: 4.2 });
   const w = { frame: RED_DARK, fw: 0.14, bar: C.trim, bars: [1, 2], lit: 0.3 };
   for (const e of [north, south]) {
+    f.drains(e, 0.45, -drop, EAVE - 0.4, { out: 0.16 });
     const n = 11, door = (i) => (e === south ? i === 3 || i === 7 : i === 5);
     f.row(e, n, 1.5, 1.15, 1.7, { ...w, margin: 1, arch: 0.3, skip: door });
     f.row(e, n, 4.5, 1.15, 1.8, { ...w, margin: 1, arch: 0.3 }); f.row(e, n, 7.4, 1.15, 1.5, { ...w, margin: 1, arch: 0.3 });
-    f.row(e, n, 0.6, 1.9, 2.8, { glass: GREEN_DOOR, frame: STONE, fw: 0.3, arch: 0.5, bars: [1, 0], margin: 1, skip: (i) => !door(i) });
+    f.row(e, n, 0.6, 1.9, 2.8, { glass: GREEN_DOOR, frame: STONE, fw: 0.3, arch: 0.5, bars: [1, 0], planks: true, margin: 1, skip: (i) => !door(i) });
     for (let i = 0; i < n; i++) { // iron wall anchors between the storeys
       const t = 1 + ((e.len - 2) / n) * i, x = e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len;
       for (const y of [3.75, 6.85]) f.block(x, e.a[1], ...e.n, 0.08, y - 0.35, y + 0.35, 0.05, C.dark);
