@@ -186,7 +186,7 @@ async function build(ctx) {
     const r = inLane(m.x, m.z, 0.3);
     if (!r) return;
     const nx = Math.cos(r.dir), nz = -Math.sin(r.dir);
-    for (let d = 0.2; d <= 6; d += 0.2) for (const k of [d, -d]) {
+    for (let d = 0.2; d <= 12; d += 0.2) for (const k of [d, -d]) {
       const x = m.x + nx * k, z = m.z + nz * k;
       if (inLane(x, z, -0.4) || nearestTrack(x, z, MAST_CLEAR) || ctx.blockedAt(x, z) || afloat(x, z)) continue;
       m.x = x; m.z = z; offLane++;
@@ -249,7 +249,7 @@ async function build(ctx) {
       if (ctx.blockedAt(px, pz)) return null;
       if (nearestTrack(px, pz, MAST_CLEAR)) continue;
       const r = ctx.nearestRoad(px, pz, 8, drivable);
-      if (!r || r.dist > (r.seg.width || 4) / 2 + 0.3) return d;
+      if ((!r || r.dist > (r.seg.width || 4) / 2 + 0.3) && !inLane(px, pz, -0.3)) return d; // a path may be nearer than the street that covers this spot
     }
     return null;
   }

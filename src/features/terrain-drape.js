@@ -44,14 +44,14 @@ export default {
     const large = [];
     for (const [mesh, follows, lift, tol] of jobs) {
       const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
-      const job = { position: g.attributes.position.array, color: g.attributes.color && floats(g.attributes.color), follows, lift, tol };
+      const job = { position: g.attributes.position.array, color: g.attributes.color && floats(g.attributes.color), follows, lawns: mesh.name === 'landuse', lift, tol };
       if (job.position.length / 9 < SMALL) finish(mesh, drape(job, terrain));
       else large.push({ mesh, job });
       if (mesh.name === 'landuse') {
         // Parks, lawns and pitches overlap at the same height. Let the later one win, as on the flat
         // map: draw them last, straight after the terrain, without writing depth.
         mesh.material.depthWrite = false;
-        groundSurface(THREE, mesh.material, false, ctx.quality);
+        groundSurface(ctx, mesh.material, false);
         const last = new THREE.Group(); // a group's order outranks the order of single meshes
         last.renderOrder = 2;
         ctx.scene.add(last);
@@ -63,8 +63,8 @@ export default {
 };
 
 /** Shares the layers out over a few workers. What a worker does not deliver is made here instead. */
-async function drapeInWorkers(layers, { cols, rows, cell, x0, z0, h }, finish) {
-  const grid = { cols, rows, cell, x0, z0, h };
+async function drapeInWorkers(layers, { cols, rows, cell, x0, z0, h, pavedMap }, finish) {
+  const grid = { cols, rows, cell, x0, z0, h, pavedMap };
   const share = Array.from({ length: Math.min(WORKERS, layers.length) }, () => ({ size: 0, jobs: [] }));
   const order = layers.map(({ job }, id) => ({ id, job })).sort((a, b) => b.job.position.length - a.job.position.length);
   for (const entry of order) {

@@ -9,6 +9,7 @@ import { Grid } from '../core/spatial.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
 import { highwayLanes, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
+import { createParked } from '../traffic/parked.js';
 import { buildCar } from './cars/body.js';
 import { CARS, PAINTS } from './cars/specs.js';
 
@@ -37,9 +38,10 @@ const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to whe
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
-const TYPES = Object.entries({ hatch: 0.33, estate: 0.12, van: 0.14, bus: 0 }).map(([name, share]) => typeOf(name, share, SPECS[name]));
-// Built in Gothenburg, see cars/specs.js: about four in ten, nearly all of them from this century.
-for (const [name, share] of Object.entries({ v60: 0.09, v70: 0.1, v90: 0.06, xc60: 0.09, xc90: 0.045, e740: 0.01, e240: 0.009, s240: 0.006 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
+const TYPES = Object.entries({ hatch: 0.309, estate: 0.12, van: 0.14, bus: 0 }).map(([name, share]) => typeOf(name, share, SPECS[name]));
+// Built in Gothenburg, see cars/specs.js: about four in ten, nearly all of them from this century. A classic is a treat.
+for (const [name, share] of Object.entries({ v60: 0.09, v70: 0.1, v90: 0.06, xc60: 0.09, xc90: 0.045, e740: 0.01, e240: 0.009, s240: 0.006,
+  amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
 const BUS = TYPES[3];
 const PAINT = ['#e9eaea', '#e9eaea', '#24272b', '#24272b', '#6d7278', '#6d7278', '#a9adb1', '#a9adb1', '#2a4468', '#7d1f1f', '#3d4a3c', '#b8a98c'];
 const BUS_PAINT = ['#2f8f83', '#e6e2d6', '#c9862b'];
@@ -49,13 +51,13 @@ export default {
   order: 60,
   async init(ctx) {
     const { segments } = await ctx.load('roads');
-    const { points } = await ctx.load('furniture');
+    const [{ points }, { landuse }] = await Promise.all([ctx.load('furniture'), ctx.load('landuse')]);
     const random = rng(1404);
     // Built in slices of a few ms per frame once the game runs, so traffic doesn't delay loading.
     let net = null;
     const building = buildNetwork(segments, points);
     const fleet = createFleet(ctx);
-    let details = fleet.details();
+    let details = fleet.details(), parking = null;
     const vehicles = [];
     let time = 0, lampTime = 0, frame = 0;
 
@@ -627,7 +629,7 @@ export default {
       return v && !v.overBike ? { kind: 'vehicle', data: v } : null;
     };
     /** For tests and other features (minimap, audio). */
-    ctx.traffic = { vehicles, vehicleAt, network: null };
+    ctx.traffic = { types: TYPES, vehicles, vehicleAt, network: null };
 
     ctx.onUpdate((dt) => {
       // street-details.js starts its lamp clock in the frame in which it sets this, and updates before us.
@@ -677,6 +679,15 @@ export default {
       }
       vehicles.length = kept;
       fleet.draw(vehicles);
+      // The car parks last: trees, lamps and other things have found their places by then.
+      if (!parking && !details && ctx.stats.streetProps && ctx.trees) {
+        parking = createParked(ctx, segments, landuse, (type) => fleet.models.get(type), (rnd) => {
+          let type = pickType(rnd);
+          if (type.name === 'van' && rnd() < 0.6) type = TYPES[0]; // most of them are out working by day
+          return { type, paint: new ctx.THREE.Color(pickPaint(type, rnd)) };
+        });
+      }
+      if (parking?.step(performance.now() + BUILD_BUDGET_MS / 2)) parking.draw();
       ctx.stats.vehicles = kept;
     });
   },
@@ -1286,7 +1297,7 @@ export function vehicleShader(material, night, glass) {
         ${define}
         attribute float part;
         attribute vec3 hub;
-        attribute vec4 motion; // brake lights 0..1, wheel angle, indicator -1/0/1, steering angle
+        attribute vec4 motion; // brake lights 0..1 (-1: parked, all lamps off), wheel angle, indicator -1/0/1, steering angle
         attribute float looks; // random number per vehicle: who drives it
         varying float vGloss;
         varying vec3 vLamp;
@@ -1313,8 +1324,8 @@ export function vehicleShader(material, night, glass) {
           : metal ? vec3(0.42, 0.6, 0.0) : vec3(0.8, 0.0, 0.0);` : ''}
         vLamp = vec3(0.0); // light given off, on top of what the sun and sky do
         if (P != P_PAINTED) vColor.rgb = color.rgb;
-        if (P == P_HEADLIGHT) vLamp = vec3(1.0, 0.95, 0.85) * (0.12 + 1.6 * uNight);
-        if (P == P_BRAKE_LIGHT) { vLamp = vec3(0.9, 0.03, 0.02) * (0.35 * uNight + (0.45 + 0.6 * uNight) * motion.x); vColor.rgb *= 0.6 + 1.8 * motion.x; }
+        if (P == P_HEADLIGHT) vLamp = vec3(1.0, 0.95, 0.85) * (0.12 + 1.6 * uNight) * step(-0.5, motion.x);
+        if (P == P_BRAKE_LIGHT) { float on = max(motion.x, 0.0); vLamp = vec3(0.9, 0.03, 0.02) * (0.35 * uNight * step(-0.5, motion.x) + (0.45 + 0.6 * uNight) * on); vColor.rgb *= 0.6 + 1.8 * on; }
         if (P == P_BLINK_RIGHT || P == P_BLINK_LEFT) {
           bool on = P == P_BLINK_RIGHT ? motion.z > 0.5 : motion.z < -0.5;
           vLamp = vec3(1.0, 0.4, 0.03) * (on ? 0.5 + 0.7 * uNight : 0.0); vColor.rgb *= on ? 2.0 : 0.35;
@@ -1433,6 +1444,7 @@ function createFleet(ctx) {
   return {
     /** Is there a shape for every type? */
     ready: () => models.size === TYPES.length,
+    models,
     /** The detailed models. Made in slices once the game runs; until then the simple ones are used everywhere. */
     * details() {
       for (const type of TYPES) if (type.own) { yield* simple(type); yield; }

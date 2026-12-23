@@ -98,11 +98,13 @@ export function createChaseCamera(ctx, player) {
     if (over > 0) target.y -= over * THREE.MathUtils.smoothstep(near, CLOSE, CLOSE + 2);
   }
 
-  /** How high above the ground the camera may be: gateways are low. The rider gets there first, so it ducks in time. */
+  /** How high above the ground the camera may be: gateways are low. The rider gets there first, so it ducks in time.
+   *  Uphill the way in is the lowest part: look where the camera will be a little later, too. */
   function headroom() {
     const { x, y, z } = player.position, a = cam.yaw + cam.look + cam.swing, s = Math.sin(a), c = Math.cos(a);
+    const soon = Math.max(0.8, Math.abs(player.speed) * 0.3);
     let room = 3.2 + Math.max(0, Math.sin(cam.pitch)) * BACK; // more than it ever needs
-    for (const d of [0, cam.back / 2, cam.back]) {
+    for (const d of [0, cam.back / 2, cam.back - 2 * soon, cam.back - soon, cam.back]) {
       const roof = ctx.roofAt(x - s * d, z - c * d);
       if (roof && roof.under > y) room = Math.min(room, roof.under - y - ROOF);
     }

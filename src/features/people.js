@@ -11,6 +11,7 @@
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
 import { createFloor } from './people-floor.js';
 import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
+import { createScanned, REACH } from './people-scanned.js';
 import { clearLens } from '../core/lens-fade.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
@@ -293,16 +294,31 @@ export default {
       if (legs === LEGS_IN.SHORTS) top = rand() < 0.75 ? TOP.TEE : TOP.SWEATER; // dressed for one kind of weather
       if (top === TOP.TEE) flags &= ~F_HAT;
       const tone = (rand() * SKINS.length) | 0, dark = SKINS.length - tone; // dark skin goes with dark hair
-      return { gone: 0, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
+      return { woman, child, gone: 0, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
         hips: child ? 0.52 : woman ? between(0.75, 1) : between(0, 0.25), belly: child ? 0.15 : rand() ** 3, style, top, legs,
         shirt: packed(pick(top === TOP.COAT ? COATS : TOPS), 0.2), trousers: packed(pick(legs === LEGS_IN.JEANS ? JEANS : LEGS), 0.2), skin: packed(SKINS[tone], 0.08),
         hair: packed(dark > 4 ? pick(HAIRS) : pick(dark > 3 ? DARK_HAIRS : DARK_HAIRS.slice(2)), 0.2) };
     }
     let groups = [], count = 0, nextId = 0;
+    // Cinematic: photographed people near the camera, once they are downloaded. Whoever sits on the grass stays a built figure.
+    let scanned = null;
+    function embody(g) {
+      for (const p of g.members) {
+        if (p.scan || p.pose === POSE_KNEES || p.pose === POSE_LOUNGE) continue;
+        const { look: [hair, top, legs], ...colours } = scanned.cast(p, !!g.run);
+        Object.assign(p, colours, { style: HAIR[hair], top: TOP[top], legs: LEGS_IN[legs], flags: p.flags & F_UMBRELLA, girth: 1 });
+      }
+    }
+    ctx.later('people', async (tools) => {
+      const s = await createScanned(ctx, tools, { night: uniforms.uNight, seconds: uniforms.uTime, clearLens });
+      scanned = s; ctx.scene.add(s.feet);
+      for (const g of groups) embody(g);
+    });
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
       groups.push(Object.assign({ id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, hold: 9, over: 0, passing: 0, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
+      if (scanned) embody(groups[groups.length - 1]);
     }
     function company() {
       const r = rand();
@@ -824,6 +840,7 @@ export default {
       floor.update(cp.x, cp.z);
       if (frame % 6 === 0) keepApart();
       close.n = near.n = far.n = 0;
+      scanned?.begin(dt);
       let out = 0;
       const ride = ctx.mode === 'ride';
       cam.getWorldDirection(look);
@@ -859,6 +876,7 @@ export default {
             if ((frame + g.id) % 6 === 0) p.step = floor.above(x, z, ground);
             p.lift += (p.step - p.lift) * Math.min(1, dt * 12); // up and down the kerb
           }
+          if (p.scan && d < REACH && scanned.draw(g, p, x, ground + (p.lift ?? g.y), z, g.h + p.yaw, d)) continue;
           draw(c, g, p, x, ground + (p.lift ?? g.y), z, g.h + p.yaw, g.phase / p.size + p.seed, g.run ? Math.max(0, g.v / 2.1) : Math.min(1, g.v / 1.2),
             p.pose > POSE_TALK ? p.pose + 0.99 * g.up : p.pose || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
         }
@@ -870,7 +888,8 @@ export default {
         }
       }
       ctx.stats.people = out;
-      ctx.stats.peopleDrawn = close.n + near.n + far.n; // rugs included
+      ctx.stats.peopleScanned = scanned?.end() ?? 0;
+      ctx.stats.peopleDrawn = close.n + near.n + far.n + ctx.stats.peopleScanned; // rugs included
     });
   },
 };
