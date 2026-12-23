@@ -110,9 +110,10 @@ function* atKerbs(ctx, segments, taken) {
   const trunks = new Grid(8);
   for (const t of ctx.trees.list) { take(trunks, t.x, t.z); if (++tries % 2000 === 0) yield; }
   const close = (grid, x, z, r) => { for (const p of grid.near(x, z, r)) if ((p[0] - x) ** 2 + (p[1] - z) ** 2 < r * r) return true; return false; };
+  const room = ctx.furniture?.room, POST = [[0, 0, 0, 0, 0.1]]; // hire bikes, lamps, benches and mapped masts
   const ridden = (road) => road.cls !== 'footway' && road.cls !== 'path' && road.cls !== 'pedestrian';
   const free = (x, z) => {
-    if (ctx.blockedAt(x, z) || close(rails, x, z, 2.5) || close(trunks, x, z, 1.2)) return false;
+    if (ctx.blockedAt(x, z) || close(rails, x, z, 2.5) || close(trunks, x, z, 1.2) || !(room?.fits({ x, z }, POST, ctx.furniture.placed) ?? true)) return false;
     let clear = true;
     ctx.nearestRoad(x, z, 12, (road) => { if (ridden(road)) clear &&= within(road, x, z) > road.width / 2 + 0.5; return false; }); // only looks
     return clear;
@@ -141,7 +142,7 @@ function* atKerbs(ctx, segments, taken) {
     }
   }
   yield* mount(ctx, lamps, 'kerb-lamps', armGeo(ctx.THREE, true));
-  if (lamps.length) ctx.posts.push({ kind: 'lamp', items: lamps.map((l) => ({ x: l.px, z: l.pz, rot: l.rot })), parts: [[0, 0, 0, 0, 0.1]] });
+  if (lamps.length) ctx.posts.push({ kind: 'lamp', items: lamps.map((l) => ({ x: l.px, z: l.pz, rot: l.rot })), parts: POST });
   ctx.stats.kerbLamps = lamps.length;
 }
 

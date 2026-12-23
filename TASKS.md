@@ -59,12 +59,6 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls.
 
-**T02 (trees)**
-- `plant()` in `trees.js`: `taken` keeps only the last tree of each 4 m bucket, so a third tree can land on one it has forgotten: (-1423,4034)
-  gets two in one spot as soon as the random numbers shift.
-- `add()` returns before its random draws where something new stands, so one new wall on a mapped tree reshuffles every later tree in the city, and
-  `thing inside another` in `city-sense` goes over its limit far away from the change. Drawing first, as is done for the bike racks, stops that.
-
 **T24 (what stands in the lanes)**: `house in a lane` and `wall or water in a lane` in `city-sense` list every place
 - (184,-712), (244,-583): a street on the ground meets a raised cycle path or tram ramp: a step of 0.8 to 1 m and a railing across the lane.
 - (-3,2392), (-229,242), (-3886,764), (1131,2936), 62 in all: the usual width of a street is more than there is between the houses, which
@@ -75,5 +69,5 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
   foot of a gravestone, a flower bed, looks washed out where the sheet covers it. On a lawn or a path without kerbs it could lie lower.
 
 **T15 (shops)**
-- (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
+- (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 130 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
