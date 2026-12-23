@@ -100,7 +100,7 @@ function glow(THREE, ctx, lights, uniforms, first) {
         vP = position.xz;
         float dist = distance(cameraPosition, at);
         vA = 1.0 - smoothstep(fade * 0.5, fade, dist);
-        vec2 o = position.xz * (8.5 + 5.5 * aloft); // from the air the light of a row of lamps runs together
+        vec2 o = position.xz * (8.5 + 3.0 * aloft);
         // Lamps too far away to matter collapse to nothing and cost no pixels.
         gl_Position = vA <= 0.0 ? vec4(2.0, 2.0, 2.0, 1.0)
           : projectionMatrix * viewMatrix * vec4(at + vec3(o.x, dot(o, slope), o.y), 1.0);
@@ -109,7 +109,8 @@ function glow(THREE, ctx, lights, uniforms, first) {
       uniform float night, aloft; varying vec2 vP; varying float vA;
       void main() {
         float f = max(0.0, 1.0 - dot(vP, vP));
-        gl_FragColor = vec4(1.0, 0.70, 0.38, f * f * (0.34 + 0.04 * aloft) * vA * night);
+        // From the air the light of a row of lamps runs together: a flatter curve does that with fewer pixels than larger pools.
+        gl_FragColor = vec4(1.0, 0.70, 0.38, pow(f, 2.0 - 0.5 * aloft) * (0.34 + 0.04 * aloft) * vA * night);
       }`,
   }));
 
