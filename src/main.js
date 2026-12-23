@@ -7,6 +7,7 @@ import { createBike } from './bike/bike.js';
 import { createLanding } from './bike/landing.js';
 import { keys, isGameKey } from './core/keys.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
+import { createPost } from './core/post.js';
 import { createHud } from './ui/hud.js';
 
 const canvas = document.getElementById('c');
@@ -41,6 +42,7 @@ const features = Object.entries(modules)
 
 const player = createBike(ctx);
 const updateHud = createHud(ctx);
+const drawFrame = createPost(ctx);
 const clock = new THREE.Clock();
 
 // ---------- Fly-over intro: hover above the city, click a street to land on a bike.
@@ -160,7 +162,7 @@ renderer.setAnimationLoop(() => {
     updateFly(dt);
     ctx._update(dt);
     updateHud(dt);
-    renderer.render(scene, camera); // not while loading: the city is hidden and still changing
+    drawFrame(); // not while loading: the city is hidden and still changing
   }
 });
 
