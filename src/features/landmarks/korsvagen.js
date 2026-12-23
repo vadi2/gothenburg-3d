@@ -2,16 +2,16 @@
 // Plans and tower heights follow the map data. Facades, roof shapes, the arena's height and all colours are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { edges, rect, lid, wall, curtain, posts, beam, LIT, UNLIT } from './facade.js';
+import { edges, rect, lid, wall, curtain, posts, beam, LIT, ROOM, UNLIT } from './facade.js';
 
 const CONCRETE = paint('#b9b6ae', 'ochre'), CONCRETE_DARK = paint('#8b887f', 'ochre'), TIMBER = paint('#a9825a', 'wood'), TIMBER_DARK = paint('#7f5f42', 'wood');
 const MEMBRANE = paint('#aeb2b0', 'copper'), FELT = paint('#6f7272', 0), ALU = paint('#c3c9cb', 0), DARK = paint('#3b4043', 0), PANEL = paint('#9a5f45', 'copper'), SOLAR = paint('#243247', 'pane');
-const CLEAR = paint('#40565a', 'pane'), CLEAR_LIT = paint('#4c6466', 'paneLit');
+const CLEAR = paint('#40565a', 'pane'), CLEAR_LIT = paint('#4c6466', 'paneRoom');
 
 const W1 = [[-14.4, -14.8], [14.5, -14.8], [14.4, -8.3], [21, -1.7], [5.7, 13.6], [3.5, 11.4], [0, 14.8], [-3.3, 11], [-5.8, 13.6], [-21, -1.7], [-14.5, -8.3]];
 const W2 = [[-14.3, -14.6], [14.2, -14.6], [14.5, -8.4], [20.7, -2.5], [5.8, 13.2], [3.5, 11.3], [0.2, 14.6], [-3.2, 11.2], [-5, 12.9], [-20.7, -1.6], [-14.4, -8.4]];
 const W3 = [[-16.1, -13.6], [15, -13.6], [15.3, -7.9], [21.5, -2.3], [6.2, 13.2], [3.6, 11.1], [1.3, 13.6], [-1.1, 13.6], [-3.6, 11.1], [-5.8, 13.5], [-21.5, -2.2], [-16, -8]];
-const tone = (dark, lit, frame, band) => ({ glass: [paint(dark, 'pane'), paint(lit, 'paneLit')], frame: paint(frame, 0), band: paint(band, 'pane') });
+const tone = (dark, lit, frame, band) => ({ glass: [paint(dark, 'pane'), paint(lit, 'paneRoom')], frame: paint(frame, 0), band: paint(band, 'pane') });
 
 export default [
   { name: 'Hotelltorn väst', at: [1294, 1086.2], origin: [1294, 1086.2], heading: 7.6, door: [0, 15], build: (p, f, d) => tower(p, f, d, W1, 77, 11, tone('#2f4d4c', '#38585a', '#6f8583', '#243c3c')) },
@@ -91,7 +91,7 @@ function scienceCentre(p, f, drop) {
     for (const e of edges(ring)) {
       wall(f, e, 0.5, floor, CONCRETE);
       if (e.len < 4) { wall(f, e, floor, eave, TIMBER); continue; }
-      wall(f, e, floor, floor + 0.7, TIMBER_DARK); curtain(f, e, floor + 0.7, eave - 1, 3.6, 1.8, [UNLIT, LIT], TIMBER, { lit: 0.6, solid: 0.24 }); wall(f, e, eave - 1, eave, TIMBER);
+      wall(f, e, floor, floor + 0.7, TIMBER_DARK); curtain(f, e, floor + 0.7, eave - 1, 3.6, 1.8, [UNLIT, ROOM], TIMBER, { lit: 0.6, solid: 0.24 }); wall(f, e, eave - 1, eave, TIMBER);
       posts(f, e, floor, eave - 0.1, 1.8, 0.14, 0.42, TIMBER); // upright fins in front of the glass
     }
     f.band(ring, eave - 0.1, eave + 0.55, 1.1, TIMBER_DARK);
@@ -106,7 +106,7 @@ function scienceCentre(p, f, drop) {
   const hz = (x) => slope(x);
   f.band(hall, -drop, 0.5, 0.15, CONCRETE_DARK);
   edges(hall).forEach((e) => {
-    wall(f, e, 0.5, 5, CONCRETE); wall(f, e, 5, hz, CLEAR_LIT);
+    wall(f, e, 0.5, 5, CONCRETE); wall(f, e, 5, hz, LIT);
     const n = Math.max(1, Math.round(e.len / 2.1));
     for (let i = 0; i <= n; i++) { const t = i / n, x = e.a[0] + (e.b[0] - e.a[0]) * t, z = e.a[1] + (e.b[1] - e.a[1]) * t; f.block(x, z, ...e.n, i % 4 ? 0.12 : 0.34, 4.6, hz(x), i % 4 ? 0.12 : 0.4, i % 4 ? ALU : TIMBER); }
     for (let y = 7; y < 30; y += 2.4) { // rails, stopping where the roof comes down
@@ -116,7 +116,7 @@ function scienceCentre(p, f, drop) {
       if (Math.abs(a - b) > 0.3) { const A = pt(a), Bq = pt(b); f.block((A[0] + Bq[0]) / 2, (A[1] + Bq[1]) / 2, ...e.n, Math.hypot(Bq[0] - A[0], Bq[1] - A[1]), y, y + 0.09, 0.08, ALU); }
     }
   });
-  lid(f, hall, [2, 0], hz, CLEAR_LIT);
+  lid(f, hall, [2, 0], hz, LIT);
   const deep = (x) => (x > 6.1 ? 28.4 - ((x - 6.1) / 22) * 4.9 : 24.3);
   for (let i = 0; i <= 20; i++) { const x = -14 + (42.1 * i) / 20, big = i % 4 === 0; f.quad(big ? TIMBER : ALU, [x - (big ? 0.25 : 0.07), hz(x) + 0.1, -28.8], [x + (big ? 0.25 : 0.07), hz(x) + 0.1, -28.8], [x + (big ? 0.25 : 0.07), hz(x) + 0.1, deep(x)], [x - (big ? 0.25 : 0.07), hz(x) + 0.1, deep(x)], [0, 1, 0]); }
   for (let z = -28.4; z < 24; z += 3.3) f.quad(ALU, [-14, hz(-14) + 0.08, z], [28.1, hz(28.1) + 0.08, z], [28.1, hz(28.1) + 0.08, z + 0.12], [-14, hz(-14) + 0.08, z + 0.12], [0, 1, 0]);
