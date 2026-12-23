@@ -90,6 +90,7 @@ function through(points) {
  * panes, 0 = far away. Yields now and then, so that a frame can come in between. Returns { body, glass }.
  */
 export function* buildCar(THREE, spec, detail) {
+  if (spec.build) return yield* spec.build(THREE, spec, detail); // a car with a builder of its own
   const near = detail === 2, plain = detail === 0, pick = (...n) => n[2 - detail]; // pick(close, middle, far)
   const m = new Mesher(), glass = near ? new Mesher() : null, both = { mirror: true, seam: true };
   const { sill, axles, tyre, cabin } = spec, o = outline({ ...spec.plan, W: spec.W }), arch = spec.arch ?? tyre + 0.05;
@@ -192,7 +193,8 @@ export function* buildCar(THREE, spec, detail) {
   };
   const isOpen = (i, j) => j > 0 && j < nh - 1 && !!paneAt(i);
   const pillar = (i) => { const t = (vs[i] + vs[i + 1]) / 2; return (cabin.dark ?? []).some(([p, q]) => t > p && t < q) ? C.GLOSS : C.PAINT; };
-  m.grid(vs.length - 1, nh + nb + nr, cover, (i, j) => (isOpen(i, j) ? (near ? null : C.PANE) : j > 0 && j < nh - 1 ? pillar(i) : C.PAINT), both);
+  const roofGlass = nh + nb + (near ? 1 : 0); // a glass roof lies between painted rails
+  m.grid(vs.length - 1, nh + nb + nr, cover, (i, j) => (isOpen(i, j) ? (near ? null : C.PANE) : j > 0 && j < nh - 1 ? pillar(i) : spec.roofGlass && j >= roofGlass ? C.GLOSS : C.PAINT), both);
   yield;
 
   // ---- wheels

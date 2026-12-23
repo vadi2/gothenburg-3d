@@ -2,7 +2,6 @@
 // A soft dark patch lies under the rider, people, cars and all that is listed in ctx.posts (lamps, benches, trees,
 // bollards, parked bikes ...), near the camera only. One draw call, at both quality levels.
 import { Grid } from '../core/spatial.js';
-import { slice } from './street-index.js';
 
 const REACH = 42, MAX = 700;      // m from the camera; patches at a time
 const SPREAD = 0.45, WIDER = 0.35; // m: how far beyond the thing itself the ground is darker; more for each metre it is wide
@@ -38,12 +37,12 @@ export default {
 
     ctx.onUpdate((dt) => {
       if (work || taken < ctx.posts.length) {
-        const t0 = performance.now();
-        do {
+        ctx.spare(() => {
           work ||= sort(ctx.posts[taken++]);
           if (work.next().done) work = null;
           added = true;
-        } while ((work || taken < ctx.posts.length) && performance.now() - t0 < slice(dt) / 3);
+          return !work && taken === ctx.posts.length;
+        });
       }
       const eye = camera.position;
       patches.begin();
