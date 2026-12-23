@@ -693,7 +693,7 @@ function feskekorka(s, ring, ground) {
 function crane(s, ring, ground) {
   if (!ring) return;
   const RED = '#e0602c', DEEP = '#b8481f', STEEL = '#5a5f61', PALE = '#cfd2cf';
-  s.finish([RED, DEEP, PALE], 0.5); s.finish([STEEL], 0.45, true);
+  s.finish([RED, DEEP, PALE], 0.68); s.finish([STEEL], 0.45, true);
   const A = 0.1045, E = -3440.45, N = -1091.8, UNDER = 73, TOP = 79.4, END = 54.4;
   s.at(E, N, A);
   const world = (u, v) => [E + u * Math.cos(A) - v * Math.sin(A), N + u * Math.sin(A) + v * Math.cos(A)];
