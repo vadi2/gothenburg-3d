@@ -16,8 +16,9 @@ import centre from './landmarks/centre.js';
 import roundTown from './landmarks/round-town.js';
 import waterfrontPark from './landmarks/waterfront-park.js';
 import hillHarbour from './landmarks/hill-harbour.js';
+import canalLundby from './landmarks/canal-lundby.js';
 
-const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour];
+const BUILDINGS = [...oldTown, ...station, ...churches, ...parks, ...korsvagen, ...others, ...west, ...centre, ...roundTown, ...waterfrontPark, ...hillHarbour, ...canalLundby];
 
 export default {
   name: 'landmarks-buildings',
@@ -33,6 +34,7 @@ export default {
       const world = (a, c) => [x + a * Math.cos(rot) + c * Math.sin(rot), z - a * Math.sin(rot) + c * Math.cos(rot)];
       const level = ctx.heightAt(...world(lx, lz));
       for (const r of b.solids ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
+      for (const r of b.clear ?? []) ctx.replaced.push({ r: [r.flatMap((v) => { const [wx, wz] = world(...v); return [wx * 10, -wz * 10]; })] }); // no trees in front of the door
       const m = site(b.name, x, z, rot, ring, (p, drop) => {
         const f = facade(p, i + 1, b.hall ? LIT : ROOM);
         b.build(p, f, drop);

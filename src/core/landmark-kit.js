@@ -46,6 +46,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     if (i < 0) { console.warn(`[${featureName}] no building at ${x},${z}`); return null; }
     const b = buildings[i], last = buildings.pop(); // houses take their colour from their place in the list, so keep the rest in order
     if (last !== b) buildings[i] = last;
+    (ctx.replaced ??= []).push(b); // trees keep the same distance from these as from ordinary houses
     const ring = flatToXZArray(b.r[0]);
     if (solid) ctx.addCollider(ring, 'building', b);
     return ring;

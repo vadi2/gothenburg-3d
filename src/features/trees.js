@@ -61,7 +61,7 @@ export default {
     Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture'].map((n) => ctx.load(n))).then((d) => { data = d; });
     const job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }] = data;
-      const mask = yield* paintMask(meta.extent_m, { landuse, buildings, water, segments, points });
+      const mask = yield* paintMask(meta.extent_m, { landuse, buildings: [...buildings, ...(ctx.replaced ?? [])], water, segments, points }); // with the footprints that landmarks took over
       const trees = yield* plant(mask, segments, ctx);
       const tiles = yield* buildTiles(ctx, trees);
       createMeshes(ctx, tiles, trees.length);
