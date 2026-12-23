@@ -97,6 +97,7 @@ export default {
 
     const frustum = new THREE.Frustum(), clip = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), TILE * 0.8);
     const dir = new THREE.Vector3();
+    const seen = new THREE.Vector2(Infinity, 0); // where the camera was in the last frame
     let due = false, prepared = false;
     ctx.onUpdate((dt) => {
       if (!prepared) {
@@ -130,7 +131,10 @@ export default {
       camera.getWorldDirection(dir);
       const flat = Math.max(Math.hypot(dir.x, dir.z), 0.3), px = x + (dir.x / flat) * AHEAD, pz = z + (dir.z / flat) * AHEAD;
       // One frame late: after a jump, perf.js has only then switched on the ground tiles around here.
-      if (due) { due = false; collect(); look(px, pz); }
+      // If the jump came just now, one frame more: the picture would be black, and black counts as green.
+      const jumped = Math.hypot(x - seen.x, z - seen.y) > 50;
+      seen.set(x, z);
+      if (due && !jumped) { due = false; collect(); look(px, pz); }
       else due = Math.max(Math.abs(px - centre.x), Math.abs(pz - centre.y)) >= STEP;
     });
   },
