@@ -58,6 +58,7 @@ export function cutStreet(segments, s, parts) {
     const part = k ? { ...whole } : s;
     part.p = p;
     delete part.bs;
+    if (whole.e) part.e = (k ? 0 : whole.e & 1) | (k < parts.length - 1 ? 0 : whole.e & 2);
     if (up === BRIDGE) { part.br = 1; part.lv = Math.max(1, whole.lv ?? 1); }
     // Whatever is laid along streets on the ground (kerbs, lamps, trees) leaves the ramps of car roads alone.
     else if (up !== AS_IS && !WALK.has(s.c)) { if (up) { part.ramp = !part.br; part.br = 1; } else { delete part.br; delete part.lv; } }
