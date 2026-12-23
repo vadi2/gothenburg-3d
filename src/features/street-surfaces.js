@@ -53,7 +53,7 @@ export default {
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
     surface('paths', 'if (vColor.r > 0.44) diffuseColor.rgb *= laid(diffuseColor.rgb); else diffuseColor.rgb = footpath(diffuseColor.rgb);');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
-    surface('landuse', 'if (vColor.b > 0.25 && vColor.r < 0.6) diffuseColor.rgb *= laid(diffuseColor.rgb);');
+    surface('landuse', 'if (vColor.b > 0.25 && (vColor.r < 0.6 || abs(vColor.r - 0.64) < 0.01)) diffuseColor.rgb *= laid(diffuseColor.rgb);');
     // Rail heads are polished by the wheels.
     surface('rails', 'diffuseColor.rgb = vec3(0.2, 0.19, 0.18);');
   },
@@ -178,6 +178,30 @@ const COMMON = (deep) => /* glsl */`
     }
     return tone * (0.86 + 0.28 * pick) * worn;
   }
+  // Stenpiren: smooth pale slabs of 40 cm by 1 m in rows across the pier, and bands of darker ones that grow rare towards
+  // the river, like a barcode. at: along and across the pier, m.
+  vec3 quaySlabs(inout vec3 colour, vec2 at, vec2 dir, float worn) {
+    float row = floor(at.y / 0.4), group = floor(row / 9.0), wide = abs(px_.x) + abs(py_.x) + abs(px_.y) + abs(py_.y), soft = 0.5 * wide;
+    at.x += fract(row * 0.618);
+    vec2 cell = vec2(floor(at.x), row), f = min(fract(at / vec2(1.0, 0.4)), 1.0 - fract(at / vec2(1.0, 0.4))) * vec2(1.0, 0.4);
+    float middle = vStreet.x + dir.y * (fract(at.x) - 0.5) - dir.x * (fract(at.y / 0.4) - 0.5) * 0.4; // of the slab: a band ends at a joint
+    float pick = fract(sin(dot(mod(cell, 289.0), vec2(12.99, 78.23))) * 437.58), much = fract(sin(group * 78.23) * 437.58);
+    float rows = floor(mix(0.6, 5.0, smoothstep(-605.0, -510.0, middle)) * (0.5 + much)), band = row - 9.0 * group;
+    // Two bands in each group: a broad one, and a single row a little further on.
+    float dark = max(step(band, rows - 0.5), step(0.45, much) * step(abs(band - 7.0), 0.5));
+    dark = mix(dark, (rows + step(0.45, much)) / 9.0, smoothstep(0.4, 1.2, wide)); // far away the bands run together
+    colour = mix(vec3(0.335, 0.33, 0.318), vec3(0.15, 0.137, 0.124), dark);
+    float joint = mix(min(0.92, 0.45 + 8.0 * soft), 1.0, smoothstep(0.002, 0.007 + soft, min(f.x, f.y)));
+    vec3 tone = vec3(0.84 + 0.3 * texture2D(pattern, at * 0.71).r);
+    slope = vec2(0.0); rough = 0.7;
+    float on = photoOn * photoReady(6);
+    if (on > 0.0) { // one slab of the picture is 60 cm square; two thirds of its height will do
+      vec2 fit = vec2(0.6, 1.0); mat2 m = mat2(-dir.y, dir.x, dir.x, dir.y);
+      Photo p = photoPick(6, vec2((fract(at.x) * 0.9 + 0.05 + floor(4.0 * pick)) * 0.6, 0.1 + fract(at.y / 0.4) * 0.4 + 0.6 * floor(4.0 * fract(pick * 7.0))), m * px_ * fit, m * py_ * fit);
+      tone = mix(tone, mix(vec3(1.0), p.tint, 0.7), on); slope = -(m * p.tilt) * 0.5 * on; rough = mix(rough, p.roughness, on);
+    }
+    return tone * joint * (0.92 + 0.16 * pick) * worn;
+  }
   vec3 laid(inout vec3 colour) {
     float blue = colour.b;
     bool square = blue < 0.405;
@@ -185,6 +209,10 @@ const COMMON = (deep) => /* glsl */`
     colour.b = 0.8 * colour.g;
     vec2 dir = vec2(cos(t), sin(t)), at = vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)) * 0.4167;
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
+    if (colour.r > 0.625) { // the rows lie across the pier, which runs east to west
+      if (abs(dir.x) < abs(dir.y)) dir = vec2(-dir.y, dir.x);
+      return quaySlabs(colour, vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)), dir, 0.8 + 0.2 * blotch.x + 0.2 * blotch.y);
+    }
     if (colour.r > 0.595) return slabRows(colour, at * 2.4, dir, 0.7 + 0.3 * blotch.x + 0.3 * blotch.y);
     bool dark = false, broken = colour.r > 0.565; vec3 slabs = colour; // broken: Gustaf Adolfs torg
     if (colour.r > 0.505) {

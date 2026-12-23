@@ -10,7 +10,7 @@ const DARK = new Set(['Magasinsgatan', 'Vallgatan']);
 const SLABS = new Set(['Kungsgatan', 'Postgatan', 'Köpmansgatan']); // large slabs in rows, where they are for walking only
 export const WIDE = new Set(['Kungsportsavenyen']); // footways of some 15 m, paved in strips from the kerb to the houses
 // Red of the vertex colour: tells street-surfaces.js which setts these are. Other paving has up to 0.49, bunkers over 0.6.
-export const STONE_RED = { dark: 0.52, haga: 0.55, torg: 0.58, slabs: 0.61 };
+export const STONE_RED = { dark: 0.52, haga: 0.55, torg: 0.58, slabs: 0.61, quay: 0.64 };
 
 /** For walking only: mapped as such, or with a sign that closes it to cars (pipeline/street_access.py).
  * Closed 'unclassified' roads are links across car parks and squares, not streets to stroll in. */
@@ -46,9 +46,10 @@ const INNER = [-1650, 700, -900, 600, -450, 60, 200, -150, 480, 50, 520, 400, 10
 /** Inside Vallgraven, Haga, Vasastaden, Lorensberg, Linné and Långgatorna: footways with lines of granite slabs between setts. */
 export const inInnerCity = (x, z) => pointInRing(x, z, INNER);
 
-/** Gustaf Adolfs torg has red-brown setts. ring: the outline of a square, x, z in metres. */
+/** Gustaf Adolfs torg has red-brown setts, Stenpiren large slabs with dark bands. ring: the outline of a square, x, z in metres. */
 export function squareRed(ring, red) {
   let x = 0, z = 0;
   for (let i = 0; i < ring.length; i += 2) { x += ring[i]; z += ring[i + 1]; }
-  return Math.hypot((x * 2) / ring.length - 21, (z * 2) / ring.length - 14) < 12 ? STONE_RED.torg : red;
+  const near = (ax, az, r) => Math.hypot((x * 2) / ring.length - ax, (z * 2) / ring.length - az) < r;
+  return near(21, 14, 12) ? STONE_RED.torg : near(-554, 124, 12) ? STONE_RED.quay : red;
 }
