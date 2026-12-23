@@ -267,14 +267,15 @@ export function* createWear(ctx, streets) {
 
   // How much a spot lies under trees, 0 to 1.
   let trees = null;
+  const square = (ix, iz) => (ix + 4096) * 8192 + iz + 4096; // 8 m
   function shade(x, z) {
     if (!trees) {
       if (!ctx.trees) return 0; // still being planted
       trees = new Set();
-      for (const t of ctx.trees.list) trees.add(`${Math.floor(t.x / 8)},${Math.floor(t.z / 8)}`);
+      for (const t of ctx.trees.list) trees.add(square(Math.floor(t.x / 8), Math.floor(t.z / 8)));
     }
     const ix = Math.floor(x / 8), iz = Math.floor(z / 8);
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (trees.has(`${ix + a},${iz + b}`)) return 1;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (trees.has(square(ix + a, iz + b))) return 1;
     return 0;
   }
 
