@@ -1,0 +1,34 @@
+# Götaverken's halls and offices round Regnbågsgatan, Lindholmen
+
+The old shipyard's workshops stand between Lindholmshamnen and the cranes. **Real: a street of dark red brick, orange plaster and red sheet metal, 10 to 28 m high. In the game: pale sheet-metal sheds of 7 m and white palaces with red roofs.**
+**Seen** = in a photo, (w) = written in the source, (a) = assumed. Everything from [gotaverken] in [photos.md](photos.md), a study with photos of September 2024 and January 2025; a few pictures in it come from Google, I used none of those for facts.
+Compared in Standard on d2d38ca: -1378,-148 yaw 78 (M1 over the park); -1204,-172 yaw 345 (between M1 and the boiler shop); -1266,-325 yaw 332 (Gothia); -1332,-408, 32 m up, yaw 145 (down Regnbågsgatan). Cinematic still to do.
+
+| House | Place x,z | In the game | Real |
+|---|---|---|---|
+| **M1**, engine works, 1906 and 1946 | -1278,-201 | 7.3 m, guessed; pale sheet metal | Dark red brick, **24 m, towers 28.5 m**: see below |
+| **Pannverkstaden**, boiler shop, 1906 to 1973 | -1102,-269 | 7.5 m, guessed; pale sheet metal | West gable towards M1: smooth **orange-red plaster** `#b74f25`, stepped top like M1's gable, no windows. South of it a brick house `#843f27` with a band of windows under the roof. Behind, 230 m of hall in ribbed sheet on a concrete foot, **one unbroken band of narrow windows under the eaves**. Large coloured **murals** on the south side since 2022 to 2024 (works of art: colour fields only) |
+| **M2**, engine works, 1958 | -1390,-323 and -1390,-322 | 19.6 and 13.4 m, red-brown office | Right in height and close in look. Brown-red brick; thin window rows with red frames, two bays of blue glass; low roofs; new entrances with **yellow steel frames** |
+| **Gothia**, workmen's hostel, 1920 | -1267,-360 | 13.4 m, white palace with arched windows and red roof | Height right, four floors. **Ochre plaster** `#8b7a5c` in shade, white corner blocks and flat white pilasters, small white windows without frames round them, a few **round** ones; dark low roof with small dormers; a round stair tower with a sheet dome and an urn at the back; three arches at the entrance on the north side; a glass bay on the west end |
+| **Tornen**, offices, 1989 | -1298,-388 | 22.7 m, one white palace with red mansard and dormers | **Two square towers** with seven floors, **apricot plaster** `#eeb884`, white frames, every **corner a strip of glass from ground to roof**; grey stone foot; low grey tent roofs, each with a curved hood; between them a glass hall with a slanted glass stair |
+| **Citadellet**, store 1960, office 1987 | -1335,-422 | 19.6 m, palace | **Pale yellow plaster** `#e5dbb9`, limestone foot, five floors with small windows, two set-back floors in dark sheet and glass; **green copper** low roof; round copper bays on the ends |
+| **Transformatorstationen**, 1945 | -1210,-162 | 7.2 m, sheet metal | A closed box of **dark brown-red brick** `#5a4a4b` in shade on a bare concrete foot of 1.5 m, hardly a window; flat grey roof edge; steel spiral stair on the west end; red creeper over the whole east end. Clearly higher than 7 m, about 11 (a, from its doors) |
+| **Härderiet**, 1962 | -1283,-274 | 20.3 m, guessed; palace | About 10 m (a). Brick ends, long sides in **glossy dark red ribbed sheet**, roof sloping one way, a window band under it. Bare asphalt and parked cars round it |
+
+## M1 (elevations of 1946 and today in the study, PDF pages 52 to 57)
+Scale: the north front is 124 m long in the data; the heights come from that and agree with the west front's width within a metre (a: ±1 m).
+Order along the **west front**, from north to south, 69.5 m in all:
+1. **Head**, 9.5 m wide, **24 m** to the eaves: three upright windows side by side on each floor, a brick band above the second floor, gates at the ground.
+2. **Tower**, 12 m wide, **27 to 28.5 m**, a little in front of the wall: narrow brick ribs from bottom to top, one glass strip two panes wide up the middle and one at the south edge, a row of small windows under the flat roof. The same tower stands at the east end.
+3. **Middle hall**, 22.5 m wide, **16 m** to the eaves: three windows from 2 to 14.5 m above the ground, each four strips of small panes in dark steel; the middle one ends above a red gate. Very low roof with a glazed ridge.
+4. **Hall of 1906**, 24.5 m wide, eaves 14 m, **stepped gable 18.5 m**: a half-round window in three parts, 8 m wide, above it brick laid in steps along the slope, flat pilasters. New glass doors at the ground.
+
+**North front**: nearly 40 windows in a row; ground floor of tall glazed bays, two floors of large upright windows, and under the eaves a close row of small ones. **South side**: added 1938 to 1951, four floors, 13.5 m, plain square windows in pairs, a stair tower with a yellow steel stair.
+**Brick**: hard red-brown with single dark blue-grey stones, no two alike; pale joints. `#422d33` to `#604c4a` in shade, `#ab8471` in sun.
+
+## The streets
+- **Regnbågsgatan**: setts and concrete slabs, planting beds with clipped shrubs, one row of small round-cut trees; wide open asphalt with cars between M1 and M2. A piece of old rail lies in Bror Nilssons gata.
+- **Colours to remember**: gates, downpipes, window frames and sheet are all the **same red** `#6f3743` to `#b74f25`; steel stairs and entrance frames yellow. That red and the brick hold the area together, more than any single house.
+- Many large house names in plain letters on the walls. Invented names in the game.
+
+**Order by effect:** M1 (seen from the park, the river and Karlatornet), the boiler shop's orange gable, Tornen and Gothia in their colours, the red sheet.
