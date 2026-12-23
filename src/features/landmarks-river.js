@@ -1,6 +1,6 @@
 // River landmarks: Göteborgsoperan, Göteborgs-Utkiken ("Läppstiftet"), Barken Viking, Feskekôrka,
 // the Eriksberg gantry crane, the Stenpiren terminal with its shelters, the ship moored next to it, two harbour sheds,
-// the four cranes of the old Götaverken yard, Karlatornet and Kuggen at Lindholmen, four buildings between Stigberget and Klippan,
+// the cranes, sheds and halls of the old Götaverken yard, Karlatornet and Kuggen at Lindholmen, four buildings between Stigberget and Klippan,
 // the Dome of Visions, the sauna in Frihamnen and the old post office.
 // The museum ships and houseboats are in ../landmarks/ships.js.
 // Hand-built low-poly models at their real positions. Runs before `buildings` so it can flatten the
@@ -16,6 +16,7 @@ import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
 import { DROP } from '../core/low-water.js';
 import { buildShip } from '../landmarks/ships.js';
 import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
+import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { YARD_CRANES, tipLamps, yardCrane } from '../landmarks/shipyard-cranes.js';
 import { amerikaskjulet, rodaSten, sjomagasinet, sjomanstornet } from '../landmarks/klippan.js';
 import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
@@ -58,6 +59,7 @@ export default {
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
+      ...YARD_HOUSES,
       { name: 'Stenpiren', e: -560, n: -112, build: terminal },
       { name: 'Eira', ...EIRA, build: eira, afloat: true },
       { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#714036') },
