@@ -1,0 +1,4 @@
+# Down past the masts of Barken Viking, towards the low sun over the river. Scene: harbour
+all env assets/skies/clouds.hdr sunscale 5 stop 5.6 sun 235
+t 0 eye -78,34,-742 at -190,2,-540 focal 32 focus 140
+t 9 eye -140,13,-690 at -235,4,-490 focal 32 focus 110
