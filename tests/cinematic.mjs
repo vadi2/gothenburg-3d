@@ -28,10 +28,11 @@ const { picture, ratio, quality, mode } = await page.evaluate(() => new Promise(
 check('Cinematic shows a picture', Math.max(...picture) > 200 && new Set(picture).size > 6, picture.join(' '));
 check('remembers the choice and boots the whole city in Cinematic', quality === 'cinematic' && mode === 'ride');
 check('draws at a higher resolution', ratio === 2);
-// Software rendering is slow enough for the question to come up by itself.
+// Slow frames without the drawing: 20 a second on any machine. Drawn on a busy one, a single frame can take half a minute.
+await drawing(page, false); // the last picture stays on the screen
+await page.evaluate(() => window.__game.ctx.onUpdate(() => { const end = performance.now() + 50; while (performance.now() < end); }));
 await page.waitForSelector('#slow-ui', { timeout: 90_000 });
 await screenshot(page, { path: `${out}/cinematic-slow.png`, timeout: 120_000 });
-await drawing(page, false); // from here on no picture is needed
 check('asks when it stays choppy, without lowering the resolution', await page.evaluate(() => window.__game.ctx.renderer.getPixelRatio()) === 2);
 await page.click('#slow-ui button:last-of-type');
 check('keeps Cinematic when told to', await page.locator('#slow-ui').count() === 0 && (await state()).quality === 'cinematic');
