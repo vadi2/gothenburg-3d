@@ -3,6 +3,7 @@ import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { CHURCH, PLAIN, WOOD, INDUSTRY, MODERN, LAMELLA, LANDSHOVDING, STONE } from './styles.js';
 import { inside, signedArea, orient } from './shapes.js';
+import { LOOKS, landshovdingTown, settleSuburbs } from './suburbs.js';
 
 const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
 export const ROWS = new Set(['terrace', 'semidetached_house', 'house']);
@@ -23,6 +24,7 @@ const FLATS = new Set([undefined, null, 'apartments', 'residential', 'dormitory'
 
 export function classify(b, h, area, dist) {
   const c = b.c;
+  if (b.look) return LOOKS[b.look].style;
   if (CHURCHES.has(c)) return CHURCH;
   if (SHEDS.has(c) || b.hut || area < 28) return PLAIN;
   if (HOUSES.has(c)) return WOOD;
@@ -30,7 +32,8 @@ export function classify(b, h, area, dist) {
   if (h > 27 || (OFFICES.has(c) && (area > 4000 || dist > 1500))) return MODERN;
   if (FLATS.has(c)) {
     if (h < 8.5) return area < 260 ? WOOD : LAMELLA;
-    if (h < 12.6 && area < 2500) return LANDSHOVDING;
+    if (h < 12.6 && area < 2500 && (dist < 1700 || landshovdingTown(b.r[0][0] / 10, b.r[0][1] / 10))) return LANDSHOVDING;
+    if (h < 10.5 && area < 260) return WOOD; // a villa on a slope or with a high attic
   }
   return dist < 1700 ? STONE : LAMELLA;
 }
@@ -44,8 +47,9 @@ export function settleHeights(ctx, buildings) {
   const homes = new Grid(GARDEN * 10);
   for (const b of buildings) if (HOUSES.has(b.c)) homes.insert(b, b.r[0][0], b.r[0][1], b.r[0][0], b.r[0][1]);
   const garden = ([x, y]) => homes.near(x, y, GARDEN * 10).some((o) => Math.abs(o.r[0][0] - x) < GARDEN * 10 && Math.abs(o.r[0][1] - y) < GARDEN * 10);
+  const suburbs = settleSuburbs(buildings, chance);
   for (const b of buildings) {
-    if (!b.g || b.mh) continue;
+    if (!b.g || b.mh || b.look) continue;
     if (b.h > 80 && FLATS.has(b.c) && inside(HAGA, b.r[0][0] / 10, b.r[0][1] / 10)) {
       // Small plots have low wooden houses, the others landshövdingehus.
       b.h = Math.round(Math.abs(signedArea(b.r[0])) / 100 < 200 ? 64 + 9 * chance(b) : 98 + 12 * chance(b));
@@ -59,7 +63,7 @@ export function settleHeights(ctx, buildings) {
     else if (isLow(b, style) || (!b.c && area < 28)) { b.h = Math.round(b.c === 'garage' || b.c === 'garages' ? 26 + 3 * j : 24 + 4 * j); outbuildings++; }
     else if (style === WOOD && area < 60 && COTTAGES.has(b.c)) { b.h = Math.round(28 + 6 * j); cottages++; }
   }
-  Object.assign(ctx.stats, { outbuildings, cottages, haga, huts });
+  Object.assign(ctx.stats, { outbuildings, cottages, haga, huts, suburbs });
 }
 
 /**
