@@ -1,4 +1,4 @@
-// Highways that sink into a cutting and enter a tunnel, checked over the whole city. No browser or build needed: node tests/tunnel-mouths.mjs
+// Highways and railways that sink into a cutting and enter a tunnel, checked over the whole city. No browser or build needed: node tests/tunnel-mouths.mjs
 import { readFileSync } from 'node:fs';
 import { cutHoles, findTrenches } from '../src/core/trenches.js';
 
@@ -8,9 +8,12 @@ const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${nam
 const { segments } = JSON.parse(readFileSync(new URL('../public/data/roads.json', import.meta.url)));
 const length = (list) => list.reduce((n, { p }) => { for (let i = 2; i < p.length; i += 2) n += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 10; return n; }, 0);
 const highways = () => segments.filter((s) => s.t === 'road' && (s.c === 'motorway' || s.c === 'trunk'));
-const before = length(highways());
+const railways = () => segments.filter((s) => s.t === 'rail' && s.c === 'standard_gauge');
+const before = length(highways()), tracks = length(railways());
 const T = findTrenches(segments, { ground: (x, z) => 20 + x / 100 + z / 200 }), after = length(highways());
 check('nearly every mouth of a tunnel gets a cutting', T.mouths > 30 && T.skipped <= 2, `${T.mouths - T.skipped} of ${T.mouths}`);
+check('most railway tunnels get one too', T.rails.mouths - T.rails.skipped >= 18, `${T.rails.mouths - T.rails.skipped} of ${T.rails.mouths}`);
+check('cutting the tracks loses none of them', Math.abs(length(railways()) - tracks) < 5, `${(length(railways()) - tracks).toFixed(1)} m of ${Math.round(tracks)}`);
 check('cutting the roads loses none of them', Math.abs(after - before) < 5, `${(after - before).toFixed(1)} m of ${Math.round(before)}`);
 
 let steepest = 0, deepest = 0, step = 0, turn = 0, odd = 0;
@@ -35,6 +38,14 @@ check('every sample is a place with a direction', odd === 0, `${odd} odd`);
 let lip = 0;
 for (const { s, pts, tube } of T.runs) if (!tube) for (const [i, q] of [[0, pts[0]], [s.p.length - 2, pts.at(-1)]]) if (ends.get(`${s.p[i]},${s.p[i + 1]}`).length === 1) lip = Math.max(lip, q.depth);
 check('every ramp comes up to the ground', lip < 0.1, `${lip.toFixed(2)} m`);
+
+// No track that stays on the ground runs across the open cutting of another one.
+let hanging = 0;
+for (const s of railways()) if (!s.sunk && !s.tu && !s.br) for (let i = 0; i + 3 < s.p.length; i += 2) {
+  const [ax, ay, bx, by] = s.p.slice(i, i + 4), n = Math.ceil(Math.hypot(bx - ax, by - ay) / 20);
+  for (let k = 0; k <= n; k++) { const q = T.at((ax + (bx - ax) * k / n) / 10, -(ay + (by - ay) * k / n) / 10, false, null, 1); if (q?.run.rail && q.base - q.y > 0.5) hanging++; }
+}
+check('no track hangs over the cutting of another', hanging === 0, `${hanging} places`);
 
 // Right behind a portal, above the tunnel, there is ground to ride on: also beside the middle, where the open part is as near.
 let drops = 0, portals = 0;

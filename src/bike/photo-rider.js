@@ -1,6 +1,6 @@
-// The rider in Cinematic: a photographed person (public/cinematic/rider.glb, made by scripts/build-rider.mjs) who takes
-// the place of the built one once loaded. It hangs on the bones that rider.js moves anyway, each with its own rest place,
-// so it pedals, leans, looks round and blinks the same way. The bike, backpack and helmet stay the built ones.
+// The rider: a photographed person who takes the place of the built one once loaded. scripts/build-rider.mjs makes the
+// rider.glb of Cinematic, scripts/rider-standard.mjs that of Standard, with smaller pictures. It hangs on the bones that
+// rider.js moves anyway, each with its own rest place, so it pedals, leans, looks round and blinks the same way. The bike, backpack and helmet stay the built ones.
 import * as THREE from 'three';
 import { FRONT, GRIP } from './city-bike.js';
 import { WAIST, backpack, justHelmet, trainer } from './rider-body.js';
@@ -38,8 +38,8 @@ const straps = (size, z) => (s) => {
  * body: { lean, fork, rake, bones: name -> Object3D, materials, place(mesh, parent) }.
  * Returns { size, wrists, meshes }: measures of this person for pose(), and what to show.
  */
-export async function photoRider({ model, add }, { lean, fork, rake, bones, materials }) {
-  const { scene } = await model('cinematic/rider.glb');
+export async function photoRider({ model, add }, quality, { lean, fork, rake, bones, materials }) {
+  const { scene } = await model(quality === 'cinematic' ? 'cinematic/rider.glb' : 'models/rider.glb');
   const found = []; let size;
   scene.traverse((o) => { if (o.isSkinnedMesh) found.push(o); if (o.userData.shoulder) size = { ...o.userData }; });
   const toFork = new THREE.Matrix4().makeRotationX(rake).multiply(new THREE.Matrix4().makeTranslation(...FRONT.map((v) => -v)));
