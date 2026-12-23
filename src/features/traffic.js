@@ -6,6 +6,7 @@
 // The bike is stopped by vehicles through a wrapped ctx.blockedAt, and vehicles brake for the bike.
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { LENS_FADE } from '../core/lens-fade.js';
 import { ROAD_WIDTH } from './roads.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 
@@ -970,6 +971,8 @@ function vehicleShader(material, night, glass) {
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vGloss;\nvarying vec3 vLamp;')
+      .replace('#include <color_fragment>', `${LENS_FADE}
+#include <color_fragment>`)
       .replace('#include <opaque_fragment>', `
         outgoingLight += vLamp;
         #if NUM_HEMI_LIGHTS > 0
@@ -980,11 +983,11 @@ function vehicleShader(material, night, glass) {
           mirrored = mix(mirrored, sky * (1.0 - 0.3 * up), smoothstep(0.22, 0.42, up));
           float fresnel = 0.09 + 0.75 * pow(1.0 - saturate(dot(normal, eye)), 5.0);
           vec3 shine = vGloss * fresnel * RECIPROCAL_PI * mirrored;
-          #if NUM_DIR_LIGHTS > 0
-            float facing = saturate(dot(normal, directionalLights[0].direction));
-            float full = dot(directionalLights[0].color * diffuseColor.rgb, vec3(RECIPROCAL_PI)) * facing;
+          #ifdef SUN_DIRECTION
+            float facing = saturate(dot(normal, SUN_DIRECTION));
+            float full = dot(SUN_COLOR * diffuseColor.rgb, vec3(RECIPROCAL_PI)) * facing;
             float sunlit = saturate(dot(reflectedLight.directDiffuse, vec3(1.0)) / max(full, 1e-4));
-            shine += vGloss * sunlit * directionalLights[0].color * 0.5 * pow(saturate(dot(away, directionalLights[0].direction)), 350.0);
+            shine += vGloss * sunlit * SUN_COLOR * 0.5 * pow(saturate(dot(away, SUN_DIRECTION)), 350.0);
           #endif
           outgoingLight += shine;
           ${glass ? 'diffuseColor.a = saturate(diffuseColor.a + 3.0 * max(shine.g, vLamp.g * 0.02));' : ''}

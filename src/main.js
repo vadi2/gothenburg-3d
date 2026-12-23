@@ -8,10 +8,12 @@ import { createLanding } from './bike/landing.js';
 import { keys, isGameKey } from './core/keys.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
 import { createPost } from './core/post.js';
+import { readQuality } from './core/quality.js';
 import { createHud } from './ui/hud.js';
 
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+// Cinematic smooths edges in its own texture (post.js); the canvas would only waste memory on it.
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic', powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -75,6 +77,8 @@ function land(x, z, instant = false) {
   ctx.mode = 'landing';
   fly.landing = createLanding(ctx);
 }
+
+ctx.land = land; // the map sends you places
 
 function placeFly() {
   camera.position.set(
@@ -162,7 +166,8 @@ renderer.setAnimationLoop(() => {
     updateFly(dt);
     ctx._update(dt);
     updateHud(dt);
-    drawFrame(); // not while loading: the city is hidden and still changing
+    // Not while loading (the city is hidden and still changing), nor behind the full map.
+    if (!ctx.covered) drawFrame();
   }
 });
 

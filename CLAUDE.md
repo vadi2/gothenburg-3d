@@ -55,20 +55,24 @@ These replace messages to each session. Merging `main` at the start of a round b
 
 ## The target: cinematic
 The owner wants the finished game to look like a frame from a film. Judge every screenshot against that, not against other
-browser games. Reviewed at street level on 22 December, these are the biggest gaps, with who leads on each:
-- **The final image (T18):** no ambient occlusion, bloom, colour grading or depth of field yet. Build one post-processing
-  chain in `src/core/`, plus an environment map from the sky that materials can reflect.
-- **Materials (whoever owns the surface):** nearly everything is matte `MeshLambertMaterial`. Once the environment map is on
-  `main`, move glass, metal, wet ground, water, paint and stone to physically based materials with real roughness. Break up
-  flat colour with wear, dirt, joints and variation, above all on the ground (T01, T16) and facades (T07).
-- **People (T13) and trees (T02):** they fill the frame at street level and still read as toys. Work on natural proportions,
-  faces, hair, cloth folds and gait; branches, leaf clusters and irregular crowns.
-- **Light and air (T18):** soft contact shadows, bounce light in narrow streets, haze with depth, low sun through the trees.
-- **Camera (T21):** weight, gentle lag, and framing that keeps the city in view.
+browser games. The sky reflections, contact shading, bloom, colour grade, haze and close-up trees are on `main`. Reviewed
+again in Cinematic at street level on 23 December (Avenyn, Haga, Brunnsparken at 19:15), these are now the biggest gaps:
+- **Grounding (T18):** in shaded squares, people, benches and lamps barely darken the ground they stand on, so they seem to
+  float. Shade is flat, with little colour from the sky or from sunlit walls nearby.
+- **People (T13):** the closest three or four people decide whether the picture looks real. Shoulders, hands, necks and hair
+  still read as dolls, and too many wear the same plain yellow top as the rider.
+- **Facades (T07) at arm's length:** large flat areas with block or brick patterns that look printed on. Needs mortar depth,
+  stains under sills, drainpipes, and real height differences at plinths. Haga should read as Haga: stone ground floor,
+  wooden upper floors.
+- **Trees (T02):** close-up leaves are large, evenly lit flat shapes. Needs smaller leaves, light through them, and darker
+  crowns inside. Check that squares and parks have the trees they have in reality.
+- **Ground (T01, T16):** paving is still one even tone over a whole square. Vary it slab by slab, with wear along the paths
+  people walk.
+- **Camera (T21):** framing that keeps the city in view, with signs and lamp posts kept out of the foreground.
 
 **Two quality levels.** *Standard* must stay smooth on a normal laptop and keeps the load time and frame budgets below.
 *Cinematic* may need a strong graphics card and larger downloads, and may later ship as a downloadable app. T06 owns the
-switch: `ctx.quality`, set in the game or with `?quality=cinematic`. Until that is on `main`, build for Standard.
+switch: `ctx.quality`, set in the game or with `?quality=cinematic`. It is on `main`: use it.
 Expensive work goes behind the switch; it never slows Standard down. Compare both levels from the same camera in the PR.
 **Keep it portable:** build models as plain geometry with named materials, so they can be exported to glTF for another engine.
 

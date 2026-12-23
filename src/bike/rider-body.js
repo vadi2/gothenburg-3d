@@ -97,7 +97,7 @@ function sleeve(k, s) {
 function leg(k, s) {
   const thigh = limbBone(s, 2), shin = thigh + 1, x = s * HIP;
   const skin = (_, y) => { const f = smooth(-THIGH + 0.065, -THIGH - 0.065, y); return [[thigh, 1 - f], [shin, f]]; };
-  const table = [[0.085, 0.03, 0.04], [0.06, 0.05, 0.07], [0, 0.063, 0.088], [-0.1, 0.075, 0.091], [-0.24, 0.074, 0.08, 0.002], [-0.37, 0.061, 0.066, 0.004], [-0.44, 0.0595, 0.067, 0.004], [-0.51, 0.056, 0.062, -0.002], [-0.6, 0.055, 0.063, -0.009], [-0.72, 0.047, 0.052, -0.005], [-0.8, 0.044, 0.049], [-0.835, 0.045, 0.05]];
+  const table = [[0.07, 0.024, 0.03], [0.05, 0.04, 0.05], [0, 0.056, 0.068], [-0.1, 0.073, 0.087], [-0.24, 0.074, 0.08, 0.002], [-0.37, 0.061, 0.066, 0.004], [-0.44, 0.0595, 0.067, 0.004], [-0.51, 0.056, 0.062, -0.002], [-0.6, 0.055, 0.063, -0.009], [-0.72, 0.047, 0.052, -0.005], [-0.8, 0.044, 0.049], [-0.835, 0.045, 0.05]];
   const folds = (a, t) => {
     const y = 0.085 - t * 0.92, w = wrap(a), back = 0.5 - 0.5 * Math.cos(w);
     return bell(y, -0.44, 0.075) * (0.003 + 0.006 * back) * Math.sin(y * 135 + Math.cos(w) * 1.5) + bell(y, -0.78, 0.06) * 0.0055 * Math.sin(y * 165 + w * 1 + s) + bell(y, -0.05, 0.08) * 0.004 * Math.sin(y * 80 + Math.abs(w) * 4);
@@ -181,6 +181,16 @@ export function head() {
     k.add('rubber', strap([[s * 0.08, 0.19, -0.05], [s * 0.081, 0.14, -0.022], [s * 0.072, 0.1, 0.022]], 0.0065, 0.0016, [0, 0, 1], 14), DARK);
   }
   hairAndHelmet(k);
+  return k;
+}
+/** Closed eyelids with their lashes, in the space of the head. Shown only while the rider blinks. */
+export function lids() {
+  const k = new Kit(), tone = mix(rgb(SKIN), rgb('#cf7f62'), 0.3);
+  for (const s of [1, -1]) {
+    const e = [s * 0.0315, 0.1615, 0.0795];
+    k.add('skin', ball(0.0122, e, [1.15, 0.86, 1], 16, 10), () => tone);
+    k.add('skin', pipe([-1, -0.5, 0, 0.5, 1].map((t) => [e[0] + t * 0.0135, e[1] - 0.0048 + 0.003 * t * t, e[2] + 0.0112 - 0.0065 * t * t]), 0.0009, 5, 12), '#1d120c');
+  }
   return k;
 }
 function hairAndHelmet(k) {
