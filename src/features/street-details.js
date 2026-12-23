@@ -44,7 +44,7 @@ export default {
       const crossings = findCrossings(points.crossing, streets, points.traffic_signals);
       ctx.stats.zebraCrossings = crossings.list.length;
       yield;
-      tiles = createTiles(ctx, group, streets, crossings, photo);
+      tiles = yield* createTiles(ctx, group, streets, crossings, photo);
       yield;
       props = yield* createProps(ctx, group, streets, crossings, points);
       ctx.stats.streetProps = props.counts;
@@ -98,11 +98,11 @@ function findCrossings(flat = [], streets, signals = []) {
 }
 
 // ---------- Kerbs, pavements and zebra stripes, merged per tile.
-function createTiles(ctx, group, streets, crossings, photo) {
+function* createTiles(ctx, group, streets, crossings, photo) {
   const { THREE } = ctx;
   const key = (x, z) => `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
   const content = new Map();
-  const wear = createWear(ctx, streets);
+  const wear = yield* createWear(ctx, streets);
   const bucket = (x, z) => {
     const k = key(x, z);
     let t = content.get(k);
@@ -110,12 +110,16 @@ function createTiles(ctx, group, streets, crossings, photo) {
     return t;
   };
   for (const p of streets.kerbed) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).kerbs.push(p);
+  yield;
   for (const p of streets.worn) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).streets.push(p);
+  yield;
   for (const p of streets.tracks) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).tracks.push(p);
+  yield;
   for (const p of streets.marked) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).lines.push(p);
   for (const c of crossings.list) bucket(c.x, c.z).zebras.push(c);
+  yield;
 
-  const fine = ctx.quality === 'cinematic', map = pavementTexture(ctx);
+  const fine = ctx.quality === 'cinematic', map = yield* pavementTexture(ctx);
   const shown = { value: 1 };
   const mat = dissolve(new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
     ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
@@ -484,8 +488,11 @@ function* createProps(ctx, group, streets, crossings, points) {
   yield;
   const racks = yield* racksOffPaths(ctx, streets, parking); // last: a free footpath matters more
   kind(binGeo(THREE), lambert, bins, { near: fine.binFine });
+  yield;
   kind(postBoxGeo(THREE), lambert, boxes, { near: fine.postBoxFine });
+  yield;
   kind(bollardGeo(THREE), lambert, bollards, { near: fine.bollardFine });
+  yield;
   kind(rackGeo(THREE), lambert, racks, { near: fine.rackFine });
 
   // A few parked bikes per rack.
@@ -497,6 +504,7 @@ function* createProps(ctx, group, streets, crossings, points) {
     if (ctx.blockedAt(x, z)) continue; // the rack ends at a wall
     parked.push({ x, z, rot: r.rot + (hash01(`${j}:${r.id}`) > 0.5 ? Math.PI : 0), color: PAINTS[Math.floor(hash01(`c${r.id}${j}`) * PAINTS.length)] });
   }
+  yield;
   kind(bikeGeo(THREE), lambert, parked, { near: fine.bikeFine });
 
   // Kerbside poles: walk back from the point, against the traffic, until clear of side streets.
@@ -575,12 +583,15 @@ function* createProps(ctx, group, streets, crossings, points) {
     if (spot) shelters.push(spot);
   }
   kind(stopPoleGeo(THREE), lambert, stops, { near: fine.stopPoleFine });
+  yield;
   kind(shelterGeo(THREE), shelterFar, shelters, { near: fine.shelterFine, nearMat: shelterPaint });
+  yield;
   kind(shelterGlassGeo(THREE), glass, shelters, { shadow: false });
   const lightMat = clearLens(new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }), SHELTER);
   const light = kind(fine.shelterLight(THREE), lightMat, shelters, { shadow: false });
   if (light) ctx.sky?.onChange((sky) => { lightMat.color.setScalar(sky.night); light.mesh.visible = sky.night > 0.02; });
 
+  yield;
   // Solid for the bike: footprints of the models below.
   const post = (r) => [[0, 0, 0, 0, r]], HOOPS = [-1.4, -0.7, 0, 0.7, 1.4].map((x) => [x, -0.35, x, 0.35, 0.03]);
   const GLASS = [[-1.9, -0.7, 1.9, -0.7, 0.05], [-1.9, -0.7, -1.9, 0.7, 0.05], [1.9, -0.7, 1.9, 0.7, 0.05]];
