@@ -272,6 +272,7 @@ int main(int argc, char** argv) {
           V3 n0 = norm(nor(a)); size_t e = i;
           for (; e < tris; e++) { uint32_t b = I[e * 3]; V3 n = norm(nor(b)); if (e > i && (int(F[b * 4]) != int(F[a * 4]) || F[b * 4 + 1] != F[a * 4 + 1] || F[b * 4 + 3] != F[a * 4 + 3] || W[b * 4 + 2] != W[a * 4 + 2] || W[b * 4 + 3] != W[a * 4 + 3] || dot(n, n0) < 0.999f)) break;
             for (int c = 0; c < 3; c++) { uint32_t v = I[e * 3 + c]; w.p.push_back(q.point(pos(v))); w.u.push_back(W[v * 4] / 50); w.v.push_back(W[v * 4 + 1] / 50); w.n.push_back(norm(q.dir(nor(v)))); } }
+          static const bool tell = getenv("WALLS"); if (tell && away(w.p[0]) < 40 && w.L > 3) printf("wall %.1f,%.1f style %d flags %d seed %d floors %d blank %d L %.1f H %.1f color %.2f %.2f %.2f\n", w.p[0].x, w.p[0].z, w.style, w.flags, w.seed, w.floors, w.blank, w.L, w.H, w.color.x, w.color.y, w.color.z);
           float r = away(w.p[0]); w.lod = r < NEAR ? 2 : r < MID ? 1 : 0; size_t had_ = world.tris(); wall(world, mats, w); if (w.lod && w.L > 6 && w.floors > 2 && w.style < 8) { walls++; bare += world.tris() - had_ < 40; } i = e;
         } }
       continue;
