@@ -6,7 +6,6 @@ import { indexGreen } from '../features/terrain-tree-beds.js';
 import { orient } from '../buildings/shapes.js';
 import { estates } from './estates.js';
 
-const OTHERS = [[-500, 1400, 1000, 3000], [-4000, 2700, -1200, 4200]]; // Chalmers and Guldheden, Högsbo: laid out elsewhere. [x0, z0, x1, z1]
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']); // may have a pavement beside them,
 const PAVED = 2.3;        // m wide
 const DOOR = 1.3;         // m to each side of an entrance that stay free
@@ -76,7 +75,7 @@ export function* placeDoorThings(ctx) {
     if (!(++n % 300)) yield;
     if (b.open || b.mh) continue;
     const x0 = b.r[0][0] / 10, z0 = -b.r[0][1] / 10;
-    if (!among(x0, z0) || OTHERS.some(([a, c, d, f]) => x0 > a && x0 < d && z0 > c && z0 < f)) continue;
+    if (!among(x0, z0)) continue;
     const ring = orient(b.r[0], true), taste = hash(x0, z0, 3);
     let any = false;
     for (let i = 0; i < ring.length; i += 2) {
