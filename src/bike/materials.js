@@ -73,10 +73,12 @@ export function outdoors(material, soak, relief = null) {
     Object.assign(shader.uniforms, weather, { soak: { value: soak } }); // not a constant: materials then share programs
     shader.vertexShader = shader.vertexShader.replace('#include <common>', /* glsl */`#include <common>
       varying vec3 vRest;
+      attribute float grime; // from wear.js; 0 on meshes without it
+      varying float vGrime;
       varying float vOwn; // each bike and dock at a station has its own number, 0 to 1; the player's bike has -1
       uniform float wind, windTime;`)
       .replace('#include <begin_vertex>', /* glsl */`#include <begin_vertex>
-      vRest = position;
+      vRest = position; vGrime = grime;
       #ifdef USE_INSTANCING
         vOwn = fract(dot(instanceMatrix[3].xz, vec2(0.371, 0.713)));
       #else
@@ -96,7 +98,7 @@ export function outdoors(material, soak, relief = null) {
       #endif`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', /* glsl */`#include <common>
       varying vec3 vRest;
-      varying float vOwn;
+      varying float vOwn, vGrime;
       uniform float wet, soak; uniform vec3 wetSky;
       float restHash(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
       // Both patterns fade out where they get finer than the pixels, so they never shimmer.
@@ -109,12 +111,16 @@ export function outdoors(material, soak, relief = null) {
       }
       float wave(float x, float size) { x /= size; return sin(x * 6.2832) * (1.0 - smoothstep(0.15, 0.4, fwidth(x))); }`)
       .replace('#include <color_fragment>', /* glsl */`#include <color_fragment>
+      float dirty = 0.0;
+      if (vGrime > 0.0) dirty = clamp(vGrime * (0.72 + bumps(vRest * 23.0) * 1.1 + bumps(vRest * 140.0) * 0.35), 0.0, 0.85); // the player's bike
       if (vOwn >= 0.0) { // bikes and docks at the stations stand outside all year: street dirt splashed up from below
         float splash = 1.0 - smoothstep(0.0, 0.35 + 0.4 * vOwn, vRest.y + bumps(vRest * 14.0 + vOwn * 40.0) * 0.35);
-        float dirty = splash * (0.45 + 0.4 * vOwn) * (0.75 + bumps(vRest * 75.0) * 0.9) + 0.07 * vOwn;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.135, 0.105), clamp(dirty, 0.0, 0.8));
-      }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= 1.0 - 0.4 * wet;')
+        dirty = splash * (0.45 + 0.4 * vOwn) * (0.75 + bumps(vRest * 75.0) * 0.9) + 0.07 * vOwn;
+      }
+      dirty = clamp(dirty, 0.0, 0.85);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vOwn < 0.0 ? vec3(0.15, 0.137, 0.12) : vec3(0.16, 0.135, 0.105), dirty);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.95, dirty) * (1.0 - 0.4 * wet);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - dirty;')
       .replace('#include <opaque_fragment>', /* glsl */`
       float grain = fwidth(vRest.x) + fwidth(vRest.y) + fwidth(vRest.z);
       if (wet > 0.0) {
