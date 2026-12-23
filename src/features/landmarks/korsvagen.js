@@ -2,7 +2,7 @@
 // Plans and tower heights follow the map data. Facades, roof shapes, the arena's height and all colours are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { edges, rect, LIT, UNLIT } from './facade.js';
+import { edges, rect, lid, wall, curtain, posts, beam, LIT, UNLIT } from './facade.js';
 
 const CONCRETE = paint('#b9b6ae', 'ochre'), CONCRETE_DARK = paint('#8b887f', 'ochre'), TIMBER = paint('#a9825a', 'wood'), TIMBER_DARK = paint('#7f5f42', 'wood');
 const MEMBRANE = paint('#aeb2b0', 'copper'), FELT = paint('#6f7272', 0), ALU = paint('#c3c9cb', 0), DARK = paint('#3b4043', 0), PANEL = paint('#9a5f45', 'copper'), SOLAR = paint('#243247', 'pane');
@@ -21,29 +21,6 @@ export default [
   { name: 'Universeum', at: [1339.7, 1300.7], origin: [1339.7, 1300.7], heading: 163.4, door: [52, -6], build: scienceCentre },
   { name: 'Världskulturmuseet', at: [1354.3, 1395.2], origin: [1354.3, 1395.2], heading: 29.4, door: [-30, 8], build: museum },
 ];
-
-/** Roof over a ring that is star-shaped around `c`; `y` is a height or a function (x, z). */
-function lid(f, ring, c, y, hex) {
-  const h = typeof y === 'function' ? y : () => y, P = ([x, z]) => [x, h(x, z), z];
-  ring.forEach((a, i) => f.tri(hex, P(a), P(ring[(i + 1) % ring.length]), P(c), [0, 1, 0]));
-}
-/** Wall whose lower and upper edge follow functions of (x, z). */
-function wall(f, e, y0, y1, hex) {
-  const P = (v, h) => [v[0], typeof h === 'function' ? h(...v) : h, v[1]];
-  f.quad(hex, P(e.a, y0), P(e.b, y0), P(e.b, y1), P(e.a, y1), [e.n[0], 0, e.n[1]]);
-}
-/** Curtain wall: storeys of glass panes, lit in groups of two at night, with a solid strip above each. */
-function curtain(f, e, y0, y1, storey, step, glass, strip, { lit = 0.4, solid = 0.28, seed = 0 } = {}) {
-  const n = Math.max(1, Math.round(e.len / step)), at = (i) => [e.a[0] + ((e.b[0] - e.a[0]) * i) / n, e.a[1] + ((e.b[1] - e.a[1]) * i) / n];
-  const floors = Math.max(1, Math.round((y1 - y0) / storey)), h = (y1 - y0) / floors;
-  for (let k = 0; k < floors; k++) {
-    const y = y0 + k * h, top = y + h * (1 - solid);
-    for (let i = 0; i < n; i += 2) wall(f, { ...e, a: at(i), b: at(Math.min(n, i + 2)) }, y, top, glass[hash01(seed * 977 + k * 131 + i * 17 + e.len * 3) < lit ? 1 : 0]);
-    if (solid) wall(f, e, top, y + h, strip);
-  }
-}
-const beam = (p, a, b, w, hex) => p.limb(a, b, w / 2, w / 2, hex, 6);
-const posts = (f, e, y0, y1, step, w, d, hex, end = 0) => { const n = Math.max(1, Math.round(e.len / step)); for (let i = end; i <= n - end; i++) f.block(e.a[0] + ((e.b[0] - e.a[0]) * i) / n, e.a[1] + ((e.b[1] - e.a[1]) * i) / n, ...e.n, w, y0, y1, d, hex); };
 
 /** Mirror-glass hotel tower with an arrow-shaped plan; the top is cut on a slope that falls towards the point. */
 function tower(p, f, drop, ring, H, slope, { glass, frame, band }) {

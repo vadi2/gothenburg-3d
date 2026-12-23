@@ -11,19 +11,27 @@ const PLAZA = new Set(['plaza', 'pedestrian']);
 const MAIN = new Set(['motorway', 'trunk', 'primary', 'secondary']);
 const PATHS = new Set(['footway', 'path', 'steps', 'bridleway', 'track']);
 
-/** Returns { xz, ringAt, shapeAt, kind, width }: shape i owns rings shapeAt[i]..shapeAt[i+1], ring r owns xz[ringAt[r]..ringAt[r+1]]. */
+/** Returns { xz, ringAt, shapeAt, kind, width, names, nameOf }: names[nameOf[i]] is shape i's street name (0 = none),
+ * shape i owns rings shapeAt[i]..shapeAt[i+1], ring r owns xz[ringAt[r]..ringAt[r+1]]. */
 export async function packCity({ segments, water, landuse, buildings }) {
   let xz = new Float32Array(1 << 19), n = 0;
-  const ringAt = [0], shapeAt = [0], kind = [], width = [];
+  const ringAt = [0], shapeAt = [0], kind = [], width = [], names = [''], nameOf = [];
+  const nameIds = new Map();
+  const idOf = (name) => {
+    if (!name) return 0;
+    let id = nameIds.get(name);
+    if (!id) { id = names.push(name.normalize('NFC')) - 1; nameIds.set(name, id); }
+    return id;
+  };
 
   function ring(flat) {
     if (n + flat.length > xz.length) { const big = new Float32Array(Math.max(xz.length * 2, n + flat.length)); big.set(xz); xz = big; }
     for (let i = 0; i < flat.length; i += 2) { xz[n++] = flat[i] / 10; xz[n++] = -flat[i + 1] / 10; }
     ringAt.push(n);
   }
-  function shape(k, rings, w = 0) {
+  function shape(k, rings, w = 0, name = null) {
     for (const r of rings) ring(r);
-    shapeAt.push(ringAt.length - 1); kind.push(k); width.push(w);
+    shapeAt.push(ringAt.length - 1); kind.push(k); width.push(w); nameOf.push(idOf(name));
   }
   let t0 = performance.now(), slice = 4; // ms
   async function each(list, fn) {
@@ -47,13 +55,14 @@ export async function packCity({ segments, water, landuse, buildings }) {
   await each(buildings, (b) => shape(K.building, b.r));
   await each(segments, (s) => {
     if (s.tu) return; // tunnels
+    if (s.t === 'rail' && s.lv < 0) return; // Västlänken and other rail tunnels
     if (s.t === 'rail') return shape(K.rail, [s.p], 1.6);
     if (s.t !== 'road') return; // ferry lines
     const k = s.c === 'cycleway' ? K.cycleway : PATHS.has(s.c) || s.c === 'service' ? K.path : MAIN.has(s.c) ? K.main : K.road;
-    shape(k, [s.p], ROAD_WIDTH[s.c] ?? 4);
+    shape(k, [s.p], ROAD_WIDTH[s.c] ?? 4, s.n);
   });
   return {
     xz: xz.slice(0, n), ringAt: Uint32Array.from(ringAt), shapeAt: Uint32Array.from(shapeAt),
-    kind: Uint8Array.from(kind), width: Float32Array.from(width),
+    kind: Uint8Array.from(kind), width: Float32Array.from(width), names, nameOf: Uint16Array.from(nameOf),
   };
 }

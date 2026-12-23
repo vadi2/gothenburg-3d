@@ -407,8 +407,8 @@ function createMeshes(ctx, tiles, total) {
   };
   /** Leaves let sunlight through, so the shaded side of a crown is green instead of black. */
   const sunThrough = (amount) => `#include <lights_fragment_end>
-    #if NUM_DIR_LIGHTS > 0
-      reflectedLight.indirectDiffuse += ${amount} * directionalLights[0].color * BRDF_Lambert(diffuseColor.rgb);
+    #ifdef SUN_COLOR
+      reflectedLight.indirectDiffuse += ${amount} * SUN_COLOR * BRDF_Lambert(diffuseColor.rgb);
     #endif`;
   const glsl = (hex) => { const c = new THREE.Color(hex); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; };
   /** A material and its shadow counterpart. The callbacks share their source text, so each needs its own cache key. */

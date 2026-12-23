@@ -167,7 +167,7 @@ vec3 sBlocks(vec3 c, vec2 p, vec2 size, float joint, float vary, vec3 mortar, ve
 }
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
-  if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 5.0 - uClock * 9.0)) > 0.62) discard; // broken-up jets
+  if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 13.0 - uClock * 22.0)) > 0.62) discard; // broken-up jets
   if (k == 0 || (k > 8 && k < 16)) return c;
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
@@ -176,7 +176,7 @@ vec3 surface(vec3 c) {
     float foot = exp(-max(vSpot.y - 0.6, 0.0) * 0.9) * (0.5 + sNoise(p * 1.7));
     c *= 1.0 - (k == 1 ? 1.0 : 0.6) * vec3(0.26, 0.28, 0.32) * smoothstep(0.2, 0.8, streak) * smoothstep(1.0, 4.0, vSpot.y) - vec3(0.16, 0.18, 0.21) * foot;
   }
-  if (k == 1) c *= mix(vec3(1.06, 1.0, 0.97), vec3(0.86, 0.84, 0.88), smoothstep(0.3, 0.8, sNoise(p * vec2(0.9, 2.3) + 20.0) * 0.6 + 0.4 * sNoise(p * vec2(3.0, 9.0)))); // batches of darker brick
+  if (k == 1) c *= mix(vec3(1.06, 1.0, 0.97), vec3(0.86, 0.84, 0.88), smoothstep(0.3, 0.8, sNoise(p * vec2(0.9, 2.3) + 20.0) * 0.3 + 0.7 * sNoise(p * vec2(3.0, 9.0)))); // batches of darker brick
   if (k == 1) return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.3, c * 0.8 + 0.09, px);
   if (k == 2) return sBlocks(c * (0.94 + 0.12 * sNoise(p * 6.0)), p, vec2(1.05, 0.48), 0.035, 0.3, c * 0.5, px);
   if (k == 3) return c * (1.0 - 0.34 * sLine(p.y, 0.36, 0.08, px.y) - 0.2 * sLine(p.x, 0.24, 0.05, px.x));
@@ -236,6 +236,7 @@ vec3 nightLight(vec3 c) {
 }
 `;
 
+const NICHE = paint('#a5906a', 'brick');
 /** Tiny modelling kit: collects coloured primitives and merges them into one BufferGeometry. */
 export function createKit(THREE) {
   const UP = new THREE.Vector3(0, 1, 0), color = new THREE.Color();
@@ -313,10 +314,16 @@ export function createKit(THREE) {
           const b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(l / 4.6);
           if (n < 2) return;
           const ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, turn = new THREE.Matrix4().makeRotationY(Math.atan2(-uz, ux));
-          for (let k = 1; k < n; k++) {
-            const x = a[0] + ux * (l * k) / n, z = a[1] + uz * (l * k) / n;
-            if (!bare(x, z)) p.add(new THREE.BoxGeometry(0.9, top - 2.3, 0.7), C.yellow, turn.clone().setPosition(x, (top - 0.9) / 2, z));
+          const put = (t, y, w, h, d, hex) => { const x = a[0] + ux * t, z = a[1] + uz * t; if (!bare(x, z)) p.add(new THREE.BoxGeometry(w, h, d), hex, turn.clone().setPosition(x, y, z)); };
+          const bay = l / n, foot = 4, high = top - 3.4, w = bay - 2.1;
+          for (let k = 1; k < n; k++) put(bay * k, (top - 0.9) / 2, 0.9, top - 2.3, 0.7, C.yellow);
+          for (let k = 0; k < n; k++) { // blind window in every bay: darker brick in a raised frame, on a stone sill
+            const t = bay * (k + 0.5);
+            put(t, (foot + high) / 2, w, high - foot, 0.06, NICHE); put(t, foot - 0.1, w + 0.7, 0.2, 0.6, C.granite);
+            for (const s of [-1, 1]) { put(t + s * (w / 2 + 0.11), (foot + high) / 2, 0.22, high - foot, 0.36, C.yellow); }
+            put(t, high + 0.15, w + 0.44, 0.3, 0.4, C.yellow);
           }
+          for (let k = 0, m = Math.floor(l / 0.8); k < m; k++) put((l * (k + 0.5)) / m, top - 0.32, 0.36, 0.42, 0.62, C.yellow); // toothed course under the coping
         });
         p.prism(p.grow(ring, 0.25), top - 1.6, top - 1.25, C.yellowDark, C.yellowDark);
         p.prism(p.grow(ring, 0.3), top - 0.1, top + 0.45, C.granite, C.roofing);
