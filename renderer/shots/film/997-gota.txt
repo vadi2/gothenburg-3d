@@ -1,0 +1,5 @@
+# The end: from the stairs of the art museum over Poseidon and down Avenyn. Scene: gota-film
+# along 760.8,1115.5 .61,.79
+all env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .4 night 1 fog 0.002 fogheight .02 envscale .21 lights 1.25 ev -.3 contrast 1.5 snow 1 flakes 14 stop 4
+t 0 eye 50,-1.6,3.4 at -30,0,5 focal 45 focus 52
+t 10 eye 58,-2.6,9.5 at -30,.2,3 focal 45 focus 60
