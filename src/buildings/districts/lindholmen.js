@@ -16,7 +16,7 @@ export const LOOKS = {
   dockWhite: home(['#dcdddf']),
   dockSand: home(['#d3c9b8']),
   dockGrey: home(['#c3c5c6']),
-  dockRed: home(['#a9685a'], { brick: 1, felt: '#8a5c4b' }),
+  dockRed: home(['#9b6455'], { brick: 1, felt: '#8a5c4b' }),
   dockSheet: home(['#5b6064']),
   dockGreen: metal('#8ba070', { plain: 1, tower: { ring: [-1402.3, 205.8, -1409.9, 224.1, -1420.5, 214.3, -1418, 206.8, -1414.6, 199.1], h: 28, ground: 1, wall: '#a9adae', cap: '#a9adae' } }),
   dockLow: metal('#7f9680', { plain: 1 }),
