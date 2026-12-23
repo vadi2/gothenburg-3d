@@ -8,6 +8,7 @@
 //   ctx.sky.reflect(mat)    let a physically based material made after loading mirror the sky (see sky-env.js)
 // URL params: ?t=22.5 (or ?t=22:30) and ?rain
 //
+// sky-photo.js lays a photographed sky over the drawn one once it has arrived.
 // The sky-*.js files are parts of this feature, not features of their own: main.js renders a frame
 // between features, so four features would load noticeably slower than one.
 import { sunAt, paletteAt } from './sky-model.js';
@@ -17,6 +18,7 @@ import { addWetGround } from './sky-wet.js';
 import { addWarmUp } from './sky-warm.js';
 import { addControls } from './sky-controls.js';
 import { addReflections } from './sky-env.js';
+import { addPhotoSky, photoUniforms, PHOTO_GLSL } from './sky-photo.js';
 import { nightExposure } from './sky-night.js';
 import './sky-bounce.js';
 
@@ -44,6 +46,7 @@ export default {
       zenith: { value: new THREE.Vector3() }, horizon: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector3() },
       sunDir: { value: new THREE.Vector3() }, moonDir: { value: new THREE.Vector3(-0.35, 0.55, 0.75).normalize() },
       glowI: { value: 0 }, night: { value: 0 }, rain: { value: 0 }, time: { value: 0 },
+      ...photoUniforms(),
     };
     const dome = makeDome(THREE, uniforms);
     dome.visible = false; // shown on the first game frame: no point shading it behind the loading screen
@@ -148,6 +151,7 @@ export default {
     sky.rain = params.has('rain') && params.get('rain') !== '0' ? 1 : 0;
     apply();
     addReflections(ctx, dome, { hemi, sun });
+    addPhotoSky(ctx, apply);
     const lamps = addLampGlow(ctx);
     addRain(ctx);
     const wet = addWetGround(ctx);
@@ -196,6 +200,7 @@ function makeDome(THREE, uniforms) {
         for (int i = 0; i < 3; i++) { s += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; }
         return s;
       }
+      ${PHOTO_GLSL}
       void main() {
         vec3 d = normalize(vDir);
         float y = max(d.y, 0.0);
@@ -205,18 +210,20 @@ function makeDome(THREE, uniforms) {
         // Haze near the horizon, deep blue above; the warm band hugs the horizon.
         vec3 col = mix(low, zenith, 1.0 - exp(-y * mix(3.6, 2.4, band)));
 
+        float seen;
+        col = photoSky(col, d, seen);
         float clear = 1.0 - rain;
         float c = max(0.0, dot(d, sunDir));
         float above = smoothstep(-0.03, 0.01, d.y);
-        col += glow * clear * glowI * (0.16 * pow(c, 20.0) + 0.30 * pow(c, 400.0)) * above;
-        col = mix(col, vec3(1.0, 0.97, 0.88), clear * above * smoothstep(0.99985, 0.99993, c));
+        col += glow * clear * glowI * (0.16 * (1.0 - 0.6 * seen) * pow(c, 20.0) + 0.30 * pow(c, 400.0)) * above;
+        col = mix(col, vec3(1.0, 0.97, 0.88), clear * above * smoothstep(0.99985, 0.99993, c) * (1.0 - photoMix.x - photoMix.y));
 
-        if (d.y > 0.015) {
+        if (d.y > 0.015 && seen < 1.0) {
           if (night > 0.3 && rain < 0.5) {
             vec2 sp = d.xz / (1.0 + d.y) * 170.0;
             vec2 cell = floor(sp);
             float h = hash(cell);
-            float star = step(0.965, h) * smoothstep(0.35, 0.0, length(fract(sp) - 0.5)) * fract(h * 731.0);
+            float star = step(0.975, h) * smoothstep(0.22, 0.0, length(fract(sp) - 0.5)) * pow(fract(h * 731.0), 2.0) * (1.0 - seen);
             col += star * smoothstep(0.3, 1.0, night) * smoothstep(0.05, 0.35, d.y);
             float m = dot(d, moonDir);
             col += night * (vec3(0.85, 0.88, 0.92) * smoothstep(0.99990, 0.99994, m) + vec3(0.10, 0.12, 0.17) * pow(max(m, 0.0), 300.0));
@@ -225,7 +232,7 @@ function makeDome(THREE, uniforms) {
           vec2 p = d.xz / (d.y + 0.12);
           float n = fbm(vec2(p.x * 0.9 + p.y * 0.5, p.y * 2.2 - p.x * 0.6) + time * 0.006);
           float cover = mix(smoothstep(0.46, 0.80, n) * 0.62, 0.55 * smoothstep(0.25, 0.75, n), rain);
-          cover *= smoothstep(0.015, 0.22, d.y);
+          cover *= smoothstep(0.015, 0.22, d.y) * (1.0 - seen);
           vec3 lit = mix(mix(horizon, vec3(1.0), 0.45 * (1.0 - night)), glow, glowI * (0.35 + 0.5 * toSun) * (1.0 - night * 0.6));
           col = mix(col, mix(lit, horizon * 0.80, rain), cover);
         }
