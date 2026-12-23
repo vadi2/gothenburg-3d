@@ -24,6 +24,9 @@ streets have a bed of setts (also Karl Johansgatan, -2895,1558). Three photograp
 
 Where Vasagatan crosses Avenyn [avenyn-vasagatan] the tracks do lie in **pinkish-grey stone** `#b7aca8` in straight rows, for the length of the crossing only; asphalt starts again after it.
 
+Marklandsgatan, on the viaduct [five photos, 2020 and 2026, tramtravels.com/stop/marklandsgatan, looked at only]: rails cut into **worn grey asphalt**, with cracks
+along them, mended rectangles and puddles, weeds along the fence. At the stop the asphalt between the rails is red-brown. Grey railings on both sides. Drawn since T10 round 27.
+
 **Platforms.** Cream edge stones, white ribbed strip, glass shelter, railing on the street side, blue stop signs, many waiting people.
 **Wires.** Dense at Järntorget: a web of crossing spans with small ring-shaped junctions, against the sky from every direction.
 
