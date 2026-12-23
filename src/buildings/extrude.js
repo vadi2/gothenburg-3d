@@ -6,7 +6,7 @@ import {
   F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS,
 } from './styles.js';
 import {
-  orient, clearOf, insetRing, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
+  orient, clearOf, insetRing, withoutJogs, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
   isConvex, orientedBox, longest,
 } from './shapes.js';
 import {
@@ -395,9 +395,9 @@ export const extruder = {
 
       /** Blocks on top of each other, each a little smaller than the one below. */
       function setBack(steps) {
-        const shell = col.set(seen.wall).clone();
+        const shell = col.set(seen.wall).clone(), plan = withoutJogs(outer, 3); // small jogs turn inside out when moved in
         for (let q = 1; q < steps.length; q++) {
-          const r = insetRing(outer, steps[q][1]), y0 = base + steps[q - 1][0] - PARAPET, y1 = base + steps[q][0], H = y1 - y0;
+          const r = insetRing(plan, steps[q][1]), y0 = base + steps[q - 1][0] - PARAPET, y1 = base + steps[q][0], H = y1 - y0;
           const lined = r && insetRing(r, COPING);
           if (!lined) return;
           t.setColor(shell); t.setFac(style, seed, Math.round(H / FLOOR), F_RAISED);
