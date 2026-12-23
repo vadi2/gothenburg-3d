@@ -59,9 +59,8 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls.
 
-**T07 (facades and roofs)**
-- (227,200), (-287,284): roofs of whole blocks in bright turquoise, mint and pale blue next to wine red. Copper green belongs on a few
-  churches and public buildings; most roofs here are red tile, black sheet metal or grey.
+**T01 (ground)**
+- (-1548,2505): fallen leaves on the bare rock in Slottsskogen lie in hard-edged squares, some full and some thin (Standard, 13:00).
 
 **T15 (shops)**
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow

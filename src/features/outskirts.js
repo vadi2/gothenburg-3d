@@ -8,6 +8,7 @@ import { rng } from '../core/geo.js';
 import { beyondUniforms, groundNoise } from './terrain.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
+const PATIENCE = 60;                   // s to wait for the streets at most
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
                                        // a simpler model; `all` of them up to so far, then fewer and fewer, `least` the smallest share
@@ -27,9 +28,15 @@ const WALLS = [
 
 export default {
   name: 'outskirts',
-  order: 6, // only asks for its turn here: early, because Cinematic has a long queue of textures
+  order: 6,
   init(ctx) {
-    ctx.later('outskirts', (tools) => build(ctx, tools), { standard: true });
+    // The streets around the rider come first: trees, kerbs and parked bikes are still being placed in the first seconds.
+    let waited = 0, asked = false;
+    ctx.onUpdate((dt) => {
+      if (asked || ((waited += dt) < PATIENCE && !(ctx.trees && ctx.stats.streetProps))) return;
+      asked = true;
+      ctx.later('outskirts', (tools) => build(ctx, tools), { standard: true, first: true }); // Cinematic has a long queue of textures
+    });
   },
 };
 

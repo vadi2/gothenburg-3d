@@ -37,5 +37,5 @@ def heads(k):
 
 
 (out / 'textures').mkdir(parents=True, exist_ok=True)
-with cf.ProcessPoolExecutor(4) as ex: list(ex.map(body, people)); list(ex.map(heads, range(0, len(people), 2)))
+with cf.ThreadPoolExecutor(4) as ex: list(ex.map(body, people)); list(ex.map(heads, range(0, len(people), 2)))
 print(len(people), 'people,', sum(f.stat().st_size for f in (out / 'textures').glob('*') if '_body' in f.name or 'heads' in f.name) // 1000, 'kB of pictures')
