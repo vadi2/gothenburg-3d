@@ -11,7 +11,7 @@ import { join, resolve } from 'node:path';
 const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
 const LIMIT = 6 * 60_000; // per test
 // Long tests that take --part=1/2: the parts run as tests of their own, and the test passes if every part does.
-const PARTS = { 'bike-share-docks': 2 };
+const PARTS = { 'bike-share-docks': 2, 'ride-feel': 2 };
 
 const args = process.argv.slice(2);
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];

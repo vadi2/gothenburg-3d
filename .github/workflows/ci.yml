@@ -88,6 +88,17 @@ jobs:
         run: npm run build -- --outDir site
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+      # Built by renderer.yml, at its own pace. If it is not there or the download fails, the game goes out without it.
+      - name: Add the page of the film renderer
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download renderer-latest -p gothenburg-film-web.tar.gz -D "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/web" && tar -C "$RUNNER_TEMP/web" -xzf "$RUNNER_TEMP/gothenburg-film-web.tar.gz"
+          mv "$RUNNER_TEMP/web/film" site/film
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:

@@ -122,18 +122,20 @@ function ringToV2(flat) {
   return pts;
 }
 
+const TIP = 5, NONE = []; // triangles in a rounded end
 /**
  * Build flat ribbons (roads, rails, paths) along polylines.
- * items: [{ xz: Float64Array, width, color: THREE.Color, y, colors: a colour per piece, instead of color }]
+ * items: [{ xz: Float64Array, width, color: THREE.Color, y, colors: a colour per piece, instead of color, tips: 1 to round off
+ *   the first end, 2 the last, 3 both }]
  * Returns a non-indexed BufferGeometry with position + color + normal.
  */
 export function buildRibbons(items, heightAt = () => 0) {
-  let quads = 0, longest = 0;
+  let quads = 0, longest = 0, tips = 0;
   for (const it of items) {
     const n = it.xz.length / 2;
-    if (n >= 2) { quads += n - 1; longest = Math.max(longest, n); }
+    if (n >= 2) { quads += n - 1; longest = Math.max(longest, n); if (it.tips) tips += (it.tips & 1) + (it.tips >> 1); }
   }
-  const pos = new Float32Array(quads * 18), col = new Float32Array(quads * 18);
+  const pos = new Float32Array(quads * 18 + tips * TIP * 9), col = new Float32Array(pos.length);
   const L = new Float64Array(longest * 3), R = new Float64Array(longest * 3);
   let o = 0;
   const put = (a, i) => { pos[o] = a[i]; pos[o + 1] = a[i + 1]; pos[o + 2] = a[i + 2]; o += 3; };
@@ -159,6 +161,19 @@ export function buildRibbons(items, heightAt = () => 0) {
       for (let k = o; k < o + 18; k += 3) { col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b; }
       // Two triangles, CCW from above.
       put(L, a); put(L, b); put(R, a); put(R, a); put(L, b); put(R, b);
+    }
+    for (const end of it.tips ? [1, 2] : NONE) if (it.tips & end) {
+      // A fan from one corner around the end, a little flatter than half a circle.
+      const i = end === 1 ? 0 : n - 1, j = end === 1 ? 1 : n - 2, x = p[2 * i], z = p[2 * i + 1], l = Math.hypot(x - p[2 * j], z - p[2 * j + 1]) || 1;
+      const ux = (x - p[2 * j]) / l * hw, uz = (z - p[2 * j + 1]) / l * hw, c = it.colors?.[end === 1 ? 0 : n - 2] ?? it.color;
+      const at = (k) => { const a = (Math.PI * k) / (TIP + 1), s = Math.sin(a) * 0.8, q = Math.cos(a), px = x + ux * s - uz * q, pz = z + uz * s + ux * q; return [px, heightAt(px, pz) + yo, pz]; };
+      const first = at(0);
+      for (let k = 1, q = at(1); k <= TIP; k++) {
+        const r = at(k + 1);
+        for (let m = o; m < o + 9; m += 3) { col[m] = c.r; col[m + 1] = c.g; col[m + 2] = c.b; }
+        put(first, 0); put(q, 0); put(r, 0);
+        q = r;
+      }
     }
   }
   const g = new THREE.BufferGeometry();

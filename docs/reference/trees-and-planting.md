@@ -1,0 +1,18 @@
+# Trees and planting
+
+**Wrong in the game (Standard, and Cinematic beyond about 50 m):** crowns are a few solid green balls with a fringe of leaves; trunks are
+straight brown poles with vertical dashes. Cinematic's close-up tree already has gaps and visible limbs, but its leaves are evenly bright.
+Tree positions along Avenyn and Järntorget match the photos well.
+
+Seen [canal, storan, jarntorget-trams]:
+- Lime crowns: nearly black inside (`#111706`), lit leaves at the edge many times brighter, **holes showing sky**, lower branches
+  hanging in layers. The outline is ragged at every size, not round.
+- Light shines *through* leaves on the sun side: yellow-green, brighter than leaves lit from the front.
+- Trunks fork low (2–3 m) into several thick limbs that stay visible inside the crown. Bark is grey-brown to almost black, not orange-brown.
+- Järntorget: trees stand close enough that crowns **join into one hedge-like block** with a flat underside at about bus height.
+- Haga Nygata: single trees in yards and beside benches, not a row [haga-street].
+- Ground below: bare setts or a round grate, with leaves and grass tufts; bikes lean on the trunks.
+- Avenyn has two double rows, one on each side of the tracks, with gaps where trees are young or missing; sizes vary a lot.
+
+Planting: large wooden or concrete boxes with shrubs screen café terraces [tredje-lang]; flower baskets hang on the canal bridges with
+red, violet and pink petunias in summer [canal]; mixed cosmos beds by Stora Teatern [storan].
