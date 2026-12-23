@@ -171,6 +171,15 @@ try {
       }
       return res;
     });
+    // Road bridges pass high over the railways and tram lines below them: Flöjelbergsgatan, Sankt Sigfridsgatan,
+    // Högsboleden, Sävenäsleden, Margretebergsgatan.
+    below.over = await street.evaluate(() => {
+      const { ctx } = window.__game;
+      return [[2629, 3716], [2199, 2528], [-2003, 3384], [3398, -1961], [-1295, 2926]].map(([x, z]) => {
+        const y = ctx.bridges.list.reduce((m, d) => d.pts.reduce((h, q) => (!d.rail && Math.hypot(q.x - x, q.z - z) < 8 ? Math.max(h, q.y) : h), m), -99);
+        return Math.max(0, Math.round((y - ctx.groundAt(x, z)) * 10) / 10);
+      });
+    });
     // Up and down the ways to Hisingsbron, as the map draws them: a cycle path and stairs from the quay, and on the north
     // side stairs that leave the bridge's footpath halfway along it. And the stairs of a footbridge at Gustaf Dalénsgatan,
     // which have to reach the ground at their foot, where the pavement of the street begins.
@@ -463,6 +472,7 @@ try {
     const { facing, lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed } = await streetRides;
     const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
     check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20°`);
+    check('road bridges pass over the rails below', below.over.every((y) => y > 5.5), `${below.over.join(', ')} m up`);
     check('ramps and stairs lead up to Hisingsbron and a footbridge, and down again', below.ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
     check('street furniture is solid', Object.values(posts).every((r) => r.rides > 5 && r.met > r.rides * 0.8) && sum('through') === 0, `${sum('through')} of ${sum('rides')} rides went through; ${Object.entries(posts).map(([k, r]) => `${k} ${r.met}/${r.rides}`).join(', ')}`);
     check('street furniture rarely stops the bike', sum('stopped') < sum('rides') * 0.15, `${sum('stopped')} of ${sum('rides')} rides: ${Object.entries(posts).filter(([, r]) => r.stopped).map(([k, r]) => `${k} ${r.stopped}`).join(', ')}`);
