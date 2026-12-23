@@ -155,7 +155,7 @@ const ROOM = /* glsl */`
   // What stands behind an upright pane, traced from the eye: a room 7.8 m wide, 6.5 m deep and one storey high, with lamps in
   // the ceiling and furniture some way in. No geometry. p = place on the wall (m), v = view direction per metre inwards.
   // rgb = colour of the thing, a = how much lamplight reaches it.
-  vec4 lrRoom(vec2 p, vec2 v) {
+  vec4 lrRoom(vec2 p, vec2 v, float lamps) {
     const float WIDE = 7.8, HIGH = 3.85, DEEP = 6.5;
     vec2 cell = floor(vec2(p.x / WIDE, (p.y - 0.3) / HIGH)), low = vec2(cell.x * WIDE, cell.y * HIGH + 0.3), q = p - low;
     float own = lrHash(cell + 17.0), side = v.x > 0.0 ? (WIDE - q.x) / max(v.x, 1e-4) : q.x / max(-v.x, 1e-4);
@@ -168,8 +168,8 @@ const ROOM = /* glsl */`
       if (v.y > 0.0) {
         c = vec3(0.6);
         vec2 lamp = fract(vec2(at.x / 2.6, d / 2.2)) - 0.5;
-        light = 0.55 + 5.0 * (1.0 - smoothstep(0.07, 0.10, length(lamp * vec2(1.0, 0.85))));
-      } else c = vec3(0.30, 0.20, 0.12) * (0.85 + 0.3 * lrHash(vec2(floor(at.x / 0.18), cell.y)));
+        light = 0.55 + lamps * (1.0 - smoothstep(0.07, 0.10, length(lamp * vec2(1.0, 0.85))));
+      } else c = vec3(0.26, 0.20, 0.145) * (0.85 + 0.3 * lrHash(vec2(floor(at.x / 0.18), cell.y)));
     } else {
       c = wall * (0.72 + 0.28 * smoothstep(0.0, HIGH, at.y));
       if (DEEP < side) { // the back wall has pictures and doorways
@@ -178,6 +178,8 @@ const ROOM = /* glsl */`
         else if (h > 0.6 && x < 0.55 && abs(at.y - 1.75) < 0.42) c = vec3(0.35, 0.22, 0.16) * (0.5 + h) + 0.1 * lrHash(vec2(n, 3.0));
       }
     }
+    float corner = level <= min(side, DEEP) ? min(min(at.x, WIDE - at.x), DEEP - d) : min(at.y, HIGH - 0.35 - at.y);
+    light *= 0.68 + 0.32 * smoothstep(0.0, 0.7, corner);
     // Tables, plants and people-high things on two planes nearer than that.
     for (int i = 0; i < 2; i++) {
       float z = i == 0 ? 1.7 : 3.9;
@@ -272,10 +274,10 @@ function surfaceMaterial(ctx) {
           if (near > 0.0) {
             vec3 T = normalize(vec3(-N.z, 0.0, N.x));
             into = max(into, 0.12);
-            vec4 room = lrRoom(vec2(dot(vWorldP, T), vUp), vec2(dot(V, T), V.y) / into);
+            vec4 room = lrRoom(vec2(dot(vWorldP, T), vUp), vec2(dot(V, T), V.y) / into, 1.0 + 4.0 * uNight);
             float clear = 1.0 - 0.8 * pow(1.0 - into, 3.0);
             diffuseColor.rgb *= 1.0 - 0.8 * near;
-            vec3 lit = room.rgb * room.a * clear * ((1.0 - uNight) * vec3(0.17, 0.16, 0.145) + vec3(1.9, 1.25, 0.7) * vGlass.y * uNight);
+            vec3 lit = room.rgb * room.a * clear * ((1.0 - uNight) * vec3(0.17, 0.16, 0.145) + vec3(1.8, 1.32, 0.86) * vGlass.y * uNight);
             glow = mix(glow, lit, near);
           }
           totalEmissiveRadiance += glow;
