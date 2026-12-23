@@ -157,6 +157,10 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
     } else {
       if (!flat_) { T = normalize(cross(up, s.ng)); B = cross(s.ng, T); }
       st = uv * m.scale; metres = 1.0;
+      if ((m.flags & F_TANGENT) != 0u) { // a wrapped model: its texture runs any way, and is measured in repeats
+        let a0 = unpack2x16float((*a).uv[0]); let d1 = unpack2x16float((*a).uv[1]) - a0; let d2 = unpack2x16float((*a).uv[2]) - a0; let q1 = m3 * v3((*t).e1); let q2 = m3 * v3((*t).e2);
+        let det = d1.x * d2.y - d1.y * d2.x; if (abs(det) > 1e-9) { T = normalize((q1 * d2.y - q2 * d1.y) / det); B = -normalize((q2 * d1.x - q1 * d2.x) / det); metres = sqrt(length(cross(q1, q2)) / abs(det)); }
+      }
     }
     var x: Tex;
     if ((m.flags & F_UV) == 0u) { x = sampleLoose(m.layer, st, metres, 0u); } else { x = sampleSet(m.layer, st, metres); }

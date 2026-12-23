@@ -2,6 +2,7 @@
 //   gbg-compile renderer/scenes/harbour out.gscn [--detail 170] [--mid 480] [--focus x,z[,x,z...]]
 // The game draws brick, windows, paving and glass in shader code. Here they become geometry and named materials instead.
 #include "facade.h"
+#include "people.h"
 #include "tree.h"
 #include <chrono>
 #include <cstdio>
@@ -241,6 +242,18 @@ int main(int argc, char** argv) {
   }
 
   tally("");
+  // People, where the game has them, and those a file of extras puts before the camera: "person x z heading pose" (pose 0-2 walk, 3 stands).
+  People folk; if (opt.count("people") && folk.open(opt["people"])) {
+    std::map<int, std::vector<Instance>> in; const json& gr = d.j["ground"]; const float* G = d.raw(gr["at"]); int gn = gr["n"]; float gs = gr["step"], gx = d.j["x"], gz = d.j["z"]; std::vector<V3> taken; const float CROWD = opt.count("crowd") ? strtof(opt["crowd"].c_str(), nullptr) : 170;
+    auto add = [&](int who, int pose, V3 p, float h, float size) { Instance x{}; float c = cosf(h) * size, q = sinf(h) * size; float m[12] = {c, 0, q, p.x, 0, size, 0, p.y, -q, 0, c, p.z}; memcpy(x.m, m, sizeof m); x.tint = 0xffffffff; x.seed = uint32_t(taken.size()); in[who * 8 + pose].push_back(x); taken.push_back(p); };
+    auto height = [&](float px, float pz) { float fx = std::clamp((px - gx) / gs + float(gn - 1) / 2, 0.f, float(gn) - 1.01f), fz = std::clamp((pz - gz) / gs + float(gn - 1) / 2, 0.f, float(gn) - 1.01f); int i = int(fx), k = int(fz); float u = fx - float(i), v = fz - float(k); auto at = [&](int a, int b) { return G[b * gn + a]; }; return (at(i, k) * (1 - u) + at(i + 1, k) * u) * (1 - v) + (at(i, k + 1) * (1 - u) + at(i + 1, k + 1) * u) * v; };
+    if (opt.count("extras")) { std::ifstream f(opt["extras"]); std::string l; while (std::getline(f, l)) { int who, pose; float px, pz, h, up = .14f; if (l.empty() || l[0] == '#' || sscanf(l.c_str(), "%d %f %f %f %d %f", &who, &px, &pz, &h, &pose, &up) < 5) continue; add(who % folk.count(), std::clamp(pose, 0, 3), {px, height(px, pz) + up, pz}, h * 3.14159f / 180, 1); } }
+    for (auto& m : d.j["meshes"]) { std::string path = m["path"]; if (path.compare(0, 7, "people-") || !m.contains("instanced") || !m["instanced"].contains("aAnim")) continue; const float *M = d.raw(m["matrices"]), *A = d.raw(m["instanced"]["aAnim"]["at"]);
+      for (size_t k = 0; k < m["count"].get<size_t>(); k++) { const float* q = M + k * 16; float tall = q[5]; int pose = int(A[k * 4 + 2]); V3 p{q[12], q[13], q[14]}; if (tall < .85f || pose >= 3 || away(p) > CROWD) continue; bool near = false; for (auto& t : taken) near |= std::hypot(t.x - p.x, t.z - p.z) < .45f; if (near) continue;
+        uint32_t h = uint32_t(A[k * 4 + 3] * 1e4f) * 2654435761u ^ uint32_t(k) * 40503u; add(int(h >> 8) % folk.count(), A[k * 4 + 1] > .3f ? int(h >> 20) % 3 : 3, p, std::atan2(q[8], q[0]), std::clamp(tall, .94f, 1.05f)); } }
+    for (auto& [key, list] : in) { Geo o = folk.pose(key / 8, key % 8, mats); report["people"] += o.tris(); many.push_back({std::move(o), std::move(list)}); }
+    printf("%zu people\n", taken.size());
+  }
   // Trees: a few grown models per species, turned and scaled so that no two look alike.
   if (d.j.contains("trees")) {
     const json& tr = d.j["trees"]; size_t n = tr["count"]; const float* M = d.raw(tr["matrices"]); const float* K = d.raw(tr["kinds"]);

@@ -1,0 +1,1 @@
+# person x z heading(degrees; 0 looks south, 180 north) pose(0-2 walks, 3 stands) [height above the ground grid]
