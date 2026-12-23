@@ -47,6 +47,7 @@ export default {
       for (let i = 0; i < masts.length; i += 2) room.add({ x: masts[i] / 10, z: -masts[i + 1] / 10 }, MAST); // catenary.js may move a few
       const lamps = yield* placeLamps(ctx, points.street_lamp || [], streets, room);
       /** For the glow at night: x, y, z of every light, y being the height above sea level. */
+      ctx.lampsNoPool = new Set([...(ctx.lampsNoPool ?? []), ...lamps.noPool]);
       ctx.lampHeads = lamps.heads; ctx.lampDirs = lamps.dirs;
       ctx.lampsRound = lamps.round; // the numbers of those that shine to all sides
       state.lamps = { items: lamps.items, parts: POLE }; // highway-rails.js goes round them
@@ -81,7 +82,7 @@ function beside(p, x, z) {
 function* placeLamps(ctx, flat, streets, room) {
   const n = flat.length / 2, heads = new Float32Array(n * 6 + 60), dirs = new Float32Array(n * 2 + 20), items = [];
   const among = yield* estates(ctx);
-  const round = new Set();
+  const round = new Set(), noPool = new Set();
   let k = 0;
   for (let i = 0; i < n; i++) {
     if (i % 25 === 24) yield;
@@ -136,12 +137,13 @@ function* placeLamps(ctx, flat, streets, room) {
     for (let j = 1; j < count; j++) {
       const a = rot + (j * 2 * Math.PI) / count;
       heads[3 * k] = x + Math.sin(a) * arm; heads[3 * k + 1] = y + h; heads[3 * k + 2] = z + Math.cos(a) * arm;
+      if (kind === FOUR && j % 2) noPool.add(k); // four pools on top of each other would burn out the paving
       dirs[k++] = a;
     }
     items.push({ kind, x, y, z, rot });
   }
   ctx.stats.globeLamps = round.size;
-  return { round, heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
+  return { round, noPool, heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
 }
 
 /**
