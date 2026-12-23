@@ -45,6 +45,9 @@ export function roof(s, [u0, u1, v0, v1], mid, low, high, { hip = [0, 0], wall =
   const n0 = v0 - over, n1 = v1 + over, y0 = fall(v0), y1 = fall(v1);
   poly([P(A, n0, y0), P(B, n0, y0), P(b, mid, high), P(a, mid, high)], k);
   poly([P(B, n1, y1), P(A, n1, y1), P(a, mid, high), P(b, mid, high)], k);
+  // Underside, seen from the street where the roof reaches past the walls
+  poly([P(a, mid, high - 0.25), P(b, mid, high - 0.25), P(B, n0, y0 - 0.25), P(A, n0, y0 - 0.25)], seam);
+  poly([P(b, mid, high - 0.25), P(a, mid, high - 0.25), P(A, n1, y1 - 0.25), P(B, n1, y1 - 0.25)], seam);
   for (const [end, ridge, at, d, lean] of [[A, a, u0, -1, hip[0]], [B, b, u1, 1, hip[1]]]) {
     if (lean) { const t = [P(end, n1, y1), P(end, n0, y0), P(ridge, mid, high)]; poly(d < 0 ? t : t.reverse(), k); continue; }
     const g = [P(at, v1, low), P(at, v0, low), P(at, mid, high)]; poly(d < 0 ? g : g.reverse(), wall);
@@ -213,7 +216,7 @@ function paleHouse(s, ring) {
   if (!ring) return;
   paint(s);
   const A = Math.atan2(7.5, 20.8), c = [-3620.7, -1884], p = local(s, ring, ...c, A), u = p.map((q) => q[0]), v = p.map((q) => q[1]), [u0, u1, v0, v1] = [Math.min(...u), Math.max(...u), Math.min(...v), Math.max(...v)];
-  const EAVES = 6.2, RIDGE = 10.4, white = { frame: TRIM, sill: TRIM }, w = walls(s, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], 1, [[v0, EAVES, v1, EAVES]], { wall: CREAM, roof: TILE });
+  const EAVES = 6.2, RIDGE = 10.4, white = { frame: TRIM, sill: TRIM }, w = walls(s, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], 1, [[v0, EAVES - 0.3, (v0 + v1) / 2, RIDGE - 0.3], [(v0 + v1) / 2, RIDGE - 0.3, v1, EAVES - 0.3]], { wall: CREAM, roof: TILE });
   roof(s, [u0, u1, v0, v1], (v0 + v1) / 2, EAVES, RIDGE, { k: TILE, seam: DEEP, wall: CREAM, step: 0, over: 0.5 });
   for (const q of w) {
     q.face(0, q.l, -1.2, 0.6, STONE, 0.07); q.face(0, q.l, 3.2, 3.36, TRIM, 0.06); for (const t of [0, q.l - 0.2]) q.face(t, t + 0.2, 0.6, EAVES - 0.3, TRIM, 0.06);

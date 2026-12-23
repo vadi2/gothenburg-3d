@@ -42,7 +42,7 @@ same photo are more reliable than any single value.
 | [gamlestaden.md](gamlestaden.md) | A white tower of 74 m missing on Gamlestads torg; the textile mill's brick and plaster houses drawn as offices and flats; SKF's slab 11 m too tall |
 | [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
 | [heat-plant.md](heat-plant.md) | The plant at Rosenlund: its parts, colours and the chimneys' heights |
-| [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay |
+| [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay; the sugar works, the office of 1913 and the kiln |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 
 ## By place
