@@ -9,7 +9,7 @@ import { HAIR, TOP, LEGS_IN, F_PACK, F_HAT } from './people-body.js';
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng } from '../core/geo.js';
 
-const WHITE = '#eef1f2', BLUE = '#1f5fa8', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
+const WHITE = '#e4e5e0', BLUE = '#275a92', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
 const INSIDE = '#d8cfb4', WINDSCREEN = '#1b242d', LAMP = '#fffbe6', TAIL = '#d42a20', YELLOW = '#e3b32c', AMBER = '#c8691a';
 const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#27466f', FABRIC2 = '#335a8c', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', INSULATOR = '#6b3a24', COVER = '#a9afb2', TYRE = '#8b9196', WEB = '#3a3230', SPRING = '#4c5054';
 const FLOOR_Y = 0.75, CEILING_Y = 2.72, SILL_Y = 1.5, HEAD_Y = 2.455;

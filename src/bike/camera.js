@@ -5,6 +5,7 @@
 //  - Whoever looks around (look.js) moves it round the rider.
 //  - It keeps out of walls, and only banks slightly in corners (not at all with "reduce motion").
 import * as THREE from 'three';
+import { paceLens } from '../core/lens-fade.js';
 
 const BACK = 4.9, UP = 1.95;      // m behind and above the rider
 const NEAR = 1.2, ROOM = 0.5;     // m: closest it comes, and what it keeps from walls
@@ -24,7 +25,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export function createChaseCamera(ctx, player) {
   const cam = { yaw: 0, aim: 0, y: 0, rise: 0, side: 0, sideTo: 0, swing: 0, swingTo: 0, look: 0, pitch: 0, back: BACK, backV: 0, up: 9 };
   const look = new THREE.Vector3();
-  const was = new THREE.Quaternion();
+  const stood = new THREE.Vector3(), was = new THREE.Quaternion();
   let sinceProbe = 0, turning = false;
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const wall = (x, z) => { const c = ctx.blockedAt(x, z); return !!c && c.kind !== 'water'; }; // water does not block the view
@@ -144,7 +145,9 @@ export function createChaseCamera(ctx, player) {
       cam.backV = (cam.backV - w * k) * e;
       cam.back = Math.max(NEAR, free + (gap + k) * e);
       cam.up += (headroom() - cam.up) * ease(6);
+      stood.copy(ctx.camera.position);
       chase.view(ctx.camera.position, look);
+      paceLens(stood.distanceTo(ctx.camera.position), dt);
       ctx.camera.lookAt(look);
       if (!calm.matches) ctx.camera.rotateZ(lean * BANK);
       if (turning) ctx.camera.quaternion.copy(was.rotateTowards(ctx.camera.quaternion, TURN * dt + 2 * Math.hypot(turned, tipped))); // looking around as fast as you like
