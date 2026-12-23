@@ -29,6 +29,10 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    Don't regress `ctx.timings.ready` (load time) by more than ~10% without saying why in the PR.
 3. Before opening a PR: `npm ci && npm run build && npm run smoke` must pass. Look at the screenshots
    in `test-results/` yourself and include a description of what you saw in the PR body.
+   For anything visible, add one to three before/after pairs of your main change: take the "before" with the same camera before you start, then run
+   `node scripts/pr-photos.mjs before.png after.png "Avenyn, Cinematic, 19:15"` and paste what it prints into the PR body. It stores
+   them on the branch `pr-photos`, never in the game's own history. Use pictures you have already taken and looked at; don't open the
+   pair again. Only pictures of the game, no reference photos. If it can't store them, open the PR without.
 4. Branch from latest `main`. Open a PR into `main`, then merge it yourself (squash) once build + smoke pass
    and CI (if present) is green. If `main` moved and conflicts, merge `origin/main` into your branch, re-test, retry.
    Never force-push `main`, never rewrite others' history.
@@ -66,6 +70,7 @@ because nearly every surface and object is drawn by code. So bring in the real t
 - **Real skies.** Poly Haven's HDRIs, for the light and reflections as well as the picture (T18).
 - **Reference photos.** Before a round, look at real photos of the place or thing (web search, Wikimedia Commons) and copy its
   real proportions, colours, dirt and wear. A photo used only as reference never goes into the repository.
+  Start with `docs/reference/README.md`: facts already read off real photos, and `worst-first.md`, the largest differences per area.
 - **Licences.** What ships must be CC0, MIT, CC BY or similar, checked on the asset's own page, with a line in
   `public/credits.html`. No non-commercial, "editorial" or unclear licences, nothing taken from Google Maps, Street View or
   other people's games, and no recognisable real person or brand.
@@ -95,5 +100,6 @@ in progress if it is ready, otherwise leave it as an open PR with a note, and en
 When your area has no real flaw left, widen it: new places on the map, other viewports, other times of day, cheaper
 code, better tests, or how your feature works together with the others. Do not make changes just to have a PR.
 At the start of each round merge the latest `main`: the city around your feature keeps changing.
+Then look at "Found by inspection" at the end of `TASKS.md`: fix the lines under your number first, and delete each line in the PR that fixes it.
 Quality includes speed: an improvement that costs noticeable load time or FPS is not finished until it is cheap (Standard level).
 Never claim something you did not check, and never loosen a test to make it pass.
