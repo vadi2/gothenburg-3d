@@ -25,10 +25,10 @@ const near = (p) => { for (let i = 0; i < p.edge.length; i += 2) { const j = (i 
 const loose = piers.filter((p) => !near(p));
 check('Most piers touch a quay or each other', loose.length < piers.length * 0.35, `${loose.length} stand by themselves on the map`);
 
-const { moored, loop, ferries } = JSON.parse(readFileSync(new URL('../src/features/boats.data.json', import.meta.url))), LONG = [4.2, 7, 10, 18];
+const { moored, loop, ferries } = JSON.parse(readFileSync(new URL('../src/features/boats.data.json', import.meta.url))), LONG = [4.2, 7, 10, 18, 12, 15.5], kind = (t) => (t & 3) + ((t >> 3) << 2); // as kindOf in features/boats.js
 let hits = 0, dry = 0;
 for (let i = 0; i < moored.length; i += 4) for (let d = -0.45; d <= 0.46; d += 0.15) {
-  const h = moored[i + 3] / 100, l = LONG[moored[i] % 4] * d, x = moored[i + 1] / 10 + Math.sin(h) * l, z = -moored[i + 2] / 10 - Math.cos(h) * l;
+  const h = moored[i + 3] / 100, l = LONG[kind(moored[i])] * d, x = moored[i + 1] / 10 + Math.sin(h) * l, z = -moored[i + 2] / 10 - Math.cos(h) * l;
   if (piers.some((p) => pointInRing(x, z, p.edge))) hits++;
   if (!shore.inWater(x, z)) dry++;
 }
