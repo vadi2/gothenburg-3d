@@ -4,6 +4,7 @@ Facts read off real photos, set against the game. Start here at the beginning of
 The twenty largest differences, with the area each belongs to: **[worst-first.md](worst-first.md)**.
 
 **Seen** = visible in the photo named in brackets. **Assumed** = my reading, check before building something expensive on it.
+`[bf A2]` is entry A2 in [browser-finds.md](browser-finds.md), photos looked up in a browser by the owner's helper, with the best close views of paving and walls.
 Photo names such as `[haga-street]` are explained in [photos.md](photos.md): link, author, licence, date, direction and the game position.
 
 **About the colours.** Hex values are what a pixel in the photo shows: material *and* light *and* the photographer's editing.
@@ -24,7 +25,7 @@ same photo are more reliable than any single value.
 | [people-and-clothing.md](people-and-clothing.md) | Groups, and most of them sitting |
 | [shop-fronts-and-signs.md](shop-fronts-and-signs.md) | Shops sit inside the house's own openings; many ground floors have none |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
-| [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon, lamps lit before dark |
+| [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 
 ## By place
@@ -43,5 +44,5 @@ same photo are more reliable than any single value.
 | River and opera | -200,-640 | Opera white instead of red; water too rough | water, walls |
 
 ## Not covered yet
-Gårda and the eastern districts; winter; night. Photos so far are few, mostly
+Gårda and the eastern districts; cars and markings close up. Photos so far are few, mostly
 publicity pictures (tidy, good weather, edited colours), so wear and litter are probably *under*-reported.

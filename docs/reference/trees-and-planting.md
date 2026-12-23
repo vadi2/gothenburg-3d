@@ -27,3 +27,8 @@ Seen [lindholmen, lindholmen-air]:
 - Lindholmsallén: **four straight rows of trees with crowns clipped into blocks**, like thick hedges on stems, with the road and bus lanes between. The
   game has the rows; the crowns are round.
 - Large car parks have rows of small trees between the bays.
+
+## Avenyn and Järntorget
+Seen [bf A1, A2, J4, J5]: Avenyn has one row on each side, trunks bare up to about 3 m, open layered crowns. In late August and September **neighbouring trees differ**:
+one brown and thin, the next green; tops yellow-green above dark green. Järntorget has Japanese cherries: short trunk forking at 2–2.5 m, crowns wider than high
+and touching, blossom before most leaves; and an avenue of thick straight trunks with ridged bark, 6–8 m apart (estimated).

@@ -55,3 +55,9 @@ Seen [hising-lift] and [hising-build] (the second taken before it was finished),
   Y-shaped. The game has a thin deck on many thin columns.
 - Railing: grey steel posts leaning outwards, close together. Lamps and wire poles are **plain slim grey poles**. In the game old black lanterns stand
   along the bridge (165,-722).
+
+## Älvsborgsbron at night
+Seen [night-ljus]: the cables are drawn as thin bright white lines from shore to tower to tower, the towers stand out dark with lamps, and the
+roadway is a low row of lights. Everything repeats as long streaks in the water. In the game (-4350,2000, 22:30, both levels) the bridge is a dark outline.
+
+A foot tunnel at Brantingsmotet [night-ljus]: evenly lit inside in white, brighter than the path outside; slim poles with white lamps; bare birches lit from below.

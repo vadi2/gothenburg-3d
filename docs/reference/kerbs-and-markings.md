@@ -1,7 +1,7 @@
 # Kerbs and markings
 
 - Kerbs are **always granite** (policy), pale grey, `#757d80` in shade [gatuliv]. Wide footways get a broad one (ramsten).
-- Height: about 10–12 cm (assumed; no photo gave a reliable measure).
+- Height: about 10 cm on Avenyn, 0–5 cm on Magasinsgatan and in Haga (estimated, [browser-finds.md](browser-finds.md)). Stones about 1 m long, pink and grey in turn [bf A5].
 - Real kerbs are uneven: chipped edges, stones of different length, rubber marks, moss in the joints and litter in the gutter.
   The game's kerb is one bright, straight, clean line, brighter than the slabs beside it.
 - **Haga Nygata has no kerb at all.** Traffic is kept out by low granite bollards and, in one photo, two small red-white barriers.
