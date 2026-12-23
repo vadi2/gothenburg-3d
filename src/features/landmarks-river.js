@@ -2,7 +2,7 @@
 // the Eriksberg gantry crane, the Stenpiren terminal with its shelters, the ship moored next to it, two harbour sheds,
 // the cranes, sheds and halls of the old Götaverken yard, Karlatornet and Kuggen at Lindholmen, four buildings between Stigberget and Klippan,
 // the Dome of Visions, the sauna in Frihamnen, the old post office,
-// the brewery and the quay at Klippan (../landmarks/klippan-quay.js).
+// the brewery and the quay at Klippan (../landmarks/klippan-quay.js) and the sugar works behind them (../landmarks/sugar-works.js).
 // The museum ships and houseboats are in ../landmarks/ships.js.
 // Hand-built low-poly models at their real positions. Runs before `buildings` so it can flatten the
 // auto-extruded footprints it replaces (they stay in the data as thin slabs, so colliders still work).
@@ -21,6 +21,9 @@ import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { YARD_CRANES, tipLamps, yardCrane } from '../landmarks/shipyard-cranes.js';
 import { amerikaskjulet, rodaSten, sjomagasinet, sjomanstornet } from '../landmarks/klippan.js';
 import { KLIPPAN_QUAY } from '../landmarks/klippan-quay.js';
+import { carve, gateBlocks, gatesOf, inBlocks } from '../landmarks/gateways.js';
+import { loadPassages, passageHeight, resample } from './passages.js';
+import { SUGAR_WORKS } from '../landmarks/sugar-works.js';
 import { stenpiren } from '../landmarks/stenpiren.js';
 import { heatPlantModel } from '../landmarks/heat-plant.js';
 import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
@@ -67,6 +70,7 @@ export default {
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
       heatPlantModel(tips),
       ...KLIPPAN_QUAY,
+      ...SUGAR_WORKS,
       { name: 'Eira', ...EIRA, build: eira, afloat: true },
       { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#714036') },
       { name: 'Hamnskjul 207', e: -41.5, n: 537.3, build: (s, ring) => shed(s, ring, 8.1, '#5f6a5e') },
@@ -113,6 +117,7 @@ export default {
     ctx.stats.landmarksRiverTriangles = 0;
     // One pass over the city for the few buildings that can hold one of the points looked up below.
     const wanted = models.flatMap((m) => [[m.e * 10, m.n * 10], ...(m.extra || []).map(([e, n]) => [e * 10, n * 10])]);
+    const { byBuilding: passages } = await loadPassages(ctx);
     const near = buildings.filter(({ r: [r] }) => {
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (let i = 0; i < r.length; i += 2) {
@@ -135,11 +140,17 @@ export default {
       if (!Number.isFinite(base)) base = 0;
       if (m.afloat) base -= DROP; // the quay beside a ship is DROP above its waterline
 
+      // Streets that go through the house (`gates` in the model): cut out of it here, drawn from the inside by passages.js.
+      const outline = b && m.gates && b.r.map(flatToXZArray), open = outline && gatesOf(passages.get(b) ?? { runs: [], pieces: [] }, outline);
+      if (open) { passages.set(b, open); b.carved = true; }
+      const blocks = (open?.runs ?? []).flatMap((g) => gateBlocks(resample(g.p, 2), g.r, passageHeight(g.h, b.h / 10), outline, (x, z) => ctx.heightAt(x, z) - base, (x, z) => [x, z]));
+
       const s = sculptor(THREE), clear = sculptor(THREE); // `clear`: see-through parts
       // The builder returns the outlines that stop the bike; by default that is the data footprint.
-      const solids = m.build(s, ring, (e, n) => ctx.heightAt(e, -n) - base, extra, clear) || (ring ? [ring] : []);
+      const solids = m.build(s, ring, (e, n) => ctx.heightAt(e, -n) - base, extra, clear, (e, n, y) => inBlocks(blocks, e, y, -n)) || (ring ? [ring] : []);
       for (const r of solids) solid(r, extra.find((x) => x.ring === r)?.data ?? b); // landing asks how high it is
       place(m.name, s, base);
+      if (blocks.length) carve(THREE, group.children.at(-1).geometry, blocks);
       if (s.painted.pos.length) group.add(artMesh(ctx, s.painted, base));
       for (const l of s.lamps) { l.at[1] += base; lamps.push(l); }
       for (; lit < tips.length; lit++) tips[lit] = [tips[lit][0], tips[lit][1] + base, -tips[lit][2]];

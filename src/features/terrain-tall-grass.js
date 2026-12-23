@@ -57,7 +57,8 @@ export default {
       const h = ctx.nearestRoad(x, z, DEEP + 8 + more, highway), beside = h && !h.seg.bridge && h.dist - h.seg.width / 2;
       return h && !h.seg.bridge && beside > MOWN - more && beside < DEEP + more && (more || terrain.pavedAt(x, z) < 0.35) ? 0.55 : 0;
     };
-    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !onTrack(x, z) && !ctx.nearestRoad(x, z, 12, high)
+    const parked = (x, z) => ctx.baysAt && [-0.4, 0.4].some((d) => ctx.baysAt(x + d, z + d) || ctx.baysAt(x + d, z - d)); // car parks, traffic/parked.js
+    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !parked(x, z) && !onTrack(x, z) && !ctx.nearestRoad(x, z, 12, high)
       && !(ctx.nearestRoad(x, z, 13.1) && WIDTHS.some(([w, like]) => ctx.nearestRoad(x, z, w / 2 + CLEAR, like)));
     const tuftsIn = (bx, bz) => {
       const out = [], n = Math.round(BLOCK / STEP);
@@ -72,10 +73,12 @@ export default {
       return out;
     };
 
+    let bays = ctx.baysAt;
     const at = new THREE.Vector2(Infinity, 0), blocks = new Map(), to = level.reach + MOVE;
     const m = new THREE.Matrix4(), pos = new THREE.Vector3(), size = new THREE.Vector3(), turn = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), colour = new THREE.Color();
     ctx.onUpdate((dt) => {
       if (!terrain.woodAt || !ctx.trees) return;
+      if (bays !== ctx.baysAt) { bays = ctx.baysAt; blocks.clear(); at.x = Infinity; } // the car parks are laid out later
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { mesh.visible = false; at.x = Infinity; return; }
       if (Math.hypot(x - at.x, z - at.y) < MOVE) return;
