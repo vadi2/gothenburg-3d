@@ -6,6 +6,7 @@
 import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
 import { inflate } from '../core/unpack.js';
 import { BASIN, FIGURES, buildFountain } from './landmarks-city/fountain.js';
+import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows } from './landmarks-city/park-fountains.js';
 import { TREES, bronzes as terraceBronzes, buildSquareDetails } from './landmarks-city/square-details.js';
 import { addRiders } from './landmarks-city/riders.js';
 
@@ -76,6 +77,14 @@ export default {
     const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, FOUNTAIN.r + 0.1, 24), buildPoseidon); // looks down Avenyn
     const gustaf = site('Gustaf II Adolf', 0.95, 9.2, 0.314, solid(0.95, 9.2, 2.3, 8), buildGustaf); // centred between its four lamps, facing the canal
     const brunnen = site('Järntorgsbrunnen', BASIN.x, BASIN.z, BASIN.rot, solid(BASIN.x, BASIN.z, BASIN.solid, 20), (p, drop) => buildFountain(THREE, p, drop), (mean, max) => max);
+    for (const f of PARK_FOUNTAINS) {
+      const basin = site(f.name, f.x, f.z, 0, solid(f.x, f.z, f.hedge ? f.hedge.r + f.hedge.wide / 2 - 0.1 : f.r, 24), (p, drop) => buildParkFountain(THREE, p, drop, f));
+      if (!f.hedge) continue;
+      const core = hedgeCore(THREE, f);
+      core.position.copy(basin.position);
+      group.add(core);
+    }
+    ctx.hedges = PARK_FOUNTAINS.flatMap((f) => (f.hedge ? hedgeRows(f) : [])); // yards.js plants them
     const { segments } = await ctx.load('roads'); // the map's path runs straight through the terrace wall: lead it down the stair beside the entrance
     const near = (s, k, x, z) => { const [a, b] = gotaLocal(s.p[k] / 10, -s.p[k + 1] / 10); return Math.hypot(a - x, b - z) < 1; };
     for (const s of segments) if (s.c === 'footway' && s.p.length > 3 && near(s, 0, 1.8, 27.2) && near(s, 2, 1.6, 16.4)) {

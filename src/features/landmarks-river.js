@@ -424,6 +424,18 @@ function surfaceMaterial(ctx) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         if (vGlass.x < -3.0) normal = photoBend(normal, mat3(viewMatrix) * skinRight, mat3(viewMatrix) * skinUp, skin.tilt * photoOn);`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, skin.occlusion, photoOn);');
+    // World x, z -> metres along and across Feskekôrka.
+    const turn = `mat2(${[Math.cos(FISH.A), -Math.sin(FISH.A), -Math.sin(FISH.A), -Math.cos(FISH.A)].map((x) => x.toFixed(6)).join(', ')})`, middle = `vec2(${FISH.E.toFixed(1)}, ${(-FISH.N).toFixed(1)})`;
+    // After dark a lamp under every gable of Feskekôrka washes the bricks below it in orange.
+    const wash = `if (uNight > 0.0 && !pane && abs(vWorldN.y) < 0.3) {
+          vec2 o = ${turn} * (vWorldP.xz - ${middle}), off = abs(o) - vec2(${FISH.L.toFixed(2)}, ${FISH.W.toFixed(2)});
+          bool side = abs(off.y) < 0.3 && off.x < 0.1;
+          if (side || abs(off.x) < 0.3 && off.y < 0.1) {
+            const float BAY = ${((2 * FISH.L) / FISH.BAYS).toFixed(4)};
+            vec2 d = side ? vec2((fract(o.x / BAY + 0.5) - 0.5) * BAY, ${(FISH.GABLE - 0.9).toFixed(2)} - vUp) : vec2(o.y, 9.6 - vUp) * 0.6;
+            totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.42, 0.11) * uNight * 2.4 / (0.6 + dot(d, d)) * smoothstep(side ? -1.2 : -0.05, 0.4, d.y);
+          }
+        }`;
     const glow = `if (uNight * vGlass.y > 0.0) {
           // Lamps and things inside, blurred: patches of light behind the pane that shift a little as you pass.
           vec3 V = normalize(vWorldP - cameraPosition);
@@ -442,8 +454,8 @@ function surfaceMaterial(ctx) {
             vec3 T = normalize(vec3(-N.z, 0.0, N.x));
             into = max(into, 0.12);
             float lamps = 1.0 + 4.0 * uNight;
-            vec2 from = vWorldP.xz - vec2(${FISH.E.toFixed(1)}, ${(-FISH.N).toFixed(1)});
-            const mat2 turn = mat2(${[Math.cos(FISH.A), -Math.sin(FISH.A), -Math.sin(FISH.A), -Math.cos(FISH.A)].map((x) => x.toFixed(6)).join(', ')});
+            vec2 from = vWorldP.xz - ${middle};
+            const mat2 turn = ${turn};
             vec4 room;
             if (dot(from, from) < 576.0) {
               vec2 o = turn * from, v = turn * V.xz;
@@ -467,9 +479,9 @@ function surfaceMaterial(ctx) {
       // Coated panes, two layers of them, mirror more than the 4 % of a single clear surface.
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         if (pane) material.specularColor = material.specularColorBlended = vec3(0.04 + 0.14 * vGlass.x);`)
-      .replace('#include <emissivemap_fragment>', rooms)
+      .replace('#include <emissivemap_fragment>', rooms + wash)
       : sh.fragmentShader
-        .replace('#include <emissivemap_fragment>', glow)
+        .replace('#include <emissivemap_fragment>', glow + wash)
         .replace('#include <opaque_fragment>', `if (pane || vGlass.x < 0.0 && vGlass.x > -3.0) {
           vec3 V = normalize(vWorldP - cameraPosition), N = normalize(vWorldN + vec3(bend, bend + (pane ? sin(vGlass.x * 91.0) * 0.5 : 0.0), -bend) * 0.035);
           vec3 R = reflect(V, N);
