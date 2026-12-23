@@ -518,7 +518,7 @@ export default {
         }
 // Ticket booth: beside the wheel's path, serving the deck.
         p.block(-11.6, -9, -drop, 1, 1.7, 4.1, C.graniteDark);
-        p.block(-11.5, -9.1, 1, 3.3, 1.8, 4, C.red);
+        p.block(-11.5, -9.1, 1, 3.3, 1.8, 4, paint('#9c3d33', 'wood')); // boarded walls
         for (const [cx, cz] of [[-11.5, 1.8], [-9.1, 1.8], [-11.5, 4], [-9.1, 4]]) p.box(0.16, 2.3, 0.16, C.white, cx, 2.15, cz);
         p.block(-11.8, -8.8, 3.3, 3.5, 1.55, 4.3, C.white);
         p.window(-9.1, 2.9, 1, 0, 1.95, 1.3, 1, false, CAB, 0.06, C.white);
@@ -542,17 +542,30 @@ export default {
       base.add(rotor);
 
       const cab = kit.parts();
+      // An open cabin with cut corners: two benches, a door on each side, a lamp in the ceiling.
       // White takes the cabin's own colour; greys are darker shades of it.
-      cab.box(1.7, 0.85, 1.7, '#ffffff', 0, -1.95, 0); cab.box(1.5, 0.16, 1.5, '#8a8a8a', 0, -2.44, 0);
-      cab.box(1.78, 0.09, 1.78, '#d8d8d8', 0, -1.5, 0); // sill
-      cab.box(1.5, 0.9, 1.5, CAB, 0, -1.05, 0);
-      for (const e of [-0.79, 0.79]) for (const o of [-0.79, 0.79]) cab.box(0.12, 0.9, 0.12, '#ffffff', e, -1.02, o);
-      for (const e of [-0.77, 0.77]) { cab.box(0.07, 0.9, 0.05, '#ffffff', 0, -1.02, e); cab.box(0.05, 0.9, 0.07, '#ffffff', e, -1.02, 0); } // window bars
-      for (const e of [-0.86, 0.86]) { cab.box(0.8, 0.72, 0.03, '#b4b4b4', 0, -1.95, e); cab.box(0.16, 0.05, 0.05, '#4a4a4a', 0.25, -1.75, e * 1.02); } // doors
-      cab.box(1.86, 0.1, 1.86, '#d8d8d8', 0, -0.55, 0);
-      cab.cyl(0.3, 1.22, 0.32, 8, '#ffffff', 0, -0.34, 0); cab.limb([0, -0.3, 0], [0, 0, 0], 0.07, 0.07, '#8a8a8a');
+      const own = paint('#fdfdfd', 'enamel'), shade = paint('#a6a6a6', 'enamel'), pale = paint('#c9c9c9', 'enamel');
+      const cut = (h, k) => [[-h + k, -h], [h - k, -h], [h, -h + k], [h, h - k], [h - k, h], [-h + k, h], [-h, h - k], [-h, -h + k]];
+      cab.prism(cut(0.78, 0.24), -2.5, -2.34, shade, C.wood); // floor
+      for (let i = 0; i < 4; i++) {
+        const side = new THREE.Matrix4().makeRotationY((i * Math.PI) / 2), corner = new THREE.Matrix4().makeRotationY(((i + 0.5) * Math.PI) / 2);
+        const put = (turn, w, h, d, hex, x, y, z) => cab.add(new THREE.BoxGeometry(w, h, d), hex, turn.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, z)));
+        put(side, 1.24, 0.94, 0.05, own, 0, -1.95, 0.84); put(corner, 0.36, 0.94, 0.05, own, 0, -1.95, 1.03);
+        put(side, 1.26, 0.07, 0.12, pale, 0, -1.47, 0.84); put(corner, 0.38, 0.07, 0.12, pale, 0, -1.47, 1.03); // rail to lean on
+        for (const o of [-1, 1]) put(corner, 0.07, 0.92, 0.07, own, o * 0.14, -1, 1.02); // posts
+        put(side, 1.24, 0.12, 0.05, own, 0, -0.62, 0.84); // valance
+        put(side, 1.3, 0.05, 0.02, pale, 0, -2.22, 0.87); // moulding
+        if (i % 2) continue;
+        for (const o of [-0.36, 0.36]) put(side, 0.025, 0.8, 0.02, '#4a4a4a', o, -1.94, 0.862); // door
+        put(side, 0.05, 0.05, 0.16, C.steel, 0.27, -1.68, 0.91); put(side, 0.16, 0.05, 0.03, C.steel, 0.21, -1.68, 0.97);
+        for (const y of [-2.15, -1.75]) put(side, 0.05, 0.12, 0.04, '#4a4a4a', -0.36, y, 0.875); // hinges
+      }
+      for (const e of [-1, 1]) { cab.box(0.42, 0.06, 1.3, C.wood, e * 0.56, -1.9, 0); cab.box(0.05, 0.34, 1.2, C.wood, e * 0.79, -1.62, 0); cab.box(0.3, 0.38, 0.05, '#4a4a4a', e * 0.56, -2.12, 0); }
+      cab.prism(cut(1, 0.3), -0.56, -0.47, pale, pale); cab.box(0.9, 0.04, 0.9, C.cabGlass, 0, -0.575, 0);
+      cab.cyl(0.62, 1.02, 0.17, 8, own, 0, -0.385, 0); cab.cyl(0.14, 0.62, 0.13, 8, own, 0, -0.235, 0);
+      cab.limb([0, -0.3, 0], [0, 0, 0], 0.07, 0.07, '#8a8a8a');
       const im = new THREE.InstancedMesh(cab.merge(), mat, cabins);
-      const colors = ['#c8473c', '#e9e4d6', '#3f7f6d', '#e0ad3a'].map((c) => new THREE.Color(c));
+      const colors = ['#a8392f', '#ddd6c6', '#33685a', '#c4933a'].map((c) => new THREE.Color(c));
       for (let i = 0; i < cabins; i++) im.setColorAt(i, colors[i % colors.length]);
       im.castShadow = true; im.frustumCulled = false;
       im.position.set(0, hub, 0);

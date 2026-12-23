@@ -15,7 +15,7 @@ export const C = {
 // lit windows, the wheel's running lights, lit water, gilding. 11 and 13 also move: ripples and falling water.
 export const KIND = {
   yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
-  roofing: 18, paving: 19, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
+  roofing: 18, paving: 19, enamel: 20, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour. */
@@ -209,12 +209,16 @@ vec3 sBlocks(vec3 c, vec2 p, vec2 size, float joint, float vary, vec3 mortar, ve
 vec4 across(vec3 r, vec3 n) {
   vec3 Y = viewMatrix[1].xyz;
   vec2 hit = vSurf + vec2(dot(r, cross(Y, n)), dot(r, Y)) * 17.0 / max(dot(r, n), 0.06);
+  hit += (vec2(sNoise(vSurf * 2.1 + vPane * 7.0), sNoise(vSurf * 1.7 + vPane * 3.0 + 30.0)) - 0.5) * 0.4; // old glass is never flat
   float px = max(fwidth(vSurf.x), fwidth(vSurf.y)) * 2.0 + 0.1, house = floor(hit.x / 19.0);
   float eaves = 7.0 + 7.0 * sHash(vec2(house, 53.0)), own = sHash(vec2(house, 71.0));
   vec2 q = abs(fract(hit / vec2(2.71, 3.3)) - 0.5) * vec2(2.71, 3.3) - vec2(0.55, 0.85);
-  float hole = clamp(0.5 - max(q.x, q.y) / px, 0.0, 1.0) * clamp(2.0 - px, 0.0, 1.0);
-  vec3 wall = (own < 0.3 ? vec3(0.5, 0.44, 0.33) : own < 0.55 ? vec3(0.42, 0.22, 0.15) : vec3(0.52, 0.47, 0.39)) * (1.0 - 0.65 * hole);
-  return vec4(hit.y < 0.0 ? vec3(0.24) : wall, 1.0 - smoothstep(-0.3, 0.3, hit.y - eaves));
+  float far = clamp(2.0 - px, 0.0, 1.0), hole = clamp(0.5 - max(q.x, q.y) / px, 0.0, 1.0) * far;
+  float frame = clamp(0.5 - (max(q.x, q.y) - 0.16) / px, 0.0, 1.0) * far, bar = clamp(0.5 - (min(abs(q.x + 0.55), abs(q.y + 0.35)) - 0.03) / px, 0.0, 1.0);
+  float band = clamp(0.5 - (min(abs(hit.y - 3.6), abs(hit.y - eaves + 0.3)) - 0.16) / px, 0.0, 1.0); // cornices over the shops and under the eaves
+  vec3 wall = (own < 0.3 ? vec3(0.5, 0.44, 0.33) : own < 0.55 ? vec3(0.42, 0.22, 0.15) : vec3(0.52, 0.47, 0.39));
+  wall = mix(wall * (1.0 + 0.2 * max(frame, band)), wall * 0.3 + 0.05, hole * (1.0 - 0.8 * bar)) * (0.8 + 0.2 * smoothstep(0.0, 5.0, hit.y));
+  return vec4(mix(wall, mix(vec3(0.33, 0.32, 0.3), vec3(0.17), smoothstep(-0.7, -1.0, hit.y)), clamp(0.5 - hit.y / px, 0.0, 1.0)), 1.0 - smoothstep(-0.3, 0.3, hit.y - eaves));
 }
 // Bricks and blocks up close: worn edges round off into the joints, and no two faces are quite in line.
 vec3 masonry(vec3 n) {
@@ -233,6 +237,7 @@ vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
   if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 13.0 - uClock * 22.0)) > mix(0.95, 0.4, smoothstep(1.9, 3.6, length(vSpot.xz)))) discard; // broken-up jets
   if (k == 0 || (k > 8 && k < 16)) return c;
+  if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // the wheel's cabins: gloss paint, grubby at the bottom
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
   if (k != 3 && k != 4 && vWall > 0.45 && vWall < 0.65) { // upright walls: rain streaks, and splashed dirt near the ground
@@ -299,6 +304,7 @@ vec2 surfaceFinish(inout vec3 c) {
   if (k == 12) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0), 0.75);
   if (k == 5) return vec2((0.5 + 0.25 * sNoise(vSurf * vec2(2.0, 0.4))) * wet, 0.25);
   if (k == 11) return vec2(0.12, 0.0);
+  if (k == 20) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0 + 40.0), 0.0);
   if (k == 7 || k == 10) return vec2(0.55 * wet, 0.0);
   if (k == 3 || k == 4) return vec2(0.8 * wet, 0.0);
   if (k == 2 || k == 8 || k == 19) return vec2(0.88 * wet, 0.0);
@@ -345,6 +351,7 @@ float room(vec3 v, vec3 n) {
 vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   int k = int(vKind + 0.5);
   if (k == 0) return vec3(0.0);
+  if (k == 20) return c * vec3(0.5, 0.32, 0.17) * vWall;
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
   if (k == 15) return vec3(1.0, 0.56, 0.22) * room(v, n);
