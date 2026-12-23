@@ -21,6 +21,7 @@ export default {
     const [{ signs }, { segments }] = await Promise.all([ctx.load('highway-signs'), ctx.load('roads')]);
     const { camera } = ctx, make = maker(ctx);
     const planning = plan(ctx, signs, segments);
+    const state = (ctx.highwaySigns = { poles: null }); // highway-rails.js goes round them
     let places = null;
     ctx.onUpdate(() => {
       if (!places) {
@@ -29,6 +30,7 @@ export default {
         places = step.value;
         const pole = (deck) => ({ kind: 'gantry', items: places.filter((p) => p.deck === deck).flatMap((p) => p.feet.map((o) => ({ x: p.x + p.rx * o, z: p.z + p.rz * o, y: p.y, rot: 0 }))), parts: () => [[0, 0, 0, 0, POLE]], onDeck: deck });
         ctx.posts.push(...[pole(false), pole(true)].filter((l) => l.items.length));
+        state.poles = pole(false);
         ctx.stats.gantries = places.length;
         return;
       }

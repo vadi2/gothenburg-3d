@@ -27,7 +27,7 @@ export default {
 
     for (const s of segments) {
       if (s.tu) continue; // tunnels are underground (Götatunneln etc.)
-      const xz = flatToXZArray(s.p);
+      const drive = s.t === 'road' && s.e && !s.br && DRIVEWAYS.has(s.c), xz = drive ? toTheDoor(ctx, flatToXZArray(s.p), s.e) : flatToXZArray(s.p);
       // What crosses water is drawn by bridges.js, but only as far as its deck reaches.
       const deck = ctx.bridges?.owns(s), lines = deck ? ctx.bridges.onGround(s) : [xz];
       const y = s.br && !deck && (s.t !== 'rail' || s.c === 'tram') ? 0.25 : 0; // bridges: slight lift
@@ -46,7 +46,10 @@ export default {
           } else if (setts) paths.push({ xz: line, width: w, y: isPath ? top : top - 0.004, colors: laid(line, squares, plaza, STONE_RED[setts]) }); // where it meets asphalt, that lies on top
           else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
           else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null)));
-          else if (DRIVEWAYS.has(s.c) && !s.br) roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
+          else if (DRIVEWAYS.has(s.c) && !s.br) {
+            if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
+            roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
+          }
           else roads.push({ xz: line, width: w, y: top, color, tips: s.e });
         }
         // top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
@@ -110,6 +113,35 @@ function footpath(ctx, line, width, y, kind = null) {
   kind ??= ctx.terrain?.pavedAt((xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : 0;
   for (let i = 0; i < 2 * n; i += 2) colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, kind));
   return { xz, width, y, colors };
+}
+
+/** A drive that stops just short of a house goes on to its wall. ends: the loose ones, 1 the first, 2 the last, 3 both. */
+function toTheDoor(ctx, p, ends) {
+  for (const end of [1, 2]) {
+    if (!(ends & end)) continue;
+    const i = end === 1 ? 0 : p.length - 2, j = end === 1 ? 2 : i - 2, l = Math.hypot(p[i] - p[j], p[i + 1] - p[j + 1]);
+    if (l < 0.5) continue;
+    const ux = (p[i] - p[j]) / l, uz = (p[i + 1] - p[j + 1]) / l;
+    for (let d = 0.5; d <= DOOR; d += 0.5) {
+      const hit = ctx.blockedAt(p[i] + ux * d, p[i + 1] + uz * d);
+      if (!hit) continue;
+      if (hit.kind === 'building') { p[i] += ux * (d + 0.7); p[i + 1] += uz * (d + 0.7); } // a little inside: walls are seldom square to it
+      break;
+    }
+  }
+  return p;
+}
+const DOOR = 8; // m
+
+/** Where a drive ends on grass, cars that turn have worn a rim of gravel around the end. */
+function trodden(ctx, p, end, width, paths) {
+  const i = end === 1 ? 0 : p.length - 2, j = end === 1 ? 2 : i - 2, x = p[i], z = p[i + 1], l = Math.hypot(x - p[j], z - p[j + 1]);
+  if (l < 3 || ctx.blockedAt(x, z) || !(ctx.terrain?.pavedAt(x, z) < 0.5)) return;
+  // Never quite in line with the drive, and more to one side: turning cars are not that neat.
+  const odd = (k) => { const s = Math.sin(x * 12.9898 * k + z * 78.233) * 43758.5; return s - Math.floor(s) - 0.5; };
+  const a = Math.atan2(z - p[j + 1], x - p[j]) + 0.5 * odd(1), ux = Math.cos(a), uz = Math.sin(a), side = 0.9 * odd(2), back = Math.min(2.6 + 2 * odd(3), l), on = 0.5 + odd(4);
+  const mx = x - uz * side, mz = z + ux * side, line = new Float64Array([mx - ux * back, mz - uz * back, mx + ux * on, mz + uz * on]);
+  paths.push({ xz: line, width: width + 0.9, y: PATH_Y, color: footpathColor(...line, width + 0.9, 0), tips: 3 });
 }
 
 /** Does most of a line run within 4 m of a street, as a pavement does? Asked at a quarter, half and three quarters. */
