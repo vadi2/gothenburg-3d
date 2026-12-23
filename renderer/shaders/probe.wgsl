@@ -1,0 +1,10 @@
+// Shoots single rays for the program itself: tests, autofocus, keeping the camera out of walls.
+#include scene.wgsl
+#include trace.wgsl
+struct Ray { o: vec3f, tmax: f32, d: vec3f, any_: f32 };
+@group(1) @binding(0) var<storage, read_write> rays: array<Ray>;   // in: a ray; out: distance (tmax if free), u, v, hit
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= arrayLength(&rays)) { return; }
+  let r = rays[id.x]; let h = trace(r.o, r.d, r.tmax, r.any_ > 0.5);
+  rays[id.x] = Ray(vec3f(h.t, h.u, h.v), select(0.0, 1.0, h.tri != 0xffffffffu), vec3f(f32(h.inst), 0.0, 0.0), 0.0);
+}

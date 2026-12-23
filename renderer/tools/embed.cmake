@@ -1,0 +1,8 @@
+file(GLOB FILES ${DIR}/*.wgsl)
+set(C "struct Embedded { const char* name; const char* text; };\nextern const Embedded embeddedShaders[];\nconst Embedded embeddedShaders[] = {\n")
+foreach(F ${FILES})
+  get_filename_component(N ${F} NAME)
+  file(READ ${F} T)
+  string(APPEND C "{\"${N}\", R\"WGSL(${T})WGSL\"},\n")
+endforeach()
+file(WRITE ${OUT} "${C}{nullptr, nullptr}};\n")
