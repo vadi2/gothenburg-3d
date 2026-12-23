@@ -73,9 +73,10 @@ export function body() {
     k.add('cloth', strap(p, 0.02, 0.004, [0, 1, 0], 16), cloth(COAT, 0.1), spine);
   }
   // Collar and a hood lying on the shoulders.
-  k.add('cloth', stack([[0.5, 0.084, 0.08, -0.006], [0.54, 0.075, 0.075, -0.004], [0.575, 0.071, 0.073, 0], [0.588, 0.066, 0.068, 0.001], [0.57, 0.058, 0.06, 0]], 32, 0), cloth(LINING), chest);
+  const seat = (y, out) => { const [, rx, rz, z] = rowAt(TORSO, y, 5); return [y, rx + out, rz + out, z]; }; // its lower edge lies on the coat
+  k.add('cloth', stack([seat(0.5, -0.004), seat(0.503, 0.0035), seat(0.508, 0.0055), seat(0.515, 0.0045), seat(0.523, 0.003), [0.54, 0.075, 0.075, -0.004], [0.575, 0.071, 0.073, 0], [0.588, 0.066, 0.068, 0.001], [0.57, 0.058, 0.06, 0]], 32, 0), cloth(LINING), chest);
   k.add('cloth', loft([-1, -0.86, -0.62, -0.32, 0, 0.32, 0.62, 0.86, 1].map((t) => {
-    const a = Math.PI + t * 1.95, r = 0.088 + 0.018 * (1 - t * t), fat = 0.05 * Math.sqrt(1.03 - t * t);
+    const a = Math.PI + t * 1.45, r = 0.088 + 0.018 * (1 - t * t), fat = 0.05 * Math.sqrt(1.03 - t * t);
     const out = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
     return { c: new THREE.Vector3(0, 0.525 - 0.012 * (1 - t * t), -0.006).addScaledVector(out, r * 0.98), u: out, v: new THREE.Vector3(0, 1, 0), ru: 0.006 + fat * 0.72, rv: 0.006 + fat * 0.9 };
   }), 18, (a, t) => 0.004 * Math.sin(a * 3 + t * 17)), cloth(COAT), chest);
@@ -138,14 +139,20 @@ function pack(k) {
   add('cloth', pipe([[-0.095, 0.27, -0.27], [0, 0.274, -0.28], [0.095, 0.27, -0.27]], 0.0028, 5, 12), DARK);
   add('cloth', strap([[-0.035, 0.47, -0.135], [-0.03, 0.525, -0.15], [0.03, 0.525, -0.15], [0.035, 0.47, -0.135]], 0.009, 0.003, [0, 0, 1]), STRAP);
   for (const s of [1, -1]) {
+    // Over the shoulder and down the chest, flat on the coat all the way: many points, each lifted along the slope of the cloth.
     const over = [[s * 0.075, 0.44, -0.14]], wide = [[s, 0, 0]];
-    for (const [a, y] of [[2.5, 0.492], [1.75, 0.503], [1.1, 0.488], [0.78, 0.44], [0.72, 0.37], [0.8, 0.29], [1.05, 0.2], [1.5, 0.14], [2.1, 0.12]]) {
-      over.push(onCoat(s * a, y, y > 0.48 ? 0.012 : y < 0.25 ? 0.015 : 0.0085));
-      const p = onCoat(s * (a - 0.1), y), q = onCoat(s * (a + 0.1), y);
-      wide.push(y > 0.48 ? [s, -0.35, 0] : a > 1 ? [0, 1, 0] : [q[0] - p[0], 0, q[2] - p[2]].map((v) => v * 20));
+    const route = new THREE.CatmullRomCurve3([[2.45, 0.474], [1.75, 0.491], [1.15, 0.48], [0.8, 0.44], [0.72, 0.37], [0.8, 0.29], [1.05, 0.2], [1.5, 0.14], [2.1, 0.12]].map(([a, y]) => new THREE.Vector3(a * 0.1, y, 0)));
+    for (let i = 0; i <= 32; i++) {
+      const { x: a, y } = route.getPoint(i / 32), next = route.getPoint(Math.min(1, i / 32 + 0.01)), last = route.getPoint(Math.max(0, i / 32 - 0.01));
+      const at = (da, dy) => new THREE.Vector3(...onCoat(s * (a * 10 + da), y + dy)), here = at(0, 0);
+      const up = at(0.04, 0).sub(at(-0.04, 0)).cross(at(0, 0.004).sub(at(0, -0.004))).normalize().multiplyScalar(-s);
+      if (up.x * here.x + up.z * here.z < 0) up.negate();
+      const along = new THREE.Vector3(...onCoat(s * next.x * 10, next.y)).sub(new THREE.Vector3(...onCoat(s * last.x * 10, last.y)));
+      over.push(here.addScaledVector(up, y < 0.25 ? 0.012 : 0.008 + 0.007 * smooth(0.45, 0.48, y)).toArray());
+      wide.push(along.cross(up).normalize().multiplyScalar(-s).toArray());
     }
     over.push([s * 0.11, 0.13, -0.16]); wide.push([0, 1, 0]);
-    add('cloth', strap(over, 0.02, 0.0055, wide, 48), STRAP);
+    add('cloth', strap(over, 0.02, 0.0055, wide, 60), STRAP);
     add('cloth', pillow(0.012, 0.06, 0.045, [s * 0.135, 0.2, -0.185], 3, 14), c); // side pocket
   }
   add('metal', new THREE.CylinderGeometry(0.03, 0.03, 0.17, 18).translate(-0.16, 0.25, -0.185), '#a9b7b4');
@@ -238,7 +245,7 @@ export function hand(k, s, [gx, gy, gz]) {
   for (let i = 0; i < 4; i++) k.add('skin', round(gz + 0.047 - i * 0.0185, 1.25, -2.5 + (i === 3 ? 0.35 : 0), 0.0262 - (i === 3 ? 0.001 : 0), 0.0096 - (i === 3 ? 0.0012 : 0), 0.0078), tone);
   k.add('skin', pillow(0.0205, 0.0145, 0.043, [0, 0, 0], 2.6, 20).rotateZ(-s * 0.5).translate(s * (gx + 0.012), gy + 0.0285, gz + 0.014), tone);
   k.add('skin', pipe([[s * (gx + 0.006), gy + 0.033, gz - 0.012], [s * (gx - 0.018), gy + 0.024, gz + 0.012], [s * (gx - 0.028), gy + 0.004, gz + 0.034], [s * (gx - 0.024), gy - 0.012, gz + 0.045]], (t) => 0.0125 - 0.0045 * t, 9, 16), tone);
-  k.add('skin', pipe([[s * (gx + 0.012), gy + 0.03, gz + 0.004], WRIST(s, [gx, gy, gz]), WRIST(s, [gx - 0.006, gy + 0.045, gz - 0.045])], (t) => 0.02 + 0.006 * t, 14, 12), tone);
+  k.add('skin', pipe([[s * (gx + 0.012), gy + 0.03, gz + 0.004], WRIST(s, [gx, gy, gz]), WRIST(s, [gx + 0.007, gy + 0.008, gz - 0.045])], (t) => 0.02 + 0.005 * t, 14, 12), tone); // in line with the forearm, so that it stays inside the cuff
 }
 /** Where the forearm ends, relative to the grip. */
 export const WRIST = (s, [gx, gy, gz]) => [s * (gx + 0.01), gy + 0.05, gz - 0.042];

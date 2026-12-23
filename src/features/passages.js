@@ -3,6 +3,8 @@
 // findPassages() works out where each street is inside a footprint. buildings.js cuts the walls open there,
 // this feature draws the inside of the passage and lets the bike through. Courtyards are open ground.
 import { flatToXZArray, pointInRing, distSqToSegment } from '../core/geo.js';
+import { isOldHouse } from './buildings.js';
+import { interiorMaterial, floorMaterial } from '../core/passage-look.js';
 import { findPassages, outlineKey, solidAt, unflatten, unpackPassages } from '../core/passage-search.js';
 
 const only = new URLSearchParams(location.search).get('only')?.split(',');
@@ -102,76 +104,159 @@ export default {
   },
 };
 
-/** Side walls and ceiling of every passage, facing inwards. */
+const LAMP_EVERY = 7; // m between the ceiling lamps, as in passage-look.js
+const FLOOR_Y = 0.2; // clears the streets, see ROAD_Y in roads.js
+const UP = [0, 1, 0], DOWN = [0, -1, 0];
+const CEILING = 1, SIDE = 2, GLASS = 3, IRON = 4; // what a vertex belongs to, see `bits` in the shaders
+
+/**
+ * Side walls, ceiling and lamps of every passage, facing inwards, and a thin layer over the floor that carries its shade
+ * and the light of the lamps. The shaders draw the materials from two attributes:
+ *   aAt  = m along the passage, and m above the floor (walls) or from the middle (ceiling, floor)
+ *   aRun = length, height, half width (cm), bits (kind, 8: open at the start, 16: at the end, 32: modern, 64: left side, seed * 128)
+ */
 function buildInteriors(ctx, byBuilding) {
-  const { THREE } = ctx;
-  let pos = new Float32Array(1 << 20), nrm = new Int8Array(1 << 20), col = new Uint8Array(1 << 20), n3 = 0;
-  const grow = (a) => { const o = new a.constructor(a.length * 2); o.set(a); return o; };
-  const bytes = (hex) => new THREE.Color(hex).toArray().map((v) => Math.round(v * 255));
-  const wall = bytes('#b9ab90'), dado = bytes('#7d7363'), ceil = bytes('#d8d0bd');
-  let count = 0;
-  // Corners a, b along the way and c above b, d above a; seen from the side the normal points to.
-  const quad = (a, b, c, d, n, k) => {
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    const f = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2];
-    if (n3 + 18 > pos.length) { pos = grow(pos); nrm = grow(nrm); col = grow(col); }
-    const v = f > 0 ? [a, b, c, a, c, d] : [a, c, b, a, d, c];
-    for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++, n3++) { pos[n3] = v[i][j]; nrm[n3] = Math.round(n[j] * 127); col[n3] = k[j]; }
-  };
-  const side = (x0, z0, y0, x1, z1, y1, h, n) => {
-    quad([x0, y0 - 0.3, z0], [x1, y1 - 0.3, z1], [x1, y1 + 1.1, z1], [x0, y0 + 1.1, z0], n, dado);
-    quad([x0, y0 + 1.1, z0], [x1, y1 + 1.1, z1], [x1, y1 + h, z1], [x0, y0 + h, z0], n, wall);
-  };
+  const { THREE } = ctx, inside = new Quads(1 << 16), floor = new Quads(1 << 14);
+  let count = 0, lamps = 0;
   for (const [b, { runs }] of byBuilding) {
     let rings = null;
+    const modern = !isOldHouse(b);
     for (const run of runs) {
       count++;
       const pts = resample(run.p, 2), m = pts.length;
       const h = passageHeight(run.h, b.h / 10), r = run.r;
+      let length = 0;
       const at = pts.map(([x, z], i) => {
         const a = pts[Math.max(0, i - 1)], c = pts[Math.min(m - 1, i + 1)];
         const l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
-        return { x, z, y: ctx.heightAt(x, z), nx: -(c[1] - a[1]) / l, nz: (c[0] - a[0]) / l };
+        if (i) length += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]);
+        return { x, z, y: ctx.heightAt(x, z), nx: -(c[1] - a[1]) / l, nz: (c[0] - a[0]) / l, u: length };
       });
+      const seed = Math.abs(Math.round(run.p[0] * 7 + run.p[1] * 13)) % 256;
+      const bits = (run.open0 ? 8 : 0) + (run.open1 ? 16 : 0) + (modern ? 32 : 0) + seed * 128;
+      const cm = [Math.min(65535, Math.round(length * 100)), Math.round(h * 100), Math.round(r * 100)];
       const others = runs.filter((q) => q !== run);
       // Side corners. Where a street meets the wall at an angle, one side starts later than the other.
       const ends = new Map();
       const edge = (i, s) => {
         const e = at[i], x = e.x + e.nx * r * s, z = e.z + e.nz * r * s;
         const dir = i === 0 && run.open0 ? -1 : i === m - 1 && run.open1 ? 1 : 0;
-        if (!dir) return [x, z];
+        if (!dir) return [x, z, e.u];
         const k = i * 2 + (s > 0 ? 1 : 0);
-        if (!ends.has(k)) ends.set(k, toWall(x, z, e.nz * dir, -e.nx * dir, r * 2.5, rings ||= b.r.map(flatToXZArray)));
+        if (!ends.has(k)) {
+          const w = toWall(x, z, e.nz * dir, -e.nx * dir, r * 2.5, rings ||= b.r.map(flatToXZArray));
+          ends.set(k, [w[0], w[1], e.u + (w[0] - x) * e.nz - (w[1] - z) * e.nx]);
+        }
         return ends.get(k);
+      };
+      const side = (x0, z0, y0, u0, x1, z1, y1, u1, n, k) => {
+        const q = inside.quad(n, cm, bits + k);
+        q(x0, y0 - 0.3, z0, u0, -0.3); q(x1, y1 - 0.3, z1, u1, -0.3); q(x1, y1 + h, z1, u1, h); q(x0, y0 + h, z0, u0, h);
       };
       for (let i = 0; i < m - 1; i++) {
         const p = at[i], q = at[i + 1];
         for (const s of [1, -1]) {
-          const [x0, z0] = edge(i, s), [x1, z1] = edge(i + 1, s);
+          const [x0, z0, u0] = edge(i, s), [x1, z1, u1] = edge(i + 1, s);
           // No wall where another passage joins.
           if (others.some((o) => nearRun((x0 + x1) / 2, (z0 + z1) / 2, o, o.r - 0.05))) continue;
-          side(x0, z0, p.y, x1, z1, q.y, h, [-p.nx * s, 0, -p.nz * s]);
+          side(x0, z0, p.y, u0, x1, z1, q.y, u1, [-p.nx * s, 0, -p.nz * s], SIDE + (s > 0 ? 64 : 0));
         }
-        const [ax, az] = edge(i, 1), [bx, bz] = edge(i + 1, 1), [cx, cz] = edge(i + 1, -1), [dx, dz] = edge(i, -1);
-        quad([ax, p.y + h, az], [bx, q.y + h, bz], [cx, q.y + h, cz], [dx, p.y + h, dz], [0, -1, 0], ceil);
+        const c = [[edge(i, 1), p.y, r], [edge(i + 1, 1), q.y, r], [edge(i + 1, -1), q.y, -r], [edge(i, -1), p.y, -r]];
+        const top = inside.quad(DOWN, cm, bits + CEILING), ground = floor.quad(UP, cm, bits);
+        for (const [[x, z, u], y, v] of c) { top(x, y + h, z, u, v); ground(x, ctx.heightAt(x, z) + FLOOR_Y, z, u, v); }
       }
       // Streets that stop inside the building end at a wall.
       for (const [e, open, dir] of [[at[0], run.open0, 1], [at[m - 1], run.open1, -1]]) {
         if (open || others.some((o) => nearRun(e.x, e.z, o, o.r))) continue;
-        const fx = e.nz * dir, fz = -e.nx * dir;
-        side(e.x + e.nx * r, e.z + e.nz * r, e.y, e.x - e.nx * r, e.z - e.nz * r, e.y, h, [fx, 0, fz]);
+        side(e.x + e.nx * r, e.z + e.nz * r, e.y, e.u - r, e.x - e.nx * r, e.z - e.nz * r, e.y, e.u + r, [e.nz * dir, 0, -e.nx * dir], SIDE);
+      }
+      // The shader lights the walls from the same places: the middle of every n-th part of the length.
+      const n = Math.max(1, Math.round(length / LAMP_EVERY));
+      for (let k = 0, i = 0; k < n; k++) {
+        const u = (k + 0.5) * length / n;
+        while (i < m - 2 && at[i + 1].u < u) i++;
+        const p = at[i], q = at[i + 1], t = Math.min(1, (u - p.u) / (q.u - p.u || 1));
+        lamp(inside, p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t + h, p.z + (q.z - p.z) * t, cm, bits);
+        lamps++;
       }
     }
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, n3), 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(nrm.slice(0, n3), 3, true));
-  g.setAttribute('color', new THREE.BufferAttribute(col.slice(0, n3), 3, true));
-  const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#2a2419' }));
+  const night = ctx.sky?.uniforms?.night ?? { value: 0 };
+  const mesh = new THREE.Mesh(inside.geometry(THREE), interiorMaterial(THREE, night, ctx.quality === 'cinematic'));
   mesh.name = 'passages';
+  mesh.receiveShadow = true; // the building around it keeps the sun out, except where it shines in through the gateway
+  const ground = new THREE.Mesh(floor.geometry(THREE), floorMaterial(THREE, night));
+  ground.name = 'passage-floors';
+  ground.raycast = () => {};
+  mesh.add(ground);
   ctx.stats.passages = count;
-  ctx.stats.passageTriangles = n3 / 9;
+  ctx.stats.passageLamps = lamps;
+  ctx.stats.passageTriangles = (inside.n + floor.n) / 2;
   return mesh;
+}
+
+/** A round bulkhead lamp under the ceiling, an iron collar and an opal bowl, as [normal, kind, corners x, y, z]. */
+const LAMP_FACES = (() => {
+  const N = 8, faces = [];
+  const face = (n, kind, corners) => faces.push([n, kind, corners.flatMap(([k, r, d]) => [Math.cos(k * 2 * Math.PI / N) * r, -d, Math.sin(k * 2 * Math.PI / N) * r])]);
+  for (let k = 0; k < N; k++) {
+    const c = (k + 0.5) * 2 * Math.PI / N, n = [Math.cos(c) * 0.7, -0.7, Math.sin(c) * 0.7];
+    face(n, IRON, [[k, 0.21, 0], [k + 1, 0.21, 0], [k + 1, 0.18, 0.07], [k, 0.18, 0.07]]);
+    face(n, GLASS, [[k, 0.18, 0.07], [k + 1, 0.18, 0.07], [k + 1, 0.1, 0.15], [k, 0.1, 0.15]]);
+  }
+  for (const f of [[0, 1, 2, 3], [0, 3, 4, 7], [4, 5, 6, 7]]) face(DOWN, GLASS, f.map((k) => [k, 0.1, 0.15]));
+  return faces;
+})();
+
+function lamp(out, x, y, z, cm, bits) {
+  for (const [n, kind, c] of LAMP_FACES) {
+    const add = out.quad(n, cm, bits + kind);
+    for (let i = 0; i < 12; i += 3) add(x + c[i], y + c[i + 1], z + c[i + 2], 0, 0);
+  }
+}
+
+/** Growing buffers of quads. */
+class Quads {
+  constructor(n) { this.n = 0; this.size(n); }
+  size(n) {
+    const grow = (Type, k, old) => { const a = new Type(n * k); if (old) a.set(old); return a; };
+    this.max = n;
+    this.pos = grow(Float32Array, 3, this.pos); this.nrm = grow(Int8Array, 4, this.nrm);
+    this.at = grow(Float32Array, 2, this.at); this.run = grow(Uint16Array, 4, this.run);
+  }
+  /** Returns the function that takes its four corners (x, y, z, along, across) one by one, in either direction around, before the next quad. */
+  quad(normal, cm, bits) {
+    if (this.n + 4 > this.max) this.size(this.max * 2);
+    this.normal = normal; this.cm = cm; this.bits = bits;
+    return this.corner;
+  }
+  // One function for all quads, writing number by number: a quarter of a million corners pass through here.
+  corner = (x, y, z, u, v) => {
+    const { pos, nrm, at, run, normal, cm } = this, i = this.n++, i3 = i * 3, i4 = i * 4;
+    pos[i3] = x; pos[i3 + 1] = y; pos[i3 + 2] = z;
+    at[i * 2] = u; at[i * 2 + 1] = v;
+    for (let k = 0; k < 3; k++) { nrm[i4 + k] = Math.round(normal[k] * 127); run[i4 + k] = cm[k]; }
+    run[i4 + 3] = this.bits;
+  };
+  geometry(THREE) {
+    const { n, pos: p, nrm } = this, index = new Uint32Array(n * 1.5);
+    for (let q = 0, o = 0; q < n; q += 4, o += 6) {
+      // Wind it so that it is seen from the side its normal points to. The diagonals see every quad, narrow ends included.
+      const a = q * 3, ux = p[a + 6] - p[a], uy = p[a + 7] - p[a + 1], uz = p[a + 8] - p[a + 2];
+      const vx = p[a + 9] - p[a + 3], vy = p[a + 10] - p[a + 4], vz = p[a + 11] - p[a + 5];
+      const f = (uy * vz - uz * vy) * nrm[q * 4] + (uz * vx - ux * vz) * nrm[q * 4 + 1] + (ux * vy - uy * vx) * nrm[q * 4 + 2];
+      const s = f > 0 ? 0 : 1;
+      index[o] = index[o + 3] = q;
+      index[o + 1 + s] = q + 1; index[o + 2 - s] = q + 2; index[o + 4 + s] = q + 2; index[o + 5 - s] = q + 3;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(p.slice(0, n * 3), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nrm.slice(0, n * 4), 4, true));
+    g.setAttribute('aAt', new THREE.BufferAttribute(this.at.slice(0, n * 2), 2));
+    g.setAttribute('aRun', new THREE.BufferAttribute(this.run.slice(0, n * 4), 4));
+    g.setIndex(new THREE.BufferAttribute(index, 1));
+    return g;
+  }
 }
 
 /** Move (x, z) along (fx, fz), forwards if it is inside the building and backwards if outside, until it is on the wall. */
