@@ -49,6 +49,14 @@ inline void tube(Geo& g, V3 a, V3 b, float ra, int sides, uint16_t m, V3 c, floa
   for (int i = 0; i < sides; i++) { uint32_t p = v + uint32_t(i) * 2, q = v + uint32_t((i + 1) % sides) * 2; for (uint32_t k : {p, q, p + 1, q, q + 1, p + 1}) g.index.push_back(k); g.mat.push_back(m); g.mat.push_back(m); }
 }
 
+/// A limb through several points, one ring at each: no seams or twists between the pieces.
+inline void limb(Geo& g, const std::vector<V3>& p, const std::vector<float>& r, int sides, uint16_t m, const std::vector<V3>& c) {
+  const uint32_t v = uint32_t(g.verts.size()), n = uint32_t(sides) + 1; V3 x{1, 0, 0}; float along = 0; const float around = std::max(1.f, std::round(r[0] * 6.2831853f / .9f * 2) / 2) * .9f; // whole repeats of the bark, so that it closes
+  for (size_t k = 0; k < p.size(); k++) { V3 d = norm(p[std::min(k + 1, p.size() - 1)] - p[k ? k - 1 : 0]); x = x - d * dot(x, d); x = dot(x, x) > 1e-6f ? norm(x) : norm(cross(d, {0, 0, 1})); V3 y = cross(d, x); if (k) along += std::sqrt(dot(p[k] - p[k - 1], p[k] - p[k - 1]));
+    for (uint32_t i = 0; i < n; i++) { float t = float(i) / float(sides) * 6.2831853f; V3 e = x * cosf(t) + y * sinf(t), q = p[k] + e * r[k]; g.verts.push_back({{q.x, q.y, q.z}, packNormal(e.x, e.y, e.z), packUV(float(i) / float(sides) * around, along), pack8(c[k])}); } }
+  for (uint32_t k = 0; k + 1 < p.size(); k++) for (uint32_t i = 0; i + 1 < n; i++) { uint32_t a = v + k * n + i, b = a + 1; for (uint32_t q : {a, b, a + n, b, b + n, a + n}) g.index.push_back(q); g.mat.push_back(m); g.mat.push_back(m); }
+}
+
 /// The glass of a lamp: a shallow bowl hanging down from `c`.
 inline void bowl(Geo& g, V3 c, float r, float deep, uint16_t m) {
   const int N = 10; uint32_t v = uint32_t(g.verts.size()); g.verts.push_back({{c.x, c.y - deep, c.z}, packNormal(0, -1, 0), 0, 0xffffffff});
