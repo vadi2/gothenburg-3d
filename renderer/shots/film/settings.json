@@ -1,0 +1,48 @@
+{
+ "size": "640x268",
+ "spp": "2",
+ "shots": [
+  {
+   "name": "1-harbour",
+   "scene": "harbour",
+   "piece": "",
+   "part": ""
+  },
+  {
+   "name": "2-avenue",
+   "scene": "avenyn-film",
+   "piece": "",
+   "part": ""
+  },
+  {
+   "name": "3-headlights",
+   "scene": "avenyn-film",
+   "piece": "",
+   "part": ""
+  },
+  {
+   "name": "4-umbrella",
+   "scene": "avenyn-film",
+   "piece": "",
+   "part": ""
+  },
+  {
+   "name": "5-crossing",
+   "scene": "avenyn-film",
+   "piece": "",
+   "part": ""
+  },
+  {
+   "name": "6-poseidon",
+   "scene": "avenyn-film",
+   "piece": "",
+   "part": ""
+  },
+  {
+   "name": "7-city",
+   "scene": "avenyn-film",
+   "piece": "",
+   "part": ""
+  }
+ ]
+}

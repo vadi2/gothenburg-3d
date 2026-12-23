@@ -4,7 +4,7 @@
 // this feature draws the inside of the passage and lets the bike through. Courtyards are open ground.
 import { flatToXZArray, pointInRing, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { isOldHouse } from './buildings.js';
+import { isOldHouse } from '../buildings/classify.js';
 import { interiorMaterial, floorMaterial, PHOTOS } from '../core/passage-look.js';
 import { findPassages, outlineKey, solidAt, unflatten, unpackPassages } from '../core/passage-search.js';
 import { inflate } from '../core/unpack.js';

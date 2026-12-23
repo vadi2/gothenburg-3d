@@ -14,7 +14,7 @@ from PIL import Image
 PH = 'https://dl.polyhaven.org/file/ph-assets'
 #  our name        Poly Haven texture         keep own colour?
 SETS = {
-    'asphalt':     ('asphalt_02', 0),
+    'asphalt':     ('asphalt_pit_lane', 0),
     'setts':       ('cobblestone_floor_04', 0),
     'cobble':      ('cobblestone_floor_08', 0),
     'slabs':       ('granite_tile', 0),
