@@ -43,8 +43,8 @@ export default {
             }
           } else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
           else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null)));
-          else if (DRIVEWAYS.has(s.c) && !s.br) roads.push(footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)));
-          else roads.push({ xz: line, width: w, y: top, color });
+          else if (DRIVEWAYS.has(s.c) && !s.br) roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
+          else roads.push({ xz: line, width: w, y: top, color, tips: s.e });
         }
         const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0 };
         ctx.addRoad(seg);

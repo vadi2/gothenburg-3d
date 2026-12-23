@@ -1,0 +1,44 @@
+// The photographed materials: read by src/core/materials.js (the game) and scripts/fetch-materials.mjs (which makes the files).
+//   source   id on polyhaven.com, all CC0
+//   size     metres that one copy of the picture covers, across and up. Where this differs from the size its maker
+//            gives, bricks, setts and tiles have been brought to the size they have in Gothenburg.
+//   break    how `...Loose` hides that the picture repeats: 'turn' mixes in a turned copy (no direction: asphalt, plaster),
+//            'along' a copy shifted sideways (courses stay in line: bricks, boards)
+//   shift    how far 'along', in widths of the picture: a whole number of slabs or boards, so that joints meet
+//   flat     0..1: how much of the slow change of colour over the whole picture is taken out, or it shows as a grid
+//   standard false: too special for the small download of the Standard level
+export const MATERIALS = {
+  'brick-red': { source: 'medieval_red_brick', size: [2, 2], break: 'along', flat: 0.8 },
+  'brick-yellow': { source: 'brick_wall_12', size: [1.8, 1.7], break: 'along', flat: 0.8 },
+  'brick-dark': { source: 'brick_wall_10', size: [1.9, 1.8], break: 'along', flat: 0.8 },
+  'plaster-smooth': { source: 'painted_plaster_wall', size: [2.6, 2.6], break: 'turn', flat: 0.6 },
+  'plaster-rough': { source: 'plastered_wall', size: [2, 2], break: 'turn', flat: 0.8 },
+  'granite-blocks': { source: 'medieval_blocks_03', size: [2.2, 2.2], break: 'along', flat: 0.7 },
+  'granite-slabs': { source: 'granite_tile_03', size: [1.8, 1.8], break: 'along', shift: 1 / 3, flat: 0.8 },
+  setts: { source: 'cobblestone_square', size: [1.4, 1.4], break: 'along', flat: 0.8 },
+  cobbles: { source: 'cobblestone_floor_08', size: [2, 2], break: 'along', flat: 0.8 },
+  'concrete-slabs': { source: 'concrete_pavement_02', size: [2.1, 2.1], break: 'along', shift: 1 / 2, flat: 0.8 },
+  'asphalt-new': { source: 'asphalt_pit_lane', size: [2, 2], break: 'turn', flat: 0.9 },
+  'asphalt-worn': { source: 'asphalt_04', size: [4, 4], break: 'turn', flat: 0.6 },
+  'wood-panel': { source: 'white_planks_clean', size: [2.4, 2.4], break: 'along', shift: 9 / 21, flat: 0.8 },
+  'roof-tiles': { source: 'roof_09', size: [2.7, 2.2], break: 'along', flat: 0.8 },
+  'sheet-metal': { source: 'blue_metal_plate', size: [2.5, 2.5], break: 'turn', flat: 0.7, metal: 0.6 },
+  'painted-metal': { source: 'green_metal_rust', size: [1.2, 1.2], break: 'turn', flat: 0.8, standard: false },
+  concrete: { source: 'concrete_wall_008', size: [2.7, 2.7], break: 'along', flat: 0.7 },
+  gravel: { source: 'gravel_floor_02', size: [2, 2], break: 'turn', flat: 0.9 },
+  soil: { source: 'brown_mud_dry', size: [1.3, 1.3], break: 'turn', flat: 0.8 },
+  lawn: { source: 'grass_ground', size: [2.5, 2.5], break: 'turn', flat: 0.8 },
+  bark: { source: 'bark_willow_02', size: [1.6, 1.6], break: 'along', flat: 0.8 },
+  denim: { source: 'denmin_fabric_02', size: [0.2, 0.2], break: 'turn', flat: 0.7, standard: false },
+  leather: { source: 'brown_leather', size: [0.3, 0.3], break: 'turn', flat: 0.8, standard: false },
+};
+
+/** Two pictures for each: `<name>-colour.webp` and `<name>-relief.webp`, `px` square. How they are laid out is told in materials.js. */
+export const LEVELS = {
+  standard: { px: 512, dir: 'materials', planes: ['x', 'y', 'occlusion'], quality: { colour: 72, relief: 62 } },
+  cinematic: { px: 1024, dir: 'cinematic/materials', planes: ['x', 'y', 'occlusion', 'roughness'], quality: { colour: 82, relief: 80 } },
+};
+/** The colour is divided by its mean, times this, and then stored as sRGB: nothing up to four times the mean is lost. */
+export const MEAN = 0.25;
+/** The occlusion likewise: stored so that its mean is this. */
+export const OPEN = 0.75;

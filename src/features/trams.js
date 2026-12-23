@@ -823,8 +823,11 @@ function signMesh(THREE, trams) {
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
 
+  // The front sign lies flat against the curved windscreen (tram-model.js).
+  const front = new THREE.PlaneGeometry(0.85, 0.34, 6, 1).rotateX(-0.393).translate(0, 2.69, 4.306), p = front.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - 0.083 * p.getX(i) ** 2);
   const geo = mergeGeometries([
-    new THREE.PlaneGeometry(1, 0.4).rotateX(-0.39).translate(0, 2.64, 4.36),
+    front,
     new THREE.PlaneGeometry(0.75, 0.3).rotateY(Math.PI / 2).translate(1.33, 2.85, 2.9),
     new THREE.PlaneGeometry(0.75, 0.3).rotateY(-Math.PI / 2).translate(-1.33, 2.85, 2.9),
   ]);
@@ -854,7 +857,7 @@ function beamMesh(THREE, trams, lit) {
     return g;
   };
   const geo = mergeGeometries([
-    ...[-1, 1].map((s) => quad(1.5, 1.5, 0.9).rotateY(0.38 * s).translate(0.86 * s, 0.96, 4.92)), // along the curve of the nose
+    ...[-1, 1].map((s) => quad(1.5, 1.5, 0.9).rotateY(0.38 * s).translate(0.86 * s, 1.16, 4.93)), // along the curve of the nose
     quad(6, 13, 0.5).rotateX(-Math.PI / 2).translate(0, 0.03, 10.5),
   ]);
   const tint = new Float32Array(6 * trams);

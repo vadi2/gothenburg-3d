@@ -23,9 +23,11 @@ export const lensUniforms = (shader) => { shader.uniforms.uLensBand = band; };
 /**
  * For instanced things that stand or walk on the ground: lamps, signs, masts, people. Each goes as a whole, never in slices.
  * Works with any material, and keeps what it already does.
+ * Merged geometry can have it too, with an attribute vec4 aFoot: middle x, z and half the size x, z of what the vertex belongs to.
  * gone: metres from the camera, on the map; half: [x, z], half the size of the footprint, for what is larger than a post.
  */
-export function clearLens(material, { gone = 3.2, half = [0, 0] } = {}) {
+export function clearLens(material, { gone = 3.2, half = [0, 0], merged = false } = {}) {
+  if (merged) material.defines = { ...material.defines, LENS_FOOT: '' };
   const before = material.onBeforeCompile, key = material.customProgramCacheKey.call(material);
   const size = { value: [half[0], half[1], gone] };
   material.onBeforeCompile = function (shader, renderer) {
@@ -36,7 +38,10 @@ export function clearLens(material, { gone = 3.2, half = [0, 0] } = {}) {
       .replace('#include <common>', `#include <common>
       uniform float uLensBand;
       uniform vec3 uLensSize;
-      varying float vLens; // how much of it is there`)
+      varying float vLens; // how much of it is there
+      #ifdef LENS_FOOT
+        attribute vec4 aFoot;
+      #endif`)
       .replace('#include <project_vertex>', `#include <project_vertex>
       vLens = 1.0;
       #ifdef USE_INSTANCING
@@ -46,9 +51,12 @@ export function clearLens(material, { gone = 3.2, half = [0, 0] } = {}) {
         vec2 beside = max(abs(vec2(dot(off.xz, normalize(lensAt[0].xz)), dot(off.xz, normalize(lensAt[2].xz)))) - uLensSize.xy, 0.0);
         float above = max(max(-off.y, off.y - 10.0), 0.0); // it hangs over the camera, or the camera flies over it
         vLens = clamp((length(vec3(beside, above)) - uLensSize.z) / uLensBand, 0.0, 1.0);
-        if (vLens <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // out of the picture: costs no pixels
       }
-      #endif`);
+      #elif defined(LENS_FOOT)
+        vec2 beside = max(abs(cameraPosition.xz - aFoot.xy) - aFoot.zw, 0.0);
+        vLens = clamp((length(vec3(beside, max(cameraPosition.y - position.y - 10.0, 0.0))) - uLensSize.z) / uLensBand, 0.0, 1.0);
+      #endif
+      if (vLens <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // out of the picture: costs no pixels`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vLens;')
       .replace('#include <clipping_planes_fragment>', `if (vLens < 1.0 && ${GRAIN} >= vLens) discard;

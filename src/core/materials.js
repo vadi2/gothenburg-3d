@@ -1,0 +1,215 @@
+// Photographed materials (Poly Haven, CC0) for any shader: ctx.materials. What there is: material-table.js.
+//
+// They arrive after the game is playable, all at once, and fade in over a second. So draw your surface as before, and
+// lay the photo over it once it is there. In the feature's init:
+//
+//   const photo = ctx.materials.use(['brick-red', 'granite-slabs']);      // before the first frame, not later
+//   material.onBeforeCompile = (shader) => {
+//     Object.assign(shader.uniforms, photo.uniforms);
+//     shader.fragmentShader = shader.fragmentShader
+//       .replace('#include <common>', `#include <common>\n${photo.glsl}`)
+//       .replace('#include <color_fragment>', `#include <color_fragment>
+//         Photo stone = PHOTO_NONE;
+//         if (photoOn > 0.0) {
+//           stone = graniteSlabs(vWorld.xz, dFdx(vWorld.xz), dFdy(vWorld.xz));   // metres, and how they change per pixel
+//           diffuseColor.rgb = mix(diffuseColor.rgb, tint * stone.tint, photoOn);
+//         }`)
+//       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+//         normal = photoBend(normal, east, south, stone.tilt * photoOn);`)    // view-space directions of the two metres
+//       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= mix(1.0, stone.occlusion, photoOn);');
+//   };
+//
+// * Every material is a function with its name in camel case. It gives a Photo: `tint` (the colour divided by its mean,
+//   1 on average: multiply your own colour by it), `tilt`, `occlusion` (also 1 on average), `roughness`.
+// * `brickRedLoose(...)`, the same with Loose behind it, hides the repeat on big surfaces. Up to twice the cost.
+// * `photoPick(i, ...)` is Loose for the i-th name you asked for. If the material differs from pixel to pixel, work out i
+//   and call this once: far cheaper than an `if` for each material. `photoFixed(i, ...)` is the same without Loose.
+// * Ask for the derivatives (dFdx, dFdy) of your metres before any `if`, and pass them on: that keeps the edges clean where two materials meet.
+// * It works with vertex colours, merged and instanced geometry alike, as it needs nothing but metres.
+// * Far away the photo averages out to your own colour, so nothing changes in the distance.
+//
+// For an object without a shader of its own (a wall, a trunk, a pole), one line is enough. The photo is laid on in world
+// space, from the side that each face looks at:
+//
+//   ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true }), 'concrete');
+//
+// All pictures of a level share two texture arrays, so a material costs two samplers however many photos it uses.
+import { LEVELS, MATERIALS, MEAN, OPEN } from './material-table.js';
+
+const camel = (name) => name.replace(/-(.)/g, (_, c) => c.toUpperCase());
+const float = (v) => v.toFixed(5);
+
+// Cinematic lets the graphics card follow the slant of a surface. Standard works out one mip level itself, between what the
+// long and the short side of the pixel ask for: a fraction of the cost, a little softer on surfaces seen at a sharp angle.
+const SHARP = { level: '', far: '', read: (map) => `textureGrad(${map}, vec3(at, layer), px, py)` };
+const CHEAP = (size) => ({
+  level: `float a = log2(max(dot(px, px), 1e-12)), b = log2(max(dot(py, py), 1e-12)), lod = ${float(Math.log2(size))} + max(0.25 * (a + b), 0.5 * max(a, b) - 1.5);`,
+  far: `lod > 3.5 ? vec4(0.5, 0.5, ${float(OPEN)}, 0.85) : `, // nothing left of the relief there
+  read: (map) => `textureLod(${map}, vec3(at, layer), lod)`,
+});
+
+const common = ({ level, far, read }) => /* glsl */`
+  precision highp sampler2DArray;
+  uniform sampler2DArray photoColour, photoRelief;
+  uniform float photoOn; // 0 until the photos are there, then up to 1
+  struct Photo { vec3 tint; vec2 tilt; float occlusion; float roughness; };
+  #define PHOTO_NONE Photo(vec3(1.0), vec2(0.0), 1.0, 0.85)
+  Photo photoRead(float layer, vec2 at, vec2 px, vec2 py) {
+    ${level}
+    vec4 r = ${far}${read('photoRelief')};
+    return Photo(${read('photoColour')}.rgb * ${float(1 / MEAN)}, r.xy * 2.0 - 1.0, r.z * ${float(1 / OPEN)}, r.w);
+  }
+  Photo photoMix(Photo a, Photo b, float t) {
+    return Photo(mix(a.tint, b.tint, t), mix(a.tilt, b.tilt, t), mix(a.occlusion, b.occlusion, t), mix(a.roughness, b.roughness, t));
+  }
+  float photoBlotch(vec2 p) { return 0.5 + 0.25 * (sin(p.x * 2.3 + 1.9 * sin(p.y * 1.7)) + sin(p.y * 2.9 + 1.6 * sin(p.x * 1.3 + 2.0))); }
+  // Two copies of a picture take turns in blotches; only on their borders are both read. The second one is moved along by
+  // \`shift\` of the picture's width, or turned if that is 0.
+  Photo photoLoose(float layer, vec2 at, vec2 px, vec2 py, float shift) {
+    float t = smoothstep(0.46, 0.54, photoBlotch(at * 0.83 + 7.3));
+    Photo a = PHOTO_NONE;
+    if (t < 1.0) a = photoRead(layer, at, px, py);
+    if (t <= 0.0) return a;
+    Photo b;
+    if (shift == 0.0) {
+      const mat2 m = mat2(0.602, 0.799, -0.799, 0.602);
+      b = photoRead(layer, m * at + 0.37, m * px, m * py);
+      b.tilt = b.tilt * m; // back again
+    } else b = photoRead(layer, at + vec2(shift, 0.0), px, py);
+    return photoMix(a, b, t);
+  }
+  /** right, up: where the two metres of the photo point, in view space. */
+  vec3 photoBend(vec3 normal, vec3 right, vec3 up, vec2 tilt) { return normalize(normal + right * tilt.x + up * tilt.y); }
+  /** The same when nobody knows those directions: seen = the point in view space (-vViewPosition), px and py as for the photo. */
+  vec3 photoBend(vec3 normal, vec3 seen, vec2 px, vec2 py, vec2 tilt) {
+    vec3 a = cross(dFdy(seen), normal), b = cross(normal, dFdx(seen)), right = a * px.x + b * py.x, up = a * px.y + b * py.y;
+    float most = max(dot(right, right), dot(up, up));
+    return most == 0.0 ? normal : normalize(normal + (right * tilt.x + up * tilt.y) * inversesqrt(most) * (gl_FrontFacing ? 1.0 : -1.0));
+  }
+`;
+
+export function createMaterials(ctx) {
+  const { THREE, renderer } = ctx, cinematic = ctx.quality === 'cinematic', level = LEVELS[ctx.quality];
+  const layers = new Map(); // name -> layer
+  const uniforms = { photoColour: { value: null }, photoRelief: { value: null }, photoOn: { value: 0 } };
+  let asked = false, started = false;
+
+  function layerOf(name) {
+    if (!MATERIALS[name]) throw new Error(`no material '${name}': see material-table.js`);
+    if (!cinematic && MATERIALS[name].standard === false) throw new Error(`material '${name}' is for Cinematic only`);
+    if (!layers.has(name)) {
+      if (started) throw new Error(`material '${name}': ask for it in init, the photos have been loaded`);
+      layers.set(name, layers.size);
+    }
+    if (!asked) { asked = true; ctx.later('materials', load, { standard: true }); }
+    return layers.get(name);
+  }
+
+  function arrayTexture(srgb) {
+    const t = new THREE.DataArrayTexture(null, level.px, level.px, layers.size);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.magFilter = THREE.LinearFilter;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.generateMipmaps = true;
+    t.anisotropy = cinematic ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.source.dataReady = false;  // only makes room; the layers follow one by one
+    t.needsUpdate = true;
+    return t;
+  }
+
+  /** fn(job) that unpacks a material in a worker, or here if there can be none. */
+  function unpacker() {
+    let worker = null;
+    const waiting = new Map();
+    const here = async (job) => (await import('./material-unpack.js')).unpackMaterial(job);
+    if (typeof OffscreenCanvas !== 'undefined') {
+      worker = new Worker(new URL('./worker-materials.js', import.meta.url), { type: 'module' });
+      worker.onmessage = ({ data: { id, error, ...m } }) => { const [resolve, reject] = waiting.get(id); if (error) reject(new Error(error)); else resolve(m); };
+      worker.onerror = () => { for (const [, reject] of waiting.values()) reject(new Error('the worker did not start')); };
+    }
+    let id = 0;
+    return {
+      unpack: (job) => (worker ? new Promise((...both) => { waiting.set(++id, both); worker.postMessage({ id, ...job }); }) : here(job)),
+      end: () => worker?.terminate(),
+    };
+  }
+
+  async function load({ pause }) {
+    started = true;
+    const colour = arrayTexture(true), relief = arrayTexture(false), { unpack, end } = unpacker();
+    const frame = () => new Promise((r) => requestAnimationFrame(r)), at = new THREE.Vector3(), base = new URL(import.meta.env.BASE_URL, location.href);
+    try {
+      for (const [name, layer] of layers) {
+        const urls = ['colour', 'relief'].map((w) => new URL(`${level.dir}/${name}-${w}.webp`, base).href);
+        const m = await unpack({ urls, px: level.px, planes: level.planes.length });
+        for (const [texture, data] of [[colour, m.colour], [relief, m.relief]]) {
+          await pause(); await frame();
+          texture.mipmapsAutoUpdate = layer === layers.size - 1; // the smaller copies for the distance, of all layers together
+          renderer.copyTextureToTexture(new THREE.DataTexture(data, level.px, level.px), texture, null, at.set(0, 0, layer));
+        }
+      }
+    } catch (err) {
+      colour.dispose(); relief.dispose(); // the drawn surfaces stay
+      throw err;
+    } finally { end(); }
+    uniforms.photoColour.value = colour; uniforms.photoRelief.value = relief;
+    ctx.stats.materials = layers.size;
+    ctx.mark('materials');
+    ctx.onUpdate((dt) => { if (uniforms.photoOn.value < 1) uniforms.photoOn.value = Math.min(1, uniforms.photoOn.value + dt); });
+  }
+
+  /** Names -> { uniforms, glsl }: see the top of this file. */
+  function use(names) {
+    const functions = names.map((name) => {
+      const layer = float(layerOf(name)), { size: [w, h], break: how, shift = 0.43 } = MATERIALS[name], id = camel(name), scale = `vec2(${float(1 / w)}, ${float(1 / h)})`;
+      return `Photo ${id}(vec2 p, vec2 px, vec2 py) { const vec2 s = ${scale}; return photoRead(${layer}, p * s, px * s, py * s); }
+  Photo ${id}Loose(vec2 p, vec2 px, vec2 py) { const vec2 s = ${scale}; return photoLoose(${layer}, p * s, px * s, py * s, ${float(how === 'turn' ? 0 : shift)}); }`;
+    });
+    const table = names.map((name) => { const { size: [w, h], break: how, shift = 0.43 } = MATERIALS[name]; return `vec4(${float(1 / w)}, ${float(1 / h)}, ${float(layerOf(name))}, ${float(how === 'turn' ? 0 : shift)})`; });
+    const pick = `const vec4 PHOTOS[${names.length}] = vec4[](${table.join(', ')});
+  Photo photoPick(int i, vec2 p, vec2 px, vec2 py) { vec4 m = PHOTOS[i]; return photoLoose(m.z, p * m.xy, px * m.xy, py * m.xy, m.w); }
+  Photo photoFixed(int i, vec2 p, vec2 px, vec2 py) { vec4 m = PHOTOS[i]; return photoRead(m.z, p * m.xy, px * m.xy, py * m.xy); }`;
+    return { uniforms, glsl: `${common(cinematic ? SHARP : CHEAP(level.px))}  ${functions.join('\n  ')}\n  ${pick}\n` };
+  }
+
+  /** Covers a whole Lambert, Phong or Standard material with one photo, laid on in world space. Returns the material. */
+  function cover(material, name, { loose = true, relief = 1 } = {}) {
+    const photo = use([name]), before = material.onBeforeCompile, key = material.customProgramCacheKey.call(material), read = camel(name) + (loose ? 'Loose' : '');
+    material.onBeforeCompile = function (s, r) {
+      before.call(this, s, r);
+      Object.assign(s.uniforms, uniforms);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPhotoAt;')
+        .replace('#include <project_vertex>', `#include <project_vertex>
+          {
+            vec4 at = vec4(transformed, 1.0);
+            #ifdef USE_INSTANCING
+              at = instanceMatrix * at;
+            #endif
+            vPhotoAt = (modelMatrix * at).xyz;
+          }`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vPhotoAt;\n${photo.glsl}`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          Photo covering = PHOTO_NONE;
+          vec3 coverRight = vec3(0.0), coverUp = vec3(0.0);
+          {
+            vec3 px = dFdx(vPhotoAt), py = dFdy(vPhotoAt);
+            if (photoOn > 0.0) {
+              vec3 way = cross(px, py), size = abs(way);
+              if (size.y > max(size.x, size.z)) { covering = ${read}(vPhotoAt.xz, px.xz, py.xz); coverRight = vec3(1, 0, 0); coverUp = vec3(0, 0, 1); }
+              else if (size.x > size.z) { covering = ${read}(vPhotoAt.zy, px.zy, py.zy); coverRight = vec3(0, 0, 1); coverUp = vec3(0, 1, 0); }
+              else { covering = ${read}(vPhotoAt.xy, px.xy, py.xy); coverRight = vec3(1, 0, 0); coverUp = vec3(0, 1, 0); }
+              diffuseColor.rgb *= mix(vec3(1.0), covering.tint, photoOn);
+            }
+          }`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          normal = photoBend(normal, mat3(viewMatrix) * coverRight, mat3(viewMatrix) * coverUp, covering.tilt * photoOn * ${float(relief)});`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, covering.roughness, photoOn);')
+        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, covering.occlusion, photoOn);');
+    };
+    material.customProgramCacheKey = () => `${key}|photo-${name}-${loose}-${relief}`;
+    return material;
+  }
+
+  return { use, cover };
+}

@@ -1,18 +1,23 @@
 // Lamps that hang on wires between the houses. In the inner city many streets are lit this way, but the
 // open data only knows lamps on poles, so those streets were black at night. Wherever a built-up street
 // has no mapped lamp nearby and a house on both sides to hold a wire, one is hung over the middle.
-// Placed in slices after `ready`, once furniture.js knows where the mapped lamps are.
+// Wide streets with trams have no such wires; there the lamps sit on the poles that hold the tram wires.
+// Placed in slices after `ready`, once furniture.js knows where the mapped lamps are and catenary.js where its poles are.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { slice } from './street-index.js';
-import { model, cyl } from './street-models.js';
+import { roadWidth } from '../core/road-width.js';
+import { model, cyl, box } from './street-models.js';
 import { wireMaterial } from './catenary.js';
 
 const STREETS = new Set(['pedestrian', 'living_street', 'residential', 'unclassified', 'tertiary', 'secondary']);
+const KERB = new Set(['primary', 'secondary', 'tertiary', 'unclassified', 'pedestrian', 'residential', 'living_street']);
 const APART = 26, STEP = 6;       // m between lamps, m between the places tried
 const SIDE = 22, SPAN = 34;       // m from the street's centreline to a house, longest wire
 const WALL = 80;                  // dm; lower houses cannot hold a wire
 const HOOK = 7.7, LIGHT = 6.7;    // m above the street: end of the wire, and the light (tram wires hang at 5.5)
+const ARM = 1.7, HEAD = 6.95;    // m from a tram pole to its lamp, and above the ground
+const BESIDE = 13;                // m from a tram pole to the middle of the street it lights
 const TILE = 300, WIRE_VIEW = 260, LAMP_VIEW = 420; // m
 
 export default {
@@ -20,30 +25,152 @@ export default {
   order: 46,
   async init(ctx) {
     const { segments } = await ctx.load('roads');
-    let work = null, done = false;
+    const taken = new Grid(APART), queue = [
+      { ready: () => ctx.lampHeads, run: () => hang(ctx, segments, taken) },
+      { ready: () => ctx.posts.some((p) => p.kind === 'mast'), run: () => onPoles(ctx, taken) }, // never, if the wires are switched off
+      { ready: () => ctx.trees, run: () => atKerbs(ctx, segments, taken) },
+    ];
+    let work = null;
     ctx.onUpdate((dt) => {
-      if (done || !(work ||= ctx.lampHeads && hang(ctx, segments))) return;
+      if (!queue.length || !(work ||= queue[0].ready() && queue[0].run())) return;
       const t0 = performance.now();
       try {
-        while (!done && performance.now() - t0 < slice(dt)) done = work.next().done;
+        while (work && performance.now() - t0 < slice(dt)) if (work.next().done) { work = null; queue.shift(); }
       } catch (err) {
         console.error('[feature hung-lamps]', err);
-        done = true;
+        queue.length = 0;
       }
     });
   },
 };
 
-function* hang(ctx, segments) {
-  const mapped = ctx.lampHeads, taken = new Grid(APART), lamps = [];
+const isLit = (taken, x, z) => {
+  for (const p of taken.near(x, z, APART)) if ((p[0] - x) ** 2 + (p[1] - z) ** 2 < APART * APART) return true;
+  return false;
+};
+const take = (taken, x, z) => taken.insert([x, z], x, z, x, z);
+
+/** Lamps are added at the end: whoever reads these lists keeps the numbers of those before. */
+function announce(ctx, lamps) {
+  const old = ctx.lampHeads, heads = new Float32Array(old.length + lamps.length * 3), dirs = new Float32Array(heads.length / 3);
+  heads.set(old); dirs.set(ctx.lampDirs);
+  lamps.forEach((l, k) => { heads.set([l.x, l.y + l.up, l.z], old.length + 3 * k); dirs[old.length / 3 + k] = l.rot; });
+  ctx.lampDirs = dirs; ctx.lampHeads = heads;
+}
+
+/** On tram poles beside a street that is still dark, on an arm towards the middle of it. */
+function* onPoles(ctx, taken) {
+  const lamps = [], street = (road) => (STREETS.has(road.cls) || road.cls === 'primary') && !road.bridge && road.level >= 0;
+  let tries = 0;
+  for (const { x, z } of ctx.posts.find((p) => p.kind === 'mast').items) {
+    if (++tries % 40 === 0) yield;
+    if (isLit(taken, x, z) || ctx.bridges?.trackAt?.('tram', x, z, 3.5) != null) continue;
+    const road = ctx.nearestRoad(x, z, BESIDE, street);
+    if (!road) continue;
+    const dx = road.x - x, dz = road.z - z, d = Math.hypot(dx, dz) || 1, lx = x + (dx / d) * ARM, lz = z + (dz / d) * ARM;
+    if (ctx.blockedAt(lx, lz)?.kind === 'building') continue;
+    lamps.push({ x: lx, z: lz, y: ctx.heightAt(x, z), up: HEAD, rot: Math.atan2(dx, dz) });
+    take(taken, lx, lz);
+  }
+  yield* mount(ctx, lamps, 'pole-lamps', armGeo(ctx.THREE));
+  ctx.stats.poleLamps = lamps.length;
+}
+
+function* mount(ctx, lamps, name, geo) {
+  if (!lamps.length) return;
+  const { THREE } = ctx, group = new THREE.Group(), paint = new THREE.MeshLambertMaterial({ vertexColors: true }), o = new THREE.Object3D();
+  group.name = name;
+  for (const list of byTile(lamps)) {
+    yield;
+    const mesh = new THREE.InstancedMesh(geo, paint, list.length);
+    list.forEach((l, i) => { o.position.set(l.x, l.y + HEAD, l.z); o.rotation.y = l.rot; o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); });
+    mesh.computeBoundingSphere();
+    mesh.matrixAutoUpdate = false; mesh.userData.maxDist = LAMP_VIEW;
+    group.add(mesh);
+  }
+  ctx.scene.add(group);
+  announce(ctx, lamps);
+}
+
+/** On posts of their own at the kerb of a street that is still dark: the open data has lost its lamps. */
+function* atKerbs(ctx, segments, taken) {
+  const rails = new Grid(8), lamps = [];
+  let tries = 0;
+  for (const s of segments) {
+    if (s.t !== 'rail' || s.tu) continue;
+    const p = flatToXZArray(s.p);
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const n = Math.ceil(Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 2) || 1;
+      for (let k = 0; k <= n; k++) take(rails, p[i] + (p[i + 2] - p[i]) * k / n, p[i + 1] + (p[i + 3] - p[i + 1]) * k / n);
+    }
+    if (++tries % 40 === 0) yield;
+  }
+  const trunks = new Grid(8);
+  for (const t of ctx.trees.list) { take(trunks, t.x, t.z); if (++tries % 2000 === 0) yield; }
+  const close = (grid, x, z, r) => { for (const p of grid.near(x, z, r)) if ((p[0] - x) ** 2 + (p[1] - z) ** 2 < r * r) return true; return false; };
+  const ridden = (road) => road.cls !== 'footway' && road.cls !== 'path' && road.cls !== 'pedestrian';
+  const free = (x, z) => {
+    if (ctx.blockedAt(x, z) || close(rails, x, z, 2.5) || close(trunks, x, z, 1.2)) return false;
+    let clear = true;
+    ctx.nearestRoad(x, z, 12, (road) => { if (ridden(road)) clear &&= within(road, x, z) > road.width / 2 + 0.5; return false; }); // only looks
+    return clear;
+  };
+  for (const s of segments) {
+    if (s.t !== 'road' || !KERB.has(s.c) || s.tu || s.br || s.lv) continue;
+    const p = flatToXZArray(s.p), side = roadWidth(s) / 2 + 0.9;
+    let next = STEP / 2;
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const len = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]);
+      const ux = (p[i + 2] - p[i]) / (len || 1), uz = (p[i + 3] - p[i + 1]) / (len || 1);
+      for (; next < len; next += STEP) {
+        if (++tries % 40 === 0) yield;
+        const x = p[i] + ux * next, z = p[i + 1] + uz * next;
+        if (isLit(taken, x, z)) continue;
+        for (const k of [side, -side, side + 2.5, -side - 2.5]) {
+          const px = x - uz * k, pz = z + ux * k, rot = Math.atan2(uz * k, -ux * k);
+          if (!free(px, pz)) continue;
+          const lx = px + Math.sin(rot) * ARM, lz = pz + Math.cos(rot) * ARM;
+          lamps.push({ x: lx, z: lz, y: ctx.heightAt(px, pz), up: HEAD, rot, px, pz });
+          take(taken, lx, lz);
+          break;
+        }
+      }
+      next -= len;
+    }
+  }
+  yield* mount(ctx, lamps, 'kerb-lamps', armGeo(ctx.THREE, true));
+  if (lamps.length) ctx.posts.push({ kind: 'lamp', items: lamps.map((l) => ({ x: l.px, z: l.pz, rot: l.rot })), parts: [[0, 0, 0, 0, 0.1]] });
+  ctx.stats.kerbLamps = lamps.length;
+}
+
+/** Distance from x,z to the centreline of a road. */
+function within({ xz }, x, z) {
+  let best = Infinity;
+  for (let i = 0; i + 3 < xz.length; i += 2) {
+    const dx = xz[i + 2] - xz[i], dz = xz[i + 3] - xz[i + 1];
+    const t = Math.min(1, Math.max(0, ((x - xz[i]) * dx + (z - xz[i + 1]) * dz) / (dx * dx + dz * dz || 1)));
+    best = Math.min(best, Math.hypot(xz[i] + t * dx - x, xz[i + 1] + t * dz - z));
+  }
+  return best;
+}
+
+function byTile(lamps) {
+  const tiles = new Map();
+  for (const l of lamps) {
+    const k = `${Math.floor(l.x / TILE)},${Math.floor(l.z / TILE)}`;
+    if (!tiles.has(k)) tiles.set(k, []);
+    tiles.get(k).push(l);
+  }
+  return tiles.values();
+}
+
+function* hang(ctx, segments, taken) {
+  const mapped = ctx.lampHeads, lamps = [];
   for (let i = 0; i < mapped.length; i += 3) {
-    taken.insert([mapped[i], mapped[i + 2]], mapped[i], mapped[i + 2], mapped[i], mapped[i + 2]);
+    take(taken, mapped[i], mapped[i + 2]);
     if (i % 9000 === 8997) yield;
   }
-  const lit = (x, z) => {
-    for (const p of taken.near(x, z, APART)) if ((p[0] - x) ** 2 + (p[1] - z) ** 2 < APART * APART) return true;
-    return false;
-  };
+  const lit = (x, z) => isLit(taken, x, z);
   let tries = 0;
   for (const s of segments) {
     if (s.t !== 'road' || !STREETS.has(s.c) || s.tu || s.br || s.lv) continue;
@@ -59,17 +186,13 @@ function* hang(ctx, segments) {
         const lamp = between(ctx, x, z, -uz, ux);
         if (!lamp || lit(lamp.x, lamp.z)) continue;
         lamps.push(lamp);
-        taken.insert([lamp.x, lamp.z], lamp.x, lamp.z, lamp.x, lamp.z);
+        take(taken, lamp.x, lamp.z);
       }
       next -= len;
     }
   }
   yield* draw(ctx, lamps);
-  // Added at the end: whoever reads these keeps the numbers of the mapped lamps.
-  const heads = new Float32Array(mapped.length + lamps.length * 3), dirs = new Float32Array(heads.length / 3);
-  heads.set(mapped); dirs.set(ctx.lampDirs);
-  lamps.forEach((l, k) => { heads.set([l.x, l.y + LIGHT, l.z], mapped.length + 3 * k); dirs[mapped.length / 3 + k] = l.rot; });
-  ctx.lampDirs = dirs; ctx.lampHeads = heads;
+  announce(ctx, lamps);
   ctx.stats.hungLamps = lamps.length;
 }
 
@@ -80,7 +203,7 @@ function between(ctx, x, z, nx, nz) {
   const b = a && wall(ctx, x, z, -nx, -nz);
   if (!b || a + b > SPAN) return null;
   const m = (a - b) / 2, cx = x + nx * m, cz = z + nz * m;
-  return { x: cx, z: cz, y: ctx.heightAt(cx, cz), nx, nz, half: (a + b) / 2, rot: Math.atan2(nx, nz) };
+  return { x: cx, z: cz, y: ctx.heightAt(cx, cz), nx, nz, half: (a + b) / 2, up: LIGHT, rot: Math.atan2(nx, nz) };
 }
 
 /** Distance to the first house, 0 if there is none or it is too low. */
@@ -98,17 +221,12 @@ function wall(ctx, x, z, nx, nz) {
 }
 
 function* draw(ctx, lamps) {
-  const { THREE } = ctx, group = new THREE.Group(), tiles = new Map();
+  const { THREE } = ctx, group = new THREE.Group();
   group.name = 'hung-lamps';
-  for (const l of lamps) {
-    const k = `${Math.floor(l.x / TILE)},${Math.floor(l.z / TILE)}`;
-    if (!tiles.has(k)) tiles.set(k, []);
-    tiles.get(k).push(l);
-  }
   const wire = wireMaterial(ctx), paint = new THREE.MeshLambertMaterial({ vertexColors: true });
   const shade = shadeGeo(THREE), o = new THREE.Object3D();
   const add = (mesh, reach) => { mesh.matrixAutoUpdate = false; mesh.userData.maxDist = reach; group.add(mesh); };
-  for (const list of tiles.values()) {
+  for (const list of byTile(lamps)) {
     yield;
     const shades = new THREE.InstancedMesh(shade, paint, list.length), ends = [], box = new THREE.Box3();
     list.forEach((l, i) => {
@@ -142,5 +260,19 @@ function shadeGeo(T) {
     [cyl(T, 0.05, 0.08, 0.2, 6, 0, 0.34, 0), '#2c3431'],
     [cyl(T, 0.09, 0.3, 0.2, 10, 0, 0.15, 0), '#3d4643'],
     [cyl(T, 0.24, 0.15, 0.09, 8, 0, 0, 0), '#f3ead2'],
+  ]);
+}
+
+/** A flat lamp at the end of an arm from the pole behind it (+z is over the street), origin at the light. `post`: with a pole of its own. */
+function armGeo(T, post = false) {
+  const arm = new T.CylinderGeometry(0.03, 0.04, ARM, 6).rotateX(Math.PI / 2).translate(0, 0.16, -ARM / 2);
+  return model(T, [
+    [arm, '#59645f'],
+    [box(T, 0.24, 0.1, 0.62, 0, 0.1, 0.05), '#3d4643'],
+    [box(T, 0.18, 0.04, 0.44, 0, 0.03, 0.05), '#f3ead2'],
+    ...(post ? [
+      [cyl(T, 0.05, 0.08, HEAD + 0.6, 8, 0, 0.2 - (HEAD + 0.6) / 2, -ARM), '#59645f'], // ends below ground, for slopes
+      [cyl(T, 0.11, 0.11, 1.4, 8, 0, 0.3 - HEAD, -ARM), '#3b4441'],
+    ] : []),
   ]);
 }
