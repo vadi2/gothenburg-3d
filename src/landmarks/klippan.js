@@ -257,6 +257,7 @@ export function rodaSten(s, ring, ground, extra = []) {
 /** Made-up paintings along the foot of a wall: colour fields with fat outlined shapes like letters, none of them readable. */
 function graffiti(s, a, b, seed, top) {
   const COLORS = ['#e2b53a', '#3f8fb5', '#d8693a', '#5fa06a', '#d9d4c8', '#b9558c', '#6a5ba8', '#4fb0a5'], INK = '#1f1d22';
+  s.photo([...COLORS, INK], 'brick-yellow', 0.7); // paint on the bricks: their joints still show
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), du = (b[0] - a[0]) / l, dv = (b[1] - a[1]) / l;
   if (l < 2) return;
   let k = seed * 7.3;
