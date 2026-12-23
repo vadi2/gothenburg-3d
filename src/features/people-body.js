@@ -113,7 +113,7 @@ export function bodyGeometry(THREE, level) {
       const [, rx, front, rear, cz] = headAt(hang ? Math.max(y, hang) : Math.max(y, 1.6));
       const th = (side + (top - side) * k * k) * Math.min(1, 0.25 + t * 5) + (deg < 60 ? fringe * bell(y - 1.752, 0.02) : 0);
       const below = Math.max(0, 1.62 - y), wave = close ? 0.0025 * Math.sin(deg * 0.35 + y * 60) * Math.min(1, below * 12 + 0.3) : 0;
-      const m = 1 + (th + wave + 0.0032 * lock * Math.min(1, r) * (1 - t * 0.6)) / 0.085, lean = deg > 80 ? back * below : 0;
+      const m = 1 + (th + wave + 0.0055 * lock * Math.min(1, r) * (1 - t * 0.6)) / 0.085, lean = deg > 80 ? back * below : 0;
       return [Math.cos(a) * rx * (r === R - 1 ? 0.02 : r === 0 && !hang ? 0.95 : m), y + th * k * 0.9, cz + s * (s > 0 ? front : rear) * (r === R - 1 ? 0.02 : r === 0 && !hang ? 0.95 : m) - lean];
     };
     const slot = (r) => (close && r === 0 ? HAIR_EDGE : 3); // strands thin out towards the edge
@@ -270,7 +270,7 @@ float pplKind(float top, float seed) {
 vec3 pplSecond(vec3 c, float seed) {
   return dot(c, vec3(0.3, 0.6, 0.1)) < 0.16 ? mix(vec3(0.62, 0.59, 0.53), c, 0.12) : fract(seed * 31.7) < 0.6 ? vec3(0.02, 0.028, 0.055) : c * 0.3;
 }
-vec3 pplDye(float x) { return 0.5 + 0.5 * cos(6.2831 * (fract(x) + vec3(0.0, 0.33, 0.67))); }
+vec3 pplDye(float x) { return 0.46 + 0.29 * cos(6.2831 * (fract(x) + vec3(0.0, 0.33, 0.67))); }
 `;
 
 // ---------- Vertex shader: build, clothes and pose.
@@ -341,6 +341,14 @@ void pplPose(inout vec3 p, inout vec3 n) {
     if (bare) p.z -= 0.013 * pplBell(p.y - 0.33, 0.09) * smoothstep(0.02, -0.03, p.z);
   }
   if (aLook.x >= 8.0 && mod(floor(aLook.x / 8.0), 2.0) > 0.5 && aPart.y > 2.5 && aPart.y < 3.5 && p.y > 1.675) { p.xz *= 0.86; p.y -= 0.03 * smoothstep(1.7, 1.8, p.y); } // hair under the hat
+#ifdef PEOPLE_DETAIL
+  else if (aPart.y > 2.5 && aPart.y < 3.5) { // more or less of it, and nobody's lies the same
+    vec4 k = fract(aAnim.w * vec4(5.9, 7.3, 13.1, 16.7)) * 6.2831;
+    float up = smoothstep(1.66, 1.75, p.y);
+    p.xz *= 1.0 + 0.035 * sin(k.x) * up + 0.05 * sin(p.x * 55.0 + k.y) * sin(p.z * 48.0 + k.z) * sin(p.y * 42.0 + k.w) + 0.02 * sin(p.x * 130.0 + k.z) * sin(p.z * 110.0 + p.y * 60.0 + k.x);
+    p.y += up * (0.004 + 0.006 * sin(k.x) + 0.005 * sin(p.x * 60.0 + k.w) * sin(p.z * 45.0 + k.y));
+  }
+#endif
   if (aBody.z > 1.5 && aBody.z < 3.5 && aPart.y > 1.5 && aPart.y < 2.5 && p.z < 0.02 && p.y > 1.6) p.x = clamp(p.x, -0.07, 0.07); // ears under long hair
 
   float sit = aAnim.z > 2.9 ? 1.0 - smoothstep(0.0, 0.98, fract(aAnim.z)) : 0.0, run = clamp(amp * 5.0 - 5.0, 0.0, 1.0);
@@ -446,7 +454,7 @@ vec3 pplUnpack(float v) {
 /** Colour by slot; other: the colour that shows next to it (shirt under a jacket, skin next to cloth, hair on the head). */
 vec3 pplColor(vec3 rest, out vec3 other) {
   float s = aPart.y, seed = aAnim.w, legs = floor(aBody.w / 8.0), top = aBody.w - 8.0 * legs;
-  vec3 skin = s < 2.5 || abs(s - 7.0) < 0.5 ? pplUnpack(aCol.z) : vec3(0.0);
+  vec3 skin = s < 3.5 || abs(s - 7.0) < 0.5 ? pplUnpack(aCol.z) : vec3(0.0);
   other = skin;
   if (s < 0.5) { // short sleeves end above the elbow
     vec3 c = pplUnpack(aCol.x);
@@ -475,7 +483,7 @@ vec3 pplColor(vec3 rest, out vec3 other) {
   if (s < 3.5) return pplUnpack(aCol.w);
   float shoe = fract(seed * 13.7);
   if (s < 4.5) return shoe < 0.35 ? vec3(0.6, 0.59, 0.56) : shoe < 0.75 ? vec3(0.02, 0.019, 0.02) : vec3(0.13, 0.065, 0.032);
-  if (s < 5.5) return mix(vec3(0.03), pplDye(seed) * 0.16 + 0.02, 0.5); // bag
+  if (s < 5.5) return mix(vec3(0.045, 0.038, 0.032), pplDye(seed) * 0.16, 0.35); // bag
   if (s < 6.5) return mix(vec3(0.12), pplDye(seed * 3.1) * 0.35, 0.55); // hat
   if (s < 7.5) return skin;
   if (s < 8.5) return fract(seed * 7.0) < 0.55 ? vec3(0.02, 0.02, 0.025) : 0.04 + 0.4 * pow(pplDye(seed * 3.0), vec3(2.0)); // umbrella
@@ -519,6 +527,13 @@ float pplBand(float u, float width) {
   float w = fwidth(u);
   return mix(clamp(0.5 + (width - abs(fract(u) - 0.5) * 2.0) / max(2.0 * w, 1e-4), 0.0, 1.0), width, smoothstep(0.3, 0.7, w));
 }
+/** Where round the head a strand of hair grows, as a direction (an angle would leave a seam at the back): it wanders, and falls to one side. */
+vec2 pplStrandAt(vec3 p, float seed) {
+  float a = atan(p.x, p.z + 0.02) + 0.3 * (pplNoise(vec3(p.x, p.y * 0.45, p.z) * 22.0 + seed) - 0.5) + (fract(seed * 3.1) - 0.5) * 7.0 * max(0.0, p.y - 1.66);
+  return vec2(sin(a), cos(a));
+}
+/** Locks of hair: 0 in the gaps between them .. 1 in the middle. */
+float pplLocks(vec3 p, vec2 a, float seed) { return smoothstep(0.22, 0.62, pplNoise(vec3(a * 6.5, p.y * 8.0 + seed))); }
 /** True between the strands at the edge of the hair; edge: 0 a finger up .. 1 at the end. */
 bool pplFray(vec3 p, float edge, float seed) {
   float a = atan(p.x, p.z + 0.02);
@@ -528,7 +543,10 @@ bool pplFray(vec3 p, float edge, float seed) {
 /** Height of the folds in the cloth (m), or of the strands of hair. */
 float pplFolds(vec3 p, float slot, float seed) {
   vec3 q = p + seed;
-  if (slot > 2.5 && slot < 3.5) return HAIR_BUMP * pplNoise(vec3(atan(p.x, p.z + 0.02) * 26.0, p.y * 7.0, seed));
+  if (slot > 2.5 && slot < 3.5) {
+    vec2 a = pplStrandAt(p, seed);
+    return HAIR_BUMP * pplNoise(vec3(a * 26.0, p.y * 7.0 + seed)) + 0.006 * pplLocks(p, a, seed);
+  }
   if ((slot > 1.5 && slot < 2.5) || (slot > 0.2 && slot < 0.5 && vWho.y < 0.5 && p.y < 1.205) || (slot > 0.9 && slot < 1.5 && vWho.z > 1.5 && p.y < 0.52)) return 0.0; // skin
   float big = pplNoise(q * vec3(13.0, 17.0, 13.0)), kind = slot < 0.5 ? pplKind(vWho.y, vWho.w) : 0.0;
   if (kind > 6.5 && kind < 7.5) return 0.011 * sqrt(abs(sin(p.y * 46.0))) + 0.007 * big; // down, stitched every 7 cm
@@ -547,12 +565,24 @@ float pplFolds(vec3 p, float slot, float seed) {
   }
   return slot < 6.5 && slot > 5.5 ? 0.0025 * sin(atan(p.x, p.z) * 44.0) * (1.0 - smoothstep(1.735, 1.785, p.y)) : 0.0; // ribs of the hat
 }
+/** Skin is never one colour: blood under it, blotches, pores, and freckles on some. */
+vec3 pplSkin(vec3 c, vec3 p, float seed) {
+  float blood = pplNoise(p * 34.0 + seed) * 0.6 + pplNoise(p * 90.0 + seed) * 0.4 - 0.5, tan = pplNoise(p * 19.0 + seed + 4.0) - 0.5, light = smoothstep(0.12, 0.5, c.g);
+  c *= 1.0 + vec3(0.1, -0.24, -0.26) * blood * (0.5 + 0.5 * light) + 0.24 * tan;
+  c *= 0.93 + 0.14 * pplNoise(p * 520.0);
+  if (fract(seed * 9.7) < 0.2 && c.g > 0.3) c = mix(c, c * vec3(0.72, 0.52, 0.4), 0.4 * smoothstep(0.7, 0.85, pplNoise(p * 330.0 + seed)) * smoothstep(1.6, 1.64, p.y));
+  return c;
+}
 vec3 pplFace(vec3 skin, vec3 hair, vec3 p, float f, float cropped, float seed) {
-  vec3 c = skin;
+  vec3 c = pplSkin(skin, p, seed);
   float ax = abs(p.x), front = smoothstep(0.03, 0.06, p.z), y = p.y;
   // Blood in cheeks, nose and ears; shade in the sockets, beside the nose and under the lip.
   c = mix(c, c * vec3(1.12, 0.78, 0.74), 0.55 * front * (pplB(ax - 0.046, 0.02) * pplB(y - 1.628, 0.017) + 0.7 * pplB(p.x, 0.013) * pplB(y - 1.622, 0.012)) + 0.35 * smoothstep(0.074, 0.08, ax));
   c *= 1.0 - front * (0.3 * pplB(ax - 0.03, 0.017) * pplB(y - 1.668, 0.012) + 0.25 * pplB(p.x, 0.016) * pplB(y - 1.584, 0.005) + 0.3 * pplB(ax - 0.008, 0.0045) * pplB(y - 1.613, 0.0035) + 0.12 * pplB(ax - 0.021, 0.006) * pplB(y - 1.612, 0.014));
+  // Yellower on the forehead, darker below the eyes and along the hairline and jaw.
+  c *= mix(vec3(1.0), vec3(1.03, 1.0, 0.9), front * smoothstep(1.69, 1.72, y));
+  c *= 1.0 - front * (0.1 + 0.16 * fract(seed * 31.7)) * vec3(0.8, 1.0, 0.85) * pplB(ax - 0.03, 0.012) * pplB(y - 1.6515, 0.0045);
+  c *= 1.0 - 0.22 * smoothstep(0.045, 0.078, ax) * smoothstep(1.7, 1.6, y) - 0.16 * front * smoothstep(1.715, 1.742, y);
   // Beard or stubble.
   float beard = f < 0.5 ? step(0.5, fract(seed * 11.3)) * (fract(seed * 11.3) > 0.78 ? 0.8 : 0.28) : 0.0;
   float cheek = y - 0.9 * max(0.0, ax - 0.03) + 0.004 * pplNoise(p * 160.0);
@@ -591,7 +621,7 @@ vec3 pplPaint(vec3 c, vec3 other, vec3 p, float slot) {
   if (slot < 0.5) {
     float grain = 0.93 + 0.14 * pplNoise(vec3(p.x, p.y, p.z) * 260.0);
     if (slot > 0.1 && slot < 0.2) return c * grain * (0.82 - 0.3 * smoothstep(1.5, 1.44, p.y) * pplB(ax - 0.02, 0.016) * step(0.0, p.z)) * (1.0 - 0.6 * step(0.0, p.z) * pplIn(ax - 0.003 - 0.1 * max(0.0, 1.47 - p.y))); // collar, open at the throat
-    if (sleeve && top < 0.5 && p.y < 1.205) return other * (p.y > 1.19 ? 0.7 : 1.0); // bare arm
+    if (sleeve && top < 0.5 && p.y < 1.205) return pplSkin(other, p, seed) * (p.y > 1.19 ? 0.7 : 1.0); // bare arm
     float kind = pplKind(top, seed);
     vec3 second = pplSecond(c, seed);
     if (kind > 0.5 && kind < 1.5) c = mix(c, second, pplBand(p.y * mix(28.0, 44.0, fract(seed * 41.3)), 0.34));
@@ -653,15 +683,24 @@ vec3 pplPaint(vec3 c, vec3 other, vec3 p, float slot) {
   }
   if (slot < 2.5) return pplFace(c, other, p, mod(f, 2.0), step(1.5, f), seed);
   if (slot < 3.5) {
-    float s = pplNoise(vec3(atan(p.x, p.z + 0.02) * 34.0, p.y * 9.0, seed)), t = pplNoise(vec3(atan(p.x, p.z + 0.02) * 90.0, p.y * 14.0, seed + 5.0));
-    return (c + 0.012) * (0.55 + 0.6 * s + 0.35 * t) * mix(0.72, 1.0, smoothstep(1.55, 1.74, p.y)) * (1.0 + 0.55 * t * pplB(p.y - 1.745 + 0.02 * s, 0.022));
+    vec2 a = pplStrandAt(p, seed);
+    float s = pplNoise(vec3(a * 34.0, p.y * 9.0 + seed)), t = pplNoise(vec3(a * 90.0, p.y * 14.0 + seed)), lock = pplLocks(p, a, seed);
+    c = (c + 0.012) * (0.55 + 0.55 * s + 0.4 * t) * (0.5 + 0.62 * lock);
+    c = mix(c, c * vec3(1.45, 1.3, 1.1), 0.6 * smoothstep(0.55, 0.9, pplNoise(vec3(a * 11.0, seed + 2.0)))); // some locks bleached by the sun
+    c *= mix(0.72, 1.0, smoothstep(1.55, 1.74, p.y));
+    float part = (fract(seed * 6.7) - 0.5) * 0.07 + 0.003 * sin(p.z * 90.0); // the parting: a little of the scalp shows
+    if (fract(seed * 2.9) < 0.6) {
+      float d = abs(p.x - part), there = smoothstep(1.735, 1.765, p.y) * smoothstep(-0.05, -0.01, p.z);
+      c = mix(c * (1.0 - 0.45 * there * pplB(d, 0.007)), other * 0.6, 0.45 * there * smoothstep(0.004, 0.0005, d + 0.002 * t));
+    }
+    return c;
   }
   if (slot < 4.5) return mix(c, c * 0.45 + 0.05, pplIn(abs(fract(p.y * 62.0) - 0.5) - 0.2) * step(0.052, p.y) * step(p.y, 0.092) * step(0.02, p.z) * pplIn(abs(ax - 0.086) - 0.014)); // laces
   if (slot > 11.5) return p.y < 0.2 ? c * (0.6 + 0.4 * abs(sin(p.y * 130.0)) * (0.6 + 0.4 * step(0.0, sin(atan(p.x, p.z) * 24.0 + 3.1416 * floor(p.y * 41.4))))) // wickerwork
     : c * (0.9 + 0.12 * pplNoise(p * 40.0 + seed)) * (1.0 - 0.2 * pplIn(abs(p.y - 0.575) - 0.0015)) * (1.0 - 0.3 * pplIn(abs(p.x + 0.225) - 0.0012) * step(p.y, 0.6));
   if (slot > 4.6 && slot < 5.5 && p.y < 1.01 && p.x < 0.02) return c * (1.0 - 0.45 * pplIn(abs(p.y - 0.9 - 1.5 * (p.x + 0.09) * (p.x + 0.09)) - 0.002)); // flap
   if (slot > 4.6 && slot < 5.5 && p.z < -0.1) return c * (1.0 - 0.4 * pplIn(abs(p.y - 1.17) - 0.002) - 0.3 * pplIn(abs(p.y - 1.34 + p.x * p.x * 3.0) - 0.002)); // zips of the bag
-  if (slot > 6.5 && slot < 7.5) return c * (1.0 - 0.35 * step(p.y, 0.8) * pplIn(abs(fract((p.z + 0.012) * 58.0) - 0.5) - 0.08)) * vec3(1.03, 0.95, 0.93); // fingers
+  if (slot > 6.5 && slot < 7.5) return pplSkin(c, p, seed) * (1.0 - 0.35 * step(p.y, 0.8) * pplIn(abs(fract((p.z + 0.012) * 58.0) - 0.5) - 0.08)) * vec3(1.03, 0.95, 0.93); // fingers
   return c;
 }
 /** How much sky reaches this spot: less under the chin, between arm and body, between the legs. */
@@ -689,7 +728,7 @@ void pplSurface(vec3 p, float slot) {
     float oil = slot < 2.5 && p.z > 0.05 ? pplB(p.x, 0.02) * smoothstep(1.6, 1.62, p.y) + pplB(p.y - 1.715, 0.022) + pplB(p.x, 0.02) * pplB(p.y - 1.594, 0.005) : 0.0;
     pplSurf = vec4(1.0, (0.75 + 0.6 * oil) * (0.8 + 0.4 * pplNoise(p * 330.0)), 16.0 + 14.0 * oil, 0.0);
     if (vWho.x > 1.5 && slot < 2.5) pplSurf.xy *= 1.0 - max(smoothstep(1.72, 1.75, p.y), smoothstep(1.6, 1.63, p.y) * smoothstep(0.0, -0.03, p.z)); // cropped hair
-  } else if (slot > 2.5 && slot < 3.5) { pplSurf = vec4(0.0, 0.0, 1.0, 0.0); pplStrand = pplNoise(vec3(atan(p.x, p.z + 0.02) * 40.0, p.y * 6.0, seed)); }
+  } else if (slot > 2.5 && slot < 3.5) { pplSurf = vec4(0.0, 0.0, 1.0, 0.0); vec2 a = pplStrandAt(p, seed); pplStrand = pplNoise(vec3(a * 40.0, p.y * 6.0 + seed)) * (0.35 + 0.65 * pplLocks(p, a, seed)); }
   else if (kind > 6.5 && kind < 7.5) pplSurf = vec4(0.0, 1.0, 22.0, 0.05); // down jacket: smooth nylon
   else if (slot > 3.5 && slot < 4.5) pplSurf = vec4(0.0, fract(seed * 5.3) < 0.5 ? 1.2 : 0.3, 26.0, 0.0);
   else if (slot > 4.5 && slot < 5.5) pplSurf = vec4(0.0, 0.5, 14.0, 0.05);
@@ -706,7 +745,7 @@ void RE_Direct_People(const in IncidentLight directLight, const in vec3 geometry
   if (pplStrand >= 0.0) { // a band across the strands: white from the surface, tinted from inside
     vec3 up = viewMatrix[1].xyz, along = normalize(up - geometryNormal * dot(up, geometryNormal) + 1e-4);
     float a = dot(normalize(along + geometryNormal * (0.25 * pplStrand - 0.2)), h), b = dot(normalize(along + geometryNormal * (0.25 * pplStrand + 0.02)), h);
-    shine = 0.05 * pow(max(0.0, 1.0 - a * a), 45.0) + 0.55 * material.diffuseColor * pow(max(0.0, 1.0 - b * b), 14.0);
+    shine = (0.35 + 0.65 * pplStrand) * (0.026 * pow(max(0.0, 1.0 - a * a), 34.0) + 0.42 * material.diffuseColor * pow(max(0.0, 1.0 - b * b), 12.0));
   }
   shine += pplSurf.w * 0.32 * pow(1.0 - nv, 3.0) * (material.diffuseColor + 0.03);
   reflectedLight.directSpecular += nl * directLight.color * shine;
