@@ -223,7 +223,9 @@ function grassMaterial(THREE, uniforms, flowers) {
         float clump = sin(at.x * 0.9 + 2.0 * sin(at.y * 0.37)) * sin(at.y * 0.8 + 2.0 * sin(at.x * 0.31));
         float tall = (0.09 + 0.06 * size + 0.04 * clump) * smoothstep(0.03, 0.09, green) * (1.0 - smoothstep(0.65, 1.0, away / gReach));
         // In the woods it is bilberry and tall thin grass, and no flowers.
-        float wood = smoothstep(0.4, 0.6, texture2D(woodsMap, (at - woodsArea.xy) * woodsArea.zw).r);
+        vec2 mapped = texture2D(woodsMap, (at - woodsArea.xy) * woodsArea.zw).rg;
+        float wood = smoothstep(0.4, 0.6, mapped.r);
+        tall *= 1.0 - smoothstep(0.25, 0.6, mapped.g); // bare rock
         #ifdef FLOWERS
         tall *= 1.0 - wood;
         #else
