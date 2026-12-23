@@ -8,6 +8,8 @@ export const PLAIN = 0, LANDSHOVDING = 1, STONE = 2, LAMELLA = 3, WOOD = 4, MODE
 export const FRESH = 8; // to the shader only: a block of flats of after 2000, LAMELLA with taller windows in thin dark frames
 export const ROOF_TILE = 10, ROOF_METAL = 11, ROOF_FLAT = 12, ROOF_GLASS = 13, SEATS = 14, DORMER_FRONT = 15;
 export const F_BRICK = 1, F_RAISED = 2, DOOR_SHIFT = 2; // the six bits above the flags hold the door's bay + 1, 0 = no door
+/** Instead of a door's bay. On MODERN: the panes are one window of a home, its seed is the home's own luck. On PLAIN: lamplight falls on it at night; seed 255: it is the lamp. */
+export const HOME = 63;
 // Width of a window bay in metres (offices choose their own in the shader and have no drawn doors).
 export const BAY = { [LANDSHOVDING]: 2.5, [STONE]: 2.6, [LAMELLA]: 3.3, [WOOD]: 2.9, [INDUSTRY]: 5 };
 export const TIGHT = 128, TIGHT_BAY = 1.7; // added to the floors of a post-war wall: narrow windows with only a pier between them
