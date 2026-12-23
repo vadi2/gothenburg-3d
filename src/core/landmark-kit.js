@@ -14,7 +14,7 @@ export const C = {
 // clay tiles, slate, seamed copper, plaster, planks, patinated bronze. From 9 up they only matter at night:
 // lit windows, the wheel's running lights, lit water, gilding. 11 and 13 also move: ripples and falling water.
 export const KIND = {
-  yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 8, bronzeDark: 8, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
+  yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
   pane: 14, paneLit: 15, // for paint(): window panes that mirror the sky, dark or lit at night
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
@@ -26,7 +26,7 @@ export const paint = (hex, like) => { KIND_OF.set(hex, typeof like === 'number' 
 export async function createSites(ctx, featureName, { closed = false, flood = 1 } = {}) {
   const { THREE } = ctx;
   const kit = createKit(THREE);
-  const mat = surfaceMaterial(THREE, ctx.sky?.uniforms, ctx.scene.fog);
+  const mat = surfaceMaterial(THREE, ctx.sky?.uniforms, ctx.scene.fog, ctx.quality === 'cinematic');
   // Models with open undersides need both sides to cast solid shadows, but that puts fine stripes on sunlit walls:
   // `closed` models cast from their far side, like the ordinary houses.
   if (closed) mat.shadowSide = THREE.BackSide;
@@ -108,11 +108,13 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   return { kit, mat, group, replace, site, circle, solid };
 }
 
-/** Lambert plus procedural masonry and roofing. Patterns fade out before they get smaller than a pixel. */
-export function surfaceMaterial(THREE, sky, fog) {
+/** Procedural masonry and roofing. Patterns fade out before they get smaller than a pixel.
+ * `physical` = metal, glass and polished stone with real reflections (Cinematic: about 15% more frame time); otherwise matte with a hint of sky in the panes. */
+export function surfaceMaterial(THREE, sky, fog, physical = false) {
   const haze = { value: fog?.color ?? new THREE.Color('#b7cbdc') }; // the live fog colour, so panes follow the time of day
   const zero = { value: 0 }, night = sky?.night ?? zero, time = sky?.time ?? zero, rain = sky?.rain ?? zero, horizon = sky?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide });
+  const look = { vertexColors: true, shadowSide: THREE.DoubleSide };
+  const mat = physical ? new THREE.MeshStandardMaterial({ ...look, roughness: 1, metalness: 0 }) : new THREE.MeshLambertMaterial(look);
   const flood = mat.userData.flood = { value: 1 };
   mat.onBeforeCompile = (s) => {
     s.uniforms.uFlood = flood; s.uniforms.uNight = night; s.uniforms.uClock = time; s.uniforms.uRain = rain; s.uniforms.uHorizon = horizon; s.uniforms.uHaze = haze;
@@ -126,18 +128,23 @@ export function surfaceMaterial(THREE, sky, fog) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${SURFACE_PARS}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = surface(diffuseColor.rgb);')
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+        vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
       .replace('#include <opaque_fragment>', `outgoingLight = wetLook(outgoingLight, normal, normalize(vViewPosition), (normal * mat3(viewMatrix)).y);
-        if (vKind > 13.5) { // window panes mirror the sky, more so at grazing angles
-          vec3 V = normalize(vViewPosition), R = reflect(-V, normal);
-          float up = dot(R, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), f = 0.16 + 0.7 * pow(1.0 - abs(dot(V, normal)), 3.0);
-          outgoingLight = mix(outgoingLight, uHaze * mix(vec3(0.3, 0.3, 0.28), mix(vec3(1.0), vec3(0.5, 0.68, 0.9), smoothstep(0.05, 0.8, up)), smoothstep(-0.1, 0.06, up)), f);
-        }
+${physical ? '' : PANES}
         #include <opaque_fragment>`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (uNight > 0.0) totalEmissiveRadiance += uNight * nightLight(diffuseColor.rgb);');
   };
   mat.customProgramCacheKey = () => 'landmark-surface';
   return mat;
 }
+
+const PANES = /* glsl */ `
+        if (vKind > 13.5 && vKind < 15.5) { // window panes mirror the sky, more so at grazing angles
+          vec3 V = normalize(vViewPosition), R = reflect(-V, normal);
+          float up = dot(R, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), f = 0.16 + 0.7 * pow(1.0 - abs(dot(V, normal)), 3.0);
+          outgoingLight = mix(outgoingLight, uHaze * mix(vec3(0.3, 0.3, 0.28), mix(vec3(1.0), vec3(0.5, 0.68, 0.9), smoothstep(0.05, 0.8, up)), smoothstep(-0.1, 0.06, up)), f);
+        }`;
 
 const SURFACE_PARS = /* glsl */ `
 uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
@@ -161,17 +168,41 @@ vec3 sBlocks(vec3 c, vec2 p, vec2 size, float joint, float vary, vec3 mortar, ve
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
   if (k == 13 && sNoise(vec2(atan(vSpot.z, vSpot.x) * 40.0, length(vSpot.xz) * 5.0 - uClock * 9.0)) > 0.62) discard; // broken-up jets
-  if (k == 0 || k > 8) return c;
+  if (k == 0 || (k > 8 && k < 16)) return c;
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
+  if (k != 3 && k != 4 && vWall > 0.45 && vWall < 0.65) { // upright walls: rain streaks, and splashed dirt near the ground
+    float streak = sNoise(vec2(p.x * 2.6, p.y * 0.11)) * sNoise(vec2(p.x * 0.5 + 9.0, p.y * 0.2 + 3.0));
+    float foot = exp(-max(vSpot.y - 0.6, 0.0) * 0.9) * (0.5 + sNoise(p * 1.7));
+    c *= 1.0 - (k == 1 ? 1.0 : 0.6) * vec3(0.26, 0.28, 0.32) * smoothstep(0.2, 0.8, streak) * smoothstep(1.0, 4.0, vSpot.y) - vec3(0.16, 0.18, 0.21) * foot;
+  }
+  if (k == 1) c *= mix(vec3(1.06, 1.0, 0.97), vec3(0.86, 0.84, 0.88), smoothstep(0.3, 0.8, sNoise(p * vec2(0.9, 2.3) + 20.0) * 0.6 + 0.4 * sNoise(p * vec2(3.0, 9.0)))); // batches of darker brick
   if (k == 1) return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.3, c * 0.8 + 0.09, px);
   if (k == 2) return sBlocks(c * (0.94 + 0.12 * sNoise(p * 6.0)), p, vec2(1.05, 0.48), 0.035, 0.3, c * 0.5, px);
   if (k == 3) return c * (1.0 - 0.34 * sLine(p.y, 0.36, 0.08, px.y) - 0.2 * sLine(p.x, 0.24, 0.05, px.x));
   if (k == 4) return sBlocks(c, p, vec2(0.36, 0.3), 0.03, 0.3, c * 0.5, px);
   if (k == 5) return c * (1.0 - 0.3 * sLine(p.x, 0.62, 0.06, px.x)) * (0.9 + 0.2 * sNoise(vec2(p.x * 2.2, p.y * 0.3) + 9.0));
   if (k == 7) return c * (1.0 - 0.4 * sLine(p.x, 0.22, 0.03, px.x));
-  if (k == 8) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
+  if (k == 8 || k == 16) return c * (0.9 + 0.2 * sNoise(p * 3.0 + 7.0));
   return c;
+}
+// Roughness and metalness. Glass counts as a dim mirror: what shows in a pane by day is the sky, hardly the room.
+vec2 surfaceFinish(inout vec3 c) {
+  int k = int(vKind + 0.5);
+  float wet = 1.0 - 0.45 * uRain;
+  if (k == 9 || k == 14 || k == 15) { c = vec3(0.20, 0.23, 0.26); return vec2(0.07 + 0.08 * sNoise(vSurf * 0.7), 1.0); }
+  if (k == 16) { // bare metal in the folds, dull patina where the rain runs
+    float patina = smoothstep(0.02, 0.16, c.g - c.r);
+    c *= mix(vec3(1.3, 1.0, 0.65), vec3(1.0), patina);
+    return vec2((mix(0.5, 0.62, patina) - 0.14 * sNoise(vSurf * vec2(9.0, 1.5))) * wet, mix(0.6, 0.22, patina));
+  }
+  if (k == 12) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0), 0.75);
+  if (k == 5) return vec2((0.5 + 0.25 * sNoise(vSurf * vec2(2.0, 0.4))) * wet, 0.25);
+  if (k == 11) return vec2(0.12, 0.0);
+  if (k == 7 || k == 10) return vec2(0.55 * wet, 0.0);
+  if (k == 3 || k == 4) return vec2(0.8 * wet, 0.0);
+  if (k == 2 || k == 8) return vec2(0.88 * wet, 0.0);
+  return vec2(k == 0 ? 0.7 : 1.0, 0.0);
 }
 // Water mirrors the sky more the lower you look. In rain stone darkens, and level stone shines.
 vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
@@ -182,7 +213,7 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
     float w = sin((d - 3.7) * 16.0 - t * 5.0) * exp(-abs(d - 3.7) * 1.6) + 1.3 * (sNoise(vSpot.xz * 2.6 + t * 0.7) + sNoise(vSpot.zx * 4.1 - t * 0.9) - 1.0);
     return mix(c * (1.0 + 0.25 * w), pow(uHorizon, vec3(2.2)), clamp(0.1 + 0.6 * glance + 0.16 * w, 0.0, 0.8) * (1.0 - 0.8 * uNight));
   }
-  if (uRain <= 0.0 || k == 9 || k > 10) return c;
+  if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16)) return c;
   float level = smoothstep(0.6, 0.95, up);
   return c * mix(1.0, mix(0.86, 0.62, level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.04 + 0.5 * glance);
 }
@@ -201,7 +232,7 @@ vec3 nightLight(vec3 c) {
   if (k == 11) return vec3(0.03, 0.22, 0.27);
   if (k == 13) return vec3(0.35, 0.5, 0.52);
   float reach = 0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0);
-  return uFlood * c * (k == 12 ? vec3(0.9, 0.7, 0.45) : (k == 8 ? vec3(0.62, 0.58, 0.48) : vec3(0.9, 0.62, 0.34)) * reach * vWall);
+  return uFlood * c * (k == 12 ? vec3(0.9, 0.7, 0.45) : (k == 8 || k == 16 ? vec3(0.62, 0.58, 0.48) : vec3(0.9, 0.62, 0.34)) * reach * vWall);
 }
 `;
 
@@ -315,14 +346,14 @@ export function createKit(THREE) {
         ], roofHex);
       },
       /** Half-elliptical choir bulging towards +x from (x, z), with a half-cone roof. */
-      apse(x, z, rz, rx, y0, eave, top, wall, roofHex, frame) {
+      apse(x, z, rz, rx, y0, eave, top, wall, roofHex, frame, glass = C.glass) {
         const n = 7, w = [], r = [], pt = (i, k) => { const a = -Math.PI / 2 + (i / n) * Math.PI; return [x + Math.cos(a) * rx * k, z + Math.sin(a) * rz * k]; };
         for (let i = 0; i < n; i++) {
           const a = pt(i, 1), b = pt(i + 1, 1), c = pt(i, 1.04), d = pt(i + 1, 1.04);
           w.push(b[0], y0, b[1], a[0], y0, a[1], a[0], eave, a[1], b[0], y0, b[1], a[0], eave, a[1], b[0], eave, b[1]);
           r.push(d[0], eave, d[1], c[0], eave, c[1], x, top, z, c[0], eave, c[1], d[0], eave, d[1], x, eave, z);
           const m = pt(i + 0.5, 0.985), l = Math.hypot(m[0] - x, m[1] - z);
-          if (i % 2) p.window(m[0], m[1], (m[0] - x) / l, (m[1] - z) / l, eave * 0.32, 1.3, eave * 0.42, true, C.glass, 0.15, frame, 3);
+          if (i % 2) p.window(m[0], m[1], (m[0] - x) / l, (m[1] - z) / l, eave * 0.32, 1.3, eave * 0.42, true, glass, 0.15, frame, 3);
         }
         p.tris(w, wall); p.tris(r, roofHex);
       },

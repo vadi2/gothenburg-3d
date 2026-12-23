@@ -9,14 +9,32 @@ import { rng } from '../core/geo.js';
 
 const WHITE = '#eef1f2', BLUE = '#1f5fa8', GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
 const INSIDE = '#d8cfb4', WINDSCREEN = '#1b242d', LAMP = '#fffbe6', TAIL = '#d42a20', YELLOW = '#e3b32c';
-const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#27466f', FABRIC2 = '#335a8c', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21';
+const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#27466f', FABRIC2 = '#335a8c', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', INSULATOR = '#6b3a24';
 const FLOOR_Y = 0.75, CEILING_Y = 2.72, SILL_Y = 1.5, HEAD_Y = 2.455;
 const CAB_DOORS = [-2.6, 1.4], MID_DOORS = [-2.4, 2.4];
+const CAB_Z = 3.5; // the driver's cab begins here
 const SEAT_UP = 0.44, SEAT_X = [0.99, 0.52], ROW = 0.82;
 
 /** All geometry, as { body, glass, interior: [front, middle, rear], seats: [[{x, z, yaw, stand}]], people: [seated, standing] }. */
 export function tramModel(THREE) {
   const { paint, box, slab } = tools(THREE);
+  /** Moves the vertices across the tram: x becomes f(x, y, z). */
+  const shape = (g, f) => {
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setX(i, f(p.getX(i), p.getY(i), p.getZ(i)));
+    g.computeVertexNormals();
+    return g;
+  };
+  /** The nose narrows towards the front; parts behind it stay as they are. */
+  const taper = (g) => {
+    g.computeBoundingBox();
+    return g.boundingBox.max.z > CAB_Z + 0.01 ? shape(g, (x, y, z) => x * (1 - 0.13 * Math.max(0, z - CAB_Z) / 1.4)) : g;
+  };
+  const tube = (a, b, radius) => {
+    const from = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(from);
+    const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+    return paint(new THREE.CylinderGeometry(radius, radius, d.length(), 6, 1, true).applyQuaternion(turn).translate(...from.addScaledVector(d, 0.5)), DARK);
+  };
 
   /** Thin side walls from y0 to y1 with the doorways left out. */
   const walls = (z0, z1, y0, y1, doors, doorSide, color, x = 1.29, t = 0.06) => {
@@ -51,8 +69,8 @@ export function tramModel(THREE) {
   };
   const shell = (z0, z1, doors, doorSide) => {
     const out = [
-      ...walls(z0, z1, FLOOR_Y - 0.02, 1.32, doors, doorSide, BLUE, 1.29), ...walls(z0, z1, 1.3, SILL_Y, doors, doorSide, WHITE, 1.27),
-      ...walls(z0, z1, HEAD_Y, CEILING_Y + 0.02, doors, doorSide, WHITE, 1.27), ...posts(z0, z1, doors, doorSide),
+      ...walls(z0, z1, FLOOR_Y - 0.02, 1.32, doors, doorSide, BLUE, 1.293), ...walls(z0, z1, 1.3, SILL_Y, doors, doorSide, WHITE, 1.27),
+      ...walls(z0, z1, HEAD_Y, CEILING_Y + 0.02, doors, doorSide, WHITE, 1.273), ...posts(z0, z1, doors, doorSide),
     ];
     for (const z of doors) {
       out.push(box(0.05, CEILING_Y - FLOOR_Y, 1.5, doorSide * 1.2, (CEILING_Y + FLOOR_Y) / 2, z, INSIDE)); // the way in, seen from afar
@@ -80,11 +98,22 @@ export function tramModel(THREE) {
   ];
   const screen = (color) => slab([[4.72, 1.45], [4.81, 1.45], [4.2, 2.92], [4.08, 2.92]], 2.3, color);
 
+  /** Roof with sloping shoulders over the side profile's z range; `front` leans back as well. */
+  const roof = (z0, z1, front = 0) => [
+    slab([[z0, CEILING_Y], [z1 + front * 0.12, CEILING_Y], [z1, 3.0], [z0, 3.0]], 2.6, WHITE),
+    shape(slab([[z0, 3.0], [z1, 3.0], [z1 - front * 0.18, 3.14], [z0, 3.14]], 2.6, WHITE), (x, y) => (y > 3.05 ? x * 0.945 : x)),
+    shape(slab([[z0, 3.14], [z1 - front * 0.18, 3.14], [z1 - front * 0.5, 3.25], [z0, 3.25]], 2.457, WHITE), (x, y) => (y > 3.2 ? x * 0.82 : x)),
+  ];
   const cab = (doorSide, lamp) => [
-    slab([...sill(-4.8, 4.8, 0.3, -0.6), [4.9, FLOOR_Y], [-4.8, FLOOR_Y]], 2.64, BLUE),
+    slab([...sill(-4.8, CAB_Z, 0.3, -0.6), [CAB_Z, FLOOR_Y], [-4.8, FLOOR_Y]], 2.64, BLUE), ...roof(-4.8, CAB_Z),
+    ...shell(-4.7, 3.5, CAB_DOORS, doorSide), ...panes(-4.7, 3.5, CAB_DOORS, doorSide), ...bogie(-0.6),
+    box(1.7, 0.35, 4, 0, 3.4, -1.2, GREY),
+    ...bellows(-5), ...nose(lamp),
+  ];
+  const nose = (lamp) => [
+    slab([[CAB_Z, 0.3], [4.8, 0.3], [4.9, FLOOR_Y], [CAB_Z, FLOOR_Y]], 2.64, BLUE), ...roof(CAB_Z, 4.1, 1),
     slab([[4.3, FLOOR_Y], [4.9, FLOOR_Y], [5, 1.15], [4.88, 1.32], [4.3, 1.32]], 2.64, BLUE),
     slab([[4.3, 1.32], [4.87, 1.32], [4.75, 1.45], [4.3, 1.45]], 2.6, WHITE),
-    slab([[-4.8, CEILING_Y], [4.22, CEILING_Y], [4.1, 3.0], [3.7, 3.25], [-4.8, 3.25]], 2.6, WHITE),
     // Cab sides, from the first door pillar to the windscreen.
     ...[-1, 1].flatMap((s) => [
       slab([[3.5, 1.32], [4.87, 1.32], [4.75, 1.45], [4.2, 2.76], [3.5, 2.76]], 0.15, WHITE).translate(s * 1.225, 0, 0),
@@ -98,21 +127,20 @@ export function tramModel(THREE) {
       paint(new THREE.BoxGeometry(0.02, 0.85, 0.02).rotateZ(0.5).rotateX(-0.39).translate(0.1, 1.86, 4.68), RUBBER), box(0.06, 0.06, 0.06, 0.32, 1.48, 4.82, RUBBER),
       ...[-1, 1].flatMap((s) => [box(0.24, 0.03, 0.03, s * 1.38, 2.5, 4.36, RUBBER), box(0.14, 0.34, 0.07, s * 1.5, 2.32, 4.36, RUBBER)]),
     ] : []),
-    ...shell(-4.7, 3.5, CAB_DOORS, doorSide), ...panes(-4.7, 3.5, CAB_DOORS, doorSide), ...bogie(-0.6),
-    box(1.7, 0.35, 4, 0, 3.4, -1.2, GREY),
-    ...bellows(-5),
-  ];
+  ].map(taper);
   const bellows = (z) => [0, 1, 2, 3].map((i) => box(i % 2 ? 2.2 : 2.36, 2.7, 0.13, 0, 1.75, z - 0.2 + i * 0.13, DARK));
   const middle = [
     slab([...sill(-4.8, 4.8, 0.3, 0), [4.8, FLOOR_Y], [-4.8, FLOOR_Y]], 2.64, BLUE),
-    slab([[-4.8, CEILING_Y], [4.8, CEILING_Y], [4.8, 3.25], [-4.8, 3.25]], 2.6, WHITE),
+    ...roof(-4.8, 4.8),
     ...shell(-4.7, 4.7, MID_DOORS, -1), ...panes(-4.7, 4.7, MID_DOORS, -1), ...bogie(0),
     box(1.7, 0.3, 2.6, 0, 3.38, -2.6, GREY),
-    // Pantograph.
-    box(1.1, 0.12, 1.4, 0, 3.31, 1.4, DARK),
-    paint(new THREE.BoxGeometry(0.07, 1.5, 0.07).rotateX(0.75).translate(0, 3.85, 1.5), DARK),
-    paint(new THREE.BoxGeometry(0.07, 1.5, 0.07).rotateX(-0.75).translate(0, 4.7, 1.5), DARK),
-    box(1.6, 0.06, 0.25, 0, 5.22, 1.0, DARK), // touches the contact wire at 5.5 m (catenary.js)
+    // Pantograph: a folding arm of thin tubes with two contact strips, their ends bent down.
+    box(1.1, 0.08, 1.4, 0, 3.31, 1.4, DARK), ...[-0.4, 0.4].flatMap((x) => [0.9, 1.9].map((z) => box(0.1, 0.14, 0.1, x, 3.4, z, INSULATOR))),
+    tube([0, 3.4, 1.95], [0, 4.3, 0.55], 0.045), tube([0.12, 3.5, 1.7], [0.05, 4.2, 0.6], 0.018),
+    tube([-0.05, 4.3, 0.55], [-0.3, 5.12, 1.45], 0.025), tube([0.05, 4.3, 0.55], [0.3, 5.12, 1.45], 0.025), tube([-0.14, 4.3, 0.55], [0.14, 4.3, 0.55], 0.05),
+    ...[1.3, 1.6].flatMap((z) => [box(1.1, 0.05, 0.05, 0, 5.225, z, DARK), // touches the contact wire at 5.5 m (catenary.js)
+      ...[-1, 1].map((d) => tube([d * 0.54, 5.225, z], [d * 0.8, 5.06, z], 0.018))]),
+    ...[-0.3, 0.3].map((x) => tube([x, 5.14, 1.28], [x, 5.14, 1.62], 0.022)),
   ];
 
   // ---- Inside
@@ -157,7 +185,7 @@ export function tramModel(THREE) {
     box(2.4, CEILING_Y - FLOOR_Y, 0.04, 0, (CEILING_Y + FLOOR_Y) / 2, 3.22, BULKHEAD), box(2.3, 0.02, 1.2, 0, FLOOR_Y + 0.012, 3.85, FLOOR),
     ...(front ? seat(0, 3.72) : []),
     paint(profile([[4.15, 1.3], [4.7, 1.46], [4.7, 0.8], [4.35, 0.8]], 2.2), DARK), // desk
-  ];
+  ].map(taper);
 
   const turn = (parts) => { // the rear module is a cab turned round, so its door leaves go the other way
     const g = mergeGeometries(parts).rotateY(Math.PI), slide = g.attributes.slide.array;
@@ -168,8 +196,8 @@ export function tramModel(THREE) {
   return {
     body: [mergeGeometries(cab(-1, LAMP)), mergeGeometries(middle), turn(cab(1, TAIL))],
     glass: [
-      mergeGeometries([...panes(-4.7, 3.5, CAB_DOORS, -1), screen(WINDSCREEN)]), mergeGeometries(panes(-4.7, 4.7, MID_DOORS, -1)),
-      turn([...panes(-4.7, 3.5, CAB_DOORS, 1), screen(WINDSCREEN)]),
+      mergeGeometries([...panes(-4.7, 3.5, CAB_DOORS, -1), taper(screen(WINDSCREEN))]), mergeGeometries(panes(-4.7, 4.7, MID_DOORS, -1)),
+      turn([...panes(-4.7, 3.5, CAB_DOORS, 1), taper(screen(WINDSCREEN))]),
     ],
     interior: [mergeGeometries([...cabInside(-1, true), ...wheels(-0.6)]), mergeGeometries([...inside(-4.7, 4.7, MID_DOORS, -1, midSpots), ...wheels(0)]), turn([...cabInside(1, false), ...wheels(-0.6)])],
     spots: [[driver, ...cabSpots(-1)], midSpots, back(cabSpots(1))],

@@ -9,12 +9,12 @@ import { Grid } from '../core/spatial.js';
 import { streetIndex, along, slice, MAJOR, CYCLE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { ROAD_Y, CYCLE_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
+import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
 
 const TILE = 200;            // m
 const VIEW = 320;            // m, how far details are shown
 const MAX_ALTITUDE = 260;    // m above ground; hide everything in the high fly-over
 
-const PAINT_LIFT = 0.055;    // clears the 5 cm by which terrain-drape.js lets streets miss the ground
 const KERB_W = 0.2, KERB_Y = 0.24;
 const PAVE_W = 1.9, PAVE_Y = 0.22;
 const DROP_Y = 0.155;        // dropped kerb at crossings and driveways
@@ -91,18 +91,21 @@ function createTiles(ctx, group, streets, crossings) {
   const { THREE } = ctx;
   const key = (x, z) => `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
   const content = new Map();
+  const wear = createWear(ctx, streets);
   const bucket = (x, z) => {
     const k = key(x, z);
     let t = content.get(k);
-    if (!t) content.set(k, (t = { kerbs: [], lines: [], zebras: [] }));
+    if (!t) content.set(k, (t = { kerbs: [], lines: [], zebras: [], streets: [], tracks: [] }));
     return t;
   };
   for (const p of streets.kerbed) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).kerbs.push(p);
+  for (const p of streets.worn) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).streets.push(p);
+  for (const p of streets.tracks) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).tracks.push(p);
   for (const p of streets.marked) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).lines.push(p);
   for (const c of crossings.list) bucket(c.x, c.z).zebras.push(c);
 
   const mat = new THREE.MeshLambertMaterial({
-    vertexColors: true, map: slabTexture(THREE), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    vertexColors: true, map: pavementTexture(ctx), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
   const built = new Map(); // key -> Mesh | null (empty)
   let job = null;          // the tile being built: { k, steps }
@@ -110,22 +113,33 @@ function createTiles(ctx, group, streets, crossings) {
   function* build(k) {
     const src = content.get(k);
     if (!src) return null;
-    const out = { pos: [], nor: [], col: [], uv: [] };
+    // `out` is the solid kerbs and pavements, `flat` what lies on the asphalt: later things cover earlier ones.
+    const out = { pos: [], nor: [], col: [], uv: [] }, flat = wear.newOut();
     let n = 0;
+    for (const p of src.streets) { if (++n % 8 === 0) yield; wear.street(p, flat); }
+    const rails = [];
+    for (const p of src.tracks) { if (++n % 8 === 0) yield; rails.push(wear.track(p, flat)); }
+    for (const rail of rails) rail();
     for (const p of src.kerbs) {
       if (++n % 8 === 0) yield;
-      kerbSide(ctx, streets, crossings, p, 1, out);
-      kerbSide(ctx, streets, crossings, p, -1, out);
+      kerbSide(ctx, streets, crossings, p, 1, out, wear, flat);
+      kerbSide(ctx, streets, crossings, p, -1, out, wear, flat);
     }
     for (const p of src.lines) {
       if (++n % 8 === 0) yield;
-      for (const line of LINES[p.cls]) laneLine(ctx, streets, crossings, p, line, out);
+      for (const line of LINES[p.cls]) laneLine(ctx, streets, crossings, p, line, wear, flat);
     }
     for (const c of src.zebras) {
-      zebra(ctx, c, out);
-      if (c.signal) stopLines(ctx, streets, c, out);
+      zebra(ctx, c, wear, flat);
+      if (c.signal) stopLines(ctx, streets, c, wear, flat);
     }
-    if (!out.pos.length) return null;
+    const made = new THREE.Group();
+    made.userData.beforeTrees = !ctx.trees;
+    const over = wear.meshes(flat);
+    if (!out.pos.length && !over.length) return null;
+    if (over.length) made.add(...over);
+    group.add(made);
+    if (!out.pos.length) return made;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(out.nor, 3));
@@ -133,9 +147,10 @@ function createTiles(ctx, group, streets, crossings) {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(out.uv, 2));
     const m = new THREE.Mesh(g, mat);
     m.receiveShadow = true;
-    group.add(m);
-    return m;
+    made.add(m);
+    return made;
   }
+  const drop = (made) => { if (!made) return; group.remove(made); for (const m of made.children) m.geometry.dispose(); };
 
   return {
     update(x, z, dt) {
@@ -147,6 +162,8 @@ function createTiles(ctx, group, streets, crossings) {
         const d = Math.hypot(dx, dz);
         if (d < VIEW && !built.has(k) && k !== job?.k) missing.push({ k, d });
       }
+      // Fallen leaves need to know the trees, which are planted during the first seconds.
+      if (!missing.length && !job && ctx.trees) for (const [k, made] of built) if (made?.userData.beforeTrees) { missing.push({ k, d: 0 }); break; }
       if (missing.length || job) {
         missing.sort((a, b) => a.d - b.d);
         const t0 = performance.now();
@@ -156,6 +173,7 @@ function createTiles(ctx, group, streets, crossings) {
           if (!job) break;
           const { done, value } = job.steps.next();
           if (!done) continue;
+          drop(built.get(job.k));
           built.set(job.k, value);
           job = null;
         } while (performance.now() - t0 < slice(dt));
@@ -163,7 +181,7 @@ function createTiles(ctx, group, streets, crossings) {
       for (const [k, m] of built) {
         const [ix, iz] = k.split(',').map(Number);
         const d = Math.hypot((ix + 0.5) * TILE - x, (iz + 0.5) * TILE - z);
-        if (d > VIEW + TILE * 2) { if (m) { group.remove(m); m.geometry.dispose(); } built.delete(k); }
+        if (d > VIEW + TILE * 2) { drop(m); built.delete(k); }
       }
     },
   };
@@ -172,7 +190,7 @@ function createTiles(ctx, group, streets, crossings) {
 const NONE = 0, FULL = 1, DROPPED = 2, KERB_ONLY = 3;
 // state >> 2 = extra pavement steps needed to reach the wall behind it.
 const STEP_W = 1.8, MAX_STEPS = 3;
-const GRANITE = [0.56, 0.55, 0.52], PAVING = [0.36, 0.345, 0.32], PAINT = [0.86, 0.86, 0.83];
+const GRANITE = [0.7, 0.69, 0.66], PAVING = [0.74, 0.73, 0.7]; // tints of the pavement texture
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
@@ -203,7 +221,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   return state;
 }
 
-function kerbSide(ctx, streets, crossings, p, side, out) {
+function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   // Same mitred offsets as buildRibbons, so the kerb sits exactly on the asphalt edge.
   const e0 = miter(p.xz, p.i / 2), e1 = miter(p.xz, p.i / 2 + 1);
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -216,12 +234,17 @@ function kerbSide(ctx, streets, crossings, p, side, out) {
     if (s !== state) {
       let a = prev, b = t; // bisect the change to ~0.3 m
       while ((b - a) * p.len > 0.3) { const m = (a + b) / 2; if (stateAt(m) === state) a = m; else b = m; }
-      follow(start, b, state);
+      run(start, b, state);
       start = b; state = s;
     }
     prev = t;
   }
-  follow(start, 1, state);
+  run(start, 1, state);
+
+  function run(t0, t1, st) {
+    if (st !== NONE) wear.gutter(p, side, t0 * p.len, t1 * p.len, flat);
+    follow(t0, t1, st);
+  }
 
   /** Split a run until its straight edge stays within 2 cm of the ground. */
   function follow(t0, t1, st) {
@@ -237,43 +260,36 @@ function kerbSide(ctx, streets, crossings, p, side, out) {
   }
 
   function emitRun(t0, t1, st) {
-    const A = frame(t0), B = frame(t1), va = t0 * p.len, vb = t1 * p.len;
+    const A = frame(t0), B = frame(t1), base = Math.floor((p.from + t0 * p.len) / PAVE.size) * PAVE.size;
+    const va = (p.from + t0 * p.len - base) / PAVE.size, vb = (p.from + t1 * p.len - base) / PAVE.size;
     const low = (st & 3) === DROPPED;
     const ky = low ? DROP_Y + 0.01 : KERB_Y, py = low ? DROP_Y : PAVE_Y;
     const hw = p.hw, back = hw + KERB_W, width = PAVE_W + (st >> 2) * STEP_W, edge = back + width;
     const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, ctx.heightAt(x, z) + y, z]; };
     const nx = -p.uz * side, nz = p.ux * side; // away from the road
-    const strip = (d0, y0, d1, y1, nrm, c, u0, u1, vs) =>
-      quad(out, pt(A, d0, y0), pt(B, d0, y0), pt(B, d1, y1), pt(A, d1, y1), nrm, c, [u0, va * vs, u0, vb * vs, u1, vb * vs, u1, va * vs]);
-    const UP = [0, 1, 0];
-    strip(hw, 0, hw, ky, [-nx, 0, -nz], GRANITE, 0.5, 0.5, 1);       // face towards the road
-    strip(hw, ky, back, ky, UP, GRANITE, 0.5, 0.5, 1);               // kerbstones, 1 m each
-    if (st === KERB_ONLY) { strip(back, ky, back, 0, [nx, 0, nz], GRANITE, 0.5, 0.5, 1); return; }
-    strip(back, py, edge, py, UP, PAVING, 0, width * 2, 2);          // 0.5 m slabs
-    strip(edge, py, edge, 0, [nx, 0, nz], PAVING, 0.5, 0.5, 0);
+    const strip = (d0, y0, d1, y1, nrm, c, u0, u1) =>
+      quad(out, pt(A, d0, y0), pt(B, d0, y0), pt(B, d1, y1), pt(A, d1, y1), nrm, c, [u0, va, u0, vb, u1, vb, u1, va].map((q, i) => (i % 2 ? q : q / PAVE.size)));
+    const UP = [0, 1, 0], [k0, k1] = PAVE.kerb, [s0, s1] = PAVE.setts, [l0, l1] = PAVE.slabs;
+    strip(hw, 0, hw, ky, [-nx, 0, -nz], GRANITE, k0, k1);            // face towards the road
+    strip(hw, ky, back, ky, UP, GRANITE, k0, k1);                    // kerbstones, 1 m each
+    if (st === KERB_ONLY) { strip(back, ky, back, 0, [nx, 0, nz], GRANITE, k0, k1); return; }
+    const band = back + s1 - s0;
+    strip(back, py, band, py, UP, PAVING, s0, s1);                   // setts along the kerb, then slabs to the wall
+    for (let d = band; d < edge - 0.01; d += l1 - l0) strip(d, py, Math.min(edge, d + l1 - l0), py, UP, PAVING, l0, l0 + Math.min(l1 - l0, edge - d));
+    strip(edge, py, edge, 0, [nx, 0, nz], PAVING, l0, l0 + 0.2);
     // Close both ends, so steps to a dropped kerb or a junction are not see-through.
     for (const [F, dir] of [[A, -1], [B, 1]])
       quad(out, pt(F, hw, py), pt(F, edge, py), pt(F, edge, 0), pt(F, hw, 0), [p.ux * dir, 0, p.uz * dir], GRANITE, MID_UV);
   }
 }
 
-function miter(p, i) {
-  const n = p.length / 2;
-  let nx = 0, nz = 0, m = 1, fx = 0, fz = 0;
-  if (i > 0) { const dx = p[2 * i] - p[2 * i - 2], dz = p[2 * i + 1] - p[2 * i - 1], l = Math.hypot(dx, dz) || 1; fx = -dz / l; fz = dx / l; nx += fx; nz += fz; }
-  if (i < n - 1) { const dx = p[2 * i + 2] - p[2 * i], dz = p[2 * i + 3] - p[2 * i + 1], l = Math.hypot(dx, dz) || 1; nx += -dz / l; nz += dx / l; }
-  const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
-  if (i > 0 && i < n - 1) m = Math.min(1 / Math.max(Math.abs(fx * nx + fz * nz), 0.3), 2.5);
-  return [nx * m, nz * m];
-}
-
 /** Swedish zebra: 0.5 m bars, 0.5 m gaps, 3 m long in the direction of travel. */
-function zebra(ctx, { x, z, p }, out) {
+function zebra(ctx, { x, z, p }, wear, flat) {
   const n = Math.max(2, Math.floor(p.hw * 2)), rx = -p.uz, rz = p.ux;
-  const pt = (a, b) => { const px = x + rx * a + p.ux * b, pz = z + rz * a + p.uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + PAINT_LIFT, pz]; };
+  const pt = (a, b) => { const px = x + rx * a + p.ux * b, pz = z + rz * a + p.uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + LIFT, pz]; };
   for (let i = 0; i < n; i++) {
     const a = i - (n - 1) / 2;
-    quad(out, pt(a - 0.25, -1.5), pt(a - 0.25, 1.5), pt(a + 0.25, 1.5), pt(a + 0.25, -1.5), [0, 1, 0], PAINT, MID_UV);
+    wear.paint(flat, pt(a - 0.25, -1.5), pt(a - 0.25, 1.5), pt(a + 0.25, 1.5), pt(a + 0.25, -1.5), 3, hash01(x + i));
   }
 }
 
@@ -286,8 +302,8 @@ const LINES = {
   cycleway: [{ off: 0, w: 0.1, dash: 1, gap: 2 }],
 };
 
-function laneLine(ctx, streets, crossings, p, { off, w, dash, gap }, out) {
-  const rx = -p.uz, rz = p.ux, step = dash + gap, y = (p.kind === CYCLE ? CYCLE_Y : ROAD_Y) + PAINT_LIFT;
+function laneLine(ctx, streets, crossings, p, { off, w, dash, gap }, wear, flat) {
+  const rx = -p.uz, rz = p.ux, step = dash + gap, y = (p.kind === CYCLE ? CYCLE_Y : ROAD_Y) + LIFT;
   for (let k = Math.floor(p.from / step); k * step < p.from + p.len; k++) {
     const t0 = Math.max(0, k * step - p.from), t1 = Math.min(p.len, k * step + dash - p.from);
     if (t1 - t0 < 0.3) continue;
@@ -296,26 +312,26 @@ function laneLine(ctx, streets, crossings, p, { off, w, dash, gap }, out) {
     if (crossings.near(p.ax + p.ux * tm, p.az + p.uz * tm, dash / 2 + 2.5)) continue;
     if (streets.unpainted(p, x, z, gap === 0)) continue;
     const pt = (t, d) => { const px = p.ax + p.ux * t + rx * (off + d), pz = p.az + p.uz * t + rz * (off + d); return [px, ctx.heightAt(px, pz) + y, pz]; };
-    quad(out, pt(t0, -w / 2), pt(t1, -w / 2), pt(t1, w / 2), pt(t0, w / 2), [0, 1, 0], PAINT, MID_UV);
+    wear.paint(flat, pt(t0, -w / 2), pt(t1, -w / 2), pt(t1, w / 2), pt(t0, w / 2), t1 - t0, gap ? hash01(p.id + k) : 0);
   }
 }
 
 /** Stop lines before a crossing with lights: across the right-hand half, on both approaches. */
-function stopLines(ctx, streets, { x, z, p }, out) {
+function stopLines(ctx, streets, { x, z, p }, wear, flat) {
   if (p.hw < 3) return;
   for (const dir of [1, -1]) {
     const ux = p.ux * dir, uz = p.uz * dir;
-    const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + PAINT_LIFT, pz]; };
+    const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + LIFT, pz]; };
     // Only for traffic coming towards the junction: the street must run straight on for a bit before the line.
     const straight = [3, 7, 11].every((b) => {
       const [qx, , qz] = pt(p.hw / 2, b), o = streets.covering(qx, qz, M_MAJOR);
       return o && Math.abs(o.ux * p.ux + o.uz * p.uz) > 0.95 && !streets.unpainted(o, qx - ux * 0.01, qz - uz * 0.01);
     });
     if (!straight) continue;
-    quad(out, pt(0.15, 2.8), pt(0.15, 3.2), pt(p.hw - 0.25, 3.2), pt(p.hw - 0.25, 2.8), [0, 1, 0], PAINT, MID_UV);
+    wear.paint(flat, pt(0.15, 2.8), pt(p.hw - 0.25, 2.8), pt(p.hw - 0.25, 3.2), pt(0.15, 3.2), p.hw - 0.4, hash01(x));
   }
 }
-const MID_UV = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
+const MID_UV = Array(8).fill(PAVE.kerb[0] * 1.5 / PAVE.size);
 
 /** Quad a-b-c-d (either way round), wound so that it faces `nrm`. */
 function quad(out, a, b, c, d, nrm, col, uv) {
@@ -328,19 +344,6 @@ function quad(out, a, b, c, d, nrm, col, uv) {
     out.col.push(col[0], col[1], col[2]);
     out.uv.push(uv[2 * k], uv[2 * k + 1]);
   }
-}
-
-function slabTexture(THREE) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  const g = c.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64);
-  g.fillStyle = '#a5a5a5'; g.fillRect(0, 0, 64, 2); g.fillRect(0, 0, 2, 64);
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
 }
 
 // ---------- Instanced furniture.

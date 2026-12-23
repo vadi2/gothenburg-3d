@@ -709,8 +709,8 @@ function tramMaterial(THREE, lit, haze, kind) {
         float side = step(1.25, abs(vAt.x)) * step(vAt.y, 3.2), w = max(fwidth(vAt.z), 1e-3);
         float joint = abs(fract((vAt.z + 4.7) / 1.6 + 0.5) - 0.5) * 1.6;
         diffuseColor.rgb *= 1.0 - 0.45 * side * step(abs(vAt.y - 1.98), 1.2) * (1.0 - smoothstep(0.004, 0.004 + w, joint)) * min(1.0, 0.012 / w);
-        float streak = 0.6 + 0.4 * sin(vAt.z * 9.0 + 2.0 * sin(vAt.z * 3.7)) * sin(vAt.z * 23.0);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.115, 0.1), 0.5 * (1.0 - smoothstep(0.3, 1.25, vAt.y + 0.25 * streak)) * step(vGlow, 0.001));`)
+        float streak = 0.6 + 0.25 * sin(vAt.z * 5.0 + 2.0 * sin(vAt.z * 1.7)) + 0.12 * sin(vAt.z * 17.0);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.034), 0.42 * (1.0 - smoothstep(0.3, 1.25, vAt.y + 0.25 * streak)) * step(vGlow, 0.001));`)
       .replace('#include <emissivemap_fragment>', glass ? '' : `#include <emissivemap_fragment>
         totalEmissiveRadiance += vGlow > 1.5 ? lit * 2.0 * diffuseColor.rgb : ${kind === 'interior' ? 'step(0.7, vAt.y) * diffuseColor.rgb * ceilingLamps(normal, lit)' : 'lit * lit * lit * vGlow * vec3(0.72, 0.47, 0.2)'};`)
       // Glass (0 < glow < 1), and faintly the glossy paint, mirrors the sky above a simple skyline, which slides along as the tram passes.
@@ -759,8 +759,8 @@ function signMesh(THREE, trams) {
 
   const geo = mergeGeometries([
     new THREE.PlaneGeometry(1, 0.4).rotateX(-0.39).translate(0, 2.64, 4.36),
-    new THREE.PlaneGeometry(0.75, 0.3).rotateY(Math.PI / 2).translate(1.33, 2.98, 2.9),
-    new THREE.PlaneGeometry(0.75, 0.3).rotateY(-Math.PI / 2).translate(-1.33, 2.98, 2.9),
+    new THREE.PlaneGeometry(0.75, 0.3).rotateY(Math.PI / 2).translate(1.33, 2.85, 2.9),
+    new THREE.PlaneGeometry(0.75, 0.3).rotateY(-Math.PI / 2).translate(-1.33, 2.85, 2.9),
   ]);
   const uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 4, 1 - (1 - uv.getY(i)) * 4 / LINES);
@@ -788,7 +788,7 @@ function beamMesh(THREE, trams, lit) {
     return g;
   };
   const geo = mergeGeometries([
-    quad(1.5, 1.5, 0.9).translate(-0.95, 0.95, 5.06), quad(1.5, 1.5, 0.9).translate(0.95, 0.95, 5.06),
+    quad(1.5, 1.5, 0.9).translate(-0.82, 0.95, 5.06), quad(1.5, 1.5, 0.9).translate(0.82, 0.95, 5.06),
     quad(6, 13, 0.5).rotateX(-Math.PI / 2).translate(0, 0.03, 10.5),
   ]);
   const tint = new Float32Array(6 * trams);

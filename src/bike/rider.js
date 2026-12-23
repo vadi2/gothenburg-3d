@@ -36,7 +36,7 @@ function surface(ctx, x, y, z) {
 
 /** Returns a group whose first child is what leans in corners. userData: wheels (spun by the caller), pose(dt, player, throttle). */
 export function buildRider(ctx) {
-  const materials = bikeMaterials();
+  const materials = bikeMaterials(ctx.quality);
   const g = new THREE.Group(), lean = new THREE.Group();
   g.add(lean);
   const place = (mesh, parent) => { mesh.castShadow = true; parent.add(mesh); return mesh; };
@@ -61,7 +61,7 @@ export function buildRider(ctx) {
   const [skinGeo, skinMat] = body().build(materials), skin = place(new THREE.SkinnedMesh(skinGeo, skinMat), lean);
   const bones = BONES.map(() => { const b = new THREE.Bone(); lean.add(b); return b; });
   skin.bind(new THREE.Skeleton(bones, BONES.map((p) => new THREE.Matrix4().makeTranslation(-p[0], -p[1], -p[2]))), new THREE.Matrix4());
-  skin.frustumCulled = false; // its bounds are those of the rest pose
+  skin.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1.6); // room for every pose; computed bounds would be those of the rest pose
   const pelvis = bones[PELVIS], chest = bones[CHEST], skull = add(head()), hair = add(tail(), skull);
   hair.position.set(0, 0.098, -0.099);
   const sides = [1, -1].map((s) => {
