@@ -1,5 +1,5 @@
 // What is fixed to the walls: balconies, doorsteps, canopies, and the stands of a stadium.
-import { PLAIN, F_RAISED, SEATS } from './styles.js';
+import { PLAIN, F_RAISED, SEATS, STEPS } from './styles.js';
 
 export const LOWER_TIER = 8; // m, top of the lower stands at Ullevi
 
@@ -18,11 +18,20 @@ export function balconySides(r) {
   return out;
 }
 
-/** Stone landing in front of a raised door and a step below it. Both reach down into the ground, whatever its height. */
+/** Stone landing in front of a raised door and two steps below it. All reach down into the ground, and where it is higher they are buried in it. */
 export function stepModel(t) {
-  const quad = (nx, ny, nz, pts) => { t.setNormal(nx, ny, nz); for (const [x, y, z] of pts) t.vert(x, y, z, 0, 4, 0, 5); t.quad(); };
-  for (const [z0, z1, y] of [[0, 0.7, 0], [0.7, 1.05, -0.18]]) {
+  // For the shader: metres along the step (the front and the tread are stretched with it) and across it, how far the point
+  // lies from the front edge, and how far the inner corner does.
+  let top, front, corner, tall;
+  const quad = (nx, ny, nz, pts) => {
+    t.setNormal(nx, ny, nz);
+    for (const [x, y, z] of pts) { const off = ny ? front - z : top - y; t.vert(x, y, z, nx ? z : x, ny ? 0.05 + off * 0.8 : 0.02 + off, off, ny ? front - corner : tall); }
+    t.quad();
+  };
+  for (const [i, [z0, z1, y]] of [[0, 0.7, 0], [0.7, 1.05, -0.18], [1.05, 1.38, -0.36]].entries()) {
+    t.setFac(PLAIN, i, STEPS, F_RAISED);
     const low = -1.1;
+    top = y; front = z1; corner = z0; tall = i < 2 ? 0.18 : 9;
     quad(0, 0, 1, [[-1, low, z1], [1, low, z1], [1, y, z1], [-1, y, z1]]);
     quad(-1, 0, 0, [[-1, low, z0], [-1, low, z1], [-1, y, z1], [-1, y, z0]]);
     quad(1, 0, 0, [[1, low, z1], [1, low, z0], [1, y, z0], [1, y, z1]]);

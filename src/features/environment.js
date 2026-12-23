@@ -54,7 +54,7 @@ export default {
 
     // ---------- Time and weather
     const lightDir = new THREE.Vector3(), sunFlat = new THREE.Vector2(), pal = {}, listeners = [];
-    const grey = new THREE.Color(), hsl = {}, tmp = new THREE.Color();
+    const grey = new THREE.Color(), cityLit = new THREE.Color(), hsl = {}, tmp = new THREE.Color();
     const toVec = (c, v) => { c.getRGB(tmp, srgb); v.set(tmp.r, tmp.g, tmp.b); };
     const sky = ctx.sky = {
       time: DEFAULT_TIME, rain: 0, night: 0, uniforms, sunDir: uniforms.sunDir.value,
@@ -74,7 +74,8 @@ export default {
       if (sky.rain) {
         for (const [k, dim] of [['zenith', 1.05], ['horizon', 0.82], ['glow', 0.75], ['sky', 0.95], ['light', 1]]) {
           pal[k].getHSL(hsl, srgb);
-          grey.setHSL(0.58, 0.08, Math.min(1, hsl.l * dim), srgb);
+          // Grey by day; at night the clouds have the brown of the city's lights on them.
+          grey.setHSL(0.58, 0.08, Math.min(1, hsl.l * dim), srgb).lerp(cityLit.setHSL(0.07, k === 'sky' ? 0.05 : 0.2, Math.min(1, hsl.l * dim * 0.9), srgb), sky.night ** 3);
           pal[k].lerp(grey, 0.88);
         }
         pal.lightI *= 0.04; pal.glowI *= 0.25; pal.hemiI *= 1.2 + THREE.MathUtils.smoothstep(s.elevation, 0, 35) + 0.15 * sky.night; // all the light there is comes from the clouds
@@ -223,10 +224,10 @@ function makeDome(THREE, uniforms) {
             vec2 sp = d.xz / (1.0 + d.y) * 170.0;
             vec2 cell = floor(sp);
             float h = hash(cell);
-            float star = step(0.975, h) * smoothstep(0.22, 0.0, length(fract(sp) - 0.5)) * pow(fract(h * 731.0), 2.0) * (1.0 - seen);
+            float star = step(0.985, h) * smoothstep(0.22, 0.0, length(fract(sp) - 0.5)) * pow(fract(h * 731.0), 2.0) * 0.6 * (1.0 - seen); // city light drowns most of them
             col += star * smoothstep(0.3, 1.0, night) * smoothstep(0.05, 0.35, d.y);
             float m = dot(d, moonDir);
-            col += night * (vec3(0.85, 0.88, 0.92) * smoothstep(0.99990, 0.99994, m) + vec3(0.10, 0.12, 0.17) * pow(max(m, 0.0), 300.0));
+            col += night * (vec3(0.85, 0.88, 0.92) * smoothstep(0.99990, 0.99994, m) + vec3(0.13, 0.12, 0.12) * pow(max(m, 0.0), 300.0));
           }
           // Thin, wind-stretched cirrus; a closed grey deck when it rains.
           vec2 p = d.xz / (d.y + 0.12);
