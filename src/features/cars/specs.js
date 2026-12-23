@@ -12,7 +12,8 @@ const PLATE_Y = 0.46;
 /** The front and rear most modern ones share: slim lamps with a bar of light, an upright grille, lamps up the rear pillars. */
 function modern({ grille = 0.42, lampY, lampH = 0.15, lampIn = 0.5, lampBack = 0.46, grilleLow = 0.2, rearIn = 0.42, rearY, rearH = 0.13, up = 0.75, clad = 0, plateRear = 0.78, chrome = true }) {
   return (k) => {
-    const { o, f, r, strip, patch, spec, near, plain, K } = k, { sill, axles } = spec, arch = spec.arch ?? spec.tyre + 0.05, B = spec.cabin.sides[1];
+    const { o, f, r, patch, spec, near, plain, K } = k, strip = (t0, t1, lo, hi, look, { out = 0.006, ...more } = {}) => k.strip(t0, t1, lo, hi, look, { ...more, out: near ? out : out + 0.012 }), // further out from afar, or the coarse wall comes through
+      { sill, axles } = spec, arch = spec.arch ?? spec.tyre + 0.05, B = spec.cabin.sides[1];
     // Black below, all the way round between the wheels.
     const low = sill + 0.07 + clad, dark = clad ? C.BLACK : C.GAP;
     strip(0, o.z(axles[0] + arch + clad), sill, low + 0.02, C.BLACK, { n: 24, k: 3, out: 0.012 });
@@ -50,7 +51,7 @@ function modern({ grille = 0.42, lampY, lampH = 0.15, lampIn = 0.5, lampBack = 0
     if (!plain) {
       strip(o.z(r + 0.3), 1, 0.5, 0.506, C.GAP, { n: 14, out: 0.003 });
       strip(o.rear(0.62), o.rear(0.42), low + 0.02, low + 0.06, C.CHROME, { n: 2, out: 0.012 });
-      k.plate(1, PLATE_Y - 0.06); k.plate(-1, plateRear);
+      k.plate(1, PLATE_Y - 0.06, null, near ? 0.008 : 0.024); k.plate(-1, plateRear);
     }
     if (spec.rails && !plain) {
       const [x, z] = spec.cabin.head[3], z0 = z - 0.28, z1 = spec.cabin.head[B][1] + 0.12, n = near ? 8 : 2, X = x - 0.045;

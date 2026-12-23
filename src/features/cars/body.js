@@ -221,7 +221,6 @@ export function* buildCar(THREE, spec, detail) {
     strip(t0, t1, lo, hi, look, { n = 6, k = 1, out = 0.006 } = {}) {
       const h = (v, s) => (typeof v === 'function' ? v(s) : v);
       n = near ? n : Math.max(1, Math.ceil(n / pick(1, 5, 8))); k = near ? k : 1;
-      if (!near) out += 0.012; // the coarse shape of the wall would come through
       m.grid(n, k, (i, j) => wall(lerp(t0, t1, i / n), lerp(h(lo, i / n), h(hi, i / n), j / k), out), look, both);
     },
     /** On the cabin, between points t0..t1 and heights s0..s1. */
@@ -266,11 +265,11 @@ export function* buildCar(THREE, spec, detail) {
         m.grid(n, 1, (i, j) => { const k = lerp(lo, Math.PI - lo, i / n), q = arch + (j ? w : -0.03), y = Math.max(sill, tyre + Math.sin(k) * q); return wall(o.z(z0 + Math.cos(k) * q), y, out); }, look, { mirror: true });
       }
     },
-    plate(s, y, z = null) {
+    plate(s, y, z = null, out = 0.008) {
       if (plain) return;
       const at = z ?? (s > 0 ? wall(0, y)[2] : wall(1, y)[2]);
-      m.box(0, y, at + s * (near ? 0.008 : 0.024), 0.52, 0.115, 0.02, C.PLATE);
-      if (near) for (const x of [-0.19, -0.125, -0.06, 0.06, 0.125, 0.19]) m.box(x, y, at + s * 0.0195, 0.04, 0.066, 0.004, C.INK);
+      m.box(0, y, at + s * out, 0.52, 0.115, 0.02, C.PLATE);
+      if (near) for (const x of [-0.19, -0.125, -0.06, 0.06, 0.125, 0.19]) m.box(x, y, at + s * (out + 0.0115), 0.04, 0.066, 0.004, C.INK);
     },
   };
   spec.details(kit);
