@@ -43,7 +43,7 @@ const POSE_NONE = 0, POSE_PHONE = 1, POSE_TALK = 2, POSE_KNEES = 3, POSE_LOUNGE 
 const PARKS = new Set(['park', 'garden', 'village_green']);
 const LAWN = 0.9;                    // groups sitting on the grass per 40 m cell of park, at noon
 const RUGS = ['#6b2f2c', '#2c3a52', '#3c4f3a', '#7a6a4c', '#4c4a4e'];
-const PRAMS = 0.05, PRAM_PLACES = [[-811, 920, 240, 0.15], [-235, 450, 240, 0.13]]; // share of the walking groups with a pram; more in Haga and around Magasinsgatan
+const PRAMS = 0.04, PRAM_PLACES = [[-811, 920, 240, 0.1], [-235, 450, 240, 0.1]]; // share of the walking groups with a pram; more in Haga and around Magasinsgatan
 const CLEAR = 3.7;                   // m in front of the camera that stay free of people (the rider is at 4.9)
 const SPORTY = ['#9c4c3b', '#a87551', '#557891', '#5b7a68', '#2b2e33', '#d6d4ce', '#874c63'];
 
@@ -445,16 +445,17 @@ export default {
       }
     }
     // Who is out depends on the hour and the weather: a group stays in while its rank is above the share.
-    let share = 1, shareStanding = 1, shareSitting = 1, wet = false;
+    let share = 1, shareStanding = 1, shareSitting = 1, shareSmall = 1, wet = false;
     ctx.sky?.onChange((sky) => {
       const i = Math.max(1, OUT.findIndex(([h]) => h >= sky.time)), [h0, v0] = OUT[i - 1], [h1, v1] = OUT[i];
       wet = sky.rain > 0;
       share = (v0 + ((v1 - v0) * (sky.time - h0)) / (h1 - h0)) * (wet ? 0.65 : 1);
       shareStanding = share * (wet ? 0.35 : 1); // nobody stands around chatting in the rain
       shareSitting = wet ? 0 : share * share;   // nor sits on wet grass, and few do at night
+      shareSmall = share * (sky.time < 7 || sky.time > 20 ? 0.2 : 1); // babies are asleep at home
       uniforms.uWet.value = wet ? 1 : 0;
     });
-    const isOut = (g) => g.rank < (g.table ? (wet && !g.table.roofed ? 0 : share * (1 - 4 * tables.closing(g.table))) : g.mode === 'sit' ? shareSitting : g.mode === 'stand' && !g.waiting ? shareStanding : share);
+    const isOut = (g) => g.rank < (g.table ? (wet && !g.table.roofed ? 0 : share * (1 - 4 * tables.closing(g.table))) : g.mode === 'sit' ? shareSitting : g.mode === 'stand' && !g.waiting ? shareStanding : g.pram ? shareSmall : share);
 
     const GROUP_SIZE = 1.4;
     function populate(cell) {
@@ -892,13 +893,13 @@ export default {
       close.n = near.n = far.n = 0;
       tableware.begin(); prams.begin();
       scanned?.begin(dt);
-      let out = 0;
+      let out = 0, small = 0;
       const ride = ctx.mode === 'ride';
       cam.getWorldDirection(look);
       for (const g of groups) {
         // People dissolve into view and out of it, over about half a second.
         const here = isOut(g);
-        if (here) out += g.members.length;
+        if (here) { out += g.members.length; if (g.pram) small++; }
         g.shown = here ? Math.min(1, g.shown + dt * 2) : Math.max(0, g.shown - dt * 2);
         if (!g.shown) continue;
         if (uniforms.uNight.value > 0.05 && (g.fresh || g.lx === 1e6 || (frame + g.id) % 12 === 0)) findLamp(g);
@@ -948,7 +949,7 @@ export default {
         }
       }
       tableware.end(); prams.end();
-      ctx.stats.people = out;
+      ctx.stats.people = out; ctx.stats.prams = small;
       ctx.stats.peopleScanned = scanned?.end() ?? 0;
       ctx.stats.peopleDrawn = close.n + near.n + far.n + ctx.stats.peopleScanned; // rugs included
     });
