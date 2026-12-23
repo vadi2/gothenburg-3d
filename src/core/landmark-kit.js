@@ -27,7 +27,7 @@ export const kindOf = (hex) => KIND_OF.get(hex) ?? 0;
 export async function createSites(ctx, featureName, { closed = false, flood = 1 } = {}) {
   const { THREE } = ctx;
   const kit = createKit(THREE);
-  const mat = surfaceMaterial(THREE, ctx.sky?.uniforms, ctx.scene.fog, ctx.quality === 'cinematic');
+  const mat = surfaceMaterial(THREE, ctx.sky?.uniforms, ctx.scene.fog, ctx.quality === 'cinematic', ctx.materials.use(PHOTOS));
   // Models with open undersides need both sides to cast solid shadows, but that puts fine stripes on sunlit walls:
   // `closed` models cast from their far side, like the ordinary houses.
   if (closed) mat.shadowSide = THREE.BackSide;
@@ -131,15 +131,19 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   return { kit, mat, group, replace, site, circle, solid, noGrass };
 }
 
+// Photographed surfaces (materials.js), laid over the drawn ones once they have arrived. The order is that of PHOTO_LAY.
+const PHOTOS = ['brick-red', 'brick-yellow', 'roof-tiles', 'plaster-smooth', 'wood-panel', 'asphalt-new', 'granite-slabs'];
+
 /** Procedural masonry and roofing. Patterns fade out before they get smaller than a pixel.
  * `physical` = metal, glass and polished stone with real reflections (Cinematic: about 15% more frame time); otherwise matte with a hint of sky in the panes. */
-export function surfaceMaterial(THREE, sky, fog, physical = false) {
+export function surfaceMaterial(THREE, sky, fog, physical = false, photo = null) {
   const haze = { value: fog?.color ?? new THREE.Color('#b7cbdc') }; // the live fog colour, so panes follow the time of day
   const zero = { value: 0 }, night = sky?.night ?? zero, time = sky?.time ?? zero, rain = sky?.rain ?? zero, horizon = sky?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
   const look = { vertexColors: true, shadowSide: THREE.DoubleSide };
   const mat = physical ? new THREE.MeshStandardMaterial({ ...look, roughness: 1, metalness: 0 }) : new THREE.MeshLambertMaterial(look);
   const flood = mat.userData.flood = { value: 1 };
   mat.onBeforeCompile = (s) => {
+    if (photo) Object.assign(s.uniforms, photo.uniforms);
     s.uniforms.uFlood = flood; s.uniforms.uNight = night; s.uniforms.uClock = time; s.uniforms.uRain = rain; s.uniforms.uHorizon = horizon; s.uniforms.uHaze = haze;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aKind;\nvarying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind, vPane, vRoom;')
@@ -149,22 +153,27 @@ export function surfaceMaterial(THREE, sky, fog, physical = false) {
         vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vPane = floor(aKind / 32.0); vKind = aKind - 32.0 * vPane; vRoom = step(abs(vKind - 17.0), 0.5); vKind -= 2.0 * vRoom;
         vSpot = position; vWall = min(0.55 - 0.5 * normal.y, 0.7); // lit from below`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\n${SURFACE_PARS}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = surface(diffuseColor.rgb);')
+      .replace('#include <common>', `#include <common>\n${photo ? photo.glsl : NO_PHOTOS}${SURFACE_PARS}${photo ? PHOTO_LAY : 'float photoShare() { return 0.0; } void layPhoto(inout vec3 c) {}'}`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\nsLaid = photoShare(); diffuseColor.rgb = surface(diffuseColor.rgb);\nlayPhoto(diffuseColor.rgb);')
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        ${physical ? 'if (abs(vKind - 1.5) < 0.6) normal = masonry(normal);' : ''}
+        ${physical ? 'if (abs(vKind - 1.5) < 0.6) normal = mix(normal, masonry(normal), vKind < 1.5 ? 1.0 - sLaid : 1.0);' : ''}
+        if (sLaid > 0.0) {
+          vec3 Y = viewMatrix[1].xyz, T = abs(dot(normal, Y)) > 0.99 ? viewMatrix[0].xyz : normalize(cross(Y, normal));
+          normal = photoBend(normal, T, cross(normal, T), sPhoto.tilt * sLaid);
+        }
         if (vKind > 13.5 && vKind < 15.5) { // no pane is quite upright or quite flat, so each mirrors its own piece of the street
           float bend = sNoise(vSurf * 0.8 + vPane * 5.0) - 0.5;
           normal = normalize(normal + mat3(viewMatrix) * vec3(sin(vPane * 2.4) + bend, sin(vPane * 4.1 + 1.0) + bend, cos(vPane * 2.4) - bend) * 0.016);
         }`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, sPhoto.occlusion, sLaid);')
       .replace('#include <opaque_fragment>', `outgoingLight = wetLook(outgoingLight, normal, normalize(vViewPosition), (normal * mat3(viewMatrix)).y);
 ${physical ? COATED_PANES : PANES}
         #include <opaque_fragment>`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (uNight > 0.0) totalEmissiveRadiance += uNight * nightLight(diffuseColor.rgb, normalize(vViewPosition), normal);');
   };
-  mat.customProgramCacheKey = () => 'landmark-surface';
+  mat.customProgramCacheKey = () => `landmark-surface${photo ? '-photo' : ''}`;
   return mat;
 }
 
@@ -186,9 +195,53 @@ const COATED_PANES = /* glsl */ `
           outgoingLight = totalEmissiveRadiance + mix(day, uHaze * street.rgb * paneMirror(V, normal), street.a) + uHaze * 0.012 * (1.0 - uNight);
         }`;
 
+const NO_PHOTOS = /* glsl */ `
+struct Photo { vec3 tint; vec2 tilt; float occlusion; float roughness; };
+#define PHOTO_NONE Photo(vec3(1.0), vec2(0.0), 1.0, 0.85)
+const float photoOn = 0.0;
+vec3 photoBend(vec3 n, vec3 right, vec3 up, vec2 tilt) { return n; }
+`;
+// Bricks, tiles, plaster and boards come from the photo whole. Granite keeps its drawn blocks: each is cut from the inside of
+// one photographed slab (0.6 x 0.9 m, laid on its side), so the photo's own joints never show.
+const PHOTO_LAY = /* glsl */ `
+float photoShare() {
+  vec2 dx = dFdx(vSurf), dy = dFdy(vSurf);
+  vec3 across = cross(dFdx(vSpot), dFdy(vSpot));
+  int k = int(vKind + 0.5);
+  if (photoOn <= 0.0 || k == 0 || k == 5 || k == 9 || (k > 9 && k < 18) || k > 19) return 0.0;
+  // Bricks and tiles show from afar; the grain of plaster, stone and boards is gone much sooner.
+  float wide = max(abs(dx.x) + abs(dy.x), abs(dx.y) + abs(dy.y)), end = k == 1 || k == 3 ? 0.3 : k == 7 ? 0.15 : 0.08;
+  if (wide > end) return 0.0;
+  // On round shafts and cones the metres along the wall run together: those stay drawn.
+  return photoOn * (1.0 - smoothstep(0.6 * end, end, wide)) * smoothstep(0.5, 0.8, abs(dx.x * dy.y - dx.y * dy.x) / max(length(across), 1e-9));
+}
+void layPhoto(inout vec3 c) {
+  if (sLaid <= 0.0) return;
+  int k = int(vKind + 0.5);
+  bool stone = k == 2 || k == 4 || k == 8 || k == 19, yellow = k == 1 && c.g > 0.58 * c.r;
+  int i = stone ? 6 : k == 1 ? (yellow ? 1 : 0) : k == 3 ? 2 : k == 6 ? 3 : k == 7 ? 4 : 5;
+  float scale = stone ? 0.8 : k == 7 ? 0.52 : 1.0; // boards 22 cm wide, not 11
+  vec2 p = vSurf, dx = dFdx(vSurf) * scale, dy = dFdy(vSurf) * scale;
+  if (stone) {
+    vec2 size = k == 2 ? vec2(1.05, 0.48) : k == 4 ? vec2(0.36, 0.3) : vec2(1.0, 0.5);
+    float row = floor(p.y / size.y), x = p.x + mod(row, 2.0) * size.x * 0.5, one = floor(x / size.x);
+    vec2 slab = floor(vec2(3.0, 2.0) * fract(vec2(one * 0.618 + row * 0.38, one * 0.414 + row * 0.732))) * vec2(0.6, 0.9);
+    p = slab + vec2(p.y - row * size.y, x - one * size.x) * scale + vec2(0.08, 0.03);
+    dx = dx.yx; dy = dy.yx;
+  } else p *= scale;
+  sPhoto = photoPick(i, p, dx, dy);
+  if (stone) sPhoto.tilt = sPhoto.tilt.yx;
+  // Dressed stone is smoother than the slab in the photo, and yellow bricks are laid closer than those in theirs.
+  float full = k == 2 || yellow ? 0.6 : stone ? 0.4 : 1.0;
+  sPhoto.tint = mix(vec3(1.0), sPhoto.tint, full); sPhoto.tilt *= full;
+  c *= mix(vec3(1.0), sPhoto.tint, sLaid);
+}
+`;
+
 const SURFACE_PARS = /* glsl */ `
 uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
 varying vec2 vSurf; varying vec3 vSpot; varying float vWall; flat varying float vKind, vPane, vRoom;
+Photo sPhoto = PHOTO_NONE; float sLaid = 0.0; // the photo on this pixel, and how much of it shows
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -248,17 +301,17 @@ vec3 surface(vec3 c) {
   }
   if (k == 1) { // hard-burnt bricks: some courses hold many, others hardly any; from afar only the average is left
     float row = floor(p.y / 0.1), burnt = sHash(vec2(floor(p.x / 0.3 + mod(row, 2.0) * 0.5) + 13.0, row + 37.0)), share = 0.62 * sNoise(p * vec2(0.4, 0.6) + 20.0) * (0.3 + sNoise(p * vec2(1.5, 3.2) + 5.0));
-    float dark = mix(smoothstep(-0.12, 0.2, share - burnt), share * 1.25, smoothstep(0.12, 0.5, max(px.y / 0.1, px.x / 0.3)));
+    float dark = mix(smoothstep(-0.12, 0.2, share - burnt), share * 1.25, max(sLaid, smoothstep(0.12, 0.5, max(px.y / 0.1, px.x / 0.3))));
     c *= mix(vec3(1.04, 1.01, 0.98), vec3(0.76, 0.74, 0.78), dark);
-    return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.22, c * 0.8 + 0.09, px);
+    return mix(sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.22, c * 0.8 + 0.09, px), c * 1.02, sLaid);
   }
   if (k == 2) return sBlocks(c * (0.94 + 0.12 * sNoise(p * 6.0)), p, vec2(1.05, 0.48), 0.035, 0.3, c * 0.5, px);
   if (k == 3) { // tiles from several firings, replaced here and there, and moss creeping up from the eaves
     float close = 1.0 - smoothstep(0.2, 0.6, max(px.x / 0.24, px.y / 0.36)), one = sHash(floor(p / vec2(0.24, 0.36) + 0.5) + 71.0) - 0.5;
-    c *= 1.0 + 0.34 * one * close + 0.3 * (sNoise(p * vec2(0.7, 0.35) + 13.0) - 0.5);
+    c *= 1.0 + 0.34 * one * close * (1.0 - sLaid) + 0.3 * (sNoise(p * vec2(0.7, 0.35) + 13.0) - 0.5);
     c = mix(c, vec3(0.09, 0.095, 0.055), 0.4 * smoothstep(0.55, 0.85, sNoise(p * vec2(1.1, 0.5) + 51.0)));
   }
-  if (k == 3) return c * (1.0 - 0.34 * sLine(p.y, 0.36, 0.08, px.y) - 0.2 * sLine(p.x, 0.24, 0.05, px.x));
+  if (k == 3) return c * (1.0 - (1.0 - sLaid) * (0.34 * sLine(p.y, 0.36, 0.08, px.y) + 0.2 * sLine(p.x, 0.24, 0.05, px.x)) - 0.12 * sLaid);
   if (k == 4) return sBlocks(c, p, vec2(0.36, 0.3), 0.03, 0.3, c * 0.5, px);
   if (k == 5) return c * (1.0 - 0.3 * sLine(p.x, 0.62, 0.06, px.x)) * (0.9 + 0.2 * sNoise(vec2(p.x * 2.2, p.y * 0.3) + 9.0));
   if (k == 6) { // lime plaster: coats of slightly different age, chalky where the sun has bleached it, and a fine grain
@@ -266,7 +319,7 @@ vec3 surface(vec3 c) {
     c = mix(c, dot(c, vec3(0.34)) * vec3(1.06, 1.0, 0.9), 0.34 * smoothstep(0.4, 0.75, coat));
     return c * (1.0 + 0.1 * (sNoise(p * 16.0) - 0.5) * (1.0 - smoothstep(0.02, 0.07, max(px.x, px.y))));
   }
-  if (k == 7) return c * (1.0 - 0.4 * sLine(p.x, 0.22, 0.03, px.x));
+  if (k == 7) return c * (1.0 - (0.4 - 0.4 * sLaid) * sLine(p.x, 0.22, 0.03, px.x));
   if (k == 16) { // old bronze: brown where it is sheltered, pale green on what faces the sky and where the rain runs down
     float bend = 1.6 * sNoise(vec2(vSpot.x - vSpot.z, vSpot.y) * 2.3 + 60.0);
     float cloud = 0.6 * sNoise(vSpot.xy * 1.7 + vSpot.z + 60.0) + 0.4 * sNoise(vSpot.zy * 4.6 + vSpot.x + 60.0);
