@@ -87,7 +87,7 @@
   (shop level 10 in `path()`). `shots/canal-street.txt` has the flood lamps on the gable: wide and weak, a narrow one draws a hard circle.
 - Bridges and quays come from the game as one mesh; the alpha of its colour says what each triangle is (`bridges/bridge-structure` in `compile.cpp`). Water has its
   kind in the red channel: canals are calm and mirror the houses, the river has waves.
-- Snow and streets: what cars drive on (`F_ROAD`) is mostly bare, unless the shot has a `trod` path. Trees beyond `--mid` are models with fewer twigs (`--trees`, .4 in winter); all trees are instanced, so their number costs next to nothing.
+- Snow and streets: what cars drive on (`F_ROAD`) is mostly bare, unless the shot has a `trod` path. Trees are full models at every distance: far ones share the models of the near ones (`--trees 1`, the default), which is cheaper than a second, simpler set. With fewer twigs (`--trees .4`) a hill of bare trees looks like a hill of poles.
 - Smoke: `gbg-compile` finds the chimneys as small level tops of the houses' walls and puts a box on one in sixteen; `smoke()` in `pathtrace.wgsl` steps through it.
   `smoke x z  height length` in a file of extras adds one, for the heat plant. Rays stop at it only when `smoky` is set: seen directly or in a mirror.
 
