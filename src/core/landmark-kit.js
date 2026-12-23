@@ -1,7 +1,7 @@
 // Toolbox for hand-built landmarks: a palette whose colours carry a surface pattern, a small modelling kit, one shared
 // material, and helpers that swap an extruded data footprint for a model standing on the terrain.
 // Used by the landmarks-*.js features: `const { kit, mat, group, replace, site, circle, solid } = await createSites(ctx, name)`.
-import { flatToXZArray, pointInRing } from './geo.js';
+import { flatNormals, flatToXZArray, pointInRing } from './geo.js';
 
 export const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
@@ -260,9 +260,14 @@ export function createKit(THREE) {
         size += a.length;
       },
       tris(list, hex, matrix = null) {
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute(list, 3));
-        p.add(g, hex, matrix, true);
+        const a = new Float32Array(list), e = matrix?.elements;
+        if (e) for (let i = 0; i < a.length; i += 3) {
+          const x = a[i], y = a[i + 1], z = a[i + 2], w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]);
+          a[i] = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w; a[i + 1] = (e[1] * x + e[5] * y + e[9] * z + e[13]) * w; a[i + 2] = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
+        }
+        color.set(hex);
+        chunks.push([size, a, flatNormals(a), color.r, color.g, color.b, KIND_OF.get(hex) ?? 0]);
+        size += a.length;
       },
       box(w, h, d, hex, x, y, z) { p.add(new THREE.BoxGeometry(w, h, d), hex, at(x, y, z)); },
       block(x0, x1, y0, y1, z0, z1, hex) { p.box(x1 - x0, y1 - y0, z1 - z0, hex, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); },
