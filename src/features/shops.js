@@ -666,49 +666,61 @@ function frameFor(c, T, r) {
   if (c.r + c.g + c.b > 1.5) c.set(T.fg);
   return '#' + c.multiplyScalar(0.45 + 0.35 * r).getHexString();
 }
+// Three kinds of shopfront: painted wood with pilasters, slim aluminium, and glass set between stone piers.
+const CARVED = 0, SLIM = 1, PIERS = 2;
+const NEWER = new Set(['mode', 'elektronik', 'optiker', 'bank', 'resa', 'gym', 'klinik', 'apotek', 'kontor', 'tryck', 'frisor', 'halsa']);
+const frontFor = (type, r) => (NEWER.has(type) ? (r < 0.25 ? CARVED : r < 0.75 ? SLIM : PIERS) : r < 0.62 ? CARVED : r < 0.76 ? SLIM : PIERS);
+const ALUMINIUM = ['#26292c', '#3a3d40', '#4c4238', '#7f8587', '#d9d7d0'], PIER = ['#8d877c', '#a39a88', '#77736d', '#9a8472'];
+const CHAIRS = ['#26282a', '#6b4a2e', '#a67c48', '#3b5040', '#7f2d2a', '#d8d2c4'];
 const FLOWERS = ['#d8436a', '#f0b429', '#fbeff0', '#a24fa8', '#e8703a'];
 
 function buildShop(t, panes, s, atlas) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
   t.frame(s); panes.frame(s);
   const group = hoursOf(s.type), late = group > 3 ? 1 : -1; // negative glow: goes out at closing time
-  const frame = frameFor(t.c, T, h('f'));
+  const style = frontFor(s.type, h('y')), slim = style === SLIM, pick = (list, k) => list[Math.floor(h(k) * list.length) % list.length];
+  const frame = slim ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = slim ? 0.13 : 0.27; // face: how far the sign board stands out
 
   // Window and door, mirrored half of the time. On a slope the door is at the upper end, where you can walk in.
   const f = atlas.fronts[s.look], plain = s.drop > 0.12 ? s.lean > 0 : h('m') < 0.5;
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer or cooler
   const light = `rgb(${lamp | 0},${lamp * (0.93 + 0.07 * cool) | 0},${lamp * (0.84 + 0.16 * cool) | 0})`;
   panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], 0.8 * late, (plain ? 1 : -1) * (s.w + 100 * group));
-  t.k = WOOD;
+  t.k = paint;
   // Joinery in front of the glass. `at` places it as fractions of the width from the window end; the door is at the other.
   const at = (a, b) => { const p = (a - 0.5) * s.w, q = (b - 0.5) * s.w; return plain ? [p, q] : [-q, -p]; };
-  const m = 0.045 / s.w, door = 0.765, dark = '#' + t.c.set(frame).multiplyScalar(0.7).getHexString();
-  t.k = BOARD;
-  t.bar(...at(0, door), 0, 0.46, 0.07, 0.15, h('st') < 0.5 ? '#8a857c' : frame);       // under the window
-  t.bar(...at(0, door), 0.46, 0.53, 0.07, 0.24, dark);                               // sill
-  t.k = WOOD;
-  for (const x of [m, h('mu') < 0.5 ? door / 2 : door * 0.64, door]) t.bar(...at(x - m, x + m), 0.53, 2.72, 0.07, 0.15, frame);
+  const m = (slim ? 0.028 : 0.045) / s.w, door = 0.765, dark = '#' + t.c.set(frame).multiplyScalar(0.7).getHexString();
+  t.k = slim ? 0 : style === PIERS ? STONE : BOARD;
+  t.bar(...at(0, door), 0, 0.46, 0.07, 0.15, style === PIERS ? pick(PIER, 'p') : slim || h('st') < 0.5 ? frame : '#8a857c');       // under the window
+  t.k = slim ? 0 : BOARD;
+  t.bar(...at(0, door), 0.46, slim ? 0.49 : 0.53, 0.07, slim ? 0.17 : 0.24, dark);                               // sill
+  t.k = paint;
+  for (const x of slim && h('mu') < 0.4 ? [m, door] : [m, h('mu') < 0.5 ? door / 2 : door * 0.64, door]) t.bar(...at(x - m, x + m), 0.53, 2.72, 0.07, 0.15, frame);
   t.bar(...at(1 - 2 * m, 1), 0, 2.72, 0.07, 0.15, frame);
   t.bar(...at(0, 1), 2.7, 2.8, 0.07, 0.17, frame);
-  t.bar(...at(0, 1), 2.28, 2.34, 0.07, 0.14, frame);                                 // transom over window and door
+  if (slim) t.bar(...at(door, 1), 2.28, 2.32, 0.07, 0.14, frame);
+  else t.bar(...at(0, 1), 2.28, 2.34, 0.07, 0.14, frame);                                 // transom over window and door
   t.bar(...at(door + m, 1 - 2 * m), 0, 0.44, 0.07, 0.12, dark);                      // foot of the door
   for (const x of [door + 2.2 * m, 1 - 3.2 * m]) t.bar(...at(x - m, x + m), 0.44, 2.28, 0.07, 0.12, dark);
   t.k = METAL;
-  t.bar(...at(door + 4.4 * m, door + 5.2 * m), 1.0, 1.5, 0.12, 0.18, '#d6b25a');       // handle
+  t.bar(...at(door + 4.5 * m, door + 4.5 * m + 0.028 / s.w), 0.92, 1.52, 0.125, 0.165, style === CARVED ? '#a8873f' : '#b4b8ba');       // handle
   t.k = 0;
-  // Door sign: a green spot that turns red after closing time.
-  const [u0, u1] = at(0.885, 0.885), u = (u0 + u1) / 2, r = 0.045;
-  t.quad([[u - 0.16, 1.55, 0.1], [u + 0.16, 1.55, 0.1], [u + 0.16, 1.77, 0.1], [u - 0.16, 1.77, 0.1]], '#f5f1e6', undefined, 0.3);
-  for (const [w, y] of [[0.11, 1.6], [0.07, 1.575]]) t.quad([[u - w, y, 0.102], [u + w, y, 0.102], [u + w, y + 0.012, 0.102], [u - w, y + 0.012, 0.102]], '#55504a');
-  t.quad([[u - r, 1.65, 0.105], [u + r, 1.65, 0.105], [u + r, 1.74, 0.105], [u - r, 1.74, 0.105]], '#2c6b3c', undefined, 0.5);
-  if (late < 0) t.quad([[u - r, 1.65, 0.11], [u + r, 1.65, 0.11], [u + r, 1.74, 0.11], [u - r, 1.74, 0.11]], '#b3261e', undefined, -2);
+  // Card on the door, "Öppet"; the one behind it, "Stängt", comes forward after closing time.
+  const [u0, u1] = at(0.885, 0.885), u = (u0 + u1) / 2, card = (y0, d, uv, glow) => t.quad([[u - 0.15, y0, d], [u + 0.15, y0, d], [u + 0.15, y0 + 0.15, d], [u - 0.15, y0 + 0.15, d]], '#ffffff', uv, glow);
+  card(1.55, 0.1, atlas.cards[0], 0.3);
+  if (late < 0) card(1.55, 0.11, atlas.cards[1], -2);
   // Pilasters, and a plinth that reaches down to the pavement on a slope.
-  t.k = WOOD;
-  t.box(-hw - 0.12, -hw + 0.12, -s.drop - 0.3, 2.85, 0, 0.2, frame);
-  t.box(hw - 0.12, hw + 0.12, -s.drop - 0.3, 2.85, 0, 0.2, frame);
-  for (const u of [-hw, hw]) { // foot and head of each pilaster
-    t.box(u - 0.16, u + 0.16, -s.drop - 0.3, 0.3, 0, 0.25, frame);
-    t.box(u - 0.16, u + 0.16, 2.62, 2.8, 0, 0.25, frame);
+  t.k = style === PIERS ? STONE : paint;
+  if (style === CARVED) {
+    t.box(-hw - 0.12, -hw + 0.12, -s.drop - 0.3, 2.85, 0, 0.2, frame);
+    t.box(hw - 0.12, hw + 0.12, -s.drop - 0.3, 2.85, 0, 0.2, frame);
+    for (const u of [-hw, hw]) { // foot and head of each pilaster
+      t.box(u - 0.16, u + 0.16, -s.drop - 0.3, 0.3, 0, 0.25, frame);
+      t.box(u - 0.16, u + 0.16, 2.62, 2.8, 0, 0.25, frame);
+    }
+  } else for (const side of [-1, 1]) {
+    const [a, b] = slim ? [hw - 0.03, hw + 0.05] : [hw - 0.2, hw + 0.14];
+    t.box(Math.min(side * a, side * b), Math.max(side * a, side * b), -s.drop - 0.3, 2.82, 0, slim ? 0.16 : 0.22, slim ? frame : pick(PIER, 'p'));
   }
   t.k = STONE;
   t.box(-hw, hw, -s.drop - 0.3, 0.04, 0, 0.14, '#7d7870');
@@ -716,11 +728,16 @@ function buildShop(t, panes, s, atlas) {
   if (s.drop > 0.4) t.box(...at(door + m, 1 - 2 * m), -s.drop - 0.3, 0.02, 0.1, 0.55, '#8d8a83'); // a level step to stand on
   // Fascia with the name.
   const signW = Math.min(4.8, s.w - 0.2) / 2, signH = signW / SIGN_ASPECT;
-  t.k = BOARD;
-  t.box(-hw - 0.15, hw + 0.15, 2.8, 3.46, 0, 0.27, T.bg, false, late);
-  t.box(-hw - 0.2, hw + 0.2, 3.44, 3.52, 0, 0.36, T.bg, false, 0.5 * late); // cornice, throws a shadow line
+  t.k = slim ? 0 : BOARD;
+  if (slim) t.box(-hw - 0.05, hw + 0.05, 2.8, 3.44, 0, face, T.bg, false, late);
+  else {
+    t.box(-hw - 0.15, hw + 0.15, 2.8, 3.46, 0, face, T.bg, false, late);
+    if (style === PIERS) t.k = STONE;
+    t.box(-hw - 0.2, hw + 0.2, 3.44, 3.52, 0, 0.36, style === PIERS ? pick(PIER, 'p') : T.bg, false, style === PIERS ? 0 : 0.5 * late); // cornice, throws a shadow line
+  }
+  t.k = slim ? 0 : BOARD;
   t.coarse = true;
-  t.quad([[-signW, 3.13 - signH, 0.29], [signW, 3.13 - signH, 0.29], [signW, 3.13 + signH, 0.29], [-signW, 3.13 + signH, 0.29]], '#ffffff', atlas.signs[s.type][s.nameIdx], late);
+  t.quad([[-signW, 3.13 - signH, face + 0.02], [signW, 3.13 - signH, face + 0.02], [signW, 3.13 + signH, face + 0.02], [-signW, 3.13 + signH, face + 0.02]], '#ffffff', atlas.signs[s.type][s.nameIdx], late);
   t.coarse = false; t.k = 0;
 
   const shuts = late < 0 ? 0.15 + 0.6 * h('z') : 0; // when in the closing hour this one clears up
@@ -729,8 +746,8 @@ function buildShop(t, panes, s, atlas) {
     const k = Math.floor(h('s') * STRIPES.length), uv = atlas.stripes[k], out = 1.25, yb = 2.32, yt = 2.82, yv = yb - 0.22;
     t.k = CLOTH; t.t = shuts;
     // The cloth sags a little between the wall and the front bar, and its edge hangs down in tongues, one per stripe.
-    const mid = [(yb + yt) / 2 - 0.05, (out + 0.28) / 2], half = (uv[1] + uv[3]) / 2;
-    for (const [y0, d0, y1, d1, v0, v1] of [[yb, out, ...mid, uv[1], half], [...mid, yt, 0.28, half, uv[3]]]) {
+    const root = face + 0.01, mid = [(yb + yt) / 2 - 0.05, (out + root) / 2], half = (uv[1] + uv[3]) / 2;
+    for (const [y0, d0, y1, d1, v0, v1] of [[yb, out, ...mid, uv[1], half], [...mid, yt, root, half, uv[3]]]) {
       t.coarse = true;
       t.quad([[-hw, y0, d0], [hw, y0, d0], [hw, y1, d1], [-hw, y1, d1]], '#ffffff', [uv[0], v0, uv[2], v1]);
       t.coarse = false;
@@ -770,22 +787,65 @@ function buildShop(t, panes, s, atlas) {
   }
   if (T.buckets && s.room > 1.2) {
     for (let i = 0; i < 5; i++) {
-      const u = -hw + 0.5 + i * 0.5;
-      t.box(u - 0.15, u + 0.15, y, y + 0.35, 0.3, 0.6, '#7d8a8c');
-      t.box(u - 0.2, u + 0.2, y + 0.35, y + 0.65, 0.25, 0.65, FLOWERS[(i + s.seed) % FLOWERS.length]);
+      bouquet(t, -hw + 0.5 + i * 0.5, y, 0.45, FLOWERS[(i + s.seed) % FLOWERS.length], s.seed + i);
     }
   } else if (seating) {
-    const cloth = STRIPES[Math.floor(h('s') * STRIPES.length)];
+    const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch');
     for (const u of [-hw + 1, hw - 1.2]) {
       const d = 1.55;
-      t.box(u - 0.3, u + 0.3, y + 0.7, y + 0.74, d - 0.3, d + 0.3, '#d9d2c2');
-      t.box(u - 0.03, u + 0.03, y, y + 0.7, d - 0.03, d + 0.03, '#2a2a2a', true);
-      for (const side of [-1, 1]) {
-        const cu = u + side * 0.62;
-        t.box(cu - 0.2, cu + 0.2, y + 0.4, y + 0.46, d - 0.2, d + 0.2, cloth, true);
-        t.box(cu + side * 0.2 - 0.02, cu + side * 0.2 + 0.02, y, y + 0.88, d - 0.2, d + 0.2, cloth, true);
-      }
+      cafeTable(t, u, y, d, wood);
+      for (const side of [-1, 1]) cafeChair(t, u + side * 0.62, y, d, side, seat);
     }
   }
   t.t = 0;
+}
+
+/** Upright cylinder with `n` sides (even, at least 6) and a lid; `foot` is its radius at the bottom. */
+function drum(t, u, d, y0, y1, r, n, color, lid = color, foot = r) {
+  const at = (i, y) => { const q = y === y1 ? r : foot, a = i * 2 * Math.PI / n; return [u + Math.cos(a) * q, y, d - Math.sin(a) * q]; };
+  for (let i = 0; i < n; i++) {
+    t.quad([at(i, y0), at(i + 1, y0), at(i + 1, y1), at(i, y1)], color);
+    if (i % 2 === 0) t.quad([[u, y1, d], at(i, y1), at(i + 1, y1), at(i + 2, y1)], lid);
+  }
+}
+
+/** Zinc bucket of cut flowers. */
+function bouquet(t, u, y, d, color, seed) {
+  t.k = METAL; drum(t, u, d, y, y + 0.32, 0.155, 12, '#7f8a8c', '#27331f', 0.115); t.k = 0;
+  for (let i = 0; i < 9; i++) { // leaves lean out over the rim, two-sided
+    const a = i * 0.7 + seed, cu = Math.cos(a), cd = Math.sin(a), g = i % 2 ? '#3f6b35' : '#55803f';
+    const leaf = [[u + cu * 0.06 - cd * 0.03, y + 0.3, d + cd * 0.06 + cu * 0.03], [u + cu * 0.06 + cd * 0.03, y + 0.3, d + cd * 0.06 - cu * 0.03], [u + cu * 0.2 + cd * 0.02, y + 0.52, d + cd * 0.2 - cu * 0.02], [u + cu * 0.17 - cd * 0.04, y + 0.5, d + cd * 0.17 + cu * 0.04]];
+    t.quad(leaf, g); t.quad([...leaf].reverse(), g);
+  }
+  for (let i = 0; i < 18; i++) { // tulips on a dome, golden-angle spread
+    const q = Math.sqrt((i + 0.5) / 18), a = i * 2.4 + seed, cu = u + Math.cos(a) * q * 0.155, cd = d + Math.sin(a) * q * 0.155, top = y + 0.68 - q * q * 0.17 + (i % 3) * 0.015;
+    drum(t, cu, cd, top - 0.04, top, 0.036, 6, color);
+    drum(t, cu, cd, top, top + 0.035, 0.02, 6, color, color, 0.036);
+    if (i % 2) t.box(cu - 0.006, cu + 0.006, y + 0.3, top - 0.04, cd - 0.006, cd + 0.006, '#4b7338', true);
+  }
+}
+
+/** Round table on one foot, with two cups. */
+function cafeTable(t, u, y, d, color) {
+  drum(t, u, d, y + 0.70, y + 0.73, 0.34, 16, color);
+  t.k = METAL;
+  t.box(u - 0.025, u + 0.025, y, y + 0.7, d - 0.025, d + 0.025, '#2a2c2e', true);
+  t.box(u - 0.22, u + 0.22, y, y + 0.03, d - 0.03, d + 0.03, '#2a2c2e', true); t.box(u - 0.03, u + 0.03, y, y + 0.03, d - 0.22, d + 0.22, '#2a2c2e', true);
+  t.k = 0;
+  for (const [a, b] of [[-0.17, 0.05], [0.16, -0.06]]) {
+    drum(t, u + a, d + b, y + 0.73, y + 0.74, 0.065, 8, '#f4f1ea');
+    drum(t, u + a, d + b, y + 0.74, y + 0.8, 0.036, 8, '#f4f1ea', '#4a2f1d');
+  }
+}
+
+/** Light café chair whose back is on the `side` away from the table. */
+function cafeChair(t, u, y, d, side, color) {
+  const w = 0.19, leg = 0.013;
+  for (const a of [-1, 1]) for (const b of [-1, 1]) {
+    const back = a === side;
+    t.box(u + a * w - leg, u + a * w + leg, y, y + (back ? 0.86 : 0.44), d + b * w - leg, d + b * w + leg, color, true);
+  }
+  t.box(u - w - 0.02, u + w + 0.02, y + 0.43, y + 0.46, d - w - 0.02, d + w + 0.02, color, true);
+  t.box(u - w, u + w, y + 0.2, y + 0.215, d - w - 0.01, d - w + 0.01, color, true); t.box(u - w, u + w, y + 0.2, y + 0.215, d + w - 0.01, d + w + 0.01, color, true);
+  for (const [y0, y1] of [[0.56, 0.64], [0.74, 0.86]]) t.box(u + side * w - 0.01, u + side * w + 0.01, y + y0, y + y1, d - w, d + w, color, true);
 }
