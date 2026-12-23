@@ -7,25 +7,22 @@ const GROUND = ['roads', 'paths', 'landuse', 'terrain', 'ground', 'bridge-surfac
 
 export function addWetGround(ctx) {
   const wet = new Map(); // material -> what to put back
-  let pending = false, countdown = 0;
+  let raining = false, countdown = 0;
   const stop = () => { for (const [m, old] of wet) dry(m, old); wet.clear(); };
   ctx.sky.onChange((sky) => {
     if (!sky.rain) stop();
-    pending = !!sky.rain;
+    raining = !!sky.rain;
   });
-  // Looks for materials during updates, as the first ones run after every feature has built its meshes.
+  // Looks for materials as long as it rains: streets are built around the rider, and some stone comes only with them.
   ctx.onUpdate((dt) => {
-    if (!pending || (countdown -= dt) > 0) return;
+    if (!raining || (countdown -= dt) > 0) return;
     countdown = 0.5;
-    if (soakAll()) pending = false;
+    soakAll();
   });
   const soakAll = () => {
     for (const name of GROUND) ctx.scene.getObjectByName(name)?.traverse((o) => add(o));
-    // Pavements and road wear are built around the rider as they go; one tile that has both is enough
-    // to find their shared materials.
-    const tile = ctx.scene.getObjectByName('street-details')?.children.find((o) => o.isGroup && o.children.length > 2);
-    tile?.children.forEach(add);
-    return !!tile;
+    // Pavements and road wear are built in tiles around the rider.
+    for (const tile of ctx.scene.getObjectByName('street-details')?.children ?? []) for (const o of tile.children) if (!o.isInstancedMesh) add(o); // not lamps and bins
   };
   const add = ({ material: m }) => {
     if (!(m?.isMeshLambertMaterial || m?.isMeshStandardMaterial) || wet.has(m)) return;

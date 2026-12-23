@@ -39,6 +39,7 @@ export function createPost(ctx) {
   const rays = pass(RAYS, { depth: shared.depth, sunAt, aspect: { value: 1 } });
   const wet = { value: 0 }; // 1 while it rains
   const reflect = pass(MIRROR, { ...shared, map: { value: city.texture }, world: { value: camera.matrixWorld } });
+  reflect.material.name = 'wet mirror'; // tests/wet-streets.mjs looks for it
   const lens = { value: new THREE.Vector2() }; // where the blur starts (m), and how wide it gets (part of the screen height)
   const defocus = pass(DEFOCUS, { ...shared, lens, map: { value: city.texture }, aspect: { value: 1 } });
   const final = pass(FINAL, {
@@ -319,7 +320,7 @@ const FINAL = /* glsl */`
       float amount = (1.0 - 0.55 * smoothstep(0.35, 0.95, luma)) * (1.0 - smoothstep(fog.x, fog.y, dist)) * smoothstep(reachFar, reachFar * 0.6, dist);
       col *= mix(vec3(1.0), mix(vec3(0.24, 0.25, 0.30), vec3(1.0), open), amount);
     }
-    float shine = wet * (1.0 - texture2D(map, vUv).a);
+    float shine = wet > 0.0 ? 1.0 - texture2D(map, vUv).a : 0.0;
     if (shine > 0.015) {
       vec4 sum = vec4(0.0);
       vec2 step_ = 1.6 / vec2(textureSize(mirror, 0));
