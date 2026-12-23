@@ -57,6 +57,17 @@ function* plan(ctx, segments, landuse, pick) {
   yield;
 
   const ground = ctx.groundAt ?? ctx.heightAt, solid = (x, z) => ctx.postAt?.(x, z, 0.5, 1, 0.01) || ctx.postAt?.(x, z, 0.5, -1, -0.01);
+  const docks = new Grid(20); // bike-share.js
+  for (const s of ctx.bikeShare?.stations || []) docks.insert(s, s.x - 9, s.z - 9, s.x + 9, s.z + 9);
+  /** Does the asphalt of that bay (from under the aisle to just behind it) stay clear of the bike-share stations? */
+  function clearOfDocks(x, z, nx, nz) {
+    const long = 3.3, wide = BAY / 2 + 0.15, room = 0.4, bx = x + nx * 1.8, bz = z + nz * 1.8;
+    return !docks.at(bx, bz).some((s) => {
+      const ux = Math.sin(s.heading), uz = Math.cos(s.heading), dx = s.x - bx, dz = s.z - bz, c = Math.abs(ux * nx + uz * nz), k = Math.abs(ux * nz - uz * nx);
+      return Math.abs(dx * nx + dz * nz) < long + s.halfLen * c + s.halfDepth * k + room && Math.abs(dx * nz - dz * nx) < wide + s.halfLen * k + s.halfDepth * c + room
+        && Math.abs(dx * ux + dz * uz) < s.halfLen + long * c + wide * k + room && Math.abs(dx * uz - dz * ux) < s.halfDepth + long * k + wide * c + room;
+    });
+  }
   /** Is a bay free whose front edge has its middle at x,z and which goes back along (nx, nz)? */
   function free(x, z, nx, nz) {
     const cx = x + nx * DEEP / 2, cz = z + nz * DEEP / 2;
@@ -66,6 +77,7 @@ function* plan(ctx, segments, landuse, pick) {
       if (Math.abs(dx * nx + dz * nz) < reach[0] && Math.abs(dx * nz - dz * nx) < reach[1]
         && Math.abs(dx * o.nx + dz * o.nz) < reach[0] && Math.abs(dx * o.nz - dz * o.nx) < reach[1]) return false;
     }
+    if (!clearOfDocks(x, z, nx, nz)) return false;
     const beside = new Set([-6, 6].flatMap((e) => [-6, 6].flatMap((f) => streets.around(cx + e, cz + f))));
     for (const u of [0.05, DEEP / 2, DEEP - 0.1]) for (const w of [-1, 0, 1]) {
       const px = x + nx * u - nz * w * BAY / 2, pz = z + nz * u + nx * w * BAY / 2;
@@ -273,6 +285,10 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     }
     yield* shapes(new Set(found.cars.map((c) => c.type)));
     yield* lay(found.rows);
+    const bays = new Grid(20);
+    for (const q of found.rows) bays.insert(q, Math.min(q[0], q[2], q[4], q[6]), Math.min(q[1], q[3], q[5], q[7]), Math.max(q[0], q[2], q[4], q[6]), Math.max(q[1], q[3], q[5], q[7]));
+    /** How far the asphalt under the bays lies above ctx.heightAt; 0: none here. */
+    ctx.baysAt = (x, z) => (bays.at(x, z).some((q) => pointInRing(x, z, q)) ? LIFT : 0);
     lines = paintedLines(ctx, ROOM_PAINT);
     ctx.scene.add(lines);
     const shade = found.cars.map((c) => ({ x: c.x, z: c.z, top: c.y + LIFT, w: c.type.width / 2 - 0.12, l: c.type.length / 2 - 0.1, turn: c.rot, dark: 0.88 })); // for sky-contact.js

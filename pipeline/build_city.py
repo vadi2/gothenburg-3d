@@ -17,7 +17,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import pack, clear_doorsteps, road_ends, road_widths, separate_tracks, street_access
+import clear_doorsteps, future_roads, pack, road_ends, road_widths, separate_tracks, street_access
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -182,8 +182,11 @@ def stretches(r, g0, houses):
 def roads(raw, blds):
     """Every road, path and track as a list of segments for roads.json."""
     segs, houses = [], Houses(blds)
-    for r in pq.read_table(raw / "segments.parquet").to_pylist():
-        g0 = proj_geom(wkb.loads(r["geometry"]))
+    raws = [(r, proj_geom(wkb.loads(r["geometry"]))) for r in pq.read_table(raw / "segments.parquet").to_pylist()]
+    future = future_roads.ids(raws)
+    for r, g0 in raws:
+        if r["id"] in future:
+            continue
         parts = [(ln, *rest) for g, *rest in stretches(r, g0, houses) for ln in lines(g.intersection(CLIP))]
         spans = iter(bridge_spans(r, [p[0] for p in parts], g0)) if r["subtype"] == "rail" else None
         for ln, tunnel, flags, level, (no, ow) in parts:
