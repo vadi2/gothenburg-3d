@@ -88,4 +88,7 @@ build/gbg-render --scene scenes/avenyn-film.gscn --flight shots/film-1.txt --fps
 ffmpeg -framerate 24 -i frames/%05d.png -c:v libx264 -crf 17 -pix_fmt yuv420p film.mp4
 ```
 
+The whole film: the workflow `Film` renders every shot of `shots/film` (push to a branch `film/<name>`); unpack its artifacts into one folder and
+`python3 renderer/tools/film-join.py <folder> film.mp4` cuts them together and adds the sound, which `tools/film-sound.py` makes from scratch.
+
 How it works and what is next: [NOTES.md](NOTES.md).
