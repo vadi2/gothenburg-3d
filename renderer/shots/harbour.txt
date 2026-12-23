@@ -1,0 +1,4 @@
+# One still per line: name, then options of gbg-render. See renderer/README.md.
+bridge    env assets/skies/clouds.hdr eye 27,24,-849 at -133,12,-559 focal 35 stop 5.6 sun 216 sunscale 6
+viking    env assets/skies/clouds.hdr eye -40,2.2,-662 at -160,10,-500 focal 28 stop 4 focus 60 sun 235 sunscale 4
+quay      env assets/skies/clouds.hdr eye -420,8,-480 at 0,20,-560 focal 50 stop 4 sun 60 sunscale 5
