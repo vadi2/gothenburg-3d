@@ -17,6 +17,7 @@ import { offPath } from './furniture.js';
 import { elbowRoom } from './elbow-room.js';
 import { cadParts } from './cad-parts.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
+import { bollardStone, placeGates, placeSeats, potGeo, crownGeo, seatGeo, walkSign, walkSignFine } from './street-walks.js';
 import { inInnerCity } from '../core/street-stone.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
 import { likeMesh } from '../core/warm-programs.js';
@@ -53,6 +54,7 @@ export default {
       tiles = yield* createTiles(ctx, group, streets, crossings, photo);
       yield;
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
+      while (ctx.seating && !ctx.seating.done) yield true; // then the tables outside cafés
       props = yield* createProps(ctx, group, streets, crossings, points);
       state.done = true;
     }
@@ -277,16 +279,19 @@ const NONE = 0, FULL = 1, DROPPED = 2, KERB_ONLY = 3;
 // state >> 2 = extra pavement steps needed to reach the wall behind it.
 const STEP_W = 1.8, MAX_STEPS = 3;
 const GRANITE = [0.7, 0.69, 0.66], PAVING = [0.74, 0.73, 0.7]; // tints of the pavement texture
-const SIDES = { haga: [0.78, 0.7, 0.6], dark: [0.62, 0.6, 0.58] }, GUTTER = [0.6, 0.55, 0.48], SMOOTH = [0.7, 0.68, 0.65]; // in streets of setts: up to the wall, the gutter, and lines of slabs
+const SIDES = { haga: [0.78, 0.7, 0.6], dark: [0.62, 0.6, 0.58], slabs: [0.95, 0.9, 0.82], mixed: [0.66, 0.66, 0.66] }, GUTTER = [0.6, 0.55, 0.48], SMOOTH = [0.7, 0.68, 0.65], SLABS = [0.84, 0.81, 0.76]; // in streets of setts: up to the wall, the gutter, and lines of slabs
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
   const near = p.hw + KERB_W / 2, mid = p.hw + PAVE_W / 2, far = p.hw + KERB_W + PAVE_W;
   if (streets.covering(qx(near), qz(near), M_CUT, 0.15)) return NONE;
+  // Across the mouth of a pedestrian street: no kerb, and two such streets share the paving where they cross.
+  const walk = streets.walkAt(qx(near), qz(near), p);
+  if (walk && p.setts) return NONE;
   // Two carriageways that meet between a pair of tram tracks: one street, no kerb between the tracks.
   if ([near - 1.6, near + 1.6].every((d) => streets.covering(qx(d), qz(d), M_RAIL)) && streets.covering(qx(near + 1.6), qz(near + 1.6), CARS)) return NONE;
-  let state = crossings.near(x, z, 2) ? DROPPED : FULL;
+  let state = walk || crossings.near(x, z, 2) ? DROPPED : FULL;
   for (const d of [near, mid, far]) {
     if (streets.covering(qx(d), qz(d), M_CUT)) { state = KERB_ONLY; break; }
     const minor = streets.covering(qx(d), qz(d), M_MINOR);
@@ -372,6 +377,9 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
     };
     if (p.setts === 'dark') { // Magasinsgatan: two lines of smooth slabs
       lay('granite', 0, 0.65, SMOOTH); lay('setts', 0.65, 0.95); lay('granite', 0.95, 1.6, SMOOTH); lay('setts', 1.6, width);
+    } else if (p.setts === 'slabs') lay('granite', 0, width);
+    else if (p.setts === 'mixed') { // slabs, with a band of two rows of setts between every two
+      for (let d = 0; d < width; d += 1.12) { lay('granite', d, Math.min(width, d + 0.9), SLABS); if (d + 0.9 < width) lay('setts', d + 0.9, Math.min(width, d + 1.12)); }
     } else if (p.setts) lay('setts', 0, width);
     else if (p.granite ??= inInnerCity(p.ax, p.az) ? 1 : -1, p.granite > 0) {
       // The Gothenburg footway: lines of long granite slabs with small setts between them and on both sides.
@@ -526,6 +534,15 @@ function* createProps(ctx, group, streets, crossings, points) {
   yield;
   kind(bollardGeo(THREE), lambert, bollards, { near: fine.bollardFine });
 
+  // Where streets for walking begin: granite bollards and the sign.
+  const gates = yield* placeGates(ctx, streets, bollards);
+  gates.stones = gates.stones.filter((it) => room.settle(it, post(0.14), () => false, 0));
+  gates.signs = gates.signs.filter((it) => room.settle(it, post(0.05), () => false, 0));
+  kind(bollardStone(THREE), lambert, gates.stones);
+  yield;
+  kind(walkSign(THREE), lambert, gates.signs, { near: walkSignFine });
+  yield;
+
   // Kerbside poles: walk back from the point, against the traffic, until clear of side streets.
   // Preferably not in the middle of a footpath: closer to the crossing or further back, or behind the path.
   const walked = (s) => s.cls !== 'steps' && s.level === 0 && s.width < 6;
@@ -536,7 +553,7 @@ function* createProps(ctx, group, streets, crossings, points) {
       if (first && b > from + 3) break;
       const qx = x - uz * off - ux * b, qz = z + ux * off - uz * b; // right-hand side
       const q = { x: qx, z: qz, rot: facing(-ux, -uz), ux, uz };
-      if (!free(qx, qz) || !room.fits(q, post(0.08))) continue;
+      if (!free(qx, qz) || streets.walkAt(qx, qz) || !room.fits(q, post(0.08))) continue;
       if (!ctx.nearestRoad(qx, qz, 0.6, walked)) return q;
       first ??= q;
     }
@@ -633,9 +650,10 @@ function* createProps(ctx, group, streets, crossings, points) {
 
   yield;
   for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards, post(0.1)],
-    ['sign', signs, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS]]) ctx.posts.push({ kind, items, parts });
+    ['sign', signs, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS],
+    ['bollard', gates.stones, post(0.14)], ['sign', gates.signs, post(0.05)]]) ctx.posts.push({ kind, items, parts });
 
-  const counts = { bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, crossingSigns: signs.length, signals: signals.length, stops: stops.length, shelters: shelters.length };
+  const counts = { gateBollards: gates.stones.length, walkSigns: gates.signs.length, bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, crossingSigns: signs.length, signals: signals.length, stops: stops.length, shelters: shelters.length };
   function* bikes() {
     const hoops = yield* placeHoops(ctx, streets, parking), all = yield* parkBikes(ctx, hoops);
     counts.bikeHoops = hoops.length; counts.parkedBikes = all.length;
@@ -646,6 +664,20 @@ function* createProps(ctx, group, streets, crossings, points) {
     kind(bikeGeo(THREE), lambert, all.filter((b) => b.low), { near: fine.lowBikeFine });
     ctx.posts.push({ kind: 'rack', items: hoops, parts: [[0, -0.35, 0, 0.35, 0.03]] },
       { kind: 'bike', items: all, parts: ({ lean }) => (Math.abs(lean) > 1 ? [[-0.4 * Math.sign(lean), -0.5, -0.4 * Math.sign(lean), 0.5, 0.35]] : [[0, -0.75, 0, 0.75, 0.08]]) });
+    yield;
+    const { seats, pots } = yield* placeSeats(ctx, streets);
+    counts.seats = seats.length; counts.pots = pots.length;
+    kind(seatGeo(THREE), lambert, seats);
+    // The pots come with their leaves: a bare stem in summer would look dead.
+    if (pots.length) ctx.later('potted-trees', async ({ texture }) => {
+      const map = await texture('materials/leaves.webp', { srgb: true, anisotropy: 2 });
+      kind(potGeo(THREE), lambert, pots);
+      kind(crownGeo(THREE), clearLens(new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide })), pots);
+      ctx.prepare(all, true);
+      ctx.posts.push({ kind: 'pot', items: pots, parts: [[0, 0, 0, 0, 0.42]] });
+      lx = Infinity;
+    }, { standard: true });
+    ctx.posts.push({ kind: 'seat', items: seats, parts: [[-0.75, 0, 0.75, 0, 0.25]] });
     lx = Infinity; // draw them now
   }
 

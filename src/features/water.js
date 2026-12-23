@@ -16,13 +16,13 @@ export default {
     const { water } = await ctx.load('water');
     const pos = [], kinds = [], lines = [];
     const deep = new THREE.Color('#465954'); // the river carries clay: grey-green, not blue
-    // The vertex colour is not a colour: r = still water, g = a pool with painted walls,
+    // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls,
     // b = lies lower than the streets (low-water.js). Draping to the hills keeps it.
     const flowing = new THREE.Color(0, 0, 0);
     for (const w of water) {
       if (w.r) {
         triangulateRings(w.r, 0.05, pos);
-        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : 0, w.c === 'swimming_pool' ? 1 : 0, isLow(w) ? 1 : 0);
+        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, w.c === 'swimming_pool' ? 1 : 0, isLow(w) ? 1 : 0);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
       } else if (w.l) {
         lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: flowing });
@@ -42,6 +42,16 @@ export default {
     ctx.water = { mesh, material: mat };
   },
 };
+
+/** Canals and the small rivers: houses, walls and trees stand close on both sides. */
+const NARROW = 0.6;
+function narrow(w) {
+  if (w.c !== 'river' && w.c !== 'canal') return false;
+  const r = w.r[0];
+  let a = 0;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) a += r[j] * r[i + 1] - r[i] * r[j + 1];
+  return Math.abs(a) / 200 < 1e6; // m2
+}
 
 /**
  * The lamps along the quays that the water mirrors at night, as uniforms [x, y, z, strength]. The nearest ones in
@@ -146,7 +156,8 @@ function waterMaterial(ctx, color, lamps) {
       // Ponds are brown and dark, a pool shows its painted floor.
       .replace('#include <color_fragment>', `
         float still = vColor.r;
-        diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.062, 0.072, 0.048), still), vec3(0.07, 0.36, 0.42), vColor.g);`)
+        diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.062, 0.072, 0.048), still), vec3(0.07, 0.36, 0.42), vColor.g);
+        diffuseColor.rgb *= 1.0 - 1.7 * still * (1.0 - still); // olive-black in the canals`)
       .replace('#include <normal_fragment_maps>', `
         vec2 wp = vWater.xz;
         vec3 toEye = cameraPosition - vWater;
@@ -187,7 +198,10 @@ ${mirror ? `
           skyCol = mix(skyCol, bank.rgb, bank.a * level);
         }` : `
         // No mirror image in Standard: a hint of the dark trees that stand round a pond.
-        skyCol *= mix(vec3(1.0), vec3(0.62, 0.7, 0.55), still * (1.0 - vColor.g) * (1.0 - uNight) * (1.0 - smoothstep(0.05, 0.13, rd.y)));`}
+        skyCol *= mix(vec3(1.0), vec3(0.62, 0.7, 0.55), still * (1.0 - vColor.g) * (1.0 - uNight) * (1.0 - smoothstep(0.05, 0.13, rd.y)));
+        // Between houses, the dull brown of their walls instead of the low sky.
+        float narrow = 4.0 * still * (1.0 - still);
+        if (narrow > 0.1) skyCol = mix(skyCol, uHorizon * vec3(0.4, 0.37, 0.31), 0.9 * (1.0 - smoothstep(0.13, 0.27, rd.y + 0.05 * gust.x)));`}
         float fres = 0.06 + 0.69 * pow(1.0 - max(dot(eye, wn), 0.0), 4.0);
         gl_FragColor.rgb = mix(gl_FragColor.rgb, skyCol, fres) + max(gl_FragColor.rgb - 0.6, 0.0) * fres;
         if (uNight > 0.02) {
