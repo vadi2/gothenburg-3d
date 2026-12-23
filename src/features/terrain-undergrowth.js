@@ -129,7 +129,7 @@ export default {
 /** Chooses a place for every boulder, log and stump, not in the garden of a house; pauses after each row. */
 function* place(ctx, free, garden) {
   const out = Object.fromEntries(Object.keys(KINDS).map((k) => [k, []]));
-  const { extent_m: [x0, z0, x1, z1] } = yield* wait(ctx.load('meta'));
+  const { extent_m: [x0, south, x1, north] } = yield* wait(ctx.load('meta')), z0 = -north, z1 = -south;
   const trees = new Grid(8);
   let count = 0;
   for (const t of ctx.trees.list) { if (ctx.terrain.woodAt(t.x, t.z) > 0) trees.insert(t, t.x, t.z, t.x, t.z); if (!(++count % 500)) yield; }

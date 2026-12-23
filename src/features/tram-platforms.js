@@ -3,7 +3,7 @@
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { Strips } from '../core/strips.js';
-import { ROAD_WIDTH } from './roads.js';
+import { roadWidth } from '../core/road-width.js';
 import { keepRight, SHIFT_STEP } from './trams.js';
 
 const TOP = 0.3;                        // m above the ground: 6 cm over the rails, low enough to ride across
@@ -49,7 +49,7 @@ function* build(ctx) {
   for (const s of segments) {
     if (++n % 200 === 0) yield;
     if (s.tu || s.br || (s.t === 'road' ? WALK.has(s.c) : s.c === 'tram')) continue;
-    const p = flatToXZArray(s.p), r = s.t === 'road' ? (ROAD_WIDTH[s.c] ?? 4) / 2 + 0.1 : 1.9;
+    const p = flatToXZArray(s.p), r = s.t === 'road' ? roadWidth(s) / 2 + 0.1 : 1.9;
     for (let i = 0; i < p.length - 2; i += 2) {
       const [ax, az, bx, bz] = p.slice(i, i + 4);
       const k = Math.ceil(Math.hypot(bx - ax, bz - az) / 50);

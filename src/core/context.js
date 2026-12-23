@@ -7,6 +7,7 @@ import { createRoadIndex } from './road-index.js';
 import { fetchLayer } from './layers.js';
 import { readQuality } from './quality.js';
 import { createLater } from './later.js';
+import { createMaterials } from './materials.js';
 
 // Downloads that start immediately; keep in step with the preloads in index.html.
 // 'places' is fetched on first use.
@@ -44,8 +45,10 @@ export function createContext({ renderer, scene, camera, onProgress }) {
      * Cinematic only: run job({ texture, model, add, pause }) after the game is playable, for heavy textures, models
      * and geometry. Does nothing in Standard. See later.js.
      */
-    later(name, job) { extras.later(name, job); },
+    later(name, job, options) { extras.later(name, job, options); },
     _startLater() { extras.start(); },
+    /** Photographed brick, plaster, asphalt, ... for any shader: see materials.js. */
+    materials: null,
 
     /** Surface height (m) at world x,z, bridge decks included (see features/bridges.js: heightAt(x, z, y), groundAt). A terrain feature may replace it with setHeightFn. */
     heightAt: (x, z) => heightFn(x, z),
@@ -115,5 +118,6 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     mark(name) { ctx.timings[name] = Math.round(performance.now()); },
   };
   const extras = createLater(ctx);
+  ctx.materials = createMaterials(ctx);
   return ctx;
 }
