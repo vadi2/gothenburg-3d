@@ -11,7 +11,7 @@
 //                             (nearby bells also ring through ctx.audio.tramBell when the audio feature is there)
 //   ctx.trams.at(x, z, pad)   the tram car covering a point, or null
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { DM, buildRibbons, rng } from '../core/geo.js';
+import { DM, buildRibbons, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { tramModel, boardPassengers, OLD_SIGN, OLD_LAMPS } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
@@ -528,7 +528,7 @@ const isClosed = (p) => {
  * Tram streets that the source maps as a road only, which breaks the track in two: [start, end].
  * Järntorget towards Stenpiren; without it no tram could leave Järntorget along the river.
  */
-const LINKS = [['-7777,-7714', '-7203,-6014']];
+const LINKS = [[[-7777, -7714], [-7203, -6014]]];
 
 /** Copy of a line with both ends moved onto the nearest track vertex: pipeline/separate_tracks.py shifts tracks a little. */
 function snapEnds(line, tracks) {
@@ -536,6 +536,7 @@ function snapEnds(line, tracks) {
   for (const i of [0, p.length - 2]) {
     let best = 20; // dm
     for (const { p: q } of tracks) for (let k = 0; k < q.length; k += 2) {
+      if (Math.abs(q[k] - line[i]) > best) continue;
       const d = Math.hypot(q[k] - line[i], q[k + 1] - line[i + 1]);
       if (d < best) { best = d; p[i] = q[k]; p[i + 1] = q[k + 1]; }
     }
@@ -546,8 +547,8 @@ function snapEnds(line, tracks) {
 /** Directed graph of the tram tracks: only edges from which a tram can carry on forever. */
 export function buildNetwork(segments, extent) {
   const tram = segments.filter((s) => s.t === 'rail' && s.c === 'tram');
-  const key = (p, i) => `${p[i]},${p[i + 1]}`;
-  const links = segments.filter((s) => s.t === 'road' && LINKS.some(([a, b]) => key(s.p, 0) === a && key(s.p, s.p.length - 2) === b))
+  const key = (p, i) => p[i] * 1e6 + p[i + 1]; // a number for every place
+  const links = segments.filter((s) => s.t === 'road' && LINKS.some(([a, b]) => key(s.p, 0) === key(a, 0) && key(s.p, s.p.length - 2) === key(b, 0)))
     .map((s) => ({ ...s, p: snapEnds(s.p, tram) }));
   tram.push(...links);
   const [minx, miny, maxx, maxy] = extent.map((v) => v / DM);
@@ -555,7 +556,7 @@ export function buildNetwork(segments, extent) {
 
   // Split segments wherever they share a vertex.
   const uses = new Map();
-  for (const s of tram) for (let i = 0; i < s.p.length; i += 2) uses.set(key(s.p, i), (uses.get(key(s.p, i)) || 0) + 1);
+  for (const s of tram) for (let i = 0; i < s.p.length; i += 2) { const k = key(s.p, i); uses.set(k, (uses.get(k) || 0) + 1); }
   const edges = [];
   for (const s of tram) {
     let cur = [s.p[0], s.p[1]];
@@ -678,7 +679,7 @@ function makeEdge(p, a, b, enters, leaves) {
     if (v < VMAX) curves.push([cum[i], v]);
   }
   return {
-    pts, cum, len: cum[n - 1], a, b, enters, leaves, curves, dirIn: dir(0), dirOut: dir(n - 2),
+    pts, cum, len: cum[n - 1], bounds: ringBounds(pts), a, b, enters, leaves, curves, dirIn: dir(0), dirOut: dir(n - 2),
     next: [], prev: [], stops: [], crossings: [], weight: 1, tunnel: null, returnBy: null, shift: null,
   };
 }
@@ -724,12 +725,15 @@ function bend(e, f) {
 
 function project(edges, x, z, r) {
   let best = null, bd = r;
-  for (const e of edges) for (let i = 0; i < e.cum.length - 1; i++) {
-    if (Math.abs(e.pts[2 * i] - x) > r + e.cum[i + 1] - e.cum[i]) continue;
-    const ax = e.pts[2 * i], az = e.pts[2 * i + 1], dx = e.pts[2 * i + 2] - ax, dz = e.pts[2 * i + 3] - az;
-    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    const d = Math.hypot(ax + t * dx - x, az + t * dz - z);
-    if (d < bd) { bd = d; best = { edge: e, s: e.cum[i] + t * (e.cum[i + 1] - e.cum[i]) }; }
+  for (const e of edges) {
+    const { minx, minz, maxx, maxz } = e.bounds;
+    if (x < minx - r || x > maxx + r || z < minz - r || z > maxz + r) continue;
+    for (let i = 0; i < e.cum.length - 1; i++) {
+      const ax = e.pts[2 * i], az = e.pts[2 * i + 1], dx = e.pts[2 * i + 2] - ax, dz = e.pts[2 * i + 3] - az;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      const d = Math.hypot(ax + t * dx - x, az + t * dz - z);
+      if (d < bd) { bd = d; best = { edge: e, s: e.cum[i] + t * (e.cum[i + 1] - e.cum[i]) }; }
+    }
   }
   return best;
 }
@@ -745,6 +749,37 @@ const CEILING_LAMPS = `vec3 ceilingLamps(vec3 n, float lit) {
 
 // Tinted glass closes up towards the distance where the opaque panes take over.
 const SHUT = `float shut = smoothstep(${(NEAR * 0.55).toFixed(1)}, ${NEAR.toFixed(1)}, length(vViewPosition));`;
+
+/**
+ * What a flat side mirrors: a row of houses and trees 13 m away, the street in front of it and the sky above. rgb is the colour,
+ * a = 1 where it is open sky. It hangs on world coordinates, so it slides along the side as the tram passes. `blur` in metres.
+ */
+const STREET_MIRROR = `float hash1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+vec4 streetMirror(vec3 P, vec3 along, float height, vec3 N, vec3 R, float blur, vec3 haze) {
+  vec2 axis = along.xy;
+  float ahead = dot(R, N), open = smoothstep(0.35, 0.6, abs(N.y));
+  float t = 13.0 / max(ahead, 0.08), y = height + R.y * t, u = dot(P.xz + R.xz * t, abs(dot(N.xz, axis)) > 0.66 ? vec2(-axis.y, axis.x) : axis);
+  float wu = max(fwidth(u), blur) + 0.02, wy = max(fwidth(y), blur) + 0.02;
+  float house = floor(u / 17.0), h = hash1(house), at = (u / 17.0 - house) * 17.0;
+  float top = 11.0 + 9.0 * hash1(house + 5.3);
+  vec3 wall = haze * mix(vec3(0.72, 0.62, 0.5), vec3(0.46, 0.29, 0.22), step(0.6, h)) * (0.75 + 0.5 * hash1(house + 9.1));
+  vec2 bay = abs(fract(vec2(at / 2.43, y / 3.4)) - 0.5) * vec2(2.43, 3.4);
+  float pane = (1.0 - smoothstep(0.55 - wu * 0.5, 0.55 + wu * 0.5, bay.x)) * (1.0 - smoothstep(0.85 - wy * 0.5, 0.85 + wy * 0.5, bay.y));
+  wall *= 1.0 - 0.45 * mix(0.23, pane, clamp(1.25 - max(wu, wy), 0.0, 1.0));
+  float cell = floor(u / 9.0), k = hash1(cell + 2.7); // trees in front of about half of it
+  vec2 crown = vec2((u / 9.0 - cell - 0.5) * 9.0, y - 5.6 - k) / vec2(2.6 + k, 3.0);
+  float edge = 0.12 * sin(u * 3.1 + 2.0 * sin(y * 2.3)) + 0.08 * sin(y * 5.7 + u * 2.0);
+  float tree = step(0.45, k) * (1.0 - smoothstep(0.85, 1.0 + blur * 0.4, length(crown) + edge));
+  tree *= 1.0 - along.z;
+  wall = mix(wall, haze * vec3(0.44, 0.37, 0.3), along.z);
+  float sky = smoothstep(mix(top, 15.0, along.z) - wy, mix(top, 15.0, along.z) + wy, y), road = 1.0 - smoothstep(-wy, wy, y);
+  vec3 air = mix(haze, haze * vec3(0.42, 0.6, 0.85), smoothstep(0.05, 0.8, R.y));
+  vec3 c = mix(wall, air, sky);
+  c = mix(c, haze * vec3(0.15, 0.2, 0.08) * (1.0 + 2.0 * edge), tree); sky *= 1.0 - tree;
+  c = mix(c, haze * vec3(0.24, 0.235, 0.23), road);
+  return vec4(mix(c, air, open), mix(sky * (1.0 - road), 1.0, open));
+}
+`;
 
 /** What a lit pane shows from afar: the pale ceiling, the far side, and the heads and seats in front of it. */
 const LIT_PANE = `vec3 litPane(vec3 at, float glow) {
@@ -780,13 +815,19 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
   mat.name = `tram-${kind}`;
   mat.customProgramCacheKey = () => mat.name;
   mat.onBeforeCompile = (sh) => {
-    sh.vertexShader = 'attribute float slide, door, glow, far, near;\nvarying float vGlow;\nvarying vec3 vAt;\n' + sh.vertexShader
+    sh.vertexShader = 'attribute float slide, door, glow, far, near;\nvarying float vGlow;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.vertexShader
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vPlace = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+        // The nearest of eight compass directions: measured from the middle of the city, any finer turn would whip the mirrored street along.
+        // z = 1 at the change from one to the next, in a curve: there the houses fade to one tone, so nothing jumps.
+        float turn = atan(instanceMatrix[2].z, instanceMatrix[2].x) / 0.785398 + 0.5, way = floor(turn) * 0.785398;
+        vAxis = vec3(cos(way), sin(way), 1.0 - smoothstep(0.01, 0.09, 0.5 - abs(fract(turn) - 0.5)));`)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;\ntransformed.z += slide * door;\ntransformed *= 1.0 - far * near;\nvGlow = glow;');
     // Lights: `glow` up to 1 is warm light from inside, 2 is a lamp shining in its own colour.
     sh.uniforms.lit = lit; sh.uniforms.haze = haze;
-    sh.fragmentShader = CEILING_LAMPS + LIT_PANE + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow;\nvarying vec3 vAt;\n' + sh.fragmentShader
+    sh.fragmentShader = CEILING_LAMPS + LIT_PANE + (kind === 'interior' ? '' : STREET_MIRROR) + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.fragmentShader
       // Paint: joints between the side panels, and road dirt that thickens towards the rail.
-      .replace('#include <color_fragment>', kind === 'interior' ? WOVEN : !body ? '#include <color_fragment>' : `#include <color_fragment>
+      .replace('#include <color_fragment>', kind === 'interior' ? WOVEN : !body ? '#include <color_fragment>\nfloat gloss = 1.0, dirt = 0.0;' : `#include <color_fragment>
         float side = step(1.25, abs(vAt.x)) * step(vAt.y, 3.2), w = max(fwidth(vAt.z), 1e-3);
         float joint = abs(fract((vAt.z + 4.7) / 1.6 + 0.5) - 0.5) * 1.6;
         diffuseColor.rgb *= 1.0 - 0.45 * side * step(abs(vAt.y - 1.98), 1.2) * (1.0 - smoothstep(0.004, 0.004 + w, joint)) * min(1.0, 0.012 / w);
@@ -821,24 +862,31 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
       .replace('#include <normal_fragment_maps>', !pbr ? '#include <normal_fragment_maps>' : `if (vGlow > 0.005 && vGlow < 0.9)
           normal = normalize(normal + 0.006 * vec3(sin(vAt.z * 4.1 + vAt.y * 2.3), sin(vAt.z * 2.7 - vAt.y * 5.0), 0.0));
         ${body ? '// Sheet metal is never quite flat either.\n        else normal = normalize(normal + 0.012 * vec3(sin(vAt.z * 3.9 + 1.7 * sin(vAt.y * 3.0)), sin(vAt.y * 6.0 + 1.3 * sin(vAt.z * 2.1)), 0.0));' : ''}`)
+      // Cinematic: the map of the sky knows no houses, so put the street in front of it.
+      .replace('#include <lights_fragment_end>', !pbr ? '#include <lights_fragment_end>' : `#include <lights_fragment_end>
+        if (gloss > 0.5 && vGlow < 0.9) {
+          bool pane = vGlow > 0.005;
+          vec3 N = inverseTransformDirection(normal, viewMatrix), V = normalize(vPlace - cameraPosition);
+          vec4 street = streetMirror(vPlace, vAxis, vAt.y, N, reflect(V, N), pane ? 0.3 : 0.9, haze);
+          float f = 0.05 + 0.95 * pow(1.0 - abs(dot(V, N)), 5.0);
+          reflectedLight.indirectSpecular = mix(street.rgb * f * (pane ? 2.6 : 0.8 * (1.0 - dirt)), reflectedLight.indirectSpecular, street.a);
+        }`)
       .replace('#include <emissivemap_fragment>', glass ? '' : `#include <emissivemap_fragment>
         totalEmissiveRadiance += vGlow > 1.5 ? ${kind === 'interior' ? 'lit' : 'max(lit, 0.6)'} * 2.0 * diffuseColor.rgb : ${kind === 'interior' ? 'step(0.7, vAt.y) * diffuseColor.rgb * (ceilingLamps(normal, lit) + step(2.45, vAt.y) * lit * vec3(0.4, 0.42, 0.46))' : 'lit * lit * lit * litPane(vAt, vGlow)'};`)
-      .replace('#include <opaque_fragment>', pbr ? `${glass ? `
+      .replace('#include <opaque_fragment>', kind === 'interior' ? '#include <opaque_fragment>' : pbr ? `${glass ? `
         ${SHUT}
-        diffuseColor.a = mix(0.3 - 0.18 * lit + 0.5 * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0), 1.0, shut);
+        diffuseColor.a = mix(0.55 - 0.43 * lit + 0.35 * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0), 1.0, shut);
         // What it mirrors is not dimmed by being see-through.
         outgoingLight = outgoingLight / diffuseColor.a + shut * lit * lit * lit * litPane(vAt, vGlow);` : ''}
         #include <opaque_fragment>`
-      // Standard: glass (0 < glow < 1), and faintly the glossy paint, mirrors the sky above a simple skyline, which slides along as the tram passes.
+      // Standard: glass (0 < glow < 1), and faintly the glossy paint, mirrors the street.
       : `if (${body ? 'vGlow < 0.9 && max(diffuseColor.r, diffuseColor.b) > 0.012' : 'vGlow > 0.005 && vGlow < 0.9'}) {
-          vec3 V = -normalize(vViewPosition), R = inverseTransformDirection(reflect(V, normal), viewMatrix);
-          float roofs = 0.08 + 0.14 * fract(sin(floor(atan(R.z, R.x) * 14.0) * 12.9898) * 43758.5);
-          vec3 air = mix(haze, haze * vec3(0.42, 0.6, 0.85), smoothstep(0.05, 0.8, R.y));
-          vec3 mirror = mix(haze * vec3(0.3, 0.29, 0.27), air, smoothstep(roofs - 0.01, roofs + 0.01, R.y));
-          float fresnel = pow(1.0 - abs(dot(V, normal)), 3.0);
-          outgoingLight += mirror * (vGlow < 0.005 ? 0.02 + 0.3 * fresnel : 0.1 + 0.55 * fresnel);
+          vec3 V = normalize(vPlace - cameraPosition), N = inverseTransformDirection(normal, viewMatrix);
+          vec3 mirror = streetMirror(vPlace, vAxis, vAt.y, N, reflect(V, N), vGlow < 0.005 ? 0.9 : 0.3, haze).rgb;
+          float fresnel = pow(1.0 - abs(dot(V, N)), 3.0);
+          outgoingLight += mirror * (vGlow < 0.005 ? (0.05 + 0.32 * fresnel) * (1.0 - ${body ? 'dirt' : '0.0'}) : 0.2 + 0.55 * fresnel);
           ${glass ? `${SHUT}
-          diffuseColor.a = mix(0.32 - 0.2 * lit + 0.5 * fresnel, 1.0, shut);
+          diffuseColor.a = mix(0.55 - 0.43 * lit + 0.35 * fresnel, 1.0, shut);
           outgoingLight = outgoingLight / diffuseColor.a * mix(0.75, 1.0, shut) + shut * lit * lit * lit * litPane(vAt, vGlow);` : ''}
         }
         #include <opaque_fragment>`);

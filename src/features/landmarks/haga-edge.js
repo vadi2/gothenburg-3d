@@ -45,7 +45,7 @@ function foot(f, e, ground, up, drop, hex, d = 0.08) {
   for (let i = 0; i < n; i++) { f.quad(hex, P(i, -drop, d), P(i + 1, -drop, d), P(i + 1, h(i + 1), d), P(i, h(i), d), N); f.quad(hex, P(i, h(i), d), P(i + 1, h(i + 1), d), P(i + 1, h(i + 1) + 0.04, 0), P(i, h(i) + 0.04, 0), UP); }
 }
 /** Steep lower slope of a broken roof, all round. */
-const skirt = (p, ring, y, h, hex) => p.walls(p.grow(ring, 0.5), y, y + h, hex, p.grow(ring, -0.6));
+const skirt = (p, f, ring, y, h, hex) => { const top = p.grow(ring, -0.6); f.slope(p.grow(ring, 0.5), top, y, y + h, hex); p.prism(top, y + h - 0.05, y + h, hex, hex); };
 /** Eaves of a wooden house: frieze, brackets and a gutter board. */
 function eaves(f, ring, es, y, hex, pitch = 1.05) {
   f.band(ring, y - 0.75, y - 0.63, 0.08, hex); f.band(ring, y - 0.16, y + 0.04, 0.5, hex);
@@ -69,7 +69,7 @@ function olive(p, f, drop) {
   const ring = [[-3, -14.1], [6.2, -14.1], [6.3, 12.6], [4.4, 14.5], [-4.3, 14.6], [-4.4, 2.4], [-2.7, 2.4]], [back, side, cut, front, yard, , yard2] = edges(ring), g = slope([0, 0.1, 0.5, 0.95, 1.4, 1.5], 6.7);
   f.walls(ring, -drop, EAVE, WALL); f.band(ring, 3.55, 3.85, 0.16, TRIM); f.band(ring, 6.95, 7.1, 0.07, TRIM); eaves(f, ring, [side, front], EAVE, TRIM);
   foot(f, side, (t) => g(side.len - t + 2), 0.4, drop, FOOT); f.block(0.05, 14.55, 0, 1, 8.7, -drop, 0.45, 0.08, FOOT);
-  skirt(p, ring, EAVE, 1.6, ROOF); f.hip(-2.4, 5.7, -13.5, 14, EAVE + 1.6, EAVE + 2.3, ROOF, { over: 0, end: 4 });
+  skirt(p, f, ring, EAVE, 1.6, ROOF); f.hip(-2.4, 5.7, -13.5, 14, EAVE + 1.6, EAVE + 2.3, ROOF, { over: 0, end: 4 });
   const o = { frame: TRIM, fw: 0.16, out: 0.07, bar: SASH, bars: [1, 1], lit: 0.45 }, shop = (x, z, n, y, w) => f.window(x, z, ...n, y, w, 3.15 - y, { ...o, bars: [w > 1.5 ? 2 : 1, 0], lit: 0.9 });
   for (const x of [-2.6, -0.75, 2.2]) { floors(f, x, 14.55, [0, 1], o, 4.75, 7.95); shop(x, 14.55, [0, 1], 0.65, x > 0 ? 1.7 : 1.35); oxeye(f, x === -0.75 ? 0.6 : x, 14.55, [0, 1], EAVE + 0.85, 0.48, ROOF); }
   for (let i = 0; i < 10; i++) {
@@ -96,7 +96,7 @@ function domed(p, f, drop) {
   f.walls(ring, -drop, 3.7, BRICK); f.walls(ring, 3.7, EAVE, WALL); f.band(ring, 3.6, 3.95, 0.2, TRIM); f.band(ring, 6.95, 7.15, 0.09, TRIM); eaves(f, ring, [front, side], EAVE, TRIM, 0.8);
   for (const e of [front, side]) for (let y = 1.3; y < 3.5; y += 0.42) f.band([e.a, e.b, [e.b[0] - e.n[0] * 0.2, e.b[1] - e.n[1] * 0.2], [e.a[0] - e.n[0] * 0.2, e.a[1] - e.n[1] * 0.2]], y, y + 0.12, 0.015, PALE);
   f.block(-7.3, 6.85, 0, 1, 8.6, -drop, 0.55, 0.1, FOOT); foot(f, side, g, 0.5, drop, FOOT, 0.1);
-  skirt(p, ring, EAVE, 1.7, ROOF); f.hip(-12.4, -3, -8.2, 6.3, EAVE + 1.7, EAVE + 2.3, ROOF, { over: 0, end: 4 });
+  skirt(p, f, ring, EAVE, 1.7, ROOF); f.hip(-12.4, -3, -8.2, 6.3, EAVE + 1.7, EAVE + 2.3, ROOF, { over: 0, end: 4 });
   const o = { frame: TRIM, fw: 0.17, out: 0.08, bar: SASH, bars: [1, 1], lit: 0.45 }, arch = (x, z, n, y) => f.window(x, z, ...n, y, 1.55, 3.25 - y, { ...o, frame: PALE, fw: 0.24, out: 0.1, arch: 0.55, bars: [2, 1], lit: 0.8 });
   const up = (x, z, n) => { floors(f, x, z, n, o, 4.75, 7.95); for (const s of [-0.78, 0.78]) f.block(x + n[1] * s, z - n[0] * s, ...n, 0.12, 3.95, EAVE - 0.63, 0.07, TRIM); };
   for (const x of [-10, -7.4, -4.7]) { up(x, 6.87, [0, 1]); if (x === -4.7) f.window(x, 6.87, 0, 1, 0.05, 1.3, 3.1, { glass: OAK, arch: 0.45, bars: [1, 0], bar: OAK, frame: PALE, fw: 0.24, out: 0.1, panes: true }); else arch(x, 6.87, [0, 1], 0.75); }
@@ -148,7 +148,7 @@ function row(p, f, drop) {
   // The boards change colour towards the north end; everything below the band is plaster.
   f.walls(ring, -drop, 3.35, LOW); f.walls(ring, 3.35, EAVE, BOARDS); f.walls([[7.7, -0.5], [31.03, -0.5], [31.03, 3.72], [28.42, 6.03], [7.7, 6.03]], 3.35, EAVE, GREEN); f.walls([[20, -21.23], [31.03, -21.23], [31.03, 3.7], [20, 3.7]], 3.35, EAVE, GREEN);
   f.band(ring, 3.3, 3.55, 0.12, TRIM); f.band(ring, 6.35, 6.45, 0.05, TRIM); f.band(ring, -drop, 0.5, 0.07, plaster('#a5937e')); eaves(f, ring, [front, north, south], EAVE, TRIM);
-  skirt(p, ring, EAVE, 1.55, RED); const top = EAVE + 1.55;
+  skirt(p, f, ring, EAVE, 1.55, RED); const top = EAVE + 1.55;
   f.hip(-30.4, 30.3, -4.2, 5.3, top, top + 0.7, RED, { over: 0, end: 4 }); f.hip(-30.4, -21.6, -20, 0, top, top + 0.7, RED, { over: 0, end: 4 }); f.hip(15.6, 30.3, -20.4, 0, top, top + 0.9, RED, { over: 0, end: 5 });
   f.walls(wing, -drop, 9.6, BOARDS); f.hip(-4.3, 14.8, -25.6, -15.5, 9.6, 11.4, RED, { over: 0.3, end: 3 }); f.hip(-4.6, 5.4, -16, -4, 9.6, 11.2, RED, { over: 0.3, end: 0.1 });
   const south1 = { frame: TRIM, fw: 0.15, out: 0.07, bar: SASH, bars: [1, 1], lit: 0.45 }, north1 = { ...south1, frame: GTRIM };

@@ -1,5 +1,5 @@
 // Bakes the bronze figures in figures.mjs into public/data/statues.bin (needs `npm i --no-save meshoptimizer`).
-//   node pipeline/statues/bake.mjs
+//   node pipeline/statues/bake.mjs   (then `python3 -I pipeline/pack.py public/data --squeeze`: 12% smaller)
 // File: gzip of uint32 header length, JSON header [{ name, scale, lods: [{ vertices, indices }] }], then per level
 // int16 xyz (position / scale * 32767), int8 xyz normal, uint8 shade (0 = deep fold, 255 = open), uint16 indices.
 import { writeFileSync } from 'node:fs';
