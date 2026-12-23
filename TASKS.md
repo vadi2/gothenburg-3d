@@ -59,6 +59,12 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls.
 
+**T02 (trees)**
+- `plant()` in `trees.js`: `taken` keeps only the last tree of each 4 m bucket, so a third tree can land on one it has forgotten: (-1423,4034)
+  gets two in one spot as soon as the random numbers shift.
+- `add()` returns before its random draws where something new stands, so one new wall on a mapped tree reshuffles every later tree in the city, and
+  `thing inside another` in `city-sense` goes over its limit far away from the change. Drawing first, as is done for the bike racks, stops that.
+
 **T15 (shops)**
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
