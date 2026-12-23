@@ -11,6 +11,7 @@
 //      ctx.groundAt(x, z)     terrain only
 //      ctx.bridges.trackAt(cls, x, z)  a raised tram track or railway on land
 //      ctx.bridges.onGround(s)  the parts of an owned segment that lie on the ground, as lines: roads.js draws those
+//      ctx.bridges.lowRuns(s)   the same, and where it is so low that nothing can stand below it
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { fromPlanes } from '../core/planes.js';
@@ -53,7 +54,7 @@ export default {
     ctx.groundAt = ground;
     ctx.heightAt = (x, z, y) => {
       const on = deckAt(x, z, y);
-      if (on) return on.piece.d.land ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope: the hill beside it can be higher
+      if (on) return on.piece.d.land || on.cap ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope, or past the end of a bridge: the hill can be higher
       return platforms.at(x, z) ?? ground(x, z);
     };
     const elsewhere = (y) => ctx.mode === 'ride' && ctx.player && Math.abs(ctx.player.position.y - y) > HEADROOM;
@@ -134,7 +135,7 @@ export default {
 
     const deckOf = new Map(decks.map((d) => [d.s, d]));
     ctx.bridges = {
-      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), deckAt, heightOn, trackAt, inWater,
+      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, heightOn, trackAt, inWater,
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts })),
       railways: decks.filter((d) => d.s.t === 'rail' && d.s.c !== 'tram').map((d) => d.pts), // track-beds.js lays their ballast
     };
@@ -148,12 +149,13 @@ export default {
 /**
  * The stretches of a deck's line without a deck, as lines (x, z, x, z, ...). One canal makes a whole railway a "bridge",
  * kilometres of it on land, with no more points there than the map has: too few to follow the hills without draping.
+ * `low`: also where the deck is less than this many metres up, on a bank: nothing fits below.
  */
-function groundRuns({ pts }) {
+function groundRuns({ pts }, low = 0) {
   const runs = [];
   let run = null;
   for (let i = 0; i < pts.length - 1; i++) {
-    if (pts[i].piece) { run = null; continue; }
+    if (pts[i].piece && !(Math.max(pts[i].h, pts[i + 1].h) < low)) { run = null; continue; }
     if (!run) runs.push((run = [pts[i].x, pts[i].z]));
     run.push(pts[i + 1].x, pts[i + 1].z);
   }
@@ -605,7 +607,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (cars || colour === 'plaza') surface.way(a, b, hw, -hw, !q.shared ? hw : -hw);
     }
     // A steel joint across the street where the ramp ends and the bridge begins, or comes down to the bank.
-    if (cars && i && (major || d.land) && hangs(a, pts[i + 1]) !== hangs(pts[i - 1], a)) {
+    if (cars && i && (major || (d.land && !(s.ramp && q.shared))) && hangs(a, pts[i + 1]) !== hangs(pts[i - 1], a)) {
       const l = b.s - a.s || 1, at = (m) => ({ x: a.x + (b.x - a.x) * m / l, z: a.z + (b.z - a.z) * m / l, y: a.y + (b.y - a.y) * m / l, nx: a.nx, nz: a.nz });
       surface.strip(at(0), at(0.16), hw, -hw, 0.03, 'steel'); surface.strip(at(0.16), at(0.22), hw, -hw, 0.03, 'gap'); surface.strip(at(0.22), at(0.38), hw, -hw, 0.03, 'steel');
     }
@@ -617,7 +619,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;
       const o = side * w, h = Math.min(a.h, b.h);
-      if (d.land && q.shared && joined(a, b, o, d, deckAt)) continue;
+      if (q.shared && joined(a, b, o, d, deckAt)) continue;
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !hangs(a, b);
       if (d.group?.lift && !solid) edgeBand(d.group, structure, a, b, o, side);

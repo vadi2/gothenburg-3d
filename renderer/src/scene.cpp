@@ -132,6 +132,7 @@ static void place(const Actor& a, float d, float* m) { // rows of a 3x4 matrix; 
   float dx = sinf(a.turn), dz = cosf(a.turn); auto y = [&](float s) { float q = std::clamp(s / a.step + 2, 0.f, 62.99f); int i = int(q); return a.y[i] + (a.y[i + 1] - a.y[i]) * (q - float(i)); };
   float slope = a.phases ? 0 : (y(d + 1.4f) - y(d - 1.4f)) / 2.8f, h = a.phases ? y(d) : (y(d + 1.4f) + y(d - 1.4f)) / 2, k = 1 / sqrtf(1 + slope * slope), g = a.size;
   float r[12] = {dz * g, -dx * slope * k * g, dx * k * g, a.x + dx * d, 0, k * g, slope * k * g, h, -dx * g, -dz * slope * k * g, dz * k * g, a.z + dz * d}; memcpy(m, r, sizeof r);
+  if (!a.phases && a.start != 0) { const float c = cosf(a.start), s = sinf(a.start); for (int i = 0; i < 12; i += 4) { m[i] = r[i] * c - r[i + 2] * s; m[i + 2] = r[i] * s + r[i + 2] * c; } } // sits another way than it goes
 }
 
 void Scene::move(float t, const Scene& was, bool corners) {

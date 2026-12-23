@@ -4,10 +4,9 @@
 // Footprints are measured from Overture (see public/credits.html). Each site is modelled in a local frame
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
 import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
-import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { inflate } from '../core/unpack.js';
-import { CORNER, HOUSES, LOW, buildBrickHouse, squareCorners } from './landmarks-city/brick-house.js';
 import { BASIN, FIGURES, buildFountain } from './landmarks-city/fountain.js';
+import { TREES, bronzes as terraceBronzes, buildSquareDetails } from './landmarks-city/square-details.js';
 import { addRiders } from './landmarks-city/riders.js';
 
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
@@ -16,7 +15,7 @@ const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352', RIM = paint('#a29c8f', 
 const PAVING = paint('#9b9588', 'paving');
 const MARBLE = paint('#b9b3a6', KIND.granite + 64), GREY = paint('#a9a598', KIND.granite + 64), CONCRETE = '#b5afa1', BRASS = '#7a6236', FRAME = '#4f5254', OAK = paint('#8a6a48', 'wood');
 const COPPER = paint('#3d463f', 'copper'), PATINA = paint('#74877c', 'copper'); // young or sheltered, and old
-const GLOW = paint('#bda680', KIND.brick + 32), DIM = paint('#b6a588', KIND.brick + 64); // the museum at night: niches in yellow light, the wall round them dark
+const GLOW = paint('#bda680', KIND.brick + 32), DIM = paint('#b6a588', KIND.brick + 64), NICHE = paint('#bda681', KIND.brick + 96); // the museum at night: niches in yellow light, the wall round them dark. By day the deep niches are dark
 const oblong = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
 /** Capitals as pen strokes on a grid 2 wide and 4 tall: x, y, x, y ... */
@@ -50,6 +49,7 @@ const CREATURES = Array.from({ length: 6 }, (_, i) => { // mermaids and fishes b
   const a = ((i + 0.5) / 6) * Math.PI * 2, x = Math.cos(a) * 4.6, z = Math.sin(a) * 4.6, fish = i % 2;
   return { k: fish ? 1.6 : 1.75, x, y: FOUNTAIN.water + (fish ? 0.12 : 0.3), z, yaw: Math.atan2(-x, -z) + (fish ? 0.35 : -0.3), mouth: fish ? [0, 0.68, 0.43] : [0.19, 0.62, 0.38] };
 });
+const GARLAND = paint('#5e5240', KIND.granite + 64);
 const POOL = paint('#2d4d50', KIND.water + 32); // where those jets land
 const FLOODLIT = KIND.bronze + 32, UNLIT = KIND.bronze + 64; // green light on the figures at night, next to none on the basin
 const WHEEL = { r: 27, hub: 31, cabins: 28, spin: 0.035 };
@@ -75,11 +75,6 @@ export default {
     site('Göteborgs domkyrka', -111.7, 299.1, 0.1155, replace(-90, 297) ?? circle(-90, 297, 15), buildDomkyrka, (mean) => mean - 1);
     const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, FOUNTAIN.r + 0.1, 24), buildPoseidon); // looks down Avenyn
     const gustaf = site('Gustaf II Adolf', 0.95, 9.2, 0.314, solid(0.95, 9.2, 2.3, 8), buildGustaf); // centred between its four lamps, facing the canal
-    // Only the upper floors are ours: the ground floor stays an ordinary house, so shops still open in it.
-    const { buildings } = await ctx.load('buildings');
-    const low = buildings.filter((b) => HOUSES.some(([x, z]) => Math.abs(b.r[0][0] / 10 - x) < 30 && Math.abs(-b.r[0][1] / 10 - z) < 30 && pointInRing(x, z, flatToXZArray(b.r[0]))));
-    for (const b of low) Object.assign(b, { h: LOW, rs: 'flat', c: 'commercial', r: [squareCorners(b.r[0]), ...b.r.slice(1)] });
-    site('Järntorget brick house', ...CORNER, 0, Float64Array.of(CORNER[0], CORNER[1] - 2), (p) => buildBrickHouse(THREE, p, ctx.quality === 'cinematic'));
     const brunnen = site('Järntorgsbrunnen', BASIN.x, BASIN.z, BASIN.rot, solid(BASIN.x, BASIN.z, BASIN.solid, 20), (p, drop) => buildFountain(THREE, p, drop), (mean, max) => max);
     const { segments } = await ctx.load('roads'); // the map's path runs straight through the terrace wall: lead it down the stair beside the entrance
     const near = (s, k, x, z) => { const [a, b] = gotaLocal(s.p[k] / 10, -s.p[k + 1] / 10); return Math.hypot(a - x, b - z) < 1; };
@@ -88,9 +83,10 @@ export default {
       s.p = [...s.p.slice(0, 2), ...by, ...s.p.slice(2)];
     }
     const level = ctx.heightAt(780.2, 1140.6) - GOTA.street - 0.15; // the stairs start from the street behind Poseidon
+    let arcade = null;
     const museum = replace(840, 1180), hall = replace(765, 1190);
     replace(772.8, 1134); // a 12 x 3 m outline with a guessed height: a low stone podium, not a house in front of the museum
-    site('Götaplatsen', GOTA.x, GOTA.z, GOTA.rot, museum ?? circle(GOTA.x, GOTA.z, 14), (p, drop) => buildGotaplatsen(p, drop, museum, hall, level), () => level);
+    const gota = site('Götaplatsen', GOTA.x, GOTA.z, GOTA.rot, museum ?? circle(GOTA.x, GOTA.z, 14), (p, drop) => buildGotaplatsen(p, drop, museum, hall, level), () => level);
     replace(744, 1143, { solid: false }); replace(787, 1103, { solid: false }); // entrance canopies: rebuilt as roofs on columns
     for (const [name, x, z, build] of [['Göteborgs konserthus', 703, 1165, buildConcertHall], ['Göteborgs stadsteater', 815, 1080, buildTheatre]]) {
       const outline = replace(x, z);
@@ -115,6 +111,7 @@ export default {
       poseidon.add(statue(THREE, mat, figures.frieze, [0, 1, 2].map((i) => ({ k: 1, y: FOUNTAIN.top + 0.02, yaw: (i / 3) * Math.PI * 2 })), '#94b8a3', UNLIT));
       for (const [i, name] of ['mermaid', 'dolphin'].entries()) poseidon.add(statue(THREE, mat, figures[name], CREATURES.filter((_, k) => k % 2 === i), C.bronze, FLOODLIT));
       for (const [name, places] of FIGURES) brunnen.add(statue(THREE, mat, figures[name], places, '#86b8a2'));
+      if (arcade) for (const [name, places] of terraceBronzes(arcade.axis, arcade.bay)) gota.add(statue(THREE, mat, figures[name], places, '#5f7364', UNLIT));
       gustaf.add(statue(THREE, mat, figures.gustaf, [{ k: 1.85, y: 3.97 }], C.bronzeDark));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
     ctx.stats.landmarksCity = group.children.length;
@@ -526,14 +523,18 @@ export default {
         const c = x0 + bay * (i + 0.5), w = 1.15, h = 8.3;
         front.holes.push(arch(THREE.Path, c, w, h));
         const lining = arch(THREE.Shape, c, w + 0.01, h + 0.01); lining.holes.push(arch(THREE.Path, c, w - 0.03, h - 0.03, 0.06));
-        p.add(new THREE.ExtrudeGeometry(lining, { depth: deep - 0.06, bevelEnabled: false, curveSegments: 10 }), GLOW, new THREE.Matrix4().makeTranslation(0, 0, -deep + 0.02));
-        p.window(c, -deep + 0.02, 0, 1, 5.7, 1.3, 1.25, false, PORT, 0.06, C.granite, 5); // small barred window with a garland of stone under it
-        p.add(new THREE.TorusGeometry(0.62, 0.075, 6, 14, Math.PI), C.granite, new THREE.Matrix4().makeRotationZ(Math.PI).scale(new THREE.Vector3(1, 0.5, 1)).setPosition(c, 5.42, -deep + 0.1));
-        for (const s of [-1, 1]) p.box(0.14, 0.62, 0.12, C.granite, c + s * 0.62, 5.2, -deep + 0.1);
+        p.add(new THREE.ExtrudeGeometry(lining, { depth: deep - 0.06, bevelEnabled: false, curveSegments: 10 }), NICHE, new THREE.Matrix4().makeTranslation(0, 0, -deep + 0.02));
+        // A small barred window in a stepped brick frame, and under it a garland, dark against the light.
+        p.block(c - 0.78, c + 0.78, 5.85, 7.35, -deep, -deep + 0.07, NICHE); p.window(c, -deep + 0.05, 0, 1, 6.06, 1.08, 1.08, false, PANE, 0.06, GARLAND, 0);
+        for (let k = 1; k < 5; k++) { p.box(0.035, 1.08, 0.03, C.dark, c - 0.54 + k * 0.216, 6.6, -deep + 0.13); p.box(1.08, 0.035, 0.03, C.dark, c, 6.06 + k * 0.216, -deep + 0.13); }
+        p.add(new THREE.TorusGeometry(0.6, 0.1, 6, 14, Math.PI), GARLAND, new THREE.Matrix4().makeRotationZ(Math.PI).scale(new THREE.Vector3(1, 0.55, 1)).setPosition(c, 5.62, -deep + 0.1));
+        for (const s of [-1, 1]) { p.box(0.17, 0.5, 0.14, GARLAND, c + s * 0.68, 5.42, -deep + 0.1); p.add(new THREE.SphereGeometry(0.13, 8, 6), GARLAND, new THREE.Matrix4().makeTranslation(c + s * 0.66, 5.66, -deep + 0.12)); }
         if (i === 3) face(p, c, -deep, 0, 1).doors(1.8, 3, 0.05, 0.1);
       }
       p.add(new THREE.ExtrudeGeometry(front, { depth: deep, bevelEnabled: false, curveSegments: 10 }), DIM, new THREE.Matrix4().makeTranslation(0, 0, -deep));
-      p.block(x0, x1, 0.05, 9, -deep - 0.2, -deep + 0.02, GLOW);
+      p.block(x0, x1, 0.05, 9, -deep - 0.2, -deep + 0.02, NICHE);
+      buildSquareDetails(THREE, p, { ground, fence, axis, bay, foot, fine: ctx.quality === 'cinematic' });
+      arcade = { axis, bay };
       p.block(axis - side, axis + side, 11.6, 12.9, -deep, -0.25, GLOW); // frieze under the coping, lit from the ledge below it
       p.block(axis - side - 0.35, axis + side + 0.35, 11.45, 11.65, -deep, 0.35, C.granite); p.block(axis - side - 0.4, axis + side + 0.4, 12.9, TOP + 0.42, -deep, 0.3, C.granite);
       p.block(axis - side - 0.12, axis + side + 0.12, -drop, 0.5, -1, 0.12, C.graniteDark);
@@ -548,6 +549,8 @@ export default {
       ctx.onUpdate(function raise() {
         if (raise.done) return;
         raise.done = true;
+        // The terraces' trees, planted by trees.js with all the others: this runs before its own wait for the same file is over.
+        ctx.load('trees').then(({ trees }) => { for (const [x, z] of TREES) { const [u, v] = gotaWorld(x, z); trees.broad.push(Math.round(u * 10), Math.round(-v * 10)); } }).catch(() => {});
         ctx.setHeightFn((wx, wz) => {
           const h = terrain(wx, wz), [lx, lz] = gotaLocal(wx, wz);
           const round = Math.hypot(wx - poseidon.position.x, wz - poseidon.position.z) - FOUNTAIN.edge;

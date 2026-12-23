@@ -65,7 +65,7 @@ async function open(query) {
   return { page, errors, requests };
 }
 const EXTRA = /cinematic\/|\.glb|GLTFLoader|meshopt/;
-const RIDER = /\/models\/(rider|backpack)\.glb|GLTFLoader|meshopt/; // the cyclist and the backpack, which Standard loads too, and what reads them
+const RIDER = /\/models\/(rider|backpack|helmet)\.glb|GLTFLoader|meshopt/; // the cyclist, backpack and helmet, which Standard loads too, and what reads them
 
 const std = await open('?ride&x=0&z=0&quality=standard&only=environment,roads');
 await std.page.waitForTimeout(2000); // long enough for a job to have started

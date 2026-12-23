@@ -77,7 +77,9 @@ export default {
       const mask = yield* paintMask(meta.extent_m, { landuse, woods: mapped.woods, cover: mapped.cover, buildings, water, segments, points });
       const trees = yield* plant(mask, mapped.trees, ctx);
       const tiles = yield* buildTiles(ctx, trees);
-      createMeshes(ctx, tiles, trees.length, photo);
+      const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
+      createMeshes(ctx, tiles, trees.length, photo, shapes);
+      yield;
       ctx.stats.trees = trees.length;
       ctx.trees = { list: trees };
       ctx.mark('treesPlanted');
@@ -350,7 +352,16 @@ function* buildTiles({ THREE, heightAt }, trees) {
   return tiles;
 }
 
-function createMeshes(ctx, tiles, total, photo) {
+/** The models of a tree, one per step: together they take the time of several frames. */
+function* buildShapes(THREE, withClose) {
+  const near = nearGeometry(THREE); yield;
+  const far = farGeometry(THREE); yield;
+  const close = [];
+  if (withClose) for (const shape of SPECIES.keys()) { close.push(closeGeometry(THREE, shape)); yield; }
+  return { near, far, close, card: cardGeometry(THREE) };
+}
+
+function createMeshes(ctx, tiles, total, photo, shapes) {
   const { THREE, scene, camera } = ctx;
   const { close: CLOSE, shadows, photo: [leafFile, leafWidth, anisotropy], cards: CARDS, near: NEAR, room, leaves, thin } = DETAIL[ctx.quality];
   const time = { value: 0 };
@@ -551,18 +562,18 @@ function createMeshes(ctx, tiles, total, photo) {
     };
   }
 
-  const near = lod('trees-near', nearGeometry(THREE), nearMaterial, Math.min(total, room));
+  const near = lod('trees-near', shapes.near, nearMaterial, Math.min(total, room));
   near.mesh.castShadow = true; // not receiveShadow: barely visible on foliage, and a third of the cost of near trees
   near.mesh.customDepthMaterial = nearDepth;
-  const far = lod('trees-far', farGeometry(THREE), farMaterial, total);
+  const far = lod('trees-far', shapes.far, farMaterial, total);
   const close = !CLOSE ? [] : SPECIES.map((_, shape) => {
-    const l = lod(`trees-close-${['linden', 'birch', 'spruce', 'linden-forked'][shape]}`, closeGeometry(THREE, shape), closeMaterial, 600);
+    const l = lod(`trees-close-${['linden', 'birch', 'spruce', 'linden-forked'][shape]}`, shapes.close[shape], closeMaterial, 600);
     l.mesh.castShadow = shadows;
     l.mesh.customDepthMaterial = closeDepth;
     return l;
   });
 
-  const cards = lod('trees-cards', cardGeometry(THREE), cardMaterial, Math.min(total, room * 2));
+  const cards = lod('trees-cards', shapes.card, cardMaterial, Math.min(total, room * 2));
 
   for (const { mesh } of [near, far, cards, ...close]) ctx.prepare(mesh, true);
 

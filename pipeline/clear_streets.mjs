@@ -13,6 +13,7 @@ const SMALL = 60;       // m²: up to here a building may be left out
 const MOVABLE = 260;    // m²: up to here it may be moved
 const FAR = 7;          // m a building may be moved at most; larger ones less
 const TOUCH = 0.05;     // share of a building on a street that is still left alone
+const HIGHWAY = new Set(['motorway', 'trunk']); // nobody builds in these lanes: an unknown shape there is left out up to MOVABLE
 const GAP = 0.4;        // m between a wall and the edge of the street
 
 const data = readLayer('buildings', folder);
@@ -47,7 +48,7 @@ for (const h of city.all) {
   if (on > 0.5 && h.area < 2.5 * SMALL && !sure(h)) { gone.add(h); note('gone', h, `${Math.round(on * 100)}% on a street`); continue; }
   const to = clear(h, points, inWay);
   if (to && !(small && through)) { moved.set(h, to); note('moved', h, `${Math.hypot(...to).toFixed(1)} m`); shift(h, to); }
-  else if (small && on > 0.15) { gone.add(h); note('gone', h, `${Math.round(on * 100)}% on a street, no room beside it`); }
+  else if ((small || !sure(h) && share(points, (x, z) => city.linesAt(x, z).some((e) => HIGHWAY.has(e.s.c) && ground(e))) > 0.15) && on > 0.15) { gone.add(h); note('gone', h, `${Math.round(on * 100)}% on a street, no room beside it`); }
   else note('left', h, `${Math.round(on * 100)}% on a street, no room beside it`);
 }
 
