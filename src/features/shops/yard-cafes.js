@@ -5,16 +5,21 @@ import { hash01 } from '../../core/geo.js';
 
 /**
  * at: a corner of the yard; along: direction of the wall behind it, in radians as `rot` of the things in it. u runs along that wall, v away from it.
- * long: [u, v, parasol?], small: [u, v], planters: [u, v].
+ * size: how far the yard reaches along both; no parking in it. long: [u, v, parasol?], small: [u, v], planters: [u, v].
  */
 const YARDS = [
   { // off Magasinsgatan
-    at: [-239.5, 452.5], along: 0.281,
+    at: [-239.5, 452.5], along: 0.281, size: [36, 26],
     long: [[8, 2.7, 1], [11.6, 2.7], [15.2, 2.7, 1], [18.6, 6.2, 1], [22, 6.3], [7.4, 19.6], [11, 19.8, 1]],
     small: [[18.6, 2.3], [20.8, 2.6], [23, 2.2], [25.1, 2.7], [6.2, 6.1], [8.5, 6.4], [10.7, 6], [13, 6.3], [15.3, 6], [25, 6.2], [6.4, 22.6], [8.7, 22.8], [11, 22.7], [13.9, 19.4], [16.2, 19.6]],
     planters: [[5.6, 8.7], [9, 8.7], [12.4, 8.7], [15.8, 8.7], [19.2, 8.7], [22.6, 8.7], [5, 17.9], [8.6, 17.9], [12.2, 17.9], [15.8, 17.9]],
   },
 ];
+/** Is this in one of the yards? */
+export const inYard = (x, z) => YARDS.some(({ at, along, size }) => {
+  const dx = x - at[0], dz = z - at[1], u = dz * Math.sin(along) - dx * Math.cos(along), v = dx * Math.sin(along) + dz * Math.cos(along);
+  return u > -1 && u < size[0] && v > -1 && v < size[1];
+});
 const TOP = 0.742, SEAT = 0.46, FAR = 220; // m: table tops, seats, and how far away the furniture is still drawn
 const LONG = [[-1, 0, 1, 0, 0.36], [-0.95, -0.62, 0.95, -0.62, 0.17], [-0.95, 0.62, 0.95, 0.62, 0.17]];
 const SMALL = [[-0.66, 0, 0.66, 0, 0.22], [0, 0, 0, 0, 0.32]], BOX = [[-0.6, 0, 0.6, 0, 0.24]];
