@@ -461,7 +461,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       if (dmin > far) { far = dmin; pickIdx = idx; }
       if (dmin > 400) break;
     }
-    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, room: best.street.room,
+    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, room: best.street.room, dry: !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
       type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed) };
     mine.push(shop); shops.push(shop);
     opened.insert(shop, best.x, best.z, best.x, best.z);
@@ -861,12 +861,12 @@ function buildShop(t, panes, s, atlas, clear, inside) {
 
   // Awning below the fascia: sloped cloth (seen from both sides) and a valance.
   if (clad) { // plain cloth, one over the window and sometimes one over the door
-    if (h('a') < 0.6 * T.awning && !s.terrace) {
+    if (h('a') < 0.6 * T.awning && !s.terrace && !s.dry) {
       const look = Math.floor(h('s') * (PLAIN.length + 1)), rolled = h('ro') < 0.35, over = (a, b) => { const [p, q] = at(a, b); awning(t, atlas, (p + q) / 2, (q - p) / 2, 2.7, look, rolled, shuts); };
       over(0.02, door - 0.18 / s.w);
       if (h('ad') < 0.4) over(door + 0.06 / s.w, 0.98);
     }
-  } else if (h('a') < T.awning && !s.terrace) {
+  } else if (h('a') < T.awning && !s.terrace && !s.dry) {
     const k = Math.floor(h('s') * STRIPES.length), uv = atlas.stripes[k], out = 1.25, yb = 2.32, yt = 2.82, yv = yb - 0.22;
     t.k = CLOTH; t.t = shuts;
     // The cloth sags a little between the wall and the front bar, and its edge hangs down in tongues, one per stripe.
