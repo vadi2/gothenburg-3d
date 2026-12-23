@@ -14,6 +14,7 @@ import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense
 
 const LIMITS = {
   'kerb on a carriageway': 0,
+  'shelter on a street': 0, // or on a track; fix the data with pipeline/clear_streets.mjs
   'thing inside another': 18, 'post in a guard rail': 9, 'thing on a track': 0, 'masts side by side': 2,
   'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 1, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
@@ -24,7 +25,7 @@ const LIMITS = {
   'track without rails': 0, 'street under the ground': 0,
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
-  'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 132, // narrow streets without a pavement
+  'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 132, // narrow streets without a pavement
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
 for (const kind of Object.keys(LIMITS)) finds[kind] = [];
@@ -36,6 +37,7 @@ const city = openCity({ buildings, segments, water: readLayer('water').water });
 const street = (e) => e.s.t === 'road' && STREETS.has(e.s.c) && !e.s.br;
 const track = (e) => e.s.t === 'rail' && !e.s.br && !(e.s.lv < 0);
 for (const h of city.all) {
+  if (h.b.c === 'shelter' && h.area < 60 && share(city.pointsIn(h), (x, z) => city.linesAt(x, z).some((e) => street(e) && !(e.s.lv < 0) || track(e))) > 0.1) found('shelter on a street', ...middle(h.rings[0]), `${Math.round(h.area)} m2`);
   if (isOpen(h.b)) continue;
   const points = city.pointsIn(h), at = middle(h.rings[0]), what = `${h.b.n ?? h.b.c ?? 'building'} ${Math.round(h.area)} m2`;
   const gate = city.passages.get(h.b)?.runs.length; // a street through a house, with a gateway
@@ -205,6 +207,10 @@ try {
         if (edge.some(([x, z]) => ctx.blockedAt(x, z)?.kind === 'building')) list.push(['terrace into a wall', s.x, s.z, s.type]);
       }
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
+    }
+    for (const t of ctx.cafeTables.items) if (!t.seats) for (const u of [-ctx.cafeTables.chair, 0, ctx.cafeTables.chair]) { // those with seats of their own stand on a deck
+      const off = t.y - ctx.heightAt(t.x + Math.cos(t.rot) * u, t.z - Math.sin(t.rot) * u);
+      if (Math.abs(off) > 0.17) { list.push(['café table off the ground', t.x, t.z, `${off.toFixed(2)} m`]); break; }
     }
     // Two hand-built models of the same house: their roofs cover the same ground. Seen from above, metre by metre.
     const roofs = [];
