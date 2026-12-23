@@ -5,6 +5,7 @@
 //   ctx.sky.rain            0 or 1                        ctx.sky.setRain(on)
 //   ctx.sky.night           0 (day) .. 1 (dark)           ctx.sky.uniforms.night (share it with shaders)
 //   ctx.sky.lamps           0 .. 1: street lamps and windows, lit a little before it gets dark; ctx.sky.uniforms.lamps
+//   ctx.sky.aloft           0 .. 1: how far the view is that of a camera high above the city at night
 //   ctx.sky.onChange(fn)    called now and after every change
 //   ctx.sky.reflect(mat)    let a physically based material made after loading mirror the sky (see sky-env.js)
 // URL params: ?t=22.5 (or ?t=22:30) and ?rain
@@ -58,7 +59,7 @@ export default {
     const grey = new THREE.Color(), cityLit = new THREE.Color(), hsl = {}, tmp = new THREE.Color();
     const toVec = (c, v) => { c.getRGB(tmp, srgb); v.set(tmp.r, tmp.g, tmp.b); };
     const sky = ctx.sky = {
-      time: DEFAULT_TIME, rain: 0, night: 0, lamps: 0, uniforms, sunDir: uniforms.sunDir.value,
+      time: DEFAULT_TIME, rain: 0, night: 0, lamps: 0, aloft: 0, uniforms, sunDir: uniforms.sunDir.value,
       setTime(h) { if (Number.isFinite(h)) { sky.time = ((h % 24) + 24) % 24; apply(); } },
       setRain(on) { sky.rain = on ? 1 : 0; apply(); },
       onChange(fn) { listeners.push(fn); fn(sky); },
@@ -104,6 +105,10 @@ export default {
       const riding = ctx.mode === 'ride' && ctx.player;
       const ground = ctx.heightAt(camera.position.x, camera.position.z);
       const height = Math.max(0, camera.position.y - ground);
+      // Seen from high up at night, a camera is set for the street lamps: roofs and squares without lamps go nearly black.
+      sky.aloft = sky.night * THREE.MathUtils.smoothstep(height, 50, 250);
+      hemi.intensity = pal.hemiI * (1 - 0.45 * sky.aloft);
+      sun.intensity = pal.lightI * (1 - 0.45 * sky.aloft);
       if (riding) focus.copy(ctx.player.position);
       else { // the point on the ground in the middle of the screen
         const d = Math.min(2000, height / Math.max(0.15, -view.y));
