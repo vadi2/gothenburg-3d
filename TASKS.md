@@ -59,11 +59,6 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls.
 
-**T01 (ground)**
-- (-600,-800): the piers of Frihamnen are one big lawn down to the edge of the quay. They are asphalt and concrete.
-- (-3950,-717), (-3890,-2300), (3500,-1800): the city stops in a straight line and bare green hills follow. Seen from the air this
-  is the biggest flaw of all: woods, fields and a hint of houses should go on into the haze (trees with T02).
-
 **T15 (shops)**
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
