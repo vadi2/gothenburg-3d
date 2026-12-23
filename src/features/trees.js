@@ -11,6 +11,7 @@
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
 import { closeGeometry } from './trees/close-up.js';
+import { bakeCards, cardGeometry, CARD_VERTEX, CARD_FRAGMENT, ROWS } from './trees/cards.js';
 
 const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
 
@@ -21,12 +22,13 @@ const DETAIL = {
   // close:  distance (m) over which the close-up model dissolves into the near one
   // shadows: whether the close-up model casts its own; otherwise the near one does it for both
   // photo:  the leaves, how many pixels wide the picture of one species is, and its anisotropy
+  // cards:  from street level, trees in tiles closer than this (m) are pictures of the close-up model, see trees/cards.js
   // near:   tiles closer than this (m) use the detailed model, which also casts the shadows
   // room:   at most this many detailed trees
   // leaves: where the drawn leaves start to show and where they are complete, m
   // thin:   [beyond m, share]. From street level most distant trees hide behind something, so only a share is drawn
-  standard: { close: [16, 22], shadows: false, photo: ['materials/leaves.webp', 512, 1], near: 85, room: 6000, leaves: '80.0, 35.0', thin: [[900, 0.25], [500, 0.4], [280, 0.65]] },
-  cinematic: { close: [42, 52], shadows: true, photo: ['cinematic/leaves.webp', 1024, 2], near: 400, room: 40000, leaves: '220.0, 60.0', thin: [[900, 0.5], [600, 0.75]] },
+  standard: { close: [16, 22], shadows: false, photo: ['materials/leaves.webp', 512, 1], cards: 260, near: 85, room: 6000, leaves: '80.0, 35.0', thin: [[900, 0.25], [500, 0.4], [280, 0.65]] },
+  cinematic: { close: [42, 52], shadows: true, photo: ['cinematic/leaves.webp', 1024, 2], cards: 400, near: 400, room: 40000, leaves: '220.0, 60.0', thin: [[900, 0.5], [600, 0.75]] },
 };
 const LOW = 45;          // "street level": camera less than this above the ground, m
 const FAR = 1600;        // matches the fog: nothing is visible beyond
@@ -330,24 +332,25 @@ function* buildTiles({ THREE, heightAt }, trees) {
 
 function createMeshes(ctx, tiles, total, photo) {
   const { THREE, scene, camera } = ctx;
-  const { close: CLOSE, shadows, photo: [leafFile, leafWidth, anisotropy], near: NEAR, room, leaves, thin } = DETAIL[ctx.quality];
+  const { close: CLOSE, shadows, photo: [leafFile, leafWidth, anisotropy], cards: CARDS, near: NEAR, room, leaves, thin } = DETAIL[ctx.quality];
   const time = { value: 0 };
 
   const eye = { value: new THREE.Vector3() }, leafMap = { value: null }, ready = { value: 0 }; // 0..1, the close-up model takes over once its leaves are here
+  const cardMap = { value: null }, facingMap = { value: null }, outline = { value: new Array(3 * ROWS.length).fill(0) }, flat = { value: 0 }; // flat 0..1: at street level the cards take over from the near model
 
-  // Pick the species, vary the leaf colour, and sway a little in the wind. model: 'close' | 'near' | 'far'.
+  // Pick the species, vary the leaf colour, and sway a little in the wind. model: 'close' | 'near' | 'far' | 'card'.
   const patch = (model, shadow = false) => (shader) => {
-    const close = model === 'close', near = model === 'near', far = model === 'far';
-    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uLeaves: leafMap, uReady: ready });
+    const close = model === 'close', near = model === 'near', far = model === 'far', card = model === 'card';
+    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uLeaves: leafMap, uReady: ready, uFlat: flat, uCards: cardMap, uFacing: facingMap, uOutline: outline });
     const pick = (a, b, c) => `(iKind.x < 0.5 ? ${a} : iKind.x < 1.5 ? ${b} : ${c})`;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec2 iKind;
         uniform float uTime;
         uniform vec3 uEye;
-        uniform float uReady;
+        uniform float uReady, uFlat;
         ${far ? 'attribute vec3 position1, position2, color1, color2;\nattribute float aCrown;\nvarying vec4 vLeaf;' : 'varying vec4 vLeaf;\nvarying float vClose;'}
-        ${near ? 'attribute float aSpecies, aCrown;' : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
+        ${near ? 'attribute float aSpecies, aCrown;' : card ? `uniform float uOutline[${3 * ROWS.length}];\nvarying vec2 vCard, vTurn;\nvarying vec3 vViews;\nvarying float vKind;` : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
         ${close && shadow ? 'varying vec3 vRay;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${far ? `transformed = ${pick('position', 'position1', 'position2')};
@@ -357,7 +360,13 @@ function createMeshes(ctx, tiles, total, photo) {
         // How much of this tree the close-up model shows; the near model fills in the rest.
         vClose = ${CLOSE ? `uReady - uReady * smoothstep(${CLOSE[0].toFixed(1)}, ${CLOSE[1].toFixed(1)}, distance(instanceMatrix[3].xyz + vec3(0.0, 5.0, 0.0), uEye))` : '0.0'};
         ${shadow ? (shadows ? 'vClose = step(0.5, vClose);' : 'vClose = 0.0;') : ''}`}
-        ${far ? '' : `// No two crowns alike: push the leaves and limbs about, more towards the edge.
+        // The two overlap while they change over, so that no holes open: first the close-up model comes, then the other one goes.
+        ${shadow ? '' : close ? 'vClose = min(1.0, vClose * 2.0);' : near || card ? 'vClose = max(0.0, vClose * 2.0 - 1.0);' : ''}
+        ${near && !shadow ? 'vClose = max(vClose, uFlat);' : ''}
+        ${card ? `${CARD_VERTEX}
+        vLeaf = vec4(transformed, 1.0);
+        if (vClose >= 1.0 || uFlat <= 0.0) transformed = vec3(0.0);` : ''}
+        ${far || card ? '' : `// No two crowns alike: push the leaves and limbs about, more towards the edge.
         vec3 lump = sin(position.yzx * vec3(0.9, 1.3, 1.1) + iKind.y * vec3(40.0, 71.0, 23.0));
         transformed += lump * vec3(0.32, 0.22, 0.32) * smoothstep(0.2, 2.0, length(position.xz));`}
         ${near ? `if (abs(aSpecies - iKind.x) > 0.5 || vClose >= 1.0) transformed = vec3(0.0);
@@ -377,7 +386,7 @@ function createMeshes(ctx, tiles, total, photo) {
         ${far ? `vColor.rgb = ${pick('color', 'color1', 'color2')};` : ''}
         // No two trees alike: from deep blue-green to light yellow-green, and lighter or darker regardless of that.
         vColor.rgb *= mix(vec3(0.74, 0.88, 0.98), vec3(1.12, 1.08, 0.82), iKind.y) * (0.82 + 0.36 * fract(iKind.y * 7.3));
-        ${far ? '' : `// Within a crown, some boughs are yellower than others.
+        ${far || card ? '' : `// Within a crown, some boughs are yellower than others.
         vColor.rgb *= 1.0 + 0.45 * vLeaf.w * sin(dot(position, vec3(1.9, 1.3, 1.6)) + iKind.y * 50.0) * sin(dot(position, vec3(-1.1, 1.7, 1.4))) * vec3(0.32, 0.2, -0.3);`}`);
     if (far) shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${LEAVES}`)
@@ -425,11 +434,7 @@ function createMeshes(ctx, tiles, total, photo) {
         varying vec2 vCard;
         varying float vKind;
         ${shadow ? 'varying vec3 vRay;' : ''}
-        /** Coverage, corrected for what smaller mip levels average away. */
-        float covered(float g) {
-          vec2 px = fwidth(vCard) * vec2(${3 * leafWidth}.0, ${leafWidth}.0);
-          return g * (1.0 + 0.25 * max(0.0, log2(max(min(px.x, px.y), max(px.x, px.y) / ${anisotropy}.0)))); // the level that the filter reads
-        }`)
+        ${COVERED(leafWidth, anisotropy)}`)
       .replace('#include <color_fragment>', `
         ${shadow ? '' : BARK_STEPS}
         if (vClose < 1.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) >= vClose) discard;
@@ -452,7 +457,20 @@ function createMeshes(ctx, tiles, total, photo) {
           // Sun flecks: many layers of cards would close every gap, so these go through all of them.
           if (vKind < 1.5 && clump(vRay * vec3(1.5, 1.5, 1.0)) + 0.6 * clump(vRay.yxz * vec3(3.1, 3.1, 1.0)) < -0.8) discard;
         }`);
-    if (!far && !shadow) {
+    if (card) shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${LEAVES}
+        uniform sampler2D uCards, uFacing;
+        uniform float uFlat;
+        varying vec2 vCard, vTurn;
+        varying vec3 vViews;
+        varying float vKind;`)
+      .replace('#include <color_fragment>', `
+        if (uFlat < 1.0 || vClose > 0.0) { float part = piece(vLeaf.xyz); if (part >= uFlat || part < vClose) discard; }
+        vec3 cardNormal; float cardLeaf;
+        ${CARD_FRAGMENT}`)
+      .replace('#include <normal_fragment_begin>', 'vec3 normal = cardNormal;\nvec3 nonPerturbedNormal = normal;')
+      .replace('#include <lights_fragment_end>', sunThrough('0.2', 'cardLeaf * (vKind > 1.5 ? 0.6 : 1.0)', true));
+    if ((near || close) && !shadow) {
       Object.assign(shader.uniforms, photo.uniforms);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${photo.glsl}`)
@@ -475,8 +493,9 @@ function createMeshes(ctx, tiles, total, photo) {
     new THREE.MeshLambertMaterial({ name: `trees-${model}`, vertexColors: true, ...options }),
     new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, ...options }),
   ].map((m, i) => Object.assign(m, { onBeforeCompile: patch(model, i === 1), customProgramCacheKey: () => `trees-${model}` }));
+  // In this order, because three.js draws by material: what is close hides what is far, which then costs little.
+  const [closeMaterial, closeDepth] = materials('close', { side: THREE.DoubleSide }), [cardMaterial] = materials('card');
   const [nearMaterial, nearDepth] = materials('near'), [farMaterial] = materials('far');
-  const [closeMaterial, closeDepth] = materials('close', { side: THREE.DoubleSide });
 
   function lod(name, geo, material, capacity) {
     const kind = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 2), 2).setUsage(THREE.DynamicDrawUsage);
@@ -523,12 +542,15 @@ function createMeshes(ctx, tiles, total, photo) {
     return l;
   });
 
+  const cards = lod('trees-cards', cardGeometry(THREE), cardMaterial, Math.min(total, room * 2));
+
   const reach = CLOSE ? CLOSE[1] + 9 : 0; // the selection below stays valid while the camera moves 8 m
   const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), wide = camera.clone();
   const lastPos = new THREE.Vector3(Infinity, 0, 0), lastDir = new THREE.Vector3(), dir = new THREE.Vector3();
 
   // Re-select tiles only after the camera has moved or turned noticeably; the culling frustum is
   // widened to cover the movement in between.
+  let low = false; // near the ground
   function select() {
     camera.updateMatrixWorld();
     camera.getWorldDirection(dir);
@@ -537,9 +559,10 @@ function createMeshes(ctx, tiles, total, photo) {
     wide.fov = Math.min(camera.fov + 16, 150); wide.aspect = camera.aspect * 1.1; wide.near = 0.1; wide.far = FAR;
     wide.updateProjectionMatrix();
     frustum.setFromProjectionMatrix(pv.multiplyMatrices(wide.projectionMatrix, camera.matrixWorldInverse));
-    const around = [];
-    near.reset(); far.reset(); for (const c of close) c.reset();
-    const low = camera.position.y - ctx.heightAt(camera.position.x, camera.position.z) < LOW;
+    const around = [], flats = [];
+    near.reset(); far.reset(); cards.reset(); for (const c of close) c.reset();
+    low = camera.position.y - ctx.heightAt(camera.position.x, camera.position.z) < LOW;
+    const flatter = cardMap.value && (low || flat.value > 0);
     for (const t of tiles) {
       const d = t.box.distanceToPoint(camera.position);
       if (d > FAR) continue;
@@ -551,13 +574,20 @@ function createMeshes(ctx, tiles, total, photo) {
         const away = Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 13] + 5 - camera.position.y, t.mat[m + 14] - camera.position.z);
         if (away < reach) around.push([away, t, i]);
       }
+      if (flatter && d < CARDS) {
+        for (let i = 0, m = 0; i < t.n; i++, m += 16) flats.push([Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 14] - camera.position.z), t, i]);
+        if (d >= NEAR && flat.value >= 1) continue;
+      }
       if (d >= NEAR) far.push(t, (low && thin.find(([m]) => d > m)?.[1]) || 1);
     }
     // Front to back, so that crowns behind crowns cost little.
     around.sort((a, b) => a[0] - b[0]);
     for (const [, t, i] of around) close[t.kind[i * 2]].add(t, i);
-    near.commit(); far.commit(); for (const c of close) c.commit();
+    flats.sort((a, b) => a[0] - b[0]);
+    for (const [, t, i] of flats) cards.add(t, i);
+    near.commit(); far.commit(); cards.commit(); for (const c of close) c.commit();
     ctx.stats.treesNear = near.mesh.count;
+    ctx.stats.treesCards = cards.mesh.count;
     ctx.stats.treesFar = far.mesh.count;
     ctx.stats.treesClose = close.reduce((n, c) => n + c.mesh.count, 0);
   }
@@ -566,8 +596,18 @@ function createMeshes(ctx, tiles, total, photo) {
     t.minFilter = THREE.LinearMipmapNearestFilter; // half the reads; leaves hide the steps between levels
     ctx.renderer.initTexture(t);
     leafMap.value = t;
+    const baked = bakeCards(ctx, t, { leaf: LEAF, bark: BARK, covered: COVERED(leafWidth, anisotropy) });
+    cardMap.value = baked.colour; facingMap.value = baked.facing; outline.value = baked.outline;
+    lastPos.x = Infinity; // select again
   }, { standard: true });
-  ctx.onUpdate((dt) => { if (leafMap.value) ready.value = Math.min(1, ready.value + dt); time.value += dt; eye.value.copy(camera.position); select(); });
+  ctx.onUpdate((dt) => {
+    time.value += dt;
+    if (leafMap.value) ready.value = Math.min(1, ready.value + dt);
+    const was = flat.value, now = flat.value = Math.min(1, Math.max(0, was + (cardMap.value && low ? dt : -dt)));
+    if (now !== was && (was % 1 === 0 || now % 1 === 0)) lastPos.x = Infinity; // select again at the start and the end of the change
+    eye.value.copy(camera.position);
+    select();
+  });
 }
 
 // Darker and greyer than one expects of leaves: the sun does the rest.
@@ -597,6 +637,12 @@ float piece(vec3 p) {
   vec3 h = fract(floor(p * 5.0 + 2.0 * clump(p * 3.0)) * vec3(0.1031, 0.1030, 0.0973));
   h += dot(h, h.yxz + 33.33);
   return fract((h.x + h.y) * h.z);
+}`;
+
+/** Coverage of a leaf card at vCard, corrected for what smaller mip levels average away. */
+const COVERED = (width, anisotropy) => `float covered(float g) {
+  vec2 px = fwidth(vCard) * vec2(${3 * width}.0, ${width}.0);
+  return g * (1.0 + 0.25 * max(0.0, log2(max(min(px.x, px.y), max(px.x, px.y) / ${anisotropy}.0)))); // the level that the filter reads
 }`;
 
 /** Photographed bark (T26's library) over the drawn one. The photo goes once around the stem, so it has no seam; on limbs it runs outwards. */
