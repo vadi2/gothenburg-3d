@@ -3,6 +3,7 @@
 import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
 import { isLow } from '../core/low-water.js';
 import { BANKS_GLSL, mirrorBanks } from '../core/water-banks.js';
+import { SHORE_GLSL, shoreLights } from '../core/shore-lights.js';
 import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
 
 // Sheltered water, and painted pools. The rest is river, canal or stream.
@@ -34,7 +35,7 @@ export default {
     g.setAttribute('color', new THREE.Float32BufferAttribute(kinds, 3));
     g.computeVertexNormals();
     const lamps = mirroredLamps(ctx, water);
-    const banks = ctx.quality === 'cinematic' ? null : mirrorBanks(ctx, water);
+    const banks = ctx.quality === 'cinematic' ? null : { ...mirrorBanks(ctx, water), ...shoreLights(ctx, water.filter((w) => w.r && !STILL.has(w.c) && !narrow(w)), () => lamps.quay) };
     const mat = waterMaterial(ctx, deep, lamps, mouths(THREE, water), banks);
     const mesh = new THREE.Mesh(g, mat);
     mesh.name = 'water';
@@ -74,13 +75,14 @@ function narrow(w) {
  */
 function mirroredLamps(ctx, water) {
   const { THREE } = ctx, value = Array.from({ length: LAMPS }, () => new THREE.Vector4());
+  const uniform = { value, quay: null };
   let flat = null, quay = null, wait = 0;
   ctx.load('furniture').then((d) => { flat = d.points.street_lamp; }, () => {}); // reported by the furniture feature
   const view = new THREE.Vector3(), picked = [];
   ctx.onUpdate((dt) => {
     if (!(ctx.sky.night > 0.02) || !flat || (wait -= dt) > 0) return;
     wait = 0.15;
-    quay ??= lampsByWater(ctx, flat, water);
+    uniform.quay = quay ??= lampsByWater(ctx, flat, water);
     const eye = ctx.camera.position;
     ctx.camera.getWorldDirection(view);
     picked.length = 0;
@@ -96,7 +98,7 @@ function mirroredLamps(ctx, water) {
       if (c) v.set(c.q.x, c.q.y, c.q.z, Math.min(1, (limit - c.d) / (0.25 * limit))); else v.w = 0;
     });
   });
-  return { value };
+  return uniform;
 }
 
 function lampsByWater(ctx, flat, water) {
@@ -167,7 +169,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
         uniform float uTime, uGlowI, uRain, uNight;
         uniform vec4 uLamps[${LAMPS}], uMouths[${MOUTHS}];
         vec2 slope(vec2 uv) { return texture2D(uWaves, uv).xy * 2.0 - 1.0; }
-        ${mirror ? MIRROR_GLSL : BANKS_GLSL}`)
+        ${mirror ? MIRROR_GLSL : BANKS_GLSL + SHORE_GLSL}`)
       // Ponds are brown and dark, a pool shows its painted floor.
       .replace('#include <color_fragment>', `
         float still = vColor.r;
@@ -248,7 +250,8 @@ ${mirror ? `
             vec3 h = normalize(to * inversesqrt(d2) + eye);
             sum += uLamps[i].w * exp(-sharp * (1.0 - dot(h, wn))) / (1.0 + d2 / 2500.0);
           }
-          gl_FragColor.rgb += vec3(1.0, 0.66, 0.34) * (sum * uNight * (0.4 + fres));
+          gl_FragColor.rgb += vec3(1.0, 0.66, 0.34) * (sum * uNight * (0.4 + fres));${mirror ? '' : `
+          if (still < 0.4) gl_FragColor.rgb += shoreLight(vWater, wn) * (uNight * (0.15 + fres) * (1.0 - smoothstep(0.1, 0.4, still)));`}
         }
         // Grass grows where the ground looks green from straight above (terrain-grass.js), and the river's clay is greenish.
         if (isOrthographic) gl_FragColor.rgb = vec3(0.05, 0.05, 0.1);`);
