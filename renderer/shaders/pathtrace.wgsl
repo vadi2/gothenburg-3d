@@ -212,11 +212,39 @@ fn shop(s: ptr<function, Surf>, h: Hit, d: vec3f, F: ptr<function, f32>) -> vec3
   return shopRoom(uv, vec3f(dot(d, T) * turn, d.y, -dot(d, n)), f32(id & 0xffu) * 0.05, coneWidth, light, day) * 0.88;
 }
 
+/// What the lamps give to the haze between the eye and `far`: one cell of the lamp list on the way, one lamp of it, one point on the line of
+/// sight (seen from the lamp in even angles, so that only its shadow and its direction vary).
+fn lampHaze(o: vec3f, d: vec3f, far: f32) -> vec3f {
+  let H = &lights[0]; let reach = min(far, 160.0); let root = rand2(); let t0 = reach * root.x * root.x;
+  let size = (*H).color.xy; let cell = (*H).p.z; let c0 = floor(((o + d * t0).xz - (*H).p.xy) / cell);
+  if (any(c0 < vec2f(0.0)) || any(c0 >= size)) { return vec3f(0.0); }
+  let lo = ((*H).p.xy + c0 * cell - o.xz) / select(d.xz, vec2f(1e-5), abs(d.xz) < vec2f(1e-5)); let hi = lo + cell / select(d.xz, vec2f(1e-5), abs(d.xz) < vec2f(1e-5));
+  let near2 = min(lo, hi); let far2 = max(lo, hi); let ta = clamp(max(near2.x, near2.y), 0.0, reach); let tb = clamp(min(far2.x, far2.y), 0.0, reach);
+  if (tb - ta < 1e-3) { return vec3f(0.0); }
+  let chance = sqrt(tb / reach) - sqrt(ta / reach);
+  let C = lights[1u + u32((*H).color.z) + u32(c0.y * size.x + c0.x)];
+  let q = array<f32, 12>(C.p.x, C.p.y, C.p.z, C.r, C.color.x, C.color.y, C.color.z, C.cosCut, C.dir.x, C.dir.y, C.dir.z, C.pad);
+  var pick = 0u; var sum = 0.0; var best = 0.0; var u = root.y;
+  for (var k = 0u; k < 24u; k++) {
+    let two = q[k / 2u]; let up = floor(two / 4096.0); let j = u32(select(two - up * 4096.0, up, (k & 1u) == 1u)); if (j == 0u) { break; }
+    let L = lights[j]; let m = dot(L.p - o, d); let D = max(length(L.p - o - d * m), L.r); let w = luma(L.color) * L.r * L.r * (atan((tb - m) / D) - atan((ta - m) / D)) / D;
+    if (w <= 0.0) { continue; } sum += w; let p = w / sum; if (u < p) { pick = j; best = w; u /= p; } else { u = (u - p) / (1.0 - p); }
+  }
+  if (best <= 0.0) { return vec3f(0.0); }
+  let L = lights[pick]; let m = dot(L.p - o, d); let D = max(length(L.p - o - d * m), L.r); let a = atan((ta - m) / D); let b = atan((tb - m) / D);
+  let t = clamp(m + D * tan(mix(a, b, rand2().x)), ta, tb); let at = o + d * t; let to = L.p - at; let dist = length(to); let dir = to / max(dist, 1e-4);
+  let spot = select(1.0, smoothstep(L.cosCut, mix(L.cosCut, 1.0, 0.5), dot(-dir, L.dir)), L.cosCut > -0.99);
+  if (spot <= 0.001 || !visible(at, dir, max(dist - L.r - 0.15, 0.01))) { return vec3f(0.0); }
+  let thick = G.fog.x * exp(-G.fog.y * max(at.y - G.fog.w, 0.0));
+  return L.color * (PI * L.r * L.r * (b - a) / D * (sum / best) / chance * spot * thick * phase(dot(d, dir)) * exp(-thick * (t + dist)) * G.lightScale);
+}
+
 struct Path { L: vec3f, albedo: vec3f, normal: vec3f, dist: f32, direct: vec3f }; // direct: haze, sky and lamps seen without any bounce
 fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
   var out = Path(vec3f(0.0), vec3f(1.0), vec3f(0.0), 0.0, vec3f(0.0));
   var o = o0; var d = d0; var T = vec3f(1.0); var lastPdf = -1.0;  // -1: seen directly or in a mirror
   var cone = 0.0; var gap = spread; var mirror = true;             // mirror: nothing rough on the way yet
+  var glow = vec3f(0.0);                                           // from the lamps in the haze: noisy, so not part of `direct`
   var bounce = 0u; var first = 0u; var before = 0.0;
   for (var step = 0u; step < G.bounces + 6u; step++) {
     let h = trace(o, d, 1e5, false);
@@ -239,6 +267,7 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
       }
       T *= tr;
     }
+    if (step == first && G.fog.x >= 0.002 && G.lights > 0u && G.lightScale > 0.0) { glow = min(T * lampHaze(o, d, far) / max(exp(-hazeDepth(o, d, far)), 0.05), vec3f(4.0)); }
     if (step == first) { out.direct = out.L; }
     if (miss) {
       var e = sky(d, select(1.5, 0.0, mirror));
@@ -292,7 +321,7 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
     if (bounce > 2u) { let q = clamp(max(T.x, max(T.y, T.z)), 0.05, 0.98); if (rand2().x > q) { break; } T /= q; }
     o = offset(s, i); d = i;
   }
-  return out;
+  out.L += glow; return out;
 }
 
 @compute @workgroup_size(8, 8)

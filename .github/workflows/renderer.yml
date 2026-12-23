@@ -80,7 +80,7 @@ jobs:
         id: assets
         with:
           path: renderer/assets
-          key: renderer-assets-${{ hashFiles('renderer/tools/fetch-assets.py', 'renderer/tools/people.mjs', 'renderer/tools/people-textures.py', 'renderer/tools/fetch-people.sh') }}
+          key: renderer-assets-${{ hashFiles('renderer/tools/fetch-assets.py', 'renderer/tools/people.mjs', 'renderer/tools/winter.mjs', 'renderer/tools/people-textures.py', 'renderer/tools/fetch-people.sh') }}
       - name: Install tools
         run: |
           sudo apt-get install -y --no-install-recommends libstb-dev ninja-build python3-numpy python3-pil
@@ -99,6 +99,7 @@ jobs:
           npm run build
           node renderer/tools/export.mjs --x -260 --z -330 --out renderer/scenes/harbour
           node renderer/tools/export.mjs --x 640 --z 950 --radius 800 --out renderer/scenes/avenyn
+          node renderer/tools/export.mjs --x -590 --z 955 --radius 700 --out renderer/scenes/haga
           sh renderer/tools/places.sh build
       - name: Build the web page
         run: |
