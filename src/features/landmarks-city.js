@@ -10,6 +10,8 @@ const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // wi
 const CAB = paint('#4a5a66', 'paneLit'); // cabin and booth windows
 const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352', RIM = paint('#a29c8f', 'step'), STEP = paint('#99938a', 'step');
 const PAVING = paint('#9b9588', 'paving');
+const MARBLE = paint('#b9b3a6', KIND.granite + 64), GREY = paint('#a9a598', KIND.granite + 64), CONCRETE = '#b5afa1', BRASS = '#7a6236', FRAME = '#4f5254', OAK = paint('#8a6a48', 'wood');
+const COPPER = paint('#3d463f', 'copper'), PATINA = paint('#74877c', 'copper'); // young or sheltered, and old
 const GLOW = paint('#c3a56a', KIND.brick + 32), DIM = paint('#b8a37d', KIND.brick + 64); // the museum at night: niches in yellow light, the wall round them dark
 const oblong = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
@@ -17,7 +19,7 @@ const oblong = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const STROKES = {
   A: [[0, 0, 1, 4, 2, 0], [0.4, 1.4, 1.6, 1.4]], B: [[0, 0, 0, 4, 1.4, 4, 2, 3.4, 2, 2.6, 1.4, 2.1, 0, 2.1], [1.4, 2.1, 2, 1.5, 2, 0.6, 1.4, 0, 0, 0]],
   D: [[0, 0, 0, 4, 1.1, 4, 2, 3, 2, 1, 1.1, 0, 0, 0]], E: [[2, 4, 0, 4, 0, 0, 2, 0], [0, 2.1, 1.5, 2.1]], F: [[2, 4, 0, 4, 0, 0], [0, 2.1, 1.5, 2.1]],
-  G: [[2, 3.3, 1.4, 4, 0.6, 4, 0, 3.2, 0, 0.8, 0.6, 0, 1.4, 0, 2, 0.7, 2, 1.8, 1.2, 1.8]], I: [[1, 0, 1, 4]], L: [[0, 4, 0, 0, 1.9, 0]], N: [[0, 0, 0, 4, 2, 0, 2, 4]],
+  G: [[2, 3.3, 1.4, 4, 0.6, 4, 0, 3.2, 0, 0.8, 0.6, 0, 1.4, 0, 2, 0.7, 2, 1.8, 1.2, 1.8]], H: [[0, 0, 0, 4], [2, 0, 2, 4], [0, 2.1, 2, 2.1]], I: [[1, 0, 1, 4]], K: [[0, 0, 0, 4], [2, 4, 0, 1.7], [0.7, 2.4, 2, 0]], L: [[0, 4, 0, 0, 1.9, 0]], N: [[0, 0, 0, 4, 2, 0, 2, 4]],
   O: [[0.6, 0, 0, 0.8, 0, 3.2, 0.6, 4, 1.4, 4, 2, 3.2, 2, 0.8, 1.4, 0, 0.6, 0]], R: [[0, 0, 0, 4, 1.4, 4, 2, 3.4, 2, 2.6, 1.4, 2, 0, 2], [1, 2, 2, 0]],
   S: [[2, 3.4, 1.4, 4, 0.6, 4, 0, 3.4, 0, 2.7, 0.5, 2.2, 1.5, 1.8, 2, 1.3, 2, 0.6, 1.4, 0, 0.6, 0, 0, 0.6]], T: [[0, 4, 2, 4], [1, 4, 1, 0]], U: [[0, 4, 0, 0.8, 0.6, 0, 1.4, 0, 2, 0.8, 2, 4]],
   1: [[0.4, 3.2, 1.1, 4, 1.1, 0]], 2: [[0, 3.3, 0.6, 4, 1.4, 4, 2, 3.3, 2, 2.6, 0, 0, 2, 0]], 6: [[1.8, 4, 0.8, 3.4, 0, 1.8, 0, 0.7, 0.6, 0, 1.4, 0, 2, 0.7, 2, 1.5, 1.4, 2.2, 0.6, 2.2, 0, 1.5]],
@@ -458,37 +460,132 @@ export default {
     }
 
     // The square's two sides. `s` = -1 when the front faces -x. Canopies stand where the data has a "roof" outline.
-    function portico(p, name, s, x, z0, z1, depth, columns, hex) {
-      const mid = (z0 + z1) / 2, w = z1 - z0;
-      p.steps(x, mid, s, 0, w, 0, depth);
-      p.block(Math.min(x, x + s * depth), Math.max(x, x + s * depth), 3.55, 4, z0, z1, C.trim);
-      p.block(Math.min(x, x + s * (depth + 0.15)), Math.max(x, x + s * (depth + 0.15)), 4, 4.15, z0 - 0.15, z1 + 0.15, C.graniteDark);
-      for (let i = 0; i < columns; i++) p.cyl(0.24, 0.27, 3.55, 12, hex, x + s * (depth - 0.55), 1.775, z0 + 0.7 + ((w - 1.4) * i) / (columns - 1));
-      const n = Math.floor(w / 3.3);
+    /** A wall standing `deep` metres in front of the hall behind it, facing s along x: solid up to `foot`, then an open
+     *  gallery (z0..z1, up to `head`) with square or round pillars, a railing and tall glass at the back, then wall up to `top`. */
+    function gallery(p, s, x, deep, za, zb, drop, { z0, z1, foot, head, top, bays, stone, upper = stone, pier, column, transoms, sill = 0.8 }) {
+      const back = x - s * deep, wide = (z1 - z0) / bays, X = (o) => x + s * o, slab = (o0, o1, y0, y1, c, d, hex) => p.block(Math.min(X(o0), X(o1)), Math.max(X(o0), X(o1)), y0, y1, c, d, hex);
+      slab(-deep, 0, -drop, foot, za, zb, stone); slab(-deep, 0, head, top, za, zb, upper);
+      slab(-deep, 0, foot, head, za, z0, upper); slab(-deep, 0, foot, head, z1, zb, upper);
+      slab(0, sill, foot - 0.32, foot, z0 - 0.3, z1 + 0.3, stone); // the balcony
+      for (let i = 0; i < bays; i++) {
+        const m = z0 + (i + 0.5) * wide;
+        p.window(back, m, s, 0, foot, wide - 0.3, head - foot, false, PANE, 0.08);
+        for (const e of [-1, 0.2, 1]) p.box(0.1, head - foot, 0.09, FRAME, back + s * 0.12, (head + foot) / 2, m + e * (wide / 2 - 0.12));
+        for (const y of transoms) p.box(0.1, 0.09, wide, FRAME, back + s * 0.12, y, m);
+      }
+      for (let i = 0; i < bays; i++) {
+        const z = z0 + i * wide;
+        if (!i) continue;
+        pier?.(p, X, z, foot, head); column?.(p, X, z, foot, head);
+      }
+      const rail = X(sill - 0.08), n = Math.round((z1 - z0) / 0.3);
+      for (let i = 0; i <= n; i++) p.box(0.025, 1.02, 0.025, C.dark, rail, foot + 0.55, z0 - 0.2 + ((z1 - z0 + 0.4) * i) / n);
+      p.box(0.08, 0.06, z1 - z0 + 0.5, C.wood, rail, foot + 1.08, (z0 + z1) / 2); p.box(0.04, 0.04, z1 - z0 + 0.4, C.dark, rail, foot + 0.1, (z0 + z1) / 2);
+      for (const e of [z0 - 0.22, z1 + 0.22]) slab(0, sill - 0.05, foot + 1.05, foot + 1.11, e - 0.03, e + 0.03, C.dark);
+    }
+    /** Thin canopy on the wall at x, facing s, with round lamps under it. */
+    function canopy(p, name, s, x, z0, z1, deep, y, thick, hex) {
+      const X = (o) => x + s * o;
+      p.block(Math.min(x, X(deep)), Math.max(x, X(deep)), y, y + thick, z0, z1, hex);
+      p.block(Math.min(x, X(deep + 0.06)), Math.max(x, X(deep + 0.06)), y + thick, y + thick + 0.06, z0 - 0.06, z1 + 0.06, COPPER);
+      const n = Math.round((z1 - z0) / 2.4);
       for (let i = 0; i < n; i++) {
-        const z = z0 + (w * (i + 0.5)) / n;
-        p.window(x, z, s, 0, 0, 2.3, 2.9, false, i % 2 ? C.wood : PANE, 0.08, C.graniteDark, i % 2 ? 0 : 1);
-        if (i % 2) { face(p, x, z, s, 0).doors(2.3, 2.9, 0, 0.17); /* clear of the hall's stone base */ hang(p, name, x + s * depth * 0.45, 2.95, z, 3.55, s, 0); }
+        const z = z0 + ((z1 - z0) * (i + 0.5)) / n;
+        p.cyl(0.24, 0.17, 0.16, 12, C.glass, X(deep * 0.6), y - 0.08, z);
+        if (i % 3 === 1) lights.push([name, X(deep * 0.6), y - 0.2, z, s, 0]);
       }
     }
-    function buildConcertHall(p, drop, ring) {
-      p.hall(ring, -drop, 14.5, (x, z) => x < 33 || z > 87, [[47, 112, 55, 83]]);
-      p.block(47, 112, 14.5, 19, 55, 83, C.yellow); p.flatRoof(oblong(46.7, 112.3, 54.7, 83.3), 18.7, 19.45); // the auditorium
-      portico(p, 'Göteborgs konserthus', -1, 32.1, 50.5, 73.8, 4.1, 9, C.steel);
-      // Tall window fronts towards Poseidon, set in a pale stone frame, and round the corner to the street.
-      p.block(31.75, 32.2, 4.9, 12.7, 51.4, 87, C.trim);
-      for (let i = 0; i < 11; i++) p.window(31.75, 53.1 + i * 3.21, -1, 0, 5.4, 2.2, 6.8, false, PANE, 0.06, C.trim, 4);
-      for (let i = 0; i < 5; i++) p.window(36.5 + i * 3.6, 88.45, 0, 1, 5.4, 2.2, 6.8, false, PANE, 0.06, C.trim, 4);
-      for (let i = 0; i < 9; i++) for (const y of [4.2, 8.4]) p.window(60 + i * 6.4, 88.45, 0, 1, y, 1.5, 2, false, PANE, 0.06, C.granite, 1);
+    /** Pairs of glazed brass doors at each z, on the wall at x facing s. */
+    function brassDoors(p, s, x, places, h = 2.15) {
+      for (const z of places) for (const e of [-0.86, 0.86]) {
+        p.window(x, z + e, s, 0, 0, 1.6, h, false, PANE, 0.05);
+        for (const o of [-0.8, 0, 0.8]) p.box(0.1, h, 0.1, BRASS, x + s * 0.07, h / 2, z + e + o);
+        for (const y of [0.12, h - 0.05]) p.box(0.1, y < 1 ? 0.24 : 0.12, 1.66, BRASS, x + s * 0.07, y, z + e);
+        for (const o of [-0.09, 0.09]) p.box(0.05, 0.5, 0.03, C.gold, x + s * 0.17, 1.05, z + e + o);
+      }
     }
+
+    // The concert hall, after the drawings of 1934 (elevations in Higab's care plan) and photographs: eaves 14.5 m above the lowest corner,
+    // nine bays between eight marble pillars, a canopy over the doors, and the copper-clad auditorium in overlapping shells.
+    function buildConcertHall(p, drop) {
+      const x0 = 32.1, x1 = 120, z0 = 49.75, z1 = 88.45, TOP = 13.1, body = oblong(x0 + 1.9, x1, z0, z1);
+      p.prism(p.grow(body, 0.1), -drop, 0.45, C.graniteDark, C.graniteDark);
+      p.prism(body, 0.45, TOP, C.yellow, C.roofing);
+      gallery(p, -1, x0, 1.9, z0, z1, drop, { z0: 51.15, z1: 87.05, foot: 5, head: 11.75, top: TOP, bays: 9, stone: MARBLE, transoms: [7.55, 9.65],
+        column: (_, X, z, a, b) => p.cyl(0.33, 0.35, b - a, 20, MARBLE, X(-0.5), (a + b) / 2, z) });
+      const all = oblong(x0, x1, z0, z1);
+      p.prism(p.grow(all, 0.35), TOP, TOP + 0.28, C.granite, C.granite); p.prism(p.grow(all, 0.5), TOP + 0.28, TOP + 0.4, COPPER, COPPER);
+      p.roof(p.grow(all, 0.45), TOP + 0.4, TOP + 1.9, PATINA, 0.72);
+      p.prism(oblong(44.5, 107.5, 55.2, 83), TOP + 1.7, TOP + 1.9, PATINA, PATINA);
+
+      // Stairs of granite along the whole front.
+      p.steps(x0, (z0 + z1) / 2, -1, 0, z1 - z0, 0, 3.4);
+      canopy(p, 'Göteborgs konserthus', -1, x0, 50.3, 74.4, 3.6, 2.75, 0.4, COPPER);
+      brassDoors(p, -1, x0, [53.1, 65.1, 69.2, 73]);
+      p.window(x0, 81.6, -1, 0, 0, 2.2, 2.3, false, PANE, 0.05, BRASS, 1); // box office
+      for (const [z, w, hex] of [[58, 3, '#d8d2c2'], [77.6, 3.6, '#2f4a5c']]) { p.box(0.08, 1.3, w, FRAME, x0 - 0.05, 1.5, z); for (let i = 0; i < 4; i++) p.box(0.04, 1.1, w / 4 - 0.12, i % 2 ? hex : '#8d5648', x0 - 0.1, 1.5, z - w / 2 + (w * (i + 0.5)) / 4); }
+      letters(face(p, x0 - 3.62, 69.2, -1, 0), 'KONSERTHUSET', 3.62, 0.72, 0, C.white, 1.5, 0.08);
+
+      // Long sides and back: small oak windows under the eaves, and slits along the foyer towards the street.
+      const small = (x, z, nx, nz, y, w, h, bars = 0) => p.window(x, z, nx, nz, y, w, h, false, PANE, 0.03, OAK, bars);
+      for (let i = 0; i < 19; i++) small(45.3 + i * 3.96, z1, 0, 1, 9.1, 1.5, 2.1);
+      for (let i = 0; i < 50; i++) { p.window(44.3 + i * 1.08, z1, 0, 1, 4.9, 0.46, 3, false, PANE, 0.03); p.box(0.07, 3, 0.1, OAK, 44.3 + i * 1.08 - 0.26, 6.4, z1 + 0.05); }
+      for (let i = 0; i < 5; i++) for (const y of [5.4, 1.7]) small(101 + i * 3.96, z1, 0, 1, y, 1.5, 2);
+      for (let i = 0; i < 8; i++) p.window(47.5 + i * 6.6, z1, 0, 1, 0.55, 4.6, 2.5, false, PANE, 0.06, FRAME, 1);
+      for (let i = 0; i < 13; i++) small(75.3 + i * 3.55, z0, 0, -1, 9.5, 1.5, 2);
+      for (let i = 0; i < 8; i++) small(93.2 + i * 3.55, z0, 0, -1, 5.3, 1.5, 2.3);
+      for (let i = 0; i < 21; i++) small(47 + i * 3.55, z0, 0, -1, 1.2, 1.5, 1.4);
+      p.block(74.2, 90.8, 3.6, 8.6, z0 - 0.8, z0, CONCRETE);
+      for (let i = 0; i < 5; i++) p.window(76.1 + i * 3.1, z0 - 0.8, 0, -1, 5.1, 2.8, 3, false, PANE, 0.03, FRAME, 0);
+      for (let i = 0; i < 9; i++) for (const y of [10.1, 6.9, 3.6]) small(x1, 56.2 + i * 3.25, 1, 0, y, 1.4, 1.65);
+
+      // What stands on the roof behind the auditorium.
+      p.block(98.6, 112.4, TOP + 0.6, 17.8, 57, 82, COPPER); p.roof(oblong(98.4, 112.6, 56.8, 82.2), 17.8, 18.6, PATINA, 0.5);
+      p.block(88, 98.7, TOP + 0.6, 16.9, 60, 78, COPPER); p.cyl(0.75, 0.75, 9, 12, C.yellowDark, 114.4, 17.5, 58.4);
+
+      // The auditorium: every shell starts a little outside the one before it and narrows towards the back. [x, half width at its start, at its end]
+      const shells = [[41.2, 11.3, 11.5], [48.7, 12.3, 11.9], [56.1, 12.8, 12.2], [64.2, 13.1, 12.4], [72.4, 13.1, 9], [89.2]], mid = 69.1;
+      const eave = (x) => 21.4 - (x < 66 ? 0.0036 : 0.0068) * (x - 66) ** 2, crown = (x) => eave(x) + 2 - 0.0007 * (x - 66) ** 2;
+      const profile = (x, w) => { // from the foot of one wall over the top to the other
+        const e = eave(x), c = crown(x), half = [[w + 0.15, TOP + 0.5], [w, e - 1.7], [w - 0.05, e - 1.35]];
+        for (const a of [0.3, 0.6, 0.9, 1.2]) half.push([w - 1.35 + 1.3 * Math.cos(a), e - 1.3 + 1.3 * Math.sin(a)]);
+        for (const k of [0.8, 0.55, 0.28]) half.push([(w - 1.35) * k, e + (c - e) * (1 - k * k)]);
+        return [...half, [0, c], ...half.map(([z, y]) => [-z, y]).reverse()].map(([z, y]) => [x, y, mid + z]);
+      };
+      const skin = (rows, hex) => {
+        const g = new THREE.BufferGeometry(), n = rows[0].length, ids = [];
+        for (let r = 0; r + 1 < rows.length; r++) for (let i = 0; i + 1 < n; i++) { const a = r * n + i, b = a + n; ids.push(a, b, a + 1, a + 1, b, b + 1); }
+        g.setAttribute('position', new THREE.Float32BufferAttribute(rows.flat(2), 3)); g.setIndex(ids); g.computeVertexNormals();
+        p.add(g, hex);
+      };
+      let last = profile(41.2, 10).map(([x, y, z]) => [x + 0.9, Math.min(y, 19.2), z]); // rounded over at the front
+      skin([last.map(([x, y, z]) => [x - 0.8, Math.min(y, 18.2), mid + (z - mid) * 0.97]), last], COPPER);
+      p.tris(last.slice(1).flatMap((v, i) => [...last[i], ...v, 41.8, TOP + 0.5, mid]), COPPER);
+      for (let k = 0; k + 1 < shells.length; k++) {
+        const [a, w0, w1] = shells[k], [b] = shells[k + 1], rows = [];
+        for (let i = 0; i <= 4; i++) { const t = i / 4; rows.push(profile(k || i ? a + (b - a) * t : 43, w0 + (w1 - w0) * t)); }
+        skin([last, rows[0]], COPPER); skin(rows, COPPER);
+        last = rows.at(-1);
+      }
+      p.tris(last.slice(1).flatMap((v, i) => [...v, ...last[i], 89.2, TOP + 0.5, mid]), COPPER);
+    }
+
+    // The city theatre: brick over a loggia of granite piers with small-capped columns behind them, and a pale band over the doors.
     function buildTheatre(p, drop, ring) {
-      p.hall(ring, -drop, 15, (x, z) => x > -48 || z > 87, [[-94, -52, 54, 84]]);
+      const front = -31.35, inner = ring.map(([x, z]) => (x > -33.3 ? [-33.3, z] : [x, z])), z0 = 49.5, z1 = 88.45;
+      p.hall(inner, -drop, 15, (x, z) => x > -48 || z > 87, [[-94, -52, 54, 84]]);
       p.block(-88, -52, 15, 18, 54, 84, C.yellow); p.flatRoof(oblong(-88.3, -51.7, 53.7, 84.3), 17.7, 18.45); // the house
       p.block(-94, -76, 15, 26, 55, 84, C.yellow); p.flatRoof(oblong(-94.3, -75.7, 54.7, 84.3), 25.7, 26.45); // fly tower over the stage
-      portico(p, 'Göteborgs stadsteater', 1, -31.35, 52.3, 76.8, 4.7, 8, C.trim);
-      for (let i = 0; i < 7; i++) p.window(-31.35, 53.4 + i * 5.2, 1, 0, 5.6, 2.5, 5.6, false, PANE, 0.06, C.trim, 4);
-      for (let i = 0; i < 8; i++) p.box(0.5, 8, 1.1, C.trim, -31.2, 8.8, 50.8 + i * 5.2); // flat pilasters
-      p.block(-31.4, -30.8, 12.6, 13.3, 49.9, 88.1, C.trim);
+      gallery(p, 1, front, 1.95, z0, z1, drop, { z0: 53.4, z1: 84.6, foot: 5.1, head: 9.7, top: 14.9, bays: 7, stone: GREY, upper: C.yellow, transoms: [7.1, 8.5],
+        pier: (_, X, z, a, b) => p.block(Math.min(X(0.05), X(-0.75)), Math.max(X(0.05), X(-0.75)), a, b, z - 0.45, z + 0.45, GREY),
+        column: (_, X, z, a, b) => { for (const e of [-0.95, 0.95]) { p.cyl(0.21, 0.24, b - a - 0.3, 14, GREY, X(-1.15), (a + b - 0.3) / 2, z + e); p.box(0.5, 0.16, 0.62, C.trim, X(-1.15), b - 0.22, z + e); p.cyl(0.28, 0.22, 0.16, 12, C.trim, X(-1.15), b - 0.36, z + e); } } });
+      p.block(front - 0.02, front + 0.07, 9.7, 10.15, 52.7, 85.3, GREY); for (const z of [52.95, 85.05]) p.block(front - 0.3, front + 0.05, 5.1, 9.7, z - 0.45, z + 0.45, GREY);
+      p.flatRoof(oblong(-33.4, front + 0.3, z0 - 0.3, z1 + 0.3), 14.9, 15.45); p.block(-33.4, front + 0.42, 15.3, 15.47, z0 - 0.42, z1 + 0.42, PATINA);
+      for (const z of [57.8, 64.6, 73.4, 80.2]) { p.disc(0.62, GREY, front, 12, z, 1, 0, 0.05); p.disc(0.47, PANE, front, 12, z, 1, 0, 0.07); }
+      p.steps(front, 69, 1, 0, 39, 0, 3.4);
+      canopy(p, 'Göteborgs stadsteater', 1, front, 52.3, 76.6, 3.6, 3, 0.55, C.white);
+      letters(face(p, front + 3.62, 64.5, 1, 0), 'STADSTEATERN', 3.28, 0.34, 0, '#a8322b', 1.35, 0.03);
+      brassDoors(p, 1, front, [55, 59, 63, 67, 71, 75], 2.3);
       for (let i = 0; i < 4; i++) p.window(-35 - i * 3.6, 88.5, 0, 1, 5.6, 1.9, 5.6, false, PANE, 0.06, C.trim, 4);
       for (let i = 0; i < 4; i++) p.window(-35 - i * 3.6, 49.5, 0, -1, 5.6, 1.9, 5.6, false, PANE, 0.06, C.trim, 4);
       for (let i = 0; i < 6; i++) for (const y of [2, 6, 10]) p.window(-52 - i * 3.4, 87.5, 0, 1, y, 1.4, 1.9, false, PANE, 0.06, C.granite, 1);
@@ -504,13 +601,13 @@ export default {
       [['GUSTAF II', 2.58, 0.1], ['ADOLF', 2.42, 0.1], ['GRUNDADE', 2.26, 0.08], ['GÖTEBORG', 2.13, 0.08], ['1621', 1.98, 0.09]].forEach(([line, y, h]) => letters(p, line, y, h, 1.205));
     }
 
-    /** Raised gold letters centred on x = 0, `h` metres tall, standing on the plane z. */
-    function letters(p, line, y, h, z) {
-      const u = h / 4, step = 3.1 * u, x0 = -((line.length - 1) * step + 2 * u) / 2;
+    /** Raised letters centred on x = 0, `h` metres tall, standing on the plane z; y = middle of the line. */
+    function letters(p, line, y, h, z, hex = C.gold, spread = 1, depth = 0.012) {
+      const u = h / 4, step = 3.1 * u * spread, x0 = -((line.length - 1) * step + 2 * u) / 2;
       [...line].forEach((ch, i) => {
         for (const stroke of STROKES[ch] ?? []) for (let k = 0; k + 3 < stroke.length; k += 2) {
           const [ax, ay, bx, by] = [stroke[k], stroke[k + 1], stroke[k + 2], stroke[k + 3]].map((v) => v * u), turn = Math.atan2(by - ay, bx - ax);
-          p.add(new THREE.BoxGeometry(Math.hypot(bx - ax, by - ay) + 0.5 * u, 0.62 * u, 0.012), C.gold,
+          p.add(new THREE.BoxGeometry(Math.hypot(bx - ax, by - ay) + 0.5 * u, 0.62 * u, depth), hex,
             new THREE.Matrix4().makeRotationZ(turn).setPosition(x0 + i * step + (ax + bx) / 2, y - h / 2 + (ay + by) / 2, z));
         }
       });
