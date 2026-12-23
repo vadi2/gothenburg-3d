@@ -1,4 +1,4 @@
-// The final image in Cinematic: contact shading (ambient occlusion), bloom and a colour grade, in one chain.
+// The final image in Cinematic: contact shading (ambient occlusion), haze, light shafts, bloom and a colour grade, in one chain.
 // Standard draws straight to the screen, exactly as without this file.
 //
 // The city is drawn into a texture with its finished screen colours, not with linear light: the sky, the fog and
@@ -21,6 +21,8 @@ export function createPost(ctx) {
   const shade = [target(), target()]; // r: how open to the sky, gba: distance, so that the blur stops at edges
   const bloom = Array.from({ length: BLOOM_LEVELS }, () => target({ type: THREE.HalfFloatType }));
 
+  const shafts = target();
+
   const size = new THREE.Vector2(), current = new THREE.Vector2();
   const texel = new THREE.Vector2(), shared = {
     depth: { value: city.depthTexture }, unproject: { value: camera.projectionMatrixInverse }, project: { value: camera.projectionMatrix },
@@ -32,7 +34,11 @@ export function createPost(ctx) {
   const down = pass(DOWN, { map: { value: null }, texel: { value: texel } });
   const up = pass(UP, { map: { value: null }, texel: { value: texel } });
   Object.assign(up.material, { blending: THREE.AdditiveBlending, transparent: true });
+  const sunAt = { value: new THREE.Vector3() }; // x, y: where on the screen; z: how strong the shafts are
+  const rays = pass(RAYS, { depth: shared.depth, sunAt, aspect: { value: 1 } });
   const final = pass(FINAL, {
+    shafts: { value: shafts.texture }, sunAt, world: { value: camera.matrixWorld }, ground: { value: 0 }, haze: { value: 0 },
+    horizon: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector3() }, sunDir: { value: new THREE.Vector3() },
     ...shared, reachFar, map: { value: city.texture }, shade: { value: shade[0].texture }, bloom: { value: bloom[0].texture },
     fog: { value: new THREE.Vector2() }, mood: { value: new THREE.Vector2() }, time: { value: 0 }, aspect: { value: 1 },
   });
@@ -46,7 +52,8 @@ export function createPost(ctx) {
     for (const t of shade) t.setSize(half(size.x, 1), half(size.y, 1));
     bloom.forEach((t, i) => t.setSize(half(size.x, i + 1), half(size.y, i + 1)));
     occlusion.material.uniforms.halfSize.value.set(shade[0].width, shade[0].height);
-    final.material.uniforms.aspect.value = size.x / size.y;
+    shafts.setSize(half(size.x, 2), half(size.y, 2));
+    rays.material.uniforms.aspect.value = final.material.uniforms.aspect.value = size.x / size.y;
   };
   const draw = (quad, to, from) => {
     if (from) {
@@ -57,6 +64,19 @@ export function createPost(ctx) {
     quad.render(renderer);
   };
 
+  const sun = new THREE.Vector3(), view = new THREE.Vector3();
+  /** Where the sun is on the screen, and whether it makes shafts: a low sun in clear weather, somewhere in front of you. */
+  const placeSun = (sky) => {
+    sunAt.value.z = 0;
+    if (!sky || sky.rain) return;
+    const ahead = camera.getWorldDirection(view).dot(sky.sunDir);
+    const strength = THREE.MathUtils.smoothstep(ahead, 0.35, 0.8) * THREE.MathUtils.smoothstep(sky.sunDir.y, -0.02, 0.04)
+      * (1 - 0.75 * THREE.MathUtils.smoothstep(sky.sunDir.y, 0.25, 0.6));
+    if (!strength) return;
+    sun.copy(camera.position).addScaledVector(sky.sunDir, 1000).project(camera);
+    sunAt.value.set(sun.x / 2 + 0.5, sun.y / 2 + 0.5, strength);
+  };
+
   renderer.info.autoReset = false; // count the whole frame, not only its last pass
   return () => {
     renderer.info.reset();
@@ -65,8 +85,10 @@ export function createPost(ctx) {
     renderer.setRenderTarget(city);
     renderer.render(scene, camera);
 
+    const ground = ctx.heightAt(camera.position.x, camera.position.z), { sky } = ctx;
+    placeSun(sky);
     // On the ground, far streets would only shimmer; from the air it is the blocks themselves that need it.
-    reachFar.value = 400 + 4 * Math.max(0, camera.position.y - ctx.heightAt(camera.position.x, camera.position.z) - 15);
+    reachFar.value = 400 + 4 * Math.max(0, camera.position.y - ground - 15);
     renderer.autoClear = false; // every pass covers its whole target, and `up` adds to what is there
     draw(occlusion, shade[0]);
     blur.material.uniforms.step_.value.set(1 / shade[0].width, 0);
@@ -74,13 +96,19 @@ export function createPost(ctx) {
     blur.material.uniforms.step_.value.set(0, 1 / shade[0].height);
     draw(blur, shade[0], shade[1]);
 
+    if (sunAt.value.z) draw(rays, shafts);
     draw(bright, bloom[0], city);
     for (let i = 1; i < BLOOM_LEVELS; i++) draw(down, bloom[i], bloom[i - 1]);
     for (let i = BLOOM_LEVELS - 1; i > 0; i--) draw(up, bloom[i - 1], bloom[i]);
 
-    const u = final.material.uniforms, { sky } = ctx;
+    const u = final.material.uniforms;
     if (scene.fog) u.fog.value.set(scene.fog.near, scene.fog.far);
-    if (sky) u.mood.value.set(sky.uniforms.glowI.value, sky.night);
+    if (sky) {
+      u.mood.value.set(sky.uniforms.glowI.value, sky.night);
+      for (const k of ['horizon', 'glow', 'sunDir']) u[k].value.copy(sky.uniforms[k].value);
+      u.haze.value = 0.0007 * (sky.rain ? 1.8 : 1 + 0.5 * sky.uniforms.glowI.value);
+      u.ground.value = ground;
+    }
     u.time.value = performance.now() / 1000 % 64;
     draw(final, null);
     renderer.autoClear = autoClear;
@@ -181,19 +209,49 @@ const UP = /* glsl */`
     gl_FragColor = vec4(c / 16.0, 0.85);
   }`;
 
+// Looks from each point towards the sun: the more open sky on the way, the more light is in the air there.
+const RAYS = /* glsl */`
+  uniform sampler2D depth; uniform vec3 sunAt; uniform float aspect;
+  const int STEPS = 40;
+  void main() {
+    vec2 way = (sunAt.xy - vUv) * 0.92 / float(STEPS);
+    float start = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), sum = 0.0, fade = 1.0;
+    for (int i = 0; i < STEPS; i++) {
+      vec2 uv = vUv + way * (float(i) + start), off = (uv - sunAt.xy) * vec2(aspect, 1.0);
+      float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(uv.y, 1.0) * step(0.0, uv.y);
+      sum += step(1.0, textureLod(depth, uv, 0.0).r) * exp(-dot(off, off) * 14.0) * fade * inside;
+      fade *= 0.985;
+    }
+    gl_FragColor = vec4(vec3(sum / float(STEPS)), 1.0);
+  }`;
+
 const FINAL = /* glsl */`
-  uniform sampler2D map, shade, bloom; uniform vec2 fog, mood; uniform float time, aspect;
+  uniform sampler2D map, shade, bloom, shafts; uniform vec3 sunAt, horizon, glow, sunDir; uniform mat4 world; uniform float ground, haze; uniform vec2 fog, mood; uniform float time, aspect;
   ${VIEW_POSITION} ${PACK}
   void main() {
     vec3 col = texture2D(map, vUv).rgb;
-    float dist = -viewAt(vUv).z;
+    vec3 at = viewAt(vUv);
+    float dist = -at.z;
     if (dist < reachFar) {
       // Contact shading takes away sky light. What the sun or a lamp lights keeps more of its colour, haze all of it.
       float open = texture2D(shade, vUv).r, luma = dot(col, vec3(0.299, 0.587, 0.114));
       float amount = (1.0 - 0.55 * smoothstep(0.35, 0.95, luma)) * (1.0 - smoothstep(fog.x, fog.y, dist)) * smoothstep(reachFar, reachFar * 0.6, dist);
       col *= mix(vec3(1.0), mix(vec3(0.24, 0.25, 0.30), vec3(1.0), open), amount);
     }
+    // Haze that lies low over the ground, on top of the scene's own fog. The sky has its haze already.
+    if (texture2D(depth, vUv).r < 1.0) {
+      vec3 ray = mat3(world) * at;
+      const float H = 28.0; // m, height over which it thins out
+      float from = world[3].y - ground, dy = abs(ray.y) < 0.1 ? 0.1 : ray.y;
+      float air = haze * length(ray) * (exp(-max(from, 0.0) / H) - exp(-max(from + dy, 0.0) / H)) * H / dy;
+      float side = max(0.0, dot(normalize(ray.xz), normalize(sunDir.xz + 1e-5)));
+      col = mix(col, mix(horizon, glow, mood.x * 0.85 * side * side * side), 1.0 - exp(-max(air, 0.0)));
+    }
     vec3 light = col * col;
+    if (sunAt.z > 0.0) { // there is more lit air in front of what is far away; the sky has its own glow
+      float lit = texture2D(depth, vUv).r < 1.0 ? 1.0 - exp(-dist / 45.0) : 0.15;
+      light += glow * glow * texture2D(shafts, vUv).r * sunAt.z * lit * 0.55 * (1.0 - min(light, 1.0));
+    }
     light += texture2D(bloom, vUv).rgb * 0.09 * (1.0 - min(light, 1.0)); // less where it is bright already, or the sun becomes a white plate
     col = sqrt(light);
     col = mix(col, 1.0 - exp(-col * 2.2), smoothstep(0.85, 1.3, max(col.r, max(col.g, col.b)))); // no hard clipping
