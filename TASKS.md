@@ -80,6 +80,3 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 **T15 (shops)**
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
-
-**T24 (highways and railways)**
-- (-2472,-323): a bridge with only 2.6 m of room over a street (`low bridge over a street`).

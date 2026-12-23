@@ -487,6 +487,7 @@ export function tramModel(THREE, old = false) {
     interior: [mergeGeometries([...cabInside(-1, true), ...wheels(-0.6)]), mergeGeometries([...inside(-4.7, 4.7, MID_DOORS, -1, midSpots), ...wheels(0)]), turn([...cabInside(1, false), ...wheels(-0.6)])],
     spots: [[driver, ...cabSpots(-1)], midSpots, back(cabSpots(1))],
     floor: FLOOR_Y,
+    doors: [CAB_DOORS, MID_DOORS, CAB_DOORS.map((z) => -z)], // z of the doorways per module, all on the side of -x
   };
 }
 
@@ -537,6 +538,24 @@ const POSE = { PHONE: 1, DRIVING: 5, SEATED: 6 }; // as in people-body.js
 const RAIL_X = 0.42, RAIL_Y = 2.5 - FLOOR_Y;     // the yellow rails under the ceiling
 const SHOULDER = 1.41, UPPER = 0.26, LOWER = 0.37, HAND_X = 0.22; // of the body in people-body.js, up to the closed hand
 
+/** How somebody of this size sits or stands at a spot of the model: { x, z, yaw, pose }. */
+export function takeSpot(s, size, rand) {
+  let { x, yaw } = s, pose = s.driver ? POSE.DRIVING : POSE.SEATED;
+  const back = s.stand ? 0 : 0.07; // against the backrest, clear of the seat in front
+  if (!s.stand) yaw += (rand() - 0.5) * (s.driver ? 0 : 0.2);
+  else if (rand() < 0.3) pose = POSE.PHONE;
+  else {
+    // One hand on the nearest rail: how far the upper arm has to go up, and where that puts the body.
+    const up = Math.acos(Math.max(-1, Math.min(1, -(RAIL_Y / size - SHOULDER - LOWER) / UPPER)));
+    const reach = Math.hypot(HAND_X, UPPER * Math.sin(up)) * size, rail = Math.sign(x) * RAIL_X, side = Math.abs(x) > RAIL_X ? -Math.sign(x) : Math.sign(x);
+    const turn = rand() - 0.5;
+    yaw = Math.atan2(UPPER * Math.sin(up), HAND_X) + (side < 0 ? Math.PI : 0) + turn;
+    x = rail - side * Math.cos(turn) * reach;
+    pose = -1 - up / 4;
+  }
+  return { x: x - back * Math.sin(s.yaw), z: s.z - back * Math.cos(s.yaw), yaw, pose };
+}
+
 /**
  * Who is where in one tram: [{ module, x, z, yaw, size, anim, look, col, body }].
  * The last four are the instance attributes of a body in people-body.js.
@@ -549,24 +568,12 @@ export function boardPassengers(THREE, model, seed) {
     for (const s of spots) {
       if (rand() > (s.driver ? 1 : s.stand ? full * 0.6 : full)) continue;
       const woman = rand() < 0.5, size = woman ? between(0.9, 0.99) : between(0.96, 1.06);
-      let { x, yaw } = s, pose = s.driver ? POSE.DRIVING : POSE.SEATED;
-      const back = s.stand ? 0 : 0.07; // against the backrest, clear of the seat in front
-      if (!s.stand) yaw += (rand() - 0.5) * (s.driver ? 0 : 0.2);
-      else if (rand() < 0.3) pose = POSE.PHONE;
-      else {
-        // One hand on the nearest rail: how far the upper arm has to go up, and where that puts the body.
-        const up = Math.acos(Math.max(-1, Math.min(1, -(RAIL_Y / size - SHOULDER - LOWER) / UPPER)));
-        const reach = Math.hypot(HAND_X, UPPER * Math.sin(up)) * size, rail = Math.sign(x) * RAIL_X, side = Math.abs(x) > RAIL_X ? -Math.sign(x) : Math.sign(x);
-        const turn = between(-0.5, 0.5);
-        yaw = Math.atan2(UPPER * Math.sin(up), HAND_X) + (side < 0 ? Math.PI : 0) + turn;
-        x = rail - side * Math.cos(turn) * reach;
-        pose = -1 - up / 4;
-      }
+      const at = takeSpot(s, size, rand), { pose } = at;
       const top = s.driver ? TOP.SWEATER : pick(s.stand ? [TOP.OPEN, TOP.SWEATER, TOP.HOODIE, TOP.COAT] : [TOP.OPEN, TOP.SWEATER, TOP.HOODIE, TOP.TEE]);
       const hair = woman ? pick([HAIR.LONG, HAIR.LONG, HAIR.TAIL, HAIR.BOB, HAIR.BUN, HAIR.SHORT]) : pick([HAIR.SHORT, HAIR.SHORT, HAIR.SWEPT, HAIR.CROPPED]);
       const tone = Math.floor(rand() * SKINS.length), flags = (s.stand && pose !== POSE.PHONE && rand() < 0.25 ? F_PACK : 0) + (!s.driver && rand() < 0.1 ? F_HAT : 0);
       out.push({
-        module, x: x - back * Math.sin(s.yaw), z: s.z - back * Math.cos(s.yaw), yaw, size,
+        module, spot: s, x: at.x, z: at.z, yaw: at.yaw, size,
         anim: [0, 0, pose, rand() * 100], look: [flags, between(0.98, 1.03), 1e3, 1e3],
         col: [dye(s.driver ? '#26324a' : pick(TOPS), 0.2), dye(pick(LEGS), 0.2), dye(SKINS[tone], 0.08), dye(tone > 2 ? pick(HAIRS.slice(3, 6)) : pick(HAIRS), 0.2)],
         body: [woman ? between(0.75, 1) : between(0, 0.25), rand() ** 3, hair, top + 8 * (rand() < 0.6 ? LEGS_IN.JEANS : LEGS_IN.TROUSERS)],
