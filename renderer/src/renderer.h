@@ -31,9 +31,11 @@ struct Renderer {
   Gpu& g; Bvh bvh;
   uint32_t w = 0, h = 0, frame = 0;
   Look look; Camera cam; float time = 0, distortion = 0.035f; uint32_t bounces = 5; float clampAt = 40;
-  WGPUBuffer film = nullptr; bool live = false; uint32_t count = 0;   // film: 64 bytes per pixel, see Pixel in shaders/pathtrace.wgsl
+  WGPUBuffer film = nullptr; bool live = false; uint32_t count = 0, salt = 0;   // film: 64 bytes per pixel, see Pixel in shaders/pathtrace.wgsl
   explicit Renderer(Gpu& gpu) : g(gpu) {}
   void setScene(const Scene& s, int threads);
+  void refresh(const Scene& s, int threads);   // after Scene::move
+  void relight(const Scene& s);                 // the same for its lamps; slower
   void setTextures(const std::vector<TextureSet>& sets);
   void setAtlas(const Drawing& signs, const Drawing& rooms); // may be empty
   void setEnv(const Env& e);

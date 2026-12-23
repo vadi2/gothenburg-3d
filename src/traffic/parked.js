@@ -128,7 +128,7 @@ function* plan(ctx, segments, landuse, pick) {
 
 /**
  * `models(type)`: { near: [body, glass], far: [mesh], plain: [mesh] } of the moving cars, whose shapes and materials are shared.
- * `pick(random)`: a type and its paint. Returns { step(until): does a bit of the planning, draw(): once per frame }.
+ * `pick(random)`: a type and its paint. Returns { planning, step(): one bit of the planning, for ctx.spare(), draw(): once per frame }.
  */
 export function createParked(ctx, segments, landuse, models, pick) {
   const { THREE } = ctx, grid = new Grid(60), sets = new Map();
@@ -232,13 +232,11 @@ export function createParked(ctx, segments, landuse, models, pick) {
 
   return {
     /** Plans on until `until` (performance.now()). True when done. */
-    step(until) {
-      while (work && performance.now() < until) {
-        const { done, value } = work.next();
-        if (done) work = null;
-        if (value === 'wait') break;
-      }
-      return !work;
+    get planning() { return !!work; },
+    step() {
+      const { done, value } = work.next();
+      if (done) work = null;
+      return done || value === 'wait';
     },
     draw() {
       if (work) return;

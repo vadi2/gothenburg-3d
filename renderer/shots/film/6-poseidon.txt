@@ -1,0 +1,5 @@
+# Götaplatsen: up past the rim of the fountain. Scene: avenyn
+# along 640,953 .61,.79
+all env assets/skies/bluehour.hdr wet .7 night 1 fog 0.0012 envscale .12 ev -1.4 stop 2.8
+t 0 eye 180,-8,.7 at 203,0,5.4 focal 35 focus 24
+t 7 eye 176,-10.5,5.5 at 205,1,6.4 focal 35 focus 30

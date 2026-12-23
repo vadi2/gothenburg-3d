@@ -1,0 +1,44 @@
+# made by tools/place.py; see tools/compile.cpp for the columns
+clear 676.67 1000.49 75
+clear 731.67 1071.73 50
+person 2 646.60 964.33 38 0
+person 7 657.27 966.20 218 1
+person 0 656.86 967.14 218 2
+person 8 652.86 977.18 38 0
+person 5 652.39 978.05 38 1
+person 11 646.27 969.63 218 2
+person 13 665.37 976.37 38 0
+person 3 665.96 978.44 218 1
+person 12 661.95 989.12 218 0
+person 1 661.60 990.14 218 2
+person 9 674.91 989.21 38 1
+person 4 667.82 997.21 38 2
+person 6 664.17 964.66 128 0
+person 10 667.65 970.81 218 1
+person 7 673.12 975.44 38 2
+person 5 681.42 996.82 218 1
+person 13 676.30 1008.36 218 0
+person 2 690.19 1009.00 38 1
+person 11 639.52 976.11 38 1
+person 0 645.85 985.12 218 2
+person 1 648.93 987.80 218 1
+copy traffic-estate-near 669.24 987.27 218 .035 .04 .045 7.5
+copy traffic-estate-glass 669.24 987.27 218 1 1 1 7.5
+copy traffic-hatch-near 687.13 1010.10 218 .32 .03 .03 7.5
+copy traffic-hatch-glass 687.13 1010.10 218 1 1 1 7.5
+copy traffic-estate-near 705.30 1033.97 218 .3 .31 .32 7.5
+copy traffic-estate-glass 705.30 1033.97 218 1 1 1 7.5
+copy traffic-hatch-near 655.19 986.75 38 .55 .56 .57 6.5
+copy traffic-hatch-glass 655.19 986.75 38 1 1 1 6.5
+copy traffic-estate-near 671.09 1007.33 38 .02 .03 .06 6.5
+copy traffic-estate-glass 671.09 1007.33 38 1 1 1 6.5
+flood 795.18 1121.24 1 808.62 1138.65 11 1100 850 570 38
+flood 784.89 1129.19 1 798.33 1146.60 11 1100 850 570 38
+flood 773.80 1137.74 1 787.25 1155.15 11 1100 850 570 38
+flood 763.51 1145.69 1 776.96 1163.10 11 1100 850 570 38
+flood 760.37 1092.53 3.5 764.07 1113.68 5 900 780 600 24
+flood 743.75 1105.36 3.5 764.07 1113.68 5 520 450 340 24
+copy traffic-hatch-near 720.05 1052.91 218 .03 .06 .12 7.5
+copy traffic-hatch-glass 720.05 1052.91 218 1 1 1 7.5
+copy traffic-estate-near 641.75 969.34 38 .10 .10 .11 6.5
+copy traffic-estate-glass 641.75 969.34 38 1 1 1 6.5
