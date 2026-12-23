@@ -17,7 +17,7 @@ export const LOOKS = {
   // Doktor Belfrages gata: 180 m in a slow bend, orange-red with pale parts at every bend.
   belfrage: { style: LAMELLA, walls: ['#8d6354'], roof: 'gabled', panels: { col: '#dccbad', width: 8 }, balcony: { cols: ['#5c5a58'], every: 2, long: 1 } },
   // Doktor Saléns gata: yellow brick under low roofs of red sheet; three white slabs with dark roofs.
-  salen: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped', sheet: '#a4545a', balcony: { cols: ['#cfcac0'], every: 4, min: 13 } },
+  salen: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped', sheet: '#86605c', balcony: { cols: ['#cfcac0'], every: 4, min: 13 } },
   salenRow: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped' },
   salenSlab: { style: LAMELLA, walls: ['#e6ddd1'], roof: 'flat', cap: '#3f444a', felt: '#3a3e43', board: 0.5, balcony: { cols: ['#d9d3ca'], every: 3, long: 1 } },
   // Doktor Heymans gata: render in pale yellow, one of them pale green, under grey sheet.
@@ -45,7 +45,7 @@ const HOUSES = [
   [139, 2339, 'salenRow', 118], [151, 2399, 'salenRow'],
   [185, 2497, 'salenSlab'], [215, 2525, 'salenSlab'], [245, 2556, 'salenSlab'],
   [217, 2328, 'heyman'], [231, 2376, 'heyman'], [245, 2423, 'heyman'], [264, 2469, 'heymanGreen'], [287, 2517, 'heyman'],
-  [283, 2585, 'friesRow'], [320, 2600, 'friesRow'], [222, 2596, 'friesLow', 70], [277, 2654, 'forum'],
+  [283, 2585, 'friesRow', 112, 1], [320, 2600, 'friesRow', 112, 1], [222, 2596, 'friesLow', 70], [277, 2654, 'forum'],
   [412, 2534, 'liborius'], [454, 2547, 'liborius'], [496, 2560, 'liborius'], [549, 2649, 'liborius', 290], [523, 2614, 'liborius', 290], [571, 2690, 'liborius', 290],
   [594, 2731, 'liborius', 290], [605, 2773, 'liborius', 290], [617, 2816, 'liborius', 290],
   [632, 2699, 'redRow'], [604, 2852, 'redRow'], [396, 2779, 'yellowRow'], [485, 2825, 'yellowRow'],

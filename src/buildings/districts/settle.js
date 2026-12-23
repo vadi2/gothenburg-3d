@@ -1,5 +1,5 @@
-// For districts listed house by house: [x east, z south, look, height in decimetres where the map only guesses it], x and z the middle
-// of the box around the house, in metres.
+// For districts listed house by house: [x east, z south, look, height in decimetres where the map only guesses it, 1 to use that height even so],
+// x and z the middle of the box around the house, in metres.
 
 /** Sets look and height of the listed `houses`. `looks`: the district's table. Returns how many were found. */
 export function settleHouses(buildings, houses, looks) {
@@ -16,7 +16,7 @@ export function settleHouses(buildings, houses, looks) {
     if (!house) continue;
     const look = looks[house[2]];
     b.look = house[2]; found++;
-    if (house[3] && b.g) b.h = house[3];
+    if (house[3] && (b.g || house[4])) b.h = house[3];
     if (look.felt) b.rc = look.felt; // the map's colour is read off a sunlit roof
     if (look.roof === 'flat') b.rs = 'flat';
   }
