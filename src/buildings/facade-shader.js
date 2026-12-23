@@ -633,6 +633,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     else if (style == 5) half_ = seed < 0.45 ? vec2(bw * 0.46, cellH * 0.31) : seed < 0.75 ? vec2(bw * 0.3, cellH * 0.3) : vec2(bw * 0.46, cellH * 0.42);
     else if (style == 6) { half_ = vec2(1.7, 0.45); mid = cellH * 0.72; }
     else if (style == 7) { half_ = vec2(0.75, min(cellH * 0.34, 3.6)); mid = cellH * 0.54; }
+    if (style == 5 && brick && seed < 0.45) half_ = vec2(bw * 0.36, cellH * 0.29); // piers of brick between upright windows
     half_ = min(half_, vec2(bw * 0.46, cellH * 0.42));
     float id = fHash(vec2(bi + seed * 71.0, fl * 7.0 + seed * 13.0 + floor(L * 3.0)));
 
@@ -673,7 +674,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec2 q = vec2(x, y - mid);
     bool arched = half_.y > half_.x && (style == 7 || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5));
     float d = fHole(q, half_, arched);
-    float frameW = banded && !ground ? 0.015 : style == 5 ? 0.04 : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : 0.07;
+    float frameW = banded && !ground ? 0.015 : style == 5 ? (brick ? 0.07 : 0.04) : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : 0.07;
     float far = smoothstep(0.35, 1.3, px1), bandNear = 1.0 - smoothstep(0.15, 0.5, px1);
     float area = 4.0 * half_.x * half_.y / (bw * cellH);
     float open = mix(fCov(d, px1), portal ? 0.8 : door ? 0.0 : area, far);
@@ -708,7 +709,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       fSun = 1.0 - 0.85 * proud * near;
     }
 
-    vec3 frameC = style == 1 || style == 4 ? vec3(0.8, 0.78, 0.72) : style == 5 || style == 6 ? vec3(0.12) : trim;
+    vec3 frameC = style == 1 || style == 4 ? vec3(0.8, 0.78, 0.72) : (style == 5 && !brick) || style == 6 ? vec3(0.12) : trim;
     vec3 white = frameC;
     // On most wooden houses the boards around a window have the colour of the wall. Red houses have white ones.
     if ((style == 1 || style == 4) && fract(seed * 19.9) < 0.65 && base.r < base.g * 2.0) frameC = min(paint * 1.1 + 0.012, vec3(0.85));
