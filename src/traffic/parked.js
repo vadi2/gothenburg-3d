@@ -192,6 +192,7 @@ export function createParked(ctx, segments, landuse, models, pick) {
 
   function* build() {
     const found = yield* plan(ctx, segments, landuse, pick);
+    for (const more of ctx.parking) yield* more(found.cars, pick); // see kerb-parking.js
     let n = 0;
     for (const c of found.cars) {
       c.matrix = matrixOf(c, LIFT);

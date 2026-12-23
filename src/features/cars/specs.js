@@ -4,6 +4,7 @@
 import { BLINK, COLOR as C } from './body.js';
 import { cab } from './cab.js';
 import { classics, PAINT } from './classics.js';
+import { tourer } from './tourer.js';
 
 const PLATE_Y = 0.46;
 
@@ -214,5 +215,5 @@ const e740 = {
 const TODAY = [['#e9eaea', 5], ['#17191b', 5], ['#5d6268', 4], ['#a4a8ab', 3], ['#27405e', 2], ['#3f4a47', 1], ['#c9c1b2', 1], ['#6b1d22', 1]];
 const EIGHTIES = [['#d9d4c4', 3], ['#8f1f1d', 3], ['#23395c', 3], ['#e4e4e0', 3], ['#8d9296', 2], ['#234236', 2], ['#17191b', 1], ['#c08a2e', 1], ['#9a8a6a', 1]];
 
-export const CARS = { v60, v90, v70, xc60, xc90, s240, e240, e740, ...classics(s240) };
-export const PAINTS = { v60: TODAY, v90: TODAY, v70: TODAY, xc60: TODAY, xc90: TODAY, s240: EIGHTIES, e240: EIGHTIES, e740: EIGHTIES, ...PAINT };
+export const CARS = { v60, v90, v70, xc60, xc90, s240, e240, e740, ...classics(s240), tourer };
+export const PAINTS = { v60: TODAY, v90: TODAY, v70: TODAY, xc60: TODAY, xc90: TODAY, s240: EIGHTIES, e240: EIGHTIES, e740: EIGHTIES, ...PAINT, tourer: [['#16213f', 1]] };

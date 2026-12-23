@@ -42,6 +42,7 @@ const TYPES = Object.entries({ hatch: 0.309, estate: 0.12, van: 0.14, bus: 0 }).
 // Built in Gothenburg, see cars/specs.js: about four in ten, nearly all of them from this century. A classic is a treat.
 for (const [name, share] of Object.entries({ v60: 0.09, v70: 0.1, v90: 0.06, xc60: 0.09, xc90: 0.045, e740: 0.01, e240: 0.009, s240: 0.006,
   amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
+TYPES.push(typeOf('tourer', 0, CARS.tourer, PAINTS.tourer)); // the car of 1927: only at a gathering, see kerb-parking.js
 const BUS = TYPES[3];
 const PAINT = ['#e9eaea', '#e9eaea', '#24272b', '#24272b', '#6d7278', '#6d7278', '#a9adb1', '#a9adb1', '#2a4468', '#7d1f1f', '#3d4a3c', '#b8a98c'];
 const BUS_PAINT = ['#2f8f83', '#e6e2d6', '#c9862b'];
@@ -629,6 +630,7 @@ export default {
       return v && !v.overBike ? { kind: 'vehicle', data: v } : null;
     };
     /** For tests and other features (minimap, audio). */
+    ctx.parking = []; // generators that add parked cars, see kerb-parking.js
     ctx.traffic = { types: TYPES, vehicles, vehicleAt, network: null };
 
     ctx.onUpdate((dt) => {
@@ -681,9 +683,9 @@ export default {
       fleet.draw(vehicles);
       // The car parks last: trees, lamps and other things have found their places by then.
       if (!parking && !details && ctx.stats.streetProps && ctx.trees) {
-        parking = createParked(ctx, segments, landuse, (type) => fleet.models.get(type), (rnd) => {
-          let type = pickType(rnd);
-          if (type.name === 'van' && rnd() < 0.6) type = TYPES[0]; // most of them are out working by day
+        parking = createParked(ctx, segments, landuse, (type) => fleet.models.get(type), (rnd, name) => {
+          let type = TYPES.find((t) => t.name === name) ?? pickType(rnd);
+          if (!name && type.name === 'van' && rnd() < 0.6) type = TYPES[0]; // most of them are out working by day
           return { type, paint: new ctx.THREE.Color(pickPaint(type, rnd)) };
         });
       }
