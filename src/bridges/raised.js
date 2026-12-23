@@ -165,8 +165,46 @@ function heights() {
   };
 }
 
+/**
+ * Splits a long walking route (points p) where it joins or leaves the raised roads it runs along: [{ p, up, along }], or null if
+ * it doesn't, or does so for most of its length and is a pavement as a whole.
+ */
+function routeAlong(p, above, fixed) {
+  const pieces = [];
+  let all = 0, over = 0;
+  for (let k = 2; k < p.length; k += 2) {
+    const x = p[k - 2] / 10, z = -p[k - 1] / 10, dx = p[k] / 10 - x, dz = -p[k + 1] / 10 - z, l = Math.hypot(dx, dz) || 0.1, n = Math.max(1, Math.ceil(l / 10));
+    let up = 0;
+    for (let i = 0; i < n; i++) if (above.at(x + (dx * (i + 0.5)) / n, z + (dz * (i + 0.5)) / n, undefined, dx / l, dz / l) !== null) up++;
+    pieces.push({ l, along: up * 2 > n });
+    all += l; if (up * 2 > n) over += l;
+  }
+  if (all < 100 || !over || over > all * 0.3) return null;
+  const runs = [];
+  pieces.forEach((q, i) => { const r = runs[runs.length - 1]; if (r?.along === q.along) { r.to = i + 1; r.l += q.l; } else runs.push({ from: i, to: i + 1, l: q.l, along: q.along }); });
+  // Short breaks at junctions belong to the pavement, short touches do not make one.
+  runs.forEach((r, i) => { if (!r.along && i && i < runs.length - 1 && r.l < 12) r.along = true; });
+  const whole = [];
+  for (const r of runs) { const q = whole[whole.length - 1]; if (q?.along === r.along) { q.to = r.to; q.l += r.l; } else whole.push({ ...r }); }
+  // Nor does a run that a bridge over water joins further down than the road is.
+  const low = (r) => { for (let k = r.from * 2; k <= r.to * 2; k += 2) { const y = fixed.get(key(p, k)); if (y !== undefined && above.at(p[k] / 10, -p[k + 1] / 10) - y > JOINT) return true; } return false; };
+  for (const r of whole) if (r.l < 10 || (r.along && low(r))) r.along = false;
+  const parts = [];
+  for (const r of whole) { const q = parts[parts.length - 1]; if (q?.along === r.along) q.to = r.to; else parts.push({ ...r }); }
+  return parts.length < 2 ? null : parts.map(({ from, to, along }) => ({ p: p.slice(from * 2, to * 2 + 2), up: AS_IS, along }));
+}
+
 function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, ground, owned, fixed }, above, water) {
   const walks = on === WALK, rails = on === RAILS, mine = (s) => s.t === (rails ? 'rail' : 'road') && on.has(s.c) && !s.tu;
+
+  // The map calls some walking routes a bridge from end to end. Only what runs along a raised road is one: its pavement.
+  const cuts = [], flat = new Set();
+  if (walks) for (const s of segments.slice()) if (s.br && mine(s) && !owned.has(s) && level(s) >= 1) {
+    const runs = routeAlong(s.p, above, fixed);
+    if (!runs) continue;
+    cuts.push({ s, parts: runs });
+    cutStreet(segments, s, runs).forEach((part, k) => { if (!runs[k].along) flat.add(part); });
+  }
 
   // Only streets near a candidate matter; the city has 36,000.
   const cells = new Set(), start = [];
@@ -178,7 +216,7 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
   };
   for (let i = 0; i < segments.length; i++) {
     const s = segments[i];
-    if (!s.br || !mine(s) || owned.has(s) || level(s) < 1) continue;
+    if (!s.br || !mine(s) || owned.has(s) || flat.has(s) || level(s) < 1) continue;
     start.push(s);
     const b = box(i);
     for (let x = Math.floor((b[0] - reach) / CELL); x <= Math.floor((b[2] + reach) / CELL); x++)
@@ -478,10 +516,10 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
     }
   }
   const free = (x, z, r) => !streets(x, z).some((e) => !e.s.br && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (r + widthOf(e.s) / 2) ** 2);
-  if (!any) return { decks: [], cuts: [], free };
+  if (!any) return { decks: [], cuts, free };
 
   // ---------- Heights along every street within reach, and the cuts.
-  const out = [], cuts = [];
+  const out = [];
   for (const path of paths.values()) {
     const { s, at } = path;
     if (!path.along && !at.some((n) => n.tops)) continue;
