@@ -1,6 +1,7 @@
 // The cranes of the old Götaverken yard: the right ones, on their piers, with room to ride between the legs.
 // No browser or build needed: node tests/shipyard-cranes.mjs
 import { YARD_CRANES, yardCrane } from '../src/landmarks/shipyard-cranes.js';
+import { YARD_HOUSES } from '../src/landmarks/gotaverken.js';
 import { STREETS, openCity, readLayer } from './lib/sense.mjs';
 
 let failed = 0;
@@ -25,4 +26,9 @@ for (const c of YARD_CRANES) {
   check(`a bike gets through under ${c.name}`, gap > 5, `${(2 * gap).toFixed(1)} m between the legs`);
   check(`${c.name} has its red lamps`, tips.length >= 2 && tips.every((t) => t[1] > 25), `${tips.map((t) => t[1].toFixed(0)).join(' and ')} m up`);
 }
+// The yard's houses take their outlines from the map: after a new download every one must still be found, and none twice.
+const inside = (e, n) => buildings.findIndex(({ r: [r] }) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > n) !== (r[j + 1] > n) && e < ((r[j] - r[i]) * (n - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; });
+const wanted = YARD_HOUSES.flatMap((h) => [[h.e, h.n], ...(h.extra ?? [])]), found = wanted.map(([e, n]) => inside(e * 10, n * 10));
+check('every house of the yard has its outline', found.every((i) => i >= 0), `${found.filter((i) => i >= 0).length} of ${found.length}`);
+check('no outline is used twice', new Set(found).size === found.length, `${new Set(found).size} different`);
 process.exit(failed ? 1 : 0);
