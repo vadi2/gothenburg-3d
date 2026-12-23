@@ -59,6 +59,10 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls.
 
+**T13 (people)**
+- (1277,1269), Universeum: somebody on the path 3.7 m from the wall stood a few centimetres inside it (`person inside a building`), once in
+  seven runs of `city-sense`; not seen in four runs on `main`. Probably a step aside that is checked before it is taken, not after.
+
 **T15 (shops)**
 - (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 134 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.
