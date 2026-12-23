@@ -10,7 +10,7 @@ const TAU = Math.PI * 2;
 /** r: m to the outside of the rim; jets: tiers of [how many, from r, height, to r]; hedge: m from the middle to the middle of the hedge. */
 export const PARK_FOUNTAINS = [
   { name: 'Trädgårdsföreningens fontän', x: 496.9, z: 257.4, r: 5.75, hedge: { r: 7.7, wide: 1.7, h: 0.75 }, jets: [[7, 0.12, 3.4, 0.8], [18, 1.15, 2.1, 2.1], [30, 2.7, 1.15, 3.9]] },
-  { name: 'Fontän vid Palmhuset', x: 561.0, z: 87.7, r: 3.25, jets: [[7, 0.1, 1.9, 0.9], [14, 1.2, 0.8, 2]] },
+  { name: 'Fontän vid direktörsvillan', x: 561.0, z: 87.7, r: 3.25, jets: [[7, 0.1, 1.9, 0.9], [14, 1.2, 0.8, 2]] },
   { name: 'Vattensnäckan', x: 599.0, z: 61.2, r: 3.25, jets: [[9, 0.1, 1.5, 1.2]] },
 ];
 
