@@ -206,7 +206,7 @@ function tileGeometry(mesh) {
     tg.setIndex(new THREE.BufferAttribute(index, 1));
     tg.boundingBox = box;
     tg.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
-    tiles.push({ object: new THREE.Mesh(tg, mesh.material), sphere: tg.boundingSphere, maxDist: Infinity });
+    tiles.push({ object: new THREE.Mesh(tg, mesh.material), sphere: tg.boundingSphere, maxDist: mesh.userData.maxDist ?? Infinity });
   }
   if (!usesFog(mesh)) return null;
   return { mesh, tiles, same: () => mesh.geometry === g };

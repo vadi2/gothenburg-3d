@@ -176,6 +176,7 @@ export default {
     for (const [name, soup] of [['bridge-surface', surface], ['bridge-structure', structure], ['bridge-bars', bars]]) {
       const m = new THREE.Mesh(soup.geometry(), soup === bars ? barsMaterial(ctx) : stone);
       m.name = name; m.receiveShadow = true; m.castShadow = soup === structure;
+      if (soup === bars) m.userData.maxDist = 350; // m; a faint veil beyond that
       group.add(m);
     }
     const post = new THREE.BoxGeometry(0.07, 1.05, 0.07).translate(0, 0.52, 0);
