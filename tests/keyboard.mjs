@@ -37,6 +37,13 @@ try {
   for (const mod of ['ctrlKey', 'metaKey']) check(`${mod}+F stays with the browser`, !(await taken('KeyF', 'f', { [mod]: true })));
   check('Tab stays with the browser', !(await taken('Tab', 'Tab')));
   check('shortcuts do not leave the bike', (await mode()) === 'ride', await mode());
+  check('K belongs to the game', await taken('KeyK', 'k'));
+  const mapOpen = () => page.evaluate(() => window.__game.ctx.minimap.full.open);
+  check('K opens the map', await mapOpen());
+  for (const [code, key] of [['KeyG', 'g'], ['Quote', "'"], ['Digit0', '0']]) check(`${code} belongs to the game with the map open`, await taken(code, key));
+  check('ctrl+F stays with the browser with the map open', !(await taken('KeyF', 'f', { ctrlKey: true })));
+  await taken('Escape', 'Escape');
+  check('Esc closes the map', !(await mapOpen()));
   check('F belongs to the game', await taken('KeyF', 'f'));
   check('F takes off', (await mode()) === 'fly', await mode());
 
