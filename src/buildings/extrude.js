@@ -90,7 +90,7 @@ export const extruder = {
       if (avenyn && style === STONE && !b.fc && (j * 131) % 1 < 0.3) style = LAMELLA; // a third of the avenue was rebuilt after the war
       const low = isLow(b, style), garage = low && (b.c === 'garage' || b.c === 'garages');
 
-      const look = seen ? null : LOOKS[b.look], end = look?.gable ? longest(outer) * (look.strip ? 0.5 : 0.35) : 0; // walls shorter than this are windowless ends
+      const look = seen ? null : LOOKS[b.look], end = look?.gable ? longest(outer) * (look.ends ?? (look.strip ? 0.5 : 0.35)) : 0; // walls shorter than this are windowless ends
 
       let brick = false;
       if (steeple?.wall) { col.set(steeple.wall); brick = !!steeple.brick; }

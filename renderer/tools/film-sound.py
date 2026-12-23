@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sound for the film, made here from noise and sine waves: film-sound.py <out.wav> <seconds of the harbour> <seconds of Avenyn> <seconds of Haga>
+"""Sound for the film, made here from noise and sine waves: film-sound.py <out.wav> <seconds of the harbour> <seconds of Avenyn> <seconds of Haga> [seconds of the harbour again]
 
 Water and wind by the river, wet traffic on Avenyn, drizzle and steps in Haga, and slow chords under all of it.
 """
@@ -7,7 +7,7 @@ import sys, wave
 import numpy as np
 
 RATE = 48000
-out, parts = sys.argv[1], [float(v) for v in sys.argv[2:5]]
+out, parts = sys.argv[1], [float(v) for v in sys.argv[2:6]]
 N = int(sum(parts) * RATE); t = np.arange(N) / RATE; rng = np.random.default_rng(1621)
 
 
@@ -31,7 +31,7 @@ def add(track, at, sound, left, right):
     if n > 0: track[0, i:i + n] += sound[:n] * left; track[1, i:i + n] += sound[:n] * right
 
 
-h, a, g = parts; harbour, avenyn, haga = span(-5, h), span(h, h + a), span(h + a, h + a + g + 5)
+h, a, g, e = (parts + [0.0])[:4]; harbour, avenyn, haga = span(-5, h) + (span(h + a + g, N / RATE + 5) if e else 0), span(h, h + a), span(h + a, h + a + g + (0 if e else 5))
 mix = 0.030 * noise(90, 420, -0.6, 1) * swell(2.6, 0.7, 2) * harbour + 0.010 * noise(500, 2600, -0.4, 3) * swell(1.1, 0.8, 4) * harbour      # wind, lapping water
 mix += (0.030 * noise(50, 260, -0.7, 5) * swell(3.5, 0.4, 6) + 0.008 * noise(900, 5200, -0.5, 7) * swell(2.2, 0.8, 8)) * avenyn                 # engines, tyres on wet asphalt
 mix += (0.012 * noise(50, 200, -0.7, 9) + 0.010 * noise(2200, 8500, -0.3, 10) * swell(1.7, 0.25, 11)) * haga                                   # the city further off, drizzle
