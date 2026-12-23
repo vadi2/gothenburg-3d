@@ -1,6 +1,7 @@
 // The people of tools/people.mjs, and umbrellas for some of them.
 #pragma once
 #include "geo.h"
+#include <array>
 #include <cstring>
 #include <fstream>
 #include <nlohmann/json.hpp>
@@ -43,8 +44,11 @@ struct People {
     Geo o; size_t nv = p["vertices"], nt = p["triangles"]; std::vector<int> part(nv, 0); for (size_t t = 0; t < nt; t++) for (size_t k = 0; k < 3; k++) part[I[t * 3 + k]] = K[t];
     for (size_t v = 0; v < nv; v++) { float u = U[v * 2], w = 1 - U[v * 2 + 1]; if (part[v] >= 3) w = U[v * 2 + 1]; else if (u < 0 || u > 1) u -= std::floor(u); if (part[v] < 3 && (w < 0 || w > 1)) w -= std::floor(w); if (part[v] == 1 || part[v] == 2) { u = (u + float(cell)) / 2; w = (w + (part[v] == 2 ? 1.f : 0.f)) / 2; }
       o.verts.push_back({{P[v * 3], P[v * 3 + 1], P[v * 3 + 2]}, packNormal(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]), packUV(u, w), 0xffffffff}); }
-    float rim = 1e9f; for (size_t t = 0; t < nt; t++) if (K[t] == 5) for (size_t k = 0; k < 3; k++) rim = std::min(rim, P[I[t * 3 + k] * 3 + 1]);
-    for (size_t t = 0; t < nt; t++) { if (K[t] == 1 || K[t] == 2) { bool under = true; for (size_t k = 0; k < 3; k++) under = under && P[I[t * 3 + k] * 3 + 1] > rim + .055f; if (under) continue; } // hidden by the hat: skull and hair would poke through the wool
+    // Hidden by the hat: skull and hair would poke through the wool. Its rim is lower at the neck than at the brow, so look all round.
+    std::array<float, 16> rim; rim.fill(1e9f); float cx = 0, cz = 0, cn = 0; for (size_t t = 0; t < nt * 3; t++) if (K[t / 3] == 5) { cx += P[I[t] * 3]; cz += P[I[t] * 3 + 2]; cn++; } cx /= std::max(cn, 1.f); cz /= std::max(cn, 1.f);
+    auto way = [&](uint32_t v) { return size_t((std::atan2(P[v * 3 + 2] - cz, P[v * 3] - cx) / 6.2831853f + .5f) * 15.99f); };
+    if (cn > 0) { for (size_t t = 0; t < nt * 3; t++) if (K[t / 3] == 5) { float& y = rim[way(I[t])]; y = std::min(y, P[I[t] * 3 + 1]); } }
+    for (size_t t = 0; t < nt; t++) { if (cn > 0 && (K[t] == 1 || K[t] == 2)) { bool under = true; for (size_t k = 0; k < 3; k++) { const uint32_t v = I[t * 3 + k]; under = under && P[v * 3 + 1] > rim[way(v)] + .012f; } if (under) continue; }
       o.index.insert(o.index.end(), I + t * 3, I + t * 3 + 3); o.mat.push_back(mt[K[t]]); }
     if (s["hold"].is_array()) { V3 h{s["hold"][0], s["hold"][1], s["hold"][2]}; static const V3 dye[] = {{.012f, .012f, .014f}, {.02f, .03f, .06f}, {.16f, .018f, .02f}, {.012f, .012f, .014f}}; int c = who % 4;
       uint16_t cloth = c == 1 ? M("clear umbrella", {.color = {.9f, .93f, .95f}, .rough = .05f, .kind = M_GLASS}) : M("umbrella cloth " + std::to_string(c), {.color = {dye[c].x, dye[c].y, dye[c].z}, .rough = .45f, .flags = F_WET}); umbrella(o, M, h, {which >= 4 ? .03f : which % 2 ? .05f : -.04f, 1, .1f}, cloth); }
