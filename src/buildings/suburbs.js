@@ -9,7 +9,8 @@ import { POSTWAR, settlePostwar } from './postwar.js';
  * shader makes up; `roof`: its shape where the map has none; `cap`: colour of the roof edge, on small houses too; `board`: its height in metres; `gable`: end walls without
  * windows, in this colour; `h`: height in decimetres and how much it varies; `stack`: one brick chimney on the flat roof;
  * `plain`: no balconies; `hall`: Kopparbunken, see copper-hall.js, and how much its roof rises;
- * `tower`: a slab standing on the roof, { ring, h, wall, brick, cap }.
+ * `tight`: narrow windows side by side; `foot`: [height, colour] of darker floors at the bottom;
+ * `tower`: a slab standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed` and `gable` as above.
  */
 export const LOOKS = {
   ...POSTWAR,
