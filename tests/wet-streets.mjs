@@ -1,0 +1,42 @@
+// Cinematic: streets mirror the houses while it rains, and cost nothing extra when it does not.
+// Build first (npm run build). Usage: node tests/wet-streets.mjs [outDir]
+import { screenshot } from './lib/frames.mjs';
+import { check, finish, open, out, page } from './lib/quality-page.mjs';
+
+await page.setViewportSize({ width: 480, height: 270 });
+await open('?ride&rain&x=458&z=955&t=13&quality=cinematic&only=environment,terrain,buildings,roads,street-details');
+await page.evaluate(() => { window.__game.player.heading = -2.4; });
+
+/** Watches one whole frame. Returns the share of the picture in which the mirror found something, or null if it was not drawn. */
+const mirrored = () => page.evaluate(() => new Promise((done) => {
+  const { renderer } = window.__game.ctx, { render } = renderer;
+  let whole = false, share = null;
+  renderer.render = function (scene, camera) {
+    render.call(this, scene, camera);
+    const target = renderer.getRenderTarget();
+    if (whole && scene.material?.name === 'wet mirror') {
+      const px = new Uint8Array(4 * target.width * target.height);
+      renderer.readRenderTargetPixels(target, 0, 0, target.width, target.height, px);
+      let n = 0;
+      for (let i = 3; i < px.length; i += 4) if (px[i] > 127) n++;
+      share = n / (px.length / 4);
+    }
+    if (target) return; // the last drawing of a frame goes to the canvas
+    if (whole) { renderer.render = render; done(share); }
+    whole = true;
+  };
+}));
+
+// Pavements are built while you ride, long after the rain has begun: they must get wet all the same.
+const dry = await page.waitForFunction(() => {
+  const tiles = window.__game.ctx.scene.getObjectByName('street-details')?.children.filter((o) => o.isGroup) ?? [];
+  const stone = tiles.flatMap((t) => t.children.filter((o) => !o.isInstancedMesh).map((o) => o.material)).filter((m) => m.isMeshStandardMaterial);
+  return tiles.length > 2 && new Set(stone).size > 1 && stone.every((m) => m.customProgramCacheKey().startsWith('wet|'));
+}, null, { timeout: 120_000, polling: 1000 }).then(() => false, () => true);
+check('pavements that are built during the rain are wet too', !dry);
+const wet = await mirrored();
+await screenshot(page, { path: `${out}/wet-street.png`, timeout: 120_000 });
+check('a wet street mirrors the houses', wet > 0.02, `in ${(100 * (wet ?? 0)).toFixed(1)}% of the picture`);
+await page.evaluate(() => window.__game.ctx.sky.setRain(false));
+check('a dry one mirrors nothing, and the mirror is not drawn', await mirrored() === null);
+await finish();
