@@ -152,7 +152,7 @@ function betweenDecks(ctx) {
         const a = pts[i], b = pts[i + 1], gap = a.piece?.[side > 0 ? 'gapL' : 'gapR'];
         if (!gap) { end(); continue; }
         const o = side * (d.hw + gap + 0.8), other = ctx.bridges.deckAt((a.x + b.x) / 2 + a.nx * o, (a.z + b.z) / 2 + a.nz * o, a.y, d)?.piece;
-        const facing = other && isHighway(other.d.s) && (other.b.x - other.a.x) * (b.x - a.x) + (other.b.z - other.a.z) * (b.z - a.z) < 0;
+        const facing = other?.d.s && isHighway(other.d.s) && (other.b.x - other.a.x) * (b.x - a.x) + (other.b.z - other.a.z) * (b.z - a.z) < 0;
         if (!facing || order.get(other.d) < order.get(d)) { end(); continue; }
         // The two halves may lie at different heights, with sloping concrete between them.
         const post = (p) => {

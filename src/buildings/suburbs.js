@@ -2,13 +2,16 @@
 import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { LAMELLA, MODERN } from './styles.js';
+import { POSTWAR, settlePostwar } from './postwar.js';
 
 /**
  * Looks a building can be given as `b.look`. `walls`: colours to pick from; `brick`: laid in brick; `seed`: the details the
  * shader makes up; `roof`: its shape where the map has none; `cap`: colour of the roof edge, on small houses too; `board`: its height in metres; `gable`: end walls without
- * windows, in this colour; `h`: height in decimetres and how much it varies; `stack`: one brick chimney on the flat roof.
+ * windows, in this colour; `h`: height in decimetres and how much it varies; `stack`: one brick chimney on the flat roof;
+ * `tower`: a slab standing on the roof, { ring, h, wall, brick, cap }.
  */
 export const LOOKS = {
+  ...POSTWAR,
   // Prästgårdsängen, 1965: strips of copper between rows of windows, gables of brown pebble-faced panels.
   copperSlab: { style: MODERN, walls: ['#6c7672'], seed: 80, roof: 'flat', cap: '#849690', gable: '#6d635f', h: [262, 0] },
   // Prästgårdsgatan, 1960s: one floor of red brick around a courtyard, with a black edge to the roof.
@@ -48,9 +51,9 @@ const CENTRE = 17000; // dm
 /** Gives buildings their `look`: known places first, then row houses, one look for each group standing together. */
 export function settleSuburbs(buildings, chance) {
   const rows = [], grid = new Grid(NEXT);
-  let named = 0;
+  let named = settlePostwar(buildings);
   for (const b of buildings) {
-    if (b.mh) continue;
+    if (b.mh || b.look) continue;
     const [x, y] = b.r[0], place = PLACES.find((p) => within(p.area, x / 10, y / 10) && p.kinds.includes(b.c ?? null) && (!p.most || big(b.r[0]) < p.most) && (b.c || big(b.r[0]) > 40));
     if (place) {
       b.look = place.look; named++;
