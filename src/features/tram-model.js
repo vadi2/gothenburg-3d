@@ -21,6 +21,9 @@ const NOSE_CURVE = 0.3, ROUND = 8; // how far the corners of the nose lie back (
 const NOSE_LEAN = -0.2; // the lamps tip up with the front they sit in
 const EDGE_Y = 1.42; // where the blue ends on the older type
 const FOLD_X = 0.75, FOLD_BACK = 0.3, OLD_FACE = 4.83; // older type: a flat middle this far out, corners slanting back to the sides, and z of the front
+const LEAF = 0.3575, LEAF_PANES = [[1.2, 1.9], [1.97, 2.67]]; // older type: a door has four leaves this wide, each with two panes (from, to)
+/** Older type: the leaves stand this far out (m) and turn this much (rad) when the door is open. */
+export const LEAF_X = 1.345, LEAF_TURN = 1.4;
 /** For the signs, numbers and halos in trams.js, all after `taper`: `lamps` in front, `tails` behind, `corner(x)` = how far the slanted corner lies back. */
 export const OLD_SIGN = { y: 2.84, z: 4.713 }, OLD_LAMPS = { x: 0.21, y: 0.98, z: 4.9 }, OLD_TAILS = { x: 0.47, y: 0.92, z: 4.9 };
 export const oldFace = (x) => OLD_FACE + 0.006 - FOLD_BACK * Math.max(0, Math.abs(x) - 0.876 * FOLD_X) / (0.876 * (1.32 - FOLD_X));
@@ -83,10 +86,25 @@ export function tramModel(THREE, old = false) {
     for (const d of doors) for (const o of [-0.78, 0.78]) out.push(box(0.12, 2.36, 0.095, doorSide * 1.266, 1.6, d + Math.sign(o) * 0.7675, PANEL)); // door frames, floor to roof
     return out;
   };
+  /** Older type: the four leaves of the door at z, two folding inwards to each side. `make(c)` gives the parts of a leaf with its middle at c. */
+  const leaves = (z, doorSide, make) => [-1, 1].flatMap((o) => [0.5, 1.5].flatMap((n) => {
+    const jamb = z + o * 2 * LEAF, spin = (n < 1 ? -1 : 1) * o * doorSide;
+    return make(jamb - o * n * LEAF).map((g) => {
+      const p = g.attributes.position, slide = g.attributes.slide;
+      for (let i = 0; i < p.count; i++) {
+        const d = o * (jamb - p.getZ(i)); // from the hinge on the frame
+        slide.setXYZ(i, o * d, -doorSide * (n < 1 ? d : 2 * LEAF - d), spin);
+      }
+      return g;
+    });
+  }));
   /** Side windows and door panes; `far` makes the opaque ones that belong to the body. */
   const panes = (z0, z1, doors, doorSide) => {
     const out = [...walls(z0, z1, SILL_Y - 0.02, HEAD_Y + 0.02, doors, doorSide, GLASS, 1.28, 0.02)];
-    for (const z of doors) for (const o of [-1, 1]) out.push(box(0.02, 1.95, 0.56, doorSide * 1.36, 1.62, z + o * 0.375, GLASS, o * 0.66));
+    for (const z of doors) {
+      if (old) out.push(...leaves(z, doorSide, (c) => LEAF_PANES.map(([a, b]) => box(0.014, b - a, 0.25, doorSide * LEAF_X, (a + b) / 2, c, GLASS))));
+      else for (const o of [-1, 1]) out.push(box(0.02, 1.95, 0.56, doorSide * 1.36, 1.62, z + o * 0.375, GLASS, o * 0.66));
+    }
     return out;
   };
   /** Older type: a sheet round each window, with a hole that has round corners, and the rubber the pane sits in. */
@@ -121,11 +139,20 @@ export function tramModel(THREE, old = false) {
     }
     return out;
   };
-  /** Older type: folding doors in the colours of the side, tall narrow panes in rubber. */
-  const oldLeaf = (x, c, s) => [
-    ...[-0.315, 0.315].flatMap((o) => [box(0.035, EDGE_Y - 0.425, 0.12, x, (EDGE_Y + 0.425) / 2, c + o, BLUE, s), box(0.035, 2.775 - EDGE_Y, 0.12, x, (2.775 + EDGE_Y) / 2, c + o, WHITE, s)]),
-    box(0.04, 0.42, 0.55, x, 0.635, c, BLUE, s), box(0.035, 0.2, 0.55, x, 2.68, c, WHITE, s), box(0.045, 1.8, 0.035, x, 1.7, c, RUBBER, s),
-  ];
+  /** Older type: a door leaf, a blue sheet with two panes in rubber, and the seal along its edges. */
+  const oldLeaf = (x) => (c) => {
+    const hole = (P, [a, b], w, r, n) => new P([[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([u, v], k) => Array.from({ length: n + 1 }, (_, i) => { // round corners in n steps
+      const q = (k + i / n) * Math.PI / 2;
+      return new THREE.Vector2(u * (w - r) + r * Math.cos(q), (a + b) / 2 + v * ((b - a) / 2 - r) + r * Math.sin(q));
+    })));
+    const sheet = (s, t, color) => paint(new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false }).translate(0, 0, -t / 2).rotateY(-Math.PI / 2).translate(x, 0, c), color);
+    const w = LEAF / 2 - 0.004, leaf = new THREE.Shape([[-w, 0.465], [w, 0.465], [w, 2.76], [-w, 2.76]].map((q) => new THREE.Vector2(...q)));
+    leaf.holes = LEAF_PANES.map((p) => hole(THREE.Path, p, 0.122, 0.08, 2));
+    return [sheet(leaf, 0.03, BLUE), ...fine([
+      ...LEAF_PANES.map((p) => { const ring = hole(THREE.Shape, [p[0] - 0.012, p[1] + 0.012], 0.134, 0.092, 4); ring.holes = [hole(THREE.Path, [p[0] + 0.012, p[1] - 0.012], 0.11, 0.068, 4)]; return sheet(ring, 0.04, RUBBER); }),
+      ...[-1, 1].map((o) => box(0.036, 2.295, 0.014, x, 1.6125, c + o * (LEAF / 2 - 0.007), RUBBER)),
+    ])];
+  };
   /** Older type: what years in service leave on the lower side. An advert (invented, only fields of colour) in a frame, and a sheet that was painted again. */
   const service = (z, side, colors) => fine([
     box(0.012, 0.5, 1.36, side * 1.326, 1.09, z, STEEL), box(0.012, 0.46, 1.32, side * 1.33, 1.09, z, colors[0]),
@@ -138,8 +165,8 @@ export function tramModel(THREE, old = false) {
       ...walls(z0, z1, HEAD_Y, CEILING_Y + 0.02, doors, doorSide, WHITE, 1.287), ...windows(z0, z1, doors, doorSide),
       ...doors.flatMap((z) => [
         box(0.05, CEILING_Y - FLOOR_Y, 1.5, doorSide * 1.2, (CEILING_Y + FLOOR_Y) / 2, z, INSIDE),
-        box(0.05, 0.3, 1.5, doorSide * 1.31, 0.6, z, GREY), box(0.07, 0.03, 1.5, doorSide * 1.31, FLOOR_Y, z, YELLOW),
-        ...[-1, 1].flatMap((o) => oldLeaf(doorSide * 1.362, z + o * 0.375, o * 0.66)),
+        box(0.05, 0.3, 1.42, doorSide * 1.307, 0.6, z, GREY), box(0.07, 0.03, 1.42, doorSide * 1.292, FLOOR_Y, z, YELLOW),
+        box(0.09, 0.03, 1.44, doorSide * 1.32, 0.445, z, YELLOW), ...leaves(z, doorSide, oldLeaf(doorSide * LEAF_X)),
       ]),
     ];
     const out = [
@@ -424,7 +451,7 @@ export function tramModel(THREE, old = false) {
 
   const turn = (parts) => { // the rear module is a cab turned round, so its door leaves go the other way
     const g = mergeGeometries(parts).rotateY(Math.PI), slide = g.attributes.slide.array;
-    for (let i = 0; i < slide.length; i++) slide[i] = -slide[i];
+    for (let i = 0; i < slide.length; i++) if (i % 3 < 2) slide[i] = -slide[i];
     return g;
   };
   const front = cab(-1, LAMP), rear = cab(1, TAIL), small = (g) => g.userData.fine === true, coarse = (g) => !small(g);
@@ -449,7 +476,7 @@ export function tramModel(THREE, old = false) {
 const ADVERTS = [['#d9572e', '#f1e3c4', '#fbf4e6'], ['#e9e2cf', '#3b6b4c', '#2c2f33'], ['#e2b63c', '#7c2f3c', '#2b2a2c']];
 
 /**
- * Vertex attributes besides colour: `slide` = which way a door leaf moves, `far` = 1 for parts that only distant trams show,
+ * Vertex attributes besides colour: `slide` = how a door leaf moves (along the side, inwards, and which way it turns; no turn: it only slides), `far` = 1 for parts that only distant trams show,
  * `glow` = light at night: up to 1 warm light from inside, 2 a lamp shining in its own colour; 0 < glow < 0.9 is glass.
  */
 function tools(THREE) {
@@ -459,7 +486,9 @@ function tools(THREE) {
     for (let i = 0; i < n; i++) { a[3 * i] = c.r; a[3 * i + 1] = c.g; a[3 * i + 2] = c.b; }
     const fill = (name, v) => g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(n).fill(v), 1));
     g.setAttribute('color', new THREE.BufferAttribute(a, 3));
-    fill('slide', slide);
+    const way = new Float32Array(3 * n);
+    if (slide) for (let i = 0; i < n; i++) way[3 * i] = slide;
+    g.setAttribute('slide', new THREE.BufferAttribute(way, 3));
     fill('glow', color === GLASS ? 0.6 : color === INSIDE ? 1 : color === WINDSCREEN || color === CAB_GLASS ? 0.01 : color === LAMP || color === TAIL || color === LIGHT ? 2 : 0);
     fill('far', color === GLASS || color === WINDSCREEN || color === INSIDE ? 1 : 0);
     g.deleteAttribute('uv');
