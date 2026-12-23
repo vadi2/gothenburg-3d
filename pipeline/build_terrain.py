@@ -10,8 +10,9 @@ GLO-30 is a *surface* model: roofs and tree tops are in it. We want the ground, 
   3. shift by QUAY so the quays and the river are y = 0 in the game, and clamp there,
   4. make every pond flat, and ramp the land down to 0 along the river and canals,
   5. ease the ground under streets that would be steeper than MAX_GRADE: 30 m data cannot tell a
-     street from the cliff beside it.
-  6. level roads and railways from side to side (level_roads.py, which can also be run alone).
+     street from the cliff beside it,
+  6. lift the HILLS that all this has worn down too far,
+  7. level roads and railways from side to side (level_roads.py, which can also be run alone).
 
 Output: terrain.bin  gzip of the heights, int16, row-major, first row = northernmost, packed by pack_heights(); then
                      one uint8 for every PAVED_STEP-th row and column: high 4 bits how paved the ground is,
@@ -27,7 +28,7 @@ from rasterio.features import rasterize
 from rasterio.merge import merge
 from rasterio.transform import Affine
 from scipy import ndimage as ndi, sparse
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import highway_verges
@@ -62,6 +63,31 @@ LEVEL = [
     ([(-60, 610), (-20, 500), (110, 540), (330, 690), (480, 800), (420, 900), (150, 800), (40, 730)], 1.0),
     ([(-330, -125), (80, -14), (290, 50), (300, 250), (200, 345), (-60, 330), (-105, 262), (-146, 250), (-146, 115), (-203, 85), (-330, 45)], 1.0),
 ]
+
+
+# Hills that the 30 m height map and the filter for roofs wear down: they come out too low, with sides that are too flat.
+# crest: the outline of the top (x east, y north, m); top: m above the quays; falls: how much lower it is per metre east
+# of the first corner; side: how steep the ground may drop outside. Estimated from the unfiltered height map, which
+# has 13 to 19 m here with the tower and the trees on it, and from photos of the crag under the tower.
+HILLS = [
+    {"name": "Skansen Lejonet", "top": 15.0, "falls": 0.03, "side": 0.52,
+     "crest": [(1328, 800), (1333, 783), (1348, 771), (1385, 778), (1408, 788), (1410, 803), (1385, 816), (1345, 812)]},
+]
+
+
+def raise_hills(h, x0, ytop):
+    """Lift the ground to HILLS where it is lower. Doing it again changes nothing."""
+    out = h.copy()
+    for hill in HILLS:
+        crest, x1 = Polygon(hill["crest"]), hill["crest"][0][0]
+        reach = hill["top"] / hill["side"]
+        left, bottom, right, up = crest.buffer(reach).bounds
+        for r in range(int((ytop - up) // CELL), int((ytop - bottom) // CELL) + 2):
+            for c in range(int((left - x0) // CELL), int((right - x0) // CELL) + 2):
+                x, y = x0 + c * CELL, ytop - r * CELL
+                top = hill["top"] - hill["falls"] * max(x - x1, 0)
+                out[r, c] = max(out[r, c], top - hill["side"] * crest.distance(Point(x, y)))
+    return out
 
 
 def pack_heights(q):
@@ -236,6 +262,8 @@ def main(raw, data):
     before = h
     h = ease_streets(h, pairs, x0, ytop, fixed)
     print(f"streets: moved {(np.abs(h - before) > 0.5).sum()} cells by more than 0.5 m, at most {np.abs(h - before).max():.1f} m")
+
+    h = raise_hills(h, x0, ytop)
 
     # ---- 6. yards between city blocks, docks and rail yards are paved, not grass
     land = json.loads((data / "landuse.json").read_text())["landuse"]

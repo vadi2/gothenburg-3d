@@ -24,7 +24,11 @@ street="--season winter --focus -590,730,-535,715,-470,715 --people assets/peopl
 street="--season winter --focus -480,905,-540,935,-600,965 --people assets/people --crowd 0 --snow .05 --living 1"
 "$compile" scenes/haga scenes/roofs.gscn $street --detail 50 --mid 120 --reach 1100
 "$compile" scenes/haga scenes/roofs-web.gscn $street --detail 40 --mid 90 --reach 900
-for place in harbour avenyn haga valand canal roofs; do dump=$place; [ $place = valand ] && dump=avenyn; [ $place = roofs ] && dump=haga; for list in shots flight; do
+python3 tools/place.py 760.8,1115.5 .61,.79 < shots/gota-street.txt > shots/gota-extras.txt
+street="--season winter --focus 730,1077,761,1115,795,1160 --people assets/people --extras shots/gota-extras.txt --crowd 30 --snow .04 --living 10"
+"$compile" scenes/gota scenes/gota.gscn $street --detail 80 --mid 200 --reach 900
+"$compile" scenes/gota scenes/gota-web.gscn $street --detail 60 --mid 140 --reach 700
+for place in harbour avenyn haga valand canal roofs gota; do dump=$place; [ $place = valand ] && dump=avenyn; [ $place = roofs ] && dump=haga; for list in shots flight; do
   case $list in shots) from=shots/$place.txt ;; *) from=shots/flight-$place.txt ;; esac
   python3 tools/along.py scenes/$dump < $from > scenes/$place-$list.txt
 done; done

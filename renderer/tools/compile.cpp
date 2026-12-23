@@ -318,11 +318,12 @@ int main(int argc, char** argv) {
         case 11: w = mats("pool", {.color = {.02f, .03f, .03f}, .rough = .03f, .kind = M_WATER, .extra = .15f}); break;
         case 12: w = mats("gold", {.rough = .28f, .metal = 1}); break;
         case 13: return;
-        case 16: w = mats("bronze", {.rough = .55f, .metal = .45f, .layer = mats.layer("rust"), .scale = 1.1f, .bump = .5f}); break;
+        case 16: w = mats("bronze", {.rough = .48f, .metal = .45f, .layer = mats.layer("concrete"), .scale = 1.7f, .bump = .15f}); break;
         case 18: w = mats.felt(); break; case 19: w = mats.paving("slabs", 1.6f); break;
         default: w = flat ? mats("stone top", {.rough = .75f, .layer = mats.layer("concrete"), .scale = 2.5f, .flags = F_WET}) : mats.plaster();
       }
       if (path.find("Poseidon") != std::string::npos && k == 16) { V3 x = col(I[t * 3]); float l = x.x * .3f + x.y * .6f + x.z * .1f; x = {(x.x * .6f + l * .4f) * .55f, (x.y * .6f + l * .4f) * .55f, (x.z * .6f + l * .4f) * .55f}; plain(o, q, tint, t, w, &x); return; } // old bronze is greyer
+      if (const V3 x = col(I[t * 3]); (k == 0 || k > 19) && x.y > x.x * 1.12f && x.y > x.z * 1.2f) { const float l = (x.x + x.y + x.z) / 3; V3 y{(x.x * .5f + l * .5f) * .42f, (x.y * .5f + l * .5f) * .42f, (x.z * .5f + l * .5f) * .42f}; plain(o, q, tint, t, mats("evergreen", {.rough = .75f}), &y); return; } // box and ivy in December
       plain(o, q, tint, t, w); };
     else if (!G2.empty()) put = [&](Geo& o, const Mat4& q, V3 tint, size_t t) {
       float k = G2[I[t * 3] * 2], lit = G2[I[t * 3] * 2 + 1];

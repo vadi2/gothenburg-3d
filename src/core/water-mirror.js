@@ -190,9 +190,11 @@ export const MIRROR_GLSL = /* glsl */`
     vec2 uv = q.xy / q.w * 0.5 + 0.5;
     // How far behind the surface the mirrored thing is: at the foot of a quay the image is sharp, higher up waves tear it.
     // The nearest of a few, or the gaps in a ship's rigging would mirror another place than its ropes.
-    float reach = 120.0;
+    // They lie another way round for every pixel: in a fixed square, each pile of a jetty stood in a pale box with sharp edges.
+    float reach = 120.0, turn = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), out1 = fract(turn * 7.31 + 0.5);
     for (int i = 0; i < 5; i++) {
-      vec2 at = uv + (i == 0 ? vec2(0.0) : vec2(i & 1, i >> 1 & 1) * 0.016 - 0.008);
+      float way = 6.2832 * turn + 1.5708 * float(i);
+      vec2 at = uv + (i == 0 ? vec2(0.0) : vec2(cos(way), sin(way)) * 0.011 * sqrt(fract(out1 + 0.25 * float(i))));
       vec4 hit = uMirrorBack * vec4(vec3(at, textureLod(uMirrorDepth, at, 0.0).r) * 2.0 - 1.0, 1.0);
       reach = min(reach, distance(hit.xyz / hit.w, p));
     }
