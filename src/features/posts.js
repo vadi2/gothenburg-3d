@@ -20,7 +20,8 @@ export default {
     ctx.onUpdate(() => {
       if (!trees && ctx.trees) { trees = true; ctx.posts.push({ kind: 'tree', items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }); }
       if (!docks && ctx.bikeShare) { docks = true; ctx.posts.push(dockRows(ctx.bikeShare)); }
-      if (taken === ctx.posts.length) return;
+      ctx.postsIndexed = taken === ctx.posts.length; // false while postAt does not know all of them yet
+      if (ctx.postsIndexed) return;
       const t0 = performance.now(), { kind, items, parts, onDeck } = ctx.posts[taken++]; // one list per frame
       lists.push(Object.assign(index(kind, items, parts), { onDeck: onDeck && nearestHeight(items) }));
       ms[kind] = Math.round(performance.now() - t0);
@@ -44,7 +45,7 @@ const nearestHeight = (items) => (x, z) => {
 };
 
 /** Bike-share stations: the docks with their bikes are one long block, front towards the street, with a sign at one end. */
-function dockRows({ stations, halfLen }) {
+export function dockRows({ stations, halfLen }) {
   const row = halfLen - 1.05;
   return {
     kind: 'dock',

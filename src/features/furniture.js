@@ -8,11 +8,13 @@ import { streetIndex, along, slice, CARS, M_ALL, MAJOR } from './street-index.js
 import { model, box, cyl } from './street-models.js';
 import { lampFine, lanternFine, benchFine, shining } from './furniture-fine.js';
 import { clearLens } from '../core/lens-fade.js';
+import { elbowRoom } from './elbow-room.js';
 
 const TILE = 250;                          // m
 const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
 const FINE = 45;                           // m; closer than this they have their detailed models
 const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3;
+const POLE = [[0, 0, 0, 0, 0.1]], SEAT = [[-0.75, -0.05, 0.75, -0.05, 0.25]]; // footprints, see posts.js
 const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1]]; // arm length, height of the light
 const WOOD = ['#8a5a34', '#7a4d2c', '#97683f', '#3f6248'];
 
@@ -28,14 +30,17 @@ export default {
     ctx.scene.add(group);
 
     let tiles = null;
+    const state = (ctx.furniture = { done: false }); // street-details.js waits for this
     let work = (function* () {
       const streets = yield* streetIndex(ctx, segments);
-      const lamps = yield* placeLamps(ctx, points.street_lamp || [], streets);
+      const room = (state.room = elbowRoom(ctx));
+      const lamps = yield* placeLamps(ctx, points.street_lamp || [], streets, room);
       /** For the glow at night: x, y, z of every light, y being the height above sea level. */
       ctx.lampHeads = lamps.heads; ctx.lampDirs = lamps.dirs;
-      const benches = yield* placeBenches(ctx, points.bench || [], streets);
+      const benches = yield* placeBenches(ctx, points.bench || [], streets, room);
       tiles = createTiles(ctx, group, [...lamps.items, ...benches]);
-      ctx.posts.push({ kind: 'lamp', items: lamps.items, parts: [[0, 0, 0, 0, 0.1]] }, { kind: 'bench', items: benches, parts: [[-0.75, -0.05, 0.75, -0.05, 0.25]] });
+      ctx.posts.push({ kind: 'lamp', items: lamps.items, parts: POLE }, { kind: 'bench', items: benches, parts: SEAT });
+      state.done = true;
     })();
 
     ctx.onUpdate((dt) => {
@@ -45,7 +50,7 @@ export default {
           while (work && performance.now() - t0 < slice(dt)) if (work.next().done) work = null;
         } catch (err) {
           console.error('[feature furniture]', err);
-          work = null;
+          work = null; state.done = true;
         }
       }
       tiles?.update(ctx.camera.position);
@@ -60,7 +65,7 @@ function beside(p, x, z) {
   return { cx, cz, nx: -p.uz * side, nz: p.ux * side };
 }
 
-function* placeLamps(ctx, flat, streets) {
+function* placeLamps(ctx, flat, streets, room) {
   const n = flat.length / 2, heads = new Float32Array(n * 3), dirs = new Float32Array(n), items = [];
   let k = 0;
   for (let i = 0; i < n; i++) {
@@ -86,6 +91,9 @@ function* placeLamps(ctx, flat, streets) {
       const q = p && beside(p, x, z);
       if (q) rot = Math.atan2(-q.nx, -q.nz);
     }
+    const it = { x, z, rot };
+    room.settle(it, POLE, (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL), 6); // without room it stays: light matters more
+    ({ x, z } = it);
     const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z);
     heads[3 * k] = x + Math.sin(rot) * arm; heads[3 * k + 1] = y + h; heads[3 * k + 2] = z + Math.cos(rot) * arm;
     dirs[k++] = rot;
@@ -174,7 +182,7 @@ export function* racksOffPaths(ctx, streets, racks) {
   return kept;
 }
 
-function* placeBenches(ctx, flat, streets) {
+function* placeBenches(ctx, flat, streets, room) {
   const items = [], PAINTS = WOOD.map((c) => new ctx.THREE.Color(c));
   const free = (x, z) => !ctx.blockedAt(x, z) && !streets.covering(x, z, M_ALL);
   for (let i = 0; i < flat.length; i += 2) {
@@ -204,6 +212,9 @@ function* placeBenches(ctx, flat, streets) {
       if (!spot) continue;
       ({ x, z } = spot);
     }
+    const it = { x, z, rot };
+    if (!room.settle(it, SEAT, (px, pz) => free(px, pz) && !misplaced(ctx, px, pz))) continue;
+    ({ x, z } = it);
     items.push({ kind: BENCH, x, y: ctx.heightAt(x, z), z, rot, color: PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
   }
   return items;

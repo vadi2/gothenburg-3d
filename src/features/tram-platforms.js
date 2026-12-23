@@ -27,7 +27,11 @@ export default {
       if (done) return;
       work ||= build(ctx, photo);
       const until = performance.now() + Math.min(60, Math.max(4, dt * 200));
-      while (!done && performance.now() < until) done = work.next().done;
+      while (!done && performance.now() < until) {
+        const step = work.next();
+        done = step.done;
+        if (step.value === 'wait') break;
+      }
     });
   },
 };
@@ -39,6 +43,8 @@ function* build(ctx, photo) {
   let segments = null;
   ctx.load('roads').then((d) => { segments = d.segments; });
   while (!segments) yield;
+  // The railings leave gaps for shelters, bins and lamps, so those have to be there first.
+  while (ctx.streetDetails && !(ctx.streetDetails.done && ctx.postsIndexed)) yield 'wait';
 
   // Only streets and rails near a stop matter.
   const stops = [], near = new Set(), cell = (v) => Math.floor(v / 60);
