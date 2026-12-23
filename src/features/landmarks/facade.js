@@ -4,8 +4,8 @@
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 
-// Same glass by day; at night one is lit and the other dark.
-export const LIT = paint('#36454f', 'paneLit'), UNLIT = paint('#35444e', 'pane');
+// Same glass by day; at night a lit hall, a lit room with furniture, or dark.
+export const LIT = paint('#36454f', 'paneLit'), ROOM = paint('#36454e', 'paneRoom'), UNLIT = paint('#35444e', 'pane');
 
 export const rect = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
@@ -43,7 +43,7 @@ export function curtain(f, e, y0, y1, storey, step, glass, strip, { lit = 0.4, s
 export const beam = (p, a, b, w, hex) => p.limb(a, b, w / 2, w / 2, hex, 6);
 export const posts = (f, e, y0, y1, step, w, d, hex, end = 0) => { const n = Math.max(1, Math.round(e.len / step)); for (let i = end; i <= n - end; i++) f.block(e.a[0] + ((e.b[0] - e.a[0]) * i) / n, e.a[1] + ((e.b[1] - e.a[1]) * i) / n, ...e.n, w, y0, y1, d, hex); };
 
-export function facade(p, seed = 1) {
+export function facade(p, seed = 1, litGlass = ROOM) {
   const lists = new Map(), openings = [];
   let count = 0;
   const f = {
@@ -75,7 +75,7 @@ export function facade(p, seed = 1) {
      * `done()`, which cuts the hole; it stays flat on the surface where the facade has no wall of its own behind it. */
     window(x, z, nx, nz, y, w, h, o = {}) {
       const { frame = C.trim, fw = 0.16, out = 0.09, bars = [1, 2], arch = false, sill = 0, hood = 0, lit = 0.4, proud = 0 } = o;
-      const glass = o.glass ?? (hash01(seed * 7919 + count) < lit ? LIT : UNLIT);
+      const glass = o.glass ?? (hash01(seed * 7919 + count) < lit ? litGlass : UNLIT);
       count++;
       x += nx * proud; z += nz * proud;
       const N = [nx, 0, nz], hw = w / 2, spring = h - w * 0.866, at = (u, v, d) => [x + nz * u + nx * d, y + v, z - nx * u + nz * d], pt = (q, d) => at(q[0], q[1], d);
