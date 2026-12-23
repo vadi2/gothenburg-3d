@@ -1,0 +1,20 @@
+partdown 2
+part "Glass" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#bcd6dc"
+  bought
+  use steel = part("steel.part")
+  param t: length = 10 in 6..14 "Thickness"
+  param low: length = 170 in 80..350 "Gap over the ground"
+  param high: length = 2230 in 2000..2330 "Top of the glass"
+  // Three panes behind, one at the left end. The right end is the poster case.
+  sketch back_plan on xz(-steel.depth / 2 - t / 2) {
+    left = rect(1200, high - low, center: [-1242, (high + low) / 2], corner: 14)
+    middle = rect(1252, high - low, center: [0, (high + low) / 2], corner: 14)
+    right = rect(1200, high - low, center: [1242, (high + low) / 2], corner: 14)
+  }
+  back = extrude(back_plan, t)
+  sketch side_plan on yz(-steel.span / 2 - t / 2) { side = rect(1270, high - low, center: [0, (high + low) / 2], corner: 14) }
+  side = extrude(side_plan, t)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

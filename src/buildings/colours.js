@@ -46,6 +46,8 @@ export const SEEN = [
   { at: [-216, -1004], style: 2, wall: '#d2cbc2', roof: '#6a3436' },
   { at: [-216, -1033], style: 2, wall: '#9c614f', brick: 1, roof: '#8d9496' },
   { at: [-218, -1101], style: 2, wall: '#b8b5ae', roof: '#4a4d50' },
+  // The climbing hall at Kristinedal, once SKF's offices: glass in a grid of red sheet
+  { at: [2583, 2199], style: 5, wall: '#5e342d', seed: 60 },
   // Järntorget
   { at: [-830, -865], style: 2, wall: '#b98a76', brick: 1, roof: '#6f757f' },
   { at: [-786, -872], style: 2, wall: '#ddd0c6', roof: '#96493c' },
