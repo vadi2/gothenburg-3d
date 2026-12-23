@@ -38,7 +38,7 @@ function platinan(p, f) {
     for (let i = 0, m = n * 2; i <= m; i++) { // fins of glass, seen from the front as a thin line and from the side as a pale blade
       const t = (w.len * i) / m, d = dark ? 0.12 : 0.24;
       w.quad(FIN, t - 0.03, t + 0.03, low, top, d);
-      for (const [q, e] of [[-0.03, -1], [0.03, 1]]) f.quad(FIN, w.P(t + q, low, 0), w.P(t + q, low, d), w.P(t + q, top, d), w.P(t + q, top, 0), [((b[0] - a[0]) / w.len) * e, 0, ((b[1] - a[1]) / w.len) * e]);
+      for (const [q, e] of [[-0.03, -1], [0.03, 1]]) (f.fine ?? f).quad(FIN, w.P(t + q, low, 0), w.P(t + q, low, d), w.P(t + q, top, d), w.P(t + q, top, 0), [((b[0] - a[0]) / w.len) * e, 0, ((b[1] - a[1]) / w.len) * e]);
     }
   };
   const roof = (x0, x1, z0, z1, k, busy = 1, taken = null) => flatRoof(p, f, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y(k) + 1.2, { up: 1.2, edge: 0.12, coping: TOP, inside: TOP, busy, taken });
@@ -145,6 +145,6 @@ function kaj16(p, f) {
 }
 
 export default [
-  { name: 'Platinan', at: [251, -690], origin: [251.5, -685.9], heading: 34.2, door: [-22, 50], build: platinan },
-  { name: 'Kaj 16', at: [192, -768], origin: KAJ.at, heading: 0, door: [0, 0], gone: [[164, -799]], build: kaj16 },
+  { name: 'Platinan', at: [251, -690], origin: [251.5, -685.9], heading: 34.2, door: [-22, 50], fine: true, build: platinan },
+  { name: 'Kaj 16', at: [192, -768], origin: KAJ.at, heading: 0, door: [0, 0], gone: [[164, -799]], fine: true, build: kaj16 },
 ];
