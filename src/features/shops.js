@@ -394,13 +394,17 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     const [px, py, cat] = places[i];
     const type = typeFor(cat, hash01('t' + i));
     if (type) wanted.push({ i, type, x: px / 10, z: -py / 10 });
+    if (i % 2000 === 1999) yield;
   }
   // Real storefronts choose first, offices and clinics take what is left.
   const late = (t) => (['office', 'gym', 'waiting'].includes(TYPES[t].front) ? 1 : 0);
   wanted.sort((a, b) => late(a.type) - late(b.type) || a.i - b.i);
+  yield;
 
   const index = new Grid(40);
+  let n = 0;
   for (const b of buildings) {
+    if (++n % 2000 === 0) yield;
     if (b.mh || b.open || b.h < 38 || NO_SHOPS.has(b.c)) continue;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     const r = b.r[0];

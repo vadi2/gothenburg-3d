@@ -336,7 +336,9 @@ function* createNear(ctx, group, items) {
   for (const it of items) { const k = key(it.x, it.z); if (cells.has(k)) cells.get(k).push(it); else cells.set(k, [it]); }
   yield;
   const o = new THREE.Object3D(), MOST = 256, WHITE = new THREE.Color(1, 1, 1);
-  const meshes = [lampFine(THREE, ...HEAD[TALL]), lampFine(THREE, ...HEAD[SHORT]), lanternFine(THREE), benchFine(THREE)].map((geo) => {
+  const shapes = [];
+  for (const make of [() => lampFine(THREE, ...HEAD[TALL]), () => lampFine(THREE, ...HEAD[SHORT]), () => lanternFine(THREE), () => benchFine(THREE)]) { shapes.push(make()); yield; }
+  const meshes = shapes.map((geo) => {
     const m = new THREE.InstancedMesh(geo, mat, MOST);
     m.setColorAt(0, WHITE);
     m.castShadow = true;
