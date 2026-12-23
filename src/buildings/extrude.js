@@ -277,12 +277,12 @@ export const extruder = {
             }
             if (blanks.length && !fire) t.setFac(kind | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
             if (look?.foot && !blind && cuts.length === 2 && !gate) {
-              // The lowest floors in another material: the same wall, cut in two.
+              // The lowest floors in another material, [metres, colour, 1 for brick]: the same wall, cut in two.
               const f = look.foot[0], yF = base + f;
-              t.setColor(cap.set(look.foot[1]));
+              t.setColor(cap.set(look.foot[1])); if (look.foot[2]) t.setFac(kind, seed, count, bits | F_BRICK);
               deep(0); t.vert(px, y0, -py, 0, v0, L, eaves); deep(1); t.vert(qx, y0, -qy, L, v0, L, eaves);
               t.vert(qx, yF, -qy, L, f, L, eaves); deep(0); t.vert(px, yF, -py, 0, f, L, eaves); t.quad();
-              t.setColor(col); t.vert(px, yF, -py, 0, f, L, eaves); deep(1); t.vert(qx, yF, -qy, L, f, L, eaves);
+              t.setColor(col); t.setFac(kind, seed, count, bits); t.vert(px, yF, -py, 0, f, L, eaves); deep(1); t.vert(qx, yF, -qy, L, f, L, eaves);
               t.vert(qx, yE, -qy, L, eaves, L, eaves); deep(0); t.vert(px, yE, -py, 0, eaves, L, eaves); t.quad();
               continue;
             }
