@@ -3,6 +3,7 @@ import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { LAMELLA, MODERN } from './styles.js';
 import { POSTWAR, settlePostwar } from './postwar.js';
+import { NEW_HOUSES, NEW_TOWN } from './districts/new-town.js';
 
 /**
  * Looks a building can be given as `b.look`. `walls`: colours to pick from; `brick`: laid in brick; `seed`: the details the
@@ -12,6 +13,7 @@ import { POSTWAR, settlePostwar } from './postwar.js';
  */
 export const LOOKS = {
   ...POSTWAR,
+  ...NEW_TOWN,
   // Prästgårdsängen, 1965: strips of copper between rows of windows, gables of brown pebble-faced panels.
   copperSlab: { style: MODERN, walls: ['#6c7672'], seed: 80, roof: 'flat', cap: '#849690', gable: '#6d635f', h: [262, 0] },
   // Prästgårdsgatan, 1960s: one floor of red brick around a courtyard, with a black edge to the roof.
@@ -51,7 +53,7 @@ const CENTRE = 17000; // dm
 /** Gives buildings their `look`: known places first, then row houses, one look for each group standing together. */
 export function settleSuburbs(buildings, chance) {
   const rows = [], grid = new Grid(NEXT);
-  let named = settlePostwar(buildings);
+  let named = settlePostwar(buildings) + settlePostwar(buildings, NEW_HOUSES);
   for (const b of buildings) {
     if (b.mh || b.look) continue;
     const [x, y] = b.r[0], place = PLACES.find((p) => within(p.area, x / 10, y / 10) && p.kinds.includes(b.c ?? null) && (!p.most || big(b.r[0]) < p.most) && (b.c || big(b.r[0]) > 40));
