@@ -825,7 +825,7 @@ function beamMesh(THREE, trams, lit) {
     return g;
   };
   const geo = mergeGeometries([
-    quad(1.5, 1.5, 0.9).translate(-0.82, 0.95, 5.06), quad(1.5, 1.5, 0.9).translate(0.82, 0.95, 5.06),
+    ...[-1, 1].map((s) => quad(1.5, 1.5, 0.9).rotateY(0.38 * s).translate(0.86 * s, 0.96, 4.92)), // along the curve of the nose
     quad(6, 13, 0.5).rotateX(-Math.PI / 2).translate(0, 0.03, 10.5),
   ]);
   const tint = new Float32Array(6 * trams);
