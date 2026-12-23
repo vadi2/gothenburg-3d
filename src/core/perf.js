@@ -18,9 +18,9 @@ import { installSunShadow, swapSun } from './sun-shadow.js';
 import { SHADOW_LAYER, apparentSize, canCompact, compactInstances } from './perf-instances.js';
 import { warmPrograms } from './warm-programs.js';
 import { skipHidden } from './skip-hidden.js';
+import { splitTiles } from './tile-split.js';
 
-const TILE = 250;            // m, instances
-const GROUND_TILE = 400;     // m, merged geometry
+const TILE = 250;            // m, instances (merged geometry: tile-split.js)
 const MIN_VERTS = 15000, MIN_INSTANCES = 400;
 const MIN_TRIS = 10000;      // fewer instances are worth tiling too when they add up to this many triangles
 const MIN_SPREAD = 400;      // m; smaller meshes are culled well enough as a whole
@@ -227,33 +227,8 @@ function tileGeometry(mesh) {
     if (!(g.boundingSphere.radius > MIN_SPREAD)) return null;
   }
 
-  const tris = Math.floor((idx ? idx.length : pos.count) / 3);
-  // Number the tiles in order of appearance and count their triangles, then fill all of them in one go.
-  const tileOf = new Uint16Array(tris), numbers = new Map(), counts = [];
-  for (let t = 0, lastX = NaN, lastZ = NaN, n = 0; t < tris; t++) {
-    const v = (idx ? idx[3 * t] : 3 * t) * stride, x = Math.floor(p[v] / GROUND_TILE), z = Math.floor(p[v + 2] / GROUND_TILE);
-    if (x !== lastX || z !== lastZ) { // mostly the same tile as the triangle before
-      const key = x * 100003 + z;
-      n = numbers.get(key);
-      if (n === undefined) { numbers.set(key, (n = counts.length)); counts.push(0); }
-      lastX = x; lastZ = z;
-    }
-    tileOf[t] = n;
-    counts[n]++;
-  }
-  const index = counts.map((c) => new Uint32Array(c * 3)), used = new Uint32Array(counts.length);
-  const lo = new Float32Array(counts.length * 3).fill(Infinity), hi = new Float32Array(counts.length * 3).fill(-Infinity);
-  for (let t = 0; t < tris; t++) {
-    const n = tileOf[t], out = index[n], b = 3 * n;
-    for (let c = 0; c < 3; c++) {
-      const vi = idx ? idx[3 * t + c] : 3 * t + c, v = vi * stride, x = p[v], y = p[v + 1], z = p[v + 2];
-      out[used[n]++] = vi;
-      if (x < lo[b]) lo[b] = x; if (x > hi[b]) hi[b] = x;
-      if (y < lo[b + 1]) lo[b + 1] = y; if (y > hi[b + 1]) hi[b + 1] = y;
-      if (z < lo[b + 2]) lo[b + 2] = z; if (z > hi[b + 2]) hi[b + 2] = z;
-    }
-  }
-  const tiles = index.map((list, n) => {
+  const { lists, lo, hi } = g.userData.tiles ?? splitTiles(p, stride, idx); // terrain-drape.js has it done by its workers
+  const tiles = lists.map((list, n) => {
     const tg = new THREE.BufferGeometry();
     for (const name in g.attributes) tg.setAttribute(name, g.attributes[name]);
     tg.setIndex(new THREE.BufferAttribute(list, 1));
