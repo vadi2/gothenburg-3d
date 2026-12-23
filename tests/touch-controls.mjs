@@ -45,13 +45,14 @@ async function open(query) {
     box: async (sel) => { const b = await page.locator(sel).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; },
   };
 }
-// Input logic needs neither 24k buildings nor pretty pixels; software GL is what makes this test slow.
+// Input logic needs neither 24k buildings nor pixels, and drawing in software is what makes this test slow.
+// Everything else in the game loop runs as usual. fullCity() below does draw.
 const LIGHT = 'only=roads,touch-controls,map-gestures';
-const lowRes = (page) => page.evaluate(() => { const r = window.__game.ctx.renderer; r.shadowMap.enabled = false; r.setPixelRatio(0.25); });
+const stopDrawing = (page) => page.evaluate(() => { window.__game.ctx.renderer.render = () => {}; });
 
 async function flyChecks() {
   const { page, errors, W, H, cdp, touch, play, state } = await open(`?${LIGHT}`);
-  await lowRes(page);
+  await stopDrawing(page);
   const c = [W / 2, H / 2];
   let a = await state();
   await touch('touchStart', c); await touch('touchMove', [c[0], c[1] - 60]); await play(0.5);
@@ -118,7 +119,7 @@ async function flyChecks() {
 
 async function rideChecks() {
   const { page, errors, W, H, stick: s, touch, play, state, box } = await open(`?ride&x=0&z=0&${LIGHT}`);
-  await lowRes(page);
+  await stopDrawing(page);
   await play(0.2);
   const sprint = await box('#touch .sprint');
   await touch('touchStart', s); await touch('touchMove', [s[0], s[1] - 28]); await play(3);
