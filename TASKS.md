@@ -60,10 +60,6 @@ it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `n
 place to `out/city-sense.json`; lower the limit there when a count falls.
 
 **T02 (trees)**, with T06
-- Avenyn (420,700), Standard, on the live game: the painted balls stand in for the photographed leaves for more than a minute on a machine
-  without a graphics card, because `tree-leaves` waits in `ctx.later` behind the rider, slabs, bark, lawn and gravel, one at a time. Trees
-  fill more of the picture than any of those: let the leaves go first, and make the stand-in darker and less like scales. Measure how long it
-  takes with the processor slowed four times, not only here.
 - `plant()` in `trees.js`: `taken` keeps only the last tree of each 4 m bucket, so a third tree can land on one it has forgotten: (-1423,4034)
   gets two in one spot as soon as the random numbers shift.
 - `add()` returns before its random draws where something new stands, so one new wall on a mapped tree reshuffles every later tree in the city, and

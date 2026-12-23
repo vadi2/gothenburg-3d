@@ -25,7 +25,7 @@ const DETAIL = {
   // close:  distance (m) over which the close-up model dissolves into the near one
   // shadows: whether the close-up model casts its own; otherwise the near one does it for both
   // photo:  the leaves, how many pixels wide the picture of one species is, and its anisotropy
-  // cards:  from less than UPRIGHT above the ground, trees in tiles closer than this (m) are pictures of the close-up model, see trees/cards.js
+  // cards:  from less than UPRIGHT above the ground, trees in tiles closer than this (m) are pictures of a tree with single leaves, see trees/cards.js
   // near:   tiles closer than this (m) use the detailed model, which also casts the shadows
   // room:   at most this many detailed trees
   // leaves: where the drawn leaves start to show and where they are complete, m

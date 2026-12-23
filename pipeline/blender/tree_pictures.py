@@ -165,14 +165,15 @@ def barky(t, out):
     d, mix, far = (t.nodes.new(k) for k in ('ShaderNodeBsdfDiffuse', 'ShaderNodeMix', 'ShaderNodeAttribute'))
     mix.data_type = 'RGBA'; far.attribute_name = 'tone'; t.links.new(far.outputs['Fac'], mix.inputs[0])
     mix.inputs[6].default_value = (*linear(K['bark']), 1); mix.inputs[7].default_value = (0.13, 0.11, 0.1, 1) if a.kind == 'birch' else (*linear(K['bark']), 1)
-    colour = mix.outputs[2]
-    if a.kind == 'birch':  # dark bands and scars across the white bark
-        where, wide, noise, cut, dark = (t.nodes.new('ShaderNode' + k) for k in ('TexCoord', 'Mapping', 'TexNoise', 'MapRange', 'Mix'))
-        wide.inputs['Scale'].default_value = (2.2, 2.2, 7.5); noise.inputs['Scale'].default_value = 1.6; dark.data_type = 'RGBA'
-        cut.inputs[1].default_value, cut.inputs[2].default_value = 0.57, 0.63; dark.inputs[7].default_value = (0.045, 0.04, 0.035, 1)
-        for x, y in ((where.outputs['Object'], wide.inputs[0]), (wide.outputs[0], noise.inputs[0]), (noise.outputs[0], cut.inputs[0]), (cut.outputs[0], dark.inputs[0]), (colour, dark.inputs[6])):
-            t.links.new(x, y)
-        colour = dark.outputs[2]
+    # Dark bands and scars across the white bark of a birch, furrows along the others.
+    where, wide, noise, cut, dark = (t.nodes.new('ShaderNode' + k) for k in ('TexCoord', 'Mapping', 'TexNoise', 'MapRange', 'Mix'))
+    birch = a.kind == 'birch'; dark.data_type = 'RGBA'; noise.inputs['Scale'].default_value = 1.6; noise.inputs['Detail'].default_value = 3
+    wide.inputs['Scale'].default_value = (2.2, 2.2, 7.5) if birch else (9, 9, 1.1)
+    cut.inputs[1].default_value, cut.inputs[2].default_value = (0.57, 0.63) if birch else (0.38, 0.62)
+    dark.inputs[7].default_value = (0.045, 0.04, 0.035, 1) if birch else (*linear(K['bark']) * 0.3, 1)
+    for x, y in ((where.outputs['Object'], wide.inputs[0]), (wide.outputs[0], noise.inputs[0]), (noise.outputs[0], cut.inputs[0]), (cut.outputs[0], dark.inputs[0]), (mix.outputs[2], dark.inputs[6])):
+        t.links.new(x, y)
+    colour = dark.outputs[2]
     t.links.new(colour, d.inputs[0]); t.links.new(d.outputs[0], out.inputs[0])
 
 

@@ -1,4 +1,4 @@
-// Trees in the middle distance: each is one upright card that faces the camera and shows a picture of the close-up model.
+// Trees in the middle distance: each is one upright card that faces the camera and shows a picture of the tree.
 // The pictures come from Blender (docs/blender.md): the same trees with tens of thousands of single leaves, every shape from VIEWS sides.
 // One file holds the colour under an even sky, with the shade inside the crown; the other how much sunlight comes back from every point for
 // any place of the sun, which includes the shadow the crown throws on itself and the light through its leaves. trees.js places and fades them.

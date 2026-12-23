@@ -26,20 +26,22 @@ def spread(px, weight, steps=9):
 
 
 WIDE, HIGH, ROWS = 8.4, 12.6, [0, 0.12, 0.24, 0.36, 0.55, 0.75, 0.9, 1]  # as in cards.js
-GAIN = np.array([1.3, 1.22, 1.45])  # towards the crowns in photos: lit #556e3b, in the shade #30451d (docs/reference/trees-and-planting.md)
+GAIN = np.array([1.3, 1.22, 1.45])  # leaves only; towards the crowns in photos: lit #556e3b, in the shade #30451d (docs/reference/trees-and-planting.md)
 
 rows = [(np.load(p + '-sky.npy'), np.load(p + '-sun.npy')) for p in sys.argv[2:]]
 join = lambda i: np.concatenate([np.concatenate(list(r[i]), 1) for r in rows[::-1]], 0)
 sky, sun = join(0), join(1)
 cover = sky[..., 3]
-colour = GAIN * spread(sky[..., :3] / np.maximum(cover, 1e-4)[..., None], cover)
+colour = sky[..., :3] / np.maximum(cover, 1e-4)[..., None]
+green = np.clip((colour[..., 1] / np.maximum(colour[..., 0], 1e-4) - 1.15) / 0.2, 0, 1)[..., None]
+colour = spread(colour * (1 + (GAIN - 1) * green), cover)
 seen = np.where(cover > 0.3, cover, 0)
 sun = spread(sun, seen)
 print('sun: even', np.percentile(sun[seen > 0][:, 0], [1, 50, 99]).round(2), 'slope', np.percentile(sun[seen > 0][:, 1:], [1, 50, 99], 0).round(2).tolist())
 half = lambda v: v.reshape(v.shape[0] // 2, 2, v.shape[1] // 2, 2, -1).mean((1, 3))
 byte = lambda v: (np.clip(v, 0, 1) * 255 + 0.5).astype('u1')
-Image.fromarray(byte(np.concatenate([np.sqrt(np.clip(colour, 0, 1)), cover[..., None]], -1))).save(sys.argv[1] + '-colour.webp', quality=62, alpha_quality=60, method=6, exact=True)
-Image.fromarray(byte(half(np.concatenate([sun[..., 1:] / 3.2 + 0.5, (sun[..., :1] + 0.4) / 2], -1)))).save(sys.argv[1] + '-sun.webp', quality=60, alpha_quality=50, method=6, exact=True)
+Image.fromarray(byte(np.concatenate([np.sqrt(np.clip(colour, 0, 1)), cover[..., None]], -1))).save(sys.argv[1] + '-colour.webp', quality=82, alpha_quality=80, method=6, exact=True)
+Image.fromarray(byte(half(np.concatenate([sun[..., 1:] / 3.2 + 0.5, (sun[..., :1] + 0.4) / 2], -1)))).save(sys.argv[1] + '-sun.webp', quality=70, alpha_quality=60, method=6, exact=True)
 for (s, _), name in zip(rows, sys.argv[2:]):
     full = (s[..., 3] > 0.2).any(0)[::-1]; h, w = full.shape  # from the foot up, all sides
     reach = [np.abs(np.nonzero(full[round(a * h):round(b * h)])[1] + 0.5 - w / 2).max(initial=0) / w * WIDE for a, b in zip(ROWS, ROWS[1:])]
