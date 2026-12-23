@@ -11,6 +11,7 @@
 //      ctx.groundAt(x, z)     terrain only
 //      ctx.bridges.trackAt(cls, x, z)  a raised tram track or railway on land
 //      ctx.bridges.onGround(s)  the parts of an owned segment that lie on the ground, as lines: roads.js draws those
+//      ctx.bridges.lowRuns(s)   the same, and where it is so low that nothing can stand below it
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { fromPlanes } from '../core/planes.js';
@@ -121,7 +122,7 @@ export default {
 
     const deckOf = new Map(decks.map((d) => [d.s, d]));
     ctx.bridges = {
-      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), deckAt, heightOn, trackAt, inWater,
+      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, heightOn, trackAt, inWater,
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts })),
       railways: decks.filter((d) => d.s.t === 'rail' && d.s.c !== 'tram').map((d) => d.pts), // track-beds.js lays their ballast
     };
@@ -135,12 +136,13 @@ export default {
 /**
  * The stretches of a deck's line without a deck, as lines (x, z, x, z, ...). One canal makes a whole railway a "bridge",
  * kilometres of it on land, with no more points there than the map has: too few to follow the hills without draping.
+ * `low`: also where the deck is less than this many metres up, on a bank: nothing fits below.
  */
-function groundRuns({ pts }) {
+function groundRuns({ pts }, low = 0) {
   const runs = [];
   let run = null;
   for (let i = 0; i < pts.length - 1; i++) {
-    if (pts[i].piece) { run = null; continue; }
+    if (pts[i].piece && !(Math.max(pts[i].h, pts[i + 1].h) < low)) { run = null; continue; }
     if (!run) runs.push((run = [pts[i].x, pts[i].z]));
     run.push(pts[i + 1].x, pts[i + 1].z);
   }

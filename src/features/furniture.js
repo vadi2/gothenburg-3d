@@ -4,7 +4,7 @@
 // paths and in parks. Positions are worked out in slices after `ready`; meshes are built per tile
 // when the camera first comes near, because neither lamps nor benches are visible from far away.
 import { hash01 } from '../core/geo.js';
-import { streetIndex, along, CARS, M_ALL, MAJOR } from './street-index.js';
+import { streetIndex, along, CARS, M_ALL, MAJOR, RAIL } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
 import { lampFine, lanternFine, benchFine, shining } from './furniture-fine.js';
 import { clearLens } from '../core/lens-fade.js';
@@ -94,7 +94,7 @@ function* placeLamps(ctx, flat, streets, room) {
     }
     const verge = offPath(ctx, streets, x, z);
     if (verge) ({ x, z } = verge);
-    if (misplaced(ctx, x, z)) { // houses and streets are not always drawn exactly where the lamp was surveyed
+    if (misplaced(ctx, x, z) || onTrack(streets, x, z)) { // houses, streets and tracks are not always drawn exactly where the lamp was surveyed
       const spot = freeSpot(ctx, streets, x, z);
       if (!spot) continue;
       ({ x, z } = spot);
@@ -112,6 +112,8 @@ function* placeLamps(ctx, flat, streets, room) {
   return { heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
 }
 
+/** So close to a track that a tram would hit it? */
+const onTrack = (streets, x, z, r = 0.1) => !!streets.covering(x, z, 1 << RAIL, -r);
 const isCarriageway = (s) => s.width >= 4.5 && s.cls !== 'pedestrian' && !s.bridge;
 /** Inside a wall, or on the asphalt of a street? */
 function misplaced(ctx, x, z) {
@@ -120,12 +122,12 @@ function misplaced(ctx, x, z) {
   return !!q && q.dist < q.seg.width / 2 - 0.4;
 }
 /** The nearest place within 6 m that is free of walls, water, streets and paths, or null. `gap`: m to the nearest wall. */
-export function freeSpot(ctx, streets, x, z, gap = 0.35) {
+export function freeSpot(ctx, streets, x, z, gap = 0.35) { // the same gap to a track
   const open = (px, pz) => !ctx.blockedAt(px, pz);
   for (let r = 0.5; r <= 6; r += 0.5) for (let a = 0, n = Math.ceil(r * 6); a < n; a++) {
     const px = x + Math.cos(a * 2 * Math.PI / n) * r, pz = z + Math.sin(a * 2 * Math.PI / n) * r;
     if (!open(px, pz) || !open(px + gap, pz) || !open(px - gap, pz) || !open(px, pz + gap) || !open(px, pz - gap)) continue;
-    if (streets.covering(px, pz, M_ALL) || misplaced(ctx, px, pz)) continue;
+    if (streets.covering(px, pz, M_ALL) || onTrack(streets, px, pz, gap + 0.1) || misplaced(ctx, px, pz)) continue;
     const path = ctx.nearestRoad(px, pz, 3, onFoot);
     if (!path || path.dist > path.seg.width / 2 + 0.15) return { x: px, z: pz };
   }
@@ -155,7 +157,7 @@ export function offPath(ctx, streets, x, z) {
 export function hoopFits(ctx, streets, x, z, rot) {
   for (const v of [-0.9, 0, 0.9]) {
     const px = x + Math.sin(rot) * v, pz = z + Math.cos(rot) * v;
-    if (ctx.blockedAt(px, pz) || streets.covering(px, pz, M_ALL)) return false;
+    if (ctx.blockedAt(px, pz) || streets.covering(px, pz, M_ALL) || onTrack(streets, px, pz, 0.35)) return false;
     const r = ctx.nearestRoad(px, pz, 3, onFoot);
     if (r && r.dist < r.seg.width / 2) return false;
   }
@@ -171,7 +173,7 @@ export function* racksOffPaths(ctx, streets, racks) {
   const fits = (x, z, rot, wall) => {
     for (const u of [-1.6, -0.8, 0, 0.8, 1.6]) for (const v of [-0.75, 0, 0.75]) {
       const px = x + Math.cos(rot) * u + Math.sin(rot) * v, pz = z - Math.sin(rot) * u + Math.cos(rot) * v;
-      if (wall && (ctx.blockedAt(px, pz) || streets.covering(px, pz, M_ALL))) return false;
+      if ((wall && (ctx.blockedAt(px, pz) || streets.covering(px, pz, M_ALL))) || onTrack(streets, px, pz, 0.35)) return false;
       const r = ctx.nearestRoad(px, pz, 3, onFoot);
       if (r && r.dist < r.seg.width / 2) return false;
     }
@@ -186,9 +188,22 @@ export function* racksOffPaths(ctx, streets, racks) {
   const note = (r) => { const k = key(r.x, r.z); if (near.has(k)) near.get(k).push(r); else near.set(k, [r]); };
   const taken = (x, z) => [-8, 0, 8].some((i) => [-8, 0, 8].some((j) => near.get(key(x + i, z + j))?.some((r) => Math.hypot(r.x - x, r.z - z) < 3.4)));
   kept.forEach(note);
+  const onRails = ({ x, z, rot }) => [-1.6, 0, 1.6].some((u) => onTrack(streets, x + Math.cos(rot) * u, z - Math.sin(rot) * u, 1.1));
+  /** Within reach of a tram: a few metres over, turned the same way. */
+  const aside = (it) => {
+    for (let d = 0.5; d <= 5; d += 0.5) for (let a = 0; a < 8; a++) {
+      const x = it.x + Math.sin(a * Math.PI / 4) * d, z = it.z + Math.cos(a * Math.PI / 4) * d;
+      if (taken(x, z) || !fits(x, z, it.rot, true)) continue;
+      const moved = { ...it, x, z };
+      kept.push(moved); note(moved);
+      return true;
+    }
+    return false;
+  };
   for (let i = 0; i < waiting.length; i++) {
     if (i % 5 === 4) yield;
     const it = waiting[i], r = ctx.nearestRoad(it.x, it.z, 5, onFoot);
+    if (onRails(it) && aside(it)) continue;
     if (!r) continue;
     const sin = Math.sin(r.dir), cos = Math.cos(r.dir), side = (it.x - r.x) * cos - (it.z - r.z) * sin < 0 ? -1 : 1;
     const o = r.seg.width / 2 + 0.95;
@@ -228,13 +243,13 @@ function* placeBenches(ctx, flat, streets, room) {
         if (free(ex, ez)) { x = ex; z = ez; }
       }
     }
-    if (misplaced(ctx, x, z) || ctx.blockedAt(x, z)?.kind === 'water') {
+    if (misplaced(ctx, x, z) || onTrack(streets, x, z, 0.9) || ctx.blockedAt(x, z)?.kind === 'water') {
       const spot = freeSpot(ctx, streets, x, z, 0.8);
       if (!spot) continue;
       ({ x, z } = spot);
     }
     const it = { x, z, rot };
-    if (!room.settle(it, SEAT, (px, pz) => free(px, pz) && !misplaced(ctx, px, pz))) continue;
+    if (!room.settle(it, SEAT, (px, pz) => free(px, pz) && !onTrack(streets, px, pz, 0.9) && !misplaced(ctx, px, pz))) continue;
     ({ x, z } = it);
     items.push({ kind: BENCH, x, y: ctx.heightAt(x, z), z, rot, color: PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
   }
