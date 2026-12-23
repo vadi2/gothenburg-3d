@@ -287,14 +287,15 @@ fn lampHaze(o: vec3f, d: vec3f, far: f32) -> vec3f {
 /// Snow on what lies open to the sky: thick on roofs, sills and branches, trodden down to slush along a path, where it keeps to the joints.
 fn settle(s: ptr<function, Surf>) {
   let kind = (*s).kind; if ((*s).ng.y < 0.2 || (kind != M_OPAQUE && kind != M_PAINT && kind != M_LEAF)) { return; }
-  let p = (*s).p; let flags = materials[(*s).mat].flags; let soft = fbm(p.xz * 1.9 + p.y, 71u);
+  let p = (*s).p; let flags = materials[(*s).mat].flags; let soft = fbm(p.xz * 1.9, 71u);
   var cover = smoothstep(0.38, 0.68, (*s).ng.y * (0.55 + 0.45 * G.snow.x) + 0.4 * (soft - 0.5)) * min(G.snow.x * 1.5, 1.0); if (cover <= 0.0) { return; }
   let r = select(rand2(), vec2f(0.5), G.live != 0u); if (!visible(p + (*s).ng * 0.015, normalize(vec3f((r.x - 0.5) * 0.8, 1.0, (r.y - 0.5) * 0.8)), 60.0)) { return; } // under a roof; soft at its edge, but live, where one ray must do, always the same ray
   var white = vec3f(0.84, 0.865, 0.90); var deep = 1.0;
   if ((flags & F_TANGENT) != 0u) { cover *= smoothstep(0.55, 0.9, (*s).ng.y) * smoothstep(0.35, 0.8, 0.6 * noise(p.xz * 190.0, 72u) + 0.4 * noise(p.xz * 21.0, 70u)) * 0.6; } // people: flakes that have not melted yet
   else if ((flags & F_GROUND) != 0u) {
-    let side = abs(dot(p.xz - G.trod.xy, vec2f(-G.trod.w, G.trod.z))); let trod = 1.0 - smoothstep(G.snow.z * 0.55, G.snow.z * 1.25, side + (fbm(p.xz * 0.55, 73u) - 0.5) * 2.2);
-    let worn = trod * (0.35 + 0.65 * smoothstep(0.32, 0.62, fbm(p.xz * 1.3, 74u))); let fine = 0.55 * stones + 0.45 * noise(p.xz * 17.0, 75u);
+    let side = abs(dot(p.xz - G.trod.xy, vec2f(-G.trod.w, G.trod.z))); let trod = select(0.0, 1.0 - smoothstep(G.snow.z * 0.55, G.snow.z * 1.25 + 1e-3, side + (fbm(p.xz * 0.55, 73u) - 0.5) * 2.2), G.snow.z > 0.0);
+    let driven = select(0.0, smoothstep(0.22, 0.5, fbm(p.xz * 0.35, 80u)), (flags & F_ROAD) != 0u && G.snow.z <= 0.0); // ploughed and driven on; where a path is trodden, nobody drives
+    let worn = max(trod * (0.35 + 0.65 * smoothstep(0.32, 0.62, fbm(p.xz * 1.3, 74u))), driven); let fine = 0.55 * stones + 0.45 * noise(p.xz * 17.0, 75u);
     cover *= 1.0 - smoothstep(0.62 - 0.5 * worn, 0.78 - 0.5 * worn, fine) * worn; deep = 1.0 - 0.75 * worn;
     white = mix(white, vec3f(0.40, 0.385, 0.37), 0.8 * worn * smoothstep(0.3, 0.7, fbm(p.xz * 3.1, 76u)));
   }
@@ -309,18 +310,39 @@ fn settle(s: ptr<function, Surf>) {
 fn lump(p: vec2f) -> f32 { return 0.035 * noise(p * 3.7, 77u) + 0.012 * noise(p * 11.0, 78u) + 0.0035 * noise(p * 41.0, 79u); }
 
 /// Falling snow: one flake in every cell of a grid that sinks through the city. Every ray sees it at its own moment, which draws the flakes out
-/// as a shutter does, and each flake is a real thing in the scene: lamps light it, the lens blurs it. Returns the distance, or -1.
+/// as a shutter does, and each flake is a real thing in the scene: lamps light it, the lens blurs it. It is loose: half the light goes through. Returns the distance, or -1.
 fn flake(o: vec3f, d: vec3f, far: f32) -> f32 {
   let size = pow(1.0 / G.snow.y, 1.0 / 3.0); let at = G.time + rand2().x * 0.0104; let drift = vec3f(0.55, -1.25, 0.2) * at;
-  var t = 0.35; let end = min(far, 22.0); let q = (o - drift) / size; let step = sign(d); let per = size / max(abs(d), vec3f(1e-6));
+  var t = 0.8; let end = min(far, 22.0); let q = (o - drift) / size; let step = sign(d); let per = size / max(abs(d), vec3f(1e-6));
   var c = floor(q + d * t / size); var next = (c + max(step, vec3f(0.0)) - q) * size / select(d, vec3f(1e-6), abs(d) < vec3f(1e-6));
   for (var k = 0u; k < 220u && t < end; k++) {
     let i = vec3i(c); let id = hash2((bitcast<u32>(i.x) * 0x8da6b343u) ^ (bitcast<u32>(i.y) * 0xd8163841u), bitcast<u32>(i.z)); let r = mix(0.0018, 0.0066, h01(id + 4u) * h01(id + 5u));
     let m = (c + 0.1 + 0.8 * vec3f(h01(id + 1u), h01(id + 2u), h01(id + 3u)) - q) * size; let near = dot(m, d);
-    if (near > 0.35 && near < end) { let off = m - d * near; if (dot(off, off) < r * r) { return near; } }
+    if (near > 0.8 && near < end) { let off = m - d * near; if (dot(off, off) < r * r) { return near; } }
     if (next.x < next.y && next.x < next.z) { t = next.x; next.x += per.x; c.x += step.x; } else if (next.y < next.z) { t = next.y; next.y += per.y; c.y += step.y; } else { t = next.z; next.z += per.z; c.z += step.z; }
   }
   return -1.0;
+}
+
+fn noise3(p: vec3f, seed: u32) -> f32 { let i = floor(p.z); let f = p.z - i; let k = u32(i32(i) & 0xffff) * 0x9e3779b1u; return mix(noise(p.xy, seed ^ k), noise(p.xy, seed ^ (k + 0x9e3779b1u)), f * f * (3.0 - 2.0 * f)); }
+/// Smoke from a chimney: it rises in the front lower corner of a box, bends over with the wind (the box's x) and thins out. Goes through the box
+/// in even steps; returns how much of the light behind is lost, and in w how far along the ray a likely part of the smoke is.
+fn smoke(inst: u32, o: vec3f, d: vec3f) -> vec2f {
+  let I = &instances[inst]; let a = vec4f(o, 1.0) * (*I).inv; let b0 = vec4f(d, 0.0) * (*I).inv; let b = select(b0, vec3f(1e-7), abs(b0) < vec3f(1e-7));
+  let size = vec3f(length(vec3f((*I).fwd[0].x, (*I).fwd[1].x, (*I).fwd[2].x)), length(vec3f((*I).fwd[0].y, (*I).fwd[1].y, (*I).fwd[2].y)), length(vec3f((*I).fwd[0].z, (*I).fwd[1].z, (*I).fwd[2].z)));
+  let ta = (vec3f(0.0, 0.0, -0.5) - a) / b; let tb = (vec3f(1.0, 1.0, 0.5) - a) / b; let t0 = max(max(min(ta.x, tb.x), min(ta.y, tb.y)), max(min(ta.z, tb.z), 0.0)); let t1 = min(max(ta.x, tb.x), min(max(ta.y, tb.y), max(ta.z, tb.z)));
+  if (t1 <= t0) { return vec2f(0.0); }
+  let seed = (*I).seed; let dt = (t1 - t0) / 16.0; let r0 = size.y * 0.035; let u = rand2(); var light = 1.0; var pick = t0; var sum = 0.0; var die = u.y;
+  for (var k = 0u; k < 16u; k++) {
+    let t = t0 + (f32(k) + u.x) * dt; let q = (a + b * t) * size; let x = q.x / size.x; if (x <= 0.0 || x >= 1.0) { continue; }
+    let e = exp(-3.2 * x); let slope = 0.8 * size.y * 3.2 / size.x * e; let r = r0 + size.y * 0.17 * pow(x, 0.8); let run = q.x - G.time * 1.1; // carried along by the wind
+    let sway = vec2f(noise(vec2f(run * 0.9 / size.y * 5.0, 3.0), seed), noise(vec2f(run * 0.9 / size.y * 5.0, 9.0), seed + 5u)) - 0.5;
+    let off = vec2f((q.y - r0 - 0.8 * size.y * (1.0 - e)) / sqrt(1.0 + slope * slope), q.z) - sway * r * 1.5; let away = length(off) / r; if (away >= 1.0) { continue; }
+    let grain = 1.3 / r; let n = 0.62 * noise3(vec3f(run, q.y - G.time * 0.25, q.z) * grain, seed) + 0.38 * noise3(vec3f(run, q.y - G.time * 0.4, q.z) * grain * 2.6 + 4.0, seed + 9u);
+    let alpha = 1.0 - exp(-2.4 * dt / (r + 0.15) * smoothstep(0.3, 0.75, n + 0.45 * (1.0 - away) - 0.12) * smoothstep(1.0, 0.45, away) * pow(1.0 - x, 1.4));
+    let w = light * alpha; if (w <= 0.0) { continue; } sum += w; let p = w / sum; if (die < p) { pick = t; die /= p; } else { die = (die - p) / (1.0 - p); } light *= 1.0 - alpha;
+  }
+  return vec2f(1.0 - light, pick);
 }
 
 struct Path { L: vec3f, albedo: vec3f, normal: vec3f, dist: f32, direct: vec3f, actor: f32 }; // direct: haze, sky and lamps seen without any bounce
@@ -331,10 +353,10 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
   var glow = vec3f(0.0);                                           // from the lamps in the haze: noisy, so not part of `direct`
   var bounce = 0u; var first = 0u; var before = 0.0;
   for (var step = 0u; step < G.bounces + 6u; step++) {
-    let h = trace(o, d, 1e5, false);
+    smoky = mirror && bounce == 0u; let h = trace(o, d, 1e5, false);
     var miss = h.tri == 0xffffffffu;
     var far = select(h.t, 9000.0, miss); var snows = false;
-    if (step == 0u && G.snow.y > 0.0 && G.live == 0u) { let t = flake(o, d, far); if (t > 0.0) { let r = rand2(); if (visible(o + d * t, normalize(vec3f(r.x * 0.5, 1.0, r.y * 0.3)), 60.0)) { snows = true; miss = false; far = t; } } }
+    if (step == 0u && G.snow.y > 0.0 && G.live == 0u && rand2().x < 0.5) { let t = flake(o, d, far); if (t > 0.0) { let r = rand2(); if (visible(o + d * t, normalize(vec3f(r.x * 0.5, 1.0, r.y * 0.3)), 60.0)) { snows = true; miss = false; far = t; } } }
     if (step == first && G.fog.x >= 0.002 && G.lights > 0u && G.lightScale > 0.0) { glow += min(T * lampHaze(o, d, far), vec3f(4.0)); }
     // Haze in front of what was hit.
     if (G.fog.x > 0.0) {
@@ -365,6 +387,13 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
       if (step == first) { out.albedo = vec3f(1.0); out.normal = vec3f(0.0); out.dist = 9000.0; out.direct = out.L; }
       break;
     }
+    if (!snows && (attrs[h.tri].mat & T_SMOKE) != 0u) { // into the smoke, and on; out of it there is nothing to do
+      let ahead = o + d * h.t; let m = instances[h.inst].inv; let local = vec4f(ahead + d * 0.002, 1.0) * m; let inside = all(local > vec3f(0.0, 0.0, -0.5)) && all(local < vec3f(1.0, 1.0, 0.5));
+      if (inside) { let s = smoke(h.inst, ahead, d);
+        if (s.x > 0.002 && visible(ahead, d, s.y)) { let sunE = G.sunRad * 2.0 * PI * (1.0 - G.sunCos);
+          out.L += T * s.x * (0.55 * sky(vec3f(0.0, 1.0, 0.0), 7.0) + 0.4 * sky(normalize(vec3f(d.x, 0.12, d.z)), 7.0) + sunE * phase(dot(d, G.sun)) * 0.8 + vec3f(0.03, 0.022, 0.014) * G.lightScale * G.night); T *= 1.0 - s.x; } }
+      o = ahead + d * 0.003; before += h.t; if (step == first) { first = step + 1u; } continue;
+    }
     cone += gap * far; coneWidth = cone;
     var s: Surf;
     if (snows) { let r = rand2() * 2.0 - 1.0; s.p = o + d * far; s.n = normalize(vec3f(r.x, r.y, 0.0) * 0.6 - d); if (dot(s.n, d) > -0.05) { s.n = -d; } s.ng = s.n; s.coatN = s.n; s.albedo = vec3f(0.92); s.rough = 1.0; s.f0 = 0.0; s.trans = 0.5; s.kind = M_LEAF; }
@@ -378,6 +407,12 @@ fn path(o0: vec3f, d0: vec3f, spread: f32) -> Path {
       if (R > 0.0 && lastPdf > 0.0) { let p = 1.0 / (2.0 * PI * capOf(min(R * R / (h.t * h.t), 0.98))); T *= lastPdf * lastPdf / (lastPdf * lastPdf + p * p); }
       else if (R < 0.0 && !mirror) { break; }
       out.L += min(T * s.emit * G.lightScale, vec3f(select(G.clampAt, 1e9, mirror))); if (step == first) { out.direct = out.L; } break; }
+    if (s.kind == M_SHOP && ((attrs[h.tri].color >> 9u) & 127u) == 10u) { // the fish hall (tools/fishhall.h): the ray goes on inside, 62 m further down
+      let f1 = schlick(vec3f(0.043), dot(s.n, v)).x; if (step == first) { out.albedo = vec3f(0.3); out.normal = s.ng * 0.5; }
+      if (rand2().x < 2.0 * f1 / (1.0 + f1)) { d = reflect(d, s.n); o = offset(s, d); if (lastPdf > 0.0) { lastPdf = -2.0; } }
+      else { if (!mirror || dot(d, s.ng) > 0.0) { break; } T *= vec3f(0.86, 0.88, 0.86); o = s.p + d * 0.02 - vec3f(0.0, 62.0, 0.0); }
+      continue;
+    }
     if (s.kind == M_WINDOW || s.kind == M_SHOP) {
       var F = 0.0; var inside: vec3f;
       if (s.kind == M_SHOP) { inside = shop(&s, h, d, &F); if (!mirror) { inside *= 0.0; } } // its light on the street is in the list of lamps
