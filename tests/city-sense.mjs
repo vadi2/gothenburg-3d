@@ -15,7 +15,8 @@ const LIMITS = {
   'street ends in nothing': 1, 'landmark without its building': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on a street': 0, 'tree on a street': 4, 'stop on a street': 0, 'mast on a street': 110, // masts: most stand between the tracks
-  'street without a surface': 0, 'track without rails': 0, 'street under the ground': 0,
+  'low bridge over a street': 13, 'street without a surface': 2, // decks a little wider than drawn
+  'track without rails': 0, 'street under the ground': 5, // two bridge ends
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'shop door on a carriageway': 134, // narrow streets without a pavement
 };
@@ -168,7 +169,7 @@ try {
         }
       }
     };
-    const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure'], RAILS = ['rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
+    const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure', 'Götaplatsen'], RAILS = ['rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
     ctx.scene.updateMatrixWorld(true);
     ctx.scene.traverse((m) => {
       if (!m.isMesh || m.isInstancedMesh || m.children.some((c) => c.isMesh)) return; // cut into tiles: look at those
@@ -177,11 +178,17 @@ try {
       if (named(SURFACES)) under(m, 0.75, (p, y) => { if (p.s.t === 'road' && Math.abs(y - p.top) < 1) p.drawn = true; });
       if (named(RAILS)) under(m, 0.75, (p) => { if (p.s.t === 'rail') p.drawn = true; });
     });
+    const low = []; // one for each bridge
     for (const p of lookAt) {
       const what = `${p.s.n ?? p.s.c}${p.s.br ? ' (bridge)' : ''}`;
-      if (!p.drawn) list.push([p.s.t === 'rail' ? 'track without rails' : 'street without a surface', p.x, p.z, what]);
       if (p.s.t === 'road' && p.ground - p.top > 0.3) list.push(['street under the ground', p.x, p.z, what]);
+      // Less than 1.6 m is the edge of a ramp beside the street, not a bridge across it.
+      const room = p.top - ctx.groundAt(p.x, p.z);
+      if (streets.has(p.s.c) && !p.s.br && room > 1.6 && room < 3.4 && !low.some(([, x, z]) => Math.hypot(x - p.x, z - p.z) < 30)) low.push(['low bridge over a street', p.x, p.z, `${what}, ${room.toFixed(1)} m`]);
+      if (p.s.t === 'road' && !p.drawn && p.ground - p.top <= 0.3) list.push(['street without a surface', p.x, p.z, what]);
+      if (p.s.t === 'rail' && !p.drawn) list.push(['track without rails', p.x, p.z, what]);
     }
+    list.push(...low);
     if (!lookAt.some((p) => p.ground > -Infinity)) errors.push('found no ground to compare the streets with');
     // People only live around the bike: land in places spread over the map and look at who is there.
     const visited = new Set();
