@@ -9,6 +9,7 @@ import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { houseOf, houseFront } from './shops/house.js';
+import { onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass } from './shops/terrace.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -892,11 +893,12 @@ function* publishTables(ctx, shops, atlas) {
     const { x, z } = list[i];
     if (wanted.has(trunks.key(Math.floor(x / 8), Math.floor(z / 8)))) trunks.insert(list[i], x, z, x, z);
   }
+  const streets = ctx.streetIndexJob?.result; // there once the furniture stands
   const inTree = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8);
   for (const s of shops) s.tables = (s.terrace ? [] : tablesOf(s, atlas)).filter(({ u, d, third }) => {
     const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
     const t = { x, y: s.y - s.drop / 2, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) };
-    if ([[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j))) || room?.fits(t, parts) === false) return false;
+    if ([[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
     room?.add(t, parts);
     return items.push(t);
   });

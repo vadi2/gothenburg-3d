@@ -21,6 +21,7 @@ const CARS = 3, PITCH = 10, LENGTH = CARS * PITCH; // three 10 m modules
 const HALF_W = 1.32, HALF_L = PITCH / 2;
 const VMAX = 12, ACCEL = 1.1, BRAKE = 1.3;         // m/s, m/s2
 const LOOKAHEAD = 80;                              // must exceed VMAX^2 / (2 BRAKE)
+const DECK_LOW = 0.11;                             // on a bridge the rails lie this much nearer to the deck (0.13, bridges.js)
 const RAIL_Y = 0.24;                               // rail top above heightAt (roads.js 0.18 + terrain-drape.js 0.06)
 const MAX_TURN = 1.1;                              // rad; sharper joints are switches taken backwards
 const DOOR_TIME = 1.3, LINES = 12;                 // s to open or close; line numbers 1..12
@@ -45,7 +46,7 @@ export default {
     const rand = rng(1879); // the year Gothenburg's first tram ran
     const bellFns = [];
     const trams = [];
-    const trackY = (x, z) => ctx.bridges?.trackAt('tram', x, z) ?? ctx.heightAt(x, z); // raised on bridges over streets
+    const trackY = (x, z) => { const y = ctx.bridges?.trackAt('tram', x, z); return y == null ? ctx.heightAt(x, z) : y - DECK_LOW; }; // raised on bridges over streets
     const tmp = { x: 0, z: 0, dx: 0, dz: 0, depth: 0 }, front = new THREE.Vector3(), back = new THREE.Vector3();
 
     for (let i = 0; i < COUNT; i++) {
