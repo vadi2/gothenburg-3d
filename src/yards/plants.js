@@ -100,6 +100,46 @@ export function sprays(THREE, body, many, size, scale) {
   return g;
 }
 
+/** Open flowers on a plant, `many` of them, 8 to 11 cm across: a shallow cup of six petals each, darker in the middle. The plant is scaled by about 1. */
+export function blooms(THREE, body, many) {
+  const rand = rng(23), { position: p, normal: n } = body.attributes, pos = [], nor = [], col = [];
+  const out = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(), at = new THREE.Vector3(), v = new THREE.Vector3();
+  for (let k = 0; k < many; k++) {
+    const i = Math.floor(rand() * p.count);
+    at.fromBufferAttribute(p, i);
+    if (at.y < 0.38 || (at.y > 0.97 && rand() < 0.7)) { k--; continue; }
+    out.fromBufferAttribute(n, i).add(v.set(rand() - 0.5, 0.35 + 0.3 * rand(), rand() - 0.5)).normalize();
+    side.set(out.z, 0, -out.x).normalize();
+    up.crossVectors(out, side);
+    at.addScaledVector(side, (rand() - 0.5) * 0.08).addScaledVector(out, 0.04);
+    const r = 0.04 + 0.016 * rand(), turn = rand() * 6.283, light = 0.8 + 0.3 * rand();
+    for (let q = 0; q < 6; q++) for (const [a, w] of [[0, 0], [q, 1], [q + 1, 1]]) {
+      const t = turn + (a / 6) * 2 * Math.PI, rim = w * r * (a % 2 ? 0.9 : 1.05);
+      pos.push(...v.copy(at).addScaledVector(side, Math.cos(t) * rim).addScaledVector(up, Math.sin(t) * rim).addScaledVector(out, w ? 0.022 : 0).toArray());
+      nor.push(out.x, out.y, out.z);
+      col.push(...Array(3).fill(light * (w ? 1 : 0.5)));
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  for (const [name, list] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, 3));
+  return g;
+}
+
+export function bloomMaterial(THREE, reach) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  m.name = 'yard-bloom';
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${BUMPS}`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+      ${PLACE}
+      transformed += normal * bumps((instanceMatrix * vec4(position, 1.0)).xyz) / length(instanceMatrix[1].xyz); // as the body
+      // They close one after the other, so that no line runs through the garden where they end.
+      transformed *= step(distance(plantAt.xz, cameraPosition.xz) + ${(reach * 0.4).toFixed(1)} * fract(float(gl_VertexID / 18) * 0.618), ${reach.toFixed(1)});
+      #endif`);
+  };
+  return m;
+}
+
 /** A square of foliage without gaps that repeats, painted from the sprays: dark twigs below, the outermost leaves on top. */
 export function* paintFoliage(image, px) {
   const canvas = Object.assign(document.createElement('canvas'), { width: px, height: px }), g = canvas.getContext('2d');

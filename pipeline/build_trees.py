@@ -31,6 +31,21 @@ LEAFY = [
     shapely.Polygon([(-1938, 12), (-1918, -2), (-1917, -62), (-1904, -72), (-1904, -112), (-1914, -138), (-1934, -166), (-1940, -150),
                      (-1922, -108), (-1938, -84), (-1950, -62), (-1974, -76), (-1962, -40), (-1943, -2)]),
 ]
+# Trädgårdsföreningen: dense groups round open lawns, the same outlines as GROUPS in src/yards/park.js. Trees are added where there is room
+PARK = [
+    shapely.Polygon([(452, -137), (470, -131), (498, -121), (501, -128), (498, -140), (480, -145), (455, -146)]),
+    shapely.Polygon([(495, -82), (508, -80), (512, -86), (505, -110), (480, -122), (455, -133), (425, -143), (445, -131), (470, -113), (485, -98)]),
+    shapely.Polygon([(415, -150), (396, -166), (380, -186), (372, -212), (378, -222), (389, -196), (401, -173), (424, -158)]),
+    shapely.Polygon([(425, -226), (439, -210), (441, -222), (437, -238), (422, -234)]),
+    shapely.Polygon([(388, -246), (398, -236), (410, -241), (413, -254), (408, -264), (392, -264)]),
+    shapely.Polygon([(477, -205), (492, -204), (499, -212), (497, -228), (488, -238), (478, -222)]),
+    shapely.Polygon([(508, -223), (520, -221), (530, -235), (550, -250), (546, -257), (530, -250), (514, -238)]),
+    shapely.Polygon([(576, -240), (590, -226), (597, -209), (600, -224), (591, -248), (577, -257)]),
+    shapely.Polygon([(634, -80), (640, -110), (638, -150), (632, -185), (620, -207), (612, -212), (624, -190), (630, -165), (631, -130)]),
+    shapely.Polygon([(442, -290), (456, -283), (474, -284), (480, -300), (480, -325), (472, -338), (456, -332), (446, -312)]),
+    shapely.Polygon([(482, -345), (492, -316), (498, -330), (482, -362)]),
+]
+PARK_ROOM = 5.6   # m from the next tree
 STREET = {"motorway": 13, "trunk": 11, "primary": 9, "secondary": 8, "tertiary": 7, "path": 0, "footway": 0, "steps": 0, "track": 0, "bridleway": 0, "cycleway": 0}  # m kept free from the middle; others 6
 TILE = 640        # dm; trees are stored tile by tile, so that the steps between them stay small
 
@@ -80,10 +95,15 @@ def seen_from_space(raw, out, mapped):
             taken.append(g.buffer(room, 4))
     union = lambda shapes: shapely.union_all([shapely.make_valid(g) for g in shapes])
     opened = lambda g, r, least: [p for p in polys(g.buffer(-r, 4).buffer(r, 4)) if p.area > least]
-    taken, cover, wild, leafy, lawns, houses = (union(g) for g in (taken, cover, wild, LEAFY, lawns, houses))
+    taken, cover, wild, leafy, lawns, houses = (union(g) for g in (taken, cover, wild, LEAFY + PARK, lawns, houses))
     # No strips narrower than 12 m, or 8 m. Beside rock the wood comes right up to the walls.
     woods = cover.difference(houses.buffer(HOUSE, 4)).union(wild.difference(houses.buffer(4, 4))).difference(lawns).union(leafy.difference(houses.buffer(4, 4))).difference(taken)
     return opened(woods, 6, 700), opened(cover.union(wild).difference(union(bare)).union(leafy), 4, 400)  # in the photographed places trees grow between the rocks
+
+
+def near(pts, g):
+    x0, y0, x1, y1 = g.buffer(PARK_ROOM).bounds
+    return [q for q in pts if x0 < q[0] < x1 and y0 < q[1] < y1]
 
 
 def main(raw, out):
@@ -120,6 +140,18 @@ def main(raw, out):
             p = ln.interpolate(i / n, normalized=True)
             if not len(mapped.query(p, predicate="dwithin", distance=ROW_STEP * 0.75)):
                 pts.append((p.x, p.y)); kinds.append("broad" if k == "any" else k); in_rows += 1
+
+    # A jittered grid over the groups of the park, always the same.
+    rand = np.random.default_rng(1842)
+    before = len(pts)
+    for g in PARK:
+        x0, y0, x1, y1 = g.bounds
+        for x in np.arange(x0, x1, 2.0):
+            for y in np.arange(y0, y1, 2.0):
+                p = (x + rand.uniform(-0.9, 0.9), y + rand.uniform(-0.9, 0.9))
+                if g.contains(shapely.Point(p)) and all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > PARK_ROOM ** 2 for q in near(pts, g)):
+                    pts.append((round(p[0], 1), round(p[1], 1))); kinds.append("any")
+    print(f"{len(pts) - before} added in the park")
 
     tree = shapely.STRtree(shapely.points(pts))
     a, b = tree.query(shapely.points(pts), predicate="dwithin", distance=APART)
