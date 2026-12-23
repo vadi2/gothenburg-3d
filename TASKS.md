@@ -73,5 +73,5 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 - (184,-712), (244,-583): a street on the ground meets a raised cycle path or tram ramp: a step of 0.8 to 1 m and a railing across the lane.
 
 **T15 (shops)**
-- (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 91 places in all. Most are narrow
+- (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 90 places in all. Most are narrow
   streets without a pavement: check which ones are really wrong.

@@ -4,7 +4,8 @@ Usage: python3 -I pipeline/street_room.py public/data/buildings.json public/data
 
 The map has the middle of a street, and src/core/road-width.js a usual width for its class. Where the line was drawn a metre from a
 wall, that puts the house in the lane. Mostly there is room on the other side: the line moves over there, by 3 m at most and with a
-taper, and a junction takes all its streets along. A house that the street goes through stays as it is. Between two walls the street goes to the middle and gets a width of its own ("w").
+taper, and a junction takes all its streets along. A house that the street goes through stays as it is,
+and tracks beside the street are a limit like a wall. Between two walls the street goes to the middle and gets a width of its own ("w").
 build_city.py calls fix().
 """
 import collections, json, math, pathlib, sys
@@ -37,13 +38,16 @@ def fix(segs, buildings):
     """Returns (streets moved, streets that got a width)."""
     shapes = outlines(buildings)
     tree = STRtree(shapes)
+    # Tracks on the ground, 1.3 m to each side.
+    rails = [LineString([(s["p"][i] / 10, s["p"][i + 1] / 10) for i in range(0, len(s["p"]), 2)]).buffer(1.3) for s in segs if s["t"] == "rail" and not s.get("tu") and not s.get("br")]
+    tracks = STRtree(rails)
     users = collections.defaultdict(set)
     for k, s in enumerate(segs):
         for i in range(0, len(s["p"]), 2):
             users[s["p"][i], s["p"][i + 1]].add(k)
     fixed = {pt for pt, ks in users.items() if any(segs[k]["t"] != "road" or segs[k].get("br") or segs[k].get("tu") for k in ks)}
 
-    def room(line, d, near):
+    def room(line, d, near, beside):
         """Metres to the walls on the left and on the right, d m along the line; None inside a house."""
         p, a, b = line.interpolate(d), line.interpolate(max(0, d - 0.5)), line.interpolate(min(line.length, d + 0.5))
         l = math.hypot(b.x - a.x, b.y - a.y) or 1
@@ -52,7 +56,14 @@ def fix(segs, buildings):
         for side in (1, -1):
             ray = LineString([(p.x, p.y), (p.x + nx * SIGHT * side, p.y + ny * SIGHT * side)])
             out.append(min((ray.intersection(q).distance(p) for q in near if ray.intersects(q)), default=SIGHT))
-        return None if min(out) == 0 else (*out, nx, ny, p)
+        if min(out) == 0:
+            return None
+        # Where the house is on one side, a track on the other one counts too.
+        for i, side in enumerate((1, -1)):
+            ray = LineString([(p.x, p.y), (p.x + nx * SIGHT * side, p.y + ny * SIGHT * side)])
+            if out[1 - i] < out[i]:
+                out[i] = max(out[1 - i], min([out[i]] + [ray.intersection(q).distance(p) for q in beside if ray.intersects(q)]))
+        return (*out, nx, ny, p)
 
     plans, moves = {}, {}  # moves: junction -> (dx, dy)
     for k, s in enumerate(segs):
@@ -63,8 +74,9 @@ def fix(segs, buildings):
         near = [q for i in tree.query(line.buffer(SIGHT)) if not line.intersects(q := shapes[i])] if line.length else []
         if not any(line.distance(q) < half - DEEP for q in near):
             continue
+        beside = [rails[i] for i in tracks.query(line.buffer(SIGHT))]
         marks = sorted({line.project(q) for q in map(_point(line), range(0, len(s["p"]) // 2))} | {line.length * i / max(1, round(line.length / STEP)) for i in range(max(1, round(line.length / STEP)) + 1)})
-        rows = [(d, room(line, d, near)) for d in marks]
+        rows = [(d, room(line, d, near, beside)) for d in marks]
         want = []
         tight = 99.0
         for d, r in rows:
