@@ -4,10 +4,11 @@
 // Footprints are measured from Overture (see public/credits.html). Each site is modelled in a local frame
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
 import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
+import { inflate } from '../core/unpack.js';
 
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
 const CAB = paint('#4a5a66', 'paneLit'); // cabin and booth windows
-const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352';
+const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352', RIM = paint('#a29c8f', 'step');
 const PAVING = paint('#9b9588', 'paving');
 const oblong = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
@@ -323,14 +324,19 @@ export default {
 
     // ---------------------------------------------------------------- Poseidon at Götaplatsen
     function buildPoseidon(p, drop) {
-      p.lathe([[5, -drop], [5, 0.75], [4.85, 0.85], [4.45, 0.85], [4.4, 0.3]], 24, C.granite, 0, 0, 0);
-      p.cyl(4.42, 4.42, 0.05, 24, C.water, 0, 0.6, 0);
+      p.lathe([[5, -drop], [5, 0.75], [4.85, 0.85], [4.45, 0.85], [4.4, 0.3]], 60, RIM, 0, 0, 0);
+      for (let i = 0; i < 20; i++) { // joints between the curved stones of the rim
+        const m = new THREE.Matrix4().makeRotationY((i / 20) * Math.PI * 2);
+        p.add(new THREE.BoxGeometry(0.02, 0.75 + drop, 0.02), C.graniteDark, m.clone().multiply(new THREE.Matrix4().makeTranslation(0, (0.75 - drop) / 2, 4.995)));
+        p.add(new THREE.BoxGeometry(0.02, 0.02, 0.42), C.graniteDark, m.multiply(new THREE.Matrix4().makeTranslation(0, 0.842, 4.65)));
+      }
+      p.cyl(4.42, 4.42, 0.05, 60, C.water, 0, 0.6, 0);
       for (let i = 0; i < 14; i++) { // thin jets from the foot of the plinth into the basin
         const a = ((i + 0.5) / 14) * Math.PI * 2, at = (t) => { const q = 1.75 + 1.95 * t; return new THREE.Vector3(Math.cos(a) * q, 0.62 + 4.4 * t * (1 - t) + 0.28 * (1 - t), Math.sin(a) * q); };
-        p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(at(0), at(0.5).multiplyScalar(2).sub(at(0).add(at(1)).multiplyScalar(0.5)), at(1)), 12, 0.032, 6), C.spray);
+        p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(at(0), at(0.5).multiplyScalar(2).sub(at(0).add(at(1)).multiplyScalar(0.5)), at(1)), 12, 0.026, 5), C.spray);
       }
-      p.cyl(1.35, 1.7, 1.5 + drop, 12, C.graniteDark, 0, (1.5 - drop) / 2, 0);
-      p.cyl(1.5, 1.4, 0.3, 12, C.granite, 0, 1.6, 0);
+      p.cyl(1.35, 1.7, 1.5 + drop, 32, C.graniteDark, 0, (1.5 - drop) / 2, 0);
+      p.cyl(1.5, 1.4, 0.3, 32, C.granite, 0, 1.6, 0);
       const f = p.figure(3.85, 0, 1.75, 0, C.bronze); // the shell; the ~7 m figure itself comes from statues.bin
       f.bowl([[0.02, 0], [0.12, 0.025], [0.2, 0.11], [0.185, 0.115], [0.1, 0.05], [0, 0.035]], 0.47, 1.21, 0.28);
     }
@@ -434,7 +440,7 @@ export default {
       for (let i = 0; i < n; i++) {
         const z = z0 + (w * (i + 0.5)) / n;
         p.window(x, z, s, 0, 0, 2.3, 2.9, false, i % 2 ? C.wood : PANE, 0.08, C.graniteDark, i % 2 ? 0 : 1);
-        if (i % 2) { face(p, x, z, s, 0).doors(2.3, 2.9, 0, 0.1); hang(p, name, x + s * depth * 0.45, 2.95, z, 3.55, s, 0); }
+        if (i % 2) { face(p, x, z, s, 0).doors(2.3, 2.9, 0, 0.17); /* clear of the hall's stone base */ hang(p, name, x + s * depth * 0.45, 2.95, z, 3.55, s, 0); }
       }
     }
     function buildConcertHall(p, drop, ring) {
@@ -570,7 +576,7 @@ export default {
 async function loadStatues(THREE) {
   const res = await fetch(`${import.meta.env.BASE_URL}data/statues.bin`);
   if (!res.ok) throw new Error(`statues.bin: ${res.status}`);
-  const buf = await res.arrayBuffer(), size = new DataView(buf).getUint32(0, true), out = {};
+  const buf = await inflate(await res.arrayBuffer()), size = new DataView(buf).getUint32(0, true), out = {};
   let at = 4 + size;
   const take = (Type, n) => { const a = new Type(buf, at, n); at += Math.ceil(a.byteLength / 4) * 4; return a; };
   for (const { name, scale, lods } of JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, size)))) {
@@ -647,7 +653,7 @@ function faceOf(THREE, p, x, z, nx, nz) {
         }
         f.box(s * 0.12, y + h * 0.4, out + 0.1, 0.04, 0.34, 0.08, C.gold);
       }
-      f.box(0, y + h / 2, out + 0.05, 0.1, h, 0.08, C.wood); f.box(0, y + 0.14, out + 0.05, w, 0.28, 0.06, C.dark);
+      f.box(0, y + h / 2, out + 0.05, 0.1, h, 0.08, C.wood); f.box(0, y + 0.09, out + 0.05, w, 0.18, 0.06, C.dark);
     },
     gutter(width, y, out) { f.add(new THREE.CylinderGeometry(0.1, 0.1, width, 6, 1), LEAD, M().makeRotationZ(Math.PI / 2).setPosition(0, y, out)); },
     pipe(u, y1, y0, out) { f.box(u, (y0 + y1) / 2, out - 0.24, 0.13, y1 - y0, 0.13, LEAD); },

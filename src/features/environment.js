@@ -74,7 +74,7 @@ export default {
           grey.setHSL(0.58, 0.08, Math.min(1, hsl.l * dim), srgb);
           pal[k].lerp(grey, 0.88);
         }
-        pal.lightI *= 0.04; pal.glowI *= 0.25; pal.hemiI *= 1.15;
+        pal.lightI *= 0.04; pal.glowI *= 0.25; pal.hemiI *= 1.35;
       }
       toVec(pal.zenith, uniforms.zenith.value);
       toVec(pal.horizon, uniforms.horizon.value);
