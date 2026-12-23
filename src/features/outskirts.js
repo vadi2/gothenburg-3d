@@ -18,16 +18,18 @@ const TREES = {                        // spacing of trees in the woods, m, up t
   cinematic: { spacing: [[300, 8], [900, 11], [Infinity, 18]], simple: 900, all: 1300, least: 0.5, end: 4500 },
 };
 const HOUSES_END = 4500;               // m
+const TANK = 3;                         // the kind of a storage tank
 const LOW = 45;                        // m above the ground: from there most trees hide behind others
 const WOOD = 1;                        // as in KINDS of the pipeline
 // Colour of the ground, and how much of the terrain's own grass it hides
-const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#6d6a64', 0.8], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
+const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', 0.85], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
 const WALLS = [
   ['#e6e0d2', '#ddd0a8', '#8a3a2c', '#d8d4cb', '#a9aeac', '#7b3327', '#cbb98a', '#efece4', '#6f7c83'],  // villas
   ['#c9b48a', '#a5694c', '#d5c7a5', '#b8a68a', '#8f5340', '#cfcac0', '#bfae98'],                         // flats
   ['#a9aaa8', '#8c9092', '#c4c1ba', '#6f7678', '#9d6a55', '#b5b0a4'],                                    // halls
+  ['#c6c6bf', '#cfccc2', '#a9adab', '#b9bcb6', '#c9c4b2', '#8f9695', '#a3ab9c'],                                    // storage tanks
 ];
 
 export default {
@@ -59,11 +61,11 @@ async function build(ctx, { add, pause: rest }) {
   const inGrid = (x, z) => x >= inner.x0 && z >= inner.z0 && x <= inner.x0 + (inner.cols - 1) * inner.cell && z <= inner.z0 + (inner.rows - 1) * inner.cell;
   const heightAt = (x, z) => (inGrid(x, z) ? inner : ring).heightAt(x, z);
 
-  const cells = new Map(); // key -> { x, z, broad: [], spruce: [], pitched: [], flat: [] }
+  const cells = new Map(); // key -> { x, z, broad: [], spruce: [], pitched: [], flat: [], tanks: [] }
   const cellAt = (x, z) => {
     const c = Math.floor(x / CELL), r = Math.floor(z / CELL), key = c * 1000 + r;
     let cell = cells.get(key);
-    if (!cell) cells.set(key, cell = { x: (c + 0.5) * CELL, z: (r + 0.5) * CELL, broad: [], spruce: [], pitched: [], flat: [] });
+    if (!cell) cells.set(key, cell = { x: (c + 0.5) * CELL, z: (r + 0.5) * CELL, broad: [], spruce: [], pitched: [], flat: [], tanks: [] });
     return cell;
   };
 
@@ -90,15 +92,15 @@ async function build(ctx, { add, pause: rest }) {
     mesh.receiveShadow = false;
     group.add(mesh);
   }
-  const materials = { trees: treeMaterial(ctx), houses: houseMaterial(ctx) };
-  const shapes = { broad: tree(THREE, false), spruce: tree(THREE, true), pitched: house(THREE, true), flat: house(THREE, false) };
+  const materials = { trees: treeMaterial(ctx), houses: houseMaterial(ctx), tanks: tankMaterial(ctx) };
+  const shapes = { broad: tree(THREE, false), spruce: tree(THREE, true), pitched: house(THREE, true), flat: house(THREE, false), tanks: tank(THREE) };
   const simple = { broad: tree(THREE, false, true), spruce: tree(THREE, true, true) }, drawn = [];
   let n = 0;
   for (const cell of cells.values()) {
-    for (const kind of ['broad', 'spruce', 'pitched', 'flat']) {
+    for (const kind of ['broad', 'spruce', 'pitched', 'flat', 'tanks']) {
       const items = cell[kind], leafy = kind === 'broad' || kind === 'spruce';
       if (!items.length) continue;
-      const mesh = new THREE.InstancedMesh(shapes[kind], leafy ? materials.trees : materials.houses, items.length);
+      const mesh = new THREE.InstancedMesh(shapes[kind], leafy ? materials.trees : materials[kind] ?? materials.houses, items.length);
       items.forEach((it, i) => place(mesh, i, it, heightAt));
       mesh.computeBoundingSphere();
       mesh.matrixAutoUpdate = false;
@@ -284,7 +286,7 @@ async function placeHouses({ houses, unit, x0, z0, x, z, w, d, angle, tall, kind
   for (let i = 0; i < houses; i++) {
     const px = x0 + x[i] * unit, pz = z0 + z[i] * unit, turn = angle[i] / 256 * Math.PI, long = w[i] * unit, short = d[i] * unit, high = tall[i] / 4;
     const pitched = kind[i] !== 2 && short < 15 && high < 16, eaves = pitched ? Math.max(2.3, high - short * 0.2) : high;
-    cellAt(px, pz)[pitched ? 'pitched' : 'flat'].push([px, pz, long, eaves, kind[i], (i * 0.61803) % 1, turn, short]);
+    cellAt(px, pz)[kind[i] === TANK ? 'tanks' : pitched ? 'pitched' : 'flat'].push([px, pz, long, eaves, kind[i], (i * 0.61803) % 1, kind[i] === TANK ? i * 2.4 : turn, short]);
     if (out(px, pz) < SOLID) {
       const c = Math.cos(turn), s = -Math.sin(turn), ring = new Float64Array(8);
       [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([a, b], k) => { ring[k * 2] = px + (a * long * c - b * short * s) / 2; ring[k * 2 + 1] = pz + (a * long * s + b * short * c) / 2; });
@@ -346,13 +348,14 @@ function treeMaterial(ctx) {
   const mat = new ctx.THREE.MeshLambertMaterial({ vertexColors: true });
   mat.onBeforeCompile = (s) => {
     s.uniforms.groundNoise = { value: groundNoise(ctx.THREE) };
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLeaf;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vLeaf;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 big = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), 1.0);
-        vLeaf = vec3((position.x + position.z * 0.6) * big.x, position.y * big.y, dot(instanceMatrix[3].xz, vec2(0.37, 0.61)));`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D groundNoise;\nvarying vec3 vLeaf;')
+        // Slanted, so that from no side, nor from above, the leaves are drawn out into stripes.
+        vLeaf = vec4((position.x + position.z * 0.6) * big.x, position.y * big.y, dot(instanceMatrix[3].xz, vec2(0.37, 0.61)), position.y * big.y + (position.z * 0.8 - position.x * 0.48) * big.x);`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D groundNoise;\nvarying vec4 vLeaf;')
       .replace('#include <color_fragment>', `#include <color_fragment>
-        vec2 leafAt = vec2(vLeaf.x * 0.13 + vLeaf.z, vLeaf.y * 0.13);
+        vec2 leafAt = vec2(vLeaf.x * 0.13 + vLeaf.z, vLeaf.w * 0.13);
         vec3 clump = texture2D(groundNoise, leafAt).rgb - 0.5;
         diffuseColor.rgb *= 1.0 + clump.g * 1.5 + clump.r * 0.9;
         vec3 toEye = normalize(vViewPosition);
@@ -382,6 +385,47 @@ function house(THREE, pitched) {
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute('rise', new THREE.Float32BufferAttribute(rise, 1));
   return g;
+}
+
+/** A storage tank, 1 m wide and 1 m high: a drum with a rim and a roof that rises a little towards the middle. */
+function tank(THREE) {
+  const g = new THREE.LatheGeometry([[0.5, -0.05], [0.5, 1], [0.49, 1.005], [0.49, 0.99], [0.25, 1.03], [0, 1.045]].map(([x, y]) => new THREE.Vector2(x, y)), 28);
+  // Lathe smooths over the edge between wall and roof: here each face goes up, or out.
+  const flat = g.toNonIndexed(), p = flat.attributes.position, n = flat.attributes.normal;
+  for (let i = 0; i < p.count; i += 3) {
+    const wall = Math.min(p.getY(i), p.getY(i + 1), p.getY(i + 2)) < 0;
+    for (let k = i; k < i + 3; k++) { const x = p.getX(k), z = p.getZ(k), l = Math.hypot(x, z) || 1; if (wall) n.setXYZ(k, x / l, 0, z / l); else n.setXYZ(k, x * 0.16, 1, z * 0.16); }
+  }
+  flat.deleteAttribute('uv');
+  return flat;
+}
+
+/** Painted steel plates: a seam every 2.4 m, streaks of rust and dirt below the rim, and a stair winding up the side. */
+function tankMaterial(ctx) {
+  const mat = new ctx.THREE.MeshLambertMaterial();
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.groundNoise = { value: groundNoise(ctx.THREE) };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vDrum; // m across, m up, m across; its height\nvarying float vSide, vWide;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vWide = length(instanceMatrix[0].xyz);
+        vDrum = vec4(position.x * vWide, position.y * length(instanceMatrix[1].xyz), position.z * vWide, length(instanceMatrix[1].xyz)); vSide = 1.0 - step(0.5, normal.y);`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D groundNoise;\nvarying vec4 vDrum; varying float vSide, vWide;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float px = max(fwidth(vDrum.y), 0.001);
+        if (vSide > 0.5) {
+          float turn = atan(vDrum.z, vDrum.x) / 6.2832, round_ = turn * vWide * 3.1416;
+          float seam = abs(fract(vDrum.y / 2.4 + 0.5) - 0.5) * 2.4, r = max(0.03, px * 0.7);
+          diffuseColor.rgb *= 1.0 - 0.35 * (1.0 - smoothstep(r * 0.6, r * 1.4, seam)) * min(0.03 / r, 1.0);
+          float streak = textureLod(groundNoise, vec2(round_ * 0.09 + vWide * 3.7, vDrum.y * 0.004), 0.0).g - 0.5, below = vDrum.w - vDrum.y;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.2, 0.13), smoothstep(0.05, 0.4, streak) * 0.45 * exp(-below * 0.16));
+          diffuseColor.rgb *= 1.0 - 0.3 * exp(-max(vDrum.y, 0.0) * 1.2);
+          // The stair climbs at 40 degrees, with its shadow below it.
+          float climb = vDrum.y - fract(turn + 0.5) * vWide * 3.1416 * 0.84, step_ = 1.0 - smoothstep(0.35, 0.35 + px, abs(climb));
+          diffuseColor.rgb *= 1.0 - 0.45 * step_;
+        } else diffuseColor.rgb *= 0.86 + (texture2D(groundNoise, vDrum.xz * 0.11 + vWide).g - 0.5) * 0.35;`);
+  };
+  mat.customProgramCacheKey = () => 'outskirts-tanks';
+  return mat;
 }
 
 const RISE = 0.36; // m the ridge is above the eaves, per m of depth
