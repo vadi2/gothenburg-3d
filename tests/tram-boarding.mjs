@@ -1,7 +1,7 @@
 // People get on and off the trams: goes to one stop after another where a tram has just come in, and steps the game itself,
 // without drawing.
 // Fails if nobody gets on, nobody gets off, a tram is held at a stop for too long, somebody is left standing on the way,
-// a passenger ends up outside the tram or in a place that is taken, or two share a place on a platform.
+// no pair gets on together, a passenger ends up outside the tram or in a place that is taken, or two share a place on a platform.
 // Build first (npm run build). Usage: node tests/tram-boarding.mjs [outDir]. Writes tram-boarding-report.json.
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -49,13 +49,14 @@ try {
           if (at) break;
         }
       }
-      if (!at) return { name: 'no tram', stops: 0, on: 0, off: 0, longest: 0, wrong: [] };
+      if (!at) return { name: 'no tram', stops: 0, on: 0, pairs: 0, set: 0, off: 0, longest: 0, wrong: [] };
       seen.push([at.x, at.z]);
       land(at.x + at.rx * 5, at.z + at.rz * 5);
-      const { crowd } = ctx, { add, remove } = crowd, wrong = new Set(), ways = new Map(), stays = new Map();
-      let on = 0, off = 0, stops = 0, longest = 0;
+      const { crowd } = ctx, { add, remove, part } = crowd, wrong = new Set(), parted = [], ways = new Map(), stays = new Map();
+      let on = 0, off = 0, pairs = 0, stops = 0, longest = 0;
       crowd.add = (g) => { off++; return add(g); };
       crowd.remove = (g) => { on++; remove(g); };
+      crowd.part = (g) => { const two = part.call(crowd, g); parted.push(two); return two; };
       const visits = new Set();
       for (let i = 0; i < SECONDS * 20; i++) {
         ctx._update(0.05);
@@ -78,15 +79,17 @@ try {
       }
       for (const { taken } of crowd.stops) for (const [k, p] of taken.entries()) for (const q of taken.slice(0, k)) if (Math.hypot(p.x - q.x, p.z - q.z) < 1) wrong.add('two people in one place on a platform');
       if (longest > LONGEST) wrong.add(`a tram stood still for ${longest.toFixed(1)} s`);
-      Object.assign(crowd, { add, remove });
-      return { name: `${Math.round(at.x)}, ${Math.round(at.z)}`, stops, on, off, longest: +longest.toFixed(1), wrong: [...wrong] };
+      Object.assign(crowd, { add, remove, part });
+      for (const two of parted) if (two.every((g) => !crowd.groups.includes(g))) pairs++;
+      return { name: `${Math.round(at.x)}, ${Math.round(at.z)}`, stops, on, pairs, set: parted.length, off, longest: +longest.toFixed(1), wrong: [...wrong] };
     }, { SECONDS, LONGEST, LOST }));
   }
   writeFileSync(`${out}/tram-boarding-report.json`, JSON.stringify({ places, errors }, null, 1));
-  for (const p of places) console.log(`${p.name}: ${p.stops} trams stopped, ${p.on} people got on, ${p.off} got off, longest stop ${p.longest} s`);
+  for (const p of places) console.log(`${p.name}: ${p.stops} trams stopped, ${p.on} people got on (${p.pairs} of ${p.set} pairs), ${p.off} got off, longest stop ${p.longest} s`);
   const sum = (key) => places.reduce((a, p) => a + p[key], 0), faults = [...errors, ...places.flatMap((p) => p.wrong.map((w) => `${p.name}: ${w}`))];
   if (sum('on') < 8) faults.push(`only ${sum('on')} people got on`);
   if (sum('off') < 8) faults.push(`only ${sum('off')} people got off`);
+  if (sum('set') && !sum('pairs')) faults.push(`${sum('set')} pairs went to a tram, none got on together`);
   if (faults.length) { console.error(faults.join('\n')); exit = 1; }
 } catch (e) { console.error(e); exit = 1; } finally {
   await browser?.close();
