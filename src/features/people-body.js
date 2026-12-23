@@ -327,7 +327,9 @@ void pplPose(inout vec3 p, inout vec3 n) {
       float w = right ? smoothstep(0.55, 0.9, sin(idle * 0.5)) * (0.7 + 0.3 * sin(idle * 2.3)) : 0.0;
       up = mix(up, mix(bench ? 0.3 : lounge ? -0.62 : 0.75, 0.5, w), sit); elbow = mix(elbow, mix(bench ? 0.95 : lounge ? 0.05 : 0.45, 1.3, w), sit);
     }
-    float fold = 0.0, lower = 1.0 - smoothstep(1.09, 1.21, p.y), habit = fract(aAnim.w * 13.7);
+    bool quiet = aAnim.z > 5.995; // pose 6: like 5, both hands resting on the lap (trams.js)
+    if (quiet) { up = 0.2; elbow = 0.92; }
+    float fold = quiet ? 0.32 : 0.0, lower = 1.0 - smoothstep(1.09, 1.21, p.y), habit = fract(aAnim.w * 13.7);
     bool talks = aAnim.z > 1.5 && aAnim.z < 2.5;
     if ((abs(aAnim.z) < 0.5 || talks) && run <= 0.0 && !(umbrella && !right)) {
       float pocket = (habit < 0.3 ? 1.0 : 0.0) * mix(still, 1.0, step(habit, 0.12)); // some walk like that too

@@ -251,7 +251,7 @@ export default {
       indexing = buildIndex();
     }).catch((err) => console.error('[feature people]', err));
     const [CLOSE, NEAR] = DETAIL[ctx.quality];
-    const floor = createFloor(ctx, (s) => !!WALK[s.cls]);
+    const floor = ctx.floor = createFloor(ctx, (s) => !!WALK[s.cls]); // also for sky-contact.js
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
     /** Is this a bad spot to stand still: in a building, on tram tracks or in the carriageway? */
     function badSpot(x, z) {

@@ -1,0 +1,136 @@
+// Things take sky light away from the ground they stand on. Without that, everything in the shade seems to float.
+// A soft dark patch lies under the rider, people, cars and all that is listed in ctx.posts (lamps, benches, trees,
+// bollards, parked bikes ...), near the camera only. One draw call, at both quality levels.
+import { Grid } from '../core/spatial.js';
+import { slice } from './street-index.js';
+
+const REACH = 42, MAX = 700;      // m from the camera; patches at a time
+const SPREAD = 0.45, WIDER = 0.35; // m: how far beyond the thing itself the ground is darker; more for each metre it is wide
+const DARK = { rider: 0.68, person: 0.68, vehicle: 0.88, tree: 0.6, bench: 0.65, dock: 0.65, bike: 0.55 }, OTHER = 0.5;
+
+export default {
+  name: 'contact',
+  order: 95, // after people and traffic, so that the patches do not trail behind
+  init(ctx) {
+    const { THREE, camera } = ctx, standing = new Grid(20);
+    let taken = 0, work = null, still = [], added = false, wait = 0;
+    const last = new THREE.Vector3(Infinity, 0, 0);
+    const patches = createPatches(ctx);
+
+    /** Sorts one list of ctx.posts into the grid. A bar of the footprint becomes a box: half width, half length, turn. */
+    function* sort({ kind, items, parts }) {
+      const dark = DARK[kind] ?? OTHER;
+      let n = 0;
+      for (const it of items) {
+        const s = Math.sin(it.rot || 0), c = Math.cos(it.rot || 0);
+        for (const [ax, az, bx, bz, r] of typeof parts === 'function' ? parts(it) : parts) {
+          const mx = (ax + bx) / 2, mz = (az + bz) / 2, x = it.x + mx * c + mz * s, z = it.z - mx * s + mz * c;
+          const turn = (it.rot || 0) + (ax === bx ? 0 : Math.atan2(bx - ax, bz - az));
+          standing.insert({ x, z, w: r * 0.7, l: r * 0.7 + Math.hypot(bx - ax, bz - az) / 2, turn, dark }, x, z, x, z);
+        }
+        if (++n % 200 === 0) yield;
+      }
+    }
+
+    /** Height of what is under foot: people.js knows about kerbs and pavements. */
+    const surface = (x, z) => { const h = ctx.heightAt(x, z); return h + (ctx.floor?.above(x, z, h) ?? 0.05); };
+
+    ctx.onUpdate((dt) => {
+      if (work || taken < ctx.posts.length) {
+        const t0 = performance.now();
+        do {
+          work ||= sort(ctx.posts[taken++]);
+          if (work.next().done) work = null;
+          added = true;
+        } while ((work || taken < ctx.posts.length) && performance.now() - t0 < slice(dt) / 3);
+      }
+      const eye = camera.position;
+      patches.begin();
+      if (eye.y - ctx.heightAt(eye.x, eye.z) > REACH) return patches.end(); // too small to see from the air
+
+      // What stands still is looked up again every 3 m, or when more of the street has been built.
+      if ((wait -= dt) < 0 && (added || last.distanceToSquared(eye) > 9)) {
+        wait = 0.25; added = false; last.copy(eye);
+        still = [];
+        for (const p of standing.near(eye.x, eye.z, REACH + 3)) {
+          if ((p.x - eye.x) ** 2 + (p.z - eye.z) ** 2 < (REACH + 3) ** 2) still.push(p);
+        }
+        for (const p of still) p.y = surface(p.x, p.z);
+      }
+      const pl = ctx.player;
+      if (ctx.mode === 'ride' && pl) patches.add(pl.position.x, surface(pl.position.x, pl.position.z), pl.position.z, 0.04, 0.8, pl.heading, DARK.rider);
+      for (const v of ctx.traffic?.vehicles || []) {
+        if (!v.gone && Math.abs(v.x - eye.x) < REACH && Math.abs(v.z - eye.z) < REACH) patches.add(v.x, v.y + 0.02, v.z, v.type.width / 2 - 0.12, v.type.length / 2 - 0.1, v.heading, DARK.vehicle);
+      }
+      for (const name of ['people-close', 'people-near']) {
+        const crowd = ctx.scene.getObjectByName(name), m = crowd?.instanceMatrix.array;
+        if (!crowd) break;
+        for (let i = 0, o = 0; i < crowd.count; i++, o += 16) {
+          if (Math.abs(m[o + 12] - eye.x) < REACH && Math.abs(m[o + 14] - eye.z) < REACH) patches.add(m[o + 12], Math.max(m[o + 13] + 0.02, surface(m[o + 12], m[o + 14])), m[o + 14], 0.13, 0.1, Math.atan2(m[o + 8], m[o + 10]), DARK.person);
+        }
+      }
+      for (const p of still) patches.add(p.x, p.y, p.z, p.w, p.l, p.turn, p.dark);
+      patches.end();
+      ctx.stats.contact = patches.count();
+    });
+  },
+};
+
+function createPatches(ctx) {
+  const { THREE } = ctx, at = new Float32Array(MAX * 4), box = new Float32Array(MAX * 4), slope = new Float32Array(MAX * 2);
+  const geo = new THREE.InstancedBufferGeometry(), quad = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+  geo.index = quad.index;
+  geo.setAttribute('position', quad.attributes.position);
+  const attrs = [['at', at, 4], ['box', box, 4], ['slope', slope, 2]].map(([name, array, size]) => {
+    const a = new THREE.InstancedBufferAttribute(array, size).setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute(name, a);
+    return a;
+  });
+  const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+    name: 'contact', transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
+    vertexShader: /* glsl */`
+      attribute vec4 at, box; attribute vec2 slope; varying vec2 vP; varying vec2 vHalf; varying float vA, vSpread;
+      void main() {
+        vHalf = box.xy;
+        vSpread = ${SPREAD.toFixed(2)} + ${WIDER.toFixed(2)} * box.x;
+        vP = position.xz * (box.xy + vSpread);
+        float s = sin(box.z), c = cos(box.z);
+        vec2 o = vec2(vP.x * c + vP.y * s, vP.y * c - vP.x * s);
+        vec4 mv = viewMatrix * vec4(at.xyz + vec3(o.x, dot(o, slope) + 0.055, o.y), 1.0);
+        float dist = length(mv.xyz);
+        vA = box.w * (1.0 - smoothstep(${(REACH * 0.55).toFixed(1)}, ${REACH.toFixed(1)}, dist));
+        mv.xyz *= 1.0 - min(0.2, 0.16 / dist); // a little towards the eye: in front of slabs, behind what stands on them
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */`
+      varying vec2 vP, vHalf; varying float vA, vSpread;
+      void main() {
+        float d = length(max(abs(vP) - vHalf, 0.0)) / vSpread;
+        float f = max(0.0, 1.0 - d);
+        gl_FragColor = vec4(0.02, 0.025, 0.04, f * f * vA);
+      }`,
+  }));
+  mesh.name = 'contact';
+  mesh.frustumCulled = false;
+  mesh.raycast = () => {};
+  mesh.renderOrder = -1; // before other see-through things: glass, lamplight on the ground
+  ctx.scene.add(mesh);
+  let n = 0;
+  return {
+    begin() { n = 0; },
+    add(x, y, z, w, l, turn, dark) {
+      if (n === MAX) return;
+      at[4 * n] = x; at[4 * n + 1] = y; at[4 * n + 2] = z;
+      box[4 * n] = w; box[4 * n + 1] = l; box[4 * n + 2] = turn; box[4 * n + 3] = dark;
+      slope[2 * n] = ctx.heightAt(x + 0.5, z) - ctx.heightAt(x - 0.5, z);
+      slope[2 * n + 1] = ctx.heightAt(x, z + 0.5) - ctx.heightAt(x, z - 0.5);
+      n++;
+    },
+    end() {
+      geo.instanceCount = n;
+      mesh.visible = n > 0;
+      for (const a of attrs) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = n > 0; }
+    },
+    count: () => n,
+  };
+}
