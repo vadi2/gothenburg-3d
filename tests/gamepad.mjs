@@ -39,7 +39,11 @@ try {
   await page.evaluate(() => {
     const { ctx } = window.__game;
     window.__t = 0; ctx.onUpdate((dt) => { window.__t += dt; }); // game time: rendering speed must not decide the outcome
-    ctx.renderer.shadowMap.enabled = false; ctx.renderer.setPixelRatio(0.25);
+    // Input logic needs no pixels, and drawing in software is slow: draw only for the screenshots.
+    const { renderer } = ctx, render = renderer.render;
+    renderer.shadowMap.enabled = false;
+    window.__draw = (on) => { renderer.render = on ? render : () => {}; };
+    window.__draw(false);
   });
   const play = (s) => page.evaluate((d) => { const end = window.__t + d; return new Promise((r) => { const f = () => (window.__t < end ? requestAnimationFrame(f) : r()); f(); }); }, s);
   const pad = async (buttons, axes, s = 0.3) => { await page.evaluate(([b, a]) => window.__pad(b, a), [buttons, axes]); await play(s); };
@@ -58,9 +62,9 @@ try {
   a = await state(); await pad({}, [0, -1, 0, 0], 0.6); let b = await state();
   check('left stick flies', moved(a, b) > 50, moved(a, b).toFixed(0));
   check('pad help replaces keyboard help', b.pad && !b.help && b.shown);
-  await page.evaluate(() => window.__game.ctx.renderer.setPixelRatio(1)); await play(0.5);
+  await page.evaluate(() => window.__draw(true)); await play(0.5);
   await page.screenshot({ path: `${out}/gamepad-fly.png` });
-  await page.evaluate(() => window.__game.ctx.renderer.setPixelRatio(0.25));
+  await page.evaluate(() => window.__draw(false));
   await pad({}); a = await state(); await pad({ 7: 1 }, undefined, 0.5); b = await state();
   check('right trigger zooms in', b.cam[1] < a.cam[1] * 0.75, (b.cam[1] / a.cam[1]).toFixed(2));
   await pad({}); await pad({ 0: 1 }, undefined, 0.1); await pad({}, undefined, 3);
@@ -93,7 +97,7 @@ try {
   check('leaves a test autopilot alone', await page.evaluate(() => window.__game.player.autopilot?.robot === true));
   await pad({}); await pad({ 3: 1 }, undefined, 0.2); a = await state();
   check('Y flies again', a.mode === 'fly');
-  await page.evaluate(() => window.__game.ctx.renderer.setPixelRatio(1)); await play(0.2);
+  await page.evaluate(() => window.__draw(true)); await play(0.2);
   await page.screenshot({ path: `${out}/gamepad.png` });
   check('no page errors', !errors.length, errors.join(' '));
 } catch (e) { console.error(e); failed++; }
