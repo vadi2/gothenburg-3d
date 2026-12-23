@@ -51,6 +51,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   ctx.scene.add(group);
 
   const { buildings } = await ctx.load('buildings');
+  const taken = new Map(); // what replace() returned -> the data building
   /** Remove the data building under (x, z); its true outline stays as our collider unless it is not `solid`. `reach` = distance to its first corner.
    * With `keep` (its height, dm) it stays in the list, for passages, shops and collisions, and only is not extruded. */
   const replace = (x, z, { solid = true, reach = 80, keep = 0 } = {}) => {
@@ -67,6 +68,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     if (last !== b) buildings[i] = last;
     const ring = flatToXZArray(b.r[0]);
     if (solid) ctx.addCollider(ring, 'building', b);
+    taken.set(ring, b);
     return ring;
   };
 
@@ -148,7 +150,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   };
   const solid = (x, z, r, n) => { const c = circle(x, z, r, n); ctx.addCollider(c, 'landmark'); return c; };
 
-  return { kit, mat, group, replace, site, circle, solid, noGrass };
+  return { kit, mat, group, replace, taken, site, circle, solid, noGrass };
 }
 
 // Photographed surfaces (core/materials.js), laid over the drawn ones once they have arrived. photoOf() below gives the place in this list.
