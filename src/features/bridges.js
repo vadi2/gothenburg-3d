@@ -48,7 +48,11 @@ export default {
 
     // ---------- Hook into the world.
     ctx.groundAt = ground;
-    ctx.heightAt = (x, z, y) => deckAt(x, z, y)?.y ?? platforms.at(x, z) ?? ground(x, z);
+    ctx.heightAt = (x, z, y) => {
+      const on = deckAt(x, z, y);
+      if (on) return on.piece.d.land ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope: the hill beside it can be higher
+      return platforms.at(x, z) ?? ground(x, z);
+    };
     const elsewhere = (y) => ctx.mode === 'ride' && ctx.player && Math.abs(ctx.player.position.y - y) > HEADROOM;
     ctx.addPassRule((x, z, c) => {
       if (c.kind === 'railing') {

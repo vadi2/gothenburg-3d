@@ -23,7 +23,7 @@ const CELL = 50;
  */
 const KINDS = [
   { on: RAILS, clear: { drive: 5.2, walk: 3.6, rail: 6.6 }, gentle: 0.035, steepest: 0.12, reach: 260, step: 6 },
-  { on: DRIVE, clear: { drive: 5.2, walk: 3.3, rail: 6.4 }, gentle: 0.05, steepest: 0.1, reach: 150, step: 6 },
+  { on: DRIVE, clear: { drive: 5.2, walk: 3.3, rail: 6.4 }, gentle: 0.05, steepest: 0.12, reach: 150, step: 6 },
   { on: WALK, clear: { drive: 4.9, walk: 0, rail: 6.3 }, gentle: 0.07, steepest: 0.2, reach: 95, step: 3 },
 ];
 const under = (s) => (s.t === 'rail' ? 'rail' : WALK.has(s.c) ? 'walk' : 'drive');
@@ -306,6 +306,13 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
     }
     if (c.tall) c.dist = way(c.tall);
   };
+  /** Whether a bridge along vertices `at` that clears only the crossings `over` is down again at the others: it meets those on the level. */
+  const comesDown = (at, over, found) => {
+    const far = [0];
+    for (let i = 1; i < at.length; i++) far.push(far[i - 1] + Math.hypot(at[i].x - at[i - 1].x, at[i].z - at[i - 1].z));
+    const pos = (c) => far[c.i - 1] + (far[c.i] - far[c.i - 1]) * c.t;
+    return found.every((f) => over.includes(f) || over.every((c) => c.y - c.slope * Math.max(0, Math.abs(pos(c) - pos(f)) - c.half) - ground(f.x, f.z) < 1));
+  };
   const accept = (c) => { for (const n of c.dist.keys()) (n.tops ??= []).push(c); };
   /** Height at share f of piece i (between vertices i and i + 1) of a path. */
   function height({ s, at, cost: flat, along }, i, f, x, z, y) {
@@ -404,7 +411,10 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
     let over = found;
     // A lane right at the end of a railway bridge is not worth keeping the whole bridge down.
     const small = ({ e, x, z }) => (e.s.c === 'service' || WALK.has(e.s.c)) && [at[0], at[at.length - 1]].some((n) => Math.hypot(n.x - x, n.z - z) < 10);
-    if (!over.every(fits) && (!rails || !(over = found.filter((c) => !small(c))).length || !over.every(fits))) continue;
+    if (!over.every(fits)) {
+      over = rails ? found.filter((c) => !small(c)) : found.filter(fits);
+      if (!over.length || !(rails ? over.every(fits) : comesDown(at, over, found))) continue;
+    }
     for (const c of over) { if (walks) land(c, c.way); accept(c); }
     any = true;
   }
