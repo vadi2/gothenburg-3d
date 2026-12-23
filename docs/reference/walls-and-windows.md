@@ -78,3 +78,20 @@ Seen [gotaplatsen], against the game at 800,1130:
 ## Göteborgsoperan
 Seen [opera-dusk], against the game at -200,-640: the real building is largely **red and orange**: a round dark red drum (`#72373f` at dusk),
 red brick-coloured walls to the west, with pale grey wing-shaped roofs and glass below. The game's is white and glass only.
+
+## Lindholmen
+Seen [lindholmen, lindholmen-air]:
+- **Karlatornet** (game -1635,-294): reads as **long unbroken upright lines**, pale beige ribs with blue-grey glass between, and a dark glass
+  groove up the middle of the side. The twist is plain to see, as a waist where the ribs lean, between about half and four fifths of the height.
+  In the game small square windows make an even beige grid and the twist hardly shows from -1905,20.
+- Car park by the roundabout: long and low, **white concrete panels** in upright strips with narrow gaps, two to three floors, cars on the roof. Game: tall
+  dark grey sheet hall.
+- North of the roundabout: a yellow-brick house from the 1940s, 3–4 floors, square windows with white frames, chequered blue and white panels at the corner; next
+  to it cream blocks of 6–8 floors with glazed balconies, then red-brown brick ones.
+- Campus: red-brown brick of 4–5 floors, some with red concrete panels. The old workshop is very dark red-brown brick with red sheet and blue steel windows.
+- On the hill: wood-boarded houses in white, cream and grey-green in parallel rows, two floors, with yards between.
+
+## The glass block at Hisingsbron
+Seen [hising-lift, hising-build]: beside the bridge's south end stands a wide office block in **blue-green glass**, stepped back in blocks towards the top, with thin
+light floor lines. It is probably Platinan (assumed; the page gives no name), which the game's data has at 260,-688. The game draws a **dark brown cube of
+brick** there, the largest thing in the view.

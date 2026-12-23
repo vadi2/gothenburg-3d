@@ -17,3 +17,8 @@
 - **Bikes**: 10–30 parked together at Järntorget, along the canal and outside every café, leaning, mixed colours, a few fallen, with
   electric scooters between them.
 - Bronze figures are part of the street: fishermen group near -505,704; child on a beast at 117,348.
+
+## Lindholmen
+Seen [lindholmen]: lamps are **tall plain grey steel poles**, about 8–10 m (estimated), with a flat bowl-shaped head, on one arm or a T with two; lower
+grey ones with a small hood along the paths. In the game black old-town lanterns stand here too, and on Hisingsbron. The old kind belongs in the inner city.
+A white railing along the hill has **posts cut from old rails** and two thin bars. Paths and pavements are often red-brown asphalt or paving at the crossings.

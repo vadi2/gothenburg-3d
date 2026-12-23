@@ -19,13 +19,13 @@ same photo are more reliable than any single value.
 | [kerbs-and-markings.md](kerbs-and-markings.md) | Always granite, and in Haga there is none |
 | [trees-and-planting.md](trees-and-planting.md) | Dark inside, bright outside, holes you see the sky through |
 | [street-furniture-and-lamps.md](street-furniture-and-lamps.md) | Tram poles are pale grey; bikes and railings are everywhere |
-| [trams-and-tracks.md](trams-and-tracks.md) | Light sky blue, not cobalt |
+| [trams-and-tracks.md](trams-and-tracks.md) | Rails lie in asphalt or slabs, not in a bed of setts |
 | [cars-and-traffic.md](cars-and-traffic.md) | Kerbs lined with parked cars, pedestrian streets without any |
 | [people-and-clothing.md](people-and-clothing.md) | Groups, and most of them sitting |
 | [shop-fronts-and-signs.md](shop-fronts-and-signs.md) | Shops sit inside the house's own openings; many ground floors have none |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon, lamps lit before dark |
-| [bridges-and-highways.md](bridges-and-highways.md) | Cuttings, guard rails and green gantries; the river bridges are still to do |
+| [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 
 ## By place
 | Place | Position (x, z) | What is most wrong | Read |
@@ -38,8 +38,10 @@ same photo are more reliable than any single value.
 | Götaplatsen | about 760,1100 | Konserthuset's front and upper hall; bell-shaped bollards and chain | walls |
 | Majorna, Stigberget | -2895,1558; -1500,1196 | Tracks in setts; houses too even in height; no balconies on 1960s blocks | walls, trams |
 | Lundbyleden | -160,-2005 | Flat and bare: no banks, sign gantries or outer guard rails | highways |
+| Lindholmen | -1893,-86; -1905,20 | Hill without its rock and woods, old lanterns, Karlatornet's lines | trees, walls, roofs, furniture |
+| Hisingsbron, Älvsborgsbron | -130,-790; -4350,2000 | Shape and colour of the towers, no truss | bridges |
 | River and opera | -200,-640 | Opera white instead of red; water too rough | water, walls |
 
 ## Not covered yet
-Lindholmen, the big river bridges, Gårda and the eastern districts; winter; night. Photos so far are few, mostly
+Gårda and the eastern districts; winter; night. Photos so far are few, mostly
 publicity pictures (tidy, good weather, edited colours), so wear and litter are probably *under*-reported.

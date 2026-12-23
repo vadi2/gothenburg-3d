@@ -1,7 +1,7 @@
 # Trams and tracks
 
-**Wrong in the game:** the blue is far too dark. On Avenyn at 14:00 the side reads cobalt, `#1e3757`, while the white above it reads
-`#b1b3b5` in the same picture; the real one is a light sky blue. The split of blue below and white above is right.
+**Fixed in #367** (checked 23 December in both levels): the blue is now light, with cream above and a dark window band. Still wrong: the bed of setts under
+the tracks, see below. The real blues:
 
 | Car | Light | Blue in the photo |
 |---|---|---|

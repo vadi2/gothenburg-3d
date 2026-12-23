@@ -14,3 +14,6 @@ To do: measure zebra stripes and lane lines from closer photos.
 
 Stigberget [stigberget]: parking bays marked by short white ticks at right angles to the kerb, a **double solid line** between the tracks, the
 kerb of granite worn round, low (about 8 cm, estimated). Edge lines on Lundbyleden: see [bridges-and-highways.md](bridges-and-highways.md).
+
+Lindholmen [lindholmen]: zebra stripes are **broad and widely spaced, about 0.5 m paint and 0.5 m gap** (estimated), worn at the wheel tracks. Beside them runs a red-brown
+cycle crossing marked with small white squares. Kerbs at grass edges are rough grey granite, with a strip of bare earth and gravel behind.

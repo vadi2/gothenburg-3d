@@ -2,7 +2,7 @@
 
 Photos: Lundbyleden between Brantingsmotet and Ringömotet, from Trafikverket's road plan [lundbyleden] (cover and p. 44). The junction
 Brunnsbomotet in them is being torn down (Trafikverket project page), so use the photos for how such a road is built, not for that spot.
-Big river bridges are still to do.
+The two big river bridges are at the end.
 
 **Wrong in the game** (seen at -160,-2005 and -650,-1470): the road lies flat on open ground like a wide street, without sign gantries.
 
@@ -28,3 +28,30 @@ Big river bridges are still to do.
 - Abutments: sloping concrete wing walls `#a2a09c` with vertical board marks, dark runs from the deck joint; or slopes paved with stone.
 - Rails on the bridge: simple grey steel posts with two or three bars; on foot tunnels a solid white panel of upright slats, dirty and tagged.
 - Foot and cycle tunnels: square opening about 2.5 m high and 4 m wide (estimated), ivy and tall grass hanging over the edge, graffiti.
+
+## Älvsborgsbron
+Seen [alvsborg-side, alvsborg-deck], against the game at -4350,2000 and -3730,2090, both quality levels.
+- **The towers are bare concrete, brown-grey**: `#877d74` under cloud, `#bdaa8f` in low sun, with horizontal pour lines and small pale
+  patches. In the game they are green (`green` in `suspension()`).
+- **One cross beam at the top**, deep, its underside running into the legs in a curve, and one just below the deck. No beam halfway up:
+  the game has one there. Legs are plain rectangular columns, about 4 m wide (estimated); a thin lattice mast stands on the beam.
+- **The deck hangs on an open steel truss** all along both edges: top and bottom bar with zigzag between, about 6 m deep (estimated from
+  the towers' height of about 107 m), **light sea-green** (`#88bbb6`). From the side this is the most visible part. The game has a thin plain slab.
+- Main cables are pale blue-white (`#d5f0fa` in sun), clearly thicker than the hangers. Hangers are thin pale lines in close pairs.
+- On top: **three lanes each way**, thin white dashes, grey rails on both sides of a narrow middle strip with double-arm lamps in it, then
+  outside the outer rail a path for walking and cycling. Asphalt `#6b6762`, slightly violet, with dark cross joints.
+- The approach stands on pairs of tall thin round columns of the same brown-grey concrete.
+- North shore: oil tanks, white and low, jetties on piles; behind them **dense brown woodland in winter** and rows of white blocks on the
+  horizon. The game shows open green lawn there.
+
+## Hisingsbron
+Seen [hising-lift] and [hising-build] (the second taken before it was finished), against the game at -130,-790.
+- **Four broad wedges, not slender posts.** Seen from the river, one edge is upright, the other leans: narrow at the top, widest at deck level, about
+  twice the top width there, then **narrowing again down to the water**. The face has one long slanting fold from top to foot.
+- The top fifth sticks out over the lifting side like a **hood**, with a dark open slot and cables below it.
+- Painted warm white, `#f0ece1` under cloud, `#f9f0d1` in low sun; the lowest 2–3 m is raw grey concrete.
+- The game's towers are even, eight-sided shafts with a small square cap, grey, about half as wide.
+- The deck edge is a **smooth, deep, white band with a sloping underside** (`#dbd0bc`), deepest at the towers. Few, wide supports, single or
+  Y-shaped. The game has a thin deck on many thin columns.
+- Railing: grey steel posts leaning outwards, close together. Lamps and wire poles are **plain slim grey poles**. In the game old black lanterns stand
+  along the bridge (165,-722).
