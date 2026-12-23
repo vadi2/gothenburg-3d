@@ -18,7 +18,7 @@ export default {
     const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), n = box.attributes.normal, shade = new Float32Array(n.count * 3);
     for (let i = 0; i < n.count; i++) shade.fill(n.getY(i) > 0.5 ? 1 : box.attributes.position.getY(i) > 0.5 ? 0.92 : 0.62, 3 * i, 3 * i + 3); // dirt and shade at the foot
     box.setAttribute('color', new THREE.BufferAttribute(shade, 3));
-    const material = new THREE.MeshLambertMaterial({ vertexColors: true }), mesh = new THREE.InstancedMesh(box, material, room);
+    const material = ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true }), 'concrete'), mesh = new THREE.InstancedMesh(box, material, room);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room), 3);
     for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
     Object.assign(mesh, { name: 'planters', count: 0, visible: false, frustumCulled: false, castShadow: true, receiveShadow: true });

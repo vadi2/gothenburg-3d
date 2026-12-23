@@ -18,10 +18,10 @@ export default [
 ];
 
 /** `n` places evenly between a and b. */
-const spread = (a, b, n) => Array.from({ length: n }, (_, i) => a + ((b - a) * (i + 0.5)) / n);
+export const spread = (a, b, n) => Array.from({ length: n }, (_, i) => a + ((b - a) * (i + 0.5)) / n);
 
 /** One street front. Distances `t` run from left to right as seen from the street. */
-function front(f, e) {
+export function front(f, e) {
   const n = e.n, taken = [], P = (t, y, d) => { const [x, z] = at(e, t); return [x + n[0] * d, y, z + n[1] * d]; };
   const F = {
     e,
@@ -55,12 +55,12 @@ function front(f, e) {
 }
 
 /** Sloping roof all round and a flat top, on any outline: from `out` beyond the wall at y0 to `inset` within it at y1. */
-function roof(p, f, ring, out, inset, y0, y1, hex, topHex = hex) {
+export function roof(p, f, ring, out, inset, y0, y1, hex, topHex = hex) {
   const top = p.grow(ring, -inset); f.slope(p.grow(ring, out), top, y0, y1, hex);
   p.prism(top, y1 - 0.05, y1, hex, topHex);
 }
 /** Plain yard side: rows of windows in the walls numbered `list`. */
-const yard = (f, all, list, ys, o) => { for (const i of list) if (all[i].len > 3.4) for (const y of ys) f.row(all[i], Math.max(1, Math.round(all[i].len / 2.9)), y, 1.05, 1.7, { fw: 0.08, out: 0.03, bars: [1, 1], lit: 0.4, depth: 0, ...o }); };
+export const yard = (f, all, list, ys, o) => { for (const i of list) if (all[i].len > 3.4) for (const y of ys) f.row(all[i], Math.max(1, Math.round(all[i].len / 2.9)), y, 1.05, 1.7, { fw: 0.08, out: 0.03, bars: [1, 1], lit: 0.4, depth: 0, ...o }); };
 
 /** Ochre ground floor, cream above, a heavy cornice on brackets: 2 + 5 + 2 windows, the pairs at the ends in quoins. */
 function ochre(p, f, drop) {
