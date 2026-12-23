@@ -81,6 +81,23 @@ export function globeFine(T) {
   return weathered(lit(T, model(T, parts), GLASS), 3.96);
 }
 
+/** On quays and along paths outside the old town: a plain grey post, and a flat hood over a short cylinder of glass. */
+export function hoodFine(T) {
+  const lathe = (p, n) => new T.LatheGeometry(p.map(([r, y]) => new T.Vector2(r, y)), n);
+  const parts = [
+    ...pole(T, 0.045, 0.06, 3.76, STEEL).filter((_, i) => i !== 1),
+    [cyl(T, 0.095, 0.06, 0.05, 16, 0, 3.775, 0), HEAD],
+    [new T.CylinderGeometry(0.088, 0.088, 0.23, 16, 1, true).translate(0, 3.915, 0), LENS],
+    [lathe([[0.27, 4.025], [0.28, 4.03], [0.28, 4.05], [0.2, 4.09], [0.1, 4.115], [0, 4.12]], 20), HEAD],
+    [new T.CircleGeometry(0.275, 20).rotateX(Math.PI / 2).translate(0, 4.027, 0), '#c9ccca'], // white below: it throws the light down
+    [plate(T, 0.066, 0.3, 0.014, 0.012, 0, 0.8, 0.054), '#7a8186'], // service door
+    [new T.CylinderGeometry(0.008, 0.008, 0.01, 6).rotateX(Math.PI / 2).translate(0, 0.9, 0.072), DARK],
+    [box(T, 0.045, 0.06, 0.004, 0, 1.6, 0.056), '#e3c13a'], [box(T, 0.028, 0.008, 0.002, 0, 1.6, 0.059), DARK], // its number
+  ];
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + 0.5; parts.push([cyl(T, 0.007, 0.007, 0.24, 6, 0.094 * Math.cos(a), 3.915, 0.094 * Math.sin(a)), HEAD]); } // rods that carry the hood
+  return weathered(lit(T, model(T, parts)), 4.12);
+}
+
 /** A park bench: wooden slats on two cast iron sides with arm rests. White slats take the instance colour. */
 export function benchFine(T) {
   const parts = [], TONE = ['#ffffff', '#e9e9e9', '#f6f6f6', '#dedede', '#efefef'];

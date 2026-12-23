@@ -7,7 +7,8 @@
 import { hash01 } from '../core/geo.js';
 import { streetIndex, along, CARS, M_ALL, MAJOR, RAIL } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
-import { lampFine, lanternFine, globeFine, benchFine, shining } from './furniture-fine.js';
+import { lampFine, lanternFine, globeFine, hoodFine, benchFine, shining } from './furniture-fine.js';
+import { inInnerCity } from '../core/street-stone.js';
 import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
 import { estates } from '../yards/estates.js';
@@ -17,9 +18,9 @@ import { OUT as RAIL_OUT } from './highway-rails.js';
 const TILE = 250;                          // m
 const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
 const FINE = 45;                           // m; closer than this they have their detailed models
-const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3, GLOBE = 4;
+const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3, GLOBE = 4, HOOD = 5;
 const POLE = [[0, 0, 0, 0, 0.1]], SEAT = [[-0.75, -0.05, 0.75, -0.05, 0.25]]; // footprints, see posts.js
-const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1], null, [0, 3.72]]; // arm length, height of the light
+const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1], null, [0, 3.72], [0, 4.0]]; // arm length, height of the light
 const WOOD = ['#8f8776', '#6a3b30', '#7d7463', '#34402f']; // the city's: yellow-grey glaze (NCS S 3502-Y), English red (6030-Y80R), dark green (8010-G10Y)
 
 export default {
@@ -105,7 +106,7 @@ function* placeLamps(ctx, flat, streets, room) {
         if (!ctx.blockedAt(bx, bz) && !streets.covering(bx, bz, M_ALL)) { x = bx; z = bz; }
       }
     }
-    if (kind === LANTERN && among(x, z)) kind = GLOBE;
+    if (kind === LANTERN) kind = among(x, z) ? GLOBE : inOldTown(x, z) ? LANTERN : HOOD;
     const verge = offPath(ctx, streets, x, z);
     if (verge) ({ x, z } = verge);
     if (misplaced(ctx, x, z) || onTrack(streets, x, z)) { // houses, streets and tracks are not always drawn exactly where the lamp was surveyed
@@ -127,6 +128,12 @@ function* placeLamps(ctx, flat, streets, room) {
   ctx.stats.globeLamps = round.size;
   return { round, heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
 }
+
+/**
+ * Where paths and squares have cast iron lanterns: the inner city and Trädgårdsföreningen beside it. On the quays, on Hisingen
+ * and in the suburbs stand plain grey posts (docs/reference/street-furniture-and-lamps.md).
+ */
+const inOldTown = (x, z) => inInnerCity(x, z) || Math.hypot(x - 620, z - 260) < 280;
 
 /** So close to a track that a tram would hit it? */
 export const onTrack = (streets, x, z, r = 0.1) => !!streets.covering(x, z, 1 << RAIL, -r);
@@ -275,7 +282,7 @@ function* placeBenches(ctx, flat, streets, room) {
 function* createTiles(ctx, group, items) {
   const { THREE } = ctx;
   const mat = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
-  const geos = [lampGeo(THREE, ...HEAD[TALL]), lampGeo(THREE, ...HEAD[SHORT]), lanternGeo(THREE), benchGeo(THREE), globeGeo(THREE)];
+  const geos = [lampGeo(THREE, ...HEAD[TALL]), lampGeo(THREE, ...HEAD[SHORT]), lanternGeo(THREE), benchGeo(THREE), globeGeo(THREE), hoodGeo(THREE)];
   yield;
   const near = yield* createNear(ctx, group, items);
   yield;
@@ -283,7 +290,7 @@ function* createTiles(ctx, group, items) {
   for (const it of items) {
     const ix = Math.floor(it.x / TILE), iz = Math.floor(it.z / TILE), k = `${ix},${iz}`;
     let t = tiles.get(k);
-    if (!t) tiles.set(k, (t = { x: (ix + 0.5) * TILE, y: it.y, z: (iz + 0.5) * TILE, kinds: [[], [], [], [], []], meshes: null }));
+    if (!t) tiles.set(k, (t = { x: (ix + 0.5) * TILE, y: it.y, z: (iz + 0.5) * TILE, kinds: HEAD.map(() => []), meshes: null }));
     t.kinds[it.kind].push(it);
   }
   const list = [...tiles.values()], o = new THREE.Object3D();
@@ -360,7 +367,7 @@ function* createNear(ctx, group, items) {
   yield;
   const o = new THREE.Object3D(), MOST = 256, WHITE = new THREE.Color(1, 1, 1);
   const shapes = [];
-  for (const make of [() => lampFine(THREE, ...HEAD[TALL]), () => lampFine(THREE, ...HEAD[SHORT]), () => lanternFine(THREE), () => benchFine(THREE), () => globeFine(THREE)]) { shapes.push(make()); yield; }
+  for (const make of [() => lampFine(THREE, ...HEAD[TALL]), () => lampFine(THREE, ...HEAD[SHORT]), () => lanternFine(THREE), () => benchFine(THREE), () => globeFine(THREE), () => hoodFine(THREE)]) { shapes.push(make()); yield; }
   const meshes = shapes.map((geo) => {
     const m = new THREE.InstancedMesh(geo, mat, MOST);
     m.setColorAt(0, WHITE);
@@ -414,7 +421,7 @@ function* createNear(ctx, group, items) {
 }
 
 // ---------- Models. Fronts face +z, origin on the ground.
-const STEEL = '#7b8287', IRON = '#2c3431', LENS = '#f3ead2', GLASS = '#efeee8';
+const STEEL = '#7b8287', IRON = '#2c3431', LENS = '#f3ead2', GLASS = '#efeee8', HOOD_GREY = '#6a7176';
 const tube = (T, r0, r1, h, n, y) => new T.CylinderGeometry(r0, r1, h, n, 1, true).translate(0, y, 0);
 
 function lampGeo(T, arm, h) {
@@ -439,6 +446,15 @@ function globeGeo(T) {
   return model(T, [
     [tube(T, 0.045, 0.045, 3.5, 5, 1.75), STEEL],
     [new T.SphereGeometry(0.225, 8, 6).translate(0, 3.72, 0), GLASS],
+  ]);
+}
+
+function hoodGeo(T) {
+  return model(T, [
+    [tube(T, 0.045, 0.06, 3.8, 5, 1.9), STEEL],
+    [tube(T, 0.09, 0.09, 0.22, 6, 3.91), LENS],
+    [new T.ConeGeometry(0.28, 0.1, 8, 1, true).translate(0, 4.08, 0), HOOD_GREY],
+    [new T.CircleGeometry(0.28, 8).rotateX(Math.PI / 2).translate(0, 4.03, 0), HOOD_GREY],
   ]);
 }
 
