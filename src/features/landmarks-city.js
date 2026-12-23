@@ -8,6 +8,7 @@ import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
 const CAB = paint('#4a5a66', 'paneLit'); // cabin and booth windows
 const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352';
+const oblong = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
 /** Capitals as pen strokes on a grid 2 wide and 4 tall: x, y, x, y ... */
 const STROKES = {
@@ -83,8 +84,15 @@ export default {
           const t = (k + 1) / (n + 1), x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
           const nx = (b[1] - a[1]) / len, nz = -(b[0] - a[0]) / len, s = nx * x + nz * z > 0 ? 1 : -1;
           const gate = i === 4 && k === 1; // the gate faces the path on the north-east side
-          p.window(x * 0.965, z * 0.965, nx * s, nz * s, 7.7, 1.1, 1.3, true, PORT, 0.35, C.graniteDark, 2);
-          if (gate) { p.window(x, z, nx * s, nz * s, 0.95, 3, 3.6, true, C.wood, 0.2, C.graniteDark); p.terrace(x, z, nx * s, nz * s, 2.2, 2.7, 0.95, [1]); }
+          p.window(x * 0.965, z * 0.965, nx * s, nz * s, 7.7, 1.1, 1.3, true, (i + k) % 3 ? PORT : PANE, 0.35, C.graniteDark, 2);
+          if (gate) { p.window(x, z, nx * s, nz * s, 0.95, 3, 3.6, true, C.wood, 0.2, C.graniteDark); p.terrace(x, z, nx * s, nz * s, 2.2, 2.7, 0.95, [1]);
+            const f = face(p, x, z, nx * s, nz * s);
+            for (const u of [-2.25, 2.25]) { // iron lanterns on brackets, lit after dark
+              f.box(u, 4.55, 0.1, 0.07, 0.07, 1, C.dark); f.box(u, 4.42, 0.5, 0.05, 0.22, 0.05, C.dark);
+              f.box(u, 4.02, 0.5, 0.26, 0.42, 0.26, C.glass); f.box(u, 4.27, 0.5, 0.38, 0.08, 0.38, C.dark); f.box(u, 3.79, 0.5, 0.32, 0.06, 0.32, C.dark);
+              for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) f.box(u + a * 0.13, 4.02, 0.5 + b * 0.13, 0.035, 0.46, 0.035, C.dark);
+            }
+          }
           else p.window(x * 0.985, z * 0.985, nx * s, nz * s, 3, 1.3, 1.5, true, PORT, 0.35, C.graniteDark, 2);
         }
       });
@@ -329,8 +337,9 @@ export default {
       if (!museum) return;
       // The arcade fills the recess between the wings: push that wall back to make room for the loggia.
       const ring = gotaRing(museum).map(([a, b]) => (Math.abs(b) < 0.8 && Math.abs(a) < 16 ? [a, b - 3.4] : [a, b]));
-      p.hall(ring, -drop, 13.6);
       const xs = ring.filter(([a, b]) => Math.abs(b + 3.4) < 0.8 && Math.abs(a) < 16).map((v) => v[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), bay = (x1 - x0) / 7;
+      const lights = [[-24, -4, -32, -20], [2, 22, -32, -20], [-24, 22, -52, -38]]; // glass roofs over the galleries
+      p.hall(ring, -drop, 13.6, undefined, [[x0, x1, -15, 1], ...lights]);
       const face = new THREE.Shape([[x0, 0], [x1, 0], [x1, 17.6], [x0, 17.6]].map((v) => new THREE.Vector2(...v)));
       for (let i = 0; i < 7; i++) {
         const c = x0 + bay * (i + 0.5), w = 1.42, h = 11.4, hole = new THREE.Path();
@@ -344,8 +353,8 @@ export default {
       p.block(x0, x1, 12, 17.6, -14, -1.4, C.yellow);
       p.block(x0, x1, -drop, 0.05, -3.5, 0.4, C.granite);
       p.block(x0, x1, 0.05, 12, -3.5, -3.36, C.yellowDark); // the shaded back of the loggia
-      p.block(x0 - 0.25, x1 + 0.25, 14.6, 15, -14.2, 0.22, C.yellowDark); p.block(x0 - 0.35, x1 + 0.35, 17.4, 18, -14.3, 0.35, C.granite);
-      for (const [a, b, c, d] of [[-24, -4, -32, -20], [2, 22, -32, -20], [-24, 22, -52, -38]]) { // roof lights
+      p.block(x0 - 0.25, x1 + 0.25, 14.6, 15, -14.2, 0.22, C.yellowDark); p.flatRoof(oblong(x0 - 0.35, x1 + 0.35, -14.3, 0.35), 17.4, 18);
+      for (const [a, b, c, d] of lights) {
         p.block(a, b, 13.6, 14.6, c, d, C.roofing); p.gable(a, b, c, d, 14.6, 14.9, 17, 'x', C.trim, CAB);
       }
 
@@ -373,8 +382,8 @@ export default {
       for (let i = 0; i < n; i++) p.window(x, z0 + (w * (i + 0.5)) / n, s, 0, 0, 2.3, 2.9, false, i % 2 ? C.wood : PANE, 0.08, C.graniteDark, i % 2 ? 0 : 1);
     }
     function buildConcertHall(p, drop, ring) {
-      p.hall(ring, -drop, 14.5, (x, z) => x < 33 || z > 87);
-      p.block(47, 112, 14.5, 19, 55, 83, C.yellow); p.block(46.7, 112.3, 18.6, 19.2, 54.7, 83.3, C.granite); // the auditorium
+      p.hall(ring, -drop, 14.5, (x, z) => x < 33 || z > 87, [[47, 112, 55, 83]]);
+      p.block(47, 112, 14.5, 19, 55, 83, C.yellow); p.flatRoof(oblong(46.7, 112.3, 54.7, 83.3), 18.7, 19.45); // the auditorium
       portico(p, -1, 32.1, 50.5, 73.8, 4.1, 9, C.steel);
       // Tall window fronts towards Poseidon, set in a pale stone frame, and round the corner to the street.
       p.block(31.75, 32.2, 4.9, 12.7, 51.4, 87, C.trim);
@@ -383,9 +392,9 @@ export default {
       for (let i = 0; i < 9; i++) for (const y of [4.2, 8.4]) p.window(60 + i * 6.4, 88.45, 0, 1, y, 1.5, 2, false, PANE, 0.06, C.granite, 1);
     }
     function buildTheatre(p, drop, ring) {
-      p.hall(ring, -drop, 15, (x, z) => x > -48 || z > 87);
-      p.block(-88, -52, 15, 18, 54, 84, C.yellow); p.block(-88.3, -51.7, 17.6, 18.2, 53.7, 84.3, C.granite); // the house
-      p.block(-94, -76, 15, 26, 55, 84, C.yellow); p.block(-94.3, -75.7, 25.5, 26.2, 54.7, 84.3, C.granite); // fly tower over the stage
+      p.hall(ring, -drop, 15, (x, z) => x > -48 || z > 87, [[-94, -52, 54, 84]]);
+      p.block(-88, -52, 15, 18, 54, 84, C.yellow); p.flatRoof(oblong(-88.3, -51.7, 53.7, 84.3), 17.7, 18.45); // the house
+      p.block(-94, -76, 15, 26, 55, 84, C.yellow); p.flatRoof(oblong(-94.3, -75.7, 54.7, 84.3), 25.7, 26.45); // fly tower over the stage
       portico(p, 1, -31.35, 52.3, 76.8, 4.7, 8, C.trim);
       for (let i = 0; i < 7; i++) p.window(-31.35, 53.4 + i * 5.2, 1, 0, 5.6, 2.5, 5.6, false, PANE, 0.06, C.trim, 4);
       for (let i = 0; i < 8; i++) p.box(0.5, 8, 1.1, C.trim, -31.2, 8.8, 50.8 + i * 5.2); // flat pilasters
