@@ -1,0 +1,23 @@
+# Götaplatsen from Poseidon 760.8,1115.5 towards the art museum (arcade 73 m ahead): ahead, right
+# The museum and Poseidon are floodlit, as in winter
+flood 61 -20 .3 74 -20 12 620 480 320 62
+flood 61 -7 .3 74 -7 12 620 480 320 62
+flood 61 7 .3 74 7 12 620 480 320 62
+flood 61 20 .3 74 20 12 620 480 320 62
+flood -4.6 -3 2.3  0 .3 6.6 125 113 90 48
+flood -3.4 4.2 2.3  0 .3 6.4 62 55 44 48
+flood 4.6 -2.4 2.3  0 .3 6.6 95 72 45 48
+person 2 -4 -17.5 away 0
+person 7 -14 -9 near 1
+person 0 -13.4 -8 near 2
+person 8 12 9 away 0
+person 5 12.6 9.9 away 1
+person 11 18 -8 near 2
+person 13 24 5 near 0
+person 3 24.5 5.9 near 1
+person 12 -3 13.5 left 0
+person 1 31 -3 away 2
+person 9 -30 -4 away 1
+person 4 7 -15 near 2
+person 6 38 3 near 0
+person 10 -8 15 30 1

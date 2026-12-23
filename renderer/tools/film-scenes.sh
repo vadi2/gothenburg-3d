@@ -18,8 +18,11 @@ python3 tools/place.py -535.1,689.7 .974,.2267 < shots/canal-street.txt > shots/
 "$build/gbg-compile" scenes/canal scenes/canal-film.gscn --season winter --focus -590,730,-535,715,-470,715 \
   --people assets/people --extras shots/canal-extras.txt --crowd 0 --snow .04 --moving 8 --detail 66 --mid 160 --reach 700
 "$build/gbg-compile" scenes/haga scenes/roofs-film.gscn --season winter --focus -480,905,-540,935,-600,965 --people assets/people --crowd 0 --snow .05 --moving 11 --detail 50 --mid 120 --reach 1100
+python3 tools/place.py 760.8,1115.5 .61,.79 < shots/gota-street.txt > shots/gota-extras.txt
+"$build/gbg-compile" scenes/gota scenes/gota-film.gscn --season winter --focus 730,1077,761,1115,795,1160 \
+  --people assets/people --extras shots/gota-extras.txt --crowd 30 --snow .04 --moving 10 --detail 80 --mid 200 --reach 900
 mkdir -p scenes/film
 for f in shots/film/*.txt; do
-  case "$f" in *harbour*|*sunset*|*mist*) dump=scenes/harbour ;; *haga*|*roofs*) dump=scenes/haga ;; *canal*) dump=scenes/canal ;; *) dump=scenes/avenyn ;; esac
+  case "$f" in *harbour*|*sunset*|*mist*) dump=scenes/harbour ;; *haga*|*roofs*) dump=scenes/haga ;; *canal*) dump=scenes/canal ;; *gota*) dump=scenes/gota ;; *) dump=scenes/avenyn ;; esac
   python3 tools/along.py $dump < "$f" > "scenes/film/$(basename "$f")"
 done

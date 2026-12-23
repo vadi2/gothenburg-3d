@@ -23,6 +23,7 @@ import {
 } from './roofs.js';
 import { dress } from './districts/dressing.js';
 import { dressPairs } from './districts/pairs.js';
+import { dressSlab, SLAB } from './districts/slabs.js';
 import { dressPenny, entrancesOf, headOf } from './districts/penny.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, floorBands, stands } from './attached.js';
 import { partyWalls, wallsAhead, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
@@ -89,7 +90,7 @@ export const extruder = {
       if (avenyn && style === STONE && !b.fc && (j * 131) % 1 < 0.3) style = LAMELLA; // a third of the avenue was rebuilt after the war
       const low = isLow(b, style), garage = low && (b.c === 'garage' || b.c === 'garages');
 
-      const look = seen ? null : LOOKS[b.look], end = look?.gable ? longest(outer) * (look.strip ? 0.5 : 0.35) : 0; // walls shorter than this are windowless ends
+      const look = seen ? null : LOOKS[b.look], end = look?.gable ? longest(outer) * (look.ends ?? (look.strip ? 0.5 : 0.35)) : 0; // walls shorter than this are windowless ends
 
       let brick = false;
       if (steeple?.wall) { col.set(steeple.wall); brick = !!steeple.brick; }
@@ -169,7 +170,7 @@ export const extruder = {
       // Offices: bays as the shader draws them, and an entrance as wide as `span` bays on the front and the back.
       const narrow = seed / 255 < 0.45, wide = !narrow && seed / 255 < 0.75, span = wide ? 1 : 3;
       const bay = mh ? 0 : office ? (narrow ? 1.6 : wide ? 2.7 : 1.35) : look?.tight ? TIGHT_BAY : BAY[style];
-      const kind = look?.fresh && style === LAMELLA ? FRESH : look?.penny || look?.pairs ? LAMELLA | (15 << 4) : style; // for the shader
+      const kind = look?.fresh && style === LAMELLA ? FRESH : look?.penny || look?.pairs ? LAMELLA | (15 << 4) : look?.slab ? SLAB : style; // for the shader
       const sunny = look?.balcony ? lookSides(outer, look.balcony) : balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 && !look?.plain ? outer : null);
       const next = !mh && !low && (style === STONE || style === LAMELLA || style === LANDSHOVDING || style === MODERN) ? beside(bi, outer) : null; // the houses along each wall
       if (next && sunny.sides.length) sunny.sides = sunny.sides.filter((i) => !next[i]);
@@ -207,6 +208,7 @@ export const extruder = {
           const fire = !ri && !look?.blind && !look?.penny && L >= end && next?.[i] > 0; // against the house next door
           let door = fire || !bays || (fronts && (ri || !fronts.includes(i))) || (office && bays < span + 2) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
           if (door && !ri && sunny.backs && sunny.sides.includes(i)) door = 0; // the entrances are on the other side
+          if (look?.slab) door = 0; // dressSlab() sets its own, on the ground
           const clear = (at) => clearIn(r)(i, at, bays);
           if (door && (blanks.length || !clear(door - 1))) door = freeBay(door - 1, blanks, bays, office ? (span - 1) / 2 : 0, g[i / 2] - base, g[k / 2] - base, clear) + 1; // no door onto the wall of the house opposite
           if (door && !ri && !office && style === LAMELLA && L > 14 && floors > 2 && !look?.tight && !blanks.length) door = openStairs(door - 1, bays, g[i / 2] - base, g[k / 2] - base, clear) + 1;
@@ -311,6 +313,10 @@ export const extruder = {
           if (look?.pairs && !ri) {
             const up = (x, y) => (roof.planes ? roofAt(roof.planes, x, y) : 0);
             dressPairs(t, look.pairs, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, seed, col, cap, up0: up(ax, ay), up1: up(r[k], r[k + 1]), ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
+          }
+          if (look?.slab && !ri) {
+            const at = { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, eaves, floors, seed, col, cap, gates, yard: lookSides(outer, { min: 6, court: 1 }).sides.includes(i), ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base };
+            for (const u of dressSlab(t, look.slab, at)) entrances.push(ax + at.ux * u, -ay - at.uy * u);
           }
           if (look?.dress && !ri && !blind) dress(t, look.dress, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, seed, col, cap });
           if (blind) { col.set(look.walls[Math.floor(j * look.walls.length)]); t.setColor(col); }

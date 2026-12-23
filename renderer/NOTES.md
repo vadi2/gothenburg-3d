@@ -78,6 +78,9 @@
 - Room photos can show real names. `shopPhoto` darkens the one that was found; look at a photo at full size before adding it.
 - Snow: `snow 0..1` lies (`settle` in `pathtrace.wgsl`: whatever is level and has open sky above it), `flakes 80` falls, `trod x,z,dx,dz,half width` is where
   people have walked. Those work with every scene. `gbg-compile --snow <m>` also builds ridges on sills, ledges and garlands (`drift` in `geo.h`).
+- Footprints (`tracks` in `pathtrace.wgsl`) cross every surface marked `F_GROUND` under untrodden snow; they fade out where a pixel is wider than 5 cm.
+- Lamps for a floodlit statue belong inside its basin, for a wall 12 m before it and close to the ground: from further off they shine into the picture.
+- Bronze has no photographed layer with streaks: with `rust` on it Poseidon looked carved from driftwood.
 - Falling snow is a grid of flakes that sinks through the city. Stills trace them (`flake`); the live picture draws the same flakes after its smoothing over time (`flakes` in
   `sparks.wgsl`), which would swallow them. Change both together.
 - `pow` of a number a hair below 0, such as sin(pi), is not a number: ridges lost their fronts. `max(..., 0)` first.
