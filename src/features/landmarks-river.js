@@ -132,7 +132,7 @@ export default {
 
 /**
  * One material for all models here. Cinematic: physically based, mirroring the sky through the environment map
- * (sky-env.js). Standard: matte light plus a sketch of the same reflection, at two thirds of the time per pixel.
+ * (sky-env.js). Standard: matte light plus a sketch of the same reflection, which is far cheaper.
  * The vertex attribute `glass` = (surface, lit) tells the surfaces apart:
  *   surface > 0.01  glass, and how strongly it mirrors: dark behind, each pane a little out of true, lit from inside at night
  *   0               matte: stone, brick, wood
