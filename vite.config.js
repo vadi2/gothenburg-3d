@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { defineConfig } from 'vite';
 
 // GitHub Pages serves the game from /<repo>/, so the deploy job sets BASE_PATH.
@@ -15,7 +16,7 @@ function versionLine() {
   return `<p>Version <a href="https://github.com/vadi2/gothenburg-3d/commit/${hash}"><code>${hash.slice(0, 7)}</code></a>, ${when} UTC.</p>`;
 }
 
-let outDir;
+let outDir, root;
 export default defineConfig({
   base,
   plugins: [{
@@ -31,11 +32,20 @@ export default defineConfig({
     // credits.html is a plain file in public/, so Vite copies it as is; fill in the version afterwards.
     name: 'credits-version',
     apply: 'build',
-    configResolved: (config) => { outDir = resolve(config.root, config.build.outDir); },
+    configResolved: (config) => { root = config.root; outDir = resolve(config.root, config.build.outDir); },
     closeBundle() {
       const file = resolve(outDir, 'credits.html'), html = readFileSync(file, 'utf8');
       if (!html.includes('<!-- version -->')) throw new Error('public/credits.html lost its <!-- version --> marker');
       writeFileSync(file, html.replace('<!-- version -->', versionLine()));
+    },
+  }, {
+    // Finding the streets that run through buildings is slow, so the build does it from the data it ships.
+    name: 'passages',
+    apply: 'build',
+    async closeBundle() {
+      const { packPassages } = await import(pathToFileURL(resolve(root, 'src/core/passage-search.js')).href); // `vite preview` may run without src/
+      const read = (name) => JSON.parse(readFileSync(resolve(outDir, `data/${name}.json`), 'utf8'));
+      writeFileSync(resolve(outDir, 'data/passages.bin'), packPassages(read('buildings').buildings, read('roads').segments));
     },
   }],
 });
