@@ -4,6 +4,10 @@ import { distSqToSegment } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
 import { PATHS } from './plan.js';
 
+// Stenpiren is no stone quay but a concrete deck on pillars, with water running in under it: x0, z0, x1, z1.
+const PIER_DECK = [-625, 60, -505, 172];
+export const onPierDeck = (x, z) => x > PIER_DECK[0] && z > PIER_DECK[1] && x < PIER_DECK[2] && z < PIER_DECK[3];
+
 const NEAR = 14, BESIDE = 7, STEP = 6; // m from the water: a street or tram on a quay, a street on a river bank; between samples
 /** spacing, height above the coping, where the chain hangs and how far it sags; all in m */
 const KINDS = {
@@ -13,7 +17,7 @@ const KINDS = {
 };
 export const PARAPET = 0.6; // m above the street
 
-/** Gives each piece of shore in town its kind: e.edge = 'chain', 'rail', 'parapet' or nothing. */
+/** Gives each piece of shore in town its kind: e.edge = 'chain', 'rail', 'parapet', 'deck' (nothing stands on it) or nothing. */
 export function planEdges(shore, segments) {
   for (const s of segments) {
     if (s.tu || s.br || s.lv < 0 || (s.t === 'road' ? PATHS.has(s.c) || s.c === 'cycleway' || s.c === 'service' : s.c !== 'tram')) continue;
@@ -32,6 +36,7 @@ export function planEdges(shore, segments) {
       }
     }
   }
+  for (const e of shore.edges) if (e.p.harbour && onPierDeck(e.mx, e.mz)) e.edge = 'deck';
   // No odd piece between two alike, and none that stands alone.
   const runs = runsOf(shore.edges);
   for (let i = 1; i < runs.length - 1; i++) {
@@ -62,7 +67,7 @@ function runsOf(edges) {
 export function drawEdges(shore, structure, chains, posts, tubes, coping, open) {
   for (const run of runsOf(shore.edges)) {
     const kind = run[0].edge;
-    if (!kind) continue;
+    if (!KINDS[kind]) continue;
     const k = KINDS[kind], total = lengthOf(run), n = Math.max(1, Math.round((total - 0.8) / k.gap)), step = (total - 0.8) / n;
     let i = 0, from = 0, last = null;
     for (let j = 0; j <= n; j++) {

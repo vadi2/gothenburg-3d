@@ -12,7 +12,7 @@ npm run dev        # http://localhost:5173  (?ride&x=0&z=0 to start on the bike)
 
 ## Test
 ```bash
-npm run build && npm run smoke    # headless boot + 4 s ride, screenshots in test-results/
+npm run build && npm run smoke    # headless boot + short ride, screenshots in test-results/
 node tests/city.mjs               # 200 landings and short rides all over the map, about 30 s
 node tests/city-sense.mjs         # houses on streets, lamps in walls and other nonsense, about 15 s
 ```
@@ -32,6 +32,7 @@ python3 -I pipeline/extract_overture.py data-raw
 python3 -I pipeline/build_city.py data-raw public/data
 python3 -I pipeline/build_rocks.py data-raw public/data
 python3 -I pipeline/extend_water.py data-raw public/data     # the river beyond the edge of the map
+python3 -I pipeline/yard_piers.py public/data                 # the two piers under the shipyard cranes
 python3 -I pipeline/build_terrain.py data-raw public/data
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 ```

@@ -1,5 +1,6 @@
 #include "image.h"
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_IMPLEMENTATION
@@ -31,6 +32,12 @@ bool decodeAtlas(const std::vector<uint8_t>& png, Drawing& o) {
   o.px.assign(d, d + size_t(o.w) * o.h * 4); stbi_image_free(d);
   for (size_t i = 0; i < o.px.size(); i += 4) if (o.px[i + 3] < 255) for (size_t k = 0; k < 3; k++) o.px[i + k] = uint8_t(o.px[i + k] * o.px[i + 3] / 255); // premultiplied: no halo round what stands in a window
   return true;
+}
+void addRooms(const std::vector<uint8_t>& jpeg, Drawing& o) {
+  Drawing p; if (o.px.empty() || !decodeAtlas(jpeg, p)) return;
+  const int H = p.h * o.w / p.w; const size_t was = o.px.size(); o.px.resize(was + size_t(o.w) * H * 4);
+  for (int y = 0; y < H; y++) for (int x = 0; x < o.w; x++) memcpy(&o.px[was + (size_t(y) * o.w + x) * 4], &p.px[(size_t(y * p.h / H) * p.w + x * p.w / o.w) * 4], 4);
+  o.h += H;
 }
 bool writePng(const std::string& path, int w, int h, const uint8_t* rgb) {
   std::error_code e; if (auto dir = std::filesystem::path(path).parent_path(); !dir.empty()) std::filesystem::create_directories(dir, e);
