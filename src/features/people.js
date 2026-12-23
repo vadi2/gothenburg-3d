@@ -342,7 +342,8 @@ export default {
       const [p] = g.members, x = g.e ? g.e.xz[0] : g.x, z = g.e ? g.e.xz[1] : g.z;
       if ((g.mode !== 'path' && g.mode !== 'roam') || g.run || g.e?.steps || p.child) return;
       if (Math.hypot(x - STATION[0], z - STATION[1]) < STATION[2] && (p.seed * 53.3) % 1 < STATION[3]) {
-        for (const q of g.members) if (!q.child && (q === p || (q.seed * 7.7) % 1 < 0.7)) { q.luggage = chooseCase(q); q.pose = POSE_PULL; q.flags &= ~(F_TOTE | F_UMBRELLA); }
+        const last = g.members.at(-1), pulls = last.back > 0.5 ? [last] : g.members.filter((q) => !q.child && (q === p || (q.seed * 7.7) % 1 < 0.7)); // nobody walks where a suitcase rolls
+        for (const q of pulls) { q.luggage = chooseCase(q); q.pose = POSE_PULL; q.flags &= ~(F_TOTE | F_UMBRELLA); }
         g.cases = true; g.room = g.members.length < 2 ? 0.55 : 0.8;
         return;
       }
