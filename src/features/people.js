@@ -260,6 +260,7 @@ export default {
       const road = ctx.nearestRoad(x, z, 7, carRoad);
       return !!road && road.dist < road.seg.width / 2 + 0.3;
     }
+    const byPost = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0) || ctx.postAt?.(x, z, r, -1, 0) || ctx.postAt?.(x, z, r, 0, 1) || ctx.postAt?.(x, z, r, 0, -1);
     /** Room for a chat circle: nothing solid within arm's length either. */
     const cramped = (x, z) => badSpot(x, z) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => solidAt(x + i, z + j));
     const inPlaza = (it, x, z) => pointInRing(x, z, it.rings[0]) && !it.rings.slice(1).some((r) => pointInRing(x, z, r));
@@ -357,6 +358,18 @@ export default {
         if (!p) return;
         if (standing) addGroup({ mode: 'stand', x: p[0], z: p[1], y: 0.05, members: rand() < 0.3 ? [person(0, 0, 0, POSE_PHONE)] : circle(rand() < 0.6 ? 2 : rand() < 0.7 ? 3 : 4) });
         else { const members = company(); addGroup({ mode: 'roam', it, x: p[0], z: p[1], tx: p[0], tz: p[1], y: 0.05, members, speed: pace(members) }); }
+      } else if (it.kind === 'platform') {
+        const { kerb, w } = it.on, pair = w > 1.7 && rand() < 0.25;
+        for (let t = 0; t < 8; t++) {
+          // Mostly where the front half of the tram stops, a good step back from the kerb.
+          const k = kerb[Math.min(kerb.length - 3, 2 + Math.floor((1 - rand() ** 1.5) * (kerb.length - 4)))], o = pair ? w / 2 + 0.15 : between(0.75, w - 0.3);
+          const x = k.x + k.rx * o, z = k.z + k.rz * o;
+          if (badSpot(x, z) || byPost(x, z, pair ? 0.5 : 0.4) || it.taken.some((q) => Math.hypot(q[0] - x, q[1] - z) < 1.3)) continue;
+          it.taken.push([x, z]);
+          const members = pair ? circle(2) : [person(0, 0, 0, rand() < 0.45 ? POSE_PHONE : POSE_NONE)];
+          addGroup({ mode: 'stand', waiting: true, x, z, y: 0.3, h: Math.atan2(-k.rx, -k.rz) + between(-0.7, 0.7), members });
+          return;
+        }
       } else if (it.kind === 'bench') {
         if (solidAt(it.x, it.z) || solidAt(it.x + Math.sin(it.h) * 0.5, it.z + Math.cos(it.h) * 0.5)) return;
         const two = rand() < 0.4, side = between(0.3, 0.5) * (rand() < 0.5 ? 1 : -1);
@@ -398,15 +411,29 @@ export default {
     const GROUP_SIZE = 1.4;
     function populate(cell) {
       for (const it of cell.items) {
+        if (it.taken) it.taken.length = 0;
         const n = it.pop / (it.kind !== 'path' && it.kind !== 'plaza' ? 1 : GROUP_SIZE);
         for (let k = Math.floor(n + rand()); k > 0; k--) spawnOn(it);
       }
     }
 
     // ---------- Keep the surroundings populated.
+    let onPlatforms = false;
+    /** The tram platforms are laid some seconds after the start. */
+    function addPlatforms() {
+      onPlatforms = true;
+      for (const on of ctx.platforms) {
+        if (on.w < 1.3 || on.kerb.length < 8) continue; // no room to stand back
+        const { x, z } = on.kerb[on.kerb.length >> 1], c = cellAt(x, z), pop = Math.min(8, 2 + density(x, z) * 25);
+        const it = { kind: 'platform', x, z, on, pop, taken: [] };
+        c.items.push(it); c.pop += pop;
+        if (c.active) for (let k = Math.floor(pop + rand()); k > 0; k--) spawnOn(it);
+      }
+    }
     let active = [], since = 1e9; // since: seconds since the last refresh
     const reach = Math.ceil((RADIUS + CELL) / CELL);
     function refresh(fx, fz) {
+      if (!onPlatforms && ctx.platforms) addPlatforms();
       active = active.filter((c) => (c.active = Math.hypot(c.x - fx, c.z - fz) < RADIUS + KEEP));
       const kept = [];
       count = 0;
