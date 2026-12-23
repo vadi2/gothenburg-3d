@@ -2,11 +2,12 @@
 // material, and helpers that swap an extruded data footprint for a model standing on the terrain.
 // Used by the landmarks-*.js features: `const { kit, mat, group, replace, site, circle, solid } = await createSites(ctx, name)`.
 import { flatNormals, flatToXZArray, pointInRing } from './geo.js';
+import { Grid } from './spatial.js';
 
 export const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
   rubble: '#a39d8f', rubbleDark: '#7d786d', // granite as rough blocks, for ramparts and footings; the two above are cut smooth
-  yellow: '#b8a37c', yellowDark: '#94805d', roofing: '#6f726e',
+  yellow: '#b6a588', yellowDark: '#928367', roofing: '#6f726e',
   brick: '#75574c', brickDark: '#5f483f', tile: '#a8604a', copper: '#7fb8a2', ochre: '#d3c199', trim: '#f1e8d0',
   bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#3f6f7c', spray: '#dfeaee', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
 };
@@ -25,6 +26,17 @@ export const kindOf = (hex) => KIND_OF.get(hex) ?? 0;
 
 /** Everything a landmark feature needs; `closed` = the models have no open undersides,
  * `flood` = strength of the floodlights at night. Call it before `buildings` runs, so the footprints it replaces are not extruded. */
+const indexes = new WeakMap();
+/** The buildings by their first corner. Shared by all landmark features, which only ever take buildings away. */
+function byCorner(buildings) {
+  let grid = indexes.get(buildings);
+  if (!grid) {
+    indexes.set(buildings, (grid = new Grid(100)));
+    for (const b of buildings) { const [x, y] = b.r[0]; grid.insert(b, x / 10, -y / 10, x / 10, -y / 10); }
+  }
+  return grid;
+}
+
 export async function createSites(ctx, featureName, { closed = false, flood = 1 } = {}) {
   const { THREE } = ctx;
   const kit = createKit(THREE);
@@ -40,11 +52,14 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   const { buildings } = await ctx.load('buildings');
   /** Remove the data building under (x, z); its true outline stays as our collider unless it is not `solid`. `reach` = distance to its first corner. */
   const replace = (x, z, { solid = true, reach = 80 } = {}) => {
-    const i = buildings.findIndex((b) => {
+    let i = Infinity; // the first in the list, should several overlap
+    for (const b of byCorner(buildings).near(x, z, reach)) {
       const p = b.r[0];
-      return Math.abs(p[0] / 10 - x) < reach && Math.abs(-p[1] / 10 - z) < reach && pointInRing(x, z, flatToXZArray(p));
-    });
-    if (i < 0) { console.warn(`[${featureName}] no building at ${x},${z}`); return null; }
+      if (!(Math.abs(p[0] / 10 - x) < reach && Math.abs(-p[1] / 10 - z) < reach && pointInRing(x, z, flatToXZArray(p)))) continue;
+      const at = buildings.indexOf(b);
+      if (at >= 0) i = Math.min(i, at); // -1: replaced before
+    }
+    if (i === Infinity) { console.warn(`[${featureName}] no building at ${x},${z}`); return null; }
     const b = buildings[i], last = buildings.pop(); // houses take their colour from their place in the list, so keep the rest in order
     if (last !== b) buildings[i] = last;
     const ring = flatToXZArray(b.r[0]);
@@ -164,7 +179,7 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        ${physical ? 'if (abs(vKind - 1.5) < 0.6) { float gone = vKind > 1.5 && vPane < 0.5 ? 0.0 : photoOn; if (gone < 1.0) normal = normalize(mix(masonry(normal), normal, gone)); }' : ''}
+        ${physical ? 'if (abs(vKind - 1.5) < 0.6 && !(vKind > 1.5 && vPane > 1.5)) { float gone = vKind > 1.5 && vPane < 0.5 ? 0.0 : photoOn; if (gone < 1.0) normal = normalize(mix(masonry(normal), normal, gone)); }' : ''}
         if (sPhoto.tilt != vec2(0.0)) { vec3 east = normalize(vAlong); normal = photoBend(normal, east, cross(normal, east), sPhoto.tilt); }
         if (vKind > 13.5 && vKind < 15.5) { // no pane is quite upright or quite flat, so each mirrors its own piece of the street
           float bend = sNoise(vSurf * 0.8 + vPane * 5.0) - 0.5;
@@ -204,7 +219,7 @@ varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong
 Photo sPhoto = PHOTO_NONE;
 int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
-  return k == 1 ? (c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (vPane > 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
+  return k == 1 ? (c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
 }
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
@@ -266,6 +281,10 @@ vec3 drawn(vec3 c) {
     c *= mix(vec3(1.04, 1.01, 0.98), vec3(0.76, 0.74, 0.78), dark);
     return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.22, c * 0.8 + 0.09, px);
   }
+  if (k == 2 && vPane > 1.5) { // sawn slabs of marble with thin joints: clouded, veined, no two alike
+    float vein = sNoise(vec2(p.x * 0.7 + p.y * 0.5, p.y * 2.2 - p.x * 0.6) + 3.0 * sNoise(p * 0.8 + 5.0));
+    return sBlocks(c * (0.86 + 0.2 * sNoise(p * 1.7 + 60.0) + 0.08 * vein) * mix(vec3(1.0), vec3(1.04, 0.99, 0.9), sNoise(p * 0.6 + 20.0)), p, vec2(1.7, 0.92), 0.012, 0.24, c * 0.6, px);
+  }
   if (k == 2) return sBlocks(c * (0.94 + 0.12 * sNoise(p * 6.0)), p, vec2(1.05, 0.48), 0.035, 0.3, c * 0.5, px);
   if (k == 3) { // tiles from several firings, replaced here and there, and moss creeping up from the eaves
     float close = 1.0 - smoothstep(0.2, 0.6, max(px.x / 0.24, px.y / 0.36)), one = sHash(floor(p / vec2(0.24, 0.36) + 0.5) + 71.0) - 0.5;
@@ -317,7 +336,7 @@ vec3 surface(vec3 c) {
     c *= 1.0 - (k == 1 ? 1.0 : 0.6) * vec3(0.26, 0.28, 0.32) * smoothstep(0.2, 0.8, streak) * smoothstep(1.0, 4.0, vSpot.y) - vec3(0.16, 0.18, 0.21) * foot;
   }
   if (photoOf(vec3(1.0)) < 0 || photoOn <= 0.0) return drawn(c);
-  if (k == 6 || k == 8 || k == 19 || (k == 2 && vPane < 0.5)) return drawn(c) * mix(vec3(1.0), sPhoto.tint, photoOn); // the photo has the grain, not the joints
+  if (k == 6 || k == 8 || k == 19 || (k == 2 && abs(vPane - 1.0) > 0.5)) return drawn(c) * mix(vec3(1.0), sPhoto.tint, photoOn); // the photo has the grain, not the joints
   vec3 real = c * sPhoto.tint;
   if (k == 1) real *= mix(vec3(1.05, 1.02, 0.99), vec3(0.8, 0.78, 0.81), 0.8 * sNoise(p * vec2(0.4, 0.6) + 20.0) * (0.3 + sNoise(p * vec2(1.5, 3.2) + 5.0))); // batches from different kilns
   if (k == 3) real = mix(real, vec3(0.09, 0.095, 0.055), 0.4 * smoothstep(0.55, 0.85, sNoise(p * vec2(1.1, 0.5) + 51.0))); // moss
@@ -335,11 +354,11 @@ vec2 surfaceFinish(inout vec3 c) {
   }
   if (k == 12) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0), 0.75);
   if (k == 5) return vec2((0.5 + 0.25 * sNoise(vSurf * vec2(2.0, 0.4))) * wet, 0.25);
-  if (k == 11) return vec2(0.12, 0.0);
+  if (k == 11) return vec2(1.0, 0.0); // wetLook() does the mirroring
   if (k == 20) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0 + 40.0), 0.0);
   if (k == 7 || k == 10) return vec2(0.55 * wet, 0.0);
   if (k == 3 || k == 4) return vec2(0.8 * wet, 0.0);
-  if (k == 2 || k == 8 || k == 19) return vec2(0.88 * wet, 0.0);
+  if (k == 2 || k == 8 || k == 19) return vec2((k == 2 && vPane > 1.5 ? 0.6 : 0.88) * wet, 0.0);
   return vec2(k == 0 ? 0.7 : 1.0, 0.0);
 }
 // Water mirrors the sky more the lower you look. In rain stone darkens, and level stone shines.
@@ -348,13 +367,21 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
   float facing = clamp(dot(n, v), 0.0, 1.0), glance = pow(1.0 - facing, 4.0);
   if (k == 11) {
     // Rings spread from where Poseidon's jets land, six 4.9 m out and six 2.3 m out between them, and foam gathers there.
-    float d = length(vSpot.xz), t = uClock, turn = atan(vSpot.z, vSpot.x) * 0.95493;
-    vec2 away = vec2(length(vec2((fract(turn + 0.5) - 0.5) * 1.0472 * d, d - 4.9)), length(vec2((fract(turn) - 0.5) * 1.0472 * d, d - 2.3)));
-    float r = vPane > 0.5 ? min(away.x, away.y) : 9.0, chop = sNoise(vSpot.xz * 5.0 + t * 0.9) + sNoise(vSpot.zx * 9.0 - t * 1.3) - 1.0;
-    float w = 0.7 * sin(r * 26.0 - t * 9.0) * exp(-r * 2.6) + 0.9 * chop + 0.5 * (sNoise(vSpot.xz * 1.3 - t * 0.3) - 0.5);
-    float foam = smoothstep(0.42, 0.08, r + 0.35 * (sNoise(vSpot.xz * 14.0 + t * 3.0) - 0.5));
-    vec3 sky = pow(uHorizon, vec3(2.2)) * (1.0 - 0.8 * uNight);
-    return mix(mix(c * (0.75 + 0.2 * w), sky, clamp(0.04 + 0.6 * glance + 0.08 * w, 0.0, 0.8)), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.55 * foam);
+    vec2 q = vSpot.xz;
+    float d = length(q), t = uClock, turn = atan(q.y, q.x) * 0.95493, calm = 1.0 / (1.0 + 30.0 * length(fwidth(q)));
+    vec2 out1 = vec2((fract(turn + 0.5) - 0.5) * 1.0472 * d, d - 4.9), out2 = vec2((fract(turn) - 0.5) * 1.0472 * d, d - 2.3);
+    vec2 from = dot(out1, out1) < dot(out2, out2) ? out1 : out2;
+    float r = vPane > 0.5 ? length(from) : 9.0;
+    // The slope of the surface: rings running outwards, and the chop they leave behind.
+    vec2 radial = q / max(d, 0.01), away = (from.x * vec2(-radial.y, radial.x) + from.y * radial) / max(r, 0.01);
+    vec2 slope = away * cos(r * 26.0 - t * 9.0) * exp(-r * 1.9) * 0.5
+      + 0.34 * vec2(sNoise(q * 4.0 + t * 0.9) - 0.5, sNoise(q.yx * 4.0 - t * 0.8 + 31.0) - 0.5) + 0.3 * vec2(sNoise(q * 9.0 - t * 1.4 + 7.0) - 0.5, sNoise(q.yx * 9.0 + t * 1.2 + 57.0) - 0.5);
+    vec3 m = normalize(n + mat3(viewMatrix) * vec3(slope.x, 0.0, slope.y) * (0.25 + 0.75 * calm)), back = reflect(-v, m) * mat3(viewMatrix);
+    float foam = smoothstep(0.42, 0.08, r + 0.35 * (sNoise(q * 14.0 + t * 3.0) - 0.5));
+    vec3 sky = pow(uHorizon, vec3(2.2)) * (1.0 - 0.8 * uNight), town = sky * vec3(0.3, 0.25, 0.18);
+    vec3 mirror = mix(town, sky * mix(vec3(1.0), vec3(0.4, 0.58, 0.85), smoothstep(0.2, 0.9, back.y)), smoothstep(0.12, 0.3, back.y)); // houses low down, blue overhead
+    float share = 0.02 + 0.98 * pow(1.0 - clamp(dot(m, v), 0.0, 1.0), 5.0);
+    return mix(mix(c * (0.55 + 0.45 * uNight), mirror, share), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.5 * foam);
   }
   if (k == 13) return mix(pow(uHorizon, vec3(2.2)) * 0.45, c, 0.2 + 0.8 * (1.0 - facing)); // clear water, bright at the rim of the jet
   if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16)) return c;

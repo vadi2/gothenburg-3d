@@ -2,6 +2,7 @@
 // Data is stored in decimetres, x = east, y = north (see pipeline/build_city.py).
 // three.js world: x = east (m), y = up (m), z = -north (m).
 import * as THREE from 'three';
+import { packRibbons, ribbonMesh } from './ribbons.js';
 
 export const DM = 0.1;
 
@@ -122,64 +123,15 @@ function ringToV2(flat) {
   return pts;
 }
 
-const TIP = 5, NONE = []; // triangles in a rounded end
 /**
- * Build flat ribbons (roads, rails, paths) along polylines.
- * items: [{ xz: Float64Array, width, color: THREE.Color, y, colors: a colour per piece, instead of color, tips: 1 to round off
- *   the first end, 2 the last, 3 both }]
+ * Build flat ribbons (roads, rails, paths) along polylines: see ribbons.js for the items.
  * Returns a non-indexed BufferGeometry with position + color + normal.
  */
-export function buildRibbons(items, heightAt = () => 0) {
-  let quads = 0, longest = 0, tips = 0;
-  for (const it of items) {
-    const n = it.xz.length / 2;
-    if (n >= 2) { quads += n - 1; longest = Math.max(longest, n); if (it.tips) tips += (it.tips & 1) + (it.tips >> 1); }
-  }
-  const pos = new Float32Array(quads * 18 + tips * TIP * 9), col = new Float32Array(pos.length);
-  const L = new Float64Array(longest * 3), R = new Float64Array(longest * 3);
-  let o = 0;
-  const put = (a, i) => { pos[o] = a[i]; pos[o + 1] = a[i + 1]; pos[o + 2] = a[i + 2]; o += 3; };
-  for (const it of items) {
-    const p = it.xz, n = p.length / 2;
-    if (n < 2) continue;
-    const hw = it.width / 2, yo = it.y ?? 0.05;
-    for (let i = 0; i < n; i++) {
-      const x = p[2 * i], z = p[2 * i + 1];
-      let nx = 0, nz = 0, px = 0, pz = 0;
-      if (i > 0) { const dx = x - p[2 * i - 2], dz = z - p[2 * i - 1]; const l = Math.sqrt(dx * dx + dz * dz) || 1; px = -dz / l; pz = dx / l; nx += px; nz += pz; }
-      if (i < n - 1) { const dx = p[2 * i + 2] - x, dz = p[2 * i + 3] - z; const l = Math.sqrt(dx * dx + dz * dz) || 1; nx += -dz / l; nz += dx / l; }
-      const nl = Math.sqrt(nx * nx + nz * nz) || 1; nx /= nl; nz /= nl;
-      // Miter, clamped so sharp corners don't spike.
-      let m = 1;
-      if (i > 0 && i < n - 1) m = Math.min(1 / Math.max(Math.abs(px * nx + pz * nz), 0.3), 2.5);
-      const lx = x + nx * hw * m, lz = z + nz * hw * m, rx = x - nx * hw * m, rz = z - nz * hw * m;
-      L[3 * i] = lx; L[3 * i + 1] = heightAt(lx, lz) + yo; L[3 * i + 2] = lz;
-      R[3 * i] = rx; R[3 * i + 1] = heightAt(rx, rz) + yo; R[3 * i + 2] = rz;
-    }
-    for (let i = 0; i < n - 1; i++) {
-      const a = 3 * i, b = a + 3, c = it.colors?.[i] ?? it.color;
-      for (let k = o; k < o + 18; k += 3) { col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b; }
-      // Two triangles, CCW from above.
-      put(L, a); put(L, b); put(R, a); put(R, a); put(L, b); put(R, b);
-    }
-    for (const end of it.tips ? [1, 2] : NONE) if (it.tips & end) {
-      // A fan from one corner around the end, a little flatter than half a circle.
-      const i = end === 1 ? 0 : n - 1, j = end === 1 ? 1 : n - 2, x = p[2 * i], z = p[2 * i + 1], l = Math.hypot(x - p[2 * j], z - p[2 * j + 1]) || 1;
-      const ux = (x - p[2 * j]) / l * hw, uz = (z - p[2 * j + 1]) / l * hw, c = it.colors?.[end === 1 ? 0 : n - 2] ?? it.color;
-      const at = (k) => { const a = (Math.PI * k) / (TIP + 1), s = Math.sin(a) * 0.8, q = Math.cos(a), px = x + ux * s - uz * q, pz = z + uz * s + ux * q; return [px, heightAt(px, pz) + yo, pz]; };
-      const first = at(0);
-      for (let k = 1, q = at(1); k <= TIP; k++) {
-        const r = at(k + 1);
-        for (let m = o; m < o + 9; m += 3) { col[m] = c.r; col[m + 1] = c.g; col[m + 2] = c.b; }
-        put(first, 0); put(q, 0); put(r, 0);
-        q = r;
-      }
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(flatNormals(pos), 3));
+export function buildRibbons(items, heightAt) {
+  const { position, color } = ribbonMesh(packRibbons(items), heightAt), g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(color, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(flatNormals(position), 3));
   return g;
 }
 

@@ -2,7 +2,6 @@
 // A soft dark patch lies under the rider, people, cars and all that is listed in ctx.posts (lamps, benches, trees,
 // bollards, parked bikes ...), near the camera only. One draw call, at both quality levels.
 import { Grid } from '../core/spatial.js';
-import { slice } from './street-index.js';
 
 const REACH = 42, MAX = 700;      // m from the camera; patches at a time
 const SPREAD = 0.45, WIDER = 0.35; // m: how far beyond the thing itself the ground is darker; more for each metre it is wide
@@ -34,16 +33,16 @@ export default {
     }
 
     /** Height of what is under foot: people.js knows about kerbs and pavements. */
-    const surface = (x, z) => { const h = ctx.heightAt(x, z); return h + (ctx.floor?.above(x, z, h) ?? 0.05); };
+    const surface = (x, z, y) => { const h = ctx.heightAt(x, z, y); return h + (ctx.floor?.above(x, z, h) ?? 0.05); };
 
     ctx.onUpdate((dt) => {
       if (work || taken < ctx.posts.length) {
-        const t0 = performance.now();
-        do {
+        ctx.spare(() => {
           work ||= sort(ctx.posts[taken++]);
           if (work.next().done) work = null;
           added = true;
-        } while ((work || taken < ctx.posts.length) && performance.now() - t0 < slice(dt) / 3);
+          return !work && taken === ctx.posts.length;
+        });
       }
       const eye = camera.position;
       patches.begin();
@@ -59,7 +58,7 @@ export default {
         for (const p of still) p.y = p.top ?? surface(p.x, p.z);
       }
       const pl = ctx.player;
-      if (ctx.mode === 'ride' && pl) patches.add(pl.position.x, surface(pl.position.x, pl.position.z), pl.position.z, 0.04, 0.8, pl.heading, DARK.rider);
+      if (ctx.mode === 'ride' && pl) patches.add(pl.position.x, surface(pl.position.x, pl.position.z, pl.position.y), pl.position.z, 0.04, 0.8, pl.heading, DARK.rider);
       for (const v of ctx.traffic?.vehicles || []) {
         if (!v.gone && Math.abs(v.x - eye.x) < REACH && Math.abs(v.z - eye.z) < REACH) patches.add(v.x, v.y + 0.02, v.z, v.type.width / 2 - 0.12, v.type.length / 2 - 0.1, v.heading, DARK.vehicle);
       }

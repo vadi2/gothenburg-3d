@@ -755,6 +755,7 @@ export default {
       const probe = new THREE.Group();
       probe.add(...crowds.map((c) => c.mesh));
       ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(...crowds.map((c) => c.mesh)));
+      for (const c of crowds) ctx.prepare(c.mesh); // their shadows
     }
 
     function draw(c, g, p, x, y, z, h, phase, amp, pose) {
@@ -795,9 +796,7 @@ export default {
     ctx.onUpdate((dt) => {
       if (!indexed) {
         if (!indexing) return;
-        // ~5 ms per frame; more on machines whose frames are slow anyway.
-        const until = performance.now() + Math.max(5, dt * 200);
-        while (performance.now() < until) if (indexing.next().done) { indexed = true; createCrowds(); ctx.mark('peopleIndexed'); break; }
+        if (ctx.spare(() => indexing.next().done)) { indexed = true; createCrowds(); ctx.mark('peopleIndexed'); }
         return;
       }
       if (!warm) return;

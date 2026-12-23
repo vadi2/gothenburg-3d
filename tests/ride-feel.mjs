@@ -4,6 +4,7 @@
 // --part=1/2 is the bike and the camera on the open road, --part=2/2 street furniture, gateways and landings; run-all.mjs runs both.
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { drawing, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -45,9 +46,16 @@ try {
   const streetRides = part !== 1 && (async () => {
     const street = await browser.newPage({ viewport: { width: 320, height: 180 } });
     street.on('pageerror', (e) => errors.push(String(e)));
+    await startUndrawn(street); // the lists of posts arrive one per frame, and nobody looks at those frames
     await street.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,bridges,passages,canopies,posts,furniture,street-details,catenary,bike-share`);
     const KINDS = ['lamp', 'bench', 'bin', 'postbox', 'bollard', 'rack', 'bike', 'sign', 'signal', 'stop', 'shelter', 'mast', 'dock'];
-    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 });
+    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 }).catch(async (e) => {
+      const state = street.evaluate(() => JSON.stringify({ ready: window.__game?.ready, errors: window.__game?.errors, loading: document.getElementById('loading-msg')?.textContent, posts: window.__game?.ctx.stats.postsMs, timings: window.__game?.ctx.timings }));
+      console.log('The city when time was up:', await Promise.race([state, new Promise((r) => setTimeout(r, 20_000, 'no answer in 20 s'))]).catch(String));
+      throw e;
+    });
+    await street.evaluate(() => { window.__game.ctx.renderer.setAnimationLoop(null); }); // or one more frame of the whole city slips in
+    await drawing(street, true);
     // Things right in front of the lens are there or gone, not half there as grain: walk up to a road sign, stopping at every 2 cm.
     const lens = await street.evaluate(() => {
       const { ctx, player: p } = window.__game, { renderer, scene, camera: cam } = ctx, N = 16;
@@ -183,6 +191,26 @@ try {
           ctx._update(1 / 60);
         }
         return { there: k === way.length, y: Math.round((p.position.y - ctx.groundAt(...end)) * 10) / 10 };
+      });
+    });
+    // Over Älvsborgsbron from hill to hill, both ways, on the right-hand carriageway: high enough for ships, no steep slopes, no stops.
+    below.high = await street.evaluate(() => {
+      const { ctx, player: p } = window.__game;
+      return [[[-3747, 2212], [-4010, 1420]], [[-4006, 1414], [-3743, 2198]]].map(([a, b]) => {
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l;
+        p.spawn(...a, Math.atan2(ux, uz)); p.position.y = ctx.heightAt(...a);
+        let u = 0, n = 0, top = 0, steep = 0, y0 = p.position.y, u0 = 0;
+        for (; n < 60 * 150 && u < l - 5; n++) {
+          const dx = p.position.x - a[0], dz = p.position.z - a[1], ahead = Math.atan2(ux * 12 - (dx - ux * u), uz * 12 - (dz - uz * u));
+          u = dx * ux + dz * uz;
+          const off = Math.atan2(Math.sin(ahead - p.heading), Math.cos(ahead - p.heading));
+          p.autopilot = { steer: Math.max(-1, Math.min(1, off * 2)), throttle: 1, boost: true };
+          ctx._update(1 / 60);
+          top = Math.max(top, p.position.y);
+          if (u - u0 > 10) { steep = Math.max(steep, Math.abs(p.position.y - y0) / (u - u0)); u0 = u; y0 = p.position.y; }
+        }
+        p.autopilot = null;
+        return { metres: Math.round(u), of: Math.round(l), top: Math.round(top), steep: Math.round(steep * 100) / 100, seconds: Math.round(n / 60) };
       });
     });
     // Landings all over the city: over the roofs, not through them, and never whipping round.
@@ -456,6 +484,7 @@ try {
     const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
     check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20°`);
     check('ramps and stairs lead up to Hisingsbron and a footbridge, and down again', below.ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
+    check('Älvsborgsbron carries you high over the river', below.high.every((r) => r.metres > r.of - 10 && r.top > 40 && r.steep < 0.15), JSON.stringify(below.high));
     check('street furniture is solid', Object.values(posts).every((r) => r.rides > 5 && r.met > r.rides * 0.8) && sum('through') === 0, `${sum('through')} of ${sum('rides')} rides went through; ${Object.entries(posts).map(([k, r]) => `${k} ${r.met}/${r.rides}`).join(', ')}`);
     check('street furniture rarely stops the bike', sum('stopped') < sum('rides') * 0.15, `${sum('stopped')} of ${sum('rides')} rides: ${Object.entries(posts).filter(([, r]) => r.stopped).map(([k, r]) => `${k} ${r.stopped}`).join(', ')}`);
     check('lamps stand beside the paths', lampsInWay < 0.02, `${(lampsInWay * 100).toFixed(1)}% stand on one`);

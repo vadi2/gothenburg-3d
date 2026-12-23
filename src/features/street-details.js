@@ -1,18 +1,19 @@
 // Street-level details: kerbs + pavements, zebra crossings, lane markings, traffic signals, crossing signs,
-// bollards, bins, post boxes, bike racks and bus-stop shelters.
+// bollards, bins, post boxes, bike racks (street-bikes.js) and bus-stop shelters.
 //
 // Nothing here is visible from high up, so nothing is built at load time:
 //  - kerbs, pavements and painted markings are merged per TILE and built lazily around the camera;
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
 import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { streetIndex, along, slice, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetIndex, along, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
 import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
-import { offPath, racksOffPaths } from './furniture.js';
+import { offPath } from './furniture.js';
+import { parkBikes, placeHoops } from './street-bikes.js';
 import { inInnerCity } from '../core/street-stone.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
 import { likeMesh } from '../core/warm-programs.js';
@@ -35,6 +36,8 @@ export default {
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
+    // Asked for here and not in setup(), which may run after the photos have been loaded. Covers street-wear.js too.
+    const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs']);
 
     let tiles = null, props = null;
     function* setup() {
@@ -42,22 +45,32 @@ export default {
       const crossings = findCrossings(points.crossing, streets, points.traffic_signals);
       ctx.stats.zebraCrossings = crossings.list.length;
       yield;
-      tiles = createTiles(ctx, group, streets, crossings);
+      tiles = createTiles(ctx, group, streets, crossings, photo);
       yield;
       props = yield* createProps(ctx, group, streets, crossings, points);
-      ctx.stats.streetProps = props.counts;
     }
+    function* parkBikes() { yield* props.parkBikes(); ctx.stats.streetProps = props.counts; }
+    // Bikes come after the trees, if there are any: they stand between the trunks.
+    const treeless = !(new URLSearchParams(location.search).get('only') ?? 'trees').split(',').includes('trees');
     // Setup runs in slices during the first frames, so it does not delay `ready`.
-    let work = setup();
+    let work = setup(), parking = null;
 
     ctx.onUpdate((dt) => {
       if (work) {
-        const t0 = performance.now();
         try {
-          while (work && performance.now() - t0 < slice(dt)) if (work.next().done) work = null;
+          if (ctx.spare(() => work.next().done)) work = null;
         } catch (err) {
           console.error('[feature street-details]', err);
           work = null; // the city works without the details
+        }
+      }
+      if (props && !ctx.stats.streetProps && parking !== false && (ctx.trees || treeless)) {
+        try {
+          parking ??= parkBikes();
+          ctx.spare(() => parking.next().done);
+        } catch (err) {
+          console.error('[feature street-details]', err);
+          parking = false;
         }
       }
       const cam = ctx.camera.position;
@@ -65,7 +78,7 @@ export default {
       group.visible = height < MAX_ALTITUDE;
       if (!group.visible) return;
       tiles?.fade(Math.min(1, (MAX_ALTITUDE - height) / (MAX_ALTITUDE - WHOLE_ALTITUDE)));
-      if (!work) tiles?.update(cam.x, cam.z, dt);
+      if (!work) tiles?.update(cam.x, cam.z);
       props?.update(cam.x, cam.z, dt);
     });
   },
@@ -97,7 +110,7 @@ function findCrossings(flat = [], streets, signals = []) {
 }
 
 // ---------- Kerbs, pavements and zebra stripes, merged per tile.
-function createTiles(ctx, group, streets, crossings) {
+function createTiles(ctx, group, streets, crossings, photo) {
   const { THREE } = ctx;
   const key = (x, z) => `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
   const content = new Map();
@@ -119,7 +132,7 @@ function createTiles(ctx, group, streets, crossings) {
   const mat = dissolve(new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
     ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   }), shown);
-  photographed(mat, ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs']));
+  photographed(mat, photo);
   ctx.prepare(likeMesh(mat));
   const built = new Map(); // key -> Mesh | null (empty)
   let job = null;          // the tile being built: { k, steps }
@@ -132,7 +145,7 @@ function createTiles(ctx, group, streets, crossings) {
     let n = 0;
     for (const p of src.streets) { if (++n % 8 === 0) yield; wear.street(p, flat); }
     const rails = [];
-    for (const p of src.tracks) { if (++n % 8 === 0) yield; rails.push(wear.track(p, flat)); }
+    for (const p of src.tracks) { if (++n % 8 === 0) yield; rails.push(wear.track(p, flat, crossings)); }
     for (const rail of rails) rail();
     for (const p of src.kerbs) {
       if (++n % 8 === 0) yield;
@@ -153,6 +166,7 @@ function createTiles(ctx, group, streets, crossings) {
     if (!out.pos.length && !over.length) return null;
     if (over.length) made.add(...over);
     group.add(made);
+    ctx.prepare(made, true);
     if (!out.pos.length) return made;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3));
@@ -169,7 +183,7 @@ function createTiles(ctx, group, streets, crossings) {
   return {
     /** 0: nothing to see, 1: everything. */
     fade(amount) { shown.value = amount; wear.fade(amount); },
-    update(x, z, dt) {
+    update(x, z) {
       const R = Math.ceil(VIEW / TILE), cx = Math.floor(x / TILE), cz = Math.floor(z / TILE);
       const missing = [];
       for (let ix = cx - R; ix <= cx + R; ix++) for (let iz = cz - R; iz <= cz + R; iz++) {
@@ -182,17 +196,17 @@ function createTiles(ctx, group, streets, crossings) {
       if (!missing.length && !job && ctx.trees) for (const [k, made] of built) if (made?.userData.beforeTrees) { missing.push({ k, d: 0 }); break; }
       if (missing.length || job) {
         missing.sort((a, b) => a.d - b.d);
-        const t0 = performance.now();
         let next = 0;
-        do {
+        ctx.spare(() => {
           job ??= next < missing.length ? { k: missing[next].k, steps: build(missing[next++].k) } : null;
-          if (!job) break;
+          if (!job) return true;
           const { done, value } = job.steps.next();
-          if (!done) continue;
+          if (!done) return false;
           drop(built.get(job.k));
           built.set(job.k, value);
           job = null;
-        } while (performance.now() - t0 < slice(dt));
+          return false;
+        });
       }
       for (const [k, m] of built) {
         const [ix, iz] = k.split(',').map(Number);
@@ -256,6 +270,8 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
   const near = p.hw + KERB_W / 2, mid = p.hw + PAVE_W / 2, far = p.hw + KERB_W + PAVE_W;
   if (streets.covering(qx(near), qz(near), M_CUT, 0.15)) return NONE;
+  // Two carriageways that meet between a pair of tram tracks: one street, no kerb between the tracks.
+  if ([near - 1.6, near + 1.6].every((d) => streets.covering(qx(d), qz(d), M_RAIL)) && streets.covering(qx(near + 1.6), qz(near + 1.6), CARS)) return NONE;
   let state = crossings.near(x, z, 2) ? DROPPED : FULL;
   for (const d of [near, mid, far]) {
     if (streets.covering(qx(d), qz(d), M_CUT)) { state = KERB_ONLY; break; }
@@ -415,7 +431,7 @@ function* createProps(ctx, group, streets, crossings, points) {
   const SHELTER = { gone: 1.6, half: [2, 0.8] }; // a shelter is in the way when the camera is nearly under its roof
   const glass = clearLens(new THREE.MeshLambertMaterial({ color: '#bcd6dc', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }), SHELTER);
   const glow = clearLens(new THREE.MeshBasicMaterial());
-  const kinds = [];
+  const kinds = [], all = new THREE.Object3D(); // shown once the shaders of all kinds are ready
   // Painted steel: in Cinematic it shines, and shows the sky.
   const steel = (size) => {
     if (ctx.quality !== 'cinematic') return clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }), size);
@@ -432,9 +448,8 @@ function* createProps(ctx, group, streets, crossings, points) {
     mesh.castShadow = shadow;
     mesh.frustumCulled = false; // instances always surround the camera
     mesh.count = 0;
-    group.add(mesh);
+    all.add(mesh);
     if (items[0].color) mesh.setColorAt(0, items[0].color);
-    ctx.prepare(mesh);
     const k = { mesh, items, near: [], from: near ? FINE : 0, to: Infinity };
     kinds.push(k);
     return k;
@@ -481,22 +496,9 @@ function* createProps(ctx, group, streets, crossings, points) {
     if (free(x, z) && free(x + (dx / d) * 0.85, z + (dz / d) * 0.85)) { r.x = x; r.z = z; }
   }
   yield;
-  const racks = yield* racksOffPaths(ctx, streets, parking); // last: a free footpath matters more
   kind(binGeo(THREE), lambert, bins, { near: fine.binFine });
   kind(postBoxGeo(THREE), lambert, boxes, { near: fine.postBoxFine });
   kind(bollardGeo(THREE), lambert, bollards, { near: fine.bollardFine });
-  kind(rackGeo(THREE), lambert, racks, { near: fine.rackFine });
-
-  // A few parked bikes per rack.
-  const PAINTS = ['#26282b', '#8d2f2a', '#2c4d73', '#d8d4c8', '#3f6b4c', '#6e7378'].map((c) => new THREE.Color(c));
-  const parked = [];
-  for (const r of racks) for (let j = 0; j < 5; j++) {
-    if (hash01(`${r.id}:${j}`) > 0.55) continue;
-    const o = (j - 2) * 0.7 + 0.16, x = r.x + Math.cos(r.rot) * o, z = r.z - Math.sin(r.rot) * o;
-    if (ctx.blockedAt(x, z)) continue; // the rack ends at a wall
-    parked.push({ x, z, rot: r.rot + (hash01(`${j}:${r.id}`) > 0.5 ? Math.PI : 0), color: PAINTS[Math.floor(hash01(`c${r.id}${j}`) * PAINTS.length)] });
-  }
-  kind(bikeGeo(THREE), lambert, parked, { near: fine.bikeFine });
 
   // Kerbside poles: walk back from the point, against the traffic, until clear of side streets.
   // Preferably not in the middle of a footpath: closer to the crossing or further back, or behind the path.
@@ -544,7 +546,7 @@ function* createProps(ctx, group, streets, crossings, points) {
   }
   const signalKind = kind(signalGeo(THREE), lambert, signals, { near: fine.signalFine });
   const lit = signals.length ? new THREE.InstancedMesh(new THREE.CircleGeometry(0.1, 12), glow, signals.length) : null;
-  if (lit) { lit.frustumCulled = false; lit.count = 0; group.add(lit); }
+  if (lit) { lit.frustumCulled = false; lit.count = 0; all.add(lit); }
 
   const WALKED = (s) => s.cls !== 'steps' && !s.bridge && !(s.level > 0);
   // Stops: a pole everywhere, and a shelter where its footprint fits beside the street or track.
@@ -581,10 +583,26 @@ function* createProps(ctx, group, streets, crossings, points) {
   if (light) ctx.sky?.onChange((sky) => { lightMat.color.setScalar(sky.night); light.mesh.visible = sky.night > 0.02; });
 
   // Solid for the bike: footprints of the models below.
-  const post = (r) => [[0, 0, 0, 0, r]], HOOPS = [-1.4, -0.7, 0, 0.7, 1.4].map((x) => [x, -0.35, x, 0.35, 0.03]);
+  const post = (r) => [[0, 0, 0, 0, r]];
   const GLASS = [[-1.9, -0.7, 1.9, -0.7, 0.05], [-1.9, -0.7, -1.9, 0.7, 0.05], [1.9, -0.7, 1.9, 0.7, 0.05]];
-  for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards, post(0.1)], ['rack', racks, HOOPS],
-    ['bike', parked, [[0, -0.75, 0, 0.75, 0.08]]], ['sign', signs, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS]]) ctx.posts.push({ kind, items, parts });
+  for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards, post(0.1)],
+    ['sign', signs, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS]]) ctx.posts.push({ kind, items, parts });
+
+  const counts = { bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, crossingSigns: signs.length, signals: signals.length, stops: stops.length, shelters: shelters.length };
+  function* bikes() {
+    const hoops = yield* placeHoops(ctx, streets, parking), all = yield* parkBikes(ctx, hoops);
+    counts.bikeHoops = hoops.length; counts.parkedBikes = all.length;
+    kind(rackGeo(THREE), lambert, hoops, { near: fine.rackFine });
+    yield;
+    kind(bikeGeo(THREE), lambert, all.filter((b) => !b.low), { near: fine.bikeFine });
+    kind(bikeGeo(THREE), lambert, all.filter((b) => b.low), { near: fine.lowBikeFine });
+    ctx.posts.push({ kind: 'rack', items: hoops, parts: [[0, -0.35, 0, 0.35, 0.03]] },
+      { kind: 'bike', items: all, parts: ({ lean }) => (Math.abs(lean) > 1 ? [[-0.4 * Math.sign(lean), -0.5, -0.4 * Math.sign(lean), 0.5, 0.35]] : [[0, -0.75, 0, 0.75, 0.08]]) });
+    lx = Infinity; // draw them now
+  }
+
+  group.add(all);
+  ctx.prepare(all, true);
 
   const o3 = new THREE.Object3D();
   const RED = new THREE.Color('#ff3020'), AMBER = new THREE.Color('#ffb020'), GREEN = new THREE.Color('#30f070');
@@ -600,7 +618,8 @@ function* createProps(ctx, group, streets, crossings, points) {
         k.near.push(it);
         if (d < k.from || d >= k.to) continue;
         o3.position.set(it.x, ctx.heightAt(it.x, it.z) + (ctx.platformAt?.(it.x, it.z) || 0), it.z);
-        o3.rotation.set(0, it.rot, 0);
+        o3.rotation.set(0, it.rot, it.lean || 0);
+        o3.scale.setScalar(it.size || 1);
         o3.updateMatrix();
         k.mesh.setMatrixAt(n, o3.matrix);
         if (it.color) k.mesh.setColorAt(n, it.color);
@@ -614,6 +633,7 @@ function* createProps(ctx, group, streets, crossings, points) {
 
   function updateLights() {
     if (!lit) return;
+    o3.scale.setScalar(1);
     let n = 0;
     for (const s of signalKind.near) {
       const t = (clock + s.phase) % 24;
@@ -631,7 +651,8 @@ function* createProps(ctx, group, streets, crossings, points) {
   }
 
   return {
-    counts: { bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, bikeRacks: racks.length, crossingSigns: signs.length, signals: signals.length, stops: stops.length, shelters: shelters.length },
+    counts,
+    parkBikes: bikes,
     update(x, z, dt) {
       clock += dt;
       // 12 m, so that models change at least 33 m away.
@@ -659,14 +680,9 @@ const bollardGeo = (T) => model(T, [
   [cyl(T, 0.08, 0.1, 0.95, 8, 0, 0.475, 0), '#2d3033'],
   [cyl(T, 0.085, 0.085, 0.1, 8, 0, 0.78, 0), '#d9d9d2'],
 ]);
-const rackGeo = (T) => {
-  const parts = [];
-  for (let i = -2; i <= 2; i++) {
-    const x = i * 0.7;
-    parts.push([box(T, 0.05, 0.8, 0.05, x, 0.4, -0.35), '#8b9196'], [box(T, 0.05, 0.8, 0.05, x, 0.4, 0.35), '#8b9196'], [box(T, 0.05, 0.05, 0.75, x, 0.8, 0), '#8b9196']);
-  }
-  return model(T, parts);
-};
+const rackGeo = (T) => model(T, [
+  [box(T, 0.05, 0.8, 0.05, 0, 0.4, -0.35), '#8b9196'], [box(T, 0.05, 0.8, 0.05, 0, 0.4, 0.35), '#8b9196'], [box(T, 0.05, 0.05, 0.75, 0, 0.8, 0), '#8b9196'],
+]);
 const bikeGeo = (T) => {
   // White frame parts take the instance colour; dark ones stay dark.
   const wheel = (z) => new T.TorusGeometry(0.33, 0.022, 3, 12).rotateY(Math.PI / 2).translate(0, 0.35, z);

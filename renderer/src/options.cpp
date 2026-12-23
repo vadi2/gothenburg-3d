@@ -41,6 +41,8 @@ void applyLook(const Options& o, const Env& e, Look& k) {
   float az = atan2f(k.sunDir[0], -k.sunDir[2]); k.envTurn = o.count("sun") ? az - o.num("sun", 0) * float(M_PI) / 180 : 0;
   float c = cosf(k.envTurn), q = sinf(k.envTurn), x = k.sunDir[0], z = k.sunDir[2]; k.sunDir[0] = x * c + z * q; k.sunDir[2] = -x * q + z * c;
   for (float& v : k.sunRad) v *= k.envScale * o.num("sunscale", 1);
+  // A sun that has as good as set only costs rays.
+  if (k.sunRad[1] * 2 * float(M_PI) * (1 - k.sunCos) < .1f) for (float& v : k.sunRad) v = 0;
 }
 
 void applyFilm(const Options& o, FilmLook& l) {

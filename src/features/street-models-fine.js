@@ -71,41 +71,55 @@ export const bollardFine = (T) => {
   ]), 1);
 };
 
-export const rackFine = (T) => {
-  const parts = [];
-  for (let i = -2; i <= 2; i++) {
-    const x = i * 0.7;
-    parts.push([tube(T, [[x, 0, -0.35], [x, 0.55, -0.35], [x, 0.76, -0.29], [x, 0.82, -0.12], [x, 0.82, 0.12], [x, 0.76, 0.29], [x, 0.55, 0.35], [x, 0, 0.35]], 0.024, 22), GALVANISED]);
-    for (const z of [-0.35, 0.35]) parts.push([cyl(T, 0.055, 0.06, 0.015, 10, x, 0.0075, z), GREY]);
-  }
-  return weathered(model(T, parts), 0.8);
-};
+/** One hoop of a bike rack. */
+export const rackFine = (T) => weathered(model(T, [
+  [tube(T, [[0, 0, -0.35], [0, 0.55, -0.35], [0, 0.76, -0.29], [0, 0.82, -0.12], [0, 0.82, 0.12], [0, 0.76, 0.29], [0, 0.55, 0.35], [0, 0, 0.35]], 0.024, 22), GALVANISED],
+  ...[-0.35, 0.35].map((z) => [cyl(T, 0.055, 0.06, 0.015, 10, 0, 0.0075, z), GREY]),
+]), 0.8);
 
 /** White parts take the colour of the instance. */
-export const bikeFine = (T) => {
+export const bikeFine = (T) => parkedBike(T, false);
+/** Step-through frame, wire basket and the front wheel turned aside. */
+export const lowBikeFine = (T) => parkedBike(T, true);
+
+function parkedBike(T, low) {
   const bar = (z0, y0, z1, y1, r = 0.017) => new T.CylinderGeometry(r, r, Math.hypot(z1 - z0, y1 - y0), 6).rotateX(Math.atan2(z1 - z0, y1 - y0)).translate(0, (y0 + y1) / 2, (z0 + z1) / 2);
   const across = (r, w, y, z, n = 12) => new T.CylinderGeometry(r, r, w, n).rotateZ(Math.PI / 2).translate(0, y, z);
   const ring = (r, t, z, sides, segments, arc = Math.PI * 2, from = 0) => new T.TorusGeometry(r, t, sides, segments, arc).rotateZ(from).rotateY(-Math.PI / 2).translate(0, 0.35, z);
-  const parts = [];
+  const parts = [], front = []; // front: all that turns with the handlebar
   for (const z of [-0.52, 0.52]) {
-    parts.push([ring(0.335, 0.019, z, 5, 24), '#161616'], [ring(0.31, 0.009, z, 3, 24), '#a4a9ad'], [across(0.025, 0.09, 0.35, z, 8), '#a4a9ad']);
-    for (let i = 0; i < 9; i++) parts.push([new T.BoxGeometry(0.003, 0.62, 0.003).rotateX((i / 9) * Math.PI).translate(0, 0.35, z), '#8d9296']);
-    parts.push([ring(0.365, 0.014, z, 3, 12, 2.3, z < 0 ? 0.55 : 0.75), '#26282a']); // mudguard
+    const to = z > 0 ? front : parts;
+    to.push([ring(0.335, 0.019, z, 5, 24), '#161616'], [ring(0.31, 0.009, z, 3, 24), '#a4a9ad'], [across(0.025, 0.09, 0.35, z, 8), '#a4a9ad']);
+    for (let i = 0; i < 9; i++) to.push([new T.BoxGeometry(0.003, 0.62, 0.003).rotateX((i / 9) * Math.PI).translate(0, 0.35, z), '#8d9296']);
+    to.push([ring(0.365, 0.014, z, 3, 12, 2.3, z < 0 ? 0.55 : 0.75), low ? '#a4a9ad' : '#26282a']); // mudguard
   }
+  if (low) parts.push([tube(T, [[0, 0.32, -0.05], [0, 0.36, 0.12], [0, 0.5, 0.26], [0, 0.74, 0.39]], 0.021, 10, 6), '#ffffff'], [tube(T, [[0, 0.52, -0.11], [0, 0.5, 0.06], [0, 0.6, 0.24], [0, 0.82, 0.37]], 0.015, 10, 6), '#ffffff']);
+  else parts.push([bar(-0.05, 0.32, 0.38, 0.78, 0.02), '#ffffff'], [bar(-0.18, 0.76, 0.38, 0.84), '#ffffff']);
   parts.push(
-    [bar(-0.05, 0.32, -0.2, 0.86), '#ffffff'], [bar(-0.05, 0.32, 0.38, 0.78, 0.02), '#ffffff'], [bar(-0.18, 0.76, 0.38, 0.84), '#ffffff'],
-    [bar(-0.52, 0.35, -0.05, 0.32, 0.011), '#ffffff'], [bar(-0.52, 0.35, -0.17, 0.74, 0.01), '#ffffff'], [bar(0.52, 0.35, 0.36, 0.9, 0.014), '#ffffff'],
-    [bar(0.36, 0.9, 0.345, 1.0, 0.012), '#a4a9ad'], [bar(-0.2, 0.86, -0.215, 0.92, 0.012), '#a4a9ad'],
-    [new T.SphereGeometry(0.1, 8, 5).scale(0.85, 0.32, 1.45).translate(0, 0.94, -0.24), '#1d1a18'],
-    [tube(T, [[-0.29, 0.99, 0.16], [-0.27, 1.03, 0.26], [-0.1, 1.02, 0.35], [0.1, 1.02, 0.35], [0.27, 1.03, 0.26], [0.29, 0.99, 0.16]], 0.011, 14, 5), '#a4a9ad'],
+    [bar(-0.05, 0.32, -0.2, 0.86), '#ffffff'], [bar(-0.52, 0.35, -0.05, 0.32, 0.011), '#ffffff'], [bar(-0.52, 0.35, -0.17, 0.74, 0.01), '#ffffff'], [bar(-0.2, 0.86, -0.215, 0.92, 0.012), '#a4a9ad'],
+    [new T.SphereGeometry(0.1, 8, 5).scale(low ? 1.1 : 0.85, 0.32, 1.45).translate(0, 0.94, -0.24), low ? '#4a2f20' : '#1d1a18'],
     [across(0.085, 0.012, 0.32, -0.05, 14), '#5b6064'], [box(T, 0.02, 0.045, 0.46, 0.035, 0.36, -0.28), '#26282a'], // chain ring and guard
     [box(T, 0.012, 0.17, 0.02, 0.06, 0.24, -0.05), '#5b6064'], [box(T, 0.012, 0.17, 0.02, -0.06, 0.4, -0.05), '#5b6064'], [box(T, 0.08, 0.02, 0.05, 0.1, 0.16, -0.05), '#161616'], [box(T, 0.08, 0.02, 0.05, -0.1, 0.48, -0.05), '#161616'],
     [box(T, 0.13, 0.012, 0.34, 0, 0.76, -0.52), '#26282a'], [bar(-0.6, 0.76, -0.53, 0.36, 0.006), '#26282a'], // carrier
-    [across(0.025, 0.05, 0.86, 0.43, 8), '#d8dbdd'], [box(T, 0.05, 0.035, 0.02, 0, 0.72, -0.7), '#a8201c'],
+    [box(T, 0.05, 0.035, 0.02, 0, 0.72, -0.7), '#a8201c'],
   );
-  for (const x of [-1, 1]) parts.push([new T.CylinderGeometry(0.017, 0.017, 0.11, 7).rotateX(1.2).translate(x * 0.292, 0.985, 0.15), '#1d1a18']);
-  return model(T, parts);
-};
+  front.push(
+    [bar(0.52, 0.35, 0.36, 0.9, 0.014), '#ffffff'], [bar(0.36, 0.9, 0.345, 1.0, 0.012), '#a4a9ad'], [across(0.025, 0.05, 0.86, 0.43, 8), '#d8dbdd'],
+    [tube(T, [[-0.29, 0.99, 0.16], [-0.27, 1.03, 0.26], [-0.1, 1.02, 0.35], [0.1, 1.02, 0.35], [0.27, 1.03, 0.26], [0.29, 0.99, 0.16]], 0.011, 14, 5), '#a4a9ad'],
+  );
+  for (const x of [-1, 1]) front.push([new T.CylinderGeometry(0.017, 0.017, 0.11, 7).rotateX(1.2).translate(x * 0.292, 0.985, 0.15), '#1d1a18']);
+  if (low) {
+    const wire = (y, k) => [[-k, k], [k, k], [k, -k], [-k, -k]].forEach(([x, z], i, all) => { // one loop of the basket
+      const [x1, z1] = all[(i + 1) % 4], w = 0.17, d = 0.13;
+      front.push([new T.BoxGeometry(Math.abs(x1 - x) * w + 0.006, 0.006, Math.abs(z1 - z) * d + 0.006).translate(((x + x1) / 2) * w, y, 0.55 + ((z + z1) / 2) * d), '#33373a']);
+    });
+    for (const [y, k] of [[0.76, 0.8], [0.82, 0.86], [0.88, 0.92], [0.94, 0.96], [1.0, 1]]) wire(y, k);
+    for (let i = 0; i < 6; i++) { const u = (i / 5 - 0.5) * 0.31; for (const s of [-1, 1]) front.push([box(T, 0.004, 0.25, 0.004, u, 0.88, 0.55 + s * 0.118), '#33373a'], [box(T, 0.004, 0.25, 0.004, s * 0.154, 0.88, 0.55 + u * 0.78), '#33373a']); }
+    front.push([box(T, 0.28, 0.005, 0.21, 0, 0.757, 0.55), '#33373a']);
+    for (const [g] of front) g.translate(0, 0, -0.4).rotateY(0.42).translate(0, 0, 0.4);
+  }
+  return model(T, [...parts, ...front]);
+}
 
 export const crossingSignFine = (T) => {
   const tri = (r, z, c) => [new T.CircleGeometry(r, 3).rotateZ(Math.PI / 2).translate(0, 2.4, z), c];

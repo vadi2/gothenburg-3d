@@ -5,19 +5,22 @@
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
 import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
 import { inflate } from '../core/unpack.js';
+import { addRiders } from './landmarks-city/riders.js';
 
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
 const CAB = paint('#4a5a66', 'paneLit'); // cabin and booth windows
 const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352', RIM = paint('#a29c8f', 'step'), STEP = paint('#99938a', 'step');
 const PAVING = paint('#9b9588', 'paving');
-const GLOW = paint('#c3a56a', KIND.brick + 32), DIM = paint('#b8a37d', KIND.brick + 64); // the museum at night: niches in yellow light, the wall round them dark
+const MARBLE = paint('#b9b3a6', KIND.granite + 64), GREY = paint('#a9a598', KIND.granite + 64), CONCRETE = '#b5afa1', BRASS = '#7a6236', FRAME = '#4f5254', OAK = paint('#8a6a48', 'wood');
+const COPPER = paint('#3d463f', 'copper'), PATINA = paint('#74877c', 'copper'); // young or sheltered, and old
+const GLOW = paint('#bda680', KIND.brick + 32), DIM = paint('#b6a588', KIND.brick + 64); // the museum at night: niches in yellow light, the wall round them dark
 const oblong = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
 /** Capitals as pen strokes on a grid 2 wide and 4 tall: x, y, x, y ... */
 const STROKES = {
   A: [[0, 0, 1, 4, 2, 0], [0.4, 1.4, 1.6, 1.4]], B: [[0, 0, 0, 4, 1.4, 4, 2, 3.4, 2, 2.6, 1.4, 2.1, 0, 2.1], [1.4, 2.1, 2, 1.5, 2, 0.6, 1.4, 0, 0, 0]],
   D: [[0, 0, 0, 4, 1.1, 4, 2, 3, 2, 1, 1.1, 0, 0, 0]], E: [[2, 4, 0, 4, 0, 0, 2, 0], [0, 2.1, 1.5, 2.1]], F: [[2, 4, 0, 4, 0, 0], [0, 2.1, 1.5, 2.1]],
-  G: [[2, 3.3, 1.4, 4, 0.6, 4, 0, 3.2, 0, 0.8, 0.6, 0, 1.4, 0, 2, 0.7, 2, 1.8, 1.2, 1.8]], I: [[1, 0, 1, 4]], L: [[0, 4, 0, 0, 1.9, 0]], N: [[0, 0, 0, 4, 2, 0, 2, 4]],
+  G: [[2, 3.3, 1.4, 4, 0.6, 4, 0, 3.2, 0, 0.8, 0.6, 0, 1.4, 0, 2, 0.7, 2, 1.8, 1.2, 1.8]], H: [[0, 0, 0, 4], [2, 0, 2, 4], [0, 2.1, 2, 2.1]], I: [[1, 0, 1, 4]], K: [[0, 0, 0, 4], [2, 4, 0, 1.7], [0.7, 2.4, 2, 0]], L: [[0, 4, 0, 0, 1.9, 0]], M: [[0, 0, 0, 4, 1, 1.6, 2, 4, 2, 0]], N: [[0, 0, 0, 4, 2, 0, 2, 4]],
   O: [[0.6, 0, 0, 0.8, 0, 3.2, 0.6, 4, 1.4, 4, 2, 3.2, 2, 0.8, 1.4, 0, 0.6, 0]], R: [[0, 0, 0, 4, 1.4, 4, 2, 3.4, 2, 2.6, 1.4, 2, 0, 2], [1, 2, 2, 0]],
   S: [[2, 3.4, 1.4, 4, 0.6, 4, 0, 3.4, 0, 2.7, 0.5, 2.2, 1.5, 1.8, 2, 1.3, 2, 0.6, 1.4, 0, 0.6, 0, 0, 0.6]], T: [[0, 4, 2, 4], [1, 4, 1, 0]], U: [[0, 4, 0, 0.8, 0.6, 0, 1.4, 0, 2, 0.8, 2, 4]],
   1: [[0.4, 3.2, 1.1, 4, 1.1, 0]], 2: [[0, 3.3, 0.6, 4, 1.4, 4, 2, 3.3, 2, 2.6, 0, 0, 2, 0]], 6: [[1.8, 4, 0.8, 3.4, 0, 1.8, 0, 0.7, 0.6, 0, 1.4, 0, 2, 0.7, 2, 1.5, 1.4, 2.2, 0.6, 2.2, 0, 1.5]],
@@ -27,9 +30,13 @@ STROKES['Ö'] = [...STROKES.O.map((s) => s.map((v, i) => (i % 2 ? v * 0.88 : v))
 // Overture outlines, world metres [x, z].
 const SKANSEN = [[-695.5, 1251.3], [-681.9, 1261.3], [-674.8, 1259.7], [-666.5, 1246.3], [-667, 1240.1], [-680.8, 1230.6], [-687.5, 1232.2], [-696.3, 1246.6]];
 // Götaplatsen in its own frame: the origin is the middle of the museum's arcade, +z runs down the axis to Poseidon and
-// Avenyn, +x is west. STAIR lists [z, height] down that axis: three flights with landings, `half` wide on either side.
-const GOTA = { x: 805.49, z: 1173.34, rot: Math.atan2(-0.6114, -0.7913), half: 14.2 };
-const STAIR = [[0, 0], [16.6, 0], [21, -1.86], [27, -1.86], [31.4, -3.72], [36.2, -3.72], [41.4, -5.9]];
+// Avenyn, +x is west. In front of the arcade: steps over the full width down to a terrace that ends in a wall with the lower
+// entrance, a stair along that wall on either side, and a forecourt between two low terraces that slopes to the street.
+const GOTA = { x: 805.49, z: 1173.34, rot: Math.atan2(-0.6114, -0.7913), half: 14.2, street: -5.9 };
+const STEPS = { z0: 3, z1: 9.4, n: 8 }, TERRACE = -1.3, EDGE = 17.6; // the steps from the arcade (0), the terrace and where it ends
+const STAIR = { z1: 20.2, top: 12.2, foot: 7, n: 16 };               // the stairs along the wall: down from x = top to x = foot
+const COURT = { half: 8.2, y: -3.75, z1: 36.4, y1: -5.1, end: 39.6, yEnd: -5.72 }; // level at the wall, then falling to z1, then three short flights
+const BEDS = [{ s: 1, x: 16.5, y: -3.35 }, { s: -1, x: 19, y: -3.7 }], BED = 35; // the low terraces: s = side, x = how far out, y = height; BED = front
 const SIDE = { z0: 14.6, z1: 17.6, slope: 0.155 / 0.32 }; // flight down to the footway on the east side
 // Poseidon's bronze basin on its round stone steps: `r` = outer radius, `top` = height of the terrace it stands on,
 // `edge` = radius of that terrace. As many steps follow as the slope of the square leaves room for.
@@ -65,7 +72,13 @@ export default {
     site('Göteborgs domkyrka', -111.7, 299.1, 0.1155, replace(-90, 297) ?? circle(-90, 297, 15), buildDomkyrka, (mean) => mean - 1);
     const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, FOUNTAIN.r + 0.1, 24), buildPoseidon); // looks down Avenyn
     const gustaf = site('Gustaf II Adolf', 0.95, 9.2, 0.314, solid(0.95, 9.2, 2.3, 8), buildGustaf); // centred between its four lamps, facing the canal
-    const level = ctx.heightAt(780.2, 1140.6) - STAIR.at(-1)[1] - 0.15; // the stairs start from the street behind Poseidon
+    const { segments } = await ctx.load('roads'); // the map's path runs straight through the terrace wall: lead it down the stair beside the entrance
+    const near = (s, k, x, z) => { const [a, b] = gotaLocal(s.p[k] / 10, -s.p[k + 1] / 10); return Math.hypot(a - x, b - z) < 1; };
+    for (const s of segments) if (s.c === 'footway' && s.p.length > 3 && near(s, 0, 1.8, 27.2) && near(s, 2, 1.6, 16.4)) {
+      const by = [[4.6, 19], [13.2, 19], [13.2, 16.4]].flatMap(([x, z]) => { const [a, b] = gotaWorld(x, z); return [Math.round(a * 10), Math.round(-b * 10)]; });
+      s.p = [...s.p.slice(0, 2), ...by, ...s.p.slice(2)];
+    }
+    const level = ctx.heightAt(780.2, 1140.6) - GOTA.street - 0.15; // the stairs start from the street behind Poseidon
     const museum = replace(840, 1180), hall = replace(765, 1190);
     replace(772.8, 1134); // a 12 x 3 m outline with a guessed height: a low stone podium, not a house in front of the museum
     site('Götaplatsen', GOTA.x, GOTA.z, GOTA.rot, museum ?? circle(GOTA.x, GOTA.z, 14), (p, drop) => buildGotaplatsen(p, drop, museum, hall, level), () => level);
@@ -362,24 +375,47 @@ export default {
 
     // ---------------------------------------------------------------- Götaplatsen: stairs, art museum, Konsthallen
     function buildGotaplatsen(p, drop, museum, hall, level) {
-      const { half } = GOTA;
+      const { half } = GOTA, IRON = '#27332e';
+      const BELL = new THREE.LatheGeometry([[0.2, 0], [0.2, 0.06], [0.15, 0.14], [0.12, 0.42], [0.125, 0.56], [0.09, 0.64], [0.04, 0.68], [0.055, 0.73], [0, 0.78]].map((v) => new THREE.Vector2(...v)), 14);
       const terrain = ctx.terrain?.heightAt ?? (() => 0), ground = (lx, lz) => terrain(...gotaWorld(lx, lz)) - level;
-      const stair = (lz) => { // height of the slope under the step noses
-        let i = 1;
-        while (i < STAIR.length - 1 && lz > STAIR[i][0]) i++;
-        const [a, ya] = STAIR[i - 1], [b, yb] = STAIR[i];
-        return ya + (yb - ya) * Math.min(1, Math.max(0, (lz - a) / (b - a)));
+      const line = (q, q0, y0, q1, y1) => y0 + (y1 - y0) * Math.min(1, Math.max(0, (q - q0) / (q1 - q0)));
+      /** Height of the stone at a point, steps taken as slopes; undefined beside it. The bike and the people go by this. */
+      const stone = (lx, lz) => {
+        const ax = Math.abs(lx);
+        if (lz < -0.2 || lz > COURT.end) return undefined;
+        if (lz <= EDGE) return ax <= half ? line(lz, STEPS.z0, 0, STEPS.z1, TERRACE) : undefined;
+        if (lz <= STAIR.z1) return ax <= half ? line(ax, STAIR.foot, COURT.y, STAIR.top, TERRACE) : undefined;
+        if (ax <= COURT.half) return lz < COURT.z1 ? line(lz, STAIR.z1, COURT.y, COURT.z1, COURT.y1) : line(lz, COURT.z1, COURT.y1, COURT.end, COURT.yEnd);
+        const bed = BEDS[lx > 0 ? 0 : 1];
+        return ax <= bed.x && lz <= BED ? bed.y : undefined;
       };
 
-      // Flights: one block per step, rooted below the ground. Landings: one block each.
-      const foot = STAIR.at(-1)[1] - 1.5;
-      for (let i = 1; i < STAIR.length; i++) {
-        const [a, ya] = STAIR[i - 1], [b, yb] = STAIR[i], n = Math.max(1, Math.round((ya - yb) / 0.155));
-        for (let k = 0; k < n; k++) p.block(-half, half, foot, ya - ((ya - yb) * k) / n, a + ((b - a) * k) / n, a + ((b - a) * (k + 1)) / n, n < 2 ? PAVING : k % 2 ? C.granite : C.step);
+      const foot = GOTA.street - 1.5;
+      p.block(-half, half, foot, 0, 0, STEPS.z0, PAVING);
+      for (let i = 0; i < STEPS.n; i++) { const d = (STEPS.z1 - STEPS.z0) / STEPS.n; p.block(-half, half, foot, (TERRACE * i) / STEPS.n, STEPS.z0 + d * i, STEPS.z0 + d * (i + 1), i % 2 ? C.granite : C.step); }
+      p.block(-half, half, foot, TERRACE, STEPS.z1, EDGE - 0.3, PAVING);
+      p.block(-half, half, foot, TERRACE - 0.16, EDGE - 0.3, EDGE, C.rubble); p.block(-half, half, TERRACE - 0.16, TERRACE + 0.04, EDGE - 0.35, EDGE + 0.1, C.graniteDark);
+      for (const s of [-1, 1]) {
+        const X = (a, b, y0, y1, z0, z1, hex) => p.block(Math.min(s * a, s * b), Math.max(s * a, s * b), y0, y1, z0, z1, hex);
+        X(STAIR.top, half, foot, TERRACE, EDGE, STAIR.z1, PAVING);
+        for (let i = 1; i < STAIR.n; i++) { const d = (STAIR.top - STAIR.foot) / STAIR.n; X(STAIR.top - d * i, STAIR.top - d * (i - 1), foot, TERRACE + ((COURT.y - TERRACE) * i) / STAIR.n, EDGE, STAIR.z1, i % 2 ? C.granite : C.step); }
+      }
+      p.block(-STAIR.foot - 0.4, STAIR.foot + 0.4, foot, COURT.y, EDGE, STAIR.z1, PAVING);
+      { // the forecourt, and the ramps between its three short flights
+        const h = COURT.half, slab = (x0, x1, z0, y0, z1, y1) => p.tris([[x0, y0, z0], [x0, y1, z1], [x1, y1, z1], [x0, y0, z0], [x1, y1, z1], [x1, y0, z0]].flat(), PAVING);
+        slab(-h, h, STAIR.z1, COURT.y, COURT.z1, COURT.y1);
+        const flights = [-5, 0, 5], w = 1.05, n = 4;
+        let x = -h;
+        for (const c of [...flights, null]) { slab(x, c === null ? h : c - w, COURT.z1, COURT.y1, COURT.end, COURT.yEnd); x = c + w; }
+        for (const c of flights) {
+          for (let i = 0; i < n; i++) p.block(c - w, c + w, foot, COURT.y1 + ((COURT.yEnd - COURT.y1) * i) / n, COURT.z1 + ((COURT.end - COURT.z1) * i) / n, COURT.z1 + ((COURT.end - COURT.z1) * (i + 1)) / n, i % 2 ? C.step : C.granite);
+          for (const e of [0.35, 0.95]) p.cyl(0.025, 0.025, 0.95, 8, C.dark, c, COURT.y1 + 0.35 - (e - 0.35) * 0.45, COURT.z1 + e * 2.4);
+          p.tris(tilted(c, COURT.y1 + 0.84, COURT.z1 + 0.6, COURT.y1 + 0.55, COURT.z1 + 2.5), C.dark);
+        }
       }
       // The side flight down to the footway, as far as the ground there.
       let run = 0;
-      const mid = (SIDE.z0 + SIDE.z1) / 2, sideY = (q) => -Math.max(0, q - 1) * SIDE.slope; // a metre of landing first
+      const mid = (SIDE.z0 + SIDE.z1) / 2, sideY = (q) => TERRACE - Math.max(0, q - 1) * SIDE.slope; // a metre of landing first
       while (run < 14 && sideY(run) > ground(-half - run, mid)) run += 0.32;
       for (let q = 0, i = 0; q < run; q += i ? 0.32 : 1, i++) p.block(-half - q - (i ? 0.32 : 1), -half - q, foot, sideY(q + (i ? 0.32 : 0)) + (i ? 0.155 : 0), SIDE.z0, SIDE.z1, i % 2 ? C.granite : C.step);
 
@@ -397,16 +433,72 @@ export default {
           ctx.addCollider(Float64Array.from([[ax + ox, az + oz], [bx + ox, bz + oz], [bx - ox, bz - oz], [ax - ox, az - oz]].flatMap(([u, v]) => gotaWorld(u, v))), 'landmark');
         }
       };
-      const along = (s, z0, z1) => [z0, ...STAIR.map((v) => v[0]).filter((v) => v > z0 && v < z1), z1].map((v) => [s * (half + 0.25), v, Math.max(stair(v), ground(s * (half + 0.6), v) + 0.1) + 0.85]);
-      wall(along(1, 6.4, 41.4), foot);
-      wall(along(-1, 6.4, SIDE.z0 - 0.25), foot); wall(along(-1, SIDE.z1 + 0.25, 41.4), foot);
-      for (const v of [SIDE.z0 - 0.25, SIDE.z1 + 0.25]) wall([[-half - 0.5, v, 0.85], [-half - 1, v, 0.85], [-half - run, v, sideY(run) + 0.85]], foot);
-      for (const s of [-1, 1]) { // pedestals that end the walls, capped with a flat stone
-        const y = Math.max(stair(41.4), ground(s * (half + 0.6), 41.4)) + 1.25;
-        p.block(s * (half + 0.25) - 0.6, s * (half + 0.25) + 0.6, foot, y, 40.8, 42, C.rubble); p.block(s * (half + 0.25) - 0.72, s * (half + 0.25) + 0.72, y, y + 0.2, 40.68, 42.12, C.graniteDark);
+      // Beside the steps and the terrace: 0.85 m above them, or just above the ground where that is higher.
+      const beside = (s, z0, z1) => [z0, ...[STEPS.z0, STEPS.z1, 13].filter((v) => v > z0 && v < z1), z1].map((v) => [s * (half + 0.25), v, Math.max(line(v, STEPS.z0, 0, STEPS.z1, TERRACE), ground(s * (half + 0.6), v) + 0.1) + 0.85]);
+      wall(beside(1, 6.4, STAIR.z1 + 0.25), foot);
+      wall(beside(-1, 6.4, SIDE.z0 - 0.25), foot); wall([[-half - 0.25, SIDE.z1 + 0.25, TERRACE + 0.85], [-half - 0.25, STAIR.z1 + 0.25, TERRACE + 0.85]], foot);
+      for (const v of [SIDE.z0 - 0.25, SIDE.z1 + 0.25]) wall([[-half - 0.5, v, TERRACE + 0.85], [-half - 1, v, TERRACE + 0.85], [-half - run, v, sideY(run) + 0.85]], foot);
+      for (const s of [-1, 1]) { // down the stairs along the wall, to a pedestal with a bowl of greenery
+        const z = STAIR.z1 + 0.25, x = STAIR.foot - 0.3, up = 0.55;
+        wall([[s * (half + 0.4), z, TERRACE + up], [s * STAIR.top, z, TERRACE + up], [s * (STAIR.foot + 0.3), z, COURT.y + up + 0.12]], foot);
+        chain([[s * half, z, TERRACE + up + 0.16], [s * STAIR.top, z, TERRACE + up + 0.16], [s * (STAIR.foot + 0.5), z, COURT.y + up + 0.36]], 1.9);
+        p.block(s * x - 0.8, s * x + 0.8, foot, COURT.y + 0.6, z - 0.6, z + 0.6, C.rubble); p.block(s * x - 0.95, s * x + 0.95, COURT.y + 0.6, COURT.y + 0.76, z - 0.75, z + 0.75, C.graniteDark);
+        p.cyl(0.62, 0.36, 0.5, 20, C.dark, s * x, COURT.y + 1.01, z); p.add(new THREE.SphereGeometry(0.56, 14, 6, 0, 7, 0, Math.PI / 2), '#4c5f38', new THREE.Matrix4().makeScale(1, 0.55, 1).setPosition(s * x, COURT.y + 1.24, z));
+        fence([[s * x - 0.9, z - 0.7], [s * x + 0.9, z - 0.7], [s * x + 0.9, z + 0.7], [s * x - 0.9, z + 0.7]]);
       }
+      chain([[-STAIR.top + 0.2, EDGE - 0.14, TERRACE + 0.04], [STAIR.top - 0.2, EDGE - 0.14, TERRACE + 0.04]], 2.45);
+      for (const { s, x, y } of BEDS) { // the low terraces: paved, walled, with bollards along the front and the forecourt
+        const a = COURT.half, X = (u, v, y0, y1, z0, z1, hex) => p.block(Math.min(s * u, s * v), Math.max(s * u, s * v), y0, y1, z0, z1, hex), z0 = STAIR.z1 + 0.5;
+        X(a + 0.4, x - 0.4, foot, y, z0, BED - 0.4, PAVING);
+        for (const [u, v, b, c] of [[a, a + 0.4, z0, BED], [x - 0.4, x, z0, BED], [a + 0.4, x - 0.4, BED - 0.4, BED]]) { X(u, v, foot, y - 0.02, b, c, C.rubble); X(u - 0.04, v + 0.04, y - 0.02, y + 0.12, b, c + 0.05, C.graniteDark); }
+        chain([[s * (a + 0.2), z0 + 2.2, y + 0.12], [s * (a + 0.2), BED - 0.2, y + 0.12], [s * (x - 0.2), BED - 0.2, y + 0.12]], 2.3);
+        for (const z of [24.5, 30]) { // benches facing the forecourt
+          for (const o of [-0.7, 0.7]) p.box(0.42, 0.4, 0.1, C.dark, s * (x - 3), y + 0.2, z + o);
+          for (const o of [-0.16, 0, 0.16]) p.box(0.13, 0.05, 1.9, C.wood, s * (x - 3) + o, y + 0.43, z);
+          fence([[s * (x - 3) - 0.22, z - 0.95], [s * (x - 3) + 0.22, z - 0.95], [s * (x - 3) + 0.22, z + 0.95], [s * (x - 3) - 0.22, z + 0.95]]);
+        }
+      }
+
+      // The lower entrance: glass doors under the name, between lattice screens.
+      const sill = COURT.y, tall = 2.05;
+      p.box(9.6, tall + 0.1, 0.08, C.dark, 0, sill + tall / 2 + 0.05, EDGE + 0.02);
+      for (const c of [-3, -1, 0, 1, 3].map((v) => (Math.abs(v) === 1 ? v * 0.75 : v))) if (c) p.window(c, EDGE + 0.06, 0, 1, sill, Math.abs(c) < 1 ? 1.42 : 1.5, tall, false, PANE, 0.03);
+      for (const c of [-3, -0.75, 0.75, 3]) for (const e of Math.abs(c) < 1 ? [-0.72, 0.72] : [-0.76, 0, 0.76]) p.box(0.06, tall, 0.06, BRASS, c + e, sill + tall / 2, EDGE + 0.11);
+      for (const c of [-4.35, -1.85, 1.85, 4.35]) p.window(c, EDGE + 0.06, 0, 1, sill, 0.62, tall, false, PANE, 0.03);
+      for (const c of [-4.35, -1.85, 1.85, 4.35]) for (let i = 0; i < 6; i++) for (const e of [-1, 1]) {
+        p.add(new THREE.BoxGeometry(0.05, 0.74, 0.04), C.dark, new THREE.Matrix4().makeRotationZ(e * 0.98).setPosition(c, sill + 0.18 + i * 0.34, EDGE + 0.16 + 0.03 * e));
+      }
+      letters(p, 'GÖTEBORGS KONSTMUSEUM', TERRACE - 0.23, 0.2, EDGE + 0.02, C.gold, 1.5);
+      for (const c of [-3, 0, 3]) lights.push(['Götaplatsen', c, sill + tall + 0.05, EDGE + 0.3, 0, 1]);
+      for (const c of [-11.5, -5.75, 0, 5.75, 11.5]) { p.cyl(0.035, 0.065, 9.5, 10, C.white, c, TERRACE + 4.75, 12.6); p.cyl(0.11, 0.11, 0.08, 10, C.gold, c, TERRACE + 9.54, 12.6); p.cyl(0.2, 0.24, 0.16, 10, C.graniteDark, c, TERRACE + 0.08, 12.6); fence([[c - 0.1, 12.5], [c + 0.1, 12.5], [c + 0.1, 12.7], [c - 0.1, 12.7]]); }
       const podium = [[769.2, 1139.2], [767.3, 1137.1], [776.4, 1128.9], [778.3, 1130.9]].map((v) => gotaLocal(...v)), py = ground(...podium[0]);
       p.prism(podium, py - 1.5, py + 1.1, C.rubble, C.graniteDark);
+
+      function fence(ring) { ctx.addCollider(Float64Array.from(ring.flatMap(([u, v]) => gotaWorld(u, v))), 'landmark'); }
+      /** A thin bar from one height to another along z. */
+      function tilted(x, y0, z0, y1, z1) {
+        const t = 0.025, v = [[x - t, y0, z0], [x + t, y0, z0], [x + t, y1, z1], [x - t, y1, z1]], w = v.map(([a, b, c]) => [a, b + 2 * t, c]), out = [];
+        for (const [a, b, c, d] of [[w[0], w[3], w[2], w[1]], [v[0], v[1], v[2], v[3]], [v[0], v[3], w[3], w[0]], [v[1], w[1], w[2], v[2]]]) out.push(...a, ...b, ...c, ...a, ...c, ...d);
+        return out;
+      }
+      /** Bell-shaped cast-iron bollards about `gap` metres apart along a line, with a chain hanging between them. */
+      function chain(points, gap) {
+        let last = null;
+        for (let i = 1; i < points.length; i++) {
+          const a = points[i - 1], b = points[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / gap));
+          for (let k = i > 1 ? 1 : 0; k <= n; k++) {
+            const [x, z, y] = a.map((v, j) => v + ((b[j] - v) * k) / n);
+            p.add(BELL, IRON, new THREE.Matrix4().makeTranslation(x, y, z)); p.cyl(0.128, 0.128, 0.05, 12, '#35558a', x, y + 0.5, z);
+            if (last) for (let m = 0; m < 5; m++) { // the chain, as five straight pieces
+              const at = (t) => new THREE.Vector3(last[0] + (x - last[0]) * t, last[2] + (y - last[2]) * t + 0.44 - 0.62 * t * (1 - t), last[1] + (z - last[1]) * t), u = at(m / 5), v = at((m + 1) / 5), d = v.clone().sub(u);
+              p.add(new THREE.CylinderGeometry(0.022, 0.022, d.length(), 5), IRON, new THREE.Matrix4().compose(u.add(v).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)));
+            }
+            last = [x, z, y];
+          }
+          const ox = (-(b[1] - a[1]) / l) * 0.1, oz = ((b[0] - a[0]) / l) * 0.1;
+          fence([[a[0] + ox, a[1] + oz], [b[0] + ox, b[1] + oz], [b[0] - ox, b[1] - oz], [a[0] - ox, a[1] - oz]]);
+        }
+      }
 
       // Yellow-brick halls on the true outlines, nearly without windows: the galleries are lit from the roof.
       if (hall) p.hall(gotaRing(hall), -drop, 9);
@@ -450,45 +542,140 @@ export default {
           const h = terrain(wx, wz), [lx, lz] = gotaLocal(wx, wz);
           const round = Math.hypot(wx - poseidon.position.x, wz - poseidon.position.z) - FOUNTAIN.edge;
           if (round < FOUNTAIN.steps * FOUNTAIN.tread) return Math.max(h, poseidon.position.y + FOUNTAIN.top - Math.max(0, round) * (FOUNTAIN.rise / FOUNTAIN.tread));
-          if (lz < -0.2 || lz > 41.4) return h;
-          if (Math.abs(lx) <= half) return Math.max(h, level + stair(lz));
+          const s = stone(lx, lz);
+          if (s !== undefined) return Math.max(h, level + s);
           return lx > -half - run && lx < 0 && lz > SIDE.z0 && lz < SIDE.z1 ? Math.max(h, level + sideY(-half - lx)) : h;
         });
       });
     }
 
     // The square's two sides. `s` = -1 when the front faces -x. Canopies stand where the data has a "roof" outline.
-    function portico(p, name, s, x, z0, z1, depth, columns, hex) {
-      const mid = (z0 + z1) / 2, w = z1 - z0;
-      p.steps(x, mid, s, 0, w, 0, depth);
-      p.block(Math.min(x, x + s * depth), Math.max(x, x + s * depth), 3.55, 4, z0, z1, C.trim);
-      p.block(Math.min(x, x + s * (depth + 0.15)), Math.max(x, x + s * (depth + 0.15)), 4, 4.15, z0 - 0.15, z1 + 0.15, C.graniteDark);
-      for (let i = 0; i < columns; i++) p.cyl(0.24, 0.27, 3.55, 12, hex, x + s * (depth - 0.55), 1.775, z0 + 0.7 + ((w - 1.4) * i) / (columns - 1));
-      const n = Math.floor(w / 3.3);
+    /** A wall standing `deep` metres in front of the hall behind it, facing s along x: solid up to `foot`, then an open
+     *  gallery (z0..z1, up to `head`) with square or round pillars, a railing and tall glass at the back, then wall up to `top`. */
+    function gallery(p, s, x, deep, za, zb, drop, { z0, z1, foot, head, top, bays, stone, upper = stone, pier, column, transoms, sill = 0.8 }) {
+      const back = x - s * deep, wide = (z1 - z0) / bays, X = (o) => x + s * o, slab = (o0, o1, y0, y1, c, d, hex) => p.block(Math.min(X(o0), X(o1)), Math.max(X(o0), X(o1)), y0, y1, c, d, hex);
+      slab(-deep, 0, -drop, foot, za, zb, stone); slab(-deep, 0, head, top, za, zb, upper);
+      slab(-deep, 0, foot, head, za, z0, upper); slab(-deep, 0, foot, head, z1, zb, upper);
+      slab(0, sill, foot - 0.32, foot, z0 - 0.3, z1 + 0.3, stone); // the balcony
+      for (let i = 0; i < bays; i++) {
+        const m = z0 + (i + 0.5) * wide;
+        p.window(back, m, s, 0, foot, wide - 0.3, head - foot, false, PANE, 0.08);
+        for (const e of [-1, 0.2, 1]) p.box(0.1, head - foot, 0.09, FRAME, back + s * 0.12, (head + foot) / 2, m + e * (wide / 2 - 0.12));
+        for (const y of transoms) p.box(0.1, 0.09, wide, FRAME, back + s * 0.12, y, m);
+      }
+      for (let i = 0; i < bays; i++) {
+        const z = z0 + i * wide;
+        if (!i) continue;
+        pier?.(p, X, z, foot, head); column?.(p, X, z, foot, head);
+      }
+      const rail = X(sill - 0.08), n = Math.round((z1 - z0) / 0.3);
+      for (let i = 0; i <= n; i++) p.box(0.025, 1.02, 0.025, C.dark, rail, foot + 0.55, z0 - 0.2 + ((z1 - z0 + 0.4) * i) / n);
+      p.box(0.08, 0.06, z1 - z0 + 0.5, C.wood, rail, foot + 1.08, (z0 + z1) / 2); p.box(0.04, 0.04, z1 - z0 + 0.4, C.dark, rail, foot + 0.1, (z0 + z1) / 2);
+      for (const e of [z0 - 0.22, z1 + 0.22]) slab(0, sill - 0.05, foot + 1.05, foot + 1.11, e - 0.03, e + 0.03, C.dark);
+    }
+    /** Thin canopy on the wall at x, facing s, with round lamps under it. */
+    function canopy(p, name, s, x, z0, z1, deep, y, thick, hex) {
+      const X = (o) => x + s * o;
+      p.block(Math.min(x, X(deep)), Math.max(x, X(deep)), y, y + thick, z0, z1, hex);
+      p.block(Math.min(x, X(deep + 0.06)), Math.max(x, X(deep + 0.06)), y + thick, y + thick + 0.06, z0 - 0.06, z1 + 0.06, COPPER);
+      const n = Math.round((z1 - z0) / 2.4);
       for (let i = 0; i < n; i++) {
-        const z = z0 + (w * (i + 0.5)) / n;
-        p.window(x, z, s, 0, 0, 2.3, 2.9, false, i % 2 ? C.wood : PANE, 0.08, C.graniteDark, i % 2 ? 0 : 1);
-        if (i % 2) { face(p, x, z, s, 0).doors(2.3, 2.9, 0, 0.17); /* clear of the hall's stone base */ hang(p, name, x + s * depth * 0.45, 2.95, z, 3.55, s, 0); }
+        const z = z0 + ((z1 - z0) * (i + 0.5)) / n;
+        p.cyl(0.24, 0.17, 0.16, 12, C.glass, X(deep * 0.6), y - 0.08, z);
+        if (i % 3 === 1) lights.push([name, X(deep * 0.6), y - 0.2, z, s, 0]);
       }
     }
-    function buildConcertHall(p, drop, ring) {
-      p.hall(ring, -drop, 14.5, (x, z) => x < 33 || z > 87, [[47, 112, 55, 83]]);
-      p.block(47, 112, 14.5, 19, 55, 83, C.yellow); p.flatRoof(oblong(46.7, 112.3, 54.7, 83.3), 18.7, 19.45); // the auditorium
-      portico(p, 'Göteborgs konserthus', -1, 32.1, 50.5, 73.8, 4.1, 9, C.steel);
-      // Tall window fronts towards Poseidon, set in a pale stone frame, and round the corner to the street.
-      p.block(31.75, 32.2, 4.9, 12.7, 51.4, 87, C.trim);
-      for (let i = 0; i < 11; i++) p.window(31.75, 53.1 + i * 3.21, -1, 0, 5.4, 2.2, 6.8, false, PANE, 0.06, C.trim, 4);
-      for (let i = 0; i < 5; i++) p.window(36.5 + i * 3.6, 88.45, 0, 1, 5.4, 2.2, 6.8, false, PANE, 0.06, C.trim, 4);
-      for (let i = 0; i < 9; i++) for (const y of [4.2, 8.4]) p.window(60 + i * 6.4, 88.45, 0, 1, y, 1.5, 2, false, PANE, 0.06, C.granite, 1);
+    /** Pairs of glazed brass doors at each z, on the wall at x facing s. */
+    function brassDoors(p, s, x, places, h = 2.15) {
+      for (const z of places) for (const e of [-0.86, 0.86]) {
+        p.window(x, z + e, s, 0, 0, 1.6, h, false, PANE, 0.05);
+        for (const o of [-0.8, 0, 0.8]) p.box(0.1, h, 0.1, BRASS, x + s * 0.07, h / 2, z + e + o);
+        for (const y of [0.12, h - 0.05]) p.box(0.1, y < 1 ? 0.24 : 0.12, 1.66, BRASS, x + s * 0.07, y, z + e);
+        for (const o of [-0.09, 0.09]) p.box(0.05, 0.5, 0.03, C.gold, x + s * 0.17, 1.05, z + e + o);
+      }
     }
+
+    // The concert hall, after the drawings of 1934 (elevations in Higab's care plan) and photographs: eaves 14.5 m above the lowest corner,
+    // nine bays between eight marble pillars, a canopy over the doors, and the copper-clad auditorium in overlapping shells.
+    function buildConcertHall(p, drop) {
+      const x0 = 32.1, x1 = 120, z0 = 49.75, z1 = 88.45, TOP = 13.1, body = oblong(x0 + 1.9, x1, z0, z1);
+      p.prism(p.grow(body, 0.1), -drop, 0.45, C.graniteDark, C.graniteDark);
+      p.prism(body, 0.45, TOP, C.yellow, C.roofing);
+      gallery(p, -1, x0, 1.9, z0, z1, drop, { z0: 51.15, z1: 87.05, foot: 5, head: 11.75, top: TOP, bays: 9, stone: MARBLE, transoms: [7.55, 9.65],
+        column: (_, X, z, a, b) => p.cyl(0.33, 0.35, b - a, 20, MARBLE, X(-0.5), (a + b) / 2, z) });
+      const all = oblong(x0, x1, z0, z1);
+      p.prism(p.grow(all, 0.35), TOP, TOP + 0.28, C.granite, C.granite); p.prism(p.grow(all, 0.5), TOP + 0.28, TOP + 0.4, COPPER, COPPER);
+      p.roof(p.grow(all, 0.45), TOP + 0.4, TOP + 1.9, PATINA, 0.72);
+      p.prism(oblong(44.5, 107.5, 55.2, 83), TOP + 1.7, TOP + 1.9, PATINA, PATINA);
+
+      // Stairs of granite along the whole front.
+      p.steps(x0, (z0 + z1) / 2, -1, 0, z1 - z0, 0, 3.4);
+      canopy(p, 'Göteborgs konserthus', -1, x0, 50.3, 74.4, 3.6, 2.75, 0.4, COPPER);
+      brassDoors(p, -1, x0, [53.1, 65.1, 69.2, 73]);
+      p.window(x0, 81.6, -1, 0, 0, 2.2, 2.3, false, PANE, 0.05, BRASS, 1); // box office
+      for (const [z, w, hex] of [[58, 3, '#d8d2c2'], [77.6, 3.6, '#2f4a5c']]) { p.box(0.08, 1.3, w, FRAME, x0 - 0.05, 1.5, z); for (let i = 0; i < 4; i++) p.box(0.04, 1.1, w / 4 - 0.12, i % 2 ? hex : '#8d5648', x0 - 0.1, 1.5, z - w / 2 + (w * (i + 0.5)) / 4); }
+      letters(face(p, x0 - 3.62, 69.2, -1, 0), 'KONSERTHUSET', 3.62, 0.72, 0, C.white, 1.5, 0.08);
+
+      // Long sides and back: small oak windows under the eaves, and slits along the foyer towards the street.
+      const small = (x, z, nx, nz, y, w, h, bars = 0) => p.window(x, z, nx, nz, y, w, h, false, PANE, 0.03, OAK, bars);
+      for (let i = 0; i < 19; i++) small(45.3 + i * 3.96, z1, 0, 1, 9.1, 1.5, 2.1);
+      for (let i = 0; i < 50; i++) { p.window(44.3 + i * 1.08, z1, 0, 1, 4.9, 0.46, 3, false, PANE, 0.03); p.box(0.07, 3, 0.1, OAK, 44.3 + i * 1.08 - 0.26, 6.4, z1 + 0.05); }
+      for (let i = 0; i < 5; i++) for (const y of [5.4, 1.7]) small(101 + i * 3.96, z1, 0, 1, y, 1.5, 2);
+      for (let i = 0; i < 8; i++) p.window(47.5 + i * 6.6, z1, 0, 1, 0.55, 4.6, 2.5, false, PANE, 0.06, FRAME, 1);
+      for (let i = 0; i < 13; i++) small(75.3 + i * 3.55, z0, 0, -1, 9.5, 1.5, 2);
+      for (let i = 0; i < 8; i++) small(93.2 + i * 3.55, z0, 0, -1, 5.3, 1.5, 2.3);
+      for (let i = 0; i < 21; i++) small(47 + i * 3.55, z0, 0, -1, 1.2, 1.5, 1.4);
+      p.block(74.2, 90.8, 3.6, 8.6, z0 - 0.8, z0, CONCRETE);
+      for (let i = 0; i < 5; i++) p.window(76.1 + i * 3.1, z0 - 0.8, 0, -1, 5.1, 2.8, 3, false, PANE, 0.03, FRAME, 0);
+      for (let i = 0; i < 9; i++) for (const y of [10.1, 6.9, 3.6]) small(x1, 56.2 + i * 3.25, 1, 0, y, 1.4, 1.65);
+
+      // What stands on the roof behind the auditorium.
+      p.block(98.6, 112.4, TOP + 0.6, 17.8, 57, 82, COPPER); p.roof(oblong(98.4, 112.6, 56.8, 82.2), 17.8, 18.6, PATINA, 0.5);
+      p.block(88, 98.7, TOP + 0.6, 16.9, 60, 78, COPPER); p.cyl(0.75, 0.75, 9, 12, C.yellowDark, 114.4, 17.5, 58.4);
+
+      // The auditorium: every shell starts a little outside the one before it and narrows towards the back. [x, half width at its start, at its end]
+      const shells = [[41.2, 11.3, 11.5], [48.7, 12.3, 11.9], [56.1, 12.8, 12.2], [64.2, 13.1, 12.4], [72.4, 13.1, 9], [89.2]], mid = 69.1;
+      const eave = (x) => 21.4 - (x < 66 ? 0.0036 : 0.0068) * (x - 66) ** 2, crown = (x) => eave(x) + 2 - 0.0007 * (x - 66) ** 2;
+      const profile = (x, w) => { // from the foot of one wall over the top to the other
+        const e = eave(x), c = crown(x), half = [[w + 0.15, TOP + 0.5], [w, e - 1.7], [w - 0.05, e - 1.35]];
+        for (const a of [0.3, 0.6, 0.9, 1.2]) half.push([w - 1.35 + 1.3 * Math.cos(a), e - 1.3 + 1.3 * Math.sin(a)]);
+        for (const k of [0.8, 0.55, 0.28]) half.push([(w - 1.35) * k, e + (c - e) * (1 - k * k)]);
+        return [...half, [0, c], ...half.map(([z, y]) => [-z, y]).reverse()].map(([z, y]) => [x, y, mid + z]);
+      };
+      const skin = (rows, hex) => {
+        const g = new THREE.BufferGeometry(), n = rows[0].length, ids = [];
+        for (let r = 0; r + 1 < rows.length; r++) for (let i = 0; i + 1 < n; i++) { const a = r * n + i, b = a + n; ids.push(a, b, a + 1, a + 1, b, b + 1); }
+        g.setAttribute('position', new THREE.Float32BufferAttribute(rows.flat(2), 3)); g.setIndex(ids); g.computeVertexNormals();
+        p.add(g, hex);
+      };
+      let last = profile(41.2, 10).map(([x, y, z]) => [x + 0.9, Math.min(y, 19.2), z]); // rounded over at the front
+      skin([last.map(([x, y, z]) => [x - 0.8, Math.min(y, 18.2), mid + (z - mid) * 0.97]), last], COPPER);
+      p.tris(last.slice(1).flatMap((v, i) => [...last[i], ...v, 41.8, TOP + 0.5, mid]), COPPER);
+      for (let k = 0; k + 1 < shells.length; k++) {
+        const [a, w0, w1] = shells[k], [b] = shells[k + 1], rows = [];
+        for (let i = 0; i <= 4; i++) { const t = i / 4; rows.push(profile(k || i ? a + (b - a) * t : 43, w0 + (w1 - w0) * t)); }
+        skin([last, rows[0]], COPPER); skin(rows, COPPER);
+        last = rows.at(-1);
+      }
+      p.tris(last.slice(1).flatMap((v, i) => [...v, ...last[i], 89.2, TOP + 0.5, mid]), COPPER);
+    }
+
+    // The city theatre: brick over a loggia of granite piers with small-capped columns behind them, and a pale band over the doors.
     function buildTheatre(p, drop, ring) {
-      p.hall(ring, -drop, 15, (x, z) => x > -48 || z > 87, [[-94, -52, 54, 84]]);
+      const front = -31.35, inner = ring.map(([x, z]) => (x > -33.3 ? [-33.3, z] : [x, z])), z0 = 49.5, z1 = 88.45;
+      p.hall(inner, -drop, 15, (x, z) => x > -48 || z > 87, [[-94, -52, 54, 84]]);
       p.block(-88, -52, 15, 18, 54, 84, C.yellow); p.flatRoof(oblong(-88.3, -51.7, 53.7, 84.3), 17.7, 18.45); // the house
       p.block(-94, -76, 15, 26, 55, 84, C.yellow); p.flatRoof(oblong(-94.3, -75.7, 54.7, 84.3), 25.7, 26.45); // fly tower over the stage
-      portico(p, 'Göteborgs stadsteater', 1, -31.35, 52.3, 76.8, 4.7, 8, C.trim);
-      for (let i = 0; i < 7; i++) p.window(-31.35, 53.4 + i * 5.2, 1, 0, 5.6, 2.5, 5.6, false, PANE, 0.06, C.trim, 4);
-      for (let i = 0; i < 8; i++) p.box(0.5, 8, 1.1, C.trim, -31.2, 8.8, 50.8 + i * 5.2); // flat pilasters
-      p.block(-31.4, -30.8, 12.6, 13.3, 49.9, 88.1, C.trim);
+      gallery(p, 1, front, 1.95, z0, z1, drop, { z0: 53.4, z1: 84.6, foot: 5.1, head: 9.7, top: 14.9, bays: 7, stone: GREY, upper: C.yellow, transoms: [7.1, 8.5],
+        pier: (_, X, z, a, b) => p.block(Math.min(X(0.05), X(-0.75)), Math.max(X(0.05), X(-0.75)), a, b, z - 0.45, z + 0.45, GREY),
+        column: (_, X, z, a, b) => { for (const e of [-0.95, 0.95]) { p.cyl(0.21, 0.24, b - a - 0.3, 14, GREY, X(-1.15), (a + b - 0.3) / 2, z + e); p.box(0.5, 0.16, 0.62, C.trim, X(-1.15), b - 0.22, z + e); p.cyl(0.28, 0.22, 0.16, 12, C.trim, X(-1.15), b - 0.36, z + e); } } });
+      p.block(front - 0.02, front + 0.07, 9.7, 10.15, 52.7, 85.3, GREY); for (const z of [52.95, 85.05]) p.block(front - 0.3, front + 0.05, 5.1, 9.7, z - 0.45, z + 0.45, GREY);
+      p.flatRoof(oblong(-33.4, front + 0.3, z0 - 0.3, z1 + 0.3), 14.9, 15.45); p.block(-33.4, front + 0.42, 15.3, 15.47, z0 - 0.42, z1 + 0.42, PATINA);
+      for (const z of [57.8, 64.6, 73.4, 80.2]) { p.disc(0.62, GREY, front, 12, z, 1, 0, 0.05); p.disc(0.47, PANE, front, 12, z, 1, 0, 0.07); }
+      p.steps(front, 69, 1, 0, 39, 0, 3.4);
+      canopy(p, 'Göteborgs stadsteater', 1, front, 52.3, 76.6, 3.6, 3, 0.55, C.white);
+      letters(face(p, front + 3.62, 64.5, 1, 0), 'STADSTEATERN', 3.28, 0.34, 0, '#a8322b', 1.35, 0.03);
+      brassDoors(p, 1, front, [55, 59, 63, 67, 71, 75], 2.3);
       for (let i = 0; i < 4; i++) p.window(-35 - i * 3.6, 88.5, 0, 1, 5.6, 1.9, 5.6, false, PANE, 0.06, C.trim, 4);
       for (let i = 0; i < 4; i++) p.window(-35 - i * 3.6, 49.5, 0, -1, 5.6, 1.9, 5.6, false, PANE, 0.06, C.trim, 4);
       for (let i = 0; i < 6; i++) for (const y of [2, 6, 10]) p.window(-52 - i * 3.4, 87.5, 0, 1, y, 1.4, 1.9, false, PANE, 0.06, C.granite, 1);
@@ -504,13 +691,13 @@ export default {
       [['GUSTAF II', 2.58, 0.1], ['ADOLF', 2.42, 0.1], ['GRUNDADE', 2.26, 0.08], ['GÖTEBORG', 2.13, 0.08], ['1621', 1.98, 0.09]].forEach(([line, y, h]) => letters(p, line, y, h, 1.205));
     }
 
-    /** Raised gold letters centred on x = 0, `h` metres tall, standing on the plane z. */
-    function letters(p, line, y, h, z) {
-      const u = h / 4, step = 3.1 * u, x0 = -((line.length - 1) * step + 2 * u) / 2;
+    /** Raised letters centred on x = 0, `h` metres tall, standing on the plane z; y = middle of the line. */
+    function letters(p, line, y, h, z, hex = C.gold, spread = 1, depth = 0.012) {
+      const u = h / 4, step = 3.1 * u * spread, x0 = -((line.length - 1) * step + 2 * u) / 2;
       [...line].forEach((ch, i) => {
         for (const stroke of STROKES[ch] ?? []) for (let k = 0; k + 3 < stroke.length; k += 2) {
           const [ax, ay, bx, by] = [stroke[k], stroke[k + 1], stroke[k + 2], stroke[k + 3]].map((v) => v * u), turn = Math.atan2(by - ay, bx - ax);
-          p.add(new THREE.BoxGeometry(Math.hypot(bx - ax, by - ay) + 0.5 * u, 0.62 * u, 0.012), C.gold,
+          p.add(new THREE.BoxGeometry(Math.hypot(bx - ax, by - ay) + 0.5 * u, 0.62 * u, depth), hex,
             new THREE.Matrix4().makeRotationZ(turn).setPosition(x0 + i * step + (ax + bx) / 2, y - h / 2 + (ay + by) / 2, z));
         }
       });
@@ -526,7 +713,7 @@ export default {
       ctx.addCollider(Float64Array.from([[-11.6, 1.7], [-9, 1.7], [-9, 4.1], [-11.6, 4.1]].flatMap(([a, b]) => world(a, b))), 'landmark'); // ticket booth
       const base = site('Pariserhjul', x, z, rot, deck, (p, drop) => {
         p.block(-9, 9, -drop, 0.9, -4, 4, C.graniteDark); // boarding deck
-        p.block(-9, 9, 0.9, 1, -4, 4, C.wood);
+        p.block(-9, 9, 0.9, 1, -4, 4, paint('#857a6c', 'wood')); // grey from the weather
         for (const s of [-1, 1]) p.steps(-6.5, s * 4, 0, s, 3, 1, 0.4);
         for (const s of [-1, 1]) {
           for (const lx of [-11, 11]) {
@@ -609,6 +796,7 @@ export default {
       };
       turn(0);
       ctx.onUpdate(turn);
+      addRiders(ctx, base, WHEEL, () => angle);
     }
   },
 };

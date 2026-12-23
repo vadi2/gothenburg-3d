@@ -44,6 +44,14 @@ The one exception is the list "Found by inspection" at the end: delete the lines
 | T32 | **Hisingen & Lindholmen pass**, **Majorna & Masthugget pass**, **Haga & Linné pass**, **Inom Vallgraven pass**: one agent per district comparing street-level views with its knowledge of the area and fixing what's off. |
 | T33 | **Landshövdingehus classifier**: better height/style guesses from footprint shape, age and district. |
 
+## Ideas for the downloadable version
+
+Not for the browser version. Nobody works on these yet.
+
+- **Tessellated ground.** Setts, kerbs and bark as real shapes, with outlines you can see from the side. WebGL has no tessellation
+  shaders, so this needs another engine or WebGPU with its own subdivision. The browser version imitates the depth in the photo
+  (`DEPTH` in `src/features/street-surfaces.js`), and the outlines stay flat. Heights: the shade in `setts-arcs-relief.webp`.
+
 ## Found by inspection
 
 Flaws T25 saw when looking over the whole map, sorted by session, worst first, five at most for each. Look here at the start of
@@ -55,6 +63,7 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 - (-600,-800): the piers of Frihamnen are one big lawn down to the edge of the quay. They are asphalt and concrete.
 - (-3950,-717), (-3890,-2300), (3500,-1800): the city stops in a straight line and bare green hills follow. Seen from the air this
   is the biggest flaw of all: woods, fields and a hint of houses should go on into the haze (trees with T02).
+- (-1548,2505): fallen leaves on the bare rock in Slottsskogen lie in hard-edged squares, some full and some thin (Standard, 13:00).
 
 **T07 (facades and roofs)**
 - (227,200), (-287,284): roofs of whole blocks in bright turquoise, mint and pale blue next to wine red. Copper green belongs on a few

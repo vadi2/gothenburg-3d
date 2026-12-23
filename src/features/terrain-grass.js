@@ -23,7 +23,7 @@ const LEVELS = {
 };
 const STEP = 6;         // m the ground texture may move before it is drawn again
 const MAX_ABOVE = 14;   // m above the ground at which blades are too small to matter
-const GROUND = ['terrain', 'landuse', 'water', 'roads', 'paths', 'rails', 'tree-beds', 'landmark-steps'];
+const GROUND = ['terrain', 'landuse', 'water', 'roads', 'paths', 'rails', 'tree-beds', 'landmark-steps', 'sunk-roads'];
 
 export default {
   name: 'terrain-grass',
@@ -48,12 +48,16 @@ export default {
     eye.layers.enable(2); // the sheet over the steps of landmarks, which the player never sees
     const target = new THREE.WebGLRenderTarget(PIXELS, PIXELS, { type: THREE.HalfFloatType });
     const centre = new THREE.Vector2(Infinity, 0), clear = new THREE.Color();
-    // The ground looks different to this scene's light, so it needs programs of its own.
+    // The ground looks different to this scene's light, so it needs programs of its own. Grass waits for them: linking
+    // them all at the first look stops the game for a moment.
+    const programs = [];
+    let needed = 0, patience = 300; // frames
     const prepare = (mesh) => {
       const was = renderer.getRenderTarget();
       renderer.setRenderTarget(target);
       renderer.compile({ traverse: (fn) => fn(mesh), traverseVisible() {} }, eye, above);
       renderer.setRenderTarget(was);
+      programs.push(renderer.properties.get(mesh.material).currentProgram);
     };
     const look = (x, z) => {
       const y = ctx.heightAt(x, z);
@@ -107,8 +111,13 @@ export default {
         const materials = new Map();
         for (const o of above.children) o.traverse((m) => { if (m.isMesh && !materials.has(m.material)) materials.set(m.material, m); });
         for (const m of materials.values()) ctx.prepare(() => prepare(m));
+        needed = materials.size;
       }
       const { x, y, z } = camera.position;
+      if (needed && patience-- > 0) {
+        if (programs.length < needed || !programs.every((p) => p.isReady())) return;
+        needed = 0;
+      }
       last.visible = y - ctx.heightAt(x, z) < MAX_ABOVE;
       if (!last.visible) return;
       uniforms.gTime.value = (uniforms.gTime.value + dt) % 1000;

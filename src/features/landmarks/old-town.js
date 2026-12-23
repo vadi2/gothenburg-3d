@@ -1,6 +1,6 @@
 // The old town inside the moat: Börsen and the town hall at Gustaf Adolfs torg, Tyska kyrkan, the East India House
-// (city museum) and Kronhuset. Outlines come from the map data. Storey heights, window counts and ornaments are
-// interpretations of the general appearance, not a survey.
+// (city museum) and Kronhuset. Outlines come from the map data. Each function says what follows
+// drawings or photos; the rest is an interpretation of the general appearance, not a survey.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
@@ -11,7 +11,7 @@ const VERDIGRIS = metal('#86b3a0'), BLACK_TIN = metal('#4b4f52'), STONE = stone(
 const DOOR = paint('#4a3324', 'wood'), GREEN_DOOR = paint('#31493c', 'wood');
 
 export default [
-  { name: 'Börsen', at: [5, -50], origin: [17.8, -31.45], heading: 16.3, door: [0, 1.5], solids: [rect(-9.5, 9.5, 0, 3)], build: borsen },
+  { name: 'Börsen', at: [5, -50], origin: [17.8, -31.45], heading: 16.3, door: [0, 1.5], solids: [rect(-9.45, 9.45, 0, 2.2), rect(-9.45, -8, 2, 3.7), rect(8, 9.45, 2, 3.7)], build: borsen },
   { name: 'Rådhuset', at: [-45, 40], origin: [-43.55, 35.75], heading: 106, door: [0, 1.5], solids: [rect(-6.4, 6.4, 0, 2.8)], build: radhuset },
   { name: 'Tyska kyrkan', at: [-120, 58], origin: [-121, 55.7], heading: 16.3, door: [-14, 12], hall: true, solids: [rect(3.1, 7.6, 11, 13.2)], build: tyska },
   { name: 'Ostindiska huset', at: [-200, 97], origin: [-200.2, 98.9], heading: 16.2, door: [0, 1.5], build: ostindiska },
@@ -27,54 +27,99 @@ function statue(p, x, y, z, hex, k = 1.25) {
   s.limb([-0.2, 1.36, 0], [-0.32, 1.02, 0.12], 0.07, 0.05); s.limb([0.2, 1.36, 0], [0.3, 1.1, 0.2], 0.07, 0.05);
 }
 
-/** Börsen, 1849: pale plaster, arcaded ground floor, tall state rooms above, a columned portico with statues. */
+/** Height of rising ground at `t` along a wall, from samples every `step` metres. */
+const slope = (list, step) => (t) => { const i = Math.min(Math.max(t / step, 0), list.length - 1.001), k = Math.floor(i); return list[k] + (list[k + 1] - list[k]) * (i - k); };
+
+/** Börsen, 1849: white plaster, five oak doors behind iron columns, a balcony and arched state-room windows between a second
+ * order of columns, statues before the attic. Proportions from the elevations in the owner's published building history. */
 function borsen(p, f, drop) {
-  const main = rect(-15.5, 15.5, -50.4, 0), [back, right, front, left] = edges(main);
-  f.band(main, -drop, 0.9, 0.12, GREY);
-  f.walls(main, 0.9, 17, WHITE);
-  for (let y = 1.6; y < 5.6; y += 0.62) f.band(main, y, y + 0.5, 0.05, CREAM); // rusticated ground floor
-  f.band(main, 5.6, 6.1, 0.35, C.trim);
-  f.band(main, 12.6, 12.85, 0.15, C.trim);
-  f.band(main, 16.4, 17, 0.45, C.trim); f.band(main, 17, 17.25, 0.75, C.trim);
-  f.hip(-15.5, 15.5, -50.4, 0, 17.25, 20.6, BLACK_TIN, { over: 0.55 });
-  const upper = { frame: C.trim, fw: 0.24, sill: 0.3, lit: 0.5 };
-  const wall = (e, n, middle) => {
-    const mid = (i) => middle && Math.abs(i - (n - 1) / 2) < 2.6;
-    f.row(e, n, 1.5, 1.7, 3.3, { arch: true, fw: 0.2, proud: 0.06, skip: mid });
-    f.row(e, n, 6.9, 1.55, 3.9, { ...upper, bars: [1, 3], at: (i) => (i % 2 ? { hood: 0.35 } : { hood: 0.35, pediment: 0.55 }), skip: mid });
-    f.row(e, n, 13.4, 1.4, 2, { ...upper, bars: [1, 1], skip: mid });
-    const step = e.len / n;
-    for (let i = 0; i <= n; i++) if (!middle || Math.abs(i - n / 2) > 2) f.pilaster(e, Math.min(Math.max(i * step, 0.5), e.len - 0.5), 6.1, 16.4, 0.7, 0.16, C.trim);
-  };
-  wall(front, 9, true); wall(right, 14); wall(left, 14); wall(back, 9);
-  for (const e of [right, left]) f.drains(e, 50.4 / 14 + 0.5, -drop, 16.4, { out: 0.36 });
-  // The five middle bays: an open loggia on six columns, arched state-room windows behind a balcony.
-  const step = 31 / 9, x0 = -2.5 * step, x1 = 2.5 * step, d = 2.6;
-  f.block(0, 0, 0, 1, x1 - x0 + 1.6, -drop, 0.45, d + 0.4, C.granite);
-  p.steps(0, d + 0.4, 0, 1, x1 - x0 + 1.6, 0.45, 0.35);
-  for (let i = 0; i < 5; i++) {
-    const x = x0 + step * (i + 0.5);
-    f.window(x, 0, 0, 1, 0.5, 2, 4.3, { arch: true, fw: 0.22, bars: [1, 2], glass: i % 2 ? undefined : DOOR, lit: 1, frame: C.trim, proud: 0.06 });
-    f.window(x, 0, 0, 1, 6.6, 1.9, 5, { arch: true, fw: 0.26, bars: [1, 3], lit: 1, frame: C.trim });
-    f.window(x, 0, 0, 1, 13.4, 1.4, 2, { ...upper, bars: [1, 1] });
-  }
-  for (let i = 0; i <= 5; i++) {
-    const x = x0 + step * i;
-    for (const z of [d]) {
-      p.cyl(0.36, 0.43, 4.2, 12, C.trim, x, 2.85, z); p.box(1.05, 0.3, 1.05, C.trim, x, 0.6, z); p.box(1, 0.3, 1, C.trim, x, 5.05, z);
+  const D = 50.4, main = rect(-15.5, 15.5, -D, 0), [back, right, front, left] = edges(main), BASE = 0.9, LOW = 7.2, FLOOR = 8.55, TOP = 13.25, CORN = 14.95;
+  const LIME = plaster('#efebe1'), FIELD = plaster('#dcd3c6'), JOINT = plaster('#a9a49a'), PLINTH = paint('#b5afa6', 'granite'), OAK = paint('#8c5936', 'wood'), SASH = paint('#24332c', 'wood'), TIN = metal('#5a6062');
+  f.walls(main, -drop, BASE, PLINTH); f.walls(main, BASE, FLOOR, LIME); f.walls(main, FLOOR, CORN, FIELD);
+  f.band(main, BASE - 0.1, BASE + 0.05, 0.1, PLINTH);
+  f.band(main, LOW, 7.55, 0.14, LIME); f.band(main, 7.55, 7.75, 0.34, LIME); f.band(main, FLOOR - 0.12, FLOOR, 0.14, LIME);
+  f.band(main, TOP, 13.65, 0.16, LIME); f.band(main, 13.65, 14.3, 0.1, LIME); f.band(main, 14.3, 14.5, 0.3, LIME); f.band(main, 14.6, CORN, 0.65, LIME);
+  f.hip(-15.5, 15.5, -D, 0, CORN, 19.4, TIN, { over: 0, end: 14 });
+  for (const [t0, t1] of [[19.3, 23.5], [24.4, 27.1], [28, 32.2]]) { f.walls(rect(-1.6, 1.6, -t1, -t0), 18.7, 19.5, TIN); f.hip(-1.6, 1.6, -t1, -t0, 19.5, 20.1, paint('#93a3a8', 'glass'), { over: 0.1, end: 0, wall: TIN }); }
+  /** A wall with its openings; `at(t)` = ground height, `T` = distance along the edge as `rustic` counts it. */
+  const face = (e, ts, ground, doors = []) => {
+    const P = (t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len], holes = [];
+    for (const t of ts) {
+      const door = doors.includes(t), g = ground(t), y = Math.max(2.1, g + 0.55), h = 5.1 - y;
+      if (!door && h > 1.7) {
+        f.window(...P(t), ...e.n, y, 1.5, h, { arch: true, frame: LIME, fw: 0.2, out: 0.1, bar: SASH, bars: [1, 3], lit: 0.5 }); holes.push([t, 0.95, y - 0.2, 5.3]);
+        f.block(...P(t), ...e.n, 2.1, y - 0.36, y - 0.2, 0.24, LIME);
+        if (y < 2.2) { strip(f, ...P(t), ...e.n, 1.9, 1.02, 1.72, 0.08, LIME); holes.push([t, 0.95, 0.9, 1.9]); }
+      }
+      if (!door) { f.window(...P(t), ...e.n, 6.02, 1.2, 0.72, { frame: LIME, fw: 0.2, out: 0.08, bar: SASH, bars: [1, 0], lit: 0.3 }); holes.push([t, 0.8, 5.8, 6.95]); } else holes.push([t, 2, 0, 7]);
+      f.window(...P(t), ...e.n, FLOOR + 0.05, 1.5, 2.95, { frame: LIME, fw: 0.26, out: 0.12, bar: SASH, bars: [1, 3], hood: 0.42, lit: 0.6 });
+      for (const s of [-1, 1]) { const [x, z] = P(t + s * 0.95); f.block(x, z, ...e.n, 0.17, 11.35, 11.92, 0.26, LIME); }
     }
-    f.pilaster(front, x + 15.5, 0.5, 5.2, 0.7, 0.2, C.trim);
-    const col = Math.min(Math.max(x, x0), x1);
-    p.cyl(0.3, 0.36, 8.6, 10, C.trim, col, 11, 0.42); p.box(0.95, 0.4, 0.95, C.trim, col, 6.5, 0.45); p.box(0.95, 0.5, 0.95, C.trim, col, 15.5, 0.45);
+    rustic(f, e, 1.95, LOW, 10, JOINT, holes);
+    for (const t of ts) { const g = ground(t); if (g > 0.5) f.block(...P(t), ...e.n, e.len / ts.length + 0.05, -drop, g + 0.6, 0.06, PLINTH); }
+  };
+  const pier = (e, t) => { f.pilaster(e, t, FLOOR, TOP, 1, 0.16, LIME); f.pilaster(e, t, -drop, LOW, 1.05, 0.13, LIME, false); };
+  // The street side: three bays, seven, three; low parapets over the ends only.
+  const street = slope([0.27, 0.49, 0.78, 1.29, 1.8, 2.74, 3.76, 4.74, 4.9], 7), flip = right.a[1] === 0 ? (t) => t : (t) => D - t;
+  face(right, [2.8, 6.5, 10.35, 14.9, 18.25, 21.6, 25.2, 28.85, 32.3, 35.6, 40.1, 43.9, 47.7].map(flip), (t) => street(flip(t)), [flip(25.2)]);
+  for (const t of [0.55, 12.75, 37.85, D - 0.55]) pier(right, t);
+  const parapet = (x, z, nx, nz, w, y1 = 15.65) => { f.block(x, z, nx, nz, w, CORN, y1, 0.3, LIME); f.back(x, z, nx, nz, w, CORN, y1, LIME); f.block(x, z, nx, nz, w + 0.1, y1 - 0.12, y1 + 0.03, 0.38, LIME); };
+  for (const t of [6.65, D - 6.55]) parapet(15.24, -t, 1, 0, 13.3);
+  parapet(0, -0.26, 0, 1, 31.08); parapet(0, -D + 0.26, 0, -1, 31.08);
+  // Portal on the street side.
+  const sill = 1.75;
+  f.window(15.5, -25.2, 1, 0, sill, 2.1, 3.7, { glass: OAK, arch: true, bars: [1, 0], bar: SASH, frame: LIME, fw: 0.24, out: 0.14 });
+  for (const s of [-1, 1]) f.block(15.5, -25.2 + s * 1.65, 1, 0, 0.6, 1, 6.2, 0.26, LIME);
+  f.block(15.5, -25.2, 1, 0, 4, 6.2, 6.75, 0.3, LIME); f.block(15.5, -25.2, 1, 0, 4.5, 6.75, 7, 0.55, LIME);
+  // Postgatan: nine bays, the street almost a storey higher here than the square.
+  const lane = () => 4.75;
+  face(back, Array.from({ length: 9 }, (_, i) => (i + 0.5) * (31 / 9)), lane, [4.5 * (31 / 9)]);
+  for (const t of [0.55, 31 - 0.55]) pier(back, t);
+  f.window(0, -D, 0, -1, 4.8, 1.8, 2.15, { glass: OAK, bars: [1, 0], frame: LIME, fw: 0.2, out: 0.12 });
+  for (const e of [right, back]) f.drains(e, e === back ? 1.35 : 13.5, -drop, TOP, { out: 0.36, hex: LIME });
+
+  // The square: one bay at each end, five in the middle behind two orders of columns.
+  face(front, [15.5 - 11.77, 15.5 + 11.77], () => 0, []);
+  for (const t of [0.55, 30.45]) pier(front, t);
+  const cols = [-8.46, -5.08, -1.69, 1.69, 5.08, 8.46], bays = [-6.77, -3.385, 0, 3.385, 6.77], Z = 2.05;
+  f.block(0, 0, 0, 1, 18.8, -drop, BASE, Z, PLINTH); p.steps(0, Z, 0, 1, 15.6, BASE, 0.32);
+  for (const x of [-8.7, 8.7]) { p.box(1.4, BASE + drop, 1.6, PLINTH, x, (BASE - drop) / 2, Z + 0.8); p.lathe([[0.16, 0], [0.14, 0.1], [0.28, 0.22], [0.4, 0.4], [0.44, 0.44], [0.3, 0.44]], 12, SASH, x, BASE, Z + 0.85); }
+  for (const x of bays) {
+    f.window(x, 0, 0, 1, BASE + 0.05, 2.2, 4.45, { glass: OAK, arch: true, bars: [1, 0], bar: SASH, frame: LIME, fw: 0.24, out: 0.12, panes: true });
+    f.window(x, 0, 0, 1, FLOOR + 0.03, 2.2, 4.1, { arch: true, frame: LIME, fw: 0.24, out: 0.14, bar: SASH, bars: [2, 3], lit: 1 });
   }
-  f.block(0, 0, 0, 1, x1 - x0 + 1.4, 5.2, 6.1, d + 0.65, C.trim); // the balcony on the columns
-  f.balustrade([x0 - 0.5, d + 0.4], [x1 + 0.5, d + 0.4], 6.1, C.trim);
-  for (const x of [x0 - 0.5, x1 + 0.5]) f.balustrade([x, 0.15], [x, d + 0.4], 6.1, C.trim);
-  f.block(0, 0, 0, 1, x1 - x0 + 1.3, 15.75, 17.25, 1, C.trim);
-  f.block(0, 0, 0, 1, x1 - x0 + 1, 17.25, 18.9, 0.7, WHITE); f.back(0, -0.4, 0, 1, x1 - x0 + 1, 17, 18.9, WHITE); // attic with statues
-  f.quad(C.trim, [x0 - 0.7, 18.9, 0.85], [x1 + 0.7, 18.9, 0.85], [x1 + 0.7, 18.9, -0.55], [x0 - 0.7, 18.9, -0.55], [0, 1, 0]);
-  f.block(0, 0, 0, 1, x1 - x0 + 1.4, 18.65, 18.9, 0.9, C.trim);
-  for (const x of [x0, x0 + step * 2, x1 - step * 2, x1]) statue(p, x, 18.9, 0.1, STONE);
+  for (const x of cols) {
+    p.box(0.8, 0.16, 0.8, LIME, x, BASE + 0.08, 1.58); p.cyl(0.36, 0.39, 0.16, 16, LIME, x, BASE + 0.24, 1.58);
+    p.cyl(0.27, 0.32, 4.75, 18, LIME, x, 3.55, 1.58); p.cyl(0.4, 0.28, 0.2, 16, LIME, x, 6.0, 1.58); p.box(0.84, 0.16, 0.84, LIME, x, 6.18, 1.58);
+    f.pilaster(front, x + 15.5, BASE, 6.25, 0.6, 0.12, LIME);
+    p.box(0.78, 0.16, 0.78, LIME, x, FLOOR + 0.1, 0.75); p.cyl(0.34, 0.38, 0.16, 16, LIME, x, FLOOR + 0.26, 0.75); p.cyl(0.26, 0.31, 4.1, 18, LIME, x, 10.94, 0.75);
+    for (const [a, b] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) p.ball(0.14, LIME, x + a * 0.29, 13.02, 0.75 + b * 0.22);
+    p.box(0.74, 0.14, 0.7, LIME, x, 13.17, 0.75);
+    f.block(x, 0, 0, 1, 0.78, TOP, 14.55, 1.12, LIME); f.block(x, 0, 0, 1, 1.3, 14.55, CORN, 1.55, LIME); // the entablature steps out over each column
+    { // robed figure against the attic
+      const g = p.figure(0.98, x, CORN, 0.8, LIME), a = Math.sign(x);
+      g.loft([[0, 0, 0, 0.36, 0.28], [0, 0.5, 0.02, 0.3, 0.24], [0, 0.95, 0.02, 0.26, 0.2], [0, 1.2, 0, 0.29, 0.19], [0, 1.4, 0, 0.24, 0.15], [0, 1.5, 0, 0.08, 0.08]], 'z', 9); g.ball(0.14, 0, 1.63, 0.02);
+      g.limb([a * 0.27, 1.34, 0], [a * 0.4, 1.0, 0.1], 0.09, 0.07); g.limb([a * 0.4, 1.0, 0.1], [a * 0.12, 0.92, 0.27], 0.07, 0.05); g.limb([-a * 0.27, 1.34, 0], [-a * 0.4, 0.75, 0.12], 0.09, 0.06);
+      g.limb([a * 0.22, 1.35, 0.14], [-a * 0.2, 0.6, 0.24], 0.07, 0.09); // fold of the robe
+    }
+  }
+  f.block(0, 0, 0, 1, 18, 6.26, 7.2, 1.95, LIME); f.block(0, 0, 0, 1, 18.9, 7.2, 7.75, 2.4, LIME);
+  for (let i = 0; i < 20; i++) for (const q of [-0.13, 0, 0.13]) { const x = -8.55 + i * 0.9 + q; f.quad(JOINT, [x - 0.03, 6.55, 1.965], [x + 0.03, 6.55, 1.965], [x + 0.03, 7.02, 1.965], [x - 0.03, 7.02, 1.965], [0, 0, 1]); }
+  // Balcony front: solid pedestals, between them cast-iron scrollwork.
+  for (const x of [...cols.slice(1, 5), -8.75, 8.75]) p.box(0.95, 0.85, 0.42, LIME, x, 8.17, 1.95);
+  for (const x of bays) {
+    p.box(2.7, 0.12, 0.26, LIME, x, 8.53, 1.95); p.box(2.7, 0.08, 0.2, LIME, x, 7.8, 1.95);
+    for (const c of [-0.78, 0, 0.78]) {
+      const ring = (r, n, w, y = 8.15, dx = 0) => { for (let i = 0; i < n; i++) { const a = (i * Math.PI * 2) / n, b = ((i + 1) * Math.PI * 2) / n; p.limb([x + c + dx + Math.cos(a) * r, y + Math.sin(a) * r, 1.95], [x + c + dx + Math.cos(b) * r, y + Math.sin(b) * r, 1.95], w, w, LIME, 4); } };
+      ring(0.29, 10, 0.03); ring(0.11, 6, 0.03); for (const s of [-1, 1]) p.limb([x + c + s * 0.39, 7.84, 1.95], [x + c + s * 0.39, 8.47, 1.95], 0.022, 0.022, LIME, 4);
+      for (let i = 0; i < 4; i++) { const a = ((i + 0.5) * Math.PI) / 2; p.limb([x + c + Math.cos(a) * 0.11, 8.15 + Math.sin(a) * 0.11, 1.95], [x + c + Math.cos(a) * 0.42, 8.15 + Math.sin(a) * 0.36, 1.95], 0.035, 0.02, LIME, 4); }
+    }
+  }
+  for (const x of [-9.05, 9.05]) f.balustrade([x, 0.2], [x, 1.75], 7.75, LIME, 0.84, 0.3);
+  // Attic behind the statues, a panel in every bay; flagpole.
+  f.block(0, -0.4, 0, 1, 17.9, CORN, 16.5, 0.7, LIME); f.back(0, -0.4, 0, 1, 17.9, CORN, 16.5, LIME); f.block(0, -0.4, 0, 1, 18.2, 16.38, 16.6, 0.85, LIME); f.back(0, -0.4, 0, 1, 18.2, 16.38, 16.6, LIME);
+  for (const x of bays) strip(f, x, 0.3, 0, 1, 2.3, 15.3, 16.2, 0.05, FIELD);
+  p.cyl(0.05, 0.09, 8, 8, C.white, 0, 20.4, -3); p.ball(0.13, C.gold, 0, 24.45, -3);
 }
 
 /** Joints of a rusticated wall, left out round the openings: holes = [[t, half width, y0, y1], ...]. Drawn strips: blocks only
@@ -325,42 +370,112 @@ function tyska(p, f, drop) {
   p.ball(0.18, C.gold, cx, 41.9, m); p.box(0.9, 0.4, 0.05, GREEN, cx + 0.35, 42.9, m); p.box(0.06, 1, 0.06, GREEN, cx, 42.8, m);
 }
 
-/** Ostindiska huset, 1762: yellow Dutch brick round two courtyards, copper mansard roof, pediment towards the canal. */
+/** Carved relief on a wall facing +z: an outline on the wall whose middle stands `d` proud, so that its facets catch the light. */
+function relief(f, cx, cy, z, outline, d, hex) {
+  outline.forEach(([ax, ay], i) => {
+    const [bx, by] = outline[(i + 1) % outline.length], u = [ax, ay, -d], v = [bx, by, -d], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], k = (n[2] < 0 ? -1 : 1) / Math.hypot(...n);
+    f.tri(hex, [cx + ax, cy + ay, z], [cx + bx, cy + by, z], [cx, cy, z + d], n.map((q) => q * k));
+  });
+}
+const oval = (rx, ry, n = 12) => Array.from({ length: n }, (_, i) => [Math.cos((i / n) * Math.PI * 2) * rx, Math.sin((i / n) * Math.PI * 2) * ry]);
+/** Leaf `l` long and `w` wide, pointing at `angle`. */
+const leaf = (l, w, angle) => [[-l / 2, 0], [-l * 0.3, w * 0.42], [l * 0.05, w / 2], [l / 2, 0], [l * 0.05, -w / 2], [-l * 0.3, -w * 0.42]].map(([x, y]) => [x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle)]);
+
+/** Ostindiska huset (city museum): brown-yellow brick on a lighter arcaded ground floor, limestone frieze, one triangular and
+ * two segmental pediments towards the canal, copper mansard roof round two courtyards. The front follows a photo; storey
+ * heights are estimated from it, the courtyards and the other sides are guesses. The inscription on the frieze is left out. */
 function ostindiska(p, f, drop) {
-  const EAVE = 14.6, W = 34.1, D = -55.3;
+  const EAVE = 16.2, W = 34.1, D = -55.3, BAND = 4.75;
   const outer = rect(-W, W, D, 0), yards = [rect(-21.8, -4.8, -37.5, -12.2), rect(4.7, 22.8, -38.1, -12.2)], [back, right, front, left] = edges(outer);
-  f.band(outer, -drop, 1, 0.14, C.granite);
-  f.walls(outer, 1, EAVE, DUTCH);
-  f.band(outer, 5.2, 5.5, 0.14, C.trim); f.band(outer, EAVE - 0.5, EAVE, 0.45, C.trim);
-  for (const y of yards) f.walls(y, -drop, EAVE, DUTCH, true);
+  const UP = brick('#8c7a67'), GROUND = brick('#c0a585'), LIME = stone('#c9bbae'), SASH = paint('#26382f', 'wood'), REDGRANITE = paint('#a08a80', 'granite'), JOINT = brick('#5c4f42');
+  f.walls(outer, -drop, 0.9, REDGRANITE); f.walls(outer, 0.9, BAND, GROUND); f.walls(outer, BAND, EAVE, UP);
+  f.band(outer, BAND, 5.1, 0.16, LIME); f.band(outer, EAVE - 1.3, EAVE - 0.25, 0.1, LIME); f.band(outer, EAVE - 1.42, EAVE - 1.3, 0.2, LIME); f.band(outer, EAVE - 0.25, EAVE, 0.55, LIME);
+  for (const y of yards) f.walls(y, -drop, EAVE, UP, true);
   // Mansard: a steep lower slope all round, a shallow hipped top on each wing.
-  const LOW = 3.6, IN = 2.1, over = 0.5, zf = -12.2, zb = -37.8;
+  const SKIRT = 3.4, IN = 2.6, over = 0.6, zf = -12.2, zb = -37.8;
   const wing = (x0, x1, z0, z1) => { // steep skirt and flat-pitched top over one wing
-    p.walls(rect(x0 - over, x1 + over, z0 - over, z1 + over), EAVE, EAVE + LOW, VERDIGRIS, rect(x0 + IN, x1 - IN, z0 + IN, z1 - IN));
-    f.hip(x0 + IN, x1 - IN, z0 + IN, z1 - IN, EAVE + LOW, EAVE + LOW + 2.4, VERDIGRIS, { over: 0 });
+    p.walls(rect(x0 - over, x1 + over, z0 - over, z1 + over), EAVE, EAVE + SKIRT, VERDIGRIS, rect(x0 + IN, x1 - IN, z0 + IN, z1 - IN));
+    f.hip(x0 + IN, x1 - IN, z0 + IN, z1 - IN, EAVE + SKIRT, EAVE + SKIRT + 1.6, VERDIGRIS, { over: 0 });
   };
+  for (const [z0, z1] of [[zf, 0], [D, zb]]) { // raised strip with roof lights along the long wings
+    const m = (z0 + z1) / 2, y = EAVE + SKIRT + 0.6;
+    f.walls(rect(-W + 9, W - 9, m - 1.7, m + 1.7), y, y + 1.2, VERDIGRIS); f.hip(-W + 9, W - 9, m - 1.7, m + 1.7, y + 1.2, y + 1.6, VERDIGRIS, { over: 0.15, end: 1.7 });
+    for (let i = -7; i <= 7; i++) if (i % 3) for (const s of [-1, 1]) f.quad(paint('#7f959c', 'glass'), [i * 3 - 1.1, y + 0.55, m + s * 1.72], [i * 3 + 1.1, y + 0.55, m + s * 1.72], [i * 3 + 1.1, y + 1.1, m + s * 1.72], [i * 3 - 1.1, y + 1.1, m + s * 1.72], [0, 0, s]);
+  }
   wing(-W, W, zf, 0); wing(-W, W, D, zb); wing(-W, -21.8, D, 0); wing(22.8, W, D, 0); wing(-4.8, 4.7, D, 0);
-  const w = { frame: C.trim, fw: 0.17, bars: [1, 3], lit: 0.3 };
-  const wall = (e, n, skip) => {
-    f.row(e, n, 1.9, 1.3, 2.3, { ...w, skip, margin: 0.8 }); f.row(e, n, 6.4, 1.3, 2.7, { ...w, margin: 0.8 }); f.row(e, n, 10.7, 1.3, 2, { ...w, bars: [1, 2], margin: 0.8 });
-    const s = (e.len - 1.6) / n;
-    for (let i = 0; i < n; i += 2) { const t = 0.8 + s * (i + 0.5) + (n % 2 ? 0 : s / 2); if (e === front && Math.abs(t - W) < 8) continue; dorm(e, t); }
+  const sash = { frame: SASH, fw: 0.07, out: 0.03, bar: SASH, bars: [1, 3], lit: 0.3, depth: 0.28 };
+  const opening = (e, t, y, w, h, g, o) => { // follows rising ground; left out where the storey is buried
+    const X = e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, Z = e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len, sill = Math.max(y, g + 0.6), left = y + h - sill;
+    if (left < 1.05) return;
+    f.window(X, Z, ...e.n, sill, w, left, o); f.block(X, Z, ...e.n, w + 0.3, sill - 0.17, sill - 0.04, 0.14, LIME);
   };
-  const dorm = (e, t) => f.dormer(e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len - e.n[0] * 0.5, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len - e.n[1] * 0.5, ...e.n, EAVE + 0.7, 1.7, 1.9, 1.6, C.trim, VERDIGRIS, { lit: 0.2 });
-  const N = 19;
-  wall(front, N, (i) => i === 9); wall(right, 15); wall(left, 15); wall(back, N);
-  for (const [e, n] of [[front, N], [back, N], [left, 15], [right, 15]]) f.drains(e, 0.8 + ((e.len - 1.6) / n) * 3, -drop, EAVE - 0.5, { out: 0.15 });
-  for (const y of yards) for (const { a, b, n, len } of edges(y)) { const e = { a, b, len, n: [-n[0], -n[1]] }, k = Math.round(len / 3.6); f.row(e, k, 1.9, 1.3, 2.3, w); f.row(e, k, 6.4, 1.3, 2.7, w); f.row(e, k, 10.7, 1.3, 2, w); }
-  // Five middle bays step forward a little, framed by stone lesenes, with the pediment above.
-  const s = (2 * W - 1.6) / N, c = s * 2.5;
-  for (const t of [W - c, W - s * 1.5, W + s * 1.5, W + c, 0.55, 2 * W - 0.55]) f.pilaster(front, t, 1, EAVE - 0.5, 0.8, 0.22, STONE);
-  for (const e of [left, right, back]) for (const t of [0.55, e.len - 0.55]) f.pilaster(e, t, 1, EAVE - 0.5, 0.8, 0.22, STONE);
-  f.pediment(0, 0.25, 0, 1, c * 2 + 0.8, EAVE, 4, 9, DUTCH, C.trim, VERDIGRIS);
-  f.window(0, 0.3, 0, 1, EAVE + 0.75, 1.5, 1.9, { ...w, arch: true, bars: [1, 1] });
-  f.window(0, 0, 0, 1, 1, 2, 3.4, { glass: GREEN_DOOR, arch: true, bars: [1, 0], frame: STONE, fw: 0.35, out: 0.2 });
-  f.block(0, 0, 0, 1, 3.6, 4.75, 5.15, 0.6, STONE);
-  p.steps(0, 0.15, 0, 1, 3.4, 1, 1.2);
-  for (const [x, z] of [[-26, -6], [-12, -6], [12, -6], [26, -6], [-28, -46], [28, -46], [0, -46]]) f.chimney(x, z, 18, 22, 1.1, 2, DUTCH_DARK);
+  const side = (e, n, ground) => {
+    const s = (e.len - 1.6) / n;
+    for (let i = 0; i < n; i++) {
+      const t = 0.8 + s * (i + 0.5), g = ground(t);
+      opening(e, t, 1.3, 1.45, 2.9, g, { ...sash, arch: 0.35 }); opening(e, t, 5.6, 1.3, 2.5, g, sash); opening(e, t, 9.9, 1.3, 2.2, g, sash); opening(e, t, 13.1, 1.25, 1.2, g, { ...sash, bars: [1, 1] });
+      if (g > 0.35) f.block(e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len, ...e.n, s + 0.02, -drop, Math.max(ground(t - s / 2), ground(t + s / 2)) + 0.45, 0.18, REDGRANITE);
+    }
+    f.drains(e, 0.8 + s * 3, -drop, EAVE - 1.42, { out: 0.2 });
+  };
+  const z = (e, t) => -(e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len), x = (e, t) => e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len;
+  const east = slope([0, 1.14, 3.17, 5.49, 5.6], 18.3), west = slope([0, 0.19, 1.01, 2.79, 3], 18.3);
+  side(right, 15, (t) => east(z(right, t))); side(left, 15, (t) => west(z(left, t))); side(back, 19, (t) => 4.35 + x(back, t) * 0.04);
+  for (const y of yards) for (const { a, b, n, len } of edges(y)) { const e = { a, b, len, n: [-n[0], -n[1]] }, k = Math.round(len / 3.6); f.row(e, k, 1.9, 1.3, 2.3, sash); f.row(e, k, 5.6, 1.3, 2.5, sash); f.row(e, k, 9.9, 1.3, 2.2, sash); f.row(e, k, 13.1, 1.25, 1.2, { ...sash, bars: [1, 1] }); }
+
+  // Canal front, from the left: three bays, one that steps forward, three, five in the middle, and the same mirrored.
+  const quoin = (cx, zz) => { // brick pier with sunk courses
+    f.block(cx, 0, 0, 1, 1.15, 5.1, EAVE - 1.42, zz + 0.16, UP); f.block(cx, 0, 0, 1, 1.2, 0.9, BAND, zz + 0.16, GROUND);
+    for (const [y0, y1, n, hex] of [[5.1, EAVE - 1.42, 21, JOINT], [0.9, BAND, 8, brick('#8d7658')]]) rustic(f, { a: [cx - 0.575, zz + 0.16], b: [cx + 0.575, zz + 0.16], n: [0, 1], len: 1.15 }, y0, y1, n, hex, []);
+  };
+  const portal = (cx, zz, w, door) => {
+    const h = door === 2 ? 3.4 : 2.95, y = door ? 0.25 : 1.05;
+    f.window(cx, zz, 0, 1, y, w, h - y + 0.9, { arch: true, frame: GROUND, fw: 0.34, out: 0.1, bar: SASH, bars: [1, door ? 0 : 3], lit: 0.6, depth: 0.4, ...(door ? { glass: SASH, panes: true } : {}) });
+    f.block(cx, zz, 0, 1, 0.42, h + 0.85, BAND, 0.2, LIME);
+  };
+  const column = (cx, zz, fancy) => { // the three upper windows of one bay
+    const o = fancy ? { ...sash, frame: LIME, fw: 0.24, out: 0.12 } : sash;
+    for (const [y, h, bars] of [[5.6, 2.5, [1, 3]], [9.9, 2.2, [1, 3]], [13.05, 1.2, [1, 1]]]) { f.window(cx, zz, 0, 1, y, 1.32, h, { ...o, bars }); f.block(cx, zz, 0, 1, 1.75, y - (fancy ? 0.4 : 0.2), y - (fancy ? 0.24 : 0.05), 0.2, LIME); }
+    if (!fancy) return;
+    // Cartouche: a domed oval shield in a frame of leaves, a fruit garland sagging to either side.
+    relief(f, cx, 8.76, zz + 0.02, oval(0.42, 0.46, 14), 0.05, LIME); relief(f, cx, 8.76, zz + 0.06, oval(0.26, 0.34, 12), 0.16, LIME); relief(f, cx, 9.2, zz + 0.02, leaf(0.55, 0.3, 0), 0.14, LIME);
+    for (const s of [-1, 1]) for (const [a, b, r, t] of [[0.44, 8.96, 0.24, 1.9], [0.52, 8.78, 0.26, 1.1], [0.66, 8.68, 0.3, 0], [0.8, 8.8, 0.26, -1.1], [0.86, 8.98, 0.22, -1.7], [0.88, 8.6, 0.26, 1.57]]) relief(f, cx + s * a, b, zz + 0.02, leaf(r, 0.17, s * -t), 0.09, LIME);
+  };
+  const bay = (x0, x1, zz) => { // a part that stands `zz` in front of the wall
+    const c = (x0 + x1) / 2, w = x1 - x0;
+    f.block(c, 0, 0, 1, w, -drop, 0.9, zz, REDGRANITE); f.block(c, 0, 0, 1, w, 0.9, BAND, zz, GROUND); f.block(c, 0, 0, 1, w, 5.1, EAVE - 1.4, zz, UP);
+    f.block(c, 0, 0, 1, w + 0.3, BAND, 5.1, zz + 0.16, LIME); f.block(c, 0, 0, 1, w + 0.1, EAVE - 1.42, EAVE - 0.25, zz + 0.18, LIME); f.block(c, 0, 0, 1, w + 0.9, EAVE - 0.25, EAVE, zz + 0.6, LIME);
+  };
+  const three = (x0, x1, a = 0, b = 0) => { for (let i = 0; i < 3; i++) { const c = x0 + a + ((x1 - x0 - a - b) * (i + 0.5)) / 3; portal(c, 0, 1.55, i === 1 ? 1 : 0); column(c, 0, false); } };
+  three(-W, -23.3, 1.1); three(23.3, W, 0, 1.1); three(-19.1, -8.9); three(8.9, 19.1);
+  for (const s of [-1, 1]) {
+    const c = s * 21.2, zz = 0.3;
+    bay(c - 2.35, c + 2.35, zz); for (const q of [-1.78, 1.78]) quoin(c + q, zz);
+    portal(c, zz, 1.9, 2); column(c, zz, true); quoin(s * (W - 0.58), 0);
+    // Segmental pediment with a shell, its little copper vault running back into the roof.
+    const R = 3.3, y0 = EAVE - 1.55, arc = (a, r, d) => [c + Math.sin(a) * r, y0 + Math.cos(a) * r, zz + d], m = 0.92;
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10 - 0.5) * 2 * m, b = ((i + 1) / 10 - 0.5) * 2 * m;
+      f.tri(LIME, arc(a, R - 0.3, 0.12), arc(b, R - 0.3, 0.12), [c, EAVE, zz + 0.12], [0, 0, 1]);
+      f.quad(LIME, arc(a, R - 0.35, 0.6), arc(b, R - 0.35, 0.6), arc(b, R, 0.6), arc(a, R, 0.6), [0, 0, 1]); f.quad(LIME, arc(a, R - 0.35, 0.6), arc(b, R - 0.35, 0.6), arc(b, R - 0.35, 0.1), arc(a, R - 0.35, 0.1), [0, -1, 0]);
+      f.quad(VERDIGRIS, arc(a, R, 0.62), arc(b, R, 0.62), arc(b, R, -3.4), arc(a, R, -3.4), [Math.sin(a), Math.cos(a), 0]);
+    }
+    p.ball(0.3, LIME, c, EAVE + 0.65, zz + 0.12); for (let i = -2; i <= 2; i++) p.limb([c, EAVE + 0.45, zz + 0.16], [c + i * 0.62, EAVE + 1.0 - Math.abs(i) * 0.3, zz + 0.14], 0.14, 0.08, LIME, 6);
+    f.drain(front, W + c + s * 2.6, -drop, EAVE - 1.42, { out: 0.2, hex: SASH }); f.drain(front, W + c - s * 2.6, -drop, EAVE - 1.42, { out: 0.2, hex: SASH });
+  }
+  const M = 8.9, mz = 0.45;
+  bay(-M, M, mz); for (const q of [-M + 0.58, M - 0.58]) quoin(q, mz);
+  for (let i = -2; i <= 2; i++) { portal(i * 3.1, mz, i ? 1.6 : 1.8, i % 2 === 0 ? 2 : 0); column(i * 3.1, mz, true); }
+  f.block(0, mz, 0, 1, 3.4, 4.35, BAND, 0.7, LIME); for (const s of [-1, 1]) f.block(s * 1.45, mz, 0, 1, 0.35, 3.6, 4.35, 0.5, LIME);
+  f.pediment(0, mz + 0.05, 0, 1, M * 2 + 0.2, EAVE, 4.2, 10, LIME, LIME, VERDIGRIS, 0.65);
+  p.disc(0.95, LIME, 0, EAVE + 1.75, mz + 0.12, 0, 1, 0.14); p.disc(0.68, C.dark, 0, EAVE + 1.75, mz + 0.12, 0, 1, 0.18); // round window among scrolls
+  relief(f, 0, EAVE + 0.5, mz + 0.1, leaf(2.2, 0.6, 0), 0.16, LIME);
+  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { // acanthus scrolls shrinking into the corners
+    const k = 1 - i / 11, x = s * (1.35 + i * 0.62), y = EAVE + 0.38 + 1.0 * k;
+    relief(f, x, y, mz + 0.1, leaf(1.05 * k + 0.2, 0.5 * k, s * -0.3), 0.15 * k + 0.03, LIME);
+    relief(f, x + s * 0.15, y + 0.42 * k, mz + 0.1, leaf(0.75 * k, 0.32 * k, s * 0.7), 0.12 * k + 0.02, LIME); relief(f, x + s * 0.1, y - 0.45 * k, mz + 0.1, leaf(0.75 * k, 0.34 * k, s * -1.1), 0.12 * k + 0.02, LIME);
+  }
+  for (const [x, z] of [[-28, -46], [28, -46], [0, -46]]) f.chimney(x, z, 18, 22.6, 1.1, 2, UP);
 }
 
 /** Kronhuset, 1655: the oldest secular house in town. Dark red brick, small windows, an enormous copper roof. */
