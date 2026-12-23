@@ -173,14 +173,15 @@ function setupRobot() {
     const p = path[lo], q = path[hi], t = (s - p.s) / (q.s - p.s || 1);
     return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t, z: p.z + (q.z - p.z) * t, s };
   }
-  /** Progress along the path: closest point within a window around the previous progress. */
-  function project(path, s0, x, z) {
-    let bs = s0, bd = Infinity;
+  /** Progress along the path: closest point within a window around the previous progress. A path may pass below itself (stairs
+      down from a bridge, then on underneath it), so points on another level count as further away. */
+  function project(path, s0, x, z, y) {
+    let bs = s0, bd = Infinity, off = Infinity;
     for (let s = Math.max(0, s0 - 4); s <= Math.min(path.at(-1).s, s0 + 12); s += 0.5) {
-      const p = pointAt(path, s), d = Math.hypot(p.x - x, p.z - z);
-      if (d < bd) { bd = d; bs = s; }
+      const p = pointAt(path, s), flat = Math.hypot(p.x - x, p.z - z), d = Math.hypot(flat, 2 * Math.max(0, Math.abs(p.y - y) - 1.5));
+      if (d < bd) { bd = d; bs = s; off = flat; }
     }
-    return { s: bs, off: bd };
+    return { s: bs, off };
   }
 
   // --- explaining a blocked spot
@@ -369,7 +370,7 @@ function setupRobot() {
     start(here); place(0);
     ctx.mode = 'ride';
     while (t < seconds && performance.now() - wall0 < 60_000) {
-      const pr = project(path, s, p.x, p.z); s = pr.s;
+      const pr = project(path, s, p.x, p.z, p.y); s = pr.s;
       if (s > best + 1) { best = s; bestT = t; waiting = 0; }
 
       if (path.at(-1).s - s < 3) { out.arrived++; here = nearestNode(p.x, p.z, p.y); start(here); place(0); continue; }
