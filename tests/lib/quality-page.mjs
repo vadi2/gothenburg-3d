@@ -22,6 +22,7 @@ export const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : '
 
 // Small: Cinematic draws four times as many pixels, and CI draws them on the CPU.
 export const page = await (await browser.newContext({ viewport: { width: 640, height: 360 } })).newPage();
+page.base = `http://localhost:${PORT}`;
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (/GL_INVALID|Shader Error/.test(m.text())) errors.push(m.text().slice(0, 300)); }); // the browser calls these warnings
