@@ -244,10 +244,12 @@ export function* buildVehicle(THREE, spec, near, plain = false) {
   };
   const pillar = (i) => { const t = (vs[i] + vs[i + 1]) / 2; return spec.rearPane && t > windows[1][0] && t < windows.at(-2)[1]; }; // black between the side windows
   const nc = nh + curve + roofN, open = (i, j) => j > 0 && j < nh - 1 && isPane(i) >= 0;
+  if (!near && !spec.bus) m.centre = [spec.seat, spec.eyes, (spec.bulkhead ? -1 : 1) * (spec.cowl - 0.03)]; // what is behind the panes, see THROUGH_WINDOW in cars/surroundings.js
   m.grid(vs.length - 1, nc, cabin, (i, j) => {
     if (open(i, j)) return near ? null : [PANE, spec.bus ? P.LIT : P.GLOSSY];
     return j > 0 && j < nh - 1 && pillar(i) ? [GAP, P.GLOSSY] : [0xffffff, P.PAINTED];
   }, { mirror: true, seam: true });
+  m.centre = [0, 0, 0];
 
   yield;
   for (const s of [-1, 1]) for (const w of spec.axles) wheel(m, s, a - 0.02, w, tyre, near, plain, spec.axles.indexOf(w) === 0);

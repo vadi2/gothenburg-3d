@@ -6,7 +6,7 @@
 //    the bones, and writes them to one row of a texture; the vertex shader reads that. Further away this happens less often.
 //  * What they carry is in kit.js.
 //  * A step is as long as the recorded one, so feet do not slide.
-import { withKit, KIT_VERTEX, KIT_FRAGMENT, PHONE, PACK, BAG, TOTE, UMBRELLA } from './kit.js';
+import { withKit, KIT_VERTEX, KIT_FRAGMENT, PHONE, PACK, BAG, TOTE, UMBRELLA, DOWN } from './kit.js';
 
 const DIR = 'cinematic/people/';
 const ROWS = 256, ROOM = 48;            // people moving at once; per person and detail level
@@ -55,7 +55,7 @@ const BAGS = { // bags of all kinds: mostly black, brown, beige and dark blue
 
 const HEAD_GLSL = /* glsl */`
 attribute vec4 aJoint, aWeight, aWho;  // aWho: row of bones, share dissolved, lamp x and z from here
-attribute vec4 aDye;                    // packed colours of top and legs, or -1; what is carried: a bit each, and which umbrella; colour of the bag
+attribute vec4 aDye;                    // packed colours of top and legs, or -1; what is carried: a bit each, whether the bag is put down, and which umbrella; colour of the bag
 uniform highp sampler2D uBones;
 mat4 scanBone(float j) {
   int x = int(j + 0.5) * 3, y = int(aWho.x + 0.5);
@@ -179,7 +179,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     material.map.anisotropy = 4;
     const rest = new Map(skeleton.bones.map((b, i) => [b.name, [order.get(b.name), new THREE.Matrix4().copy(skeleton.boneInverses[i]).invert()]]));
     const grip = (side) => ({ value: new THREE.Vector3(0.085, 0.024, 0).applyMatrix4(rest.get(`Bip01_${side}_Hand`)[1]) }); // where fingers close
-    const { mat, depth } = materials(ctx, person, material, bones, night, { uGripL: grip('L'), uGripR: grip('R') }, photo);
+    const foot = { value: null };
+    const { mat, depth } = materials(ctx, person, material, bones, night, { uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo);
     ctx.sky?.reflect?.(mat);
     clearLens(mat);
     const index = skeleton.bones.map((b) => order.get(b.name)), offset = new Float32Array(J * 3), inverse = new Float32Array(J * 16);
@@ -196,6 +197,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       geo.setAttribute('aWho', who); geo.setAttribute('aDye', dye);
       geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, person.tall / 2, 0), person.tall / 2 + 0.45);
       geo.boundingBox = new THREE.Box3(new THREE.Vector3(-0.35, 0, -0.35), new THREE.Vector3(0.35, person.tall, 0.35));
+      if (!l) foot.value = [PACK, BAG, TOTE].map((k) => geo.userData.foot[k]);
       const mesh = new THREE.InstancedMesh(geo, mat, ROOM);
       mesh.name = `${person.name}-${l}`;
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -336,8 +338,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         if (texts) { sample(clips[`${e.sex}_phone1`], t, B, hb, leg); take(A, B, ARM.R, 1); take(A, B, LOOK, 0.8); }
         const rain = wet.value > 0.5 && p.flags & 16 && g.mode !== 'sit';
         if (rain) hold(A, e.sex, 'R', 1);
-        if (s.bag === TOTE && g.mode !== 'sit') hold(A, e.sex, 'L', 0.6);
-        s.carry = (g.mode !== 'sit' && s.bag ? 1 << (s.bag - 1) : 0) | (rain ? 1 << (UMBRELLA - 1) : texts || (s.clip.endsWith('phone1') && go < 0.5) ? 1 << (PHONE - 1) : 0) | (((p.seed * 3.3) % 1) * 8 << 6);
+        if (s.bag === TOTE && (g.mode !== 'sit' || up >= 0.5)) hold(A, e.sex, 'L', 0.6);
+        s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (g.mode === 'sit' && up < 0.5 ? DOWN : 0) | (rain ? 1 << (UMBRELLA - 1) : texts || (s.clip.endsWith('phone1') && go < 0.5) ? 1 << (PHONE - 1) : 0) | (((p.seed * 3.3) % 1) * 8 << 6);
         write(s.row, A, ha, e); moved = true;
       }
       const m = level.mesh.instanceMatrix.array, i = level.n++, o = i * 16, sin = Math.sin(h) * s.scale, cos = Math.cos(h) * s.scale;
