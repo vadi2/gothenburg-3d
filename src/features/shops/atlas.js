@@ -76,6 +76,14 @@ export function* buildAtlas(THREE, renderer, sharp = false) {
   const white = square(() => {});
   const wm = [(white[0] + white[2]) / 2, (white[1] + white[3]) / 2];
   const stripes = STRIPES.map((col) => square((c) => { c.fillStyle = col; for (let x = 0; x < SQ; x += 32) c.fillRect(x, 0, 16, SQ); }));
+  // The card on the door: the upper half while open, the lower half after closing.
+  const card = square((c) => {
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'italic 700 33px Georgia, "DejaVu Serif", serif';
+    for (const [y, col, word] of [[0, '#23563a', 'Öppet'], [64, '#8f231d', 'Stängt']]) {
+      c.fillStyle = '#f5f1e6'; c.fillRect(0, y, SQ, 64); c.strokeStyle = c.fillStyle = col; c.lineWidth = 3; c.strokeRect(7, y + 7, SQ - 14, 50); c.fillText(word, 64, y + 33, 104);
+    }
+  });
+  const half = (card[1] + card[3]) / 2, cards = [[card[0], half + 2 / H, card[2], card[3]], [card[0], card[1], card[2], half - 2 / H]];
   // Icons take their colours from the first type that uses them.
   for (const t of Object.values(TYPES)) {
     icons[t.icon] ??= square((c) => {
@@ -105,7 +113,7 @@ export function* buildAtlas(THREE, renderer, sharp = false) {
     return x;
   };
   const texture = upload(canvas), rooms = own ? upload(own) : null, vacant = upload(empty);
-  return { texture, rooms, vacant, fronts, signs, icons, boards, stripes, white: [wm[0], wm[1], wm[0], wm[1]] };
+  return { texture, rooms, vacant, fronts, signs, icons, boards, stripes, cards, white: [wm[0], wm[1], wm[0], wm[1]] };
 }
 
 const TAU = Math.PI * 2;
