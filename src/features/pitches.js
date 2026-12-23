@@ -1,0 +1,342 @@
+// Sports pitches: turf, asphalt, clay or sand with the lines of the game that is played there, and goals, baskets and nets.
+// Where, which sport and what surface comes from the map (pipeline/pitches.py); the sizes from the rules of each game.
+// Everything is laid once, a little per frame. The lines are worked out in the shader, so they stay sharp close up and thin out far off.
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { drape } from '../core/drape.js';
+import { flatToXZArray, triangulateRings } from '../core/geo.js';
+import { likeMesh } from '../core/warm-programs.js';
+import { model, box, cyl } from './street-models.js';
+
+const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that
+const TILE = 1200;              // m; one mesh for each square of this size
+const PHOTOS = ['lawn', 'gravel', 'asphalt-worn', 'soil'], LAWN = 0, GRAVEL = 1, ASPHALT = 2, SOIL = 3;
+const NONE = 0, FOOTBALL = 1, SMALL_FOOTBALL = 2, BASKETBALL = 3, TENNIS = 4, BEACH = 5, HOCKEY = 6, MULTI = 7, PADEL = 8, PLAIN_FOOTBALL = 9;
+// Colour, photo, colour of the lines and how much is left of them.
+const SURFACES = {
+  turf: ['#5c7040', LAWN, '#e4e6de', 0.9], grass: ['#667a3c', LAWN, '#dfe2d8', 0.75], asphalt: ['#6a6a68', ASPHALT, '#d6d5cd', 0.75], concrete: ['#8f8d86', ASPHALT, '#e0dfd8', 0.7],
+  tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35],
+};
+// What the map does not say.
+const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach: 'sand', hockey: 'turf', multi: 'asphalt', boules: 'gravel', skate: 'concrete', athletics: 'sand', padel: 'turf' };
+// Ground beside a pitch that the map has as lawn, seen on photos (docs/reference/valhalla.md): the gravel between Valhalla IP and Ullevi. World metres.
+const BESIDE = [['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]]];
+const UNDER = ['turf', 'grass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines
+
+/** Courts of a pitch: { x, z, hl, hw, sport } around its middle, x along its long side. */
+function courtsOf(sport, hl, hw, surface) {
+  const one = (kind, l = hl, w = hw) => [{ x: 0, z: 0, hl: l, hw: w, sport: kind }];
+  const across = (n, l, w, kind) => Array.from({ length: n }, (_, i) => ({ x: 0, z: (2 * i + 1 - n) * (hw / n), hl: l, hw: w, sport: kind }));
+  switch (sport) {
+    case 'football':
+      if (hl >= 45 && hw >= 25) return one(FOOTBALL);
+      return one(['turf', 'asphalt', 'tartan'].includes(surface) ? SMALL_FOOTBALL : PLAIN_FOOTBALL, hl - 0.6, hw - 0.6); // on small lawns nobody paints lines
+    case 'hockey': return hl >= 40 ? one(HOCKEY) : one(MULTI, hl - 0.5, hw - 0.5);
+    case 'basketball': return one(BASKETBALL, Math.min(14, hl - 0.4), Math.min(7.5, hw - 0.4));
+    case 'tennis': return hl < 11.5 ? one(MULTI, hl - 0.3, hw - 0.3) : across(Math.max(1, Math.floor((2 * hw) / 14.5)), 11.885, Math.min(5.485, hw - 0.1), TENNIS);
+    case 'beach': { // side by side along a wide field, or a single one
+      const n = Math.floor((2 * hl) / 10);
+      if (hw < 9 || n < 2) return one(BEACH, Math.min(8, hl - 0.4), Math.min(4, hw - 0.4));
+      return Array.from({ length: n }, (_, i) => ({ x: (2 * i + 1 - n) * (hl / n), z: 0, hl: 8, hw: 4, sport: BEACH, turned: true }));
+    }
+    case 'padel': return one(PADEL, Math.min(10, hl), Math.min(5, hw));
+    case 'multi': return one(surface === 'gravel' || surface === 'sand' ? NONE : MULTI, hl - 0.5, hw - 0.5);
+    default: return one(NONE);
+  }
+}
+
+export default {
+  name: 'pitches',
+  order: 46,
+  async init(ctx) {
+    const { THREE, scene } = ctx;
+    const waiting = fetch(`${import.meta.env.BASE_URL}data/pitches.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))));
+    let pitches = null;
+    waiting.then((d) => { pitches = d.pitches; }, (e) => console.warn(`[pitches] ${e.message}`)); // without it the pitches stay lawns
+    const material = groundMaterial(ctx), ground = new THREE.Group();
+    ground.name = 'pitches';
+    ground.renderOrder = 2.5; // after the parks, before the blades of grass: terrain-drape.js
+    // Pitches are mown short or not grown at all. terrain-grass.js looks at the ground from above, and sees this grey sheet that the player never does.
+    const bare = new THREE.Mesh(likeMesh(material).geometry, new THREE.MeshBasicMaterial({ color: '#808080', depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+    bare.name = 'landmark-steps'; bare.layers.set(2); bare.frustumCulled = false; bare.userData.noTile = true;
+    ground.add(bare);
+    scene.add(ground);
+    let work = null;
+    ctx.onUpdate(() => {
+      if (!pitches || !ctx.terrain) return;
+      work ??= lay(ctx, pitches, material, ground, bare);
+      if (ctx.spare(() => work.next().done)) pitches = null;
+    });
+  },
+};
+
+function* lay(ctx, pitches, material, group, bare) {
+  const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], beach: [] }, c = new THREE.Color(), l = new THREE.Color();
+  const kinds = {};
+  const beside = BESIDE.map(([surface, ring]) => [ring[0][0] * 10, -ring[0][1] * 10, 1, 1, 0, '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10])]);
+  for (const [x10, y10, hl10, hw10, deg, sport, given, outline] of [...beside, ...pitches]) {
+    const surface = given || USUAL[sport] || 'grass', [hex, photo, line, left] = SURFACES[surface];
+    const x = x10 / 10, z = -y10 / 10, hl = hl10 / 10, hw = hw10 / 10, a = (deg * Math.PI) / 180, ux = Math.cos(a), uz = -Math.sin(a); // u along, v = (-uz, ux) across
+    const courts = outline ? [{ x: 0, z: 0, hl, hw, sport: NONE }] : courtsOf(sport, hl, hw, surface);
+    const more = !outline && courts[0].sport === FOOTBALL && UNDER.includes(surface) ? 2.5 : 0;
+    const flat = [];
+    if (outline) triangulateRings([outline], 0, flat);
+    else {
+      const p = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const s = i * (hl + more), t = j * (hw + more); return [x + ux * s - uz * t, z + uz * s + ux * t]; });
+      for (const i of [0, 2, 1, 0, 3, 2]) flat.push(p[i][0], 0, p[i][1]);
+    }
+    const made = drape({ position: flat, color: null, lift: LIFT, tol: TOL }, ctx.terrain), n = made.position.length / 3;
+    const spot = new Float32Array(2 * n), court = new Float32Array(4 * n), color = new Float32Array(3 * n), paint = new Float32Array(4 * n);
+    c.set(hex); l.set(line);
+    // Only one court per triangle: the nearest to its middle.
+    for (let i = 0; i < n; i += 3) {
+      const at = [0, 1, 2].map((k) => { const dx = made.position[3 * (i + k)] - x, dz = made.position[3 * (i + k) + 2] - z; return [dx * ux + dz * uz, -dx * uz + dz * ux]; });
+      const mx = (at[0][0] + at[1][0] + at[2][0]) / 3, mz = (at[0][1] + at[1][1] + at[2][1]) / 3;
+      let k = courts[0];
+      for (const o of courts) if (Math.hypot(o.x - mx, o.z - mz) < Math.hypot(k.x - mx, k.z - mz)) k = o;
+      at.forEach(([s, t], j) => {
+        const v = i + j, along = s - k.x, side = t - k.z;
+        spot.set(k.turned ? [side, -along] : [along, side], 2 * v);
+        court.set([k.hl, k.hw, k.sport, photo], 4 * v);
+        color.set([c.r, c.g, c.b], 3 * v);
+        paint.set([l.r, l.g, l.b, left], 4 * v);
+      });
+    }
+    const g = new THREE.BufferGeometry();
+    for (const [name, array, size] of [['position', made.position, 3], ['normal', made.normal, 3], ['color', color, 3], ['spot', spot, 2], ['court', court, 4], ['paint', paint, 4]]) g.setAttribute(name, new THREE.BufferAttribute(array, size));
+    const key = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
+    (tiles.get(key) ?? tiles.set(key, []).get(key)).push(g);
+    if (sport) kinds[sport] = (kinds[sport] || 0) + 1;
+
+    // rot: which way the front of a thing (+z) looks.
+    const put = (kind, s, t, dx, dz) => {
+      const px = x + ux * s - uz * t, pz = z + uz * s + ux * t, rot = Math.atan2(ux * dx - uz * dz, uz * dx + ux * dz);
+      if (!ctx.blockedAt(px, pz)) things[kind].push({ x: px, z: pz, y: ctx.heightAt(px, pz), rot });
+    };
+    for (const k of courts) {
+      if (k.sport === TENNIS || k.sport === PADEL) put('tennis', k.x, k.z, 1, 0);
+      else if (k.sport === BEACH) put('beach', k.x, k.z, k.turned ? 0 : 1, k.turned ? 1 : 0);
+      else if (k.sport === BASKETBALL) for (const s of k.hl > 9 ? [-1, 1] : [1]) put('basket', s * k.hl, 0, -s, 0);
+      else if (k.sport === FOOTBALL || k.sport === HOCKEY) for (const s of [-1, 1]) put(k.sport === HOCKEY ? 'goal3' : 'goal', s * k.hl, 0, -s, 0);
+      else if (k.sport === SMALL_FOOTBALL || k.sport === PLAIN_FOOTBALL || (k.sport === MULTI && sport !== 'tennis')) for (const s of [-1, 1]) put(k.hl > 20 ? 'goal5' : 'goal3', s * k.hl, 0, -s, 0);
+    }
+    yield;
+  }
+  const all = [];
+  for (const list of tiles.values()) {
+    const g = mergeGeometries(list);
+    g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, material);
+    m.name = 'pitches'; m.receiveShadow = true;
+    group.add(m);
+    all.push(new THREE.BufferGeometry().setAttribute('position', g.attributes.position));
+    yield;
+  }
+  bare.geometry = mergeGeometries(all);
+  yield;
+  yield* furnish(ctx, things);
+  ctx.stats.pitches = { ...kinds, things: Object.fromEntries(Object.entries(things).map(([k, v]) => [k, v.length])) };
+}
+
+function* furnish(ctx, things) {
+  const { THREE, scene } = ctx, frame = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const net = new THREE.MeshLambertMaterial({ map: netTexture(THREE), transparent: true, side: THREE.DoubleSide, depthWrite: false });
+  const o = new THREE.Object3D();
+  for (const [kind, items] of Object.entries(things)) {
+    if (!items.length) continue;
+    const made = MODELS[kind](THREE);
+    for (const [geo, material, name] of [[made.frame, frame, 'pitch-things'], [made.net, net, 'pitch-nets']]) {
+      const m = new THREE.InstancedMesh(geo, material, items.length);
+      items.forEach((it, i) => { o.position.set(it.x, it.y, it.z); o.rotation.y = it.rot; o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+      m.name = name; m.castShadow = material === frame; m.receiveShadow = true;
+      m.computeBoundingSphere();
+      scene.add(m);
+    }
+    ctx.posts.push({ kind: 'pitch', items, parts: made.solid });
+    yield;
+  }
+}
+
+// ---------------------------------------------------------------- things
+
+const WHITE = '#dcdedb', GALVANISED = '#9ba1a2', ORANGE = '#c4501f', GREEN = '#2f4a38';
+const MESH = 0.8; // m that one copy of the net's picture covers
+
+/** Flat pieces of net, four corners each; the picture is laid along the first side and up the last. */
+function nets(T, quads) {
+  const pos = [], uv = [], v = quads.flatMap((q) => [0, 1, 2, 0, 2, 3].map((i) => [q, i])), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  for (const [q, i] of v) {
+    pos.push(...q[i]);
+    uv.push(i === 1 || i === 2 ? dist(q[0], q[1]) / MESH : 0, i > 1 ? dist(q[0], q[3]) / MESH : 0);
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals();
+  return g;
+}
+
+/** A bar from a to b. */
+function bar(T, a, b, r, n = 6) {
+  const A = new T.Vector3(...a), d = new T.Vector3(...b).sub(A), len = d.length();
+  return new T.CylinderGeometry(r, r, len, n).translate(0, len / 2, 0).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize())).translate(...a);
+}
+
+/** w: half the opening, h: its height; the net goes back `top` m above and `foot` m on the ground. The goal line is z = 0, the field in front of it. */
+function goal(T, w, h, top, foot) {
+  const parts = [], quads = [], r = 0.055, W = w + r, H = h + r;
+  parts.push([bar(T, [-W, 0, 0], [-W, H + r, 0], r, 10), WHITE], [bar(T, [W, 0, 0], [W, H + r, 0], r, 10), WHITE], [bar(T, [-W, H, 0], [W, H, 0], r, 10), WHITE], [bar(T, [-W, 0.03, -foot], [W, 0.03, -foot], 0.028), GALVANISED]);
+  for (const s of [-W, W]) {
+    parts.push([bar(T, [s, 0.03, 0], [s, 0.03, -foot], 0.028), GALVANISED], [bar(T, [s, H, 0], [s, H, -top], 0.024), GALVANISED], [bar(T, [s, H, -top], [s, 0.03, -foot], 0.024), GALVANISED]);
+    quads.push([[s, 0, 0], [s, 0, -foot], [s, H, -top], [s, H, 0]]);
+  }
+  quads.push([[-W, 0, -foot], [W, 0, -foot], [W, H, -top], [-W, H, -top]], [[-W, H, -top], [W, H, -top], [W, H, 0], [-W, H, 0]]);
+  return { frame: model(T, parts), net: nets(T, quads), solid: [[-W, 0, -W, 0, 0.08], [W, 0, W, 0, 0.08], [-W, -foot, W, -foot, 0.05], [-W, 0, -W, -foot, 0.04], [W, 0, W, -foot, 0.04]] };
+}
+
+/** A net between two posts, w: half its width, from y0 up to y1. */
+function across(T, w, y0, y1, tape, hex) {
+  const parts = [[bar(T, [-w, 0, 0], [-w, y1 + 0.03, 0], 0.045, 8), hex], [bar(T, [w, 0, 0], [w, y1 + 0.03, 0], 0.045, 8), hex], [box(T, 2 * w, 0.07, 0.02, 0, y1 - 0.035, 0), tape]];
+  return { frame: model(T, parts), net: nets(T, [[[-w, y0, 0], [w, y0, 0], [w, y1, 0], [-w, y1, 0]]]), solid: y0 > 1.2 ? [[-w, 0, -w, 0, 0.07], [w, 0, w, 0, 0.07]] : [[-w, 0, w, 0, 0.07]] };
+}
+
+/** The post stands outside the end line (z = 0), the ring hangs 1.575 m inside it. */
+function basket(T) {
+  const parts = [
+    [cyl(T, 0.075, 0.085, 3.1, 10, 0, 1.55, -0.7), GALVANISED],
+    [bar(T, [0, 3.05, -0.7], [0, 3.35, 1.1], 0.055, 8), GALVANISED], [bar(T, [0, 2.3, -0.7], [0, 3.1, 1.1], 0.035), GALVANISED],
+    [box(T, 1.8, 1.05, 0.04, 0, 3.425, 1.18), '#d9dbd8'], [new T.TorusGeometry(0.235, 0.013, 5, 18).rotateX(Math.PI / 2).translate(0, 3.05, 1.575), ORANGE], [box(T, 0.18, 0.1, 0.16, 0, 3.04, 1.27), ORANGE],
+  ];
+  for (const [w, h, x, y] of [[0.62, 0.05, 0, 3.55], [0.62, 0.05, 0, 3.1], [0.05, 0.45, -0.285, 3.325], [0.05, 0.45, 0.285, 3.325]]) parts.push([box(T, w, h, 0.01, x, y, 1.205), '#33373a']);
+  const ring = (y, r) => Array.from({ length: 9 }, (_, i) => [Math.sin((i * Math.PI) / 4) * r, y, 1.575 + Math.cos((i * Math.PI) / 4) * r]), a = ring(2.62, 0.14), b = ring(3.05, 0.225);
+  return { frame: model(T, parts), net: nets(T, a.slice(1).map((p, i) => [a[i], p, b[i + 1], b[i]])), solid: [[0, -0.7, 0, -0.7, 0.11]] };
+}
+
+const MODELS = {
+  goal: (T) => goal(T, 3.66, 2.44, 0.9, 1.9),
+  goal5: (T) => goal(T, 2.5, 2, 0.7, 1.4),
+  goal3: (T) => goal(T, 1.5, 2, 0.6, 1.1),
+  basket,
+  tennis: (T) => across(T, 6.4, 0.03, 0.95, '#dfe0da', GREEN),
+  beach: (T) => across(T, 4.6, 1.43, 2.43, '#c9a227', GALVANISED),
+};
+
+/** Eight by eight meshes of 10 cm. The finer copies for far away keep the share of string, so a net thins out to a veil. */
+function netTexture(THREE) {
+  const N = 256, c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = c.height = N;
+  g.clearRect(0, 0, N, N);
+  g.strokeStyle = '#e6e8e4'; g.lineWidth = 2.6;
+  for (let i = 0; i <= 8; i++) { const p = (i * N) / 8; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, N); g.moveTo(0, p); g.lineTo(N, p); g.stroke(); }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+
+// ---------------------------------------------------------------- ground
+
+function groundMaterial(ctx) {
+  const { THREE } = ctx, photo = ctx.materials.use(PHOTOS, { pick: 'pitch' });
+  const m = new THREE.MeshLambertMaterial({ name: 'pitches', vertexColors: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, photo.uniforms);
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec2 spot; attribute vec4 court, paint;\nvarying vec2 vSpot, vPlace; varying vec4 vPaint; flat varying vec4 vCourt;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSpot = spot; vPlace = position.xz; vCourt = court; vPaint = paint;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec2 vSpot, vPlace; varying vec4 vPaint; flat varying vec4 vCourt;\n${photo.glsl}${LINES}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      Photo skin = PHOTO_NONE;
+      float soaks = 0.0;
+      {
+        vec2 px = dFdx(vPlace), py = dFdy(vPlace), sx = dFdx(vSpot), sy = dFdy(vSpot);
+        vec2 pixel = max(abs(sx) + abs(sy), 1e-4);
+        int kind = int(vCourt.w + 0.5), sport = int(vCourt.z + 0.5);
+        // Slow changes of tone, which no field is without: tyre marks, damp, thin places.
+        float wide = sin(vPlace.x * 0.13 + 2.0 * sin(vPlace.y * 0.071)) * sin(vPlace.y * 0.11 + 2.0 * sin(vPlace.x * 0.053));
+        diffuseColor.rgb *= 1.0 + 0.06 * wide;
+        if (kind == ${LAWN}) {
+          soaks = 1.0;
+          if (sport == ${FOOTBALL} || sport == ${HOCKEY}) {
+            // Mown or brushed in strips of 5.25 m; and in front of the goals, along the middle, it is worn.
+            float strip = sin(vSpot.x * 3.14159265 / 5.25), soft = clamp(pixel.x * 0.6, 0.05, 1.0);
+            diffuseColor.rgb *= 1.0 + 0.055 * smoothstep(-soft, soft, strip) - 0.0275;
+          }
+          if (sport == ${FOOTBALL} || sport == ${PLAIN_FOOTBALL}) {
+            float mouth = length(vec2((vCourt.x - abs(vSpot.x)) / 1.6, vSpot.y / 2.6) * (vCourt.x > 30.0 ? 0.6 : 1.0)), grass = step(0.125, vColor.r); // artificial turf is darker, and does not wear bare
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.19, 0.155, 0.09), grass * 0.6 * (1.0 - smoothstep(0.4, 1.5, mouth + 0.3 * wide)));
+          }
+        }
+        if (photoOn > 0.0 && max(dot(px, px), dot(py, py)) < 0.12) {
+          skin = pitchPick(kind, vPlace, px, py);
+          diffuseColor.rgb *= mix(vec3(1.0), skin.tint, photoOn);
+          skin.tilt *= photoOn; skin.occlusion = mix(1.0, skin.occlusion, photoOn);
+        }
+        float line = courtLines(vSpot, vCourt.xy, sport, pixel, sx, sy);
+        // Paint wears: less where the ground under it is rough.
+        diffuseColor.rgb = mix(diffuseColor.rgb, vPaint.rgb * (0.7 + 0.3 * skin.occlusion), line * vPaint.a * clamp(0.92 + 0.12 * wide, 0.0, 1.0));
+        soaks *= 1.0 - line;
+      }`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = photoBend(normal, mat3(viewMatrix) * vec3(1.0, 0.0, 0.0), mat3(viewMatrix) * vec3(0.0, 0.0, 1.0), skin.tilt);')
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= skin.occlusion;')
+      .replace('#include <opaque_fragment>', 'diffuseColor.g += 0.1 * soaks; // green soaks up the rain: terrain.js, sky-wet.js\n#include <opaque_fragment>');
+  };
+  return m;
+}
+
+// p: metres from the middle of the court, x along it. half: half its length and width, to the outside of the lines.
+const LINES = /* glsl */`
+float stroke(float d, float w, float px) { // a line w wide at d = 0; narrower than a pixel it grows paler, not thinner
+  float wide = max(w, px);
+  return (1.0 - smoothstep(wide * 0.5 - px * 0.5, wide * 0.5 + px * 0.5, abs(d))) * min(1.0, w / px);
+}
+/** A circle of radius r round q = 0. sx, sy: how q changes from pixel to pixel. */
+float round_(vec2 q, float r, float w, vec2 sx, vec2 sy) {
+  float l = max(length(q), 1e-3);
+  return stroke(l - r, w, max(abs(dot(q / l, sx)) + abs(dot(q / l, sy)), 1e-4));
+}
+float upTo(float d, float px) { return 1.0 - smoothstep(-0.5 * px, 0.5 * px, d); } // 1 where d < 0
+/** The outline of a box from x = 0 to deep, across to both sides as far as side. */
+float boxed(vec2 q, float deep, float side, float w, vec2 px) {
+  return max(stroke(q.x - deep, w, px.x) * upTo(q.y - side - w * 0.5, px.y), stroke(q.y - side, w, px.y) * upTo(q.x - deep - w * 0.5, px.x) * upTo(-q.x, px.x));
+}
+float courtLines(vec2 p, vec2 half_, int sport, vec2 px, vec2 sx, vec2 sy) {
+  if (sport == ${NONE} || sport == ${PLAIN_FOOTBALL}) return 0.0;
+  float w = sport == ${FOOTBALL} ? 0.12 : sport == ${HOCKEY} ? 0.075 : 0.05, both = max(px.x, px.y);
+  if (sport == ${SMALL_FOOTBALL}) w = 0.08;
+  vec2 a = abs(p), edge = half_ - w * 0.5, in_ = vec2(half_.x - a.x, a.y); // in_: from the end line inwards, and from the long axis
+  vec2 fold = vec2(p.x < 0.0 ? 1.0 : -1.0, p.y < 0.0 ? -1.0 : 1.0), fx = sx * fold, fy = sy * fold; // the same for in_
+  if (max(a.x - half_.x, a.y - half_.y) > both) return 0.0;
+  float inX = upTo(a.x - half_.x, px.x), inY = upTo(a.y - half_.y, px.y);
+  float on = max(stroke(a.x - edge.x, w, px.x) * inY, stroke(a.y - edge.y, w, px.y) * inX);
+  if (sport == ${BEACH}) return on;
+  if (sport == ${TENNIS}) {
+    float single = 4.115 - 0.025;
+    on = max(on, stroke(a.y - single, w, px.y) * inX);
+    on = max(on, stroke(a.x - 6.4, w, px.x) * upTo(a.y - single, px.y));
+    return max(on, max(stroke(p.y, w, px.y) * upTo(a.x - 6.4, px.x), stroke(p.y, w, px.y) * upTo(in_.x - 0.15, px.x)));
+  }
+  if (sport == ${PADEL}) return max(stroke(a.x - 6.95, w, px.x) * inY, stroke(p.y, w, px.y) * upTo(a.x - 6.95, px.x));
+  on = max(on, stroke(p.x, w, px.x) * inY); // the halfway line
+  float r = length(p);
+  if (sport == ${FOOTBALL}) {
+    on = max(on, max(round_(p, 9.15, w, sx, sy), upTo(r - 0.15, both)));
+    on = max(on, max(boxed(in_, 16.5, 20.16, w, px), boxed(in_, 5.5, 9.16, w, px)));
+    float spot_ = length(in_ - vec2(11.0, 0.0));
+    on = max(on, max(upTo(spot_ - 0.14, both), round_(in_ - vec2(11.0, 0.0), 9.15, w, fx, fy) * upTo(16.5 - in_.x, px.x)));
+    return max(on, round_(vec2(in_.x, a.y - half_.y), 1.0, w, fx, fy));
+  }
+  if (sport == ${HOCKEY}) {
+    on = max(on, stroke(in_.x - 22.9, w, px.x) * inY);
+    return max(on, max(round_(vec2(in_.x, max(in_.y - 1.83, 0.0)), 14.63, w, fx, fy), upTo(length(in_ - vec2(6.4, 0.0)) - 0.12, both)));
+  }
+  if (sport == ${BASKETBALL}) {
+    on = max(on, round_(p, 1.8, w, sx, sy));
+    on = max(on, boxed(in_, 5.8, 2.45, w, px));
+    on = max(on, round_(in_ - vec2(5.8, 0.0), 1.8, w, fx, fy) * upTo(5.8 - in_.x, px.x));
+    float reach = min(6.75, half_.y - 0.9);
+    return max(on, max(round_(in_ - vec2(1.575, 0.0), reach, w, fx, fy) * upTo(1.575 - in_.x, px.x), stroke(in_.y - reach, w, px.y) * upTo(in_.x - 1.575, px.x)));
+  }
+  float size = min(half_.y * 0.32, 6.0);
+  on = max(on, round_(p, size, w, sx, sy));
+  return max(on, boxed(in_, min(half_.x * 0.26, 9.0), half_.y * 0.6, w, px));
+}
+`;
