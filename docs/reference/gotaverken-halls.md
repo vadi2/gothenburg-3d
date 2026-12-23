@@ -1,6 +1,6 @@
 # Götaverken's halls and offices round Regnbågsgatan, Lindholmen
 
-The old shipyard's workshops stand between Lindholmshamnen and the cranes. **Real: a street of dark red brick, orange plaster and red sheet metal, 10 to 28 m high. In the game: pale sheet-metal sheds of 7 m and white palaces with red roofs.**
+The old shipyard's workshops stand between Lindholmshamnen and the cranes. **Real: a street of dark red brick, orange plaster and red sheet metal, 10 to 28 m high. In the game: pale sheet-metal sheds of 7 m and white palaces with red roofs, until #634** (2125e0c: M1 in red brick at full height, apricot and ochre offices). The boiler shop's stepped gable is still missing.
 **Seen** = in a photo, (w) = written in the source, (a) = assumed. Everything from [gotaverken] in [photos.md](photos.md), a study with photos of September 2024 and January 2025; a few pictures in it come from Google, I used none of those for facts.
 Compared in Standard on d2d38ca, the first also in Cinematic on 7dd0c56 (same faults): -1378,-148 yaw 78 (M1 over the park); -1204,-172 yaw 345 (between M1 and the boiler shop); -1266,-325 yaw 332 (Gothia); -1332,-408, 32 m up, yaw 145 (down Regnbågsgatan).
 
