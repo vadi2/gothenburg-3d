@@ -53,7 +53,7 @@ function jobs() {
 }
 
 async function open(query) {
-  const page = await (await browser.newContext({ viewport: { width: 960, height: 540 } })).newPage();
+  const page = await (await browser.newContext({ viewport: { width: 480, height: 270 } })).newPage();
   const errors = [], requests = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('request', (r) => requests.push(new URL(r.url()).pathname));
@@ -71,7 +71,9 @@ await std.page.waitForTimeout(2000); // long enough for a job to have started
 check('Standard runs no job and downloads nothing extra', (await std.page.evaluate(() => window.__log.length)) === 0 && !std.requests.some((r) => EXTRA.test(r)), std.requests.filter((r) => EXTRA.test(r)).join());
 await std.page.close();
 
-const { page, errors, requests } = await open('?ride&x=0&z=0&t=13&quality=cinematic');
+// A few features are enough here, and quality.mjs boots the whole city in Cinematic: drawing it in software while
+// waiting for quiet moments takes minutes on a slow machine.
+const { page, errors, requests } = await open('?ride&x=0&z=0&t=13&quality=cinematic&only=environment,terrain,roads');
 await drawing(page, false); // the jobs wait for frames, not for pictures
 await page.waitForFunction(() => window.__game.ctx.stats.later?.waiting === 0, null, { timeout: 120_000 });
 await drawing(page, true);
