@@ -23,7 +23,7 @@ const LEVELS = {
 };
 const STEP = 6;         // m the ground texture may move before it is drawn again
 const MAX_ABOVE = 14;   // m above the ground at which blades are too small to matter
-const GROUND = ['terrain', 'landuse', 'water', 'roads', 'paths', 'rails', 'tree-beds'];
+const GROUND = ['terrain', 'landuse', 'water', 'roads', 'paths', 'rails', 'tree-beds', 'landmark-steps'];
 
 export default {
   name: 'terrain-grass',
@@ -45,6 +45,7 @@ export default {
     };
     const eye = new THREE.OrthographicCamera(-VIEW / 2, VIEW / 2, VIEW / 2, -VIEW / 2, 1, 600);
     eye.up.set(0, 0, -1);
+    eye.layers.enable(2); // the sheet over the steps of landmarks, which the player never sees
     const target = new THREE.WebGLRenderTarget(PIXELS, PIXELS, { type: THREE.HalfFloatType });
     const centre = new THREE.Vector2(Infinity, 0), clear = new THREE.Color();
     // The ground looks different to this scene's light, so it needs programs of its own.
