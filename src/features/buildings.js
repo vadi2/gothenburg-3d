@@ -410,7 +410,7 @@ export const extruder = {
           const [a, c, d] = roof.planes[i];
           const g = Math.hypot(a, c), nl = Math.hypot(g, 1);
           t.setNormal(-a / nl, 1 / nl, c / nl);
-          const ux = g > 1e-6 ? -c / g : 1, uy = g > 1e-6 ? a / g : 0;
+          const ux = g > 1e-6 ? c / g : 1, uy = g > 1e-6 ? -a / g : 0; // u runs the same way as on the walls: the shader relies on it
           const up = g > 1e-6 ? nl / g : 0;
           const start = t.nv;
           for (let v = 0; v < poly.length; v += 2) {
@@ -1140,6 +1140,7 @@ function facadeMaterial(THREE, night, sky, cinematic) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   mat.defines = { ROOMS_FROM: cinematic ? '-1.0' : '0.0' };
   if (sky) mat.defines.SKY_IN_GLASS = '';
+  if (cinematic) mat.defines.CINEMATIC = '';
   mat.onBeforeCompile = (s) => {
     if (sky) s.uniforms.uSky = { value: sky };
     s.uniforms.uNight = night; // 0 by day, 1 when dark: windows light up one by one in between
@@ -1164,10 +1165,6 @@ reflectedLight.directDiffuse *= fSun;`);
 const FACADE_PARS = /* glsl */ `
 varying vec4 vWall; flat varying vec4 vFac;
 uniform float uNight;
-// sun-shadow.js swaps the sun for a SunLight, so it is not among the directional lights.
-#if !defined(SUN_DIRECTION) && NUM_SUN_LIGHTS > 0
-#define SUN_DIRECTION sunLights[0].direction
-#endif
 #ifdef SKY_IN_GLASS
 uniform samplerCube uSky;
 #endif
@@ -1274,11 +1271,37 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   // ---- roofs
   if (style >= 10) {
     float n = fNoise(vec2(u, v) * 0.35) - 0.5;
-    if (style == 10) {
-      float shade = fLine(v, 0.36, 0.07, px.y) * 0.35 + fLine(u, 0.24, 0.05, px.x) * 0.22;
-      return base * (1.0 + n * 0.2) * (1.0 - shade);
+    if (style <= 11) {
+      // Close by, the sun picks out seams and tiles: how far the way to the sun moves along and up the slope per metre out.
+      float close = 1.0 - smoothstep(0.05, 0.16, px1), grain = 1.0 - smoothstep(0.2, 0.7, px1);
+      vec2 s = vec2(0.0);
+      #ifdef SUN_DIRECTION
+        vec3 along = cross(viewMatrix[1].xyz, nrm);
+        float out_ = dot(SUN_DIRECTION, nrm);
+        if (close > 0.0 && out_ > 0.02 && dot(along, along) > 0.01) s.x = clamp(dot(SUN_DIRECTION, normalize(along)) / out_, -2.0, 2.0) * close;
+      #endif
+      if (style == 10) {
+        float tile = fHash(floor(vec2(u / 0.24, v / 0.36)) + seed * 60.0) - 0.5;
+        float moss = smoothstep(0.52, 0.8, fNoise(vec2(u, v) * 0.8 + seed * 45.0)) * (1.0 - smoothstep(0.5, 6.0, v));
+        float shade = fLine(v, 0.36, 0.07, px.y) * 0.35 + fLine(u, 0.24, 0.05, px.x) * 0.22;
+        fSun *= 1.0 + 0.4 * clamp(s.x, -1.2, 1.2) * sin(u * 26.18);
+        return mix(base * (1.0 + n * 0.2 + tile * 0.24 * grain), vec3(0.12, 0.13, 0.06), moss * 0.33) * (1.0 - shade);
+      }
+      // Sheet metal in strips with standing seams, each strip of sheets lapped at its own height; rain leaves streaks.
+      float strip = floor(u / 0.6), lap = v + fHash(vec2(strip, seed * 20.0)) * 2.2;
+      float sheet = fHash(vec2(strip, floor(lap / 2.2)) + seed * 60.0) - 0.5;
+      float streak = fNoise(vec2(u * 1.5 + seed * 40.0, v * 0.2));
+      vec3 c = base * (1.0 + n * 0.08 + sheet * 0.13 * grain + (streak - 0.5) * 0.24);
+      if (base.g > base.r * 1.12 && base.g > base.b) c = mix(c, vec3(0.17, 0.15, 0.11), 0.45 * smoothstep(0.6, 0.85, streak)); // copper not yet green
+      float seam = fLine(u, 0.6, 0.05, px.x);
+      fSun *= (1.0 + 0.45 * seam * abs(s.x)) * (1.0 - 0.65 * close * step(0.05, abs(s.x)) * fLine(u + s.x * 0.05, 0.6, 0.04, px.x) * (1.0 - seam));
+      #if defined(CINEMATIC) && defined(SKY_IN_GLASS)
+        float sheen = 0.035 + 0.35 * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 4.0);
+        vec3 above = textureLod(uSky, transformDirectionByInverseViewMatrix(reflect(-viewDir, nrm), viewMatrix), 4.0).rgb;
+        fGlow = mix(above, vec3(dot(above, vec3(0.3, 0.59, 0.11))), 0.55) * sheen * (0.7 + 0.6 * streak);
+      #endif
+      return c * (1.0 - seam * mix(0.3, 0.12, close)) * (1.0 - 0.3 * close * fLine(lap, 2.2, 0.025, px.y));
     }
-    if (style == 11) return base * (1.0 + n * 0.06) * (1.0 - fLine(u, 0.6, 0.05, px.x) * 0.3);
     if (style == 13) {
       // Glass roof: steel bars, sky in the panes, and lamplight from below once it is dark.
       float bars = max(fLine(u, 1.2, 0.09, px.x), fLine(v, 1.5, 0.07, px.y));
@@ -1421,6 +1444,12 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       door = true;
       x = u - (doorBay + 0.5) * bw;
       half_ = vec2(bw * (reach + 0.5) - 0.05, min(1.3, cellH * 0.46)); mid = half_.y + 0.03;
+    }
+
+    if (!door && style >= 1 && style <= 4 && fl > floors - 1.5) {
+      // The top row stays clear of the cornice.
+      float sillY = mid - half_.y, head = max(min(mid + half_.y, cellH - (style == 2 ? 0.95 : 0.5)), sillY + 0.7);
+      half_.y = (head - sillY) * 0.5; mid = sillY + half_.y;
     }
 
     vec2 q = vec2(x, y - mid);
