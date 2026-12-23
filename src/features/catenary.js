@@ -179,10 +179,19 @@ function* build(ctx) {
   }
   const lane = (s) => ROAD_WIDTH[s.cls] >= 5 && s.cls !== 'pedestrian' && !s.bridge;
   const inLane = (x, z, by) => { const r = ctx.nearestRoad(x, z, 10, lane); return r && r.dist < r.seg.width / 2 - by ? r : null; };
-  /** Streets are drawn wider or narrower than they are: a mast in a lane goes to the kerb, or stays if there is no room. */
+  /** Is this in the lanes of a street that crosses the track, which runs along dx, dz? */
+  const crossing = (x, z, dx, dz) => {
+    const seen = new Set();
+    for (let r; (r = ctx.nearestRoad(x, z, 10, (s) => lane(s) && !seen.has(s))); seen.add(r.seg)) {
+      if (r.dist < r.seg.width / 2 - 0.3 && Math.abs(Math.sin(r.dir) * dx + Math.cos(r.dir) * dz) < 0.8) return true;
+    }
+    return false;
+  };
+  /** Streets are drawn wider or narrower than they are: a mast in a lane goes to the kerb. False if there is no room: the wires then
+   *  hang from something else. Between two tracks along the street it may stay, as in reality. */
   function clearOfLanes(m) {
     const r = inLane(m.x, m.z, 0.3);
-    if (!r) return;
+    if (!r) return true;
     const nx = Math.cos(r.dir), nz = -Math.sin(r.dir);
     const move = (dx, dz) => {
       const x = m.x + dx, z = m.z + dz;
@@ -190,9 +199,11 @@ function* build(ctx) {
       m.x = x; m.z = z; offLane++;
       return true;
     };
-    for (let d = 0.2; d <= 12; d += 0.2) if (move(nx * d, nz * d) || move(-nx * d, -nz * d)) return;
+    for (let d = 0.2; d <= 12; d += 0.2) if (move(nx * d, nz * d) || move(-nx * d, -nz * d)) return true;
     // At a crossing the kerb is not straight across the street: the nearest corner, whichever way it lies.
-    for (let d = 1; d <= 12; d += 0.5) for (let a = 0; a < 24; a++) if (move(Math.cos(a * Math.PI / 12) * d, Math.sin(a * Math.PI / 12) * d)) return;
+    for (let d = 1; d <= 12; d += 0.5) for (let a = 0; a < 24; a++) if (move(Math.cos(a * Math.PI / 12) * d, Math.sin(a * Math.PI / 12) * d)) return true;
+    const t = nearestTrack(m.x, m.z, 5);
+    return !!t && !crossing(m.x, m.z, t.dx, t.dz) && !!nearestTrack(2 * m.x - t.x, 2 * m.z - t.z, 1.5);
   }
   const mastGrid = new Grid(30), mapped = [];
   const flat = points.catenary_mast || [];
@@ -201,7 +212,7 @@ function* build(ctx) {
     const m = { x: flat[i] / 10, z: -flat[i + 1] / 10, used: false };
     if (inBuilding(m.x, m.z) || afloat(m.x, m.z)) continue;
     if (!clearOfTrams(m)) { dropped++; continue; }
-    clearOfLanes(m);
+    if (!clearOfLanes(m)) { dropped++; continue; }
     mapped.push(m); masts.push(m);
     mastGrid.insert(m, m.x, m.z, m.x, m.z);
   }
@@ -266,7 +277,9 @@ function* build(ctx) {
       const c = crossings(x + k * nx, z + k * nz, k * nx, k * nz, 7)[0], d = c && (c.d + 1) / 2;
       if (!c || d < 1.75) continue; // no room for a mast between two trams
       const px = x + k * nx * d, pz = z + k * nz * d;
-      if (ctx.blockedAt(px, pz) || nearestTrack(px, pz, 1.7) || !vacant(px, pz)) continue;
+      if (ctx.blockedAt(px, pz) || nearestTrack(px, pz, 1.7) || crossing(px, pz, -nz, nx) || !vacant(px, pz)) continue;
+      const t = nearestTrack(px, pz, 5); // among several, as where lines part
+      if (t && crossing(px, pz, t.dx, t.dz)) continue;
       if (d > 2.6 && inLane(px, pz, 0.3)) continue; // tracks this far apart have a lane between them
       addMast(px, pz);
       for (const e of [1, -1]) arm(px, pz, e * nx, e * nz, crossings(px, pz, e * nx, e * nz, d + 0.5));
@@ -276,6 +289,12 @@ function* build(ctx) {
   }
   const standing = new Grid(10);
   for (const m of mapped) standing.insert(m, m.x, m.z, m.x, m.z);
+  /** The mast that stands so near x, z already that another beside it would look silly. */
+  function neighbour(x, z) {
+    let best = null, bd = 2.5;
+    for (const o of standing.near(x, z, bd)) { const d = Math.hypot(o.x - x, o.z - z); if (d < bd) { bd = d; best = o; } }
+    return best;
+  }
   function addMast(x, z) {
     if (standing.near(x, z, 0.5).some((o) => Math.hypot(o.x - x, o.z - z) < 0.5)) return; // the wires on both sides of a joint share one
     const m = { x, z };
@@ -306,11 +325,24 @@ function* build(ctx) {
     const useA = ma && (!mb || a <= b), d = useA ? a : mb ? b : Infinity;
     if (d <= 3.6 || (d <= MAX_ARM && (a == null || b == null || a + b > limit))) {
       const k = useA ? 1 : -1, px = x + k * nx * d, pz = z + k * nz * d;
+      const o = neighbour(px, pz), shared = o ? crossings(o.x, o.z, -k * nx, -k * nz, MAX_ARM) : [];
+      if (shared.length) { arm(o.x, o.z, -k * nx, -k * nz, shared); return true; }
       const cs = crossings(px, pz, -k * nx, -k * nz, MAX_ARM);
       if (cs.length) { addMast(px, pz); arm(px, pz, -k * nx, -k * nz, cs); return true; }
     }
     // ...else a span wire right across...
     if (a != null && b != null && a + b <= limit) {
+      const A = ma && neighbour(x + nx * a, z + nz * a), B = mb && neighbour(x - nx * b, z - nz * b);
+      if (A || B) { // from a mast that is there
+        const ax = A ? A.x : x + nx * a, az = A ? A.z : z + nz * a, bx = B ? B.x : x - nx * b, bz = B ? B.z : z - nz * b;
+        const l = Math.hypot(ax - bx, az - bz), ux = (ax - bx) / l, uz = (az - bz) / l, cs = crossings(bx, bz, ux, uz, l);
+        if (cs.length && clear(bx + ux * 0.3, bz + uz * 0.3, ux, uz, l - 0.6)) {
+          if (ma && !A) addMast(ax, az);
+          if (mb && !B) addMast(bx, bz);
+          span(bx, bz, ux, uz, l, cs);
+          return true;
+        }
+      }
       const ox = x - nx * b, oz = z - nz * b;
       const cs = crossings(ox, oz, nx, nz, a + b);
       if (cs.length && clear(ox + nx * 0.3, oz + nz * 0.3, nx, nz, a + b - 0.6)) {

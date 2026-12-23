@@ -13,11 +13,11 @@ import { between } from '../src/features/elbow-room.js';
 import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense.mjs';
 
 const LIMITS = {
-  'thing inside another': 18, 'post in a guard rail': 9,
+  'thing inside another': 18, 'post in a guard rail': 9, 'thing on a track': 0, 'masts side by side': 2,
   'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
-  'street ends in nothing': 1, 'landmark without its building': 0, 'street through a house': 0,
+  'street ends in nothing': 1, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
-  'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 18, // masts: most stand between the tracks
+  'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 2, 'street without a surface': 0,
   'track without rails': 0, 'street under the ground': 0,
@@ -123,14 +123,45 @@ try {
       for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const c = ctx.blockedAt(x + a, z + b); if (!c || (own && c.kind === 'terrace' && c.data === own)) return null; hit ??= c.kind; }
       return hit;
     };
+    // Tracks, by the 10 m cells they run through.
+    const { segments } = await ctx.load('roads'), rails = new Map();
+    for (const s of segments) {
+      if (s.t !== 'rail' || s.tu) continue;
+      for (let i = 0, p = s.p; i + 3 < p.length; i += 2) {
+        const o = { ax: p[i] / 10, az: -p[i + 1] / 10, bx: p[i + 2] / 10, bz: -p[i + 3] / 10, used: s.c === 'tram' || s.c === 'standard_gauge', s };
+        for (let X = Math.floor((Math.min(o.ax, o.bx) - 5) / 10); X <= (Math.max(o.ax, o.bx) + 5) / 10; X++) for (let Z = Math.floor((Math.min(o.az, o.bz) - 5) / 10); Z <= (Math.max(o.az, o.bz) + 5) / 10; Z++) {
+          const k = `${X},${Z}`;
+          if (rails.has(k)) rails.get(k).push(o); else rails.set(k, [o]);
+        }
+      }
+    }
+    /** The way to the middle of every track within 5 m: [metres, x, z, do trams or trains run there at ground level?]. */
+    const tracksNear = (x, z) => (rails.get(`${Math.floor(x / 10)},${Math.floor(z / 10)}`) ?? []).map(({ ax, az, bx, bz, used, s }) => {
+      const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), tx = ax + t * dx - x, tz = az + t * dz - z;
+      return [Math.hypot(tx, tz), tx, tz, () => used && !(s.lv < 0) && !(ctx.bridges.heightOn(s, x + tx, z + tz) - ctx.groundAt(x + tx, z + tz) > 1)];
+    }).filter(([d]) => d < 5);
+    /** In the middle of a street a tram mast may stand only between two tracks that run along it, not in a junction. */
+    const betweenTracks = (x, z) => {
+      const near = tracksNear(x, z).sort((a, b) => a[0] - b[0]), seen = new Set();
+      if (!near.some(([d, a, b]) => near.some(([e, f, g]) => a * f + b * g < -0.7 * d * e))) return false;
+      const [d, a, b] = near[0]; // the way to the track, so a street that runs along it lies square to this
+      for (let q; (q = ctx.nearestRoad(x, z, 8, (s) => isStreet(s) && !seen.has(s))); seen.add(q.seg)) {
+        if (q.dist < q.seg.width / 2 - 0.4 && Math.abs(a * Math.sin(q.dir) + b * Math.cos(q.dir)) > 0.7 * d) return false;
+      }
+      return true;
+    };
     ctx.placing = true; // walls and water only: a tram that happens to pass a shop is not a wall
     const kinds = {}, solids = [];
     for (const { kind, items, parts, onDeck } of ctx.posts) {
       kinds[kind] = (kinds[kind] ?? 0) + items.length;
       if (onDeck) continue; // on a viaduct, above the streets this looks at
       items.forEach((it, i) => { // the footprint of each, as posts.js reads it
-        const s = Math.sin(it.rot || 0), c = Math.cos(it.rot || 0);
+        const s = Math.sin(it.rot || 0), c = Math.cos(it.rot || 0), first = solids.length;
         for (const [ax, az, bx, bz, r] of (typeof parts === 'function' ? parts(it) : parts) ?? []) solids.push([it.x + ax * c + az * s, it.z - ax * s + az * c, it.x + bx * c + bz * s, it.z - bx * s + bz * c, r, kind, i]);
+        if (kind !== 'buffer-stop') { // in the way of a tram, which is 2.65 m wide
+          const near = solids.slice(first).some(([ax, az, bx, bz, r]) => [0, 0.5, 1].some((f) => tracksNear(ax + (bx - ax) * f, az + (bz - az) * f).some(([d, , , used]) => d - r < 1.3 && used())));
+          if (near) list.push(['thing on a track', it.x, it.z, kind]);
+        }
         if (kind !== 'vehicle') return;
         const w = it.type.width / 2 - 0.1, l = it.type.length / 2 - 0.1;
         const corners = [[w, l], [-w, l], [-w, -l], [w, -l]].map(([a, b]) => [it.x + a * c + b * s, it.z - a * s + b * c]);
@@ -148,9 +179,11 @@ try {
             const q = ctx.nearestRoad(x + Math.sin(item.rot) * e, z + Math.cos(item.rot) * e, 8, isStreet), inset = q ? q.seg.width / 2 - q.dist : 0;
             if (inset < 0.7 || inset > 1.35) { list.push(['parked car away from the kerb', x, z, `${inset.toFixed(1)} m`]); break; }
           }
-        } else if (onStreet(x, z, 0.4, item.gate ? withCars : isStreet)) list.push([`${kind} on a street`, x, z]);
+        } else if (onStreet(x, z, 0.4, item.gate ? withCars : isStreet) && !(kind === 'mast' && betweenTracks(x, z))) list.push([`${kind} on a street`, x, z]);
       }
     }
+    const masts = ctx.posts.filter((p) => p.kind === 'mast').flatMap((p) => p.items);
+    masts.forEach((m, i) => { if (masts.some((o, j) => j < i && Math.hypot(o.x - m.x, o.z - m.z) < 2)) list.push(['masts side by side', m.x, m.z]); });
     for (const s of ctx.shops) {
       const at = (d) => [s.x + s.nx * d, s.z + s.nz * d], up = s.y - ctx.heightAt(...at(0.6));
       if (inside(...at(1), 0.1, s) || inside(...at(1.8), 0.1, s)) list.push(['shop facing a wall', s.x, s.z, s.type]);
@@ -163,9 +196,37 @@ try {
       }
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
     }
+    // Two hand-built models of the same house: their roofs cover the same ground. Seen from above, metre by metre.
+    const roofs = [];
+    for (const name of ['landmarks-city', 'landmarks-buildings']) for (const m of ctx.scene.getObjectByName(name)?.children ?? []) {
+      const pos = m.geometry?.attributes.position, index = m.geometry?.index;
+      if (!pos || !m.name) continue;
+      m.updateWorldMatrix(true, false);
+      const e = m.matrixWorld.elements, cells = new Set(), v = [0, 0, 0, 0, 0, 0];
+      for (let t = 0, n = index ? index.count : pos.count; t + 2 < n; t += 3) {
+        let low = Infinity;
+        for (let k = 0; k < 3; k++) {
+          const i = index ? index.getX(t + k) : t + k, x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+          low = Math.min(low, y); v[2 * k] = e[0] * x + e[4] * y + e[8] * z + e[12]; v[2 * k + 1] = e[2] * x + e[6] * y + e[10] * z + e[14];
+        }
+        const [ax, az, bx, bz, cx, cz] = v, area = (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
+        if (low < 3 || Math.abs(area) < 0.02) continue;
+        for (let x = Math.ceil(Math.min(ax, bx, cx)); x <= Math.max(ax, bx, cx); x++) for (let z = Math.ceil(Math.min(az, bz, cz)); z <= Math.max(az, bz, cz); z++) {
+          const p = ((bx - x) * (cz - z) - (bz - z) * (cx - x)) / area, q = ((cx - x) * (az - z) - (cz - z) * (ax - x)) / area;
+          if (p >= 0 && q >= 0 && p + q <= 1) cells.add((x + 20000) * 40000 + z + 20000);
+        }
+      }
+      if (cells.size > 20) roofs.push([m.name, cells, m.position.x, m.position.z]);
+    }
+    for (const [i, [a, A]] of roofs.entries()) for (const [b, B, x, z] of roofs.slice(i + 1)) {
+      let both = 0;
+      for (const c of A.size < B.size ? A : B) if ((A.size < B.size ? B : A).has(c)) both++;
+      if (both > 0.2 * Math.min(A.size, B.size)) list.push(['two landmarks on one spot', x, z, `${a} / ${b}, ${both} m2`]);
+    }
+    kinds.landmarks = roofs.length;
     ctx.placing = false;
     // Every street and track is drawn: look straight down on the ground, streets, decks and rails every 5 m along each line.
-    const { segments } = await ctx.load('roads'), CELL = 4, cells = new Map(), lookAt = [], id = (a, b) => a * 100003 + b;
+    const CELL = 4, cells = new Map(), lookAt = [], id = (a, b) => a * 100003 + b;
     for (const s of segments) {
       if (s.tu || (s.t !== 'road' && s.t !== 'rail')) continue;
       const side = s.t === 'rail' ? 0.72 : 0; // a rail, not the middle of the track
