@@ -55,12 +55,13 @@ export function dressPairs(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays,
     }
   }
   for (const u of doors) {
-    const y = Math.max(0.02, ground(u / L) + 0.04);
-    paint(d.door); flat(u - 0.85, u + 0.85, Math.min(y, 0.4), 2.35, 0.02);
+    const g = ground(u / L), y = Math.max(0.02, g + 0.04), o = g > 0.4 ? g : 0; // where the lawn climbs the wall, the door climbs with it
+    paint(d.door); flat(u - 0.85, u + 0.85, Math.min(y, o + 0.4), o + 2.35, 0.02);
     paint('#4a5a60', LAMPLIT, 255); // the stairwell is lit all night
-    flat(u - 0.72, u + 0.1, y + 0.25, 2.2, 0.03); flat(u + 0.22, u + 0.72, y + 0.25, 2.2, 0.03);
-    paint(d.edge); flat(u - 1.1, u + 1.1, 2.48, 2.62, 0.9); side(u - 1.1, 2.48, 2.62, 0.9, -1); side(u + 1.1, 2.48, 2.62, 0.9, 1); level(u - 1.1, u + 1.1, 2.48, 0.9, -1); level(u - 1.1, u + 1.1, 2.62, 0.9, 1);
-    for (let f = 1; f < floors; f++) pane(u, 1.1, f * fh - 0.55, f * fh + 1.25, 0.012, luck(u, f)); // the landings
+    flat(u - 0.72, u + 0.1, y + 0.25, o + 2.2, 0.03); flat(u + 0.22, u + 0.72, y + 0.25, o + 2.2, 0.03);
+    const a = o + 2.48, b = o + 2.62;
+    paint(d.edge); flat(u - 1.1, u + 1.1, a, b, 0.9); side(u - 1.1, a, b, 0.9, -1); side(u + 1.1, a, b, 0.9, 1); level(u - 1.1, u + 1.1, a, 0.9, -1); level(u - 1.1, u + 1.1, b, 0.9, 1);
+    for (let f = 1; f < floors; f++) if (f * fh - 0.65 > b - 0.35) pane(u, 1.1, Math.max(b + 0.1, f * fh - 0.55), f * fh + 1.25, 0.012, luck(u, f)); // the landings
   }
   t.setNormal(nx, 0, nz); t.setColor(col);
 }
