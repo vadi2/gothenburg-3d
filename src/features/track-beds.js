@@ -3,7 +3,7 @@
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { Strips } from '../core/strips.js';
-import { ROAD_WIDTH } from './roads.js';
+import { roadWidth } from '../core/road-width.js';
 
 const STEP = 3;         // m between the places where the surroundings are looked at
 const TOP = 0.19;       // m above the ground; the rails (roads.js, terrain-drape.js) lie at 0.24
@@ -58,7 +58,7 @@ async function build(ctx) {
   const roads = new Grid(20), places = tramPlaces(ctx);
   for (const s of segments) {
     if (s.t !== 'road' || s.tu || s.br) continue; // a bridge passes above the track
-    const p = flatToXZArray(s.p), walk = WALK.has(s.c), r = (walk ? 2.6 : (ROAD_WIDTH[s.c] ?? 4) / 2 + 0.6);
+    const p = flatToXZArray(s.p), walk = WALK.has(s.c), r = (walk ? 2.6 : roadWidth(s) / 2 + 0.6);
     for (let i = 0; i < p.length - 2; i += 2) {
       roads.insert({ walk, r, p, i }, Math.min(p[i], p[i + 2]) - r, Math.min(p[i + 1], p[i + 3]) - r, Math.max(p[i], p[i + 2]) + r, Math.max(p[i + 1], p[i + 3]) + r);
     }
@@ -86,9 +86,15 @@ async function build(ctx) {
   const tiles = new Map(), metres = [0, 0, 0], laid = new Strips();
   let track = 0;
   for (const s of segments) {
-    if (s.t !== 'rail' || s.tu || s.br || ctx.bridges?.owns(s)) continue;
-    const half = HALF[s.c] ?? 1.9, lift = TOP - (track++ % 4) * 0.006; // neighbours overlap at switches
-    const pts = sections(flatToXZArray(s.p));
+    if (s.t !== 'rail' || s.tu) continue;
+    const deck = ctx.bridges?.owns(s);
+    if (s.br && !deck) continue;
+    const lift = TOP - (track++ % 4) * 0.006; // neighbours overlap at switches
+    for (const line of deck ? ctx.bridges.onGround(s) : [flatToXZArray(s.p)]) await lay(s, line, lift);
+  }
+
+  async function lay(s, line, lift) {
+    const half = HALF[s.c] ?? 1.9, pts = sections(line);
     const kinds = pts.map((q) => kindAt(q, s.c === 'tram'));
     // A single odd one out is noise in the map, not another surface.
     for (let i = 1; i < kinds.length - 1; i++) if (kinds[i - 1] === kinds[i + 1] && kinds[i] !== SETTS) kinds[i] = kinds[i - 1];

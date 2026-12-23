@@ -5,6 +5,7 @@
 // then car roads; foot and cycle paths then climb over those, run along with them as their pavement, or come down from
 // them (and from river bridges) where they join.
 import { distSqToSegment } from '../core/geo.js';
+import { roadWidth } from '../core/road-width.js';
 
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service']);
@@ -26,7 +27,7 @@ const KINDS = [
 ];
 const under = (s) => (s.t === 'rail' ? 'rail' : WALK.has(s.c) ? 'walk' : 'drive');
 const level = (s) => s.lv ?? 0;
-export const widthOf = (s, widths) => (s.t === 'rail' ? RAIL_W : widths[s.c] ?? 4);
+export const widthOf = (s) => (s.t === 'rail' ? RAIL_W : roadWidth(s));
 // What becomes of a part of a cut line: it lies on the ground, is raised, is a bridge of the map, or stays as it was.
 const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3;
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
@@ -43,7 +44,7 @@ export function findRaised(city) {
   const frees = [];
   for (const kind of KINDS) {
     const found = raise(kind, city, above, water);
-    for (const d of found.decks) { decks.push(d); above.add(d, widthOf(d.s, city.widths) / 2); }
+    for (const d of found.decks) { decks.push(d); above.add(d, widthOf(d.s) / 2); }
     cuts.push(...found.cuts);
     if (kind.on !== WALK) frees.push(found.free);
   }
@@ -106,6 +107,21 @@ export function cutRailBridges(segments, inWater) {
   return cuts;
 }
 
+/**
+ * Bridges of car roads that got no deck, because nothing passes below them on this map or there is no room for ramps:
+ * they lie on the ground like any other street, with the same markings, kerbs and wear. Returns the cuts, like findRaised().
+ */
+export function layFlat(segments, owned) {
+  const cuts = [];
+  for (const s of segments) {
+    if (!s.br || s.t !== 'road' || s.tu || !DRIVE.has(s.c) || owned.has(s)) continue;
+    const cut = { s, parts: [{ p: s.p, up: GROUND }] };
+    cutStreet(segments, s, cut.parts);
+    cuts.push(cut);
+  }
+  return cuts;
+}
+
 /** Heights of the decks found so far. */
 function heights() {
   const C = 20, cells = new Map(), joints = new Map(), at = (x, z) => cells.get(Math.floor(x / C) * 10007 + Math.floor(z / C)) ?? [];
@@ -146,7 +162,7 @@ function heights() {
   };
 }
 
-function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, ground, owned, fixed, widths }, above, water) {
+function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, ground, owned, fixed }, above, water) {
   const walks = on === WALK, rails = on === RAILS, mine = (s) => s.t === (rails ? 'rail' : 'road') && on.has(s.c) && !s.tu;
 
   // Only streets near a candidate matter; the city has 36,000.
@@ -243,7 +259,7 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
   if (rails) for (const { s, at } of paths.values()) if (!s.br) for (let k = 1; k < at.length; k++) {
     const a = at[k - 1], b = at[k], l = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / l, uz = (b.z - a.z) / l;
     for (let d = Math.min(3, l / 2); d <= l; d += 6) for (const e of streets(a.x + ux * d, a.z + uz * d)) {
-      if (e.s.t !== 'road' || e.s.br || !DRIVE.has(e.s.c) || distSqToSegment(a.x + ux * d, a.z + uz * d, e.ax, e.az, e.bx, e.bz) > ((widths[e.s.c] ?? 4) / 2 + 1) ** 2) continue;
+      if (e.s.t !== 'road' || e.s.br || !DRIVE.has(e.s.c) || distSqToSegment(a.x + ux * d, a.z + uz * d, e.ax, e.az, e.bx, e.bz) > (roadWidth(e.s) / 2 + 1) ** 2) continue;
       if (besideBridge(a.x + ux * d, a.z + uz * d)) break;
       if (d < l / 2 || l < 30) a.street = true;
       if (d >= l / 2 || l < 30) b.street = true;
@@ -337,7 +353,7 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
           if (t < 0 || t > 1 || u < 0 || u > 1) continue;
           if (e.path && [e.path.at[e.k - 1], e.path.at[e.k]].some((n) => n === a || n === b)) continue; // they meet here
           if (owned.has(e.s) || (!rails && e.s.br && e.s.t === 'rail' && level(e.s) > 0 && above.at(a.x + dx * t, a.z + dz * t, 1.5) === null)) { blocked = true; continue; } // its own height is not known here
-          const sin = Math.abs(det) / (l * Math.hypot(ex, ez)), w = widthOf(e.s, widths);
+          const sin = Math.abs(det) / (l * Math.hypot(ex, ez)), w = widthOf(e.s);
           found.push({ s, i, t, e, u, x: a.x + dx * t, z: a.z + dz * t, half: Math.min(20, (w / 2 + 1.5) / Math.max(0.3, sin)) });
           // In an interchange the bridge leads round to the street below: that stays on the ground here.
           if (e.path && !e.s.br) for (const n of [e.path.at[e.k - 1], e.path.at[e.k]]) if (!abutments.has(n)) n.street = true;
@@ -424,7 +440,7 @@ function raise({ on, clear, gentle, steepest, reach, step }, { segments, boxes, 
       any = true;
     }
   }
-  const free = (x, z, r) => !streets(x, z).some((e) => !e.s.br && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (r + widthOf(e.s, widths) / 2) ** 2);
+  const free = (x, z, r) => !streets(x, z).some((e) => !e.s.br && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (r + widthOf(e.s) / 2) ** 2);
   if (!any) return { decks: [], cuts: [], free };
 
   // ---------- Heights along every street within reach, and the cuts.
