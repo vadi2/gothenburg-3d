@@ -40,6 +40,11 @@ function build(ctx, list, material) {
   ctx.addRoof((x, z) => roofsAt.at(x, z).find((q) => pointInRing(x, z, q.o)) ?? null); // the camera and landings keep out of them
   const c = (hex) => new THREE.Color(hex);
   const roofs = [c('#5d6469'), c('#6b7072'), c('#4f5a55'), c('#7a746a')], under = c('#c9c6bd'), steel = c('#4a4f53'), pane = c('#ffffff');
+  const topOf = (b, area, col) => { // read off a sunlit aerial photo, as in extrude.js: our own sun brightens it once more
+    if (!b.rc) return area > 1500 ? col : felt;
+    const { h, s, l } = c(b.rc).getHSL({}, THREE.SRGBColorSpace);
+    return new THREE.Color().setHSL(h, Math.min(s, 0.16), Math.min(l * 0.78, 0.6), THREE.SRGBColorSpace);
+  };
   const stains = [c('#766e62'), c('#6f4a30'), c('#4b4540')], ceiling = c('#a98f6c'), felt = c('#4c4d4e'); // timber: gone grey, oiled, tarred
   const onStreet = (x, z, which = null) => {
     const r = ctx.nearestRoad(x, z, 8, which);
@@ -84,10 +89,10 @@ function build(ctx, list, material) {
     const flat = (kind) => (p) => [(p[0] - mx) * ax + (p[2] - mz) * az, (p[2] - mz) * ax - (p[0] - mx) * az, kind + luck];
     // Slab.
     const v2 = rings.map((r) => { const p = []; for (let i = 0; i < r.length; i += 2) p.push(new THREE.Vector2(r[i], r[i + 1])); return p; });
-    const all = v2.flat(), col = wood ? stain : roofs[bi % roofs.length];
+    const all = v2.flat(), col = wood ? stain : roofs[bi % roofs.length], top = topOf(b, area, col);
     for (const [p, q, r] of THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1))) {
       const t = [all[p], all[q], all[r]];
-      solid.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], area > 1500 ? col : felt, flat(LOOK.felt));
+      solid.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], top, flat(LOOK.felt));
       solid.tri(...t.map((v) => [v.x, y0, v.y]), [0, -1, 0], wood ? ceiling : under, flat(wood ? LOOK.boards : LOOK.sheet));
     }
     rings.forEach((r, ri) => {
