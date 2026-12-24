@@ -17,6 +17,7 @@ from scipy import sparse
 from scipy.sparse import linalg
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Polygon
+from shapely.ops import substring
 
 N = 5             # steps per cell of 16 m
 STEP = 3.0        # m between the places looked at along a street
@@ -29,7 +30,8 @@ SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same
 MOST = 4.0        # m that a bed may rise or sink, about
 BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for a cut, which is rock
 FILL = (5.0, 19.0)   # and 4.5 times for what is filled up, gentle enough for grass
-KEEP = {"bridge": (0.0, 4.0), "tunnel": (5.0, 12.0), "water": (4.0, 12.0)}  # m round these: nothing moves within the first, all may beyond the second
+KEEP = {"bridge": (0.0, 2.0), "tunnel": (5.0, 12.0), "water": (4.0, 12.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second
+LANDS = 8.0      # m
 EDGE = 100.0      # m round the play area that is done too
 WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4}  # as src/core/road-width.js
 
@@ -102,7 +104,12 @@ def main(data):
     keep = {"bridge": [], "tunnel": [], "water": []}
     for s in segments:
         if (s.get("br") or s.get("tu")) and len(s["p"]) > 2:
-            keep["tunnel" if s.get("tu") else "bridge"].append(LineString(np.reshape(s["p"], (-1, 2)) / 10))
+            line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
+            if s.get("tu"):
+                keep["tunnel"].append(line)
+            else:  # near its ends a deck lies on the ground, as wide as it is; farther out it is high above what passes below
+                for end in (substring(line, 0, LANDS), substring(line, -LANDS, line.length)) if line.length > LANDS else (line,):
+                    keep["bridge"].append(end.buffer(s["w"] / 20 if s.get("w") else WIDTH.get(s["c"], 3) / 2, cap_style="flat"))
     for w in json.loads((data / "water.json").read_text())["water"]:
         if "r" in w:
             keep["water"].append(Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(0))

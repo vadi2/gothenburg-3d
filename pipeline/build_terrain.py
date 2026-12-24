@@ -216,7 +216,7 @@ def main(raw, data, heights_only=False):
             ponds.append((p, max(lo - QUAY, 0)))
     dist = ndi.distance_transform_edt(raster(sea, touched=True) == 0) * CELL
     # Flat for one cell beyond the bank, then as steep as Slottsberget, which rises from the water.
-    h = np.minimum(h, np.maximum(dist - CELL, 0) * 1.1)
+    h = np.minimum(h, np.maximum(dist - CELL, 0) * 0.7)
     fixed = dist <= CELL
     for p, level in ponds:
         # Every grid point whose cells touch the pond must be level; then blend out over 1.7 cells.
@@ -263,7 +263,7 @@ def main(raw, data, heights_only=False):
         "paved": {"step": PAVED_STEP, "cols": paved.shape[1], "rows": paved.shape[0]},
         "source": "Göteborgs Stad, Höjdmodell 2022; Copernicus DEM GLO-30 outside the city"}, separators=(",", ":"), ensure_ascii=False))
 
-    level_roads.add(data)
+    level_roads.add(data, land=False)
     level_streets.main(data)
     if not heights_only:
         highway_verges.add(data)

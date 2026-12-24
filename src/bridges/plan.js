@@ -16,8 +16,8 @@ const CANAL = { slope: 0.12, top: 1.8, inland: 0, reach: 40 };
 export const PIER = { slope: 0.1, top: 0.3, inland: 0, reach: 40 };
 const RIVER = { slope: 0.075, top: 11, inland: 110, reach: 260 };
 // Älvsborgsbron: from the hill on one side to the hill on the other, `crest` higher in the middle. Ships pass below.
-// hill: height of the ground where it lands; crest: m above that; reach: how far from the middle the hills are looked for.
-export const HIGH = { hill: 29, crest: 14, reach: 700 };
+// north, south: height of the ground where it lands; crest: m above the line between them; reach: how far from the middle the hills are looked for.
+export const HIGH = { north: 31, south: 34, crest: 11, reach: 700 };
 const MAJOR_SPAN = 100;  // m over water that makes a river bridge
 
 /** The deck of street s, without its course. */
@@ -217,11 +217,12 @@ function spanHills(decks, ground) {
     const dx = xz[i] - xz[i - 2], dz = xz[i + 1] - xz[i - 1], e = Math.hypot(dx, dz);
     if (e > l) { l = e; ux = dx / e; uz = dz / e; mx = xz[i] - dx / 2; mz = xz[i + 1] - dz / 2; }
   }
-  const hill = (way) => { let t = 0; while (t < HIGH.reach && ground(mx + ux * t * way, mz + uz * t * way) < HIGH.hill) t += 2; return t * way; };
+  const landing = (way) => (uz * way > 0 ? HIGH.south : HIGH.north);
+  const hill = (way) => { let t = 0; while (t < HIGH.reach && ground(mx + ux * t * way, mz + uz * t * way) < landing(way)) t += 2; return t * way; };
   const u0 = hill(-1), u1 = hill(1), along = (x, z) => (x - mx) * ux + (z - mz) * uz;
   const line = (x, z) => {
     const u = along(x, z), t = (u - u0) / (u1 - u0);
-    return HIGH.hill + (t > 0 && t < 1 ? HIGH.crest * 4 * t * (1 - t) : -0.05 * Math.max(u0 - u, u - u1));
+    return landing(-1) + (landing(1) - landing(-1)) * Math.min(1, Math.max(0, t)) + (t > 0 && t < 1 ? HIGH.crest * 4 * t * (1 - t) : -0.05 * Math.max(u0 - u, u - u1));
   };
   const longer = [];
   for (const d of decks) {

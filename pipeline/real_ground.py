@@ -101,6 +101,13 @@ class Ground:
             line = shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10)
             n = max(2, round(line.length / 4))
             P.append(shapely.get_coordinates(shapely.line_interpolate_point(line, np.linspace(0, line.length, n + 1))))
+        # The banks that bridges stand on: their ends, and a few metres further out.
+        for s in segments:
+            if s.get("br") and not s.get("tu") and len(s["p"]) > 2:
+                p = np.reshape(s["p"], (-1, 2)) / 10
+                for a, b in ((p[0], p[1]), (p[-1], p[-2])):
+                    out = (a - b) / max(np.hypot(*(a - b)), 0.1)
+                    P += [np.tile(a + out * np.array([[2.0], [5.0], [8.0]]), (3, 1))]
         size = [len(p) for p in P]
         P = np.concatenate(P)
         want, known = self.at(P[:, 0], P[:, 1], soft=False)
