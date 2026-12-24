@@ -5,7 +5,7 @@ import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { inside, signedArea } from '../shapes.js';
 import { settleHouses } from './settle.js';
 
-const SOUTH = [0, -1], WHITES = ['#e9e7df', '#e4e2da', '#ecebe4', '#e0ddd2'];
+const SOUTH = [0, -1], WHITES = ['#e9e7df', '#e4e2da', '#ecebe4', '#e0ddd2'], YELLOWS = ['#dcc585', '#e0cc92'];
 const RENDER = 205, BRICK = 124; // of the shader's details: a ground floor of render or of brick
 /** A house with a garden, in render or in boards: no photo from the street shows which. */
 const villa = (...walls) => ({ style: LAMELLA, plain: 1, walls, roof: 'gabled', eaves: 0.4 });
@@ -16,6 +16,8 @@ const sunny = (col, every = 3) => ({ balcony: { cols: [col], every, from: 1, min
 /** One house of a courtyard block, 10 to 13 m deep. */
 const court = (wall, seed = RENDER) => ({ style: LANDSHOVDING, walls: [wall], seed, tiles: 1, joined: [6.4, 0.72] });
 
+/** A low hall with a flat roof. */
+const hall = (wall) => ({ style: MODERN, walls: [wall], roof: 'flat', hall: 1 });
 /** One house of a long row that ends in gables; the houses beside it share its ridge. */
 const row = (wall) => ({ style: LANDSHOVDING, walls: [wall], seed: RENDER, tiles: 1, roof: 'gabled' });
 
@@ -34,10 +36,10 @@ export const LOOKS = {
   kallTerrace: { style: LAMELLA, plain: 1, walls: ['#e9e7e0'], roof: 'flat', cap: '#d9d7d0' }, kallLong: { style: LAMELLA, walls: ['#e6e4dc'], roof: 'flat', cap: '#e4e2db', ...sunny('#e2e0d9') },
   kallCareBrick: flats(['#93533f'], { plain: 1, brick: 1 }), kallCarePlaster: flats(['#ddd3c0']),
   kallCentre: flats(['#d8cdb6', '#d3c5ab'], sunny('#dddbd4')),
-  kallTorpaYellow: flats(['#dcc585', '#e0cc92']), kallTorpaYellowSouth: flats(['#dcc585', '#e0cc92'], sunny('#e2e1db')), kallTorpaYellowBrown: flats(['#dcc585'], sunny('#7d5040')), kallPeachFlats: flats(['#d9a67c', '#d5a077'], sunny('#e2e1db')),
-  kallCopper: { style: LAMELLA, walls: ['#b0725a'], brick: 1, roof: 'flat', cap: '#a9c2b4', ...sunny('#dddbd4') }, kallGym: { style: MODERN, walls: ['#d8cfb8'], roof: 'flat', hall: 1 },
+  kallTorpaYellow: flats(YELLOWS), kallTorpaYellowSouth: flats(YELLOWS, sunny('#e2e1db')), kallTorpaYellowBrown: flats(['#dcc585'], sunny('#7d5040')), kallPeachFlats: flats(['#d9a67c', '#d5a077'], sunny('#e2e1db')),
+  kallCopper: { style: LAMELLA, walls: ['#b0725a'], brick: 1, roof: 'flat', cap: '#a9c2b4', ...sunny('#dddbd4') }, kallGym: hall('#d8cfb8'),
   kallSheet: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled' },
-  kallBox: { style: MODERN, walls: ['#dcdcd8'], roof: 'flat', hall: 1 },
+  kallBox: hall('#dcdcd8'),
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look.
@@ -88,7 +90,7 @@ const HOUSES = [
   [3518, -1358, 'kallCentre'], [3544, -1308, 'kallCentre'],
   // Supermarket, shops in boxes of sheet, petrol station.
   [3359, -1802, 'kallBox'], [3305, -1798, 'kallBox'], [3616, -1846, 'kallBox'], [3482, -1804, 'kallBox'], [3484, -1796, 'kallBox'], [3725, -1904, 'kallBox'], [3742, -1907, 'kallBox'],
-  // The rows of 1936 to 1938 beyond the edge of the map, cut by pipeline/blocks/bjorcksgatan_east.py: rendered below, boards above, white or cream as far as their long east walls show in 2025.
+  // The rows of 1936 to 1938 beyond the edge of the map, cut by pipeline/blocks/bjorcksgatan_east.py: rendered below, boards above, white, cream or pale lemon as far as their long east walls show in 2025.
   [3815, -1048, 'kallRowWhite'], [3828, -1068, 'kallRowWhite'], [3841, -1088, 'kallRowWhite'], [3811, -988, 'kallRowWhite'], [3837, -1029, 'kallRowWhite'],
   [3877, -1090, 'kallRowWhite'], [3846, -987, 'kallRowWhite'], [3859, -1007, 'kallRowWhite'], [3885, -1047, 'kallRowWhite'], [3910, -1087, 'kallRowWhite'],
   [3924, -1054, 'kallRowWhite'], [3946, -1087, 'kallRowWhite'], [3955, -1044, 'kallRowWhite'], [3982, -1085, 'kallRowWhite'], [3888, -998, 'kallRowWhite'],
@@ -98,7 +100,7 @@ const HOUSES = [
   [3824, -1009, 'kallRowCream'], [3864, -1070, 'kallRowCream'], [3872, -1027, 'kallRowCream'], [3897, -1067, 'kallRowCream'], [3914, -1037, 'kallRowCream'],
   [3935, -1071, 'kallRowCream'], [3942, -1024, 'kallRowCream'], [3969, -1065, 'kallRowCream'], [3895, -1099, 'kallRowCream'],
   [3851, -1050, 'kallRowLemon'],
-  // The school south of them, the old hospital on its hill; low flat halls.
+  // The school south of them, the old hospital on its hill; the school's tall block and gym and a low shop, all with flat roofs.
   [3871, -882, 'kallCarePlaster'], [3884, -909, 'kallCarePlaster'], [3906, -960, 'kallCarePlaster'], [3930, -991, 'kallCarePlaster'], [3950, -934, 'kallCarePlaster'], [3968, -960, 'kallCarePlaster'],
   [4025, -715, 'kallCarePlaster'], [3948, -615, 'kallCarePlaster'],
   [3907, -582, 'kallCarePlaster'],
@@ -124,12 +126,12 @@ const QUARTER = [3130, 1870, 3240, 1690, 3380, 1560, 3390, 1480, 3235, 1270, 340
 const HOMES = new Set(['apartments', 'residential', 'detached', 'house', 'semidetached_house', 'terrace', undefined, null]);
 const VILLA = 210, TWO_FLOORS = 80, HIGHEST = 95; // m2, dm, dm: no villa is higher than the last
 // The blocks that the edge of the map cuts through belong to those round Björcksgatan: [north of this, metres, look], from the north.
-const EDGE = 3700, AT_EDGE = [[1110, 'kallHofCream'], [1045, 'kallHofGrey'], [980, 'kallHofLemon']], NORTHMOST = 1180;
+const EDGE = [3700, 3759], AT_EDGE = [[1110, 'kallHofCream'], [1045, 'kallHofGrey'], [980, 'kallHofLemon']], NORTHMOST = 1180;
 
 /** The look of a home that is not listed above; `area` in m2. */
 function otherLook(b, area, chance) {
   const [x, y] = b.r[0];
-  const block = x > EDGE * 10 && y < NORTHMOST * 10 && AT_EDGE.find(([north]) => y > north * 10);
+  const block = x > EDGE[0] * 10 && x < EDGE[1] * 10 && y < NORTHMOST * 10 && AT_EDGE.find(([north]) => y > north * 10);
   if (block) return block[1];
   if (area > VILLA || b.h > HIGHEST) return b.h < TWO_FLOORS ? 'kallFlats' : 'kallSlab';
   return (chance(b) * 389) % 1 < 0.5 ? 'kallWhite' : 'kallWhiteBoards';

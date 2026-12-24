@@ -286,8 +286,12 @@ async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle, tall,
   const solid = [];
   for (let i = 0; i < houses; i++) {
     const px = x0 + x[i] * unit, pz = z0 + z[i] * unit, turn = angle[i] / 256 * Math.PI, long = w[i] * unit, short = d[i] * unit, high = tall[i] / 4;
-    // The city itself has some houses beyond its edge, see pipeline/beyond_edge.py.
-    if (out(px, pz) < CITY && [-0.3, 0, 0.3].some((s) => ctx.blockedAt(px + Math.cos(turn) * long * s, pz - Math.sin(turn) * long * s)?.kind === 'building')) continue;
+    // The city itself has some houses beyond its edge, see pipeline/beyond_edge.py. A house that is cut off at the edge keeps its box, which is the rest of it.
+    const taken = (along) => {
+      const c = ctx.blockedAt(px + Math.cos(turn) * long * along, pz - Math.sin(turn) * long * along);
+      return c?.kind === 'building' && out((c.minx + c.maxx) / 2, (c.minz + c.maxz) / 2) > 0;
+    };
+    if (out(px, pz) < CITY && [-0.3, 0, 0.3].some(taken)) continue;
     const pitched = kind[i] !== 2 && short < 15 && high < 16, eaves = pitched ? Math.max(2.3, high - short * 0.2) : high;
     cellAt(px, pz)[kind[i] === TANK ? 'tanks' : pitched ? 'pitched' : 'flat'].push([px, pz, long, eaves, kind[i], (i * 0.61803) % 1, kind[i] === TANK ? i * 2.4 : turn, short]);
     if (out(px, pz) < SOLID) {

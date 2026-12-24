@@ -1,13 +1,14 @@
 """Real houses just beyond the eastern edge of the map, where Björcksgatan's rows, Östra Torpa and Kålltorp's villas run on (T56).
 
 Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
-"houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs". Needs pyproj, pyshp, tifffile, pillow.
+"houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
+that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 Doing all three again changes nothing.
 
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
 kilometre, so the first 300 m east of the line get the same houses as the city: outlines from Overture Maps, eaves measured as in
-measure_heights.py, roofs in the colour of the city's aerial photo of 2025. Houses on the line itself are build_city.py's.
-Their looks are in src/buildings/districts/kalltorp-east.js. outskirts.js leaves out a box where such a house stands.
+measure_heights.py, roofs in the colour of the city's aerial photo of 2025. Houses on the line itself stay as build_city.py cut them.
+Their looks are in src/buildings/districts/kalltorp.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
 
@@ -24,8 +25,13 @@ from extract_overture import RELEASE, THEMES
 
 WEST, SOUTH, EAST, NORTH = 3700, -200, 4060, 1910  # m east and north; WEST lies inside the city, whose houses are left out below
 AROUND = 90       # m: the biggest house reaches so far out of this
-LEAST, HUT = 12, 60  # m2: smaller ones are left out; sheds as low as a shed, whatever their class says
+LEAST = 12        # m2: smaller ones are left out
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
+
+
+def lonlat(x, y):
+    """Degrees east and north of a point in metres of the game."""
+    return ORIGIN[0] + x / M_PER_DEG_LON, ORIGIN[1] + y / M_PER_DEG_LAT
 
 
 def fetch(path):
@@ -34,7 +40,7 @@ def fetch(path):
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     f = lambda k: ds.field("bbox", k)
-    x0, y0, x1, y1 = ORIGIN[0] + WEST / M_PER_DEG_LON, ORIGIN[1] + SOUTH / M_PER_DEG_LAT, ORIGIN[0] + EAST / M_PER_DEG_LON, ORIGIN[1] + NORTH / M_PER_DEG_LAT
+    (x0, y0), (x1, y1) = lonlat(WEST, SOUTH), lonlat(EAST, NORTH)
     where = (f("xmax") >= x0) & (f("xmin") <= x1) & (f("ymax") >= y0) & (f("ymin") <= y1)
     s3 = pafs.S3FileSystem(anonymous=True, region="us-west-2")
     t0 = time.time()
@@ -65,8 +71,8 @@ def houses(path):
 
 def beyond(b):
     """Whether a house of the layer is one of this strip."""
-    r = b["r"][0]
-    return min(r[::2]) > CLIP.bounds[2] * 10 + 1 and SOUTH < sum(r[1::2]) / len(r) / 5 < NORTH
+    xs, ys = b["r"][0][::2], b["r"][0][1::2]
+    return min(xs) > CLIP.bounds[2] * 10 + 1 and SOUTH * 10 < sum(ys) / len(ys) < NORTH * 10
 
 
 def place(raw, data):
@@ -79,7 +85,7 @@ def place(raw, data):
     for i, b in enumerate(new):
         if i in measured:
             b.update(h=round(measured[i] * 10), e=1)
-        elif shapely.Polygon(list(zip(b["r"][0][::2], b["r"][0][1::2]))).area < HUT * 100:
+        elif shapely.Polygon(list(zip(b["r"][0][::2], b["r"][0][1::2]))).area < heights.HUT * 100:  # a shed is low, whatever its class says
             b["h"] = min(b["h"], 25)
         b["new"] = 1  # so that no house of the city gets another number: see pack.py
 
@@ -95,7 +101,7 @@ def roofs(raw, data):
     """The colour of each roof, and from it whether a roof the map says nothing of is flat."""
     layer, colours = (json.loads((data / f"{name}.json").read_text()) for name in ("buildings", "roofs"))
     tile = roof_colours.TILE
-    bbox = (ORIGIN[0] + WEST // tile * tile / M_PER_DEG_LON, ORIGIN[1] + SOUTH / M_PER_DEG_LAT, ORIGIN[0] + (EAST + AROUND) / M_PER_DEG_LON, ORIGIN[1] + NORTH / M_PER_DEG_LAT)
+    bbox = (*lonlat(WEST // tile * tile, SOUTH), *lonlat(EAST + AROUND, NORTH))
     photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": bbox}))
     mine = [b for b in layer["buildings"] if beyond(b)]
     strip = roof_colours.strips(mine, photo)

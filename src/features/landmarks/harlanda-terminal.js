@@ -1,7 +1,7 @@
 // Three landmarks modelled after photos and drawings: Härlanda kyrka with its bell tower and parish house (1958, Peter
 // Celsing), the white wooden Brämaregårdens kyrka (1925, Sigfrid Ericson) and the glass bus terminal at the central station
 // (1996, Niels Torp). Härlanda kyrka's heights, roof steps and openings are measured off the published plan and sections;
-// the others follow photos. Not seen in any picture, so guessed: the parish houses, the tower's sides and back, the wooden
+// the others follow photos. Guessed, as pictures show only their roofs, from the air: the parish houses, the tower's sides and back; the wooden
 // church's south side and wing, and how the terminal meets its neighbours.
 import { C, paint } from '../../core/landmark-kit.js';
 import { LIT, UNLIT, edges, lid, rect, wall } from './facade.js';
@@ -92,8 +92,11 @@ function belfry(p, f, drop) {
     f.quad(CONCRETE, [-R + t, FLOOR + 0.01, z[0]], [R - t, FLOOR + 0.01, z[0]], [R - t, FLOOR + 0.01, z[1]], [-R + t, FLOOR + 0.01, z[1]], [0, 1, 0]);
     f.quad(CONCRETE, [-R + t, HEAD, z[0]], [R - t, HEAD, z[0]], [R - t, HEAD, z[1]], [-R + t, HEAD, z[1]], [0, -1, 0]);
   }
-  edges(ring).forEach((e) => f.tri(PATINA, [e.a[0], TOP, e.a[1]], [e.b[0], TOP, e.b[1]], [0, TOP + 1.1, 0], [e.n[0] * 0.26, 0.96, e.n[1] * 0.26])); // a low pyramid of sheet copper
-  edges(ring).forEach((e) => coping(f, [e.a[0], TOP, e.a[1]], [e.b[0], TOP, e.b[1]], e.n));
+  for (const e of edges(ring)) {
+    const a = [e.a[0], TOP, e.a[1]], b = [e.b[0], TOP, e.b[1]];
+    f.tri(PATINA, a, b, [0, TOP + 1.1, 0], [e.n[0] * 0.26, 0.96, e.n[1] * 0.26]); // a low pyramid of sheet copper
+    coping(f, a, b, e.n);
+  }
   for (const [x, r] of [[-1.9, 0.62], [1.9, 0.75], [1.9, 0.5]].slice(0, 3)) { // three bells on timber beams
     const z = r === 0.5 ? 1.6 : -0.4, y = 7.7;
     p.box(0.22, 0.24, 2 * (R - t), OAK, x + 0.0, y + 0.18, 0); if (r > 0.6) p.box(3, 0.16, 0.2, IRON, x, y + 0.02, z);
