@@ -1,6 +1,6 @@
 // Open roofs: petrol stations, carports, platform roofs and shelters stand on posts, so the bike rides under them.
 // In the building data they are footprints like any other and would be extruded into closed boxes.
-import { flatToXZArray, pointInRing } from '../core/geo.js';
+import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { OPEN_CLASSES } from '../core/passage-search.js';
 import { clearLens } from '../core/lens-fade.js';
@@ -57,8 +57,8 @@ function build(ctx, list, material) {
     if (isBarrel(b)) {
       solid.foot = [(o[0] + o[4]) / 2, (o[1] + o[5]) / 2, EVER, EVER];
       const q = barrelRoof(solid, b, { heightAt: (x, z) => ctx.heightAt(x, z), free: (x, z) => !onStreet(x, z, driven), frame: c('#484c4f'), sheet: c('#c4c4b8'), luck: 0.3 });
-      const [us, vs] = [0, 1].map((k) => Array.from(q.o).filter((_, i) => i % 2 === k));
-      roofsAt.insert(q, Math.min(...us), Math.min(...vs), Math.max(...us), Math.max(...vs));
+      const e = ringBounds(q.o);
+      roofsAt.insert(q, e.minx, e.minz, e.maxx, e.maxz);
       return;
     }
     // Guessed heights are for houses; people-sized roofs are lower.
