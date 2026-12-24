@@ -210,7 +210,7 @@ export function* placeAllotments(ctx, { landuse, segments }, things, { free, law
       }
       // Up to four beds beside each other, two deep.
       for (let k = 0; k < 8; k++) {
-        const [x, z] = dug ? at(1.75 + (k & 1) * 3.02, 1.2 + (k >> 1) * 1.34) : at(1.75 + (k & 1) * 3.6, 0.85 + (k >> 1) * 1.62), luck = hash(x, z, 107);
+        const [x, z] = dug ? at(1.75 + (k & 1) * 3.2, 1.2 + (k >> 1) * 1.34) : at(1.75 + (k & 1) * 3.6, 0.85 + (k >> 1) * 1.62), luck = hash(x, z, 107);
         if (luck < (dug ? 0.12 : idle ? 0.7 : 0.2)) continue;
         const pick = dug ? sorts[k >> 2] : (luck * 13) % 1, sort = pick < 0.12 ? 'beans' : pick < 0.45 ? 'potatoes' : pick < 0.78 ? 'greens' : 'blooms', up = room(x, z, rot, ...BED, 0.55, inside, dug ? 0.02 : 0.28); // dug over whole: row touches row
         if (up === null) continue;
