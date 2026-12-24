@@ -27,12 +27,12 @@ import { dressSlab, SLAB } from './districts/slabs.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
 import { dressPenny, entrancesOf, headOf } from './districts/penny.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, floorBands, stands } from './attached.js';
-import { partyWalls, wallsAhead, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
+import { partyWalls, wallsAhead, STEPS_OUT, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
 import { houseDoors, shedDoors, blankBays, doorBay, freeBay, openStairs, gateSurround } from './openings.js';
 
 export const extruder = {
   /** The geometry of all buildings as plain arrays. `ctx` is { THREE, heightAt }: this also runs in a worker. */
-  build(ctx, buildings, gateways) {
+  build(ctx, buildings, gateways, landmarks = []) {
     const { THREE } = ctx, SRGB = THREE.SRGBColorSpace;
     // Tile by first vertex, then build tile by tile so that one scratch buffer serves them all.
     const tiles = new Map();
@@ -48,7 +48,7 @@ export const extruder = {
       const tiers = buildings.filter((o) => o.c === 'stadium' && o.r.length === 1 && clearOf([hole], o.r[0].reduce((q, x, i) => q + (i & 1 ? 0 : x), 0) / o.r[0].length / 5, o.r[0].reduce((q, y, i) => q + (i & 1 ? y : 0), 0) / o.r[0].length / 5, 0));
       return { b, hole, tiers, seat: SEAT[Math.floor(hash01(buildings.indexOf(b)) * SEAT.length)] };
     }).filter((o) => o.tiers.length);
-    const within = nested(buildings), beside = partyWalls(buildings), ahead = wallsAhead(buildings);
+    const within = nested(buildings), beside = partyWalls(buildings), ahead = wallsAhead([...buildings, ...landmarks]);
     const t = new TileBuffer();
     const soffitCol = new THREE.Color(SOFFIT), cornice = new THREE.Color(), cap = new THREE.Color();
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
@@ -161,10 +161,11 @@ export const extruder = {
       const runs = gateways.get(bi);
       t.setColor(col);
       // Row houses keep a door on every wall: their longest ones are shared, so those doors are never seen.
-      const clearIn = (r) => (i, at, bays) => {
+      const wallBefore = (r, i, at, bays) => {
         const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), m = (at + 0.5) / bays;
-        return !ahead(r[i] + dx * m, r[i + 1] + dy * m, dy / L, -dx / L);
+        return ahead(r[i] + dx * m, r[i + 1] + dy * m, dy / L, -dx / L);
       };
+      const clearIn = (r) => (i, at, bays) => !wallBefore(r, i, at, bays);
       const small = style === WOOD && area < 400 && !ROWS.has(b.c) ? houseDoors(outer, ground[0], base, BAY[WOOD], j, clearIn(outer)) : null;
       const doors = low ? shedDoors(outer, garage, area, j2) : null;
       const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), office = style === MODERN && !mh && area > 150;
@@ -250,6 +251,7 @@ export const extruder = {
             for (let b = (door - 1) % ENTRANCES || ENTRANCES; b < bays - 1; b += ENTRANCES) {
               const m = (b + 0.5) / bays, rise = d0 + (d1 - d0) * m;
               if (b === door - 1 || rise < -0.13 || rise > 0.66) continue;
+              if (wallBefore(r, i, b, bays) === STEPS_OUT[0]) continue; // inside the house next door, where nobody sees it
               more.push(m);
               if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
             }
@@ -286,12 +288,12 @@ export const extruder = {
             }
             if (blanks.length && !fire) t.setFac(kind | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
             if (look?.foot && !blind && cuts.length === 2 && !gate) {
-              // The lowest floors in another material: the same wall, cut in two.
+              // The lowest floors in another material, [metres, colour, 1 for brick]: the same wall, cut in two.
               const f = look.foot[0], yF = base + f;
-              t.setColor(cap.set(look.foot[1]));
+              t.setColor(cap.set(look.foot[1])); if (look.foot[2]) t.setFac(kind, seed, count, bits | F_BRICK);
               deep(0); t.vert(px, y0, -py, 0, v0, L, eaves); deep(1); t.vert(qx, y0, -qy, L, v0, L, eaves);
               t.vert(qx, yF, -qy, L, f, L, eaves); deep(0); t.vert(px, yF, -py, 0, f, L, eaves); t.quad();
-              t.setColor(col); t.vert(px, yF, -py, 0, f, L, eaves); deep(1); t.vert(qx, yF, -qy, L, f, L, eaves);
+              t.setColor(col); t.setFac(kind, seed, count, bits); t.vert(px, yF, -py, 0, f, L, eaves); deep(1); t.vert(qx, yF, -qy, L, f, L, eaves);
               t.vert(qx, yE, -qy, L, eaves, L, eaves); deep(0); t.vert(px, yE, -py, 0, eaves, L, eaves); t.quad();
               continue;
             }
