@@ -32,6 +32,7 @@ CELL = 4                           # m
 SIDE = KM * 1000 // CELL
 FAR = 14                           # m from any mapped tree: a lawn there is open for certain
 SAME = 3.0                         # m between a surveyed tree and a mapped one that are the same tree
+WALL = 1.5                         # m from a house: nearer, a surveyed tree is taken for gone
 LEAST, HOLE = 500, 200             # m2: smaller patches of crowns are left out (single trees are surveyed, and shadows of houses look alike), and smaller gaps in them
 OPEN = {"pitch", "grass", "meadow", "fairway", "golf_course", "plaza", "cemetery"}
 BLANK = {"pitch", "plaza", "pedestrian", "playground"}
@@ -177,6 +178,9 @@ def main(raw="data-raw", out="public/data"):
     by_hand = shapely.union_all([shapely.make_valid(g) for g in THICKETS])
     new &= ~shapely.contains_xy(by_hand, city)
     new &= ~paint((l["r"] for l in land if l["c"] == "construction"), False)[((NORTH - city[:, 1]) // CELL).astype(int), ((city[:, 0] - WEST) // CELL).astype(int)]  # felled for the building site
+    # Where a house stands now, or right at its wall: the tree went when the house was built
+    walls = shapely.STRtree([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in layer("buildings")["buildings"] if b["h"] >= 30 and len(b["r"][0]) > 6])
+    new[np.unique(walls.query(shapely.points(city), "dwithin", WALL)[0])] = False
     for name, sort in (("city", ~needle), ("cityneedle", needle)):
         q = np.unique(np.round(city[new & sort] * 10 / GRID).astype(int) * GRID, axis=0)
         q = q[np.lexsort((q[:, 0], q[:, 0] // 640, q[:, 1] // 640))]
