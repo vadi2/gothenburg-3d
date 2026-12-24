@@ -51,6 +51,10 @@ const CAST = {
   business_male_04: { hem: 0.96, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
   woman_01: { hem: 0.86, top: 1, legs: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
   man_01: { hem: 0.95, top: 1, legs: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
+  woman_02: { hem: 0.9, legs: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
+  woman_03: { hem: 0.88, top: 1, legs: 1, look: ['TAIL', 'HOODIE', 'JEANS'] },
+  man_02: { hem: 0.92, top: 1, legs: 1, look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
+  man_03: { hem: 1.02, top: 1, legs: 1, look: ['CROPPED', 'SWEATER', 'JEANS'] },
   female_child_01: { hem: 0.72, top: 1, always: 1, legs: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
   male_child_01: { hem: 0.7, top: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
 };
@@ -287,7 +291,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   /** Gives p a body. Returns the size, colours and look of the built figure that stands in for it in the distance. */
   function cast(p, running) {
     const key = (p.woman ? 'f' : 'm') + (p.child ? 'c' : running ? 's' : ''), list = casts[key];
-    const i = (next[key] = (next[key] ?? 0) + 1), e = list[(i * 5) % list.length]; // no list is a multiple of 5 long
+    const i = (next[key] = (next[key] ?? 0) + 1), e = list[(i * 7) % list.length]; // no list is a multiple of 7 long
     const r = (k) => (p.seed * k) % 1, pick = (l, k) => int(l[(r(k) * l.length) | 0]);
     const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1;
     p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,

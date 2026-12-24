@@ -1,11 +1,11 @@
 # drape.py <who>: lowers the arms, lets the sweater fall as cloth over the trousers (whose folds are modelled already), renders, saves blend/<who>-draped.blend
 import bpy,sys,os,math,time
 from mathutils import Vector,Matrix
+from cast import CAST
 who=sys.argv[1];out='blend/'+who
 bpy.ops.wm.open_mainfile(filepath=out+'.blend')
 s=bpy.context.scene;O=bpy.data.objects;rig=O['Human.rig'];body=O['Human']
-P=dict(woman=[('mindfront_knitted_sweater_01',1,dict(shrink=-.07,bend=4,tension=15,off=.012,mass=.35),'top'),('mindfront_male_trousers_1',0,None,'')],
- man=[('mindfront_knitted_sweater_02',1,dict(shrink=-.06,bend=4,tension=15,off=.007,mass=.35),'top'),('mindfront_male_trousers_2',0,None,'')])[who]
+P=CAST[who]['drape']
 # pose
 FR=36;s.frame_start=1;s.frame_end=90;s.frame_set(1)
 pb=rig.pose.bones;aim={}
@@ -24,7 +24,7 @@ col=body.copy();col.data=body.data.copy();col.name='collider';s.collection.objec
 for m in list(col.modifiers):
     if m.name.startswith('Delete'): col.modifiers.remove(m)
 col.modifiers.new('c','COLLISION');col.collision.thickness_outer=.004;col.collision.cloth_friction=8;col.hide_render=True
-for n,lev,c,pin in P:
+for n,c in P.items():
     o=O['Human.'+n];active(o)
     if not c: o.modifiers.new('c','COLLISION');o.collision.thickness_outer=.005;o.collision.cloth_friction=6;continue
     for m in list(o.modifiers):
@@ -42,7 +42,7 @@ for n,lev,c,pin in P:
                 if w not in seen: seen.add(w);st.append(w)
         isl.append(il)
     print(n,'islands',sorted(map(len,isl))[-8:]);big=max(map(len,isl));bmesh.ops.delete(bm,geom=[v for il in isl if len(il)<big*.3 for v in il],context='VERTS');bm.to_mesh(o.data);bm.free()
-    if lev: m=o.modifiers.new('sub','SUBSURF');m.levels=lev;bpy.ops.object.modifier_move_to_index(modifier='sub',index=0);bpy.ops.object.modifier_apply(modifier='sub')
+    m=o.modifiers.new('sub','SUBSURF');m.levels=1;bpy.ops.object.modifier_move_to_index(modifier='sub',index=0);bpy.ops.object.modifier_apply(modifier='sub')
     # stand off from the body before starting
     m=o.modifiers.new('sw','SHRINKWRAP');m.target=col;m.offset=c['off'];m.wrap_method='NEAREST_SURFACEPOINT';m.wrap_mode='OUTSIDE';bpy.ops.object.modifier_move_to_index(modifier='sw',index=0);bpy.ops.object.modifier_apply(modifier='sw')
     g=o.vertex_groups.new(name='PIN');zs=[v.co.z for v in o.data.vertices];hi=max(zs);wide=max(abs(v.co.x) for v in o.data.vertices);k=max(o.dimensions.z,.1)
@@ -50,6 +50,7 @@ for n,lev,c,pin in P:
     for v in o.data.vertices:
         w=max(0,min(1,(v.co.z-(hi-band))/(band*.6)))
         if not trousers: w=max(w,.9*max(0,min(1,(abs(v.co.x)-(wide-.05))/.03))) # the cuffs stay at the wrists
+        if v.co.z<min(zs)+.06: w=max(w,c.get('hem',0))
         if w>0: g.add([v.index],w,'REPLACE')
     m=o.modifiers.new('cloth','CLOTH');t=m.settings;t.quality=5;t.mass=c['mass'];t.tension_stiffness=t.compression_stiffness=c['tension'];t.shear_stiffness=c['tension']*.5;t.bending_stiffness=c['bend'];t.shrink_min=c['shrink'];t.vertex_group_mass='PIN';t.pin_stiffness=50;t.air_damping=2
     q=m.collision_settings;q.collision_quality=2;q.distance_min=.003;q.use_self_collision='jean' not in n;q.self_distance_min=.003;q.self_friction=5
@@ -75,10 +76,10 @@ def hem(me,times=12):
 m=body.modifiers.new('under','MASK');m.vertex_group='UNDER';m.invert_vertex_group=True
 # freeze and render
 dg=bpy.context.evaluated_depsgraph_get()
-for n,*_ in P:
+for n,c in P.items():
     o=O['Human.'+n];me=bpy.data.meshes.new_from_object(o.evaluated_get(dg));k=bpy.data.objects.new(n+'-drape',me);k.matrix_world=o.matrix_world;[k.vertex_groups.new(name=x.name) for x in o.vertex_groups if x.name not in k.vertex_groups];s.collection.objects.link(k);o.hide_render=True
     for p in me.polygons:p.use_smooth=True
-    if _[1]: hem(me)
+    if c: hem(me)
     for m in me.materials: m.use_backface_culling=False
     su=k.modifiers.new('fine','SUBSURF');su.levels=su.render_levels=1
     so=k.modifiers.new('thick','SOLIDIFY');so.thickness=.004;so.offset=-1
@@ -86,6 +87,6 @@ bpy.ops.file.pack_all();bpy.ops.wm.save_as_mainfile(filepath=out+'-draped.blend'
 s.render.engine='CYCLES';s.cycles.samples=48;s.cycles.use_denoising=True;s.view_settings.view_transform='AgX'
 w=bpy.data.worlds.new('w');s.world=w;w.use_nodes=True;bg=w.node_tree.nodes['Background'];bg.inputs[0].default_value=(.62,.74,.95,1);bg.inputs[1].default_value=.7
 l=bpy.data.lights.new('sun','SUN');l.energy=3.2;l.angle=.02;l.color=(1,.93,.84);lo=O.new('sun',l);s.collection.objects.link(lo);lo.rotation_euler=(math.radians(50),0,math.radians(60))
-c=bpy.data.cameras.new('c');co=O.new('c',c);s.collection.objects.link(co);s.camera=co;top=1.62 if who=='woman' else 1.79
+c=bpy.data.cameras.new('c');co=O.new('c',c);s.collection.objects.link(co);s.camera=co;top=max((body.matrix_world@v.co).z for v in body.data.vertices if v.index<13380)
 for i,(h,d,fov,rx,ry,a) in enumerate([(top*.72,2.2,24,700,800,.4),(top*.5,5,22,460,1000,.35),(top*.5,5,22,460,1000,2.6)]):
     c.angle=math.radians(fov);s.render.resolution_x,s.render.resolution_y=rx,ry;co.location=(math.sin(a)*d,-math.cos(a)*d,h+.05);co.rotation_euler=(Vector((0,0,h))-co.location).to_track_quat('-Z','Y').to_euler();s.render.filepath=f'{out}_d{i}.png';bpy.ops.render.render(write_still=True)
