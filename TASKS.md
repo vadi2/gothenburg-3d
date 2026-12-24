@@ -67,7 +67,6 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls, but leave room (see `CLAUDE.md`).
 
-- **T07** Houses that lie across the edge of the map data are cut (`CLIP` in `pipeline/build_city.py`): 47 are slices under 5 m wide, among them a slab of four floors 2 m wide by Långströmsgatan (-3972,-1826). Keep a house whole or leave it out.
 - **T01** Streets steeper than 30 % since the laser-scanned ground (`street too steep`; `out/city-sense.json` has them all). Celsiusgatan (-3012,201), 61 %, and
   Bratteråsgatan (-3138,302), 40 %, dip into the cutting of Hamnbanan, which is a tunnel on the map there. Slottsberget (-2153,312) 56 %; Solhusgatan (3454,3423) 53 %;
   Björkedalsgatan (-3665,3701) 38 %; Amerikagatan (-1937,831) 31 %; Oscarsleden (-2887,1393) 31 %, below the bridges of Taubegatan.

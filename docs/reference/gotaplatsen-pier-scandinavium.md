@@ -4,9 +4,9 @@ Set beside the game in Standard on fd76b57, 24 December 2026; not compared in Ci
 Photo names: [photos.md](photos.md).
 
 ## Hotel The Pier, house 19378, from -1130,-440, 30 m up, facing yaw 145
-Photo [pier-hotel], evening; the photo's direction is not known. **In the game a mosaic of pale and dark grey panels that looks like an ordinary office.**
+Photo [pier-hotel], evening; the photo's direction is not known. Built since (T43): dark glass from edge to edge, wine-red top and west side.
 
-| What | Real | In the game |
+| What | Real | In the game before T43 |
 |---|---|---|
 | **Walls** | **Glass from edge to edge, nearly black** `#0c1313`, so smooth that the red sheds opposite can be read in it. Panes about 1.5 m wide and a floor high (a), all alike, with thin dark joints | Many panes in different greys, a third of them blank pale panels |
 | **Colour** | Frames, sheet and balcony edges in **aubergine to wine red**, from `#332235` in shade to deep red in sun; no other colour | Grey, pale brown bands at each floor |

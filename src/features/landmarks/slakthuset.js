@@ -2,7 +2,7 @@
 // house with the water tower and the 40 m chimney. Flamed brick in every shade from purple-brown to grey-beige, bottle-green windows, white plaster
 // fields, dark sheet roofs that hang far out. Outlines from the map; proportions from the elevations of 1902, colours and today's state from photos
 // in the owner's conservation plan (looked at only). Written there: tower 23 m, chimney 40 m. Guesses: the other heights within half a metre, sides
-// no picture shows, the plan of the northern house (the map cuts it off at its edge, so it mirrors its twin), and most of the engine house's later
+// no picture shows, the plan of the northern house (the map has a plain rectangle of 18 x 16 m; it mirrors its twin, 23 m long), and most of the engine house's later
 // halls, which are kept plain. Lettering and signs are left out; the patterns in the two round gable fields are simplified to white plates.
 import { paint } from '../../core/landmark-kit.js';
 import { rect } from './facade.js';

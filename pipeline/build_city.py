@@ -20,7 +20,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import car_parks, clear_doorsteps, cycle_paths, future_roads, new_cycle_paths, pack, path_surfaces, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_widths, yard_ways
+import car_parks, clear_doorsteps, cycle_paths, future_roads, new_cycle_paths, pack, path_room, path_surfaces, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_widths, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -257,11 +257,19 @@ def roads(raw, blds):
     road_widths.fix(segs)
     path_surfaces.fix(segs, raws)
     yard_ways.fix(segs)
+    car_parks.uncar(segs)
     car_parks.fix(segs, [(r, proj_geom(wkb.loads(r["geometry"])))
                          for r in pq.read_table(raw / "infrastructure.parquet", columns=["class", "geometry"]).to_pylist()])
     road_ends.fix(segs)
     street_room.fix(segs, blds)  # after the widths: a street is measured against the houses beside it
     return segs
+
+MODELLED = Point(2080.9, 2536)  # across the edge, and built by hand: Slakthuset's northern gatehouse (landmarks/slakthuset.js)
+
+def in_city(p):
+    """Does this house belong to the city? Then it is kept whole, even across the edge of the map: more than a quarter of it is inside, or it is
+    MODELLED. The others are left to build_outskirts.py."""
+    return p.intersection(CLIP).area > p.area / 4 or p.intersects(MODELLED)
 
 def main(raw, out):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
@@ -273,9 +281,8 @@ def main(raw, out):
     for r in pq.read_table(raw / "buildings.parquet").to_pylist():
         if r.get("is_underground"):
             continue
-        g = proj_geom(wkb.loads(r["geometry"])).intersection(CLIP)
-        for p in polys(g):
-            if p.area < 6:
+        for p in polys(proj_geom(wkb.loads(r["geometry"]))):
+            if p.area < 6 or not in_city(p):
                 continue
             rg = rings(p)
             if not rg:
@@ -302,6 +309,7 @@ def main(raw, out):
     else:
         print("no osm_ways.json and kerbs.json: cycle paths stay footpaths and streets have one width per class. Run extract_layout.py first")
     new_cycle_paths.add(segs)
+    path_room.fix(segs, blds)
 
     # ---------------- water + land use (parks, grass, plazas...)
     water = []

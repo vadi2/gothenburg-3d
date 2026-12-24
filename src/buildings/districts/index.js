@@ -39,12 +39,20 @@ import * as langangen from './langangen.js';
 import * as kungSverre from './kung-sverre.js';
 import * as kiosks from './kiosks.js';
 import * as vallgraven from './vallgraven.js';
+import * as kvarteretJohanna from './johanna.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
+import * as bjurslatt from './bjurslatt.js';
+import * as fyrklover from './fyrklover.js';
+import * as lundbypark from './lundbypark.js';
+import * as propellern from './propellern.js';
+import * as rambergsstaden from './rambergsstaden.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
+import * as kallebackOffice from './kalleback-office.js';
+import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
 import * as molndalsvagen from './molndalsvagen.js';
 import * as molndal from './molndal.js';
@@ -72,6 +80,10 @@ import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
 import * as skarSouth from './skar-south.js';
+import * as jakobsdal from './jakobsdal.js';
+import * as rangeltorp from './rangeltorp.js';
+import * as skarPairs from './skar-pairs.js';
+import * as skarNorth from './skar-north.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
@@ -112,6 +124,8 @@ const DISTRICTS = [
   jattesten,
   johanneberg,
   kalleback,
+  kallebackOffice,
+  kallebackHill,
   krokslattSlope,
   molndalsvagen,
   krokslatt,
@@ -119,8 +133,9 @@ const DISTRICTS = [
   kyrkbyn,
   kiosks,
   vallgraven,
+  kvarteretJohanna,
   newTown,
-  lindholmen,
+  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,
   landala,
   langangen,
@@ -137,6 +152,9 @@ const DISTRICTS = [
   masthugget,
   norraGuldheden,
   olofshojd,
+  jakobsdal,
+  rangeltorp,
+  skarNorth,
   orgryte,
   olskroken,
   olskrokstorget,
@@ -148,7 +166,8 @@ const DISTRICTS = [
   molndal,
   ringon,
   sandarna,
-  skarSouth, // before skar: it takes the gabled terraces and the house with shops from it
+  skarPairs, // only turns ridges
+  skarSouth,
   skar,
   slakthuset,
   skanstorget,

@@ -1,7 +1,7 @@
 // Kallebäck: the three landshövdingehus of 1932, the estate of the 1960s and Kallebäcks Terrasser, built from 2019 where the dairy stood.
 // Read off the city's aerial photo of 2025, where a strip of wall shows beside most roofs, and off photos in a thesis of 2022;
 // see docs/reference/kalleback.md, also for what is a guess.
-import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
+import { LAMELLA, LANDSHOVDING, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const WHITE = '#dfe0db', GOLD = '#a09371', ZINC = '#5f676d', CONCRETE = '#a19f99', COPPER = '#9cc3b4';
@@ -57,6 +57,8 @@ export const LOOKS = {
   kalYardNorth: block([TERRACOTTA, '#c9c7c0', CHARCOAL, SAGE]),
   kalYardSouth: block([OCHRE, CHARCOAL, TERRACOTTA, SAGE]),
   kalBend: block(['#c3b083', '#b9bcb9', '#b7a98d']),
+  kalBendFlat: fresh('#b9bcb9', { roof: 'flat', felt: '#3a3d40', noPlant: 1 }),
+  kalBendEnd: fresh('#b7a98d', { roof: 'flat', felt: '#8b7873' }),
   kalGrey: block(['#8e9694', '#a3a8a4']),
   kalPale: block(['#cfcdc6', '#a08f7c']),
   kalPillars: fresh('#bdb6a8', { roof: 'gabled', tiles: 1, sheet: ZINC, pitch: 0.4 }),
@@ -65,8 +67,7 @@ export const LOOKS = {
   kalDarkBrick: fresh('#5e3d35', { brick: 1, roof: 'gabled', sheet: ZINC, pitch: 0.55 }),
   // School and nursery school in shingles of cedar.
   kalCedar: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#8d7257'], roof: 'flat', cap: '#6f6a64' },
-  // The office along the motorway: slabs like the granite of Bohuslän, dark strips of windows.
-  kalOffice: { style: MODERN, walls: ['#98938b'], seed: 60, roof: 'flat', cap: '#6d7072' },
+  kalCedarDeck: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#8d7257'], roof: 'flat', cap: '#6f6a64', felt: '#9a9290', noPlant: 1 }, // a playground on its roof
 };
 
 // Middle of each house on the map (x east, z south, metres), by look.
@@ -90,13 +91,13 @@ const HOUSES = {
   kalBrick: [[2827, 2950], [2929, 2979], [2964, 2986], [2861, 2961], [2928, 3074], [2959, 3098], [2991, 3010]],
   kalBrickRed: [[2896, 2969]],
   kalBrickBrown: [[2862, 3126], [2829, 3116]],
-  kalWhiteRoof: [[2866, 3201]],
-  kalLab: [[3347, 3000]],
+  kalWhiteRoof: [[2868, 3197]],
+  kalLab: [[2842, 3246], [3314, 2966], [3364, 3012]],
   kalVilla: [[3247, 2683], [3227, 2684], [3209, 2685], [3187, 2684], [3167, 2699]],
   kalWhiteGold: [[2779, 3237]],
   kalGreenGold: [[2793, 3276]],
   kalDarkGold: [[2777, 3196]],
-  kalWhiteGrid: [[2604, 2949]],
+  kalWhiteGrid: [[2604, 2949], [2602, 2944], [2606, 2955], [2602, 2942], [2607, 2958]],
   kalBrownRibs: [[2695, 2970]],
   kalGreenRibs: [[2754, 2977]],
   kalRedPanels: [[2717, 3033]],
@@ -104,15 +105,17 @@ const HOUSES = {
   kalYard: [[2652, 3023]],
   kalYardNorth: [[2806, 3044]],
   kalYardSouth: [[2778, 3095]],
-  kalBend: [[2712, 2940]],
-  kalGrey: [[2764, 3008], [2716, 3000]],
+  kalBend: [[2718, 2935]],
+  kalBendFlat: [[2696, 2919]],
+  kalBendEnd: [[2732, 2956]],
+  kalGrey: [[2707, 3003], [2764, 3008], [2726, 2997]],
   kalPale: [[2623, 2978]],
   kalPillars: [[2634, 2921]],
   kalPillarsDark: [[2658, 2949]],
   kalYellowBrick: [[2687, 2942]],
   kalDarkBrick: [[2783, 3131]],
-  kalCedar: [[2670, 3080], [2757, 3156]],
-  kalOffice: [[2519, 3062]],
+  kalCedar: [[2658, 3079], [2757, 3156]],
+  kalCedarDeck: [[2684, 3080]],
 };
 
 const ALL = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look]));
