@@ -9,7 +9,7 @@ import { hash01 } from '../../core/geo.js';
 import { edges, lid, wall } from './facade.js';
 
 const BRICK = paint('#b07a62', 'brick'), ROUGH = paint('#a29d91', 'granite'), ROCK = paint('#a59f92', 0), ROCK2 = paint('#9a9385', 0), ROCK3 = paint('#aaa497', 0), STONE = paint('#b4ac9c', 0), STONE2 = paint('#a69e8e', 0), BAND = paint('#ada595', 0), PLINTH = paint('#8a837a', 0), JOINT = paint('#92866f', 0), MARBLE = paint('#b9ab91', 0), CARVED = paint('#a39478', 0);
-const MOSS = paint('#827c6e', 0), TILE = paint('#b18d54', 0), TILE2 = paint('#7f5a35', 0), LEAD = paint('#80898c', 0), ROOF = paint('#87908f', 0), WOOD = paint('#7d5240', 0), DOOR = paint('#8a5a34', 'wood'), DARK = paint('#2b2a28', 0), IRON = paint('#25282a', 0), PIPE = paint('#6d5a4c', 0), COPPER = paint('#7da08f', 0), GLOBE = paint('#e3dfd0', 'paneLit'), SETTS = paint('#a99a87', 0), HEDGE = ['#46582f', '#55693a', '#3a4a29'].map((h) => paint(h, 0));
+const MOSS = paint('#827c6e', 0), TILE = paint('#b18d54', 0), TILE2 = paint('#7f5a35', 0), LEAD = paint('#80898c', 0), ROOF = paint('#87908f', 0), WOOD = paint('#7d5240', 0), DOOR = paint('#8a5a34', 'wood'), DARK = paint('#2b2a28', 0), IRON = paint('#25282a', 0), PIPE = paint('#6d5a4c', 0), COPPER = paint('#7da08f', 0), GLOBE = paint('#e6e3d8', 42), SETTS = paint('#a99a87', 0), HEDGE = ['#46582f', '#55693a', '#3a4a29'].map((h) => paint(h, 0));
 
 const L = 51.3, D = -18.6, N1 = -20.9, X0 = 6.5, X1 = 32.3, OLD = 38; // OLD: where the house of 1900 ends on the street
 const MAIN = [[0, 0], [L, 0], [L, D], [X1, D], [X1, N1], [X0, N1], [X0, D], [0, D]];
