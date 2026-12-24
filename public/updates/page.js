@@ -249,8 +249,12 @@ function view(update, index) {
     b.disabled = !update.pictures[index + step];
   }
   pull(50);
-  if (!viewer.open) { viewer.showModal(); wipe.focus(); }
+  if (!viewer.open) { viewer.showModal(); wipe.focus(); history.pushState({ viewer: true }, ''); }
 }
+// On a phone the back button is how you close a picture.
+addEventListener('popstate', () => { if (viewer.open) viewer.close(); });
+viewer.addEventListener('close', () => { if (history.state?.viewer) history.back(); });
+if (history.state?.viewer) history.replaceState(null, ''); // loaded again with a picture open
 imgAfter.addEventListener('load', () => {
   const w = halfWidth(imgAfter);
   stage.style.setProperty('--shape', w / imgAfter.naturalHeight);

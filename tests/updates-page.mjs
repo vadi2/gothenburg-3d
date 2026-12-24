@@ -104,6 +104,10 @@ const titles = (page) => page.locator('#list article h2').allTextContents();
   await page.keyboard.press('Escape');
   check('Escape closes it', !(await page.locator('#viewer').isVisible()));
 
+  await page.locator('.pair').first().click();
+  await page.goBack();
+  check('so does the back button, and the page stays', !(await page.locator('#viewer').isVisible()) && page.url().endsWith('/updates.html'));
+
   await page.selectOption('#agent', 'T07');
   same('one agent only', await titles(page), [plainTitle(EVIL)]);
   check('and in the address', page.url().endsWith('?agent=T07'));
