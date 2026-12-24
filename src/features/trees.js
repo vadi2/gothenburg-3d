@@ -355,7 +355,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
       if (trees.length > stood) Object.assign(trees[stood], { s: 1.34 + rand() * 0.1, sunk: 1.3, wide: 1.12, deep: 0.5, tint: rand() * 0.12, a: r.dir + (rand() < 0.5 ? 1 : -1) * Math.PI / 2 });
       continue;
     }
-    if (kind === 'alder') { // at the edge of a pond, where the raster allows no tree (FIRM), so settle() is not asked: with a second stem from the same root, a bush beside it, or both; leaves low over the water
+    if (kind === 'alder') { // at the edge of a pond or river, where the raster allows no tree (FIRM), so settle() is not asked: with a second stem from the same root, a bush beside it, or both; leaves low over the water
       const s = 1.1 + rand() * 0.4, way = rand() * 6.283, tint = rand() * 0.3, lot = rand();
       const streets = streetsAt(mx, mz), fits = (x, z, k) => clear(x, z, streets, STEM[LINDEN] * s * k);
       let root = fits(mx, mz, 1) && [mx, mz]; // where a path runs along the bank: beside it, on whichever side is nearer and dry

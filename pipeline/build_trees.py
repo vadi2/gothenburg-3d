@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/extract_overture.py data-raw land land_cover land_use
        python3 -I pipeline/build_trees.py data-raw public/data
 
 Writes trees.json and its packed twin trees.bin:
-  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple" (by hand: HORNBEAMS, MAPLES) | "pollard", "low" (ROWS) | "any" (not mapped)
+  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple" (by hand: HORNBEAMS, MAPLES) | "pollard", "low" (ROWS) | "old" (ANCIENT) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "any" (not mapped)
   woods: [{r: rings}]               forest and wood, which are only partly mapped tree by tree. After the mapped ones come
                                     those that only satellites have seen (ESA WorldCover 2021, 10 m), see seen_from_space()
 Mapped tree rows become single trees where nobody has drawn those one by one.
@@ -49,8 +49,8 @@ BELTS = [
                      (52, -598), (66, -640), (62, -672), (30, -652), (-10, -622), (-42, -600), (-36, -572)]),  # Kungsparken, east of Raoul Wallenbergs Gata, round the open lawn
     shapely.Polygon([(-50, -625), (-20, -645), (10, -665), (35, -690), (20, -700), (-30, -716), (-70, -735), (-88, -748), (-75, -718), (-62, -690), (-48, -660)]),  # west of it
     shapely.Polygon([(-62, -622), (-52, -628), (-62, -655), (-80, -680), (-110, -697), (-150, -708), (-150, -700), (-110, -688), (-85, -670), (-70, -645)]),  # by the water there
-    shapely.Polygon([(1467, -950), (1479, -950), (1478, -965), (1487, -985), (1491, -1000), (1498, -1020), (1505, -1030), (1510, -1042), (1515, -1055), (1523, -1066),
-                     (1515, -1069), (1508, -1056), (1502, -1044), (1496, -1032), (1488, -1016), (1481, -1002), (1475, -986), (1470, -968)]),  # the bank before the exhibition hall, from its footbridge to Örgrytevägen
+    shapely.Polygon([(1471.5, -950), (1479, -950), (1478, -965), (1487, -985), (1491, -1000), (1498, -1020), (1505, -1030), (1510, -1042), (1515, -1055), (1523, -1066),
+                     (1515, -1069), (1508, -1056), (1502, -1044), (1496, -1032), (1488, -1016), (1481, -1002), (1475, -986), (1472, -968)]),  # the bank before the exhibition hall, from its footbridge to Örgrytevägen
     shapely.Polygon([(1488, -1034), (1496, -1036), (1502, -1050), (1506, -1072), (1486, -1074), (1485, -1055)]),  # the grove at its south end
 ]
 # Gibraltargatan: the strip between the large car park and the street, dense in the same photo; only every other tree of it is mapped
@@ -91,7 +91,7 @@ SLOPE_ROOM = 4.4  # m
 SKIRT = [shapely.LineString(p).buffer(4.5, cap_style="flat") for p in ([(-1287, -1925), (-1276, -1979)], [(-1274, -1994), (-1257, -2009)])]  # low growth along the edge of that wood
 SKIRT_ROOM = 2.2  # m
 ANCIENT = [(-1211, -1984), (-1209, -1950), (-1243, -1973), (-1262, -1968), (-1239, -1928), (-1204, -1927)]
-# The grove between the exhibition hall opposite Liseberg and Örgrytevägen: where their shadows begin in the city's aerial photo of 2025, some 24 m long. The canopy map has them only 4 m high
+# The grove between the exhibition hall opposite Liseberg and Örgrytevägen: where their shadows begin in the city's aerial photo of 2025, some 24 m long. The canopy map has them 4 to 8 m high
 ANCIENT += [(1487.5, -1062), (1491.5, -1064), (1496.3, -1064.5), (1501.8, -1061.5), (1494, -1043.5), (1490.3, -1047.5)]
 # Plaskis: six limes behind the low rail on the long side of the pool, 8.7 m apart
 LIMES = [(-2793.1 + 6.33 * i, -2382 - 5.96 * i) for i in range(6)]
