@@ -4,6 +4,7 @@
 const BINS = 64, SPANS = 64, NEAREST = 4;  // slices per bridge, bridges, and how many of them the water looks at in one picture
 const LOW = -2, TALL = 14;                 // m; heights from LOW to LOW + TALL fit into a byte
 const REACH = 260;                         // m from the camera
+const OVER = 6;                            // m that a block goes on beyond the water at the middle of the bridge
 const SIDE = 9;                            // m between the lines of two decks of one bridge
 
 /** Uniforms for SPANS_GLSL: uSpans (rows of heights and of colours), and of the bridges close by where they lie and how wide they are. */
@@ -61,8 +62,9 @@ async function measure(ctx, px, pause) {
     let uvs = 0, vvs = 0;
     for (const [u, v] of mid) { uvs += (u - mu) * (v - mv); vvs += (v - mv) ** 2; }
     s.skew = vvs > 8 ? Math.max(-1, Math.min(1, uvs / vvs)) : 0;
-    const us = uv.map(([u, v]) => u - s.skew * v), from = Math.min(...us);
-    s.x += s.ux * from; s.z += s.uz * from; s.l = Math.max(...us) - from;
+    // Where the bank runs aslant, a side of the bridge goes on over water when its middle is ashore. The quay hides what is too much.
+    const us = uv.map(([u, v]) => u - s.skew * v), from = Math.min(...us) - OVER;
+    s.x += s.ux * from; s.z += s.uz * from; s.l = Math.max(...us) + OVER - from;
   }
   for (const s of spans) { s.low = new Float32Array(BINS).fill(99); s.high = new Float32Array(BINS).fill(-99); s.rgb = new Float32Array(BINS * 4); s.n0 = Infinity; s.n1 = -Infinity; }
   const group = ctx.scene.getObjectByName('bridges');
