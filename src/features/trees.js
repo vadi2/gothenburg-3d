@@ -13,6 +13,7 @@ import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
 import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
+import { byArbour } from '../yards/seminary.js';
 import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
 import { trimByWalls } from './trees/by-walls.js';
@@ -98,7 +99,7 @@ export default {
         if (i % 500 === 499) yield;
         if (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed)) trees.push(t);
       }
-      ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.modelled ?? [])]);
+      ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
       const tiles = yield* buildTiles(ctx, trees);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
       createMeshes(ctx, tiles, trees.length, photo, shapes);
@@ -339,6 +340,12 @@ function* plant(mask, mapped, ctx, segments) {
       }
       continue;
     }
+    if (kind === 'cherry') { // forked low, with a flat, wide crown that reaches over the path
+      const stood = trees.length;
+      add(mx, mz, LINDEN, 0.66 + rand() * 0.06);
+      if (trees.length > stood) Object.assign(trees[stood], { sunk: 0.15, wide: 1.4, tint: 0.35 + rand() * 0.3 });
+      continue;
+    }
     const spot = settle(mx, mz);
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
@@ -366,7 +373,7 @@ function* plant(mask, mapped, ctx, segments) {
     for (let x = mask.minx; x < mask.maxx; x += STEP) {
       const px = x + grid() * STEP, pz = z + grid() * STEP, roll = grid();
       const m = mask.at(px, pz);
-      if (m >= FIRM || !mask.covered(px, pz)) continue;
+      if (m >= FIRM || !mask.covered(px, pz) || byArbour(px, pz)) continue;
       const zone = ZONES[m - 1] ?? YARD, share = (STEP * STEP) / 10000;
       const wood = m === WOOD;
       const perHa = wood ? zone.perHa : Math.max(LEAFY, zone.perHa * LEAFIER);
