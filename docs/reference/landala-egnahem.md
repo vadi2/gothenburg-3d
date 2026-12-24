@@ -17,7 +17,8 @@ sides of it (Höjdmodell 2022).
 **Assumed.** How high each hedge is, and the colour of each fence. Walls are rough stones, but smooth blocks in Landala of the 1970s and on the campus (`SMOOTH` in
 `pipeline/plot_edges.py`); fences among the villas are of wood, elsewhere of iron.
 
-**Still wrong in the game.** The two long rows have one floor and dormers. That waits until the heights of the whole city are settled.
+**Measured too.** How high the eaves of every house are, in the base map; until 24 December they were all 4.8 m, and 9 m at the two rows. The two halves of a double house get the same.
+**Still wrong in the game.** The long rows have no red strips, and their dormers are square.
 
 # Guldhedskyrkan (371,2445)
 

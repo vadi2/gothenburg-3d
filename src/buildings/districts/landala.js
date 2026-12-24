@@ -15,6 +15,8 @@ const flats = (wall) => ({ style: LAMELLA, walls: [wall], tiles: 1, roof: 'hippe
 export const LOOKS = {
   pondWhite: flats('#dedbd0'), pondCream: flats('#d9d1bb'),
   egnahem: { ...own, roof: 'gabled' },
+  // The two long rows of 1921: two floors, hipped, four small dormers to a side.
+  egnahemRow: { ...own, roof: 'hipped', pitch: 0.8, dormers: 4 },
   // The scouts' lodge of 1979 below the hill, now a preschool.
   scoutLodge: { style: WOOD, walls: ['#66564a'], brick: 1, roof: 'gabled', pitch: 0.58 },
 };
@@ -31,7 +33,7 @@ function shared(p, q) {
   return n;
 }
 
-const FLATS = [[538, 2506, 'scoutLodge'], [239, 2017, 'pondCream'], [257, 2092, 'pondWhite'], [322, 2042, 'pondCream'], [358, 2128, 'pondWhite']];
+const FLATS = [[538, 2506, 'scoutLodge'], [434, 2326, 'egnahemRow', 0, 0, '#c58a6a'], [492, 2333, 'egnahemRow', 0, 0, '#8f8560'], [239, 2017, 'pondCream'], [257, 2092, 'pondWhite'], [322, 2042, 'pondCream'], [358, 2128, 'pondWhite']];
 
 /** Sets look, height and tiles of the houses on the hill, and the colours of their sheds. Returns how many houses were found. */
 export function settle(buildings, chance) {
@@ -43,8 +45,7 @@ export function settle(buildings, chance) {
     if (!HOMES.has(b.c)) continue;
     b.look = 'egnahem';
     if (!b.rc || inShade(b.rc)) b.rc = TILES; // the others keep the colour that was read off the photo
-    b.h = b.h < 60 ? 48 : 90; // one floor and an attic; Skjutbanegatan's houses for four families stand higher on their stone
-    if (b.h < 60) b.g = 1; // up to the eaves, not to the ridge
+    if (!b.e) { b.h = 48; b.g = 1; } // one floor and an attic. Up to the eaves, not to the ridge
     homes.push(b);
   }
   // The two halves of a double house lie under one ridge and the same tiles.
@@ -52,6 +53,7 @@ export function settle(buildings, chance) {
     const [ax, ay] = middle(a.r[0]), [bx, by] = middle(b.r[0]), L = Math.hypot(bx - ax, by - ay) || 1;
     a.way ??= [(bx - ax) / L, (by - ay) / L];
     b.rc = a.rc;
+    if (Math.abs(a.h - b.h) < 8) a.h = b.h = Math.round((a.h + b.h) / 2);
   }
   return homes.length;
 }

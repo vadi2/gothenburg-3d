@@ -21,7 +21,7 @@ between. Shops at the street corners.
 | Lemansgatan 2 to 10 | 7 | no. 2 yellow-grey, the others off-white, a dark red edge to the roof |
 | Eklandagatan 59 | the map's | new: off-white over a base of dark slate, white curved balconies |
 
-**Measured.** The colour of every roof, off the city's aerial photo of 2025 (CC0). Tall houses lean by up to 10 m in that photo, to the south in some rows and to the north in
+**Measured.** How high the eaves are, in the base map (24 December; until then the table had seven floors as 22.2 m everywhere). The colour of every roof, off the city's aerial photo of 2025 (CC0). Tall houses lean by up to 10 m in that photo, to the south in some rows and to the north in
 others; the lean was read off each row and taken out. The roofs change from stairwell to stairwell: brick red, orange, copper green, pale and mid grey. Fribergsgatan and
 Meijerbergsgatan have tiles with a hip at each end of the row.
 
