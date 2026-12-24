@@ -2,6 +2,7 @@
 import { dividedPath } from '../core/road-width.js';
 
 const KERB = 1;         // m between the bike and the edge of the carriageway
+const ROW = [-6, -4, -2, 0, 2, 4, 6], BESIDE = 0.5; // m along the way that have to be free of parked cars, for the camera behind the bike too; and how far to stay from them
 const CARS = new Set(['primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street']);
 
 /** Where the middle of the way to ride is, m to the right of the drawn line: cycle paths have a side to walk on. */
@@ -32,6 +33,7 @@ export function keepRight(ctx, r, facing, free) {
   const middle = rideOff(r.seg) * Math.sign(Math.cos(heading - r.dir));
   for (let out = outBy(r.seg); out > 0.3; out -= 0.5) {
     const x = r.x - Math.cos(heading) * (middle + out), z = r.z + Math.sin(heading) * (middle + out);
+    if (ROW.some((d) => ctx.parkedAt?.(x + Math.sin(heading) * d, z + Math.cos(heading) * d, BESIDE))) continue; // beside the row, not in a gap of it
     // Room to set off, too: not right behind a post or a corner.
     if ([0, 2, 4].every((d) => free(x + Math.sin(heading) * d, z + Math.cos(heading) * d, heading))) return { x, z, heading, seg: r.seg };
   }

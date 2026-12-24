@@ -3,7 +3,7 @@
 //  - Beside a wall it drifts to the open side, so that the city stays in view and not a facade.
 //  - With a wall right behind the rider it swings out to an open side, and the rider always stays in the picture.
 //  - Whoever looks around (look.js) moves it round the rider.
-//  - It keeps out of walls, and only banks slightly in corners (not at all with "reduce motion").
+//  - It keeps out of walls and cars, and only banks slightly in corners (not at all with "reduce motion").
 import * as THREE from 'three';
 import { paceLens } from '../core/lens-fade.js';
 
@@ -36,7 +36,7 @@ export function createChaseCamera(ctx, player) {
   const stood = new THREE.Vector3(), was = new THREE.Quaternion();
   let sinceProbe = 0, turning = false;
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  const wall = (x, z) => { const c = ctx.blockedAt(x, z); return !!c && c.kind !== 'water'; }; // water does not block the view
+  const wall = (x, z) => { const c = ctx.blockedAt(x, z); return c ? c.kind !== 'water' : !!ctx.parkedAt?.(x, z); }; // water does not block the view
 
   /** How far behind the rider the camera can go before a wall gets in between. */
   function freeBack(want, swing = cam.swing) {

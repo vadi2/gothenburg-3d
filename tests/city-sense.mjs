@@ -28,7 +28,7 @@ const LIMITS = {
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'street under the ground': 0,
-  'cars drive through a house': 0,
+  'cars drive through a house': 0, 'camera in a parked car': 0,
   'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
@@ -336,6 +336,19 @@ try {
       landed++;
       if (Math.hypot(p.x - x, p.z - z) < 8 && Math.abs(p.y - on(p.x, p.z)) > 1.5) list.push(['landing under or above the street', x, z, `${s.n || s.c}, ${(p.y - on(p.x, p.z)).toFixed(1)} m`]);
     }
+    // The camera comes down behind the rider: not into the car that is parked there.
+    const cars = ctx.posts.filter((p) => p.kind === 'vehicle').flatMap((p) => p.items), near = new Map(), cellOf = (x, z) => `${Math.floor(x / 8)},${Math.floor(z / 8)}`;
+    for (const c of cars) for (const dx of [-8, 0, 8]) for (const dz of [-8, 0, 8]) { const k = cellOf(c.x + dx, c.z + dz); if (!near.has(k)) near.set(k, []); near.get(k).push(c); }
+    const kerbside = cars.filter((_, i) => i % Math.ceil(cars.length / 600) === 0);
+    for (const { x, z, rot } of kerbside) {
+      window.__game.land(x + 3 * Math.cos(rot), z - 3 * Math.sin(rot));
+      ctx._update(0.05);
+      const eye = ctx.camera.position, over = near.get(cellOf(eye.x, eye.z))?.some((c) => {
+        const dx = eye.x - c.x, dz = eye.z - c.z, s = Math.sin(c.rot), k = Math.cos(c.rot);
+        return Math.abs(dx * s + dz * k) < c.type.length / 2 && Math.abs(dz * s - dx * k) < c.type.width / 2;
+      });
+      if (over) list.push(['camera in a parked car', eye.x, eye.z]);
+    }
     // People only live around the bike: land in places spread over the map and look at who is there.
     const visited = new Set();
     let people = 0;
@@ -466,7 +479,7 @@ try {
     if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
     const crowns = ctx.trees.list.flatMap(({ x, z, sp, s, wide, deep, flat, a }) => [x, z, sp, s * wide, deep ?? flat ?? 1, a].map((v) => Math.round(v * 100) / 100));
     const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
-    return JSON.stringify({ list, kinds, crowns, huts, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length, doors: [...ctx.buildings.entrances] });
+    return JSON.stringify({ list, kinds, crowns, huts, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, kerbside: kerbside.length, looked: lookAt.length, doors: [...ctx.buildings.entrances] });
   }, [...STREETS]));
   for (const { type, text } of await game.said()) {
     if (type === 'error') errors.push(text);
@@ -520,6 +533,7 @@ try {
   if (homes.size < 10_000) errors.push(`only ${homes.size} houses with doors were checked`);
   console.log(`and at ${r.people} people in ${r.places} places, and straight down on streets and tracks in ${r.looked} places, and landed on ${r.landed} ramps and streets under bridges`);
   if (r.landed < 300) errors.push(`only ${r.landed} landings on ramps and under bridges, too few to check`);
+  if (r.kerbside < 300) errors.push(`only ${r.kerbside} landings beside parked cars, too few to check`);
   if (r.people < 100) errors.push(`only ${r.people} people were out, too few to check`);
 
   for (const [kind, places] of Object.entries(finds).sort((a, b) => b[1].length - a[1].length)) {

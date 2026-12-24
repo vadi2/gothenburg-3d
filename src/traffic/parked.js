@@ -387,12 +387,20 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     for (const more of ctx.parking) yield* more(found.cars, pick, found); // see car-meets.js and parking-bays.js
     const inDoorway = yield* doorways(ctx); // nobody parks in front of a door
     found.cars = found.cars.filter((c) => !barsOf(c, barOf(c)).some(inDoorway));
+    const stand = new Grid(8);
     let n = 0;
     for (const c of found.cars) {
       c.matrix = matrixOf(c, LIFT);
       grid.insert(c, c.x, c.z, c.x, c.z);
+      const s = Math.abs(Math.sin(c.rot)), k = Math.abs(Math.cos(c.rot)), w = c.type.width / 2, l = c.type.length / 2;
+      stand.insert(c, c.x - s * l - k * w, c.z - k * l - s * w, c.x + s * l + k * w, c.z + k * l + s * w);
       if (++n % 200 === 0) yield;
     }
+    /** The parked car over (x, z), or less than `grow` m from it, or null. For landings and the camera: to the bike they are ctx.posts, and to ctx.blockedAt they do not exist. */
+    ctx.parkedAt = (x, z, grow = 0) => stand.near(x, z, grow).find((c) => {
+      const dx = x - c.x, dz = z - c.z, s = Math.sin(c.rot), k = Math.cos(c.rot);
+      return Math.abs(dx * s + dz * k) < c.type.length / 2 + grow && Math.abs(dz * s - dx * k) < c.type.width / 2 + grow;
+    }) ?? null;
     paintGrid = new Grid(60);
     for (const l of found.lines) {
       l.matrix = matrixOf(l, LIFT + 0.03);
