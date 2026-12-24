@@ -24,7 +24,7 @@ export default {
     const { THREE } = ctx;
     const { byBuilding } = await loadPassages(ctx); // before we take buildings out of the list
     const { replace, taken, place, group, noGrass } = await createSites(ctx, 'landmarks-buildings', { closed: true, flood: 0.3 });
-    const { cols, rows, cell, x0, z0, h } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h } : null;
+    const { cols, rows, cell, x0, z0, h, fine } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h, fine } : null;
     const bare = ctx.heightAt; // the ground without the bridges, which come later
     const houses = await modeller.list, jobs = [], decks = [];
     houses.forEach((b, i) => {

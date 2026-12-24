@@ -18,6 +18,7 @@ import { overLamplight } from '../core/over-lamplight.js';
 import { estates } from '../yards/estates.js';
 import { elbowRoom, doorways, MAST } from './elbow-room.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
+import { onBikeWay } from '../core/bike-ways.js';
 
 const TILE = 250;                          // m
 const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
@@ -131,7 +132,7 @@ function* placeLamps(ctx, flat, streets, room) {
       if (q) rot = Math.atan2(-q.nx, -q.nz);
     }
     const it = { x, z, rot };
-    room.settle(it, kind === FOUR ? FOOT : POLE, (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL), 6); // without room it stays: light matters more
+    room.settle(it, kind === FOUR ? FOOT : POLE, (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL) && !onBikeWay(ctx, px, pz), 6); // without room it stays: light matters more
     ({ x, z } = it);
     const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0);
     heads[3 * k] = x + Math.sin(rot) * arm; heads[3 * k + 1] = y + h; heads[3 * k + 2] = z + Math.cos(rot) * arm;
@@ -354,6 +355,22 @@ function* createTiles(ctx, group, items) {
     }
   }
 
+  /** Then, a few per frame: a bench where a path or street covers the ground stands on that, not in it. */
+  let settled = 0;
+  const seats = list.flatMap((t) => t.kinds[BENCH]);
+  function lift(it) {
+    const h = ctx.heightAt(it.x, it.z), up = h + ctx.floor.above(it.x, it.z, h) - it.y;
+    if (up < 0.03 || up > 0.5) return;
+    it.y += up;
+    if (it.near) near.reset(); else show(it, true);
+  }
+  function settle() {
+    for (const end = Math.min(seats.length, settled + 25); settled < end; settled++) lift(seats[settled]);
+    // The slabs of a pavement are laid as the rider comes near: once more, when they are there.
+    const it = near.items().find((q) => q.kind === BENCH && !q.firm && ctx.floor.knows(q.x, q.z));
+    if (it) { it.firm = true; lift(it); }
+  }
+
   /** The simple model of an item: hidden (of no size) while the detailed one stands in its place. */
   function show(it, on) {
     if (!it.mesh) return;
@@ -384,6 +401,7 @@ function* createTiles(ctx, group, items) {
   return {
     update({ x, y, z }) {
       if (!raised && ctx.platformAt) { raise(); near.reset(); }
+      if (raised && ctx.floor) settle();
       near.update(x, y, z, show);
       if ((x - lx) ** 2 + (y - ly) ** 2 + (z - lz) ** 2 < 25) return;
       let built = 0;
@@ -441,6 +459,7 @@ function* createNear(ctx, group, items) {
   }, { standard: true });
   return {
     reset() { lx = Infinity; },
+    items: () => now,
     update(x, y, z, show) {
       if ((x - lx) ** 2 + (y - ly) ** 2 + (z - lz) ** 2 < 144) return;
       lx = x; ly = y; lz = z;
