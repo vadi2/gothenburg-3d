@@ -24,6 +24,12 @@ About 90 houses are from before 1920: 27 of wood (1800 to 1875), 29 landshövdin
 | Fanbäraren, off Linnégatan | 1985 (w): ochre brick, brown roof (north wall, aerial) |
 | Hornblåsaren (-890,1157) | All of 1983 (w): orange-yellow brick, pale green roof, balconies on the north side (aerial) |
 | Trumslagaren, under the hill | Car park at Landsvägsgatan: pale render, small square openings in pairs, two levels of open deck with a wall between, a rim of red sheet, a stair house (aerial). Risåsgatan 23 to 25, 1935 and 1909, stone (w): red sheet, orange tiles |
+| Korpralen, south half | 1983 to 1984 (w): pale render, orange tiles, balconies to the yard on the east side (aerial) |
+| Artilleristen (-570,1150) | All of 1982 (w): on Pilgatan cream-yellow, white and greyish pink render, on Skolgatan a yellowish green gable, orange tiles with large skylights, white balconies to the yard (aerial) |
+| Grenadieren, north half | 1984 to 1985 (w): pale grey and pink render, a yellowish green gable on Skolgatan, orange tiles, white balconies to the yard (aerial) |
+| Infanteristen | The school: wood of 1827 and 1872, 2 floors; brick of 1896, 3 floors, red sheet; Husargatan 19 to 21 and Skolgatan 18 to 20: wood; Haga Nygata 29, 1877: landshövdingehus; the rest 1985 to 1989 (w), pale render, orange tiles (aerial) |
+| North of Pilgatan, Östra Skansgatan to Skolgatan | 1985 to 1986 (w): white, grey and pink render, orange tiles, white balconies to the yard and on some south fronts (aerial); old are the corner of 1859 (wood, 2 floors) and two landshövdingehus of 1880 and 1881 on Haga Nygata |
+| Geväret, corner of Haga Nygata and Husargatan | Landshövdingehus of 1881 and 1890 (w) in one outline |
 | Kanonen | Haga Nygata 12: two wooden houses of 3 and 2 floors; 14, 1887: plaster, 3 floors; 16, 1892: landshövdingehus with a domed corner tower |
 
 **Not certain.** Which colour each house has: the programme names materials, hardly ever paint, so the boarded and rendered houses share a palette read
@@ -31,4 +37,7 @@ off photos of Haga. The school's walls and its height (two floors, as seen from 
 (w) = written in the programme; "aerial" = the city's photo of 2025, which leans enough to show the walls that face north. The other walls of those blocks
 are taken to be the same. Assumed: balconies away from that side, the walls of Risåsgatan 23 to 25 and which of them is of 1909, and at the car park the heights
 (from the lean of its walls and the hill behind) and the way in.
-**Not built.** The patterns in yellow brick, the raised corners, round attic windows, corner bays and domes on Haga Nygata.
+In the blocks of 1982 to 1989 between Västra Skansgatan and Husargatan the colour was read only off walls that face north; the houses without one take a
+colour of their neighbours, and that the walls are smooth is a reading of a photo from the air, not of a source. Balconies stand on the
+sides where the photo shows them, seen from above as they stick out from under the eaves; their number is assumed. The colour of the brick school of 1896, and which outline it is (the one of 3 floors under red sheet is taken).
+**Not built.** Box dormers and roof terraces on Östra Skansgatan, stair gables to the yard on Pilgatan, the rich front of 1890 at Husargatan. The patterns in yellow brick, the raised corners, round attic windows, corner bays and domes on Haga Nygata.
