@@ -60,7 +60,7 @@ Sources: air photos of 2021 in the city's plan for Hornsgatan (planbeskrivning 0
 |---|---|---|
 | Block round a yard on Artillerigatan | 2714,-2485 | Three floors, white, orange-red tiles, arched gables on the street (seen). The blocks are landshövdingehus of 1915 to 1930; most got new cladding and windows in the 1980s (w) |
 | Block west of Holländareplatsen | 2603,-2465 | White and ivory, red-brown tiles (seen); the corner at the square still has its old upright boards, with shops and a gateway below (w, black-and-white photo) |
-| Blocks towards Gamlestads torg | 2474,-2515; 2507,-2484 | Same height; colours (a) |
+| Blocks towards Gamlestads torg | 2474,-2515; 2507,-2484 | Same height; orange tiles (aerial photo); wall colours (a) |
 | Slabs | 2778,-2502; 2606,-2517 | Cream under orange tiles; yellow under brown tiles (seen) |
 | New house on the square | 2648,-2517 | Brown-grey, flat roof, balconies all round (seen). It took the place of the parish hall of 1957 |
 | Former pharmacy Måsen, 1925 | 2496,-2291 | Two floors of wood, steep hipped roof (w), white (photo). That this is the house is read off its place by the river (a) |
@@ -71,6 +71,8 @@ Sources: air photos of 2021 in the city's plan for Hornsgatan (planbeskrivning 0
 | Laboratory, 1915 | 2866,-2311 | Two floors and an attic in a broken tiled roof, brown brick (seen) |
 | M-verkstad 1913, R-fabrik 1929 to 1932, Härden | 2873,-2391; 2937,-2410; 2989,-2425 | One and two floors of red brick. M: long halls under orange tiles; R: a **saw-tooth roof** in grey (seen) |
 | South of the river | 2847,-2111; 2680,-2212; 2662,-2122; 2868,-2207 | D-fabriken 1944 to 1953, red brick; health centre 1949, red brick under green sheet; two dark brown offices (seen) |
+
+Roofs checked against Göteborgs Stad's aerial photo of 2025 (CC0, `orto_2025` at https://opengeodata.goteborg.se): SKF's flat ones are slate grey, the block at 2603,-2465 has brown tiles, the others orange.
 
 Still missing: the clock tower and the round corner, K-fabriken's red stripes, the saw-tooth roof and M-verkstaden's tiles, the arched gables, shop fronts at the square. Not found in a photo: 2542,-2421.
 
