@@ -1,6 +1,7 @@
 // What single walls carry that no other house has: paintings, an outside stair, a hotel's balconies and awnings, black slabs, bars before glass. A look asks for
 // it with `art`, a list of { kind, to: only walls that face this way, [east, north], near: only the wall within 4 m of this point, [east, north],
-// long: only walls of this many metres, [from, to] }.
+// long: only walls of this many metres, [from, to],
+// corners: only walls where the house turns away at so many ends, 1 or 2 }.
 // All of it is flat pieces in the mesh of the walls, so it costs no draw calls. The pictures are our own.
 import { MODERN, PLAIN, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
@@ -14,6 +15,7 @@ export function wallArt(t, list, w) {
     if (a.to && nx * a.to[0] + ny * a.to[1] < 0.9) continue;
     if (a.near && Math.hypot(ax + (ux * L) / 2 - a.near[0], ay + (uy * L) / 2 - a.near[1]) > 4) continue;
     if (L < (a.long?.[0] ?? 4) || L > (a.long?.[1] ?? Infinity)) continue;
+    if (a.corners && w.turns.filter(Boolean).length !== a.corners) continue;
     t.setDepth(0);
     KINDS[a.kind](tools(t, w), a, w);
   }
