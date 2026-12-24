@@ -11,6 +11,7 @@ import { barsOf, doorways } from '../features/elbow-room.js';
 import { PART } from './models.js';
 import { besideQuay } from './quay-row.js';
 import { onSkanstorget } from './skanstorget.js';
+import { kerbParking } from './kerb-parking.js';
 
 const BAY = 2.5, DEEP = 5, FRONT = 3;   // m: a bay, and from the middle of the aisle to where it begins
 const KERB = 3.2, GAP = 0.7;            // m kept free beside streets with a pavement, and beside other ones
@@ -182,19 +183,35 @@ function* plan(ctx, segments, landuse, pick) {
   }
 }
 
+/** What is recorded about the left and the right kerb of a lane, [left, right] as in kerb-parking.js; 1 if there are cars anywhere along it. */
+function sidesOf({ xz, cum, length }, recorded) {
+  const most = [-1, -1];
+  for (let s = 14, i = 0; recorded && s < length - 13; s += 10) {
+    while (i < cum.length - 2 && cum[i + 1] < s) i++;
+    const l = cum[i + 1] - cum[i] || 1, ux = (xz[2 * i + 2] - xz[2 * i]) / l, uz = (xz[2 * i + 3] - xz[2 * i + 1]) / l;
+    const here = recorded(xz[2 * i] + ux * (s - cum[i]), xz[2 * i + 1] + uz * (s - cum[i]), ux, uz);
+    if (here) for (const k of [0, 1]) most[k] = Math.max(most[k], here[k]);
+  }
+  return most;
+}
+
 /**
- * Generator: cars along the residential streets, facing the way the traffic goes: at one kerb, the right one where the street is one-way,
+ * Generator: cars along the streets, facing the way the traffic goes, at the kerbs where the map records them (`recorded`: kerb-parking.js).
+ * Residential streets that it says nothing about have them at one kerb, the right one where the street is one-way,
  * or at both where it is one-way between rows of houses, as beside Avenyn (docs/reference/cars-and-traffic.md). `lanes`: of the traffic's network.
  * Returns { cars, moved: [[lane, offset, rows]] }: how far from the middle of the street the lanes run beside those rows, to leave room.
  */
-function* kerbs(ctx, segments, lanes, pick) {
+function* kerbs(ctx, segments, lanes, pick, recorded) {
   const streets = yield* streetIndex(ctx, segments), ground = ctx.groundAt ?? ctx.heightAt;
   const cars = [], moved = [], solid = (x, z) => ctx.postAt?.(x, z, 0.4, 1, 0.01) || ctx.postAt?.(x, z, 0.4, -1, -0.01);
   const isPath = (s) => PATHS.has(s.cls);
   let n = 0;
   for (const lane of lanes) {
     const { xz, cum, length, half, seg } = lane;
-    if (seg.c !== 'residential' || seg.no || half < 3.2 || lane.bridge || seg.lv || length < 32 || lane.stops.length || lane.reverse?.stops.length) continue;
+    if (seg.no || half < 3 || lane.bridge || lane.highway || lane.internal || seg.lv || length < 32) continue;
+    const homes = seg.c === 'residential', sides = sidesOf(lane, recorded), cars1 = sides[1] === 1, cars0 = !lane.reverse && sides[0] === 1; // at its right and at its left kerb
+    if (half < 3.2 && (lane.reverse || cars1 === cars0)) continue;
+    if (!cars1 && !cars0 && (!homes || sides[1] === 0 || lane.stops.length || lane.reverse?.stops.length)) continue;
     const over = ctx.bays && besideQuay(lane); // the row along the canal: nobody at the kerbs
     if (over) moved.push([lane, over, [[14, length - 12]]]);
     if (typeof over === 'number') continue;
@@ -202,21 +219,23 @@ function* kerbs(ctx, segments, lanes, pick) {
     const ex = xz[xz.length - 2] - xz[0], ez = xz[xz.length - 1] - xz[1], east = ex + 0.3 * ez > 0;
     let h = 7;
     for (const c of seg.n || `${Math.round(Math.abs(ex))}`) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
-    if (lane.reverse && ((h >> 3) & 1) !== (east ? 1 : 0)) continue; // its other lane has the cars
+    if (lane.reverse && (cars1 && sides[0] !== 1 ? false : sides[0] === 1 && !cars1 || ((h >> 3) & 1) !== (east ? 1 : 0))) continue; // its other lane has the cars
     const random = rng(4001 + n++ * 31), mood = 0.75 + 0.35 * random(), from = 12, to = length - 13; // the lanes need the ends to move over, see offsetAt in traffic.js
     const way = (i) => Math.atan2(xz[2 * i + 2] - xz[2 * i], xz[2 * i + 3] - xz[2 * i + 1]);
+    const apart = homes ? LANE : Math.max(LANE, (2 * half - STRIP) / 4); // m from the middle of what is left of the street to that of a lane
     const rows = [];                               // from, to: where they stand along this lane
     const houses = (mx, mz, nx, nz) => [3.5, 5, 8, 11].find((d) => ctx.blockedAt(mx + nx * (half + d), mz + nz * (half + d)));
     let i = 0, seen = 0, lined = 0;
-    if (!lane.reverse) for (let s = from; s < to; s += 8) {
+    if (!lane.reverse && !cars1 && !cars0) for (let s = from; s < to; s += 8) {
       while (i < cum.length - 2 && cum[i + 1] < s) i++;
       const a = way(i), mx = xz[2 * i] + Math.sin(a) * (s - cum[i]), mz = xz[2 * i + 1] + Math.cos(a) * (s - cum[i]);
       seen++;
       if (houses(mx, mz, -Math.cos(a), Math.sin(a)) <= 8 && houses(mx, mz, Math.cos(a), -Math.sin(a)) <= 8) lined++;
     }
-    const both = lined > seen * 0.5;
-    for (const side of both ? [1, -1] : [1]) for (let s = (i = 0, from)  + PITCH / 2 + random() * 2; s < to - PITCH / 2; s += PITCH) {
+    const both = lined > seen * 0.5 || (cars1 && cars0), slim = both && half < 3.6;
+    for (const side of both ? [1, -1] : cars0 ? [-1] : [1]) for (let s = (i = 0, from)  + PITCH / 2 + random() * 2; s < to - PITCH / 2; s += PITCH) {
       if (lane.zebras.some((z) => s > z - 13 && s < z + 7)) continue; // ten metres before a zebra must be free
+      if (lane.stops.some((b) => s > b - 24 && s < b + 14) || lane.reverse?.stops.some((b) => length - s > b - 24 && length - s < b + 14)) continue; // buses
       while (i < cum.length - 2 && cum[i + 1] < s) i++;
       let j = i, k = i; // in a bend only if it is slight: those who drive past swing out
       while (j > 0 && cum[j] > s - 10) j--;
@@ -224,17 +243,19 @@ function* kerbs(ctx, segments, lanes, pick) {
       if (Math.cos(way(j) - way(k)) < 0.985) continue;
       const l = cum[i + 1] - cum[i], ux = (xz[2 * i + 2] - xz[2 * i]) / l, uz = (xz[2 * i + 3] - xz[2 * i + 1]) / l, nx = -uz * side, nz = ux * side; // n: to the kerb, on the right for side 1
       let car = pick(random);
-      for (let t = 0; both && car.type.width > SLIM && t < 20; t++) car = pick(random);
-      if (both && car.type.width > SLIM) continue;
+      for (let t = 0; slim && car.type.width > SLIM && t < 20; t++) car = pick(random);
+      if (slim && car.type.width > SLIM) continue;
       const { type, paint } = car, out = half - (both ? 0.03 : 0.09) - type.width / 2 - random() * (both ? 0.02 : 0.09);
       const mx = xz[2 * i] + ux * (s - cum[i]), mz = xz[2 * i + 1] + uz * (s - cum[i]), x = mx + nx * out, z = mz + nz * out;
+      const known = recorded?.(mx, mz, ux, uz)?.[side === 1 ? 1 : 0] ?? -1;
+      if (known === 0 || (known < 0 && !homes)) continue;
       if ([-3, 0, 3].some((e) => ctx.bays?.mouth(mx + ux * e + nx * (half + 0.3), mz + uz * e + nz * (half + 0.3)))) continue; // bays there
       const wall = houses(mx, mz, nx, nz);
-      if (random() > mood * (both && wall <= 8 ? 1 : wall <= 5 ? 0.9 : wall ? 0.4 : 0.12)) continue; // full where the houses stand at the pavement, few among villas
+      if (random() > (known === 1 ? 0.92 : mood * (both && wall <= 8 ? 1 : wall <= 5 ? 0.9 : wall ? 0.4 : 0.12))) continue; // full where the houses stand at the pavement, few among villas
       let clear = !ctx.roofAt?.(x, z) && !ctx.nearestRoad(x, z, 2.6, isPath);
       const wide = type.width / 2, long = type.length / 2; // its sides and corners: some houses stand right at the kerb
       // Those who drive past move over to the other side: no parking where a house stands in their way there, see walls.js.
-      const past = (lane.reverse ? LANE : 0) + STRIP / 2 + 1.25;
+      const past = (lane.reverse ? apart : 0) + STRIP / 2 + 1.25;
       if (!both) for (let e = -14; clear && e <= 14; e += 2) for (const d of [past, past - 0.8]) clear &&= ctx.blockedAt(mx + ux * e - nx * d, mz + uz * e - nz * d)?.kind !== 'building';
       for (const w of [wide, -wide]) for (const e of [-long, 0, long]) clear &&= !ctx.blockedAt(x + ux * e + nx * w, z + uz * e + nz * w);
       for (const e of [-2.4, 0, 2.4]) {
@@ -243,7 +264,7 @@ function* kerbs(ctx, segments, lanes, pick) {
         if (ctx.blockedAt(px, pz) || solid(px, pz)) { clear = false; break; }
         for (const p of streets.around(px, pz)) {
           const d = Math.sqrt(distSqToSegment(px, pz, p.ax, p.az, p.bx, p.bz));
-          if (Math.abs(p.ux * ux + p.uz * uz) > 0.95 && p.cls === 'residential' && Math.abs(d - out) < 0.5) continue; // this very street
+          if (Math.abs(p.ux * ux + p.uz * uz) > 0.95 && p.cls === seg.c && Math.abs(d - out) < 0.5) continue; // this very street
           if (d < p.hw + 1.4) { clear = false; break; }
         }
       }
@@ -254,8 +275,8 @@ function* kerbs(ctx, segments, lanes, pick) {
       const last = rows[rows.length - 1];
       if (last && s - 4.5 - last[1] < 10) last[1] = s + 4.5; else rows.push([s - 4.5, s + 4.5]);
     }
-    if (rows.length && !lane.reverse) moved.push([lane, both ? 0 : -STRIP / 2, rows]); // one-way: the middle of what is left
-    else if (rows.length) moved.push([lane, LANE - STRIP / 2, rows], [lane.reverse, LANE + STRIP / 2, rows.map(([a, b]) => [length - b, length - a])]);
+    if (rows.length && !lane.reverse) moved.push([lane, both ? 0 : cars0 ? STRIP / 2 : -STRIP / 2, rows]); // one-way: the middle of what is left
+    else if (rows.length) moved.push([lane, apart - STRIP / 2, rows], [lane.reverse, apart + STRIP / 2, rows.map(([a, b]) => [length - b, length - a])]);
     if (n % 4 === 0) yield;
   }
   return { cars, moved };
@@ -269,7 +290,8 @@ function* kerbs(ctx, segments, lanes, pick) {
 export function createParked(ctx, segments, landuse, lanes, models, pick) {
   const { THREE } = ctx, grid = new Grid(60), sets = new Map();
   const near2 = NEAR[ctx.quality] ?? NEAR.standard, plain = PLAIN[ctx.quality] ?? PLAIN.standard, tiny = TINY[ctx.quality] ?? TINY.standard;
-  let blocks = null;
+  let blocks = null, recorded;
+  kerbParking().then((at) => { recorded = at; }, (e) => { recorded = null; console.warn(e.message); });
   const paved = [], moved = [];
   let work = build(), lines = null, paintGrid = null, around = [], last = new THREE.Vector3(Infinity, 0, 0), seen = '';
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), S = new THREE.Vector3();
@@ -331,8 +353,8 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
   const barOf = ({ type: { length, width } }) => [[0, 0.75 * width - length / 2, 0, length / 2 - 0.75 * width, width / 2 - 0.08]];
 
   function* build() {
-    while (ctx.baysComing) yield 'wait'; // parking-bays.js
-    const found = yield* plan(ctx, segments, landuse, pick), along = yield* kerbs(ctx, segments, lanes, pick), me = ctx.player.position;
+    while (ctx.baysComing || recorded === undefined) yield 'wait'; // parking-bays.js
+    const found = yield* plan(ctx, segments, landuse, pick), along = yield* kerbs(ctx, segments, lanes, pick, recorded), me = ctx.player.position;
     ctx.stats.parkedAtKerb = along.cars.length;
     for (const c of along.cars) if (Math.hypot(c.x - me.x, c.z - me.z) > 6) found.cars.push(c); // not on top of the rider
     for (const more of ctx.parking) yield* more(found.cars, pick, found); // see car-meets.js and parking-bays.js
