@@ -26,6 +26,7 @@ CELL = 0.5  # m, of the scanned ground
 KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
 SHORTEST = 1.0  # m
 VILLAS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
+PRESCHOOL = 2.5  # m from the outline of its yard: there the game puts a fence of its own
 PLOT = 25  # m from a villa: further off a fence is the high one of a sports ground, not one of a garden
 
 
@@ -79,6 +80,21 @@ def wall_height(g, height):
     return float(np.median(at[:, 2] - (height(at[:, :2] + side) + height(at[:, :2] - side)) / 2))
 
 
+def drawn_elsewhere(out, land):
+    """{kind of line: ground where the game already has it from another source}."""
+    read = lambda name: json.loads((out / f"{name}.json").read_text())
+    here = lambda geoms: shapely.union_all([g for g in geoms if g.intersects(land)])
+    line = lambda p, step=2: shapely.LineString(np.reshape(p, (-1, step))[:, :2] / 10)
+    yards = [(a["c"], shapely.make_valid(shapely.Polygon(np.reshape(a["r"][0], (-1, 2)) / 10))) for a in read("landuse")["landuse"] if a["c"] in ("allotments", "kindergarten")]
+    allotments = here([g for c, g in yards if c == "allotments"]).buffer(1)  # src/yards/allotments.js lays out their hedges and gates
+    preschools = here([g.boundary for c, g in yards if c == "kindergarten"]).buffer(PRESCHOOL)  # src/yards/preschool.js
+    cemetery = read("cemetery-walls")  # cemetery_walls.py; five numbers for each point of a wall
+    walls = here([line(w["p"], 5) for w in cemetery["walls"]]).buffer(1)
+    fences = here([line(f["p"]) for f in cemetery["fences"]]).buffer(1)
+    hedges = here([line(p) for f in ("park-hedges", "cemetery-hedges") for p in read(f)["hedges"]]).buffer(1)  # cemetery_hedges.py
+    return {"wall": allotments | walls, "fence": allotments | walls | fences | preschools, "hedge": allotments | hedges}
+
+
 def main(raw="data-raw", out="public/data"):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
     outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text()))
@@ -91,6 +107,7 @@ def main(raw="data-raw", out="public/data"):
     gardens = shapely.union_all([g.buffer(PLOT) for c, g in houses if c in VILLAS])
     everywhere = shapely.union_all(exact)
     shapely.prepare(land)
+    elsewhere = drawn_elsewhere(out, land)
     data = {"areas": [g.exterior for g in areas]}
     for name, kind in KINDS.items():
         lines = [g for g in surveyed(raw, kind, True) if land.intersects(g)]
@@ -98,9 +115,7 @@ def main(raw="data-raw", out="public/data"):
         lines = once(pieces(shapely.difference([g.simplify(0.2) for g in lines], walls_of_houses)), 0.8)
         if name == "fence":  # on top of a wall it would stand in the middle of the stones
             lines = pieces(shapely.difference(lines, shapely.union_all(data["wall"]).buffer(0.5) - everywhere))
-        if name == "hedge":  # those of parks and cemeteries are set out from layers of their own (cemetery_hedges.py)
-            others = [shapely.LineString(np.reshape(p, (-1, 2)) / 10) for f in ("park-hedges", "cemetery-hedges") for p in json.loads((out / f"{f}.json").read_text())["hedges"]]
-            lines = pieces(shapely.difference(lines, shapely.union_all([g for g in others if g.intersects(land)]).buffer(1)))
+        lines = pieces(shapely.difference(lines, elsewhere[name]))
         data[name] = sorted(lines, key=lambda g: g.coords[0])
         print(f"{name}: {len(lines)}, {sum(g.length for g in lines) / 1000:.1f} km")
     data["high"] = [0] * len(data["wall"])
