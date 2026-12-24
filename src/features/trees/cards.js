@@ -40,15 +40,21 @@ export const CARD_VERTEX = `
   vCard = vec2(across / ${WIDE.toFixed(2)} + 0.5, position.y); vKind = iKind.x;
   vTurn = vec3(normalize(instanceMatrix[0].xz), row);`;
 
-/** Reads colour, coverage and what comes back of the sun. */
-export const CARD_FRAGMENT = `
+/** Where the two pictures are, and how many of their pixels one on the screen covers. */
+export const CARD_CELL = `
   vec2 cell = vec2(${(1 / VIEWS).toFixed(5)}, ${(1 / SPECIES.length).toFixed(5)}), pa = (vec2(vViews.x, floor(vTurn.z + 0.5)) + vCard) * cell, pb = (vec2(vViews.y, floor(vTurn.z + 0.5)) + vCard) * cell;
-  vec2 px = fwidth(vCard) * vec2(${CELL_W}.0, ${CELL_H}.0);
+  vec2 px = fwidth(vCard) * vec2(${CELL_W}.0, ${CELL_H}.0);`;
+
+/** Reads colour, coverage and what comes back of the sun, at pa and pb; `more` may add further pictures: see above.js. */
+export const cardFragment = (more = { cover: '', sun: '' }) => `
   vec4 ta = texture2D(uCards, pa), tb = texture2D(uCards, pb); // plain reads: textureGrad took three times as long
   float wa = ta.a * (1.0 - vViews.z), wb = tb.a * vViews.z, cover = wa + wb;
+  ${more.cover}
   if (cover * (1.0 + 0.25 * max(0.0, log2(max(px.x, px.y)))) < 0.5) discard;
-  vec3 tone = (ta.rgb * wa + tb.rgb * wb) / cover;
-  vec4 cardSun = (texture2D(uCardSun, pa) * wa + texture2D(uCardSun, pb) * wb) / cover;
+  vec3 tone = ta.rgb * wa + tb.rgb * wb;
+  vec4 cardSun = texture2D(uCardSun, pa) * wa + texture2D(uCardSun, pb) * wb;
+  ${more.sun}
+  tone /= cover; cardSun /= cover;
   vec3 cardNormal = normalize(mat3(viewMatrix) * vec3(0.0, 1.0, 0.0) + vec3(0.0, 0.0, 0.8)); // for the sky: its shade is in the picture
   diffuseColor.rgb = vColor.rgb * tone * tone;`;
 

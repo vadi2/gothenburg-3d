@@ -18,7 +18,7 @@ const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2 };
 // Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. A test that is
 // missing here counts as GUESS: were a new, long one to start last, the machine would wait for it alone.
 const SECONDS = {
-  smoke: 148, map: 133, city: 133, 'houses-drawn': 132, 'touch-controls': 121, 'ride-feel': 117, 'bike-share-docks': 115, 'audio-ride': 103, 'city-sense': 100, cinematic: 99, cyclists: 95, 'path-signs': 20, 'wet-streets': 88, queues: 75,
+  smoke: 148, map: 133, city: 133, 'houses-drawn': 132, 'touch-controls': 121, 'ride-feel': 117, 'bike-share-docks': 115, 'audio-ride': 103, 'city-sense': 100, cinematic: 99, cyclists: 130, 'path-signs': 20, 'wet-streets': 88, queues: 75,
   later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, 'updates-page': 15, keyboard: 15, audio: 14, 'merge-layers': 3, heights: 1, 'tram-decks': 5, 'bridge-heights': 3, 'hard-shoulder': 1,
 };
 const GUESS = 80, seconds = (t) => SECONDS[t] ?? GUESS;
@@ -44,7 +44,7 @@ if (full) {
   if (git('status', '--porcelain')) { console.error('Commit first: a full run tests the last commit. For what is not committed yet: npm run build, then --only=...'); process.exit(1); }
   // Two at once run out of memory. The port is free again when this one ends, however it ends.
   await new Promise((r) => createServer().once('error', () => { console.error('Another full run is busy on this machine (port 6999 is taken).'); process.exit(1); }).listen(6999, 'localhost', r).unref());
-  commit = git('rev-parse', '--short=12', 'HEAD');
+  commit = git('rev-parse', 'HEAD'); // in full: ci.yml compares it with the head of the pull request
   try { main = git('rev-parse', '--short=12', git('merge-base', 'HEAD', 'origin/main')); } catch { main = 'unknown'; }
   // CI installs what the lock file says, so a pass with other packages would say nothing about this commit.
   const packages = (file) => JSON.parse(readFileSync(file, 'utf8')).packages, wanted = packages('package-lock.json'), installed = packages('node_modules/.package-lock.json');

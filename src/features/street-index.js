@@ -91,10 +91,10 @@ function* indexStreets(segments, bridges) {
     around: (x, z) => { const walk = walkGrid.at(x, z); return walk.length ? [...grid.at(x, z), ...walk] : grid.at(x, z); },
     /** Every piece with a kerb or paving of its own whose bounds come within about r metres of x,z. */
     kerbedNear: (x, z, r) => new Set([...grid.near(x, z, r), ...walkGrid.near(x, z, r)].filter((p) => p.kerb || p.kind === undefined)),
-    /** First piece of one of the kinds (bit mask) whose surface, shrunk by `inset`, covers x,z. */
-    covering(x, z, mask, inset = 0) {
+    /** First piece of one of the kinds (bit mask) whose surface, shrunk by `inset`, covers x,z. `but`: a street that doesn't count. */
+    covering(x, z, mask, inset = 0, but = null) {
       for (const p of grid.at(x, z)) {
-        if (!(mask & (1 << p.kind))) continue;
+        if (!(mask & (1 << p.kind)) || (but && p.xz === but.xz)) continue;
         const r = p.hw - inset;
         if (distSq(p, x, z) < r * r) return p;
       }
