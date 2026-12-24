@@ -27,7 +27,7 @@ WORK = {"office", "commercial", "retail", "hotel", "hospital", "school", "univer
 # Counts that a photograph contradicts, or that the map lacks: [x, y, floors] as in floors.json, or None for "as if nobody had counted".
 BY_HAND = [[-35075, 2929, None], [-35002, 3499, None], [-34933, 4046, None], [-34645, 2731, None],  # brick blocks, docs/reference/kyrkbyn.md
            [-25832, 310, None], [-4197, -14541, None], [-4057, -16061, None],  # counted without the floor that stands set back
-           [16490, -33278, 3], [16985, -16755, 4], [17039, -17035, 4]]  # the school's corner block on Häradsgatan, docs/reference/toltorp.md
+           [16490, -33278, 3], [16985, -16755, 4], [17039, -17035, 4]]  # the school's corner block on Häradsgatan (toltorp.md), the gearbox factory on Nellickevägen (molndalsvagen.md)
 LIKE, SOFT = 4, 30  # houses asked; metres, so that one next door does not decide alone
 
 

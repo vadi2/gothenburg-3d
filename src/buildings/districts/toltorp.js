@@ -28,7 +28,7 @@ export const LOOKS = {
   toltorpSchoolHead: { style: LAMELLA, walls: ['#8a4f3f'], brick: 1, plain: 1, fresh: 1, towers: [[1650.3, -3334.8, 2.8, 'dome', 0.8]], cap: '#8fbfa9' },
   toltorpSchoolHouse: { style: LAMELLA, walls: ['#8a4f3f'], brick: 1, plain: 1, fresh: 1, roof: 'gabled' },
   // The crossing at Toltorp.
-  toltorpHighYellow: slab('#bda16c', { brick: 1, pitch: 0.28, balcony: balcony('#d5d2c8', 3, SOUTH), foot: cellar('#b9b6ae') }),
+  toltorpHighYellow: slab('#bda16c', { felt: '#3e4043', brick: 1, pitch: 0.28, balcony: balcony('#d5d2c8', 3, SOUTH), foot: cellar('#b9b6ae') }),
   toltorpOchre: slab('#b9945a', { plain: 1, foot: cellar('#d4d2cb', 2.2) }),
   // Finished about 2020: grey brick, dark balconies, and the end at the crossing in upright brown boards (in the game both ends).
   toltorpNewBlock: { style: LAMELLA, walls: ['#7f7d79'], brick: 1, fresh: 1, roof: 'flat', felt: '#80654f', gable: '#6a5443', strip: { from: 0.15, to: 0.85, col: '#6a5443' }, cap: '#3a3b3c', balcony: { cols: ['#2c2d2f'], every: 2, from: 1, to: [-0.63, 0.77] } },
