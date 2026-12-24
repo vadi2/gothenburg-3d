@@ -12,6 +12,7 @@ const CELL = 600;                      // m, what is hidden or shown as a whole
 const PATIENCE = 60;                   // s to wait for the streets at most
 const STINT = 8;                       // ms of work at a time
 const CITY = 400;                      // m beyond the map up to which a house may already stand in buildings.json
+const GONE = [[4059, -1739, 6], [4020, -1238, 6], [3884, -848, 26], [3789, -494, 6], [3868, -487, 6]]; // x, z, m around: no house there any more, see pipeline/beyond_edge.py
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
                                        // a simpler model; `all` of them up to so far, then fewer and fewer, `least` the smallest share
@@ -292,6 +293,7 @@ async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle, tall,
       return c?.kind === 'building' && out((c.minx + c.maxx) / 2, (c.minz + c.maxz) / 2) > 0;
     };
     if (out(px, pz) < CITY && [-0.3, 0, 0.3].some(taken)) continue;
+    if (GONE.some(([gx, gz, r]) => Math.hypot(px - gx, pz - gz) < r)) continue;
     const pitched = kind[i] !== 2 && short < 15 && high < 16, eaves = pitched ? Math.max(2.3, high - short * 0.2) : high;
     cellAt(px, pz)[kind[i] === TANK ? 'tanks' : pitched ? 'pitched' : 'flat'].push([px, pz, long, eaves, kind[i], (i * 0.61803) % 1, kind[i] === TANK ? i * 2.4 : turn, short]);
     if (out(px, pz) < SOLID) {

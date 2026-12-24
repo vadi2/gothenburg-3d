@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
-Doing all three again changes nothing.
+set_heights.py and set_roofs.py treat these houses like all others.
 
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
 kilometre, so the first 300 m east of the line get the same houses as the city: outlines from Overture Maps, eaves measured as in
@@ -26,6 +26,8 @@ from extract_overture import RELEASE, THEMES
 WEST, SOUTH, EAST, NORTH = 3700, -200, 4060, 1910  # m east and north; WEST lies inside the city, whose houses are left out below
 AROUND = 90       # m: the biggest house reaches so far out of this
 LEAST = 12        # m2: smaller ones are left out
+# First corners of outlines where the city's photo of 2025 shows no house: a square, a field, a school's football pitch, a lane, a gravel court.
+GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 4911)}
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
 
 
@@ -59,7 +61,7 @@ def houses(path):
             continue
         for p in polys(g):
             ring = rings(p) if p.area >= LEAST else None
-            if not ring:
+            if not ring or tuple(ring[0][:2]) in GONE:
                 continue
             h, _, guessed = guess_height(r, p.area, x)
             b = {"r": ring, "h": round(h * 10), "c": r.get("class")}
