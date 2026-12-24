@@ -190,7 +190,7 @@ function sheets(f, x0, z0, x1, z1, nx, nz, y0, y1, seed, door = null) { // door:
   for (let y = Math.max(y0 + 2.6, door ? door[2] + 0.4 : 0); y < y1 - 1; y += 2.6) f.fine.block(...at(l / 2), nx, nz, l, y, y + 0.03, 0.032, STREAK);
 }
 
-function storehouse(p, f, drop) {
+function storehouse(p, f, drop, ground) {
   const m = (B + C) / 2, back = -26.8;
   sheets(f, B, 0, C, 0, 0, 1, -drop, TOP - 0.4, 1, [2.95, 4.95, 3.2]); sheets(f, C, back, C, 0, 1, 0, -drop, TOP - 0.4, 2);
   const block = (x, z, nx, nz, y, w, h) => f.block(x, z, nx, nz, w + 0.16, y - 0.08, y + h + 0.08, 0.03, PLATE);
@@ -207,8 +207,9 @@ function storehouse(p, f, drop) {
   p.limb([25.3, 7.4, 0], [25.3, 7.4, 1], 0.42, 0.42, PLATE, 12); p.limb([24.95, 6.1, 0], [24.95, 6.1, 0.5], 0.17, 0.17, ZINC, 8); p.limb([24.95, 6.15, 0.42], [24.95, 5.6, 0.7], 0.17, 0.17, ZINC, 8);
   painted(f, 'TULL PACKHUS', 20.2, 4.4, 0.5, 0.04);
   f.block(20.5, 0, 0, 1, 2.3, -drop, 3.5, 0.04, PLATE);
-  f.window(22.95, 0, 0, 1, 0.05, 1.75, 3.0, { frame: SHUTTER, glass: LIT, bars: [0, 0], fw: 0.1, depth: 0.4 });
-  for (const [x, s] of [[22.02, -1], [23.88, 1]]) { const P = (d, y, o) => [x + s * d * 0.35 + o, y, 0.05 + d]; for (const o of [-0.04, 0.04]) f.quad(SHUTTER, P(0, 0.05, o), P(1.05, 0.05, o), P(1.05, 3, o), P(0, 3, o), [o, 0, 0]); f.quad(SHUTTER, P(1.05, 0.05, -0.04), P(1.05, 0.05, 0.04), P(1.05, 3, 0.04), P(1.05, 3, -0.04), N); }
+  const sill = ground(22.95, 0.4) + 0.05, queue = ground(26.3, 4) + 0.05; // the quay falls towards the south: both doors go down to it
+  f.window(22.95, 0, 0, 1, sill, 1.75, 3.05 - sill, { frame: SHUTTER, glass: LIT, bars: [0, 0], fw: 0.1, depth: 0.4 });
+  for (const [x, s] of [[22.02, -1], [23.88, 1]]) { const P = (d, y, o) => [x + s * d * 0.35 + o, y, 0.05 + d]; for (const o of [-0.04, 0.04]) f.quad(SHUTTER, P(0, sill, o), P(1.05, sill, o), P(1.05, 3, o), P(0, 3, o), [o, 0, 0]); f.quad(SHUTTER, P(1.05, sill, -0.04), P(1.05, sill, 0.04), P(1.05, 3, 0.04), P(1.05, 3, -0.04), N); }
   p.limb([22.95, 3.75, 0], [22.95, 3.85, 0.45], 0.02, 0.02, IRON, 4); p.cyl(0.05, 0.2, 0.14, 8, IRON, 22.95, 3.76, 0.5);
   for (const [y0, y1, d, hex] of [[TOP - 0.4, TOP - 0.15, 0.1, RUST], [TOP - 0.15, TOP, 0.28, RUST], [TOP, TOP + 0.08, 0.34, LEAD]]) { f.block(m, 0, 0, 1, C - B, y0, y1, d, hex); f.block(C, back / 2, 1, 0, -back, y0, y1, d, hex); }
   for (let i = 0; i < 9; i++) { const z = -1.9 - i * 2.85; f.block(C, z, 1, 0, 1.9, 13.9, 17, 0.05, PLATE); for (let y = 14; y < 16.9; y += 0.22) f.fine.block(C, z, 1, 0, 1.75, y, y + 0.12, 0.12, SHUTTER); if (i % 3 !== 2) shutters(C, z, 1, 0, 9.3, 1.75, 3); }
@@ -219,7 +220,7 @@ function storehouse(p, f, drop) {
   for (const s of [1, -1]) f.quad(s > 0 ? PLATE : LEAD, [x0 - o, Y(z1 + o) + s * 0.04, z1 + o], [x1 + o, Y(z1 + o) + s * 0.04, z1 + o], [x1 + o, Y(z0 - o) + s * 0.04, z0 - o], [x0 - o, Y(z0 - o) + s * 0.04, z0 - o], [0, s, 0]);
   f.block((x0 + x1) / 2, z1 + o - 0.05, 0, 1, x1 - x0 + 2 * o, Y(z1 + o) - 0.12, Y(z1 + o) + 0.05, 0.07, PLATE);
   for (const [x, s] of [[x0, -1], [x1, 1]]) f.tri(RUST, [x, 5.15, z1], [x, 5.15, z0], [x, Y(z0), z0], [s, 0, 0]); f.quad(RUST, [C, 5.15, z0], [x1, 5.15, z0], [x1, Y(z0), z0], [C, Y(z0), z0], [0, 0, -1]);
-  f.window(26.3, z1, 0, 1, 0.05, 1.6, 2.4, { frame: SHUTTER, glass: UNLIT, bars: [0, 0], fw: 0.1, depth: 0.3 });
+  f.window(26.3, z1, 0, 1, queue, 1.6, 2.45 - queue, { frame: SHUTTER, glass: UNLIT, bars: [0, 0], fw: 0.1, depth: 0.3 });
   p.limb([26.3, 3.2, z1], [26.3, 3.3, z1 + 0.4], 0.02, 0.02, IRON, 4); p.cyl(0.05, 0.2, 0.14, 8, IRON, 26.3, 3.2, z1 + 0.45);
 }
 
@@ -281,7 +282,7 @@ function quayside(p, f, y) {
 }
 
 function row(p, f, drop, ground) {
-  creamHouse(p, f, drop); yellowHouse(p, f, drop); storehouse(p, f, drop); cornerHouse(p, f, drop, ground);
+  creamHouse(p, f, drop); yellowHouse(p, f, drop); storehouse(p, f, drop, ground); cornerHouse(p, f, drop, ground);
   const front = edges(rect(0, C, -1, 0))[2]; // rainwater pipes at both ends of the storehouse
   for (const x of [B + 0.12, C - 0.15]) f.drain(front, C - x, -drop, TOP - 0.45, { out: 0.12, hex: SLATE });
   quayside(p, f, ground);
