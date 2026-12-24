@@ -6,6 +6,7 @@
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 // Bundled rather than fetched: a separate 17 KB request queues behind the city layers and delayed the boot by 0.4-1 s.
 import data from './boats.data.json';
+import { SLABS } from '../bridges/moat.js';
 import { CANAL_BOATS } from '../landmarks/rosenlund-canal.js';
 import { atTourBoats } from '../landmarks/moat-boat.js';
 
@@ -41,9 +42,10 @@ export default {
 
     // ---------- moored: static instances, rocked by the vertex shader
     const m = data.moored, colour = new THREE.Color(), WHITE = new THREE.Color('#ffffff'), ropes = [], posts = [];
+    const moatSide = ctx.bridges?.moatSide ?? (() => undefined);
     const moored = KINDS.map(({ build, size: [len, beam, top], rock, see, tints = HULL_TINTS }, k) => {
       const at = [];
-      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k && !atTourBoats(m[i + 1] / 10, -m[i + 2] / 10)) at.push(i);
+      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k && !atTourBoats(m[i + 1] / 10, -m[i + 2] / 10) && moatSide(m[i + 1] / 10, -m[i + 2] / 10) !== 'bank') at.push(i); // nobody moors where the parks slope down to the moat
       const mesh = instances(build(THREE), boatMaterial(THREE, time, night, rock), at.length); // no shadows: barely visible, and they double the cost
       const boats = at.map((i) => {
         dummy.position.set(m[i + 1] / 10, level, -m[i + 2] / 10);
@@ -56,7 +58,7 @@ export default {
         dummy.updateMatrix();
         const a = dummy.matrix.elements, from = beam * 0.2, to = beam / 2 + 0.95;
         const px = boat.x + to * a[0], pz = boat.z + to * a[2], pier = ctx.bridges?.pierAt?.(px, pz) ?? null; // a pier has no granite edge
-        const shore = pier ?? Math.max(level + 0.2, ctx.heightAt(px + 0.3 * a[0], pz + 0.3 * a[2]) + QUAY);
+        const shore = pier ?? Math.max(level + 0.2, ctx.heightAt(px + 0.3 * a[0], pz + 0.3 * a[2]) + (moatSide(px, pz) === 'wall' ? SLABS : QUAY));
         for (const end of [-1, 1]) {
           const ox = end * len * 0.51 * a[8], oz = end * len * 0.51 * a[10];
           posts.push({ matrix: new THREE.Matrix4().makeTranslation(px + ox, shore, pz + oz), x: px, z: pz, tint: WHITE });

@@ -21,7 +21,7 @@ const SIDES = [
 ];
 
 /** Low car body as three lumps, seen past a parapet or from the air. P(u, y, v): u across, v along it. */
-function car(f, P, seed) {
+export function car(f, P, seed) {
   const hex = TINTS[Math.floor(hash01(seed * 5.1) * TINTS.length)], van = hash01(seed * 2.3) < 0.2, h = van ? 1.75 : 1.42;
   const lump = (w0, a0, b0, w1, a1, b1, y0, y1, side, top) => {
     const L = [[-w0, a0], [w0, a0], [w0, b0], [-w0, b0]], H = [[-w1, a1], [w1, a1], [w1, b1], [-w1, b1]], O = P(0, 0, 0);

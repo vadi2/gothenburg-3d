@@ -35,7 +35,7 @@ along them, mended rectangles and puddles, weeds along the fence. At the stop th
 platform's letter in white on a black disc, beside it up to four lines, each number in its line's colour with the destination in white. Posts are thick and nearly black. The
 operator's logo under the letter is left out in the game. Drawn on every platform since T10 round 38. Not drawn yet: black-and-yellow posts at the end of the platform, dark brick-red paving.
 **Long roofs** [the same photos]: over the whole platform, on both sides of the tracks and doubled on the south side: milky plastic sheets bent over thin black ribs, a nearly black steel frame, one row of
-thick square posts, arms rising from each to both eaves. Drawn since T10 round 44 (`src/features/trams/barrel-roof.js`), 2.4 m wide, 3.05 m up to the eaves and 0.5 m of rise, all by eye.
+thick square posts, arms rising from each to both eaves. Drawn since T10 round 44 (`src/features/trams/barrel-roof.js`), 2 m wide (two of them stand 2.1 m apart), 3.05 m up to the eaves and 0.42 m of rise, all by eye.
 **Wires.** Dense at Järntorget: a web of crossing spans with small ring-shaped junctions, against the sky from every direction.
 
 More on Avenyn [bf A2, A5]: tracks flush in asphalt that is browner between the rails (`#999089`), long dark cracks beside the rails and
