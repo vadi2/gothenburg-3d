@@ -73,7 +73,7 @@ jobs:
           mv renderer/scenes/*.gscn pack/renderer/scenes/ && mv renderer/scenes/film pack/renderer/scenes/
           tar czf pack.tar.gz pack
       - uses: actions/upload-artifact@v6
-        with: { name: film-scenes, path: pack.tar.gz, retention-days: 5, compression-level: 0 }
+        with: { name: film-scenes, path: pack.tar.gz, retention-days: 12, compression-level: 0 }
 
   render:
     name: ${{ matrix.shot.name }}
@@ -103,4 +103,23 @@ jobs:
           ../gbg-render --scene "scenes/$SCENE.gscn" --flight "scenes/film/$SHOT.txt" --size "$SIZE" --spp "$SPP" --out ../../frames $PIECE
       - uses: actions/upload-artifact@v6
         if: always()
-        with: { name: "frames-${{ matrix.shot.name }}${{ matrix.shot.part }}", path: frames, retention-days: 5, compression-level: 0 }
+        with: { name: "frames-${{ matrix.shot.name }}${{ matrix.shot.part }}", path: frames, retention-days: 12, compression-level: 0 }
+
+  # The other shots of the film come from older runs, whose frames are about to expire: kept here, so that one run holds the whole film.
+  keep:
+    name: Keep ${{ matrix.old.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        old: [{"run": "51411752697", "name": "frames-0-mist-a"}, {"run": "51411752697", "name": "frames-0-mist-b"}, {"run": "51543410571", "name": "frames-2-avenue-a"}, {"run": "51543410571", "name": "frames-2-avenue-b"}, {"run": "51543410571", "name": "frames-2-avenue-c"}, {"run": "51418931087", "name": "frames-35-cafe-a"}, {"run": "51418931087", "name": "frames-35-cafe-b"}, {"run": "51488909316", "name": "frames-8-haga-a"}, {"run": "51488909316", "name": "frames-8-haga-b"}, {"run": "51488909316", "name": "frames-8-haga-c"}, {"run": "51418931087", "name": "frames-9-hearts-haga-a"}, {"run": "51418931087", "name": "frames-9-hearts-haga-b"}, {"run": "51442270979", "name": "frames-992-canal-a"}, {"run": "51442270979", "name": "frames-992-canal-b"}, {"run": "51429420784", "name": "frames-995-snow-haga-a"}, {"run": "51429420784", "name": "frames-995-snow-haga-b"}, {"run": "51429420784", "name": "frames-995-snow-haga-c"}, {"run": "51463455042", "name": "frames-996-roofs-a"}, {"run": "51463455042", "name": "frames-996-roofs-b"}, {"run": "51463455042", "name": "frames-997-gota-a"}, {"run": "51463455042", "name": "frames-997-gota-b"}, {"run": "51463455042", "name": "frames-997-gota-c"}, {"run": "51463455042", "name": "frames-998-ship-a"}, {"run": "51463455042", "name": "frames-998-ship-b"}, {"run": "51463455042", "name": "frames-998-ship-c"}]
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ matrix.old.run }}" -R "$GITHUB_REPOSITORY" -n "${{ matrix.old.name }}" -D frames && ls frames | wc -l
+      - uses: actions/upload-artifact@v6
+        with: { name: "${{ matrix.old.name }}", path: frames, retention-days: 12, compression-level: 0, if-no-files-found: error }

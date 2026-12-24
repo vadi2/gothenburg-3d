@@ -3,39 +3,21 @@
  "spp": "8",
  "shots": [
   {
-   "name": "2-avenue",
-   "scene": "avenyn-film",
-   "piece": "--to 39",
+   "name": "21-tram",
+   "scene": "valand-film",
+   "piece": "--to 49",
    "part": "-a"
   },
   {
-   "name": "2-avenue",
-   "scene": "avenyn-film",
-   "piece": "--from 40 --to 79",
+   "name": "21-tram",
+   "scene": "valand-film",
+   "piece": "--from 50 --to 99",
    "part": "-b"
   },
   {
-   "name": "2-avenue",
-   "scene": "avenyn-film",
-   "piece": "--from 80 --to 119",
-   "part": "-c"
-  },
-  {
-   "name": "3-headlights",
-   "scene": "avenyn-film",
-   "piece": "--to 39",
-   "part": "-a"
-  },
-  {
-   "name": "3-headlights",
-   "scene": "avenyn-film",
-   "piece": "--from 40 --to 79",
-   "part": "-b"
-  },
-  {
-   "name": "3-headlights",
-   "scene": "avenyn-film",
-   "piece": "--from 80 --to 119",
+   "name": "21-tram",
+   "scene": "valand-film",
+   "piece": "--from 100 --to 149",
    "part": "-c"
   },
   {
@@ -57,39 +39,21 @@
    "part": "-c"
   },
   {
-   "name": "21-tram",
-   "scene": "valand-film",
-   "piece": "--to 49",
+   "name": "3-headlights",
+   "scene": "avenyn-film",
+   "piece": "--from 22 --to 54",
    "part": "-a"
   },
   {
-   "name": "21-tram",
-   "scene": "valand-film",
-   "piece": "--from 50 --to 99",
+   "name": "3-headlights",
+   "scene": "avenyn-film",
+   "piece": "--from 55 --to 87",
    "part": "-b"
   },
   {
-   "name": "21-tram",
-   "scene": "valand-film",
-   "piece": "--from 100 --to 149",
-   "part": "-c"
-  },
-  {
-   "name": "35-cafe",
-   "scene": "valand-film",
-   "piece": "--to 29",
-   "part": "-a"
-  },
-  {
-   "name": "35-cafe",
-   "scene": "valand-film",
-   "piece": "--from 30 --to 59",
-   "part": "-b"
-  },
-  {
-   "name": "35-cafe",
-   "scene": "valand-film",
-   "piece": "--from 60 --to 89",
+   "name": "3-headlights",
+   "scene": "avenyn-film",
+   "piece": "--from 88 --to 119",
    "part": "-c"
   }
  ]
