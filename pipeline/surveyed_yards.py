@@ -1,12 +1,11 @@
 """Fences, hedges and walls between the houses of Grimmered, Högsbohöjd and Högsbotorp, from the city's survey (T57).
-src/yards/surveyed.js sets them up in place of the invented ones of plots.js.
+src/yards/surveyed.js sets them up.
 
 Usage: python3 -I pipeline/surveyed_yards.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely, tifffile)
 Source, both by Göteborgs Stad, CC0, no account needed: Baskarta SHP (lines of the types "Staket", "Häck", "Mur") and Höjdmodell 2022.
-Writes surveyed-yards.json: {edges: [{k, p, h?, up?}]}, all in decimetres, x east, y north.
+Writes surveyed-yards.json: {edges: [{k, p, h?}]}, all in decimetres, x east, y north.
   k     fence, hedge or wall
   h     of a wall: how far its top stands over the ground, the mean of both sides, because the game's hill runs smoothly from the one to the other
-  up    of a fence on a wall: the height of that wall
 """
 import json, pathlib, re, sys, urllib.request, zipfile
 
@@ -22,7 +21,6 @@ KINDS = {"Staket": "fence", "Häck": "hedge", "Mur": "wall"}
 SHORTEST = 1.0               # m
 BESIDE = 0.8                 # m from the middle of a wall to where the ground is read
 LOW, HIGH = 0.3, 1.6         # m, of a wall
-ON_WALL = 0.45               # m: a fence this near to a wall stands on it
 TWICE = 0.6                  # m: a second line of the same kind this near is the other side of the same thing
 CELL = 0.5                   # m
 
@@ -100,26 +98,19 @@ def main(raw="data-raw", out="public/data"):
     for kind, p in lines(raw, area):
         found.setdefault(kind, []).append(shapely.LineString(p))
     height, dm = ground(raw, area.bounds), lambda g: [int(v) for v in np.round(np.array(g.coords)[:, :2] * 10).ravel()]
-    walls = [(g, wall_height(g, height)) for g in once(found["Mur"])]
-    top = shapely.STRtree([g for g, _ in walls])
-    edges = []
+    walls, edges = once(found["Mur"]), []
+    tall = [wall_height(g, height) for g in walls]
     for name, kind in KINDS.items():
-        for g in (g for g, _ in walls) if kind == "wall" else once(found[name]):
+        for i, g in enumerate(walls if kind == "wall" else once(found[name])):
             e = {"k": kind, "p": dm(g.simplify(0.15))}
             if kind == "wall":
-                e["h"] = round(10 * min(HIGH, max(LOW, walls[top.nearest(g)][1])))
-            elif kind == "fence":
-                i, half = top.nearest(g), g.interpolate(0.5, normalized=True)
-                if walls[i][0].distance(half) < ON_WALL:
-                    e["up"] = round(10 * min(HIGH, max(LOW, walls[i][1])))
+                e["h"] = round(10 * min(HIGH, max(LOW, tall[i])))
             edges.append(e)
     edges.sort(key=lambda e: (e["p"][0], e["p"][1], e["k"]))
     (pathlib.Path(out) / "surveyed-yards.json").write_text(pack.in_lines({"edges": edges}), encoding="utf-8")
-    h = np.array([v for _, v in walls])
-    print("walls over the ground, m:", np.round(np.percentile(h, [5, 25, 50, 75, 95]), 2))
+    print("walls over the ground, m:", np.round(np.percentile(tall, [5, 25, 50, 75, 95]), 2))
     for k in KINDS.values():
         print(k, sum(e["k"] == k for e in edges), f"{sum(shapely.LineString(np.reshape(e['p'], (-1, 2)) / 10).length for e in edges if e['k'] == k) / 1000:.1f} km")
-    print("fences on walls", sum("up" in e for e in edges))
 
 
 if __name__ == "__main__":

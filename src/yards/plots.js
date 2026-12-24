@@ -2,7 +2,6 @@
 // knows none of it, so it is invented, always the same: every house has one kind, open where its door and its drive are.
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray } from '../core/geo.js';
-import { surveyed } from './surveyed.js';
 
 const VILLAS = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow']);
 const CARS = new Set(['garage', 'garages', 'carport']);
@@ -31,8 +30,7 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
     const x = (box[0] + box[2]) / 2, z = (box[1] + box[3]) / 2;
     if (Math.hypot(x, z) < far || skip(x, z)) continue;
     if (!villa) { drives.insert([x, z], x, z, x, z); continue; }
-    // 'known': its edges stand already (surveyed.js), only its gate and its drive are looked for.
-    const t = hash(x, z, 31), kind = surveyed(x, z) ? 'known' : t < 0.46 ? 'hedge' : t < 0.73 ? 'fence' : t < 0.91 ? 'wall' : null;
+    const t = hash(x, z, 31), kind = t < 0.46 ? 'hedge' : t < 0.73 ? 'fence' : t < 0.91 ? 'wall' : null;
     villas.insert({ gates: [], way: null, box, ring, x, z, kind, luck: hash(x, z, 32), h: kind === 'hedge' ? 0.95 + 0.6 * hash(x, z, 33) : 1, half: Math.max(box[2] - box[0], box[3] - box[1]) / 2, drive: hash(x, z, 34) < 0.5 ? 1 : -1 }, ...box);
   }
   const e = ctx.buildings.entrances;
@@ -58,7 +56,7 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
       const now = m <= L ? what(ax + dx * m, az + dz * m) : null;
       if (now !== who || (who && m - from >= LONGEST)) {
         const to = now === who ? m : m - STEP, len = to - from;
-        if (who && who.kind !== 'known' && len >= SHORTEST) add(ax + (dx * (from + to)) / 2, az + (dz * (from + to)) / 2, dx * turn, dz * turn, len, who.kind, sort, who.luck, who.h);
+        if (who && len >= SHORTEST) add(ax + (dx * (from + to)) / 2, az + (dz * (from + to)) / 2, dx * turn, dz * turn, len, who.kind, sort, who.luck, who.h);
         from = now === who ? to : m; who = now;
       }
       if (m > L) return;

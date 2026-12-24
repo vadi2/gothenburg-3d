@@ -1,51 +1,76 @@
-// The fences, hedges and walls of Grimmered, Högsbohöjd and Högsbotorp where the city surveyed them (pipeline/surveyed_yards.py), in place of
-// the invented ones of plots.js. What a fence looks like, and how high a hedge or a fence is, is not in the survey: one of each line's own.
-import { flatToXZArray, pointInRing } from '../core/geo.js';
-import { DISTRICTS } from '../ui/map/districts.js';
+// The fences, hedges and walls of Grimmered, Högsbohöjd and Högsbotorp where the city surveyed them (pipeline/surveyed_yards.py); plots.js invents
+// none there. What a fence looks like, and how high a hedge or a fence is, is not in the survey: one of each line's own.
+import { flatToXZArray } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
 
-const RINGS = ['Grimmered', 'Högsbohöjd', 'Högsbotorp'].map((name) => DISTRICTS.find(([n]) => n === name)[1]);
 const STEP = 0.8, SHORTEST = 0.7, LONGEST = 9; // m
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.25, INTO = 0.6; // m: the pavement of street-details.js; how far a line may reach into the carriageway and still be meant to stand beside it
+const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.25, INTO = 0.6, ALONG = 2; // m: the pavement of street-details.js; how far into the carriageway a line may lie and still be meant to stand beside it, and how far if it runs along the street
+const WAYS = [(s) => !s.bridge, (s) => !s.bridge && (s.width > 6 || KERBED.has(s.cls))]; // a path may be nearer than the edge of a wide street
+const ORDER = ['wall', 'hedge', 'fence'], ASIDE = [0, 0.35, -0.35, 0.65, -0.65], ON_WALL = 0.45; // what stands there first counts; m
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
-/** Is x, z in a district whose plots are known? */
-export const surveyed = (x, z) => RINGS.some((r) => pointInRing(x, z, r));
+const halfOf = (way, x, z) => way.seg.halfAt?.(x, z) ?? way.seg.width / 2; // m, of the carriageway there
 
 /** The points of a line, more of them along long pieces, moved off the pavements: the game's streets are not everywhere as wide as the real ones. */
 function beside(ctx, p) {
   const out = [];
   for (let i = 0; i < p.length; i += 2) {
-    const L = i ? Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) : 0, many = i ? Math.max(1, Math.ceil(L / 6)) : 1;
+    const L = i ? Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) : 0, many = i ? Math.max(1, Math.ceil(L / 6)) : 1, a = i || 2, l = Math.hypot(p[a] - p[a - 2], p[a + 1] - p[a - 1]) || 1;
     for (let k = 1; k <= many; k++) {
       let x = i ? p[i - 2] + ((p[i] - p[i - 2]) * k) / many : p[0], z = i ? p[i - 1] + ((p[i + 1] - p[i - 1]) * k) / many : p[1];
-      const way = ctx.nearestRoad(x, z, 8, (s) => !s.bridge && KERBED.has(s.cls)), half = way ? way.seg.width / 2 : 0;
-      if (way && way.dist > half - INTO && way.dist < half + PAVED) { const by = (half + PAVED) / way.dist; x = way.x + (x - way.x) * by; z = way.z + (z - way.z) * by; }
+      const way = ctx.nearestRoad(x, z, 8, (s) => !s.bridge && KERBED.has(s.cls)), half = way ? halfOf(way, x, z) : 0;
+      const along = way && Math.abs((p[a] - p[a - 2]) * Math.sin(way.dir) + (p[a + 1] - p[a - 1]) * Math.cos(way.dir)) > 0.85 * l;
+      if (way && way.dist > Math.max(0.5, half - (along ? ALONG : INTO)) && way.dist < half + PAVED) { const by = (half + PAVED) / way.dist; x = way.x + (x - way.x) * by; z = way.z + (z - way.z) * by; }
       out.push(x, z);
     }
   }
   return out;
 }
 
-/** Generator: pauses often. add: see placePlots(). Leaves out what a street, a path or a house of the game lies across. */
-export function* placeSurveyed(ctx, edges, add) {
-  const open = (x, z) => { const way = ctx.nearestRoad(x, z, 6, (s) => !s.bridge); return !ctx.blockedAt(x, z) && !(way && way.dist < way.seg.width / 2 + 0.15); };
-  for (const { k: kind, p: flat, h, up } of edges) {
-    const at = flatToXZArray(flat), p = beside(ctx, at), luck = hash(at[0], at[1], 41), high = kind === 'hedge' ? 0.95 + 0.6 * hash(at[0], at[1], 42) : 1;
+/**
+ * Generator: pauses often. add: see placePlots(); doors: a Grid of [x, z]; post(x, z, r): does a lamp, a trunk or a parked car stand there? onTrack(x, z): is it within 2 m of the middle of a track?
+ * Leaves out what a street, a path, a house or a thing of the game stands in the way of.
+ */
+export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
+  const green = new Grid(4), stone = new Grid(4); // where hedges and walls stand by now
+  const within = (grid, x, z, r) => grid.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
+  const open = (x, z, kind) => {
+    const half = kind === 'hedge' ? 0.4 : kind === 'wall' ? 0.18 : 0.05;
+    return !ctx.blockedAt(x, z) && !onTrack(x, z) && !WAYS.some((which) => { const way = ctx.nearestRoad(x, z, 8, which); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !doors.near(x, z, 2).some((d) => Math.hypot(d[0] - x, d[1] - z) < 1.35 + half) && !post(x, z, half + 0.1)
+      && !(kind === 'hedge' && within(stone, x, z, 0.6)) && !(kind === 'fence' && within(green, x, z, 0.5));
+  };
+  for (const { k: kind, p: flat, h } of [...edges].sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k))) {
+    const at = flatToXZArray(flat), p = beside(ctx, at), luck = hash(at[0], at[1], 41), high = kind === 'hedge' ? 0.95 + 0.6 * hash(at[0], at[1], 42) : 1, mine = [];
     for (let i = 0; i + 3 < p.length; i += 2) {
       const L = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), dx = (p[i + 2] - p[i]) / L, dz = (p[i + 3] - p[i + 1]) / L, many = Math.max(1, Math.round(L / STEP)), step = L / many;
       if (!(L > 0.2)) continue;
-      let from = null;
+      // Where something is in the way the whole piece may stand a little to the side.
+      let ok = [], most = -1, ax = 0, az = 0;
+      for (const aside of kind === 'wall' ? [0] : ASIDE) {
+        const x = p[i] - dz * aside, z = p[i + 1] + dx * aside, spots = Array.from({ length: 2 * many + 1 }, (_, n) => open(x + (dx * n * step) / 2, z + (dz * n * step) / 2, kind));
+        const now = Array.from({ length: many }, (_, n) => spots[2 * n] && spots[2 * n + 1] && spots[2 * n + 2]), free = now.filter(Boolean).length;
+        if (free > most) { ok = now; most = free; ax = x; az = z; }
+        if (free === many) break;
+      }
+      // A fence stands on the wall that is under it.
+      const base = (n) => (kind === 'fence' ? stone.near(ax + dx * n * step, az + dz * n * step, ON_WALL).reduce((top, q) => (Math.hypot(q[0] - ax - dx * n * step, q[1] - az - dz * n * step) < ON_WALL ? Math.max(top, q[2]) : top), 0) : 0);
+      let from = null, up = 0;
       for (let n = 0; n <= many; n++) {
-        const on = n < many && open(p[i] + dx * (n + 0.5) * step, p[i + 1] + dz * (n + 0.5) * step);
-        if (from !== null && (!on || (n - from + 1) * step > LONGEST)) {
+        const on = n < many && ok[n], under = on ? base(n + 0.5) : 0;
+        if (from !== null && (!on || under !== up || (n - from + 1) * step > LONGEST)) {
           const m = ((from + n) / 2) * step, len = (n - from) * step;
-          if (len >= Math.min(SHORTEST, L)) Object.assign(add(p[i] + dx * m, p[i + 1] + dz * m, dx, dz, len, kind, 'surveyed', luck, high), kind === 'wall' ? { tall: h / 10 } : { up: (up ?? 0) / 10 });
+          if (len >= Math.min(SHORTEST, L)) {
+            Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, kind, 'surveyed', luck, high), kind === 'wall' ? { tall: h / 10 } : { up });
+            for (let a = from; a <= n; a += 0.25) mine.push([ax + dx * a * step, az + dz * a * step, h / 10]);
+          }
           from = null;
         }
-        if (on) from ??= n;
+        if (on && from === null) { from = n; up = under; }
       }
     }
+    const grid = kind === 'hedge' ? green : kind === 'wall' ? stone : null;
+    if (grid) for (const q of mine) grid.insert(q, q[0], q[1], q[0], q[1]);
     yield;
   }
 }

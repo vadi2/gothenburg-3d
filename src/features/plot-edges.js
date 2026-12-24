@@ -5,7 +5,7 @@ import { likeMesh } from '../core/warm-programs.js';
 import { farPicketFence, farStoneWall, picketFence, plainWall, stoneWall, PAINT } from '../yards/plot-models.js';
 import { plotLook } from '../yards/plot-look.js';
 
-const REACH = { standard: 120, cinematic: 260 }, ROOM = { standard: 900, cinematic: 3000 }; // m; pieces of each kind at once
+const REACH = { standard: 120, cinematic: 260 }, ROOM = { standard: 900, cinematic: 3000 }; // m; pieces of each kind at once, twice as many of the simple ones
 const STEP = 6, MAX_ABOVE = 60; // m
 const WALL = 0.51, TALL = 0.7; // m: how high stoneWall() is, and from where on a wall is a plain one
 const CLOSE = { standard: 35, cinematic: 90 }; // m: further off simpler shapes will do
@@ -17,9 +17,10 @@ export default {
   name: 'plot-edges',
   order: 98.5,
   async init(ctx) {
-    const { THREE, scene, camera } = ctx, reach = REACH[ctx.quality] ?? REACH.standard, room = ROOM[ctx.quality] ?? ROOM.standard, close = CLOSE[ctx.quality] ?? CLOSE.standard;
+    const { THREE, scene, camera } = ctx, reach = REACH[ctx.quality] ?? REACH.standard, close = CLOSE[ctx.quality] ?? CLOSE.standard;
     const material = plotLook(ctx, new THREE.MeshLambertMaterial({ vertexColors: true })), meshes = {};
-    for (const [kind, shape] of [['fence', picketFence], ['wall', stoneWall], ['plain', plainWall], ['farFence', farPicketFence], ['farWall', farStoneWall]]) {
+    for (const [kind, shape] of [['fence', picketFence], ['wall', stoneWall], ['plain', plainWall], ['far-fence', farPicketFence], ['far-wall', farStoneWall]]) {
+      const room = kind.startsWith('far-') ? 2 * ROOM[ctx.quality] : ROOM[ctx.quality];
       const mesh = meshes[kind] = new THREE.InstancedMesh(shape(THREE), material, room);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room), 3);
       for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
@@ -36,7 +37,7 @@ export default {
       for (let i = 0; i < many; i++) {
         const a = (i + 0.5) * l - r.len / 2, x = r.x + dx * a, z = r.z + dz * a, y0 = ground(x - (dx * l) / 2, z - (dz * l) / 2), y1 = ground(x + (dx * l) / 2, z + (dz * l) / 2);
         const turn = r.kind === 'wall' && hash(x, z) < 0.5 ? -1 : 1, k = 0.9 + 0.2 * hash(z, x); // half the pieces of a wall stand the other way round
-        m.makeBasis(X.set(dz * turn, 0, -dx * turn), Y.set(0, shape === 'plain' ? r.tall : r.tall ? r.tall / WALL : 1, 0), Z.set(dx * l * turn, (y1 - y0) * turn, dz * l * turn)).setPosition(x, (y0 + y1) / 2 + (r.up ?? 0), z);
+        m.makeBasis(X.set(dz * turn, 0, -dx * turn), Y.set(0, shape === 'plain' ? r.tall : (r.tall ?? WALL) / WALL, 0), Z.set(dx * l * turn, (y1 - y0) * turn, dz * l * turn)).setPosition(x, (y0 + y1) / 2 + (r.up ?? 0), z);
         list.push({ x, z, d: 0, place: Float32Array.from(m.elements), tint: shape === 'plain' ? RENDER[Math.floor(r.luck * 0.999 * RENDER.length)] : r.kind === 'wall' ? [0.7 * k, 0.695 * k, 0.685 * k] : PAINT[Math.floor(r.luck * 0.999 * PAINT.length)] });
       }
       return list;
@@ -50,10 +51,13 @@ export default {
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const k in meshes) meshes[k].visible = false; atX = Infinity; return; }
       if (Math.hypot(x - atX, z - atZ) < STEP) return;
       atX = x; atZ = z;
-      const near = { fence: [], wall: [], plain: [], farFence: [], farWall: [] };
-      for (const r of grid.near(x, z, reach + 5)) for (const p of r.pieces ??= piecesOf(r)) if ((p.d = Math.hypot(p.x - x, p.z - z)) < reach) near[r.tall > TALL ? 'plain' : p.d < close ? r.kind : r.kind === 'fence' ? 'farFence' : 'farWall'].push(p);
+      const near = Object.fromEntries(Object.keys(meshes).map((k) => [k, []]));
+      for (const r of grid.near(x, z, reach + 5)) {
+        const shape = shapeOf(r);
+        for (const p of r.pieces ??= piecesOf(r)) if ((p.d = Math.hypot(p.x - x, p.z - z)) < reach) near[shape === 'plain' || p.d < close ? shape : `far-${shape}`].push(p);
+      }
       for (const k in near) {
-        const list = near[k], mesh = meshes[k];
+        const list = near[k], mesh = meshes[k], room = mesh.instanceMatrix.count;
         list.sort((a, b) => a.d - b.d); // near ones first: they hide the others
         if (list.length > room) list.length = room;
         list.forEach((p, i) => { mesh.instanceMatrix.array.set(p.place, 16 * i); mesh.instanceColor.array.set(p.tint, 3 * i); });

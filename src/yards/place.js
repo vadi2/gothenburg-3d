@@ -114,7 +114,7 @@ export function* placeRows(ctx) {
     }
   };
 
-  yield* placeSurveyed(ctx, data['surveyed-yards'].edges, add);
+  yield* placeSurveyed(ctx, data['surveyed-yards'].edges, { add, doors, post, onTrack: (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4) });
   // Round the places to sit: a hedge or shrubs along the back, and often at one side.
   for (const p of ctx.sitting ?? []) {
     const s = Math.sin(p.rot), c = Math.cos(p.rot), side = p.luck < 0.4 ? 1 : p.luck < 0.8 ? -1 : 0, kind = p.luck * 7 % 1 < 0.4 ? 'hedge' : 'shrubs', back = PAD.d / 2 + 0.75, by = PAD.w / 2 + 0.75;
