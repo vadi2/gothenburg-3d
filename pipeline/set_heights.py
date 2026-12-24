@@ -5,11 +5,12 @@ Usage: python3 -I pipeline/set_heights.py public/data   (after build_city.py, cl
 heights.json: [x, y, eaves] in decimetres, x and y the middle of the box around the house. A house that gets its height here is marked
 "e": 1, "h is measured, up to the eaves". It keeps "g" if the map itself had no height: the tables in src/buildings, which were read
 off photographs, still go before this, but rules of thumb leave such a house alone.
+The houses left over get the height of the measured ones most like them: guess_heights.py.
 """
 import json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import pack
+import guess_heights, pack
 
 NEAR = 10  # dm
 CHURCHES = {"church", "cathedral", "chapel"}  # the map gives the height of the tower
@@ -36,9 +37,10 @@ def main(data):
                 continue
             b["h"], b["e"] = h, 1
             done += 1
+    guessed = guess_heights.guess(layer["buildings"])
     path.write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
     pack.write_bin(path, layer)
-    print(f"{done} of {len(layer['buildings'])} buildings have a measured height, {kept} keep the much greater one of the map")
+    print(f"{done} of {len(layer['buildings'])} buildings have a measured height, {kept} keep the much greater one of the map, {guessed} have that of houses like them")
 
 
 if __name__ == "__main__":

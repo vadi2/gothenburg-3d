@@ -39,7 +39,7 @@ same photo are more reliable than any single value.
 | [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, everything pink and white in Liseberg, the cottages in the park (low since #634); brick lines ready for `SEEN` |
 | [olskroken.md](olskroken.md) | Yellow boards on Svangatan, six floors of red brick opposite, the margarine works with its four gables; what is still missing |
 | [eklandagatan.md](eklandagatan.md) | House by house: red brick blocks of six floors, pale slabs under red tiles, black student slabs with white windows |
-| [heights.md](heights.md) | Four houses in five have a measured eaves height; what is left on a guess, and which source would give roof shapes |
+| [heights.md](heights.md) | Four houses in five have a measured eaves height; what is left on a guess, and how flat and pitched roofs were told apart on an aerial photo |
 | [towers.md](towers.md) | Heights and walls of the tall houses. Kineum, Draken and Gårda Vesta are in since #598; Gamlestads torg since #623 |
 | [drone-notes.md](drone-notes.md) | What photos from a drone could give us, tested, and which flights to ask for |
 | [lindholmshamnen.md](lindholmshamnen.md) | The new quarter by Karlatornet house by house: green metal diamonds, brick-red tiles, white slabs, no eaves |
@@ -95,7 +95,7 @@ same photo are more reliable than any single value.
 | Stora Teatern | 290,462 | Cream with a gable | landmarks-compared |
 | Stigbergstorget, Sjömanskyrkan | -1928,874 | Right since #766; a shed in front of the porch | landmarks-compared |
 | The cathedral | -182,300 | No brick, a small light green dome | landmarks-compared |
-| Saluhallen, Kronhuset | 128,462; -150,-15 | Both houses right since #852; Kronhuset's yard is slabs and asphalt | landmarks-compared |
+| Saluhallen, Kronhuset | 128,462; -150,-15 | Both houses right since #852; Kronhuset's yard has its setts, cobbles and lanterns since T16's round 30 | landmarks-compared |
 | The lookout tower in Slottsskogen | -1369,1612 | Right since #809 | landmarks-compared |
 | The park hotel on Avenyn, Bältespännarparken | 610,1000, 45 m up; 430,575, 70 m up | One white block; no fountain | landmarks-compared |
 | Slakthuset | 1985,-2440 | Right since #794 and #827 | slakthuset |
