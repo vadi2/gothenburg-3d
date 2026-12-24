@@ -96,7 +96,7 @@ function glow(THREE, ctx, lights, uniforms, first) {
     heads.set([x, lights[3 * i + 1] - 0.05, z], 3 * i);
     slopes[2 * i] = (ctx.heightAt(x + 4, z) - ctx.heightAt(x - 4, z)) / 8;
     slopes[2 * i + 1] = (ctx.heightAt(x, z + 4) - ctx.heightAt(x, z - 4)) / 8;
-    pools.set([x, ctx.lampsNoPool?.has(first + i) ? -1e5 : y + OVER_KERB, z], 3 * i); // far away = not drawn
+    pools.set([x, ctx.lampsNoPool?.has(first + i) || ctx.bridges?.humped(x, z) ? -1e5 : y + OVER_KERB, z], 3 * i); // far away = not drawn
   }
   const common = { uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false };
 
