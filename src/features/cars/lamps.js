@@ -30,5 +30,8 @@ export const LAMP_NORMAL = `
       float along = q.x * abs(vPlate.z) / 0.011, rib = sin(6.2832 * along) * step(0.05, abs(vPlate.z)) * (1.0 - smoothstep(0.25, 0.6, fwidth(along))); // clear glass on the small modern ones
       normal = normalize(normal + aside * (0.35 * rib - 0.5 * q.x) - above * 0.75 * q.y);
       glow = 0.1 + 2.4 * exp(-6.0 * dot(q, q));
-    } else diffuseColor.rgb *= 0.45;
+    } else { // a milky rod: rounded, so its upper half has the sky
+      normal = normalize(normal + normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz) * 0.9 * q.y);
+      diffuseColor.rgb *= 0.62 * (1.0 - 0.75 * q.y * q.y) * (1.0 - 0.5 * smoothstep(0.93, 1.0, abs(q.x)));
+    }
   }`;
