@@ -33,7 +33,7 @@ Seen, mostly in [browser-finds.md](browser-finds.md); sizes are estimates from t
 | Haga Nygata | Flat discs 0.6–0.7 m on wires, 6–7 m up, cool white [bf H4], *and* black cast-iron lanterns 3.7–4 m, slightly milky glass, warm [bf H3] |
 | Haga Östergata | Lamps on wires over the middle, small wall lamps at the doors [night-ljus] |
 | Magasinsgatan | White bell lamps 0.35–0.4 m on iron wall brackets [bf M1] |
-| Järntorget | Tall mast, 8–9 m, four bell lamps on curved arms and a spike on top [bf J2]; round white globes in a row [bf J1] |
+| Järntorget | Tall mast, 8–9 m, four bell lamps on curved arms and a spike on top [bf J2]; round white globes in a row [bf J1]. Both in the game since T16's round 23; which lamp is which is a guess |
 | Gustaf Adolfs torg | Black lantern posts about 3.9 m with a cross bar and copper-green hood; those round the statue have green posts [bf G2, G3] |
 | Newer streets (Nordenskiöldsgatan) | Slim pale steel poles, white light; lit advertising panels in the shelters [night-ljus] |
 

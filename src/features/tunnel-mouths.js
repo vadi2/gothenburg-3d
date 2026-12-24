@@ -41,7 +41,7 @@ export default {
     Object.assign(bridges, {
       owns: (s) => !!s.sunk || owns(s),
       onGround: (s) => (s.sunk ? [] : onGround(s)),
-      heightOn: (s, x, z) => (s.sunk ? T.on(s, x, z) + ROAD_Y : heightOn(s, x, z)),
+      heightOn: (s, x, z, within) => (s.sunk ? T.on(s, x, z) + ROAD_Y : heightOn(s, x, z, within)),
       trackAt: (cls, x, z, reach) => {
         const q = cls === 'standard_gauge' && reach === undefined ? T.at(x, z) : null;
         return q?.run.rail ? q.y : trackAt(cls, x, z, reach);

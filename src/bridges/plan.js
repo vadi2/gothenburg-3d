@@ -79,14 +79,15 @@ function plan({ segments, shore, ground }) {
   for (const d of decks) finishDeck(d);
   const fixed = new Map(); // heights at the vertices of bridges over water
   for (const { pts, lift } of decks) for (const p of pts) if (p.keep) fixed.set(Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10), p.y - lift - p.kerb);
-  const land = findRaised({ segments, boxes, ground, owned, bridges: decks, fixed, viaducts });
+  const comeDown = (pts) => { for (const end of [pts[0], pts[pts.length - 1]]) if (end.y - end.base > 0.3) carryOn(decks, end); };
+  const land = findRaised({ segments, boxes, ground, owned, bridges: decks, fixed, viaducts, carryOn: comeDown });
   for (const { s, pts } of land.decks) {
     const d = deckOf(s, 0, CANAL, false, true);
     d.pts = pts.map((p) => ({ x: p.x, z: p.z, wet: false, h: p.y - p.base, low: 0, base: p.base, keep: true }));
     finishDeck(d);
     decks.push(d); owned.add(s);
   }
-  for (const d of decks) if (d.land && d.rail) for (const end of [d.pts[0], d.pts[d.pts.length - 1]]) if (end.y - end.base > 0.3) carryOn(decks, end);
+  for (const d of decks) if (d.land && d.rail) comeDown(d.pts);
 
   const { grid, deckAt } = indexDecks(decks);
   // Tracks in a raised street lie on top of whichever deck is the highest there.
@@ -152,12 +153,14 @@ function indexDecks(decks) {
     return best;
   }
 
-  /** Height of street s itself at (x, z), whatever else lies above or below; undefined where it isn't raised. */
-  const heightOn = (s, x, z) => {
+  /** Height of street s itself at (x, z), whatever else lies above or below; undefined where it isn't raised.
+   *  within: m past the end of the raised part that still count as on it. */
+  const heightOn = (s, x, z, within = Infinity) => {
     let best = Infinity, y;
     for (const { a, b, d } of grid.at(x, z)) {
       if (d.s !== s) continue;
-      const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+      const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, along = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, along));
+      if (Math.abs(along - t) * Math.sqrt(l2) > within) continue;
       const off = Math.hypot(x - a.x - t * dx, z - a.z - t * dz);
       if (off < best) { best = off; y = a.y + t * (b.y - a.y); }
     }
