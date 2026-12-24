@@ -88,6 +88,9 @@ These replace messages to each session. Merging `main` at the start of a round b
   session. T07: every house outside the districts, and all shared wall and roof code.
   Across the whole city: T44 heights, storeys and roof shapes from open data. T45 the layout of streets (width, lanes, who may use them).
   T49 all cycle paths (place, width, surface, lines, signs, crossings).
+  **The look of the whole picture** (owner, 24 December, afternoon). T35: the sun's shadows as seen from the air. T36: trees from 50 m to the horizon and from the air
+  (T02 keeps them up close). T42: the ground between the houses in the inner city, courtyards first (T28 keeps the suburbs). Haze, sky and light stay with T18.
+  Faults in the three districts they had still go to them.
   T46 parks, cemeteries and woods: what is where in them; T02 keeps how trees look. Before you build one, search `src/` and the
   open PRs for its name and its place.
 - **Data that merges by itself** (since 24 December). The layers in `public/data/*.json` have one item a line, and their `.bin` twins are no
