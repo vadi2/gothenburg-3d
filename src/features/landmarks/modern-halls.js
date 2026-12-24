@@ -1,7 +1,8 @@
 // Two modern buildings: the round timber hall south of the amusement park and Guldhedskyrkan.
 // From published descriptions: the hall is 110 m across and almost 30 m high, has a slightly tilted planted roof with a
-// curved penthouse, 51 glulam columns along its edge and a roof that reaches 10 m past the glass. The church (1966, Helge Zimdal) has dark brick, large
-// plain walls, flat roofs and a glazed passage to the parish hall. Plans follow the map; all other details are guesses.
+// curved penthouse, 51 glulam columns along its edge and a roof that reaches 10 m past the glass. The church (1966, Helge Zimdal) has
+// plain walls of white render, copper roofs that lean, a choir of reddish granite and a bell tower on four piers, after photos and the city's aerial
+// picture of 2025; a glazed passage leads to the parish hall. Plans follow the map, see docs/reference/landala-egnahem.md for what is a guess.
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { LIT, ROOM, UNLIT, edges, rect, wall } from './facade.js';
@@ -10,7 +11,7 @@ import { revolvingDoor, slidingDoors } from './glass-doors.js';
 const SPRUCE = paint('#b59468', 0), SPRUCE_IN = paint('#7d6547', 0), SOFFIT = paint('#b0916a', 'wood'), EDGE = paint('#b9b2a3', 0), MULLION = paint('#4c4f4e', 0), FLOOR = paint('#8d877b', 0);
 const MEADOW = paint('#6d7650', 'step'), HEDGE = paint('#4f5c3c', 'step'), PATH = paint('#a8a294', 'paving'), CONCRETE = paint('#a5a198', 'step'), BOULDER = paint('#86827a', 'granite'), SHUTTER = paint('#6b7072', 0), GLOW = paint('#d8cdb2', 'paneLit');
 const SHEET = paint('#8b9a98', 0);
-const DARK_BRICK = paint('#694f45', 'brick'), FASCIA = paint('#3b3d3d', 0), FELT = paint('#6a6863', 'roofing'), PINE = paint('#7d6147', 'wood'), PINE_BAR = paint('#7a624b', 0);
+const RENDER = paint('#dbd9d2', 'ochre'), GREEN = paint('#86b3a0', 'copper'), GREEN_EDGE = paint('#587068', 0), ROSE_GRANITE = paint('#8f7b71', 'granite'), WHITE = paint('#e4e2dc', 'step'), SLATS = paint('#2c2826', 0), SLATS_LIGHT = paint('#4a413a', 0), FASCIA = paint('#3b3d3d', 0), FELT = paint('#6a6863', 'roofing'), PINE = paint('#7d6147', 'wood');
 
 /** Clockwise from the north end of the garden deck to its south end; the square in the west stays open under the eaves. */
 const DECK = [[18.8, 51.2], [20.9, 55], [16.8, 62.3], [14, 63.5], [-14.7, 64.4], [-14.7, 57.8], [-32, 57.2], [-72.9, 57.3], [-72.8, -25], [-74.8, -25], [-74.7, -85.6], [15, -85.6], [23, -80.4], [46.2, -80.7], [49.1, -24]];
@@ -22,7 +23,7 @@ const arc = (r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => polar(r, a +
 export default [
   { name: 'Round timber hall', at: [1829.6, 1962.6], origin: [1829.617, 1962.591], heading: -159.5, door: [47, 0], hall: true, open: true, build: hall,
     solids: [[...DECK.filter(([x]) => x > -50).slice(0, 7), [TUNNEL[1], 57.3], [TUNNEL[1], -85.6], ...DECK.slice(11), ...arc(GLASS + 0.3, A1 - Math.PI * 2, A0, 24)], [[TUNNEL[0], 57.3], [-72.9, 57.3], [-72.8, -25], [-74.8, -25], [-74.7, -85.6], [TUNNEL[0], -85.6]]] },
-  { name: 'Guldhedskyrkan', at: [375.8, 2456], origin: [369, 2437], heading: 154.7, door: [-7, -4.5], build: church, also: [[353.5, 2419], [385, 2437]] },
+  { name: 'Guldhedskyrkan', at: [375.8, 2456], origin: [369, 2437], heading: 154.7, door: [-7, -4.5], build: church, also: [[353.5, 2419], [385, 2437]], solids: [rect(-23.1, -20.45, -28.4, -22.4)] },
 ];
 
 const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
@@ -130,34 +131,55 @@ function hall(p, f, drop) {
 }
 
 function church(p, f, drop) {
-  const cap = (ring, y, h = 0.34) => p.prism(p.grow(ring, 0.16), y, y + h, FASCIA, FELT), base = (ring) => f.band(ring, -drop, 0.22, 0.05, C.graniteDark);
-  const slit = { frame: PINE_BAR, fw: 0.07, out: 0.03, bars: [0, 4], lit: 1, depth: 0.4 }, wide = { frame: PINE_BAR, fw: 0.08, out: 0.04, bars: [2, 0], lit: 0.5, depth: 0.24 };
-  const body = (ring, y) => { base(ring); f.walls(ring, 0.22, y, DARK_BRICK); f.band(ring, y - 0.42, y - 0.34, 0.03, DARK_BRICK); cap(ring, y); };
-  // The church room is a plain tall box, ten by twenty metres; the hall, kitchen and vestibule lie under a lower roof beside it.
-  const room = rect(-20.45, -10, -29.7, -9.55), side = rect(-10, 0, -29.7, -9.5), HI = 9.6, LO = 4.7;
-  body(room, HI); body(side, LO); body(rect(0, 3.7, -19.8, -16.5), 3.3);
-  const [south, east, north, west] = edges(room);
-  { const e = { ...east, a: [-10, -29], b: [-10, -10.2], len: 18.8 }; f.row(e, 9, 6.6, 1.7, 1.7, { ...wide, bars: [1, 0], lit: 1 }); } // light from above the lower roof
-  for (const [e, t] of [[south, 1.5], [north, 1.5], [south, 2.6]]) f.window(...at(e, e.a[0] < e.b[0] ? t : e.len - t), ...e.n, 1.2, 0.55, 7, slit);
-  for (let i = 0; i < 5; i++) f.window(...at(west, west.a[1] < west.b[1] ? 14.6 + i * 1.05 : west.len - 14.6 - i * 1.05), ...west.n, 2.4 + i * 0.5, 0.5, 5.4 - i * 0.5, slit);
-  { const [x, z] = [-20.45, -24]; p.box(0.12, 3.6, 0.14, PINE_BAR, x - 0.22, 6, z); p.box(0.12, 0.14, 1.9, PINE_BAR, x - 0.22, 6.8, z); for (const y of [4.8, 7.2]) p.box(0.24, 0.05, 0.05, FASCIA, x - 0.1, y, z); }
-  const s = edges(side); f.row(s[0], 3, 1.1, 2.1, 1.7, wide); f.row(span(s[1], 0.6, 9.2), 3, 1.1, 1.9, 1.7, wide); f.row(span(s[1], 14, 20), 2, 1.1, 1.9, 1.7, wide);
+  const base = (ring) => f.band(ring, -drop, 0.15, 0.03, CONCRETE), at0 = (e, t) => at(e, e.a[0] < e.b[0] ? t : e.len - t);
+  const slit = { frame: FASCIA, fw: 0.08, out: 0.03, bars: [0, 4], lit: 1, depth: 0.4 }, wide = { frame: FASCIA, fw: 0.08, out: 0.04, bars: [2, 0], lit: 0.5, depth: 0.24 };
+  /** Walls up to a roof that falls from `y1` at the side z1 to `y0` at z0, copper with a narrow edge. */
+  const shed = (ring, [z0, y0], [z1, y1]) => {
+    const Y = (z, o = 0) => y0 + ((y1 - y0) * (z - z0)) / (z1 - z0) + o, V = ([x, z], o) => [x, Y(z, o), z];
+    base(ring);
+    for (const { a, b, n } of edges(ring)) f.quad(RENDER, [a[0], -drop, a[1]], [b[0], -drop, b[1]], V(b, 0), V(a, 0), [n[0], 0, n[1]]);
+    const out = p.grow(ring, 0.18);
+    for (const { a, b, n } of edges(out)) f.quad(GREEN_EDGE, V(a, -0.12), V(b, -0.12), V(b, 0.14), V(a, 0.14), [n[0], 0, n[1]]);
+    f.quad(GREEN, ...out.map((v) => V(v, 0.14)), [0, 1, 0]);
+  };
+  // The church room is highest on the ridge between its two roofs; the lower one, over the side rooms, starts below it.
+  const SPLIT = -19.2, room = rect(-20.45, 0, -29.7, SPLIT), side = rect(-20.45, 0, SPLIT, -9.5);
+  shed(room, [-29.7, 7], [SPLIT, 8.4]); shed(side, [-9.5, 4.6], [SPLIT, 5.9]);
+  const front = edges(room).reduce((m, e) => (e.n[1] < m.n[1] ? e : m)), [, sideEast, back, sideWest] = edges(side); // towards the street, x falls from west to east
+  f.window(-15.9 - 0.9, -29.7, 0, -1, 2.2, 1.1, 4.6, slit); f.window(-3.8, -29.7, 0, -1, 1.4, 1.2, 1.7, { ...wide, bars: [1, 1], lit: 1 });
+  f.block(-12.7, -29.7, ...front.n, 0.14, 0, 7, 0.12, GREEN_EDGE);
+  for (const e of [back, sideEast, sideWest]) f.row(e, 3, 1.1, 1.8, 1.5, { ...wide, margin: 1.4 });
+  // The choir: a block of reddish granite outside the east wall, with a strip of small lit panes where they meet.
+  const choir = rect(-23.1, -20.45, -28.4, -22.4); f.walls(choir, -drop, 6.1, ROSE_GRANITE); p.prism(p.grow(choir, 0.1), 6.1, 6.3, GREEN_EDGE, GREEN);
+  f.window(-20.75, -28.4, 0, -1, 0.7, 0.42, 5.2, { frame: ROSE_GRANITE, fw: 0.05, out: 0.02, bars: [0, 11], lit: 1 });
+  p.box(1.3, 1.6, 1.3, RENDER, -19.4, 9, SPLIT + 0.2); p.box(1.45, 0.14, 1.45, GREEN_EDGE, -19.4, 9.85, SPLIT + 0.2);
+  // The bell tower: four white piers, dark slats round the bells at the top, below them open to the wind.
+  const [tx, tz, half, TOWER] = [1.9, -18.1, 1.6, 13.4], g = p.ground(tx, tz);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) p.block(tx + a * half - 0.27, tx + a * half + 0.27, g - 0.5, TOWER, tz + b * half - 0.27, tz + b * half + 0.27, WHITE);
+  for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    f.block(tx + nx * (half - 0.05), tz + nz * (half - 0.05), nx, nz, 2 * half - 0.5, TOWER - 4.4, TOWER, 0.1, SLATS);
+    for (let y = TOWER - 4.3; y < TOWER; y += 0.3) f.block(tx + nx * half, tz + nz * half, nx, nz, 2 * half - 0.5, y, y + 0.17, 0.12, SLATS_LIGHT);
+    for (const u of [-0.6, 0, 0.6]) p.limb([tx + nx * half + nz * u, g + 0.2, tz + nz * half + nx * u], [tx + nx * half + nz * u, TOWER - 4.4, tz + nz * half + nx * u], 0.035, 0.035, FASCIA, 5);
+    for (const y of [3.1, 6]) f.block(tx + nx * half, tz + nz * half, nx, nz, 2 * half - 0.5, y, y + 0.12, 0.06, FASCIA);
+  }
+  p.prism(rect(tx - 1.95, tx + 1.95, tz - 1.95, tz + 1.95), TOWER, TOWER + 0.25, GREEN_EDGE, GREEN);
   // Glazed passage of 2002.
   const link = [[-5.4, -9.5], [0, -9.5], [1.1, 1.15], [-4.6, 1.15]], [, le, , lw] = edges(link), H = 3.2;
   for (const e of [le, lw]) { wall(f, e, -drop, 0.12, CONCRETE); wall(f, e, 0.12, H, ROOM); f.grid(e, 0.12, H, 1.33, 1, FASCIA, 0.07, 0.07); }
-  cap(link, H, 0.24);
+  p.prism(p.grow(link, 0.16), H, H + 0.24, FASCIA, FELT);
   { const m = at(lw, lw.len / 2 + (lw.a[1] < lw.b[1] ? -0.4 : 0.4)); slidingDoors(f, p, ...m, ...lw.n, { sets: 1, h: 2.4, metal: FASCIA, canopy: 1.6, y: 0.06, out: 0.2 }); }
-  // Parish hall of 1975: one storey in the same brick, with a taller assembly room.
+  // Parish hall of 1975: one storey in the same render, copper but for the grey west end.
   const parish = [[-20.2, 1.3], [5.7, 1.2], [5.7, 3.85], [17.4, 3.9], [17.4, 13.1], [14.6, 13.1], [14.5, 15.8], [8.5, 15.8], [8.4, 13.15], [5.7, 13.1], [5.7, 10.6], [-0.8, 10.5], [-0.8, 13.1], [-12.5, 13], [-12.5, 11.2], [-17.3, 11.2]], PH = 4.4;
-  body(parish, PH);
-  const upper = rect(-11, -1.6, 2.2, 10.2); f.walls(upper, PH, 6.6, DARK_BRICK); cap(upper, 6.6); f.row(edges(upper)[0], 5, 5.05, 1.5, 0.95, { ...wide, bars: [1, 0], lit: 0.8 });
+  base(parish); f.walls(parish, 0.15, PH, RENDER); p.prism(p.grow(parish, 0.16), PH, PH + 0.3, GREEN_EDGE, GREEN);
+  p.prism([[5.75, 4], [17.4, 4.05], [17.4, 13], [14.5, 13], [14.4, 15.7], [8.6, 15.7], [8.5, 13], [5.75, 13]], PH + 0.3, PH + 0.42, FASCIA, FELT);
+  const upper = rect(-11, -1.6, 2.2, 10.2); f.walls(upper, PH, 5.9, RENDER); p.prism(p.grow(upper, 0.16), 5.9, 6.2, GREEN_EDGE, GREEN); f.row(edges(upper)[0], 5, 4.85, 1.5, 0.75, { ...wide, bars: [1, 0], lit: 0.8 });
   edges(parish).forEach((e, i) => {
     if (e.len < 5 || i === 0) return;
     const n = Math.max(1, Math.round(e.len / 2.9));
     f.row(e, n, 1.05, 1.9, 1.75, { ...wide, margin: 0.4, skip: (k) => i === 11 && k === 2 });
     if (i === 11) { const [x, z] = at(e, (e.len - 0.8) * (2.5 / n) + 0.4), y = p.ground(x, z + 1) + 0.08; f.window(x, z, ...e.n, y, 1.5, 2.3, { glass: PINE, panes: true, frame: FASCIA, fw: 0.1, out: 0.05, bars: [1, 2], bar: PINE }); f.block(x, z, ...e.n, 2.8, y + 2.6, y + 2.75, 1.3, FASCIA); }
   });
-  { const e = edges(parish)[0]; for (const t of [2.2, 5.1, 8, 10.9]) f.window(...at(e, e.a[0] < 0 ? t : e.len - t), ...e.n, 1.05, 1.9, 1.75, wide); }
-  const shed = [[19.3, 7.1], [25.5, 8.1], [25, 12.5], [18.7, 12]]; body(shed, 3.5); { const e = edges(shed)[2], m = at(e, e.len / 2); f.window(...m, ...e.n, p.ground(m[0], m[1] + 1) + 0.05, 2.2, 2.2, { glass: PINE, frame: FASCIA, fw: 0.1, bars: [1, 2], bar: PINE, planks: true }); }
-  for (const [x, z, y] of [[-15, -14, HI], [-14, -25, HI], [-5, -24, LO], [-5, -13, LO], [11, 9, PH], [-14, 6, PH]]) { p.box(1.4, 0.4, 1.4, SHEET, x, y + 0.5, z); p.cyl(0.13, 0.13, 0.9, 8, FASCIA, x + 1.7, y + 0.75, z); }
+  for (const t of [2.2, 5.1, 8, 10.9]) f.window(...at0(edges(parish)[0], t), ...edges(parish)[0].n, 1.05, 1.9, 1.75, wide);
+  const shedRing = [[19.3, 7.1], [25.5, 8.1], [25, 12.5], [18.7, 12]]; base(shedRing); f.walls(shedRing, 0.15, 3.3, RENDER); p.prism(p.grow(shedRing, 0.16), 3.3, 3.55, FASCIA, FELT);
+  { const e = edges(shedRing)[2], m = at(e, e.len / 2); f.window(...m, ...e.n, p.ground(m[0], m[1] + 1) + 0.05, 2.2, 2.2, { glass: PINE, frame: FASCIA, fw: 0.1, bars: [1, 2], bar: PINE, planks: true }); }
 }

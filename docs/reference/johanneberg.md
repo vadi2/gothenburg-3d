@@ -32,6 +32,8 @@ on Stuartsgatan and Palmstedtsgatan.
 of 1934, nos. 33, 44 and 46 red-brown brick of six floors; Volrat Tham's three low slabs are dark enamelled sheet with white bands; Engdahlsgatan's
 rows are clad in sheet.
 
+**From the aerial photo of 2025.** The slabs at 883,2263 and 918,2249 have a dormer 15 m wide under bright red sheet on the western slope; its height is a guess.
+
 # Nedre Johanneberg
 
 North of the church, 1924 to 1938. From the same book, photos ("Gibraltargatan 18", "22", "Göteborg, Gibraltargatan-1", "Eklandagatan 2") and the aerial photo.
@@ -42,3 +44,10 @@ clay tiles, some with small dormers of red sheet. The two blocks at Terrassgatan
 Eklandagatan have saddle roofs; their end walls are white in the aerial photo.
 
 **Assumed.** Which house has iron balconies, the shade of brick and of render house by house.
+
+# Around Kårhuset and Kopparbunken
+
+From the aerial photo of 2025. **Seen.** Kårhuset (456,2042): moss on both sides of a long glazed strip, a paved terrace in the south-west, black sheet over the eastern part, pale sheet with
+six rooflights over the southern one. Kopparbunken (812,2195): the walls are green, but the roof is dark red-brown, six slopes that meet in a point, with a rib up the middle of each.
+Behind Kårhuset the map has a house at 476,1998. It is an open white frame, 25 m by 7 m in five bays. **Read off its shadow:** 6 m high. **Assumed:** where its posts stand.
+The tall houses at 730,2740 have rows of solar panels, the two northern wings plants.

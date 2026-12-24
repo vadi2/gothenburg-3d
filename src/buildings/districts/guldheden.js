@@ -57,7 +57,9 @@ export const LOOKS = {
   // The house by the roundabout, 1990s: white gables with stacks of balconies under tiles.
   roundabout: { style: LAMELLA, walls: ['#dedcd2'], roof: 'hipped', tiles: 1, felt: '#c58a6b', balcony: { cols: ['#e4e4de'], every: 2, min: 6 } },
   // Mossen: student slabs in grey, with a pale band under every row of windows.
-  mossen: { style: MODERN, walls: ['#8b8c89'], seed: 80, roof: 'flat', cap: '#484b50', felt: '#3b3e43', bands: { col: '#cbc8c0', from: 0, to: 0.3 } },
+  // On the tall ones and the southern wing rows of solar panels on grey, on the two northern wings plants.
+  mossenSun: { style: MODERN, walls: ['#8b8c89'], seed: 80, roof: 'flat', cap: '#484b50', felt: '#8d969e', bands: { col: '#cbc8c0', from: 0, to: 0.3 } },
+  mossenGreen: { style: MODERN, walls: ['#8b8c89'], seed: 80, roof: 'flat', cap: '#484b50', felt: '#77703f', planted: 1, bands: { col: '#cbc8c0', from: 0, to: 0.3 } },
   // Johanneberg Science Park, 2015, two houses: dark brown bands round level glass, terraces of rusty sedum; the lower one in copper brown.
   scienceDark: { style: MODERN, walls: ['#6a5f58'], seed: 80, roof: 'flat', cap: '#41454a', board: 0.5, bands: { col: '#463c38', from: 0, to: 0.32 }, deck: ['#6c5c4e'], planted: 1, set: [10.8, 8.4, '#463c38', 3] },
   scienceBrown: { style: MODERN, walls: ['#7d6552'], seed: 80, roof: 'flat', cap: '#4a4e52', board: 0.5, bands: { col: '#7a5c45', from: 0, to: 0.36 }, deck: ['#6c5c4e'], planted: 1, set: [3.6, 6, '#7a5c45', 1] },
@@ -86,7 +88,7 @@ const HOUSES = [
   [485, 2825, 'oliveRow'],
   [583, 2520, 'careTile'], [570, 2527, 'careSheet'], [606, 2537, 'careTile'], [605, 2516, 'careSheet'], [590, 2538, 'careSheet'], [618, 2554, 'careTile'], [634, 2563, 'careTile'],
   [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'], [673, 2447, 'scienceDark', 192, 1], [713, 2431, 'scienceBrown', 196, 1], // measured 13 m, but the game's ground is 3 m too high at the street
-  [706, 2684, 'mossen'], [723, 2725, 'mossen'], [736, 2767, 'mossen'], [727, 2695, 'mossen'], [742, 2739, 'mossen'], [758, 2781, 'mossen'],
+  [706, 2684, 'mossenSun'], [723, 2725, 'mossenSun'], [736, 2767, 'mossenSun'], [727, 2695, 'mossenGreen'], [742, 2739, 'mossenGreen'], [758, 2781, 'mossenSun'],
   [451, 3113, 'yellowRow'], [423, 3088, 'yellowRow'], [394, 3064, 'yellowRow'], [367, 3041, 'yellowRow'], [339, 3019, 'yellowRow'],
   [498, 3257, 'borgen'], [492, 3153, 'emma'], [422, 3245, 'emmaBrown'], [603, 3220, 'westringLong'], [575, 3125, 'emmaBrown'],
   [569, 3185, 'westringRed'], [577, 3220, 'westringRed'], [580, 3259, 'westringRed'], [541, 3158, 'westringRed', 126],

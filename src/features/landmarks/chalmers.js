@@ -9,7 +9,7 @@ import { hash01 } from '../../core/geo.js';
 
 const BRICK = paint('#87604f', 'brick'), FRAME = paint('#aaaba8', 'step'), EDGE = paint('#8aa595', 'copper'), FELT = paint('#5c5f61', 'roofing'), SLATE = paint('#33363a', 'slate');
 const IRON = paint('#24282b', 0), SASH = paint('#d9d9d3', 0), STONE = paint('#cbc7bb', 'step'), CURTAIN = paint('#7e2320', 0), DARK = paint('#1d1f21', 0), SHEET = paint('#8f9698', 0), GREEN_GLASS = paint('#7f9d98', 0), CUBE = paint('#efede6', 'step'), POLE = paint('#e4e3dd', 0), ROUGH = paint('#8c8780', 'step'), PLANK = paint('#8d7252', 'wood');
-const STRIPS = ['#67806f', '#60796a', '#6d8778', '#5a6e61', '#647d71', '#66705f'].map((c) => paint(c, 0)), RIB = paint('#5c7567', 0), DOME = paint('#9fb8ad', 'copper'), PORCH = paint('#30241f', 'wood');
+const STRIPS = ['#67806f', '#60796a', '#6d8778', '#5a6e61', '#647d71', '#66705f'].map((c) => paint(c, 0)), RIB = paint('#5c7567', 0), DOME = paint('#6d5650', 'copper'), DOME_RIB = paint('#83605a', 'copper'), MOSS = paint('#6b6143', 'step'), PALE = paint('#b9b7ae', 'copper'), TERRACE = paint('#c9c5b8', 'paving'), SKYLIGHT = paint('#5f7f88', 'glass'), BLACK = paint('#34363a', 'copper'), TIMBER = paint('#e8e6df', 0), PORCH = paint('#30241f', 'wood');
 
 const O = [408.4, 1990.5], L = (list) => list.map(([x, z]) => [x - O[0], z - O[1]]);
 const HALL = L([[400.3, 1995.5], [416.6, 1985.6], [430, 2007.7], [413.7, 2017.6]]);
@@ -24,9 +24,16 @@ const around = (x, z, r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x 
 const CUBES = L(Array.from({ length: 8 }, (_, i) => [404 + i * 1.95, 1974 - i * 1.18])), [FLAG] = L([[422.5, 1966.5]]);
 const SEAT = L([[388.3, 1944.4], [388.9, 1944], [394.1, 1952.3], [393.5, 1952.7]]);
 
+// Six posts along each long side, 23 m by 7 m; the height is read off the shadow in the aerial photo.
+const FRAME_AT = [473.1, 2002.5], [FA, FB, , FD] = [[462.8, 1995.2], [486.1, 2003.8], [483.8, 2009.9], [459.9, 2001.8]].map(([x, z]) => [x - FRAME_AT[0], z - FRAME_AT[1]]);
+const frameAt = (u, v) => [FA[0] + (FB[0] - FA[0]) * u + (FD[0] - FA[0]) * v, FA[1] + (FB[1] - FA[1]) * u + (FD[1] - FA[1]) * v];
+const FRAME_POSTS = [0, 1].flatMap((v) => [0, 1, 2, 3, 4, 5].map((i) => frameAt(i / 5, v)));
+
 export default [
   { name: 'Chalmers entrance', at: [456, 2036], origin: O, heading: 0, door: [-4, -6], hall: true, build: entrance, solids: [L([[416.6, 1985.6], [420.5, 1986.7], [428.7, 2000.4], [430, 2007.7]]), ...CUBES.map(([x, z]) => around(x, z, 0.3)), around(...FLAG, 0.12), SEAT] },
   { name: 'Kopparbunken', at: COPPER, origin: COPPER, heading: 0, door: [10, 19], build: copperHall },
+  // What the map takes for a house in the middle of the square is an open frame of white timber that people walk through.
+  { name: 'White frame', at: [476.5, 1997.8], origin: FRAME_AT, heading: 0, door: [0, 0], open: true, build: frame, solids: FRAME_POSTS.map(([x, z]) => around(x, z, 0.14)) },
 ];
 
 const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
@@ -103,7 +110,18 @@ function entrance(p, f, drop) {
   union.forEach((e, i) => { if (e.len < 0.3) return; wall(f, e, -drop, T, BRICK); if (i !== court && i !== 0) rows(e, i === 1 ? LOW : 0); });
   edges(COURT).forEach((e) => { const inward = { ...e, n: e.n.map((v) => -v) }; wall(f, inward, -drop, T, BRICK); rows(inward); });
   flatRoof(f, UNION, [COURT], T + 0.02, FELT); copperEdge(p, f, UNION, T, 0.4);
-  for (const [x, z, a, b] of [[455, 2045, 5, 3], [478, 2040, 4, 2.6], [485, 2090, 6, 3], [448, 2025, 3, 2], [470, 2093, 2.4, 2.4]]) p.box(a, 1.9, b, SHEET, x - O[0], T + 0.95, z - O[1]);
+  // The roofs as in the aerial photo of 2025: moss either side of a long glazed strip, a terrace, black sheet in the east, pale sheet with rooflights in the south.
+  const lay = (list, y, side, top, h = 0.14) => p.prism(L(list), y, y + h, side, top);
+  p.prism(p.grow(HALL, -0.45), H, H + 0.16, EDGE, MOSS);
+  lay([[414.6, 2018], [429.4, 2009.1], [447.5, 2038.6], [443.6, 2038.7], [431.3, 2045.9]], T, SLATE, MOSS);
+  lay([[434.6, 2004.6], [441.2, 1998.3], [445.1, 1999.2], [473.8, 2047], [462.2, 2054.3]], T, SLATE, MOSS);
+  lay([[435, 2052.3], [447, 2045.2], [450.2, 2046.2], [457.7, 2058.6], [444.1, 2067]], T, SLATE, MOSS);
+  lay([[445, 2068.2], [455, 2062.2], [464.8, 2078.5], [465.2, 2082.8], [461, 2090.8], [458.9, 2091.1]], T, FELT, TERRACE);
+  lay([[430.6, 2008], [433.7, 2005.4], [461.3, 2054.7], [460.2, 2059.4], [457.9, 2058.2]], T, SLATE, SKYLIGHT, 0.7);
+  for (let i = 1; i < 25; i++) { const t = i / 25, a = [430.6 + 27.3 * t - O[0], T + 0.74, 2008 + 50.2 * t - O[1]]; p.limb(a, [a[0] + 3.4, a[1], a[2] - 2.6], 0.05, 0.05, SHEET, 4); }
+  lay([[470.6, 2027.6], [481.9, 2020.2], [488.9, 2031.6], [490, 2031], [501, 2048.9], [489.3, 2055.2], [478.6, 2050]], T, SLATE, BLACK, 0.3);
+  lay([[462.2, 2092.2], [498, 2069.8], [506.4, 2082.6], [470.4, 2104.9]], T, FELT, PALE, 0.3);
+  for (let i = 0; i < 6; i++) p.box(1.7, 0.4, 1.7, SKYLIGHT, 484.2 + i * 4.5 - O[0], T + 0.2, 2099.2 - i * 2.75 - O[1]);
 
   const e = union[court], M = e.len, y0 = p.ground(...middle(part(e, M / 2 - 1, M / 2 + 1, 2)));
   const open = (u0, u1, y, h, bars, o = {}) => f.window(...middle(part(e, u0, u1)), ...e.n, y, u1 - u0, h, { frame: STONE, fw: 0.24, out: 0.07, bars, bar: IRON, thick: 0.045, glass: LIT, depth: 0.55, ...o });
@@ -162,9 +180,9 @@ function copperHall(p, f, drop) {
       if (k % 3 === 1 && Math.abs(k - n / 2) > 1.2) f.block((c[0] + d[0]) / 2 * 0.998, (c[1] + d[1]) / 2 * 0.998, ...e.n, 0.42, EAVES - 0.62, EAVES - 0.3, 0.06, DARK);
     }
   });
-  f.band(up, EAVES - 0.2, EAVES + 0.05, 0.14, DOME);
-  // A shallow dome, flatter towards the middle.
-  const bow = (q) => EAVES + 0.05 + (TOP - EAVES) * Math.sin((1 - q) * Math.PI * 0.5), RINGS = [1, 0.82, 0.62, 0.4, 0.2, 0];
+  f.band(up, EAVES - 0.2, EAVES + 0.05, 0.14, EDGE);
+  // Brown copper on top, unlike the green walls: six low slopes that meet in a point.
+  const bow = (q) => EAVES + 0.05 + (TOP - EAVES) * (1 - q), RINGS = [1, 0.82, 0.62, 0.4, 0.2, 0];
   for (let i = 0; i + 1 < RINGS.length; i++) for (const e of high) {
     const P = (v, q) => [v[0] * q, bow(q), v[1] * q], [q, r] = [RINGS[i], RINGS[i + 1]];
     if (r) f.quad(DOME, P(e.a, q), P(e.b, q), P(e.b, r), P(e.a, r), [e.n[0] * 0.2, 1, e.n[1] * 0.2]); else f.tri(DOME, P(e.a, q), P(e.b, q), [0, bow(0), 0], [0, 1, 0]);
@@ -177,7 +195,7 @@ function copperHall(p, f, drop) {
     const P = (r, y, k) => [n[0] * r + s[0] * k, y, n[1] * r + s[1] * k];
     for (let k = 0; k + 1 < line.length; k++) {
       const [a, b] = [line[k], line[k + 1]];
-      f.quad(k ? DOME : RIB, P(a[0], a[1], -1), P(a[0], a[1], 1), P(b[0], b[1], 1), P(b[0], b[1], -1), k ? [n[0] * 0.3, 1, n[1] * 0.3] : [n[0], 0, n[1]]);
+      f.quad(k ? DOME_RIB : RIB, P(a[0], a[1], -1), P(a[0], a[1], 1), P(b[0], b[1], 1), P(b[0], b[1], -1), k ? [n[0] * 0.3, 1, n[1] * 0.3] : [n[0], 0, n[1]]);
       for (const m of [-1, 1]) f.quad(RIB, P(a[2], a[3], m), P(a[0], a[1], m), P(b[0], b[1], m), P(b[2], b[3], m), [s[0] * m, 0, s[1] * m]);
     }
   });
@@ -186,4 +204,13 @@ function copperHall(p, f, drop) {
     f.block(...m, ...e.n, 3.6, -drop, y + 3.9, 1.5, PORCH); f.block(...m, ...e.n, 3.9, y + 3.9, y + 4.15, 1.65, IRON);
     f.window(m[0] + e.n[0] * 1.5, m[1] + e.n[1] * 1.5, ...e.n, y + 0.05, 2.6, 3.1, { glass: PORCH, frame: IRON, fw: 0.1, out: 0.04, bars: [1, 2], bar: IRON });
   }
+}
+
+/** Beams from post to post and across, with four lines of thinner ones along. */
+function frame(p) {
+  const TOP = 5.9, beam = ([x0, z0], [x1, z1], y, r) => p.limb([x0, y, z0], [x1, y, z1], r, r, TIMBER, 4);
+  for (const [x, z] of FRAME_POSTS) p.limb([x, p.ground(x, z) - 0.3, z], [x, TOP, z], 0.15, 0.15, TIMBER, 4);
+  for (const v of [0, 1]) beam(frameAt(0, v), frameAt(1, v), TOP, 0.16);
+  for (let i = 0; i <= 5; i++) beam(frameAt(i / 5, 0), frameAt(i / 5, 1), TOP, 0.16);
+  for (const v of [1 / 3, 2 / 3]) beam(frameAt(0, v), frameAt(1, v), TOP, 0.1);
 }

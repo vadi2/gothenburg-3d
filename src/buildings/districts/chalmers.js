@@ -1,7 +1,7 @@
 // Chalmers' campus on Johanneberg, 1927 to 1975: red-brown brick under a green copper edge, three to five floors. The map gives most of
 // the houses no height, and their class alone made them blocks of flats. From docs/reference/chalmers-and-guldheden.md.
 // The entrance with its hall, the students' union and Kopparbunken are modelled in features/landmarks/chalmers.js.
-import { INDUSTRY, LAMELLA, MODERN, STONE } from '../styles.js';
+import { INDUSTRY, MODERN, STONE } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const COPPER = '#8ea896', BRICKS = ['#7b5243', '#73493c', '#805847'];
@@ -30,8 +30,6 @@ export const LOOKS = {
   workCopper: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'gabled', pitch: 0.55, sheet: '#7c9c8d' },
   courtSquare: { style: MODERN, walls: ['#8a6253'], brick: 1, seed: 140, roof: 'flat', cap: '#6c7274', board: 0.6, deck: ['#54595d'] },
   courtShip: { style: MODERN, walls: ['#7f8a8c'], seed: 80, roof: 'flat', cap: '#5a6468', board: 0.5, deck: ['#5a6468'], bands: { col: '#6c777a', from: 0, to: 0.25 } },
-  // Beside the court: orange-red brick under dark tiles, as the first union house of 1952 (which of the houses that is, is assumed).
-  darkGable: { style: LAMELLA, walls: ['#96604a'], brick: 1, roof: 'gabled' },
   // The oldest part in the north: pale yellow render under hipped copper roofs.
   copperRoofs: { style: STONE, walls: ['#cfbd95', '#d6c7a2'], roof: 'hipped', sheet: '#9fb9ab' },
 };
@@ -63,7 +61,6 @@ export function settle(buildings, chance) {
   for (const b of buildings) {
     if (b.mh || b.look) continue;
     const x = b.r[0][0] / 10, y = b.r[0][1] / 10, campus = within(CAMPUS, x, y), north = !campus && within(NORTH, x, y);
-    if (Math.hypot(x - 477, y + 1998) < 25 && b.c == null) { b.look = 'darkGable'; b.h = 82; b.rc = '#4a4d55'; found++; continue; }
     const named = NAMED[b.n];
     if (!(named && within([400, -2400, 870, -1760], x, y)) && !((campus || north) && b.c === 'university' && b.g)) continue;
     const [look, h] = named ?? (north ? ['copperRoofs', M(3, 3.6)] : [chance(b) < 0.5 ? 'campusRows' : 'campusSquares', M(3 + Math.floor(chance(b) * 1.99))]);
