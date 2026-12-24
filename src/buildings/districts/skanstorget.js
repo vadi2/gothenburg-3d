@@ -1,6 +1,6 @@
 // Skanstorget and what stands round it: Haga's wooden row, the tall houses along Övre Husargatan and Annedal's blocks of the 1970s behind them.
 // Materials, colours, roofs and balconies are read off two photos from Skansberget: docs/reference/skanstorget.md.
-import { LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../styles.js';
+import { LAMELLA, MODERN, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const CLAY = '#c9774f', RED = '#8f3a35', BROWN = '#6a4a44', PALE = '#aeb8bd';
@@ -16,11 +16,12 @@ export const LOOKS = {
   skIvory: { style: WOOD, walls: ['#ded6c0'], roof: 'gabled', felt: CLAY },
   skYellow: { style: WOOD, walls: ['#d8c68c'], roof: 'gabled', felt: CLAY },
   skRender: { style: LAMELLA, plain: 1, walls: ['#deddd6'], sheet: '#a5503f' },
-  skCorner: { style: LAMELLA, plain: 1, walls: ['#dedacb'], tiles: 1, felt: CLAY },
-  skPink: { style: LAMELLA, plain: 1, walls: ['#bd9c8c'], tiles: 1, felt: '#b06a4e' },
+  skCorner: { style: LAMELLA, plain: 1, walls: ['#d6c5b8'], tiles: 1, felt: CLAY },
+  // The university of 1991 and 1994: yellow brick over grey stone; its entrance between two houses is glass under red sheet.
+  skCampus: { style: LAMELLA, plain: 1, walls: ['#a1917a'], brick: 1, foot: [3.4, '#a09d95'], tiles: 1, felt: '#b06a4e' },
+  skEntry: { style: MODERN, walls: ['#a5a39c'], seed: 220, sheet: RED },
   skGlass: { style: MODERN, walls: ['#b9c0c1'], seed: 220, roof: 'flat', cap: '#aab0b1' },
   skDeck: { style: MODERN, walls: ['#8f8d86'], seed: 60, roof: 'flat', cap: '#7f7d77' },
-  skHaga: { style: LANDSHOVDING, walls: ['#dcd6c6', '#d9cdb4', '#d6d5cc'], roof: 'gabled', felt: CLAY },
   // The row, from the north.
   skCopper: { style: LAMELLA, walls: ['#b39662'], brick: 1, roof: 'hipped', sheet: '#8fb39c', balcony: { cols: ['#8fb39c'], every: 3, min: 14 } },
   skTan: { style: LAMELLA, plain: 1, walls: ['#978668'], brick: 1, foot: [3.6, '#6f675c'], roof: 'gabled', sheet: BROWN },
@@ -45,10 +46,9 @@ const HOUSES = [
   // The corner of Skansberget; the white house at Husargatan, and no. 46 behind it, wood of 1858 with a broad gable to the south.
   [-570, 1210, 'skRender'], [-458, 1221, 'skCorner'], [-471, 1211, 'skIvory'],
   // The university behind it. Its yard wings are guesses in height, as high as the houses round them.
-  [-419, 1173, 'skPink'], [-426, 1148, 'skPink'], [-449, 1149, 'skPink'], [-450, 1167, 'skPink'],
-  [-439, 1170, 'skGlass', 110], [-447, 1198, 'skPink', 97], [-435, 1199, 'skPink'],
-  // Haga, houses of the 1980s that the map takes for five floors: as high as those they are built onto.
-  [-557, 1159, 'skHaga', 98], [-553, 1177, 'skHaga', 98], [-557, 1195, 'skHaga', 95], [-524, 1203, 'skDeck', 30],
+  [-419, 1173, 'skCampus'], [-426, 1148, 'skCampus'], [-449, 1149, 'skCampus'], [-450, 1167, 'skCampus'],
+  [-439, 1170, 'skGlass', 110], [-447, 1198, 'skCampus', 97], [-435, 1199, 'skEntry'],
+  [-524, 1203, 'skDeck', 30],
   // Övre Husargatan and Sprängkullsgatan, from the north: the bank with its deck, then eight houses in a row.
   [-363, 1223, 'skCopper'], [-392, 1224, 'skDeck', 34], [-417, 1245, 'skTan'], [-428, 1259, 'skTanPale'],
   [-440, 1272, 'skTanYellow'], [-444, 1290, 'skGable'], [-451, 1299, 'skMansard'], [-463, 1313, 'skBrick'],
