@@ -36,12 +36,15 @@ export function chooseCase(p) {
 
 export function createLuggage(ctx, night) {
   const all = wheeled(ctx, night, suitcase(), 'suitcases', MOST), { m } = all, spots = [];
+  let turn = 0;
   return {
-    mesh: all.mesh, begin: all.begin, end: all.end,
+    mesh: all.mesh, begin() { all.begin(); turn++; }, end: all.end,
     /** The suitcase of p, who stands at (x, y, z) facing h, d metres from the camera. ground(x, z): height of what is drawn there. */
     add(g, p, x, y, z, h, d, dt, ground) {
       const n = all.n(), c = p.luggage;
       if (d > REACH || n === MOST) return;
+      if (c.turn !== turn - 1) c.ground = null; // out of view until now, as in pram.js
+      c.turn = turn;
       c.stand += Math.max(-dt * 1.8, Math.min(dt * 1.8, (g.v < 0.25 ? 1 : 0) - c.stand));
       const t = c.stand * c.stand * (3 - 2 * c.stand), mix = (i) => (HAND.pull[i] + (HAND.stand[i] - HAND.pull[i]) * t) * p.size;
       const sin = Math.sin(h), cos = Math.cos(h), side = HAND.x * p.size, hand = mix(1), long = (LONG[0] + (LONG[1] - LONG[0]) * t) * p.size;

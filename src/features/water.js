@@ -237,7 +237,7 @@ ${mirror ? `
         if (calm > 0.0 && vColor.g < 0.5) {
           vec3 low = reflect(-eye, wn);
           low.y = abs(low.y) + 0.004;
-          vec4 bank = banks(vWater, low);
+          vec4 bank = banks(vWater, low, step(0.9, still));
           skyCol = mix(skyCol, bank.rgb, bank.a * calm * (1.0 - 0.45 * wind * (1.0 - still)));
         }`}
         float graze = 1.0 - max(dot(eye, wn), 0.0);
