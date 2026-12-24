@@ -9,7 +9,7 @@ const BOULDER = paint('#8f8b82', 'rubble'), BOARDS = wood('#7b8376'), BLUE = met
 
 export default [
   { name: 'Landala kapell', at: [390.8, 1702.3], origin: [390.8, 1702.3], heading: -147, door: [13.2, -4.6], hall: true, solids: [rect(-13, -9.3, 3.5, 7.4)], build: chapel,
-    gone: [[273.9, 1863.3], [285.8, 1881.9], [307.2, 1894]] }, // three outlines on the car park of the old hospital: there are no houses in the aerial photo
+    gone: [[273.9, 1863.3], [285.8, 1881.9], [307.2, 1894], [235.6, 1210.3]] }, // three outlines on the car park of the old hospital and one on the street before Aschebergsgatan 23: neither the aerial photo nor the city's map has houses there
   { name: 'Fjäderborgen', at: [57.9, 1433.3], origin: [57.9, 1433.3], heading: 0, door: [8, 25], hall: true, gates: false, build: hall },
 ];
 

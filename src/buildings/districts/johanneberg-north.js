@@ -14,6 +14,8 @@ const flat = { roof: 'flat', attic: 1 };
 export const LOOKS = {
   njOld: { ...plain, dormers: 1, balcony: iron(6, 16) },
   njPlain: { ...plain, plain: 1 },
+  // Round Terrassgatan, 1924 to 1928: orange tiles, no balconies towards the streets, dormers in the east and south only.
+  njTerrace: { ...plain, plain: 1 }, njTerraceDormers: { ...plain, dormers: 1 },
   njBays: { ...plain, balcony: iron(5, 12) },
   // Kvarteret Entitan, 1935 to 1938: functionalist, wide windows and balconies.
   njEntitan: { ...plain, walls: ['#785543', '#805b48'], balcony: iron(4, 12) },
@@ -34,6 +36,8 @@ const BLOCKS = [
 ]; // [x0, z0, x1, z1, look]: every block of flats whose middle lies there
 
 const HOUSES = [
+  [690.1, 1467.4, 'njTerrace', 0, 0, '#d08c5c'], [720.4, 1475.5, 'njTerraceDormers', 0, 0, '#d08c5c'], [685, 1455.5, 'njTerrace', 0, 0, '#d08c5c'], [673.2, 1443.3, 'njTerrace', 0, 0, '#d08c5c'], [681.2, 1417.2, 'njTerrace', 0, 0, '#d08c5c'], [689.9, 1398.5, 'njTerrace', 0, 0, '#d08c5c'],
+  [695.4, 1378.2, 'njTerrace', 0, 0, '#d08c5c'], [719.6, 1384.7, 'njTerrace', 0, 0, '#d08c5c'], [733.8, 1404.8, 'njTerrace', 0, 0, '#d08c5c'], [738.2, 1435, 'njTerraceDormers', 0, 0, '#d08c5c'], [734.3, 1465.2, 'njTerraceDormers', 0, 0, '#d08c5c'],
   [803, 1530, 'njCream', 0, 0, '#b97d78'], [832, 1557, 'njWhite', 0, 0, '#ba6458'], [862, 1584, 'njCream', 0, 0, '#cab3a8'], [830, 1604, 'njWhite', 0, 0, '#ac625b'],
   [770, 1551, 'njWhite', 0, 0, '#d2c0af'], [800, 1578, 'njSand', 0, 0, '#b78370'], [768, 1599, 'njCream', 0, 0, '#968980'], [796, 1625, 'njWhite', 0, 0, '#6e8488'],
   [781, 2304, 'njSaddle', 0, 0, '#ba937b'], [813, 2291, 'njSaddleWarm', 0, 0, '#ca9673'], [849, 2277, 'njSaddle', 0, 0, '#c18a68'], [801, 2367, 'njSaddleWarm', 0, 0, '#c19b85'], [838, 2358, 'njSaddle', 0, 0, '#bd8c70'],

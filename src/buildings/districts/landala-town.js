@@ -21,6 +21,8 @@ const hovding = { style: LANDSHOVDING }, tiled = { ...hovding, tiles: 1, felt: '
 // Kapellplatsen and Aschebergsgatan, 1913 to 1925: brick, five floors, tiles.
 const town = { style: STONE, brick: 1, seed: 125, tiles: 1, felt: '#b06a4c' };
 
+const redBrick = (sheet) => ({ ...town, seed: 79, walls: ['#6d4a3e', '#74503f', '#7a5443'], skirt: [3.4, 3, sheet, 1], felt: '#a8623f', dormers: 1 });
+
 export const LOOKS = {
   ltSlab: { ...slab, walls: ['#7f5a49', '#795544'] },
   ltSlabGrey: { ...slab, walls: ['#806557'], felt: '#8b8a86' },
@@ -38,6 +40,9 @@ export const LOOKS = {
   ltYellowStrips: { ...town, walls: ['#a08d6b'], foot: [4, '#c9c4b8', 0, 0, 1], skirt: [3.4, 3, '#6f6663', 1], fields: { col: '#d6d1c4', at: [0.2, 0.4, 0.6, 0.8].map((s) => [s - 0.02, s + 0.02]) } },
   ltRedStreet: { ...town, seed: 79, walls: ['#6d4a3e', '#74503f'], skirt: [3.4, 3, '#7a524a', 1], felt: '#6a4a3f', dormers: 1 }, // Aschebergsgatan, 1915 to 1925
   ltErikBrown: { ...tiled, walls: ['#5f4335', '#664636'], foot: [3.6, '#7a4d3e', 1], skirt: [3.2, 2.8, '#8f9aa0', 1] },
+  // The block north of it, Aschebergsgatan 23 to 31 and Erik Dahlbergsgatan 40 to 48: the sheet behind the tiles changes colour from house to house.
+  ltSheetRed: redBrick('#9c4440'), ltSheetPink: redBrick('#96595a'), ltSheetGrey: redBrick('#77827f'), ltSheetBrown: redBrick('#5f5155'),
+  ltErikRed: { ...tiled, walls: ['#5f4335', '#5a3d31'], foot: [3.6, '#7a4d3e', 1], skirt: [4, 3.2, '#8f4340', 1], felt: '#b9693f' },
   ltHospital: { style: STONE, walls: ['#d8bd7c'], seed: 40, roof: 'hipped', sheet: '#c9cdcb', pitch: 0.7 }, // Holtermanska sjukhuset, 1894: yellow render with red brick
   ltPassage: { style: LAMELLA, walls: ['#d8bd7c'], roof: 'gabled', sheet: '#b9bfc0', pitch: 0.35, plain: 1 },
   ltSchool: { style: STONE, walls: ['#84503f'], brick: 1, seed: 40, roof: 'hipped', sheet: '#a8563f', pitch: 0.5 }, // Landalaskolan
@@ -53,7 +58,10 @@ const HOUSES = [
   [-35.5, 1620.8, 'ltDark'], [-63.4, 1542.8, 'ltDark'], [-16.2, 1538.2, 'ltDark'], [-40.8, 1465.3, 'ltDark'], [30.4, 1539.5, 'ltDark'],
   [102.5, 1362.4, 'ltBrick'], [156.8, 1356.4, 'ltBrick'], [198.7, 1452.5, 'ltBrick'], [180.2, 1480.8, 'ltBrick'],
   [298.2, 1706.8, 'ltGalleryWest'], [333.9, 1683.7, 'ltGalleryEast'], [328.8, 1610.2, 'ltGalleryEast'],
-  [197.9, 1326.6, 'ltHovdingBrown'], [224.6, 1396.8, 'ltHovdingBrown'], [250.9, 1330.5, 'ltHovdingBrown'], [240.3, 1311.5, 'ltHovdingBrown'], [258.4, 1344.8, 'ltHovdingBrown'],
+  [197.9, 1326.6, 'ltHovdingBrown'], [224.6, 1396.8, 'ltHovdingBrown'],
+  [216, 1271, 'ltErikRed'], [228, 1291, 'ltErikRed'], [240.3, 1311.5, 'ltErikRed'], [250.9, 1330.5, 'ltErikRed'], [258.4, 1344.8, 'ltErikRed'],
+  [208, 1258, 'ltSheetRed'], [218, 1247, 'ltSheetRed'], [232, 1231, 'ltSheetPink'], [238, 1222, 'ltSheetPink'], [247, 1244, 'ltSheetGrey'], [256, 1262, 'ltSheetBrown'],
+  [264, 1280, 'ltSheetRed'], [272, 1298, 'ltSheetPink'], [279, 1314, 'ltSheetPink'], [278, 1333, 'ltSheetRed'],
   [235.3, 1481, 'ltHovdingPale'],
   [292.6, 1366.0, 'ltRedStreet'], [308.9, 1400.7, 'ltRedStreet'], [319.8, 1441.8, 'ltRedStreet'], [310.6, 1468.5, 'ltYellowStrips'], [287.4, 1489.0, 'ltYellow'], [275.4, 1459.5, 'ltErikBrown'], [275.4, 1440.7, 'ltErikBrown'], [273.6, 1422.2, 'ltErikBrown'], [271.0, 1404.4, 'ltErikBrown'], [266.2, 1385.5, 'ltErikBrown'], [266.4, 1368.6, 'ltRedStreet'],
   [344.6, 1789.3, 'ltSwanPale'], [353.1, 1782.5, 'ltSwanPale'], [365.8, 1779.8, 'ltSwanPale'], [384.9, 1765.7, 'ltSwanPale'], [392.8, 1779.4, 'ltSwanPale'], [388.4, 1800.8, 'ltSwanPale'], [389.2, 1819.5, 'ltSwanPale'], [388.6, 1829.8, 'ltSwanRed'], [351.6, 1801.8, 'ltSwanRed'], [360.6, 1812.4, 'ltSwanRed'], [366.8, 1824.2, 'ltSwanRed'], [374.6, 1835.7, 'ltSwanRed'], [383.1, 1852.8, 'ltSwanRed'],
