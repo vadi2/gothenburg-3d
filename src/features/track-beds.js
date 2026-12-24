@@ -24,7 +24,7 @@ export default {
   order: 45,
   init(ctx) {
     let work = null, done = false;
-    const photo = ctx.materials.use(['gravel', 'setts', 'asphalt-worn', 'lawn', 'soil']);
+    const photo = ctx.materials.use(['gravel', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']);
     ctx.onUpdate(() => {
       if (done) return;
       try {
@@ -283,8 +283,20 @@ ${fade.begin}
   // Grass is worn down to the earth along both sides of a rail, here more and there less (docs/reference/browser-finds.md, D16).
   bool lawn = vBed.z > 0.5 && vBed.z < 1.5;
   float earth = lawn && abs(u - 0.72) < 0.33 ? smoothstep(-0.05, 0.05, 0.02 + 0.2 * bedNoise(at * 0.9) + 0.1 * (bedNoise(at * 7.0) - 0.5) - abs(u - 0.72)) : 0.0;
+  // Concrete sleepers, wider under the rails, with stones lying over their edges. inset: metres in from the edge, below 0 outside.
+  float along = (fract(vBed.y / 0.65) - 0.5) * 0.65, inset = -1.0;
+  if (vBed.z < 0.5 && u < 1.6) {
+    inset = min(0.115 + 0.025 * smoothstep(0.3, 0.55, u) - abs(along), 1.25 - u);
+    if (mid > 0.0 && inset > 0.0 && inset < 0.05) inset -= 0.07 * smoothstep(0.62, 0.95, bedNoise(at * 24.0)) * mid;
+  }
+  bool sleeper = inset > 0.0 && mid > 0.0;
+  if (sleeper) { // the photo is one of concrete panels: from the middle outwards, both ends fit inside one of them
+    beddingX = dFdx(vBed.yx) * 0.9; beddingY = dFdy(vBed.yx) * 0.9;
+    if (vBed.x < 0.0) { beddingX.y = -beddingX.y; beddingY.y = -beddingY.y; }
+  }
   if (laid > 0.0) { // a bed is too narrow for the repeat of ballast or grass to show, so one read is enough
-    if (vBed.z < 0.5) bedding = photoFixed(0, vBed.xy * scale, beddingX, beddingY);
+    if (sleeper) bedding = photoFixed(5, vec2(0.37 + 0.9 * along, 0.79 + 0.9 * u), beddingX, beddingY);
+    else if (vBed.z < 0.5) bedding = photoFixed(0, vBed.xy * scale, beddingX, beddingY);
     else if (lawn) bedding = photoFixed(earth > 0.5 ? 4 : 3, vBed.xy, beddingX, beddingY);
     else if (vBed.z < 2.5) bedding = photoPick(1, vBed.xy, beddingX, beddingY);
     else if (vBed.z < 4.5) bedding = photoPick(2, vBed.xy, beddingX, beddingY);
@@ -292,12 +304,15 @@ ${fade.begin}
   fine *= 1.0 - laid;
   if (vBed.z < 0.5) {
     float stone = fine > 0.0 ? mix(0.5, bedHash(floor(at / 0.055)), fine) : 0.5;
-    c = mix(vec3(0.20, 0.185, 0.165), vec3(0.34, 0.325, 0.30), stone * 0.7 + broad * 0.3);
-    c *= mix(vec3(1.0), bedding.tint, laid);
-    c = mix(c, vec3(0.20, 0.13, 0.085), rail * 0.35);
-    float v = abs(fract(vBed.y / 0.65) - 0.5) * 0.65;
-    float sleeper = mix(0.38, 1.0 - smoothstep(0.115, 0.135, v), mid) * (1.0 - smoothstep(1.22, 1.26, u));
-    c = mix(c, vec3(0.40, 0.385, 0.36), sleeper * 0.8);
+    float wide = bedNoise(at * 0.09); // rust from the brakes lies thicker in some places, and dirt gathers at the sides
+    c = mix(vec3(0.20, 0.185, 0.165), vec3(0.34, 0.325, 0.30), stone * 0.7 + broad * 0.3) * (0.78 + 0.3 * wide);
+    c = mix(c, vec3(0.20, 0.13, 0.085), max(rail * 0.45, (1.0 - smoothstep(0.7, 1.5, u)) * (0.12 + 0.25 * wide)));
+    c *= 1.0 - 0.4 * mid * step(inset, 0.0) * smoothstep(-0.06, 0.0, inset); // shade between the stones and the sleeper
+    vec3 slab = vec3(0.33, 0.315, 0.29) * (0.8 + 0.3 * bedHash(vec2(floor(vBed.y / 0.65), 5.0)));
+    slab = mix(slab, vec3(0.22, 0.15, 0.1), rail * 0.55);
+    float clip = (1.0 - smoothstep(0.045, 0.05 + px, abs(along))) * (1.0 - smoothstep(0.035, 0.04 + px, abs(abs(u - 0.72) - 0.115)));
+    slab = mix(slab, vec3(0.075, 0.055, 0.042), clip); // what holds the rail
+    c = mix(mix(c, slab, 0.32 * (1.0 - smoothstep(1.2, 1.3, u))), sleeper ? slab : c, mid) * mix(vec3(1.0), bedding.tint, laid);
   } else if (vBed.z < 1.5) {
     // The colours of the lawns beside it (LAWN in terrain.js), with clover in patches and straw where it is dry.
     float blade = fine > 0.0 ? mix(0.5, bedNoise(at * 14.0), fine) : 0.5;

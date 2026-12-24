@@ -3,6 +3,7 @@
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { lowWater } from '../core/low-water.js';
 import { Grid } from '../core/spatial.js';
+import { inPool } from './harbour-pool.js';
 
 const OUT = 2.6, ABOVE = 0.24, REACH = 40, WIDE = 1.3; // ABOVE the water, just below the jetties (plan.js: PIER), WIDE: half a gangway
 const AFLOAT = new Set(['houseboat', 'shelter', 'service']);
@@ -34,7 +35,7 @@ export function planPlatforms(buildings, shore, deckAt, ground, piers = []) {
   const list = [...piers];
   for (const b of buildings) {
     const p = b.r[0];
-    if (AFLOAT.has(b.c) || !shore.maybeWater(p[0] / 10, -p[1] / 10)) continue;
+    if (AFLOAT.has(b.c) || inPool(p[0] / 10, -p[1] / 10) || !shore.maybeWater(p[0] / 10, -p[1] / 10)) continue;
     const ring = flatToXZArray(p);
     if (Math.abs(areaOf(ring)) < 30) continue;
     let dry = false;

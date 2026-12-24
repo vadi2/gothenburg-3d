@@ -10,14 +10,14 @@ const WHITE = paint('#d5d6d3', 'wood'), WTRIM = paint('#dededb', 0), GREY = pain
 const TILE = paint('#785046', 'tile'), DUSK = paint('#6b4a40', 'tile'), HIP = paint('#86ab98', 'copper'), BRICK = paint('#82594b', 'brick'), HEAD = paint('#9a7461', 'brick'), OCHRE = paint('#a48d6c', 'brick'), STACK = paint('#7d463b', 'brick');
 const FOOT = paint('#85827b', 'rubble'), STONE = paint('#a19c91', 'step'), SASH = paint('#4b3530', 0), DARK = paint('#33302e', 0), TARRED = paint('#3e3733', 'wood'), OAK = paint('#4f3a30', 'wood'), GUTTER = paint('#3b3d3e', 0);
 
-const on = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];
+export const on = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];
 /** Upright boards: a thin strip over the joints, left out at the holes [middle, half width]. */
-function strips(f, e, y0, y1, holes, hex, pitch = 0.42) {
+export function strips(f, e, y0, y1, holes, hex, pitch = 0.42) {
   const n = Math.round(e.len / pitch), top = typeof y1 === 'function' ? y1 : () => y1;
   for (let i = 1; i < n; i++) { const t = (i * e.len) / n; if (!holes.some(([c, h]) => Math.abs(t - c) < h)) f.block(...on(e, t), ...e.n, 0.06, y0, top(t), 0.03, hex); }
 }
 /** Saddle roof along x with boards under eaves and verges, a gutter and pipes; the gable walls are `wall`. */
-function saddle(p, f, x0, x1, z0, z1, eave, top, tile, trim, wall, { over = 0.4, verge = 0.35 } = {}) {
+export function saddle(p, f, x0, x1, z0, z1, eave, top, tile, trim, wall, { over = 0.4, verge = 0.35 } = {}) {
   const m = (z0 + z1) / 2, h = (z1 - z0) / 2, k = (top - eave) / h, low = eave - k * over, a = x0 - verge, b = x1 + verge;
   for (const s of [-1, 1]) {
     const z = m + s * (h + over), n = [0, 1, s * k];
@@ -82,14 +82,14 @@ function garden(p, f, drop, ground) {
   const q = { frame: HEAD, bar: SASH, fw: 0.16, out: 0.03, bars: [1, 2], depth: 0.16, arch: 0.2, sill: 0.1, lit: 0.5 }, bays = 7, L = be.len;
   for (const e of [be, bw]) {
     for (let i = 0; i < bays; i++) {
-      const t = (L * (i + 0.5)) / bays, c = on(e, t), door = i === 1 || i === 5; f.window(...c, ...e.n, 5.35 + up / 2, 1.05, 1.65, q);
+      const t = (L * (i + 0.5)) / bays, c = on(e, t), door = i === 1 || i === 5; f.window(...c, ...e.n, 5 + up / 2, 1.05, 1.65, q);
       if (door) { const y = Math.max(0.55, ground(...on(e, t, 1.6)) + 0.55); f.window(...c, ...e.n, y, 1.15, 2.5, { frame: HEAD, fw: 0.16, out: 0.03, glass: OAK, arch: 0.25, bars: [1, 1], panes: true, depth: 0.2 }); p.steps(c[0], c[1] + e.n[1] * 0.06, 0, e.n[1], 1.7, y, 0.7); }
       else f.window(...c, ...e.n, 2 + up / 2, 1.05, 1.7, q);
     }
     for (let i = 0; i < 46; i++) f.block(...on(e, (L * (i + 0.5)) / 46), ...e.n, 0.2, H - 0.62, H - 0.36, 0.1, BRICK); f.block(...on(e, L / 2), ...e.n, L, H - 0.36, H - 0.05, 0.14, BRICK); // a frieze of brick teeth
     for (const t of [0.4, L - 0.4]) f.drain(e, t, -drop, H - 0.2, { out: 0.2, hex: GUTTER });
   }
-  for (const e of [bs]) for (const z of [2.8, 6.7]) { f.window(...on(e, z), ...e.n, 5.35 + up / 2, 1.05, 1.65, q); f.window(...on(e, z), ...e.n, 2 + up / 2, 1.05, 1.7, q); } f.window(...on(bs, bs.len / 2), ...bs.n, 8.7, 0.9, 1.35, q);
+  for (const e of [bs]) for (const z of [2.8, 6.7]) { f.window(...on(e, z), ...e.n, 5 + up / 2, 1.05, 1.65, q); f.window(...on(e, z), ...e.n, 2 + up / 2, 1.05, 1.7, q); } f.window(...on(bs, bs.len / 2), ...bs.n, 8.7, 0.9, 1.35, q);
   saddle(p, f, bx0, bx1, z0, z1, H, R, TILE, STACK, BRICK, { verge: 0.12 });
   for (const [x, w] of [[-14, 1.9], [-24, 1.9], [-19, 0.7], [-28, 0.7]]) stack(p, x, m + (w < 1 ? 1.4 : 0), 10, w < 1 ? 12.1 : 13.3, w, w < 1 ? 0.6 : 0.95, STACK);
 }

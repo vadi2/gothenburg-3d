@@ -315,7 +315,7 @@ void pplPose(inout vec3 p, inout vec3 n) {
     p += vec3(0.29, 0.0, 0.27);
     return;
   }
-  bool umbrella = uWet > 0.5 && aLook.x >= 16.0, tote = aLook.x < 32.0 && mod(floor(aLook.x / 2.0), 2.0) > 0.5;
+  bool umbrella = uWet > 0.5 && aLook.x >= 16.0, tote = aLook.x < 32.0 && mod(floor(aLook.x / 2.0), 2.0) > 0.5, pack = mod(floor(aLook.x / 4.0), 2.0) > 0.5;
   vec3 hangs = vec3(0.0);
   if (worn > 1.5 && worn < 2.5) { vec3 hand = vec3(-0.196, 0.765, 0.008); hangs = p - hand; p = hand; } // the bag follows the hand, upright
 
@@ -361,6 +361,9 @@ void pplPose(inout vec3 p, inout vec3 n) {
 
   float sit = aAnim.z > 2.9 ? 1.0 - smoothstep(0.0, 0.98, fract(aAnim.z)) : 0.0, run = clamp(amp * 5.0 - 5.0, 0.0, 1.0);
   float rest = (fract(aAnim.w * 5.7) < 0.5 ? -1.0 : 1.0) * smoothstep(0.1, 0.5, abs(sin(idle * 0.11))); // standing: which leg carries the weight, + the right one (x < 0)
+  // Nobody stands like the next one either: feet apart or together, where the free foot goes, how far the shoulders are turned.
+  vec4 stance = fract(aAnim.w * vec4(6.7, 12.1, 18.3, 22.9));
+  float apart = still * (0.075 * stance.x * (1.0 - 0.5 * f) - 0.008);
   bool lounge = aAnim.z > 3.995 && aAnim.z < 4.995, bench = aAnim.z > 4.995, quiet = aAnim.z > 5.995; // pose 6: like 5, both hands resting on the lap (trams.js)
   // On a chair or bench nobody sits like the next one: 0 to 0.3 hands forward, to 0.55 in the lap, to 0.8 arms folded in front, then chin on a hand.
   float manner = bench && !quiet ? fract(aAnim.w * 13.7) : -1.0;
@@ -382,7 +385,10 @@ void pplPose(inout vec3 p, inout vec3 n) {
     }
     knee = mix(knee, bend, sit);
     p.x *= 1.0 - 0.13 * sit * smoothstep(0.66, 0.84, p.y); // the top of the thigh goes in under the jumper, not out through its side
-    if (still > 0.0 && (bone > 1.5) != (rest > 0.0)) { knee += 0.34 * still; hip += 0.2 * still; p.x += sign(p.x) * 0.02 * still * smoothstep(0.9, 0.0, p.y); } // the leg that rests
+    if (still > 0.0 && (bone > 1.5) != (rest > 0.0)) { // the leg that rests: bent at the knee, a bit ahead or out to the side
+      knee += (0.3 + 0.3 * stance.y) * still * abs(rest); hip += (0.17 + 0.3 * stance.y * stance.z) * still * abs(rest); p.x += s * (0.02 + 0.05 * (1.0 - stance.z)) * still * abs(rest) * smoothstep(0.9, 0.0, p.y);
+    }
+    p.x += s * apart * smoothstep(0.92, 0.05, p.y);
     // The foot stays flat while it carries the weight, rolls off the toes, and lands on the heel.
     float ankle = mix((knee - hip) * max(still, smoothstep(0.35, -0.35, cos(a) + 0.5 * sin(a))) + 0.12 * walk * max(0.0, cos(a)), lounge ? 0.0 : knee - hip, sit);
     pplTurn(p, n, 0.085, ankle * (1.0 - smoothstep(0.07, 0.115, p.y)));
@@ -414,7 +420,7 @@ void pplPose(inout vec3 p, inout vec3 n) {
       up = mix(up, mix(bench ? 0.3 : lounge ? -0.62 : 0.75, 0.5, w), sit); elbow = mix(elbow, mix(bench ? 0.95 : lounge ? 0.05 : 0.45, 1.3, w), sit);
     }
     if (quiet) { up = 0.2; elbow = 0.92; }
-    float fold = quiet ? 0.32 : 0.0;
+    float fold = quiet ? 0.32 : 0.0, aside = 0.0;
     if (manner > 0.3) {
       vec3 arms = manner < 0.55 ? vec3(0.12, 0.98, 0.45) : manner < 0.8 ? vec3(right ? 0.5 : 0.56, 0.86, right ? 0.95 : 1.05)
         : right == (manner > 0.9) ? vec3(0.66, 2.5, 0.5) : vec3(0.5, 0.86, 1.0); // upper arm, elbow, forearm turned in
@@ -426,12 +432,20 @@ void pplPose(inout vec3 p, inout vec3 n) {
     else if ((abs(aAnim.z) < 0.5 || talks) && run <= 0.0 && !(umbrella && !right)) {
       float pocket = (habit < 0.3 ? 1.0 : 0.0) * mix(still, 1.0, step(habit, 0.12)); // some walk like that too
       up = mix(up, -0.2, pocket); elbow = mix(elbow, 0.62, pocket); fold = 0.42 * pocket;
+      if (habit > 0.3 && habit < 0.62 && !umbrella) {
+        bool one = right == (stance.y < 0.5 && mod(aLook.x, 2.0) < 0.5); // not the arm above the shoulder bag
+        // One hand in a pocket, one on the hip, or both held behind the back; the other arm hangs, a little bent.
+        vec4 arms = habit < 0.44 ? (one ? vec4(-0.2, 0.62, 0.42, 0.0) : vec4(0.02, 0.3, 0.1, 0.02))
+          : habit < 0.53 || pack ? (one ? vec4(0.0, 1.27, 1.39, 0.6) : vec4(0.03, 0.25, 0.1, 0.03)) : vec4(-0.08, right ? 0.78 : 0.7, 1.95, 0.02);
+        float w = smoothstep(0.6, 1.0, still);
+        up = mix(up, arms.x, w); elbow = mix(elbow, arms.y, w); fold = arms.z * w; aside = arms.w * w;
+      }
       float crossed = habit > 0.8 && !umbrella && !tote ? smoothstep(0.7, 1.0, still) : 0.0;
       up = mix(up, right ? 0.16 : 0.24, crossed); elbow = mix(elbow, right ? 1.42 : 1.26, crossed); fold = mix(fold, right ? 1.42 : 1.36, crossed);
       if (talks) { // says something now and then, one or both hands beating time in front of the belly; listens in between
         float one = fract(aAnim.w * 4.9), says = smoothstep(-0.05, 0.3, sin(idle * 0.43)) * (one < 0.35 && right || one > 0.7 && !right ? 0.0 : 1.0);
         float beat = sin(idle * 3.1 + bone * 0.6) * sin(idle * 0.9), sweep = sin(idle * 1.3 + bone * 1.9);
-        up = mix(up, 0.02 + 0.09 * sweep + 0.05 * beat, says); elbow = mix(elbow, 1.15 + 0.7 * fract(aAnim.w * 2.9 + bone * 0.31) + 0.3 * sweep + 0.18 * beat, says); fold = mix(fold, 0.72 - 0.4 * sweep, says);
+        up = mix(up, 0.02 + 0.09 * sweep + 0.05 * beat, says); elbow = mix(elbow, 1.15 + 0.7 * fract(aAnim.w * 2.9 + bone * 0.31) + 0.3 * sweep + 0.18 * beat, says); fold = mix(fold, 0.72 - 0.4 * sweep, says); aside *= 1.0 - says;
       }
     }
     if (aAnim.z > 2.6 && aAnim.z < 2.8) { // palms down, a little closer together
@@ -445,6 +459,12 @@ void pplPose(inout vec3 p, inout vec3 n) {
       p.x -= cx; pplYaw(p, n, -sign(cx) * fold * lower); p.x += cx;
     }
     pplTurn(p, n, 1.41, up);
+    if (aside > 0.0) { // the elbow out to the side
+      float c = cos(aside), o = sign(aPart.x - 3.5) * -sin(aside);
+      vec2 at = vec2((bone > 3.5 ? -1.0 : 1.0) * 0.18, 1.41);
+      float along = smoothstep(1.44, 1.36, p.y);
+      p.xy = mix(p.xy, at + mat2(c, o, -o, c) * (p.xy - at), along); n.xy = mix(n.xy, mat2(c, o, -o, c) * n.xy, along);
+    }
     p += hangs;
   } else if (bone > 4.5 && bone < 5.5) {
     float skull = smoothstep(1.5, 1.56, p.y); // the neck stays with the shoulders
@@ -476,11 +496,13 @@ void pplPose(inout vec3 p, inout vec3 n) {
   }
   if (still > 0.0) { // weight on one leg: hips out to that side and up, shoulders the other way
     float lean = rest * still, at = p.x;
-    p.x -= lean * 0.04 * smoothstep(0.05, 0.9, p.y) * (1.0 - 0.65 * smoothstep(1.0, 1.5, p.y));
+    p.x -= lean * (0.035 + 0.03 * stance.w) * smoothstep(0.05, 0.9, p.y) * (1.0 - 0.65 * smoothstep(1.0, 1.5, p.y));
     p.y += lean * at * (0.09 * smoothstep(1.15, 1.4, p.y) * (1.0 - smoothstep(1.48, 1.56, p.y)) - 0.07 * pplBell(p.y - 0.92, 0.14));
   }
   // Hips turn with the leading leg, shoulders the other way.
   pplYaw(p, n, walk * sin(ph) * mix(-0.05 - 0.08 * f, 0.03 + 0.09 * gait.x, smoothstep(0.92, 1.35, p.y)) * (1.0 - smoothstep(1.48, 1.55, p.y)));
+  // Standing, the shoulders are turned a little against the feet, and the head looks ahead all the same.
+  if (still > 0.0 && (aAnim.z < 2.6 && aAnim.z > -0.5)) pplYaw(p, n, 0.7 * (stance.z - 0.5) * still * (smoothstep(0.88, 1.32, p.y) - 0.75 * smoothstep(1.48, 1.55, p.y)));
   p.y += 0.05 * run * abs(cos(ph)) - (bench ? 0.325 : 0.8) * sit;
   // Hips sink as the legs spread, so the standing foot stays on the ground; a little sway.
   p.y -= 0.86 * (1.0 - cos(swing * sin(ph)));
