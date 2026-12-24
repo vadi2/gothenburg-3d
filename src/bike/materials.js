@@ -22,6 +22,7 @@ function standard() {
     cloth: matte, denim: matte, rubber: matte, wicker: matte, black: matte, skin,
     leather: satin, hair: satin, reflex: satin,
     paint: shiny, gloss: shiny, lens: shiny, eye: shiny,
+    lacquer: shiny, anodised: satin,
     chrome: metal, metal, screen: screen(),
   };
 }
@@ -46,6 +47,9 @@ function cinematic(photo) {
     reflex: pbr('reflex', 0.3),
     paint: pbr('paint', 0.45, { clearcoat: 1, clearcoatRoughness: 0.06 }),
     gloss: pbr('gloss', 0.4, { clearcoat: 1, clearcoatRoughness: 0.08 }),
+    // The player's black bike: a full clear coat mirrors so much blue sky that black turns navy.
+    lacquer: pbr('lacquer', 0.42, { clearcoat: 0.4, clearcoatRoughness: 0.07, specularIntensity: 0.45 }),
+    anodised: pbr('anodised', 0.5, { clearcoat: 0, specularIntensity: 0.6 }),
     lens: pbr('lens', 0.08, { clearcoat: 1, clearcoatRoughness: 0.02 }),
     eye: pbr('eye', 0.06),
     chrome: pbr('chrome', 0.1, { metalness: 1 }),

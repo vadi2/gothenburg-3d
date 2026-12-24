@@ -22,6 +22,7 @@ const LEVELS = {
   },
 };
 const STEP = 6;         // m the ground texture may move before it is drawn again
+const FINE = 1024;      // pixels a row in the texture of the streets' beds
 const MAX_ABOVE = 14;   // m above the ground at which blades are too small to matter
 const GROUND = ['terrain', 'landuse', 'water', 'roads', 'paths', 'rails', 'tree-beds', 'landmark-steps', 'sunk-roads'];
 
@@ -88,11 +89,13 @@ export default {
       renderer.setClearColor(clear, alpha);
     };
 
-    const heights = new THREE.DataTexture(T.h, T.cols, T.rows, THREE.RedFormat, THREE.FloatType);
-    heights.needsUpdate = true;
+    const { N, at, d } = T.fine, heights = new THREE.DataTexture(Float32Array.from({ length: T.h.length * 2 }, (_, i) => (i & 1 ? at[i >> 1] : T.h[i >> 1])), T.cols, T.rows, THREE.RGFormat, THREE.FloatType);
+    const fine = new THREE.DataTexture(new Float32Array(FINE * Math.ceil(d.length / FINE)), FINE, Math.ceil(d.length / FINE), THREE.RedFormat, THREE.FloatType);
+    fine.image.data.set(d);
+    heights.needsUpdate = fine.needsUpdate = true;
     const uniforms = {
       ...woodsUniforms(THREE),
-      gHeights: { value: heights }, gGrid: { value: new THREE.Vector3(T.x0, T.z0, T.cell) },
+      gHeights: { value: heights }, gFine: { value: fine }, gSteps: { value: N }, gGrid: { value: new THREE.Vector3(T.x0, T.z0, T.cell) },
       gGround: { value: target.texture }, gDepth: { value: target.depthTexture }, gEyeY: eyeY, gCentre: { value: centre },
       gTime: { value: 0 }, gView: { value: VIEW }, gTips: { value: new THREE.Vector3(...tips) },
     };
@@ -202,16 +205,22 @@ function grassMaterial(THREE, uniforms, flowers) {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec2 root, cell; attribute vec3 spot;
-        uniform sampler2D gHeights, gGround, woodsMap; uniform highp sampler2D gDepth; uniform float gEyeY; uniform vec4 woodsArea; uniform vec3 gGrid; uniform vec2 gCentre; uniform float gTime, gReach, gView; uniform vec3 gTips;
+        uniform highp sampler2D gHeights, gFine; uniform int gSteps; uniform sampler2D gGround, woodsMap; uniform highp sampler2D gDepth; uniform float gEyeY; uniform vec4 woodsArea; uniform vec3 gGrid; uniform vec2 gCentre; uniform float gTime, gReach, gView; uniform vec3 gTips;
         varying vec3 vGrass;
         #ifdef FLOWERS
         varying vec3 vHead; // place in the flower (-1..1), and its kind
         #endif
+        float gBed(int k) { return texelFetch(gFine, ivec2(k % ${FINE}, k / ${FINE}), 0).r; }
         float gHeight(vec2 p) { // as heightAt() in terrain.js
           vec2 size = vec2(textureSize(gHeights, 0)), u = clamp((p - gGrid.xy) / gGrid.z, vec2(0.0), size - 1.0);
           ivec2 c = ivec2(min(floor(u), size - 2.0)); vec2 f = u - vec2(c);
-          return mix(mix(texelFetch(gHeights, c, 0).r, texelFetch(gHeights, c + ivec2(1, 0), 0).r, f.x),
+          vec2 here = texelFetch(gHeights, c, 0).rg;
+          float y = mix(mix(here.r, texelFetch(gHeights, c + ivec2(1, 0), 0).r, f.x),
             mix(texelFetch(gHeights, c + ivec2(0, 1), 0).r, texelFetch(gHeights, c + ivec2(1, 1), 0).r, f.x), f.y);
+          if (here.g < 0.5) return y;
+          f *= float(gSteps); ivec2 s = ivec2(min(floor(f), float(gSteps - 1))); f -= vec2(s);
+          int w = gSteps + 1, k = ((int(here.g + 0.5) - 1) * w + s.y) * w + s.x; // as between() in height-field.js
+          return y + mix(mix(gBed(k), gBed(k + 1), f.x), mix(gBed(k + w), gBed(k + w + 1), f.x), f.y);
         }
         float gStand(vec2 p) { // the same, less what the ground is drawn lower: it was looked at from gEyeY, 1 to 600 m deep
           ivec2 size = textureSize(gDepth, 0), c = clamp(ivec2((vec2(p.x - gCentre.x, gCentre.y - p.y) / gView + 0.5) * vec2(size)), ivec2(0), size - 1);
