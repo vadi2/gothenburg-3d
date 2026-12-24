@@ -2,6 +2,7 @@
 // the speed of a shared machine drifts by 20% within a minute, but then it drifts for both. The same build against
 // itself gave -4% to +1% this way, and -15% to +14% when loading in turns. Reports only, it never fails on a slow result.
 // Usage: node tests/load-compare.mjs <base dist> <new dist> [rounds=4]
+// Four rounds, since each now lasts until all of the city is there: seven would take longer than the job may.
 // It stops earlier, after three rounds or more, once the rounds that are left could no longer lead to the warning.
 // In GitHub Actions the table goes to the run's summary page, with a warning when loading got over 10% slower.
 import { execSync } from 'node:child_process';
@@ -74,14 +75,14 @@ const median = (list) => { const s = [...list].sort((a, b) => a - b); return (s[
 // One slow pair is noise: nearly all of them have to agree.
 const slower = (list) => median(list) > 1.1 && list.filter((q) => q > 1).length >= list.length * 0.8;
 const rounds = Number(n), runs = [[], []], draws = [], ratios = [];
-let whole = true;
+let measured = 'ready';
 for (let i = 0; i < rounds; i++) {
   if (i >= 3 && !slower([...ratios, ...Array(rounds - i).fill(Infinity)])) break; // not even if all the others were slow
   const order = i % 2 ? [1, 0] : [0, 1]; // neither build always starts first
   const pair = await Promise.all(order.map((k) => load(k, [])));
   order.forEach((k, j) => runs[k].push(pair[j]));
-  whole = pair.every((r) => r.timings.built);
-  ratios.push(runs[1][i].timings[whole ? 'ready' : 'compared'] / runs[0][i].timings[whole ? 'ready' : 'compared']);
+  measured = pair.every((r) => r.timings.built) ? 'ready' : 'compared';
+  ratios.push(runs[1][i].timings[measured] / runs[0][i].timings[measured]);
 }
 // Drawing comes last: its leftover GPU work would delay the start of the next load by seconds.
 for (const k of [0, 1]) draws.push((await load(k, SPOTS)).draws);
@@ -94,8 +95,7 @@ const ratio = median(ratios), percent = (q) => `${q >= 1 ? '+' : ''}${((q - 1) *
 const change = (a, b) => (a ? percent(b / a) : 'new');
 const rows = [];
 const row = (name, a, b, unit = '', f = (v) => Math.round(v).toLocaleString('en')) => rows.push(`| ${name} | ${f(a)}${unit} | ${f(b)}${unit} | ${change(a, b)} |`);
-const measured = whole ? 'ready' : 'compared';
-rows.push(`| **${whole ? 'Ready to ride' : 'Features built'}** | ${Math.round(timing(0, measured))} ms | ${Math.round(timing(1, measured))} ms | **${percent(ratio)}** |`);
+rows.push(`| **${measured === 'ready' ? 'Ready to ride' : 'Features built'}** | ${Math.round(timing(0, measured))} ms | ${Math.round(timing(1, measured))} ms | **${percent(ratio)}** |`);
 row('Downloaded, uncompressed', median(runs[0].map((r) => r.bytes)) / 1e6, median(runs[1].map((r) => r.bytes)) / 1e6, ' MB', (v) => v.toFixed(1));
 SPOTS.forEach(([name], i) => {
   row(`Draw calls, ${name}`, draws[0][i].calls, draws[1][i].calls);

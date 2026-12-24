@@ -5,7 +5,7 @@
 //    people are spawned when it comes into range and forgotten when it leaves.
 //  * Everybody is drawn with two instanced draw calls (detailed + distant body, plus one shadow pass).
 //    Limbs move in the vertex shader; the CPU only moves one point per group along a path graph.
-//  * The path graph is built in small slices after the game is ready, so loading doesn't wait for it.
+//  * The path graph is built in small slices behind the loading screen.
 //  * They wait for trams (ctx.trams, if there), hurry off the track and step aside for the bike.
 //  * Leg phase is driven by distance walked, so feet don't slide.
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
@@ -902,7 +902,7 @@ export default {
       const probe = new THREE.Group();
       for (const m of [...crowds.map((c) => c.mesh), prams.mesh, luggage.mesh]) overLamplight(m);
       probe.add(...crowds.map((c) => c.mesh), tableware.mesh, prams.mesh, luggage.mesh);
-      ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(...crowds.map((c) => c.mesh), tableware.mesh, prams.mesh, luggage.mesh));
+      ctx.background('people', ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(...crowds.map((c) => c.mesh), tableware.mesh, prams.mesh, luggage.mesh)));
       for (const m of [...crowds.map((c) => c.mesh), prams.mesh, luggage.mesh]) ctx.prepare(m); // their shadows
     }
 

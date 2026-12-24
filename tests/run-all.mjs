@@ -23,7 +23,7 @@ const WHOLE = ['smoke', 'touch-controls', 'cinematic', 'loading'], CITIES = 2;
 // missing here counts as GUESS: were a new, long one to start last, the machine would wait for it alone.
 const SECONDS = {
   smoke: 148, map: 133, city: 133, 'houses-drawn': 132, 'touch-controls': 121, 'ride-feel': 117, 'bike-share-docks': 115, 'audio-ride': 103, 'city-sense': 100, cinematic: 99, 'wet-streets': 88, queues: 75,
-  loading: 110, later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, 'updates-page': 15, keyboard: 15, audio: 14, 'merge-layers': 3, heights: 1,
+  loading: 175, later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, 'updates-page': 15, keyboard: 15, audio: 14, 'merge-layers': 3, heights: 1,
 };
 const GUESS = 80, seconds = (t) => SECONDS[t] ?? GUESS;
 

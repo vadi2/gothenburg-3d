@@ -15,10 +15,10 @@ const SLICE = 50;        // ms of work between two breaths, so that the bar can 
 const CALM = 20;         // rounds in a row in which nothing happened
 const STEP = 0.1;        // s of the game per round: what looks around "twice a second" gets its turn
 
-export function createLoading() {
+function createLoading() {
   const downloads = new Map(), pending = new Map(), watched = [];
-  const state = { bytes: 0, work: 0, doing: '', active: true };
-  let moved = performance.now(), turn = moved, worked = 0, ids = 0;
+  const state = { work: 0, doing: '', active: true };
+  let moved = performance.now(), turn = moved, worked = 0, ids = 0, heard = 0, end = 0;
   const stir = () => { moved = performance.now(); };
 
   // ---------- Downloads
@@ -27,21 +27,21 @@ export function createLoading() {
     const id = ++ids, stop = new AbortController(), url = String(input?.url ?? input);
     let last = performance.now();
     init.signal?.addEventListener('abort', () => stop.abort(init.signal.reason));
-    const watch = setInterval(() => { if (performance.now() - last > SILENT) stop.abort(new Error(`${url}: no answer for ${SILENT / 1000} s`)); }, 1000);
+    // The browser fetches a few at a time: while others still arrive, this one may only be waiting for its turn.
+    const watch = setInterval(() => { if (performance.now() - Math.max(last, heard) > SILENT) stop.abort(new Error(`${url}: no answer for ${SILENT / 1000} s`)); }, 1000);
     const over = () => { clearInterval(watch); downloads.delete(id); stir(); };
     downloads.set(id, url.split('/').pop());
     try {
       const answer = await plain(input, { ...init, signal: stop.signal });
-      last = performance.now(); stir();
+      last = heard = performance.now(); stir();
       if (!answer.body) { over(); return answer; }
       const reader = answer.body.getReader();
       const body = new ReadableStream({
         async pull(to) {
           try {
             const { done, value } = await reader.read();
-            last = performance.now(); stir();
+            last = heard = performance.now(); stir();
             if (done) { to.close(); setTimeout(over, 0); return; } // whoever reads it has had time to begin with it
-            state.bytes += value.length;
             to.enqueue(value);
           } catch (err) { over(); to.error(err); }
         },
@@ -65,7 +65,7 @@ export function createLoading() {
     pending.set(id, name);
     promise.then(over, over);
   }
-  const waiting = () => [...new Set([...downloads.values(), ...pending.values(), ...watched.filter((w) => w.busy()).map((w) => w.name)])];
+  const waiting = () => [...new Set([...downloads.values(), ...pending.values(), ...watched.filter((w) => !w.lost && w.busy()).map((w) => w.name)])];
 
   /** Resolves with the promise's value, or rejects when nothing at all has moved for STILL: neither this nor anything else. */
   function limited(name, promise) {
@@ -77,23 +77,30 @@ export function createLoading() {
 
   /**
    * Runs the game, unseen, until nothing is left to do. round(dt): one step of the game; onRound() is called after each.
-   * Returns what it stopped waiting for: nothing, normally. quietly: no word about that in the console.
+   * Returns what it stopped waiting for: nothing, normally. That is said in the console, and nobody waits for it a second time;
+   * quietly: neither of the two. All the settlings of a start share MOST.
    */
-  async function settle(round, { calm = CALM, onRound, most = MOST, quietly = false } = {}) {
-    const start = performance.now();
+  async function settle(round, { calm = CALM, onRound, most, quietly = false } = {}) {
+    const until = most ? performance.now() + most : (end ||= performance.now() + MOST);
     stir();
     for (let quiet = 0; quiet < calm;) {
       worked = 0;
-      const things = round(STEP), left = waiting();
+      round(STEP);
+      const left = waiting();
       if (worked > 1) stir();
-      quiet = left.length || worked > 1 || things ? 0 : quiet + 1;
-      onRound?.(quiet / calm);
+      quiet = left.length || worked > 1 ? 0 : quiet + 1;
+      onRound?.();
       if (left.length && worked <= 1) await new Promise((r) => { setTimeout(r, 10); }); // others are at work
+      else if (quiet) await new Promise((r) => { setTimeout(r); }); // is it really quiet? A timer or an answer may be due
       else await breath();
       const now = performance.now();
-      if (now - moved > STILL || now - start > most) {
+      if (now - moved > STILL || now > until) {
         const names = left.length ? left : [state.doing || 'something'];
-        if (!quietly) console.warn(`[loading] started without waiting any longer for: ${names.join(', ')}`);
+        if (!quietly) {
+          console.warn(`[loading] started without waiting any longer for: ${names.join(', ')}`);
+          pending.clear();
+          for (const w of watched) w.lost ||= w.busy();
+        }
         return names;
       }
     }
@@ -115,3 +122,6 @@ export function createLoading() {
     stir,
   });
 }
+
+/** One for the page. index.html loads this file before the game, whose features begin to download as soon as they are read. */
+export const loading = createLoading();

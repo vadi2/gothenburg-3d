@@ -114,7 +114,8 @@ async function flyChecks() {
   check('a flick glides on, a rested finger does not', flung > 0.1 && rested < 0.02, `${flung.toFixed(2)} and ${rested.toFixed(2)} of the height`);
 
   await page.touchscreen.tap(...c);
-  await page.waitForFunction(() => { const { ctx } = window.__game; return ctx.mode === 'ride' && !ctx.loading.active; }, null, { timeout: 60_000 }).catch(() => {}); // first the place is built, then the flight down
+  await page.waitForFunction(() => { const { ctx } = window.__game; return !ctx.loading.active && ctx.mode !== 'fly'; }, null, { timeout: 60_000 }).catch(() => {}); // first the place is built
+  await play(2.6); // then the flight down
   check('tap lands on a bike', (await state()).mode === 'ride');
   check('no page errors (fly)', !errors.length, errors.join('; '));
 }

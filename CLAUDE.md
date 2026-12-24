@@ -21,9 +21,9 @@ three.js + Vite, no framework. Built by many parallel agents, each doing ONE tin
 `ctx.timings`, `ctx.stats`, `ctx.mark(name)`. `ctx.quality` is `'standard'` or `'cinematic'` (`?quality=`, or the
 switch in the time panel, key T): read it once in `init`, it never changes while the city runs (`src/core/quality.js`). World units are metres; three.js z = -north.
 **The city appears finished.** The loading screen waits for every download, `ctx.spare()` step and `ctx.later()` job, and `__game.ready` means that
-all of it is there. Whatever else your feature starts itself (a worker, a promise, a timer) must be waited for: `ctx.background(name, promise)`,
+all of it is there, or was given up, which the console then says. Whatever else your feature starts itself (a worker, a promise, a timer) must be waited for: `ctx.background(name, promise)`,
 or `ctx.waitFor(name, () => stillBusy)`. Nothing may arrive or pop up once the screen has gone; `tests/loading.mjs` watches that. What is only
-built near the rider is built before a landing or a jump on the map, and otherwise well ahead of the bike.
+built near the rider is built before a landing or a jump on the map (for at most 4 s; `__game.land` in tests does not wait), and otherwise well ahead of the bike.
 Test hooks: `window.__game` (`ready`, `errors`, `land(x,z)`, `player.autopilot = {throttle, steer, boost}`).
 **The clock runs** (a whole day in 15 minutes, from 19:15). `?t=19.25` in the address or `ctx.sky.setTime(h)` makes it stand still:
 use one of them for every picture, or before and after show different light. Whatever listens to `ctx.sky.onChange` is called in every frame.

@@ -1,5 +1,5 @@
 // The screen that hides the city until all of it is there (src/core/loading.js knows what that is).
-const NAMES = { // feature -> what it is doing, for people. Anything else: see `other`
+const NAMES = { // feature -> what it is doing, for people. Anything else is 'Building the city'
   buildings: 'Building the houses', 'landmarks-buildings': 'Building the landmarks', 'landmarks-city': 'Building the landmarks', 'landmarks-river': 'Building the harbour',
   terrain: 'Shaping the hills', 'terrain-drape': 'Shaping the hills', 'terrain-crags': 'Shaping the rocks', landuse: 'Laying out parks', water: 'Filling the canals', bridges: 'Building the bridges',
   roads: 'Paving the streets', 'street-details': 'Laying kerbs and crossings', 'street-surfaces': 'Paving the streets', 'track-beds': 'Laying the tram tracks', catenary: 'Hanging the tram wires',

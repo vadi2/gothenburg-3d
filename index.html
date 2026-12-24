@@ -38,7 +38,7 @@
     };
     addEventListener('error', function (e) {
       if (e.target.tagName === 'SCRIPT') window.__loadFailed();
-      else if (!window.__game && e.message) window.__loadFailed('This browser could not start the 3D view (WebGL 2).');
+      else if (!window.__booting && e.message) window.__loadFailed('This browser could not start the 3D view (WebGL 2).');
     }, true);
   </script>
   <div id="hud" hidden>
@@ -55,6 +55,7 @@
   </div>
   <a id="updates-link" href="/updates.html" target="_blank">How it's built</a>
   <a id="credits-link" href="/credits.html" target="_blank">Credits &amp; data</a>
+  <script type="module" src="/src/core/loading.js"></script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

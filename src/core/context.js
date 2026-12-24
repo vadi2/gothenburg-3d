@@ -9,14 +9,14 @@ import { readQuality } from './quality.js';
 import { createLater } from './later.js';
 import { createSpareTime } from './spare-time.js';
 import { createMaterials } from './materials.js';
-import { createLoading } from './loading.js';
+import { loading } from './loading.js';
 
 // Downloads that start immediately; keep in step with the preloads in index.html.
 // 'places' is fetched on first use.
 const LAYERS = ['meta', 'buildings', 'roads', 'water', 'landuse', 'furniture', 'roofs'];
 
 export function createContext({ renderer, scene, camera, onProgress }) {
-  const t0 = performance.now(), loading = createLoading(); // first: it counts the downloads
+  const t0 = performance.now();
   const fetches = {};
   // Start every download immediately; features await the ones they need.
   for (const name of LAYERS) { fetches[name] = fetchLayer(name); fetches[name].catch(() => {}); } // reported by who needs it
@@ -79,8 +79,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       time.frame();
       for (let i = 0; i < updaters.length; i++) {
         busy = owners[i];
-        if (!loading.active) { updaters[i](dt, ctx); continue; }
-        // One broken feature must not keep the city from starting. It is said once, not in every round.
+        // One broken feature must neither keep the city from starting nor stop the picture afterwards. It is said once, not in every frame.
         try { updaters[i](dt, ctx); } catch (err) { if (!broken.has(i)) { broken.add(i); reportError(err); } }
       }
       busy = '';
@@ -154,10 +153,12 @@ export function createContext({ renderer, scene, camera, onProgress }) {
      */
     background(name, promise) {
       loading.wait(name, promise);
-      promise.catch(() => {}); // reported by boot
-      ctx._background.push([name, promise]);
+      const tell = ctx._report; // once boot has gone through its list
+      promise.catch((err) => tell?.(name, err));
+      if (!tell) ctx._background.push([name, promise]);
     },
     _background: [],
+    _report: null,
     /** The loading screen stays while busy() is true: for work that has no promise. */
     waitFor(name, busy) { loading.watch(name, busy); },
     /** What is still to come: see loading.js. */

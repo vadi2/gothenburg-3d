@@ -39,7 +39,7 @@ const shown = (page) => page.evaluate(() => getComputedStyle(document.getElement
 
 // ---------- The whole city, with its clock running.
 {
-  const { page, errors, requests } = await open('', (p) => p.addInitScript(() => {
+  const { page, errors, requests, said } = await open('', (p) => p.addInitScript(() => {
     window.__bar = [];
     addEventListener('DOMContentLoaded', () => {
       const track = document.querySelector('#loading .bar');
@@ -52,7 +52,9 @@ const shown = (page) => page.evaluate(() => getComputedStyle(document.getElement
   await isReady(page);
   const bar = await page.evaluate(() => window.__bar);
   check('the bar never goes back and gets to the end', bar.every((v, i) => !i || v >= bar[i - 1]) && bar.at(-1) === 100, [...new Set(bar)].join(' '));
-  check('and moves in small steps', Math.max(...bar.map((v, i) => v - (bar[i - 1] ?? 0))) <= 20, String(Math.max(...bar.map((v, i) => v - (bar[i - 1] ?? 0)))));
+  const largest = Math.max(...bar.map((v, i) => v - (bar[i - 1] ?? 0)));
+  check('and moves in small steps', largest <= 20, String(largest));
+  check('it waited for everything', !said.some((t) => t.includes('started without waiting')), said.filter((t) => t.startsWith('[loading]')).join(' | '));
   const asked = requests.length;
   const after = await page.evaluate(async (seconds) => {
     const { ctx } = window.__game, { scene, spare } = ctx, known = new Set(), late = new Map(), built = { ms: 0 }, frames = [];
@@ -75,6 +77,20 @@ const shown = (page) => page.evaluate(() => getComputedStyle(document.getElement
   check('no building steps are left', after.built < 200 && !after.waiting.length, `${after.built} ms ${after.waiting}`);
   // Two may be the machine's fault.
   check('no frame is far longer than the others', after.longest < Math.max(60, 6 * after.middle), `${after.frames} frames, the middle one ${after.middle.toFixed(1)} ms, the third longest ${after.longest.toFixed(1)} ms`);
+  // Off to a far place on the map: what stands there is built before one sees it. Asked in the first frame after the wait.
+  const jump = await page.evaluate(async () => {
+    const { ctx } = window.__game, { spare } = ctx, wait = () => new Promise((r) => { setTimeout(r, 5); }), t = performance.now();
+    let before = 0, after = 0;
+    ctx.spare = (step, weight) => { const s = performance.now(), done = spare(step, weight); if (ctx.loading.active) before += performance.now() - s; else after += performance.now() - s; return done; };
+    ctx.land(-2300, 2100, true);
+    const waited = ctx.loading.active;
+    while (ctx.loading.active) await wait();
+    const took = performance.now() - t;
+    for (let k = 0; k < 200; k++) await wait();
+    ctx.spare = spare;
+    return { waited, took: Math.round(took), before: Math.round(before), after: Math.round(after), mode: ctx.mode, there: Math.hypot(ctx.player.position.x + 2300, ctx.player.position.z - 2100) < 200 };
+  });
+  check('a far place is built before one stands there', jump.waited && jump.there && jump.mode === 'ride' && jump.before > 20 && (jump.after < jump.before || jump.took > 3900), JSON.stringify(jump));
   check('no errors', !errors.length, errors.join('\n'));
   await page.context().close();
 }
@@ -83,20 +99,59 @@ const shown = (page) => page.evaluate(() => getComputedStyle(document.getElement
 const FEW = 'environment,terrain,roads,sky-ridges';
 const fast = (p) => p.addInitScript(() => { const now = performance.now.bind(performance); performance.now = () => now() * 10; });
 {
-  const { page, errors, said } = await open(`?t=13&only=${FEW}`, async (p) => { await fast(p); await p.route('**/data/roofs.bin', () => {}); await p.route('**/data/roofs.json', () => {}); });
+  const { page, errors, said } = await open(`?t=13&only=${FEW},buildings`, async (p) => { await fast(p); await p.route('**/data/roofs.bin', () => {}); await p.route('**/data/roofs.json', () => {}); });
   await isReady(page);
   check('a file that never comes does not keep the game from starting', !(await shown(page)) && !errors.length, errors.join());
+  check('and houses without roof colours are still there', await page.evaluate(() => window.__game.ctx.buildings?.data.length > 1000));
   check('and the console says which', said.some((t) => /roofs\.(bin|json)/.test(t)), said.filter((t) => /loading|roofs/.test(t)).join(' | '));
   await page.context().close();
 }
 {
   const { page, errors } = await open(`?t=13&only=${FEW}`, (p) => p.addInitScript(() => {
     let game;
-    Object.defineProperty(window, '__game', { get: () => game, set(g) { game = g; g.ctx.onUpdate(() => { if (g.ctx.loading.active) throw new Error('on purpose'); }); } });
+    Object.defineProperty(window, '__game', { get: () => game, set(g) { game = g; g.ctx.onUpdate(() => { throw new Error('on purpose'); }); g.ctx.onUpdate(() => { window.__later = (window.__later ?? 0) + 1; }); } });
   }));
   await isReady(page);
   check('a feature that fails in every frame does not keep the game from starting', !(await shown(page)));
+  const turns = () => page.evaluate(() => [window.__later, window.__game.ctx.renderer.info.render.frame]), was = await turns();
+  await page.waitForTimeout(2000);
+  const now = await turns();
+  check('nor stops the picture or the features after it', now.every((v, i) => v > was[i] + 1), `${was} -> ${now}`);
   check('and is reported, once', errors.length === 1 && /on purpose/.test(errors[0]), errors.join());
+  await page.context().close();
+}
+{
+  const { page, said } = await open(`?t=13&only=${FEW}`, async (p) => {
+    await fast(p);
+    await p.addInitScript(() => {
+      let game;
+      Object.defineProperty(window, '__game', { get: () => game, set(g) {
+        game = g;
+        let late = true;
+        g.ctx.onUpdate(() => { if (!g.ctx.timings.built || !late) return; late = false; g.ctx.background('stuck', new Promise(() => {})); g.ctx.background('spoilt', Promise.reject(new Error('on purpose'))); });
+      } });
+    });
+  });
+  await isReady(page);
+  const gone = said.filter((t) => t.includes('started without waiting'));
+  check('what never gets done is waited for once, and named', gone.length === 1 && /stuck/.test(gone[0]), gone.join(' | '));
+  check('what fails late is reported', await page.evaluate(() => window.__game.errors.join()) === 'spoilt: on purpose');
+  await page.context().close();
+}
+{
+  const { page, said } = await open('?ride&x=1900&z=3400&t=13', (p) => p.route(/data\/(bedrock|cemetery-hedges)\./, (r) => r.abort()));
+  await isReady(page);
+  const { yards, errors } = await page.evaluate(() => ({ yards: window.__game.ctx.stats.yards, errors: window.__game.errors }));
+  check('two small files are missing: the yards are laid out without them, and at once', yards?.rows > 1000 && !yards.rock && !errors.length && !said.some((t) => t.includes('started without waiting')), JSON.stringify([yards, errors]));
+  await page.context().close();
+}
+for (const [what, spoil] of [
+  ['the game\'s script does not arrive', (p) => p.route('**/assets/index-*.js', (r) => r.abort())],
+  ['something fails before the features are built', (p) => p.addInitScript(() => { let game; Object.defineProperty(window, '__game', { get: () => game, set(g) { game = g; Object.defineProperty(g.ctx, 'scene', { get() { throw new Error('on purpose'); } }); } }); })],
+]) {
+  const { page } = await open(`?t=13&only=${FEW}`, spoil);
+  const told = await page.getByRole('button', { name: 'Try again' }).waitFor({ timeout: 60_000 }).then(() => true, () => false);
+  check(`${what}: a message and another try`, told);
   await page.context().close();
 }
 {

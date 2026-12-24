@@ -176,6 +176,7 @@ export function createMaterials(ctx) {
         const layer = layers.get(name);
         const urls = ['colour', 'relief'].map((w) => new URL(`${level.dir}/${name}-${w}.webp`, base).href);
         const m = await unpack({ urls, px: level.px, planes: level.planes.length });
+        ctx.loading.stir(); // the worker's downloads are not counted by themselves
         for (const [texture, data] of [[colour, m.colour], [relief, m.relief]]) {
           await pause(); await frame();
           texture.mipmapsAutoUpdate = name === names.at(-1); // the smaller copies for the distance, of all layers together

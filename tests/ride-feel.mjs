@@ -340,7 +340,7 @@ try {
         f.place(); ctx.mode = 'fly';
         document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true }));
         document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'Enter', bubbles: true }));
-        while (ctx.mode !== 'landing') await new Promise((r) => { setTimeout(r); }); // first the place itself is built
+        for (const t = performance.now(); ctx.mode !== 'landing';) { if (performance.now() - t > 30_000) throw new Error('no landing'); await new Promise((r) => { setTimeout(r); }); } // first the place itself is built
         n++;
         let hit = false;
         q.copy(c.quaternion);
@@ -423,7 +423,7 @@ try {
         const x = (ax + bx) / 2, z = (az + bz) / 2;
         f.target.set(x, ctx.heightAt(x, z), z); f.dist = 400; f.yaw = i; f.pitch = 0.9; f.place(); ctx.mode = 'fly';
         for (const type of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(type, { code: 'Enter', bubbles: true }));
-        while (ctx.mode !== 'landing') await new Promise((r) => { setTimeout(r); }); // first the place itself is built
+        for (const t = performance.now(); ctx.mode !== 'landing';) { if (performance.now() - t > 30_000) throw new Error('no landing'); await new Promise((r) => { setTimeout(r); }); } // first the place itself is built
         let hit = false;
         for (let k = 0; k < 600 && !f.landing(1 / 60); k++) hit ||= inRoof();
         res.landings++; if (hit) res.through++;

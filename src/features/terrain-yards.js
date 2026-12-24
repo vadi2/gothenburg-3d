@@ -8,6 +8,7 @@ import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment } from '../core/geo.js';
 import { groundNoise } from './terrain.js';
 import { indexGreen } from './terrain-tree-beds.js';
+import { layersOf } from '../core/spare-time.js';
 
 const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
 const ROOM = 220;       // at most this many of each kind
@@ -128,8 +129,7 @@ const spot = ({ x, z, rot }, a, b) => [x + a * Math.cos(rot) + b * Math.sin(rot)
 /** Lays out every yard; pauses often. */
 function* place(ctx) {
   const { terrain } = ctx, out = Object.fromEntries(Object.keys(KINDS).map((k) => [k, []]));
-  const data = {};
-  for (const layer of ['landuse', 'roads']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
+  const data = yield* layersOf(ctx, ['landuse', 'roads']);
   const yards = data.landuse.landuse.filter((e) => e.c === 'industrial' || e.c === 'construction' || e.c === 'brownfield');
   const onGreen = indexGreen(data.landuse.landuse);
   yield;

@@ -175,7 +175,9 @@ async function boot() {
   ctx._building('');
   if (lost) { console.error('[loading]', lost); cover.fail(); return; }
   const tb = performance.now();
-  for (const [name, work] of ctx._background.splice(0)) await loading.limited(name, work).catch((err) => report(name, err));
+  const early = ctx._background.splice(0);
+  ctx._report = report;
+  for (const [name, work] of early) await loading.limited(name, work).catch((err) => report(name, err));
   ctx.timings.background = Math.round(performance.now() - tb); // only the time spent waiting
   const tp = performance.now();
   optimiseScene(ctx, warm);
@@ -199,10 +201,11 @@ async function boot() {
   await warm.ready();
   await loading.settle((dt) => ctx._update(dt), { calm: 5 });
   start();
+  const gl = renderer.getContext();
   for (let k = 0; k < 2; k++) {
     ctx._update(0.001);
     drawFrame();
-    renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4)); // until it is really drawn
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // until it is really drawn
     cover.show('', FINISHED + (1 - FINISHED) * (k + 1) / 2);
     await loading.breath();
   }
@@ -243,4 +246,5 @@ renderer.setAnimationLoop(() => {
   }
 });
 
+window.__booting = true; // from here on, one error need not be the end: see index.html
 boot().catch((err) => { console.error('[loading]', err); window.__game.errors.push(err.message); cover.fail(err.message); });

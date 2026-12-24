@@ -22,7 +22,7 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const { buildings } = await ctx.load('buildings');
-    colourRoofs(buildings, await ctx.load('roofs'));
+    await ctx.load('roofs').then((roofs) => colourRoofs(buildings, roofs), (err) => console.warn('[buildings] no roof colours:', err.message)); // houses without them are still houses
     const passages = await loadPassages(ctx);
     ctx.progress('Building the houses');
     settleHeights(ctx, buildings);
@@ -69,7 +69,7 @@ export default {
       if (canopies.length) {
         const roofs = addNearby(ctx, mat, 'canopies', canopies, CANOPY_DIST, canopy);
         group.add(roofs);
-        // Shops open once the city is ready, and some take over a wall with an entrance: no canopy through their sign.
+        // Shops open later than this, and some take over a wall with an entrance: no canopy through their sign.
         let done = false;
         ctx.onUpdate(() => {
           if (done || !ctx.shops) return;
