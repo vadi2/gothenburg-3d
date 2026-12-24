@@ -11,6 +11,7 @@
 //    are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
@@ -47,7 +48,7 @@ const DETAIL = {
 const LOW = 45;          // "street level": camera less than this above the ground, m
 const UPRIGHT = 20;      // cards only below this height: seen from above, an upright picture looks squashed
 const HIDDEN = 0.7;      // share of the trees further than 50 m away that is left out in the middle of a wood
-const FAR = 1600;        // matches the fog: nothing is visible beyond
+const FAR = CLEAR;       // from the street nothing is visible beyond
 const FIRM = 254;        // raster: water, tracks and street furniture, no tree at all
 const BLOCKED = 255;     // raster: a building or road, or the margin that invented trees keep to one
 const MAX_GROVE = 1.25;  // how much denser than average a grove can get
@@ -728,12 +729,15 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   // Re-select tiles only after the camera has moved or turned noticeably; the culling frustum is
   // widened to cover the movement in between.
   let level = false; // so low that cards will do
+  let lastSeen = 0;  // m, how far trees are seen in this weather
   function select() {
     camera.updateMatrixWorld();
     camera.getWorldDirection(dir);
-    if (camera.position.distanceToSquared(lastPos) < 64 && dir.dot(lastDir) > 0.995) return;
+    const seen = Math.min(FAR, ctx.scene.fog?.far ?? FAR);
+    if (seen === lastSeen && camera.position.distanceToSquared(lastPos) < 64 && dir.dot(lastDir) > 0.995) return;
+    lastSeen = seen;
     lastPos.copy(camera.position); lastDir.copy(dir);
-    wide.fov = Math.min(camera.fov + 16, 150); wide.aspect = camera.aspect * 1.1; wide.near = 0.1; wide.far = FAR;
+    wide.fov = Math.min(camera.fov + 16, 150); wide.aspect = camera.aspect * 1.1; wide.near = 0.1; wide.far = seen;
     wide.updateProjectionMatrix();
     frustum.setFromProjectionMatrix(pv.multiplyMatrices(wide.projectionMatrix, camera.matrixWorldInverse));
     const around = [], flats = [];
@@ -747,7 +751,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     const behind = 1 - HIDDEN * Math.min(1, Math.max(0, (around50 / 2.5 - 50) / 40)); // about 2.5 ha
     for (const t of tiles) {
       const d = t.box.distanceToPoint(camera.position);
-      if (d > FAR) continue;
+      if (d > seen) continue;
       // Tiles right around the camera stay in even when off screen: their shadows may be visible.
       if (d > 30 && !frustum.intersectsBox(t.box)) continue;
       if (d < NEAR) near.push(t, d > 50 ? behind : 1);
