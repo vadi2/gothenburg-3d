@@ -7,7 +7,7 @@ import { body, leaves } from './planters.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0];
 const TEAL = flat('#33705f'), LIP = flat('#2c5f52'), SOIL = flat('#3d342b'), ROPE = flat('#94826c'), BLACK = flat('#222426'), CLOTH = flat('#d9d0bf'), FOLD = flat('#bdb29e'), POLE = flat('#d3d0c6'), PLATE = flat('#74777a');
-const STEEL = flat('#9a9e9e'), POT = flat('#33302d'), BULB = paint('#e9d9b4', 'paneLit'), TAG = flat('#e8e6df');
+const STEEL = flat('#9a9e9e'), POT = flat('#33302d'), BULB = paint('#f3ead4', 42), TAG = flat('#e8e6df');
 const GREENS = [['#5f7b3f', '#4d6a34', '#7d8f45'], ['#8f9444', '#a39b4c', '#77813a'], ['#3e5a2c', '#4d6a34', '#5a7340']].map((l) => l.map(flat));
 const HEATHS = [['#8e3f7d', '#a5548f', '#7a3269'], ['#c79aa2', '#b98792', '#d3adb2'], ['#a9b4a4', '#bcc5b6', '#97a392'], ['#b5b04a', '#c5bf5c', '#9c9a3c']].map((l) => l.map(flat));
 
