@@ -91,6 +91,17 @@ export function skylight(t, cx, cy, ax, ay, hl, hw, y, rise) {
   }
 }
 
+/** A square glass roof with four slopes, `half` from the middle to each side. */
+export function pyramid(t, cx, cy, ax, ay, half, y, rise) {
+  const sl = Math.hypot(half, rise);
+  for (const [ux, uy] of [[ax, ay], [-ay, ax], [-ax, -ay], [ay, -ax]]) { // outwards from each side
+    const at = (e) => [cx + (ux - uy * e) * half, cy + (uy + ux * e) * half], [px, py] = at(-1), [qx, qy] = at(1);
+    t.setNormal(ux * rise / sl, half / sl, -uy * rise / sl);
+    t.vert(px, y, -py, 0, 0, 0, 0); t.vert(qx, y, -qy, 2 * half, 0, 0, 0); t.vert(cx, y + rise, -cy, half, sl, 0, 0);
+    t.tri(t.nv - 3, t.nv - 2, t.nv - 1);
+  }
+}
+
 /** Coping on top of the walls and the inner face down to the sunken roof. */
 export function parapet(t, rings, inner, y1, y0, color, seed) {
   t.setColor(color); t.setFac(PLAIN, seed, 1, F_RAISED);
@@ -169,6 +180,7 @@ const CAPS = {
   dome: [[1, 0], [0.97, 0.3], [0.82, 0.62], [0.58, 0.88], [0.2, 1.02], [0.16, 1.28], [0.02, 1.65]],
   onion: [[0.95, 0], [1.1, 0.25], [1.05, 0.5], [0.72, 0.8], [0.34, 1.08], [0.12, 1.45], [0.02, 2.3]],
   hood: [[1, 0], [0.76, 0.55], [0.5, 1.4], [0.24, 2.5], [0.02, 3.8]],
+  swept: [[1, 0], [0.7, 0.4], [0.46, 0.95], [0.28, 1.6], [0.17, 2.3], [0.02, 2.36]], // cut off at the top, as under a railing
 };
 
 /**

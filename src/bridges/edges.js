@@ -2,7 +2,9 @@
 // canal, a tube railing where trams run beside it, and a parapet with blocks and a heavy chain where a street follows a small river.
 import { distSqToSegment } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { inParkHarbour } from './park-harbour.js';
 import { PATHS } from './plan.js';
+import { SLABS, SLAB_WIDTH } from './moat.js';
 
 // Stenpiren is no stone quay but a concrete deck on pillars, with water running in under it: x0, z0, x1, z1.
 const PIER_DECK = [-625, 60, -505, 172];
@@ -17,7 +19,7 @@ const KINDS = {
 };
 export const PARAPET = 0.6; // m above the street
 
-/** Gives each piece of shore in town its kind: e.edge = 'chain', 'rail', 'parapet', 'deck' (nothing stands on it) or nothing. */
+/** Gives each piece of shore in town its kind: e.edge = 'chain', 'rail', 'parapet', 'deck' or 'quay' (nothing stands on them) or nothing. */
 export function planEdges(shore, segments) {
   for (const s of segments) {
     if (s.tu || s.br || s.lv < 0 || (s.t === 'road' ? PATHS.has(s.c) || s.c === 'cycleway' || s.c === 'service' : s.c !== 'tram')) continue;
@@ -44,6 +46,7 @@ export function planEdges(shore, segments) {
     if (b.length < 4 && a[0].edge && a[0].edge === c[0].edge && follows(a[a.length - 1], b[0]) && follows(b[b.length - 1], c[0])) for (const e of b) e.edge = a[0].edge;
   }
   for (const r of runsOf(shore.edges)) if (r[0].edge && lengthOf(r) < 20) for (const e of r) e.edge = undefined;
+  for (const e of shore.edges) if (inParkHarbour(e.mx, e.mz)) e.edge = 'quay';
 }
 
 const follows = (a, b) => a.p === b.p && Math.abs(a.bx - b.ax) + Math.abs(a.bz - b.az) < 0.01;
@@ -74,8 +77,9 @@ export function drawEdges(shore, structure, chains, posts, tubes, coping, open) 
       const at = 0.4 + j * step;
       let e = run[i], l = Math.hypot(e.bx - e.ax, e.bz - e.az);
       while (at > from + l && i < run.length - 1) { from += l; e = run[++i]; l = Math.hypot(e.bx - e.ax, e.bz - e.az); }
-      const t = Math.min(1, (at - from) / l), x = e.ax + (e.bx - e.ax) * t + e.nx * 0.19, z = e.az + (e.bz - e.az) * t + e.nz * 0.19;
-      const y = e.g + (kind === 'parapet' ? PARAPET : coping);
+      const flat = e.side === 'wall', back = flat && kind === 'chain'; // by the moat the posts stand in the setts behind the slabs
+      const t = Math.min(1, (at - from) / l), off = back ? SLAB_WIDTH + 0.1 : 0.19, x = e.ax + (e.bx - e.ax) * t + e.nx * off, z = e.az + (e.bz - e.az) * t + e.nz * off;
+      const y = e.g + (kind === 'parapet' ? PARAPET : back ? 0.02 : flat ? SLABS : coping);
       if (open(x, z) || open(x + e.nx * 1.2, z + e.nz * 1.2) || open(x - e.nx * 1.2, z - e.nz * 1.2)) { last = null; continue; }
       const p = { x, y, z };
       if (kind === 'parapet') block(structure, p, e);

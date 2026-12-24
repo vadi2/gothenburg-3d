@@ -5,6 +5,8 @@ const ROWS = [
   // between the pavement and the street, one beyond the street, both open in front of the portal.
   { from: [45.7, -321.2], to: [129.4, -342.7], wide: 3, kind: 'granite', gaps: [[13.5, 16], [29.5, 43.5], [57, 59.5], [73, 75.5]], trees: [0.24, 0.78] },
   { from: [45.7, -335.2], to: [129.4, -356.7], wide: 3, kind: 'granite', gaps: [[13.5, 16], [29.5, 43.5], [57, 59.5], [73, 75.5]], trees: [0.5] },
+  // The World Culture Museum's playground (2025): the bed between the rubber and the square (world-play.js; read off a photo, lengths estimated).
+  { from: [1303.4, 1334.4], to: [1311, 1343.6], wide: 2.6, kind: 'granite', gaps: [], trees: [0.15, 0.5, 0.85] },
 ];
 
 /** [{ x, z, rot, len, wide, kind, trees: [[x, z], ...] }], the length along (sin rot, cos rot). */

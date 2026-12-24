@@ -54,7 +54,7 @@ export default {
     ctx.sky?.onChange?.((sky) => wet.forEach((m) => m.color.setScalar(sky.rain ? 0.72 : 1)));
 
     const free = (x, z, gap) => terrain.woodAt(x, z) > 0.9 && !terrain.rockAt(x, z) && !ctx.nearestRoad(x, z, CLEAR + gap) && !ctx.blockedAt(x, z);
-    const post = (x, z) => ctx.postAt?.(x, z, 0.5, 1, 0.01) || ctx.postAt?.(x, z, 0.5, -1, -0.01); // lamps, benches, the trees beside the wood
+    const post = (x, z) => ctx.postAt?.(x, z, 0.5); // lamps, benches, the trees beside the wood
     const garden = (x, z) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => ctx.blockedAt(x + 9 * Math.cos(k * 0.785), z + 9 * Math.sin(k * 0.785)));
     let job = null, placed = null, due = [];
     const blocks = new Map();
@@ -133,11 +133,12 @@ export default {
   },
 };
 
-/** Chooses a place for every boulder, log and stump, not in the garden of a house; pauses after each row. */
+/** Chooses a place for every boulder, log and stump, not in the garden of a house; no dead wood in the pens of the animal park. Pauses after each row. */
 function* place(ctx, free, garden, post) {
   const out = Object.fromEntries(Object.keys(KINDS).map((k) => [k, []]));
   const { extent_m: [x0, south, x1, north] } = yield* wait(ctx.load('meta')), z0 = -north, z1 = -south;
   const trees = new Grid(8);
+  const fenced = (x, z) => ctx.penAt && [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([u, v]) => ctx.penAt(x + u, z + v)); // the fences step aside for paths, this far
   let count = 0;
   for (const t of ctx.trees.list) { if (ctx.terrain.woodAt(t.x, t.z) > 0) trees.insert(t, t.x, t.z, t.x, t.z); if (!(++count % 500)) yield; }
   for (let j = Math.floor(z0 / SPOT); j < z1 / SPOT; j++) {
@@ -148,7 +149,7 @@ function* place(ctx, free, garden, post) {
         const x = (i + 0.15 + 0.7 * hash(i, j, 12)) * SPOT, z = (j + 0.15 + 0.7 * hash(i, j, 13)) * SPOT;
         const s = from + (to - from) * hash(i, j, 14) ** 2.2, rot = 6.283 * hash(i, j, 15), long = kind === 'log' ? 2.7 * s : 0;
         const ends = long ? [-1, -0.5, 0, 0.5, 1].map((k) => [x + Math.sin(rot) * long * k, z + Math.cos(rot) * long * k]) : [[x, z]];
-        if (!garden(x, z) && ends.every(([a, b]) => free(a, b, 0.5) && !post(a, b) && ![...trees.near(a, b, 1)].some((t) => Math.hypot(t.x - a, t.z - b) < 0.5 + s * 0.6))) out[kind].push({ x, z, s, rot });
+        if (!garden(x, z) && ends.every(([a, b]) => (kind === 'boulder' || !fenced(a, b)) && free(a, b, 0.5) && !post(a, b) && ![...trees.near(a, b, 1)].some((t) => Math.hypot(t.x - a, t.z - b) < 0.5 + s * 0.6))) out[kind].push({ x, z, s, rot });
         break;
       }
     }

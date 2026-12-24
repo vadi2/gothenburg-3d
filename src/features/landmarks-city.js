@@ -7,11 +7,12 @@ import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
 import { GUSTAF, GUSTAF_LAMPS, KING, buildGustaf } from './landmarks-city/gustaf.js';
 import { inflate } from '../core/unpack.js';
 import { ringBounds } from '../core/geo.js';
-import { BASIN, FIGURES, buildFountain } from './landmarks-city/fountain.js';
-import { BRONZES, JOHANNA, buildJets, buildJohanna } from './landmarks-city/johanna.js';
+import { BASIN, FIGURES, buildFountain, fountainWater } from './landmarks-city/fountain.js';
+import { Drops, hash, shot, thrown, waterMesh } from '../landmarks/falling-water.js';
+import { BRONZES, JOHANNA, johannaWater, buildJohanna } from './landmarks-city/johanna.js';
 import { KARL, MASKS, RIDER, buildKarl } from './landmarks-city/karl.js';
-import { PARK, bowlAt, buildPark, buildParkJets, buildReliefs, parkRows, parkSolids, wrestlersAt } from './landmarks-city/baltespannarna.js';
-import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows } from './landmarks-city/park-fountains.js';
+import { PARK, bowlAt, buildPark, buildReliefs, parkRows, parkSolids, parkWater, wrestlersAt } from './landmarks-city/baltespannarna.js';
+import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows, parkFountainWater } from './landmarks-city/park-fountains.js';
 import { buildMasthuggTower } from './landmarks-city/masthugg-tower.js';
 import { TREES, bronzes as terraceBronzes, buildSquareDetails } from './landmarks-city/square-details.js';
 import { POSTS, buildTheatre } from './landmarks-city/theatre.js';
@@ -51,14 +52,34 @@ const SIDE = { z0: 14.6, z1: 17.6, slope: 0.155 / 0.32 }; // flight down to the 
 // Poseidon's bronze basin on its round stone steps: `r` = outer radius, `top` = height of the terrace it stands on,
 // `edge` = radius of that terrace. As many steps follow as the slope of the square leaves room for.
 const FOUNTAIN = { r: 6.5, top: 0.45, edge: 9.4, rise: 0.15, tread: 0.42, steps: 6, water: 1.6 };
-const JETS = [C.spray, paint('#dfeaef', KIND.spray + 32), paint('#dfeaec', KIND.spray + 64)]; // running outward, inward, straight down
 const POSEIDON = { k: 3.6, y: 1.95 };
 const CREATURES = Array.from({ length: 6 }, (_, i) => { // mermaids and fishes by turns, looking inward past the figure
   const a = ((i + 0.5) / 6) * Math.PI * 2, x = Math.cos(a) * 4.6, z = Math.sin(a) * 4.6, fish = i % 2;
   return { k: fish ? 1.6 : 1.75, x, y: FOUNTAIN.water + (fish ? 0.12 : 0.3), z, yaw: Math.atan2(-x, -z) + (fish ? 0.35 : -0.3), mouth: fish ? [0, 0.68, 0.43] : [0.19, 0.62, 0.38] };
 });
+/** Six jets from the edge of the basin that hit him at the hips and burst into a veil of drops, a bow from every creature, the fish on his
+ * arm that spouts over his shoulder, and a shower from the shell in his hand: after photos. */
+function poseidonWater() {
+  const drops = new Drops(), { water } = FOUNTAIN, { k, y } = POSEIDON, polar = (a, r, h) => [Math.cos(a) * r, h, Math.sin(a) * r];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2, c = CREATURES[i], hit = 5.3 + 0.7 * hash(i, 3);
+    drops.jet(shot(polar(a, 4.7, water), polar(a, 0.55, hit), 0.5), 150, 0.018, 0.008);
+    for (let j = 0; j < 260; j++) { // thrown back and to the sides
+      const b = a + (hash(i, j) - 0.5) * 2.2, out = 0.2 + 2 * hash(j, i + 7) ** 1.5;
+      drops.drop(polar(b, 0.6, hit + 0.3 * (hash(j, 5) - 0.5)), [Math.cos(b) * out, 2.2 * hash(j, i) - 0.4, Math.sin(b) * out], water, 0.007 + 0.011 * hash(i + j, 4) ** 2);
+    }
+    const s = Math.sin(c.yaw), o = Math.cos(c.yaw), [mx, my, mz] = c.mouth.map((v) => v * c.k);
+    drops.jet(thrown([c.x + mx * o + mz * s, c.y + my, c.z - mx * s + mz * o], polar(a + Math.PI / 6, 2.3, water), 0.35), 90, 0.016, 0.03);
+  }
+  drops.jet(thrown([-0.385 * k, 1.9 * k + y, 0.13 * k], [-0.1 * k, water, 0.42 * k], 0.5), 260, 0.024, 0.045);
+  for (let j = 0; j < 620; j++) {
+    const a = hash(j, 8) * Math.PI * 2, r = 0.16 * k * (0.35 + 0.65 * Math.sqrt(hash(j, 9)));
+    drops.drop([0.6 * k + Math.cos(a) * r, 1.86 * k + y, 0.1 * k + Math.sin(a) * r], [0.35 * Math.cos(a) * hash(j, 3), 0, 0.35 * Math.sin(a) * hash(j, 3)], water, 0.007 + 0.012 * hash(j, 4) ** 2);
+  }
+  return drops;
+}
 const GARLAND = paint('#5e5240', KIND.granite + 64);
-const POOL = paint('#2d4d50', KIND.water + 32); // where those jets land
+const POOL = paint('#2d4d50', KIND.water + 32); // Poseidon's basin
 const FLOODLIT = KIND.bronze + 32, UNLIT = KIND.bronze + 64; // green light on the figures at night, next to none on the basin
 const WHEEL = { r: 27, hub: 31, cabins: 28, spin: 0.035 };
 
@@ -79,17 +100,21 @@ export default {
 
     site('Masthuggskyrkan', -1736, 1130, -0.0745, replace(-1736, 1130) ?? circle(-1736, 1130, 15), buildMasthugg, (mean) => mean - 0.5);
     const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, FOUNTAIN.r + 0.1, 24), buildPoseidon); // looks down Avenyn
+    const water = (site, drops) => group.add(waterMesh(ctx, drops, site));
+    water(poseidon, poseidonWater());
     const square = (h) => [[-h, -h], [h, -h], [h, h], [-h, h]].flatMap(([a, b]) => { const c = Math.cos(GUSTAF.rot), n = Math.sin(GUSTAF.rot); return [GUSTAF.x + a * c + b * n, GUSTAF.z - a * n + b * c]; });
     ctx.addCollider(Float64Array.from(square(GUSTAF.ring)), 'landmark'); // the chain round him
     const gustaf = site('Gustaf II Adolf', GUSTAF.x, GUSTAF.z, GUSTAF.rot, square(GUSTAF.slab), (p, drop) => buildGustaf(THREE, p, drop, letters), (mean, max) => max); // centred between its four lamps, facing the canal
     lights.push(...GUSTAF_LAMPS.map((l) => ['Gustaf II Adolf', ...l]));
     const brunnen = site('Järntorgsbrunnen', BASIN.x, BASIN.z, BASIN.rot, solid(BASIN.x, BASIN.z, BASIN.solid, 20), (p, drop) => buildFountain(THREE, p, drop), (mean, max) => max);
+    water(brunnen, fountainWater());
     const pool = solid(JOHANNA.x, JOHANNA.z, JOHANNA.solid, 20), high = (mean, max) => max;
     const johanna = site('Johanna', JOHANNA.x, JOHANNA.z, JOHANNA.rot, pool, (p, drop) => buildJohanna(THREE, p, drop), high);
-    site('Johanna, jets', JOHANNA.x, JOHANNA.z, JOHANNA.rot, pool, (p) => buildJets(THREE, p), high).castShadow = false;
+    water(johanna, johannaWater());
     const karl = site('Karl IX', KARL.x, KARL.z, KARL.rot, solid(KARL.x, KARL.z, KARL.solid, 12), (p, drop) => buildKarl(THREE, p, drop), (mean, max) => max);
     for (const f of PARK_FOUNTAINS) {
       const basin = site(f.name, f.x, f.z, 0, solid(f.x, f.z, f.hedge ? f.hedge.r + f.hedge.wide / 2 - 0.1 : f.r, 24), (p, drop) => buildParkFountain(THREE, p, drop, f));
+      water(basin, parkFountainWater(f));
       if (!f.hedge) continue;
       const core = hedgeCore(THREE, f);
       core.position.copy(basin.position);
@@ -99,14 +124,14 @@ export default {
     const park = site('Bältespännarparken', PARK.x, PARK.z, PARK.rot, jets, (p) => buildPark(THREE, p), middle);
     const reliefs = site('Bältespännarparken, reliefs', PARK.x, PARK.z, PARK.rot, jets, (p) => buildReliefs(THREE, p), middle);
     reliefs.castShadow = reliefs.userData.depthFirst = false;
-    site('Bältespännarparken, jets', PARK.x, PARK.z, PARK.rot, jets, (p) => buildParkJets(THREE, p), middle).castShadow = false;
+    water(park, parkWater());
     for (const ring of parkSolids()) ctx.addCollider(ring, 'landmark');
     ctx.onUpdate(function raise() { // from the first frame on: the setts are laid by then, and stay under it
       if (raise.done) return;
       raise.done = true;
       ctx.raiseGround((x, z, h) => h + bowlAt(x, z), { minx: PARK.x - PARK.bowl, maxx: PARK.x + PARK.bowl, minz: PARK.z - PARK.bowl, maxz: PARK.z + PARK.bowl });
     });
-    ctx.hedges = [...PARK_FOUNTAINS.flatMap((f) => (f.hedge ? hedgeRows(f) : [])), ...parkRows(ctx.heightAt, (await ctx.load('furniture')).points.bench)]; // yards.js plants them
+    (ctx.hedges ??= []).push(...PARK_FOUNTAINS.flatMap((f) => (f.hedge ? hedgeRows(f) : [])), ...parkRows(ctx.heightAt, (await ctx.load('furniture')).points.bench)); // yards.js plants them
     const { segments } = await ctx.load('roads'); // the map's path runs straight through the terrace wall: lead it down the stair beside the entrance
     const near = (s, k, x, z) => { const [a, b] = gotaLocal(s.p[k] / 10, -s.p[k + 1] / 10); return Math.hypot(a - x, b - z) < 1; };
     for (const s of segments) if (s.c === 'footway' && s.p.length > 3 && near(s, 0, 1.8, 27.2) && near(s, 2, 1.6, 16.4)) {
@@ -242,18 +267,6 @@ export default {
       const bronze = paint('#708f7d', UNLIT);
       p.lathe([[r - 0.23, top], [r - 0.23, 1.9], [r - 0.04, 1.9], [r - 0.02, 1.96], [r - 0.3, 1.97], [r - 0.34, 1.9], [r - 0.36, 1.2]], 72, bronze, 0, 0, 0); // behind and above the frieze
       p.cyl(r - 0.35, r - 0.35, 0.05, 72, POOL, 0, water - 0.025, 0);
-
-      const arc = (a, b, lift, wide, hex, n = 14) => p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, a.clone().add(b).multiplyScalar(0.5).setY(Math.max(a.y, b.y) + lift), b), n, wide, 6), hex);
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2, c = CREATURES[i];
-        arc(polar(a, 1.05, water + 0.15), polar(a, 4.9, water), 2.6, 0.026, JETS[0]); // from the mound to the edge
-        const s = Math.sin(c.yaw), o = Math.cos(c.yaw), [mx, my, mz] = c.mouth.map((v) => v * c.k); // from each creature towards the middle
-        arc(new THREE.Vector3(c.x + mx * o + mz * s, c.y + my, c.z - mx * s + mz * o), polar(a + Math.PI / 6, 2.3, water), 0.75, 0.024, JETS[1]);
-      }
-      // Water runs over the edge of the bowl, and spouts from the fish on his arm.
-      const { k, y } = POSEIDON;
-      for (let i = 0; i < 9; i++) { const a = i * 2.4, q = 0.16 * k * (1 + 0.1 * Math.sin(i * 5)); arc(new THREE.Vector3(0.6 * k + Math.cos(a) * q, 1.9 * k + y, 0.1 * k + Math.sin(a) * q), new THREE.Vector3(0.6 * k + Math.cos(a) * q * 1.12, water, 0.1 * k + Math.sin(a) * q * 1.12), 0, 0.016 + 0.006 * (i % 3), JETS[2], 1); }
-      arc(new THREE.Vector3(-0.385 * k, 1.9 * k + y, 0.13 * k), new THREE.Vector3(-0.3 * k, water, 0.75 * k), 2.6, 0.03, JETS[2], 20);
     }
 
     // ---------------------------------------------------------------- Götaplatsen: stairs, art museum, Konsthallen
