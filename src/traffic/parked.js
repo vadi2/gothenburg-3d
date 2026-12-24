@@ -10,6 +10,7 @@ import { inYard } from '../features/shops/yard-cafes.js';
 import { barsOf, doorways } from '../features/elbow-room.js';
 import { PART } from './models.js';
 import { besideQuay } from './quay-row.js';
+import { onSkanstorget } from './skanstorget.js';
 import { kerbParking } from './kerb-parking.js';
 
 const BAY = 2.5, DEEP = 5, FRONT = 3;   // m: a bay, and from the middle of the aisle to where it begins
@@ -85,7 +86,7 @@ function* plan(ctx, segments, landuse, pick) {
       if (Math.abs(dx * nx + dz * nz) < reach[0] && Math.abs(dx * nz - dz * nx) < reach[1]
         && Math.abs(dx * o.nx + dz * o.nz) < reach[0] && Math.abs(dx * o.nz - dz * o.nx) < reach[1]) return false;
     }
-    if (inYard(cx, cz) || !clearOfDocks(x, z, nx, nz)) return false; // people sit there
+    if (inYard(cx, cz) || onSkanstorget(cx, cz) || !clearOfDocks(x, z, nx, nz)) return false; // people sit there
     const beside = new Set([-6, 6].flatMap((e) => [-6, 6].flatMap((f) => streets.around(cx + e, cz + f))));
     for (const u of [0.05, DEEP / 2, DEEP - 0.1]) for (const w of [-1, 0, 1]) {
       const px = x + nx * u - nz * w * BAY / 2, pz = z + nz * u + nx * w * BAY / 2;
@@ -251,7 +252,7 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
       if ([-3, 0, 3].some((e) => ctx.bays?.mouth(mx + ux * e + nx * (half + 0.3), mz + uz * e + nz * (half + 0.3)))) continue; // bays there
       const wall = houses(mx, mz, nx, nz);
       if (random() > (known === 1 ? 0.92 : mood * (both && wall <= 8 ? 1 : wall <= 5 ? 0.9 : wall ? 0.4 : 0.12))) continue; // full where the houses stand at the pavement, few among villas
-      let clear = !ctx.roofAt?.(x, z) && !ctx.nearestRoad(x, z, 2.6, isPath);
+      let clear = !ctx.roofAt?.(x, z) && !streets.inBikeLane(x, z) && !ctx.nearestRoad(x, z, 2.6, isPath);
       const wide = type.width / 2, long = type.length / 2; // its sides and corners: some houses stand right at the kerb
       // Those who drive past move over to the other side: no parking where a house stands in their way there, see walls.js.
       const past = (lane.reverse ? apart : 0) + STRIP / 2 + 1.25;

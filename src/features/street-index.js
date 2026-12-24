@@ -4,6 +4,7 @@ import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { highwayLanes, isHighway, isRamp, linesOf, roadWidth } from '../core/road-width.js';
 import { roadTapers, tapered } from '../core/road-taper.js';
+import { BIKE_LANE, bikeLanesOn, withBikeLanes } from '../core/bike-lanes.js';
 import { settStreet, walkingArea, walkingOnly, WIDE } from '../core/street-stone.js';
 
 /** Older way to share out time, for branches that still import it. Use ctx.spare() instead: core/spare-time.js. */
@@ -63,6 +64,8 @@ function* indexStreets(segments, bridges) {
         const half = taper ? (taper.halves[i / 2] + taper.halves[i / 2 + 1]) / 2 : hw;
         const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw: half, kind, xz, i, cls: s.c, from, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, setts, wide: kind === MAJOR && WIDE.has(s.n) };
         from += len;
+        const bikes = kind === MAJOR ? bikeLanesOn(p) : null;
+        if (bikes) { p.bikes = bikes; p.lines = withBikeLanes(p.lines, bikes, half, !!s.ow); }
         if (kind === undefined) { // a pedestrian street: only its paving is of interest
           kerbed.push(p);
           walkGrid.insert(p, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
@@ -73,7 +76,7 @@ function* indexStreets(segments, bridges) {
         if (hasKerb) { kerbed.push(p); p.kerb = true; }
         if (kind === MAJOR) worn.push(p);
         if (kind === RAIL) tracks.push(p);
-        if (lines.length) marked.push(p);
+        if (lines.length || p.bikes) marked.push(p);
       }
     }
   }
@@ -126,6 +129,11 @@ function* indexStreets(segments, bridges) {
       for (const o of walkGrid.at(x, z)) if (o.xz !== p?.xz && distSq(o, x, z) < o.hw * o.hw) return o;
       return null;
     },
+    /** Is x,z on a bike lane that is painted on a street? */
+    inBikeLane: (x, z) => grid.at(x, z).some((p) => p.bikes?.some((b) => {
+      const off = b.side * ((z - p.az) * p.ux - (x - p.ax) * p.uz), t = (x - p.ax) * p.ux + (z - p.az) * p.uz;
+      return b.own && t > 0 && t < p.len && off > p.hw - BIKE_LANE - 1 && off < p.hw;
+    })),
     /** Nearest piece of the given kinds within r metres of its centreline. */
     nearest(x, z, r, mask) {
       let best = null, bd = r * r;
