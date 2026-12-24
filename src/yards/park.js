@@ -4,19 +4,15 @@
 // Shrubs and roses are rows for yards.js, placed by place.js; the beds are drawn by features/park-beds.js.
 import { flatToXZArray } from '../core/geo.js';
 
-// Groups of trees: outlines as x, z pairs, m. Trees are added between the mapped ones, and their crowns made to touch, by PARK in pipeline/build_trees.py.
+// Groups of trees: outlines as x, z pairs, m. Trees are added between the mapped ones, and their crowns made to touch, by PARK and BELTS in pipeline/build_trees.py.
 const GROUPS = [
-  [452, 137, 470, 131, 498, 121, 501, 128, 498, 140, 480, 145, 455, 146],                               // north of the great lawn
-  [495, 82, 508, 80, 512, 86, 505, 110, 480, 122, 455, 133, 425, 143, 445, 131, 470, 113, 485, 98],      // along the moat
-  [415, 150, 396, 166, 380, 186, 372, 212, 378, 222, 389, 196, 401, 173, 424, 158],                      // the slope to the moat, west
-  [425, 226, 439, 210, 441, 222, 437, 238, 422, 234],
-  [388, 246, 398, 236, 410, 241, 413, 254, 408, 264, 392, 264],
-  [477, 205, 492, 204, 499, 212, 497, 228, 488, 238, 478, 222],                                          // north of the fountain
-  [508, 223, 520, 221, 530, 235, 550, 250, 546, 257, 530, 250, 514, 238],                                // east of the fountain
-  [576, 240, 590, 226, 597, 209, 600, 224, 591, 248, 577, 257],
-  [634, 80, 640, 110, 638, 150, 632, 185, 620, 207, 612, 212, 624, 190, 630, 165, 631, 130],             // along the fence to Nya Allén
-  [442, 290, 456, 283, 474, 284, 480, 300, 480, 325, 472, 338, 456, 332, 446, 312],                      // the wood with the winding paths
+  [452, 137, 470, 131, 498, 121, 501, 128, 498, 140, 480, 145, 455, 146], // north of the great lawn
+  [495, 82, 508, 80, 512, 86, 505, 110, 480, 122, 455, 133, 425, 143, 445, 131, 470, 113, 485, 98], // along the moat
+  [477, 205, 492, 204, 499, 212, 497, 228, 488, 238, 478, 222], // north of the fountain
+  [508, 223, 520, 221, 530, 235, 550, 250, 546, 257, 530, 250, 514, 238], // east of the fountain
   [482, 345, 492, 316, 498, 330, 482, 362],
+  [408, 146, 420, 157, 426, 176, 440, 192, 441, 238, 430, 260, 409, 270, 407, 312, 409, 345, 404, 375, 384, 381, 377, 352, 374, 320, 367, 275, 373, 235, 367, 206, 383, 165], // the belt along the moat
+  [632, 62, 641, 62, 643, 120, 640, 172, 631, 202, 615, 232, 602, 260, 577, 257, 578, 242, 590, 228, 598, 209, 612, 204, 624, 188, 630, 165, 630, 120], // the belt along the fence to Nya Allén
 ];
 // Rose gardens: roses along both sides of the paths in here, `rows` deep.
 const ROSES = [
