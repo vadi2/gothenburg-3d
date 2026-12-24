@@ -77,10 +77,11 @@ export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut },
   // o* = height above the ground, h* = ground height at the corner. ok = edges known to fit (1 ab, 2 bc, 4 ca).
   const add = (ax, oa, az, ha, bx, ob, bz, hb, cx, oc, cz, hc, ok) => {
     const area = Math.abs((bx - ax) * (cz - az) - (bz - az) * (cx - ax)) / 2;
-    if (area < 0.01) ok = 7; // a sliver covers nothing, and splitting one can go on forever
     if (!(ok & 1) && edgeFits(ax, az, ha, bx, bz, hb)) ok |= 1;
     if (!(ok & 2) && edgeFits(bx, bz, hb, cx, cz, hc)) ok |= 2;
     if (!(ok & 4) && edgeFits(cx, cz, hc, ax, az, ha)) ok |= 4;
+    // A sliver under 2 mm wide covers nothing, and laid across a dip it would stand up as a strip.
+    if (ok !== 7 && area < 0.01 && area < 0.001 * Math.sqrt(Math.max((bx - ax) ** 2 + (bz - az) ** 2, (cx - bx) ** 2 + (cz - bz) ** 2, (ax - cx) ** 2 + (az - cz) ** 2))) return;
     if (green && unpaved(ax, az, bx, bz, cx, cz)) return;
     if (ok === 7) {
       if (area > 2 && !insideFits(ax, az, ha, bx, bz, hb, cx, cz, hc)) {
