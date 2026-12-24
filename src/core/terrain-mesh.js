@@ -54,14 +54,19 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf, fi
   return { ...field, pavedAt, openAt };
 }
 
-// The canal at Rosenlund, down its middle. The map of paved ground has cells of 32 m and takes the water for half a lawn, which
-// spread over the quays; they are stone and asphalt on both sides (docs/reference/rosenlund-canal.md).
-const STONE = [-780, 597, -715, 625, -645, 690, -600, 708, -490, 725], REACH = 38; // m
+// The canal at Rosenlund, down its middle, then the town side of the moat, 12 m inland, and Kungstorget. The map of paved ground
+// has cells of 32 m and takes the water for half a lawn, which spread over the quays; they are stone and asphalt (docs/reference/
+// rosenlund-canal.md, moat-sides.md). The parks across the moat keep their lawns, which are drawn on top.
+const STONE = [
+  [38, [-780, 597, -715, 625, -645, 690, -600, 708, -490, 725]],
+  [24, [-315, 712, -172, 672, -111, 647, -61, 543, -26, 509, 94, 517, 125, 533, 135, 489, 159, 409, 208, 373, 242, 343, 338, 336, 327, 239, 338, 191, 358, 145, 463, 73, 445, 58, 425, 14]],
+  [30, [45, 485, 105, 480, 120, 440]],
+]; // [how far to either side, x, z, ...], m
 function stoneQuays(pave, { step, cols, rows }, cell, x0, z0) {
   const side = cell * step;
-  for (let r = Math.max(0, Math.floor((500 - z0) / side)); r <= Math.min(rows - 1, (800 - z0) / side); r++) for (let c = Math.max(0, Math.floor((-850 - x0) / side)); c <= Math.min(cols - 1, (-420 - x0) / side); c++) {
+  for (let r = Math.max(0, Math.floor((0 - z0) / side)); r <= Math.min(rows - 1, (800 - z0) / side); r++) for (let c = Math.max(0, Math.floor((-850 - x0) / side)); c <= Math.min(cols - 1, (500 - x0) / side); c++) {
     const x = x0 + c * side, z = z0 + r * side;
-    for (let i = 0; i + 3 < STONE.length; i += 2) if (distSqToSegment(x, z, ...STONE.slice(i, i + 4)) < REACH * REACH) { pave[r * cols + c] |= 0xf0; break; }
+    if (STONE.some(([reach, line]) => line.some((_, i) => i % 2 === 0 && i + 3 < line.length && distSqToSegment(x, z, ...line.slice(i, i + 4)) < reach * reach))) pave[r * cols + c] |= 0xf0;
   }
 }
 
