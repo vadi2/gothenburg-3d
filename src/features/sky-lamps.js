@@ -54,7 +54,7 @@ function glow(THREE, ctx, lights, uniforms, first) {
     const x = lights[3 * i], z = lights[3 * i + 2], y = ctx.heightAt(x, z);
     heads.set([x, lights[3 * i + 1] - 0.05, z], 3 * i);
     // Above pavements (0.22) and tram platforms (0.3); far away = not drawn.
-    pools.set([x, ctx.lampsNoPool?.has(first + i) ? -1e5 : y + 0.32, z], 3 * i);
+    pools.set([x, ctx.lampsNoPool?.has(first + i) || ctx.bridges?.humped(x, z) ? -1e5 : y + 0.32, z], 3 * i);
     slopes[2 * i] = (ctx.heightAt(x + 4, z) - ctx.heightAt(x - 4, z)) / 8;
     slopes[2 * i + 1] = (ctx.heightAt(x, z + 4) - ctx.heightAt(x, z - 4)) / 8;
   }
