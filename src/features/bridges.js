@@ -22,6 +22,7 @@ import { tiltDecks, untwisted } from '../bridges/tilt.js';
 import { besideRoads } from '../bridges/beside-road.js';
 import { isHighway, isRamp, linesOf, MERGE_LINE, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
+import { bendRails, trackEnds } from '../core/rail-curve.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { DROP, lowWater } from '../core/low-water.js';
 import { atSteps, drawSteps } from '../bridges/water-steps.js';
@@ -120,6 +121,8 @@ export default {
     for (const d of decks) if (isStone(d)) d.sides = sides; else if (isIron(d)) d.sides = ironSides; else if (isVasa(d)) d.sides = vasaSides; else if (isKampe(d)) d.sides = kampeSides;
     taperDecks(segments, decks);
     const cuts = besideRoads(decks.filter((d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway'));
+    const ends = trackEnds(segments);
+    for (const d of decks) if (d.rail && d.s.c === 'tram') d.rails = bendRails(d.pts, d.s, ends);
     for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts);
     for (const d of decks) if (d.wet === 0 || d.major) drawLines(d, lines, deckAt);
     for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
@@ -199,7 +202,7 @@ export default {
       owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, heightOn: (s, x, z, within) => (poolStreets.has(s) ? floorAt(x, z, s.br ? Infinity : undefined) ?? undefined : heightOn(s, x, z, within)), trackAt, inWater, poolAt: floorAt, pierAt: (x, z) => platforms.at(x, z), berths: pontoons.berths,
       ownMast: (x, z) => masts.some((p) => Math.hypot(p.x - x, p.z - z) < 1), // drawn with the bridge
       humped: (x, z) => !!deckAt(x, z)?.piece.d.sides, // a flat pool of lamplight would cut into this deck and lie on the air beside it: sky-lamps.js
-      list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts })),
+      list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts, rails: d.rails })),
       railways: decks.filter((d) => d.s.t === 'rail' && d.s.c !== 'tram').map((d) => d.pts), // track-beds.js lays their ballast
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
@@ -818,14 +821,15 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     const w = hw + 0.4;
     structure.quad(p.x + p.nx * w, p.y - 0.3, p.z + p.nz * w, p.x - p.nx * w, p.y - 0.3, p.z - p.nz * w, p.x - p.nx * w, p.y, p.z - p.nz * w, p.x + p.nx * w, p.y, p.z + p.nz * w, 'wood');
   }
+  // The rails of a tram, seen from afar; near the camera track-beds.js lays better ones on them.
+  for (let i = 0, r = d.rails ?? []; i < r.length - 1; i++) if (r[i].piece) for (const o of [-0.72, 0.72]) surface.strip(r[i], r[i + 1], o + 0.045, o - 0.045, 0.13, 'steel');
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], q = a.piece;
     if (!q) continue; // on the ground: roads.js
     // A footway on a ramp for cars ends where the roadway begins, and reaches up to it where there is a gap: see beside-road.js.
     const path = d.land && !rail && (PATHS.has(s.c) || s.c === 'cycleway'), [reachL, reachR] = reach(q, hw, 1);
     const cut = path ? cuts(a, b, Math.max(reachL, reachR), hw) : null;
-    if (rail && s.c === 'tram') for (const o of [-0.72, 0.72]) surface.strip(a, b, o + 0.06, o - 0.06, 0.13, 'steel');
-    else if (rail) railStrips((o, half, up, c) => surface.strip(a, b, o + half, o - half, 0.13 + up, c), s.c === 'unknown');
+    if (d.rails) { /* below */ } else if (rail) railStrips((o, half, up, c) => surface.strip(a, b, o + half, o - half, 0.13 + up, c), s.c === 'unknown');
     else if (cut) for (const { a: p, b: e, free } of cut) for (const f of free) {
       const [r0, l0, r1, l1, up] = within(f, reachL, reachR);
       if (l0 <= r0 && l1 <= r1) continue;

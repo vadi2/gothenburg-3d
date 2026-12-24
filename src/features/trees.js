@@ -1,6 +1,6 @@
 // Trees. Nearly all of them stand where they stand in reality: 80,000 are mapped one by one (pipeline/build_trees.py).
-// Woods are only partly mapped, so they are filled up, and so are yards and parks where satellites see tree crowns;
-// other places without any mapped tree get invented ones.
+// Woods are only partly mapped, so they are filled up, and so are yards and parks, but only where the aerial photo
+// shows crowns (pipeline/crowns.py): lawns and glades stay as open as they are.
 //
 // 1. Everything is painted into one coarse raster: planting zones first, then no-go areas
 //    (buildings, water, roads, rails, pitches), so testing a candidate spot is one array read.
@@ -46,8 +46,7 @@ const HIDDEN = 0.7;      // share of the trees further than 50 m away that is le
 const FAR = 1600;        // matches the fog: nothing is visible beyond
 const FIRM = 254;        // raster: water, tracks and street furniture, no tree at all
 const BLOCKED = 255;     // raster: a building or road, or the margin that invented trees keep to one
-const SURVEY = 128;      // m; no mapped tree within about this distance means that nobody has mapped the trees there
-const MAX_GROVE = 2.2;   // how much denser than average a grove can get
+const MAX_GROVE = 1.25;  // how much denser than average a grove can get
 
 // Planting zones: trees per hectare and species mix [linden, birch] (the rest is spruce), painted in this
 // order, so later entries win where areas overlap (a lawn inside a park, a pitch inside a school yard).
@@ -65,11 +64,12 @@ const ZONES = [
 ];
 const WOOD = ZONES.length; // its raster value
 const YARD = { perHa: 0, mix: [0.45, 0.4], size: 0.85 }; // ground without any mapped use: trees only where the cover says so
-const COVER = 64;        // raster flag: satellites see mostly tree crowns here
+const COVER = 64;        // raster flag: the aerial photo shows tree crowns here
+const APART = 6;         // m from a mapped tree to one that is filled in outside woods: there its own crown is what the photo shows
 const LEAFY = 65;        // so at least this many trees per hectare there, or LEAFIER times as many as elsewhere in that zone
 const LEAFIER = 1.5;
 const CROWDED = 1.6;     // in a wood crowns grow into each other: this much wider than on a tree by itself
-const TOUCHING = 1.25;   // and this much where satellites see crowns outside woods
+const TOUCHING = 1.25;   // and this much where the photo shows crowns outside woods
 const PATIENCE = 600;    // frames to wait for the tram masts, at most
 const NO_TREES = new Set(['pitch', 'playground', 'gravel', 'track', 'tee', 'green', 'bunker', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'marina', 'plant_nursery']);
@@ -233,7 +233,8 @@ function* plant(mask, mapped, ctx, segments) {
   const bucket = (x, z) => (Math.floor((z - mask.minz) / B) + 1) * bw + Math.floor((x - mask.minx) / B) + 1;
   function crowded(x, z, d) {
     const k = bucket(x, z);
-    for (let j = -bw; j <= bw; j += bw) for (let i = -1; i <= 1; i++) {
+    const n = Math.ceil(d / B);
+    for (let j = -n * bw; j <= n * bw; j += bw) for (let i = -n; i <= n; i++) {
       for (let t = taken.get(k + i + j); t; t = t.next) if ((t.x - x) ** 2 + (t.z - z) ** 2 < d * d) return true;
     }
     return false;
@@ -258,7 +259,7 @@ function* plant(mask, mapped, ctx, segments) {
     const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: sp === SPRUCE ? 1 : wood ? CROWDED : mask.covered(x, z) ? TOUCHING : 1, next: undefined }; // spruces stay slim: their branches reach down to the rider
     if (inRack(x, z)) return;
     trees.push(t);
-    if (sunk !== undefined) return;
+    if (sunk !== undefined) { t.next = null; return; } // null: not in a bucket yet
     const k = bucket(x, z);
     t.next = taken.get(k);
     taken.set(k, t);
@@ -309,7 +310,7 @@ function* plant(mask, mapped, ctx, segments) {
     const m = new Map(), key = (x, z) => Math.floor(x / size) * 4096 + Math.floor(z / size);
     return { add(x, z) { const k = key(x, z); m.set(k, (m.get(k) || 0) + 1); }, at: (x, z) => m.get(key(x, z)) || 0 };
   };
-  const survey = count(SURVEY), dense = count(32), noFirs = count(64); // the last: where a photo shows no conifers
+  const dense = count(32), noFirs = count(64); // the last: where a photo shows no conifers
 
   let n = 0;
   const { young = [], ...grown } = mapped;
@@ -317,7 +318,7 @@ function* plant(mask, mapped, ctx, segments) {
     if (++n % 200 === 0) yield;
     const mx = p[i] / 10, mz = -p[i + 1] / 10;
     rand = from(p[i], p[i + 1]);
-    survey.add(mx, mz); dense.add(mx, mz);
+    dense.add(mx, mz);
     if (kind === 'leafy' || kind === 'scrub') noFirs.add(mx, mz);
     if (kind === 'clipped') {
       const r = kerbside(mx, mz), stood = trees.length;
@@ -330,7 +331,7 @@ function* plant(mask, mapped, ctx, segments) {
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
     const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
-    const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'pine' ? SPRUCE : kind === 'leafy' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'needle' ? SPRUCE : kind === 'birch' ? BIRCH : wood && kind === 'any' && pick > 0.67 ? SPRUCE : pick > birch ? BIRCH : LINDEN;
+    const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'pine' ? SPRUCE : kind === 'leafy' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'needle' || kind === 'cityneedle' ? SPRUCE : kind === 'birch' ? BIRCH : wood && kind === 'any' && pick > 0.67 ? SPRUCE : pick > birch ? BIRCH : LINDEN;
     // Trees against a wall or in a narrow yard stay small; along a street they are of one age.
     const size = kind === 'scrub' ? 0.42 + rand() * 0.38 : kind === 'pine' ? 0.5 + rand() * 0.15 : wood ? 0.8 + rand() * 0.5 : kind === 'broad' ? 0.85 + rand() * 0.25 : m === BLOCKED ? 0.6 + rand() * 0.25 : 0.65 + rand() * 0.45;
     const stood = trees.length, low = kind === 'scrub' && (sp === LINDEN || rand() < 0.3);
@@ -346,23 +347,22 @@ function* plant(mask, mapped, ctx, segments) {
   }
   ctx.stats.treesMapped = trees.length;
 
-  // Woods are filled up, and what nobody has mapped is invented: a jittered grid, thinned by smooth noise into groves and glades.
-  const unmapped = (x, z) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (survey.at(x + i * SURVEY, z + j * SURVEY)) return false; return true; };
+  // Where the photo shows crowns and nobody has mapped them all: a jittered grid, thinned a little by smooth noise.
   for (let z = mask.minz; z < mask.maxz; z += STEP) {
     yield;
     for (let x = mask.minx; x < mask.maxx; x += STEP) {
       const px = x + grid() * STEP, pz = z + grid() * STEP, roll = grid();
       const m = mask.at(px, pz);
-      if (m >= FIRM || (m === 0 && !mask.covered(px, pz))) continue;
+      if (m >= FIRM || !mask.covered(px, pz)) continue;
       const zone = ZONES[m - 1] ?? YARD, share = (STEP * STEP) / 10000;
-      const wood = m === WOOD, leafy = wood || mask.covered(px, pz);
-      const perHa = leafy && !wood ? Math.max(LEAFY, zone.perHa * LEAFIER) : zone.perHa;
+      const wood = m === WOOD;
+      const perHa = wood ? zone.perHa : Math.max(LEAFY, zone.perHa * LEAFIER);
       if (roll > perHa * MAX_GROVE * share) continue; // cheap reject before the noise
-      // Under a closed roof of leaves the trees stand evenly, with a glade here and there; elsewhere in groves.
+      // Under a closed roof of leaves the trees stand evenly.
       const lump = noise(px / 38, pz / 38);
-      const grove = leafy ? Math.min(1.25, Math.max(0.35, lump * 4)) : Math.min(MAX_GROVE, Math.max(0.08, (lump - 0.3) * 5));
-      const there = leafy ? dense.at(px, pz) * 9.8 : 0; // mapped trees per hectare around here
-      if (roll > (perHa * grove - there) * share || (!leafy && !unmapped(px, pz)) || crowded(px, pz, 3.2)) continue;
+      const grove = Math.min(MAX_GROVE, Math.max(0.35, lump * 4));
+      const there = dense.at(px, pz) * 9.8; // mapped trees per hectare around here
+      if (roll > (perHa * grove - there) * share || crowded(px, pz, wood ? 3.2 : APART)) continue;
       rand = from(Math.round(px * 10), Math.round(pz * 10));
       const k = patch(px, pz, 0.6);
       add(px, pz, k < zone.mix[0] ? LINDEN : k < zone.mix[0] + zone.mix[1] ? BIRCH : noFirs.at(px, pz) ? LINDEN : SPRUCE, zone.size * (0.7 + rand() * 0.55));
@@ -390,7 +390,7 @@ function* plant(mask, mapped, ctx, segments) {
   const gone = new Set();
   for (const t of trees) {
     if (++n % 5000 === 0) yield;
-    if (!('next' in t)) { const k = bucket(t.x, t.z); t.next = taken.get(k); taken.set(k, t); } // plants on the verges and on court lawns
+    if (!('next' in t) || t.next === null) { const k = bucket(t.x, t.z); t.next = taken.get(k); taken.set(k, t); } // plants on the verges and on court lawns
   }
   for (const m of masts() ?? []) {
     if (++n % 500 === 0) yield;
