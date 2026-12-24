@@ -20,6 +20,7 @@ same photo are more reliable than any single value.
 | [suburbs.md](suburbs.md) | 1950s to 1970s: flat roofs, bands of windows, dark brick and hedges; Högsbo lies in closed forest |
 | [jattesten.md](jattesten.md) | Grey slabs of about 1955 with blue, green or lemon stairwells, balconies on the sunny side; the shops with the tall chimney |
 | [tolered.md](tolered.md) | The 200 m row at Gamla Björlandavägen with red and green garages; two rows of yellow brick with green balconies |
+| [villa-walls.md](villa-walls.md) | Colours of the villas on western Hisingen, read house by house off leaning aerial photos: most of what can be read is white |
 | [kung-sverre.md](kung-sverre.md) | Row houses of about 1970 in a valley: red brick, dark boards, steep dark roofs with pairs of zinc dormers |
 | [ovre-eriksberg.md](ovre-eriksberg.md) | White, cream and yellow plaster in every slab and block between Biskopsgatan and Säterigatan, no brick; which have balconies or box dormers |
 | [sannegarden-slabs.md](sannegarden-slabs.md) | Light plaster slabs of the 1940s without balconies, box dormers near the ends; two in dark brick |
