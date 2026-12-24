@@ -1,6 +1,13 @@
 // For districts listed house by house: [x east, z south, look, height in decimetres where the map only guesses it, 1 to use that height even so],
 // x and z the middle of the box around the house, in metres.
 
+/** The middle of the box around the ring `r`, x east and z south in metres. */
+export function boxMiddle(r) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
+  return [(x0 + x1) / 20, -(y0 + y1) / 20];
+}
+
 /** Sets look and height of the listed `houses`. `looks`: the district's table. Returns how many were found. */
 export function settleHouses(buildings, houses, looks) {
   const xs = houses.map((h) => h[0]), zs = houses.map((h) => h[1]), near = 300; // no house is longer than that
@@ -10,9 +17,7 @@ export function settleHouses(buildings, houses, looks) {
     if (b.mh || b.look) continue;
     const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;
     if (x < west || x > east || z < north || z > south) continue;
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
-    const house = houses.find(([hx, hz]) => Math.abs((x0 + x1) / 20 - hx) < 2 && Math.abs((y0 + y1) / 20 + hz) < 2);
+    const [cx, cz] = boxMiddle(r), house = houses.find(([hx, hz]) => Math.abs(cx - hx) < 2 && Math.abs(cz - hz) < 2);
     if (!house) continue;
     const look = looks[house[2]];
     b.look = house[2]; found++;
