@@ -1,4 +1,4 @@
-// What stands on a grave: six kinds of stone, the writing on them, a small bed with flowers, a lantern. Metres, front towards +z, foot at y = 0.
+// What stands on a grave: six kinds of stone, the writing on them, the frame round it, a small bed with flowers, a lantern. Metres, front towards +z, foot at y = 0.
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const paint = (T, g, colour) => {
@@ -38,6 +38,22 @@ export const STONES = {
   tall: { size: [0.44, 1.75, 0.44], face: [0.72, 0.245, 0, 0.3], make: (T) => model(T, [[box(T, 0.78, 0.26, 0.78, 0, 0.08, 0), grey(T, 0.75)], [box(T, 0.6, 0.18, 0.6, 0, 0.29, 0), grey(T, 0.9)], [new T.CylinderGeometry(0.22, 0.33, 1.3, 4, 1).rotateY(Math.PI / 4).toNonIndexed().translate(0, 1.02, 0), grey(T, 1)], [new T.ConeGeometry(0.22, 0.17, 4).rotateY(Math.PI / 4).toNonIndexed().translate(0, 1.755, 0), grey(T, 1)]]) },
   cross: { size: [0.3, 1.1, 0.16], face: [0.25, 0.172, 0, 0.3], make: (T) => model(T, [[box(T, 0.56, 0.36, 0.34, 0, 0.13, 0), grey(T, 0.82)], [slab(T, [[-0.075, 0.3], [0.075, 0.3], [0.065, 0.82], [0.27, 0.81], [0.27, 0.95], [0.065, 0.94], [0.07, 1.16], [-0.07, 1.16], [-0.065, 0.94], [-0.27, 0.95], [-0.27, 0.81], [-0.065, 0.82]], 0.14), grey(T, 1)]]) },
 };
+
+/** The frame round a grave, 1 m wide and 1 m long, with its stone at the back: a kerb of granite and gravel inside. */
+export function frame(T) {
+  const k = 0.06, high = 0.1, parts = [];
+  for (const x of [-0.5 + k / 2, 0.5 - k / 2]) parts.push([box(T, k, high, 1, x, high / 2 - 0.02, 0.5), grey(T, 0.62)]);
+  for (const z of [k / 2, 1 - k / 2]) parts.push([box(T, 1 - 2 * k, high, k, 0, high / 2 - 0.02, z), grey(T, 0.62)]);
+  parts.push([new T.PlaneGeometry(1 - 2 * k, 1 - 2 * k).rotateX(-Math.PI / 2).translate(0, high * 0.4, 0.5), grey(T, 1)]);
+  return model(T, parts);
+}
+
+/** The same from further off: flat, a rim and what is inside. plain: one square only. */
+export function frameAfar(T, plain) {
+  const flat = (w, l, x, z) => new T.PlaneGeometry(w, l).rotateX(-Math.PI / 2).translate(x, 0.06, z), k = 0.08;
+  if (plain) return model(T, [[flat(1, 1, 0, 0.5), grey(T, 0.93)]]);
+  return model(T, [[flat(k, 1, k / 2 - 0.5, 0.5), grey(T, 0.62)], [flat(k, 1, 0.5 - k / 2, 0.5), grey(T, 0.62)], [flat(1 - 2 * k, k, 0, k / 2), grey(T, 0.62)], [flat(1 - 2 * k, k, 0, 1 - k / 2), grey(T, 0.62)], [flat(1 - 2 * k, 1 - 2 * k, 0, 0.5), grey(T, 1)]]);
+}
 
 /** A name and two dates, as marks too small to read: 1 m wide, in the plane z = 0. */
 export function writing(T) {

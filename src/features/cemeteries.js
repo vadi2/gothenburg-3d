@@ -3,13 +3,15 @@
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { placeGraves, stoneParts, hedgeParts } from '../yards/graves.js';
-import { STONES, writing, bed, flowers, lantern } from '../yards/grave-models.js';
+import { STONES, writing, frame, frameAfar, bed, flowers, lantern } from '../yards/grave-models.js';
 
 // m: to where stones are boxes, are drawn at all (as one flat face), have their own shape, have small things on them; stones at once
 const LEVELS = { standard: { reach: 150, afar: 330, fine: 38, small: 26, room: 6000 }, cinematic: { reach: 260, afar: 600, fine: 80, small: 50, room: 16000 } };
 const STEP = 6, LEAP = 30, MAX_ABOVE = 160; // m
 // Grey, dark and black granite, the red of Bohuslän, a pale grey. Linear.
 const GRANITE = [[0.33, 0.325, 0.315], [0.27, 0.268, 0.265], [0.4, 0.39, 0.37], [0.085, 0.087, 0.092], [0.028, 0.029, 0.031], [0.2, 0.115, 0.095], [0.27, 0.195, 0.165], [0.47, 0.46, 0.44]];
+// The gravel in a frame: reddish, grey, dark slate, nearly white, and green plants instead. Linear.
+const INSIDE = [[0.36, 0.27, 0.21], [0.4, 0.31, 0.25], [0.32, 0.29, 0.26], [0.27, 0.27, 0.27], [0.12, 0.125, 0.135], [0.56, 0.52, 0.46], [0.13, 0.17, 0.06]];
 const PETALS = [[0.75, 0.08, 0.06], [0.85, 0.82, 0.78], [0.8, 0.28, 0.42], [0.85, 0.55, 0.06], [0.3, 0.16, 0.55], [0.75, 0.05, 0.16]];
 
 export default {
@@ -20,8 +22,9 @@ export default {
     if (!terrain) return;
     const stone = ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true }), 'plaster-rough', { relief: 0.5 }), plain = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const ink = new THREE.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-    ctx.sky?.onChange?.((sky) => { for (const m of [stone, plain]) m.color.setScalar(sky.rain ? 0.72 : 1); });
-    for (const m of [stone, plain, ink]) ctx.prepare(likeMesh(m));
+    const lying = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    ctx.sky?.onChange?.((sky) => { for (const m of [stone, plain, lying]) m.color.setScalar(sky.rain ? 0.72 : 1); });
+    for (const m of [stone, plain, ink, lying]) ctx.prepare(likeMesh(m));
 
     const meshes = {};
     const make = (name, geometry, material, room, shadow) => {
@@ -48,6 +51,7 @@ export default {
       face.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(18).fill(1), 3));
       face.attributes.normal.array.set(Array(6).fill([0, 0.5, 0.86]).flat());
       make('afar', face, plain, 4 * level.room, false);
+      make('frame', frame(THREE), lying, near, false); make('frame-far', frameAfar(THREE), lying, level.room, false); make('frame-afar', frameAfar(THREE, true), lying, 4 * level.room, false);
       const small = Math.ceil(level.small ** 2 * 0.35);
       make('writing', writing(THREE), ink, small, false);
       make('bed', bed(THREE), plain, small, false); make('flowers', flowers(THREE), plain, small, false); make('lantern', lantern(THREE), plain, small, false);
@@ -57,7 +61,7 @@ export default {
       for (const it of hedges) { it.hedge = true; grid.insert(it, it.x, it.z, it.x, it.z); }
       ctx.posts.push({ kind: 'grave', items: graves, shade: [], parts: stoneParts });
       if (ctx.hedgeLook) ctx.posts.push({ kind: 'planting', items: hedges, shade: [], parts: hedgeParts });
-      ctx.stats.graves = { graves: graves.length, hedges: hedges.length };
+      ctx.stats.graves = { graves: graves.length, frames: graves.filter((g) => g.frame).length, hedges: hedges.length };
     }
 
     const m = new THREE.Matrix4(), q = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
@@ -75,6 +79,10 @@ export default {
       it.box = Float32Array.from(m.makeBasis(X.set(c * k * w, 0, -s * k * w), Y.set(0, tall * high, 0), Z.set(s * k * d, 0, c * k * d)).setPosition(it.x, y, it.z).elements);
       const g = GRANITE[Math.floor(pick * 0.999 * (it.kind === 'rough' ? 3 : GRANITE.length))], v = 0.88 + 0.24 * ((it.luck * 331) % 1);
       it.tint = g.map((a) => a * v);
+      if (!it.frame) return;
+      const [long, wide] = it.frame, at = (a, b) => ground(it.x + c * a + s * b, it.z - s * a + c * b), y0 = at(0, -it.back), y1 = at(0, long - it.back), across = at(wide / 2, long / 2 - it.back) - at(-wide / 2, long / 2 - it.back);
+      it.framePlace = Float32Array.from(m.makeBasis(X.set(c * wide, across, -s * wide), Y.set(0, 1, 0), Z.set(s * long, y1 - y0, c * long)).setPosition(it.x - s * it.back, y0, it.z - c * it.back).elements);
+      it.frameTint = INSIDE[Math.floor(((it.luck * 613) % 1) * INSIDE.length)].map((a) => a * v);
     }
     /** The small things of a grave: a list of [mesh, place, colour]. */
     function smallOf(it) {
@@ -112,6 +120,7 @@ export default {
         if (d > level.reach) continue;
         if (!it.place) look(it);
         if (it.hedge) { if (d < 125) add('hedge', it.place, it.tint); continue; }
+        if (it.frame) add(d > level.fine ? 'frame-far' : 'frame', it.framePlace, it.frameTint);
         if (d > level.fine) { add('far', it.box, it.tint); continue; }
         add(it.kind, it.place, it.tint);
         if (d < level.small) for (const part of it.small ??= smallOf(it)) add(...part);
@@ -124,10 +133,11 @@ export default {
           if (it.hedge || d < level.reach - LEAP || d > level.afar) continue;
           if (!it.place) look(it);
           add('afar', it.box, it.tint);
+          if (it.frame) add('frame-afar', it.framePlace, it.frameTint);
         }
       }
       for (const k in meshes) {
-        if (k === 'afar' && !leap) continue;
+        if (k.endsWith('afar') && !leap) continue;
         const mesh = meshes[k];
         mesh.count = count[k] ?? 0;
         mesh.visible = mesh.count > 0;
