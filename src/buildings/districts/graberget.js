@@ -38,7 +38,7 @@ const HOUSES = [
   // Blåsutgatan: the gallery house round a yard, the slabs, the row along Kabelgatan (one outline with a wooden house of the 1930s in it)
   [-2671, 1603, 'blasut', 7], [-2654, 1678, 'blasut', 7], [-2694, 1686, 'blasut', 7], [-2733, 1694, 'blasut', 7], [-2770, 1707, 'blasut', 7], [-2594, 1730, 'blasut', 4],
   // Seglaregatan: three tall ones, two long low ones
-  [-2768, 1809, 'seglare', 7], [-2822, 1858, 'seglare', 7], [-2791, 1915, 'seglare', 7], [-2843, 1823, 'seglare', 4], [-2871, 1910, 'seglare', 4],
+  [-2768, 1809, 'seglare', 7], [-2822, 1858, 'seglare', 7], [-2791, 1915, 'seglare', 7], [-2843, 1815, 'seglare', 4], [-2871, 1910, 'seglare', 4],
   [-2394, 1894, 'graLow', 1],
   [-2665, 1859, 'cistern', 2],
 ];
