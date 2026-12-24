@@ -138,6 +138,13 @@ fn shopRoom(uv: vec2f, ray: vec3f, w: f32, cone: f32, light: vec3f, day: vec3f) 
   return c * (light + day * 0.12 / (0.6 + h.z));
 }
 
+/// Height of the folds in cloth: soft bellies with narrow creases between them, longer down than across.
+fn creases(uv: vec2f) -> f32 {
+  let q = uv + (vec2f(noise(uv * 3.0, 31u), noise(uv * 3.0, 57u)) - 0.5) * 0.16;
+  let a = 2.0 * noise(q * vec2f(9.0, 2.2), 5u) - 1.0; let b = 2.0 * noise(q * vec2f(15.0, 7.0), 8u) - 1.0; // rounded at the bottom, or they look drawn
+  return (sqrt(sqrt(a * a + 0.011)) - 0.32) * 0.95 + sqrt(b * b + 0.03) * 0.25;
+}
+
 fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
   var s: Surf;
   let t = &tris[h.tri]; let a = &attrs[h.tri]; let inst = &instances[h.inst];
@@ -153,8 +160,9 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
   let m = materials[s.mat];
   var uv = unpack2x16float((*a).uv[0]) * w + unpack2x16float((*a).uv[1]) * h.u + unpack2x16float((*a).uv[2]) * h.v;
   let vc = unpack4x8unorm((*a).color);
-  let tint = toLinear(unpack4x8unorm((*inst).tint).rgb);
-  s.albedo = toLinear(vc.rgb) * m.color * tint;
+  // Of a person (no alpha), the colour is that of the coat alone.
+  let tint = toLinear(unpack4x8unorm((*inst).tint).rgb); let person = ((*inst).tint >> 24u) == 0u; let dyed = person && (m.flags & F_DYE) != 0u;
+  s.albedo = toLinear(vc.rgb) * select(m.color, vec3f(1.0), dyed) * select(tint, vec3f(1.0), person && !dyed);
   s.rough = m.rough; s.metal = m.metal; s.f0 = 0.08 * m.spec; s.kind = m.kind; s.emit = m.emit; s.coatN = s.n;
   if ((m.flags & F_ATLAS) != 0u) { // a drawing: sign, chalk board, striped cloth
     uv = unpack2x16unorm((*a).uv[0]) * w + unpack2x16unorm((*a).uv[1]) * h.u + unpack2x16unorm((*a).uv[2]) * h.v;
@@ -197,6 +205,10 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
     s.n = normalize(s.n + (T * x.n.x - B * x.n.y) * k);
     s.open = x.height; stones = x.height;
     s.albedo *= mix(1.0, x.ao, 0.5);
+    if ((m.flags & F_DYE) != 0u && coneWidth < 0.02) { // a coat falls in folds; they are part of its own surface, so that they walk along
+      let e = 0.012; let h0 = creases(uv); let slope = vec2f(creases(uv + vec2f(e, 0.0)) - h0, creases(uv + vec2f(0.0, e)) - h0) / e * 0.032;
+      s.n = normalize(s.n - T * slope.x + B * slope.y); s.albedo *= mix(0.62, 1.08, smoothstep(0.0, 0.45, h0));
+    }
   }
   if (s.kind == M_OPAQUE) {
     // Grime: large soft stains, so that nothing is one even colour.
