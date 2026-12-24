@@ -50,6 +50,7 @@ function stoneAt(x, z, park, street) {
     if (z < ARCH.back || x > retainAt(z) || (z > -7 && x > 33) || (z > -3.7 && x > 29.4)) return undefined;
     if (x > STAIR.west && z > -1.7) return line(z, -1.7, 0, -0.2, STAIR.landing);
     if (x > ROMDAHL.x0 && z > ROMDAHL.z0 && z < ROMDAHL.z1) return line(x, ROMDAHL.x0, 0, ROMDAHL.x1, park);
+    if (z < STEPS.z1 && x > -24 && x < 25) return STEPS.top; // behind the arches
     const s = STEPS, t = Math.min((s.z0 - z) / (s.z0 - s.z1), (x - s.x0) / s.dx, (s.x1 - x) / s.dx);
     return s.top * Math.min(1, Math.max(0, t));
   }
