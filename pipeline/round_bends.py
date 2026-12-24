@@ -21,6 +21,9 @@ CLOSE = 1.5   # m is enough: there the corner shows more than the rounding
 SHARP = 60    # degrees; a sharper corner is a real one
 MEET = 12     # degrees between a ramp and the road it runs into or comes from; more is a corner
 MOVE = 3      # m that a ramp may move for that
+LEFT = 15     # degrees; no corner sharper than this may come of it
+WIDE = 50     # dm between the middles of a ramp and of a road beside it: closer, and they lie over each other
+STREETS = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "service"}
 MOVE_IN = 7   # m at a highway: a ramp that runs beside it starts to come nearer (or leaves) further away
 
 
@@ -93,33 +96,53 @@ def flow(segments):
     """Ramps that meet another road at a corner run into its direction instead, in place. Returns (ends bent, ends that met at a corner, furthest from the old line in m)."""
     lines = {i: list(zip(s["p"][::2], s["p"][1::2])) for i, s in enumerate(segments) if s["t"] == "road"}
     used = collections.Counter(p for l in lines.values() for p in set(l))
+    streets = {p for i, l in lines.items() if not bends(segments[i]) and segments[i]["c"] in STREETS for p in l}
+    level = [i for i in lines if (bends(segments[i]) or segments[i]["c"] in STREETS) and not raised(segments[i])]
     ends = collections.defaultdict(list)
     for i, l in lines.items():
-        if bends(segments[i]) and len(l) > 1:
-            ends[l[0]].append((i, 0, l[1]))
-            ends[l[-1]].append((i, 1, l[-2]))
-    todo = []
+        if bends(segments[i]) and len(l) > 1 and l[0] != l[-1]:
+            ends[l[0]].append((i, 0))
+            ends[l[-1]].append((i, 1))
+    met = bent = furthest = 0
     for at, here in ends.items():
-        for i, end, q in here:
-            s = segments[i]
-            if s.get("sc") != "link" or any(s.get(k) for k in ("br", "tu", "lv")):
+        if at in streets:
+            continue  # a crossing: there everybody turns
+        for i, end in here:
+            if segments[i].get("sc") != "link" or raised(segments[i]):
                 continue
-            turn, on, j = min(((angle(q, at, o), o, j) for j, e, o in here if j != i and e != end), default=(0, None, None))
-            if MEET < turn < SHARP:
-                todo.append((i, end, on, turn, MOVE if segments[j].get("sc") == "link" else MOVE_IN))
-    bent, furthest = 0, 0
-    for i, end, on, turn, move in todo:  # directions from before any of them moved
-        l = lines[i][::-1] if end == 0 else lines[i]  # now it ends at the joint
-        shared = next((k for k in range(len(l) - 2, 0, -1) if used[l[k]] > 1), 0)  # a point of another road too: it stays
-        tries = [(max(angle(*q) for q in zip(new, new[1:], [*new[2:], on])), off, new)
-                 for reach in range(100, 1000, 50) for new, off in [arrive(l, shared, on, reach)] if new and off < move]
-        worst, off, new = min(tries, default=(SHARP, 0, None))
-        if worst > turn * 0.6:
-            continue
-        lines[i] = new[::-1] if end == 0 else new
-        segments[i]["p"] = [v for p in lines[i] for v in p]
-        bent, furthest = bent + 1, max(furthest, off)
-    return bent, len(todo), furthest
+            q = lines[i][-2 if end else 1]
+            turn, on, j = min(((angle(q, at, o), o, j) for j, e in here if j != i and e != end for o in [lines[j][-2 if e else 1]]), default=(0, None, None))
+            if not MEET < turn < SHARP:
+                continue
+            met += 1
+            l = lines[i] if end else lines[i][::-1]  # now it ends at the joint
+            move = MOVE if segments[j].get("sc") == "link" else MOVE_IN
+            shared = next((k for k in range(len(l) - 2, 0, -1) if used[l[k]] > 1), 0)  # a point of another road too: it stays
+            beside = [lines[k] for k in level if k not in [h for h, _ in here] and near(lines[k], l)]
+            room = [min(WIDE, gap(l, o)) for o in beside]
+            tries = [(max(angle(*c) for c in zip(new, new[1:], [*new[2:], on])), off, new)
+                     for reach in range(100, 1000, 50) for new, off in [arrive(l, shared, on, reach)] if new and off < move]
+            for worst, off, new in sorted(tries):
+                if worst <= min(turn * 0.6, LEFT) and all(gap(new, o) >= r - 1 for o, r in zip(beside, room)):
+                    lines[i] = new if end else new[::-1]
+                    segments[i]["p"] = [v for p in lines[i] for v in p]
+                    bent, furthest = bent + 1, max(furthest, off)
+                    break
+    return bent, met, furthest
+
+
+def raised(s):
+    return any(s.get(k) for k in ("br", "tu", "lv"))
+
+
+def near(a, b, r=150):
+    """Do the bounds of two lines come within r dm?"""
+    return all(min(p[c] for p in a) - r < max(p[c] for p in b) and min(p[c] for p in b) - r < max(p[c] for p in a) for c in (0, 1))
+
+
+def gap(a, b):
+    """How close the points of line a come to line b, dm; where they meet doesn't count."""
+    return min((apart(p, *q) for p in a[1:-1] if math.dist(p, b[0]) > WIDE and math.dist(p, b[-1]) > WIDE for q in zip(b, b[1:])), default=WIDE)
 
 
 def arrive(l, first, on, reach):
