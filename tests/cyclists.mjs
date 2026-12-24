@@ -71,7 +71,11 @@ try {
           const [best, wrong] = window.__beside(r);
           if (best > 0.5) hit('off', r, ` ${best.toFixed(1)}`);
           else if (wrong) n.left++;
-          if (ctx.blockedAt(r.x, r.z)) hit('wall', r);
+          ctx.placing = true; // only what stands still: cars and trams are counted below
+          const wall = ctx.blockedAt(r.x, r.z);
+          ctx.placing = false;
+          if (wall) hit('wall', r, ` ${wall.kind}`);
+          if (ctx.trams?.at(r.x, r.z, 0)) hit('car', r, ' tram');
           if (ctx.postAt?.(r.x, r.z, 0.15, dx, dz)) hit('post', r);
           for (const v of ctx.traffic.vehicles) if (!v.gone && v.heading !== null && Math.abs(v.x - r.x) < 12 && Math.abs(v.z - r.z) < 12) {
             const a = (r.x - v.x) * Math.sin(v.heading) + (r.z - v.z) * Math.cos(v.heading), b = (r.x - v.x) * Math.cos(v.heading) - (r.z - v.z) * Math.sin(v.heading);
@@ -99,12 +103,12 @@ try {
   most('they stay on the path', 'off', 0.2);
   most('they keep right', 'left', 5);
   most('nobody rides in a wall', 'wall', 0);
-  most('nobody rides through a car', 'car', 0.1);
+  most('nobody rides through a car or tram', 'car', 0.1);
   most('nobody rides through somebody else on a bike', 'each', 0.2);
   most('nobody rides through people on foot', 'foot', 0.2);
   most('nobody rides through posts', 'post', 0.2);
   most('nobody jumps up or down', 'jump', 0.5);
-  if (list) console.log(JSON.stringify(where, null, 1));
+  if (list || failed) console.log(JSON.stringify(where, null, 1));
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('\n'));
 } catch (e) { console.error(e); failed++; }
