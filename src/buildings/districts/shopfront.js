@@ -11,7 +11,7 @@ export function dressShop(t, d, { ax, ay, ux, uy, L, base, eaves, seed, col, cap
   const at = (u, y, out, h, foot = 0) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, u, y - foot, L, h - foot);
   const flat = (u0, u1, y0, y1, out, h = y1) => { t.setNormal(nx, 0, nz); at(u0, y0, out, h); at(u1, y0, out, h); at(u1, y1, out, h); at(u0, y1, out, h); t.quad(); };
   const paint = (hex) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, seed, 1, F_RAISED); };
-  const glass = (hex) => { t.setColor(cap.set(hex)); t.setFac(MODERN, 255, 1, 0); };
+  const glass = (hex) => { t.setColor(cap.set(hex)); t.setFac(MODERN, 254, 1, 0); };
   /** Front, sides, top and underside of a box on the wall. */
   const box = (u0, u1, y0, y1, out) => {
     flat(u0, u1, y0, y1, out);
