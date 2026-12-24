@@ -52,6 +52,9 @@ These replace messages to each session. Merging `main` at the start of a round b
 - **At most two open PRs each.** Land them before opening more, and base PRs on `main` rather than on each other.
 - **A permission check refused something?** Don't work around it. Add "Ready to merge: tests pass" to the PR if that is what
   is left, and carry on with other work.
+- **Lowering a limit in a city-wide test** (`city-sense`, `queues`): leave room for what is in checks at the same time, about 10 above the count
+  you measured, or 20% if that is more. Limits of 0 stay 0. A limit right at the count turned `main` red three times in one night: two PRs, each
+  fine by itself, met. Raising a limit that exists is still not a fix.
 - **A test that also fails on `main` is T22's to fix.** Check open PRs, note it in yours, and don't write a second fix.
 - **Finished areas:** T04 (rider, bike, bike-share), T05 (load time), T11 (wires), T12 (boats), T19 (map & HUD), T20 (audio) and T21 (touch,
   camera) land their open PRs and start no new rounds, whatever the usage gate says. T04 still fixes faults in its area. A fault that belongs
