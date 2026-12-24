@@ -75,6 +75,16 @@ From the air, early autumn (compare from 960,1120, 110 m up, facing south-southe
 **Trees**: seen from the air, crowns touch each other all round the library, the court house and the pond, so that only the big lawn is open. The game has single
 trees on grass, and between the houses at 1000,1180 and 1180,1200 **bare paving** where the photo has dense planting.
 
+## Landala Egnahem
+
+About 90 houses on the hill between Chalmers and Doktor Fries torg (x 270 to 560, z 2180 to 2480), 1913 to 1922, planned by Albert Lilienberg after Carl Westman's drawings; a national heritage
+area. From the "Kulturmiljöutredning" for Doktor Allards gata (WSP, pages 11, 14 to 16 and 21) and the air photos in it and in the city plan. `src/buildings/districts/landala.js` follows it:
+
+- Boards with narrow battens (*enkel lockpanel*), **all dark brown**, foundations of rough grey stone, single pantiles in red to orange. Dark window surrounds, **white small-paned windows**, often in pairs high
+  up in the gables; doors in green under carved porches of heavy timber, sheds in muted earth colours.
+- Straight and broken gable roofs by turns, small dormers, one brick chimney on the ridge. Double houses lie under one ridge. Skjutbanegatan's row (1917, four families each) has broken roofs and stands higher.
+- Around them pines and birches on bare rock, grey stone walls, dark picket fences and hedges close to narrow bending streets (9 m). Not in the game yet: porches, fences, pines, green doors.
+
 ## Landala
 Written, not seen close up: slabs of 1969 to 1973 in red brick above and yellow brick towards the centre; south of Kapellplatsen **corridor houses of raw concrete with exposed stone and ribbed parts, open
 balconies running the whole length** (329,1610 by place, assumed), and eleven slabs on a car-park deck against the rock, with yards free of cars. The heights are in the data (25.8 and 28.9 m). In the air photo the old blocks to the

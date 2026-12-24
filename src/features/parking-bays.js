@@ -3,6 +3,7 @@
 // src/traffic/parked.js draws all that with its own bays, and street-details.js leaves out the kerb and the pavement in front (ctx.bays).
 import { distSqToSegment, pointInRing, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { fillQuay, onQuay, quayGround } from '../traffic/quay-row.js';
 
 const NO_CARS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
@@ -51,6 +52,7 @@ function* arrange(ctx, data, tracks) {
     let nx = -dz, nz = dx; // from the front to the back
     const across = Math.abs(nx * lx + nz * lz), half = lined ? wide / 2 : (long * across + wide * Math.sqrt(Math.max(0, 1 - across * across))) / 2;
     const cx = (x0 + x1) / 20, cz = -(y0 + y1) / 20;
+    if (onQuay(cx, cz)) continue; // quay-row.js has them
     const edge = (x, z) => { const r = ctx.nearestRoad(x, z, 14, drivable); return r ? { gap: r.dist - (r.seg.width || 4) / 2, seg: r.seg } : null; };
     const one = edge(cx - nx * half, cz - nz * half), two = edge(cx + nx * half, cz + nz * half);
     if (two && (!one || two.gap < one.gap)) { nx = -nx; nz = -nz; }
@@ -74,7 +76,9 @@ function* arrange(ctx, data, tracks) {
       mouths.insert(q, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
     }
   }
-  return { rows, mouth: (x, z) => mouths.at(x, z).some((q) => pointInRing(x, z, q)) };
+  const quay = quayGround(ctx);
+  for (const q of quay) mouths.insert(q, Math.min(q[0], q[2], q[4], q[6]), Math.min(q[1], q[3], q[5], q[7]), Math.max(q[0], q[2], q[4], q[6]), Math.max(q[1], q[3], q[5], q[7]));
+  return { rows, quay, mouth: (x, z) => mouths.at(x, z).some((q) => pointInRing(x, z, q)) };
 }
 
 /** Rails on the ground, for trams and trains. */
@@ -161,6 +165,8 @@ function* fill(ctx, cars, pick, found) {
       stats.cars++;
     });
   }
+  for (const q of ctx.bays.quay) found.rows.push(q);
+  fillQuay(ctx, cars, pick, found, rng(47));
   ctx.stats.bays = stats;
 }
 
