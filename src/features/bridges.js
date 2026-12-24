@@ -700,10 +700,10 @@ const EDGE_IN = 0.4; // m that an edge line runs into the roadway of another ram
 const APRON = 1.6; // m of asphalt under the joint between a ramp and a street
 const LEVEL = 0.5; // m: a ramp lower than this is still part of the street beside it
 
-/** Does the asphalt of a street on the ground cover (x, z)? Knows only the surroundings of low ramps. */
+/** Does the asphalt of a street on the ground cover (x, z)? Knows only the surroundings of low ramps and of the ends of river bridges. */
 function streetsBeside(segments, owned, decks) {
   const near = new Set(), grid = new Grid(20), cell = (x, z) => Math.floor(x / 20) * 10007 + Math.floor(z / 20);
-  for (const d of decks) if (d.land && !d.rail) for (const p of d.pts) if (p.h < LEVEL) for (const u of [-15, 0, 15]) for (const v of [-15, 0, 15]) near.add(cell(p.x + u, p.z + v));
+  for (const d of decks) if ((d.land || d.major) && !d.rail) for (const p of d.pts) if (p.h < LEVEL || (d.major && !p.wet && p.h < 3)) for (const u of [-15, 0, 15]) for (const v of [-15, 0, 15]) near.add(cell(p.x + u, p.z + v));
   for (const s of segments) {
     if (s.t !== 'road' || s.tu || s.br || s.lv < 0 || owned.has(s) || PATHS.has(s.c)) continue;
     const { p } = s;
@@ -774,6 +774,21 @@ function footwayAt(d, a, b, side, gap, w, deckAt) {
   return !!n && n.piece.d.land && !n.piece.d.rail && (PATHS.has(n.piece.d.s.c) || n.piece.d.s.c === 'cycleway') && Math.abs(n.y - (a.y + b.y) / 2) < SAME_FLOOR;
 }
 
+const APART = 1; // m between a ramp and a footway beside it: further, and nothing joins them (gapL and gapR in bridges/plan.js)
+/** A footway along a ramp for cars that lies a step lower or higher than it: how much, at a and at b, and its surface. Otherwise null. */
+function stepTo(d, a, b, side, gap, w, deckAt) {
+  if (gap === null || gap > WIDER + 0.5 || !d.land || d.rail || PATHS.has(d.s.c) || d.s.c === 'cycleway') return null; // 0.5: each measures the gap from its own side
+  const l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+  const at = (p) => {
+    const o = side * (w + 0.3), n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), to = n?.piece.d;
+    if (!to) return null;
+    const { a: c, b: e } = n.piece, along = Math.abs((e.x - c.x) * (b.x - a.x) + (e.z - c.z) * (b.z - a.z)) / (l * (Math.hypot(e.x - c.x, e.z - c.z) || 1));
+    return along > 0.8 && to.land && !to.rail && to.s.c !== 'steps' && (PATHS.has(to.s.c) || to.s.c === 'cycleway') && Math.abs(n.y - p.y) < APART ? { y: n.y - p.y, of: to.s.c === 'cycleway' ? 'cycle' : 'paving' } : null;
+  };
+  const m = at({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2, nx: a.nx, nz: a.nz });
+  return !m || Math.abs(m.y) < SAME_FLOOR ? null : [(at(a) ?? m).y, (at(b) ?? m).y, m.of];
+}
+
 const WIDER = 2.5; // m that the paving of a footway may reach out to a roadway: further, and it would be a square
 /** How far the paving of a footway goes to the left and right of its middle. more: m on top, as gaps are measured in steps. */
 const reach = (q, hw, more) => [[q.gapL, q.l], [q.gapR, q.r]].map(([gap, w]) => (gap === null ? w : gap <= WIDER ? w + more : hw));
@@ -798,7 +813,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
   if (d.land && !rail && colour === 'asphalt') for (const [p, q, last] of [[pts[0], pts[1], false], [pts[pts.length - 1], pts[pts.length - 2], true]]) {
     const piece = last ? q.piece : p.piece, l = Math.hypot(p.x - q.x, p.z - q.z) || 1, e = { ...p, x: p.x + (p.x - q.x) / l, z: p.z + (p.z - q.z) / l };
     if (!piece || (piece.gapL === null && piece.gapR === null) || p.h < LEVEL || !deckAt(e.x, e.z, p.y + 1, d)) continue;
-    const [a, b] = [piece.a, piece.b], foot = (side) => footwayAt(d, a, b, side, side > 0 ? piece.gapL : piece.gapR, side > 0 ? piece.l : piece.r, deckAt);
+    const [a, b] = [piece.a, piece.b], foot = (side) => [footwayAt, stepTo].some((f) => f(d, a, b, side, side > 0 ? piece.gapL : piece.gapR, side > 0 ? piece.l : piece.r, deckAt));
     structure.strip(last ? p : e, last ? e : p, piece.gapL === null || foot(1) ? hw : piece.l, piece.gapR === null || foot(-1) ? -hw : -piece.r, -0.08, colour);
   }
   // Pavements that meet at an angle: the same stone below the joint.
@@ -870,10 +885,21 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     // Beside a footway the asphalt ends at its own edge.
     const footL = footwayAt(d, a, b, 1, q.gapL, q.l, deckAt), footR = footwayAt(d, a, b, -1, q.gapR, q.r, deckAt);
     for (const [k, side] of [[footL, 1], [footR, -1]]) if (k) structure.wall(a, b, side * hw, -SAME_FLOOR, 0, colour);
+    // Where that lies a step lower or higher, a low wall stands there, and the gap is paved like the footway, at its height.
+    // Not for one piece alone: that would be a square of paving in the asphalt.
+    const beside = (k, side) => { const n = pts[k]?.piece, of = n && [d, n.a, n.b, side, side > 0 ? n.gapL : n.gapR, side > 0 ? n.l : n.r, deckAt]; return !!n && (footwayAt(...of) || !!stepTo(...of)); };
+    const [stepL, stepR] = [[1, q.gapL, q.l], [-1, q.gapR, q.r]].map(([side, gap, w]) => { const k = stepTo(d, a, b, side, gap, w, deckAt); return k && (beside(i - 1, side) || beside(i + 1, side)) ? k : null; });
+    for (const [k, side, w] of [[stepL, 1, q.l], [stepR, -1, q.r]]) if (k) {
+      const o = side * hw, e = side * w, rim = k[0] + k[1] < 0 ? 0.12 : 0, [p, t] = [a, b].map((c, j) => ({ ...c, y: c.y + k[j] - 0.06, tilt: 0 }));
+      const [m, n] = [a, b].map((c) => c.y + o * (c.tilt || 0) + rim), at = (c) => [c.x + c.nx * o, c.z + c.nz * o], [ax, az] = at(a), [bx, bz] = at(b);
+      structure.quad(ax, p.y, az, bx, t.y, bz, bx, n, bz, ax, m, az, 'concrete');
+      if (rim) { structure.strip(a, b, o, o - side * 0.3, rim, 'concrete'); structure.wall(a, b, o - side * 0.3, -0.05, rim, 'concrete'); }
+      structure.strip(p, t, Math.max(o, e), Math.min(o, e), 0, k[2]);
+    }
     if (cut) for (const { a: p, b: e, free } of cut) for (const f of free) { // below it, out to whatever lies there
       const [r0, l0, r1, l1] = within(f, ...reach(q, hw, 0));
       if (l0 > r0 || l1 > r1) structure.slant(p, e, l0, r0, l1, r1, top, colour);
-    } else structure.strip(a, b, kerbL || footL ? hw : q.l, kerbR || footR ? -hw : -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
+    } else structure.strip(a, b, kerbL || footL || stepL ? hw : q.l, kerbR || footR || stepR ? -hw : -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
     // Seen from below. Not below the filler beside another ramp: where that one is lower, it would lie on its asphalt.
     const under = (gap, w) => (d.land && gap !== null ? hw : w);
     if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, under(q.gapL, q.l), -under(q.gapR, q.r), -thick, body);
@@ -899,6 +925,9 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
         structure.strip(a, b, o, o - side * 0.3, 0.12, body);
       }
       if (!(a.wet || b.wet || h > 0.6)) continue;
+      // Nor between the path of a river bridge and the street beside it that is still on the ground, about as high.
+      const ex = (a.x + b.x) / 2 + a.nx * (o + side * 0.3), ez = (a.z + b.z) / 2 + a.nz * (o + side * 0.3);
+      if (major && inStreet(ex, ez) && Math.abs(ground(ex, ez) - (a.y + b.y) / 2) < 0.6) continue;
       // No railing at the corner of a quay either, on the side where one steps off onto the street.
       if (!major && !pier && !d.land && !rail && h < 0.6 && [0.3, 1].every((g) => !inWater((a.x + b.x) / 2 + a.nx * (o + side * g), (a.z + b.z) / 2 + a.nz * (o + side * g)))) continue;
       if (pier && platforms.at((a.x + b.x) / 2 + a.nx * (o + side * 0.5), (a.z + b.z) / 2 + a.nz * (o + side * 0.5)) !== null) continue; // straight on to the platform

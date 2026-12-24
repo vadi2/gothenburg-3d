@@ -1,6 +1,6 @@
 // River landmarks: Göteborgsoperan, Göteborgs-Utkiken ("Läppstiftet"), Barken Viking, Feskekôrka,
 // the Eriksberg gantry crane, the Stenpiren terminal with its shelters, the ship moored next to it, two harbour sheds,
-// the cranes, sheds and halls of the old Götaverken yard, Karlatornet and Kuggen at Lindholmen, four buildings between Stigberget and Klippan,
+// the cranes, sheds and halls of the old Götaverken yard, the cranes on Ringön, Karlatornet and Kuggen at Lindholmen, four buildings between Stigberget and Klippan,
 // the Dome of Visions, the sauna in Frihamnen, the old post office,
 // the brewery and the quay at Klippan (../landmarks/klippan-quay.js) and the sugar works behind them (../landmarks/sugar-works.js), the church and the port's sheds in Frihamnen
 // (../landmarks/frihamnen.js).
@@ -26,6 +26,7 @@ import { karlatornet } from '../landmarks/lindholmen.js';
 import { kuggen } from '../landmarks/kuggen.js';
 import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { redLamps } from '../core/red-lamps.js';
+import { RINGON_CRANES, ringonCrane } from '../landmarks/ringon-cranes.js';
 import { YARD_CRANES, yardCrane } from '../landmarks/shipyard-cranes.js';
 import { amerikaskjulet, rodaSten } from '../landmarks/klippan.js';
 import { sjomagasinet } from '../landmarks/sjomagasinet.js';
@@ -83,6 +84,7 @@ export default {
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...ERIKSBERG_HALLS,
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
+      ...RINGON_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: ringonCrane(c, tips) })),
       ...YARD_HOUSES,
       PAINTED_HALL,
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
@@ -132,7 +134,10 @@ export default {
       ctx.stats.landmarksRiver++;
       ctx.stats.landmarksRiverTriangles += mesh.geometry.attributes.position.count / 3;
     };
-    const solid = (ring, b) => ctx.addCollider(new Float64Array(ring.flatMap(([e, n]) => [e, -n])), 'building', b);
+    const solid = (ring, b) => {
+      ctx.addCollider(new Float64Array(ring.flatMap(([e, n]) => [e, -n])), 'building', b);
+      if (b) (ctx.treeWalls ??= []).push({ r: [ring.flatMap(([e, n]) => [e * 10, n * 10])], h: b.h });
+    };
     ctx.stats.landmarksRiver = 0;
     ctx.stats.landmarksRiverTriangles = 0;
     // One pass over the city for the few buildings that can hold one of the points looked up below.
