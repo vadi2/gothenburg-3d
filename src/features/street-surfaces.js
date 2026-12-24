@@ -4,6 +4,7 @@
 // metres by a small addition to their material. Overlapping pieces of street therefore match exactly.
 // What follows the street (wheel tracks, gutters, patches) is in street-wear.js.
 import { rng } from '../core/geo.js';
+import { KUGGEN_PAVING } from '../core/kuggen-paving.js';
 import { PIER_PAVING } from '../core/pier-paving.js';
 import { ARSENAL, fromArsenal, settStreet } from '../core/street-stone.js';
 
@@ -212,6 +213,7 @@ const COMMON = (deep) => /* glsl */`
     return tone * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
   }
   ${PIER_PAVING}
+  ${KUGGEN_PAVING}
   vec3 laid(inout vec3 colour) {
     vec2 field = vec2(dot(vStreet - vec2(805.49, 1173.34), vec2(-0.7913, 0.6114)), dot(vStreet - vec2(805.49, 1173.34), vec2(-0.6114, -0.7913)));
     if (abs(field.x) < 13.5 && abs(field.y - 67.0) < 18.5) return darkField(colour, field, vec2(-0.6114, -0.7913));
@@ -223,6 +225,7 @@ const COMMON = (deep) => /* glsl */`
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
     if (colour.r > 0.643) return arsenalYard(colour, blotch);
     if (colour.r > 0.622) return pierSlabs(colour, blotch);
+    if (colour.r > 0.614) return kuggenSlabs(colour, blotch);
     float trodden = 0.7 + 0.3 * blotch.x + 0.3 * blotch.y;
     if (colour.r > 0.605) return slabRows(colour, at * 2.4, dir, trodden, vec2(1.2, 0.75));
     if (colour.r > 0.59) { // in front of Scandinavium: long narrow grey ones
@@ -230,22 +233,28 @@ const COMMON = (deep) => /* glsl */`
       colour = vec3(0.34, 0.333, 0.325);
       return tone;
     }
-    bool dark = false, broken = colour.r > 0.565; vec3 slabs = colour; // broken: Gustaf Adolfs torg
+    bool dark = false, broken = colour.r > 0.575, quay = colour.r > 0.565 && !broken; vec3 slabs = colour; // broken: Gustaf Adolfs torg; quay: Packhuskajen
+    float size = quay ? 0.55 : 1.0; // its stones are nearly twice as large
     if (colour.r > 0.505) {
       vec4 mixed = texture2D(noise, at * 1.1); // stones from different quarries, side by side
       dark = colour.r < 0.565;
       colour = colour.r < 0.535 ? mix(vec3(0.18, 0.175, 0.17), vec3(0.25, 0.23, 0.21), mixed.x)
         : dark ? mix(vec3(0.25, 0.235, 0.215), vec3(0.33, 0.28, 0.23), mixed.x) : mix(vec3(0.25, 0.235, 0.22), vec3(0.275, 0.195, 0.16), smoothstep(0.25, 0.65, mixed.x));
+      if (quay) colour = mix(vec3(0.245, 0.18, 0.143), vec3(0.2, 0.17, 0.148), smoothstep(0.3, 0.7, texture2D(noise, at * 0.6).x));
       // Here and there a rusty stone or one that is nearly black.
       colour *= mix(vec3(1.0), mix(vec3(1.0), vec3(1.1, 0.96, 0.88), smoothstep(0.62, 0.7, mixed.y)) * (1.0 - 0.24 * smoothstep(0.66, 0.78, mixed.z)), 1.0 - smoothstep(0.02, 0.08, fwidth(vStreet.x) + fwidth(vStreet.y)));
       slabs = vec3(0.36, 0.35, 0.335);
     }
-    slope = (texture2D(bumps, at).ba - 0.5) * 0.8;
+    slope = (texture2D(bumps, at * size).ba - 0.5) * 0.8;
     int laying = dark ? 5 : 3; float on = photoOn * photoReady(laying);
-    float stone = on < 1.0 ? texture2D(pattern, at).b : 1.0;
+    float stone = on < 1.0 ? texture2D(pattern, at * size).b : 1.0;
     rough = 0.95 - 0.5 * stone; // worn smooth on top, dirt in the joints
     vec3 tone = vec3(0.4 + 0.85 * stone);
-    if (on > 0.0) tone = mix(tone, SETTS * lay(laying, at * 2.4, dir), on);
+    if (on > 0.0) tone = mix(tone, SETTS * lay(laying, at * 2.4 * size, dir), on);
+    if (quay) { // one field without bands; moss in the joints, thick where few people walk
+      colour = mix(colour, vec3(0.17, 0.185, 0.075), smoothstep(0.85, 0.45, tone.g) * smoothstep(0.35, 0.65, textureLod(noise, vStreet * 0.031, 0.0).y));
+      return tone * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
+    }
     // Every 7.2 m a row of slabs, 60 cm wide and 1.2 m long. All of it lines up with the setts, which are 10 cm.
     vec2 m = abs(fract(at / 3.0) - 0.5) * 7.2, px = fwidth(vStreet);
     float soft = 0.5 * (px.x + px.y) + 0.004, across = square ? min(m.x, m.y) : m.y, along = (square && m.x < m.y ? at.y : at.x) * 2.0;

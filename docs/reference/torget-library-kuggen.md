@@ -41,7 +41,7 @@ Shape right. Left:
 - **Poseidon's bowl** is streaked black, brown and green `#6b7260`; in the game one even pale green. The round steps are reddish grey granite `#968b83`, the game's are cream.
 
 ## Kuggen, Lindholmen, from -1688,15 facing yaw 141
-**Built since** (#889, looked at in Standard on 58c79d28): bays, slanting windows, colours, bridge, rails, steps and wall. Left: house 14832 and the ground. What was wrong before:
+**Built since** (#889, looked at in Standard on 58c79d28): bays, slanting windows, colours, bridge, rails, steps and wall. House 14832 since then too. Left: the low wall, which in the photo runs on south-west from the steps' north-west corner, along the white lines. What was wrong before:
 
 Photo [kuggen]. Height, overhang and place are right, but the pattern is not: **the game has rows of equal triangles between dark red rings; in the photo there are no rings and nothing is symmetrical.**
 
@@ -54,6 +54,7 @@ Photo [kuggen]. Height, overhang and place are right, but the pattern is not: **
 - The house at the other end of the bridge (part of 14829) is long and pale, with a glass band under a flat roof and dark glass at street level; in the game grey slabs.
 - **Behind to the right, house 14832: red-brown brick** `#673026` in even, modern walls. In the game a sand-coloured palace with arches and shops.
 - **Ground**: dark grey-brown slabs `#666a75` in shade with **pairs of thin white lines** that sweep across the square and bend round the building. In the game pale setts.
+  **Built** (T16, `src/core/kuggen-paving.js`). Measured in the photo, with Kuggen's width for the distance and a slab taken as 35 cm: slabs in a plain grid, joints in line both ways; a white line is one row of white slabs, the next one three rows on. From the park side: a pair, 3 m of dark, a group of three to five whose lines have gaps of about 1 m, then a pair at the steps. All bend at once by about 40° near -1679,23. To the east, [divisare.com](https://divisare.com/projects/164066-wingardhs-kuggen) (photos of March 2011, © Wingårdhs) shows single white lines every three or four slabs; which way those run on the map is a guess. Not built: a patch of about eight short lines under the bridge, and the pale setts between bands of white slabs further east.
 
 ## Gothia Towers from the south-west, from 1208,1295, 70 m up, facing yaw 24, field of view 39
 Photo [gothia-dusk], after sunset, year not known; the position was worked out from the three towers' heights and widths, and the game's towers fall on the photo's. Left:
@@ -75,12 +76,15 @@ Photo [maritiman-quay], May 2023 (a), high sun; the place along the quay is not 
 - The map draws the two decks as buildings called Ada I and Ada II; they were built as cargo ships. They are now flat dark decks a bike can ride on, each down a gangway from the quay: the north-eastern one with a red hut, white awnings and a café, the other nearly empty with a boat under a sheet. The other gangways, to the ferry, the destroyer, the monitor, the submarine and the lightship, are drawn but closed.
 - The destroyer has J19 on its sides, white-topped gun houses, rocket launchers on the foredeck, a ball on the bridge and one stout mast with strings of lamps; the lightship is red with FLADEN on it, the ferry lies across with a green deck, and two of the small warships wear brown camouflage.
 - Read off the photos, not measured: heights (decks 1.1 m above the water, about 0.3 m either way), the ships' upper works. Made up: where the café's tables stand, the lamps over them, the pattern of the camouflage, what the far sides look like.
-- **Still open:** the quay itself (setts, heavy timber benches, the old crane and the boats that stand on it).
+- **The quay** (round 44): one field of large reddish-brown setts with moss in the joints, no bands of slabs, also on the square behind it. The map's benches on this stretch are of timber beams and stand in one row along the edge; in the map they are scattered up to 14 m from it. That the row is unbroken but for the gangways is made up.
+- **Still open:** the boats and other exhibits that stand on the quay. The old crane in [maritiman-air] stays away: number 89 went in 2021 (shipyard-cranes.md).
 
 ## Andra Långgatan by the pubs, near -888,860
 Photo [andra-pubs], September 2024 (a), low sun. As in [Långgatorna](langgatorna.md): serving on **both** sides at once, so that only about 4 m of asphalt are left in the middle, and people fill nearly every chair. New here: the fences on the south side are **amber-coloured glass** in black frames, about 1 m high; on the north side clear glass with grey planters, grasses and ivy hanging over; four dark red awnings in a row, one per window. In the game (from -900,866) an open road with narrow footways and four people.
 
 ## Magasinsgatan's corner house, house 15963, from -205,560, 48 m up, facing yaw 342
+**Built since** (#915, looked at in Standard on 8a857466 from -212,548, 22 m up): dome, lantern, stone bands, balcony, awnings. What was wrong before:
+
 Seen again in [magasin-air]: the most striking house in the street is still missing. **Round corner tower with a pale green copper dome** `#b9d8b8` and lantern, a ring of small windows under it; walls in **bands of red brick and pale stone** `#a79f97`, stone ground floor with round arches and black awnings, a stone railing along the eaves, green roof with round-headed dormers. In the game a yellow plaster house with a green roof and a cut corner.
 
 **Order by effect:** Stadshuset, Wenngrenska huset and the statue's base; the library; Kuggen with its bridge and brick neighbour; the corner house on Magasinsgatan; the quay and its floating decks; Gothia's tops.

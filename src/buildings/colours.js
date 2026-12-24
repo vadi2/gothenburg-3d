@@ -54,11 +54,6 @@ export const QUARTERS = [
 // `steps`: [height, metres in from the edge] of blocks set back above each other;
 // `seed` (0 to 255) picks the details the shader makes up: here arches of two colours and red-brown casements. docs/reference/houses-by-address.md has the sources.
 export const SEEN = [
-  // Round Kronhuset's yard: low, ochre plaster under red tiles. One is seen in a photo; that the other three look the same is a guess
-  { at: [-213, 45], style: 2, wall: '#cba266', roof: '#6e4236', tiles: 1 },
-  { at: [-178, 40], style: 2, wall: '#cba266', roof: '#6e4236', tiles: 1 },
-  { at: [-157, 44.5], style: 2, wall: '#cba872', roof: '#6e4236', tiles: 1 },
-  { at: [-147, 70], style: 2, wall: '#cba872', roof: '#6e4236', tiles: 1 },
   { at: [405, -563], style: 2, wall: '#c9cccc', roof: '#8d9496' },   // Parkgatan's east corner: grey-white palace, pale sheet roof
   { at: [333, -621], style: 2, wall: '#dbd4c2', roof: '#6a3a38' },   // its west corner: cream, wine-red mansard
   { at: [450, -600], style: 3, wall: '#d6d7d3', roof: '#8fa38c' },
@@ -120,6 +115,8 @@ export const SEEN = [
 export const BALCONY = ['#d8d4c8', '#c9b98e', '#8fa3a0', '#b7a48c', '#7f8f9c', '#a8553f'];
 export const TILE_ROOF = ['#97523c', '#84452f', '#7c4534', '#6b3828', '#5a352c', '#403c3a'];
 export const METAL_ROOF = ['#4a4d50', '#45443f', '#8b9294', '#7a463c', '#8b9e86', '#824e44', '#a0a7a8'];
+/** Is a roof of this colour, '#rrggbb', red or brown like fired clay? Grey, black and verdigris ones are sheet on a stone house. */
+export const clay = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return r > g * 1.18 && r > b * 1.12; };
 export const SOFFIT = '#d9d4c6', STEP = { r: 0.3, g: 0.29, b: 0.27 }; // granite, linear
 export const FELT = ['#5e6266', '#575a5c', '#6d6c68', '#7c7d7a', '#8f918e', '#666f6c']; // old felt, gravel, pale membrane
 export const PLANT = ['#a9adad', '#8f9596', '#bcbab2', '#7d8486'];
