@@ -148,7 +148,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Vasaplatsen | 165,860 | Round-topped dormers since #1157; shop fronts and pale stone on the east side for reddish arches | landmarks-compared |
 | Sveahuset, Västra Hamngatan | -203,221 | Right since #1157 | sveahuset |
 | Dicksonska palatset | 413,456 | No porch, glass verandas or iron fence towards Nya Allén | sveahuset |
-| Victoriapassagen, Vallgatan | -76,382 | Orange-pink over granite for cream with a painted frieze | sveahuset |
+| Victoriapassagen, Vallgatan | -76,382 | Right since #1157; the plaster a little grey | sveahuset |
 | The auction house, Klippan | -3692,2018 | A rust-red office for a red brick works of around 1900 | sveahuset |
 | The street at Klippan | -3637,2036 | Yellow brick for a dark red sugar works; the flats still lack their portals and zinc bays | klippan-karl |
 | Karl Johansgatan at Kommendörsgatan (a) | -2178,1034 | Green and white corners for beige boards with turret and balconies | klippan-karl |
@@ -186,7 +186,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Masthuggskajen | -900,300 | Right since #652: a building site | building sites |
 | Sahlgrenska | -329,2800 | The 18-floor slab is there now; lower houses not compared | post-war |
 | Östra Hamngatan, Rosenlund, Kungsgatan | 34,-28; -602,698; -322,428 | Broströms and Rosenlund right since #600; Kungsgatan's shops better since #720 | post-war |
-| Feskekörka and the canal | -447,742; -583,720 | Cars since #945, brick walls since #1058; a cream house for the glass one behind | rosenlund-canal |
+| Feskekörka and the canal | -447,742; -583,720 | Cars since #945, brick walls since #1058, the glass house behind since #1157 | rosenlund-canal |
 | Stigbergstorget: maritime museum | -2067,932 | Right since #888 | landmarks-compared |
 | Klippan | -3300,1700 | Chapel right since #823; the stone smithy right since #899; no garden | landmarks-compared, klippan |
 | Lundbyleden | -200,-1916 | Better since #451, bushes and birches since #579; no outer guard rails | highways |
@@ -207,17 +207,17 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | City library | 752,1136 | Right since #980: pale upright fins, dark glass foot | torget-library-kuggen |
 | Kuggen | -1688,15 | Right since #889; the palace behind it should be plain red-brown brick | torget-library-kuggen |
 | The yard behind Magasinsgatan | -247,479 | Right since #1157; the second flower painting and the worn asphalt are left | curiosa-artilleriet-old-library |
-| Liseberg's harbour | 1712,1377 | Blocks of flats for painted wooden houses | parks-and-liseberg |
+| Liseberg's harbour | 1712,1377 | Right since #1072 | parks-and-liseberg |
 | The Palm House from the air | 598,191 | Right since #1087, the yard since #1066; the belt of trees behind is left | tradgardsforeningen |
 | Magasinsgatan's corner house | -205,560 | Right since #915 | torget-library-kuggen |
 | Liseberg's hotel | 1566,1689 | Right since #928; the forecourt is left | curiosa-artilleriet-old-library |
 | Artilleriet's yard | -262,457 | The yellow hall right since #915; pale setts for asphalt | curiosa-artilleriet-old-library |
 | Old city library, Vasagatan | -301,1062 | Built since (#949) | curiosa-artilleriet-old-library |
 | World Culture Museum | 1306,1319 | The house right since #1104, the playground since #1113 | museum-theatre-moat-from-above |
-| Stadsteatern's doors | 776,1099 | Walls right; a brass lattice for black stone, marble and bent steel | museum-theatre-moat-from-above |
+| Stadsteatern's doors | 776,1099 | Right since #1228 | museum-theatre-moat-from-above |
 | Färjenäs café | -3900,1303 | Grey boards and a shop front for red brick and white boards | museum-theatre-moat-from-above |
 | The moat from the air | 160,-138, 317 m up | Clear since #1112; loose trees, pale streets | museum-theatre-moat-from-above |
-| Kungsportsplatsen | 141,321 | The long house is right since #1157, birches for low trees; the glass-fronted hotel at Kungstorget is built since #1204, not looked at yet | curiosa-artilleriet-old-library, botanic-pool-ship-hotel |
+| Kungsportsplatsen | 141,321 | The long house is right since #1157, birches for low trees; the glass-fronted hotel at Kungstorget is right since #1204 | curiosa-artilleriet-old-library, botanic-pool-ship-hotel |
 | The department store's block | 99,214; 216,150 | The front of 1971 is right since #1157 but goes round all four sides; five more houses are missing | kvarteret-varnamo |
 | Avenyn 18 and 20 | 496,785 | Plain white flats for two palaces full of ornament | lorensbergsgatan |
 | Lorensbergsgatan, Södra Vägen 25 to 29 | 530,745 to 701,821 | Nearly every house in the wrong material or height | lorensbergsgatan |

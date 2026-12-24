@@ -19,9 +19,13 @@ export function balconySides(r) {
 }
 
 /**
- * The same for a house whose look says where its balconies are. `min`: shortest wall that has them; `long`: only the long sides;
- * `court`: only the walls that look in on the yard of a bent house; `to`: only walls that face this way, and the entrances are on the other side,
- * or with `both` on the same one.
+ * The same for a house whose look says where its balconies are. One option to a line, in alphabetical order:
+ * `both`: with `to`, the entrances are on the same side.
+ * `court`: only the walls that look in on the yard of a bent house.
+ * `long`: only the long sides.
+ * `max`: longest wall that has them.
+ * `min`: shortest wall that has them.
+ * `to`: only walls that face this way, and the entrances are on the other side.
  */
 export function lookSides(r, { min = 9, max = Infinity, long, court, to, both }) {
   const out = { sides: [], backs: !!to && !both, doors: {} }, n = r.length, xs = r.filter((_, i) => !(i % 2)), ys = r.filter((_, i) => i % 2);
