@@ -278,7 +278,7 @@ function strip(THREE, rows, w, H, pieces) {
   }
   for (let i = 0; i < last; i++) {
     const a = (i * 6 + 2) * 3;
-    pieces.add(pos.slice(a, a + 3), pos.slice(a + 18, a + 21), rows[i].rx, rows[i].rz, w);
+    pieces.add(pos.slice(a, a + 3), pos.slice(a + 18, a + 21), rows[i].rx, rows[i].rz, w, 0, 0, pos[a + 4], pos[a + 22]);
   }
   for (let i = 0; i < last; i++) for (const k of [0, 2, 4]) {
     const a = i * 6 + k, b = a + 6;

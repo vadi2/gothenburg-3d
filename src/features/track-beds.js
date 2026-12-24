@@ -131,9 +131,9 @@ function* build(ctx, photo) {
       while (j < pts.length - 1 && kinds[j] === kind && straight(pts, i, j + 1, H)) j++;
       metres[kind] += pts[j].d - pts[i].d;
       quad(tiles, pts[i], pts[j], half, lift, kind, H);
-      const [a, b] = [pts[i], pts[j]], side = (q) => [q.x - q.nx * half, H(q.x, q.z) + lift, q.z - q.nz * half];
+      const [a, b] = [pts[i], pts[j]], side = (q, u = -half, x = q.x + q.nx * u, z = q.z + q.nz * u) => [x, H(x, z) + lift, z];
       const l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-      laid.add(side(a), side(b), -(b.z - a.z) / l, (b.x - a.x) / l, 2 * half, SHOULDER, lift);
+      laid.add(side(a), side(b), -(b.z - a.z) / l, (b.x - a.x) / l, 2 * half, SHOULDER, lift, side(a, half)[1], side(b, half)[1]);
       i = j;
     }
     yield;

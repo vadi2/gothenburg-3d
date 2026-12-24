@@ -1,6 +1,6 @@
 # Plikta's whale, Plaskis, Seminarieparken, Röhsska, a yard among landshövdingehus
 
-Set beside the game in Standard on fd76b57, 24 December 2026, 14:00; not compared in Cinematic. **Seen** = in the photo, (a) = assumed or estimated.
+Set beside the game in Standard on fd76b57, 24 December 2026, 14:00; in Cinematic only Plikta was compared: the whale is the same blue shed there, only grass, trees and light are better. **Seen** = in the photo, (a) = assumed or estimated.
 Photo names: [photos.md](photos.md).
 
 ## Plikta, the playground in Slottsskogen, from -1196,1964 facing yaw 276

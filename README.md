@@ -19,8 +19,8 @@ node tests/city-sense.mjs         # houses on streets, lamps in walls and other 
 
 ## CI and deploy
 `.github/workflows/ci.yml` builds every pull request and runs every test in `tests/` (`node tests/run-all.mjs`; new
-`tests/*.mjs` files join by themselves). Screenshots and reports are attached to the run as `test-results`, and its
-summary page shows what the change costs in load time and drawing. `main` is tested the same way, then published to
+`tests/*.mjs` files join by themselves), one half of them on each of two machines. Screenshots and reports are attached to the
+run as `test-results-1` and `-2`, and its summary page shows what the change costs in load time and drawing. `main` is tested the same way, then published to
 GitHub Pages: <https://vadi2.github.io/gothenburg-3d/>. If `main` breaks, the summary lists the merges since it last passed.
 
 To build for a sub-path yourself: `BASE_PATH=/gothenburg-3d/ npm run build`.
@@ -35,8 +35,9 @@ python3 -I pipeline/extend_water.py data-raw public/data     # the river beyond 
 python3 -I pipeline/yard_piers.py public/data                 # the two piers under the shipyard cranes
 python3 -I pipeline/pier_square.py public/data                # the paved ground of Stenpiren
 python3 -I pipeline/theatre_square.py public/data             # the setts in front of Stora Teatern
+python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
-python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken
+python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares
 python3 -I pipeline/build_terrain.py data-raw public/data
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge

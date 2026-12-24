@@ -34,6 +34,7 @@ import { ROSENLUND_CANAL } from '../landmarks/rosenlund-canal.js';
 import { stenpiren } from '../landmarks/stenpiren.js';
 import { heatPlantModel } from '../landmarks/heat-plant.js';
 import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
+import { ERIKSBERG_HALLS } from '../landmarks/eriksberg-halls.js';
 
 const WHITE = '#ece8df', RED = '#a2372f';
 /** Glass colours mirror the sky (g = how strongly), and `lit` is the share of panes with a light on at night. */
@@ -73,6 +74,7 @@ export default {
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
       ROSENLUND_CANAL,
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
+      ...ERIKSBERG_HALLS,
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       ...YARD_HOUSES,
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
