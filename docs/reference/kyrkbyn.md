@@ -33,5 +33,5 @@ long slabs at (-3310,-906) and (-3264,-878) are white under flat white roofs wit
   In the game the windows stand in line and the terrace is missing.
 - Two houses north of the library (-3554,-593; -3521,-605), a building site in 2017: orange tiles with white patches of flat roof between them. The south walls
   look like pale red brick with glazed balconies; that the other walls are brick too is assumed. The white patches are missing.
-- Two slabs (-3268,-390; -3228,-396): white, low roofs of grey-brown felt, balconies to the west. Two more (-3223,-588; -3240,-515): brown tiles, balconies to the west,
+- Two slabs (-3268,-390; -3228,-396): white, low roofs of grey-brown felt (drawn as sheet), balconies to the west. Two more (-3223,-588; -3240,-515): brown tiles, balconies to the west,
   glazed galleries with red porches to the east. The galleries are missing; that the long walls are white is assumed from the northern gable.

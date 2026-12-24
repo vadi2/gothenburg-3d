@@ -43,7 +43,7 @@ Missing: dark recesses between the brick fields on the street fronts, the brick 
 ## By Sannegården's park, from the air (T48)
 Source: the city's aerial photos of 2015, 2017, 2021, 2023 and 2025 (open data). Not seen from the street.
 - **The workshop hall** (-2828,242; 65 x 92 m): three bays of **eleven curved north lights** in pale sheet between walls of orange-red brick that stand as high as the ridges; then 4 m of blue glass, 4 m of red roof and 11 m of grey sheet at the south end. In the game a flat roof. Built in `src/features/landmarks/eriksberg-workshop.js`; top of the walls 8.1 m as measured. Assumed: teeth 2.3 m high, every window and gate, which way each part of the south roof falls.
-- **Four rows of homes** (-2750,177; -2751,242; -2751,307; -2779,313): grey sheet at a very low pitch, **red brick at the south ends**, small yards with sheds. Light long walls are assumed. 8 m high: the fourth was measured at 8.3 m and the shadows of the others give 8 to 10 m; the map had 5.8 m.
+- **Four rows of homes** (-2750,177; -2751,242; -2751,307; -2779,313): grey sheet at a very low pitch, **red brick at the south ends**, small yards with sheds. Light long walls and brick at the north ends too are assumed. The sources disagree on the height: the city's base map gives the first three 5.8 m to the eaves and the fourth 8.3 m, but the shadows of the three give 8 to 10 m. They stand at 8 m here.
 - **The tower** (-2789,142), 41 m: white, balconies from end to end to the south. **The long house** (-2709,111): white, balconies from end to end to the south, its east end round.
 
 Missing: the terraces cut into the roofs of the rows, solar panels, the tower's yellow recess.
