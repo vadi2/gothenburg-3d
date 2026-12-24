@@ -307,6 +307,7 @@ export const extruder = {
               if (blind) { if (on) t.setFac(parts.seed ? MODERN : kind, parts.seed ?? seed, count, flags); else t.setFac(LAMELLA | (15 << 4), seed, count, flags); }
               else t.setFac(kind, seed, count, on ? bits & ~F_BRICK : bits);
             }
+            if (blanks.length && !fire) t.setFac(kind | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
             const well = wells ? wells.find((b) => s0 >= b / bays - 1e-9 && s1 <= (b + 1) / bays + 1e-9) ?? -1 : -1, rise = d0 + (d1 - d0) * ((well + 0.5) / bays);
             const own = well < 0 ? bits : (bits & ~F_BRICK) | (rise > -0.13 && rise < 0.66 ? (well + 1) << DOOR_SHIFT : 0);
             if (wells) t.setFac(kind, seed, count, own);
@@ -320,7 +321,6 @@ export const extruder = {
               }
               t.setColor(col); continue;
             }
-            if (blanks.length && !fire) t.setFac(kind | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
             const crown = look?.pairs ? eaves + 3 : eaves; // no moulding under this roof
             const foot = look?.foot ?? (ri || fire ? null : footed);
             if (foot && !blind) {
@@ -453,7 +453,7 @@ export const extruder = {
       const chance2 = (i) => (j * 53 + i * 0.618034) % 1, homes = style === STONE || style === LANDSHOVDING;
       const lights = steeple || mh || low || area < 70 || look?.row ? 0 : homes ? 0.55 : style === LAMELLA ? 0.2 : style === WOOD ? 0.3 : 0;
       const stepped = look?.attic && roof.kind === 'flat' && dressAttic(t, { ring: outer, next, y: yE, seed, sheet: roofCol, soffit: soffitCol, triangulate });
-      if (!stepped) { t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set ? 0 : planted, 0); }
+      if (!stepped) { t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0); }
       if (roof.planes) {
         for (let i = 0; i < roof.planes.length; i++) {
           const poly = clipToPlane(over[0] || outer, roof.planes, i);
@@ -500,7 +500,7 @@ export const extruder = {
           if (!mh && h > 8 && (look?.dormers || (style === STONE && (j * 389) % 1 < 0.65))) addDormers(outer, yE, roof.rise / roof.inset, seed);
           const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
           if (area > PLANT_AREA) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
-          t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set ? 0 : planted, 0);
+          t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
         if (roof.kind === 'flat' && !steeple && ((area > 300 && h > 5) || look?.cap)) {
           // Footprints with very short edges only take a thin coping; the odd one takes none.
@@ -513,7 +513,7 @@ export const extruder = {
             if (look?.stack) addStacks(top, yT, area);
           } else bare++;
           if (area > PLANT_AREA && b.c !== 'stadium' && !seen?.steps && !look?.set) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
-          t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set ? 0 : planted, 0);
+          t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
         t.setNormal(0, 1, 0);
         const start = t.nv;
@@ -522,7 +522,7 @@ export const extruder = {
       }
 
       if (seen?.steps) setBack(seen.steps, seen.wall);
-      if (look?.set) setBack([[h, 0], [h + look.set[0], look.set[1]]], look.set[2]);
+      if (look?.set) { const [up, back, wall, n = 1] = look.set; setBack(Array.from({ length: n + 1 }, (_, q) => [h + up * q / n, back * q / n]), wall); }
       for (const o of look?.tower ? [look.tower].flat() : []) {
         const edge = cap.set(o.cap).clone();
         block(o.ring, o.ground ? bottom : yE - PARAPET, base + o.h, o.style ?? LAMELLA, o.brick ? F_BRICK : 0, col.set(o.wall).clone(), edge, true, o);
@@ -584,7 +584,7 @@ export const extruder = {
 
       /** Blocks on top of each other, each a little smaller than the one below. */
       function setBack(steps, colour) {
-        const wall = col.set(colour).clone(), edge = col.copy(roofCol).lerp(soffitCol, 0.35).clone(), plan = withoutJogs(outer, 3); // small jogs turn inside out when moved in
+        const wall = col.set(colour).clone(), edge = (look?.set?.[3] ? col.set(look.cap) : col.copy(roofCol).lerp(soffitCol, 0.35)).clone(), plan = withoutJogs(outer, 3); // small jogs turn inside out when moved in
         for (let q = 1; q < steps.length; q++) {
           const r = insetRing(plan, steps[q][1]);
           if (!r || !block(r, base + steps[q - 1][0] - PARAPET, base + steps[q][0], kind, 0, wall, edge, q === steps.length - 1)) return;
