@@ -66,7 +66,6 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls, but leave room (see `CLAUDE.md`).
 
-- **T07**: landshövdingehus can only stand on red brick or grey blocks. Many in Majorna, Kungsladugård and on Stigberget have a ground floor of smooth plaster in its own colour, which the wall shader cannot draw under wooden floors (-1606,1440; `districts/stigberget.js` paints boards instead).
 - **T07** Houses that lie across the edge of the map data are cut (`CLIP` in `pipeline/build_city.py`): 47 are slices under 5 m wide, among them a slab of four floors 2 m wide by Långströmsgatan (-3972,-1826). Keep a house whole or leave it out.
 - **T22** `city-sense`, "person off the ground" (limit 0), now and then fails on people who get on or off a tram: seen in checks at 2457, 3558, a stop on a slope by Göteborgsvägen, where the step of the tram is up to 1.07 m above the street. The test knows restaurant decks but not tram steps (`g.rise` in `people.js`). Accept somebody beside a tram that is standing, no higher than its floor; keep the limit at 0.
 - **T44** The ground itself. `terrain.bin` comes from a 30 m radar model with roofs and trees in it; the city's laser-scanned Höjdmodell (CC0), which `measure_heights.py` already
