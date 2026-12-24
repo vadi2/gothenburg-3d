@@ -9,6 +9,7 @@ await page.evaluate(() => { window.__game.ctx.renderer.setAnimationLoop(null); }
 await drawing(page, true);
 await page.setViewportSize({ width: 480, height: 270 });
 
+await page.evaluate(([w, n]) => { window.__which = w; window.__most = n; }, [Number(process.env.WHICH ?? 0), Number(process.env.MOST ?? 99)]);
 await page.evaluate(() => {
   const { ctx, land } = window.__game, { THREE, renderer, scene, camera } = ctx, gl = renderer.getContext(), px = new Uint8Array(4);
   const log = (...a) => console.log('@@ ' + a.join(' '));
@@ -22,49 +23,44 @@ await page.evaluate(() => {
   const masks = new Map(all.map((o) => [o, o.layers.mask]));
   const only = (set) => { for (const o of all) o.layers.mask = set.has(o) ? masks.get(o) : 0; return time(); };
   only(new Set()); log('nothing', only(new Set()));
-  const list = [], t0 = Date.now();
-  for (const o of all) { if (Date.now() - t0 > 90_000) break; const ms = only(new Set([o])); if (renderer.info.render.calls) list.push([ms, o]); }
-  list.sort((a, b) => b[0] - a[0]);
-  const box = new THREE.Box3(), size = new THREE.Vector3();
-  const tell = ([ms, o]) => { const path = []; for (let p = o; p; p = p.parent) path.push(p.name || p.type); const m = [o.material].flat()[0]; o.geometry.boundingSphere ?? (o.geometry.boundingSphere = new THREE.Sphere()); const c = o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld);
-    log(ms, 'ms', path.slice(0, 3).join('<'), String(m.customProgramCacheKey?.()).slice(0, 40), 'vertices', o.geometry.attributes.position?.count, 'triangles', (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3, 'distance', Math.round(c.distanceTo(camera.position)), 'radius', Math.round(o.geometry.boundingSphere.radius), 'groups', o.geometry.groups.length, 'side', m.side); };
-  list.slice(0, 14).forEach(tell); log('...'); list.slice(-5).forEach(tell); log('sum', list.reduce((s, [m]) => s + m, 0), 'of', list.length);
-  const o = list[0][1], set = new Set([o]), m0 = o.material;
-  const variant = (name, on, off) => { on(); only(set); log('variant', name, only(set)); off(); };
-  variant('as it is', () => {}, () => {});
-  variant('basic', () => { o.material = new THREE.MeshBasicMaterial(); }, () => { o.material = m0; });
-  variant('lambert', () => { o.material = new THREE.MeshLambertMaterial(); }, () => { o.material = m0; });
-  variant('no shadows received', () => { o.receiveShadow = false; [m0].flat()[0].needsUpdate = true; }, () => { o.receiveShadow = true; [m0].flat()[0].needsUpdate = true; });
-  variant('lambert no shadows', () => { o.receiveShadow = false; o.material = new THREE.MeshLambertMaterial(); }, () => { o.receiveShadow = true; o.material = m0; });
-  const fog = scene.fog; variant('lambert no fog', () => { scene.fog = null; o.material = new THREE.MeshLambertMaterial(); }, () => { scene.fog = fog; o.material = m0; });
-  const old = new THREE.Vector4(); renderer.getScissor(old);
-  variant('scissor 1 pixel', () => { renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); }, () => { renderer.setScissorTest(false); renderer.setScissor(old); });
+
+  const big = [all.filter((o) => String(o.material.customProgramCacheKey?.()) === 'gothenburg-facade').map((o) => [only(new Set([o])), o]).sort((a, b) => b[0] - a[0])[0],
+    all.filter((o) => String(o.material.customProgramCacheKey?.()) === 'landmark-surface').map((o) => [only(new Set([o])), o]).sort((a, b) => b[0] - a[0])[0]];
+  const V = {
+    'as it is': '', 'pow': '#define pow(a, b) (a)', 'exp': '#define exp(a) (a)', 'textureLod': '#define textureLod(a, b, c) vec4(0.5)', 'textureGrad': '#define textureGrad(a, b, c, d) vec4(0.5)',
+    'sin cos': '#define sin(a) (a)\n#define cos(a) (a)', 'log2': '#define log2(a) (a)', 'atan': '#define atan(a, b) (a)', 'smoothstep': '#define smoothstep(a, b, c) clamp((c) - (a), 0.0, 1.0)', 'dFdx dFdy': '#define dFdx(a) ((a) * 0.01)\n#define dFdy(a) ((a) * 0.01)',
+    'fwidth': '#define fwidth(a) ((a) * 0.01)', 'normalize': '#define normalize(a) (a)', 'texture': '#define texture(a, b) vec4(0.5)', 'fract floor': '#define fract(a) (a)\n#define floor(a) (a)', 'mod': '#define mod(a, b) (a)', 'texelFetch': '#define texelFetch(a, b, c) vec4(0.5)', 'sqrt length': '#define length(a) dot(a, a)', 'exp2 inversesqrt': '#define exp2(a) (a)',
+  };
+  for (const [ms, o] of big.slice(window.__which, window.__which + 1)) {
+    log('MESH', ms, o.name || o.parent.name);
+    const m0 = o.material, set = new Set([o]);
+    for (const [name, def] of Object.entries(V).slice(0, window.__most)) {
+      const m = m0.clone(); m.defines = { ...m0.defines }; m.shadowSide = m0.shadowSide;
+      m.onBeforeCompile = (s, r) => { m0.onBeforeCompile(s, r); s.fragmentShader = def + '\n' + s.fragmentShader; };
+      m.customProgramCacheKey = () => 'probe ' + name + m0.customProgramCacheKey();
+      o.material = m; only(set); const ms = Math.min(only(set), only(set));
+      log('  without', name, ms, m.program || true ? (gl.getError() || '') : '');
+    }
+    o.material = m0;
+  }
   for (const [k, v] of masks) k.layers.mask = v;
   window.__loop = async (ms) => { const t = Date.now(); let n = 0; while (Date.now() - t < ms) { time(); n++; await new Promise((r) => setTimeout(r)); } return n; };
 });
 // Where the processor is meanwhile.
 const { execSync, spawn } = await import('node:child_process');
 const sh = (c) => { try { return execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1e9 }); } catch (e) { return 'failed: ' + String(e.stderr ?? e).slice(0, 300); } };
-if (process.env.PERF) {
-  const loop = page.evaluate(() => window.__loop(45_000));
+
+if (process.env.GDB) {
+  const loop = page.evaluate(() => window.__loop(40_000));
   await new Promise((r) => setTimeout(r, 12_000));
-  console.log(sh(`sudo ${process.env.PERF} record -a -e cpu-clock -F 499 -o /tmp/perf.data -- sleep 8`));
-  console.log(sh(`sudo ${process.env.PERF} report -i /tmp/perf.data --sort comm,dso --stdio 2>/dev/null | grep -v '^#' | head -12`));
-  require2(sh(`sudo ${process.env.PERF} script -i /tmp/perf.data -F pid,ip 2>/dev/null`));
-  console.log('frames', await loop);
-}
-function require2(text) {
+  const pid = sh('ps -eo pcpu,pid,args | grep type=gpu-process | grep -v grep | sort -rn | head -1').trim().split(/\s+/)[1];
+  console.log('gpu process', pid);
   const n = new Map();
-  for (const l of text.split('\n')) { const k = l.trim().replace(/\s+/g, ' '); if (k) n.set(k, (n.get(k) ?? 0) + 1); }
-  const top = [...n].sort((a, b) => b[1] - a[1]);
-  console.log('samples', top.reduce((s, [, c]) => s + c, 0), 'places', top.length);
-  for (const [k, c] of top.slice(0, 25)) console.log(c, k);
-  for (const [k] of top.slice(0, 3)) {
-    const [pid, ip] = k.split(' ');
-    console.log(`== around ${ip}\n` + sh(`sudo python3 -c "
-import sys
-f=open('/proc/${pid}/mem','rb',0); f.seek(0x${ip}-160); open('/tmp/code.bin','wb').write(f.read(260))
-" && objdump -D -b binary -m i386:x86-64 --adjust-vma=$(python3 -c "print(hex(0x${ip}-160))") /tmp/code.bin | tail -n +8 | cut -c1-120; sudo grep -E "xp" /proc/${pid}/maps | head -0`));
+  for (let i = 0; i < 14; i++) {
+    const text = sh(`sudo gdb -p ${pid} -batch -nx -ex 'thread apply all -q x/3i $pc' 2>/dev/null | grep -A2 '^=>'`);
+    for (const one of text.split('=>').slice(1)) { const k = one.replace(/0x[0-9a-f]{8,}/g, '').replace(/\s+/g, ' ').slice(0, 170); if (!/syscall|futex|cancellation|epoll|poll\+/.test(k)) n.set(k, (n.get(k) ?? 0) + 1); }
   }
+  [...n].sort((a, b) => b[1] - a[1]).slice(0, 40).forEach(([k, c]) => console.log(c, k));
+  console.log('frames', await loop);
 }
 await finish();

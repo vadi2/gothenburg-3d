@@ -6,6 +6,7 @@ jobs:
     name: Probe of houses-drawn
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy: { matrix: { which: [0, 1] } }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -14,6 +15,6 @@ jobs:
       - run: lscpu | grep -E "Model name|^CPU|Thread|L3|Flags" | cut -c1-900; free -m; swapon --show
       - name: Alone
         run: |
-          sudo apt-get install -y linux-tools-$(uname -r) > /dev/null 2>&1 || (sudo apt-get update > /dev/null && sudo apt-get install -y linux-tools-$(uname -r) linux-tools-azure > /dev/null)
-          export PERF=$(ls /usr/lib/linux-tools/*/perf | head -1); echo "perf: $PERF"
+          (sudo apt-get update && sudo apt-get install -y gdb) > /dev/null 2>&1; which gdb
+          export GDB=1 WHICH=${{ matrix.which }}
           node tests/houses-probe.mjs out1 2>&1 | cut -c1-400
