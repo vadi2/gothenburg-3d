@@ -314,6 +314,7 @@ def main(raw, out):
     if layout:  # needs the water, and the parking bays if bays.py has run before
         rows = json.loads((out / "bays.json").read_text(encoding="utf-8"))["rows"] if (out / "bays.json").exists() else []
         solid = street_widths.rings(blds, water)
+        street_widths.lanes(segs, layout[0])
         _, along = street_middles.fix(segs, layout[1], solid, rows)
         street_widths.fix(segs, *layout, solid, rows)
     write(out / "roads.json", {"segments": segs + FISHING_PIER})

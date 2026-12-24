@@ -41,7 +41,8 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
     walls = [line_of(list(r) + list(r[:2]), 0.1) for r in solid if len(r) >= 6]
     near = STRtree(walls)
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in USUAL and not s.get("tu")])
-    lanes(segs, ways)
+    if not any("ln" in s for s in segs):  # street_middles.py has read them already, before it moved the streets away from their ways
+        lanes(segs, ways)
     done, widths = collections.Counter(), {}
     for k, s in enumerate(segs):
         if not ordinary(s):

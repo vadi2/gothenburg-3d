@@ -1,7 +1,7 @@
 """Streets in the middle between their kerbs (T45).
 
 Usage: python3 -I pipeline/street_middles.py data-raw public/data    moves them in place, and the crossings and signals on them
-Run it before street_widths.py, which sets "w": a street that already has a width stays where street_room.py put it.
+It sets "ln", the lanes, before it moves anything. Run it before street_widths.py, which sets "w": a street that already has a width stays where street_room.py put it.
 data-raw holds kerbs.json of extract_layout.py.
 
 A street on the map is a line that somebody has drawn by eye, often along the lane or the tram track. This measures how far the kerbs are on
@@ -16,7 +16,7 @@ from shapely import STRtree
 from shapely.geometry import Point
 
 from cycle_paths import Lines, line_of, marks, read
-from street_widths import FREE, REACH, USUAL, WIDEST, Edges, beyond, rings
+from street_widths import FREE, REACH, USUAL, WIDEST, Edges, beyond, lanes, rings
 
 LEAST = 0.7       # m: less than this is left alone
 MOST = 4.0
@@ -245,7 +245,9 @@ def main(raw, folder):
         return json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
     roads, furniture = load("roads"), load("furniture")
     pts = furniture["points"]
-    done, take_along = fix(roads["segments"], read(raw)[1], rings(load("buildings")["buildings"], load("water")["water"]), load("bays")["rows"])
+    ways, kerbs = read(raw)
+    lanes(roads["segments"], ways)
+    done, take_along = fix(roads["segments"], kerbs, rings(load("buildings")["buildings"], load("water")["water"]), load("bays")["rows"])
     for name in ON_STREETS:
         take_along(pts.get(name, []))
     for c, km in done.most_common():
