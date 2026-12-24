@@ -153,12 +153,14 @@ function indexDecks(decks) {
     return best;
   }
 
-  /** Height of street s itself at (x, z), whatever else lies above or below; undefined where it isn't raised. */
-  const heightOn = (s, x, z) => {
+  /** Height of street s itself at (x, z), whatever else lies above or below; undefined where it isn't raised.
+   *  within: m past the end of the raised part that still count as on it. */
+  const heightOn = (s, x, z, within = Infinity) => {
     let best = Infinity, y;
     for (const { a, b, d } of grid.at(x, z)) {
       if (d.s !== s) continue;
-      const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+      const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, along = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, along));
+      if (Math.abs(along - t) * Math.sqrt(l2) > within) continue;
       const off = Math.hypot(x - a.x - t * dx, z - a.z - t * dz);
       if (off < best) { best = off; y = a.y + t * (b.y - a.y); }
     }
