@@ -19,7 +19,7 @@ Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and 
 | -3129,512 Kronjuvelen, 85 m | Under construction in the photo, in scaffolding; finished: see below | |
 
 ## Ground
-- **The ridge between the two roads is a thicket**: birch, willow, bushes and some pines, 5 to 10 m high, with rock and rough yellow grass `#8a7e63` at the edges. In the game open mown lawn with nothing on it. This is the largest difference from the air.
+- **The ridge between the two roads is a thicket**: birch, willow, bushes and some pines, 5 to 10 m high, with rock and rough yellow grass `#8a7e63` at the edges. In the game open mown lawn with nothing on it. This was the largest difference from the air. **Since #840 (c1d45422) the thicket is there**; from above it is still separate round bushes on smooth lawn.
 - **Car parks** at about -2925,250 and -2990,290 (a): asphalt `#89867b`, white bays, 10 to 30 cars, a row of small trees on both sides. In the game lawn.
 - Östra Eriksbergsgatan: two carriageways with a grass strip and a row of thin trees between them, a second row at the footway. The game has the rows.
 - A dry stone or concrete wall by the open field to the west.
@@ -36,6 +36,12 @@ Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m 
 | **14004**, -3071,669 the villa hotel | Two floors in **grey-blue boards** `#5e707b`, white corners and window frames, hipped and gabled **orange tile roof** (`#7c3e27` in shade) | Pale turquoise; shape nearly right |
 | **14024**, -3129,512 Kronjuvelen, 84.7 m | Finished. **Red-brown brick** `#54454c` in shade, an even grid of equal windows with pale frames, the top floors in bluish glass, set back | Grey with bands |
 | Blocks behind | Red-brown and dark red brick, white balconies in unbroken bands, some white houses, flat roofs | White blocks |
+
+**Built** (T08, round 40, `src/landmarks/eriksberg-halls.js`), after two sharper drone photos on the city's visitor site (goteborg.com, "Quality Hotel 11" and "Eriksbergshallen"). Measured in them against the width of each front, about 1 m either way; the map's heights are far too low:
+- *Eriksbergshallen*: 34 x 111 m; eaves 11.8 m; two aisles rise to 13.4 m, then glass up to the nave's flat arch at 17 to 17.9 m; five bays, steel windows of 8 x 6 small panes in two rows; five white round ventilators on the ridge, low roof lights in rows; pale plinth; black block letters. Before it black tables between rusty steel boxes with grass.
+- *The machine hall (hotel)*: brick to 15.6 m with a band of glass at 4.6 to 7.6 m, two storeys of dark glass to 23.6 m with a bow in the middle of the front, a glazed storey set back behind a roof terrace, a lantern with its ridge at about 31 m; on the east side white steel posts before glass, then brick with four rows of windows; white sails over the lane.
+- *Villa*: grey-green boards, two storeys, gambrel roof in orange tiles, ridge 12.6 m; stair tower with a copper-yellow pyramid and a cross gable to the west, six yellow chimneys, a deck before the first floor.
+- No photo shows the north ends, the west side of either hall or the villa's east side.
 
 - **Left of the tower a wooded rocky hill** rises to about a third of its height (a); in the game lawn.
 - **Quay**: pale paving, small trees in rows, parked cars along the halls, flagpoles; a floating stop with a white passenger ferry; sailing boats at piers on the east side; the red gantry crane to the right ([cranes](shipyard-cranes.md)).
