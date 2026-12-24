@@ -37,9 +37,7 @@ Photo [oceanen], a summer evening, strongly tinted: trust the shapes, not the co
 - **The ground in front is painted**: pink with large blue leaves, right across the square. Stepped timber planters, pots, a bench along the whole wall, people everywhere. *Game*: asphalt with parked cars.
 
 ## Haga Nygata's east entrance, from -348,988, 4 m up, facing yaw 266
-Photo [haga-east], September, sunset. **The right corner house with its bay and turret stands in the game now.** Left to do:
-- **Turret**: red sheet with a round-topped dormer; in the game pale wooden shingles under a red cap.
-- **Left corner**: beige boards over a **ground floor of yellow brick** with round-topped shop windows, a small balcony with a black rail on the cut corner, a climbing plant all round the corner door, dark red frames, a red hipped roof with a wide chimney. *Game*: white plaster over pale stone.
+Photo [haga-east], September, sunset. **Both corner houses stand in the game now**, the left one with its two neighbours in `landmarks/haga-dragonen.js`. Left to do:
 - Four dark letters hang on a wire across the street; small dark flags on both walls; one lamp on a wire in the middle.
 - Paving: brown setts, flat, no kerb; a row of tables along each wall.
 

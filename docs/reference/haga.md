@@ -30,6 +30,7 @@ About 90 houses are from before 1920: 27 of wood (1800 to 1875), 29 landshövdin
 | Grenadieren, north half | 1984 to 1985 (w): pale grey and pink render, a yellowish green gable on Skolgatan, orange tiles, white balconies to the yard (aerial) |
 | Infanteristen | The school: wood of 1827 and 1872, 2 floors; brick of 1896, 3 floors, red sheet; Husargatan 19 to 21 and Skolgatan 18 to 20: wood; Haga Nygata 29, 1877: landshövdingehus; the rest 1985 to 1989 (w), pale render, orange tiles (aerial) |
 | North of Pilgatan, Östra Skansgatan to Skolgatan | 1985 to 1986 (w): white, grey and pink render, orange tiles, white balconies to the yard and on some south fronts (aerial); old are the corner of 1859 (wood, 2 floors) and two landshövdingehus of 1880 and 1881 on Haga Nygata |
+| Dragonen, north side | Two landshövdingehus of 1880 by Sprängkullsgatan, plain, saddle roofs (w): the corner has level beige boards over yellow brick with flat arches, dark red window frames, slabs over the windows, a balcony over the corner door in a climbing plant, red sheet with a wide chimney (photo [haga-east] and the programme's own); its neighbour is yellower and half a metre higher, with one wide window, and west of it stands a lower yellow house (aerial). A model: `landmarks/haga-dragonen.js` |
 | Geväret, corner of Haga Nygata and Husargatan | Landshövdingehus of 1881 and 1890 (w) in one outline |
 | Kanonen | Haga Nygata 12: two wooden houses of 3 and 2 floors; 14, 1887: plaster, 3 floors; 16, 1892: landshövdingehus with a domed corner tower |
 
