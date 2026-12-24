@@ -294,7 +294,11 @@ async function setup() {
       if (rail < 1.4) fails.push(`street: docks ${round(rail)} m from a track`);
 
       let dockPx = 0;
-      for (const vp of vps) { dockPx = Math.max(dockPx, dockPixels(c, vp, pos)); if (dockPx >= 100) break; }
+      // A tram that passes may hide it from everywhere (#116): look again a little later, for 15 s of game time at most.
+      for (let look = 0; look < 6 && dockPx < 100; look++) {
+        if (look) for (let i = 0; i < 90; i++) ctx._update(1 / 30);
+        for (const vp of look ? viewpoints(c) : vps) { dockPx = Math.max(dockPx, dockPixels(c, vp, pos)); if (dockPx >= 100) break; }
+      }
       if (dockPx < 100) fails.push(`visible: only ${dockPx} dock pixels from the street`);
       const rideM = ride(c);
       if (rideM < 20) fails.push(`ride: got only ${round(rideM)} m away`);
