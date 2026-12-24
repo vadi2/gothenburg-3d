@@ -6,6 +6,7 @@ const AHEAD = 45;                 // m of the route that are known
 const ELBOW = 0.42;               // m: half as wide as somebody on a bike, with some air
 const GEAR = 5.1;                 // m per turn of the crank
 const TURN = 2.2;                 // rad/s
+const DRIFT = 1.1;                // m/s to the side, to pass somebody
 const YIELD = 2.4;                // s: a car that will be here sooner is waited for
 const at = [0, 0, 0, 0];
 
@@ -68,10 +69,10 @@ export function think(r, movers, cars, post) {
     dx = at[2]; dz = at[3];
   }
   // Whoever and whatever is on the way, in metres ahead and to the right of the line.
-  const sin = Math.sin(r.h), cos = Math.cos(r.h), met = [], passed = []; // passed: beside r or just behind, in the way of who moves back to the right
+  const sin = Math.sin(r.h), cos = Math.cos(r.h), met = [], passed = []; // passed: beside r or just behind, in the way of whoever moves over
   for (const m of movers) {
     const a = (m.x - r.x) * sin + (m.z - r.z) * cos;
-    if (a > 26 || a < -2.4) continue;
+    if (a > 26 || a < (m.who ? -2.4 : -1.4)) continue;
     if (a < (m.who && m.who.seed > r.seed ? -0.5 : 0.3)) { // side by side where paths meet: one of the two drops back
       onRoute(r, MID + a);
       passed.push({ off: (at[0] - m.x) * at[3] - (at[1] - m.z) * at[2], room: m.room + ELBOW });
@@ -87,13 +88,23 @@ export function think(r, movers, cars, post) {
     const off = at.e.base - shift;
     return post(at[0] - at[3] * off, at[1] + at[2] * off, at[2], at[3], r.height ?? undefined);
   };
-  for (const a of [2, 3.5, 5, 6.5]) if (stands(a, r.shift)) met.push({ a, off: at.e.base - r.shift, on: 0, room: 0.75 });
+  for (let a = 1.4; a < 7.5; a += 0.6) if (stands(a, r.shift)) met.push({ a, off: at.e.base - r.shift, on: 0, room: 0.75 });
   const hits = (shift) => (m) => Math.abs(m.off - (e.base - shift)) < m.room;
-  const free = (shift) => !met.some(hits(shift)) && !(shift < r.shift - 0.05 && passed.some(hits(shift)));
-  const ways = [r.to, 0, 0.35, 0.7, 1.05, 1.4, 1.8, 2.3, -0.3, -0.6];
-  const way = met.length || passed.length ? ways.find((w) => w <= left && w >= e.base - e.mid - e.half + 0.35 && free(w) && (!w || w === r.to || ![0.5, 2, 3.5, 5].some((a) => stands(a, w)))) : 0;
+  const free = (shift) => !met.some(hits(shift)) && !(Math.abs(shift - r.shift) > 0.05 && passed.some(hits(shift)));
+  let past = 5; // m on, where whoever is passed has been left behind: until there the way has to be clear
+  for (const m of met) if (m.on > -1 && m.on < r.v) past = Math.max(past, m.a + 9);
+  const clear = (shift) => { // on the slanting way over there too
+    for (let a = 0.5; a < past; a += 0.5) {
+      const over = (DRIFT * a) / Math.max(1.5, r.v);
+      if (stands(a, r.shift + Math.max(-over, Math.min(over, shift - r.shift)))) return false;
+    }
+    return true;
+  };
+  const inside = (shift) => shift <= left && shift >= e.base - e.mid - e.half + 0.35;
+  const way = !met.length && !passed.length && Math.abs(r.shift) < 0.05 ? 0
+    : [0, r.to, 0.35, 0.7, 1.05, 1.4, 1.8, 2.3, -0.3, -0.6].find((w) => (!w || inside(w)) && free(w) && ((!w && Math.abs(r.shift) < 0.05) || clear(w)));
   if (way !== undefined) {
-    r.to = Math.abs(way) < 0.05 || free(0) ? 0 : way;
+    r.to = way;
     r.wait = 0;
   } else {
     let first = null;
@@ -126,7 +137,7 @@ export function move(r, dt, pace, random) {
   r.push = want > r.v - 0.25 && want > 0.4;
   r.v += Math.max(-3 * dt, Math.min(0.9 * dt, want - r.v));
   if (r.v < 0.05 && want <= 0) r.v = 0;
-  r.shift += Math.max(-1.1 * dt, Math.min(1.1 * dt, r.to - r.shift)) * Math.min(1, r.v / 1.5);
+  r.shift += Math.max(-DRIFT * dt, Math.min(DRIFT * dt, r.to - r.shift)) * Math.min(1, r.v / 1.5);
   // The line that is ridden is the mean of BEND metres of the path: that rounds every corner, and never leads far from it.
   const go = r.v * dt, a = side(r, 0, ends), ax = a[0], az = a[1], b = side(r, BEND, ends), dx = b[0] - ax, dz = b[1] - az, per = Math.hypot(dx, dz) / BEND;
   const apart = Math.atan2(dx, dz) - r.h, turn = per > 0.05 ? Math.atan2(Math.sin(apart), Math.cos(apart)) : 0, yaw = Math.max(-TURN, Math.min(TURN, turn * 10)) * Math.min(1, r.v);
