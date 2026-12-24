@@ -21,6 +21,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [walls-and-windows.md](walls-and-windows.md) | Neighbours differ in colour and material; brick is often yellow with red bands |
 | [houses-by-address.md](houses-by-address.md) | About thirty single houses with their place in the game's data, to set by hand |
 | [suburbs.md](suburbs.md) | 1950s to 1970s: flat roofs, bands of windows, dark brick and hedges; Högsbo lies in closed forest |
+| [grimmered.md](grimmered.md) | The villas are white and cream, few are red; the rows with sheet dormers; Dalaskolan; the mosque in yellow brick with domes and a minaret |
 | [jattesten.md](jattesten.md) | Grey slabs of about 1955 with blue, green or lemon stairwells, balconies on the sunny side; the shops with the tall chimney |
 | [kung-sverre.md](kung-sverre.md) | Row houses of about 1970 in a valley: red brick, dark boards, steep dark roofs with pairs of zinc dormers |
 | [langstromsgatan.md](langstromsgatan.md) | Grey slabs with a red, green or pale end each since 2023; white point houses; the red brick hotel |
@@ -41,6 +42,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [stenpiren.md](stenpiren.md) | The terminal's roof runs out 8.6 m past its corner in a point; plan and heights |
 | [krokslatt.md](krokslatt.md) | The valley at Mölndalsvägen house by house from an air photo: a curve of yellow brick, blocks in yellow, pink, mint and white under red tiles; Olofshöjd has orange-red roofs |
 | [chalmers-and-guldheden.md](chalmers-and-guldheden.md) | Every home over 27 m wrongly has a glass office wall; four red slabs in the forest; a curved house with blue and green balconies. The campus is red brick and green copper |
+| [norra-guldheden.md](norra-guldheden.md) | T-shaped brick towers with a small house on the roof; aerial photos of different years show different walls |
 | [skar.md](skar.md) | Skår is light render throughout, not one red wooden house: Skårsgatan's white villas with almost flat tent roofs, terraces, a school of red brick; what the church looks like |
 | [overas.md](overas.md) | Överås and Bö: light walls and not one red wooden villa; Överåsgatan's very steep roofs, Smaragdödlan's yellow brick, Brödragatan's terraces under one low slope |
 | [karralund.md](karralund.md) | Brick slabs on Anders Zornsgatan and Iskällareliden, light render on Birkagatan, a new quarter of white boxes; garden walls, fences and hedges are the surveyed ones |

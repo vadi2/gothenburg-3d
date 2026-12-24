@@ -29,10 +29,13 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
-  [-219.3, 1329.7, 'idRed'], [-188.3, 1366.7, 'idPanels'], [-183.4, 1307.7, 'idGreyDark'], [-146.9, 1352.1, 'idGreyPale'], [-139.1, 1297.8, 'idFifth'],
+  // The towers, each in its two halves.
+  [-224.2, 1327.5, 'idRed'], [-213, 1333.2, 'idRed'], [-192, 1366.7, 'idPanels'], [-181, 1368, 'idPanels'],
+  [-188.9, 1304.8, 'idGreyDark'], [-178.4, 1310.8, 'idGreyDark'], [-150.8, 1352.1, 'idGreyPale'], [-139.5, 1353.5, 'idGreyPale'],
+  [-142.8, 1294.5, 'idFifth'], [-135.4, 1301, 'idFifth'],
   // Västergatan from the north: the wooden villa of 1878 in its five parts, no. 2, no. 4, Jugendhuset; the nursery school across the lane.
   [-288.3, 1220.6, 'vgVillaPale'], [-299.4, 1220.5, 'vgVillaPale'], [-287.4, 1230.5, 'vgVillaLink'], [-289.9, 1240.5, 'vgVillaGreen'], [-301, 1240.1, 'vgVillaGreen'],
-  [-270.6, 1288.2, 'vg1889'], [-269.6, 1336.5, 'vg1942'], [-271.4, 1365.6, 'vg1942'], [-281.6, 1394.4, 'vgJugend'],
+  [-267.2, 1288.2, 'vg1889'], [-278.3, 1293.5, 'vg1889'], [-269.6, 1336.5, 'vg1942'], [-271.4, 1365.6, 'vg1942'], [-281.6, 1394.4, 'vgJugend'],
   [-237.8, 1360.7, 'vgNursery'],
 ];
 
