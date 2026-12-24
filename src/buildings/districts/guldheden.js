@@ -31,8 +31,9 @@ export const LOOKS = {
   // eaves, one row of windows up the end walls, glass from top to bottom at the stairs between them, dark balconies.
   liborius: { style: LAMELLA, walls: ['#d8d3c6'], roof: 'gabled', pitch: 0.18, sheet: '#8d9193', gable: '#d8d3c6', strip: { from: 0.5, to: 1, col: '#d8d3c6' }, trim: 1,
     stairs: { from: 0, to: 1, under: 4.5, col: '#6d7375', seed: 20 }, balcony: { cols: ['#4c4f50'], every: 3, min: 12 } },
-  redRow: { style: LAMELLA, walls: ['#875c50'], brick: 1, roof: 'hipped' },
-  yellowRow: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'gabled' },
+  // Doktor Liborius gata: red brick of three floors under hipped tiles, dark balconies also on the end walls. Doktor Bex gata: pale ones.
+  redRow: { style: LAMELLA, walls: ['#875c50'], brick: 1, roof: 'hipped', tiles: 1, balcony: { cols: ['#4b4543'], every: 3, min: 9 } },
+  yellowRow: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'hipped', tiles: 1, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } },
   westring: { style: LAMELLA, walls: ['#6e4a42'], brick: 1, roof: 'gabled', balcony: { cols: WHITE, every: 3, min: 20 } },
 };
 
@@ -50,7 +51,12 @@ const HOUSES = [
   [283, 2585, 'friesRow', 112, 1], [320, 2600, 'friesRow', 112, 1], [222, 2596, 'friesLow', 70], [277, 2654, 'forum'],
   [412, 2534, 'liborius'], [454, 2547, 'liborius'], [496, 2560, 'liborius'], [549, 2649, 'liborius', 290], [523, 2614, 'liborius', 290], [571, 2690, 'liborius', 290],
   [594, 2731, 'liborius', 290], [605, 2773, 'liborius', 290], [617, 2816, 'liborius', 290],
-  [632, 2699, 'redRow'], [604, 2852, 'redRow'], [396, 2779, 'yellowRow'], [485, 2825, 'yellowRow'],
+  // The two combs of courts and the long row are cut up in pipeline/split_blocks.py.
+  [588, 2616, 'redRow'], [615, 2621, 'redRow'], [611, 2648, 'redRow'], [637, 2655, 'redRow'], [631, 2681, 'redRow'], [655, 2690, 'redRow'],
+  [647, 2714, 'redRow'], [670, 2725, 'redRow'], [659, 2750, 'redRow'], [681, 2763, 'redRow'], [669, 2787, 'redRow'], [600, 2852, 'redRow'], [673, 2840, 'redRow'],
+  [372, 2664, 'yellowRow'], [396, 2709, 'yellowRow'], [415, 2760, 'yellowRow'], [428, 2814, 'yellowRow'], [438, 2875, 'yellowRow'],
+  [338, 2664, 'yellowRow'], [362, 2709, 'yellowRow'], [382, 2757, 'yellowRow'], [397, 2807, 'yellowRow'], [408, 2856, 'yellowRow'], [415, 2906, 'yellowRow'],
+  [485, 2825, 'yellowRow'],
   [451, 3113, 'yellowRow'], [423, 3088, 'yellowRow'], [394, 3064, 'yellowRow'], [367, 3041, 'yellowRow'], [339, 3019, 'yellowRow'],
   [400, 2985, 'westring', 118], [429, 3009, 'westring', 118], [458, 3033, 'westring', 118], [487, 3057, 'westring', 118],
 ];

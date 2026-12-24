@@ -56,8 +56,9 @@ map has only a line, a pile every 4 m. Some are floating pontoons in reality, or
 Read on Swedish Wikipedia, one article per bridge; no pictures. Colours are not described there.
 - **Kungsportsbron**, 1901: two flat arches (segments of a circle), Bohuslän granite, balustrades with balusters, cast-iron candelabra; 45 by 23 m. In the game since T17's
   round 23. Number and form of the lamps' arms are assumed; one stands where the map has each of the six.
-- **Vasabron**, 1907: girders in two spans on one pier, 18 m wide, wrought-iron railings; rebuilt 2019 with the old look.
+- **Vasabron**, 1907: girders in two spans on one pier, 18 m wide, wrought-iron railings; rebuilt 2019 with the old look. Grey-green riveted girders that deepen towards the pier, a coved edge
+  with small brackets, six thin rails with pale green plaques and round medallions, a tall mast over the pier with the name on it, round-topped granite stones.
 - **Tyska bron**, 1863: iron girders in three spans, 40 by 9 m, eight lamp posts and railings of cast iron. In the game since T17's
   round 24; the pattern of the railing and the colours are assumed.
-- **Kämpebron**, 1925: an arch bridge, heads of warriors and lions in relief on railings and abutments.
+- **Kämpebron**, 1925: an arch bridge, heads of warriors and lions in relief on railings and abutments. **Built** in `src/bridges/kampe.js`: one arch with a keystone, green railings, warriors, stars and lions; its pavements lie a kerb above the road.
 - **Rosenlundsbron**, 1999: the riveted lattice girders of the swing bridge from 1921 are its railings; a pier of natural stone in the middle.

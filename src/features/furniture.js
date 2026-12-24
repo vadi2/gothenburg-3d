@@ -89,6 +89,7 @@ function* placeLamps(ctx, flat, streets, room) {
   for (let i = 0; i < n; i++) {
     if (i % 25 === 24) yield;
     let x = flat[2 * i] / 10, z = -flat[2 * i + 1] / 10, rot = 0, kind = LANTERN;
+    if (ctx.indoors?.(x, z)) continue; // the map has Nordstan's ceiling lamps too: nordstan-inside.js
     const p = streets.nearest(x, z, 14, CARS);
     if (p) {
       const { cx, cz, nx, nz } = beside(p, x, z);
