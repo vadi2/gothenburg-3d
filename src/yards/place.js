@@ -122,7 +122,8 @@ export function* placeRows(ctx) {
     const path = ctx.nearestRoad(x, z, 3, (s) => s.width <= 3.5 && s.level === 0);
     if (path && path.dist < (Math.abs(Math.sin(path.dir) * dx + Math.cos(path.dir) * dz) < 0.9 ? path.seg.width / 2 + 0.6 : half + 0.4)) return true;
     return doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR) || trees.at(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < half + 0.5)
-      || !!ctx.blockedAt(x, z) || !!touch(x, z, half + 0.25);
+      || !!ctx.blockedAt(x, z) || !!touch(x, z, half + 0.25)
+      || kind === 'hedge' && taken.near(x, z, 0.8).some((q) => q[2] !== 'hedge' && Math.hypot(q[0] - x, q[1] - z) < 0.8); // the wall or the fence it runs into
   };
   const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { open, add });
 
