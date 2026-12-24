@@ -1,6 +1,7 @@
 // Streets, footways, cycleways and tram/rail tracks as flat ribbons.
 import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
 import { packRibbons } from '../core/ribbons.js';
+import { COLORS } from '../core/landuse-mesh.js';
 import { ROAD_WIDTH, roadWidth } from '../core/road-width.js';
 import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
 import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
@@ -46,7 +47,7 @@ export default {
           if ((s.c === 'footway' || s.c === 'path') && !s.br) {
             // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
             for (const run of splitRuns(cutAtEdges(line, squares), squares)) {
-              if (run.on?.r === STONE_RED.pier) continue; // its bands would break at the ribbon, which lies higher
+              if (run.on?.r === STONE_RED.pier || run.on?.r > 0.75) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s); paths.push(p); seg.made = p.kind; });
             }
@@ -229,10 +230,11 @@ let bent = new Float64Array(1024);
 function indexSquares(landuse, color) {
   const grid = new Grid(40);
   for (const l of landuse) {
-    if (l.c !== 'plaza' && l.c !== 'pedestrian') continue;
+    if (l.c !== 'plaza' && l.c !== 'pedestrian' && l.c !== 'gravel') continue;
     const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
     const c = color.clone();
-    c.b = squareBlue(rings[0]); c.r = squareRed(rings[0], c.r);
+    if (l.c === 'gravel') c.set(COLORS.gravel);
+    else { c.b = squareBlue(rings[0]); c.r = squareRed(rings[0], c.r); }
     grid.insert({ rings, color: c }, b.minx, b.minz, b.maxx, b.maxz);
   }
   return (x, z) => grid.at(x, z).find(({ rings }) => pointInRing(x, z, rings[0]) && !rings.slice(1).some((hole) => pointInRing(x, z, hole)))?.color ?? null;
