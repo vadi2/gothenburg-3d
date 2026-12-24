@@ -17,7 +17,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import car_parks, clear_doorsteps, future_roads, pack, path_surfaces, road_ends, road_widths, separate_tracks, street_access, street_room
+import car_parks, clear_doorsteps, future_roads, pack, path_surfaces, road_ends, road_widths, separate_tracks, street_access, street_room, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -250,6 +250,7 @@ def roads(raw, blds):
             s["bs"] = [round(v * k) for span in on_bridge for v in span]
     road_widths.fix(segs)
     path_surfaces.fix(segs, raws)
+    yard_ways.fix(segs)
     car_parks.fix(segs, [(r, proj_geom(wkb.loads(r["geometry"])))
                          for r in pq.read_table(raw / "infrastructure.parquet", columns=["class", "geometry"]).to_pylist()])
     road_ends.fix(segs)

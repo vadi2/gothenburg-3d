@@ -11,6 +11,7 @@
 //    are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { GIVEN } from '../yards/given-beds.js';
 import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
 import { TRUNK as STEM } from './posts.js';
@@ -355,14 +356,20 @@ function* plant(mask, mapped, ctx, segments) {
     if (free(x, z, []) && !crowded(x, z, 3.2)) trees.push({ x, z, sp: noise(x / 40, z / 40) > 0.5 ? BIRCH : LINDEN, s, sunk: 0, a, tint, wide: 1 });
   }
 
+  for (const [x, z] of GIVEN.flatMap((b) => b.trees)) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: 0.5 + lot() * 0.16, sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in beds that are known
+
   // Most tram masts are not on the map. catenary.js has put them up by now, as a rule.
   const masts = () => ctx.posts.find((p) => p.kind === 'mast')?.items;
   for (let i = 0; i < PATIENCE && 'feature:catenary' in ctx.timings && !masts(); i++) yield true;
   const gone = new Set();
+  for (const t of trees) {
+    if (++n % 5000 === 0) yield;
+    if (!('next' in t)) { const k = bucket(t.x, t.z); t.next = taken.get(k); taken.set(k, t); } // plants on the verges and on court lawns
+  }
   for (const m of masts() ?? []) {
     if (++n % 500 === 0) yield;
     for (let k = bucket(m.x, m.z), j = -bw; j <= bw; j += bw) for (let i = -1; i <= 1; i++) for (let t = taken.get(k + i + j); t; t = t.next) {
-      if (Math.hypot(t.x - m.x, t.z - m.z) < 0.6) gone.add(t);
+      if (Math.hypot(t.x - m.x, t.z - m.z) < Math.max(0.6, STEM[t.sp] * t.s + 0.35)) gone.add(t);
     }
   }
   for (const t of trees) delete t.next;
