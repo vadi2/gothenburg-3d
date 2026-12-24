@@ -39,6 +39,7 @@ python3 -I pipeline/yard_piers.py public/data                 # the two piers un
 python3 -I pipeline/pier_square.py public/data                # the paved ground of Stenpiren
 python3 -I pipeline/paddling_pool.py public/data              # the paddling pool Plaskis
 python3 -I pipeline/cemetery_hedges.py data-raw public/data # the clipped hedges of the cemeteries, from the city's survey
+python3 -I pipeline/animal_park.py data-raw public/data    # the fences and pens of Slottsskogen's animal park
 python3 -I pipeline/theatre_square.py public/data             # the setts in front of Stora Teatern
 python3 -I pipeline/baltespannar_square.py public/data       # the setts round the fountain of Bältespännarparken
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
@@ -51,6 +52,7 @@ python3 -I pipeline/church_yard.py public/data                # the gravel in fr
 python3 -I pipeline/crowns.py data-raw public/data           # crowns and open ground from the city's aerial photo, and its surveyed trees
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares
+python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of car parks; needs the layer infrastructure, and runs after all that changes houses, lawns, roads
 python3 -I pipeline/build_terrain.py data-raw public/data
 node pipeline/estate_lawns.mjs public/data                  # lawn between the post-war blocks of the suburbs
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge

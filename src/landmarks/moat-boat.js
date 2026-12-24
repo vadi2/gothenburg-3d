@@ -2,6 +2,7 @@
 // ramp down to the stern, and landing stages with open sightseeing boats at both ends. After a photo from May 2023, see
 // docs/reference/moat-boat-and-the-book.md. Heights are above the water. Shared with boats.js, so no three.js here.
 import { DROP } from '../core/low-water.js';
+import { SLABS } from '../bridges/moat.js';
 
 /** The boat's frame: u from the stern towards the bridge, v towards the quay; the origin is the middle of the stern on the map. */
 const E = 166.35, N = -436.4, A = Math.atan2(28, 16.9), COS = Math.cos(A), SIN = Math.sin(A);
@@ -217,7 +218,7 @@ function shed(s, ground) {
 function stage(s, ground) {
   const e = 192.2, n = -404.6; // along the wall under the street
   s.at(e, n, 0.09);
-  const w = 4.9, d = 1.15, top = 0.55, quay = Math.max(DROP, ground(e, n + 4)) + 0.35;
+  const w = 4.9, d = 1.15, top = 0.55, quay = Math.max(DROP, ground(e, n + 4)) + SLABS;
   s.box(-w, w, -d, d, -0.4, top, PALE, PLANK); s.box(-w - 0.05, w + 0.05, -d - 0.06, -d, 0.2, top + 0.02, WHITE);
   for (let u = -w + 0.6; u < w; u += 0.9) s.box(u, u + 0.09, -d - 0.12, -d - 0.05, -0.1, top, TIMBER);
   const rail = (a, b) => { for (const h of [0.5, 1]) s.beam([a, -d + 0.08, top + h], [b, -d + 0.08, top + h], 0.028, 0.028, WHITE, 5, true); for (let i = 0; i <= 2; i++) s.beam([a + ((b - a) * i) / 2, -d + 0.08, top], [a + ((b - a) * i) / 2, -d + 0.08, top + 1], 0.028, 0.028, WHITE, 5, true); };

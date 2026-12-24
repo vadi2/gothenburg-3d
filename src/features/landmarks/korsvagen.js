@@ -1,8 +1,8 @@
-// Around Korsvägen: the three Gothia towers, Scandinavium, Universeum and Världskulturmuseet.
+// Around Korsvägen: the three Gothia towers, Scandinavium and Universeum.
 // Plans and tower heights follow the map data. Facades, roof shapes and all colours are interpretations; the arena is measured, see scandinavium.js.
 import { C, paint } from '../../core/landmark-kit.js';
-import { edges, rect, lid, wall, curtain, posts, beam, LIT, ROOM, UNLIT } from './facade.js';
-import { posterCase, revolvingDoor, slidingDoors } from './glass-doors.js';
+import { edges, lid, wall, curtain, posts, beam, LIT, ROOM, UNLIT } from './facade.js';
+import { revolvingDoor, slidingDoors } from './glass-doors.js';
 import { ARENA_SOLIDS, arena } from './scandinavium.js';
 
 const CONCRETE = paint('#b9b6ae', 'ochre'), CONCRETE_DARK = paint('#8b887f', 'ochre'), TIMBER = paint('#a9825a', 'wood'), TIMBER_DARK = paint('#7f5f42', 'wood');
@@ -21,7 +21,6 @@ export default [
   { name: 'Hotelltorn öst', at: [1401.1, 1072.9], origin: [1401.1, 1072.9], heading: 7, door: [0, 14], build: (p, f, d) => tower(p, f, d, W3, 100, 14, tone('#456880', '#4f738a', '#a3b1b9', '#35566c'), [0.5, 0.34]) },
   { name: 'Scandinavium', at: [1240.4, 882.1], origin: [1240.4, 882.1], heading: 92.1, door: [66, 20], solids: ARENA_SOLIDS, build: arena },
   { name: 'Universeum', at: [1339.7, 1300.7], origin: [1339.7, 1300.7], heading: 163.4, door: [52, -6], build: scienceCentre },
-  { name: 'Världskulturmuseet', at: [1354.3, 1395.2], origin: [1354.3, 1395.2], heading: 29.4, door: [-30, 8], build: museum },
 ];
 
 /** Mirror-glass hotel tower with an arrow-shaped plan; the top is cut on a slope that falls towards the point. */
@@ -109,36 +108,4 @@ function scienceCentre(p, f, drop) {
   for (let z = -24; z < -4; z += 3.4) row(z < -18 ? -62 : -60, -18, z, UP + 0.55);
   for (let z = 0; z < 17; z += 3.4) row(33, 47 + z * 0.9, z, TOP + 0.55);
   for (const [x, z] of [[-30, 6], [-40, 0]]) p.box(5, 2.2, 3.5, ALU, x, UP + 1.6, z);
-}
-
-/** Världskulturmuseet, 2004: a long box of concrete and glass dug into the hill, with a glazed gallery hanging over the pavement. */
-function museum(p, f, drop) {
-  const ring = [[3.6, -23.1], [29.8, -23.1], [29.8, 23.1], [-29.9, 23.1], [-29.8, -19.7], [3.6, -19.7]], TOP = 18.2, F1 = 4.6;
-  f.band(ring, -drop, 0.3, 0.06, CONCRETE_DARK);
-  const es = edges(ring), street = es.find((e) => e.n[0] < -0.9 && e.len > 20), south = es.find((e) => e.n[1] > 0.9), north = es.filter((e) => e.n[1] < -0.9);
-  for (const e of es) {
-    if (e === street) continue;
-    if (e === south || north.includes(e)) {
-      wall(f, e, 0.3, 6, CONCRETE); wall(f, e, 14.6, TOP, CONCRETE);
-      curtain(f, e, 6, 14.6, 4.3, 1.9, [CLEAR, CLEAR_LIT], CONCRETE, { lit: 0.75, solid: 0.12 }); posts(f, e, 6, 14.6, 1.9, 0.1, 0.18, DARK);
-    } else { wall(f, e, 0.3, TOP, CONCRETE); if (e.len > 20) { curtain(f, { ...e, a: [e.a[0] + e.n[0] * 0.04, -12], b: [e.b[0] + e.n[0] * 0.04, 12], len: 24 }, 13.2, 16.4, 3.2, 2, [CLEAR, CLEAR_LIT], DARK, { solid: 0, lit: 0.6 }); posts(f, { ...e, a: [e.a[0], -12], b: [e.b[0], 12], len: 24 }, 13.2, 16.4, 2, 0.1, 0.16, DARK); } }
-  }
-  // Street front: open glazed ground floor, concrete above with one long window, and the hanging gallery.
-  const X = -29.9, span = (z0, z1) => ({ a: [X, z0], b: [X, z1], len: z1 - z0, n: [-1, 0] });
-  wall(f, span(-19.7, 23.1), F1, TOP, CONCRETE);
-  curtain(f, span(-19.7, 23.1), 0.3, F1, 4.3, 2.14, [CLEAR, CLEAR_LIT], DARK, { solid: 0, lit: 0.95 }); f.grid(span(-19.7, 23.1), 0.3, F1, 2.14, 1, DARK, 0.1); posts(f, span(-19.7, 23.1), 0, F1, 8.56, 0.7, 0.3, CONCRETE);
-  f.block(X, 1.7, -1, 0, 42.8, F1, F1 + 0.5, 0.25, CONCRETE_DARK);
-  slidingDoors(f, p, X, 5.4, -1, 0, { sets: 2, metal: DARK, canopy: 1.9 }); for (const z of [-15, 17.2]) posterCase(f, X - 0.05, z, -1, 0, { metal: ALU, seed: z + 40 });
-  const z0 = -11, z1 = 15, D = 2.6, y0 = 6.6, y1 = 14.8, box = [[X - D, z0], [X, z0], [X, z1], [X - D, z1]];
-  for (const e of edges(box)) {
-    if (e.n[0] > 0.5) continue;
-    wall(f, e, y0, y0 + 0.7, ALU); wall(f, e, y1 - 0.7, y1, ALU); curtain(f, e, y0 + 0.7, y1 - 0.7, 6.8, 2.17, [CLEAR, CLEAR_LIT], DARK, { solid: 0, lit: 1 }); posts(f, e, y0 + 0.7, y1 - 0.7, 2.17, 0.12, 0.16, ALU); f.grid(e, y0 + 0.7, y1 - 0.7, 2.17, 2, ALU, 0.08);
-  }
-  f.quad(ALU, [X - D, y1, z0], [X, y1, z0], [X, y1, z1], [X - D, y1, z1], [0, 1, 0]); f.quad(TIMBER, [X - D, y0, z0], [X, y0, z0], [X, y0, z1], [X - D, y0, z1], [0, -1, 0]);
-  f.window(X, 19.2, -1, 0, 7.2, 4.6, 6.4, { frame: ALU, fw: 0.14, bars: [2, 2], lit: 1 }); f.window(X, -15.6, -1, 0, 7.2, 4.6, 6.4, { frame: ALU, fw: 0.14, bars: [2, 2], lit: 0 });
-  for (const e of [span(-19.7, z0 - 0.05), span(z1 + 0.05, 23.1)]) f.grid(e, 14.9, TOP - 0.4, 2.2, 1, CONCRETE_DARK, 0.03, 0.02); // pour joints
-  f.band(ring, TOP - 0.3, TOP + 0.5, 0.12, ALU); lid(f, ring, [10, 0], TOP + 0.2, FELT);
-  // Roof lights over the galleries and the stair hall, and the plant room.
-  for (const x of [-22, -12, -2]) { const r = rect(x - 3, x + 3, -12, 12); f.walls(r, TOP, TOP + 1.1, ALU); f.quad(CLEAR_LIT, ...r.map(([a, b]) => [a, TOP + 1.1, b]), [0, 1, 0]); }
-  const plant = rect(8, 24, -14, 4); f.walls(plant, TOP, TOP + 2.8, ALU); f.quad(FELT, ...plant.map(([a, b]) => [a, TOP + 2.8, b]), [0, 1, 0]);
 }
