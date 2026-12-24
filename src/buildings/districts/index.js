@@ -5,6 +5,7 @@ import * as bagaregarden from './bagaregarden.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
+import * as chapmans from './chapmans.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as garda from './garda.js';
@@ -37,6 +38,7 @@ const DISTRICTS = [
   bramaregarden,
   cathedral,
   chalmers,
+  chapmans,
   eklandagatan,
   eriksberg,
   garda,

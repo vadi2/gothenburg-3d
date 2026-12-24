@@ -108,7 +108,7 @@ export const SHOPPING_STREETS = {
   'Kungsgatan': [0.75, CITY], 'Vallgatan': [0.6, CITY], 'Korsgatan': [0.7, CITY], 'Magasinsgatan': [0.6, CITY], 'Fredsgatan': [0.7, CITY],
   'Södra Larmgatan': [0.5, CITY], 'Kungsportsavenyen': [0.6, ['restaurang', 'restaurang', 'kafe', 'bar', 'mode', 'hotell']],
   'Vasagatan': [0.35, LOCAL], 'Karl Johansgatan': [0.35, LOCAL],
-  'Doktor Fries torg': [1, SQUARE],
+  'Doktor Fries torg': [1, SQUARE], 'Chapmans Torg': [1, SQUARE],
 };
 /** Squares with shops all round, as lines down their middle: a street in the data has its name, a paved square has none. */
 export const SHOPPING_SQUARES = [
