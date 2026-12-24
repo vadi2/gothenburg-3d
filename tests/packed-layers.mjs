@@ -9,11 +9,16 @@ const check = (what, ok, more = '') => { if (!ok) bad++; console.log(`${ok ? 'ok
 const json = (dir, name) => JSON.parse(readFileSync(`${dir}/data/${name}.json`, 'utf8'));
 const inOrder = (list) => [...list.filter((i) => !i.new), ...list.filter((i) => i.new).map(({ new: _, ...i }) => i)];
 
-for (const name of ['buildings', 'roads', 'water', 'landuse', 'furniture', 'trees', 'places', 'roofs']) {
+for (const name of ['buildings', 'roads', 'water', 'landuse', 'furniture', 'trees', 'places', 'roofs', 'canopy']) {
   const want = json('public', name), bytes = readFileSync(`dist/data/${name}.bin`);
   for (const key in want) if (Array.isArray(want[key]) && !Array.isArray(want[key][0])) want[key] = inOrder(want[key]);
   if (name === 'places') want.places = want.places.map((p) => p.slice(0, 3)); // the real names stay behind
   const got = await unpackLayer(Uint8Array.from(bytes).buffer);
+  if (name === 'buildings') { // the number of floors comes from a file of its own, and only into the .bin
+    const floors = JSON.parse(readFileSync(`${process.env.PIPELINE ?? 'pipeline'}/storeys.json`, 'utf8')).length, used = got.buildings.filter((b) => b.f).length;
+    check(`${used} houses have their number of floors`, used > floors * 0.8 && used <= floors * 1.01, `of ${floors}: run pipeline/set_floors.py`);
+    for (const b of got.buildings) delete b.f;
+  }
   const wrong = [...new Set([...Object.keys(want), ...Object.keys(got)])].flatMap((key) => {
     const w = want[key], g = got[key];
     if (!Array.isArray(w) || !Array.isArray(g)) return isDeepStrictEqual({ ...w }, { ...g }) && w && g ? [] : [key];
