@@ -9,6 +9,7 @@ import { streetIndex } from '../features/street-index.js';
 import { inYard } from '../features/shops/yard-cafes.js';
 import { barsOf, doorways } from '../features/elbow-room.js';
 import { PART } from './models.js';
+import { besideQuay } from './quay-row.js';
 
 const BAY = 2.5, DEEP = 5, FRONT = 3;   // m: a bay, and from the middle of the aisle to where it begins
 const KERB = 3.2, GAP = 0.7;            // m kept free beside streets with a pavement, and beside other ones
@@ -193,6 +194,9 @@ function* kerbs(ctx, segments, lanes, pick) {
   for (const lane of lanes) {
     const { xz, cum, length, half, seg } = lane;
     if (seg.c !== 'residential' || seg.no || half < 3.2 || lane.bridge || seg.lv || length < 32 || lane.stops.length || lane.reverse?.stops.length) continue;
+    const over = ctx.bays && besideQuay(lane); // the row along the canal: nobody at the kerbs
+    if (over) moved.push([lane, over, [[14, length - 12]]]);
+    if (typeof over === 'number') continue;
     // The same side along a whole street: by its name and the way it runs, whichever way it was drawn.
     const ex = xz[xz.length - 2] - xz[0], ez = xz[xz.length - 1] - xz[1], east = ex + 0.3 * ez > 0;
     let h = 7;

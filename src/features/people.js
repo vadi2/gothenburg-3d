@@ -223,9 +223,9 @@ export default {
     /** Benches as furniture.js placed them, some time after the start. */
     function findBenches(fx, fz) {
       benches = ctx.posts?.find((l) => l.kind === 'bench')?.items;
-      for (const { x, z, rot: h } of benches || []) {
-        const c = cellAt(x, z), pop = Math.min(0.6, 0.12 + density(x, z) * 8);
-        const it = { kind: 'bench', x, z, h, pop };
+      for (const seat of benches || []) {
+        const { x, z, rot: h } = seat, c = cellAt(x, z), pop = Math.min(0.6, 0.12 + density(x, z) * 8);
+        const it = { kind: 'bench', x, z, h, pop, seat };
         c.items.push(it); c.pop += pop;
         if (c.active && Math.hypot(x - fx, z - fz) < RADIUS && rand() < pop) spawnOn(it);
       }
@@ -332,7 +332,7 @@ export default {
         hair: packed(dark > 4 ? pick(HAIRS) : pick(dark > 3 ? DARK_HAIRS : DARK_HAIRS.slice(2)), 0.2) };
     }
     let groups = [], count = 0, nextId = 0;
-    // Cinematic: photographed people near the camera, once they are downloaded. Whoever sits on the grass stays a built figure.
+    // Photographed people near the camera, once they are downloaded. Whoever sits on the grass stays a built figure.
     let scanned = null, scanReach = 0;
     function embody(g) {
       for (const p of g.members) {
@@ -343,12 +343,11 @@ export default {
     }
     const photo = ctx.quality === 'cinematic' && ctx.materials.use(['denim', 'leather']); // for bags; must be asked for early
     ctx.later('people', async (tools) => {
-      const { createScanned, REACH } = await import('./people/scanned.js'); // Cinematic only, so not in the main download
-      scanReach = REACH;
+      const { createScanned } = await import('./people/scanned.js'); // after the game is playable, so not in the main download
       const s = await createScanned(ctx, tools, { night: uniforms.uNight, seconds: uniforms.uTime, wet: uniforms.uWet, photo, clearLens });
-      scanned = s; ctx.scene.add(s.feet);
+      scanned = s; scanReach = s.reach; ctx.scene.add(s.feet);
       for (const g of groups) embody(g);
-    });
+    }, { standard: true });
     // Every field any mode uses, so that all groups have one shape: many shapes made the step below clearly slower.
     const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, deck: u, pram: u, cases: u,
       place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u };
@@ -451,7 +450,7 @@ export default {
         if (two) members.push(person(-side, 0, between(-0.15, 0.15), POSE_BENCH));
         for (const p of members) p.flags &= ~F_UMBRELLA; // the bag stands beside the feet
         const x = it.x - Math.sin(it.h) * 0.03, z = it.z - Math.cos(it.h) * 0.03;
-        addGroup({ mode: 'sit', x, z, hx: x, hz: z, h: it.h, y: 0, up: 0, rug: null, members });
+        addGroup({ mode: 'sit', x, z, hx: x, hz: z, h: it.h, y: 0, bench: it.seat, up: 0, rug: null, members });
       } else if (it.kind === 'table') {
         const { table } = it, seat = tables.chair + 0.02, seats = table.seats || [[seat, 0], [-seat, 0], ...(table.third ? [[0, -seat]] : [])], n = table.long ? 2 + Math.floor(rand() * 5) : rand() < 0.25 ? 1 : rand() < 0.6 ? 2 : seats.length;
         const members = seats.slice(0, n).map(([side, back, turn = Math.atan2(side, back)]) => person(side, back, turn + between(-0.12, 0.12), POSE_CHAIR)); // faces the table
@@ -1014,7 +1013,7 @@ export default {
           if (ahead < 9 || p.gone) p.gone = Math.max(0, Math.min(1, p.gone + dt * (ahead > -1 && ahead < (p.gone ? CLEAR + 0.4 : CLEAR) ? 6 : -4)));
           if (p.gone === 1) continue;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
-          const ground = g.deck ?? (c === far && !feet ? gy : ctx.heightAt(x, z, gy));
+          const ground = g.deck ?? g.bench?.y ?? (c === far && !feet ? gy : ctx.heightAt(x, z, gy));
           if (!feet) p.lift = null;
           else if (p.lift == null) p.lift = p.step = floor.above(x, z, ground);
           else {
