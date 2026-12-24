@@ -49,7 +49,7 @@ export function* placeRows(ctx) {
   const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0, bush: 0, survey: 0 };
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) {
-    if (Math.hypot(e[i], e[i + 1]) > TOWN - 100) doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
+    doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
     if (i % 4000 === 0) yield;
   }
   let n = 0;
@@ -91,7 +91,7 @@ export function* placeRows(ctx) {
     return !byStreet(x, z, room, byWall) && !post(x, z, Math.max(0.75, room - 0.6));
   };
   const taken = new Grid(6);
-  const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
+  const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => (q[0] - x) ** 2 + (q[1] - z) ** 2 < r * r);
   const hedged = (x, z, r, any) => taken.near(x, z, r).some((q) => (any ? q[2] : q[2] === 'hedge' || q[2] === 'shrubs') && Math.hypot(q[0] - x, q[1] - z) < r);
   const add = (x, z, dx, dz, len, kind, sort, luck, h) => {
     const many = Math.max(1, Math.ceil(len / 0.8)); // from end to end

@@ -1,6 +1,6 @@
 // Ringön: workshops, stores and yards of 1946 to 1971 between the railway and the river. Low halls with flat or nearly flat grey roofs.
 // Walls, age and type of the houses with an address: "Hamn- och industrimiljöer i Göteborg: Ringön" (Dicksson and Knutson Udd for the city
-// museum, 2020), its text and photos. Roofs: the city's aerial photo of 2025. Heights: eaves in the city's base map.
+// museum, 2020), its text and photos. Roofs: the city's aerial photo of 2025. Heights: the city's base map.
 // The walls of all others (`ringFlat`, `ringRidge`) are a guess within what the report says is common here: plastered lightweight
 // concrete, and corrugated sheet in many colours.
 import { INDUSTRY, LAMELLA, WOOD } from '../styles.js';
@@ -34,40 +34,73 @@ export const LOOKS = {
   ringArches: ridge(['#d8d9d6'], { roof: 'round', sheet: '#5f666b' }), // Smidesgatan 4, 1963: arched roofs on glued beams
   ringRedRoof: ridge(['#cfc9b8'], { sheet: '#a35747' }), // Järnmalmsgatan 6, 1952
   ringSheds: ridge(['#8a4a40'], { sheet: '#94594b' }),
+  ringYellowRed: { style: LAMELLA, plain: 1, walls: ['#b3935a'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#a8483e' }, // its wing, under red sheet
+  ringYellowTiled: { style: LAMELLA, plain: 1, walls: ['#b3935a'], brick: 1, roof: 'hipped', pitch: 0.5, tiles: 1 }, // the house on Smidesgatan
+  // Halls of several gables side by side: one colour for all of them. `ringNave` is the bare lightweight concrete of `ringConcrete`.
+  ringNave: ridge(['#b9b8b0']), ringNaveGrey: ridge(['#8f999d']), ringNaveBuff: ridge(['#c9b98d']),
+  ringCreamRoof: ridge(['#c9b98d'], { sheet: '#cbc9ad' }),
+  ringPyramid: ridge([PALE], { skirt: [18, 4.5], sheet: '#a4a89c' }), // four low slopes; the small pyramid of glass on top is left out
+  ringHip: ridge([PALE], { roof: 'hipped', sheet: '#b4b5ac' }),
+  ringTall: { style: LAMELLA, plain: 1, walls: [PALE], roof: 'flat', cap: '#a7adb0', board: 0.4, deck: ['#a3b0b0'] },
+  ringDark: flat(['#3b3f41']),
+  ringSilo: flat(['#dcddd8'], { cap: '#c9cac5', deck: ['#d5d6d1'] }), // the concrete works' row of silos
   ringPark: flat(['#a9aca9'], { deck: ['#8d9395'] }), // the rail and tram depots
 };
 
 const HOUSES = [
   // The report shows these, or the aerial photo does.
-  [594, 1986, 'ringTent'], [653, 1964, 'ringConcrete'], [555, 1958, 'ringTent'], [516, 1943, 'ringTent'], [662, 1935, 'ringTent', 3.5, 1],
-  [388, 1918, 'ringPark'], [423, 1861, 'ringYellowSheet'], [29, 1778, 'ringPark'], [79, 1742, 'ringYellow2'], [912, 1736, 'ringBlueSilver'],
-  [668, 1707, 'ringTent'], [153, 1678, 'ringPale'], [-169, 1657, 'ringPale'], [455, 1651, 'ringConcrete'], [726, 1637, 'ringSheds'],
-  [-189, 1614, 'ringPale'], [710, 1598, 'ringTent'], [378, 1596, 'ringConcrete'], [-230, 1589, 'ringArches'], [575, 1582, 'ringBlue'],
-  [395, 1561, 'ringRedRoof'], [-174, 1560, 'ringYellow'], [656, 1550, 'ringPlaster'], [349, 1534, 'ringBrick'], [615, 1532, 'ringPlaster'],
-  [-54, 1472, 'ringBrown'], [519, 1437, 'ringGreen'], [503, 1390, 'ringGreen'], [92, 1345, 'ringGarage'], [-62, 1333, 'ringRed'],
+  [594, 1986, 'ringTent'], [653, 1964, 'ringConcrete', 7.3, 2], [555, 1958, 'ringTent'], [516, 1943, 'ringTent'], [662, 1935, 'ringTent', 3.5, 1],
+  [388, 1918, 'ringPark'], [29, 1778, 'ringPark'], [912, 1736, 'ringBlueSilver'],
+  [668, 1707, 'ringTent'], [153, 1678, 'ringPale'], [726, 1637, 'ringSheds'],
+  [-189, 1614, 'ringPale'], [-230, 1589, 'ringArches'], [575, 1582, 'ringBlue'],
+  [395, 1561, 'ringRedRoof'], [656, 1550, 'ringPlaster'], [349, 1534, 'ringBrick'], [615, 1532, 'ringPlaster'],
+  [-54, 1472, 'ringBrown'], [503, 1390, 'ringGreen'], [92, 1345, 'ringGarage'], [-62, 1333, 'ringRed'],
   [-124, 1329, 'ringBoards'], [56, 1321, 'ringGarage'], [-29, 1289, 'ringRed'], [-53, 1268, 'ringYellowRidge'], [177, 1255, 'ringTent'],
-  [453, 1868, 'ringTent'], [450, 1845, 'ringConcrete'], [1250, 1859, 'ringTent'],
-  [66, 1246, 'ringGarage', 2.9, 1], [-104, 1236, 'ringCream'], [253, 1193, 'ringTent'], [-12, 1157, 'ringYellow'], [61, 1130, 'ringWood'],
+  [1250, 1859, 'ringTent'], [-104, 1236, 'ringCream'], [253, 1193, 'ringTent'], [-12, 1157, 'ringYellow'], [61, 1130, 'ringWood'],
+  // The halls cut apart in pipeline/blocks/ringon.py, block by block as there, and the houses added to them. Roofs from the aerial photo; the walls
+  // of ringFlat, ringRidge, ringNave…, ringCreamRoof, ringPyramid, ringTall, ringSilo and ringDark are guesses.
+  [770, 1564, 'ringNave'], [767, 1596, 'ringNave'], [796, 1580, 'ringFlat'], [371, 1589, 'ringNave'], [362, 1603, 'ringNave'],
+  [403, 1606, 'ringFlat'], [439, 1594, 'ringFlat'], [439, 1573, 'ringSheds'], [357, 1429, 'ringNaveGrey'], [383, 1445, 'ringNaveGrey'],
+  [367, 1472, 'ringFlat'], [399, 1464, 'ringFlat'], [461, 1447, 'ringGreen'], [461, 1473, 'ringGreen'], [534, 1419, 'ringGreen'],
+  [270, 1229, 'ringFlat'], [298, 1223, 'ringFlat'], [283, 1232, 'ringFlat'], [295, 1243, 'ringFlat'], [280, 1202, 'ringDark'],
+  [146, 1579, 'ringRidge'], [180, 1592, 'ringFlat'], [41, 1541, 'ringRidge'], [60, 1524, 'ringFlat'], [-192, 1546, 'ringYellowTiled'], [-193, 1562, 'ringYellowRed'],
+  [-169, 1562, 'ringYellow'], [-172, 1619, 'ringFlat'], [-170, 1649, 'ringPale'], [-188, 1635, 'ringPale'], [117, 1752, 'ringYellow2'], [77, 1742, 'ringFlat'],
+  [-74, 1578, 'ringCreamRoof'], [-77, 1590, 'ringNaveBuff'], [-81, 1603, 'ringCreamRoof'], [-94, 1620, 'ringFlat'], [-46, 1600, 'ringNave'],
+  [-26, 1606, 'ringNave'], [-29, 1631, 'ringFlat'], [-99, 1648, 'ringFlat'], [-50, 1654, 'ringFlat'], [13, 1636, 'ringFlat'],
+  [42, 1667, 'ringFlat'], [-13, 1676, 'ringFlat'], [111, 1651, 'ringFlat'], [107, 1701, 'ringFlat'], [129, 1721, 'ringFlat'],
+  [81, 1696, 'ringFlat'], [199, 1686, 'ringPyramid'], [199, 1728, 'ringFlat'], [225, 1745, 'ringFlat'], [478, 1602, 'ringNave'],
+  [475, 1622, 'ringNave'], [466, 1634, 'ringNave'], [457, 1648, 'ringNave'], [449, 1662, 'ringNave'], [420, 1678, 'ringTent'],
+  [448, 1689, 'ringFlat'], [526, 1686, 'ringNaveGrey'], [541, 1694, 'ringNaveGrey'], [554, 1705, 'ringNaveGrey'], [482, 1708, 'ringTall'],
+  [457, 1774, 'ringNaveBuff'], [451, 1790, 'ringNaveBuff'], [445, 1806, 'ringNaveBuff'], [439, 1821, 'ringNaveBuff'], [492, 1809, 'ringFlat'],
+  [766, 1929, 'ringFlat'], [787, 1952, 'ringFlat'], [557, 1891, 'ringFlat'], [579, 1933, 'ringFlat'], [605, 1889, 'ringFlat'],
+  [666, 1765, 'ringFlat'], [622, 1782, 'ringFlat'], [574, 1747, 'ringTent'], [830, 1716, 'ringRidge'], [738, 1715, 'ringRidge'],
+  [649, 1738, 'ringFlat'], [47, 1238, 'ringGarage', 2.5, 2], [81, 1243, 'ringGarage', 2.5, 2], [704, 1606, 'ringTent'],
+  [425, 1865, 'ringYellowSheet'], [401, 1856, 'ringFlat'], [444, 1867, 'ringTent'], [450, 1845, 'ringTent'], [454, 1868, 'ringTent'],
+  [384, 1853, 'ringSilo'], [328, 1822, 'ringFlat'], [469, 1875, 'ringFlat'],
   // Walls guessed.
-  [469, 1875, 'ringFlat'], [736, 1715, 'ringFlat'], [830, 1716, 'ringFlat'], [328, 1822, 'ringConcrete'], [390, 1375, 'ringFlat'],
+  [390, 1375, 'ringFlat'], [580, 1846, 'ringFlat'], [531, 1470, 'ringFlat'], [47, 1530, 'ringFlat'], [-69, 1629, 'ringFlat'], [441, 1671, 'ringFlat'],
   [650, 2017, 'ringFlat'], [541, 2005, 'ringRidge'], [612, 1995, 'ringRidge'], [557, 1982, 'ringRidge'], [513, 1979, 'ringRidge'],
-  [487, 1975, 'ringRidge'], [784, 1941, 'ringFlat'], [693, 1926, 'ringRidge'], [509, 1911, 'ringRidge'], [588, 1888, 'ringFlat'],
-  [624, 1859, 'ringRidge'], [715, 1850, 'ringRidge'], [700, 1826, 'ringFlat'], [548, 1819, 'ringFlat'], [466, 1803, 'ringFlat'],
-  [871, 1800, 'ringFlat'], [768, 1790, 'ringFlat'], [649, 1780, 'ringFlat'], [341, 1773, 'ringFlat'], [152, 1748, 'ringRidge'],
-  [756, 1741, 'ringRidge'], [709, 1733, 'ringRidge', 4, 1], [219, 1731, 'ringFlat'], [170, 1720, 'ringRidge'], [613, 1692, 'ringRidge'],
-  [-53, 1685, 'ringRidge'], [548, 1682, 'ringFlat'], [109, 1679, 'ringFlat'], [-101, 1664, 'ringRidge'], [507, 1656, 'ringFlat'],
-  [330, 1653, 'ringRidge'], [-145, 1646, 'ringFlat'], [367, 1643, 'ringFlat'], [18, 1641, 'ringFlat'], [-34, 1641, 'ringRidge'],
-  [407, 1631, 'ringRidge'], [814, 1618, 'ringRidge'], [239, 1615, 'ringRidge'], [-62, 1614, 'ringFlat'], [-151, 1598, 'ringRidge'],
-  [670, 1597, 'ringRidge'], [308, 1587, 'ringFlat'], [162, 1585, 'ringRidge'], [775, 1582, 'ringFlat'], [626, 1577, 'ringRidge'],
-  [-121, 1571, 'ringFlat'], [590, 1556, 'ringRidge'], [803, 1538, 'ringRidge'], [58, 1529, 'ringFlat'], [135, 1527, 'ringRidge'],
+  [487, 1975, 'ringRidge'], [693, 1926, 'ringRidge'], [509, 1911, 'ringRidge'],
+  [624, 1859, 'ringRidge'], [715, 1850, 'ringRidge'], [700, 1826, 'ringFlat', 7.3, 2], [548, 1819, 'ringFlat'],
+  [871, 1800, 'ringFlat'], [768, 1790, 'ringFlat'], [341, 1773, 'ringFlat'], [152, 1748, 'ringRidge'],
+  [756, 1741, 'ringRidge'], [709, 1733, 'ringRidge', 4, 1], [170, 1720, 'ringRidge'], [613, 1692, 'ringRidge'],
+  [-53, 1685, 'ringRidge'], [-101, 1664, 'ringRidge'], [507, 1656, 'ringFlat'],
+  [330, 1653, 'ringRidge'], [-145, 1646, 'ringFlat'], [367, 1643, 'ringFlat'], [-34, 1641, 'ringRidge'],
+  [407, 1631, 'ringRidge'], [814, 1618, 'ringRidge'], [239, 1615, 'ringRidge'], [-151, 1598, 'ringRidge'],
+  [670, 1597, 'ringRidge'], [308, 1587, 'ringFlat'], [626, 1577, 'ringRidge'],
+  [-121, 1571, 'ringRidge', 5.6, 2], [590, 1556, 'ringRidge'], [803, 1538, 'ringRidge', 7.7, 2], [135, 1527, 'ringRidge'],
   [683, 1510, 'ringRidge'], [636, 1508, 'ringRidge'], [72, 1506, 'ringFlat'], [686, 1493, 'ringRidge'], [198, 1490, 'ringFlat'],
   [-123, 1489, 'ringRidge'], [641, 1470, 'ringFlat'], [-233, 1466, 'ringRidge'], [664, 1462, 'ringRidge'], [53, 1456, 'ringFlat'],
-  [402, 1455, 'ringFlat'], [371, 1447, 'ringFlat'], [485, 1441, 'ringRidge'], [48, 1428, 'ringRidge'], [13, 1418, 'ringRidge'],
-  [-145, 1415, 'ringFlat'], [-206, 1407, 'ringRidge'], [-37, 1406, 'ringRidge'], [415, 1401, 'ringFlat'], [76, 1394, 'ringFlat'],
+  [485, 1441, 'ringRidge'], [48, 1428, 'ringRidge'], [13, 1418, 'ringRidge'],
+  [-145, 1415, 'ringHip', 3.5, 2], [-206, 1407, 'ringRidge'], [-37, 1406, 'ringRidge'], [415, 1401, 'ringFlat'], [76, 1394, 'ringFlat'],
   [495, 1356, 'ringRidge'], [433, 1354, 'ringFlat'], [226, 1346, 'ringFlat'], [-16, 1331, 'ringFlat'], [304, 1294, 'ringFlat'],
   [245, 1282, 'ringRidge'], [5, 1277, 'ringFlat'], [86, 1273, 'ringFlat'], [3, 1271, 'ringRidge'], [311, 1268, 'ringFlat'],
-  [263, 1267, 'ringFlat'], [334, 1263, 'ringRidge'], [36, 1260, 'ringRidge'], [338, 1246, 'ringRidge'], [275, 1228, 'ringFlat'],
-  [340, 1224, 'ringRidge'], [273, 1196, 'ringFlat'], [268, 1172, 'ringRidge'], [62, 1172, 'ringRidge', 3, 1], [197, 1127, 'ringRidge'],
+  [263, 1267, 'ringFlat'], [334, 1263, 'ringRidge'], [36, 1260, 'ringRidge'], [338, 1246, 'ringRidge'],
+  [340, 1224, 'ringRidge'], [268, 1172, 'ringRidge', 5.3, 2], [62, 1172, 'ringRidge', 3, 1], [197, 1127, 'ringRidge'],
 ];
 
-export function settle(buildings) { return settlePostwar(buildings, HOUSES); }
+export function settle(buildings) {
+  const found = settlePostwar(buildings, HOUSES);
+  for (const b of buildings) if (LOOKS[b.look]) b.e = b.h; // nearly all measured at the eaves: a pitched roof starts there, see isMeasured()
+  return found;
+}

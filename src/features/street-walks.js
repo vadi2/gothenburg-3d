@@ -56,8 +56,9 @@ export function* placeSeats(ctx, streets) {
   const seats = [], pots = [], things = new Grid(8);
   let n = 0;
   const lines = streets.kerbed.filter((p) => p.kind === undefined && (p.setts === 'slabs' || p.setts === 'mixed') && p.len > 6);
-  const reach = lines.map((p) => [Math.min(p.ax, p.bx) - 12, Math.min(p.az, p.bz) - 12, Math.max(p.ax, p.bx) + 12, Math.max(p.az, p.bz) + 12]);
-  const near = (x, z) => reach.some(([a, b, c, d]) => x > a && x < c && z > b && z < d);
+  const reach = new Grid(40);
+  for (const p of lines) { const box = [Math.min(p.ax, p.bx) - 12, Math.min(p.az, p.bz) - 12, Math.max(p.ax, p.bx) + 12, Math.max(p.az, p.bz) + 12]; reach.insert(box, ...box); }
+  const near = (x, z) => reach.at(x, z).some(([a, b, c, d]) => x > a && x < c && z > b && z < d);
   for (const { kind, items } of [...ctx.posts, { kind: 'tree', items: ctx.trees?.list || [] }]) for (const { x, z } of items) {
     if (++n % 3000 === 0) yield;
     if (!near(x, z)) continue;
@@ -95,7 +96,7 @@ export const bollardStone = (T, h = 0.7, hex = '#787a7d') => {
 
 const BLUE = '#1f56a8', WHITE = '#f1f2ef';
 /** An adult holding a child's hand, as on sign E7, in front of z. */
-function walkers(T, y, z) {
+export function walkers(T, y, z) {
   const limb = (x, v, h, turn, w) => [new T.BoxGeometry(w, h, 0.003).rotateZ(turn).translate(x, y + v, z), WHITE];
   const person = (x, foot, s) => [
     [new T.CircleGeometry(0.036 * s, 14).translate(x, y + foot + 0.4 * s, z + 0.002), WHITE],

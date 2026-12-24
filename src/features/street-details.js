@@ -5,15 +5,15 @@
 //  - kerbs, pavements and painted markings are merged per TILE and built lazily around the camera;
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { hash01 } from '../core/geo.js';
+import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { streetIndex, along, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetIndex, along, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
 import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
-import { paintLaneBikes } from '../core/bike-lanes.js';
+import { paintLaneBikes, paintPathSymbols } from '../core/bike-lanes.js';
 import { crossingPoints } from '../core/crossings.js';
 import { paintCrossing } from '../core/crossing-paint.js';
 import { MERGE_LINE } from '../core/road-width.js';
@@ -22,6 +22,8 @@ import { onBikeWay } from '../core/bike-ways.js';
 import { elbowRoom } from './elbow-room.js';
 import { cadParts } from './cad-parts.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
+import { pathSign, pathSignFine, placePathSigns } from './street-path-signs.js';
+import { crossingLights, crossSignal, lampFigure, lampsOf, mayCross, phaseOf, placeCrossSignals } from './street-cross-signals.js';
 import { bollardStone, placeGates, placeSeats, potGeo, crownGeo, ivyGeo, seatGeo, tubGeo, TUBS, walkSign, walkSignFine } from './street-walks.js';
 import { ARSENAL, inInnerCity, onTorget } from '../core/street-stone.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
@@ -43,7 +45,7 @@ export default {
   name: 'street-details',
   order: 50,
   async init(ctx) {
-    const [{ segments }, { points }] = await Promise.all([ctx.load('roads'), ctx.load('furniture')]);
+    const [{ segments }, { points }, { walls }] = await Promise.all([ctx.load('roads'), ctx.load('furniture'), ctx.load('cemetery-walls')]);
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
@@ -86,7 +88,8 @@ export default {
       yield;
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       while (ctx.seating && !ctx.seating.done) yield true; // then the tables outside cafés
-      props = yield* createProps(ctx, group, streets, crossings, points, stone);
+      props = yield* createProps(ctx, group, streets, crossings, points, walls, stone);
+      state.lightAt = props.lightAt; // for cyclists.js
       state.done = true;
     }
     function* parkBikes() { yield* props.parkBikes(); ctx.stats.streetProps = props.counts; }
@@ -209,6 +212,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
       if (++n % 8 === 0) yield;
       for (const line of p.lines) laneLine(ctx, streets, crossings, p, line, wear, flat);
       if (p.bikes) paintLaneBikes(ctx, streets, crossings, p, wear, flat, ROAD_Y + LIFT);
+      if (p.path && !p.path.shared) paintPathSymbols(ctx, streets, crossings, p, wear, flat, (x, z) => CYCLE_Y + LIFT + riseOn(ctx, p, x, z));
     }
     for (const c of src.zebras) {
       paintCrossing(ctx, streets, c, wear, flat, ROAD_Y + LIFT);
@@ -608,12 +612,15 @@ function bend(ctx, streets, crossings, p, x, z, out) {
   }
 }
 
+/** m that piece p of a cycle path lies higher at x,z, by a kerb. */
+const riseOn = (ctx, p, x, z) => ctx.pathRise?.(x, z, p.ax, p.az, p.bx, p.bz, p.hw) ?? 0;
+
 /** Swedish zebra: 0.5 m bars, 0.5 m gaps, 3 m long in the direction of travel. */
 function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }, wear, flat) { // to: its offset at the end of the piece
   const rx = -p.uz, rz = p.ux, step = dash + gap, y = (p.kind === CYCLE ? CYCLE_Y : ROAD_Y) + LIFT;
   // An edge line meets that of the next piece in a bend: across, it goes the way that the corner does.
   const [m0, m1] = gap ? [[rx, rz], [rx, rz]] : [(p.m0 ??= miter(p.xz, p.i / 2)), (p.m1 ??= miter(p.xz, p.i / 2 + 1))];
-  const rise = (x, z) => ctx.pathRise?.(x, z, p.ax, p.az, p.bx, p.bz, p.hw) ?? 0;
+  const rise = (x, z) => riseOn(ctx, p, x, z);
   const offAt = (t) => o0 + ((to - o0) * t) / p.len;
   const stop = (t) => { const off = offAt(t); return streets.unpainted(p, p.ax + p.ux * t + rx * off, p.az + p.uz * t + rz * off, gap === 0); };
   const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, ctx.heightAt(px, pz) + y + (p.kind === CYCLE ? rise(px, pz) : 0), pz]; };
@@ -635,19 +642,20 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
 }
 const SHORT = 0.8; // m
 
-/** Stop lines before a crossing with lights: across the right-hand half, on both approaches. */
+/** Stop lines before a crossing with lights: across the right-hand half on both approaches, or the whole of a one-way street on the one that it has. */
 function stopLines(ctx, streets, { x, z, p }, wear, flat) {
-  if (p.hw < 3) return;
-  for (const dir of [1, -1]) {
+  if (p.hw < 3 && !KERBED.has(p.cls)) return;
+  const from = p.ow ? 0.25 - p.hw : 0.15, to = p.hw - 0.25;
+  for (const dir of p.ow ? [p.ow === 1 ? 1 : -1] : [1, -1]) {
     const ux = p.ux * dir, uz = p.uz * dir;
     const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + LIFT, pz]; };
     // Only for traffic coming towards the junction: the street must run straight on for a bit before the line.
     const straight = [3, 7, 11].every((b) => {
-      const [qx, , qz] = pt(p.hw / 2, b), o = streets.covering(qx, qz, M_MAJOR);
+      const [qx, , qz] = pt((from + to) / 2, b), o = streets.covering(qx, qz, M_MAJOR);
       return o && Math.abs(o.ux * p.ux + o.uz * p.uz) > 0.95 && !streets.unpainted(o, qx - ux * 0.01, qz - uz * 0.01);
     });
     if (!straight) continue;
-    wear.paint(flat, pt(0.15, 2.8), pt(p.hw - 0.25, 2.8), pt(p.hw - 0.25, 3.2), pt(0.15, 3.2), p.hw - 0.4, hash01(x));
+    wear.paint(flat, pt(from, 2.8), pt(to, 2.8), pt(to, 3.2), pt(from, 3.2), to - from, hash01(x));
   }
 }
 const MID_UV = Array(8).fill(PAVE.kerb[0] * 1.5 / PAVE.size);
@@ -666,7 +674,7 @@ function quad(out, a, b, c, d, nrm, col, uv) {
 }
 
 // ---------- Instanced furniture.
-function* createProps(ctx, group, streets, crossings, points, stone) {
+function* createProps(ctx, group, streets, crossings, points, walls, stone) {
   const { THREE } = ctx;
   const lambert = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const SHELTER = { gone: 1.6, half: [2, 0.8] }; // a shelter is in the way when the camera is nearly under its roof
@@ -787,6 +795,13 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
     for (const dir of [1, -1]) { const q = kerbside(c.x, c.z, c.p, dir, 2); if (q) { signs.push(q); room.add(q, post(0.05)); } }
   }
   kind(crossingSignGeo(THREE), lambert, signs, { near: fine.crossingSignFine });
+  yield;
+  const pathSigns = yield* placePathSigns(ctx, streets, (q) => free(q.x, q.z) && !streets.walkAt(q.x, q.z) && room.fits(q, post(0.05)));
+  for (const [what, items] of Object.entries(pathSigns)) {
+    for (const q of items) room.add(q, post(0.05));
+    kind(pathSign(what)(THREE), lambert, items, { near: pathSignFine(what) });
+  }
+  const allPathSigns = Object.values(pathSigns).flat();
 
   const signals = [];
   const taken = new Grid(10);
@@ -802,16 +817,35 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
       let clash = false;
       for (const o of taken.near(q.x, q.z, 3)) if (Math.hypot(o.x - q.x, o.z - q.z) < 3 && o.ux * q.ux + o.uz * q.uz > 0.5) clash = true;
       if (clash) continue;
-      q.phase = Math.abs(q.ux) > Math.abs(q.uz) ? 0 : 12; // cross streets take turns
+      q.phase = phaseOf(q);
       signals.push(q); room.add(q, post(0.08)); taken.insert(q, q.x, q.z, q.x, q.z);
     }
   }
   const signalKind = kind(signalGeo(THREE), lambert, signals, { near: fine.signalFine });
   const lit = signals.length ? new THREE.InstancedMesh(new THREE.CircleGeometry(0.1, 12), glow, signals.length) : null;
   if (lit) { lit.frustumCulled = false; lit.count = 0; all.add(lit); }
+  const crossSignals = yield* placeCrossSignals(ctx, crossings.list, signals, (q) => free(q.x, q.z) && !streets.walkAt(q.x, q.z) && room.fits(q, post(0.06)));
+  const ownPoles = crossSignals.filter((s) => s.own), crossKinds = [], figures = {};
+  for (const q of ownPoles) room.add(q, post(0.06));
+  for (const what of ['walk', 'ride', 'both']) for (const own of [true, false]) {
+    const k = kind(crossSignal(what, own)(THREE), paint, crossSignals.filter((s) => s.what === what && s.own === own));
+    if (k) crossKinds.push(k);
+  }
+  for (const what of ['walk', 'ride']) {
+    const n = crossSignals.filter((s) => s.what === what || s.what === 'both').length, m = n ? new THREE.InstancedMesh(lampFigure(THREE, what), glow, n) : null;
+    if (m) { m.frustumCulled = false; m.count = 0; all.add(m); figures[what] = m; }
+  }
+  yield;
 
   // Stops: a pole everywhere, and a shelter where its footprint fits beside the street or track.
   const stops = [], shelters = [];
+  // The walls round the cemeteries are built later, up to a metre beside their line where a path runs along them. Five numbers a point, see cemetery-walls.js.
+  const wallLines = new Grid(20), WALL_ROOM = 1;
+  for (const { p } of walls) for (let i = 0; i + 5 < p.length; i += 5) {
+    const l = [p[i] / 10, -p[i + 1] / 10, p[i + 5] / 10, -p[i + 6] / 10];
+    wallLines.insert(l, Math.min(l[0], l[2]), Math.min(l[1], l[3]), Math.max(l[0], l[2]), Math.max(l[1], l[3]));
+  }
+  const atWall = (x, z) => wallLines.near(x, z, WALL_ROOM).some((l) => distSqToSegment(x, z, ...l) < WALL_ROOM ** 2);
   const bus = points.bus_stop || [];
   for (let i = 0; i < bus.length; i += 2) {
     if (i % 100 === 0) yield;
@@ -830,7 +864,7 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
     for (const back of [0, 1.2, 2.4]) for (const a of [3, -3, 6, -6, 9, -9]) {
       if (open) break;
       const [sx, sz] = at(a, o + back), corners = [-2, -1, 0, 1, 2].flatMap((da) => [-0.8, 0.8].map((dd) => at(a + da, o + back + dd)));
-      if (!corners.every((q) => free(...q)) || !room.fits({ x: sx, z: sz, rot }, GLASS) || shelters.some((s) => Math.hypot(s.x - sx, s.z - sz) < 6)) continue;
+      if (!corners.every((q) => free(...q) && !atWall(...q)) || !room.fits({ x: sx, z: sz, rot }, GLASS) || shelters.some((s) => Math.hypot(s.x - sx, s.z - sz) < 6)) continue;
       open = [...corners, [sx, sz]].every((q) => !ctx.nearestRoad(...q, 0.75, WALKED));
       if (open || !spot) spot = { x: sx, z: sz, rot };
     }
@@ -869,10 +903,10 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
 
   yield;
   for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards.filter((it) => !it.stone), post(0.1)], ['bollard', bollards.filter((it) => it.stone), post(0.14)],
-    ['sign', signs, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS],
+    ['sign', signs, post(0.05)], ['sign', allPathSigns, post(0.05)], ['signal', signals, post(0.08)], ['signal', ownPoles, post(0.06)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS],
     ['bollard', gates.stones, post(0.14)], ['sign', gates.signs, post(0.05)]]) ctx.posts.push({ kind, items, parts });
 
-  const counts = { gateBollards: gates.stones.length, walkSigns: gates.signs.length, bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, crossingSigns: signs.length, signals: signals.length, stops: stops.length, shelters: shelters.length };
+  const counts = { gateBollards: gates.stones.length, walkSigns: gates.signs.length, bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, crossingSigns: signs.length, pathSigns: allPathSigns.length, signals: signals.length, crossSignals: crossSignals.length, stops: stops.length, shelters: shelters.length };
   function* bikes() {
     // The trees have come, some of them a step away from their place on the map: a bin or a post box in a trunk moves over.
     const trunks = new Map(), cell = (x, z) => Math.floor(x / 2) * 8192 + Math.floor(z / 2), boxed = [...bins, ...boxes];
@@ -971,10 +1005,25 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
     lit.count = n;
     lit.instanceMatrix.needsUpdate = true;
     if (lit.instanceColor) lit.instanceColor.needsUpdate = true;
+    for (const what in figures) figures[what].count = 0;
+    for (const k of crossKinds) for (const s of k.near) {
+      const green = mayCross(clock, s.phase), ground = ctx.heightAt(s.x, s.z);
+      lampsOf(s, green, (what, x, y, z) => {
+        const m = figures[what];
+        o3.position.set(x, ground + y, z);
+        o3.rotation.set(0, s.rot, 0);
+        o3.updateMatrix();
+        m.setMatrixAt(m.count, o3.matrix);
+        m.setColorAt(m.count++, green ? GREEN : RED);
+      });
+    }
+    for (const what in figures) { const m = figures[what]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
 
+  const lights = crossingLights(crossings.list);
   return {
     counts,
+    lightAt: (x, z, dx, dz, later = 0) => lights(x, z, clock + later, dx, dz), // for who goes towards (dx, dz); later: in so many seconds
     parkBikes: bikes,
     update(x, z, dt) {
       clock += dt;

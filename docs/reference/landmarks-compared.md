@@ -130,7 +130,7 @@ Photo hotel-avenyn; game 610,1000 from 45 m up facing yaw 45 (houses 16837 and 1
 **Two bodies**: towards Avenyn three to four floors in pale yellow-brown brick with a dark restaurant front and **round dark green awnings** `#568e82`; above and behind it a **white slab of about ten floors** `#f5f1ed` with a pale green copper top floor `#c2cbb7`. Large limes in front. In the game one long white curved block of seven floors with a windowless dark red box on top. That box is probably (a) the slab's narrow end, which the rule for fire walls (`src/buildings/party.js`) takes for a wall against a neighbour. In the photo that kind of wall has windows: the two sides seen both have them, on the wider one wide windows with railings, four or five floors above the brick part, and a band of windows right under the copper.
 
 ## Bältespännarparken
-Photo balte; game 430,575 from 70 m up facing yaw 312. **A large round paved place with a fountain of jets** in the middle of the park, straight lawns round it, dense belts of trees towards the moat and the allé, small clipped trees along Avenyn. In the game lawn, thin paths and small single trees.
+Photo balte; game 430,575 from 70 m up facing yaw 312. **A large round paved place with a fountain of jets** in the middle of the park, straight lawns round it, dense belts of trees towards the moat and the allé, small clipped trees along Avenyn. In the game the fountain square is right since #952, with small single trees round it on open lawn; the dense belt towards the moat is missing, the one along the allé is loose (43847963, from 160,-138 at 317 m).
 
 ## Jubileumsbadet in Frihamnen
 Photo jubileumsbadet, June 2023; game -520,-1000 from 28 m up facing yaw 318. Mostly right: ring pier, pool and sauna are there. Left: the ring is a **raised white walkway with a railing**; the long piers are pale wood; the **sauna stands on tall concrete legs and is clad in pale grey-green sheet**, in the game rust-brown; the changing houses are grey with pointed roofs, not white; many bathers and young trees.
@@ -174,11 +174,11 @@ Above it a **wide round gallery, about 1.4 times the shaft**, on a dark undersid
 | **152, 169**, -3374,1790 | **Dark red boards**, one floor and an attic, red tiles; a red fence between the houses | White boards |
 | Sjömagasinet | Roof dark red-brown against the light, `#3c3436`; [klippan.md](klippan.md) has the tiles as orange from another photo | Bright orange-red |
 
-Ground: a large mown lawn with one young tree; **clipped hedge and a brown wooden fence** round the boarded house's garden, vegetable beds inside; a gravel path along it with white globe lamps on low posts. **Between road and water a closed belt of bushes and trees**, 5 to 8 m high, 10 to 15 m deep; in the game single trees on bare ground.
-The road has a footway and **cycle path in reddish asphalt** on the inside, behind a white line. On the far shore, right of the bridge, oil tanks, a tall chimney and harbour cranes; in the game a bare green hill.
+Ground: a large mown lawn with one young tree; **clipped hedge and a brown wooden fence** round the boarded house's garden, vegetable beds inside; a gravel path along it with white globe lamps on low posts. **Between road and water a closed belt of bushes and trees**, 5 to 8 m high, 10 to 15 m deep; in the game (again on 43847963) one loose row of small trees on bare ground.
+The road has a footway and **cycle path in reddish asphalt** on the inside, behind a white line. On the far shore, right of the bridge, oil tanks, a tall chimney and harbour cranes; in the game the tanks are there, no chimney or cranes in sight.
 
 ## Klippan's garden and its old stone house, -3300,1700, 38 m up, facing yaw 186
-**Built since** (#899, looked at in Standard on 58c79d28): the low fieldstone smithy with its arched doors and roof windows, the board fence, the brick rows on Klippgatan. Left: the garden and the big trees; two plain grey sheds stand on the lawn.
+**Built since** (#899, looked at in Standard on 58c79d28): the low fieldstone smithy with its arched doors and roof windows, the board fence, the brick rows on Klippgatan. Left: the garden, and trees that close up into a mass (single ones are there); two plain grey sheds stand on the lawn.
 
 Photo [klippan-garden], June 2025, evening; the game's view from there matches it house by house (Standard, e1453a3, 18:00). In the game: a mown lawn with a **brick block of five floors** in the middle and a long cream house with a brown mansard roof.
 
@@ -191,7 +191,7 @@ Photo [klippan-garden], June 2025, evening; the game's view from there matches i
 | 167 | Right since #823, but its windows and boards are white-grey, not blue-grey | Blue-grey |
 
 - **The garden between them**: a dense old kitchen garden with fruit trees, bushes, a few white tables, closed by a **dark brown board fence about 1.5 m high** along the path; a clipped hedge at the white house.
-- **To the east a closed mass of tall limes and maples**, 15 to 20 m, down to the road; round the houses behind the row as well, so that only roofs show. In the game about five small trees on lawn.
+- **To the east a closed mass of tall limes and maples**, 15 to 20 m, down to the road; round the houses behind the row as well, so that only roofs show. In the game (again on 43847963) full-grown trees, 10 to 20 m apart, on open lawn, closed only behind the brick row.
 - North of the path: lawn with a **round stone floor about 10 m across, a well or mill ring in its middle** and a bridge to the path, one young tree; at the east end a small car park with about ten bays.
 
 ## The boats at Klippan, from about -3352,1690 facing yaw 246
@@ -207,9 +207,9 @@ Photo [roda-sten-hall], summer. One of the closest matches in the game: brick ov
 
 ## From the cathedral's tower towards the north-east, -105,297, 48 m up, facing yaw 55
 Photo [domkyrkan-yard], May 2026.
-- **The nave's roof is blue-grey sheet** `#545e6b` with close seams and small round hoods; beside it a lower roof in **dark green copper** `#52706b` laid in small plates. In the game both dark brown shingle.
-- The yard has **tall weeping birches**, as high as the houses' eaves, and a closed thicket of lilac against the church; in the game four small round trees on open lawn.
-- The houses round it have **steep roofs, each in one strong colour**: red sheet `#a6585b`, light green copper `#80a5a8`, dark green with a row of round-arched dormers over a grey-pink front. The big house on the right is **four floors with that dark green mansard**, in the game a white palace of six floors with a flat pale green roof.
+- **The nave's roof is blue-grey sheet** `#545e6b` with close seams and small round hoods; beside it a lower roof in **dark green copper** `#52706b` laid in small plates. In the game the nave is dark brown (43847963).
+- The yard has **tall weeping birches**, as high as the houses' eaves, and a closed thicket of lilac against the church; in the game too now, birches, broad-leaved trees and a thicket of bushes along the lane (43847963), though the birches are lower than the eaves.
+- The houses round it have **steep roofs, each in one strong colour**: red sheet `#a6585b`, light green copper `#80a5a8`, dark green with a row of round-arched dormers over a grey-pink front. The big house on the right is **four floors with that dark green mansard**, in the game now too: a dark green mansard over a grey-pink front, but its dormers are square, not round-arched (43847963).
 
 ## The ferry stop at Klippan, -3257,1633
 Photo [klippan-ferry], dusk, May to September (a); game -3290,1690 from 15 m up facing yaw 25. In the game a deck of planks on thin posts, two shelters and a box; no light.

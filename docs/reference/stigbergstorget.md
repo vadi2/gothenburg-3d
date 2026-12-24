@@ -28,7 +28,7 @@ Both of about 1965 (w), one floor, upright boards, flat dark roof that sticks ou
 Three parts, side by side from east to west (w), places read off the air photo, good to about 3 m:
 1. **By Bangatan**, about -1946 to -1926 by 918 to 945: gravel, then a small lawn under three large free-standing limes, bicycle stands, two poster pillars with flat dark caps.
 2. **In front of Gathenhielmska huset, the paved field**, about 17 by 27 m: **a chequered pattern**, squares of about 2 m (a) of round **cobbles**, `#807c73` on average with the dark joints, in a field of small worn setts `#a9a69d`. On each side **a row of limes**, six in the western one (w), and along each row **a low wall of upright granite blocks** (2010 (w)), the western one from -1967,927 to -1957,955 with its limes 2 to 4 m west of it in a strip of grass; about knee-high to seat-high, benches against it.
-   *Game*: even pale setts with bands of slabs; the trees are there, the walls and the cobbled squares are not.
+   *Game*: setts, cobbled squares and a bed for the eastern trees since T16's round 35, the squares fitted to the air photo: 2.25 m wide, 3.75 m from one to the next. The low walls are still missing.
 3. **West part: a car park**, asphalt with white bays. In summer (w) the cars make way for stepped **mint-green wooden platforms with plants**, red-orange benches in a row, red-orange bicycle stands, and in 2024 or 2025 a painted carpet in ochre, violet and dark red. The pink and blue paint on [oceanen] is older.
 - **The footpath along Gathenhielmska huset** is of uneven round cobbles (1930s (w)), beside it a wall of dark stone with a black iron rail, both in the game, and a black cast-iron lantern on a tall post.
 - Two **lamp posts of 1923** under the trees: cast iron, rectangular foot, a domed glass on top (w). Two street lamps hang on wires at the south side.
@@ -38,4 +38,4 @@ Three parts, side by side from east to west (w), places read off the air photo, 
 *Game*: grey asphalt with one pavement (T16); the left house is smooth yellow plaster on a grey foot (T39). The boarded house on the right is white and one floor too low, real two floors, grey-beige; the yellow one behind it is about right.
 
 ## The lawn by the museum, -2046,904 facing yaw 122 (T46)
-Two low **curved steps of granite** in the slope, granite busts on tall dark pillars under the trees (w), a red bench, a gravel path with an edge of setts. *Game*: even lawn with a little rock and many trees; the view to the square is more open in reality.
+Two low **curved steps of granite** in the slope, granite busts on tall dark pillars under the trees (w), a red bench, a gravel path with an edge of setts. *Game* (again on 43847963): lawn with flowers, a little rock and trees 5 to 15 m apart (a); no steps, busts or gravel path in this view. The view to the square is more open in reality.
