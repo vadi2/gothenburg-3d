@@ -48,7 +48,7 @@ export default {
     group.name = 'street-details';
     ctx.scene.add(group);
     // Asked for here and not in setup(), which may run after the photos have been loaded. Covers street-wear.js too.
-    const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs']);
+    const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs', 'asphalt-new']);
     const stone = ctx.materials.cover(clearLens(new ctx.THREE.MeshLambertMaterial({ vertexColors: true })), 'concrete'); // granite bollards: the grain of a cast wall
     cadParts(ctx); // its photos too
 
@@ -67,16 +67,17 @@ export default {
         return kerbRuns(ctx, streets, crossings, p, side).filter((r) => r[2] !== NONE).map(([t0, t1]) => [at(t0), at(t1)]);
       };
       state.pavementAt = pavements(streets);
-      /** For tests: how high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it. */
+      /** How high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it: cafés put their tables on it. */
       state.pavedAt = (x, z) => {
         let top = 0;
-        for (const p of streets.around(x, z)) {
-          if (!p.kerb) continue;
+        for (const p of streets.kerbedNear(x, z, KERB_W + PAVE_W + WIDE_STEPS * STEP_W)) {
           const t = along(p, x, z) / p.len, side = (x - p.ax) * p.uz - (z - p.az) * p.ux > 0 ? -1 : 1, [cx, cz, ex, ez] = framesOf(p, side)(t);
           const d = Math.hypot(x - cx, z - cz) - p.hw;
-          if (d < 0 || d > KERB_W + PAVE_W) continue;
-          const st = sideState(ctx, streets, crossings, p, cx, cz, ex, ez), low = (st & 3) === DROPPED;
-          if (st !== NONE && (st !== KERB_ONLY || d < KERB_W)) top = Math.max(top, low ? DROP_Y : d < KERB_W ? KERB_Y : PAVE_Y);
+          if (d < 0 || d > KERB_W + PAVE_W + (t > 0 && t < 1 || goesOn(streets, p, t >= 1) ? p.wide ? WIDE_STEPS : MAX_STEPS : 0) * STEP_W) continue;
+          const st = sideState(ctx, streets, crossings, p, cx, cz, ex, ez), kind = st & 3;
+          if (kind === NONE || (kind === KERB_ONLY && d >= KERB_W)) continue;
+          const { ky, width, top: paving } = profile(p, st);
+          if (d < KERB_W + width) top = Math.max(top, d < KERB_W ? ky : paving(d - KERB_W));
         }
         return top;
       };
@@ -468,6 +469,22 @@ function onwards(ctx, streets, crossings, p, side, end, most) {
   }
 }
 
+/** Does the street go on, roughly straight, beyond the start or the end of piece p? Then its paving goes round the bend at full width. */
+function goesOn(streets, p, end) {
+  if (end ? p.i + 5 < p.xz.length : p.i > 0) return true;
+  const out = end ? 1 : -1;
+  return streets.armsAt(end ? p.bx : p.ax, end ? p.bz : p.az).some((a) => a.p !== p && a.p.kerb && (a.ux * p.ux + a.uz * p.uz) * out > 0.5);
+}
+
+/** Cross-section of kerb and pavement beside p in state st: top(d) is the height above the ground d metres behind the kerb. */
+function profile(p, st) {
+  const low = (st & 3) === DROPPED || p.setts, flush = p.kind === undefined ? PATH_Y + 0.02 : DROP_Y; // no kerb in a street of setts
+  const ky = low ? flush + (p.setts ? 0 : 0.01) : KERB_Y, py = low ? flush : PAVE_Y, width = PAVE_W + (st >> 3) * STEP_W;
+  // The paving falls towards the back where no wall ends it, so that it does not stand there like a step.
+  const from = p.wide ? 0 : 0.4, fall = p.wide ? Math.min(width, 4.2) : width - from, end = p.wide ? BACK_Y : st & OPEN && !p.setts ? OPEN_Y : py;
+  return { ky, py, width, from, fall, top: (d) => py + (Math.min(py, end) - py) * Math.min(1, Math.max(0, (d - from) / fall)) };
+}
+
 function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   const frame = framesOf(p, side), walks = ((p.walks ??= {})[side] = []);
   for (const r of kerbRuns(ctx, streets, crossings, p, side)) run(...r);
@@ -492,12 +509,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
 
   function emitRun(t0, t1, st) {
     const A = frame(t0), B = frame(t1), va = (p.from + t0 * p.len) / PAVE.size, vb = (p.from + t1 * p.len) / PAVE.size;
-    const low = (st & 3) === DROPPED || p.setts, flush = p.kind === undefined ? PATH_Y + 0.02 : DROP_Y; // no kerb in a street of setts
-    const ky = low ? flush + (p.setts ? 0 : 0.01) : KERB_Y, py = low ? flush : PAVE_Y;
-    const hw = p.hw, back = hw + KERB_W, width = PAVE_W + (st >> 3) * STEP_W, edge = back + width;
-    // The paving falls towards the back where no wall ends it, so that it does not stand there like a step.
-    const from = p.wide ? 0 : 0.4, fall = p.wide ? Math.min(width, 4.2) : width - from, end = p.wide ? BACK_Y : st & OPEN && !p.setts ? OPEN_Y : py;
-    const top = (d) => py + (Math.min(py, end) - py) * Math.min(1, Math.max(0, (d - from) / fall));
+    const { ky, py, width, from, fall, top } = profile(p, st), hw = p.hw, back = hw + KERB_W, edge = back + width;
     const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, ctx.heightAt(x, z) + y, z]; };
     const nx = -p.uz * side, nz = p.ux * side; // away from the road
     const strip = (d0, y0, d1, y1, nrm, c, u0, u1) =>
@@ -601,19 +613,24 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
   const rx = -p.uz, rz = p.ux, step = dash + gap, y = (p.kind === CYCLE ? CYCLE_Y : ROAD_Y) + LIFT;
   // An edge line meets that of the next piece in a bend: across, it goes the way that the corner does.
   const [m0, m1] = gap ? [[rx, rz], [rx, rz]] : [(p.m0 ??= miter(p.xz, p.i / 2)), (p.m1 ??= miter(p.xz, p.i / 2 + 1))];
+  const offAt = (t) => o0 + ((to - o0) * t) / p.len;
+  const stop = (t) => { const off = offAt(t); return streets.unpainted(p, p.ax + p.ux * t + rx * off, p.az + p.uz * t + rz * off, gap === 0); };
+  const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, ctx.heightAt(px, pz) + y, pz]; };
   for (let k = Math.floor(p.from / step); k * step < p.from + p.len; k++) {
-    const t0 = Math.max(0, k * step - p.from), t1 = Math.min(p.len, k * step + dash - p.from);
-    if (t1 - t0 < (gap ? 0.3 : 0.01)) continue;
-    const offAt = (t) => o0 + ((to - o0) * t) / p.len, tm = (t0 + t1) / 2, off = offAt(tm), x = p.ax + p.ux * tm + rx * off, z = p.az + p.uz * tm + rz * off;
+    const from = Math.max(0, k * step - p.from), end = Math.min(p.len, k * step + dash - p.from), tm = (from + end) / 2;
+    if (end - from < (gap ? 0.3 : 0.01)) continue;
     // No paint at junctions, on tram tracks or running into a zebra crossing.
     if (crossings.near(p.ax + p.ux * tm, p.az + p.uz * tm, dash / 2 + 2.5, true)) continue;
-    const no = streets.unpainted(p, x, z, gap === 0);
-    if (no && !(no === MERGE && k % 2)) continue;
-    const half = (no === MERGE ? Math.max(w, MERGE_LINE) : w) / 2;
-    const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, ctx.heightAt(px, pz) + y, pz]; };
-    wear.paint(flat, pt(t0, -half), pt(t1, -half), pt(t1, half), pt(t0, half), t1 - t0, gap ? hash01(p.id + k) : 0);
+    const mid = stop(tm), n = gap || (stop(from) === mid && stop(end) === mid) ? 1 : Math.ceil((end - from) / SHORT); // an edge line ends right where it meets another
+    for (let i = 0; i < n; i++) {
+      const t0 = from + ((end - from) * i) / n, t1 = from + ((end - from) * (i + 1)) / n, no = n > 1 ? stop((t0 + t1) / 2) : mid;
+      if (no && !(no === MERGE && k % 2)) continue;
+      const half = (no === MERGE ? Math.max(w, MERGE_LINE) : w) / 2;
+      wear.paint(flat, pt(t0, -half), pt(t1, -half), pt(t1, half), pt(t0, half), t1 - t0, gap ? hash01(p.id + k) : 0);
+    }
   }
 }
+const SHORT = 0.8; // m
 
 /** Stop lines before a crossing with lights: across the right-hand half, on both approaches. */
 function stopLines(ctx, streets, { x, z, p }, wear, flat) {

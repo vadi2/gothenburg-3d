@@ -306,11 +306,11 @@ function stayOnBank(pts) {
   }
 }
 
-/** The pavement beside a higher river deck comes up to it, within the slope that its own ends leave it. */
+/** The pavement or cycle path beside a higher river deck comes up to it, within the slope that its own ends leave it. */
 function keepUp(decks) {
   const SLOPE = 0.06, BESIDE = 12, MOST = 2, grid = new Grid(20);
   for (const d of decks) for (const p of d.pts) grid.insert({ d, x: p.x, z: p.z, y: p.base + p.h }, p.x, p.z, p.x, p.z);
-  for (const d of decks) if (PATHS.has(d.s.c)) {
+  for (const d of decks) if (PATHS.has(d.s.c) || d.s.c === 'cycleway') {
     const { pts } = d, end = pts[pts.length - 1], y = pts.map((p) => p.base + p.h), up = [...y];
     pts.forEach((p, i) => {
       for (const o of grid.near(p.x, p.z, BESIDE)) if (o.d !== d && o.y > up[i] && o.y - y[i] < MOST && Math.hypot(o.x - p.x, o.z - p.z) < BESIDE) up[i] = o.y;
@@ -362,7 +362,11 @@ function finishDeck(d) {
   const { pts } = d;
   // Over water never lower than a small bridge, which may be what this one runs into.
   for (const p of pts) p.h = Math.max(p.h, p.low);
-  for (let pass = d.major ? 24 : 2; pass > 0; pass--) {
+  // On land it is the deck itself that has to be even, not its height above the ground: that falls away steeply below it.
+  if (d.land) for (let pass = 2; pass > 0; pass--) {
+    const y = pts.map((p) => p.base + p.h);
+    for (let i = 1; i < pts.length - 1; i++) pts[i].h = Math.max(0, (y[i - 1] + 2 * y[i] + y[i + 1]) / 4 - pts[i].base);
+  } else for (let pass = d.major ? 24 : 2; pass > 0; pass--) {
     let prev = pts[0].h, pb = pts[0].base;
     for (let i = 1; i < pts.length - 1; i++) {
       const h = pts[i].h, b = pts[i].base;

@@ -67,11 +67,16 @@ Seen [majorna], PDF pages 58 to 65; compared at 14:00 in Standard on c88141e. Th
 | **Pennygången**, -3138,3717 to -2897,3760 and the long bent blocks north of it (-3152,3572 and around); camera -2972,3772 facing yaw 318 | Three to four floors in **level bands**: pale grey concrete or sheet, and between it a band of **ochre-yellow sheet** `#ab7c4b` holding white windows of different widths; black downpipes; entrances as deep openings with trellis; a nearly flat dark roof with vents in a row. Yard: asphalt path, clipped hedges along the wall, sand pit, table and benches, pines | Dark red brick with single white windows, grey ridge roof, lawn to the wall |
 | **Pennygången towards the yards** | On a photo of a yard from 2013 (Chalmers report): the same level bands, but **pale grey-white panels** between white windows, a few of them green; the ground floor in **dull brick-red boards** down to the lawn, with white windows and garden doors; no entrances. That every yard looks like this is assumed | Ochre on all sides, entrances and a stone base towards the yard |
 | **The long bent block** of Pennygången, 1 km long | The ground under it falls 15 m. `pipeline/split_blocks.py` cuts it into 21 parts that step down the slope; that it steps, and where, is assumed | One floor height for all of it: in the west the ground floor under the grass, in the east 5 m of bare wall below it |
-| **Växelmyntsgatan**, south of it, -3166 to -2838, 3834 to 4028 | Eleven bent blocks of about 1960, rebuilt in the 1990s: four floors in **pale plaster** `#c6c5be` on a **brick-red ground floor**, white balconies, flat roofs; a few ochre or orange, some with red tiles ([Chalmers 2015](https://publications.lib.chalmers.se/records/fulltext/222658/222658.pdf), pictures 13 to 17). Which block has which colour is assumed | Five floors of dark red brick, tiled roofs |
+| **Växelmyntsgatan**, south of it, -3166 to -2838, 3834 to 4028 | Eleven bent blocks of about 1960, rebuilt in the 1990s: four floors in **pale plaster** `#c6c5be` on a **brick-red ground floor**, white balconies, low hipped roofs (see below); a few ochre or orange, some with red tiles ([Chalmers 2015](https://publications.lib.chalmers.se/records/fulltext/222658/222658.pdf), pictures 13 to 17). Which block has which colour is assumed | Five floors of dark red brick, tiled roofs |
 | **The new blocks** on Pennygången's old car park, about 2020: horseshoe -2871,3631 with two point blocks inside, and -3043,3572 with its neighbours | Seven to nine floors, **pale or pinkish brick to the street, sage green `#80857b` to the yard**, dark balconies ([the developer's pictures](https://www.stenafastigheter.se/bostader/kopa-bostad/hojden/exteriora-bilder/)). The western group has no picture: assumed alike | Dressed as Pennygången of 1960, the point blocks cream plaster on granite |
 | **Houses in the courts** of Pennygången, 40 to 135 m², one in each | On the plan in the Chalmers report; low in its air photo. Colour and use are assumed | Two to four floors: red boards with flaking paint, brick |
 | **Ground between the houses** of Pennygången | Lawn up to the shrubs along the wall (photo of a yard from 2013 in the Chalmers report). The map has only some of the lawns: `pipeline/court_lawns.py` fills in the rest, and their edges and young trees are assumed | Bare paving wherever the map is blank |
 | **Axel Dahlströms torg**, -2341,4002; camera -2360,4024 facing yaw 200 | Seen in photos (sources below the table): *Axelhuset*, two floors, with brown shop fronts under a thin canopy, a row of low panes, a white band, tall glass in red-brown frames; a straight stair of concrete on red legs and a red lift with glass; a marble wall by Endre Nemes at the end (1955, 9.30 x 8.40 m, some sixty kinds of marble). A tower of 15 floors in cream render with balconies let in between white fins (1956). White rendered houses with small windows round the rest | **Built** (T35 round 14): `landmarks/axel-dahlstrom.js`, and the houses in `districts/hogsbo.js`. The pattern of the marble is our own. Still different: the square rises 2.5 m along the front, in reality it is flat; lanterns, benches and flower tubs |
+
+**Roofs after the city's aerial photo of 2025** (T35, `districts/hogsbo.js` and `hogsbohojd.js`): the slabs at Marklandsgatan have a sloping metal skirt about
+2.4 m wide round a flat grey middle, still green copper on -1926,3722, -2062,3815 and -1849,3902, pale grey sheet with a dark middle on the others. The two long courts
+-2044,3927 and -2039,4049 have bright orange tiles (their walls are not seen in a photo). Växelmyntsgatan's blocks have low hipped roofs, some of brown tiles and some of pale
+grey sheet, and hipped brown roofs on the garages between them.
 
 Axel Dahlströms torg: by Sven Brolid and Jan Wallinder, 1953 to 1956. Photos on [goteborgslokaler.se](https://www.goteborgslokaler.se/handelsplatser-och-fastigheter/vara-handelsplatser/axel-dahlstroms-torg/), [gibca.se](https://www.gibca.se/en/gibca-extended/archive/gibca-extended-2021/actors/hogsbo-bibliotek-konstnar-lars-emback) and [Wikipedia](https://sv.wikipedia.org/wiki/Axel_Dahlstr%C3%B6ms_torg). The map gives Axelhuset the height of its neighbour, 19.6 m.
 
@@ -86,9 +91,25 @@ From one air photo of 2015 [kvillebacken], taken from the west over x -1310 to -
 - *In the data*: 42 houses in that square, **25 with a guessed height**, so none of those is above 17.5 m. The highest known is 32 m (-1073,-1585).
 - Suggested (a): inside this square flat roofs for everything of class `apartments`, sedum on a third, white and pale grey walls.
 
+**Two blocks with an address of their own (24 December, after the AFRY page, the city's aerial photo of 2025 and an energy declaration):**
+- **Cyklisten** (2013, 75 flats), Rundbäcksgatan 1, 3 and 5: pale beige plaster, 8, 7 and 6 floors stepping down to the west. To the yard stair bays of five
+  floors, windows framed in ochre, olive and plum, pairs of a narrow and a small window beside a grey-beige panel, a steel flue. Street side not found: balconies seen from the air.
+- **Klätterträdet** (2015, 81 flats), Borstbindaregatan 1 and 3: known by the roof garden with a greenhouse, 400 m2 on the five-floor wing. White plaster, grey
+  stone foot, loggias with yellow, wine-red, olive and sea-green walls, a grey block of two floors on top, 8 floors to the east. After the builder's picture, not a photo.
+
 ## Garden pools
 The map has 51 unnamed pools under 60 m². The round ones are 2.8 to 6.6 m across, the usual sizes of steel pools that stand on the lawn; the others are rectangles of about 7 x 4 m and a few
 with bends. The game draws them in `src/yards/pools.js` (T28). Decks, loungers, ladders and covers are made up. Six are left out: on a roof, under a house or without room beside a street.
+
+## Preschool yards
+**Built by T28** (`src/yards/preschool.js` the fence, `soft-ground.js` the sand, `play.js` what stands where): all 91 preschools on the map have a fence and their play things on sand.
+What the city itself writes, in [its programme for preschools](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/AF1D9D5A7CF4F141C1258BB80049D4CA/$File/7%20Bilaga.pdf) (pages 19 and 34 to 38; written for new ones) and [its policy for playgrounds](https://tekniskhandbok.goteborg.se/wp-content/uploads/1D_97_lekplatser.pdf) (1997):
+- **A fence of at least 1.6 m round the whole yard**, with nothing to crawl under and nothing to climb on beside it. Fences inside the yard may be lower.
+- **Two kinds of sand**: one to build with in the sandpit, a sharp one to fall on. Asphalt and concrete under play things had to go; sand and wood chips are topped up. Many old edges are railway sleepers.
+- Swings, if any, stand inside a low fence of their own with a gate, and are for several children at once. **Not built.**
+- A loop for tricycles that crosses nothing else; sheds for prams, tricycles and toys; play houses one can see into; growing boxes; shade over the sandpit; the prams of the parents under a roof outside the fence. **Not built.**
+- The yard is open to everybody when the preschool is closed: the gates in the game stand open.
+- Assumed (a), not read anywhere: welded mesh of 5 x 20 cm between steel posts 2.5 m apart, moss green, grey or bare; where the gates are when no path on the map crosses the outline.
 
 ## Sävenäs waste plant
 A **tall, slim, pale chimney** with a pale block of boxes at its foot and three short dark pipes beside it, seen over trees from kilometres away. Its place in the game's
