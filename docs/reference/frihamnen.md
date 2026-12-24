@@ -1,6 +1,6 @@
 # Frihamnen, the church and the port's sheds
 
-The free port of 1922 lies on three piers north of the river. In the game its sheds were town houses with cornices, dormers and mansard roofs, because the map gives them no use and a guessed height.
+The old free port on the piers north of the river. In the game its sheds were town houses with cornices, dormers and mansard roofs, because the map gives them no use and a guessed height.
 Built in `src/landmarks/frihamnen.js`. **Seen** = read off a photo or a drawing, **(a)** = assumed. Positions are east, north.
 
 | House | Place | What it looks like |

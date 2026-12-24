@@ -20,7 +20,7 @@ for (const { name, e, n, build } of FRIHAMNEN) {
   if (area(ring) < 0) ring.reverse();
   let top = 0, bad = 0;
   const seen = (x) => { if (!Array.isArray(x)) return; if (x.length === 3 && x.every((q) => typeof q === 'number')) { if (!x.every(Number.isFinite)) bad++; top = Math.max(top, x[2]); } else x.forEach(seen); };
-  const solids = build(new Proxy({}, { get: () => (...a) => a.forEach(seen) }), ring);
+  const solids = build(new Proxy({}, { get: () => (...a) => a.forEach(seen), set: () => true }), ring);
   const [lo, hi] = HEIGHT[name] ?? [0, 12];
   check(`${name} is as high as its drawing`, !bad && top >= lo && top <= hi, `${top.toFixed(1)} m`);
   for (const r of solids) r.forEach(([x, y], k) => { const [a, b] = r[(k + 1) % r.length], N = Math.ceil(Math.hypot(a - x, b - y)); for (let q = 0; q < N; q++) { places++; if (city.linesAt(x + ((a - x) * q) / N, -(y + ((b - y) * q) / N)).some(({ s }) => STREETS.has(s.c))) blocked++; } });

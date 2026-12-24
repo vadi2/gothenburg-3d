@@ -1662,8 +1662,10 @@ function sculptor(THREE) {
     lancetU(e, d, v, y0, y1, w, k, frame, bars) { lancet((x, y, o) => [e + d * o, v + d * x, y], y0, y1, w, k, frame, bars); },
     /** The same on a wall facing ±v. */
     lancetV(u, v, d, y0, y1, w, k, frame, bars) { lancet((x, y, o) => [u - d * x, v + d * o, y], y0, y1, w, k, frame, bars); },
+    /** Set `detailsFirst` when windows lie on whole walls: drawn before them, they save shading the wall behind. */
     geometry() {
       const g = new THREE.BufferGeometry();
+      if (s.detailsFirst) [[pos, 9], [col, 9], [nor, 9], [gla, 6]].forEach(([a, n]) => { for (let i = 0, j = (corners / 3 - 1) * n; i < j; i += n, j -= n) for (let k = 0; k < n; k++) { const q = a[i + k]; a[i + k] = a[j + k]; a[j + k] = q; } });
       g.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, corners * 3), 3));
       g.setAttribute('color', new THREE.BufferAttribute(col.slice(0, corners * 3), 3));
       g.setAttribute('normal', new THREE.BufferAttribute(nor.slice(0, corners * 3), 3));

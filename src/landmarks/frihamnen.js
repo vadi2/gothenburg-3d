@@ -11,6 +11,7 @@ const WHITE = '#dcddda', OXIDE = '#66382e', RAIL = '#55302a', OCHRE = '#a08a66',
 const CREAM = '#ddd2ae', CREAM_RIB = '#cfc49f', STUCCO = '#dcd2b6', PIER = '#d2c7a8', PLINTH = '#8d8f8c', MAROON = '#561f20', BLACK = '#2c2f31', PVC = '#e6e7e4', PVC_ROOF = '#c4c9cb', STEEL = '#7b8286', LIGHT_ROOF = '#8d908e';
 const FOYER = { hex: '#566a70', g: 1, lit: 0.75 }, STRIP = { hex: '#3b4a55', g: 1, lit: 0.3 }, STUDIO = { hex: '#55605f', g: 0.9, lit: 0.45 }, DUSTY = { hex: '#8b8d86', g: 0.55, lit: 0.12 }, LAMP = { hex: '#f3efe2', g: 0.05, lit: 1.2 };
 const paint = (s) => {
+  s.detailsFirst = true;
   s.photo(BOARD, 'wood-panel'); s.photo([OCHRE, YELLOW], 'brick-red'); s.photo([WHITE, STUCCO, PIER], 'plaster-rough'); s.photo([CONCRETE, PLINTH], 'concrete');
   s.finish([ALU, SHEET, PVC], 0.45); s.finish([BAR, BRONZE, JOINT, STEEL, DARK], 0.5); s.finish([OXIDE, RAIL, MAROON, GATE, CREAM, CREAM_RIB], 0.7); s.finish([TAR, FELT, BLACK, LIGHT_ROOF, PVC_ROOF], 0.85);
 };
