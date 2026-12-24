@@ -2,7 +2,7 @@
 // needles, on paving a square bed of soil inside a granite edge. One flat square per tree, in one draw call.
 // terrain-grass.js sees them from above like the rest of the ground, so no blades grow on the soil.
 import { Grid } from '../core/spatial.js';
-import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
+import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { groundNoise } from './terrain.js';
 
 const REACH = { standard: 60, cinematic: 110 }; // m; they shrink to nothing over the last third
@@ -96,9 +96,18 @@ function buildGreen(landuse) {
   for (const l of landuse) {
     if (!GREEN.has(l.c)) continue;
     const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
-    grid.insert(rings, b.minx, b.minz, b.maxx, b.maxz);
+    grid.insert({ rings, inside: null }, b.minx, b.minz, b.maxx, b.maxz);
   }
-  return (x, z) => grid.at(x, z).some((rings) => pointInRing(x, z, rings[0]) && !rings.slice(1).some((hole) => pointInRing(x, z, hole)));
+  return (x, z) => {
+    for (const g of grid.at(x, z)) {
+      const inside = g.inside ??= g.rings.map(ringTester); // parks have hundreds of corners and are asked about constantly
+      if (!inside[0](x, z)) continue;
+      let hole = false;
+      for (let i = 1; !hole && i < inside.length; i++) hole = inside[i](x, z);
+      if (!hole) return true;
+    }
+    return false;
+  };
 }
 
 function bedMaterial(THREE, reach) {
