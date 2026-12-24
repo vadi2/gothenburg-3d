@@ -35,6 +35,5 @@ The last columns are the md5 sums of the files used (2k JPG from Poly Haven): co
 | forest-floor | [Forest Leaves 02](https://polyhaven.com/a/forest_leaves_02) | Rob Tuytel | CC0 1.0 | b7837ba1c51fb0e11af36d6b4e225c20 | f974000a2ddc7dcd22bc84c37aa5d7ce | 4b476f0e4b633b2aef621afda5209baf |
 | rock | [Mossy Rock](https://polyhaven.com/a/mossy_rock) | Rob Tuytel | CC0 1.0 | 8e55bbeeef1db0d2d0cae85515812c46 | e6b611c8a6f8e3276e7f5491c8e66a0f | 7aa8634ba2202439a413113c9e617b83 |
 | bark | [Bark Willow 02](https://polyhaven.com/a/bark_willow_02) | Charlotte Baglioni | CC0 1.0 | c6bc363160c1e91d7af4b579dd0345f4 | 1a1a98d8cf2654326a3f8f45e7508f53 | 2c23c6b3b10690690346da6b5b50176d |
-| bark-birch | [Sakura Bark](https://polyhaven.com/a/sakura_bark) | Charlotte Baglioni | CC0 1.0 | 9d5efe4663977d5612c88069644e57a6 | 722a3b26d2727373df34f84977187c17 | a552a4732abc197816eb242479673e08 |
 | denim | [Denim Fabric 02](https://polyhaven.com/a/denmin_fabric_02) | Rob Tuytel | CC0 1.0 | 31c2f1bba041ea5609524c25ff30820e | f8ceaea5a21900e1d77657b49fae11f7 | 57fcb1f19ee9c1b1d54f2a532c84c118 |
 | leather | [Brown Leather](https://polyhaven.com/a/brown_leather) | Rob Tuytel | CC0 1.0 | 1bd381c43817743a2affdd1ce2d193c7 | 6e86bbaf5e995c4154b76a1e4b0f4f1c | bf428c77f7e4ef4a1707e1f4896c20a7 |

@@ -85,7 +85,7 @@ export default {
   async init(ctx) {
     // Riding doesn't need trees, so they don't hold up the start: planting runs as a generator, a few
     // milliseconds per frame, starting once every feature is up (updaters don't run before that).
-    const photo = ctx.materials.use(['bark', 'bark-birch']);
+    const photo = ctx.materials.use(['bark']);
     let data = null, asked = false;
     const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees'].map((n) => ctx.load(n))).then((d) => { data = d; }, (e) => { ctx.treesComing = false; throw e; });
     ctx.treesComing = true; // until they stand, or it is certain that they won't: shops.js sets its tables out round them
@@ -846,33 +846,30 @@ vec4 dice(vec2 c) {
 float birchBlack(vec3 p, float px) {
   float turn = atan(p.z, p.x) / 6.2831853 + 0.5, black = 0.0;
   float rag = 0.012 * sin(p.y * 61.0 + 9.0 * sin(turn * 18.8495559)) + 0.008 * sin(p.y * 173.0 + turn * 43.9822972); // m: torn edges
-  for (int k = 0; k < 2; k++) { // two layers of lozenges, or they would stand in columns
-    float n = k == 0 ? 3.0 : 4.0, high = k == 0 ? 0.47 : 0.31;
+  for (int k = 0; k < 2; k++) { // two layers of lozenges, or they would stand in columns. Each fits in its cell, torn edge and all
+    float n = k == 0 ? 2.0 : 3.0, high = k == 0 ? 0.52 : 0.4, most = k == 0 ? 1.1 : 0.85;
     vec2 at = vec2(turn * n, p.y / high + 7.0 * vTree + (k == 0 ? 0.0 : 0.4)), c = floor(at);
     at.x += 0.37 * c.y; c.x = floor(at.x);
     vec4 h = dice(vec2(mod(c.x, n), c.y) + float(k) * 17.0 + 3.0 + floor(vTree * 97.0));
-    float low = smoothstep(4.5, 0.3, p.y), size = (0.35 + 0.65 * h.y) * (0.45 + 0.75 * low);
-    vec2 d = abs(at - c - vec2(0.35 + 0.3 * h.z, 0.4 + 0.2 * h.w)) * vec2(1.0 / n, high); // metres: the stem is one round
+    float low = smoothstep(4.5, 0.3, p.y), size = most * (0.35 + 0.65 * h.y) * (0.4 + 0.6 * low);
+    vec2 d = abs(at - c - vec2(0.4 + 0.2 * h.z, 0.42 + 0.16 * h.w)) * vec2(1.0 / n, high); // metres: the stem is one round
     float inside = 1.0 - (d.x + rag) / (0.13 * size) - (d.y + rag) / (0.16 * size);
-    black = max(black, step(h.x, 0.16 + 0.6 * low) * smoothstep(-0.1 - 12.0 * px, 0.12 + 12.0 * px, inside));
+    black = max(black, step(h.x, 0.25 + 0.65 * low) * smoothstep(-0.1 - 12.0 * px, 0.12 + 12.0 * px, inside));
   }
   vec2 at = vec2(turn * 7.0 + 0.5 * sin(floor(p.y * 26.0) * 2.4), p.y * 26.0), c = floor(at); // the thin lines
-  vec4 h = dice(vec2(mod(c.x, 7.0), c.y) + 91.0);
+  vec4 h = dice(vec2(mod(c.x, 7.0), c.y) + 91.0 + floor(vTree * 97.0));
   float rows = 0.5 + 0.5 * sin(p.y * 5.3 + 2.0 * sin(p.y * 2.1)), thick = 0.0015 + 0.003 * h.w; // m, to either side
   float along = smoothstep(0.02, -0.01, abs(at.x - c.x - 0.5) / 7.0 - 0.055 * h.y), across = smoothstep(thick + px, thick - px, abs(at.y - c.y - 0.3 - 0.4 * h.z) / 26.0) * min(1.0, 2.0 * thick / px);
   black = max(black, step(h.x, 0.1 + 0.4 * rows) * 0.7 * along * across);
   float tongues = 0.17 * sin(turn * 31.4159265 + 40.0 * vTree + 1.7 * sin(p.y * 6.0)) + 0.1 * sin(turn * 69.1150384 + 70.0 * vTree + 2.3 * sin(p.y * 11.0 + 1.0)); // m: the crust runs up between them
   return max(black, smoothstep(0.03 + px, -0.03 - px, p.y - 0.42 + tongues + 2.0 * rag));
 }
-/** Bark as a factor on its colour. black: birchBlack(), or less than 0 on another tree. */
-vec3 drawnBark(vec3 p, float black) {
-  if (black < 0.0) return vec3(0.98 + 0.5 * clump(p * vec3(17.0, 3.2, 17.0)));
-  return mix(vec3(1.0 + 0.1 * clump(p * vec3(2.0, 9.0, 2.0))), vec3(0.09, 0.08, 0.074), 0.92 * black);
-}
 #define trunk(p, px, py, birch, limb) trunkAt(p, px, py, birch, limb, barkTilt, barkOpen)
 vec3 trunkAt(vec3 p, vec3 px, vec3 py, bool birch, bool limb, inout vec2 tilt, inout float open) {
-  float black = birch ? birchBlack(p, max(length(px), length(py))) : -1.0;
-  vec3 drawn = limb ? vec3(1.0) : drawnBark(p, black);
+  float black = birch ? birchBlack(p, max(length(px), length(py))) : 0.0;
+  vec3 drawn = limb ? vec3(1.0) // a factor on the colour
+    : birch ? mix(vec3(1.0 + 0.1 * clump(p * vec3(2.0, 9.0, 2.0))), vec3(0.09, 0.08, 0.074), 0.92 * black)
+    : vec3(0.98 + 0.5 * clump(p * vec3(17.0, 3.2, 17.0)));
   if (photoOn <= 0.0) return drawn;
   const float turn = 1.6 / 6.2831853; // metres of photo per radian
   float r = max(length(p.xz), 0.03);
@@ -880,11 +877,14 @@ vec3 trunkAt(vec3 p, vec3 px, vec3 py, bool birch, bool limb, inout vec2 tilt, i
   vec2 at = limb ? vec2(p.y, r) : vec2(atan(p.z, p.x) * turn, p.y);
   vec2 ax = limb ? vec2(px.y, dot(outward, px.xz)) : vec2(dot(around, px.xz), px.y);
   vec2 ay = limb ? vec2(py.y, dot(outward, py.xz)) : vec2(dot(around, py.xz), py.y);
-  bool white = birch && black < 0.5; // the black of a birch is cracked like that of any old tree
-  Photo b = photoFixed(white ? 1 : 0, at, ax, ay);
-  if (!limb) tilt = b.tilt * (white ? 0.5 : 1.0) * photoOn;
+  Photo b;
+  if (birch && black < 0.5) { // smooth, with lines across: the same photo a quarter turned, and faint. The black is cracked like any old bark
+    b = bark(at.yx, ax.yx, ay.yx);
+    b.tilt = 0.3 * b.tilt.yx; b.occlusion = mix(1.0, b.occlusion, 0.4);
+    b.tint = mix(vec3(1.0), vec3(dot(b.tint, vec3(0.333))), 0.4);
+  } else b = bark(at, ax, ay);
+  if (!limb) tilt = b.tilt * photoOn;
   open = mix(1.0, b.occlusion, photoOn);
-  if (white) b.tint = mix(vec3(1.0), vec3(dot(b.tint, vec3(0.333))), 0.7); // its lines, not its red
   return mix(drawn, birch ? drawn * b.tint : b.tint, photoOn);
 }`;
 
