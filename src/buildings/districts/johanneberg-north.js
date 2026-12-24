@@ -1,23 +1,22 @@
 // Nedre Johanneberg, 1924 to 1938: whole blocks of five to seven floors in dark red-brown hand-made brick on a foot of granite, under tiles. And the slabs in
 // pale render of 1937 to 1939 east of them, and those of 1942 to 1944 between Engdahlsgatan and Eklandagatan. From the city museum's book, photos and the
 // city's aerial picture of 2025, see docs/reference/johanneberg.md, which also says what is a guess.
-import { LAMELLA, STONE } from '../styles.js';
+import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-// Terrassgatan and Kjellbergsgatan, 1924 to 1928: classical, a ground floor of granite and small dormers of red sheet.
-const old = { style: STONE, brick: 1, tiles: 1, dormers: 1, walls: ['#6b4539', '#71493b', '#654036', '#774d3e'], seed: 125 };
-// The three blocks after them, 1928 to 1937: plain walls of brick from the granite foot up.
-const plain = { style: STONE, brick: 1, tiles: 1, walls: ['#6d4438', '#74493b', '#7a4c3c', '#66413a'], seed: 91, foot: [1, '#8b8782'] };
+// Smooth fronts without frames round the windows. Terrassgatan and Kjellbergsgatan, 1924 to 1928, have small dormers of red sheet as well.
+const plain = { style: LAMELLA, brick: 1, tiles: 1, roof: 'gabled', walls: ['#71503f', '#785543', '#7e5946', '#6b4b3e'], foot: [1, '#8b8782'] };
+const iron = (every, min) => ({ cols: ['#4a4340'], every, min });
 /** Slabs of pale render. */
 const slab = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], balcony: { cols: [balcony], every: 3, min: 9 }, ...more });
 const flat = { roof: 'flat', attic: 1 };
 
 export const LOOKS = {
-  njOld: old,
-  njPlain: plain,
-  njBays: { ...plain, iron: 1 },
+  njOld: { ...plain, dormers: 1, balcony: iron(6, 16) },
+  njPlain: { ...plain, plain: 1 },
+  njBays: { ...plain, balcony: iron(5, 12) },
   // Kvarteret Entitan, 1935 to 1938: functionalist, wide windows and balconies.
-  njEntitan: { style: LAMELLA, brick: 1, tiles: 1, roof: 'gabled', walls: ['#74493b', '#7b4f40'], foot: [1, '#8b8782'], balcony: { cols: ['#5a4a42'], every: 4, min: 12 } },
+  njEntitan: { ...plain, walls: ['#785543', '#805b48'], balcony: iron(4, 12) },
   njCream: slab('#d9d0b8', '#d8d1be', flat), njWhite: slab('#dcd8cc', '#d8d3c5', flat), njSand: slab('#cdbfa0', '#d2c8ae', flat),
   njSaddle: slab('#dbd6c8', '#d8d3c5', { roof: 'gabled', tiles: 1 }), njSaddleWarm: slab('#d8cdb2', '#d8d1be', { roof: 'gabled', tiles: 1 }),
   // The three by Eklandagatan have a low roof of dark felt.

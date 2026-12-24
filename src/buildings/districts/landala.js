@@ -4,8 +4,10 @@ import { inside } from '../shapes.js';
 import { settleHouses } from './settle.js';
 import { WOOD } from '../styles.js';
 
-const BROWNS = ['#66503f', '#5e4a3d', '#6b5444', '#625045'], TILES = ['#c0714c', '#b86845', '#a9604a'];
-const own = { style: WOOD, walls: BROWNS, brick: 1, pitch: 1.05, dormers: 1 };
+const BROWNS = ['#66503f', '#5e4a3d', '#6b5444', '#625045'], SHED_TILES = ['#c0714c', '#b86845', '#a9604a'];
+const TILES = '#d0a080'; // most roofs here in the aerial photo of 2025, for those that lie in the shade of trees in it
+const own = { style: WOOD, walls: BROWNS, brick: 1, pitch: 1.05, dormers: 1, clay: [0.76, 0.85] };
+const inShade = (hex) => parseInt(hex.slice(1, 3), 16) < 0x70;
 
 export const LOOKS = {
   egnahem: { ...own, roof: 'gabled' },
@@ -31,10 +33,10 @@ export function settle(buildings, chance) {
   settleHouses(buildings, [[538, 2506, 'scoutLodge']], LOOKS);
   for (const b of buildings) {
     if (b.mh || b.look || !inside(HILL, b.r[0][0] / 10, b.r[0][1] / 10)) continue;
-    const tile = TILES[Math.floor(chance(b) * TILES.length)];
-    if (SHEDS.has(b.c)) { b.fc = '#5d4336'; b.rc = tile; continue; }
+    if (SHEDS.has(b.c)) { b.fc = '#5d4336'; b.rc = SHED_TILES[Math.floor(chance(b) * SHED_TILES.length)]; continue; }
     if (!HOMES.has(b.c)) continue;
-    b.look = 'egnahem'; b.rc = tile;
+    b.look = 'egnahem';
+    if (!b.rc || inShade(b.rc)) b.rc = TILES; // the others keep the colour that was read off the photo
     b.h = b.h < 60 ? 48 : 90; // one floor and an attic; Skjutbanegatan's houses for four families stand higher on their stone
     if (b.h < 60) b.g = 1; // up to the eaves, not to the ridge
     homes.push(b);

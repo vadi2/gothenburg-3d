@@ -27,7 +27,6 @@ import * as karlJohanstorget from './karl-johanstorget.js';
 import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
 import * as landalaTown from './landala-town.js';
-import * as landalaEgnahem from './landala-egnahem.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as johannebergNorth from './johanneberg-north.js';
@@ -95,7 +94,6 @@ const DISTRICTS = [
   sannegard,
   landala,
   landalaTown,
-  landalaEgnahem,
   langangen,
   langgatorna,
   pustervik,
