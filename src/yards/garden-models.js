@@ -89,7 +89,7 @@ export function toolShed(T) {
   const parts = [], w = 2.4, d = 1.8, eaves = 1.95, ridge = 2.6;
   const wall = (k) => new T.Color(k, k, k); // light or dark board
   const side = (len, at) => { const many = Math.round(len / 0.3); for (let i = 0; i < many; i++) parts.push([at((i + 0.5) * len / many - len / 2, len / many - 0.014), wall(0.8 + 0.2 * Math.abs(Math.sin(i * 7.3 + len)))]); };
-  parts.push([box(T, w - 0.03, eaves, d - 0.03, 0, eaves / 2, 0), wall(0.35)], [box(T, w + 0.04, 0.2, d + 0.04, 0, 0.02, 0), wall(0.45)]);
+  parts.push([box(T, w + 0.04, 0.2, d + 0.04, 0, 0.02, 0), wall(0.45)]);
   for (const s of [-1, 1]) {
     side(w, (u, b) => { // cut along the roof
       const g = new T.BoxGeometry(b, 1, 0.03).translate(u, 0.5, s * d / 2), { position: at, normal, uv } = g.attributes;
@@ -101,7 +101,9 @@ export function toolShed(T) {
     });
     side(d, (u, b) => box(T, 0.03, eaves - 0.1, b, s * w / 2, (eaves + 0.1) / 2, u));
   }
-  return wooden(T, parts, () => PAINTED);
+  const inside = [box(T, w - 0.03, eaves, d - 0.03, 0, eaves / 2, 0), wall(0.35)];
+  parts.push(inside); // last: the boards hide all of it but what shows through the joints
+  return wooden(T, parts, (colour) => (colour === inside[1] ? 0 : PAINTED));
 }
 
 /** What the paint of the tool shed does not touch: its roof, the white door, corners, a small window. */
