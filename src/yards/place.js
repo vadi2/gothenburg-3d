@@ -183,7 +183,7 @@ export function* placeRows(ctx) {
     const L = Math.hypot(q[2] - q[0], q[3] - q[1]), D = Math.hypot(q[6] - q[0], q[7] - q[1]), dx = (q[2] - q[0]) / L, dz = (q[3] - q[1]) / L, nx = (q[6] - q[0]) / D, nz = (q[7] - q[1]) / D;
     // One gardener per car park, or per 70 m of a large one; every fifth has none.
     const i = Math.round(q[6] / 70), j = Math.round(q[7] / 70), taste = hash(i, j, 21), kind = hash(i, j, 22) < 0.7 ? 'hedge' : 'shrubs', h = 0.75 + 0.3 * hash(i, j, 23);
-    if (L < 5 || taste < 0.2 || others(q[6], q[7])) continue;
+    if (L < 5 || taste < 0.2 || others(q[6], q[7]) || surveyed(q[6], q[7])) continue;
     /** The hedge from a to b along (ux, uz), moved outwards (ox, oz) to the edge of the car park, if that is near. */
     const plant = (px, pz, ux, uz, a, b, ox, oz) => {
       const spots = [0.1, 0.3, 0.5, 0.7, 0.9].map((t) => a + (b - a) * t);
@@ -203,7 +203,7 @@ export function* placeRows(ctx) {
     if (!(++n % 1500)) yield;
     if (s.t !== 'road' || s.br || s.tu || !WALKS.has(s.c)) continue;
     const p = flatToXZArray(s.p), luck = hash(p[0], p[1], 5);
-    if (luck > 0.55 || !yard(p[0], p[1])) continue;
+    if (luck > 0.55 || !yard(p[0], p[1]) || surveyed(p[0], p[1])) continue;
     const seg = ctx.nearestRoad((p[0] + p[2]) / 2, (p[1] + p[3]) / 2, 1)?.seg, off = (seg?.width || 2) / 2 + ROOM + 0.05;
     for (const side of luck < 0.1 ? [1, -1] : [luck < 0.32 ? 1 : -1]) for (let i = 0; i + 3 < p.length; i += 2) {
       const ax = p[i], az = p[i + 1], L = Math.hypot(p[i + 2] - ax, p[i + 3] - az), dx = (p[i + 2] - ax) / L, dz = (p[i + 3] - az) / L;
