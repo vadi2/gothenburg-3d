@@ -2,6 +2,7 @@
 import { POSTWAR } from '../postwar.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
+import * as bramaregarden from './bramaregarden.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as eriksberg from './eriksberg.js';
@@ -24,12 +25,14 @@ import * as slakthuset from './slakthuset.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
 import * as valhalla from './valhalla.js';
+import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
   avenyn,
   bagaregarden,
+  bramaregarden,
   cathedral,
   chalmers,
   eriksberg,
@@ -52,6 +55,7 @@ const DISTRICTS = [
   stigberget,
   valhalla,
   parks,
+  wieselgren,
   works,
 ];
 
