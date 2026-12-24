@@ -64,13 +64,13 @@ export const LOOKS = {
 // Middle of each house on the map (x east, z south, metres), by look; a third number keeps the height in decimetres that works.js gives such a house.
 const HOUSES = {
   edgeWeaving: [
-    [2535, 4082],
+    [2535, 4096],
   ],
   edgeMill: [
-    [2434, 4099], [2483, 4054],
+    [2442, 4131], [2483, 4054],
   ],
   edgeMillLow: [
-    [2489, 4127], [2516, 4118], [2502, 4102], [2464, 4134], [2475, 4131],
+    [2489, 4127], [2516, 4118], [2502, 4102], [2465, 4136], [2475, 4131],
   ],
   edgeOffice: [
     [2584, 4070],
@@ -130,7 +130,7 @@ const HOUSES = {
     [2801, 4018, 69], [2857, 4005, 77], [2867, 4106, 94], [2922, 4003, 84],
   ],
   edgeRedShed: [
-    [2959, 4126, 60],
+    [2960, 4138, 60],
   ],
   edgeCanopy: [
     [2538, 3946],
