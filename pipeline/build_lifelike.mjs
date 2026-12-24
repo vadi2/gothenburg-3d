@@ -1,0 +1,118 @@
+// Turns a person built in Blender (pipeline/blender/people/) into <OUT>/<name>.glb for src/features/people/scanned.js: on the skeleton
+// of the photographed people, so that all recorded movements fit, with three detail levels and one picture for everything.
+// Usage: npm i --no-save meshoptimizer sharp @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions
+//        node pipeline/build_lifelike.mjs <folder with mesh.json> <name> <f|m>
+import fs from 'node:fs';
+import * as THREE from 'three';
+import { MeshoptSimplifier, MeshoptEncoder } from 'meshoptimizer';
+import sharp from 'sharp';
+import { Document, NodeIO } from '@gltf-transform/core';
+import { EXTMeshoptCompression, KHRMeshQuantization, EXTTextureWebP } from '@gltf-transform/extensions';
+import { reorder, quantize } from '@gltf-transform/functions';
+
+const [DIR, name, sex] = process.argv.slice(2), OUT = 'public/cinematic/people', LIKE = sex === 'f' ? 'female_01' : 'male_08';
+await MeshoptSimplifier.ready; await MeshoptEncoder.ready;
+const LEVELS = [1, 0.3, 0.075];
+
+// ---------- What Blender wrote. Its z is up and people look along -y.
+const info = JSON.parse(fs.readFileSync(`${DIR}/mesh.json`)), bin = fs.readFileSync(`${DIR}/mesh.bin`), raw = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), turn = ([x, y, z]) => V(x, z, -y);
+const head = Object.fromEntries(Object.entries(info.joints).map(([k, [a]]) => [k, turn(a)]));
+
+// ---------- The skeleton: names and turns of the photographed people, lengths of this one.
+const glb = fs.readFileSync(`${OUT}/${LIKE}.glb`), nodes = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12))).nodes;
+const bones = nodes.filter((n) => /^Bip01/.test(n.name)).map((n) => ({ name: n.name, t: V(...(n.translation ?? [0, 0, 0])), q: new THREE.Quaternion(...(n.rotation ?? [0, 0, 0, 1])), kids: n.children ?? [] }));
+bones.forEach((b, i) => { for (const c of b.kids) bones[c].up = i; });
+const at = (n) => bones.find((b) => b.name === `Bip01${n}`);
+for (const b of bones) { // parents come first
+  const p = bones[b.up]; b.Q = p ? p.Q.clone().multiply(b.q) : b.q.clone(); b.P = p ? b.t.clone().applyQuaternion(p.Q).add(p.P) : b.t.clone();
+}
+const MIX = { _Spine: 'Spine', _Spine1: 'Spine1', _Spine2: 'Spine2', _Neck: 'Neck', _Head: 'Head' };
+for (const [s, side] of [['L', 'Left'], ['R', 'Right']]) Object.assign(MIX, { [`_${s}_Clavicle`]: `${side}Shoulder`, [`_${s}_UpperArm`]: `${side}Arm`, [`_${s}_Forearm`]: `${side}ForeArm`, [`_${s}_Hand`]: `${side}Hand`,
+  [`_${s}_Thigh`]: `${side}UpLeg`, [`_${s}_Calf`]: `${side}Leg`, [`_${s}_Foot`]: `${side}Foot`, [`_${s}_Toe0`]: `${side}ToeBase`,
+  ...Object.fromEntries(['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'].flatMap((f, i) => [[`_${s}_Finger${i}`, `${side}Hand${f}1`], [`_${s}_Finger${i}1`, `${side}Hand${f}2`]])) });
+for (const [k, m] of Object.entries(MIX)) at(k).N = head[m].clone();
+const legs = (k) => at('_L_Thigh')[k].y - at('_L_Foot')[k].y, size = legs('N') / legs('P');
+for (const k of ['', '_Pelvis']) at(k).N = V(0, at('_L_Thigh').N.y + (at('').P.y - at('_L_Thigh').P.y) * size, (at('_L_Thigh').N.z + at('_R_Thigh').N.z) / 2 + (at('').P.z - at('_L_Thigh').P.z) * size);
+// The body and head stay upright as they were; limbs turn from the old direction to the new one; the palm of a hand counts too.
+const frame = (a, b) => { const x = a.clone().normalize(), z = V().crossVectors(a, b).normalize(), y = V().crossVectors(z, x); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); };
+const to = (k, next) => { const b = at(k), n = at(next); return new THREE.Quaternion().setFromUnitVectors(n.P.clone().sub(b.P).normalize(), n.N.clone().sub(b.N).normalize()); };
+for (const b of bones) b.M = b.Q.clone();
+for (const s of ['L', 'R']) {
+  for (const [k, next] of [['Clavicle', 'UpperArm'], ['UpperArm', 'Forearm'], ['Forearm', 'Hand'], ['Thigh', 'Calf'], ['Calf', 'Foot'], ['Foot', 'Toe0']]) at(`_${s}_${k}`).M.premultiply(to(`_${s}_${k}`, `_${s}_${next}`));
+  const f = (k) => { const h = at(`_${s}_Hand`)[k], g = (n) => at(`_${s}_Finger${n}`)[k].clone().sub(h); return frame(g(2), g(1).sub(g(4))); }, palm = f('N').multiply(f('P').invert());
+  at(`_${s}_Hand`).M.premultiply(palm); at(`_${s}_Toe0`).M.premultiply(to(`_${s}_Foot`, `_${s}_Toe0`));
+  for (let i = 0; i < 5; i++) { const q = to(`_${s}_Finger${i}`, `_${s}_Finger${i}1`); at(`_${s}_Finger${i}`).M.premultiply(q); at(`_${s}_Finger${i}1`).M.premultiply(q); }
+}
+for (const b of bones) { const p = bones[b.up]; b.lt = p ? b.N.clone().sub(p.N).applyQuaternion(p.M.clone().invert()) : b.N.clone(); b.lq = p ? p.M.clone().invert().multiply(b.M) : b.M.clone(); }
+
+const back = new Map(Object.entries(MIX).map(([k, m]) => [m, bones.indexOf(at(k))]));
+const boneOf = info.bones.map((n) => back.get(n) ?? (n === 'Hips' ? 1 : back.get(n.replace(/([A-Z][a-z]+)[34]$/, '$12')) ?? back.get(n.replace(/_?End$/, '')) ?? 1));
+
+// ---------- One mesh; corners that share a place and a spot in the picture are one vertex.
+const pos = [], nor = [], uv = [], ji = [], jw = [], index = [], where = [];
+let o = 0;
+const floats = (n) => { const a = new Float32Array(raw, o, n); o += n * 4; return a; }, ints = (n) => { const a = new Uint32Array(raw, o, n); o += n * 4; return a; };
+for (const { spot, vertices: n, triangles: m } of info.parts) {
+  const P = floats(n * 3), J = ints(n * 4), W = floats(n * 4), T = ints(m * 3), U = floats(m * 6), N = new Float32Array(n * 3), seen = new Map();
+  const p = (i) => turn(P.subarray(i * 3, i * 3 + 3));
+  for (let t = 0; t < m; t++) { const [a, b, c] = T.subarray(t * 3, t * 3 + 3), f = p(b).sub(p(a)).cross(p(c).sub(p(a))); for (const i of [a, b, c]) { N[i * 3] += f.x; N[i * 3 + 1] += f.y; N[i * 3 + 2] += f.z; } }
+  for (let k = 0; k < m * 3; k++) {
+    const i = T[k], key = `${i} ${U[k * 2].toFixed(5)} ${U[k * 2 + 1].toFixed(5)}`;
+    let v = seen.get(key);
+    if (v === undefined) {
+      seen.set(key, (v = pos.length / 3)); pos.push(...p(i)); nor.push(...V(...N.subarray(i * 3, i * 3 + 3)).normalize()); uv.push(U[k * 2], U[k * 2 + 1]); where.push(spot);
+      const sum = new Map(); for (let q = 0; q < 4; q++) if (W[i * 4 + q] > 0.004) { const j = boneOf[J[i * 4 + q]]; sum.set(j, (sum.get(j) ?? 0) + W[i * 4 + q]); }
+      const l = [...sum], all = l.reduce((s, x) => s + x[1], 0); for (let q = 0; q < 4; q++) { ji.push(l[q]?.[0] ?? 0); jw.push((l[q]?.[1] ?? 0) / all); }
+    }
+    index.push(v);
+  }
+}
+// Skin is one surface, though its pieces lie apart in the picture: normals across the joins are shared.
+const joins = new Map();
+where.forEach((w, i) => { if (!/face|neck|mouth|hand|arm/.test(w)) return; const k = pos.slice(i * 3, i * 3 + 3).map((x) => x.toFixed(4)).join(); (joins.get(k) ?? joins.set(k, []).get(k)).push(i); });
+for (const l of joins.values()) if (l.length > 1) { const s = V(); for (const i of l) s.add(V(...nor.slice(i * 3, i * 3 + 3))); s.normalize(); for (const i of l) { nor[i * 3] = s.x; nor[i * 3 + 1] = s.y; nor[i * 3 + 2] = s.z; } }
+const tall = Math.max(...pos.filter((_, i) => i % 3 === 1)), low = Math.min(...pos.filter((_, i) => i % 3 === 1));
+
+// ---------- The file.
+const doc = new Document(), buffer = doc.createBuffer(), scene = doc.createScene(), skin = doc.createSkin(), made = bones.map((b) => doc.createNode(b.name).setTranslation(b.lt.toArray()).setRotation(b.lq.toArray()));
+bones.forEach((b, i) => { if (b.up !== undefined) made[b.up].addChild(made[i]); skin.addJoint(made[i]); });
+const inverse = new Float32Array(bones.length * 16); bones.forEach((b, i) => new THREE.Matrix4().compose(b.N, b.M, V(1, 1, 1)).invert().toArray(inverse, i * 16));
+skin.setInverseBindMatrices(doc.createAccessor().setType('MAT4').setArray(inverse).setBuffer(buffer)).setSkeleton(made[0]); scene.addChild(made[0]);
+doc.createExtension(EXTTextureWebP).setRequired(true);
+const image = async (f, how) => doc.createTexture(f).setMimeType('image/webp').setImage(new Uint8Array(await how(sharp(`${DIR}/${f}.png`)).toBuffer()));
+const mat = doc.createMaterial('person').setAlphaMode('MASK').setAlphaCutoff(0.5).setRoughnessFactor(0.8).setMetallicFactor(0).setDoubleSided(true)
+  .setBaseColorTexture(await image('colour', (s) => s.webp({ quality: 86, alphaQuality: 92 }))).setNormalTexture(await image('normal', (s) => s.resize(1536, 1024, { kernel: 'lanczos3' }).webp({ quality: 84 })));
+const F = { position: [new Float32Array(pos), 3, 'POSITION'], normal: [new Float32Array(nor), 3, 'NORMAL'], uv: [new Float32Array(uv), 2, 'TEXCOORD_0'], j: [new Uint8Array(ji), 4, 'JOINTS_0'], w: [new Float32Array(jw), 4, 'WEIGHTS_0'] };
+const count = [], KEEP = { face: 1.6, hair: 1.6, brows: 3, lashes: 2, eyes: 0.8, mouth: 0.4, sockets: 0.2, rhand: 0.8, lhand: 0.8, shoes: 0.6 }; // the further levels spend their triangles on the head
+LEVELS.forEach((share, level) => {
+  let list = [];
+  if (share === 1) list = index.filter((_, k) => where[index[k - (k % 3)]] !== 'sockets');
+  else for (const spot of new Set(where)) {
+    if (spot === 'sockets' || (level === 2 && /mouth|lashes/.test(spot))) continue;
+    const own = new Uint32Array(index.filter((_, k) => where[index[k - (k % 3)]] === spot)), attrs = new Float32Array(where.length * 5);
+    for (let i = 0; i < where.length; i++) { attrs.set(nor.slice(i * 3, i * 3 + 3), i * 5); attrs.set(uv.slice(i * 2, i * 2 + 2), i * 5 + 3); }
+    list.push(...MeshoptSimplifier.simplifyWithAttributes(own, F.position[0], 3, attrs, 5, level > 1 ? [0.05, 0.05, 0.05, 0.4, 0.4] : [0.15, 0.15, 0.15, 1, 1], null, Math.floor((own.length * Math.min(1, share * (KEEP[spot] ?? 1))) / 3) * 3, 0.1, [])[0]);
+  }
+  count.push(list.length / 3);
+  const used = new Map(), out = new Uint32Array(list.length); list.forEach((i, k) => { let u = used.get(i); if (u === undefined) used.set(i, (u = used.size)); out[k] = u; });
+  const prim = doc.createPrimitive().setMaterial(mat).setIndices(doc.createAccessor().setType('SCALAR').setArray(out).setBuffer(buffer));
+  for (const [a, s, key] of Object.values(F)) { const b = new a.constructor(used.size * s); for (const [i, u] of used) for (let k = 0; k < s; k++) b[u * s + k] = a[i * s + k]; prim.setAttribute(key, doc.createAccessor().setType(`VEC${s}`).setArray(b).setBuffer(buffer)); }
+  scene.addChild(doc.createNode(`level${level}`).setMesh(doc.createMesh(`level${level}`).addPrimitive(prim)).setSkin(skin));
+});
+await doc.transform(reorder({ encoder: MeshoptEncoder }), quantize({ pattern: /^(NORMAL|TEXCOORD|JOINTS|WEIGHTS)/, quantizeTexcoord: 16, quantizeNormal: 10 }));
+doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+await new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization, EXTTextureWebP]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).write(`${OUT}/${name}.glb`, doc);
+
+// ---------- Average colours, for the simple figure in the distance.
+const spots = { top: [100, 100, 1080, 1080], legs: [1400, 400, 500, 800], skin: [2350, 300, 300, 400], hair: [2200, 1100, 700, 500] }, hex = {};
+for (const [k, [left, top, width, height]] of Object.entries(spots)) {
+  const { data } = await sharp(`${DIR}/colour.png`).ensureAlpha().extract({ left, top, width, height }).resize(64, 64).raw().toBuffer({ resolveWithObject: true }), s = [[], [], []];
+  for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200) for (let c = 0; c < 3; c++) s[c].push(data[i + c]);
+  hex[k] = '#' + s.map((l) => l.sort((a, b) => a - b)[l.length >> 1].toString(16).padStart(2, '0')).join('');
+}
+// The hip height of a movement is scaled by leg: a little more of it puts the soles, not the bare feet, on the ground.
+const leg = at('_L_Calf').lt.length() + at('_L_Foot').lt.length(), file = `${OUT}/people.json`, list = JSON.parse(fs.readFileSync(file)), me = { name, ...hex, sex, child: false, tall: +tall.toFixed(3), leg: +(leg - low * 0.9).toFixed(4), fine: true };
+const i = list.people.findIndex((p) => p.name === name); if (i < 0) list.people.push(me); else list.people[i] = me;
+fs.writeFileSync(file, JSON.stringify(list, null, 1) + '\n');
+console.log(name, 'triangles', count.join('/'), 'tall', tall.toFixed(3), 'low', low.toFixed(3), 'leg', leg.toFixed(3), Math.round(fs.statSync(`${OUT}/${name}.glb`).size / 1024), 'KB', hex);
