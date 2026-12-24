@@ -55,7 +55,7 @@ function build(ctx, list, material) {
     }
     const wind = Math.sign(area) || 1; area = Math.abs(area);
     if (isBarrel(b)) {
-      solid.foot = [o[0], o[1], EVER, EVER];
+      solid.foot = [(o[0] + o[4]) / 2, (o[1] + o[5]) / 2, EVER, EVER];
       const q = barrelRoof(solid, b, { heightAt: (x, z) => ctx.heightAt(x, z), free: (x, z) => !onStreet(x, z, driven), frame: c('#484c4f'), sheet: c('#c4c4b8'), luck: 0.3 });
       const [us, vs] = [0, 1].map((k) => Array.from(q.o).filter((_, i) => i % 2 === k));
       roofsAt.insert(q, Math.min(...us), Math.min(...vs), Math.max(...us), Math.max(...vs));
