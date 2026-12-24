@@ -17,6 +17,7 @@ const METRES_PER_TURN = 6;                            // of the cranks: 85 rpm a
 
 /** Measures of the built rider, metres: the shoulder and the base of the head as seen from the waist, the hip from the pelvis. */
 const BUILT = { upper: UPPER, fore: FORE, thigh: THIGH, shin: SHIN, hip: [HIP, 0, 0], shoulder: [SHOULDER[0], SHOULDER[1] - WAIST, SHOULDER[2]], head: [0, NECK - WAIST, 0], ankle: 0.101 };
+const FOOT = [0.27, -0.05];                             // m left of and ahead of the middle of the bike: where the foot stands
 const RIM = [[0, 0], [0.2, -0.065], [0.3, -0.18]];    // m ahead of the hub, and how much higher the wheel's rim is there
 
 /** Returns a group whose first child is what leans in corners. userData: wheels (spun by the caller), pose(dt, player, throttle). */
@@ -138,7 +139,7 @@ export function buildRider(ctx) {
 
   let lights = null;
   const headlamp = toFork(HEADLAMP).toArray();
-  let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, hill = 0, braking = 0, lift = STREET, frontY = STREET, rearY = STREET, frontTo = STREET, rearTo = STREET, liftX = Infinity, liftZ = 0, liftH = 0, looked = 0, flow = 0;
+  let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, hill = 0, step = 0, stepTo = 0, roll = 0, braking = 0, lift = STREET, frontY = STREET, rearY = STREET, frontTo = STREET, rearTo = STREET, liftX = Infinity, liftZ = 0, liftH = 0, looked = 0, flow = 0;
   function pose(dt, player, throttle) {
     const speed = player.speed, ease = (rate) => 1 - Math.exp(-rate * dt);
     stand += ((speed < 0.4 && throttle <= 0 ? 1 : 0) - stand) * ease(7);
@@ -181,9 +182,14 @@ export function buildRider(ctx) {
           return y;
         };
         frontTo = floor(FRONT[2]); rearTo = floor(REAR[2]);
-        if (jump > 3) { frontY = frontTo; rearY = rearTo; } // landed somewhere else
+        if (stand > 0.01 || speed < 1.5) { // the ground under the foot: a kerb, or a street that falls to one side
+          const [l, a] = FOOT, x = p.x + c * l + s * a, z = p.z - s * l + c * a, high = (d) => ctx.heightAt(x + c * d, z - s * d, p.y);
+          stepTo = high(0) + surface(ctx, x, p.y, z, true) - p.y - a * Math.tan(g.userData.slope ?? 0);
+          roll = Math.atan((high(0.1) - high(-0.1)) / 0.2);
+        }
+        if (jump > 3) { frontY = frontTo; rearY = rearTo; step = stepTo; } // landed somewhere else
       }
-      frontY += (frontTo - frontY) * ease(28); rearY += (rearTo - rearY) * ease(28);
+      frontY += (frontTo - frontY) * ease(28); rearY += (rearTo - rearY) * ease(28); step += (stepTo - step) * ease(14);
       const pitch = THREE.MathUtils.clamp((frontY - rearY) / (FRONT[2] - REAR[2]), -0.4, 0.4);
       lift = rearY - pitch * REAR[2];
       lean.position.y = lift;
@@ -224,16 +230,16 @@ export function buildRider(ctx) {
       tread.rotation.x = s > 0 ? pitch * (1 - stand) : pitch;
       ankle.set(s * 0.132, CRANK[1] - Math.sin(a) * ARM + size.ankle + pitch * 0.1, CRANK[2] + Math.cos(a) * ARM - 0.1);
       if (s > 0) { // stopped or pushing backwards: left foot on the ground
-        const step = speed < -0.05 ? stride * 5 : 0;
-        ground.set(0.27, 0.085 + Math.max(0, Math.cos(step)) * (step ? 0.05 : 0), -0.05 + Math.sin(step) * 0.12);
+        const walk = speed < -0.05 ? stride * 5 : 0;
+        ground.set(FOOT[0], 0.085 + THREE.MathUtils.clamp(step - lift, -0.12, 0.2) + Math.max(0, Math.cos(walk)) * (walk ? 0.05 : 0), FOOT[1] + Math.sin(walk) * 0.12);
         ankle.lerp(ground, stand);
-        pitch *= 1 - stand;
+        pitch = pitch * (1 - stand) - lean.rotation.x * stand;
       }
       hipAt.set(s * size.hip[0], size.hip[1], size.hip[2]).applyMatrix4(pelvis.matrix);
       pole.set(s * 0.12, 0.2, 1);
       reach(m.thigh, m.shin, hipAt, ankle, size.thigh, size.shin);
       m.shoe.position.copy(ankle);
-      m.shoe.rotation.set(pitch, s * 0.08, 0);
+      m.shoe.rotation.set(pitch, s * 0.08, s > 0 ? roll * stand : 0);
     }
   }
 
@@ -241,6 +247,7 @@ export function buildRider(ctx) {
   simplifyShadows(g, 0.015); // a shadow map pixel around the rider is 3 to 5 cm wide
   g.userData.wheels = [rear, front];
   g.userData.wheelRadius = R;
+  g.userData.foot = sides[0].shoe; // the one that stands on the ground; its sole is 8.5 cm below the ankle
   g.userData.pose = pose;
   pose(1, { speed: 0, steer: 0 }, 0);
   return g;
