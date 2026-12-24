@@ -5,6 +5,7 @@ import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { startUndrawn } from './lib/frames.mjs';
 import { ALONG_DECK, DECK, DECK_A, DECK_B, GANGWAYS, TABLES, museumFloor } from '../src/bridges/museum-decks.js';
+import { quayBench } from '../src/landmarks/museum-quay.js';
 import { lowWater } from '../src/core/low-water.js';
 import { readLayer } from './lib/sense.mjs';
 import { pointInRing } from '../src/core/geo.js';
@@ -19,6 +20,11 @@ check('They lie where the map has them', map.length === 2 && apart.every((d) => 
 check('Each gangway ends on a deck', GANGWAYS.every(([, [e, n]]) => [DECK_A, DECK_B].some((r) => pointInRing(e, n, r.flat()))), `${GANGWAYS.length} gangways`);
 const c = Math.cos(ALONG_DECK), s = Math.sin(ALONG_DECK);
 check('Tables and chairs stand on the deck', TABLES.every(([e, n]) => [-0.9, 0.9].every((u) => [-0.35, 0.35].every((v) => museumFloor(e + u * c - v * s, -(n + u * s + v * c)) === DECK))), `${TABLES.length} tables`);
+const { bench } = readLayer('furniture').points, row = [], seats = [];
+for (let i = 0; i < bench.length; i += 2) { const b = quayBench(bench[i] / 10, -bench[i + 1] / 10, row); if (b) seats.push(b); }
+row.sort((p, q) => p - q);
+const gap = Math.min(...row.slice(1).map((t, i) => t - row[i])), ways = Math.min(...seats.flatMap(({ x, z }) => GANGWAYS.map(([[e, n]]) => Math.hypot(x - e, -z - n))));
+check('The benches on the quay stand in a row, clear of the gangways', seats.length > 8 && gap >= 3 && ways > 2.8, `${seats.length} benches, ${gap.toFixed(1)} m from one to the next, ${ways.toFixed(1)} m to a gangway`);
 
 let pw;
 try { pw = await import('playwright'); } catch { pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'); }

@@ -6,6 +6,7 @@
 // them (and from river bridges) where they join.
 import { distSqToSegment } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { levelJoints } from './joints.js';
 
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service']);
@@ -753,7 +754,21 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   // ---------- Heights along every street within reach, and the cuts.
   const out = [], drawn = [];
   for (const path of paths.values()) if (path.along || path.at.some((n) => n.tops)) drawn.push({ s: path.s, at: path.at, pts: sample(path) });
-  if (on === DRIVE) levelMerges(drawn, (x, z, r) => streets(x, z).some((e) => WALK.has(e.s.c) && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < r * r));
+  const pathAt = (x, z, r) => streets(x, z).some((e) => WALK.has(e.s.c) && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < r * r);
+  if (on === DRIVE) levelMerges(drawn, pathAt);
+  if (on === DRIVE) {
+    const pts = new Map(drawn.map((d) => [d.s, d.pts]));
+    const vertex = new Set(drawn.flatMap((d) => d.at.map((n) => Math.round(n.x * 10) * 1e6 + Math.round(-n.z * 10))));
+    levelJoints(drawn, ground, (p, r, ux, uz) => p.y - p.base > LOW.to && streets(p.x, p.z).some((e) => {
+      if (e.s.br && !pts.has(e.s)) return false; // a pavement of the bridge itself, or tracks on it
+      const x = e.bx - e.ax, z = e.bz - e.az;
+      if (Math.abs(x * ux + z * uz) > 0.9 * Math.hypot(x, z) * Math.hypot(ux, uz)) return false; // beside it
+      if (vertex.has(Math.round(e.ax * 10) * 1e6 + Math.round(-e.az * 10)) || vertex.has(Math.round(e.bx * 10) * 1e6 + Math.round(-e.bz * 10))) return false; // joins it
+      if (distSqToSegment(p.x, p.z, e.ax, e.az, e.bx, e.bz) > (r + widthOf(e.s) / 2) ** 2) return false;
+      const near = pts.get(e.s)?.reduce((a, b) => (Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? b : a));
+      return !near || p.y - near.y > LOW.to;
+    }), pathAt);
+  }
   if (rails) levelSwitches(drawn);
   for (const { s, at, pts } of drawn) {
     if (on === DRIVE && !s.br && at.slice(1, -1).every((n) => !n.street && n.links.length === 2)) fillDip(pts);

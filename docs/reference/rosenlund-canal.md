@@ -32,13 +32,21 @@ Shape, roof and door are right in the game. Left:
 - **Side windows**: one tall pointed window in each gable, small panes, almost the gable's full height. At night they glow warm and are the brightest thing on the quay.
 - At the door two **black lanterns** on brackets, about 3 m up. The square in front is grey slabs with setts along the wall, no lawn.
 
+**From across the water**, photo [feske-water], September 2024, from about -583,720, 4 to 5 m up, yaw 60, field of view 43° (the corners fall within 20 pixels). *Game* on a42af9c9, Standard: gable, the seven side gables, ladder, quay stones and barge stand in the right place. Left:
+- **Walls**: small brick, grey-yellow `#d0b89e` in full sun, `#47433f` in shade; the game's plaster is a clear yellow in both.
+- **Roof** nearly white in the sun, `#e9e9e7`, in lanes about 0.6 m wide; the side gables' roofs a shade darker and greyer.
+- **Windows** in the side gables: brown-red wood, small panes, with a level bar where the point begins; the outer ones start 1.5 m above the ground. In the game black iron down to the same height.
+- **The barge's sides** are closed planks 1.2 m high right down to the water, and it is three pieces in a row. In the game the last half metre above the water is black.
+- Thin chains hang between the quay's low stones. Two long red-brown benches against the wall.
+- Behind to the left a **long house high on the hill**, cream and pink plaster under **red mansard roofs** with small towers. In the game a white one with a grey roof.
+
 ## Houses round it
 
 | House | Real | In the game |
 |---|---|---|
 | **Draken's east side**, tower near -847,661 | **About 45 m wide** (47 m between its edges, seen nearly head-on at 408 m). Its south side is 22 to 25 m, measured in another photo ([towers](towers.md)): a slab, not a square. The top is right to within 1 m | 23 m deep, about 30 m between its edges. It lacks about 11 m to the north and 5 m to the south |
 | **15895**, Rosenlund's office | White slabs, **five rows** of small square windows, then **two set-back floors in black glass**; pale roof with rows of roof lights | Eight rows of larger windows up to the edge, no black floors |
-| **15915**, east of Feskekörka | Modern, flat roof, floors as **brown-yellow bands** with deep shaded windows between (only its corner is seen) | Cream plaster house with a red tiled roof |
+| **15915**, east of Feskekörka | **Low and long: 11.8 m to the eaves (measured, #933), flat roof with a wide grey-blue edge `#3b414d`, below it nearly only dark glass behind thin upright bars**, in two high storeys [feske-water]. The house behind it (probably 15923) has **brown-yellow bands** with shaded windows between; an earlier version of this page had the two mixed up | Cream plaster house with a red tiled roof |
 | **15897, 15898**, at the canal's bend | **Ochre plaster, three floors** and a green copper roof; the next one grey-white, five to six floors, modern | Red brick, four to five floors; the green roof is right |
 | **15913, 15911**, south quay | Cream plaster with a lot of white trim, four floors, **red tiled roof with rows of roof lights**, the ground floor in grooved plaster | Four to five floors, flat red sheet; close |
 | Two houses left of Draken (Våghuset 15780 is probably the right-hand one) | **Dark red-brown** in even rows of windows, stepped tops | White with grey bands, and pale grey |
