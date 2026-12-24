@@ -1,5 +1,6 @@
 // The walls round the cemeteries and the terraces in them (T46), with the fences and railings on top, posts at the ways in, and the four
 // portals of Stampens kyrkogård. Where and how high: pipeline/cemetery_walls.py. What of: docs/reference/cemetery-walls.md.
+// Also the fences round sports pitches and in parks: pipeline/park_fences.py.
 import { likeMesh, onePass } from '../core/warm-programs.js';
 import { flatToXZArray } from '../core/geo.js';
 import { net, netPicture, TALL } from '../animals/pens.js';
@@ -84,7 +85,7 @@ export default {
         for (const [x, z, len, r] of bits) solid.push({ x: p.x + k * x + s * z, z: p.z - s * x + k * z, rot: p.rot + Math.PI / 2, len, r });
       }
       ctx.posts.push({ kind: 'barrier', items: solid, shade: [], parts: ({ len, r }) => { const a = Math.max(0, len / 2 - r); return [[0, -a, 0, a, r]]; } });
-      const bars = railing(THREE), sheet = net(THREE, PANEL), post = model(THREE, [[cyl(THREE, 0.024, 0.024, 1, 6, 0, 0.5, 0), '#8f9691']]), rail = model(THREE, [[cyl(THREE, 0.018, 0.018, 1, 6, 0, 0, 0).rotateX(Math.PI / 2).translate(0, 1, 0), '#8f9691']]);
+      const bars = railing(THREE), sheet = net(THREE, PANEL), post = model(THREE, [[cyl(THREE, 0.024, 0.024, 1, 6, 0, 0.5, 0), '#8f9691']]), rail = model(THREE, [[cyl(THREE, 0.018, 0.018, 1, 6, 0, 0, 0).rotateX(Math.PI / 2), '#8f9691']]);
       for (const c of cells.values()) {
         yield;
         if (c.faces.count) { const mesh = new THREE.Mesh(c.faces.geometry(THREE), stone); mesh.name = 'cemetery-wall'; mesh.castShadow = mesh.receiveShadow = true; c.meshes.push(mesh); }
@@ -99,10 +100,12 @@ export default {
           c.fine.push(mesh);
         };
         add(bars, iron, c.panels, 1, 'railing');
-        add(post, iron, c.nets, 1, 'net-posts'); add(rail, iron, c.nets, 1, 'net-rail');
-        add(sheet, wire, c.nets.flatMap(([a, b, high]) => { // a high fence is made of two widths of net
-          const rows = Math.ceil(high / 2.2), up = (o, k) => ({ ...o, top: o.top + (k * high) / rows });
-          return Array.from({ length: rows }, (_, k) => [up(a, k), up(b, k), high / rows]);
+        const up = ([a, b], y, tall) => [{ ...a, top: a.top + y }, { ...b, top: b.top + y }, tall];
+        add(post, iron, c.nets, 1, 'net-posts');
+        add(rail, iron, c.nets.map((n) => up(n, n[2], 1)), 1, 'net-rail');
+        add(sheet, wire, c.nets.flatMap((n) => { // a high fence is made of two widths of net
+          const rows = Math.ceil(n[2] / 2.2), tall = n[2] / rows;
+          return Array.from({ length: rows }, (_, k) => up(n, k * tall, tall));
         }), 1 / TALL, 'net');
         let low = Infinity, high = -Infinity;
         for (const m of [...c.meshes, ...c.fine]) {

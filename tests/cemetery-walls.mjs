@@ -1,4 +1,5 @@
-// The walls and fences of the cemeteries are there, and none of them stands across the middle of a street or path.
+// The walls of the cemeteries and the fences there, round pitches and in parks: none stands across the middle of a street or path, and a bike
+// gets on and off every pitch.
 // Usage (after a build): node tests/cemetery-walls.mjs
 import { cityPage } from './lib/city-page.mjs';
 
@@ -6,7 +7,7 @@ let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 
 const city = await cityPage({ x: 1230, z: -230, t: 14 }); // by Stampens kyrkogård
-const { stats, across } = await city.page.evaluate(() => {
+const { stats, across, shut } = await city.page.evaluate(async () => {
   const { ctx } = window.__game, across = [];
   const list = ctx.posts.filter((p) => p.kind === 'barrier').flatMap((p) => p.items).filter((i) => i.kind === 'wall' || i.kind === 'fence');
   for (const { x, z, rot, len, kind } of list) {
@@ -16,10 +17,29 @@ const { stats, across } = await city.page.evaluate(() => {
       if (road && road.dist < road.seg.width / 2 - 0.3) { across.push(`${kind} at ${px.toFixed(0)},${pz.toFixed(0)}`); break; }
     }
   }
-  return { stats: ctx.stats.cemeteryWalls, across };
+  // From the middle of each pitch: can the bike get 60 m away?
+  const STEP = 0.3, shut = [];
+  for (const [e, n] of (await ctx.load('pitches')).pitches) {
+    const x = e / 10, z = -n / 10, seen = new Set([0]), todo = [[0, 0]];
+    let out = false;
+    while (todo.length && !out && seen.size < 150_000) {
+      const [i, j] = todo.pop();
+      out = Math.hypot(i, j) * STEP > 60;
+      const ahead = ([a, b]) => a * i + b * j;
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]].sort((p, q) => ahead(p) - ahead(q))) { // outwards is tried first
+        const key = (i + a) * 8192 + j + b, px = x + (i + a) * STEP, pz = z + (j + b) * STEP;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (!ctx.blockedAt(px, pz) && !ctx.postAt(px, pz, 0.3, a, b)) todo.push([i + a, j + b]);
+      }
+    }
+    if (!out) shut.push(`${x.toFixed(0)},${z.toFixed(0)}`);
+  }
+  return { stats: ctx.stats.cemeteryWalls, across, shut };
 });
-check('The walls and fences are there', stats?.wall > 8000 && stats?.fence > 1000, JSON.stringify(stats));
+check('The walls and fences are there', stats?.wall > 8000 && stats?.fence > 28_000, JSON.stringify(stats));
 check('None stands in a street or path', !across.length, across.slice(0, 8).join(' | ') || 'none');
+check('Every pitch has a way in', !shut.length, shut.slice(0, 8).join(' | ') || 'none');
 const errors = await city.errors();
 check('No errors', !errors.length, errors.join(' | ') || 'none');
 await city.close();
