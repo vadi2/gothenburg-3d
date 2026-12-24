@@ -1,4 +1,4 @@
-// The cars on the parking deck of Högsbohöjd: src/features/landmarks/hogsbo.js builds it and paints its bays, here are those that are taken on the city's
+// The cars on the parking deck of Högsbohöjd: src/features/landmarks/hogsbo.js builds it and paints most of its bays, here are those that are taken on the city's
 // aerial photo of 2025, read car by car: 39 of some 130. World metres; ALONG is how far the long side of the deck is turned.
 import { fillBays } from './car-park.js';
 
@@ -12,23 +12,27 @@ const ROWS = [
   [2.75, -1, -3349.7, -3347.2, -3344.7, -3325.7, -3323.5, -3298, -3293.2, -3290.9],
   [14.2, 1, -3344.9, -3339.7, -3335.4, -3332.9, -3323.5, -3314.1, -3311.5, -3293.1, -3288.2, -3285.9],
 ];
-const EAST = [41.2, -9, 3857.9, 3862.6, 3874.9]; // those across it, along the street: how far east of the middle, where the first line is, and the cars (z)
+const FIRST = -42, LAST = 28; // m from the middle: the lines that hogsbo.js paints along the deck, one every BAY
+const EAST = [41.2, -9, 3857.9, 3862.6, 3874.9]; // those across it, along the street: how far east of the middle, where its first line is, and the cars (z)
 
 function bays() {
-  const [mx, mz] = MIDDLE, out = [], at = (u, v, ax, az) => out.push({ x: mx + u * ux - v * uz, z: mz + u * uz + v * ux, ax, az, long: DEEP, wide: WIDE });
+  const [mx, mz] = MIDDLE, out = [], at = (u, v, ax, az, painted) => out.push({ x: mx + u * ux - v * uz, z: mz + u * uz + v * ux, ax, az, long: DEEP, wide: WIDE, painted });
   /** The middle of the bay round d, when lines are painted from `first` on. */
   const bay = (d, first) => first + (Math.floor((d - first) / BAY) + 0.5) * BAY;
-  for (const [v, way, ...cars] of ROWS) {
-    const taken = new Set(cars.map((x) => bay((x - mx + v * uz) / ux, -42)));
-    for (const u of taken) at(u, v, -uz * way, ux * way);
+  for (const [v, way, ...cars] of ROWS) for (const x of cars) {
+    const u = bay((x - mx + v * uz) / ux, FIRST);
+    at(u, v, -uz * way, ux * way, u < LAST);
   }
   const [u, first, ...cars] = EAST;
-  for (const z of cars) at(u, bay((z - mz - u * uz) / ux, first), ux, uz);
+  for (const z of cars) {
+    const v = bay((z - mz - u * uz) / ux, first);
+    at(u, v, ux, uz, v > first);
+  }
   return out;
 }
 
-/** Adds the cars to the list of parked.js. */
+/** Adds the cars, and the lines that the deck lacks, to the lists of parked.js. */
 export function fillHogsboDeck(ctx, cars, pick, found, random) {
   if (!ctx.terraceAt?.(...MIDDLE)) return; // no deck: the data changed, or ?only=
-  ctx.stats.hogsboDeck = fillBays(ctx, { bays: bays(), full: 1, on: ctx.terraceAt, floor: FLOOR, lines: false }, cars, pick, found, random);
+  ctx.stats.hogsboDeck = fillBays(ctx, { bays: bays(), full: 1, on: ctx.terraceAt, floor: FLOOR }, cars, pick, found, random);
 }
