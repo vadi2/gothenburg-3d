@@ -17,13 +17,17 @@ Photo [museum-play], summer, sun. Camera, corners and the brick houses behind fa
 | **To the left** | Bare rock `#917a5f`, a wide wooden stair up along it, dense tall trees above | Lawn running up to the wall, one birch |
 
 ## The playground in front of it
-Same photo. **In the game an empty square of pale setts.** It lies between the camera and the museum's door, roughly from 1306,1322 to 1330,1338 (a: read off the photo as if the ground were level).
-- **Rubber ground in large round fields**: bright blue `#0f8dda` outside, a violet ring `#c163d5`, pink `#f3599f` in the middle; clean edges, no pattern. It is flat, with no kerb.
-- **Two crossed steel arches**, about 4 m high (a), over the pink field, and round it a hoop of grey steel rail about 1 m high.
-- **An orange-red dragon with a tube slide** `#983e1a` against the rock, at about 1328,1336; low orange humps in front of it.
-- A **trampoline** set in the ground, about 2 x 1.5 m, with a pink rubber edge.
-- To the right **raised beds full of violet flowers and grasses** behind a low concrete edge, thin young trees with stakes; beyond them smooth pale paving `#dcd3c2`, not setts. Tall thin lamp masts with several small floodlights.
+"Världens lek", opened in 2025 (the city's guide). Built in the game by T28 (`src/yards/world-play.js`), after [museum-play], [museum-play-slide] and [museum-play-above]. **Seen**:
+- **Rubber ground in large round fields**: bright blue `#0f8dda` outside, a violet ring `#c163d5`, pink `#f3599f` in the middle with a blue field reaching into it; clean edges, flat, no kerb.
+- **Two crossed steel arches**, about 4 m high (a), carry **one large nest swing** (they are not for climbing). Round it a rail of two steel tubes, about 1 m high, with openings.
+- **Orange slatted waves** beside it, their sides white with a dark red maze pattern, a few loose ones on the rubber. Towards the rock they bend up into a **red slatted wall** of strips with different heights, about 5 m (a), zinc behind; orange meets red in a wavy line.
+- **A tube slide, yellow scales on red**, down the rock from a screen of upright red slats on a concrete terrace; pine posts with black caps and painted boards across it; a steel trough at the end. Not a dragon, as was written here before.
+- **The rock face** behind it: bare grey gneiss, about 5 m high (a), dry grass and birches on top. South of it a wide wooden stair up to the terrace.
+- A **trampoline** set in the ground, with a pink rubber edge. **Benches of thick pale timbers** along the edge.
+- To the right **beds full of violet and blue flowers and grasses** behind a low concrete edge, thin young trees with stakes; beyond them smooth pale paving `#dcd3c2`, not setts. Tall thin masts with three small floodlights each.
 - About 25 people in the picture, most of them on benches by the museum's door.
+
+Positions are read off the photos and fitted to the walls in the game, good to a few metres (a). In the game the ground rises here, in reality it is flat to the foot of the rock. Still different: the bed has green shrubs instead of flowers, the paving round it is setts, the painted boards show a plain disc instead of pictures, nobody plays there.
 
 ## Stadsteatern's doors, house 16902, from 776,1099 facing yaw 110
 Photo [theatre-door], March, sun. The place is right: steps, canopy, balcony, columns. The materials are not.
