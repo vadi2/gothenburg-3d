@@ -13,6 +13,15 @@ import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
+import * as danaplatsen from './danaplatsen.js';
+import * as kubhusen from './kubhusen.js';
+import * as oddHouses from './odd-houses.js';
+import * as ovreEriksberg from './ovre-eriksberg.js';
+import * as farjenas from './farjenas.js';
+import * as sannegardSlabs from './sannegard-slabs.js';
+import * as schoolsWest from './schools-west.js';
+import * as smallRows from './small-rows.js';
+import * as tolered from './tolered.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
@@ -114,6 +123,15 @@ const DISTRICTS = [
   eklandagatan,
   eriksberg,
   eriksbergDocks,
+  danaplatsen,
+  kubhusen,
+  oddHouses,
+  ovreEriksberg,
+  farjenas,
+  sannegardSlabs,
+  schoolsWest,
+  smallRows,
+  tolered,
   gamlestaden,
   garda,
   graberget,

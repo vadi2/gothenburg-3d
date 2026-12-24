@@ -91,7 +91,7 @@ export function* placeRows(ctx) {
     return !byStreet(x, z, room, byWall) && !post(x, z, Math.max(0.75, room - 0.6));
   };
   const taken = new Grid(6);
-  const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
+  const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => (q[0] - x) ** 2 + (q[1] - z) ** 2 < r * r);
   const hedged = (x, z, r, any) => taken.near(x, z, r).some((q) => (any ? q[2] : q[2] === 'hedge' || q[2] === 'shrubs') && Math.hypot(q[0] - x, q[1] - z) < r);
   const add = (x, z, dx, dz, len, kind, sort, luck, h) => {
     const many = Math.max(1, Math.ceil(len / 0.8)); // from end to end

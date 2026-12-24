@@ -13,6 +13,8 @@ const STILL = 60_000;    // ms in which nothing at all moved; a worker may be bu
 const MOST = 400_000;    // ms for one settling, however busy it is: only against something that never gets done
 const SLICE = 50;        // ms of work between two breaths, so that the bar can move
 const CALM = 20;         // rounds in a row in which nothing happened
+const TIDY = 1500;       // ms for the browser to clear up what loading left behind
+const SCRAP = 16 * 2 ** 20; // bytes: thrown away a few dozen times, these make it do so
 const STEP = 0.1;        // s of the game per round: what looks around "twice a second" gets its turn
 
 function createLoading() {
@@ -119,15 +121,35 @@ function createLoading() {
     return [];
   }
 
+  // ---------- Clearing up
+  let old = {}, cleared = false;
+  const clearing = new FinalizationRegistry(() => { cleared = true; }); // out here: a registry nobody holds says nothing
+  /**
+   * Building the city leaves 150 MB of rubbish. The browser clears it up when it likes, and in the first second of play that made five
+   * frames of 0.2 s in a row. So have it done now. `old` tells when: having been here from the start, it goes only with the large clearing up,
+   * not with the small ones that happen all the time. Where one has just been, none comes, and TIDY ends the wait.
+   */
+  async function tidy() {
+    const from = performance.now();
+    clearing.register(old);
+    old = null;
+    while (!cleared && performance.now() - from < TIDY) {
+      try { state.scrap = new ArrayBuffer(SCRAP); } catch { break; } // never written to, so it takes hardly any real memory. No room even so: go on without
+      await new Promise((r) => { setTimeout(r, 5); });
+    }
+    state.scrap = null;
+    return cleared;
+  }
+
   return Object.assign(state, {
-    breath, wait, limited, settle, waiting,
+    tidy, breath, wait, limited, settle, waiting,
     watch(name, busy) { watched.push({ name, busy }); },
     /** Work of `ms` was done, for `name`. */
     did(name, ms, finished) {
       state.work += ms;
       worked += ms;
       if (ms > 1 && name) state.doing = name;
-      if (!finished) worked += 2; // it goes on
+      if (!finished) worked += 2; // it goes on, or waits for others
     },
     /** For work in small steps that does not go through spare(): there is more to come. */
     more() { worked += 2; },

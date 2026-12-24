@@ -139,7 +139,7 @@ try {
           if (no === 2 && v.type.name === 'bus') buses++;
           else if (no) wrong.set(`${n} (${v.type.name})`, at);
           const on = br || tu || lv ? null : closedAt(v.x, v.z);
-          if (on) driving.set(on, at);
+          if (on) driving.set(on, `${at} (${v.type.name}, ${v.dodge.toFixed(1)} m aside)`);
           if (v.lane.seg.ow) oneway++;
           if (wrongWay(v)) { // where, how far along its lane, and how often in a row (every half second), to tell a wide turn from a wrong way
             const times = v.lastWrong?.i === i - 5 ? v.lastWrong.times + 1 : 1;
@@ -153,6 +153,8 @@ try {
       const still = ctx.traffic.vehicles.filter((v) => v.stuck > 25).length;
       if (still) stuck.set(`${Math.round(x)} ${Math.round(z)}`, `${still} of ${ctx.traffic.vehicles.length}`);
     }
+    // Lanes side by side: none on a street with a single lane (roundabouts too), and beside parked cars, where they move over by half a car, not over the far kerb.
+    const crowded = ctx.traffic.network.lanes.filter((l) => l.laneGap && !l.highway && (l.seg.ln === 1 || (l.beside && l.laneGap + 1 + 0.9 > l.half))).map((l) => `${l.name} ${Math.round(l.xz[0])} ${Math.round(l.xz[1])}`);
     // Seen from the air: every parked car within 1.5 km is in a tile that is drawn (perf.js hides things by their layers, some in tiles of its own).
     const near = (x, z, m) => standing.filter((c) => Math.hypot(c.x - x, c.z - z) < m).length;
     ctx.mode = 'fly'; // main.js moves the camera then, and only when it draws
@@ -170,7 +172,7 @@ try {
     air.drawn = ctx.stats.parkedDrawn;
     land(...places[0]);
     const deck = standing.filter((c) => Math.hypot(c.x + 3314, c.z - 3866) < 60 && ctx.terraceAt(c.x, c.z)).map((c) => c.y + 0.08 - ctx.heightAt(c.x, c.z)); // 0.08: LIFT in parked.js
-    return { air, deck, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };
+    return { air, crowded, deck, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };
   }, { places, shut, open });
   console.log(`Watched ${r.seen} vehicles for a minute each in ${places.length} of ${all.length} places, and ${r.cars} parked cars`);
   check('vehicles were about', r.seen > places.length * 10 && r.cars > 500);
@@ -179,6 +181,7 @@ try {
   check('no car is parked on a closed street', !r.parked.length, r.parked.slice(0, 30).join('; '));
   check('nobody drives the wrong way in a one-way street', !r.against.length && r.oneway > 10_000, `${r.oneway} sightings ${r.against.map((d) => d.join(' ')).join('; ')}`);
   check('nobody drives into a parked car', !r.hits.length && r.atKerb > 1000 && r.lot > 200 && r.passed > 0, `${r.atKerb} cars, ${r.lot} of them on squares; ${r.passed} sightings among those on Kungstorget; ${r.hits.map((d) => d.join(' ')).join('; ')}`);
+  check('nobody drives side by side where there is one lane, or no room beside parked cars', !r.crowded.length, r.crowded.join('; '));
   check('Skanstorget is a nearly full car park', r.square >= 110, `${r.square} cars, at least 110`); // skanstorget.js, from the city's plan
   check('Kungstorget is full of cars', r.market >= 120, `${r.market} cars, at least 120`); // kungstorget.js, as on the aerial photo
   check('cars stand on the parking deck of Högsbohöjd, not under it', r.deck.length >= 33 && r.deck.every((d) => Math.abs(d) < 0.05), `${r.deck.length} cars, at least 33, ${Math.max(...r.deck.map(Math.abs)).toFixed(2)} m off its floor at most`); // hogsbo-deck.js
