@@ -2,6 +2,7 @@
 import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
 import { packRibbons } from '../core/ribbons.js';
 import { ROAD_WIDTH, roadWidth } from '../core/road-width.js';
+import { roadTapers, tapered } from '../core/road-taper.js';
 import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
 
@@ -25,7 +26,7 @@ export default {
       cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), steel = new THREE.Color('#3a3530');
     const bridges = [], ends = [], later = []; // footpaths, once all streets are known
 
-    const onWalk = walkingArea(segments);
+    const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns);
 
     for (const s of segments) {
       if (s.tu) continue; // tunnels are underground (Götatunneln etc.)
@@ -55,7 +56,7 @@ export default {
             if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
             roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
           }
-          else roads.push({ xz: line, width: w, y: top, color, tips: s.e });
+          else roads.push({ ...(tapers.has(s) ? tapered(s, line, tapers.get(s)) : { xz: line }), width: w, y: top, color, tips: s.e });
         }
         if (top === ROAD_Y && color === asphalt && !isPath && !setts && !DRIVEWAYS.has(s.c)) ends.push([xz, w]);
         // no: closed to cars, see pipeline/street_access.py. way: the street as loaded, by which bridges.js knows it. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
