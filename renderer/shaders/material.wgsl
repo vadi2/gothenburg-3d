@@ -92,7 +92,7 @@ fn shopPhoto(k: i32, o: vec3f, d: vec3f, w: f32, cone: f32, night: f32) -> vec3f
   let t = (vec3f(select(-s.x, s.x, d.x > 0.0), select(-s.z, s.w, d.y > 0.0), s.y) - p) / d; let h = p + d * min(t.x, min(t.y, t.z));
   let at = clamp(vec2f(0.5 + photoTurn * atan2(h.x, max(h.z, 1e-3)) / PI, 1.0 - (atan2(h.y, length(h.xz)) + 1.25664) / 2.04204), vec2f(0.008, 0.012), vec2f(0.992, 0.988));
   let size = vec2f(textureDimensions(rooms)); let share = drawnShare(); let cell = size.x / 4.0;
-  let rows = round((1.0 - share) * size.y / (0.625 * cell)); // the game's sheet grows: 4 in scenes exported before 24 December 2026, now 7
+  let rows = round((1.0 - share) * size.y / (0.625 * cell)); // the game's sheet grows: 4 in scenes exported before 24 December 2026, 7 and more since
   let lod = clamp(log2(max(cone / max(length(h), 0.5) * cell / PI, 1e-4)), 0.0, 4.0);
   var c = textureSampleLevel(rooms, smooth_, vec2f((f32(k % 4) + at.x) / 4.0, share + (1.0 - share) * (f32(k / 4) + at.y) / rows), lod).rgb;
   if (k == 6 && at.x > 0.413 && at.x < 0.48 && at.y > 0.309 && at.y < 0.334) { c = vec3f(0.02, 0.022, 0.02); } // a real name on a fridge
