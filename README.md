@@ -20,15 +20,17 @@ node tests/city-sense.mjs         # houses on streets, lamps in walls and other 
 ## CI and deploy
 `.github/workflows/ci.yml` builds every pull request and runs every test in `tests/` (`node tests/run-all.mjs`; new
 `tests/*.mjs` files join by themselves), one half of them on each of two machines. Screenshots and reports are attached to the
-run as `test-results-1` and `-2`, and its summary page shows what the change costs in load time and drawing. `main` is tested the same way, then published to
+run as `test-results-1` and `-2`, and its summary page shows what the change costs in load time and drawing. A pull request that only
+changes `docs/` or the `*.md` files next to it skips all that and passes. `main` is tested the same way, then published to
 GitHub Pages: <https://vadi2.github.io/gothenburg-3d/>. If `main` breaks, the summary lists the merges since it last passed.
 
 To build for a sub-path yourself: `BASE_PATH=/gothenburg-3d/ npm run build`.
 
 ## Rebuild the data
 ```bash
-pip install pyarrow shapely numpy scipy rasterio
+pip install pyarrow shapely numpy scipy rasterio osmium pyshp pillow
 python3 -I pipeline/extract_overture.py data-raw
+python3 -I pipeline/extract_layout.py data-raw                # tags of streets from OpenStreetMap, kerbs from the city's base map
 python3 -I pipeline/build_city.py data-raw public/data
 python3 -I pipeline/build_rocks.py data-raw public/data
 python3 -I pipeline/build_bedrock.py data-raw public/data
@@ -36,12 +38,15 @@ python3 -I pipeline/extend_water.py data-raw public/data     # the river beyond 
 python3 -I pipeline/yard_piers.py public/data                 # the two piers under the shipyard cranes
 python3 -I pipeline/pier_square.py public/data                # the paved ground of Stenpiren
 python3 -I pipeline/paddling_pool.py public/data              # the paddling pool Plaskis
+python3 -I pipeline/cemetery_hedges.py data-raw public/data # the clipped hedges of the cemeteries, from the city's survey
 python3 -I pipeline/theatre_square.py public/data             # the setts in front of Stora Teatern
 python3 -I pipeline/baltespannar_square.py public/data       # the setts round the fountain of Bältespännarparken
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/arsenal_yard.py public/data              # the yard of Kronhuset: for walking only, lanterns, benches
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
 python3 -I pipeline/set_heights.py public/data              # measured eaves (docs/reference/heights.md); after a new map first run measure_heights.py
+python3 -I pipeline/set_roofs.py public/data                # flat or pitched, off the aerial photo; after a new map first run read_roofs.py
+python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from the city's aerial photo (600 MB, fetched once)
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
 python3 -I pipeline/crowns.py data-raw public/data           # crowns and open ground from the city's aerial photo, and its surveyed trees; woods no map has
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången

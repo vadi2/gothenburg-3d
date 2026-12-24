@@ -7,6 +7,7 @@ import { housesAcross } from '../buildings/houses-across.js';
 import { flatToXZArray } from '../core/geo.js';
 import { heightField } from '../core/height-field.js';
 import { loadPassages } from './passages.js';
+import { colourRoofs } from '../buildings/roof-colours.js';
 import { settleHeights } from '../buildings/classify.js';
 import { facadeMaterial, WALL_PHOTOS } from '../buildings/wall-material.js';
 import { toGeometry, TileBuffer } from '../buildings/tile-buffer.js';
@@ -21,6 +22,7 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const { buildings } = await ctx.load('buildings');
+    colourRoofs(buildings, await ctx.load('roofs'));
     const passages = await loadPassages(ctx);
     ctx.progress('Raising buildings', 0.5);
     settleHeights(ctx, buildings);
