@@ -151,7 +151,7 @@ export function* worldPlay(T, h, x0, y0, z0) {
   // ---- the tube slide
   const curve = new T.CatmullRomCurve3(TUBE.map(([s, d, y]) => V(at(s, d, YARD + y)))), long = curve.getLength(), R = 0.46, round = 2 * Math.PI * R;
   add(new T.TubeGeometry(curve, 60, R, 20), '#ffffff', LOOK.SCALES, [long, round]);
-  add(new T.TubeGeometry(curve, 60, R - 0.03, 14).scale(1, 1, 1), STEEL); // seen from its ends
+  add(new T.TubeGeometry(curve, 60, R - 0.03, 14), STEEL); // seen from its ends
   { const g = solid, n = 60 * 14 * 6, from = g.p.length / 3 - n; for (let i = from; i < g.p.length / 3; i += 3) for (const l of ['p', 'n', 'c', 'look']) for (let j = 0; j < 3; j++) { const u = 3 * (i + 1) + j, v = 3 * (i + 2) + j; [g[l][u], g[l][v]] = [g[l][v], g[l][u]]; } for (let i = 3 * from; i < g.n.length; i++) g.n[i] *= -1; }
   const Z = new T.Vector3(0, 0, 1), aim = (g, t) => g.applyQuaternion(new T.Quaternion().setFromUnitVectors(Z, curve.getTangentAt(t))).translate(...curve.getPointAt(t).toArray());
   for (let i = 0; i <= 8; i++) add(aim(new T.TorusGeometry(R + 0.03, 0.045, 6, 22), i / 8), i % 3 ? '#d99a1c' : RED);
