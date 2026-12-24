@@ -2,6 +2,7 @@
 import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
 import { packRibbons } from '../core/ribbons.js';
 import { ROAD_WIDTH, roadWidth } from '../core/road-width.js';
+import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
 import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
@@ -27,7 +28,7 @@ export default {
     const iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([name, c]) => [name, new THREE.Color(c)]));
     const bridges = [], ends = [], later = []; // footpaths, once all streets are known
 
-    const onWalk = walkingArea(segments);
+    const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns);
 
     for (const s of segments) {
       if (s.tu) continue; // tunnels are underground (Götatunneln etc.)
@@ -36,6 +37,7 @@ export default {
       const deck = ctx.bridges?.owns(s), lines = deck ? ctx.bridges.onGround(s) : [drive ? toTheDoor(ctx, xz.slice(), s.e) : xz]; // riders stop before the wall, the drive is drawn up to it
       const y = s.br && !deck && (s.t !== 'rail' || s.c === 'tram') ? 0.25 : 0; // bridges: slight lift
       if (s.t === 'road') {
+        const taper = tapers.has(s) ? tapered(s, xz, tapers.get(s)) : null; // never a deck: lines is just [xz]
         const w = roadWidth(s), setts = settStreet(s);
         const isPath = PATHS.has(s.c) || (setts && walkingOnly(s)); // ends where the asphalt of another street begins
         const top = isPath ? PATH_Y : (s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y; // a path on a deck must not cover the streets there
@@ -57,12 +59,13 @@ export default {
             if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
             roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
           }
-          else roads.push({ xz: line, width: w, y: top, color, tips: s.e });
+          else roads.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top, color, tips: s.e });
         }
         if (top === ROAD_Y && color === asphalt && !isPath && !setts && !DRIVEWAYS.has(s.c)) ends.push([xz, w]);
         // no: closed to cars, see pipeline/street_access.py. way: the street as loaded, by which bridges.js knows it. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
         // made: once known, what a footpath is made of (kind in core/ribbons.js).
         const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, no: s.no, way: s, top, drawn: lines };
+        if (taper) seg.halfAt = (x, z) => halfAt(taper, x, z); // where its width changes (road-taper.js); width is the usual one
         ctx.addRoad(seg);
         if (s.br) bridges.push(seg);
       } else if (s.t === 'rail') {
