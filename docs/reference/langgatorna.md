@@ -37,11 +37,11 @@ Newer than the photos: Första Långgatan has been rebuilt since 2025, Draken st
 ## Tredje Långgatan on a summer evening ([lang-tredje], June 2023)
 Looking west with the north side on the right; the house in front stands about -960,935 (a). Compared from -966,951, yaw 264.
 - **Red brick laid with thin dark bands**: every fifth course or so black-brown, arches over doors and windows in the same two colours with a pale keystone. Next to it a plain pinkish brick house over a black shop floor, then brown-grey brick, then ochre brick with a red roof. Hardly any plaster on this side; in the game the north side beyond Nordhemsgatan is white.
-- **Serving outside fills half the street**: a strip about 3 m deep along the whole house, fenced with **glass screens and black railings**, planters of rusty steel or dark boards with bushes and clipped bay trees, a long green-black awning with a string of small lamps. About 25 people sit there. The game has walkers but no tables here.
+- **Serving outside fills half the street**: a strip about 3 m deep along the whole house, fenced with **glass screens and black railings**, planters of rusty steel or dark boards with bushes and clipped bay trees, a long green-black awning with a string of small lamps. About 25 people sit there. **Built since** (47991cdb): tables behind glass screens and awnings on both sides.
 - **Asphalt from wall to wall**, dull grey, patched, white bay marks. The game has pale slabs with setts on this stretch; the photo is older than the map, so not certain.
 - Bikes stand in a loose bunch against a planter, not in a rack.
 
-**Order by effect:** serving outside on Tredje Långgatan; brick on its north side; the board fence. The rest of the old list (offices, fire station, red roofs, fire walls) is done. The corners on [Linnégatan](linnegatan.md) have their own page.
+**Order by effect:** red brick with dark bands on the north side of Tredje Långgatan (plain tan brick on 47991cdb); the board fence. The rest of the old list (offices, fire station, red roofs, fire walls) is done. The corners on [Linnégatan](linnegatan.md) have their own page.
 
 Compared in Standard from -858,857; -1085,894; -905,937; -1008,955; -1185,988; -1000,1027; -1240,843; -1085,808; -1150,1050; -1065,806; -1024,975 and from -1040,1230 at 170 m up. In Cinematic only from -858,857 (Andra Långgatan from Järntorget): the same cream corner houses over red brick, with better light and asphalt.
 
