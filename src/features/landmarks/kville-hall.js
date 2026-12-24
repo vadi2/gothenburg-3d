@@ -5,11 +5,14 @@ import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { edges, rect } from './facade.js';
 import { flatRoof, onWall, rod } from './on-wall.js';
+import { parasol, stall, tub } from './market.js';
 import { leaves, shrub } from './planters.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
 const BRICK = paint('#c2af99', 'brick'), PALE = paint('#cfc0ad', 'brick'), DUSK = paint('#af9883', 'brick'), COPING = flat('#c3c5c2'), STONE = paint('#a9a7a1', 'step'), DECK = paint('#85796c', 'wood');
 const FRAME = flat('#54585a'), BLINDS = flat('#b3c0c5'), PIPE = flat('#b4b7b7'), RAIL = flat('#a3a6a5'), WHITE = flat('#efeee9'), SOFFIT = flat('#6e675d'), INSIDE = paint('#94816f', 'brick'), IRON = flat('#2f3234'), TROUGH = flat('#5d6163');
+// On the square, between the arcade and the cycle path: stalls [x, z, half width, what], parasols over tables, dark tubs.
+const STALLS = [[16.4, 11.4, 1.6, 'fruit'], [20.6, 11.6, 1.6, 'flowers'], [28.6, 11.4, 1.6, 'fruit']], SHADES = [[17, 6.9], [21.4, 7.1], [28.2, 7]], TUBS = [[14.6, 7], [19.2, 6.9], [23.6, 6.9], [30.6, 7.1]];
 const REDS = ['#b3202a', '#c62f36', '#9c1a26'].map(flat), LEAF = ['#4d6a34', '#5f7b3f', '#3e5a2c'].map(flat), TRAIL = ['#9a9a3c', '#7f8a3a'].map(flat);
 
 const T1 = 4.6, T2 = 8.75, T3 = 12.2;                       // terrace, roof of the upper floor, roof of the top floor
@@ -144,6 +147,9 @@ function hall(p, f) {
   // On the square in front of the arcade: conifers in white pots, herbs in wooden crates, boards with today's dishes
   for (const [x, z, s] of POTS) { const g = ground(x, z); p.cyl(s * 0.8, s * 0.55, s * 1.2, 12, WHITE, x, g + s * 0.6, z); shrub(f, [x, g + s * 1.15, z], 1.1 + s * 0.5, s, 0, x * 7); }
   for (const [x0, x1, z0, z1] of CRATES) { const g = ground(x0, z1), m = [(x0 + x1) / 2, (z0 + z1) / 2]; p.block(x0, x1, g - 0.2, g + 0.5, z0, z1, paint('#a98559', 'wood')); for (const o of [-0.25, 0.25]) shrub(f, [m[0] + o, g + 0.5, m[1]], 0.6, 0.36, 2, m[0] + o); }
+  STALLS.forEach(([x, z, w, sells], i) => stall(p, f, x, z, { w, sells, seed: 11 + i * 37 }));
+  for (const [x, z] of SHADES) { parasol(p, f, x, z); for (const o of [-0.78, 0.78]) seats(p, f, x + o, ground(x + o, z), z, x * 5 + o); }
+  for (const [x, z] of TUBS) tub(p, f, x, z, 0.6, x * 3);
   board(f, ground, 9.6, 1.7, 0.5, REDS[1]); board(f, ground, 13.4, 3.6, -0.3, FRAME); board(f, ground, 21.9, 3.5, 0.2, WHITE);
 }
 
@@ -195,6 +201,6 @@ function house(p, f) {
 }
 
 export default [
-  { name: 'Market hall, Vågmästareplatsen', at: [-1322, -1541], origin: [-1316.6, -1526.4], heading: 87.5, door: [14, 3], gates: false, fine: true, solids: [...POTS.map(([x, z, s]) => rect(x - s * 0.7, x + s * 0.7, z - s * 0.7, z + s * 0.7)), ...CRATES.map((c) => rect(...c))], build: hall },
+  { name: 'Market hall, Vågmästareplatsen', at: [-1322, -1541], origin: [-1316.6, -1526.4], heading: 87.5, door: [14, 3], gates: false, fine: true, solids: [...POTS.map(([x, z, s]) => rect(x - s * 0.7, x + s * 0.7, z - s * 0.7, z + s * 0.7)), ...CRATES.map((c) => rect(...c)), ...STALLS.map(([x, z, w]) => rect(x - w, x + w, z - 1.1, z + 1.1)), ...SHADES.map(([x, z]) => rect(x - 1.6, x + 1.6, z - 0.8, z + 0.8)), ...TUBS.map(([x, z]) => rect(x - 0.6, x + 0.6, z - 0.28, z + 0.28))], build: hall },
   { name: 'Brick house behind the market hall', at: [-1304.5, -1583], origin: [-1299.2, -1565.8], heading: 87.54, door: [1, 2], keep: 227, gates: false, fine: true, build: house },
 ];

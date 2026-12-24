@@ -59,6 +59,7 @@
 - The game changes how it marks surfaces. `glass` below -3 is a photographed material (`landmarks-river.js`); read as metal it was black.
   When something is black or missing, look at the same view in the game first.
 - The game hands moored boats to the graphics card only where the camera looks, like the trees: `export.mjs` remembers them from high up.
+- `export.mjs` holds the game's clock at 19:15 (`t=19.25`) and waits up to four minutes for trees and lamps: the city takes over 90 seconds by now.
 - Trams near the camera have a saloon, glass and small parts only within 38 m: `export.mjs` writes these parts as patterns with a count of 0, and
   `tram <x z heading m/s share of seats taken>` in a file of extras (`wholeTram` in `compile.cpp`) builds a tram with passengers, lamps and sign from them.
   Its passengers are pose 20 of `people.mjs`, on a seat 44 cm high.
@@ -106,6 +107,7 @@
   finer picture. A change of the traced size keeps the picture; `reset()` only for a cut to another place, since it starts from noise. To see it without a window:
   `gbg-render --live 36 --every 12 --step 0 --size 480x200 --show 960x400 --exposure 1.6` writes the last 12 frames; compare neighbours for flicker, with `--step 0` and `.05`.
 - Fairy lights and lamps remember how much of them showed (`shows` in `sparks.wgsl`), by their number in the list: keep the order of `beacons()` the same from frame to frame.
+- In a film the same lights are remembered over some five pictures (`--remember 5`) and each is drawn as a dot of .8 pixels. A sharper one changes shape with every pixel it passes: measured at Avenyn, .55 blinked twice as much.
 - Coats: a person's instance has a tint without alpha, which dyes only materials with `F_DYE` (the coat), so one character walks past in many colours (`coats` in `compile.cpp`). Folds are made in the
   coat's own texture coordinates (`creases` in `material.wgsl`) and walk along; creases that are too narrow look like drawn lines.
 

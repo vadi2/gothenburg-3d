@@ -39,7 +39,8 @@ python3 -I pipeline/paddling_pool.py public/data              # the paddling poo
 python3 -I pipeline/theatre_square.py public/data             # the setts in front of Stora Teatern
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
-python3 -I pipeline/measured_heights.py public/data           # inner city: measured heights instead of guessed ones
+python3 -I pipeline/set_heights.py public/data              # measured eaves (docs/reference/heights.md); after a new map first run measure_heights.py
+python3 -I pipeline/cut_levels.py public/data               # inner city: outlines whose roof jumps, cut into houses with a height each
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares

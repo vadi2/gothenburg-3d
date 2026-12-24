@@ -3,6 +3,7 @@ import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { CHURCH, PLAIN, WOOD, INDUSTRY, MODERN, LAMELLA, LANDSHOVDING, STONE, FLOOR } from './styles.js';
 import { inside, signedArea, orient } from './shapes.js';
+import { DISTRICTS } from '../ui/map/districts.js';
 import { LOOKS, landshovdingTown, settleSuburbs } from './suburbs.js';
 
 const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
@@ -15,8 +16,10 @@ const COTTAGES = new Set(['detached', 'house', 'allotment_house', 'cabin', undef
 // Haga between Södra Allégatan, Linnégatan, Skansberget and the church (metres, x east / y north): two and three storeys,
 // where the data guesses six for lack of a height.
 export const HAGA = [-830, -935, -785, -850, -357, -785, -357, -985, -430, -1110, -620, -1110, -720, -1060, -820, -1010];
-// The town of stone, inside the moat and in Vasastaden (metres, x east / y north): no landshövdingehus there and no wooden homes, however low a
-// house is. The museum's conservation programme, vol. 1 part 1, pp. 22-98, describes blocks of stone houses of three to five floors.
+// Inside the old moat (x, z) the rule was stone: no landshövdingehus with their wooden storeys there, however low a house is.
+// Nor in Vasastaden, Lorensberg and by Heden, and no small wooden houses in any of them (STONE_TOWN, metres east and north): the city
+// museum's conservation programme describes stone houses.
+const OLD_TOWN = DISTRICTS.find(([name]) => name === 'Inom Vallgraven')[1];
 const STONE_TOWN = [-600, 100, 340, 100, 620, -330, 860, -1040, 700, -1200, 330, -1400, -230, -1130, -230, -860, -600, -760];
 const HUT_AREA = 60, GARDEN = 40; // m2; m from a house, where it is a garden shed or a cottage
 const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre', 'sports_hall', 'stadium', 'grandstand']);
@@ -34,18 +37,13 @@ export function classify(b, h, area, dist) {
   if (INDUSTRIAL.has(c)) return INDUSTRY;
   if (h > 27 && h < 60 && c && FLATS.has(c)) return LAMELLA; // homes have walls and windows, however high they are
   if (h > 27 || (OFFICES.has(c) && (area > 4000 || dist > 1500))) return MODERN;
-  if (FLATS.has(c) && !(h > 4.5 && inside(STONE_TOWN, b.r[0][0] / 10, b.r[0][1] / 10))) {
+  if (FLATS.has(c)) {
+    if (h > 4.5 && inside(STONE_TOWN, b.r[0][0] / 10, b.r[0][1] / 10)) return STONE;
     if (h < 8.5) return area < 260 ? WOOD : LAMELLA;
-    if (h < 12.6 && area < 2500 && (dist < 1700 || landshovdingTown(b.r[0][0] / 10, b.r[0][1] / 10))) return LANDSHOVDING;
+    if (h < 12.6 && area < 2500 && !inside(OLD_TOWN, b.r[0][0] / 10, -b.r[0][1] / 10) && (dist < 1700 || landshovdingTown(b.r[0][0] / 10, b.r[0][1] / 10))) return LANDSHOVDING;
     if (h < 10.5 && area < 260) return WOOD; // a villa on a slope or with a high attic
   }
   return dist < 1700 ? STONE : LAMELLA;
-}
-
-/** Floors of a house whose eaves are so high. A measured one (b.m) has the map's number, or those of its time: about 3.8 m each in the old stone houses. */
-export function storeys(b, style, eaves) {
-  if (b.m) return b.f ?? Math.max(1, Math.round((eaves - 0.4) / (style === STONE ? 3.75 : 3.3)));
-  return Math.max(1, Math.round((eaves - 0.5) / FLOOR));
 }
 
 /** 0..1 by place, not by position in the list: a building keeps its looks when others are added or removed. */
@@ -54,12 +52,15 @@ export function chance({ r: [at], s }) { return hash01(s ?? Math.abs(at[0] * 31 
 /** Low outbuildings and cottages whose height is a guess. Written back at once: bridges, wires and shops ask how high a wall is. */
 export function settleHeights(ctx, buildings) {
   let outbuildings = 0, cottages = 0, haga = 0, huts = 0;
+  for (const b of buildings) if (b.e) b.e = b.h; // see isMeasured
   const homes = new Grid(GARDEN * 10);
   for (const b of buildings) if (HOUSES.has(b.c)) homes.insert(b, b.r[0][0], b.r[0][1], b.r[0][0], b.r[0][1]);
   const garden = ([x, y]) => homes.near(x, y, GARDEN * 10).some((o) => Math.abs(o.r[0][0] - x) < GARDEN * 10 && Math.abs(o.r[0][1] - y) < GARDEN * 10);
   const suburbs = settleSuburbs(buildings, chance);
   for (const b of buildings) {
     if (!b.g || b.mh || b.look) continue;
+    const known = isMeasured(b);
+    if (known && b.h >= 45) continue;
     if (b.h > 80 && FLATS.has(b.c) && inside(HAGA, b.r[0][0] / 10, b.r[0][1] / 10)) {
       // Small plots have low wooden houses, the others landshövdingehus.
       b.h = Math.round(Math.abs(signedArea(b.r[0])) / 100 < 200 ? 64 + 9 * chance(b) : 98 + 12 * chance(b));
@@ -69,7 +70,8 @@ export function settleHeights(ctx, buildings) {
     if (!(LOW.has(b.c) || COTTAGES.has(b.c))) continue;
     const rings = b.r.map((r, i) => orient(r, i === 0)), area = rings.reduce((a, r) => a + signedArea(r), 0);
     const style = classify(b, b.h / 10, area, Math.hypot(rings[0][0], rings[0][1])), j = chance(b);
-    if (!b.c && !b.n && area < HUT_AREA && !garden(b.r[0])) { b.hut = 1; b.h = Math.round(24 + 7 * j); huts++; }
+    if (!b.c && !b.n && area < HUT_AREA && !garden(b.r[0])) { b.hut = 1; if (!known) b.h = Math.round(24 + 7 * j); huts++; }
+    else if (known) continue;
     else if (isLow(b, style) || (!b.c && area < 28)) { b.h = Math.round(b.c === 'garage' || b.c === 'garages' ? 26 + 3 * j : 24 + 4 * j); outbuildings++; }
     else if (style === WOOD && area < 60 && COTTAGES.has(b.c)) { b.h = Math.round(28 + 6 * j); cottages++; }
   }
@@ -121,6 +123,15 @@ export function isOldHouse(b) {
   const rings = b.r.map((r, i) => orient(r, i === 0)), area = rings.reduce((a, r) => a + signedArea(r), 0);
   const style = classify(b, b.h / 10, area, Math.hypot(rings[0][0], rings[0][1]));
   return (style >= LANDSHOVDING && style <= WOOD) || style === CHURCH;
+}
+
+/** Whether `h` is the height of the eaves as measured (pipeline/measure_heights.py), and no table in districts/ has put its own there since. */
+export function isMeasured(b) { return !!b.e && b.e === b.h; }
+
+/** Floors in a house with its eaves that high: as many as the map says (b.f), or by the usual height of one. In the old stone houses that is 3.75 m. */
+export function storeys(b, style, eaves) {
+  if (isMeasured(b) && b.f) return b.f;
+  return Math.max(1, isMeasured(b) && style === STONE ? Math.round((eaves - 0.4) / 3.75) : Math.round((eaves - 0.5) / FLOOR));
 }
 
 export function isLow(b, style) { return !!b.hut || style === PLAIN && !!b.g && !b.mh && b.h < 60 && LOW.has(b.c); }

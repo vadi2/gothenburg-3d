@@ -1,28 +1,24 @@
-"""Gives the houses of the inner city the height they were measured to have, instead of the map's guess.
+"""Cuts the outlines of the inner city that hold houses of several heights, where the measured edge of the roof jumps (T40).
 
-Usage: python3 -I pipeline/measured_heights.py [DATA_DIR]             put pipeline/measured_heights.json into buildings.json (default: public/data)
-       python3 -I pipeline/measured_heights.py --measure RAW [DATA_DIR]  measure again first; needs pyshp, pyproj, shapely and numpy
-Run after build_city.py and split_blocks.py. Running it twice changes nothing.
+Usage: python3 -I pipeline/cut_levels.py [DATA_DIR]                 cut as cut_levels.json says (default: public/data)
+       python3 -I pipeline/cut_levels.py --measure RAW [DATA_DIR]   write cut_levels.json anew first; needs pyshp, pyproj, shapely and numpy
+Run after set_heights.py, which gives an outline one height. Running it twice changes nothing.
 
-RAW holds, from the City of Gothenburg's base map (CC0, https://opengeodata.goteborg.se/downloads/baskarta/baskarta_shp_v2.zip, 700 MB: the
-server answers range requests, so these two layers of it can be read alone), byggnad_l.* and hojdpunkt.*, and as *.osm the same area from
-OpenStreetMap (api.openstreetmap.org/api/0.6/map), for the number of floors.
+RAW holds two layers of the City of Gothenburg's base map (CC0, docs/reference/heights.md), byggnad_l.* and hojdpunkt.*: the edge of every
+roof and spots on the ground, with their height above the sea. taken.json there, if any, lists the keys (see key()) of the houses that are
+modelled or dressed by hand in src/: those are not cut. Measure on data that has not been cut yet.
 
-The base map draws the edge of every roof from air photos, with its height above the sea. Along each wall of a house in the game the edge
-within 1.6 m is looked up, three times as heavy along a street as in a yard; the 2 m in which most of them lie are the eaves. Less the ground
-beside the house that is its height. An outline whose edge lies at several levels is several houses: see cut(). One that has hardly an edge
-of its own is left as it was.
-
-In buildings.json: "h" becomes the eaves over the ground, "m": 1 says so, "g" (guessed) goes, "f" is the number of floors where OSM has it,
-"s" the dice roll that the pieces of one building share, so that they get the same colours.
+Each piece gets the height of its own eaves, marked "e": 1 as in set_heights.py. "s" is the dice roll that the pieces of one building share,
+so that they get the same colours. Inside the moat an outline is many houses, and each piece gets its own. It also tells set_heights.py that
+this house is a piece.
 """
-import collections, glob, json, math, pathlib, sys
+import json, math, pathlib, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
 import pack
 
-TABLE = HERE / "measured_heights.json"
+TABLE = HERE / "cut_levels.json"
 AREA = (-600, -1600, 1400, 100)  # m east and north: inside the moat, Vasastaden, Heden and Avenyn
 # Areas in the box that others look after: Haga and Linnégatan, Valhalla and Liseberg.
 OTHERS = [(-600, -1600, -357, -770), (1290, -1600, 1400, -400)]
@@ -33,7 +29,7 @@ STREETS = {"primary", "secondary", "tertiary", "residential", "unclassified", "p
 SMALLEST, REACH, BAND = 15, 1.6, 2.0  # m2, m, m
 STEP, LEAST = 1.8, 100  # m, m2: a jump of the roof edge that parts two houses, and the smallest house to come of it
 STRAIGHT, THIN = 8, 7.5  # m: how much is taken off the bends of a cut, and the shallowest wing that is a house
-EVEN, SHARE, SEEN = 0.85, 0.6, 0.25  # with less of the edge in one band the outline is cut; with less than the second and no cut it is left alone; so much of the outline must have an edge
+EVEN, SEEN = 0.85, 0.25  # with less of the edge in one band the outline is cut; so much of the outline must have an edge
 
 
 def key(b):
@@ -141,21 +137,13 @@ def measure(raw, buildings, segments):
     roads = [LineString(np.array(s["p"]).reshape(-1, 2) / 10) for s in segments if s.get("c") in STREETS and len(s["p"]) > 3]
     road_tree = STRtree(roads)
 
-    nodes, ways = {}, {}
-    for name in glob.glob(str(raw / "*.osm")):
-        for e in ET.parse(name).getroot():
-            if e.tag == "node":
-                nodes[e.get("id")] = ((float(e.get("lon")) - lon0) * kx, (float(e.get("lat")) - lat0) * ky)
-            elif e.tag == "way":
-                tags = {t.get("k"): t.get("v") for t in e.iter("tag")}
-                if "building" in tags and tags.get("building:levels", "").isdigit():
-                    ways[e.get("id")] = (int(tags["building:levels"]), [n.get("ref") for n in e.iter("nd")])
-    ways = [(n, Polygon([nodes[r] for r in refs]).buffer(0)) for n, refs in ways.values() if len(refs) > 3 and all(r in nodes for r in refs)]
-    way_tree = STRtree([w[1] for w in ways])
-
     def ground(p):
         d = np.hypot(spots[:, 0] - p[0], spots[:, 1] - p[1]); near = np.argsort(d)[:4]
         return float(np.median(spots[near, 2])) if d[near[0]] < 40 else math.nan
+
+    own = [b for b in buildings if AREA[0] - 50 < b["r"][0][0] / 10 < AREA[2] + 50 and AREA[1] - 50 < b["r"][0][1] / 10 < AREA[3] + 50 and not b.get("mh")]
+    outlines = [Polygon(np.array(b["r"][0]).reshape(-1, 2) / 10).buffer(0) for b in own]
+    outline_tree = STRtree(outlines)
 
     table = {}
     for b in buildings:
@@ -169,51 +157,43 @@ def measure(raw, buildings, segments):
         for p, q in zip(o, np.roll(o, -1, 0)):
             length = math.dist(p, q); n = max(1, int(length // 1.5))
             for k in range(n):
-                at = Point(p + (q - p) * (k + 0.5) / n); asked += 1
+                at = Point(p + (q - p) * (k + 0.5) / n)
+                if any(outlines[i].distance(at) < 1 and own[i] is not b for i in outline_tree.query(at.buffer(1))): continue  # a wall in common: that edge may be the neighbour's
+                asked += 1
                 near = [int(i) for i in tree.query(at.buffer(REACH)) if edges[i].distance(at) < REACH]
                 if not near: continue
                 first = min(edges[i].distance(at) for i in near) + 0.5
                 z.append(max(tops[i][0] + (tops[i][1] - tops[i][0]) * edges[i].project(at, normalized=True) for i in near if edges[i].distance(at) < first))
                 street = any(roads[i].distance(at) < 14 for i in road_tree.query(at.buffer(14)))
                 weight.append((3 if street else 1) * length / n); spot.append(at); front.append(street)
-        if len(z) < SEEN * asked: continue
+        if len(z) < max(2, SEEN * asked): continue
         z, weight = np.array(z), np.array(weight)
         low = max(z, key=lambda v: weight[(z >= v) & (z < v + BAND)].sum())
         band = (z >= low) & (z < low + BAND)
-        floor = np.nanmedian([ground(p) for p in o[:: max(1, len(o) // 8)]])
-        h = float(np.average(z[band], weights=weight[band]) - floor)
         share = weight[band].sum() / weight.sum()
-        if share < EVEN:
-            whole = Polygon(o, [np.array(r).reshape(-1, 2) / 10 for r in b["r"][1:]]).buffer(0)
-            if key(b) not in taken and whole.geom_type == "Polygon" and whole.area > 2 * LEAST:
-                parts = cut(whole, spot, z, np.array(front), ground)
-                if parts and (share < SHARE or len(parts) > 1): table[key(b)] = parts; continue
-        if share < SHARE or not 2 < h < 90: continue
-        middle = house.representative_point()
-        floors = [ways[i][0] for i in way_tree.query(middle) if ways[i][1].contains(middle)]
-        f = next((n for n in floors if n and 2.6 < h / n < 6), 0)
-        table[key(b)] = [round(h * 10), f]
+        if share >= EVEN or key(b) in taken: continue
+        whole = Polygon(o, [np.array(r).reshape(-1, 2) / 10 for r in b["r"][1:]]).buffer(0)
+        if whole.geom_type != "Polygon" or whole.area < 2 * LEAST: continue
+        parts = cut(whole, spot, z, np.array(front), ground)
+        if parts and len(parts) > 1: table[key(b)] = parts
     return table
 
 
+def dice(ring):  # as chance() in classify.js
+    return abs(ring[0] * 31 + ring[1] * 17 + len(ring)) % 1000003
+
+
 def apply(buildings, table):
-    n = collections.Counter()
+    outlines = pieces = 0
     for i, b in enumerate(buildings[:]):
         if key(b) not in table: continue
-        if isinstance(table[key(b)][0], list):
-            n["cut up"] += 1; n["pieces"] += len(table[key(b)])
-            whole = {k: v for k, v in b.items() if k != "g"}
-            x, y = b["r"][0][:2]
-            if b.get("n") or y < MOAT or x > -10 * AREA[0]: whole["s"] = abs(x * 31 + y * 17 + len(b["r"][0])) % 1000003  # as chance() in classify.js
-            buildings[i], *others = [{**whole, "r": rings, "h": h, "m": 1} for h, rings in table[key(b)]]
-            buildings += others  # last, so that no house gets another number
-            continue
-        h, f = table[key(b)]
-        n["houses"] += 1; n["guessed"] += bool(b.get("g")); n["off by 3 m"] += abs(b["h"] - h) > 30
-        b.pop("g", None)
-        b["h"], b["m"] = h, 1
-        if f: b["f"] = f
-    return n
+        whole = {k: v for k, v in b.items() if k not in ("g", "f")}  # the floors of the whole are not those of a piece
+        x, y = b["r"][0][:2]
+        one = b.get("n") or y < MOAT or x > -10 * AREA[0]
+        buildings[i], *others = [{**whole, "r": rings, "h": h, "e": 1, "s": dice(b["r"][0] if one else rings[0])} for h, rings in table[key(b)]]
+        buildings += others  # last, so that no house gets another number
+        outlines += 1; pieces += len(table[key(b)])
+    return f"{outlines} outlines cut into {pieces}"
 
 
 if __name__ == "__main__":
@@ -226,7 +206,7 @@ if __name__ == "__main__":
     if raw:
         rows = measure(raw, layer["buildings"], json.loads((data / "roads.json").read_text())["segments"])
         TABLE.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, separators=(',', ':'))}" for k, v in sorted(rows.items())) + "\n}\n")
-    print(dict(apply(layer["buildings"], json.loads(TABLE.read_text()))))
+    print(apply(layer["buildings"], json.loads(TABLE.read_text())))
     (data / "buildings.json").write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
     pack.write_bin(data / "buildings.json", layer)
     meta = json.loads((data / "meta.json").read_text())
