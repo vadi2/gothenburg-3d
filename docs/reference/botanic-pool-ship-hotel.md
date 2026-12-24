@@ -32,6 +32,7 @@ The pier is read off the photo (a); the map marks her at -2855,705. Not known wh
 - **Behind**: blocks in brick red, cream and yellow, seven to eight floors, white glazed balconies, stepped roofs. *Game*: evenly brick red or cream, flat fronts.
 
 ## The hotel at Kungstorget, house 16158, from 128,364 facing yaw 308
+**Built since, and right on a8e7f1d1** (#1204; the flags are missing). What follows describes the game before.
 Photo [square-hotel], May 2024, looking up. Built 2007, architects Semrén & Månsson ([strawberryhotels.com](https://www.strawberryhotels.com/hotels/sweden/gothenburg/avalon-hotel/about-the-hotel)), on the narrow plot between Kungstorget and Vallgatan (w).
 - **A modern house of six floors and a roof terrace.** *Game*: a cream house around 1900 with cornices, small-paned windows, a mansard with dormers and four shops.
 - **Short front to the east**, about 11 m: **bands of dark glass from edge to edge** `#426486`, one per floor, between thin cream floor edges; the front is bent inwards a little in the middle. The top floor's right half is an open balcony.
