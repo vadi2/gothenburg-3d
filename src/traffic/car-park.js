@@ -1,0 +1,34 @@
+// Fills a car park whose bays are known one by one: skanstorget.js, kungstorget.js. Adds the lines and the cars to the lists of parked.js.
+const LINE = 5; // m: the painted lines of parked.js
+
+/** bays: [{ x, z: the middle, ax, az: the way it is driven into, long, wide }]; full: how many of them are taken (0 to 1), trees: those on the
+ * square, off(x, z): no car here. Returns { bays, cars }. */
+export function fillBays(ctx, { bays, full, trees, off = () => false }, cars, pick, found, random) {
+  const high = ctx.groundAt ?? ctx.heightAt, me = ctx.player.position, stats = { bays: 0, cars: 0 };
+  const solid = (x, z) => ctx.postAt?.(x, z, 0.5, 1, 0.01) || ctx.postAt?.(x, z, 0.5, -1, -0.01);
+  for (const { x, z, ax, az, long, wide } of bays) {
+    stats.bays++;
+    const side = (o) => paintLine(ctx, found, x - (ax * long) / 2 - (az * o * wide) / 2, z - (az * long) / 2 + (ax * o * wide) / 2, x + (ax * long) / 2 - (az * o * wide) / 2, z + (az * long) / 2 + (ax * o * wide) / 2);
+    side(1);
+    side(-1);
+    if (random() > full || Math.hypot(x - me.x, z - me.z) < 6) continue; // not on top of the rider
+    let car = pick(random);
+    for (let t = 0; t < 20 && (car.type.length > long + 0.2 || car.type.width > wide - 0.35); t++) car = pick(random);
+    const { type, paint } = car, l = type.length / 2, w = type.width / 2;
+    if (type.length > long + 0.2 || type.width > wide - 0.35) continue;
+    const deep = (random() - 0.5) * Math.max(0, Math.min(0.5, long - type.length)), aside = (random() - 0.5) * 0.2, nose = random() < 0.72 ? 1 : -1;
+    const cx = x + ax * deep - az * aside, cz = z + az * deep + ax * aside, rot = Math.atan2(ax * nose, az * nose) + (random() - 0.5) * 0.04, s = Math.sin(rot), c = Math.cos(rot);
+    const under = [-0.95, -0.5, 0, 0.5, 0.95].some((u) => [-0.95, 0, 0.95].some((v) => { const px = cx + s * l * u + c * w * v, pz = cz + c * l * u - s * w * v; return ctx.blockedAt(px, pz) || solid(px, pz) || off(px, pz); }));
+    if (under || trees.some((t) => Math.abs((t.x - cx) * s + (t.z - cz) * c) < l + 0.3 && Math.abs((t.x - cx) * c - (t.z - cz) * s) < w + 0.3)) continue;
+    const f = type.wheelbase / 2, front = high(cx + s * f, cz + c * f), back = high(cx - s * f, cz - c * f), left = high(cx + c * 0.8, cz - s * 0.8), right = high(cx - c * 0.8, cz + s * 0.8);
+    cars.push({ x: cx, z: cz, y: (front + back) / 2, rot, pitch: -Math.atan2(front - back, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), fade: 0.7 + 0.3 * random() });
+    stats.cars++;
+  }
+  return stats;
+}
+
+/** A white line on the ground from a to b. */
+export function paintLine(ctx, found, ax, az, bx, bz) {
+  const high = ctx.groundAt ?? ctx.heightAt, l = Math.hypot(bx - ax, bz - az), y0 = high(ax, az), y1 = high(bx, bz);
+  found.lines.push({ x: (ax + bx) / 2, y: (y0 + y1) / 2, z: (az + bz) / 2, rot: Math.atan2(bx - ax, bz - az), pitch: Math.atan2(y0 - y1, l), long: l / LINE });
+}
