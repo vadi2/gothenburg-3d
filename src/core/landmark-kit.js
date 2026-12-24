@@ -208,8 +208,12 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
         if (vKind > 13.5 && vKind < 15.5) { // no pane is quite upright or quite flat, so each mirrors its own piece of the street
           float bend = sNoise(vSurf * 0.8 + vPane * 5.0) - 0.5;
           normal = normalize(normal + mat3(viewMatrix) * vec3(sin(vPane * 2.4) + bend, sin(vPane * 4.1 + 1.0) + bend, cos(vPane * 2.4) - bend) * 0.016);
+        }
+        if (abs(vKind - 12.0) < 0.5 && vPane > 0.5) { // kind 44: sheets of steel, bent and polished by hand, so what they mirror breaks into streaks
+          vec2 q = vSurf * vec2(1.7, 5.0); float close = 1.0 - smoothstep(0.02, 0.09, length(fwidth(vSurf)));
+          normal = normalize(normal + mat3(viewMatrix) * vec3(sNoise(q) - 0.5, sNoise(q + 31.0) - 0.5, sNoise(q + 67.0) - 0.5) * mix(0.06, 0.2, close));
         }`)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, sPhoto.occlusion, photoOn);\nif (abs(vKind - 1.0) < 0.5 && abs(vPane - 3.0) < 0.5) reflectedLight.indirectDiffuse *= mix(0.42, 0.2, clamp(vSpot.y / 7.0, 0.0, 1.0)); // inside a deep niche little of the sky is seen')
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, sPhoto.occlusion, photoOn);\nif (abs(vKind - 1.0) < 0.5 && abs(vPane - 3.0) < 0.5) reflectedLight.indirectDiffuse *= mix(0.5, 0.28, clamp((vSpot.y - 4.0) / 13.0, 0.0, 1.0)); // inside the loggia little of the sky is seen')
       .replace('#include <opaque_fragment>', `outgoingLight = wetLook(outgoingLight, normal, normalize(vViewPosition), (normal * mat3(viewMatrix)).y);
 ${physical ? COATED_PANES : PANES}
         #include <opaque_fragment>`)
@@ -226,6 +230,12 @@ const PANES = /* glsl */ `
           vec4 street = across(R, normal);
           vec3 mirror = uHaze * mix(vec3(1.0), vec3(0.5, 0.68, 0.9), smoothstep(0.05, 0.8, dot(R, viewMatrix[1].xyz)));
           outgoingLight = mix(outgoingLight * mix(0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal));
+        }
+        if (abs(vKind - 12.0) < 0.5 && vPane > 0.5) { // steel: sky above, paving below, the houses across between them
+          vec3 R = reflect(-normalize(vViewPosition), normal); float up = dot(R, viewMatrix[1].xyz);
+          vec4 street = across(R, normal);
+          vec3 mirror = uHaze * mix(vec3(0.5, 0.48, 0.45), vec3(1.0, 1.02, 1.05), smoothstep(-0.25, 0.3, up));
+          outgoingLight = mix(outgoingLight * mix(0.7, 1.0, uNight), mix(mirror, uHaze * street.rgb, 0.35 * street.a), mix(0.6, 0.25, uNight));
         }`;
 // Cinematic mirrors the real sky, and window glass greys its deep blue.
 const COATED_PANES = /* glsl */ `
@@ -384,7 +394,7 @@ vec3 surface(vec3 c) {
     float foot = exp(-max(vSpot.y - 0.6, 0.0) * 0.9) * (0.5 + sNoise(p * 1.7));
     c *= 1.0 - (k == 1 ? 1.0 : 0.6) * vec3(0.26, 0.28, 0.32) * smoothstep(0.2, 0.8, streak) * smoothstep(1.0, 4.0, vSpot.y) - vec3(0.16, 0.18, 0.21) * foot;
   }
-  if (k == 1 && vPane > 4.5) { // kind 161: red walls with two dark courses in every six
+  if (k == 1 && abs(vPane - 5.0) < 0.5) { // kind 161: red walls with two dark courses in every six
     float near = 1.0 - smoothstep(0.2, 0.6, fwidth(vSpot.y)), course = fract(vSpot.y / 0.62);
     c *= mix(vec3(1.0), vec3(0.5, 0.52, 0.58), mix(0.33, step(course, 0.33), near));
   }
@@ -405,7 +415,7 @@ vec2 surfaceFinish(inout vec3 c) {
     c *= mix(vec3(1.3, 1.0, 0.65), vec3(1.0), patina);
     return vec2((mix(0.5, 0.62, patina) - 0.14 * sNoise(vSurf * vec2(9.0, 1.5))) * wet, mix(0.6, 0.22, patina));
   }
-  if (k == 12) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0), 0.75);
+  if (k == 12) return vPane > 0.5 ? vec2(0.42 + 0.1 * sNoise(vSurf * 3.0), 0.7) : vec2(0.28 + 0.12 * sNoise(vSurf * 3.0), 0.75);
   if (k == 5) return vec2((0.5 + 0.25 * sNoise(vSurf * vec2(2.0, 0.4))) * wet, 0.25);
   if (k == 11) return vec2(1.0, 0.0); // wetLook() does the mirroring
   if (k == 20) return vPane > 0.5 ? vec2(0.55, 0.0) : vec2(0.28 + 0.12 * sNoise(vSurf * 3.0 + 40.0), 0.0);
@@ -463,8 +473,10 @@ float room(vec3 v, vec3 n) {
 vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   int k = int(vKind + 0.5);
   if (k == 0) return vec3(0.0);
+  if (k == 1 && vPane > 6.5) return c * vec3(0.9, 0.6, 0.34) * (0.12 + 0.3 * exp(-max(vSpot.y - 4.0, 0.0) / 4.0)) * uFlood; // kind 225: the art museum's walls, with a little light at the foot
+  if (k == 1 && vPane > 5.5) return c * vec3(2.6, 1.5, 0.35) * mix(1.1, 0.5, fract((vSpot.y - 23.3) / 1.067)); // kind 193: its attic, each step lit from its foot
   if (k == 1 && vPane > 3.5) return uFlood * c * vec3(0.9, 0.66, 0.4) * 0.3 * (0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0)) * vWall; // mixed brick: only the light of the street
-  if (k == 1 && vPane > 2.5) return c * vec3(3.0, 1.2, 0.1) * mix(1.3, 0.5, clamp(vSpot.y / 8.0, 0.0, 1.0)); // a deep niche lit from its floor
+  if (k == 1 && vPane > 2.5) return c * vec3(3.0, 1.2, 0.1) * mix(1.25, 0.55, clamp((vSpot.y - 4.0) / 14.0, 0.0, 1.0)); // the museum's loggia, lit from its floor
   if (k == 1 && vPane > 0.5) return vPane > 1.5 ? c * vec3(0.9, 0.6, 0.34) * 0.12 * uFlood : c * vec3(3.4, 1.75, 0.22) * (0.75 + 0.35 * sNoise(vSurf * 0.6 + 30.0)) * mix(1.35, 0.22, smoothstep(11.6, 12.8, vSpot.y)); // the museum's frieze, lit from the ledge below it
   if (k == 2 && vPane > 2.5) return uFlood * c * vec3(1.9, 1.6, 1.25) * vWall * mix(1.6, 0.25, clamp((vSpot.y - 5.0) / 4.8, 0.0, 1.0)); // kind 98: pillars on a balcony 5 m up, each with a lamp at its foot
   if (k == 20) return c * vec3(0.5, 0.32, 0.17) * vWall;
@@ -483,6 +495,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
     float wide = fwidth(vSpot.x) + fwidth(vSpot.y), bulb = mix(smoothstep(0.13, 0.07, length(vec2((fract(at.x / 0.6) - 0.5) * 0.6, at.y))) * 2.2, 0.7, smoothstep(0.1, 0.35, wide));
     return (0.22 + bulb) * mix(vec3(0.03, 0.3, 1.0), vec3(0.45, 0.8, 1.0), h * h);
   }
+  if (k == 12 && vPane > 0.5) { float glint = sNoise(vSurf * vec2(1.7, 5.0) + n.xy * 3.0); return c * vec3(1.0, 0.68, 0.26) * (0.45 + 0.9 * glint * glint) * uFlood; } // kind 44: steel under a yellow ceiling
   if (k == 11) return vPane > 0.5 ? vec3(0.01, 0.1, 0.075) : vec3(0.03, 0.22, 0.27);
   if (k == 16 && vPane > 0.5) return vPane > 1.5 ? c * 0.12 : c * vec3(0.03, 1.0, 0.4) * (0.12 + 1.5 * vWall * vWall) * mix(1.15, 0.6, clamp(vSpot.y / 9.0, 0.0, 1.0)) * uFlood; // Poseidon stands in green light
   float reach = 0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0);

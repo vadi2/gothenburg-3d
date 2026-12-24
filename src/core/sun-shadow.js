@@ -1,7 +1,7 @@
 // Sun shadows in two cascades: a fine one around the rider and a coarse one behind it that fades out.
 // Features keep using ctx.sun, a plain DirectionalLight (position - target = direction, colour, intensity,
 // castShadow); during boot it is swapped for a SunLight that copies those values every frame.
-//  - Each cascade is a sphere around its slice of the view, so its size does not change when the camera turns,
+//  - Each cascade is a sphere around its slice of the view (from the air: around the ground in it), so its size does not change when the camera turns,
 //    and it moves in whole shadow texels, so edges do not crawl while riding.
 //  - From the air the map is only redrawn after the view has moved a little, or four times a second.
 //  - Things too small to show up in a cascade are not drawn into it.
@@ -28,6 +28,17 @@ const ANCHOR = 32;           // m, the farthest that a cascade gets from the poi
 const RIDE_FOV = 70;         // degrees, at least the widest view of the chase camera
 const FAR_MIN = 1.4;         // m, smaller things are left out of the coarse cascade
 const DROP = 10;             // m below the ground at the camera to which shadows are followed: slopes, quays, underpasses
+// From the air, by height above the ground: between these heights the cascades change from the slices of the view to the ground in it.
+const RISE = [30, 90];
+const AIR_NEAR = 2.6, AIR_FAR = 6.5, AIR_REACH = [900, 2600]; // ends of the cascades: times that height; the far one within AIR_REACH, m
+const STEP = 1.1;            // from one size of those cascades to the next
+const ROOFS = 60;            // m, houses and hills that stand out of the level ground those cascades are measured on
+const SHADE = 0.55, SHADE_FROM = [30, 150]; // part of the sky light lost in the shade seen from the air; m, over which it comes in
+// Sunlight on level ground over which it comes in. Under a low sun nearly all lies in shade: with full shade there, the city would grow
+// dark at 20:00 and light again as the sun sets. The moon gives too little for more than a trace.
+const SHADE_SUN = [0.1, 1.3];
+const LIT = [0.02, 0.3];     // from which slope to the sun on a surface counts as lit: low sun, high sun
+const GLOW = 1.4;            // under a low sun, what it still shines on gets this many times the shade as extra light, as if eye and camera adapt
 const FAINT = [0.15, 0.35]; // light intensity over which shadows fade in; in rain (0.13) they change no pixel by more than 6 of 255
 
 /**
@@ -62,26 +73,58 @@ class CascadeFrustum extends THREE.Frustum {
   }
 }
 
+const ground = new THREE.Vector3();
+/** Radius of a sphere around the level ground seen between two depths, from `altitude` above it; its middle goes into `ground`. */
+function groundIn(view, altitude, begin, end) {
+  const t = Math.tan(THREE.MathUtils.degToRad(view.fov / 2)) / view.zoom, down = -axis.y, level = Math.hypot(axis.x, axis.z);
+  const nearest = altitude / Math.max(down + t * level, 0.05), farthest = down - t * level > 0.01 ? altitude / (down - t * level) : Infinity;
+  const from = THREE.MathUtils.clamp(begin, nearest, farthest), to = Math.max(from, Math.min(end, farthest));
+  // Along the ground, from straight under the eye.
+  const ahead = (depth) => depth * (level + down * THREE.MathUtils.clamp((down - altitude / depth) / Math.max(level, 1e-3), -t, t));
+  const a = ahead(from), b = ahead(to), wide = t * view.aspect, p = wide * from, q = wide * to;
+  // The middle is as far from the near corners as from the far ones, unless the far ones alone decide.
+  const m = b > a ? THREE.MathUtils.clamp((b * b + q * q - a * a - p * p) / (2 * (b - a)), a, b) : b;
+  ground.copy(view.position).y -= altitude;
+  if (level > 1e-3) { ground.x += (axis.x / level) * m; ground.z += (axis.z / level) * m; }
+  return Math.hypot(b - m, q) + ROOFS;
+}
+
 class RideShadow extends SunLightShadow {
   /** Camera height above the ground, m. Set every frame. */
   altitude = 0;
+  /** Intensity of the light. Set every frame. */
+  light = 0;
   /** Called with (index, frustum) for each cascade before it is drawn. */
   onCascade = null;
   _drawnAt = new THREE.Vector3();
   _drawnTime = -Infinity;
+  _shade = null;
+  _shadeTime = 0;
   _anchors = [new THREE.Vector3(), new THREE.Vector3()];
 
   /** Decide whether this frame needs a new shadow map. */
   schedule(view) {
     this.autoUpdate = false;
+    const now = performance.now();
+    this.shadeSky(now);
     // Too faint to see: keep the old map. The first one is always drawn, so that there is a map to bind.
     if (this.intensity === 0 && this.map) { this.needsUpdate = false; this._drawnTime = -Infinity; return; }
-    const now = performance.now();
     centre.setFromMatrixColumn(view.matrix, 2).multiplyScalar(-1).normalize().multiplyScalar(this.altitude).add(view.position);
     const stale = this.altitude < AIR || now - this._drawnTime > 250
       || centre.distanceTo(this._drawnAt) > this.altitude * SLACK * 0.8;
     this.needsUpdate = stale;
     if (stale) { this._drawnTime = now; this._drawnAt.copy(centre); }
+  }
+
+  /** The shade of the shaders below, in the last numbers of the cascades, which three.js leaves free. */
+  shadeSky(now) {
+    const wanted = SHADE * THREE.MathUtils.smoothstep(this.light * dir.y, ...SHADE_SUN) * THREE.MathUtils.smoothstep(this.altitude, ...SHADE_FROM);
+    const step = SHADE * (now - this._shadeTime) / 1000; // over a second: the height jumps where a bridge passes below
+    this._shade = this._shade === null ? wanted : THREE.MathUtils.clamp(wanted, this._shade - step, this._shade + step);
+    this._shadeTime = now;
+    this._cascadeData[0].w = this._shade;
+    // From which angle on a surface counts as lit. Level ground does even when the sun is low.
+    this._cascadeData[1].w = THREE.MathUtils.clamp(0.8 * dir.y, ...LIT);
   }
 
   constructor() {
@@ -96,7 +139,13 @@ class RideShadow extends SunLightShadow {
     const res = this.mapSize.x * (1 - 2 * inset);
     // Seen from the air the nearest ground is far away: move the cascades out with it.
     const alt = Math.max(0, this.altitude - 8);
+    const high = THREE.MathUtils.smoothstep(this.altitude, ...RISE);
     const ends = [this.near + alt * 1.25, this.far + alt * 2.2];
+    if (high) {
+      ends[0] += (this.altitude * AIR_NEAR - ends[0]) * high;
+      ends[1] += (THREE.MathUtils.clamp(this.altitude * AIR_FAR, ...AIR_REACH) - ends[1]) * high;
+      ends[1] = Math.max(ends[1], 1.5 * ends[0]); // from about 700 m up the near one catches up
+    }
 
     dir.setFromMatrixPosition(sun.matrixWorld).normalize();
     up.set(0, 1, 0);
@@ -114,12 +163,23 @@ class RideShadow extends SunLightShadow {
     let begin = view.near;
     for (let i = 0; i < 2; i++) {
       const end = ends[i], fade = end - FADE[i] * (end - begin);
-      this._cascadeData[i].set(i ? begin : -1e10, end, fade, 0);
+      this._cascadeData[i].set(i ? begin : -1e10, end, fade, this._cascadeData[i].w); // w: see shadeSky()
       // Smallest sphere around the slice of the view between `begin` and `end`.
       const c = Math.min(end, ((begin + end) / 2) * (1 + tan * tan));
-      const radius = Math.hypot(end - c, tan * end) * (1 + 1 / res) * (this.altitude < AIR ? 1 : 1 + SLACK);
+      let radius = Math.hypot(end - c, tan * end);
+      centre.setFromMatrixPosition(view.matrixWorld).addScaledVector(axis, c);
+      if (high) {
+        // Most of that sphere is sky and what lies under the ground. The one around the ground in the slice is much smaller, and any
+        // mixture of two spheres holds what is in both.
+        const size = groundIn(view, this.altitude, i ? begin : 0, end);
+        centre.lerp(ground, high);
+        radius += (size - radius) * high;
+        // Only every tenth: a size that followed each metre of climb or tilt would redraw every edge in every frame.
+        radius = STEP ** Math.ceil(Math.log(radius) / Math.log(STEP));
+      }
+      radius *= (1 + 1 / res) * (this.altitude < AIR ? 1 : 1 + SLACK);
       const texel = (2 * radius) / res;
-      centre.setFromMatrixPosition(view.matrixWorld).addScaledVector(axis, c).applyMatrix4(toLight);
+      centre.applyMatrix4(toLight);
       // Whole texels, counted from a point nearby: the sun moves, and counted from the middle of the city, 2 km away, they would
       // be somewhere else in every frame. The next point is one of the same texels, so nothing jumps there.
       const from = this._anchors[i];
@@ -155,9 +215,26 @@ class RideShadow extends SunLightShadow {
 
 // Surfaces that face away from the sun get no light from it, so looking up their shadow is wasted work: in a street
 // that is about half of all walls. The same goes for shadows faded out by FAINT. Runs at import, before any shader is compiled.
-const LOOKUP = '( directLight.visible && receiveShadow ) ? getSunShadow(';
-THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin
-  .replace(LOOKUP, '( directLight.visible && receiveShadow && sunLightShadow.shadowIntensity > 0.0 && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getSunShadow(');
+//
+// From the air a second thing: the sky light fills a shadow so far that a street in shade is hardly darker than one in the sun, and the
+// houses look pasted on. But what lies in shade between houses sees only a part of the sky and of the sunlit walls. So there, and on walls
+// turned away from the sun, a part of that light is taken off (shadeSky() above); not under a cloud. What the sun shines on keeps its light,
+// and gets more towards the evening. Not what takes no shadows, such as distant trees: it may well stand in one.
+const patch = (from, to) => {
+  if (!THREE.ShaderChunk.lights_fragment_begin.includes(from)) throw new Error('sun-shadow: three.js changed how it adds the sun');
+  THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(from, to);
+};
+patch('IncidentLight directLight;', 'IncidentLight directLight;\nfloat openSky = 1.0;');
+patch('directLight.color *= ( directLight.visible && receiveShadow ) ? getSunShadow( sunShadowMap[ i ], sunLightShadow, UNROLLED_LOOP_INDEX ) : 1.0;', `
+    { // a block of its own: the loop is unrolled into main(), where cars and people have names like these
+    float facing = dot( geometryNormal, directLight.direction );
+    float sunny = ( directLight.visible && receiveShadow && sunLightShadow.shadowIntensity > 0.0 && facing > 0.0 ) ? getSunShadow( sunShadowMap[ i ], sunLightShadow, UNROLLED_LOOP_INDEX ) : 1.0;
+    float cloudless = directLight.color.g / max( sunLight.color.g, 1e-4 );
+    float lit = sunny * smoothstep( 0.0, sunShadowCascade[ 1 ].w, facing ), glow = receiveShadow ? ${GLOW.toFixed(2)} * ( 1.0 - sunShadowCascade[ 1 ].w / ${LIT[1].toFixed(2)} ) : 0.0;
+    openSky += sunShadowCascade[ 0 ].w * cloudless * ( ( 1.0 + glow ) * lit - 1.0 );
+    directLight.color *= sunny;
+    }`);
+patch('#if NUM_LIGHT_PROBE_GRIDS > 0', 'irradiance *= openSky;\n\n\t#if NUM_LIGHT_PROBE_GRIDS > 0');
 
 // For feature shaders that need the sun itself. `directionalLights[0]` does not exist once the light has been swapped, and
 // a block behind `#if NUM_DIR_LIGHTS > 0` disappears without an error. Use `#ifdef SUN_DIRECTION` instead.
@@ -199,6 +276,11 @@ export function swapSun(ctx) {
   swapped.set(ctx, { src, sun });
 }
 
+/** Height of the camera, m. In the air that is over the ground, or all shadows would jump where a high bridge passes below. */
+export function overGround({ mode, camera: { position: { x, y, z } }, heightAt, groundAt }) {
+  return y - (mode === 'ride' ? heightAt : groundAt ?? heightAt)(x, z);
+}
+
 /** Start following ctx.sun. Call after all features: the shadows must see the camera and sun of the same frame. */
 export function installSunShadow(ctx) {
   swapSun(ctx);
@@ -210,13 +292,15 @@ export function installSunShadow(ctx) {
     sun.intensity = src.intensity;
     sun.visible = src.visible;
     sun.castShadow = src.castShadow;
+    sun.shadow.light = src.intensity;
     sun.shadow.intensity = THREE.MathUtils.smoothstep(src.intensity, FAINT[0], FAINT[1]);
-    const c = ctx.camera.position;
-    sun.shadow.altitude = c.y - ctx.heightAt(c.x, c.z);
+    sun.shadow.altitude = overGround(ctx);
+    dir.copy(sun.position).normalize();
     ctx.camera.updateMatrix();
     sun.shadow.schedule(ctx.camera);
   };
   sync();
+  sun.shadow._shade = null; // starts at once: neither the sun nor the camera is in its place yet
   ctx.onUpdate(sync);
   return sun.shadow;
 }
