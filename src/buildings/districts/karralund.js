@@ -134,7 +134,8 @@ export const LOOKS = {
     { at: [[3402, 692.5], [3398.5, 692.5], [3398.5, 700.5], [3402, 700.5]], rows: 6, cols: 3, fill: [0.96, 0.96] },
   ] }),
   // The hostel at the camp site: white tents on square bays along both sides and three on the ridge. Place and size of the bays: base map; the height of the tents: from their shadows.
-  kaHostel: render(['#ece7da'], { roof: 'hipped', pitch: 0.4, tower: [
+  kaHostelEnd: render(['#ece7da'], { roof: 'hipped', pitch: 0.4, felt: '#c98663' }),
+  kaHostel: render(['#ece7da'], { roof: 'hipped', pitch: 0.4, felt: '#c98663', tower: [
     ...[[3719.4, 307.9], [3727.5, 308.1], [3735.7, 308.5], [3718.6, 320.2], [3735, 320.9]].map(([x, z]) => tentBay(x, z, 3.4, 3.4, 1)),
     ...[[3719, 314], [3727, 314.2], [3735.2, 314.5]].map(([x, z]) => tentBay(x, z, 2.2, 5.6)),
   ] }),
@@ -352,8 +353,11 @@ const HOUSES = {
   kaSolar: [
     [3391, 701],
   ],
+  kaHostelEnd: [
+    [3749, 322],
+  ],
   kaHostel: [
-    [3735, 322],
+    [3728, 316],
   ],
   kaWalker: [
     [3534, 891],

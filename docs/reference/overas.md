@@ -17,7 +17,7 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 - **Bö villastad** (2177 to 2560, 377 to 800), north and east of the church, from the 1890s. Written: large timber villas; Humlegårdsgatan 3 is a rendered "Italian" one of 1932. Bögatan 9 to 13 (2301 to 2356, 630): terraces of 1925 to 1938.
 - **Örgryte Trädgårdsstad, the north** (1947 to 2170, 720 to 890: Orangerigatan, Spaljégången, Santessonsgatan), 1920 to 1930. Written: mostly wood, one or two floors, tiled saddle roofs.
 
-- **The colour of sheet roofs**, measured on the photo of 2025 and compared with the game from the same place at 13:00: dark (109,127,139) at 1970,888 and 2465,689; middle (130 to 155) at 1782,903, 1777,416, 1888,531, 2071,306, 2368,375 and 2459,575; pale at 2204,744, 2517,620 and 2159,317;
+- **The colour of sheet roofs**, measured on the photo of 2025 and compared with the game from the same place at 13:00: dark (109,127,139) at 1970,888 and 2462,692; middle (130 to 155) at 1782,903, 1777,416, 1888,531, 2071,306, 2368,375 and 2459,575; pale at 2204,744, 2517,620 and 2159,317;
   deeper green copper (150,200,190) at 2653,574, 2193,39, 2217,280, 1872,578 and on Överås than on the other copper roofs. Two villas under dark grey sheet (2306,288; 2266,241) were pale in the game. After the change most of them, and the grey roofs of Kärralund, are within 15 of 255 steps of what the photo asks for.
 
 ## Terraces and slabs
@@ -39,7 +39,6 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 - **Örgryte nya kyrka** (2298,480), 1889: red brick under a green copper roof, both seen. Skogshyddan (2337,-41): written: a timber house in the classicism of the 1920s. Parish hall (2244,548), seen: dark ridged roofs round a yard, a green one in the south-east, flat ones between them; each part 3.2 to 3.9 m high on the downhill side (measured), 2.9 to 3.2 above the uphill ground. Ekmanska (2495,722), 1910: dark roof; its walls are (a).
 
 - **The nursing home by Ekmanska**: its two pavilions (2484,781; 2512,786) have three pale blue-grey tent roofs each (seen). The walls between them are where the photo shows the valleys.
-- **The preschool at 1880,97**: a low red roof with three fields of solar cells to the south-east (seen); its walls are (a).
 
 ## Gardens
 Walls, fences and hedges stand where the city surveyed them (`pipeline/plot_edges.py`, base map, CC0): in this district and Kärralund 22 km of walls, 24 km of fences and 10 km of hedges. **Measured:** where they run. The game leaves openings in them where a path crosses, at doors, trunks and lamps (`open` in `src/yards/surveyed-edges.js`). Left out:

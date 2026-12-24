@@ -70,11 +70,6 @@ export const LOOKS = {
   ovHospital: sheeted('#4f5257', { walls: ['#ded6c0'], pitch: 0.7 }), // Ekmanska, 1910
   ovNursing: sheeted('#54575b', { walls: ['#dcd3bd'], pitch: 0.35 }),
   ovNursingTent: sheeted('#75838a', { walls: ['#dcd3bd'], roof: 'pyramidal', pitch: 0.35 }), // its pavilions, under three pale tents each
-  ovPreschool: render({ pitch: 0.3, felt: '#b9705c', cells: [
-    { at: [[1872, 109.5], [1880.5, 102.5], [1877.5, 98], [1869, 104]], rows: 4, cols: 7, fill: [0.92, 0.95] },
-    { at: [[1881.5, 102.5], [1891.5, 95], [1887, 91], [1878.5, 97]], rows: 4, cols: 8, fill: [0.92, 0.95] },
-    { at: [[1893, 94], [1897, 90], [1894.5, 85], [1890.5, 88]], rows: 4, cols: 4, fill: [0.92, 0.95] },
-  ] }), // its walls: a guess
   ovSchoolNorth: render({ walls: ['#e4e1d8'], pitch: 0.4 }), // Lilla Danska Vägen: wings in a ring
   ovApart: render({ walls: ['#e2dccb'], plain: undefined }),
   ovFlatDark: flat('#dddbd4', '#3f4144', { plain: undefined, fresh: 1 }),
@@ -247,9 +242,6 @@ const HOUSES = {
   ],
   ovNursingTent: [
     [2487, 772], [2482, 781], [2487, 790], [2510, 777], [2515, 786], [2510, 795],
-  ],
-  ovPreschool: [
-    [1880, 97],
   ],
   ovSchoolNorth: [
     [2308, -108],

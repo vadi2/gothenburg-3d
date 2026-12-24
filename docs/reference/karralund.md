@@ -27,14 +27,12 @@ Sources and words as in [overas.md](overas.md): the city museum's book, "Moderna
   The clinic north of it (3380,777) is a flat ring round two courts (measured), dark felt. A house at 3391,701 under a low ridge: blue-grey sheet to the north with two fields of glass or solar cells, white to the south, two glass strips across (seen); one pale grey all over in the game. Its walls are (a).
   Two paddocks of sand north of the riding halls (3604,340; 3610,362) (seen).
 - **The camp site** (3720 to 3758, 340 to 455). Seen: service houses with one ridge from end to end under orange tiles; the play barn (3740,444) under a red roof with solar cells to the south. White walls: (a). Missing: the white square roof lights of the service houses.
-  The **hostel** (3735,322): a hipped tiled roof with white tents: five on square bays set on their corners along its long sides, three small ones on the ridge (seen). Place and size of the bays: measured. Tents about as high as half their width: from the length of their shadows. White walls: (a).
+  The **hostel** (3728,316; 3749,322): two wings under hipped tiled roofs with white tents: five on square bays set on their corners along its long sides, three small ones on the ridge (seen). Place and size of the bays: measured. Tents about as high as half their width: from the length of their shadows. White walls: (a).
 - **The holiday village by the pond** (3635 to 3690, 238 to 298). Seen: nine cottages all alike, two homes in each, and two single ones in the north-west, under pale red tiles, with parking places between them. Their walls do not show: red boards are (a).
 - **The new quarter** (2779 to 3111, 702 to 948), after 2010. Seen: terraces of two and three floors like **white boxes** in steps, roof terraces, pale roofs; blocks between them with dark roofs, three with green planted ones. The two lines at 3014,732 to 3080,730 lie under dark grey sheet with a low ridge, three small terraces with white edges cut into the south side of each western house; those at 3062,784 and 3111,764 under blue-grey sheet, also with white terraces. Between the gardens of the terraces sheds, white in the east and grey in the west (outline and height measured, their walls (a)). The walls of the blocks
   hardly show: their colours are guessed.
 - **The tennis halls** (3492,767). Seen: a grey hall in the west under one low gable, two with ridges side by side in the east, a white flat one in the north, solar panels, low grey houses between; in the middle a clay court for tennis and three for padel, red with green between them.
   **Measured:** their eaves lie at the same level, about 7 m over the floor of the courts; the ground rises to the east, so the game's heights are 3.5 to 5.8 m. Their walls are not known: pale sheet (a).
-
-The preschool at 2803,272: asphalt between its two wings, sand to play in south of them (seen).
 
 Gardens and the ground: see [overas.md](overas.md).
 
