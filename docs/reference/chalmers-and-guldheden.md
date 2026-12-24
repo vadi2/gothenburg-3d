@@ -26,6 +26,16 @@ library is the exception, in yellow brick.
 
 (a) = matched by street and shape, not by number.
 
+**The large blocks from above** (city's aerial photo of 2025, heights from its base map; `docs/reference/open-geodata.md`). The map draws each as one house; `pipeline/split_blocks.py`
+cuts them along the real roofs, and `PARTS` in `src/buildings/districts/chalmers.js` says what each part is:
+- *Sven Hultins gata* (620,2245): the school of architecture under a **glass pyramid** 27 m wide (its height, 8 m, is a guess), a court between low houses with green copper roofs, a slab of about 20 m with
+  solar panels, then towers of 13 to 17 m with one low corridor along them. Roofs dark grey.
+- *The towing tank* (608,2139): 200 m long and 13 m wide under a **white, rounded roof**; west of it a wide white hall, a row of small vaults, and offices under green and brown hipped roofs.
+- *Mechanical engineering* (664,2039): workshops under **red-brown sheet**, four rows of **green copper** side by side, a dark slab of 20 m with solar panels to the east.
+- *Electrical and computer engineering* (732,2162): a square of 17 m round a court, with a **long house with rounded ends lying across it**, a little higher; a dark laboratory to the south.
+- *Not in the game yet*: solar panels, skylights, the glass on the laboratory's roof.
+The heights keep the roofs level with each other as in reality. The ground under them is up to 5 m wrong (`TASKS.md`, T44), so they are to be measured again when it is right.
+
 ## House by house
 **Chalmersplatsen**, from 350,1968 facing east:
 - *Wing on the left*: brick `#603d35` in shade. Windows upright, about 1.2 m wide, **in close, even rows of 14**, white frames with a white panel on top; **small grey awnings
