@@ -20,6 +20,7 @@ import { LIVERY_COLOUR, LIVERY_PARS, LIVERY_VERTEX, liveries } from './cars/live
 import { PLATE_COLOUR, PLATE_PARS, PLATE_VERTEX, PLATE_VERTEX_PARS, plateSigns } from './cars/plates.js';
 import { buildCar } from './cars/body.js';
 import { CARS, PAINTS } from './cars/specs.js';
+import { RUBBER_COLOUR, RUBBER_PARS, RUBBER_VERTEX, RUBBER_VERTEX_PARS } from './cars/rubber.js';
 import { EVERYDAY, EVERYDAY_PAINT } from '../traffic/everyday.js';
 
 // speed: m/s, density: vehicles per metre of lane, rank: used to prefer the bigger road at junctions.
@@ -1608,6 +1609,7 @@ export function vehicleShader(material, night, glass) {
         varying float vFlakes; // metal in the paint
         varying vec3 vLamp;
         ${PLATE_VERTEX_PARS}
+        ${glass ? '' : RUBBER_VERTEX_PARS}
         varying vec3 vSurface; // roughness, metalness, clear coat
         varying vec3 vInside, vInto, vCabin; // see THROUGH_WINDOW
         uniform float uNight;
@@ -1642,6 +1644,7 @@ export function vehicleShader(material, night, glass) {
         }
         if (P == P_LIT) vLamp = (color.r > 0.5 ? vec3(1.0, 0.45, 0.05) : vec3(0.5, 0.42, 0.28)) * uNight;
         if (P == P_LIT_CABIN) vLamp = (2.2 * color.rgb + 0.06) * vec3(1.0, 0.86, 0.6) * uNight;
+        ${glass ? '' : RUBBER_VERTEX}
         float who = fract(looks + hub.x * 0.37 + hub.z * 0.231);
         if (P == P_SHIRT) {
           float k = fract(who * 37.0);
@@ -1666,10 +1669,10 @@ export function vehicleShader(material, night, glass) {
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     if (real) {
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : PLATE_PARS + LIVERY_PARS}`)
+        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : `varying vec3 vInside, vInto;${PLATE_PARS + LIVERY_PARS + RUBBER_PARS}`}`)
         .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
-${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR}`)
+${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }'}`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
@@ -1704,10 +1707,10 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying float vGloss;\nvarying float vFlakes;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS}`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying float vGloss;\nvarying float vFlakes;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS + RUBBER_PARS}`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
-${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR}`)
+${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`)
       .replace('#include <opaque_fragment>', `
@@ -1727,6 +1730,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
           vec3 mirrored = MIRRORED(seen);
           float fresnel = 0.07 + 0.8 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
           vec3 shine = vGloss * fresnel * RECIPROCAL_PI * mirrored;
+          ${glass ? '' : 'if (sheen > 0.0) shine += (sheen + 0.35 * pow(1.0 - saturate(dot(normal, eye)), 4.0)) * RECIPROCAL_PI * mix(road, sky, smoothstep(-0.5, 0.8, up)) * 0.6;'}
           ${glass ? '' : `if (vFlakes > 0.0) { // flakes of metal under the lacquer mirror the street too, blurred and in the colour of the paint
             vec4 wide = houseRow(to, 5.0);
             outgoingLight *= 1.0 - 0.6 * vFlakes;
