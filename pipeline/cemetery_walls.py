@@ -33,6 +33,11 @@ MADE_OF = [((-3128, 685), "rubble"), ((-3185, 55), "blocks"), ((-2551, -1616), "
 STAMPEN = [((1217, 198), (1325, 384), "brick", None), ((1325, 384), (1452, 308), "plinth", "railing"), ((1170, 105), (1322, 83), "ashlar", None)]
 
 
+flat = lambda p: shapely.LineString(p[:, :2])
+outline = lambda r: shapely.make_valid(shapely.Polygon(np.reshape(r[0], (-1, 2)) / 10))
+dm = lambda rows: [int(v) for v in np.round(rows * 10).ravel()]
+
+
 def lines3(raw, kind):
     """The survey's lines of a kind as arrays of [x, y on the map in metres, height above the sea]."""
     next(surveyed(raw, kind))  # fetches the files
@@ -95,22 +100,20 @@ def opened(lines):
 def single(lines):
     """One line for each wall: the longest first; the second face gives the thickness and is dropped."""
     kept, twins = [], []
-    for p in sorted(lines, key=lambda p: -shapely.LineString(p[:, :2]).length):
-        g = shapely.LineString(p[:, :2])
+    for p in sorted(lines, key=lambda p: -flat(p).length):
+        g = flat(p)
         near = [i for i, (k, _) in enumerate(kept) if k.dwithin(g, TWIN)]
         rest = list(cut(p, shapely.difference(g.envelope.buffer(9), shapely.union_all([kept[i][0] for i in near]).buffer(TWIN)))) if near else [p]
         for i in near:
             twins[i].append(g)
         for q in rest:
-            q = q if len(q) > 1 else p
-            if shapely.LineString(q[:, :2]).length >= SHORTEST:
-                kept.append((shapely.LineString(q[:, :2]), q))
+            if flat(q).length >= SHORTEST:
+                kept.append((flat(q), q))
                 twins.append([])
     for (g, p), faces in zip(kept, twins):
         p, thick = dense(p), 0.5
         if faces:
-            other = shapely.union_all(faces)
-            to = shapely.get_coordinates(shapely.line_interpolate_point(shapely.line_merge(other), 0)) if other.is_empty else np.array([shapely.get_coordinates(shapely.shortest_line(shapely.Point(q), other))[1] for q in p[:, :2]])
+            to = shapely.get_coordinates(shapely.shortest_line(shapely.points(p[:, :2]), shapely.union_all(faces)))[1::2]
             off = ((to - p[:, :2]) * across(p)).sum(1)
             real = (np.abs(off) > 0.2) & (np.abs(off) < TWIN)
             if real.mean() > 0.4:
@@ -133,20 +136,19 @@ def main(raw="data-raw", out="public/data"):
         a, b = ground(*(p[:, :2] + n).T), ground(*(p[:, :2] - n).T)
         return np.minimum(a, b), np.maximum(a, b)
 
-    yards = [shapely.make_valid(shapely.Polygon(np.reshape(l["r"][0], (-1, 2)) / 10)) for l in json.loads((out / "landuse.json").read_text())["landuse"] if l["c"] in CEMETERY]
-    houses = json.loads((out / "buildings.json").read_text())["buildings"]
-    houses = np.array([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in houses])
+    yards = [outline(l["r"]) for l in json.loads((out / "landuse.json").read_text())["landuse"] if l["c"] in CEMETERY]
+    houses = np.array([outline(b["r"]) for b in json.loads((out / "buildings.json").read_text())["buildings"]])
     land = shapely.union_all(yards).buffer(EDGE)
     houses = shapely.union_all(houses[shapely.intersects(houses, land)]).buffer(0.6)
     area, edge = land.difference(houses), shapely.union_all([y.boundary for y in yards]).buffer(EDGE)
     got = {k: [q for p in lines3(raw, k) if shapely.LineString(p).intersects(area) for q in cut(p, area)] for k in ("Mur", "Staket")}
-    fence_lines = shapely.union_all([shapely.LineString(p[:, :2]) for p in got["Staket"]])
+    fence_lines = shapely.union_all([flat(p) for p in got["Staket"]])
 
     walls, along = [], []
     for p, thick in single(opened(got["Mur"])):
         low, high = sides(p)
         drop, rise = p[:, 2] - low, p[:, 2] - high
-        g = shapely.LineString(p[:, :2])
+        g = flat(p)
         q = g.interpolate(0.5, normalized=True)
         yard = min(yards, key=lambda y: y.distance(q))
         made, fence = next((m for at, m in MADE_OF if yard.buffer(60).contains(shapely.Point(at))), "blocks"), None
@@ -160,22 +162,22 @@ def main(raw="data-raw", out="public/data"):
         if made == "plinth":
             p[:, 2], rise, drop = high + PLINTH, np.full(len(p), PLINTH), high + PLINTH - low
         along.append(g)
-        rows = thin(np.c_[p[:, :2], p[:, 2], rise, drop])
+        rows = thin(np.c_[p, rise, drop])
         rows[:, 2] -= QUAY
-        w = {"s": made, "t": round(thick * 10), "p": [int(v) for v in np.round(rows * 10).ravel()]}
+        w = {"s": made, "t": round(thick * 10), "p": dm(rows)}
         walls.append(w | ({"f": fence} if fence else {}) | ({"e": 1} if g.intersection(edge).length > g.length / 2 else {}))
 
     fences, free = [], edge.difference(shapely.union_all(along).buffer(1.2))
     for p in (q for p in got["Staket"] for q in cut(p, free)):
-        g = shapely.LineString(p[:, :2])
+        g = flat(p)
         if g.length < SHORTEST:
             continue
         if g.within(RAILING):
             low, high = sides(p)
             rows = thin(np.c_[p[:, :2], high + PLINTH - QUAY, np.full(len(p), PLINTH), high + PLINTH - low])
-            walls.append({"s": "curb", "t": 4, "p": [int(v) for v in np.round(rows * 10).ravel()], "f": "railing", "e": 1})
+            walls.append({"s": "curb", "t": 4, "p": dm(rows), "f": "railing", "e": 1})
         else:
-            fences.append({"s": "mesh", "p": [int(v) for v in np.round(thin(p, high=99)[:, :2] * 10).ravel()]})
+            fences.append({"s": "mesh", "p": dm(thin(p, high=99)[:, :2])})
     path = out / "cemetery-walls.json"
     path.write_text(json.dumps({"walls": sorted(walls, key=lambda w: w["p"]), "fences": sorted(fences, key=lambda f: f["p"])}, separators=(",", ":")))
     km = lambda rows, n: sum(np.hypot(*np.diff(np.reshape(r["p"], (-1, n))[:, :2], axis=0).T).sum() for r in rows) / 1e4

@@ -367,14 +367,13 @@ function* plant(mask, mapped, ctx, segments, tall) {
   ctx.stats.treesMapped = trees.length;
 
   // In woods nobody has mapped them all: a jittered grid where crowns are seen, thinned a little by smooth noise.
+  const share = (STEP * STEP) / 10000;
   for (let z = mask.minz; z < mask.maxz; z += STEP) {
     yield;
     for (let x = mask.minx; x < mask.maxx; x += STEP) {
       const px = x + grid() * STEP, pz = z + grid() * STEP, roll = grid();
-      const m = mask.at(px, pz);
-      const h = m === WOOD && !byArbour(px, pz) && tall(px, pz), share = (STEP * STEP) / 10000;
-      if (!h) continue;
-      if (roll > PER_HA * MAX_GROVE * share) continue; // cheap reject before the noise
+      const h = mask.at(px, pz) === WOOD && !byArbour(px, pz) && tall(px, pz);
+      if (!h || roll > PER_HA * MAX_GROVE * share) continue; // cheap reject before the noise
       // Under a closed roof of leaves the trees stand evenly.
       const lump = noise(px / 38, pz / 38);
       const grove = Math.min(MAX_GROVE, Math.max(0.35, lump * 4));

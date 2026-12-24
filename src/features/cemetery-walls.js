@@ -64,7 +64,7 @@ export default {
     });
 
     function* build() {
-      const solid = [], ends = [], all = [...data.walls, ...data.fences.map((f) => ({ ...f, f: f.s, s: null, e: 1 }))];
+      const solid = [], ends = [], all = [...data.walls, ...data.fences.map((f) => ({ ...f, f: f.s, s: null }))];
       const portals = PORTALS.map((p) => ({ ...p, y: Math.max(ctx.heightAt(p.x, p.z), ctx.heightAt(p.x + 1, p.z + 1)) }));
       for (const wall of all) {
         yield;
@@ -103,8 +103,9 @@ export default {
         let low = Infinity, high = -Infinity;
         for (const m of [...c.meshes, ...c.fine]) {
           m.userData.noTile = true; m.visible = false;
-          if (m.isInstancedMesh) m.computeBoundingSphere(); else m.geometry.computeBoundingSphere();
-          const { center, radius } = m.isInstancedMesh ? m.boundingSphere : m.geometry.boundingSphere;
+          const owner = m.isInstancedMesh ? m : m.geometry;
+          owner.computeBoundingSphere();
+          const { center, radius } = owner.boundingSphere;
           low = Math.min(low, m.position.y + center.y - radius); high = Math.max(high, m.position.y + center.y + radius);
           scene.add(m);
         }
@@ -118,16 +119,13 @@ export default {
     /** One unbroken stretch: its faces, what stands on it, and what the bike bumps into. */
     function raise(run, wall, solid) {
       const made = MADE[wall.s], half = made ? wall.t / 20 : 0.03;
-      if (made) for (const c of new Set(run.map((n) => cellAt(n.x, n.z)))) { // a stretch may lie in two cells: each piece goes to one of them
-        const mine = run.map((n) => cellAt(n.x, n.z) === c);
-        const brick = made.in && Math.sign((INSIDE_OF_STAMPEN[0] - run[0].x) * run[0].nx + (INSIDE_OF_STAMPEN[1] - run[0].z) * run[0].nz);
-        for (let i = 0; i + 1 < run.length; i++) if (mine[i]) piece(c.faces, run[i], run[i + 1], half, made, brick, i === 0, i + 2 === run.length);
-      }
+      const brick = made?.in && Math.sign((INSIDE_OF_STAMPEN[0] - run[0].x) * run[0].nx + (INSIDE_OF_STAMPEN[1] - run[0].z) * run[0].nz);
       for (let i = 0; i + 1 < run.length; i++) {
-        const a = run[i], b = run[i + 1], len = Math.hypot(b.x - a.x, b.z - a.z);
+        const a = run[i], b = run[i + 1], len = Math.hypot(b.x - a.x, b.z - a.z), c = cellAt(a.x, a.z); // a stretch may lie in two cells: each piece goes to one of them
+        if (made) piece(c.faces, a, b, half, made, brick, i === 0, i + 2 === run.length);
         solid.push({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, rot: Math.atan2(b.x - a.x, b.z - a.z), len, r: half, kind: made ? 'wall' : 'fence' });
         if (!wall.f) continue;
-        const many = Math.max(1, Math.round(len / PANEL)), at = (t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, top: a.top + (b.top - a.top) * t }), c = cellAt(a.x, a.z);
+        const many = Math.max(1, Math.round(len / PANEL)), at = (t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, top: a.top + (b.top - a.top) * t });
         for (let k = 0; k < many; k++) (wall.f === 'railing' ? c.panels : c.nets).push([at(k / many), at((k + 1) / many)]);
       }
     }
@@ -166,14 +164,14 @@ function* runsOf(ctx, wall, portals) {
   const shut = nodes.map((o) => beside(ctx, o, half));
   if (ctx.postAt) giveWay(ctx, nodes, half, portals);
   nodes.forEach((o, i) => {
-    if (!shut[i] || ctx.blockedAt(o.x, o.z) || portals.some((q) => Math.hypot(q.x - o.x, q.z - o.z) < q.room) || !beside(ctx, o, half, 0.1)) shut[i] = false;
+    shut[i] &&= !ctx.blockedAt(o.x, o.z) && !portals.some((q) => Math.hypot(q.x - o.x, q.z - o.z) < q.room) && beside(ctx, o, half, 0.1);
   });
   let run = [];
   for (let i = 0; i <= nodes.length; i++) {
     const open = i === nodes.length || !shut[i], next = open ? [] : [nodes[i]];
     if (!open && !(run.length && parted(ctx, run.at(-1), nodes[i]))) { run.push(nodes[i]); continue; }
     for (const [o, q] of [[run[0], run[1]], [run.at(-1), run.at(-2)]]) { // a portal closes the gap
-      const at = o && q && portals.find((p) => Math.hypot(p.x - o.x, p.z - o.z) < 5 && Math.hypot(p.x - o.x, p.z - o.z) < Math.hypot(p.x - q.x, p.z - q.z));
+      const at = o && q && portals.find((p) => Math.hypot(p.x - o.x, p.z - o.z) < Math.min(5, Math.hypot(p.x - q.x, p.z - q.z)));
       if (at) { const d = Math.hypot(o.x - at.x, o.z - at.z), r = (at.open / 2 + 0.6) / d; o.x = at.x + (o.x - at.x) * r; o.z = at.z + (o.z - at.z) * r; }
     }
     if (run.reduce((s, o, k) => s + (k && Math.hypot(o.x - run[k - 1].x, o.z - run[k - 1].z)), 0) > SCRAP) yield finish(ctx, run, wall, half);
@@ -263,8 +261,7 @@ function finish(ctx, run, wall, half) {
 
 /** Pairs of ends with a way in between. */
 function waysIn(ctx, ends) {
-  const pairs = [], used = new Set();
-  const list = [];
+  const pairs = [], used = new Set(), list = [];
   for (let i = 0; i < ends.length; i++) for (let k = i + 1; k < ends.length; k++) {
     const a = ends[i], b = ends[k], d = Math.hypot(a.x - b.x, a.z - b.z);
     if (d > WAY[0] && d < WAY[1] && a.run !== b.run) list.push([d, a, b]);

@@ -207,6 +207,12 @@ def outlines(mask):
     return polys(shapely.union_all(rows))
 
 
+def snapped(found):
+    """Places in m as they are stored: dm on the grid, each once, near ones after each other."""
+    q = np.unique(np.round(found * 10 / GRID).astype(int) * GRID, axis=0)
+    return q[np.lexsort((q[:, 0], q[:, 0] // 640, q[:, 1] // 640))]
+
+
 def main(raw="data-raw", out="public/data"):
     raw, out, t0 = pathlib.Path(raw), pathlib.Path(out), time.time()
     layer = lambda name: json.loads((out / f"{name}.json").read_text())
@@ -290,24 +296,22 @@ def main(raw="data-raw", out="public/data"):
     spot = spot[np.kron(crowns, np.ones((CELL // FINE,) * 2, bool))[square(spot)] | shapely.contains_xy(forest, spot)]
     print(f"{dropped} mapped trees were evergreens; {len(spot)} added")
     for name, found in (("city", city[new & ~needle]), ("cityneedle", city[new & needle]), ("scotspine", spot)):
-        q = np.unique(np.round(found * 10 / GRID).astype(int) * GRID, axis=0)
-        q = q[np.lexsort((q[:, 0], q[:, 0] // 640, q[:, 1] // 640))]
-        data["trees"][name] = [int(v) for v in q.ravel()]
+        data["trees"][name] = [int(v) for v in snapped(found).ravel()]
     # What stands outside woods and is on no map: the tops of the crowns that a program saw from space
-    tall, whole = canopy.heights(raw, WEST, NORTH, KM * 1000, ORIGIN, M_LON, M_LAT, Remote), lambda mask: np.kron(mask, np.ones((CELL,) * 2, bool))
-    forest = whole(woods | groves)
+    tall = canopy.heights(raw, WEST, NORTH, KM * 1000, ORIGIN, M_LON, M_LAT, Remote)
+    metres = lambda mask: np.kron(mask, np.ones((CELL,) * 2, bool))
+    forest = metres(woods | groves)
     known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()])
-    shut = forest | paint((b["r"] for b in layer("buildings")["buildings"]), False, 1) | whole(water | paint(l["r"] for l in land if l["c"] in BLANK | {"construction"}))
+    shut = forest | paint((b["r"] for b in layer("buildings")["buildings"]), False, 1) | metres(water | paint(l["r"] for l in land if l["c"] in BLANK | {"construction"}))
     seen = canopy.tops(tall, known, shut, WEST, NORTH)
     seen = seen[(seen[:, 0] > x0) & (seen[:, 0] < x1) & (seen[:, 1] > y0) & (seen[:, 1] < y1) & ~shapely.contains_xy(shapely.union_all([*ROSES, by_hand]), seen)]
-    q = np.unique(np.round(seen * 10 / GRID).astype(int) * GRID, axis=0)
-    q = q[np.lexsort((q[:, 0], q[:, 0] // 640, q[:, 1] // 640))]
-    data["trees"]["seen"] = [int(v) for v in q.ravel()]
-    print(f"{len(q)} trees on no map")
+    seen = snapped(seen)
+    data["trees"]["seen"] = [int(v) for v in seen.ravel()]
+    print(f"{len(seen)} trees on no map")
     if young:
         data["trees"]["young"] = young  # last in the list
     write(out / "trees.json", data)
-    write(out / "canopy.json", {"rows": canopy.squares(tall, np.concatenate([known, q / 10]), forest, WEST, NORTH)})
+    write(out / "canopy.json", {"rows": canopy.squares(tall, np.concatenate([known, seen / 10]), forest, WEST, NORTH)})
     print(f"{new.sum()} surveyed trees added, {(new & needle).sum()} of them conifers, {time.time() - t0:.0f} s")
 
 
