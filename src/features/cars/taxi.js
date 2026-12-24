@@ -9,7 +9,7 @@ const WHITE = 0xffffff, SHELL = [0xe8e3d2, P.GLOSSY], LABEL = [0xf1e3a0, P.FIXED
 const SIGN = { z: -0.34, w: 0.3, top: 0.265, h: 0.125, l: 0.075, tip: 0.035 }; // half widths and lengths, below and at the top
 
 export const taxi = (car) => ({
-  ...car, taxi: true,
+  ...car, taxi: true, H: car.H + 0.137, // with the sign
   details(k) {
     car.details(k);
     const { m, o, near, plain, strip, patch } = k, [from, to] = car.doors, { z, w, top, h, l, tip } = SIGN, y = k.roofAt(0, z) + 0.012;
