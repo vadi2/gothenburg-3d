@@ -4,6 +4,7 @@ import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as backaplan from './backaplan.js';
 import * as bramaregarden from './bramaregarden.js';
+import * as bruksgatan from './bruksgatan.js';
 import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
@@ -12,6 +13,7 @@ import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
+import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as guldheden from './guldheden.js';
@@ -68,6 +70,7 @@ const DISTRICTS = [
   bagaregarden,
   backaplan,
   bramaregarden,
+  bruksgatan,
   buras,
   cathedral,
   chalmers,
@@ -77,6 +80,7 @@ const DISTRICTS = [
   eklandagatan,
   eriksberg,
   eriksbergDocks,
+  gamlestaden,
   garda,
   graberget,
   guldheden,
