@@ -1,6 +1,6 @@
 // The building site in the middle of new Kallebäck and the paved strip east of it (T54), as on the city's aerial photo of 2025. See docs/reference/kalleback-yards.md.
-/** The site's edge, clockwise from the northwest, inside the streets round it. */
-export const SITE = [[2496.2, 2937.5], [2529.5, 2920.4], [2545.2, 2914.2], [2562.8, 2911.1], [2575.5, 2951], [2589, 2991.2], [2618.8, 3077], [2618.8, 3091.9], [2571.5, 3100.1], [2552.6, 3100.1], [2542.6, 3071.8]];
+/** The site's edge, a pavement's width off the streets round it. */
+export const SITE = [[2618.8, 3091.9], [2571.5, 3100.1], [2552.6, 3100.1], [2549.6, 3091.6], [2543.6, 3070.1], [2497.4, 2937.8], [2548.3, 2913.7], [2562.8, 2911.1], [2587.6, 2986.9], [2587.1, 2988.8], [2587.4, 2991], [2618.8, 3081.5]];
 const STRIP = [[2593.4, 2977.2], [2598.6, 2973.8], [2605.6, 2994.8], [2612.6, 2998.2], [2610.9, 3010.5], [2635.4, 3067.4], [2638.9, 3103.2], [2630.1, 3087.5], [2626.6, 3075.9], [2596.9, 2989]];
 
 /** For BESIDE in features/pitches.js; the later is seen. */
@@ -10,6 +10,7 @@ export const SITE_GROUND = [
 ];
 
 export const HEAPS = [[2581.1, 3007, 6, 3], [2567.1, 3043.8, 8, 3.4], [2583.8, 3033.2, 9, 3], [2552.2, 2951, 11, 1.6], [2553.7, 2927.4, 6, 2.6], [2556.1, 3077, 5, 1.8], [2556.6, 3063, 5, 2]]; // x, z, how far it reaches, height
-export const CONTAINERS = [[2506.4, 2948.4, 0.3, '#2f546d'], [2507.1, 2952.8, 0.3, '#74352c'], [2507.4, 2957.3, 0.3, '#2f546d'], [2525.7, 2956.2, 0.3, '#2f546d'], [2544.4, 3025.4, 1.45, '#2f546d'], [2555.2, 3017, 1.45, '#74352c'], [2552.8, 3031.5, 0.05, '#74352c'], [2567.1, 3014, 1.85, '#b9bab6']]; // x, z, turn, colour
+export const CONTAINERS = [[2502.5, 2947.4, -1.23, '#2f546d'], [2504.8, 2954, -1.23, '#74352c'], [2507.1, 2960.6, -1.23, '#2f546d'], [2525.7, 2956.2, 0.3, '#2f546d'], [2544.4, 3025.4, 1.45, '#2f546d'], [2555.2, 3017, 1.45, '#74352c'], [2552.8, 3031.5, 0.05, '#74352c'], [2567.1, 3014, 1.85, '#b9bab6']]; // x, z, turn, colour. The first three stand across on the photo, where the map has a way
 export const CABINS = [2531.2, 2972.5, -1.29]; // x, z, turn: two floors, 23 by 8 m
-export const BEDS = [[2601.2, 3007, 1.45, 13], [2612.6, 3035, 1.25, 13], [2620.5, 3060.4, 1.2, 9], [2624.3, 3071.8, 1.6, 12]]; // x, z, turn, length
+/** x, z, turn, length. On the photo up to 3 m further west, where the map has the street. */
+export const BEDS = [[2603.4, 3006.2, -1.24, 13], [2613.3, 3034.7, -1.24, 13], [2622.1, 3059.9, -1.24, 9]];

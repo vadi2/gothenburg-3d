@@ -2,6 +2,7 @@
 // Places off the aerial photo of 2025, heights and colours of the walls guessed. Its ground is in yards/kalleback-site.js, drawn by pitches.js.
 import { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, IcosahedronGeometry, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { corners } from '../yards/kalleback-court.js';
 import { BEDS, CABINS, CONTAINERS, HEAPS, SITE } from '../yards/kalleback-site.js';
 
 const BOARDS = '#b3a88f', GRAVEL = ['#7c776b', '#756c5d'], CABIN = '#a9aba6', FELT = '#5d6266', PANE = '#23282c', RUST = '#7a4a35', SOIL = '#5f5143', LEAVES = ['#55703c', '#647f45'];
@@ -20,9 +21,9 @@ export default {
     };
     /** A box that nobody rides through, from the ground up. Returns the height of its foot. */
     const block = (x, z, rot, long, deep, high, colour) => {
-      const c = Math.cos(rot), s = Math.sin(rot), ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, k]) => { const u = (i * long) / 2, v = (k * deep) / 2; return [x + u * c + v * s, z - u * s + v * c]; });
-      const foot = Math.max(...ring.map(([a, b]) => ctx.heightAt(a, b)));
-      add(new BoxGeometry(long, high + 0.6, deep), colour, x, foot + high / 2 - 0.3, z, rot);
+      const c = Math.cos(rot), s = Math.sin(rot), ring = corners([0, 0, long / 2, deep / 2]).map(([u, v]) => [x + u * c + v * s, z - u * s + v * c]);
+      const ground = ring.map(([a, b]) => ctx.heightAt(a, b)), foot = Math.max(...ground), under = foot - Math.min(...ground) + 0.3;
+      add(new BoxGeometry(long, high + under, deep), colour, x, foot + (high - under) / 2, z, rot);
       ctx.addCollider(Float64Array.from(ring.flat()), 'landmark');
       return foot;
     };
