@@ -8,11 +8,12 @@
 // 2. Nearly every tree one sees is a card with a picture of a real one: upright near the ground (trees/cards.js),
 //    turned to the camera from the air and in the distance (trees/above.js). Around the camera stands a detailed
 //    model of each species (trees/close-up.js). Until the pictures are here, two instanced meshes (near + far LOD)
-//    stand in; after that the near one only casts the shadows. The near geometry holds three models and the vertex
+//    stand in; after that they only cast the shadows, the far one from the air. The near geometry holds three models and the vertex
 //    shader collapses the two an instance is not; the far geometry is one 26-triangle shape that morphs into each
 //    species. Trees are stored per tile, and only tiles in view are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { overGround } from '../core/sun-shadow.js';
 import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
@@ -41,7 +42,7 @@ const DETAIL = {
   // shadows: whether the close-up model casts its own; otherwise the near one does it for both
   // photo:  the leaves, how many pixels wide the picture of one species is, and its anisotropy
   // cards:  from less than UPRIGHT above the ground, trees in tiles closer than this (m) are upright pictures of a tree, see trees/cards.js; all others are those of trees/above.js
-  // near:   tiles closer than this (m) use the detailed model, which casts the shadows, and is seen until the pictures are here
+  // near:   tiles closer than this (m) use the detailed model, which casts the shadows (from the air the simple one does further away), and is seen until the pictures are here
   // room:   at most this many detailed trees
   // leaves: where the drawn leaves start to show and where they are complete, m
   // thin:   [beyond m, share]. From street level most distant trees hide behind something, so only a share is drawn
@@ -49,6 +50,7 @@ const DETAIL = {
   cinematic: { close: [42, 52], shadows: true, photo: ['cinematic/leaves.webp', 1024, 2], cards: 400, near: 400, room: 40000, leaves: '220.0, 60.0', thin: [[900, 0.5], [600, 0.75]] },
 };
 const LOW = 45;          // "street level": camera less than this above the ground, m
+const TALLEST = 18;      // m, about the height of a large tree: how far its shadow reaches
 const UPRIGHT = 20;      // upright cards only below this height: seen from above, they look squashed
 const HIDDEN = 0.7;      // share of the trees further than 50 m away that is left out in the middle of a wood
 const FAR = CLEAR;       // from the street nothing is visible beyond
@@ -683,7 +685,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   ].map((m, i) => Object.assign(m, { onBeforeCompile: patch(model, i === 1), customProgramCacheKey: () => `trees-${model}` }));
   // In this order, because three.js draws by material: what is close hides what is far, which then costs little.
   const [closeMaterial, closeDepth] = materials('close', { side: THREE.DoubleSide }), [cardMaterial] = materials('card'), [aboveMaterial] = materials('above');
-  const [nearMaterial, nearDepth] = materials('near'), [farMaterial] = materials('far');
+  const [nearMaterial, nearDepth] = materials('near'), [farMaterial, farDepth] = materials('far');
 
   function lod(name, geo, material, capacity) {
     const kind = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 2), 2).setUsage(THREE.DynamicDrawUsage);
@@ -722,7 +724,9 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   const near = lod('trees-near', shapes.near, nearMaterial, Math.min(total, room));
   near.mesh.castShadow = true; // not receiveShadow: barely visible on foliage, and a third of the cost of near trees
   near.mesh.customDepthMaterial = nearDepth;
-  let far = lod('trees-far', shapes.far, farMaterial, total); // until the pictures are here
+  const far = lod('trees-far', shapes.far, farMaterial, total); // seen until the pictures are here
+  far.mesh.castShadow = false; // from the air it does, see below
+  far.mesh.customDepthMaterial = farDepth;
   const close = !CLOSE ? [] : SPECIES.map((_, shape) => {
     const l = lod(`trees-close-${['linden', 'birch', 'spruce', 'linden-forked'][shape]}`, shapes.close[shape], closeMaterial, 600);
     l.mesh.castShadow = shadows;
@@ -745,6 +749,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   // widened to cover the movement in between.
   let level = false; // so low that upright cards will do
   let lastSeen = 0;  // m, how far trees are seen in this weather
+  const fall = new THREE.Vector3(), shadow = new THREE.Box3(), shaded = new THREE.Box3();
   function select() {
     camera.updateMatrixWorld();
     camera.getWorldDirection(dir);
@@ -755,8 +760,11 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     wide.fov = Math.min(camera.fov + 16, 150); wide.aspect = camera.aspect * 1.1; wide.near = 0.1; wide.far = seen;
     wide.updateProjectionMatrix();
     frustum.setFromProjectionMatrix(pv.multiplyMatrices(wide.projectionMatrix, camera.matrixWorldInverse));
+    // From the air also those of which only the shadow can be seen.
+    const { position: from, target: { position: to } } = ctx.sun, aerial = far.mesh.castShadow;
+    fall.subVectors(to, from).setY(0).multiplyScalar(TALLEST / Math.max(1, from.y - to.y)).clampLength(0, 100);
     const around = [], flats = [], overs = [];
-    near.reset(); far?.reset(); cards.reset(); over.reset(); for (const c of close) c.reset();
+    near.reset(); far.reset(); cards.reset(); over.reset(); for (const c of close) c.reset();
     const height = camera.position.y - ctx.heightAt(camera.position.x, camera.position.z);
     level = height < UPRIGHT;
     const loaded = !!cardMap.value, upright = loaded && (level || flat.value > 0), aloft = !level || flat.value < 1;
@@ -768,7 +776,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
       const d = t.box.distanceToPoint(camera.position);
       if (d > seen) continue;
       // Tiles right around the camera stay in even when off screen: their shadows may be visible.
-      if (d > 30 && !frustum.intersectsBox(t.box)) continue;
+      if (d > 30 && !frustum.intersectsBox(aerial ? shaded.copy(t.box).union(shadow.copy(t.box).translate(fall)) : t.box)) continue;
       if (d < NEAR) near.push(t, d > 50 ? behind : 1);
       if (d < reach) for (let i = 0; i < t.n; i++) {
         const m = i * 16;
@@ -780,7 +788,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         for (let i = 0, m = 0, n = d > 50 ? t.n * behind : t.n; i < n; i++, m += 16) flats.push([Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 14] - camera.position.z), t, i]);
       }
       if (loaded && (aloft || d >= CARDS)) overs.push([d, t, d > 50 ? share : 1]);
-      if (d >= NEAR) far?.push(t, share);
+      if (d >= NEAR && (aerial || shown.value < 1)) far.push(t, share);
     }
     // Front to back, so that crowns behind crowns cost little.
     around.sort((a, b) => a[0] - b[0]);
@@ -789,12 +797,12 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     for (const [, t, i] of flats) cards.add(t, i);
     overs.sort((a, b) => a[0] - b[0]);
     for (const [, t, share] of overs) over.push(t, share);
-    near.mesh.userData.shadowOnly = shown.value >= 1; // see perf-instances.js
-    near.commit(); far?.commit(); cards.commit(); over.commit(); for (const c of close) c.commit();
+    near.mesh.userData.shadowOnly = far.mesh.userData.shadowOnly = shown.value >= 1; // see perf-instances.js
+    near.commit(); far.commit(); cards.commit(); over.commit(); for (const c of close) c.commit();
     ctx.stats.treesNear = near.mesh.count;
     ctx.stats.treesCards = cards.mesh.count;
     ctx.stats.treesAbove = over.mesh.count;
-    ctx.stats.treesFar = far ? far.mesh.count : 0;
+    ctx.stats.treesFar = far.mesh.count;
     ctx.stats.treesClose = close.reduce((n, c) => n + c.mesh.count, 0);
   }
   // Small, and first: until they are here, simple models with drawn leaves stand in.
@@ -818,14 +826,11 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
       const was = u.value, now = u.value = Math.min(1, Math.max(0, was + step));
       if (now !== was && (was % 1 === 0 || now % 1 === 0)) lastPos.x = Infinity; // select again at the start and the end of the change
     }
-    if (far && shown.value === 1) { // its buffers have room for every tree in the city: let them go
-      scene.remove(far.mesh);
-      far.mesh.geometry = shapes.card; // tells perf.js to drop its copies
-      far.mesh.dispose();
-      shapes.far.dispose(); shapes.far = far = null;
-    }
     low.value = Math.min(shown.value, flat.value); high.value = Math.min(shown.value, 1 - flat.value);
     eye.value.copy(camera.position);
+    // The simple models cast shadows from the air only: from a street hardly any of those can be seen.
+    const up = overGround(ctx) > (far.mesh.castShadow ? 30 : 36);
+    if (up !== far.mesh.castShadow) { far.mesh.castShadow = up; lastPos.x = Infinity; } // select again
     select();
   });
 }
