@@ -1,0 +1,63 @@
+# Stora Nygatan along the moat, and Östra Hamngatan
+
+The row of old houses along the moat and the trade street behind it. **In the game nearly every house in both is the same pale grey plaster house with white
+window frames.** Real: each house has its own colour and roof, and brick is the most common material by the moat. Looked at in Standard on 9d51c52f; not compared in Cinematic.
+
+Source: [sydostra-city-report] in [photos.md](photos.md), photo walks with numbered positions on a map, taken in winter about 2015 under an overcast sky; shops may have
+changed since. (w) = written there, the rest is seen in the photos, (a) = assumed, also **which outline is which house**: worked out from the order of the houses along the street.
+Colours are what the pixel shows, so walls in sun are a good deal lighter. Every x, z of a house lies inside its outline. No shop names.
+
+## Stora Nygatan from 374,140, facing yaw 203: from right to left
+All about three storeys (w), **light brick, ochre, white and grey** (w), in an even row whose skyline is broken only by towers and domes (w).
+
+| House | Real | Game |
+|---|---|---|
+| **The synagogue**, 325,177 | **Grey-yellow brick** `#7f7563` with thin level bands, a little darker, no white. The stair towers end in low eight-sided lanterns with **flat, half-round domes** in pale green copper `#7d9a9a` and a thin spike. Groups of **three tall round-arched windows**, small ones in pairs. In front a **black iron fence about 3 m high** (a) | Pale yellow plaster, white trim, pointed gable; tall **green onion domes** with gold balls; no fence |
+| North corner of Lilla Kungsgatan, 325,200 | Three floors in **brown-yellow brick, wide white painted frames** round dark red windows, low hipped roof in green copper | White plaster over grey stone |
+| South corner of Lilla Kungsgatan, 325,230 | Three floors in **yellow plaster and stone, full of ornament**: masks, garlands, arched ground floor; red roof, and on the cut corner a small tower with a **steep dark red pointed hood** | Pale grey plaster |
+| 333,268 | Three floors, grey-green plaster, a small gable in the middle, green copper roof | Pale grey plaster |
+| **By Bastionsplatsen**, 320,300, the office workers' society (w) | **Higher than its neighbours** (w), five floors (a), **orange-ochre plaster**; a **round corner tower with a dark pointed hood**, stepped gable, black roof, big chimneys, iron balconies | White plaster over grey stone, large arched windows below; the height is there |
+
+- **Lamps by the quay**: black cast-iron posts with a **four-sided lantern**, milky glass, green-grey hood, about 4 m (a). *Game*: grey steel poles about 7 m high (a) with a flat modern head. (T16)
+- The pavement by the water is setts with one row of slabs; granite posts with chains. The game has both.
+- Cars parked in a row along the houses, not on the water side (seen from the corner at 363,140). The game has them.
+
+## Bastionsplatsen, about 340,315
+A small paved terrace: large pale slabs with bands of setts, a **low white-grey wall with the place's name cut in**, benches, evergreens in pots, small magnolias (a). Houses around it
+in pale blue-white, cream and ochre plaster over a grey stone ground floor, red tile roofs with a close row of dormers. Not compared.
+
+## The brick house with white towers at Drottninggatan, about 428,45
+From across the moat, camera about 455,92 facing yaw 325. *Game*: cream and white plaster houses over grey stone, no tower, no turrets.
+- **North corner of Drottninggatan**: yellow-brown brick `#7b6b54`, ground floor in pink stone. The corner is a **tower of four floors with two slender white turrets** `#a6a29b`, each with a small
+  cap like a chimney, pairs of round-arched windows, white bands between the floors. The house beside it is three floors.
+- Next to it a **white plaster house** with three floors and dormers in a black roof, then a **yellow one with the same kind of white turrets** on the corner towards the canal.
+- **South corner**: cream-grey stone `#9d958a` (in shade), three high floors, dark red windows, a heavy cornice.
+- The quay wall below is **large, uneven, dark red-brown and grey stones** with a coping of long slabs, and a stair down to the water at the corner. In the game the stones are smaller and rounder; the coping is there. (T08)
+
+## Östra Hamngatan, 32 m wide (w)
+**Two rows of pollarded limes** (w), one on each side: thick knotted trunks, a crown cut back to **fists at the ends of a few thick branches**, about 8 m (a); some gaps in the rows (w). In winter bare
+black candelabra, in spring small dense balls. *Game*: ordinary round trees with wide crowns. (T02)
+
+Pavement: **bands of slabs and small setts in turn, lengthwise**, curving with the street at Kungsportsplatsen. (T16)
+
+From 116,256 facing yaw 38 (east side between Kyrkogatan and Kungsgatan), left to right; in the game two outlines, one white with a pink roof, one pale grey with a green mansard:
+- Two or three white stone houses of three floors with small brick chimneys; many narrow windows.
+- **A blue-grey rough-cast house of two floors with a red gable towards the street** (Östra Hamngatan 50A, 1800, w): the odd one out, and well known (w). Beside it a green copper mansard.
+- **The confectioner's corner at Kungsgatan** (1910, w), 150,235: **yellow plaster, four floors and one in the roof**, dark red windows, green copper roof with a pointed cap over the corner, on
+  the corner two **narrow red-brown carved bay windows** hanging at the second floor. *Game*: pale grey, four floors, all in shop windows below.
+
+**The functionalist corner on the south side of Kungsgatan**, 180,270, 1930s (w), from 112,268 facing yaw 78: **a sharp-edged cream block** `#b7b1a4`, **flat roof**, six floors (w) and a small
+set-back glass one, six wide low windows in each row with no frames, the first floor above the shops one long dark band of glass. Towards Kungsgatan it **steps down to three floors** (w) after about 15 m (a).
+*Game*: a pale grey house of around 1900 with a large gable, five floors along its whole length.
+
+**The west side** between Kyrkogatan and Kungsgatan (a), about 85,245: at both corners cream or white houses of two to three floors under **black slate mansards with dormers**; between them a former cinema of
+the 1920s in **red-brown smooth plaster** `#957d70` with tall white pilasters (style and colour w).
+*Game*, from 116,212 facing yaw 238: a bare red brick box of two floors with a flat roof on the corner of Kyrkogatan.
+
+## The bank and office block at Brunnsparken, 130,80
+From 60,68 facing yaw 125. Real, 1970s (w): **slabs of pale yellow stone** `#c6c1ba` with **small upright windows in even rows**, five floors, a low dark red-brown sheet roof; towards Östra Hamngatan **black bays**
+stick out between the stone parts; in the side towards the park a **slim dark clock tower**, a landmark (w). *Game*: a grey office with bands of windows on all sides, no tower.
+
+## Kungsportsplatsen from the south side of the moat
+The house in the middle (190,332; row 8 in [Worst first](worst-first.md)) from its short side: **grey-beige plaster** `#918578`, three floors of small windows, a hipped roof in black with a row of round-topped
+dormers with **green frames**, and two chimneys. By the water a kiosk with a **red tent-like roof**. The quay wall carries a **balustrade between pink granite posts**. Not compared from here.
