@@ -14,6 +14,7 @@ same photo are more reliable than any single value.
 ## By subject
 | File | The one thing to remember |
 |---|---|
+| [open-geodata.md](open-geodata.md) | The city gives away its aerial photo, eaves heights and ground heights: every roof in its real colour |
 | [walls-and-windows.md](walls-and-windows.md) | Neighbours differ in colour and material; brick is often yellow with red bands |
 | [houses-by-address.md](houses-by-address.md) | About thirty single houses with their place in the game's data, to set by hand |
 | [suburbs.md](suburbs.md) | 1950s to 1970s: flat roofs, bands of windows, dark brick and hedges; Högsbo lies in closed forest |
