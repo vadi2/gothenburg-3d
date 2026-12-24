@@ -105,7 +105,7 @@ const BODY_LIGHT = (rich) => /* glsl */`
 
 // The people built in Blender (`fine` in people.json, see pipeline/blender/people/) say with their place in the picture what a surface is.
 // Eyes are wet, foreheads and noses shine more than cheeks.
-const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.342), fineHands = vec4(0.25, 0.625, 0.6667, 1.0), fineEyes = vec4(0.896, 0.8438, 1.0, 1.0);
+const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.5), fineShirt = vec4(0.9141, 0.342, 1.0, 0.5), fineHands = vec4(0.25, 0.625, 0.6667, 1.0), fineEyes = vec4(0.896, 0.8438, 1.0, 1.0);
       bool fineIn(vec4 r) { return vMapUv.x > r.x && vMapUv.y > r.y && vMapUv.x < r.z && vMapUv.y < r.w; }`;
 // Skin lets light through: towards the edge of the shadow it turns red. For each light by itself, a street lamp as well as the sun.
 const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `// red falls off late, blue early; all reach nothing at the edge, where the shadow map cuts
@@ -154,7 +154,7 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
         ${rich ? `float cover = kit ? 1.0 : clamp((photo.a - 0.5) / max(fwidth(photo.a), 0.05) + 0.5, 0.0, 1.0); // Cinematic draws four samples per pixel: as many as the hair covers
         if (uWet > 0.0) cover = step(0.5, cover); // post.js reads a clear pixel as wet ground then
         if (cover < 0.06 + 0.12 * grain) discard;` : 'else if (photo.a < 0.25 + 0.5 * grain) discard; // tips of hair, softly'}
-        ${fine ? 'bareSkin = !kit && (fineIn(fineFace) || fineIn(fineHands)) ? 1.0 : 0.0;' : `bareSkin = kit ? 0.0 : vMapUv.x > 0.6667 ? step(vMapUv.y, 0.5) : 1.0 - smoothstep(0.02, 0.05, distance(photo.rg / max(photo.r + photo.g + photo.b, 0.001), uSkin));
+        ${fine ? 'bareSkin = !kit && (fineIn(fineFace) && !fineIn(fineShirt) || fineIn(fineHands)) ? 1.0 : 0.0;' : `bareSkin = kit ? 0.0 : vMapUv.x > 0.6667 ? step(vMapUv.y, 0.5) : 1.0 - smoothstep(0.02, 0.05, distance(photo.rg / max(photo.r + photo.g + photo.b, 0.001), uSkin));
         bareSkin *= smoothstep(0.02, 0.08, photo.r); // eyebrows and beards are not skin`}
         #ifdef SCAN_DYE
         if (!kit && vMapUv.x < 0.6667${fine ? ' && vMapUv.y < 0.625' : ''}) {
