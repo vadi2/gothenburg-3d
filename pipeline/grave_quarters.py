@@ -1,6 +1,7 @@
 """Where the graves of the cemeteries have frames of granite, and where gravel lies between them instead of lawn (T46): read off the aerial photo.
 
 Usage: python3 -I pipeline/grave_quarters.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pillow, scipy, shapely and what crowns.py needs)
+Run it after crowns.py, whose woods and rocks it leaves out.
 Source: Ortofoto 2025 by Göteborgs Stad, CC0, no account needed, taken before the leaves came out.
 Writes cemetery-quarters.json: {cell, yards: [{x, y, rows}]}. x, y: the north-western corner in m, y north; rows from north to south, a
 letter for each square of `cell` m: "." outside, a wood, rock, or nothing to tell from, "s" stones in a lawn, "f" frames in a lawn, "g" frames on gravel.
@@ -71,7 +72,7 @@ def quarters(yard, ways, woods, tiles):
     far, (row, col) = ndimage.distance_transform_edt(letters == ".", return_indices=True)
     letters = np.where(far <= REACH, letters[row, col], ".")
     count = np.stack([ndimage.convolve((letters == k).astype(int), np.ones((3, 3), int), mode="constant") for k in "gfs"])
-    alone = (letters != ".") & (np.take_along_axis(count, np.argmax(letters[None] == np.array(list("gfs"))[:, None, None], 0)[None], 0)[0] <= 2)
+    alone = (letters != ".") & (np.select([letters == k for k in "gfs"], count) <= 2)
     letters = np.where(alone, np.array(list("gfs"))[count.argmax(0)], letters)
     column, line = np.meshgrid(np.arange(letters.shape[1]) + 0.5, np.arange(letters.shape[0]) + 0.5)
     letters = np.where((letters != ".") & shapely.contains_xy(NO_FRAMES, x0 + column * CELL, y1 - line * CELL), "s", letters)
