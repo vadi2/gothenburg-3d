@@ -225,7 +225,8 @@ const PANES = /* glsl */ `
           vec3 V = normalize(vViewPosition), R = reflect(-V, normal);
           vec4 street = across(R, normal);
           vec3 mirror = uHaze * mix(vec3(1.0), vec3(0.5, 0.68, 0.9), smoothstep(0.05, 0.8, dot(R, viewMatrix[1].xyz)));
-          mirror = mix(mirror, uHaze * below(R, normal), smoothstep(0.01, -0.03, dot(R, viewMatrix[1].xyz)));
+          float down = 1.0 - smoothstep(-0.03, 0.01, dot(R, viewMatrix[1].xyz)), dist = toGround(R), px = fwidth(dist);
+          if (down > 0.0) mirror = mix(mirror, uHaze * below(R, normal, dist, px), down);
           outgoingLight = mix(outgoingLight * mix(0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal));
         }`;
 // Cinematic mirrors the real sky, and window glass greys its deep blue.
@@ -236,7 +237,8 @@ const COATED_PANES = /* glsl */ `
           day /= 1.0 + uNight * 5.0 * day.g; // the moon in a pane is a glint, not a lamp
           vec3 R = reflect(-V, normal);
           vec4 street = vKind < 13.5 ? vec4(0.0) : across(R, normal);
-          if (vKind > 13.5) day = mix(day, 1.4 * uHaze * below(R, normal) * paneMirror(V, normal), smoothstep(0.01, -0.03, dot(R, viewMatrix[1].xyz)));
+          float down = 1.0 - smoothstep(-0.03, 0.01, dot(R, viewMatrix[1].xyz)), dist = toGround(R), px = fwidth(dist);
+          if (vKind > 13.5 && down > 0.0) day = mix(day, 1.4 * uHaze * below(R, normal, dist, px) * paneMirror(V, normal), down);
           outgoingLight = totalEmissiveRadiance + mix(day, uHaze * street.rgb * paneMirror(V, normal), street.a) + uHaze * 0.012 * (1.0 - uNight);
         }`;
 
@@ -286,11 +288,12 @@ vec4 across(vec3 r, vec3 n) {
 }
 // What a pane high up mirrors when you look down at it: not the sky but the city at its foot, as patches of trees, roofs and streets that
 // melt into haze far away.
-vec3 below(vec3 r, vec3 n) {
+// dist = metres to the ground along the mirrored ray, px = how much that changes from one pixel to the next.
+float toGround(vec3 r) { return (max(vSurf.y, 0.0) + 2.0) / max(-dot(r, viewMatrix[1].xyz), 0.004); }
+vec3 below(vec3 r, vec3 n, float dist, float px) {
   vec3 Y = viewMatrix[1].xyz;
-  float dist = (max(vSurf.y, 0.0) + 2.0) / max(-dot(r, Y), 0.004), px = fwidth(dist) / 9.0;
   vec2 q = vec2(vSurf.x + dot(r, cross(Y, n)) * dist, dot(r, n) * dist) / 9.0;
-  float near = 1.0 - smoothstep(0.3, 1.2, px), trees = smoothstep(0.4, 0.62, 0.65 * sNoise(q * 0.7) + 0.35 * sNoise(q * 2.3 + 9.0)), house = sHash(floor(q * vec2(0.6, 0.9)) + 5.0);
+  float near = 1.0 - smoothstep(2.7, 10.8, px), trees = smoothstep(0.4, 0.62, 0.65 * sNoise(q * 0.7) + 0.35 * sNoise(q * 2.3 + 9.0)), house = sHash(floor(q * vec2(0.6, 0.9)) + 5.0);
   vec3 city = mix(mix(vec3(0.27, 0.27, 0.26), vec3(0.3, 0.19, 0.14), smoothstep(0.55, 0.7, house)) * (0.7 + 0.6 * fract(house * 7.0)), vec3(0.11, 0.14, 0.08), 0.85 * trees);
   return mix(mix(vec3(0.2, 0.19, 0.15), city, 0.8 * near), vec3(0.62, 0.66, 0.7), 0.8 * smoothstep(300.0, 4000.0, dist));
 }

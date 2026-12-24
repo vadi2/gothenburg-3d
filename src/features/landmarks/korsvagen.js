@@ -69,7 +69,7 @@ function tower(p, f, drop, ring, H, [T1, T2], middle = false) {
     const x = (e.a[0] + e.b[0]) / 2, seed = H + i;
     if (e.n[1] < -0.9) mirror(e, LOBBY, top, 5, seed); // the back
     else if (e.len > 15) mirror(e, LOBBY, top, 3, seed); // the two slanting fronts
-    else if (e.n[1] < 0.3) { const corner = Math.abs(e.a[0]) < 16 && e.a[1] > -10 && e.a[1] < -7 ? 0 : 1; panels(e, corner, seed); if (Math.abs(e.n[0]) > 0.9) seen.push(along(e, corner ? e.len : 0)); }
+    else if (e.n[1] < 0.3) { const corner = Math.abs(e.a[0]) < 16.5 && e.a[1] > -10 && e.a[1] < -7 ? 0 : 1; panels(e, corner, seed); if (Math.abs(e.n[0]) > 0.9) seen.push(along(e, corner ? e.len : 0)); }
     else if (e.n[0] * x < 0) { wall(f, e, LOBBY, top, GREEN); line(e, top - 0.12, 0.12, 0.03, frame); } // the notch beside the shaft: a broad green panel after dark
     else { // the shaft
       const n = Math.max(1, Math.round(e.len / 2.3)); wall(f, e, LOBBY, top + 3.6, SHAFT);
@@ -79,10 +79,12 @@ function tower(p, f, drop, ring, H, [T1, T2], middle = false) {
   });
   f.band(ring, LOBBY - 0.9, LOBBY, 0.7, frame); f.band(ring, top - 0.1, top + 0.12, 0.1, frame);
   lid(f, ring, [0, 0], top - 0.35, FELT);
+  const inside = (outline, y0, y1) => { for (const e of edges(outline)) wall(f, { ...e, n: e.n.map((v) => -v) }, y0, y1, frame); }; // of the parapets
+  inside(ring, top - 0.35, top + 0.12);
   // The head of the shaft, the plant room and the steel frame over it.
   const [l, r] = [...notch].sort((a, b) => a[0] - b[0]), head = [[l[0], 7.5], [r[0], 7.5], ...shaft.sort((a, b) => b[0] - a[0])];
   for (const e of edges(head)) if (e.n[1] < 0.5) wall(f, e, top - 0.35, top + 3.6, CROWN);
-  lid(f, head, [0, 10], top + 3.6, FELT); f.band(head, top + 3.5, top + 3.75, 0.08, frame);
+  lid(f, head, [0, 10], top + 3.6, FELT); f.band(head, top + 3.5, top + 3.75, 0.08, frame); inside(head, top + 3.6, top + 3.75);
   const cap = [[-10.5, -11.5], [10.5, -11.5], [13.5, -4], [6, 5], [-6, 5], [-13.5, -4]], roof = H - 2;
   p.prism(cap, top - 0.4, roof, middle ? DARK : CAP, FELT); f.band(cap, roof - 0.2, roof + 0.05, 0.12, frame);
   const rim = [[-7, -9.5], [7, -9.5], [9.5, -4.5], [5, 2], [-5, 2], [-9.5, -4.5]], inner = rim.map(([x, z]) => [x * 0.6, -4 + (z + 4) * 0.6]), hi = (v) => [v[0], H - 0.2, v[1]];
@@ -116,7 +118,7 @@ function bridges(p, f, from, y) {
     for (const e of edges(ring)) if (e.len > 5) {
       const n = Math.round(e.len / 2.6), at = (k, h) => { const [x, z] = along(e, (e.len * k) / n, 0.05); return [x, h, z]; };
       wall(f, e, y + 0.45, y + 3, MIRROR_LIT);
-      for (let k = 0; k < n; k++) beam(p, at(k, k % 2 ? y + 3 : y + 0.45), at(k + 1, k % 2 ? y + 0.45 : y + 3), 0.14, STEEL); // a lattice behind the glass
+      for (let k = 0; k < n; k++) beam(p, at(k, k % 2 ? y + 3 : y + 0.45), at(k + 1, k % 2 ? y + 0.45 : y + 3), 0.14, STEEL); // a lattice, drawn on the outside because the glass is not see-through
     }
   }
 }
@@ -124,22 +126,17 @@ function bridges(p, f, from, y) {
 /** The outdoor pool of the baths, 50 m up: a tank with glass sides and floor that hangs out from the lift shaft. Its size is estimated from two photographs. */
 function pool(p, f) {
   const D = Math.SQRT1_2, P = (u, o) => [(u + o) * D, (o - u) * D], WATER = 50.7, BOTTOM = 48.7; // u = along the south-east front, o = out of it
-  const box = (u0, u1, o0, o1) => [P(u0, o0), P(u1, o0), P(u1, o1), P(u0, o1)], all = box(-12.4, -0.8, 10.2, 16.4), tank = box(-12.4, -3.2, 10.2, 16.4);
-  p.prism(p.grow(all, 0.12), BOTTOM - 0.45, BOTTOM, DARK, DARK);
-  for (const e of edges(all)) { if (e.n[0] * D + e.n[1] * D < -0.5) continue; wall(f, e, BOTTOM, WATER - 0.1, PANEL); }
-  for (const e of edges(tank)) {
-    if (e.n[1] < -0.5 && e.n[0] < 0) continue;
-    const n = Math.max(1, Math.round(e.len / 1.85)); if (e.n[0] > 0.5 && e.n[1] < 0) continue; // the side towards the deck
-    f.quad(POOL, ...[[e.a, BOTTOM], [e.b, BOTTOM], [e.b, WATER - 0.1], [e.a, WATER - 0.1]].map(([v, y]) => [v[0] + e.n[0] * 0.04, y, v[1] + e.n[1] * 0.04]), [e.n[0], 0, e.n[1]]);
-    for (let k = 0; k <= n; k++) f.block(...along(e, (e.len * k) / n), ...e.n, 0.14, BOTTOM, WATER, 0.1, STEEL);
+  const [U0, UD, U1, O0, O1] = [-12.4, -3.2, -0.8, 10.2, 16.4], TIP = -10.1; // the tank from U0, the deck from UD to U1; the shaft's wall begins at TIP
+  const box = (u0, u1) => [P(u0, O0), P(u1, O0), P(u1, O1), P(u0, O1)], side = (a, b, n) => ({ a, b, n, len: Math.hypot(b[0] - a[0], b[1] - a[1]) });
+  const tank = [side(P(TIP, O0), P(U0, O0), [-D, -D]), side(P(U0, O0), P(U0, O1), [-D, D]), side(P(U0, O1), P(UD, O1), [D, D])], deck = [side(P(UD, O1), P(U1, O1), [D, D]), side(P(U1, O1), P(U1, O0), [D, -D])];
+  f.band(box(U0, U1), BOTTOM - 0.45, BOTTOM, 0.12, DARK); p.prism(box(U0, UD), BOTTOM - 0.4, BOTTOM, POOL, POOL); p.prism(box(UD, U1), BOTTOM - 0.4, BOTTOM, DARK, DARK);
+  for (const [sides, hex] of [[tank, POOL], [deck, PANEL]]) for (const e of sides) {
+    const n = Math.max(1, Math.round(e.len / 1.85));
+    wall(f, e, BOTTOM, WATER - 0.1, hex); wall(f, e, WATER + 0.12, WATER + 1.45, RAIL); wall(f, { ...e, n: e.n.map((v) => -v) }, WATER + 0.12, WATER + 1.45, RAIL);
+    for (let k = 0; k <= n; k++) { const q = along(e, (e.len * k) / n); f.block(...q, ...e.n, 0.07, WATER, WATER + 1.5, 0.05, STEEL); if (hex === POOL) f.block(...q, ...e.n, 0.14, BOTTOM, WATER, 0.1, STEEL); }
   }
-  lid(f, tank, P(-7.8, 13.3), WATER, POOL); lid(f, box(-3.2, -0.8, 10.2, 16.4), P(-2, 13.3), WATER + 0.02, TIMBER);
-  f.band(all, WATER - 0.1, WATER + 0.12, 0.12, STEEL);
-  for (const e of edges(all)) {
-    if (e.n[0] * D + e.n[1] * D < -0.5) continue;
-    const n = Math.max(1, Math.round(e.len / 1.85)); wall(f, e, WATER + 0.12, WATER + 1.45, RAIL); wall(f, { ...e, n: e.n.map((v) => -v) }, WATER + 0.12, WATER + 1.45, RAIL);
-    for (let k = 0; k <= n; k++) f.block(...along(e, (e.len * k) / n), ...e.n, 0.07, WATER, WATER + 1.5, 0.05, STEEL);
-  }
+  lid(f, box(U0, UD), P(-7.8, 13.3), WATER, POOL); lid(f, box(UD, U1), P(-2, 13.3), WATER + 0.02, TIMBER);
+  f.band(box(U0, U1), WATER - 0.1, WATER + 0.12, 0.12, STEEL);
 }
 
 /** Universeum, 2001: a timber house climbing the hillside, with the rainforest under a tall sloping glass roof in the middle. */
