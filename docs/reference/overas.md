@@ -33,7 +33,7 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 - **Örgryte nya kyrka** (2298,480), 1889: red brick under a green copper roof, both seen. Skogshyddan (2337,-41): written: a timber house in the classicism of the 1920s. Parish hall (2244,548): dark sheet. Ekmanska (2495,722), 1910: dark roof; its walls are (a).
 
 ## Gardens
-Walls, fences and hedges stand where the city surveyed them (`pipeline/plot_edges.py`, base map, CC0): in this district and Kärralund 22 km of walls, 10 km of fences near villas and 10 km of hedges. **Measured:** where they run. The game leaves openings in them where a path crosses, at doors, trunks and lamps (`open` in `src/yards/place.js`). Left out:
+Walls, fences and hedges stand where the city surveyed them (`pipeline/plot_edges.py`, base map, CC0): in this district and Kärralund 22 km of walls, 10 km of fences near villas and 10 km of hedges. **Measured:** where they run. The game leaves openings in them where a path crosses, at doors, trunks and lamps (`open` in `src/yards/surveyed-edges.js`). Left out:
 pieces under 1 m, what touches a house, fences on top of walls and what would stand on a carriageway. **Guessed:** their height, what a wall is built of (rough granite in the game) and the paint of a fence.
 
 ## Not done

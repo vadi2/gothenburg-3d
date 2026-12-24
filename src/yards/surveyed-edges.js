@@ -44,9 +44,10 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
   const green = new Grid(4), stone = new Grid(4); // where hedges and walls stand by now
   const within = (grid, x, z, r) => grid.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
   const onDeck = (x, z) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => ctx.terraceAt?.(x + 0.9 * Math.cos((k * Math.PI) / 4), z + 0.9 * Math.sin((k * Math.PI) / 4))); // a landmark with a floor of its own draws its own railings; 0.9: further than ASIDE
+  /** May a piece stand here? Asked every 0.4 m (STEP / 2), so whatever is thinner has to be found from a quarter of a metre away: the glass of a shelter. */
   const open = (x, z, kind) => {
     const half = kind === 'hedge' ? 0.4 : kind === 'wall' ? 0.18 : 0.05;
-    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !WAYS.some((which) => { const way = ctx.nearestRoad(x, z, 8, which); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !doors.near(x, z, 2).some((d) => Math.hypot(d[0] - x, d[1] - z) < 1.35 + half) && !post(x, z, half + 0.1)
+    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !WAYS.some((which) => { const way = ctx.nearestRoad(x, z, 8, which); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !doors.near(x, z, 2).some((d) => Math.hypot(d[0] - x, d[1] - z) < 1.35 + half) && !post(x, z, Math.max(half + 0.1, 0.25))
       && !(kind === 'hedge' && within(stone, x, z, 0.6)) && !(kind === 'fence' && within(green, x, z, 0.5));
   };
   for (const kind of ORDER) {
