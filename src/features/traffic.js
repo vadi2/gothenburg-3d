@@ -5,6 +5,8 @@
 // that circle and vanish when they leave it, so the cost doesn't depend on the size of the city.
 // The bike is stopped by vehicles through a wrapped ctx.blockedAt, and vehicles brake for the bike.
 import { HOUSE_ROW, surroundings, THROUGH_WINDOW } from './cars/surroundings.js';
+import { overLamplight } from '../core/over-lamplight.js';
+import { STREET_AT_NIGHT, streetAtNight } from './cars/street-at-night.js';
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
@@ -1599,6 +1601,7 @@ export function vehicleShader(material, night, glass) {
     sh.uniforms.uNight = night; lensUniforms(sh);
     if (!glass) { sh.uniforms.uSigns = { value: plateSigns() }; sh.uniforms.uLiveries = { value: liveries() }; }
     sh.uniforms.uSurroundings = surroundings();
+    Object.assign(sh.uniforms, streetAtNight());
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         ${define}
@@ -1668,7 +1671,7 @@ export function vehicleShader(material, night, glass) {
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     if (real) {
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : PLATE_PARS + LIVERY_PARS}`)
+        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : PLATE_PARS + LIVERY_PARS}`)
         .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
 ${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR}`)
@@ -1692,7 +1695,13 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
             }
           #endif`)
         // Glass: what it mirrors hides what is behind it.
-        .replace('#include <opaque_fragment>', `outgoingLight += vLamp${glass ? '' : ' * glow'};
+        .replace('#include <opaque_fragment>', `if (uLit.x > 0.0) {
+            vec3 eye = normalize(vViewPosition);
+            vec3 lampLit, lampBroad, atNight = streetAtNight(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix), inverseTransformDirection(reflect(-eye, normal), viewMatrix), lampLit, lampBroad);
+            atNight *= vSurface.z * (0.05 + 0.9 * pow(1.0 - saturate(dot(normal, eye)), 5.0));
+            totalSpecular += atNight; outgoingLight += atNight + diffuseColor.rgb * 0.8 * lampLit;
+          }
+          outgoingLight += vLamp${glass ? '' : ' * glow'};
           ${glass ? `float clear = diffuseColor.a, mirror = saturate(max(totalSpecular.r, max(totalSpecular.g, totalSpecular.b)));
           diffuseColor.a = clear + (1.0 - clear) * mirror;
           outgoingLight = ((totalDiffuse + vLamp) * clear + totalSpecular) / diffuseColor.a;` : ''}
@@ -1700,7 +1709,7 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}\nvarying float vGloss;\nvarying float vFlakes;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS}`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying float vGloss;\nvarying float vFlakes;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS}`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
 ${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR}`)
@@ -1728,6 +1737,11 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
             outgoingLight *= 1.0 - 0.6 * vFlakes;
             shine += 0.85 * vFlakes * RECIPROCAL_PI * diffuseColor.rgb * MIRRORED(wide);
           }`}
+          if (uLit.x > 0.0) {
+            vec3 lampLit, lampBroad, atNight = streetAtNight(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix), to, lampLit, lampBroad);
+            outgoingLight += diffuseColor.rgb * 0.8 * lampLit;
+            shine += vGloss * fresnel * atNight + vFlakes * diffuseColor.rgb * lampBroad;
+          }
           #ifdef SUN_DIRECTION
             float facing = saturate(dot(normal, SUN_DIRECTION));
             float full = dot(SUN_COLOR * diffuseColor.rgb, vec3(RECIPROCAL_PI)) * facing;
@@ -1749,7 +1763,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
 function createFleet(ctx) {
   const { THREE } = ctx;
   const night = ctx.sky?.uniforms?.night ?? { value: 0 };
-  surroundings(ctx.later);
+  surroundings(ctx.later); streetAtNight(ctx);
   const paint = vehicleShader(new THREE.MeshLambertMaterial({ name: 'vehicle', vertexColors: true }), night, false);
   const pane = vehicleShader(new THREE.MeshLambertMaterial({ name: 'vehicle-glass', vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false }), night, true);
   pane.customProgramCacheKey = () => 'vehicle-glass';
@@ -1770,8 +1784,9 @@ function createFleet(ctx) {
     m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     m.count = 0;
     m.frustumCulled = false; // instances surround the player
-    m.castShadow = !material.transparent;
+    m.castShadow = material !== pane && material !== paneNear;
     m.receiveShadow = true;
+    if (m.castShadow) overLamplight(m); // or tyres look washed out under a street lamp
     ctx.scene.add(m);
     all.push(m);
     return m;
