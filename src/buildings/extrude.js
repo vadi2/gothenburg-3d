@@ -456,7 +456,8 @@ export const extruder = {
             const u0 = Math.max(1, Math.round(bays * 0.25 - 0.5)), fh = (eaves - street) / (floors - 1);
             for (const b of bays > 6 ? [u0, bays - 1 - u0] : [Math.floor(bays / 2)]) {
               const m = (b + 0.5) / bays, x = ax + dx * m, z = -ay - dy * m;
-              if (!clear(b) || gates.some((o) => m > o[0] - 1.5 / L && m < o[1] + 1.5 / L && o[3] > base + street) || ctx.heightAt(x, z) > base + street - 2.6) continue;
+              if (!clear(b) || gates.some((o) => m > o[0] - 1.5 / L && m < o[1] + 1.5 / L && o[3] > base + street) || ctx.heightAt(x, z) > base + street - 2.6
+                || seen?.bays?.some((o) => Math.hypot(o[0] - x, o[1] + z) < o[2] / 2 + 1.1)) continue;
               irons.push(x, base + street, z, dx / L, dy / L, 1.08, fh, floors - 2, IRON.r, IRON.g, IRON.b);
             }
           }

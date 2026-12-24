@@ -132,24 +132,21 @@ export function houseFront(t, panes, s, o) {
   const trim = pick(TRIM, 'f'), dark = '#' + t.c.set(trim).multiplyScalar(0.72).getHexString(), leaf = h('dl') < 0.5 ? trim : pick(TRIM.slice(2, 7), 'dc');
   const before = (plain ? door : n - 1 - door) * bw + (s.w - n * bw) / 2; // metres along the drawing to the bay with the door, where nothing stands behind the glass
   panes.door = [before, before + bw];
-  const glass = (u0, u1, y0, y1) => {
-    const U = (u) => { const q = Math.min(1, Math.max(0, (u + hw) / s.w)); return plain ? f[0] + (f[2] - f[0]) * q : f[2] + (f[0] - f[2]) * q; };
-    const V = (y) => f[1] + (f[3] - f[1]) * y / tall;
-    panes.quad([[u0, rise + y0, 0.03], [u1, rise + y0, 0.03], [u1, rise + y1, 0.03], [u0, rise + y1, 0.03]], light, [U(u0), V(y0), U(u1), V(y1)], glow, room);
-  };
+  const U = (u) => { const q = Math.min(1, Math.max(0, (u + hw) / s.w)); return plain ? f[0] + (f[2] - f[0]) * q : f[2] + (f[0] - f[2]) * q; };
+  const V = (y) => f[1] + (f[3] - f[1]) * y / tall;
+  /** A pane from u0 to u1, or one that is narrower at the top, u2 to u3. */
+  const glass = (u0, u1, y0, y1, u2 = u0, u3 = u1) => panes.quad([[u0, rise + y0, 0.03], [u1, rise + y0, 0.03], [u3, rise + y1, 0.03], [u2, rise + y1, 0.03]], light, [U(u0), V(y0), U(u1), V(y0), U(u3), V(y1), U(u2), V(y1)], glow, room);
   const bar = (u0, u1, y0, y1, d, color) => t.bar(u0, u1, rise + y0, rise + y1, 0.03, d, color);
   // The openings cover the ones drawn on the wall: narrow in wooden houses, wide and high in stone ones.
   const half = stone ? 0.92 : h('ww') < 0.5 ? 0.62 : 0.74, sill = stone ? 0.62 : 0.66, head = stone ? 3.1 : 2.58, w = 0.1, cx = (i) => (i - (n - 1) / 2) * bw;
-  // Under a round arch, drawn on the wall with its middle at 1.9 m and 0.85 m wide to each side, glass and frame follow the curve.
-  const SPRING = 1.9, R = 0.87, ARC = 8, arch = (c) => {
-    const V = (y) => f[1] + (f[3] - f[1]) * y / tall, U = (u) => { const q = (u + hw) / s.w; return plain ? f[0] + (f[2] - f[0]) * q : f[2] + (f[0] - f[2]) * q; };
+  // Under a round arch, drawn on the wall 0.85 m wide to each side of a middle at 2.15 m (fHole in facade-shader.js), glass and frame follow the curve.
+  const SPRING = 2.15, R = 0.87, ARC = 8, arch = (c) => {
+    const on = (k, r, d) => { const a = Math.PI * (1 - k / ARC); return [c + Math.cos(a) * r, rise + SPRING + Math.sin(a) * r, d]; };
+    for (let k = 0; k < ARC / 2; k++) { const [a, y0] = on(k, R), [b, y1] = on(k + 1, R); glass(a, 2 * c - a, y0 - rise, y1 - rise, b, 2 * c - b); }
     for (let k = 0; k < ARC; k++) {
-      const [p, q] = [k, k + 1].map((i) => { const a = Math.PI * (1 - i / ARC); return [Math.cos(a), Math.sin(a)]; }), on = ([x, y], r, d) => [c + x * r, rise + SPRING + y * r, d];
-      const [a, b] = [on(p, R, 0.03), on(q, R, 0.03)], foot = rise + SPRING;
-      panes.quad([[a[0], foot, 0.03], [b[0], foot, 0.03], b, a], light, [U(a[0]), V(SPRING), U(b[0]), V(SPRING), U(b[0]), V(b[1] - rise), U(a[0]), V(a[1] - rise)], glow, room);
-      t.coarse = true; t.quad([on(p, R, 0.09), on(q, R, 0.09), on(q, R + w, 0.09), on(p, R + w, 0.09)], trim); t.coarse = false;
-      t.quad([on(p, R, 0.03), on(q, R, 0.03), on(q, R, 0.09), on(p, R, 0.09)], trim);
-      t.quad([on(p, R + w, 0.09), on(q, R + w, 0.09), on(q, R + w, 0), on(p, R + w, 0)], trim);
+      t.coarse = true; t.quad([on(k, R, 0.09), on(k + 1, R, 0.09), on(k + 1, R + w, 0.09), on(k, R + w, 0.09)], trim); t.coarse = false;
+      t.quad([on(k, R, 0.03), on(k + 1, R, 0.03), on(k + 1, R, 0.09), on(k, R, 0.09)], trim);
+      t.quad([on(k, R + w, 0.09), on(k + 1, R + w, 0.09), on(k + 1, R + w, 0), on(k, R + w, 0)], trim);
     }
   };
   const awn = h('a') < T.awning, look = Math.floor(h('s') * (CANVAS.length + 2)), rolled = h('ro') < 0.35, cross = h('mu') < 0.6;
@@ -162,7 +159,7 @@ export function houseFront(t, panes, s, o) {
       bar(c - R, c + R, SPRING - 0.03, SPRING + 0.03, 0.065, trim);
       if (cross) bar(c - 0.025, c + 0.025, sill, SPRING + R, 0.065, trim);
       t.k = BOARD; bar(c - R - w - 0.03, c + R + w + 0.03, sill - 0.09, sill, 0.17, '#8f897e');
-      if (awn) awning(t, atlas, c, R - 0.02, rise + SPRING + 0.25, look, rolled, shuts); // inside the arch
+      if (awn) awning(t, atlas, c, 0.7, rise + SPRING + 0.5, look, rolled, shuts); // inside the arch
       continue;
     }
     if (i !== door) {

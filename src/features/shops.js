@@ -737,7 +737,7 @@ function streetSide(ctx, s, e) {
   s.head = (e.top ??= eavesOf(ctx, e.b)) - s.y;
   if (s.house) { // its ground floor may lie a few steps up, never below the street
     const rise = s.house.base - s.y;
-    if (rise > -0.35 && rise < 0.8 && s.head > (s.house.stone ? 3.7 : 3.2) + rise) s.house.rise = Math.max(0, rise);
+    if (rise > (s.house.arched ? -0.1 : -0.35) && rise < 0.8 && s.head > (s.house.stone ? 3.7 : 3.2) + rise) s.house.rise = Math.max(0, rise);
     else if (s.house.arched) return { ok: false }; // no wide front in a wall of arches
     else s.house = null;
   }
