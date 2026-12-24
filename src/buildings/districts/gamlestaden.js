@@ -34,10 +34,10 @@ export const LOOKS = {
 
 // The middle of the box round each house (metres east and south) and its look.
 const HOUSES = [
-  [2714, -2485, 'gamWhite'], [2603, -2465, 'gamIvory'], [2474, -2515, 'gamIvoryOrange'], [2507, -2484, 'gamIvoryOrange'], // the blocks round their yards
-  [2606, -2517, 'gamYellow'], [2778, -2502, 'gamCream'], [2648, -2517, 'gamNew'], [2905, -2531, 'gamHigh'], [2816, -2513, 'gamShop'],
+  [2684, -2512, 'gamWhite'], [2603, -2465, 'gamIvory'], [2502, -2552, 'gamIvoryOrange'], [2507, -2484, 'gamIvoryOrange'], // the blocks round their yards
+  [2606, -2520, 'gamYellow'], [2778, -2502, 'gamCream'], [2648, -2517, 'gamNew'], [2898, -2549, 'gamHigh'], [2816, -2518, 'gamShop'],
   [2496, -2291, 'masen'],
-  [2734, -2378, 'skfWorks'], [2813, -2440, 'skfTall'], [2974, -2495, 'skfWorks'], [3093, -2468, 'skfTwo'], // along Artillerigatan
+  [2734, -2378, 'skfWorks'], [2813, -2440, 'skfTall'], [2992, -2511, 'skfWorks'], [3093, -2471, 'skfTwo'], // along Artillerigatan
   [2873, -2391, 'skfHall'], [2937, -2410, 'skfTwo'], [2989, -2425, 'skfTwo'], [2797, -2389, 'skfOffice1913'], [2754, -2376, 'skfOffice1954'], [2866, -2311, 'skfLab'],
   [2847, -2111, 'skfD'], [2680, -2212, 'skfHealth'], [2662, -2122, 'skfDark'], [2868, -2207, 'skfDark'], // south of the river
 ];
