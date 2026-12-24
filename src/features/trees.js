@@ -11,6 +11,7 @@
 //    are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
@@ -20,6 +21,8 @@ import { cardGeometry, CARD_VERTEX, CARD_FRAGMENT, CARD_SUN, OUTLINE, PICTURES, 
 const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
 const FORKED = 0.25; // iKind.x of a linden drawn as the second shape near the rider; rounds to LINDEN for all else
 
+const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
+const kerbed = (s) => KERBED.has(s.cls);
 const CELL = 2;          // raster cell, m
 const STEP = 5;          // candidate spacing for area planting, m (so at most 400 trees/ha)
 const TILE = 64;         // culling / LOD tile, m
@@ -298,15 +301,24 @@ function* plant(mask, mapped, ctx, segments) {
     const mx = p[i] / 10, mz = -p[i + 1] / 10;
     rand = from(p[i], p[i + 1]);
     survey.add(mx, mz); dense.add(mx, mz);
-    if (kind === 'leafy') noFirs.add(mx, mz);
+    if (kind === 'leafy' || kind === 'scrub') noFirs.add(mx, mz);
     const spot = settle(mx, mz);
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
     const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
-    const sp = kind === 'leafy' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'needle' ? SPRUCE : kind === 'birch' ? BIRCH : wood && kind === 'any' && pick > 0.67 ? SPRUCE : pick > birch ? BIRCH : LINDEN;
+    const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'pine' ? SPRUCE : kind === 'leafy' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'needle' ? SPRUCE : kind === 'birch' ? BIRCH : wood && kind === 'any' && pick > 0.67 ? SPRUCE : pick > birch ? BIRCH : LINDEN;
     // Trees against a wall or in a narrow yard stay small; along a street they are of one age.
-    const size = wood ? 0.8 + rand() * 0.5 : kind === 'broad' ? 0.85 + rand() * 0.25 : m === BLOCKED ? 0.6 + rand() * 0.25 : 0.65 + rand() * 0.45;
+    const size = kind === 'scrub' ? 0.42 + rand() * 0.38 : kind === 'pine' ? 0.5 + rand() * 0.15 : wood ? 0.8 + rand() * 0.5 : kind === 'broad' ? 0.85 + rand() * 0.25 : m === BLOCKED ? 0.6 + rand() * 0.25 : 0.65 + rand() * 0.45;
+    const stood = trees.length, low = kind === 'scrub' && (sp === LINDEN || rand() < 0.3);
+    if (kind === 'scrub') { // back from the pavement, and what is low so far that its leaves are not in people's way
+      const room = low ? size * 3 : 0.8, path = ctx.nearestRoad(x, z, 8), street = ctx.nearestRoad(x, z, 14, kerbed);
+      if ((path && path.dist < (path.seg.width || 2) / 2 + room) || (street && street.dist < street.seg.width / 2 + PAVED + room)) continue;
+    }
     add(x, z, sp, size);
+    if (trees.length === stood) continue;
+    const t = trees[stood];
+    if (low) { t.sunk = size * (2 + rand() * 1.6); t.wide = 1.05 + rand() * 0.25; } // willow and hazel: no trunk to speak of, leaves down to the ground
+    if (kind === 'pine') t.wide = 2;
   }
   ctx.stats.treesMapped = trees.length;
 
@@ -379,7 +391,8 @@ function valueNoise(rand) {
 // ---------- Drawing ----------
 
 /** Group trees into tiles, with their instance data packed contiguously per tile. */
-function* buildTiles({ THREE, heightAt }, trees) {
+function* buildTiles({ THREE, heightAt, terrain }, trees) {
+  const sink = terrain ? groundSink(terrain) : () => 0; // the bare ground is drawn lower; in a lawn the foot is just a little deeper
   const groups = new Map();
   for (let i = 0; i < trees.length; i++) {
     const t = trees[i], k = Math.floor(t.x / TILE) * 100003 + Math.floor(t.z / TILE);
@@ -397,7 +410,7 @@ function* buildTiles({ THREE, heightAt }, trees) {
     const mat = new Float32Array(list.length * 16), kind = new Float32Array(list.length * 2);
     const box = new THREE.Box3();
     list.forEach((t, i) => {
-      p.set(t.x, heightAt(t.x, t.z) - 0.1 - t.sunk, t.z);
+      p.set(t.x, heightAt(t.x, t.z) - Math.max(0.1, sink(t.x, t.z)) - t.sunk, t.z);
       // Neighbours differ in height and width, and half of the lindens fork low.
       const vary = (k) => (t.tint * k) % 1, wide = t.s * t.wide * (0.86 + vary(37) * 0.28), tall = t.s * (0.9 + vary(91) * 0.2);
       m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, tall, wide)).toArray(mat, i * 16);
