@@ -66,9 +66,11 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls, but leave room (see `CLAUDE.md`).
 
-- **T44** The ground itself. `terrain.bin` comes from a 30 m radar model with roofs and trees in it; the city's laser-scanned Höjdmodell (CC0), which `measure_heights.py` already
-  downloads, uses the same zero. Compared at the middle of 22,310 houses: 22% stand on ground more than 3 m wrong, 6% more than 6 m; at Chalmers 39% and 9%. Measured walls sink
-  into slopes that are not there, for example at 673, 2447. Hills, bridges, tunnels and `clear_streets.mjs` are tuned to the old ground, so it is a round of its own.
+- **T01** Streets steeper than 30 % since the laser-scanned ground (`street too steep`; `out/city-sense.json` has them all, two are under T24). Celsiusgatan (-3012,201), 61 %, and
+  Bratteråsgatan (-3138,302), 40 %, dip into the cutting of Hamnbanan, which is a tunnel on the map there. Slottsberget (-2153,312) 56 %; Solhusgatan (3454,3423) 53 %;
+  Björkedalsgatan (-3665,3701) 38 %; Amerikagatan (-1937,831) 31 %; Oscarsleden (-2887,1393) 31 %, below the bridges of Taubegatan.
+- **T24** A slip road of Kungsbackaleden, mapped as a bridge from (1882,1801) to (2029,2019), has a deck only from (1925,1904) on: `findRaised` in `src/bridges/raised.js` leaves its first 110 m on
+  the ground, which falls from 9.3 to 1.5 m within 16 m (81 %). Högsboleden (-1644,4054): 35 % on the ground just after its deck ends.
 - **T18** Looking exactly north-east, south-west or north-west (45°, 225°, 315°), large blue and white shapes of the sky are drawn over the houses and trees. Seen in
   headless Chromium, Standard, `?t=14`, at -1606, 2350 facing 225°; pictures at other angles did not show it. Not checked on a real graphics card.
 - **T13** A person more than 0.6 m off the ground at 2457,3558, in one of two runs of `city-sense` on the same houses (24 December, T41): it comes and goes with where people happen to walk.
