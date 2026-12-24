@@ -10,8 +10,10 @@ const WHITE = paint('#e9e8e0', 0), PANEL = paint('#cbcac3', 0), RIB = paint('#d3
 const MILK = ['#7f8987', '#7a8482', '#858e8b', '#757f7e', '#808985'].map((h) => paint(h, 0)), INSIDE = paint('#8f9a93', 0), CLEAR = ['#9fabac', '#99a6a8', '#a5b0af'].map((h) => paint(h, 0));
 const LEAF = ['#3d5a2b', '#4d6b34', '#5c7a3f', '#344f29', '#6a8246'].map((h) => paint(h, 0)), BARK = paint('#5e4a38', 0), TUB = paint('#24211f', 0), HOOP = paint('#8d8f8e', 0), PANE = paint('#38453f', 'pane'), SEAT = paint('#6d4f38', 'wood'), IRON = paint('#1f2221', 0), KNOB = paint('#8b8878', 0);
 
+// In front of the wings, on both sides of the porch: palms in tubs, tables with benches.
+const TUBS = [8.2, 10.9, 13.7, 16.6, 19.6], TABLES = [9.55, 15.1], FURNISHED = [-1, 1].flatMap((s) => [...TUBS.map((u) => rect(s * u - 0.4, s * u + 0.4, 6.95, 7.75)), ...TABLES.map((u) => rect(s * u - 0.85, s * u + 0.85, 8.1, 10.1))]);
 const { x, z, heading, door } = PALM_HOUSE;
-export default [{ name: 'Palmhuset', at: [x, z], origin: [x, z], heading, door, fine: true, build: palmHouse }];
+export default [{ name: 'Palmhuset', at: [x, z], origin: [x, z], heading, door, fine: true, solids: FURNISHED, build: palmHouse }];
 
 let seed = 0;
 const rnd = () => hash01(seed++, 77);
@@ -163,7 +165,16 @@ function palmHouse(p, f, drop, ground, quality) {
   // ---- inside: stone floor, beds of palms and shrubs along the glass, a few tall ones under the high vault
   for (const [x0, x1, z0, z1] of [[-MAIN.x, MAIN.x, MAIN.z0, MAIN.z1], [WING.x0, WING.x1, -WING.z, WING.z], [-WING.x1, -WING.x0, -WING.z, WING.z], [END.x0, END.x1, -END.z, END.z], [-END.x1, -END.x0, -END.z, END.z]]) f.quad(FLOOR, [x0, 0.1, z0], [x1, 0.1, z0], [x1, 0.1, z1], [x0, 0.1, z1], [0, 1, 0]);
   const rich = quality === 'cinematic' ? 1.6 : 1;
-  const shrub = (sx, sz, h) => { const k = Math.round((9 + h) * rich); for (let i = 0; i < k; i++) { const a = (i / k) * 6.28 + rnd(), tilt = 0.25 + rnd() * 0.75; blade(f, [sx, 0.35 + rnd() * h * 0.35, sz], a, h * (0.55 + rnd() * 0.4), tilt, 0.12 + h * 0.03 + rnd() * 0.1, pick(LEAF)); } };
+const beds = [[MAIN.x, MAIN.z1], [WING.x1, WING.z], [END.x1, END.z]];
+  const shrub = (sx, sz, h) => { // leaves that would go through the glass stay shorter
+    const [ex, ez] = beds.find(([x1]) => Math.abs(sx) < x1), k = Math.round((9 + h) * rich);
+    for (let i = 0; i < k; i++) {
+      const a = (i / k) * 6.28 + rnd(), tilt = 0.25 + rnd() * 0.75, to = 1.15 - tilt * 0.6; let len = h * (0.55 + rnd() * 0.4);
+      const hits = () => { const ax = Math.abs(sx + Math.cos(a) * len * to), az = Math.abs(sz + Math.sin(a) * len * to); return ax > ex - 0.15 || az > ez - 0.15 || (ex === END.x1 && ax < END.x0 + 0.15) || (ex === WING.x1 && ax < WING.x0 + 0.15); };
+      for (let t = 0; t < 8 && hits(); t++) len *= 0.8;
+      blade(f, [sx, 0.35 + rnd() * h * 0.35, sz], a, len, tilt, 0.12 + h * 0.03 + rnd() * 0.1, pick(LEAF));
+    }
+  };
   for (const s of [-1, 1]) {
     for (let u = 7.6; u < 21; u += 1.5) for (const v of [-4.7, -2.4, 2.4, 4.7]) shrub(s * (u + rnd() * 0.6), v + rnd() * 0.5 - 0.25, 1.4 + rnd() * 1.8);
     for (let v = -8; v <= 8; v += 1.6) for (const u of [23, 25, 26.7, 28.6]) shrub(s * u, v + rnd() * 0.5, 1.3 + rnd() * 1.5);
@@ -174,11 +185,11 @@ function palmHouse(p, f, drop, ground, quality) {
 
   // ---- outside: hemp palms in black tubs along the wings, tables and benches between them
   for (const s of [-1, 1]) {
-    for (const [i, u] of [8.2, 10.9, 13.7, 16.6, 19.6].entries()) {
+    for (const [i, u] of TUBS.entries()) {
       const px = s * u, pz = 7.35, y = ground(px, pz); p.cyl(0.42, 0.36, 0.72, 12, TUB, px, y + 0.36, pz); for (const h of [0.14, 0.58]) p.cyl(0.43, 0.42, 0.04, 12, HOOP, px, y + h, pz);
       palm(p, f, px, y + 0.7, pz, 1.1 + (i % 3) * 0.35, 0.85, 12, 0.6);
     }
-    for (const u of [9.55, 15.1]) {
+    for (const u of TABLES) {
       const px = s * u, pz = 9.1, y = ground(px, pz); p.box(1.7, 0.05, 0.7, SEAT, px, y + 0.74, pz); for (const e of [-0.7, 0.7]) p.box(0.05, 0.74, 0.55, IRON, px + e, y + 0.37, pz);
       for (const d of [-0.75, 0.75]) { p.box(1.7, 0.05, 0.36, SEAT, px, y + 0.45, pz + d); p.box(1.7, 0.09, 0.04, SEAT, px, y + 0.78, pz + d * 1.28); for (const e of [-0.72, 0.72]) { p.box(0.05, 0.45, 0.34, IRON, px + e, y + 0.22, pz + d); p.box(0.05, 0.42, 0.04, IRON, px + e, y + 0.62, pz + d * 1.26); } }
     }
