@@ -110,7 +110,7 @@ function entrance(p, f, drop) {
   union.forEach((e, i) => { if (e.len < 0.3) return; wall(f, e, -drop, T, BRICK); if (i !== court && i !== 0) rows(e, i === 1 ? LOW : 0); });
   edges(COURT).forEach((e) => { const inward = { ...e, n: e.n.map((v) => -v) }; wall(f, inward, -drop, T, BRICK); rows(inward); });
   flatRoof(f, UNION, [COURT], T + 0.02, FELT); copperEdge(p, f, UNION, T, 0.4);
-  // The roofs as in the aerial photo of 2025: moss either side of a long glazed strip, a terrace, black sheet in the east, pale sheet with rooflights in the south.
+  // The roofs as in the aerial photo of 2025: moss either side of a long glazed strip, a terrace, black sheet in the east, a pale slab in the south with a row of rooflights in the felt before it.
   const lay = (list, y, side, top, h = 0.14) => p.prism(L(list), y, y + h, side, top);
   p.prism(p.grow(HALL, -0.45), H, H + 0.16, EDGE, MOSS);
   lay([[414.6, 2018], [429.4, 2009.1], [447.5, 2038.6], [443.6, 2038.7], [431.3, 2045.9]], T, SLATE, MOSS);
