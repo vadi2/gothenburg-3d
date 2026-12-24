@@ -17,7 +17,7 @@ export const PIER = { slope: 0.1, top: 0.3, inland: 0, reach: 40 };
 const RIVER = { slope: 0.075, top: 11, inland: 110, reach: 260 };
 // Älvsborgsbron: from the hill on one side to the hill on the other, `crest` higher in the middle. Ships pass below.
 // north, south: height of the ground where it lands; crest: m above the line between them; reach: how far from the middle the hills are looked for.
-export const HIGH = { north: 31, south: 34, crest: 11, reach: 700 };
+export const HIGH = { north: 31, south: 35.5, crest: 11, reach: 700 };
 const MAJOR_SPAN = 100;  // m over water that makes a river bridge
 
 /** The deck of street s, without its course. */
@@ -30,6 +30,9 @@ function deckOf(s, wet, profile, major, land = false) {
     kerb: rail || land ? 0 : path ? 0.11 : s.c === 'cycleway' ? 0.05 : 0,
   };
 }
+
+/** Whether two lines of the map (dm) have an end in common. */
+const sharesEnd = (p, q) => [0, p.length - 2].some((i) => [0, q.length - 2].some((j) => p[i] === q[j] && p[i + 1] === q[j + 1]));
 
 function plan({ segments, shore, ground }) {
   // ---------- Which segments cross water?
@@ -73,12 +76,23 @@ function plan({ segments, shore, ground }) {
     }
   }
 
+  // The map cuts a high bridge where its roads part, over dry land already: those pieces belong to it, up to the hill.
+  for (let i = 0; i < decks.length; i++) { // grows as it goes
+    const { s: a, profile } = decks[i];
+    if (profile !== HIGH || PATHS.has(a.c)) continue;
+    for (const s of segments) {
+      if (s === a || owned.has(s) || !s.br || s.tu || s.t !== 'road' || s.c !== a.c || !sharesEnd(a.p, s.p)) continue;
+      decks.push({ ...deckOf(s, 0, HIGH, true), xz: flatToXZArray(s.p) });
+      owned.add(s);
+    }
+  }
   const longer = spanHills(decks.filter((d) => d.profile === HIGH), ground);
 
   // ---------- Height profile along each deck.
   const majors = decks.filter((d) => d.major);
   for (const d of decks) sampleDeck(d, majors, shore, ground);
   levelMajors(majors.filter((d) => d.profile !== HIGH));
+  for (const d of majors) if (!d.line) stayOnBank(d.pts);
   for (const d of decks) if (d.rail && d.s.c !== 'tram') stayUp(d);
   for (const d of decks) finishDeck(d);
   const fixed = new Map(); // heights at the vertices of bridges over water
@@ -228,6 +242,7 @@ function spanHills(decks, ground) {
   for (const d of decks) {
     const { s } = d, p = [...s.p], n = p.length;
     const on = (i, j) => { // the point to add behind vertex i, reached from vertex j
+      if (decks.some((o) => o !== d && [0, o.s.p.length - 2].some((k) => o.s.p[k] === p[i] && o.s.p[k + 1] === p[i + 1]))) return []; // the map goes on by itself
       const x = p[i] / 10, z = -p[i + 1] / 10, u = along(x, z), way = Math.sign(u - along(p[j] / 10, -p[j + 1] / 10)), to = (way > 0 ? u1 : u0) - u;
       return to * way > 1 && to * way < 200 ? [Math.round((x + ux * to) * 10), Math.round(-(z + uz * to) * 10)] : [];
     };
@@ -272,6 +287,20 @@ function sampleDeck(d, majors, shore, ground) {
         if (o.ux * e.ux + o.uz * e.uz > 0.9 && across < 40 && along < 80) flat = Math.max(flat, along);
       }
       for (const p of pts) p.h *= Math.max(0, Math.min(1, ((e.first ? p.s : s - p.s) - flat) / TAPER));
+    }
+  }
+}
+
+/** A river bridge leaves the top of its bank straight on: it doesn't follow the slope down to the quay and climb again from there. */
+function stayOnBank(pts) {
+  const last = pts.length - 1;
+  for (const way of [1, -1]) {
+    let top = -Infinity;
+    for (let k = 0; k <= last / 2; k++) {
+      const p = pts[way > 0 ? k : last - k];
+      if (!p.wet) top = Math.max(top, p.base);
+      else if (p.base + p.h >= top) break;
+      p.h = Math.max(p.h, top - p.base);
     }
   }
 }
