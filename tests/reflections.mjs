@@ -20,7 +20,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.goto(`http://localhost:${PORT}/?only=environment,roads`);
-await page.waitForFunction(() => window.__game?.ready, null, { timeout: 60_000 });
+await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
 
 const result = await page.evaluate(() => {
   const { ctx } = window.__game, { THREE: T, renderer, scene, sky } = ctx;

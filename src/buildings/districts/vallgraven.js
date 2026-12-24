@@ -1,5 +1,5 @@
 // Houses inside the moat as photos show them: docs/reference/curiosa-artilleriet-old-library.md (the yard behind Magasinsgatan), wall-paintings.md (the hotel
-// at Grönsakstorget), sveahuset-dickson-auction-house.md (Victoriapassagen) and rosenlund-canal.md. Heights are the city's; colours seen at dusk are made lighter.
+// at Grönsakstorget), sveahuset-dickson-auction-house.md (Victoriapassagen) rosenlund-canal.md and botanic-pool-ship-hotel.md (Kungstorget). Heights are the city's; colours seen at dusk are made lighter.
 import { MODERN, STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
@@ -42,6 +42,9 @@ export const LOOKS = {
     { kind: 'grid', to: [-0.96, -0.28], wall: '#cbb487', every: 4.7, w: 3.3, h: 2, frame: '#7c3532', bars: 4, pier: '#d6c6a0' }, { kind: 'grid', to: [0.28, -0.96], wall: '#cbb487', every: 3.3, w: 1.75, h: 2, frame: '#7c3532', bars: 2, pier: '#d6c6a0' },
     { kind: 'bay', to: [-0.96, -0.28], hex: '#7c3532', at: -1.35 }, { kind: 'bay', to: [0.28, -0.96], hex: '#7c3532', at: 1.35 }] },
   besideCafe: { style: STONE, walls: ['#9b8468'], seed: 76, hall: 4, foot: [3.5, '#3a342e'], sheet: '#7eab98', dormers: 1 },
+  // Kungstorget's north side beside the hotel: yellow plaster with pale bands, a steep grey roof with a row of dormers and one tall gable.
+  squareYellow: { style: STONE, walls: ['#e3bd7c'], seed: 76, hall: 4, sheet: '#6f7c88', dormers: 1, art: [{ kind: 'gable', to: [0.46, -0.89], hex: '#e3bd7c', from: 23.3, w: 3.4, up: 5.4, deep: 5 }] },
+  squareYellowBack: { style: STONE, walls: ['#e3bd7c'], seed: 76, hall: 3, sheet: '#6f7c88' },
   // Kompassen, early 1970s: panels of beige concrete, windows in pairs, dark shops below.
   kompassen: { style: MODERN, walls: ['#3f3a35'], seed: 220, hall: 3, roof: 'flat', cap: '#8f8577', board: 0.7, art: [{ kind: 'grid', wall: '#b5ab9c', every: 4.2, pair: 1.7, w: 1.3, h: 1.9, frame: '#4b4038', joints: '#8f8475' }] },
   // The car park in its new coat of 2014: large framed windows in two greys to the north, upright lamellas to the south.
@@ -60,6 +63,7 @@ const HOUSES = [
   [120, -115, 'arkaden', 16.7, 2], [185, -80, 'arkadenBack', 16.2, 2], [185, -110, 'arkadenLow', 11.3, 2],
   [130, -170, 'storeFront', 16.7, 2], [185, -155, 'storeBack', 12.2, 2], [150, -212, 'whiteRow'],
   [152, -234, 'greyGable', 8.2, 2], [155, -245, 'cornerCafe', 14.6, 2], [178, -235, 'besideCafe', 14, 2],
+  [43, -376, 'squareYellow'], [46, -361, 'squareYellowBack'],
   [215, -205, 'kompassen', 13.1, 2], [250, -190, 'kompassen', 13.1, 2], [255, -135, 'carPark', 12.5, 2],
 ];
 
