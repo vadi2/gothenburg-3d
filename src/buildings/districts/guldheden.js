@@ -31,9 +31,20 @@ export const LOOKS = {
   // eaves, one row of windows up the end walls, glass from top to bottom at the stairs between them, dark balconies.
   liborius: { style: LAMELLA, walls: ['#d8d3c6'], roof: 'gabled', pitch: 0.18, sheet: '#8d9193', gable: '#d8d3c6', strip: { from: 0.5, to: 1, col: '#d8d3c6' }, trim: 1,
     stairs: { from: 0, to: 1, under: 4.5, col: '#6d7375', seed: 20 }, balcony: { cols: ['#4c4f50'], every: 3, min: 12 } },
-  // Doktor Liborius gata: red brick of three floors under hipped tiles, dark balconies also on the end walls. Doktor Bex gata: pale ones.
+  // Doktor Liborius gata: red brick of three floors under hipped tiles, dark balconies also on the end walls. Westrings gata: yellow brick, pale balconies.
   redRow: { style: LAMELLA, walls: ['#875c50'], brick: 1, roof: 'hipped', tiles: 1, balcony: { cols: ['#4b4543'], every: 3, min: 9 } },
   yellowRow: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'hipped', tiles: 1, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } },
+  // Doktor Bex gata: the same roofs over brick in a grey, olive yellow.
+  oliveRow: { style: LAMELLA, walls: ['#a59a7e', '#a0967c'], brick: 1, roof: 'hipped', tiles: 1, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } },
+  // Doktor Allards gata: the care home (1993) in flamed, pale red render with tiled wings and lower parts under blue-grey sheet, the students' wedge of grey-green
+  // panels under a white roof, and the long pale house of Teknikparken with its green roof.
+  careTile: { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#a8705a', plain: 1 },
+  careSheet: { style: LAMELLA, walls: ['#93705f'], roof: 'flat', cap: '#78858d', deck: ['#78858d'], plain: 1 },
+  wedge: { style: LAMELLA, walls: ['#969f9a'], roof: 'flat', cap: '#e4e4df', board: 0.45, deck: ['#d6d7d3'], plain: 1 },
+  wedgeEnd: { style: LAMELLA, walls: ['#d9d8dc'], roof: 'flat', cap: '#e4e4df', board: 0.45, deck: ['#d6d7d3'], plain: 1 },
+  teknikpark: { style: MODERN, walls: ['#cdd1cb'], seed: 60, roof: 'flat', cap: '#87a094', board: 0.7, deck: ['#7f978b'] },
+  // Mossen: student slabs in grey, with a pale band under every row of windows.
+  mossen: { style: MODERN, walls: ['#8b8c89'], seed: 80, roof: 'flat', cap: '#484b50', felt: '#3b3e43', bands: { col: '#cbc8c0', from: 0, to: 0.3 } },
   westring: { style: LAMELLA, walls: ['#6e4a42'], brick: 1, roof: 'gabled', balcony: { cols: WHITE, every: 3, min: 20 } },
 };
 
@@ -54,9 +65,12 @@ const HOUSES = [
   // The two combs of courts and the long row are cut up in pipeline/split_blocks.py.
   [588, 2616, 'redRow'], [615, 2621, 'redRow'], [611, 2648, 'redRow'], [637, 2655, 'redRow'], [631, 2681, 'redRow'], [655, 2690, 'redRow'],
   [647, 2714, 'redRow'], [670, 2725, 'redRow'], [659, 2750, 'redRow'], [681, 2763, 'redRow'], [669, 2787, 'redRow'], [600, 2852, 'redRow'], [673, 2840, 'redRow'],
-  [372, 2664, 'yellowRow'], [396, 2709, 'yellowRow'], [415, 2760, 'yellowRow'], [428, 2814, 'yellowRow'], [438, 2875, 'yellowRow'],
-  [338, 2664, 'yellowRow'], [362, 2709, 'yellowRow'], [382, 2757, 'yellowRow'], [397, 2807, 'yellowRow'], [408, 2856, 'yellowRow'], [415, 2906, 'yellowRow'],
-  [485, 2825, 'yellowRow'],
+  [372, 2664, 'oliveRow'], [396, 2709, 'oliveRow'], [415, 2760, 'oliveRow'], [428, 2814, 'oliveRow'], [438, 2875, 'oliveRow'],
+  [338, 2664, 'oliveRow'], [362, 2709, 'oliveRow'], [382, 2757, 'oliveRow'], [397, 2807, 'oliveRow'], [408, 2856, 'oliveRow'], [415, 2906, 'oliveRow'],
+  [485, 2825, 'oliveRow'],
+  [583, 2520, 'careTile'], [570, 2527, 'careSheet'], [606, 2537, 'careTile'], [605, 2516, 'careSheet'], [590, 2538, 'careSheet'], [618, 2554, 'careTile'], [634, 2563, 'careTile'],
+  [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'],
+  [706, 2684, 'mossen'], [723, 2725, 'mossen'], [736, 2767, 'mossen'], [727, 2695, 'mossen'], [742, 2739, 'mossen'], [758, 2781, 'mossen'],
   [451, 3113, 'yellowRow'], [423, 3088, 'yellowRow'], [394, 3064, 'yellowRow'], [367, 3041, 'yellowRow'], [339, 3019, 'yellowRow'],
   [400, 2985, 'westring', 118], [429, 3009, 'westring', 118], [458, 3033, 'westring', 118], [487, 3057, 'westring', 118],
 ];
