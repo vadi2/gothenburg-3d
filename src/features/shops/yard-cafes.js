@@ -4,6 +4,7 @@
 import { hash01 } from '../../core/geo.js';
 import { boardLook, BARE, PAINTED } from '../../core/board-look.js';
 import { ROSENLUND_CANAL as TERRACE_QUAY, TERRACE_TABLES } from '../../landmarks/rosenlund-canal.js';
+import { ALONG_DECK, DECK as MUSEUM_DECK, TABLES as MUSEUM_TABLES } from '../../bridges/museum-decks.js';
 
 /**
  * at: a corner of the yard; along: direction of the wall behind it, in radians as `rot` of the things in it. u runs along that wall, v away from it.
@@ -87,6 +88,17 @@ export function furnishYards(ctx, mat) {
       if (!ctx.blockedAt(x, z)) (ctx.yardBikes ??= []).push({ x, z, rot: yard.along - Math.PI / 2 + turn, id: `yard${n}bike${i}` });
     }
     if (solid.length > before) show(ctx, shape, mat, n ? `yard-cafes ${n}` : 'yard-cafes');
+  }
+  if (ctx.scene.getObjectByName('Ship museum')) { // the café on the ship museum's floating deck
+    const afloat = builder(THREE);
+    for (const [i, [e, n]] of MUSEUM_TABLES.entries()) {
+      const r = (k) => hash01(`museum${i}${k}`), it = { x: e, y: MUSEUM_DECK, z: -n, rot: ALONG_DECK + 0.4 * (r('t') - 0.5), parts: SMALL };
+      afloat.at(it, () => it.y);
+      smallTable(afloat, r);
+      solid.push(it);
+      if (i % 3 !== 2) serve(ctx, it, false);
+    }
+    show(ctx, afloat, mat, 'museum-tables');
   }
   if (solid.length) ctx.posts.push({ kind: 'yard-seat', items: solid, parts: (it) => it.parts });
   // The restaurant on the water by Feskekörka: the level of the water is counted from its quay.

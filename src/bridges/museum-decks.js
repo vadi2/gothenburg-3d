@@ -31,5 +31,6 @@ export function museumFloor(x, z) {
 }
 const DECK_A_FLAT = DECK_A.flat(), DECK_B_FLAT = DECK_B.flat();
 
-/** Where people sit at the café's tables (made up): world x, z, height of the seat, way they face. */
+/** The café's tables (made up): e, n; their chairs stand along the deck, which runs at ALONG_DECK (radians, east to north). For yard-cafes.js. */
 export const TABLES = [[-374.6, 278.1], [-372.4, 281.7], [-370.2, 285.3], [-368, 288.9], [-365.8, 292.5], [-371.4, 276.6], [-369, 280.6], [-366.6, 284.6], [-364.2, 288.6], [-361.6, 293.4]];
+export const ALONG_DECK = Math.atan2(297.4 - 263.6, -357 + 377.4);

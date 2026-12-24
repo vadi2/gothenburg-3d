@@ -2,13 +2,13 @@
 // (docs/reference/torget-library-kuggen.md). Places, lengths and headings are the map's; what stands where on a deck is read off the photo
 // from above, heights off the others: guesses to about a metre. Local frame as in ship-parts.js: u to the bow, v to port, y up from the water.
 import { DROP } from '../core/low-water.js';
-import { DECK, DECK_A, DECK_B, GANGWAYS, HALF, TABLES } from '../bridges/museum-decks.js';
+import { DECK, DECK_A, DECK_B, GANGWAYS, HALF } from '../bridges/museum-decks.js';
 import { BLACK, BUFF, CREAM, STEEL, WOOD, ensign, funnel, gangway, hatch, house, lettering, lifeboat, mast, ports, rails, tyres } from './ship-parts.js';
 
 const NAVY = '#9ca6ab', PALE = '#b4bcbf', DECKING = '#66737a', IRON = '#4b5053', RADAR = '#3c4245'; // the destroyer
 const OLIVE = '#5a5040', EARTH = '#84714f', SOOT = '#403b34', CAMO = [OLIVE, EARTH, SOOT, OLIVE];
 const SUBGREY = '#5d6a70', SUBDECK = '#6f7b80', GREEN = '#2c5a45', TAR = '#4d4a47', HULK = '#3d4041', RAIL = '#c9cdcc', HUT = '#8e2f2a', TARP = '#d6dbdc';
-const SHIPSIDE = '#b9c0c1', TUGGREEN = '#17704a', RUST = '#a3552c', BLUEBAND = '#2f5f9c', RINGS = '#d8dcdc', LIGHTRED = '#b02a26', TIMBER = '#6b4a32';
+const SHIPSIDE = '#b9c0c1', TUGGREEN = '#17704a', RUST = '#a3552c', BLUEBAND = '#2f5f9c', RINGS = '#d8dcdc', LIGHTRED = '#b02a26', FLOAT = '#6a655d', TIMBER = '#6b4a32';
 export const MUSEUM_PAINT = [NAVY, PALE, DECKING, IRON, RADAR, OLIVE, EARTH, SOOT, SUBGREY, SUBDECK, GREEN, HULK, RAIL, HUT, SHIPSIDE, TUGGREEN, RUST, BLUEBAND, LIGHTRED];
 const BULB = { hex: '#fff1cf', g: 0.02, lit: 3 };
 
@@ -209,12 +209,12 @@ export function workshopBoat(m) {
 /** The two floating decks with what stands on them, and every gangway of the museum. Coordinates are metres east and north. Returns the outlines a bike bumps into. */
 export function museumDecks(s) {
   const y = DECK + DROP, solids = [], ccw = (r) => r, W = (p) => [p[0], p[1], p[2] + DROP];
-  s.at(0, 0, 0);
+  s.photo([TAR, FLOAT], 'concrete'); s.at(0, 0, 0);
   const ends = GANGWAYS.map(([, b]) => b).concat([[-383.4, 266.6], [-398.3, 242], [-404.5, 236], [-419.4, 209.6], [-417, 204.5], [-404.4, 223.7]]);
   for (const ring of [DECK_A, DECK_B]) {
     const cx = ring.reduce((a, p) => a + p[0], 0) / ring.length, cy = ring.reduce((a, p) => a + p[1], 0) / ring.length, inn = (p, d) => { const l = Math.hypot(p[0] - cx, p[1] - cy); return [p[0] - ((p[0] - cx) / l) * d, p[1] - ((p[1] - cy) / l) * d]; };
     const area = ring.reduce((a, p, i) => { const q = ring[(i + 1) % ring.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0), r = area > 0 ? ring : [...ring].reverse();
-    s.skin(r, () => -0.8, r, () => 0.35, HULK); s.skin(r, () => 0.35, r, () => y - 0.16, '#6a655d'); s.skin(r.map((p) => inn(p, -0.08)), () => y - 0.2, r.map((p) => inn(p, -0.08)), () => y, TIMBER); s.cap(r.map((p) => inn(p, -0.08)), y, TAR);
+    s.skin(r, () => -0.8, r, () => 0.35, HULK); s.skin(r, () => 0.35, r, () => y - 0.16, FLOAT); s.skin(r.map((p) => inn(p, -0.08)), () => y - 0.2, r.map((p) => inn(p, -0.08)), () => y, TIMBER); s.cap(r.map((p) => inn(p, -0.08)), y, TAR);
     // Planks across: a dark line every so often, by the long side.
     for (let i = 0; i < r.length; i++) {
       const a = r[i], b = r[(i + 1) % r.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 1.8)), P = (t) => inn([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], 0.12);
@@ -226,7 +226,7 @@ export function museumDecks(s) {
       if (l > 20) for (let u = 3; u < l; u += 6.5) { const o = [(b[1] - a[1]) / l * 0.22, -(b[0] - a[0]) / l * 0.22], p = P(u / l), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; for (let k = 0; k < 9; k++) { const c = (k / 9) * 2 * Math.PI, d = ((k + 1.1) / 9) * 2 * Math.PI, T = (w) => [p[0] + o[0] * 1.6 + t[0] * 0.36 * Math.cos(w), p[1] + o[1] * 1.6 + t[1] * 0.36 * Math.cos(w), 0.55 + 0.36 * Math.sin(w)]; s.beam(T(c), T(d), 0.11, 0.11, '#1c1e1f', 5); } }
     }
   }
-  // Deck A: red hut with awnings on two sides, tables along both rails, a red box with a life ring by the end.
+  // Deck A: red hut with awnings on two sides (the tables and their guests: features/shops/yard-cafes.js), a red box with a life ring by the end.
   const [a0, a1] = [[-377.4, 263.6], [-357, 297.4]], g = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]), c = Math.cos(g), k = Math.sin(g), box = (u, v) => [-370.2 + u * c - v * k, 281.6 + u * k + v * c]; // u along the deck to the north-east, v to the river
   s.at(-370.2, 281.6, g);
   const h = [[-13.2, -1.7], [-7.4, -1.7], [-7.4, 1.6], [-13.2, 1.6]]; s.prism(h, y, y + 2.35, HUT, '#8a3630'); s.box(-13.5, -7.1, -2, 1.9, y + 2.35, y + 2.5, '#9b3b34');
@@ -237,10 +237,6 @@ export function museumDecks(s) {
   for (const u of [-4, 6, 16]) { s.beam([u, -3.4, y], [u, -3.4, y + 3.6], 0.045, 0.04, RAIL, 5); s.beam([u, 3.4, y], [u, 3.4, y + 3.6], 0.045, 0.04, RAIL, 5); }
   for (const v of [-3.4, 3.4]) { lights(s, [-4, v, y + 3.5], [6, v, y + 3.5], 0.5, 1.3); lights(s, [6, v, y + 3.5], [16, v, y + 3.5], 0.5, 1.3); } for (const u of [-4, 6, 16]) lights(s, [u, -3.4, y + 3.5], [u, 3.4, y + 3.5], 0.4, 1.3);
   s.at(0, 0, 0);
-  for (const [i, [e, n]] of TABLES.entries()) {
-    s.at(e, n, g + (chance(i) - 0.5) * 0.3); s.box(-0.35, 0.35, -0.35, 0.35, y + 0.7, y + 0.74, TIMBER); for (const q of [-0.28, 0.28]) { s.beam([q, -0.28, y], [-q, -0.28, y + 0.7], 0.02, 0.02, TIMBER, 4); s.beam([q, 0.28, y], [-q, 0.28, y + 0.7], 0.02, 0.02, TIMBER, 4); }
-    for (const d of [-1, 1]) { const u = d * 0.72; s.box(u - 0.2, u + 0.2, -0.2, 0.2, y + 0.42, y + 0.46, TIMBER); s.box(u + d * 0.18 - 0.02, u + d * 0.18 + 0.02, -0.2, 0.2, y + 0.55, y + 0.9, TIMBER); for (const v of [-0.17, 0.17]) { s.beam([u - 0.17, v, y], [u + 0.17, v, y + (d > 0 ? 0.9 : 0.45)], 0.016, 0.016, TIMBER, 4); s.beam([u + 0.17, v, y], [u - 0.17, v, y + (d < 0 ? 0.9 : 0.45)], 0.016, 0.016, TIMBER, 4); } }
-  }
   // Deck B: nearly empty: a boat under a white sheet, black bins, a steel frame, benches.
   s.at(-406, 224, Math.atan2(2394 - 2046, -3923 + 4137)); lifeboat(s, 1.8, -1.6, y, 5.2); s.loft([[[[-0.9, -2.6], [4.5, -2.6], [4.5, -0.7], [-0.9, -0.7]], y + 0.8], [[[-0.6, -1.7], [4.2, -1.7], [4.2, -1.6], [-0.6, -1.6]], y + 1.5]], TARP, TARP);
   s.box(12, 14.2, 1.3, 2.7, y, y + 1.1, '#2b2e30'); s.box(15, 16.3, 1.4, 2.6, y, y + 1.5, '#2b2e30'); for (const [u0, v0, u1, v1] of [[-3, 1, -1, 1], [-1, 1, -1, 2.6], [-1, 2.6, -3, 2.6], [-3, 2.6, -3, 1]]) { s.beam([u0, v0, y], [u0, v0, y + 1.7], 0.05, 0.05, STEEL, 4); s.beam([u0, v0, y + 1.7], [u1, v1, y + 1.7], 0.05, 0.05, STEEL, 4); s.beam([u0, v0, y], [u1, v1, y + 1.7], 0.03, 0.03, STEEL, 4); }
