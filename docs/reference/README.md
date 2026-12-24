@@ -71,6 +71,8 @@ pages written before 24 December 2026, 15:30 UTC have the old ones. **The coordi
 | [torget-library-kuggen.md](torget-library-kuggen.md) | Gustaf Adolfs torg's north side and statue; the city library and theatre; Kuggen's real pattern; Gothia Towers' tops; the museum ships' quay; Magasinsgatan's corner house |
 | [museum-theatre-moat-from-above.md](museum-theatre-moat-from-above.md) | The World Culture Museum is glass and blank concrete, 24 m, with a blue, violet and pink playground; the theatre has steel S doors in black stone; from the air the real city is clear at 1 km |
 | [botanic-pool-ship-hotel.md](botanic-pool-ship-hotel.md) | The Botanical garden's pool with its stone rim, steps and hornbeam walls; a three-masted ship and white sheds at Eriksberg; a glass-fronted hotel at Kungstorget; two-coloured brick in Haga |
+| [kvarteret-varnamo.md](kvarteret-varnamo.md) | The department store's block on Östra Hamngatan is six houses, not one: where to cut, how high, which stone |
+| [haga-cafe-frihamnen-bjorngardsvillan.md](haga-cafe-frihamnen-bjorngardsvillan.md) | Björngårdsvillan is an open veranda at the end of a straight walk; dark reflections and a stony shore in Frihamnen; red and yellow brick with awnings in Haga; the pool on the hotel tower; the Palm House and the villa are right |
 | [sveahuset-dickson-auction-house.md](sveahuset-dickson-auction-house.md) | A pink-brown stone palace on Västra Hamngatan; glass verandas on Dicksonska palatset; Victoriapassagen's cream front and painted frieze; a red brick auction house at Klippan; the moat's rough wall |
 | [klippan-karl-johansgatan-hotel.md](klippan-karl-johansgatan-hotel.md) | New brick flats and a dark red sugar works at Klippan; wooden corners with a turret and balconies on Karl Johansgatan; a hotel in silver and blue squares; Oceanen's painted square; Haga's east entrance |
 | [wall-paintings.md](wall-paintings.md) | Nine very large wall paintings with address, house and size, none in the game; the hotel front by the moat; the pool that hangs out of Gothia Towers |
@@ -114,7 +116,7 @@ pages written before 24 December 2026, 15:30 UTC have the old ones. **The coordi
 | Eriksberg | -2912,150, 62 m up; -2950,330; -3060,900, 70 m up | Houses right since #756, on bare lawn; the shipyard's halls since #847; on Pier 4 the ship is missing and the white sheds are flats | eriksberg, botanic-pool-ship-hotel |
 | Ullevi | 1060,215; 900,330 | Right since #696 | ullevi |
 | Valhalla: bath, halls, football ground | 1492,905; 1325,775; 1330,1010 | Right since #713 and #737; no lines, lawn for a car park | valhalla |
-| Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719, the restaurant since #815; small single trees | tradgardsforeningen |
+| Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719, the restaurant since #815, the Palm House since #1087; small single trees | tradgardsforeningen |
 | Gamla Ullevi | 690,95; 560,130, 80 m up | Right since #761 | landmarks-compared |
 | Vasaplatsen | 165,860 | Round-topped dormers are missing | landmarks-compared |
 | Sveahuset, Västra Hamngatan | -203,221 | A white house of six floors for a pink-brown stone palace of three | sveahuset |
@@ -189,6 +191,9 @@ pages written before 24 December 2026, 15:30 UTC have the old ones. **The coordi
 | Färjenäs café | -3900,1303 | Grey boards and a shop front for red brick and white boards | museum-theatre-moat-from-above |
 | The moat from the air | 160,-138, 317 m up | Clear since #1112; loose trees, pale streets | museum-theatre-moat-from-above |
 | Kungsportsplatsen | 141,321 | Cream and five storeys for grey-beige and three under a black tile roof; the glass-fronted hotel at Kungstorget is an old cream house | curiosa-artilleriet-old-library, botanic-pool-ship-hotel |
+| The department store's block | 99,214; 216,150 | One red-brown office for six different houses | kvarteret-varnamo |
+| Frihamnen's basin | -537,-1092 | Everything in its place; water without reflections, a wall for a stony shore | haga-cafe-frihamnen-bjorngardsvillan |
+| Björngårdsvillan | -1296,2412; -1125,2440, 85 m up | Closed white box for an open veranda | haga-cafe-frihamnen-bjorngardsvillan |
 | The moat below Kungsportsbron | 186,476; 235,420 | The restaurant boat is right since #1020 | moat-boat-and-the-book |
 | The Book, Lisebergsgatan | 1665,1775 | Built since (#964) | moat-boat-and-the-book |
 | Gathenhielmska huset | -1935,985; -1920,943 | Right since #994 | moat-boat-and-the-book |

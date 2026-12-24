@@ -239,6 +239,14 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | square-hotel | goteborg.com guides (`Avalon-2024-Nicklas-Locksen240517`) | Nicklas Locksen, © | May 2024 (a) | Corner of the hotel at Kungstorget | 128,364 / 308 |
 | crane-containers | goteborg.com guides (`Vassen_Peter-Kvarnstrom_2605-3`) | Peter Kvarnström, © | May 2026 (a) | Crane 10, crane 11 behind, painted containers | -835,-212 / 163 |
 | haga-corner | goteborg.com guides (`Restaurang-Solrosen_Ellinore-Wagnervik_260709-1`) | Ellinore Wagnervik, © | Jul 2026 (a) | Two-coloured brick corner in Haga | -612,928 / 35 (a) |
+| varnamo-report | [heritage report on the block (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/FB8A6137E8600F30C1258B1F0041C877/$File/04.%20Kulturmiljoutredning.pdf), pp. 14–21 | Antiquum AB, © | report 2023, winter | The six houses of kvarteret Värnamo, close views of stone and copper, façade drawings | 99,214 / 42 (seen from the south; the report's main picture is from the north-west) |
+| fredsgatan-entrance | goteborg.com guides (`NK_Varen_entre_13-1_beskuren43`) | not named, © | spring (a, file name), dusk | The store's entrance on Fredsgatan | 216,150 / 318 (a) |
+| frihamnen-water | goteborg.com guides (`bastun-i-frihamnen_4-juli-2024-emma-backman`) | Emma Backman, © | 4 Jul 2024 (a, file name) | Sauna, pool and Karlatornet across the basin | -537,-1092 / 241 (a) |
+| haga-cafe | goteborg.com guides (`jacobscafe-43-1`) | not named, © | summer, before 2021 (a) | Brick houses and awnings on Haga Nygata | -551,977 / 290 (a) |
+| slottsskogen-walpurgis | goteborg.com guides (`Valborg-Slottsskogen_Happy-Visuals_2205_8`) | Happy Visuals, © | spring 2022 (a) | Björngårdsvillan and the meadow from the air | -1125,2440, 85 m up / 284 (a) |
+| tower-pool | goteborg.com guides (`pool-upperhouse-43`) | not named, © | date unknown, evening | The hotel towers' glass and pool, Korsvägen below | 1436,1108, 72 m up / 278 (a) |
+| villa-garden | goteborg.com guides (`host-goteborg-43.psdBild-4`) | not named, © | autumn (a) | The director's villa from its lawn | 549,139 / 324 (a) |
+| palmhouse-ground | goteborg.com guides (`kryssning_palmhuset_Bildbyran_2609_0090`) | Bildbyrån, © | Sep 2026 (a) | The Palm House from the ground | not placed |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)

@@ -11,7 +11,7 @@ Sources: [tradgard-air], [tradgard-fountain], [tradgard-gate], 2023 and 2026, an
 |---|---|---|---|
 | **The director's villa** | 528,111 | **Ochre-orange plaster or boards, two floors**, low red tile roof with two chimneys, wide white eaves. On both gables a **porch on pairs of pale columns** with a balcony on top; dark red windows and doors. The long side is half hidden by pear trees trained flat on the wall. About 8 m to the eaves (a) | Red brick town house, four floors, 13.3 m (guessed height) |
 | **Greenhouse** | 569,129 | A row of low glasshouses with white frames and **white-shaded glass roofs**, one taller square house with a hipped roof and lantern | A beige box without windows |
-| Palm House | 534,182 | White iron, clear to milky glass. The north side stands on a red brick base | Close. The glass is more blue and darker |
+| Palm House | 534,182 | White iron, clear to milky glass. The north side stands on a red brick base | Right since #1087 |
 | **Fountain square** | round basin, about 497,260 (a) | A jet and small bowl in the middle, a low clipped hedge round it, then lawn with **round and oval beds in pink, red and white** `#a16354`, palms in the grass in summer. Round the edge a ring of white benches | A flat grey disc in the lawn |
 | Old rose garden | between villa and Palm House | Waist to man-high rose bushes in long beds, narrow straight gravel paths | Lawn |
 | Shore path along the moat | 395,250 | A winding path under willows and poplars leaning over the water, gaps in the trees since the 2000s (w) | Paths on a green slope, few trees near the water |
@@ -41,6 +41,8 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 - The gatehouse and seed shop at Slussgatan are pale ochre with dark brown details (w).
 
 **Built since:** the main paths are 4 m wide, smooth and pink-grey with a sharp grass edge, those of the rose gardens stay narrow (`src/core/garden.js`); globe lamps on dark red posts with green leaves.
+
+**Built since #1087, looked at on d5613b34:** glass, frames, height, lanterns and porch are right; of the list below the wide gravel yard, the oval lawns and the belt of trees are left.
 
 **The Palm House from the south-east**, photo [palm-air], October 2022, low sun, from about 598,191, 19 m up, yaw 278 (Karlatornet, then being built, falls on the same spot in the game). *Game* on a42af9c9, Standard: plan and proportions right. Left:
 - **Glass**: you see through the upright walls to the plants; the vaults are milky, pink-grey against the light and grey-blue `#636671` in shade. The game's is dark green below and even blue above.
