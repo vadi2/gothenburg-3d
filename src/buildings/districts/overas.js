@@ -39,7 +39,7 @@ export const LOOKS = {
   // The garden of Wilhelmsberg, 1973.
   ovBrickVilla: render({ walls: ['#8a5a48', '#7f5243'], brick: 1 }),
   // Överås, 1861: smooth pale plaster, a roof of green copper with a flat middle.
-  ovOveras: { style: STONE, walls: [PLASTER], sheet: COPPER, skirt: [5, 1.8, '#4a4c50'] },
+  ovOveras: { style: STONE, dormers: 0, walls: [PLASTER], sheet: COPPER, skirt: [5, 1.8, '#4a4c50'] },
   ovOverasTower: { style: STONE, walls: [PLASTER], sheet: COPPER, roof: 'pyramidal', pitch: 0.4 }, // over the entrance, with eight sides
   ovOverasBay: { style: STONE, walls: [PLASTER], roof: 'flat', cap: '#e6e1d2' },
   // Wilhelmsberg, about 1870: pale brick over a basement, rooms in a steep roof of slate, round towers.

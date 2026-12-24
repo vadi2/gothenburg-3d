@@ -1,7 +1,7 @@
 """What the ground between the houses of Överås and Kärralund is made of: gardens where the game paves, school yards where it has lawn.
 
 Usage: python3 -I pipeline/yards_east.py [DATA_DIR]   (default: public/data)
-Needs: pip install numpy shapely. Run it after build_terrain.py, car_park_ground.py and pitches.py; running it again changes nothing.
+Needs: pip install numpy shapely. Run it after build_terrain.py, estate_lawns.mjs, garden_ground.py, car_park_ground.py and pitches.py; running it again changes nothing.
 build_terrain.py paves wherever houses stand close together. Here they are rows with a garden to each house, and only the patio houses,
 the tennis halls and a few courts stand on paving. The outlines of the school yards are read off the city's aerial photo of 2025
 (docs/reference/overas.md, karralund.md), to a metre or so: asphalt goes to car-parks.json, whose ground is asphalt without any bays, gravel to landuse.json.
@@ -124,11 +124,17 @@ def main(data):
 
     path = data / "landuse.json"
     layer = json.loads(path.read_text())
-    # The map has neither of the two here, so all of them are from an earlier run.
-    layer["landuse"] = [o for o in layer["landuse"] if o["c"] not in (LAWN, "gravel") or not AREA.contains(shape(o["r"]))]
+    # The map has neither of the two here, so all of them should be from an earlier run; one that is not like any new one is named below.
+    old = [o for o in layer["landuse"] if o["c"] in (LAWN, "gravel") and AREA.contains(shape(o["r"]))]
+    layer["landuse"] = [o for o in layer["landuse"] if o not in old]
     gravel = [{"r": [flat(r)], "c": "gravel"} for r in GRAVEL]
     lawns = gardens(data, layer["landuse"], segments, [shape(a) for a in ours])
     layer["landuse"] += gravel + [{"r": corners(g), "c": LAWN} for g in lawns]
+    new = shapely.union_all([shape(o["r"]) for o in layer["landuse"][-len(gravel) - len(lawns):]])
+    for o in old:
+        g = shape(o["r"])
+        if g.intersection(new).area < g.area / 2:
+            print(f"Taken away, did somebody else put it there? {o['c']}, {g.area:.0f} m2 at {g.centroid.x:.0f}, {g.centroid.y:.0f}")
     pack.write_layer(path, layer)
     print(f"{len(lawns)} gardens, {sum(g.area for g in lawns) / 1e4:.1f} ha; {len(ours)} asphalt yards, {len(gravel)} of gravel")
 
