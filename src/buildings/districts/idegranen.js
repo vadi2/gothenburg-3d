@@ -14,7 +14,7 @@ const WHITE = '#e2e3df', DARK = '#565b60', PALE = '#d9dcdb';
 export const LOOKS = {
   idRed: tower('#c9bc99', '#9a4438', DARK),
   // Balconies on its long walls only: a low building stands against the others in the north.
-  idPanels: tower('#b7a079', WHITE, PALE, { bands: { col: '#d3d5d2', from: -0.2, to: 0.27 } }, 13),
+  idPanels: tower('#b7a079', WHITE, PALE, { bands: { col: '#d3d5d2', from: -0.2, to: 0.27 } }, 14),
   idGreyDark: tower('#c1beb2', WHITE, DARK),
   idGreyPale: tower('#c1beb2', WHITE, PALE),
   idFifth: { style: LAMELLA, walls: ['#d8d6cd'], roof: 'flat', cap: '#aeb4b6', deck: ['#a3aaad'], balcony: { cols: [WHITE], every: 3, min: 7 } },
