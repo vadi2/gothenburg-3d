@@ -79,8 +79,6 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T28** The city's base map (Baskarta, CC0) has about 200 km of surveyed hedges on this map; cemeteries and parks use 23 km of them. Most of the
   rest stand between houses, where the game places its own. `surveyed()` in `pipeline/cemetery_hedges.py` reads them all; `park-hedges.js`
   shows how to plant them (it does so for the parks only).
-- **T40** Backaplan: in the city's aerial photo of 2025 the house at (-1130,-2297) covers only a corner of a hall, and the houses at (-1047,-2288) and (-1030,-2205) are missing.
-- **T40** Ringön: three more houses that are gone in the city's aerial photo of 2025 and that #972 leaves standing: (843,-1565), (109,-1376), (473,-1867).
 - **T08** Ringön, the shipyard by the floating docks (650,-1400): its five cranes (two level-luffing, three tower cranes) are missing.
 - **T23** Skårs kyrka (2371, 1819) is a low barn with a hipped roof. Really a brick gable under a steep dark roof that comes down almost to the ground, a flat wing to the west and an open bell tower: a box of sheet on four white posts. See `docs/reference/skar.md`.
 - **T07** `roof_colours.py`: in a corner of Skår (2490 to 2590, 2080 to 2120, and 2750, 2113) the aerial photo leans north, the script expects south, and black and brown roofs got the near-white of the walls below them. Set by hand in `districts/skar.js`; look for the same along other seams between strips: a colour far from that at the middle of the outline gives them away.
