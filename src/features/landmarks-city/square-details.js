@@ -19,9 +19,6 @@ const corners = (THREE, h, c) => new THREE.Shape([[h, c - h], [h, h - c], [h - c
 /** Two figures, each cast twice, on plinths up the broad steps. */
 export const bronzes = () => [['youth', [-24.6, 11.35]], ['bather', [-10.25, 25.7]]].map(([name, at]) => [name, at.map((x) => ({ k: 0.76, x, y: 3.95, z: -17, yaw: x * -0.017 }))]);
 
-/** Trees on the side terraces, as places in the frame of the square: two before Konsthallen, and a guess of the same in the east. */
-export const TREES = [[24.4, 15.5], [24.4, 27], [-26, 18], [-26, 28]];
-
 export function buildSquareDetails(THREE, p, { ground, fence, fine, urns }) {
   for (const [, places] of bronzes()) for (const { x, z } of places) {
     p.block(x - 0.38, x + 0.38, 0, 3.8, z - 0.38, z + 0.38, PLINTH); p.block(x - 0.45, x + 0.45, 3.8, 3.95, z - 0.45, z + 0.45, C.graniteDark);

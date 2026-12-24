@@ -4,7 +4,7 @@
 // Frame: +x runs west, +z down the axis to Poseidon and Avenyn, y = 0 is the paving of the upper terrace.
 import { C, KIND, paint } from '../../core/landmark-kit.js';
 import { ringBounds } from '../../core/geo.js';
-import { TREES, buildSquareDetails } from './square-details.js';
+import { buildSquareDetails } from './square-details.js';
 
 export const GOTA = { x: 805.49, z: 1173.34, rot: Math.atan2(-0.6114, -0.7913), street: -7.4 }; // street: behind Poseidon
 const COS = Math.cos(GOTA.rot), SIN = Math.sin(GOTA.rot);
@@ -33,8 +33,8 @@ const curveAt = (z) => { for (let i = 1; i < CURVE.length; i++) if (z < CURVE[i]
 
 /** Where the stone lies below our smooth ground, the ground is taken out: convex quads for terrain-trenches.js. */
 export const HOLES = [
-  [-50.6, -71.2, -39.6, -71.2, -39.6, -19.6, -50.6, -19.6], [-50.6, -19.7, 29.6, -19.7, 29.6, 12, -50.6, 12], [-50.9, 12, 29.6, 12, 29.6, 33, -50.9, 33], [-43.1, 33, 29.6, 33, 29.6, 39.3, -43.1, 39.3],
-  [29.6, -19.7, 40.4, -19.7, 43, -13, 29.6, -13], [29.6, -13, 43, -13, 41.4, -7.1, 29.6, -7.1],
+  [-50.6, -71.2, -39.6, -71.2, -39.6, -19.6, -50.6, -19.6], [-50.6, -19.7, 30.8, -19.7, 30.8, 12, -50.6, 12], [-50.9, 12, 30.8, 12, 30.8, 33, -50.9, 33], [-43.1, 33, 30.8, 33, 30.8, 39.3, -43.1, 39.3],
+  [30.8, -19.7, 40.4, -19.7, 43, -13, 30.8, -13], [30.8, -13, 43, -13, 41.4, -7.1, 30.8, -7.1],
 ].map((q) => [0, 2, 4, 6].flatMap((i) => gotaWorld(q[i], q[i + 1])));
 
 /** Height of the stone at a point, steps taken as slopes; undefined beside it. The bike and the people go by this. `park` = height at the top of the steps in from the park. */
@@ -270,7 +270,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
       rail([[s * 9.6, y, z1 + 0.15], [s * 9.6, plaza(z0), z0 - 0.35]]); rail([[s * 6.6, y3, z3 + 0.1], [s * 6.6, y, z2 - 0.3]]);
       for (const z of [18.5, 25]) rail([[s * (side[0] - 0.2), y, z], [s * (side[1] + 0.2), plaza(z), z]]);
       // Benches in the shade of the trees.
-      for (const z of [18, 24]) { for (const o of [-0.7, 0.7]) p.box(0.42, 0.4, 0.1, C.dark, s * 20.4, plaza(z) + 0.2, z + o); for (const o of [-0.16, 0, 0.16]) p.box(0.13, 0.05, 1.9, C.wood, s * 20.4 + o, plaza(z) + 0.43, z); box(s * 20.4 - 0.22, s * 20.4 + 0.22, z - 0.95, z + 0.95); }
+      for (const z of [18, 24]) { for (const o of [-0.7, 0.7]) p.box(0.42, 0.4, 0.1, C.dark, s * 18.6, plaza(z) + 0.2, z + o); for (const o of [-0.16, 0, 0.16]) p.box(0.13, 0.05, 1.9, C.wood, s * 18.6 + o, plaza(z) + 0.43, z); box(s * 18.6 - 0.22, s * 18.6 + 0.22, z - 0.95, z + 0.95); }
     }
     rail([[0, y, z1 + 0.15], [0, plaza(z0), z0 - 0.35]]); rail([[0, y3, z3 + 0.1], [0, y, z2 - 0.3]]);
     flight(7, y, y3, (i, h) => p.block(-half, half, FOOT, h, z2 - 0.3, z2 + ((z3 - z2) * (i + 0.02)) / 6, i % 2 ? C.step : C.granite));
@@ -298,9 +298,9 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     }
     centres.forEach((c, i) => {
       // Lit reveal, a raised brick rim round the arch, and the pier's granite foot.
-      const lining = archPath(THREE.Shape, c, w + 0.02, y0, top + 0.01); lining.holes.push(archPath(THREE.Path, c, w - 0.05, y0 + 0.01, top - 0.025));
+      const lining = archPath(THREE.Shape, c, w + 0.02, y0 - 0.2, top + 0.01); lining.holes.push(archPath(THREE.Path, c, w - 0.05, y0 - 0.19, top - 0.025));
       p.add(new THREE.ExtrudeGeometry(lining, { depth: thick - 0.25, bevelEnabled: false, curveSegments: 12 }), LOGGIA, M().makeTranslation(0, 0, front - thick));
-      const rim = archPath(THREE.Shape, c, w + 0.5, y0, top + 0.25); rim.holes.push(archPath(THREE.Path, c, w + 0.02, y0 + 0.01, top + 0.01));
+      const rim = archPath(THREE.Shape, c, w + 0.5, y0 - 0.9, top + 0.25); rim.holes.push(archPath(THREE.Path, c, w + 0.02, y0 - 0.89, top + 0.01));
       p.add(new THREE.ExtrudeGeometry(rim, { depth: 0.1, bevelEnabled: false, curveSegments: 12 }), DIM, M().makeTranslation(0, 0, front));
       const f = face(p, c, back, 0, 1), wy = 13.8;
       f.box(0, wy, 0.06, 2.35, 2.35, 0.14, GARLAND); f.box(0, wy, 0.1, 2.02, 2.02, 0.12, LOGGIA); p.window(c, back + 0.12, 0, 1, wy - 0.9, 1.8, 1.8, false, PANE, 0.06);
@@ -371,7 +371,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
       for (let q = 0, m = Math.round(l / 0.32); q < m; q++) p.box(0.055, 1.4, 0.055, ZINC, ...at((q + 0.5) / m, eave + 0.8));
     }
     // In every arch a lion striding along a stone console; the first holds the door.
-    for (const z of arches) lion(z - Z, 4.55, -deep);
+    for (const z of arches) lion(z - Z, 5, -deep);
     for (let z = -0.6; z < 36; z += 4.47) f.box(z - Z, eave - 1.45, 0.01, 0.28, 0.28, 0.05, C.dark);
     for (let x = 32; x < 43; x += 4.5) p.box(0.28, 0.28, 0.05, C.dark, x, eave - 1.45, 36.95);
     { // the door: three steps, a segmental gneiss portal and an oak double door deep inside it
@@ -380,8 +380,8 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
       const o = portal(1.58, 2.5); o.holes.push(new THREE.Path(portal(1.26, 2.38).getPoints(8)));
       f.add(new THREE.ExtrudeGeometry(o, { depth: 0.5, bevelEnabled: false, curveSegments: 8 }), GNEISS, M().makeTranslation(u, g + 0.45, -deep)); f.add(new THREE.ShapeGeometry(portal(1.3, 2.4), 8), DARK, M().makeTranslation(u, g + 0.45, -deep + 0.03));
       for (const e of [-1, 1]) { f.box(u + e * 0.46, g + 1.6, -deep + 0.1, 0.88, 2.3, 0.08, '#7a4327'); for (const [y, h] of [[1, 0.7], [2.05, 1]]) f.box(u + e * 0.46, g + y, -deep + 0.15, 0.6, h, 0.04, '#6a3820'); f.box(u + e * 0.08, g + 1.5, -deep + 0.2, 0.04, 0.3, 0.06, C.gold); }
-      sign('KONSTHALLEN', X + deep * 0.999, 3.75, arches[0], ...turn, 0.46, 1.12);
-      lights.push(['Götaplatsen', X + 0.2, g + 2.9, arches[0], ...turn]);
+      sign('KONSTHALLEN', X + u * 0.0123 + deep, 3.55, arches[0], ...turn, 0.46, 1.12);
+      lights.push(['Götaplatsen', X, g + 3.1, arches[0], ...turn]);
     }
     { const u = 9.35 - Z; f.box(u, 4.6, 0.12, 2.7, 4.4, 0.05, '#8d9196'); f.add(new THREE.CircleGeometry(0.8, 24), '#2a2d31', M().makeTranslation(u, 5.3, 0.16)); f.add(new THREE.RingGeometry(0.95, 1.05, 28), '#e4e2dc', M().makeTranslation(u, 5.3, 0.16)); f.box(u, 3.4, 0.16, 1.7, 0.26, 0.01, '#f0eee8'); f.box(u, 3, 0.16, 1.1, 0.12, 0.01, '#f0eee8'); } // an invented exhibition
     // South side, towards the museum: small barred windows. On the roof: glass over the galleries.
@@ -422,14 +422,12 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     sheet.setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: pos.length / 2 }, (_, i) => [pos[2 * i], level + 1, pos[2 * i + 1]]).flat(), 3));
     sheet.setIndex(Array.from({ length: pos.length / 8 }, (_, i) => [0, 1, 2, 0, 2, 3].map((k) => 4 * i + k)).flat());
     const over = new THREE.Mesh(sheet, new THREE.MeshBasicMaterial({ color: new THREE.Color(0, 0, 9), side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
-    over.name = 'Götaplatsen, no grass'; over.layers.set(2); over.renderOrder = 2.7; over.frustumCulled = false; over.userData.noTile = true;
+    over.name = 'stone-over-holes'; over.layers.set(2); over.renderOrder = 2.7; over.frustumCulled = false; over.userData.noTile = true;
     ctx.scene.add(over);
     // Bikes and people use the stairs too. The streets are already laid by then.
     ctx.onUpdate(function raise() {
       if (raise.done) return;
       raise.done = true;
-      // The trees are planted by trees.js with all the others: this runs before its own wait for the same file is over.
-      ctx.load('trees').then(({ trees }) => { for (const [x, z] of TREES) { const [u, v] = gotaWorld(x, z); trees.broad.push(Math.round(u * 10), Math.round(-v * 10)); } }).catch(() => {});
       const { at, reach, edge, top, slope } = poseidon, corners = [[-51, -71.3], [43.4, -71.3], [43.4, 39.6], [-51, 39.6]].flatMap((v) => gotaWorld(...v));
       ctx.raiseGround((wx, wz, h) => {
         const round = Math.hypot(wx - at.x, wz - at.z) - edge;
