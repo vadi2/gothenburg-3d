@@ -16,9 +16,10 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 
 /**
  * Generator: pauses often. tools: what placeRows (place.js) knows. free(x, z): is this spot off every way and thing?
- * add(x, z, dx, dz, len, kind, sort, luck, h): puts a row there; kind 'hedge', 'fence' or 'wall'. Returns { villas, doors }.
+ * add(x, z, dx, dz, len, kind, sort, luck, h): puts a row there; kind 'hedge', 'fence' or 'wall'. surveyed(x, z): do
+ * the real ones stand there already, so that none is put up? Returns { villas, doors }.
  */
-export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, far }) {
+export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, far, surveyed }) {
   const villas = new Grid(24), drives = new Grid(24), doors = new Grid(24);
   let n = 0;
   for (const b of ctx.buildings.data) {
@@ -30,7 +31,7 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
     const x = (box[0] + box[2]) / 2, z = (box[1] + box[3]) / 2;
     if (Math.hypot(x, z) < far || skip(x, z)) continue;
     if (!villa) { drives.insert([x, z], x, z, x, z); continue; }
-    const t = hash(x, z, 31), kind = t < 0.46 ? 'hedge' : t < 0.73 ? 'fence' : t < 0.91 ? 'wall' : null;
+    const t = hash(x, z, 31), kind = surveyed(x, z) ? 'surveyed' : t < 0.46 ? 'hedge' : t < 0.73 ? 'fence' : t < 0.91 ? 'wall' : null;
     villas.insert({ gates: [], way: null, box, ring, x, z, kind, luck: hash(x, z, 32), h: kind === 'hedge' ? 0.95 + 0.6 * hash(x, z, 33) : 1, half: Math.max(box[2] - box[0], box[3] - box[1]) / 2, drive: hash(x, z, 34) < 0.5 ? 1 : -1 }, ...box);
   }
   const e = ctx.buildings.entrances;
@@ -56,7 +57,7 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
       const now = m <= L ? what(ax + dx * m, az + dz * m) : null;
       if (now !== who || (who && m - from >= LONGEST)) {
         const to = now === who ? m : m - STEP, len = to - from;
-        if (who && len >= SHORTEST) add(ax + (dx * (from + to)) / 2, az + (dz * (from + to)) / 2, dx * turn, dz * turn, len, who.kind, sort, who.luck, who.h);
+        if (who && who.kind !== 'surveyed' && len >= SHORTEST) add(ax + (dx * (from + to)) / 2, az + (dz * (from + to)) / 2, dx * turn, dz * turn, len, who.kind, sort, who.luck, who.h);
         from = now === who ? to : m; who = now;
       }
       if (m > L) return;
@@ -94,7 +95,7 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
         }, 'plot', -side); // the posts of a fence stand on the inside
         yield;
         for (const [x, z, v] of borders) {
-          if (!v.kind) continue;
+          if (!v.kind || v.kind === 'surveyed') continue;
           const at = v.kind === 'wall' ? { ...v, kind: 'hedge', h: 1.2 } : v; // no one builds a stone wall towards the neighbour
           along(x + nx * 0.7, z + nz * 0.7, nx, nz, 13, (a, b) => (free(a, b) && !crowded(a, b, 0.7) && ![1.1, -1.1].some((o) => ctx.blockedAt(a + dx * o, b + dz * o)) ? at : null), 'border');
         }
