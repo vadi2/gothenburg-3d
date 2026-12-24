@@ -15,6 +15,7 @@ const PIECE = 60;  // m of cliff in one mesh
 const MOVE = 8;    // m the camera may move before it is decided again what is built and shown
 const KEEP = 1.25; // times its reach: from there on a piece is thrown away
 const BUMP = 3;    // m between the points for the bike
+const WORN = 0.25; // 0: every face is flat, like broken stone; 1: no edge is left
 const LIFT = 0.12; // m above the ground at which the top still counts as rock to stop at
 const BACK = 7, OVER = 1.6; // of the mapped cliffs, where they have room for it: see below
 
@@ -166,33 +167,40 @@ function bumps(line, ground) {
   return rings;
 }
 
-/** The faces of one piece. No shared corners: every face is flat, like broken stone. */
+/** The faces of one piece. Colour and moss run on from face to face; the light does so only by WORN, so that the blocks keep their edges. */
 function build(THREE, { line, from, to }, ground, step) {
-  const n = Math.max(2, Math.round((to - from) / step)), wall = Math.max(3, Math.round(5 / step)), top = Math.max(4, Math.round(line.back * 0.8 / step) + 2);
-  const columns = Array.from({ length: n + 1 }, (_, i) => { const c = column(line, from + (to - from) * i / n, ground, wall, top); return c.points.map(([d, y]) => [c.x + c.nx * d, y, c.z + c.nz * d]); });
-  const position = new Float32Array(n * (wall + top) * 18), color = new Float32Array(position.length);
-  let k = 0;
-  const face = (a, b, c) => {
-    const shade = paint(a, b, c);
-    for (const p of [a, b, c]) { position.set(p, k); color.set(shade, k); k += 3; }
-  };
-  for (let i = 1; i <= n; i++) {
-    const [a, b] = line.side > 0 ? [columns[i - 1], columns[i]] : [columns[i], columns[i - 1]];
-    for (let j = 1; j < a.length; j++) {
-      if ((i + j) % 2) { face(a[j - 1], a[j], b[j]); face(a[j - 1], b[j], b[j - 1]); } else { face(a[j - 1], a[j], b[j - 1]); face(a[j], b[j], b[j - 1]); }
+  // An even number, so that the next piece halves its squares along the same diagonals.
+  const n = 2 * Math.max(1, Math.round((to - from) / step / 2)), wall = Math.max(3, Math.round(5 / step)), top = Math.max(4, Math.round(line.back * 0.8 / step) + 2), rows = wall + top + 1;
+  // One column more at either end, for the light only: there the next piece goes on.
+  const at = new Float32Array((n + 3) * rows * 3), shade = new Float32Array(at.length), faces = [], strip = (rows - 1) * 6;
+  for (let i = 0; i < n + 3; i++) {
+    const { x, z, nx, nz, points } = column(line, from + (to - from) * (i - 1) / n, ground, wall, top);
+    points.forEach(([d, y], j) => at.set([x + nx * d, y, z + nz * d], (i * rows + j) * 3));
+  }
+  for (let i = 1; i < n + 3; i++) {
+    const [a, b] = line.side > 0 ? [(i - 1) * rows, i * rows] : [i * rows, (i - 1) * rows];
+    for (let j = 1; j < rows; j++) {
+      const a0 = a + j - 1, a1 = a + j, b0 = b + j - 1, b1 = b + j;
+      if ((i + j) % 2) faces.push(a0, a1, b0, a1, b1, b0); else faces.push(a0, a1, b1, a0, b1, b0);
     }
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(position, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(color, 3));
-  g.computeVertexNormals();
+  const joined = new THREE.BufferGeometry();
+  joined.setAttribute('position', new THREE.BufferAttribute(at, 3));
+  joined.setIndex(faces);
+  joined.computeVertexNormals();
+  const up = joined.attributes.normal.array;
+  for (let p = 0; p < at.length; p += 3) shade.set(paint(at[p], at[p + 1], at[p + 2], up[p + 1]), p);
+  joined.setAttribute('color', new THREE.BufferAttribute(shade, 3));
+  joined.setIndex(faces.slice(strip, -strip));
+  const g = joined.toNonIndexed(), normal = g.attributes.normal.array, soft = normal.slice();
+  g.computeVertexNormals(); // no corner is shared any more: now the normal of each face
+  for (let i = 0; i < normal.length; i++) normal[i] = normal[i] * (1 - WORN) + soft[i] * WORN;
+  g.normalizeNormals();
   return g;
 }
 
-/** Grey stone, the colour of the bare rock round it (rock() in terrain.js), with moss where a face looks up. */
-function paint([ax, ay, az], [bx, by, bz], [cx, cy, cz]) {
-  const e = [bx - ax, by - ay, bz - az], f = [cx - ax, cy - ay, cz - az];
-  const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], up = n[1] / (Math.hypot(...n) || 1);
-  const wide = noise(ax / 2.3 + ay, az / 2.3 - ay, 9), moss = smooth((up - 0.45 + 0.45 * wide) / 0.35) * 0.85, k = 0.85 + 0.2 * noise(ax / 0.8, az / 0.8 + ay / 0.8, 10) + 0.12 * wide;
+/** Grey stone, the colour of the bare rock round it (rock() in terrain.js), with moss where it looks up. */
+function paint(x, y, z, up) {
+  const wide = noise(x / 2.3 + y, z / 2.3 - y, 9), moss = smooth((up - 0.45 + 0.45 * wide) / 0.35) * 0.85, k = 0.85 + 0.2 * noise(x / 0.8, z / 0.8 + y / 0.8, 10) + 0.12 * wide;
   return [0.225, 0.217, 0.207].map((c, i) => k * (c * (1 - moss) + [0.105, 0.135, 0.05][i] * moss));
 }
