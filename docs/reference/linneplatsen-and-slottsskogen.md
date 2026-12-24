@@ -73,3 +73,28 @@ minigolf course: bright green felt, dark red-grey boulders. *Game*: a dark house
 - **Karlsrodammen**, the pond (-895,2130 facing yaw 8): still, brown-olive, `#898677` where it mirrors a pale sky and bushes; reeds, willows and shrubs hang over the edge; a wooden jetty.
   *Game*: grey-blue, a bare edge, nearly white from the air.
 - **Small things**: red-brown stained picnic tables, white wire litter bins, information boards, e-scooters at the gate; street signs in blue enamel with white letters on a pale grey post.
+
+## The hedge labyrinth (T46)
+By Museivägen, about x -1115, z 2070. From the city's aerial photos of 2023 and 2025 at full sharpness (`orto_2023`, `orto_2025`), and labyrinthlocator.org:
+- About 26 m across, a mosaic of 2000 by Lisa Larsdotter in the middle, always open.
+- Seven round lanes, about 0.7 m wide, trodden ground, 2.4, 4.1, 5.4, 7.0, 8.4, 9.9 and 11.4 m from the middle. OpenStreetMap has them and the openings between them as footways.
+- Between them clipped evergreen hedges 0.7 to 1 m wide. How high, no source says: the shadow gives about 1.7 m.
+- Ways in from the north-east, north-west and east. A second hedge goes round the west and south sides, and a gravel path between the two.
+- Not in the game yet: the dead ends inside the lanes, the mosaic, and the way in to it through the innermost hedge (not on the map).
+
+## The animal park (T46, 24 December 2026)
+
+Fences: the city's survey (Baskarta, "Staket"): 2.5 km round the pens on the ridge, 0.5 km round the children's zoo. In the south 0.2 km of wall ("Mur")
+closes the pens; that a fence stands on it is assumed. Animals: points and boards in
+OpenStreetMap, and the list of species on the city's page about the park. World x, z of each:
+
+| Animal | Where | Animal | Where |
+|---|---|---|---|
+| Fallow deer | -1659, 2210 | Gute sheep | -1552, 2357 |
+| Red deer (board) | -1686, 2204 | Harbour seals, Säldammen | -1470, 2580 |
+| Elk | -1603, 2418 | Humboldt penguins | -1787, 2487 |
+| Linderöd pigs | -1613, 2366 | Swedish yellow ducks | -1776, 2493 |
+| Helsinge sheep, hens | -1611, 2348 | Öland geese (board) | -1643, 2535 |
+
+Gotland ponies are ridden at the children's zoo, in the ring at -1395, 2492. **Not known:** how many there are of each, the height of the fences (2 m
+is a guess, the wooden rails 1.1 m too), what the fences and walls round the penguins look like (the survey has lines there, not used yet), and where the reindeer, goats, rabbits and peafowl on the city's list live: they are not in the game.
