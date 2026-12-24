@@ -52,8 +52,8 @@ Which roof a house gets: the shape that a person tagged on the map (`rs`, 4,900 
 `pipeline/set_roofs.py` puts that into `buildings.json` and needs no download. The program learnt from tagged roofs and from 360 that were read by eye
 (`pipeline/roofs-by-eye.json`: x, y, pitched). A wrong roof is best corrected by a line there: it goes before what the program thinks.
 
-More examples did not make the program better at the roofs it was unsure of, 30% of the wall area without a tag. So 213 of the largest of these
-were read by eye as well (a fourth value 0: a result, not an example to learn from): 47 of them were drawn wrong, 1 still is, because a table in
+More examples did not make the program better at the roofs it was unsure of, 30% of the wall area without a tag. So 212 of the largest of these
+were read by eye as well (a fourth value 0: a result, not an example to learn from): 46 of them were drawn wrong, 1 still is, because a table in
 `src/buildings/districts` says so (Fjällskolan).
 
 It was sure about 6,775 roofs; the others keep the rule. With these the game drew 675 houses flat that had a slope, and 255 with a slope that were flat:
