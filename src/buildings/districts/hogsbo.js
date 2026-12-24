@@ -26,7 +26,13 @@ const HOUSES = [
   [-1750, 3655, 'hogsboShed', 32], [-1762, 3674, 'hogsboShed', 27], // small sheds by the tram stop, which the map does not know the height of
   [-1924, 4045, 'hogsboSchool'],
   [-3138, 3717, 'pennygangen'], [-3058, 3732, 'pennygangen'], [-2977, 3746, 'pennygangen'], [-2897, 3760, 'pennygangen'],
-  [-3013, 3623, 'pennygangen'],
+  // The long bent block, in the parts that pipeline/split_blocks.py cuts it into.
+  [-3196, 3715, 'pennygangenStep'], [-3189, 3673, 'pennygangenStep'], [-3181, 3632, 'pennygangenStep'], [-3174, 3592, 'pennygangenStep'],
+  [-3167, 3553, 'pennygangenStep'], [-3152, 3509, 'pennygangenStep'], [-3115, 3501, 'pennygangenStep'], [-3112, 3545, 'pennygangenStep'],
+  [-3119, 3587, 'pennygangenStep'], [-3115, 3634, 'pennygangenStep'], [-3079, 3659, 'pennygangenStep'], [-3046, 3664, 'pennygangenStep'],
+  [-3009, 3658, 'pennygangenStep'], [-2990, 3620, 'pennygangenStep'], [-2977, 3587, 'pennygangenStep'], [-2949, 3593, 'pennygangenStep'],
+  [-2949, 3629, 'pennygangenStep'], [-2937, 3671, 'pennygangenStep'], [-2889, 3692, 'pennygangenStep'], [-2845, 3706, 'pennygangenStep'],
+  [-2836, 3745, 'pennygangenStep'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
