@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
-const LIMITS = { missing: 1030, narrow: 28500, step: 450, wall: 13, post: 42 };
+const LIMITS = { missing: 1030, narrow: 28500, step: 312, wall: 13, post: 42 };
 const IN_METRES = new Set(['missing', 'narrow']);
 const SAYS = {
   missing: 'no path within 5 m of the real one', narrow: 'path narrower than 2 m', step: 'a step of over 6 cm across the way',
@@ -21,7 +21,10 @@ const city = await cityPage({ x: -130, z: -640, t: 14 });
 const source = (f) => readFileSync(new URL(f, import.meta.url), 'utf8').replace(/^(import .*|export .* from .*)$/gm, '').replace(/^export /gm, '');
 const results = await city.page.evaluate(({ routes, ground }) => {
   const drawn = new Function(`${ground}\nreturn surface;`)();
-  const { ctx } = window.__game, me = ctx.player.position, kept = me.clone();
+  const { ctx } = window.__game, floor = ctx.floor;
+  // Pavements are only laid near the camera: ask for them where they will be.
+  ctx.floor = { slab: (x, z) => ctx.heightAt(x, z) + ctx.streetDetails.pavedAt(x, z) };
+  const me = ctx.player.position, kept = me.clone();
   const EVERY = 2, REACH = 5, NARROW = 2, STEP = 0.06, CLOSE = 0.25; // m
   const WAYS = new Set(['cycleway', 'path', 'track', 'footway', 'pedestrian', 'living_street']);
   const OWN = new Set(['cycleway', 'path']);
@@ -78,6 +81,7 @@ const results = await city.page.evaluate(({ routes, ground }) => {
     return { n, metres: Math.round(metres), ...Object.fromEntries(Object.entries(found).map(([c, f]) => [c, places(f)])) };
   });
   me.copy(kept);
+  ctx.floor = floor;
   return all;
 }, { routes, ground: source('../src/core/geo.js') + source('../src/bike/ground.js') });
 
