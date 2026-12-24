@@ -9,39 +9,20 @@
 //   mesh    - a mesh has broken (NaN or infinite) coordinates
 //   baked   - the bridges the build worked out were not used, as something changed the streets or water before (0.5 s slower)
 // Build first (npm run build). Usage: node tests/city.mjs [outDir]. Writes city-report.json.
-import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { cityPage } from './lib/city-page.mjs';
 
 const RIDES = 200;             // landings
 const SAMPLES = 6000;          // points tried for the street check
 const MAX_STEP = 0.5;          // metres of climb between two 0.05 s steps (at most 0.43 m of riding)
 const MAX_BLOCKED = 0.01;      // share of street points inside an obstacle
 
-let pw;
-try { pw = await import('playwright'); } catch {
-  pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
-}
 const out = process.argv[2] || 'test-results';
 mkdirSync(out, { recursive: true });
-const PORT = Number(process.env.TEST_PORT) || 8100 + Math.floor(Math.random() * 900);
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
-let browser, exit = 0;
+let city, exit = 0;
 try {
-  await new Promise((r, j) => {
-    server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
-    server.stderr.on('data', (d) => process.stderr.write(d));
-    server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
-  });
-  browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
-  const pageErrors = [];
-  page.on('pageerror', (e) => pageErrors.push(String(e)));
-  page.on('console', (m) => m.type() === 'error' && pageErrors.push(m.text()));
-  // The test steps the game itself: no frames are drawn.
-  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
-  await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000, polling: 200 });
+  city = await cityPage();
+  const { page } = city;
 
   const r = await page.evaluate(({ RIDES, SAMPLES, MAX_STEP }) => {
     const { ctx, player, land, errors } = window.__game;
@@ -121,6 +102,7 @@ try {
     };
   }, { RIDES, SAMPLES, MAX_STEP });
 
+  const pageErrors = await city.errors();
   const failures = {
     errors: r.errors.length + pageErrors.length > 0,
     rides: r.rides < RIDES,
@@ -136,6 +118,5 @@ try {
   console.log(JSON.stringify(report, null, 1));
   if (report.failed.length) { console.error(`FAIL: ${report.failed.join(', ')} ([x, z, what] lists above; open ?ride&x=..&z=.. to look)`); exit = 1; }
 } catch (e) { console.error(e); exit = 1; }
-await browser?.close();
-server.kill();
+await city?.close();
 process.exit(exit);

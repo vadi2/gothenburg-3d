@@ -11,7 +11,7 @@ const UNEVEN = 0.3;   // m the ground under one may differ
 export const ROW = 0.95; // m between two rows of shrubs
 // Height of the rim and its thickness in m, and its colours, linear.
 export const RIMS = {
-  granite: { high: 0.14, thick: 0.12, paints: [[0.33, 0.32, 0.31], [0.29, 0.27, 0.26]] },
+  granite: { high: 0.14, thick: 0.12, paints: [[0.25, 0.245, 0.24], [0.23, 0.215, 0.205]] },
   concrete: { high: 0.44, thick: 0.13, paints: [[0.44, 0.43, 0.4], [0.37, 0.36, 0.34]] },
   timber: { high: 0.42, thick: 0.1, paints: [[0.2, 0.135, 0.085], [0.23, 0.205, 0.17]] },
   steel: { high: 0.4, thick: 0.035, paints: [[0.2, 0.082, 0.038]] },

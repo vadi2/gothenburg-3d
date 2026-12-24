@@ -2,6 +2,7 @@
 // Opens the map from the street and from the air, looks around, and travels by clicking and tapping streets.
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch { pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'); }
@@ -17,10 +18,10 @@ async function open(query, options = {}) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await startUndrawn(page); // drawing the city takes a third of the processor time, and this test only looks at the maps
   await page.goto(`http://localhost:${PORT}/?only=roads,minimap,bike-share,touch-controls&${query}`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 });
-  // Drawing the city in software takes a third of the processor time, and this test only looks at the maps.
-  await page.evaluate(() => { const r = window.__game.ctx.renderer; r.render = () => {}; window.frames = 0; window.__game.ctx.onUpdate(() => { window.frames++; }); });
+  await page.evaluate(() => { window.frames = 0; window.__game.ctx.onUpdate(() => { window.frames++; }); });
   return {
     page, errors,
     state: () => page.evaluate(() => {
