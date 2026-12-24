@@ -52,7 +52,7 @@ export default {
     const ready = extrudeInWorker({ buildings, grid, runs, landmarks }).catch((err) => {
       console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
       return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs, landmarks);
-    }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, ramps, stats }) => {
+    }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, ramps, stats }) => {
       group.clear();
       tiles.forEach(add);
       if (stacks.length) group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
@@ -78,10 +78,11 @@ export default {
       }
       for (const ring of ramps) ctx.addCollider(Float64Array.from(ring), 'ramp');
       ctx.buildings.entrances = entrances;
+      ctx.buildings.edges = edges;
       Object.assign(ctx.stats, stats);
     });
     ctx.background('buildings', ready);
-    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door); `data` is final at once. */
+    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door) and `edges` (roof edges round Haga Nygata, see extrude.js); `data` is final at once. */
     ctx.buildings = { group, data: buildings, ready };
     ctx.stats.buildings = buildings.length;
   },
