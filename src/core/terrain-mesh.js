@@ -1,5 +1,6 @@
 // The arithmetic of the ground: heights, the tiles of its mesh and the noise in its material.
 // No three.js or ctx here: worker-terrain.js runs this too.
+import { distSqToSegment } from './geo.js';
 import { heightField } from './height-field.js';
 import { Cutter } from './low-water.js';
 
@@ -28,6 +29,7 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
     h[i] = (above[c] = left) * scale;
   }
 
+  stoneQuays(pave, paved, cell, x0, z0);
   const field = heightField({ cols, rows, cell, x0, z0, h, pavedMap: { ...paved, map: pave.slice() } });
   // Each byte holds two maps: how paved (high 4 bits), and how far from any building (low 4 bits).
   const between = (get) => (x, z) => {
@@ -41,6 +43,17 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
   /** 0 = a yard among buildings, 1 = wide open. */
   const openAt = between((i) => pave[i] & 15);
   return { ...field, pavedAt, openAt };
+}
+
+// The canal at Rosenlund, down its middle. The map of paved ground has cells of 32 m and takes the water for half a lawn, which
+// spread over the quays; they are stone and asphalt on both sides (docs/reference/rosenlund-canal.md).
+const STONE = [-780, 597, -715, 625, -645, 690, -600, 708, -490, 725], REACH = 38; // m
+function stoneQuays(pave, { step, cols, rows }, cell, x0, z0) {
+  const side = cell * step;
+  for (let r = Math.max(0, Math.floor((500 - z0) / side)); r <= Math.min(rows - 1, (800 - z0) / side); r++) for (let c = Math.max(0, Math.floor((-850 - x0) / side)); c <= Math.min(cols - 1, (-420 - x0) / side); c++) {
+    const x = x0 + c * side, z = z0 + r * side;
+    for (let i = 0; i + 3 < STONE.length; i += 2) if (distSqToSegment(x, z, ...STONE.slice(i, i + 4)) < REACH * REACH) { pave[r * cols + c] |= 0xf0; break; }
+  }
 }
 
 /** Two flat triangles miss a twisted bilinear cell by up to a quarter of its twist: how fine cell i is split (n x n), and how far its corners sink. */
