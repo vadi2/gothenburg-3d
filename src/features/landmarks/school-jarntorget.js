@@ -20,11 +20,11 @@ export const round = (x, z, n, r, sides) => { const a0 = Math.atan2(n[1], n[0]);
 /** Thin bar seen from both sides. */
 const bar = (f, hex, A, B, w, n) => { const d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], l = Math.hypot(...d), u = [(d[1] * n[2] - d[2] * n[1]) / l, (d[2] * n[0] - d[0] * n[2]) / l, (d[0] * n[1] - d[1] * n[0]) / l].map((v) => (v * w) / 2), q = [A.map((v, i) => v - u[i]), B.map((v, i) => v - u[i]), B.map((v, i) => v + u[i]), A.map((v, i) => v + u[i])]; f.quad(hex, ...q, n); f.quad(hex, ...q, n.map((v) => -v)); };
 
-/** Balcony: a stone slab 2h wide and q deep with its top at y0, on two brackets, with an iron railing. */
-export function balcony(f, x, z, n, y0, h, q, stoneHex, iron, under = stoneHex) {
+/** Balcony: a stone slab 2h wide and q deep with its top at y0, on two brackets (or none), with an iron railing. */
+export function balcony(f, x, z, n, y0, h, q, stoneHex, iron, under = stoneHex, brackets = true) {
   const W = [n[0], 0, n[1]], S = [n[1], 0, -n[0]], Q = (u, v, d) => [x + n[1] * u + n[0] * d, y0 + v, z - n[0] * u + n[1] * d];
   f.block(x, z, ...n, 2 * h, y0 - 0.2, y0, q, stoneHex); f.block(x, z, ...n, 2 * h - 0.2, y0 - 0.3, y0 - 0.2, q - 0.12, under);
-  for (const s of [0.35 - h, h - 0.35]) { f.block(x + n[1] * s, z - n[0] * s, ...n, 0.26, y0 - 0.62, y0 - 0.3, q * 0.7, stoneHex); f.block(x + n[1] * s, z - n[0] * s, ...n, 0.24, y0 - 1, y0 - 0.62, q * 0.35, stoneHex); }
+  if (brackets) for (const s of [0.35 - h, h - 0.35]) { f.block(x + n[1] * s, z - n[0] * s, ...n, 0.26, y0 - 0.62, y0 - 0.3, q * 0.7, stoneHex); f.block(x + n[1] * s, z - n[0] * s, ...n, 0.24, y0 - 1, y0 - 0.62, q * 0.35, stoneHex); }
   const e = h - 0.05, d1 = q - 0.06, nu = Math.round((2 * e) / 0.145);
   for (const v of [0.12, 0.98]) { bar(f, iron, Q(-e, v, d1), Q(e, v, d1), 0.05, W); for (const s of [-e, e]) bar(f, iron, Q(s, v, 0), Q(s, v, d1), 0.05, S); }
   for (let i = 0; i <= nu; i++) { const u = -e + (2 * e * i) / nu; bar(f, iron, Q(u, 0, d1), Q(u, 0.98, d1), 0.028, W); } for (let d = 0.12; d < q - 0.1; d += 0.15) for (const s of [-e, e]) bar(f, iron, Q(s, 0, d), Q(s, 0.98, d), 0.028, S);
