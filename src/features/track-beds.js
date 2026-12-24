@@ -105,7 +105,7 @@ function* build(ctx, photo) {
     yield;
   }
   // On a tram viaduct the rails are cut into worn asphalt, red-brown at the stops (docs/reference/trams-and-tracks.md, Marklandsgatan).
-  for (const { cls, land, pts } of ctx.bridges?.list ?? []) {
+  for (const { cls, land, pts, rails } of ctx.bridges?.list ?? []) {
     if (cls !== 'tram' || !land) continue;
     const lift = IN_ASPHALT - (track++ % 4) * 0.006;
     const red = pts.map((q) => ASPHALT + (places.at(q.x, q.z).some((s) => s.kind === SETTS && (s.x - q.x) ** 2 + (s.z - q.z) ** 2 < s.r ** 2) ? 1 : 0));
@@ -113,9 +113,9 @@ function* build(ctx, photo) {
       const q = pts[i].piece;
       if (!q) continue;
       deckQuad(tiles, pts[i], pts[i + 1], q.l - (q.gapL === null ? KERB : 0), -q.r + (q.gapR === null ? KERB : 0), lift, red[i], red[i + 1]);
-      for (const o of [-0.72, 0.72]) deckQuad(tiles, pts[i], pts[i + 1], o + 0.028, o - 0.028, HEAD, STEEL, STEEL);
       metres[ASPHALT] += pts[i + 1].s - pts[i].s;
     }
+    for (let i = 0; i < rails.length - 1; i++) if (rails[i].piece) for (const o of [-1, 1]) deckRail(tiles, rails[i], rails[i + 1], o);
     yield;
   }
 
@@ -217,6 +217,18 @@ function deckQuad(tiles, a, b, l, r, lift, kindA = BALLAST, kindB = kindA) {
     t.bed.push(u, q.s, q === a ? kindA : kindB);
   }
   t.idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+}
+
+/** One rail on a deck, 0.72 m to the left (side 1) or right (-1) of the middle: the head outside, the groove inside. */
+function deckRail(tiles, a, b, side) {
+  const t = tileOf(tiles, a), v = t.pos.length / 3;
+  for (const q of [a, b]) for (const u of [-0.09, 0.09]) { // u: towards the middle
+    const at = side * 0.72 - side * u;
+    t.pos.push(q.x + q.nx * at, q.y + at * (q.tilt || 0) + HEAD, q.z + q.nz * at);
+    t.nor.push(0, 1, 0);
+    t.bed.push(u, q.s, STEEL);
+  }
+  if (side < 0) t.idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); else t.idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3);
 }
 
 /** Where the ballast of a bridge ends beside a lower track, or where the deck gets narrower, it slopes down to the concrete below. */
@@ -331,7 +343,16 @@ ${fade.begin}
     if (tie > 0.0) tie *= smoothstep(0.45, 0.6, bedNoise(at * 2.7));
     c = mix(mix(c, vec3(0.2, 0.178, 0.15) * (0.8 + 0.4 * broad), earth), vec3(0.13, 0.1, 0.08), 0.8 * tie) * mix(vec3(1.0), bedding.tint, laid);
   } else if (vBed.z > 4.5) {
-    c = vec3(0.4, 0.395, 0.385) * (0.85 + 0.3 * broad);
+    // The same rail as street-wear.js draws: head, groove, a thin lip and a joint of uneven width, seen from the outer side inwards.
+    float to = vBed.x, soft = 0.5 * px + 0.001;
+    #define UNTIL(edge) (1.0 - smoothstep((edge) - soft, (edge) + soft, to))
+    float joint = 0.008 + 0.004 * sin(vBed.y * 4.7) + 0.003 * sin(vBed.y * 17.0);
+    vec3 steel = vec3(0.3, 0.32, 0.345) * (0.8 + 0.3 * broad) * (0.55 + 0.45 * smoothstep(0.0, 0.02, 0.033 - abs(to + 0.029)));
+    c = mix(vec3(0.02), vec3(0.07, 0.05, 0.036), 1.0 - UNTIL(0.047));
+    c = mix(c, steel, UNTIL(0.004));
+    float street = max(UNTIL(-0.062 - joint), 1.0 - UNTIL(0.063 + joint));
+    c = mix(c, vec3(0.012), max(UNTIL(-0.062), 1.0 - UNTIL(0.063)));
+    if (street > 0.5) discard;
   } else if (vBed.z > 2.5) {
     // Old asphalt: pale and dark by turns, mended in rectangles with a tarred edge, cracked beside the rails, moss where nothing rolls.
     float thin = clamp(1.3 - px / 0.12, 0.0, 1.0), n = floor(vBed.y / 11.0), k = bedHash(vec2(n, 3.0)), way = bedHash(vec2(n, 7.0));
