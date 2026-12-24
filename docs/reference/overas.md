@@ -26,15 +26,21 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
   glazed doors framed in stone, balconies with fronts of corrugated sheet. Bö affärscentrum (2880,658): one floor of shops.
 
 ## Large houses
-- **Överås** (2017,619), 1861, Boulnois. Written: English neo-renaissance in smooth pale plaster, a tower at the south-west corner, glazed verandas. Seen: a pale green copper roof with a dark flat middle.
-- **Wilhelmsberg** (1860,857), about 1870, V. von Gegerfelt. Written: **pale brick with darker patterns, slate**, towers, irregular. Seen: a pale roof.
+- **Överås** (2017,619), 1861, Boulnois. Written: English neo-renaissance in smooth pale plaster, an eight-sided tower with a low roof over the entrance at the south-west corner, wide eaves, glazed verandas.
+  Seen: a pale green copper roof with a dark flat middle. **Measured** (base map, eaves over the ground beside it): house 10.5 m, tower 16.2, entrance 6, verandas 5.6.
+- **Wilhelmsberg** (1860,857), about 1870, V. von Gegerfelt. Written: **pale brick with darker patterns, slate**, a cellar, one main floor and **rooms in a steep roof**; round towers of different size with steep cones, dormers
+  (a print of the 1880s in the book). Seen: a pale roof. **Measured:** the steep part of the roof ends 11 m up, the small towers' eaves are 7.8 m up and the large one's 9.7. How high the main eaves are (7.5 m) and the cones are guesses from the print.
 - **Bö herrgård** (2328,743). Written: broad pilasters, a rich cornice, a low saddle roof. Seen: long, grey sheet. Plaster (a).
 - **Böskolan** (2188,418; 2203,377; 2246,369), 1889 and 1941. Written: two and three floors, smooth plaster, tiled roofs.
-- **Örgryte nya kyrka** (2298,480), 1889: red brick under a green copper roof, both seen. Skogshyddan (2337,-41): written: a timber house in the classicism of the 1920s. Parish hall (2244,548): dark sheet. Ekmanska (2495,722), 1910: dark roof; its walls are (a).
+- **Örgryte nya kyrka** (2298,480), 1889: red brick under a green copper roof, both seen. Skogshyddan (2337,-41): written: a timber house in the classicism of the 1920s. Parish hall (2244,548), seen: dark ridged roofs round a yard, a green one in the south-east, flat ones between them; each part 3.2 to 3.9 m high (measured). Ekmanska (2495,722), 1910: dark roof; its walls are (a).
 
 ## Gardens
 Walls, fences and hedges stand where the city surveyed them (`pipeline/plot_edges.py`, base map, CC0): in this district and Kärralund 22 km of walls, 10 km of fences near villas and 10 km of hedges. **Measured:** where they run. The game leaves openings in them where a path crosses, at doors, trunks and lamps (`open` in `src/yards/surveyed-edges.js`). Left out:
 pieces under 1 m, what touches a house, fences on top of walls and what would stand on a carriageway. **Guessed:** their height, what a wall is built of (rough granite in the game) and the paint of a fence.
 
+## The ground (`pipeline/yards_east.py`)
+Seen: between the rows at Daltorpsgatan, and nearly everywhere else, a small garden to every house; paving only in the lanes and at the garages of the patio houses (2380 to 2745, 230 to 390), whose lanes are pale gravel or setts. Böskolan has a grey asphalt yard round
+all three houses with a planted island, climbing frames on gravel and a pitch of green turf; the school at Bögatan (2330,735) asphalt behind it and playgrounds on gravel. The outlines are read off the photo, to a metre or so.
+
 ## Not done
-The tower and verandas of Överås, the towers and patterns of Wilhelmsberg, the dragons of Drakevillan, the round windows and brick cornices of Smaragdödlan, the roof terraces of Brödragatan. Heights are the map's until #1126 is in.
+The lighter and darker brick patterns of Wilhelmsberg, the dragons of Drakevillan, the round windows and brick cornices of Smaragdödlan, the roof terraces of Brödragatan, the pale strip of sheet along the middle of some tiled roofs (2760,416 to 488). Plots without a house in 2025 that have one in the game: 2228,182; 2346,27; in 2025 being built: 2059,722; 2167,762; 2351,326. Heights are the map's until #1126 is in.
