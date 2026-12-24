@@ -6,7 +6,7 @@ Usage: pip install onnxruntime scikit-learn pillow pyproj, then
 Downloads, once: Göteborgs Stad's orthophoto (CC0, 0.25 m, 170 MB) and the image model DINOv2 small (Apache 2.0, 88 MB). Neither ships.
 1. The camera did not hang straight above every house, so high roofs lie beside their outline: each outline is moved to where the photo has edges.
 2. The model turns the picture of each roof, everything beside it dimmed, into 768 numbers.
-3. A straight line through those numbers tells flat from pitched, learnt from the roofs people tagged on the map and those in roofs-by-eye.json.
+3. A straight line through those numbers tells flat from pitched, learnt from the roofs people tagged on the map and the rows of roofs-by-eye.json without a fourth value.
 Only what it is sure of is written; how sure, and how often it was right, is in docs/reference/heights.md.
 """
 import json, pathlib, sys, time, urllib.request, warnings
@@ -154,17 +154,15 @@ def main(raw, data):
     here = pathlib.Path(__file__).parent
     buildings = json.loads((pathlib.Path(data) / "buildings.json").read_text())["buildings"]
     at = [tuple(middle(b)) for b in buildings]
-    by_eye, taught_by = {}, set()
-    for x, y, pitched, *learn_from in json.loads((here / "roofs-by-eye.json").read_text()):  # a fourth value 0: a result, but no example
-        by_eye[x, y] = pitched
-        if learn_from != [0]:
-            taught_by.add((x, y))
+    rows = json.loads((here / "roofs-by-eye.json").read_text())  # a fourth value 0: a result, but no example
+    by_eye = {(x, y): pitched for x, y, pitched, *_ in rows}
+    taught_by = {(r[0], r[1]) for r in rows if len(r) == 3}
     area = [shapely.Polygon(np.array(b["r"][0]).reshape(-1, 2) / 10).area for b in buildings]
     known = {i: by_eye[at[i]] for i in range(len(at)) if at[i] in taught_by}
     for shapes, value, most in (({"flat"}, 0, 10 ** 6), (PITCHES, 1, TAGGED)):
         tagged = [i for i, b in enumerate(buildings) if b.get("rs") in shapes and at[i] not in by_eye and area[i] > SMALL]
         known.update({i: value for i in tagged[::max(1, len(tagged) // most)]})
-    want = [i for i, b in enumerate(buildings) if i in known or not b.get("rs") and not b.get("mh") and area[i] > SMALL and b["c"] not in ("roof", "stadium", "shelter")]
+    want = [i for i, b in enumerate(buildings) if i in known or at[i] in by_eye or not b.get("rs") and not b.get("mh") and area[i] > SMALL and b["c"] not in ("roof", "stadium", "shelter")]
     want.sort(key=lambda i: (at[i][0] // 5000, at[i][1]))  # neighbours share a piece of the photo
     rings = {i: outline(buildings[i]) for i in want}
     with ProcessPoolExecutor() as pool:

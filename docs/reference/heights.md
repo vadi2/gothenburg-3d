@@ -53,9 +53,9 @@ Which roof a house gets: the shape that a person tagged on the map (`rs`, 4,900 
 (`pipeline/roofs-by-eye.json`: x, y, pitched). A wrong roof is best corrected by a line there: it goes before what the program thinks.
 
 More examples did not make the program better at the roofs it was unsure of, 30% of the wall area without a tag. So 418 of the largest of these
-were read by eye as well (a fourth value 0: a result, not an example to learn from): 97 of them were drawn wrong, 10 still are, because their
-outline is too crooked for a slope or a table in `src/buildings` says otherwise. Left are about 2,000 smaller ones, and some 100 larger ones that
-the photo does not show well enough.
+were read by eye as well (a fourth value 0: a result, not an example to learn from): 96 of them were drawn wrong, 14 still are. Eight of these follow a
+table in `src/buildings` that says otherwise, the others have an outline too crooked for a slope. About 4,000 houses of more than 60 m2 have no `ro` and
+no tag; 3,200 of them have no table either and keep the rule. Some 330 of those are larger than 600 m2: the photo shows many of them too badly to tell.
 
 It was sure about 6,775 roofs; the others keep the rule. With these the game drew 675 houses flat that had a slope, and 255 with a slope that were flat:
 together 8% of the length of all walls.
