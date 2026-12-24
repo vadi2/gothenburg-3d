@@ -1,7 +1,8 @@
-# person.py <who> <out prefix>: builds a test person with MPFB, saves a .blend and renders face, bust and whole
+# person.py <who> <out prefix>: builds a test person with MPFB, saves a .blend and renders face, bust and whole.
+# PACKS=<folder with the unzipped asset packs>; the licence of every asset used is in public/credits.html.
 import bpy,sys,os,glob,math,time
 from mathutils import Vector
-who,out=sys.argv[1:3];X=os.path.dirname(os.path.abspath(__file__))+'/mh/x/'
+who,out=sys.argv[1:3];X=os.environ['PACKS']+'/'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import addon_utils
 addon_utils.enable('bl_ext.user_default.mpfb',default_set=True)
@@ -10,12 +11,12 @@ from bl_ext.user_default.mpfb.services.targetservice import TargetService as T
 DATA=os.path.expanduser('~/.config/blender/5.3/extensions/user_default/mpfb/data/targets/')
 A=lambda n,pat='*': next(f for f in glob.glob(X+'**/'+n+('.mhmat' if pat=='m' else '.mhclo'),recursive=True))
 W={
- 'woman':dict(macro=dict(gender=0.0,age=0.5,muscle=.45,weight=.48,height=.52,proportions=.55,cupsize=.45,firmness=.6,race=dict(asian=.06,caucasian=.9,african=.04)),
+ 'woman':dict(macro=dict(gender=0.0,age=0.5,muscle=.45,weight=.46,height=.6,proportions=.8,cupsize=.45,firmness=.6,race=dict(asian=.06,caucasian=.9,african=.04)),
   face={'head/head-oval':.5,'nose/nose-scale-horiz-incr':.15,'nose/nose-hump-incr':.25,'nose/nose-point-up':.2,'mouth/mouth-scale-horiz-incr':.2,'mouth/mouth-lowerlip-volume-incr':.25,'cheek/l-cheek-bones-incr':.35,'cheek/r-cheek-bones-incr':.28,'eyes/l-eye-scale-decr':.25,'eyes/r-eye-scale-decr':.28,'chin/chin-width-decr':.2,'eyes/l-eye-bag-incr':.25,'eyes/r-eye-bag-incr':.25,'eyes/r-eye-trans-down':.06,'mouth/mouth-angles-up':.2},
-  skin='onlytheghosts_young_eurasian_female',parts=[('high-poly','Eyes'),('eyelashes02','Eyelashes'),('eyebrow010','Eyebrows'),('teeth_base','Teeth'),('toigo_curled_under_bob','Hair'),('mindfront_knitted_sweater_01','Clothes'),('elvs_jeans_straight_leg','Clothes'),('toigo_ankle_boots_female','Clothes')]),
- 'man':dict(macro=dict(gender=1.0,age=.58,muscle=.52,weight=.52,height=.55,proportions=.5,cupsize=.5,firmness=.5,race=dict(asian=.04,caucasian=.92,african=.04)),
+  skin='onlytheghosts_young_eurasian_female',parts=[('high-poly','Eyes'),('eyelashes02','Eyelashes'),('eyebrow010','Eyebrows'),('teeth_base','Teeth'),('toigo_curled_under_bob','Hair'),('mindfront_knitted_sweater_01','Clothes'),('mindfront_male_trousers_1','Clothes'),('punkduck_tennis_shoes','Clothes')]),
+ 'man':dict(macro=dict(gender=1.0,age=.58,muscle=.45,weight=.46,height=.52,proportions=.75,cupsize=.5,firmness=.5,race=dict(asian=.04,caucasian=.92,african=.04)),
   face={'head/head-rectangular':.4,'nose/nose-hump-incr':.35,'nose/nose-scale-vert-incr':.2,'chin/chin-width-incr':.3,'chin/chin-prominent-incr':.2,'cheek/l-cheek-volume-decr':.35,'cheek/r-cheek-volume-decr':.3,'eyes/l-eye-scale-decr':.35,'eyes/r-eye-scale-decr':.35,'eyes/l-eye-bag-incr':.4,'eyes/r-eye-bag-incr':.4,'mouth/mouth-scale-horiz-incr':.2,'nose/nose-trans-out':.03},
-  skin='jartur69_middleage_slavic_male_with_genitals_and_beard',parts=[('high-poly','Eyes'),('eyelashes01','Eyelashes'),('eyebrow001','Eyebrows'),('teeth_base','Teeth'),('short02','Hair'),('toigo_fisherman_sweater','Clothes'),('elvs_jeans_straight_leg','Clothes'),('toigo_ankle_boots_male','Clothes')])}[who]
+  skin='jartur69_middleage_slavic_male_with_genitals_and_beard',parts=[('high-poly','Eyes'),('eyelashes01','Eyelashes'),('eyebrow001','Eyebrows'),('teeth_base','Teeth'),('short02','Hair'),('mindfront_knitted_sweater_02','Clothes'),('mindfront_male_trousers_2','Clothes'),('mindfront_shoes_oxford_male','Clothes')])}[who]
 b=H.create_human(macro_detail_dict=W['macro'],mask_helpers=True)
 for t,v in W['face'].items():
     f=glob.glob(DATA+t+'.target*')

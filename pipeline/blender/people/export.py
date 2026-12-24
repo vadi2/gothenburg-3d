@@ -1,4 +1,4 @@
-# export.py <draped.blend> <out dir> [eyes=<picture>] [top=<#colour>] [legs=<#colour>]: the person as one mesh in the A-pose of MakeHuman, with one picture for everything.
+# export.py <draped.blend> <out dir> [eyes=<picture>] [top=<#colour>] [legs=<#colour>] [skin=<#colour>] [hair=<#colour>] [plain=1]: the person as one mesh in the A-pose of MakeHuman, with one picture for everything.
 #   mesh.json   joints (head of every bone) and the names of the parts;  mesh.bin   floats and indices, see the end
 #   colour.png, normal.png   3072 x 2048: clothes, shoes and hands on the left, face top right, hair, lashes, brows and eyes bottom right
 import bpy, sys, os, json
@@ -52,7 +52,8 @@ def bumps(img, strength):
 parts, joints = [], {}
 for b in rig.data.bones: joints[b.name.replace('mixamorig:', '')] = [list(rig.matrix_world @ b.head_local), list(rig.matrix_world @ b.tail_local)]
 names = [b.name for b in rig.data.bones]
-def add(o, spot, faces=None, window=None, unpose=False):
+posed = {} # where the parts are while standing, for the shade
+def add(o, spot, faces=None, window=None):
     """window: the part of the texture (u0, v0, u1, v1) that is used."""
     dg = bpy.context.evaluated_depsgraph_get()
     e = o.evaluated_get(dg); me = bpy.data.meshes.new_from_object(e); me.calc_loop_triangles()
@@ -62,7 +63,8 @@ def add(o, spot, faces=None, window=None, unpose=False):
         for g in v.groups:
             if g.group in group: S[v.index, group[g.group]] += g.weight
     empty = S.sum(1) < 1e-4; S[empty, names.index('mixamorig:Head')] = 1; S /= S.sum(1, keepdims=True)
-    if unpose:
+    posed[spot] = P
+    if rig.data.pose_position == 'POSE':
         M = np.array([np.array(rig.matrix_world @ rig.pose.bones[n].matrix @ rig.data.bones[n].matrix_local.inverted() @ rig.matrix_world.inverted()) for n in names])
         inv = np.linalg.inv(np.einsum('vj,jab->vab', S, M)); P = np.einsum('vab,vb->va', inv[:, :3, :3], P) + inv[:, :3, 3]
     uv = me.uv_layers.active.data; T = np.array([t.vertices[:] for t in me.loop_triangles]); L = np.array([t.loops[:] for t in me.loop_triangles])
@@ -78,6 +80,11 @@ def dye(img, spot):
     if spot not in more: return img
     a = np.asarray(img.convert('RGB')).astype(np.float32); g = a @ np.array([.3, .59, .11], np.float32); mid = np.median(g[g > 20]); c = np.array([int(more[spot][i:i + 2], 16) for i in (1, 3, 5)], np.float32)
     return Image.fromarray(np.uint8(np.clip(c * np.clip(g / mid, 0, 1.9)[..., None], 0, 255)))
+def cloth(o, spot):
+    """The picture of a garment; what is not cloth in it (bright orange) takes the colour of the cloth, or it shines through at the hems."""
+    c, n = images(o); p = picture(c, 'RGBA'); a = np.asarray(p).astype(np.float32).copy(); off = np.abs(a[..., :3] - (240, 102, 0)).max(2) < 60
+    if off.mean() > .05: off = np.asarray(Image.fromarray(np.uint8(off * 255)).filter(ImageFilter.MaxFilter(5))) > 0; a[off] = 0; a[~off, 3] = 255; p = spread(Image.fromarray(np.uint8(a)), True)
+    return dye(p.convert('RGB'), spot), n
 def paste(img, spot, window=(0, 0, 1, 1), on=None, box=Image.LANCZOS):
     x, y, w, h = SPOT[spot]; a, b = img.size; u0, v0, u1, v1 = window
     (on or colour).paste(img.crop((int(u0 * a), int((1 - v1) * b), int(u1 * a), int((1 - v0) * b))).resize((w, h), box), (x, y))
@@ -86,23 +93,51 @@ drapes = [o for o in O if o.name.endswith('-drape')]
 for o in drapes:
     for m in list(o.modifiers): o.modifiers.remove(m)
     trousers = any(k in o.name for k in ('jean', 'pants', 'trouser')); spot = 'legs' if trousers else 'top'
-    add(o, spot, unpose=True); c, n = images(o); paste(dye(picture(c, 'RGB'), spot).convert('RGBA'), spot)
+    add(o, spot); c, n = cloth(o, spot); paste(c.convert('RGBA'), spot)
     if n: paste(picture(n, 'RGB'), spot, on=normal)
-rig.data.pose_position = 'REST'; bpy.context.view_layer.update()
 body = O['Human']
 skin = [n.image for m in body.data.materials if m for n in nodes(m.node_tree) if n.type == 'TEX_IMAGE' and n.image and n.image.size[0] > 1000]
 skin = next(i for i in skin if not any(k in i.name.lower() for k in ('nrm', 'spec'))); print('skin', skin.name)
-skin = picture(skin, 'RGB'); rough = bumps(skin, .12)
+skin = picture(skin, 'RGB'); rough = bumps(skin, .05)
+if 'skin' in more: # its own spots and blushes, around another colour
+    a = np.asarray(skin).astype(np.float32); u0, v0, u1, v1 = SKIN['face']; h, w = a.shape[:2]; f = a[int((1 - v1) * h):int((1 - v0) * h), int(u0 * w):int(u1 * w)].reshape(-1, 3)
+    mid = np.median(f, 0); a = np.power(np.clip(a / mid, .01, 3), 1.15) * [int(more['skin'][i:i + 2], 16) for i in (1, 3, 5)]; skin = Image.fromarray(np.uint8(np.clip(a, 0, 255)))
 for spot, w in SKIN.items():
     add(body, spot, lambda P, S, T, U: ((U.min(1) >= w[:2]) & (U.max(1) <= w[2:])).all(1), w); paste(skin.convert('RGBA'), spot, w); paste(rough, spot, w, normal)
 for o in O:
     if o.type != 'MESH' or not o.name.startswith('Human.') or 'teeth' in o.name or 'tongue' in o.name or any(o.name == 'Human.' + d.name[:-6] for d in drapes): continue
     n = o.name.lower(); spot = 'eyes' if 'high-poly' in n else 'lashes' if 'lash' in n else 'brows' if 'brow' in n else 'shoes' if any(k in n for k in ('boot', 'shoe')) else 'hair'
-    add(o, spot); c, nn = images(o); p = Image.open(more['eyes']).convert('RGBA') if spot == 'eyes' and 'eyes' in more else picture(c, 'RGBA')
+    # The clear dome over the iris uses an empty corner of the picture: the shine is the shader's work.
+    add(o, spot, (lambda P, S, T, U: ~((U[..., 0] > .8) & (U[..., 1] < .2)).all(1)) if spot == 'eyes' else None); c, nn = images(o); p = Image.open(more['eyes']).convert('RGBA') if spot == 'eyes' and 'eyes' in more else cloth(o, spot)[0].convert('RGBA') if spot == 'shoes' else picture(c, 'RGBA')
+    if spot == 'shoes' and 'plain' in more: # no coloured signs
+        a = np.asarray(p.convert('RGB')).astype(np.float32); a[(a.max(2) - a.min(2)) > 40] = np.median(a[a.min(2) > 150], 0); p = Image.fromarray(np.uint8(a)).convert('RGBA')
     if spot in ('shoes', 'eyes'): p.putalpha(255)
     else: p = spread(p, True)
+    if spot == 'hair' and 'hair' in more: a = p.getchannel('A'); p = dye(p, 'hair').convert('RGBA'); p.putalpha(a)
     paste(p, spot)
     if nn and spot in ('shoes', 'hair'): paste(picture(nn, 'RGB'), spot, on=normal)
+
+# ---------- The shade between body, hair and clothes, while standing, goes into the picture: under the chin, the hair and the lids, in folds.
+s = bpy.data.scenes.new('shade'); bpy.context.window.scene = s; s.render.engine = 'CYCLES'; s.cycles.samples = 48; s.world = bpy.data.worlds.new('shade'); s.world.light_settings.distance = .3
+shade = bpy.data.images.new('shade', W // 2, H // 2, float_buffer=True); shade.generated_color = (1, 1, 1, 1)
+flat = colour.transpose(Image.FLIP_TOP_BOTTOM); clear = bpy.data.images.new('clear', W, H, alpha=True); clear.pixels.foreach_set((np.asarray(flat).astype(np.float32) / 255).ravel())
+all_ = []
+for spot, _, _, T, V in parts:
+    if spot == 'sockets': continue
+    me = bpy.data.meshes.new(spot); me.from_pydata(posed[spot].tolist(), [], T.tolist()); me.uv_layers.new(name='a').data.foreach_set('uv', np.stack([V[..., 0], 1 - V[..., 1]], -1).astype(np.float32).ravel()); o = bpy.data.objects.new(spot, me); s.collection.objects.link(o); all_.append(o)
+    m = bpy.data.materials.new(spot); m.use_nodes = True; t = m.node_tree; me.materials.append(m); im = t.nodes.new('ShaderNodeTexImage'); im.image = shade
+    if spot in ('hair', 'lashes', 'brows'):
+        c = t.nodes.new('ShaderNodeTexImage'); c.image = clear; t.links.new(c.outputs['Alpha'], t.nodes['Principled BSDF'].inputs['Alpha'])
+    t.nodes.active = im
+    for p in me.polygons: p.use_smooth = True
+bpy.context.view_layer.update()
+for o in all_: o.select_set(True)
+bpy.context.view_layer.objects.active = all_[0]; bpy.ops.object.bake(type='AO', margin=8, use_clear=False)
+a = np.empty(W * H, np.float32); shade.pixels.foreach_get(a); a = Image.fromarray(np.uint8(np.clip(a.reshape(H // 2, W // 2, 4)[::-1, :, 0], 0, 1) * 255)); a.save(out + '/shade.png')
+a = np.asarray(a.filter(ImageFilter.GaussianBlur(1)).resize((W, H), Image.BICUBIC)).astype(np.float32)[..., None] / 255; k = np.ones((H, W, 3), np.float32)
+for spot in SPOT: # light goes through skin: its shade is red and weak
+    x, y, w, h = SPOT[spot]; k[y:y + h, x:x + w] = (.35, .55, .6) if spot in SKIN else (.5, .5, .5) if spot in ('hair', 'eyes') else 0 if spot in ('lashes', 'brows') else (.7, .7, .7)
+c = np.asarray(colour).astype(np.float32).copy(); c[..., :3] *= 1 - k * (1 - a); colour = Image.fromarray(np.uint8(np.clip(c, 0, 255)), 'RGBA')
 colour.save(out + '/colour.png'); normal.save(out + '/normal.png')
 info = dict(joints=joints, bones=[n.replace('mixamorig:', '') for n in names], parts=[]); data = b''
 for spot, P, S, T, V in parts:

@@ -78,8 +78,16 @@ const NO_PHOTO = { uniforms: {}, glsl: `struct Photo { vec3 tint; vec2 tilt; }; 
   Photo denimLoose(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }
   Photo leather(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }` };
 
+// The people built in Blender (`fine` in people.json, see pipeline/blender/people/) say with their place in the picture what a surface is.
+// Skin lets light through: past the edge of the shadow it glows on in red for a while. Eyes are wet, foreheads and noses shine more than cheeks.
+const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.342), fineHands = vec4(0.25, 0.625, 0.6667, 1.0), fineEyes = vec4(0.896, 0.8438, 1.0, 1.0);
+      bool fineIn(vec4 r) { return vMapUv.x > r.x && vMapUv.y > r.y && vMapUv.x < r.z && vMapUv.y < r.w; }
+      float fineSkin;`;
+const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `vec3 through = vec3(0.32, 0.10, 0.05) * fineSkin;
+	reflectedLight.directDiffuse += pow(saturate((dot(geometryNormal, directLight.direction) + through) / (1.0 + through)), 1.0 + through) * directLight.color *`);
+
 function materials(ctx, person, texture, bones, night, grips, photo) {
-  const { THREE } = ctx, rich = !!photo, own = CAST[person.name];
+  const { THREE } = ctx, rich = !!photo, fine = rich && !!person.fine, own = CAST[person.name];
   const linear = (hex) => new THREE.Color(hex);
   const lum = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
   const skin = linear(person.skin), k = skin.r + skin.g + skin.b;
@@ -107,6 +115,8 @@ function materials(ctx, person, texture, bones, night, grips, photo) {
       uniform float uNight, uHem; uniform vec2 uSkin; uniform vec3 uLum;
       ${photo.glsl}
       ${KIT_FRAGMENT}`)
+      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
+      ${fine ? FINE : ''}`)
       .replace('#include <map_fragment>', `
         float grain = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
         if (vScan.y > 0.005 && grain < vScan.y) discard;
@@ -127,9 +137,13 @@ function materials(ctx, person, texture, bones, night, grips, photo) {
           photo.rgb = mix(photo.rgb, dye * min(l, 1.9), cloth * 0.9);
         }
         #endif
+        ${fine ? 'fineSkin = !kit && (fineIn(fineFace) || fineIn(fineHands)) ? 1.0 : 0.0;' : ''}
         diffuseColor *= vec4(photo.rgb, 1.0);`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
         if (kit) roughnessFactor = kitRough;
+        ${!fine ? '' : `else if (fineIn(fineEyes)) roughnessFactor = 0.12;
+        else if (fineSkin > 0.0) roughnessFactor = mix(0.62, 0.4, smoothstep(0.25, 0.6, photo.g));
+        else if (vMapUv.x < 0.6667) roughnessFactor = vMapUv.y > 0.625 ? 0.6 : 0.95; // shoes, cloth`}
         else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair`)
       .replace('#include <normal_fragment_maps>', !rich ? '' : `vec3 plain = normal;
         #include <normal_fragment_maps>
@@ -140,9 +154,10 @@ function materials(ctx, person, texture, bones, night, grips, photo) {
         }`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * (vLamp * uNight + (kit ? kitGlow : 0.0));');
   };
+  if (fine) { const bend = mat.onBeforeCompile; mat.onBeforeCompile = (sh) => { bend(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', throughSkin(THREE.ShaderChunk.lights_physical_pars_fragment)); }; }
   const dyed = !!(own.top || own.legs);
   if (dyed) mat.defines = { ...mat.defines, SCAN_DYE: 1 };
-  mat.customProgramCacheKey = () => `scanned${dyed}`;
+  mat.customProgramCacheKey = () => `scanned${dyed}${fine}`;
   const depth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, grips, { uBones: bones });

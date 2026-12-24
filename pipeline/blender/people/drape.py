@@ -1,11 +1,11 @@
-# drape.py <who>: lowers the arms, lets the clothes fall as cloth, renders, saves blend/<who>-draped.blend
+# drape.py <who>: lowers the arms, lets the sweater fall as cloth over the trousers (whose folds are modelled already), renders, saves blend/<who>-draped.blend
 import bpy,sys,os,math,time
 from mathutils import Vector,Matrix
 who=sys.argv[1];out='blend/'+who
 bpy.ops.wm.open_mainfile(filepath=out+'.blend')
 s=bpy.context.scene;O=bpy.data.objects;rig=O['Human.rig'];body=O['Human']
-P=dict(woman=[('mindfront_knitted_sweater_01',1,dict(shrink=-.07,bend=1.2,tension=12,off=.012,mass=.35),'top'),('elvs_jeans_straight_leg',1,dict(shrink=-.05,bend=2.5,tension=30,off=.006,mass=.4),'top')],
- man=[('toigo_fisherman_sweater',1,dict(shrink=-.06,bend=1.2,tension=12,off=.012,mass=.35),'top'),('elvs_jeans_straight_leg',1,dict(shrink=-.05,bend=2.5,tension=30,off=.006,mass=.4),'top')])[who]
+P=dict(woman=[('mindfront_knitted_sweater_01',1,dict(shrink=-.07,bend=4,tension=15,off=.012,mass=.35),'top'),('mindfront_male_trousers_1',0,None,'')],
+ man=[('mindfront_knitted_sweater_02',1,dict(shrink=-.06,bend=4,tension=15,off=.012,mass=.35),'top'),('mindfront_male_trousers_2',0,None,'')])[who]
 # pose
 FR=36;s.frame_start=1;s.frame_end=90;s.frame_set(1)
 pb=rig.pose.bones;aim={}
@@ -26,6 +26,7 @@ for m in list(col.modifiers):
 col.modifiers.new('c','COLLISION');col.collision.thickness_outer=.004;col.collision.cloth_friction=8;col.hide_render=True
 for n,lev,c,pin in P:
     o=O['Human.'+n];active(o)
+    if not c: o.modifiers.new('c','COLLISION');o.collision.thickness_outer=.005;o.collision.cloth_friction=6;continue
     for m in list(o.modifiers):
         if m.type=='SUBSURF': o.modifiers.remove(m)
     import bmesh
@@ -62,12 +63,21 @@ for f in range(1,91):
 bw=body.vertex_groups;keep=set()
 def inside(v): return .16<v.co.z<1.47 and not any(any(k in bw[g.group].name for k in ('Hand','ForeArm','Neck','Head')) and g.weight>.02 for g in v.groups if 'mixamo' in bw[g.group].name)
 hid=body.vertex_groups.new(name='UNDER');hid.add([v.index for v in body.data.vertices if inside(v)],1,'REPLACE')
+# hems and cuffs: the open edge runs smoothly
+def hem(me,times=12):
+    import bmesh
+    bm=bmesh.new();bm.from_mesh(me);near={v:[e.other_vert(v) for e in v.link_edges if e.is_boundary] for v in bm.verts if v.is_boundary}
+    for _ in range(times):
+        new={v:v.co.lerp(sum((w.co for w in l),Vector())/len(l),.5) for v,l in near.items() if len(l)==2}
+        for v,c in new.items(): v.co=c
+    bm.to_mesh(me);bm.free()
 m=body.modifiers.new('under','MASK');m.vertex_group='UNDER';m.invert_vertex_group=True
 # freeze and render
 dg=bpy.context.evaluated_depsgraph_get()
 for n,*_ in P:
     o=O['Human.'+n];me=bpy.data.meshes.new_from_object(o.evaluated_get(dg));k=bpy.data.objects.new(n+'-drape',me);k.matrix_world=o.matrix_world;[k.vertex_groups.new(name=x.name) for x in o.vertex_groups if x.name not in k.vertex_groups];s.collection.objects.link(k);o.hide_render=True
     for p in me.polygons:p.use_smooth=True
+    if _[1]: hem(me)
     for m in me.materials: m.use_backface_culling=False
     su=k.modifiers.new('fine','SUBSURF');su.levels=su.render_levels=1
     so=k.modifiers.new('thick','SOLIDIFY');so.thickness=.004;so.offset=-1
