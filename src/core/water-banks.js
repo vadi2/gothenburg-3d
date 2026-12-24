@@ -228,7 +228,7 @@ function inDaylight(rgb) {
   return rgb.map((c) => c + (grey - c) * 0.45);
 }
 
-/** GLSL: vec4 banks(vec3 p, vec3 dir, float pond, vec4 span, float until). rgb: quay, tree or house that water at p mirrors in direction dir, a: how much of it is not sky. span: what a bridge until metres away hides of the rest (bridges/mirrored.js). */
+/** GLSL: vec4 banks(vec3 p, vec3 dir, float pond, vec4 span, float until). rgb: quay, tree, house or bridge that water at p mirrors in direction dir, a: how much of it is not sky. `span`: the bridge on that ray, its colour and how much it covers, `until`: how far away it is, m, both from spans() (bridges/mirrored.js); it hides what lies behind it. */
 export const BANKS_GLSL = /* glsl */`
   uniform sampler2D uBanks; uniform vec4 uBanksAt; uniform float uBanksOn;
   float tall(vec2 at) { return textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, 0.0).a * ${TALL}.0 + ${LOW}.0; }
