@@ -37,3 +37,7 @@ outlines of nothing (small ones over 4.5 m); and one shed that our street runs t
 Traced on the photo of 2025, laid by `pipeline/guldheden_yards.py`; the map has lawn there. **Guldhedsskolan**: asphalt from the pavilions to the long house, a basketball court of 18 × 13.7 m, a play
 yard on sand, a round one on gravel, two beds, a green mat; west of the pitch asphalt and sand under the swings. The painted squares and the climbing frames are missing. **Mossebergsskolan**,
 325,2809: a paved court in the colour of sand, gravel under the climbing frame. **Guess:** which of the pale grounds are sand and which are gravel.
+
+## The gardens
+In the photo of 2025 the ground behind every row and villa is lawn, beds and fruit trees; the game's coarse map of paved ground made it a yard of stone. `pipeline/anggarden_gardens.py` clears it.
+`src/yards/anggarden.js` lays a hedge or a fence between the strips behind the rows, with a shed or a greenhouse at the end of some. **Guess:** which strip has what.

@@ -11,6 +11,7 @@ import { indexGreen } from '../features/terrain-tree-beds.js';
 import { OTHERS } from './estates.js';
 import { PAD } from './doors.js';
 import { placePlots } from './plots.js';
+import { placeRowGardens } from './anggarden.js';
 import { placeGardens } from './gardens.js';
 import { placePlanters } from './planters.js';
 import { placePark } from './park.js';
@@ -133,6 +134,7 @@ export function* placeRows(ctx) {
     occupy: (x, z) => taken.insert([x, z], x, z, x, z),
     trunk: (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r),
   });
+  yield* placeRowGardens(ctx, { along, add, crowded, free }, gardens);
 
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments }, gardens, {
     free, crowded, add, skip: others, lawn: (x, z) => terrain.pavedAt(x, z) < 0.45 || onGreen(x, z), occupy: (x, z) => taken.insert([x, z], x, z, x, z),

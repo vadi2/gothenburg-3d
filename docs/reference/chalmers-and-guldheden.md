@@ -127,7 +127,8 @@ Towards the rock (written, not seen): terraced homes on two floors with simple t
 The table in `src/buildings/districts/guldheden.js` follows it:
 - *Doktor Fries torg*: two parallel rows of **three** floors, shops and loggias at the ground, rendered above with recessed balconies in pairs, low sheet roofs without eaves. The square lies a little
   lower than the shops and is laid in **stone slabs in a chequered pattern**, with a pool on its east side (the sculpture in it is a work of art: leave it out).
-- *Doktor Belfrages gata*: one block 180 m long, slightly bent, seven floors, render with paler stretches; balconies of corrugated sheet.
+- *Doktor Belfrages gata*: one block 180 m long, slightly bent, seven floors, render with paler stretches; balconies of corrugated sheet. Six parts, each with its eaves a metre higher than the one north of it (95 to 100 m above the sea), and
+  at the northern end of five of them a pale bay of 8 m that stands out 0.7 m (base map and photos of 2017 to 2025). Cut so in `pipeline/blocks/guldheden.py`. **Guess:** the red of the render.
 - *Doktor Saléns gata*: seven point houses in **yellow brick** under low sheet-metal hipped roofs without eaves, and two rows of three to four floors, one with studio windows to the park.
 - *Doktor Heymans gata*: point houses of eight to nine floors in two parts, coloured render, sheet roofs.
 - *Syster Ainas gata, Doktor Liborius gata*: nine point houses of nine floors, two halves shifted sideways under low roofs that slope opposite ways; glass from top to bottom at the stairs.
@@ -142,7 +143,11 @@ The table in `src/buildings/districts/guldheden.js` follows it:
 - *Doktor Wengbergs gata* (344,3182 and three rows south of it): a horseshoe, red brick ends, a low roof of **pale grey-white sheet**, stacks of pale balconies.
 - *Doktor Weltzins gata* (668,3029; 616,3092; 634,3070): **white render** under orange tiles with many small red chimneys, a wood in the middle; one row of red brick (653,3049).
 - *By the roundabout* (271,3259): white, six small gables with stacks of white balconies towards the south-east, tiles with blue-grey boxes of sheet. In the game one tiled roof without the gables.
-- *Doktor Westrings gata, point houses* (400,2985 and three more): **crossing ridges with a small lantern in the middle**, dark red brick, three floors and one under the roof (written, PDF page 180). In the game one ridge.
+- *Doktor Westrings gata, point houses* (400,2985 and three more): **crossing ridges with a small lantern in the middle**, dark red brick, three floors and one under the roof (written, PDF page 180). Built so in the game, without the balconies up in the gables.
+- *Four slabs above the valley* (831,2970; 869,3023; 909,3074; 952,3123): white, each under one slope of dark grey that falls 2.3 m to the west (photo of 2025, base map). A low shop under grey sheet at the foot of
+  the first, and a row of garages. **Guess:** balconies, the shop's walls.
+- *Geovetarcentrum* (-46,2076 and -27,2103): the western half under dark red sheet, a street of glass 4.5 m wide, the rest under grey, and its northern wing one floor higher (photo of 2025, base map). Walls pale yellow in
+  the photo; **guess:** that they are brick.
 - *Doktor Allards gata*, from air photos in the city plan "Detaljplan för äldreboende med mera vid Doktor Allards Gata" (planbeskrivning, pages 9 to 11 and 19) and its
   "Kulturmiljöutredning" (page 37):
   - **Neuberghska, the care home** (605,2538), 1993: render in a flamed, pale red (page 14), three to four floors; the wings under ridged roofs of red-brown tiles, between them and round the court lower parts under blue-grey sheet;
