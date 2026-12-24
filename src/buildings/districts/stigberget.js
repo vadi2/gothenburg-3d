@@ -8,9 +8,8 @@ import { settleHouses } from './settle.js';
 
 const PLASTER = [3.6, '#cfc8b8'];
 export const LOOKS = {
-  // Bäckegatan, 1932: smooth plaster below, two floors of painted boards above. The ground floor is boards here too, in the colour of plaster:
-  // the walls cannot draw a plastered floor under a wooden one yet.
-  backegatan: { style: WOOD, walls: ['#e4dfd0', '#e2d6b4', '#d9d8cf'], foot: PLASTER, roof: 'gabled', tiles: 1 },
+  // Bäckegatan, 1932: smooth plaster below, two floors of painted boards above.
+  backegatan: { style: LANDSHOVDING, walls: ['#e4dfd0', '#e2d6b4', '#d9d8cf'], seeds: [205, 213, 217, 236, 248], roof: 'gabled', tiles: 1 },
   // The rest of the slope, clad in smooth slabs since.
   stigbergSlabs: { style: LAMELLA, plain: 1, walls: ['#ddd9cd', '#d8cfb8', '#cfd0c9'], foot: PLASTER, roof: 'gabled', tiles: 1 },
   storebackegatan: { style: LANDSHOVDING, walls: ['#d6d0c0'], roof: 'gabled', sheet: '#5b5a58' }, // 1881 and 1904, under sheet
