@@ -1,5 +1,6 @@
 # The six double houses of Rosendal, 1968 to 1970: two rows of flats with an indoor street between them, docs/reference/kalltorp.md, "Farther east". The map draws each as
 # one outline. The city's survey gives the narrow row and the wide one an edge of their own: in four of the six the narrow one is a storey lower.
+# The heights count from the foot of the wall, which is raised where the ground slopes: two halves of equal height here need not end level, nor the other way round.
 # They stand beyond the edge of the map and come from beyond_edge.py. The narrow piece has the street on it, whose roof is in src/buildings/districts/rosendal.js.
 BLOCKS = [
     ((42707, 7956), 12, [

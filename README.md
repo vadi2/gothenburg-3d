@@ -48,7 +48,7 @@ python3 -I pipeline/baltespannar_square.py public/data       # the setts round t
 python3 -I pipeline/market_square.py public/data             # Kungstorget: setts from the market hall to the quay
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/arsenal_yard.py public/data              # the yard of Kronhuset: for walking only, lanterns, benches
-python3 -I pipeline/beyond_edge.py houses data-raw public/data  # real houses in Kålltorp just beyond the edge of the map; before the next line
+python3 -I pipeline/beyond_edge.py houses data-raw public/data  # real houses beyond the eastern edge of the map; before the next line
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
 python3 -I pipeline/school_pavilions.py public/data           # three houses the map lacks, by the sports hall in Lunden
 python3 -I pipeline/ghosts.py public/data                   # takes away houses only a machine has seen (pipeline/ghosts.json)

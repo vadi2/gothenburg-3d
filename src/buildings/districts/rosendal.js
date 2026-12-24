@@ -49,7 +49,7 @@ const HOUSES = [
   [4197, -642, 'rosStudent'], [4265, -603, 'rosStreet4'], [4235, -598, 'rosStudent'], [4228, -543, 'rosStudent'], [4276, -547, 'rosStreet5'], [4302, -552, 'rosStudent'],
   [4246, -489, 'rosStudent'], [4292, -492, 'rosStreet6'], [4272, -487, 'rosStudent'],
   [4203, -829, 'rosDark'], [4256, -878, 'rosDark'], [4299, -782, 'rosNursery'],
-  // Built from 2021 on, and two that were not finished in the photo of 2025: their heights are a guess from the house opposite. The two under tiles are older.
+  // Built from 2021 on, and two that were not finished in the photo of 2025: their heights are a guess from the house opposite. The two rendered ones under tiles and the bent one are older.
   [4111, -955, 'rosGables'], [4097, -864, 'rosSheet'], [4098, -805, 'rosSheet'], [4071, -796, 'rosSheet'], [4100, -1012, 'rosUnfinished', 140], [4081, -964, 'rosUnfinished', 140],
   [4142, -784, 'rosRender'], [4171, -754, 'rosRender'], [4183, -893, 'rosBend'],
   // Terraces at Sågmästaregatan, 1954.
@@ -81,8 +81,8 @@ export function settle(buildings, chance) {
     if (first.look) continue;
     const luck = (chance(first) * 389) % 1, boards = inside(BOARDS, first.r[0][0] / 10, first.r[0][1] / 10);
     first.look = boards ? COLOURS[Math.floor(luck * COLOURS.length)] : luck < 0.5 ? 'rosWhite' : 'rosBoardsWhite';
-    for (const row = [first]; row.length;) {
-      const one = row.pop();
+    const row = [first];
+    for (const one of row) {
       for (const b of homes) if (!b.look && Math.abs(b.r[0][0] - one.r[0][0]) + Math.abs(b.r[0][1] - one.r[0][1]) < 800 && touch(one, b)) { b.look = first.look; row.push(b); }
     }
   }
