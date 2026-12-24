@@ -153,7 +153,7 @@ export const extruder = {
       for (const y of ground[0]) { if (y < lo) lo = y; if (y > hi) hi = y; }
       if (!isFinite(lo) || !isFinite(hi)) lo = hi = 0;
       const drop = hi - lo;
-      const base = lo + (low ? drop * 0.6 : h < 3 ? 0 : drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)) + mh;
+      const base = lo + (low ? drop * 0.6 : h < 3 ? Math.max(0, Math.min(drop * 0.6, drop - 1.5)) : drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)) + mh;
       const bottom = mh ? base : lo - 0.5;
       const eaves = roof.eaves, yE = base + eaves;
       // Churches get a single row of tall windows (two in towers).
@@ -186,7 +186,7 @@ export const extruder = {
       const sunny = look?.balcony ? lookSides(outer, look.balcony) : balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 && !look?.plain ? outer : null);
       // Town houses of a quarter that has them: the ground floor in a stone of its own, stacks of iron balconies over it. Its height is the shader's.
       const street = floors > 2 ? Math.min(4, (eaves / floors) * 1.25) : 0, footed = street && quarter?.foot ? [street, quarter.foot[Math.floor(j2 * 7919) % quarter.foot.length], 0] : null;
-      const iron = street && !mh && (j * 631) % 1 < (quarter?.iron ?? 0);
+      const iron = street && !mh && (j * 631) % 1 < (seen?.iron ?? look?.iron ?? quarter?.iron ?? 0);
       const next = !mh && !low && (style === STONE || style === LAMELLA || style === LANDSHOVDING || style === MODERN) ? beside(bi, outer) : null; // the houses along each wall
       const isEnd = (r, i, L) => { // a wall of `gable`: a short one, or one that faces along `across`
         const k = (i + 2) % r.length, to = look?.across?.to;

@@ -32,6 +32,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     outputs:
       passed_1: ${{ steps.tests.outputs.passed_1 || steps.scope.outputs.untested }}
       passed_2: ${{ steps.tests.outputs.passed_2 || steps.scope.outputs.untested }}
@@ -105,6 +106,14 @@ jobs:
         run: npm run build -- --outDir site
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+      # Shown by updates.html at once, and when GitHub does not answer a visitor. Without it the page asks GitHub only.
+      - name: Save the latest updates for the page about them
+        if: github.ref == 'refs/heads/main' && matrix.half == 1
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/updates-copy.mjs site/updates.json
+        env:
+          GH_TOKEN: ${{ github.token }}
       # Built by renderer.yml, at its own pace. If it is not there or the download fails, the game goes out without it.
       - name: Add the page of the film renderer
         if: github.ref == 'refs/heads/main' && matrix.half == 1
