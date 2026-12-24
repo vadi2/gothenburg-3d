@@ -46,6 +46,7 @@ same photo are more reliable than any single value.
 | [molndal-krokslatt.md](molndal-krokslatt.md) | The old mill at the map's south edge: red brick, white bands and panels, a yellow chimney; every villa roof in its own colour from the photo of 2021 |
 | [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, everything pink and white in Liseberg, the cottages in the park (low since #634); brick lines ready for `SEEN` |
 | [olskroken.md](olskroken.md) | Yellow boards on Svangatan, six floors of red brick opposite, the margarine works with its four gables; what is still missing |
+| [gubbero.md](gubbero.md) | Gubberoparken: one of the city's largest groups of yellow brick, six floors under tiles, and the cinema Flamman |
 | [eklandagatan.md](eklandagatan.md) | House by house: red brick blocks of six floors, pale slabs under red tiles, black student slabs with white windows |
 | [krokslatt-slope.md](krokslatt-slope.md) | Villa by villa on the slope at Olofshöjd, the yellow-brick mill and the brewery with its red sheet roofs |
 | [buras.md](buras.md) | Buråsskolan, Kvarteret Rusken, the epidemic hospital and the slabs from Fridkullagatan to Fredriksdalsgatan |
@@ -59,6 +60,7 @@ same photo are more reliable than any single value.
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
 | [lunden.md](lunden.md) | Yellow three-storey blocks under orange tiles, and which of them stand in the hill |
+| [garda.md](garda.md) | Brick from every decade, the yellow tenement on the east side, and which towers are still missing |
 | [bagaregarden.md](bagaregarden.md) | Landshövdingehus of 1914 to 1925, block by block: floors, walls and roofs, and what is still missing |
 | [gamlestaden.md](gamlestaden.md) | The tower on Gamlestads torg is there since #623; the textile mill and SKF's slab since #628 and #642 |
 | [slakthuset.md](slakthuset.md) | The old slaughterhouse: one-floor halls in mottled brick, a 23 m water tower and a 40 m chimney, house by house |
@@ -85,6 +87,7 @@ same photo are more reliable than any single value.
 | [landmarks-compared.md](landmarks-compared.md) | Gamla Ullevi is open under a cream roof on white claws; Vasaplatsen is brick; Stora Teatern has seven bays, its gable set back; Sjömanskyrkan; dark church spires; the cathedral's brick tower and dark copper top; Saluhallen, Kronhuset, a granite water tower; the maritime museum in yellow brick, Klippan's chapel, the post hotel, glass offices |
 | [skansen-kronan.md](skansen-kronan.md) | Rubble tower with a pale grey roof and red shutters; dense wood towards Haga, open grass on the other side |
 | [skanstorget.md](skanstorget.md) | The wooden row is cream and white, not red; eight tall houses in order; Annedal's tan and brown brick of the 1970s |
+| [eriksberg-docks.md](eriksberg-docks.md) | The dock, plateau, towers and quay west of the halls: brown clay to the street, cream to the yard, coloured gables |
 | [haga-campus.md](haga-campus.md) | The university in Haga: a hollow front of red brick over two floors of glass, and yellow brick south of Pilgatan |
 | [eriksberg.md](eriksberg.md) | Dark red brick, white houses on a brick foot with grey tops, a thicket and car parks between the roads |
 | [kyrkbyn.md](kyrkbyn.md) | 1950s estate on Hisingen: yellow-brown brick under orange tiles south of the square, pale plaster under brown tiles north of it, salmon point houses |
@@ -94,6 +97,7 @@ same photo are more reliable than any single value.
 | [kommendantsangen.md](kommendantsangen.md) | Block by block between Linnégatan and Övre Husargatan, and the red and yellow brick houses along Carl Grimbergsgatan |
 | [konstepidemin.md](konstepidemin.md) | The former fever hospital, the lying-in hospital and the seminary's small houses in the south of Annedal, house by house |
 | [annedal.md](annedal.md) | Annedal's estate of the 1970s and the two blocks at Linnégatan's south end, house by house |
+| [idegranen.md](idegranen.md) | The four tower blocks of 1961 to 1963 at Föreningsgatan, one with red balconies, and the houses along Västergatan below them |
 | [olivedal.md](olivedal.md) | Block by block behind Linnégatan: Nordhemsgatan, Rosengatan and the streets between, years, floors and materials |
 | [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from (built since #696) |
 | [valhalla.md](valhalla.md) | The bath and halls are built since #713; left is the football ground with stands, masts and car park |

@@ -67,7 +67,7 @@ function* plan(ctx, segments, landuse, pick) {
   }
   yield;
 
-  const ground = ctx.groundAt ?? ctx.heightAt, solid = (x, z) => ctx.postAt?.(x, z, 0.5, 1, 0.01) || ctx.postAt?.(x, z, 0.5, -1, -0.01);
+  const ground = ctx.groundAt ?? ctx.heightAt, solid = (x, z) => ctx.postAt?.(x, z, 0.5);
   const docks = new Grid(20); // bike-share.js
   for (const s of ctx.bikeShare?.stations || []) docks.insert(s, s.x - 9, s.z - 9, s.x + 9, s.z + 9);
   /** Does the asphalt of that bay (from under the aisle to just behind it) stay clear of the bike-share stations? */
@@ -205,7 +205,7 @@ function sidesOf({ xz, cum, length }, recorded) {
  */
 function* kerbs(ctx, segments, lanes, pick, recorded) {
   const streets = yield* streetIndex(ctx, segments), ground = ctx.groundAt ?? ctx.heightAt;
-  const cars = [], moved = [], solid = (x, z) => ctx.postAt?.(x, z, 0.4, 1, 0.01) || ctx.postAt?.(x, z, 0.4, -1, -0.01);
+  const cars = [], moved = [], solid = (x, z) => ctx.postAt?.(x, z, 0.4);
   const isPath = (s) => PATHS.has(s.cls);
   let n = 0;
   for (const lane of lanes) {
