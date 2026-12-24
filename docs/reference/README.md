@@ -19,11 +19,13 @@ same photo are more reliable than any single value.
 | [houses-by-address.md](houses-by-address.md) | About thirty single houses with their place in the game's data, to set by hand |
 | [suburbs.md](suburbs.md) | 1950s to 1970s: flat roofs, bands of windows, dark brick and hedges; Högsbo lies in closed forest |
 | [jattesten.md](jattesten.md) | Grey slabs of about 1955 with blue, green or lemon stairwells, balconies on the sunny side; the shops with the tall chimney |
+| [tolered.md](tolered.md) | The 200 m row at Gamla Björlandavägen with red and green garages; two rows of yellow brick with green balconies |
 | [langstromsgatan.md](langstromsgatan.md) | Grey slabs with a red, green or pale end each since 2023; white point houses; the red brick hotel |
 | [post-war-buildings.md](post-war-buildings.md) | Material and floors of the big houses after 1940; the worst ones are fixed since #600 |
 | [roofs.md](roofs.md) | Bright, varied and full of objects: chimneys, skylights, dormers, plant |
 | [streets-and-paving.md](streets-and-paving.md) | Haga and Magasinsgatan are setts from wall to wall; Gustaf Adolfs torg is red-brown |
 | [kerbs-and-markings.md](kerbs-and-markings.md) | Always granite, and in Haga there is none |
+| [street-layout.md](street-layout.md) | Widths, lanes and cycle paths: what the open data says, and how far the game follows it |
 | [trees-and-planting.md](trees-and-planting.md) | Dark inside, bright outside, holes you see the sky through |
 | [street-furniture-and-lamps.md](street-furniture-and-lamps.md) | Tram poles are pale grey; bikes and railings are everywhere |
 | [bike-paths.md](bike-paths.md) | Asphalt, 3 to 4.5 m, walkers beside a white line; Hisingsbron measured; which source to believe |
@@ -83,6 +85,7 @@ same photo are more reliable than any single value.
 | [haga.md](haga.md) | Block by block: which houses are wood, brick, plaster or landshövdingehus, their floors and years |
 | [kommendantsangen.md](kommendantsangen.md) | Block by block between Linnégatan and Övre Husargatan, and the red and yellow brick houses along Carl Grimbergsgatan |
 | [konstepidemin.md](konstepidemin.md) | The former fever hospital, the lying-in hospital and the seminary's small houses in the south of Annedal, house by house |
+| [annedal.md](annedal.md) | Annedal's estate of the 1970s and the two blocks at Linnégatan's south end, house by house |
 | [olivedal.md](olivedal.md) | Block by block behind Linnégatan: Nordhemsgatan, Rosengatan and the streets between, years, floors and materials |
 | [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from (built since #696) |
 | [valhalla.md](valhalla.md) | The bath and halls are built since #713; left is the football ground with stands, masts and car park |

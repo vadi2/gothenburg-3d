@@ -2,6 +2,7 @@
 // In the building data they are footprints like any other and would be extruded into closed boxes.
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { alsoWalked } from '../core/road-width.js';
 import { OPEN_CLASSES } from '../core/passage-search.js';
 import { clearLens } from '../core/lens-fade.js';
 import { LOOK, canopyLook } from '../core/canopy-look.js';
@@ -43,7 +44,7 @@ function build(ctx, list, material) {
     const r = ctx.nearestRoad(x, z, 8, which);
     return !!r && r.dist < r.seg.width / 2 + 0.3;
   };
-  const driven = (s) => !WALK.has(s.cls);
+  const driven = (s) => !WALK.has(s.cls) && !alsoWalked(s.way);
   list.forEach((b, bi) => {
     const rings = b.r.map(flatToXZArray), o = rings[0], n = o.length;
     let lo = Infinity, hi = -Infinity, area = 0;
