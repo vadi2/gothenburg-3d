@@ -15,7 +15,7 @@ const TOGETHER = 7;                     // m between tracks that are crossed in 
 const SQUARE_ON = 0.6;                  // sine of the smallest angle between path and track that counts as crossing it
 const WALK = new Set(['footway', 'path', 'pedestrian']);
 const SQUARE = new Set(['pedestrian', 'plaza']); // as in track-beds.js
-const LINE_REACH = 260, POST_REACH = 150; // m
+const TILE = 200, LINE_REACH = 260, POST_REACH = 150; // m
 const YELLOW = '#e2ae1c', DARK = '#2c2c29'; // the city names a "super yellow" slab, and NCS 8502-Y for the bollards
 
 export default {
@@ -25,22 +25,28 @@ export default {
     let work = null, done = false;
     ctx.onUpdate(() => {
       if (done) return;
-      let step;
-      ctx.spare(() => { step = (work ??= build(ctx)).next(); return step.done || step.value; }); // true: it waits for others
-      done = step?.done ?? false;
+      try {
+        let step;
+        ctx.spare(() => { step = (work ??= build(ctx)).next(); return step.done || step.value; }); // true: it waits for others
+        done = step?.done ?? false;
+      } catch (err) {
+        done = true;
+        console.error('[feature tram-crossings]', err);
+        window.__game?.errors.push(`tram-crossings: ${err.message}`);
+      }
     });
   },
 };
 
 function* build(ctx) {
   const { THREE } = ctx;
-  let data = null;
-  Promise.all([ctx.load('roads'), ctx.load('landuse')]).then((d) => { data = d; });
+  let data = null, lost = null;
+  Promise.all([ctx.load('roads'), ctx.load('landuse')]).then((d) => { data = d; }, (err) => { lost = err; });
   // Bollards keep off everything else, and the line lies on paving that has to be there.
-  while (!data || !ctx.trackBedAt || !ctx.platformAt || !ctx.postsIndexed) yield true;
+  while (!data || !ctx.trackBedAt || !ctx.platformAt || !ctx.postsIndexed) { if (lost) throw lost; yield true; }
   const [{ segments }, { landuse }] = data;
 
-  const tracks = new Grid(20), streets = new Grid(20), squares = new Grid(60), paths = [];
+  const tracks = new Grid(20), streets = new Grid(20), cycles = new Grid(20), walks = new Grid(20), squares = new Grid(60), paths = [];
   const lay = (grid, s, r) => {
     const p = flatToXZArray(s.p);
     for (let i = 0; i < p.length - 2; i += 2) {
@@ -53,8 +59,9 @@ function* build(ctx) {
     if (++n % 400 === 0) yield;
     if (s.tu || s.br) continue;
     if (s.t === 'rail') { if (s.c === 'tram') lay(tracks, s, OFF - 0.3); }
-    else if (s.t === 'road' && WALK.has(s.c)) paths.push(s);
-    else if (s.t === 'road' && s.c !== 'cycleway' && s.c !== 'steps') lay(streets, s, roadWidth(s) / 2 + 0.3);
+    else if (s.t === 'road' && WALK.has(s.c)) { paths.push(s); lay(walks, s, roadWidth(s) / 2); }
+    else if (s.t === 'road' && s.c === 'cycleway') lay(cycles, s, roadWidth(s) / 2 + 0.3);
+    else if (s.t === 'road' && s.c !== 'steps') lay(streets, s, roadWidth(s) / 2 + 0.3);
   }
   for (const a of landuse) if (SQUARE.has(a.c)) { const ring = flatToXZArray(a.r[0]), b = ringBounds(ring); squares.insert({ ring }, b.minx, b.minz, b.maxx, b.maxz); }
   yield;
@@ -82,25 +89,24 @@ function* build(ctx) {
     for (let i = 0; i < hits.length; i++) {
       const h = hits[i];
       if (elsewhere(h.x, h.z)) continue;
-      if (!(h.at - hits[i - 1]?.at < TOGETHER)) mark(h, -1, width);
-      if (!(hits[i + 1]?.at - h.at < TOGETHER)) mark(h, 1, width);
+      if (!(h.at - hits[i - 1]?.at < TOGETHER)) mark(h, -1, width, p);
+      if (!(hits[i + 1]?.at - h.at < TOGETHER)) mark(h, 1, width, p);
     }
     yield;
   }
 
   /** A line across the path before (-1) or after (1) the crossing h, parallel to the rails. */
-  function mark(h, side, width) {
-    const x = h.x + h.ux * side * OFF / h.sine, z = h.z + h.uz * side * OFF / h.sine, half = (width / 2 - 0.12) / h.sine;
+  function mark(h, side, width, p) {
+    const off = side * OFF / h.sine, [x, z] = along(p, h.at + off), half = (width / 2 - 0.12) / h.sine;
     const at = (o) => [x + h.tx * o, z + h.tz * o], ends = [-half, half];
     // Not in the next track, a street, on a platform or where the path has ended.
     if ([...ends, 0].some((o) => { const [a, b] = at(o); return within(tracks, a, b) || elsewhere(a, b) || ctx.platformAt(a, b) || ctx.blockedAt(a, b); })) return;
-    const [ox, oz] = [x + h.ux * side * 0.5, z + h.uz * side * 0.5];
-    if (!ctx.nearestRoad(ox, oz, 3, (r) => WALK.has(r.cls))) return;
+    if (within(cycles, x, z) || !within(walks, x, z) || !within(walks, ...along(p, h.at + off + side * 0.5))) return;
     if (lines.some((l) => Math.hypot(l.x - x, l.z - z) < Math.max(l.half, half) + 0.3)) return; // two paths side by side: one line
     lines.push({ x, z, half, tx: h.tx, tz: h.tz });
     for (const o of [...ends, ...(2 * half > MIDDLE ? [0] : [])]) {
       const [a, b] = at(o);
-      if (ctx.postAt?.(a, b, 0.3, 1, 0.01) || ctx.postAt?.(a, b, 0.3, -1, -0.01)) continue;
+      if (within(cycles, a, b) || ctx.postAt?.(a, b, 0.3, 1, 0.01) || ctx.postAt?.(a, b, 0.3, -1, -0.01)) continue;
       posts.push({ x: a, z: b, rot: Math.atan2(h.ux * side, h.uz * side) });
     }
   }
@@ -109,14 +115,21 @@ function* build(ctx) {
   const top = (x, z) => { const y = ctx.heightAt(x, z); return y + surface(ctx, x, y, z); };
   const group = new THREE.Group();
   group.name = 'tram-crossings';
-  const strips = [];
-  for (const l of lines) { strips.push(slabs(THREE, l, top)); yield; }
+  const tiles = new Map();
+  for (const l of lines) {
+    const key = Math.floor(l.x / TILE) + ',' + Math.floor(l.z / TILE);
+    if (!tiles.has(key)) tiles.set(key, []);
+    tiles.get(key).push(slabs(THREE, l, top));
+    yield;
+  }
   const slab = ctx.materials.cover(new THREE.MeshLambertMaterial({ color: YELLOW, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'concrete');
   slab.name = 'crossing-line';
-  const paint = new THREE.Mesh(mergeGeometries(strips), slab);
-  paint.receiveShadow = true;
-  paint.userData.maxDist = LINE_REACH;
-  group.add(paint);
+  for (const strips of tiles.values()) {
+    const paint = new THREE.Mesh(mergeGeometries(strips), slab);
+    paint.receiveShadow = true;
+    paint.userData.maxDist = LINE_REACH;
+    group.add(paint);
+  }
   const post = new THREE.InstancedMesh(bollard(THREE), new THREE.MeshLambertMaterial({ vertexColors: true }), posts.length), m = new THREE.Matrix4();
   for (let i = 0; i < posts.length; i++) {
     const { x, z, rot } = posts[i];
@@ -130,6 +143,15 @@ function* build(ctx) {
   ctx.scene.add(group);
   ctx.posts.push({ kind: 'bollard', items: posts, parts: [[0, 0, 0, 0, THICK]] });
   ctx.stats.tramCrossings = { lines: lines.length, bollards: posts.length };
+}
+
+/** The place d metres along the path p; past its ends straight on. */
+function along(p, d) {
+  for (let i = 0; ; i += 2) {
+    const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz);
+    if (d <= l || i >= p.length - 4) return [p[i] + dx * d / (l || 1), p[i + 1] + dz * d / (l || 1)];
+    d -= l;
+  }
 }
 
 /** The slabs of one line, each following the paving below. */

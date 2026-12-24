@@ -167,12 +167,13 @@ function* build(ctx, photo) {
       if (kind === NONE) { i = j; continue; }
       while (j < pts.length - 1 && kinds[j] === kind && straight(pts, i, j + 1, H, paved(kind))) j++;
       metres[kind] += pts[j].d - pts[i].d;
-      if (paved(kind)) pavedQuad(tiles, laid, pts[i], pts[j], lift, kind, H);
-      else quad(tiles, pts[i], pts[j], half, lift, kind, H);
-      const [a, b] = [pts[i], pts[j]], side = (q, u = -half, x = q.x + q.nx * u, z = q.z + q.nz * u) => [x, H(x, z) + lift, z];
-      const l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-      const rx = -(b.z - a.z) / l, rz = (b.x - a.x) / l;
-      if (!paved(kind)) for (const strips of kind === SETTS ? [laid] : [laid, loose]) strips.add(side(a), side(b), rx, rz, 2 * half, SHOULDER, lift, side(a, half)[1], side(b, half)[1]);
+      const [a, b] = [pts[i], pts[j]];
+      if (paved(kind)) pavedQuad(tiles, laid, a, b, lift, kind, H);
+      else {
+        quad(tiles, a, b, half, lift, kind, H);
+        const side = (q, u = -half, x = q.x + q.nx * u, z = q.z + q.nz * u) => [x, H(x, z) + lift, z], l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+        for (const strips of kind === SETTS ? [laid] : [laid, loose]) strips.add(side(a), side(b), -(b.z - a.z) / l, (b.x - a.x) / l, 2 * half, SHOULDER, lift, side(a, half)[1], side(b, half)[1]);
+      }
       i = j;
     }
     yield;
@@ -199,7 +200,7 @@ function* build(ctx, photo) {
   }
   ctx.prepare(group, true);
   ctx.scene.add(group);
-  ctx.stats.trackBeds = { ballastM: Math.round(metres[BALLAST]), grassM: Math.round(metres[GRASS]), settsM: Math.round(metres[SETTS]), deckM: Math.round(metres[ASPHALT]), triangles: tris };
+  ctx.stats.trackBeds = { ballastM: Math.round(metres[BALLAST]), grassM: Math.round(metres[GRASS]), settsM: Math.round(metres[SETTS]), asphaltM: Math.round(metres[ASPHALT]), triangles: tris };
   /** For wheels and feet: how far the bed at x,z lies above the ground, or 0. */
   ctx.trackBedAt = (x, z) => Math.max(0, laid.at(x, z) - H(x, z));
   /** Whether a track lies in gravel or grass at x,z: its rails stand free there, without a groove for the flanges. */
@@ -308,18 +309,18 @@ function quad(tiles, a, b, half, lift, kind, H) {
 
 /** Paving: level with the rails from q.r metres right of the middle to q.l left of it, then down over its edge. */
 function pavedQuad(tiles, laid, a, b, lift, kind, H) {
-  const t = tileOf(tiles, a), v = t.pos.length / 3, l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-  const rx = -(b.z - a.z) / l, rz = (b.x - a.x) / l, flat = HALF.tram - EDGE, edge = kind === SETTS ? EASE : EDGE;
-  const across = (q) => [
-    [-q.r - edge, 0], [-q.r, lift], [-flat, lift], [flat, lift], [q.l, lift], [q.l + edge, 0],
-  ].map(([u, y]) => { const x = q.x + q.nx * u, z = q.z + q.nz * u; return { u, at: [x, H(x, z) + y, z] }; });
-  const near = across(a), far = across(b), n = near.length;
-  for (const [q, row] of [[a, near], [b, far]]) for (const { u, at } of row) { t.pos.push(...at); t.nor.push(0, 1, 0); t.bed.push(u, q.d, kind); }
-  for (let k = 0; k < n - 1; k++) {
-    const w = Math.min(near[k + 1].u - near[k].u, far[k + 1].u - far[k].u);
-    if (w < 1e-6 && near[k + 1].u - near[k].u + far[k + 1].u - far[k].u < 1e-6) continue; // no track beside it
-    t.idx.push(v + k, v + k + 1, v + k + n, v + k + 1, v + k + n + 1, v + k + n);
-    if (w > 0) laid.add(near[k].at, far[k].at, rx, rz, w, 0, 0, near[k + 1].at[1], far[k + 1].at[1]);
+  const t = tileOf(tiles, a), v = t.pos.length / 3, flat = HALF.tram - EDGE, edge = kind === SETTS ? EASE : EDGE, at = [];
+  for (const q of [a, b]) for (const [u, y] of [[-q.r - edge, 0], [-q.r, lift], [-flat, lift], [flat, lift], [q.l, lift], [q.l + edge, 0]]) {
+    const x = q.x + q.nx * u, z = q.z + q.nz * u;
+    at.push([x, H(x, z) + y, z]);
+    t.pos.push(...at.at(-1));
+    t.nor.push(0, 1, 0);
+    t.bed.push(u, q.d, kind);
+  }
+  const n = at.length / 2;
+  for (let k = 0; k < n - 1; k++) for (const [i, j, m] of [[k, k + 1, k + n], [k + 1, k + n + 1, k + n]]) {
+    t.idx.push(v + i, v + j, v + m);
+    laid.triangle(at[i], at[j], at[m]);
   }
 }
 
