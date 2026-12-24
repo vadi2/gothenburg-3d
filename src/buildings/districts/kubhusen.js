@@ -2,12 +2,12 @@
 // cube, one floor and an attic on a cellar that stands half out of the ground. The owners have clad and painted each in their own way since.
 // Sources, and what is only assumed (the colour of each single house is): docs/reference/kubhusen.md.
 import { WOOD } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { settleHouses, middle } from './settle.js';
 
 const CELLAR = 1.15; // m above the ground
 const cube = (walls, more) => ({ style: WOOD, walls, roof: 'gabled', pitch: 0.9, loft: CELLAR, ...more });
 const OXIDE = ['#c1a778', '#b89d6e', '#c9b588'], LIGHT = ['#dedcd3', '#d6d2c3', '#c9cdca', '#aeb8ba', '#d9cfb0', '#8d7f6c'], BRICK = ['#d3cfc4', '#c8c0b0'];
-// Rows: no gables to look out of, so two dormers for each home towards the gardens in the south-west. The ridge runs along the row.
+// Rows: gables only at the ends, so two dormers for each home towards the gardens in the south-west. The ridge runs along the row.
 const ROW = { ridge: [-0.62, 0.78], boxes: { every: 7.7, sill: 0.7, to: [-0.8, -0.6] } };
 
 export const LOOKS = {
@@ -60,10 +60,4 @@ export function settle(buildings, chance) {
     if (home) b.rc = TILES[home[2]];
   }
   return found;
-}
-
-function middle(r) {
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
-  return [(x0 + x1) / 20, -(y0 + y1) / 20];
 }

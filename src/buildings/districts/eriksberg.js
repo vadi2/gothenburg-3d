@@ -1,5 +1,5 @@
 // Eriksberg east of the crane, homes and offices round the old shipyard: docs/reference/eriksberg.md, read off one hazy photo from the air
-// and one of the harbour west of it.
+// and one of the harbour west of it, the quay and the courts behind it off the city's aerial photos.
 // Which house is which goes by their order in that picture. The blocks not named here get their looks in sannegard.js.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
@@ -15,23 +15,40 @@ export const LOOKS = {
   redLong: { style: LAMELLA, fresh: 1, walls: ['#735850'], brick: 1, roof: 'flat', cap: '#8f9596', deck: PALE, balcony: WHITE_RAIL, set: [2.9, 1.8, '#9aa8ae'] },
   quayBrick: { style: LAMELLA, fresh: 1, walls: ['#9a7363'], brick: 1, roof: 'hipped', sheet: ['#a65f48', '#9c5a47'], balcony: { cols: ['#d9d9d3'], every: 4, min: 14 } },
   quayCreamRoof: { style: LAMELLA, fresh: 1, walls: ['#ddd3b8'], roof: 'hipped', sheet: ['#a65f48', '#9c5a47'], balcony: { cols: ['#d9d9d3'], every: 4, min: 14 } },
+  // East of the villa: orange-red brick under low roofs of grey sheet, white balconies.
+  quayRust: { style: LAMELLA, fresh: 1, walls: ['#a0745c'], brick: 1, roof: 'hipped', pitch: 0.25, sheet: ['#6f777b', '#676f73'], balcony: { cols: ['#e2e4e2'], every: 3, min: 26 } },
+  quayUmber: { style: MODERN, walls: ['#7d6050'], brick: 1, seed: 160, roof: 'flat', cap: '#5d6163', deck: ['#5f6567'] },
+  shaftOffice: { style: MODERN, walls: ['#99705a'], brick: 1, seed: 140, roof: 'hipped', sheet: ['#7b8486'],
+    tower: { ring: [-3060.4, -635.1, -3053.4, -633.3, -3055.4, -625.5, -3062.4, -627.3], h: 23, wall: '#99705a', brick: 1, cap: '#7b8486' } },
+  // White houses in the green: four under low grey roofs, five under white flat ones on a foot of brick.
+  pointGrey: { style: LAMELLA, fresh: 1, walls: ['#dcdcd8'], roof: 'hipped', pitch: 0.2, sheet: ['#7d8588'], balcony: { cols: ['#c9ccca'], every: 4, min: 13 } },
+  pointFoot: { style: LAMELLA, fresh: 1, walls: ['#dfdfdb'], foot: [3, '#a0745c', 1], set: [3, 2, '#dfdfdb'], roof: 'flat', cap: '#d9dad6', deck: ['#d2d4d2'], balcony: { cols: ['#c9ccca'], every: 4, min: 13 } },
+  // Brick towards the streets, white round the yard.
+  quayBrickYard: { style: LAMELLA, fresh: 1, walls: ['#9a7363'], brick: 1, yard: '#dfdcd4', roof: 'hipped', sheet: ['#a65f48', '#9c5a47'], balcony: { cols: ['#d9d9d3'], every: 4, min: 14 } },
+  hallsTower: { style: LAMELLA, fresh: 1, walls: ['#d9dad6'], roof: 'flat', cap: '#9aa0a2', deck: PALE, glazed: 1, balcony: { cols: ['#dfe4e2'], every: 4, min: 13 } },
   greyTower: { style: LAMELLA, fresh: 1, walls: ['#a9a8a2'], brick: 1, roof: 'flat', cap: '#77736b', deck: PALE, balcony: { cols: ['#6f6a62'], every: 3, min: 12 }, set: [3.6, 3.5, '#8fa3ab'] },
   // Behind the shipyard's halls: the tower of 85 m in red-brown brick with its top floors in bluish glass, and red brick with white balconies.
   crownTower: { style: LAMELLA, plain: 1, walls: ['#6e5850'], brick: 1, roof: 'flat', cap: '#8a7a72', deck: PALE, set: [9.6, 1.6, '#8ea3b0'] },
   hallsRed: { style: LAMELLA, fresh: 1, walls: ['#7b5a50', '#6a4c46'], brick: 1, roof: 'flat', cap: '#6d625c', deck: PALE, balcony: { cols: ['#e2e4e2'], every: 1, min: 14 } },
-  hallsOffice: { style: MODERN, walls: ['#6a4c46'], brick: 1, seed: 160, roof: 'flat', cap: '#6d625c', deck: PALE },
+// A brick house of the old yard: a steep dark roof, three white boxes on its north side.
+  boxedOffice: { style: LAMELLA, plain: 1, walls: ['#87604f'], brick: 1, roof: 'gabled', pitch: 0.75, felt: '#4c5355', boxes: { col: '#dcddd9', sill: 0.7, at: [0.12, 0.32, 0.5], wide: 2, to: [0.26, 0.97] } },
 };
 
-// A point inside each house (metres east and north), its look, its height in metres where the map has none.
+// A point inside each house (metres east and north), its look, its height in metres where none is measured.
 const HOUSES = [
   [-2850, -416, 'shipOffice'], [-2882, -494, 'headOffice'], [-2930, -443, 'headOffice', 14],
-  [-3004, -386, 'ridgeHouse', 17.4], [-3019, -405, 'ridgeHouse', 17.4], [-2988, -350, 'ridgeHouse', 17.4], [-3040, -430, 'ridgeHouse', 17.4],
-  [-2940, -481, 'ridgeHouse', 17.4], [-2945, -505, 'ridgeHouse', 17.4],
+  [-3004, -386, 'ridgeHouse'], [-3019, -405, 'ridgeHouse'], [-2988, -350, 'ridgeHouse'], [-3040, -430, 'ridgeHouse'],
+  [-2970, -518, 'ridgeHouse'], [-2940, -481, 'ridgeHouse'], [-2945, -505, 'ridgeHouse'],
   [-2778, -396, 'glazedCurve'], [-2818, -331, 'glazedCurve'],
   [-2771, -450, 'redLong'],
-  [-2735, -522, 'quayBrick'], [-2791, -515, 'quayCreamRoof'], [-2850, -553, 'quayBrick'], [-2930, -580, 'quayCreamRoof', 17],
+  [-2735, -522, 'quayBrickYard'], [-2791, -515, 'quayCreamRoof'], [-2850, -553, 'quayCreamRoof'],
   [-2960, -411, 'greyTower'],
-  [-3129, -512, 'crownTower'], [-3098, -537, 'hallsOffice', 17], [-3095, -453, 'hallsRed', 17], [-3060, -523, 'hallsRed', 17], [-3041, -545, 'hallsRed', 14],
+  [-2930, -580, 'quayRust'], [-2965, -627, 'quayRust'], [-2937, -617, 'quayRust'], [-3006, -602, 'quayRust'], [-3000, -645, 'quayRust'], [-2688, -551, 'quayBrick'],
+  [-3076, -597, 'quayUmber'], [-3045, -649, 'shaftOffice'],
+  [-2707, -452, 'pointGrey'], [-2715, -490, 'pointGrey'], [-2746, -491, 'pointGrey'], [-2738, -451, 'pointGrey'],
+  [-2739, -416, 'pointFoot'], [-2700, -416, 'pointFoot'], [-2671, -387, 'pointFoot'], [-2706, -370, 'pointFoot'], [-2743, -369, 'pointFoot'],
+  [-3020, -511, 'hallsTower'], [-3032, -480, 'hallsRed'], [-3012, -463, 'hallsRed'],
+  [-3129, -512, 'crownTower'], [-3098, -537, 'boxedOffice'], [-3095, -453, 'hallsRed', 17], [-3060, -523, 'hallsRed'], [-3041, -545, 'hallsRed'],
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */

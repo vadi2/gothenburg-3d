@@ -26,6 +26,20 @@ Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and 
 
 **Order by effect:** the thicket on the ridge; dark red brick on the office and the long house; brick foot and grey top floor on the white houses; light grey brick on the tower.
 
+## The quay and the courts behind it, from the air (T48)
+Source: the city's aerial photos of 2015, 2017, 2021 and 2023 (open data); 2017 and 2021 lean so that north walls show, 2015 and 2023 show south and west walls. Not seen from the street.
+- **East of the villa** (-2926,594; -2937,617; -2965,627; -2996,602; -3000,645): **orange-red brick** under low hipped roofs of grey sheet, white balconies in stacks. The game had white and cream, one under a red roof.
+- **The office Sjöporten** (-3045,649): orange-brown brick, one very low grey roof with a hip at each end (in the game a skirt round a flat top, as the house is so wide), a shaft at the north-west corner that rises above it. No balcony is seen on it, though one drone photo was read so before.
+- **-3073,598**: duller brown brick, even rows of windows, a flat dark roof.
+- **-2866,580**: pale walls to the north and east, red roofs. **-2736,549**: brick in the middle of the north front, all white round the yard. **-2688,551**: brick at the north end, red roof.
+- **Four white point houses** (-2707,452 and neighbours): low grey hipped roofs. **Five north of them** (-2739,416 and on): white, flat white roofs, brick on the lowest floor, the top floor set back to the south (all round in the game).
+- **-3032,475 and -3012,463**: brown brick to the north. **-3020,511**, 38 m: white, striped with balconies to the west.
+- **-3098,537**: a house of the old yard, brick, 7.4 m to the eaves, a steep dark roof with three white dormers and a cross gable to the north. The game had an office of 17 m.
+- Heights of all these are the measured ones since this round; -3059,523 is 28 m, not 17, which its shadow of 2017 bears out.
+
+Assumed: brick on all sides where only the north and east sides are seen; the hue under haze; where balconies hang, except to the west of -3000,645; the shaft's height (23 m).
+Missing: dark recesses between the brick fields on the street fronts, the brick strip up the north side of the five point houses, solar panels, pyramids at the south ends, the orange parts of the roofs, the cross gable of -3098,537, the second shaft and the roof plant of Sjöporten.
+
 # The harbour, west of the crane
 Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m up, yaw 355, pitch -12, in Standard on fdd8836. **Real: shipyard halls in brown plaster and dark sheet with a red-brown brick tower behind them. In the game: white and cream palaces with green and red roofs.** The number is the place in `buildings.json`. The light is warm and low, so colours are a direction.
 
@@ -48,4 +62,4 @@ Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m 
 - **Left of the tower a wooded rocky hill** rises to about a third of its height (a); in the game lawn.
 - **Quay**: pale paving, small trees in rows, parked cars along the halls, flagpoles; a floating stop with a white passenger ferry; sailing boats at piers on the east side; the red gantry crane to the right ([cranes](shipyard-cranes.md)).
 
-**Order by effect:** the halls, the villa (#847) and Kronjuvelen are right on 3fb5b058. Left: red-brown brick with balconies on the grey block right of the villa; the hill as one closed wood; the car park and the white ferry at the stop.
+**Order by effect:** the halls, the villa (#847) and Kronjuvelen are right on 3fb5b058. The brick block right of the villa is built (T48). Left: the hill as one closed wood; the car park and the white ferry at the stop.

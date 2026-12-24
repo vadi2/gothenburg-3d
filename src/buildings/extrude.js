@@ -36,6 +36,7 @@ import { partyWalls, wallsAhead, STEPS_OUT, FIRE_SHEET, FIRE_PAINT, SHOWS } from
 import { houseDoors, shedDoors, blankBays, doorBay, freeBay, openStairs, gateSurround } from './openings.js';
 
 const LOW_ROW = 1.05; // m, a storey of cellar windows
+const ROUND = 115; // the seed that rounds windows in facade-shader.js (districts/farjenas.js): no house gets it by chance
 
 export const extruder = {
   /** The geometry of all buildings as plain arrays. `ctx` is { THREE, heightAt }: this also runs in a worker. */
@@ -161,7 +162,7 @@ export const extruder = {
       // Churches get a single row of tall windows (two in towers).
       const floors = look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
       const seeds = look?.seeds ?? quarter?.seeds;
-      const seed = seen?.seed ?? look?.seed ?? seeds?.[Math.floor(j3 * seeds.length)] ?? Math.floor(j3 * 255);
+      const seed = seen?.seed ?? look?.seed ?? seeds?.[Math.floor(j3 * seeds.length)] ?? (Math.floor(j3 * 255) === ROUND ? ROUND + 1 : Math.floor(j3 * 255));
 
       const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && (look?.eaves ?? EAVES[style]) || 0;
       const over = ov ? rings.map((r) => insetRing(r, -ov)) : NO_RINGS;
@@ -584,10 +585,10 @@ export const extruder = {
 
       // ---- boxes of sheet on both sides of a roof: two with a window for every home of a row, or wider ones at the places `at`
       if (look?.boxes && roof.box) {
-        const { cx, cy, ax, ay, hl, hw } = roof.box, { every, at: places, wide } = look.boxes, homesIn = Math.max(1, Math.round((hl * 2) / every)), step = (hl * 2) / homesIn, zinc = (look.boxes.col ? cap.set(look.boxes.col) : roofCol).clone();
+        const { cx, cy, ax, ay, hl, hw } = roof.box, { every, at: places, wide, to } = look.boxes, homesIn = Math.max(1, Math.round((hl * 2) / every)), step = (hl * 2) / homesIn, zinc = (look.boxes.col ? cap.set(look.boxes.col) : roofCol).clone();
         const along = places ? places.map((p) => (p * 2 - 1) * hl) : Array.from({ length: homesIn * 2 }, (_, q) => ((q >> 1) + 0.5) * step - hl + (q % 2 ? 1.05 : -1.05));
         for (const e of [-1, 1]) for (const u of along) {
-            if (look.boxes.to && (ay * look.boxes.to[0] - ax * look.boxes.to[1]) * e < 0) continue;
+          if (to && (ay * to[0] - ax * to[1]) * e < 0) continue;
           const at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
           const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - look.boxes.sill / slope);
           dormer(t, x, y, yE + look.boxes.sill, ax * e, ay * e, slope, zinc, zinc, seed, wide);
@@ -610,6 +611,7 @@ export const extruder = {
         for (const e of [-1, 1]) for (const v of [-0.7, 0.7]) {
           const at = (w) => [cx + ax * (hl + 0.05) * e - ay * (v + w) * e, cy + ay * (hl + 0.05) * e + ax * (v + w) * e], [px, py] = at(-W / 2), [qx, qy] = at(W / 2);
           if (Math.min(roofAt(roof.planes, px, py), roofAt(roof.planes, qx, qy)) < 0.2 + H) continue; // a hipped end, or a low one
+          if (![[px, py], [qx, qy]].every(([x, y]) => inside(outer, x - ax * e * 0.3, y - ay * e * 0.3))) continue; // the outline steps back here
           t.setNormal(ax * e, 0, -ay * e);
           const id = Math.abs(Math.round((px * 7 + py * 13) * 10)) % 97 + 1;
           t.vert(px, foot, -py, 0, 0, 0, id); t.vert(qx, foot, -qy, W, 0, 0, id); t.vert(qx, foot + H, -qy, W, H, 0, id); t.vert(px, foot + H, -py, 0, H, 0, id);
@@ -839,7 +841,7 @@ export const extruder = {
         if (falls && box.ay * (falls[0] - box.cx) - box.ax * (falls[1] - box.cy) < 0) { box.ax = -box.ax; box.ay = -box.ay; }
         const shape = b.rx && (!rs || rs === 'hipped') ? 'gabled' : rs || (style === WOOD || style === CHURCH || hut || r < 0.7 ? 'gabled' : 'hipped');
         const pitch = own ?? (style === CHURCH ? 1.1 : style === LAMELLA ? 0.42 : style === WOOD ? 0.72 : hut ? 0.5 : style === INDUSTRY ? 0.22 : 0.62);
-        const rise = LOOKS[b.look]?.boxes || LOOKS[b.look]?.loft ? box.hw * own : Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
+        const rise = LOOKS[b.look]?.boxes ? box.hw * own : LOOKS[b.look]?.loft ? Math.min(box.hw * own, 5) : Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
         return { kind: 'planes', planes: roofPlanes(shape, box, rise), eaves: eavesFor(rise), box };
       }
       if (hut || style === INDUSTRY) return flat;

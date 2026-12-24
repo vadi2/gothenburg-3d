@@ -15,7 +15,7 @@ Own homes of 1953 east of Långströmsgatan in Kyrkbyn. Code: `src/buildings/dis
 
 ## Assumed
 - The colour of each single house. The register says individual, somewhat more often oxide yellow: here 4 in 10 yellow, the rest white, greys, beige and brown; one
-  detached house in seven in pale brick. Which is which is drawn by lot.
+  detached house in sixteen in pale brick. Which is which is drawn by lot.
 - All homes in the rows have the eaves of the type, 3.7 m, each above its own ground. The base map has 2.4 to 3.8 m for whole rows.
 
 ## Missing

@@ -184,7 +184,6 @@ same photo are more reliable than any single value.
 | Old city library, Vasagatan | -301,1062 | Built since (#949) | curiosa-artilleriet-old-library |
 | World Culture Museum | 1306,1319 | A low hall with bands of windows for a glass corner and blank concrete; no playground | museum-theatre-moat-from-above |
 | Stadsteatern's doors | 776,1099 | Walls right; a brass lattice for black stone, marble and bent steel | museum-theatre-moat-from-above |
-| Färjenäs café | -3900,1303 | Grey boards and a shop front for red brick and white boards | museum-theatre-moat-from-above |
 | The moat from the air | 160,-138, 317 m up | Veiled in haze, loose trees, pale streets | museum-theatre-moat-from-above |
 | Kungsportsplatsen | 141,321 | Cream and five storeys for grey-beige and three under a black tile roof | curiosa-artilleriet-old-library |
 | The moat below Kungsportsbron | 186,476; 235,420 | The restaurant boat is right since #1020 | moat-boat-and-the-book |

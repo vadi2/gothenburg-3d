@@ -40,7 +40,6 @@ Compared from the same positions in Standard. In Cinematic, on earlier builds an
 - The park side of the moat has a stone wall; real a grass edge down to the water, old trees over the path (T08, T02): same page.
 - Linnégatan: the house that closes the view has a dark roof, real red tile (T07); the pale green copper roof on the hill is a round dome, real a steep pointed hood with a spike: [Linnégatan](linnegatan.md).
 - Kronhuset: the roof is too light a green, and the low house in the west of the yard lacks its wide arched gateway (T23): [Places compared](landmarks-compared.md).
-- Eriksberg: the house right of the villa is a grey block, real red-brown brick with balconies (T48): [Eriksberg](eriksberg.md).
 - Gamlestaden's factories: green window frames, setts, tables (T07): [Hotel, Artilleriet, old library](curiosa-artilleriet-old-library.md).
 - House 16169 by Kungsportsplatsen (206,262): an old house; real a modern block with white bands and a stepped top (T40): in [Museum, theatre, moat](museum-theatre-moat-from-above.md).
 - Eriksberg's thicket stands in separate round bushes (T02): [Eriksberg](eriksberg.md).

@@ -19,7 +19,7 @@ const HOUSES = [
   [-2992, -616, slab(WHITE, ORANGE)], [-2953, -610, slab(CREAM, ORANGE, 'red')], [-2914, -604, slab(CREAM, ORANGE, 'red')], [-2876, -598, slab(CREAM, ORANGE, 'grey')],
   [-2838, -592, slab(CREAM, RED, 'red', 3)], [-2961, -552, slab(WHITE, RED, 'red', 3, [0.1, 0.3, 0.5, 0.7, 0.9])], [-2915, -529, slab(YELLOW, RED)],
   [-2937, -501, slab(WHITE, ORANGE, 'zinc')], [-2881, -533, slab(YELLOW, ORANGE, 'grey', 2, [0.12, 0.88])],
-  [-2847, -537, { ...slab(WHITE, ORANGE), plain: 0, balcony: { cols: ['#d6d6d0'], every: 4, from: 0, to: [-1, 0] } }],
+  [-2847, -537, { ...slab(WHITE, ORANGE), balcony: { cols: ['#d6d6d0'], every: 4, from: 0, to: [-1, 0] } }],
   // Lower down, along the slope.
   [-2892, -419, slab(YELLOW, BROWN, 'grey')], [-2833, -412, slab(CREAM, BROWN)], [-2792, -439, slab(YELLOW, BROWN, 'zinc')], [-2851, -448, slab(CREAM, BROWN)],
   [-2808, -475, slab(WHITE, BROWN)], [-2775, -404, slab(YELLOW, BROWN, 'grey')], [-2758, -368, slab(CREAM, BROWN, 'red')], [-2811, -367, slab(YELLOW, BROWN, 'red')],
