@@ -11,6 +11,7 @@
 //    are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
@@ -390,7 +391,8 @@ function valueNoise(rand) {
 // ---------- Drawing ----------
 
 /** Group trees into tiles, with their instance data packed contiguously per tile. */
-function* buildTiles({ THREE, heightAt }, trees) {
+function* buildTiles({ THREE, heightAt, terrain }, trees) {
+  const sink = terrain ? groundSink(terrain) : () => 0; // the bare ground is drawn lower; in a lawn the foot is just a little deeper
   const groups = new Map();
   for (let i = 0; i < trees.length; i++) {
     const t = trees[i], k = Math.floor(t.x / TILE) * 100003 + Math.floor(t.z / TILE);
@@ -408,7 +410,7 @@ function* buildTiles({ THREE, heightAt }, trees) {
     const mat = new Float32Array(list.length * 16), kind = new Float32Array(list.length * 2);
     const box = new THREE.Box3();
     list.forEach((t, i) => {
-      p.set(t.x, heightAt(t.x, t.z) - 0.1 - t.sunk, t.z);
+      p.set(t.x, heightAt(t.x, t.z) - Math.max(0.1, sink(t.x, t.z)) - t.sunk, t.z);
       // Neighbours differ in height and width, and half of the lindens fork low.
       const vary = (k) => (t.tint * k) % 1, wide = t.s * t.wide * (0.86 + vary(37) * 0.28), tall = t.s * (0.9 + vary(91) * 0.2);
       m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, tall, wide)).toArray(mat, i * 16);

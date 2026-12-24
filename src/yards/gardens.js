@@ -58,7 +58,7 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, hed
       // The letterbox: at the gate, or where a hedge fills that spot on the other side, or else a step further in.
       for (const [back, o] of [[0.75, side], [0.75, -side], [1.35, side], [1.35, -side]]) {
         const bx = x + ux * (end - back) - uz * BESIDE * o, bz = z + uz * (end - back) + ux * BESIDE * o;
-        if (!free(bx, bz) || ctx.blockedAt(bx, bz) || hedged(bx, bz, 0.72)) continue;
+        if (!free(bx, bz) || ctx.blockedAt(bx, bz) || hedged(bx, bz, 0.72) || crowded(bx, bz, 0.4)) continue;
         things.letterbox.push({ x: bx, z: bz, rot, luck: hash(v.x, v.z, 41) }); occupy(bx, bz);
         break;
       }
