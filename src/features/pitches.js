@@ -7,7 +7,7 @@ import { flatToXZArray, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { model, box, cyl } from './street-models.js';
-import { LANE, OVALS, TRACKS } from './pitches/tracks.js';
+import { GRAVEL_TRACK, LANE, OVALS, TRACKS } from './pitches/tracks.js';
 
 const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that
 const ROOM = 0.6;               // m between a goal and the middle of a trunk
@@ -95,11 +95,14 @@ function finder(pitches) {
     const x = x10 / 10, z = -y10 / 10, hl = hl10 / 10 + 1, hw = hw10 / 10 + 1, a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), r = Math.hypot(hl, hw);
     grid.insert({ x, z, hl, hw, c, s }, x - r, z - r, x + r, z + r);
   }
-  for (const o of OVALS) {
-    const a = (-o.turn * Math.PI) / 180, hl = o.straight + o.radius, hw = o.radius + 5;
-    grid.insert({ x: o.x, z: o.z, hl, hw, c: Math.cos(a), s: Math.sin(a) }, o.x - hl, o.z - hl, o.x + hl, o.z + hl);
+  for (const { x, z, turn, straight, radius, lanes } of OVALS) {
+    const a = (-turn * Math.PI) / 180, wide = radius + (lanes ? lanes * LANE : GRAVEL_TRACK), r = straight + wide;
+    grid.insert({ x, z, hl: straight, hw: 0, wide, c: Math.cos(a), s: Math.sin(a) }, x - r, z - r, x + r, z + r);
   }
-  return (px, pz) => grid.at(px, pz).some(({ x, z, hl, hw, c, s }) => { const dx = px - x, dz = pz - z; return Math.abs(dx * c - dz * s) < hl && Math.abs(dx * s + dz * c) < hw; });
+  return (px, pz) => grid.at(px, pz).some(({ x, z, hl, hw, wide, c, s }) => {
+    const dx = px - x, dz = pz - z, u = Math.abs(dx * c - dz * s) - hl, v = Math.abs(dx * s + dz * c) - hw;
+    return wide ? Math.hypot(Math.max(u, 0), v) < wide : u < 0 && v < 0;
+  });
 }
 
 function* lay(ctx, pitches, material, group, bare) {

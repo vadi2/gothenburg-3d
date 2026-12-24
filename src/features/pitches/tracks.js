@@ -1,6 +1,7 @@
 // Running tracks, and the ground round them, which the map has only as an outline or not at all. World metres, x east and z south.
 // The ovals are fitted to the outlines of the map (landuse.json, "track"), the rest is read off the aerial photo of 2025.
 export const LANE = 1.22; // m, by the rules
+export const GRAVEL_TRACK = 5.1; // m wide, the one at Mossen
 
 // Middle, how far the long axis is turned from east to south (degrees), half the straight, radius of the inner edge, lanes.
 const SLOTTSSKOGSVALLEN = { x: -1620.8, z: 3278.1, turn: 89.15, straight: 41.4, radius: 36.7, lanes: 8 };
@@ -37,6 +38,6 @@ export const TRACKS = [
   ['asphalt', round(VALHALLA, 4 * LANE), VALHALLA],
   ['faded', [[1322.6, 353.1], [1328.4, 352.4], [1344.7, 462.3], [1338.7, 463.1]], VALHALLA],
   // Mossen: a gravel track round the grass, and four tennis courts on one strip of clay.
-  ['gravel', round(MOSSEN, 5.1)], ['grass', round(MOSSEN, 0)],
+  ['gravel', round(MOSSEN, GRAVEL_TRACK)], ['grass', round(MOSSEN, 0)],
   ['clay', [[684, 2513.4], [699.4, 2503], [773, 2621.2], [757.4, 2631]]],
 ];
