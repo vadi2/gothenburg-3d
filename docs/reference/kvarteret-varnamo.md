@@ -1,7 +1,7 @@
 # The department store's block, kvarteret Värnamo: six houses, one in the game
 
-House 16198 (number as on 62f6bc7f), middle 167,160: between Östra Hamngatan, Drottninggatan, Fredsgatan and Kyrkogatan. **In the game one red-brown office
-of four floors with bands of windows, the same on all four sides.** Looked at in Standard on d5613b34; not compared in Cinematic.
+House 16198 (number as on 62f6bc7f), middle 167,160: between Östra Hamngatan, Drottninggatan, Fredsgatan and Kyrkogatan. **In the game the closed grey-brown front towards
+Östra Hamngatan (E) is right since #1157, but the same front goes round the other three sides too.** Looked at in Standard on 96117bb4; not compared in Cinematic.
 
 Sources: [the block's heritage report, Antiquum 2023 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/FB8A6137E8600F30C1258B1F0041C877/$File/04.%20Kulturmiljoutredning.pdf), pp. 14 to 21 [varnamo-report], and
 [fredsgatan-entrance] in [photos.md](photos.md). (w) = written there, **m** = measured in the report's façade drawings with the outline's length as the scale, within about
@@ -25,7 +25,6 @@ On the middle of the roof a long glass lantern with sloping sides, its top about
 
 ## E, towards Östra Hamngatan: from 99,214 facing yaw 42
 - **A closed, dark house.** Floors 2 and 3 are **big blank panels of brown pebble concrete** `#6d5e58`, close up `#807472` with white, grey and brown stones of about 1 cm (a).
-  *Game*: smooth red-brown bands with windows from edge to edge.
 - Between them a **frame of upright posts and level beams in polished dark grey terrazzo** `#6b6a6e`, standing out a little from the panels; at each floor the post widens to a block.
   Seven bays on this side, the two at the ends narrower (m).
 - **The only windows on floors 2 and 3 are narrow upright slits**, about 1 x 2.7 m (m), right beside the posts.
