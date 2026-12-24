@@ -1,6 +1,6 @@
 // Skanstorget and what stands round it: Haga's wooden row, the tall houses along Övre Husargatan and Annedal's blocks of the 1970s behind them.
 // Materials, colours, roofs and balconies are read off two photos from Skansberget: docs/reference/skanstorget.md.
-import { LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../styles.js';
+import { LAMELLA, MODERN, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const CLAY = '#c9774f', RED = '#8f3a35', BROWN = '#6a4a44', PALE = '#aeb8bd';
