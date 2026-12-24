@@ -13,6 +13,7 @@ import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
 import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
+import { MERGE_LINE } from '../core/road-width.js';
 import { offPath } from './furniture.js';
 import { elbowRoom } from './elbow-room.js';
 import { cadParts } from './cad-parts.js';
@@ -525,16 +526,19 @@ function zebra(ctx, { x, z, p }, wear, flat) {
 
 function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }, wear, flat) { // to: its offset at the end of the piece
   const rx = -p.uz, rz = p.ux, step = dash + gap, y = (p.kind === CYCLE ? CYCLE_Y : ROAD_Y) + LIFT;
+  // An edge line meets that of the next piece in a bend: across, it goes the way that the corner does.
+  const [m0, m1] = gap ? [[rx, rz], [rx, rz]] : [(p.m0 ??= miter(p.xz, p.i / 2)), (p.m1 ??= miter(p.xz, p.i / 2 + 1))];
   for (let k = Math.floor(p.from / step); k * step < p.from + p.len; k++) {
     const t0 = Math.max(0, k * step - p.from), t1 = Math.min(p.len, k * step + dash - p.from);
-    if (t1 - t0 < 0.3) continue;
+    if (t1 - t0 < (gap ? 0.3 : 0.01)) continue;
     const offAt = (t) => o0 + ((to - o0) * t) / p.len, tm = (t0 + t1) / 2, off = offAt(tm), x = p.ax + p.ux * tm + rx * off, z = p.az + p.uz * tm + rz * off;
     // No paint at junctions, on tram tracks or running into a zebra crossing.
     if (crossings.near(p.ax + p.ux * tm, p.az + p.uz * tm, dash / 2 + 2.5)) continue;
     const no = streets.unpainted(p, x, z, gap === 0);
     if (no && !(no === MERGE && k % 2)) continue;
-    const pt = (t, d) => { const px = p.ax + p.ux * t + rx * (offAt(t) + d), pz = p.az + p.uz * t + rz * (offAt(t) + d); return [px, ctx.heightAt(px, pz) + y, pz]; };
-    wear.paint(flat, pt(t0, -w / 2), pt(t1, -w / 2), pt(t1, w / 2), pt(t0, w / 2), t1 - t0, gap ? hash01(p.id + k) : 0);
+    const half = (no === MERGE ? Math.max(w, MERGE_LINE) : w) / 2;
+    const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, ctx.heightAt(px, pz) + y, pz]; };
+    wear.paint(flat, pt(t0, -half), pt(t1, -half), pt(t1, half), pt(t0, half), t1 - t0, gap ? hash01(p.id + k) : 0);
   }
 }
 
@@ -820,6 +824,14 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
   const o3 = new THREE.Object3D();
   const RED = new THREE.Color('#ff3020'), AMBER = new THREE.Color('#ffb020'), GREEN = new THREE.Color('#30f070');
   let lx = Infinity, lz = Infinity, clock = 0, tick = 0, platforms = false;
+
+  /** More of the same shelters, for the tram platforms (tram-platforms.js), which are laid later. rot: their open side faces +z turned by it. */
+  if (farShelter) ctx.streetDetails.addShelters = (list) => {
+    const more = [...shelters, ...list]; // `shelters` itself is in ctx.posts already
+    for (const k of kinds) if (k.items === shelters) k.items = more;
+    ctx.posts.push({ kind: 'shelter', items: list, parts: GLASS });
+    lx = Infinity;
+  };
 
   function refill(x, z) {
     for (const k of kinds) {
