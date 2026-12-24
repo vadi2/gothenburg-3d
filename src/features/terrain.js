@@ -114,6 +114,7 @@ const WOODS_CELL = 6; // m, a pixel of the map of the woods
 const GRAVEL_YARDS = [
   [-711, 1202, -708, 1205, -707, 1210, -710, 1216, -701, 1234, -704, 1239, -702, 1250, -699, 1251, -692, 1239, -697, 1236, -695, 1224, -691, 1221, -684, 1221.5, -672, 1212, -678, 1200, -682, 1200.5, -692, 1196, -695, 1200, -700, 1205, -708, 1200],
 ];
+const DRY = 118; // of 255 on the map of the rocks, at a hump in a lawn: from 128 on it would count as rock
 const SOIL_HOLDS = 0.6; // roots hold the soil on a slope in the woods: how much steeper it has to be there before rock shows, as `bare` below
 let woods = null;
 
@@ -180,6 +181,18 @@ function mapWoods(ctx) {
       ctx.terrain.woodAt = (x, z) => {
         const c = Math.floor((x - x0) / (x1 - x0) * w), r = Math.floor((z - z0) / (z1 - z0) * h);
         return c < 0 || r < 0 || c >= w || r >= h ? 0 : data[(r * w + c) * 4] / 255;
+      };
+      /** Thin, dry ground round the humps of yard-rocks.js: half a rock on the map, so that no more than scraps of it show. items: x, z, s (half its length). */
+      ctx.terrain.dryAround = (items) => {
+        g.setTransform(w / (x1 - x0), 0, 0, h / (z1 - z0), -x0 * w / (x1 - x0), -z0 * h / (z1 - z0));
+        g.globalCompositeOperation = 'lighten';
+        for (const hump of items) {
+          const r = hump.s * 1.25 + 4, soft = g.createRadialGradient(hump.x, hump.z, hump.s * 0.5, hump.x, hump.z, r);
+          soft.addColorStop(0, `rgb(0,${DRY},0)`); soft.addColorStop(1, '#000');
+          g.fillStyle = soft;
+          g.fillRect(hump.x - r, hump.z - r, 2 * r, 2 * r);
+        }
+        t.needsUpdate = true;
       };
       const n = [0, 1, 0];
       /** Is the ground bare rock here: mapped as such, or so steep that the shader below draws rock? Its hollows and ragged edge are left out. */
@@ -475,6 +488,14 @@ export function groundSurface(ctx, material, wild) {
         float slope = 1.0 - vGround.y;
         float bare = slope * 11.0 + (mid.g * 0.9 + wide * 1.4 + near.g * 0.25) * smoothstep(0.003, 0.02, slope) - wood * ${SOIL_HOLDS};
         float stone = max(smoothstep(0.7, 0.82, bare), outcrop);
+        // On a steep side turf and heather hold on in the hollows and on ledges, less of it the steeper the side.
+        float side = smoothstep(0.05, 0.09, slope);
+        if (side * stone > 0.0) {
+          float holds = mid.g * 1.1 + mid.r * 0.5 + near.g * 0.45 + near.r * 0.2 - wide * 0.3 - smoothstep(0.12, 0.45, slope) * 0.3;
+          vec3 heath = mix(vec3(0.185, 0.17, 0.08), vec3(0.1, 0.085, 0.055), smoothstep(-0.12, 0.2, near.b + mid.b)) * (1.0 + near.r * 1.1);
+          grass = mix(grass, heath, side * stone * 0.85);
+          stone *= 1.0 - side * smoothstep(0.05, 0.12, holds);
+        }
         if (stone * natural > 0.0) {
           grass = mix(grass, rock(p, px, py, near, mid, rockTilt), stone);
           rockTilt *= stone * natural;

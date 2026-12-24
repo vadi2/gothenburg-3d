@@ -10,7 +10,7 @@ try { pw = await import('playwright'); } catch {
   pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 }
 const server = await preview({ preview: { port: 0 }, logLevel: 'error' });
-const url = `${server.resolvedUrls.local[0]}?only=roads,water,audio&ride&x=0&z=0`;
+const url = `${server.resolvedUrls.local[0]}?t=19.25&only=roads,water,audio&ride&x=0&z=0`;
 const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let failed = 0;
 const check = (ok, what, detail = '') => { if (!ok) failed++; console.log(ok ? 'ok  ' : 'FAIL', what, detail); };

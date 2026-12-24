@@ -39,7 +39,7 @@ export function* placeHoops(ctx, streets, mapped) {
   const add = (r, i) => {
     const sin = Math.sin(r.rot), cos = Math.cos(r.rot), x = r.x + cos * i * STEP, z = r.z - sin * i * STEP;
     if ([-0.5, 0, 0.5].some((v) => ctx.blockedAt(x + sin * v, z + cos * v))) return; // the rack ends at a wall
-    if (inDoorway([x - 0.75 * sin, z - 0.75 * cos, x + 0.75 * sin, z + 0.75 * cos, 0.1])) return; // a parked bike is longer than its hoop
+    if (inDoorway([x - 0.9 * sin, z - 0.9 * cos, x + 0.9 * sin, z + 0.9 * cos, 0.24])) return; // a parked bike is longer than its hoop, and stands beside it
     if (!clear(x, z, sin, cos) || (Math.abs(i) > 2 && !hoopFits(ctx, streets, x, z, r.rot))) return;
     const h = { x, z, rot: r.rot, id: `${r.id}:${i}`, fill: r.fill };
     hoops.push(h); own.insert(h, x, z, x, z);
@@ -61,7 +61,7 @@ export function* placeHoops(ctx, streets, mapped) {
     if (hash01(`${h.id}:fell`) > 0.12) continue;
     yield;
     const sin = Math.sin(h.rot), cos = Math.cos(h.rot);
-    h.end = [1, -1].find((s) => [1, 1.7].every((k) => { const x = h.x + cos * k * STEP * s, z = h.z - sin * k * STEP * s; return clear(x, z, sin, cos) && hoopFits(ctx, streets, x, z, h.rot); }));
+    h.end = [1, -1].find((s) => [1, 1.7].every((k) => { const x = h.x + cos * k * STEP * s, z = h.z - sin * k * STEP * s; return clear(x, z, sin, cos) && !inDoorway([x - 0.5 * sin, z - 0.5 * cos, x + 0.5 * sin, z + 0.5 * cos, 0.35]) && hoopFits(ctx, streets, x, z, h.rot); }));
   }
   return hoops;
 }
@@ -87,6 +87,10 @@ export function* parkBikes(ctx, hoops) {
       const [x, z] = at(p.end * 0.38, 0.1);
       bikes.push({ x, z, rot: p.rot + 0.12, lean: -p.end * FALLEN, size: 1, low: h('fm') < 0.42, color: colors[Math.floor(h('fc') * total)] });
     }
+  }
+  for (const { x, z, rot, id } of ctx.yardBikes ?? []) { // those leaning at a café: see shops/yard-cafes.js
+    const h = (k) => hash01(`${id}:${k}`);
+    bikes.push({ x, z, rot: rot + (h('t') - 0.5) * 0.12, lean: (h('b') > 0.5 ? 1 : -1) * (0.05 + 0.06 * h('l')), size: 0.95 + 0.08 * h('s'), low: h('m') < 0.42, color: colors[Math.floor(h('c') * total)] });
   }
   return bikes;
 }

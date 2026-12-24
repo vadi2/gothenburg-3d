@@ -11,10 +11,10 @@ const BESIDE = 0.98;            // m from the middle of a path to the letterbox
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 /**
- * Generator: pauses often. villas, doors: from placePlots. tools as there, and occupy(x, z): keeps later rows away; hedged(x, z, r): is a hedge that near?
+ * Generator: pauses often. villas, doors: from placePlots. tools as there, and occupy(x, z): keeps later rows away; hedged(x, z, r, any): is a hedge that near, or any row? trunk(x, z, r): a tree?
  * Returns { path, drive, gate, letterbox, table, trampoline, flagpole, shed, greenhouse, collars, dryer, border, roses, barrel, compost }: lists of { x, z, rot, luck }.
  */
-export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, hedged, occupy, along, add, rows }) {
+export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, hedged, trunk, occupy, along, add, rows }) {
   const things = { path: [], drive: [], gate: [], letterbox: [], table: [], trampoline: [], flagpole: [], shed: [], greenhouse: [], collars: [], dryer: [], border: [], roses: [], barrel: [], compost: [] }, houses = new Set();
   for (const list of villas.map.values()) for (const v of list) houses.add(v);
   const PIECE = 1.5; // m, of a flower border
@@ -81,7 +81,7 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, hed
       if (g.kind !== 'fence' && hash(v.x, v.z, 47) < 0.4 || wide < 1 || wide > 2) continue;
       const m = (g.from + g.to) / 2, x = g.ax + g.dx * m, z = g.az + g.dz * m;
       const met = [-1, 1].every((e) => crowded(x + g.dx * e * (wide / 2 + 0.5), z + g.dz * e * (wide / 2 + 0.5), 0.7)); // by a hedge, fence or wall
-      if (met && free(x, z, 0.6)) things.gate.push({ x, z, rot: Math.atan2(-g.nx, -g.nz), luck: g.kind === 'fence' ? v.luck : 0.9 * v.luck, ajar: hash(v.z, v.x, 48) < 0.35 });
+      if (met && free(x, z, 0.6) && !hedged(x, z, 0.5, true)) things.gate.push({ x, z, rot: Math.atan2(-g.nx, -g.nz), luck: g.kind === 'fence' ? v.luck : 0.9 * v.luck, ajar: hash(v.z, v.x, 48) < 0.35 });
     }
 
     // Shrubs along two or three of its walls.
@@ -108,7 +108,7 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, hed
         const a = 6.283 * hash(v.x + t, v.z, k), d = v.half + r + 1 + 4 * hash(v.x, v.z + t, k), cx = Math.cos(a), cz = Math.sin(a), x = v.x + cx * d, z = v.z + cz * d;
         if (away && cx * sx + cz * sz > 0.2) continue;
         if (away && doors.near(x, z, r + 3.5).some(([a, b]) => Math.hypot(a - x, b - z) < r + 3.5)) continue; // nobody blocks a door
-        if (ROUND.every((q) => { const e = q > 6 ? r / 2 : q ? r : 0, px = x + e * Math.cos(q * 1.047), pz = z + e * Math.sin(q * 1.047); return lawn(px, pz) && free(px, pz) && !crowded(px, pz, 1); })) { occupy(x, z); for (let q = 0; q < 6; q++) occupy(x + r * 0.7 * Math.cos(q * 1.047), z + r * 0.7 * Math.sin(q * 1.047)); return { x, z, rot: a, luck: hash(x, z, 45) }; }
+        if (!trunk(x, z, r + 0.3) && ROUND.every((q) => { const e = q > 6 ? r / 2 : q ? r : 0, px = x + e * Math.cos(q * 1.047), pz = z + e * Math.sin(q * 1.047); return lawn(px, pz) && free(px, pz) && !crowded(px, pz, 1); })) { occupy(x, z); for (let q = 0; q < 6; q++) occupy(x + r * 0.7 * Math.cos(q * 1.047), z + r * 0.7 * Math.sin(q * 1.047)); return { x, z, rot: a, luck: hash(x, z, 45) }; }
       }
       return null;
     };
@@ -135,7 +135,7 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, hed
     // Large bushes, left to grow: lilac, hazel, mock orange. Not close to a door, and off the wall.
     for (let b = 0, kin = hash(v.x, v.z, 131); b < bushes; b++) for (let t = 0; t < 7; t++) {
       const h = (k) => hash(v.x + t * 1.3, v.z + b * 2.7, k), a = 6.283 * h(132), wide = 1.9 + 1.2 * h(133), r = wide * 0.45, d = v.half + r + 0.4 + 8 * h(134), x = v.x + Math.cos(a) * d, z = v.z + Math.sin(a) * d;
-      if (doors.near(x, z, r + 3).some(([p, q]) => Math.hypot(p - x, q - z) < r + 3) || !free(x, z, r + 0.5) || crowded(x, z, r + 0.4)) continue;
+      if (doors.near(x, z, r + 3).some(([p, q]) => Math.hypot(p - x, q - z) < r + 3) || !free(x, z, r + 0.5) || trunk(x, z, r + 0.5) || crowded(x, z, r + 0.4)) continue;
       if (![0, 1, 2, 3, 4, 5].every((q) => { const px = x + (r + 0.35) * Math.cos(q * 1.047), pz = z + (r + 0.35) * Math.sin(q * 1.047); return !ctx.blockedAt(px, pz) && lawn(px, pz); })) continue;
       Object.assign(add(x, z, 1, 0, 1.2, 'bush', 'bush', (kin + 0.31 * b) % 1, wide * (0.9 + 0.35 * h(135))), { wide, rot: 6.283 * h(136) });
       for (let q = 0; q < 6; q++) occupy(x + r * 0.9 * Math.cos(q * 1.047), z + r * 0.9 * Math.sin(q * 1.047)); // its whole width: the next garden puts things out too
