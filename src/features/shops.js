@@ -219,7 +219,7 @@ export default {
       while (ctx.treesComing) yield true;
       yield* publishTables(ctx, shops, atlas);
       yield;
-      furnishYards(ctx, yardWood);
+      yield* furnishYards(ctx, yardWood);
       yield;
       hangFlags(ctx, segments);
       ctx.buildings?.ready?.then(() => hangLights(ctx)); // the houses are built by then, or soon will be
