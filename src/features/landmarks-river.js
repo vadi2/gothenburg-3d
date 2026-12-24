@@ -1223,7 +1223,7 @@ function viking(s) {
 function feskekorka(s, ring, ground) {
   const { E, N, A, L, W, EAVE, RIDGE, BAYS, GABLE } = FISH;
   s.at(E, N, A);
-  const BRICK = '#a39878', HOOD = '#8f8364', METAL = '#adaeab', SEAM = '#bdbebb', JOINT = '#83868a', FRAME = '#42291b', PANEL = '#4d3122', IRON = '#2a2c2d', STONE = '#8b8474', PAVING = '#988978';
+  const BRICK = '#9e9783', HOOD = '#89806c', METAL = '#adaeab', SEAM = '#bdbebb', JOINT = '#83868a', FRAME = '#42291b', PANEL = '#4d3122', IRON = '#2a2c2d', STONE = '#8b8474', PAVING = '#988978';
   s.photo([BRICK, HOOD], 'brick-yellow'); s.photo([STONE], 'granite-blocks'); s.photo([PAVING], 'setts'); s.finish([METAL, SEAM, JOINT], 0.5); s.finish([FRAME, PANEL, IRON], 0.55);
   const world = ([u, v]) => [E + u * Math.cos(A) - v * Math.sin(A), N + u * Math.sin(A) + v * Math.cos(A)];
   // Stone setts between the walls and the streets around, draped over the ground.

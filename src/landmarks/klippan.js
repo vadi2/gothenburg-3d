@@ -89,7 +89,7 @@ const offsetRect = (f, d) => rect(f.l + d, f.w + d);
  */
 export function rodaSten(s, ring, ground, extra = []) {
   if (!ring) return;
-  const BRICK = '#a0704f', BLACK = '#29282a', TAR = '#262527', ROOF = '#4b4a49', EDGE = '#8c8780', FRAME = '#34383a', PALE = '#c4c2ba', BLIND = '#d8d6cf', BARE = '#a58a6e', GREY = '#3b3a3b', H = 13.4, B = 3.9;
+  const BRICK = '#9c7056', BLACK = '#29282a', TAR = '#262527', ROOF = '#4b4a49', EDGE = '#8c8780', FRAME = '#34383a', PALE = '#c4c2ba', BLIND = '#d8d6cf', BARE = '#a58a6e', GREY = '#3b3a3b', H = 13.4, B = 3.9;
   s.photo([BRICK, BLACK], 'brick-yellow', 0.8); // black paint on the bricks
   s.finish([TAR, FRAME, PALE, EDGE], 0.5);
   s.at(0, 0, 0);

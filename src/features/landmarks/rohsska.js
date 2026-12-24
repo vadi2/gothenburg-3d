@@ -4,7 +4,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
-const HAND = paint('#b0896f', 129), HAND_RED = paint('#a5755b', 129), HAND_DARK = paint('#7f5f4d', 129); // every brick its own shade
+const HAND = paint('#ae8979', 129), HAND_RED = paint('#a37764', 129), HAND_DARK = paint('#7f5f4d', 129); // every brick its own shade
 const GRANITE = paint('#85807a', 'granite'), GRANITE_PALE = paint('#a29d94', 'step'), ROUGH = paint('#5d5751', 'step'), LEDGE = paint('#665b52', 'step');
 const TILE = paint('#8a5242', 'tile'), COPPER = paint('#6d9c8b', 'copper'), LION = paint('#c9c4b8', 0), FRAME = paint('#3b2b26', 0), IRON = paint('#24262a', 0);
 const OAK = paint('#3f2b1f', 'wood'), OAK_BAR = paint('#5a4030', 'wood'), OAK_PALE = paint('#a8793f', 'wood'), LAMP = paint('#d3be8e', 'paneLit'), SHINGLE = paint('#8f4f3b', 'tile');
@@ -129,7 +129,6 @@ function designMuseum(p, f, drop) {
     for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3 + Math.PI / 6; p.limb([x + Math.cos(a) * 0.12, 4.24, z + Math.sin(a) * 0.12], [x + Math.cos(a) * 0.175, 4.87, z + Math.sin(a) * 0.175], 0.014, 0.014, COPPER, 4); }
     const b = M + s * 3.05; p.box(1.05, 3.6, 0.03, CLOTH, b, 5.05, Z + 0.3); p.box(1.05, 1.1, 0.034, INK, b, 5.9, Z + 0.3); p.box(1.05, 0.16, 0.034, INK, b, 3.5, Z + 0.3); for (const y of [6.88, 3.22]) p.limb([b - 0.6, y, Z + 0.3], [b + 0.6, y, Z + 0.3], 0.025, 0.025, IRON, 5); p.limb([b, 6.88, Z], [b, 6.88, Z + 0.3], 0.02, 0.02, IRON, 4); // plain banners
     for (let i = 0; i < 3; i++) { const u = M + s * (2.55 + i * 0.98), y = 2.12 + (i ? 0 : 0.22); p.box(0.86, 1.18, 0.07, FRAME, u, y, Z + 0.05); p.box(0.72, 1.04, 0.02, PAPERS[i + (s > 0 ? 3 : 0)], u, y, Z + 0.09); p.box(0.5, 0.3, 0.02, i % 2 ? INK : HAND_RED, u, y - 0.16, Z + 0.096); } // show cases
-    p.limb([M + s * 1.9, 1.95, Z + 0.5], [M + s * 2.5, 0.95, Z + 2.3], 0.025, 0.025, IRON, 6); p.limb([M + s * 1.9, 1.95, Z + 0.5], [M + s * 1.9, 1.05, Z + 0.5], 0.02, 0.02, IRON, 5); p.limb([M + s * 2.5, 0.95, Z + 2.3], [M + s * 2.5, 0.1, Z + 2.3], 0.02, 0.02, IRON, 5);
     p.block(M + s * 6.7 - 0.28, M + s * 6.7 + 0.28, -drop, 0.85, Z, 1.8, GRANITE_PALE); // low walls with a seat, from the front to the lions
   }
   p.steps(M, Z, 0, 1, 8.6, 1.05, 0.7);
