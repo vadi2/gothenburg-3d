@@ -22,10 +22,13 @@ import { DROP, lowWater } from '../core/low-water.js';
 import { buildShore } from '../bridges/shore.js';
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
 import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } from '../bridges/great.js';
+import { footEdge, footLegs, isFootbridge } from '../bridges/footbridge.js';
 import { drawPiers, planPiers } from '../bridges/piers.js';
+import { drawPontoons, planPontoons } from '../bridges/pontoons.js';
 import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
 import { freeParts, joinJetties, mix } from '../bridges/jetties.js';
 import { addLamps, balusterGeometry, clearLamps, drawStone, isStone } from '../bridges/stone.js';
+import { drawIron, isIron, railGeometries } from '../bridges/iron.js';
 import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
@@ -98,21 +101,30 @@ export default {
     let lit = null;
     for (const g of list) { g.lift = /Hisingsbron/.test(g.name); for (const d of g.decks) d.group = g; }
     const inStreet = streetsBeside(segments, owned, decks);
-    const sides = []; // the outer edges of the stone bridge
-    for (const d of decks) if (isStone(d)) d.sides = sides;
+    const sides = [], ironSides = []; // the outer edges of Kungsportsbron and Tyska bron
+    for (const d of decks) if (isStone(d)) d.sides = sides; else if (isIron(d)) d.sides = ironSides;
     for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet);
     for (const d of decks) if (d.wet === 0 || d.major) drawLines(d, lines, deckAt);
     for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
     const old = drawStone(sides, structure);
     clearLamps(points.street_lamp, old.lamps);
+    const iron = drawIron(ironSides, structure);
+    for (let i = 0; i < iron.lamps.length; i += 2) iron.lamps[i + 1] *= -1; // furniture.js draws them: like the map's, in dm and north
+    if (iron.lamps.length && points.street_lamp) {
+      clearLamps(points.street_lamp, ironSides.flatMap((e) => e.pts));
+      points.street_lamp.push(...iron.lamps.map((v) => Math.round(v * 10)));
+    }
     drawPlatforms(platforms, structure, posts, (x, z) => inWater(x, z) && !deckAt(x, z));
     drawPiers(piers, structure, piles, inWater, (x, z, self) => platforms.at(x, z, self) ?? deckAt(x, z)?.y ?? null);
+    const pontoons = planPontoons(outlines, shore, ground);
+    drawPontoons(pontoons, structure, piles, ground);
     for (const g of list) {
       if (g.high) {
         const at = hideTowerBlocks(ctx, g);
         g.towers = [at.length ? Math.min(...at) : g.u0, at.length > 1 ? Math.max(...at) : g.u1];
         lit = suspension(g, structure);
       } else if (g.lift) liftTowers(g, structure);
+      else if (g.decks.some(isFootbridge)) { footLegs(g, structure); continue; }
       supports(g, structure, g.high ? tall : columns, ground, segments, owned);
     }
     landSupports(decks.filter((d) => d.land), structure, columns);
@@ -143,6 +155,10 @@ export default {
     instances(ctx, group, 'mooring-piles', new THREE.CylinderGeometry(0.28, 0.28, 1, 12).translate(0, 0.5, 0), C.mooring, moorings, stone);
     instances(ctx, group, 'bridge-balusters', balusterGeometry(THREE), '#9d958b', old.balusters);
     addLamps(ctx, group, old.lamps);
+    const cast = railGeometries(THREE, iron.turn);
+    instances(ctx, group, 'iron-posts', cast.post, C.iron, iron.posts);
+    instances(ctx, group, 'iron-bars', cast.bar, C.iron, iron.bars);
+    instances(ctx, group, 'iron-rings', cast.ring, C.iron, iron.rings);
     if (lit) group.add(nightLines(ctx, lit));
     instances(ctx, group, 'quay-posts', new THREE.LatheGeometry([[0.17, 0], [0.155, 0.5], [0.15, 0.58], [0.11, 0.64], [0, 0.665]].map(([x, y]) => new THREE.Vector2(x, y)), 10), C.post, granitePosts, stone);
     instances(ctx, group, 'quay-tubes', new THREE.CylinderGeometry(0.03, 0.03, 0.76, 6).translate(0, 0.38, 0), C.iron, tubePosts);
@@ -150,13 +166,14 @@ export default {
 
     const deckOf = new Map(decks.map((d) => [d.s, d]));
     ctx.bridges = {
-      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, heightOn, trackAt, inWater, pierAt: (x, z) => platforms.at(x, z),
+      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, heightOn, trackAt, inWater, pierAt: (x, z) => platforms.at(x, z), berths: pontoons.berths,
+      humped: (x, z) => !!deckAt(x, z)?.piece.d.sides, // a flat pool of lamplight would cut into this deck and lie on the air beside it: sky-lamps.js
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts })),
       railways: decks.filter((d) => d.s.t === 'rail' && d.s.c !== 'tram').map((d) => d.pts), // track-beds.js lays their ballast
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
     ctx.stats.bridgeDecks = decks.length;
-    ctx.stats.housesOnPiles = platforms.list.length - piers.length; ctx.stats.piers = piers.length;
+    ctx.stats.housesOnPiles = platforms.list.length - piers.length; ctx.stats.piers = piers.length; ctx.stats.pontoons = pontoons.list.length;
     ctx.stats.bridgeTriangles = (surface.n + structure.n + bars.n) * 2;
   },
 };
@@ -669,7 +686,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     const l = Math.hypot(p.x - q.x, p.z - q.z), t = APRON / (l || 1), e = { ...p, x: p.x + (p.x - q.x) * t, z: p.z + (p.z - q.z) * t };
     if (p.h < LEVEL && l > 0.1 && inStreet(e.x, e.z)) structure.strip(last ? p : e, last ? e : p, hw, -hw, -0.06, colour);
   }
-  const thick = major ? 1.3 : pier ? 0.3 : 0.45, cars = colour === 'asphalt' && !rail;
+  const slim = isFootbridge(d), thick = slim ? 0.6 : major ? 1.3 : pier ? 0.3 : 0.45, cars = colour === 'asphalt' && !rail;
   const hangs = (a, b) => a.wet || b.wet || Math.min(a.h, b.h) >= 2.5;
   if (pier) for (const p of [pts[0], pts[pts.length - 1]]) if (p.wet && !p.open) { // the end of a jetty: a beam across
     const w = hw + 0.4;
@@ -698,7 +715,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) {
       if (gap !== null) continue;
       const o = side * w, h = Math.min(a.h, b.h);
-      if (d.sides) { // stone.js draws this side in one go
+      if (d.sides) { // stone.js or iron.js draws this side in one go
         let e = d.sides.find((k) => k.d === d && k.side === side);
         if (!e) d.sides.push((e = { d, side, pts: [edgeOf(a, o)] }));
         e.pts.push(edgeOf(b, o));
@@ -710,19 +727,22 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (cars && d.land && Math.max(a.h, b.h) < LEVEL && inStreet((a.x + b.x) / 2 + a.nx * (o + side * 0.3), (a.z + b.z) / 2 + a.nz * (o + side * 0.3))) { structure.wall(a, b, o, -LEVEL - 0.3, top, colour); continue; }
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !hangs(a, b);
-      if (d.group?.lift && !solid) edgeBand(d.group, structure, a, b, o, side);
+      if (slim) footEdge(structure, a, b, o, side);
+      else if (d.group?.lift && !solid) edgeBand(d.group, structure, a, b, o, side);
       else {
         structure.wall(a, b, o, solid ? -Math.max(a.h, b.h) - 0.6 : -thick, 0.12, body);
         structure.strip(a, b, o, o - side * 0.3, 0.12, body);
       }
       if (!(a.wet || b.wet || h > 0.6)) continue;
       if (pier && platforms.at((a.x + b.x) / 2 + a.nx * (o + side * 0.5), (a.z + b.z) / 2 + a.nz * (o + side * 0.5)) !== null) continue; // straight on to the platform
-      const r = o - side * 0.15, iron = major ? 'white' : pier ? 'wood' : 'iron';
-      for (const y of pier ? [1] : [0.24, 1.05]) structure.wall(a, b, r, y - 0.05, y, iron);
-      if (!pier) bars.wall(a, b, r, 0.24, 1, iron);
-      structure.strip(a, b, r + 0.05, r - 0.05, pier ? 1 : 1.05, iron);
-      posts.push(a.x + a.nx * r, a.y, a.z + a.nz * r, 1);
-      if (!pts[i + 1].piece) posts.push(b.x + b.nx * r, b.y, b.z + b.nz * r, 1);
+      if (!slim) {
+        const r = o - side * 0.15, iron = major ? 'white' : pier ? 'wood' : 'iron';
+        for (const y of pier ? [1] : [0.24, 1.05]) structure.wall(a, b, r, y - 0.05, y, iron);
+        if (!pier) bars.wall(a, b, r, 0.24, 1, iron);
+        structure.strip(a, b, r + 0.05, r - 0.05, pier ? 1 : 1.05, iron);
+        posts.push(a.x + a.nx * r, a.y, a.z + a.nz * r, 1);
+        if (!pts[i + 1].piece) posts.push(b.x + b.nx * r, b.y, b.z + b.nz * r, 1);
+      }
       const near = deckAt((a.x + b.x) / 2 + a.nx * (o + side), (a.z + b.z) / 2 + a.nz * (o + side), a.y + 2, d);
       if (major && !(near && Math.abs(near.y - a.y) < HEADROOM)) {
         // Keeps riders on the ramp; whoever is on a deck above or below passes (see the pass rule).
@@ -955,6 +975,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings) {
 }
 
 /** data: flat [x, y, z, heightScale, ...] */
+const SEEN = { 'iron-bars': 90, 'iron-rings': 70, 'bridge-balusters': 250 }; // m: thinner than a pixel beyond that
 function instances(ctx, group, name, geo, colour, data, stone = null) {
   const { THREE } = ctx, n = data.length / 4;
   if (!n) return;
@@ -969,6 +990,7 @@ function instances(ctx, group, name, geo, colour, data, stone = null) {
     m.makeScale(1, data[4 * i + 3], 1).setPosition(data[4 * i], data[4 * i + 1], data[4 * i + 2]);
     im.setMatrixAt(i, m);
   }
+  if (SEEN[name]) im.userData.maxDist = SEEN[name];
   im.name = name; im.receiveShadow = name === 'bridge-balusters'; im.castShadow = name === 'bridge-columns'; // thin posts are not worth a shadow pass
   group.add(im);
 }
