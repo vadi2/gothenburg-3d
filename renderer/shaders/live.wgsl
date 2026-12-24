@@ -67,7 +67,7 @@ fn before(px: vec2u, dist: f32, moved: vec3f) -> vec3f {
   m1 /= max(s, 1.0); m2 /= max(s, 1.0); var light = c.rgb;
   if (dot(g.xyz, g.xyz) < 0.5 && g.w < 8000.0) { // a mirror: what is far brighter than its surroundings is one lucky ray, and is shared with them
     let most = 1.5 * m1; var more = vec3f(0.0); var t = 0.0;
-    for (var y = -3; y <= 3; y++) { for (var x = -3; x <= 3; x++) { let k = at(vec2i(id.xy) + vec2i(x, y)); let q = guide[k]; if (dot(q.xyz, q.xyz) >= 0.5 || abs(q.w - g.w) > 0.12 * g.w) { continue; } let e = frames[k].rgb; let l = luma(e); more += e * max(l - most, 0.0) / max(l, 1e-4); t += 1.0; } }
+    for (var y = -3; y <= 3; y++) { for (var x = -3; x <= 3; x++) { let k = at(vec2i(id.xy) + vec2i(x, y)); let q = guide[k]; if (dot(q.xyz, q.xyz) >= 0.5 || abs(q.w - g.w) > 0.12 * g.w) { continue; } let e = frames[k].rgb; let l = luma(e); let r = f32(x * x + y * y) / 16.0; let w = select(0.0, (1.0 - r) * (1.0 - r), r < 1.0); more += e * w * max(l - most, 0.0) / max(l, 1e-4); t += w; } }
     let l = luma(light); light = light * min(1.0, most / max(l, 1e-4)) + more / max(t, 1.0);
   }
   dst[i] = vec4f(light, max(m2 - m1 * m1, 0.0) * max(1.0, 4.0 / c.w));
