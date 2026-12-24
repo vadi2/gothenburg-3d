@@ -43,6 +43,7 @@ Photo [square-hotel], May 2024, looking up. Built 2007, architects Semrén & Må
 - Lamps on the square: two arms bent like a bow with white domes hanging from them.
 
 ## A corner on Kaponjärgatan in Haga, probably house 15548, from -612,928 facing yaw 35
+**Built since** as `src/features/landmarks/haga-kaptenen.js` (T47): the corner house, at Kaponjärgatan 4 (the city museum's *Gatuliv kring Järntorget*, p. 12). The house across the side street is not.
 Photo [haga-corner], July 2026 (a), evening sun. The house is a guess from the place on the map (-597,910).
 - **Two kinds of brick, one above the other**: ground floor in **dark red brick**, above it, from a small toothed cornice, **mottled yellow brick** `#f0caa8` with single darker bricks and red-brown bands at window height; flat arches of upright bricks.
   *Game*: dark red brick above, a grey stone ground floor with a shop, white window frames with gables.
