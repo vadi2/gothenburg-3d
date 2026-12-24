@@ -11,6 +11,7 @@ the City of Gothenburg's aerial photo of 2025 and base map (CC0). x east, z sout
 - By the river: white slabs with balconies, a tower of blue glass with white bands (2156,2634), an office with an olive planted roof and a pale rim (2093,2638).
 - (2308,3078) the works: orange-red brick in two floors with ribbons of windows, copper-green trim. On the aerial photo a front building round **four** light wells, seven long halls side by side, each under its own ridge, two long flat buildings south and east and two flat annexes north.
 - World of Volvo (1830,1963): roof of red-brown sedum with a white rim 2.4 m wide; the upper floor has three lobes under dark grey sheet; pale paving reaches 4 m past the eaves, then beds, then sedum again; a winding pale path south-east of it. All traced from the aerial photo.
+- (1906,2498) the new block, built by hand (`src/features/landmarks/milpale-block.js`): pale beige brick, dark bays, a dark ground floor. The base map gives two houses with a gap of 5 m between them at both ends; roofs at 16.3, 19.3, 21.7 and 24.6 m above the sea: olive sedum in the north, east and south, rust-coloured sedum round a terrace with plant boxes in the west, dark sheet on the highest part. A paved court with round beds, a small lawn, a sandpit and a pyramid of glass.
 - (1777,3057): bent row, white walls, orange tiles, dormers.
 - The two old blocks on Eklandagatan nearest the city, (1181,1437) and (1303,1448): roofs change from house to house, 18 and 22 houses, orange, brown, pink; one long dark roof in the south, at (1188,1513).
 - The two blocks south of them, (1318,1830) and (1399,1813): 15 houses each, red, orange, brown and grey side by side, rows of dormers on ten of them. Lawn and trees in the courts, paving only along the walls (`pipeline/krokslatt_courts.py`).
@@ -21,6 +22,7 @@ Heights: the base map's roof lines above the city's height model. The white shop
 Left out: rows of garages at (1736,3091), (1839,2575) and (1865,2568), where the street is mapped on top of them; a shed on the tram line at (1372,1639); a petrol station that was being taken down at (2203,3015).
 
 ## Guesses
+- (1906,2498): which bays are dark, the balconies and all of the walls to the court; the steps from the street up to the court.
 - The walls at Eklandagatan (1181,1437) and (1303,1448): no open street photo there. The look of the yards and the backs of the works.
 - One colour for each roof; in truth the side to the street and the side to the yard often differ.
 - The heights at Eklandagatan (1181,1437) and (1303,1448): all houses of a block have the one height of the old outline.
@@ -30,5 +32,4 @@ Left out: rows of garages at (1736,3091), (1839,2575) and (1865,2568), where the
 - The aisles of the car parks on the roofs of (2031,2843) and (1509,2889) are mapped on the ground: the game takes them for a way through the building.
 - No cars on the roofs of the white shop building and the upper car park.
 - (2164,3190) has five to six floors in front and a low back; the map has one low outline. Heights wait for the city-wide work on them.
-- (1690,2171): the real roof steps in height along the curve.
 - At (2050,2840) the ground in front of the shop building rises in a bank, where in truth there is a level pavement.

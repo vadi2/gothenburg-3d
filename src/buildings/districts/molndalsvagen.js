@@ -11,7 +11,6 @@ const rail = (colour, every, to) => ({ cols: [colour], every, to, min: 6 });
 
 export const LOOKS = {
   // North of Sankt Sigfridsgatan: pale brick over a dark ground floor of shops, windows in dark upright recesses.
-  milePale: modern('#b5a792', '#6f6a55', { brick: 1, plain: 1, foot: [4, '#3b3c3e'], fields: { col: '#3f4042', at: [[0.3, 0.36], [0.64, 0.7]] } }),
   // The block round a yard: pale panels, the street towards the hill with balconies of glass.
   milePanels: modern('#cfcfc7', TAR, { plain: 1, foot: [3.4, '#8a8c8b'] }),
   milePanelsWest: modern('#b9bcba', TAR, { foot: [3.4, '#6f7473'], balcony: rail('#c4cdcf', 2, WEST) }),
@@ -55,7 +54,6 @@ export const LOOKS = {
 };
 
 const HOUSES = [
-  [1906, 2498, 'milePale'],
   [1919, 2643, 'milePanels'], [1948, 2682, 'milePanels'], [1904, 2693, 'milePanelsWest'], [1938, 2714, 'milePanels'], [1944, 2764, 'mileYard'],
   [1984, 2679, 'mileTiles'], [2002, 2730, 'mileCopper'], [2012, 2781, 'mileDark'],
   [1995, 2822, 'mileBlack'], [2002, 2853, 'mileBlack'], [2018, 2882, 'mileBlack'],
