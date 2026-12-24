@@ -556,7 +556,9 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         ${close && !shadow ? `// Leaves on the far side of the crown are hidden by the near side: skip them.
         mat3 turn = mat3(instanceMatrix);
         vec3 toEye = (uEye - instanceMatrix[3].xyz) * turn / dot(turn[0], turn[0]) - vec3(0.0, 6.5, 0.0); // the same for a whole card
-        if (aUv.x >= 0.0 && dot(aOut, normalize(toEye)) < -0.3) transformed = vec3(0.0);` : ''}
+        toEye = normalize(toEye);
+        // From below, the top of a crown is still seen between the boughs and along its edge.
+        if (aUv.x >= 0.0 && dot(aOut, toEye) < -0.3 - 1.2 * max(0.0, -toEye.y)) transformed = vec3(0.0);` : ''}
         ${close ? `if (vClose <= 0.0) transformed = vec3(0.0);
         vLeaf = vec4(position, step(0.0, aUv.x)); vCard = aUv; vKind = iKind.x;` : ''}
         ${close && shadow ? `// Where in the crown's shadow this lands: the same for all leaves along a ray of sun, and no matter where the camera is.
