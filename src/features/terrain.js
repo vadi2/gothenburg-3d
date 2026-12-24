@@ -110,9 +110,10 @@ function around(x, z, fn) {
 }
 
 const WOODS_CELL = 6; // m, a pixel of the map of the woods
-// Trodden yards of brown gravel in parks, [x, z, ...] in m: what the map leaves open between the lawns around Skansen Kronan.
+// Trodden yards of brown gravel in parks, [x, z, ...] in m: what the map leaves open between the lawns around Skansen Kronan and west of the cathedral.
 const GRAVEL_YARDS = [
   [-711, 1202, -708, 1205, -707, 1210, -710, 1216, -701, 1234, -704, 1239, -702, 1250, -699, 1251, -692, 1239, -697, 1236, -695, 1224, -691, 1221, -684, 1221.5, -672, 1212, -678, 1200, -682, 1200.5, -692, 1196, -695, 1200, -700, 1205, -708, 1200],
+  [-118.8, 285.8, -115.4, 315.1, -121.7, 316.9, -127.9, 315.7, -135.7, 309.3, -141.5, 311.2, -157.5, 339.7, -161.5, 338.1, -148.7, 310.2, -147.8, 305.9, -149.6, 302.3, -152.4, 299.6, -147.8, 291.7, -133.2, 287.5], // in front of the cathedral
 ];
 const SOIL_HOLDS = 0.6; // roots hold the soil on a slope in the woods: how much steeper it has to be there before rock shows, as `bare` below
 let woods = null;
@@ -483,6 +484,7 @@ export function groundSurface(ctx, material, wild) {
         if (mapped.b > 0.0) { // a gravel yard: pale where people walk, damp in its hollows, grass creeping in from the sides
           float trodden = smoothstep(0.42, 0.54, mapped.b + mid.g * 0.3 + near.g * 0.22 + near.r * 0.1);
           vec3 gravel = mix(vec3(0.225, 0.18, 0.135), vec3(0.34, 0.285, 0.22), clamp(0.55 + mid.r * 1.2 + near.g * 0.6, 0.0, 1.0)) * (1.0 + near.r * 0.35);
+          gravel = mix(gravel, vec3(0.62, 0.43, 0.32) * (0.9 + mid.r * 0.4 + near.r * 0.25), 1.0 - smoothstep(60.0, 70.0, length(p - vec2(-140.0, 305.0)))); // pink-beige by the cathedral
           grass = mix(grass, gravel, trodden);
           if (trodden * natural > 0.5) groundPhoto = G_GRAVEL;
         }
