@@ -148,6 +148,7 @@ Photo [sjofart-front], November 2025; game -2067,932 facing yaw 12 (fdd8836). **
 Above it a **wide round gallery, about 1.4 times the shaft**, on a dark underside, with a **light green copper parapet** `#95a89b`; on it a copper drum in two or three steps, then the woman in green bronze. In the game a pale stone lantern with open pillars.
 
 ## Klippan's chapel and the houses by the road
+**Built since (#823), looked at on e1453a3: chapel, rock, bell tower and the houses beside it are right.** Left: the thicket between road and river, and the houses east of there (next section).
 [klippan-air], June 2025, from -3308,1735, 28 m up, yaw 255, pitch -7.5, field of view 59° (worked out from the bridge's two towers and two houses), and [klippan-chapel], July 2025. The brewery, the sugar works and Sjömagasinet are in [klippan.md](klippan.md). Game: the same camera, and -3362,1818 facing yaw 308 (fdd8836).
 
 **S:ta Birgittas kapell, house 151, -3398,1788. Real: a small red-brick church on a rock. In the game a white plaster hall with a red roof, on flat lawn.**
@@ -168,6 +169,38 @@ Above it a **wide round gallery, about 1.4 times the shaft**, on a dark undersid
 
 Ground: a large mown lawn with one young tree; **clipped hedge and a brown wooden fence** round the boarded house's garden, vegetable beds inside; a gravel path along it with white globe lamps on low posts. **Between road and water a closed belt of bushes and trees**, 5 to 8 m high, 10 to 15 m deep; in the game single trees on bare ground.
 The road has a footway and **cycle path in reddish asphalt** on the inside, behind a white line. On the far shore, right of the bridge, oil tanks, a tall chimney and harbour cranes; in the game a bare green hill.
+
+## Klippan's garden and its old stone house, -3300,1700, 38 m up, facing yaw 186
+Photo [klippan-garden], June 2025, evening; the game's view from there matches it house by house (Standard, e1453a3, 18:00). In the game: a mown lawn with a **brick block of five floors** in the middle and a long cream house with a brown mansard roof.
+
+| House | Real | In the game |
+|---|---|---|
+| **162** (22 x 9 m) | **One low floor of rough grey-brown rubble** under a high, plain tile roof, brown-red `#55342a`, with three skylights; about 3 m to the eaves, 8 m to the ridge (a). Small dark windows and two dark arched doors to the north, benches along the wall | Red brick, five floors, 14.4 m (guessed), a shop at the foot |
+| 160, right behind it | The same kind, low, brown-red tile | A white house of two floors with a red roof |
+| **153** (38 x 9 m) | **A row of two floors in terracotta plaster** `#9e644e`, tile roof `#6a3d32`, **no dormers**, six or seven chimneys along the ridge; windows small, close and even | Cream over a brick floor, brown mansard with a row of skylights, 10.1 m (guessed) |
+| 154 | Low, pale brown, tile roof | White |
+| 167 | Right since #823, but its windows and boards are white-grey, not blue-grey | Blue-grey |
+
+- **The garden between them**: a dense old kitchen garden with fruit trees, bushes, a few white tables, closed by a **dark brown board fence about 1.5 m high** along the path; a clipped hedge at the white house.
+- **To the east a closed mass of tall limes and maples**, 15 to 20 m, down to the road; round the houses behind the row as well, so that only roofs show. In the game about five small trees on lawn.
+- North of the path: lawn with a **round stone floor about 10 m across, a well or mill ring in its middle** and a bridge to the path, one young tree; at the east end a small car park with about ten bays.
+
+## The boats at Klippan, from about -3352,1690 facing yaw 246
+Photo [klippan-boats], July 2025. The red boarded house at the water and the white pavilion behind it are right. Left: **the basin is full**: orange work boats with black rubber sides and a wheelhouse moored right in front, behind them a row of old wooden sailing ships with two masts at jetties of thick dark posts. In the game the nearest jetties are empty. Real water here is pale blue-grey and calm, `#8897b4`.
+
+## Röda Sten's art hall, house 29, from -3908,1968 facing yaw 140
+Photo [roda-sten-hall], summer. One of the closest matches in the game: brick over a black foot, tall windows, black box over the door, the black annex, the bridge behind. Left:
+- The brick is **yellow-brown to orange-brown**, in the game deep red.
+- **Life in front**: a terrace on a low deck behind a black rail along the right half, full of guests, plants in tubs, a row of parked bicycles, two or three cars at the left end. In the game empty.
+- The ground is **plain grey-brown asphalt**, in the game pale setts.
+- The annex's plaster has fallen off in large pale patches; it is taller than half the hall and stands right at its corner.
+- The bridge tower is brown-grey `#6f5a4c`, a little darker than in the game.
+
+## From the cathedral's tower towards the north-east, -105,297, 48 m up, facing yaw 55
+Photo [domkyrkan-yard], May 2026.
+- **The nave's roof is blue-grey sheet** `#545e6b` with close seams and small round hoods; beside it a lower roof in **dark green copper** `#52706b` laid in small plates. In the game both dark brown shingle.
+- The yard has **tall weeping birches**, as high as the houses' eaves, and a closed thicket of lilac against the church; in the game four small round trees on open lawn.
+- The houses round it have **steep roofs, each in one strong colour**: red sheet `#a6585b`, light green copper `#80a5a8`, dark green with a row of round-arched dormers over a grey-pink front. The big house on the right is **four floors with that dark green mansard**, in the game a white palace of six floors with a flat pale green roof.
 
 ## The ferry stop at Klippan, -3257,1633
 Photo [klippan-ferry], dusk, May to September (a); game -3290,1690 from 15 m up facing yaw 25. In the game a deck of planks on thin posts, two shelters and a box; no light.
