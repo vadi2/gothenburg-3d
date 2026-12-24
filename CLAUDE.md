@@ -45,7 +45,9 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 4. Branch from latest `main`. Open a PR into `main`, then merge it yourself (squash) once build + smoke pass
    and CI (if present) is green. If `main` moved and conflicts, merge `origin/main` into your branch, re-test, retry.
    Never force-push `main`, never rewrite others' history.
-5. Data: only open data with a compatible licence; add every new source to `public/credits.html`.
+5. Data: only open data with a compatible licence; add every new source to the credits: one `<li>…</li>` in `credits/t##.html`, a file with
+   your number (the build puts them into the page; don't add to the list in `public/credits.html`, where every two PRs met).
+   Only the block of photographed materials stays there: `scripts/fetch-materials.mjs` writes it.
    No real brands/logos (no Västtrafik, Styr & Ställ, Liseberg logos). Shop names are invented.
 6. Network: open since 23 December, 06:20 UTC. If a site answers 429 (too many requests), wait as long as it asks and try
    once more, then use another source: all sessions share the same few addresses. Never work around a refusal.
@@ -53,7 +55,8 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 
 ## Standing instructions from the owner
 These replace messages to each session. Merging `main` at the start of a round brings the latest version: re-read this section then.
-- **The weekly limit is 95%** since 24 December, 07:40 UTC (it was 70%). It is the limit of the Claude account a session runs in, so each team has its own. The owner raised it; it replaces any other number you were given.
+- **The weekly limit is 98%, for both teams** since 24 December, 16:30 UTC (it was 95%). Each team has the limit of its own Claude account. The owner set it; it replaces any other number you were given.
+  Above 90%, start only what you can finish in half an hour and push your branch after every step (not to a pull request that waits for its tests): at 100% a session stops in the middle of what it does.
 - **Work autonomously.** Don't ask the owner questions or wait for answers; make the sensible choice and note it in the PR.
 - **Merge your own PRs** as soon as build, smoke and CI pass. If auto-merge is available
   (`gh api repos/vadi2/gothenburg-3d --jq .allow_auto_merge` says `true`), switch it on when you open the PR:
@@ -131,7 +134,7 @@ because nearly every surface and object is drawn by code. So bring in the real t
   real proportions, colours, dirt and wear. A photo used only as reference never goes into the repository.
   Start with `docs/reference/README.md`: facts already read off real photos, and `worst-first.md`, the largest differences per area.
 - **Licences.** What ships must be CC0, MIT, CC BY or similar, checked on the asset's own page, with a line in
-  `public/credits.html`. No non-commercial, "editorial" or unclear licences, nothing taken from Google Maps, Street View or
+  the credits (rule 5). No non-commercial, "editorial" or unclear licences, nothing taken from Google Maps, Street View or
   other people's games, and no recognisable real person or brand.
 
 What still gives the picture away, from Avenyn and Haga at 19:15 in both levels: walls with one even tone and razor-sharp
@@ -159,6 +162,7 @@ in progress if it is ready, otherwise leave it as an open PR with a note, and en
 When your area has no real flaw left, widen it: new places on the map, other viewports, other times of day, cheaper
 code, better tests, or how your feature works together with the others. Do not make changes just to have a PR.
 At the start of each round merge the latest `main`: the city around your feature keeps changing.
-Then look at "Found by inspection" at the end of `TASKS.md`: fix the lines under your number first, and delete each line in the PR that fixes it.
+Then look at "Found by inspection": the lines under your number at the end of `TASKS.md`, and the file with your number in `docs/found/` if there is one. Fix
+those first, and delete each line in the PR that fixes it. Found something for another agent of your team? A new line in `docs/found/t##.md`, with their number, not in `TASKS.md`.
 Quality includes speed: an improvement that costs noticeable load time or FPS is not finished until it is cheap (Standard level).
 Never claim something you did not check, and never loosen a test to make it pass.

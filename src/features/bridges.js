@@ -773,7 +773,7 @@ function drawLines(d, lines, deckAt) {
     // The outermost lines stay whole. Where a ramp joins or leaves a highway, that one's edge line is broken, and wider.
     const n = shared ? Math.ceil(l) : 1, kind = (t) => {
       const o = shared && under(t);
-      if (!o || onwards(o, a, b) || Math.sqrt(o.off) >= inside(o.piece.d)) return 1;
+      if (!o || onwards(o, a, b) || Math.sqrt(o.off) >= inside(o.piece, at(t))) return 1;
       const { a: p, b: q } = o.piece, c = (q.x - p.x) * (b.x - a.x) + (q.z - p.z) * (b.z - a.z);
       if (!highway || !isRamp(o.piece.d.s) || c < 0.8 * l * Math.hypot(q.x - p.x, q.z - p.z)) return 0;
       return Math.floor((a.s + l * t) / dash) % 2 ? 0 : 2;
@@ -787,8 +787,11 @@ function drawLines(d, lines, deckAt) {
     }
   }
 }
-/** How far from the middle of a deck its edge line is; without one, how far in the lines of others end. */
-const inside = (d) => (linesOf(d.s).findLast((l) => !l.gap)?.off ?? d.hw - EDGE_IN) - 0.1;
+/** How far from the drawn line of a deck its edge line on the side of x, z is; without one, how far in the lines of others end. */
+function inside({ a, b, d }, { x, z }) {
+  const right = (z - a.z) * (b.x - a.x) - (x - a.x) * (b.z - a.z) > 0, edges = linesOf(d.s).filter((l) => !l.gap);
+  return Math.abs(edges.at(right ? -1 : 0)?.off ?? d.hw - EDGE_IN) - 0.1;
+}
 
 /**
  * Where the decks of two tracks overlap, the rails lie on the higher one, right up to its edge: up2 is how many metres the right and
