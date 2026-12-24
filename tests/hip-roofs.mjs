@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { hipRoof } from '../src/buildings/hip-roof.js';
 import { inside, orient, signedArea } from '../src/buildings/shapes.js';
 
-const DECKS = 110; // 97 on 24 December, 85 of them wider than a ridge may be
+const DECKS = 110; // 91 on 24 December, 80 of them wider than a ridge may be
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 

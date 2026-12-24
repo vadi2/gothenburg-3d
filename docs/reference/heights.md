@@ -94,13 +94,13 @@ together 8% of the length of all walls.
 
 What is still wrong is mostly among the roofs it was not sure of: low slopes in felt or sheet metal, and houses in the shadow of a higher one.
 It knows no angle, and does not tell a gable from a hip. Of the houses with a slope
-on the photo and no tag, 41 are still drawn flat, most with an outline too crooked for the roofs the game can build, and 60 have a slope round a flat middle.
+on the photo and no tag, 59 are still drawn flat, most with an outline too crooked for the roofs the game can build, and about 50 have a slope round a flat middle.
 
 **Hipped roofs over bent houses.** A corner house or a closed block is no box, so for a long time it got a slope round its edge and a flat deck in the middle:
 about 2,000 houses, with the deck over more than half of the roof on average. `src/buildings/hip-roof.js` closes it: all walls move inwards at the same speed,
 and where they meet runs a ridge or a valley (the "straight skeleton" of the outline). Stone houses keep their steep foot, with a low upper roof of at most 2.6 m
 on it; the others have one slope from the eaves to the ridge, less steep where it would rise more than 5 m. A deck stays where the ridge would be more than
-13 m from a wall (85 houses), and on about a dozen crooked outlines. `tests/hip-roofs.mjs` counts both.
+13 m from a wall (80 houses), and on about a dozen crooked outlines. `tests/hip-roofs.mjs` counts both.
 For a house whose total height is known (tagged, or in a table in `src/buildings`), the roof now takes its real share of it, so its eaves lie lower.
 Where the height comes from a number of floors or is a guess, the eaves stay where they were, within about 0.3 m.
 
