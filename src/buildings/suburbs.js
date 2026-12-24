@@ -21,7 +21,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }.
  * `deck`: colours of a flat roof, or of a pitched one with `planted`.
  * `dormers`, on a ridged roof: small ones in the colour of the walls along both sides (with `single` one in the middle of each), and two windows up in each gable.
- * `dormers`, on a roof with slopes all round: one over every bay or every other one.
+ * `dormers`, on a roof with slopes all round: one over every bay or every other one; if that roof stands in from the walls, only on houses above 8 m or with a `skirt`; 0 for none, where a STONE house would get them by chance.
  * `dress`: what a front carries on top of its wall, see districts/dressing.js.
  * `eaves`: how far a pitched roof hangs out, in metres.
  * `ends`: which walls are ends, as a part of the longest.
@@ -48,6 +48,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `set`: a top floor set back, [height, metres in from the edge, wall], or with a fourth number so many steps, edged with `cap`.
  * `sheet`: a pitched roof of metal in this colour, or one of these.
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js.
+ * `shut`: no doors, for a part of a house that is entered through another.
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle].
  * `sober`: 1 for no moulding under the eaves and no windows in the roof.
  * `span`: half the width in metres that one ridged roof may cover, instead of 13.

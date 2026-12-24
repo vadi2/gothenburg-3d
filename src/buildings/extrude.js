@@ -256,7 +256,7 @@ export const extruder = {
           if (look?.slab) door = 0; // dressSlab() sets its own, on the ground
           // Stairwells where the look says they are; each has its own door, drawn with its own stretch of wall below.
           const wells = look?.wells && !ri && !fire && L > 14 && L >= end && (!look.balcony || sunny.backs !== sunny.sides.includes(i)) ? wellBays(L, bays, look.wells.every) : null;
-          if (look?.wells) door = 0;
+          if (look?.wells || look?.shut) door = 0;
           const yard = !!backs?.includes(i);
           if (yard) door = 0; // no entrances from there
           const clear = (at) => clearIn(r)(i, at, bays);
@@ -585,11 +585,13 @@ export const extruder = {
           }
           if (
             !mh
-            && h > 8
             && (
-              look?.dormers
-              || rounded
-              || (style === STONE && (j * 389) % 1 < 0.65)
+              h > 8
+                ? look?.dormers ?? (
+                  rounded
+                  || (style === STONE && (j * 389) % 1 < 0.65)
+                )
+                : look?.dormers && look.skirt
             )
           ) {
             addDormers(
