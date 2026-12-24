@@ -149,7 +149,7 @@ function entrance(p, f, drop) {
 }
 
 export default [{
-  name: 'Offices and entrance of the trade fair', at: [1200, 1000], also: [[1225, 1021], [1205, 1050], [1260, 1085], [1250, 1096]], origin: [1200, 1000], heading: 0, door: [-3, 23], gates: false,
+  name: 'Offices and entrance of the trade fair', at: [1200, 1000], also: [[1192, 955], [1225, 1021], [1205, 1050], [1260, 1085], [1250, 1096]], origin: [1200, 1000], heading: 0, door: [-3, 23], gates: false,
   solids: [[[35.5, 74.4], [41.1, 73.7], [42.4, 83.2], [36.7, 83.9]]],
   build(p, f, drop) { northOffice(p, f, drop); atrium(f, drop); southOffice(p, f, drop); entrance(p, f, drop); },
 }];
