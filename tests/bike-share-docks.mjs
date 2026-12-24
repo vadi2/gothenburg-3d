@@ -9,63 +9,30 @@
 //   visible - pixels of its docks are really drawn when seen from the street
 //   ride    - the real bike physics gets 20 m away from the docks
 // It measures the rendered instance matrices and raw data, not what the feature claims about itself.
-// Build first (npm run build). Usage: node tests/bike-share-docks.mjs [outDir] [--workers=1] [--part=1/3]
+// Build first (npm run build). Usage: node tests/bike-share-docks.mjs [outDir] [--part=1/3]
 // --part=1/3 visits every third station, 2/3 and 3/3 the others; run-all.mjs runs all three.
 // Writes bike-share-report.json, and bike-share-grid.png with pictures of up to 9 stations (part 1 only: the first one takes
 // ten seconds of building shaders); exits 1 if any station fails.
-import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { drawing, hurry, startUndrawn } from './lib/frames.mjs';
+import { cityPage } from './lib/city-page.mjs';
 
-let pw;
-try { pw = await import('playwright'); } catch {
-  pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
-}
 const args = process.argv.slice(2);
 const out = args.find((a) => !a.startsWith('--')) || 'test-results';
-// One page is fastest without a graphics card: software rendering already uses every core, and each page loads the city.
-const workers = Number(args.find((a) => a.startsWith('--workers='))?.split('=')[1]) || 1;
 const [part, parts] = args.find((a) => a.startsWith('--part='))?.split('=')[1].split('/').map(Number) ?? [1, 1];
 if (!(part >= 1 && part <= parts)) throw new Error('--part: expected 1/3, 2/3 or 3/3');
 mkdirSync(out, { recursive: true });
 const t0 = Date.now();
-const PORT = Number(process.env.TEST_PORT) || 5200 + Math.floor(Math.random() * 700); // stays below 6000, which Chromium blocks
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
-let browser, exit = 0;
+let city, exit = 0;
 try {
-  await new Promise((r, j) => {
-    server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
-    server.stderr.on('data', (d) => process.stderr.write(d));
-    server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
-  });
-  browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-
-  const runs = await Promise.all(Array.from({ length: workers }, async (_, w) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
-    const pageErrors = [];
-    page.on('pageerror', (e) => pageErrors.push(String(e)));
-    await startUndrawn(page); // the first full frames would compete with the setup for the processor
-    await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0`);
-    await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
-    await hurry(page, true);
-    const expected = await page.evaluate(setup);
-    await hurry(page, false);
-    await drawing(page, true);
-    const results = [], shots = [];
-    const every = Math.floor(expected / 9);
-    for (let i = part - 1 + w * parts; i < expected; i += workers * parts) {
-      results.push(await page.evaluate((id) => window.__dockTest.check(id), i));
-      if (part === 1 && i % every === 0 && i / every < 9) shots.push({ i, url: await page.evaluate((id) => window.__dockTest.shot(id), i) });
-    }
-    const errors = await page.evaluate(() => window.__game.errors.filter((e) => e.startsWith('bike-share')));
-    await page.close();
-    return { expected, results, shots, errors: [...errors, ...pageErrors] };
-  }));
-
-  const expected = Array.from({ length: runs[0].expected }, (_, i) => i).filter((i) => i % parts === part - 1).length;
-  const results = runs.flatMap((r) => r.results).sort((a, b) => a.id - b.id);
-  const errors = [...new Set(runs.flatMap((r) => r.errors))];
+  city = await cityPage();
+  const { page } = city, all = await page.evaluate(setup);
+  const results = [], shots = [], every = Math.floor(all / 9);
+  for (let i = part - 1; i < all; i += parts) {
+    results.push(await page.evaluate((id) => window.__dockTest.check(id), i));
+    if (part === 1 && i % every === 0 && i / every < 9) shots.push({ i, url: await page.evaluate((id) => window.__dockTest.shot(id), i) });
+  }
+  const errors = [...new Set([...await page.evaluate(() => window.__game.errors.filter((e) => e.startsWith('bike-share'))), ...await city.errors()])];
+  const expected = Array.from({ length: all }, (_, i) => i).filter((i) => i % parts === part - 1).length;
   const failed = results.filter((r) => r.fails.length);
   const byCheck = {};
   for (const r of failed) for (const f of r.fails) { const k = f.split(':')[0]; byCheck[k] = (byCheck[k] || 0) + 1; }
@@ -76,20 +43,20 @@ try {
   };
   writeFileSync(`${out}/bike-share-report.json`, JSON.stringify({ summary, results }, null, 1));
 
-  const shots = runs.flatMap((r) => r.shots).sort((a, b) => a.i - b.i);
   if (shots.length) {
-    const grid = await browser.newPage({ viewport: { width: 1440, height: 270 * Math.ceil(shots.length / 3) } });
+    const grid = await city.context.newPage();
+    await grid.setViewportSize({ width: 1440, height: 270 * Math.ceil(shots.length / 3) });
     await grid.setContent(`<body style="margin:0;display:grid;grid-template-columns:repeat(3,480px);font:14px sans-serif">${shots.map((s) =>
       `<div style="position:relative;height:270px"><img src="${s.url}" width=480 height=270><b style="position:absolute;left:6px;top:4px;color:#fff;background:#0008;padding:2px 6px">#${s.i}</b></div>`).join('')}</body>`);
     await grid.screenshot({ path: `${out}/bike-share-grid.png` });
+    await grid.close();
   }
 
   console.log(JSON.stringify(summary, null, 1));
   for (const r of failed) console.log(`#${r.id} (${r.x}, ${r.z}) ${r.fails.join('; ')}`);
   if (failed.length || errors.length || !expected || results.length !== expected) exit = 1;
 } catch (e) { console.error(e); exit = 1; } finally {
-  await browser?.close();
-  server.kill();
+  await city?.close();
 }
 process.exit(exit);
 

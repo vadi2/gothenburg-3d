@@ -30,6 +30,7 @@ try {
   if (part !== 2) {
     page = await browser.newPage({ viewport: { width: 320, height: 180 } });
     page.on('pageerror', (e) => errors.push(String(e)));
+    await startUndrawn(page);
     await page.goto(`http://localhost:${PORT}/?ride&only=terrain,buildings,water,roads,trees,posts`);
     await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
     // Landing hands the camera from main.js to the bike: the view must not jump. Uses the real game loop.

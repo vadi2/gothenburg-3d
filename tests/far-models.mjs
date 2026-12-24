@@ -1,14 +1,17 @@
 // Finely modelled houses far away are drawn in a coarse version (src/core/far-models.js): far cheaper, and hardly to be told apart.
 // Build first (npm run build). Usage: node tests/far-models.mjs [outDir]
+import { drawing, startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, page } from './lib/quality-page.mjs';
 
 await page.setViewportSize({ width: 960, height: 540 });
+await startUndrawn(page); // the loop's own frames are not looked at
 await open('?t=13&only=environment,terrain,buildings,landmarks-buildings,landmarks-city,landmarks-river');
+await page.evaluate(() => window.__game.ctx.renderer.setAnimationLoop(null));
+await drawing(page, true);
 
 const seen = await page.evaluate(async () => {
   const { ctx, land } = window.__game, { renderer, scene, camera } = ctx, gl = renderer.getContext();
   // Nothing is drawn while they are made: on CI a picture takes a second, and they get only a part of each frame.
-  renderer.setAnimationLoop(null);
   for (let last = -1, still = 0; still < 100; ctx._update(0.05)) {
     const n = ctx.stats.perf.farModels;
     still = n > 0 && n === last ? still + 1 : 0;

@@ -3,7 +3,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { drawing } from './lib/frames.mjs';
+import { drawing, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -35,6 +35,7 @@ try {
     };
     window.__unplug = () => { pad.connected = false; };
   });
+  await startUndrawn(page); // input logic needs no pixels: draw only for the screenshots
   await page.goto(`http://localhost:${PORT}/?only=roads,gamepad`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
   await page.evaluate(() => {
@@ -42,7 +43,6 @@ try {
     window.__t = 0; ctx.onUpdate((dt) => { window.__t += dt; }); // game time: rendering speed must not decide the outcome
     ctx.renderer.shadowMap.enabled = false;
   });
-  await drawing(page, false); // input logic needs no pixels: draw only for the screenshots
   const play = (s) => page.evaluate((d) => { const end = window.__t + d; return new Promise((r) => { const f = () => (window.__t < end ? requestAnimationFrame(f) : r()); f(); }); }, s);
   const pad = async (buttons, axes, s = 0.3) => { await page.evaluate(([b, a]) => window.__pad(b, a), [buttons, axes]); await play(s); };
   const state = () => page.evaluate(() => {
