@@ -14,7 +14,7 @@ import {
   TILE_ROOF, METAL_ROOF, STEP, BALCONY, GLASS, PLANT,
 } from './colours.js';
 import { LOOKS } from './suburbs.js';
-import { nested, chance, classify, isLow, isMeasured, HAGA, ARENAS, ROWS } from './classify.js';
+import { nested, chance, classify, isLow, isMeasured, storeys, HAGA, ARENAS, ROWS } from './classify.js';
 import { TileBuffer } from './tile-buffer.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight,
@@ -153,7 +153,7 @@ export const extruder = {
       const bottom = mh ? base : lo - 0.5;
       const eaves = roof.eaves, yE = base + eaves;
       // Churches get a single row of tall windows (two in towers).
-      const floors = look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
+      const floors = look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : storeys(b, eaves, seen || look);
       const seed = seen?.seed ?? look?.seed ?? quarter?.seeds?.[Math.floor(j3 * quarter.seeds.length)] ?? Math.floor(j3 * 255);
 
       const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && (look?.eaves ?? EAVES[style]) || 0;
