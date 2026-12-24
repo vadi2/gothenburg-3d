@@ -43,11 +43,12 @@ same photo are more reliable than any single value.
 | [gamlestaden.md](gamlestaden.md) | The tower on Gamlestads torg is there since #623; the textile mill and SKF's slab since #628 and #642 |
 | [slakthuset.md](slakthuset.md) | The old slaughterhouse: one-floor halls in mottled brick, a 23 m water tower and a 40 m chimney, house by house |
 | [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
+| [rosenlund-canal.md](rosenlund-canal.md) | Feskekörka is brick; the canal has a floating restaurant, steps, boats and rows of parked cars; Draken is a slab, twice as deep as in the game |
 | [heat-plant.md](heat-plant.md) | The plant at Rosenlund: its parts, colours and the chimneys' heights |
 | [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay; the sugar works, the office of 1913 and the kiln; Sjömagasinet with its terrace |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 | [langgatorna.md](langgatorna.md) | The four Långgatorna: landmarks built on 23 December; left are the tables and brick on Tredje Långgatan |
-| [landmarks-compared.md](landmarks-compared.md) | Gamla Ullevi is open under a cream roof on white claws; Vasaplatsen is brick; Stora Teatern has seven bays, its gable set back; Sjömanskyrkan; dark church spires; the cathedral's brick tower and dark copper top; Saluhallen, Kronhuset, a granite water tower |
+| [landmarks-compared.md](landmarks-compared.md) | Gamla Ullevi is open under a cream roof on white claws; Vasaplatsen is brick; Stora Teatern has seven bays, its gable set back; Sjömanskyrkan; dark church spires; the cathedral's brick tower and dark copper top; Saluhallen, Kronhuset, a granite water tower; the maritime museum in yellow brick, Klippan's chapel, the post hotel, glass offices |
 | [skansen-kronan.md](skansen-kronan.md) | Rubble tower with a pale grey roof and red shutters; dense wood towards Haga, open grass on the other side |
 | [eriksberg.md](eriksberg.md) | Dark red brick, white houses on a brick foot with grey tops, a thicket and car parks between the roads |
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
@@ -69,10 +70,10 @@ same photo are more reliable than any single value.
 | Ullevi | 1060,215; 900,330 | Right since #696 | ullevi |
 | Valhalla: bath, halls, football ground | 1492,905; 1325,775; 1330,1010 | Right since #713 and #737; no lines, lawn for a car park | valhalla |
 | Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719; small single trees, a pink house of six floors | tradgardsforeningen |
-| Gamla Ullevi | 690,95; 560,130, 80 m up | A closed white drum | landmarks-compared |
+| Gamla Ullevi | 690,95; 560,130, 80 m up | Right since #761 | landmarks-compared |
 | Vasaplatsen | 165,860 | White plaster instead of brick | landmarks-compared |
 | Stora Teatern | 290,462 | Cream with a gable | landmarks-compared |
-| Stigbergstorget, Sjömanskyrkan | -1928,874 | An office with glass bands | landmarks-compared |
+| Stigbergstorget, Sjömanskyrkan | -1928,874 | Right since #766; a shed in front of the porch | landmarks-compared |
 | The cathedral | -182,300 | No brick, a small light green dome | landmarks-compared |
 | Saluhallen, Kronhuset | 128,462; -150,-15 | A glass barrel and no awnings; no green shutters | landmarks-compared |
 | The water tower in Slottsskogen | -1475,2425 | A block of flats | landmarks-compared |
@@ -102,6 +103,9 @@ same photo are more reliable than any single value.
 | Masthuggskajen | -900,300 | Right since #652: a building site | building sites |
 | Sahlgrenska | -329,2800 | The 18-floor slab is there now; lower houses not compared | post-war |
 | Östra Hamngatan, Rosenlund, Kungsgatan | 34,-28; -602,698; -322,428 | Broströms and Rosenlund right since #600; Kungsgatan's shops better since #720 | post-war |
+| Feskekörka and the canal | -447,742 | Empty quays and water, plaster for brick, Draken too narrow | rosenlund-canal |
+| Stigbergstorget: maritime museum | -2067,932 | Red brick and a white portal for yellow brick on grey arches | landmarks-compared |
+| Klippan | -3308,1735 | White chapel for a red-brick one on a rock, a yellow block for low houses | landmarks-compared, klippan |
 | Lundbyleden | -200,-1916 | Better since #451, bushes and birches since #579; no outer guard rails | highways |
 | Lindholmen | -1893,-86; -1905,20 | Hill without its rock and woods, old lanterns, Karlatornet's lines | trees, walls, roofs, furniture |
 | Hisingsbron, Älvsborgsbron | -130,-790; -4350,2000 | Fixed in #491; Älvsborgsbron's towers a little pale | bridges |

@@ -116,6 +116,15 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | hotel-avenyn | goteborg.com guides (`eliteparkavenue`) | © goteborg.com | date unknown, summer | The park hotel, both bodies | 610,1000 / 45 (a) |
 | balte | goteborg.com guides (`baltesspannarparken-43-1`) | © goteborg.com | date unknown, summer | The park, its fountain, Stora Teatern | 430,575, 70 m up / 312 (a) |
 | jubileumsbadet | goteborg.com guides (`Frihamnen-Jubileumsbadet_Happy-Visuals_2306_04`) | Happy Visuals, © | Jun 2023 (a) | Pool, piers, sauna | -520,-1000, 28 m up / 318 (a) |
+| feske-air | [goteborg.com guides](https://www.goteborg.com/en/guides/architecture-in-gothenburg) (`Feskekorka_House-of-Vision_2408_10`) | House of Vision, © | Aug 2024 (a), evening | Feskekörka, the canal, Draken | -447,742, 37 m up / 289 |
+| feske-night | goteborg.com guides (`Feskekyrka_Happy-Visuals_2412_2`) | Happy Visuals, © | Dec 2024 (a), night | Feskekörka's gable and side windows | -500,715 / 300 (a) |
+| klippan-air | goteborg.com guides (`Klippan_Houseofvision_2025_06_04`) | House of Vision, © | Jun 2025 (a), evening | Klippan's houses, the bridge | -3308,1735, 28 m up / 255 |
+| klippan-chapel | goteborg.com guides (`Klippan_Klara-Hammerth_2507-4`) | Klara Hammerth, © | Jul 2025 (a) | S:ta Birgittas kapell from the road | -3365,1815 / 300 (a) |
+| klippan-ferry | goteborg.com guides (`Klippans-farjelage_Per-Pixel-Petersson`) | Per Pixel Petersson, © | before Apr 2021, dusk | The ferry stop and Eriksberg | -3290,1690, 15 m up / 25 (a) |
+| sjofart-front | goteborg.com guides (`Sjofartsmuseet_Klara-Hammerth_2511`) | Klara Hammerth, © | Nov 2025 (a), thin snow | The maritime museum and its tower | -2067,932 / 12 (a) |
+| posthotel | goteborg.com guides (`Clarion-Hotel-post_Peter-Kvarnstrom_2212-1`) | Peter Kvarnström, © | Dec 2022 (a), dusk | The post hotel with winter lights | 395,-62 / 78 (a) |
+| central-roofs | goteborg.com guides (`Scandic-Goteborg-Central-Fasad-och-takterrass-2`) | © the hotel (a) | 2022 (a), dusk | Glass offices and roof terrace by Hisingsbron | 290,-690, 60 m up / 245 (a) |
+| lindholmen-air | goteborg.com guides (`2025_Lindholmen_Goteborgs-Stad`) | Göteborgs Stad, © | 2025 (a), summer | Lindholmen, the river and the sea from about 450 m | -250,-1000 / 225 (a) |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)
