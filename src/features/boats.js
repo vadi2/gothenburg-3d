@@ -14,6 +14,7 @@ import { atTourBoats } from '../landmarks/moat-boat.js';
 const TOUR_LEN = 15, FERRY_LEN = 30; // keep in sync with build_boats.py
 const QUAY = 0.35; // m, the granite edge of a quay above the street, as COPING in bridges.js
 const SEE = { tour: 1400, ferry: 1800 }; // m, beyond this a boat is a few pixels in the fog
+const FURTHER = CLEAR / 1600; // all distances here are for the haze of Standard
 const COVERS = ['#1f3354', '#1b2638', '#7c8082', '#d5d5d0', '#28426b', '#53585b', '#1f3354']; // boat covers
 const HULL_TINTS = ['#f4f2ec', '#f4f2ec', '#e9e4d6', '#28435e', '#8f2f2a', '#2f5a4a', '#d8b24a', '#5b7f96'];
 const OLD_TINTS = ['#6f3f22', '#f1eee4', '#f1eee4', '#2c4a63', '#3c5a48', '#7a4a2a', '#e9e4d6']; // varnished oak, white, blue, green
@@ -103,7 +104,7 @@ export default {
       frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     }
     function inView(b, see) {
-      const p = ctx.camera.position, r = see * CLEAR / 1600; // a longer view: further out, still where the haze has almost closed
+      const p = ctx.camera.position, r = Math.min(see * FURTHER, scene.fog?.far ?? Infinity); // their light on the water has no fog of its own
       if ((b.x - p.x) ** 2 + (b.z - p.z) ** 2 + p.y ** 2 > r * r) return false;
       ball.center.set(b.x, level + 3, b.z);
       ball.radius = 30; // boat plus wake, and some slack as the camera may still move this frame
