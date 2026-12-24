@@ -112,7 +112,7 @@ function lampsByWater(ctx, flat, water) {
   const out = [];
   for (let i = 0; i < flat.length; i += 2) {
     const x = flat[i] / 10, z = -flat[i + 1] / 10;
-    let near = false;
+    let near = !!ctx.bridges?.inWater(x, z); // on a bridge
     for (let a = -1; a < 2 && !near; a++) for (let b = -1; b < 2; b++) if (shore.has(key(x + a * CELL, z + b * CELL))) { near = true; break; }
     if (near) out.push({ x, y: ctx.heightAt(x, z) + 5.9, z });
   }
