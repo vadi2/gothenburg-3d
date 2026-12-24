@@ -7,7 +7,7 @@ import { cityPage } from '../tests/lib/city-page.mjs';
 const city = await cityPage();
 const rows = await city.page.evaluate(() => {
   const { ctx } = window.__game, all = new Map(), of = (key) => all.get(key) ?? all.set(key, []).get(key);
-  for (const q of ctx.bayRows) if (q.key) { // along an aisle: from under its edge to just behind the bays, 15 cm more than them all round
+  for (const q of ctx.bayRows) if (q.key) { // along an aisle: from under its edge to just behind the bays, 15 cm more than them all round (BAY, DEEP and fill() in parked.js)
     const long = Math.hypot(q[2] - q[0], q[3] - q[1]), deep = Math.hypot(q[6] - q[0], q[7] - q[1]);
     const ux = (q[2] - q[0]) / long, uz = (q[3] - q[1]) / long, nx = (q[6] - q[0]) / deep, nz = (q[7] - q[1]) / deep, wide = (long - 0.3) / q.bays;
     for (let i = 0; i < q.bays; i++) { const u = 0.15 + wide * (i + 0.5), n = deep - 0.15 - 2.5; of(q.key).push([q[0] + ux * u + nx * n, q[1] + uz * u + nz * n, nx, nz, 5, wide]); }

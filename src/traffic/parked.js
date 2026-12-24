@@ -1,7 +1,7 @@
 // Parked cars, in car parks and along residential streets.
 // Car parks: the map has the aisles, not the bays. Rows of bays, 2.5 x 5 m, are laid along both sides
 // of every aisle where nothing is in the way, painted, and partly filled. Planned once in slices when the game runs;
-// after that a frame only copies the cars in view. Solid for the bike through ctx.posts.
+// after that a frame only copies the cars in view up to 250 m away; parked-far.js has those beyond. Solid for the bike through ctx.posts.
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { drape } from '../core/drape.js';
@@ -15,7 +15,7 @@ import { onSkanstorget } from './skanstorget.js';
 import { kerbParking } from './kerb-parking.js';
 import { carParks, GROUND_LIFT } from './car-park-ground.js';
 import { carParkFill, fillKey } from './car-park-fill.js';
-import { createParkedFar, farReach, HAND_OVER } from './parked-far.js';
+import { boxes, createParkedFar, farReach, HAND_OVER } from './parked-far.js';
 
 const BAY = 2.5, DEEP = 5, FRONT = 3;   // m: a bay, and from the middle of the aisle to where it begins
 const KERB = 3.2, GAP = 0.7;            // m kept free beside streets with a pavement, and beside other ones
@@ -34,7 +34,7 @@ const STRIP_MOST = 5;                    // m: no wider than this, what lies bet
 const OPEN = [[[1334, 720], [1352, 716], [1353, 700], [1378, 703], [1440, 694.5], [1453, 693], [1456, 711], [1477, 708], [1479, 742], [1457, 745], [1455, 757], [1354, 772], [1320, 768], [1320, 760], [1334, 748]]]; // Valhallagatan, south of Valhalla IP
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']), PATH_HALF = 1.3;
 
-/** Generator: finds the bays. Returns { cars: [{ x, y, z, rot, pitch, type, paint, looks }], lines: [{ x, y, z, rot, pitch }], rows: [four corners], strips: [four corners, no cars] }. */
+/** Generator: finds the bays. filled(key): the share of them with a car, see car-park-fill.js. Returns { cars: [{ x, y, z, rot, pitch, type, paint, looks }], lines: [{ x, y, z, rot, pitch }], rows: [four corners, with key and bays], strips: [four corners, no cars] }. */
 function* plan(ctx, segments, landuse, pick, filled) {
   const streets = yield* streetIndex(ctx, segments);
   const mapped = segments.filter((s) => s.sc === 'parking_aisle' && !s.tu && !s.br && !s.lv), aisles = mapped.map((s) => flatToXZArray(s.p));
@@ -309,7 +309,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
   carParks().then((at) => { outlined = at; }, (e) => { outlined = null; console.warn('car-parks.json:', e.message); });
   carParkFill().then((of) => { filled = of; }, (e) => { filled = () => undefined; console.warn(e.message); });
   const paved = [], moved = [];
-  let work = build(), far = null, lines = null, paintGrid = null, around = [], last = new THREE.Vector3(Infinity, 0, 0), seen = '';
+  let work = build(), far = [], lines = null, paintGrid = null, around = [], last = new THREE.Vector3(Infinity, 0, 0), seen = '';
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), S = new THREE.Vector3();
   const looking = new THREE.Vector3();
 
@@ -459,15 +459,15 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       seen = key;
       if (last.distanceToSquared(eye) > 100) {
         last.copy(eye);
-        const reach = farReach(eye.y - ctx.heightAt(eye.x, eye.z));
-        for (const m of paved) { const { center, radius } = m.geometry.boundingSphere; m.visible = Math.hypot(center.x - eye.x, center.z - eye.z) < radius + reach; }
-        far.show(eye, reach);
+        const reach = Math.min(farReach(eye.y - ctx.heightAt(eye.x, eye.z)), ctx.scene.fog?.far ?? Infinity);
+        for (const m of [...paved, ...far]) { const { center, radius } = m.boundingSphere ?? m.geometry.boundingSphere; m.visible = Math.hypot(center.x - eye.x, center.z - eye.z) < radius + reach; } // an InstancedMesh has a sphere of its own, round all its cars
         around = grid.near(eye.x, eye.z, HAND_OVER + 12);
         lines.fill(paintGrid.near(eye.x, eye.z, PAINT_REACH + 12), eye, PAINT_REACH + 12);
       }
       for (const s of sets.values()) for (const level of [s.near, s.far, s.plain]) for (const m of level) m.count = 0;
       blocks.count = 0;
-      const flat = Math.hypot(looking.x, looking.z) || 1, lx = looking.x / flat, lz = looking.z / flat, half = flat > 0.75 ? 0.35 : -2; // looking down: all around
+      const flat = Math.hypot(looking.x, looking.z) || 1, lx = looking.x / flat, lz = looking.z / flat, up = Math.tan(ctx.camera.fov * Math.PI / 360), side = up * ctx.camera.aspect;
+      const corner = flat - up * Math.abs(looking.y), half = corner > 0 ? corner / Math.hypot(1, up, side) - 0.1 : -2; // the cosine at the corners of the picture, and a little for shadows; looking down: all around
       for (const c of around) {
         const dx = c.x - eye.x, dz = c.z - eye.z, away = Math.hypot(dx, dz, c.y - eye.y);
         if (away >= HAND_OVER || (away > 45 && dx * lx + dz * lz < half * away)) continue; // behind the camera only shadows matter
@@ -502,17 +502,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
 
 /** A car of 4.6 x 1.8 x 1.5 m seen from afar: body, dark windows all around, roof, wheels. */
 function block(THREE) {
-  const position = [], normal = [], color = [], part = [];
-  const quad = (a, b, c, d, rgb, p) => {
-    const [ux, uy, uz] = b.map((v, k) => v - a[k]), [vx, vy, vz] = d.map((v, k) => v - a[k]), n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(...n);
-    for (const q of [a, b, c, a, c, d]) { position.push(...q); normal.push(...n.map((v) => v / l)); color.push(rgb, rgb, rgb); part.push(p); }
-  };
-  /** Four sides and a lid between two rectangles: half width, back, front, height. */
-  const box = ([w0, b0, f0, y0], [w1, b1, f1, y1], rgb, p, lid = true) => {
-    const lo = [[-w0, y0, f0], [w0, y0, f0], [w0, y0, b0], [-w0, y0, b0]], hi = [[-w1, y1, f1], [w1, y1, f1], [w1, y1, b1], [-w1, y1, b1]];
-    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(lo[i], lo[j], hi[j], hi[i], rgb, p); }
-    if (lid) quad(hi[0], hi[1], hi[2], hi[3], rgb, p);
-  };
+  const { position, normal, color, part, box } = boxes();
   for (const z of [-1.35, 1.38]) box([0.9, z - 0.32, z + 0.32, 0], [0.905, z - 0.3, z + 0.3, 0.6], 0.012, PART.FIXED, false);
   box([0.84, -2.2, 2.2, 0.2], [0.89, -2.3, 2.28, 0.55], 1, PART.PAINTED, false);
   box([0.89, -2.3, 2.28, 0.55], [0.84, -2.22, 2.1, 0.92], 1, PART.PAINTED);
