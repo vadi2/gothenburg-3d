@@ -15,6 +15,7 @@ import { placePlanters } from './planters.js';
 import { placePark } from './park.js';
 import { placeThickets } from './thicket.js';
 import { placeAllotments } from './allotments.js';
+import { placeRocks } from './rocks.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
 const HOMES = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
@@ -39,7 +40,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
  */
 export function* placeRows(ctx) {
   const data = {};
-  for (const layer of ['landuse', 'roads']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
+  for (const layer of ['landuse', 'roads', 'bedrock']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
   const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0, bush: 0 };
@@ -74,6 +75,7 @@ export function* placeRows(ctx) {
   const free = (x, z, room = ROOM, byWall = 0, stone = false, wild = false) => {
     // All of these must hold, in whatever order: what costs next to nothing is asked first.
     for (const s of SQUARES) if (x > s[0] && x < s[2] && z > s[1] && z < s[3]) return false;
+    if (ctx.baysAt?.(x, z)) return false; // parking bays
     for (const d of doors.at(x, z)) if (Math.hypot(d[0] - x, d[1] - z) < DOOR) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < ROOM) return false;
     for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 16) return false;
@@ -184,6 +186,9 @@ export function* placeRows(ctx) {
     yield;
   }
 
+  const rocks = yield* placeRocks(ctx, data.bedrock.bedrock, { free, crowded, skip: others, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
+  count.rock = rocks.length;
+
   // Beds on the lawns: two or three short rows beside each other.
   const seen = new Set();
   for (const list of homes.map.values()) for (const house of list) {
@@ -216,5 +221,5 @@ export function* placeRows(ctx) {
 
   // Beds with a rim where a yard is paved.
   const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), crowded, add, skip: (x, z) => x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] });
-  return { rows, count, gardens, planters };
+  return { rows, count, gardens, planters, rocks };
 }

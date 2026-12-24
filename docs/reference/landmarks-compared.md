@@ -193,7 +193,7 @@ Photo [klippan-boats], July 2025. The red boarded house at the water and the whi
 ## Röda Sten's art hall, house 29, from -3908,1968 facing yaw 140
 Photo [roda-sten-hall], summer. One of the closest matches in the game: brick over a black foot, tall windows, black box over the door, the black annex, the bridge behind. Left:
 - The brick is **yellow-brown to orange-brown**, in the game deep red.
-- **Life in front**: a terrace on a low deck behind a black rail along the right half, full of guests, plants in tubs, a row of parked bicycles, two or three cars at the left end. In the game empty.
+- **Two or three cars** stand at the left end; in the game none. (The terrace, its guests and the bicycles are there now.)
 - The ground is **plain grey-brown asphalt**, in the game pale setts.
 - The annex's plaster has fallen off in large pale patches; it is taller than half the hall and stands right at its corner.
 - The bridge tower is brown-grey `#6f5a4c`, a little darker than in the game.
