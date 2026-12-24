@@ -24,6 +24,19 @@ export function shining(material, night) {
   return material;
 }
 
+/** Two heavy grey beams side by side on two timber blocks, without a back, as on the quay by the museum ships. */
+export function beamBench(T) {
+  const parts = [];
+  for (const [d, z] of [[0, -0.135], [0.05, 0.135]]) {
+    parts.push([plate(T, 2.1, 0.17, 0.235, 0.018, d - 0.025, 0.415, z - 0.1175, 0.012), z < 0 ? '#7d766b' : '#8a8377']);
+    // Cracks along the grain, on top and in front.
+    for (const [x, l, o] of [[-0.6, 0.7, -0.05], [0.35, 1, 0.03], [0.1, 0.5, 0.08], [-0.2, 0.9, -0.01]]) parts.push([box(T, l, 0.004, 0.006, x + d, 0.5005, z + o), '#3c3731']);
+    parts.push([box(T, 1.3, 0.005, 0.004, d - 0.1, 0.43, z + Math.sign(z) * 0.119), '#3c3731']);
+  }
+  for (const x of [-0.72, 0.72]) parts.push([plate(T, 0.26, 0.33, 0.42, 0.02, x, 0.165, -0.21, 0.012), '#5f574c']);
+  return weathered(model(T, parts), 1);
+}
+
 /** A street lamp: a tapered steel pole with a service door, an arm that bends out of it, and a flat head. */
 export function lampFine(T, arm, h) {
   const r = 0.62 * Math.min(1, arm), at = [[0, h - r, 0], [0, h - r * 0.45, r * 0.1], [0, h - r * 0.1, r * 0.42], [0, h + 0.03, r], [0, h + 0.05, arm - 0.2]];

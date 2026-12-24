@@ -1,7 +1,7 @@
 # Krokslätts Parkgata down to the mill (Göteborgsvägen, Fabriksgatan, Marielundsgatan)
 
 Read off one photo: "Krokslätt från kallebäck" on Wikimedia Commons, 2017, taken from the hill across the valley. Used in `src/buildings/districts/parkgatan.js`
-and `pipeline/split_blocks.py`. To compare with the game: `x 2687, z 3233`, 38 m above the ground, looking at `2360, 3760`. That place was worked out from
+and `pipeline/blocks/krokslatts_parkgata.py`. To compare with the game: `x 2687, z 3233`, 38 m above the ground, looking at `2360, 3760`. That place was worked out from
 seventeen houses in the photo, which all fall within 11 pixels of 2,300, so which house is which is certain.
 
 | Place (x, z) | What the photo shows |

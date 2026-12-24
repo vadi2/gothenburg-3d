@@ -13,8 +13,11 @@ const sphere = new THREE.Sphere(), pv = new THREE.Matrix4(), viewFrustum = new T
 /** Width that decides if an instance is worth drawing: thin poles count for less than bulky things. */
 export function apparentSize(geometry) {
   if (!geometry.boundingBox) geometry.computeBoundingBox();
-  const [, mid, max] = geometry.boundingBox.getSize(new THREE.Vector3()).toArray().sort((a, b) => a - b);
-  return Math.sqrt(mid * max);
+  // Asked for every instanced object in every frame, so nothing is made here.
+  const { min, max } = geometry.boundingBox;
+  if (max.x < min.x || max.y < min.y || max.z < min.z) return 0;
+  const a = max.x - min.x, b = max.y - min.y, c = max.z - min.z, small = Math.min(a, b), large = Math.max(a, b);
+  return Math.sqrt(Math.max(small, Math.min(large, c)) * Math.max(large, c));
 }
 
 /** Names of the attributes that hold one value per instance. */
@@ -71,33 +74,55 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
   casters.forEach((m, i) => { m.userData.cascade = i; });
   mesh.layers.mask = 0; // hides only the original; children are still visited
 
-  function fill(out, frustum, eye, minSize) {
-    const src = matrix.array, dst = out.instanceMatrix.array, col = mesh.instanceColor;
+  const copied = new Map(); // copy -> [from, to] of each value per instance that goes with its matrix
+  function pairsOf(out) {
+    const col = mesh.instanceColor;
     if (col && !out.instanceColor) {
       out.instanceColor = new THREE.InstancedBufferAttribute(new col.array.constructor(capacity * col.itemSize), col.itemSize, col.normalized);
       out.instanceColor.setUsage(THREE.DynamicDrawUsage);
     }
     const pairs = names.map((k, j) => [attributes[j], out.geometry.attributes[k]]);
     if (col) pairs.push([col, out.instanceColor]);
+    copied.set(out, { col, pairs });
+    return pairs;
+  }
+  // Now, not when first filled: the program that is prepared for a copy depends on whether it has colours.
+  for (const m of [inView, ...casters]) pairsOf(m);
+  const sent = (a, n) => {
+    const r = a.updateRanges;
+    if (r.length === 1) { r[0].start = 0; r[0].count = n * a.itemSize; } else { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); }
+    a.needsUpdate = true;
+  };
+
+  function fill(out, frustum, eye, minSize) {
+    const src = matrix.array, dst = out.instanceMatrix.array, known = copied.get(out);
+    const pairs = known && known.col === mesh.instanceColor ? known.pairs : pairsOf(out);
+    // Tens of thousands of instances a frame: plain numbers, or every one of them leaves garbage behind.
+    const m = world.elements, { center } = sphere, ex = eye ? eye.x : 0, ey = eye ? eye.y : 0, ez = eye ? eye.z : 0;
     let n = 0;
     for (let i = 0, o = 0; i < mesh.count; i++, o += 16) {
       const s = Math.sqrt(Math.max(
         src[o] ** 2 + src[o + 1] ** 2 + src[o + 2] ** 2, src[o + 4] ** 2 + src[o + 5] ** 2 + src[o + 6] ** 2,
         src[o + 8] ** 2 + src[o + 9] ** 2 + src[o + 10] ** 2));
       if (!(s > 0) || size * s < minSize) continue;
-      sphere.center.set(src[o + 12], src[o + 13], src[o + 14]).applyMatrix4(world);
+      const u = src[o + 12], v = src[o + 13], w = src[o + 14];
+      const x = m[0] * u + m[4] * v + m[8] * w + m[12], y = m[1] * u + m[5] * v + m[9] * w + m[13], z = m[2] * u + m[6] * v + m[10] * w + m[14];
+      if (eye && Math.sqrt((x - ex) * (x - ex) + (y - ey) * (y - ey) + (z - ez) * (z - ez)) - reach * s > (size * s * px) / pixels) continue;
+      center.x = x; center.y = y; center.z = z;
       sphere.radius = reach * s;
-      if (eye && sphere.center.distanceTo(eye) - sphere.radius > (size * s * px) / pixels) continue;
       if (!frustum.intersectsSphere(sphere)) continue;
       for (let k = 0; k < 16; k++) dst[16 * n + k] = src[o + k];
-      for (const [from, to] of pairs) for (let k = 0, c = from.itemSize; k < c; k++) to.array[c * n + k] = from.array[c * i + k];
+      for (let j = 0; j < pairs.length; j++) {
+        const from = pairs[j][0], a = from.array, b = pairs[j][1].array, c = from.itemSize;
+        for (let k = 0; k < c; k++) b[c * n + k] = a[c * i + k];
+      }
       n++;
     }
     out.count = n;
     out.visible = n > 0;
-    if (n) for (const a of [out.instanceMatrix, ...pairs.map((q) => q[1])]) {
-      a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true;
-    }
+    if (!n) return;
+    sent(out.instanceMatrix, n);
+    for (let j = 0; j < pairs.length; j++) sent(pairs[j][1], n);
   }
 
   return {
