@@ -2,10 +2,13 @@
 // Only numbers, no three.js: features/stairs.js builds the stones.
 import { distSqToSegment } from './geo.js';
 
-export const RISE = 0.15, TREAD = 0.35, LEAST = 0.25; // m up and along for each step, m of a tread where the hill is very steep
+export const RISE = 0.15, TREAD = 0.35, LEAST = 0.25; // m up and along for each step as a rule, m of a tread where the hill is very steep
 const EVERY = 0.05, LANDING = 1.2, TURN = 0.15;       // m between two looks at the ground, m that a level must last to be a landing, radians that make a corner
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 const DIP = 0.35;                                     // m the way must go down again before the stair does too
+const HAIRPIN = 2;                                    // radians: a line that turns back like this is two stairs
+const STEEP = [RISE / LEAST, 0.72, 0.9, 1.2];         // m up for each m along: what we try, one after the other
+export const SOUND = { rise: 0.32, bury: 0.15, side: 0.6, end: 0.45, lead: 1.5 }; // m at most: of a step, of ground above the middle and the edges of a tread, of the step on to the stair, above the ground
 
 /** Line p ([x, z, x, z, ...]) by metres: { length, at(s) -> [x, z, nx, nz] with n to the right, as long as a mitre needs, corners: [{ s, turn }] }. */
 export function wayOf(p) {
@@ -30,56 +33,86 @@ export function wayOf(p) {
       }
       return [x, z, -uz[i], ux[i]];
     },
-    /** Metres along and to the side of the point of the way nearest to x, z. */
+    /** Metres along and to the side of the point of the way nearest to x, z; to the side is Infinity before its start and past its end. */
     near(x, z) {
-      let best = Infinity, s = 0;
+      let best = Infinity, s = 0, beyond = false;
       for (let i = 0; i < n; i++) {
-        const dx = x - pts[i][0], dz = z - pts[i][1], t = Math.max(0, Math.min(from[i + 1] - from[i], dx * ux[i] + dz * uz[i])), d = Math.hypot(dx - ux[i] * t, dz - uz[i] * t);
-        if (d < best) { best = d; s = from[i] + t; }
+        const dx = x - pts[i][0], dz = z - pts[i][1], along = dx * ux[i] + dz * uz[i], l = from[i + 1] - from[i], t = Math.max(0, Math.min(l, along)), d = Math.hypot(dx - ux[i] * t, dz - uz[i] * t);
+        if (d < best) { best = d; s = from[i] + t; beyond = (!i && along < -1e-6) || (i === n - 1 && along > l + 1e-6); }
       }
-      return [s, best];
+      return [s, beyond ? Infinity : best];
     },
   };
 }
 
-/** On the map a stair begins in the middle of the street it leads to: the part of it that lies clear of the asphalt, or null. */
+/** On the map a stair begins in the middle of the street it leads to, and may cross others: the parts of it that lie clear of the asphalt. */
 export function offTheStreet(ctx, line) {
-  const way = wayOf(line), n = Math.ceil(way.length / 0.25), free = (i) => {
-    const [x, z] = way.at((i / n) * way.length);
-    let on = false;
-    ctx.nearestRoad(x, z, 15, (s) => { if (!on && !WALK.has(s.cls) && !s.bridge && !s.level) for (const p of s.drawn) for (let k = 0; k + 3 < p.length; k += 2) if (distSqToSegment(x, z, p[k], p[k + 1], p[k + 2], p[k + 3]) < (s.width / 2 + 0.3) ** 2) on = true; return false; });
-    return !on;
-  };
-  if (!n) return line;
-  let a = 0, b = n;
-  while (a < b && !free(a)) a++;
-  while (b > a && !free(b)) b--;
-  if (!a && b === n) return line;
-  if (b - a < 2) return null;
-  const s0 = (a / n) * way.length, s1 = (b / n) * way.length, out = [...way.at(s0).slice(0, 2)];
-  for (const { s } of way.corners) if (s > s0 + 0.1 && s < s1 - 0.1) out.push(...way.at(s).slice(0, 2));
-  return Float64Array.from([...out, ...way.at(s1).slice(0, 2)]);
+  const way = wayOf(line), n = Math.ceil(way.length / 0.25);
+  if (!n) return [line];
+  const [mx, mz] = way.at(way.length / 2), street = [];
+  ctx.nearestRoad(mx, mz, way.length / 2 + 15, (s) => { // the filter hook visits every road around
+    if (!WALK.has(s.cls) && !s.bridge && !s.level) for (const p of s.drawn) for (let k = 0; k + 3 < p.length; k += 2) street.push([p[k], p[k + 1], p[k + 2], p[k + 3], (s.width / 2 + 0.3) ** 2]);
+    return false;
+  });
+  const free = (i) => { const [x, z] = way.at((i / n) * way.length); return !street.some(([ax, az, bx, bz, d]) => distSqToSegment(x, z, ax, az, bx, bz) < d); };
+  const cuts = way.corners.filter((c) => c.turn > HAIRPIN).map((c) => c.s), parts = [];
+  for (let a = 0; a <= n; a++) {
+    if (!free(a)) continue;
+    let b = a;
+    while (b < n && free(b + 1)) b++;
+    if (b - a >= 2 || (!a && b === n)) {
+      const stops = [(a / n) * way.length, (b / n) * way.length];
+      stops.splice(1, 0, ...cuts.filter((s) => s > stops[0] + 0.1 && s < stops[1] - 0.1));
+      for (let i = 0; i + 1 < stops.length; i++) parts.push([stops[i], stops[i + 1]]);
+    }
+    a = b;
+  }
+  if (parts.length === 1 && !parts[0][0] && parts[0][1] === way.length) return [line];
+  return parts.map(([s0, s1]) => {
+    const out = [...way.at(s0).slice(0, 2)];
+    for (const { s } of way.corners) if (s > s0 + 0.1 && s < s1 - 0.1) out.push(...way.at(s).slice(0, 2));
+    return Float64Array.from([...out, ...way.at(s1).slice(0, 2)]);
+  });
 }
 
-/** The levels of a stair, from its first point to its last: [{ s0, s1, y }]. half: half its width; ground(x, z): what it must lie above. */
+/**
+ * The levels of a stair, from its first point to its last: [{ s0, s1, y }]. half: half its width; ground(x, z): what it should lie above
+ * (SOUND says how exactly). Empty where no stair fits: on a rock face, or where the slope across the way is too steep.
+ */
 export function levelsOf(way, half, ground) {
-  const n = Math.max(1, Math.round(way.length / EVERY)), step = way.length / n, T = new Float64Array(n + 1);
+  const n = Math.max(1, Math.round(way.length / EVERY)), step = way.length / n, middle = new Float64Array(n + 1), high = new Float64Array(n + 1);
   for (let i = 0; i <= n; i++) {
     const [x, z, nx, nz] = way.at(i * step);
-    T[i] = Math.max(ground(x, z), ground(x + nx * half, z + nz * half), ground(x - nx * half, z - nz * half));
+    middle[i] = ground(x, z);
+    high[i] = Math.max(middle[i], ground(x + nx * half, z + nz * half), ground(x - nx * half, z - nz * half));
   }
-  const m = Math.min(n, Math.round(1 / step));
-  let steep = RISE / LEAST;
-  for (let i = m; i <= n; i++) steep = Math.max(steep, (1.1 * Math.abs(T[i] - T[i - m])) / (m * step));
+  for (const steep of STEEP) {
+    const levels = layOut(way, half, high.slice(), middle, step, steep);
+    if (sound(levels, middle, high, step)) return levels;
+  }
+  return [];
+}
+
+function sound(levels, middle, high, step) {
+  const n = middle.length - 1;
+  if (Math.abs(levels[0].y - middle[0]) > SOUND.end || Math.abs(levels.at(-1).y - middle[n]) > SOUND.end) return false;
+  return levels.every(({ s0, s1, y }, k) => {
+    if (k && Math.abs(y - levels[k - 1].y) > SOUND.rise) return false;
+    for (let i = Math.round(s0 / step); i <= Math.round(s1 / step); i++) if (middle[i] - y > SOUND.bury || high[i] - y > SOUND.side || y - middle[i] > SOUND.lead) return false;
+    return true;
+  });
+}
+
+function layOut(way, half, T, middle, step, steep) {
+  const n = T.length - 1;
   // A corner is a landing: nobody lays wedges.
   for (const { s, turn } of way.corners) {
     if (turn < TURN) continue;
-    const r = Math.min(2, half * Math.tan(Math.min(1.3, turn / 2)) + 0.1), a = Math.max(0, Math.floor((s - r) / step)), b = Math.min(n, Math.ceil((s + r) / step));
+    const r = Math.min(4, half * Math.tan(Math.min(1.3, turn / 2)) + 0.1), a = Math.max(0, Math.floor((s - r) / step)), b = Math.min(n, Math.ceil((s + r) / step));
     T.fill(Math.max(...T.subarray(a, b + 1)), a, b + 1);
   }
   // Across a slope the ends lie level with the middle of the path there, or the first step would be as high as a table.
-  const first = ground(...way.at(0)), last = ground(...way.at(way.length));
-  for (let i = 0; i <= n; i++) T[i] = Math.min(T[i], first + steep * i * step, last + steep * (n - i) * step);
+  for (let i = 0; i <= n; i++) T[i] = Math.min(T[i], middle[0] + steep * i * step, middle[n] + steep * (n - i) * step);
   // The steps to a landing begin early enough to reach it.
   for (let i = 1; i <= n; i++) T[i] = Math.max(T[i], T[i - 1] - steep * step);
   for (let i = n - 1; i >= 0; i--) T[i] = Math.max(T[i], T[i + 1] - steep * step);

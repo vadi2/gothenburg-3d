@@ -60,9 +60,9 @@ export default {
           else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
           else if (isPath && s.br && squares((line[0] + line[line.length - 2]) / 2, (line[1] + line[line.length - 1]) / 2)?.r === STONE_RED.kuggen) continue; // Kuggen's closed footbridges (landmarks/kuggen.js) leave no path on the ground
           else if (s.c === 'steps' && !s.br) later.push(() => { // features/stairs.js puts the stones on it
-            const clear = offTheStreet(ctx, line);
-            seg.drawn = seg.drawn.flatMap((l) => (l !== line ? [l] : clear ? [clear] : []));
-            if (clear) paths.push(footpath(ctx, clear, w, top, 2, s));
+            const parts = offTheStreet(ctx, line);
+            seg.drawn = seg.drawn.flatMap((l) => (l === line ? parts : [l]));
+            for (const part of parts) paths.push(footpath(ctx, part, w, top, 2, s));
           });
           else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null, s)));
           else if (s.sc === 'parking_aisle' && onSkanstorget(line[2], line[3])) line.bare = true; // all asphalt: traffic/skanstorget.js

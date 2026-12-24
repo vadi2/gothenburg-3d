@@ -1,6 +1,6 @@
 // The city's outdoor stairs: granite steps between side stones, with a handrail, where roads.js only lays a flat ribbon with lines on it.
 // The ribbon stays: it is what one sees from afar, and what keeps the grass away. The stones lie on it and are built once the rider comes near.
-// Where the steps go: core/stair-steps.js. How high one stands on them: ctx.stairAt(x, z, ramp), metres above ctx.heightAt or 0.
+// Where the steps go: core/stair-steps.js. How high one stands on them: ctx.stairAt(x, z, ramp), metres above ctx.groundAt or 0.
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { levelsOf, wayOf } from '../core/stair-steps.js';
@@ -36,7 +36,7 @@ export default {
     ctx.prepare?.(likeMesh(material));
     ctx.sky?.onChange((sky) => material.color.setScalar(sky.rain ? SOAKED : 1));
 
-    const group = new THREE.Group(), built = new Map(), standing = new Grid(8); // line -> mesh, or null where the ground is flat
+    const group = new THREE.Group(), built = new Map(), standing = new Grid(8); // line -> mesh, or null where the ribbon has to do
     group.name = 'stairs';
     scene.add(group);
     ctx.stats.stairs = 0; ctx.stats.stairsMs = 0;
@@ -81,9 +81,9 @@ export default {
 
     function build(line, half) {
       const way = wayOf(line);
-      if (way.length < 0.8) return null;
+      if (way.length < 0.8 || onLandmark(way, half)) return null;
       const ground = ctx.groundAt ?? ctx.heightAt, levels = levelsOf(way, half, (x, z) => ground(x, z) + OVER);
-      if (levels.length < 3) return null; // the map says steps, the ground does not: the ribbon will do
+      if (levels.length < 3) return null; // the map says steps, the ground is flat or a rock face: the ribbon will do
       const geometry = stones(THREE, way, levels, half, ground), mesh = new THREE.Mesh(geometry, material);
       mesh.name = 'stairs';
       mesh.receiveShadow = true; mesh.castShadow = cinematic;
@@ -93,6 +93,19 @@ export default {
       standing.insert({ way, half, levels }, min.x, min.z, max.x, max.z);
       ctx.stats.stairs++;
       return mesh;
+    }
+
+    /** Landmarks have stairs and terraces of their own: ground they raised, or a collider round their steps. */
+    function onLandmark(way, half) {
+      let hits = 0; // one alone may be a post
+      for (let s = 0; s <= way.length; s += 0.25) {
+        const [x, z, nx, nz] = way.at(s);
+        for (const o of [-half, 0, half]) {
+          const px = x + nx * o, pz = z + nz * o;
+          if (((ctx.groundAt ?? ctx.heightAt)(px, pz) - ctx.bareAt(px, pz) > 0.05 || ctx.blockedAt(px, pz)?.kind === 'landmark') && ++hits > 2) return true;
+        }
+      }
+      return false;
     }
   },
 };
