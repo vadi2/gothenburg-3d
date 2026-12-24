@@ -87,7 +87,7 @@ function corner(p, f, drop) {
   pointed(f, C, C.len / 2, EAVE + 0.1, -0.3, [2.1, 2.2, 1.5], 3, PALE, { bars: [2, 1] });
   // Street level: black awnings on the north half, the way into the yard (passages.js), wide panes towards the corner, the shop door in the cut corner.
   const glass = { ...o, frame: FOOT, fw: 0.14, depth: 0.25 }, BLACK = flat('#1f2023');
-  for (const t of [2.1, 5.7, 9.3, 12.9]) { shop(p, F, t, 2.7, 3.2, glass); awning(f, at(M, t), M.n, 3, 2.7, 3.5, 1.2, BLACK); }
+  for (const t of [1.9, 5.2, 8.5, 11.8]) { shop(p, F, t, 2.5, 3.2, glass); awning(f, at(M, t), M.n, 2.8, 2.7, 3.5, 1.2, BLACK); }
   for (const t of [21.5, 24.5, 27.5]) shop(p, F, t, 2.4, 3.3, glass); door(p, F, 18.7, 1.6, 3.2, { ...o, frame: FOOT, fw: 0.2, arch: true });
   door(p, G, C.len / 2, 1.5, 3.1, { ...o, frame: FOOT, glass: LIT }); for (const t of spread(0.6, K.len - 0.6, 9)) shop(p, D, t, 2.3, 3.3, glass);
   back(f, E, [4, 5], [1.3, ...S], { frame: YARD }); stairs(p, f, off(at(E[5], E[5].len - 2.2), E[5].n, 0.1), E[5].n, 1.6, drop);
