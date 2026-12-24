@@ -23,6 +23,8 @@ export const LOOKS = {
   jrTiles: { style: LAMELLA, plain: 1, tiles: 1, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.6 },
   jrShop: flat('#cfcac0', '#5f6463'),
   jrPale: hut('#c9c6bd', '#c9d2d0'), jrWhite: hut('#c9c6bd', '#d3d0c6'), jrFelt: hut('#b7b1a6', FELT), jrMoss: hut('#c4bfb3', MOSS), jrGreen: hut('#b7b1a6', '#82742f'),
+  // Beside the slabs over Eklandagatan: a narrow block in the slope, its roof all solar panels.
+  jrSolar: hut('#a9a69e', '#4b535c'), jrBlack: hut('#8f8b82', '#33383b'),
   jrShed: { style: PLAIN, walls: ['#74402f'], roof: 'gabled', pitch: 0.4, sheet: '#7f6a5f' },
   jrSlope: { style: PLAIN, walls: ['#a9a69e'], roof: 'gabled', pitch: 0.12, sheet: '#6a6f75' },
   jrMossHip: { style: PLAIN, walls: ['#8f8b82'], roof: 'hipped', pitch: 0.3, sheet: MOSS },
@@ -33,6 +35,7 @@ const HOUSES = [
   [56, 1606, 'jrNursery', 0, 0, '#b5674f'], [374, 1687, 'jrNurseryFlat'], [345, 2130, 'jrPavilion'], [708, 2218, 'jrIdea'], [9, 1358, 'jrVilla'], [328, 1885, 'jrBarrack'],
   [1044, 1893, 'jrTiles', 0, 0, '#cf7c4a'], [433, 1645, 'jrTiles', 0, 0, '#c97a50'], [414, 2489, 'jrNursery', 0, 0, '#8a5a48'], [1124, 2271, 'jrShop'],
   [1014, 1769, 'jrPale'], [925, 1712, 'jrWhite'], [293, 1864, 'jrWhite'], [616, 1742, 'jrFelt'], [1126, 2157, 'jrGreen'], [893, 1662, 'jrMoss'],
+  [1223.5, 1920.2, 'jrSolar'], [551.4, 2213.4, 'jrBlack'],
   [783, 2234, 'jrSlope'], [824, 2263, 'jrShed'], [515, 2474, 'jrShed'], [623, 2704, 'jrMossHip'], [185, 1483, 'jrMossHip'],
 ];
 

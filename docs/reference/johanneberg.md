@@ -80,3 +80,4 @@ living lab (reference only).
 colour of each roof, the pale yellow render of Idéläran (708,2218), the octagon under red sheet in the middle of the turning place at 345,2130, moss on the low houses at 505,1650;
 1126,2157; 185,1483 and 623,2704. **Assumed:** all other walls.
 At 872,2196, east of Kopparbunken, the map has a house where the photo shows gravel with parked trailers: `pipeline/ghosts.py` takes it away.
+Two houses the map lacks, from the base map and the photo (`pipeline/missing_houses.json`): 1224,1920, narrow, 12 m high on its low side and all solar panels on top; 551,2213, low, under black felt.
