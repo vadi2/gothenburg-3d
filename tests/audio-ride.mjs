@@ -20,7 +20,7 @@ async function open(context) {
   page.on('pageerror', (e) => check(false, 'page error', String(e)));
   page.on('console', (m) => m.type() === 'error' && check(false, 'console error', m.text()));
   await page.goto(url);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 60_000 });
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
   await drawing(page, false); // sound follows the game loop; slow frames would only upset the timing
   return page;
 }

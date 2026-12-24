@@ -1,6 +1,6 @@
 // Photographed materials (Poly Haven, CC0) for any shader: ctx.materials. What there is: material-table.js.
 //
-// They arrive after the game is playable, nearly all at once, and fade in over a second. So draw your surface as before, and
+// They arrive behind the loading screen, nearly all at once, and fade in over a second. So draw your surface as before, and
 // lay the photo over it once it is there. In the feature's init:
 //
 //   const photo = ctx.materials.use(['brick-red', 'granite-slabs']);      // before the first frame, not later
@@ -167,14 +167,15 @@ export function createMaterials(ctx) {
     return y - ctx.heightAt(x, z) < SEEN_FROM && places.get(name).some((fn) => fn(x, z));
   }
 
-  async function fill(names, colour, relief, pause) {
+  async function fill(names, colour, relief, { pause, frame }) {
     const { unpack, end } = unpacker();
-    const frame = () => new Promise((r) => requestAnimationFrame(r)), at = new THREE.Vector3(), base = new URL(import.meta.env.BASE_URL, location.href);
+    const at = new THREE.Vector3(), base = new URL(import.meta.env.BASE_URL, location.href);
     try {
       for (const name of names) {
         const layer = layers.get(name);
         const urls = ['colour', 'relief'].map((w) => new URL(`${level.dir}/${name}-${w}.webp`, base).href);
         const m = await unpack({ urls, px: level.px, planes: level.planes.length });
+        ctx.loading.stir(); // the worker's downloads are not counted by themselves
         for (const [texture, data] of [[colour, m.colour], [relief, m.relief]]) {
           await pause(); await frame();
           texture.mipmapsAutoUpdate = name === names.at(-1); // the smaller copies for the distance, of all layers together
@@ -184,12 +185,12 @@ export function createMaterials(ctx) {
     } finally { end(); }
   }
 
-  async function load({ pause }) {
+  async function load(tools) {
     started = true;
     const colour = arrayTexture(true), relief = arrayTexture(false), waiting = new Set([...layers.keys()].filter((name) => !needed(name)));
     const ready = new Set(), arrived = (names) => { for (const name of names) if (LATE.includes(name)) ready.add(LATE.indexOf(name)); };
     const first = [...layers.keys()].filter((name) => !waiting.has(name));
-    try { await fill(first, colour, relief, pause); } catch (err) {
+    try { await fill(first, colour, relief, tools); } catch (err) {
       colour.dispose(); relief.dispose(); // the drawn surfaces stay
       throw err;
     }
@@ -210,7 +211,7 @@ export function createMaterials(ctx) {
       for (const name of waiting) {
         if (!needed(name)) continue;
         waiting.delete(name);
-        ctx.later(`material ${name}`, async ({ pause }) => { await fill([name], colour, relief, pause); arrived([name]); }, { standard: true, first: true });
+        ctx.later(`material ${name}`, async (tools) => { await fill([name], colour, relief, tools); arrived([name]); }, { standard: true, first: true });
       }
     });
   }
