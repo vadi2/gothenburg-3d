@@ -1,22 +1,32 @@
-// Högsbohöjd round Pennygången: the blocks on Växelmyntsgatan, rebuilt in the 1990s in pale plaster on a brick-red ground floor, some of them
-// ochre or orange under tiles, and the new blocks of about 2020 on what used to be Pennygången's car park: brick to the street, sage green to
+// Högsbohöjd round Pennygången: the blocks on Växelmyntsgatan, rebuilt from 1995 to 2001, each by an architect of its own, and the new blocks of about 2020 on what used to be Pennygången's car park: brick to the street, sage green to
 // the yard. Pennygången itself is in hogsbo.js. Sources and what is assumed: docs/reference/suburbs.md.
 import { LAMELLA, PLAIN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const RED = '#86594c', BROWN = '#8f7b72', PALE = '#7d878c', SAGE = '#80857b', IRON = '#3a3f42';
-const rebuilt = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'hipped', tiles: 1, pitch: 0.3, felt: BROWN, foot: [2.8, RED], balcony: { cols: ['#cfcfc9'], every: 3, min: 9 }, ...more });
+const BROWN = '#75665f', WHITE = '#cdd1d2', SAGE = '#80857b', IRON = '#3a3f42';
+const rebuilt = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'hipped', tiles: 1, pitch: 0.3, felt: BROWN, balcony: { cols: ['#dcdcd8'], every: 3, min: 9 }, ...more });
 const recent = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], brick: 1, yard: SAGE, roof: 'flat', cap: IRON, felt: '#4b5053', board: 0.3, balcony: { cols: [IRON], every: 3, min: 9 }, ...more });
 
 export const LOOKS = {
-  vaxelPale: rebuilt('#c6c5be'),
-  vaxelOchre: rebuilt('#c2a67c'),
-  vaxelTiled: rebuilt('#b98a70'),
-  // The same blocks under pale sheet.
-  vaxelSheet: rebuilt('#c6c5be', { pitch: 0.2, sheet: PALE }),
-  vaxelOchreSheet: rebuilt('#c2a67c', { pitch: 0.2, sheet: PALE }),
+  // Idas gård: a dark red ground floor, pale sheet on top; its neighbour in the south has the same roof.
+  vaxelIda: rebuilt('#d9d6cd', { pitch: 0.12, sheet: '#a3b4b5', foot: [3, '#7f3f33'] }),
+  vaxelBent: rebuilt('#d3d0c7', { pitch: 0.12, sheet: '#a3b4b5' }),
+  vaxelWhite: rebuilt('#d6d3ca', { pitch: 0.25, sheet: WHITE }),
+  // Steep roofs with dormers, ochre ends.
+  vaxelSteep: rebuilt('#d8cdb8', { roof: 'gabled', pitch: 0.65, eaves: 0.5, gable: '#b6925c', ends: 0.35 }),
+  // Two long houses under low felt, each with a square end block a floor higher under a white hipped roof.
+  vaxelLong: rebuilt('#cfc6b2', { roof: 'gabled', pitch: 0.12, eaves: 0.5 }),
+  vaxelEnd: rebuilt('#a8794f', { brick: 1, pitch: 0.25, sheet: WHITE }),
+  // Fredrikas gård: cream walls between a terracotta ground floor and a white roof that reaches far out.
+  vaxelFredrika: rebuilt('#ddd3bb', { pitch: 0.1, sheet: WHITE, eaves: 1.6, foot: [3, '#9c6857'] }),
+  vaxelRidge: rebuilt('#d3c6ae', { roof: 'gabled', pitch: 0.4, eaves: 0.5 }),
+  vaxelBrown: rebuilt('#d3c6ae', { pitch: 0.55, eaves: 0.5 }),
+  vaxelOrange: rebuilt('#d8cbb0', { pitch: 0.65, eaves: 0.5, felt: '#a9674d' }),
+  vaxelRust: rebuilt('#ab7359', { pitch: 0.65, eaves: 0.5, felt: '#a9583f' }),
+  vaxelCare: rebuilt('#d9d8d3', { roof: 'flat', felt: WHITE, cap: '#e2e3e1', board: 0.4, plain: 1, balcony: undefined }),
   // Garages between the rows, each under a small hipped roof.
-  vaxelGarage: { style: PLAIN, walls: ['#8a6458'], pitch: 0.4, roof: 'hipped', felt: BROWN, plain: 1 },
+  vaxelGarage: { style: PLAIN, walls: ['#8a6458'], pitch: 0.5, roof: 'hipped', felt: '#9a5f4c', plain: 1 },
+  vaxelGarageRow: { style: PLAIN, walls: ['#8a6458'], pitch: 0.4, roof: 'gabled', felt: '#8f6153', plain: 1 },
   hojdenWhite: recent('#bfbdb7'),
   hojdenRose: recent('#9c897f'),
   hojdenPoint: recent(SAGE, { brick: 0, yard: undefined }),
@@ -29,11 +39,12 @@ export const LOOKS = {
 
 const LOW = 31;
 const HOUSES = [
-  [-3152, 3834, 'vaxelPale', 128], [-3166, 3897, 'vaxelPale', 128], [-3144, 3967, 'vaxelSheet', 128], [-3093, 3881, 'vaxelOchre', 128],
-  [-3029, 3892, 'vaxelPale', 128], [-2975, 3874, 'vaxelSheet', 128], [-2985, 3931, 'vaxelOchreSheet', 128], [-2905, 3888, 'vaxelTiled', 128],
-  [-2838, 3890, 'vaxelPale', 128], [-2929, 3997, 'vaxelTiled', 128], [-2899, 4028, 'vaxelPale', 128], [-3017, 3989, 'vaxelSheet'],
-  [-3220, 3909, 'vaxelSheet', 128], [-3220, 3812, 'vaxelSheet', 128],
-  [-2937, 3906, 'vaxelGarage'], [-2944, 3941, 'vaxelGarage'], [-2951, 3959, 'vaxelGarage'], [-2952, 3988, 'vaxelGarage'],
+  [-3220, 3812, 'vaxelIda'], [-3241, 3883, 'vaxelBent'], [-3212, 3951, 'vaxelWhite'], [-3144, 3967, 'vaxelWhite'],
+  [-3152, 3834, 'vaxelSteep', 120, 1], [-3166, 3897, 'vaxelSteep'], [-3100, 3890, 'vaxelLong'], [-3086, 3840, 'vaxelEnd'],
+  [-3029, 3902, 'vaxelLong'], [-3029, 3850, 'vaxelEnd'], [-2975, 3874, 'vaxelFredrika'], [-2985, 3931, 'vaxelFredrika', 118], [-3017, 3989, 'vaxelCare'],
+  [-2838, 3890, 'vaxelBrown'], [-2912, 3854, 'vaxelOrange'], [-2896, 3900, 'vaxelBrown'], [-2929, 3997, 'vaxelRidge'], [-2862, 4010, 'vaxelRidge'], [-2907, 4075, 'vaxelRust'],
+  [-2931, 3874, 'vaxelGarage'], [-2937, 3906, 'vaxelGarage'], [-2944, 3941, 'vaxelGarage'], [-2951, 3959, 'vaxelGarage'], [-2952, 3988, 'vaxelGarage'],
+  [-2957, 4020, 'vaxelGarage'], [-2998, 4109, 'vaxelGarageRow'], [-2992, 4074, 'vaxelGarageRow'],
   [-2871, 3631, 'hojdenWhite', 245], [-2892, 3648, 'hojdenPoint', 218], [-2856, 3654, 'hojdenPoint', 218], [-2905, 3550, 'hojdenCare', 200],
   [-3043, 3572, 'hojdenRose', 218], [-3083, 3579, 'hojdenRose', 190], [-3056, 3618, 'hojdenPoint', 218],
   [-2944, 4116, 'hojdPoint'], [-2902, 4120, 'hojdPoint'],
