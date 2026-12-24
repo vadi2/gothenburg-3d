@@ -34,6 +34,8 @@ export const LOOKS = {
   halls: { style: MODERN, walls: ['#b39a68'], brick: 1, seed: 60, roof: 'flat', cap: '#d3d4cf', board: 0.6, deck: ['#4c5154'] },
   // Long and low beside Rännvägen: dark roofs with a pale edge. The walls are a guess.
   channelRow: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: '#c4c8c6', board: 0.4, deck: ['#565d61'] },
+  // The front of chemistry towards the park: white sheet and glass, seen from above only. The walls are a guess.
+  campusGlass: { style: MODERN, walls: ['#dfe2e0'], seed: 60, roof: 'flat', cap: '#dfe3e2', board: 0.4 },
   // The clean-room laboratory of 2000: grey sheet from the ground to the roof.
   sheetLab: { style: MODERN, walls: ['#a9b2b8'], seed: 80, roof: 'flat', cap: '#b9c3c9', deck: ['#9fafbb'] },
   // Offices of 2019 with moss on the terraces, and the open car park beside them.
@@ -52,8 +54,6 @@ const M = (floors, floor = 3.5) => Math.round((floors * floor + 0.8) * 10);
 const NAMED = {
   'CA-Huset': ['campusOffice', M(3, 3.3)],
   'Chalmers Bibliotek Huvudbibliotek': ['campusLibrary', M(3, 3.2)],
-  'Kemi och Bioteknik': ['campusSquares', M(4)],
-  'Matematiska vetenskaper': ['campusSquares', M(4)],
   'Fysik': ['campusRows', M(4, 3.3)],
   'Maskinteknik': ['campusSquares', M(3, 3.8)],
 };
@@ -65,6 +65,11 @@ const PARTS = [
   [710, 1973, 'halls'], [743, 2051, 'halls'], [778, 2127, 'halls'],
   [624, 2091, 'channelRow'], [637, 2121, 'channelRow'], [658, 2168, 'channelRow'], [678, 2217, 'channelRow'], [691, 2248, 'channelRow'],
   [476, 1783, 'sheetLab'], [469, 1858, 'workWing'], [677, 2380, 'terraces'], [716, 2335, 'campusCarPark'], [713, 2149, 'lens'],
+  // Chemistry and mathematics, cut by pipeline/blocks/johanneberg.py, then physics and its neighbours: roofs as in the photo.
+  [569.2, 1802.7, 'campusSquares', 0, 0, '#9a6a5c', 7], [623.9, 1805.2, 'campusSquares', 0, 0, '#9a6a5c', 5], [615.2, 1786.7, 'campusRows', 0, 0, '#a9b4bf', 1],
+  [631.1, 1820.7, 'campusGlass', 0, 0, '#dfe3e2', 3], [671, 1787.8, 'campusRows', 0, 0, '#8a9496', 1],
+  [641.6, 1890.5, 'campusSquares', 0, 0, '#857062', 4], [607.1, 1903, 'campusRows', 0, 0, '#b5bfc9', 2], [616.7, 1923.5, 'campusRows', 0, 0, '#4a5054', 2],
+  [524, 1885, 'campusRows', 0, 0, '#6a747a'], [553.5, 1881, 'campusRows', 0, 0, '#e2dfda'], [486, 1883, 'campusSquares', 0, 0, '#76838c'], [556, 1940, 'campusSquares', 0, 0, '#7b858b'],
   [764, 2195, 'schoolLow'], [720, 2148, 'courtSquare'], [718, 2143, 'courtShip'],
 ];
 const within = ([x0, y0, x1, y1], x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
