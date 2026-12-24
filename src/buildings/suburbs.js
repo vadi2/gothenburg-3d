@@ -30,7 +30,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `felt`: any roof but one of `sheet` in this colour, instead of the map's.
  * `fields`: upright stretches in another colour on every wall over 14 m, { col, at: [[from, to], …] }, parts of its length.
  * `foot`: [height, colour, 1 for brick, 1 for a cellar floor with only a thin row of windows] of the floors at the bottom.
- * `fresh`: windows of after 2000.
+ * `fresh`: windows of after 2000, and no chimneys.
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap }.
  * `frontons`: a raised middle of a front under a gable, with pilasters and a lantern, see districts/fronton.js.
  * `gable`: end walls without windows, in this colour.
@@ -65,7 +65,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `tight`: narrow windows side by side.
  * `tiles`: one slope from the eaves to the ridge over a bent plan as well, as steep as `pitch`.
  * `tip`: the gable above the eaves in boards of this colour.
- * `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed`, `gable` and `blind` as for a house.
+ * `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`, or on another one with `from`, the height of that one's roof; `style`, `seed`, `gable` and `blind` as for a house.
  * `towers`: round bays or towers on corners in the colour of the walls, roofed in `cap`, see cornerTower() in roofs.js.
  * `walls`: colours to pick from.
  * `well`: the walls round a closed yard, smooth and in this colour.

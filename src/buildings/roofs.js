@@ -49,6 +49,12 @@ export function roofPlanes(shape, { cx, cy, ax, ay, hl, hw }, rise) {
   return out;
 }
 
+/** One more plane, for a gabled roof whose end towards the point `at` is hipped. */
+export function hipEnd({ cx, cy, ax, ay, hl, hw }, rise, at) {
+  const s = rise / hw, e = (at[0] - cx) * ax + (at[1] - cy) * ay < 0 ? -s : s;
+  return [-e * ax, -e * ay, s * hl + e * (ax * cx + ay * cy)];
+}
+
 export function roofAt(planes, x, y) {
   let m = Infinity;
   for (const p of planes) { const e = p[0] * x + p[1] * y + p[2]; if (e < m) m = e; }
