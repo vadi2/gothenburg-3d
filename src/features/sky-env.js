@@ -5,7 +5,8 @@
 //   - Matte materials (Lambert, Phong) do not change. That is why this is not scene.environment: three gives that to them too.
 //   - It adds reflections only. The even light from the sky is the hemisphere light, as for matte materials, so a wall
 //     keeps its brightness when its material becomes physically based with metalness 0 and roughness 1.
-//   - Nothing is made until the first material asks, and it is made again only when the time or the weather changes.
+//   - Nothing is made until the first material asks, and it is made again only when the time or the weather changes: while the
+//     clock runs every EVERY seconds, in two frames.
 import * as THREE from 'three';
 
 THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps
@@ -23,14 +24,15 @@ THREE.ShaderChunk.lights_fragment_begin += `
 `;
 
 const SIZE = 256; // pixels, each side of the cube; the least that three blurs well
+const EVERY = 2;  // s
 
 export function addReflections(ctx, dome, lights) {
   const { renderer } = ctx, { sky } = ctx;
   const uniforms = { ...sky.uniforms, groundLight: { value: new THREE.Color() }, wallLight: { value: new THREE.Color() } };
-  let blurred = null, cube, camera, scene, pmrem, stale = false, wait = 0;
+  let blurred = null, cube, camera, scene, pmrem, stale = false, drawn = false, wait = 0, last = null;
 
-  const draw = () => {
-    stale = false;
+  const drawSky = () => {
+    stale = false; drawn = true;
     // What the ground and the walls send back, from the same lights that shine on them in the scene.
     const { hemi, sun } = lights, up = Math.max(0, sky.sunDir.y);
     const even = hemi.color.clone().lerp(hemi.groundColor, 0.5).multiplyScalar(hemi.intensity);
@@ -38,8 +40,8 @@ export function addReflections(ctx, dome, lights) {
       .add(sun.color.clone().multiplyScalar(sun.intensity * up)).multiplyScalar(0.22 / Math.PI);
     uniforms.wallLight.value.copy(even).add(sun.color.clone().multiplyScalar(sun.intensity * 0.25)).multiplyScalar(0.32 / Math.PI);
     camera.update(renderer, scene);
-    blurred = pmrem.fromCubemap(cube.texture, blurred);
   };
+  const blur = () => { drawn = false; blurred = pmrem.fromCubemap(cube.texture, blurred); };
 
   const start = () => {
     cube = new THREE.WebGLCubeRenderTarget(SIZE, { type: THREE.HalfFloatType, depthBuffer: false });
@@ -52,9 +54,18 @@ export function addReflections(ctx, dome, lights) {
     }));
     mesh.frustumCulled = false;
     scene = new THREE.Scene().add(mesh);
-    sky.onChange(() => { stale = true; wait = 0.25; }); // calls back at once, so before the first draw
-    draw();
-    ctx.onUpdate((dt) => { if (stale && (wait -= dt) <= 0) draw(); }); // once the time slider rests, not at every step
+    sky.onChange(() => { // calls back at once, so before the first draw
+      const now = sky.time + 100 * sky.rain, jump = last === null || Math.abs(now - last) > 0.1;
+      last = now;
+      if (!sky.running || jump) wait = 0.25; // once the time slider rests, not at every step
+      else if (!stale) wait = EVERY;
+      stale = true;
+    });
+    drawSky(); blur();
+    ctx.onUpdate((dt) => {
+      if (drawn) blur();
+      else if (stale && (wait -= dt) <= 0) { drawSky(); if (!sky.running) blur(); }
+    });
   };
 
   sky.reflect = (material) => {
