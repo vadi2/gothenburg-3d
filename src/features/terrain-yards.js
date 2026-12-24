@@ -75,6 +75,7 @@ export default {
     }
     ctx.sky?.onChange?.((sky) => { for (const k in materials) materials[k].color.setScalar(sky.rain ? 0.75 : 1); });
 
+    ctx.yardsComing = true; // the parked cars wait for it: laid out at the same time, neither would keep off the other
     let job = null, placed = null, due = [];
     const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
     const lean = new THREE.Quaternion(), spin = new THREE.Quaternion(), pos = new THREE.Vector3(), size = new THREE.Vector3(), n = [0, 1, 0];
@@ -112,6 +113,7 @@ export default {
           const long = Math.max(0, hz - hx), shade = kind === 'heap' ? [] : ground.map((t) => ({ x: t.x, z: t.z, w: hx - (wall ? 0.05 : 0.25), l: hz - (wall ? 0.05 : 0.3), turn: t.rot, dark: 0.7 }));
           ctx.posts.push({ kind, items: wall ? [] : ground, parts: [[0, -long, 0, long, Math.min(hx, hz) * (kind === 'heap' ? 0.85 : 1)]], shade });
         }
+        ctx.yardsComing = false;
       }
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const k in meshes) meshes[k].visible = false; at.x = Infinity; due = []; return; }

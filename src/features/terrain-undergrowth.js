@@ -57,6 +57,7 @@ export default {
     const free = (x, z, gap) => terrain.woodAt(x, z) > 0.9 && !terrain.rockAt(x, z) && !ctx.nearestRoad(x, z, CLEAR + gap) && !ctx.blockedAt(x, z);
     const post = (x, z) => ctx.postAt?.(x, z, 0.5); // lamps, benches, the trees beside the wood
     const garden = (x, z) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => ctx.blockedAt(x + 9 * Math.cos(k * 0.785), z + 9 * Math.sin(k * 0.785)));
+    ctx.undergrowthComing = true; // the parked cars wait for the boulders, as for the walls in the yards
     let job = null, placed = null, due = [];
     const blocks = new Map();
     const fernsIn = (bx, bz) => {
@@ -106,6 +107,7 @@ export default {
         const [[x, z], [bx, bz], [cx, cz]] = RODA_STEN.line.slice(1), [px, pz] = RODA_STEN.pier, l = Math.hypot(bx - x, bz - z);
         const gx = (bx - x) / l * 2.6, gz = (bz - z) / l * 2.6, bars = [[x, z, px - gx, pz - gz], [px + gx, pz + gz, bx, bz], [bx, bz, cx, cz]]; // open where the pier begins
         ctx.posts.push({ kind: 'shore-stones', items: [{ x, z, rot: 0 }], parts: bars.map(([a, b, c, d]) => [a - x, b - z + 0.8, c - x, d - z + 0.8, 0.7]), shade: [] });
+        ctx.undergrowthComing = false;
       }
       const { x, y, z } = camera.position, low = y - ctx.heightAt(x, z) < MAX_ABOVE;
       if (!low) { for (const k in meshes) meshes[k].visible = false; ferns.visible = false; at.x = Infinity; return; }
