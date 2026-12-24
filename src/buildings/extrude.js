@@ -684,7 +684,7 @@ export const extruder = {
           if (bays < 3 || next?.[i]) continue; // none against the wall of the house next door
           for (let b = 1; b < bays - 1; b += every) {
             const u = (b + 0.5) * L / bays, x = r[i] + dx * u, y0 = r[i + 1] + dy * u;
-            if (fronts?.some((f) => Math.hypot(x - f.at[0], y0 - f.at[1]) < f.bays * BAY[style] / 2 + 2)) continue; // behind a raised front
+            if (fronts?.some(({ at: [fx, fy], bays: wide }) => Math.abs((x - fx) * dy - (y0 - fy) * dx) < 1 && Math.hypot(x - fx, y0 - fy) < wide * BAY[style] / 2 + 2)) continue; // behind a raised front
             dormer(t, r[i] + dx * u - dy * sill / slope, r[i + 1] + dy * u + dx * sill / slope, y + sill, dx, dy, slope, col, cap, seed);
           }
         }
