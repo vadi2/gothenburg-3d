@@ -54,7 +54,7 @@ export function createLiveCard() {
   }
   /** Called in every frame. */
   function follow(now) {
-    if (now === mode) return;
+    if (closed || now === mode) return;
     mode = now;
     show(mode === 'fly' && roomy.matches && !document.documentElement.classList.contains('touch'));
   }

@@ -154,6 +154,11 @@ async function desktop() {
   await page.locator('#live-card .badge').click();
   await page.locator('#live-card header button').last().click();
   check('closed: the plain link is back', !(await page.locator('#live-card').count()) && await page.locator('#updates-link').isVisible());
+  const last = asked.length;
+  await later(page, 10);
+  await page.evaluate(() => { window.__game.ctx.mode = 'fly'; });
+  await played(page, 0.5);
+  same('a closed card asks nothing more', asked.length, last);
   await load();
   asked.length = 0;
   await played(page, 3);
