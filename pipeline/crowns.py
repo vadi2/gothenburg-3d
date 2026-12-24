@@ -233,6 +233,7 @@ def main(raw="data-raw", out="public/data"):
     chance = learn(F, away < 2, bare.ravel() & (away > FAR))
 
     crowns = (ndimage.gaussian_filter(chance, 0.6) > 0.5) & ~houses & ~water & ~paint(l["r"] for l in land if l["c"] in BLANK)
+    crowns &= ~(paint(l["r"] for l in layer("rocks")["rocks"]) & ~paint(w["r"] for w in data["woods"]))  # bare rock is as rough as bare crowns
     crowns = tidy(ndimage.binary_opening(crowns, np.ones((2, 2))))
     by_hand = shapely.union_all([shapely.make_valid(g) for g in LEAFY + PARK + THICKETS + [h for h, _ in HILLS]])
     shapes = polys(shapely.union_all(outlines(crowns)).difference(shapely.union_all(ROSES)).union(by_hand))
