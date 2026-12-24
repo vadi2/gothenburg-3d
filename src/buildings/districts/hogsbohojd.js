@@ -21,7 +21,7 @@ export const LOOKS = {
   hojdenRose: recent('#9c897f'),
   hojdenPoint: recent(SAGE, { brick: 0, yard: undefined }),
   hojdenCare: recent('#857f76', { brick: 0, yard: undefined, cap: '#8a5a3f', plain: 1, balcony: undefined }),
-  // The point houses west of Tunnlandsgatan: low sheet roofs in two slopes, blue-grey to the one side, nearly white over the last few metres to the other.
+  // The point houses west of Tunnlandsgatan: low blue-grey sheet roofs in two slopes; the last few metres on the outer side, nearly white in the aerial photo, are not told apart here.
   hojdPoint: { style: LAMELLA, walls: ['#c9c7c0'], roof: 'gabled', pitch: 0.12, sheet: '#8d9ca6', balcony: { cols: ['#d8d8d3'], every: 2, min: 6 } },
   // One low house in every court, for laundry and the like, in the boards of Pennygången's ground floor.
   courtHouse: { style: LAMELLA, walls: ['#86665d'], roof: 'flat', cap: '#35383b', felt: '#3b3e42', board: 0.25, plain: 1 },

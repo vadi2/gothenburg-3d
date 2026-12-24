@@ -19,7 +19,7 @@ export const LOOKS = {
   // Axel Dahlströms torg: pale render round the community house and the tower, which are models: src/features/landmarks/axel-dahlstrom.js.
   axelWhite: { style: LAMELLA, walls: ['#dedbd1'], roof: 'gabled', pitch: 0.16, tiles: 1, felt: '#7d6a60', balcony: { cols: ['#d8d5ca'], every: 3 } },
   axelCream: { style: LAMELLA, walls: ['#ddd5bd'], roof: 'gabled', pitch: 0.16, tiles: 1, felt: '#7d6a60', balcony: { cols: ['#cfcabb'], every: 2 } },
-  // The slab in the wood by Riksdalersgatan, and the brick point houses on Bankogatan: hipped tiles (book), dark brown on the aerial photo. Which of them is red and which yellow is a guess.
+  // The slab in the wood by Riksdalersgatan, dark brown from the air, and the brick point houses on Bankogatan under hipped tiles (book). Which of them is red and which yellow is a guess.
   woodSlab: { style: LAMELLA, walls: ['#8c5b4b'], brick: 1, roof: 'gabled', pitch: 0.2, tiles: 1, felt: '#6b5850', balcony: { cols: ['#cfcabb'], every: 3 } },
   bankRed: { style: LAMELLA, walls: ['#8a5645'], brick: 1, roof: 'hipped', pitch: 0.36, tiles: 1, felt: '#84604f', balcony: { cols: ['#8e6e58'], every: 2, min: 6 } },
   bankYellow: { style: LAMELLA, walls: ['#b0976c'], brick: 1, roof: 'hipped', pitch: 0.36, tiles: 1, felt: '#84604f', balcony: { cols: ['#8e6e58'], every: 2, min: 6 } },

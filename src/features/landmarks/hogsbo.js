@@ -2,26 +2,34 @@
 // free, and the heating plant of 1960 on Marklandsgatan, saw-teeth edged in copper with a south end of glass, and a round brick chimney. And the parking
 // deck of Högsbohöjd, after the aerial photo. Plans and most heights are the city's survey (Baskarta); the backs are guesses.
 import { paint } from '../../core/landmark-kit.js';
-import { LIT, edges, lid, wall } from './facade.js';
+import { LIT, edges, lid, rect, wall } from './facade.js';
 
 const RAW = paint('#8f8c84', 'step'), RAW_EDGE = paint('#7c7870', 'step'), FELT = paint('#4a4e50', 'roofing'), PALE = paint('#bdc3c3', 'roofing'), SLAB = paint('#8e8c86', 'step'), ASPHALT = paint('#77777a', 'step'), PAINT = paint('#c9c9c4', 0), SHEET = paint('#8b9296', 0), GLASS = paint('#4c585d', 0), IRON = paint('#2b2e30', 0), DARK = paint('#17191b', 0), AWNING = paint('#8c2f33', 0);
 const COPPER = paint('#8fa693', 'copper'), YELLOW = paint('#99896c', 'brick'), CHIMNEY = paint('#8b7162', 'brick'), BRONZE = paint('#5f6b58', 'bronze'), WHITE = paint('#dcdcd6', 0);
 
 const CHURCH = [-2165, 3987], PLANT = [-1762, 3898.2], DECK = [-3314.4, 3865.8];
 const from = ([ox, oz], list) => list.map(([x, z]) => [x - ox, z - oz]);
-const box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+const middle = (r) => r.reduce(([x, z], v) => [x + v[0] / r.length, z + v[1] / r.length], [0, 0]);
 const TOWER = [21.5, -18.2], BELL = [2.95, 1.7, 0.45, 0.95], STACK = [10.8, -6.4]; // BELL: half its width and depth, how thick the slabs are, half the slit
+// The plant's walls, both from south to north, and the deck.
+const OUTER = from(PLANT, [[-1759.3, 3911], [-1764, 3908.6], [-1767.9, 3904.6], [-1770.7, 3899.9], [-1772.1, 3894.6], [-1772.1, 3889.1], [-1770.3, 3883.7]]);
+const INNER = from(PLANT, [[-1754.4, 3899.2], [-1756.1, 3898.1], [-1757.5, 3896.7], [-1758.6, 3894.8], [-1759.2, 3892.8], [-1759.3, 3890.8], [-1758.8, 3888.7]]);
+const TEETH = OUTER.slice(1).map((b, i) => [OUTER[i], b, INNER[i + 1], INNER[i]]);
+const FLOOR = 0.55, PARK = from(DECK, [[-3267.8, 3856.6], [-3273.9, 3890.3], [-3280.6, 3889.2], [-3360.7, 3875], [-3354.8, 3841.3], [-3279.2, 3854.6], [-3273.2, 3855.7]]); // FLOOR: over the ground at the way in, just clear of the hill in the west
 const from2 = ([ox, oz], list) => list.map(([[x0, z0], [x1, z1], ...rest]) => [[x0 - ox, z0 - oz], [x1 - ox, z1 - oz], ...rest]);
 const WINGS = [[[-1759.3, 3911], [-1731.9, 3922.6], [0.39, -0.921], true], [[-1770.3, 3883.7], [-1758.5, 3856.3], [0.918, 0.396], false]]; // from, to, the way they face, windows?
+const MIDDLE = [[[-3357.7, 3858.2], [-3342.6, 3860.9]], [[-3339.9, 3861.4], [-3321.4, 3864.7]], [[-3318.6, 3865.2], [-3286.1, 3870.9]]]; // the railing between the stairs
 const HUTS = [[[-3343.3, 3865.2], [-3342, 3858.2], [-3339.5, 3858.7], [-3340.7, 3865.7]], [[-3322.1, 3868.9], [-3320.7, 3860.6], [-3318.1, 3861], [-3319.5, 3869.4]], [[-3286.9, 3875.2], [-3285.3, 3866.8], [-3282.8, 3867.3], [-3284.3, 3875.7]]];
+const WAY_IN = 5, railed = (e, i) => i !== WAY_IN; // the sides of the deck: the way in is in the north-east, from the car park beside it
 const behind = ([[x0, z0], [x1, z1], [nx, nz]]) => [[x0, z0], [x1, z1], [x1 - nx * 0.35, z1 - nz * 0.35], [x0 - nx * 0.35, z0 - nz * 0.35]];
 
 export default [
   { name: 'Högsbo church', at: CHURCH, also: [[-2165, 4007], [-2163, 4029]], origin: CHURCH, heading: 0, door: [18.5, 6], build: church,
-    solids: [box(TOWER[0] - BELL[0], TOWER[0] + BELL[0], TOWER[1] - BELL[1], TOWER[1] + BELL[1])] },
+    solids: [rect(TOWER[0] - BELL[0], TOWER[0] - BELL[3], TOWER[1] - BELL[1], TOWER[1] + BELL[1]), rect(TOWER[0] + BELL[3], TOWER[0] + BELL[0], TOWER[1] - BELL[1], TOWER[1] + BELL[1])] },
   { name: 'Heating plant', at: PLANT, origin: PLANT, heading: 0, door: [4, -4], build: plant,
-    solids: [box(STACK[0] - 1.7, STACK[0] + 1.7, STACK[1] - 1.7, STACK[1] + 1.7), ...from2(PLANT, WINGS).map(behind)] },
-  { name: 'Parking deck', at: DECK, origin: DECK, heading: 0, door: [47, 8], build: deck },
+    solids: [rect(STACK[0] - 1.7, STACK[0] + 1.7, STACK[1] - 1.7, STACK[1] + 1.7), ...TEETH, ...from2(PLANT, WINGS).map(behind)] },
+  { name: 'Parking deck', at: DECK, origin: DECK, heading: 0, door: [38.2, -12.5], build: deck, open: true, deck: { ring: PARK, y: FLOOR },
+    solids: [...[...edges(PARK).filter(railed), ...MIDDLE.map((m) => edges(from(DECK, m))[0])].map((e) => behind([e.a, e.b, e.n])), ...HUTS.map((h) => from(DECK, h))] },
 ];
 
 const mid = (e) => [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2];
@@ -32,11 +40,10 @@ function church(p, f, drop) {
   const LOW = 9.4, HIGH = 14.6, foot = -drop - 0.5;
   // The church hall: a closed cube over lower blocks.
   for (const e of edges(outline)) wall(f, e, foot, LOW, RAW);
-  const C = (r) => { const c = r.reduce(([x, z], v) => [x + v[0] / r.length, z + v[1] / r.length], [0, 0]); return c; };
-  lid(f, outline, C(outline), LOW + 0.02, PALE); lip(f, outline, LOW);
-  const cube = box(-10.5, 15.6, -12.2, 10.6);
+  lid(f, outline, middle(outline), LOW + 0.02, PALE); lip(f, outline, LOW);
+  const cube = rect(-10.5, 15.6, -12.2, 10.6);
   for (const e of edges(cube)) wall(f, e, e.n[0] > 0.5 || e.n[1] < -0.5 ? foot : LOW, HIGH, RAW);
-  lid(f, cube, C(cube), HIGH + 0.02, PALE); lip(f, cube, HIGH);
+  lid(f, cube, middle(cube), HIGH + 0.02, PALE); lip(f, cube, HIGH);
   for (const e of edges(cube)) for (const y of [4.1, 7.6, 11.1]) f.block(...mid(e), ...e.n, e.len - 0.1, y, y + 0.035, 0.012, RAW_EDGE); // joints between the lifts of concrete
   // One opening at the ground, with panes set deep.
   f.window(17.7, 9.2, 1, 0, 0.5, 5.4, 2.9, { frame: IRON, fw: 0.08, out: 0.02, bars: [4, 0], bar: IRON, depth: 0.4, glass: LIT, lit: 0.6 });
@@ -55,7 +62,7 @@ function church(p, f, drop) {
       }
       if (e.n[0] > 0 && ring === hall) { const m = mid(e); f.block(m[0] + 0.02, m[1], ...e.n, e.len - 2, top - 0.95, top - 0.72, 0.75, AWNING); }
     }
-    lid(f, ring, C(ring), top + 0.02, PALE); lip(f, ring, top);
+    lid(f, ring, middle(ring), top + 0.02, PALE); lip(f, ring, top);
   }
   for (const [x, z, a, h] of [[-3, 22, 3, 1.6], [2, 34, 2.4, 1.3], [-14, 0, 2.2, 1.2]]) p.box(a, h, a * 0.8, RAW_EDGE, x, (x < -10 ? LOW : z > 28 ? PARISH : LOW - 0.6) + h / 2, z);
 
@@ -77,13 +84,11 @@ function church(p, f, drop) {
  * is read off the photo and the shadow in the aerial photo; the south end is the photo's, the other walls are guesses.
  */
 function plant(p, f, drop) {
-  const outer = from(PLANT, [[-1759.3, 3911], [-1764, 3908.6], [-1767.9, 3904.6], [-1770.7, 3899.9], [-1772.1, 3894.6], [-1772.1, 3889.1], [-1770.3, 3883.7]]); // from south to north
-  const inner = from(PLANT, [[-1754.4, 3899.2], [-1756.1, 3898.1], [-1757.5, 3896.7], [-1758.6, 3894.8], [-1759.2, 3892.8], [-1759.3, 3890.8], [-1758.8, 3888.7]]);
-  const foot = -drop - 0.5, LAWN = p.ground(3, 9), RIM = LAWN + 7, EAVE = LAWN + 3.5, N = outer.length - 1, CUT = [1.15, 0.5], OVER = 0.55; // CUT: how far each tooth falls to the next one, at the rim and at the eave
+  const foot = -drop - 0.5, LAWN = p.ground(5, -4), RIM = LAWN + 7, EAVE = LAWN + 3.5, N = OUTER.length - 1, CUT = [1.15, 0.5], OVER = 0.55; // CUT: how far each tooth falls to the next one, at the rim and at the eave
   const out = ([x, z], [x1, z1], by) => { const l = Math.hypot(x - x1, z - z1); return [x + ((x - x1) / l) * by, z + ((z - z1) / l) * by]; };
   const V = ([x, z], y) => [x, y, z];
   for (let i = 0; i < N; i++) {
-    const a = out(outer[i], inner[i], OVER), b = out(outer[i + 1], inner[i + 1], OVER), c = out(inner[i + 1], outer[i + 1], OVER), d = out(inner[i], outer[i], OVER);
+    const a = out(OUTER[i], INNER[i], OVER), b = out(OUTER[i + 1], INNER[i + 1], OVER), c = out(INNER[i + 1], OUTER[i + 1], OVER), d = out(INNER[i], OUTER[i], OVER);
     const low = [RIM - CUT[0], EAVE - CUT[1]], south = [(a[1] - d[1]) * -1, (a[0] - d[0])], l = Math.hypot(...south), n = [south[0] / -l, 0, south[1] / -l]; // n: across the ridge, to the south
     if (n[2] < 0) { n[0] = -n[0]; n[2] = -n[2]; }
     f.quad(FELT, V(a, RIM), V(b, low[0]), V(c, low[1]), V(d, EAVE), [0, 1, 0]);
@@ -94,22 +99,31 @@ function plant(p, f, drop) {
     f.quad(COPPER, V(A, RIM + 0.12), V(D, EAVE + 0.12), V(C, EAVE + 0.12), V(B, RIM + 0.12), [0, 1, 0]);
     // Copper along the rim and the eave as well.
     for (const [P, Q, hp, hq] of [[a, b, RIM, low[0]], [d, c, EAVE, low[1]]]) f.quad(COPPER, V(P, hp - 0.4), V(Q, hq - 0.4), V(Q, hq + 0.1), V(P, hp + 0.1), P === a ? [a[0] - d[0], 0, a[1] - d[1]] : [d[0] - a[0], 0, d[1] - a[1]]);
-    const away = [outer[i][0] - inner[i][0], outer[i][1] - inner[i][1]];
-    f.quad(YELLOW, V(outer[i], foot), V(outer[i + 1], foot), V(outer[i + 1], low[0]), V(outer[i], RIM - 0.1), [away[0], 0, away[1]]);
-    f.quad(YELLOW, V(inner[i], foot), V(inner[i + 1], foot), V(inner[i + 1], low[1]), V(inner[i], EAVE - 0.05), [-away[0], 0, -away[1]]);
+    const away = [OUTER[i][0] - INNER[i][0], OUTER[i][1] - INNER[i][1]];
+    f.quad(YELLOW, V(OUTER[i], foot), V(OUTER[i + 1], foot), V(OUTER[i + 1], low[0] - 0.2), V(OUTER[i], RIM - 0.2), [away[0], 0, away[1]]);
+    f.quad(YELLOW, V(INNER[i], foot), V(INNER[i + 1], foot), V(INNER[i + 1], low[1]), V(INNER[i], EAVE - 0.05), [-away[0], 0, -away[1]]);
   }
-  f.quad(YELLOW, V(outer[N], foot), V(inner[N], foot), V(inner[N], EAVE - CUT[1]), V(outer[N], RIM - CUT[0]), [0, 0, -1]);
+  f.quad(YELLOW, V(OUTER[N], foot), V(INNER[N], foot), V(INNER[N], EAVE - CUT[1]), V(OUTER[N], RIM - CUT[0] - 0.2), [0, 0, -1]);
   // The south end: glass from the ground to the roof between white bars.
-  const o = outer[0], q = inner[0], len = Math.hypot(o[0] - q[0], o[1] - q[1]), M = 14, at = (t) => [q[0] + (o[0] - q[0]) * t, q[1] + (o[1] - q[1]) * t], top = (t) => EAVE - 0.7 + (RIM - EAVE) * t, sill = LAWN + 0.35;
-  const n = [(o[1] - q[1]) / len, -(o[0] - q[0]) / len].map((v, _, w) => (w[1] > 0 ? v : -v));
-  f.quad(YELLOW, V(q, foot), V(o, foot), V(o, sill), V(q, sill), [n[0], 0, n[1]]);
+  const o = OUTER[0], q = INNER[0], len = Math.hypot(o[0] - q[0], o[1] - q[1]), M = 14, at = (t) => [q[0] + (o[0] - q[0]) * t, q[1] + (o[1] - q[1]) * t], top = (t) => EAVE - 0.5 + (RIM - EAVE) * t, base = (t) => p.ground(...at(t)) + 0.3;
+  const { n } = edges(TEETH[0])[3];
   for (let i = 0; i <= M; i++) {
-    if (i < M) f.quad(LIT, V(at(i / M), sill), V(at((i + 1) / M), sill), V(at((i + 1) / M), top((i + 1) / M)), V(at(i / M), top(i / M)), [n[0], 0, n[1]]);
-    f.block(...at(i / M), ...n, 0.13, sill, top(i / M), 0.12, WHITE);
+    const t = i / M, u = (i + 1) / M;
+    if (i < M) {
+      f.quad(YELLOW, V(at(t), foot), V(at(u), foot), V(at(u), base(u)), V(at(t), base(t)), [n[0], 0, n[1]]);
+      f.quad(LIT, V(at(t), base(t)), V(at(u), base(u)), V(at(u), top(u)), V(at(t), top(t)), [n[0], 0, n[1]]);
+    }
+    f.block(...at(t), ...n, 0.13, base(t), top(t), 0.12, WHITE);
   }
-  for (const y of [sill, LAWN + 2.6, LAWN + 4.9]) { const t0 = Math.max(0, (y + 0.1 - EAVE + 0.7) / (RIM - EAVE)); f.block(...at((1 + t0) / 2), ...n, len * (1 - t0), y, y + 0.1, 0.1, WHITE); }
+  for (const y of [2.3, 4.6]) { // across, at the height of the floors inside; only where there is glass
+    const free = Array.from({ length: M }, (_, i) => (i + 0.5) / M).filter((t) => top(t) > LAWN + y + 0.2 && base(t) < LAWN + y - 0.2);
+    for (const t of free) f.block(...at(t), ...n, len / M, LAWN + y, LAWN + y + 0.1, 0.1, WHITE);
+  }
   // Doors and windows on the side of the lawn.
-  for (let i = 1; i < N; i++) { const a = inner[i], b = inner[i + 1], w = Math.hypot(b[0] - a[0], b[1] - a[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], nn = [(b[1] - a[1]) / w, -(b[0] - a[0]) / w].map((v, _, k) => (k[0] > 0 ? v : -v)); f.window(...m, ...nn, LAWN + (i === 3 ? 0.05 : 1), 1.3, i === 3 ? 2.1 : 1.2, { frame: IRON, fw: 0.07, out: 0.02, bars: [1, 0], bar: IRON, lit: 0.4 }); }
+  for (let i = 1; i < N; i++) {
+    const e = edges(TEETH[i])[2], m = mid(e), door = i === 3, y = p.ground(m[0] + e.n[0], m[1] + e.n[1]);
+    f.window(...m, ...e.n, y + (door ? 0.05 : 1), 1.3, door ? 2.1 : 1.2, { frame: IRON, fw: 0.07, out: 0.02, bars: [1, 0], bar: IRON, lit: 0.4 });
+  }
   // The walls that hold up the road behind, running out from both ends: brick, the southern one with a row of windows.
   for (const [[x0, z0], [x1, z1], face, windows] of from2(PLANT, WINGS)) {
     const w = Math.hypot(x1 - x0, z1 - z0), many = Math.ceil(w / 3), P = (t) => [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t], h = (t) => Math.max(LAWN + 3.1 - 1.4 * t, p.ground(...P(t)) + 0.5);
@@ -129,28 +143,36 @@ function plant(p, f, drop) {
   p.cyl(1.05, 1.05, 0.12, 20, DARK, cx, H - 0.06, cz);
 }
 
-/** Parking deck, -3314,3866: its top is surveyed level with the street in the east, and 3 m above the ground in the north and south. */
+/** Parking deck, -3314,3866: its top is surveyed level with the street in the east, and up to 3 m above the ground elsewhere (less in the game, whose hill is smoother). */
 function deck(p, f, drop) {
-  const ring = from(DECK, [[-3267.8, 3856.6], [-3273.9, 3890.3], [-3280.6, 3889.2], [-3360.7, 3875], [-3354.8, 3841.3]]), foot = -drop - 0.5, walls = edges(ring);
-  const Y = Math.max(...ring.flatMap(([x, z], i) => [0, 0.25, 0.5, 0.75].map((t) => { const [u, v] = ring[(i + 1) % ring.length]; return p.ground(x + (u - x) * t, z + (v - z) * t); }))) + 0.15;
+  const Y = FLOOR, foot = -drop - 0.5, walls = edges(PARK);
   for (const e of walls) wall(f, e, foot, Y, SLAB);
-  lid(f, ring, [0, 0], Y, ASPHALT);
-  const along = [Math.cos(0.1752), Math.sin(0.1752)], P = (u, v) => [u * along[0] - v * along[1], u * along[1] + v * along[0]]; // the long way, falling to the east; world z grows south
-  // A kerb and a railing where it drops to the ground. The way in is from the street in the east.
-  for (const e of walls) {
-    if (e.n[0] > 0.7) continue;
-    const m = mid(e);
-    f.block(m[0] - e.n[0] * 0.3, m[1] - e.n[1] * 0.3, ...e.n, e.len, Y, Y + 0.25, 0.3, SLAB);
-    f.block(m[0] - e.n[0] * 0.15, m[1] - e.n[1] * 0.15, ...e.n, e.len, Y + 1.02, Y + 1.08, 0.05, IRON); f.block(m[0] - e.n[0] * 0.15, m[1] - e.n[1] * 0.15, ...e.n, e.len, Y + 0.6, Y + 0.64, 0.03, IRON);
+  lid(f, PARK, [0, 0], Y, ASPHALT);
+  const { a, b, n } = walls[WAY_IN], slope = ([x, z]) => [x + n[0] * 3, p.ground(x + n[0] * 3, z + n[1] * 3) + 0.02, z + n[1] * 3];
+  f.quad(ASPHALT, [a[0], Y, a[1]], [b[0], Y, b[1]], slope(b), slope(a), [0, 1, 0]);
+  // A kerb and a railing round it, and a railing along the middle between the stairs (all surveyed; what they look like is a guess).
+  /** A bar between a and b, `off` metres to the side of them, seen from both sides. */
+  const bar = (e, off, y0, y1, d, hex) => {
+    const [x, z] = mid(e), [nx, nz] = e.n;
+    f.block(x - nx * (off + d), z - nz * (off + d), nx, nz, e.len, Y + y0, Y + y1, d, hex); f.block(x - nx * off, z - nz * off, -nx, -nz, e.len, Y + y0, Y + y1, d, hex);
+  };
+  const railing = (e) => {
+    bar(e, 0.1, 0.6, 0.64, 0.03, IRON); bar(e, 0.1, 1.02, 1.08, 0.05, IRON);
     const many = Math.round(e.len / 2.5);
-    for (let i = 0; i <= many; i++) { const t = i / many; f.block(e.a[0] + (e.b[0] - e.a[0]) * t - e.n[0] * 0.15, e.a[1] + (e.b[1] - e.a[1]) * t - e.n[1] * 0.15, ...e.n, 0.05, Y + 0.2, Y + 1.05, 0.05, IRON); }
-  }
-  // Bays along both edges and on both sides of the middle, as in the aerial photo.
-  for (let u = -42; u <= 42; u += 2.5) for (const v of [-14.2, -2.6, 2.6, 14.2]) { const c = P(u, v); f.block(...c, ...along, 4.9, Y - 0.02, Y + 0.015, 0.1, PAINT); }
+    for (let i = 0; i <= many; i++) { const t = i / many; p.box(0.05, 1.05, 0.05, IRON, e.a[0] + (e.b[0] - e.a[0]) * t - e.n[0] * 0.12, Y + 0.52, e.a[1] + (e.b[1] - e.a[1]) * t - e.n[1] * 0.12); }
+  };
+  for (const e of walls.filter(railed)) { bar(e, 0, 0, 0.25, 0.3, SLAB); railing(e); }
+  for (const line of MIDDLE) railing(edges(from(DECK, line))[0]);
+  // Bays along the long sides, on both sides of the middle and along the street, as in the aerial photo.
+  const along = [Math.cos(0.1752), Math.sin(0.1752)], across = [-along[1], along[0]], P = (u, v) => [u * along[0] - v * along[1], u * along[1] + v * along[0]]; // u: the long way, to the east
+  const line = (u, v, side) => f.block(...P(u, v), ...side, 0.1, Y - 0.02, Y + 0.015, 4.9, PAINT);
+  for (let u = -42; u <= 28; u += 2.5) for (const v of [-16.6, -4.9, 0, 11.7]) line(u, v, across);
+  for (let v = -9; v <= 15; v += 2.5) line(39, v, along);
   // Three stairs down, each under a sloping roof of sheet.
   for (const h of HUTS) {
-    const r = from(DECK, h), c = r.reduce(([x, z], v) => [x + v[0] / 4, z + v[1] / 4], [0, 0]), top = (x, z) => Y + 2.9 + ((c[1] - z) / 4.2) * 0.45;
-    for (const e of edges(r)) wall(f, e, Y - 0.1, top, e.n[1] > 0.7 ? GLASS : SHEET);
-    lid(f, p.grow(r, 0.25), c, (x, z) => top(x, z) + 0.12, SHEET); lid(f, p.grow(r, 0.25), c, (x, z) => top(x, z) + 0.02, SHEET);
+    const r = from(DECK, h), c = middle(r), brim = p.grow(r, 0.25), top = (x, z) => Y + 2.9 + ((c[1] - z) / 4.2) * 0.45, high = (x, z) => top(x, z) + 0.12;
+    for (const e of edges(r)) wall(f, e, Y - 0.1, high, e.n[1] > 0.7 ? GLASS : SHEET);
+    lid(f, brim, c, high, SHEET); f.quad(SHEET, ...brim.map(([x, z]) => [x, top(x, z), z]), [0, -1, 0]);
+    for (const e of edges(brim)) wall(f, e, top, high, SHEET);
   }
 }
