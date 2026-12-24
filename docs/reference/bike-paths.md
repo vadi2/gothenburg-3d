@@ -22,6 +22,15 @@ OpenStreetMap gives a measured width for only about 20 km. For the rest, measure
 - Crossings: rows of white squares, often beside a zebra crossing. Some 290 points on crossings are mapped with a coloured surface as well, which on Hisingsbron and around it is red asphalt.
 - Signed routes: Sverigeleden 28 and 29, a national route 1, one along the harbour, one for tourists. In the game: generic signs without a logo.
 
+### Lanes painted in the street
+4.2 km of street: 3.5 km of lanes of their own (each side counted) and 1.2 km with only bikes painted among the cars (Redbergsvägen, Västra and Östra Hamngatan,
+Drottningtorget). `pipeline/bike_lanes.py` takes them from OpenStreetMap, `src/core/bike-lanes.js` paints them.
+- In the aerial photo a lane is 1.4 to 1.7 m wide, from the kerb to an **unbroken** line; clearest at Viktor Rydbergsgatan (728, 1318), on both sides. Much of
+  the paint is worn, and at some places nothing can be made out. The game has 1.5 m everywhere.
+- On Carl Skottsbergs Gata (-1149, 2869) the lane is on the left and runs against the cars.
+- At Viktor Rydbergsgatan cars park in bays outside the lane. The game has no room for both yet: no cars park beside a lane.
+- Not in the game yet: the lanes across bridges (Vasabron, Viktoriabron, Residensbron), which draw their own lines.
+
 ## Hisingsbron
 Measured in the aerial photo of 2025, the same as the widths in OpenStreetMap. From the railing inwards to the road:
 
@@ -51,7 +60,7 @@ Measured in the aerial photo of 2025, the same as the widths in OpenStreetMap. F
 - Along Ringön a pair of one-way paths, (-201, -1500) to (1250, -2116).
 
 ## Where paths cross streets
-OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`). Compared with the aerial photo of 2025 at 60 places on
+OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`). Compared with the aerial photo of 2025 at 72 places on
 24 December 2026: right about zebras, bare crossings and red asphalt; `dots`, `dashes` and `yes` are all white squares for bikes.
 `pipeline/crossing_marks.py` puts it into the furniture layer.
 

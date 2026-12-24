@@ -15,7 +15,7 @@ const TUBE = 60;          // m of the tunnel itself that is drawn; its far end i
 const STEP = 4;           // m between samples
 const SHOULDER = 0.6;     // m between the asphalt and the wall
 const TOUCH = 0.2;        // m that two roads overlap where they count as one: from there no wall stands between them
-const SLOPE = 8;          // m along the road for every metre that half its width changes
+const SLOPE = 30;         // m along the road for every metre that half its width changes
 const EASY = 0.08, HARD = 0.12; // slope of a ramp below a stretch that it shares with another road: if there is room, at most
 
 const HIGHWAY = new Set(['motorway', 'trunk']);

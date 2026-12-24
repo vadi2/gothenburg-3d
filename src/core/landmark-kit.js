@@ -207,7 +207,7 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        ${physical ? 'if (abs(vKind - 1.5) < 0.6 && !(vKind > 1.5 && vPane > 1.5)) { float gone = (vKind > 1.5 ? vPane < 0.5 : vPane > 3.5) ? 0.0 : photoOn; if (gone < 1.0) normal = normalize(mix(masonry(normal), normal, gone)); }' : ''}
+        ${physical ? 'if (abs(vKind - 1.5) < 0.6 && !(vKind > 1.5 && vPane > 1.5)) { float gone = (vKind > 1.5 ? vPane < 0.5 : abs(vPane - 4.0) < 0.5) ? 0.0 : photoOn; if (gone < 1.0) normal = normalize(mix(masonry(normal), normal, gone)); }' : ''}
         if (sPhoto.tilt != vec2(0.0)) { vec3 east = normalize(vAlong); normal = photoBend(normal, east, cross(normal, east), sPhoto.tilt); }
         if (vKind > 13.5 && vKind < 15.5) { // no pane is quite upright or quite flat, so each mirrors its own piece of the street
           float bend = sNoise(vSurf * 0.8 + vPane * 5.0) - 0.5;
@@ -248,7 +248,7 @@ Photo sPhoto = PHOTO_NONE;
 float sFacing = 1.0; // of a water jet: 1 in its middle, 0 at its rim
 int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
-  return k == 1 ? (vPane > 3.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
+  return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
 }
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
@@ -321,7 +321,7 @@ vec3 drawn(vec3 c) {
   }
   if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // the wheel's cabins: gloss paint, grubby at the bottom
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
-  if (k == 1 && vPane > 3.5) { // kind 129: "flamed" brick, every one its own shade from purple-brown to grey-beige; from afar only the average
+  if (k == 1 && abs(vPane - 4.0) < 0.5) { // kind 129: "flamed" brick, every one its own shade from purple-brown to grey-beige; from afar only the average
     float row = floor(p.y / 0.1), h = sHash(vec2(floor(p.x / 0.3 + mod(row, 2.0) * 0.5) + 13.0, row + 37.0)), near = 1.0 - smoothstep(0.3, 1.0, max(px.y / 0.1, px.x / 0.3));
     float batch = sNoise(p * vec2(1.3, 3.1) + 11.0) - 0.5; // batches still show when the bricks no longer do
     vec3 one = h < 0.2 ? vec3(0.62, 0.55, 0.6) : h < 0.45 ? vec3(0.85, 0.78, 0.78) : h < 0.7 ? vec3(1.0, 1.02, 1.0) : h < 0.88 ? vec3(1.3, 1.22, 1.1) : vec3(1.3, 1.4, 1.45);
@@ -397,6 +397,10 @@ vec3 surface(vec3 c) {
     float streak = sNoise(vec2(p.x * 2.6, p.y * 0.11)) * sNoise(vec2(p.x * 0.5 + 9.0, p.y * 0.2 + 3.0));
     float foot = exp(-max(vSpot.y - 0.6, 0.0) * 0.9) * (0.5 + sNoise(p * 1.7));
     c *= 1.0 - (k == 1 ? 1.0 : 0.6) * vec3(0.26, 0.28, 0.32) * smoothstep(0.2, 0.8, streak) * smoothstep(1.0, 4.0, vSpot.y) - vec3(0.16, 0.18, 0.21) * foot;
+  }
+  if (k == 1 && vPane > 4.5) { // kind 161: red walls with two dark courses in every six
+    float near = 1.0 - smoothstep(0.2, 0.6, fwidth(vSpot.y)), course = fract(vSpot.y / 0.62);
+    c *= mix(vec3(1.0), vec3(0.5, 0.52, 0.58), mix(0.33, step(course, 0.33), near));
   }
   if (photoOf(vec3(1.0)) < 0 || photoOn <= 0.0) return drawn(c);
   if (k == 6 || k == 8 || k == 19 || (k == 2 && abs(vPane - 1.0) > 0.5)) return drawn(c) * mix(vec3(1.0), sPhoto.tint, photoOn); // the photo has the grain, not the joints
