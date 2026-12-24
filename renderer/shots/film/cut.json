@@ -10,6 +10,6 @@
  {"shot": "992-canal", "run": 51442270979, "parts": ["a", "b"], "last": 139},
  {"shot": "995-snow-haga", "run": 51429420784, "parts": ["a", "b", "c"], "last": 169},
  {"shot": "996-roofs", "run": 51463455042, "parts": ["a", "b"], "last": 159},
- {"shot": "997-gota", "run": 51463455042, "parts": ["a", "b", "c"], "first": 30, "last": 179},
+ {"shot": "997-gota", "run": 51463455042, "parts": ["a", "b", "c"], "first": 108},
  {"shot": "998-ship", "run": 51463455042, "parts": ["a", "b", "c"]}
 ]
