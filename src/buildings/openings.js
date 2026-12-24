@@ -1,5 +1,5 @@
 // Doors, gateways and the window bays they take.
-import { STONE, MODERN } from './styles.js';
+import { STONE, MODERN, ENTRANCES } from './styles.js';
 
 const SURROUND = 0.26; // width of the stone around a gateway
 
@@ -32,12 +32,21 @@ export function blankBays(gates, bays, L, base, eaves, floors, style) {
   return out;
 }
 
-/** The bay nearest to `want` that is clear of all openings, `reach` bays to each side included, and level with the street; or -1. */
-export function freeBay(want, blanks, bays, reach, g0, g1) {
+/** The bay nearest to `want` that is clear of all openings, `reach` bays to each side included, level with the street and `clear` in front; or -1. */
+export function freeBay(want, blanks, bays, reach, g0, g1, clear = () => true) {
   const free = (b) => b >= reach && b < bays - reach && b < 62 && !blanks.some((o) => (b + reach + 1) / bays > o[0] + 1e-9 && (b - reach) / bays < o[1] - 1e-9)
-    && Math.abs(g0 + ((g1 - g0) * (b + 0.5)) / bays) <= 0.7;
+    && Math.abs(g0 + ((g1 - g0) * (b + 0.5)) / bays) <= 0.7 && clear(b);
   for (let d = 0; d < bays; d++) { if (free(want - d)) return want - d; if (free(want + d)) return want + d; }
   return -1;
+}
+
+/** The same for a long block with an entrance every few bays: the bay nearest to `want` that leaves the fewest of them facing a wall. */
+export function openStairs(want, bays, g0, g1, clear) {
+  const shut = Array.from({ length: ENTRANCES }, (_, p) => { let n = 0; for (let b = p; b < bays - 1; b += ENTRANCES) if (b && !clear(b)) n++; return n; });
+  if (!shut[want % ENTRANCES]) return want;
+  const least = Math.min(...shut);
+  const b = freeBay(want, [], bays, 0, g0, g1, (o) => shut[o % ENTRANCES] === least && clear(o));
+  return b < 0 ? want : b;
 }
 
 /** Dressed stone around a gateway: two posts and a lintel, a little proud of the wall. (dx, dy) runs along the wall. */
@@ -57,8 +66,8 @@ export function gateSurround(t, ctx, ax, ay, dx, dy, L, [s0, s1, , top]) {
   box(l ? a - w : a, r ? b + w : b, top, top + w);
 }
 
-/** A small house has a front door on its longest wall that can take one, and a garden door on the far side. */
-export function houseDoors(r, g, base, bay, rnd) {
+/** A small house has a front door on its longest wall that can take one, and a garden door on the far side. `clear(i, bay, bays)`: nothing stands in front. */
+export function houseDoors(r, g, base, bay, rnd, clear) {
   const n = r.length, out = [];
   let fx = 0, fy = 0;
   for (let round = 0; round < 2; round++) {
@@ -67,7 +76,8 @@ export function houseDoors(r, g, base, bay, rnd) {
       const k = (i + 2) % n, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
       if (L <= best || (round && (dx * fx + dy * fy) / L > -0.7)) continue;
       const bays = Math.floor(L / bay + 0.25);
-      if (bays && doorBay(bays, g[i / 2] - base, g[k / 2] - base, (rnd * 131 + L * 0.37) % 1) >= 0) { best = L; at = i; }
+      const g0 = g[i / 2] - base, g1 = g[k / 2] - base, b = bays ? doorBay(bays, g0, g1, (rnd * 131 + L * 0.37) % 1) : -1;
+      if (b >= 0 && (clear(i, b, bays) || freeBay(b, [], bays, 0, g0, g1, (o) => clear(i, o, bays)) >= 0)) { best = L; at = i; }
     }
     if (at < 0) break;
     out.push(at);

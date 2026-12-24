@@ -1,6 +1,8 @@
-# Five places compared: Gamla Ullevi, Vasaplatsen, Stora Teatern, Sjömanskyrkan, Oscar Fredrik's church
+# Places compared one by one
 
-Each was set beside a photo from about the same spot, in Standard on e7b0a16, 23 December 2026. Cinematic is not compared yet.
+Gamla Ullevi, Vasaplatsen, Stora Teatern, Sjömanskyrkan, Oscar Fredrik's church; then, added on 24 December: the cathedral, Masthuggskyrkan close up, Saluhallen, Kronhuset, Slottsskogen's water tower, the hotel on Avenyn, Bältespännarparken, Jubileumsbadet.
+
+Each was set beside a photo from about the same spot, in Standard: the first five on e7b0a16, the others on 0dc9c4e. In Cinematic only Gamla Ullevi has been looked at (0dc9c4e, from the air): the same closed drum.
 **Seen** = in the photo, (a) = assumed or estimated. Colours are sampled from the photo in its own light. Photo names: [photos.md](photos.md).
 
 ## Gamla Ullevi, 793,104, and the glass office beside it
@@ -41,12 +43,12 @@ Photo [storan-front], May 2025, from the tram stop to the north-east; game 290,4
 | Colour | **Pale grey-white**, `#738292` in blue shade, whiter in sun (a). Not cream | Cream yellow |
 | Projecting front (21 m wide on the map) | **Seven bays on three rows**: ground floor in grooved plaster, five dark brown double doors between two windows, all round-arched; above tall arched windows, each under a straight ledge; on top smaller arched windows | Five bays on two rows, half columns |
 | Height | About 13 to 15 m to the cornice (a, against the bays of 3 m) | 10.6 m |
-| Top | **Straight cornice on small brackets, then a flat attic with an inscription panel and a gilded lyre** in the middle. No gable to be seen (leaves hide a part) | A triangular gable |
+| Top | **Straight cornice on small brackets, then a flat attic with an inscription panel and a gilded lyre** in the middle. **Behind it, set back, a raised hall** with a row of small arched windows and a low gable (seen from the air, balte) | A triangular gable |
 | Over the doors | A **flat white canopy** across five bays, letters on its edge | None |
 | Side | The main house stands back to the right with one more arched door and two arched windows above it. On the corner of the front a tall narrow strip of dark glass or a banner (a) | Similar plan, right |
 | Ground | Setts, pale round bollards, stone balls, bicycle stands, green and blue stop signs | Lawn |
 
-The gable in the game may come from another source; from this side I see none, but leaves hide part of the top.
+So the game's gable is not wrong in itself: it belongs further back and higher up, over the hall, not on the front. The roofs are white to pale grey from the air.
 
 ## Sjömanskyrkan at Stigbergstorget, -1912,838
 Photo [sjomanskyrkan], May 2023; game -1928,874 facing yaw 8. Now used for music. **Real: a brick gable of 1940s look (a) with a copper ship. In the game an office block of four glass bands**, 16.5 m, guessed.
@@ -67,3 +69,52 @@ Photo [oscar-air], March 2018; game -716,1236 facing yaw 277.
 
 ## A yard among landshövdingehus
 Photo [majorna-yard], Majorna, September 2024. Ground floor in smooth **cream plaster** on a grey foot; the two floors above in **upright boards with cover strips, pale grey-green** `#8e9393`; a thin moulding between. Windows **dark red-brown with cross bars** in cream surrounds with a small ledge on top, black downpipes, dark red plain doors. Orange tile roof with **bright red sheet-clad dormers**. Yard: asphalt strip along the house, a lawn, a wooden table with benches, shrubs. The yard side is as carefully painted as the street side, only without shops.
+
+# Added 24 December
+
+## The cathedral, 52.85 m high
+Photos domkyrkan-west and domkyrkan-roof; game -182,300 facing yaw 85, and -100,297 from 48 m up facing yaw 100. Height from the [Church of Sweden's list](https://www.svenskakyrkan.se/domkyrkor).
+
+| Part | Real | In the game |
+|---|---|---|
+| Tower shaft | **Yellow-grey brick** `#9f8b75`, with pale stone at corners and openings | Smooth plaster |
+| West front | Plaster `#ab886f` in warm light, **four tall columns** `#d8c3b5` the full height of the front, under a wide pediment | A small porch |
+| Top | A balustrade, then a **big round lantern storey in dark green copper** `#465d5a`, with columns and clocks in it, a dome and a small lantern on top. Together **about a quarter of the height**, so 13 m | A small light green dome; the clock sits on the plaster |
+| Nave roof | Grey sheet laid in **slanting plates**, small dark dormers; side roofs green | Large, flat, pale green |
+| Yard | Warm **pink-beige gravel** `#ebccb4`, thick lilac and bushes `#3e411f`, benches; hardly any lawn by the front | Open lawn, thin paths, few trees |
+
+Seen from the tower, the roofs around are bright red tile and green copper with many dormers, not large pale green areas.
+
+## Masthuggskyrkan close up
+Photo masthugg-winter; game -1500,900 from 45 m up facing yaw 226. The tower is red-brown brick; its top steps in to an eight-sided part with small corner turrets and clocks. **The cap is one tall pointed bullet, nearly black**, in the game two light green steps, much lower. The church's roof is very steep and long. Bare rock right up to the wall.
+
+## Saluhallen, the market hall
+Photo saluhallen, December 2019; game 128,462 facing yaw 318.
+- **The barrel roof is white to pale grey sheet**, `#f1f0ec`, not blue-green glass, with a long lantern along the top. In each gable a **half-round window as wide as the barrel**, with dark iron bars like a fan. A cross barrel in the middle.
+- Below it a dark gallery of iron and glass, then a low outer row in brick **striped in brown and cream**, with arches.
+- **Beige awnings** `#dcc6b9` over nearly every opening, large parasols, brown paving `#675044`.
+- In the game: low yellow arcade, glass barrel, no awnings.
+
+## Kronhuset and its yard
+Photo kronhuset, November 2023; game -150,-15 from 45 m up facing yaw 325.
+- **Dark red brick with buttresses**, granite foot. **Green shutters beside every window**: the strongest thing in the picture, and missing in the game. The game's roof is too light a green.
+- Arched stone portal with a carved shell; double doors.
+- The yard is **setts and cobbles** with slab paths, black lanterns, green benches; in the game pale concrete. Round it low yellow plaster houses with red tile roofs.
+
+## The water tower in Slottsskogen, -1491,2399
+Photo vattentornet; game -1475,2425 facing yaw 325. Built 1899, architects A. C. Peterson and his son; it stands on the park's highest point, 80 m above the sea ([goteborg.com](https://www.goteborg.com/en/places/vattentornet-i-slottsskogen)).
+**In the game house number 420, a yellow-brick block of flats.** Real:
+- A **round tower in rough pink-grey granite**, `#877a69` in sun, `#686563` in shade, large blocks of uneven size. Paired narrow windows.
+- Two rings of stone brackets `#807763` under the parapet; above, a **narrower round turret** with a flagpole.
+- A square base with a small gabled portal. It stands on a **terrace with a high wall of rubble** `#6d604c`, with stout corner posts and stairs.
+- Outline on the map 11 x 14 m; height not found, about 20 m with the turret (a; data 13.9 m, guessed). Old oaks close round it.
+
+## The park hotel on Avenyn, 686,960
+Photo hotel-avenyn; game 610,1000 from 45 m up facing yaw 45 (houses 16837 and 16838).
+**Two bodies**: towards Avenyn three to four floors in pale yellow-brown brick with a dark restaurant front and **round dark green awnings** `#568e82`; above and behind it a **white slab of about ten floors** `#f5f1ed` with a pale green copper top floor `#c2cbb7`. Large limes in front. In the game one long white curved block of seven floors with a windowless dark red box on top. That box is probably (a) the slab's narrow end, which the rule for fire walls (`src/buildings/party.js`) takes for a wall against a neighbour. In the photo that kind of wall has windows: the two sides seen both have them, on the wider one wide windows with railings, four or five floors above the brick part, and a band of windows right under the copper.
+
+## Bältespännarparken
+Photo balte; game 430,575 from 70 m up facing yaw 312. **A large round paved place with a fountain of jets** in the middle of the park, straight lawns round it, dense belts of trees towards the moat and the allé, small clipped trees along Avenyn. In the game lawn, thin paths and small single trees.
+
+## Jubileumsbadet in Frihamnen
+Photo jubileumsbadet, June 2023; game -520,-1000 from 28 m up facing yaw 318. Mostly right: ring pier, pool and sauna are there. Left: the ring is a **raised white walkway with a railing**; the long piers are pale wood; the **sauna stands on tall concrete legs and is clad in pale grey-green sheet**, in the game rust-brown; the changing houses are grey with pointed roofs, not white; many bathers and young trees.
