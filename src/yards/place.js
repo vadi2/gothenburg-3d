@@ -57,7 +57,7 @@ export function* placeRows(ctx) {
   /** Lawn or garden, away from everything that is walked, ridden or stood on. room: m from the edge of a path. */
   const free = (x, z, room = ROOM, byWall = 0, stone = false) => {
     if (SQUARES.some(([a, c, b, d]) => x > a && x < b && z > c && z < d)) return false;
-    if (ctx.blockedAt(x, z) || !(stone || onGreen(x, z) || terrain.pavedAt(x, z) < 0.45) || terrain.rockAt?.(x, z) || terrain.woodAt?.(x, z) > 0.4) return false;
+    if (ctx.blockedAt(x, z) || ctx.pitchAt?.(x, z) || !(stone || onGreen(x, z) || terrain.pavedAt(x, z) < 0.45) || terrain.rockAt?.(x, z) || terrain.woodAt?.(x, z) > 0.4) return false;
     const road = ctx.nearestRoad(x, z, 3 + room), big = ctx.nearestRoad(x, z, 18, wide);
     if (road && road.dist < (road.seg.width || 2) / 2 + room - 0.05) return false;
     if (big && big.dist < big.seg.width / 2 + Math.max(room, 0.6) + (KERBED.has(big.seg.cls) ? PAVED + byWall : 0.4)) return false;
@@ -70,7 +70,8 @@ export function* placeRows(ctx) {
   const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
   const hedged = (x, z, r) => taken.near(x, z, r).some((q) => (q[2] === 'hedge' || q[2] === 'shrubs') && Math.hypot(q[0] - x, q[1] - z) < r);
   const add = (x, z, dx, dz, len, kind, sort, luck, h) => {
-    for (let a = -len / 2; a <= len / 2; a += 0.8) { const p = [x + dx * a, z + dz * a, kind]; taken.insert(p, p[0], p[1], p[0], p[1]); }
+    const many = Math.max(1, Math.ceil(len / 0.8)); // from end to end
+    for (let i = 0; i <= many; i++) { const a = (i / many - 0.5) * len, p = [x + dx * a, z + dz * a, kind]; taken.insert(p, p[0], p[1], p[0], p[1]); }
     const row = { x, z, rot: Math.atan2(dx, dz), len, kind, luck, h };
     rows.push(row);
     count[sort]++;
