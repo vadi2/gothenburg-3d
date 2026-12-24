@@ -3,6 +3,7 @@ import { POSTWAR } from '../postwar.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as bramaregarden from './bramaregarden.js';
+import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as egnahem from './egnahem.js';
@@ -13,23 +14,32 @@ import * as graberget from './graberget.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
 import * as kommendantsangen from './kommendantsangen.js';
+import * as konstepidemin from './konstepidemin.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
+import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
+import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
 import * as langgatorna from './langgatorna.js';
+import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
+import * as krokslattSlope from './krokslattSlope.js';
 import * as majorna from './majorna.js';
 import * as lunden from './lunden.js';
 import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
+import * as olskroken from './olskroken.js';
+import * as olivedal from './olivedal.js';
 import * as parks from './parks.js';
+import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as slakthuset from './slakthuset.js';
+import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
@@ -42,6 +52,7 @@ const DISTRICTS = [
   avenyn,
   bagaregarden,
   bramaregarden,
+  buras,
   cathedral,
   chalmers,
   egnahem,
@@ -53,19 +64,27 @@ const DISTRICTS = [
   hogsbo,
   hogsbohojd,
   karlJohanstorget,
+  jattesten,
   johanneberg,
+  krokslattSlope,
   krokslatt,
+  kyrkbyn,
   newTown,
   lindholmen,
   sannegard,
   landala,
   langgatorna,
+  langstromsgatan,
   majorna,
   linnegatan,
   lunden,
+  olivedal,
   olofshojd,
+  olskroken,
+  ringon,
   sandarna,
   slakthuset,
+  skanstorget,
   skatberget,
   skeppsbron,
   stigberget,
@@ -73,6 +92,7 @@ const DISTRICTS = [
   parks,
   wieselgren,
   works,
+  konstepidemin,
   kommendantsangen,
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];

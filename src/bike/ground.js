@@ -8,8 +8,9 @@ const PAVEMENT = 0.22, PAVEMENT_REACH = 2.1;
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
 
-/** How far the surface drawn at x,z lies above ctx.heightAt there. y: the height of who asks, for bridges. */
-export function surface(ctx, x, y, z) {
+/** How far the surface drawn at x,z lies above ctx.heightAt there. y: the height of who asks, for bridges.
+ *  now: as it is drawn at this moment. Without it, a pavement that is still to be laid counts too. */
+export function surface(ctx, x, y, z, now = false) {
   const platform = ctx.platformAt?.(x, z); // tram-platforms.js
   if (platform) return platform;
   if ((ctx.bridges?.poolAt(x, z, y) ?? null) !== null) return 0; // boards: harbour-pool.js
@@ -29,6 +30,7 @@ export function surface(ctx, x, y, z) {
   if (ctx.bridges?.deckAt(x, z, y)) return Math.max(0, Math.max(street, path) + ctx.groundAt(x, z) - ctx.heightAt(x, z, y));
   if (street > 0) return Math.max(street, path);
   const slab = ctx.floor?.slab(x, z) ?? null; // people-floor.js reads the slabs as drawn: some reach the wall, some streets have none
+  if (slab === null && now && ctx.floor && !ctx.floor.reading()) pavement = false;
   const paved = slab === null ? (pavement ? PAVEMENT : -1) : slab - ctx.heightAt(x, z);
   if (paved > 0 && paved < 0.6) return Math.max(paved, path);
   return path > 0 ? path : -(ctx.sunkAt?.(x, z) ?? 0.02);
