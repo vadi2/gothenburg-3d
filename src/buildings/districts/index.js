@@ -49,6 +49,7 @@ import * as krokslattSlope from './krokslattSlope.js';
 import * as molndal from './molndal.js';
 import * as majorna from './majorna.js';
 import * as lunden from './lunden.js';
+import * as lundenHill from './lundenHill.js';
 import * as lundenPark from './lundenPark.js';
 import * as newTown from './new-town.js';
 import * as norraGuldheden from './norra-guldheden.js';
@@ -124,6 +125,7 @@ const DISTRICTS = [
   majorna,
   linnegatan,
   lunden,
+  lundenHill,
   lundenPark,
   olivedal,
   norraGuldheden,
