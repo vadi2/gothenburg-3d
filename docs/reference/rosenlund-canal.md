@@ -26,7 +26,7 @@ little more than a metre). The quays are paved on both sides from the river's mo
 
 ## Feskekörka, -535,690
 Shape, roof and door are right in the game. Left:
-- **Walls are brick**, small, yellow-grey, lively, `#78624b` in evening shade; paler by lamplight. In the game smooth yellow plaster or boards.
+- **Walls are brick**, small, yellow-grey, lively, `#78624b` in evening shade; paler by lamplight. Right in the game since #1058.
 - **Roof**: pale grey sheet in long lanes, `#b7aeaa`, with a white shine; the lower points between the side windows reach nearly to the ground (right in the game).
 - A **knob with a point** in sheet metal on each end of the ridge and on every side gable.
 - **Side windows**: one tall pointed window in each gable, small panes, almost the gable's full height. At night they glow warm and are the brightest thing on the quay.

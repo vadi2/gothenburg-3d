@@ -95,6 +95,15 @@ export function clipToPlane(ring, planes, i) {
   return poly;
 }
 
+/** Does any edge of ring `r` run the other way in `out`, its inset? */
+function flips(r, out) {
+  for (let i = 0, n = r.length; i < n; i += 2) {
+    const k = (i + 2) % n;
+    if ((out[k] - out[i]) * (r[k] - r[i]) + (out[k + 1] - out[i + 1]) * (r[k + 1] - r[i + 1]) < 0) return true;
+  }
+  return false;
+}
+
 /** Ring moved `d` metres into the solid (left of its edges), or null if an edge would flip. */
 export function insetRing(r, d) {
   const n = r.length, out = new Array(n);
@@ -108,11 +117,20 @@ export function insetRing(r, d) {
     out[i] = r[i] - ((ay + by) / m) * d;
     out[i + 1] = r[i + 1] + ((ax + bx) / m) * d;
   }
+  return flips(r, out) ? null : out;
+}
+
+/** insetRing() where the walls with `fixed[i]` stay where they are. Null if an edge would flip or a corner is nearly straight. */
+export function insetFree(r, d, fixed) {
+  const n = r.length, out = new Array(n);
   for (let i = 0; i < n; i += 2) {
-    const k = (i + 2) % n;
-    if ((out[k] - out[i]) * (r[k] - r[i]) + (out[k + 1] - out[i + 1]) * (r[k + 1] - r[i + 1]) < 0) return null;
+    const h = (i + n - 2) % n, k = (i + 2) % n, ax = r[i] - r[h], ay = r[i + 1] - r[h + 1], bx = r[k] - r[i], by = r[k + 1] - r[i + 1];
+    const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by), turn = (ax * by - ay * bx) / (la * lb), da = fixed[h] ? 0 : d, db = fixed[i] ? 0 : d;
+    if (!(Math.abs(turn) > 0.2)) return null;
+    out[i] = r[i] + ((bx / lb) * da - (ax / la) * db) / turn;
+    out[i + 1] = r[i + 1] + ((by / lb) * da - (ay / la) * db) / turn;
   }
-  return out;
+  return flips(r, out) ? null : out;
 }
 
 /** The ring without corners that stand out less than `d` metres from the line between their neighbours, smallest first. */
@@ -203,7 +221,7 @@ function near(r, x, y, d) {
  * insetRing() that leaves the edges alone where another house stands against them: `joined[i]` is not 0 for the edge from corner i (see partyWalls()).
  * Small jogs are left out, as in insetPlain(), when the ring would fold over itself with them.
  */
-export function insetFree(r, d, joined) {
+export function insetBeside(r, d, joined) {
   for (const jog of [0, 0.5, 1, 2, 3.5]) {
     const plain = jog ? withoutJogs(r, jog) : r, kept = keptOf(r, plain);
     if (!kept) continue;

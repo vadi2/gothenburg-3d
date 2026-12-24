@@ -1,11 +1,11 @@
-// Picket fences and low granite walls round the plots of villas, walls of smooth blocks and iron railings. Where: src/yards/plots.js and surveyed.js, placed together with the hedges by
+// Picket fences and low granite walls round the plots of villas, walls of smooth blocks and iron railings. Where: src/yards/plots.js and surveyed-edges.js, placed together with the hedges by
 // yards.js, which hands over its rows in ctx.plotEdges. One instanced mesh per kind holds what is near the camera.
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { picketFence, stoneWall, smoothWall, railing, PAINT } from '../yards/plot-models.js';
 import { plotLook } from '../yards/plot-look.js';
 
-const REACH = { standard: 120, cinematic: 260 }, ROOM = { standard: 1800, cinematic: 3000 }; // m; pieces of each kind at once
+const REACH = { standard: 120, cinematic: 260 }, ROOM = { standard: 1500, cinematic: 4800 }; // m; pieces of each kind at once. Round Överåsgatan (1800, 800), where most walls stand, that is as far as 100 m in Standard
 const STEP = 6, MAX_ABOVE = 60; // m
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 

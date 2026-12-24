@@ -22,11 +22,12 @@ Göteborg 01, 04", "Aschebergsgatan 53-59", "Landalagatan - Aschebergsgatan", "L
 | The old Holtermanska hospital, 1894 | yellow render with red brick | pale sheet |
 
 **Measured.** Where one house ends and the next begins in the two old blocks: read off the roofs in the aerial picture, to about half a metre
-(`pipeline/blocks/landala.py`). Roof edges in the base map: 55.2 m above the sea at Kapellplatsen 2, 50.3 m along Erik Dahlbergsgatan.
+(`pipeline/blocks/landala.py`). Roof edges in the base map: 55.2 m above the sea at Kapellplatsen 2, 50.3 m along Erik Dahlbergsgatan. Eaves above the street: 17.2 and 19.8 m, and 11.2 m along Erik Dahlbergsgatan.
 
 **Assumed.** The colours of the houses on Erik Dahlbergsgatan one by one, which way the balconies of the southern house on Kapellgången face, and the tint of
 every wall that only the aerial picture shows.
 
-**Still wrong in the game.** The row on Erik Dahlbergsgatan has the height of the whole block (16.4 m, five floors) and should be about 5 m lower with three floors.
-Kapellplatsen 2 has no half columns. The hospital's red brick trimmings are missing, and its ground floor is grey stone. The yard sides of Landalagatan and
-Kapellgången have no stacks of balconies. Three outlines by the hospital were houses that are gone (286,1882; 274,1863; 307,1894): the chapel's model removes them. The one at 251,1871 is a real shed with moss on its roof.
+**Still wrong in the game.** Kapellplatsen 2 has no half columns. The hospital's red brick trimmings are missing, and its ground floor is grey stone. The yard sides of Landalagatan and
+Kapellgången have no stacks of balconies. 
+Three outlines by the hospital were houses that are gone (286,1882; 274,1863; 307,1894): the chapel's model removes them. The one at 251,1871 is a real shed with
+moss on its roof.
