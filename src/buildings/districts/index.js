@@ -60,6 +60,7 @@ import * as olofshojd from './olofshojd.js';
 import * as orgryte from './orgryte.js';
 import * as olskroken from './olskroken.js';
 import * as osterOmHeden from './osterOmHeden.js';
+import * as tradeFair from './trade-fair.js';
 import * as olivedal from './olivedal.js';
 import * as overas from './overas.js';
 import * as karralund from './karralund.js';
@@ -138,6 +139,7 @@ const DISTRICTS = [
   orgryte,
   olskroken,
   osterOmHeden,
+  tradeFair,
   overas,
   karralund,
   parkgatan,
