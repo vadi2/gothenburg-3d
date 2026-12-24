@@ -680,7 +680,6 @@ export const extruder = {
       const towers = seen?.towers ?? look?.towers;
       if (towers) {
         const face = seen?.wall ?? look.walls[0], sheet = cap.set(seen ? seen.cap ?? seen.roof : look.cap).clone(), trim = cap.set(face).lerp(soffitCol, 0.5).clone(), wall = col.set(face).clone();
-        t.setDepth(0); t.setCorners(false, false); // of the last wall: its slope of the street would shut the windows
         for (const o of towers) cornerTower(t, o, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, o[6] ? cap.set(o[6]) : sheet);
       }
 

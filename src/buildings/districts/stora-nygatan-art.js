@@ -22,7 +22,7 @@ export const MOAT = {
     for (let i = 0; i < n; i++) { const u = m + ((i + 0.5) / n - 0.5) * w * 0.72, k = 0.36; paint(frame); flat(u - k - 0.07, u + k + 0.07, eaves + 0.35, y - 0.4, 0.12); pane(u - k, u + k, eaves + 0.42, y - 0.47, 0.135); }
     for (const e of [-1, 1]) {
       const u = m + (e * (w / 2 + 0.25)), low = y - (0.25 * rise) / (w / 2);
-      paint(sheet); t.setNormal(ux * e * s, c, -uy * e * s); const p = [[u, low + 0.18, O], [m, tip + 0.18, O], [m, tip + 0.18, -deep], [u, low + 0.18, -deep]]; for (const [x, v, o] of e < 0 ? p.reverse() : p) put(x, v, o); t.quad();
+      paint(sheet); t.setNormal(ux * e * s, c, -uy * e * s); const p = [[u, low + 0.18, O], [m, tip + 0.18, O], [m, tip + 0.18, -deep], [u, low + 0.18, -deep]]; for (const [x, v, o] of e > 0 ? p.reverse() : p) put(x, v, o); t.quad();
       paint(trim); const q = [[u, low - 0.1], [m, tip - 0.1], [m, tip + 0.18], [u, low + 0.18]]; quad(e < 0 ? q : q.reverse(), O);
     }
   },
@@ -37,7 +37,7 @@ export const MOAT = {
     paint(hex); for (let i = 0; i < n; i++) { const u = ((i + 0.5) * L) / n; box(u - 0.11, u + 0.11, eaves - 0.3 - h, eaves - 0.3, 0.3); }
     paint(dark); box(0, L, eaves - 0.3, eaves, 0.45);
   },
-  /** A doorway: two leaves of wood in stone, `gabled` under a low gable; `m`: middle, from the end of the wall if below 0, else the middle of the wall. */
+  /** A doorway from the pavement up to `h` metres above the base of the house: two leaves of wood in stone, `gabled` under a low gable; `m`: middle, from the end of the wall if below 0, else the middle of the wall. */
   doorway({ paint, flat, box, quad }, { hex, stone, w, h, m, gabled }, { L, foot }) {
     const u = m ? (m < 0 ? L + m : m) : L / 2, a = u - w / 2, b = u + w / 2, y = h + 0.3;
     paint(stone); for (const [c, d] of [[a - 0.35, a], [b, b + 0.35]]) box(c, d, foot, h, 0.22); box(a - 0.45, b + 0.45, h, y, 0.3);

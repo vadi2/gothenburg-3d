@@ -58,7 +58,7 @@ export const LOOKS = {
   joHotelSouth: hotel(4, 13.1, 5.6, [[S, 6, [3.1, 0]], [W, 1, [0, 2.7]], [SW, 1, [1.4, 2]]], [[326.3, -73.7], [409, -51], [405, -37.7], [322.6, -61.5]]),
   // Göta Källare: grey-beige, red-brown casements. The yellow house at the moat stands on a foot in wine red.
   joGota: { style: STONE, walls: ['#b9b1a0'], seed: 110, dormers: 0, sheet: '#a5c4b3', foot: [3.6, '#a69d8c'] },
-  joYellow: { style: STONE, walls: ['#cdb388'], seed: 85, dormers: 0, sheet: '#3f474f', foot: [1.1, '#6b3432'], art: [{ kind: 'balcony', to: N, hex: '#33302e', k: 1, w: 3.4 }, { kind: 'turrets', to: E, hex: '#d5cdbd', sheet: '#3f474f', at: [-0.4, -4.4], w: 0.8, top: 15.6 }] },
+  joYellow: { style: STONE, walls: ['#cdb388'], seed: 85, dormers: 0, hall: 3, sheet: '#3f474f', foot: [1.1, '#6b3432'], art: [{ kind: 'balcony', to: N, hex: '#33302e', k: 1, w: 3.4 }, { kind: 'turrets', to: E, hex: '#d5cdbd', sheet: '#3f474f', at: [-0.35, -5.05], w: 0.7, top: 15.6 }] },
   // The house of about 1803, dark shops below, pale plaster above.
   joOld: { style: STONE, walls: ['#cdc6b4'], seed: 85, dormers: 0, sheet: '#4d5254', skirt: [2.4, 1.6, '#4d5254'], foot: [3.9, '#3a3b38'] },
   // Two kinds of brick in bands, arches over two floors.
