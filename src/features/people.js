@@ -289,12 +289,15 @@ export default {
     const [CLOSE, NEAR] = DETAIL[ctx.quality];
     const floor = ctx.floor = createFloor(ctx, (s) => !!WALK[s.cls]); // also for sky-contact.js
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
-    /** Is this a bad spot to stand still: in a building, on tram tracks or in the carriageway? */
+    const cyclePath = (s) => s.cls === 'cycleway' && s.level >= 0;
+    /** Is this a bad spot to stand still: in a building, on tram tracks, in the carriageway or in the way of bikes? */
     function badSpot(x, z) {
       if (solidAt(x, z)) return true;
       for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 1.8 * 1.8) return true;
       const road = ctx.nearestRoad(x, z, 7, carRoad);
-      return !!road && road.dist < road.seg.width / 2 + 0.3;
+      if (road && road.dist < road.seg.width / 2 + 0.3) return true;
+      const path = ctx.nearestRoad(x, z, 5, cyclePath);
+      return !!path && path.dist < path.seg.width / 2 + 0.4;
     }
     const byPost = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0) || ctx.postAt?.(x, z, r, -1, 0) || ctx.postAt?.(x, z, r, 0, 1) || ctx.postAt?.(x, z, r, 0, -1);
     /** For those who walk towards dx,dz: walls and water, but also café tables, lamps and trees. */

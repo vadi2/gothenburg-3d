@@ -19,7 +19,7 @@ function onRoute(r, d) {
 
 /** open(edge): can that edge be ridden? */
 export function newRider(edge, s, random, open = () => true) {
-  const r = { route: [edge], open, s, x: 0, z: 0, h: 0, v: 0, shift: 0, to: 0, limit: 99, sharp: 99, wait: 0, stand: 0, crank: random() * 6.28, wheel: 0, roll: 0, push: true, height: null };
+  const r = { route: [edge], open, s, x: 0, z: 0, h: 0, v: 0, shift: 0, to: 0, limit: 99, sharp: 99, wait: 0, past: 0, stand: 0, crank: random() * 6.28, wheel: 0, roll: 0, push: true, height: null };
   extend(r, random);
   const [x, z, dx, dz] = onRoute(r, 0);
   r.x = x - dz * edge.base; r.z = z + dx * edge.base; r.h = Math.atan2(dx, dz);
@@ -38,6 +38,7 @@ function extend(r, random) {
 export function think(r, movers, cars, post) {
   const e = r.route[0], left = e.base - e.mid + e.half - 0.35; // how far to the left there is still path
   r.limit = 99;
+  if (r.past) r.past--; // waited long enough: past it, whatever it is
   // Bends: as fast as it takes 2 m/s² to the side.
   onRoute(r, 0.5);
   let dx = at[2], dz = at[3];
@@ -69,8 +70,9 @@ export function think(r, movers, cars, post) {
     let first = null;
     for (const m of met) if (Math.abs(m.off - (e.base - r.shift)) < m.room && (!first || m.a < first.a)) first = m;
     if (first) {
-      r.wait = r.v < 0.6 ? r.wait + 1 : 0;
-      if (r.wait < 35) r.limit = Math.min(r.limit, Math.max(0, first.on) + Math.max(0, first.a - 1.9) * 0.8); // else past it after all: nobody waits for ever
+      r.wait = r.past ? 0 : r.v < 0.6 ? r.wait + 1 : r.wait;
+      if (r.wait > 20) { r.wait = 0; r.past = 25; }
+      if (!r.past) r.limit = Math.min(r.limit, Math.max(0, first.on) + Math.max(0, first.a - 1.9) * 0.8); // else past it after all: nobody waits for ever
     }
   }
   // Cars and trams: stop before the first place that one covers now or will soon. Whoever is on the way of one already gets off it.
