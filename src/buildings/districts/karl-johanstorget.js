@@ -42,12 +42,13 @@ export const LOOKS = {
   kabyssenYard: { ...KABYSSEN, felt: '#a08078', frontons: [{ ...GABLE, at: [-2530.3, -1541.1], pilasters: { at: [0, 2], foot: 3.6, wide: 0.45, col: '#ece6d6' } }] },
   kabyssenLong: { ...KABYSSEN, frontons: [{ ...GABLE, at: [-2526.9, -1586] }, { ...GABLE, at: [-2507.4, -1587.1], bays: 3, gable: [[1, 0], [0, 3]], deep: 4.5 }, { ...GABLE, at: [-2488.6, -1588.2] }, { ...GABLE, at: [-2541.2, -1577.3] }] },
   // Kvarteret Klareborg, whose south-east corner G Engström drew in 1929 (page 282, with a photo): dark brick below, upright boards above, tiles.
-  // The photo shows that house and its neighbour. Not known: the ground floors of the others, and the colours of the walls. `felt`: the brown
+  // The photo shows that house and its neighbour. Not known: the ground floors of the others, and the colours of the walls
+  // (on the photo, black and white, both are clearly darker than their white trim). `felt`: the brown
   // tiles as read where both slopes get the same light, the orange ones between their sunny and their shaded side.
   klareborg: KLAREBORG,
-  klareborgBrick: { ...KLAREBORG, walls: ['#cdb99c', '#d6d5cc'], seed: 100 },
+  klareborgBrick: { ...KLAREBORG, walls: ['#c4ad82'], seed: 100 },
   klareborgOrange: { ...KLAREBORG, felt: '#b47e60' },
-  klareborgOrangeBrick: { ...KLAREBORG, walls: ['#d6d5cc'], seed: 100, felt: '#b47e60' },
+  klareborgOrangeBrick: { ...KLAREBORG, walls: ['#bdb79f'], seed: 100, felt: '#b47e60' },
   // The steam bakery in the corner of Eskulapius, stone houses of 1909 to 1936: pale sheet and white walls to the yard on the aerial photo, the street side a guess.
   bakery: { style: LAMELLA, walls: ['#dedace'], roof: 'gabled', sheet: '#9aa6a5', balcony: { cols: ['#e4e4de'], court: 1, every: 3, min: 12 } },
 };
