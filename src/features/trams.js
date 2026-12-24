@@ -13,6 +13,7 @@
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DM, buildRibbons, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { tunnelIn } from '../core/tram-tunnels.js';
 import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, OLD_LAMPS, OLD_TAILS, ADVERT, oldFace } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
 import { createBoarding } from './trams/boarding.js';
@@ -631,10 +632,7 @@ export function buildNetwork(segments, extent) {
   }
 
   // Tunnels: the mouths lie on the track itself.
-  for (const t of TUNNELS) {
-    const a = project(keep, t[0] * DM, -t[1] * DM, 2), b = project(keep, t[2] * DM, -t[3] * DM, 2);
-    if (a && b && a.edge === b.edge) a.edge.tunnel = [Math.min(a.s, b.s), Math.max(a.s, b.s)];
-  }
+  for (const e of keep) e.tunnel = tunnelIn(e.pts);
   // Stops: one per track and place. The tram pulls a little past the mapped point.
   let stopCount = 0;
   for (let i = 0; i < STOPS.length; i += 2) {
@@ -1149,9 +1147,6 @@ function beamMesh(THREE, trams, lit) {
 }
 
 // ---------- Data (decimetres, x = east, y = north; Overture Maps 2026-12-16.0 / OpenStreetMap)
-
-/** Tunnels long enough to vanish into, as [x, y, x, y] mouths: Chalmers-Korsvägen, one per track. */
-const TUNNELS = [[4439,-18892,13870,-16322],[13809,-16223,4427,-18810]];
 
 /** Tram stop positions [x, y, x, y, ...]: `railway=tram_stop` points in the infrastructure theme. */
 const STOPS = [

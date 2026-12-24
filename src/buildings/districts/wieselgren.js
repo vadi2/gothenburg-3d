@@ -44,7 +44,6 @@ const HOUSES = [
   [-1778, 1680, 'lowPlaster', 11.4, 2], // Konvaljegatan 2
   [-1740, 1679, 'lowPlaster', 11.3, 2], // Konvaljegatan 1
   [-1704, 1677, 'lowPlaster', 11.5, 2], // Tjärblomsgatan 2A
-  [-1665, 1676, 'lowPlaster', 11.5, 2], // Tjärblomsgatan 1A
   [-2239, 1633, 'lowPlaster', 11.6, 2], // Sunnanvindsgatan 6
   [-2223, 1582, 'lowPlaster', 11.4, 2], // Sunnanvindsgatan 4
   [-2175, 1602, 'lowPlaster', 12.0, 2], // Västanvindsgatan 12A
@@ -65,9 +64,6 @@ const HOUSES = [
   [-2008, 1086, 'lowGreen', 10.9, 2],
   [-1977, 1081, 'lowGreen', 11.1, 2],
   [-1947, 1080, 'lowGreen', 11.0, 2],
-  [-1737, 1730, 'lowYellow', 11.8, 2], // Konvaljegatan 3A
-  [-1702, 1729, 'lowYellow', 11.3, 2], // Tjärblomsgatan 4A
-  [-1662, 1729, 'lowYellow', 11.5, 2], // Tjärblomsgatan 3A
   [-1919, 1080, 'lowYellow', 11.0, 2],
   [-1891, 1080, 'lowYellow', 11.0, 2],
   [-1863, 1080, 'lowYellow', 10.7, 2], // Västra Stillestorpsgatan 17A
