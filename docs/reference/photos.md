@@ -193,7 +193,9 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | book-hotel | goteborg.com guides (`The-book-Fasad-4`) | not named, © | 2026 (a), summer | The Book: old printing house and tower | about 1665,1775 / 70 (a) |
 | gathenhielm | goteborg.com guides (`gathenhielmska-reservatet-43-2`) | Hans Wretling, © | spring (a) | Gathenhielmska huset from the lane | not certain, by -1947,957 |
 | sugar-hall | goteborg.com guides (`Sockerbruket_Klara-Hammerth_2507-2`) | Klara Hammerth, © | Jul 2025 (a) | The sugar works at Klippan | not placed |
-| museum-play | goteborg.com guides (`varldskulturmuseets-lekplats_0000_907187`) | not named, © | summer 2025 (a) | The museum's north-west wall and the playground | 1306,1319 / 147 |
+| museum-play | goteborg.com guides (`varldskulturmuseets-lekplats_0000_907187`) | Beatrice Törnros, © | summer 2025 (a) | The museum's north-west wall and the playground | 1306,1319 / 147 |
+| museum-play-slide | goteborg.com guides (`varldskulturmuseets-lekplats_0002_907170`) | Beatrice Törnros, © | summer 2025 (a) | The red wall, the rock and the tube slide, from the beds | about 1312,1345 / 80 (a) |
+| museum-play-above | goteborg.com guides (`varldskulturmuseets-lekplats_0001_907198`) | Beatrice Törnros, © | summer 2025 (a) | The whole playground from the top of the slide | about 1340,1358 / 310 (a) |
 | theatre-door | goteborg.com guides (`Stadsteatern_Peter-Kvarnstrom_2403-3`) | Peter Kvarnström, © | Mar 2024 (a) | The theatre's doors under the canopy | 776,1099 / 110 (a) |
 | farjenas-cafe | goteborg.com guides (`farjenas-43-1`) | not named, © | summer, year not known | The brick and wood house with the café | -3900,1303 / 238 (a) |
 | moat-wide | goteborg.com guides (`Vallgraven_Per-Pixel-Petersson_1801-2605`) | Per Pixel Petersson, © | autumn 2017 (a) | Kungsportsplatsen, the moat, Stora Teatern, Vasastan | 160,-138, 317 m up / 174 |
