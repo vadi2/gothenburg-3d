@@ -8,12 +8,12 @@ What the user asked for: Avenyn flickered and was blurry, on the film page and i
 - Repair of the lights' memory: branch `t27-avenyn-cut` (code, note, and cut.json of the film the user has). Checked on frames of tram, headlights and fog. Pull request: see GitHub, branch `t27-avenyn-cut`.
 
 ## Running on GitHub without this session
-- Film run **51675294096**, branch `film/avenyn-passers` (the city as in run 51543410571, plus the repair): 21-tram, 99-fog, 3-headlights (22 to 119), parts a b c, 8 rays a pixel. Expected to end about 01:30 to 02:30 UTC on 25 December.
+- Film run **51675949379**, branch `film/avenyn-passers` (the city as in run 51543410571, plus the repair): 21-tram, 99-fog, 3-headlights (22 to 119), parts a b c, 8 rays a pixel. Expected to end about 01:30 to 03:00 UTC on 25 December.
 - The same run copies the frames of all other shots of the film under their old names ("Keep ..." jobs), because the originals expire from 28 December, 19:02 UTC. All are kept for 12 days, until 5 January.
 
 ## Next
-1. All jobs of run 51675294096 green? Look at frames: tram 60, 90, 145; headlights 105 to 119; fog 10 to 40: no lights on people, umbrellas or the car. Does the headlights shot join at 54/55 and 87/88?
-2. `renderer/shots/film/cut.json`: set `run` to 51675294096 for **every** shot. New: 21-tram a b c last 149; 99-fog a b c last 139; 3-headlights a b c first 22 last 119. The others keep their parts and first/last (2-avenue a b c).
+1. All jobs of run 51675949379 green? Look at frames: tram 60, 90, 145; headlights 105 to 119; fog 10 to 40: no lights on people, umbrellas or the car. Does the headlights shot join at 54/55 and 87/88?
+2. `renderer/shots/film/cut.json`: set `run` to 51675949379 for **every** shot. New: 21-tram a b c last 149; 99-fog a b c last 139; 3-headlights a b c first 22 last 119. The others keep their parts and first/last (2-avenue a b c).
 3. Push to `cut/<name>`, look at the film (expected 72.1 minus .9 = about 71 s), measure flicker with `docs/t27-tools/flow.py`, send it to the user, PR for cut.json.
 4. The café stays the old one: in the new version the back wall is smeared. Cause not known.
 5. Open: `shaders/sparks.wgsl` of the live page has a similar memory. Does somebody passing a lit tree get lights on them there? `showing()` sees only distance; the actor is in `film[].direct.w`.
