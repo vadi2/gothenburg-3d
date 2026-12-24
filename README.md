@@ -37,6 +37,7 @@ python3 -I pipeline/yard_piers.py public/data                 # the two piers un
 python3 -I pipeline/pier_square.py public/data                # the paved ground of Stenpiren
 python3 -I pipeline/paddling_pool.py public/data              # the paddling pool Plaskis
 python3 -I pipeline/theatre_square.py public/data             # the setts in front of Stora Teatern
+python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
 python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from the city's aerial photo (600 MB, fetched once)
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
