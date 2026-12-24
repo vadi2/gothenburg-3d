@@ -44,6 +44,10 @@ Seen [night-ljus, canal-night, bf A4, H4, M3, J5]. Game compared at 22:30 in Sta
 | Gothia Towers and the wheel | The lift shaft in the middle of each front outlined in thin green tubes, a broad green strip on either side; blue-white wheel. In the game since T18's round 29. The photo also shows **flat** roofs with a lower, set-back cap; the game's slope down to the front |
 | Kungsgatan | One corner house of several: a small lamp at the foot of each pier, on the moulding above the shops, throws a fan of warm light up; a light line under the eaves; the houses beside it are dark. In the game since T18's round 32 (`sky-facades.js`), on some of the old houses: which one the photo shows is not known |
 
+**Far away** (row 17 of worst-first.md): by day a tower is a little darker than the sky behind it, for kilometres. In the game since T18's round 33
+(`src/core/tall-fog.js`): what is taller than 48 m keeps up to a third of its colour in the haze, more the higher up, and its foot goes under with the
+houses round it. In rain only the tallest show. The hills beyond the fog are not drawn yet.
+
 ## Winter
 Seen [haga-snow, haga-winter]. The game has no winter; these are for whoever builds one.
 - Trampled snow is **grey-pink, not white** (`#c7c3c1`): smooth and packed in the middle, clean banks only along the walls, a thin layer on awnings, sills and signs.
