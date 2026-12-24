@@ -55,8 +55,8 @@ export default {
     surface('paths', 'if (vColor.r > 0.44) diffuseColor.rgb *= laid(diffuseColor.rgb); else diffuseColor.rgb = footpath(diffuseColor.rgb);');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
     surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
-    // Rail heads are polished by the wheels.
-    surface('rails', 'diffuseColor.rgb = vec3(0.2, 0.19, 0.18);');
+    // Rail heads are polished by the wheels; the colours come from roads.js.
+    surface('rails', 'rough = mix(0.95, 0.4, smoothstep(0.12, 0.35, vColor.g));');
   },
 };
 

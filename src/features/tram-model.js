@@ -27,6 +27,8 @@ export const LEAF_X = 1.345, LEAF_TURN = 1.4;
 /** For the signs, numbers and halos in trams.js, all after `taper`: `lamps` in front, `tails` behind, `corner(x)` = how far the slanted corner lies back. */
 export const OLD_SIGN = { y: 2.84, z: 4.713 }, OLD_LAMPS = { x: 0.21, y: 0.98, z: 4.9 }, OLD_TAILS = { x: 0.47, y: 0.92, z: 4.9 };
 export const oldFace = (x) => OLD_FACE + 0.006 - FOLD_BACK * Math.max(0, Math.abs(x) - 0.876 * FOLD_X) / (0.876 * (1.32 - FOLD_X));
+/** Older type: size and height of the adverts, and z of the middle of each in its module: front, rear, middle. */
+export const ADVERT = { w: 1.32, h: 0.46, y: 1.09, z: [-0.6, 0.6, -0.8] };
 const SEAT_UP = 0.44, SEAT_X = [0.99, 0.52], ROW = 0.82;
 
 /** All geometry of one type (the inside comes with the modern one and fits both), as { body, detail, glass, interior: [front, middle, rear], spots: [[{x, z, yaw, stand}]], floor }. */
@@ -153,12 +155,12 @@ export function tramModel(THREE, old = false) {
       ...[-1, 1].map((o) => box(0.036, 2.295, 0.014, x, 1.6125, c + o * (LEAF / 2 - 0.007), RUBBER)),
     ])];
   };
-  /** Older type: what years in service leave on the lower side. An advert (invented, only fields of colour) in a frame, and a sheet that was painted again. */
-  const service = (z, side, colors) => fine([
-    box(0.012, 0.5, 1.36, side * 1.326, 1.09, z, STEEL), box(0.012, 0.46, 1.32, side * 1.33, 1.09, z, colors[0]),
-    box(0.012, 0.46, 0.4, side * 1.332, 1.09, z - 0.46, colors[1]), box(0.012, 0.07, 0.62, side * 1.332, 1.17, z + 0.22, colors[2]), box(0.012, 0.04, 0.44, side * 1.332, 1.04, z + 0.13, colors[2]),
-    box(0.012, 0.66, 1.58, side * 1.3235, 1.075, z + 1.6 * side, '#72b2da'),
-  ]);
+  /** Older type: number k of the three adverts, in a frame. The body's shader puts a picture on what has a negative `glow`. */
+  const advert = (k, side) => {
+    const z = k === 1 ? -ADVERT.z[1] : ADVERT.z[k], sheet = box(0.012, ADVERT.h, ADVERT.w, side * 1.33, ADVERT.y, z, WHITE); // the rear cab is turned round later
+    sheet.attributes.glow.array.fill(-1 - k);
+    return fine([box(0.012, ADVERT.h + 0.04, ADVERT.w + 0.04, side * 1.326, ADVERT.y, z, STEEL), sheet]);
+  };
   const shell = (z0, z1, doors, doorSide) => {
     if (old) return [
       ...walls(z0, z1, FLOOR_Y - 0.02, EDGE_Y, doors, doorSide, BLUE, 1.293), ...walls(z0, z1, EDGE_Y, SILL_Y, doors, doorSide, WHITE, 1.293),
@@ -256,7 +258,7 @@ export function tramModel(THREE, old = false) {
   const cab = (doorSide, lamp) => [
     slab([...sill(-4.8, CAB_Z, 0.3, -0.6), [CAB_Z, FLOOR_Y], [-4.8, FLOOR_Y]], 2.64, BLUE), ...roof(-4.8, CAB_Z),
     ...shell(-4.7, 3.5, CAB_DOORS, doorSide), ...panes(-4.7, 3.5, CAB_DOORS, doorSide), ...bogie(-0.6),
-    ...(old ? [...resistors(1.9, -2.6), ...service(-0.6, -doorSide, lamp === LAMP ? ADVERTS[0] : ADVERTS[1])] : equipment(4, -1.2, 0.36)),
+    ...(old ? [...resistors(1.9, -2.6), ...advert(lamp === LAMP ? 0 : 1, -doorSide)] : equipment(4, -1.2, 0.36)),
     ...bellows(-5), ...corner(-4.745), ...(old ? oldNose : nose)(lamp),
   ];
   // The newer type's front: its z at height y, before `taper` bends it round, and thin skins laid on it between two curves of y(x).
@@ -400,7 +402,7 @@ export function tramModel(THREE, old = false) {
     slab([...sill(-4.8, 4.8, 0.3, 0), [4.8, FLOOR_Y], [-4.8, FLOOR_Y]], 2.64, BLUE),
     ...roof(-4.8, 4.8),
     ...shell(-4.7, 4.7, MID_DOORS, -1), ...panes(-4.7, 4.7, MID_DOORS, -1), ...bogie(0), ...corner(-4.745), ...corner(4.745),
-    ...(old ? [...resistors(2.6, -2.9), ...service(-0.8, 1, ADVERTS[2]), ...diamond()] : [...equipment(2.6, -2.6, 0.3), ...pantograph()]),
+    ...(old ? [...resistors(2.6, -2.9), ...advert(2, 1), ...diamond()] : [...equipment(2.6, -2.6, 0.3), ...pantograph()]),
   ];
 
   // ---- Inside
@@ -491,12 +493,10 @@ export function tramModel(THREE, old = false) {
   };
 }
 
-// Paper, picture and lettering of the adverts on the older trams: no real firm, no words.
-const ADVERTS = [['#d9572e', '#f1e3c4', '#fbf4e6'], ['#e9e2cf', '#3b6b4c', '#2c2f33'], ['#e2b63c', '#7c2f3c', '#2b2a2c']];
-
 /**
  * Vertex attributes besides colour: `slide` = how a door leaf moves (along the side, inwards, and which way it turns; no turn: it only slides), `far` = 1 for parts that only distant trams show,
- * `glow` = light at night: up to 1 warm light from inside, 2 a lamp shining in its own colour; 0 < glow < 0.9 is glass.
+ * `glow` = light at night: up to 1 warm light from inside, 2 a lamp shining in its own colour; 0 < glow < 0.9 is glass,
+ * below 0 an advert.
  */
 function tools(THREE) {
   const paint = (g, color, slide = 0) => {
