@@ -111,7 +111,7 @@ const HOUSES = [
   [2342, 3904, 'parkPoint', 222], [2295, 3903, 'parkPoint', 222], [2431, 3925, 'parkFlat', 135], [2381, 3941, 'parkFlat', 135], [2432, 3974, 'parkGarage70', 32], [2340, 3968, 'parkLowFlat', 42],
   // South of Berghemsgatan: the office of brick and glass, a sheet hall, and five houses at the edge of the wood.
   [2430, 4012, 'parkBrickGlass', 165], [2461, 4017, 'parkGlassOffice', 130], [2377, 4067, 'parkSheet', 95], [2321, 4035, 'parkForest', 143], [2335, 4098, 'parkForest', 143], [2282, 4096, 'parkForest', 143],
-  [2277, 4060, 'parkForest', 143], [2283, 4023, 'parkForest', 143], [2346, 4137, 'parkForest', 127],
+  [2277, 4060, 'parkForest', 143], [2283, 4023, 'parkForest', 143],
   // The villas up the slope, those that show in the photo.
   [2216, 3628, 'parkVillaWhiteOrange'], [2198, 3637, 'parkVillaWhiteBrown'], [2094, 3664, 'parkVillaWhiteBrown'], [2145, 3583, 'parkVillaWhiteDark'], [2250, 3508, 'parkVillaWhiteBrown'],
   [2280, 3500, 'parkVillaWhiteBrown'], [2011, 3449, 'parkVillaWhiteOrange'], [2044, 3449, 'parkVillaWhiteBrown'], [1945, 3511, 'parkVillaWhiteRed'], [1980, 3422, 'parkVillaWhiteBrown'],

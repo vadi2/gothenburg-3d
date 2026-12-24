@@ -54,6 +54,7 @@ Photo [liseberg-inside], July 2018 (a).
 - The hotel towers behind: strong blue glass with white pillars, and between the two halves a darker blue shaft; the game's are grey with a green stripe.
 
 ## Liseberg's harbour, houses 17099 and 17098, from 1712,1377 facing yaw 65
+**Built since, and right on a8e7f1d1** (#1072; no lower jetty in sight). What follows describes the game before.
 Photo [liseberg-harbour], December 2019, evening, lit in blue and violet: **shapes are seen, wall colours are not.** The place comes from the restaurant's point on the map (1741,1367). *Game* (Standard, a42af9c9): two yellow-brick blocks of flats of five storeys with a concrete foot,
 17 and 14 m high (guessed), pale setts with tufts of grass, and a lawn edge round the basin.
 - **A row of narrow house fronts, each different**, about 8 to 10 m wide (a). Left: **upright boards**, three storeys, windows in white surrounds with a small flat gable above each on the first floor; over the whole ground floor a **dark iron balcony** about 1 m deep.
