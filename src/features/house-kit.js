@@ -76,7 +76,7 @@ export default {
  * The walls with windows, read back from the geometry of a tile: see the top of facade-shader.js for the attributes. A gateway or a
  * bend in the street cuts a wall into pieces: `parts` says where there is wall, and how many storeys a gateway keeps clear of windows.
  */
-function collect({ position: P, normal: N, aWall: W, aFac: F }, tests, walls) {
+export function collect({ position: P, normal: N, aWall: W, aFac: F }, tests, walls) {
   const known = new Map();
   for (let i = 0; i + 1 < P.count; i++) {
     const look = F.getX(i), style = look & 15;
