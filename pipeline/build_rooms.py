@@ -1,4 +1,4 @@
-"""The rooms behind lit windows (fPhotoRoom in src/buildings/facade-shader.js), from four Poly Haven panoramas (CC0).
+"""The rooms behind the windows of homes (fPhotoRoom in src/buildings/facade-shader.js), from four Poly Haven panoramas (CC0).
 
     python3 pipeline/build_rooms.py data-raw/rooms data-raw/rooms.png
 
@@ -24,4 +24,4 @@ for name, facing in ROOMS.items():
     f = np.stack([ndimage.map_coordinates(a[..., k], [y, x], order=1, mode='grid-wrap') for k in range(3)], 2)
     f = f.reshape(H, n, W, n, 3).mean((1, 3)); f *= .3 / np.median(f.mean(2)); f = np.where(f > .6, .6 + .4 * (1 - np.exp(-(f - .6) / .4)), f)
     cells.append(np.clip(f, 0, 1) ** (1 / 2.2))
-Image.fromarray((np.concatenate([np.concatenate(cells[:2], 1), np.concatenate(cells[2:], 1)]) * 255 + .5).astype('uint8')).save(out)
+Image.fromarray((np.vstack([np.hstack(cells[:2]), np.hstack(cells[2:])]) * 255 + .5).astype('uint8')).save(out)
