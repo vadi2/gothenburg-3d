@@ -17,7 +17,7 @@ const W = 0.62, T = 0.18, bar = (a, b, c, d) => [a, b, c, b, c, d, a, d], STEM =
 const LETTERS = {
   ...MORE, H: [STEM, POST, bar(T, 0.41, W - T, 0.59)], L: [STEM, bar(T, 0, W, T)], O: [STEM, POST, FLOOR, LID], A: [STEM, POST, LID, bar(T, 0.36, W - T, 0.54)],
   D: [STEM, FLOOR, LID, bar(W - T, 0.1, W, 0.9)],
-  '&': [bar(0, 0, T, 0.46), bar(0, 0.54, T, 1), LID, FLOOR, bar(T, 0.42, W - T, 0.58), bar(W - T, 0.58, W, 1), bar(W - T, 0, W, 0.42)],
+  '&': [bar(0.1, 0.84, 0.48, 1), bar(0.1, 0.6, 0.25, 0.84), bar(0.33, 0.62, 0.48, 0.84), [0.1, 0.62, 0.27, 0.62, 0.68, 0, 0.49, 0], bar(0, 0.1, 0.16, 0.44), [0, 0.44, 0.16, 0.36, 0.36, 0.5, 0.27, 0.62], bar(0.08, 0, 0.46, 0.15), [0.42, 0.24, 0.52, 0.14, 0.68, 0.44, 0.54, 0.44]],
 };
 /** Goes to a corner of a house and turns along its front. Gives the way from there to the map, and the height of the ground. */
 function frame(s, e, n, a, ground) {
