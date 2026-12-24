@@ -22,7 +22,7 @@ const SETS = {
 };
 const STRIDE = 1.42;                    // as in people.js: metres per turn of g.phase
 
-// What can be dyed without looking odd, and the height where the top ends (m). look: [hair style, top, legs] of the built figure,
+// What can be dyed without looking odd, and the height where the top ends (hem, m; those built in Blender have it in their picture). look: [hair style, top, legs] of the built figure,
 // by the names in people-body.js. sporty: may go for a run.
 const CAST = {
   female_01: { hem: 0.93, legs: 1, look: ['TAIL', 'TEE', 'JEANS'] },
@@ -49,8 +49,12 @@ const CAST = {
   male_14: { hem: 1.02, top: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
   male_20: { hem: 0.96, legs: 1, sporty: 1, look: ['SHORT', 'HOODIE', 'JEANS'] },
   business_male_04: { hem: 0.96, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
-  woman_01: { hem: 0.86, top: 1, legs: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
-  man_01: { hem: 0.95, top: 1, legs: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
+  woman_01: { top: 1, legs: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
+  man_01: { top: 1, legs: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
+  woman_02: { legs: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
+  woman_03: { top: 1, legs: 1, look: ['TAIL', 'HOODIE', 'JEANS'] },
+  man_02: { top: 1, legs: 1, look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
+  man_03: { top: 1, legs: 1, look: ['CROPPED', 'SWEATER', 'JEANS'] },
   female_child_01: { hem: 0.72, top: 1, always: 1, legs: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
   male_child_01: { hem: 0.7, top: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
 };
@@ -100,7 +104,7 @@ const BODY_LIGHT = (rich) => /* glsl */`
 
 // The people built in Blender (`fine` in people.json, see pipeline/blender/people/) say with their place in the picture what a surface is.
 // Eyes are wet, foreheads and noses shine more than cheeks.
-const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.342), fineHands = vec4(0.25, 0.625, 0.6667, 1.0), fineEyes = vec4(0.896, 0.8438, 1.0, 1.0);
+const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.5), fineShirt = vec4(0.9141, 0.342, 1.0, 0.5), fineHands = vec4(0.25, 0.625, 0.6667, 1.0), fineEyes = vec4(0.896, 0.8438, 1.0, 1.0);
       bool fineIn(vec4 r) { return vMapUv.x > r.x && vMapUv.y > r.y && vMapUv.x < r.z && vMapUv.y < r.w; }`;
 // Skin lets light through: towards the edge of the shadow it turns red. For each light by itself, a street lamp as well as the sun.
 const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `// red falls off late, blue early; all reach nothing at the edge, where the shadow map cuts
@@ -111,7 +115,7 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
   const linear = (hex) => new THREE.Color(hex);
   const lum = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
   const skin = linear(person.skin), k = skin.r + skin.g + skin.b;
-  const uniforms = { ...grips, uBones: bones, uNight: night, uWet: wet, uHem: { value: own.hem }, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
+  const uniforms = { ...grips, uBones: bones, uNight: night, uWet: wet, uHem: { value: own.hem ?? 0 }, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
     uLum: { value: new THREE.Vector3(lum(linear(person.top)), lum(linear(person.legs)), lum(skin)) } };
   photo ||= NO_PHOTO;
   const look = { name: 'people-scanned', map: texture.map, side: THREE.DoubleSide };
@@ -149,7 +153,7 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
         ${rich ? `float cover = kit ? 1.0 : clamp((photo.a - 0.5) / max(fwidth(photo.a), 0.05) + 0.5, 0.0, 1.0); // Cinematic draws four samples per pixel: as many as the hair covers
         if (uWet > 0.0) cover = step(0.5, cover); // post.js reads a clear pixel as wet ground then
         if (cover < 0.06 + 0.12 * grain) discard;` : 'else if (photo.a < 0.25 + 0.5 * grain) discard; // tips of hair, softly'}
-        ${fine ? 'bareSkin = !kit && (fineIn(fineFace) || fineIn(fineHands)) ? 1.0 : 0.0;' : `bareSkin = kit ? 0.0 : vMapUv.x > 0.6667 ? step(vMapUv.y, 0.5) : 1.0 - smoothstep(0.02, 0.05, distance(photo.rg / max(photo.r + photo.g + photo.b, 0.001), uSkin));
+        ${fine ? 'bareSkin = !kit && (fineIn(fineFace) && !fineIn(fineShirt) || fineIn(fineHands)) ? 1.0 : 0.0;' : `bareSkin = kit ? 0.0 : vMapUv.x > 0.6667 ? step(vMapUv.y, 0.5) : 1.0 - smoothstep(0.02, 0.05, distance(photo.rg / max(photo.r + photo.g + photo.b, 0.001), uSkin));
         bareSkin *= smoothstep(0.02, 0.08, photo.r); // eyebrows and beards are not skin`}
         #ifdef SCAN_DYE
         if (!kit && vMapUv.x < 0.6667${fine ? ' && vMapUv.y < 0.625' : ''}) {
@@ -169,7 +173,7 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
         ${!fine ? '' : `else if (fineIn(fineEyes)) roughnessFactor = 0.12;
         else if (bareSkin > 0.0) roughnessFactor = mix(0.62, 0.4, smoothstep(0.25, 0.6, photo.g));
         else if (vMapUv.x < 0.6667) roughnessFactor = vMapUv.y > 0.625 ? 0.6 : 0.95; // shoes, cloth
-        else roughnessFactor = 0.72; // hair`}
+        else roughnessFactor = vMapUv.y < 0.5 ? 0.95 : 0.72; // T-shirt, hair`}
         ${fine ? '' : 'else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair'}`)
       .replace(`#include <${lit}>`, throughSkin(THREE.ShaderChunk[lit]))
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${fine ? '' : BODY_LIGHT(rich)}`)
@@ -286,7 +290,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   /** Gives p a body. Returns the size, colours and look of the built figure that stands in for it in the distance. */
   function cast(p, running) {
     const key = (p.woman ? 'f' : 'm') + (p.child ? 'c' : running ? 's' : ''), list = casts[key];
-    const i = (next[key] = (next[key] ?? 0) + 1), e = list[(i * 5) % list.length]; // no list is a multiple of 5 long
+    const i = (next[key] = (next[key] ?? 0) + 1), e = list[(i * (list.length % 7 ? 7 : 5)) % list.length]; // steps that reach everybody
     const r = (k) => (p.seed * k) % 1, pick = (l, k) => int(l[(r(k) * l.length) | 0]);
     const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1;
     p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,
