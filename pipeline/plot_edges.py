@@ -5,8 +5,8 @@ Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: lines of the ty
 Writes plot-edges.json: {areas: [[x, y, x, y, ...]], wall: [...], fence: [...], hedge: [...]} in decimetres, all lists of points, and high: [how high each
 wall stands over the ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other; 0 = not measured]. In the areas,
 districts of src/ui/map/districts.js, the edges of villa plots are not invented any more (src/yards/plots.js). To add one, put its name in DISTRICTS and run this again.
-In the districts of INNER only what stands near homes is kept, and nothing that the game draws from another source: see drawn_already().
 Put it in MEASURED too for the real height of its walls, and for all its fences: also those far from villas and those that stand on a wall.
+In the districts of INNER only what stands near homes is kept, and nothing that the game draws from another source: see drawn_already().
 """
 import json, pathlib, re, sys, urllib.request
 
@@ -83,20 +83,22 @@ def wall_height(g, height):
 
 
 def drawn_already(out, land):
-    """(for walls, for fences): where the game has edges from other sources: bridges and what runs along highways, quays, cemeteries, preschools, single landmarks."""
+    """(for walls, for fences): where the game has edges from other sources: bridges and what runs along highways, quays, cemeteries, preschools, single landmarks.
+    The high cages round pitches are left out as well: a garden fence would stand in their place."""
     read = lambda f: json.loads((out / f"{f}.json").read_text())
     flat = lambda p, n=2: np.reshape(p, (-1, n))[:, :2] / 10
     segments = [(s, shapely.LineString(flat(s["p"]))) for s in read("roads")["segments"] if len(s["p"]) >= 4 and s["t"] != "water" and not s.get("tu")]
     segments = [(s, g, s.get("w", 100) / 20) for s, g in segments if g.intersects(land)]
     both = [g.buffer(half + 2.5) for s, g, half in segments if s.get("br")]
-    both += [g.buffer(half + 5) for s, g, half in segments if s["c"] in ("motorway", "trunk", "motorway_link", "trunk_link")]
+    fast = [(g, half) for s, g, half in segments if s["c"] in ("motorway", "trunk", "motorway_link", "trunk_link")]
+    both += [g.buffer(half + 1.5) for g, half in fast]  # the guard rail stands at 0.6 m; a wall further off is one of its own
     both += [shapely.LineString(flat(w["p"], n)).buffer(1.5) for kind, n in (("walls", 5), ("fences", 2)) for w in read("cemetery-walls")[kind]]
     both += [shapely.Point(x, y).buffer(r) for x, y, r in OWN]
     ring = lambda o: shapely.make_valid(shapely.Polygon(flat(o["r"][0])))
-    water = [g for w in read("water")["water"] if w.get("r") and (g := ring(w)).intersects(land)]
-    care = [ring(o).boundary.buffer(3) for o in read("landuse")["landuse"] if o["c"] in ("kindergarten", "school", "playground", "pitch")]
+    water = [g for w in read("water")["water"] if w.get("r") and w["c"] in ("strait", "river", "canal") and (g := ring(w)).intersects(land)]
+    care = [ring(o).boundary.buffer(3) for o in read("landuse")["landuse"] if o["c"] in ("kindergarten", "pitch")]
     both = shapely.union_all(both + [g.buffer(2) for g in water])
-    return both, shapely.union_all([both, *(g.buffer(8) for g in water), *(g for g in care if g.intersects(land))])
+    return both, shapely.union_all([both, *(g.buffer(8) for g in water), *(g.buffer(half + 5) for g, half in fast), *(g for g in care if g.intersects(land))])
 
 
 def main(raw="data-raw", out="public/data"):
@@ -106,7 +108,7 @@ def main(raw="data-raw", out="public/data"):
     areas, exact = [outline(n) for n in DISTRICTS], [outline(n) for n in MEASURED]
     land = shapely.union_all(areas)
     houses = [(b.get("c"), shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))) for b in json.loads((out / "buildings.json").read_text())["buildings"]]
-    houses = [(c, g) for c, g in houses if g.intersects(land)]
+    houses = [(c, g) for c, g in houses if g.dwithin(land, PLOT)]
     walls_of_houses = shapely.union_all([g for _, g in houses]).buffer(0.4)
     gardens = shapely.union_all([g.buffer(PLOT) for c, g in houses if c in VILLAS])
     everywhere, inner = shapely.union_all(exact), shapely.union_all([outline(n) for n in INNER])
