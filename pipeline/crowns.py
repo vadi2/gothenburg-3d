@@ -1,13 +1,14 @@
 """Evergreens, woods that no map has and surveyed trees, from the City of Gothenburg's own data, and how tall trees are (T46).
 
 Usage: python3 -I pipeline/crowns.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, pyproj, pyshp, shapely, tifffile)
-Run after build_trees.py; it changes trees.json and trees.bin, and writes canopy.json and canopy.bin. Running it twice changes nothing.
+Run after build_trees.py; it changes trees.json, trees.bin and rocks.json (see OVERGROWN), and writes canopy.json and canopy.bin. Running it twice changes nothing.
 
 Sources, both by Göteborgs Stad, CC0, no account needed (that of the heights: canopy.py):
   Ortofoto 2025  the aerial photo, taken before the leaves came out: bare crowns are rough and grey-brown, lawns smooth and green
   Baskarta SHP   48,500 surveyed trees on this map, most of them in parks, yards and streets
 
-groves: [{r: rings}]  woods that no map calls a wood, Ramberget the largest: closed crowns over brown ground in the photo, see GROVES.
+groves: [{r: rings}]  woods that no map calls a wood, Ramberget the largest: closed crowns over brown ground in the photo, see GROVES;
+on the hills in OVERGROWN by the heights of the crowns seen from space.
 trees.scotspine: evergreens the photo shows in woods; the mappers left most of them out, because they mapped trunks between bare
 crowns. They stand on a grid of 5 m under every green patch. All are taken for pine, by far the commonest on
 the rocky hills here: how dark a crown is does not tell a pine from a spruce in this photo.
@@ -56,7 +57,20 @@ GROVES = [(-2330, 580, -1350, 1490),   # Ramberget and Keillers park
           (2295, -1070, 2460, -870), (895, -1480, 1010, -1395), (-200, -1275, -65, -1160), (2080, 1095, 2250, 1220), (2445, 1075, 2530, 1230),
           (495, -1335, 585, -1190), (-2015, -1075, -1910, -965), (-1767, -1587, -1697, -1470),
           (870, 1820, 1000, 1950), (2097, -2215, 2160, -2105), (-3910, -2460, -3738, -2250)]  # beside main roads
-DEEP, GROVE = 4, 3500              # squares from the middle to the edge, and m2: narrower and smaller ones are rows and clumps
+# Hills that are bare rock on the map, or nothing, and a wood in the photo: wood where the crowns seen from space close, and that is taken out of
+# rocks.json. Each was looked at: on others, such as the south side of Ramberget, there is as much scrub and still bare rock below. x, y, x, y, ... in m,
+# close round the hill: the ground may be TENDED.
+OVERGROWN = [(-78, -2855, -48, -2846, -29, -2907, 17, -2961, 72, -2953, 65, -2877, 85, -2847, 93, -2841, 145, -2864, 139, -2893, 217, -2969, 270, -3062, 302, -3061,
+              314, -3085, 278, -3162, 236, -3186, 197, -3182, 158, -3153, 68, -3045, -23, -2968, -68, -2900),  # round the water tower in Guldheden, 5 ha
+             (1369, -2272, 1388, -2264, 1422, -2294, 1430, -2326, 1409, -2333, 1383, -2319, 1372, -2293),
+             (1524, -2213, 1535, -2219, 1535, -2259, 1530, -2265, 1506, -2265, 1500, -2247, 1504, -2242, 1496, -2230, 1499, -2224),
+             (1449, -2493, 1471, -2480, 1517, -2484, 1545, -2513, 1537, -2580, 1524, -2586, 1495, -2571, 1477, -2586, 1455, -2569, 1466, -2535),
+             (1183, -2019, 1197, -1998, 1220, -2033, 1223, -2047, 1205, -2090, 1150, -2061, 1148, -2045),
+             (2577, -1498, 2611, -1531, 2633, -1625, 2687, -1728, 2673, -1784, 2653, -1768, 2601, -1625),
+             (-623, -2284, -603, -2292, -581, -2308, -564, -2353, -607, -2334, -635, -2299)]
+CLOSED = (2, 13, 0.3)              # m, the lowest crown (scrub counts); m, the ground looked at; how much of it is under crowns
+DEEP, GROVE, HILL = 4, 3500, 1000  # squares from the middle to the edge, and m2 (the last in OVERGROWN): narrower and smaller ones are rows and clumps
+SCRAP = 40                         # m2, the smallest rock, as in build_rocks.py
 RAILS = 7                          # m from the middle of a track to a wood
 FINE = 2                           # m, the squares for evergreens
 BRIGHT = 0.31                      # outside woods a green square this light is grass
@@ -266,7 +280,8 @@ def main(raw="data-raw", out="public/data"):
     chance = learn(F, away < 2, bare.ravel() & (away > FAR))
 
     crowns = (ndimage.gaussian_filter(chance, 0.6) > 0.5) & ~houses & ~water & ~paint(l["r"] for l in land if l["c"] in BLANK)
-    crowns &= ~(paint(l["r"] for l in layer("rocks")["rocks"]) & ~paint(w["r"] for w in data["woods"]))  # bare rock is as rough as bare crowns
+    hills = paint([[v * 10 for v in q]] for q in OVERGROWN)
+    crowns &= ~((paint(l["r"] for l in layer("rocks")["rocks"]) | ndimage.binary_dilation(hills, iterations=4)) & ~paint(w["r"] for w in data["woods"]))  # bare rock is as rough as bare crowns; round the hills in any case, so that a second run finds the same
     crowns = tidy(ndimage.binary_opening(crowns, np.ones((2, 2))))
     data.pop("cover", None)
 
@@ -275,14 +290,27 @@ def main(raw="data-raw", out="public/data"):
     woods, looked = paint(w["r"] for w in data["woods"]), np.zeros((SIDE, SIDE), bool)
     for q in GROVES:
         looked[(NORTH - q[3]) // CELL:(NORTH - q[1]) // CELL + 1, max(0, (q[0] - WEST) // CELL):(q[2] - WEST) // CELL + 1] = True
-    ours = crowns & ~woods & ~paint(l["r"] for l in land if l["c"] in TENDED)
+    tall = canopy.heights(raw, WEST, NORTH, KM * 1000, ORIGIN, M_LON, M_LAT, Remote)
+    closed = ndimage.uniform_filter((tall >= CLOSED[0]).astype(np.float32), CLOSED[1])[CELL // 2::CELL, CELL // 2::CELL] > CLOSED[2]
+    crowns[hills], looked[hills] = (closed & ~houses & ~water)[hills], True
+    ours = crowns & ~woods & ~(paint(l["r"] for l in land if l["c"] in TENDED) & ~hills)
     rails = [shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10) for g in layer("roads")["segments"] if g["t"] == "rail" and not g.get("tu") and len(g["p"]) > 3]
     ours &= ~paint([(np.reshape(ring.coords, (-1, 2)) * 10).ravel() for ring in (p.exterior, *p.interiors)] for p in polys(shapely.union_all(shapely.buffer(rails, RAILS))))  # boulders and logs lie about in a wood
-    groves = ndimage.binary_opening(ndimage.binary_opening(ours | woods, disk(DEEP)) & ours & looked, disk(2))
+    groves = ndimage.binary_opening(ndimage.binary_opening(ours | woods, disk(DEEP)) & ours & looked, disk(2)) | ndimage.binary_opening(ours & hills, disk(1))
     parts, _ = ndimage.label(groves)
-    groves &= (np.bincount(parts.ravel()) * CELL ** 2 >= GROVE)[parts]
+    size = np.bincount(parts.ravel()) * CELL ** 2
+    groves &= np.where(np.isin(parts, parts[hills]), size[parts] >= HILL, size[parts] >= GROVE)
     shapes = outlines(groves)
-    data["groves"] = [{"r": rg} for p in shapes if (rg := rings(p.simplify(5)))]
+    shapes = [p.simplify(5) for p in shapes]
+    data["groves"] = [{"r": rg} for p in shapes if (rg := rings(p))]
+    leaves, rocks = shapely.union_all(shapes).intersection(shapely.union_all([shapely.Polygon(np.reshape(q, (-1, 2))) for q in OVERGROWN]).buffer(10)), []
+    for rock in layer("rocks")["rocks"]:
+        g = shapely.make_valid(shapely.Polygon(np.reshape(rock["r"][0], (-1, 2)) / 10, [np.reshape(h, (-1, 2)) / 10 for h in rock["r"][1:]]))
+        if g.intersection(leaves).area > SCRAP:
+            rocks += [{"r": rings(p)} for p in polys(g.difference(leaves)) if p.area > SCRAP]
+        else:
+            rocks.append(rock)
+    write(out / "rocks.json", {"rocks": rocks})
     print(f"{len(data['groves'])} woods that no map has, {sum(p.area for p in shapes) / 1e4:.0f} ha")
 
     gap = cKDTree(known).query(city)[0]
@@ -306,7 +334,6 @@ def main(raw="data-raw", out="public/data"):
     for name, found in (("city", city[new & ~needle]), ("cityneedle", city[new & needle]), ("scotspine", spot)):
         data["trees"][name] = [int(v) for v in snapped(found).ravel()]
     # What stands outside woods and is on no map: the tops of the crowns that a program saw from space
-    tall = canopy.heights(raw, WEST, NORTH, KM * 1000, ORIGIN, M_LON, M_LAT, Remote)
     metres = lambda mask: np.kron(mask, np.ones((CELL,) * 2, bool))
     forest = metres(woods | groves)
     known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()])
