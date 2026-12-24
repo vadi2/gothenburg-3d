@@ -4,6 +4,7 @@
 // Only the area around the player / fly-over target is simulated: vehicles appear at the edge of
 // that circle and vanish when they leave it, so the cost doesn't depend on the size of the city.
 // The bike is stopped by vehicles through a wrapped ctx.blockedAt, and vehicles brake for the bike.
+import { PANE_EDGE, PANE_NORMAL, PANE_PARS, PANE_VERTEX_PARS } from './cars/panes.js';
 import { HOUSE_ROW, surroundings, THROUGH_WINDOW } from './cars/surroundings.js';
 import { overLamplight } from '../core/over-lamplight.js';
 import { STREET_AT_NIGHT, streetAtNight } from './cars/street-at-night.js';
@@ -1613,7 +1614,7 @@ export function vehicleShader(material, night, glass) {
         varying float vFlakes; // metal in the paint
         varying vec3 vLamp;
         ${PLATE_VERTEX_PARS}
-        ${glass ? '' : RUBBER_VERTEX_PARS}
+        ${glass ? PANE_VERTEX_PARS : RUBBER_VERTEX_PARS}
         varying vec3 vSurface; // roughness, metalness, clear coat
         varying vec3 vInside, vInto, vCabin; // see THROUGH_WINDOW
         uniform float uNight;
@@ -1656,11 +1657,15 @@ export function vehicleShader(material, night, glass) {
         }
         if (P == P_SKIN) vColor.rgb = mix(vec3(0.72, 0.44, 0.31), vec3(0.16, 0.08, 0.045), pow(fract(who * 91.0), 2.5));
         if (P == P_HAIR) { float k = fract(who * 53.0); vColor.rgb = k < 0.35 ? vec3(0.03, 0.02, 0.015) : k < 0.65 ? vec3(0.12, 0.06, 0.03) : k < 0.85 ? vec3(0.42, 0.28, 0.12) : vec3(0.42); }`)
-      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = spin(objectNormal);')
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nobjectNormal = spin(objectNormal);${glass ? PANE_NORMAL : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         transformed = hub + spin(transformed - hub);
         vCabin = P == P_GLOSSY && hub.y > 0.0 && color.b > 0.01 ? hub : vec3(0.0); // a dark pane; pillars are darker still
         vInside = position;
+        ${glass ? `vOnCar = position - vec3(0.0, 1.2, 0.0);
+        #ifdef USE_INSTANCING
+          vOnCar = mat3(instanceMatrix) * vOnCar;
+        #endif` : ''}
         ${PLATE_VERTEX}
         ${LAMP_VERTEX}
         ${LIVERY_VERTEX}
@@ -1673,10 +1678,10 @@ export function vehicleShader(material, night, glass) {
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     if (real) {
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : `varying vec3 vInside, vInto;${PLATE_PARS + LIVERY_PARS + RUBBER_PARS}`}`)
+        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? PANE_PARS : `varying vec3 vInside, vInto;${PLATE_PARS + LIVERY_PARS + RUBBER_PARS}`}`)
         .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
-${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
+${glass ? PANE_EDGE : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }'}`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
@@ -1695,7 +1700,8 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
               vec4 seen = houseRow(to, 0.0);
               clearcoatRadiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a);
             }
-          #endif`)
+          #endif${glass ? `
+          { vec4 seen = houseRow(fromCar(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix)), 0.0); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }` : ''}`)
         // Glass: what it mirrors hides what is behind it.
         .replace('#include <opaque_fragment>', `if (uLit.x > 0.0) {
             vec3 eye = normalize(vViewPosition);
@@ -1711,10 +1717,10 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying float vGloss;\nvarying float vFlakes;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS + RUBBER_PARS}`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying float vGloss;\nvarying float vFlakes;\nvarying vec3 vLamp;\n${glass ? PANE_PARS : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS + RUBBER_PARS}`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
-${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
+${glass ? PANE_EDGE : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`)
       .replace('#include <opaque_fragment>', `
@@ -1724,7 +1730,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
           float up = dot(away, hemisphereLights[0].direction);
           vec3 sky = hemisphereLights[0].skyColor, ground = hemisphereLights[0].groundColor;
           // A street all round, see surroundings(): edges that slide over the body as it passes.
-          vec3 to = inverseTransformDirection(away, viewMatrix); vec4 seen = houseRow(to, 0.0);
+          vec3 to = inverseTransformDirection(away, viewMatrix);${glass ? ' to = fromCar(to); up = to.y;' : ''} vec4 seen = houseRow(to, 0.0);
           vec3 road = mix(vec3(dot(ground, vec3(0.2126, 0.7152, 0.0722))), ground, 0.35), street = road * 0.35, wall = mix(road, sky, 0.35);
           #ifdef SUN_DIRECTION
             street += SUN_COLOR * 0.09 * saturate(dot(SUN_DIRECTION, hemisphereLights[0].direction)); // partly in the shade of the houses
@@ -1732,7 +1738,9 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
           #endif
           #define MIRRORED(seen) mix(mix(street * 1.2, wall * 1.7, smoothstep(-0.05, 0.01, up)) * seen.rgb, sky * (1.0 - 0.3 * up) * (1.3 + 1.1 * seen.g), seen.a)
           vec3 mirrored = MIRRORED(seen);
-          float fresnel = 0.07 + 0.8 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
+          bool isPane = ${glass ? 'true' : 'vCabin.y > 0.5'}; // glass sends back less of the sky than lacquer
+          if (isPane) mirrored = mix(mirrored, sky * (0.35 + 1.5 * seen.g * seen.g), seen.a);
+          float fresnel = (isPane ? 0.05 : 0.07) + 0.8 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
           vec3 shine = vGloss * fresnel * RECIPROCAL_PI * mirrored;
           ${glass ? '' : 'if (sheen > 0.0) shine += (sheen + 0.35 * pow(1.0 - saturate(dot(normal, eye)), 4.0)) * RECIPROCAL_PI * mix(road, sky, smoothstep(-0.5, 0.8, up)) * 0.6;'}
           ${glass ? '' : `if (vFlakes > 0.0) { // flakes of metal under the lacquer mirror the street too, blurred and in the colour of the paint
@@ -1753,7 +1761,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
             ${glass ? '' : 'shine += vFlakes * sunlit * SUN_COLOR * diffuseColor.rgb * 0.8 * pow(saturate(dot(away, SUN_DIRECTION)), 10.0);'}
           #endif
           ${glass ? '' : `float soft = length(fwidth(vInside));
-          if (vCabin.y > 0.5) outgoingLight += (1.0 - fresnel) * 0.5 * RECIPROCAL_PI * mix(ground, sky, 0.35) * 0.45 * throughWindow(vInside, normalize(vInto), vCabin, soft);`}
+          if (isPane) outgoingLight += (1.0 - fresnel) * 0.3 * RECIPROCAL_PI * mix(ground, sky, 0.35) * 0.45 * throughWindow(vInside, normalize(vInto), vCabin, soft);`}
           ${glass ? `float clear = diffuseColor.a, mirror = saturate(vGloss * fresnel); // what the glass mirrors hides what is behind it
           diffuseColor.a = saturate(clear + (1.0 - clear) * mirror + 0.06 * vLamp.g);
           outgoingLight = (outgoingLight * clear + shine) / diffuseColor.a;` : 'outgoingLight += shine;'}
