@@ -651,6 +651,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   // ---- windows
+  bool oldHall = style == 6 && brick && seed > 0.999; // a hall of about 1900: pairs of arched windows, red doors. Only a look sets this seed.
   float opening = 0.0;
   bool ground = v < g0 && !under;
   bool walled = blank > 0 && (ground ? 0 : 1 + int(floor((v - g0) / fh))) < blank;
@@ -671,6 +672,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     } else if (style == 3) half_ = tight ? vec2(0.52, 0.78) : vec2(0.8, 0.65);
     else if (style == 4) half_ = vec2(0.5, 0.62);
     else if (style == 5) half_ = seed < 0.45 ? vec2(bw * 0.46, cellH * 0.31) : seed < 0.75 ? vec2(bw * 0.3, cellH * 0.3) : vec2(bw * 0.46, cellH * 0.42);
+    else if (oldHall) { half_ = vec2(0.66, 1.2); mid = cellH * 0.53; if (bi != doorBay) x -= x < 0.0 ? -1.15 : 1.15; }
     else if (style == 6) { half_ = vec2(1.7, 0.45); mid = cellH * 0.72; }
     else if (style == 7) { half_ = vec2(0.75, min(cellH * 0.34, 3.6)); mid = cellH * 0.54; }
     if (style == 5 && brick && seed < 0.45) half_ = vec2(bw * 0.36, cellH * 0.29); // piers of brick between upright windows
@@ -713,7 +715,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
 
     vec2 q = vec2(x, y - mid);
-    bool arched = half_.y > half_.x && (style == 7 || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5));
+    bool arched = half_.y > half_.x && (style == 7 || (oldHall && !door) || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5));
     float d = fHole(q, half_, arched);
     float frameW = banded && !ground ? 0.015 : style == 5 ? (brick ? 0.07 : 0.04) : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : fresh ? 0.03 : 0.07;
     float far = smoothstep(0.35, 1.3, px1), bandNear = 1.0 - smoothstep(0.15, 0.5, px1);
@@ -752,6 +754,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
 
     vec3 frameC = style == 1 || style == 4 ? vec3(0.8, 0.78, 0.72) : (style == 5 && !brick) || style == 6 ? vec3(0.12) : trim;
     if (fresh) frameC = seed < 0.2 ? vec3(0.62, 0.63, 0.62) : vec3(0.05, 0.053, 0.058);
+    if (oldHall) frameC = vec3(0.018, 0.055, 0.038); // bottle green
     vec3 white = frameC;
     // On most wooden houses the boards around a window have the colour of the wall. Red houses have white ones.
     if ((style == 1 || style == 4) && fract(seed * 19.9) < 0.65 && base.r < base.g * 2.0) frameC = min(paint * 1.1 + 0.012, vec3(0.85));
@@ -788,7 +791,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       fSun *= 1.0 - 0.6 * (1.0 - bars) * (1.0 - side) * open * near;
       fGlow = foyer * vec3(1.0, 0.86, 0.66) * (0.1 + 0.8 * uNight) * (1.0 - bars) * (1.0 - 0.5 * fres) * open * (1.0 - side);
     } else if (door) {
-      if (style == 6) inside = vec3(0.2, 0.22, 0.23) * (1.0 - 0.45 * max(fLine(q.x, half_.x, 0.03, px.x), fLine(q.y, 0.75, 0.04, px.y)));
+      if (style == 6) inside = (oldHall ? vec3(0.1, 0.022, 0.018) : vec3(0.2, 0.22, 0.23)) * (1.0 - 0.45 * max(fLine(q.x, half_.x, 0.03, px.x), fLine(q.y, 0.75, 0.04, px.y)));
       else {
         float pane = 0.0;
         inside = fDoor(q, half_, style, seed, px1, pane);
@@ -842,6 +845,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float bars = 0.0;
       if (style == 1 || style == 2 || style == 4) bars = max(fCov(abs(q.x) - 0.035, px.x), fCov(abs(q.y - half_.y * 0.35) - 0.03, px.y));
       else if (style == 3) bars = fCov(abs(q.x - half_.x * 0.3) - 0.035, px.x);
+      else if (oldHall) bars = max(fLine(q.x + 0.22, 0.44, 0.035, px.x), fLine(q.y, 0.48, 0.035, px.y));
       else if (style == 7) bars = max(fLine(q.x, 0.45, 0.04, px.x), fLine(q.y, 0.6, 0.04, px.y));
       if (style != 5) {
         vec2 rail = abs(q) - half_ + 0.055;
