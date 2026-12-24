@@ -84,7 +84,7 @@ function entrance(p, f, x, z, s, top) {
   const y = p.ground(x + s, z + 2.7), roof = Math.min(y + 2.5, top - 0.12);
   f.window(x, z + 2.75, s, 0, y + 0.05, 0.95, 2.05, { glass: DOOR, frame: FRAME, fw: 0.08, bars: [0, 0], out: 0.03 });
   p.box(1.05, 0.14, 1.95, EDGE, x + s * 0.52, roof, z + 2.7);
-  p.box(0.06, 2.5, 0.06, POST, x + s * 0.95, y + 1.25, z + 1.85);
+  p.box(0.06, roof - y, 0.06, POST, x + s * 0.95, (y + roof) / 2, z + 1.85);
   glass(f, x, z + 5, s, 0, y + 1.6, 1.1, 0.5);
 }
 const glass = (f, x, z, nx, nz, y, w, h, bars = [1, 0]) => f.window(x, z, nx, nz, y, w, h, { frame: FRAME, fw: 0.07, out: 0.03, bars });
