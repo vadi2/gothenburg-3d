@@ -42,6 +42,7 @@ import * as olivedal from './olivedal.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
+import * as farjenas from './farjenas.js';
 import * as sannegard from './sannegard.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
@@ -80,6 +81,7 @@ const DISTRICTS = [
   newTown,
   lindholmen,
   sannegard,
+  farjenas,
   landala,
   langgatorna,
   pustervik,
