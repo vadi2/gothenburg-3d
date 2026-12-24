@@ -24,6 +24,12 @@ const TILE = 250, REACH = 500, POST_REACH = 160; // m
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']);
 // The beam in section: how far it stands out towards the road, and its height.
 const BEAM = [[0, 0.44], [0.07, 0.5], [0.015, 0.6], [0.07, 0.7], [0, 0.76]];
+// Which way it faces at each of these: halfway between the flats that meet there. [out, up]
+const ROUND = BEAM.map((_, j) => {
+  const [lo, hi] = [BEAM[Math.max(j - 1, 0)], BEAM[Math.min(j + 1, BEAM.length - 1)]], flats = [[lo, BEAM[j]], [BEAM[j], hi]].filter(([p, q]) => p !== q);
+  const [out, up] = flats.reduce(([o, u], [p, q]) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [o + (q[1] - p[1]) / l, u - (q[0] - p[0]) / l]; }, [0, 0]), l = Math.hypot(out, up);
+  return [out / l, up / l];
+});
 const PATIENCE = 3000; // frames to wait for the trees, at most
 const DIRT = [0.62, 0.86, 0.7, 1, 0.92]; // brightness: spray from the road sticks low down and in the groove
 
@@ -32,10 +38,11 @@ export default {
   order: 51,
   async init(ctx) {
     const [{ segments }, { points }] = await Promise.all([ctx.load('roads'), ctx.load('furniture')]);
+    const photo = ctx.materials.use(['asphalt-new'], { pick: 'zinc' }); // its grain is as large as the crystals of zinc. Must be asked for before the first frame
     let work = null, done = false;
     ctx.onUpdate(() => {
       if (done) return;
-      work ??= build(ctx, segments, points); // from here on, so that the map of trees doesn't compete with the start
+      work ??= build(ctx, segments, points, photo); // from here on, so that the map of trees doesn't compete with the start
       try {
         let step;
         ctx.spare(() => { step = work.next(); return step.done || step.value; }, 2); // true: it waits for others
@@ -48,7 +55,7 @@ export default {
   },
 };
 
-function* build(ctx, segments, points) {
+function* build(ctx, segments, points, photo) {
   const streets = yield* streetIndex(ctx, segments);
   let trees = null;
   ctx.load('trees').then((d) => { trees = Object.values(d.trees); }, () => { trees = []; });
@@ -75,7 +82,7 @@ function* build(ctx, segments, points) {
   while ((furniture && !furniture.lamps) || (highwaySigns && !highwaySigns.poles) || (catenary && !catenary.masts) || (streetDetails && !streetDetails.done)) yield true;
   for (let i = 0; i < PATIENCE && 'feature:trees' in ctx.timings && !ctx.trees; i++) yield true;
   yield* makeWay(runs, [ctx.trees && { items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }, furniture?.lamps, highwaySigns?.poles, catenary?.masts, ctx.posts.find((l) => l.kind === 'signal')]);
-  yield* draw(ctx, runs);
+  yield* draw(ctx, runs, photo);
 }
 
 /** The pieces of the street index put together again: one list per highway or ramp. */
@@ -254,16 +261,17 @@ function* makeWay(runs, lists) {
   }
 }
 
-function* draw(ctx, runs) {
+function* draw(ctx, runs, photo) {
   const { THREE } = ctx, fine = ctx.quality === 'cinematic';
   const steel = (name, color) => Object.assign(fine
     ? new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.35, side: THREE.DoubleSide, vertexColors: true })
     : new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide, vertexColors: true }), { name });
   const beam = steel('guard-rail', '#a4acb3'), post = steel('guard-rail-post', '#6f7475');
+  galvanised(beam, photo);
   const tiles = new Map(), solid = [], above = [];
   const tile = (x, z) => {
     const k = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
-    if (!tiles.has(k)) tiles.set(k, { beams: { pos: [], nor: [], col: [], index: [] }, posts: { pos: [], nor: [], col: [], index: [] } });
+    if (!tiles.has(k)) tiles.set(k, { beams: { pos: [], nor: [], col: [], at: [], index: [] }, posts: { pos: [], nor: [], col: [], index: [] } });
     return tiles.get(k);
   };
   let metres = 0, n = 0;
@@ -297,6 +305,7 @@ function* draw(ctx, runs) {
       g.setAttribute('position', new THREE.Float32BufferAttribute(soup.pos, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(soup.nor, 3));
       g.setAttribute('color', new THREE.Uint8BufferAttribute(soup.col, 3, true));
+      if (soup.at) g.setAttribute('plate', new THREE.Float32BufferAttribute(soup.at, 3));
       g.setIndex(soup.index);
       g.computeBoundingSphere();
       const m = new THREE.Mesh(g, mat);
@@ -312,17 +321,42 @@ function* draw(ctx, runs) {
   ctx.stats.guardRailMetres = Math.round(metres);
 }
 
+/** Hot-dip galvanised steel: blotched zinc, and at every post the end of one plate over the next, with its bolts. `plate`: m along, m up, length. */
+function galvanised(mat, photo) {
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, photo.uniforms);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 plate; varying vec3 vPlate;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPlate = plate;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vPlate;\n${photo.glsl}`).replace('#include <color_fragment>', `#include <color_fragment>
+      vec2 dx = dFdx(vPlate.xy), dy = dFdy(vPlate.xy);
+      float fine = max(abs(dx.x) + abs(dy.x), abs(dx.y) + abs(dy.y)); // m per pixel
+      if (photoOn > 0.0 && fine < 0.1) diffuseColor.rgb *= mix(1.0, dot(zincFixed(0, vPlate.xy + vPlate.z * 7.3, dx, dy).tint, vec3(0.3333)), 0.14 * photoOn);
+      float post = vPlate.x < 0.5 * vPlate.z ? vPlate.x : vPlate.x - vPlate.z; // m from the nearest one
+      if (fine < 0.03 && abs(post) < 0.4) {
+        float near = 1.0 - smoothstep(0.01, 0.03, fine), y = vPlate.y - 0.6;
+        // Two rows of bolts on either side of the post, in the flats, and the one that holds the beam to it, in the groove.
+        vec2 q = vec2(abs(abs(post) - 0.08) - 0.03, abs(abs(y) - 0.09) - 0.04);
+        float bolt = min(length(q), length(vec2(post, y)) - 0.004), edge = post - 0.16;
+        float head = 1.0 - smoothstep(0.011, 0.013 + fine, bolt), ring = (1.0 - smoothstep(0.013, 0.02 + fine, bolt)) * (1.0 - head);
+        float lap = (1.0 - smoothstep(0.0, 0.004 + fine, abs(edge))) + 0.35 * step(0.0, edge) * (1.0 - smoothstep(0.0, 0.03, edge));
+        diffuseColor.rgb *= 1.0 + near * (0.18 * head - 0.4 * ring - 0.5 * min(lap, 1.0));
+      }`);
+  };
+}
+
 /** One length of beam on the side `s` of the posts (1 towards the road). */
-function ribbon({ pos, nor, col, index }, a, b, lowA, lowB, s) {
+function ribbon({ pos, nor, col, at, index }, a, b, lowA, lowB, s) {
   const plate = 0.8 + 0.2 * hash01(Math.round(a.x * 7 + a.z * 13)); // no two plates have weathered alike
+  const long = Math.hypot(b.x - a.x, b.z - a.z);
   // Counter-clockwise seen from the road, whichever side that is on.
   const flip = ((b.x - a.x) * a.nz - (b.z - a.z) * a.nx) * s > 0;
-  for (let k = 0; k < BEAM.length - 1; k++) { // every fold has its own shade, so that the groove shows
-    const v = pos.length / 3, [o0, y0] = BEAM[k], [o1, y1] = BEAM[k + 1], l = Math.hypot(o1 - o0, y1 - y0), side = ((y1 - y0) / l) * s, up = -(o1 - o0) / l;
+  for (let k = 0; k < BEAM.length - 1; k++) {
+    const v = pos.length / 3, [o0, y0] = BEAM[k], [o1, y1] = BEAM[k + 1], l = Math.hypot(o1 - o0, y1 - y0), side = (y1 - y0) / l, up = -(o1 - o0) / l;
+    const facing = (j, q) => 0.35 * ROUND[j][q] + 0.65 * [side, up][q]; // rolled steel: the folds are round, the flats between them flat
     for (const [p, low] of [[a, lowA], [b, lowB]]) for (const j of [k, k + 1]) {
       const out = s * (((s > 0 ? p.front : p.back) || 0) + 0.06 + BEAM[j][0]), c = 255 * plate * DIRT[j];
       pos.push(p.x + p.nx * out, p.y + BEAM[j][1] - low, p.z + p.nz * out);
-      nor.push(p.nx * side, up, p.nz * side);
+      nor.push(p.nx * facing(j, 0) * s, facing(j, 1), p.nz * facing(j, 0) * s);
+      at.push(p === a ? 0 : long, BEAM[j][1], long);
       col.push(c, c, c * 0.985);
     }
     if (flip) index.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); else index.push(v, v + 2, v + 1, v + 1, v + 2, v + 3);
