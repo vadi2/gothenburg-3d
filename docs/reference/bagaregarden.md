@@ -1,0 +1,25 @@
+# Bagaregården: landshövdingehus round Uddevallaplatsen, Viloplatsen and Waernsgatan
+
+Most of what stands between Ånäsvägen, Härlandavägen and Landerigatan was built between 1914 and 1925: three floors, the lowest of brick, plaster or stone, two of upright boards, steep tiled roofs. The map has no height for most of these houses, and the guess was five floors (16 to 17 m). The looks are in `src/buildings/districts/bagaregarden.js`.
+
+Source, for all of it: the city museum's conservation programme, *Kulturhistoriskt värdefull bebyggelse i Göteborg, del II*, Bagaregården (area 42), text, block map and black-and-white photos: https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_2_del_1.pdf
+(w) = written there, (p) = seen in its photos, (a) = assumed. **No colour photo was at hand: apart from "dark brown" and "red brick", every colour is (a)**, only light or dark is (p).
+
+| House | Place x,z | Real |
+|---|---|---|
+| Vättlefjäll and Aleklätt, Uddevallaplatsen | 2327,-1112; 2345,-1197 | 1914–15. Ground floor of handmade red brick, dark brown upright boards, steep tiles (w). White windows, bays of two floors, broad gables towards the square, low fences and front gardens (p). The corner of Ånäsvägen and Falkgatan is of 1924 and a little different (w) |
+| Kinnekulle and Halleberg, Viloplatsen | 2597,-1135; 2671,-1162 | 1919–22. Light upright boards (p) on plaster or handmade brick, tiled gabled roofs (w). Towards Härlandavägen Halleberg has a raised middle with a pediment and pilasters on a dark brick ground floor (p) |
+| Kungälvsgatan, north side | 2395,-1351 | 1917, national romantic (w) |
+| Kungälvsgatan, south side | 2408,-1311 | 1924, bent with the street, with a pediment (w); light all the way down (p) |
+| Ålleberg, Mösseberg, Gerumsberget, Hunneberg | 2616,-1324; 2664,-1286; 2705,-1237; 2761,-1169 | About 1920–25, plain classicism, some with new cladding (w) |
+| Kynnefjäll and Kroppefjäll, the free-standing houses | 2324,-1266 to 2470,-1344 | 1915–24, landshövdingehus (w) |
+| Pensioners' home, Falkgatan and Uddevallagatan | 2413,-1256 | 1921: three floors of white plaster, hipped tiles, a small lantern on the corner (p) |
+| Widows' home; home for mothers and children | 2490,-1310; 2449,-1290 | 1915 and 1916: a ground floor of rough stone, boards above, tiles (p) |
+| Former substation | 2414,-1401; 2435,-1402 | 1913: all masonry, roughcast, steep tiled gables; homes since 1995 (w) |
+| Bagaregårdens skola | 2585,-1210 | 1918: one floor, angled, wide brown boards on a rough grey foot, steep tiles, a clock turret (w) |
+| Former parish hall | 2535,-1249 | 1931: one floor of wood, tiles, a gable on columns (w) |
+| The manor | 2540,-1139 | Two floors of wood, light, tiled gabled roof (p) |
+| Villas on Uddevallagatan | 2416,-1086 to 2519,-1280 | 1923–24: wood, one to one and a half floors, steep tiles; stone walls and wooden fences to the street (w) |
+| Hökensås, Gustavsgatan | 2463,-1423 to 2580,-1459 | 1917, terraces and pairs for SKF's staff: plaster, tiles (w) |
+
+Still missing in the game: the bays, balconies and gables at Uddevallaplatsen, the pediments on Härlandavägen and Kungälvsgatan, the corner lantern and the school's clock turret, plaster ground floors (drawn as stone).
