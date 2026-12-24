@@ -102,7 +102,8 @@ export function think(r, movers, cars, post, light = () => null) {
   };
   for (let a = 1.4; a < 7.5; a += 0.6) if (stands(a, r.shift)) { const off = at.e.base - r.shift; met.push({ a, off, soon: off, on: 0, room: 0.75 }); }
   const hits = (shift) => (m) => Math.min(Math.abs(m.off - (e.base - shift)), Math.abs(m.soon - (e.base - shift))) < m.room;
-  const free = (shift) => !met.some(hits(shift)) && !(Math.abs(shift - r.shift) > 0.05 && passed.some(hits(shift)));
+  const over = (shift) => (m) => m.who && m.a < 1.2 && (e.base - m.off - shift) * (e.base - m.off - r.shift) < 0; // to the other side of somebody who is beside r
+  const free = (shift) => !met.some(hits(shift)) && !met.some(over(shift)) && !(Math.abs(shift - r.shift) > 0.05 && passed.some(hits(shift)));
   let past = 5; // m on, where whoever is passed has been left behind: until there the way has to be clear
   for (const m of met) if (m.on > -1 && m.on < r.v) past = Math.max(past, m.a + 9);
   const clear = (shift) => { // on the slanting way over there too

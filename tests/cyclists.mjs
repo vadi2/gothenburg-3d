@@ -159,6 +159,19 @@ function beside(r) {
     if (hit) touched++;
   }
   check('nobody who passes somebody comes back into them', !touched, `${touched} of 28`);
+  let bends = 0, across = 0;
+  for (const radius of [12, 18, 25]) for (let gap = 4; gap < 16; gap++) for (const pace of [4.5, 5, 5.5]) { // the same, but only a little faster, round a circle to the left, wide enough to go to either side
+    const n = 72, xz = new Float32Array(2 * n + 2), cum = new Float32Array(n + 1);
+    for (let i = 0; i <= n; i++) { const w = (i / n) * 2 * Math.PI; xz[2 * i] = radius * Math.cos(w); xz[2 * i + 1] = -radius * Math.sin(w); if (i) cum[i] = cum[i - 1] + Math.hypot(xz[2 * i] - xz[2 * i - 2], xz[2 * i + 1] - xz[2 * i - 1]); }
+    const round = { xz, cum, len: cum[n], own: true, mid: 0, half: 2, base: 1, to: [] };
+    round.to.push(round);
+    const [a, b] = [[30, 4, 1], [30 - gap, pace, 50]].map(([s, pace, seed]) => Object.assign(newRider(round, s, () => 0.5), { pace, seed, v: pace, height: 0 }));
+    let hit = false;
+    ride([a, b], [], [], () => { if (Math.hypot(a.x - b.x, a.z - b.z) < 0.45) hit = true; });
+    bends++;
+    if (hit) across++;
+  }
+  check('nor in a bend', !across, `${across} of ${bends}`);
 }
 
 let city;
