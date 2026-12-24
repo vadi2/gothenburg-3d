@@ -33,6 +33,7 @@ const MAX_VEHICLES = 420;
 const RIDE_RADIUS = 420;
 const ACCEL = 2.2, BRAKE = 3, MIN_GAP = 2;
 const LANE_CAPACITY_GAP = 14;            // metres kept free around a newly placed vehicle
+const MERGE = 25;                        // m before the end of a wide one-way street where its two lanes become one
 const EXIT = 150, TAPER = 70;             // m before a motorway exit to look for the right lane; m of ramp that bend towards the lane it joins
 const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-details.js
 const NEAR = { standard: 42, cinematic: 110 }, MAX_NEAR = 48; // metres within which vehicles get their detailed model, and how many of a type
@@ -121,7 +122,25 @@ export default {
       };
       v.off = laneOffset(v);
       insertVehicle(lane, v);
+      extendRoute(v);
+      if (crammed(v)) { removeVehicle(v); return; }
       vehicles.push(v);
+    }
+
+    /** Has v appeared too close to somebody: on a street that touches this one, or where two of them join? */
+    const near = { gap: 0, speed: 0, who: null };
+    function crammed(v) {
+      const close = (a, b) => near.gap < LANE_CAPACITY_GAP + Math.max(0, a.speed ** 2 - b.speed ** 2) / (2 * BRAKE);
+      leaderOf(v, near);
+      if (near.who && close(v, near.who)) return true;
+      for (const o of vehicles) {
+        const d = Math.hypot(o.x - v.x, o.z - v.z), apart = (o.type.length + v.type.length) / 2;
+        if (o.gone || d > apart + 60) continue;
+        if (d < apart + 3 && o.lane !== v.lane && o.lane !== v.lane.reverse) return true;
+        leaderOf(o, near);
+        if (near.who === v && close(o, v)) return true;
+      }
+      return false;
     }
 
     function removeVehicle(v) {
@@ -223,12 +242,14 @@ export default {
     }
     function inFront(v, out) {
       const q = v.lane.vehicles;
+      let dist = v.lane.length - v.s;
       for (let i = q.indexOf(v) - 1; i >= 0; i--) {
-        if (v.lane.wide && q[i].side !== v.side) continue;
+        const beside = v.lane.wide && q[i].side !== v.side;
+        if (beside && !(dist < MERGE && !v.lane.highway && v.route[0] && !v.route[0].wide)) continue;
         out.gap = q[i].s - v.s - (q[i].type.length + v.type.length) / 2; out.speed = q[i].speed; out.who = q[i];
+        if (beside) out.gap = Math.max(out.gap, 1 + 0.8 * v.speed); // two lanes become one: drop back gently behind the other
         return;
       }
-      let dist = v.lane.length - v.s;
       for (const l of v.route) {
         if (dist > 90) return;
         for (let i = l.vehicles.length - 1; i >= 0; i--) {
@@ -917,6 +938,8 @@ function* buildNetwork(segments, points, free) {
   }
   for (const l of lanes) l.zebras.sort((p, q) => p - q);
   for (const l of lanes) l.free = free;
+  yield;
+  for (const n of nodes.values()) if (n.degree > 2) findSplits(n);
   return { nodes, lanes, laneGrid };
 }
 
@@ -949,6 +972,7 @@ function makeLane(g, xz, from, to) {
     stopBack: null,                          // see stopLine
     startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),
     weight: length * cls.density, reverse: null, deadEnd: false, closed: false, busClosed: false, // closed: to cars; only buses if not busClosed
+    splits: null,                            // see findSplits
     narrowEnd: false,                        // from here buses and lorries can only turn around
     narrow: false,                           // parked cars leave no room for buses and lorries, here or on every way on
     internal: false, stops: [], zebras: [], vehicles: [],
@@ -1181,6 +1205,42 @@ function offsetAt(lane, s) {
   return lane.offset + lane.shift * t * t * (3 - 2 * t);
 }
 
+/**
+ * Where a two-way street splits into two one-way halves, these are drawn from one point: near it each half would be driven down
+ * the middle of the street, through whoever comes the other way. There both keep to the right, as on the undivided street.
+ */
+const SPLIT_STEP = 2, SPLIT_REACH = 40, SPLIT = { k: 0, offset: 0 };
+function findSplits(node) {
+  const whole = node.out.find((l) => l.reverse && !l.highway);
+  if (!whole) return;
+  for (const i of node.in) for (const o of node.out) {
+    if (i.reverse || o.reverse || i.highway || o.highway || Math.abs(wrap(o.startDir - i.endDir)) < 2.2) continue;
+    for (const [lane, other, end] of [[i, o, true], [o, i, false]]) {
+      const ks = [], p = {};
+      for (let d = 0; d <= Math.min(SPLIT_REACH, lane.length); d += SPLIT_STEP) {
+        pointOnLane(lane, end ? lane.length - d : d, 0, p);
+        const h = projectOnLane(other, p.x, p.z);
+        if (d > 3 && h.right > 0.3) break; // the other half is on our right: nothing to keep clear of
+        const k = 1 - h.dist / (2 * whole.offset);
+        if (k <= 0) break;
+        ks.push(k);
+      }
+      if (ks.length > 1) (lane.splits ??= []).push({ end, ks, offset: whole.offset });
+    }
+  }
+}
+/** How much of that applies at s: k 0..1 of the way from the usual place to `offset` metres right of the middle. */
+function splitAt(lane, s) {
+  SPLIT.k = 0;
+  for (const { end, ks, offset } of lane.splits) {
+    const at = (end ? lane.length - s : s) / SPLIT_STEP, i = Math.floor(at);
+    if (i >= ks.length) continue;
+    const k = ks[i] + ((ks[i + 1] ?? 0) - ks[i]) * (at - i);
+    if (k > SPLIT.k) { SPLIT.k = k; SPLIT.offset = offset; }
+  }
+  return SPLIT.k > 0 ? SPLIT : null;
+}
+
 /** Point at distance s along the lane, `right` metres to the right of its middle, on the driving side. Also returns the direction (dx, dz). */
 function pointOnLane(lane, s, right, out = {}) {
   const { xz, cum } = lane;
@@ -1200,6 +1260,8 @@ function pointOnLane(lane, s, right, out = {}) {
     dx = dx * (1 - w) + (ex / el) * w; dz = dz * (1 - w) + (ez / el) * w;
     const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
   }
+  const split = lane.splits && splitAt(lane, s);
+  if (split) right += (split.offset - right) * split.k;
   const off = clearOfWalls(lane, s, offsetAt(lane, s) + right); // to the right: Sweden drives on the right
   out.x = x - dz * off; out.z = z + dx * off; out.dx = dx; out.dz = dz;
   return out;
