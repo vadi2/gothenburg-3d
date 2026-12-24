@@ -93,6 +93,7 @@ function plan({ segments, shore, ground }) {
   for (const d of decks) sampleDeck(d, majors, shore, ground);
   levelMajors(majors.filter((d) => d.profile !== HIGH));
   for (const d of majors) if (!d.line) stayOnBank(d.pts);
+  keepUp(majors.filter((d) => !d.line));
   for (const d of decks) if (d.rail && d.s.c !== 'tram') stayUp(d);
   for (const d of decks) finishDeck(d);
   const fixed = new Map(); // heights at the vertices of bridges over water
@@ -302,6 +303,22 @@ function stayOnBank(pts) {
       else if (p.base + p.h >= top) break;
       p.h = Math.max(p.h, top - p.base);
     }
+  }
+}
+
+/** The pavement beside a higher river deck comes up to it, within the slope that its own ends leave it. */
+function keepUp(decks) {
+  const SLOPE = 0.06, BESIDE = 12, MOST = 2, grid = new Grid(20);
+  for (const d of decks) for (const p of d.pts) grid.insert({ d, x: p.x, z: p.z, y: p.base + p.h }, p.x, p.z, p.x, p.z);
+  for (const d of decks) if (PATHS.has(d.s.c)) {
+    const { pts } = d, end = pts[pts.length - 1], y = pts.map((p) => p.base + p.h), up = [...y];
+    pts.forEach((p, i) => {
+      for (const o of grid.near(p.x, p.z, BESIDE)) if (o.d !== d && o.y > up[i] && o.y - y[i] < MOST && Math.hypot(o.x - p.x, o.z - p.z) < BESIDE) up[i] = o.y;
+      up[i] = Math.max(y[i], Math.min(up[i], y[0] + p.s * SLOPE, y[y.length - 1] + (end.s - p.s) * SLOPE));
+    });
+    for (let i = 1; i < pts.length; i++) up[i] = Math.max(up[i], up[i - 1] - (pts[i].s - pts[i - 1].s) * SLOPE);
+    for (let i = pts.length - 2; i >= 0; i--) up[i] = Math.max(up[i], up[i + 1] - (pts[i + 1].s - pts[i].s) * SLOPE);
+    pts.forEach((p, i) => { p.h += up[i] - y[i]; });
   }
 }
 
