@@ -13,7 +13,7 @@ import { lensPlace } from '../features/cars/lamps.js';
 /** What a vertex belongs to; the shader in features/traffic.js treats these differently. FIXED keeps its own colour. */
 export const PART = {
   FIXED: 0, PAINTED: 1, BRAKE_LIGHT: 2, WHEEL: 3, BLINK_RIGHT: 4, BLINK_LEFT: 5, HEADLIGHT: 6, LIT: 7, STEERED_WHEEL: 8,
-  GLOSSY: 9, SKIN: 10, HAIR: 11, SHIRT: 12, CABIN: 13, LIT_CABIN: 14,
+  GLOSSY: 9, SKIN: 10, HAIR: 11, SHIRT: 12, CABIN: 13, LIT_CABIN: 14, SIGNED: 15, // look [colour, SIGNED, kind]: see cars/liveries.js
 };
 const P = PART;
 const PANE = 0x12181d, RUBBER = 0x17171a, PLASTIC = 0x1b1d1f, GAP = 0x0a0b0c, ALLOY = 0x8f9499, DISC = 0x55585c, LENS = 0xf4f3ea, HOUSING = 0x2a2e33;
@@ -67,7 +67,7 @@ export class Mesher {
       const l = typeof look === 'function' ? look(i, j, s) : look;
       if (!l) continue;
       const first = this.pos.length / 3, turn = (s < 0) !== inside;
-      const lens = l[1] === P.HEADLIGHT && (place ??= lensPlace(pts, ni, nj)), was = this.centre;
+      const lens = l[1] === P.HEADLIGHT ? (place ??= lensPlace(pts, ni, nj)) : l[1] === P.SIGNED && ((u, v) => [s < 0 ? 1 - u / ni : u / ni, v / nj, l[2]]), was = this.centre;
       for (const [u, v] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]) {
         const k = id(u, v);
         if (lens) this.centre = lens(u, v);
