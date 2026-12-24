@@ -334,6 +334,7 @@ vec3 drawn(vec3 c) {
     c *= mix(vec3(1.04, 1.01, 0.98), vec3(0.76, 0.74, 0.78), dark);
     return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.22, c * 0.8 + 0.09, px);
   }
+  if (k == 2 && vPane > 2.5) return c * (0.9 + 0.2 * sNoise(p * vec2(2.3, 0.9) + 40.0)); // kind 98: one smooth piece of pale stone
   if (k == 2 && vPane > 1.5) { // sawn slabs of marble with thin joints: clouded, veined, no two alike
     float vein = sNoise(vec2(p.x * 0.7 + p.y * 0.5, p.y * 2.2 - p.x * 0.6) + 3.0 * sNoise(p * 0.8 + 5.0));
     return sBlocks(c * (0.86 + 0.2 * sNoise(p * 1.7 + 60.0) + 0.08 * vein) * mix(vec3(1.0), vec3(1.04, 0.99, 0.9), sNoise(p * 0.6 + 20.0)), p, vec2(1.7, 0.92), 0.012, 0.24, c * 0.6, px);
@@ -476,6 +477,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 1 && vPane > 3.5) return uFlood * c * vec3(0.9, 0.66, 0.4) * 0.3 * (0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0)) * vWall; // mixed brick: only the light of the street
   if (k == 1 && vPane > 2.5) return c * vec3(3.0, 1.2, 0.1) * mix(1.3, 0.5, clamp(vSpot.y / 8.0, 0.0, 1.0)); // a deep niche lit from its floor
   if (k == 1 && vPane > 0.5) return vPane > 1.5 ? c * vec3(0.9, 0.6, 0.34) * 0.12 * uFlood : c * vec3(3.4, 1.75, 0.22) * (0.75 + 0.35 * sNoise(vSurf * 0.6 + 30.0)) * mix(1.35, 0.22, smoothstep(11.6, 12.8, vSpot.y)); // the museum's frieze, lit from the ledge below it
+  if (k == 2 && vPane > 2.5) return uFlood * c * vec3(1.9, 1.6, 1.25) * vWall * mix(1.6, 0.25, clamp((vSpot.y - 5.0) / 4.8, 0.0, 1.0)); // kind 98: pillars on a balcony 5 m up, each with a lamp at its foot
   if (k == 20) return c * vec3(0.5, 0.32, 0.17) * vWall;
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);

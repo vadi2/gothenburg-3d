@@ -1,0 +1,25 @@
+# Kommendantsängen, and Annedal's brick houses of the 1870s and 1880s
+
+From the city museum's conservation programme (volume 1, areas 16 and 17:A: text, plot map, photos in black and white) and the city's aerial
+photo of 2025 for outlines and roofs. Used as reference only. The shades of brick and plaster are ours: no colour photo of these streets was used.
+
+| Block, houses (x, z) | What it is |
+|---|---|
+| 3 Vaktposten: tip -759,1368 | 1903, jugend, soft bay windows, two small towers at the cut corner. Material not stated, built as plaster |
+| same, -760,1401 and -730,1380 | A large brick house of 1972 |
+| same, corner -744,1447 (Sveagatan 10) | 1899, patterned brick and stone, round corner between two gables with a chequered pattern |
+| 4 Karl XII | North-west corner patterned brick 1905 to 1907 (-797,1498); north-east corner 1964; the rest 1925 to 1931, six or seven floors, yellow brick over a smooth rendered ground floor, a broad rendered moulding under the eaves |
+| 5 Utanverket | Corner -738,1492: 1913, six floors, red brick. The others 1899 to 1924, plain, pale facing brick, iron balconies |
+| 6 Kastellanen | 1905 to 1907, mostly six floors of brick with little decoration; Kastellgatan 16 has a corner tower (-665,1458, green sheet). Steam bakery of 1900 with dressed stone (-606,1465) |
+| 7 Batteriet | West: plaster, 1898 to 1905. North-east: four houses of 1936, red brick over a stone ground floor |
+| 8, Kastellgatan 1 (-624,1323) | Corset factory, 1898: four floors, red and yellow brick, the top one without windows |
+| Annedal, east of Carl Grimbergsgatan, south | Dickson's foundation, ten houses of 1875 to 1878: two floors, red brick, broad bands of yellow brick, three arched windows in the gable. Dark roofs on six, orange tiles on the four southernmost |
+| same, north | Göteborgs Arbetarebostads AB, 1880 to 1886: two floors and an attic, gables, red brick; yellow patterns along the street (nos. 16 to 28) |
+| Brunnsgatan 14 (-355,1545), school (-352,1498 and -311,1500) | Pair of houses, 1876; school of 1883 and 1899, three floors. All red brick, yellow details |
+
+**Not certain.** Which plots of block 5 and 6 have which shade ("many" and "most" are of brick). Plot 5:8 is described as a low garage of 1925;
+the aerial photo shows a tall pale roof with dormers there and the measured height is 20 m, so it is left alone. The walls of block 2 towards
+Sveagatan (1976 to 1980), and of the houses with pale roofs at Majorsgatan, are not described anywhere we looked: left as they were.
+**Not built.** Towers and chequered gables of block 3, the tower at Kastellgatan 16, the factory's windowless top floor, the front gables and
+arched windows in Annedal, and the iron balconies on Sveagatan.
+**Wrong on the map.** The building at -391,1533 beside the school is gone: a playground in 2025.
