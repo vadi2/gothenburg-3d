@@ -12,10 +12,11 @@ export const LOOKS = {
   fairGlass: glass, // the low wings at the feet of the towers and the gallery along the river
 };
 
-/** [x east, y north, look, height in metres, 2 to use it even so]: the link's roof lies 18.5 m above the sea in the city's base map, not 29. */
+/** [x east, y north, look, height in metres, 2 to use it even so]: above the ground at each, so that the link's roof lies 18.5 m above the sea as in the
+ *  city's base map, and those between the towers 16.4. */
 const HOUSES = [
-  [1331, -1002, 'fairWest'], [1439, -1001, 'fairEast'], [1234, -949, 'fairLink', 14.2, 2], [1274, -941, 'fairLink', 14.2, 2],
-  [1320.8, -1084.8, 'fairGlass'], [1368, -1068, 'fairGlass'], [1464.8, -1005.9, 'fairGlass'],
+  [1331, -1002, 'fairWest'], [1439, -1001, 'fairEast'], [1234, -949, 'fairLink', 15, 2], [1274, -941, 'fairLink', 16.8, 2],
+  [1320.8, -1084.8, 'fairGlass', 10.8, 2], [1368, -1068, 'fairGlass', 13, 2], [1464.8, -1005.9, 'fairGlass'],
 ];
 
 export function settle(buildings) {
