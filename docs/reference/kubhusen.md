@@ -1,6 +1,6 @@
 # Kubhusen (T48)
 
-Own homes of 1953 east of Långströmsgatan in Kyrkbyn. Code: `src/buildings/districts/kubhusen.js`; the rows are cut into homes by `pipeline/split_blocks.py`.
+Own homes of 1953 east of Långströmsgatan in Kyrkbyn. Code: `src/buildings/districts/kubhusen.js`; the rows are cut into homes by `pipeline/blocks/kubhusen.py`.
 
 ## Sources
 - Register of buildings of the National Heritage Board (Bebyggelseregistret), environment 21310000000897: text only.
