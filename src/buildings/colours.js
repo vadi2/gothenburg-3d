@@ -51,14 +51,10 @@ export const QUARTERS = [
 // `brick`: laid in brick; `tiles`: a tiled roof, all others are sheet;
 // `towers`: round towers on corners, see cornerTower in roofs.js, `cap` their sheet;
 // `bays`: flat bays under a pointed gable, see gabledBay there;
+// `iron`: 1 for stacks of iron balconies;
 // `steps`: [height, metres in from the edge] of blocks set back above each other;
 // `seed` (0 to 255) picks the details the shader makes up: here arches of two colours and red-brown casements. docs/reference/houses-by-address.md has the sources.
 export const SEEN = [
-  // Round Kronhuset's yard: low, ochre plaster under red tiles. One is seen in a photo; that the other three look the same is a guess
-  { at: [-213, 45], style: 2, wall: '#cba266', roof: '#6e4236', tiles: 1 },
-  { at: [-178, 40], style: 2, wall: '#cba266', roof: '#6e4236', tiles: 1 },
-  { at: [-157, 44.5], style: 2, wall: '#cba872', roof: '#6e4236', tiles: 1 },
-  { at: [-147, 70], style: 2, wall: '#cba872', roof: '#6e4236', tiles: 1 },
   { at: [405, -563], style: 2, wall: '#c9cccc', roof: '#8d9496' },   // Parkgatan's east corner: grey-white palace, pale sheet roof
   { at: [333, -621], style: 2, wall: '#dbd4c2', roof: '#6a3a38' },   // its west corner: cream, wine-red mansard
   { at: [450, -600], style: 3, wall: '#d6d7d3', roof: '#8fa38c' },
@@ -102,6 +98,7 @@ export const SEEN = [
   { at: [-906, -1756], style: 2, wall: '#a89f8a', brick: 1, roof: '#956264' },  // Bäckebron
   { at: [-843, -1825], style: 3, wall: '#a08f74', brick: 1, roof: '#7a4038' },  // the rounded house of 1985, west and east
   { at: [-798, -1791], style: 3, wall: '#a08f74', brick: 1, roof: '#7a4038' },
+  { at: [-745, -1716], style: 2, wall: '#cdbb94', brick: 1, seed: 91, roof: '#8f4a40', iron: 1, towers: [[-742.6, -1713.8, 3.1, 'hood', 0.6, 1]] }, // Olivedalsgatan's corner, 1904, docs/reference/annedal.md
   { at: [-758, -1924], style: 3, wall: '#8a5340', brick: 1 },                    // psychology
   // The climbing hall at Kristinedal, once SKF's offices: glass in a grid of red sheet
   { at: [2583, 2199], style: 5, wall: '#5e342d', seed: 60 },

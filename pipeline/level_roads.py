@@ -144,7 +144,8 @@ def foot(h, head, roads, ends):
     return out
 
 
-def add(data, only_landings=False):
+def add(data, only_landings=False, land=True):
+    """land: whether to do the landings; the city's real ground needs none of that: the street under the bridge already lies in its cutting."""
     head, buf = json.loads((data / "terrain.json").read_text()), gzip.decompress((data / "terrain.bin").read_bytes())
     n = head["cols"] * head["rows"]
     low, high = np.frombuffer(buf, np.uint8, n).astype(np.int32), np.frombuffer(buf, np.uint8, n, n).astype(np.int32)
@@ -165,7 +166,7 @@ def add(data, only_landings=False):
     bridges = [s for s in segments if s.get("br") and not s.get("tu") and len(s["p"]) > 2]
     fixed.ravel()[tree.query([LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in bridges], predicate="dwithin", distance=BRIDGE)[1]] = True
     out = h if only_landings else level(h, head, segments, fixed)
-    ends = landings(out, head, bridges)
+    ends = landings(out, head, bridges) if land else []
     if ends:
         far = np.min([np.hypot(x - e[0], y - e[1]) for e in ends], axis=0)
         # The roadway on the bridge counts too, as if it were on the ground: its first metres nearly are.
