@@ -329,7 +329,8 @@ function* placeBenches(ctx, flat, streets, room) {
 
 function* createTiles(ctx, group, items) {
   const { THREE } = ctx;
-  const mat = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
+  // One for what has a colour per instance, one for the rest: sharing it, three.js would look up the shader again at every change.
+  const [tinted, plain] = [0, 1].map(() => clearLens(new THREE.MeshLambertMaterial({ vertexColors: true })));
   const geos = [lampGeo(THREE, ...HEAD[TALL]), lampGeo(THREE, ...HEAD[SHORT]), lanternGeo(THREE), benchGeo(THREE), globeGeo(THREE), domeGeo(THREE), highGeo(THREE, ...HEAD[HIGH], [1]), highGeo(THREE, ...HEAD[DOUBLE], [1, -1]),
     lanternGeo(THREE, SQUARE_LAMP), lanternGeo(THREE, STATUE_LAMP), mastGeo(THREE, ...HEAD[FOUR]), gardenGeo(THREE)];
   yield;
@@ -387,7 +388,7 @@ function* createTiles(ctx, group, items) {
   function build(t) {
     t.meshes = t.kinds.map((its, kind) => {
       if (!its.length) return null;
-      const m = overLamplight(new THREE.InstancedMesh(geos[kind], mat, its.length));
+      const m = overLamplight(new THREE.InstancedMesh(geos[kind], its.some((it) => it.color) ? tinted : plain, its.length));
       its.forEach((it, i) => {
         it.mesh = m; it.index = i;
         show(it, true);
