@@ -80,12 +80,12 @@ const NO_PHOTO = { uniforms: {}, glsl: `struct Photo { vec3 tint; vec2 tilt; }; 
   Photo leather(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }` };
 
 // The people built in Blender (`fine` in people.json, see pipeline/blender/people/) say with their place in the picture what a surface is.
-// Skin lets light through: past the edge of the shadow it glows on in red for a while. Eyes are wet, foreheads and noses shine more than cheeks.
+// Skin lets light through: towards the edge of the shadow it turns red. Eyes are wet, foreheads and noses shine more than cheeks.
 const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.342), fineHands = vec4(0.25, 0.625, 0.6667, 1.0), fineEyes = vec4(0.896, 0.8438, 1.0, 1.0);
       bool fineIn(vec4 r) { return vMapUv.x > r.x && vMapUv.y > r.y && vMapUv.x < r.z && vMapUv.y < r.w; }
       float fineSkin;`;
-const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `vec3 through = vec3(0.32, 0.10, 0.05) * fineSkin;
-	reflectedLight.directDiffuse += pow(saturate((dot(geometryNormal, directLight.direction) + through) / (1.0 + through)), 1.0 + through) * directLight.color *`);
+const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `// red falls off late, blue early; all reach nothing at the edge, where the shadow map cuts
+	reflectedLight.directDiffuse += pow(vec3(dotNL), mix(vec3(1.0), vec3(0.66, 0.94, 1.08), fineSkin)) * directLight.color *`);
 
 function materials(ctx, person, texture, bones, night, grips, photo) {
   const { THREE } = ctx, rich = !!photo, fine = rich && !!person.fine, own = CAST[person.name];
