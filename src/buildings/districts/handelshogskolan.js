@@ -14,13 +14,12 @@ export const LOOKS = {
   hhWing: { ...house, roof: 'flat', cap: '#d8d5cd', deck: ['#8d817b'] },
   hhGlass: glass,
   hhHall: { ...house, roof: 'flat', cap: '#d8d5cd', deck: ['#8d857c'], noPlant: 1 },
-  hhYard: { ...glass, cap: '#7d868b', deck: ['#6f777c'] },
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
   [-311.4, 1108.6, 'hhWing'], [-341.4, 1102.8, 'hhRound'], [-348.2, 1144.0, 'hhHouse'], [-347.5, 1180.3, 'hhHouse'], [-311.8, 1186.0, 'hhHouse'], [-273.6, 1188.5, 'hhHouse'],
-  [-263.6, 1160.3, 'hhHouse'], [-337.6, 1144.5, 'hhGlass'], [-305.8, 1175.9, 'hhGlass'], [-279.4, 1159.9, 'hhHall'], [-302.4, 1136.1, 'hhYard'],
+  [-263.6, 1160.3, 'hhHouse'], [-337.6, 1144.5, 'hhGlass'], [-305.8, 1175.9, 'hhGlass'], [-279.4, 1159.9, 'hhHall'],
 ];
 
 /** Sets the look of the houses above. Returns how many were found. */

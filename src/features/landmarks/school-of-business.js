@@ -15,11 +15,20 @@ const from = (o) => (x, z) => [x - o[0], z - o[1]];
 const along = (a, b, t) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a[0] + ((b[0] - a[0]) * t) / l, a[1] + ((b[1] - a[1]) * t) / l]; };
 
 const NEW = [-283.5, 1075.5], BASE = 14, DECK = 12.95, TOP = 33.6, BACK = 5, WIDE = 25.2; // top of the three lower floors, the terrace on them, the roof; how far the upper floors stand back from Vasagatan
-const LOW_ROWS = [[0.3, 2.8], [4.8, 7.4], [9.4, 12]], HIGH_ROWS = [0, 1, 2, 3, 4].map((k) => [13.8 + 4 * k, 16.1 + 4 * k]);
+const LOW_ROWS = [[0.05, 2.8], [4.8, 7.4], [9.4, 12]], HIGH_ROWS = [0, 1, 2, 3, 4].map((k) => [13.8 + 4 * k, 16.1 + 4 * k]);
 
-function newHouse(p, f, drop) {
-  const q = from(NEW), NW = q(-283.5, 1075.5), NE = q(-245.7, 1077.5), SE = q(-249.8, 1123.8), SW = q(-287.6, 1121.8), low = -drop;
-  const pane = (w, door = false) => (t0, t1, y0, y1) => w.pane(t0, t1, door ? 0.05 : y0, y1, { depth: 0.42, n: door ? 4 : 1, rails: door ? [2.2] : [], frame: BRONZE, reveal: CONCRETE, shop: y1 < 3, blinds: 0.06, lit: 0.3 });
+/** How deep a house's walls go: under the lowest ground along them, not only at its corners. */
+const footOf = (ring, ground) => Math.min(...edges(ring).flatMap(({ a, b, len }) => Array.from({ length: Math.ceil(len) + 1 }, (_, i) => ground(...along(a, b, Math.min(i, len)))))) - 0.6;
+
+function newHouse(p, f, drop, ground) {
+  const q = from(NEW), NW = q(-283.5, 1075.5), NE = q(-245.7, 1077.5), SE = q(-249.8, 1123.8), SW = q(-287.6, 1121.8), low = footOf([NW, NE, SE, SW], ground);
+  /** A window, or a row of doors. The street climbs along the house: the lowest windows start above it, and where less than half a metre is left there is none. */
+  const pane = (w, doors = []) => (t0, t1, y0, y1, c, r) => {
+    const street = y1 < 3, door = street && doors.includes(c);
+    const sill = street ? Math.max(y0, ...[t0, (t0 + t1) / 2, t1].map((t) => { const [x, , z] = w.P(t, 0, 0.3); return ground(x, z) + (door ? 0.02 : 0.25); })) : y0, blank = sill > y1 - 0.5;
+    w.quad(CONCRETE, t0, t1, y0, blank ? y1 : sill);
+    if (!blank) w.pane(t0, t1, sill, y1, { depth: 0.42, n: door ? 4 : 1, rails: door ? [2.2] : [], frame: BRONZE, reveal: CONCRETE, shop: street, blinds: 0.06, lit: 0.3 });
+  };
   /** Concrete slabs with their joints, and holes for the windows. */
   const slabs = (w, y0, y1, cols, rows, hole = pane(w)) => {
     w.grid(CONCRETE, y0, y1, cols, rows, hole);
@@ -29,22 +38,22 @@ function newHouse(p, f, drop) {
   };
   const [north, east, south, west] = edges([NW, NE, SE, SW]).map((e, i) => onWall(f, e, 0, 300 + i));
   const L = north.len, bays = [[29.7, 35.7], [20.5, 26.4], [11.4, 17.3], [2.3, 8.1]].map(([a, b]) => [L - b, L - a]); // from the west; the picture is measured from the east corner
-  slabs(north, low, BASE, bays, LOW_ROWS, (t0, t1, y0, y1, c, r) => pane(north, !r && (c === 0 || c === 3))(t0, t1, y0, y1));
-  for (const c of [0, 3]) north.quad(BRONZE, ...bays[c], low, 0.05, -0.3);
+  slabs(north, low, BASE, bays, LOW_ROWS, pane(north, [0, 3]));
   north.box(CONCRETE, 0.5, bays[1][1] + 0.3, 3, 3.85, 0, 1.6); north.ledge(DARK, 0.6, bays[1][1] + 0.2, 2.99, 0.1, 1.5, DOWN);
   // Along Haga Kyrkogata and to the south the upper floors stand on the wall below; one bay less where they are set back.
   const S = 7.6, side = (n, len) => Array.from({ length: n }, (_, i) => [len - 0.7 - S * (n - i) + 1.3, len - 0.7 - S * (n - i) + 6.3]);
   slabs(east, low, BASE, side(6, east.len), LOW_ROWS);
   slabs(south, low, BASE, south.cols(4, 5), LOW_ROWS);
-  slabs(west, low, BASE, west.cols(6, 5).slice(0, 3), LOW_ROWS); // the marble tower stands against the rest
+  slabs(west, low, BASE, west.cols(6, 5).slice(0, 2), LOW_ROWS); // the low wing and the marble tower stand against the rest
   const tNE = along(NE, SE, BACK), tSW = along(SE, SW, WIDE), tNW = [tSW[0] + tNE[0] - SE[0], tSW[1] + tNE[1] - SE[1]], upper = [tNW, tNE, SE, tSW];
   edges(upper).forEach((e, i) => {
     const w = onWall(f, e, 0, 310 + i), flush = i === 1 || i === 2, cols = i % 2 ? (i === 1 ? side(5, e.len) : w.cols(5, 5)) : w.cols(3, 5.2);
     slabs(w, flush ? BASE : DECK, TOP, cols, HIGH_ROWS);
   });
-  flatRoof(p, f, upper, TOP, { up: 0.6, coping: COPING, inside: CONCRETE, busy: 0.6 });
+  const fans = p.grow(upper, -7); // the room for them
+  flatRoof(p, f, upper, TOP, { up: 0.6, coping: COPING, inside: CONCRETE, busy: 0.6, taken: fans.flat() });
   flatRoof(p, f, [NW, NE, SE, SW], BASE, { up: BASE - DECK, coping: COPING, inside: CONCRETE, busy: 0 });
-  { const [a, b, c, d] = p.grow(upper, -7); p.prism([a, b, c, d], TOP - 0.6, TOP + 1.9, COPING, FELT); } // the room for the fans
+  p.prism(fans, TOP - 0.6, TOP + 1.9, COPING, FELT);
   // The rail round the terrace: a bar with half circles hanging from it
   const rail = (w, t0, t1) => {
     const n = Math.round((t1 - t0) / 1.45), s = (t1 - t0) / n, H = BASE + 1.05, r = s / 2, at = (t, y) => w.P(t, y, -0.06), F = f.fine ?? f;
@@ -60,7 +69,7 @@ function newHouse(p, f, drop) {
 const OLD = [-310, 1086.8], HIGH = 28.4;
 
 function marbleTower(p, f, drop) {
-  const q = from(OLD), ring = [q(-310, 1086.8), q(-284.5, 1088.4), q(-285.2, 1100.1), q(-310.7, 1098.5)], low = -drop, UP8 = 3.4;
+  const q = from(OLD), ring = [q(-310, 1086.8), q(-284.7, 1088.4), q(-285.7, 1100.1), q(-310.7, 1098.5)], low = -drop, UP8 = 3.4;
   const rows = Array.from({ length: 8 }, (_, k) => [1 + UP8 * k, 3.55 + UP8 * k]); // the panel and the window over it
   edges(ring).forEach((e, i) => {
     const w = onWall(f, e, 0, 330 + i), end = i % 2 === 1;
@@ -78,7 +87,7 @@ function marbleTower(p, f, drop) {
   const door = onWall(f, edges(ring)[0], 0, 340), t = 0.7 + ((25.55 - 1.4) / 13) * 1.5;
   door.quad(ORANGE, t - 0.85, t + 0.85, low, 2.6, 0.02); door.pane(t - 0.75, t + 0.75, 0.05, 2.5, { depth: -0.03, n: 2, frame: ORANGE, shop: true });
   flatRoof(p, f, ring, HIGH, { up: 0.3, coping: DARK, busy: 0.5 });
-  { const [a, b, c, d] = [q(-309, 1093), q(-299.5, 1093.6), q(-299.7, 1097.6), q(-309.2, 1097)]; p.prism([a, b, c, d], HIGH - 0.4, HIGH + 2.6, DARK, FELT); }
+  { const room = [q(-309, 1093), q(-299.5, 1093.6), q(-299.7, 1097.6), q(-309.2, 1097)]; p.prism(room, HIGH - 0.4, HIGH + 2.6, DARK, FELT); }
 }
 
 export default [
